@@ -148,6 +148,13 @@ theorem prism_def : prism hE = simplicialPL (hE.prod unitInterval) :=
 theorem prism_space : (prism hE).space = (E × unitInterval) :=
   (rfl)
 
+/-- The map of the prism at the index of a class `q` of maps from the standard `m`-simplex to
+`E × unitInterval` is the representative of `q`. -/
+@[simp]
+theorem prism_map {m : ℕ} (q : Quotient (plShiftSetoid (E × unitInterval) m)) :
+    (prism hE).map ⟨⟨m⟩, q⟩ = q.out :=
+  simplicialPL_map (hE.prod unitInterval) _
+
 /-- The cells of the bases of the prism are collared
 (`CircleMFSet.hasCollaredCells_simplicialPL_base`). -/
 theorem hasCollaredCells_prism_base : (prism hE).base.HasCollaredCells :=

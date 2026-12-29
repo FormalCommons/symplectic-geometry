@@ -50,19 +50,24 @@ other node `g`. For `u ≠ 0` they satisfy the hypotheses on the gluing paramete
 `TreeCurve.bubbleNodeGluing_side`).
 
 The same comparison of vectors handles a node that is glued rather than split. Let `e` be a
-branch from `v` to `v'` with `τ e.1 ≠ 0` and `Z e`, `Z e.rev` invertible, and let `w` on `v`
-and `w'` on `v'` be homogeneous coordinates that the plumbing at the node of `e` identifies:
-for `a = C.branchCoord Z σ e w` and `a' = C.branchCoord Z σ e.rev w'` we have `a 1 ≠ 0`, `a' 1 ≠ 0`
-and `(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`. Then the cross ratios of the marks are the same with the
-new mark at `w` on `v` and at `w'` on `v'` (`TreeCurve.branchCrossRatios_markAt_eq_of_branch`).
-The branch matrix of `e` sends `w'` to a nonzero multiple of `w`
-(`TreeCurve.exists_branchMatrix_mulVec_eq_smul`), and its product with the branch matrix of
-`e.rev` is a nonzero scalar (`TreeCurve.branchMatrix_mul_branchMatrix_rev`). At each quadruple,
+branch from `v` to `v'` with `τ e.1 ≠ 0` and `Z e`, `Z e.rev` invertible, write
+`Ẑ e = Z e * !![1, σ e; 0, 1]`, and let the branch matrix of `e` for `Ẑ` send `w'` on `v'` to a
+nonzero multiple of `w` on `v`. Then the cross ratios of the marks are the same with the new mark
+at `w` on `v` and at `w'` on `v'` (`TreeCurve.branchCrossRatios_markAt_eq_of_mulVec_eq_smul`).
+The product of the branch matrix of `e` with that of `e.rev` is a nonzero scalar
+(`TreeCurve.branchMatrix_mul_branchMatrix_rev`). At each quadruple,
 the two components where the cross ratios are computed are equal, or are `v` and `v'`
 (`TreeCurve.crossRatioComponent_markAt_eq_or`): on a common component the vectors of the marks
 agree up to nonzero scalars (`TreeCurve.exists_markVector_markAt_eq_smul`), and on `v` and `v'` the
 branch matrix of `e` carries the vectors on `v'` to nonzero multiples of those on `v`
-(`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`).
+(`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). Two cases follow. Any `w'` on `v'` may be
+moved to its image under the branch matrix of `e` on `v`
+(`TreeCurve.branchCrossRatios_markAt_eq_branchMatrix_mulVec`). And `w` on `v` and `w'` on `v'`
+may be points that the plumbing at the node of `e` identifies: for `a = adjugate (Ẑ e) *ᵥ w` and
+`a' = adjugate (Ẑ e.rev) *ᵥ w'`, we have `a 1 ≠ 0`, `a' 1 ≠ 0` and
+`(a 0 / a 1) * (a' 0 / a' 1) = τ e.1` (`TreeCurve.branchCrossRatios_markAt_eq_of_branch`), since
+then the branch matrix of `e` sends `w'` to a nonzero multiple of `w`
+(`TreeCurve.exists_branchMatrix_mulVec_eq_smul`).
 
 ## References
 
@@ -528,6 +533,65 @@ end BubbleNode
 
 section GluedNode
 
+/-- **Points related by the branch matrix give the same cross ratios.** Let the branch `e` join
+the component `v` to the component `v'`, with `τ e.1 ≠ 0` and `Z e`, `Z e.rev` invertible, and
+let the moved branch matrix of `e`, for `Ẑ e = Z e * !![1, σ e; 0, 1]`, send `w'` to `c • w` with
+`c ≠ 0`. Then for points `z` of `v` and `z'` of `v'` that are not special, and any coordinates `m`
+of the old marks, the cross ratios of the marks for the moved branch matrices agree, with the new
+mark at `w` on `v` and at `w'` on `v'`. -/
+theorem branchCrossRatios_markAt_eq_of_mulVec_eq_smul {C : TreeCurve L}
+    {e : (serreGraph C.data).E} {v v' : C.V} (hv : (serreGraph C.data).src e = v)
+    (hv' : (serreGraph C.data).tgt e = v') {z z' : OnePoint ℂ}
+    (hz : z ∉ C.marking.specialPoints v) (hz' : z' ∉ C.marking.specialPoints v')
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) {w w' : Fin 2 → ℂ} {c : ℂ} (hτ : τ e.1 ≠ 0)
+    (hZ : (Z e).det ≠ 0) (hZ' : (Z ((serreGraph C.data).rev e)).det ≠ 0) (hc : c ≠ 0)
+    (hcw : C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e *ᵥ w' = c • w)
+    (m : L → Fin 2 → ℂ) :
+    (C.markAt v z hz).branchCrossRatios Z σ τ (fun o ↦ o.elim w m) =
+      (C.markAt v' z' hz').branchCrossRatios Z σ τ (fun o ↦ o.elim w' m) := by
+  have hA : (Z e * !![1, σ e; 0, 1]).det ≠ 0 :=
+    (det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ
+  have hA' : (Z ((serreGraph C.data).rev e) *
+      !![1, σ ((serreGraph C.data).rev e); 0, 1]).det ≠ 0 :=
+    (det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ'
+  have hk := mul_ne_zero hτ (mul_ne_zero hA hA')
+  have hM := C.branchMatrix_mul_branchMatrix_rev (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e
+  funext q
+  simp only [branchCrossRatios_def, branchMatrix_withMarking]
+  rcases crossRatioComponent_markAt_eq_or hv hv' hz hz' q with hq | ⟨hq, hq'⟩
+  · rw [hq]
+    choose d hd hdv using C.exists_markVector_markAt_eq_smul hv hv' hz hz' hc hk hcw hM m
+      ((C.markAt v' z' hz').crossRatioComponent q)
+    exact projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq 1 (by simp) (fun i ↦ d (q i))
+      (fun i ↦ hd _) fun i ↦ by rw [one_mulVec, hdv]
+  · rw [hq, hq']
+    choose d hd hdv using C.exists_mulVec_markVector_markAt_eq_smul hv hv' hz hz' hc hk hcw hM m
+    refine (projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq
+      (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e)
+      (C.det_branchMatrix_ne_zero (Z := fun e ↦ Z e * !![1, σ e; 0, 1]) hτ hA
+        hA') (fun i ↦ (d (q i))⁻¹) (fun i ↦ inv_ne_zero (hd _)) fun i ↦ ?_).symm
+    rw [hdv, smul_smul, inv_mul_cancel₀ (hd _), one_smul]
+
+/-- **Moving the new mark across a glued node by the branch matrix.** Let the branch `e` join the
+component `v` to the component `v'`, with `τ e.1 ≠ 0` and `Z e`, `Z e.rev` invertible, and write
+`Ẑ e = Z e * !![1, σ e; 0, 1]`. Then for points `z` of `v` and `z'` of `v'` that are not special,
+any `w'` and any coordinates `m` of the old marks, the cross ratios of the marks for the moved
+branch matrices with the new mark at `w'` on `v'` are those with the new mark on `v` at the image
+of `w'` under the moved branch matrix of `e`. -/
+theorem branchCrossRatios_markAt_eq_branchMatrix_mulVec {C : TreeCurve L}
+    {e : (serreGraph C.data).E} {v v' : C.V} (hv : (serreGraph C.data).src e = v)
+    (hv' : (serreGraph C.data).tgt e = v') {z z' : OnePoint ℂ}
+    (hz : z ∉ C.marking.specialPoints v) (hz' : z' ∉ C.marking.specialPoints v')
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) (hτ : τ e.1 ≠ 0) (hZ : (Z e).det ≠ 0)
+    (hZ' : (Z ((serreGraph C.data).rev e)).det ≠ 0) (w' : Fin 2 → ℂ) (m : L → Fin 2 → ℂ) :
+    (C.markAt v' z' hz').branchCrossRatios Z σ τ (fun o ↦ o.elim w' m) =
+      (C.markAt v z hz).branchCrossRatios Z σ τ
+        (fun o ↦ o.elim (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e *ᵥ w') m) :=
+  (branchCrossRatios_markAt_eq_of_mulVec_eq_smul hv hv' hz hz' Z σ τ hτ hZ hZ' one_ne_zero
+    (one_smul _ _).symm m).symm
+
 /-- **Points related at a glued node give the same cross ratios.** Let the branch `e` join the
 component `v` to the component `v'`, with `τ e.1 ≠ 0` and `Z e`, `Z e.rev` invertible. Let
 `a = C.branchCoord Z σ e w` and `a' = C.branchCoord Z σ e.rev w'` have `a 1 ≠ 0`, `a' 1 ≠ 0` and
@@ -550,31 +614,10 @@ theorem branchCrossRatios_markAt_eq_of_branch {C : TreeCurve L} {e : (serreGraph
     (m : L → Fin 2 → ℂ) :
     (C.markAt v z hz).branchCrossRatios Z σ τ (fun o ↦ o.elim w m) =
       (C.markAt v' z' hz').branchCrossRatios Z σ τ (fun o ↦ o.elim w' m) := by
-  have hA : (Z e * !![1, σ e; 0, 1]).det ≠ 0 :=
-    (det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ
-  have hA' : (Z ((serreGraph C.data).rev e) *
-      !![1, σ ((serreGraph C.data).rev e); 0, 1]).det ≠ 0 :=
-    (det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ'
   simp only [branchCoord_def] at h1 h1' h
   obtain ⟨c, hc, hcw⟩ := C.exists_branchMatrix_mulVec_eq_smul (fun e ↦ Z e * !![1, σ e; 0, 1])
-    hτ hA h1 h1' h
-  have hk := mul_ne_zero hτ (mul_ne_zero hA hA')
-  have hM := C.branchMatrix_mul_branchMatrix_rev (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e
-  funext q
-  simp only [branchCrossRatios_def, branchMatrix_withMarking]
-  rcases crossRatioComponent_markAt_eq_or hv hv' hz hz' q with hq | ⟨hq, hq'⟩
-  · rw [hq]
-    choose d hd hdv using C.exists_markVector_markAt_eq_smul hv hv' hz hz' hc hk hcw hM m
-      ((C.markAt v' z' hz').crossRatioComponent q)
-    exact projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq 1 (by simp) (fun i ↦ d (q i))
-      (fun i ↦ hd _) fun i ↦ by rw [one_mulVec, hdv]
-  · rw [hq, hq']
-    choose d hd hdv using C.exists_mulVec_markVector_markAt_eq_smul hv hv' hz hz' hc hk hcw hM m
-    refine (projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq
-      (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e)
-      (C.det_branchMatrix_ne_zero (Z := fun e ↦ Z e * !![1, σ e; 0, 1]) hτ hA
-        hA') (fun i ↦ (d (q i))⁻¹) (fun i ↦ inv_ne_zero (hd _)) fun i ↦ ?_).symm
-    rw [hdv, smul_smul, inv_mul_cancel₀ (hd _), one_smul]
+    hτ ((det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ) h1 h1' h
+  exact branchCrossRatios_markAt_eq_of_mulVec_eq_smul hv hv' hz hz' Z σ τ hτ hZ hZ' hc hcw m
 
 end GluedNode
 
