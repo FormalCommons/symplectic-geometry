@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Group.Action.Defs
 public import Mathlib.CategoryTheory.IsomorphismClasses
 public import Mathlib.CategoryTheory.ObjectProperty.Basic
-import TauCeti.CategoryTheory.IsomorphismClasses
 import TauCeti.Topology.CategoryTheory.IsomorphismClasses
 
 /-!
@@ -27,7 +26,8 @@ functions `lift` on classes defined by functions on objects that are constant al
 the functions `liftSubtype` that define in the same way a function on a set `S` of classes, from
 a function on the objects whose class lies in `S` that may use that membership, and the map
 `map F` of classes induced by a functor `F` between groupoids, injective when `F` is full
-(`map_injective`). For a property `P`, each class also has a chosen object,
+(`map_injective`) and compatible with identities and composites (`map_id`, `map_comp`). For a
+property `P`, each class also has a chosen object,
 `ObjectProperty.IsoClasses.out`, whose class is the given one (`mk_out`) and which has an arrow
 to every object of the class (`nonempty_hom_out_mk`).
 
@@ -37,19 +37,22 @@ only carry arrows to arrows and satisfy its laws up to arrows `1 • x ⟶ x` an
 `(γ * δ) • x ⟶ γ • δ • x`, as the actions of the groups of thickening data on thickened maps and
 on thickened trajectories do.
 
-The criterion for the full quotient is Tau Ceti's `TauCeti.isomorphismClassesMk_eq_iff`. For the
-full quotient, `Groupoid.IsoClasses.map F` is Mathlib's `isomorphismClasses.map`, and its
-injectivity is Tau Ceti's `CategoryTheory.Functor.isomorphismClasses_map_injective`; the proof of
-`ObjectProperty.IsoClasses.map_injective` adapts that one to the classes of a property.
+The criterion for the full quotient is Tau Ceti's `TauCeti.isomorphismClassesMk_eq_iff`. When `C`
+and `D` lie in the same universes, `Groupoid.IsoClasses.map F` is Mathlib's
+`isomorphismClasses.map`, and its injectivity is Tau Ceti's
+`CategoryTheory.Functor.isomorphismClasses_map_injective`. Both take a single pair of universes,
+so here the map is defined through `lift` for groupoids in any universes, and the proofs of the two
+`map_injective` adapt Tau Ceti's proof of `isomorphismClasses_map_injective`.
 -/
 
 public section
 
 namespace CategoryTheory
 
-universe w v u
+universe w v v' v'' u u' u''
 
-variable {C : Type u} [Groupoid.{v} C] {D : Type u} [Groupoid.{v} D]
+variable {C : Type u} [Groupoid.{v} C] {D : Type u'} [Groupoid.{v'} D]
+  {E : Type u''} [Groupoid.{v''} E]
 
 namespace Groupoid
 
@@ -120,21 +123,36 @@ theorem liftSubtype_mk {S : Set (IsoClasses C)} {β : Sort w} (f : ∀ x, mk x �
   (rfl)
 
 /-- **The map induced by a functor** `F : C ⥤ D` between groupoids: the class of `x` goes to the
-class of `F.obj x` (`map_mk`). It is Mathlib's `isomorphismClasses.map`. -/
+class of `F.obj x` (`map_mk`). When `C` and `D` lie in the same universes, it is Mathlib's
+`isomorphismClasses.map`. -/
 def map (F : C ⥤ D) : IsoClasses C → IsoClasses D :=
-  isomorphismClasses.map F.toCatHom
+  lift (fun x ↦ mk (F.obj x)) fun _ _ e ↦ mk_eq_mk_of_hom (F.map e)
 
 /-- The map `map F` sends the class of `x` to the class of `F.obj x`. -/
 @[simp]
 theorem map_mk (F : C ⥤ D) (x : C) : map F (mk x) = mk (F.obj x) :=
-  F.isomorphismClasses_map_mk x
+  lift_mk _ _ x
+
+/-- The identity functor induces the identity map of classes. -/
+@[simp]
+theorem map_id : map (𝟭 C) = id := by
+  funext c
+  induction c with | h x => simp
+
+/-- The map induced by a composite of functors is the composite of the maps they induce. -/
+theorem map_comp (F : C ⥤ D) (G : D ⥤ E) : map (F ⋙ G) = map G ∘ map F := by
+  funext c
+  induction c with | h x => simp
 
 /-- **The map induced by a full functor is injective**: objects whose images are joined by an
 arrow are joined by an arrow, the preimage of that arrow under `F`. -/
-theorem map_injective (F : C ⥤ D) [F.Full] : Function.Injective (map F) :=
-  -- A functor out of a groupoid reflects isomorphisms, since every arrow is one.
-  haveI : F.ReflectsIsomorphisms := ⟨fun _ _ ↦ inferInstance⟩
-  F.isomorphismClasses_map_injective
+theorem map_injective (F : C ⥤ D) [F.Full] : Function.Injective (map F) := by
+  intro c c' h
+  induction c with | h x => ?_
+  induction c' with | h y => ?_
+  rw [map_mk, map_mk, mk_eq_mk_iff] at h
+  obtain ⟨f⟩ := h
+  exact mk_eq_mk_of_hom (F.preimage f)
 
 end IsoClasses
 
@@ -246,6 +264,19 @@ def map {Q : ObjectProperty D} (F : C ⥤ D) (hF : ∀ x, P x → Q (F.obj x)) :
 theorem map_mk {Q : ObjectProperty D} (F : C ⥤ D) (hF : ∀ x, P x → Q (F.obj x)) (x : C)
     (hx : P x) : map F hF (mk x hx) = mk (F.obj x) (hF x hx) :=
   lift_mk _ _ x hx
+
+/-- The identity functor induces the identity map of classes. -/
+@[simp]
+theorem map_id : map (𝟭 C) (fun _ hx ↦ hx) = (id : P.IsoClasses → P.IsoClasses) := by
+  funext c
+  induction c with | h x hx => simp
+
+/-- The map induced by a composite of functors is the composite of the maps they induce. -/
+theorem map_comp {Q : ObjectProperty D} {R : ObjectProperty E} (F : C ⥤ D) (G : D ⥤ E)
+    (hF : ∀ x, P x → Q (F.obj x)) (hG : ∀ y, Q y → R (G.obj y)) :
+    map (F ⋙ G) (fun x hx ↦ hG _ (hF x hx)) = map G hG ∘ map F hF := by
+  funext c
+  induction c with | h x hx => simp
 
 /-- **The map induced by a full functor is injective**: objects whose images are joined by an
 arrow are joined by an arrow, the preimage of that arrow under `F`. -/
