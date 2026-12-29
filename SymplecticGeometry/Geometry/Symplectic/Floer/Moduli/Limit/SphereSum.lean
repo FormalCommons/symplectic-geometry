@@ -131,9 +131,9 @@ theorem hasSphereSum_sumElim_iff [Fintype ι] [Fintype κ] {α : κ → Type*} [
   simp only [hasSphereSum_iff, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
     Fintype.sum_sigma, Sigma.uncurry]
 
-/-- Every function on maps sums over the spheres of the families `V l`, for the `k` with `p k`
-and, for each of them, the `l` with `q k l`, to the sum over these `k` and `l` of its sums over
-the families `V l`. -/
+/-- Every function on maps that vanishes on constant maps sums over the spheres of the families
+`V l`, for the `k` with `p k` and, for each of them, the `l` with `q k l`, to the sum over these
+`k` and `l` of its sums over the families `V l`. -/
 theorem hasSphereSum_sigma_subtype_sigma_subtype [Fintype κ] {ρ : Type*} [Fintype ρ]
     {α : ρ → Type*} [∀ l, Fintype (α l)] {p : κ → Prop} [DecidablePred p] {q : κ → ρ → Prop}
     [∀ k, DecidablePred (q k)] (V : (l : ρ) → α l → OnePoint ℂ → M) :
