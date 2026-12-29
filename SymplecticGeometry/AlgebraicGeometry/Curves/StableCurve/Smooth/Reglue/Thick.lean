@@ -359,7 +359,7 @@ theorem tendsto_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
     rw [Pi.zero_apply]
     exact hZ (f, s) ▸ hd₀
   simp only [Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
-  rw [branchAffineCoord_def, h0, zero_div,
+  rw [(C.branchAffineCoord_eq_zero_iff' Z 0 (f, s)).2 (Or.inl h0),
     C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f),
     C.elim_reglueMarks_self Z y f]
   exact Prod.ext (Prod.ext rfl (funext fun o ↦ by cases o <;> rfl)) rfl

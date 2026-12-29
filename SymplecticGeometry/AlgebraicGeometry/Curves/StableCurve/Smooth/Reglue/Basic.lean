@@ -753,7 +753,7 @@ theorem norm_le_sq_of_mem_reglueThickDomain (hw : w ∈ C.reglueThickDomain Z σ
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v)
     (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
     ‖τ e.1‖ ≤ ‖C.branchAffineCoord Z σ e w‖ ^ 2 := by
-  rw [branchAffineCoord_def, norm_div, div_pow, le_div_iff₀ (by positivity)]
+  rw [norm_branchAffineCoord, div_pow, le_div_iff₀ (by positivity)]
   exact hw e he
 
 /-- In the thick domain, at a branch `e` on `v` where `a 0 = 0` and `a 1 ≠ 0` for

@@ -20,8 +20,8 @@ The plumbed domain `TreeCurve.regluePlumbedDomain Z σ τ v` is the set of `w` t
 `e` on `v` whose node is glued (`τ e.1 ≠ 0`), satisfy `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖`. Where `Z e` is
 invertible and `w ≠ 0`, this says that the point of `w` lies outside the closed disc of radius
 `‖τ e.1‖` around the moved flag point `Z e *ᵥ ![σ e, 1]` of `e`, where `a 1 ≠ 0`
-(`TreeCurve.lt_norm_div_of_mem_regluePlumbedDomain`), or is the point at infinity of that
-coordinate, where `a 1 = 0`. At a point at no node that stays, the bound
+(`TreeCurve.lt_norm_branchAffineCoord_of_mem_regluePlumbedDomain`), or is the point at infinity
+of that coordinate, where `a 1 = 0`. At a point at no node that stays, the bound
 `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖` holds at every branch `e` on `v`, glued or not, since at a node that
 stays it only says `a 0 ≠ 0` (`TreeCurve.lt_norm_branchCoord_of_mem_regluePlumbedDomain`).
 It is the form, in the coordinates of
@@ -135,11 +135,12 @@ theorem zero_notMem_regluePlumbedDomain {e : (serreGraph C.data).E}
 /-- In the plumbed domain, at a branch `e` on `v` whose node is glued and where `a 1 ≠ 0`, for
 `a = C.branchCoord Z σ e w`, the point `σ e + u`, for the affine coordinate `u = a 0 / a 1`
 (`TreeCurve.branchAffineCoord`), of `w` in the coordinate of `e` satisfies `‖τ e.1‖ < ‖u‖`. -/
-theorem lt_norm_div_of_mem_regluePlumbedDomain (hw : w ∈ C.regluePlumbedDomain Z σ τ v)
+theorem lt_norm_branchAffineCoord_of_mem_regluePlumbedDomain
+    (hw : w ∈ C.regluePlumbedDomain Z σ τ v)
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) (hτ : τ e.1 ≠ 0)
     (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
     ‖τ e.1‖ < ‖C.branchAffineCoord Z σ e w‖ := by
-  rw [branchAffineCoord_def, norm_div, lt_div_iff₀ (norm_pos_iff.2 h₁)]
+  rw [norm_branchAffineCoord, lt_div_iff₀ (norm_pos_iff.2 h₁)]
   exact hw e he hτ
 
 /-- **A plumbed point at no node that stays lies outside every core of its component.** If `w`

@@ -136,8 +136,8 @@ theorem NeckDiscs.exists_regluePlumbingRel_of_det_eq_zero
   have hprod : τ e.1 * a 1 * a' 1 ≠ 0 := hrel' ▸ mul_ne_zero ha0 ha0'
   have ha1 : a 1 ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hprod)
   have ha1' : a' 1 ≠ 0 := right_ne_zero_of_mul hprod
-  have hu := C.lt_norm_div_of_mem_regluePlumbedDomain hw hev hτ (by rwa [ha])
-  have hu' := C.lt_norm_div_of_mem_regluePlumbedDomain hw' hev' hτ' (by rwa [ha'])
+  have hu := C.lt_norm_branchAffineCoord_of_mem_regluePlumbedDomain hw hev hτ (by rwa [ha])
+  have hu' := C.lt_norm_branchAffineCoord_of_mem_regluePlumbedDomain hw' hev' hτ' (by rwa [ha'])
   rw [branchAffineCoord_def, ha] at hu
   rw [branchAffineCoord_def, ha', serreGraph_rev_fst] at hu'
   have hmul : a 0 / a 1 * (a' 0 / a' 1) = τ e.1 := by

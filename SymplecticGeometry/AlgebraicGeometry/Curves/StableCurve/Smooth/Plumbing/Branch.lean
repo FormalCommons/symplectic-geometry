@@ -229,9 +229,11 @@ section BranchAffineCoord
 variable {K : Type*} [Field K]
 
 /-- **The affine coordinate of `w` at the branch `e`**: the quotient `a 0 / a 1` of the entries
-of `a = C.branchCoord Z σ e w`. Where `a 1 ≠ 0` and `Z e` is invertible, the point of `w` is
-`σ e + C.branchAffineCoord Z σ e w` in the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`
-(`TreeCurve.branchCoord_eq_smul_branchAffineCoord`); where `a 1 = 0` it is `0`. -/
+of `a = C.branchCoord Z σ e w`. Where `a 1 ≠ 0`, the vector `a` is `a 1 • ![u, 1]` for this
+affine coordinate `u` (`TreeCurve.branchCoord_eq_smul_branchAffineCoord`); since `branchCoord`
+is the adjugate of `Z e * !![1, σ e; 0, 1]` applied to `w`, this means, when `Z e` is invertible,
+that the point of `w` is `σ e + u` in the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`. Where `a 1 = 0`
+it is `0`. -/
 def branchAffineCoord (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K)
     (σ : (serreGraph C.data).E → K) (e : (serreGraph C.data).E) (w : Fin 2 → K) : K :=
   C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1
@@ -255,6 +257,13 @@ theorem branchAffineCoord_smul {c : K} (hc : c ≠ 0) (w : Fin 2 → K) :
 theorem branchAffineCoord_of_apply_one_eq_zero {w : Fin 2 → K}
     (h₁ : C.branchCoord Z σ e w 1 = 0) : C.branchAffineCoord Z σ e w = 0 := by
   rw [branchAffineCoord_def, h₁, div_zero]
+
+/-- The affine coordinate at a branch vanishes exactly when one of the two coordinates at the
+branch does. -/
+theorem branchAffineCoord_eq_zero_iff' {w : Fin 2 → K} :
+    C.branchAffineCoord Z σ e w = 0 ↔
+      C.branchCoord Z σ e w 0 = 0 ∨ C.branchCoord Z σ e w 1 = 0 := by
+  rw [branchAffineCoord_def, div_eq_zero_iff]
 
 /-- Where the second coordinate at the branch is nonzero, the affine coordinate vanishes exactly
 when the first coordinate does. -/
@@ -280,6 +289,14 @@ theorem continuousAt_branchAffineCoord [TopologicalSpace K] [IsTopologicalRing K
   simp only [branchAffineCoord_def]
   have ha (i : Fin 2) : Continuous fun x ↦ C.branchCoord Z (σ x) e (w x) i := by fun_prop
   exact (ha 0).continuousAt.div (ha 1).continuousAt h₁
+
+/-- The norm of the affine coordinate at a branch is the quotient of the norms of the two
+coordinates at the branch. -/
+theorem norm_branchAffineCoord {K : Type*} [NormedField K]
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K) (σ : (serreGraph C.data).E → K)
+    (e : (serreGraph C.data).E) (w : Fin 2 → K) :
+    ‖C.branchAffineCoord Z σ e w‖ = ‖C.branchCoord Z σ e w 0‖ / ‖C.branchCoord Z σ e w 1‖ := by
+  rw [branchAffineCoord_def, norm_div]
 
 end BranchAffineCoord
 

@@ -87,18 +87,19 @@ theorem thick_or_thick_of_regluePlumbingRel
       ‖τ e.1‖ * ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ ^ 2 ≤
         ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0‖ ^ 2 := by
   obtain ⟨h1, h1', -, -, h, -⟩ := C.regluePlumbingRel_iff.1 hr
-  simp only [branchAffineCoord_def] at h
-  set a := C.branchCoord Z σ e w
-  set a' := C.branchCoord Z σ ((serreGraph C.data).rev e) w'
-  have hn : ‖a 0 / a 1‖ * ‖a' 0 / a' 1‖ = ‖τ e.1‖ := by rw [← norm_mul, h]
-  have key : ∀ b : Fin 2 → ℂ, b 1 ≠ 0 →
-      (‖τ e.1‖ * ‖b 1‖ ^ 2 ≤ ‖b 0‖ ^ 2 ↔ ‖τ e.1‖ ≤ ‖b 0 / b 1‖ ^ 2) := fun b hb ↦ by
-    rw [norm_div, div_pow, le_div_iff₀ (by positivity)]
-  rw [key a h1, key a' h1']
+  have hn : ‖C.branchAffineCoord Z σ e w‖ *
+      ‖C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w'‖ = ‖τ e.1‖ := by
+    rw [← norm_mul, h]
+  have key : ∀ (f : (serreGraph C.data).E) (u : Fin 2 → ℂ), C.branchCoord Z σ f u 1 ≠ 0 →
+      (‖τ e.1‖ * ‖C.branchCoord Z σ f u 1‖ ^ 2 ≤ ‖C.branchCoord Z σ f u 0‖ ^ 2 ↔
+        ‖τ e.1‖ ≤ ‖C.branchAffineCoord Z σ f u‖ ^ 2) := fun f u hu ↦ by
+    rw [norm_branchAffineCoord, div_pow, le_div_iff₀ (by positivity)]
+  rw [key e w h1, key _ w' h1']
   by_contra hc
   rw [not_or, not_le, not_le] at hc
   obtain ⟨hc, hc'⟩ := hc
-  have : (‖a 0 / a 1‖ * ‖a' 0 / a' 1‖) ^ 2 < ‖τ e.1‖ ^ 2 := by
+  have : (‖C.branchAffineCoord Z σ e w‖ *
+      ‖C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w'‖) ^ 2 < ‖τ e.1‖ ^ 2 := by
     rw [mul_pow, sq ‖τ e.1‖]
     exact mul_lt_mul'' hc hc' (by positivity) (by positivity)
   rw [hn] at this
