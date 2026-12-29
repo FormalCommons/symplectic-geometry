@@ -386,7 +386,7 @@ theorem IsFlag.strictMonoOn_linearExtensionCongr_toLex {S T : Type*} [PartialOrd
     StrictMonoOn (toLex : S × T ≃ S ×ₗ T).linearExtensionCongr s := by
   rw [Equiv.linearExtensionCongr_def, ← Equiv.trans_assoc, Equiv.coe_trans,
     coe_linearExtensionEquiv]
-  exact strictMono_toLinearExtension.comp_strictMonoOn hs.strictMonoOn_toLex
+  exact TauCeti.strictMono_toLinearExtension.comp_strictMonoOn hs.strictMonoOn_toLex
 
 /-- The face operator commutes with the relabelling `toLex ∘ ofLinearExtension` of the vertices
 from `LinearExtension (S × T)` to `S ×ₗ T` on functions supported on flags: on a flag the order of
@@ -406,7 +406,7 @@ theorem flagFaceSum_domCongr_finsetCongr_linearExtensionEquiv (x : Finset α →
       Finsupp.domCongr (Equiv.finsetCongr linearExtensionEquiv) (flagFaceSum x) :=
   flagFaceSum_domCongr_finsetCongr linearExtensionEquiv fun _ _ ↦ by
     rw [coe_linearExtensionEquiv]
-    exact strictMono_toLinearExtension.strictMonoOn _
+    exact TauCeti.strictMono_toLinearExtension.strictMonoOn _
 
 /-- The faces of a set with `p + 1 ≥ 2` elements, indexed by the position of the removed vertex
 in increasing order. -/

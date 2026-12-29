@@ -154,9 +154,9 @@ theorem vertexEmbedding_staircaseCell (σ : RealizationCell K p) (τ : Realizati
   rw [coe_vertexEmbedding, ← h]
   -- Read in the linear extension, a set keeps its increasing enumeration.
   have heα : StrictMonoOn (linearExtensionEquiv (S := α)).toEmbedding σ.val.val := by
-    simpa using strictMono_toLinearExtension.strictMonoOn _
+    simpa using TauCeti.strictMono_toLinearExtension.strictMonoOn _
   have heβ : StrictMonoOn (linearExtensionEquiv (S := β)).toEmbedding τ.val.val := by
-    simpa using strictMono_toLinearExtension.strictMonoOn _
+    simpa using TauCeti.strictMono_toLinearExtension.strictMonoOn _
   refine congrArg toLex (Prod.ext ?_ ?_) <;>
     simp [coe_vertexEmbedding, Equiv.finsetCongr_apply, orderEmbOfFin_map_of_strictMonoOn heα,
       orderEmbOfFin_map_of_strictMonoOn heβ]

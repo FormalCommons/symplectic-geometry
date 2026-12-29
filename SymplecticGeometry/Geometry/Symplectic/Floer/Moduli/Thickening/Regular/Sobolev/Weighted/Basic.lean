@@ -10,6 +10,7 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.SmoothedAbs
 import TauCeti.Analysis.Normed.Group.Basic
+import TauCeti.Analysis.Normed.Group.Bounded
 
 /-!
 # Admissible weights for a thickened Floer trajectory
@@ -310,7 +311,7 @@ outside a compact interval. -/
 theorem IsAdmissibleWeight.exists_norm_deriv_le {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ}
     {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) : ∃ C, ∀ s, ‖deriv κ s‖ ≤ C := by
   obtain ⟨R, hR⟩ := h.exists_deriv_eq
-  exact exists_forall_norm_le_of_eventually_eq (h.contDiff.continuous_deriv (by simp))
+  exact (h.contDiff.continuous_deriv (by simp)).exists_forall_norm_le_of_eventually_eq
     (eventually_atBot.2 ⟨-R, fun s hs ↦ (hR s).1 hs⟩)
     (eventually_atTop.2 ⟨R, fun s hs ↦ (hR s).2 hs⟩)
 

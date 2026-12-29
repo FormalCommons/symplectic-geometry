@@ -51,7 +51,7 @@ were written, against the versions then pinned: at first Tau Ceti
 - **Classes.** $c_1$ is Tau Ceti's `TauCeti.firstChernClass`
   (`Topology/VectorBundle/Orientation/Complex/FirstChernClass.lean`) of the complex
   tangent bundle `(J.toContMDiff ⊤).toContinuousComplexStructure.Fiber`, as
-  in `design/adjunction.md`; $h$ is `Projectivization.hyperplaneClass`; $e$
+  in `design/adjunction.md`; $h$ is `Projectivization.integralHyperplaneClass`; $e$
   is the class $d_Z$ of *Poincaré duals of submanifolds*, in the coefficient
   ring that `design/poincare-duals.md` fixes. Where that ring is not the one
   of `firstChernClass`, `ExceptionalClass.lean` states $e$ also in the
@@ -439,9 +439,9 @@ For `n = 1` (the page's complex dimension two).
   Proof: `selfIntersectionNumber_remodel_complexCurveOrientation`, the real form
   `normalSpaceZeroSectionRealEquiv` of
   `normalSpaceZeroSectionEquiv`, invariance of the Euler class under
-  isomorphism, `hyperplaneClass_def` ($c_1(L)=-h$), and the value $1$ of
+  isomorphism, `integralHyperplaneClass_def` ($c_1(L)=-h$), and the value $1$ of
   $h$ on the fundamental class of $\mathbb CP^1$
-  (`complexManifoldEvalFundamentalClass_hyperplaneClass`).
+  (`complexManifoldEvalFundamentalClass_integralHyperplaneClass`).
 - `Blowup.selfIntersectionNumber_exceptionalDivisor_almostComplexStructure`:
   the same for the exceptional divisor `divisorRealEmbedding c` of the
   almost complex blowup `Blowup.almostComplexStructure c J hJ` of an almost
@@ -611,7 +611,7 @@ For a complex manifold `M` and `c` in the complex atlas.
   the identity theorem, `Bundle.Pullback`.
 - The library: `Projectivization.Tautological` and
   `tautologicalTwistCoreEquiv`, `complexEulerClass_twistCore_neg_one`,
-  `Projectivization.hyperplaneClass`, `firstChernClass_pullback_coe`,
+  `Projectivization.integralHyperplaneClass`, `firstChernClass_pullback_coe`,
   *Adjunction*'s `selfIntersectionNumber`,
   `Remodel`, `IsIntegrable`, and the complex orientation of
   `Geometry/Manifold/Complex/Orientation.lean`.

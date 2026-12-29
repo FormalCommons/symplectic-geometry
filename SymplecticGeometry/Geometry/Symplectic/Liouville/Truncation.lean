@@ -256,7 +256,10 @@ theorem range_completionEnd_zero :
     range (fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (0, x)) =
       frontier (range h.toCompletion) := by
   rw [← h.setOfPred_completionHeight_nonpos, IsRegularValue.frontier_setOfPred_le
-    (isRegularValue_completionHeight le_rfl) h.contMDiff_completionHeight.continuous,
+    (isRegularValue_completionHeight le_rfl)
+    (isClosed_le h.contMDiff_completionHeight.continuous continuous_const)
+    (isOpen_lt h.contMDiff_completionHeight.continuous continuous_const)
+    fun _ _ ↦ BoundarylessManifold.isInteriorPoint,
     setOfPred_completionHeight_eq (by linarith [h.collarWidth_pos]), singleton_prod, image_image,
     image_univ]
 

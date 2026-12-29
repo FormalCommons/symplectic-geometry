@@ -493,7 +493,7 @@ theorem isConvexShapeAt_shapeChain {G : ℝ} (hδ : 0 < δ) (hh : 0 < h) (hη : 
       (shapeChain_eventuallyEq_smoothedMaxChain hδ hh hJ hℓN)
   -- `ℓ` lies in the `j`-th interval of the mesh for some `j < N`.
   have hN : 0 < N := Nat.pos_of_ne_zero fun h0 ↦ by simp [h0] at hℓN; linarith
-  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN ⟨hℓa.le, hℓN.le⟩
+  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hN ⟨hℓa.le, hℓN.le⟩
   refine IsConvexShapeAt.congr_of_eventuallyEq ?_
     (shapeChain_eventuallyEq_smoothedMaxPath hδ hh hJ hj hℓj)
   have hd : ∀ i ≤ j, DifferentiableAt ℝ (A i) r := fun i hi ↦
@@ -656,7 +656,7 @@ theorem abs_iteratedDeriv_shapeChain_sub_lt_of_mem_band {A : ℕ → ℝ → ℝ
     rw [ht _ hi, ht _ hi.le]
     push_cast
     ring
-  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN ⟨hℓ.1, by linarith [hℓ.2]⟩
+  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul (h := h) hN ⟨hℓ.1, by linarith [hℓ.2]⟩
   have hAe (i : ℕ) : A i =ᶠ[𝓝 r] χ (t i) := (hAb i).filter_mono (nhds_le_nhdsSet hr)
   -- Near `r`, the stand-ins climb by more than `δ` up to the `j`-th one.
   have hup : ∀ᶠ r' in 𝓝 r, ∀ i < j, A i r' + δ ≤ A (i + 1) r' := by
@@ -729,9 +729,9 @@ theorem sub_le_shapeChain_of_mem_Icc_sub {A : ℕ → ℝ → ℝ} {t : ℕ → 
     have := hℓ.2
     simp only [Nat.cast_zero, zero_mul, add_zero] at this
     linarith [hℓ'.1, hℓ'.2]
-  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN hℓ
+  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hN hℓ
   have hℓ'b : ℓ' ∈ Icc a (a + N * h) := ⟨hℓ'.1, by linarith [hℓ'.2, hℓ.2]⟩
-  obtain ⟨i, hi, hℓ'i⟩ := exists_lt_mem_Icc_add_mul hh hN hℓ'b
+  obtain ⟨i, hi, hℓ'i⟩ := exists_lt_mem_Icc_add_mul hN hℓ'b
   have hij : i ≤ j := by
     have : (i : ℝ) * h ≤ j * h := by nlinarith [hℓ'.2, hℓ'i.1, hℓj.2]
     exact_mod_cast le_of_mul_le_mul_right this hh
@@ -759,7 +759,7 @@ theorem exists_sub_le_deriv_shapeChain {A : ℕ → ℝ → ℝ} {t : ℕ → �
     (hAθ : ∀ i ≤ N, deriv (χ (t i)) r - θ ≤ deriv (A i) r) (hℓ : ℓ ∈ Icc a b) :
     ∃ ℓ' ∈ Icc a (min b (ℓ + h)), deriv (χ ℓ') r - θ ≤ deriv (shapeChain δ η a h A N ℓ) r := by
   subst hNh
-  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hh hN hℓ
+  obtain ⟨j, hj, hℓj⟩ := exists_lt_mem_Icc_add_mul hN hℓ
   obtain ⟨i, hi, hd⟩ := exists_deriv_le_deriv_shapeChain hδ hh
     (fun i hi ↦ hA i (hi.trans hj)) hJ hj hℓj
   have hiN : i ≤ N := hi.trans hj

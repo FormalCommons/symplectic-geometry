@@ -42,7 +42,7 @@ classes.
 ## Main results
 
 * `singularCohomologyMap_fiberInclusionMap_projectiveBundleClass`: `x` restricts on each fibre,
-  read through the trivialization there, to `Projectivization.hyperplaneClass G`.
+  read through the trivialization there, to `Projectivization.integralHyperplaneClass G`.
 * `bijective_integralLerayHirsch_projectiveBundle`: the Leray–Hirsch theorem for `P(E)` over a
   compact base, for `E` of finite rank.
 * `sum_mul_projectiveBundleClass_pow_eq_zero_iff`: over a compact base, classes `aₖ` with
@@ -66,7 +66,7 @@ definition of `chernClass` needs no hypothesis on `B`: where the Leray–Hirsch 
 is not bijective, the classes of positive degree are `0`. The restriction of `x` to a fibre is
 computed by the naturality of the Euler class
 (`TauCeti.complexEulerClass_eq_singularCohomologyMap_of_fiberwise`), as in
-`Projectivization.hyperplaneClass_map`: the fibre inclusion acts on lines by Tau Ceti's
+`Projectivization.integralHyperplaneClass_map`: the fibre inclusion acts on lines by Tau Ceti's
 `ContinuousLinearEquiv.mapProjectivization` of the trivialization, and the fibrewise isomorphisms
 of tautological lines are its restrictions
 `Projectivization.tautologicalMapProjectivizationEquiv`.
@@ -114,7 +114,7 @@ theorem singularCohomologyMap_fiberInclusionMap_projectiveBundleClass (b : B) :
     TopCat.singularCohomologyMap
         (TopCat.ofHom ((trivializationAt (ℙ ℂ G) (fun b ↦ ℙ ℂ (E b)) b).fiberInclusionMap
           (mem_baseSet_trivializationAt _ _ b)))
-        2 (projectiveBundleClass G E) = Projectivization.hyperplaneClass G := by
+        2 (projectiveBundleClass G E) = Projectivization.integralHyperplaneClass G := by
   set e := trivializationAt G E b
   have hb : b ∈ e.baseSet := mem_baseSet_trivializationAt G E b
   set L := (e.continuousLinearEquivAt ℂ b hb).symm
@@ -138,7 +138,7 @@ theorem singularCohomologyMap_fiberInclusionMap_projectiveBundleClass (b : B) :
     (E' := Projectivization.Tautological ℂ G)
     (φ := Projectivization.tautologicalMapProjectivizationEquiv L)
     ?_
-  · rw [hg, projectiveBundleClass_def, Projectivization.hyperplaneClass_def, map_neg, h]
+  · rw [hg, projectiveBundleClass_def, Projectivization.integralHyperplaneClass_def, map_neg, h]
     exact congrArg _ (TopCat.uliftIntegralCohomologyIso_naturality_apply _ 2 _).symm
   · refine ProjectiveBundle.continuous_totalSpace_tautological_iff.2
       ⟨hcont.comp (Projectivization.continuous_proj_tautological ℂ G), ?_⟩
@@ -182,7 +182,7 @@ private theorem basis_fiberInclusionMap_projectiveBundleClassPow {m : ℕ}
       { default := ⟨i, rfl⟩
         uniq := fun j ↦ Subtype.ext (Fin.ext (Nat.eq_of_mul_eq_mul_left two_pos j.property)) }
     set v := ((TopCat.of (ℙ ℂ G)).evenIntegralCohomologyOf 1
-      (Projectivization.hyperplaneClass G) ^ (i : ℕ)) i
+      (Projectivization.integralHyperplaneClass G) ^ (i : ℕ)) i
     have hv (j) : TopCat.singularCohomologyMap
         (TopCat.ofHom ((trivializationAt (ℙ ℂ G) (fun b ↦ ℙ ℂ (E b)) b).fiberInclusionMap
           (mem_baseSet_trivializationAt _ _ b))) (2 * i) (projectiveBundleClassPow G E _ j) =
@@ -193,7 +193,7 @@ private theorem basis_fiberInclusionMap_projectiveBundleClassPow {m : ℕ}
       rw [projectiveBundleClassPow_mk, ← TopCat.evenIntegralCohomologyMap_apply, map_pow,
         TopCat.evenIntegralCohomologyMap_of,
         singularCohomologyMap_fiberInclusionMap_projectiveBundleClass]
-    have hbij := Projectivization.bijective_zsmul_hyperplaneClass_pow hm (k := i) (by omega)
+    have hbij := Projectivization.bijective_zsmul_integralHyperplaneClass_pow hm (k := i) (by omega)
     have hbij' : Function.Bijective (LinearMap.toSpanSingleton ℤ _ v) := by
       convert hbij using 1
       funext m
@@ -541,9 +541,9 @@ namespace Projectivization
 projective space `ℙ ℂ V` is minus the hyperplane class: `c₁(𝒪(-1)) = -h`. -/
 theorem chernClass_one_tautological (V : Type) [NormedAddCommGroup V] [NormedSpace ℂ V]
     [FiniteDimensional ℂ V] :
-    SymplecticGeometry.Bundle.chernClass ℂ (Tautological ℂ V) 1 = -hyperplaneClass V := by
+    SymplecticGeometry.Bundle.chernClass ℂ (Tautological ℂ V) 1 = -integralHyperplaneClass V := by
   rw [SymplecticGeometry.Bundle.chernClass_one_eq_complexEulerClass _ _ (Module.finrank_self ℂ),
-    hyperplaneClass_def, neg_neg]
+    integralHyperplaneClass_def, neg_neg]
 
 end Projectivization
 

@@ -24,13 +24,14 @@ import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 For a continuous real-linear operator `Ψ` between complex normed spaces, whose real structures may
 be given separately from the complex ones as long as they are compatible with them, Tau Ceti's
 `ContinuousLinearMap.complexLinearPart` and `ContinuousLinearMap.complexAntilinearPart` both have
-operator norm at most `‖Ψ‖` (`ContinuousLinearMap.norm_complexLinearPart_le`,
-`ContinuousLinearMap.norm_complexAntilinearPart_le`), with pointwise forms. Seen as a
-real-linear operator by Tau Ceti's `ContinuousLinearMap.complexAntilinearPartL`, the
-complex-antilinear part keeps its operator norm
-(`ContinuousLinearMap.norm_complexAntilinearPartL_apply`), so `complexAntilinearPartL` itself has
-operator norm at most `1` (`ContinuousLinearMap.norm_complexAntilinearPartL_le`). The bound on
-the complex-antilinear part also makes it a continuous real-linear map into the
+operator norm at most `‖Ψ‖` (Tau Ceti's `ContinuousLinearMap.norm_complexLinearPart_le`, and
+`ContinuousLinearMap.opNorm_complexAntilinearPart_le`, which Tau Ceti has only when the real
+structures come from the complex ones), with pointwise forms. Seen as a real-linear operator by Tau
+Ceti's `ContinuousLinearMap.complexAntilinearPartL`, the complex-antilinear part keeps its
+operator norm (`ContinuousLinearMap.norm_complexAntilinearPartL_apply`), so
+`complexAntilinearPartL` itself has operator norm at most `1`
+(`ContinuousLinearMap.norm_complexAntilinearPartL_le`). The bound on the complex-antilinear part
+also makes it a continuous real-linear map into the
 complex-antilinear operators, `ContinuousLinearMap.complexAntilinearPartCLM`, again of operator
 norm at most `1` (`ContinuousLinearMap.norm_complexAntilinearPartCLM_le`); the same holds for
 Tau Ceti's `ContinuousLinearMap.complexLinearPartL`, the complex-linear part as a continuous map
@@ -218,14 +219,10 @@ theorem norm_complexAntilinearPart_apply_le (Ψ : E →L[ℝ] F) (v : E) :
   exact TauCeti.norm_two_inv_smul_add_le (Ψ.le_opNorm v)
     (by simpa [norm_smul] using Ψ.le_opNorm (Complex.I • v))
 
-/-- The complex-linear part of a real-linear operator has norm at most that of the operator. -/
-theorem norm_complexLinearPart_le (Ψ : E →L[ℝ] F) :
-    ‖Ψ.complexLinearPart‖ ≤ ‖Ψ‖ :=
-  opNorm_le_bound _ (norm_nonneg Ψ) Ψ.norm_complexLinearPart_apply_le
-
-/-- The complex-antilinear part of a real-linear operator has norm at most that of the
-operator. -/
-theorem norm_complexAntilinearPart_le (Ψ : E →L[ℝ] F) :
+/-- The complex-antilinear part of a real-linear operator has norm at most that of the operator.
+Unlike Tau Ceti's `ContinuousLinearMap.norm_complexAntilinearPart_le`, the real structures of `E`
+and `F` may be given separately from their complex ones. -/
+theorem opNorm_complexAntilinearPart_le (Ψ : E →L[ℝ] F) :
     ‖Ψ.complexAntilinearPart‖ ≤ ‖Ψ‖ :=
   opNorm_le_bound _ (norm_nonneg Ψ) Ψ.norm_complexAntilinearPart_apply_le
 
@@ -245,7 +242,7 @@ theorem norm_complexAntilinearPartL_le :
     ‖(complexAntilinearPartL : (E →L[ℝ] F) →L[ℝ] E →L[ℝ] F)‖ ≤ 1 :=
   opNorm_le_bound _ zero_le_one fun Ψ ↦ by
     rw [one_mul, norm_complexAntilinearPartL_apply]
-    exact norm_complexAntilinearPart_le Ψ
+    exact opNorm_complexAntilinearPart_le Ψ
 
 /-- The complex-antilinear part, as a continuous real-linear map from the real-linear operators
 to the complex-antilinear ones. Tau Ceti's `ContinuousLinearMap.complexAntilinearPartL` is the
@@ -255,7 +252,7 @@ noncomputable def complexAntilinearPartCLM : (E →L[ℝ] F) →L[ℝ] E →L⋆
     { toFun := complexAntilinearPart
       map_add' := complexAntilinearPart_add
       map_smul' := complexAntilinearPart_smul }
-    1 fun Ψ ↦ by simpa using norm_complexAntilinearPart_le Ψ
+    1 fun Ψ ↦ by simpa using opNorm_complexAntilinearPart_le Ψ
 
 @[simp]
 theorem complexAntilinearPartCLM_apply (Ψ : E →L[ℝ] F) :
@@ -273,7 +270,7 @@ real-linear map into the complex-linear operators, has operator norm at most `1`
 theorem norm_complexLinearPartL_le :
     ‖(complexLinearPartL : (E →L[ℝ] F) →L[ℝ] E →L[ℂ] F)‖ ≤ 1 :=
   opNorm_le_bound _ zero_le_one fun Ψ ↦ by
-    simpa using norm_complexLinearPart_le Ψ
+    simpa using Ψ.norm_complexLinearPart_le
 
 end CompatibleReal
 

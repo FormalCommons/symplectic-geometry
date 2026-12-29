@@ -176,7 +176,8 @@ theorem pullbackAction_hom_app_of_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
       eqToHom_trans]
   have hβ : e.pullbackAction f hf 1 = (Sheaf.pushforwardId A).inv.app _ ≫
       (Sheaf.pushforwardEq A (actionHom_one σ).symm).hom.app _ := by
-    refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+    refine Sheaf.pullback_hom_ext' ?_
+    refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
     rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
       Presheaf.pushforward_map_app,
       ← cancel_mono (Sheaf.pushforwardObjObjIso (actionHom σ 1) _ ((Opens.map f).obj U)).hom,
@@ -205,7 +206,8 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
       e.pullbackAction f hf g ≫
         (Sheaf.pushforward A (actionHom σ g)).map (e.pullbackAction f hf h) ≫
           (Sheaf.pushforwardCompIsoOfEq A (actionHom_mul σ g h).symm).hom.app _ := by
-    refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+    refine Sheaf.pullback_hom_ext' ?_
+    refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
     rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
       Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
       ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,

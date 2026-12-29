@@ -114,7 +114,7 @@ lemma hocolimFlagSum_single_eq_zero {s : Finset (LinearExtension S)} {p : ℕ}
   simp only [hocolimFlagSum, Finsupp.liftAddHom_apply_single]
   split_ifs with h₁ h₂
   · exact absurd h₂.2 (hs h₁ h₂.1)
-  all_goals exact AddMonoidHom.zero_apply k
+  all_goals exact _root_.zero_apply k
 
 /-- Precomposition with the arrow `E[J] ⟶ E[I]` of `E`, for intervals `I ≤ J`, turns
 `hocolimFlagSum E I` into `hocolimFlagSum E J`, on a function such that each flag with `p + 1`

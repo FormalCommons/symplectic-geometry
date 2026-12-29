@@ -242,7 +242,7 @@ theorem ContMDiffOn.exists_pos_isMaximalTotallyReal_of_near {F κ : Type*} [Norm
       IsMaximalTotallyReal.injective_of_two_mul_finrank_eq (hL x hx)
         (hJc.comp Subtype.val_injective) hdim
     obtain ⟨ε, hε, h⟩ := exists_pos_isMaximalTotallyReal_range_of_continuousOn (hC k) hcont
-      (continuousOn_const (c := Jc)) hA
+      (continuousOn_const (c := Jc))
       (fun x hx ↦ by simpa only [ContinuousLinearMap.coe_comp] using hJc.comp (hA x hx)) hL
     exact ⟨ε, hε, fun x hx B hB ↦ h x hx B Jc hB (by simpa using hε)⟩
   choose ε hε hrad using hrad

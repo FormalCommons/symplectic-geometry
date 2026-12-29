@@ -47,12 +47,10 @@ needs the convergence of the energy densities and the masses that
 almost complex structures.
 
 The extension holds for any smooth almost complex structure `J₀` tamed by a nondegenerate form
-`ω` on a compact manifold, with a uniform tameness constant with respect to an injective
-differentiable map `e : M → F`
+`ω` on a compact Hausdorff manifold
 (`exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset`, in the namespace
-`TauCeti.SmoothTwoForm.IsNondegenerate`); for a family of Floer data over the simplex the
-constant comes from the compactness of `M`
-(`Floer.JHSimplex.exists_pos_forall_mul_norm_mvfderiv_sq_le`).
+`TauCeti.SmoothTwoForm.IsNondegenerate`); over the simplex, `M` is Hausdorff since it embeds
+by the injective continuous map `e : M → F`.
 
 Both results apply to the sphere components of a sequence of Floer trajectories of bounded
 energy, reparametrized by any pseudoholomorphic diffeomorphisms of the Riemann sphere, such as
@@ -66,13 +64,13 @@ with their energy densities. Their energies
 
 ## Proof
 
-In each chart, Tau Ceti's removal of finitely many finite-energy punctures,
-`exists_eventuallyEq_and_contMDiffOn_of_finite_energy_of_finite`, in the namespace
-`TauCeti.SmoothTwoForm.IsNondegenerate`, fills the reading over its bubbling points to a map
-that is smooth and `J₀`-holomorphic on the whole disc. The two filled readings are compatible
-on the annulus where both charts read the disc of radius `2`: off finitely many points both
-compute `W`, and both are continuous, so they agree there (`M` is Hausdorff, since `e` is
-injective and continuous). They then glue to the sphere by
+In each chart, Tau Ceti's removal of finitely many finite-energy punctures of a pseudoholomorphic
+map, `exists_eventuallyEq_and_contMDiffOn_of_isComplexLinearMap_perturbedMFDeriv_zero_of_finite`
+in the namespace `TauCeti.SmoothTwoForm.IsNondegenerate`, fills the reading over its bubbling
+points to a map that is smooth and `J₀`-holomorphic on the whole disc. The two filled readings
+are compatible on the annulus where both charts read the disc of radius `2`: off finitely many
+points both compute `W`, and both are continuous, so they agree there, since `M` is Hausdorff.
+They then glue to the sphere by
 `TauCeti.SmoothTwoForm.exists_contMDiff_isPseudoholomorphic_onePoint_of_eq_inv`
 (`Floer/Compactness/Sphere.lean`), which needs no removal of singularities.
 
@@ -115,13 +113,12 @@ namespace TauCeti.SmoothTwoForm
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type*}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
-  {ω : SmoothTwoForm I M} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  {ω : SmoothTwoForm I M}
 
 /-- **A limit off finitely many points of the Riemann sphere extends to a pseudoholomorphic
-sphere.** Let `ω` be a nondegenerate two-form on a compact boundaryless manifold `M` taming a
-smooth almost complex structure `J₀`, uniformly with constant `c > 0` with respect to an injective
-differentiable map `e : M → F`. Write `D` for the Euclidean disc `|z| < 2` in the real
-coordinates `Complex.equivRealProdCLM`. Let `W : OnePoint ℂ → M` be read as `v` in the affine
+sphere.** Let `ω` be a nondegenerate two-form on a compact Hausdorff boundaryless manifold `M`
+taming a smooth almost complex structure `J₀`. Write `D` for the Euclidean disc `|z| < 2` in the
+real coordinates `Complex.equivRealProdCLM`. Let `W : OnePoint ℂ → M` be read as `v` in the affine
 chart off a finite set `Z ⊆ D`, and as `v'` in the chart `invChart.symm` at `∞` off a finite set
 `Z' ⊆ D`, where `v` and `v'` are `C¹` and `J₀`-holomorphic, with integrable energy densities, on
 `D \ Z` and `D \ Z'`. Then there is a smooth sphere `w`, pseudoholomorphic for the complex
@@ -129,10 +126,7 @@ structure of the Riemann sphere and `J₀`, which is `v` in the affine chart off
 chart at `∞` off `Z'`; so `w` agrees with `W` there. -/
 theorem IsNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset
     (hω : ω.IsNondegenerate) (J₀ : SmoothAlmostComplexStructure I M)
-    (hJ₀ : ∀ x, (hω.symplecticFormAt x).Tames (J₀.almostComplexStructureAt x)) {e : M → F}
-    (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x) (he_inj : Injective e) {c : ℝ} (hc : 0 < c)
-    (hJc : ∀ x v, c * ‖mvfderiv I e x v‖ ^ 2 ≤
-      hω.symplecticFormAt x v (J₀.almostComplexStructureAt x v))
+    [T2Space M] (hJ₀ : ∀ x, (hω.symplecticFormAt x).Tames (J₀.almostComplexStructureAt x))
     {Z Z' : Finset (ℝ × ℝ)} {v v' : ℝ × ℝ → M} {W : OnePoint ℂ → M}
     (hZ : ↑Z ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2)
     (hZ' : ↑Z' ⊆ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2)
@@ -163,15 +157,13 @@ theorem IsNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_fin
   have hD : IsOpen D := isOpen_ball.preimage R.symm.continuous
   have hmemD (z : ℂ) : R z ∈ D ↔ ‖z‖ < 2 := by
     simp only [D, mem_preimage, ContinuousLinearEquiv.symm_apply_apply, mem_ball_zero_iff]
-  have : T2Space M := .of_injective_continuous he_inj (continuous_iff_continuousAt.2
-    fun x ↦ (he x).continuousAt)
   -- Fill the bubbling points of each reading.
   obtain ⟨u, hu, huC, huhol, -⟩ :=
-    hω.exists_eventuallyEq_and_contMDiffOn_of_finite_energy_of_finite J₀ hJ₀ he he_inj hc hJc hD
-      hZ hv hhol hint
+    hω.exists_eventuallyEq_and_contMDiffOn_of_isComplexLinearMap_perturbedMFDeriv_zero_of_finite J₀
+      hJ₀ hD hZ hv hhol hint
   obtain ⟨u', hu', huC', huhol', -⟩ :=
-    hω.exists_eventuallyEq_and_contMDiffOn_of_finite_energy_of_finite J₀ hJ₀ he he_inj hc hJc hD
-      hZ' hv' hhol' hint'
+    hω.exists_eventuallyEq_and_contMDiffOn_of_isComplexLinearMap_perturbedMFDeriv_zero_of_finite J₀
+      hJ₀ hD hZ' hv' hhol' hint'
   -- The two fillings agree on the annulus where both charts read the disc of radius `2`.
   have hcompat (z : ℂ) (hz0 : z ≠ 0) (hz : ‖z‖ < 2) (hz' : ‖z⁻¹‖ < 2) :
       u (R z) = u' (R z⁻¹) := by
@@ -393,10 +385,9 @@ theorem exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset (σ : JHSimp
         w (equivRealProdCLM.symm y) = v y) ∧
       (∀ y ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z',
         w (invChart.symm (equivRealProdCLM.symm y)) = v' y) := by
-  obtain ⟨c, hc, hJc⟩ := σ.exists_pos_forall_mul_norm_mvfderiv_sq_le he
+  have : T2Space M := .of_injective_continuous he_inj he.continuous
   exact σ.isNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_finset (σ.J b₀)
-    (σ.tames_symplecticFormAt_J b₀) (fun x ↦ he.mdifferentiable (by norm_num) x) he_inj hc
-    (hJc b₀) hZ hZ' hv hhol hint hv' hhol' hint' hW hW'
+    (σ.tames_symplecticFormAt_J b₀) hZ hZ' hv hhol hint hv' hhol' hint' hW hW'
 
 end SymplecticGeometry.Floer.JHSimplex
 

@@ -8,7 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Analysis.Calculus.BumpFunction.Cutoff
-import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
+import TauCeti.Geometry.Manifold.ContMDiff.Chart.Cutoff
 import TauCeti.Topology.OpenPartialHomeomorph.Basic
 import TauCeti.Topology.OpenPartialHomeomorph.Support
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic

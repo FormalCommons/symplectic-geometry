@@ -94,9 +94,9 @@ The formula for the iterated collapse is proved by induction on the number of fa
 collapse formula on `S² × S^{2(m+1)}`, with the degree written as `2(m+2)`, pulls `u` back to
 `±⟨u, γ⟩` times the cup product of the pulled-back generators; on the first factor the
 generator of `H²(S²; ℤ)` pulls back to `±h`
-(`Projectivization.singularCohomologyMap_sphereGenerator_eq_hyperplaneClass_or_eq_neg_…`), which
-is `∓c₁(𝒪(-1))`, and on the second the induction hypothesis applies. The induction follows the
-one of `Projectivization.not_isOfFinAddOrder_prod_singularCohomologyMap`.
+(`Projectivization.singularCohomologyMap_sphereGenerator_eq_integralHyperplaneClass_or_eq_neg`),
+which is `∓c₁(𝒪(-1))`, and on the second the induction hypothesis applies. The induction follows
+the one of `Projectivization.not_isOfFinAddOrder_prod_singularCohomologyMap`.
 
 ## References
 

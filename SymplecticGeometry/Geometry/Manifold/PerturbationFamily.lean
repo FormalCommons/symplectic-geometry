@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Data.List.Pi
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Foldr
 import SymplecticGeometry.Topology.MetricSpace.Tube
-import TauCeti.Geometry.Manifold.Diffeomorph.Extend
+import TauCeti.Geometry.Manifold.Diffeomorph.Extend.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Perturbation
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.RegularValue.Partial

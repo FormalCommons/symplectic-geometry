@@ -17,20 +17,20 @@ The trees of
 bubbling points `z ∈ Z` of the shifted cylinder maps `u_k (s, t) = x_k.cylinderMap i_k
 (c_k + s, t)` of a sequence of Floer trajectories. This file shows that, for a neck threshold `δ`
 below a constant `δ₀ > 0` chosen before the gap and the threshold, these trees can be chosen
-with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`): at every level and
-every bubbling point `z'` of it, the sphere of each child level at `z'` that keeps the mass there up
-to the gap `η` has, at infinity, the value of the parent at `z'`. Along the same subsequence, the
-neck between the limit cylinder and every level of the rescalings at centres `0` and scales `1`,
-such as the root of a tree, has the energy bounds of
+with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`): at every level
+and every bubbling point `z'` of it, the sphere of each child level at `z'` that keeps the mass
+there up to the gap `η` has, at infinity, the value of the parent at `z'`. Along the same
+subsequence, the neck between the limit cylinder and every level of the rescalings at centres `0`
+and scales `1`, such as the root of a tree, has the energy bounds of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck`. When the shifted
-cylinders converge to a map `v` off the points over `Z`, these bounds attach the root of each
-tree to `v`: the limit of `v` at `z` is the limit at infinity of the root.
+cylinders converge to a map `v` off the points over `Z`, these bounds attach the root of each tree
+to `v`: the limit of `v` at `z` is the limit at infinity of the root.
 
 ## Main results
 
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
-* `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap`:
+* `exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_annulus_cylinderMap`:
   there are `δ₀ > 0` and `η₁ > 0` such that for every gap `η` and threshold `δ` with
   `0 < η ≤ η₁` and `η < δ ≤ δ₀` there is one subsequence along which every `z ∈ Z` carries an
   attached bubble tree of mass `m z` with gap `η` and neck energy below `δ`, together with the
@@ -59,8 +59,8 @@ compact `D` (`Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt`). 
 closed ball about `0` whose interior holds `Z`, as
 `Floer.Trajectory.exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall` does; the
 threshold `δ₀` is a positive number below the thresholds, for these data and each of the finitely
-many structures `σ.J (ℓ (z.1))`, of the
-library's `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`
+many structures `σ.J (ℓ (z.1))`, of the library's
+`IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric`
 (in the namespace `TauCeti.SmoothTwoForm`). The trees and the root-neck bounds are those of
 `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_annulus_cylinderMap`;
 once their Hamiltonians are written as `σ.cylinderKt φ r_k`, the parametric theorem applies to them
@@ -111,7 +111,7 @@ for every gap `η` and threshold `δ` with `0 < η ≤ η₁` and `η < δ ≤ �
 `χ` along which:
 
 * every `z ∈ Z` carries a bubble tree of mass `m z` with mass gap `η` whose levels are attached
-  (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`), for the rescalings `w ↦ u_{χ k}(0 + 1 • w)`,
+  (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`), for the rescalings `w ↦ u_{χ k}(0 + 1 • w)`,
   the energies of the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, as in that
   theorem;
 * every level at `z ∈ Z` of these rescalings, with scales `ε'ₖ`, centres `s'ₖ` and unit-disc
@@ -125,9 +125,10 @@ holds for every `δ ≤ δ₀`, so a caller may take `δ` below a threshold of i
 takes the soft-rescaling hypotheses of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` from the neck
 bounds of the trees (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), as the library's
-`IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric` does. -/
+`IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric` does.
+-/
 theorem
-    exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap
+    exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_annulus_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
         : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
@@ -147,7 +148,7 @@ theorem
     (hm₀ : ∀ z ∈ Z, 0 < m z) :
     ∃ δ₀ > 0, ∃ η₁ > 0, ∀ ⦃δ η : ℝ⦄, 0 < η → η ≤ η₁ → η < δ → δ ≤ δ₀ →
       ∃ χ : ℕ → ℕ, StrictMono χ ∧ ∀ z ∈ Z,
-      SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0)
+      SmoothTwoForm.IsAttachedChildBubbleTree ω (fun _ _ _ ↦ 0)
         (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
         (σ.J (ℓ.curve z.1)) e η
         (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)
@@ -192,7 +193,7 @@ theorem
   -- The attachment threshold for each of the finitely many frozen structures, and a threshold
   -- below all of them.
   have hatt (z : ℝ × ℝ) :=
-    σ.isNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
+    σ.isNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric
       (J₀ := σ.J (ℓ.curve z.1)) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC
       (isCompact_closedBall 0 S) hF
   choose δz hδz hatt using hatt

@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Metrizable.Basic
 public import TauCeti.Dynamics.Flow.Stable
 import Mathlib.Topology.Metrizable.Uniformity
+import Mathlib.Topology.Separation.CompletelyRegular
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Dynamics.Flow.Breaking
 import TauCeti.Dynamics.Flow.Lyapunov
@@ -83,9 +84,12 @@ theorem exists_mem_stableSet_of_forall_mem_of_antitone (hg : Continuous g) {w : 
     (hrest : ∀ y, (∀ t, g (φ t y) = g y) → ∀ t, φ t y = y) {K C : Set α} (hK : IsClosed K)
     (hC : C.Finite) (hKC : ∀ x ∈ K, (∀ t, φ t x = x) → x ∈ C)
     (hw : ∀ t, 0 ≤ t → φ t w ∈ K) : ∃ p ∈ C, w ∈ stableSet φ p := by
-  obtain ⟨p, hp, hlim⟩ := exists_tendsto_atTop_of_antitone φ hg w hanti hC fun z hz hconst ↦
+  obtain ⟨p, hp, hlim⟩ := exists_tendsto_atTop_of_antitone isCompact_univ
+    (Eventually.of_forall fun _ ↦ mem_univ _) hanti
+    (Set.Countable.isTotallyDisconnected (Set.Finite.countable (hC.inter_of_left _)))
+    (fun _ _ _ _ ↦ hg.continuousAt) fun z hz hconst ↦
     hKC z (hK.mem_of_mapClusterPt hz (eventually_atTop.2 ⟨0, hw⟩)) (hrest z hconst)
-  exact ⟨p, hp, mem_stableSet.2 hlim⟩
+  exact ⟨p, hp.1, mem_stableSet.2 hlim⟩
 
 /-- **A trapped backward orbit converges to a rest point.** The time reversal of
 `Flow.exists_mem_stableSet_of_forall_mem_of_antitone`: if the backward orbit of `w` stays in a
@@ -96,9 +100,12 @@ theorem exists_mem_unstableSet_of_forall_mem_of_antitone (hg : Continuous g) {w 
     (hrest : ∀ y, (∀ t, g (φ t y) = g y) → ∀ t, φ t y = y) {K C : Set α} (hK : IsClosed K)
     (hC : C.Finite) (hKC : ∀ x ∈ K, (∀ t, φ t x = x) → x ∈ C)
     (hw : ∀ t, t ≤ 0 → φ t w ∈ K) : ∃ p ∈ C, w ∈ unstableSet φ p := by
-  obtain ⟨p, hp, hlim⟩ := exists_tendsto_atBot_of_antitone φ hg w hanti hC fun z hz hconst ↦
+  obtain ⟨p, hp, hlim⟩ := exists_tendsto_atBot_of_antitone isCompact_univ
+    (Eventually.of_forall fun _ ↦ mem_univ _) hanti
+    (Set.Countable.isTotallyDisconnected (Set.Finite.countable (hC.inter_of_left _)))
+    (fun _ _ _ _ ↦ hg.continuousAt) fun z hz hconst ↦
     hKC z (hK.mem_of_mapClusterPt hz (eventually_atBot.2 ⟨0, hw⟩)) (hrest z hconst)
-  exact ⟨p, hp, mem_unstableSet.2 hlim⟩
+  exact ⟨p, hp.1, mem_unstableSet.2 hlim⟩
 
 end Trapped
 

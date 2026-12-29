@@ -167,7 +167,7 @@ private theorem exists_lipschitzOnWith_slice_of_radius {V : Submodule ℝ (Eₛ 
     refine AntilipschitzWith.of_le_mul_dist fun v v' ↦ ?_
     have h := (happ p hp).one_sub_mul_norm_sub_le (P := (0 : V →+ W × Eᵤ)) hM.le
       (fun z _ ↦ by simpa using hest z) v.property v'.property
-    simp only [AddMonoidHom.zero_apply, sub_zero, norm_zero, add_zero, NNReal.coe_mul,
+    simp only [zero_apply, sub_zero, norm_zero, add_zero, NNReal.coe_mul,
       coe_nnNorm] at h
     simp only [Subtype.dist_eq, domRestrict_apply, dist_eq_norm, NNReal.coe_mul,
       NNReal.coe_ofNat]

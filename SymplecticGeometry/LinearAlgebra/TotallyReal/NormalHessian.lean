@@ -63,7 +63,7 @@ private theorem pos_add_normalHessian_of_eq_zero {ω₁ : E →L[ℝ] E →L[ℝ
       normalHessian (n (Complex.I • v)) γ 0 (n (Complex.I • a)) (n (Complex.I • a)) := by
   set w₀ := n (Complex.I • v)
   rw [normalHessian_zero_one_apply_self, normalHessian_zero_one_apply_self,
-    add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)] at hA0
+    add_eq_zero_iff_of_nonneg_left (sq_nonneg _) (sq_nonneg _)] at hA0
   obtain ⟨h₂, h₁⟩ : n a = (⟪w₀, n a⟫ / ‖w₀‖ ^ 2) • w₀ ∧
       n (Complex.I • a) = (⟪w₀, n (Complex.I • a)⟫ / ‖w₀‖ ^ 2) • w₀ := by
     simpa [sub_eq_zero] using hA0
