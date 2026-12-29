@@ -17,8 +17,8 @@ Let `C` be a stable tree of spheres with matrices `Z e` of Möbius coordinates a
 of its nodes, node positions `σ` and gluing parameters `τ`, and write
 `Ẑ e = Z e * !![1, σ e; 0, 1]`. For a branch `e` from the component `v` to the component `v'`,
 homogeneous coordinates `w` on `v` and `w'` on `v'` are related by the plumbing at the node of `e`
-(`TreeCurve.RegluePlumbingRel`) when `a = adjugate (Ẑ e) *ᵥ w` and
-`a' = adjugate (Ẑ e.rev) *ᵥ w'` have `a 1 ≠ 0` and `a' 1 ≠ 0`, and the coordinates
+(`TreeCurve.RegluePlumbingRel`) when `a = C.branchCoord Z σ e w` and
+`a' = C.branchCoord Z σ e.rev w'` have `a 1 ≠ 0` and `a' 1 ≠ 0`, and the coordinates
 `u = a 0 / a 1` and `u' = a' 0 / a' 1` satisfy `‖u‖ < 1`, `‖u'‖ < 1` and `u * u' = τ e.1`, with
 `u = u' = 0` when the node stays. This is `CurveChart.BranchCoordinates.PlumbingRel` of
 `StableMap/GluingChart.lean`, read through the matrices `Ẑ e`. The relation is symmetric

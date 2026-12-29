@@ -12,13 +12,12 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.S
 # The extra point at a glued node
 
 Let `C` be a tree of spheres with matrices `Z e` of Möbius coordinates at the branches `e` of its
-nodes, node positions `σ` and gluing parameters `τ`, and write `Ẑ e = Z e * !![1, σ e; 0, 1]` for
-the moved coordinate matrices. Let `e` be a branch from the component `v` to the component `v'`
-whose node is glued (`τ e.1 ≠ 0`), with `Z e` and `Z e.rev` invertible. Two homogeneous
-coordinates `w` on `v` and `w'` on `v'` are related by the plumbing at the node of `e` when
-`a = adjugate (Ẑ e) *ᵥ w` and `a' = adjugate (Ẑ e.rev) *ᵥ w'` have `a 1 ≠ 0`, `a' 1 ≠ 0` and
-`(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`. Then the cross ratios of the regluing with an extra point,
-computed with the new mark at `w` on `v` and at `w'` on `v'`, are the same
+nodes, node positions `σ` and gluing parameters `τ`. Let `e` be a branch from the component `v` to
+the component `v'` whose node is glued (`τ e.1 ≠ 0`), with `Z e` and `Z e.rev` invertible. Two
+homogeneous coordinates `w` on `v` and `w'` on `v'` are related by the plumbing at the node of `e`
+when `a = C.branchCoord Z σ e w` and `a' = C.branchCoord Z σ e.rev w'` have `a 1 ≠ 0`, `a' 1 ≠ 0`
+and `(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`. Then the cross ratios of the regluing with an extra
+point, computed with the new mark at `w` on `v` and at `w'` on `v'`, are the same
 (`TreeCurve.reglueMoveCrossRatios_eq_of_branch`).
 
 This is the case `m = C.reglueMarks y x` of
@@ -49,8 +48,8 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **Points related at a glued node give the same cross ratios of the regluing with an extra
 point.** Let the branch `e` join the component `v` to the component `v'`, with `τ e.1 ≠ 0` and
-`Z e`, `Z e.rev` invertible, and write `Ẑ e = Z e * !![1, σ e; 0, 1]`. Let
-`a = adjugate (Ẑ e) *ᵥ w` and `a' = adjugate (Ẑ e.rev) *ᵥ w'` have `a 1 ≠ 0`, `a' 1 ≠ 0` and
+`Z e`, `Z e.rev` invertible. Let `a = C.branchCoord Z σ e w` and
+`a' = C.branchCoord Z σ e.rev w'` have `a 1 ≠ 0`, `a' 1 ≠ 0` and
 `(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`, so that the points `w` of `v` and `w'` of `v'` are
 identified by the plumbing at the node of `e`. Then for points `z` of `v` and `z'` of `v'` that
 are not special, the cross ratios of the regluing with the new mark at `w` on `v` and at `w'` on

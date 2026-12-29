@@ -15,14 +15,13 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 Let `C : TreeCurve L` be a tree of spheres, `f` a node of `C` and `(f, s)` a branch of `f`, on the
 component `v`. Put a new mark at a point `z` of `v` that is not special (`TreeCurve.markAt`), and
-give it the homogeneous coordinates `w`; for the moved coordinate matrix
-`A = Z (f, s) * !![1, σ (f, s); 0, 1]` of the branch, write `adjugate A *ᵥ w = c • ![u, 1]`, so
-that `u` is the coordinate of the new mark centred at the moved point of the node. On the other
-side, insert a new sphere at `f` that carries the new mark at `1` (`TreeCurve.bubbleNode`), with
-the coordinate matrices extended by `1` and `!![0, 1; 1, 0]`, the node positions by `0`, and the
-gluing parameter `u` at the node of the new sphere on the side of `(f, s)`, the two gluing
-parameters of the new sphere multiplying to `τ f`. Then for `u ≠ 0` the cross ratios of the marks
-for the moved branch matrices agree in the two trees
+give it the homogeneous coordinates `w`; for its coordinates at the branch, write
+`C.branchCoord Z σ (f, s) w = c • ![u, 1]`, so that `u` is the coordinate of the new mark centred at
+the moved point of the node. On the other side, insert a new sphere at `f` that carries the new mark
+at `1` (`TreeCurve.bubbleNode`), with the coordinate matrices extended by `1` and `!![0, 1; 1, 0]`,
+the node positions by `0`, and the gluing parameter `u` at the node of the new sphere on the side of
+`(f, s)`, the two gluing parameters of the new sphere multiplying to `τ f`. Then for `u ≠ 0` the
+cross ratios of the marks for the moved branch matrices agree in the two trees
 (`TreeCurve.branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode`): the point `1` of the new
 sphere sits at `u` in the coordinate on the side of `(f, s)`, and the plumbing of the new sphere
 at its two nodes is the plumbing of `C` at `f`. This holds also for `τ f = 0`.
@@ -53,9 +52,8 @@ other node `g`. For `u ≠ 0` they satisfy the hypotheses on the gluing paramete
 The same comparison of vectors handles a node that is glued rather than split. Let `e` be a
 branch from `v` to `v'` with `τ e.1 ≠ 0` and `Z e`, `Z e.rev` invertible, and let `w` on `v`
 and `w'` on `v'` be homogeneous coordinates that the plumbing at the node of `e` identifies:
-for `a = adjugate (Ẑ e) *ᵥ w` and `a' = adjugate (Ẑ e.rev) *ᵥ w'`, with
-`Ẑ e = Z e * !![1, σ e; 0, 1]`, we have `a 1 ≠ 0`, `a' 1 ≠ 0` and
-`(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`. Then the cross ratios of the marks are the same with the
+for `a = C.branchCoord Z σ e w` and `a' = C.branchCoord Z σ e.rev w'` we have `a 1 ≠ 0`, `a' 1 ≠ 0`
+and `(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`. Then the cross ratios of the marks are the same with the
 new mark at `w` on `v` and at `w'` on `v'` (`TreeCurve.branchCrossRatios_markAt_eq_of_branch`).
 The branch matrix of `e` sends `w'` to a nonzero multiple of `w`
 (`TreeCurve.exists_branchMatrix_mulVec_eq_smul`), and its product with the branch matrix of
@@ -537,13 +535,12 @@ end BubbleNode
 section GluedNode
 
 /-- **Points related at a glued node give the same cross ratios.** Let the branch `e` join the
-component `v` to the component `v'`, with `τ e.1 ≠ 0` and `Z e`, `Z e.rev` invertible, and write
-`Ẑ e = Z e * !![1, σ e; 0, 1]`. Let `a = adjugate (Ẑ e) *ᵥ w` and `a' = adjugate (Ẑ e.rev) *ᵥ w'`
-have `a 1 ≠ 0`, `a' 1 ≠ 0` and `(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`, so that the points `w` of
-`v` and `w'` of `v'` are identified by the plumbing at the node of `e`. Then for points `z` of `v`
-and `z'` of `v'` that are not special, and any coordinates `m` of the old marks, the cross ratios
-of the marks for the moved branch matrices agree, with the new mark at `w` on `v` and at `w'` on
-`v'`. -/
+component `v` to the component `v'`, with `τ e.1 ≠ 0` and `Z e`, `Z e.rev` invertible. Let
+`a = C.branchCoord Z σ e w` and `a' = C.branchCoord Z σ e.rev w'` have `a 1 ≠ 0`, `a' 1 ≠ 0` and
+`(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`, so that the points `w` of `v` and `w'` of `v'` are identified
+by the plumbing at the node of `e`. Then for points `z` of `v` and `z'` of `v'` that are not
+special, and any coordinates `m` of the old marks, the cross ratios of the marks for the moved
+branch matrices agree, with the new mark at `w` on `v` and at `w'` on `v'`. -/
 theorem branchCrossRatios_markAt_eq_of_branch {C : TreeCurve L} {e : (serreGraph C.data).E}
     {v v' : C.V} (hv : (serreGraph C.data).src e = v) (hv' : (serreGraph C.data).tgt e = v')
     {z z' : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
