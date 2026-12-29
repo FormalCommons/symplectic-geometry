@@ -11,6 +11,7 @@ public import TauCeti.LinearAlgebra.Charpoly.Spectral.Subspace
 public import TauCeti.LinearAlgebra.Complex.Conjugation
 import Mathlib.RingTheory.Flat.Basic
 import TauCeti.LinearAlgebra.End.Aeval
+import TauCeti.LinearAlgebra.End.Prod
 import TauCeti.LinearAlgebra.Eigenspace.Aeval
 import TauCeti.LinearAlgebra.Eigenspace.Commute
 import TauCeti.LinearAlgebra.Matrix.Transpose
@@ -78,8 +79,7 @@ splitting results take sets `S` stable under complex conjugation.
   basis, and `Module.End.spectralSubspace_toEuclideanLin` for the map of a square matrix on
   Euclidean space.
 * `Module.End.spectralSubspace_prodMap`: the spectral subspace of a componentwise product `A × B`
-  is the product of those of `A` and `B`. The step that evaluates a polynomial at `A × B`
-  componentwise follows Tau Ceti's `Module.End.aeval_prodMap`.
+  is the product of those of `A` and `B`, by Tau Ceti's `Module.End.aeval_prodMap`.
 * `Module.End.spectralSubspace_eq_top_iff`: in finite dimension, the spectral subspace for `S` is
   everything exactly when `p(A) = 0` for a nonzero `p` with roots in `S`; hence a square matrix and
   its transpose have spectral subspace `⊤` for the same sets
@@ -376,21 +376,16 @@ theorem spectralSubspace_conj (A : Module.End ℝ V) (e : V ≃ₗ[ℝ] W) (S : 
 product of the spectral subspaces of `A` and `B`. -/
 theorem spectralSubspace_prodMap (A : Module.End ℝ V) (B : Module.End ℝ W) (S : Set ℂ) :
     spectralSubspace (A.prodMap B) S = (A.spectralSubspace S).prod (B.spectralSubspace S) := by
-  have h (p : ℝ[X]) : aeval (A.prodMap B) p = (aeval A p).prodMap (aeval B p) := by
-    have h : aeval (A.prodMap B) =
-        (LinearMap.prodMapAlgHom ℝ V W).comp ((aeval A).prod (aeval B)) := by
-      ext <;> simp
-    exact DFunLike.congr_fun h p
   refine le_antisymm (fun x hx => ?_) (fun x hx => ?_)
   · obtain ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 hx
-    rw [h, LinearMap.prodMap_apply, Prod.mk_eq_zero] at hpx
+    rw [Module.End.aeval_prodMap, LinearMap.prodMap_apply, Prod.mk_eq_zero] at hpx
     exact Submodule.mem_prod.2 ⟨mem_spectralSubspace_iff.2 ⟨p, hp, hpS, hpx.1⟩,
       mem_spectralSubspace_iff.2 ⟨p, hp, hpS, hpx.2⟩⟩
   · obtain ⟨p, hp, hpS, hpx⟩ := mem_spectralSubspace_iff.1 (Submodule.mem_prod.1 hx).1
     obtain ⟨q, hq, hqS, hqx⟩ := mem_spectralSubspace_iff.1 (Submodule.mem_prod.1 hx).2
     rw [← Prod.fst_add_snd x]
-    exact add_mem (mem_spectralSubspace_iff.2 ⟨p, hp, hpS, by simp [h, hpx]⟩)
-      (mem_spectralSubspace_iff.2 ⟨q, hq, hqS, by simp [h, hqx]⟩)
+    exact add_mem (mem_spectralSubspace_iff.2 ⟨p, hp, hpS, by simp [Module.End.aeval_prodMap, hpx]⟩)
+      (mem_spectralSubspace_iff.2 ⟨q, hq, hqS, by simp [Module.End.aeval_prodMap, hqx]⟩)
 
 /-- The spectral subspace of the matrix of `A` in a basis `b`, acting on coordinate vectors, is
 the image of the spectral subspace of `A` under the coordinate map of `b`. -/
