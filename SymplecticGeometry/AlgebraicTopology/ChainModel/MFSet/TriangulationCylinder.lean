@@ -876,7 +876,7 @@ is the identity. -/
 theorem orientationEquiv_triangulationCylinderι₀_iso_apply (i : Y.ι) (s : (Y.cell i).Idx)
     (h : ((triangulationCylinderι₀ a).iso i).idxIso s = s) (z : (Y.cell i).orientation s) :
     Iso.orientationEquiv ((triangulationCylinderι₀ a).iso i) h z = z :=
-  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₀_iso a i) h) z
+  Iso.orientationEquiv_apply_of_eq_id (triangulationCylinderι₀_iso a i) h z
 
 /-- The transport of orientations along the isomorphism of cells of the inclusion at the end `1`
 is the identity. -/
@@ -884,7 +884,7 @@ theorem orientationEquiv_triangulationCylinderι₁_iso_apply (k : S.ι)
     (s : (S.cell k).Idx) (h : ((triangulationCylinderι₁ a).iso k).idxIso s = s)
     (z : (S.cell k).orientation s) :
     Iso.orientationEquiv ((triangulationCylinderι₁ a).iso k) h z = z :=
-  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₁_iso a k) h) z
+  Iso.orientationEquiv_apply_of_eq_id (triangulationCylinderι₁_iso a k) h z
 
 /-- The inverse of the isomorphism of cells of the inclusion at the end `1` fixes each point. -/
 @[simp]
