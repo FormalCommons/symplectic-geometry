@@ -21,7 +21,7 @@ atlases, `TauCeti.ImplicitAtlas.Core.Shrinking 𝒜' 𝒜`: open embeddings `ι_
 equivariant, over the identity of `X` at `I = ∅`, with `s_α ∘ ι_I = s'_α`,
 `ι_I(X'^reg_I) ⊆ X_I^reg` and `ι_I ∘ ψ'_IJ = ψ_IJ ∘ ι_J` on the zero sets. The images
 `ι_I(U'_IJ)` are then open subsets of `U_IJ`
-(`TauCeti.ImplicitAtlas.Core.Shrinking.image_range_footprintMap_subset`,
+(`TauCeti.ImplicitAtlas.Core.ThickeningMap.image_range_footprintMap_subset`,
 `TauCeti.ImplicitAtlas.Core.Shrinking.isOpen_image_range_footprintMap`), so an atlas obtained by
 Pardon's restriction to open subsets is a shrinking, through the inclusions. Tau Ceti's two
 shrinkings do not reach all of these: on a fixed base, `TauCeti.ImplicitAtlas.restrictThickening`
@@ -117,12 +117,6 @@ theorem kuranishiSdiff_thickeningMap (S : 𝒜'.Shrinking 𝒜) (I : Finset A) {
     (x : T' J) :
     kuranishiSdiff 𝒜.kuranishi I J (S.thickeningMap J x) = kuranishiSdiff 𝒜'.kuranishi I J x :=
   funext fun _ ↦ by simp only [kuranishiSdiff_apply, S.kuranishi_thickeningMap]
-
-/-- `ι_I` carries the image `U'_IJ` of `ψ'_IJ` into the image `U_IJ` of `ψ_IJ`. -/
-theorem image_range_footprintMap_subset (S : 𝒜'.Shrinking 𝒜) {I J : Finset A} (h : I ⊆ J) :
-    S.thickeningMap I '' range (𝒜'.footprintMap h) ⊆ range (𝒜.footprintMap h) := by
-  rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
-  exact ⟨_, (S.thickeningMap_footprintMap_mk h x).symm⟩
 
 /-- The image `ι_I(U'_IJ)` of the image of `ψ'_IJ` is open in `X_I`, so in `U_IJ`. -/
 theorem isOpen_image_range_footprintMap (S : 𝒜'.Shrinking 𝒜) {I J : Finset A} (h : I ⊆ J) :

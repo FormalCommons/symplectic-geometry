@@ -8,8 +8,8 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.AlgebraicTopology.Singular.Triple
 public import TauCeti.Topology.Stratification.CellLike
-import Mathlib.LinearAlgebra.Dimension.Constructions
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Triple
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.Topology.Category.TopPair
 import SymplecticGeometry.Topology.Constructions.ULift
@@ -144,7 +144,7 @@ theorem isZero_localHomology_of_notMem (h : IsManifoldBoundaryPair Y B n) {y : Y
   -- The interior chart, read in `ULift (EuclideanSpace ℝ (Fin m))`, in the universe of `X`.
   exact isZero_singularHomology_complSingleton_of_ne R
     (e.transHomeomorph Homeomorph.ulift.symm) hy
-    (by rw [finrank_ulift, finrank_euclideanSpace_fin]) (by exact_mod_cast hk)
+    Module.finrank_ulift_euclideanSpace_fin (by exact_mod_cast hk)
 
 /-- **The local homology of a manifold with boundary off the boundary in the dimension.** If
 `(Y, B)` is an `n`-dimensional topological manifold with boundary and `y ∈ Y ∖ B`, then
@@ -155,9 +155,8 @@ theorem nonempty_localHomology_iso_of_notMem (h : IsManifoldBoundaryPair Y B n) 
   obtain ⟨m, hm, e, hy, -⟩ := h.exists_openPartialHomeomorph_of_notMem y.property hyB
   obtain rfl : k = m := by omega
   -- The interior chart, read in `ULift (EuclideanSpace ℝ (Fin k))`, in the universe of `X`.
-  have hd : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin k))) = k := by
-    rw [finrank_ulift, finrank_euclideanSpace_fin]
-  exact ⟨localHomologySingletonIso R (e.transHomeomorph Homeomorph.ulift.symm) hy hd⟩
+  exact ⟨localHomologySingletonIso R (e.transHomeomorph Homeomorph.ulift.symm) hy
+    Module.finrank_ulift_euclideanSpace_fin⟩
 
 /-! ### The pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X` -/
 
