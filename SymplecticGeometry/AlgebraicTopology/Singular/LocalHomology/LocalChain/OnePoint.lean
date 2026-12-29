@@ -29,7 +29,10 @@ The file also turns purity into vanishing above the dimension. For any weakly lo
 `X ⊆ M`, if the local chains along `X` on `OnePoint X` are pure, then `Hₘ(M, M ∖ X)`, which is
 the cohomology of their global sections in degree `n - m`, vanishes for `m > n`, since a pure
 K-presheaf is exact in negative degrees (`TopCat.KPresheaf.IsPure.exactAt_of_neg`). With the
-purity above, this gives the vanishing for closed `X` in a manifold without boundary.
+purity above, this gives the vanishing for closed `X` in a manifold without boundary. In the same
+way, since a pure K-presheaf of complexes of modules with acyclic stalks is acyclic, local homology
+along a closed subset of a weakly locally compact Hausdorff space vanishes in every degree once it
+vanishes at each of its points and local homology along compact sets is bounded above.
 
 The vanishing at infinity is `TopCat.KPresheaf.IsPure.isZero_stalk_homologyZeroSheaf_of_isZero`.
 The comparison of the pulled-back K-sheaves is the generic
@@ -73,6 +76,10 @@ sheaf, in the proof of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v
   pure, then `Hₘ(M, M ∖ X)` vanishes for `m > n`.
 * `SymplecticGeometry.isZero_localHomology_of_isClosed_of_lt`: for a closed `X ⊆ M`, the local
   homology `Hₘ(M, M ∖ X)` vanishes for `m > n`.
+* `SymplecticGeometry.isZero_localHomology_of_isClosed_of_isZero_singleton`: for a closed subset
+  `W` of a weakly locally compact Hausdorff space `M`, if `Hₖ(M, M ∖ {x})` vanishes for every
+  `x ∈ W` and every `k`, and local homology along compact subsets of `M` vanishes above some
+  degree, then `Hₖ(M, M ∖ W)` vanishes for every `k`.
 * `SymplecticGeometry.isZero_stalk_infty_localChainOnePointHomologyZeroSheaf`: the stalk of
   `localChainOnePointHomologyZeroSheaf S hX hn` at the point at infinity is zero.
 * `SymplecticGeometry.pullback_obj_localChainKPresheaf_onePointPreimage`: for any `X ⊆ M`, the
@@ -160,6 +167,44 @@ theorem isZero_localHomology_of_isPure_localChainKPresheaf
     (localChainKPresheafOnePointPreimageHomologyIso S n m rfl).symm
 
 end Vanishing
+
+section PointwiseVanishing
+
+variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ) {M : Type w} [TopologicalSpace M]
+  [T2Space M] [WeaklyLocallyCompactSpace M] {W : Set M}
+
+/-- **Local homology along a closed set vanishes if it vanishes at each of its points.** Let `W`
+be a closed subset, compact or not, of a weakly locally compact Hausdorff space `M`, and `S` a
+module. Suppose that `Hₖ(M, M ∖ {x}; S)` vanishes in every degree `k` at every point `x ∈ W`, and
+that `Hₖ(M, M ∖ K; S)` vanishes for every compact `K ⊆ M` and every `k > n`. Then
+`Hₖ(M, M ∖ W; S)` vanishes in every degree `k`.
+
+The local chains along `W` on `OnePoint W` are then a pure homotopy K-sheaf
+(`TauCeti.isPure_localChainKPresheaf_onePointPreimage_of_isZero`) with acyclic stalks, hence
+acyclic on all of `OnePoint W`
+(`TopCat.KPresheaf.IsHomotopyKSheaf.acyclic_of_forall_acyclic_singleton`), and their global
+sections compute `Hₖ(M, M ∖ W; S)` (`localChainKPresheafOnePointPreimageHomologyIso`). -/
+theorem isZero_localHomology_of_isClosed_of_isZero_singleton (hW : IsClosed W) {n : ℕ}
+    (hx : ∀ x ∈ W, ∀ k, IsZero (localHomology S {x} k))
+    (hK : ∀ K : Set M, IsCompact K → ∀ k, n < k → IsZero (localHomology S K k)) (k : ℕ) :
+    IsZero (localHomology S W k) := by
+  have := hW.weaklyLocallyCompactSpace
+  have hF := isPure_localChainKPresheaf_onePointPreimage_of_isZero S hW (n := 0)
+    (fun x hxW k _ ↦ hx x hxW k) hK
+  -- the stalk at a point of `OnePoint W` is the local chains at that point of `W`, or at `∅`
+  have hac := hF.acyclic_of_forall_acyclic_singleton hF.locallyBoundedBelow ⊤ fun x _ i ↦
+    (localChainComplex_extend_exactAt_iff S _ _ _).2 fun j _ ↦ by
+      induction x using OnePoint.rec with
+      | infty =>
+        rw [onePointPreimage_singleton_infty]
+        exact isZero_localHomology_empty S j
+      | coe z =>
+        rw [onePointPreimage_singleton_coe]
+        exact hx z z.property j
+  exact (hac (0 - k)).isZero_homology.of_iso
+    (localChainKPresheafOnePointPreimageHomologyIso S 0 k rfl).symm
+
+end PointwiseVanishing
 
 variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {n : ℕ}
