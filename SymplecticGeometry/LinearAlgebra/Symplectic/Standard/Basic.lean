@@ -787,6 +787,18 @@ theorem x_sumEquiv_snd (z : StdSpace (ι ⊕ κ)) : (sumEquiv ι κ z).2.x = fun
 theorem y_sumEquiv_snd (z : StdSpace (ι ⊕ κ)) : (sumEquiv ι κ z).2.y = fun k ↦ z.y (Sum.inr k) :=
   (rfl)
 
+/-- In coordinates, the first factor of `sumEquiv ι κ z` reads `z` at the indices of
+`ι ⊕ ι` sent into `(ι ⊕ κ) ⊕ (ι ⊕ κ)` by `Sum.map Sum.inl Sum.inl`. -/
+theorem ofLp_sumEquiv_fst (z : StdSpace (ι ⊕ κ)) :
+    (sumEquiv ι κ z).1.ofLp = fun i ↦ z (Sum.map Sum.inl Sum.inl i) := by
+  ext (i | i) <;> simp [← x_apply, ← y_apply]
+
+/-- In coordinates, the second factor of `sumEquiv ι κ z` reads `z` at the indices of
+`κ ⊕ κ` sent into `(ι ⊕ κ) ⊕ (ι ⊕ κ)` by `Sum.map Sum.inr Sum.inr`. -/
+theorem ofLp_sumEquiv_snd (z : StdSpace (ι ⊕ κ)) :
+    (sumEquiv ι κ z).2.ofLp = fun k ↦ z (Sum.map Sum.inr Sum.inr k) := by
+  ext (k | k) <;> simp [← x_apply, ← y_apply]
+
 @[simp]
 theorem x_sumEquiv_symm (p : StdSpace ι × StdSpace κ) :
     ((sumEquiv ι κ).symm p).x = Sum.elim p.1.x p.2.x := by
