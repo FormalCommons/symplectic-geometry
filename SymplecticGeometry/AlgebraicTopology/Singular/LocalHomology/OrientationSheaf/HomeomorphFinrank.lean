@@ -51,8 +51,9 @@ At a point of the interior of `M`, read in local homology through
 `orientationSheafStalkIsoOfMemInterior` on both sides, the stalk isomorphism is the change of
 degree from `dim E₁` to `dim E₂` followed by the map of local homology of `φ`, as the theorem
 `orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`
-states. From this, for homeomorphisms `a : M ≃ₜ M` and `b : N ≃ₜ N` with `φ ∘ a = b ∘ φ`, the
-stalk isomorphisms commute with those of `a` and `b` at points of the interior of `M`, the theorem
+states. From this, for homeomorphisms `φ' : M' ≃ₜ N'`, `a : M ≃ₜ M'` and `b : N ≃ₜ N'` with
+`φ' ∘ a = b ∘ φ`, the stalk isomorphisms of `φ` and `φ'` commute with those of `a` and `b` at
+points of the interior of `M`, the theorem
 `orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom`.
 
 When `M` carries charts on models `I₁` and `I₂` on `E₁` and `E₂` with the same manifold interior,
@@ -282,27 +283,30 @@ orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIs
   exact (whisker_eq _ h1).trans ((Category.assoc _ _ _).symm.trans
     ((eq_whisker h2 _).trans (Category.assoc _ _ _)))
 
-/-- **Naturality of the stalk isomorphism.** For homeomorphisms `φ : M ≃ₜ N`, `a : M ≃ₜ M` and
-`b : N ≃ₜ N` with `φ ∘ a = b ∘ φ`, and a point `x` of the interior of `M` for `I₁`, the stalk
+/-- **Naturality of the stalk isomorphism.** Let `M'` be charted with `I₁` and `N'` with `I₂`, as
+`M` and `N` are. For homeomorphisms `φ : M ≃ₜ N`, `φ' : M' ≃ₜ N'`, `a : M ≃ₜ M'` and
+`b : N ≃ₜ N'` with `φ' ∘ a = b ∘ φ`, and a point `x` of the interior of `M` for `I₁`, the stalk
 isomorphism `orientationSheafStalkIsoOfFinrankEqOfHomeomorph` of `φ` at `x` followed by the stalk
 isomorphism `orientationSheafStalkIsoOfHomeomorph` of `b` at `φ x` is the stalk isomorphism of `a`
-at `x` followed by that of `φ` at `a x` and the identification of the stalks at
-`φ (a x) = b (φ x)`. -/
+at `x` followed by that of `φ'` at `a x` and the identification of the stalks at
+`φ' (a x) = b (φ x)`. -/
 @[reassoc]
 theorem
 orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom
-    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) (a : M ≃ₜ M) (b : N ≃ₜ N)
-    (h : ∀ y, φ (a y) = b (φ y)) (x : M) (hx : x ∈ I₁.interior M) :
+    {M' N' : Type w} [TopologicalSpace M'] [T2Space M'] [ChartedSpace H₁ M'] [TopologicalSpace N']
+    [T2Space N'] [ChartedSpace H₂ N'] (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N)
+    (φ' : M' ≃ₜ N') (a : M ≃ₜ M') (b : N ≃ₜ N')
+    (h : ∀ y, φ' (a y) = b (φ y)) (x : M) (hx : x ∈ I₁.interior M) :
     (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ x).hom ≫
         (orientationSheafStalkIsoOfHomeomorph k I₂ I₂ b (φ x)).hom =
       (orientationSheafStalkIsoOfHomeomorph k I₁ I₁ a x).hom ≫
-        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ (a x)).hom ≫
-        eqToHom (congrArg (orientationSheaf k N I₂).presheaf.stalk (h x)) := by
+        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ' (a x)).hom ≫
+        eqToHom (congrArg (orientationSheaf k N' I₂).presheaf.stalk (h x)) := by
   have hφx : φ x ∈ I₂.interior N :=
     φ.isOpenEmbedding.isLocalHomeomorph.mapsTo_modelWithCorners_interior I₁ I₂ hE hx
-  have hax : a x ∈ I₁.interior M :=
+  have hax : a x ∈ I₁.interior M' :=
     a.isOpenEmbedding.isLocalHomeomorph.mapsTo_modelWithCorners_interior I₁ I₁ rfl hx
-  have hq : b (φ x) ∈ I₂.interior N :=
+  have hq : b (φ x) ∈ I₂.interior N' :=
     b.isOpenEmbedding.isLocalHomeomorph.mapsTo_modelWithCorners_interior I₂ I₂ rfl hφx
   have e1 :=
     orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
@@ -315,16 +319,16 @@ orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIs
       k I₁ I₁ a ⟨x, hx⟩ (a x) rfl hax
   have e4 :=
   orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
-      k I₁ I₂ hE φ ⟨a x, hax⟩ (b (φ x)) (h x) hq
+      k I₁ I₂ hE φ' ⟨a x, hax⟩ (b (φ x)) (h x) hq
   rw [eqToHom_refl, Category.id_comp] at e1 e2 e3
   -- the change of degree commutes with the map of local homology of `a`
   have e5 := eqToHom_naturality (fun n ↦ localHomologyMap (ModuleCat.of k k) a.toContinuousMap
     (S := {x}) (T := {a x}) (fun _ hy ↦ a.injective (Set.mem_singleton_iff.1 hy)) n) hE
-  -- the maps of local homology of `φ ∘ a` and of `b ∘ φ`
+  -- the maps of local homology of `φ' ∘ a` and of `b ∘ φ`
   have e6 : localHomologyMap (ModuleCat.of k k) a.toContinuousMap (S := {x}) (T := {a x})
         (fun _ hy ↦ a.injective (Set.mem_singleton_iff.1 hy)) (finrank ℝ E₂) ≫
-      localHomologyMap (ModuleCat.of k k) φ.toContinuousMap (S := {a x}) (T := {b (φ x)})
-        (fun _ hy ↦ φ.injective ((Set.mem_singleton_iff.1 hy).trans (h x).symm))
+      localHomologyMap (ModuleCat.of k k) φ'.toContinuousMap (S := {a x}) (T := {b (φ x)})
+        (fun _ hy ↦ φ'.injective ((Set.mem_singleton_iff.1 hy).trans (h x).symm))
         (finrank ℝ E₂) =
       localHomologyMap (ModuleCat.of k k) φ.toContinuousMap (S := {x}) (T := {φ x})
           (fun _ hy ↦ φ.injective (Set.mem_singleton_iff.1 hy)) (finrank ℝ E₂) ≫
@@ -333,7 +337,7 @@ orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIs
     (localHomologyMap_comp _ _ _ _ _ _).trans
       ((localHomologyMap_congr _ (ContinuousMap.ext h) _ _).trans
         (localHomologyMap_comp _ _ _ _ _ _).symm)
-  rw [← cancel_mono (orientationSheafStalkIsoOfMemInterior k N I₂ ⟨b (φ x), hq⟩).hom]
+  rw [← cancel_mono (orientationSheafStalkIsoOfMemInterior k N' I₂ ⟨b (φ x), hq⟩).hom]
   simp only [Category.assoc]
   rw [e4, reassoc_of% e3, reassoc_of% e5, e6, e1, reassoc_of% e2]
 

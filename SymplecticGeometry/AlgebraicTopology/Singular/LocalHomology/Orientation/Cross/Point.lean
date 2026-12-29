@@ -9,7 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Chart
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
-import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
+import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
+import SymplecticGeometry.Algebra.Group.ULift
 
 /-!
 # The cross product of local homology classes with the class of a point
@@ -19,18 +20,15 @@ the two classes is the class of a point in degree zero, Tau Ceti's `localHomolog
 
 * For any spaces, a class `a` of `Hₚ(X, X ∖ {x}; ℤ)` times the class of `y` in
   `H₀(Y, Y ∖ {y}; ℤ)` is the image of `a` under the inclusion `x' ↦ (x', y)`
-  (`SymplecticGeometry.localHomologyCrossAt_tmul_localHomologyPointClass`). The cross product of
-  pairs with a class that comes from the absolute homology of `Y` is the relative cross product
-  read in the product of the pairs (Tau Ceti's
-  `TopCat.singularHomologyCrossRel_comp_singularHomologyMap`), and over `ULift ℤ` the relative
-  cross product with the class of a point is the image under that inclusion
-  (`TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`).
-* For any spaces, the class of `x` in `H₀(X, X ∖ {x}; ℤ)` times a class `b` of
-  `H_q(Y, Y ∖ {y}; ℤ)` is the image of `b` under the inclusion `y' ↦ (x, y')`
-  (`SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul`). The exchange of factors
-  carries this product to `b` times the class of `x`, with the sign `(-1)^(0 * q) = 1`
-  (`SymplecticGeometry.localHomologyCrossAt_comp_localHomologyMap_prodSwap`), which the first
-  case computes.
+  (`SymplecticGeometry.localHomologyCrossAt_tmul_localHomologyPointClass`), and the class of `x`
+  in `H₀(X, X ∖ {x}; ℤ)` times a class `b` of `H_q(Y, Y ∖ {y}; ℤ)` is the image of `b` under the
+  inclusion `y' ↦ (x, y')`
+  (`SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul`). The integral cross
+  product is the cross product at points for the product `ULift ℤ ⊗ ULift ℤ ≅ ULift ℤ`
+  (`SymplecticGeometry.localHomologyCrossAt_eq_localHomologyMulCrossAt`), which is the
+  commutative multiplication of a monoid object with unit `1` (`ModuleCat.mul_ulift`), so both
+  are the cases of `SymplecticGeometry.whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt`
+  and `SymplecticGeometry.localHomologyPointClass_whiskerRight_localHomologyMulCrossAt` for it.
 * For a real normed space `P` with one point, the image of a local orientation `z` of `Q` under
   the inclusion `y ↦ (0, y)` is `z` carried by the continuous linear equivalence `Q ≃ P × Q`
   (`TauCeti.LocalOrientation.coe_map_uniqueProd_symm_complZeroPairIso`, and
@@ -77,8 +75,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory MonoidalCategory CartesianMonoidalCategory Limits Set Module TauCeti
-open TopCat (mapsTo_preimage_fst_compl_union_preimage_snd_compl)
+open CategoryTheory MonoidalCategory Set Module TauCeti
 
 namespace SymplecticGeometry
 
@@ -94,63 +91,16 @@ theorem localHomologyCrossAt_tmul_localHomologyPointClass (x : X) (y : Y) (p : �
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         ((ContinuousMap.id X).prodMk (ContinuousMap.const X y))
         (fun _ h ↦ congrArg Prod.fst (Set.mem_singleton_iff.1 h)) p a := by
-  have hT := TopCat.singularHomologyCrossRel_comp_singularHomologyMap (TopCat.of X) (TopCat.of Y)
-    ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) (ModuleCat.of ℤ (ULift.{0} ℤ))
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) p 0 p (add_zero p)
-  have hT' := ConcreteCategory.congr_hom hT (a ⊗ₜ singularHomology₀Section
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) (X := TopCat.of Y) y 1)
-  -- The maps of pairs `x' ↦ (x', y)`, from `(X × Y, X ∖ {x} × Y)` to the product of the pairs,
-  -- and from there to `(X × Y, (X × Y) ∖ {(x, y)})`.
-  let L : TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X)) ⟶
-      TopPair.ofSubset (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X))) :=
-    TopPair.ofSubsetMap (lift (𝟙 (TopCat.of X)) (TopCat.ofHom (ContinuousMap.const X y)))
-      (fun _ h ↦ h)
-  let G : TopPair.ofSubset (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X))) ⟶
-      TopPair.ofSubset (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
-        snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y))) :=
-    TopPair.ofSubsetMap (𝟙 (TopCat.of X ⊗ TopCat.of Y)) (fun _ hz ↦ Or.inl hz)
-  let M := TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)
-  have hF : L ≫ G ≫ M = TopPair.ofSubsetMap (B := ({x}ᶜ : Set (TopCat.of X)))
-      (B' := ({(x, y)}ᶜ : Set (TopCat.of (X × Y))))
-      (TopCat.ofHom ((ContinuousMap.id X).prodMk (ContinuousMap.const X y)))
-      (fun x' hx' h ↦ hx' (congrArg Prod.fst h)) :=
-    (congrArg (L ≫ ·) (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _
-      ((mapsTo_preimage_fst_compl_union_preimage_snd_compl x y).comp fun _ hz ↦ Or.inl hz)
-      rfl)).trans
-      (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (by
-        ext x' <;> rw [ConcreteCategory.comp_apply, TopCat.tensorObjIsoProd_hom_apply]
-        · exact ConcreteCategory.congr_hom (lift_fst (𝟙 (TopCat.of X))
-            (TopCat.ofHom (ContinuousMap.const X y))) x'
-        · exact ConcreteCategory.congr_hom (lift_snd (𝟙 (TopCat.of X))
-            (TopCat.ofHom (ContinuousMap.const X y))) x'))
-  have h1 : TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y)
-      ({x}ᶜ : Set (TopCat.of X))
-      ({y}ᶜ : Set (TopCat.of Y)) (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p 0 p
-      (add_zero p) (a ⊗ₜ (TopPair.ofSubset ({y}ᶜ : Set (TopCat.of Y))).singularHomologyπ
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) 0
-        (singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ)) (X := TopCat.of Y) y 1)) =
-      TopPair.singularHomologyMap G (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) p
-        (TopCat.singularHomologyCrossRel (TopCat.of X) (TopCat.of Y) ({x}ᶜ : Set (TopCat.of X))
-          (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p 0 p (add_zero p)
-          (a ⊗ₜ singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ)) (X := TopCat.of Y) y
-            1)) := by
-    rw [TopCat.singularHomologyCrossRelPair_def]
-    refine Eq.trans ?_ hT'.symm
-    -- `TensorProduct.map` acts on `a ⊗ s` factorwise by definition.
-    rfl
-  have hpc : localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({y} : Set Y) y 1 =
-      (TopPair.ofSubset ({y}ᶜ : Set (TopCat.of Y))).singularHomologyπ
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) 0
-        (singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ)) (X := TopCat.of Y) y 1) :=
-    localHomologyPointClass_def_apply _ _ _ _
-  rw [hpc, localHomologyCrossAt_eq, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
-    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, h1,
-    ← ConcreteCategory.comp_apply (TopPair.singularHomologyMap G _ p),
-    ← TopPair.singularHomologyMap_comp, ← ConcreteCategory.comp_apply,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap, ConcreteCategory.comp_apply,
-    TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso,
-    ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp, hF]
-  exact (ConcreteCategory.congr_hom (localHomologyMap_def ..) a).symm
+  -- The product of `ULift ℤ` is the multiplication of a monoid object, with unit `η`.
+  have h := ConcreteCategory.congr_hom (whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt
+    (ModuleCat.uliftTensorSelfIso ℤ).hom MonObj.one
+    (ModuleCat.mul_ulift (R := ℤ) ▸ MonObj.mul_one _) x y p) a
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ModuleCat.MonoidalCategory.rightUnitor_inv_apply,
+    ModuleCat.MonoidalCategory.whiskerLeft_apply] at h
+  rw [localHomologyCrossAt_eq_localHomologyMulCrossAt]
+  -- `η` sends `1` to `ULift.up 1 = 1`.
+  simpa [ModuleCat.one_ulift, ULift.up_one] using h
 
 /-- **The cross product with the class of a point, on the left.** For points `x` of `X` and `y`
 of `Y` and a class `b` of `H_q(Y, Y ∖ {y}; ℤ)`, the cross product of the class of `x` in
@@ -163,27 +113,17 @@ theorem localHomologyCrossAt_localHomologyPointClass_tmul (x : X) (y : Y) (q : �
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         ((ContinuousMap.const Y x).prodMk (ContinuousMap.id Y))
         (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) q b := by
-  -- The exchange of factors carries the product to `b` times the class of `x`, with sign `1`.
-  have hs := localHomologyCrossAt_comp_localHomologyMap_prodSwap_apply x y 0 q q (zero_add q)
-    (localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) ({x} : Set X) x 1 ⊗ₜ b)
-  rw [zero_mul, pow_zero, one_smul,
-    ModuleCat.MonoidalCategory.braiding_hom_apply,
-    localHomologyCrossAt_tmul_localHomologyPointClass] at hs
-  -- Exchange the factors back.
-  have hm := congrArg (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
-    (S := {(y, x)}) (T := {(x, y)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q) hs
-  -- Exchanging the factors twice induces the identity, since the exchange is a homeomorphism.
-  have hid : localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
-        (S := {(x, y)}) (T := {(y, x)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q ≫
-      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ContinuousMap.prodSwap
-        (S := {(y, x)}) (T := {(x, y)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q =
-        𝟙 _ :=
-    localHomologyMap_comp_localHomologyMap_symm _ (Homeomorph.prodComm X Y) _ _ q
-  simp only [← ConcreteCategory.comp_apply] at hm
-  rw [Category.assoc, hid, Category.comp_id] at hm
-  refine hm.trans ?_
-  exact ConcreteCategory.congr_hom ((localHomologyMap_comp _ _ _ _ _ q).trans
-    (localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _)) b
+  -- The product of `ULift ℤ` is a commutative multiplication, with unit `η`.
+  have h := ConcreteCategory.congr_hom (localHomologyPointClass_whiskerRight_localHomologyMulCrossAt
+    (ModuleCat.uliftTensorSelfIso ℤ).hom MonObj.one
+    (ModuleCat.mul_ulift (R := ℤ) ▸ IsCommMonObj.mul_comm _)
+    (ModuleCat.mul_ulift (R := ℤ) ▸ MonObj.mul_one _) x y q) b
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
+    ModuleCat.MonoidalCategory.whiskerRight_apply] at h
+  rw [localHomologyCrossAt_eq_localHomologyMulCrossAt]
+  -- `η` sends `1` to `ULift.up 1 = 1`.
+  simpa [ModuleCat.one_ulift, ULift.up_one] using h
 
 end SymplecticGeometry
 
