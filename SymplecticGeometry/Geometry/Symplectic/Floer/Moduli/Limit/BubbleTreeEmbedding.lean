@@ -247,14 +247,12 @@ theorem bijective_optionElim_sigma
     (hcov : ∀ c, R.parent c = some R.root → ∃ k, f k (S k).root = c) :
     Bijective fun o : Option (Σ k, (S k).ι) ↦ o.elim R.root fun x ↦ f x.1 x.2 := by
   refine ⟨?_, fun a ↦ ?_⟩
-  · rintro (_ | ⟨k, j⟩) (_ | ⟨k', j'⟩) h
+  · have hn := R.root_notMem_range_sigma hp fun k ↦ ⟨_, hroot k⟩
+    rintro (_ | x) (_ | x') h
     · rfl
-    · exact absurd h.symm (R.apply_ne_root (S k') (hp k') (hroot k') j')
-    · exact absurd h (R.apply_ne_root (S k) (hp k) (hroot k) j)
-    · obtain rfl : k = k' :=
-        hinj (R.apply_root_eq_of_apply_eq (hp k) (hp k') (hroot k) (hroot k') h)
-      obtain rfl : j = j' := hfi k h
-      rfl
+    · exact (hn ⟨x', h.symm⟩).elim
+    · exact (hn ⟨x, h⟩).elim
+    · exact congrArg some (R.injective_sigma hfi hp hroot hinj h)
   · by_cases ha : a = R.root
     · exact ⟨none, ha.symm⟩
     obtain ⟨c, hc, hca⟩ := R.exists_parent_eq_some_root_isAncestor ha

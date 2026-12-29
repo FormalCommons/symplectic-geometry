@@ -68,9 +68,9 @@ of its ancestors (`SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq
   go to children of one level at distinct points share no level.
 * `SymplecticGeometry.Floer.BubbleLevelTree.injective_sigma`,
   `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sigma`: so injective
-  maps of a family of such trees, whose roots hang from one level at the points of an injective
-  family, together map the levels of all of them injectively into those of `T`, and none of
-  them to its root.
+  maps of a family of such trees, whose roots go to pairwise distinct children of one level,
+  together map the levels of all of them injectively into those of `T`, and maps of trees whose
+  roots go to levels with a parent send none of their levels to its root.
 * `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fst_eq_iff`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fstPt`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_snd`,
@@ -234,30 +234,29 @@ open Function
 variable {a : T.ι} {K : Type*} {w : K → ℝ × ℝ} {S : (k : K) → BubbleLevelTree (w k)}
   {f : ∀ k, (S k).ι → T.ι}
 
-/-- **Trees hanging at distinct points map jointly injectively into `T`.** Let `f k` be
+/-- **Trees hanging from distinct children map jointly injectively into `T`.** Let `f k` be
 injective maps from the levels of trees `S k` to those of `T`, each sending the parent of a level
-to the parent of its image, and the root of `S k` to a child of one level `a` of `T` found at the
-point `p k`, for an injective family `p`. Then the map from the levels of all these trees to
-those of `T` is injective. -/
+to the parent of its image, and the root of `S k` to a child of one level `a` of `T`, the roots of
+distinct trees having distinct images. Then the map from the levels of all these trees to those
+of `T` is injective. -/
 theorem injective_sigma (hf : ∀ k, Injective (f k))
     (hp : ∀ k j i, (S k).parent j = some i → T.parent (f k j) = some (f k i))
-    (hr : ∀ k, T.parent (f k (S k).root) = some a) {p : K → ℝ × ℝ} (hpinj : Injective p)
-    (hw : ∀ k, T.w (f k (S k).root) = p k) :
+    (hr : ∀ k, T.parent (f k (S k).root) = some a) (hinj : Injective fun k ↦ f k (S k).root) :
     Injective fun x : Σ k, (S k).ι ↦ f x.1 x.2 := by
   rintro ⟨k, i⟩ ⟨k', i'⟩ h
-  obtain rfl : k = k' := by_contra fun hk ↦ T.apply_ne_apply_of_w_ne (hp k) (hp k') (hr k)
-    (hr k') (by rw [hw, hw]; exact hpinj.ne hk) i i' h
+  obtain rfl : k = k' := hinj (T.apply_root_eq_of_apply_eq (hp k) (hp k') (hr k) (hr k') h)
   exact congrArg (Sigma.mk k) (hf k h)
 
-/-- **The trees hanging from a level of `T` avoid its root.** If maps `f k` from the levels of
-trees `S k` to those of `T` send the parent of each level to the parent of its image, and the
-roots to levels with a parent, then the root of `T` is the image of no level of these trees. -/
+/-- **Trees hanging in `T` avoid its root.** If maps `f k` from the levels of trees `S k` to
+those of `T` send the parent of each level to the parent of its image, and each root to a level
+with a parent, then the root of `T` is the image of no level of these trees. -/
 theorem root_notMem_range_sigma
     (hp : ∀ k j i, (S k).parent j = some i → T.parent (f k j) = some (f k i))
-    (hr : ∀ k, T.parent (f k (S k).root) = some a) :
+    (hr : ∀ k, ∃ j, T.parent (f k (S k).root) = some j) :
     T.root ∉ range fun x : Σ k, (S k).ι ↦ f x.1 x.2 := by
   rintro ⟨x, hx⟩
-  exact T.apply_ne_root (S x.1) (hp x.1) (hr x.1) x.2 hx
+  obtain ⟨j, hj⟩ := hr x.1
+  exact T.apply_ne_root (S x.1) (hp x.1) hj x.2 hx
 
 end Disjoint
 
