@@ -20,8 +20,9 @@ coordinates of the level above `n a`, the centre `p (n a) ν` of the level `n a`
 finds one subsequence along which every neck `j` in the range of `n` has a tree `R j` of rescaled
 differences of these points, and shows that
 the tree `T.spliceAllNeckTrees n _ S` built from them (`AllNeckTrees.lean`) has attached
-spheres, each constant or a sphere of `T` or of some `S a`, stable inserted levels, and the sum
-of energies of `T` and of the trees `S a`.
+spheres, each constant or a sphere of `T` or of some `S a`, and stable inserted levels. That the
+sum of its energies is the sum of those of `T` and of the trees `S a` is
+`SymplecticGeometry.Floer.BubbleLevelTree.sum_spliceAllNeckTrees` (`AllNeckTreeSpheres.lean`).
 
 The trees of the necks in the range of `n` come along one subsequence from
 `SymplecticGeometry.Floer.exists_strictMono_forall_bubbleLevelTree_of_tendsto`
