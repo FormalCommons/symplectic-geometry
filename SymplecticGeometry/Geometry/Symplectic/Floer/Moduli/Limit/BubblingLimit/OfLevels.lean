@@ -56,7 +56,9 @@ of spherical classes along the points.
   `SymplecticGeometry.Floer.BubblingLimit.sphere_ofLevels`: the fields of the limit read as the
   data.
 * `SymplecticGeometry.Floer.BubblingLimit.hasSphereSum_sphere_ofLevels`: the sums over the
-  spheres of the tree of the limit at the image of a point of the strip.
+  spheres of the tree of the limit at the image of a point of the strip;
+  `SymplecticGeometry.Floer.BubblingLimit.hasSameSpheres_sphere_ofLevels`: its non-constant
+  spheres.
 * `SymplecticGeometry.Floer.BubblingLimit.energy_toTrajectory_ofLevels`: the energy of the
   trajectory of the limit, read from `BubblingLimit.energy_toTrajectory`
   (`Limit/BubblingLimit/Energy.lean`) as a sum over the flat levels `i` and the points of
@@ -313,6 +315,20 @@ theorem hasSphereSum_sphere_ofLevels {i : Fin (k + 1)} {z : ℝ × ℝ}
   -- `sphere_ofLevels`, whose proof is `rfl`: it does not rewrite here, since the level `i` is
   -- typed by `Fin (k + 1)` rather than by the levels of the limit.
   change HasSphereSum (U i (z.1, (AddCircle.equivIco 1 0 (z.2 : AddCircle (1 : ℝ)) : ℝ))) D
+  rwa [AddCircle.mk_fst_equivIco_coe_snd_of_mem (by simpa using (hZP i hz).2)]
+
+/-- The non-constant spheres of the tree of the limit at the image `(z.1, ↑z.2)` of a point `z`
+of `Z (lev i) ∪ P i` are those of any family `V` whose non-constant spheres are those of the
+spheres `U i z`, with the same maps. -/
+theorem hasSameSpheres_sphere_ofLevels {i : Fin (k + 1)} {z : ℝ × ℝ}
+    (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i) {κ : Type*} {V : κ → OnePoint ℂ → M}
+    (hV : HasSameSpheres (U i z) V) :
+    HasSameSpheres ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀
+      hv₁ Z P hZP R U hU hβ hne).sphere
+      ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩) V := by
+  -- `sphere_ofLevels`, whose proof is `rfl`, does not rewrite here, as in
+  -- `hasSphereSum_sphere_ofLevels`.
+  change HasSameSpheres (U i (z.1, (AddCircle.equivIco 1 0 (z.2 : AddCircle (1 : ℝ)) : ℝ))) V
   rwa [AddCircle.mk_fst_equivIco_coe_snd_of_mem (by simpa using (hZP i hz).2)]
 
 /-- **The energy of the trajectory of the bubbling limit of the data**: the sum, over the flat
