@@ -89,10 +89,10 @@ namespace SymplecticGeometry
 /-- The generator `ξ₁ = 2π • TauCeti.circleGroupLieAlgebraGenerator` of the Lie algebra of `Circle`
 for circle parameters of period one: its one-parameter subgroup is `t ↦ Circle.exp (2 * π * t)`. -/
 def circlePeriodOneGenerator : GroupLieAlgebra (𝓡 1) Circle :=
-  (2 * π) • TauCeti.circleGroupLieAlgebraGenerator
+  (2 * π) • circleGroupLieAlgebraGenerator
 
 theorem circlePeriodOneGenerator_def :
-    circlePeriodOneGenerator = (2 * π) • TauCeti.circleGroupLieAlgebraGenerator :=
+    circlePeriodOneGenerator = (2 * π) • circleGroupLieAlgebraGenerator :=
   (rfl)
 
 /-- The period-one generator of the Lie algebra of `Circle` is nonzero. -/
@@ -133,7 +133,7 @@ theorem circlePeriodOneCoord_smul_circlePeriodOneGenerator (ξ : GroupLieAlgebra
 /-- The coordinate of `TauCeti.circleGroupLieAlgebraGenerator` along `circlePeriodOneGenerator`,
 which is `2π • TauCeti.circleGroupLieAlgebraGenerator`, is `(2π)⁻¹`. -/
 theorem circlePeriodOneCoord_circleGroupLieAlgebraGenerator :
-    circlePeriodOneCoord TauCeti.circleGroupLieAlgebraGenerator = (2 * π)⁻¹ := by
+    circlePeriodOneCoord circleGroupLieAlgebraGenerator = (2 * π)⁻¹ := by
   have h := circlePeriodOneCoord_circlePeriodOneGenerator
   rw [circlePeriodOneGenerator_def, map_smul, smul_eq_mul] at h
   exact eq_inv_of_mul_eq_one_right h
@@ -145,7 +145,7 @@ theorem rightFundamentalVectorField_circlePeriodOneGenerator {E' : Type*}
     (I' : ModelWithCorners ℝ E' H') {M : Type*} [TopologicalSpace M] [ChartedSpace H' M]
     [MulAction Circleᵐᵒᵖ M] :
     rightFundamentalVectorField (M := M) I' circlePeriodOneGenerator =
-      (2 * π) • rightFundamentalVectorField I' TauCeti.circleGroupLieAlgebraGenerator :=
+      (2 * π) • rightFundamentalVectorField I' circleGroupLieAlgebraGenerator :=
   by rw [circlePeriodOneGenerator_def, rightFundamentalVectorField_smul]
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
@@ -205,9 +205,9 @@ fundamental vector field of `TauCeti.circleGroupLieAlgebraGenerator` at `x` is t
 of the curve `t ↦ x · Circle.exp t`. -/
 theorem rightFundamentalVectorField_circleGroupLieAlgebraGenerator_eq_mfderiv {x : M}
     (horbit : MDifferentiableAt (𝓡 1) I' (fun g : Circle ↦ op g • x) 1) :
-    rightFundamentalVectorField I' TauCeti.circleGroupLieAlgebraGenerator x =
+    rightFundamentalVectorField I' circleGroupLieAlgebraGenerator x =
       mfderiv 𝓘(ℝ) I' (fun t : ℝ ↦ op (Circle.exp t) • x) 0 1 := by
-  rw [rightFundamentalVectorField_apply, TauCeti.circleGroupLieAlgebraGenerator_eq_mfderiv]
+  rw [rightFundamentalVectorField_apply, circleGroupLieAlgebraGenerator_eq_mfderiv]
   exact (mfderiv_comp_apply_of_eq 0 horbit
     (contMDiff_circleExp.mdifferentiableAt (n := 1) one_ne_zero) Circle.exp_zero 1).symm
 

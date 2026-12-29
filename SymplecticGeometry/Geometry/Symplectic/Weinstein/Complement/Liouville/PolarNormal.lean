@@ -258,7 +258,7 @@ theorem mfderiv_discBundlePolar_rightFundamentalVectorField_eq_smul {x : B}
     (φ : Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ x) {r : ℝ} (hr : π * k * r ^ 2 < 1) :
     mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundlePolar Q k)
         (ManifoldTotalSpace.homeomorph Circle _ ⟨x, φ⟩, r)
-        (rightFundamentalVectorField (IB.prod (𝓡 1)) TauCeti.circleGroupLieAlgebraGenerator
+        (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator
           (ManifoldTotalSpace.homeomorph Circle _ ⟨x, φ⟩), 0) =
       r • mfderiv 𝓘(ℝ, ℂ) (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundleFrameMap Q k x φ) r
         Complex.I := by

@@ -875,7 +875,7 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
           ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P) ⟨_, hv₀⟩ b⟩)
         (AssociatedBundle.contMDiff_homeomorph_fixedPointSection ∞ IB IF hv₀)
         (associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα)) =
-      μ v₀ TauCeti.circleGroupLieAlgebraGenerator • hα.curvature := by
+      μ v₀ circleGroupLieAlgebraGenerator • hα.curvature := by
   refine ManifoldTotalSpace.mpullback_projContMDiffMap_injective Circle P IB (𝓡 1) ?_
   rw [mpullback_proj_mpullback_fixedPointSection_associatedForm, hα.gaugeCurvature_mapCoeff,
     map_smul]
@@ -889,7 +889,7 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
   -- apply `map_smul` to it.
   rw [ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
     smul_circleLieGeneratorModel]
-  exact ((μ v₀).map_smul _ TauCeti.circleGroupLieAlgebraGenerator).trans (mul_comm _ _)
+  exact ((μ v₀).map_smul _ circleGroupLieAlgebraGenerator).trans (mul_comm _ _)
 
 omit [FiniteDimensional ℝ EB] [IF.Boundaryless] [ContinuousSMul Circle F]
   [ContMDiffFiberBundle ∞ F (AssociatedBundle Circle P F) IB IF] in
@@ -916,7 +916,7 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
                 ((ContinuousLinearMap.fst ℝ _ _).comp
                   (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
                     p).toContinuousLinearMap))) +
-        μ p.2 TauCeti.circleGroupLieAlgebraGenerator •
+        μ p.2 circleGroupLieAlgebraGenerator •
           (SmoothForm.mpullback Prod.fst contMDiff_fst
             (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
               (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
@@ -978,9 +978,9 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
               fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator y.2,
             v₂.2 + α.val (preferredSection Circle P b y.1)
                 ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) y.1 v₂.1] •
-              fundamentalVectorField (I := 𝓡 1) (G :=
-                  Circle) IF circleGroupLieAlgebraGenerator y.2] +
-        μ y.2 TauCeti.circleGroupLieAlgebraGenerator * hα.curvature.val y.1 ![v₁.1, v₂.1] := by
+              fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator
+                  y.2] +
+        μ y.2 circleGroupLieAlgebraGenerator * hα.curvature.val y.1 ![v₁.1, v₂.1] := by
   rw [SymplecticGeometry.associatedForm_trivAt_symm_apply hμ hσG _ hy, hα.weinsteinForm_apply hμ]
   simp only [add_apply, smul_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply, Matrix.comp_vec2,
@@ -1037,7 +1037,7 @@ theorem IsCircleConnectionForm.associatedForm_apply_mfderiv_symm
               ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) _ v₂.1] •
             fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator _] +
         μ (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x).2
-            TauCeti.circleGroupLieAlgebraGenerator *
+            circleGroupLieAlgebraGenerator *
           hα.curvature.val
             (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x).1
             ![v₁.1, v₂.1] := by
@@ -1069,7 +1069,7 @@ omit [IF.Boundaryless] [ContinuousSMul Circle F] in
 theorem circleMomentFunction_apply {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) (v : F) :
-    circleMomentFunction hμ v = μ v TauCeti.circleGroupLieAlgebraGenerator :=
+    circleMomentFunction hμ v = μ v circleGroupLieAlgebraGenerator :=
   (rfl)
 
 omit [IF.Boundaryless] [ContinuousSMul Circle F] in
@@ -1122,7 +1122,7 @@ theorem associatedMomentFunction_chartedMk {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) (x : ManifoldTotalSpace Circle P × F) :
     associatedMomentFunction IB P hμ (AssociatedBundle.chartedMk Circle F P x) =
-      μ x.2 TauCeti.circleGroupLieAlgebraGenerator := by
+      μ x.2 circleGroupLieAlgebraGenerator := by
   rw [associatedMomentFunction_def, AssociatedBundle.descendMap_chartedMk, ContMDiffMap.comp_apply,
     ContMDiffMap.snd_apply, circleMomentFunction_apply]
 

@@ -25,8 +25,8 @@ public import SymplecticGeometry.Topology.FiberBundle.Circle
 Let `P → B` be a smooth principal `Circle`-bundle and `α` a real `1`-form on its total space, in
 practice a connection form (`SymplecticGeometry.IsCircleConnectionForm α`, which takes the value
 `1` on the fundamental field of `TauCeti.circleGroupLieAlgebraGenerator`). For an integer `k`, this
-file defines the connection `D_k = d + i k α` on the complex line bundle `PowerBundle P k = P
-×_{Circle} ℂ` of weight `k` (`Topology/VectorBundle/Associated/Circle/Power.lean`), as a Mathlib
+file defines the connection `D_k = d + i k α` on the complex line bundle `PowerBundle P k =
+P ×_{Circle} ℂ` of weight `k` (`Topology/VectorBundle/Associated/Circle/Power.lean`), as a Mathlib
 `CovariantDerivative` on its underlying real vector bundle.
 
 The connection `D_k` is Tau Ceti's covariant derivative
@@ -212,7 +212,7 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
     RoughForm.mapCoeff_apply, ContinuousLinearEquiv.coe_coe,
     circleGroupLieAlgebraEquiv_symm_apply_eq_smul, smul_circleLieGeneratorModel,
     CharacterLine.fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator,
-    powerConnectionForm_apply]
+        powerConnectionForm_apply]
   rw [AssociatedBundle.trivializationAt_symmL_smul, e.symmL_continuousLinearMapAt hxe]
 
 /-- `D_k` commutes with negation, on every section: the flat derivative of the preferred frame
@@ -314,7 +314,7 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
     ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
     smul_circleLieGeneratorModel,
-    CharacterLine.fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator]
+        CharacterLine.fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator]
 
 /-! ### Smoothness -/
 

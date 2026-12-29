@@ -96,16 +96,16 @@ private theorem smul_associatedForm_add_apply_mfderiv_symm
           hx).symm X)
         (((ManifoldTotalSpace.mdifferentiable_trivAt_mapFiberAtlas (n := ∞) (by simp) b).mfderiv
           hx).symm Y) =
-      (β + (c * μ (((𝒜).trivAt b) x).2 circleGroupLieAlgebraGenerator) •
-          hα.curvature).bilinFormAt _ X.1 Y.1 +
+      (β + (c * μ (((𝒜).trivAt b) x).2 circleGroupLieAlgebraGenerator) • hα.curvature).bilinFormAt _
+          X.1 Y.1 +
         (c • σ).bilinFormAt _
           (X.2 + α.val (preferredSection Circle P b _)
               ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) _ X.1] •
             fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator _)
           (Y.2 + α.val (preferredSection Circle P b _)
               ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) _ Y.1] •
-            fundamentalVectorField (I := 𝓡 1) (G :=
-                Circle) IF circleGroupLieAlgebraGenerator _) := by
+            fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator
+                _) := by
   have hd := ManifoldTotalSpace.mdifferentiable_trivAt_mapFiberAtlas (n := ∞) (IB := IB)
     (IF := IF) (F := F) (E := AssociatedBundle Circle P F) (by simp) b
   -- The associated form, through the derivative of the chart. The lemma names the point `e x`
@@ -137,9 +137,9 @@ Let `P` be a principal `Circle`-bundle over a surface `B` oriented by `oB`, `α`
 connection form on `P` with curvature `F_α = hα.curvature`, and `F` a surface oriented by `oF`,
 with a circle action preserving a two-form `σ` positive for `oF` and an equivariant moment map
 `μ` (in the sign convention of `associatedForm`). Let `ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`,
-`c > 0`, and `β` a two-form on `B` such that `β + c μ(v)(ξ₀) F_α` is positive for `oB` for every `v
-∈ F`. Then `c Θ + π^* β`, for the associated form `Θ` of `α` on `P ×_{S¹} F` and its projection `π`,
-is compatible with the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_{S¹} F`, for
+`c > 0`, and `β` a two-form on `B` such that `β + c μ(v)(ξ₀) F_α` is positive for `oB` for every
+`v ∈ F`. Then `c Θ + π^* β`, for the associated form `Θ` of `α` on `P ×_{S¹} F` and its projection
+`π`, is compatible with the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_{S¹} F`, for
 `oB` on the base and `oF` on the fibre. -/
 theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
@@ -148,8 +148,8 @@ theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
     (hα : IsCircleConnectionForm α) {oB : Manifold.Orientation IB B (Fin 2)}
     {oF : Manifold.Orientation IF F (Fin 2)} (hσ : oF.IsPositive σ.val) {c : ℝ} (hc : 0 < c)
     {β : SmoothTwoForm IB B}
-    (hβ : ∀ v : F, oB.IsPositive (β + (c * μ v circleGroupLieAlgebraGenerator) •
-        hα.curvature).val) :
+    (hβ : ∀ v : F, oB.IsPositive
+        (β + (c * μ v circleGroupLieAlgebraGenerator) • hα.curvature).val) :
     (𝒜).IsOrientedCompatible
       (ManifoldTotalSpace.isContMDiff_mapFiberAtlas (n := ∞) (IB := IB) (IF := IF)) oB oF
       (c • associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα) +
@@ -168,7 +168,7 @@ theorem IsCircleConnectionForm.isOrientedCompatible_smul_associatedForm_add
       (hβ' (((𝒜).trivAt b) x).2).orientation_symplecticFormAt_of_isPositive _ (hβ _) _, _,
       hcσ'.orientation_symplecticFormAt_of_isPositive _ hcσ _,
       ((ContinuousLinearMap.toSpanSingleton ℝ
-        (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF TauCeti.circleGroupLieAlgebraGenerator
+        (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator
           (((𝒜).trivAt b) x).2)).comp
       ((RoughForm.evalL α.val (preferredSection Circle P b (((𝒜).trivAt b) x).1)).comp
         (mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b)

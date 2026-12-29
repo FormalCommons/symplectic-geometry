@@ -299,7 +299,7 @@ theorem hasFiberIntegralOne_ruledForm (hα : IsCircleConnectionForm α) :
 theorem mpullback_poleSection_ruledForm (hα : IsCircleConnectionForm α) {z : OnePoint ℂ}
     (hz : ∀ u : Circle, u • z = z) :
     SmoothForm.mpullback (poleSection S z hz) (contMDiff_poleSection S hz) (ruledForm S hα).val =
-      OnePoint.circleMomentMap z TauCeti.circleGroupLieAlgebraGenerator • hα.curvature := by
+      OnePoint.circleMomentMap z circleGroupLieAlgebraGenerator • hα.curvature := by
   refine (SmoothForm.mpullback_congr _
       (AssociatedBundle.contMDiff_homeomorph_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) hz)
       (funext (poleSection_def S _ hz)) _).trans ?_
@@ -573,7 +573,7 @@ theorem exists_isOrientedCompatible_of_lt_of_pos {μm μp : ℝ} (hm : 0 < μm) 
     simp only [ψ, Submodule.coe_add, Submodule.coe_smul, closedForms.coe_mpullback]
   -- On a fibre over a point of height `h`, the base part is `(μm + (μp - μm) h) ω_S`.
   have hβ (v : OnePoint ℂ) : S.o.IsPositive
-      (μm • η + ((μp - μm) * OnePoint.circleMomentMap v TauCeti.circleGroupLieAlgebraGenerator) •
+      (μm • η + ((μp - μm) * OnePoint.circleMomentMap v circleGroupLieAlgebraGenerator) •
         hα.curvature).val := by
     have hpos : 0 < μm + (μp - μm) * OnePoint.fubiniStudyHeight v := by
       nlinarith [OnePoint.fubiniStudyHeight_nonneg v]

@@ -161,8 +161,8 @@ zero. -/
 theorem mfderiv_discBundlePolar_rightFundamentalVectorField_zero
     (φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ)) :
     mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundlePolar Q k)
-      (φ, 0) (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator φ,
-          0) = 0 := by
+      (φ, 0) (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator φ, 0) =
+          0 := by
   rw [mfderiv_discBundlePolar_mk_zero, ManifoldTotalSpace.coe_projContMDiffMap,
     PrincipalBundle.mfderiv_proj_rightFundamentalVectorField]
   exact map_zero _
@@ -176,8 +176,8 @@ theorem mfderiv_discBundlePolar_mk_zero_eq_zero_iff
     {w : TangentSpace (IB.prod (𝓡 1)) φ} :
     mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
         (discBundlePolar Q k) (φ, 0) (w, 0) = 0 ↔
-      ∃ c : ℝ, w = c • rightFundamentalVectorField (IB.prod (𝓡
-          1)) circleGroupLieAlgebraGenerator φ := by
+      ∃ c : ℝ, w = c • rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator
+          φ := by
   have hinj := (discBundleZeroSection IB Q k).isImmersion.mfderiv_injective (by simp)
     (ManifoldTotalSpace.projContMDiffMap ∞ Circle
       (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1) φ)
@@ -217,12 +217,12 @@ theorem contMDiffAt_totalSpaceMk_mfderiv_rightFundamentalVectorField [IsManifold
     (hg : ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I ∞ g p) :
     ContMDiffAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I.tangent ∞
       (fun p ↦ TotalSpace.mk' E (g p) (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I g p
-        (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
-            0))) p := by
+        (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1, 0)))
+            p := by
   have h := ContMDiffAt.mfderiv_apply_sectionAlong (b := id) (n := ∞) (m := ∞) hg
     (Manifold.contMDiff_prodVectorField
       (PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
-        TauCeti.circleGroupLieAlgebraGenerator)
+        circleGroupLieAlgebraGenerator)
       (Bundle.contMDiff_zeroSection ℝ (TangentSpace 𝓘(ℝ)))).contMDiffAt (by simp)
   simp only [TauCeti.Manifold.prodVectorField_apply, id] at h
   exact h
@@ -287,10 +287,10 @@ theorem mfderiv_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
           (V := TangentSpace (IB.prod 𝓘(ℝ, 𝕃 k))) (discBundlePolar Q k)
           (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
             (discBundlePolar Q k) p
-            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
-                0)) (φ, 0) = 0 ↔
+            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1, 0))
+                (φ, 0) = 0 ↔
       a = 0 ∧ t = 0 ∧ ∃ c : ℝ, w = c • rightFundamentalVectorField (IB.prod (𝓡 1))
-        TauCeti.circleGroupLieAlgebraGenerator φ := by
+        circleGroupLieAlgebraGenerator φ := by
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
       (discBundlePolar Q k) (φ, 0) :=
     mdifferentiableAt_discBundlePolar IB (by simp)
@@ -355,8 +355,8 @@ theorem mfderiv_comp_discBundlePolar_rightFundamentalVectorField_zero
     {φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ)}
     (hφ : discBundlePolar Q k (φ, 0) ∈ Ψ.source) :
     mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p))
-      (φ, 0) (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator φ,
-          0) = 0 := by
+      (φ, 0) (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator φ, 0) =
+          0 := by
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
       (discBundlePolar Q k) (φ, 0) :=
     mdifferentiableAt_discBundlePolar IB (by simp)
@@ -411,15 +411,15 @@ theorem hadamardQuotient_mfderiv_rightFundamentalVectorField_zero
     hadamardQuotient (IB.prod (𝓡 1)) E (V := TangentSpace I)
         (fun p ↦ Ψ (discBundlePolar Q k p))
         (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p
-          (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
-              0)) (φ, 0) =
+          (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1, 0))
+              (φ, 0) =
       mfderiv (IB.prod 𝓘(ℝ, 𝕃 k)) I Ψ (discBundlePolar Q k (φ, 0))
         (hadamardQuotient (IB.prod (𝓡 1)) (EB × 𝕃 k)
           (V := TangentSpace (IB.prod 𝓘(ℝ, 𝕃 k))) (discBundlePolar Q k)
           (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
             (discBundlePolar Q k) p
-            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
-                0)) (φ, 0)) := by
+            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1, 0))
+                (φ, 0)) := by
   have hW := isOpen_inter_preimage_discBundlePolar IB Ψ.open_source (Q := Q) (k := k)
   have hφW : (φ, (0 : ℝ)) ∈ {p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source :=
     ⟨by simp, hφ⟩
@@ -427,7 +427,7 @@ theorem hadamardQuotient_mfderiv_rightFundamentalVectorField_zero
   rw [hadamardQuotient_zero_congr (u' := fun p ↦ mfderiv (IB.prod 𝓘(ℝ, 𝕃 k)) I Ψ
     (discBundlePolar Q k p) (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
       (discBundlePolar Q k) p
-      (rightFundamentalVectorField (IB.prod (𝓡 1)) TauCeti.circleGroupLieAlgebraGenerator p.1, 0)))]
+      (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1, 0)))]
   · refine hadamardQuotient_mfderiv_apply_zero
       ((Ψ.contMDiffAt hφ).of_le (by simp)) ?_
       (mfderiv_discBundlePolar_rightFundamentalVectorField_zero φ)
@@ -452,10 +452,10 @@ theorem mfderiv_comp_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
         t • hadamardQuotient (IB.prod (𝓡 1)) E (V := TangentSpace I)
           (fun p ↦ Ψ (discBundlePolar Q k p))
           (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p
-            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
-                0)) (φ, 0) = 0 ↔
+            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1, 0))
+                (φ, 0) = 0 ↔
       a = 0 ∧ t = 0 ∧ ∃ c : ℝ, w = c • rightFundamentalVectorField (IB.prod (𝓡 1))
-        TauCeti.circleGroupLieAlgebraGenerator φ := by
+        circleGroupLieAlgebraGenerator φ := by
   have hpolar : MDifferentiableAt ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
       (discBundlePolar Q k) (φ, 0) :=
     mdifferentiableAt_discBundlePolar IB (by simp)
@@ -558,8 +558,8 @@ theorem contMDiff_hadamardQuotient_mfderiv_tubePolarMap
         (hadamardQuotient (IB.prod (𝓡 1)) E (V := TangentSpace I)
           (fun p ↦ Ψ (discBundlePolar Q k p))
           (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I (fun p ↦ Ψ (discBundlePolar Q k p)) p
-            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
-                0)) p)) :=
+            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1, 0))
+                p)) :=
   contMDiffOn_hadamardQuotient_mfderiv_rightFundamentalVectorField.comp_contMDiff
     contMDiff_subtypeVal fun p ↦
       ⟨(mem_polarQuotientOpens.1 p.property).1, (mem_polarQuotientOpens.1 p.property).2.1⟩
@@ -568,9 +568,9 @@ theorem contMDiff_hadamardQuotient_mfderiv_tubePolarMap
 set of the `p` of `S × ℝ` with `π k r² < 1` whose image under the polar map lies in the source of
 `Ψ`, let `q` be the Hadamard quotient of `u p = dg_p (ξ p.1, 0)` along
 `g p = Ψ (discBundlePolar Q k p)`, for the fundamental vector field `ξ` of
-`TauCeti.circleGroupLieAlgebraGenerator` on the frames. Then the family of maps `(v, t) ↦ dg_p v + t
-• q p`, from the tangent space of `S × ℝ` at `p` times `ℝ` to the tangent space of `M` at `g p`, is
-continuous as a map from the total space of the product of the tangent bundle of `S × ℝ` with the
+`TauCeti.circleGroupLieAlgebraGenerator` on the frames. Then the family of maps `(v, t) ↦ dg_p v +
+t • q p`, from the tangent space of `S × ℝ` at `p` times `ℝ` to the tangent space of `M` at `g p`,
+is continuous as a map from the total space of the product of the tangent bundle of `S × ℝ` with the
 trivial line bundle to the tangent bundle of `M`, over that open set. -/
 theorem continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton_hadamardQuotient :
     ContinuousOn

@@ -903,8 +903,8 @@ theorem surjective_mfderiv_unitFrame (hk : k ≠ 0) (q : ManifoldTotalSpace Circ
     mfderiv_comp_apply q (ManifoldTotalSpace.mdifferentiableAt_proj _) hdf] at hv
   -- `ξ - df v` is vertical, so it is a multiple of the fundamental vector field.
   obtain ⟨c, hc⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero
-    circleGroupLieAlgebraGenerator_ne_zero (v := ξ - mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1))
-        (unitFrame k) q v)
+    circleGroupLieAlgebraGenerator_ne_zero
+        (v := ξ - mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q v)
     (by rw [map_sub, hv, sub_self])
   refine ⟨v + (c / k) • rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator
       q, ?_⟩

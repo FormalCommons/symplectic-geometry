@@ -122,8 +122,8 @@ theorem fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mu
 variable (k) in
 /-- **The infinitesimal action of weight `k`**: the element `r •
 TauCeti.circleGroupLieAlgebraGenerator` of the Lie algebra of `Circle` acts on the model fibre of
-weight `k` by multiplication by `i k r`, in the form of Tau Ceti's `TauCeti.fundamentalLinearMap`.
--/
+weight `k` by multiplication by `i k r`, in the form of Tau Ceti's
+`TauCeti.fundamentalLinearMap`. -/
 theorem fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator (r : ℝ) (z : 𝕃 k) :
     fundamentalLinearMap (𝓡 1) Circle (𝕃 k) (r • TauCeti.circleGroupLieAlgebraGenerator) z =
       (I * k * r : ℂ) • z := by

@@ -165,8 +165,8 @@ theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace 
             (fun p ↦ Ψ (discBundlePolar Q k p))
             (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
               (fun p ↦ Ψ (discBundlePolar Q k p)) p
-              (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
-                  0)) p)))
+              (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1, 0))
+                  p)))
       (continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton_hadamardQuotient.mono
         (preimage_mono hKW))
       (fun p hp ↦ surjective_mfderiv_coprod_toSpanSingleton_hadamardQuotient hk hαQ hcurv hτ hΨ

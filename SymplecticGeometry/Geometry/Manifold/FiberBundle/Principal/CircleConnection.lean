@@ -193,8 +193,8 @@ theorem isConnectionForm_mapCoeff_iff :
       (SmoothForm.mapCoeff (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1))
         α).val x
         ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] =
-        α.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ
-            x] • circleGroupLieAlgebraGenerator := by
+        α.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] •
+            circleGroupLieAlgebraGenerator := by
     rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
       ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
       smul_circleLieGeneratorModel]
@@ -206,7 +206,7 @@ theorem isConnectionForm_mapCoeff_iff :
     rw [← hval, hA.apply_rightFundamentalVectorField]
   · obtain ⟨c, rfl⟩ :=
       exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
-        circleGroupLieAlgebraGenerator_ne_zero ξ
+          circleGroupLieAlgebraGenerator_ne_zero ξ
     rw [hval, rightFundamentalVectorField_smul, Pi.smul_apply,
       ContinuousAlternatingMap.vecCons_smul, hα.apply_rightFundamentalVectorField, smul_eq_mul,
       mul_one]

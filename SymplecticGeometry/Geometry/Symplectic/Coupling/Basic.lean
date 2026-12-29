@@ -498,8 +498,8 @@ theorem mk_sub_mk_eq_neg_smul_realFirstChernClass (h : IsCouplingForm σ τ) (t 
   -- `β` takes the value `c` on the fundamental vector field of
   -- `TauCeti.circleGroupLieAlgebraGenerator`
   have hβc (x : ManifoldTotalSpace Circle P) :
-      β.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator
-          x] = c := by
+      β.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator x] =
+          c := by
     rw [← fundamentalVectorField_eq_rightFundamentalVectorField, hβX]
     simp only [LinearMap.sub_apply, LinearMap.smul_apply,
       circlePeriodOneCoord_circleGroupLieAlgebraGenerator, smul_eq_mul, c]

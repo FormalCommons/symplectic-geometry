@@ -209,7 +209,7 @@ theorem circleMomentMap_apply_circlePeriodOneGenerator (x : OnePoint ℂ) :
 /-- The moment map pairs with `TauCeti.circleGroupLieAlgebraGenerator` to `-h / (2π)`. -/
 @[simp]
 theorem circleMomentMap_apply_circleGroupLieAlgebraGenerator (x : OnePoint ℂ) :
-    circleMomentMap x TauCeti.circleGroupLieAlgebraGenerator = -fubiniStudyHeight x / (2 * π) := by
+    circleMomentMap x circleGroupLieAlgebraGenerator = -fubiniStudyHeight x / (2 * π) := by
   rw [circleMomentMap_apply, circlePeriodOneCoord_circleGroupLieAlgebraGenerator, div_eq_mul_inv]
 
 /-- The moment map vanishes at the fixed point `0`, where the height is `0`. -/
@@ -309,8 +309,8 @@ pairing `μ(·)(ξ₀) = -h / (2π)` of the moment map with `TauCeti.circleGroup
 integrates to `-(4π)⁻¹` against the Fubini–Study form. -/
 theorem integralTopForm_circleMomentMap_smul_fubiniStudyForm :
     integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
-      (fun x ↦ circleMomentMap x circleGroupLieAlgebraGenerator • fubiniStudyForm.val x) = -(4 *
-          π)⁻¹ := by
+      (fun x ↦ circleMomentMap x circleGroupLieAlgebraGenerator • fubiniStudyForm.val x) =
+          -(4 * π)⁻¹ := by
   have h : (fun x ↦ circleMomentMap x circleGroupLieAlgebraGenerator • fubiniStudyForm.val x) =
       (-(2 * π)⁻¹) • fun x ↦ fubiniStudyHeight x • fubiniStudyForm.val x := by
     ext1 x

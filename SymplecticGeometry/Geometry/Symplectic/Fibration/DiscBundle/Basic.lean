@@ -1048,7 +1048,7 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
     ((mextDerivₗ _ 1 (spherePrimitive k hα)).bilinFormAt (φ, r)).Nondegenerate := by
   set p := projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1)
   -- the fundamental vector field `X` at `φ`, vertical and with `A_S(X) = 1`
-  set X := rightFundamentalVectorField (IB.prod (𝓡 1)) TauCeti.circleGroupLieAlgebraGenerator φ
+  set X := rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator φ
   have hAX :=
     (isCircleConnectionForm_sphereConnectionForm (k := k) hα).apply_rightFundamentalVectorField φ
   have hpX : mfderiv (IB.prod (𝓡 1)) IB p φ X = 0 := by

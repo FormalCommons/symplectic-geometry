@@ -86,7 +86,7 @@ a curve. It ends with the example `Circle` in `ℂˣ`.
   `SymplecticGeometry.LieComplexification.coe_circle_polar_smul_circleGroupLieAlgebraGenerator`: for
   `circle`, `cplx` is multiplication by `i`, the Lie algebra of `Circle` goes to `i ℝ`, with
   `TauCeti.circleGroupLieAlgebraGenerator` going to `i`, and `polar (ξ, u) = Complex.exp (i ξ) * u`,
-  so that `polar (t • TauCeti.circleGroupLieAlgebraGenerator, u) = exp (-t) * u`. They read the Lie
+  so that `polar (t • circleGroupLieAlgebraGenerator, u) = exp (-t) * u`. They read the Lie
   algebras of `ℂˣ` and `Circle` in `ℂ` through Tau Ceti's `groupLieAlgebraEquivModelVectorSpace`,
   and `polar_apply` takes its argument in the Lie algebra, so that `rw` and `simp` chain them.
 
@@ -500,8 +500,8 @@ private theorem re_lieHomC (ξ : EuclideanSpace ℝ (Fin 1)) : (lieHomC ξ).re =
   (congrArg Complex.re (lieHomC_apply ξ)).trans (re_mvfderiv_coe_circle ξ)
 
 /-- The Lie algebra map of the inclusion of `Circle` sends the generator to `i`. -/
-private theorem lieHomC_circleGroupLieAlgebraGenerator :
-    lieHomC circleGroupLieAlgebraGenerator = I :=
+private theorem lieHomC_circleGroupLieAlgebraGenerator : lieHomC circleGroupLieAlgebraGenerator =
+    I :=
   (lieHomC_apply _).trans <|
     (congrArg (mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1)
         circleGroupLieAlgebraGenerator_eq_mfderiv).trans
@@ -623,7 +623,7 @@ theorem coe_circle_polar_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (u : Circl
 `TauCeti.circleGroupLieAlgebraGenerator`: `polar (t • TauCeti.circleGroupLieAlgebraGenerator, u) =
 exp (-t) * u`. -/
 theorem coe_circle_polar_smul_circleGroupLieAlgebraGenerator (t : ℝ) (u : Circle) :
-    (circle.polar (t • TauCeti.circleGroupLieAlgebraGenerator, u) : ℂ) = Complex.exp (-t) * u := by
+    (circle.polar (t • circleGroupLieAlgebraGenerator, u) : ℂ) = Complex.exp (-t) * u := by
   rw [coe_circle_polar_apply, map_smul, map_smul, circle_lieMap_circleGroupLieAlgebraGenerator,
     Complex.real_smul, mul_left_comm, I_mul_I, mul_neg_one]
 

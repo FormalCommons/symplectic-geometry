@@ -72,7 +72,7 @@ one are paired directly with classes of the other.
 * `SymplecticGeometry.leftMaurerCartanForm_circle_apply`,
   `SymplecticGeometry.mapCoeff_circleGroupLieAlgebraEquiv_symm_circleAngularForm`: the left
   Maurer–Cartan form of `Circle` is `dθ ξ₀`, for the generator `ξ₀ =
-  TauCeti.circleGroupLieAlgebraGenerator`. This is Tau Ceti's
+  circleGroupLieAlgebraGenerator`. This is Tau Ceti's
   `ContMDiffMap.mpullback_leftMaurerCartanForm_circle` for the identity map of `Circle`, restated
   with the angular form `dθ` and the generator `ξ₀`.
 * `TauCeti.mpullback_zpow_planeAngularForm_apply`,
@@ -407,13 +407,13 @@ open TauCeti
 
 /-- The angular form of the circle takes the value `1` on the generator of its Lie algebra. -/
 theorem circleAngularForm_one_circleGroupLieAlgebraGenerator :
-    circleAngularForm 1 ![TauCeti.circleGroupLieAlgebraGenerator] = 1 := by
+    circleAngularForm 1 ![circleGroupLieAlgebraGenerator] = 1 := by
   have h := circleAngularForm_apply_curveVelocity_circleExp 0
   rw [Manifold.curveVelocity_apply, Circle.exp_zero] at h
   convert h using 2
   funext i
   fin_cases i
-  exact TauCeti.circleGroupLieAlgebraGenerator_eq_mfderiv
+  exact circleGroupLieAlgebraGenerator_eq_mfderiv
 
 /-- The left Maurer–Cartan form of `Circle` is the angular form `dθ` times the generator
 `ξ₀ = TauCeti.circleGroupLieAlgebraGenerator` of its Lie algebra: `θ_z v = (dθ)_z(v) ξ₀`. This is

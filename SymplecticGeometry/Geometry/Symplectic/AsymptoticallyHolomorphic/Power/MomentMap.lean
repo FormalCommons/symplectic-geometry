@@ -118,7 +118,7 @@ theorem momentMap_apply_circlePeriodOneGenerator (z : 𝕃 k) :
 /-- The moment map pairs with `TauCeti.circleGroupLieAlgebraGenerator` to `k ‖z‖² / 2`. -/
 @[simp]
 theorem momentMap_apply_circleGroupLieAlgebraGenerator (z : 𝕃 k) :
-    momentMap k z TauCeti.circleGroupLieAlgebraGenerator = k * ‖z‖ ^ 2 / 2 := by
+    momentMap k z circleGroupLieAlgebraGenerator = k * ‖z‖ ^ 2 / 2 := by
   rw [momentMap_apply, circlePeriodOneCoord_circleGroupLieAlgebraGenerator]
   field_simp
 
