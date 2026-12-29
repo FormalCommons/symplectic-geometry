@@ -13,8 +13,11 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basi
 
 Let `S : 𝒜'.Shrinking 𝒜` be a shrinking of implicit atlases with boundary
 (`TauCeti.ImplicitAtlasWithBoundary.Shrinking`), with the open embeddings `X'_I^reg → X_I^reg` of
-the regular loci and `j_I : Z'_I → Z_I` of the regular zero sets of
-`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic`. The two regular loci are
+the regular loci and `j_I : Z'_I → Z_I` of the regular zero sets of `S.toThickeningMap`
+(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Basic`). The first is an open embedding by
+`TauCeti.ImplicitAtlas.Core.Shrinking.isOpenEmbedding_regLocusMap`, and `j_I` is one by
+`TauCeti.ImplicitAtlas.Core.ThickeningMap.isOpenEmbedding_regZeroSetMap` applied to
+`S.isOpenEmbedding_thickeningMap`. The two regular loci are
 charted on models `modelWithCornersHalfSpaceOrSelf (regLocusDim I)` of equal dimensions
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_eq_regLocusDim`), and an open embedding is a
 local homeomorphism, so the general comparisons of
@@ -30,7 +33,7 @@ their cases for the shrinking. Their equivariance for `Γ_I` is that of the gene
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking.regZeroSetOrientationIso`: the pullback along `j_I`
   of the sheaf `regZeroSetOrientationSheaf` of `𝒜` at `I` is that of `𝒜'`
   (`regZeroSetOrientationPullbackIso`, for the square
-  `TauCeti.ImplicitAtlas.Core.Shrinking.ofHom_subtypeVal_comp_regLocusMap`);
+  `TauCeti.ImplicitAtlas.Core.ThickeningMap.ofHom_subtypeVal_comp_regLocusMap`);
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking.regZeroSetTwistedOrientationIso`: the same for the
   twisted sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` of `regZeroSetOrientationEquivariantStructure`
   (`regZeroSetTwistedOrientationPullbackIso`).
@@ -79,7 +82,7 @@ its charts `regLocusChartedSpace`: the case of `regLocusOrientationPullbackIso` 
 def regLocusOrientationIso (I : Finset A) :
     letI := 𝒜'.regLocusChartedSpace I
     letI := 𝒜.regLocusChartedSpace I
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (S.regLocusMap I))).obj
+    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (S.toThickeningMap.regLocusMap I))).obj
         (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) ≅
       orientationSheaf k (𝒜'.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜'.regLocusDim I)) :=
   𝒜'.regLocusOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜' I)
@@ -104,16 +107,17 @@ is isomorphic to the restriction to `Z'_I` of that of `𝒜'`: the case of
 `regZeroSetOrientationPullbackIso` for `regLocusMap`, `regZeroSetMap` and the square
 `ofHom_subtypeVal_comp_regLocusMap`. -/
 def regZeroSetOrientationIso (I : Finset A) :
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (S.regZeroSetMap I))).obj
+    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (S.toThickeningMap.regZeroSetMap I))).obj
         (𝒜.regZeroSetOrientationSheaf k I) ≅
       𝒜'.regZeroSetOrientationSheaf k I :=
   𝒜'.regZeroSetOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜' I)
-    (S.ofHom_subtypeVal_comp_regLocusMap I) (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph
+    (S.toThickeningMap.ofHom_subtypeVal_comp_regLocusMap I)
+    (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph
 
 theorem regZeroSetOrientationIso_def (I : Finset A) :
     S.regZeroSetOrientationIso k I =
       𝒜'.regZeroSetOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜' I)
-        (S.ofHom_subtypeVal_comp_regLocusMap I)
+        (S.toThickeningMap.ofHom_subtypeVal_comp_regLocusMap I)
         (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph :=
   (rfl)
 
@@ -123,16 +127,17 @@ along the open embedding `j_I : Z'_I → Z_I` of `regZeroSetMap` of the sheaf
 `k ⊗ o(E_I)`, is isomorphic to the sheaf `o_(X'_I^reg) ⊗ o_(E_I)^∨` of `𝒜'` on `Z'_I`: the case
 of `regZeroSetTwistedOrientationPullbackIso` for `regLocusMap` and `regZeroSetMap`. -/
 def regZeroSetTwistedOrientationIso (I : Finset A) :
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (S.regZeroSetMap I))).obj
+    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (S.toThickeningMap.regZeroSetMap I))).obj
         (𝒜.regZeroSetTwistedOrientationSheaf k I) ≅
       𝒜'.regZeroSetTwistedOrientationSheaf k I :=
   𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜' I)
-    (S.ofHom_subtypeVal_comp_regLocusMap I) (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph
+    (S.toThickeningMap.ofHom_subtypeVal_comp_regLocusMap I)
+    (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph
 
 theorem regZeroSetTwistedOrientationIso_def (I : Finset A) :
     S.regZeroSetTwistedOrientationIso k I =
       𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜' I)
-        (S.ofHom_subtypeVal_comp_regLocusMap I)
+        (S.toThickeningMap.ofHom_subtypeVal_comp_regLocusMap I)
         (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph :=
   (rfl)
 

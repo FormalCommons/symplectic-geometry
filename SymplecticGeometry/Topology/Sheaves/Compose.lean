@@ -155,6 +155,8 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
 * `TopCat.Sheaf.pullbackSheafComposeComparison_app_id`: the comparison along `𝟙 X`, read through
   `TopCat.Sheaf.pullbackIdIso`, with its form for the isomorphism,
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id`.
+* `TopCat.Sheaf.pullbackSheafComposeIso_app_trans_sheafCompose_mapIso_comp`: along `f ≫ g = h`,
+  it moves `G` past a composite of isomorphisms `f^* F₁ ≅ F₀`, `g^* F₂ ≅ F₁` one step at a time.
 * The same coherences for the inverse of `TopCat.Sheaf.pullbackSheafComposeIso`, the form used
   by composites that move a twist from outside a pullback to inside it: its naturality in `G`,
   `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app`, and in
@@ -1173,6 +1175,33 @@ theorem pullbackSheafComposeIso_hom_app_id [∀ x : X, PreservesColimitsOfShape 
         (sheafCompose _ G).map ((pullbackIdIso A X).hom.app F) =
       (pullbackIdIso B X).hom.app ((sheafCompose _ G).obj F) := by
   simpa only [pullbackSheafComposeIso_hom] using pullbackSheafComposeComparison_app_id G F
+
+/-- **Moving a functor past a composite of isomorphisms along a composite of maps.** For
+`f ≫ g = h` and isomorphisms `R₀ : f^* F₁ ≅ F₀`, `R₁ : g^* F₂ ≅ F₁`, two isomorphisms
+`h^* (G ∘ F₂) ≅ G ∘ F₀` agree:
+
+* the isomorphism `h^* (G ∘ F₂) ≅ G ∘ h^* F₂` of `pullbackSheafComposeIso`, followed by `G`
+  applied to the composite `h^* F₂ ≅ f^* g^* F₂ ≅ f^* F₁ ≅ F₀`;
+* the identification `h^* ≅ f^* g^*` of Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`, then `f^*`
+  of `g^* (G ∘ F₂) ≅ G ∘ g^* F₂ ≅ G ∘ F₁`, then `f^* (G ∘ F₁) ≅ G ∘ f^* F₁ ≅ G ∘ F₀`. -/
+theorem pullbackSheafComposeIso_app_trans_sheafCompose_mapIso_comp
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+    [∀ z : Z, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G] {F₀ : X.Sheaf A} {F₁ : Y.Sheaf A}
+    {F₂ : Z.Sheaf A} (R₀ : (pullback A f).obj F₁ ≅ F₀) (R₁ : (pullback A g).obj F₂ ≅ F₁) :
+    (pullbackSheafComposeIso G h).app F₂ ≪≫
+        (sheafCompose _ G).mapIso ((pullbackCompIsoOfEq A e).symm.app F₂ ≪≫
+          (pullback A f).mapIso R₁ ≪≫ R₀) =
+      (pullbackCompIsoOfEq B e).symm.app ((sheafCompose _ G).obj F₂) ≪≫
+        (pullback B f).mapIso ((pullbackSheafComposeIso G g).app F₂ ≪≫
+          (sheafCompose _ G).mapIso R₁) ≪≫
+        (pullbackSheafComposeIso G f).app F₁ ≪≫ (sheafCompose _ G).mapIso R₀ := by
+  ext : 1
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.mapIso_hom, Functor.map_comp,
+    Category.assoc]
+  rw [pullbackSheafComposeIso_hom_naturality_assoc,
+    pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
+    Iso.inv_hom_id_app_assoc]
 
 end PullbackComp
 
