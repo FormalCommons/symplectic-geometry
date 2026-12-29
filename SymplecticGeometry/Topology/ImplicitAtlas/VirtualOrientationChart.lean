@@ -301,9 +301,6 @@ theorem stalkFunctor_map_virtualOrientationSheafChartIso_hom_stalkPullbackIso_ho
           (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
             (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
               ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)))) := by
-  -- `erw`: the component of `σ` is a section of the pushforward of `𝓛_I`, which is one of
-  -- `𝓛_I` only up to `TopCat.Sheaf.pushforward_obj_obj_obj`, so `rw` sees an ill-typed motive
-  erw [chartOrientationSheafObjEquiv_apply]
   -- on stalks, `pullbackCompIsoOfEq` is the identification of the stalks at the equal points
   -- `q y` and `ι (p y)`, read through `stalkPullbackIso`
   have h₁ := ConcreteCategory.congr_hom
@@ -457,11 +454,10 @@ theorem virtualOrientationSheafChartIso_footprint (hA : 𝒜.IsLocallyOrientable
   rw [Iso.trans_hom, Iso.trans_hom, Sheaf.stalkFunctor_map_comp_hom_apply,
     Sheaf.stalkFunctor_map_comp_hom_apply, Functor.mapIso_hom, Iso.app_hom, Functor.mapIso_hom]
   rw [stalkFunctor_map_pullback_map_virtualOrientationSheafChartIso_hom_stalkPullbackIso_hom_germ]
-  -- `rfl`: the components of `Opens.sheafRestrict.map` are those of the morphism, and the
-  -- `eqToHom`s of `Opens.sheafRestrict_obj_obj_obj'` and `TopCat.Sheaf.pushforward_obj_obj_obj`
-  -- in `h₁` are identities; `h₁` reads the section through `chartOrientationSheafObjEquiv_apply`,
-  -- which `erw` unfolds, as above
-  refine Eq.trans (by erw [chartOrientationSheafObjEquiv_apply]; rfl) (h₁.trans ?_)
+  -- `h₁` applies up to unfolding: the components of `Opens.sheafRestrict.map` are those of the
+  -- morphism, and the `eqToHom`s of `Opens.sheafRestrict_obj_obj_obj'` and
+  -- `TopCat.Sheaf.pushforward_obj_obj_obj` in `h₁` are identities
+  refine h₁.trans ?_
   -- the right side: on stalks, `pullbackCompIsoOfComm` identifies the stalks of `𝔬_X` at the
   -- two equal images of `z` in `X`
   have h₃ := ConcreteCategory.congr_hom
@@ -476,8 +472,7 @@ theorem virtualOrientationSheafChartIso_footprint (hA : 𝒜.IsLocallyOrientable
   -- component of `σ`
   rw [stalkFunctor_map_pullback_map_virtualOrientationSheafChartIso_hom_stalkPullbackIso_hom_germ]
   -- `rfl`: as above, the two sides differ by the components of `Opens.sheafRestrict.map` and
-  -- identity `eqToHom`s, once `erw` has unfolded `chartOrientationSheafObjEquiv_apply` as above
-  erw [chartOrientationSheafObjEquiv_apply]
+  -- identity `eqToHom`s
   rfl
 
 /-- **A chart isomorphism descended to the regular footprint.** Let `F` be a sheaf of `k`-modules
@@ -812,9 +807,6 @@ theorem isCompatibleOrientationFamily_homEquiv_footprintPullbackIsoOfChartIso
       (eqToHom (U.sheafRestrict_obj_obj_obj' F D) σ)
   have hI := hK I
   have hJ := hK J
-  -- `erw`: the section is one of the pushforward of `𝓛_K`, which is that of `𝓛_K` over the
-  -- preimage only up to `TopCat.Sheaf.pushforward_obj_obj_obj`, so `rw` sees an ill-typed motive
-  erw [chartOrientationSheafObjEquiv_apply] at hI hJ
   -- read a section of the restriction of `ι_J_* 𝓛_J` to `U` over `D` as a section of `𝓕_J`
   apply (ConcreteCategory.bijective_of_isIso (eqToHom (U.sheafRestrict_obj_obj_obj'
     ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
@@ -824,7 +816,6 @@ theorem isCompatibleOrientationFamily_homEquiv_footprintPullbackIsoOfChartIso
     (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)))).1
   apply (𝒜.chartOrientationSheafObjEquiv k J _).injective
   apply Subtype.ext
-  rw [chartOrientationSheafObjEquiv_apply, chartOrientationSheafObjEquiv_apply]
   refine Presheaf.section_ext _ _ _ _ fun y hy ↦ ?_
   obtain ⟨z, rfl⟩ : ∃ z : 𝒜.regZeroSetSlice h,
       ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z = y :=

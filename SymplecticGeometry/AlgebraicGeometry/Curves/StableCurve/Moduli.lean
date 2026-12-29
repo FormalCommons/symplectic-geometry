@@ -571,6 +571,28 @@ theorem markSection_apply_of_eq_none_of_eq_some (i : L) (w : Moduli L) {q : Fin 
     (markSection i w : (Fin 4 ↪ Option L) → OnePoint ℂ) q = crossRatioOfPair ℂ a b :=
   markSectionFun_of_eq_none_of_eq_some ha hb
 
+/-- **The section of a mark is determined by two kinds of quadruple.** A point `w'` of
+`Moduli (Option L)` is `markSection i w` exactly when its cross ratio at each quadruple `q` in
+which replacing `none` by `i` gives distinct labels is that of `w` at the new quadruple, and its
+cross ratio at each quadruple with `none` and `some i` at the positions `a` and `b` is
+`crossRatioOfPair ℂ a b`. -/
+theorem eq_markSection_iff {i : L} {w : Moduli L} {w' : Moduli (Option L)} :
+    w' = markSection i w ↔
+      (∀ (q : Fin 4 ↪ Option L) (hq : Injective fun k ↦ (q k).getD i),
+        (w' : (Fin 4 ↪ Option L) → OnePoint ℂ) q =
+          (w : (Fin 4 ↪ L) → OnePoint ℂ) ⟨fun k ↦ (q k).getD i, hq⟩) ∧
+      ∀ (q : Fin 4 ↪ Option L) (a b : Fin 4), q a = none → q b = Option.some i →
+        (w' : (Fin 4 ↪ Option L) → OnePoint ℂ) q = crossRatioOfPair ℂ a b := by
+  refine ⟨?_, fun ⟨hinj, hpair⟩ ↦ ?_⟩
+  · rintro rfl
+    exact ⟨fun q hq ↦ markSection_apply_of_injective i w hq,
+      fun q a b ha hb ↦ markSection_apply_of_eq_none_of_eq_some i w ha hb⟩
+  · ext q
+    by_cases hq : Injective fun k ↦ (q k).getD i
+    · rw [hinj q hq, markSection_apply_of_injective i w hq]
+    · obtain ⟨a, b, ha, hb⟩ := q.exists_eq_none_eq_some_of_not_injective_getD hq
+      rw [hpair q a b ha hb, markSection_apply_of_eq_none_of_eq_some i w ha hb]
+
 @[fun_prop]
 theorem continuous_markSection (i : L) : Continuous (markSection i) :=
   ((continuous_markSectionFun i).comp continuous_subtypeVal).subtype_mk _
@@ -590,22 +612,17 @@ theorem forget_optionMap_markSection (e : L' ↪ L) (h : 3 ≤ Fintype.card L') 
     (w : Moduli L) :
     forget e.optionMap (Fintype.le_card_option_of_le_card h) (markSection (e i) w) =
       markSection i (forget e h w) := by
-  ext q
-  rw [forget_apply]
-  by_cases hq : Injective fun k ↦ (q k).getD i
+  refine eq_markSection_iff.2 ⟨fun q hq ↦ ?_, fun q a b ha hb ↦ ?_⟩
   · have hq' : Injective fun k ↦ ((q.trans e.optionMap) k).getD (e i) := by
       convert e.injective.comp hq using 2 with k
       simp only [Embedding.trans_apply, comp_apply]
       cases q k <;> simp
-    rw [markSection_apply_of_injective _ _ hq', markSection_apply_of_injective _ _ hq,
-      forget_apply]
+    rw [forget_apply, markSection_apply_of_injective _ _ hq', forget_apply]
     refine congrArg _ (Embedding.ext fun k ↦ ?_)
     simp only [Embedding.trans_apply, Embedding.coeFn_mk]
     cases q k <;> simp
-  · obtain ⟨a, b, ha, hb⟩ := q.exists_eq_none_eq_some_of_not_injective_getD hq
-    rw [markSection_apply_of_eq_none_of_eq_some _ _ ha hb,
-      markSection_apply_of_eq_none_of_eq_some (a := a) (b := b) _ _ (by simp [ha])
-        (by simp [hb])]
+  · rw [forget_apply, markSection_apply_of_eq_none_of_eq_some (a := a) (b := b) _ _
+      (by simp [ha]) (by simp [hb])]
 
 omit [Fintype L] in
 /-- The quadruple of labels `(none, some b, some a, some a')` of `Option L`, for pairwise distinct
