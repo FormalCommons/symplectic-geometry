@@ -83,6 +83,13 @@ the transports (`PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`). The cr
 chains of MF-sets on spaces, of equivariant chains of circle MF-sets, and of equivariant chains
 with chains of an MF-set get their naturality in morphisms from this lemma.
 
+The cross product over `ℤ` is also natural in morphisms of families over the same MF-sets
+(`SymplecticGeometry.MFSet.Family.Pairing.intChainsMap_comp_intChainsCross`), under the same
+hypothesis on products of generators. These morphisms keep the index of a generator, so the
+orientations are unchanged. The cross products of chains of MF-sets on spaces, of equivariant
+chains of circle MF-sets, and of equivariant chains with chains of an MF-set get their naturality
+in maps of spaces from this lemma.
+
 The naturality of the cross product over `R`, in maps between two pairings, follows from
 naturality over `ℤ` in the same way for every pairing: base change to `R` sends a square of
 `ℤ`-linear maps commuting with the cross products over `ℤ` to a square commuting with those over
@@ -90,6 +97,11 @@ naturality over `ℤ` in the same way for every pairing: base change to `R` send
 products in each pair of degrees give the square of the morphisms of complexes by
 `ChainComplex.linearTensorDesc_naturality`, the form for modules of
 `ChainComplex.tensorDesc_naturality`.
+
+Associativity over `R` of the products of chains of three families follows from associativity
+over `ℤ` in the same way: when every map in the two triple composites is a base change of a
+`ℤ`-linear map, an equation of the composites over `ℤ` gives the same equation over `R`
+(`SymplecticGeometry.MFSet.Family.comp_rTensor_eq_of_intChains`).
 
 ## Main definitions
 
@@ -135,8 +147,12 @@ products in each pair of degrees give the square of the morphisms of complexes b
   complexes over `R` on the summand of degrees `(p, q)`, and on two generators.
 * `SymplecticGeometry.MFSet.Family.Pairing.intChainsPushforward_comp_intChainsCross`: naturality
   of the cross product over `ℤ` in morphisms of MF-sets.
+* `SymplecticGeometry.MFSet.Family.Pairing.intChainsMap_comp_intChainsCross`: naturality of
+  the cross product over `ℤ` in morphisms of families.
 * `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`: naturality of the cross
   product over `R`, from that over `ℤ`, in maps between two pairings.
+* `SymplecticGeometry.MFSet.Family.comp_rTensor_eq_of_intChains`: an associativity equation of
+  maps of chains over `R` from the same equation over `ℤ`.
 
 ## References
 
@@ -151,7 +167,7 @@ open CategoryTheory MonoidalCategory TensorProduct
 
 namespace SymplecticGeometry
 
-universe u v v' v'' w t u₁ v₁ v₁' w₁
+universe u v v' v'' w t u₁ u₂ u₃ u₄ u₅ v₁ v₁' w₁ w₂ w₃ w₄ w₅
 
 namespace MFSet
 
@@ -419,6 +435,44 @@ theorem chains_tensor_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} 
     simpa using congrArg (s • ·) (h a b c)
   | add y y' hy hy' => rw [map_add, map_add, hy, hy']
 
+/-- **Associativity over `R` from associativity over `ℤ`.** Let `μ`, `ν`, `κ` and `ρ` be
+`R`-linear maps out of tensor products over `R` of chains over `R` that send `(r ⊗ x) ⊗ (s ⊗ y)`
+to `(r * s) ⊗ z`, where `z` is the value at `x ⊗ y` of a `ℤ`-linear map `μ₀`, `ν₀`, `κ₀` or `ρ₀`,
+and let `φ` and `ψ` be `R`-linear maps of chains over `R` that are the base changes of `ℤ`-linear
+maps `φ₀` and `ψ₀`. If `φ₀ ∘ ψ₀ ∘ ν₀ ∘ (μ₀ ⊗ id) = ρ₀ ∘ (id ⊗ κ₀) ∘ α` over `ℤ`, where `α` is the
+associator of tensor products, then `φ ∘ ψ ∘ ν ∘ (μ ⊗ id) = ρ ∘ (id ⊗ κ) ∘ α` over `R`. -/
+theorem comp_rTensor_eq_of_intChains {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'}
+    {F'' : Family.{u, v''} Y''} {Z₁ : MFSet.{u₁}} {Z₂ : MFSet.{u₂}} {Z₃ : MFSet.{u₃}}
+    {Z₄ : MFSet.{u₄}} {Z₅ : MFSet.{u₅}} {G : Family.{u₁, w₁} Z₁} {H : Family.{u₂, w₂} Z₂}
+    {H' : Family.{u₃, w₃} Z₃} {H'' : Family.{u₄, w₄} Z₄} {K : Family.{u₅, w₅} Z₅}
+    {p q r m n k : ℕ}
+    {μ : (F.chains R).X p ⊗[R] (F'.chains R).X q →ₗ[R] (G.chains R).X m}
+    {ν : (G.chains R).X m ⊗[R] (F''.chains R).X r →ₗ[R] (H.chains R).X n}
+    {ψ : (H.chains R).X n →ₗ[R] (H'.chains R).X n} {φ : (H'.chains R).X n →ₗ[R] (H''.chains R).X n}
+    {κ : (F'.chains R).X q ⊗[R] (F''.chains R).X r →ₗ[R] (K.chains R).X k}
+    {ρ : (F.chains R).X p ⊗[R] (K.chains R).X k →ₗ[R] (H''.chains R).X n}
+    {μ₀ : F.intChains p ⊗[ℤ] F'.intChains q →ₗ[ℤ] G.intChains m}
+    {ν₀ : G.intChains m ⊗[ℤ] F''.intChains r →ₗ[ℤ] H.intChains n}
+    {ψ₀ : H.intChains n →ₗ[ℤ] H'.intChains n} {φ₀ : H'.intChains n →ₗ[ℤ] H''.intChains n}
+    {κ₀ : F'.intChains q ⊗[ℤ] F''.intChains r →ₗ[ℤ] K.intChains k}
+    {ρ₀ : F.intChains p ⊗[ℤ] K.intChains k →ₗ[ℤ] H''.intChains n}
+    (hμ : ∀ (r s : R) a b, μ ((r ⊗ₜ a) ⊗ₜ (s ⊗ₜ b)) = (r * s) ⊗ₜ μ₀ (a ⊗ₜ b))
+    (hν : ∀ (r s : R) x c, ν ((r ⊗ₜ x) ⊗ₜ (s ⊗ₜ c)) = (r * s) ⊗ₜ ν₀ (x ⊗ₜ c))
+    (hψ : ∀ x : R ⊗[ℤ] H.intChains n, ψ x = ψ₀.baseChange R x)
+    (hφ : ∀ x : R ⊗[ℤ] H'.intChains n, φ x = φ₀.baseChange R x)
+    (hκ : ∀ (r s : R) b c, κ ((r ⊗ₜ b) ⊗ₜ (s ⊗ₜ c)) = (r * s) ⊗ₜ κ₀ (b ⊗ₜ c))
+    (hρ : ∀ (r s : R) a y, ρ ((r ⊗ₜ a) ⊗ₜ (s ⊗ₜ y)) = (r * s) ⊗ₜ ρ₀ (a ⊗ₜ y))
+    (h : φ₀ ∘ₗ ψ₀ ∘ₗ ν₀ ∘ₗ μ₀.rTensor (F''.intChains r) =
+      ρ₀ ∘ₗ κ₀.lTensor (F.intChains p) ∘ₗ (TensorProduct.assoc ℤ _ _ _).toLinearMap) :
+    φ ∘ₗ ψ ∘ₗ ν ∘ₗ μ.rTensor ((F''.chains R).X r) =
+      ρ ∘ₗ κ.lTensor ((F.chains R).X p) ∘ₗ (TensorProduct.assoc R _ _ _).toLinearMap := by
+  refine chains_tensor_tensor_hom_ext fun a b c => ?_
+  have key := LinearMap.congr_fun h ((a ⊗ₜ b) ⊗ₜ c)
+  simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
+    TensorProduct.assoc_tmul, LinearMap.lTensor_tmul] at key ⊢
+  rw [hμ, mul_one, hν, mul_one, hψ, LinearMap.baseChange_tmul, hφ, LinearMap.baseChange_tmul, hκ,
+    mul_one, hρ, mul_one, key]
+
 end Ring
 
 namespace Pairing
@@ -590,6 +644,38 @@ theorem intChainsPushforward_comp_intChainsCross (φ : F.HomOver f F₁) (φ' : 
           (OrderIso.map_top _) z w)))
 
 end Pushforward
+
+/-! ### Naturality of the cross product over `ℤ` in morphisms of families -/
+
+section Map
+
+variable {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} {G : Family.{u, w} (Y.prod Y')}
+  (P : F.Pairing F' G) {F₁ : Family.{u, v₁} Y} {F₁' : Family.{u, v₁'} Y'}
+  {G₁ : Family.{u, w₁} (Y.prod Y')} (P₁ : F₁.Pairing F₁' G₁)
+
+/-- **Naturality of the cross product over `ℤ` in morphisms of families**: let `φ`, `φ'` and `ψ`
+be morphisms of families over `Y`, over `Y'` and over `Y.prod Y'`. If the image under `ψ` of the
+product under `P` of generators `g` of degree `p` and `g'` of degree `q` is the product under `P₁`
+of their images under `φ` and `φ'`, then the cross product under `P` followed by the map of chains
+induced by `ψ` is the cross product under `P₁` of the images under the maps of chains induced by
+`φ` and `φ'`. The orientations need no hypothesis, since a morphism of families keeps the index of
+a generator. -/
+theorem intChainsMap_comp_intChainsCross (φ : F.Hom F₁) (φ' : F'.Hom F₁') (ψ : G.Hom G₁)
+    (p q n : ℕ) (h : p + q = n)
+    (hψ : ∀ (g : F.Generator p) (g' : F'.Generator q),
+      (P.prod g g').map ψ = P₁.prod (g.map φ) (g'.map φ')) :
+    intChainsMap ψ n ∘ₗ P.intChainsCross p q n h =
+      P₁.intChainsCross p q n h ∘ₗ TensorProduct.map (intChainsMap φ p) (intChainsMap φ' q) := by
+  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, intChainsCross_tmul,
+    intChainsMap_intChainsLof, intChainsMap_intChainsLof, intChainsCross_tmul]
+  -- `rw` cannot reach the left side, whose orientation lies in the module of the product cell only
+  -- up to unfolding; the generators of the two sides agree by `hψ`, and the orientations are the
+  -- same term, as `Generator.map` keeps the index.
+  exact (intChainsMap_intChainsLof _ _ _).trans <|
+    intChainsLof_congr (congrArg (Generator.cast h) (hψ g g')) HEq.rfl
+
+end Map
 
 /-! ### The cross product as a morphism of complexes over `ℤ`
 

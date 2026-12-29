@@ -24,9 +24,18 @@ along `f_C ∘ φ` and along `φ` are then those of
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`
 (`OrientationSheaf/Equivariant.lean`):
 `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`.
-After substituting both equations, these comparisons are those of
+In the same way, `pullback_map_sliceOrientationSheafIso_comp_ofEq_of_eq_preimage` is
+`pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage` in this setting: a slice `S` of `T'`
+given with an equation `S = f⁻¹(C)`, a normal coordinate of `S` given with an equation to `ν ∘ f`,
+and a map `S → C` over `f`. It serves the open embeddings of the regular loci of one implicit atlas
+into those of another, such as the summands of a union of atlases, whose regular loci are charted
+on models of equal dimension that are not equal by unfolding.
+
+After substituting the equations, these comparisons are those of
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`
-(`orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl`), and the statement is the one above.
+(`orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl`), and the statements are the ones above.
+The comparisons around a commutative square of local homeomorphisms in this setting are
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm`.
 
 ## References
 
@@ -121,6 +130,54 @@ theorem
   simp only [orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl]
   exact h.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
     k hf h' _ hφ hg hgφ hjφ
+
+/-- **The slice isomorphism under a local homeomorphism, on a slice equal to the preimage, for
+`HalfSpaceOrSelf` models of equal dimensions.** The statement of
+`pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage` for `T'` and `T` charted on
+`HalfSpaceOrSelf m` and `HalfSpaceOrSelf n` with `m = n`, and for slices `S ⊆ T'` and `C ⊆ T`
+charted on `HalfSpaceOrSelf m'` and `HalfSpaceOrSelf n'` with `m' = n'`, where `S = f⁻¹(C)` and the
+normal coordinate `ν'` of `S` is equal to `ν ∘ f`, both by proofs. Let `g : S → C` be a local
+homeomorphism with `i ∘ g = f ∘ i_S`, where `i`, `i_S` are the inclusions. Two morphisms
+`g^* Hom(Λ, i^* (orientationSheaf k T _)) ⟶ orientationSheaf k S _` agree:
+
+* `g^*` of `sliceOrientationSheafIso` of `ν`, then the comparison
+  `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` along `g`;
+* the twist moved past `g^*` (`TopCat.Sheaf.pullbackSheafComposeIso`), then the twist of the
+  identification `g^* i^* ≅ i_S^* f^*` (`TopCat.Sheaf.pullbackCompIsoOfEq`) followed by `i_S^*`
+  of the comparison `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` along `f`, and then
+  `sliceOrientationSheafIso` of `ν'`. -/
+theorem pullback_map_sliceOrientationSheafIso_comp_ofEq_of_eq_preimage
+    (hmn : m = n) (hmn' : m' = n') {f : C(T', T)} (hf : IsLocalHomeomorph f) {S : Set T'}
+    (hS : S = f ⁻¹' C) {ν' : T' → F} (hν : ν ∘ f = ν')
+    (h' : IsNormalCoordinate (modelWithCornersHalfSpaceOrSelf.{w} m)
+      (modelWithCornersHalfSpaceOrSelf.{w} m') ν' S)
+    {g : C(S, C)} (hg : IsLocalHomeomorph g)
+    (hgf : (ContinuousMap.subtypeVal C).comp g = f.comp (ContinuousMap.subtypeVal S)) :
+    letI := h.chartedSpace
+    letI := h'.chartedSpace
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g)).map
+        (h.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hmn' g hg).hom =
+    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.ofHom g)).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+          (orientationSheaf k T (modelWithCornersHalfSpaceOrSelf.{w} n))) ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g)
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal S) ≫ TopCat.ofHom f)
+            (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp, hgf])).hom.app
+            (orientationSheaf k T (modelWithCornersHalfSpaceOrSelf.{w} n)) ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom (ContinuousMap.subtypeVal S)) (g := TopCat.ofHom f) rfl).inv.app
+            (orientationSheaf k T (modelWithCornersHalfSpaceOrSelf.{w} n)) ≫
+          (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal S))).map
+            (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hmn f hf).hom) ≫
+      (h'.sliceOrientationSheafIso k).hom := by
+  subst hmn hmn' hν
+  simp only [orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl]
+  exact h.pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage k hf hS h' hg hgf
 
 end IsNormalCoordinate
 

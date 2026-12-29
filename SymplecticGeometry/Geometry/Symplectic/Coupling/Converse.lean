@@ -19,6 +19,7 @@ import SymplecticGeometry.GroupTheory.GroupAction.FixedPoints
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold.Naturality
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The converse of minimal coupling
@@ -340,7 +341,7 @@ theorem mfderiv_bandMap_couplingField {e : ManifoldTotalSpace Circle P → M}
       (rightFundamentalVectorField (IB.prod (𝓡 1)) circlePeriodOneGenerator x.1) =
       couplingField IB P a b x := by
     rw [couplingField_def]
-    exact mfderiv_prodMk_left_apply _
+    exact TauCeti.mfderiv_prod_left_apply _ _ _
   rw [← hk', ← mfderiv_comp_apply_of_eq x.1 hψ hk rfl]
   exact mfderiv_rightFundamentalVectorField_of_map_op_smul_eq_smul
     (f := bandMap v e a b ∘ fun q ↦ (q, x.2)) (hψ.comp x.1 hk)

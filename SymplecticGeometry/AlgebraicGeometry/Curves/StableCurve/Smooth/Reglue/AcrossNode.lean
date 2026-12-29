@@ -5,8 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.SameComponent
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
@@ -45,6 +46,14 @@ ratios of the regluing with an extra point on `v` at a `w` whose vector on `u` i
 from those with an extra point on `v'`, whatever `w'` is
 (`TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses`).
 
+When every `Z e` is invertible, a nonzero `w` is enough. Follow the vector of the new mark on `v`
+from `v` toward the source of `e` (`TauCeti.SerreGraph.crosses_induction`). Either it is still
+nonzero there, or it vanishes first just beyond some branch `f` crossed on the way. Then the
+branch matrix of `f` kills a nonzero vector, so its determinant, a nonzero multiple of the gluing
+parameter of its node (`TreeCurve.det_branchMatrix`), is `0`, and the result above applies to the
+reverse of `f`, which is crossed from `v` to `v'`
+(`TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses_of_ne_zero`).
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff`: the
@@ -54,6 +63,9 @@ from those with an extra point on `v'`, whatever `w'` is
   `((0, 0), x₀)`, across a branch whose node stays, the cross ratios of the regluing with an
   extra point on either side differ, when the vector of the point on the near side is nonzero on
   the source of the branch.
+* `TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses_of_ne_zero`: the same for every
+  nonzero vector `w` of the point on the near side, when the coordinate matrices `Z e` are
+  invertible.
 
 ## References
 
@@ -90,15 +102,8 @@ theorem reglueMoveCrossRatios_snocNone_eq_infty_iff {v u : C.V} {z : OnePoint �
           (C.reglueMarks y x) u (t 2),
         C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) u v *ᵥ w]).det =
         0 := by
-  have ht' := Fin.injective_three_iff.1 ht
-  -- The quadruple is computed on `u`: the marks of `t` project onto it at distinct points.
-  have hu : u = (C.markAt v z hz).crossRatioComponent t.snocNone := by
-    refine (C.markAt v z hz).eq_crossRatioComponent_iff.2 ?_
-    simpa only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
-      Function.Embedding.snocNone_two, pointToward_markAt_some] using ht'
-  rw [reglueMoveCrossRatios_def, branchCrossRatios_def]
-  beta_reduce
-  rw [← hu, branchMatrix_withMarking, coe_projDiv_coe_eq_infty_iff, crossRatioDen_def]
+  rw [C.reglueMoveCrossRatios_snocNone_eq_projDiv hz y Z σ τ x w ht,
+    coe_projDiv_coe_eq_infty_iff, crossRatioDen_def]
   simp only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
     Function.Embedding.snocNone_two, Function.Embedding.snocNone_three, markVector_markAt_some,
     markVector_markAt_none, Option.elim_none, Option.elim_some]
@@ -229,6 +234,53 @@ theorem eventually_reglueMoveCrossRatios_ne_of_crosses [Fintype K] [Fintype M]
   have h2 := (hinf hz w hki hkl hil).1 ((congrFun heq _).trans (hv' hki hkl hil))
   have h3 := (hinf hz w hli hkl.symm hik).1 ((congrFun heq _).trans (hv' hli hkl.symm hik))
   exact hw (eq_zero_of_det_ne_zero_of_det_eq_zero (hp' u k l hkl) h3 h2)
+
+include hy hZ in
+/-- **Near `((0, 0), x₀)`, an extra point on either side of a staying node gives different cross
+ratios.** Let `C` be stable, let every `Z e` be invertible, and let `y` be homogeneous coordinates
+of the special points such that two special points of one component with dependent coordinates
+are equal, with `y (inl e) = Z e *ᵥ ![0, 1]`. For `((σ, τ), x)` near `((0, 0), x₀)`, where
+`x₀ j = y (inr (inr j))`: let the branch `e` lie on the path in the tree from `v` to `v'`, with
+`τ e.1 = 0`, let `z` and `z'` be points of `v` and `v'` that are not special, and let `w` be
+nonzero. Then the cross ratios of the regluing with the extra point at `w` on `v` differ from
+those with the extra point at any `w'` on `v'`. The neighbourhood does not depend on `v`, `v'`,
+`e`, `z`, `z'`, `w` or `w'`. -/
+theorem eventually_reglueMoveCrossRatios_ne_of_crosses_of_ne_zero [Fintype K] [Fintype M]
+    (hC : C.IsStable) (hZdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      ∀ {v v' : C.V} {e : (serreGraph C.data).E}, (serreGraph C.data).Crosses v v' e →
+        p.1.2 e.1 = 0 → ∀ {z z' : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
+        (hz' : z' ∉ C.marking.specialPoints v') {w : Fin 2 → ℂ} (w' : Fin 2 → ℂ), w ≠ 0 →
+        C.reglueMoveCrossRatios hz y Z p.1.1 p.1.2 p.2 w ≠
+          C.reglueMoveCrossRatios hz' y Z p.1.1 p.1.2 p.2 w' := by
+  filter_upwards [C.eventually_reglueMoveCrossRatios_ne_of_crosses y hy hZ hC] with p hp v v' e
+    he hτ z z' hz hz' w w' hw
+  set B := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2 with hB
+  -- It is enough to find a branch `f` crossed from `v` to `v'` whose node stays, and on whose
+  -- source the vector of the new mark is nonzero. Walk from `v` to the source of `e`: either the
+  -- vector stays nonzero up to there, or it vanishes first beyond a branch on the way, whose
+  -- branch matrix is then singular, so that its node stays.
+  suffices h : C.transitionMatrix B ((serreGraph C.data).src e) v *ᵥ w ≠ 0 ∨
+      ∃ f, (serreGraph C.data).Crosses v v' f ∧ p.1.2 f.1 = 0 ∧
+        C.transitionMatrix B ((serreGraph C.data).src f) v *ᵥ w ≠ 0 by
+    obtain h | ⟨f, hf, hτf, hwf⟩ := h
+    · exact hp he hτ hz hz' w' h
+    · exact hp hf hτf hz hz' w' hwf
+  refine SerreGraph.crosses_induction
+    (motive := fun x ↦ C.transitionMatrix B x v *ᵥ w ≠ 0 ∨
+      ∃ f, (serreGraph C.data).Crosses v v' f ∧ p.1.2 f.1 = 0 ∧
+        C.transitionMatrix B ((serreGraph C.data).src f) v *ᵥ w ≠ 0)
+    he.isBetween_src.symm.nonempty_path_right (.inl (by rwa [transitionMatrix_self, one_mulVec]))
+    fun g hg ih ↦ ih.elim (fun hn ↦ ?_) .inr
+  rw [C.transitionMatrix_eq_mul_of_crosses B hg.crosses_src, ← mulVec_mulVec]
+  by_cases h0 : B g *ᵥ (C.transitionMatrix B ((serreGraph C.data).tgt g) v *ᵥ w) = 0
+  · -- The branch matrix of `g` kills a nonzero vector, so the node of `g` stays.
+    refine .inr ⟨(serreGraph C.data).rev g, he.isBetween_src.crosses_of_crosses_left
+      (SerreGraph.crosses_rev.2 hg), ?_, by rwa [SerreGraph.src_rev]⟩
+    have hdet : (B g).det = 0 := by_contra fun hd ↦ hn (eq_zero_of_mulVec_eq_zero hd h0)
+    rw [hB, det_branchMatrix] at hdet
+    simpa [hZdet, serreGraph_rev_fst] using hdet
+  · exact .inl h0
 
 end TreeCurve
 

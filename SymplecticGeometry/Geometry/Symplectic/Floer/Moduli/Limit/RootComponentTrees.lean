@@ -34,9 +34,10 @@ The statement also says which spheres the tree holds. It fixes, for every compon
 `S a` of the limit `L a` with spheres `u a` (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), and
 says that the spheres of the tree at `z`, apart from constant ones, are those of the trees `S d`
 of the root components at `z` and their descendants `d`, together with those of the tree of the
-limit cylinder at `z` if `z` bubbles. This is stated through sums: for every function on maps
-`OnePoint ℂ → M` with values in an additive commutative monoid that vanishes on constant maps, its
-sum over the spheres of the tree is the sum of its sums over those trees.
+limit cylinder at `z` if `z` bubbles, one to one and with the same maps. It also says this through
+sums: for every function on maps `OnePoint ℂ → M` with values in an additive commutative monoid
+that vanishes on constant maps, its sum over the spheres of the tree is the sum of its sums over
+those trees.
 
 The trees of the limit cylinders and the limits of the components are produced only along a
 subsequence, while the gap for which the trees are balanced has to be fixed before that
@@ -83,7 +84,9 @@ the component, which is that of the limit cylinder at `z`
 
 These sums are stated through `SymplecticGeometry.Floer.HasSphereSum` (`SphereSum.lean`), and the
 statement that every such sum of a component is `0` is `HasSphereSum` over the empty family; the
-energies are read off them by `SymplecticGeometry.Floer.HasSphereSum.sum_energy`.
+energies are read off them by `SymplecticGeometry.Floer.HasSphereSum.sum_energy`. The
+identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameSpheres`, also in
+`SphereSum.lean`.
 
 ## Main results
 
@@ -93,10 +96,11 @@ energies are read off them by `SymplecticGeometry.Floer.HasSphereSum.sum_energy`
   bubbling point of the limit cylinder there is a stable tree of attached, smooth, pseudoholomorphic
   spheres whose energies add up to that limit plus the mass of the point. At any other point there
   is such a tree whose energies add up to that limit, or the
-  limit energy of every component there, with its descendants, is `0`. Every sum, over the
-  spheres of such a tree, of a function that vanishes on constant maps is the sum of its sums over
-  the fixed trees of the limits of the root components there and their descendants, and over the
-  tree of the limit cylinder at a bubbling point.
+  limit energy of every component there, with its descendants, is `0` and their fixed trees have
+  only constant spheres. The non-constant spheres of such a tree are those of the fixed trees of
+  the limits of the root components there and their descendants, and of the tree of the limit
+  cylinder at a bubbling point, with the same maps; so every sum, over its spheres, of a function
+  that vanishes on constant maps is the sum of its sums over those trees.
 
 ## References
 
@@ -162,14 +166,16 @@ descendants `d`, of the sums of `φ` over the spheres `u d`:
   `σ.J ((ℓ j).curve z.1)`-holomorphic spheres, whose root sphere takes at `∞` the value of the root
   sphere of `T j z` there, on which every level with a constant sphere has at least two children
   (`BubbleLevelTree.IsStablePseudoholomorphic`),
-  whose energies add up to `m j z + ∑ a ∈ A, D a`, and such that, for every `φ` that vanishes on
-  constant maps, the sum of `φ` over its spheres is the sum of `φ` over the spheres of `T j z`
-  plus `Σ φ`;
+  whose energies add up to `m j z + ∑ a ∈ A, D a`, whose non-constant spheres correspond one to
+  one, maps included, to those of `T j z` together with those of the `u d`, for `a ∈ A` and its
+  descendants `d` (`HasSameSpheres`), and such that, for every `φ` that vanishes on constant maps,
+  the sum of `φ` over its spheres is the sum of `φ` over the spheres of `T j z` plus `Σ φ`;
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a tree whose root sphere takes the value
-  `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and over whose spheres the sum of
-  every `φ` that vanishes on constant maps is `Σ φ`; or, for every `a ∈ A`, `D a = 0` and the
-  sum over `a` and its descendants `d` of the sums of every such `φ` over the spheres `u d` is
-  `0`. -/
+  `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, whose non-constant spheres correspond
+  one to one, maps included, to those of the `u d`, for `a ∈ A` and its descendants `d`, and over
+  whose spheres the sum of every `φ` that vanishes on constant maps is `Σ φ`; or, for every
+  `a ∈ A`, `D a = 0`, every sphere `u d` of `a` and its descendants `d` is constant, and the sum
+  over `a` and its descendants `d` of the sums of every such `φ` over the spheres `u d` is `0`. -/
 theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_eq_zero {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
@@ -235,6 +241,9 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
           m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
             ∑ d with IsAncestor p a d, (L d).totalEnergy ∧
+        HasSameSpheres U (Sum.elim (T j z hz).sphere (Sigma.uncurry
+          fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
+            Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)) ∧
         HasSphereSum.{0} U fun φ ↦ ∑ X, φ ((T j z hz).sphere X) +
             ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
               ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∧
@@ -246,10 +255,14 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
               (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
             ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
               ∑ d with IsAncestor p a d, (L d).totalEnergy ∧
+          HasSameSpheres U (Sigma.uncurry
+            fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
+              Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d) ∧
           HasSphereSum.{0} U fun φ ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
               ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∨
         ∀ a, p a = none → i a = j → s₀ a = z.1 → t₀ a = z.2 →
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
+          (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
           HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
             fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
@@ -278,6 +291,15 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   set A : Finset (Fin k) := {a | p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} with hA
   have hAmem {a : Fin k} (ha : a ∈ A) : p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2 := by
     simpa [hA] using ha
+  -- The spheres of the root components at `z` and their descendants, indexed through `A`.
+  have hAW : HasSameSpheres (Sigma.uncurry
+      fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
+        Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
+      (Sigma.uncurry fun a : A ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d) :=
+    hasSameSpheres_comp_equiv
+      (Sigma.uncurry fun a : A ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
+      (Equiv.sigmaCongrLeft (β := fun a : A ↦ Σ d : {d // IsAncestor p a.val d}, (S d).ι)
+        (Equiv.subtypeEquivRight (q := (· ∈ A)) fun a ↦ ⟨fun h ↦ by simpa [hA] using h, hAmem⟩))
   have hroot (a : A) (ν : ℕ) : (x ν).domain.parent (f ν a) = none := by
     rw [hp, (hAmem a.property).1, Option.map_none]
   have hidx (a : A) (ν : ℕ) : (x ν).domain.attachedIndex (f ν a) = c ν j := by
@@ -306,7 +328,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   · -- At a bubbling point: hang the trees on the tree of the limit cylinder at `z`.
     choose y hy hyz using fun a : A ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht a)
     obtain ⟨hTb, hTs, hTa⟩ := hT j z hz
-    obtain ⟨R, U, hU, hUsum, hUφ⟩ := HB j (hη j) hχ hz (T j z hz)
+    obtain ⟨R, U, hU, hUsum, hUW, hUφ⟩ := HB j (hη j) hχ hz (T j z hz)
       hTb hTs hTa (κ := A) (a := fun a ν ↦ f ν a)
       (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx
       (y := fun a ν ↦ ((OnePoint.cylinderCoord ((x ν).domain.attachmentPoint (f ν a))).1 - τ ν j,
@@ -315,8 +337,11 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ hL a)
       (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
       (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-      fun a ↦ (hF₀ a).imp (fun ⟨R, U, h, h'⟩ ↦ ⟨R, U, h, h'.hasSphereSum_sigma_subtype⟩) And.right
-    refine ⟨R, U, hU, ?_, hasSphereSum_iff.2 fun φ hφ ↦ ?_⟩
+      (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
+      fun a ↦ (hF₀ a).imp (fun ⟨R, U, h, h'⟩ ↦ ⟨R, U, h, h', h'.hasSphereSum_sigma_subtype⟩)
+        fun h ↦ ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ h.1 d hd c, h.2⟩
+    refine ⟨R, U, hU, ?_, hUW.trans (HasSameSpheres.rfl.sumElim hAW.symm),
+      hasSphereSum_iff.2 fun φ hφ ↦ ?_⟩
     · rw [hUsum, ← Finset.sum_coe_sort A D]
       exact congrArg _ (Finset.sum_congr rfl fun a _ ↦ hD a)
     · rw [hUφ.sum_eq φ hφ]
@@ -324,13 +349,9 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   · -- At a point that does not bubble: join the trees under one root.
     -- Smoothness and pseudoholomorphy for the structure of the level at `z`.
     set Q : (OnePoint ℂ → M) → Prop := fun u ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u ∧
-      IsPseudoholomorphic OnePoint.almostComplexStructure
-        (σ.J ((ℓ j).curve z.1)) u
+      IsPseudoholomorphic OnePoint.almostComplexStructure (σ.J ((ℓ j).curve z.1)) u
     have hQ (w : M) : Q fun _ ↦ w := ⟨contMDiff_const, isPseudoholomorphic_const _ _ w⟩
-    have hS (a : A) := by
-      have h := hF₀ a
-      rw [hb₀ a] at h
-      exact h
+    have hS (a : A) := hb₀ a ▸ hF₀ a
     rcases exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
         (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := fun ν ↦ x (χ ν))
         (s := A) (v := fun a ν ↦ f (χ ν) a) (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a)
@@ -349,7 +370,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           exact Fintype.sum_congr _ _ fun a ↦ HasSphereSum.sum_eq
             (HasSameSpheres.hasSphereSum_sigma_subtype
               (.refl (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d))) φ hφ
-      refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_,
+      refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW.trans hAW.symm,
         hasSphereSum_iff.2 fun φ hφ ↦ (hUsum.sum_eq φ hφ).trans
           (Finset.sum_coe_sort A fun a ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))⟩
       rw [hUsum.sum_energy, ← Finset.sum_coe_sort A D]
@@ -361,7 +382,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) :=
         (hasSameSpheres_of_forall_const isEmptyElim (h0 ⟨a, ha'⟩)
           (V := Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)).hasSphereSum_sigma_subtype
-      exact ⟨(hD ⟨a, ha'⟩).symm.trans (h0'.eq_zero_of_isEmpty _ SmoothTwoForm.energy_const), h0'⟩
+      exact ⟨(hD ⟨a, ha'⟩).symm.trans (h0'.eq_zero_of_isEmpty _ SmoothTwoForm.energy_const),
+        fun d hd c ↦ h0 ⟨a, ha'⟩ ⟨⟨d, hd⟩, c⟩, h0'⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
