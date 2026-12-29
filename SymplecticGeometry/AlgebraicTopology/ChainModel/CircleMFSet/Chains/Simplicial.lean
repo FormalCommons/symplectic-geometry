@@ -76,6 +76,13 @@ chains followed by this chain map is `simplicialChainsIso`
 of [Pardon2016, Lemma 8.7.10] uses piecewise-linear simplices at this point; here the lifted
 simplices are continuous, as in `SymplecticGeometry.CircleMFSet.simplicialPL`.
 
+The cells and face identifications of `simplicialPL hE` are those of `MFSet.simplicial`, so its face
+coefficients are the signs `(-1) ^ i`
+(`SymplecticGeometry.CircleMFSet.simplicialPL_faceCoeff_stdSimplexOrientation`), and its
+differential sends the standard generator of a generator to the alternating sum of the standard
+generators of its faces
+(`SymplecticGeometry.CircleMFSet.simplicialPL_chains_d_chainsLof_tmul_stdSimplexOrientation`).
+
 Everything is in `Type`, since `MFSet.simplicialChainsIso` takes the MF-set, the space and the ring
 in one universe.
 
@@ -104,6 +111,10 @@ in one universe.
   `simplicialChainsIso`.
 * `SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialPLToSingular`: `simplicialPLToSingular`
   is natural in continuous equivariant maps of `X`.
+* `SymplecticGeometry.CircleMFSet.simplicialPL_faceCoeff_stdSimplexOrientation`,
+  `SymplecticGeometry.CircleMFSet.simplicialPL_chains_d_chainsLof_tmul_stdSimplexOrientation`: the
+  face coefficients of `simplicialPL hE` are the signs `(-1) ^ i` of those of `MFSet.simplicial`,
+  so its differential on a generator is the alternating sum of its faces.
 
 ## References
 
@@ -470,6 +481,72 @@ theorem simplicialPL_chains_hom_ext {X : Type*} [TopologicalSpace X] [MulAction 
   simpa only [TensorProduct.AlgebraTensorModule.curry_apply, TensorProduct.curry_apply,
     LinearMap.coe_restrictScalars, LinearMap.comp_apply, ← TensorProduct.smul_tmul] using
     h g (k • r)
+
+
+/-! ### The differential of the chains of `simplicialPL` on a generator -/
+
+/-- **The face coefficients of `simplicialPL hE` are the signs of the singular differential.** At
+the face `PLCell.simplexFacet i` of the cell of an index `(n + 1, q)` opposite to the vertex `i`,
+the face coefficient `MFSet.faceCoeff` sends the standard generator of the top stratum to
+`(-1) ^ i` times the standard generator of the top stratum of the standard simplex of dimension
+`(simplexFacet i).card - 1`, as for `MFSet.simplicial`
+(`MFSet.simplicial_faceCoeff_stdSimplexOrientation`), whose cells and face identifications are
+those of `simplicialPL hE`. -/
+theorem simplicialPL_faceCoeff_stdSimplexOrientation {n : ℕ}
+    (q : Quotient (plShiftSetoid E (n + 1))) (i : Fin (n + 2))
+    (hdim : ((simplicialPL hE).base.cell ⟨⟨n + 1⟩, q⟩).dim ⊤ =
+      ((simplicialPL hE).base.cell ⟨⟨n + 1⟩, q⟩).dim (PLCell.simplexFacet i) + 1) :
+    (simplicialPL hE).base.faceCoeff ⟨⟨n + 1⟩, q⟩ (PLCell.simplexFacet i) hdim
+        (PLCell.stdSimplexOrientation ⊤) =
+      (-1 : ℤ) ^ (i : ℕ) • PLCell.stdSimplexOrientation
+        (⊤ : (PLCell.simplex.{0} ((PLCell.simplexFacet.{0} i).val.card - 1)).Idx) := by
+  have hlt : PLCell.simplexFacet i < ⊤ := lt_top_iff_ne_top.mpr fun h => by
+    rw [h] at hdim
+    omega
+  rw [← MFSet.simplicial_faceCoeff_stdSimplexOrientation i hdim,
+    MFSet.faceCoeff_apply (Y := (simplicialPL hE).base) _ _ hdim hlt,
+    MFSet.faceCoeff_apply (Y := MFSet.simplicial) _ _ hdim hlt]
+  -- The cells and face identifications of `simplicialPL hE` at `(n + 1, q)` are those of
+  -- `MFSet.simplicial` at `n + 1` by definition.
+  congr 1
+
+open scoped TensorProduct in
+/-- The summands of equal generators of the equivariant chains of `simplicialPL hE` agree on the
+standard generators of the orientation modules. Unlike a rewrite along the equality, this needs
+no equality of the dimensions of the two cells by definition. -/
+-- Unlike the rest of this file, this holds for `X` and `R` in any universes.
+theorem simplicialPL_chainsLof_tmul_stdSimplexOrientation_of_eq {X : Type*} [TopologicalSpace X]
+    [MulAction Circle X] {R : Type*} [CommRing R] {n : ℕ}
+    {g g' : ((simplicialPL hE).equivariantFamily X).Generator n} (h : g = g') (r : R) :
+    MFSet.Family.chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
+      MFSet.Family.chainsLof R g' (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
+  subst h
+  rfl
+
+open scoped TensorProduct in
+/-- **The differential of the equivariant chains of `simplicialPL hE` on a generator.** For a
+generator of degree `n + 1` at an index `(m + 1, q)`, the differential sends `r` times the
+standard generator of its summand to the alternating sum, over the vertices `i`, of `r` times the
+standard generators of the summands of its faces opposite to `i`, with the signs `(-1) ^ i`
+(`CircleMFSet.simplicialPL_faceCoeff_stdSimplexOrientation`). -/
+-- Unlike the rest of this file, this holds for `X` and `R` in any universes.
+theorem simplicialPL_chains_d_chainsLof_tmul_stdSimplexOrientation {X : Type*}
+    [TopologicalSpace X] [MulAction Circle X] {R : Type*} [CommRing R] {n m : ℕ}
+    (q : Quotient (plShiftSetoid E (m + 1)))
+    (hdim : ((simplicialPL hE).base.cell ⟨⟨m + 1⟩, q⟩).dim ⊤ = n + 1)
+    (σ : (simplicialPL hE).EquivariantCellMap X ⟨⟨m + 1⟩, q⟩) (r : R) :
+    (((simplicialPL hE).chains X R).d (n + 1) n).hom
+        (MFSet.Family.chainsLof R
+          (⟨⟨⟨m + 1⟩, q⟩, hdim, σ⟩ : ((simplicialPL hE).equivariantFamily X).Generator (n + 1))
+          (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
+      ∑ i : Fin (m + 2), (-1 : ℤ) ^ (i : ℕ) • MFSet.Family.chainsLof R
+        (MFSet.Family.Generator.face
+          (⟨⟨⟨m + 1⟩, q⟩, hdim, σ⟩ : ((simplicialPL hE).equivariantFamily X).Generator (n + 1))
+          (PLCell.simplexFacet i) (PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one i))
+        (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
+  rw [MFSet.Family.chains_d_chainsLof_tmul]
+  refine (PLCell.finsum_codimOne_simplex.{0} _).trans (Finset.sum_congr rfl fun i _ => ?_)
+  rw [simplicialPL_faceCoeff_stdSimplexOrientation, TensorProduct.tmul_smul, map_zsmul]
 
 end SymplecticGeometry.CircleMFSet
 
