@@ -173,20 +173,6 @@ theorem isIso_stalkFunctor_map_chartOrientationSheafBoundaryMapPushforward (I : 
       (x := ⟨x, hI⟩)).2 h
   exact IsIso.comp_isIso' this inferInstance
 
-/-- The germ of a section of `𝓛_I`, read as a section of the twisted sheaf on `Z_I`, does not
-change under the restriction along an equality of opens of `V_I`. -/
-private theorem germ_chartOrientationSheafObjEquiv_map_eqToHom (I : Finset A)
-    {V V' : Opens (TopCat.of (𝒜.footprint I))} (e : V = V')
-    (t : (𝒜.chartOrientationSheaf k I).obj.obj (op V')) (z : 𝒜.regZeroSet I)
-    (hz : z ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V) :
-    Presheaf.germ (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)) _ z hz
-      (𝒜.chartOrientationSheafObjEquiv k I V
-        ((𝒜.chartOrientationSheaf k I).obj.map (eqToHom e).op t)).val =
-      Presheaf.germ (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)) _ z (e ▸ hz)
-        (𝒜.chartOrientationSheafObjEquiv k I V' t).val := by
-  subst e
-  simp
-
 /-- For an open `D` of an open `U` of `X`, the preimage in `∂V_I` of the image of the preimage of
 `D` in `∂X` is the preimage under `i_I` of the preimage of the image of `D` in `V_I`. -/
 private theorem map_functor_obj_map_eq_map_map_functor_obj (I : Finset A)
@@ -336,7 +322,7 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
   rw [Iso.hom_inv_id_apply]
   -- the side through `I`: the boundary map at `I` on germs at `ψ' z'`
   rw [𝒜.pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_map_apply k I U D s,
-    germ_chartOrientationSheafObjEquiv_map_eqToHom,
+    coe_chartOrientationSheafObjEquiv_map_apply, Presheaf.germ_res_apply',
     𝒜.germ_chartOrientationSheafBoundaryMap k I _ _ _ _
       (ofHom (𝒜.regZeroSetSliceFootprint h) (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z'))
       (𝒜.ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion_apply h z')]
@@ -345,7 +331,7 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
   -- stalk of a pushforward of presheaves, is that of the pushforward of sheaves in the goal only
   -- after unfolding, so the goal does not type-check at the transparency of `rw`
   erw [𝒜.pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_map_apply k J U D]
-  rw [germ_chartOrientationSheafObjEquiv_map_eqToHom]
+  rw [coe_chartOrientationSheafObjEquiv_map_apply, Presheaf.germ_res_apply']
   -- `erw`: for the same reason as the first rewrite of this side
   erw [𝒜.germ_chartOrientationSheafBoundaryMap k J _ _ _ _
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h))
