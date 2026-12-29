@@ -147,7 +147,8 @@ theorem intChainsLof_face_generator (φ : F.HomAlong a G) {n : ℕ} (i : Y.ι)
       (-1 : ℤ) ^ #{w ∈ c.val.val | w < v} •
         G.intChainsLof (φ.generator i x ρ)
           ((a.iso i ρ.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) :=
-  -- `φ.generator` is `implicit_reducible`, so the form at any face applies to it as it is.
+  -- The body of `φ.generator` is exposed, so the form at any face applies to it by definition
+  -- (`HomAlong.generator_def`).
   intChainsLof_face_mk_app φ i c.val _ x s t ht hts hρ _
 
 /-- **The boundary of the summand of one simplex along a map of families.** For a simplex `c` of
@@ -231,7 +232,7 @@ theorem intChainsLof_generator_faceOrderIso (φ : F.HomAlong a G) {n : ℕ} (i :
         ((a.iso i ρ.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) := by
   obtain ⟨ρ', hρ'n⟩ := ρ'
   obtain rfl : _ = ρ' := hρ'
-  -- As above, `φ.generator` is unfolded through its `implicit_reducible` attribute.
+  -- As above, the body of `φ.generator` is exposed, so the general form applies by definition.
   exact intChainsLof_mk_app_faceOrderIso φ i s hc hmono _ _ x
 
 /-! ### The boundary of the map on simplicial chains -/
