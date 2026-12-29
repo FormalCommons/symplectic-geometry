@@ -28,7 +28,7 @@ The proof combines three results. If a node on the path from `v` to `v'` stays, 
 differ (`TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses_of_ne_zero`). Otherwise every
 node on the path is glued, and the extra point at `w'` on `v'` gives the same cross ratios as the
 extra point at `T v v' *ᵥ w'` on `v` (`TreeCurve.reglueMoveCrossRatios_eq_transitionMatrix_mulVec`).
-Then either that vector is zero, or the case of one component applies
+Then the case of one component applies
 (`TreeCurve.eventually_det_eq_zero_of_reglueMoveCrossRatios_eq`).
 
 ## Main results
@@ -93,10 +93,7 @@ theorem eventually_det_transitionMatrix_mulVec_eq_zero_of_reglueMoveCrossRatios_
   -- Otherwise the extra point moves to `v` by the transition matrix.
   rw [C.reglueMoveCrossRatios_eq_transitionMatrix_mulVec hz hz' y Z p.1.1 p.1.2 p.2 hZdet hτ]
     at h
-  by_cases h0 : C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2)
-    v v' *ᵥ w' = 0
-  · simp [h0, det_fin_two]
-  · exact hsame v hz hz hw h0 h
+  exact hsame v hz hz h
 
 end TreeCurve
 
