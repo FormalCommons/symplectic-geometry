@@ -119,7 +119,6 @@ theorem parentDart_def (v : {v // v ∉ range D.cylinders}) :
 variable {D}
 
 /-- The branch towards the attached cylinder leaves `v`. -/
-@[simp]
 theorem src_parentDart (v : {v // v ∉ range D.cylinders}) :
     (serreGraph D.data).src (D.parentDart v) = v.val := by
   rw [parentDart_def, TreeCurve.src_dartToward]

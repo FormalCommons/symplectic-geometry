@@ -72,7 +72,6 @@ theorem serreGraph_tgt (p : Flag × Bool) : (serreGraph d).tgt p = (flagPoint d 
   (rfl)
 
 /-- A half-edge of the Serre graph and its reverse lie over the same node. -/
-@[simp]
 theorem serreGraph_rev_fst (e : (serreGraph d).E) : ((serreGraph d).rev e).1 = e.1 :=
   (rfl)
 

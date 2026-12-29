@@ -770,7 +770,6 @@ theorem flagPoint_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
 variable (f) in
 /-- The branch of `C.bubbleNode f` that lies on the branch `p` of `C` and starts where `p` starts
 starts on the component `some` of the source of `p`. -/
-@[simp]
 theorem src_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
     (serreGraph (C.bubbleNodeData f)).src ((C.bubbleNodeDartEquiv f).symm (.inl p)) =
       some (flagPoint C.data p).1 :=
@@ -784,7 +783,6 @@ and the lemmas on the flag points and marks of `C.bubbleNode f`. -/
 variable (f) in
 /-- The branch of `C.bubbleNode f` that lies on the branch `p` of `C` and starts where `p` starts
 has its special point on the component `some` of that of `p`. -/
-@[simp]
 theorem fst_specialPoint_bubbleNodeMarking_inl_bubbleNodeDartEquiv_symm_inl (p : C.Flag × Bool) :
     ((C.bubbleNodeMarking f).specialPoint (.inl ((C.bubbleNodeDartEquiv f).symm (.inl p)))).1 =
       some (C.marking.specialPoint (.inl p)).1 :=
