@@ -749,11 +749,12 @@ except `GluingChart.lean`.
   instances on `Moduli L` (decision 10), scoped to the namespace `Moduli`, with
   `Moduli.contMDiffOn_affineChart_coe`: every coordinate `w ↦ w q` is smooth where
   it is finite, and `contMDiff_forgetHomeomorph`.
-- `Smooth/UniversalCurve.lean`: `curveSmoothLocus L`, the subtype of the
+- `Smooth/UniversalCurve/Basic.lean`: `curveSmoothLocus L`, the subtype of the
   complement of `nodeLocus L`, with its product charts (decision 11),
   `isSubmersion_proj_curveSmoothLocus`,
-  `contMDiff_markSection_curveSmoothLocus` (the sections land in it), the
-  vertical complex structure and its smoothness.
+  `contMDiff_markSection_curveSmoothLocus` (the sections land in it); and, in
+  `Smooth/UniversalCurve/Fibre.lean`, the vertical complex structure and its
+  smoothness.
 - `Smooth/NodeChart/`: the node charts at `nodeLocus L` (decision 11), in
   `Smooth/NodeChart/Chart.lean`, and `nodalCurveFamily L : NodalCurveFamily _ (Moduli L)
   (Moduli (Option L)) (curveSmoothLocus L)`.
@@ -816,7 +817,7 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 | 9 | Plumbing of a stable tree with independent gluing parameters | `Smooth/Plumbing/CrossRatio.lean` | — | 450 |
 | 10 | Cross-ratio charts and their inverses | `Smooth/Chart/Basic.lean` | 9 | 450 |
 | 11 | The smooth structure of `Moduli L` and smooth relabelling | `Smooth/Moduli.lean`, `Smooth/Relabel.lean` | 10 | 350 |
-| 12 | The smooth locus of the universal curve, the projection, the sections and the fibre structure | `Smooth/UniversalCurve.lean` | 11 | 450 |
+| 12 | The smooth locus of the universal curve, the projection, the sections and the fibre structure | `Smooth/UniversalCurve/` | 11 | 450 |
 | 13 | Node charts and the family of nodal curves | `Smooth/NodeChart/` | 12 | 400 |
 | 14 | Stable genus-zero curves are trees | `StableMap/TreeCurve.lean` | — | 300 |
 | 15 | The gluing condition on charts | `StableMap/GluingChart.lean` | — | 300 |
