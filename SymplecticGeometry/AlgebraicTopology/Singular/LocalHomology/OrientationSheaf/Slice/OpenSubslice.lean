@@ -269,8 +269,8 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_subset {ν₁ ν₂ : T �
   refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [stalkFunctor_map_sliceOrientationSheafIso_hom h₁ k ⟨x, hxC⟩]
-  -- `erw`: the stalk is taken at `TopCat.ofHom ι x`, which is `ι x` only up to unfolding
-  erw [stalkFunctor_map_sliceOrientationSheafIso_hom h₂ k ⟨_, hxC'⟩]
+  rw [stalkFunctor_map_sliceOrientationSheafIso_hom h₂ k
+    (⟨(TopCat.ofHom (ContinuousMap.inclusion hS)) x, hxC'⟩ : I'.interior S₂)]
   rw [← LinearMap.comp_apply (f := ModuleCat.Hom.hom _), ← ModuleCat.hom_comp]
   refine Eq.symm (Eq.trans ?_ (Module.Invertible.linearMapEquivOfEquivTensor_comp _ _
     LinearMap.id _ (orientationSheafStalkEquiv_inclusion_apply k h₁ h₂ hS hι x hxT hxC) _))
