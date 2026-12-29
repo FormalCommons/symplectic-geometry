@@ -78,6 +78,13 @@ the choice does not matter.
   into the manifold interior of `N` by the topological invariance of the boundary.
 * `TauCeti.IsManifoldBoundaryPair.isIso_stalkFunctor_map_orientationSheafRestrictMap`: the
   restriction map is an isomorphism on stalks at the points of `Y` outside `B`.
+* `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom`: in the namespace
+  `TauCeti.IsManifoldBoundaryPair`, at a point `y` of `Y°`, with both stalks read in local
+  homology at `y` (`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`) and carried to
+  `Hₙ(Y°, Y° ∖ {y}; k)` along the open embeddings `Y° → N` and `Y° → Y`, the stalk map of the
+  restriction map is the identity, so that it is the excision isomorphism
+  `Hₙ(N, N ∖ {y}) ≅ Hₙ(Y, Y ∖ {y})`. The point `y` lies in the manifold interior of `N` by
+  `TauCeti.IsManifoldBoundaryPair.inclusion_mem_interior`.
 * `TauCeti.IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality`:
   for a homeomorphism `φ : Y' ≃ₜ Y` from a second manifold with boundary `(Y', B')` of dimension
   `n` and a homeomorphism `ψ : B' ≃ₜ B` that agrees with `φ` on `B'`,
@@ -655,6 +662,198 @@ theorem isIso_stalkFunctor_map_orientationSheafRestrictMap (h : IsManifoldBounda
     ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     Functor.map_comp, Functor.map_comp]
   infer_instance
+
+
+omit [T2Space Y] [T2Space N] in
+/-- For `Y ⊆ N` with `Y ∖ B` open in `N`, a point of the manifold interior `Y°` of
+`h.chartedSpace` lies, as a point of `N`, in the manifold interior of `N`: the open embedding
+`Y° → N` is a local homeomorphism, which maps manifold interior points to manifold interior points
+(`IsLocalHomeomorph.mapsTo_modelWithCorners_interior`). -/
+theorem inclusion_mem_interior (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N)
+    (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N)) (hE : finrank ℝ E = n.toNat)
+    (y : letI := h.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :
+    ContinuousMap.inclusion hYN y.val ∈ I.interior N := by
+  let := h.chartedSpace
+  have hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E := by
+    rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+  let : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
+    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ hfr
+  exact (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph
+    |>.mapsTo_modelWithCorners_interior 𝓘(ℝ, E) I rfl
+      (Set.eq_univ_iff_forall.1 (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))) y)
+
+/-- The stalk map of `orientationSheafRestrictMap` at a point `y` of the manifold interior `Y°`,
+read in `Hₙ(Y, Y ∖ {y}; k)` through `orientationSheafStalkIsoOfMemInterior`. Through
+`TopologicalSpace.Opens.sheafRestrictStalkIso`, it is the stalk map at `y` of
+`orientationSheafRestrictInteriorIso`, read in `Hₙ(Y°, Y° ∖ {y}; k)` through
+`orientationKSheafStalkIso`, followed by the isomorphism of local homology induced by the open
+embedding `Y° → Y`. -/
+@[reassoc]
+theorem stalkFunctor_map_orientationSheafRestrictMap_comp_orientationSheafStalkIsoOfMemInterior
+    (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
+    (hE : finrank ℝ E = n.toNat)
+    (y : letI := h.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :
+    letI := h.chartedSpace
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
+        (h.orientationSheafRestrictMap k I hYN hopen hE).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
+        (eqToHom (h.orientationSheaf_def k)).hom ≫
+      (orientationSheafStalkIsoOfMemInterior k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+        y).hom =
+      (TopologicalSpace.Opens.sheafRestrictStalkIso (X := TopCat.of Y)
+        ⟨_, (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpen_interior_of_finiteDimensional Y⟩
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
+            (SymplecticGeometry.orientationSheaf k N I)) y).inv ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (orientationSheafRestrictInteriorIso k I h hYN hopen hE).hom.hom ≫
+      (orientationKSheafStalkIso k _ y).hom ≫
+      (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+        ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
+        _).hom := by
+  let := h.chartedSpace
+  have hs := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpen_interior_of_finiteDimensional Y
+  have hpush := stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom_assoc k
+    Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) y
+    (orientationSheafRestrictInteriorIso k I h hYN hopen hE).hom
+    (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+      ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
+      _).hom
+  rw [orientationSheafRestrictMap_def, Adjunction.homEquiv_unit,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    Functor.map_comp, Functor.map_comp, TopCat.Sheaf.stalkFunctor_map_eqToHom_hom,
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
+  rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom] at hpush
+  simp only [Category.assoc, eqToHom_trans_assoc]
+  refine (whisker_eq _ ((whisker_eq _ ?_).trans hpush)).trans ?_
+  · rw [orientationSheafStalkIsoOfMemInterior_hom, TauCeti.localHomologyIsoOfIsOpenEmbedding_hom]
+    -- `rfl`: Tau Ceti writes the inclusion `Y° → Y` as the structure `⟨Subtype.val, _⟩`, which is
+    -- `ContinuousMap.subtypeVal` by unfolding, and the two `eqToHom`s have the same type
+    rfl
+  · refine Eq.trans ?_
+      (hs.stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom_assoc
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
+          (SymplecticGeometry.orientationSheaf k N I)) y _)
+    refine whisker_eq _ (Eq.trans ?_ ((Category.assoc _ _ _).trans
+      (whisker_eq _ (Iso.hom_inv_id_assoc _ _))).symm)
+    -- `rfl`: the two sides differ in how the composite is bracketed and in how the stalk of the
+    -- restriction is written, as `.obj` of a sheaf of the slice site or as `.presheaf`
+    rfl
+
+/-- **The restriction map of orientation sheaves on the stalk at an interior point, in local
+homology.** Let `y` be a point of the manifold interior `Y°` of `(Y, B)`, the points of `Y` outside
+`B`. Read the stalk at `y` of the inverse image of the orientation sheaf of `N` as its stalk at
+`y`, in `Hₙ(N, N ∖ {y}; k)` with `n = dim E` (`TopCat.Sheaf.stalkPullbackIso`,
+`orientationSheafStalkIsoOfMemInterior`), and the stalk at `y` of `h.orientationSheaf k` in
+`Hₙ(Y, Y ∖ {y}; k)` (`orientationSheafStalkIsoOfMemInterior`), and both in `Hₙ(Y°, Y° ∖ {y}; k)`,
+through the isomorphisms of local homology induced by the open embeddings `Y° → N` and `Y° → Y`,
+with the change of degree from `dim (ULift ℝⁿ)` to `dim E`. Then the stalk map of
+`orientationSheafRestrictMap` at `y` is the identity: on stalks at interior points, the
+restriction map is the excision isomorphism `Hₙ(N, N ∖ {y}) ≅ Hₙ(Y, Y ∖ {y})`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom
+    (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
+    (hE : finrank ℝ E = n.toNat)
+    (y : letI := h.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :
+    letI := h.chartedSpace
+    (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion hYN))
+        (SymplecticGeometry.orientationSheaf k N I) y.val).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
+        (h.orientationSheafRestrictMap k I hYN hopen hE).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y.val).map
+        (eqToHom (h.orientationSheaf_def k)).hom ≫
+      (orientationSheafStalkIsoOfMemInterior k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+        y).hom ≫
+      (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+        ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
+        _).inv ≫
+      eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _))
+        (by rw [hE, finrank_ulift, finrank_euclideanSpace_fin])) =
+    (orientationSheafStalkIsoOfMemInterior k N I
+        ⟨_, inclusion_mem_interior I h hYN hopen hE y⟩).hom ≫
+      (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
+        (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph y
+        (finrank ℝ E)).inv := by
+  let := h.chartedSpace
+  have hf := (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph
+  have hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E := by
+    rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+  -- `Y°` charted on `E`, as in `orientationSheafRestrictInteriorIso`
+  let : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
+    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ hfr
+  have hyE : y ∈ 𝓘(ℝ, E).interior ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
+    Set.eq_univ_iff_forall.1 ModelWithCorners.interior_eq_univ y
+  have hyU : y ∈ 𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))).interior
+      ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
+    Set.eq_univ_iff_forall.1 ModelWithCorners.interior_eq_univ y
+  have hint : 𝓘(ℝ, E).interior ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) =
+      𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))).interior
+        ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) := by
+    simp only [ModelWithCorners.interior_eq_univ]
+  -- the local homology isomorphism of `Y° → Y` cancels
+  have hcancel : ∀ {Z : ModuleCat.{w} k} (g : Z ⟶ _),
+      g ≫ (orientationKSheafStalkIso k _ y).hom ≫
+        (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
+          (finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))))).hom ≫
+        (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
+          ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
+          (finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))))).inv ≫
+        eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _)) hfr) =
+      g ≫ (orientationKSheafStalkIso k _ y).hom ≫
+        eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _)) hfr) := by
+    intros
+    simp only [Iso.hom_inv_id_assoc]
+  -- the last two steps of `orientationSheafRestrictInteriorIso`, on stalks: the stalk isomorphism
+  -- of `Y°` charted on `E`
+  have hchart : (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (eqToHom (SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, E)
+          𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
+          (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) hfr.symm hint)).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (orientationSheafIso k ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)).hom.hom ≫
+      (orientationKSheafStalkIso k _ y).hom ≫
+      eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _)) hfr) =
+      (orientationSheafStalkIsoOfMemInterior k _ 𝓘(ℝ, E) ⟨y, hyE⟩).hom := by
+    have := eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k 𝓘(ℝ, E)
+      𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) hfr.symm hint y hyE hyU
+    rw [orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf] at this
+    rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
+    -- `rfl`: `orientationSheafStalkLocalHomologyIso` is the stalk map of `orientationSheafIso`
+    -- followed by `orientationKSheafStalkIso`
+    calc _ = (eqToHom _ ≫ (orientationSheafStalkLocalHomologyIso k _ y).hom) ≫
+          eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _)) hfr) := by
+          rw [orientationSheafStalkLocalHomologyIso_def]
+          rfl
+      _ = _ := by rw [this]; simp
+  have hpull :=
+    TopologicalSpace.Opens.stalkPullbackIso_hom_comp_sheafRestrictStalkIso_inv_comp_stalkFunctor_map
+      (ContinuousMap.inclusion hYN)
+      ⟨_, (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpen_interior_of_finiteDimensional Y⟩
+      (SymplecticGeometry.orientationSheaf k N I) y
+  have hcorners := (Iso.eq_comp_inv (TauCeti.localHomologyIsoOfIsLocalHomeomorph
+    (ModuleCat.of k k) hf y (finrank ℝ E))).2 (((Category.assoc _ _ _).trans
+      (whisker_eq _ (Category.assoc _ _ _))).trans
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior
+      k 𝓘(ℝ, E) I _ hf ⟨y, hyE⟩))
+  -- the composites below are combined with `Eq.trans` and whiskering rather than `rw`: their
+  -- objects are written in several ways that agree only by unfolding (`h.orientationSheaf k`, the
+  -- open sets of `TopCat.of Y`, the points of `N`), so that `rw` sees ill-typed terms
+  refine (whisker_eq _
+    (stalkFunctor_map_orientationSheafRestrictMap_comp_orientationSheafStalkIsoOfMemInterior_assoc k
+      I h hYN hopen hE y _)).trans ?_
+  refine (whisker_eq _ (whisker_eq _ (hcancel _))).trans ?_
+  refine Eq.trans ?_ hcorners
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ hchart))
+  refine Eq.trans ?_ (eq_whisker hpull _)
+  refine Eq.trans ?_ (Category.assoc _ _ _).symm
+  refine whisker_eq _ ?_
+  refine Eq.trans ?_ (Category.assoc _ _ _).symm
+  refine whisker_eq _ ?_
+  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
+  -- `rfl`: `orientationSheafRestrictInteriorIso` is this composite (`_def`), whose stalk map
+  -- unfolds to the composite of the stalk maps
+  rfl
 
 end RestrictMap
 
