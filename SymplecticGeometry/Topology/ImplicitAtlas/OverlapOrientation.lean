@@ -836,29 +836,6 @@ noncomputable def chartOrientationSheafRestrictIso {I J : Finset A} (h : I ⊆ J
                 Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) ⋙
                 Opens.map (𝒜.footprintInter I J).ofHomVal).map i.unop))).op :=
         (𝒜.chartOrientationSheafIso k h).hom.hom.naturality _
-      -- Through the `eqToHom`s that identify their sections, the restriction maps of the
-      -- restrictions to `U` of the pushforwards are restriction maps of the chart sheaves.
-      have hres (L : Finset A) (t : ToType ((U.sheafRestrict.obj ((Sheaf.pushforward _
-            (ofHom (ContinuousMap.subtypeVal (𝒜.footprint L)))).obj
-              (𝒜.chartOrientationSheaf k L))).obj.obj D)) :
-          (U.sheafRestrict.obj ((Sheaf.pushforward _
-            (ofHom (ContinuousMap.subtypeVal (𝒜.footprint L)))).obj
-              (𝒜.chartOrientationSheaf k L))).obj.map i.unop.op t =
-            (𝒜.chartOrientationSheaf k L).obj.map
-              ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint L)))).map
-                (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.map i.unop)).op t := by
-        have h₁ := U.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_obj_obj_map_apply _ i.unop t
-        rw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply,
-          Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply] at h₁
-        have h₂ := Sheaf.eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply _
-          (𝒜.chartOrientationSheaf k L) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.map i.unop)
-          (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
-            (ofHom (ContinuousMap.subtypeVal (𝒜.footprint L)))).obj (𝒜.chartOrientationSheaf k L))
-              D.unop) t)
-        rw [Sheaf.eqToHom_pushforward_obj_obj_obj_apply,
-          Sheaf.eqToHom_pushforward_obj_obj_obj_apply,
-          Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply] at h₂
-        exact h₁.trans h₂
       have key : (𝒜.chartOrientationSheaf k I).obj.map
             ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).map
               (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.map i.unop)).op ≫
@@ -895,8 +872,9 @@ noncomputable def chartOrientationSheafRestrictIso {I J : Finset A} (h : I ⊆ J
               rw [Category.assoc, ← Functor.map_comp]
               congr 3
       refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
-      rw [← i.op_unop, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hres I s,
-        hres J]
+      rw [← i.op_unop, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+        U.sheafRestrict_obj_pushforward_obj_obj_map_apply _ _ _ s,
+        U.sheafRestrict_obj_pushforward_obj_obj_map_apply]
       -- `key` is stated between the sections of the chart sheaves, which are those of the
       -- restrictions to `U` of the pushforwards
       exact (ConcreteCategory.comp_apply _ _ s).symm.trans
