@@ -30,7 +30,9 @@ inverse of the excision isomorphism
 (`SymplecticGeometry.orientationSheafInteriorStalkIso_hom_modelWithCornersSelf`).
 
 Since the orientation sheaf is a pushforward from `M°`, two morphisms into it are equal once their
-maps on the stalks at the points of `M°` are (`SymplecticGeometry.orientationSheaf_hom_ext`).
+maps on the stalks at the points of `M°` are (`SymplecticGeometry.orientationSheaf_hom_ext`), and
+so once their pullbacks along a map whose range contains `M°` are
+(`SymplecticGeometry.orientationSheaf_hom_ext_of_pullback_map`).
 For a morphism into it that is the pushforward of a morphism `φ` into the sheaf of the
 orientation K-sheaf of `M°`, the stalk map at a point of `M°`, read through
 `SymplecticGeometry.orientationSheafInteriorStalkIso`, is that of `φ`
@@ -153,6 +155,21 @@ theorem orientationSheaf_hom_ext {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of 
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     Functor.map_comp, Functor.map_comp]
   exact congrArg (· ≫ _) (h x)
+
+/-- Two morphisms of sheaves into the orientation sheaf of `M` are equal if their pullbacks along
+a continuous map `j : Z ⟶ M` are, provided that the range of `j` contains the interior `M°`; for
+instance, `j` can be the inclusion of an open set containing `M°`. -/
+theorem orientationSheaf_hom_ext_of_pullback_map
+    {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)} {Z : TopCat.{w}} (j : Z ⟶ TopCat.of M)
+    (hj : I.interior M ⊆ Set.range j) {φ ψ : F ⟶ orientationSheaf k M I}
+    (h : (TopCat.Sheaf.pullback (ModuleCat.{w} k) j).map φ =
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) j).map ψ) :
+    φ = ψ := by
+  rw [← cancel_mono (eqToHom (orientationSheaf_def k M I))]
+  refine TopCat.Sheaf.hom_ext_pushforward_of_pullback_map j ?_ ?_
+  · rintro _ ⟨x, rfl⟩
+    exact hj x.property
+  · rw [Functor.map_comp, Functor.map_comp, h]
 
 /-- **Naturality of `orientationSheafInteriorStalkIso`.** Let `G` be a sheaf on the interior
 `M°`, and `φ` a morphism from `G` to the sheaf of the orientation K-sheaf of `M°`. At a point `x`
