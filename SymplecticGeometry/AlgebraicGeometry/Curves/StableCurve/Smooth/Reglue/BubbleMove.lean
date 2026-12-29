@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.AcrossNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.BubbleCrossRatios
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Independent
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Neck
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Data.Fin.Tuple.Injective
@@ -23,7 +23,7 @@ Let `C` be a stable tree of spheres with invertible matrices `Z e` of Möbius co
 branches of its nodes, and `y` homogeneous coordinates of its special points such that two special
 points of one component with dependent coordinates are equal, with `y (inl e) = Z e *ᵥ ![0, 1]`.
 Assume that the closed discs of radius `2` in the coordinates `Z e` are pairwise disjoint on each
-component and miss its marks, as in `TreeCurve.eventually_neckDiscs_reglue`. Write
+component and miss its marks (`TreeCurve.RadiusTwoDiscs`). Write
 `x₀ j = y (inr (inr j))`, `B` for the branch matrices of the moved coordinate matrices
 `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, and `T` for their transition matrices.
 
@@ -83,7 +83,8 @@ include hy hZ in
 node give different cross ratios.** Let `C` be stable, let every `Z e` be invertible, and let `y`
 be homogeneous coordinates of the special points such that two special points of one component
 with dependent coordinates are equal, with `y (inl e) = Z e *ᵥ ![0, 1]`. Let the closed discs of
-radius `2` in the coordinates `Z e` be pairwise disjoint on each component and miss its marks.
+radius `2` in the coordinates `Z e` be pairwise disjoint on each component and miss its marks
+(`TreeCurve.RadiusTwoDiscs`).
 For `((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`: let `e` be a branch whose
 node stays (`τ e.1 = 0`), let `z'` be a point of a component `v'` that is not special, and let
 `w'` be a point of the plumbed domain of `v'` that is at no node that stays. Then the cross ratios
@@ -91,12 +92,7 @@ of the regluing with the extra point at the node `e.1` differ from those with th
 `w'` on `v'`. The neighbourhood does not depend on `e`, `v'`, `z'` or `w'`. -/
 theorem eventually_reglueBubbleCrossRatios_ne_reglueMoveCrossRatios [Fintype K] [Fintype M]
     (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0)
-    (hdisc : ∀ e e' : (serreGraph C.data).E, e ≠ e' →
-      (C.marking.specialPoint (.inl e)).1 = (C.marking.specialPoint (.inl e')).1 →
-        ∀ u u' : ℂ, ‖u‖ ≤ 2 → ‖u'‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], Z e' *ᵥ ![u', 1]]).det ≠ 0)
-    (hmark : ∀ (e : (serreGraph C.data).E) (k : K ⊕ M),
-      (C.marking.specialPoint (.inr k)).1 = (C.marking.specialPoint (.inl e)).1 →
-        ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], y (.inr k)]).det ≠ 0) :
+    (hD : C.RadiusTwoDiscs Z y) :
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ∀ e : (serreGraph C.data).E, p.1.2 e.1 = 0 → ∀ {v' : C.V} {z' : OnePoint ℂ}
         (hz' : z' ∉ C.marking.specialPoints v') {w' : Fin 2 → ℂ},
@@ -119,7 +115,7 @@ theorem eventually_reglueBubbleCrossRatios_ne_reglueMoveCrossRatios [Fintype K] 
     simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
       branchMatrix_mul_one_fin_two] using C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ hij
   filter_upwards [C.tendsto_prodMap_reglueMarks y hA,
-    C.eventually_neckDiscs_reglue hdet y hdisc hmark] with p hp hN e hτ v' z' hz' w' hw' hn' heq
+    C.eventually_neckDiscs_reglue hdet y hD] with p hp hN e hτ v' z' hz' w' hw' hn' heq
   set B := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
   set m := C.reglueMarks y p.2
   set u := (serreGraph C.data).src e
