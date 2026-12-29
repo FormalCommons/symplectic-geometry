@@ -43,7 +43,10 @@ equivariant map in place of the K-presheaf of pairs.
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.2.5
-  (the deformation pairs behind the partial virtual complexes).
+  (the deformation pairs behind the partial virtual complexes), and Section 4.3 (invariant
+  chains, obtained by averaging over the finite isotropy groups).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Cambridge University Press, 2002,
+  Proposition 3G.1 (the averaging retract onto invariant chains).
 -/
 
 public section
@@ -175,17 +178,14 @@ theorem quasiIso_invariantChainsFunctor_map_supportPairPresheafHom_app
   have h := TopPair.diagonalChainActionMap_app_comp_eqToHom
     (partialVirtualCoefficients ρ k B) τ (SingleObj.star _)
   rw [supportPairPresheafHom_app_app] at h
-  -- The instances are passed by hand: the complexes agree with those of the instances only up to
-  -- unfolding the pairs of `supportPairPresheaf`, which instance search does not do.
-  have hq (C D : ChainComplex (ModuleCat.{u} k) ℕ) (e : C = D) : QuasiIso (eqToHom e) :=
-    inferInstance
-  have hc : QuasiIso ((TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B) τ).app
-      (SingleObj.star _) ≫ eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) := by
-    rw [h]
-    exact quasiIso_comp (hφ := hq _ _ _) (hφ' := hfK) _ _
-  exact quasiIso_invariantChainsFunctor_map ρ hΓ n τ (hτ :=
-    quasiIso_of_comp_right (hφ := hq _ _ _) (hφφ' := hc) _
-      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)))
+  have := (quasiIso_iff_of_arrow_mk_iso _ _
+    (Arrow.isoMk (eqToIso (TopPair.singularChainComplexFunctor_obj_obj _ _))
+      (eqToIso (TopPair.singularChainComplexFunctor_obj_obj _ _)) h.symm :
+      Arrow.mk ((TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B) τ).app
+        (SingleObj.star _)) ≅ Arrow.mk (TopPair.singularChainComplexMap
+          (TopPair.ofSubsetMap (TopCat.ofHom f) (hfZ K.unop))
+            ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))))).2 hfK
+  exact quasiIso_invariantChainsFunctor_map ρ hΓ n τ
 
 end InvariantChains
 
