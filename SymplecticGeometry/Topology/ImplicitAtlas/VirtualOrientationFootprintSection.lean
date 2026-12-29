@@ -41,8 +41,8 @@ section of `𝔬_X` over `V_I`, the one whose `I`-th component is `t`.
   Over an open `W ⊆ V_I ∩ V_K` with `I ⊆ K`, the projection to `ι_K_* 𝓛_K` sends the
   restriction of the section attached to `t I` to the restriction of `t K`
   (`virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSection_of_subset`, from
-  `sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom` and
-  `chartOrientationSheafRestrictIso_hom_hom_app_res_of_isCompatibleChartSection`); apply this with
+  `chartOrientationSheafOpensIso_hom_virtualOrientationSheafπ_hom_app` and
+  `chartOrientationSheafOpensIso_hom_res_of_isCompatibleChartSection`); apply this with
   `K = I ∪ J`, over which the projection is injective on `V_I ∩ V_J`.
 
 Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used.
@@ -203,56 +203,9 @@ theorem virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSe
           (homOfLE hWI : W ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
           (𝒜.virtualOrientationSheafFootprintSection k I tI)) =
       (𝒜.chartOrientationSheaf k K).obj.map (homOfLE le_top).op tK := by
-  -- `W` as the image in `X` of the top open of `W`, over which the comparison lemmas are stated
-  set W' : Opens (TopCat.of X) := W.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj ⊤
-  have hWW' : W ≤ W' := fun x hx ↦ ⟨⟨x, hx⟩, trivial, rfl⟩
-  have hW'I : (W' : Set X) ⊆ 𝒜.footprint I := by
-    rintro _ ⟨y, -, rfl⟩
-    exact hWI y.property
-  have H : (𝒜.virtualOrientationSheafπ k K).hom.app (op W')
-        ((𝒜.virtualOrientationSheaf k).obj.map
-          (homOfLE hW'I : W' ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
-          (𝒜.virtualOrientationSheafFootprintSection k I tI)) =
-      (𝒜.chartOrientationSheaf k K).obj.map (homOfLE le_top).op tK := by
-    -- the image under `π_I` of the restriction to `W'` of the section attached to `t_I`, as a
-    -- section of `ι_I_* 𝓛_I` (`TopCat.Sheaf.pushforward_obj_obj_obj`, true by definition)
-    have hI : (𝒜.virtualOrientationSheafπ k I).hom.app (op W')
-        ((𝒜.virtualOrientationSheaf k).obj.map
-          (homOfLE hW'I : W' ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
-          (𝒜.virtualOrientationSheafFootprintSection k I tI)) =
-        eqToHom (Sheaf.pushforward_obj_obj_obj
-            (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) (𝒜.chartOrientationSheaf k I)
-            W').symm
-          ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op tI) :=
-      (𝒜.virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSection k I tI W'
-        hW'I).trans (eqToHom_apply_self _ _).symm
-    have hs := ConcreteCategory.congr_hom (congrArg (fun f ↦ f.hom.app (op (⊤ : Opens W)))
-      (𝒜.sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom k h
-        W hWI hWK))
-      (eqToHom (W.sheafRestrict_obj_obj_obj' (𝒜.virtualOrientationSheaf k) ⊤).symm
-        ((𝒜.virtualOrientationSheaf k).obj.map
-          (homOfLE hW'I : W' ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
-          (𝒜.virtualOrientationSheafFootprintSection k I tI)))
-    simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-      ConcreteCategory.comp_apply] at hs
-    have e : ∀ {F G : Sheaf (Opens.grothendieckTopology (TopCat.of X)) (ModuleCat.{w} k)}
-        (f : F ⟶ G) (s : ToType (F.obj.obj (op W'))),
-        (W.sheafRestrict.map f).hom.app (op ⊤) (eqToHom (W.sheafRestrict_obj_obj_obj' F ⊤).symm s) =
-          eqToHom (W.sheafRestrict_obj_obj_obj' G ⊤).symm (f.hom.app _ s) := fun f s ↦
-      (eqToHom_symm_eqToHom_apply _ _).symm.trans <| congrArg _ <| by
-        rw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply,
-          eqToHom_symm_eqToHom_apply]
-    rw [e, e, hI, 𝒜.chartOrientationSheafRestrictIso_hom_hom_app_res_of_isCompatibleChartSection k
-      h tI tK ht W hWI hWK ⊤] at hs
-    rw [eqToHom_eqToHom_apply] at hs
-    refine (eqToHom_symm_eqToHom_apply (W.sheafRestrict_obj_obj_obj' _ ⊤).symm _).symm.trans ?_
-    rw [← hs, eqToHom_eqToHom_apply]
-    -- the composite `eqToHom` is between the sections of `ι_K_* 𝓛_K` over `W'` and those of
-    -- `𝓛_K` over the preimage of `W'`, equal by definition
-    exact eqToHom_apply_self _ _
-  rw [← Functor.map_map_apply _ (homOfLE hW'I : W' ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
-    (homOfLE hWW').op]
-  exact 𝒜.virtualOrientationSheafπ_hom_app_map_of_hom_app_eq k K hWW' _ tK H
+  rw [← 𝒜.chartOrientationSheafOpensIso_hom_virtualOrientationSheafπ_hom_app k h W hWI hWK,
+    virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSection,
+    𝒜.chartOrientationSheafOpensIso_hom_res_of_isCompatibleChartSection k h tI tK ht]
 
 /-- **The sections over the footprints attached to compatible chart sections agree on overlaps.**
 Let `t I` be a global section of `chartOrientationSheaf 𝒜 k I` for every finite `I`, such that

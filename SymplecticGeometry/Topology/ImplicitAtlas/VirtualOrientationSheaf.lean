@@ -17,6 +17,7 @@ import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 import SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward
 import SymplecticGeometry.Topology.ImplicitAtlas.ChartOrientationLocallyConstant
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The virtual orientation sheaf
@@ -52,7 +53,9 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
   same sheaf and states the compatibility of the components directly in the restricted form.
 * `virtualOrientationSheafπ 𝒜 k I`, the projection to `ι_I_* 𝓛_I`, with the compatibility of the
   projections under `chartOrientationSheafRestrictIso`
-  (`sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom`).
+  (`sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom`), and on
+  the sections over an open `W ⊆ V_I ∩ V_J` of `X` under `chartOrientationSheafOpensIso`
+  (`chartOrientationSheafOpensIso_hom_virtualOrientationSheafπ_hom_app`).
 * `virtualOrientationSheafLift`: a compatible family of maps from a sheaf `F` to the `ι_I_* 𝓛_I`
   (`IsCompatibleOrientationFamily`) is a map `F ⟶ 𝔬_X` (`virtualOrientationSheafLift_π`), unique
   by `virtualOrientationSheaf_hom_ext`; the projections are compatible
@@ -464,6 +467,49 @@ theorem sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRe
   exact (Category.assoc _ _ _).trans <| (_ ≫= Multiequalizer.condition
     (𝒜.virtualOrientationMulticospanIndex k) ⟨I, J, h, U, hUI, hUJ⟩).trans
       (Category.assoc _ _ _).symm
+
+/-- **The components of a section of the virtual orientation sheaf are compatible.** For `I ⊆ J`,
+an open `W` of `X` inside `V_I ∩ V_J` and a section `s` of the virtual orientation sheaf over
+`W`, the comparison `chartOrientationSheafOpensIso h W hWI hWJ` sends the image of `s` under the
+projection to `ι_I_* 𝓛_I` to its image under the projection to `ι_J_* 𝓛_J`. This is
+`sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom` on the
+sections over `W` itself. -/
+theorem chartOrientationSheafOpensIso_hom_virtualOrientationSheafπ_hom_app
+    {I J : Finset A} (h : I ⊆ J) (W : Opens (TopCat.of X)) (hWI : (W : Set X) ⊆ 𝒜.footprint I)
+    (hWJ : (W : Set X) ⊆ 𝒜.footprint J)
+    (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (op W))) :
+    (𝒜.chartOrientationSheafOpensIso k h W hWI hWJ).hom
+        ((𝒜.virtualOrientationSheafπ k I).hom.app (op W) s) =
+      (𝒜.virtualOrientationSheafπ k J).hom.app (op W) s := by
+  -- `W` is the image in `X` of the top open of `W`, where the restriction to `W` is read
+  suffices H : ∀ V : Opens (TopCat.of X),
+      W.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj ⊤ = V →
+      ∀ (hVI : (V : Set X) ⊆ 𝒜.footprint I) (hVJ : (V : Set X) ⊆ 𝒜.footprint J)
+        (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (op V))),
+        (𝒜.chartOrientationSheafOpensIso k h V hVI hVJ).hom
+            ((𝒜.virtualOrientationSheafπ k I).hom.app (op V) s) =
+          (𝒜.virtualOrientationSheafπ k J).hom.app (op V) s from
+    H W (le_antisymm (W.coe_isOpenEmbedding_ofHomVal_functor_obj_subset ⊤)
+      fun x hx ↦ ⟨⟨x, hx⟩, trivial, rfl⟩) hWI hWJ s
+  rintro _ rfl hVI hVJ s
+  have hs := ConcreteCategory.congr_hom (congrArg (fun f ↦ f.hom.app (op (⊤ : Opens W)))
+    (𝒜.sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom k h
+      W hWI hWJ)) (eqToHom (W.sheafRestrict_obj_obj_obj' (𝒜.virtualOrientationSheaf k) ⊤).symm s)
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ConcreteCategory.comp_apply] at hs
+  replace hs := congrArg (ConcreteCategory.hom (eqToHom (W.sheafRestrict_obj_obj_obj'
+    ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
+      (𝒜.chartOrientationSheaf k J)) ⊤))) hs
+  rw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply,
+    eqToHom_eqToHom_apply, eqToHom_apply_self,
+    𝒜.chartOrientationSheafRestrictIso_hom_hom_app_eq_opensIso k h W hWI hWJ ⊤ hVI hVJ rfl] at hs
+  simp only [ConcreteCategory.comp_apply, eqToHom_eqToHom_apply] at hs
+  -- `erw`: the `eqToHom` from `chartOrientationSheafRestrictIso_hom_hom_app_eq_opensIso` has as
+  -- target the sections of `chartOrientationSheaf 𝒜 k I` over the preimage of `V`, which are
+  -- those of the pushforward over `V` only by definition (`TopCat.Sheaf.pushforward_obj_obj_obj`)
+  erw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply] at hs
+  simp only [eqToHom_eqToHom_apply, eqToHom_apply_self] at hs
+  exact hs
 
 /-- A family of maps `f I : F ⟶ ι_I_* 𝓛_I`, over all finite `I`, from a sheaf `F` on `X` is
 compatible when, for `I ⊆ J` and every open `U` of `X` inside `V_I ∩ V_J`, the restriction of
