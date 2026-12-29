@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Gromov
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
-import SymplecticGeometry.Topology.Maps.Strict
 
 /-!
 # The implicit atlas on the moduli space of stable maps
@@ -27,11 +26,9 @@ complex structure, that is, for families over `PUnit`.
   `(TM, J)` gives it, for every almost complex structure `J` that `σ` tames
   (`SymplecticGeometry.StableMap.virtualDim_eq_of_tames`).
 * The footprint maps of the index type `UnfoldableDatum I M 𝒰` of `Thickening/Unfoldable.lean`
-  are continuous, have open images and are quotient maps onto them, and their fibres are the
-  orbits of the groups of the forgotten data: these are the lemmas `continuous_footprintMap`,
-  `isOpen_range_footprintMap`, `isQuotientMap_footprintMap` and
-  `footprintMap_eq_footprintMap_iff` of `Thickening/`, carried across the identification of the
-  zero sets and the relabelling isomorphism `MulEquiv.piFinsetMap`.
+  have open images and are quotient maps onto them: these are the lemmas
+  `isOpen_range_footprintMap` and `isQuotientMap_footprintMap` of
+  `Thickening/FootprintSection.lean`, carried across the identification of the zero sets.
 * `SymplecticGeometry.StableMap.atlas`, Tau Ceti's `TauCeti.ImplicitAtlas` of dimension
   `virtualDim hσ hF g n β` on the moduli space, indexed by `UnfoldableDatum I M 𝒰`, for a family
   `𝒰` of charts of stable curves that covers them by charts with unfoldings and has transitions,
@@ -100,55 +97,6 @@ end VirtualDim
 
 open scoped UnfoldableDatum
 
-/-- The chart of a datum in the image of a finite set of the index type lies in the family. -/
-theorem UnfoldableDatum.chart_mem_of_mem_map {𝒰 : ∀ r, Set (CurveChart g n r)}
-    {T : Finset (UnfoldableDatum I M 𝒰)} {α : Datum I M g n}
-    (hα : α ∈ T.map (Function.Embedding.subtype _)) : α.chart ∈ 𝒰 α.r := by
-  obtain ⟨a, -, rfl⟩ := Finset.mem_map.1 hα
-  exact UnfoldableDatum.chart_mem a
-
-section FootprintMap
-
-variable {P : Type} [TopologicalSpace P] {Jfam : P → SmoothAlmostComplexStructure I M}
-  {β : secondHomology M} {𝒰 : ∀ r, Set (CurveChart g n r)} {S T : Finset (UnfoldableDatum I M 𝒰)}
-
-/-- The footprint maps of the index type are continuous (`continuous_footprintMap`). This is the
-form of the field `TauCeti.ImplicitAtlas.Core.continuous_footprintMap`. -/
-@[fun_prop]
-theorem continuous_unfoldableFootprintMap (h : S ⊆ T) :
-    Continuous (unfoldableFootprintMap (Jfam := Jfam) (β := β) h) := by
-  rw [unfoldableFootprintMap_def]
-  exact (continuous_footprintMap _).comp (Homeomorph.continuous _)
-
-/-- **The fibres of a footprint map of the index type are the orbits of the groups of the
-forgotten data** for the relabelled actions (`footprintMap_eq_footprintMap_iff`). This is the
-form of the field `TauCeti.ImplicitAtlas.Core.footprintMap_eq_footprintMap_iff`. -/
-theorem unfoldableFootprintMap_eq_unfoldableFootprintMap_iff (h : S ⊆ T)
-    (c c' : 𝒵[Jfam, β] S T) :
-    unfoldableFootprintMap h c = unfoldableFootprintMap h c' ↔
-      ∃ γ : (α : T) → α.val.val.Γ,
-        Finset.restrict₂ (π := fun α : UnfoldableDatum I M 𝒰 ↦ α.val.Γ) h γ = 1 ∧
-          relabelAct (Function.Embedding.subtype _) (act Jfam β) T γ c.val = c'.val := by
-  rw [unfoldableFootprintMap_apply, unfoldableFootprintMap_apply,
-    footprintMap_eq_footprintMap_iff]
-  simp only [relabelAct_act_apply]
-  constructor
-  · rintro ⟨γ, hγ, hcc'⟩
-    refine ⟨(MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
-      T).symm γ, ?_, by rwa [MulEquiv.apply_symm_apply]⟩
-    refine (MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
-      S).map_eq_one_iff.1 ?_
-    exact (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
-      (Function.Embedding.subtype _) h _).symm.trans
-      ((congrArg (Finset.restrict₂ (Finset.map_subset_map.2 h))
-        (MulEquiv.apply_symm_apply _ γ)).trans hγ)
-  · rintro ⟨γ, hγ, hcc'⟩
-    refine ⟨_, ?_, hcc'⟩
-    exact (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
-      (Function.Embedding.subtype _) h γ).trans ((congrArg _ hγ).trans (map_one _))
-
-end FootprintMap
-
 section FootprintMapOpen
 
 variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
@@ -174,13 +122,17 @@ theorem isQuotientMap_unfoldableFootprintMap
     (ht : HasTransitions 𝒰) (h : S ⊆ T) :
     Topology.IsQuotientMap
       (rangeFactorization (unfoldableFootprintMap (Jfam := Jfam) (β := β) h)) := by
-  refine Topology.isStrictMap_iff_isQuotientMap_rangeFactorization.mp
-    (Topology.isStrictMap_of_isOpen_of_subset_range (continuous_unfoldableFootprintMap h)
-      fun V hV hV' ↦ isOpen_of_subset_range_footprintMap hJ (Finset.map_subset_map.2 h) ht
-        (fun γ _ ↦ UnfoldableDatum.chart_mem_of_mem_map γ.property) ?_ ?_)
-  · rwa [range_unfoldableFootprintMap] at hV
-  · rw [unfoldableFootprintMap_def, preimage_comp] at hV'
-    exact (Homeomorph.isOpen_preimage _).1 hV'
+  -- `rangeFactorization` of a composite with a homeomorphism, read through the equality of
+  -- the images `range_unfoldableFootprintMap`
+  have key : rangeFactorization (unfoldableFootprintMap (Jfam := Jfam) (β := β) h) =
+      Homeomorph.setCongr (range_unfoldableFootprintMap h).symm ∘
+        rangeFactorization (footprintMap (Finset.map_subset_map.2 h)) ∘
+          Homeomorph.setCongr (kuranishiZeroSet_relabelKuranishi_liftKuranishi Jfam β S T) :=
+    funext fun c ↦ Subtype.ext (unfoldableFootprintMap_apply h c)
+  rw [key]
+  exact (Homeomorph.setCongr _).isQuotientMap.comp
+    ((isQuotientMap_footprintMap hJ _ ht fun γ _ ↦
+      UnfoldableDatum.chart_mem_of_mem_map γ.property).comp (Homeomorph.setCongr _).isQuotientMap)
 
 end FootprintMapOpen
 
@@ -194,14 +146,14 @@ variable [FiniteDimensional ℝ F] [T2Space M] [SigmaCompactSpace M] [I.Boundary
   {𝒰 : ∀ r, Set (CurveChart g n r)} [DecidableEq (UnfoldableDatum I M 𝒰)]
 
 /-- **The implicit atlas on the moduli space of stable maps.** Let `M` be a σ-compact Hausdorff
-boundaryless manifold of dimension `2m` with a nondegenerate two-form `σ` that tames the almost
-complex structure `Jfam ()`, let `β` be a class in its second homology, and let `𝒰` be a family of
-charts of stable curves of genus `g` with `n` marks that covers them by charts with unfoldings and
-has transitions. Under the compactness hypothesis and the gluing hypothesis for `𝒰`, with no
-boundary parameters and dimension `virtualDim hσ hF g n β`, the thickening data of the index type
-`UnfoldableDatum I M 𝒰` with their thickened spaces, regular loci, Kuranishi maps, actions and
-footprint maps form an implicit atlas of dimension `virtualDim hσ hF g n β` on the moduli space
-of stable maps.
+pseudo-metrizable boundaryless manifold of dimension `2m` with a nondegenerate two-form `σ` that
+tames the almost complex structure `Jfam ()`, let `β` be a class in its second homology, and let
+`𝒰` be a family of charts of stable curves of genus `g` with `n` marks that covers them by charts
+with unfoldings and has transitions. Under the compactness hypothesis and the gluing hypothesis
+for `𝒰`, with no boundary parameters and dimension `virtualDim hσ hF g n β`, the thickening data
+of the index type `UnfoldableDatum I M 𝒰` with their thickened spaces, regular loci, Kuranishi
+maps, actions and footprint maps form an implicit atlas of dimension `virtualDim hσ hF g n β` on
+the moduli space of stable maps.
 
 This is [Pardon2016], Theorem 9.2.10, with the following differences. The atlas is indexed by
 the data whose charts lie in `𝒰` and have unfoldings, not by all thickening data; the gluing
@@ -251,6 +203,45 @@ def atlas (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
       obtain ⟨α, z, hz, hzy⟩ := exists_datum_mem_footprint hF h𝒰 y
       exact ⟨{α}, z, hz, (congrFun coe_thickenedEmptyHomeomorph _).trans hzy⟩
     exists_openPartialHomeomorph := fun _ _ h ↦ hg.exists_openPartialHomeomorph_of_empty h }
+
+variable (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
+  (hJ : σ.TamesSmoothFamily 𝓘(ℝ, PUnit) Jfam) (h𝒰 : IsUnfoldingCover 𝒰) (ht : HasTransitions 𝒰)
+  (hc : CompactnessHypothesis Jfam g n β)
+  (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim hσ hF g n β) β)
+
+/-- The base identification of the atlas is `thickenedEmptyHomeomorph`. -/
+@[simp]
+theorem baseHomeomorph_atlas :
+    haveI := hc.t2Space_thickened
+    (atlas hσ hF hJ h𝒰 ht hc hg).baseHomeomorph = thickenedEmptyHomeomorph Jfam g n β :=
+  (rfl)
+
+/-- The Kuranishi maps of the atlas are the relabelled lifted Kuranishi maps. -/
+@[simp]
+theorem kuranishi_atlas :
+    haveI := hc.t2Space_thickened
+    (atlas hσ hF hJ h𝒰 ht hc hg).kuranishi = 𝒦[Jfam, β] :=
+  (rfl)
+
+/-- The regular locus of the atlas over `S` is that of the image of `S` in the data. -/
+@[simp]
+theorem regLocus_atlas (S : Finset (UnfoldableDatum I M 𝒰)) :
+    haveI := hc.t2Space_thickened
+    (atlas hσ hF hJ h𝒰 ht hc hg).regLocus S =
+      regLocus Jfam β (S.map (Function.Embedding.subtype _)) :=
+  (rfl)
+
+/-- The footprint maps of the atlas are `unfoldableFootprintMap`, on the zero sets of the
+Kuranishi maps of the atlas, which are those of the relabelled lifted Kuranishi maps
+(`kuranishi_atlas`). -/
+@[simp]
+theorem footprintMap_atlas {S T : Finset (UnfoldableDatum I M 𝒰)} (h : S ⊆ T)
+    (c : haveI := hc.t2Space_thickened
+      kuranishiZeroSet (atlas hσ hF hJ h𝒰 ht hc hg).kuranishi S T) :
+    haveI := hc.t2Space_thickened
+    (atlas hσ hF hJ h𝒰 ht hc hg).footprintMap h c =
+      unfoldableFootprintMap h ⟨c.val, kuranishi_atlas hσ hF hJ h𝒰 ht hc hg ▸ c.property⟩ :=
+  (rfl)
 
 end Atlas
 

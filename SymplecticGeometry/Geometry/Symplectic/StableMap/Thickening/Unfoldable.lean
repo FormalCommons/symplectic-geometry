@@ -59,10 +59,10 @@ The lemmas of `Thickening.lean`, `Thickening/Topology.lean`, `Thickening/Footpri
 `Thickening/Regular/RegLocus.lean` and `Thickening/Regular/FootprintMap.lean` that state the
 fields of `TauCeti.ImplicitAtlas.Core` are transferred to these data: the continuity and
 equivariance of the Kuranishi maps, the invariance of the regular loci under the actions, the
-freeness of the actions of the forgotten groups over the regular loci, the compatibilities of the
-footprint maps with the Kuranishi maps, with the identities, with each other and with the actions,
-their images, the intersections and preimages of those images, and the regularity of the points
-whose footprint is regular.
+freeness of the actions of the forgotten groups over the regular loci, the continuity of the
+footprint maps, their compatibilities with the Kuranishi maps, with the identities, with each other
+and with the actions, their fibres, their images, the intersections and preimages of those images,
+and the regularity of the points whose footprint is regular.
 The relabelled actions are the actions of the images through Tau Ceti's
 `MulEquiv.piFinsetMap` (`SymplecticGeometry.StableMap.relabelAct_act_apply`).
 
@@ -103,6 +103,12 @@ theorem chart_mem (α : UnfoldableDatum I M 𝒰) : α.val.chart ∈ 𝒰 α.val
 /-- The chart of a datum of the index type has unfoldings. -/
 theorem hasUnfoldings (α : UnfoldableDatum I M 𝒰) : α.val.chart.HasUnfoldings :=
   (mem_unfoldableCharts_iff.mp α.property).2
+
+/-- The chart of a datum in the image of a finite set of the index type lies in the family. -/
+theorem chart_mem_of_mem_map {T : Finset (UnfoldableDatum I M 𝒰)} {α : Datum I M g n}
+    (hα : α ∈ T.map (Function.Embedding.subtype _)) : α.chart ∈ 𝒰 α.r := by
+  obtain ⟨a, -, rfl⟩ := Finset.mem_map.1 hα
+  exact chart_mem a
 
 /-- The obstruction space of a datum of the index type, lifted from `Type` to `Type 1`. -/
 abbrev E (α : UnfoldableDatum I M 𝒰) : Type 1 :=
@@ -268,6 +274,14 @@ theorem unfoldableFootprintMap_apply (h : S ⊆ T) (c : 𝒵[Jfam, β] S T) :
       ⟨c.val, kuranishiZeroSet_relabelKuranishi_liftKuranishi Jfam β S T ▸ c.property⟩ := by
   rw [unfoldableFootprintMap_def, Function.comp_apply, Homeomorph.setCongr_apply]
 
+/-- The footprint maps of the atlas are continuous (`continuous_footprintMap`). This is the form
+of the field `TauCeti.ImplicitAtlas.Core.continuous_footprintMap`. -/
+@[fun_prop]
+theorem continuous_unfoldableFootprintMap (h : S ⊆ T) :
+    Continuous (unfoldableFootprintMap (Jfam := Jfam) (β := β) h) := by
+  rw [unfoldableFootprintMap_def]
+  exact (continuous_footprintMap _).comp (Homeomorph.continuous _)
+
 /-- **The relabelled lifted Kuranishi maps commute with the footprint maps of the atlas.** This
 is the form of the field `TauCeti.ImplicitAtlas.Core.kuranishi_footprintMap`. -/
 theorem relabelKuranishi_liftKuranishi_unfoldableFootprintMap (h : S ⊆ T)
@@ -312,6 +326,34 @@ theorem unfoldableFootprintMap_relabelAct (h : S ⊆ T) (γ : (α : T) → α.va
   exact (footprintMap_act (Finset.map_subset_map.2 h) _ ⟨c.val, _⟩ _).trans
     (congrArg (· • _) (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
       (Function.Embedding.subtype _) h γ))
+
+/-- **The fibres of a footprint map of the atlas are the orbits of the groups of the forgotten
+data** for the relabelled actions (`footprintMap_eq_footprintMap_iff`), through the relabelling
+isomorphism `MulEquiv.piFinsetMap`. This is the form of the field
+`TauCeti.ImplicitAtlas.Core.footprintMap_eq_footprintMap_iff`. -/
+theorem unfoldableFootprintMap_eq_unfoldableFootprintMap_iff (h : S ⊆ T)
+    (c c' : 𝒵[Jfam, β] S T) :
+    unfoldableFootprintMap h c = unfoldableFootprintMap h c' ↔
+      ∃ γ : (α : T) → α.val.val.Γ,
+        Finset.restrict₂ (π := fun α : UnfoldableDatum I M 𝒰 ↦ α.val.Γ) h γ = 1 ∧
+          relabelAct (Function.Embedding.subtype _) (act Jfam β) T γ c.val = c'.val := by
+  rw [unfoldableFootprintMap_apply, unfoldableFootprintMap_apply,
+    footprintMap_eq_footprintMap_iff]
+  simp only [relabelAct_act_apply]
+  constructor
+  · rintro ⟨γ, hγ, hcc'⟩
+    refine ⟨(MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
+      T).symm γ, ?_, by rwa [MulEquiv.apply_symm_apply]⟩
+    refine (MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
+      S).map_eq_one_iff.1 ?_
+    exact (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
+      (Function.Embedding.subtype _) h _).symm.trans
+      ((congrArg (Finset.restrict₂ (Finset.map_subset_map.2 h))
+        (MulEquiv.apply_symm_apply _ γ)).trans hγ)
+  · rintro ⟨γ, hγ, hcc'⟩
+    refine ⟨_, ?_, hcc'⟩
+    exact (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
+      (Function.Embedding.subtype _) h γ).trans ((congrArg _ hγ).trans (map_one _))
 
 /-- **The groups of the forgotten data act freely over the regular loci** for the relabelled
 actions: a family `γ` of elements of the groups of the data of `T`, trivial at the data of `S`,
