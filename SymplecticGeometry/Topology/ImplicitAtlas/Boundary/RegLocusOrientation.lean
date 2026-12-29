@@ -45,8 +45,7 @@ Definition A.6.2) of the two, compatibly with the actions of `Γ_I`.
   `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` of the orientation
   sheaf of `∂X_I^reg`, charted on `ker f`, to that of the regular locus of the boundary atlas,
   both being of dimension `N - 1` and without boundary.
-* `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryOrientationStalkIso`: its stalk isomorphisms,
-  with their value on germs (`germ_regLocusBoundaryOrientationStalkIso_hom`).
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryOrientationStalkIso`: its stalk isomorphisms.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryOrientationStalkIso_hom_comp_act`: the stalk
   isomorphisms commute with the actions of `g ∈ Γ_I`: the restriction to `∂X_I^reg`
   (`Homeomorph.restrictModelWithCornersBoundary`) of the action on `X_I^reg`, and the action on
@@ -290,39 +289,6 @@ theorem regLocusBoundaryOrientationStalkIso_def (I : Finset A)
         (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
         (𝒜.regLocusBoundaryHomeomorph I hf) x :=
   (rfl)
-
-/-- `regLocusBoundaryOrientationStalkIso` sends the germ at `x` of a section of the orientation
-sheaf of `∂X_I^reg` over the preimage of an open set `V` of the regular locus of the boundary atlas
-to the germ at `x` of its image over `V` under `regLocusBoundaryOrientationSheafIso`. -/
-@[reassoc]
-theorem germ_regLocusBoundaryOrientationStalkIso_hom (I : Finset A)
-    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0)
-    (V : Opens (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
-    (x : letI := 𝒜.regLocusChartedSpace I
-      ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
-        (𝒜.regLocus I))
-    (hx : 𝒜.regLocusBoundaryHomeomorph I hf x ∈ V) :
-    letI := 𝒜.regLocusChartedSpace I
-    letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-    (orientationSheaf k
-        (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
-          (𝒜.regLocus I))
-        𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
-          ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))).presheaf.germ
-        ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-          (𝒜.regLocusBoundaryHomeomorph I hf)).hom).obj V)
-        x hx ≫
-      (𝒜.regLocusBoundaryOrientationStalkIso k I hf x).hom =
-    (𝒜.regLocusBoundaryOrientationSheafIso k I hf).hom.hom.app (Opposite.op V) ≫
-      (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
-        (modelWithCornersHalfSpaceOrSelf
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))).presheaf.germ
-        V (𝒜.regLocusBoundaryHomeomorph I hf x) hx :=
-  letI := 𝒜.regLocusChartedSpace I
-  letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom k _ _
-    (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I) (𝒜.regLocusBoundaryHomeomorph I hf) V
-    x hx
 
 /-- **The identification of the orientation sheaves is `Γ_I`-equivariant.** For `g ∈ Γ_I` and a
 point `x` of the manifold boundary of `X_I^reg`, the stalk isomorphism
