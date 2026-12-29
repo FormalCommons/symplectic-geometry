@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Gromov
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
+import Mathlib.Geometry.Manifold.Instances.Real
 
 /-!
 # The implicit atlas on the moduli space of stable maps
@@ -28,7 +29,9 @@ complex structure, that is, for families over `PUnit`.
 * The footprint maps of the index type `UnfoldableDatum I M 𝒰` of `Thickening/Unfoldable.lean`
   have open images and are quotient maps onto them: these are the lemmas
   `isOpen_range_footprintMap` and `isQuotientMap_footprintMap` of
-  `Thickening/FootprintSection.lean`, carried across the identification of the zero sets.
+  `Thickening/FootprintSection.lean`, carried across the identification of the zero sets. They
+  hold for a smooth family over any parameter manifold, possibly with boundary, such as
+  `unitInterval`.
 * `SymplecticGeometry.StableMap.atlas`, Tau Ceti's `TauCeti.ImplicitAtlas` of dimension
   `virtualDim hσ hF g n β` on the moduli space, indexed by `UnfoldableDatum I M 𝒰`, for a family
   `𝒰` of charts of stable curves that covers them by charts with unfoldings and has transitions,
@@ -99,8 +102,9 @@ open scoped UnfoldableDatum
 
 section FootprintMapOpen
 
-variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
-  {Jfam : P → SmoothAlmostComplexStructure I M}
+variable {P : Type} [TopologicalSpace P] {EP HP : Type} [NormedAddCommGroup EP]
+  [NormedSpace ℝ EP] [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P]
+  [IsManifold IP ∞ P] {Jfam : P → SmoothAlmostComplexStructure I M}
   {β : secondHomology M} {𝒰 : ∀ r, Set (CurveChart g n r)} {S T : Finset (UnfoldableDatum I M 𝒰)}
   [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M]
 
@@ -108,7 +112,7 @@ variable {P : Type} [NormedAddCommGroup P] [NormedSpace ℝ P]
 smooth family and `𝒰` a family of charts with transitions (`isOpen_range_footprintMap`). This is
 the form of the field `TauCeti.ImplicitAtlas.Core.isOpen_range_footprintMap`. -/
 theorem isOpen_range_unfoldableFootprintMap
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (ht : HasTransitions 𝒰) (h : S ⊆ T) :
     IsOpen (range (unfoldableFootprintMap (Jfam := Jfam) (β := β) h)) := by
   rw [range_unfoldableFootprintMap]
@@ -118,7 +122,7 @@ theorem isOpen_range_unfoldableFootprintMap
 hypotheses of `isOpen_range_unfoldableFootprintMap` (`isQuotientMap_footprintMap`). This is the
 form of the field `TauCeti.ImplicitAtlas.Core.isQuotientMap_footprintMap`. -/
 theorem isQuotientMap_unfoldableFootprintMap
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (ht : HasTransitions 𝒰) (h : S ⊆ T) :
     Topology.IsQuotientMap
       (rangeFactorization (unfoldableFootprintMap (Jfam := Jfam) (β := β) h)) := by
@@ -133,6 +137,17 @@ theorem isQuotientMap_unfoldableFootprintMap
   exact (Homeomorph.setCongr _).isQuotientMap.comp
     ((isQuotientMap_footprintMap hJ _ ht fun γ _ ↦
       UnfoldableDatum.chart_mem_of_mem_map γ.property).comp (Homeomorph.setCongr _).isQuotientMap)
+
+/-- The parameter may be a manifold with boundary: both lemmas apply to a smooth family over
+`unitInterval`, with its model `𝓡∂ 1`. -/
+example {Jfam : unitInterval → SmoothAlmostComplexStructure I M}
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M (𝓡∂ 1) unitInterval ⊤,
+      K.freezeSmooth = Jfam)
+    (ht : HasTransitions 𝒰) (h : S ⊆ T) :
+    IsOpen (range (unfoldableFootprintMap (Jfam := Jfam) (β := β) h)) ∧
+      Topology.IsQuotientMap
+        (rangeFactorization (unfoldableFootprintMap (Jfam := Jfam) (β := β) h)) :=
+  ⟨isOpen_range_unfoldableFootprintMap hJ ht h, isQuotientMap_unfoldableFootprintMap hJ ht h⟩
 
 end FootprintMapOpen
 
