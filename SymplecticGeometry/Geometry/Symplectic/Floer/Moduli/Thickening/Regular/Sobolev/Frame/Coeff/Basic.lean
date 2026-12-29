@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import TauCeti.Analysis.Sobolev.JetOperator
 public import TauCeti.Analysis.Sobolev.Strip.Jet
 import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Frame
-import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Periodic
+import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization.Periodic
 
 /-!
 # The coefficient field of a cylinder frame
@@ -140,12 +140,26 @@ one. -/
 theorem zeroOrderCoeff_add_one (s t : ℝ) :
     Φ.zeroOrderCoeff cov (s, t + 1) = Φ.zeroOrderCoeff cov (s, t) := by
   refine ContinuousLinearMap.ext fun v ↦ ?_
-  have hD := SmoothTwoForm.floerLinearization_mk_add_period ω cov
-    (J := fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (Ks := fun _ _ ↦ 0)
-    (Kt := σ.flowLineHamiltonian (x.flowLine i)) (u := x.cylinderMap i)
-    (ξ := fun w ↦ Φ w v) (T := 1) (x.cylinderMap_add_one i)
-    (fun s t ↦ by rw [apply_add_one]) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
-    (fun s t ↦ σ.flowLineHamiltonian_add_one _ s t) s t
+  have hK : (fun w : ℝ × ℝ ↦ σ.flowLineHamiltonian (x.flowLine i) (w + (0, 1))) =
+      σ.flowLineHamiltonian (x.flowLine i) :=
+    funext fun ⟨a, b⟩ ↦ by simpa using σ.flowLineHamiltonian_add_one _ a b
+  have hu : (fun w : ℝ × ℝ ↦ x.cylinderMap i (w + (0, 1))) = x.cylinderMap i :=
+    funext fun ⟨a, b⟩ ↦ by simp
+  have hξ : (fun w : ℝ × ℝ ↦ Φ (w + (0, 1)) v) = fun w ↦ Φ w v :=
+    funext fun ⟨a, b⟩ ↦ by simp
+  have hD : ω.floerLinearization cov
+      (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
+      (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (fun w ↦ Φ w v) (s, t + 1) =
+      ω.floerLinearization cov
+      (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
+      (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (fun w ↦ Φ w v) (s, t) := by
+    have h := SmoothTwoForm.floerLinearization_comp_add_right ω cov
+      (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
+      (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (fun w ↦ Φ w v) (0, 1) (s, t)
+    rw [show ((s, t) : ℝ × ℝ) + (0, 1) = (s, t + 1) by simp, hK] at h
+    rw [← h]
+    congr 1
+    simp
   rw [zeroOrderCoeff_apply, zeroOrderCoeff_apply, toEquiv_add_one, hD,
     cylinderFrozenDeriv_add_one, apply_add_one, x.domain.cylinderPoint_add_one i s t]
 

@@ -263,9 +263,9 @@ theorem index_jetOperator_frameCoeff {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ
     (Eventually.of_forall fun z v ↦ (Φ i).weightedCoeff_apply_eq_weightedLoop hκc z v)
     (propagatorPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtBot δ)))
     (propagatorPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtTop δ)))
-    (imInnerSymplecticForm_dysonSeriesLeftPath _
+    (imInnerSymplecticForm_propagatorPath_apply _
       fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ r)
-    (imInnerSymplecticForm_dysonSeriesLeftPath _
+    (imInnerSymplecticForm_propagatorPath_apply _
       fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ r)
     (propagatorPath_apply _) (propagatorPath_apply _)
   -- The shifts can be taken off the limit loops: by `δ` at `+∞` and by `-δ` at `-∞`.
