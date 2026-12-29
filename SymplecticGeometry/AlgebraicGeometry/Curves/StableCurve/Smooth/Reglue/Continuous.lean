@@ -30,9 +30,9 @@ and off the special points of `v` (`TreeCurve.eventually_continuousAt_reglueMove
 changes neither the regluing (`TreeCurve.reglueMove_smul`) nor the thick domain
 (`TreeCurve.smul_mem_reglueThickDomain`), so the continuity at `(p, c • w)` gives the continuity
 at `(p, w)`, and by compactness of the unit sphere
-(`eventually_forall_ne_zero_of_forall_eventually`) one neighbourhood of `((0, 0), x₀)` serves for
-every `w ≠ 0`, over the finitely many components. The argument follows that of
-`TreeCurve.eventually_forall_reglueMove_notMem_nodeLocus` (`Smooth/Reglue/NodeLocus.lean`).
+(`eventually_forall_ne_zero_of_forall_eventually_of_ne_zero`) one neighbourhood of
+`((0, 0), x₀)` serves for every `w ≠ 0`, over the finitely many components. The argument follows
+that of `TreeCurve.eventually_forall_reglueMove_notMem_nodeLocus` (`Smooth/Reglue/NodeLocus.lean`).
 
 ## Main results
 
@@ -112,20 +112,18 @@ theorem eventually_forall_continuousWithinAt_reglueMove (hC : C.IsStable)
           {q | q.2 ∈ C.reglueThickDomain Z q.1.1.1 q.1.1.2 v} (p, w) := by
   -- There are finitely many components, and the regluing and the thick domain depend on `w` only
   -- up to a nonzero scalar.
-  refine eventually_all.2 fun v ↦ eventually_forall_ne_zero_of_forall_eventually
-    (fun p w c hc h ↦ ?_) fun w₀ hw₀ ↦
+  refine eventually_all.2 fun v ↦ eventually_forall_ne_zero_of_forall_eventually_of_ne_zero
+    (𝕜 := ℂ) (fun p w c hc h ↦ ?_) fun w₀ hw₀ ↦
       C.eventually_continuousWithinAt_reglueMove_of_ne_zero y hy hZ hC hdet hyC v hw₀
-  have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hc.ne'
-  rw [← Complex.coe_smul] at h
   -- Rescaling the point by `c` keeps the thick domain and the value of the regluing.
   have hφ : Continuous fun q : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦ (q.1, (c : ℂ) • q.2) := by
+      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦ (q.1, c • q.2) := by
     fun_prop
   refine (ContinuousWithinAt.comp (x := (p, w))
     (s := {q | q.2 ∈ C.reglueThickDomain Z q.1.1.1 q.1.1.2 v}) h hφ.continuousWithinAt
     fun _ hq ↦ C.smul_mem_reglueThickDomain _ hq).congr
     (fun q _ ↦ ?_) ?_ <;>
-  exact (C.reglueMove_smul hC y Z _ _ _ v _ hc').symm
+  exact (C.reglueMove_smul hC y Z _ _ _ v _ hc).symm
 
 end TreeCurve
 
