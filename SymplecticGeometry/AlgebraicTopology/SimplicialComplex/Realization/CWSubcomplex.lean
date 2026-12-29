@@ -29,7 +29,7 @@ of polyhedra, such as relative cellular homology, are computed from the simplici
 * Tau Ceti's `AbstractSimplicialComplex.realizationSubcomplex K M`, the polyhedron of `M` in
   `|K|` as a CW subcomplex of `realizationCWComplex K`: its carrier and cells are given by
   `AbstractSimplicialComplex.coe_realizationSubcomplex` and
-  `AbstractSimplicialComplex.mem_realizationSubcomplex_I_iff`, and it is monotone in `M`
+  Tau Ceti's `AbstractSimplicialComplex.mem_realizationSubcomplex_I`, and it is monotone in `M`
   (`AbstractSimplicialComplex.realizationSubcomplex_mono`).
 * `AbstractSimplicialComplex.realizationSubcomplexHomeomorph K M`: the carrier of
   `realizationSubcomplex K M` is homeomorphic, by the identity on points, to the subtype of points
@@ -108,15 +108,6 @@ theorem coe_realizationSubcomplexHomeomorph_symm_apply {M : PreAbstractSimplicia
     letI := realizationCWComplex K
     ((realizationSubcomplexHomeomorph K M).symm x : Realization K) = x :=
   (rfl)
-
-/-- An `n`-cell of `|K|` is a cell of `realizationSubcomplex K M` exactly when its vertex set
-lies in `M`. -/
-@[simp]
-theorem mem_realizationSubcomplex_I_iff {M : PreAbstractSimplicialComplex ι} {n : ℕ}
-    (c : (realizationCWComplex K).cell n) :
-    letI := realizationCWComplex K
-    c ∈ (realizationSubcomplex K M).I n ↔ (realizationCellEquiv K n c).val.val ∈ M :=
-  mem_realizationSubcomplex_I K c
 
 /-- The CW subcomplex `realizationSubcomplex K M` is monotone in `M`. -/
 theorem realizationSubcomplex_mono {L M : PreAbstractSimplicialComplex ι} (h : L ≤ M) :
