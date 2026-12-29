@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
+public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.LinearAlgebra.Orientation.Basic
@@ -634,20 +635,20 @@ theorem map_stableCoorientation_eq_of_forall_norm_lt
           ).mfderivQuotientEquiv one_ne_zero
           (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
           (Submodule.isClosed_of_finiteDimensional _)
-          ((mem_restr_inter_preimage_source isOpen_ball).2 <| by
+          ((e.mem_restr_inter_preimage_source isOpen_ball).2 <| by
             simpa only [Flow.map_zero_apply, mem_ball_zero_iff] using hze 0 le_rfl) hz) =
       (o.map _ (unstableTangentEquivQuotientStable g hf hq)).map _
         ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
           ).mfderivQuotientEquiv one_ne_zero
           (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
           (Submodule.isClosed_of_finiteDimensional _)
-          ((mem_restr_inter_preimage_source isOpen_ball).2
+          ((e.mem_restr_inter_preimage_source isOpen_ball).2
             ⟨hqe, by rw [hq0]; exact mem_ball_self ((norm_nonneg _).trans_lt (hze 0 le_rfl).2)⟩)
           (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)) :=
   map_stableCoorientation_eq_of_forall_mem_source hq o
     (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
     (isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)) _ hz
-    fun t ht ↦ (mem_restr_inter_preimage_source isOpen_ball).2
+    fun t ht ↦ (e.mem_restr_inter_preimage_source isOpen_ball).2
       ⟨(hze t ht).1, mem_ball_zero_iff.2 (hze t ht).2⟩
 
 end Coorientation
