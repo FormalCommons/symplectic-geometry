@@ -46,9 +46,11 @@ the sequence that correspond to points of the limits of its sphere components; t
 (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sphere_root`).
 
 The special points of a component are its nodes toward its parent and toward its children
-(`TrajectoryDomain.mem_marking_specialPoints_iff`). Read through `g ν a`, the node toward a child
-tends to `∞`, to a point of `ℂ`, or to a bubbling point of one of the two charts of `L a`, by the
-place of the child in the tree of `L a` (`SphereBubbleTreeLimit.IsChildPlacement`). So for a
+(`TrajectoryDomain.mem_marking_specialPoints_iff`), so points `g ν a (p ν)` that are eventually
+neither are eventually not special points
+(`SphereComponentLimits.eventually_g_notMem_specialPoints`). Read through `g ν a`, the node toward
+a child tends to `∞`, to a point of `ℂ`, or to a bubbling point of one of the two charts of `L a`,
+by the place of the child in the tree of `L a` (`SphereBubbleTreeLimit.IsChildPlacement`). So for a
 regular `w : ℂ` that is not the limit of the nodes of a child placed at the root level, the point
 `g ν a w` is eventually not a special point of `f ν a`
 (`SphereComponentLimits.eventually_g_coe_notMem_specialPoints`).
@@ -66,6 +68,9 @@ regular `w : ℂ` that is not the limit of the nodes of a child placed at the ro
 * `SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`: points of the components
   that tend to distinct points of the Riemann sphere, or that lie on distinct components, are
   eventually distinct.
+* `SphereComponentLimits.eventually_g_notMem_specialPoints`: points of a component that are
+  eventually neither the node toward its parent nor a node toward a child are eventually not
+  special points.
 * `SphereComponentLimits.eventually_g_coe_notMem_specialPoints`: the regular points of the root
   level, other than the limits of the nodes of children placed there, are eventually not special
   points of the components.
@@ -207,6 +212,25 @@ theorem g_invChart_symm_ne_flagPoint_parentDart_iff (ν : ℕ) (a : Fin S.k) {w 
   rw [invChart_symm_of_ne_zero hw] at h
   exact coe_ne_infty _ ((S.g ν a).injective h)
 
+/-- **A criterion for points of a component not to be special points.** Let `p ν` be points of the
+Riemann sphere. Suppose that eventually `S.g ν a (p ν)` is not the node of the component `S.f ν a`
+toward its parent, and that for every child `b` of `a`, eventually the node of `S.f ν a` toward
+`S.f ν b`, read through `S.g ν a`, is not `p ν`. Then eventually `S.g ν a (p ν)` is not a special
+point of `S.f ν a`. -/
+theorem eventually_g_notMem_specialPoints {a : Fin S.k} {p : ℕ → OnePoint ℂ}
+    (hpar : ∀ᶠ ν in atTop,
+      S.g ν a (p ν) ≠ (flagPoint (y ν).domain.data ((y ν).domain.parentDart (S.f ν a))).2)
+    (hch : ∀ b : {b // S.p b = Option.some a}, ∀ᶠ ν in atTop,
+      (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)) ≠ p ν) :
+    ∀ᶠ ν in atTop, S.g ν a (p ν) ∉ (y ν).domain.marking.specialPoints (S.f ν a) := by
+  filter_upwards [hpar, eventually_all.2 hch] with ν hp hν hmem
+  rcases (y ν).domain.mem_marking_specialPoints_iff.1 hmem with h | ⟨v, hv, h⟩
+  · exact hp h
+  · obtain ⟨b, rfl⟩ := (S.f ν).surjective v
+    rw [S.parent_eq] at hv
+    refine hν ⟨b, Option.map_injective (S.f ν).injective hv⟩ ?_
+    rw [← h, Diffeomorph.symm_apply_apply]
+
 /-- **The points of the root level are eventually not special points.** Let `w : ℂ` be a bubbling
 point of neither chart of the limit `S.L a` of the component `a`
 (`equivRealProdCLM w ∉ (S.L a).affine.bubblingZ`, and
@@ -251,18 +275,10 @@ theorem eventually_g_coe_notMem_specialPoints {a : Fin S.k} {w : ℂ}
         refine hw' (inv_ne_zero h0) ?_
         rw [inv_inv, ContinuousLinearEquiv.apply_symm_apply]
         exact z.property
-  have hev : ∀ᶠ ν in atTop, ∀ b : {b // S.p b = Option.some a},
-      (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)) ≠ w :=
-    eventually_all.2 fun b ↦ by
-      obtain ⟨l, hl, h⟩ := hlim b
-      exact h.eventually_ne hl
-  filter_upwards [hev] with ν hν hmem
-  rcases (y ν).domain.mem_marking_specialPoints_iff.1 hmem with h | ⟨v, hv, h⟩
-  · exact S.g_coe_ne_flagPoint_parentDart ν a w h
-  · obtain ⟨b, rfl⟩ := (S.f ν).surjective v
-    rw [S.parent_eq] at hv
-    refine hν ⟨b, Option.map_injective (S.f ν).injective hv⟩ ?_
-    rw [← h, Diffeomorph.symm_apply_apply]
+  refine S.eventually_g_notMem_specialPoints (p := fun _ ↦ (w : OnePoint ℂ))
+    (.of_forall fun ν ↦ S.g_coe_ne_flagPoint_parentDart ν a w) fun b ↦ ?_
+  obtain ⟨l, hl, h⟩ := hlim b
+  exact h.eventually_ne hl
 
 end SphereComponentLimits
 
