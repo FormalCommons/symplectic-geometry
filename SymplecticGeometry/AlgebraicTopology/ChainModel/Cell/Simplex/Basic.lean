@@ -818,13 +818,17 @@ identifies the face with. -/
 theorem card_simplexFacet_sub_one (i : Fin (n + 2)) : (simplexFacet.{u} i).val.card - 1 = n := by
   rw [card_simplexFacet, Nat.add_sub_cancel]
 
+/-- The face opposite to a vertex of the standard `(n + 1)`-simplex is a proper face. -/
+theorem simplexFacet_ne_top (i : Fin (n + 2)) : simplexFacet.{u} i ≠ ⊤ := by
+  rw [simplexFacet_def]
+  exact stdSimplexFacet_ne_top _
+
 /-- In a standard simplex of positive dimension, the vertices other than `i` are the vertices of
 a proper face: the face opposite to `i`. -/
 theorem exists_ne_top_coe_eq_erase {D : ℕ} (hD : 1 ≤ D) (i : Fin (D + 1)) :
     ∃ W : (simplex.{u} D).Idx, W ≠ ⊤ ∧ W.val = Finset.univ.erase ⟨i⟩ := by
   obtain ⟨d, rfl⟩ : ∃ d, D = d + 1 := ⟨D - 1, by omega⟩
-  exact ⟨simplexFacet i, by rw [simplexFacet_def]; exact stdSimplexFacet_ne_top _,
-    coe_simplexFacet i⟩
+  exact ⟨simplexFacet i, simplexFacet_ne_top i, coe_simplexFacet i⟩
 
 /-- The face opposite to a vertex of the standard `(n + 1)`-simplex has dimension `n`. -/
 theorem simplex_dim_simplexFacet (i : Fin (n + 2)) :
@@ -897,6 +901,29 @@ theorem coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq (i : Fin (n + 2))
   simp only [Finset.mem_erase, Finset.mem_univ, and_true, ne_eq, ULift.ext_iff,
     Fin.succAbove_right_inj, Fin.succAbove_ne, not_false_eq_true]
   simp [Fin.ext_iff]
+
+/-- A stratum `V` of the standard `(n + 2)`-simplex with `n + 1` vertices that lies in the faces
+opposite to two distinct vertices `i` and `j`: the vertex `j` of the face opposite to `i` is
+`Fin.succAbove i j'`, the vertex `i` of the face opposite to `j` is `Fin.succAbove j i'`, and
+`simplexFaceIso` sends `V` to the face opposite to `j'` in the first and to the face opposite to
+`i'` in the second, up to the casts along the numbers of vertices of the faces. -/
+theorem exists_coe_simplexFaceIso_simplexFacet_idxIso_apply_eq {i j : Fin (n + 3)} (hij : i ≠ j)
+    (V : (simplex.{u} (n + 2)).Idx) (hi : V ≤ simplexFacet i) (hj : V ≤ simplexFacet j)
+    (hV : V.val.card = n + 1) :
+    ∃ j' i' : Fin (n + 2), i.succAbove j' = j ∧ j.succAbove i' = i ∧
+      ((simplexFaceIso (n + 2) (simplexFacet i)).idxIso ⟨V, hi⟩).val =
+        Finset.univ.erase ⟨Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one i).symm) j'⟩ ∧
+      ((simplexFaceIso (n + 2) (simplexFacet j)).idxIso ⟨V, hj⟩).val =
+        Finset.univ.erase ⟨Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one j).symm) i'⟩ := by
+  obtain ⟨j', hj'⟩ := Fin.exists_succAbove_eq hij.symm
+  obtain ⟨i', hi'⟩ := Fin.exists_succAbove_eq hij
+  have hVij : V.val = (Finset.univ.erase ⟨i⟩).erase ⟨j⟩ :=
+    coe_eq_erase_erase_of_le_stdSimplexFacet (fun h => hij (congrArg ULift.down h))
+      (by rwa [simplexFacet_def] at hi) (by rwa [simplexFacet_def] at hj) (by rw [hV]; simp)
+  exact ⟨j', i', hj', hi',
+    coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq i j' ⟨V, hi⟩ (hVij.trans (by rw [hj'])),
+    coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq j i' ⟨V, hj⟩
+      (hVij.trans (Finset.erase_right_comm.trans (by rw [hi'])))⟩
 
 /-- The inclusion of the face of the standard `(n + 1)`-simplex opposite to `i`, read on the
 standard `n`-simplex through the inverse of `simplexFaceIso` and the cast along the number of

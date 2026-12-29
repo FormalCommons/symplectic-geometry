@@ -440,21 +440,10 @@ private theorem sigma_mk_plShiftFace_prismFace_eq {m : ℕ}
   obtain rfl : Vi = simplexFacet i := Subtype.ext (hVi.trans (coe_simplexFacet i).symm)
   obtain rfl : Vj = simplexFacet j := Subtype.ext (hVj.trans (coe_simplexFacet j).symm)
   -- The vertex `j` is the vertex `j'` of the face opposite to `i`, and `i` the vertex `i'` of the
-  -- face opposite to `j`.
-  obtain ⟨j', hj'⟩ := Fin.exists_succAbove_eq hij.symm
-  obtain ⟨i', hi'⟩ := Fin.exists_succAbove_eq hij
-  -- The vertices of `V` are all but `i` and `j`, so its images in the faces opposite to `i` and
-  -- to `j` are the faces opposite to `j'` and to `i'` there.
-  have hVij : V.val = (Finset.univ.erase ⟨i⟩).erase ⟨j⟩ :=
-    coe_eq_erase_erase_of_le_stdSimplexFacet (fun h => hij (congrArg ULift.down h))
-      (by rwa [simplexFacet_def] at hi) (by rwa [simplexFacet_def] at hj)
-      (by rw [hV]; simp)
-  have hWi : ((simplexFaceIso (m + 2) (simplexFacet i)).idxIso ⟨V, hi⟩).val = _ :=
-    coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq i j' ⟨V, hi⟩
-    (hVij.trans (by rw [hj']))
-  have hWj : ((simplexFaceIso (m + 2) (simplexFacet j)).idxIso ⟨V, hj⟩).val = _ :=
-    coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq j i' ⟨V, hj⟩
-    (hVij.trans ((Finset.erase_right_comm).trans (by rw [hi'])))
+  -- face opposite to `j`; the images of `V` in these faces are the faces opposite to `j'` and
+  -- to `i'` there.
+  obtain ⟨j', i', hj', hi', hWi, hWj⟩ :=
+    exists_coe_simplexFaceIso_simplexFacet_idxIso_apply_eq hij V hi hj hV
   have hWt {n : ℕ} {W : (simplex.{0} n).Idx} {v} (hW : W.val = Finset.univ.erase v) :
       W ≠ ⊤ := by
     rintro rfl
@@ -476,8 +465,7 @@ private theorem sigma_mk_plShiftFace_prismFace_eq {m : ℕ}
         have h1 := hWc hj; have := i'.isLt; simp only [Fin.val_cast]; split_ifs <;> omega⟩
     rfl).symm)
   refine sigma_mk_prismFace_congr hE
-    (((plShiftFace_plShiftFace ⟨m + 2⟩ q (simplexFacet i) ⟨V, hi⟩ :)).trans
-      (plShiftFace_plShiftFace ⟨m + 2⟩ q (simplexFacet j) ⟨V, hj⟩).symm) _ _ ?_
+    (sigma_mk_plShiftFace_plShiftFace_simplexFacet_eq_of_succAbove_eq q hj' hi' hWi hWj) _ _ ?_
   have h1 := congrArg Fin.val hj'
   have h2 := congrArg Fin.val hi'
   simp only [Fin.val_succAbove] at h1 h2
@@ -671,8 +659,7 @@ theorem sigma_mk_plShiftFace_prismFace {k : ℕ} (q : Quotient (plShiftSetoid E 
     (⟨⟨_⟩, plShiftFace (prismFace hE ⟨⟨k + 1⟩, q⟩ a) (simplexFacet j)⟩ : (prism hE).base.ι) =
       ⟨⟨_⟩, prismFace hE ⟨⟨(simplexFacet j).val.card - 1⟩, plShiftFace q (simplexFacet j)⟩
         (Fin.cast (congrArg (· + 2) (card_simplexFacet_sub_one j).symm) (j.predAbove a))⟩ :=
-  (isPrismFace_prismFace hE (k + 1) q a).2.2.2 _
-    (by rw [simplexFacet_def]; exact stdSimplexFacet_ne_top _) j (coe_simplexFacet j) _
+  (isPrismFace_prismFace hE (k + 1) q a).2.2.2 _ (simplexFacet_ne_top _) j (coe_simplexFacet j) _
     (by rw [Fin.val_cast, Fin.val_predAbove])
 
 end StaircaseFace
@@ -683,12 +670,31 @@ section StaircaseSimplex
 
 open MulAction PLCell
 
+/-- For a vertex `v` of the standard `(n + 1)`-simplex other than `j` and `j + 1`, the index of
+the staircase simplex over the face of the standard `n`-simplex opposite to `Fin.predAbove j v`
+that is the face opposite to `v` of the `j`-th staircase simplex: `j - 1` for `v < j`, and `j`
+for `v > j + 1`. -/
+private def staircaseFacetIdx {n : ℕ} (j : Fin (n + 1)) (v : Fin (n + 2))
+    (h : ¬(v = j.castSucc ∨ v = j.succ)) : Fin n :=
+  ⟨if (v : ℕ) < j then j - 1 else j, by
+    have := j.isLt; have := v.isLt
+    have h1 : (v : ℕ) ≠ j := fun h' => h (.inl (Fin.ext h'))
+    have h2 : (v : ℕ) ≠ j + 1 := fun h' => h (.inr (Fin.ext h'))
+    split_ifs <;> omega⟩
+
+/-- The value of `staircaseFacetIdx j v h`. -/
+private theorem staircaseFacetIdx_val {n : ℕ} (j : Fin (n + 1)) (v : Fin (n + 2))
+    (h : ¬(v = j.castSucc ∨ v = j.succ)) :
+    (staircaseFacetIdx j v h : ℕ) = if (v : ℕ) < j then (j : ℕ) - 1 else j :=
+  rfl
+
 /-- The property of a class `c` that defines `prismSimplex` at an index `(n, q)` and at `j`,
 given the classes `f V _ b` already chosen at the proper faces `V` of `q`: `c` lies over the
 `j`-th staircase simplex over `q`; its faces opposite to the vertices `j` and `j + 1` are the
 classes `prismFace` of the faces between the staircase simplices there; and its face opposite to
-any other vertex `v` is the class that `f` gives at the face of `q` opposite to `v` (for `v < j`)
-or to `v - 1` (for `v > j + 1`), and at `j - 1` (for `v < j`) or `j` (for `v > j + 1`). -/
+any other vertex `v` is the class that `f` gives at the face of `q` opposite to
+`Fin.predAbove j v` (that is `v` for `v < j` and `v - 1` for `v > j + 1`), and at
+`staircaseFacetIdx j v` (that is `j - 1` for `v < j` and `j` for `v > j + 1`). -/
 private abbrev IsPrismSimplex (n : ℕ) (q : Quotient (plShiftSetoid E n)) (j : Fin (n + 1))
     (f : ∀ V : (simplex.{0} n).Idx, V ≠ ⊤ → Fin (V.val.card - 1 + 1) →
       Quotient (plShiftSetoid (E × unitInterval) (V.val.card - 1 + 1)))
@@ -701,11 +707,9 @@ private abbrev IsPrismSimplex (n : ℕ) (q : Quotient (plShiftSetoid E n)) (j : 
             Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
           ⟨⟨n⟩, prismFace hE ⟨⟨n⟩, q⟩ v⟩) ∧
     ∀ (V : (simplex.{0} (n + 1)).Idx) (v : Fin (n + 2)), V.val = Finset.univ.erase ⟨v⟩ →
-      v ≠ j.castSucc → v ≠ j.succ →
-      ∀ (W : (simplex.{0} n).Idx) (hW : W ≠ ⊤) (w : Fin (n + 1)),
-        W.val = Finset.univ.erase ⟨w⟩ →
-        (w : ℕ) = (if (v : ℕ) < j then (v : ℕ) else (v : ℕ) - 1) →
-        ∀ b : Fin (W.val.card - 1 + 1), (b : ℕ) = (if (v : ℕ) < j then (j : ℕ) - 1 else j) →
+      ∀ (hv : ¬(v = j.castSucc ∨ v = j.succ)) (W : (simplex.{0} n).Idx) (hW : W ≠ ⊤),
+        W.val = Finset.univ.erase ⟨j.predAbove v⟩ →
+        ∀ b : Fin (W.val.card - 1 + 1), (b : ℕ) = staircaseFacetIdx j v hv →
           (⟨⟨_⟩, plShiftFace c V⟩ :
               Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
             ⟨⟨_⟩, f W hW b⟩
@@ -753,21 +757,12 @@ private theorem sigma_mk_prismSimplex_congr {i i' : (simplicialPL hE).base.ι} (
 /-- The classes at the facets of the `j`-th staircase simplex over a class `q` of dimension
 `m + 1`, from which `prismSimplex` is built: at the vertices `j` and `j + 1`, the classes
 `prismFace` there; at another vertex `v`, the class `prismSimplex` over the face of `q` opposite
-to `v` or `v - 1`, at `j - 1` or `j`. -/
+to `Fin.predAbove j v`, at `staircaseFacetIdx j v`. -/
 private def prismSimplexFacet {m : ℕ} (q : Quotient (plShiftSetoid E (m + 1))) (j : Fin (m + 2))
     (v : Fin (m + 3)) : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down) :=
   if h : v = j.castSucc ∨ v = j.succ then ⟨⟨m + 1⟩, prismFace hE ⟨⟨m + 1⟩, q⟩ v⟩
-  else ⟨⟨_⟩, prismSimplex hE
-    ⟨⟨_⟩, plShiftFace q (simplexFacet (⟨if (v : ℕ) < j then v else v - 1, by
-      have := v.isLt; split_ifs <;> omega⟩ : Fin (m + 2)))⟩
-    ⟨if (v : ℕ) < j then j - 1 else j, by
-      have := j.isLt; have := v.isLt
-      -- The face has dimension `m`.
-      change _ < (simplexFacet _).val.card - 1 + 1
-      rw [card_simplexFacet_sub_one]
-      have h1 : (v : ℕ) ≠ j := fun h' => h (.inl (Fin.ext h'))
-      have h2 : (v : ℕ) ≠ j + 1 := fun h' => h (.inr (Fin.ext h'))
-      split_ifs <;> omega⟩⟩
+  else ⟨⟨_⟩, prismSimplex hE ⟨⟨_⟩, plShiftFace q (simplexFacet (j.predAbove v))⟩
+    (Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one _).symm) (staircaseFacetIdx j v h))⟩
 
 /-- The first property of `prismSimplex` at the facets opposite to `j` and `j + 1`: the classes
 `prismFace` there lie over the faces of the map of the `j`-th staircase simplex. -/
@@ -792,14 +787,12 @@ private theorem mk_prismFace_out_eq_singularFace {n : ℕ} (q : Quotient (plShif
 omit [ContinuousSMul Circle E] in
 /-- The first property of `prismSimplex` at the other facets: a class over the staircase simplex
 at `b` over the face of `q` opposite to `w` lies over the face opposite to `v` of the map of the
-`j`-th staircase simplex over `q`, where `w = v` and `b = j - 1` for `v < j`, and `w = v - 1` and
-`b = j` for `v > j + 1`. -/
+`j`-th staircase simplex over `q`, where `w = Fin.predAbove j v` and `b = staircaseFacetIdx j v`:
+`w = v` and `b = j - 1` for `v < j`, and `w = v - 1` and `b = j` for `v > j + 1`. -/
 private theorem mk_out_eq_singularFace_staircaseSimplex {m : ℕ}
     (q : Quotient (plShiftSetoid E (m + 1))) (j : Fin (m + 2)) (v : Fin (m + 3))
-    (hvj : (v : ℕ) ≠ j) (hvj' : (v : ℕ) ≠ j + 1) (w : Fin (m + 2))
-    (hw : (w : ℕ) = if (v : ℕ) < j then (v : ℕ) else (v : ℕ) - 1)
-    (b : Fin ((simplexFacet w).val.card - 1 + 1))
-    (hb : (b : ℕ) = if (v : ℕ) < j then (j : ℕ) - 1 else j)
+    (hv : ¬(v = j.castSucc ∨ v = j.succ)) (w : Fin (m + 2)) (hw : j.predAbove v = w)
+    (b : Fin ((simplexFacet w).val.card - 1 + 1)) (hb : (b : ℕ) = staircaseFacetIdx j v hv)
     (c : Quotient (plShiftSetoid (E × unitInterval) ((simplexFacet w).val.card - 1 + 1)))
     (hc : ∀ x, (Quotient.mk _ (c.out x) : orbitRel.Quotient Circle (E × unitInterval)) =
       Quotient.mk _ (Prod.map (plShiftFace q (simplexFacet w)).out id
@@ -811,6 +804,10 @@ private theorem mk_out_eq_singularFace_staircaseSimplex {m : ℕ}
         ((q.out.prodMap (ContinuousMap.id unitInterval)).comp (staircaseSimplex (m + 1) j)))
         (simplexFacet v)
         (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one v).symm) y) := by
+  have hvj : (v : ℕ) ≠ j := fun h => hv (.inl (Fin.ext h))
+  have hvj' : (v : ℕ) ≠ j + 1 := fun h => hv (.inr (Fin.ext h))
+  replace hw : (w : ℕ) = if (j : ℕ) < v then (v : ℕ) - 1 else v := by rw [← hw, Fin.val_predAbove]
+  rw [staircaseFacetIdx_val] at hb
   -- The face of the staircase simplex, by the two face identities of `Cell/Simplex/Staircase`.
   have h : ∃ b' : Fin (m + 1), (b' : ℕ) = b ∧
       MFSet.singularFace (staircaseSimplex (m + 1) j) (simplexFacet v)
@@ -819,13 +816,14 @@ private theorem mk_out_eq_singularFace_staircaseSimplex {m : ℕ}
           (simplexFacet w) (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one w).symm) y))
         id (staircaseSimplex m b' y) := by
     by_cases hlt : (v : ℕ) < j
-    · obtain rfl : v = w.castSucc := Fin.ext (by rw [Fin.val_castSucc, hw, ite_eq_left hlt])
+    · obtain rfl : v = w.castSucc :=
+        Fin.ext (by rw [Fin.val_castSucc, hw, ite_eq_right (by omega)])
       have hwj : w < j := by rw [Fin.lt_def]; simpa using hlt
       refine ⟨j.pred (Fin.ne_zero_of_lt hwj), ?_,
         singularFace_staircaseSimplex_simplexFacet_castSucc_of_lt hwj y⟩
       rw [hb, ite_eq_left hlt, Fin.val_pred]
     · have hjv : (j : ℕ) + 1 < v := by omega
-      obtain rfl : v = w.succ := Fin.ext (by rw [Fin.val_succ, hw, ite_eq_right hlt]; omega)
+      obtain rfl : v = w.succ := Fin.ext (by rw [Fin.val_succ, hw, ite_eq_left (by omega)]; omega)
       obtain ⟨j', rfl⟩ : ∃ j' : Fin (m + 1), j'.castSucc = j :=
         ⟨⟨j, by have := w.isLt; simp only [Fin.val_succ] at hjv; omega⟩, rfl⟩
       refine ⟨j', by rw [hb, ite_eq_right hlt]; rfl,
@@ -850,21 +848,17 @@ private theorem prismSimplexFacet_of_mem {m : ℕ} (q : Quotient (plShiftSetoid 
   dite_eq_left h
 
 /-- At a vertex `v` other than `j` and `j + 1`, `prismSimplexFacet` is a class `prismSimplex`
-over a face of `q`, at any face `W` of `q` opposite to `v` (for `v < j`) or `v - 1`, and at any
-index of value `j - 1` (for `v < j`) or `j`. -/
+over a face of `q`, at any face `W` of `q` opposite to `Fin.predAbove j v`, and at any index of
+the value of `staircaseFacetIdx j v`. -/
 private theorem prismSimplexFacet_of_not_mem {m : ℕ} (q : Quotient (plShiftSetoid E (m + 1)))
     (j : Fin (m + 2)) {v : Fin (m + 3)} (h : ¬(v = j.castSucc ∨ v = j.succ))
-    {W : (simplex.{0} (m + 1)).Idx} {w : Fin (m + 2)} (hW : W.val = Finset.univ.erase ⟨w⟩)
-    (hw : (w : ℕ) = if (v : ℕ) < j then (v : ℕ) else (v : ℕ) - 1)
-    (b : Fin (W.val.card - 1 + 1)) (hb : (b : ℕ) = if (v : ℕ) < j then (j : ℕ) - 1 else j) :
+    {W : (simplex.{0} (m + 1)).Idx} (hW : W.val = Finset.univ.erase ⟨j.predAbove v⟩)
+    (b : Fin (W.val.card - 1 + 1)) (hb : (b : ℕ) = staircaseFacetIdx j v h) :
     prismSimplexFacet hE q j v = ⟨⟨_⟩, prismSimplex hE ⟨⟨_⟩, plShiftFace q W⟩ b⟩ := by
   rw [prismSimplexFacet, dite_eq_right h]
-  obtain rfl : W = simplexFacet w := Subtype.ext (hW.trans (coe_simplexFacet w).symm)
-  refine sigma_mk_prismSimplex_congr hE ?_ _ _ ?_
-  · exact congrArg (fun w : Fin (m + 2) =>
-      (⟨⟨_⟩, plShiftFace q (simplexFacet w)⟩ : (simplicialPL hE).base.ι))
-      (Fin.ext (by exact hw.symm))
-  · exact hb.symm
+  obtain rfl : W = simplexFacet (j.predAbove v) :=
+    Subtype.ext (hW.trans (coe_simplexFacet _).symm)
+  exact sigma_mk_prismSimplex_congr hE rfl _ _ (by rw [hb, Fin.val_cast])
 
 /-- The dimension of `prismSimplexFacet` is that of the facets of the standard
 `(m + 2)`-simplex. -/
@@ -876,6 +870,7 @@ private theorem prismSimplexFacet_fst {m : ℕ} (q : Quotient (plShiftSetoid E (
   · rw [dite_eq_left h]
   · rw [dite_eq_right h]
     exact congrArg (· + 1) (card_simplexFacet_sub_one _)
+
 /-- The first property of `prismSimplex` at the facets opposite to `j` and `j + 1`, for a class
 `c'` at the face `V` opposite to `v` of the standard `(n + 1)`-simplex that is
 `prismFace hE (n, q) v` as a pair with its dimension. -/
@@ -917,19 +912,14 @@ private theorem mk_out_eq_singularFace_of_sigma_mk_eq {m : ℕ}
   by_cases hv : v = j.castSucc ∨ v = j.succ
   · exact mk_out_eq_singularFace_of_sigma_mk_eq_prismFace hE q j v hv rfl c'
       (hc'.trans (prismSimplexFacet_of_mem hE q j hv)) y
-  · have hvj : (v : ℕ) ≠ j := fun h => hv (.inl (Fin.ext h))
-    have hvj' : (v : ℕ) ≠ j + 1 := fun h => hv (.inr (Fin.ext h))
-    let w : Fin (m + 2) := ⟨if (v : ℕ) < j then v else v - 1, by
-      have := v.isLt; split_ifs <;> omega⟩
-    let b : Fin ((simplexFacet w).val.card - 1 + 1) :=
-      ⟨if (v : ℕ) < j then (j : ℕ) - 1 else j, by
-        rw [card_simplexFacet_sub_one]; have := j.isLt; have := v.isLt
-        split_ifs <;> omega⟩
-    have h := hc'.trans (prismSimplexFacet_of_not_mem hE q j hv (coe_simplexFacet w) rfl b rfl)
-    have hd : (simplexFacet v).val.card - 1 = (simplexFacet w).val.card - 1 + 1 := by
+  · let b : Fin ((simplexFacet (j.predAbove v)).val.card - 1 + 1) :=
+      Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one _).symm) (staircaseFacetIdx j v hv)
+    have hb : (b : ℕ) = staircaseFacetIdx j v hv := Fin.val_cast _ _
+    have h := hc'.trans (prismSimplexFacet_of_not_mem hE q j hv (coe_simplexFacet _) b hb)
+    have hd : (simplexFacet v).val.card - 1 = (simplexFacet (j.predAbove v)).val.card - 1 + 1 := by
       rw [card_simplexFacet_sub_one, card_simplexFacet_sub_one]
     rw [← out_eqToHom_of_sigma_mk_eq h hd y]
-    have := mk_out_eq_singularFace_staircaseSimplex q j v hvj hvj' w rfl b rfl _
+    have := mk_out_eq_singularFace_staircaseSimplex q j v hv _ rfl b hb _
       (ih _ (by rw [card_simplexFacet_sub_one]; omega) _ b).1
       (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one v)) y)
     simp only [eqToHom_eqToHom_apply, eqToHom_refl, CategoryTheory.id_apply] at this
@@ -972,6 +962,37 @@ private theorem sigma_mk_plShiftFace_prismSimplexFacet_eq_of_mem_of_mem {m : ℕ
   simp only [Fin.val_cast, Fin.val_predAbove]
   split_ifs at * <;> omega
 
+/-- The arithmetic of the vertices for
+`sigma_mk_plShiftFace_prismSimplexFacet_eq_of_mem_of_not_mem`, on the values: `v` is `j` or
+`j + 1` and `u` is neither, `u = Fin.succAbove v u'` and `v = Fin.succAbove u v'`. Then `v'` is
+`staircaseFacetIdx j u` or one more, `u'` is `Fin.predAbove j u`, and `v'` is
+`Fin.predAbove u' v`. -/
+private theorem prismSimplexFacet_arith_of_mem_of_not_mem {v u j u' v' : ℕ}
+    (h1 : (if u' < v then u' else u' + 1) = u) (h2 : (if v' < u then v' else v' + 1) = v)
+    (hv : v = j ∨ v = j + 1) (hu1 : u ≠ j) (hu2 : u ≠ j + 1) :
+    (v' = (if u < j then j - 1 else j) ∨ v' = (if u < j then j - 1 else j) + 1) ∧
+      u' = (if j < u then u - 1 else u) ∧ (if u' < v then v - 1 else v) = v' := by
+  split_ifs at * <;> omega
+
+/-- The arithmetic of the vertices for
+`sigma_mk_plShiftFace_prismSimplexFacet_eq_of_not_mem_of_not_mem`, on the values: `v` and `u` are
+neither `j` nor `j + 1`, `u = Fin.succAbove v u'` and `v = Fin.succAbove u v'`; `av`, `bv` and
+`iv` stand for `Fin.predAbove j v`, `staircaseFacetIdx j v` and `Fin.predAbove bv u'`, and `au`,
+`bu` and `iu` for the same with `u` and `v'`. Then `u'` is neither `bv` nor `bv + 1`, `v'` is
+neither `bu` nor `bu + 1`, `au = Fin.succAbove av iv`, `av = Fin.succAbove au iu`, and the indices
+`staircaseFacetIdx bv u'` and `staircaseFacetIdx bu v'` agree. -/
+private theorem prismSimplexFacet_arith_of_not_mem_of_not_mem {v u j u' v' av au bv bu iv iu : ℕ}
+    (h1 : (if u' < v then u' else u' + 1) = u) (h2 : (if v' < u then v' else v' + 1) = v)
+    (hv1 : v ≠ j) (hv2 : v ≠ j + 1) (hu1 : u ≠ j) (hu2 : u ≠ j + 1)
+    (hav : av = if j < v then v - 1 else v) (hau : au = if j < u then u - 1 else u)
+    (hbv : bv = if v < j then j - 1 else j) (hbu : bu = if u < j then j - 1 else j)
+    (hiv : iv = if bv < u' then u' - 1 else u') (hiu : iu = if bu < v' then v' - 1 else v') :
+    ¬(u' = bv ∨ u' = bv + 1) ∧ ¬(v' = bu ∨ v' = bu + 1) ∧
+      (if iv < av then iv else iv + 1) = au ∧ (if iu < au then iu else iu + 1) = av ∧
+      (if u' < bv then bv - 1 else bv) = (if v' < bu then bu - 1 else bu) := by
+  subst hav hau hbv hbu hiv hiu
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> split_ifs at h1 h2 ⊢ <;> omega
+
 /-- The hypothesis of `CircleMFSet.exists_plShiftFace_stdSimplexFacet_eq` for the facets
 `prismSimplexFacet` opposite to `v` and to `u`, at the common face, when `v` is `j` or `j + 1`
 and `u` is not. -/
@@ -997,39 +1018,36 @@ private theorem sigma_mk_plShiftFace_prismSimplexFacet_eq_of_mem_of_not_mem {m :
       ⟨⟨_⟩, plShiftFace cu Wu⟩ := by
   have h1 := congrArg Fin.val hu'
   have h2 := congrArg Fin.val hv'
-  have hvu : (v : ℕ) ≠ u := fun h => Fin.succAbove_ne v u' (hu'.trans (Fin.ext h).symm)
+  simp only [Fin.val_succAbove] at h1 h2
   have hu1 : (u : ℕ) ≠ j := fun h => hu (.inl (Fin.ext h))
   have hu2 : (u : ℕ) ≠ j + 1 := fun h => hu (.inr (Fin.ext h))
-  simp only [Fin.val_succAbove] at h1 h2
   have hv0 : (v : ℕ) = j ∨ (v : ℕ) = j + 1 := by
     rcases hv with rfl | rfl <;> simp
+  obtain ⟨hv'b, hu'w, hvv'⟩ := prismSimplexFacet_arith_of_mem_of_not_mem h1 h2 hv0 hu1 hu2
   -- The facet opposite to `u` is the staircase simplex at `b` over the face of `q` opposite to
-  -- `w`.
-  let w : Fin (m + 2) := ⟨if (u : ℕ) < j then u else u - 1, by
-    have := u.isLt; split_ifs <;> omega⟩
-  let b : Fin ((simplexFacet w).val.card - 1 + 1) :=
-    ⟨if (u : ℕ) < j then (j : ℕ) - 1 else j, by
-      rw [card_simplexFacet_sub_one]; have := j.isLt; have := u.isLt
-      split_ifs <;> omega⟩
-  have hk : (simplexFacet w).val.card - 1 < m + 1 := by rw [card_simplexFacet_sub_one]; omega
-  let v'' : Fin ((simplexFacet w).val.card - 1 + 2) := ⟨v', by
-    rw [card_simplexFacet_sub_one]; exact v'.isLt⟩
+  -- `Fin.predAbove j u`, which is `u'`; there `v` is the vertex `v''`, one of `b` and `b + 1`.
+  let b : Fin ((simplexFacet (j.predAbove u)).val.card - 1 + 1) :=
+    Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one _).symm) (staircaseFacetIdx j u hu)
+  have hk : (simplexFacet (j.predAbove u)).val.card - 1 < m + 1 := by
+    rw [card_simplexFacet_sub_one]; omega
+  let v'' : Fin ((simplexFacet (j.predAbove u)).val.card - 1 + 2) :=
+    Fin.cast (congrArg (· + 2) (card_simplexFacet_sub_one _).symm) v'
   have hv'' : v'' = b.castSucc ∨ v'' = b.succ := by
-    clear hv hcv hcu
-    simp only [v'', b, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
-    split_ifs at h1 h2 ⊢ <;> omega
-  have huw : u' = w := Fin.ext (by simp only [w]; split_ifs at h1 h2 ⊢ <;> omega)
+    simp only [v'', b, Fin.ext_iff, Fin.val_cast, Fin.val_castSucc, Fin.val_succ,
+      staircaseFacetIdx_val]
+    exact hv'b
+  have huw : u' = j.predAbove u := Fin.ext (by rw [Fin.val_predAbove]; exact hu'w)
   refine ((sigma_mk_plShiftFace_eq_of_sigma_mk_eq (hcv.trans (prismSimplexFacet_of_mem hE q j hv))
     hWv (coe_simplexFacet u') hwv).trans (sigma_mk_plShiftFace_prismFace hE q v u')).trans
     (Eq.trans ?_ ((sigma_mk_plShiftFace_eq_of_sigma_mk_eq
-      (hcu.trans (prismSimplexFacet_of_not_mem hE q j hu (coe_simplexFacet w) rfl b rfl))
-      hWu (coe_simplexFacet v'') hwu).trans
+      (hcu.trans (prismSimplexFacet_of_not_mem hE q j hu (coe_simplexFacet _) b
+        (Fin.val_cast _ _)))
+      hWu (coe_simplexFacet v'') (hwu.trans (Fin.val_cast _ _).symm)).trans
       ((ih _ hk _ b).2.1 _ v'' (coe_simplexFacet v'') hv'')).symm)
-  clear_value w
-  subst huw
-  refine sigma_mk_prismFace_congr hE (i := ⟨⟨_⟩, plShiftFace q (simplexFacet u')⟩) rfl _ _ ?_
-  simp only [Fin.val_cast, Fin.val_predAbove, v'']
-  split_ifs at h1 h2 ⊢ <;> omega
+  refine sigma_mk_prismFace_congr hE (congrArg (fun w : Fin (m + 2) =>
+    (⟨⟨_⟩, plShiftFace q (simplexFacet w)⟩ : (simplicialPL hE).base.ι)) huw) _ _ ?_
+  rw [Fin.val_cast, Fin.val_predAbove, hvv']
+  exact (Fin.val_cast _ _).symm
 
 /-- The hypothesis of `CircleMFSet.exists_plShiftFace_stdSimplexFacet_eq` for the facets
 `prismSimplexFacet` opposite to `v` and to `u`, at the common face, when neither `v` nor `u` is
@@ -1057,62 +1075,45 @@ private theorem sigma_mk_plShiftFace_prismSimplexFacet_eq_of_not_mem_of_not_mem 
       ⟨⟨_⟩, plShiftFace cu Wu⟩ := by
   have h1 := congrArg Fin.val hu'
   have h2 := congrArg Fin.val hv'
-  have hvu : (v : ℕ) ≠ u := fun h => Fin.succAbove_ne v u' (hu'.trans (Fin.ext h).symm)
+  simp only [Fin.val_succAbove] at h1 h2
   have hv1 : (v : ℕ) ≠ j := fun h => hv (.inl (Fin.ext h))
   have hv2 : (v : ℕ) ≠ j + 1 := fun h => hv (.inr (Fin.ext h))
   have hu1 : (u : ℕ) ≠ j := fun h => hu (.inl (Fin.ext h))
   have hu2 : (u : ℕ) ≠ j + 1 := fun h => hu (.inr (Fin.ext h))
-  simp only [Fin.val_succAbove] at h1 h2
+  have hvu : (v : ℕ) ≠ u := fun h => Fin.succAbove_ne v u' (hu'.trans (Fin.ext h).symm)
   -- Two vertices other than `j` and `j + 1` need a base of dimension two at least.
   obtain _ | m := m
   · have := v.isLt; have := u.isLt; have := j.isLt; omega
-  -- The facets opposite to `v` and `u` are staircase simplices over faces of `q`.
-  let av : Fin (m + 3) := ⟨if (v : ℕ) < j then v else v - 1, by
-    have := v.isLt; split_ifs <;> omega⟩
-  let au : Fin (m + 3) := ⟨if (u : ℕ) < j then u else u - 1, by
-    have := u.isLt; split_ifs <;> omega⟩
-  let bv : Fin ((simplexFacet av).val.card - 1 + 1) :=
-    ⟨if (v : ℕ) < j then (j : ℕ) - 1 else j, by
-      rw [card_simplexFacet_sub_one]; have := j.isLt; have := v.isLt
-      split_ifs <;> omega⟩
-  let bu : Fin ((simplexFacet au).val.card - 1 + 1) :=
-    ⟨if (u : ℕ) < j then (j : ℕ) - 1 else j, by
-      rw [card_simplexFacet_sub_one]; have := j.isLt; have := u.isLt
-      split_ifs <;> omega⟩
-  have hkv : (simplexFacet av).val.card - 1 < m + 2 := by rw [card_simplexFacet_sub_one]; omega
-  have hku : (simplexFacet au).val.card - 1 < m + 2 := by rw [card_simplexFacet_sub_one]; omega
-  -- The vertices `u` and `v` in the facets opposite to `v` and `u`.
-  let u'' : Fin ((simplexFacet av).val.card - 1 + 2) := ⟨u', by
-    rw [card_simplexFacet_sub_one]; exact u'.isLt⟩
-  let v'' : Fin ((simplexFacet au).val.card - 1 + 2) := ⟨v', by
-    rw [card_simplexFacet_sub_one]; exact v'.isLt⟩
-  have hu''1 : u'' ≠ bv.castSucc := by
-    simp only [u'', bv, ne_eq, Fin.ext_iff, Fin.val_castSucc]
-    clear * - h1 h2 hv1 hv2 hu1 hu2
-    split_ifs at h1 h2 ⊢ <;> omega
-  have hu''2 : u'' ≠ bv.succ := by
-    simp only [u'', bv, ne_eq, Fin.ext_iff, Fin.val_succ]
-    clear * - h1 h2 hv1 hv2 hu1 hu2
-    split_ifs at h1 h2 ⊢ <;> omega
-  have hv''1 : v'' ≠ bu.castSucc := by
-    simp only [v'', bu, ne_eq, Fin.ext_iff, Fin.val_castSucc]
-    clear * - h1 h2 hv1 hv2 hu1 hu2
-    split_ifs at h1 h2 ⊢ <;> omega
-  have hv''2 : v'' ≠ bu.succ := by
-    simp only [v'', bu, ne_eq, Fin.ext_iff, Fin.val_succ]
-    clear * - h1 h2 hv1 hv2 hu1 hu2
-    split_ifs at h1 h2 ⊢ <;> omega
-  -- The vertices of the faces of `q` opposite to `av` and `au` that the common face omits.
-  let iv : Fin (m + 2) := ⟨if (u' : ℕ) < bv then u' else u' - 1, by
-    have := u'.isLt; split_ifs <;> omega⟩
-  let iu : Fin (m + 2) := ⟨if (v' : ℕ) < bu then v' else v' - 1, by
-    have := v'.isLt; split_ifs <;> omega⟩
+  have A := prismSimplexFacet_arith_of_not_mem_of_not_mem h1 h2 hv1 hv2 hu1 hu2 rfl rfl rfl rfl
+    rfl rfl
+  -- The facets opposite to `v` and `u` are the staircase simplices at `bv` and `bu` over the
+  -- faces of `q` opposite to `Fin.predAbove j v` and `Fin.predAbove j u`.
+  let bv : Fin ((simplexFacet (j.predAbove v)).val.card - 1 + 1) :=
+    Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one _).symm) (staircaseFacetIdx j v hv)
+  let bu : Fin ((simplexFacet (j.predAbove u)).val.card - 1 + 1) :=
+    Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one _).symm) (staircaseFacetIdx j u hu)
+  have hkv : (simplexFacet (j.predAbove v)).val.card - 1 < m + 2 := by
+    rw [card_simplexFacet_sub_one]; omega
+  have hku : (simplexFacet (j.predAbove u)).val.card - 1 < m + 2 := by
+    rw [card_simplexFacet_sub_one]; omega
+  -- The vertices `u` and `v` in the facets opposite to `v` and `u`, and the vertices of the faces
+  -- of `q` that the common face of these facets omits.
+  let u'' : Fin ((simplexFacet (j.predAbove v)).val.card - 1 + 2) :=
+    Fin.cast (congrArg (· + 2) (card_simplexFacet_sub_one _).symm) u'
+  let v'' : Fin ((simplexFacet (j.predAbove u)).val.card - 1 + 2) :=
+    Fin.cast (congrArg (· + 2) (card_simplexFacet_sub_one _).symm) v'
+  have hu'' : ¬(u'' = bv.castSucc ∨ u'' = bv.succ) := by
+    simp only [u'', bv, Fin.ext_iff, Fin.val_cast, Fin.val_castSucc, Fin.val_succ,
+      staircaseFacetIdx_val]
+    exact A.1
+  have hv'' : ¬(v'' = bu.castSucc ∨ v'' = bu.succ) := by
+    simp only [v'', bu, Fin.ext_iff, Fin.val_cast, Fin.val_castSucc, Fin.val_succ,
+      staircaseFacetIdx_val]
+    exact A.2.1
   obtain ⟨Wv', hWv't, hWv'⟩ := exists_ne_top_coe_eq_erase
-    (by rw [card_simplexFacet_sub_one]; omega)
-    (Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one av).symm) iv)
+    (by rw [card_simplexFacet_sub_one]; omega) (bv.predAbove u'')
   obtain ⟨Wu', hWu't, hWu'⟩ := exists_ne_top_coe_eq_erase
-    (by rw [card_simplexFacet_sub_one]; omega)
-    (Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one au).symm) iu)
+    (by rw [card_simplexFacet_sub_one]; omega) (bu.predAbove v'')
   have hcardv : Wv'.val.card - 1 = m := by
     rw [hWv', Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_ulift,
       Fintype.card_fin, card_simplexFacet_sub_one]
@@ -1121,41 +1122,38 @@ private theorem sigma_mk_plShiftFace_prismSimplexFacet_eq_of_not_mem_of_not_mem 
     rw [hWu', Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_ulift,
       Fintype.card_fin, card_simplexFacet_sub_one]
     omega
-  let bv' : Fin (Wv'.val.card - 1 + 1) := ⟨if (u' : ℕ) < bv then (bv : ℕ) - 1 else bv, by
-    rw [hcardv]; have hjl := j.isLt; have hvl := v.isLt; have hul := u'.isLt
-    simp only [u'', bv, ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] at hu''1 hu''2 ⊢
-    clear * - hu''1 hu''2 hjl hvl hul hv1 hv2
-    split_ifs at hu''1 hu''2 ⊢ <;> omega⟩
-  let bu' : Fin (Wu'.val.card - 1 + 1) := ⟨if (v' : ℕ) < bu then (bu : ℕ) - 1 else bu, by
-    rw [hcardu]; have hjl := j.isLt; have hul := u.isLt; have hvl := v'.isLt
-    simp only [v'', bu, ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ] at hv''1 hv''2 ⊢
-    clear * - hv''1 hv''2 hjl hvl hul hu1 hu2
-    split_ifs at hv''1 hv''2 ⊢ <;> omega⟩
+  let bv' : Fin (Wv'.val.card - 1 + 1) :=
+    Fin.cast (by rw [hcardv, card_simplexFacet_sub_one]) (staircaseFacetIdx bv u'' hu'')
+  let bu' : Fin (Wu'.val.card - 1 + 1) :=
+    Fin.cast (by rw [hcardu, card_simplexFacet_sub_one]) (staircaseFacetIdx bu v'' hv'')
   refine ((sigma_mk_plShiftFace_eq_of_sigma_mk_eq
-      (hcv.trans (prismSimplexFacet_of_not_mem hE q j hv (coe_simplexFacet av) rfl bv rfl))
-      hWv (coe_simplexFacet u'') hwv).trans
-      ((ih _ hkv _ bv).2.2 _ u'' (coe_simplexFacet u'') hu''1 hu''2 Wv' hWv't _ hWv' rfl bv'
-        rfl)).trans
+      (hcv.trans (prismSimplexFacet_of_not_mem hE q j hv (coe_simplexFacet _) bv
+        (Fin.val_cast _ _)))
+      hWv (coe_simplexFacet u'') (hwv.trans (Fin.val_cast _ _).symm)).trans
+      ((ih _ hkv _ bv).2.2 _ u'' (coe_simplexFacet u'') hu'' Wv' hWv't hWv' bv'
+        (Fin.val_cast _ _))).trans
     (Eq.trans ?_ ((sigma_mk_plShiftFace_eq_of_sigma_mk_eq
-      (hcu.trans (prismSimplexFacet_of_not_mem hE q j hu (coe_simplexFacet au) rfl bu rfl))
-      hWu (coe_simplexFacet v'') hwu).trans
-      ((ih _ hku _ bu).2.2 _ v'' (coe_simplexFacet v'') hv''1 hv''2 Wu' hWu't _ hWu' rfl bu'
-        rfl)).symm)
+      (hcu.trans (prismSimplexFacet_of_not_mem hE q j hu (coe_simplexFacet _) bu
+        (Fin.val_cast _ _)))
+      hWu (coe_simplexFacet v'') (hwu.trans (Fin.val_cast _ _).symm)).trans
+      ((ih _ hku _ bu).2.2 _ v'' (coe_simplexFacet v'') hv'' Wu' hWu't hWu' bu'
+        (Fin.val_cast _ _))).symm)
+  -- Both are classes `prismSimplex` over the face of `q` opposite to two vertices.
   refine sigma_mk_prismSimplex_congr hE
-    (sigma_mk_plShiftFace_plShiftFace_simplexFacet_eq_of_succAbove_eq q (b := iv) (b' := iu) ?_ ?_
-      hWv' hWu')
+    (sigma_mk_plShiftFace_plShiftFace_simplexFacet_eq_of_succAbove_eq q
+      (b := Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one _)) (bv.predAbove u''))
+      (b' := Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one _)) (bu.predAbove v''))
+      ?_ ?_ (by rw [hWv', Fin.cast_cast, Fin.cast_eq_self])
+      (by rw [hWu', Fin.cast_cast, Fin.cast_eq_self]))
     _ _ ?_
   · refine Fin.ext ?_
-    simp only [Fin.val_succAbove, av, au, iv, bv]
-    clear * - h1 h2 hv1 hv2 hu1 hu2
-    split_ifs at h1 h2 ⊢ <;> omega
+    simp only [Fin.val_succAbove, Fin.val_cast, Fin.val_predAbove, bv, u'', staircaseFacetIdx_val]
+    exact A.2.2.1
   · refine Fin.ext ?_
-    simp only [Fin.val_succAbove, av, au, iu, bu]
-    clear * - h1 h2 hv1 hv2 hu1 hu2
-    split_ifs at h1 h2 ⊢ <;> omega
-  · simp only [bv', bu', bv, bu]
-    clear * - h1 h2 hv1 hv2 hu1 hu2
-    split_ifs at h1 h2 ⊢ <;> omega
+    simp only [Fin.val_succAbove, Fin.val_cast, Fin.val_predAbove, bu, v'', staircaseFacetIdx_val]
+    exact A.2.2.2.1
+  · simp only [bv', bu', bv, bu, u'', v'', Fin.val_cast, staircaseFacetIdx_val]
+    exact A.2.2.2.2
 
 /-- The hypothesis of `CircleMFSet.exists_plShiftFace_stdSimplexFacet_eq` for the classes
 `prismSimplexFacet` on the facets: the classes at the facets opposite to `v` and `u` of the
@@ -1180,17 +1178,10 @@ private theorem sigma_mk_plShiftFace_prismSimplexFacet_eq {m : ℕ}
   obtain rfl : Vv = simplexFacet v := Subtype.ext (hVv.trans (coe_simplexFacet v).symm)
   obtain rfl : Vu = simplexFacet u := Subtype.ext (hVu.trans (coe_simplexFacet u).symm)
   -- The vertex `u` is the vertex `u'` of the facet opposite to `v`, and `v` the vertex `v'` of
-  -- the facet opposite to `u`.
-  obtain ⟨u', hu'⟩ := Fin.exists_succAbove_eq hvu.symm
-  obtain ⟨v', hv'⟩ := Fin.exists_succAbove_eq hvu
-  have hVvu : V.val = (Finset.univ.erase ⟨v⟩).erase ⟨u⟩ :=
-    coe_eq_erase_erase_of_le_stdSimplexFacet (fun h => hvu (congrArg ULift.down h))
-      (by rwa [simplexFacet_def] at hv) (by rwa [simplexFacet_def] at hu)
-      (by rw [hV]; simp)
-  have hWv := coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq v u' ⟨V, hv⟩
-    (hVvu.trans (by rw [hu']))
-  have hWu := coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq u v' ⟨V, hu⟩
-    (hVvu.trans ((Finset.erase_right_comm).trans (by rw [hv'])))
+  -- the facet opposite to `u`; the images of `V` in these facets are the faces opposite to `u'`
+  -- and to `v'` there.
+  obtain ⟨u', v', hu', hv', hWv, hWu⟩ :=
+    exists_coe_simplexFaceIso_simplexFacet_idxIso_apply_eq hvu V hv hu hV
   by_cases hvm : v = j.castSucc ∨ v = j.succ <;> by_cases hum : u = j.castSucc ∨ u = j.succ
   · exact sigma_mk_plShiftFace_prismSimplexFacet_eq_of_mem_of_mem hE q j hvm hum hu' hv' hcv hcu
       hWv rfl hWu rfl
@@ -1232,10 +1223,10 @@ private theorem exists_isPrismSimplex_succ {m : ℕ} (q : Quotient (plShiftSetoi
     obtain rfl : V = stdSimplexFacet ⟨v⟩ := Subtype.ext (hVv.trans (coe_stdSimplexFacet _).symm)
     rw [hG ⟨v⟩]
     exact (hc ⟨v⟩).trans (prismSimplexFacet_of_mem hE q j hv)
-  · intro V v hVv hv hv' W hW w hWw hw b hb
+  · intro V v hVv hv W _ hWw b hb
     obtain rfl : V = stdSimplexFacet ⟨v⟩ := Subtype.ext (hVv.trans (coe_stdSimplexFacet _).symm)
     rw [hG ⟨v⟩]
-    exact (hc ⟨v⟩).trans (prismSimplexFacet_of_not_mem hE q j (by tauto) hWw hw b hb)
+    exact (hc ⟨v⟩).trans (prismSimplexFacet_of_not_mem hE q j hv hWw b hb)
 
 /-- The construction of `prismSimplex` in dimension `0`: the faces of the staircase simplex are
 the two classes `prismFace` at its ends, and there are no faces of codimension two. -/
@@ -1256,7 +1247,7 @@ private theorem exists_isPrismSimplex_zero (q : Quotient (plShiftSetoid E 0)) (j
     (fun v y => mk_out_eq_singularFace_of_sigma_mk_eq_prismFace hE q j v.down (hv v.down)
       (simplexFacet_def v.down).symm _ (hc v) y)
     (fun _ _ _ V _ _ hV => absurd hV V.prop.card_pos.ne')
-  refine ⟨Quotient.mk _ G, fun x => ?_, ?_, fun _ v _ h h' => absurd (hv v) (by tauto)⟩
+  refine ⟨Quotient.mk _ G, fun x => ?_, ?_, fun _ v _ h => absurd (hv v) h⟩
   · rw [mk_apply_eq_of_plShiftSetoid_mk_eq_mk (Quotient.out_eq _) x, hGf x,
       ContinuousMap.comp_apply, orbitRel.Quotient.mkContinuousMap_apply]
     rfl
@@ -1320,11 +1311,12 @@ theorem faceIdx_prismSimplex_simplexFacet_castSucc_of_lt {k : ℕ}
         (Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one i).symm)
           (j.pred (Fin.ne_zero_of_lt h)))⟩ := by
   have hij : (i : ℕ) < j := h
-  refine (isPrismSimplex_prismSimplex hE (k + 1) q j).2.2 _ _ (coe_simplexFacet _)
-    (fun h' => by simp [Fin.ext_iff] at h'; omega) (fun h' => by simp [Fin.ext_iff] at h'; omega)
-    _ (by rw [simplexFacet_def]; exact stdSimplexFacet_ne_top _) i (coe_simplexFacet i) ?_ _ ?_
-  · simp [hij]
-  · simp [hij]
+  have hv : ¬(i.castSucc = j.castSucc ∨ i.castSucc = j.succ) := by
+    simp only [Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
+    omega
+  refine (isPrismSimplex_prismSimplex hE (k + 1) q j).2.2 _ _ (coe_simplexFacet _) hv _
+    (simplexFacet_ne_top _) (by rw [coe_simplexFacet, Fin.predAbove_castSucc_of_le _ _ h.le]) _ ?_
+  rw [Fin.val_cast, Fin.val_pred, staircaseFacetIdx_val, Fin.val_castSucc, ite_eq_left hij]
 
 /-- **The faces of `prismSimplex` above `j + 1`.** For an index `(k + 1, q)` of
 `CircleMFSet.simplicialPL hE` and vertices `j < i`, the face opposite to `i + 1` of the class of
@@ -1339,11 +1331,12 @@ theorem faceIdx_prismSimplex_castSucc_simplexFacet_succ_of_castSucc_lt {k : ℕ}
       ⟨⟨_⟩, prismSimplex hE ⟨⟨(simplexFacet i).val.card - 1⟩, plShiftFace q (simplexFacet i)⟩
         (Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one i).symm) j)⟩ := by
   have hij : (j : ℕ) < i := h
-  refine (isPrismSimplex_prismSimplex hE (k + 1) q j.castSucc).2.2 _ _ (coe_simplexFacet _)
-    (fun h' => by simp [Fin.ext_iff] at h'; omega) (fun h' => by simp [Fin.ext_iff] at h'; omega)
-    _ (by rw [simplexFacet_def]; exact stdSimplexFacet_ne_top _) i (coe_simplexFacet i) ?_ _ ?_
-  · simp; omega
-  · simp; omega
+  have hv : ¬(i.succ = j.castSucc.castSucc ∨ i.succ = j.castSucc.succ) := by
+    simp only [Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
+    omega
+  refine (isPrismSimplex_prismSimplex hE (k + 1) q j.castSucc).2.2 _ _ (coe_simplexFacet _) hv _
+    (simplexFacet_ne_top _) (by rw [coe_simplexFacet, Fin.predAbove_succ_of_le _ _ h.le]) _ ?_
+  rw [Fin.val_cast, staircaseFacetIdx_val, Fin.val_succ, Fin.val_castSucc, ite_eq_right (by omega)]
 
 end StaircaseSimplex
 
