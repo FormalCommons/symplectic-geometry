@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.LinearAlgebra.Pi
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
@@ -269,18 +270,6 @@ theorem ImplicitAtlas.toCore_relabel {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T a
 namespace ImplicitAtlasWithBoundary
 
 variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-
-/-- Two implicit atlases with boundary are equal when they have the same core and the same
-boundaries. -/
-@[ext]
-theorem ext {𝒜₁ 𝒜₂ : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
-    (h : 𝒜₁.toCore = 𝒜₂.toCore) (hb : ∀ I, 𝒜₁.boundary I = 𝒜₂.boundary I) : 𝒜₁ = 𝒜₂ := by
-  obtain ⟨C₁, b₁⟩ := 𝒜₁
-  obtain ⟨C₂, b₂⟩ := 𝒜₂
-  dsimp only at h hb
-  subst h
-  obtain rfl := funext hb
-  rfl
 
 /-- The **relabelling** of an implicit atlas with boundary along an embedding `f : A' ↪ A` of
 index types, when the regular footprints `V_(f I)` cover `X`: the relabelled core

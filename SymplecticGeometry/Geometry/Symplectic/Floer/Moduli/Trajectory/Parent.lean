@@ -452,11 +452,7 @@ theorem mem_marking_specialPoints_iff {v : {v // v ∉ range D.cylinders}} {z : 
         ∃ w, D.parent w = some v ∧ z = D.flagPointToward v.val w.val := by
   refine ⟨fun hz ↦ ?_, ?_⟩
   · rcases Marking.mem_specialPoints_iff.1 hz with hz | ⟨i, hi⟩
-    · rw [flagPointSet_eq_range] at hz
-      obtain ⟨e, he⟩ := hz
-      have hs : (serreGraph D.data).src e = v.val :=
-        (serreGraph_src e).trans (congrArg Sigma.fst he)
-      have hz : (flagPoint D.data e).2 = z := congrArg Sigma.snd he
+    · obtain ⟨e, hs, hz⟩ := mk_mem_flagPointSet_iff.1 hz
       rcases eq_parentDart_or_exists_parentDart_eq_rev (hs ▸ v.property) with h | ⟨w, hw⟩
       · refine .inl ?_
         rw [← hz, h]

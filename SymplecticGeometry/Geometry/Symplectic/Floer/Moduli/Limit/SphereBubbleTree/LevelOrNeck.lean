@@ -15,7 +15,7 @@ component's limit, with trees of levels `SA z` hanging from its root at the poin
 affine chart, and trees `SB z` hanging from it at points of the chart at `∞`, embedded by maps
 `fA z` and `fB z` of their levels, as `Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`
 (`Graft.lean`) gives them. Let `p` be one function on the levels of `T` that takes the centres
-of the levels of these trees, as `Trajectory.SphereBubbleTreeLimit.exists_centre_sumElim_sigma`
+of the levels of these trees, as `BubbleLevelTree.exists_centre_sumElim_sigma`
 (`Centre.lean`) gives it.
 
 A point `y n` of the Riemann sphere, the point of a child of the sphere component, is read at the

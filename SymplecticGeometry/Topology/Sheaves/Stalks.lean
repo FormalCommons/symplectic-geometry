@@ -146,7 +146,9 @@ restriction to `U ⊓ V`, the proof follows.
   forgetful functor preserves limits and filtered colimits and reflects isomorphisms, two
   morphisms that agree on every stalk are equal, and
   `TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map`: two morphisms into a pushforward are
-  equal if they agree on the stalks at the points of the range of the map, and
+  equal if they agree on the stalks at the points of the range of the map,
+  `TopCat.Sheaf.hom_ext_pushforward_of_pullback_map`: or if their pullbacks along a map whose
+  range contains that range are equal, and
   `TopCat.Sheaf.comp_eq_zero_of_isZero_stalk`: a composite `f ≫ g` is zero when at every point
   the stalk of the source of `f` or of the target of `g` is zero.
 * `TopCat.Sheaf.jointlyFaithful_pullback`, `TopCat.Sheaf.jointlyReflectIsomorphisms_pullback`:
@@ -907,6 +909,21 @@ theorem hom_ext_pushforward_of_stalkFunctor_map {f : X ⟶ Y} {F : Y.Sheaf A} {G
     (hom_ext_of_stalkFunctor_map fun x ↦ ?_)
   rw [stalkFunctor_map_homEquiv_symm_eq_stalkPushforward,
     stalkFunctor_map_homEquiv_symm_eq_stalkPushforward, h]
+
+include FA CA in
+/-- Two morphisms of sheaves `F ⟶ f_* G` into the pushforward along a continuous map `f : X ⟶ Y`,
+with values in a concrete category as in `hom_ext_of_stalkFunctor_map`, are equal if their
+pullbacks along a continuous map `j : Z ⟶ Y` whose range contains that of `f` are equal: at a
+point `f x = j z`, the map of each on the stalk at `f x` is that of its pullback on the stalk at
+`z`, up to `stalkPullbackIso`, so `hom_ext_pushforward_of_stalkFunctor_map` applies. -/
+theorem hom_ext_pushforward_of_pullback_map {Z : TopCat.{v}} {f : X ⟶ Y} (j : Z ⟶ Y)
+    (hj : Set.range f ⊆ Set.range j) {F : Y.Sheaf A} {G : X.Sheaf A}
+    {g₁ g₂ : F ⟶ (pushforward A f).obj G} (h : (pullback A j).map g₁ = (pullback A j).map g₂) :
+    g₁ = g₂ :=
+  hom_ext_pushforward_of_stalkFunctor_map fun x ↦ by
+    obtain ⟨z, hz⟩ := hj ⟨x, rfl⟩
+    rw [← hz, ← cancel_mono (stalkPullbackIso _ j _ z).hom, stalkPullbackIso_hom_naturality,
+      stalkPullbackIso_hom_naturality, h]
 
 include FA CA in
 /-- The pullbacks along a family of continuous maps `q i : Z i ⟶ X` whose ranges cover `X` are

@@ -168,7 +168,7 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
     rw [hy, addL_addLEquiv_symm]
     exact B.q.map_source hNsrc
   have hready : B.read y = negGradientFlow g hf N₀ (B.read (w n)) :=
-    B.read_eq_of_addL_eq_apply hNsrc (B.addL_addLEquiv_symm _)
+    B.read_addLEquiv_symm_q hNsrc
   have hsplit := B.addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add_comp_addL (v := s - N₀) hwq
     hNsrc (by rw [sub_add_cancel]; exact (hwn s hs).1)
   rw [sub_add_cancel] at hsplit
