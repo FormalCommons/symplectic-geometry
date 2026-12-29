@@ -94,7 +94,8 @@ the cylinder `r` of `y ν`, read through `hL ν`. The data are:
   cylinder of the level `lev (i a)`, at points that tend, after the shift, to `(s₀ a, t₀ a)`;
   read through Möbius maps `g ν a` that send `∞` to its node toward its parent, it converges to
   `L a` (`SphereBubbleTreeLimit` with gap `η a`), which does not bubble at `∞`, whose value at
-  `∞` is the limit of those of the components, and whose tree of spheres is `(S a, u a)`; the
+  `∞` is the limit of those of the components, and whose tree of spheres is `(S a, u a)`, in
+  which the children of `a` have their places (`SphereBubbleTreeLimit.IsChildPlacement`); the
   energies of the components attached at a point, with their descendants, tend to the total
   energies of their limits;
 * for each bubbling point `z ∈ Z i`, a tree `T i z` of spheres of the shifted cylinders at `z`,
@@ -147,8 +148,9 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   δS_pos : 0 < δS
   /-- The sphere components of the `y ν`: their forest, their numberings, their levels (a level
   `i` of `B` stands for the level `lev i` of the chains), their attachment limits, their limits
-  with threshold `δS` and their trees of spheres, the gaps `η' i` of the trees `T` below, and the
-  convergence of the energies of the components attached at a point. -/
+  with threshold `δS` and their trees of spheres, with the places of the children in them, the
+  gaps `η' i` of the trees `T` below, and the convergence of the energies of the components
+  attached at a point. -/
   spheres : Trajectory.SphereComponentLimits e δS y
     (fun ν i ↦ Fin.cast (congrArg (· + 1) (hL ν).symm) (lev i).1)
     (fun ν i ↦ c (lev i).1 (lev i).2 ν)
