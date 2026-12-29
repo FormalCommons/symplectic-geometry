@@ -10,7 +10,9 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import TauCeti.LinearAlgebra.Orientation.Basic
-import TauCeti.Dynamics.Flow.Stable
+import SymplecticGeometry.Dynamics.Flow.Stable
+import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
+import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
 
 /-!
 # Coorientations of the stable sets of a negative gradient flow
@@ -45,6 +47,11 @@ at each of its points. No assumption is made on `g` near `q`.
 
 ## Main results
 
+* `SymplecticGeometry.eventually_forall_negGradientFlow_mem_of_mem_stableSet`: the forward orbits
+  of the points of the stable set of `q` close to `q` stay in any given neighbourhood of `q`;
+* `SymplecticGeometry.exists_eventually_forall_le_negGradientFlow_mem_stableSliceChart_source`:
+  one flow time brings the orbits of all points of the stable set close to a given one into the
+  source of `stableSliceChart g hf hq`, where they then stay;
 * `SymplecticGeometry.stableCoorientation_self`: at `q`, the coorientation is the image of `o`
   under `SymplecticGeometry.unstableTangentEquivQuotientStable`;
 * `SymplecticGeometry.stableCoorientation_neg`: reversing `o` reverses the coorientation;
@@ -55,6 +62,13 @@ at each of its points. No assumption is made on `g` near `q`.
   from which the orbit of `z` stays in the source of `stableSliceChart g hf hq`.
 
 ## Implementation notes
+
+That orbits of the stable set starting near `q` stay near `q` is read off the energy barrier
+`SymplecticGeometry.IsGradientLike.exists_forall_mem_source_and_norm_centeredExtChartAt_le`,
+applied to `-f` and `-∇f` as in the proof of
+`SymplecticGeometry.exists_negGradientFlow_mem_iff_eq_add_localStableGraph`; a single time for
+the points near a given one then comes from continuity of the flow
+(`Flow.exists_eventually_forall_le_mem_of_eventually`).
 
 The comparison of readings rests on `Flow.det_mapQ_mfderiv_comp_inverse_pos`
 (`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`), for any jointly `C¹` flow and any
@@ -84,7 +98,7 @@ scalars; here the chart is any slice chart, and the readings at different times 
 
 public section
 
-open Bundle Set TauCeti TauCeti.Manifold
+open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -199,6 +213,57 @@ theorem exists_forall_le_negGradientFlow_mem_stableSliceChart_source {z : M}
     ∃ t, ∀ u, t ≤ u → negGradientFlow g hf u z ∈ (stableSliceChart g hf hq).source :=
   Filter.eventually_atTop.1 ((Flow.mem_stableSet.1 hz).eventually
     ((stableSliceChart g hf hq).open_source.mem_nhds (mem_stableSliceChart_source g hf hq)))
+
+variable {g hf} in
+/-- **Points of the stable set near `q` stay near `q`.** For every neighbourhood `U` of the
+nondegenerate critical point `q`, the forward orbit of every point of the stable set of `q` close
+enough to `q` stays in `U`. -/
+theorem eventually_forall_negGradientFlow_mem_of_mem_stableSet {U : Set M} (hU : U ∈ 𝓝 q) :
+    ∀ᶠ y in 𝓝 q, y ∈ Flow.stableSet (negGradientFlow g hf) q →
+      ∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ U := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- The energy barrier for `-∇f`, gradient-like for `-f`.
+  have hX : IsGradientLike (-f) (-mgradient 𝓘(ℝ, E) f) := by
+    simpa only [mgradient_neg'] using isGradientLike_mgradient g (-f)
+  have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f := hf.of_le (by norm_num)
+  obtain ⟨r₀, hr₀, -, hconf⟩ := hX.exists_forall_mem_source_and_norm_centeredExtChartAt_le
+    hf1.neg (contMDiff_neg_mgradient_one hf).continuous hq.neg.eventually_notMem_criticalPoints
+  set κ := centeredExtChartAt 𝓘(ℝ, E) q
+  -- A chart radius `r ≤ r₀` below which every point lies in `U`.
+  obtain ⟨η, hη, -, hηU⟩ := exists_ball_mapsTo_centeredExtChartAt_symm 𝓘(ℝ, E) q hU
+  set r := min (η / 2) r₀
+  have hr : 0 < r := lt_min (half_pos hη) hr₀
+  obtain ⟨ε, hε, hconf⟩ := hconf r ⟨hr, min_le_right _ _⟩
+  have hq₀ : q ∈ κ.source := mem_centeredExtChartAt_source 𝓘(ℝ, E) q
+  have hball : ∀ᶠ y in 𝓝 q, κ y ∈ ball (0 : E) (r / 2) :=
+    (κ.continuousAt hq₀).eventually (by
+      rw [centeredExtChartAt_self]
+      exact ball_mem_nhds _ (half_pos hr))
+  filter_upwards [κ.open_source.mem_nhds hq₀, hball,
+    hf1.continuous.continuousAt.eventually_lt continuousAt_const (lt_add_of_pos_right (f q) hε)]
+    with y hys hyr hyf hyS t ht
+  have h0 : negGradientFlow g hf 0 y = y := Flow.map_zero_apply _ _
+  obtain ⟨hts, htr⟩ := hconf (fun t ↦ negGradientFlow g hf t y)
+    (isMIntegralCurve_negGradientFlow g hf y) (Flow.mem_stableSet.1 hyS) (by rwa [h0])
+    (by rw [h0]; exact (mem_ball_zero_iff.1 hyr).le)
+    (by rw [h0]; simp only [Pi.neg_apply]; linarith) t ht
+  rw [← κ.left_inv hts]
+  exact hηU (mem_ball_zero_iff.2 (htr.trans_lt ((min_le_left _ _).trans_lt (half_lt_self hη))))
+
+variable {g hf} in
+/-- **One flow time brings the points of the stable set near a given one into the slice chart.**
+For a point `z₀` of the stable set of `q`, there is a time `s` such that the orbit of every point
+of the stable set close enough to `z₀` lies in the source of `stableSliceChart g hf hq` from time
+`s` on. This is the uniform version of
+`exists_forall_le_negGradientFlow_mem_stableSliceChart_source`. -/
+theorem exists_eventually_forall_le_negGradientFlow_mem_stableSliceChart_source {z₀ : M}
+    (hz₀ : z₀ ∈ Flow.stableSet (negGradientFlow g hf) q) :
+    ∃ s, ∀ᶠ z in 𝓝 z₀, z ∈ Flow.stableSet (negGradientFlow g hf) q →
+      ∀ u, s ≤ u → negGradientFlow g hf u z ∈ (stableSliceChart g hf hq).source :=
+  Flow.exists_eventually_forall_le_mem_of_eventually
+    (eventually_forall_negGradientFlow_mem_of_mem_stableSet hq
+      ((stableSliceChart g hf hq).open_source.mem_nhds (mem_stableSliceChart_source g hf hq)))
+    hz₀
 
 /-- The orientation of the normal space of the stable set of `q` at `z` read at time `s`: the
 orientation `stableSliceOrientation g hf hq o` of `E ⧸ stableSlice g hf hq`, pulled back along the
