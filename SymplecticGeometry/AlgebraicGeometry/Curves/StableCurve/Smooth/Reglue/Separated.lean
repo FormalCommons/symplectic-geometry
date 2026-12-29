@@ -1,0 +1,304 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
+
+/-!
+# Related points at a glued node, under separated branch coordinates
+
+Let `C` be a tree of spheres with invertible matrices `Z e` of Möbius coordinates at the branches
+`e` of its nodes. The branch coordinates are *separated* when, for any two distinct branches
+`e ≠ e₂` on one component, the flag point `Z e₂ *ᵥ ![0, 1]` of `e₂` lies outside the closed unit
+disc of the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`, or is its point at infinity: with
+`b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])`, this is `‖b 1‖ < ‖b 0‖`. This is the condition that
+`CurveChart.BranchCoordinates.flagPoint_notMem` (`StableMap/GluingChart.lean`) gives for the
+charts of the regluing, which ask that the closed disc of radius `2` in the coordinate of a branch
+contain no other flag point; on the unit disc it is weaker.
+
+Under this condition, for node positions and gluing parameters `(σ, τ)` near `(0, 0)`, two points
+`w` on `v` and `w'` on `v'` that are related by the plumbing at a glued node `e` from `v` to `v'`
+(`TreeCurve.RegluePlumbingRel`, `τ e.1 ≠ 0`) are at no node that stays, and one of them lies in
+the thick domain `TreeCurve.reglueThickDomain` of its component
+(`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`). The
+neighbourhood of `(0, 0)` does not depend on `e`, `w` or `w'`.
+
+The proof needs no compactness. Write `N = Z e * !![1, σ e; 0, 1]`, `a = adjugate N *ᵥ w`, and,
+for another branch `e₂` on `v`, `N₂ = Z e₂ * !![1, σ e₂; 0, 1]` and `P = adjugate N₂ * N`. Then
+`N.det • (adjugate N₂ *ᵥ w) = P *ᵥ a` (`Matrix.det_smul_adjugate_mulVec`), and at `σ = 0` the
+first row of `P` is `![b 1, -b 0]`. So for `σ` near `0` there is a margin `‖P 0 1‖ - ‖P 0 0‖`
+bounded below, and since `‖a 0‖ < ‖a 1‖` the first entry of `P *ᵥ a` has norm at least this
+margin times `‖a 1‖` (`Matrix.sub_mul_norm_le_norm_mulVec_zero`), while the second has norm at
+most `(‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖` (`Matrix.norm_mulVec_one_le`). For `τ` near `0` this gives the
+thick condition at `e₂`, and the first entry of `adjugate N₂ *ᵥ w` is nonzero, so `w` is not at
+the moved flag point of `e₂`. At `e` itself, `u * u' = τ e.1` for the coordinates `u` of `w` and
+`u'` of `w'` gives `‖τ e.1‖ ≤ ‖u‖ ^ 2` or `‖τ e.1‖ ≤ ‖u'‖ ^ 2`, the thick condition at `e` or at
+`e.rev` (`TreeCurve.thick_or_thick_of_regluePlumbingRel`).
+
+## Main results
+
+* `TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`:
+  under separated branch coordinates, near `(0, 0)`, two points related at a glued node are at
+  no node that stays, and one of them is in the thick domain.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.1.
+-/
+
+public section
+
+open Filter Topology Matrix TauCeti NodalGluing
+open scoped Matrix
+
+namespace Matrix
+
+variable {R : Type*}
+
+/-- For a `2 × 2` matrix `P` over a normed division ring and a vector `a` with `‖a 0‖ ≤ ‖a 1‖`,
+the first entry of `P *ᵥ a` has norm at least `(‖P 0 1‖ - ‖P 0 0‖) * ‖a 1‖`. -/
+theorem sub_mul_norm_le_norm_mulVec_zero [NormedDivisionRing R] (P : Matrix (Fin 2) (Fin 2) R)
+    {a : Fin 2 → R} (ha : ‖a 0‖ ≤ ‖a 1‖) :
+    (‖P 0 1‖ - ‖P 0 0‖) * ‖a 1‖ ≤ ‖(P *ᵥ a) 0‖ := by
+  have h : (P *ᵥ a) 0 = P 0 0 * a 0 + P 0 1 * a 1 := by
+    simp [mulVec, dotProduct, Fin.sum_univ_two]
+  have h₁ : ‖P 0 1 * a 1‖ ≤ ‖P 0 0 * a 0 + P 0 1 * a 1‖ + ‖P 0 0 * a 0‖ := by
+    simpa using norm_sub_le (P 0 0 * a 0 + P 0 1 * a 1) (P 0 0 * a 0)
+  have h₂ : ‖P 0 0‖ * ‖a 0‖ ≤ ‖P 0 0‖ * ‖a 1‖ := by gcongr
+  rw [h]
+  rw [norm_mul, norm_mul] at h₁
+  linarith
+
+/-- For a `2 × 2` matrix `P` over a seminormed ring and a vector `a` with `‖a 0‖ ≤ ‖a 1‖`, the
+second entry of `P *ᵥ a` has norm at most `(‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖`. -/
+theorem norm_mulVec_one_le [SeminormedRing R] (P : Matrix (Fin 2) (Fin 2) R) {a : Fin 2 → R}
+    (ha : ‖a 0‖ ≤ ‖a 1‖) : ‖(P *ᵥ a) 1‖ ≤ (‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖ := by
+  have h : (P *ᵥ a) 1 = P 1 0 * a 0 + P 1 1 * a 1 := by
+    simp [mulVec, dotProduct, Fin.sum_univ_two]
+  rw [h]
+  calc ‖P 1 0 * a 0 + P 1 1 * a 1‖ ≤ ‖P 1 0‖ * ‖a 0‖ + ‖P 1 1‖ * ‖a 1‖ :=
+        (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+    _ ≤ ‖P 1 0‖ * ‖a 1‖ + ‖P 1 1‖ * ‖a 1‖ := by gcongr
+    _ = (‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖ := by ring
+
+end Matrix
+
+namespace SymplecticGeometry.StableCurve
+
+namespace TreeCurve
+
+variable {K M : Type*} (C : TreeCurve (K ⊕ M))
+
+/-- **At a glued node, one of two related points is thick at the node.** If `w` and `w'` are
+related by the plumbing at the node of `e`, with `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` and
+`a' = adjugate (Z e.rev * !![1, σ e.rev; 0, 1]) *ᵥ w'`, then `‖τ e.1‖ * ‖a 1‖ ^ 2 ≤ ‖a 0‖ ^ 2` or
+`‖τ e.1‖ * ‖a' 1‖ ^ 2 ≤ ‖a' 0‖ ^ 2`: the thick condition holds at `e` or at `e.rev`. -/
+theorem thick_or_thick_of_regluePlumbingRel
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
+    {τ : C.Flag → ℂ} {e : (serreGraph C.data).E} {w w' : Fin 2 → ℂ}
+    (hr : C.RegluePlumbingRel Z σ τ e w w') :
+    ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
+        ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2 ∨
+      ‖τ e.1‖ * ‖(adjugate (Z ((serreGraph C.data).rev e) *
+          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1‖ ^ 2 ≤
+        ‖(adjugate (Z ((serreGraph C.data).rev e) *
+          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0‖ ^ 2 := by
+  obtain ⟨h1, h1', -, -, h, -⟩ := C.regluePlumbingRel_iff.1 hr
+  set a := adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w
+  set a' := adjugate (Z ((serreGraph C.data).rev e) *
+    !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w'
+  have hn : ‖a 0 / a 1‖ * ‖a' 0 / a' 1‖ = ‖τ e.1‖ := by rw [← norm_mul, h]
+  have key : ∀ b : Fin 2 → ℂ, b 1 ≠ 0 →
+      (‖τ e.1‖ * ‖b 1‖ ^ 2 ≤ ‖b 0‖ ^ 2 ↔ ‖τ e.1‖ ≤ ‖b 0 / b 1‖ ^ 2) := fun b hb ↦ by
+    rw [norm_div, div_pow, le_div_iff₀ (by positivity)]
+  rw [key a h1, key a' h1']
+  by_contra hc
+  rw [not_or, not_le, not_le] at hc
+  obtain ⟨hc, hc'⟩ := hc
+  have : (‖a 0 / a 1‖ * ‖a' 0 / a' 1‖) ^ 2 < ‖τ e.1‖ ^ 2 := by
+    rw [mul_pow, sq ‖τ e.1‖]
+    exact mul_lt_mul'' hc hc' (by positivity) (by positivity)
+  rw [hn] at this
+  exact lt_irrefl _ this
+
+variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+
+/-- The matrix `adjugate N₂ * N` that passes from the coordinate of the branch `e`, moved by
+`σ e`, to that of the branch `e₂`, moved by `σ e₂`. -/
+private abbrev changeMatrix (σ : (serreGraph C.data).E → ℂ) (e e₂ : (serreGraph C.data).E) :
+    Matrix (Fin 2) (Fin 2) ℂ :=
+  adjugate (Z e₂ * !![1, σ e₂; 0, 1]) * (Z e * !![1, σ e; 0, 1])
+
+/-- Under separated branch coordinates, for `(σ, τ)` near `(0, 0)`, the matrices
+`changeMatrix σ e e₂` of distinct branches on one component have a first row with
+`‖P 0 0‖ < ‖P 0 1‖`, and the margin `‖P 0 1‖ - ‖P 0 0‖` dominates `‖τ e₂.1‖` times the norm of
+the second row. -/
+private theorem eventually_changeMatrix [Finite K] [Finite M]
+    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
+      e ≠ e₂ →
+      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), ∀ e e₂ : (serreGraph C.data).E,
+      (flagPoint C.data e).1 = (flagPoint C.data e₂).1 → e ≠ e₂ →
+      ‖C.changeMatrix (Z := Z) p.1 e e₂ 0 0‖ < ‖C.changeMatrix (Z := Z) p.1 e e₂ 0 1‖ ∧
+      ‖p.2 e₂.1‖ * (‖C.changeMatrix (Z := Z) p.1 e e₂ 1 0‖ +
+          ‖C.changeMatrix (Z := Z) p.1 e e₂ 1 1‖) ^ 2 <
+        (‖C.changeMatrix (Z := Z) p.1 e e₂ 0 1‖ - ‖C.changeMatrix (Z := Z) p.1 e e₂ 0 0‖) ^ 2 := by
+  refine eventually_all.2 fun e ↦ eventually_all.2 fun e₂ ↦ ?_
+  by_cases hv : (flagPoint C.data e).1 = (flagPoint C.data e₂).1
+  swap
+  · exact Eventually.of_forall fun _ h ↦ absurd h hv
+  by_cases he : e = e₂
+  · exact Eventually.of_forall fun _ _ h ↦ absurd he h
+  have hb := hsep e e₂ hv he
+  have hz : ∀ f, (0 : (serreGraph C.data).E → ℂ) f = 0 := Pi.zero_apply
+  -- At `σ = 0` the first row of the matrix is `![b 1, -b 0]`.
+  have h0 : C.changeMatrix (Z := Z) (0 : (serreGraph C.data).E → ℂ) e e₂ 0 0 =
+      (adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1 := by
+    simp only [changeMatrix, hz, ← one_fin_two, mul_one]
+    simp [adjugate_fin_two, vecMul, mulVec, dotProduct, Fin.sum_univ_two]
+    ring
+  have h1 : C.changeMatrix (Z := Z) (0 : (serreGraph C.data).E → ℂ) e e₂ 0 1 =
+      -(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0 := by
+    simp only [changeMatrix, hz, ← one_fin_two, mul_one]
+    simp [adjugate_fin_two, vecMul, mulVec, dotProduct, Fin.sum_univ_two]
+    ring
+  have hc : Continuous fun σ : (serreGraph C.data).E → ℂ ↦ C.changeMatrix (Z := Z) σ e e₂ := by
+    unfold changeMatrix
+    fun_prop
+  have hc' : Continuous fun p : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) ↦
+      C.changeMatrix (Z := Z) p.1 e e₂ := hc.comp continuous_fst
+  have hent : ∀ i j, Continuous fun p : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) ↦
+      ‖C.changeMatrix (Z := Z) p.1 e e₂ i j‖ := fun i j ↦
+    ((continuous_apply j).comp ((continuous_apply i).comp hc')).norm
+  have hτ : Continuous fun p : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) ↦ ‖p.2 e₂.1‖ :=
+    ((continuous_apply e₂.1).comp continuous_snd).norm
+  have hlt : ‖C.changeMatrix (Z := Z) (0 : (serreGraph C.data).E → ℂ) e e₂ 0 0‖ <
+      ‖C.changeMatrix (Z := Z) (0 : (serreGraph C.data).E → ℂ) e e₂ 0 1‖ := by
+    rwa [h0, h1, norm_neg]
+  have hA := ((hent 0 0).continuousAt (x := 0)).eventually_lt ((hent 0 1).continuousAt) hlt
+  have hz' : (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)).2 e₂.1 = 0 :=
+    (congrFun Prod.snd_zero _).trans (Pi.zero_apply _)
+  have hbase : ‖(0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)).2 e₂.1‖ *
+      (‖C.changeMatrix (Z := Z) (0 : (serreGraph C.data).E → ℂ) e e₂ 1 0‖ +
+        ‖C.changeMatrix (Z := Z) (0 : (serreGraph C.data).E → ℂ) e e₂ 1 1‖) ^ 2 <
+      (‖C.changeMatrix (Z := Z) (0 : (serreGraph C.data).E → ℂ) e e₂ 0 1‖ -
+        ‖C.changeMatrix (Z := Z) (0 : (serreGraph C.data).E → ℂ) e e₂ 0 0‖) ^ 2 := by
+    rw [hz', norm_zero, zero_mul]
+    exact pow_pos (sub_pos.2 hlt) 2
+  have hB := ((hτ.mul (((hent 1 0).add (hent 1 1)).pow 2)).continuousAt (x := 0)).eventually_lt
+    ((((hent 0 1).sub (hent 0 0)).pow 2).continuousAt) hbase
+  filter_upwards [hA, hB] with p hpA hpB _ _
+  exact ⟨hpA, hpB⟩
+
+/-- One side of the main result: if `(σ, τ)` satisfies the conclusion of
+`eventually_changeMatrix`, the node of the branch `e` on `v` is glued and `w` has a coordinate
+`u` with `‖u‖ < 1` at `e`, then `w` is at no node that stays and, at every other branch `e₂` on
+`v`, satisfies the thick condition and is not at the moved flag point of `e₂`. -/
+private theorem not_isAtStayingNode_and_thick_of_changeMatrix
+    (hdet : ∀ e, (Z e).det ≠ 0) {σ : (serreGraph C.data).E → ℂ} {τ : C.Flag → ℂ}
+    (hp : ∀ e e₂ : (serreGraph C.data).E,
+      (flagPoint C.data e).1 = (flagPoint C.data e₂).1 → e ≠ e₂ →
+      ‖C.changeMatrix (Z := Z) σ e e₂ 0 0‖ < ‖C.changeMatrix (Z := Z) σ e e₂ 0 1‖ ∧
+      ‖τ e₂.1‖ * (‖C.changeMatrix (Z := Z) σ e e₂ 1 0‖ +
+          ‖C.changeMatrix (Z := Z) σ e e₂ 1 1‖) ^ 2 <
+        (‖C.changeMatrix (Z := Z) σ e e₂ 0 1‖ - ‖C.changeMatrix (Z := Z) σ e e₂ 0 0‖) ^ 2)
+    {v : C.V} {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) (hτ : τ e.1 ≠ 0)
+    {w : Fin 2 → ℂ} (h1 : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0)
+    (hu : ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
+      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ < 1) :
+    ¬ C.IsAtStayingNode Z σ τ v w ∧ ∀ e₂ : (serreGraph C.data).E, (flagPoint C.data e₂).1 = v →
+      e₂ ≠ e → ‖τ e₂.1‖ * ‖(adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
+        ‖(adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 0‖ ^ 2 ∧
+        (adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 0 ≠ 0 := by
+  set a := adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w
+  have ha1 : 0 < ‖a 1‖ := norm_pos_iff.2 h1
+  have ha : ‖a 0‖ ≤ ‖a 1‖ := by
+    rw [norm_div, div_lt_one ha1] at hu
+    exact hu.le
+  have hd : 0 < ‖(Z e * !![1, σ e; 0, 1]).det‖ := by
+    rw [det_mul_fin_two_of_one_zero_one]
+    exact norm_pos_iff.2 (hdet e)
+  have side : ∀ e₂ : (serreGraph C.data).E, (flagPoint C.data e₂).1 = v → e₂ ≠ e →
+      ‖τ e₂.1‖ * ‖(adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
+        ‖(adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 0‖ ^ 2 ∧
+        (adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 0 ≠ 0 := by
+    intro e₂ he₂ hne
+    obtain ⟨hP, ht⟩ := hp e e₂ (he.trans he₂.symm) (Ne.symm hne)
+    set P := C.changeMatrix (Z := Z) σ e e₂
+    set x := adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w
+    have hx : ∀ i, ‖(Z e * !![1, σ e; 0, 1]).det‖ * ‖x i‖ = ‖(P *ᵥ a) i‖ := fun i ↦ by
+      rw [← norm_mul, ← smul_eq_mul, ← Pi.smul_apply,
+        det_smul_adjugate_mulVec (Z e * !![1, σ e; 0, 1])]
+    have h0 := P.sub_mul_norm_le_norm_mulVec_zero ha
+    have h1' := P.norm_mulVec_one_le ha
+    have hm : 0 < (‖P 0 1‖ - ‖P 0 0‖) * ‖a 1‖ := mul_pos (sub_pos.2 hP) ha1
+    refine ⟨?_, fun h ↦ ?_⟩
+    · refine le_of_mul_le_mul_left ?_ (pow_pos hd 2)
+      calc ‖(Z e * !![1, σ e; 0, 1]).det‖ ^ 2 * (‖τ e₂.1‖ * ‖x 1‖ ^ 2)
+          = ‖τ e₂.1‖ * ‖(P *ᵥ a) 1‖ ^ 2 := by rw [← hx 1]; ring
+        _ ≤ ‖τ e₂.1‖ * ((‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖) ^ 2 := by gcongr
+        _ = ‖τ e₂.1‖ * (‖P 1 0‖ + ‖P 1 1‖) ^ 2 * ‖a 1‖ ^ 2 := by ring
+        _ ≤ (‖P 0 1‖ - ‖P 0 0‖) ^ 2 * ‖a 1‖ ^ 2 := by gcongr
+        _ = ((‖P 0 1‖ - ‖P 0 0‖) * ‖a 1‖) ^ 2 := by ring
+        _ ≤ ‖(P *ᵥ a) 0‖ ^ 2 := by gcongr
+        _ = ‖(Z e * !![1, σ e; 0, 1]).det‖ ^ 2 * ‖x 0‖ ^ 2 := by rw [← hx 0]; ring
+    · have := hx 0
+      rw [h, norm_zero, mul_zero] at this
+      linarith
+  refine ⟨C.not_isAtStayingNode_iff.2 fun e₂ he₂ hτ₂ hdet₂ ↦ ?_, side⟩
+  by_cases hne : e₂ = e
+  · exact hτ (hne ▸ hτ₂)
+  · exact (side e₂ he₂ hne).2
+      ((adjugate_mul_affine_mulVec_zero_eq_zero_iff _ _ _).2 hdet₂)
+
+/-- **Under separated branch coordinates, one of two points related at a glued node is thick.**
+Let the matrices `Z e` be invertible, and suppose that for any two distinct branches `e ≠ e₂` on
+one component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`: the flag point of
+`e₂` lies outside the closed unit disc of the coordinate `u ↦ Z e *ᵥ ![u, 1]`. For `(σ, τ)` near
+`(0, 0)`, let the branch `e` join the component `v` to the component `v'`, with `τ e.1 ≠ 0`, and
+let `w` on `v` and `w'` on `v'` be related by the plumbing at the node of `e`. Then neither point
+is at a node that stays, and `w` is in the thick domain of `v` or `w'` is in that of `v'`. The
+neighbourhood does not depend on `e`, `w` or `w'`. -/
+theorem eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel
+    [Finite K] [Finite M] (hdet : ∀ e, (Z e).det ≠ 0)
+    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
+      e ≠ e₂ →
+      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+      ∀ (v v' : C.V) (e : (serreGraph C.data).E), (serreGraph C.data).src e = v →
+      (serreGraph C.data).tgt e = v' → p.2 e.1 ≠ 0 → ∀ w w' : Fin 2 → ℂ,
+      C.RegluePlumbingRel Z p.1 p.2 e w w' →
+      ¬ C.IsAtStayingNode Z p.1 p.2 v w ∧ ¬ C.IsAtStayingNode Z p.1 p.2 v' w' ∧
+        (w ∈ C.reglueThickDomain Z p.1 p.2 v ∨ w' ∈ C.reglueThickDomain Z p.1 p.2 v') := by
+  filter_upwards [C.eventually_changeMatrix hsep] with p hp v v' e hv hv' hτ w w' hr
+  have he : (flagPoint C.data e).1 = v := (serreGraph_src e).symm.trans hv
+  have he' : (flagPoint C.data ((serreGraph C.data).rev e)).1 = v' :=
+    (serreGraph_src _).symm.trans ((SerreGraph.src_rev _ e).trans hv')
+  have hτ' : p.2 ((serreGraph C.data).rev e).1 ≠ 0 := by rwa [serreGraph_rev_fst]
+  have hr' := C.regluePlumbingRel_rev_iff.2 hr
+  obtain ⟨h1, -, hu, -, -, -⟩ := C.regluePlumbingRel_iff.1 hr
+  obtain ⟨h1', -, hu', -, -, -⟩ := C.regluePlumbingRel_iff.1 hr'
+  obtain ⟨hn, hs⟩ := C.not_isAtStayingNode_and_thick_of_changeMatrix hdet hp he hτ h1 hu
+  obtain ⟨hn', hs'⟩ := C.not_isAtStayingNode_and_thick_of_changeMatrix hdet hp he' hτ' h1' hu'
+  refine ⟨hn, hn', ?_⟩
+  rcases C.thick_or_thick_of_regluePlumbingRel (C.regluePlumbingRel_rev_iff.1 hr') with h | h
+  · refine .inl (C.mem_reglueThickDomain_iff.2 fun e₂ he₂ ↦ ?_)
+    by_cases hne : e₂ = e
+    · exact hne ▸ h
+    · exact (hs e₂ he₂ hne).1
+  · refine .inr (C.mem_reglueThickDomain_iff.2 fun e₂ he₂ ↦ ?_)
+    by_cases hne : e₂ = (serreGraph C.data).rev e
+    · rw [hne, serreGraph_rev_fst]
+      exact h
+    · exact (hs' e₂ he₂ hne).1
+
+end TreeCurve
+
+end SymplecticGeometry.StableCurve
+
+end
