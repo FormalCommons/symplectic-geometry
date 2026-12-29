@@ -799,36 +799,49 @@ noncomputable def chartOrientationSheafRestrictIso {I J : Finset A} (h : I ⊆ J
                 Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) ⋙
                 Opens.map (𝒜.footprintInter I J).ofHomVal).map i.unop))).op :=
         (𝒜.chartOrientationSheafIso k h).hom.hom.naturality _
-      -- The restriction maps of the restrictions to `U` of the pushforwards are restriction maps
-      -- of the chart sheaves, but only after unfolding `Opens.sheafRestrict` and the pushforward,
-      -- so `rw` and `simp` do not see them as such; `change` writes them in that form.
-      change (𝒜.chartOrientationSheaf k I).obj.map _ ≫
-          (𝒜.chartOrientationSheaf k I).obj.map _ ≫
-          (𝒜.chartOrientationSheafIsoAppIso k h _).hom ≫
-          (𝒜.chartOrientationSheaf k J).obj.map _ =
-        ((𝒜.chartOrientationSheaf k I).obj.map _ ≫
-          (𝒜.chartOrientationSheafIsoAppIso k h _).hom ≫
-          (𝒜.chartOrientationSheaf k J).obj.map _) ≫ (𝒜.chartOrientationSheaf k J).obj.map _
-      rw [← Functor.map_comp_assoc, Category.assoc, Category.assoc, ← Functor.map_comp]
-      calc _ = (𝒜.chartOrientationSheaf k I).obj.map
-              (eqToIso (𝒜.functor_obj_map_obj_footprintInter
-                ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D.unop).trans hUJ))).op.hom ≫
-            (𝒜.chartOrientationSheaf k I).obj.map
-              ((𝒜.footprintInter I J).isOpenEmbedding_ofHomVal.isOpenMap.functor.map
-                ((U.isOpenEmbedding_ofHomVal.isOpenMap.functor ⋙
-                  Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) ⋙
-                  Opens.map (𝒜.footprintInter I J).ofHomVal).map i.unop)).op ≫
-            (𝒜.chartOrientationSheafIsoAppIso k h _).hom ≫
+      have key : (𝒜.chartOrientationSheaf k I).obj.map
+            ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).map
+              (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.map i.unop)).op ≫
+          (𝒜.chartOrientationSheafOpensIso k h
+            (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D'.unop)
+            ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D'.unop).trans hUI)
+            ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D'.unop).trans hUJ)).hom =
+          (𝒜.chartOrientationSheafOpensIso k h
+            (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D.unop)
+            ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D.unop).trans hUI)
+            ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D.unop).trans hUJ)).hom ≫
             (𝒜.chartOrientationSheaf k J).obj.map
-              (eqToIso (𝒜.functor_obj_map_obj_footprintInterIso
-                ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D'.unop).trans
-                  hUI))).op.symm.hom := by
-            rw [← Functor.map_comp_assoc]
-            congr 2
-        _ = _ := by
-            slice_lhs 2 3 => rw [hn]
-            rw [Category.assoc, ← Functor.map_comp]
-            congr 3)
+              ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).map
+                (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.map i.unop)).op := by
+        simp only [chartOrientationSheafOpensIso, Iso.trans_hom, Functor.mapIso_hom]
+        rw [← Functor.map_comp_assoc, Category.assoc, Category.assoc, ← Functor.map_comp]
+        calc _ = (𝒜.chartOrientationSheaf k I).obj.map
+                (eqToIso (𝒜.functor_obj_map_obj_footprintInter
+                  ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D.unop).trans hUJ))).op.hom ≫
+              (𝒜.chartOrientationSheaf k I).obj.map
+                ((𝒜.footprintInter I J).isOpenEmbedding_ofHomVal.isOpenMap.functor.map
+                  ((U.isOpenEmbedding_ofHomVal.isOpenMap.functor ⋙
+                    Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) ⋙
+                    Opens.map (𝒜.footprintInter I J).ofHomVal).map i.unop)).op ≫
+              (𝒜.chartOrientationSheafIsoAppIso k h _).hom ≫
+              (𝒜.chartOrientationSheaf k J).obj.map
+                (eqToIso (𝒜.functor_obj_map_obj_footprintInterIso
+                  ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D'.unop).trans
+                    hUI))).op.symm.hom := by
+              rw [← Functor.map_comp_assoc]
+              congr 2
+          _ = _ := by
+              slice_lhs 2 3 => rw [hn]
+              rw [Category.assoc, ← Functor.map_comp]
+              congr 3
+      refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
+      rw [← i.op_unop, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+        U.sheafRestrict_obj_pushforward_obj_obj_map_apply _ _ _ s,
+        U.sheafRestrict_obj_pushforward_obj_obj_map_apply]
+      -- `key` is stated between the sections of the chart sheaves, which are those of the
+      -- restrictions to `U` of the pushforwards
+      exact (ConcreteCategory.comp_apply _ _ s).symm.trans
+        ((ConcreteCategory.congr_hom key s).trans (ConcreteCategory.comp_apply _ _ s)))
 
 /-- **The comparison on an open `U ⊆ V_I ∩ V_J` of `X`, on an open `D` of `U`.** The component of
 `chartOrientationSheafRestrictIso h U hUI hUJ` at `D` is the component of

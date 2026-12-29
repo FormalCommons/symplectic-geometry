@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import TauCeti.Topology.Sheaves.Functors
 import Mathlib.CategoryTheory.Sites.Equivalence
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import TauCeti.CategoryTheory.Sites.Continuous
 import TauCeti.Topology.Sheaves.Homeomorph
@@ -165,6 +166,18 @@ theorem comp_eqToHom_pushforward_obj_obj_obj_symm (f : X ⟶ Y) (F : X.Sheaf C) 
     {Z : C} (g : Z ⟶ F.obj.obj (op ((Opens.map f).obj U))) :
     g ≫ eqToHom (pushforward_obj_obj_obj f F U).symm = g :=
   (whisker_eq g (eqToHom_refl _ _)).trans (Category.comp_id g)
+
+/-- In a concrete category, the `eqToHom` of `pushforward_obj_obj_obj` acts as the identity on
+sections: it sends a section `s` of `f_* F` over `U` to `s`, now read as a section of `F` over
+`f⁻¹ U`. -/
+-- Not `@[simp]`: the right side has the type of the left only by unfolding
+-- `TopCat.Sheaf.pushforward`, as for `Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply`.
+theorem eqToHom_pushforward_obj_obj_obj_apply {A : Type*} [Category* A] {FA : A → A → Type*}
+    {CA : A → Type*} [∀ Z Z', FunLike (FA Z Z') (CA Z) (CA Z')] [ConcreteCategory A FA]
+    (f : X ⟶ Y) (F : X.Sheaf A) (U : Opens Y)
+    (s : ToType (((pushforward A f).obj F).obj.obj (op U))) :
+    eqToHom (pushforward_obj_obj_obj f F U) s = s :=
+  eqToHom_apply_self _ s
 
 /-- The underlying presheaf of the pushforward `f_* F` of a sheaf is the pushforward of the
 underlying presheaf of `F`. The two are equal by definition; the isomorphism names the
