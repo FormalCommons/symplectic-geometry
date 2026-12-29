@@ -40,9 +40,8 @@ homeomorphisms.
 * `SymplecticGeometry.CircleEquivariantAtlas.regZeroSetCircleAct`: the action on the regular zero
   set `Z_I`, which is invariant (`regLocusCircleAct_mem_regZeroSet_iff`). It commutes with the
   inclusion in `X_I^reg` (`ofHom_subtypeVal_comp_regLocusCircleAct`) and with the action of
-  `Γ_I` (`regZeroSetCircleAct_restrictAction`), and lies over `z • ·` through the footprint map
-  and the map `Z_I → X` (`coe_regZeroSetFootprint_regZeroSetCircleAct`,
-  `ofHom_regZeroSetCircleAct_comp_regZeroSetToBase`).
+  `Γ_I` (`regZeroSetCircleAct_restrictAction`), and lies over `z • ·` through the map `Z_I → X`
+  (`ofHom_regZeroSetCircleAct_comp_regZeroSetToBase`).
 * For `I ⊆ J`, `SymplecticGeometry.CircleEquivariantAtlas.regLocusSliceCircleAct` and
   `SymplecticGeometry.CircleEquivariantAtlas.regZeroSetSliceCircleAct`: the actions on the slice
   of `X_J^reg` over `X_I^reg` and on the part `W_IJ` of `Z_J` over `X_I^reg`. Both slices are
@@ -132,6 +131,7 @@ theorem continuous_regLocusCircleAct (I : Finset A) :
 
 /-- The map `X_I^reg → X_I^reg` of the map of thickenings of `z` is the action of `z` on
 `X_I^reg`. -/
+@[simp]
 theorem regLocusMap_toThickeningMap (I : Finset A) (z : Circle) :
     (𝒮.toThickeningMap z).regLocusMap I = (𝒮.regLocusCircleAct I z).toContinuousMap := by
   ext x : 2
@@ -143,14 +143,12 @@ theorem regLocusCircleAct_regLocusAct (I : Finset A) (z : Circle) (g : (α : I) 
     (x : 𝒜.regLocus I) :
     𝒮.regLocusCircleAct I z (𝒜.regLocusAct I g x) =
       𝒜.regLocusAct I g (𝒮.regLocusCircleAct I z x) := by
-  have := (𝒮.toThickeningMap z).regLocusMap_regLocusAct I g x
-  rwa [regLocusMap_toThickeningMap, Homeomorph.coe_toContinuousMap] at this
+  simpa using (𝒮.toThickeningMap z).regLocusMap_regLocusAct I g x
 
 /-- The regular zero set `Z_I` is invariant under the circle. -/
 theorem regLocusCircleAct_mem_regZeroSet_iff (I : Finset A) (z : Circle) (x : 𝒜.regLocus I) :
     𝒮.regLocusCircleAct I z x ∈ 𝒜.regZeroSet I ↔ x ∈ 𝒜.regZeroSet I := by
-  have := (𝒮.toThickeningMap z).regLocusMap_mem_regZeroSet_iff I x
-  rwa [regLocusMap_toThickeningMap, Homeomorph.coe_toContinuousMap] at this
+  simp
 
 /-- The action of the circle on the regular zero set `Z_I`: the restriction of its action on
 `X_I^reg`. -/
@@ -171,6 +169,7 @@ theorem continuous_regZeroSetCircleAct (I : Finset A) :
   MonoidHom.continuous_restrictHomeomorph (𝒮.continuous_regLocusCircleAct I) _ _
 
 /-- The map `Z_I → Z_I` of the map of thickenings of `z` is the action of `z` on `Z_I`. -/
+@[simp]
 theorem regZeroSetMap_toThickeningMap (I : Finset A) (z : Circle) :
     (𝒮.toThickeningMap z).regZeroSetMap I = (𝒮.regZeroSetCircleAct I z).toContinuousMap := by
   ext x : 2
@@ -185,18 +184,7 @@ theorem regZeroSetCircleAct_restrictAction (I : Finset A) (z : Circle) (g : (α 
           (𝒜.mapsTo_regLocusAct_regZeroSet I) g x) =
       restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
         (𝒜.mapsTo_regLocusAct_regZeroSet I) g (𝒮.regZeroSetCircleAct I z x) := by
-  have := (𝒮.toThickeningMap z).regZeroSetMap_restrictAction I g x
-  rwa [regZeroSetMap_toThickeningMap, Homeomorph.coe_toContinuousMap] at this
-
-/-- The footprint map `Z_I → V_I`, read in `X`, carries the action of `z` on `Z_I` to the action
-of `z` on `X`. -/
-theorem coe_regZeroSetFootprint_regZeroSetCircleAct (I : Finset A) (z : Circle)
-    (x : 𝒜.regZeroSet I) :
-    (𝒜.regZeroSetFootprint I (𝒮.regZeroSetCircleAct I z x) : X) =
-      z • (𝒜.regZeroSetFootprint I x : X) := by
-  have := (𝒮.toThickeningMap z).coe_regZeroSetFootprint_regZeroSetMap I x
-  rwa [regZeroSetMap_toThickeningMap, Homeomorph.coe_toContinuousMap,
-    Homeomorph.coe_toContinuousMap, Homeomorph.smul_apply] at this
+  simpa using (𝒮.toThickeningMap z).regZeroSetMap_restrictAction I g x
 
 end
 
@@ -241,16 +229,8 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} [MulAction Circle X]
   [ContinuousSMul Circle X] (𝒮 : CircleEquivariantAtlas 𝒜)
 
-/-- The action of `z` on `Z_I` lies over its action on `X`: `z` followed by the map `Z_I → X` is
-the map `Z_I → X` followed by `z • ·`. -/
-theorem regZeroSetToBase_regZeroSetCircleAct (I : Finset A) (z : Circle) (x : 𝒜.regZeroSet I) :
-    𝒜.regZeroSetToBase I (𝒮.regZeroSetCircleAct I z x) = z • 𝒜.regZeroSetToBase I x := by
-  have := (𝒮.toThickeningMap z).regZeroSetToBase_regZeroSetMap I x
-  rwa [regZeroSetMap_toThickeningMap, Homeomorph.coe_toContinuousMap,
-    Homeomorph.coe_toContinuousMap, Homeomorph.smul_apply] at this
-
-/-- `regZeroSetToBase_regZeroSetCircleAct` as a square of morphisms of `TopCat`, with the
-homeomorphism `z • ·` of `X`. -/
+/-- The action of `z` on `Z_I` lies over its action on `X`: as a square of morphisms of `TopCat`,
+`z` followed by the map `Z_I → X` is the map `Z_I → X` followed by the homeomorphism `z • ·`. -/
 theorem ofHom_regZeroSetCircleAct_comp_regZeroSetToBase (I : Finset A) (z : Circle) :
     ofHom (𝒮.regZeroSetCircleAct I z).toContinuousMap ≫ 𝒜.regZeroSetToBase I =
       𝒜.regZeroSetToBase I ≫ ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap := by
@@ -287,8 +267,7 @@ theorem regLocusCircleAct_mem_regLocusSlice_iff {I J : Finset A} (h : I ⊆ J) (
   -- the slice of `X_J^reg` is mapped into itself by every element of the circle
   have key : ∀ (z : Circle) (y : 𝒜.regLocus J), y ∈ 𝒜.regLocusSlice h →
       𝒮.regLocusCircleAct J z y ∈ 𝒜.regLocusSlice h := fun z y hy ↦ by
-    have := (𝒮.toThickeningMap z).regLocusMap_mem_regLocusSlice h hy
-    rwa [regLocusMap_toThickeningMap, Homeomorph.coe_toContinuousMap] at this
+    simpa using (𝒮.toThickeningMap z).regLocusMap_mem_regLocusSlice h hy
   refine ⟨fun hy ↦ ?_, key z y⟩
   simpa [← Homeomorph.mul_apply, ← map_mul] using key z⁻¹ _ hy
 
@@ -320,6 +299,7 @@ theorem continuous_regLocusSliceCircleAct {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the map of the slices of the regular loci of the map of thickenings of `z` is the
 action of `z` on the slice of `X_J^reg` over `X_I^reg`. -/
+@[simp]
 theorem regLocusSliceMap_toThickeningMap {I J : Finset A} (h : I ⊆ J) (z : Circle) :
     (𝒮.toThickeningMap z).regLocusSliceMap h =
       (𝒮.regLocusSliceCircleAct h z).toContinuousMap := by
@@ -333,9 +313,7 @@ theorem regLocusSliceFootprint_regLocusSliceCircleAct {I J : Finset A} (h : I �
     (y : 𝒜.regLocusSlice h) :
     𝒜.regLocusSliceFootprint h (𝒮.regLocusSliceCircleAct h z y) =
       𝒮.regLocusCircleAct I z (𝒜.regLocusSliceFootprint h y) := by
-  have := (𝒮.toThickeningMap z).regLocusSliceFootprint_regLocusSliceMap h y
-  rwa [regLocusSliceMap_toThickeningMap, regLocusMap_toThickeningMap,
-    Homeomorph.coe_toContinuousMap, Homeomorph.coe_toContinuousMap] at this
+  simpa using (𝒮.toThickeningMap z).regLocusSliceFootprint_regLocusSliceMap h y
 
 /-- `regLocusSliceFootprint_regLocusSliceCircleAct` as a square of morphisms of `TopCat`. -/
 theorem ofHom_regLocusSliceCircleAct_comp_regLocusSliceFootprint {I J : Finset A} (h : I ⊆ J)
@@ -408,6 +386,7 @@ theorem continuous_regZeroSetSliceCircleAct {I J : Finset A} (h : I ⊆ J) :
 
 /-- For `I ⊆ J`, the map `W_IJ → W_IJ` of the map of thickenings of `z` is the action of `z` on
 `W_IJ`. -/
+@[simp]
 theorem regZeroSetSliceMap_toThickeningMap {I J : Finset A} (h : I ⊆ J) (z : Circle) :
     (𝒮.toThickeningMap z).regZeroSetSliceMap h =
       (𝒮.regZeroSetSliceCircleAct h z).toContinuousMap := by
@@ -416,16 +395,7 @@ theorem regZeroSetSliceMap_toThickeningMap {I J : Finset A} (h : I ⊆ J) (z : C
     Homeomorph.coe_toContinuousMap, coe_regZeroSetSliceCircleAct_apply]
 
 /-- For `I ⊆ J`, the footprint map `W_IJ → Z_I` intertwines the actions of the circle on `W_IJ`
-and on `Z_I`. -/
-theorem regZeroSetSliceFootprint_regZeroSetSliceCircleAct {I J : Finset A} (h : I ⊆ J)
-    (z : Circle) (x : 𝒜.regZeroSetSlice h) :
-    𝒜.regZeroSetSliceFootprint h (𝒮.regZeroSetSliceCircleAct h z x) =
-      𝒮.regZeroSetCircleAct I z (𝒜.regZeroSetSliceFootprint h x) := by
-  have := (𝒮.toThickeningMap z).regZeroSetSliceFootprint_regZeroSetSliceMap h x
-  rwa [regZeroSetSliceMap_toThickeningMap, regZeroSetMap_toThickeningMap,
-    Homeomorph.coe_toContinuousMap, Homeomorph.coe_toContinuousMap] at this
-
-/-- `regZeroSetSliceFootprint_regZeroSetSliceCircleAct` as a square of morphisms of `TopCat`. -/
+and on `Z_I`, as a square of morphisms of `TopCat`. -/
 theorem ofHom_regZeroSetSliceCircleAct_comp_regZeroSetSliceFootprint {I J : Finset A}
     (h : I ⊆ J) (z : Circle) :
     ofHom (𝒮.regZeroSetSliceCircleAct h z).toContinuousMap ≫
