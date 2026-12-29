@@ -37,9 +37,8 @@ McDuff and Salamon's Section 5.1, done here directly on the tree of levels.
 When only the root can be unstable, a single erasure suffices, and
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_root_contraction` keeps track of more: the
 parents and bubbling points of the remaining levels are those of the original tree, so that the
-subtrees hanging from its other levels survive unchanged, the levels with a non-constant sphere
-are the same (`SymplecticGeometry.Floer.HasSameSpheres`), and so the sums over the levels of any
-function that vanishes on constant maps stay the same.
+subtrees hanging from its other levels survive unchanged, and the levels with a non-constant
+sphere are the same (`SymplecticGeometry.Floer.HasSameSpheres`).
 
 ## Main definitions
 
@@ -405,9 +404,7 @@ constant. Then there are a rooted tree `T'` and an injective map `f` from its le
   value of the sphere of the root of `T`;
 * every level of `T'` with a constant sphere has at least two children;
 * the levels `b` of `T'` with a non-constant sphere `u (f b)` correspond one to one, through
-  `f`, to the levels of `T` with a non-constant sphere (`HasSameSpheres`);
-* for every `F` that vanishes on constant maps, the sum of `F (u (f b))` over the levels of `T'`
-  is the sum of `F (u a)` over the levels of `T`.
+  `f`, to the levels of `T` with a non-constant sphere (`HasSameSpheres`).
 
 The proof takes `T'` to be `T` when the root is stable; otherwise the root has a constant sphere
 and exactly one child, and it takes `T.erase T.root`, in which that child becomes the root.
@@ -429,8 +426,7 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       (∀ b, b ≠ T'.root → T'.w b = T.w (f b)) ∧
       T'.IsAttached (fun b ↦ u (f b)) ∧ u (f T'.root) ∞ = u T.root ∞ ∧
       T'.IsStable (fun b ↦ u (f b)) ∧
-      HasSameSpheres (fun b ↦ u (f b)) u ∧
-      HasSphereSum (fun b ↦ u (f b)) fun F ↦ ∑ a, F (u a) := by
+      HasSameSpheres (fun b ↦ u (f b)) u := by
   by_cases hs : (∀ z z', u T.root z = u T.root z') ∧ Nat.card {c // T.parent c = some T.root} < 2
   · obtain ⟨hc, hlt⟩ := hs
     have hsub := T.eq_of_parent_eq_some_of_natCard_lt_two hlt
@@ -446,7 +442,7 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       fun a ha ↦ ⟨eraseEquiv.symm ⟨a, ha⟩, by simp⟩, fun h ↦ absurd (h hc) (by omega),
       fun _ _ ↦ erase_root_parent_eq_some_iff rfl,
       .inr ⟨by simp only [erase_root]; exact T.parent_eraseRoot_val_of_eq rfl, hc⟩, fun b hb ↦ ?_,
-      hu.erase hc, hu.erase_root_infty hc, ⟨fun b hb ↦ ?_⟩, hss, hss.hasSphereSum⟩
+      hu.erase hc, hu.erase_root_infty hc, ⟨fun b hb ↦ ?_⟩, hss⟩
     · have hn : T.parent (eraseEquiv b).val ≠ some T.root := fun h ↦ hb <|
         eq_erase_root_iff.2 (Subtype.ext (hsub h (T.parent_eraseRoot_val_of_eq rfl)))
       rw [erase_w, eraseW_apply, ite_eq_right hn]
@@ -459,7 +455,7 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
         (erase_root_parent_eq_some_iff rfl).2 (by simpa using c.property)⟩, by simp⟩
   · refine ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, fun _ ↦ ⟨_, rfl⟩,
       fun _ _ ↦ Iff.rfl, .inl rfl, fun _ _ ↦ rfl, hu, rfl, ⟨fun b hb ↦ ?_⟩,
-      .rfl, HasSameSpheres.rfl.hasSphereSum⟩
+      .rfl⟩
     by_cases hb' : b = T.root
     · subst hb'
       exact not_lt.1 fun h ↦ hs ⟨hb, h⟩

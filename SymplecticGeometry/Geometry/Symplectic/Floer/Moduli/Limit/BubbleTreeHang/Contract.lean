@@ -18,8 +18,9 @@ the levels of `T` and put into the necks above levels other than the root, by
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
 (`BubbleTreeHang/Necks.lean`). Every level of the result but its root is then stable. When the
 root is not, it is erased by `BubbleLevelTree.exists_root_contraction`
-(`BubbleTreeContraction.lean`), which keeps the value of the root sphere at `∞` and the sums over
-the spheres of functions that vanish on constant maps.
+(`BubbleTreeContraction.lean`), which keeps the value of the root sphere at `∞` and the
+non-constant spheres. The sums over the spheres of functions that vanish on constant maps follow
+from the non-constant spheres (`SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum`).
 
 This is the step of the proof of
 `Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`
@@ -88,7 +89,7 @@ theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [F
   have hWS a := (hN a).isStable
   obtain ⟨-, -, R, U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T hu l hV hl n hn
-  obtain ⟨k1, -, k3, kU, k5, k4⟩ := hneck N hW fun a ↦ (hN a).apply_root_infty
+  obtain ⟨k1, -, k3, kU, k5⟩ := hneck N hW fun a ↦ (hN a).apply_root_infty
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
   have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne hnr hleaf N
   have hU (a : T.ι) : replaceLeavesSphere
@@ -103,11 +104,14 @@ theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [F
       2 ≤ Nat.card {k // (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).parent k = Option.some X} :=
     fun X hX ↦ k3 hVS hWS X fun c hc ↦ hstab c fun h ↦ hX (by rw [hroot, ← hc, h])
   obtain ⟨a₀, ha₀⟩ := hne
-  obtain ⟨R', g, -, -, -, -, -, -, hA, hr, hS, hss, hsum⟩ := exists_root_contraction _ k1 hstab'
+  obtain ⟨R', g, -, -, -, -, -, -, hA, hr, hS, hss⟩ := exists_root_contraction _ k1 hstab'
     (.inl ⟨_, fun h ↦ ha₀ (ιT.injective
       (spliceAllNeckTreesInl_injective _ _ _ _ (h.trans hroot)))⟩)
-  exact ⟨R', _, ⟨hA, by rw [hr, hroot, hU], hS⟩, fun X ↦ kU (g X),
-    hss.trans k5, hsum.trans k4⟩
+  have hsame := hss.trans k5
+  exact ⟨R', _, ⟨hA, by rw [hr, hroot, hU], hS⟩, fun X ↦ kU (g X), hsame,
+    hsame.hasSphereSum.trans <| hasSphereSum_iff.2 fun f _ ↦ by
+      simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_sigma,
+        Sigma.uncurry]⟩
 
 end BubbleLevelTree
 
