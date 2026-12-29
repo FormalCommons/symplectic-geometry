@@ -79,7 +79,7 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestr
         (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph y
         (finrank ℝ E)).inv ≫
       eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _))
-        (by rw [hE, Module.finrank_ulift_euclideanSpace_fin])) ≫
+        (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm) ≫
       (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
         ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
         _).hom := by
@@ -242,8 +242,8 @@ theorem stalkFunctor_map_orientationSheafRestrictMap_hom_naturality
   have hA := localHomology_naturality_aux k h hYN hopen h' hYN' hopen' Φ φ hΦφ p q rfl
     (d₁ := finrank ℝ E') (d₂ := finrank ℝ E)
     (d₃ := finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))) (hE'.trans hE.symm)
-    (by rw [hE', Module.finrank_ulift_euclideanSpace_fin])
-    (by rw [hE, Module.finrank_ulift_euclideanSpace_fin])
+    (Module.finrank_ulift_euclideanSpace_fin_eq hE').symm
+    (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
   refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ hS))) ?_
   refine Eq.trans ((reassoc_of% hL') _) ?_
   refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ hL.symm))
