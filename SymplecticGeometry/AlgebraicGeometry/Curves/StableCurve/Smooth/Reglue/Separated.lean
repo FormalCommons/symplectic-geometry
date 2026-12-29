@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.ModuliSet
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
@@ -21,7 +22,9 @@ of `e₂` lies outside the closed unit disc of the coordinate `u ↦ Z e *ᵥ ![
 point at infinity: with `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])`, this is `‖b 1‖ < ‖b 0‖`. This
 is the condition that `CurveChart.BranchCoordinates.flagPoint_notMem` (`StableMap/GluingChart.lean`)
 gives for the charts of the regluing, which ask that the closed disc of radius `2` in the
-coordinate of a branch contain no other flag point; on the unit disc it is weaker.
+coordinate of a branch contain no other flag point; on the unit disc it is weaker. In particular
+it follows from the condition `TreeCurve.RadiusTwoDiscs` of `Smooth/Reglue/Neck.lean`
+(`TreeCurve.RadiusTwoDiscs.branchCoordsSeparated`).
 
 Under this condition, for node positions and gluing parameters `(σ, τ)` near `(0, 0)`, two points
 `w` on `v` and `w'` on `v'` that are related by the plumbing at a glued node `e` from `v` to `v'`
@@ -57,6 +60,8 @@ thick (`TreeCurve.eventually_forall_reglueMoveCrossRatios_mem_moduliSet`), and t
 
 ## Main results
 
+* `TreeCurve.RadiusTwoDiscs.branchCoordsSeparated`: disjoint discs of radius `2` give separated
+  branch coordinates.
 * `TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`:
   under separated branch coordinates, near `(0, 0)`, two points related at a glued node are at
   no node that stays, and one of them is in the thick domain.
@@ -104,6 +109,24 @@ theorem branchCoordsSeparated_iff (Z : (serreGraph C.data).E → Matrix (Fin 2) 
 end Separated
 
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
+
+variable {C} in
+/-- **Disjoint discs of radius `2` give separated branch coordinates.** If the closed discs of
+radius `2` in the coordinates `Z e` are pairwise disjoint on each component
+(`TreeCurve.RadiusTwoDiscs`), then the branch coordinates are separated
+(`TreeCurve.BranchCoordsSeparated`): the flag point `Z e₂ *ᵥ ![0, 1]` of a branch `e₂` is the
+centre of its own disc, so it misses the closed disc of radius `2`, and so that of radius `1`, of
+every other branch `e` on its component. -/
+theorem RadiusTwoDiscs.branchCoordsSeparated
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    {y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ} (hD : C.RadiusTwoDiscs Z y) :
+    C.BranchCoordsSeparated Z := fun e e₂ he hne ↦ by
+  have hv : (C.marking.specialPoint (.inl e)).1 = (C.marking.specialPoint (.inl e₂)).1 := by
+    rw [Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, serreGraph_src,
+      serreGraph_src, he]
+  simpa only [one_mul, ← one_fin_two, mul_one] using
+    (Z e).lt_norm_adjugate_mul_mulVec_of_det_ne_zero (σ := 0) (ρ := 1) zero_le_one
+      (by norm_num) fun u hu ↦ hD.pairwise_disjoint e e₂ hne hv u 0 hu (by simp)
 
 /-- **At a glued node, one of two related points is thick at the node.** If `w` and `w'` are
 related by the plumbing at the node of `e`, with `a = C.branchCoord Z σ e w` and

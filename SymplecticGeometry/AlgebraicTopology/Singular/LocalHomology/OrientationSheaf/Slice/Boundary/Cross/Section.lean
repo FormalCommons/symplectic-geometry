@@ -133,7 +133,8 @@ theorem germ_orientationSheaf_eq_zeroSliceProdChartCross
   have hyT : (y : T) ∈ (f.halfSpaceModelWithCorners hf).interior T :=
     (he.zeroSliceProdChart_mem_interior_iff (hDK ⟨hv, hyK⟩)).1 (hxv ▸ x.property)
   have hyC : y ∈ I'.interior C := (h.mem_interior_iff y).2 hyT
-  have hye : (y : T) ∈ e.source := he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hyK
+  have hye : (y : T) ∈ e.source :=
+    e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK (mem_closedBall_self hr) hyK
   have h0y : ((0 : F), y) ∈ Ψ.source := hDK ⟨mem_closedBall_self hr, hyK⟩
   have hΨ0 : Ψ (0, y) = y := e.zeroSliceProdChart_mk_zero he.mem_iff_fst_eq_zero hye
   -- A chart of `T` with values in `F × E'` in which the normal ball over `y` is convex.

@@ -17,8 +17,9 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.
 Let `T` be the balanced, attached tree of spheres of shifted cylinders `u_k` at a bubbling point
 `z` of their limit `v`, as in
 `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_none`
-(`RootComponentLevel.lean`), and let finitely many root components, pairwise distinct at each
-step, be attached to the cylinders at shifted points `y l k → z`. That theorem places each of
+(`RootComponentLevel.lean`), read along a subsequence `χ`, and let finitely many root components
+of the `x_{χ k}`, pairwise distinct at each step, be attached to the cylinders at shifted points
+`y l k → z`. That theorem places each of
 them, along one subsequence, on a level of `T`, in the neck between the limit cylinder and the
 root of `T`, or in the neck above a level of `T` with a parent
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`).
@@ -101,18 +102,18 @@ There is `η₁ > 0` with the following property.
 Let `η < η₁`, `χ` a subsequence, `z ∈ Z` and `T` a tree of spheres of the rescalings of
 `u_{χ k}` at `z`, balanced for `η`, whose spheres are attached to each other. Then `v` tends at
 `z` to the value of the root sphere of `T` at `∞`. Let `a l k`, for `l` in a finite type, be
-sphere components of `x k` with no parent, pairwise distinct for each `k`, attached to the
-cylinder `i k` at points with the coordinates `(c_k + s, t)` for some `y l k = (s, t')` with `t`
-the class of `t'`, where `y l k → z`, and whose values at their node toward the cylinder tend to
-`q l`.
+sphere components of `x (χ k)` with no parent, pairwise distinct for each `k`, attached to the
+cylinder `i (χ k)` at points with the coordinates `(c_{χ k} + s, t)` for some `y l k = (s, t')`
+with `t` the class of `t'`, where `y l k → z`, and whose values at their node toward the
+cylinder tend to `q l`.
 
-Then there is one subsequence `φ` along which, with `y' l = y l ∘ χ`:
+Then there is one subsequence `φ` along which:
 
 * the components `l` of a set `r` fall in the neck between the limit cylinder and the root of
-  `T`: the readings of `y' l` at the root of `T` tend to `∞`, and `q l` is the value of the root
+  `T`: the readings of `y l` at the root of `T` tend to `∞`, and `q l` is the value of the root
   sphere at `∞`, that is, the limit of `v` at `z`;
 * the others split into a set `s` and a set `t` with the data `BubbleLevelTree.IsLevelsAndNecks`
-  of `T` and its spheres, for the points `y' l` seen as finite points of the Riemann sphere,
+  of `T` and its spheres, for the points `y l` seen as finite points of the Riemann sphere,
   their readings `T.levelCoord` at the levels of `T`, and the centres `T.s'` of the levels: the
   components of `s` on a level at a point that does not bubble, those of `t` in the neck above a
   level with a parent. -/
@@ -142,23 +143,24 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
       T.IsBalanced η → T.IsAttached T.sphere →
       Tendsto v (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) ∧
-      ∀ ⦃κ : Type*⦄ [Finite κ] ⦃a : κ → ∀ k, {v // v ∉ range (x k).domain.cylinders}⦄,
+      ∀ ⦃κ : Type*⦄ [Finite κ] ⦃a : κ → ∀ k, {v // v ∉ range (x (χ k)).domain.cylinders}⦄,
       (∀ k, Injective (a · k)) →
-      (∀ l k, (x k).domain.parent (a l k) = none) →
-      (∀ l k, (x k).domain.attachedIndex (a l k) = i k) →
+      (∀ l k, (x (χ k)).domain.parent (a l k) = none) →
+      (∀ l k, (x (χ k)).domain.attachedIndex (a l k) = i (χ k)) →
       ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ l k, OnePoint.cylinderCoord
-        ((x k).domain.attachmentPoint (a l k)) =
-          (c k + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
+        ((x (χ k)).domain.attachmentPoint (a l k)) =
+          (c (χ k) + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
       (∀ l, Tendsto (y l) atTop (𝓝 z)) →
-      ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x k).sphereMap (a l k).property
-        (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2) atTop (𝓝 (q l))) →
+      ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x (χ k)).sphereMap (a l k).property
+        (flagPoint (x (χ k)).domain.data ((x (χ k)).domain.parentDart (a l k))).2) atTop
+          (𝓝 (q l))) →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ r : Set κ,
-        (∀ l ∈ r, Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ ν) (y l (χ (φ ν)))‖) atTop atTop ∧
+        (∀ l ∈ r, Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ ν) (y l (φ ν))‖) atTop atTop ∧
           q l = T.sphere T.root ∞) ∧
         ∃ s t : Set {l // l ∉ r}, (∀ l, l ∈ s ∨ l ∈ t) ∧
           T.toBubbleLevelTree.IsLevelsAndNecks T.sphere
             (fun j n w ↦ T.levelCoord j n (equivRealProdCLM (affineChart w))) T.s'
-            (fun (l : {l // l ∉ r}) n ↦ (equivRealProdCLM.symm (y l (χ n)) : OnePoint ℂ))
+            (fun (l : {l // l ∉ r}) n ↦ (equivRealProdCLM.symm (y l n) : OnePoint ℂ))
             (fun l : {l // l ∉ r} ↦ q l) φ s t := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_level_of_parent_eq_none he he_inj hZ hvper hvint hm hv
@@ -166,13 +168,12 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
     fun κ _ a ha hpar hidx y hy hyz q hq ↦ ?_⟩⟩
   obtain ⟨φ, hφ, hL⟩ := (H hη hχ hz T hTb hTa).2 hpar hidx hy hyz hq
   have hyinj (k : ℕ) : Injective (y · k) :=
-    (x k).domain.injective_of_cylinderCoord_attachmentPoint_eq (ha k) (hpar · k) (hidx · k)
+    (x (χ k)).domain.injective_of_cylinderCoord_attachmentPoint_eq (ha k) (hpar · k) (hidx · k)
       (hy · k)
   obtain ⟨N, r, hr, s, t, hst, hD⟩ :=
     T.toBubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit (U := T.sphere)
-      (fun j ↦ (T.prop j).eventually_pos.mono fun _ h ↦ h.ne') (Y := fun l k ↦ y l (χ k))
-      (.of_forall fun k ↦ hyinj (χ k)) hφ.tendsto_atTop
-      (fun l ↦ (hyz l).comp (hχ.comp hφ).tendsto_atTop) hL
+      (fun j ↦ (T.prop j).eventually_pos.mono fun _ h ↦ h.ne') (Y := y)
+      (.of_forall hyinj) hφ.tendsto_atTop (fun l ↦ (hyz l).comp hφ.tendsto_atTop) hL
   exact ⟨fun ν ↦ φ (ν + N), hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, r, hr, s, t, hst, hD⟩
 
 /-- **The root components at a bubbling point of the limit cylinder, on the tree with a constant
@@ -181,7 +182,7 @@ root above the tree of the bubbling point.** Take the setting and the conclusion
 `T' = T.addRoot z` be the tree with a new root level above the root of `T`, whose sphere is the
 constant map `T.sphere T.root ∞`, the other spheres being those of `T`; its levels are the new
 root and the images of the levels of `T` by `T.addRootEmb z`. Then along one subsequence `φ`,
-with `y' l = y l ∘ χ ∘ φ`:
+with `y' l = y l ∘ φ`:
 
 * the components `l` of a set `r` fall in the neck between the limit cylinder and the root of
   `T`: the readings of `y' l` at the root of `T` tend to `∞`, and `q l = T.sphere T.root ∞`;
@@ -222,23 +223,24 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
       T.IsBalanced η → T.IsAttached T.sphere →
       Tendsto v (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) ∧
-      ∀ ⦃κ : Type*⦄ [Finite κ] ⦃a : κ → ∀ k, {v // v ∉ range (x k).domain.cylinders}⦄,
+      ∀ ⦃κ : Type*⦄ [Finite κ] ⦃a : κ → ∀ k, {v // v ∉ range (x (χ k)).domain.cylinders}⦄,
       (∀ k, Injective (a · k)) →
-      (∀ l k, (x k).domain.parent (a l k) = none) →
-      (∀ l k, (x k).domain.attachedIndex (a l k) = i k) →
+      (∀ l k, (x (χ k)).domain.parent (a l k) = none) →
+      (∀ l k, (x (χ k)).domain.attachedIndex (a l k) = i (χ k)) →
       ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ l k, OnePoint.cylinderCoord
-        ((x k).domain.attachmentPoint (a l k)) =
-          (c k + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
+        ((x (χ k)).domain.attachmentPoint (a l k)) =
+          (c (χ k) + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
       (∀ l, Tendsto (y l) atTop (𝓝 z)) →
-      ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x k).sphereMap (a l k).property
-        (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2) atTop (𝓝 (q l))) →
+      ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x (χ k)).sphereMap (a l k).property
+        (flagPoint (x (χ k)).domain.data ((x (χ k)).domain.parentDart (a l k))).2) atTop
+          (𝓝 (q l))) →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ r : Set κ,
-        (∀ l ∈ r, Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ ν) (y l (χ (φ ν)))‖) atTop atTop ∧
+        (∀ l ∈ r, Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ ν) (y l (φ ν))‖) atTop atTop ∧
           q l = T.sphere T.root ∞) ∧
         ∃ s t : Set {l // l ∉ r}, Disjoint s t ∧ (∀ l, l ∈ s ∨ l ∈ t) ∧
           (∃ (j : s → T.ι) (q' : s → ℝ × ℝ),
             (T.addRoot z).IsLevelData (T.addRootSphere z T.sphere)
-              (fun b ↦ T.addRootEmb z (j b)) (fun b ν ↦ T.levelCoord (j b) (φ ν) (y b (χ (φ ν))))
+              (fun b ↦ T.addRootEmb z (j b)) (fun b ν ↦ T.levelCoord (j b) (φ ν) (y b (φ ν)))
               q' fun b ↦ q b) ∧
           ∃ (n' m' : t → T.ι) (p' : (T.addRoot z).ι → ℕ → ℝ × ℝ),
             (∀ j ν, p' (T.addRootEmb z j) ν = T.s' j (φ ν)) ∧
@@ -251,8 +253,8 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
                 ∞ = q (Sum.elim (fun a ↦ a.val.val) (fun a ↦ a.val) a)) ∧
             (T.addRoot z).IsNeckData
               (Sum.elim (fun a ↦ T.addRootEmb z (n' a)) fun _ : r ↦ T.addRootEmb z T.root) p'
-              (Sum.elim (fun a ν ↦ T.levelCoord (m' a) (φ ν) (y a (χ (φ ν))))
-                fun l ν ↦ y l (χ (φ ν))) := by
+              (Sum.elim (fun a ν ↦ T.levelCoord (m' a) (φ ν) (y a (φ ν)))
+                fun l ν ↦ y l (φ ν)) := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none he he_inj hZ hvper
       hvint hm hv
@@ -261,7 +263,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
   obtain ⟨φ, hφ, r, hr, s, t, hst, hD⟩ := (H hη hχ hz T hTb hTa).2 ha hpar hidx hy hyz hq
   -- At the centre of the root of `T`, the reading at the root is `0`, so a point of the neck at
   -- the root eventually differs from that centre.
-  have hne : ∀ᶠ ν in atTop, ∀ l : r, y l (χ (φ ν)) ≠ T.s' T.root (φ ν) :=
+  have hne : ∀ᶠ ν in atTop, ∀ l : r, y l (φ ν) ≠ T.s' T.root (φ ν) :=
     eventually_all.2 fun l ↦ ((hr l l.property).1.eventually_gt_atTop 0).mono fun ν hν h ↦ by
       simp [SmoothTwoForm.BubbleTreeLevels.levelCoord_def, h] at hν
   obtain ⟨N, hN⟩ := eventually_atTop.1 hne
@@ -274,12 +276,12 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
     (T.addRootEmb z).injective.extend_apply _ _ j
   have hφN : StrictMono fun ν ↦ φ (ν + N) := hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N
   obtain ⟨hpar', -, hneck⟩ := hn.addRoot_of_parent_eq_some hnm
-    (z' := fun (l : r) ν ↦ y l (χ (φ (ν + N))))
+    (z' := fun (l : r) ν ↦ y l (φ (ν + N)))
     (fun ν ↦ ((x _).domain.injective_of_cylinderCoord_attachmentPoint_eq (ha _) (hpar · _)
       (hidx · _) (hy · _)).comp Subtype.val_injective)
     (fun l ν ↦ hN (ν + N) (Nat.le_add_left N ν) l)
     (by simpa [comp_def] using (T.isBubbleLevel T.root).tendsto_center.comp hφN.tendsto_atTop)
-    (fun l ↦ (hyz l).comp (hχ.comp hφN).tendsto_atTop) z hp' T.sphere
+    (fun l ↦ (hyz l).comp hφN.tendsto_atTop) z hp' T.sphere
   refine ⟨fun ν ↦ φ (ν + N), hφN, r,
     fun l hl ↦ ⟨(hr l hl).1.comp (tendsto_add_atTop_nat N), (hr l hl).2⟩, s, t, hD.disjoint, hst,
     ⟨j, q', by simpa using hj.addRoot z⟩, n', m', p', fun j ν ↦ by rw [hp'], hpar',

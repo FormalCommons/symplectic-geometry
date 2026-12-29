@@ -155,10 +155,12 @@ theorem orientationSheafStalkIsoOfMemInterior_eq_zeroSliceProdChartCross
         (zeroSliceProdChartCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
           (finrank ℝ E)
           (he.finrank_eq_add
-            (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hyK)).symm
+            (e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK
+                (mem_closedBall_self hr) hyK)).symm
           (baseChangeOrientationModuleLocalHomologyEquiv k F u ⊗ₜ α)) := by
   let := h.chartedSpace
-  have hy := he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hyK
+  have hy := e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK
+      (mem_closedBall_self hr) hyK
   have hyT : (y : T) ∈ I.interior T := (h.mem_interior_iff y).1 hyC
   rw [h.orientationSheafStalkEquiv_eq k he y hy hyT hyC] at hs
   -- `s`, read through the product chart, is the cross product of `u` with `N`.
@@ -216,7 +218,8 @@ theorem orientationSheafStalkIsoOfMemInterior_germ_eq_zeroSliceProdChartCross
         (zeroSliceProdChartCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
           (finrank ℝ E)
           (he.finrank_eq_add
-            (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hyK)).symm
+            (e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK
+                (mem_closedBall_self hr) hyK)).symm
           (baseChangeOrientationModuleLocalHomologyEquiv k F u ⊗ₜ α)) := by
   let := h.chartedSpace
   have key := Module.Invertible.apply_linearMapEquivOfEquivTensor
