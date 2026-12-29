@@ -71,20 +71,19 @@ be stable.
   of levels, none of them the root. Each of them avoids the root by
   `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root`; that two of them share no level is
   `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_apply_of_w_ne` in each pair of charts:
-  - `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.eq_of_apply_eq_of_w_eq`: two
-    trees hanging from one level at points `z` and `z'` share a level only if `z = z'`;
-  - `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.eq_of_apply_eq_of_w_eq_inv`: two
-    trees hanging from one level at the points `1 / z` and `1 / z'` share a level only if
-    `z = z'`;
-  - `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.apply_ne_apply_of_w_eq_inv`: two
-    trees hanging from one level, at a point `z` with `|z| < r` and at the point `1 / z'` for a
-    point `z' ≠ 0` with `|z'| < r⁻¹`, share no level, since these points of the Riemann sphere
-    differ (`OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`).
-* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`: so the
-  levels of the trees hanging from one level of `T` at such points, in both charts, map
-  injectively into those of `T`;
-* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma`:
-  and the root of `T` is the image of none of their levels.
+  - `SymplecticGeometry.Floer.BubbleLevelTree.eq_of_apply_eq_of_w_eq`: two trees hanging from
+    one level at points `z` and `z'` share a level only if `z = z'`;
+  - `SymplecticGeometry.Floer.BubbleLevelTree.eq_of_apply_eq_of_w_eq_inv`: two trees hanging
+    from one level at the points `1 / z` and `1 / z'` share a level only if `z = z'`;
+  - `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_apply_of_w_eq_inv`: two trees hanging
+    from one level, at a point `z` with `|z| < r` and at the point `1 / z'` for a point `z' ≠ 0`
+    with `|z'| < r⁻¹`, share no level, since these points of the Riemann sphere differ
+    (`OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`).
+* `SymplecticGeometry.Floer.BubbleLevelTree.injective_sumElim_sigma`: so the levels of the trees
+  hanging from one level of `T` at such points, in both charts, map injectively into those of
+  `T`;
+* `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sumElim_sigma`: and the root of
+  `T` is the image of none of their levels.
 
 ## References
 
@@ -98,46 +97,17 @@ open Complex Metric Set TauCeti
 open scoped Manifold OnePoint TauCeti.ComplexManifold
 open SymplecticGeometry (complexCurveOrientation)
 
-namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
+namespace SymplecticGeometry.Floer.BubbleLevelTree
 
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
-  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
-  {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] {σ : JHSimplex ω n}
-  {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))}
-  {e : M → F} {δ η : ℝ} {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)}
-  {v : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
-  {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
-
-/-- The points of the grafts are distinct: a point `z` with `|z| < r` of the affine chart differs
-from the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹` of the chart at `∞`
-(`OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`), and both coordinate maps are
-injective. -/
-private theorem injective_sumElim_inv {s t : Finset (ℝ × ℝ)} {r : ℝ}
-    (hs : ∀ z ∈ s, ‖equivRealProdCLM.symm z‖ < r) (ht : ∀ z ∈ t, ‖equivRealProdCLM.symm z‖ < r⁻¹)
-    (ht0 : ∀ z ∈ t, equivRealProdCLM.symm z ≠ 0) :
-    (Sum.elim (fun z : s ↦ z.val)
-      fun z : t ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹).Injective := by
-  refine Function.Injective.sumElim Subtype.val_injective
-    (fun z z' h ↦ Subtype.ext (equivRealProdCLM.symm.injective ?_)) fun z z' h ↦
-      OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt (hs z z.property).le
-        (ht z' z'.property) ?_
-  · simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_inj] using
-      congrArg equivRealProdCLM.symm h
-  · rw [OnePoint.invChart_symm_of_ne_zero (ht0 z' z'.property), OnePoint.coe_eq_coe, h,
-      ContinuousLinearEquiv.symm_apply_apply]
-
-variable {w₀ w₁ w₂ : ℝ × ℝ} {T : BubbleLevelTree w₀} {S : BubbleLevelTree w₁}
+variable {w₀ w₁ w₂ : ℝ × ℝ} (T : BubbleLevelTree w₀) {S : BubbleLevelTree w₁}
   {S' : BubbleLevelTree w₂} {f : S.ι → T.ι} {f' : S'.ι → T.ι} {a : T.ι}
 
 /-- **The trees at bubbling points of the affine chart are disjoint.** Let `f` and `f'` be maps
 from the levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the
 parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at the
 points `z` and `z'`. If a level of `S` and a level of `S'` have the same image, then `z = z'`.
-This is the case of the trees that `exists_bubbleLevelTree` hangs at two bubbling points of
-`L.affine`. -/
+This is the case of the trees that `Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`
+hangs at two bubbling points of `L.affine`. -/
 theorem eq_of_apply_eq_of_w_eq (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
     (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i))
     (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
@@ -151,7 +121,8 @@ from the levels of trees `S` and `S'` to those of `T`, each sending the parent o
 parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at the
 coordinates `1 / z` and `1 / z'` of points `z` and `z'` of the chart at `∞`. If a level of `S` and
 a level of `S'` have the same image, then `z = z'`. This is the case of the trees that
-`exists_bubbleLevelTree` hangs at two bubbling points of `L.atInfty`. -/
+`Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree` hangs at two bubbling points of
+`L.atInfty`. -/
 theorem eq_of_apply_eq_of_w_eq_inv
     (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
     (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i))
@@ -169,7 +140,8 @@ from the levels of trees `S` and `S'` to those of `T`, each sending the parent o
 parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at a
 point `z` with `|z| < r` and at the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹`.
 Then no level of `S` has the same image as a level of `S'`. This is the case of the trees that
-`exists_bubbleLevelTree` hangs at a bubbling point of `L.affine` and at one of `L.atInfty`. -/
+`Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree` hangs at a bubbling point of `L.affine`
+and at one of `L.atInfty`. -/
 theorem apply_ne_apply_of_w_eq_inv
     (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
     (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i))
@@ -213,14 +185,14 @@ theorem injective_sumElim_sigma (hfA : ∀ z, Injective (fA z)) (hfB : ∀ z, In
       fun x : Σ z, (SB z).ι ↦ fB x.1 x.2) := by
   refine Injective.sumElim ?_ ?_ fun x x' h ↦ ?_
   · rintro ⟨z, i⟩ ⟨z', i'⟩ h
-    obtain rfl := hzA (eq_of_apply_eq_of_w_eq (hpA z) (hpA z') (hrA z) (hrA z') (hwA z)
+    obtain rfl := hzA (T.eq_of_apply_eq_of_w_eq (hpA z) (hpA z') (hrA z) (hrA z') (hwA z)
       (hwA z') h)
     exact congrArg (Sigma.mk z) (hfA z h)
   · rintro ⟨z, i⟩ ⟨z', i'⟩ h
-    obtain rfl := hzB (eq_of_apply_eq_of_w_eq_inv (hpB z) (hpB z') (hrB z) (hrB z') (hwB z)
+    obtain rfl := hzB (T.eq_of_apply_eq_of_w_eq_inv (hpB z) (hpB z') (hrB z) (hrB z') (hwB z)
       (hwB z') h)
     exact congrArg (Sigma.mk z) (hfB z h)
-  · exact apply_ne_apply_of_w_eq_inv (hpA x.1) (hpB x'.1) (hrA x.1) (hrB x'.1) (hzAr x.1)
+  · exact T.apply_ne_apply_of_w_eq_inv (hpA x.1) (hpB x'.1) (hrA x.1) (hrB x'.1) (hzAr x.1)
       (hzBr x'.1) (hzB0 x'.1) (hwA x.1) (hwB x'.1) x.2 x'.2 h
 
 /-- **The trees hanging from a level of `T` avoid its root.** If maps `fA z` and `fB z` from the
@@ -239,6 +211,39 @@ theorem root_notMem_range_sumElim_sigma
     T.apply_ne_root (SB x.1) (hpB x.1) (hrB x.1) x.2 hx]
 
 end Levels
+
+end SymplecticGeometry.Floer.BubbleLevelTree
+
+namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
+  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
+  {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] {σ : JHSimplex ω n}
+  {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))}
+  {e : M → F} {δ η : ℝ} {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)}
+  {v : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
+  {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
+
+/-- The points of the grafts are distinct: a point `z` with `|z| < r` of the affine chart differs
+from the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹` of the chart at `∞`
+(`OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`), and both coordinate maps are
+injective. -/
+private theorem injective_sumElim_inv {s t : Finset (ℝ × ℝ)} {r : ℝ}
+    (hs : ∀ z ∈ s, ‖equivRealProdCLM.symm z‖ < r) (ht : ∀ z ∈ t, ‖equivRealProdCLM.symm z‖ < r⁻¹)
+    (ht0 : ∀ z ∈ t, equivRealProdCLM.symm z ≠ 0) :
+    (Sum.elim (fun z : s ↦ z.val)
+      fun z : t ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹).Injective := by
+  refine Function.Injective.sumElim Subtype.val_injective
+    (fun z z' h ↦ Subtype.ext (equivRealProdCLM.symm.injective ?_)) fun z z' h ↦
+      OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt (hs z z.property).le
+        (ht z' z'.property) ?_
+  · simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_inj] using
+      congrArg equivRealProdCLM.symm h
+  · rw [OnePoint.invChart_symm_of_ne_zero (ht0 z' z'.property), OnePoint.coe_eq_coe, h,
+      ContinuousLinearEquiv.symm_apply_apply]
 
 /-- **A tree of spheres of `L` at a bubbling point, with its embedding.** Let `S` be a tree of
 spheres at a point `z` of one chart of the `SphereBubbleTreeLimit` `L`, read through
@@ -529,7 +534,7 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
     exacts [hrA z, hrB z]
   -- The roots of the trees hang from the root of `T` at distinct points.
   have hinj : Function.Injective fun k ↦ f k (S k).root := by
-    have h := injective_sumElim_sigma (fun z ↦ (fA z).injective) (fun z ↦ (fB z).injective)
+    have h := T.injective_sumElim_sigma (fun z ↦ (fA z).injective) (fun z ↦ (fB z).injective)
       (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq) hrA hrB Subtype.val_injective
       Subtype.val_injective (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
       (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
