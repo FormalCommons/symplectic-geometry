@@ -268,6 +268,72 @@ theorem mk_apply_eq_of_plShiftSetoid_mk_eq_mk {n : ℕ} {g g' : C(simplex.{0} n,
   rw [← hp x]
   exact MulAction.orbitRel.Quotient.quotient_smul_eq.symm
 
+/-- A class whose dimension is `d` as a pair with its dimension is a class of dimension `d`. -/
+theorem exists_sigma_mk_plShiftSetoid_eq {d : ℕ}
+    (s : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid E m.down))
+    (h : s.1.down = d) :
+    ∃ c : Quotient (plShiftSetoid E d),
+      (⟨⟨d⟩, c⟩ : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid E m.down)) = s := by
+  obtain ⟨⟨m⟩, c⟩ := s
+  subst h
+  exact ⟨c, rfl⟩
+
+/-- Equal classes, as pairs with their dimension, have equal faces opposite to vertices of equal
+values. -/
+theorem sigma_mk_plShiftFace_eq_of_sigma_mk_eq
+    {d d' : ℕ} {c : Quotient (plShiftSetoid E d)}
+    {c' : Quotient (plShiftSetoid E d')}
+    (h : (⟨⟨d⟩, c⟩ : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid E m.down)) = ⟨⟨d'⟩, c'⟩)
+    {W : (simplex.{0} d).Idx} {W' : (simplex.{0} d').Idx} {w : Fin (d + 1)} {w' : Fin (d' + 1)}
+    (hW : W.val = Finset.univ.erase ⟨w⟩) (hW' : W'.val = Finset.univ.erase ⟨w'⟩)
+    (hw : (w : ℕ) = w') :
+    (⟨⟨_⟩, plShiftFace c W⟩ : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid E m.down)) =
+      ⟨⟨_⟩, plShiftFace c' W'⟩ := by
+  obtain rfl : d = d' := congrArg (fun s => s.1.down) h
+  obtain rfl := eq_of_heq (Sigma.mk.inj h).2
+  obtain rfl := Fin.ext hw
+  obtain rfl := Subtype.ext (hW.trans hW'.symm)
+  rfl
+
+/-- For vertices `a` and `a' = a.succAbove b` of the standard `(m + 2)`-simplex with
+`a = a'.succAbove b'`, the face opposite to `b` of the face of a class `q` opposite to `a` and
+the face opposite to `b'` of the face of `q` opposite to `a'` agree, as pairs with their dimension:
+both are the face of `q` opposite to `a` and `a'`. -/
+theorem sigma_mk_plShiftFace_plShiftFace_simplexFacet_eq_of_succAbove_eq {m : ℕ}
+    (q : Quotient (plShiftSetoid E (m + 2))) {a a' : Fin (m + 3)} {b b' : Fin (m + 2)}
+    (hb : a.succAbove b = a') (hb' : a'.succAbove b' = a)
+    {W : (simplex.{0} ((simplexFacet a).val.card - 1)).Idx}
+    {W' : (simplex.{0} ((simplexFacet a').val.card - 1)).Idx}
+    (hW : W.val = Finset.univ.erase ⟨Fin.cast (congrArg (· + 1)
+      (card_simplexFacet_sub_one a).symm) b⟩)
+    (hW' : W'.val = Finset.univ.erase ⟨Fin.cast (congrArg (· + 1)
+      (card_simplexFacet_sub_one a').symm) b'⟩) :
+    (⟨⟨_⟩, plShiftFace (plShiftFace q (simplexFacet a)) W⟩ :
+        Σ n : ULift.{0} ℕ, Quotient (plShiftSetoid E n.down)) =
+      ⟨⟨_⟩, plShiftFace (plShiftFace q (simplexFacet a')) W'⟩ := by
+  have hab : a ≠ a' := fun h => (Fin.succAbove_ne a b) (hb.trans h.symm)
+  have hne : ((Finset.univ.erase (⟨a⟩ : ULift.{0} (Fin (m + 3)))).erase ⟨a'⟩).Nonempty := by
+    rw [← Finset.card_pos, Finset.card_erase_of_mem (Finset.mem_erase.2
+      ⟨fun h => hab (congrArg ULift.down h).symm, Finset.mem_univ _⟩),
+      Finset.card_erase_of_mem (Finset.mem_univ _)]
+    simp
+  let V : (simplex.{0} (m + 2)).Idx := ⟨_, hne⟩
+  have hi : V ≤ simplexFacet a := by
+    rw [simplexFacet_def, le_stdSimplexFacet_iff]
+    exact fun h => Finset.notMem_erase _ _ (Finset.mem_of_mem_erase h)
+  have hi' : V ≤ simplexFacet a' := by
+    rw [simplexFacet_def, le_stdSimplexFacet_iff]
+    exact Finset.notMem_erase _ _
+  obtain rfl : W = (simplexFaceIso (m + 2) (simplexFacet a)).idxIso ⟨V, hi⟩ :=
+    Subtype.ext (hW.trans (coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq a b ⟨V, hi⟩
+      (by rw [hb])).symm)
+  obtain rfl : W' = (simplexFaceIso (m + 2) (simplexFacet a')).idxIso ⟨V, hi'⟩ :=
+    Subtype.ext (hW'.trans (coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq a' b'
+      ⟨V, hi'⟩ (by rw [hb']; exact Finset.erase_right_comm)).symm)
+  exact (plShiftFace_plShiftFace ⟨m + 2⟩ q (simplexFacet a) ⟨V, hi⟩ :).trans
+    (plShiftFace_plShiftFace ⟨m + 2⟩ q (simplexFacet a') ⟨V, hi'⟩).symm
+
+
 section Map
 
 variable {F : Type} [TopologicalSpace F] [MulAction Circle F]
