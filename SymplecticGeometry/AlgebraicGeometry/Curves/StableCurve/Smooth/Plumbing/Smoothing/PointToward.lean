@@ -148,7 +148,6 @@ private noncomputable def serreGraphSmoothingIso :
     obtain ⟨f, s⟩ := e
     refine (src_serreGraph_smoothing τ h hy (contractNodesFlagEquiv τ h hy f, s)).trans ?_
     rw [coe_smoothingNodeEquiv_contractNodesFlagEquiv, serreGraph_contractNodes_src]
-    rfl
   map_rev _ := rfl
 
 variable {τ h hy}
