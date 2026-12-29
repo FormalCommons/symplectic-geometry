@@ -12,11 +12,14 @@ public import Mathlib.CategoryTheory.Preadditive.Basic
 
 In a preadditive category, the morphisms between two objects form an abelian group, so they can be
 multiplied by integers. This file proves that `r • f` is an isomorphism when `f` is one and `r` is a
-unit of `ℤ`, that is `r = ±1`; its inverse is `r • inv f`.
+unit of `ℤ`, that is `r = ±1`; its inverse is `r • inv f`. Conversely, for such `r`, `f` is an
+isomorphism when `r • f` is one, since `f = r • (r • f)`.
 
 ## Main results
 
 * `CategoryTheory.IsIso.zsmul_of_isUnit`: a unit multiple of an isomorphism is an isomorphism.
+* `CategoryTheory.isIso_zsmul_iff`: for a unit `r` of `ℤ`, `r • f` is an isomorphism if and only if
+  `f` is one.
 -/
 
 public section
@@ -32,6 +35,14 @@ theorem IsIso.zsmul_of_isUnit {r : ℤ} (hr : IsUnit r) (f : X ⟶ Y) [IsIso f] 
   have h : r * r = 1 := Int.isUnit_mul_self hr
   exact ⟨r • inv f, by simp [Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, h],
     by simp [Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, h]⟩
+
+/-- In a preadditive category, for a unit `r` of `ℤ`, `r • f` is an isomorphism if and only if `f`
+is one. Some hypothesis on `r` is needed for the reverse implication: in abelian groups, `2 • 𝟙 ℤ`
+is not an isomorphism. -/
+theorem isIso_zsmul_iff {r : ℤ} (hr : IsUnit r) (f : X ⟶ Y) : IsIso (r • f) ↔ IsIso f := by
+  refine ⟨fun _ ↦ ?_, fun _ ↦ IsIso.zsmul_of_isUnit hr f⟩
+  have h : r • r • f = f := by rw [smul_smul, Int.isUnit_mul_self hr, one_smul]
+  exact h ▸ IsIso.zsmul_of_isUnit hr (r • f)
 
 end CategoryTheory
 
