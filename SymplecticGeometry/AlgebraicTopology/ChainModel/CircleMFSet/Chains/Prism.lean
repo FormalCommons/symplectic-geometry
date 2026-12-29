@@ -168,6 +168,7 @@ theorem prismCellMap_def :
 
 /-- The map of `prismCellMap` at `(x, a)` is `a` times the pair of `prismShift hE i q φ hφ x`
 times the `X` coordinate of `σ` at `(φ x).1`, and of the representative of `q` at `x`. -/
+@[simp]
 theorem prismCellMap_map_apply (p : ((prism hE).circleCell ⟨⟨m⟩, q⟩).total) :
     (prismCellMap hE q φ hφ σ).map p =
       (p.2.toCircle • prismShift hE i q φ hφ p.1 •
@@ -175,8 +176,7 @@ theorem prismCellMap_map_apply (p : ((prism hE).circleCell ⟨⟨m⟩, q⟩).tot
             ((simplicialPL hE).circleCell i).total)).1,
         p.2.toCircle • q.out p.1) := by
   rw [prismCellMap_def, EquivariantCellMap.ofMap_map_apply, CircleCell.totalMap_apply,
-    circleCell_map, ContinuousMap.coe_mk,
-    show (prism hE).map ⟨⟨m⟩, q⟩ = q.out from simplicialPL_map (hE.prod unitInterval) _]
+    circleCell_map, ContinuousMap.coe_mk, prism_map]
 
 end Shift
 
@@ -205,6 +205,7 @@ theorem prismSimplexGenerator_idx (j : Fin (g.idx.1.down + 1)) :
 
 /-- The equivariant map of the generator of the prism over the `j`-th staircase simplex is that
 of `g` carried along `PLCell.staircaseSimplex`. -/
+@[simp]
 theorem prismSimplexGenerator_val (j : Fin (g.idx.1.down + 1)) :
     (prismSimplexGenerator hE g j).val = prismCellMap hE (prismSimplex hE g.idx j)
       (staircaseSimplex g.idx.1.down j) (mk_prismSimplex_out_apply hE g.idx j) g.val :=
@@ -213,7 +214,9 @@ theorem prismSimplexGenerator_val (j : Fin (g.idx.1.down + 1)) :
 /-- The map of the generator of the prism over the `j`-th staircase simplex at `(x, a)`: `a`
 times the pair of `θ x` times the `X` coordinate of `g` at the projection of
 `staircaseSimplex k j x` to the standard `k`-simplex, and of the representative of
-`prismSimplex hE g.idx j` at `x`, where `θ` is the shift `CircleMFSet.prismShift`. -/
+`prismSimplex hE g.idx j` at `x`, where `θ` is the shift `CircleMFSet.prismShift`. It is a
+`simp` lemma that fires before `prismSimplexGenerator_val` rewrites the element. -/
+@[simp↓]
 theorem prismSimplexGenerator_val_map_apply (j : Fin (g.idx.1.down + 1))
     (p : ((prism hE).circleCell ⟨⟨g.idx.1.down + 1⟩, prismSimplex hE g.idx j⟩).total) :
     EquivariantCellMap.map (X := X) (prismSimplexGenerator hE g j).val p =
@@ -247,6 +250,7 @@ theorem prismFaceGenerator_idx (a : Fin (g.idx.1.down + 2)) :
 
 /-- The equivariant map of the generator of the prism over the `a`-th face between the staircase
 simplices is that of `g` carried along `PLCell.staircaseFace`. -/
+@[simp]
 theorem prismFaceGenerator_val (a : Fin (g.idx.1.down + 2)) :
     (prismFaceGenerator hE g a).val = prismCellMap hE (prismFace hE g.idx a)
       (staircaseFace g.idx.1.down a) (mk_prismFace_out_apply hE g.idx a) g.val :=
@@ -255,7 +259,9 @@ theorem prismFaceGenerator_val (a : Fin (g.idx.1.down + 2)) :
 /-- The map of the generator of the prism over the `a`-th face between the staircase simplices
 at `(x, a')`: `a'` times the pair of `θ x` times the `X` coordinate of `g` at the projection of
 `staircaseFace k a x` to the standard `k`-simplex, and of the representative of
-`prismFace hE g.idx a` at `x`, where `θ` is the shift `CircleMFSet.prismShift`. -/
+`prismFace hE g.idx a` at `x`, where `θ` is the shift `CircleMFSet.prismShift`. It is a
+`simp` lemma that fires before `prismFaceGenerator_val` rewrites the element. -/
+@[simp↓]
 theorem prismFaceGenerator_val_map_apply (a : Fin (g.idx.1.down + 2))
     (p : ((prism hE).circleCell ⟨g.idx.1, prismFace hE g.idx a⟩).total) :
     EquivariantCellMap.map (X := X) (prismFaceGenerator hE g a).val p =
