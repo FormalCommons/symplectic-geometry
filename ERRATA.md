@@ -3558,7 +3558,11 @@ Palais1960.
   §4), and its canonical isomorphism of Proposition 9.2.6 (iii) comes
   from the complex orientation of the linearized operators, which does
   not depend on the ring, so it serves every such ring at once; the
-  library asks for data over the one ring it is given. The orientation data
+  library asks for data over the one ring it is given. In the same way, the
+  trivialization of the virtual orientation sheaf
+  (`SymplecticGeometry.StableMap.orientationSheafTrivialization`) is made
+  from orientation data over the one commutative ring it is given, and
+  depends on them, where the source's trivialization is canonical. The orientation data
   ask less than the source's canonical isomorphism: an isomorphism between
   the orientation sheaf of each regular locus and the orientation line of
   its obstruction space on the regular zero set only, invariant under the

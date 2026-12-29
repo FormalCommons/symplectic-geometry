@@ -12,7 +12,9 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.OverlapOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationTrivialization
 import Mathlib.Topology.Maps.Strict.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.ChartOrientationLocallyConstant
 
 /-!
 # The implicit atlas on the moduli space of stable maps
@@ -55,6 +57,13 @@ boundary at its two ends.
   `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section`
   they make the atlas locally orientable (`GluingOrientation.isLocallyOrientable`), and so
   `atlas` is locally orientable given orientation data (`atlas_isLocallyOrientable`).
+* `SymplecticGeometry.StableMap.orientationSheafTrivialization o`, the isomorphism of the
+  constant sheaf `k` with the virtual orientation sheaf that orientation data `o` give, over any
+  commutative ring `k`: the sections of the chart orientation sheaves that `o` defines are
+  compatible and freely generate the stalks, so
+  `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafIsoOfChartSection` applies to them.
+  `virtualOrientationSheafπ_orientationSheafTrivialization` says what it does on the sections
+  over the footprints.
 
 ## References
 
@@ -452,7 +461,7 @@ end AtlasWithBoundary
 
 section Orientation
 
-open CategoryTheory
+open CategoryTheory TopologicalSpace
 open scoped TensorProduct
 
 universe w
@@ -525,6 +534,102 @@ sections `orientation S` are invariant and generate every stalk, which is what
 theorem GluingOrientation.isLocallyOrientable (o : GluingOrientation 𝒜 k) [Nontrivial k]
     (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) : 𝒜.IsLocallyOrientable :=
   𝒜.isLocallyOrientable_of_invariant_section k hΓ o.orientation o.span_germ_orientation
+
+/-- The global sections of the chart orientation sheaves that orientation data define are
+compatible under `chartOrientationSheafIso`, in the form that
+`TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafIsoOfChartSection` asks for: the field
+`chartOrientationSheafIso_orientation`, with the identification of the sections of the
+pushforward along `footprintInterIso` and the restriction to the whole overlap removed. -/
+theorem GluingOrientation.chartOrientationSheafIso_chartOrientationSheafSection
+    (o : GluingOrientation 𝒜 k) {S S' : Finset A} (h : S ⊆ S') :
+    (𝒜.chartOrientationSheafIso k h).hom.hom.app (Opposite.op ⊤)
+        (eqToHom ((𝒜.footprintInter S S').sheafRestrict_obj_obj_obj'
+            (𝒜.chartOrientationSheaf k S) ⊤).symm
+          ((𝒜.chartOrientationSheaf k S).obj.map (homOfLE le_top).op
+            (𝒜.chartOrientationSheafSection k S (o.orientation S)))) =
+      eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (𝒜.footprintInterIso S S').hom
+          ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')) ⊤).symm
+        (eqToHom ((𝒜.footprintInter S' S).sheafRestrict_obj_obj_obj'
+            (𝒜.chartOrientationSheaf k S') _).symm
+          ((𝒜.chartOrientationSheaf k S').obj.map (homOfLE le_top).op
+            (𝒜.chartOrientationSheafSection k S' (o.orientation S')))) := by
+  have h' := congrArg (TopCat.Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso S S').hom
+    ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')) ⊤).inv
+    (o.chartOrientationSheafIso_orientation h)
+  rw [Iso.hom_inv_id_apply] at h'
+  -- the restriction from the overlap to the preimage of the whole overlap is an `eqToHom`
+  rw [h', TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom,
+    show (homOfLE le_top : (TopologicalSpace.Opens.map (𝒜.footprintInterIso S S').hom).obj ⊤ ⟶ ⊤) =
+      eqToHom (TopologicalSpace.Opens.map_top _) from Subsingleton.elim _ _, eqToHom_op,
+    eqToHom_map]
+  simp only [← ConcreteCategory.comp_apply, Category.assoc, eqToHom_trans]
+  -- both sides restrict along `⊤ ≤ ⊤` in the chart at `S'` and then compose with an `eqToHom`;
+  -- the two writings of the open of the overlap and the two equations agree definitionally
+  rfl
+
+/-- The global section of `chartOrientationSheaf 𝒜 k S` that `o.orientation S` defines freely
+generates the stalk at every point of the regular footprint `V_S`: `c ↦ c • germ` is a bijection
+from `k` onto it. This is `bijective_smul_germ_chartOrientationSheaf` applied to the field
+`span_germ_orientation`. -/
+theorem GluingOrientation.bijective_smul_germ_chartOrientationSheafSection
+    (o : GluingOrientation 𝒜 k) (S : Finset A) (y : TopCat.of (𝒜.footprint S)) :
+    Function.Bijective fun c : k ↦ c • (𝒜.chartOrientationSheaf k S).presheaf.germ ⊤ y trivial
+      (𝒜.chartOrientationSheafSection k S (o.orientation S)) :=
+  𝒜.bijective_smul_germ_chartOrientationSheaf k ⊤ _ (fun z _ ↦ by
+    rw [ImplicitAtlasWithBoundary.invariantPushforwardObjEquiv_chartOrientationSheafSection]
+    exact o.span_germ_orientation S z) y trivial
+
+/-- **The trivialization of the virtual orientation sheaf by orientation data.** Orientation data
+`o` of an implicit atlas with boundary `𝒜` over a commutative ring `k` give an isomorphism of the
+constant sheaf with value `k` on `X` with the virtual orientation sheaf
+`virtualOrientationSheaf 𝒜 k`. It is
+`TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafIsoOfChartSection` for the global
+sections `chartOrientationSheafSection 𝒜 k S (o.orientation S)` of the chart orientation sheaves,
+which are compatible (`GluingOrientation.chartOrientationSheafIso_chartOrientationSheafSection`)
+and freely generate every stalk
+(`GluingOrientation.bijective_smul_germ_chartOrientationSheafSection`); on the sections over the
+footprints it is described by `virtualOrientationSheafπ_orientationSheafTrivialization`. Neither
+the nontriviality of `k` nor the invertibility of the orders of the groups `Γ_α` is assumed.
+
+In [Pardon2016], §9.3, the canonical identification of Proposition 9.2.6 (iii) trivializes the
+virtual orientation sheaf of the atlas of Theorem 9.2.10, over every ring in which the orders of
+the groups are units. This definition differs in that the properties of that identification are
+the data `o`, over the one ring `k`, for any implicit atlas with boundary.
+
+Milestone: *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the trivialization
+of the virtual orientation sheaf of the first statement. -/
+def orientationSheafTrivialization (o : GluingOrientation 𝒜 k) :
+    (constantSheaf (Opens.grothendieckTopology (TopCat.of X)) (ModuleCat.{w} k)).obj
+        (ModuleCat.of k k) ≅ 𝒜.virtualOrientationSheaf k :=
+  𝒜.virtualOrientationSheafIsoOfChartSection k
+    (fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S))
+    (fun _ _ h ↦ o.chartOrientationSheafIso_chartOrientationSheafSection h)
+    o.bijective_smul_germ_chartOrientationSheafSection
+
+theorem orientationSheafTrivialization_def (o : GluingOrientation 𝒜 k) :
+    orientationSheafTrivialization o =
+      𝒜.virtualOrientationSheafIsoOfChartSection k
+        (fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S))
+        (fun _ _ h ↦ o.chartOrientationSheafIso_chartOrientationSheafSection h)
+        o.bijective_smul_germ_chartOrientationSheafSection :=
+  (rfl)
+
+/-- **The trivialization on the sections of the orientation data.** Over an open `W` of `X` inside
+the regular footprint `V_S`, the projection `virtualOrientationSheafπ 𝒜 k S` sends the image of
+the class of `c : k` under `orientationSheafTrivialization o` to `c` times the global section of
+`chartOrientationSheaf 𝒜 k S` that `o.orientation S` defines, restricted to the preimage of
+`W`. -/
+theorem virtualOrientationSheafπ_orientationSheafTrivialization (o : GluingOrientation 𝒜 k)
+    (S : Finset A) (W : Opens (TopCat.of X)) (hW : (W : Set X) ⊆ 𝒜.footprint S) (c : k) :
+    (𝒜.virtualOrientationSheafπ k S).hom.app (Opposite.op W)
+        ((orientationSheafTrivialization o).hom.hom.app (Opposite.op W)
+          ((toSheafify (Opens.grothendieckTopology (TopCat.of X))
+            ((Functor.const _).obj (ModuleCat.of k k))).app (Opposite.op W) c)) =
+      c • (𝒜.chartOrientationSheaf k S).obj.map (homOfLE le_top).op
+        (𝒜.chartOrientationSheafSection k S (o.orientation S)) := by
+  rw [orientationSheafTrivialization_def]
+  exact 𝒜.virtualOrientationSheafπ_hom_app_virtualOrientationSheafIsoOfChartSection_hom_hom_app
+    k _ _ _ S W hW c
 
 end Orientation
 
