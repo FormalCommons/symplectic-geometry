@@ -68,6 +68,13 @@ theorem baseChangeOrientationModuleEquivSelf_symm_apply (c : k) :
     (baseChangeOrientationModuleEquivSelf V k).symm c = c ⊗ₜ orientationModuleBasis V () := by
   rw [LinearEquiv.symm_apply_eq, baseChangeOrientationModuleEquivSelf_apply_tmul]
 
+/-- Every element `x` of `k ⊗ o_V` is its coordinate `TauCeti.baseChangeOrientationModuleEquivSelf`
+times `1 ⊗ g`, for the generator `g` of the orientation module selected by the identity chart. -/
+theorem baseChangeOrientationModuleEquivSelf_smul_one_tmul (x : k ⊗[ℤ] orientationModule V) :
+    baseChangeOrientationModuleEquivSelf V k x • ((1 : k) ⊗ₜ orientationModuleBasis V ()) = x := by
+  rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one,
+    ← baseChangeOrientationModuleEquivSelf_symm_apply, LinearEquiv.symm_apply_apply]
+
 /-- **The orientation line is the monoidal unit.** Over a commutative ring `k`, the scalar
 extension `k ⊗ o_V` of the orientation module of `V` is isomorphic to the unit `k` of
 `ModuleCat k`, by the coordinate `TauCeti.baseChangeOrientationModuleEquivSelf`.
