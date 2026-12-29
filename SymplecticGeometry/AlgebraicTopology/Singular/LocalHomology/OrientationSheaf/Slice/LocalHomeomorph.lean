@@ -343,8 +343,8 @@ theorem orientationSheafStalkEquiv_apply_of_localHomologyIsoOfIsLocalHomeomorph
           (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C') x).map
             (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' φ hφ).hom.hom).hom
         (he.orientationSheafStalkEquiv k (φ x) hx hxT
-          ((hφ.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC') s) := by
-  have hxC := (hφ.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC'
+          (hφ.mapsTo_modelWithCorners_interior I' I' rfl hxC') s) := by
+  have hxC := hφ.mapsTo_modelWithCorners_interior I' I' rfl hxC'
   set a := finrank ℝ E'
   set Lp := localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
     (IsLocalHomeomorph.prodMap (f := (id : F → F)) IsOpenEmbedding.id.isLocalHomeomorph hφ)
@@ -420,12 +420,12 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
             (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' (f.restrictPreimage C)
               (hf.restrictPreimage C)).hom.hom).hom
         (h.orientationSheafStalkEquiv k (C.restrictPreimage f x)
-          ((hf.mem_modelWithCorners_interior_iff I₀ I rfl x).2 hxT)
-          (((hf.restrictPreimage C).mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC) s) := by
+          (hf.mapsTo_modelWithCorners_interior I₀ I rfl hxT)
+          ((hf.restrictPreimage C).mapsTo_modelWithCorners_interior I' I' rfl hxC) s) := by
   set fC := f.restrictPreimage C
   have hfC : IsLocalHomeomorph fC := hf.restrictPreimage C
-  have hxT0 := (hf.mem_modelWithCorners_interior_iff I₀ I rfl x).2 hxT
-  have hxC0 := (hfC.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC
+  have hxT0 := hf.mapsTo_modelWithCorners_interior I₀ I rfl hxT
+  have hxC0 := hfC.mapsTo_modelWithCorners_interior I' I' rfl hxC
   -- the chart of `ν ∘ f` at `x` built from that of `ν` at `f x`
   obtain ⟨g, hxg, hfg⟩ := hf x
   set e := h.chart (C.restrictPreimage f x)
@@ -611,7 +611,7 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_orientationSheafStalkEquiv
   let := h'.chartedSpace
   refine orientationSheaf_hom_ext k C' I' fun y ↦ ?_
   obtain ⟨x, hxC'⟩ := y
-  have hxC := (hφ.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC'
+  have hxC := hφ.mapsTo_modelWithCorners_interior I' I' rfl hxC'
   rw [← cancel_epi (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom φ)
     ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
