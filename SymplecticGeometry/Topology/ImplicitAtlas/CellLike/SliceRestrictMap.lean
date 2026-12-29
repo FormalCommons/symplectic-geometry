@@ -470,6 +470,63 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   simp only [Functor.map_comp, Category.assoc]
   rw [Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
     Iso.inv_hom_id_app_assoc]
+  -- the comparisons along `φJ` and along `φ'`, for the two charted structures of `D°` and of the
+  -- preimage of `D'` in `Y_J^s°`
+  let := hνJ.chartedSpace
+  let := hν'.chartedSpace
+  have hcmp :
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom φ')).map
+          (orientationSheafPullbackIsoOfFinrankEq k
+            (modelWithCornersHalfSpaceOrSelf.{u}
+              (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
+            (modelWithCornersHalfSpaceOrSelf.{u}
+              (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat) (by
+                rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift,
+                  finrank_euclideanSpace_fin]
+                congr 1; omega) φC).inv ≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := ofHom φ')
+          (g := ofHom φC.toContinuousMap) (h := ofHom φJ) (by ext; rfl)).hom.app
+          (orientationSheaf k _ (modelWithCornersHalfSpaceOrSelf.{u}
+            (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)))
+          (modelWithCornersHalfSpaceOrSelf.{u}
+            (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat) φJ hφJ).hom =
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
+          (modelWithCornersHalfSpaceOrSelf.{u}
+            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat) φ' hφ').hom ≫
+        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k
+          𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
+          𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat))) (by
+              rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift,
+                finrank_euclideanSpace_fin]
+              congr 1; omega)
+          (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)) := by
+    rw [orientationSheafPullbackIsoOfFinrankEq_def]
+    let : ChartedSpace (HalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat) _ := φC.symm.chartedSpace
+    have hc := orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k
+      𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+        (Fin (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)))
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      φ' φC.toContinuousMap φJ hφ' φC.isLocalHomeomorph hφJ (by ext; rfl)
+    simp only [Iso.trans_inv, eqToIso.inv, Functor.map_comp, Category.assoc]
+    rw [← reassoc_of% hc, Iso.inv_hom_id, Category.comp_id]
+    exact pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq k
+      _ _ _ _ (by
+        rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
+        congr 1; omega)
+      (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)
+      (φC.modelWithCornersInterior_eq_symm_chartedSpace _ _ (by
+        rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
+        congr 1; omega)) φ' hφ'
+  rw [hcmp]
   sorry
 
 end RestrictMap
