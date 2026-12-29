@@ -23,7 +23,10 @@ Tau Ceti's `TauCeti.Topology.Compactification.OnePoint.ProjectiveLine`) allows.
 
 Over any field, `OnePoint.ofHomogeneous u` is the point of `OnePoint K` with homogeneous
 coordinates `u : Fin 2 → K`, the quotient `OnePoint.projDiv (u 0) (u 1)`, which is `∞` for
-`u = 0`. For `u ≠ 0` it is the point of the line spanned by `u` under Mathlib's
+`u = 0`; where `u 1 ≠ 0` it is the finite point `u 0 / u 1` (`OnePoint.ofHomogeneous_eq_coe_div`),
+and `u` is `u 1 • ![u 0 / u 1, 1]` (`Matrix.inv_smul_eq_vec2_div_one`,
+`Matrix.eq_smul_vec2_div_one`; for `u 0 ≠ 0`, `Matrix.inv_smul_eq_vec2_one_div`). For `u ≠ 0` it
+is the point of the line spanned by `u` under Mathlib's
 `OnePoint.equivProjectivization` (`OnePoint.ofHomogeneous_eq_symm_mk`); two such points agree
 exactly when the determinant of the matrix with rows `u` and `w` vanishes
 (`OnePoint.ofHomogeneous_eq_ofHomogeneous_iff`, from Tau Ceti's `OnePoint.eq_iff_det_eq_zero`),
@@ -100,6 +103,25 @@ section Homogeneous
 
 variable {K : Type*} [Field K]
 
+/-- **The affine coordinate of a vector with nonzero second entry.** Dividing `v` by `v 1` gives
+`![v 0 / v 1, 1]`. -/
+theorem _root_.Matrix.inv_smul_eq_vec2_div_one {v : Fin 2 → K} (h : v 1 ≠ 0) :
+    (v 1)⁻¹ • v = ![v 0 / v 1, 1] := by
+  ext i
+  fin_cases i <;> simp [div_eq_inv_mul, h]
+
+/-- A vector with nonzero second entry is that entry times `![v 0 / v 1, 1]`. -/
+theorem _root_.Matrix.eq_smul_vec2_div_one {v : Fin 2 → K} (h : v 1 ≠ 0) :
+    v = v 1 • ![v 0 / v 1, 1] := by
+  rw [← Matrix.inv_smul_eq_vec2_div_one h, smul_inv_smul₀ h]
+
+/-- **The affine coordinate of a vector with nonzero first entry.** Dividing `v` by `v 0` gives
+`![1, v 1 / v 0]`. -/
+theorem _root_.Matrix.inv_smul_eq_vec2_one_div {v : Fin 2 → K} (h : v 0 ≠ 0) :
+    (v 0)⁻¹ • v = ![1, v 1 / v 0] := by
+  ext i
+  fin_cases i <;> simp [div_eq_inv_mul, h]
+
 /-- The point of the projective line with homogeneous coordinates `u`: the quotient
 `u 0 / u 1` in `OnePoint K`, which is `∞` where `u 1 = 0`, also for `u = 0`. -/
 noncomputable def ofHomogeneous (u : Fin 2 → K) : OnePoint K :=
@@ -108,6 +130,12 @@ noncomputable def ofHomogeneous (u : Fin 2 → K) : OnePoint K :=
 theorem ofHomogeneous_def (u : Fin 2 → K) :
     ofHomogeneous u = projDiv (u 0 : OnePoint K) (u 1 : OnePoint K) :=
   (rfl)
+
+/-- Where `u 1 ≠ 0`, the point with homogeneous coordinates `u` is the finite point
+`u 0 / u 1`. -/
+theorem ofHomogeneous_eq_coe_div {u : Fin 2 → K} (h : u 1 ≠ 0) :
+    ofHomogeneous u = ((u 0 / u 1 : K) : OnePoint K) := by
+  rw [ofHomogeneous_def, coe_projDiv_coe _ h]
 
 /-- Multiplying both terms of a quotient of finite points by a nonzero scalar does not change
 the quotient, also when the second term is `0`. -/
@@ -253,13 +281,10 @@ theorem exists_toHomogeneous_ofHomogeneous_eq_smul {u : Fin 2 → K} (hu : u ≠
   by_cases h : u 1 = 0
   · have h0 : u 0 ≠ 0 := fun h0 ↦ hu (funext fun i ↦ by fin_cases i <;> assumption)
     refine ⟨(u 0)⁻¹, inv_ne_zero h0, ?_⟩
-    rw [ofHomogeneous_def, h, coe_projDiv_coe_zero, toHomogeneous_infty]
-    ext i
-    fin_cases i <;> simp [h, h0]
+    rw [ofHomogeneous_def, h, coe_projDiv_coe_zero, toHomogeneous_infty,
+      Matrix.inv_smul_eq_vec2_one_div h0, h, zero_div]
   · refine ⟨(u 1)⁻¹, inv_ne_zero h, ?_⟩
-    rw [ofHomogeneous_def, coe_projDiv_coe _ h, toHomogeneous_coe]
-    ext i
-    fin_cases i <;> simp [h, div_eq_inv_mul]
+    rw [ofHomogeneous_eq_coe_div h, toHomogeneous_coe, Matrix.inv_smul_eq_vec2_div_one h]
 
 open scoped Matrix in
 /-- For a nonzero vector `u`, a matrix `M` sends the homogeneous coordinates
@@ -284,7 +309,7 @@ theorem ofHomogeneous_mem_image_coe_closedBall_iff {𝕜 : Type*} [NormedField �
     rw [ofHomogeneous_def, h, coe_projDiv_coe_zero, norm_zero, mul_zero]
     simp only [Set.mem_image, coe_ne_infty, and_false, exists_false, false_iff, not_le]
     exact mul_pos hb (norm_pos_iff.2 h0)
-  · rw [ofHomogeneous_def, coe_projDiv_coe _ h]
+  · rw [ofHomogeneous_eq_coe_div h]
     simp only [Set.mem_image, coe_eq_coe, exists_eq_right, Metric.mem_closedBall,
       dist_zero_right, norm_div]
     rw [div_le_div_iff₀ (norm_pos_iff.2 h) hb, mul_comm]

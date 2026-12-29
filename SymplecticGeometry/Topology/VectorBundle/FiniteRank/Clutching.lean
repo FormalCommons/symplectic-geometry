@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Glue
 public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
 import SymplecticGeometry.Topology.Algebra.Projectivization
+import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.Topology.ContinuousMap.LaurentMonomial
 
 /-!
@@ -790,13 +791,8 @@ theorem innerSection_eq_smul_outerSection (p : ↥(innerDisc ∩ outerDisc)) :
   -- The coordinate `w` of the outer chart is `z⁻¹`, and `|z| * max 1 |z⁻¹| = max 1 |z|`.
   have hw : v 1 / v 0 = (v 0 / v 1)⁻¹ := (inv_div _ _).symm
   -- The normalized representatives are `(z, 1)` and `(1, w)`.
-  have e1 : (v 1)⁻¹ • v = ![v 0 / v 1, 1] := by
-    ext i
-    fin_cases i <;> simp [div_eq_inv_mul, h1]
-  have e0 : (v 0)⁻¹ • v = ![1, v 1 / v 0] := by
-    ext i
-    fin_cases i <;> simp [div_eq_inv_mul, h0]
-  simp only [innerSection_def, outerSection_def, normalizedRep_mk, LinearMap.proj_apply, e1, e0]
+  simp only [innerSection_def, outerSection_def, normalizedRep_mk, LinearMap.proj_apply,
+    Matrix.inv_smul_eq_vec2_div_one h1, Matrix.inv_smul_eq_vec2_one_div h0]
   simp only [coe_annulusToCircle_apply, affineChart_mk,
     show Fin.succAbove (1 : Fin 2) 0 = 0 from rfl, show Fin.succAbove (0 : Fin 2) 0 = 1 from rfl,
     hw]
