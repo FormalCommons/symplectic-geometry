@@ -248,7 +248,7 @@ theorem contMDiff_flowStructureDeriv_prod (σ : JHSimplex ω n) (c₀ ċ : Fin n
   · -- Off the simplex, which is closed, the derivative within it is `0`.
     refine ((Bundle.contMDiff_zeroSection ℝ _).comp contMDiff_snd).congr fun p ↦ ?_
     rw [flowStructureDeriv_def, fderivWithin_zero_of_notMem_closure
-      (by rwa [isClosed_orderPolytope.closure_eq])]
+      (by rwa [isCompact_orderPolytope.isClosed.closure_eq])]
     rfl
   rintro ⟨s₀, q₀⟩
   rw [contMDiffAt_hom_bundle]
