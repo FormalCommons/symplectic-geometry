@@ -29,9 +29,9 @@ vector `v` in the kernel of `n` has `a v` and `b v` of the same sign, then `a.pr
 `b.prod n` have the same sign `Orientation.linearMapSign` for any orientations of `V` and
 `K × W` (`Orientation.linearMapSign_prod_eq_of_mul_pos`). When `a.prod n` is an isomorphism,
 `b.prod n` is `a.prod n` followed by an endomorphism of `K × W` that keeps the second component,
-whose determinant is `b v / a v`: positive, so that it preserves every orientation. The
-determinant is computed as in the proof of Tau Ceti's
-`TauCeti.IsAdaptedPseudoGradient.trajectorySign_flow`, by `LinearMap.det_eq_fst_of_snd_eq`.
+whose determinant is `b v / a v`: positive, so that it keeps the sign, by Tau Ceti's
+`Orientation.linearMapSign_comp_of_det_pos`. The determinant is computed as in the proof
+of Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.trajectorySign_flow`, by `LinearMap.det_eq_fst_of_snd_eq`.
 
 This is the linear algebra behind the invariance of the signs of Morse trajectories under a change
 of the function that keeps the pseudo-gradient: only the derivative of the function along the
@@ -137,21 +137,14 @@ private theorem bijective_prod_and_linearMapSign_prod_eq
   have hdet : 0 < LinearMap.det T := by
     rw [LinearMap.det_eq_fst_of_snd_eq T hT2]
     exact hbu
-  set TE := T.equivOfDetNeZero hdet.ne'
-  have hTE : ∀ w, TE w = T w := fun w ↦ LinearEquiv.ofIsUnitDet_apply _ w
-  have hbA : ∀ x, b.prod n x = TE (a.prod n x) := fun x ↦ by
-    rw [hTE]
-    exact congrArg (b.prod n) (A.symm_apply_apply x).symm
+  have hbT : b.prod n = T ∘ₗ a.prod n :=
+    LinearMap.ext fun x ↦ congrArg (b.prod n) (A.symm_apply_apply x).symm
   refine ⟨?_, ?_⟩
-  · rw [show ⇑(b.prod n) = TE ∘ a.prod n from funext hbA]
-    exact TE.bijective.comp h
-  · have hmap := linearMapSign_map_map (o := o) (o' := o') (LinearEquiv.refl K V) TE
-      (L := a.prod n) (L' := b.prod n) hbA
-    have hTo : Orientation.map ι TE o' = o' := by
-      rw [map_eq_iff_det_pos_of_card_eq_finrank o' TE hι]
-      convert hdet using 2
-      exact LinearMap.ext hTE
-    rwa [Orientation.map_refl, hTo] at hmap
+  · rw [hbT, LinearMap.coe_comp]
+    exact ((Module.End.isUnit_iff T).1
+      ((LinearMap.isUnit_iff_isUnit_det T).2 hdet.ne'.isUnit)).comp h
+  · rw [hbT]
+    exact linearMapSign_comp_of_det_pos hι hdet
 
 /-- **Changing the first component keeps the sign.** Let `a, b : V → K` be linear forms and
 `n : V → W` a linear map. If some vector `v` with `n v = 0` has `a v` and `b v` of the same
