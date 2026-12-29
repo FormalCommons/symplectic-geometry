@@ -283,6 +283,9 @@ noncomputable def orientationSheafPushforwardIsoOfHomeomorph (h : IsManifoldBoun
       (by rw [hE, finrank_ulift, finrank_euclideanSpace_fin]) φ ≪≫
     eqToIso (h.orientationSheaf_def k).symm
 
+/-- `orientationSheafPushforwardIsoOfHomeomorph` is the transport
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` for the charts `h.chartedSpace`, read in
+`h.orientationSheaf k` through `orientationSheaf_def`. -/
 theorem orientationSheafPushforwardIsoOfHomeomorph_def (h : IsManifoldBoundaryPair Y B n)
     (hE : finrank ℝ E = n.toNat) (φ : M ≃ₜ Y) :
     h.orientationSheafPushforwardIsoOfHomeomorph k I hE φ =
@@ -304,6 +307,8 @@ noncomputable def orientationSheafStalkIsoOfHomeomorph (h : IsManifoldBoundaryPa
   TopCat.Presheaf.stalkIsoOfPushforwardIso φ.isInducing
     ((TopCat.Sheaf.forget _ _).mapIso (h.orientationSheafPushforwardIsoOfHomeomorph k I hE φ)) x
 
+/-- `orientationSheafStalkIsoOfHomeomorph` is `TopCat.Presheaf.stalkIsoOfPushforwardIso` for
+`orientationSheafPushforwardIsoOfHomeomorph`. -/
 theorem orientationSheafStalkIsoOfHomeomorph_def (h : IsManifoldBoundaryPair Y B n)
     (hE : finrank ℝ E = n.toNat) (φ : M ≃ₜ Y) (x : M) :
     h.orientationSheafStalkIsoOfHomeomorph k I hE φ x =
@@ -374,6 +379,9 @@ noncomputable def orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundary
       φ ≪≫
     eqToIso (h.orientationSheaf_def k).symm
 
+/-- `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` is the transport
+`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph` for the charts `h'.chartedSpace`
+and `h.chartedSpace`, with both orientation sheaves read through `orientationSheaf_def`. -/
 theorem orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def
     (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y) :
     h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ =
@@ -398,6 +406,9 @@ noncomputable def orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair
     ((TopCat.Sheaf.forget _ _).mapIso
       (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ)) y
 
+/-- `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` is
+`TopCat.Presheaf.stalkIsoOfPushforwardIso` for
+`orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`. -/
 theorem orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def
     (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
     (y : Y') :
