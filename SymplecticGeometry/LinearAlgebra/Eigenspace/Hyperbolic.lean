@@ -20,14 +20,14 @@ deduces that the spectral subspace `LinearMap.spectralSubspace` of `f` for the i
 
 ## Main results
 
-* `Module.End.spectralSubspace_re_eq_zero_eq_bot`: the spectral subspace for the imaginary axis
+* `LinearMap.spectralSubspace_re_eq_zero_eq_bot`: the spectral subspace for the imaginary axis
   is `⊥`.
-* `Module.End.spectralSubspace_re_eq_zero_eq_bot_iff`: conversely, if that spectral subspace is
+* `LinearMap.spectralSubspace_re_eq_zero_eq_bot_iff`: conversely, if that spectral subspace is
   `⊥`, then `f` has no eigenvalue on the imaginary axis in the above real form, since `v` and `w`
   are then killed by `f² + ω²`.
 * `LinearEquiv.eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul`: conjugation by a linear
   equivalence keeps an endomorphism free of eigenvalues on the imaginary axis.
-* `Module.End.isCompl_spectralSubspace_re_neg_re_pos`: the two half-plane spectral subspaces are
+* `LinearMap.isCompl_spectralSubspace_re_neg_re_pos`: the two half-plane spectral subspaces are
   complementary.
 
 ## References
@@ -38,9 +38,9 @@ deduces that the spectral subspace `LinearMap.spectralSubspace` of `f` for the i
 
 public section
 
-open Polynomial
+open Polynomial Module.End
 
-namespace Module.End
+namespace LinearMap
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
 
@@ -89,7 +89,7 @@ theorem spectralSubspace_re_eq_zero_eq_bot_iff {f : Module.End ℝ E} :
     simpa [h] using ker_aeval_le_spectralSubspace hp hpS hu
   refine ⟨hker v ?_, hker w ?_⟩ <;>
     simp [sq, hv, hw, Algebra.algebraMap_eq_smul_one, smul_smul]
-end Module.End
+end LinearMap
 
 namespace LinearEquiv
 
