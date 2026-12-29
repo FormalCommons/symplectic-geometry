@@ -261,7 +261,6 @@ theorem HomAlong.simplicialToIntChains_apply (φ : F.HomAlong a G) (i : Y.ι) (x
     fun h0 => hc (by simp only [h0, zero_smul]), simplicialToIntChains_def,
     Finsupp.linearCombination_apply, Finsupp.sum]
 
-open scoped Classical in
 /-- The **map of chains over `ℤ` in degree `n` along `φ`**. The summand of a generator `g` of `F`,
 on an orientation `z` of the top stratum of `Y.cell g.idx`, goes to the image under the map on
 simplicial chains along `φ` at `g.idx` and `g.val` of the fundamental chain of the transport of
@@ -272,19 +271,18 @@ times the summand of the generator of `G` along `φ` at `c` on the transport
 along `a.iso g.idx c` of the standard orientation of the standard simplex on the vertices of
 `c`. -/
 def intChainsAlong (φ : F.HomAlong a G) (n : ℕ) : F.intChains n →ₗ[ℤ] G.intChains n :=
-  DirectSum.toModule ℤ (F.Generator n) _ fun g =>
+  F.intChainsLift fun g =>
     φ.simplicialToIntChains g.idx g.val n ∘ₗ
       (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain (τ.cell g.idx).triangulation.K ℤ)
         (by rw [g.dim_top_triangulation τ])).toLinearMap
       ∘ₗ (τ.cell g.idx).fundamentalChain ⊤ ∘ₗ
       ((τ.cellIso g.idx).orientationEquiv (Iso.idxIso _).map_top).toLinearMap
 
-open scoped Classical in
-/-- The map of chains along `φ` is the map out of the direct sum that sends the summand of each
+/-- The map of chains along `φ` is the map out of the chains that sends the summand of each
 generator `g` to the map on simplicial chains along `φ` at `g.idx` and `g.val`, after the
 transported fundamental chain moved to the degree `n` of `g`. -/
 theorem intChainsAlong_def (φ : F.HomAlong a G) (n : ℕ) :
-    intChainsAlong φ n = DirectSum.toModule ℤ (F.Generator n) _ fun g =>
+    intChainsAlong φ n = F.intChainsLift fun g =>
       φ.simplicialToIntChains g.idx g.val n ∘ₗ
         (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain (τ.cell g.idx).triangulation.K ℤ)
           (by rw [g.dim_top_triangulation τ])).toLinearMap
@@ -304,8 +302,7 @@ theorem intChainsAlong_intChainsLof (φ : F.HomAlong a G) {n : ℕ} (g : F.Gener
           (by rw [g.dim_top_triangulation τ])
           ((τ.cell g.idx).fundamentalChain ⊤
             ((τ.cellIso g.idx).orientationEquiv (Iso.idxIso _).map_top z))) := by
-  classical
-  rw [intChainsAlong_def, Family.intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
+  rw [intChainsAlong_def, Family.intChainsLift_intChainsLof, LinearMap.comp_apply,
     LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.coe_toLinearMap]
 

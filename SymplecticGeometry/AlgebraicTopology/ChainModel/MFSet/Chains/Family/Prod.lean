@@ -10,7 +10,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Famil
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.FaceCoeff.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Prod
 public import Mathlib.Algebra.Homology.Monoidal
-public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
 public import SymplecticGeometry.Algebra.Homology.Monoidal.TensorDesc
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 import TauCeti.LinearAlgebra.TensorProduct.Tower
@@ -647,32 +646,29 @@ section Int
 variable {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} {G : Family.{u, w} (Y.prod Y')}
   (P : F.Pairing F' G)
 
-open scoped Classical in
 /-- The **cross product** of chains of degree `p` of `F` and of degree `q` of `F'` under the
 pairing `P`, with values in the chains of degree `n = p + q` of `G`: it sends `[g, z] ⊗ [g', w]` to
 the summand of the product of generators `P.prod g g'`, read in degree `n`, at the product
 orientation of `z` and `w`. -/
 def intChainsCross (p q n : ℕ) (h : p + q = n) :
     F.intChains p ⊗[ℤ] F'.intChains q →ₗ[ℤ] G.intChains n :=
-  DirectSum.toModule ℤ _ _
-      (fun gg : F.Generator p × F'.Generator q =>
-        intChainsLof ((P.prod gg.1 gg.2).cast h) ∘ₗ
-          ((Y.cell gg.1.idx).orientationProd (Y'.cell gg.2.idx) ⊤ ⊤).toLinearMap) ∘ₗ
-    (TensorProduct.directSum ℤ ℤ (fun g : F.Generator p => (Y.cell g.idx).orientation ⊤)
-      (fun g' : F'.Generator q => (Y'.cell g'.idx).orientation ⊤)).toLinearMap
+  TensorProduct.lift <| intChainsLift fun g => LinearMap.flip <| intChainsLift fun g' =>
+    LinearMap.flip <|
+      (TensorProduct.mk ℤ ((Y.cell g.idx).orientation ⊤) ((Y'.cell g'.idx).orientation ⊤)).compr₂
+        (intChainsLof ((P.prod g g').cast h) ∘ₗ
+          ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤).toLinearMap)
 
-open scoped Classical in
-/-- `SymplecticGeometry.MFSet.Family.Pairing.intChainsCross` is the sum, over the pairs of
-generators, of the products of generators at the product orientations, read through
-`TensorProduct.directSum`. -/
+/-- `SymplecticGeometry.MFSet.Family.Pairing.intChainsCross` is the bilinear map, given by
+`SymplecticGeometry.MFSet.Family.intChainsLift` in each variable, that sends the summands of two
+generators to the summand of their product at the product orientations. -/
 theorem intChainsCross_def (p q n : ℕ) (h : p + q = n) :
     P.intChainsCross p q n h =
-      DirectSum.toModule ℤ _ _
-          (fun gg : F.Generator p × F'.Generator q =>
-            intChainsLof ((P.prod gg.1 gg.2).cast h) ∘ₗ
-              ((Y.cell gg.1.idx).orientationProd (Y'.cell gg.2.idx) ⊤ ⊤).toLinearMap) ∘ₗ
-        (TensorProduct.directSum ℤ ℤ (fun g : F.Generator p => (Y.cell g.idx).orientation ⊤)
-          (fun g' : F'.Generator q => (Y'.cell g'.idx).orientation ⊤)).toLinearMap :=
+      TensorProduct.lift (intChainsLift fun g => LinearMap.flip <| intChainsLift fun g' =>
+        LinearMap.flip <|
+          (TensorProduct.mk ℤ ((Y.cell g.idx).orientation ⊤)
+            ((Y'.cell g'.idx).orientation ⊤)).compr₂
+            (intChainsLof ((P.prod g g').cast h) ∘ₗ
+              ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤).toLinearMap)) :=
   (rfl)
 
 /-- The cross product of `[g, z]` and `[g', w]` is the product of generators `P.prod g g'`, read in
@@ -684,9 +680,9 @@ theorem intChainsCross_tmul {p q n : ℕ} (h : p + q = n) (g : F.Generator p)
     P.intChainsCross p q n h (intChainsLof g z ⊗ₜ intChainsLof g' w) =
       intChainsLof ((P.prod g g').cast h)
         ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w)) := by
-  classical
-  rw [intChainsCross_def, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, intChainsLof_def,
-    intChainsLof_def, TensorProduct.directSum_lof_tmul_lof, DirectSum.toModule_lof]
+  rw [intChainsCross_def, TensorProduct.lift.tmul, intChainsLift_intChainsLof,
+    LinearMap.flip_apply, intChainsLift_intChainsLof, LinearMap.flip_apply,
+    LinearMap.compr₂_apply, TensorProduct.mk_apply]
   exact LinearMap.comp_apply _ _ _
 
 -- The differential sums over the strata of codimension one of the cells.

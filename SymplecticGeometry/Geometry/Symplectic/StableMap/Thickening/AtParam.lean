@@ -22,8 +22,9 @@ spaces are those of [Pardon2016], Definition 9.2.4, with a parameter as in
   equation is already stated for `Jfam p`. The arrows of both groupoids are the arrows of the map
   groupoid of `ThickenedMap.toChartElements` between maps with equal parameters and vectors
   (`ThickenedMap.homMkOfAuxiliaryIso`), so this is a fully faithful functor
-  (`ThickenedMap.fullyFaithfulToFamilyFunctor`), which keeps the finiteness of automorphism groups
-  (`ThickenedMap.finite_aut_toFamily_iff`). Its image is the set of thickened maps with
+  (`ThickenedMap.fullyFaithfulToFamilyFunctor`), which keeps the finiteness and the triviality of
+  automorphism groups (`ThickenedMap.finite_aut_toFamily_iff`,
+  `ThickenedMap.subsingleton_aut_toFamily_iff`). Its image is the set of thickened maps with
   parameter `p`: such a map is `toFamily p` of `ThickenedMap.ofFamily`.
 * `SymplecticGeometry.StableMap.thickenedToFamily A p`, the induced map of thickened spaces, and
   `SymplecticGeometry.StableMap.thickenedAtParamEquiv`, the bijection onto
@@ -36,6 +37,26 @@ spaces are those of [Pardon2016], Definition 9.2.4, with a parameter as in
 * `SymplecticGeometry.StableMap.thickenedAtParamHomeomorph`: for `A ≠ ∅` both thickened spaces
   carry the topologies induced by their graph maps, which differ only in the parameter, so the
   bijection is a homeomorphism onto the subspace `thickened.param A ⁻¹' {p}`.
+
+The same holds for the moduli spaces.
+
+* `SymplecticGeometry.StableMap.toFamily p x`: a stable map of the constant family is a stable
+  map of `Jfam` with parameter `p`, through a fully faithful functor
+  (`SymplecticGeometry.StableMap.fullyFaithfulToFamilyFunctor`) whose image is the set of stable
+  maps with parameter `p` (`SymplecticGeometry.StableMap.ofFamily`). The induced map of moduli
+  spaces `SymplecticGeometry.StableMap.moduliToFamily p` gives the bijection
+  `SymplecticGeometry.StableMap.moduliAtParamEquiv` onto `moduli.param ⁻¹' {p}`, which is
+  `thickenedAtParamEquiv` for no data through `thickenedEmptyEquiv`
+  (`coe_moduliAtParamEquiv_thickenedEmptyEquiv`).
+* `SymplecticGeometry.StableMap.moduliAtParamHomeomorph`: when the points of `P` are closed, this
+  bijection is a homeomorphism for the Gromov topologies. The map of moduli spaces is continuous,
+  since through the footprint maps from the zero sets of one datum it is the map at `p` of these
+  zero sets (`thickenedToFamilyZeroSet`), and it is closed, since that map of zero sets is a
+  closed embedding onto the fibre over `p` (`isClosedEmbedding_thickenedToFamilyZeroSet`).
+* `SymplecticGeometry.StableMap.thickenedEmptyAtParamHomeomorph`: so the bijection
+  `thickenedAtParamEquiv` for no data is a homeomorphism too, which `thickenedEmptyHomeomorph`
+  carries to `moduliAtParamHomeomorph`
+  (`coe_moduliAtParamHomeomorph_thickenedEmptyHomeomorph`).
 
 ## References
 
@@ -254,6 +275,14 @@ theorem finite_aut_toFamily_iff (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β 
   rw [← toFamilyFunctor_obj Jfam β A p x]
   exact (fullyFaithfulToFamilyFunctor Jfam β A p).finite_aut_iff x
 
+variable (p) in
+/-- **`toFamily p` keeps the triviality of the automorphism group**, since `toFamilyFunctor` is
+fully faithful. -/
+theorem subsingleton_aut_toFamily_iff (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
+    Subsingleton (Aut (toFamily p x)) ↔ Subsingleton (Aut x) := by
+  rw [← toFamilyFunctor_obj Jfam β A p x]
+  exact (fullyFaithfulToFamilyFunctor Jfam β A p).subsingleton_aut_iff x
+
 end ThickenedMap
 
 /-! ### The map of thickened spaces -/
@@ -387,31 +416,72 @@ theorem thickenedToFamily_mem_kuranishiZeroSet_iff {B : Finset (Datum I M g n)}
         (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B := by
   simp only [mem_kuranishiZeroSet, kuranishi_thickenedToFamily]
 
+variable (A) in
+/-- **The map at a parameter on the zero sets** of the Kuranishi maps of the data of `B` outside
+`A`: `thickenedToFamily B p`, which keeps these zero sets
+(`thickenedToFamily_mem_kuranishiZeroSet_iff`). -/
+def thickenedToFamilyZeroSet {B : Finset (Datum I M g n)} :
+    kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B →
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B :=
+  fun c ↦ ⟨thickenedToFamily B p c.val,
+    (thickenedToFamily_mem_kuranishiZeroSet_iff p).mpr c.property⟩
+
+@[simp]
+theorem coe_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)}
+    (c : kuranishiZeroSet
+      (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
+    (thickenedToFamilyZeroSet A p c : thickened Jfam g n β B) = thickenedToFamily B p c.val :=
+  (rfl)
+
+/-- `thickenedToFamilyZeroSet` on classes: the class of a thickened map `x` of the zero set goes
+to the class of `ThickenedMap.toFamily p x`. -/
+theorem thickenedToFamilyZeroSet_mk {B : Finset (Datum I M g n)}
+    (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β B) (hx : Finite (Aut x))
+    (hc : ObjectProperty.IsoClasses.mk x hx ∈
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
+    thickenedToFamilyZeroSet A p ⟨ObjectProperty.IsoClasses.mk x hx, hc⟩ =
+      ⟨ObjectProperty.IsoClasses.mk (ThickenedMap.toFamily p x)
+          ((ThickenedMap.finite_aut_toFamily_iff p x).mpr hx),
+        thickenedToFamily_mk p x hx ▸ (thickenedToFamily_mem_kuranishiZeroSet_iff p).mpr hc⟩ :=
+  Subtype.ext (thickenedToFamily_mk p x hx)
+
+/-- The image of `thickenedToFamilyZeroSet A p` is the set of points of parameter `p`. -/
+theorem range_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)} :
+    Set.range (thickenedToFamilyZeroSet (Jfam := Jfam) (β := β) A p (B := B)) =
+      (fun c ↦ thickened.param B c.val) ⁻¹' {p} := by
+  refine Set.Subset.antisymm ?_ fun c hc ↦ ?_
+  · rintro _ ⟨c, rfl⟩
+    rw [Set.mem_preimage, coe_thickenedToFamilyZeroSet, thickened.param_thickenedToFamily,
+      Set.mem_singleton_iff]
+  have hc' : c.val ∈ thickened.param B ⁻¹' {p} := hc
+  rw [← range_thickenedToFamily] at hc'
+  obtain ⟨w, hw⟩ := hc'
+  have hw' : w ∈ kuranishiZeroSet
+      (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B :=
+    (thickenedToFamily_mem_kuranishiZeroSet_iff p).mp (hw ▸ c.property)
+  exact ⟨⟨w, hw'⟩, Subtype.ext (by rw [coe_thickenedToFamilyZeroSet, hw])⟩
+
 /-- **The map at a parameter commutes with the footprint maps**: for `A ⊆ B`, the footprint map
 of the family at the image of a point of the zero set is the image of its footprint. -/
 theorem footprintMap_thickenedToFamily {B : Finset (Datum I M g n)} (h : A ⊆ B)
     (c : kuranishiZeroSet
       (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
-    footprintMap (Jfam := Jfam) h
-        ⟨thickenedToFamily B p c.val, thickenedToFamily_mem_kuranishiZeroSet_iff p |>.mpr
-          c.property⟩ =
-      thickenedToFamily A p (footprintMap h c) := by
+    footprintMap h (thickenedToFamilyZeroSet A p c) = thickenedToFamily A p (footprintMap h c) := by
   obtain ⟨c, hc⟩ := c
   induction c using ObjectProperty.IsoClasses.ind with
   | h x hx =>
-    simp only [thickenedToFamily_mk, footprintMap_mk, ThickenedMap.toFamily_restrict]
+    simp only [thickenedToFamilyZeroSet_mk, thickenedToFamily_mk, footprintMap_mk,
+      ThickenedMap.toFamily_restrict]
 
 /-- **The map at a parameter commutes with the footprint maps between zero sets**: for
 `A ⊆ C ⊆ B`. -/
 theorem footprintMapZeroSet_thickenedToFamily {B C : Finset (Datum I M g n)} (hAC : A ⊆ C)
     (hCB : C ⊆ B) (c : kuranishiZeroSet
       (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
-    (footprintMapZeroSet (Jfam := Jfam) hAC hCB
-        ⟨thickenedToFamily B p c.val, thickenedToFamily_mem_kuranishiZeroSet_iff p |>.mpr
-          c.property⟩ : thickened Jfam g n β C) =
+    (footprintMapZeroSet hAC hCB (thickenedToFamilyZeroSet A p c) : thickened Jfam g n β C) =
       thickenedToFamily C p (footprintMapZeroSet hAC hCB c) := by
-  rw [coe_footprintMapZeroSet, coe_footprintMapZeroSet]
-  exact footprintMap_thickenedToFamily p hCB ⟨c.val, _⟩
+  rw [coe_footprintMapZeroSet, coe_footprintMapZeroSet, ← footprintMap_thickenedToFamily]
+  exact congrArg (footprintMap hCB) (Subtype.ext (by simp only [coe_thickenedToFamilyZeroSet]))
 
 /-- **The graph maps at a parameter**: the graph of the image of a point under the map at `p` is
 `p` followed by the image in the charts and the vectors of the graph of that point. -/
@@ -426,6 +496,257 @@ theorem graph_eq_graph_thickenedToFamily (c : thickened (fun _ : PUnit ↦ Jfam 
     graph (fun _ : PUnit ↦ Jfam p) β A c =
       (PUnit.unit, (graph Jfam β A (thickenedToFamily A p c)).2) := by
   rw [graph_thickenedToFamily]
+
+/-! ### The moduli space -/
+
+section Moduli
+
+/-- **A stable map of the constant family at `p`, as a stable map of the family**: the same smooth
+nodal map, with parameter `p`. It is pseudoholomorphic for `Jfam p`, as `x` is. -/
+-- Exposed, as `ThickenedMap.toFamily` is, so that the curve of `toFamily p x` is that of `x` in
+-- the types of its fields.
+@[expose] def toFamily (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) : StableMap Jfam g n β where
+  toSmoothNodalMap := x.toSmoothNodalMap
+  p := p
+  isPseudoholomorphic := x.isPseudoholomorphic
+  finite_isotropy := x.finite_isotropy
+
+@[simp]
+theorem toFamily_toSmoothNodalMap (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) :
+    (toFamily p x).toSmoothNodalMap = x.toSmoothNodalMap :=
+  (rfl)
+
+@[simp]
+theorem toFamily_p (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) : (toFamily p x).p = p :=
+  (rfl)
+
+/-- **The stable map of the constant family at `p`** of a stable map `x` of the family with
+parameter `p`: the same smooth nodal map. It is pseudoholomorphic for `Jfam p` since `x.p = p`. -/
+@[expose] def ofFamily (x : StableMap Jfam g n β) (hx : x.p = p) :
+    StableMap (fun _ : PUnit ↦ Jfam p) g n β where
+  toSmoothNodalMap := x.toSmoothNodalMap
+  p := PUnit.unit
+  isPseudoholomorphic := hx ▸ x.isPseudoholomorphic
+  finite_isotropy := x.finite_isotropy
+
+@[simp]
+theorem ofFamily_toSmoothNodalMap (x : StableMap Jfam g n β) (hx : x.p = p) :
+    (ofFamily p x hx).toSmoothNodalMap = x.toSmoothNodalMap :=
+  (rfl)
+
+/-- A stable map of the family with parameter `p` is the image under `toFamily p` of its stable
+map of the constant family. -/
+@[simp]
+theorem toFamily_ofFamily (x : StableMap Jfam g n β) (hx : x.p = p) :
+    toFamily p (ofFamily p x hx) = x :=
+  StableMap.ext (by rw [toFamily_toSmoothNodalMap, ofFamily_toSmoothNodalMap])
+    (by rw [toFamily_p, hx])
+
+@[simp]
+theorem ofFamily_toFamily (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) :
+    ofFamily p (toFamily p x) rfl = x :=
+  StableMap.ext ((ofFamily_toSmoothNodalMap p _ _).trans (toFamily_toSmoothNodalMap p x))
+    (Subsingleton.elim _ _)
+
+section Hom
+
+variable {p} {x y z : StableMap (fun _ : PUnit ↦ Jfam p) g n β}
+
+/-- An arrow of stable maps of the constant family is an arrow between their images under
+`toFamily p`, with the same arrow of the map groupoid. -/
+def toFamilyHom (f : x ⟶ y) : toFamily p x ⟶ toFamily p y :=
+  homMk rfl (homToElements f : x.toElements ⟶ y.toElements)
+
+@[simp]
+theorem homToElements_toFamilyHom (f : x ⟶ y) : homToElements (toFamilyHom f) = homToElements f :=
+  homToElements_homMk _ _
+
+/-- An arrow between the images under `toFamily p` of two stable maps of the constant family is
+an arrow between them, with the same arrow of the map groupoid. -/
+def homOfToFamilyHom (f : toFamily p x ⟶ toFamily p y) : x ⟶ y :=
+  homMk (Subsingleton.elim _ _)
+    (homToElements f : (toFamily p x).toElements ⟶ (toFamily p y).toElements)
+
+@[simp]
+theorem homToElements_homOfToFamilyHom (f : toFamily p x ⟶ toFamily p y) :
+    homToElements (homOfToFamilyHom f) = homToElements f :=
+  homToElements_homMk _ _
+
+@[simp]
+theorem toFamilyHom_id (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) :
+    toFamilyHom (𝟙 x) = 𝟙 (toFamily p x) :=
+  hom_ext (by
+    rw [homToElements_toFamilyHom, homToElements_id, homToElements_id]
+    -- The identity of `x.toElements` is that of `(toFamily p x).toElements`
+    -- (`toFamily_toSmoothNodalMap`), which occurs in its type, so that lemma cannot rewrite it.
+    rfl)
+
+@[simp]
+theorem toFamilyHom_comp (f : x ⟶ y) (f' : y ⟶ z) :
+    toFamilyHom (f ≫ f') = toFamilyHom f ≫ toFamilyHom f' :=
+  hom_ext (by
+    simp only [homToElements_toFamilyHom, homToElements_comp]
+    -- The composite is the same on both sides; the objects of the map groupoid of
+    -- `toFamily p x` and `x` agree only by definition (`toFamily_toSmoothNodalMap`).
+    rfl)
+
+@[simp]
+theorem toFamilyHom_homOfToFamilyHom (f : toFamily p x ⟶ toFamily p y) :
+    toFamilyHom (homOfToFamilyHom f) = f :=
+  hom_ext (by rw [homToElements_toFamilyHom, homToElements_homOfToFamilyHom])
+
+@[simp]
+theorem homOfToFamilyHom_toFamilyHom (f : x ⟶ y) : homOfToFamilyHom (toFamilyHom f) = f :=
+  hom_ext (by rw [homToElements_homOfToFamilyHom, homToElements_toFamilyHom])
+
+variable (Jfam β p) in
+/-- The functor from the groupoid of stable maps of the constant family at `p` to that of the
+family: it sends `x` to `toFamily p x` and an arrow `f` to `toFamilyHom f`. -/
+@[expose, simps]
+def toFamilyFunctor : StableMap (fun _ : PUnit ↦ Jfam p) g n β ⥤ StableMap Jfam g n β where
+  obj := toFamily p
+  map := toFamilyHom
+  map_id := toFamilyHom_id
+  map_comp := toFamilyHom_comp
+
+variable (Jfam β p) in
+/-- **The functor `toFamilyFunctor` is fully faithful**: an arrow between the images of two
+stable maps of the constant family is the image of exactly one arrow between them, namely
+`homOfToFamilyHom f`. -/
+def fullyFaithfulToFamilyFunctor :
+    (toFamilyFunctor (g := g) (n := n) Jfam β p).FullyFaithful where
+  preimage := homOfToFamilyHom
+  map_preimage := toFamilyHom_homOfToFamilyHom
+  preimage_map := homOfToFamilyHom_toFamilyHom
+
+instance : (toFamilyFunctor (g := g) (n := n) Jfam β p).Full :=
+  (fullyFaithfulToFamilyFunctor Jfam β p).full
+
+instance : (toFamilyFunctor (g := g) (n := n) Jfam β p).Faithful :=
+  (fullyFaithfulToFamilyFunctor Jfam β p).faithful
+
+end Hom
+
+/-- **The map of moduli spaces at a parameter**: the class of a stable map `x` of the constant
+family at `p` goes to the class of `toFamily p x` in the moduli space of the family
+(`moduliToFamily_mk`). -/
+def moduliToFamily : moduli (fun _ : PUnit ↦ Jfam p) g n β → moduli Jfam g n β :=
+  Groupoid.IsoClasses.lift (fun x ↦ Groupoid.IsoClasses.mk (toFamily p x))
+    fun _ _ f ↦ Groupoid.IsoClasses.mk_eq_mk_of_hom (toFamilyHom f)
+
+@[simp]
+theorem moduliToFamily_mk (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) :
+    moduliToFamily p (Groupoid.IsoClasses.mk x) = Groupoid.IsoClasses.mk (toFamily p x) :=
+  Groupoid.IsoClasses.lift_mk _ _ x
+
+/-- The image of a point under `moduliToFamily p` has parameter `p`. -/
+@[simp]
+theorem moduli.param_moduliToFamily (c : moduli (fun _ : PUnit ↦ Jfam p) g n β) :
+    (moduliToFamily p c).param = p := by
+  induction c using Groupoid.IsoClasses.ind with
+  | h x => rw [moduliToFamily_mk, moduli.param_mk, toFamily_p]
+
+/-- Distinct points of the moduli space of the constant family at `p` have distinct images, since
+`toFamilyFunctor` is full. -/
+theorem moduliToFamily_injective :
+    Function.Injective (moduliToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) p) := by
+  intro c c' h
+  induction c using Groupoid.IsoClasses.ind with | h x => ?_
+  induction c' using Groupoid.IsoClasses.ind with | h y => ?_
+  rw [moduliToFamily_mk, moduliToFamily_mk, Groupoid.IsoClasses.mk_eq_mk_iff] at h
+  obtain ⟨f⟩ := h
+  exact Groupoid.IsoClasses.mk_eq_mk_of_hom (homOfToFamilyHom f)
+
+/-- The image of `moduliToFamily p` is the set of points of parameter `p`. -/
+theorem range_moduliToFamily :
+    Set.range (moduliToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) p) =
+      moduli.param ⁻¹' {p} := by
+  refine Set.Subset.antisymm ?_ fun c hc ↦ ?_
+  · rintro _ ⟨c, rfl⟩
+    exact moduli.param_moduliToFamily p c
+  induction c using Groupoid.IsoClasses.ind with | h x => ?_
+  have hp : x.p = p := by
+    simpa only [Set.mem_preimage, moduli.param_mk, Set.mem_singleton_iff] using hc
+  exact ⟨Groupoid.IsoClasses.mk (ofFamily p x hp), by rw [moduliToFamily_mk, toFamily_ofFamily]⟩
+
+/-- **The moduli space of the constant family at `p` is the fibre over `p`**: the bijection from
+the moduli space of `fun _ : PUnit ↦ Jfam p` onto the points of the moduli space of `Jfam` with
+parameter `p`, given by `moduliToFamily p`. -/
+def moduliAtParamEquiv (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
+    (β : secondHomology M) (p : P) :
+    moduli (fun _ : PUnit ↦ Jfam p) g n β ≃
+      moduli.param (Jfam := Jfam) (g := g) (n := n) (β := β) ⁻¹' {p} :=
+  (Equiv.ofInjective _ (moduliToFamily_injective p)).trans
+    (_root_.Set.equivOfEq (range_moduliToFamily p))
+
+@[simp]
+theorem coe_moduliAtParamEquiv_apply (c : moduli (fun _ : PUnit ↦ Jfam p) g n β) :
+    (moduliAtParamEquiv Jfam g n β p c : moduli Jfam g n β) = moduliToFamily p c :=
+  (rfl)
+
+/-- The bijection `moduliAtParamEquiv` on classes. -/
+@[simp]
+theorem moduliAtParamEquiv_mk (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) :
+    moduliAtParamEquiv Jfam g n β p (Groupoid.IsoClasses.mk x) =
+      ⟨Groupoid.IsoClasses.mk (toFamily p x),
+        by rw [Set.mem_preimage, moduli.param_mk, toFamily_p, Set.mem_singleton_iff]⟩ :=
+  Subtype.ext (moduliToFamily_mk p x)
+
+/-- The inverse of `moduliAtParamEquiv` on classes: the class of a stable map `x` of the family
+with parameter `p` goes to the class of `ofFamily p x`. -/
+theorem moduliAtParamEquiv_symm_mk (x : StableMap Jfam g n β)
+    (hp : Groupoid.IsoClasses.mk x ∈ moduli.param ⁻¹' {p}) :
+    (moduliAtParamEquiv Jfam g n β p).symm ⟨Groupoid.IsoClasses.mk x, hp⟩ =
+      Groupoid.IsoClasses.mk (ofFamily p x
+        (by simpa only [Set.mem_preimage, moduli.param_mk, Set.mem_singleton_iff] using hp)) := by
+  rw [Equiv.symm_apply_eq]
+  exact Subtype.ext (by rw [coe_moduliAtParamEquiv_apply, moduliToFamily_mk, toFamily_ofFamily])
+
+/-- The image under `toFamily p` of the stable map of a thickened map for no data is the stable
+map of its image under `ThickenedMap.toFamily p`. -/
+theorem toFamily_toStableMap
+    (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β (∅ : Finset (Datum I M g n)))
+    (hx : Finite (Aut x)) :
+    toFamily p (x.toStableMap hx) =
+      (ThickenedMap.toFamily p x).toStableMap ((ThickenedMap.finite_aut_toFamily_iff p x).mpr hx) :=
+  StableMap.ext
+    (by rw [toFamily_toSmoothNodalMap, ThickenedMap.toStableMap_toSmoothNodalMap,
+      ThickenedMap.toStableMap_toSmoothNodalMap, ThickenedMap.toFamily_toSmoothNodalMap])
+    (by rw [ThickenedMap.toStableMap_p, toFamily_p, ThickenedMap.toFamily_p])
+
+/-- **The maps at a parameter of the thickened space of no data and of the moduli space agree**
+through `thickenedEmptyEquiv`. -/
+theorem thickenedEmptyEquiv_thickenedToFamily
+    (c : thickened (fun _ : PUnit ↦ Jfam p) g n β ∅) :
+    thickenedEmptyEquiv Jfam g n β (thickenedToFamily ∅ p c) =
+      moduliToFamily p (thickenedEmptyEquiv (fun _ : PUnit ↦ Jfam p) g n β c) := by
+  induction c using ObjectProperty.IsoClasses.ind with
+  | h x hx =>
+    rw [thickenedToFamily_mk, thickenedEmptyEquiv_mk, thickenedEmptyEquiv_mk, moduliToFamily_mk,
+      toFamily_toStableMap]
+
+/-- The bijection `moduliAtParamEquiv` is that of the thickened spaces of no data,
+`thickenedAtParamEquiv`, through `thickenedEmptyEquiv`. -/
+theorem coe_moduliAtParamEquiv_thickenedEmptyEquiv
+    (c : thickened (fun _ : PUnit ↦ Jfam p) g n β ∅) :
+    (moduliAtParamEquiv Jfam g n β p (thickenedEmptyEquiv (fun _ : PUnit ↦ Jfam p) g n β c) :
+        moduli Jfam g n β) =
+      thickenedEmptyEquiv Jfam g n β (thickenedAtParamEquiv Jfam g n β ∅ p c) := by
+  rw [coe_moduliAtParamEquiv_apply, coe_thickenedAtParamEquiv_apply,
+    thickenedEmptyEquiv_thickenedToFamily]
+
+/-- The footprint map to the thickened space of no data, read in the moduli space, commutes with
+the maps at a parameter. -/
+theorem thickenedEmptyEquiv_footprintMap_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)}
+    (c : kuranishiZeroSet
+      (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) ∅ B) :
+    thickenedEmptyEquiv Jfam g n β
+        (footprintMap (Finset.empty_subset B) (thickenedToFamilyZeroSet ∅ p c)) =
+      moduliToFamily p (thickenedEmptyEquiv (fun _ : PUnit ↦ Jfam p) g n β
+        (footprintMap (Finset.empty_subset B) c)) := by
+  rw [footprintMap_thickenedToFamily, thickenedEmptyEquiv_thickenedToFamily]
+
+end Moduli
 
 /-! ### The homeomorphism -/
 
@@ -476,6 +797,154 @@ theorem coe_thickenedAtParamHomeomorph_symm (hA : A ≠ ∅) :
     ⇑(thickenedAtParamHomeomorph Jfam g n β p hA).symm =
       (thickenedAtParamEquiv Jfam g n β A p).symm :=
   (rfl)
+
+/-! ### The moduli space with the Gromov topology -/
+
+/-- `thickenedToFamilyZeroSet A p` is an embedding for a set `B` of data that is not empty. -/
+theorem isEmbedding_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)} (hB : B ≠ ∅) :
+    IsEmbedding (thickenedToFamilyZeroSet (Jfam := Jfam) (β := β) A p (B := B)) :=
+  (isEmbedding_thickenedToFamily p hB).restrict fun _ hc ↦
+    (thickenedToFamily_mem_kuranishiZeroSet_iff p).mpr hc
+
+/-- `thickenedToFamilyZeroSet A p` is a closed embedding for a set `B` of data that is not
+empty, when the points of `P` are closed: its image is the fibre over `p` of the parameter. -/
+theorem isClosedEmbedding_thickenedToFamilyZeroSet [T1Space P] {B : Finset (Datum I M g n)}
+    (hB : B ≠ ∅) :
+    IsClosedEmbedding (thickenedToFamilyZeroSet (Jfam := Jfam) (β := β) A p (B := B)) := by
+  refine ⟨isEmbedding_thickenedToFamilyZeroSet p hB, ?_⟩
+  rw [range_thickenedToFamilyZeroSet]
+  exact isClosed_singleton.preimage (thickened.continuous_param.comp continuous_subtypeVal)
+
+/-- **The map of moduli spaces at a parameter is continuous** for the Gromov topologies: through
+the footprint maps from the zero sets of one datum, it is the map at `p` of these zero sets. -/
+theorem continuous_moduliToFamily :
+    Continuous (moduliToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) p) := by
+  refine continuous_moduli_iff.mpr fun α ↦ ?_
+  simp only [← thickenedEmptyEquiv_footprintMap_thickenedToFamilyZeroSet]
+  exact (continuous_thickenedEmptyEquiv_footprintMap α).comp
+    (isEmbedding_thickenedToFamilyZeroSet p (Finset.singleton_nonempty α).ne_empty).continuous
+
+/-- **The map of moduli spaces at a parameter is closed**, when the points of `P` are closed:
+the preimage of the image of a closed set under a footprint map from a zero set of one datum is
+the image of its preimage under the closed embedding `thickenedToFamilyZeroSet`. -/
+theorem isClosedMap_moduliToFamily [T1Space P] :
+    IsClosedMap (moduliToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) p) := by
+  intro C hC
+  refine isClosed_moduli_iff.mpr fun α ↦ ?_
+  have h : (fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap (Finset.empty_subset {α}) z)) ⁻¹'
+        (moduliToFamily p '' C) =
+      thickenedToFamilyZeroSet ∅ p '' ((fun z ↦ thickenedEmptyEquiv (fun _ : PUnit ↦ Jfam p)
+        g n β (footprintMap (Finset.empty_subset {α}) z)) ⁻¹' C) := by
+    ext z
+    simp only [Set.mem_preimage, Set.mem_image]
+    constructor
+    · rintro ⟨c, hc, hcz⟩
+      have hz : z ∈ Set.range (thickenedToFamilyZeroSet ∅ p) := by
+        have hp := congrArg moduli.param hcz
+        rw [moduli.param_moduliToFamily, moduli.param_thickenedEmptyEquiv,
+          thickened.param_footprintMap] at hp
+        rw [range_thickenedToFamilyZeroSet, Set.mem_preimage, Set.mem_singleton_iff, hp]
+      obtain ⟨w, rfl⟩ := hz
+      refine ⟨w, ?_, rfl⟩
+      rw [thickenedEmptyEquiv_footprintMap_thickenedToFamilyZeroSet] at hcz
+      rwa [← moduliToFamily_injective p hcz]
+    · rintro ⟨w, hw, rfl⟩
+      exact ⟨_, hw, (thickenedEmptyEquiv_footprintMap_thickenedToFamilyZeroSet p w).symm⟩
+  rw [h]
+  exact (isClosedEmbedding_thickenedToFamilyZeroSet p (Finset.singleton_nonempty α).ne_empty
+    ).isClosedMap _ (hC.preimage (continuous_thickenedEmptyEquiv_footprintMap α))
+
+/-- **The map of moduli spaces at a parameter is a closed embedding**, when the points of `P` are
+closed. -/
+theorem isClosedEmbedding_moduliToFamily [T1Space P] :
+    IsClosedEmbedding (moduliToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) p) :=
+  .of_continuous_injective_isClosedMap (continuous_moduliToFamily p) (moduliToFamily_injective p)
+    (isClosedMap_moduliToFamily p)
+
+/-- **The moduli space of the constant family at `p` is homeomorphic to the fibre over `p`**, with
+the Gromov topologies, when the points of `P` are closed: the bijection `moduliAtParamEquiv` is a
+homeomorphism onto the subspace `moduli.param ⁻¹' {p}` of the moduli space of the family. -/
+def moduliAtParamHomeomorph [T1Space P] (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
+    (β : secondHomology M) (p : P) :
+    moduli (fun _ : PUnit ↦ Jfam p) g n β ≃ₜ
+      moduli.param (Jfam := Jfam) (g := g) (n := n) (β := β) ⁻¹' {p} :=
+  (moduliAtParamEquiv Jfam g n β p).toHomeomorphOfIsInducing
+    (IsInducing.subtypeVal.of_comp_iff.mp (isClosedEmbedding_moduliToFamily p).isInducing)
+
+section T1
+
+variable [T1Space P]
+
+@[simp]
+theorem toEquiv_moduliAtParamHomeomorph :
+    (moduliAtParamHomeomorph Jfam g n β p).toEquiv = moduliAtParamEquiv Jfam g n β p :=
+  (rfl)
+
+@[simp]
+theorem coe_moduliAtParamHomeomorph :
+    ⇑(moduliAtParamHomeomorph Jfam g n β p) = moduliAtParamEquiv Jfam g n β p :=
+  (rfl)
+
+@[simp]
+theorem coe_moduliAtParamHomeomorph_symm :
+    ⇑(moduliAtParamHomeomorph Jfam g n β p).symm = (moduliAtParamEquiv Jfam g n β p).symm :=
+  (rfl)
+
+/-- **The map at a parameter is an embedding for no data**, when the points of `P` are closed:
+through `thickenedEmptyHomeomorph`, it is the map of moduli spaces at `p`. -/
+theorem isEmbedding_thickenedToFamily_empty :
+    IsEmbedding (thickenedToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) ∅ p) := by
+  have h : thickenedToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) ∅ p =
+      (thickenedEmptyHomeomorph Jfam g n β).symm ∘ moduliToFamily p ∘
+        thickenedEmptyHomeomorph (fun _ : PUnit ↦ Jfam p) g n β := by
+    funext c
+    rw [Function.comp_apply, Function.comp_apply, coe_thickenedEmptyHomeomorph,
+      coe_thickenedEmptyHomeomorph_symm, ← thickenedEmptyEquiv_thickenedToFamily,
+      Equiv.symm_apply_apply]
+  rw [h]
+  exact (thickenedEmptyHomeomorph Jfam g n β).symm.isEmbedding.comp
+    ((isClosedEmbedding_moduliToFamily p).isEmbedding.comp
+      (thickenedEmptyHomeomorph _ g n β).isEmbedding)
+
+/-- **The thickened space of no data of the constant family at `p` is homeomorphic to the fibre
+over `p`**, when the points of `P` are closed: the bijection `thickenedAtParamEquiv` for `A = ∅`
+is a homeomorphism onto the subspace `thickened.param ∅ ⁻¹' {p}` of the thickened space of no data
+of the family. -/
+def thickenedEmptyAtParamHomeomorph (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
+    (β : secondHomology M) (p : P) :
+    thickened (fun _ : PUnit ↦ Jfam p) g n β ∅ ≃ₜ
+      thickened.param (Jfam := Jfam) (β := β) (∅ : Finset (Datum I M g n)) ⁻¹' {p} :=
+  (thickenedAtParamEquiv Jfam g n β ∅ p).toHomeomorphOfIsInducing
+    (IsInducing.subtypeVal.of_comp_iff.mp (isEmbedding_thickenedToFamily_empty p).isInducing)
+
+@[simp]
+theorem toEquiv_thickenedEmptyAtParamHomeomorph :
+    (thickenedEmptyAtParamHomeomorph Jfam g n β p).toEquiv =
+      thickenedAtParamEquiv Jfam g n β ∅ p :=
+  (rfl)
+
+@[simp]
+theorem coe_thickenedEmptyAtParamHomeomorph :
+    ⇑(thickenedEmptyAtParamHomeomorph Jfam g n β p) = thickenedAtParamEquiv Jfam g n β ∅ p :=
+  (rfl)
+
+@[simp]
+theorem coe_thickenedEmptyAtParamHomeomorph_symm :
+    ⇑(thickenedEmptyAtParamHomeomorph Jfam g n β p).symm =
+      (thickenedAtParamEquiv Jfam g n β ∅ p).symm :=
+  (rfl)
+
+/-- The homeomorphism `moduliAtParamHomeomorph` is `thickenedEmptyAtParamHomeomorph` through
+`thickenedEmptyHomeomorph`. -/
+theorem coe_moduliAtParamHomeomorph_thickenedEmptyHomeomorph
+    (c : thickened (fun _ : PUnit ↦ Jfam p) g n β ∅) :
+    (moduliAtParamHomeomorph Jfam g n β p
+        (thickenedEmptyHomeomorph (fun _ : PUnit ↦ Jfam p) g n β c) : moduli Jfam g n β) =
+      thickenedEmptyHomeomorph Jfam g n β (thickenedEmptyAtParamHomeomorph Jfam g n β p c) := by
+  rw [coe_moduliAtParamHomeomorph, coe_thickenedEmptyHomeomorph, coe_thickenedEmptyHomeomorph,
+    coe_thickenedEmptyAtParamHomeomorph, coe_moduliAtParamEquiv_thickenedEmptyEquiv]
+
+end T1
 
 end StableMap
 

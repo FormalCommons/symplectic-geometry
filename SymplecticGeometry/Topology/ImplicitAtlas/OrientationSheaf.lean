@@ -82,7 +82,10 @@ the obstruction spaces in one universe `Type w` (the sheaves of
   (`SymplecticGeometry.EquivariantStructure.invariantPushforward`), with
   `chartOrientationSheaf_def`, and the description of its sections by
   `SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv` and
-  `mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`.
+  `mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`; the global section
+  `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafSection` that an invariant section over
+  all of `Z_I` defines, which reads back as that section
+  (`invariantPushforwardObjEquiv_chartOrientationSheafSection`).
 
 As for the equivariant structure, neither local orientability nor the invertibility of the
 orders of the groups `Γ_α` is assumed.
@@ -687,6 +690,24 @@ theorem regZeroSetOrientationSheaf_def (I : Finset A) :
         (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) :=
   (rfl)
 
+/-- **The sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero set** `Z_I`: the restricted
+orientation sheaf `regZeroSetOrientationSheaf` twisted by the orientation line
+`k ⊗ o_(E_I)` of `E_I = ∏_(α ∈ I) E_α`, that is, the sheaf whose sections over `W` are the
+linear maps from `k ⊗ o_(E_I)` to the sections of `regZeroSetOrientationSheaf k I` over `W`.
+It carries the `Γ_I`-equivariant structure `regZeroSetOrientationEquivariantStructure`. -/
+-- Reducible: it only names the sheaf in statements, and `rw` and `simp` must still see it as a
+-- `sheafCompose` of an internal hom, for instance through the restriction maps of `ihom`.
+abbrev regZeroSetTwistedOrientationSheaf (I : Finset A) :
+    (TopCat.of (𝒜.regZeroSet I)).Sheaf (ModuleCat.{w} k) :=
+  (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+    (𝒜.regZeroSetOrientationSheaf k I)
+
+theorem regZeroSetTwistedOrientationSheaf_def (I : Finset A) :
+    𝒜.regZeroSetTwistedOrientationSheaf k I =
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+        (𝒜.regZeroSetOrientationSheaf k I) :=
+  (rfl)
+
 /-- **The `Γ_I`-equivariant sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero set** `Z_I`: the
 restriction `SymplecticGeometry.EquivariantStructure.restrict` to `Z_I` of the orientation sheaf
 of `X_I^reg` with its equivariant structure `regLocusOrientationSheafEquivariantStructure`,
@@ -699,8 +720,7 @@ def regZeroSetOrientationEquivariantStructure (I : Finset A) :
     EquivariantStructure
       (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
         (𝒜.mapsTo_regLocusAct_regZeroSet I))
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I)) :=
+      (𝒜.regZeroSetTwistedOrientationSheaf k I) :=
   ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
     (𝒜.mapsTo_regLocusAct_regZeroSet I)).twist
       ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
@@ -730,6 +750,43 @@ theorem chartOrientationSheaf_def (I : Finset A) :
       (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforward
         (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) :=
   (rfl)
+
+/-- **The global section of the orientation sheaf of the chart at `I`** that a `Γ_I`-invariant
+section `s` of `o_(X_I^reg) ⊗ o_(E_I)^∨` over the whole regular zero set `Z_I` defines, through
+`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`. -/
+def chartOrientationSheafSection (I : Finset A)
+    (s : (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+      (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤) :
+    (𝒜.chartOrientationSheaf k I).obj.obj (op ⊤) :=
+  (eqToHom (𝒜.chartOrientationSheaf_def k I).symm).hom.app (op ⊤)
+    (((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+      (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤).symm s)
+
+theorem chartOrientationSheafSection_def (I : Finset A)
+    (s : (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+      (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤) :
+    𝒜.chartOrientationSheafSection k I s =
+      (eqToHom (𝒜.chartOrientationSheaf_def k I).symm).hom.app (op ⊤)
+        (((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+          (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤).symm s) :=
+  (rfl)
+
+/-- Read back as an element of the invariant submodule, through `chartOrientationSheaf_def` and
+`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`, the section
+`chartOrientationSheafSection 𝒜 k I s` is `s`. -/
+-- Not `@[simp]`: `simp` first rewrites the type of the sections inside the coercion of
+-- `invariantPushforwardObjEquiv` (by `sheafCompose_obj_obj`), and the lemma then no longer matches.
+theorem invariantPushforwardObjEquiv_chartOrientationSheafSection (I : Finset A)
+    (s : (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+      (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤) :
+    (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+        (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤
+        ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op ⊤)
+          (𝒜.chartOrientationSheafSection k I s)) = s := by
+  rw [chartOrientationSheafSection_def]
+  simp only [ObjectProperty.eqToHom_hom, eqToHom_app]
+  rw [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply,
+    LinearEquiv.apply_symm_apply]
 
 /-- **The sections of the orientation sheaf of the chart at `I`.** Let `U` be open in `V_I`
 and `W` its preimage in `Z_I`. A linear map `φ` from the orientation line `k ⊗ o_(E_I)` to the
@@ -991,11 +1048,9 @@ assumed. -/
 def regZeroSetSliceOrientationIso {I J : Finset A} (h : I ⊆ J) :
     (Sheaf.pullback (ModuleCat.{w} k)
         (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k J)) ≅
+        (𝒜.regZeroSetTwistedOrientationSheaf k J) ≅
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprint h))).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)) :=
+        (𝒜.regZeroSetTwistedOrientationSheaf k I) :=
   (Sheaf.pullbackSheafComposeIso
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
@@ -1099,8 +1154,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
     (s : ↑(Presheaf.stalk (X := TopCat.of (𝒜.regZeroSetSlice h))
       ((Sheaf.pullback (ModuleCat.{w} k)
         (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k J))).obj y))
+        (𝒜.regZeroSetTwistedOrientationSheaf k J)).obj y))
     (l : k ⊗[ℤ] orientationModule ((α : I) → E α)) :
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.regLocusChartedSpace I
@@ -1112,8 +1166,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
           (ofHom (𝒜.regZeroSetSliceFootprint h) y)
           (𝒜.regZeroSetOrientationSheaf k I).presheaf).hom
         ((Sheaf.stalkPullbackIso (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprint h))
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I)) y).inv
+          (𝒜.regZeroSetTwistedOrientationSheaf k I) y).inv
           ((Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (𝒜.regZeroSetSlice h)) y).map
             (𝒜.regZeroSetSliceOrientationIso k h).hom.hom s))).hom l) =
       eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
@@ -1138,9 +1191,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
                 (𝒜.regZeroSetOrientationSheaf k J).presheaf).hom
                 ((Sheaf.stalkPullbackIso (ModuleCat.{w} k)
                   (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
-                  ((sheafCompose _
-                    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-                    (𝒜.regZeroSetOrientationSheaf k J)) y).inv s) ≫
+                  (𝒜.regZeroSetTwistedOrientationSheaf k J) y).inv s) ≫
               (Sheaf.stalkPullbackIso (ModuleCat.{w} k)
                 (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet J)))
                 (orientationSheaf k (𝒜.regLocus J)

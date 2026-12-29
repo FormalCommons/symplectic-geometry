@@ -203,7 +203,6 @@ theorem face_circleShearShift {n : ℕ} (g : G.circleShearBase.Generator (n + 1)
 
 end Generator
 
-open scoped Classical in
 variable (G) in
 /-- The linear map of degree one from the chains of degree `n` of `G.circleShearBase` to the
 chains of degree `n + 1` of a family `G` over the sheared product, for an orientation `w` of the
@@ -211,15 +210,15 @@ model circle: it sends the summand of a generator `g` to the summand of its shif
 `SymplecticGeometry.MFSet.Family.Generator.circleShearShift g` by `z ↦ z ⊗ w`. -/
 def intChainsCircleShear (w : PLCell.circle.orientation ⊤) (n : ℕ) :
     G.circleShearBase.intChains n →ₗ[ℤ] G.intChains (n + 1) :=
-  DirectSum.toModule ℤ (G.circleShearBase.Generator n) (G.intChains (n + 1)) fun g =>
+  G.circleShearBase.intChainsLift fun g =>
     G.intChainsLof g.circleShearShift ∘ₗ (B.cell g.idx).orientationProdCircle w
 
-open scoped Classical in
-/-- `SymplecticGeometry.MFSet.Family.intChainsCircleShear` is the sum over the generators `g` of
-the inclusions of the summands of their shifts after `z ↦ z ⊗ w`. -/
+/-- `SymplecticGeometry.MFSet.Family.intChainsCircleShear` is the map out of the chains given on
+the summand of each generator `g` by the inclusion of the summand of its shift after
+`z ↦ z ⊗ w`. -/
 theorem intChainsCircleShear_def (w : PLCell.circle.orientation ⊤) (n : ℕ) :
     G.intChainsCircleShear w n =
-      DirectSum.toModule ℤ (G.circleShearBase.Generator n) (G.intChains (n + 1)) fun g =>
+      G.circleShearBase.intChainsLift (M := G.intChains (n + 1)) fun g =>
         G.intChainsLof g.circleShearShift ∘ₗ (B.cell g.idx).orientationProdCircle w :=
   (rfl)
 
@@ -230,8 +229,7 @@ theorem intChainsCircleShear_intChainsLof (w : PLCell.circle.orientation ⊤) {n
     (g : G.circleShearBase.Generator n) (z : (B.cell g.idx).orientation ⊤) :
     G.intChainsCircleShear w n (G.circleShearBase.intChainsLof g z) =
       G.intChainsLof g.circleShearShift ((B.cell g.idx).orientationProdCircle w z) := by
-  classical
-  rw [intChainsCircleShear_def, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply]
+  rw [intChainsCircleShear_def, intChainsLift_intChainsLof, LinearMap.comp_apply]
 
 -- The differential sums over the strata of codimension one of a cell; this makes them a
 -- `Fintype`.
