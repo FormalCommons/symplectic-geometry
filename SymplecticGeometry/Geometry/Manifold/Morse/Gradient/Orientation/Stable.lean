@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.LinearAlgebra.Orientation.Basic
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
@@ -207,6 +208,36 @@ theorem stableSliceQuotientEquiv_mk {y : M} (hye : y ∈ (stableSliceChart g hf 
     stableSliceQuotientEquiv g hf hq hye hy (Submodule.Quotient.mk v) =
       Submodule.Quotient.mk (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (stableSliceChart g hf hq) y v) :=
   TauCeti.IsSliceChart.mfderivQuotientEquiv_mk _ _ _ _ _ _ v
+
+/-- **The flow followed by the reading in the chart, read in a slice chart.** Let `e` be a chart of
+the maximal `C¹` atlas that flattens the stable set of `q` onto `L`, and `z` a point of the
+stable set in its source whose image `Φ s z` lies in the source of `stableSliceChart g hf hq`.
+Identify the normal space at `z` with `E ⧸ L` through `e`, follow the map that the flow at time
+`s` induces on normal spaces, and read the result in `stableSliceChart g hf hq`. This sends the
+class of `v` to the class of the image of `v` under the differential of
+`stableSliceChart g hf hq ∘ Φ s` at `z`, read in `e`. -/
+theorem stableSliceQuotientEquiv_mfderivQuotientEquiv_isSliceChart_symm_mk {L : Submodule ℝ E}
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hslice : IsSliceChart e (L : Set E) (Flow.stableSet (negGradientFlow g hf) q)) {z : M}
+    (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) (hze : z ∈ e.source) (s : ℝ)
+    (hsz : negGradientFlow g hf s z ∈ (stableSliceChart g hf hq).source) (v : E) :
+    stableSliceQuotientEquiv g hf hq hsz (Flow.isInvariant_stableSet _ q s hz)
+        (Flow.mfderivQuotientEquiv _ (contMDiff_negGradientFlow_apply g hf le_rfl hf) one_ne_zero
+          (Flow.isInvariant_stableSet _ q) s rfl
+          ((hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hze hz).symm
+            (Submodule.Quotient.mk v))) =
+      Submodule.Quotient.mk
+        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (stableSliceChart g hf hq ∘ negGradientFlow g hf s) z ∘L
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z).inverse) v) := by
+  rw [TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk]
+  -- the class is that of a vector of the tangent space at `z`, which `rw` does not see as `E`
+  refine (congrArg _ (Flow.mfderivQuotientEquiv_mk _ _ _ _ _ _)).trans <|
+    (stableSliceQuotientEquiv_mk g hf hq hsz _ _).trans ?_
+  rw [mfderiv_comp z
+      (mdifferentiableAt_of_mem_maximalAtlas (stableSliceChart_mem_maximalAtlas g hf hq) hsz)
+      ((contMDiff_negGradientFlow_apply g hf le_rfl hf s).mdifferentiableAt one_ne_zero)]
+  -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`
+  rfl
 
 /-- The quotient of the model by `stableSlice g hf hq` has dimension the Morse index of `q`: it is
 isomorphic to the normal space of the stable set at `q`, hence to the unstable tangent space. -/
@@ -456,25 +487,11 @@ theorem eventually_map_stableCoorientation_eq
     hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hze hz
   have hQ (z : M) (hz : z ∈ S) (hze : z ∈ e.source) (hsz : φ s z ∈ C.source) (v : E) :
       ((A z hz hze).symm.trans (B z hz hsz)) (Submodule.Quotient.mk v) =
-        Submodule.Quotient.mk (G z v) := by
-    simp only [A, B, G]
-    rw [LinearEquiv.trans_apply, TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk]
-    -- the class is that of a vector of the tangent space at `z`, which `rw` does not see as `E`
-    refine (LinearEquiv.trans_apply _).trans <|
-      (congrArg _ (Flow.mfderivQuotientEquiv_mk _ _ _ _ _ _)).trans <|
-        (stableSliceQuotientEquiv_mk g hf hq hsz _ _).trans ?_
-    rw [mfderiv_comp z (mdifferentiableAt_of_mem_maximalAtlas hC hsz)
-        ((hφ s).mdifferentiableAt one_ne_zero)]
-    -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`
-    rfl
-  -- The derivative of `C ∘ φ s` at `z₀`, read in `e`, is invertible.
-  have hGinv : (G z₀).IsInvertible := by
-    have h1 : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (C ∘ φ s) z₀ =
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) C (φ s z₀) ∘L mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (φ s) z₀ :=
-      mfderiv_comp z₀ (mdifferentiableAt_of_mem_maximalAtlas hC hs₀)
-        ((hφ s).mdifferentiableAt one_ne_zero)
-    simp only [G, h1]
-    exact ((isInvertible_mfderiv_chart hC hs₀).comp
+        Submodule.Quotient.mk (G z v) :=
+    stableSliceQuotientEquiv_mfderivQuotientEquiv_isSliceChart_symm_mk g hf hq he hslice hz hze s
+      hsz v
+  have hGinv : (G z₀).IsInvertible :=
+    (isInvertible_mfderiv_comp (isInvertible_mfderiv_chart hC hs₀)
       ((φ.isLocalDiffeomorphAt hφ s z₀).isInvertible_mfderiv one_ne_zero)).comp
         (isInvertible_mfderiv_chart he hz₀e).inverse
   -- The endomorphisms of `E` that compare the readings at `z` and at `z₀`.
