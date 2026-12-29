@@ -5,11 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.SetTheory.Cardinal.NatCard
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
-import TauCeti.Order.WellFounded.Basic
+public import TauCeti.Combinatorics.Enumerative.RootedForest.Basic
 
 /-!
 # Roots of a finite forest given by a parent map
@@ -19,16 +18,17 @@ parent of `v`, and `parent v = none` that `v` is a root. Tau Ceti's `TauCeti.IsA
 is the reflexive transitive closure of the relation "is the parent of".
 
 On a finite type, if the relation "`i` is a child of `j`" is well founded, that is if there are
-no cycles of parents, then every vertex has a root among its ancestors.
-
-The proof applies Tau Ceti's `WellFounded.exists_mem_forall_not_rel` to the finite set of
-ancestors of the vertex. Dually, under the same well-foundedness, on any type, every vertex has
-among its descendants a leaf, a vertex that is no vertex's parent: a minimal element of the set of
-its descendants for the child relation (Mathlib's `WellFounded.has_min`).
+no cycles of parents, then `parent` is a rooted forest in the sense of Tau Ceti's
+`TauCeti.IsRootedForest`, whose parent relation is well founded
+(`TauCeti.IsRootedForest.of_finite_of_wellFounded`). So every vertex has exactly one root among
+its ancestors, by Tau Ceti's `TauCeti.IsRootedForest.existsUnique_root`. Dually, under the same
+well-foundedness, on any type, every vertex has among its descendants a leaf, a vertex that is no
+vertex's parent: a minimal element of the set of its descendants for the child relation
+(Mathlib's `WellFounded.has_min`).
 
 Under the same hypotheses, following the parent map from a vertex, as the iterates of
-`fun o ↦ o.bind parent` on `some v`, reaches `none` within `Nat.card V` steps: the vertices met on
-the way are pairwise distinct, since a repetition would be a cycle of parents.
+`fun o ↦ o.bind parent` on `some v`, reaches `none` within `Nat.card V` steps: this is Tau Ceti's
+`TauCeti.IsArborescence.iterate_card_sub_one` for the arborescence on `Option V`.
 
 The file also compares numbers of children, `Nat.card {b // parent b = some j}`. Along one
 injective map from the children of `i` to those of `i'`, this is Mathlib's
@@ -51,6 +51,8 @@ below it.
 * `TauCeti.IsAncestor.total`: the ancestors of a vertex form a chain, since each vertex has at
   most one parent (Mathlib's `Relation.ReflTransGen.total_of_right_unique`).
 * `TauCeti.IsAncestor.eq_of_parent_eq_none`: a vertex without a parent is its only ancestor.
+* `TauCeti.IsRootedForest.of_finite_of_wellFounded`: on a finite type, a parent map whose child
+  relation is well founded is a rooted forest.
 * `SymplecticGeometry.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded
   child relation, every vertex has an ancestor without a parent.
 * `SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq`: on a finite type, under a
@@ -61,9 +63,6 @@ below it.
 * `SymplecticGeometry.wellFounded_parent_of_parent_eq_some_imp`: if a map sends each child of a
   vertex for a parent map on `V` to a child of its image for a parent map on `W` whose child
   relation is well founded, the child relation on `V` is well founded.
-* `SymplecticGeometry.transGen_of_iterate_bind_eq_some`: a vertex reached from `w` by following
-  the parent map for at least one step is related to `w` by the transitive closure of the child
-  relation.
 * `SymplecticGeometry.iterate_bind_parent_eq_none`: on a finite type, under a well-founded child
   relation, following the parent map from any vertex reaches `none` within `Nat.card V` steps.
 * `SymplecticGeometry.two_le_natCard_of_parent_eq_some`: on a finite type, a vertex with two
@@ -117,6 +116,20 @@ theorem IsAncestor.eq_of_parent_eq_none (h : IsAncestor parent u v) (hv : parent
   rcases isAncestor_iff_eq_or_exists.1 h with h | ⟨p, hp, -⟩
   exacts [h, by simp [hv] at hp]
 
+/-- **A finite forest without cycles is a rooted forest.** On a finite type, if the relation "`i`
+is a child of `j`" given by `parent` is well founded, then `parent` is a rooted forest in the sense
+of Tau Ceti's `TauCeti.IsRootedForest`. -/
+theorem IsRootedForest.of_finite_of_wellFounded [Finite V]
+    (h : WellFounded fun i j ↦ parent i = some j) : IsRootedForest parent := by
+  refine (isRootedForest_iff_wellFounded (p := parent)).2 ?_
+  -- On a finite type, the transitive closure of the parent relation has no cycle, since a cycle
+  -- of parents would be one of children.
+  have : IsTrans V (Relation.TransGen fun u v ↦ parent v = some u) := ⟨fun _ _ _ ↦ .trans⟩
+  have : Std.Irrefl (Relation.TransGen fun u v ↦ parent v = some u) :=
+    ⟨fun v hv ↦ h.transGen.irrefl.irrefl v (Relation.transGen_swap.1 hv)⟩
+  exact (Finite.wellFounded_of_trans_of_irrefl (Relation.TransGen fun u v ↦ parent v = some u)).mono
+    fun _ _ h ↦ .single h
+
 end TauCeti
 
 namespace SymplecticGeometry
@@ -130,12 +143,9 @@ then every vertex `v` has an ancestor `r` without a parent. -/
 theorem exists_isAncestor_parent_eq_none [Finite V] {parent : V → Option V}
     (h : WellFounded fun i j ↦ parent i = some j) (v : V) :
     ∃ r, parent r = none ∧ IsAncestor parent r v := by
-  obtain ⟨r, hr, hmin⟩ := h.exists_mem_forall_not_rel (s := {j | IsAncestor parent j v})
-    (Set.toFinite _) ⟨v, .rfl⟩
-  refine ⟨r, ?_, hr⟩
-  cases hp : parent r with
-  | none => rfl
-  | some j => exact absurd hp (hmin j (IsAncestor.head hp hr))
+  have := Fintype.ofFinite V
+  obtain ⟨r, hr, hrv⟩ := ((IsRootedForest.of_finite_of_wellFounded h).existsUnique_root v).exists
+  exact ⟨r, mem_rootSet.1 hr, hrv⟩
 
 /-- On a finite type, if the relation "`i` is a child of `j`" given by `parent` is well founded
 and `r` is the only vertex without a parent, then `r` is an ancestor of every vertex. -/
@@ -165,49 +175,18 @@ theorem wellFounded_parent_of_parent_eq_some_imp {W : Type*} {parent : V → Opt
   RelHomClass.wellFounded (⟨f, fun {b a} ↦ hf a b⟩ :
     (fun i j ↦ parent i = some j) →r fun i j ↦ parent' i = some j) h
 
-/-- If following `parent` for `m + 1` steps from `w` leads to `w'`, then `w` is related to `w'` by
-the transitive closure of the relation "`i` is a child of `j`". -/
-theorem transGen_of_iterate_bind_eq_some {parent : V → Option V} {w w' : V} (m : ℕ)
-    (h : (fun o : Option V ↦ o.bind parent)^[m + 1] (some w) = some w') :
-    Relation.TransGen (fun i j ↦ parent i = some j) w w' := by
-  induction m generalizing w with
-  | zero => exact .single h
-  | succ m ih =>
-    rw [Function.iterate_succ_apply] at h
-    cases hp : parent w with
-    | none =>
-      rw [Option.bind_some, hp, Function.iterate_fixed rfl] at h
-      exact absurd h nofun
-    | some u =>
-      rw [Option.bind_some, hp] at h
-      exact .head hp (ih h)
-
 /-- **Following the parent map reaches a root in finitely many steps.** On a finite type, if the
 relation "`i` is a child of `j`" given by `parent` is well founded, then following `parent` from
 any vertex `v` for `n ≥ Nat.card V` steps gives `none`. -/
 theorem iterate_bind_parent_eq_none [Finite V] {parent : V → Option V}
     (h : WellFounded fun i j ↦ parent i = some j) (v : V) {n : ℕ} (hn : Nat.card V ≤ n) :
     (fun o : Option V ↦ o.bind parent)^[n] (some v) = none := by
-  set f := fun o : Option V ↦ o.bind parent
-  by_contra hne
-  -- The first `Nat.card V + 1` iterates are all vertices.
-  have hsome (k : Fin (Nat.card V + 1)) : (f^[k] (some v)).isSome := by
-    refine Option.isSome_iff_ne_none.2 fun hk ↦ hne ?_
-    rw [← Nat.sub_add_cancel ((Nat.lt_succ_iff.1 k.is_lt).trans hn), Function.iterate_add_apply,
-      hk, Function.iterate_fixed rfl]
-  -- They are pairwise distinct, since a repetition would be a cycle of parents.
-  have hinj :
-      Function.Injective fun k : Fin (Nat.card V + 1) ↦ (f^[k] (some v)).get (hsome k) := by
-    refine Function.Injective.of_lt_imp_ne fun i j hij heq ↦ ?_
-    obtain ⟨m, hm⟩ := Nat.exists_eq_add_of_lt (Fin.lt_def.1 hij)
-    have hj : f^[m + 1] (some ((f^[i] (some v)).get (hsome i))) =
-        some ((f^[i] (some v)).get (hsome i)) := by
-      rw [Option.some_get, ← Function.iterate_add_apply, add_comm, ← add_assoc, ← hm,
-        ← Option.some_get (hsome j), ← Option.some_get (hsome i)]
-      exact congrArg some heq.symm
-    exact h.transGen.irrefl.irrefl _ (transGen_of_iterate_bind_eq_some m hj)
-  have := Nat.card_le_card_of_injective _ hinj
-  simp at this
+  have := Fintype.ofFinite V
+  -- `Option V` has `Nat.card V + 1` elements, so Tau Ceti's bound for arborescences applies.
+  rw [← Nat.sub_add_cancel hn, Function.iterate_add_apply, ← Fintype.card_eq_nat_card,
+    ← Nat.add_sub_cancel (n := Fintype.card V) (m := 1), ← Fintype.card_option,
+    (isRootedForest_def.1 (.of_finite_of_wellFounded h)).iterate_card_sub_one,
+    Function.iterate_fixed rfl]
 
 /-- On a finite type, a vertex with two distinct children `i₁` and `i₂` has at least two
 children. -/
@@ -312,13 +291,13 @@ theorem prod_eq_prod_parent_eq_none_prod_isAncestor {M : Type*} [CommMonoid M] [
     ext d
     simp only [Finset.mem_univ, Finset.mem_biUnion, Finset.mem_filter, true_and, true_iff]
     exact exists_isAncestor_parent_eq_none h d
-  · -- The descendants of two distinct roots are disjoint.
+  · -- The descendants of two distinct roots are disjoint, since each vertex has only one root.
     intro r hr r' hr' hne
     simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hr hr'
     refine Finset.disjoint_left.2 fun d hd hd' ↦ hne ?_
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hd hd'
-    exact (hd.total hd').elim (fun e ↦ e.eq_of_parent_eq_none hr') fun e ↦
-      (e.eq_of_parent_eq_none hr).symm
+    exact ((IsRootedForest.of_finite_of_wellFounded h).existsUnique_root d).unique
+      ⟨mem_rootSet.2 hr, hd⟩ ⟨mem_rootSet.2 hr', hd'⟩
 
 end SymplecticGeometry
 
