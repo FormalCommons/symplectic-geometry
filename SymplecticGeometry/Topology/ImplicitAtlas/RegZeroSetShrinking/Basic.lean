@@ -278,18 +278,9 @@ the map `X'_J^reg → X_J^reg` of a shrinking, of the slice of `X_J^reg` over `X
 embedding. That preimage lies in the zero set `Z'_IJ`, and on it the slice of `X'_J^reg` is cut
 out by the open condition that the footprint `ψ'_IJ` lie in `X'_I^reg`. -/
 theorem isOpenEmbedding_inclusion_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
-    IsOpenEmbedding (inclusion (S.regLocusSlice_subset_preimage_regLocusSlice h)) := by
-  refine IsOpenEmbedding.inclusion _ ?_
-  have hZ (y : S.regLocusMap J ⁻¹' 𝒜.regLocusSlice h) :
-      ((y : 𝒜'.regLocus J) : T' J) ∈ kuranishiZeroSet 𝒜'.kuranishi I J :=
-    S.thickeningMap_mem_kuranishiZeroSet_iff.1 (𝒜.mem_regLocusSlice.1 y.property).fst
-  have hc : Continuous fun y : S.regLocusMap J ⁻¹' 𝒜.regLocusSlice h ↦
-      𝒜'.footprintMap h ⟨(y : 𝒜'.regLocus J), hZ y⟩ :=
-    (𝒜'.continuous_footprintMap h).comp
-      ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _)
-  convert (𝒜'.isOpen_regLocus I).preimage hc using 1
-  ext y
-  exact ⟨fun hy ↦ (𝒜'.mem_regLocusSlice.1 hy).snd, fun hy ↦ 𝒜'.mem_regLocusSlice.2 ⟨hZ y, hy⟩⟩
+    IsOpenEmbedding (inclusion (S.regLocusSlice_subset_preimage_regLocusSlice h)) :=
+  .inclusion _ <| 𝒜'.isOpen_preimage_regLocusSlice h fun _ hy ↦
+    S.thickeningMap_mem_kuranishiZeroSet_iff.1 (𝒜.mem_regLocusSlice.1 hy).fst
 
 /-- For `I ⊆ J`, the inclusion of the slice of `X'_J^reg` over `X'_I^reg` in the preimage of the
 slice of `X_J^reg` over `X_I^reg`, followed by the restriction of the map `X'_J^reg → X_J^reg` to
