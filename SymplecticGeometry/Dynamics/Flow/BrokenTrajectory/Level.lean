@@ -229,10 +229,9 @@ theorem mem_chain_of_mem_chain (hf : Continuous f)
       · -- `z j` is not a rest point, since it joins two distinct rest points.
         have hfix : ∀ t, φ t (z j) = z j := fun t ↦ hl' ▸ hx'c l' t
         exact absurd (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix (hz j)) (hxne j)
-      · refine Or.inl ⟨j'.succ, by_contra fun hne ↦ ?_⟩
-        have h' : z j ∈ φ.stableSet (x' j'.succ) :=
+      · have h' : z j ∈ φ.stableSet (x' j'.succ) :=
           hs ▸ (apply_mem_stableSet_iff φ s).2 (hz' j').2
-        exact Set.disjoint_left.1 (disjoint_stableSet hne) h' (hz j).2
+        exact Or.inl ⟨j'.succ, eq_of_mem_stableSet_of_mem_stableSet h' (hz j).2⟩
   · exact mem_chain_apply_flow hf hstrict hdense hx0 hxk hxne hz hw hw' j t
 
 end TwoChains
@@ -539,7 +538,7 @@ theorem brokenTrajectoryLevelPoint_eq_of_mem_stableSet
       exists_brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet (a := f y) hf hstrict
         hdense hw (by rwa [hy])
     rw [hy] at hm
-    obtain rfl : q = q₂ := by_contra fun hne ↦ disjoint_left.1 (disjoint_stableSet hne) hyq hm.1.2
+    obtain rfl : q = q₂ := eq_of_mem_stableSet_of_mem_stableSet hyq hm.1.2
     exact hL₂
   · push Not at hmove
     rwa [← eq_of_mem_stableSet hmove hyq]
