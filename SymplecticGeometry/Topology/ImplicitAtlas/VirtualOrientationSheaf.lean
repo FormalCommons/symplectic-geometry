@@ -489,8 +489,7 @@ theorem chartOrientationSheafOpensIso_hom_virtualOrientationSheafπ_hom_app
         (𝒜.chartOrientationSheafOpensIso k h V hVI hVJ).hom
             ((𝒜.virtualOrientationSheafπ k I).hom.app (op V) s) =
           (𝒜.virtualOrientationSheafπ k J).hom.app (op V) s from
-    H W (le_antisymm (W.coe_isOpenEmbedding_ofHomVal_functor_obj_subset ⊤)
-      fun x hx ↦ ⟨⟨x, hx⟩, trivial, rfl⟩) hWI hWJ s
+    H W (Opens.isOpenEmbedding_obj_top W) hWI hWJ s
   rintro _ rfl hVI hVJ s
   have hs := ConcreteCategory.congr_hom (congrArg (fun f ↦ f.hom.app (op (⊤ : Opens W)))
     (𝒜.sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom k h
