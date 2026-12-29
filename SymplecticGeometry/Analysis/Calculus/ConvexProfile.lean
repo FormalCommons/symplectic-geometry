@@ -9,8 +9,8 @@ public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Geometry.Manifold.PartitionOfUnity
-import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.Monotone
 import TauCeti.Analysis.Calculus.Deriv.MeanValue
+import TauCeti.MeasureTheory.Integral.IntervalIntegral.Basic
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.Primitive
 
 /-!
@@ -36,7 +36,7 @@ Take a smooth majorant `g > max L 0` (`exists_contMDiffMap_forall_lt`) and its p
 and its derivative (`expNegInvGlue.hasDerivAt_sub_mul_exp`) is
 `Λ' t * ((t - t₀)⁻¹ ^ 2 + g t) ≥ max (L t) 0 * Λ' t`; a large constant `c` gives `Λ' ≥ A` from
 `b` on. `Λ` is the primitive of `Λ'` from `t₀`. `Λ'` is monotone on `[t₀, ∞)`, which gives the
-last estimate (`MonotoneOn.intervalIntegral_le_sub_mul`).
+last estimate (Tau Ceti's `MonotoneOn.mul_sub_le_intervalIntegral`, from `t` to `t₀`).
 
 ## References
 
@@ -165,8 +165,11 @@ theorem exists_isConvexProfile {t₀ b A : ℝ} (hb : t₀ < b) {L : ℝ → ℝ
       (hΛs.differentiable (by simp)).differentiableOn
       (fun s hs ↦ hderiv ▸ hDA s (interior_subset hs)) b self_mem_Ici t ht ht
     linarith [hΛnn b]
-  · rw [hderiv]
-    exact (hDmono.mono Icc_subset_Ici_self).intervalIntegral_le_sub_mul ht.le
+  · have := (hDmono.mono (uIcc_of_ge ht.le ▸ Icc_subset_Ici_self :
+      uIcc t t₀ ⊆ Ici t₀)).mul_sub_le_intervalIntegral
+    rw [intervalIntegral.integral_symm] at this
+    rw [hderiv]
+    linarith
 
 end SymplecticGeometry
 

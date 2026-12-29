@@ -16,7 +16,6 @@ import TauCeti.Algebra.Module.Equiv.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Basic
 import SymplecticGeometry.LinearAlgebra.TensorProduct.SMulOfUnit
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
-import SymplecticGeometry.RepresentationTheory.Pi.External
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
 /-!
@@ -60,7 +59,7 @@ commutative ring `k`, this file identifies the orientation line `k ⊗ o(E_J)` w
 
 The equivariance holds because `g` acts on each orientation line by the sign of the determinant of
 its action (`Representation.baseChange_orientation_eq_sign_det_smul`), and determinants multiply
-along `I ⊆ J` (`Representation.det_externalPi_eq_mul`). The associativity law follows from the
+along `I ⊆ J` (`Representation.det_externalPi_sdiff_mul`). The associativity law follows from the
 associativity and the naturality of the inverse of the cross identification
 (`TauCeti.baseChangeOrientationModuleCrossEquiv_symm_assoc`,
 `TauCeti.baseChangeOrientationModuleCrossEquiv_symm_trans_rTensor` and
@@ -115,7 +114,7 @@ def orientationSplitting (h : I ⊆ J) :
       (orientationModule ((∀ α : I, E α) × ∀ α : (J \ I : Finset A), E α)) ≪≫ₗ
       (baseChangeOrientationModuleCrossEquiv k (∀ α : I, E α)
         (∀ α : (J \ I : Finset A), E α)).symm) fun g ↦ by
-    have hdet := det_externalPi_eq_mul ρ h g
+    have hdet := (det_externalPi_sdiff_mul ρ h g).symm.trans (mul_comm _ _)
     -- `g` acts on each orientation line by the sign of a determinant, an integer scalar.
     have hmap (a b : ℤ) (z : (k ⊗[ℤ] orientationModule (∀ α : I, E α)) ⊗[k]
         (k ⊗[ℤ] orientationModule (∀ α : (J \ I : Finset A), E α))) :
