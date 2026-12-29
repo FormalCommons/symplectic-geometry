@@ -37,12 +37,21 @@ change over any commutative ring
 (`SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy`). The null-homotopy over `ℤ`
 is built by Tau Ceti's `Homotopy.mkChainComplex`, and the one over `R` by `ModuleCat.baseChange`.
 
-These are the family forms of `SymplecticGeometry.MFSet.Triangulation.intChainsCylinder`,
-`SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsCylinder`,
-`SymplecticGeometry.MFSet.Triangulation.intChainComplexCylinderHomotopy` and
-`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`, which are the case of the
-families of continuous maps from the cells and the assignment by dimension; the definitions and
-proofs here follow those, with the face lemmas of the cylinder generator of a family in place of
+For morphisms of families `α` from `F` to `F'` over `Y` and `γ` from `H` to `H'` over the
+cylinder MF-set that carry the maps of `d` to those of cylinder data `d'` of a map along `a` from
+`F'`, the cylinder maps and the cylinder homotopies of `d` and `d'` commute with the maps of
+chains induced by `α` and `γ`
+(`SymplecticGeometry.MFSet.Family.CylinderData.chainsMap_f_comp_chainsCylinderHomotopy_hom`).
+
+The case of the families of continuous maps from the cells to a space `X`, the cylinder data
+`SymplecticGeometry.MFSet.cellMapFamilyCylinderData X (τ.simplicialAssignment hτ)` for the
+assignment by dimension, is the homotopy from the chain map to simplicial chains
+`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial`, which is the map of chains along
+`cellMapFamilyHomAlong`, followed by the pushforward along the end `1`, to the pushforward along
+the end `0`. The morphisms of families induced by a continuous map carry those data on `X` to
+those on another space (`SymplecticGeometry.MFSet.cellMapFamilyMap_app_cylinderLift`), so this
+homotopy is natural in the space. The definitions and proofs here follow those that the library
+first gave for that case, with the face lemmas of the cylinder generator of a family in place of
 those of the cell-map case.
 
 ## Main definitions
@@ -62,6 +71,10 @@ those of the cell-map case.
 * `SymplecticGeometry.MFSet.Family.CylinderData.intChainComplexCylinderHomotopy_hom_intChainsLof`,
   `SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy_hom_chainsLof_tmul`: the
   homotopy on the summand of a generator, over `ℤ` and over a commutative ring.
+* `SymplecticGeometry.MFSet.Family.CylinderData.intChainsCylinder_comp_intChainsMap`,
+  `SymplecticGeometry.MFSet.Family.CylinderData.chainsMap_f_comp_chainsCylinderHomotopy_hom`: the
+  cylinder map and the cylinder homotopy are natural in morphisms of families compatible with the
+  cylinder data.
 
 ## References
 
@@ -213,6 +226,24 @@ theorem intDifferential_intChainsCylinder {n : ℕ} (x : F.intChains (n + 1)) :
         d.intChainsCylinder n (F.intDifferential n x) :=
   LinearMap.congr_fun (d.intDifferential_comp_intChainsCylinder n) x
 
+/-- **Naturality of the cylinder map.** For cylinder data `d` of `φ` in `H` and `d'` of `φ'` in
+`H'`, and morphisms of families `α` from `F` to `F'` over `Y` and `γ` from `H` to `H'` over the
+cylinder MF-set that carry the maps of `d` to those of `d'`, the cylinder maps commute with the
+maps of chains over `ℤ` induced by `α` and `γ`: `P' ∘ α = γ ∘ P`. -/
+theorem intChainsCylinder_comp_intChainsMap {F' : Family.{u, v} Y} {G' : Family.{u, v'} S}
+    {φ' : F'.HomAlong a G'} {H' : Family.{u, v''} (triangulationCylinder a)}
+    (d' : CylinderData φ' H') (α : F.Hom F') (γ : H.Hom H')
+    (h : ∀ (i : Y.ι) (x : F.obj i), γ.app (cyl i) (d.app i x) = d'.app i (α.app i x)) (n : ℕ) :
+    d'.intChainsCylinder n ∘ₗ intChainsMap α n =
+      intChainsMap γ (n + 1) ∘ₗ d.intChainsCylinder n :=
+  intChains_hom_ext fun g => LinearMap.ext fun z => by
+    simp only [LinearMap.comp_apply, intChainsMap_intChainsLof, intChainsCylinder_intChainsLof]
+    -- The summand of the cylinder generator is the orientation module of the cylinder on the
+    -- triangulated cell only up to unfolding the cylinder MF-set, so `simp` does not rewrite the
+    -- map of chains of `γ` on it, and `intChainsMap_intChainsLof` is applied as a term.
+    exact (H'.intChainsLof_congr (d.cylinderGenerator_map d' α γ h g) HEq.rfl).trans
+      (intChainsMap_intChainsLof γ (d.cylinderGenerator g) _).symm
+
 end Int
 
 /-! ### The cylinder homotopy -/
@@ -324,6 +355,28 @@ theorem chainsCylinderHomotopy_hom_chainsLof_tmul {n : ℕ} (g : F.Generator n) 
           ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) := by
   rw [chainsCylinderHomotopy_hom_apply, chainsLof_tmul, LinearMap.baseChange_tmul,
     LinearMap.smul_apply, intChainsCylinder_intChainsLof, TensorProduct.tmul_smul]
+
+/-- **Naturality of the cylinder homotopy.** For cylinder data `d` of `φ` in `H` and `d'` of `φ'`
+in `H'`, and morphisms of families `α : F ⟶ F'` over `Y` and `γ : H ⟶ H'` over the cylinder
+MF-set that carry the maps of `d` to those of `d'`, the components of the cylinder homotopies over
+`R` of `d` and `d'` commute with the maps of chains induced by `α` and `γ`. -/
+@[reassoc]
+theorem chainsMap_f_comp_chainsCylinderHomotopy_hom {F' : Family.{u, v} Y} {G' : Family.{u, v} S}
+    {φ' : F'.HomAlong a G'} {H' : Family.{u, v} (triangulationCylinder a)}
+    (d' : CylinderData φ' H') (α : F ⟶ F') (γ : H ⟶ H')
+    (h : ∀ (i : Y.ι) (x : F.obj i), γ.app (cyl i) (d.app i x) = d'.app i (α.app i x))
+    (i j : ℕ) :
+    (chainsMap R α).f i ≫ (d'.chainsCylinderHomotopy hτ R).hom i j =
+      (d.chainsCylinderHomotopy hτ R).hom i j ≫ (chainsMap R γ).f j := by
+  by_cases hij : i + 1 = j
+  · subst hij
+    rw [chainsMap_f, chainsMap_f, chainsCylinderHomotopy_hom, chainsCylinderHomotopy_hom,
+      intChainComplexCylinderHomotopy_hom, intChainComplexCylinderHomotopy_hom]
+    ext1
+    simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ← LinearMap.baseChange_comp,
+      LinearMap.smul_comp, LinearMap.comp_smul, d.intChainsCylinder_comp_intChainsMap d' α γ h]
+  · rw [(d'.chainsCylinderHomotopy hτ R).zero i j hij,
+      (d.chainsCylinderHomotopy hτ R).zero i j hij, Limits.comp_zero, Limits.zero_comp]
 
 end Homotopy
 

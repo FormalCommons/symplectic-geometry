@@ -44,8 +44,8 @@ orientations
 `MFSet.Triangulation.SimplexAssignment.orientationEquiv_iso_faceOrderIso_stdSimplexOrientation`.
 
 The reindexing of the faces by the positions of the vertices follows that of
-`SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`, where
-the faces of a cylinder generator at the end `1` are summed.
+`SymplecticGeometry.MFSet.Family.CylinderData.finsum_intChainsLof_face_cylinderGenerator_atOne`,
+where the faces of a cylinder generator at the end `1` are summed.
 
 For fixed `i` and `x`, these summands are the values on simplices of the map on ordered
 simplicial chains `SymplecticGeometry.MFSet.Family.HomAlong.simplicialToIntChains`, through which

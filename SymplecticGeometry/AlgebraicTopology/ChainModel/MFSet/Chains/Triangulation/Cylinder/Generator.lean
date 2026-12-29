@@ -38,17 +38,10 @@ This file computes its faces of the three kinds, from the compatibilities of the
   one at the end `1`, these faces give `(-1) ^ n` times the image under the map of chains of `d.ψ₁`
   of the image of `g` on `z` under the map of chains along `φ`.
 
-These are the family forms of `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator` and of
-its face lemmas `SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_atZero_top`,
-`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atZero_top`,
-`SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_interval`,
-`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_interval`,
-`SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_atOne`,
-`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atOne` and
-`SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`, which
-are the case of the families of continuous maps from the cells and the assignment by dimension;
-the proofs here follow those, with the compatibilities of the cylinder data in place of the
-computations of the cylinder lift. The face coefficients are those of
+The definitions and proofs follow those that the library first gave for the families of continuous
+maps from the cells and the assignment by dimension, with the compatibilities of the cylinder data
+in place of the computations of the cylinder lift; that case is now the instance at
+`SymplecticGeometry.MFSet.cellMapFamilyCylinderData`. The face coefficients are those of
 `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atZero_top`,
 `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_interval` and
 `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atOne`. The expansion of the map of chains
@@ -62,6 +55,8 @@ along `φ` as a sum over the simplices follows the proof of
 
 ## Main results
 
+* `SymplecticGeometry.MFSet.Family.CylinderData.cylinderGenerator_map`: the cylinder generator
+  is natural in morphisms of families that carry the maps of one cylinder data to another's.
 * `SymplecticGeometry.MFSet.Family.CylinderData.face_cylinderGenerator_atZero_top`,
   `SymplecticGeometry.MFSet.Family.CylinderData.intChainsLof_face_cylinderGenerator_atZero_top`:
   the face of the cylinder generator at the end `0`, and its summand with the face coefficient.
@@ -126,6 +121,18 @@ theorem cylinderGenerator_idx {n : ℕ} (g : F.Generator n) :
 theorem cylinderGenerator_val {n : ℕ} (g : F.Generator n) :
     (d.cylinderGenerator g).val = d.app g.idx g.val :=
   (rfl)
+
+/-- **Naturality of the cylinder generator.** For cylinder data `d` of `φ` in `H` and `d'` of `φ'`
+in `H'`, and morphisms of families `α` from `F` to `F'` over `Y` and `γ` from `H` to `H'` over
+the cylinder MF-set that carry the maps of `d` to those of `d'`, the cylinder generator for `d'`
+of the image of `g` under `α` is the image under `γ` of the cylinder generator of `g` for `d`. -/
+theorem cylinderGenerator_map {F' : Family.{u, v} Y} {G' : Family.{u, v'} S}
+    {φ' : F'.HomAlong a G'} {H' : Family.{u, v''} (triangulationCylinder a)}
+    (d' : CylinderData φ' H') (α : F.Hom F') (γ : H.Hom H')
+    (h : ∀ (i : Y.ι) (x : F.obj i), γ.app (cyl i) (d.app i x) = d'.app i (α.app i x)) {n : ℕ}
+    (g : F.Generator n) :
+    d'.cylinderGenerator (g.map α) = (d.cylinderGenerator g).map γ :=
+  Generator.ext rfl (h g.idx g.val).symm
 
 /-- The face of the cylinder generator of `g` at the end `0`, the stratum `⊤ × {0}`, is the face
 at the greatest stratum of the image of `g` under the morphism `d.ψ₀` over the inclusion of the
