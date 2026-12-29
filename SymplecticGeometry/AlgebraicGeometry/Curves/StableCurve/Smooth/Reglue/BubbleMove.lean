@@ -10,7 +10,11 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reg
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.AcrossNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.BubbleCrossRatios
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Independent
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.ModuliSet
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Separated
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
@@ -51,11 +55,24 @@ and near `((0, 0), x₀)` the discs of radius `1` fit the necks
 The independence of the vectors of the marks near `((0, 0), x₀)` follows the proof of
 `TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses`.
 
-## Main result
+It follows that the regluing with an extra point `TreeCurve.reglueMove` at a nonzero point at the
+moved flag point of a branch whose node stays differs from the one at a nonzero point of a plumbed
+domain at no node that stays (`TreeCurve.eventually_reglueMove_ne_of_isAtStayingNode`). The first
+is given by `TreeCurve.reglueBubbleCrossRatios`, which lie in `moduliSet`. If the second point is
+in the thick domain, it is given by `TreeCurve.reglueMoveCrossRatios`, which lie in `moduliSet`
+there. Otherwise the plumbing relates it to a thick point across a glued node, at no node that
+stays and with the same regluing
+(`TreeCurve.eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain`,
+`TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel`); the radius-`2` condition gives the
+separated branch coordinates that these need (`TreeCurve.RadiusTwoDiscs.branchCoordsSeparated`).
+
+## Main results
 
 * `TreeCurve.eventually_reglueBubbleCrossRatios_ne_reglueMoveCrossRatios`:
   near `((0, 0), x₀)`, the cross ratios with the extra point at a staying node differ from those
   with the extra point at a plumbed point that is at no node that stays.
+* `TreeCurve.eventually_reglueMove_ne_of_isAtStayingNode`: near `((0, 0), x₀)`, the regluing with
+  an extra point at a staying node differs from the one at a plumbed point at no staying node.
 
 ## References
 
@@ -189,6 +206,63 @@ theorem eventually_reglueBubbleCrossRatios_ne_reglueMoveCrossRatios [Fintype K] 
       hτ rfl he hw' hn' (hflag hτ ?_ h2)
     intro h0
     exact left_ne_zero_of_det_ne_zero (hp' u i k (Ne.symm hki)) (hi'.trans h0)
+
+include hy hZ in
+/-- **Near `((0, 0), x₀)`, the regluing with an extra point at a staying node differs from the one
+at a plumbed point at no staying node.** Let `C` be stable, let every `Z e` be invertible, and let
+`y` be homogeneous coordinates of the special points of `C` such that two special points of one
+component with dependent coordinates are equal, with `y (inl e) = Z e *ᵥ ![0, 1]`. Let the closed
+discs of radius `2` in the coordinates `Z e` be pairwise disjoint on each component and miss its
+marks (`TreeCurve.RadiusTwoDiscs`).
+For `((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`: let `e` be a branch on a
+component `v` whose node stays (`τ e.1 = 0`), let `w ≠ 0` be proportional to the moved flag point
+`Z e *ᵥ ![σ e, 1]`, and let `w' ≠ 0` be a point of the plumbed domain of a component `v'` that is
+at no node that stays. Then the regluing with the extra point at `w` on `v` differs from the one at
+`w'` on `v'`. The neighbourhood does not depend on `e`, `w`, `v'` or `w'`. -/
+theorem eventually_reglueMove_ne_of_isAtStayingNode [DecidableEq K] [DecidableEq M] [Fintype K]
+    [Fintype M] (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0)
+    (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
+    (hD : C.RadiusTwoDiscs Z y) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      ∀ (v : C.V) (e : (serreGraph C.data).E), (flagPoint C.data e).1 = v → p.1.2 e.1 = 0 →
+      ∀ w : Fin 2 → ℂ, w ≠ 0 → (of ![Z e *ᵥ ![p.1.1 e, 1], w]).det = 0 →
+      ∀ (v' : C.V) (w' : Fin 2 → ℂ), w' ≠ 0 → w' ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v' →
+      ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v' w' →
+      C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w ≠ C.reglueMove hC y Z p.1.1 p.1.2 p.2 v' w' := by
+  have hsep := hD.branchCoordsSeparated
+  have hτ : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+      fun j ↦ y (.inr (.inr j))), ∀ f, ‖p.1.2 f‖ < 1 :=
+    (continuous_fst.snd.tendsto' _ (0 : C.Flag → ℂ) rfl).eventually
+      (Pi.eventually_forall_norm_lt one_pos)
+  filter_upwards [hτ, C.eventually_reglueMove_eq_mkD_of_branch y hy hZ hC,
+    C.eventually_reglueBubbleCrossRatios_mem_moduliSet y hy hZ hC hdet,
+    C.eventually_forall_reglueMoveCrossRatios_mem_moduliSet y hy hZ hC hdet hyC,
+    C.eventually_reglueBubbleCrossRatios_ne_reglueMoveCrossRatios y hy hZ hC hdet hD,
+    C.eventually_reglueMove_eq_of_regluePlumbingRel y hy hZ hC hdet hyC hsep,
+    (continuous_fst.tendsto _).eventually
+      (C.eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain hdet hsep)]
+    with p hτ hb hbm hm hne hrel hex v e he hτe w hw hd v' w' hw' hwP hn
+  -- The cross ratios at the staying node are the regluing at `w`.
+  have hL : (C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
+      C.reglueBubbleCrossRatios e.1 y Z p.1.1 p.1.2 p.2 := by
+    rw [hb v e he hτe w hw hd, Subtype.coe_mkD_of_pos (hbm e.1)]
+  -- The point `w'` may be replaced by a nonzero point of the plumbed and thick domains at no
+  -- staying node, with the same regluing.
+  obtain ⟨v'', w'', hw'', hwT'', hn'', heq⟩ : ∃ (v'' : C.V) (w'' : Fin 2 → ℂ), w'' ≠ 0 ∧
+      w'' ∈ C.reglueThickDomain Z p.1.1 p.1.2 v'' ∧ ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v'' w'' ∧
+      C.reglueMove hC y Z p.1.1 p.1.2 p.2 v' w' =
+        C.reglueMove hC y Z p.1.1 p.1.2 p.2 v'' w'' := by
+    by_cases hwT : w' ∈ C.reglueThickDomain Z p.1.1 p.1.2 v'
+    · exact ⟨v', w', hw', hwT, hn, rfl⟩
+    obtain ⟨f, w'', hf, -, hr, hw'', -, hn'', hwT''⟩ := hex v' w' hwP hwT
+    exact ⟨_, w'', hw'', hwT'', hn'', hrel v' _ f hf rfl w' w'' hr⟩
+  have hwP'' : w'' ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v'' :=
+    C.mem_regluePlumbedDomain_of_mem_reglueThickDomain_of_ne_zero hτ (fun f _ _ ↦ hdet f) hwT''
+      hw''
+  obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v'').infinite_compl.nonempty
+  intro h
+  refine hne e hτe hz hwP'' hn'' ?_
+  rw [← hL, h, heq, C.coe_reglueMove_of_mem hC hz hn'' (hm v'' w'' hw'' hwT'' hn'' z hz)]
 
 end TreeCurve
 
