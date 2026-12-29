@@ -86,6 +86,43 @@ theorem regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice {I 
 
 end Inclusion
 
+/-- A step of `sliceNormalOrientationIso_restrictMap`. For `a ≫ b = h = c ≫ r` and `e : F = G`, an
+equality `eqToHom e` under `a^* b^*`, followed by the two identifications of iterated pullbacks with
+`h^*`, by a map `χ G : r^* G ⟶ T G` under `c^*` and by `eqToHom` back along `e`, is the same chain
+for `F` without the `eqToHom`s. The factors `φ₀` and `φ₂` and the target `R` are left free, with
+their values as hypotheses, so that the lemma rewrites a chain whose sites and objects agree with
+these only by unfolding. -/
+@[reassoc]
+private theorem eqToHom_cancel_aux (k : Type u) [CommRing k] {W Y Y' Z : TopCat.{u}}
+    {C D : Type*} [Category C] [Category D]
+    (a : W ⟶ Y) (b : Y ⟶ Z) (c : W ⟶ Y') (r : Y' ⟶ Z) {h : W ⟶ Z}
+    (w₁ : a ≫ b = h) (w₂ : c ≫ r = h)
+    (Φ : Sheaf (Opens.grothendieckTopology W) (ModuleCat.{u} k) ⥤ C) (Ψ : C ⥤ D)
+    {F G : Sheaf (Opens.grothendieckTopology Z) (ModuleCat.{u} k)} (e : F = G)
+    (T : Sheaf (Opens.grothendieckTopology Z) (ModuleCat.{u} k) →
+      Sheaf (Opens.grothendieckTopology Y') (ModuleCat.{u} k))
+    (χ : ∀ X, (Sheaf.pullback (ModuleCat.{u} k) r).obj X ⟶ T X)
+    {R : D} (φ₀ : Ψ.obj (Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) a).obj
+      ((Sheaf.pullback (ModuleCat.{u} k) b).obj F))) ⟶
+        Ψ.obj (Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) a).obj
+          ((Sheaf.pullback (ModuleCat.{u} k) b).obj G))))
+    (φ₂ : Ψ.obj (Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) c).obj
+      ((Sheaf.pullback (ModuleCat.{u} k) r).obj G))) ⟶ R)
+    (hR : R = Ψ.obj (Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) c).obj (T F))))
+    (hφ₀ : φ₀ = Ψ.map (Φ.map ((Sheaf.pullback (ModuleCat.{u} k) a).map
+        ((Sheaf.pullback (ModuleCat.{u} k) b).map (eqToHom e)))))
+    (hφ₂ : φ₂ = Ψ.map (Φ.map ((Sheaf.pullback (ModuleCat.{u} k) c).map (χ G))) ≫
+      Ψ.map (Φ.map ((Sheaf.pullback (ModuleCat.{u} k) c).map (eqToHom (congrArg T e.symm)))) ≫
+      eqToHom hR.symm) :
+    φ₀ ≫
+      Ψ.map (Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₁).hom.app G)) ≫
+      Ψ.map (Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₂).inv.app G)) ≫ φ₂ =
+    Ψ.map (Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₁).hom.app F)) ≫
+      Ψ.map (Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₂).inv.app F)) ≫
+      Ψ.map (Φ.map ((Sheaf.pullback (ModuleCat.{u} k) c).map (χ F))) ≫ eqToHom hR.symm := by
+  subst e hφ₀ hφ₂
+  simp
+
 section RestrictMap
 
 variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
@@ -544,14 +581,21 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   rw [← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (ihom (ModuleCat.of k
       (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))) (f := ofHom φ')
     ((Sheaf.pullback (ModuleCat.{u} k) _).map ((Sheaf.pullback (ModuleCat.{u} k) _).map (eqToHom _)))]
-  have hn₅ := fun {W X₁ Y₁ Z₁ : TopCat.{u}} (p : W ⟶ X₁) {f₁ : X₁ ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁}
-      {h₁ : X₁ ⟶ Z₁} (e : f₁ ≫ g₁ = h₁) {F₁ F₂} (φ : F₁ ⟶ F₂) ↦
-    ((sheafCompose (Opens.grothendieckTopology X₁) (ihom (ModuleCat.of k
-      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))) ⋙
-      Sheaf.pullback (ModuleCat.{u} k) p).congr_map
-      (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) e φ)
-  simp only [Functor.comp_map, Functor.map_comp] at hn₅
-  rw [reassoc_of% hn₅ (ofHom φ') (φ := eqToHom _)]
+  -- on the left, the equality of the two orientation sheaves of `Y_J^s°` meets its inverse past
+  -- the identifications of iterated pullbacks along `φC ≫ val` and `val' ≫ refl`, and cancels;
+  -- the factors around it are left open (`?_`), as their sites differ from the lemma's only by
+  -- unfolding, and are closed below once unification has fixed them
+  rw [eqToHom_cancel_aux_assoc k _ _ _ _ _ _ _ _ _ ?_ ?_ _ _ ?_ ?_ ?_]
+  on_goal 6 => exact rfl
+  on_goal 2 => exact fun X ↦ X
+  on_goal 2 => exact fun X ↦ (Sheaf.pullbackIdIso (ModuleCat.{u} k) _).hom.app X
+  on_goal 2 => exact rfl
+  on_goal 2 =>
+    simp only [eqToHom_refl, Category.comp_id, ← Functor.map_comp]
+    exact congrArg (fun z ↦ (Sheaf.pullback (ModuleCat.{u} k) (ofHom φ')).map
+      ((sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map z))
+      (Functor.map_comp _ _ _)
   sorry
 
 end RestrictMap
