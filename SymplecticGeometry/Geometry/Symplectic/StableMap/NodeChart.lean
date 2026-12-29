@@ -234,10 +234,23 @@ private theorem exists_isOpen_inter_eq_nodeZBranch_aux (hU : IsOpen U) (hx : x �
 
 private theorem isPreconnected_nodeZBranch_aux (he : Topology.IsEmbedding (U.domRestrict φ))
     (him : φ '' U = nodeModel V t) (hfst : ∀ x' ∈ U, (φ x').1 = proj x')
-    (hV : proj x ∈ V) (ht : t (proj x) = 0) (hr₀ : 0 < r) (hr₁ : r ≤ 1) :
+    (hV : proj x ∈ V) (ht : t (proj x) = 0) :
     IsPreconnected (nodeZBranch proj U φ x r) := by
-  set P : Set (B × ℂ × ℂ) := {p | p.1 = proj x ∧ p.2.2 = 0 ∧ 0 < ‖p.2.1‖ ∧ ‖p.2.1‖ < r}
-  have hA : nodeZBranch proj U φ x r = Subtype.val '' (U.domRestrict φ ⁻¹' P) := by
+  rcases le_or_gt r 0 with hr | hr₀
+  · convert isPreconnected_empty
+    exact Set.eq_empty_of_forall_notMem fun x' ⟨_, _, _, h0, hr'⟩ ↦ (h0.trans hr').not_ge hr
+  -- `nodeModel` already bounds `‖z‖` by `1`, so the radius may be cut down to `min r 1`.
+  have hmin : nodeZBranch proj U φ x r = nodeZBranch proj U φ x (min r 1) := by
+    ext x'
+    simp only [mem_nodeZBranch_iff, lt_min_iff]
+    exact ⟨fun ⟨hx', hp, hw, h0, hr'⟩ ↦ ⟨hx', hp, hw, h0, hr', (mem_nodeModel_of_mem him hx').2.1⟩,
+      fun ⟨hx', hp, hw, h0, hr', _⟩ ↦ ⟨hx', hp, hw, h0, hr'⟩⟩
+  have hs₀ : 0 < min r 1 := lt_min hr₀ one_pos
+  have hs₁ : min r 1 ≤ 1 := min_le_right r 1
+  rw [hmin]
+  generalize min r 1 = s at hs₀ hs₁ ⊢
+  set P : Set (B × ℂ × ℂ) := {p | p.1 = proj x ∧ p.2.2 = 0 ∧ 0 < ‖p.2.1‖ ∧ ‖p.2.1‖ < s}
+  have hA : nodeZBranch proj U φ x s = Subtype.val '' (U.domRestrict φ ⁻¹' P) := by
     ext x'
     constructor
     · rintro ⟨hx', hp, h⟩
@@ -247,7 +260,7 @@ private theorem isPreconnected_nodeZBranch_aux (he : Topology.IsEmbedding (U.dom
     · rintro ⟨⟨x', hx'⟩, hP, rfl⟩
       rw [Set.mem_preimage, Set.domRestrict_apply] at hP
       exact ⟨hx', (hfst x' hx').symm.trans hP.1, hP.2⟩
-  have hP : P = (fun z : ℂ ↦ (proj x, z, (0 : ℂ))) '' (Metric.ball 0 r \ {0}) := by
+  have hP : P = (fun z : ℂ ↦ (proj x, z, (0 : ℂ))) '' (Metric.ball 0 s \ {0}) := by
     ext ⟨b, z, w⟩
     simp only [P, Set.mem_ofPred_eq, Set.mem_image, Set.mem_sdiff, Metric.mem_ball,
       dist_zero_right, Set.mem_singleton_iff, Prod.mk.injEq]
@@ -259,12 +272,12 @@ private theorem isPreconnected_nodeZBranch_aux (he : Topology.IsEmbedding (U.dom
   have hPM : P ⊆ Set.range (U.domRestrict φ) := by
     rw [Set.range_domRestrict, him]
     rintro p ⟨hp1, hp2, -, hr⟩
-    refine ⟨hp1 ▸ hV, hr.trans_le hr₁, by rw [hp2, norm_zero]; exact one_pos, ?_⟩
+    refine ⟨hp1 ▸ hV, hr.trans_le hs₁, by rw [hp2, norm_zero]; exact one_pos, ?_⟩
     rw [hp2, mul_zero, hp1, ht]
   rw [hA, Topology.IsInducing.subtypeVal.isPreconnected_image,
     ← he.isInducing.isPreconnected_image, Set.image_preimage_eq_of_subset hPM, hP]
   exact ((isConnected_ball_sdiff_singleton
-    (by rw [Complex.rank_real_complex]; exact Nat.one_lt_ofNat) (0 : ℂ) hr₀).image _
+    (by rw [Complex.rank_real_complex]; exact Nat.one_lt_ofNat) (0 : ℂ) hs₀).image _
     (by fun_prop : Continuous fun z : ℂ ↦ (proj x, z, (0 : ℂ))).continuousOn).isPreconnected
 
 private theorem exists_forall_mem_of_mem_nhds (hx : x ∈ U)
@@ -347,20 +360,18 @@ theorem exists_isOpen_inter_eq_nodeWBranch :
     exists_isOpen_inter_eq_nodeZBranch_aux h.isOpen_source h.mem_source h.isEmbedding_swap
       h.image_swap_eq h.fst_apply (by simp [h.apply_self])
 
-/-- For `0 < r ≤ 1`, the branch `w = 0` of the fibre through the node of a node chart is
-preconnected. -/
-theorem isPreconnected_nodeZBranch (hr₀ : 0 < r) (hr₁ : r ≤ 1) :
+/-- The branch `w = 0` of the fibre through the node of a node chart is preconnected. -/
+theorem isPreconnected_nodeZBranch :
     IsPreconnected (nodeZBranch proj U φ x r) :=
   isPreconnected_nodeZBranch_aux h.isEmbedding h.image_eq h.fst_apply h.proj_mem
-    h.gluingParam_eq_zero hr₀ hr₁
+    h.gluingParam_eq_zero
 
-/-- For `0 < r ≤ 1`, the branch `z = 0` of the fibre through the node of a node chart is
-preconnected. -/
-theorem isPreconnected_nodeWBranch (hr₀ : 0 < r) (hr₁ : r ≤ 1) :
+/-- The branch `z = 0` of the fibre through the node of a node chart is preconnected. -/
+theorem isPreconnected_nodeWBranch :
     IsPreconnected (nodeWBranch proj U φ x r) :=
   nodeWBranch_eq_nodeZBranch_swap (proj := proj) ▸
     isPreconnected_nodeZBranch_aux h.isEmbedding_swap h.image_swap_eq h.fst_apply h.proj_mem
-      h.gluingParam_eq_zero hr₀ hr₁
+      h.gluingParam_eq_zero
 
 /-- For `r > 0`, the two branches of the fibre through the node of a node chart, together with
 the node, form a neighbourhood of the node in the fibre. -/
