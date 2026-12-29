@@ -400,8 +400,8 @@ theorem eventually_reglueMove_eq_of_regluePlumbingRel (hC : C.IsStable)
   have hr' := C.regluePlumbingRel_rev_iff.2 hr
   have hw : w ≠ 0 := C.right_ne_zero_of_regluePlumbingRel hr'
   have hw' : w' ≠ 0 := C.right_ne_zero_of_regluePlumbingRel hr
-  obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
-  obtain ⟨z', hz'⟩ := (C.marking.finite_specialPoints v').infinite_compl.nonempty
+  obtain ⟨z, hz⟩ := C.marking.nonempty_compl_specialPoints v
+  obtain ⟨z', hz'⟩ := C.marking.nonempty_compl_specialPoints v'
   rcases hT with hT | hT
   · exact C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC hv hv' hz y p.2 hτ (hdet e)
       (hdet _) hr hn hn' (hm v w hw hT hn z hz)
