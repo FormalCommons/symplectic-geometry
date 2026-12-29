@@ -76,6 +76,8 @@ companions `TopPair.map_singularChainsRepπ_singularChainsRepForget₂Iso_hom` a
 
 * `SymplecticGeometry.MFSet.simplicialGeneratorEquiv`: the generators of degree `n` of the chains
   of `simplicial` are the singular `n`-simplices.
+* `SymplecticGeometry.MFSet.identitySimplex`: the singular simplex of the standard simplex whose
+  generator is the identity map.
 * `SymplecticGeometry.MFSet.simplicialChainsIso`: the chains of `simplicial` are isomorphic to the
   singular chains, as complexes of `R`-modules.
 * `SymplecticGeometry.MFSet.singularToSimplicialIntChains`: singular chains with coefficients in
@@ -350,6 +352,38 @@ theorem simplicialGenerator_val_δ (σ : (TopCat.toSSet.obj X) _⦋n + 1⦌) (i 
     SimplexCategory.toTop_map_down]
   exact congrArg (X.toSSetObjEquiv _ σ)
     (congrArg (Convexity.StdSimplex.map · _) (funext (SimplexCategory.δ_apply i))).symm
+
+variable (n) in
+/-- The **identity singular simplex** of the standard `n`-simplex: the singular `n`-simplex of
+`PLCell.simplex n` whose generator `SymplecticGeometry.MFSet.simplicialGenerator` is the identity
+map (`SymplecticGeometry.MFSet.simplicialGenerator_val_identitySimplex`). -/
+def identitySimplex : (TopCat.toSSet.obj (TopCat.of (PLCell.simplex.{u} n))) _⦋n⦌ :=
+  simplicialGeneratorEquiv _ n
+    { idx := ⟨n⟩, dim_top := PLCell.simplex_dim_top, val := ContinuousMap.id _ }
+
+/-- The map of the generator of the identity singular simplex of the standard simplex is the
+identity. -/
+theorem simplicialGenerator_val_identitySimplex :
+    ((simplicialGenerator (identitySimplex n)).val : C(PLCell.simplex.{u} n, _)) =
+      ContinuousMap.id (PLCell.simplex.{u} n) := by
+  refine ContinuousMap.ext fun x => ?_
+  rw [simplicialGenerator_val_apply', identitySimplex, simplicialGeneratorEquiv_apply,
+    ← PLCell.simplexHomeomorphStdSimplex_apply, Homeomorph.symm_apply_apply]
+  simp only [eqToHom_refl, ConcreteCategory.id_apply]
+  exact (ContinuousMap.id_apply x).symm
+
+/-- The image of the identity singular simplex of the standard simplex under the map of the
+generator of a singular simplex `σ` is `σ`. -/
+theorem toSSet_map_simplicialGenerator_identitySimplex (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
+    (TopCat.toSSet.map (TopCat.ofHom (simplicialGenerator σ).val)).app _ (identitySimplex n) =
+      σ := by
+  refine (simplicialGeneratorEquiv X n).symm.injective ?_
+  rw [simplicialGeneratorEquiv_symm_apply, simplicialGeneratorEquiv_symm_apply]
+  refine CellMapFamily.generator_ext rfl fun x => ?_
+  have h := simplicialGenerator_val_toSSet_map (TopCat.ofHom (simplicialGenerator σ).val)
+    (identitySimplex n)
+  rw [simplicialGenerator_val_identitySimplex] at h
+  exact (DFunLike.congr_fun (h.trans (ContinuousMap.comp_id _)) x).trans (by simp)
 
 variable (R : Type u) [CommRing R]
 
