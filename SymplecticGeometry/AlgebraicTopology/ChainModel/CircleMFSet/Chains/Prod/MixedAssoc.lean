@@ -244,25 +244,6 @@ universe t
 
 variable {R : Type t} [CommRing R]
 
-/-- `SymplecticGeometry.CircleMFSet.chainsPushforward_f_apply` for the mixed associator
-`prodMFSetProdAssoc Y Y' M`. -/
-private theorem chainsPushforward_prodMFSetProdAssoc_f_apply (n : ℕ)
-    (x : R ⊗[ℤ] (((Y.prod Y').prodMFSet M).equivariantFamily ((X × X') × X'')).intChains n) :
-    ((chainsPushforward ((X × X') × X'') R (prodMFSetProdAssoc Y Y' M).hom).f n).hom x =
-      (intChainsPushforward (X := (X × X') × X'') (prodMFSetProdAssoc Y Y' M).hom n).baseChange
-        R x :=
-  chainsPushforward_f_apply _ _ _
-
-/-- `MFSet.Family.chainsMap_f_apply` for the map of equivariant chains induced by the associator
-`Homeomorph.prodAssoc` of spaces. -/
-private theorem chainsMap_equivariantFamilyMap_prodAssoc_f_apply (n : ℕ)
-    (x : R ⊗[ℤ] ((Y.prod (Y'.prodMFSet M)).equivariantFamily ((X × X') × X'')).intChains n) :
-    ((MFSet.Family.chainsMap R ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
-        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl)).f n).hom x =
-      (MFSet.Family.intChainsMap ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
-        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) n).baseChange R x :=
-  MFSet.Family.chainsMap_f_apply _ _ _
-
 /-- The left side of `SymplecticGeometry.CircleMFSet.chainsCross_chainsCrossMFSet_assoc` on
 `((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)`: `1` tensored with the left side of
 `SymplecticGeometry.CircleMFSet.intChainsCross_intChainsCrossMFSet_assoc` on `(a ⊗ b) ⊗ c`. -/
@@ -282,8 +263,9 @@ private theorem chainsMap_chainsPushforward_chainsCrossMFSet_chainsCross_tmul
             (intChainsCrossMFSet (Y.prod Y') M (X × X') X'' hX'' (m + 1) r (n + 1) hn
               (intChainsCross Y Y' X X' w p q m hm (a ⊗ₜ b) ⊗ₜ c))) := by
   rw [chainsCross_tmul_tmul, chainsCrossMFSet_tmul_tmul,
-    chainsPushforward_prodMFSetProdAssoc_f_apply,
-    LinearMap.baseChange_tmul, chainsMap_equivariantFamilyMap_prodAssoc_f_apply,
+    chainsPushforward_f_apply, LinearMap.baseChange_tmul,
+    MFSet.Family.chainsMap_f_apply (R := R) ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
+      (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl),
     LinearMap.baseChange_tmul]
   -- The two sides are compared through their coefficients `(1 * 1) * 1` and `1`, since closing the
   -- goal by `rfl` after rewriting them unfolds the types of the chains.
@@ -354,16 +336,16 @@ theorem chainsCross_chainsCrossMFSet_assoc (w : PLCell.circle.orientation ⊤)
         ((chainsPushforward ((X × X') × X'') R (prodMFSetProdAssoc Y Y' M).hom).f (n + 1)).hom ∘ₗ
           chainsCrossMFSet (Y.prod Y') M (X × X') X'' R hX'' (m + 1) r (n + 1) hn ∘ₗ
             (chainsCross Y Y' X X' R w p q m hm).rTensor ((M.chains X'' R).X r) =
-      ((-1 : ℤ) ^ r : R) • (chainsCross Y (Y'.prodMFSet M) X (X' × X'') R w p k n hn' ∘ₗ
+      (-1 : R) ^ r • (chainsCross Y (Y'.prodMFSet M) X (X' × X'') R w p k n hn' ∘ₗ
         (chainsCrossMFSet Y' M X' X'' R hX'' q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
           (TensorProduct.assoc R _ _ _).toLinearMap) := by
   refine MFSet.Family.chains_tensor_tensor_hom_ext fun a b c => ?_
   simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
     TensorProduct.assoc_tmul, LinearMap.lTensor_tmul, LinearMap.smul_apply]
-  -- The sign is written as the cast of an integer, as in
-  -- `smul_chainsCross_tmul_chainsCrossMFSet_tmul`; both sides are then rewritten by lemmas stated
-  -- apart, as the steps exceed the heartbeat limit of a single declaration.
-  rewrite [← Int.cast_pow]
+  -- The sign is rewritten as the cast of an integer, the coefficient that
+  -- `smul_chainsCross_tmul_chainsCrossMFSet_tmul` takes; both sides are then rewritten by lemmas
+  -- stated apart, as the steps exceed the heartbeat limit of a single declaration.
+  rewrite [show (-1 : R) ^ r = (((-1 : ℤ) ^ r : ℤ) : R) by simp]
   refine (chainsCross_chainsCrossMFSet_assoc_tmul_tmul w hX'' hm hn hk hn' a b c).trans ?_
   exact (smul_chainsCross_tmul_chainsCrossMFSet_tmul w hX'' hk hn' a b c _).symm
 
