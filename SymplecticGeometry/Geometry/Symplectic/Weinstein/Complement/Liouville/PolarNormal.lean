@@ -29,13 +29,13 @@ value at `r = 0` of a section pulled back along the tube in polar coordinates an
 radius.
 
 The file then treats the derivative `u (φ, r)` of the polar map on `(ξ φ, 0)`, for the
-fundamental vector field `ξ` of `circleLieGenerator` on the frames, which vanishes on the slice
-`r = 0`. Along the circle orbit of `φ` the polar map is `(t, r) ↦ r e^{it} φ 1`, so `u (φ, r)` is
-`r` times the velocity on `i` of the map `discBundleFrameMap Q k x φ : z ↦ φ z` from `ℂ` to the
-disc bundle at `z = r`. That velocity depends continuously on `r`, and at `r = 0` its normal
-class to the zero section is the class of `φ i`. This is the input that the correction near the
-zero set, which takes the place of Giroux's Lemma 7, needs to compute, on the zero section, the
-circle derivative divided by the radius.
+fundamental vector field `ξ` of `TauCeti.circleGroupLieAlgebraGenerator` on the frames, which
+vanishes on the slice `r = 0`. Along the circle orbit of `φ` the polar map is `(t, r) ↦ r e^{it} φ
+1`, so `u (φ, r)` is `r` times the velocity on `i` of the map `discBundleFrameMap Q k x φ : z ↦ φ z`
+from `ℂ` to the disc bundle at `z = r`. That velocity depends continuously on `r`, and at `r = 0`
+its normal class to the zero section is the class of `φ i`. This is the input that the correction
+near the zero set, which takes the place of Giroux's Lemma 7, needs to compute, on the zero section,
+the circle derivative divided by the radius.
 
 ## Main definitions
 
@@ -68,7 +68,7 @@ derivative on `v` has normal class `φ v` under `discBundleZeroSectionNormalEqui
 (`discBundleZeroSectionNormalEquiv_normalClass_mfderiv`).
 
 The circle derivative is computed by writing `ξ φ` as the velocity of the orbit
-`t ↦ φ · e^{it}` (`rightFundamentalVectorField_circleLieGenerator_eq_mfderiv`); by
+`t ↦ φ · e^{it}` (`rightFundamentalVectorField_circleGroupLieAlgebraGenerator_eq_mfderiv`); by
 `Bundle.sphereScale_homeomorph_op_smul`, the polar map at radius `r` along that orbit is
 `discBundleFrameMap Q k x φ` along the circle `circleMap 0 r`, whose velocity at `0` is `r i`
 (`hasDerivAt_circleMap`).
@@ -252,13 +252,13 @@ omit [FiniteDimensional ℝ EB] [IB.Boundaryless] in
 /-- **The circle derivative of the polar map is `r` times a velocity of the line of the frame.**
 For a unitary frame `φ` of the fibre of `PowerBundle Q k` over `x` and `r` with `π k r² < 1`,
 the derivative of the polar map at `(φ, r)` on `(ξ φ, 0)`, for the fundamental vector field `ξ`
-of `circleLieGenerator` on the frames, is `r` times the derivative of
+of `TauCeti.circleGroupLieAlgebraGenerator` on the frames, is `r` times the derivative of
 `discBundleFrameMap Q k x φ` at `r` on `i`. -/
 theorem mfderiv_discBundlePolar_rightFundamentalVectorField_eq_smul {x : B}
     (φ : Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ x) {r : ℝ} (hr : π * k * r ^ 2 < 1) :
     mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundlePolar Q k)
         (ManifoldTotalSpace.homeomorph Circle _ ⟨x, φ⟩, r)
-        (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator
+        (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator
           (ManifoldTotalSpace.homeomorph Circle _ ⟨x, φ⟩), 0) =
       r • mfderiv 𝓘(ℝ, ℂ) (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundleFrameMap Q k x φ) r
         Complex.I := by
@@ -296,7 +296,7 @@ theorem mfderiv_discBundlePolar_rightFundamentalVectorField_eq_smul {x : B}
       (fun t : ℝ ↦ op (Circle.exp t) • Φ) 0 :=
     (horbit _).comp (0 : ℝ) (contMDiff_circleExp.mdifferentiableAt (n := 1) one_ne_zero)
   rw [hpolar.mfderiv_apply_inl_eq_of_eventuallyEq .rfl,
-    rightFundamentalVectorField_circleLieGenerator_eq_mfderiv (horbit 1),
+    rightFundamentalVectorField_circleGroupLieAlgebraGenerator_eq_mfderiv (horbit 1),
     ← mfderiv_comp_apply_of_eq 0 hslice hcircle (by simp) 1, hcurve,
     mfderiv_comp_apply_of_eq 0 ((contMDiffAt_discBundleFrameMap hr').mdifferentiableAt (by simp))
       hc.mdifferentiableAt (by simp [circleMap_zero]),

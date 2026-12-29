@@ -34,18 +34,19 @@ there, read along that identification, is the sign `(-1) ^ #{w ∈ c | w < v}`
 This is the step of a map of chains along `φ` commuting with the differentials that concerns one
 simplex.
 
-For the faces of the cells of `Y`, it also compares the summand of a simplex `ρ` in the face of
-`τ.cell i` at `s`, for the generator `(i, x)`, with the summand of its image under
-`τ.faceIso i s`, for the face `(Y.faceIdx i s, F.res i s x)` of that generator
-(`SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`): they agree when
+For the faces of the cells of `Y`, it also compares the summand of the generator along `φ` at a
+simplex `ρ` in the face of `τ.cell i` at `s`, for the generator `(i, x)` of `F`, with the summand of
+the generator along `φ` at its image under `τ.faceIso i s`, for the face
+`(Y.faceIdx i s, F.res i s x)` of that generator
+(`SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_generator_faceOrderIso`): they agree when
 `τ.vertexEquiv i s` is increasing on the simplex, by the compatibility
 `SymplecticGeometry.MFSet.Family.HomAlong.cast_app_res` of `φ` and the comparison of standard
 orientations
 `MFSet.Triangulation.SimplexAssignment.orientationEquiv_iso_faceOrderIso_stdSimplexOrientation`.
 
 The reindexing of the faces by the positions of the vertices follows that of
-`SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`, where
-the faces of a cylinder generator at the end `1` are summed.
+`SymplecticGeometry.MFSet.Family.CylinderData.finsum_intChainsLof_face_cylinderGenerator_atOne`,
+where the faces of a cylinder generator at the end `1` are summed.
 
 For fixed `i` and `x`, these summands are the values on simplices of the map on ordered
 simplicial chains `SymplecticGeometry.MFSet.Family.HomAlong.simplicialToIntChains`, through which
@@ -54,12 +55,16 @@ map commutes with the differential of `G` and the simplicial boundary.
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_face_mk_app`: the term of the
-  differential of the summand of `(a.idx i σ, φ.app i σ x)` at the stratum of a vertex `v` of `σ`.
+* `SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_face_generator`: the term of the
+  differential of the summand of the generator along `φ` at `c` at the stratum of a vertex `v` of
+  `c`; `SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_face_mk_app` is its form at any face
+  `σ`, for the generator `(a.idx i σ, φ.app i σ x)`.
 * `SymplecticGeometry.MFSet.Family.HomAlong.intDifferential_intChainsLof_generator`: the
   differential of the summand of one simplex is the alternating sum of the summands of its faces.
-* `SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`: the summand of a
-  simplex in the face of a cell, read in the cell of that face.
+* `SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_generator_faceOrderIso`: the summand of a
+  simplex in the face of a cell, read in the cell of that face;
+  `SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso` is its form at any
+  face.
 * `SymplecticGeometry.MFSet.Family.HomAlong.intDifferential_comp_simplicialToIntChains`: the map
   on simplicial chains along `φ` commutes with the differential of `G` and the simplicial
   boundary.
@@ -122,6 +127,30 @@ theorem intChainsLof_face_mk_app (φ : F.HomAlong a G) {n : ℕ} (i : Y.ι)
   exact congrArg _
     (a.orientationEquiv_faceCoeff_stdSimplexOrientation i σ t ht hρ hs)
 
+/-- The term of the differential of `G` on the summand of the generator along `φ` at a simplex `c`
+with `n + 2` vertices, on the standard orientation carried along `a.iso i c`, at a stratum `s` of
+codimension one of the cell of that generator: if `s` is the image of a stratum `t = ρ × {1}` of
+the face of the cylinder on `τ.cell i` at `c × {1}`, and `ρ` has the vertices of `c` other than
+`v`, it is `(-1) ^ #{w ∈ c | w < v}` times the summand of the generator along `φ` at `ρ` on the
+standard orientation carried along `a.iso i ρ`. -/
+theorem intChainsLof_face_generator (φ : F.HomAlong a G) {n : ℕ} (i : Y.ι)
+    (c : RealizationCell (τ.cell i).triangulation.K (n + 1)) (x : F.obj i)
+    (s : {s : (S.cell (φ.generator i x c).idx).Idx //
+      (S.cell (φ.generator i x c).idx).dim ⊤ = (S.cell (φ.generator i x c).idx).dim s + 1})
+    (t : ((τ.cell i).cylinder.face (atOne c.val : (τ.cell i).CylinderIdx)).Idx)
+    {ρ : RealizationCell (τ.cell i).triangulation.K n} (ht : t.val = atOne ρ.val)
+    (hts : (cylinderFaceAtOneIso c.val ≫ a.iso i c.val).idxIso t = s.val)
+    {v : (τ.cell i).triangulation.ι} (hρ : ρ.val.val = c.val.val.erase v) :
+    G.intChainsLof ((φ.generator i x c).face s.val s.property)
+        (S.faceCoeff (φ.generator i x c).idx s.val s.property
+          ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤))) =
+      (-1 : ℤ) ^ #{w ∈ c.val.val | w < v} •
+        G.intChainsLof (φ.generator i x ρ)
+          ((a.iso i ρ.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) :=
+  -- The body of `φ.generator` is exposed, so the form at any face applies to it by definition
+  -- (`HomAlong.generator_def`).
+  intChainsLof_face_mk_app φ i c.val _ x s t ht hts hρ _
+
 /-- **The boundary of the summand of one simplex along a map of families.** For a simplex `c` of
 the triangulation of `τ.cell i` with `m + 2` vertices and `x : F.obj i`, the differential of `G`
 on the summand of the generator along `φ` at `c`, on the standard orientation of the standard
@@ -153,10 +182,8 @@ theorem intDifferential_intChainsLof_generator (φ : F.HomAlong a G) {m : ℕ} (
     Triangulation.SimplexAssignment.exists_coe_codimOneEquiv_apply (a := a)
       (c.val.val.orderIsoOfFin c.prop j)
   obtain rfl : ρ = (c.face j).val := Subtype.ext (by rw [hρ, RealizationCell.face_val, hj])
-  refine (intChainsLof_face_mk_app φ i c.val _ x (e j) t ht hts (RealizationCell.face_val c j)
-    (a.dim_top_cell_idx_of_card_eq i (c.face j).prop)).trans ?_
-  rw [RealizationCell.card_filter_lt_vertexEmbedding]
-  exact congrArg _ (intChainsLof_congr (φ.generator_def i x (c.face j)).symm HEq.rfl)
+  rw [intChainsLof_face_generator φ i c x (e j) t ht hts (RealizationCell.face_val c j),
+    RealizationCell.card_filter_lt_vertexEmbedding]
 
 /-- The summand of a simplex `ρ` in the face of `τ.cell i` at `s`, compared with that of its image
 `ρ'` in `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s`: if `τ.vertexEquiv i s` is increasing on
@@ -183,6 +210,30 @@ theorem intChainsLof_mk_app_faceOrderIso (φ : F.HomAlong a G) {n : ℕ} (i : Y.
   rw [Family.intChainsLof_eq_of_idx_eq (g' := Generator.mk (a.idx i ρ) hρn (φ.app i ρ x))
     (a.idx_faceOrderIso i s ρ hc) (φ.cast_app_res i s ρ hc x)]
   exact congrArg _ (a.orientationEquiv_iso_faceOrderIso_stdSimplexOrientation i s hc hmono)
+
+/-- The summand of a simplex `ρ` in the face of `τ.cell i` at `s`, compared with that of its image
+`ρ'` in `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s`: if `τ.vertexEquiv i s` is increasing on
+`facePreimage ρ`, the simplex of the triangulation of the face at `s` that `ρ` comes from, then the
+summand of the generator along `φ` at `ρ'` for `F.res i s x`, on the standard orientation carried
+along `a.iso (Y.faceIdx i s) ρ'`, is the summand of the generator along `φ` at `ρ` for `x`, on the
+standard orientation carried along `a.iso i ρ`. -/
+theorem intChainsLof_generator_faceOrderIso (φ : F.HomAlong a G) {n : ℕ} (i : Y.ι)
+    (s : (τ.cell i).Idx) {ρ : RealizationCell (τ.cell i).triangulation.K n}
+    (hc : (atOne ρ.val : (τ.cell i).CylinderIdx) ≤ interval s)
+    (hmono : StrictMonoOn (τ.vertexEquiv i s)
+      ((facePreimage ρ.val.val (atOne_le_interval_iff.mp hc)).val : Set _))
+    {ρ' : RealizationCell (τ.cell (Y.faceIdx i s)).triangulation.K n}
+    (hρ' : Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)
+      (facePreimage ρ.val.val (atOne_le_interval_iff.mp hc)) = ρ'.val) (x : F.obj i) :
+    G.intChainsLof (φ.generator (Y.faceIdx i s) (F.res i s x) ρ')
+        ((a.iso (Y.faceIdx i s) ρ'.val).orientationEquiv (OrderIso.map_top _)
+          (stdSimplexOrientation ⊤)) =
+      G.intChainsLof (φ.generator i x ρ)
+        ((a.iso i ρ.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) := by
+  obtain ⟨ρ', hρ'n⟩ := ρ'
+  obtain rfl : _ = ρ' := hρ'
+  -- As above, the body of `φ.generator` is exposed, so the general form applies by definition.
+  exact intChainsLof_mk_app_faceOrderIso φ i s hc hmono _ _ x
 
 /-! ### The boundary of the map on simplicial chains -/
 

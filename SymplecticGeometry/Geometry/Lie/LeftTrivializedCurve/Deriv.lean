@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 public import TauCeti.Topology.Algebra.Group.Connected
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Constancy
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 

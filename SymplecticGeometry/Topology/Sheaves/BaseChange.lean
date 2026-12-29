@@ -195,7 +195,11 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   natural isomorphism `H.inv^* ≅ H.hom_*`, with `TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app`
   for its morphism and
   `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app`
-  for its action on stalks; `TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`
+  for its action on stalks, and
+  `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp` for its
+  action on stalks when followed by the pushforward of a morphism `S : G ⟶ F` and an isomorphism
+  `H.hom_* F ≅ G'`, as the stalk map of `S` and `TopCat.Presheaf.stalkIsoOfPushforwardIso`;
+  `TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`
   identifies it with Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
   `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`.
 * `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso`: the base change isomorphism of a
@@ -696,6 +700,50 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_
     ((eq_whisker (Presheaf.stalkSpecializes_stalkFunctor_map _ _).symm _).trans ?_)
   exact (Category.assoc _ _ _).trans ((whisker_eq _
     (stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward F x)).trans (Category.comp_id _))
+
+/-- On stalks, the isomorphism `H.inv^* G ≅ H.hom_* G` of
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom`, followed by the pushforward along `H.hom` of a
+morphism `S : G ⟶ F` and by an isomorphism `α : H.hom_* F ≅ G'`, is the stalk map of `S`
+followed by the stalk isomorphism of `α`: at a point `y` of `Y`, read through
+`TopCat.Sheaf.stalkPullbackIso` for `H.inv` at `y`, its map on the stalks at `y` is the stalk map
+of `S` at `H.inv y`, followed by `TopCat.Presheaf.stalkIsoOfPushforwardIso` of `α` at `H.inv y`
+and by the identification of the stalks of `G'` at the equal points `H.hom (H.inv y)` and
+`y`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp
+    {F G : X.Sheaf A} {G' : Y.Sheaf A} (α : (pushforward A H.hom).obj F ≅ G') (S : G ⟶ F)
+    (y : Y) :
+    (stalkPullbackIso _ H.inv G y).hom ≫
+        (Presheaf.stalkFunctor A y).map
+          ((pullbackInvIsoPushforwardHom A H).hom.app G ≫ (pushforward A H.hom).map S ≫
+            α.hom).hom =
+      (Presheaf.stalkFunctor A (H.inv y)).map S.hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso H.hom)
+          ((forget A Y).mapIso α) (H.inv y)).hom ≫
+        eqToHom (congrArg G'.presheaf.stalk (by simp)) := by
+  obtain ⟨x, rfl⟩ := (ConcreteCategory.bijective_of_isIso H.hom).2 y
+  have h1 := stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app
+    A H G x
+  -- the passage between the stalks at `x` and at the equal point `H.inv (H.hom x)`, moved past
+  -- the stalk maps
+  have h3 : ∀ (x' : X) (hx : x = x'),
+      G.presheaf.stalkSpecializes (specializes_of_eq hx) ≫
+        (Presheaf.stalkFunctor A x).map S.hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso H.hom)
+          ((forget A Y).mapIso α) x).hom =
+      (Presheaf.stalkFunctor A x').map S.hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso H.hom)
+          ((forget A Y).mapIso α) x').hom ≫
+        eqToHom (congrArg G'.presheaf.stalk (congrArg H.hom hx.symm)) := by
+    rintro _ rfl
+    rw [Presheaf.stalkSpecializes_refl, Category.id_comp]
+    -- `exact`: the identification of the stalks at `H.hom x` and `H.hom x` is the identity
+    exact (whisker_eq _ (Category.comp_id _)).symm
+  rw [ObjectProperty.FullSubcategory.comp_hom]
+  refine (whisker_eq _ (Functor.map_comp _ _ _)).trans ?_
+  rw [stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso H.hom) α S x]
+  refine (whisker_eq _ (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans ?_)
+  exact (eq_whisker h1 _).trans (h3 _ (by simp))
 
 end Iso
 

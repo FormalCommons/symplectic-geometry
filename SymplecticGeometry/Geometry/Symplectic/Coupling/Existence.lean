@@ -79,8 +79,8 @@ pull-back of `α` along the first projection multiplied by the smooth function
 `(p, t) ↦ (2π)⁻¹ (t - a)` (`TauCeti.SmoothForm.funSMulₗ`).
 
 The factor `(2π)⁻¹` comes from the normalization of connection forms: they take the value `1` on
-the fundamental field of `circleLieGenerator`, while the field `X` of a coupling form is that of
-`circlePeriodOneGenerator = 2π • circleLieGenerator`.
+the fundamental field of `TauCeti.circleGroupLieAlgebraGenerator`, while the field `X` of a coupling
+form is that of `circlePeriodOneGenerator = 2π • TauCeti.circleGroupLieAlgebraGenerator`.
 
 ## References
 

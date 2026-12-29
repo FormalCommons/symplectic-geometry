@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Associated.Pullba
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.Polar
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
@@ -61,9 +61,9 @@ form is invariant under the action, for every real one-form `α`
 (`PowerBundle.sphereConnectionFormAt_op_smul_apply_mfderiv`,
 `PowerBundle.mpullback_op_smul_sphereConnectionForm`).
 
-On the fundamental vector field of `circleLieGenerator`, the derivative `D_k V` is `i φ 1` for any
-connection (`CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField`, in
-`Geometry/Manifold/VectorBundle/Hermitian/FundamentalVectorField.lean`), so the form takes the
+On the fundamental vector field of `TauCeti.circleGroupLieAlgebraGenerator`, the derivative `D_k V`
+is `i φ 1` for any connection (`CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField`,
+in `Geometry/Manifold/VectorBundle/Hermitian/FundamentalVectorField.lean`), so the form takes the
 value `‖φ 1‖ ^ 2 = 1` there
 (`PowerBundle.sphereConnectionFormAt_apply_rightFundamentalVectorField`).
 
@@ -138,8 +138,8 @@ vector `[q, 1]` of its frames is then the same for all `q` over `b`.
   `SymplecticGeometry.PowerBundle.mpullback_op_smul_sphereConnectionForm`: the form is invariant
   under the right action of `Circle` on frames.
 * `SymplecticGeometry.PowerBundle.sphereConnectionFormAt_apply_rightFundamentalVectorField`: the
-  form takes the value `1` on the fundamental vector field of `circleLieGenerator`, for every
-  `α`.
+  form takes the value `1` on the fundamental vector field of
+  `TauCeti.circleGroupLieAlgebraGenerator`, for every `α`.
 * `SymplecticGeometry.PowerBundle.isCircleConnectionForm_sphereConnectionForm`: for a connection
   form `α`, `sphereConnectionForm hα k` is a connection form on `S`.
 * `SymplecticGeometry.PowerBundle.curvature_sphereConnectionForm`: its curvature is `k F_α`.
@@ -255,12 +255,12 @@ theorem sphereConnectionFormAt_apply_mfderiv
 
 /-- **The connection form of the frame bundle on the fundamental vector field.** At every frame
 `φ`, `sphereConnectionFormAt α k` takes the value `1` on the fundamental vector field of the
-generator `circleLieGenerator` of the Lie algebra of `Circle`, for every real one-form `α` on the
-total space of `Q`. -/
+generator `TauCeti.circleGroupLieAlgebraGenerator` of the Lie algebra of `Circle`, for every real
+one-form `α` on the total space of `Q`. -/
 theorem sphereConnectionFormAt_apply_rightFundamentalVectorField
     (φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ)) :
     sphereConnectionFormAt α k φ
-      ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator φ] = 1 := by
+      ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator φ] = 1 := by
   rw [sphereConnectionFormAt_apply,
     CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField,
     real_inner_self_eq_norm_sq]
@@ -555,7 +555,8 @@ theorem mpullback_op_smul_sphereConnectionForm (hα : IsCircleConnectionForm α)
 /-- **The connection form of the frame bundle of a power is a connection form.** For a connection
 form `α` on `Q` and `k : ℤ`, `sphereConnectionForm hα k` is a connection form on the principal
 `Circle`-bundle of unitary frames of `PowerBundle Q k`: it is invariant under the action of
-`Circle` and takes the value `1` on the fundamental vector field of `circleLieGenerator`. -/
+`Circle` and takes the value `1` on the fundamental vector field of
+`TauCeti.circleGroupLieAlgebraGenerator`. -/
 theorem isCircleConnectionForm_sphereConnectionForm (hα : IsCircleConnectionForm α) :
     IsCircleConnectionForm (sphereConnectionForm hα k) where
   mpullback_op_smul := mpullback_op_smul_sphereConnectionForm k hα
@@ -889,8 +890,8 @@ theorem surjective_unitFrame (hk : k ≠ 0) : Function.Surjective (unitFrame (Q 
 
 /-- **The unit frame map is a submersion for `k ≠ 0`**: its differential is surjective at every
 point. It lies over the identity of `B`, so its image maps onto the tangent space of `B`, and it
-contains the vertical vectors, since it sends the fundamental vector field of `circleLieGenerator`
-to `k` times that of the frame bundle. -/
+contains the vertical vectors, since it sends the fundamental vector field of
+`TauCeti.circleGroupLieAlgebraGenerator` to `k` times that of the frame bundle. -/
 theorem surjective_mfderiv_unitFrame (hk : k ≠ 0) (q : ManifoldTotalSpace Circle Q) :
     Function.Surjective (mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q) := by
   intro ξ
@@ -902,9 +903,11 @@ theorem surjective_mfderiv_unitFrame (hk : k ≠ 0) (q : ManifoldTotalSpace Circ
     mfderiv_comp_apply q (ManifoldTotalSpace.mdifferentiableAt_proj _) hdf] at hv
   -- `ξ - df v` is vertical, so it is a multiple of the fundamental vector field.
   obtain ⟨c, hc⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero
-    circleLieGenerator_ne_zero (v := ξ - mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q v)
+    circleGroupLieAlgebraGenerator_ne_zero
+        (v := ξ - mfderiv (IB.prod (𝓡 1)) (IB.prod (𝓡 1)) (unitFrame k) q v)
     (by rw [map_sub, hv, sub_self])
-  refine ⟨v + (c / k) • rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator q, ?_⟩
+  refine ⟨v + (c / k) • rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator
+      q, ?_⟩
   rw [map_add, _root_.map_smul, mfderiv_unitFrame_rightFundamentalVectorField, smul_smul,
     div_mul_cancel₀ c (Int.cast_ne_zero.2 hk), ← hc, add_sub_cancel]
 

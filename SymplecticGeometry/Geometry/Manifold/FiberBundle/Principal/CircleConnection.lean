@@ -27,11 +27,11 @@ Let `P` be a smooth principal `Circle`-bundle over a manifold `B`, with charted 
 as a real `1`-form `α` on the total space, the connection form `i α` with values in `i ℝ` of
 McDuff–Salamon: `α` is invariant under the action of `Circle` and takes the value `1` on the
 fundamental vector field of `1 ∈ ℝ`, read in the Lie algebra of `Circle` through `Circle.exp`
-(`SymplecticGeometry.circleLieGenerator`).
+(`TauCeti.circleGroupLieAlgebraGenerator`).
 
-Writing `ξ₀ = circleLieGenerator`, the `𝔤`-valued form `α ξ₀` is a connection form (Tau Ceti's
-`TauCeti.PrincipalBundle.IsConnectionForm`) exactly when `α` is a circle connection form, and its
-curvature is `(d α) ξ₀`, since the bracket term vanishes on the line `𝔤`.
+Writing `ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`, the `𝔤`-valued form `α ξ₀` is a connection
+form (Tau Ceti's `TauCeti.PrincipalBundle.IsConnectionForm`) exactly when `α` is a circle connection
+form, and its curvature is `(d α) ξ₀`, since the bracket term vanishes on the line `𝔤`.
 
 The exterior derivative `d α` is invariant and, as the curvature of a connection form, vanishes on
 vertical vectors, so it is basic and descends along `π`: its curvature `hα.curvature` is the
@@ -145,8 +145,8 @@ variable (α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1
 
 /-- A **connection form** on a smooth principal `Circle`-bundle `P`: a smooth real `1`-form `α` on
 the total space that is invariant under the action of `Circle` and takes the value `1` on the
-fundamental vector field of `1 ∈ ℝ` (`circleLieGenerator`). The connection form with values in
-`i ℝ` of McDuff–Salamon is `i α`. -/
+fundamental vector field of `1 ∈ ℝ` (`TauCeti.circleGroupLieAlgebraGenerator`). The connection form
+with values in `i ℝ` of McDuff–Salamon is `i α`. -/
 structure IsCircleConnectionForm : Prop where
   /-- A connection form is invariant under the action of `Circle`. -/
   mpullback_op_smul (z : Circle) :
@@ -154,15 +154,16 @@ structure IsCircleConnectionForm : Prop where
       (contMDiff_const_smul (op z)) α = α
   /-- A connection form takes the value `1` on the fundamental vector field of `1`. -/
   apply_rightFundamentalVectorField (x : ManifoldTotalSpace Circle P) :
-    α.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator x] = 1
+    α.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator x] = 1
 
 variable {α}
 
 /-! ### As Lie-algebra-valued connection forms -/
 
 /-- **Circle connection forms are connection forms.** For a real one-form `α` on the total space
-of a principal `Circle`-bundle, the `𝔤`-valued form `α ξ₀`, with `ξ₀ = circleLieGenerator`, is a
-connection form exactly when `α` is a circle connection form. -/
+of a principal `Circle`-bundle, the `𝔤`-valued form `α ξ₀`, with `ξ₀ =
+TauCeti.circleGroupLieAlgebraGenerator`, is a connection form exactly when `α` is a circle
+connection form. -/
 theorem isConnectionForm_mapCoeff_iff :
     IsConnectionForm (SmoothForm.mapCoeff
         (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α) ↔
@@ -192,18 +193,20 @@ theorem isConnectionForm_mapCoeff_iff :
       (SmoothForm.mapCoeff (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1))
         α).val x
         ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] =
-        α.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] • circleLieGenerator := by
+        α.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) ξ x] •
+            circleGroupLieAlgebraGenerator := by
     rw [SmoothForm.coe_mapCoeff, RoughForm.mapCoeff_apply,
       ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
       smul_circleLieGeneratorModel]
   refine ⟨fun hA ↦ ⟨fun z ↦ (hpull z).mp (hA.mpullback_op_smul z), fun x ↦ ?_⟩,
     fun hα ↦ IsConnectionForm.of_mpullback_op_smul (fun x ξ ↦ ?_)
       fun g ↦ (hpull g).mpr (hα.mpullback_op_smul g)⟩
-  · refine smul_left_injective ℝ circleLieGenerator_ne_zero ?_
+  · refine smul_left_injective ℝ circleGroupLieAlgebraGenerator_ne_zero ?_
     simp only [one_smul]
     rw [← hval, hA.apply_rightFundamentalVectorField]
   · obtain ⟨c, rfl⟩ :=
-      exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle circleLieGenerator_ne_zero ξ
+      exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
+          circleGroupLieAlgebraGenerator_ne_zero ξ
     rw [hval, rightFundamentalVectorField_smul, Pi.smul_apply,
       ContinuousAlternatingMap.vecCons_smul, hα.apply_rightFundamentalVectorField, smul_eq_mul,
       mul_one]
