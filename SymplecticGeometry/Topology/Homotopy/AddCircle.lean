@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.Circle.Loop
 public import TauCeti.Topology.Homotopy.AddCircle
+public import TauCeti.Topology.Instances.AddCircle.Coe
 import SymplecticGeometry.Topology.Homotopy.Path
 import TauCeti.Algebra.Order.Floor.Ring
 
@@ -42,16 +43,15 @@ This file adds the inverse construction and the behaviour of `toLoop` under comp
 * `AddCircle.homotopic_id_of_apply_coe_eq`: for a continuous `ρ : ℝ → ℝ` fixing `0` and
   `1`, a circle map `[t] ↦ [ρ (fract t)]` of `AddCircle 1` is homotopic to the identity, by the
   straight-line homotopy from `s` to `ρ s` on `[0, 1]`, closed up to the circle.
-* `Function.Periodic.toAddCircle`: a continuous `p`-periodic map `γ : ℝ → X` read as a map from
-  `AddCircle p`; its loop under `toLoop` is Tau Ceti's `Function.Periodic.loop` of `γ` at `0`
-  (`Function.Periodic.toLoop_toAddCircle_apply`).
+* `Function.Periodic.toLoop_liftContinuousMap_apply`: the loop under `toLoop` of Tau Ceti's
+  `Function.Periodic.liftContinuousMap`, a continuous `p`-periodic map `γ : ℝ → X` read as a map
+  from `AddCircle p`, is Tau Ceti's `Function.Periodic.loop` of `γ` at `0`.
 
 ## Main definitions
 
 * `Path.toAddCircle`: a loop at `x`, read as a map from `AddCircle p`.
 * `ContinuousMap.liftAddCircle`: a map out of `I × Y` that agrees at the two ends of `I`, descended
   to `AddCircle p × Y`.
-* `Function.Periodic.toAddCircle`: a continuous periodic map, read as a map from `AddCircle p`.
 
 ## Main results
 
@@ -307,25 +307,10 @@ namespace Function.Periodic
 
 variable {γ : ℝ → X}
 
-/-- A continuous `p`-periodic map `γ : ℝ → X`, read as a map from the circle `AddCircle p`: the
-class of `t` goes to `γ t`. -/
-def toAddCircle (hp : Periodic γ p) (hγ : Continuous γ) : C(AddCircle p, X) :=
-  ⟨hp.lift, hγ.quotient_liftOn' _⟩
-
-theorem toAddCircle_def (hp : Periodic γ p) (hγ : Continuous γ) :
-    hp.toAddCircle hγ = ⟨hp.lift, hγ.quotient_liftOn' _⟩ :=
-  (rfl)
-
-/-- The class of `t` goes to `γ t`. -/
-@[simp]
-theorem toAddCircle_coe (hp : Periodic γ p) (hγ : Continuous γ) (t : ℝ) :
-    hp.toAddCircle hγ t = γ t :=
-  hp.lift_coe t
-
-/-- The loop of `hp.toAddCircle hγ`, read on the unit interval by `ContinuousMap.toLoop`, is the
-loop `hp.loop hγ 0` that `γ` traces over the period `[0, p]`. -/
-theorem toLoop_toAddCircle_apply (hp : Periodic γ p) (hγ : Continuous γ) (t : I) :
-    (hp.toAddCircle hγ).toLoop t = hp.loop hγ 0 t := by
-  rw [ContinuousMap.toLoop_apply, toAddCircle_coe, loop_apply, zero_add]
+/-- The loop of Tau Ceti's `hp.liftContinuousMap hγ`, read on the unit interval by
+`ContinuousMap.toLoop`, is the loop `hp.loop hγ 0` that `γ` traces over the period `[0, p]`. -/
+theorem toLoop_liftContinuousMap_apply (hp : Periodic γ p) (hγ : Continuous γ) (t : I) :
+    (hp.liftContinuousMap hγ).toLoop t = hp.loop hγ 0 t := by
+  rw [ContinuousMap.toLoop_apply, liftContinuousMap_apply, loop_apply, zero_add]
 
 end Function.Periodic

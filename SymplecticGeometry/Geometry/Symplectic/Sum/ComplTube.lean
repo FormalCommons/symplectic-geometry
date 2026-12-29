@@ -11,11 +11,11 @@ import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.BasepointChange
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Homeomorph
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.Basic
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.VanKampen
-import SymplecticGeometry.Topology.Connected.Clopen
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.Homotopy.Annulus
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.Geometry.Manifold.Topology
+import TauCeti.Topology.Connected.PathConnected
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -31,7 +31,7 @@ complement of `ι (Q)` is.
 Both are proved with the open sets `f (Q × A(a, ε))`, the images of the products of `Q` with the
 open annuli `a < |z| < ε`. The complement of the tube and the range of `f` cover `M` and meet in
 the collar `f (Q × A(δ, ε))`, which is path connected; so the complement of the tube is path
-connected, as `M` is connected (`IsPathConnected.of_isOpen_of_union_eq_univ`). For the
+connected, as `M` is (Tau Ceti's `TauCeti.isPathConnected_of_interior_cover`). For the
 fundamental groups, the complement of the tube and `f (Q × A(0, ε))` cover the complement of
 `ι (Q)`, again with the collar as overlap, and van Kampen with a bijective leg
 (`FundamentalGroup.map_inclusion_bijective_of_map_inclusion_bijective`) applies: the inclusion of
@@ -187,8 +187,9 @@ theorem isPathConnected_complTube [ConnectedSpace M] (hδ : 0 ≤ δ) (hδε : �
     IsPathConnected (f.complTube hδε : Set M) := by
   have hAB := f.complTube_inter_range hδε ▸ f.isPathConnected_range_comp_annulusToProdBall hδ hδε
   have : LocallyPathConnectedSpace M := I.locallyPathConnectedSpace_of_chartedSpace M
-  exact hAB.of_isOpen_of_union_eq_univ (f.complTube hδε).isOpen f.isOpen_range
-    (f.complTube_union_range hδε)
+  have : PathConnectedSpace M := pathConnectedSpace_iff_connectedSpace.2 ‹_›
+  exact (TauCeti.isPathConnected_of_interior_cover
+    (f.interior_complTube_union_interior_range hδε) hAB).1
 
 omit [PathConnectedSpace Q] in
 /-- The inclusion of the collar `f (Q × A(δ, ε))`, as the intersection of the complement of the

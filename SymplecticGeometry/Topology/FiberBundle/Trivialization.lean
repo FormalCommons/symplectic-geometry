@@ -69,8 +69,8 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
   `U₁ ∪ U₂`, is `e₁` over `U₁` and `e₂` over `U₂`
   (`Bundle.Trivialization.glueOfEqOn_apply_of_mem_left`, `_right`), and so are its inverse and
   its coordinate changes
-  (`Bundle.Trivialization.glueOfEqOn_symm_apply_of_mem_left`, `_right`,
-  `Bundle.Trivialization.coordChange_glueOfEqOn_left`, `_right`). Mathlib's
+  (`Bundle.Trivialization.glueOfEqOn_symm_apply_of_mem_left`, `_right`; the coordinate changes
+  then follow from Tau Ceti's `Bundle.Trivialization.coordChange_eq_of_eqOn`). Mathlib's
   `Bundle.Trivialization.piecewise` does not apply here, since it asks the base sets to meet the
   frontier of the set it cuts along in the same points. The underlying partial equivalence is
   Mathlib's `PartialEquiv.piecewise` of the restrictions of `e₁` and `e₂` to `U₁` and `U₂`.
@@ -680,22 +680,6 @@ theorem glueOfEqOn_symm_apply_of_mem_right {q : B × F} (hq : q.1 ∈ U₂) :
   split_ifs with h
   exacts [e₁.symm_eqOn_of_eqOn e₂ (inter_subset_left.trans h₁) (inter_subset_right.trans h₂) heq
     ⟨⟨h, hq⟩, mem_univ _⟩, rfl]
-
-/-- Over a point of `U₁`, the coordinate change from the gluing of `e₁` and `e₂` to a
-trivialization `e` is that from `e₁`. -/
-theorem coordChange_glueOfEqOn_left (e : Trivialization F proj) {b : B} (hb : b ∈ U₁) :
-    (e₁.glueOfEqOn e₂ hU₁ hU₂ h₁ h₂ heq).coordChange e b = e₁.coordChange e b := by
-  ext v
-  rw [coordChange, coordChange, glueOfEqOn_symm_apply_of_mem_left (q := (b, v)) e₁ e₂ hU₁ hU₂ h₁
-    h₂ heq hb]
-
-/-- Over a point of `U₂`, the coordinate change from the gluing of `e₁` and `e₂` to a
-trivialization `e` is that from `e₂`. -/
-theorem coordChange_glueOfEqOn_right (e : Trivialization F proj) {b : B} (hb : b ∈ U₂) :
-    (e₁.glueOfEqOn e₂ hU₁ hU₂ h₁ h₂ heq).coordChange e b = e₂.coordChange e b := by
-  ext v
-  rw [coordChange, coordChange, glueOfEqOn_symm_apply_of_mem_right (q := (b, v)) e₁ e₂ hU₁ hU₂ h₁
-    h₂ heq hb]
 
 /-- Mathlib's gluing `Bundle.Trivialization.disjointUnion` of two trivializations with disjoint
 base sets is their gluing `Bundle.Trivialization.glueOfEqOn` over the two whole base sets, where

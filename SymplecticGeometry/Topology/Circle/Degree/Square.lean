@@ -8,7 +8,6 @@ module
 public import TauCeti.Topology.Circle.Degree.Square
 public import TauCeti.Topology.Homotopy.Cube.Radius
 public import TauCeti.Topology.Circle.FreeLoop
-public import SymplecticGeometry.Topology.Homotopy.Cube.UnitSquare
 import SymplecticGeometry.AlgebraicTopology.UniversalCover.Circle.FreeLoop.Basic
 
 /-!
@@ -21,14 +20,10 @@ the square.
 * `TauCeti.abs_re_squareCenterOffset_le`, `TauCeti.abs_im_squareCenterOffset_le`,
   `TauCeti.one_half_le_norm_squareCenterOffset_of_mem`: the offset of a point of the square from
   the centre has coordinates of absolute value at most `1/2`, and norm at least `1/2` on the
-  boundary; the centre itself has offset `0` (`TauCeti.squareCenterOffset_cubeCenter`), and the
-  offset of `y` plus the centre is `y₀ + y₁ i`
-  (`TauCeti.squareCenterOffset_add_one_half_add_one_half_mul_I`).
-* `SymplecticGeometry.squareOfOffset`: the point of the square with a given offset from the centre,
-  clamped to the square by `SymplecticGeometry.projUnitSquare`, which inverts
-  `TauCeti.squareCenterOffset`
-  (`SymplecticGeometry.squareOfOffset_squareCenterOffset`,
-  `SymplecticGeometry.squareCenterOffset_squareOfOffset`).
+  boundary; the centre itself has offset `0` (`TauCeti.squareCenterOffset_cubeCenter`).
+* `SymplecticGeometry.squareCenterOffset_squareOfOffset_mul`: Tau Ceti's point
+  `TauCeti.squareOfOffset` of the square with a given offset from the centre has that offset when
+  it lies on a circle of radius at most `1/2` about the centre.
 * `TauCeti.squareBoundaryDegree_eq_degree_toBasedLoop`: if `Γ` is continuous on the closed
   annulus of the points whose offset from the centre (`TauCeti.squareCenterOffset`) has norm at
   least `r`, for `0 ≤ r ≤ 1/2`, then its degree around the boundary of the square is the degree
@@ -81,13 +76,6 @@ theorem squareCenterOffset_cubeCenter : squareCenterOffset (cubeCenter : Fin 2 �
   Complex.ext (by simp [re_squareCenterOffset, cubeCenter_apply])
     (by simp [im_squareCenterOffset, cubeCenter_apply])
 
-/-- Shifting the offset of a point `y` of the square from the centre back by the centre
-`1/2 + 1/2 i` gives `y₀ + y₁ i`. -/
-theorem squareCenterOffset_add_one_half_add_one_half_mul_I (y : Fin 2 → I) :
-    squareCenterOffset y + (1 / 2 + 1 / 2 * Complex.I) =
-      ((y 0 : ℝ) : ℂ) + ((y 1 : ℝ) : ℂ) * Complex.I :=
-  Complex.ext (by simp) (by simp)
-
 /-- The points of the boundary of the square are at distance at least `1/2` from the centre. -/
 theorem one_half_le_norm_squareCenterOffset_of_mem {y : Fin 2 → I}
     (hy : y ∈ Cube.boundary (Fin 2)) : 1 / 2 ≤ ‖squareCenterOffset y‖ := by
@@ -108,39 +96,6 @@ namespace SymplecticGeometry
 open TauCeti
 
 variable {Γ : (Fin 2 → I) → Circle}
-
-/-- The point of the square whose offset from the centre is `z`: the clamp
-`SymplecticGeometry.projUnitSquare` of `z + (1/2 + 1/2 i)` onto the closed unit square. It inverts
-`TauCeti.squareCenterOffset` (`SymplecticGeometry.squareOfOffset_squareCenterOffset`), and
-`TauCeti.squareCenterOffset` inverts it on the offsets whose real and imaginary parts are at most
-`1/2` in absolute value (`SymplecticGeometry.squareCenterOffset_squareOfOffset`). -/
-def squareOfOffset (z : ℂ) : Fin 2 → I :=
-  projUnitSquare (z + (1 / 2 + 1 / 2 * Complex.I))
-
-theorem squareOfOffset_def (z : ℂ) :
-    squareOfOffset z = projUnitSquare (z + (1 / 2 + 1 / 2 * Complex.I)) :=
-  (rfl)
-
-@[fun_prop]
-theorem continuous_squareOfOffset : Continuous squareOfOffset := by
-  simp only [funext squareOfOffset_def]
-  fun_prop
-
-@[simp]
-theorem squareOfOffset_squareCenterOffset (y : Fin 2 → I) :
-    squareOfOffset (squareCenterOffset y) = y := by
-  rw [squareOfOffset_def, squareCenterOffset_add_one_half_add_one_half_mul_I,
-    projUnitSquare_ofReal_add_ofReal_mul_I]
-
-theorem squareCenterOffset_squareOfOffset {z : ℂ} (hre : |z.re| ≤ 1 / 2)
-    (him : |z.im| ≤ 1 / 2) : squareCenterOffset (squareOfOffset z) = z := by
-  rw [abs_le] at hre him
-  have hz : z + (1 / 2 + 1 / 2 * Complex.I) ∈ Icc 0 1 ×ℂ Icc 0 1 :=
-    Complex.mem_reProdIm.2 ⟨⟨by simp; linarith, by simp; linarith⟩,
-      ⟨by simp; linarith, by simp; linarith⟩⟩
-  apply add_right_cancel (b := 1 / 2 + 1 / 2 * Complex.I)
-  rw [squareCenterOffset_add_one_half_add_one_half_mul_I, squareOfOffset_def,
-    ofReal_projUnitSquare_add_ofReal_projUnitSquare_mul_I hz]
 
 /-- For `0 ≤ r ≤ 1/2`, the point of the square at offset `r ζ` from the centre, for `ζ` on the
 circle, has offset exactly `r ζ`. -/

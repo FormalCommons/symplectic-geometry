@@ -17,7 +17,6 @@ import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import SymplecticGeometry.Geometry.Manifold.ModelTransport.Homeomorph
-import SymplecticGeometry.Topology.Constructions.ULift
 import TauCeti.Analysis.Normed.Module.Ball.Homeomorph
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
@@ -529,7 +528,7 @@ lemma coe_euclideanHalfSpaceHomeomorph_symm_apply
     (x : {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) | 0 ≤ euclideanHalfSpaceFunctional m x}) :
     Subtype.val ((euclideanHalfSpaceHomeomorph.{w} m).symm x) = (Subtype.val x).down := by
   rw [euclideanHalfSpaceHomeomorph, Homeomorph.subtype_symm_apply_coe, Homeomorph.symm_symm,
-    Homeomorph.coe_ulift]
+    Homeomorph.ulift_apply]
 
 end Functional
 

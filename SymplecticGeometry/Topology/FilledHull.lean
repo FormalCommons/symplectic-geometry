@@ -34,7 +34,7 @@ form a compact exhaustion of `X`: each is compact, `filledSublevel h c ⊆ inter
 (filledSublevel h c')` for `c < c'`, and they cover `X`. Their frontier lies on the level set
 `{x | h x = c}`, so a preconnected set on which `h` avoids `c` lies inside or outside
 `filledSublevel h c` (`subset_filledSublevel_or_disjoint_of_isPreconnected`, from Tau Ceti's
-`IsPreconnected.subset_interior_or_subset_compl_closure`).
+`IsPreconnected.subset_interior_or_subset_compl`).
 
 `IsClosed.exists_mem_Ico_image_Icc_subset_mem_frontier` locates where a curve from a closed set
 to its complement first leaves it: at the infimum `s` of the parameters at which it is outside,
@@ -284,10 +284,9 @@ misses it, since the frontier of that set lies on the level `c`. -/
 theorem subset_filledSublevel_or_disjoint_of_isPreconnected (hh : Continuous h) {S : Set X}
     (hS : IsPreconnected S) (hc : ∀ x ∈ S, h x ≠ c) :
     S ⊆ filledSublevel h c ∨ Disjoint S (filledSublevel h c) := by
-  rcases hS.subset_interior_or_subset_compl_closure (disjoint_left.2 fun x hx hfr ↦
-      hc x hx (frontier_filledSublevel_subset hh hfr)) with h₁ | h₁
-  · exact .inl (h₁.trans interior_subset)
-  · exact .inr (subset_compl_iff_disjoint_right.1 (h₁.trans (compl_subset_compl.2 subset_closure)))
+  exact (hS.subset_interior_or_subset_compl (disjoint_left.2 fun x hx hfr ↦
+      hc x hx (frontier_filledSublevel_subset hh hfr))).imp (·.trans interior_subset)
+    subset_compl_iff_disjoint_right.1
 
 /-- **First exit of a curve from a filled sublevel set.** Let `α : ℝ → X` be a continuous curve
 with `α a` in the filled sublevel set `filledSublevel h c` and `α b` outside it, where `a < b`,
