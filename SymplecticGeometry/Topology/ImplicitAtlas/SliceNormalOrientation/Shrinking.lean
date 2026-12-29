@@ -7,8 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HalfSpaceOrSelf
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.OpenSubslice
+import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.OrientationPullback
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
@@ -27,24 +26,16 @@ comparison of `𝒜'`, preceded by `regLocusOrientationIso` at `J` inside the tw
 line `k ⊗ o(E_(J∖I))` is the same for both atlases, so no change of line appears, unlike the
 relabelling form
 `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso`
-(`SliceNormalOrientation/Relabel.lean`), whose proof this one follows.
+(`SliceNormalOrientation/Relabel.lean`).
 
-The slice `C'` is an open subset of the preimage `P = ι_J⁻¹(C)` of `C` under the map
-`ι_J : X'_J^reg → X_J^reg` (`isOpenEmbedding_inclusion_regLocusSlice`), on which `s_(J∖I) ∘ ι_J`
-is a normal coordinate (`isNormalCoordinate_kuranishiSdiff_comp_regLocusMap`) equal to `s'_(J∖I)`
-(`TauCeti.ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap`). The proof chains three
-results: the slice isomorphism under the local homeomorphism `ι_J`, read on `C'` through the
-inclusion `C' → P`
-(`SymplecticGeometry.IsNormalCoordinate`
-`.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`);
-the slice isomorphisms of `s'_(J∖I)` on `P` and on its open subslice `C'`
-(`SymplecticGeometry.IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_comp_ofEq_of_subset`);
-and the comparisons of orientation sheaves around the square of the footprint maps
-(`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm`).
-For the summands of a union of atlases
-(`pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrientationIso`, in
-`SliceNormalOrientation/Union.lean`) the slice of the summand is the whole preimage, so the
-middle step is not needed there.
+It is the case of the open embeddings `ι_I`, `ι_J` of the regular loci of `𝒜'` in those of `𝒜`
+of the general comparison
+`TauCeti.ImplicitAtlasWithBoundary`
+`.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso`
+(`SliceNormalOrientation/OrientationPullback.lean`), as `regLocusOrientationIso` is
+`regLocusOrientationPullbackIso` along them: the slice `C'` is an open subset of the preimage
+`ι_J⁻¹(C)` (`isOpenEmbedding_inclusion_regLocusSlice`), and `s_(J∖I) ∘ ι_J = s'_(J∖I)`
+(`TauCeti.ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap`).
 
 `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso` is the same
 statement over the regular zeros, for `regZeroSetSliceNormalOrientationIso`, the map
@@ -141,53 +132,18 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
             (ofHom (ContinuousMap.subtypeVal (𝒜'.regLocusSlice h)))).map
             (S.regLocusOrientationIso k J).hom) ≫
       (𝒜'.regLocusSliceNormalOrientationIso k h).hom := by
-  let := 𝒜'.regLocusChartedSpace J
-  let := 𝒜'.regLocusChartedSpace I
-  let := 𝒜.regLocusChartedSpace J
-  let := 𝒜.regLocusChartedSpace I
-  have hC := 𝒜.isNormalCoordinate_regLocusSlice h
-  have hC' := 𝒜'.isNormalCoordinate_regLocusSlice h
-  have hP := S.isNormalCoordinate_kuranishiSdiff_comp_regLocusMap h
-  let := hC.chartedSpace
-  let := hC'.chartedSpace
-  have hI := 𝒜.regLocusDim_eq_regLocusDim 𝒜' I
-  have hJ := 𝒜.regLocusDim_eq_regLocusDim 𝒜' J
-  have hsub := S.regLocusSlice_subset_preimage_regLocusSlice h
-  -- the comparisons around the square of the footprint maps of the slices
-  have hfp := orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm k hI hI rfl rfl
-    (S.regLocusSliceMap h) (𝒜.regLocusSliceFootprint h) (𝒜'.regLocusSliceFootprint h)
-    (S.regLocusMap I) (S.isOpenEmbedding_regLocusSliceMap h).isLocalHomeomorph
-    (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)
-    (𝒜'.isLocalHomeomorph_regLocusSliceFootprint h)
+  rw [regLocusOrientationIso_def, regLocusOrientationIso_def]
+  exact 𝒜'.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso
+    𝒜 k h (𝒜.regLocusDim_eq_regLocusDim 𝒜' I) (𝒜.regLocusDim_eq_regLocusDim 𝒜' J)
     (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph
-    (S.regLocusSliceFootprint_regLocusSliceMap h)
-  -- the slice isomorphism of `s_(J∖I)` under `ι_J`, read on `C'` through `C' → ι_J⁻¹(C)`
-  have hsl :=
-    hC.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq
-      k hJ hI (S.isOpenEmbedding_regLocusMap J).isLocalHomeomorph hP
-      (S.isOpenEmbedding_inclusion_regLocusSlice h).isLocalHomeomorph
-      (S.isOpenEmbedding_regLocusSliceMap h).isLocalHomeomorph
-      (S.restrictPreimage_comp_inclusion_regLocusSlice h)
-      (j := ContinuousMap.subtypeVal (𝒜'.regLocusSlice h)) (ContinuousMap.ext fun _ ↦ rfl)
-  -- the slice isomorphisms of `s'_(J∖I) = s_(J∖I) ∘ ι_J` on `ι_J⁻¹(C)` and on `C'`
-  have hsub' := IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_comp_ofEq_of_subset k hI
-    hC' hP (funext fun y ↦ by
-      simp only [Function.comp_apply, ImplicitAtlas.Core.Shrinking.coe_regLocusMap_apply,
-        ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap]) hsub
+    (S.isOpenEmbedding_regLocusMap J).isLocalHomeomorph
+    (fun y ↦ by
+      simp only [ImplicitAtlas.Core.Shrinking.coe_regLocusMap_apply,
+        ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap])
+    (S.regLocusSlice_subset_preimage_regLocusSlice h)
     (S.isOpenEmbedding_inclusion_regLocusSlice h).isLocalHomeomorph
-  rw [regLocusSliceNormalOrientationIso_hom, regLocusSliceNormalOrientationIso_hom,
-    regLocusOrientationIso_def, regLocusOrientationIso_def, regLocusOrientationPullbackIso_def,
-    regLocusOrientationPullbackIso_def]
-  simp only [← orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl] at hfp ⊢
-  -- cancel the comparison along `ψ_C'`, and move the one along `ψ_C` past the square
-  rw [← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k rfl
-    (𝒜'.regLocusSliceFootprint h) (𝒜'.isLocalHomeomorph_regLocusSliceFootprint h)).hom]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [← hfp]
-  simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id_map_assoc]
-  rw [hsl, hsub']
-  simp only [Category.assoc, Functor.map_comp, Iso.inv_hom_id_app_assoc]
-  simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Category.comp_id]
+    (S.restrictPreimage_comp_inclusion_regLocusSlice h)
+    (S.regLocusSliceFootprint_regLocusSliceMap h)
 
 /-- **The slice comparison over the regular zeros commutes with a shrinking.** For finite
 `I ⊆ J`, let `W'` and `W` be the parts of the regular zero sets `Z'_J` and `Z_J` of `𝒜'` and `𝒜`
