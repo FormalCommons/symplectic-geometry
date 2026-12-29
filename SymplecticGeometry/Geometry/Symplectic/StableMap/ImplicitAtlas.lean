@@ -10,6 +10,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Gromov
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
+public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
+public import SymplecticGeometry.Topology.ImplicitAtlas.OverlapOrientation
+public import SymplecticGeometry.Topology.Sheaves.Pushforward
+public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 
 /-!
 # The implicit atlas on the moduli space of stable maps
@@ -35,6 +39,13 @@ complex structure, that is, for families over `PUnit`.
   under the compactness and gluing hypotheses of `Gromov.lean`. Its thickened spaces, regular
   loci, Kuranishi maps, actions and footprint maps are those of `Thickening/Unfoldable.lean`; its
   covering axiom is `SymplecticGeometry.StableMap.exists_datum_mem_footprint`.
+* `SymplecticGeometry.StableMap.GluingOrientation 𝒜 k`, the orientation part of [Pardon2016],
+  Proposition 9.2.6, as data: invariant sections of `o_(X_S^reg) ⊗ o_(E_S)^∨` over the regular
+  zero sets that generate every stalk and agree along the footprint maps, stated for any implicit
+  atlas with boundary. By
+  `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section`
+  they make the atlas locally orientable (`GluingOrientation.isLocallyOrientable`), and so
+  `atlas` is locally orientable given orientation data (`atlas_isLocallyOrientable`).
 
 ## References
 
@@ -244,6 +255,147 @@ theorem footprintMap_atlas {S T : Finset (UnfoldableDatum I M 𝒰)} (h : S ⊆ 
   (rfl)
 
 end Atlas
+
+/-! ### The orientation data -/
+
+section Orientation
+
+open CategoryTheory
+open scoped TensorProduct
+
+universe w
+
+variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+
+/-- The global section of the orientation sheaf `chartOrientationSheaf 𝒜 k S` of the chart at
+`S` that a `Γ_S`-invariant section `s` of `o_(X_S^reg) ⊗ o_(E_S)^∨` over the whole regular zero
+set `Z_S` defines, through `invariantPushforwardObjEquiv`. -/
+def _root_.TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafSection
+    (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k] (S : Finset A)
+    (s : (𝒜.regZeroSetOrientationEquivariantStructure k S).invariantSubmodule
+      (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤) :
+    (𝒜.chartOrientationSheaf k S).obj.obj (Opposite.op ⊤) :=
+  (eqToHom (𝒜.chartOrientationSheaf_def k S).symm).hom.app (Opposite.op ⊤)
+    (((𝒜.regZeroSetOrientationEquivariantStructure k S).invariantPushforwardObjEquiv
+      (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤).symm s)
+
+theorem _root_.TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafSection_def
+    (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k] (S : Finset A)
+    (s : (𝒜.regZeroSetOrientationEquivariantStructure k S).invariantSubmodule
+      (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤) :
+    𝒜.chartOrientationSheafSection k S s =
+      (eqToHom (𝒜.chartOrientationSheaf_def k S).symm).hom.app (Opposite.op ⊤)
+        (((𝒜.regZeroSetOrientationEquivariantStructure k S).invariantPushforwardObjEquiv
+          (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤).symm
+            s) :=
+  (rfl)
+
+/-- **The orientation data** of an implicit atlas with boundary `𝒜`, over a commutative ring `k`:
+for every finite set `S` of indices, a
+`Γ_S`-invariant section `orientation S`, over the whole regular zero set `Z_S`, of the sheaf
+`o_(X_S^reg) ⊗ o_(E_S)^∨` of `regZeroSetOrientationEquivariantStructure 𝒜 k S`, such that
+
+* its germ spans the stalk at every point of `Z_S` (`span_germ_orientation`), so that it
+  identifies the orientation sheaf of the regular locus with the orientation line of the
+  obstruction space `E_S` along `Z_S`;
+* for `S ⊆ S'`, the comparison `chartOrientationSheafIso 𝒜 k h` of the chart orientation sheaves
+  over `V_S ∩ V_S'` maps the restriction of the global section `chartOrientationSheafSection`
+  of `chartOrientationSheaf 𝒜 k S` that `orientation S` defines to the restriction of that of
+  `orientation S'` (`chartOrientationSheafIso_orientation`).
+
+Nothing of stable maps enters the definition, so it is stated for every implicit atlas with
+boundary; it is used for the atlases on the moduli space of stable maps (`atlas`).
+
+This is the part of [Pardon2016], Proposition 9.2.6, on orientations, the third statement of the
+proposition, taken as data: of the canonical isomorphism there it keeps only that it is an
+isomorphism on each regular zero set, invariant under the groups and compatible along the
+footprint maps, and nothing of how it comes from the linearized operators. The coefficients `k`
+lie in the universe of the atlas, as `chartOrientationSheaf` asks; for the atlases on the moduli
+space of stable maps, that is `Type 1`. -/
+structure GluingOrientation (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w)
+    [CommRing k] : Type w where
+  /-- The invariant section of `o_(X_S^reg) ⊗ o_(E_S)^∨` over the regular zero set `Z_S`. -/
+  orientation (S : Finset A) :
+    (𝒜.regZeroSetOrientationEquivariantStructure k S).invariantSubmodule
+      (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤
+  /-- The germ of `orientation S` spans the stalk at every point of `Z_S`. -/
+  span_germ_orientation (S : Finset A) (z : TopCat.of (𝒜.regZeroSet S)) :
+    (k ∙ TopCat.Presheaf.germ (TopCat.Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : S) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k S)))
+        ((TopologicalSpace.Opens.map (TopCat.ofHom (𝒜.regZeroSetFootprint S))).obj ⊤) z trivial
+        (orientation S).val) = ⊤
+  /-- The global sections of the chart orientation sheaves that the `orientation S` define agree
+  over the overlaps of the regular footprints, through `chartOrientationSheafIso`. -/
+  chartOrientationSheafIso_orientation {S S' : Finset A} (h : S ⊆ S') :
+    (TopCat.Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso S S').hom
+        ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')) ⊤).hom
+        ((𝒜.chartOrientationSheafIso k h).hom.hom.app (Opposite.op ⊤)
+          (eqToHom ((𝒜.footprintInter S S').sheafRestrict_obj_obj_obj'
+            (𝒜.chartOrientationSheaf k S) ⊤).symm
+            ((𝒜.chartOrientationSheaf k S).obj.map (homOfLE le_top).op
+              (𝒜.chartOrientationSheafSection k S (orientation S))))) =
+      ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')).obj.map
+        (homOfLE le_top).op
+        (eqToHom ((𝒜.footprintInter S' S).sheafRestrict_obj_obj_obj'
+          (𝒜.chartOrientationSheaf k S') ⊤).symm
+          ((𝒜.chartOrientationSheaf k S').obj.map (homOfLE le_top).op
+            (𝒜.chartOrientationSheafSection k S' (orientation S'))))
+
+variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {k : Type w} [CommRing k]
+
+/-- **Orientation data make the atlas locally orientable.** Let `k` be a nontrivial commutative
+ring in which the orders of the groups `Γ_α` are units. An implicit atlas with boundary that has
+orientation data over `k` is locally orientable: the
+sections `orientation S` are invariant and generate every stalk, which is what
+`TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section` asks for. -/
+theorem GluingOrientation.isLocallyOrientable (o : GluingOrientation 𝒜 k) [Nontrivial k]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) : 𝒜.IsLocallyOrientable :=
+  𝒜.isLocallyOrientable_of_invariant_section k hΓ o.orientation o.span_germ_orientation
+
+end Orientation
+
+/-! ### The orientability of the atlas -/
+
+section AtlasOrientation
+
+variable [FiniteDimensional ℝ F] [T2Space M] [SigmaCompactSpace M] [I.Boundaryless]
+  [TopologicalSpace.PseudoMetrizableSpace M] {σ : SmoothTwoForm I M}
+  {Jfam : PUnit → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {𝒰 : ∀ r, Set (CurveChart g n r)} [DecidableEq (UnfoldableDatum I M 𝒰)]
+  {hσ : σ.IsNondegenerate} {hF : finrank ℝ F = 2 * m}
+  {hJ : σ.TamesSmoothFamily 𝓘(ℝ, PUnit) Jfam} {h𝒰 : IsUnfoldingCover 𝒰} {ht : HasTransitions 𝒰}
+  {hc : CompactnessHypothesis Jfam g n β}
+  {hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim hσ hF g n β) β} {k : Type 1} [CommRing k]
+
+/-- **The implicit atlas on the moduli space of stable maps is locally orientable**, given
+orientation data over a nontrivial commutative ring `k` in which the orders of the groups of the
+data are units: this is `GluingOrientation.isLocallyOrientable` for the atlas with empty boundary
+that `atlas` gives, read through
+`TauCeti.ImplicitAtlas.isLocallyOrientable_toImplicitAtlasWithBoundary_iff`.
+
+In [Pardon2016], proof of Theorem 9.2.10, local orientability is drawn from the canonical
+isomorphism of Proposition 9.2.6 (iii); here the properties of that isomorphism are the hypothesis
+`o`.
+
+Milestone: *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the local
+orientability of the atlas of the first statement. -/
+theorem atlas_isLocallyOrientable
+    (o : haveI := hc.t2Space_thickened
+      GluingOrientation (atlas hσ hF hJ h𝒰 ht hc hg).toImplicitAtlasWithBoundary k)
+    [Nontrivial k] (hΓ : ∀ α : UnfoldableDatum I M 𝒰, IsUnit (Nat.card (Datum.Γ α.val) : k)) :
+    haveI := hc.t2Space_thickened
+    (atlas hσ hF hJ h𝒰 ht hc hg).IsLocallyOrientable :=
+  haveI := hc.t2Space_thickened
+  (ImplicitAtlas.isLocallyOrientable_toImplicitAtlasWithBoundary_iff _).1
+    (o.isLocallyOrientable hΓ)
+
+end AtlasOrientation
 
 end StableMap
 

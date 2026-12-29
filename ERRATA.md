@@ -3105,7 +3105,8 @@ Palais1960.
 
 ## Items of the plan
 
-**Sources not read:** BourgeoisEliashbergHoferWysockiZehnder2003, GinzburgGurel2016.
+**Sources not read:** BourgeoisEliashbergHoferWysockiZehnder2003, GinzburgGurel2016,
+Pardon2016.
 
 ### Cells of MF-sets are wider than Pardon's PL manifolds with cells
 
@@ -3550,7 +3551,11 @@ Palais1960.
   everything else in the source's proof is proved. Local orientability of
   the atlas is drawn from the orientation data, as the source draws it
   from its canonical isomorphism, so the theorem stating it takes them as
-  an argument. The orientation data
+  an argument. That theorem
+  (`SymplecticGeometry.StableMap.atlas_isLocallyOrientable`) asks for
+  data with coefficients in a nontrivial commutative ring in which the
+  orders of the finite groups are units, such as the rationals, a
+  condition that the source does not state. The orientation data
   ask less than the source's canonical isomorphism: an isomorphism between
   the orientation sheaf of each regular locus and the orientation line of
   its obstruction space on the regular zero set only, invariant under the
