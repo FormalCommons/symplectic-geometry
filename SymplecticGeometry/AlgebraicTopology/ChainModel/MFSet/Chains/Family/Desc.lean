@@ -53,7 +53,7 @@ variable {Y : MFSet.{u}} {F : Family.{u, v} Y} {n : ℕ}
 
 section Int
 
-variable {M : Type*} [AddCommGroup M]
+variable {M : Type*} [AddCommMonoid M] [Module ℤ M]
 
 /-- The `ℤ`-linear map out of the chains over `ℤ` of degree `n` of a family that is given by a
 coordinate `c g` on the summand of every generator `g` and a value `f g`: it sends `z` in the
