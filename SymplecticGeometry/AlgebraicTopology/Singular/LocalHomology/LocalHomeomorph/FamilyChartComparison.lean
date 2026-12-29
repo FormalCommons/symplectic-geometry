@@ -9,10 +9,10 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChartC
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import Mathlib.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Topology.Homotopy.Affine
-import TauCeti.Topology.UniformSpace.HeineCantor
 import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph.Family
+import SymplecticGeometry.Topology.MetricSpace.Tube
 
 /-!
 # Local homology isomorphisms of a family of local homeomorphisms
@@ -30,9 +30,10 @@ The proof is the usual argument for the local constancy of local degrees. Let `�
 are injective on one neighbourhood of `x`. Inside it take the chart ball `U = χ.chartBall x (2ρ)`
 (Tau Ceti's `OpenPartialHomeomorph.chartBall`) and the compact set `C` of points whose chart value
 lies in the closed ball `closedBall (χ x) ρ`. On `U ∖ C`, the chart values of `Φ (t₀, ·)` keep a
-distance `δ > 0` from the centre `φ (Φ (t₀, x))`. By Tau Ceti's
-`IsCompact.tendstoUniformlyOn_of_continuousAt`, for `t` near `t₀` the chart values of
-`Φ (t, ·)` stay within `δ / 3` of those of `Φ (t₀, ·)` on that annulus. The straight-line
+distance `δ > 0` from the centre `φ (Φ (t₀, x))`, and for `t` near `t₀` the chart values of
+`Φ (t, ·)` stay within `δ / 3` of those of `Φ (t₀, ·)` on that annulus
+(`IsCompact.exists_pos_le_dist_and_eventually_dist_lt`, applied to the compact annulus of the
+chart `χ`). The straight-line
 homotopy in the chart between the two maps, `OpenPartialHomeomorph.convexHomotopy`, stays as close
 to `Φ (t₀, ·)`, so it sends no point of `U ∖ C` into the image `S` of a closed ball of radius at
 most `δ / 3`, and Tau Ceti's homotopy invariance `TauCeti.localHomologyMap_eq_of_homotopy`
@@ -141,8 +142,8 @@ namespace ContinuousMap
 
 open Filter TauCeti
 
-variable {A : Type u} [Category.{v} A] [HasCoproducts.{0} A] [Abelian A] (R : A)
-  {P : Type*} [TopologicalSpace P] {M N E : Type} [TopologicalSpace M] [T2Space M]
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+  {P : Type*} [TopologicalSpace P] {M N E : Type w} [TopologicalSpace M] [T2Space M]
   [TopologicalSpace N] [T2Space N] [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E] [ChartedSpace E M] [ChartedSpace E N]
 
@@ -194,11 +195,13 @@ theorem exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyC
   obtain ⟨ρ, hρ, hρε⟩ : ∃ ρ > 0, 2 * ρ < ε := ⟨ε / 4, by positivity, by linarith⟩
   have hB : closedBall a (2 * ρ) ⊆ χ.symm ⁻¹' Q ∩ χ.target :=
     (closedBall_subset_ball hρε).trans hεQ
-  -- The chart values of `Φ (t₀, ·)` on the annulus `K` keep a distance `δ` from `c`.
+  have hcont {w : E} (hw : w ∈ closedBall a (2 * ρ)) :
+      ContinuousAt (fun p : P × E ↦ Φ (p.1, χ.symm p.2)) (t₀, w) :=
+    Φ.continuous.continuousAt.comp
+      (continuousAt_fst.prodMk ((χ.continuousAt_symm (hB hw).2).comp continuousAt_snd))
+  -- The chart values of `Φ (t₀, ·)` on the annulus `K` keep a distance `δ` from `c`, and for
+  -- `t` near `t₀` those of `Φ (t, ·)` stay within `δ / 3` of them there.
   set K := closedBall a (2 * ρ) \ ball a ρ
-  have hg₀ : ContinuousOn (fun w ↦ φ (Φ (t₀, χ.symm w))) (closedBall a (2 * ρ)) :=
-    φ.continuousOn.comp ((Φ.curry t₀).continuous.comp_continuousOn
-      (χ.continuousOn_symm.mono fun w hw ↦ (hB hw).2)) fun w hw ↦ (φ.mem_chartBall.1 (hB hw).1.2).1
   have hcK : c ∉ (fun w ↦ φ (Φ (t₀, χ.symm w))) '' K := by
     rintro ⟨w, ⟨hw, hwρ⟩, hwc⟩
     have h1 := (hB hw).1
@@ -207,29 +210,19 @@ theorem exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyC
         (φ.injOn (φ.mem_chartBall.1 h1.2).1 hcφ hwc)
     have hwa : w = a := by rw [← χ.right_inv (hB hw).2, hW]
     exact hwρ (hwa ▸ mem_ball_self hρ)
-  obtain ⟨δ, hδ, hδK⟩ := Metric.mem_nhds_iff.1
-    ((((isCompact_closedBall a _).diff isOpen_ball).image_of_continuousOn
-      (hg₀.mono sdiff_subset)).isClosed.isOpen_compl.mem_nhds hcK)
+  obtain ⟨δ, hδ, hδK, hclose⟩ :=
+    ((isCompact_closedBall a _).diff isOpen_ball).exists_pos_le_dist_and_eventually_dist_lt
+      (G := fun t w ↦ φ (Φ (t, χ.symm w))) (fun w hw ↦
+        (φ.continuousAt (φ.mem_chartBall.1 (hB hw.1).1.2).1).comp_of_eq (hcont hw.1) rfl) hcK
   obtain ⟨r, hr, hrδ, hrR⟩ : ∃ r > 0, r ≤ δ / 3 ∧ r < R' :=
     ⟨min (δ / 3) (R' / 2), by positivity, min_le_left _ _,
       (min_le_right _ _).trans_lt (by linarith)⟩
   have hrφ : closedBall c r ⊆ φ.target := (closedBall_subset_ball hrR).trans hRφ
-  -- The tube lemma: for `t` near `t₀`, the chart values stay close on the closed ball.
-  have hcont {w : E} (hw : w ∈ closedBall a (2 * ρ)) :
-      ContinuousAt (fun p : P × E ↦ Φ (p.1, χ.symm p.2)) (t₀, w) :=
-    Φ.continuous.continuousAt.comp
-      (continuousAt_fst.prodMk ((χ.continuousAt_symm (hB hw).2).comp continuousAt_snd))
-  have htube : ∀ᶠ t in 𝓝 t₀, ∀ w ∈ closedBall a (2 * ρ), Φ (t, χ.symm w) ∈ B ∧
-      dist (φ (Φ (t, χ.symm w))) (φ (Φ (t₀, χ.symm w))) < δ / 3 := by
-    filter_upwards [(isCompact_closedBall a _).eventually_forall_of_forall_eventually
-        (P := fun t w ↦ Φ (t, χ.symm w) ∈ B) fun w hw ↦
-        (hcont hw).preimage_mem_nhds ((φ.isOpen_chartBall _ _).mem_nhds (hB hw).1.2),
-      Metric.tendstoUniformlyOn_iff.1
-        ((isCompact_closedBall a _).tendstoUniformlyOn_of_continuousAt
-          (Φ := fun t w ↦ φ (Φ (t, χ.symm w))) fun w hw ↦
-          (φ.continuousAt (φ.mem_chartBall.1 (hB hw).1.2).1).comp_of_eq (hcont hw) rfl)
-        (δ / 3) (by positivity)] with t h₁ h₂ w hw
-    exact ⟨h₁ w hw, dist_comm (φ (Φ (t₀, χ.symm w))) _ ▸ h₂ w hw⟩
+  -- The tube lemma: for `t` near `t₀`, the closed ball is sent into the chart ball `B`.
+  have htube : ∀ᶠ t in 𝓝 t₀, ∀ w ∈ closedBall a (2 * ρ), Φ (t, χ.symm w) ∈ B :=
+    (isCompact_closedBall a _).eventually_forall_of_forall_eventually
+      (P := fun t w ↦ Φ (t, χ.symm w) ∈ B) fun w hw ↦
+      (hcont hw).preimage_mem_nhds ((φ.isOpen_chartBall _ _).mem_nhds (hB hw).1.2)
   -- The neighbourhoods `W` and `V`.
   have hnear : {p : P × M | Φ p ∈ φ.source} ∩ {p | φ (Φ p) ∈ ball c r} ∈ 𝓝 (t₀, x) :=
     inter_mem (Φ.continuous.continuousAt.preimage_mem_nhds (φ.open_source.mem_nhds hcφ))
@@ -240,13 +233,13 @@ theorem exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyC
   have hWn : W ∈ 𝓝 x :=
     inter_mem hW₁ ((χ.isOpen_chartBall _ _).mem_nhds (χ.mem_chartBall_self hxχ hρ))
   set V := V₁ ∩ {t | InjOn (Φ.curry t) W₀} ∩ {t | ∀ w ∈ closedBall a (2 * ρ),
-    Φ (t, χ.symm w) ∈ B ∧ dist (φ (Φ (t, χ.symm w))) (φ (Φ (t₀, χ.symm w))) < δ / 3}
-  have hVn : V ∈ 𝓝 t₀ := inter_mem (inter_mem hV₁ hinj) htube
+    Φ (t, χ.symm w) ∈ B} ∩ {t | ∀ w ∈ K, dist (φ (Φ (t, χ.symm w))) (φ (Φ (t₀, χ.symm w))) < δ / 3}
+  have hVn : V ∈ 𝓝 t₀ := inter_mem (inter_mem (inter_mem hV₁ hinj) htube) hclose
   refine ⟨r, hr, hrφ, W, hWn, V, hVn, fun x' hx' t ht ↦ ?_⟩
   have ht₀ : t₀ ∈ V := mem_of_mem_nhds hVn
   have hsrc (s : P) (hs : s ∈ V) :
       Φ.curry s x' ∈ φ.source ∧ φ (Φ.curry s x') ∈ closedBall c r :=
-    have h := hVW ⟨hs.1.1, hx'.1⟩
+    have h := hVW ⟨hs.1.1.1, hx'.1⟩
     ⟨h.1, ball_subset_closedBall h.2⟩
   refine ⟨(hsrc t ht).1, (hsrc t ht).2, (hsrc t₀ ht₀).1, (hsrc t₀ ht₀).2, fun k ↦ ?_⟩
   -- The open set `U` and the compact set `C'` of the chart `χ`.
@@ -256,9 +249,8 @@ theorem exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyC
     ball_subset_closedBall (χ.mem_chartBall.1 hm).2
   have hUW₀ : U ⊆ W₀ := fun m hm ↦ by
     simpa only [χ.left_inv (hUχ hm)] using interior_subset (hB (hUB hm)).1.1.2
-  have hT (s : P) (hs : s ∈ V) {m : M} (hm : m ∈ U) :
-      Φ (s, m) ∈ B ∧ dist (φ (Φ (s, m))) (φ (Φ (t₀, m))) < δ / 3 := by
-    simpa only [χ.left_inv (hUχ hm)] using hs.2 (χ m) (hUB hm)
+  have hT (s : P) (hs : s ∈ V) {m : M} (hm : m ∈ U) : Φ (s, m) ∈ B := by
+    simpa only [χ.left_inv (hUχ hm)] using hs.1.2 (χ m) (hUB hm)
   set C' := χ.symm '' closedBall a ρ
   have hρχ : closedBall a ρ ⊆ χ.target :=
     (closedBall_subset_closedBall (by linarith)).trans fun w hw ↦ (hB hw).2
@@ -269,32 +261,34 @@ theorem exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyC
     exact closedBall_subset_ball (by linarith) hw
   have hx'a : χ x' ∈ closedBall a ρ := ball_subset_closedBall (χ.mem_chartBall.1 hx'.2).2
   set CU : Set U := Subtype.val ⁻¹' C'
-  -- Off `C'`, the chart values of `Φ (t₀, ·)` are at distance at least `δ` from `c`.
+  -- Off `C'`, the chart values of `Φ (t₀, ·)` are at distance at least `δ` from `c`, and those
+  -- of `Φ (t, ·)` within `δ / 3` of them.
+  have hK {m : M} (hm : m ∈ U) (hmC : m ∉ C') : χ m ∈ K :=
+    ⟨hUB hm, fun h ↦ hmC ⟨χ m, ball_subset_closedBall h, χ.left_inv (hUχ hm)⟩⟩
   have hfar {m : M} (hm : m ∈ U) (hmC : m ∉ C') : δ ≤ dist (φ (Φ (t₀, m))) c := by
-    have hK : χ m ∈ K :=
-      ⟨hUB hm, fun h ↦ hmC ⟨χ m, ball_subset_closedBall h, χ.left_inv (hUχ hm)⟩⟩
-    by_contra hlt
-    refine hδK (mem_ball.2 (not_le.1 hlt)) ⟨χ m, hK, ?_⟩
-    simp only [χ.left_inv (hUχ hm)]
+    simpa only [χ.left_inv (hUχ hm)] using hδK (χ m) (hK hm hmC)
+  have hcloseU {m : M} (hm : m ∈ U) (hmC : m ∉ C') :
+      dist (φ (Φ (t, m))) (φ (Φ (t₀, m))) < δ / 3 := by
+    simpa only [χ.left_inv (hUχ hm)] using ht.2 (χ m) (hK hm hmC)
   -- The straight-line homotopy in the chart `φ`, which stays within `δ / 3` of `Φ (t₀, ·)`.
   set f : C(U, N) := ⟨Φ.curry t ∘ Subtype.val, (hΦ t).continuous.comp continuous_subtypeVal⟩
   set g : C(U, N) := ⟨Φ.curry t₀ ∘ Subtype.val, (hΦ t₀).continuous.comp continuous_subtypeVal⟩
   have hf (m : U) : f m ∈ φ.source ∧ φ (f m) ∈ ball c R' :=
-    φ.mem_chartBall.1 (hT t ht m.property).1
+    φ.mem_chartBall.1 (hT t ht m.property)
   have hg (m : U) : g m ∈ φ.source ∧ φ (g m) ∈ ball c R' :=
-    φ.mem_chartBall.1 (hT t₀ ht₀ m.property).1
+    φ.mem_chartBall.1 (hT t₀ ht₀ m.property)
   let H := φ.convexHomotopy (convex_ball c R') hRφ hf hg
   have hHS : ∀ (τ : unitInterval) (m : U), m ∉ CU → H (τ, m) ∉ φ.symm '' closedBall c r := by
     rintro τ ⟨m, hm⟩ hmC ⟨l, hl, hHl⟩
     have h2 : dist l (φ (Φ (t₀, m))) < δ / 3 := by
       rw [← φ.right_inv (hrφ hl), hHl]
       exact (φ.dist_apply_convexHomotopy_apply_le _ hRφ hf hg (τ, ⟨m, hm⟩)).trans_lt
-        (hT t ht hm).2
+        (hcloseU hm hmC)
     have h3 := dist_triangle (φ (Φ (t₀, m))) l c
     rw [dist_comm (φ (Φ (t₀, m))) l] at h3
     linarith [hfar hm hmC, mem_closedBall.1 hl]
   exact localHomologyIsoOfIsLocalHomeomorph_hom_comp_localHomologyChartIso_hom_of_homotopy R
-    (hΦ t) (hΦ t₀) (χ.isOpen_chartBall _ _) (ht.1.2.mono hUW₀) (ht₀.1.2.mono hUW₀) χ
+    (hΦ t) (hΦ t₀) (χ.isOpen_chartBall _ _) (ht.1.1.2.mono hUW₀) (ht₀.1.1.2.mono hUW₀) χ
     (isCompact_closedBall a ρ) hρχ hC'U
     (χ.mem_chartBall.1 hx'.2).1 hx'a ((convex_closedBall a ρ).starConvex hx'a) φ
     (isCompact_closedBall c r) hrφ _ _ _ _ _ _ H hHS k
