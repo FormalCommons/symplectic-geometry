@@ -709,9 +709,7 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
     (e2 ▸ 𝒜.ofHom_regZeroSetSliceFootprint_apply_mem h hz) _)
   rw [key]
   -- the two identifications of stalks at the equal points `ψ (j z')` and `p z'` cancel
-  exact ((ConcreteCategory.comp_apply _ _ _).symm.trans
-    ((ConcreteCategory.congr_hom (eqToHom_trans _ _) _).trans
-      ((ConcreteCategory.congr_hom (eqToHom_refl _ _) _).trans (ConcreteCategory.id_apply _)))).symm
+  exact (eqToHom_symm_eqToHom_apply _ _).symm
 
 /-! ### The comparison on an open of `X` inside `V_I ∩ V_J`
 

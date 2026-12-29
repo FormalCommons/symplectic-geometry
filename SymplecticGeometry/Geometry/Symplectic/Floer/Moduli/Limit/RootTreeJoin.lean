@@ -36,15 +36,22 @@ descendants every such sum is `0`, are left out; if every component is, there is
 `SphereBubbleTree/AllChildren.lean` joins the trees of the children of a sphere component in
 the same way.
 
+Besides the sums, the spheres themselves are kept track of: each component comes with a family
+of spheres `W a`, such as the spheres of the fixed trees of the component and its descendants,
+whose non-constant spheres are those of its tree, or which are all constant when it has no tree.
+The non-constant spheres of the joined tree are then those of all the families `W a` together.
+
 The sums are stated through `SymplecticGeometry.Floer.HasSphereSum` (`SphereSum.lean`), and the
-statement that every such sum of a component is `0` is `HasSphereSum` over the empty family.
+statement that every such sum of a component is `0` is `HasSphereSum` over the empty family. The
+identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameSpheres`, also in
+`SphereSum.lean`.
 
 ## Main results
 
 * `SymplecticGeometry.Floer.Trajectory.exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none`:
   the trees of the root components at a point that does not bubble, joined into one tree that
-  carries the sums of every function vanishing on constant maps, or every such sum of every
-  component is `0`.
+  carries the sums of every function vanishing on constant maps and the non-constant spheres of
+  the given families, or every such sum of every component is `0` and its family is constant.
 
 ## References
 
@@ -84,18 +91,21 @@ of a finite set `Z`, locally uniformly after the continuous injective map `e`, a
 not be such a translate, for a lift `t₁ ∈ ℝ` of `t₀`.
 
 Let `Q` be a property of maps that every constant map has, such as being smooth and
-pseudoholomorphic. Suppose that every component `a` has a value `D a f` for every function `f` on
-maps with values in an additive commutative monoid, such that either there are a tree with
-attached spheres `U`, whose root sphere takes the value `(L a).w₀ ∞` at `∞`, on which every level
-with a constant sphere has at least two children, whose spheres have the property `Q`, and over
-whose spheres every `f` that vanishes on constant maps, such as the energy or the spherical class,
-adds up to `D a f`; or `D a f = 0` for every such `f`.
+pseudoholomorphic. Suppose that every component `a` has a family of spheres `W a` and a value
+`D a f` for every function `f` on maps with values in an additive commutative monoid, such that
+either there are a tree with attached spheres `U`, whose root sphere takes the value `(L a).w₀ ∞`
+at `∞`, on which every level with a constant sphere has at least two children, whose spheres have
+the property `Q`, whose non-constant spheres correspond one to one, maps included, to those of
+`W a` (`HasSameSpheres`), and over whose spheres every `f` that vanishes on constant maps, such as
+the energy or the spherical class, adds up to `D a f`; or every sphere of `W a` is constant and
+`D a f = 0` for every such `f`.
 
 Then either there are a single tree `R` rooted at `(s₀, t₁)` with attached spheres `U`, whose root
 sphere takes the value `w (s₀, t₁)` at `∞`, on which every level with a constant sphere has at
-least two children, whose spheres have the property `Q`, and over whose spheres every `f` that
-vanishes on constant maps adds up to `∑ a, D a f`; or `D a f = 0` for every `a` and every such
-`f`. -/
+least two children, whose spheres have the property `Q`, whose non-constant spheres correspond
+one to one, maps included, to those of all the families `W a` together, and over whose spheres
+every `f` that vanishes on constant maps adds up to `∑ a, D a f`; or, for every `a`, every sphere
+of `W a` is constant and `D a f = 0` for every such `f`. -/
 theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
     (L : ∀ a, SphereBubbleTreeLimit e (δ a) (η a) x (v a) (g a))
     (hL : ∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z)
@@ -114,39 +124,50 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
     {t₁ : ℝ} (ht₁ : (t₁ : AddCircle (1 : ℝ)) = t₀) (hZ : (s₀, Int.fract t₁) ∉ Z)
     {Q : (OnePoint ℂ → M) → Prop} (hQ : ∀ m, Q fun _ ↦ m)
     {D : s → ∀ {B : Type u} [AddCommMonoid B], ((OnePoint ℂ → M) → B) → B}
+    {α : s → Type*} {W : (a : s) → α a → OnePoint ℂ → M}
     (hS : ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-        R.IsStableAttached U ((L a).w₀ ∞) ∧ (∀ X, Q (U X)) ∧ HasSphereSum U (D a)) ∨
-      HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (D a)) :
+        R.IsStableAttached U ((L a).w₀ ∞) ∧ (∀ X, Q (U X)) ∧ HasSameSpheres U (W a) ∧
+          HasSphereSum U (D a)) ∨
+      (∀ y, ∃ m, W a y = fun _ ↦ m) ∧ HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (D a)) :
     (∃ (R : BubbleLevelTree (s₀, t₁)) (U : R.ι → OnePoint ℂ → M),
         R.IsStableAttached U (w (s₀, t₁)) ∧ (∀ X, Q (U X)) ∧
-        HasSphereSum U fun f ↦ ∑ a, D a f) ∨
-      ∀ a, HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (D a) := by
+        HasSameSpheres U (Sigma.uncurry W) ∧ HasSphereSum U fun f ↦ ∑ a, D a f) ∨
+      ∀ a, (∀ y, ∃ m, W a y = fun _ ↦ m) ∧
+        HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (D a) := by
   classical
   -- The components that have a tree.
   set P : s → Prop := fun a ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-    R.IsStableAttached U ((L a).w₀ ∞) ∧ (∀ X, Q (U X)) ∧ HasSphereSum U (D a)
+    R.IsStableAttached U ((L a).w₀ ∞) ∧ (∀ X, Q (U X)) ∧ HasSameSpheres U (W a) ∧
+      HasSphereSum U (D a)
   -- The value of the limit cylinder at `(s₀, t₁)` is that of every limit sphere at `∞`.
   have hw₀ (a : s) : (L a).w₀ ∞ = w (s₀, t₁) :=
     (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he he_inj
       hw ht₁ hZ
-  choose S V hV hVQ hVsum using fun a : {a // P a} ↦ a.property
+  choose S V hV hVQ hVW hVsum using fun a : {a // P a} ↦ a.property
   rcases isEmpty_or_nonempty {a // P a} with h0 | _
   · -- No component has a tree.
     exact .inr fun a ↦ (hS a).resolve_left fun h ↦ h0.false ⟨a, h⟩
   -- The trees of the components join into one tree, pinned at `(s₀, t₁)`.
-  obtain ⟨R, U, hU, hUV, -, hUf⟩ := BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum S
+  obtain ⟨R, U, hU, hUV, hUW, hUf⟩ := BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum S
     (w (s₀, t₁)) fun a ↦ ⟨(hV a).isAttached, (hV a).apply_root_infty.trans (hw₀ a.val),
       (hV a).isStable⟩
   refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isStableAttached_recenter_iff _).2 hU,
-    fun X ↦ ?_, hasSphereSum_iff.2 fun f hf ↦ ?_⟩
+    fun X ↦ ?_, ?_, hasSphereSum_iff.2 fun f hf ↦ ?_⟩
   · -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
     obtain h | ⟨a, j, h⟩ := hUV X <;> rw [h]
     exacts [hQ _, hVQ a j]
+  · -- The non-constant spheres of the joined tree are those of the trees of the components, so
+    -- those of the families `W a` of the components with a tree; the other families are constant.
+    refine hUW.trans ((HasSameSpheres.sigma hVW).trans ?_)
+    refine (hasSameSpheres_sumElim_of_forall_const _ ?_).symm.trans
+      (hasSameSpheres_sumElim_sigma_subtype W P)
+    rintro ⟨a, y⟩
+    exact ((hS a).resolve_left a.property).1 y
   · -- Every sum over the joined tree is the sum of the sums over the trees of the components;
     -- the components without a tree add `0`.
     rw [hUf.sum_eq f hf, ← Fintype.sum_subtype_add_sum_subtype P fun a ↦ D a f,
       Fintype.sum_eq_zero (fun a : {a // ¬P a} ↦ D a f)
-        fun a ↦ ((hS a).resolve_left a.property).eq_zero_of_isEmpty f hf, add_zero]
+        fun a ↦ ((hS a).resolve_left a.property).2.eq_zero_of_isEmpty f hf, add_zero]
     exact Finset.sum_congr rfl fun a _ ↦ (hVsum a).sum_eq f hf
 
 end Trajectory
