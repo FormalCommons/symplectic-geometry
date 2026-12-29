@@ -88,12 +88,9 @@ theorem relativeOpenIso_hom_restrictAction {G : Type*} [Group G] (ρ : G →* (Y
     (relativeOpenIso h).hom (TopCat.restrictAction (TopCat.restrictAction ρ _ hW) _
         (mapsTo_relativeOpen_restrictAction h ρ hW hV) g w) =
       TopCat.restrictAction ρ _ hV g ((relativeOpenIso h).hom w) :=
-  Subtype.ext <| (congrArg Subtype.val (relativeOpenIso_hom_apply h _)).trans <|
-    ((congrArg Subtype.val (TopCat.restrictAction_apply_coe _ _
-        (mapsTo_relativeOpen_restrictAction h ρ hW hV) g w)).trans
-      (TopCat.restrictAction_apply_coe ρ _ hW g w.val)).trans
-    ((TopCat.restrictAction_apply_coe ρ _ hV g _).trans
-      (congrArg (fun v : V ↦ ρ g v.val) (relativeOpenIso_hom_apply h w))).symm
+  TopCat.restrictAction_comp_apply_of_comm (π := MonoidHom.id G)
+    (TopCat.ofHom_subtypeVal_restrictAction ρ _ hW) _ hV
+    (relativeOpenIso_hom_comp_ofHom_subtypeVal h).symm g w
 
 end relativeOpenIso
 
