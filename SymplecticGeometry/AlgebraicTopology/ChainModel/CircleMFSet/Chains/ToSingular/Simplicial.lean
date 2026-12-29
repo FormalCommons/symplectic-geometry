@@ -232,8 +232,7 @@ theorem simplexFundamentalChain_zero (F : simplicial Y.hasPrincipalOrbitBundle �
         (PLCell.simplex.{0} 0)).Generator 0)
   -- The top strata of the standard `0`-simplex and of the triangulated cell of `g` have
   -- dimension `0`: each is a single vertex.
-  have hd : (τ.cell g.idx).dim ⊤ = 0 :=
-    (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
+  have hd : (τ.cell g.idx).dim ⊤ = 0 := g.dim_top_triangulation τ
   obtain ⟨v, hv⟩ := PLCell.exists_subcomplex_eq_simplex_of_dim_eq_zero _ hd
   obtain ⟨w, hw⟩ := PLCell.exists_subcomplex_eq_simplex_of_dim_eq_zero _
     (PLCell.simplex_dim_top (n := 0))

@@ -11,7 +11,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Triangulatio
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.FundamentalChain
-import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.FundamentalChain
 
 /-!
 # Fundamental simplicial chains of the cells of a triangulated MF-set
@@ -33,12 +32,9 @@ on `K` by `SymplecticGeometry.MFSet.singularToSimplicialIntChains`, which commut
 the differentials and is natural in the space. For a cell `P`, a continuous map `ρ : P → X` and a
 stratum `t`, the **fundamental simplicial chain**
 `SymplecticGeometry.MFSet.fundamentalSimplicialChain P ρ t` is the image of the fundamental
-singular chain of `t` under this map, pushed forward along `ρ`. Its boundary is the
-sum of the fundamental simplicial chains of the strata of codimension one, with the incidence
-maps (`PLCell.d_fundamentalSingularChain`); it is carried along an isomorphism of cells realized
-by a map of vertices that is increasing on simplices
-(`PLCell.Iso.singularChains_map_fundamentalSingularChain`), and along the inclusion of a face
-(`PLCell.singularChains_map_val_fundamentalSingularChain`). It is also a finite sum over the cells
+singular chain of `t` under this map, pushed forward along `ρ`. It is carried along an
+isomorphism of cells realized by a map of vertices that is increasing on simplices
+(`PLCell.Iso.singularChains_map_fundamentalSingularChain`). It is also a finite sum over the cells
 `c` of the triangulating complex of `P` of the dimension of `t`: the coefficient of `c` in the
 fundamental chain of `z` times the generator `SymplecticGeometry.MFSet.cellGenerator P ρ c`,
 whose map is the affine map of `c` followed by the triangulation homeomorphism and `ρ`. That map
@@ -66,15 +62,13 @@ generator of the chains of `Y` on `X` is read on the triangulated cell of its in
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_iso`,
-  `SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_val`,
-  `SymplecticGeometry.MFSet.intDifferential_fundamentalSimplicialChain`: fundamental simplicial
-  chains are carried by isomorphisms of cells and by inclusions of faces, and their boundary is
-  given by the incidence maps.
+* `SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_iso`: fundamental simplicial chains
+  are carried by isomorphisms of cells.
 * `SymplecticGeometry.MFSet.fundamentalSimplicialChain_eq_finsum`,
   `SymplecticGeometry.MFSet.cellGenerator_val_apply`,
-  `SymplecticGeometry.MFSet.cellGenerator_val_apply_eq_fst`: the fundamental simplicial chain as a
-  sum over the cells of the triangulating complex, and the map of the generator of a cell on
+  `SymplecticGeometry.MFSet.cellGenerator_val_apply_eq_fst`,
+  `SymplecticGeometry.MFSet.cellGenerator_val_apply_eqToHom`: the fundamental simplicial chain as
+  a sum over the cells of the triangulating complex, and the map of the generator of a cell on
   points, also read on the face of the cylinder at the cell.
 * `SymplecticGeometry.MFSet.intChainsMap_fundamentalSimplicialChain`: fundamental simplicial
   chains are natural in the space.
@@ -161,37 +155,6 @@ theorem fundamentalSimplicialChain_comp_iso {P Q : PLCell.{u}} (e : P ⟶ Q)
     PLCell.Iso.singularChains_map_fundamentalSingularChain e hφ hmono h z,
     fundamentalSimplicialChain_apply, ← ModuleCat.comp_apply,
     HomologicalComplex.XIsoOfEq_hom_comp_XIsoOfEq_hom]
-
-/-- **The inclusion of a face carries fundamental simplicial chains.** For a stratum `t` of the
-face of a cell `P` at `s`, the fundamental simplicial chain of `z` along `ρ` restricted to the face
-is that of `P.faceOrientationEquiv s t z` along `ρ`. -/
-theorem fundamentalSimplicialChain_comp_val {P : PLCell.{u}} (s : P.Idx) (t : (P.face s).Idx)
-    (ρ : C(P, X)) {n : ℕ} (h : (P.face s).dim t = n) (h' : P.dim t.val = n)
-    (z : (P.face s).orientation t) :
-    fundamentalSimplicialChain (P.face s) (ρ.comp (P.faceVal s)) t h z =
-      fundamentalSimplicialChain P ρ t.val h' (P.faceOrientationEquiv s t z) := by
-  rw [fundamentalSimplicialChain_apply, intChainsMap_comp_singularToSimplicialIntChains,
-    PLCell.singularChains_map_val_fundamentalSingularChain s t z,
-    fundamentalSimplicialChain_apply, ← ModuleCat.comp_apply,
-    HomologicalComplex.XIsoOfEq_hom_comp_XIsoOfEq_hom]
-
-/-- **The boundary of a fundamental simplicial chain.** For a stratum `s` of dimension `n + 1`, the
-differential of the fundamental simplicial chain of `z` is the sum, over the strata `t < s` of
-dimension `n`, of the fundamental simplicial chains of the incidences of `z`. -/
-theorem intDifferential_fundamentalSimplicialChain (P : PLCell.{u}) (ρ : C(P, X)) {s : P.Idx}
-    {n : ℕ} (hn : P.dim s = n + 1) (z : P.orientation s) :
-    (simplicial.cellMapFamily X).intDifferential n (fundamentalSimplicialChain P ρ s hn z) =
-      ∑ᶠ t : {t // t < s ∧ P.dim t = n},
-        fundamentalSimplicialChain P ρ t.val t.prop.2
-          (P.incidence t.prop.1 (hn.trans (by rw [t.prop.2])) z) := by
-  rw [fundamentalSimplicialChain_apply, ← LinearMap.comp_apply,
-    intDifferential_comp_intChainsMap, LinearMap.comp_apply]
-  refine (congrArg (simplicial.intChainsMap ρ n) (singularToSimplicialIntChains_d (TopCat.of P) n
-    _).symm).trans ?_
-  rw [← ModuleCat.comp_apply, HomologicalComplex.XIsoOfEq_hom_comp_d,
-    PLCell.d_fundamentalSingularChain hn, map_finsum _ (Set.toFinite _),
-    map_finsum _ (Set.toFinite _)]
-  exact finsum_congr fun t => (fundamentalSimplicialChain_apply P ρ t.val t.prop.2 _).symm
 
 /-- The generator of the standard simplicial MF-set on `X` of a cell `c` of the triangulating
 complex of a cell `P`, along a continuous map `ρ : P → X`: the generator of the singular simplex
@@ -286,6 +249,19 @@ theorem cellGenerator_val_apply_eq_fst (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
   funext i
   rw [Function.comp_apply, Function.comp_apply, c.coe_vertexEmbedding,
     PLCell.coe_stdSimplexEnum_apply ((Fintype.card_coe _).trans c.prop) i]
+
+/-- The form of `SymplecticGeometry.MFSet.cellGenerator_val_apply_eq_fst` for a cell `c` with
+`k + 1` vertices and `k = n`: the map of the generator of `c` on a point `x` of the standard
+`k`-simplex, read in the standard `n`-simplex, is `ρ` of the first coordinate of the point of the
+face of the cylinder of `P` at `c × {1}` that corresponds to `x`. -/
+theorem cellGenerator_val_apply_eqToHom (P : PLCell.{u}) (ρ : C(P, X)) {k n : ℕ}
+    (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
+    (hk : Fintype.card c.val.val = k + 1) (e : k = n) (x : PLCell.simplex.{u} k) :
+    (cellGenerator P ρ c).val (ConcreteCategory.hom (eqToHom (congrArg PLCell.simplex e)) x) =
+      ρ (inv (PLCell.cylinderFaceAtOneIso c.val)
+        (inv (PLCell.stdSimplexIsoSimplex hk) x)).val.1 := by
+  rw [cellGenerator_val_apply_eq_fst, IsIso.inv_comp, CategoryTheory.comp_apply,
+    ← PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom hk e]
 
 /-- **The fundamental simplicial chain as a sum over the top simplices.** The fundamental
 simplicial chain of `z` along `ρ` is the sum, over the cells `c` of dimension `n` of the
@@ -473,25 +449,6 @@ theorem orientationEquiv_faceIso_incidence (i : Y.ι) (s : (Y.cell i).Idx)
       ((τ.plTriangulation i).inv_isoToPLCell_idxIso_apply s) (PLCell.Iso.idxIso _).map_top
       hsl hs' hsl hs,
     PLCell.Iso.orientationEquiv_inv _ (PLCell.Iso.idxIso _).map_top, LinearEquiv.symm_apply_apply]
-
-/-- The map of the face of a generator at `s`, read on the triangulated cell of its index, after
-the face identification `τ.faceIso`, is the map of the generator on the face at `s`. -/
-theorem generatorMap_face_comp_faceIso {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 1))
-    (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
-    (τ.generatorMap (g.face s hs)).comp
-        (ContinuousMap.ofClass (ConcreteCategory.hom (τ.faceIso g.idx s))) =
-      (τ.generatorMap g).comp ((τ.cell g.idx).faceVal s) := by
-  refine ContinuousMap.ext fun x => ?_
-  rw [ContinuousMap.comp_apply _ ((τ.cell g.idx).faceVal s), PLCell.faceVal_apply]
-  -- The left side is the application of a composite of continuous maps whose sources
-  -- `τ.cell (g.face s hs).idx` and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding, so `rw`
-  -- does not apply `ContinuousMap.comp_apply` to it.
-  change τ.generatorMap (g.face s hs) (τ.faceIso g.idx s x) = τ.generatorMap g x.val
-  refine (τ.generatorMap_apply _ _).trans ((CellMapFamily.face_val_apply g s hs _).trans ?_)
-  refine (congrArg g.val ?_).trans (τ.generatorMap_apply g x.val).symm
-  refine (congrArg (fun y => (inv (Y.faceIso g.idx s) y).val) (τ.faceIso_apply_coe g.idx s x)).trans
-    ?_
-  exact congrArg Subtype.val (IsIso.hom_inv_id_apply (Y.faceIso g.idx s) _)
 
 section Naturality
 

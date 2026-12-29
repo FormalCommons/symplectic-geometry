@@ -173,8 +173,7 @@ theorem deriv_self_comp_negGradientFlow_ne_zero (hf : ContMDiff 𝓘(ℝ, E) �
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   rw [← mvfderiv_neg_mgradient_eq_deriv_comp_negGradientFlow g hf
     ((hf.contMDiffAt (x := x)).mdifferentiableAt two_ne_zero)]
-  exact (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 fun h ↦
-    hx (mem_criticalPoints.2 (mvfderiv_eq_zero_iff.1 h))).ne
+  exact (mvfderiv_apply_neg_mgradient_lt_zero_iff_notMem_criticalPoints.2 hx).ne
 
 omit [CompactSpace M] [T2Space M] in
 /-- **The negative gradient field read in a chart is `C¹`.** For `f` of class `C²` and `q` a
