@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Combinatorics.ParentForest
+import SymplecticGeometry.Topology.Separation.Hausdorff
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -395,8 +396,7 @@ theorem eventually_ne_of_tendsto_levelCoord (hε : ∀ i, ∀ᶠ n in atTop, T.�
   have hsep {a : T.ι} {x x' : ℝ × ℝ} (hx : Tendsto (fun n ↦ T.levelCoord a n (y n)) atTop (𝓝 x))
       (hx' : Tendsto (fun n ↦ T.levelCoord a n (y' n)) atTop (𝓝 x')) (hxx : x ≠ x') :
       ∀ᶠ n in atTop, y n ≠ y' n :=
-    ((hx.prodMk_nhds hx').eventually ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds
-      hxx)).mono fun n hn e ↦ hn (congrArg (T.levelCoord a n) e)
+    (hx.eventually_ne_of_ne hx' hxx).mono fun n hn e ↦ hn (congrArg (T.levelCoord a n) e)
   -- Go down from the root along the ancestors `a` of `j`, as long as `a` is an ancestor of `j'`.
   suffices key : ∀ a, IsAncestor T.parent a j → IsAncestor T.parent a j' →
       ∀ᶠ n in atTop, y n ≠ y' n from

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.ChainLimit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.RootAttachment
 import SymplecticGeometry.Order.Filter.AtTopBot.Sigma
+import SymplecticGeometry.Topology.Separation.Hausdorff
 
 /-!
 # The points of a sequence of trajectories on the levels of a bubbling limit
@@ -157,8 +158,8 @@ theorem eventually_levelPoint_ne_levelPoint_of_tendsto {i : Fin (B.k + 1)} {q q'
     ∀ᶠ ν in atTop, h.levelPoint i (q ν) ν ≠ h.levelPoint i (q' ν) ν := by
   have hφ : Continuous fun p : ℝ × ℝ ↦ (p.1, (p.2 : AddCircle (1 : ℝ))) :=
     continuous_fst.prodMk (AddCircle.continuous_mk' 1 |>.comp continuous_snd)
-  filter_upwards [((hφ.tendsto _).comp hq |>.prodMk_nhds ((hφ.tendsto _).comp hq')).eventually
-    ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hne)] with ν hν
+  filter_upwards [((hφ.tendsto _).comp hq).eventually_ne_of_ne ((hφ.tendsto _).comp hq') hne]
+    with ν hν
   exact h.levelPoint_ne_levelPoint hν ν
 
 /-- **Points of one level with one limit.** Let `q ν` and `q' ν` be points of the plane that
