@@ -51,9 +51,17 @@ lemma `CategoryTheory.unit_mateEquiv_symm`. The statement of
 which compares the pullback of a unit followed by the base change morphism with a unit followed
 by the pushforward of the identification of composite pullbacks, is adapted from Tau Ceti's
 `AlgebraicGeometry.Scheme.Modules.pullback_map_unit_comp_pushforwardBaseChange_app`; its proof,
-by adjoint transposes, is not Tau Ceti's. The sources below construct the morphism for sheaves
-of modules on schemes, where they also show that it is an isomorphism in the flat case; this file
-gives the morphism for sheaves on spaces, and no such statement.
+by adjoint transposes, is not Tau Ceti's. With the naturality of the base change morphism,
+it gives the inverse image form
+`homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app`: for `a : F ⟶ i_* G`, the
+adjoint transpose under `i'^* ⊣ i'_*` of `f^* a` followed by the base change morphism is the
+identification `i'^* f^* ≅ f'^* i^*` at `F` followed by `f'^*` of the transpose of `a`.
+Its statement and proof adapt Tau Ceti's
+`CategoryTheory.CommSq.homEquiv_pullbackCompIsoOfCommSq_hom_app_comp_pullback_map`, for sheaves
+of modules on schemes, which states the same equality with the transposes taken the other way.
+The sources below construct the morphism for sheaves of modules on schemes, where they also show
+that it is an isomorphism in the flat case; this file gives the morphism for sheaves on spaces,
+and no such statement.
 
 On the stalks at the image `i' x'` of a point `x'` of `X'`, the base change morphism sends the
 germ of a section of `G` to the germ of the same section, read through the isomorphisms
@@ -333,6 +341,25 @@ theorem pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushfor
   refine ConcreteCategory.hom_ext _ _ fun t ↦ ?_
   simp only [ConcreteCategory.comp_apply]
   exact (pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply h.symm G U t).symm
+
+/-- The inverse image form of the base change morphism of a commutative square
+`f' ≫ i = i' ≫ f`: for a morphism `a : F ⟶ i_* G`, the adjoint transpose under `i'^* ⊣ i'_*` of
+the pullback along `f` of `a` followed by the base change morphism at `G` is the identification
+`i'^* f^* F ≅ f'^* i^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm`, followed by the pullback along
+`f'` of the adjoint transpose `i^* F ⟶ G` of `a` under `i^* ⊣ i_*`. -/
+theorem homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app
+    (h : f' ≫ i = i' ≫ f) {F : Y.Sheaf A} {G : Y'.Sheaf A} (a : F ⟶ (pushforward A i).obj G) :
+    ((pullbackPushforwardAdjunction A i').homEquiv _ _).symm
+        ((pullback A f).map a ≫ (pullbackPushforwardBaseChange A h).app G) =
+      (pullbackCompIsoOfComm A h.symm).hom.app F ≫
+        (pullback A f').map (((pullbackPushforwardAdjunction A i).homEquiv _ _).symm a) := by
+  obtain ⟨b, rfl⟩ := ((pullbackPushforwardAdjunction A i).homEquiv _ _).surjective a
+  have hbc := (pullbackPushforwardBaseChange A h).naturality b
+  simp only [Functor.comp_map] at hbc
+  have hu :=
+    pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app A h F
+  rw [Equiv.symm_apply_apply, Adjunction.homEquiv_unit, Functor.map_comp, Category.assoc, hbc,
+    reassoc_of% hu, ← Functor.map_comp, ← Adjunction.homEquiv_unit, Equiv.symm_apply_apply]
 
 /-- On underlying presheaves: the unit `i_* G ⟶ f_* f^* i_* G` followed by the pushforward along
 `f` of the base change morphism at `G` is the pushforward along `i` of the unit
