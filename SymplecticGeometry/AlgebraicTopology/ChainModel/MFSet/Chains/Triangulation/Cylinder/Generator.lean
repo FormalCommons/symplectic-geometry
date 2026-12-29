@@ -1,0 +1,192 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Data
+
+/-!
+# The cylinder generators of a family over the cylinder MF-set
+
+Let `τ` be a triangulation of an MF-set `Y`, `a : τ.SimplexAssignment S`, `φ : F.HomAlong a G` a
+map of families along `a`, and `d : Family.CylinderData φ H` cylinder data of `φ` in a family `H`
+over the cylinder MF-set `triangulationCylinder a`. A generator `g` of degree `n` of the chains of
+`F`, with index `i` and element `x`, has a **cylinder generator**
+`SymplecticGeometry.MFSet.Family.CylinderData.cylinderGenerator`: the generator of degree `n + 1`
+of the chains of `H` with the index `cyl i` of the cylinder on the triangulated cell `τ.cell i`,
+and the element `d.app i x`.
+
+This file computes two kinds of its faces, from the compatibilities of the cylinder data.
+
+* At the end `0`, the stratum `⊤ × {0}`, the face is the face at the greatest stratum of the image
+  `g.pushforward d.ψ₀` of `g` under the morphism over the inclusion of the end `0`. On the
+  coefficient of that face applied to the orientation `w × [0, 1]`, for `w` the transport of an
+  orientation `z` of the cell of `g`, it gives `(-1) ^ (n + 1)` times that image on `z`.
+* Along the interval, at the stratum `s × Δ¹` for a stratum `s` of codimension one of the cell of
+  `g`, the face is the cylinder generator of the face of `g` at `s`, and with the coefficients of
+  the two faces there is no sign.
+
+These are the family forms of `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator` and of
+its face lemmas `SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_atZero_top`,
+`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atZero_top`,
+`SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_interval` and
+`SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_interval`, which are
+the case of the families of continuous maps from the cells and the assignment by dimension; the
+proofs here follow those, with the compatibilities of the cylinder data in place of the
+computations of the cylinder lift. The face coefficients are those of
+`SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atZero_top` and
+`SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_interval`.
+
+## Main definitions
+
+* `SymplecticGeometry.MFSet.Family.CylinderData.cylinderGenerator`: the cylinder generator of a
+  generator of a family, for cylinder data.
+
+## Main results
+
+* `SymplecticGeometry.MFSet.Family.CylinderData.face_cylinderGenerator_atZero_top`,
+  `SymplecticGeometry.MFSet.Family.CylinderData.intChainsLof_face_cylinderGenerator_atZero_top`:
+  the face of the cylinder generator at the end `0`, and its summand with the face coefficient.
+* `SymplecticGeometry.MFSet.Family.CylinderData.face_cylinderGenerator_interval`,
+  `SymplecticGeometry.MFSet.Family.CylinderData.intChainsLof_face_cylinderGenerator_interval`:
+  the same along the interval.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
+  Lemma 8.7.7 (numbered as in arXiv:1309.2370v6)
+-/
+
+public section
+
+noncomputable section
+
+namespace SymplecticGeometry
+
+universe u v v' v''
+
+namespace MFSet
+
+open PLCell.CylinderIdx
+open TriangulationCylinderIdx (cyl zero)
+
+variable {Y S : MFSet.{u}} {τ : Y.Triangulation} {a : τ.SimplexAssignment S}
+
+namespace Family.CylinderData
+
+variable {F : Family.{u, v} Y} {G : Family.{u, v'} S} {φ : F.HomAlong a G}
+  {H : Family.{u, v''} (triangulationCylinder a)} (d : CylinderData φ H)
+
+/-- The **cylinder generator** of a generator `g` of degree `n` of a family `F` over `Y`, for
+cylinder data `d` of a map along `a` from `F`, in a family `H` over `triangulationCylinder a`: the
+generator of degree `n + 1` of `H` with the index `cyl g.idx` of the cylinder on the triangulated
+cell `τ.cell g.idx`, and the element `d.app g.idx g.val`.
+
+It is `implicit_reducible`, so that its summand, the orientation module of the greatest stratum of
+the cylinder, is seen as such wherever it is the type of an argument. -/
+@[expose, implicit_reducible]
+def cylinderGenerator {n : ℕ} (g : F.Generator n) : H.Generator (n + 1) where
+  idx := cyl g.idx
+  dim_top := Triangulation.dim_top_cylinder_cell a g
+  val := d.app g.idx g.val
+
+/-- The index of the cylinder generator of `g` is the cylinder `cyl g.idx`. -/
+@[simp]
+theorem cylinderGenerator_idx {n : ℕ} (g : F.Generator n) :
+    (d.cylinderGenerator g).idx = cyl g.idx :=
+  (rfl)
+
+/-- The element of the cylinder generator of `g` is the map of the cylinder data at the element of
+`g`. -/
+@[simp]
+theorem cylinderGenerator_val {n : ℕ} (g : F.Generator n) :
+    (d.cylinderGenerator g).val = d.app g.idx g.val :=
+  (rfl)
+
+/-- The face of the cylinder generator of `g` at the end `0`, the stratum `⊤ × {0}`, is the face
+at the greatest stratum of the image of `g` under the morphism `d.ψ₀` over the inclusion of the
+end `0`. -/
+theorem face_cylinderGenerator_atZero_top {n : ℕ} (g : F.Generator n)
+    (hs : ((triangulationCylinder a).cell (d.cylinderGenerator g).idx).dim ⊤ =
+      ((triangulationCylinder a).cell (d.cylinderGenerator g).idx).dim
+        (atZero ⊤ : (τ.cell g.idx).CylinderIdx) + 1) :
+    (d.cylinderGenerator g).face (atZero ⊤) hs =
+      (g.pushforward d.ψ₀).faceAt ⊤ (g.pushforward d.ψ₀).dim_top :=
+  -- Both faces have the index `zero (Y.faceIdx g.idx ⊤)`; their elements are the restriction at
+  -- `⊤ × {0}` of `d.app g.idx g.val` and the restriction at `⊤` of `d.ψ₀.app g.idx g.val`, which
+  -- agree with `d.ψ₀.app g.idx g.val` up to casts.
+  Generator.ext rfl (eq_of_heq ((cast_heq _ _).trans
+    ((d.res_atZero_top_heq g.idx g.val).trans
+      ((cast_heq _ _).symm.trans (heq_of_eq (H.cast_res_top _ (d.ψ₀.app g.idx g.val)))).symm)))
+
+/-- **The face of the cylinder generator at the end `0`.** For cylinder data `d` and a generator
+`g` of degree `n`, the face of the cylinder generator of `g` at the stratum `⊤ × {0}` of the
+cylinder, on the coefficient of that face applied to the orientation `w × [0, 1]`, for `w` the
+transport of `z` along `τ.cellIso g.idx`, is `(-1) ^ (n + 1)` times the image of `g` under the
+morphism `d.ψ₀` over the inclusion of the end `0`, on the transport of `z` to its cell. -/
+theorem intChainsLof_face_cylinderGenerator_atZero_top {n : ℕ} (g : F.Generator n)
+    (hs : ((triangulationCylinder a).cell (d.cylinderGenerator g).idx).dim ⊤ =
+      ((triangulationCylinder a).cell (d.cylinderGenerator g).idx).dim
+        (atZero ⊤ : (τ.cell g.idx).CylinderIdx) + 1)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    H.intChainsLof ((d.cylinderGenerator g).face (atZero ⊤) hs)
+        ((triangulationCylinder a).faceCoeff (d.cylinderGenerator g).idx (atZero ⊤) hs
+          ((τ.cell g.idx).orientationCylinderInterval ⊤
+            ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) =
+      (-1 : ℤ) ^ (n + 1) • H.intChainsLof (g.pushforward d.ψ₀)
+        (PLCell.Iso.orientationEquiv ((triangulationCylinderι₀ a).iso g.idx)
+          (PLCell.Iso.idxIso _).map_top z) := by
+  refine (intChainsLof_congr (d.face_cylinderGenerator_atZero_top g hs) HEq.rfl).trans ?_
+  refine (congrArg _ (Triangulation.faceCoeff_cyl_atZero_top a g.idx hs z)).trans ?_
+  refine (map_zsmul _ _ _).trans ?_
+  exact congrArg₂ (· • ·) (by rw [g.dim_top])
+    ((intChainsLof_faceAt_top (g.pushforward d.ψ₀) _ z).trans
+      (congrArg _ (orientationEquiv_triangulationCylinderι₀_iso_apply a g.idx ⊤ _ z).symm))
+
+/-- The face of the cylinder generator of a generator `g` of degree `n + 1` at the stratum
+`s × Δ¹` of the cylinder, for a stratum `s` of codimension one of the cell of `g`, is the cylinder
+generator of the face of `g` at `s`. -/
+theorem face_cylinderGenerator_interval {n : ℕ} (g : F.Generator (n + 1))
+    (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
+    (d.cylinderGenerator g).face (interval s)
+        (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) hs) =
+      d.cylinderGenerator (g.face s hs) :=
+  -- Both generators have the index `cyl (Y.faceIdx g.idx s)`, and their elements agree by the
+  -- compatibility of the cylinder data along the interval.
+  Generator.ext rfl ((d.res_interval g.idx s g.val).trans
+    (congrArg (d.app (Y.faceIdx g.idx s)) (Generator.face_val g s hs).symm))
+
+/-- **The face of the cylinder generator along the interval.** For cylinder data `d`, a generator
+`g` of degree `n + 1` and a stratum `s` of codimension one of its cell, the face of the cylinder
+generator of `g` at the stratum `s × Δ¹` of the cylinder, on the coefficient of that face applied
+to the orientation `w × [0, 1]`, for `w` the transport of `z` along `τ.cellIso g.idx`, is the
+cylinder generator of the face of `g` at `s`, on the orientation `w' × [0, 1]`, for `w'` the
+transport along `τ.cellIso` of the coefficient of that face of `g` on `z`. There is no sign. -/
+theorem intChainsLof_face_cylinderGenerator_interval {n : ℕ} (g : F.Generator (n + 1))
+    (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    H.intChainsLof
+        ((d.cylinderGenerator g).face (interval s)
+          (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) hs))
+        ((triangulationCylinder a).faceCoeff (d.cylinderGenerator g).idx (interval s)
+          (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) hs)
+          ((τ.cell g.idx).orientationCylinderInterval ⊤
+            ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) =
+      H.intChainsLof (d.cylinderGenerator (g.face s hs))
+        ((τ.cell (Y.faceIdx g.idx s)).orientationCylinderInterval ⊤
+          ((τ.cellIso (Y.faceIdx g.idx s)).orientationEquiv (PLCell.Iso.idxIso _).map_top
+            (Y.faceCoeff g.idx s hs z))) :=
+  (intChainsLof_congr (d.face_cylinderGenerator_interval g s hs) HEq.rfl).trans
+    (congrArg _ (Triangulation.faceCoeff_cyl_interval a g.idx s hs z))
+
+end Family.CylinderData
+
+end MFSet
+
+end SymplecticGeometry
+
+end
