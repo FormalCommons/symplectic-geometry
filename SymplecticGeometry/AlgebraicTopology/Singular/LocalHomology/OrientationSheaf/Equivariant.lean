@@ -108,6 +108,9 @@ of the square of pullback isomorphisms.
   along the four sides of a commutative square of local homeomorphisms agree
   (`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comm` after substituting the
   equations of dimensions).
+* `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comp` and
+  `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_id`: their composition and
+  identity laws, from those of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` and
   `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`: the same along a
   homeomorphism between spaces charted on models of the same dimension.
@@ -349,6 +352,41 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm
   subst hmn hm hn
   simp only [orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl]
   exact orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k _ _ _ _ φ ψ ψ' χ hφ hψ hψ' hχ hw
+
+/-- **Composition law of `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`.** Let `M`, `N` and
+`P` be charted on `HalfSpaceOrSelf m`, `HalfSpaceOrSelf n` and `HalfSpaceOrSelf p`, with `m = n`
+and `n = p`, and let `f : M → N`, `g : N → P` and `h : M → P` be local homeomorphisms with
+`g ∘ f = h`. The isomorphism `h^* 𝔬_P ≅ 𝔬_M` is the identification `h^* 𝔬_P ≅ f^* g^* 𝔬_P` of
+`TopCat.Sheaf.pullbackCompIsoOfEq`, followed by the pullback along `f` of the isomorphism
+`g^* 𝔬_P ≅ 𝔬_N` and by the isomorphism `f^* 𝔬_N ≅ 𝔬_M`: the composition law
+`orientationSheafPullbackIsoOfIsLocalHomeomorph_comp` after substituting the equations of
+dimensions. -/
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comp
+    [ChartedSpace (HalfSpaceOrSelf.{w} n) N] {P : Type w} [TopologicalSpace P] [T2Space P]
+    {p : ℕ} [ChartedSpace (HalfSpaceOrSelf.{w} p) P] (hmn : m = n) (hnp : n = p) (hmp : m = p)
+    (f : C(M, N)) (g : C(N, P)) (h : C(M, P)) (hf : IsLocalHomeomorph f)
+    (hg : IsLocalHomeomorph g) (hh : IsLocalHomeomorph h) (e : g.comp f = h) :
+    orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hmp h hh =
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom f)
+          (g := TopCat.ofHom g) (h := TopCat.ofHom h) (by rw [← e]; rfl)).symm.app
+          (orientationSheaf k P (modelWithCornersHalfSpaceOrSelf p)) ≪≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).mapIso
+          (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hnp g hg) ≪≫
+        orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hmn f hf := by
+  subst hmn hnp e
+  simp only [orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl]
+  exact orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k _ _ _ f g hf hg
+
+/-- **Identity law of `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`.** For the identity of
+a space `M` charted on `HalfSpaceOrSelf m`, the isomorphism `(𝟙 M)^* 𝔬_M ≅ 𝔬_M` is
+`TopCat.Sheaf.pullbackIdIso` at `𝔬_M`: the identity law
+`orientationSheafPullbackIsoOfIsLocalHomeomorph_id` for any proof of `m = m`. -/
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_id (h : m = m)
+    (hid : IsLocalHomeomorph (ContinuousMap.id M)) :
+    orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k h (ContinuousMap.id M) hid =
+      (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).app
+        (orientationSheaf k M (modelWithCornersHalfSpaceOrSelf m)) :=
+  orientationSheafPullbackIsoOfIsLocalHomeomorph_id k _ hid
 
 end HalfSpaceOrSelf
 

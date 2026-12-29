@@ -18,8 +18,9 @@ every finite `I`, a global section `t I` of the chart orientation sheaf
 `𝓛_I = chartOrientationSheaf 𝒜 k I` on the footprint `V_I`, such that
 
 * `t I` freely generates every stalk of `𝓛_I`, and
-* the family is compatible: for `I ⊆ J`, `chartOrientationSheafIso 𝒜 k h` sends the restriction of
-  `t I` to `V_I ∩ V_J` to the restriction of `t J`.
+* the family is compatible (`IsCompatibleChartSectionFamily`): for `I ⊆ J`,
+  `chartOrientationSheafIso 𝒜 k h` sends the restriction of `t I` to `V_I ∩ V_J` to the
+  restriction of `t J`.
 
 Then the virtual orientation sheaf `𝔬_X = virtualOrientationSheaf 𝒜 k` is isomorphic to the
 constant sheaf with value `k`. The sections of `𝔬_X` over the footprints attached to the `t I`
@@ -105,25 +106,18 @@ theorem bijective_smul_germ_virtualOrientationSheafFootprintSection (I : Finset 
 section Trivialization
 
 variable (t : ∀ I, ToType ((𝒜.chartOrientationSheaf k I).obj.obj (op ⊤)))
-  (ht : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J), (𝒜.chartOrientationSheafIso k h).hom.hom.app (op ⊤)
-      (eqToHom ((𝒜.footprintInter I J).sheafRestrict_obj_obj_obj'
-          (𝒜.chartOrientationSheaf k I) ⊤).symm
-        ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op (t I))) =
-    eqToHom (Sheaf.pushforward_obj_obj_obj (𝒜.footprintInterIso I J).hom
-        ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J)) ⊤).symm
-      (eqToHom ((𝒜.footprintInter J I).sheafRestrict_obj_obj_obj'
-          (𝒜.chartOrientationSheaf k J) _).symm
-        ((𝒜.chartOrientationSheaf k J).obj.map (homOfLE le_top).op (t J))))
+  (ht : 𝒜.IsCompatibleChartSectionFamily k t)
   (hgen : ∀ I (y : TopCat.of (𝒜.footprint I)), Function.Bijective fun c : k ↦
     c • (𝒜.chartOrientationSheaf k I).presheaf.germ ⊤ y trivial (t I))
 
 /-- **The trivialization of the virtual orientation sheaf by compatible chart sections.** Let
 `t I` be a global section of `chartOrientationSheaf 𝒜 k I` for every finite `I`, which freely
-generates every stalk, such that for every `h : I ⊆ J` the isomorphism `chartOrientationSheafIso h`
-sends the restriction of `t I` to `footprintInter I J` to the restriction of `t J` to
-`footprintInter J I`. Then the constant sheaf with value `k` on `X` is isomorphic to the virtual
-orientation sheaf. Over an open `W ⊆ V_I`, the isomorphism sends the constant `c` to `c` times the
-restriction to `W` of the section over `V_I` attached to `t I`
+generates every stalk, such that the family is compatible (`IsCompatibleChartSectionFamily`): for
+every `h : I ⊆ J` the isomorphism `chartOrientationSheafIso h` sends the restriction of `t I` to
+`footprintInter I J` to the restriction of `t J` to `footprintInter J I`. Then the constant sheaf
+with value `k` on `X` is isomorphic to the virtual orientation sheaf. Over an open `W ⊆ V_I`, the
+isomorphism sends the constant `c` to `c` times the restriction to `W` of the section over `V_I`
+attached to `t I`
 (`virtualOrientationSheafIsoOfChartSection_hom_hom_app_toSheafify_app`), whose image under
 `virtualOrientationSheafπ 𝒜 k I` is `c • t I`, restricted to the preimage of `W`
 (`virtualOrientationSheafπ_hom_app_virtualOrientationSheafIsoOfChartSection_hom_hom_app`). -/

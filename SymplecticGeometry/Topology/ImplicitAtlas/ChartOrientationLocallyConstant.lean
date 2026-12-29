@@ -126,22 +126,18 @@ open EquivariantStructure in
 /-- **A section with spanning germs freely generates the stalks of the chart orientation
 sheaf.** Let `𝒜` be an implicit atlas with boundary, `k` a commutative ring, `V` open in the
 regular footprint `V_I` and `t` a section of `chartOrientationSheaf 𝒜 k I` over `V`. Read `t`
-(`chartOrientationSheaf_def`,
-`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`) as a `Γ_I`-invariant
-section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over the preimage `p⁻¹ V` of `V` under the footprint map
-`p : Z_I → V_I`, and assume that its germ at every point of `p⁻¹ V` spans the stalk there. Then
-at every point `x` of `V`, `c ↦ c • t_x` is a bijection from `k` onto the stalk of
-`chartOrientationSheaf 𝒜 k I` at `x`. Neither local orientability nor anything about the orders
-of the groups `Γ_α` in `k` is assumed. -/
+(`chartOrientationSheafObjEquiv`) as a `Γ_I`-invariant section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over
+the preimage `p⁻¹ V` of `V` under the footprint map `p : Z_I → V_I`, and assume that its germ at
+every point of `p⁻¹ V` spans the stalk there. Then at every point `x` of `V`, `c ↦ c • t_x` is a
+bijection from `k` onto the stalk of `chartOrientationSheaf 𝒜 k I` at `x`. Neither local
+orientability nor anything about the orders of the groups `Γ_α` in `k` is assumed. -/
 theorem bijective_smul_germ_chartOrientationSheaf
     (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) {I : Finset A}
     (V : Opens (TopCat.of (𝒜.footprint I))) (t : (𝒜.chartOrientationSheaf k I).obj.obj (op V))
     (ht : ∀ (z : TopCat.of (𝒜.regZeroSet I)) (hz : ofHom (𝒜.regZeroSetFootprint I) z ∈ V),
       (k ∙ (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)).germ
         ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V) z (Opens.mem_map.2 hz)
-        ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv _
-          (𝒜.regZeroSetFootprint_restrictAction I) V
-            ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op V) t) :
+        (𝒜.chartOrientationSheafObjEquiv k I V t :
           (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
             (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V)))) = ⊤)
     (x : TopCat.of (𝒜.footprint I)) (hx : x ∈ V) :
@@ -152,6 +148,8 @@ theorem bijective_smul_germ_chartOrientationSheaf
     (isLocallyConstantIn_sheafCompose_ihom_regZeroSetOrientationSheaf k 𝒜 I) z
   have hgen := (LinearEquiv.ofBijective (LinearMap.toSpanSingleton k _ _) (hu z hzU)).symm
     |>.bijective_toSpanSingleton_of_span_eq_top (ht z hx)
+  -- the stalk maps below go through `chartOrientationSheaf_def` and the invariant sections
+  rw [chartOrientationSheafObjEquiv_apply] at hgen
   -- the stabilizer of `z` fixes the spanning germ of an invariant section, so acts trivially
   have hstab {g : (α : I) → Γ α}
       (hg : restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
