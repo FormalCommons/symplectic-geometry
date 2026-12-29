@@ -98,6 +98,7 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
   (k : Type u) [CommRing k]
 
+open IsManifoldBoundaryPair IsNormalCoordinate in
 /-- **The slice comparisons of the closed strata commute with the restriction maps.** For
 `I ⊆ J` and `s < t` with `dim t = dim s + 1`, write `D = C_IJ ∩ Y_J^s`, `D' = C_IJ ∩ ∂Y_J^t`,
 `ι : D → D'` for the inclusion (`regStratumSliceToRegStratumIioSlice`), and `ψ : D → Y_I^s`,
@@ -253,7 +254,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
       (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
       rfl))).map
-    (IsManifoldBoundaryPair.pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
+    (pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
       k (modelWithCornersHalfSpaceOrSelf.{u}
         (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
       (σ.isManifoldBoundaryPair_regStratumIic I s) (regStratumIic_subset_regStratumIio hst)
@@ -279,8 +280,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   have hφJ : IsLocalHomeomorph φJ :=
     IsLocalHomeomorph.of_comp (g := (ContinuousMap.subtypeVal _).restrictPreimage _) hj
       (hfJ.restrictPreimage _) φJ.continuous
-  rw [(σ.isNormalCoordinate_regStratumSlice h s).pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
-    k hfJ hνJ _ hφJ hj rfl rfl]
+  rw [pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
+    (σ.isNormalCoordinate_regStratumSlice h s) k hfJ hνJ _ hφJ hj rfl rfl]
   sorry
 
 end RestrictMap
