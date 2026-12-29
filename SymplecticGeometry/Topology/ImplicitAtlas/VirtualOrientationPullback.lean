@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationChart
+import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
 # The virtual orientation sheaf pulled back along a map of atlases
@@ -506,33 +507,24 @@ theorem ofIsLocalHomeomorph_virtualOrientationSheafIso_comp
       (hψ₁ I) (𝒜₁.regLocusDim_eq_regLocusDim 𝒜₀ I) (𝒜.regLocusDim_eq_regLocusDim 𝒜₀ I) (hψ₀ I)
       (hψχ I) (hφ₀ I) (hφ₁ I) (hχ I) (eφ I) (eψ I)] at hχI
   rw [ofIsLocalHomeomorph_chartIso] at h₀I h₁I
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom] at hχI h₀I h₁I ⊢
-  -- write both sides through the chart isomorphisms of `𝒜`, moving `g₀^*` of the isomorphism of
-  -- the second map past the identification of the pullbacks to `Z₀_I`
-  rw [hχI, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, h₀I]
-  have hn := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) (hψg₀ I)).inv.naturality
+  -- the restriction to `Z₀_I` of the composite of the isomorphisms of the first two maps, with
+  -- the squares `hψg₀ I`, `hψg₁ I` and `hψgχ I` read from the side of the bases
+  have hP := congrArg Iso.hom (Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_comp
+    (hψg₀ I).symm (hψg₁ I).symm (hψgχ I).symm e (by rw [← eψ I]; rfl)
+    ((ofIsLocalHomeomorph (k := k) φ₀ ψ₀ s₀ hφ₀ hφact₀ hψ₀ hψg₀ hw₀ hfp₀
+      hΦ₀).virtualOrientationSheafIso h₁ h₀)
     ((ofIsLocalHomeomorph (k := k) φ₁ ψ₁ s₁ hφ₁ hφact₁ hψ₁ hψg₁ hw₁ hfp₁
-      hΦ₁).virtualOrientationSheafIso h h₁).hom
-  simp only [Functor.comp_map] at hn
-  rw [reassoc_of% hn, ← Functor.map_comp_assoc, h₁I]
-  simp only [Functor.map_comp, Category.assoc]
+      hΦ₁).virtualOrientationSheafIso h h₁))
+  rw [Sheaf.pullbackCompIsoOfComm_symm_app, Sheaf.pullbackCompIsoOfComm_symm_app,
+    Sheaf.pullbackCompIsoOfComm_symm_app] at hP
+  have h₁I' := (Sheaf.pullback (ModuleCat.{w} k) (ofHom (ψ₀ I))).congr_map h₁I
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom, Functor.map_comp,
+    Category.assoc] at hχI h₀I h₁I' hP ⊢
+  rw [hχI, ← cancel_epi ((Sheaf.pullbackCompIsoOfComm _ (hψgχ I)).hom.app _),
+    Iso.hom_inv_id_app_assoc, reassoc_of% hP, h₀I, Iso.hom_inv_id_app_assoc, reassoc_of% h₁I',
+    ← Functor.map_comp_assoc, Iso.hom_inv_id_app]
+  simp only [Functor.comp_obj, CategoryTheory.Functor.map_id, Category.id_comp]
   rw [Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
-  simp only [← Category.assoc]
-  congr 3
-  -- what is left is a coherence of the identifications of iterated pullbacks of `𝔬_X`, checked
-  -- after the identification with the pullback along `Z₀_I → Z₁_I → Z_I → X`
-  subst e
-  rw [← cancel_mono ((Sheaf.pullbackCompCompIsoOfEq _ (f := ofHom (ψ₀ I)) (g := ofHom (ψ₁ I))
-    (h := 𝒜.regZeroSetToBase I) rfl).hom.app (𝒜.virtualOrientationSheaf k))]
-  simp only [Functor.comp_obj, Sheaf.pullbackCompIsoOfComm_inv_app, Category.assoc,
-    Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app, Functor.map_comp,
-    Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
-    Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
-    Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app]
-  -- the identifications through `ψχ_I^* ψ_I^*` and through `ψ₀_I^* ψ₁_I^* ψ_I^*` agree
-  rw [Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq (hψgχ I) _ rfl ((hψgχ I).symm.trans _),
-    Iso.hom_inv_id_app_assoc]
-  rw [← eψ I, TopCat.ofHom_comp, Category.assoc]
 
 /-- **Identity law of the virtual orientation sheaf along maps of atlases.** Let a map of atlases
 from `𝒜` to itself be built by `ofIsLocalHomeomorph` over a map `g : X → X` equal to the
@@ -560,26 +552,20 @@ theorem ofIsLocalHomeomorph_virtualOrientationSheafIso_id {g : TopCat.of X ⟶ T
     (pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso
       (ofIsLocalHomeomorph (k := k) _ _ s hφ hφact hψ hψg hw hfp hΦ) h h I)
   rw [ofIsLocalHomeomorph_chartIso, regZeroSetTwistedOrientationPullbackIso_id] at hI
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom] at hI ⊢
-  rw [hI, eqToIso_refl, Iso.refl_hom, Category.id_comp]
+  -- the restriction to `Z_I` of `TopCat.Sheaf.pullbackIdIso`, with the square `hψg I` read from
+  -- the side of the base
+  have hP := congrArg Iso.hom
+    (Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso (hψg I).symm
+      (𝒜.virtualOrientationSheaf k))
+  rw [Sheaf.pullbackCompIsoOfComm_symm_app] at hP
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom] at hI hP ⊢
+  rw [hI, eqToIso_refl, Iso.refl_hom, Category.id_comp,
+    ← cancel_epi ((Sheaf.pullbackCompIsoOfComm _ (hψg I)).hom.app _), reassoc_of% hP,
+    Iso.hom_inv_id_app_assoc]
   -- the naturality of `TopCat.Sheaf.pullbackIdIso`, with `ofHom (ContinuousMap.id _)` for `𝟙 _`
-  have hn : (Sheaf.pullback _ (ofHom (ContinuousMap.id (𝒜.regZeroSet I)))).map
-        (𝒜.virtualOrientationSheafChartIso k h I).hom ≫
-      (Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regZeroSet I))).hom.app
-        (𝒜.regZeroSetTwistedOrientationSheaf k I) =
-      (Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regZeroSet I))).hom.app _ ≫
-        (𝒜.virtualOrientationSheafChartIso k h I).hom := by
-    simpa only [TopCat.ofHom_id, Functor.id_map] using
-      (Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regZeroSet I))).hom.naturality
-        (𝒜.virtualOrientationSheafChartIso k h I).hom
-  rw [hn, ← Category.assoc]
-  congr 1
-  -- what is left is the unit coherence of the identifications of iterated pullbacks of `𝔬_X`
-  rw [Sheaf.pullbackCompIsoOfComm_inv_app, Category.assoc,
-    ← Sheaf.pullbackCompIsoOfEq_hom_app_id_comp (Category.id_comp _),
-    Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq (hψg I) (Category.id_comp _) rfl
-      (Category.comp_id _), Iso.hom_inv_id_app_assoc,
-    Sheaf.pullbackCompIsoOfEq_hom_app_comp_id]
+  simpa only [TopCat.ofHom_id, Functor.id_map] using
+    ((Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regZeroSet I))).hom.naturality
+      (𝒜.virtualOrientationSheafChartIso k h I).hom)
 
 end Functoriality
 
