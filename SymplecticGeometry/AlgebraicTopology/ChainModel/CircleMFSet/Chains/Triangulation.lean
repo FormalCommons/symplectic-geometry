@@ -54,10 +54,9 @@ cells. The proof at the end `0` follows the one in
 `SymplecticGeometry.MFSet.cellMapFamilyCylinderData`, and the isomorphisms of total cells of the
 two inclusions are handled as in `SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward_id`.
 The chain map along the assignment (`SymplecticGeometry.CircleMFSet.chainsToSimplicialPL`, an
-instance of
-`SymplecticGeometry.MFSet.Family.chainsAlong`) goes from the equivariant chains of `Y` to those of
-`simplicialPL`. For a morphism `h` from the cylinder to `Y` that restricts to the identity at the
-end `0`, the cylinder homotopy of these data
+instance of `SymplecticGeometry.MFSet.Family.chainsAlong`) goes from the equivariant chains of `Y`
+to those of `simplicialPL`. For a morphism `h` from the cylinder to `Y` that restricts to the
+identity at the end `0`, the cylinder homotopy of these data
 (`SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy`), followed by the map of
 chains of `h`, is a homotopy from that chain map followed by the map of chains of the restriction
 of `h` to the end `1` to the identity
