@@ -3936,6 +3936,42 @@ Palais1960.
   and the plan.
 - **Issue:** #30275.
 
+### Equivariance and coefficients of condition 3 of cell-like stratified atlases
+
+- **Kind:** `difference`.
+- **Where:** `M6EWJ` *Implicit atlas with cell-like stratification*,
+  statement `6DN98@1`, condition 3; [Pardon2016], Definition 6.1.6.
+- **Difference:** neither the plan nor Pardon says that the isomorphisms of
+  condition 3 commute with the action of $\Gamma_I$ on
+  $(X_I^{\rm reg})^{\le s}$. The library's
+  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
+  (`Topology/ImplicitAtlas/CellLike/Orientation.lean`) asks for it, in the
+  field `normalIso_isHom`: `normalIso I s` is a morphism of
+  $\Gamma_I$-equivariant sheaves, with $\Gamma_I$ acting trivially on the
+  line. Without this field the structure has data that induce no map of
+  virtual orientation sheaves. Take one index $\alpha$ with $\Gamma_\alpha$
+  of order two and $E_\alpha=0$, and $X$ a point with one top stratum of
+  dimension $0$. Take $X_\varnothing^{\rm reg}$ empty, and
+  $X_{\{\alpha\}}^{\rm reg}=\Gamma_\alpha$ with the translation action. The
+  slice of $\varnothing\subseteq\{\alpha\}$ is empty and no other condition compares
+  the two points, so changing the sign of `normalIso {α}` at one of them
+  turns a datum into another, which is not equivariant. Pardon's proof of
+  Proposition 6.2.3 passes condition 3 to the quotients by $\Gamma_I$, which needs equivariance, and
+  his Definition 4.1.3 states it for the isomorphisms of the virtual
+  orientation sheaf. So the field makes explicit what the proof uses.
+  Second, Pardon's and the plan's isomorphisms are of sheaves of abelian
+  groups, so at a top stratum they give signs $\pm1$. The library's
+  `normalIso` is an isomorphism of sheaves of $k$-modules, and multiplying
+  every `normalIso I s` by one unit of $k$ keeps all the fields. A datum
+  over `ℤ` gives one of the library by extending scalars to $k$, but not
+  the converse. The design therefore takes the local identifications of the
+  top lines with $k$ as locally constant functions to $k$, invariant under
+  $\Gamma_I$, and not as signs.
+- **Compared with:** [Pardon2016], arXiv:1309.2370, the TeX source of its
+  latest arXiv version, Definitions 4.1.3 and 6.1.6 and Proposition 6.2.3;
+  and the plan.
+- **Issue:** #30371.
+
 ### Perturbations of the Gromov–Witten thickening data are not antilinear
 
 - **Kind:** `difference`.
