@@ -262,13 +262,6 @@ theorem quasiIso_singularChainComplexMap_deformationSlice (hIJ : I ⊆ J) (hJB :
   let e := Homeomorph.setCongr (𝒜.deformationSpace_toImplicitAtlasWithBoundary I hJB)
   have he : ∀ p, p ∈ (𝒜'.deformationSupport I hJB K)ᶜ ↔ e p ∈ (𝒜.deformationSupport I hJB K)ᶜ :=
     fun p ↦ by rw [hZ]; exact Iff.rfl
-  have : QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetMap
-      (TopCat.ofHom e.toContinuousMap) fun p ↦ (he p).1) N) := by
-    rw [← TopPair.ofSubsetIso_hom (X := TopCat.of (𝒜'.deformationSpace I hJB))
-      (Y := TopCat.of (𝒜.deformationSpace I hJB)) e he]
-    infer_instance
-  have := ImplicitAtlasWithBoundary.quasiIso_singularChainComplexMap_deformationSlice
-    (𝒜 := 𝒜') N hIJ hJB hK
   -- Hence the preimages of the supports under the two slices agree, and the slice of `𝒜` is that
   -- of `𝒜'` followed by `e`. The two preimages are equal only propositionally, so the source
   -- pair is generalized over a set `S` equal to them.
@@ -279,12 +272,16 @@ theorem quasiIso_singularChainComplexMap_deformationSlice (hIJ : I ⊆ J) (hJB :
         (B' := (𝒜.deformationSupport I hJB K)ᶜ) (TopCat.ofHom (𝒜.deformationSlice hIJ hJB)) h) N)
       from key _ (by rw [hZ, coe_deformationSlice, preimage_comp]) fun _ hq ↦ hq
   rintro _ rfl h
-  rw [← TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq
-    (g := TopCat.ofHom (𝒜'.deformationSlice hIJ hJB)) (g' := TopCat.ofHom e.toContinuousMap)
-    (g'' := TopCat.ofHom (𝒜.deformationSlice hIJ hJB))
-    (fun _ hq ↦ hq) (fun p ↦ (he p).1) h
-    (ConcreteCategory.hom_ext _ _ fun q ↦ Subtype.ext ?_), TopPair.singularChainComplexMap_comp]
-  · infer_instance
+  refine (TopPair.quasiIso_singularChainComplexMap_iff_of_comp_eq N _ _ (Iso.refl _)
+    (TopPair.ofSubsetIso (X := TopCat.of (𝒜'.deformationSpace I hJB))
+      (Y := TopCat.of (𝒜.deformationSpace I hJB)) e he) ?_).1
+    (ImplicitAtlasWithBoundary.quasiIso_singularChainComplexMap_deformationSlice
+      (𝒜 := 𝒜') N hIJ hJB hK)
+  rw [TopPair.ofSubsetIso_hom, Iso.refl_hom, Category.id_comp,
+    TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq
+    (g := TopCat.ofHom (𝒜'.deformationSlice hIJ hJB))
+    (g' := TopCat.ofHom e.toContinuousMap) (g'' := TopCat.ofHom (𝒜.deformationSlice hIJ hJB))
+    (fun _ hq ↦ hq) (fun p ↦ (he p).1) h (ConcreteCategory.hom_ext _ _ fun q ↦ Subtype.ext ?_)]
   simp only [TopCat.hom_comp, ConcreteCategory.hom_ofHom, ContinuousMap.comp_apply,
     Homeomorph.coe_toContinuousMap]
   exact (val_deformationSlice_apply q).symm

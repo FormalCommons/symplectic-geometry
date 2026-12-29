@@ -536,18 +536,9 @@ theorem quasiIso_singularChainComplexMap_ofSubsetMap_restrictMapsTo_deformationS
       restrictMapsTo_deformationSlice_comp_deformationSliceBoundaryHomeomorph])
   rw [← TopPair.ofSubsetIso_hom (X := TopCat.of _) (Y := TopCat.of _) h hh,
     ← TopPair.ofSubsetIso_hom (X := TopCat.of _) (Y := TopCat.of _) Φ hΦ] at hsq
-  have := ImplicitAtlas.quasiIso_singularChainComplexMap_deformationSlice
-    (𝒜 := 𝒜.boundaryAtlas) R hIJ hJB hK
-  have : QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetIso
-      (X := TopCat.of _) (Y := TopCat.of _) h hh).hom R ≫
-      TopPair.singularChainComplexMap (TopPair.ofSubsetMap
-      (TopCat.ofHom ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
-        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB)))
-      (mapsTo_restrictMapsTo_deformationSlice_compl_relativeConeSupportOf hIJ hJB K)) R) := by
-    rw [← TopPair.singularChainComplexMap_comp, hsq, TopPair.singularChainComplexMap_comp]
-    infer_instance
-  exact quasiIso_of_comp_left (TopPair.singularChainComplexMap
-    (TopPair.ofSubsetIso (X := TopCat.of _) (Y := TopCat.of _) h hh).hom R) _
+  exact (TopPair.quasiIso_singularChainComplexMap_iff_of_comp_eq R _ _ _ _ hsq.symm).1
+    (ImplicitAtlas.quasiIso_singularChainComplexMap_deformationSlice
+      (𝒜 := 𝒜.boundaryAtlas) R hIJ hJB hK)
 
 /-! ### The partial slice complex -/
 

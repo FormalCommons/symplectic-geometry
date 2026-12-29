@@ -84,6 +84,9 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
 * `TopPair.quasiIso_singularChainComplexMap_iff`: a map of pairs induces a quasi-isomorphism of
   relative singular chains exactly when it induces isomorphisms on relative homology in every
   degree.
+* `TopPair.quasiIso_singularChainComplexMap_iff_of_comp_eq`: in a commutative square of maps of
+  pairs whose two other sides are isomorphisms, one map induces a quasi-isomorphism of relative
+  singular chains exactly when the other does.
 * `TopPair.excisionMap_fst`: the ambient map of the excision map is the inclusion of `A`.
 * `TopPair.codRestrict_comp_ofSubset_map`: the corestriction of a map to `A`, followed by the
   embedding of the subspace of `(X, A)`, is the map.
@@ -351,6 +354,23 @@ in `R` if and only if it induces isomorphisms on relative singular homology in e
 theorem quasiIso_singularChainComplexMap_iff {P Q : TopPair.{w}} (f : P ⟶ Q) :
     QuasiIso (singularChainComplexMap f R) ↔ ∀ n, IsIso (TopPair.singularHomologyMap f R n) :=
   HomologicalComplex.quasiIso_iff_forall_isIso_homologyMap _
+
+/-- In a commutative square of maps of pairs whose sides `e` and `e'` are isomorphisms of pairs,
+the map `f` induces a quasi-isomorphism of relative singular chains with coefficients in `R` if
+and only if the opposite map `f'` does. -/
+theorem quasiIso_singularChainComplexMap_iff_of_comp_eq {P P' Q Q' : TopPair.{w}} (f : P ⟶ Q)
+    (f' : P' ⟶ Q') (e : P ≅ P') (e' : Q ≅ Q') (h : f ≫ e'.hom = e.hom ≫ f') :
+    QuasiIso (singularChainComplexMap f R) ↔ QuasiIso (singularChainComplexMap f' R) := by
+  let i : P.singularChainComplex R ≅ P'.singularChainComplex R :=
+    ⟨singularChainComplexMap e.hom R, singularChainComplexMap e.inv R,
+      by rw [← singularChainComplexMap_comp, e.hom_inv_id, singularChainComplexMap_id],
+      by rw [← singularChainComplexMap_comp, e.inv_hom_id, singularChainComplexMap_id]⟩
+  let i' : Q.singularChainComplex R ≅ Q'.singularChainComplex R :=
+    ⟨singularChainComplexMap e'.hom R, singularChainComplexMap e'.inv R,
+      by rw [← singularChainComplexMap_comp, e'.hom_inv_id, singularChainComplexMap_id],
+      by rw [← singularChainComplexMap_comp, e'.inv_hom_id, singularChainComplexMap_id]⟩
+  exact quasiIso_iff_of_arrow_mk_iso _ _ (Arrow.isoMk i i'
+    (by simp only [Arrow.mk_hom, i, i', ← singularChainComplexMap_comp, h]))
 
 section Fst
 
