@@ -5,9 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Topology
-import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.Choice
-import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OneVariable
+public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Function
+import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OMinimal
+import TauCeti.Geometry.RealAlgebraic.CAD.Existence
+import TauCeti.ModelTheory.OMinimal.CurveSelection
 
 /-!
 # The curve selection lemma
@@ -20,13 +21,10 @@ Ceti's sense, for the function `s ↦ γ (s 0)` of the line `Fin 1 → ℝ`.
 
 ## Proof
 
-The set of pairs `(t, y)` with `0 < t`, `y ∈ A` and `dist y x < t` is semialgebraic, and its
-fiber over every `t > 0` is nonempty since `x ∈ closure A`. Semialgebraic choice
-(`TauCeti.IsSemialgebraic.exists_isSemialgebraicOn_sumElim_mem`) gives a semialgebraic section
-`f`, which is continuous on some interval `(0, δ)`
-(`TauCeti.IsSemialgebraicOn.exists_pos_forall_Ioo_continuousAt`). Set `γ 0 = x` and
-`γ t = f ![t]` otherwise; then `dist (γ t) x < t` for `0 < t < δ`, so `γ` is continuous at `0`
-from the right.
+This is Tau Ceti's curve selection for o-minimal structures,
+`TauCeti.OMinimalStructure.exists_tendsto_of_mem_closure`, applied to the o-minimal structure of
+semialgebraic sets, after numbering the coordinates `σ`. Tau Ceti's curve is defined on `(0, ε)`
+and tends to `x` at `0⁺`; setting `γ 0 = x` extends it continuously to `[0, ε)`.
 
 ## References
 
@@ -37,24 +35,11 @@ from the right.
 
 public section
 
-open Set MvPolynomial
+open Filter Set Topology TauCeti.OMinimalStructure
 
 namespace TauCeti
 
 variable {σ : Type*}
-
-/-- The set of pairs `(t, y)`, written as points of `Fin 1 ⊕ σ → ℝ`, with `0 < t`, `y ∈ A` and
-`dist y x < t`, is semialgebraic when `A` is. -/
-private theorem isSemialgebraic_curveSelectionSet [Fintype σ] {A : Set (σ → ℝ)}
-    (hA : IsSemialgebraic A) (x : σ → ℝ) :
-    IsSemialgebraic {z : Fin 1 ⊕ σ → ℝ |
-      0 < z (.inl 0) ∧ z ∘ Sum.inr ∈ A ∧ dist (z ∘ Sum.inr) x < z (.inl 0)} := by
-  have h := ((isSemialgebraic_eval_pos (X (.inl 0) : MvPolynomial (Fin 1 ⊕ σ) ℝ)).inter
-    (hA.preimage_comp Sum.inr)).inter
-    (isSemialgebraic_setOf_dist_eval_lt (fun i ↦ X (.inr i)) (fun i ↦ C (x i)) (X (.inl 0)))
-  convert h using 1
-  ext z
-  simp [and_assoc, Function.comp_def]
 
 /-- **Curve selection**: a point `x` in the closure of a semialgebraic set `A ⊆ σ → ℝ` is the
 starting point of a curve `γ`, continuous on `[0, ε)` for some `ε > 0`, which lies in `A` on
@@ -63,43 +48,37 @@ theorem IsSemialgebraic.exists_curve_of_mem_closure [Finite σ] {A : Set (σ →
     (hA : IsSemialgebraic A) {x : σ → ℝ} (hx : x ∈ _root_.closure A) :
     ∃ ε > 0, ∃ γ : ℝ → σ → ℝ, γ 0 = x ∧ ContinuousOn γ (Ico 0 ε) ∧ (∀ t ∈ Ioo 0 ε, γ t ∈ A) ∧
       IsSemialgebraicOn (fun s : Fin 1 → ℝ ↦ γ (s 0)) {s | s 0 ∈ Ioo 0 ε} := by
-  have := Fintype.ofFinite σ
-  obtain ⟨f, hf, hfS⟩ :=
-    (isSemialgebraic_curveSelectionSet hA x).exists_isSemialgebraicOn_sumElim_mem
-  -- Every parameter `![t]` with `t > 0` has a nonempty fiber.
-  have hD {t : ℝ} (ht : 0 < t) :
-      ![t] ∈ {s : Fin 1 → ℝ | ∃ y, Sum.elim s y ∈ {z : Fin 1 ⊕ σ → ℝ |
-        0 < z (.inl 0) ∧ z ∘ Sum.inr ∈ A ∧ dist (z ∘ Sum.inr) x < z (.inl 0)}} := by
-    obtain ⟨y, hyA, hy⟩ := Metric.mem_closure_iff.1 hx t ht
-    exact ⟨y, by simpa [dist_comm] using ⟨ht, hyA, hy⟩⟩
-  have hf_mem {t : ℝ} (ht : 0 < t) : f ![t] ∈ A ∧ dist (f ![t]) x < t := by
-    simpa [ht] using hfS _ (hD ht)
-  obtain ⟨δ, hδ, hcont⟩ := hf.exists_pos_forall_Ioo_continuousAt one_pos fun t ht ↦ hD ht.1
-  set γ : ℝ → σ → ℝ := Function.update (fun t ↦ f ![t]) 0 x
-  have hγ0 : γ 0 = x := Function.update_self ..
-  have hγ {t : ℝ} (ht : t ≠ 0) : γ t = f ![t] := Function.update_of_ne ht _ _
-  refine ⟨δ, hδ, γ, hγ0, ?_, fun t ht ↦ hγ ht.1.ne' ▸ (hf_mem ht.1).1, ?_⟩
-  · intro t ht
-    rcases ht.1.eq_or_lt with rfl | ht₀
-    · -- At `0`, `dist (γ s) x < s` for `0 < s < δ`.
-      refine Metric.continuousWithinAt_iff.2 fun ε hε ↦ ⟨ε, hε, fun {s} hs hsε ↦ ?_⟩
-      rcases hs.1.eq_or_lt with rfl | hs₀
-      · simpa using hε
-      rw [hγ hs₀.ne', hγ0]
-      rw [Real.dist_0_eq_abs, abs_of_pos hs₀] at hsε
-      exact (hf_mem hs₀).2.trans hsε
-    · have hc : ContinuousAt (f ∘ fun t : ℝ ↦ ![t]) t :=
-        ContinuousAt.comp (g := f) (hcont t ⟨ht₀, ht.2⟩) (by fun_prop)
+  -- Number the coordinates, and select a curve in `Fin n → ℝ`.
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin σ
+  set A' : Set (Fin n → ℝ) := (fun y ↦ y ∘ e) ⁻¹' A
+  have hx' : x ∘ e.symm ∈ _root_.closure A' :=
+    map_mem_closure (f := fun y : σ → ℝ ↦ y ∘ e.symm)
+      (continuous_pi fun i ↦ continuous_apply (e.symm i)) hx
+      fun y hy ↦ by simpa [A', Function.comp_assoc] using hy
+  obtain ⟨ε, hε, γ', hγ'd, hγ'c, hγ'A, hγ'x⟩ := exists_tendsto_of_mem_closure
+    (definable_semialgebraic_setOf_eq_add ℝ)
+    (definable_semialgebraic_iff.2 (hA.preimage_comp e) : (semialgebraic ℝ).Definable n A') hx'
+  have hΦ : Continuous fun y : Fin n → ℝ ↦ y ∘ e := continuous_pi fun i ↦ continuous_apply (e i)
+  set γ : ℝ → σ → ℝ := Function.update (fun t ↦ γ' t ∘ e) 0 x
+  have hγ {t : ℝ} (ht : t ≠ 0) : γ t = γ' t ∘ e := Function.update_of_ne ht _ _
+  refine ⟨ε, hε, γ, Function.update_self .., fun t ht ↦ ?_, fun t ht ↦ ?_, ?_⟩
+  · rcases ht.1.eq_or_lt with rfl | ht₀
+    · -- At `0`, the curve tends to `x` from the right.
+      refine continuousWithinAt_update_same.2 ?_
+      have h := (hΦ.tendsto _).comp hγ'x
+      rw [show (x ∘ e.symm) ∘ e = x by ext; simp] at h
+      refine h.mono_left (nhdsWithin_mono _ fun s hs ↦ ?_)
+      exact lt_of_le_of_ne hs.1.1 (Ne.symm hs.2)
+    · have hc : ContinuousAt (fun t ↦ γ' t ∘ e) t :=
+        hΦ.continuousAt.comp ((hγ'c t ⟨ht₀, ht.2⟩).continuousAt (Ioo_mem_nhds ht₀ ht.2))
       refine (hc.congr ?_).continuousWithinAt
       filter_upwards [lt_mem_nhds ht₀] with s hs
       exact (hγ hs.ne').symm
-  · have hI : IsSemialgebraic {s : Fin 1 → ℝ | s 0 ∈ Ioo 0 δ} := by
-      have h : {s : Fin 1 → ℝ | s 0 ∈ Ioo 0 δ} =
-          {s | eval s (C 0) < eval s (X 0)} ∩ {s | eval s (X 0) < eval s (C δ)} := by
-        ext s; simp
-      exact h ▸ (isSemialgebraic_eval_lt _ _).inter (isSemialgebraic_eval_lt _ _)
-    refine (hf.mono hI fun s hs ↦ FinVec.etaExpand_eq s ▸ hD hs.1).congr fun s hs ↦ ?_
-    rw [hγ hs.1.ne', show ![s 0] = s from FinVec.etaExpand_eq s]
+  · rw [hγ ht.1.ne']
+    exact hγ'A ht
+  · refine ((isSemialgebraicOn_comp_equiv_iff e).2
+      (definableMapOn_semialgebraic_iff.1 hγ'd)).congr fun s hs ↦ ?_
+    exact (hγ hs.1.ne').symm
 
 end TauCeti
 
