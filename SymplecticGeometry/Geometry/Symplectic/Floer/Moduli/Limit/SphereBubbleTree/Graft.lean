@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComp
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeGraft
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 
 /-!
 # The tree of spheres of one sphere component's limit, with its trees at the bubbling points
@@ -71,7 +70,9 @@ be stable.
   of levels, none of them the root, so the levels of all of them map injectively into those of
   the tree: `SymplecticGeometry.Floer.BubbleLevelTree.injective_sumElim_sigma` and
   `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sumElim_sigma`
-  (`BubbleTreeCurve.lean`); `IsBubbleLevelTreeOf.sum_eq` uses the first.
+  (`BubbleTreeCurve.lean`), since the points at which they are grafted are distinct
+  (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.injective_sumElim_bubblingZ`,
+  `Limit.lean`); `IsBubbleLevelTreeOf.sum_eq` uses the first.
 
 ## References
 
@@ -97,24 +98,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {e : M → F} {δ η : ℝ} {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)}
   {v : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
   {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
-
-/-- The points of the grafts are distinct: a point `z` with `|z| < r` of the affine chart differs
-from the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹` of the chart at `∞`
-(`OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`), and both coordinate maps are
-injective. -/
-private theorem injective_sumElim_inv {s t : Finset (ℝ × ℝ)} {r : ℝ}
-    (hs : ∀ z ∈ s, ‖equivRealProdCLM.symm z‖ < r) (ht : ∀ z ∈ t, ‖equivRealProdCLM.symm z‖ < r⁻¹)
-    (ht0 : ∀ z ∈ t, equivRealProdCLM.symm z ≠ 0) :
-    (Sum.elim (fun z : s ↦ z.val)
-      fun z : t ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹).Injective := by
-  refine Function.Injective.sumElim Subtype.val_injective
-    (fun z z' h ↦ Subtype.ext (equivRealProdCLM.symm.injective ?_)) fun z z' h ↦
-      OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt (hs z z.property).le
-        (ht z' z'.property) ?_
-  · simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_inj] using
-      congrArg equivRealProdCLM.symm h
-  · rw [OnePoint.invChart_symm_of_ne_zero (ht0 z' z'.property), OnePoint.coe_eq_coe, h,
-      ContinuousLinearEquiv.symm_apply_apply]
 
 /-- **A tree of spheres of `L` at a bubbling point, with its embedding.** Let `S` be a tree of
 spheres at a point `z` of one chart of the `SphereBubbleTreeLimit` `L`, read through
@@ -277,10 +260,7 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
   -- The points of the grafts, in the affine chart, and the trees grafted there.
   let pt : A ⊕ B → ℝ × ℝ :=
     Sum.elim (fun z ↦ z.val) fun z ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹
-  have hpt : pt.Injective := injective_sumElim_inv
-    (fun _ ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ)
-    (fun _ ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ)
-    fun z hz ↦ hB0 ⟨z, hz⟩
+  have hpt : pt.Injective := L.injective_sumElim_bubblingZ hL
   let S : (k : A ⊕ B) → BubbleLevelTree (pt k) := fun k ↦
     match k with
     | .inl z => (SA z).toBubbleLevelTree.recenter _
@@ -406,10 +386,8 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
   -- The roots of the trees hang from the root of `T` at distinct points.
   have hinj : Function.Injective fun k ↦ f k (S k).root := by
     have h := T.injective_sumElim_sigma (fun z ↦ (fA z).injective) (fun z ↦ (fB z).injective)
-      (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq) hrA hrB Subtype.val_injective
-      Subtype.val_injective (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
-      (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
-      (fun z ↦ equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property) hwA hwB
+      (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq) hrA hrB
+      (L.injective_sumElim_bubblingZ hL) hwA hwB
     rintro (z | z) (z' | z') hzz
     · cases (h (a₁ := .inl ⟨z, _⟩) (a₂ := .inl ⟨z', _⟩) hzz); rfl
     · cases h (a₁ := .inl ⟨z, _⟩) (a₂ := .inr ⟨z', _⟩) hzz
