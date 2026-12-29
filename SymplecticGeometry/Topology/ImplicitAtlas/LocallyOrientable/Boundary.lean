@@ -14,6 +14,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Orie
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Twist
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.TransportPow
+import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantGerm
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Stalk
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.GroupTheory.OrderOfElement.Cauchy
@@ -56,7 +57,9 @@ Tau Ceti's predicate for the boundary atlas `𝒜.boundaryAtlas`.
 * `IsLocallyOrientable.stalkAction_regZeroSetOrientationEquivariantStructure`, in the same
   namespace: the same fact for the equivariant sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular
   zero set `Z_I` (`regZeroSetOrientationEquivariantStructure`), whose stalks each stabilizer
-  fixes, through `SymplecticGeometry.EquivariantStructure.twist_stalkAction_eq_id_iff`.
+  fixes, through `stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff`, which reads
+  the action of a stabilizer on such a stalk as `φ ↦ σ_g ∘ φ ∘ τ(g⁻¹)` with
+  `SymplecticGeometry.EquivariantStructure.twist_stalkAction_eq_id_iff`.
 * `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_iff_stalk`: over a nontrivial
   commutative ring `k` in which the orders of the groups `Γ_α` are units, the predicate is
   equivalent to that triviality of the stabilizer action, Pardon's condition. The converse uses
@@ -64,6 +67,14 @@ Tau Ceti's predicate for the boundary atlas `𝒜.boundaryAtlas`.
   orientation twist is a sign) and
   `TauCeti.ImplicitAtlas.orientationTransport_eq_id_of_isUnit_orderOf` (an orientation transport
   that is trivial over `k` is trivial, when the order of the group element is a unit of `k`).
+* `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_iff_stalkAction`: under the same
+  hypotheses on `k`, the predicate holds exactly when every stabilizer acts by the identity on
+  the stalks of the equivariant sheaf `regZeroSetOrientationEquivariantStructure`.
+* `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section`: under the same
+  hypotheses on `k`, an atlas is locally orientable if each of these sheaves has a
+  `Γ_I`-invariant section over `Z_I` whose germs span the stalks. Pardon obtains local
+  orientability in this way, in the proof of Theorem 9.2.10, from the orientations of
+  Proposition 9.2.6 (iii).
 * `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_forall_eq_one` and
   `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_subsingleton`: an atlas whose
   stabilizers at regular zeros are trivial, in particular one with trivial isotropy groups, is
@@ -72,7 +83,8 @@ Tau Ceti's predicate for the boundary atlas `𝒜.boundaryAtlas`.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 4.1.1 and 4.1.2, and §A.6.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 4.1.1 and 4.1.2, §A.6, Proposition 9.2.6
+  and Theorem 9.2.10.
 -/
 
 public section
@@ -373,6 +385,57 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 
 namespace ImplicitAtlasWithBoundary
 
+/-- **The stabilizer action on the stalks of `o_(X_I^reg) ⊗ o_(E_I)^∨`.** Let `g ∈ Γ_I` fix a
+point `z` of the regular zero set `Z_I`. Then `g` acts by the identity on the stalk at `z` of the
+equivariant sheaf `regZeroSetOrientationEquivariantStructure 𝒜 k I` if and only if every
+`k`-linear map `φ` from the orientation line `k ⊗ o_(E_I)` to the stalk at `z` of the
+orientation sheaf of `X_I^reg` satisfies `σ_g ∘ φ ∘ τ(g⁻¹) = φ`, where `σ_g` is the endomorphism
+`regLocusStalkMap k z g _` of that stalk induced by `g` and `τ` the action of `Γ_I` on the
+orientation line. This holds for every atlas with boundary, over every commutative ring `k`. -/
+theorem stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff (k : Type w) [CommRing k]
+    {I : Finset A} {g : (α : I) → Γ α} {z : TopCat.of (𝒜.regZeroSet I)}
+    (hg : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
+      (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g z = z) :
+    (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction hg = 𝟙 _ ↔
+      ∀ φ : letI := 𝒜.regLocusChartedSpace I
+          k ⊗[ℤ] orientationModule ((α : I) → E α) →ₗ[k]
+            (orientationSheaf k (𝒜.regLocus I)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk z.val,
+        letI := 𝒜.regLocusChartedSpace I
+        (𝒜.regLocusStalkMap k z.val g (𝒜.regLocusAct_apply_eq_self_iff.1
+            ((TopCat.restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) _
+              (𝒜.mapsTo_regLocusAct_regZeroSet I) g z).symm.trans
+              (congrArg Subtype.val hg)))).hom ∘ₗ φ ∘ₗ
+          ((Representation.externalPi fun α : I ↦ ρ α).orientation).baseChange k g⁻¹ = φ := by
+  let := 𝒜.regLocusChartedSpace I
+  have hr := EquivariantStructure.stalkPullbackIso_hom_comp_restrict_stalkAction
+    (𝒜.regLocusOrientationSheafEquivariantStructure k I) (𝒜.regZeroSet I)
+    (𝒜.mapsTo_regLocusAct_regZeroSet I) hg
+  rw [← Iso.eq_inv_comp, stalkAction_regLocusOrientationSheafEquivariantStructure] at hr
+  rw [regZeroSetOrientationEquivariantStructure_def]
+  refine (EquivariantStructure.twist_stalkAction_eq_id_iff _ _ hg).trans ?_
+  set P := TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+    (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) z
+  -- the maps to the stalk of the restricted sheaf are those to the stalk upstairs, through `P`;
+  -- the closing terms see the base point `subtypeVal z` of `P` as `z.val`, which `rw` cannot
+  refine ⟨fun H φ ↦ ?_, fun H φ ↦ ?_⟩
+  · have h := H ((ModuleCat.ofHom φ : ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)) ⟶
+      ModuleCat.of k ((orientationSheaf k (𝒜.regLocus I)
+        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)) z))) ≫ P.hom)
+    rw [hr, Category.assoc, Iso.hom_inv_id_assoc, ← Category.assoc, ← Category.assoc,
+      cancel_mono] at h
+    have h' := congrArg ModuleCat.Hom.hom h
+    rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at h'
+    exact h'
+  · have h := H (φ ≫ P.inv).hom
+    rw [hr, ← cancel_mono P.inv]
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    refine ModuleCat.hom_ext (Eq.trans ?_ h)
+    rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom]
+    rfl
+
 /-- **Stabilizers fix the stalks of `o_(X_I^reg) ⊗ o_(E_I)^∨`.** In a locally
 orientable atlas with boundary, an element `g ∈ Γ_I` that fixes a point `z` of the regular zero
 set `Z_I` acts by the identity on the stalk at `z` of the equivariant sheaf
@@ -382,19 +445,56 @@ theorem IsLocallyOrientable.stalkAction_regZeroSetOrientationEquivariantStructur
     {z : TopCat.of (𝒜.regZeroSet I)}
     (hg : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
       (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g z = z) :
-    (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction hg = 𝟙 _ := by
-  let := 𝒜.regLocusChartedSpace I
-  rw [regZeroSetOrientationEquivariantStructure_def]
-  refine (EquivariantStructure.twist_stalkAction_eq_id_iff _ _ hg).2 fun φ ↦ ?_
-  have hr := EquivariantStructure.stalkPullbackIso_hom_comp_restrict_stalkAction
-    (𝒜.regLocusOrientationSheafEquivariantStructure k I) (𝒜.regZeroSet I)
-    (𝒜.mapsTo_regLocusAct_regZeroSet I) hg
-  rw [← Iso.eq_inv_comp] at hr
-  rw [hr, stalkAction_regLocusOrientationSheafEquivariantStructure, ← Category.assoc φ,
-    ← Category.assoc, ← Category.assoc, ← Iso.eq_comp_inv, Category.assoc]
-  refine ModuleCat.hom_ext ?_
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, LinearMap.comp_assoc]
-  exact h.stalkMap_comp_baseChange_orientation_eq k z.val (𝒜.mem_regZeroSet.1 z.property) g _ _
+    (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction hg = 𝟙 _ :=
+  (stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff k hg).2
+    (h.stalkMap_comp_baseChange_orientation_eq k z.val (𝒜.mem_regZeroSet.1 z.property) g _)
+
+/-- **Local orientability is the triviality of the stabilizers on the stalks of
+`o_(X_I^reg) ⊗ o_(E_I)^∨`.** Let `k` be a nontrivial commutative ring in which the orders of the
+groups `Γ_α` are units. An atlas with boundary is locally orientable if and only if, for every
+`I`, every element `g ∈ Γ_I` that fixes a point `z` of the regular zero set `Z_I` acts by the
+identity on the stalk at `z` of the equivariant sheaf
+`regZeroSetOrientationEquivariantStructure 𝒜 k I`. This is `isLocallyOrientable_iff_stalk` read
+on that sheaf, through `stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff`. -/
+theorem isLocallyOrientable_iff_stalkAction (k : Type w) [CommRing k] [Nontrivial k]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) :
+    𝒜.IsLocallyOrientable ↔
+      ∀ (I : Finset A) (g : (α : I) → Γ α) (z : TopCat.of (𝒜.regZeroSet I))
+        (hg : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
+          (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g z = z),
+        (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction hg = 𝟙 _ := by
+  refine ⟨fun h I g z hg ↦ h.stalkAction_regZeroSetOrientationEquivariantStructure k hg,
+    fun H ↦ (isLocallyOrientable_iff_stalk k hΓ).2 fun I x hx₀ g hg ↦ ?_⟩
+  have hgz : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
+      (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g ⟨x, 𝒜.mem_regZeroSet.2 hx₀⟩ =
+        ⟨x, 𝒜.mem_regZeroSet.2 hx₀⟩ :=
+    Subtype.ext (Subtype.ext (by rw [TopCat.restrictAction_apply_coe,
+      ImplicitAtlas.Core.coe_regLocusAct_apply]; exact hg))
+  exact (stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff k hgz).1 (H I g _ hgz)
+
+/-- **Local orientability from invariant generating sections.** Let `k` be a nontrivial
+commutative ring in which the orders of the groups `Γ_α` are units. Suppose that for every `I`
+the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` of `regZeroSetOrientationEquivariantStructure 𝒜 k I` has a
+section `s I` over the whole regular zero set `Z_I` (the preimage of the regular footprint `V_I`
+under `regZeroSetFootprint I`) that is invariant under `Γ_I` and whose germ at every point of
+`Z_I` spans the stalk there. Then the atlas is locally orientable: a stabilizer of a point fixes
+the germ of `s I` there, which spans the stalk, so it acts by the identity on the stalk
+(`EquivariantStructure.stalkAction_eq_id_of_span_germ_eq_top`), and
+`isLocallyOrientable_iff_stalkAction` applies. -/
+theorem isLocallyOrientable_of_invariant_section (k : Type w) [CommRing k] [Nontrivial k]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
+    (s : ∀ I : Finset A, (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+      (TopCat.ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤)
+    (hs : ∀ (I : Finset A) (z : TopCat.of (𝒜.regZeroSet I)),
+      (k ∙ TopCat.Presheaf.germ (TopCat.Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj (𝒜.regZeroSetOrientationSheaf k I)))
+          ((TopologicalSpace.Opens.map (TopCat.ofHom (𝒜.regZeroSetFootprint I))).obj ⊤) z trivial
+          (s I)) = ⊤) :
+    𝒜.IsLocallyOrientable :=
+  (isLocallyOrientable_iff_stalkAction k hΓ).2 fun I _ z hg ↦
+    (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction_eq_id_of_span_germ_eq_top
+      (TopCat.ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) (V := ⊤) hg
+      trivial (s I).property (hs I z)
 
 end ImplicitAtlasWithBoundary
 
