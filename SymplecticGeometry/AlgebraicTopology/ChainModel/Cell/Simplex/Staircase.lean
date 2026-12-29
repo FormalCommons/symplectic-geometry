@@ -336,6 +336,16 @@ theorem staircaseFace_last (k : ℕ) (x : simplex.{u} k) :
   rw [staircaseFace_def, hg, simplexProdIntervalMap_const_apply]
   rfl
 
+/-- Over standard simplices of equal dimensions `m = d`, the `b`-th and the `b'`-th faces between
+the staircase simplices, for `b` and `b'` of equal values, have the same second component at
+points that correspond under the cast `eqToHom`. -/
+theorem snd_staircaseFace_eqToHom_apply {m d : ℕ} (h : m = d) (b : Fin (d + 2))
+    (b' : Fin (m + 2)) (hb : (b : ℕ) = b') (x : simplex.{u} m) :
+    (staircaseFace d b (eqToHom (congrArg simplex.{u} h) x)).2 = (staircaseFace m b' x).2 := by
+  subst h
+  obtain rfl := Fin.ext hb
+  rw [eqToHom_refl, id_apply]
+
 /-- The face of the `j`-th staircase simplex of the prism over the standard `k`-simplex opposite
 to its vertex `j` is the `j`-th face between the staircase simplices. -/
 theorem singularFace_staircaseSimplex_simplexFacet_castSucc_self {k : ℕ} (j : Fin (k + 1))

@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.TangentCone.Diffeomorph
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.MapQ
 import TauCeti.Dynamics.Flow.Diffeomorph
+import TauCeti.Dynamics.Flow.MFDeriv
 import TauCeti.Geometry.Manifold.TangentCone.Diffeomorph
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.LinearAlgebra.Dimension.RankNullity
@@ -244,9 +245,8 @@ theorem spanMTangentConeAtEquiv_add_apply {n : WithTop ℕ∞} (hΦd : ∀ t, Co
     (v : Submodule.span ℝ (mtangentConeAt I S y)) :
     (spanMTangentConeAtEquiv hΦd hn hS (s + t) y v : E) =
       spanMTangentConeAtEquiv hΦd hn hS s (Φ t y) (spanMTangentConeAtEquiv hΦd hn hS t y v) := by
-  have h : Φ (s + t) = Φ s ∘ Φ t := funext (Φ.map_add s t)
   rw [spanMTangentConeAtEquiv_apply, spanMTangentConeAtEquiv_apply,
-    spanMTangentConeAtEquiv_apply, h, mfderiv_comp y ((hΦd s).mdifferentiableAt hn)
+    spanMTangentConeAtEquiv_apply, Flow.mfderiv_add ((hΦd s).mdifferentiableAt hn)
       ((hΦd t).mdifferentiableAt hn)]
   -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`.
   rfl
@@ -345,8 +345,9 @@ theorem mfderivQuotientEquiv_add (hΦd : ∀ t, ContMDiff I I n (Φ t)) (hn : n 
   | H v =>
     refine Eq.trans ?_ (LinearEquiv.trans_apply _).symm
     rw [mfderivQuotientEquiv_mk, mfderivQuotientEquiv_mk, mfderivQuotientEquiv_mk,
-      show Φ (s + t) = Φ s ∘ Φ t from funext (Φ.map_add s t),
-      mfderiv_comp_apply y ((hΦd s).mdifferentiableAt hn) ((hΦd t).mdifferentiableAt hn)]
+      Flow.mfderiv_add ((hΦd s).mdifferentiableAt hn) ((hΦd t).mdifferentiableAt hn)]
+    -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`.
+    rfl
 
 end Quotient
 
