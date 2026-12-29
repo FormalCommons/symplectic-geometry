@@ -137,8 +137,8 @@ lemma flagFlipBicomplexMappingConeIso_hom_naturality
   -- which `Functor.map_comp` sees only up to unfolding.
   erw [Functor.map_comp, Functor.map_comp] at h
   rw [flagFlipBicomplexMappingConeIso_hom, flagFlipBicomplexMappingConeIso_hom]
-  exact ((reassoc_of% h) _).trans ((_ ≫= mappingCone.map_map_comp_mapHomologicalComplexIso_hom
-    _ _ _ _ _ _).trans (Category.assoc _ _ _).symm)
+  exact ((reassoc_of% h) _).trans ((_ ≫= mappingCone.mapHomologicalComplexIso_hom_map
+    _ _ _ _ _).trans (Category.assoc _ _ _).symm)
 
 end Bicomplex
 

@@ -13,6 +13,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.CellComparis
 public import SymplecticGeometry.CategoryTheory.Limits.Types.ColimitTypeFiltered
 import Mathlib.CategoryTheory.Limits.Types.CardinalFiltered
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Restrict
+import TauCeti.CategoryTheory.Functor.OfSequence
 
 /-!
 # Filtered colimits of MF-sets
@@ -49,7 +50,10 @@ for filtered colimits of types, `CategoryTheory.Functor.ιColimitType_injective_
 (in `SymplecticGeometry.CategoryTheory.Limits.Types.ColimitTypeFiltered`). In
 particular, each term of a sequence of morphisms injective on indices has a morphism injective on
 indices into the colimit of the sequence
-(`SymplecticGeometry.MFSet.ofSequenceι_map_injective`). The diagram of the sequence,
+(`SymplecticGeometry.MFSet.ofSequenceι_map_injective`), since the morphisms of the diagram of the
+sequence are composites of those of the sequence
+(`SymplecticGeometry.MFSet.ofSequence_map_injective`, from Tau Ceti's
+`CategoryTheory.MorphismProperty.ofSequence_map_mem`). The diagram of the sequence,
 `SymplecticGeometry.MFSet.sequenceDiagram`, is indexed by `ULift ℕ`, so that it is a diagram of
 MF-sets in every universe. The morphism from its term `Y n` to the colimit is
 `SymplecticGeometry.MFSet.ofSequenceι`, whose source is `Y n` itself rather than the term of the
@@ -595,17 +599,13 @@ variable {Y : ℕ → MFSet.{u}} (f : ∀ n, Y n ⟶ Y (n + 1))
 morphism is injective on indices. -/
 theorem ofSequence_map_injective (hf : ∀ n, Function.Injective (f n).map) {m n : ℕ}
     (g : m ⟶ n) : Function.Injective ((Functor.ofSequence f).map g).map := by
-  rw [Subsingleton.elim g (homOfLE (leOfHom g))]
-  induction n, leOfHom g using Nat.le_induction with
-  | base =>
-    rw [Subsingleton.elim (homOfLE _) (𝟙 m), CategoryTheory.Functor.map_id]
-    exact fun a b h => by rwa [id_map, id_map] at h
-  | succ n hmn ih =>
-    rw [← homOfLE_comp hmn (Nat.le_add_right n 1), CategoryTheory.Functor.map_comp,
-      Functor.ofSequence_map_homOfLE_succ]
-    intro a b h
-    rw [comp_map, comp_map] at h
-    exact ih (homOfLE hmn) (hf n h)
+  let W : MorphismProperty MFSet.{u} := fun _ _ g ↦ Function.Injective g.map
+  have : W.IsMultiplicative :=
+    { id_mem := fun _ a b h ↦ by rwa [id_map, id_map] at h
+      comp_mem := fun _ _ hf hg a b h ↦ by
+        rw [comp_map, comp_map] at h
+        exact hf (hg h) }
+  exact W.ofSequence_map_mem hf g
 
 /-- The diagram indexed by `ULift ℕ` of a sequence of morphisms `f n : Y n ⟶ Y (n + 1)` of
 MF-sets. Indexing by `ULift ℕ` makes it a diagram over a category in the universe of the MF-sets,

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.GroupTheory.FinitelyPresentedGroup
 import Mathlib.Data.Set.Finite.Lemmas
+import TauCeti.Data.Fin.Sum
 import TauCeti.GroupTheory.Presentation.Tietze
 
 /-!
@@ -46,8 +47,7 @@ theorem exists_one_le_mulEquiv_presentedGroup (G : Type*) [Group G] [IsFinitelyP
   obtain ⟨n, s, hs, ⟨φ⟩⟩ := exists_mulEquiv_presentedGroup (G := G)
   -- adjoin one generator, with the trivial word as its defining word
   let ψ := PresentedGroup.adjoinGenerators (fun _ : Unit ↦ (1 : FreeGroup (Fin n))) s
-  let e : Fin n ⊕ Unit ≃ Fin (n + 1) :=
-    (Equiv.sumCongr (Equiv.refl _) finOneEquiv.symm).trans finSumFinEquiv
+  let e : Fin n ⊕ Unit ≃ Fin (n + 1) := TauCeti.finSumUnitEquiv n
   set t := FreeGroup.freeGroupCongr e ''
     (Set.range (fun b : Unit ↦ FreeGroup.of (Sum.inr b) *
       (FreeGroup.map Sum.inl (1 : FreeGroup (Fin n)))⁻¹) ∪ FreeGroup.map Sum.inl '' s)

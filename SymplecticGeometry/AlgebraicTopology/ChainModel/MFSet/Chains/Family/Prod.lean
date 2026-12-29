@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.FaceCoeff.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Prod
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
 public import SymplecticGeometry.Algebra.Homology.Monoidal.TensorDesc
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
@@ -70,6 +72,17 @@ Ceti's `cubicalCrossProduct`
 (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`) commutes with the
 differentials.
 
+The cross product over `ℤ` is natural in morphisms of MF-sets
+(`SymplecticGeometry.MFSet.Family.Pairing.intChainsPushforward_comp_intChainsCross`): for
+morphisms of families `φ` over `f`, `φ'` over `f'` and `ψ` over `MFSet.prodMap f f'` such that
+`ψ` sends the product under `P` of two generators to the product under `P₁` of their images, the
+map of chains of `ψ` after the cross product under `P` is the cross product under `P₁` after the
+maps of chains of `φ` and `φ'`. The isomorphism of cells of `MFSet.prodMap f f'` is the product
+of those of `f` and `f'`, so the transport of a product orientation along it is the product of
+the transports (`PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`). The cross products of
+chains of MF-sets on spaces, of equivariant chains of circle MF-sets, and of equivariant chains
+with chains of an MF-set get their naturality in morphisms from this lemma.
+
 The naturality of the cross product over `R`, in maps between two pairings, follows from
 naturality over `ℤ` in the same way for every pairing: base change to `R` sends a square of
 `ℤ`-linear maps commuting with the cross products over `ℤ` to a square commuting with those over
@@ -120,6 +133,8 @@ products in each pair of degrees give the square of the morphisms of complexes b
 * `SymplecticGeometry.MFSet.Family.Pairing.ιTensorObj_chainsProd_f`,
   `SymplecticGeometry.MFSet.Family.Pairing.chainsProd_f_ιTensorObj_chainsLof_tmul`: the morphism of
   complexes over `R` on the summand of degrees `(p, q)`, and on two generators.
+* `SymplecticGeometry.MFSet.Family.Pairing.intChainsPushforward_comp_intChainsCross`: naturality
+  of the cross product over `ℤ` in morphisms of MF-sets.
 * `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`: naturality of the cross
   product over `R`, from that over `ℤ`, in maps between two pairings.
 
@@ -536,6 +551,45 @@ theorem intDifferential_comp_intChainsCross_zero_right {p n : ℕ} (h : p + 1 + 
     g'.finsum_codimOne_eq_zero, smul_zero, add_zero]
 
 end Int
+
+/-! ### Naturality of the cross product over `ℤ` in morphisms of MF-sets -/
+
+section Pushforward
+
+variable {Z Z' : MFSet.{u}} {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'}
+  {G : Family.{u, w} (Y.prod Y')} (P : F.Pairing F' G) {F₁ : Family.{u, v₁} Z}
+  {F₁' : Family.{u, v₁'} Z'} {G₁ : Family.{u, w₁} (Z.prod Z')} (P₁ : F₁.Pairing F₁' G₁)
+  {f : Y ⟶ Z} {f' : Y' ⟶ Z'}
+
+/-- **Naturality of the cross product over `ℤ` in morphisms of MF-sets**: let `φ`, `φ'` and `ψ` be
+morphisms of families over `f`, over `f'` and over `MFSet.prodMap f f'`. If the image under `ψ` of
+the product under `P` of generators `g` of degree `p` and `g'` of degree `q` is the product under
+`P₁` of their images under `φ` and `φ'`, then the cross product under `P` followed by the map of
+chains induced by `ψ` is the cross product under `P₁` of the images under the maps of chains
+induced by `φ` and `φ'`. The orientations need no hypothesis: the isomorphism of cells of
+`MFSet.prodMap f f'` is the product of those of `f` and `f'`, and the transport of orientations
+along it sends a product orientation to the product of the transports
+(`PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`). -/
+theorem intChainsPushforward_comp_intChainsCross (φ : F.HomOver f F₁) (φ' : F'.HomOver f' F₁')
+    (ψ : G.HomOver (prodMap f f') G₁) (p q n : ℕ) (h : p + q = n)
+    (hψ : ∀ (g : F.Generator p) (g' : F'.Generator q),
+      (P.prod g g').pushforward ψ = P₁.prod (g.pushforward φ) (g'.pushforward φ')) :
+    intChainsPushforward ψ n ∘ₗ P.intChainsCross p q n h =
+      P₁.intChainsCross p q n h ∘ₗ
+        TensorProduct.map (intChainsPushforward φ p) (intChainsPushforward φ' q) := by
+  refine intChains_tensor_hom_ext fun g z g' w => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, intChainsCross_tmul,
+    intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof, intChainsCross_tmul]
+  -- `rw` cannot reach the left side, whose orientation lies in the module of the product cell only
+  -- up to unfolding; the generators of the two sides agree by `hψ`.
+  exact (intChainsPushforward_intChainsLof _ _ _).trans <|
+    intChainsLof_congr (congrArg (Generator.cast h) (hψ g g'))
+      (heq_of_eq ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
+        (prodMap_iso f f' (g.idx, g'.idx)) _ (OrderIso.map_top _)) _).trans
+        (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
+          (OrderIso.map_top _) z w)))
+
+end Pushforward
 
 /-! ### The cross product as a morphism of complexes over `ℤ`
 

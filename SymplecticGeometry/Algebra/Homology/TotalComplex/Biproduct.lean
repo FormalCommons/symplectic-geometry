@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.TotalComplex
-import SymplecticGeometry.CategoryTheory.Preadditive.AdditiveFunctor
+import TauCeti.CategoryTheory.Preadditive.IdentityDecomposition
 
 /-!
 # Total complexes of double complexes with biproduct columns
@@ -20,7 +20,8 @@ biproduct `⨁ F i` of complexes, each such piece is in turn the biproduct of th
 `HomologicalComplex₂.total.hom_ext_of_iso_biproduct`: morphisms out of `(K.total c₁₂).X n` agree
 when they agree on each `(biproduct.ι (F i) s).f j ≫ (e i).inv.f j ≫ K.ιTotal c₁₂ i j n h`, where
 `e i : K.X i ≅ ⨁ F i`. The proof combines `HomologicalComplex₂.total.hom_ext` with
-`CategoryTheory.Functor.map_biproduct_hom_ext`, applied to the evaluation functor in degree `j`.
+Tau Ceti's `CategoryTheory.Functor.hom_ext_of_sum_comp_eq_id`, applied to the evaluation functor in
+degree `j` and to the decomposition `biproduct.total` of the identity of `⨁ F i`.
 
 The matching constructor is `HomologicalComplex₂.totalDescOfIsoBiproduct`: morphisms
 `(F i s).X j ⟶ A`, one for each summand in each degree `j` with `c₁.π c₂ c₁₂ (i, j) = n`, give a
@@ -52,7 +53,8 @@ theorem total.hom_ext_of_iso_biproduct {σ : I₁ → Type*} [∀ i, Finite (σ 
     f = g := by
   refine total.hom_ext _ fun i j hij ↦ ?_
   rw [← cancel_epi ((e i).inv.f j)]
-  refine (HomologicalComplex.eval C c₂ j).map_biproduct_hom_ext fun s ↦ ?_
+  have := Fintype.ofFinite (σ i)
+  refine (HomologicalComplex.eval C c₂ j).hom_ext_of_sum_comp_eq_id biproduct.total fun s ↦ ?_
   rw [HomologicalComplex.eval_map]
   exact h i j hij s
 

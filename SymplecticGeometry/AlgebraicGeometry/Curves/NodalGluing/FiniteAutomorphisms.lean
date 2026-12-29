@@ -10,17 +10,16 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
-import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
+import TauCeti.AlgebraicGeometry.Curves.NodalGluing.StableRange
 
 /-!
 # Finite and trivial automorphism groups of marked nodal curves
 
-For a marked nodal curve in Tau Ceti's presentation by flag pairs whose components are each
-biholomorphic to the Riemann sphere or to a torus `ℂ / L`, the group of automorphisms fixing every
-mark is finite exactly when the dual graph, labelled by the component genera
-`TauCeti.surfaceGenus`, is stable in the sense of `TauCeti.DualGraph.IsStable`. The file has the
-name of Tau Ceti's file on the same subject, so that the two can merge.
+For a connected marked nodal curve in Tau Ceti's presentation by flag pairs whose components are
+compact connected Riemann surfaces, the group of automorphisms fixing every mark is finite exactly
+when the dual graph, labelled by the component genera `TauCeti.surfaceGenus`, is stable in the
+sense of `TauCeti.DualGraph.IsStable`. The file has the name of Tau Ceti's file on the same
+subject, so that the two can merge.
 
 The file also gives the analogue for trivial groups of Tau Ceti's
 `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_of_finite_fixingSubgroup`: if on each component
@@ -58,15 +57,13 @@ the Riemann sphere, the ordered automorphism group is then trivial.
 * `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_isTree`: such a tree of components
   biholomorphic to the Riemann sphere has no ordered automorphism but the identity.
 
-* `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`: for curves whose
-  components are biholomorphic to the Riemann sphere or to tori `ℂ / L`, finitely many ordered
-  automorphisms is the stability of the dual graph. It reduces to the components by Tau Ceti's
-  `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff`, and there combines Tau Ceti's
-  `Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard` and
-  `Diffeomorph.finite_fixingSubgroup_iff_nonempty`, and
-  `TauCeti.NodalGluing.isStable_dualGraph_iff`, with the genus `0` of the Riemann sphere
-  (`TauCeti.surfaceGenus_onePoint_complex`) and the genus `1` of a torus
-  (`Submodule.surfaceGenus_orbitRelQuotient`).
+* `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`: for connected curves
+  whose components are compact connected Riemann surfaces, finitely many ordered automorphisms is
+  the stability of the dual graph. It is the ordered form of Tau Ceti's
+  `TauCeti.NodalGluing.AuxiliaryAut.finite_iff_isStable_dualGraph`, which concerns the
+  automorphisms that may permute the auxiliary marks, obtained from it through Tau Ceti's
+  `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff` and
+  `TauCeti.NodalGluing.AuxiliaryAut.finite_iff`.
 
 ## References
 
@@ -191,37 +188,21 @@ theorem subsingleton_ordered_of_isTree [Finite ι] [Nonempty (N ⊕ R)] (hn : n 
 
 end RiemannSphere
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {H : Type*} [TopologicalSpace H]
-  {I : ModelWithCorners ℂ E H} {n : ℕ∞ω} {ι Flag : Type u} {X : ι → Type}
-  [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)] {d : FlagPairData ι Flag X}
-  {N R : Type*} {m : Marking d (N ⊕ R)}
+variable {n : ℕ∞ω} {ι Flag : Type u} {X : ι → Type} [∀ i, TopologicalSpace (X i)]
+  [∀ i, ChartedSpace ℂ (X i)] [∀ i, IsManifold 𝓘(ℂ) 1 (X i)] [∀ i, CompactSpace (X i)]
+  [∀ i, T2Space (X i)] [∀ i, ConnectedSpace (X i)] [Fintype ι] [DecidableEq ι] [Fintype Flag]
+  [DecidableEq Flag] {d : FlagPairData ι Flag X} [ConnectedSpace (GluedCurve d)] {N R : Type*}
+  [Fintype N] [Fintype R] {m : Marking d (N ⊕ R)}
 
-/-- **Stability in genus zero and one.** If every component of a marked nodal curve with finitely
-many components, flag pairs and marks is biholomorphic to the Riemann sphere or to a torus `ℂ / L`
-for a lattice `L` in `ℂ`, the curve has finitely many automorphisms fixing every mark exactly when
-its dual graph, with the component genera `TauCeti.surfaceGenus`, is stable: every sphere carries
-at least three special points and every torus at least one. -/
-theorem finite_ordered_iff_isStable_dualGraph [Fintype ι] [DecidableEq ι] [Fintype Flag]
-    [DecidableEq Flag] [Fintype N] [Fintype R] [∀ i, ConnectedSpace (X i)]
-    [ConnectedSpace (GluedCurve d)] (hn : n ≠ 0)
-    (h : ∀ i, Nonempty (X i ≃ₘ^n⟮I, 𝓘(ℂ)⟯ OnePoint ℂ) ∨
-      ∃ (L : Submodule ℤ ℂ) (_ : DiscreteTopology L) (_ : IsZLattice ℝ L),
-        Nonempty (X i ≃ₘ^n⟮I, 𝓘(ℂ)⟯ AddAction.orbitRel.Quotient L ℂ)) :
-    Finite (ordered I n m) ↔ (dualGraph (fun i ↦ surfaceGenus (X i)) m).IsStable := by
-  rw [finite_ordered_iff, isStable_dualGraph_iff]
-  refine forall_congr' fun i ↦ ?_
-  rw [← Marking.specialPoints_def]
-  have hfin := m.finite_specialPoints i
-  rcases h i with ⟨⟨e⟩⟩ | ⟨L, _, _, ⟨e⟩⟩
-  · rw [e.finite_fixingSubgroup_iff_two_lt_encard hn,
-      e.toHomeomorph.toHomotopyEquiv.surfaceGenus_eq, surfaceGenus_onePoint_complex,
-      ← hfin.cast_ncard_eq, Nat.ofNat_lt_cast]
-    push_cast
-    omega
-  · rw [e.finite_fixingSubgroup_iff_nonempty hn, e.toHomeomorph.toHomotopyEquiv.surfaceGenus_eq,
-      L.surfaceGenus_orbitRelQuotient, ← Set.ncard_pos hfin]
-    push_cast
-    omega
+/-- **Stability is the finiteness of the ordered automorphisms.** A connected marked nodal curve
+whose normalization components are compact connected Riemann surfaces, with finitely many
+components, flag pairs and marks, has finitely many automorphisms of regularity `n ≠ 0` fixing
+every mark exactly when its dual graph, with the component genera `TauCeti.surfaceGenus`, is
+stable: every component `X i` of genus `gᵢ` carrying `nᵢ` special points satisfies
+`2 gᵢ - 2 + nᵢ > 0`. -/
+theorem finite_ordered_iff_isStable_dualGraph (hn : n ≠ 0) :
+    Finite (ordered 𝓘(ℂ) n m) ↔ (dualGraph (fun i ↦ surfaceGenus (X i)) m).IsStable :=
+  finite_ordered_iff.trans <| finite_iff.symm.trans <| finite_iff_isStable_dualGraph hn
 
 end TauCeti.NodalGluing.AuxiliaryAut
 
