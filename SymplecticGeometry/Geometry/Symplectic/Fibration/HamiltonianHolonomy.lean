@@ -347,15 +347,12 @@ theorem integral_mpullback_mextDeriv_transportedCylinder_eq_neg {τ : SmoothTwoF
     contDiff_val_horizontalLiftField_transportedCylinder τ hf hfp he_symm hΔ hc hv₁ hv₂ hs
   -- On the fibre over `Δ (s, t)`, the curvature on `u₁ u₂` is that of `v₁ v₂`.
   have hK (θ : ℝ) : (hD.curvature (C (s, t, θ)) u₁ u₂ : TangentSpace IM (C (s, t, θ))) =
-      hD.curvatureField v₁ v₂ (C (s, t, θ)) := by
-    have hp : proj (C (s, t, θ)) = Δ (s, t) :=
-      hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp (hΔ.of_le (by simp)) hs t θ
-    have h₁ : v₁ (proj (C (s, t, θ))) = u₁ := by
-      rw [hp]; exact FiberBundle.contMDiffExtend_apply_self IB EB u₁
-    have h₂ : v₂ (proj (C (s, t, θ))) = u₂ := by
-      rw [hp]; exact FiberBundle.contMDiffExtend_apply_self IB EB u₂
-    rw [hD.curvatureField_apply_eq_curvature (by simp) ((hf _).of_le (by simp))
-      ((hv₁ _).mdifferentiableAt (by simp)) ((hv₂ _).mdifferentiableAt (by simp)), h₁, h₂]
+      hD.curvatureField v₁ v₂ (C (s, t, θ)) :=
+    hD.coe_curvature_eq_curvatureField (by simp) ((hf _).of_le (by simp))
+      (hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp (hΔ.of_le (by simp)) hs t θ)
+      ((hv₁ _).mdifferentiableAt (by simp)) ((hv₂ _).mdifferentiableAt (by simp))
+      (FiberBundle.contMDiffExtend_apply_self IB EB u₁)
+      (FiberBundle.contMDiffExtend_apply_self IB EB u₂)
   -- The pointwise identity, with the curvature.
   have hpt (θ : ℝ) : hD.cylinderCurvatureIntegrand τ e Δ c s t θ u₁ u₂ =
       deriv g θ - mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (mextDeriv τ.val) (s, t, θ)
@@ -480,13 +477,11 @@ theorem integral_cylinderCurvatureIntegrand_eq_zero {σ : SmoothTwoForm IF F}
     hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp (hΔ.of_le (by simp)) hs _ _
   -- On the fibre over `Δ (s, t)`, the curvature on `u₁ u₂` is that of `v₁ v₂`.
   have hK (θ : ℝ) : (hD.curvature (C (s, t, θ)) u₁ u₂ : TangentSpace IM (C (s, t, θ))) =
-      hD.curvatureField v₁ v₂ (C (s, t, θ)) := by
-    have h₁ : v₁ (proj (C (s, t, θ))) = u₁ := by
-      rw [hp θ]; exact FiberBundle.contMDiffExtend_apply_self IB EB u₁
-    have h₂ : v₂ (proj (C (s, t, θ))) = u₂ := by
-      rw [hp θ]; exact FiberBundle.contMDiffExtend_apply_self IB EB u₂
-    rw [hD.curvatureField_apply_eq_curvature (by simp) ((hf _).of_le (by simp))
-      ((hv₁ _).mdifferentiableAt (by simp)) ((hv₂ _).mdifferentiableAt (by simp)), h₁, h₂]
+      hD.curvatureField v₁ v₂ (C (s, t, θ)) :=
+    hD.coe_curvature_eq_curvatureField (by simp) ((hf _).of_le (by simp)) (hp θ)
+      ((hv₁ _).mdifferentiableAt (by simp)) ((hv₂ _).mdifferentiableAt (by simp))
+      (FiberBundle.contMDiffExtend_apply_self IB EB u₁)
+      (FiberBundle.contMDiffExtend_apply_self IB EB u₂)
   have hsrc (θ : ℝ) : C (s, t, θ) ∈ e'.source := e'.mem_source.2 ((hp θ).symm ▸ hy)
   -- The function `f` read along the loops of the cylinder through the fibre coordinate of `e'`.
   have hΦ : ContMDiffOn IM 𝓘(ℝ) ∞ (fun y ↦ f (e' y).2) e'.source :=

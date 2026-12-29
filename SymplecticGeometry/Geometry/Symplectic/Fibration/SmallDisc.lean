@@ -281,10 +281,9 @@ theorem exists_pos_continuousOn_chartDiscCurvatureIntegrand
       ((contMDiff_chartDisc fun z ↦ (hdisc r hrε z).1).of_le (by simp)) (hseam r s₀) _ _
   -- The curvature on the values of `V₁ V₂` is the curvature of `V₁ V₂`.
   have key : ∀ x y, proj x = y →
-      (hD.curvature x (V₁ y) (V₂ y) : TangentSpace IM x) = hD.curvatureField V₁ V₂ x := by
-    rintro x _ rfl
-    exact (hD.curvatureField_apply_eq_curvature (by simp) ((hf x).of_le (by simp))
-      ((hV₁ _).mdifferentiableAt (by simp)) ((hV₂ _).mdifferentiableAt (by simp))).symm
+      (hD.curvature x (V₁ y) (V₂ y) : TangentSpace IM x) = hD.curvatureField V₁ V₂ x :=
+    fun x _ hx ↦ hD.coe_curvature_eq_curvatureField (by simp) ((hf x).of_le (by simp)) hx
+      ((hV₁ _).mdifferentiableAt (by simp)) ((hV₂ _).mdifferentiableAt (by simp)) rfl rfl
   -- The derivative of `C_r` in `θ` is that of `G` in the direction of `θ`.
   have hmf : mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e (chartDisc IB b w₁ w₂ r) c)
       (s₀, t, θ) (0, 0, 1) = mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ × ℝ) IM G (r, s₀, t, θ) (0, 0, 0, 1) := by
@@ -363,11 +362,9 @@ theorem chartDiscCurvatureIntegrand_zero {σ : SmoothTwoForm IF F}
     rfl
   -- The curvature on `w₁ = V₁ b` and `w₂ = V₂ b` is the curvature of `V₁ V₂`.
   have key : ∀ x, proj x = b →
-      (hD.curvature x w₁ w₂ : TangentSpace IM x) = hD.curvatureField V₁ V₂ x := by
-    rintro x rfl
-    rw [← h₁, ← h₂]
-    exact (hD.curvatureField_apply_eq_curvature (by simp) ((hf x).of_le (by simp))
-      ((hV₁ _).mdifferentiableAt (by simp)) ((hV₂ _).mdifferentiableAt (by simp))).symm
+      (hD.curvature x w₁ w₂ : TangentSpace IM x) = hD.curvatureField V₁ V₂ x :=
+    fun x hx ↦ hD.coe_curvature_eq_curvatureField (by simp) ((hf x).of_le (by simp)) hx
+      ((hV₁ _).mdifferentiableAt (by simp)) ((hV₂ _).mdifferentiableAt (by simp)) h₁ h₂
   have hγ : MDifferentiableAt 𝓘(ℝ, ℝ) IM γ θ := by
     rw [show γ = (A.trivAt b).fiberInclusionMap hb ∘ c by
       rw [(A.trivAt b).coe_fiberInclusionMap hb, hγ_def, comp_def]]

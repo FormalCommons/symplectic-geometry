@@ -82,7 +82,8 @@ Mathlib's, and their curvature is `-curvatureField`.
 
 * `TauCeti.IsEhresmannConnection.curvatureField_apply_eq_curvature`: where `f` is `C^2`, the
   curvature of fields differentiable at the base point is Tau Ceti's pointwise curvature on their
-  values.
+  values; `coe_curvature_eq_curvatureField` reads it the other way, at a point over `b`, on
+  the values at `b` of the fields.
 * `TauCeti.IsEhresmannConnection.mfderiv_mlieBracket_horizontalLiftField`: the bracket of two
   horizontal lifts projects to the bracket of the fields on the base.
 * `TauCeti.IsEhresmannConnection.mlieBracket_horizontalLiftField_mem_ker`: the bracket of a
@@ -306,6 +307,17 @@ theorem curvatureField_apply_eq_curvature (hn : 1 ≤ n) {x : P} (hf : ContMDiff
     (hv₂ : MDiffAt (T% v₂) (f x)) :
     hD.curvatureField v₁ v₂ x = hD.curvature x (v₁ (f x)) (v₂ (f x)) :=
   (hD.coe_curvature_eq_mlieBracket_horizontalLiftField_sub hn hf le_rfl hv₁ hv₂).symm
+
+omit [CompleteSpace F] in
+/-- Tau Ceti's pointwise curvature at a point `x` over `b`, where `f` is `C^2`, on two tangent
+vectors `u₁ u₂` at `b`, is the curvature at `x` of any two fields differentiable at `b` with
+values `u₁ u₂` there, for a `C^n` connection with `1 ≤ n`. -/
+theorem coe_curvature_eq_curvatureField (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
+    {b : B} (hx : f x = b) {v₁ v₂ : Π b : B, TangentSpace J b} (hv₁ : MDiffAt (T% v₁) b)
+    (hv₂ : MDiffAt (T% v₂) b) {u₁ u₂ : TangentSpace J b} (h₁ : v₁ b = u₁) (h₂ : v₂ b = u₂) :
+    (hD.curvature x u₁ u₂ : TangentSpace I x) = hD.curvatureField v₁ v₂ x := by
+  subst hx h₁ h₂
+  exact (hD.curvatureField_apply_eq_curvature hn hf hv₁ hv₂).symm
 
 omit [CompleteSpace F] in
 /-- The curvature is **vertical**: for a `C^n` connection with `1 ≤ n`, `f` of class `C^2` at
