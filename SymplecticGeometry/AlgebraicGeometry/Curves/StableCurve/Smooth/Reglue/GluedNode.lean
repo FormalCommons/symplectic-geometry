@@ -108,7 +108,7 @@ theorem reglueMoveCrossRatios_eq_transitionMatrix_mulVec [Finite K] [Finite M] {
     exact C.reglueMoveCrossRatios_congr hz' hz y Z σ τ x w'
   · -- Cross `e` at a point `z₁` of its target that is not special.
     obtain ⟨z₁, hz₁⟩ :=
-      (C.marking.finite_specialPoints ((serreGraph C.data).tgt e)).infinite_compl.nonempty
+      C.marking.nonempty_compl_specialPoints ((serreGraph C.data).tgt e)
     rw [ih hz₁, C.transitionMatrix_eq_mul_of_crosses B he.crosses_src, ← mulVec_mulVec,
       reglueMoveCrossRatios_def, reglueMoveCrossRatios_def]
     exact branchCrossRatios_markAt_eq_branchMatrix_mulVec rfl rfl hz hz₁ Z σ τ (hτ e he) (hZ e)

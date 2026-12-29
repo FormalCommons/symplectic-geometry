@@ -816,7 +816,7 @@ def reglueMove (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 →
     (if h : C.IsAtStayingNode Z σ τ v w then
       C.reglueBubbleCrossRatios ((C.isAtStayingNode_def Z σ τ v w).1 h).choose.1 y Z σ τ x
     else
-      C.reglueMoveCrossRatios (C.marking.finite_specialPoints v).infinite_compl.nonempty.some_mem
+      C.reglueMoveCrossRatios (C.marking.nonempty_compl_specialPoints v).some_mem
         y Z σ τ x w)
     (C.reglueMoveDefault hC x v w)
 
@@ -929,7 +929,7 @@ theorem reglueMove_smul (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → 
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (v : C.V) (w : Fin 2 → ℂ) {c : ℂ} (hc : c ≠ 0) :
     C.reglueMove hC y Z σ τ x v (c • w) = C.reglueMove hC y Z σ τ x v w := by
-  have hz := (C.marking.finite_specialPoints v).infinite_compl.nonempty.some_mem
+  have hz := (C.marking.nonempty_compl_specialPoints v).some_mem
   by_cases h : C.IsAtStayingNode Z σ τ v w
   · rw [C.reglueMove_eq_mkD_of_isAtStayingNode hC ((C.isAtStayingNode_smul_iff hc).2 h),
       C.reglueMove_eq_mkD_of_isAtStayingNode hC h, reglueMoveDefault_smul _ _ _ _ _ hc]
@@ -1267,7 +1267,7 @@ theorem eventually_continuousAt_reglueMove_of_mark (hC : C.IsStable)
           (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
         C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2) p := by
   -- A point of `v` that is not special, on which the tree with the new mark is built.
-  obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
+  obtain ⟨z, hz⟩ := C.marking.nonempty_compl_specialPoints v
   exact C.eventually_continuousAt_reglueMove_of_pair y hZ hC hz
     (C.eq_or_of_det_markAt_eq_zero y hy hz
       fun _ hp ↦ eq_inr_of_det_eq_zero_of_ofHomogeneous_eq hC y hy hw₀ hwl (hp.trans hl.symm))
