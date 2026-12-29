@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Map
 
 /-!
 # Equivariant chains of a circle MF-set: functoriality in equivariant maps of the space

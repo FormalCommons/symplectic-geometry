@@ -363,8 +363,7 @@ theorem orientationEquiv_simplicialTriangulation_cellIso_apply (n : simplicial.{
     (s : (PLCell.simplex.{u} n.down).Idx) (h : (simplicialTriangulation.cellIso n).idxIso s = s)
     (z : (PLCell.simplex.{u} n.down).orientation s) :
     PLCell.Iso.orientationEquiv (simplicialTriangulation.cellIso n) h z = z :=
-  LinearEquiv.congr_fun
-    (PLCell.Iso.orientationEquiv_of_eq_id (simplicialTriangulation_cellIso n) h) z
+  PLCell.Iso.orientationEquiv_apply_of_eq_id (simplicialTriangulation_cellIso n) h z
 
 /-- For an isomorphism of cells `e : P ⟶ Q` and an isomorphism `F` of their faces at `s` and at
 `s' = e.idxIso s` that maps points as `e` does, transporting an orientation of the face along `F`

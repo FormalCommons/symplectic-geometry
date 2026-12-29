@@ -1049,8 +1049,8 @@ theorem orientationEquiv_prismι₀_base_iso_stdSimplexOrientation
     (i : (simplicialPL hE).base.ι) (h) :
     PLCell.Iso.orientationEquiv ((Hom.base (prismι₀ hE)).iso i) h
       (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
-  LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
-    (X := PLCell.simplex.{0} i.1.down) (prismι₀_base_iso hE i) h) _
+  PLCell.Iso.orientationEquiv_apply_of_eq_id
+    (X := PLCell.simplex.{0} i.1.down) (prismι₀_base_iso hE i) h _
 
 /-- The transport of orientations along the isomorphisms of cells of the end of the prism at `1`
 fixes the standard orientation of the simplex. -/
@@ -1058,8 +1058,20 @@ theorem orientationEquiv_prismι₁_base_iso_stdSimplexOrientation
     (i : (simplicialPL hE).base.ι) (h) :
     PLCell.Iso.orientationEquiv ((Hom.base (prismι₁ hE)).iso i) h
       (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
-  LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
-    (X := PLCell.simplex.{0} i.1.down) (prismι₁_base_iso hE i) h) _
+  PLCell.Iso.orientationEquiv_apply_of_eq_id
+    (X := PLCell.simplex.{0} i.1.down) (prismι₁_base_iso hE i) h _
+
+/-- The transport of orientations along the isomorphisms of cells of
+`simplicialToSimplicialPL hE ≫ prismι₁ hE` fixes the standard orientation of the simplex. -/
+theorem orientationEquiv_simplicialToSimplicialPL_comp_prismι₁_base_iso_stdSimplexOrientation
+    (i : (simplicial hE).base.ι) (h) :
+    PLCell.Iso.orientationEquiv ((Hom.base (simplicialToSimplicialPL hE ≫ prismι₁ hE)).iso i) h
+      (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
+  -- The isomorphisms of cells of both morphisms are identities
+  -- (`simplicialToSimplicialPLBase_iso`, `prismι₁_base_iso`), so that of their composite is
+  -- `𝟙 ≫ 𝟙`.
+  PLCell.Iso.orientationEquiv_apply_of_eq_id (X := PLCell.simplex.{0} i.1.down)
+    ((MFSet.comp_iso _ _ i).trans (Category.comp_id _)) h _
 
 /-! ### The prism homotopy -/
 
@@ -1098,17 +1110,11 @@ theorem simplicialPLToSingular_comp_chainsPushforward_prismι₁_f_chainsLof_tmu
         (MFSet.Family.chainsLof R g (r ⊗ₜ stdSimplexOrientation ⊤)) =
       MFSet.Family.chainsLof R (prismFaceGenerator hE g 0) (r ⊗ₜ stdSimplexOrientation ⊤) := by
   obtain ⟨x, hx⟩ := exists_simplicial_orbitMap_eq hE g.val
-  -- The isomorphisms of cells of both morphisms are identities (`simplicialToSimplicialPLBase_iso`,
-  -- `prismι₁_base_iso`), so that of their composite is `𝟙 ≫ 𝟙`; these lemmas cannot be rewritten
-  -- with, since the type of the isomorphism depends on the index.
-  have hstd (i : (simplicial hE).base.ι) (h) :
-      Iso.orientationEquiv ((Hom.base (simplicialToSimplicialPL hE ≫ prismι₁ hE)).iso i) h
-        (stdSimplexOrientation ⊤) = stdSimplexOrientation ⊤ :=
-    LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (X := simplex.{0} i.1.down)
-      ((MFSet.comp_iso _ _ i).trans (Category.comp_id _)) h) _
   rw [← Category.assoc, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
     simplicialPLToSingular_comp_simplicialChainsIso_inv_f_chainsLof_tmul hE X R g _ x hx,
-    chainsPushforward_f_chainsLof_tmul, hstd, prismFaceGenerator_zero hE g x hx]
+    chainsPushforward_f_chainsLof_tmul,
+    orientationEquiv_simplicialToSimplicialPL_comp_prismι₁_base_iso_stdSimplexOrientation,
+    prismFaceGenerator_zero hE g x hx]
 
 /-- **The prism homotopy.** With `ρ` the chain map `CircleMFSet.simplicialPLToSingular hE X R`
 followed by the inverse of `CircleMFSet.simplicialChainsIso hE X R`, the prism operator
