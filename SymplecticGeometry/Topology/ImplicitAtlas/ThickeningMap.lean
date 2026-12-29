@@ -46,6 +46,8 @@ atlases (`SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`) are compa
 The maps and their proofs follow those of the shrinking file
 `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic`, with `g` in place of the
 identity of the base and without asking the maps of thickenings to be open embeddings.
+The proof of `TauCeti.ImplicitAtlas.Core.ThickeningMap.mapsTo_footprint` adapts that of
+`TauCeti.ImplicitAtlas.Core.Shrinking.footprint_subset`.
 
 ## References
 
