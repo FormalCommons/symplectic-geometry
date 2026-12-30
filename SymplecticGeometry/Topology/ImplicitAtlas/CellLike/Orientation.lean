@@ -72,7 +72,7 @@ of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict/Basic.lean`):
   from the transports `restrictRegLocusOrientationSheafIso` and
   `restrictRegStratumIicOrientationSheafIso`, the inverse of `normalIso I s` pulled back to
   `Y_I^t`, and `restrictLineNormalIso s I t`, which is the composite of the inverse of
-  the currying `Sheaf.sheafComposeIhomTensorIso`, the twist along the base change
+  the currying `Sheaf.sheafComposeIhomIsoOfIsoTensor` along the inverse of the base change
   `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t` of the contraction
   `Module.Invertible.leftCancelRightDualEquiv`, and `normalIso I t`
   (`restrictNormalPushforwardIso_def`, `restrictLineNormalIso_def`);
@@ -587,8 +587,8 @@ theorem sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv
 /-- The isomorphism `N_K` of condition 3 of `o` at `K` and `t ≤ s`, through the restricted line:
 from `Hom(L, Hom(L_s, j_t^* o_(X_K^reg)))`, for `L_s = k ⊗ o_s`, `L = k ⊗ (o_t ⊗ o_s^∨)` and the
 inclusion `j_t : Y_K^t → X_K^reg`, to the orientation sheaf of `Y_K^t`. It is the inverse of the
-currying `Sheaf.sheafComposeIhomTensorIso L_s L`, the twist along
-`o.restrictLineBaseChangeIso s t : L_s ⊗ L ≅ k ⊗ o_t`, and `o.normalIso K t`. -/
+currying `Sheaf.sheafComposeIhomIsoOfIsoTensor` along the inverse of
+`o.restrictLineBaseChangeIso s t : L_s ⊗ L ≅ k ⊗ o_t`, followed by `o.normalIso K t`. -/
 def restrictLineNormalIso (K : Finset A) (t : Iic s) :
     letI := 𝒜.regLocusChartedSpace K
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).obj
@@ -599,18 +599,13 @@ def restrictLineNormalIso (K : Finset A) (t : Iic s) :
               (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim K))))) ≅
       (σ.isManifoldBoundaryPair_regStratumIic K t).orientationSheaf k :=
   letI := 𝒜.regLocusChartedSpace K
-  (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
-    (sheafComposeMapIso _ (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+  (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).symm.app _ ≪≫
     o.normalIso K t
 
 theorem restrictLineNormalIso_def (K : Finset A) (t : Iic s) :
     letI := 𝒜.regLocusChartedSpace K
     o.restrictLineNormalIso s K t =
-      (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
-        (sheafComposeMapIso _ (G := ihom _) (G' := ihom _)
-          (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).symm.app _ ≪≫
         o.normalIso K t :=
   (rfl)
 
@@ -624,7 +619,7 @@ theorem restrictLineNormalIso_hom (K : Finset A) (t : Iic s) :
         (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
         (o.normalIso K t).hom := by
   simp only [restrictLineNormalIso_def, Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv]
+    Sheaf.sheafComposeIhomIsoOfIsoTensor_inv, NatTrans.comp_app, Category.assoc]
 
 variable [Finite S] (I : Finset A) (t : Iic s)
 
@@ -641,9 +636,9 @@ inclusions of `Y_I^s`, `Y_I^t` in `X_I^reg`. It is the composite of
   `restrictRegLocusOrientationSheafIso` of orientation sheaves, the inverse of `ι^*` of
   `o.normalIso I s`, the twist by `k ⊗ o_s` moved past `ι^*`
   (`TopCat.Sheaf.pullbackSheafComposeIso`) and `ι^* j_s^* ≅ j_t^*`;
-* `o.restrictLineNormalIso s I t`: the inverse of the currying `Sheaf.sheafComposeIhomTensorIso`
-  of the two twists, the twist by
-  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t` and `o.normalIso I t`;
+* `o.restrictLineNormalIso s I t`: the uncurrying of the two twists along the inverse of
+  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`, the inverse of
+  `Sheaf.sheafComposeIhomIsoOfIsoTensor`, followed by `o.normalIso I t`;
 * the inverse of the transport `restrictRegStratumIicOrientationSheafIso`. -/
 def restrictNormalPushforwardIso :
     letI := (σ.restrictAtlas s).regLocusChartedSpace I

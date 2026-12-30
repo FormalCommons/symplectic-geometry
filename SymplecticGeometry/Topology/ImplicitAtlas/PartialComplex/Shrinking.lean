@@ -34,6 +34,11 @@ virtual complexes (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`).
   (`TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom_comp_partialVirtualComplexMap`,
   `TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom_comp_partialVirtualComplexArrow`),
   with the same weights `|Γ_(J ∖ J')|⁻¹`, since the groups of `𝒜'` are those of `𝒜`.
+* **Functoriality.** The maps of deformation pairs and of partial virtual complexes of the
+  identity shrinking are identities, and those of a composite `S'.trans S` are the composites
+  (`TauCeti.ImplicitAtlas.Core.Shrinking.refl_partialVirtualComplexHom`,
+  `TauCeti.ImplicitAtlas.Core.Shrinking.trans_partialVirtualComplexHom`), since the embeddings of
+  deformation spaces are.
 * **The physical boundaries.** For a shrinking of atlases with boundary
   (`TauCeti.ImplicitAtlasWithBoundary.Shrinking`), `∂X'_J = ι_J⁻¹(∂X_J)`, so the embedding of
   deformation spaces maps the physical boundary `∂ₓD^{𝒜'}` into `∂ₓD^𝒜`, and exactly onto the
@@ -136,6 +141,32 @@ theorem deformationPairHom_app_fst_apply (I : Finset A) {J B : Finset A} (hJB : 
       (S.deformationEmbedding I hJB p) :=
   TopPair.ofSubsetMap_fst_apply (X := TopCat.of (𝒜'.deformationSpace I hJB)) _ _ p
 
+variable (𝒜) in
+/-- The map of deformation pairs of the identity shrinking is the identity. -/
+@[simp]
+theorem refl_deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
+    (refl 𝒜).deformationPairHom I hJB K = 𝟙 _ := by
+  refine NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
+    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_))
+  exact ((refl 𝒜).deformationPairHom_app_fst_apply I hJB K y p).trans
+    (DFunLike.congr_fun (refl_deformationEmbedding 𝒜 I hJB) p)
+
+/-- The map of deformation pairs of a composite of shrinkings is the composite of their maps. -/
+@[simp]
+theorem trans_deformationPairHom {T'' : Finset A → Type u} [∀ I, TopologicalSpace (T'' I)]
+    [∀ I, T2Space (T'' I)] {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
+    {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X} (S' : 𝒜''.Shrinking 𝒜') (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
+    (S'.trans S).deformationPairHom I hJB K =
+      S'.deformationPairHom I hJB K ≫ S.deformationPairHom I hJB K := by
+  refine NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
+    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_))
+  rw [NatTrans.comp_app, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
+  refine ((S'.trans S).deformationPairHom_app_fst_apply I hJB K y p).trans
+    ((DFunLike.congr_fun (S.trans_deformationEmbedding S' I hJB) p).trans ?_)
+  exact ((S.deformationPairHom_app_fst_apply I hJB K y _).trans
+    (congrArg _ (S'.deformationPairHom_app_fst_apply I hJB K y p))).symm
+
 /-- **The map of deformation pairs commutes with the restrictions** of the deformation pairs along
 an inclusion of supports `K ⊆ L`: both composites are induced by the embedding of deformation
 spaces. -/
@@ -194,6 +225,29 @@ theorem partialVirtualComplexHom_app (I : Finset A) {J B : Finset A} (hJB : J �
     (S.partialVirtualComplexHom k d I hJB).app K =
       (invariantChainsFunctor ρ k B _).map (S.deformationPairHom I hJB K.unop) :=
   (rfl)
+
+variable (𝒜 k d) in
+/-- The map of partial virtual complexes of the identity shrinking is the identity. -/
+@[simp]
+theorem refl_partialVirtualComplexHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    (refl 𝒜).partialVirtualComplexHom k d I hJB = 𝟙 _ := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [partialVirtualComplexHom_app, refl_deformationPairHom, NatTrans.id_app]
+  exact (invariantChainsFunctor ρ k B _).map_id _
+
+/-- The map of partial virtual complexes of a composite of shrinkings is the composite of their
+maps. -/
+@[simp]
+theorem trans_partialVirtualComplexHom {T'' : Finset A → Type u} [∀ I, TopologicalSpace (T'' I)]
+    [∀ I, T2Space (T'' I)] {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
+    {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X} (S' : 𝒜''.Shrinking 𝒜') (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) :
+    (S'.trans S).partialVirtualComplexHom k d I hJB =
+      S'.partialVirtualComplexHom k d I hJB ≫ S.partialVirtualComplexHom k d I hJB := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, partialVirtualComplexHom_app, partialVirtualComplexHom_app,
+    partialVirtualComplexHom_app, trans_deformationPairHom]
+  exact (invariantChainsFunctor ρ k B _).map_comp _ _
 
 /-- **The map of partial virtual complexes commutes with their comparisons** `R_IJ ⟶ R_I'J'`
 (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap`), for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`. -/

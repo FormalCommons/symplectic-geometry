@@ -786,7 +786,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` of *Virtual fundamental
    class*, and by the issue
    of *Stratified virtual complexes* that adds `Orientation.boundary` to
-   `CellLike/Boundary.lean`.
+   `CellLike/Boundary/Basic.lean`.
 6. **Augmented complexes.** `Augmented.lean`. Blocked by 4, by
    `VirtualComplex/Chains.lean` and `VirtualComplex/Enlarge.lean` of
    *Virtual fundamental class*, by

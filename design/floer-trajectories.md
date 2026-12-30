@@ -1636,10 +1636,8 @@ solutions of the linear equation.
   - `Floer/ExponentialDecay/HalfCylinder.lean`: the theorem of *The chart*
     at `-∞`,
     `Floer.exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot`,
-    by the reflection `(s, t) ↦ (-s, -t)` as
-    for the `loopC1Dist` statement there: `κ (t, y)`, `ψ t` and `v (s, t)`
-    are the reflected ones at `(-t, y)`, `-t` and `(-s, -t)`, and the
-    bound is `C exp (κ' s)` for `s < a`.
+    from the loop-chart theorem at `-∞` in given charts, as at `+∞`, with
+    the bound `C exp (κ' s)` for `s < a`.
   - `Sobolev/EndDecay.lean`: `ThickenedTrajectory.exists_loopChart_cylinderMap_atTop`
     and `_atBot`, these two theorems for `x.cylinderMap i` and the data of
     the vertex of each end, from the file's
