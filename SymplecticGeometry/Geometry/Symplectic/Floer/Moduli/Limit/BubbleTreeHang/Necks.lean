@@ -324,6 +324,23 @@ theorem splicedSphere_spliceAllNeckTreesNeck_ιT (C : T.HangAndSplice u l y q S 
       fun _ ↦ u (n a) ∞ := by
   rw [splicedSphere_spliceAllNeckTreesNeck, C.isHangEmbedding.inl.sphere_eq]
 
+/-- Each tree `S b` is a full subtree of the spliced tree, with its spheres `V b`, by `C.ιS b`
+followed by the inclusion of `C.R`. -/
+theorem isFullSubtreeEmbedding_S (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
+    {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M) (b : s) :
+    (C.splicedTree N).IsFullSubtreeEmbedding (C.splicedSphere W) (S b) (V b)
+      ((C.ιS b).trans (C.R.spliceAllNeckTreesInlEmbedding (C.ιT ∘ n) C.hleaf N)) :=
+  (C.isHangEmbedding.inr b).spliceAllNeckTrees fun j ⟨a, ha⟩ ↦
+    C.isHangEmbedding.inr_ne_inl b j (n a) ha.symm
+
+/-- Each tree `N a` is a full subtree of the spliced tree, with its spheres `W a`. -/
+theorem isFullSubtreeEmbedding_N (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
+    {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M) (a : t) :
+    (C.splicedTree N).IsFullSubtreeEmbedding (C.splicedSphere W) (N a) (W a)
+      (C.R.spliceAllNeckTreesInrEmbedding (C.ιT ∘ n) C.hleaf N a) := by
+  rw [spliceAllNeckTreesInrEmbedding_def]
+  exact isFullSubtreeEmbedding_replaceLeavesInr _ W a
+
 /-- **The root of the spliced tree is the image of the root of `T`** when no `n a` is the root
 of `T`: then no neck tree is put above the root of `C.R`. -/
 theorem splicedTree_root (C : T.HangAndSplice u l y q S V n p z) (hn : ∀ a, n a ≠ T.root)
@@ -344,17 +361,16 @@ with the spheres `C.splicedSphere W`:
   (`exists_sphere_eq`);
 * has as its non-constant spheres those of `T`, of the `S b` and of the `N a`, with the same maps
   (`hasSameSpheres`);
-* has each `S b` and each `N a` as a full subtree, with its spheres (`isFullSubtreeEmbedding_S`,
-  `isFullSubtreeEmbedding_N`);
 * has as each of its levels the image of a level of `T`, of a level of some `S b`, of a constant
   level of some `C.P k`, of a level of some neck tree outside the range of its `C.en`, or of a
   level of some `N a` (`exists_eq`).
 
 The spheres at the images of the levels of `T`, at the constant levels of the `C.P k` and at the
-kept levels of the neck trees hold for every datum: they are
-`HangAndSplice.splicedSphere_spliceAllNeckTreesInl_ιT`,
-`HangAndSplice.splicedSphere_spliceAllNeckTreesInl_ιP` and
-`HangAndSplice.splicedSphere_spliceAllNeckTreesNeck_ιT`. -/
+kept levels of the neck trees, and the full subtrees `S b` and `N a`, are the same for every
+datum: they are `HangAndSplice.splicedSphere_spliceAllNeckTreesInl_ιT`,
+`HangAndSplice.splicedSphere_spliceAllNeckTreesInl_ιP`,
+`HangAndSplice.splicedSphere_spliceAllNeckTreesNeck_ιT`,
+`HangAndSplice.isFullSubtreeEmbedding_S` and `HangAndSplice.isFullSubtreeEmbedding_N`. -/
 structure IsSplice (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
     (N : t → BubbleLevelTree w₁) (W : ∀ a, (N a).ι → OnePoint ℂ → M) : Prop where
   isAttached : (C.splicedTree N).IsAttached (C.splicedSphere W)
@@ -371,12 +387,6 @@ structure IsSplice (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
     (∃ b j, C.splicedSphere W x = V b j) ∨ ∃ a k, C.splicedSphere W x = W a k
   hasSameSpheres : HasSameSpheres (C.splicedSphere W)
     (Sum.elim (Sum.elim u (Sigma.uncurry V)) (Sigma.uncurry W))
-  isFullSubtreeEmbedding_S : ∀ b,
-    (C.splicedTree N).IsFullSubtreeEmbedding (C.splicedSphere W) (S b) (V b)
-      ((C.ιS b).trans (C.R.spliceAllNeckTreesInlEmbedding (C.ιT ∘ n) C.hleaf N))
-  isFullSubtreeEmbedding_N : ∀ a,
-    (C.splicedTree N).IsFullSubtreeEmbedding (C.splicedSphere W) (N a) (W a)
-      (C.R.spliceAllNeckTreesInrEmbedding (C.ιT ∘ n) C.hleaf N a)
   exists_eq : ∀ X : (C.splicedTree N).ι,
     (∃ a, C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT a) = X) ∨
     (∃ b j, C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιS b j) = X) ∨
@@ -466,11 +476,6 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
           k3 hN x fun r hr ↦ hstab hS r fun a ha ↦ hT a (by rw [ha, hr])
         exists_sphere_eq := fun x ↦ ?_
         hasSameSpheres := (hasSameSpheres_spliceAllNeckTrees U W).trans (hsame.sumElim .rfl)
-        isFullSubtreeEmbedding_S := fun b ↦ (H.inr b).spliceAllNeckTrees fun j ⟨a, ha⟩ ↦
-          H.inr_ne_inl b j (n a) ha.symm
-        isFullSubtreeEmbedding_N := fun a ↦ by
-          rw [spliceAllNeckTreesInrEmbedding_def]
-          exact isFullSubtreeEmbedding_replaceLeavesInr _ W a
         exists_eq := fun X ↦ ?_ }
     · -- A sphere of the new tree is constant, one of `R` or one of an `N a`; and a sphere of `R`
       -- is constant, one of `T` or one of an `S b`.

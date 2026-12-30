@@ -153,8 +153,8 @@ theorem isFullSubtreeEmbedding (C : T.LevelsAndNecksSplice u Rd p y v S V)
     (C.hang.splicedTree (fun a : C.t ↦ S a)).IsFullSubtreeEmbedding
       (C.hang.splicedSphere (fun a : C.t ↦ V a)) (S k) (V k)
       (C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS k) :=
-  isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding C.isSplice.isFullSubtreeEmbedding_S
-    C.isSplice.isFullSubtreeEmbedding_N k
+  isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding (C.hang.isFullSubtreeEmbedding_S _)
+    (C.hang.isFullSubtreeEmbedding_N _) k
 
 /-- **No tree `S k` of a child has its root at the root of the tree with the children put in.** -/
 theorem root_ne (C : T.LevelsAndNecksSplice u Rd p y v S V) (k : {k // k ∈ C.s ∨ k ∈ C.t}) :
@@ -212,7 +212,7 @@ theorem exists_eq (C : T.LevelsAndNecksSplice u Rd p y v S V)
   · exact .inl ⟨c, rfl, C.hang.splicedSphere_spliceAllNeckTreesInl_ιT _ c⟩
   · refine .inr (.inl ⟨⟨b, .inl b.property⟩, j, C.spliceAllNeckTreesEmbedding_apply_of_mem_s b j,
       ?_⟩)
-    simpa using (K.isFullSubtreeEmbedding_S b).sphere_eq j
+    simpa using (C.hang.isFullSubtreeEmbedding_S (fun a : C.t ↦ V a) b).sphere_eq j
   · exact .inr (.inr (.inl ⟨k, x, rfl, C.hang.splicedSphere_spliceAllNeckTreesInl_ιP _ k x⟩))
   · exact .inr (.inr (.inr
       ⟨a, x, hx, rfl, C.hang.splicedSphere_spliceAllNeckTreesNeck_ιT _ a x hx⟩))

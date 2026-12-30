@@ -182,12 +182,12 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     exists_root_contraction _ K.isAttached hstab' (.inl ⟨_, hinl _ fun h ↦ ha₀ (C.ιT.injective h)⟩)
   -- The full subtrees `S b` and `N a` pass to the contraction.
   choose ιS' hιS' hS' using fun b ↦ exists_embedding_comp_eq hg hA hpar hw
-    (K.isFullSubtreeEmbedding_S b)
+    (C.isFullSubtreeEmbedding_S W b)
     (by
       rw [Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply]
       exact hinl _ (hH.inr_ne_inl b _ T.root))
   choose ιN' hιN' hN' using fun a ↦ exists_embedding_comp_eq hg hA hpar hw
-    (K.isFullSubtreeEmbedding_N a)
+    (C.isFullSubtreeEmbedding_N W a)
     (by
       rw [hroot, spliceAllNeckTreesInrEmbedding_apply]
       exact ne_comm.1 (spliceAllNeckTreesInl_ne_spliceAllNeckTreesInr _ _ _ _ _ _ _))
