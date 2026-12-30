@@ -42,7 +42,7 @@ the linear algebra of `Analysis/Normed/Operator/GraphLimit.lean`
 (`ContinuousLinearMap.exists_tendsto_zero_eventually_map_range_graph_eq`,
 `ContinuousLinearMap.eventually_exists_projectionOntoL_comp_graph_eq_and_map_eq`), and the
 orientation that the limit carries is identified by
-`SymplecticGeometry.orientationMap_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv`.
+`SymplecticGeometry.orientation_map_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv`.
 This is the
 step of the λ-lemma that follows tangent spaces near the unstable manifold for a bounded time
 ([PalisdeMelo1982], Chapter 2, §7).
@@ -169,8 +169,8 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq
       hι] with k hk ⟨F, hF, hFo⟩
   refine ⟨hk, F, hF, ?_⟩
   rw [hFo, LinearEquiv.toLinearEquiv_toContinuousLinearEquiv, ← Orientation.map_trans,
-    ← orientationMap_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv g hf hr or hx₀ hn
-      hq hρq hU hrq hr0 hx₀q hx₀ρ hs s, ← Orientation.map_trans, ← Orientation.map_trans]
+    ← orientation_map_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv g hf hr or hx₀
+      hn hq hρq hU hrq hr0 hx₀q hx₀ρ hs s, ← Orientation.map_trans, ← Orientation.map_trans]
   rw [LinearEquiv.trans_assoc]
 
 end SymplecticGeometry
