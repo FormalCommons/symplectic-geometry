@@ -281,6 +281,9 @@ private theorem thomComparison_app_eq :
     (thomComparison R).app P =
       CochainComplex.mappingCone.mapOfHomotopy (squareHomotopy R P) ≫ complConeDesc R P := by
   refine HomologicalComplex.hom_ext _ _ fun p ↦ ?_
+  -- The cone's `ext_from` rather than `circleChains.ext_from`: the right side is a map out of the
+  -- cone, and the lemmas about `mapOfHomotopy` match its composites only when they are written
+  -- through the cone.
   refine CochainComplex.mappingCone.ext_from
     ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (p + 1) p rfl ?_ ?_
   · -- `ext_from` writes the composite through the cone, which is `(circleChains R).obj P` only by
