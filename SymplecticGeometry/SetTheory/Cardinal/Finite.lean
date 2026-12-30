@@ -16,10 +16,12 @@ For a product `∀ i, X i` over a finite index type, with any `Fintype` instance
 `Nat.card (X i)` of every factor is (`Fintype.isUnit_card_pi_iff`). This is the `Fintype.card`
 form of Tau Ceti's `TauCeti.isUnit_natCard_pi_iff`, which it follows from.
 
-The `Fintype.card` form is the one that Tau Ceti's averaging results over a finite group `G`
-take, such as `CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit` and
-`CategoryTheory.Limits.SingleObj.limRetract`, applied to a product group `∀ i, G i` whose
-`Fintype` instance comes from `Fintype.ofFinite`.
+The `Fintype.card` form is the one that Tau Ceti's retraction onto the invariants of a finite
+group, `CategoryTheory.Limits.SingleObj.limRetract`, takes when it is applied to a product group
+`∀ i, G i` whose `Fintype` instance comes from `Fintype.ofFinite`. To preserve the invariants
+under a linear functor, the library instead uses
+`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit_natCard`, which is stated with
+`Nat.card` and needs no `Fintype` instance.
 -/
 
 public section

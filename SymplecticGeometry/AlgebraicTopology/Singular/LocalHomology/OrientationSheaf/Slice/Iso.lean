@@ -233,10 +233,10 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
         (orientationKSheafStalkIso k (I'.interior C) y).hom := by
     rw [hΦ, Functor.map_comp, Category.assoc]
     -- terms, not `rw`, for the same reason as in `hΦ`
-    exact whisker_eq _ (((Functor.map_comp ..) =≫ _).trans ((Category.assoc ..).trans
-      (whisker_eq _ ((((Functor.map_comp ..) =≫ _).trans (Category.assoc ..)).trans
+    exact whisker_eq _ ((Functor.map_comp_assoc ..).trans
+      (whisker_eq _ ((Functor.map_comp_assoc ..).trans
         (stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom k C I' y
-          (h.twistedSliceIso k).hom)))))
+          (h.twistedSliceIso k).hom))))
   have hm' := ConcreteCategory.congr_hom hm s
   simp only [ConcreteCategory.comp_apply] at hm'
   refine (Iso.hom_inv_id_apply (orientationSheafInteriorStalkIso k C I' y) _).symm.trans ?_

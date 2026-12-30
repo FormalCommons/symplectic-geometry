@@ -228,17 +228,14 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
     σ.pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictAtlas_hom k h s t
   -- Strip the common steps of `N'` on both sides, applying `Functor.map_comp` by unification.
   rw [Functor.map_comp, Category.assoc]
-  refine Eq.trans ?_ ((eq_whisker ((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _)
-    (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map_comp _ _) _).trans
-    (Category.assoc _ _ _)).symm
+  refine Eq.trans ?_ ((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _)
+    (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map_comp_assoc _ _ _).symm
   apply whisker_eq
-  refine Eq.trans (eq_whisker ((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _)
-    (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map_comp _ _) _) ?_
-  rw [Category.assoc]
+  refine Eq.trans ((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _)
+    (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map_comp_assoc _ _ _) ?_
   apply whisker_eq
-  refine Eq.trans (eq_whisker ((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _)
-    (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map_comp _ _) _) ?_
-  rw [Category.assoc]
+  refine Eq.trans ((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _)
+    (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map_comp_assoc _ _ _) ?_
   conv_lhs => simp only [Iso.app_hom, Iso.app_inv, Functor.map_comp, Category.assoc]
   -- the footprint side, by the cube; `rw` does not find the left side of `hfoot`
   erw [reassoc_of% hfoot]
