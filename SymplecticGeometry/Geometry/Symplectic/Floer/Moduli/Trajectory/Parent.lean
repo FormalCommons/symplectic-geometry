@@ -87,7 +87,10 @@ sphere component reaches `none` within as many steps as there are sphere compone
   punctured domain is, on exactly one of its two sides, the branch of a component towards its
   attached cylinder, since the dual graph is a tree; so `parentFlagEquiv` is a bijection.
   Hence no child is attached at the point of its parent toward the parent's own attached cylinder
-  (`SymplecticGeometry.Floer.TrajectoryDomain.flagPoint_parentDart_ne_flagPointToward`).
+  (`SymplecticGeometry.Floer.TrajectoryDomain.flagPoint_parentDart_ne_flagPointToward`). So the
+  points of distinct children, read in the inverted chart through a map that sends `∞` to that
+  point, are pairwise distinct and distinct from `0`
+  (`SymplecticGeometry.Floer.TrajectoryDomain.injective_optionElim_invChart`).
 
 ## References
 
@@ -502,6 +505,29 @@ theorem flagPoint_parentDart_ne_flagPointToward {v u : {v // v ∉ range D.cylin
   refine fun hf ↦ D.parentDart_ne_rev_parentDart v u (flagPoint_injective D.data <|
     Sigma.ext ((serreGraph_src _).symm.trans ?_) (heq_of_eq hf))
   rw [src_parentDart, ← serreGraph_src, SerreGraph.src_rev, parent_eq_some_iff.1 h]
+
+/-- **Points of distinct children and the node toward the parent, read in the inverted chart.**
+Let `b k` be distinct children of `a`, and `g` a map that sends `∞` to the point of `a` at its
+node toward its attached cylinder and the points `y k`, none of them `0`, to the points of `a` at
+which the `b k` are attached. Then the points `y k`, read in the inverted chart and in the
+coordinates `Complex.equivRealProdCLM`, are pairwise distinct and distinct from `0`, the value
+at `none`. -/
+theorem injective_optionElim_invChart {κ : Type*} {a : {v // v ∉ range D.cylinders}}
+    {b : κ → {v // v ∉ range D.cylinders}} (hb : Function.Injective b)
+    (ha : ∀ k, D.parent (b k) = some a) {g : OnePoint ℂ → OnePoint ℂ}
+    (hg : g ∞ = (flagPoint D.data (D.parentDart a)).2) {y : κ → OnePoint ℂ}
+    (hy0 : ∀ k, y k ≠ ((0 : ℂ) : OnePoint ℂ))
+    (hy : ∀ k, g (y k) = D.flagPointToward a.val (b k).val) :
+    Function.Injective fun i : Option κ ↦
+      i.elim (0 : ℝ × ℝ) fun k ↦ Complex.equivRealProdCLM (OnePoint.invChart (y k)) := by
+  have hne (k : κ) : Complex.equivRealProdCLM (OnePoint.invChart (y k)) ≠ 0 := fun h0 ↦ by
+    have hinf : y k ≠ ∞ := fun h ↦
+      flagPoint_parentDart_ne_flagPointToward (ha k) (by rw [← hg, ← h]; exact hy k)
+    exact OnePoint.invChart_ne_zero hinf (hy0 k)
+      ((map_eq_zero_iff _ Complex.equivRealProdCLM.injective).1 h0)
+  exact Option.injective_iff.2 ⟨fun k k' h ↦
+    injOn_invChart_of_apply_eq_flagPointToward hb ha hy (hy0 k) (hy0 k') h,
+    by rintro ⟨k, hk⟩; exact hne k hk⟩
 
 /-- **A node of the punctured domain is a branch towards a cylinder.** If the class of the flag
 point `p` lies in the punctured domain, then `p` or its reverse is `D.parentDart v` for some
