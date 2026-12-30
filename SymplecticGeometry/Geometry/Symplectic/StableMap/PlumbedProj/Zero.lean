@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedProj.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Zero
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.MoveMoebius
 
 /-!
 # The plumbed curve at zero node positions and gluing parameters
@@ -85,27 +85,21 @@ namespace BranchCoordinates
 variable {n r : ℕ} {c : CurveChart 0 n r} {b₀ : c.B} (ζ : c.BranchCoordinates b₀)
   {x : Fin r → Σ i, (c.fibre b₀).X i}
 
+/-- The flag points of `c.fibreTree b₀` are the points of the vectors `ζ.reglueVector` at node
+positions `0`. -/
+private theorem flagPoint_eq_reglueVector_zero (e : (c.fibreTree b₀).Flag × Bool) :
+    ofHomogeneous (ζ.reglueVector (c.fibreTreeIso b₀) 0 x (.inl e)) =
+      (flagPoint (c.fibreTree b₀).data e).2 := by
+  rw [ζ.reglueVector_zero_inl, ζ.ofHomogeneous_specialVector, Marking.specialPoint_inl]
+
 /-- The isomorphism of nodal curves from the curve over `b₀` to the plumbed tree at `(0, 0, x)`:
 the arrow `c.fibreTreeIso b₀`, the identity onto the tree `c.fibreTree b₀` with its special
-points at the points of the vectors `ζ.reglueVector`, whose flag points have not moved, and the
-inverse of `TreeCurve.smoothingZeroIso`. -/
+points at the points of the vectors `ζ.reglueVector`, whose flag points have not moved
+(`TreeCurve.moveSpecialPointsDataIso`), and the inverse of `TreeCurve.smoothingZeroIso`. -/
 private def zeroIso (hp : ((0, 0, x) : ReglueParam c b₀) ∈ ζ.plumbingParameters) :
     NodalGluing.Iso 𝓘(ℂ) ∞ (c.fibre b₀).data (ζ.plumbedTree (0, 0, x) hp).data :=
   ((c.fibreTreeIso b₀).toIso.trans
-    (NodalGluing.Iso.ofBranchEquiv (d := (c.fibreTree b₀).data) (Equiv.refl (c.fibreTree b₀).V)
-      (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) (Equiv.refl ((c.fibreTree b₀).Flag × Bool))
-      (fun _ ↦ rfl) fun e ↦ by
-        have h : (flagPoint (c.fibreTree b₀).data e).2 =
-            ofHomogeneous (ζ.reglueVector (c.fibreTreeIso b₀) 0 x (.inl e)) := by
-          rw [ζ.reglueVector_zero_inl, ζ.ofHomogeneous_specialVector, Marking.specialPoint_inl]
-        -- Composed as terms: the flag points of the tree with moved special points lie on the
-        -- components of `c.fibreTree b₀` only up to unfolding, so `rw` cannot use the lemma.
-        exact (Diffeomorph.sigmaCongr_apply _ _ _).trans
-          ((congrArg (fun z : OnePoint ℂ ↦ (⟨(flagPoint (c.fibreTree b₀).data e).1, z⟩ :
-            Σ _ : (c.fibreTree b₀).V, OnePoint ℂ)) h).trans
-          (StableCurve.TreeCurve.flagPoint_data_moveSpecialPoints
-            (x := fun q ↦ ofHomogeneous (ζ.reglueVector (c.fibreTreeIso b₀) 0 x q)) _
-              e).symm))).trans
+    (StableCurve.TreeCurve.moveSpecialPointsDataIso _ ζ.flagPoint_eq_reglueVector_zero)).trans
     (StableCurve.TreeCurve.smoothingZeroIso (C := c.fibreTree b₀)
       ⟨_, neckDiscs_of_mem_plumbingParameters hp⟩
       (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp)).toIso.symm
@@ -117,11 +111,11 @@ private theorem zeroIso_apply (hp : ((0, 0, x) : ReglueParam c b₀) ∈ ζ.plum
     ζ.zeroIso hp z = (StableCurve.TreeCurve.smoothingZeroIso (C := c.fibreTree b₀)
       ⟨_, neckDiscs_of_mem_plumbingParameters hp⟩
       (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp)).toIso.symm
-        ((c.fibreTreeIso b₀).toIso z) := by
-  -- `rw` cannot use `NodalGluing.Iso.trans_apply` here: the middle curve is the tree with moved
-  -- special points, whose components are those of `c.fibreTree b₀` only up to unfolding.
-  refine (NodalGluing.Iso.trans_apply _ _ _).trans (congrArg _ ?_)
-  exact (NodalGluing.Iso.trans_apply _ _ _).trans (NodalGluing.Iso.ofBranchEquiv_apply _ _ _)
+        ((c.fibreTreeIso b₀).toIso z) :=
+  -- Composed as terms: the plumbed tree is the smoothing at gluing parameters `0` only up to
+  -- unfolding, so `rw` cannot use `NodalGluing.Iso.trans_apply` for the outer composite.
+  (NodalGluing.Iso.trans_apply _ _ _).trans (congrArg _ ((NodalGluing.Iso.trans_apply _ _ _).trans
+    (StableCurve.TreeCurve.moveSpecialPointsDataIso_apply _ _ _)))
 
 /-- The isomorphism `zeroIso` carries each mark of the curve over `b₀` with its auxiliary marks at
 `x` to the mark of the same label of the plumbed tree. -/
