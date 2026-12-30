@@ -69,6 +69,25 @@ theorem ofHomogeneous_centeredCoord_mul_dilation_mulVec_zero_one {L : Type*} (C 
   rw [Matrix.mul_dilation_mulVec_vecCons_one, mul_zero, ← C.specialVector_inl,
     C.ofHomogeneous_specialVector, Marking.specialPoint_inl]
 
+/-- The flag point of a branch `e` is the point with coordinate `0` of the centred coordinate at
+`e`, so with node positions `0` its second coordinate at `e` is nonzero. -/
+theorem branchCoord_centeredCoord_specialVector_inl_apply_one_ne_zero {L : Type*}
+    (C : TreeCurve L) (e : (serreGraph C.data).E) :
+    C.branchCoord C.centeredCoord 0 e (C.specialVector (.inl e)) 1 ≠ 0 :=
+  ((C.ofHomogeneous_eq_ofHomogeneous_mulVec_iff C.centeredCoord 0 e
+    (C.det_centeredCoord_ne_zero e) (C.specialVector_ne_zero _) 0).1
+    (by rw [Pi.zero_apply, add_zero, C.specialVector_inl])).1
+
+/-- The flag point of a branch `e` is the point with coordinate `0` of the centred coordinate at
+`e`, so with node positions `0` its affine coordinate at `e` is `0`. -/
+@[simp]
+theorem branchAffineCoord_centeredCoord_specialVector_inl {L : Type*} (C : TreeCurve L)
+    (e : (serreGraph C.data).E) :
+    C.branchAffineCoord C.centeredCoord 0 e (C.specialVector (.inl e)) = 0 :=
+  ((C.ofHomogeneous_eq_ofHomogeneous_mulVec_iff C.centeredCoord 0 e
+    (C.det_centeredCoord_ne_zero e) (C.specialVector_ne_zero _) 0).1
+    (by rw [Pi.zero_apply, add_zero, C.specialVector_inl])).2
+
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **Rescaled centred coordinates have disjoint discs of radius `2` free of marks.** For a tree
