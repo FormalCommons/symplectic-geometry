@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Projectivi
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 public import TauCeti.Geometry.Manifold.Instances.Sigma
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Topology.Constructions.Sigma
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 
 /-!
@@ -88,10 +89,10 @@ of the copy `v`. -/
 theorem eventually_eq_mk_ofHomogeneous_chartHomogeneous {ι : Type*} (v : ι) (a : OnePoint 𝕜) :
     ∀ᶠ z in 𝓝 (⟨v, a⟩ : Σ _ : ι, OnePoint 𝕜),
       z = ⟨v, ofHomogeneous (chartHomogeneous a z.2)⟩ := by
-  filter_upwards [(isOpenMap_sigmaMk _ (chartAt 𝕜 a).open_source).mem_nhds
-    ⟨a, mem_chart_source 𝕜 a, rfl⟩] with z hz
-  obtain ⟨b, hb, rfl⟩ := hz
-  exact congrArg _ (ofHomogeneous_chartHomogeneous hb).symm
+  filter_upwards [Filter.Eventually.sigma_nhds_mk (p := (· ∈ (chartAt 𝕜 a).source))
+    (chart_source_mem_nhds 𝕜 a) v] with z ⟨h1, h2⟩
+  rw [ofHomogeneous_chartHomogeneous h2]
+  exact Sigma.ext h1 HEq.rfl
 
 end OnePoint
 

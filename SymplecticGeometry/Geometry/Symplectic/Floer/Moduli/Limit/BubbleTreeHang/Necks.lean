@@ -48,9 +48,14 @@ dropping the first terms of the subsequence (`IsLevelsAndNecks.add`).
   of `T`, its embeddings, and the trees of rescaled differences on the levels and in the necks.
 * `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.IsSplice`: the properties, as named
   fields, of the tree that puts given trees `N a` into the necks of such a datum.
+* `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.neckLeaves`: the leaves of a neck tree
+  of such a datum, indexed by the points that fall into that neck, with which it is a tree of
+  rescaled differences (`HangAndSplice.isRescalingTree_neckLeaves`).
 
 ## Main results
 
+* `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.ιP_ne_ιT`: no constant level of a tree
+  of rescaled differences of a hang-and-splice datum is the image of a level of `T`.
 * `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`:
   a datum `HangAndSplice` such that, for all trees `N a` with the right root values,
   `HangAndSplice.IsSplice` holds: the trees of `s` hung on levels of `T` and those of `t` put
@@ -195,7 +200,49 @@ namespace HangAndSplice
 variable {s t : Type} {T : BubbleLevelTree w₀} {u : T.ι → OnePoint ℂ → M} {l : s → T.ι}
   {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ} {S : s → BubbleLevelTree 0}
   {V : ∀ b, (S b).ι → OnePoint ℂ → M} {n : t → T.ι} {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
-  [Fintype t]
+
+/-- No constant level of a tree `C.P k` of rescaled differences is the image of a level of `T`:
+the points `y b` that meet at `k` tend to the point `k.2` of the level `k.1`, at which no child of
+`k.1` sits (`IsLevelData`). -/
+theorem ιP_ne_ιT (C : T.HangAndSplice u l y q S V n p z) {v : s → M}
+    (hl : T.IsLevelData u l y q v) (k) (x : {x // x ∉ range (C.eP k)}) (a : T.ι) :
+    C.ιP k x ≠ C.ιT a := by
+  obtain ⟨⟨b, hb⟩⟩ := (Nat.card_pos_iff.1 (Nat.zero_lt_of_lt k.property)).1
+  refine (C.isConstLevelsEmbedding_P k).apply_ne_apply C.isHangEmbedding.inl
+    (C.isRescalingTree_P k).parent_ne_some_apply (fun j hj ↦ ?_) x a
+  rw [← hb.2]
+  exact hl.w_ne b j (by rw [hb.1]; exact hj)
+
+/-- The leaves of the neck tree above `C.ιT (n a)`, indexed by the `a'` with `n a' = n a`. -/
+noncomputable def neckLeaves (C : T.HangAndSplice u l y q S V n p z) (a : t) :
+    Option {a' // n a' = n a} ↪ (C.Rn ⟨C.ιT (n a), a, rfl⟩).ι :=
+  .trans (Equiv.subtypeEquivRight fun _ ↦ C.ιT.injective.eq_iff.symm).optionCongr.toEmbedding
+    (C.en ⟨C.ιT (n a), a, rfl⟩)
+
+theorem neckLeaves_def (C : T.HangAndSplice u l y q S V n p z) (a : t) :
+    C.neckLeaves a =
+      .trans
+        (Equiv.subtypeEquivRight fun _ ↦ C.ιT.injective.eq_iff.symm).optionCongr.toEmbedding
+        (C.en ⟨C.ιT (n a), a, rfl⟩) :=
+  (rfl)
+
+/-- The leaves `C.neckLeaves a` are the leaves of the neck tree above `C.ιT (n a)`. -/
+theorem range_neckLeaves (C : T.HangAndSplice u l y q S V n p z) (a : t) :
+    range (C.neckLeaves a) = range (C.en ⟨C.ιT (n a), a, rfl⟩) :=
+  (Equiv.surjective _).range_comp _
+
+/-- The neck tree above `C.ιT (n a)` is a tree of rescaled differences of the centre `p (n a)`
+and the points `z a'` with `n a' = n a`, with leaves `C.neckLeaves a`. -/
+theorem isRescalingTree_neckLeaves (C : T.HangAndSplice u l y q S V n p z) (a : t) :
+    (C.Rn ⟨C.ιT (n a), a, rfl⟩).IsRescalingTree (fun x ν ↦ x.elim (p (n a) ν) (z ·.val ν))
+      (T.w (n a)) C.φ (C.neckLeaves a) (C.cn ⟨C.ιT (n a), a, rfl⟩)
+      (C.εn ⟨C.ιT (n a), a, rfl⟩) := by
+  rw [neckLeaves_def]
+  convert (C.isRescalingTree_Rn a).comp_equiv
+    (Equiv.optionCongr (Equiv.subtypeEquivRight fun _ ↦ C.ιT.injective.eq_iff.symm)) using 2 with x
+  cases x <;> rfl
+
+variable [Fintype t]
 
 /-- **The tree with trees `N a` put into the necks of a hang-and-splice datum.** For trees `N a`
 with spheres `W a`, the tree `C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N` puts the trees
