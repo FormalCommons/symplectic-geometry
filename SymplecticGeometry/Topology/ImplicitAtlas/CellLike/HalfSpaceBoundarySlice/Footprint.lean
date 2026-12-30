@@ -255,9 +255,28 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
   rw [← Functor.comp_map (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
     (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)))), NatTrans.naturality_assoc,
     Functor.comp_map]
-  rw [hB]
-
-
+  rw [hB, σ.regStratumSliceNormalOrientationIso_hom_eq_halfSpaceModelWithCorners k h t hf]
+  simp only [Functor.map_comp, Category.assoc]
+  -- the readings of the orientation sheaf of `Y_I^t` in its half-space model cancel
+  generalize IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k
+    (σ.isManifoldBoundaryPair_regStratumIic I t) hf = pI
+  generalize (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k = OI at pI ⊢
+  subst pI
+  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp]
+  -- on the right, move the reading of `Y_J^t` and the slice isomorphism of `C'` to the front
+  rw [← Functor.comp_map (letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+      (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+        ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))))), ← NatTrans.naturality_assoc,
+    ← Functor.comp_map (letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+      (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+        ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))))), ← NatTrans.naturality_assoc]
+  simp only [Functor.comp_map]
+  refine whisker_eq _ (whisker_eq _ ?_)
+  trace_state
   sorry
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
