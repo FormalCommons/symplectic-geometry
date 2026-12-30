@@ -41,7 +41,7 @@ the first block is `-∇f(yₙ)` itself: its preimages under `τ n` tend to that
 `τ₀`, since the gradient is continuous in the chart `e₀`
 (`Filter.Tendsto.tendsto_symm_apply_of_continuousAt_mvfderiv_chart`), so they split along the
 complement `K' ⊕ range jC` as the theorem asks
-(`Submodule.exists_tendsto_and_sub_eq_of_isCompl_range`), and the flow carries `-∇f(yₙ)` to
+(`Submodule.exists_tendsto_and_sub_mem_of_isCompl`), and the flow carries `-∇f(yₙ)` to
 `-∇f(zₙ)`, tangent to `W^s(q)` (`mfderiv_negGradientFlow_apply_neg_mgradient`). The last vector
 of the second block is the gluing vector. The limit bases are positive by
 `exists_basis_coe_eq_snoc_and_orientation_eq_of_level` (`Orientation/Trajectory.lean`). At each
@@ -371,10 +371,10 @@ theorem eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientatio
       ((contMDiffAt_of_mem_maximalAtlas he₀ hy₀e).continuousAt_mvfderiv_apply (g := id)
         (V := fun x ↦ -mgradient 𝓘(ℝ, E) f x)
         (((contMDiff_neg_mgradient_one hf) y₀).of_le zero_le_one) le_rfl) hg₀ hgn
-  obtain ⟨κm, γm, hκmK, hκmt, hsplit⟩ :=
-    Submodule.exists_tendsto_and_sub_eq_of_isCompl_range hC hN₀K hNt
+  obtain ⟨κm, hκmK, hκmt, hsub⟩ := Submodule.exists_tendsto_and_sub_mem_of_isCompl hC hN₀K hNt
+  choose γm hγm using fun n ↦ LinearMap.mem_range.1 (neg_mem (hsub n))
   have hvn (n : ℕ) : τ n (κm n - jC (γm n)) = ⟨_, hgn n⟩ := by
-    rw [hsplit, hN, LinearEquiv.apply_symm_apply]
+    rw [hγm, neg_sub, sub_sub_cancel, hN, LinearEquiv.apply_symm_apply]
   -- The flow carries `-∇f(yₙ)` to `-∇f(zₙ)`, which is tangent to `W^s(q)`.
   have hγmS (n : ℕ) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n)
       (τ n (κm n - jC (γm n)) : E) ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)

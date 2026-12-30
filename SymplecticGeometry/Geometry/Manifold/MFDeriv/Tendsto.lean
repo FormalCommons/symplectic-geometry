@@ -13,14 +13,14 @@ import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 /-!
 # Limits of tangent vectors read in a chart
 
-Let `M` be a manifold modelled on a normed space `E`, `e` a chart of its `C^1` maximal atlas, and
-`yᵢ → y₀` points of `e.source`. Tangent vectors at different points are compared through their
-images under the differential of `e`. This file shows that the value of a vector field at `yᵢ`,
-pulled back by linear isomorphisms `τᵢ : V ≃ P_i` from a fixed finite-dimensional space `V` onto
-subspaces `P_i` of the tangent spaces, tends to its pullback at `y₀`, when the field is continuous
-at `y₀` in the chart and the readings `de ∘ τᵢ` converge to `de ∘ τ₀`. The reading at `y₀` is
-injective, since the differential of a chart is invertible (Tau Ceti's
-`TauCeti.isInvertible_mfderiv_chart`), so the convergence follows from
+Let `M` be a manifold modelled on a normed space `E` over a complete field `𝕜`, `e` a chart of
+its `C^1` maximal atlas, and `yᵢ → y₀` points of `e.source`. Tangent vectors at different points
+are compared through their images under the differential of `e`. This file shows that the value
+of a vector field at `yᵢ`, pulled back by linear isomorphisms `τᵢ : V ≃ P_i` from a fixed
+finite-dimensional space `V` onto subspaces `P_i` of the tangent spaces, tends to its pullback at
+`y₀`, when the field is continuous at `y₀` in the chart and the readings `de ∘ τᵢ` converge to
+`de ∘ τ₀`. The reading at `y₀` is injective, since the differential of a chart is invertible
+(Tau Ceti's `TauCeti.isInvertible_mfderiv_chart`), so the convergence follows from
 `Filter.Tendsto.tendsto_of_clm_apply_of_injective`.
 
 ## Main results
@@ -34,9 +34,10 @@ public section
 open Filter TauCeti
 open scoped Manifold Topology
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-  {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  {V : Type*} [NormedAddCommGroup V] [NormedSpace 𝕜 V] [FiniteDimensional 𝕜 V]
 
 /-- **Pullbacks of a vector field converge.** Let `yᵢ → y₀` along `l`, with `y₀` in the source
 of a chart `e` of the `C^1` maximal atlas, and let `τ₀ : V ≃ P₀` and `τᵢ : V ≃ P i` be linear
@@ -46,13 +47,13 @@ isomorphisms from a finite-dimensional space onto subspaces of the tangent space
 to `P₀` at `y₀` and to `P i` at `yᵢ`, then `τᵢ⁻¹ X(yᵢ)` tends to `τ₀⁻¹ X(y₀)`. -/
 theorem Filter.Tendsto.tendsto_symm_apply_of_continuousAt_mvfderiv_chart {ι : Type*}
     {l : Filter ι} {y : ι → M} {y₀ : M} (hy : Tendsto y l (𝓝 y₀))
-    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
-    (hy₀ : y₀ ∈ e.source) {P₀ : Submodule ℝ E} {P : ι → Submodule ℝ E} (τ₀ : V ≃ₗ[ℝ] P₀)
-    (τ : ∀ i, V ≃ₗ[ℝ] P i) {F : M → (V →L[ℝ] E)} (hF : ContinuousAt F y₀)
-    (hFτ₀ : ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y₀ (τ₀ v : E) = F y₀ v)
-    (hFτ : ∀ᶠ i in l, ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (y i) (τ i v : E) = F (y i) v)
-    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
-    (hX : ContinuousAt (fun x ↦ mvfderiv 𝓘(ℝ, E) e x (X x)) y₀) (hX₀ : X y₀ ∈ P₀)
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M)
+    (hy₀ : y₀ ∈ e.source) {P₀ : Submodule 𝕜 E} {P : ι → Submodule 𝕜 E} (τ₀ : V ≃ₗ[𝕜] P₀)
+    (τ : ∀ i, V ≃ₗ[𝕜] P i) {F : M → (V →L[𝕜] E)} (hF : ContinuousAt F y₀)
+    (hFτ₀ : ∀ v, mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e y₀ (τ₀ v : E) = F y₀ v)
+    (hFτ : ∀ᶠ i in l, ∀ v, mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e (y i) (τ i v : E) = F (y i) v)
+    {X : (x : M) → TangentSpace 𝓘(𝕜, E) x}
+    (hX : ContinuousAt (fun x ↦ mvfderiv 𝓘(𝕜, E) e x (X x)) y₀) (hX₀ : X y₀ ∈ P₀)
     (hXi : ∀ i, X (y i) ∈ P i) :
     Tendsto (fun i ↦ (τ i).symm ⟨X (y i), hXi i⟩) l (𝓝 (τ₀.symm ⟨X y₀, hX₀⟩)) := by
   have hinj : Function.Injective (F y₀) := by
