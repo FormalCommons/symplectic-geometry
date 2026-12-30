@@ -60,7 +60,9 @@ the marks nor the components on which the cross ratios are computed
 not depend on `z` (`TreeCurve.reglueMoveCrossRatios_congr`). The regluing with an extra point is
 `Subtype.mkD` of these cross ratios, for a fixed `z`, and so for every `z`
 (`TreeCurve.reglueMove_eq_mkD`), except where the extra point sits at a node that stays
-(`TreeCurve.IsAtStayingNode`).
+(`TreeCurve.IsAtStayingNode`). Along a line `t ↦ a + t • k` with `k` independent of `a`, the
+points with `t ≠ 0` near `0` are at no node that stays
+(`TreeCurve.eventually_not_isAtStayingNode_add_smul`).
 
 These cross ratios are wrong at such a node: if `τ e.1 = 0` at a branch `e` on `v` and `w` is
 proportional to `Z e *ᵥ ![σ e, 1]`, the coordinates of the moved flag point, then the vector of
@@ -1052,6 +1054,33 @@ theorem eventually_not_isAtStayingNode
   by_cases he : (flagPoint C.data e).1 = v
   · exact (C.eventually_det_mulVec_ne_zero y hZ (hf e he)).mono fun p hp _ _ ↦ hp
   · exact Eventually.of_forall fun p h ↦ absurd h he
+
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+/-- **A punctured line through a point leaves the nodes that stay.** If the matrices `Z e` are
+invertible and `k` is independent of `a`, then for `t ≠ 0` near `0` the point `a + t • k` is at no
+node that stays: each determinant `det (Z e *ᵥ ![σ e, 1], a + t • k)` is affine in `t` and not
+identically zero. -/
+theorem eventually_not_isAtStayingNode_add_smul (hdet : ∀ e, (Z e).det ≠ 0)
+    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (v : C.V) {a k : Fin 2 → ℂ}
+    (hk : (Matrix.of ![a, k]).det ≠ 0) :
+    ∀ᶠ t in 𝓝[≠] (0 : ℂ), ¬ C.IsAtStayingNode Z σ τ v (a + t • k) := by
+  simp_rw [not_isAtStayingNode_iff]
+  refine eventually_all.2 fun e ↦ ?_
+  have hne : Z e *ᵥ ![σ e, 1] ≠ 0 := fun h0 ↦
+    one_ne_zero (congrFun (Matrix.eq_zero_of_mulVec_eq_zero (hdet e) h0) 1)
+  by_cases h0 : (Matrix.of ![Z e *ᵥ ![σ e, 1], a]).det = 0
+  · -- Then `k` is independent of the moved flag point of `e`, which is nonzero.
+    have h1 : (Matrix.of ![Z e *ᵥ ![σ e, 1], k]).det ≠ 0 := fun h1 ↦
+      hne (Matrix.eq_zero_of_det_ne_zero_of_det_eq_zero hk
+        (by rw [Matrix.det_of_swap, h0, neg_zero]) (by rw [Matrix.det_of_swap, h1, neg_zero]))
+    filter_upwards [self_mem_nhdsWithin] with t ht _ _
+    rw [Matrix.det_of_add_smul_right, h0, zero_add]
+    exact mul_ne_zero ht h1
+  · have hc : Continuous fun t : ℂ ↦ (Matrix.of ![Z e *ᵥ ![σ e, 1], a + t • k]).det := by
+      simp_rw [Matrix.det_of_add_smul_right]; fun_prop
+    have := hc.continuousAt.eventually_ne (x := 0)
+      (by rwa [Matrix.det_of_add_smul_right, zero_mul, add_zero])
+    exact (eventually_nhdsWithin_of_eventually_nhds this).mono fun _ ht _ _ ↦ ht
 
 include hZ in
 /-- **Near `(0, 0, x₀, w₀)` the cross ratios of the regluing with an extra point, once they lie in
