@@ -263,6 +263,45 @@ theorem restrictNormalIso_footprintMap :
   -- `normalIso J s`; what is left moves `L`, `Λ` and the swaps
   simp only [Functor.map_comp, Category.assoc]
   refine whisker_eq _ (whisker_eq _ ?_)
+  -- the two pullback identifications after the left side's swap, moved before it
+  have nat := (Sheaf.sheafComposeIhomCompIhomIso
+    (J := Opens.grothendieckTopology (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))
+    (ModuleCat.of k (k ⊗[ℤ] o.line s))
+    (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.naturality
+  simp only [Functor.comp_map] at nat
+  conv_lhs => rw [← reassoc_of% nat, ← reassoc_of% nat]
+  -- on the right, the pullback along `ι` of the swap written as the swap at the slice of `t`:
+  -- the stray identity is split as the move of `L` past `ι^*` and back
+  conv_rhs => rw [← Iso.hom_inv_id_app (Sheaf.pullbackSheafComposeIso
+    (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))) (ofHom (σ.regStratumSliceInclusion h s t))),
+    Functor.map_comp, Category.assoc]
+  open TopCat.Sheaf in
+    conv_rhs => rw [← sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app_assoc]
+  -- the moves of `L` and of `Λ` past `ι^*` pushed past the maps after them
+  repeat rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc
+    (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))) (f := ofHom (σ.regStratumSliceInclusion h s t))]
+  conv_rhs => simp only [← Functor.map_comp_assoc
+    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))))]
+  repeat rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc
+    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (f := ofHom (σ.regStratumSliceInclusion h s t))]
+  -- the right side's two pullback identifications moved before its swap too
+  conv_rhs => rw [Functor.map_comp (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))),
+    Category.assoc, Functor.map_comp (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))),
+    Category.assoc, ← reassoc_of% nat, ← reassoc_of% nat]
+  -- the moves of `Λ` past `ι^*` and past the pullback to the slice of `s`, as the move past the
+  -- pullback to the slice of `t`
+  have e : ofHom (σ.regStratumSliceInclusion h s t) ≫ ofHom (σ.regStratumIicSliceInclusion h s) =
+      ofHom (σ.regStratumIicSliceInclusion h t) := rfl
+  have key := Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app
+    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))) e
+    ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
+      (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))
+  rw [← Category.assoc, ← Iso.app_hom, ← Iso.eq_comp_inv, Category.assoc] at key
+  conv_rhs => rw [reassoc_of% key]
+  -- the identification `ι^* (sl_s)^* ≅ (sl_t)^*` moved past the pullback of the slice comparison
+  conv_rhs => rw [Iso.app_inv, ← Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
   sorry
 
 end Orientation
