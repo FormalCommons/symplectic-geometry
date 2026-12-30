@@ -34,7 +34,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.InteriorPushforward
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TopDegreeCoefficients
-import SymplecticGeometry.Geometry.Manifold.ModelTransport.Boundaryless
+import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
 
 /-!
 # The orientation sheaves of a manifold with boundary
@@ -90,8 +90,9 @@ When `M` has no boundary, charted on `E` with the model `𝓘(ℝ, E)`, the inte
 and its inclusion is a homeomorphism (`ModelWithCorners.isHomeomorph_subtypeVal_interior`). Then
 `SymplecticGeometry.orientationSheafIso` identifies `orientationSheaf k M 𝓘(ℝ, E)` with the sheaf
 of the orientation K-sheaf of `M` itself: it is `orientationSheafPushforwardIso` for that
-inclusion (`orientationSheafIso_def`), and `orientationSheafIso_hom_app` reduces its maps of germs
-to those of `orientationSheafPushforwardIso`.
+inclusion (`orientationSheafIso_def` and `orientationSheafIsoOfBoundarylessManifold_def`), and
+`orientationSheafIso_hom_app` reduces its maps of germs to those of
+`orientationSheafPushforwardIso`.
 
 More generally, when `M` is charted with a model `I` on `E` and has no boundary
 (`BoundarylessManifold I M`), and also carries some charts on `E`,
@@ -101,7 +102,7 @@ case `I = 𝓘(ℝ, E)`), and
 `orientationSheafIsoOfBoundarylessManifold_hom_app` gives its maps of germs. The orientation
 K-sheaf is the local homology, which does not depend on the charts on `E`; they only make it a
 K-sheaf. For a boundaryless model, such as `modelWithCornersHalfSpaceOrSelf 0`, Tau Ceti's
-`TauCeti.BoundarylessModel` supplies them (`ModelWithCorners.boundarylessChartedSpace`).
+`Homeomorph.chartedSpaceComp` applied to `I.toHomeomorph : H ≃ₜ E` supplies them.
 
 For such a boundaryless `M` and an open `U ⊆ M`, itself charted on `E`,
 `SymplecticGeometry.orientationSheafRestrictIso` identifies the restriction to `U` of the sheaf of
@@ -565,7 +566,7 @@ normed space `E`, with no boundary, and also charted on `E` itself, the orientat
 for `I` is isomorphic to the sheaf that corresponds, under the equivalence of sheaves and
 K-sheaves, to the orientation K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of `M`, `n = dim E`. The charts on
 `E` need not be related to those of `I`: they only make the local homology a K-sheaf. For a
-boundaryless model `I`, `ModelWithCorners.boundarylessChartedSpace I M` gives such charts. -/
+boundaryless model `I`, `I.toHomeomorph.chartedSpaceComp M` gives such charts. -/
 def orientationSheafIsoOfBoundarylessManifold :
     orientationSheaf k M I ≅
       haveI := ChartedSpace.locallyCompactSpace E M
@@ -612,16 +613,16 @@ theorem orientationSheafIsoOfBoundarylessManifold_hom_app (K : Compacts (TopCat.
 end BoundarylessManifold
 
 /-- A Hausdorff space charted on `HalfSpaceOrSelf 0`, with the boundaryless model of dimension
-`0`, gets charts on `ULift (EuclideanSpace ℝ (Fin 0))` from
-`ModelWithCorners.boundarylessChartedSpace`, and for them its orientation sheaf is the sheaf of its
+`0`, gets charts on `ULift (EuclideanSpace ℝ (Fin 0))` from `Homeomorph.chartedSpaceComp`
+applied to `ModelWithCorners.toHomeomorph`, and for them its orientation sheaf is the sheaf of its
 orientation K-sheaf. -/
 example (M : Type w) [TopologicalSpace M] [T2Space M] [ChartedSpace (HalfSpaceOrSelf.{w} 0) M] :
-    letI := (modelWithCornersHalfSpaceOrSelf.{w} 0).boundarylessChartedSpace M
+    letI := (modelWithCornersHalfSpaceOrSelf.{w} 0).toHomeomorph.chartedSpaceComp M
     haveI := ChartedSpace.locallyCompactSpace (ULift.{w} (EuclideanSpace ℝ (Fin 0))) M
     orientationSheaf k M (modelWithCornersHalfSpaceOrSelf.{w} 0) ≅
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
         (TauCeti.orientationKSheaf (ModuleCat.of k k) M (ULift.{w} (EuclideanSpace ℝ (Fin 0)))) :=
-  letI := (modelWithCornersHalfSpaceOrSelf.{w} 0).boundarylessChartedSpace M
+  letI := (modelWithCornersHalfSpaceOrSelf.{w} 0).toHomeomorph.chartedSpaceComp M
   orientationSheafIsoOfBoundarylessManifold k M (modelWithCornersHalfSpaceOrSelf.{w} 0)
 
 section Boundaryless
@@ -640,14 +641,10 @@ def orientationSheafIso :
         (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) :=
   orientationSheafIsoOfBoundarylessManifold k M 𝓘(ℝ, E)
 
-/-- The isomorphism `orientationSheafIso` unfolds `orientationSheaf` into the pushforward along
-the inclusion of the interior, which is a homeomorphism since the interior is all of `M`, and
-then applies `orientationSheafPushforwardIso` to that inclusion. -/
+/-- The isomorphism `orientationSheafIso` is `orientationSheafIsoOfBoundarylessManifold` for the
+model `𝓘(ℝ, E)`. -/
 theorem orientationSheafIso_def :
-    orientationSheafIso k M (E := E) =
-      eqToIso (orientationSheaf_def k M _) ≪≫
-        orientationSheafPushforwardIso k (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M))
-          (𝓘(ℝ, E).isHomeomorph_subtypeVal_interior (M := M)) :=
+    orientationSheafIso k M (E := E) = orientationSheafIsoOfBoundarylessManifold k M 𝓘(ℝ, E) :=
   (rfl)
 
 /-- At a compact set `K ⊆ M`, the map of germs along `K` that `orientationSheafIso` induces is

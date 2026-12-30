@@ -1232,7 +1232,8 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIs
     (hf.homeomorph f).restrictModelWithCornersInterior 𝓘(ℝ, E) 𝓘(ℝ, E) rfl
   have hf' : IsHomeomorph f'.toContinuousMap := f'.isHomeomorph
   rw [orientationSheafPushforwardIsoOfIsHomeomorph_def, orientationSheafIso_def,
-    orientationSheafIso_def]
+    orientationSheafIso_def, orientationSheafIsoOfBoundarylessManifold_def,
+    orientationSheafIsoOfBoundarylessManifold_def]
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
     Category.assoc, eqToHom_trans_assoc]
   -- both sides are `orientationSheafPushforwardIso` for the inclusion `M° → N`, written as
