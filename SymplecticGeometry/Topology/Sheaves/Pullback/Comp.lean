@@ -136,7 +136,9 @@ identification (`cancel_mono`).
   `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app`,
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app` and
   `TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app`
-  that fold chains of identifications into it.
+  that fold chains of identifications into it. With them,
+  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_inv_app_of_comm` compares two such chains over
+  a commutative square of maps between two factorizations.
 * `TopCat.Sheaf.pullbackCompIsoOfComm`: for a commutative square `f ≫ g = f' ≫ g'`, the
   identification `g^* ⋙ f^* ≅ g'^* ⋙ f'^*` through the pullback along the composite. Its
   inverse is the identification for the square read the other way
@@ -425,9 +427,7 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_o
   rw [germ_stalkPullbackIso_hom_assoc, germ_stalkPullbackIso_hom]
   -- the unit for `f ≫ g`, followed by the inverse of the isomorphism, is the unit for `g` and
   -- then for `f`
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g F U)).trans
-      (Category.assoc _ _ _))
+  exact pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_assoc f g F U _
 
 /-- On stalks, the isomorphism `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` at `F`,
 for a map `h` equal to `f ≫ g`: read through the inverses of `TopCat.Sheaf.stalkPullbackIso`,
@@ -793,6 +793,32 @@ theorem pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_ho
     Category.id_comp]
 
 end Triple
+
+/-- For a commutative square `c' ≫ j = ι ≫ c` lying over two factorizations `c ≫ d = a ≫ b` and
+`c' ≫ d' = a' ≫ b`, with `ι ≫ a = a'` and `j ≫ d = d'`, the identification
+`a'^* b^* F ≅ c'^* d'^* F` through `(a' ≫ b)^* F` is the chain of identifications through
+`ι^* a^* b^* F`, `ι^* c^* d^* F` and `c'^* j^* d^* F`. -/
+theorem pullbackCompIsoOfEq_hom_app_comp_inv_app_of_comm {P Q R U V W : TopCat.{v}}
+    {ι : P ⟶ Q} {a : Q ⟶ R} {a' : P ⟶ R} {b : R ⟶ U} {c : Q ⟶ V} {d : V ⟶ U} {c' : P ⟶ W}
+    {d' : W ⟶ U} {j : W ⟶ V} (e : ι ≫ a = a') (hs : c ≫ d = a ≫ b) (ht : c' ≫ d' = a' ≫ b)
+    (hj : j ≫ d = d') (hc : c' ≫ j = ι ≫ c) (F : U.Sheaf A) :
+    (pullbackCompIsoOfEq A (f := a') (g := b) rfl).hom.app F ≫
+        (pullbackCompIsoOfEq A ht).inv.app F =
+      (pullbackCompIsoOfEq A e).inv.app ((pullback A b).obj F) ≫
+        (pullback A ι).map
+          ((pullbackCompIsoOfEq A (f := a) (g := b) rfl).hom.app F ≫
+            (pullbackCompIsoOfEq A hs).inv.app F) ≫
+        (pullbackCompIsoOfEq A (f := ι) (g := c) rfl).hom.app ((pullback A d).obj F) ≫
+        (pullbackCompIsoOfEq A hc).inv.app ((pullback A d).obj F) ≫
+        (pullback A c').map ((pullbackCompIsoOfEq A hj).hom.app F) := by
+  rw [← Iso.app_inv (pullbackCompIsoOfEq A ht) F, Iso.comp_inv_eq]
+  simp only [Functor.map_comp, Category.assoc, Iso.app_hom]
+  rw [pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+    pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+    pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app]
 
 section Square
 
