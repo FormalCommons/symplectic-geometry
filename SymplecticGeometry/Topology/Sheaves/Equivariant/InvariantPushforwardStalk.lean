@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantGerm
 import SymplecticGeometry.Topology.Sheaves.Equivariant.PullbackInvariantPushforward
+import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
 # Stalks of the sheaf of invariant sections
@@ -30,6 +31,11 @@ invariant section of `F₁`
 `φ` has the same germ at `y` as the given section, so the same germ at `p y`. No assumption on the
 order of `K` in the ring of coefficients is needed.
 
+For a closed map `p`, with no assumption on `K` or on the fibres, the stalk of `(p_* F)^K` at a
+point vanishes when the stalks of `F` vanish along the fibre over it: the inclusion of the
+invariant sections into `p_* F` is injective on stalks, and the stalk of `p_* F` there vanishes
+by `TopCat.Sheaf.isZero_stalk_pushforward_of_isClosedMap`.
+
 Pardon works with equivariant sheaves on spaces with finite group actions in Appendix A of
 [Pardon2016].
 
@@ -38,6 +44,9 @@ Pardon works with equivariant sheaves on spaces with finite group actions in App
 * `SymplecticGeometry.EquivariantStructure.isIso_stalkFunctor_map_invariantPushforwardMap`: if `φ`
   is an isomorphism on the stalk at `y`, the induced morphism of sheaves of invariant sections is
   an isomorphism on the stalk at `p y`.
+* `SymplecticGeometry.EquivariantStructure.isZero_stalk_invariantPushforward_of_isClosedMap`: for
+  a closed map `p`, the stalk of the sheaf of invariant sections at `x` vanishes when the stalks
+  of `F` vanish at every point of `p⁻¹ x`.
 
 ## References
 
@@ -106,6 +115,28 @@ theorem isIso_stalkFunctor_map_invariantPushforwardMap [Finite K] [T2Space Y]
       coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
       LinearEquiv.apply_symm_apply, map_sub, sub_eq_zero, Presheaf.germ_res_apply',
       Presheaf.germ_res_apply', ← Presheaf.stalkFunctor_map_germ_apply, ha]
+
+section IsClosedMap
+
+variable {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F)
+
+/-- For a closed map `p`, the stalk of the sheaf of invariant sections at `x` vanishes once the
+stalks of `F` vanish at every point of the fibre `p⁻¹ x`. The inclusion into `p_* F` is injective
+on stalks, and the stalk of `p_* F` at `x` vanishes
+(`TopCat.Sheaf.isZero_stalk_pushforward_of_isClosedMap`). -/
+theorem isZero_stalk_invariantPushforward_of_isClosedMap (hpc : IsClosedMap p) {x : Y'}
+    (hF : ∀ y, p y = x → Limits.IsZero (F.presheaf.stalk y)) :
+    Limits.IsZero ((e.invariantPushforward p hp).presheaf.stalk x) := by
+  have : Subsingleton ((Presheaf.stalkFunctor (ModuleCat k) x).obj
+      ((Sheaf.pushforward _ p).obj F).presheaf) :=
+    ModuleCat.subsingleton_of_isZero (Sheaf.isZero_stalk_pushforward_of_isClosedMap p hpc F hF)
+  have : Subsingleton ((e.invariantPushforward p hp).presheaf.stalk x) :=
+    (Presheaf.stalkFunctor_map_injective_of_app_injective
+      (f := (e.invariantPushforwardι p hp).hom)
+      (fun U ↦ e.invariantPushforwardι_hom_app_injective p hp U) x).subsingleton
+  exact ModuleCat.isZero_of_subsingleton _
+
+end IsClosedMap
 
 end EquivariantStructure
 
