@@ -157,6 +157,32 @@ private theorem pullback_map_pullbackIdIso_aux (k : Type u) [CommRing k] {P' P Y
   rw [Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
     Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
   simp only [← Functor.map_comp, hχ]
+/-- A step of `sliceNormalOrientationIso_restrictMap`. For `φC ≫ pre = pre' = pre' ≫ 𝟙 Y` and a
+functor `Φ`, the identification of iterated pullbacks for the first equation, the inverse of the
+one for the second, and `pre'^*` of `pullbackIdIso`, under `Φ`, compose to the first
+identification. The three factors and their target are left free, with their values as
+hypotheses, so that the lemma rewrites a chain whose maps and objects agree with these only by
+unfolding. -/
+private theorem pullbackCompIsoOfEq_hom_app_comp_pullbackIdIso_aux (k : Type u)
+    [CommRing k] {P' P Y : TopCat.{u}} {C : Type*} [Category C]
+    (Φ : Sheaf (Opens.grothendieckTopology P') (ModuleCat.{u} k) ⥤ C)
+    (φC : P' ⟶ P) (pre : P ⟶ Y) (pre' : P' ⟶ Y) (e₁ : φC ≫ pre = pre')
+    (e₂ : pre' ≫ 𝟙 Y = pre') (F : Sheaf (Opens.grothendieckTopology Y) (ModuleCat.{u} k))
+    {R₁ R₂ R : C}
+    (φ₁ : Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) φC).obj
+      ((Sheaf.pullback (ModuleCat.{u} k) pre).obj F)) ⟶ R₁) (φ₂ : R₁ ⟶ R₂) (φ₃ : R₂ ⟶ R)
+    (hR : R = Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) pre').obj F))
+    (hφ : φ₁ ≫ φ₂ ≫ φ₃ = Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₁).hom.app F) ≫
+      Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₂).inv.app F) ≫
+      Φ.map ((Sheaf.pullback (ModuleCat.{u} k) pre').map
+        ((Sheaf.pullbackIdIso (ModuleCat.{u} k) Y).hom.app F)) ≫ eqToHom hR.symm) :
+    φ₁ ≫ φ₂ ≫ φ₃ =
+      Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₁).hom.app F) ≫ eqToHom hR.symm := by
+  rw [hφ, Sheaf.pullbackCompIsoOfEq_inv_app_comp_id]
+  subst hR
+  simp only [eqToHom_refl, Category.comp_id, ← Functor.map_comp]
+  simp
+
 
 section RestrictMap
 
