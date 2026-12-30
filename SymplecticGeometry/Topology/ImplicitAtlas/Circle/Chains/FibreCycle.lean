@@ -29,8 +29,8 @@ $C_1(E(Y), E(Y')) \oplus C_2(B(Y), B(Y'))$:
 This is `circleChains.fibreCycle R P v w`, written with `circleChains.inl` and `circleChains.inr`
 (`circleChains.fibreCycle_fst`, `circleChains.fibreCycle_snd`, through the projections
 `circleChains.fst` and `circleChains.snd`). With Mathlib's signs, the differential of the cone
-`CochainComplex.mappingCone` is $(a, b) \mapsto (-da, \pi_* a + db)$ (`circleChains.inl_v_d`,
-`circleChains.inr_f_d`). Since $a_v$ is a
+`CochainComplex.mappingCone` is $(a, b) \mapsto (-da, \pi_* a + db)$ (`circleChains.inl_v_d`, and
+`HomologicalComplex.Hom.comm` for the chain map `circleChains.inr`). Since $a_v$ is a
 cycle (`circleChains.d_orbitChain`) and $db = \pi_* a_v$, because $\pi$ is constant on the orbit
 of $v$ (`circleChains.d_fibrePointChain`), the element $(-a_v, b)$ is a cycle
 (`circleChains.d_fibreCycle`). All three chains are additive in `w`, so `-w` gives their negatives
@@ -226,7 +226,7 @@ Mathlib's signs for the differential of `CochainComplex.mappingCone`. -/
 theorem d_fibreCycle (w : circle.orientation ⊤) :
     ((circleChains R).obj P).d (-1) 0 (fibreCycle R P v w) = 0 := by
   rw [fibreCycle_apply, map_add, map_neg, map_neg, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
-    inl_v_d _ _ 0 (-1) 1 (by norm_num) (by norm_num), inr_f_d, ModuleCat.comp_apply,
+    inl_v_d _ _ 0 (-1) 1 (by norm_num) (by norm_num), Hom.comm, ModuleCat.comp_apply,
     d_fibrePointChain]
   simp only [ModuleCat.hom_sub, LinearMap.sub_apply, ModuleCat.hom_comp, LinearMap.coe_comp,
     Function.comp_apply]
