@@ -65,6 +65,11 @@ onto a fibre of the universal curve ([Pardon2016], Appendix C, §C.1).
   fibre over `b`, is an unfolding at `b` (`SymplecticGeometry.CurveChart.Unfolding`), since the
   lift of the normalization of that fibre is smooth off the flag points
   (`SymplecticGeometry.CurveChart.contMDiffOn_normalizationLift_comp`).
+* `SymplecticGeometry.CurveChart.BranchCoordinates.isCompact_thickDomain`: the thick domain is
+  compact.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.exists_mem_thickDomain_of_mem_plumbedDomain`:
+  for `‖σ e‖ < 1` and `‖τ f‖ < 1`, every point of the plumbed domain is a point of the thick
+  domain or related to one by the plumbing relation.
 * `SymplecticGeometry.CurveChart.Regluing.base_center`: a regluing at `b₀` sends `(0, 0, x₀)` to
   `b₀`.
 * `SymplecticGeometry.CurveChart.Regluing.toUnfolding`: at `σ = 0` and `τ = 0` a regluing at `b₀`
@@ -370,6 +375,12 @@ theorem pt_zero (e : (c.fibre b₀).Flag × Bool) : ζ.pt e 0 = flagPoint (c.fib
 theorem continuous_pt (e : (c.fibre b₀).Flag × Bool) : Continuous (ζ.pt e) :=
   continuous_sigmaMk.comp ((ζ.coord e).continuous.comp OnePoint.continuous_coe)
 
+/-- The coordinate at a branch, read in the normalization, is an open embedding of `ℂ`. -/
+theorem isOpenEmbedding_pt (e : (c.fibre b₀).Flag × Bool) :
+    Topology.IsOpenEmbedding (ζ.pt e) :=
+  Topology.IsOpenEmbedding.sigmaMk.comp
+    ((ζ.coord e).toHomeomorph.isOpenEmbedding.comp OnePoint.isOpenEmbedding_coe)
+
 /-- The image of the closed disc of radius `2` about `0` at the branch `e`. -/
 def disc (e : (c.fibre b₀).Flag × Bool) : Set (Σ i, (c.fibre b₀).X i) :=
   ζ.pt e '' Metric.closedBall 0 2
@@ -498,6 +509,24 @@ theorem thickDomain_subset_plumbedDomain {σ : (c.fibre b₀).Flag × Bool → �
   hz e he (Set.image_mono (Metric.closedBall_subset_ball ((Real.lt_sqrt (norm_nonneg _)).2
     (pow_lt_self_of_lt_one₀ (norm_pos_iff.2 he) (hτ e.1) one_lt_two))) hmem)
 
+/-- **The thick domain is closed**: it is the complement of finitely many images of open discs
+under the coordinates at the branches, which are open embeddings. -/
+theorem isClosed_thickDomain (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
+    IsClosed (ζ.thickDomain σ τ) := by
+  have h : ζ.thickDomain σ τ =
+      ⋂ e, ⋂ (_ : τ e.1 ≠ 0), (ζ.pt e '' Metric.ball (σ e) √‖τ e.1‖)ᶜ := by
+    ext z
+    simp only [mem_thickDomain_iff, Set.mem_iInter, Set.mem_compl_iff]
+  rw [h]
+  exact isClosed_iInter fun e ↦ isClosed_iInter fun _ ↦
+    ((ζ.isOpenEmbedding_pt e).isOpenMap _ Metric.isOpen_ball).isClosed_compl
+
+/-- **The thick domain is compact**, as a closed set of the compact normalization of the curve
+over `b₀`. -/
+theorem isCompact_thickDomain (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
+    IsCompact (ζ.thickDomain σ τ) :=
+  (ζ.isClosed_thickDomain σ τ).isCompact
+
 /-- **The nodes that stay** at the parameters `(σ, τ)`: the moved points `pt e (σ e)` of the
 branches `e` whose node is not glued, `τ e.1 = 0`. -/
 def remainingNodes (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
@@ -543,6 +572,55 @@ theorem not_plumbingRel_of_isEmpty [IsEmpty (c.fibre b₀).Flag]
     (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ)
     (z z' : Σ i, (c.fibre b₀).X i) : ¬ ζ.PlumbingRel σ τ z z' :=
   fun ⟨e, _⟩ ↦ isEmptyElim e.1
+
+/-- **Every point of the plumbed domain is a point of the thick domain, or related to one.** For
+`‖σ e‖ < 1` and `‖τ f‖ < 1`, a point `z` of the plumbed domain that is not in the thick domain is
+`pt e (σ e + u)` with `‖τ e.1‖ < ‖u‖ < √‖τ e.1‖`, and the plumbing relation relates it to the
+point `pt (e.1, !e.2) (σ (e.1, !e.2) + τ e.1 / u)` of the opposite branch, which lies in the thick
+domain. -/
+theorem exists_mem_thickDomain_of_mem_plumbedDomain {σ : (c.fibre b₀).Flag × Bool → ℂ}
+    {τ : (c.fibre b₀).Flag → ℂ} (hσ : ∀ e, ‖σ e‖ < 1) (hτ : ∀ f, ‖τ f‖ < 1)
+    {z : Σ i, (c.fibre b₀).X i} (hz : z ∈ ζ.plumbedDomain σ τ) :
+    ∃ z' ∈ ζ.thickDomain σ τ, z' = z ∨ ζ.PlumbingRel σ τ z z' := by
+  by_cases h : z ∈ ζ.thickDomain σ τ
+  · exact ⟨z, h, .inl rfl⟩
+  simp only [mem_thickDomain_iff, not_forall, not_not] at h
+  obtain ⟨e, he, w, hw, rfl⟩ := h
+  have hsqrt : ∀ f, √‖τ f‖ < 1 := fun f ↦
+    (Real.sqrt_lt' one_pos).2 (by rw [one_pow]; exact hτ f)
+  have hτ0 : 0 < ‖τ e.1‖ := norm_pos_iff.2 he
+  -- The point is `pt e (σ e + u)` with `‖τ e.1‖ < ‖u‖ < √‖τ e.1‖`.
+  set u := w - σ e with hu_def
+  have hu_lt : ‖u‖ < √‖τ e.1‖ := by rwa [Metric.mem_ball, dist_eq_norm] at hw
+  have hu_gt : ‖τ e.1‖ < ‖u‖ := lt_of_not_ge fun hle ↦
+    ζ.mem_plumbedDomain_iff.1 hz e he ⟨w, by rwa [Metric.mem_closedBall, dist_eq_norm], rfl⟩
+  have hu0 : 0 < ‖u‖ := hτ0.trans hu_gt
+  -- The point of the opposite branch, at `u' = τ e.1 / u`, with `√‖τ e.1‖ < ‖u'‖ < 1`.
+  set e' : (c.fibre b₀).Flag × Bool := (e.1, !e.2)
+  set u' := τ e.1 / u
+  have hu' : ‖u'‖ = ‖τ e.1‖ / ‖u‖ := norm_div _ _
+  have hu'_lt : ‖u'‖ < 1 := by rwa [hu', div_lt_one hu0]
+  have hu'_gt : √‖τ e.1‖ < ‖u'‖ := by
+    rw [hu', lt_div_iff₀ hu0]
+    calc √‖τ e.1‖ * ‖u‖ < √‖τ e.1‖ * √‖τ e.1‖ :=
+          mul_lt_mul_of_pos_left hu_lt (Real.sqrt_pos.2 hτ0)
+      _ = ‖τ e.1‖ := Real.mul_self_sqrt (norm_nonneg _)
+  refine ⟨ζ.pt e' (σ e' + u'), ?_, .inr ⟨e, u, u', hu_lt.trans (hsqrt _), hu'_lt,
+    mul_div_cancel₀ _ (norm_pos_iff.1 hu0), fun h ↦ (he h).elim, by rw [hu_def, add_sub_cancel],
+    rfl⟩⟩
+  refine ζ.mem_thickDomain_iff.2 fun e'' _ ⟨v, hv, hveq⟩ ↦ ?_
+  rw [Metric.mem_ball, dist_eq_norm] at hv
+  by_cases hee : e'' = e'
+  · subst hee
+    rw [ζ.pt_injective _ hveq, add_sub_cancel_left] at hv
+    exact (hu'_gt.trans hv).false
+  · -- Otherwise the two points lie in the disjoint discs at `e''` and `e'`.
+    refine (ζ.disjoint_disc hee).ne_of_mem (ζ.pt_mem_disc ?_) (ζ.pt_mem_disc ?_) hveq
+    · calc ‖v‖ = ‖σ e'' + (v - σ e'')‖ := by rw [add_sub_cancel]
+        _ ≤ ‖σ e''‖ + ‖v - σ e''‖ := norm_add_le _ _
+        _ ≤ 2 := by linarith [hσ e'', hsqrt e''.1]
+    · calc ‖σ e' + u'‖ ≤ ‖σ e'‖ + ‖u'‖ := norm_add_le _ _
+        _ ≤ 2 := by linarith [hσ e']
 
 end BranchCoordinates
 
