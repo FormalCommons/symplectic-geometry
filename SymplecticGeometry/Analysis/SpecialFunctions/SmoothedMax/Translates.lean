@@ -13,8 +13,9 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 /-!
 # The smoothed minimum of two opposite translates of a V-shaped function
 
-Let `κ : ℝ → ℝ` be differentiable with `|κ'| ≤ δ`, with slope `-δ` on `(-∞, -R₀]` and slope `δ`
-on `[R₀, ∞)`, as an admissible weight of the Floer moduli spaces is. For a length `R`, this file
+Let `κ : ℝ → ℝ` be differentiable with slope `-δ` on `(-∞, -R₀]` and slope `δ` on `[R₀, ∞)`,
+the end slopes that `IsAdmissibleWeight` asks of a weight, and assume moreover `|κ'| ≤ δ`
+everywhere: `IsAdmissibleWeight` does not give that bound. For a length `R`, this file
 studies the function `s ↦ smoothedMin ε (κ (s + R)) (κ (s - R))` of smoothed minima of width `ε`
 of the translate of `κ` by `-R` and that by `R`. This is the weight on a neck of length `2 R`
 that glues the weight of the piece on the left, read in the coordinate `s + R`, to that of the
@@ -73,7 +74,9 @@ theorem abs_deriv_smoothedMin_comp_add_comp_sub_le (hκ : Differentiable ℝ κ)
     (hκ _).comp s (differentiableAt_id.add_const R)
   have h₂ : DifferentiableAt ℝ (fun s ↦ κ (s - R)) s :=
     (hκ _).comp s (differentiableAt_id.sub_const R)
-  refine (abs_deriv_smoothedMin_le_max h₁ h₂).trans ?_
+  have h := abs_deriv_smoothedMin_sub_le (δ := ε) h₁ h₂ 0
+  simp only [sub_zero] at h
+  refine h.trans ?_
   rw [deriv_comp_add_const, deriv_comp_sub_const]
   exact max_le (hκδ _) (hκδ _)
 
