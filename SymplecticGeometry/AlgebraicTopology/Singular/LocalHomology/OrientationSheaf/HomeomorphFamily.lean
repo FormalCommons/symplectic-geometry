@@ -19,13 +19,18 @@ Let `M` be a Hausdorff space charted with corners on a finite-dimensional real n
 with model `I`, let `P` be a topological space and `h : P → (M ≃ₜ M)` a family of homeomorphisms
 with `(t, y) ↦ h t y` continuous. A section `s` of the orientation sheaf of `M` over an open set
 `U` is transported along `h t` to a section over `(h t)⁻¹ U`, by the inverse of
-`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph`. This file shows that at a point
-`x` of the interior `M°` with `h t₀ x ∈ U`, the germ at `x` of the transported section does not
-change for `t` near `t₀`
+`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph`. This file shows that at every
+point `x` of `M`, on the boundary or not, with `h t₀ x ∈ U`, the germ at `x` of the transported
+section does not change for `t` near `t₀`
 (`SymplecticGeometry.eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq`).
+For a preconnected parameter space and a section over all of `M`, the germ at `x` of the
+transport is then independent of the parameter
+(`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph_inv_app_top_germ_eq`).
 
-The proof reads everything in the local homology of the interior `M°`, which is charted on `E`
-without boundary, through `SymplecticGeometry.orientationSheafInteriorStalkIso`:
+The first step is the case of a point `x` of the interior `M°`
+(`eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq_of_mem_interior`). Its
+proof reads everything in the local homology of `M°`, which is charted on `E` without boundary,
+through `SymplecticGeometry.orientationSheafInteriorStalkIso`:
 
 * the germ of `s` at `φ x` is the germ at `x` of the section transported along a homeomorphism
   `φ`, followed by the map of local homology of the restriction `φ°` of `φ` to the interiors
@@ -38,17 +43,14 @@ without boundary, through `SymplecticGeometry.orientationSheafInteriorStalkIso`:
   chart whose image lies in `U` (in the namespace `ContinuousMap`,
   `exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyChartIso_of_mem_nhds`).
 
-The same holds at every point `x` of `M`, on the boundary too
-(`SymplecticGeometry.eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq'`).
-Take a neighbourhood `T × O` of `(t₀, x)` that `(t, y) ↦ h t y` sends into `U`, with `O` open
-and `O ∩ M°` preconnected (`ModelWithCorners.exists_isOpen_isPreconnected_inter_interior_of_chart`).
-Since `M°` is dense, `O` is preconnected and contains an interior point `x'`. For `t` near `t₀`
-the two transported sections, restricted to `O`, have the same germ at `x'` by the interior case,
-so the same germ at `x`, since the orientation sheaf is locally constant
+At an arbitrary point `x`, take a neighbourhood `T × O` of `(t₀, x)` that `(t, y) ↦ h t y` sends
+into `U`, with `O` open and `O ∩ M°` preconnected
+(`ModelWithCorners.exists_isOpen_isPreconnected_inter_interior_of_chart`). Since `M°` is dense,
+`O` is preconnected and contains an interior point `x'`. For `t` near `t₀` the two transported
+sections, restricted to `O`, have the same germ at `x'` by the interior case, so the same germ at
+`x`, since the orientation sheaf is locally constant
 (`SymplecticGeometry.orientationSheaf_isLocallyConstant`,
-`TopCat.Sheaf.germ_eq_of_isPreconnected`). For a preconnected parameter space and a section over
-all of `M`, the germ at `x` of the transport is then independent of the parameter
-(`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph_inv_app_top_germ_eq`).
+`TopCat.Sheaf.germ_eq_of_isPreconnected`).
 
 ## References
 
@@ -80,7 +82,7 @@ homeomorphisms with `(t, y) ↦ h t y` continuous, `U` an open set of `M`, `x` a
 interior `M°` and `t₀ : P` with `h t₀ x ∈ U`. For `t` near `t₀`, `h t x` lies in `U`, and the map
 that sends a section of the orientation sheaf over `U` to the germ at `x` of its transport along
 `h t` (the inverse of `orientationSheafPushforwardIsoOfHomeomorph`) is the same as for `t₀`. -/
-theorem eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq
+theorem eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq_of_mem_interior
     (h : P → (M ≃ₜ M)) (hh : Continuous fun q : P × M ↦ h q.1 q.2) (U : Opens M)
     (x : I.interior M) (t₀ : P) (hx : h t₀ x.val ∈ U) :
     ∀ᶠ t in 𝓝 t₀, ∃ hxt : h t x.val ∈ U,
@@ -143,7 +145,7 @@ constant in the parameter.** Let `h : P → (M ≃ₜ M)` be a family of homeomo
 and `t₀ : P` with `h t₀ x ∈ U`. For `t` near `t₀`, `h t x` lies in `U`, and the map that sends a
 section of the orientation sheaf over `U` to the germ at `x` of its transport along `h t` (the
 inverse of `orientationSheafPushforwardIsoOfHomeomorph`) is the same as for `t₀`. -/
-theorem eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq'
+theorem eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq
     (h : P → (M ≃ₜ M)) (hh : Continuous fun q : P × M ↦ h q.1 q.2) (U : Opens M)
     (x : M) (t₀ : P) (hx : h t₀ x ∈ U) :
     ∀ᶠ t in 𝓝 t₀, ∃ hxt : h t x ∈ U,
@@ -163,8 +165,9 @@ theorem eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq'
   obtain ⟨x', hx'O, hx'I⟩ := hd.inter_open_nonempty O hO ⟨x, hxO⟩
   have hmem {t : P} (ht : t ∈ T) {y : M} (hy : y ∈ O) : h t y ∈ U :=
     hTN (mk_mem_prod ht (hON hy))
-  have hev := eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq k I h hh
-    U ⟨x', hx'I⟩ t₀ (hmem (mem_of_mem_nhds hT) hx'O)
+  have hev :=
+    eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq_of_mem_interior k I h hh
+      U ⟨x', hx'I⟩ t₀ (hmem (mem_of_mem_nhds hT) hx'O)
   filter_upwards [hev, hT] with t ⟨_, hgerm⟩ ht
   refine ⟨hmem ht hxO, ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)⟩
   let O' : Opens M := ⟨O, hO⟩
@@ -198,7 +201,7 @@ theorem orientationSheafPushforwardIsoOfHomeomorph_inv_app_top_germ_eq [Preconne
     (orientationSheafPushforwardIsoOfHomeomorph k I I (h t)).inv.hom.app (Opposite.op ⊤) ≫
       (orientationSheaf k M I).presheaf.germ _ x (Opens.mem_top (h t x))).2
     fun t₀ ↦ ?_).apply_eq_of_preconnectedSpace t t'
-  filter_upwards [eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq' k I h hh
+  filter_upwards [eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq k I h hh
     ⊤ x t₀ (Opens.mem_top _)] with t ⟨_, hgerm⟩ using hgerm
 
 end SymplecticGeometry
