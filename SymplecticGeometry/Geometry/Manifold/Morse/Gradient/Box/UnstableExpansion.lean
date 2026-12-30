@@ -89,13 +89,9 @@ theorem exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_of_tendsto
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
       B.addL w₀ ∈ B.q.target →
-      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
-      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      (B.MapsToBox δ (Ici 0) w₀ ∧
+        ∀ u, 0 ≤ u → B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, B.MapsToBox δ (Icc 0 (t n)) (w n)) →
       ∃ C : ℕ → ℝ, Tendsto C atTop (𝓝 0) ∧ ∀ᶠ n in atTop, ∀ u : B.unstable,
         ‖u‖ ≤ C n * ‖(B.readFDeriv (t n) (w n) (τ n u, u)).2‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -116,7 +112,7 @@ theorem exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_of_tendsto
   -- Along the orbit of `w₀`, the graph of `τ₀` is carried onto graphs for all times.
   obtain ⟨N', hN'⟩ := hδS (fun _ ↦ w₀) w₀ (fun n ↦ n) (fun _ ↦ τ₀) τ₀ tendsto_const_nhds
     tendsto_const_nhds hw₀q hw₀
-    (Eventually.of_forall fun _ u hu ↦ ⟨(hw₀ u hu.1).1, (hw₀ u hu.1).2.1⟩)
+    (Eventually.of_forall fun _ ↦ hw₀.1.mono_set Icc_subset_Ici_self)
   obtain ⟨n₀, hn₀, hn₀T⟩ := (hN'.and (eventually_ge_atTop ⌈T₀ + 1⌉₊)).exists
   -- So the maps `u ↦ (G (s, w₀) (τ₀ u, u)).2`, `s ∈ [0, T₀ + 1]`, are invertible, and nearby ones
   -- are uniformly invertible.
@@ -125,7 +121,7 @@ theorem exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_of_tendsto
     fun z ↦ ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L G (z.2, z.1.1) ∘L
       z.1.2.prod (.id ℝ B.unstable)
   have hAcont (s : ℝ) (hs : s ∈ Icc (0 : ℝ) (T₀ + 1)) : ContinuousAt A ((w₀, τ₀), s) := by
-    have h := B.continuousAt_readFDeriv hw₀q (hw₀ s hs.1).1
+    have h := B.continuousAt_readFDeriv hw₀q (hw₀.1.mem_source hs.1)
     have hp : Continuous fun z : ((B.stable × B.unstable) × (B.unstable →L[ℝ] B.stable)) × ℝ ↦
         z.1.2.prod (.id ℝ B.unstable) :=
       (ContinuousLinearMap.prodₗᵢ ℝ).continuous.comp
@@ -165,7 +161,7 @@ theorem exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_of_tendsto
       m * ‖v.2‖ ≤ ‖(D v).2‖ ∧ ‖(D v).1‖ ≤ L * ‖(D v).2‖ := fun D hD' v hv ↦ by
     obtain ⟨u, hu, h⟩ := hlD D hD'
     exact hslab.slabBoxEstimates.toBoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt
-      (hwn u ⟨hs0.trans hu.1, hu.2⟩).2 h hslab.add_mul_le hslab.mul_add_le hv
+      (hwn.mem_box ⟨hs0.trans hu.1, hu.2⟩) h hslab.add_mul_le hslab.mul_add_le hv
   -- At the time `s`, the image of `(τ n u, u)` lies on the graph of `τ₁`, of slope at most `1`.
   set v := G (s, w n) (τ n u, u)
   have hv1 : v.1 = τ₁ v.2 :=
@@ -202,13 +198,9 @@ theorem tendsto_zero_of_tendsto_of_eventually_norm_le
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
       B.addL w₀ ∈ B.q.target →
-      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
-      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      (B.MapsToBox δ (Ici 0) w₀ ∧
+        ∀ u, 0 ≤ u → B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, B.MapsToBox δ (Icc 0 (t n)) (w n)) →
       ∀ (u : ℕ → B.unstable) (R : ℝ), (∀ᶠ n in atTop,
         ‖(B.readFDeriv (t n) (w n) (τ n (u n), u n)).2‖ ≤ R) →
       Tendsto u atTop (𝓝 0) := by

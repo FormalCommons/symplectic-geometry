@@ -36,9 +36,11 @@ spheres `T`, such as `c.fibreTreeIso b₀ : c.fibre b₀ ⟶ c.fibreTree b₀` f
 Both need each point `φ (x j)` to lie on the component of the mark `inr j` of `T`: the vector of
 the mark `inr j` is read in the coordinate of that component. For `φ = c.fibreTreeIso b₀` this
 holds when `x j` lies on the component of the mark `inr j` of the curve over `b₀`
-(`CurveChart.fst_fibreTreeIso_apply`); `CurveChart.BranchCoordinates.neckDiscs_fibreTree` and
-`CurveChart.BranchCoordinates.eq_of_det_reglueVector_fibreTree_eq_zero` state the two results
-for a parameter of `ζ.parameters` with that restriction, which holds at `(0, 0, x₀)`.
+(`CurveChart.fst_fibreTreeIso_apply`). The parameters of `ζ.parameters` with that restriction
+form the set `ζ.plumbingParameters`, which contains `(0, 0, x₀)`; at each of them
+`CurveChart.BranchCoordinates.neckDiscs_of_mem_plumbingParameters` and
+`CurveChart.BranchCoordinates.eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters` state
+the two results for `T = c.fibreTree b₀`.
 
 Both results come from one fact: through `φ`, the vector of each special point of `T` gives the
 image of a point of the curve over `b₀` (the moved node, the mark or the point `x j`), and these
@@ -47,7 +49,7 @@ the discs of radius `2` to the discs of radius `1` is
 `StableCurve.TreeCurve.RadiusTwoDiscs.neckDiscs_reglue`, the step that
 `StableCurve.TreeCurve.eventually_neckDiscs_reglue` takes at each nearby parameter.
 
-On these parameters, `ζ.plumbingParameters`, the tree `c.fibreTree b₀` is smoothed by
+On these parameters the tree `c.fibreTree b₀` is smoothed by
 `TreeCurve.smoothing` at the gluing parameters `τ`, with the coordinates
 `Z e * !![1, σ e; 0, 1]` and the vectors `ζ.reglueVector`. This is the plumbed tree
 `ζ.plumbedTree p hp`. Since the vector of the auxiliary mark `j` already gives the image of the
@@ -257,38 +259,6 @@ theorem eq_of_det_reglueVector_eq_zero (hσ : ∀ e, ‖σ e‖ ≤ 2)
 
 /-! ### The tree `c.fibreTree b₀` of a chart of genus `0` -/
 
-/-- **The discs of radius `1` at a regluing parameter fit the necks of `c.fibreTree b₀`**, for a
-parameter `(σ, τ, x)` of `ζ.parameters` whose points `x j` lie on the components of the marks
-`inr j` of the curve over `b₀`. -/
-theorem neckDiscs_fibreTree {c : CurveChart 0 n r} {b₀ : c.B} {ζ : c.BranchCoordinates b₀}
-    {p : ReglueParam c b₀} (hp : p ∈ ζ.parameters)
-    (hx : ∀ j, (p.2.2 j).1 = ((c.fibre b₀).marking.point (.inr j)).1) :
-    (c.fibreTree b₀).NeckDiscs
-      (fun e ↦ (ζ.mobiusMatrix (c.fibreTreeIso b₀) e : Matrix (Fin 2) (Fin 2) ℂ) *
-        !![1, p.1 ((c.fibreTreeIso b₀).toIso.branchEquiv.symm e); 0, 1])
-      (ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2)
-      (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm) fun _ ↦ 1 := by
-  obtain ⟨hσ, hτ, -, hxd⟩ := ζ.mem_parameters_iff.1 hp
-  exact ζ.neckDiscs_reglueVector _ hσ hτ hxd fun j ↦ c.fst_fibreTreeIso_apply b₀ (hx j)
-
-/-- **Special points of `c.fibreTree b₀` with dependent vectors at a regluing parameter are
-equal**, for a parameter `(σ, τ, x)` of `ζ.parameters` whose points `x j` lie on the components
-of the marks `inr j` of the curve over `b₀`: the hypothesis `hy` of `TreeCurve.smoothing`. -/
-theorem eq_of_det_reglueVector_fibreTree_eq_zero {c : CurveChart 0 n r} {b₀ : c.B}
-    {ζ : c.BranchCoordinates b₀} {p : ReglueParam c b₀} (hp : p ∈ ζ.parameters)
-    (hx : ∀ j, (p.2.2 j).1 = ((c.fibre b₀).marking.point (.inr j)).1)
-    (q q' : (c.fibreTree b₀).Flag × Bool ⊕ (Fin n ⊕ Fin r))
-    (hqq' : ((c.fibreTree b₀).marking.specialPoint q).1 =
-      ((c.fibreTree b₀).marking.specialPoint q').1)
-    (h : (of ![ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2 q,
-      ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2 q']).det = 0) :
-    q = q' := by
-  obtain ⟨hσ, -, hxa, hxd⟩ := ζ.mem_parameters_iff.1 hp
-  exact ζ.eq_of_det_reglueVector_eq_zero _ (fun e ↦ (hσ e).le.trans one_le_two) hxa hxd
-    (fun j ↦ c.fst_fibreTreeIso_apply b₀ (hx j)) q q' hqq' h
-
-/-! ### The plumbed curve -/
-
 variable {c : CurveChart 0 n r} {b₀ : c.B} (ζ : c.BranchCoordinates b₀)
 
 /-- **The parameters of the plumbed curve**: the regluing parameters `(σ, τ, x)` of
@@ -305,6 +275,44 @@ theorem mem_plumbingParameters_iff {p : ReglueParam c b₀} :
 
 theorem plumbingParameters_subset_parameters : ζ.plumbingParameters ⊆ ζ.parameters :=
   fun _ hp ↦ (ζ.mem_plumbingParameters_iff.1 hp).1
+
+variable {ζ} in
+/-- **The discs of radius `1` fit the necks of `c.fibreTree b₀` at a parameter of the plumbed
+curve.** For a parameter `p = (σ, τ, x)` of `ζ.plumbingParameters`, the closed discs of radius `1`
+in the moved coordinates `Z e * !![1, σ e; 0, 1]`, where `Z = ζ.mobiusMatrix (c.fibreTreeIso b₀)`,
+fit the necks of `c.fibreTree b₀` with the vectors `ζ.reglueVector (c.fibreTreeIso b₀) σ x` and
+the gluing parameters `τ`, both carried to `c.fibreTree b₀` by `c.fibreTreeIso b₀`
+(`TreeCurve.NeckDiscs`). -/
+theorem neckDiscs_of_mem_plumbingParameters {p : ReglueParam c b₀}
+    (hp : p ∈ ζ.plumbingParameters) :
+    (c.fibreTree b₀).NeckDiscs
+      (fun e ↦ (ζ.mobiusMatrix (c.fibreTreeIso b₀) e : Matrix (Fin 2) (Fin 2) ℂ) *
+        !![1, p.1 ((c.fibreTreeIso b₀).toIso.branchEquiv.symm e); 0, 1])
+      (ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2)
+      (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm) fun _ ↦ 1 := by
+  obtain ⟨hp, hx⟩ := ζ.mem_plumbingParameters_iff.1 hp
+  obtain ⟨hσ, hτ, -, hxd⟩ := ζ.mem_parameters_iff.1 hp
+  exact ζ.neckDiscs_reglueVector _ hσ hτ hxd fun j ↦ c.fst_fibreTreeIso_apply b₀ (hx j)
+
+variable {ζ} in
+/-- **Special points of `c.fibreTree b₀` with dependent vectors at a parameter of the plumbed
+curve are equal**: the hypothesis `hy` of `TreeCurve.smoothing`. For a parameter
+`p = (σ, τ, x)` of `ζ.plumbingParameters`, two special points of one component of
+`c.fibreTree b₀` whose vectors `ζ.reglueVector (c.fibreTreeIso b₀) σ x` are dependent are
+equal. -/
+theorem eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters {p : ReglueParam c b₀}
+    (hp : p ∈ ζ.plumbingParameters) (q q' : (c.fibreTree b₀).Flag × Bool ⊕ (Fin n ⊕ Fin r))
+    (hqq' : ((c.fibreTree b₀).marking.specialPoint q).1 =
+      ((c.fibreTree b₀).marking.specialPoint q').1)
+    (h : (of ![ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2 q,
+      ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2 q']).det = 0) :
+    q = q' := by
+  obtain ⟨hp, hx⟩ := ζ.mem_plumbingParameters_iff.1 hp
+  obtain ⟨hσ, -, hxa, hxd⟩ := ζ.mem_parameters_iff.1 hp
+  exact ζ.eq_of_det_reglueVector_eq_zero _ (fun e ↦ (hσ e).le.trans one_le_two) hxa hxd
+    (fun j ↦ c.fst_fibreTreeIso_apply b₀ (hx j)) q q' hqq' h
+
+/-! ### The plumbed curve -/
 
 /-- The parameters of the plumbed curve contain `(0, 0, x₀)`, where `x₀` are the auxiliary marks
 of the curve over `b₀`. -/
@@ -338,18 +346,14 @@ smoothing is a map into the glued curve of the plumbed tree
 @[expose] def plumbedTree (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
     StableCurve.TreeCurve (Fin n ⊕ Fin r) :=
   (c.fibreTree b₀).smoothing (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
-    ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-      (ζ.mem_plumbingParameters_iff.1 hp).2⟩
-    (eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
-      (ζ.mem_plumbingParameters_iff.1 hp).2)
+    ⟨_, neckDiscs_of_mem_plumbingParameters hp⟩
+    (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp)
 
 theorem plumbedTree_def (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
     ζ.plumbedTree p hp =
       (c.fibreTree b₀).smoothing (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
-        ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-          (ζ.mem_plumbingParameters_iff.1 hp).2⟩
-        (eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
-          (ζ.mem_plumbingParameters_iff.1 hp).2) :=
+        ⟨_, neckDiscs_of_mem_plumbingParameters hp⟩
+        (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp) :=
   (rfl)
 
 /-- **The plumbed tree of a regluing parameter is stable**, since `c.fibreTree b₀` is

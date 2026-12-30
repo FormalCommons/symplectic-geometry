@@ -126,7 +126,9 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   `f ≫ g = h`, read through `TopCat.Sheaf.pullbackCompIsoOfEq`, with its form for the isomorphism,
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_of_comp_eq`, and that form solved for the
   isomorphism along `h`,
-  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app`, and solved for
+  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app`, with its form
+  for two factorizations related by a commutative square,
+  `TopCat.Sheaf.pullback_map_pullbackSheafComposeIso_hom_app_comp_hom_app_of_comm`, and solved for
   the pullback by `f` of the isomorphism along `g`,
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app`.
 * `TopCat.Sheaf.pullback_map_comp_pullbackSheafComposeIso_hom_app_comp_of_comp_eq`: pulling
@@ -920,10 +922,10 @@ theorem pullbackSheafComposeComparison_app_of_comp_eq (F : Z.Sheaf A) :
   rw [pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
   -- The sections over `(f ≫ g)⁻¹ U` and over `f⁻¹ (g⁻¹ U)` agree only by unfolding `Opens.map`,
   -- so `rw` does not see the units for `f ≫ g` in the goal, and both ends are chained as terms.
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g _ U)).trans ?_)
+  refine (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_assoc f g _ U _).trans
+    ?_
   simp only [sheafCompose_obj_obj, Functor.comp_obj, Presheaf.pushforward_obj_obj,
-    Opens.map_comp_obj, Category.assoc, ← pullbackPushforwardUnit_naturality_app_assoc,
+    Opens.map_comp_obj, ← pullbackPushforwardUnit_naturality_app_assoc,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc,
     ← Functor.map_comp, sheafCompose_map_hom, Functor.whiskerRight_app]
@@ -963,6 +965,71 @@ theorem pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app
   rw [← cancel_epi ((pullbackCompIsoOfEq _ e).inv.app _), Iso.inv_hom_id_app_assoc,
     pullbackSheafComposeIso_hom_app_of_comp_eq_assoc, ← Functor.map_comp, Iso.inv_hom_id_app,
     CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- For a commutative square `ι ≫ vs = vt ≫ inc` of continuous maps over factorizations
+`inc ≫ us = ut`, `slt ≫ cC = vt ≫ ut`, `sls ≫ cC = vs ≫ us` and `ι ≫ sls = slt`, two maps
+`vt^* inc^* (G ∘ us^* F) ⟶ G ∘ slt^* cC^* F` that move `G` inside the pullbacks agree: one moves
+`G` past `inc` and `vt`, then applies the identification `vt^* ut^* F ≅ slt^* cC^* F`; the other
+passes to `ι^* vs^*`, moves `G` past `vs` and `ι`, then applies the identification
+`ι^* sls^* cC^* F ≅ slt^* cC^* F`. -/
+theorem pullback_map_pullbackSheafComposeIso_hom_app_comp_hom_app_of_comm
+    {P Q Yt Ys C U : TopCat.{u}} {ι : P ⟶ Q} {vt : P ⟶ Yt} {vs : Q ⟶ Ys} {inc : Yt ⟶ Ys}
+    {ut : Yt ⟶ U} {us : Ys ⟶ U} {slt : P ⟶ C} {sls : Q ⟶ C} {cC : C ⟶ U}
+    [(Opens.grothendieckTopology P).HasSheafCompose G]
+    [(Opens.grothendieckTopology Q).HasSheafCompose G]
+    [(Opens.grothendieckTopology Yt).HasSheafCompose G]
+    [(Opens.grothendieckTopology Ys).HasSheafCompose G]
+    [∀ x : P, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ x : Q, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ x : Yt, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ x : Ys, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    (hinc : inc ≫ us = ut) (hslt : slt ≫ cC = vt ≫ ut) (hsls : sls ≫ cC = vs ≫ us)
+    (hfg : ι ≫ vs = vt ≫ inc) (hι : ι ≫ sls = slt) (F : U.Sheaf A) :
+    (pullback B vt).map
+        ((pullbackSheafComposeIso G inc).hom.app ((pullback A us).obj F) ≫
+          (sheafCompose (Opens.grothendieckTopology Yt) G).map
+            ((pullbackCompIsoOfEq A hinc).hom.app F)) ≫
+      (pullbackSheafComposeIso G vt).hom.app ((pullback A ut).obj F) ≫
+      (sheafCompose (Opens.grothendieckTopology P) G).map
+          ((pullbackCompIsoOfEq A (f := vt) (g := ut) rfl).hom.app F) ≫
+      (sheafCompose (Opens.grothendieckTopology P) G).map
+          ((pullbackCompIsoOfEq A hslt).inv.app F) =
+    (pullbackCompIsoOfEq B (f := vt) (g := inc) rfl).hom.app
+        ((sheafCompose (Opens.grothendieckTopology Ys) G).obj ((pullback A us).obj F)) ≫
+      (pullbackCompIsoOfEq B hfg).inv.app
+          ((sheafCompose (Opens.grothendieckTopology Ys) G).obj ((pullback A us).obj F)) ≫
+      (pullback B ι).map ((pullbackSheafComposeIso G vs).hom.app ((pullback A us).obj F)) ≫
+      (pullbackSheafComposeIso G ι).hom.app ((pullback A vs).obj ((pullback A us).obj F)) ≫
+      (sheafCompose (Opens.grothendieckTopology P) G).map
+          ((pullback A ι).map ((pullbackCompIsoOfEq A (f := vs) (g := us) rfl).hom.app F) ≫
+            (pullback A ι).map ((pullbackCompIsoOfEq A hsls).inv.app F)) ≫
+      (sheafCompose (Opens.grothendieckTopology P) G).map
+          ((pullbackCompIsoOfEq A hι).hom.app ((pullback A cC).obj F)) := by
+  have k1 := pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app G hfg
+    ((pullback A us).obj F)
+  rw [← Iso.app_hom (pullbackCompIsoOfEq A hfg) ((pullback A us).obj F),
+    ← Functor.mapIso_hom, ← Category.assoc, ← Iso.comp_inv_eq,
+    Functor.mapIso_inv, Iso.app_inv] at k1
+  conv_rhs => rw [reassoc_of% k1.symm, Iso.inv_hom_id_app_assoc]
+  conv_rhs => rw [reassoc_of%
+    (pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app G
+      (f := vt) (g := inc) rfl ((pullback A us).obj F))]
+  rw [Functor.map_comp, Category.assoc]
+  -- `erw`: the naturality square of `pullbackSheafComposeIso G vt` is stated for the composite
+  -- functors, which `rw` does not match against the goal's applied form
+  erw [(pullbackSheafComposeIso G vt).hom.naturality_assoc]
+  refine whisker_eq _ (whisker_eq _ ?_)
+  simp only [Functor.comp_map, ← Functor.map_comp]
+  refine congrArg _ ?_
+  conv_lhs => rw [← Category.assoc]
+  rw [← Iso.app_inv (pullbackCompIsoOfEq A hslt) F, Iso.comp_inv_eq]
+  simp only [Functor.map_comp, Category.assoc, Iso.app_hom]
+  rw [pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+    pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+    pullbackCompIsoOfEq_hom_app_comp_hom_app]
 
 /-- The inverse `G ∘ h^* F ≅ h^* (G ∘ F)` of `pullbackSheafComposeIso` along a composite
 `h = f ≫ g`: the inverse along `f` at `g^* F`, then the pullback by `f` of the inverse along `g`,
