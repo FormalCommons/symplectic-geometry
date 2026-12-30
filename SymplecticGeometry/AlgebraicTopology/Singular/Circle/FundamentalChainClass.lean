@@ -85,46 +85,50 @@ private theorem circleCell₁₂_val_val : circleCell₁₂.val.val = ({1, 2} : 
 private theorem circleCell₀₂_val_val : circleCell₀₂.val.val = ({0, 2} : Finset (Fin (1 + 2))) :=
   (rfl)
 
-/-- The vertices of an edge `{a, b}` with `a < b`, in increasing order, are `a` and `b`. -/
-private theorem vertexEmbedding_of_val_val_eq_pair {c : RealizationCell circle.triangulation.K 1}
-    {a b : Fin 3} (h : c.val.val = {a, b}) (hab : a < b) :
-    c.vertexEmbedding 0 = a ∧ c.vertexEmbedding 1 = b := by
-  have h0 := c.vertexEmbedding_mem 0
-  have h1 := c.vertexEmbedding_mem 1
-  have hlt := c.strictMono_vertexEmbedding (show (0 : Fin 2) < 1 by decide)
-  rw [h] at h0 h1
-  simp only [Finset.mem_insert, Finset.mem_singleton] at h0 h1
-  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;> rw [h0, h1] at hlt ⊢ <;>
-    first | exact ⟨rfl, rfl⟩ | exact absurd hlt (lt_irrefl _) | exact absurd hab (not_lt.2 hlt.le)
+/-- On the edge `{a, b}` with `a < b`, the image of `w` has barycentric coordinates `w₀` at `a`,
+`w₁` at `b` and `0` at the third vertex. -/
+private theorem coe_affineSimplexMap_of_val_val_eq_pair
+    {c : RealizationCell circle.triangulation.K 1} {a b : Fin 3} (hc : c.val.val = {a, b})
+    (hab : a < b) (w : StdSimplex ℝ (Fin 2)) :
+    ((c.affineSimplexMap w).val : Fin 3 → ℝ) =
+      w.weights 0 • Pi.single a 1 + w.weights 1 • Pi.single b 1 := by
+  obtain ⟨h0, h1⟩ := RealizationCell.vertexEmbedding_of_val_val_eq_pair hc hab
+  have y0 := c.affineSimplexMap_apply_val_vertexEmbedding w 0
+  have y1 := c.affineSimplexMap_apply_val_vertexEmbedding w 1
+  rw [h0] at y0
+  rw [h1] at y1
+  funext j
+  by_cases hja : j = a
+  · subst hja
+    rw [y0]
+    simp [hab.ne]
+  by_cases hjb : j = b
+  · subst hjb
+    rw [y1]
+    simp [hab.ne']
+  rw [c.affineSimplexMap_apply_val_of_notMem_range w ?_]
+  · simp [hja, hjb]
+  · rintro ⟨i, rfl⟩
+    fin_cases i <;> simp_all
 
-/-- On an edge, the barycentric coordinate of the image of `w` at the `i`-th vertex is the
-weight of `w` at `i`. -/
-private theorem coe_affineSimplexMap_apply {c : RealizationCell circle.triangulation.K 1}
-    (w : StdSimplex ℝ (Fin 2)) (i : Fin 2) :
-    ((c.affineSimplexMap w).val : Fin 3 → ℝ) (c.vertexEmbedding i) = w.weights i := by
-  rw [RealizationCell.affineSimplexMap_apply_val, StdSimplex.weights_map]
-  exact Finsupp.mapDomain_apply_of_injective c.vertexEmbedding.injective _ _
-
-/-- On an edge, the barycentric coordinate of every point at the third vertex is `0`. -/
-private theorem coe_affineSimplexMap_apply_of_ne {c : RealizationCell circle.triangulation.K 1}
-    (w : StdSimplex ℝ (Fin 2)) {j : Fin 3} (h0 : c.vertexEmbedding 0 ≠ j)
-    (h1 : c.vertexEmbedding 1 ≠ j) :
-    ((c.affineSimplexMap w).val : Fin 3 → ℝ) j = 0 := by
-  rw [RealizationCell.affineSimplexMap_apply_val, StdSimplex.weights_map]
-  refine Finsupp.mapDomain_of_notMem_range _ _ ?_
-  rintro ⟨i, rfl⟩
-  fin_cases i <;> simp_all
-
-/-- A point `y` of the realization goes to `x` in the circle if each affine lift
-`addCircleLift j`, at a vertex `j` where the coordinate of `y` is positive, gives `x`. -/
-private theorem addCircleHomeomorph_eq_of_forall
-    {y : Realization (standardSuccSimplexBoundary 1)} {x : ℝ}
-    (h : ∀ j : Fin 3, 0 < (y.val : Fin 3 → ℝ) j →
-      ((addCircleLift j y.val : ℝ) : AddCircle (1 : ℝ)) = x) :
-    addCircleHomeomorph y = x := by
-  obtain ⟨j, hj⟩ := (standardSuccSimplexBoundary 1).exists_mem_openStarRealization y
-  rw [addCircleHomeomorph_apply y ((mem_openStarRealization _).mp hj)]
-  exact h j ((mem_openStarRealization _).mp hj)
+/-- The edge `{a, b}` with `a < b`, read in the circle and carried to `Circle`, is the path
+`Circle.exp ∘ θ`, if its point with weights `w` is the point of the edge from the vertex
+`addCircleVertex k` to the next one with weight `u t` on the next vertex, where
+`t = StdSimplex.homeomorphI w`, and `θ t = 2π (k + u t)/3`. -/
+private theorem toCircle_addCircleHomeomorph_affineSimplexMap
+    {c : RealizationCell circle.triangulation.K 1} {a b : Fin 3} (hc : c.val.val = {a, b})
+    (hab : a < b) (k : ℤ) (u : I → ℝ) (hu : ∀ t, u t ∈ Set.Icc (0 : ℝ) 1)
+    (hpt : ∀ w : StdSimplex ℝ (Fin 2),
+      w.weights 0 • Pi.single a 1 + w.weights 1 • Pi.single b 1 =
+        addCircleEdgePoint (addCircleVertex k) (u (StdSimplex.homeomorphI w)))
+    (θ : C(I, ℝ)) (hθ : ∀ t, θ t = 2 * π * ((k + u t) / 3)) (w : StdSimplex ℝ (Fin 2)) :
+    AddCircle.toCircle (addCircleHomeomorph (c.affineSimplexMap w)) =
+      Circle.exp (θ (StdSimplex.homeomorphI w)) := by
+  rw [addCircleHomeomorph_eq_of_coe_eq_addCircleEdgePoint (hu _)
+    ((coe_affineSimplexMap_of_val_val_eq_pair hc hab w).trans (hpt w)),
+    AddCircle.toCircle_apply_mk, hθ]
+  congr 1
+  ring
 
 /-- The lift to `ℝ` of the path along the edge `[0,1]`, carried to `Circle`. -/
 private def liftPath₀₁ : C(I, ℝ) := ⟨fun t ↦ 2 * π * ((t : ℝ) / 3), by fun_prop⟩
@@ -137,78 +141,41 @@ private def liftPath₀₂ : C(I, ℝ) := ⟨fun t ↦ 2 * π * (-t / 3), by fun
 
 private theorem toCircle_addCircleHomeomorph_affineSimplexMap₀₁ (w : StdSimplex ℝ (Fin 2)) :
     AddCircle.toCircle (addCircleHomeomorph (circleCell₀₁.affineSimplexMap w)) =
-      Circle.exp (liftPath₀₁ (StdSimplex.homeomorphI w)) := by
-  obtain ⟨h0, h1⟩ := vertexEmbedding_of_val_val_eq_pair (c := circleCell₀₁) (a := 0) (b := 1) rfl
-    (by decide)
-  have y0 := coe_affineSimplexMap_apply (c := circleCell₀₁) w 0
-  have y1 := coe_affineSimplexMap_apply (c := circleCell₀₁) w 1
-  have y2 := coe_affineSimplexMap_apply_of_ne (c := circleCell₀₁) w (j := 2)
-    (by rw [h0]; decide) (by rw [h1]; decide)
-  rw [h0] at y0
-  rw [h1] at y1
-  have hw : w.weights 0 + w.weights 1 = 1 := by simp
-  rw [addCircleHomeomorph_eq_of_forall (x := w.weights 1 / 3), AddCircle.toCircle_apply_mk]
-  · simp [liftPath₀₁, StdSimplex.homeomorphI_apply_coe]
-  · intro j hj
-    fin_cases j
-    all_goals
-      simp only [addCircleLift_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
-        Fin.reduceAdd, Fin.val_zero, Fin.val_one, Fin.val_two, Nat.cast_zero, Nat.cast_one,
-        Nat.cast_ofNat] at hj ⊢
-    · rw [y1, y2]; congr 1; ring
-    · rw [y2, y0]; congr 1; linarith
-    · rw [y2] at hj; exact absurd hj (lt_irrefl 0)
+      Circle.exp (liftPath₀₁ (StdSimplex.homeomorphI w)) :=
+  toCircle_addCircleHomeomorph_affineSimplexMap circleCell₀₁_val_val (by decide) 0 (fun t ↦ t)
+    (fun t ↦ t.property) (fun w ↦ by
+      have hv : addCircleVertex 0 = 0 := Fin.ext (by have := natCast_val_addCircleVertex 0; omega)
+      have hw : w.weights 0 = 1 - w.weights 1 := eq_sub_of_add_eq (by simp)
+      rw [addCircleEdgePoint_def, hv]
+      funext j
+      fin_cases j <;> simp [StdSimplex.homeomorphI_apply_coe, hw])
+    liftPath₀₁ (fun t ↦ by simp [liftPath₀₁]) w
 
 private theorem toCircle_addCircleHomeomorph_affineSimplexMap₁₂ (w : StdSimplex ℝ (Fin 2)) :
     AddCircle.toCircle (addCircleHomeomorph (circleCell₁₂.affineSimplexMap w)) =
-      Circle.exp (liftPath₁₂ (StdSimplex.homeomorphI w)) := by
-  obtain ⟨h0, h1⟩ := vertexEmbedding_of_val_val_eq_pair (c := circleCell₁₂) (a := 1) (b := 2) rfl
-    (by decide)
-  have y1 := coe_affineSimplexMap_apply (c := circleCell₁₂) w 0
-  have y2 := coe_affineSimplexMap_apply (c := circleCell₁₂) w 1
-  have y0 := coe_affineSimplexMap_apply_of_ne (c := circleCell₁₂) w (j := 0)
-    (by rw [h0]; decide) (by rw [h1]; decide)
-  rw [h0] at y1
-  rw [h1] at y2
-  have hw : w.weights 0 + w.weights 1 = 1 := by simp
-  rw [addCircleHomeomorph_eq_of_forall (x := (1 + w.weights 1) / 3), AddCircle.toCircle_apply_mk]
-  · simp [liftPath₁₂, StdSimplex.homeomorphI_apply_coe]
-  · intro j hj
-    fin_cases j
-    all_goals
-      simp only [addCircleLift_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
-        Fin.reduceAdd, Fin.val_zero, Fin.val_one, Fin.val_two, Nat.cast_zero, Nat.cast_one,
-        Nat.cast_ofNat] at hj ⊢
-    · rw [y0] at hj; exact absurd hj (lt_irrefl 0)
-    · rw [y2, y0]; congr 1; ring
-    · rw [y0, y1]; congr 1; linarith
+      Circle.exp (liftPath₁₂ (StdSimplex.homeomorphI w)) :=
+  toCircle_addCircleHomeomorph_affineSimplexMap circleCell₁₂_val_val (by decide) 1 (fun t ↦ t)
+    (fun t ↦ t.property) (fun w ↦ by
+      have hv : addCircleVertex 1 = 1 := Fin.ext (by have := natCast_val_addCircleVertex 1; omega)
+      have hw : w.weights 0 = 1 - w.weights 1 := eq_sub_of_add_eq (by simp)
+      rw [addCircleEdgePoint_def, hv]
+      funext j
+      fin_cases j <;> simp [StdSimplex.homeomorphI_apply_coe, hw])
+    liftPath₁₂ (fun t ↦ by simp [liftPath₁₂]) w
 
 private theorem toCircle_addCircleHomeomorph_affineSimplexMap₀₂ (w : StdSimplex ℝ (Fin 2)) :
     AddCircle.toCircle (addCircleHomeomorph (circleCell₀₂.affineSimplexMap w)) =
-      Circle.exp (liftPath₀₂ (StdSimplex.homeomorphI w)) := by
-  obtain ⟨h0, h1⟩ := vertexEmbedding_of_val_val_eq_pair (c := circleCell₀₂) (a := 0) (b := 2) rfl
-    (by decide)
-  have y0 := coe_affineSimplexMap_apply (c := circleCell₀₂) w 0
-  have y2 := coe_affineSimplexMap_apply (c := circleCell₀₂) w 1
-  have y1 := coe_affineSimplexMap_apply_of_ne (c := circleCell₀₂) w (j := 1)
-    (by rw [h0]; decide) (by rw [h1]; decide)
-  rw [h0] at y0
-  rw [h1] at y2
-  have hw : w.weights 0 + w.weights 1 = 1 := by simp
-  rw [addCircleHomeomorph_eq_of_forall (x := -w.weights 1 / 3), AddCircle.toCircle_apply_mk]
-  · simp [liftPath₀₂, StdSimplex.homeomorphI_apply_coe]
-  · intro j hj
-    fin_cases j
-    all_goals
-      simp only [addCircleLift_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
-        Fin.reduceAdd, Fin.val_zero, Fin.val_one, Fin.val_two, Nat.cast_zero, Nat.cast_one,
-        Nat.cast_ofNat] at hj ⊢
-    · rw [y1, y2]; congr 1; ring
-    · rw [y1] at hj; exact absurd hj (lt_irrefl 0)
-    · rw [y0, y1, show (2 + w.weights 0 - 0) / 3 = -w.weights 1 / 3 + 1 by linarith,
-        AddCircle.coe_add_period]
+      Circle.exp (liftPath₀₂ (StdSimplex.homeomorphI w)) :=
+  toCircle_addCircleHomeomorph_affineSimplexMap circleCell₀₂_val_val (by decide) (-1)
+    (fun t ↦ 1 - t) (fun t ↦ (unitInterval.symm t).property) (fun w ↦ by
+      have hv : addCircleVertex (-1) = 2 :=
+        Fin.ext (by have := natCast_val_addCircleVertex (-1); omega)
+      have hw : w.weights 0 = 1 - w.weights 1 := eq_sub_of_add_eq (by simp)
+      rw [addCircleEdgePoint_def, hv]
+      funext j
+      fin_cases j <;> simp [StdSimplex.homeomorphI_apply_coe, hw])
+    liftPath₀₂ (fun t ↦ by simp [liftPath₀₂]; ring) w
 
-/-! ### The fundamental singular chain of the standard generator -/
 
 /-- The map `AddCircle.toCircle` from the model circle to `Circle`. -/
 private abbrev toCircleHom : TopCat.of circle ⟶ TopCat.of Circle :=
@@ -307,18 +274,7 @@ private theorem singularChains_map_fundamentalSingularChain_circleOrientation :
   -- and that of the chains of the singular simplicial set on the right.
   rfl
 
-
 /-! ### The homology class -/
-
-/-- The fundamental singular chain of the standard generator of the orientation module of the
-model circle, pushed forward to `Circle` along `AddCircle.toCircle`, is a cycle. -/
-theorem d_toCircle_fundamentalSingularChain (w : circle.orientation ⊤) :
-    ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).d 1 0
-      (((singularChains (ULift.{0} ℤ)).map
-        (TopCat.ofHom ⟨AddCircle.toCircle, AddCircle.continuous_toCircle⟩)).f 1
-        (circle.fundamentalSingularChain ⊤ w)) = 0 := by
-  rw [← ModuleCat.comp_apply, HomologicalComplex.Hom.comm, ModuleCat.comp_apply]
-  exact (congrArg _ (d_circle_fundamentalSingularChain w)).trans (map_zero _)
 
 /-- **The homology class of the standard generator of the model circle.** The fundamental
 singular chain of the standard generator `[0,1] + [1,2] - [0,2]` of the orientation module of
@@ -339,7 +295,7 @@ theorem liftCycles_toCircle_fundamentalSingularChain_circleOrientation :
           refine ModuleCat.hom_ext (LinearMap.ext_ring ?_)
           rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
             LinearMap.toSpanSingleton_apply_one, ModuleCat.hom_zero, LinearMap.zero_apply]
-          exact d_toCircle_fundamentalSingularChain circleOrientation) ≫
+          exact singularChains_d_map_fundamentalSingularChain toCircleHom circleOrientation) ≫
       ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).homologyπ 1 =
     -(Circle.singularHomologyOneIso (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).inv := by
   have h := Circle.liftCycles_simplex₁_exp_comp_homologyπ
