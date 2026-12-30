@@ -16,19 +16,22 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.ThreePointedSpher
 A chart of stable curves (`SymplecticGeometry.CurveChart`) is a family of stable curves over a
 manifold, with node charts `z w = t(b)` at its nodes. The analytic arguments on thickened moduli
 spaces of maps need more of the chart: that the base point and the isomorphism to a fibre depend
-smoothly on where the auxiliary marks are put, that the gluing parameters of the nodes are part of
-a smooth chart of the base, and that each fibre sits smoothly in the smooth locus. The orbifold
-charts of the Deligne–Mumford space with its universal curve have these properties
-([RobbinSalamon2006], Section 5 and the proof of Theorem 5.6; [McDuffSalamon2012], Appendix D, in
-genus zero), but a chart in the sense of `CurveChart` need not: pulled back along a smooth
-homeomorphism of its base whose inverse is not smooth, a chart is still a chart. So they are a
-condition on the chart, `CurveChart.IsGluingChart`.
+smoothly on where the auxiliary marks are put, that the chart can be reglued at each point of its
+base (its nodes moved along their branches and smoothed as `z w = τ` in Möbius coordinates, with
+the plumbed curve found as a fibre), that the gluing parameters of the nodes are part of a smooth
+chart of the base, and that each fibre sits smoothly in the smooth locus. The orbifold charts of
+the Deligne–Mumford space with its universal curve have these properties ([RobbinSalamon2006],
+Section 5 and the proof of Theorem 5.6; [McDuffSalamon2012], Appendix D, in genus zero), but a
+chart in the sense of `CurveChart` need not: pulled back along a smooth homeomorphism of its base
+whose inverse is not smooth, a chart is still a chart. So they are a condition on the chart,
+`CurveChart.IsGluingChart`.
 
-The file also gives the regluing of a chart at a point `b₀` of its base: in Möbius coordinates at
-the branches of the nodes of the curve over `b₀`, the nodes are moved along their branches and
-smoothed as `z w = τ`, the auxiliary marks are moved, and the plumbed curve is found as a fibre of
-the chart. Pardon glues the domains of maps in the same way, at the ends of their components,
-and maps the glued curve onto a fibre of the universal curve ([Pardon2016], Appendix C, §C.1).
+The regluing clause of that condition (`CurveChart.IsGluingChart.nonempty_regluing`) asks, at each
+point `b₀` of the base and in all Möbius coordinates at the branches of the nodes of the curve
+over `b₀`, for a regluing: the nodes are moved along their branches and smoothed as `z w = τ`, the
+auxiliary marks are moved, and the plumbed curve is found as a fibre of the chart. Pardon glues
+the domains of maps in the same way, at the ends of their components, and maps the glued curve
+onto a fibre of the universal curve ([Pardon2016], Appendix C, §C.1).
 
 ## Main definitions
 
