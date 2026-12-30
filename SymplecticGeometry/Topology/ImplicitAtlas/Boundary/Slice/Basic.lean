@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.ChartOrientationSheaf
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.OrientationSheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
 
 /-!
@@ -206,7 +206,7 @@ theorem regLocusSliceFootprint_comp_regLocusSliceBoundaryAtlasInclusion {I J : F
 
 section RegZeroSet
 
--- the inclusions of the regular zero sets of `ChartOrientationSheaf.lean` take `X` in `Type w`
+-- the inclusions of the regular zero sets of `Chart/OrientationSheaf.lean` take `X` in `Type w`
 variable {X : Type w} [TopologicalSpace X] {bd : Set X}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
