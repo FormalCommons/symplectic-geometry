@@ -445,8 +445,7 @@ theorem IsParamChart.exists_succ_of_brokenChain (hMS : IsMorseSmaleGradient g f)
   -- The time `T`, at which the entrance vector lies in the ball of radius `r'` and its chart value
   -- in the ball of radius `ρ'`.
   have hq0 : Tendsto (fun t ↦ ‖(D.B (k + 1)).q (negGradientFlow g hf t x₀)‖) atTop (𝓝 0) := by
-    simpa [(D.B (k + 1)).apply_self] using
-      (((D.B (k + 1)).q.continuousAt (D.B (k + 1)).mem_source).tendsto.comp hz).norm
+    simpa using ((D.B (k + 1)).tendsto_q_nhds_zero.comp hz).norm
   obtain ⟨T, ⟨hT, hPT, hR⟩, hTρ⟩ := (((eventually_ge_atTop T₂).and
     ((D.B (k + 1)).eventually_stableEquivRange_symm_mem_ball_diff hρ' (fun w hw ↦ (hS' w hw).1)
       hz (symm_unstableEquivKer_ne hU hcc hzρ hz) hr'.1)).and

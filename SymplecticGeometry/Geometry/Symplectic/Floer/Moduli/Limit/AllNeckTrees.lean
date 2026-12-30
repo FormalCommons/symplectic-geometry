@@ -216,17 +216,16 @@ theorem spliceAllNeckTreesInlEmbedding_apply (i : T.ι) :
 
 /-- `spliceAllNeckTreesInr`, the levels of the tree `S a` in the new tree, as an embedding. -/
 def spliceAllNeckTreesInrEmbedding (a : s) : (S a).ι ↪ (T.spliceAllNeckTrees n hleaf S).ι :=
-  ⟨_, T.spliceAllNeckTreesInr_injective n hleaf S a⟩
+  replaceLeavesInrEmbedding _ _ _ _ S a
 
 theorem spliceAllNeckTreesInrEmbedding_def (a : s) :
-    T.spliceAllNeckTreesInrEmbedding n hleaf S a =
-      ⟨_, T.spliceAllNeckTreesInr_injective n hleaf S a⟩ :=
+    T.spliceAllNeckTreesInrEmbedding n hleaf S a = replaceLeavesInrEmbedding _ _ _ _ S a :=
   (rfl)
 
 @[simp]
 theorem spliceAllNeckTreesInrEmbedding_apply (a : s) (k : (S a).ι) :
     T.spliceAllNeckTreesInrEmbedding n hleaf S a k = T.spliceAllNeckTreesInr n hleaf S a k :=
-  (rfl)
+  replaceLeavesInrEmbedding_apply ..
 
 /-- Levels of the trees `S a` and `S a'` that are equal in the new tree are levels of the same
 tree, equal there. -/
