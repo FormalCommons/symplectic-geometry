@@ -469,15 +469,11 @@ private theorem stalk_sliceRestrictPullbackIso_final (y : h.interiorSliceSource 
       (isOpenEmbedding_productChartInteriorSlice h he).injective
       (Opens.isOpenEmbedding (X := TopCat.of _) (productChartInteriorSource h he)).injective
       (productChartKSheafPullbackIso h he k) (zeroSectionInteriorSlice h he y)
-  refine Eq.trans ?_ (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-    ((TopCat.KSheaf.eqToHom_comp_sheafStalkIso_hom _
-      (productChartInteriorSlice_zeroSectionInteriorSlice h he y) =≫ _).trans
-      (Category.assoc _ _ _)))).symm
+  refine Eq.trans ?_ (whisker_eq _ (TopCat.KSheaf.eqToHom_comp_sheafStalkIso_hom_assoc _
+    (productChartInteriorSlice_zeroSectionInteriorSlice h he y) _)).symm
   refine (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-      ((TopCat.KSheaf.eqToHom_comp_sheafStalkIso_hom _
-        (inclusion'_zeroSectionInteriorSlice h he y) =≫ _).trans
-        (Category.assoc _ _ _)))))).trans ?_
+    (whisker_eq _ (TopCat.KSheaf.eqToHom_comp_sheafStalkIso_hom_assoc _
+      (inclusion'_zeroSectionInteriorSlice h he y) _)))).trans ?_
   refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm.trans ?_
   refine (hα =≫ _).trans ?_
   refine (Category.assoc _ _ _).trans

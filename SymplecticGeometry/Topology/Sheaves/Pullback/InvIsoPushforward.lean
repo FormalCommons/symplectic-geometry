@@ -50,8 +50,6 @@ theorem homEquiv_symm_pullbackCompIsoOfEq_inv_app_comp_pullbackInvIsoPushforward
           (pullbackInvIsoPushforwardHom A H).hom.app ((pullback A s).obj F)) =
       (pullbackCompIsoOfEq A hs).hom.app F := by
   refine hom_ext_of_stalkFunctor_map fun x ↦ ?_
-  have h1 := stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq
-    H.inv s ((Iso.eq_inv_comp H).2 hs).symm F (H.hom x)
   have h2 := stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app
     A H ((pullback A s).obj F) x
   have h3 := stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_of_comp_eq
@@ -63,10 +61,10 @@ theorem homEquiv_symm_pullbackCompIsoOfEq_inv_app_comp_pullbackInvIsoPushforward
   conv_rhs => rw [Category.assoc, Iso.hom_inv_id_assoc]
   refine (whisker_eq _ ((eq_whisker (congrArg (Presheaf.stalkFunctor A _).map
     (ObjectProperty.FullSubcategory.comp_hom ..)) _).trans
-      ((eq_whisker (Functor.map_comp _ _ _) _).trans (Category.assoc _ _ _)))).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ((eq_whisker h1 _).trans ?_)
-  refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ h2)))).trans ?_
+      (Functor.map_comp_assoc _ _ _ _))).trans ?_
+  refine (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc
+    H.inv s ((Iso.eq_inv_comp H).2 hs).symm F (H.hom x) _).trans ?_
+  refine (whisker_eq _ (whisker_eq _ h2)).trans ?_
   -- what is left is the passage between the stalks of `F` at points that are equal
   have key : ∀ (x' : X), x' = x → ∀ (r : x ⤳ x')
       (h₁ : F.presheaf.stalk (ι (H.hom x)) = F.presheaf.stalk (s x'))
