@@ -137,13 +137,6 @@ theorem isClosed_deformationSliceZeroSupportHom [T2Space X] {I J B : Finset A} (
 
 /-! ### Negative degree -/
 
-/-- When `d + dim E_I < 0`, the slice `Y_IJ` is empty (`regLocusSlice_eq_empty_of_neg`). -/
-theorem isEmpty_regLocusSlice_of_neg {I J : Finset A} (hIJ : I ⊆ J)
-    (hI : d + finrank ℝ ((α : I) → E α) < 0) : IsEmpty (𝒜.regLocusSlice hIJ) := by
-  rw [Module.finrank_pi_fintype, Nat.cast_sum,
-    Finset.sum_coe_sort I fun α ↦ (finrank ℝ (E α) : ℤ)] at hI
-  exact isEmpty_coe_sort.mpr (𝒜.regLocusSlice_eq_empty_of_neg hIJ hI)
-
 /-- When `d + dim E_I < 0`, the local homology of `F × Y_IJ` along `deformationSlice⁻¹ Z_K`
 vanishes for every coefficient module and in every degree, since `Y_IJ` is empty. -/
 theorem isZero_localHomology_deformationSliceSupportHom_of_neg {k : Type w} [CommRing k]
