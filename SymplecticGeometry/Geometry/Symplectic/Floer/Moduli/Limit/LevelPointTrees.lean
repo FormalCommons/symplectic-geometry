@@ -34,6 +34,10 @@ representative of `t₀ a` in `[0, 1)`. Its conclusion is in the form of the hyp
 Every root component `a` that lies neither on a point of `Z (i a)` nor on one of `P (i a)` has,
 with its descendants, total energy `0`.
 
+Whatever further property the clauses give of the tree at a point, such as the source of each of
+its levels in `SphereComponentTrees`, is carried to the tree `R j z` chosen there: the theorem
+takes it as predicates `LZ` and `LP` of the trees, and concludes them for every `R j z`.
+
 The conclusion also identifies the non-constant spheres of `U j z`, one to one and with the same
 maps, with those of `T j z` and of the spheres of the root components at `z` and of their
 descendants (`SymplecticGeometry.Floer.HasSameSpheres`); those of a root component on no such
@@ -45,7 +49,7 @@ point, and of its descendants, are all constant. The three `HasSphereSum` hypoth
 
 * `Trajectory.exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem`: the trees `T`, the
   points `P` and the trees `R`, `U` of the levels, with the identification of the non-constant
-  spheres of each `U j z`.
+  spheres of each `U j z` and the properties `LZ`, `LP` that the hypotheses give of its tree.
 
 ## References
 
@@ -132,10 +136,14 @@ open Classical in
 of a sequence of trajectories `x (ψ ν)`, with limit cylinders `v j` over flow lines `ℓ j`,
 bubbling points `Z j ⊆ ℝ × [0, 1)` with masses `m j`, gaps `η' j`, and a forest `p` of sphere
 components on the levels `i a` at the points `(s₀ a, t₀ a)`, with numbers `D d` and spheres
-`u d`. Suppose that the fields `SphereComponentTrees.exists_of_mem` and
-`SphereComponentTrees.of_notMem` hold (with `D d` in place of `(L d).totalEnergy`), as `hB`
-at the points of `Z j` and `hN` off them; a `SphereComponentTrees` is what
-`exists_pos_forall_nonempty_sphereComponentTrees` gives.
+`u d`. Suppose that, at every point `z` of `Z j`, there are a tree `T` of spheres of the shifted
+cylinders and a tree `R` of spheres `U` as below that also satisfy `LZ j z T R U` (`hB`), and
+that at every point `z` off `Z j` either there is a tree `R` of spheres `U` as below that also
+satisfies `LP j z R U`, or the roots at `z` are as in the last item below (`hN`). The fields
+`SphereComponentTrees.exists_of_mem` and `SphereComponentTrees.of_notMem` have this form, with
+`D d` in place of `(L d).totalEnergy` and with `LZ` and `LP` the sources of the levels of `R`
+that they give; a `SphereComponentTrees` is what `exists_pos_forall_nonempty_sphereComponentTrees`
+gives.
 Write `A j z` for the roots `a` with `i a = j`, `s₀ a = z.1` and `t₀ a` the class of
 `z.2`.
 
@@ -152,11 +160,13 @@ disjoint from `Z j`; and trees `R j z` with spheres `U j z` such that:
   value `v j z` at `∞`, of energy `∑ a ∈ A j z, ∑ d ≥ a, D d`, and whose non-constant spheres
   are, one to one and with the same maps, those of the `u d`, `a ∈ A j z`, `d ≥ a`;
 * a root `a` placed on no point of `Z (i a) ∪ P (i a)` has `∑ d ≥ a, D d = 0`, and the spheres
-  `u d`, `d ≥ a`, are constant.
+  `u d`, `d ≥ a`, are constant;
+* `LZ j z (T j z) (R j z) (U j z)` holds at `z ∈ Z j`, and `LP j z (R j z) (U j z)` at `z ∈ P j`.
 
-The conclusion repeats some of these facts, so that each of its clauses but the last three is a
+The conclusion repeats some of these facts, so that each of its clauses but the last five is a
 hypothesis of `tendsto_energy_of_chain_of_bubbleLevelTree` or of `BubblingLimit.ofLevels` in the
-form that they take it. The last three state the identification of the spheres. -/
+form that they take it. The next three state the identification of the spheres, and the last two
+carry `LZ` and `LP`. -/
 theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
     {x : ℕ → Trajectory σ γx γy β} {ψ : ℕ → ℕ} {N : ℕ}
     {c : ∀ ν, Fin N → Fin ((x ν).domain.length + 1)} {τ : ℕ → Fin N → ℝ}
@@ -164,8 +174,16 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
     {m : Fin N → ℝ × ℝ → ℝ} {η' : Fin N → ℝ} {k : ℕ} {p : Fin k → Option (Fin k)}
     {i : Fin k → Fin N} {s₀ : Fin k → ℝ} {t₀ : Fin k → AddCircle (1 : ℝ)} {D : Fin k → ℝ}
     {κ : Fin k → Type} {u : ∀ d, κ d → OnePoint ℂ → M}
+    {LZ : ∀ j, ∀ z ∈ Z j, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
+        (fun ν w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j))
+          (τ (ψ ν) j + w.1, w.2))
+        (σ.J ((ℓ j).curve z.1)) e
+        (fun ν w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2))
+        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z) →
+      ∀ R : BubbleLevelTree 0, (R.ι → OnePoint ℂ → M) → Prop}
+    {LP : Fin N → ℝ × ℝ → ∀ R : BubbleLevelTree 0, (R.ι → OnePoint ℂ → M) → Prop}
     (hZ : ∀ j, (Z j : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1)
-    (hB : ∀ j, ∀ z ∈ Z j, ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
+    (hB : ∀ j z (hz : z ∈ Z j), ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
         (fun ν w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j))
           (τ (ψ ν) j + w.1, w.2))
         (σ.J ((ℓ j).curve z.1)) e
@@ -181,7 +199,8 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
           ∑ d with IsAncestor p a d, D d ∧
       HasSameSpheres U (Sum.elim T.sphere (Sigma.uncurry
         fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
-          Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)))
+          Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)) ∧
+      LZ j z hz T R U)
     (hN : ∀ j (z : ℝ × ℝ), (z.1, Int.fract z.2) ∉ Z j →
       (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
         R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
@@ -192,7 +211,8 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
             ∑ d with IsAncestor p a d, D d ∧
         HasSameSpheres U (Sigma.uncurry
           fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
-            Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)) ∨
+            Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d) ∧
+        LP j z R U) ∨
       ∀ a, p a = none → i a = j → s₀ a = z.1 → t₀ a = z.2 →
         ∑ d with IsAncestor p a d, D d = 0 ∧
         ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) :
@@ -233,7 +253,11 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
           Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)) ∧
       (∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
         (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
-        ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) := by
+        ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+      -- What `hB` and `hN` say beyond this of the trees at the points of `Z j` and `P j`, such
+      -- as where their levels come from.
+      (∀ j (z : Z j), LZ j z z.property (T j z) (R j z) (U j z)) ∧
+      ∀ j, ∀ z ∈ P j, LP j z (R j z) (U j z) := by
   choose T hT using hB
   obtain ⟨P, R, U, hRZ, hP, hroot⟩ := exists_finset_of_forall_notMem
     (H := fun R : BubbleLevelTree 0 ↦ R.ι → OnePoint ℂ → M)
@@ -242,8 +266,9 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
     fun j ↦ ?_, fun j z ↦ (hRZ j z z.property).1,
     fun j z hz ↦ (hP j z hz).2.2.1, fun j z hz ↦ (hRZ j z hz).2.1,
     fun j z hz ↦ ⟨(hP j z hz).1, (hP j z hz).2.1, (hP j z hz).2.2.2.1⟩,
-    fun a ha haZ haP ↦ (hroot a ha haZ haP).1, fun j z ↦ (hRZ j z z.property).2.2,
-    fun j z hz ↦ (hP j z hz).2.2.2.2, fun a ha haZ haP ↦ (hroot a ha haZ haP).2⟩
+    fun a ha haZ haP ↦ (hroot a ha haZ haP).1, fun j z ↦ (hRZ j z z.property).2.2.1,
+    fun j z hz ↦ (hP j z hz).2.2.2.2.1, fun a ha haZ haP ↦ (hroot a ha haZ haP).2,
+    fun j z ↦ (hRZ j z z.property).2.2.2, fun j z hz ↦ (hP j z hz).2.2.2.2.2⟩
   rw [Finset.coe_union, Set.union_subset_iff]
   exact ⟨hZ j, fun z hz ↦ (hP j z hz).1⟩
 

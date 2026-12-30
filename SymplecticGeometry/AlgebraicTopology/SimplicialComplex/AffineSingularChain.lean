@@ -68,7 +68,9 @@ realization with the closed simplex of the cell (`realizationTopHomeomorphFace`)
 ## Main definitions and results
 
 * `AbstractSimplicialComplex.RealizationCell.affineSimplexMap`: the affine map of the standard
-  simplex onto the closed simplex of a cell.
+  simplex onto the closed simplex of a cell, with its barycentric coordinates at the vertices of
+  the cell (`AbstractSimplicialComplex.RealizationCell.affineSimplexMap_apply_val_vertexEmbedding`)
+  and off them.
 * `PreAbstractSimplicialComplex.SimplicialMap.realizationMap_affineSimplexMap`: a simplicial map
   strictly increasing on a cell sends its affine map to the affine map of the image cell.
 * `AbstractSimplicialComplex.RealizationCell.affineSingularSimplex`: the same map as a singular
@@ -155,6 +157,48 @@ theorem affineSimplexMap_single (c : RealizationCell K n) (i : Fin (n + 1)) :
   apply Subtype.ext
   rw [affineSimplexMap_apply_val, StdSimplex.map_single, StdSimplex.weights_single,
     _root_.AbstractSimplicialComplex.vertex_val]
+
+/-- The barycentric coordinate of the image of `w` under the affine map of a cell `c` at the
+`i`-th vertex of `c` is the weight of `w` at `i`. -/
+theorem affineSimplexMap_apply_val_vertexEmbedding (c : RealizationCell K n)
+    (w : StdSimplex ℝ (Fin (n + 1))) (i : Fin (n + 1)) :
+    (c.affineSimplexMap w).val (c.vertexEmbedding i) = w.weights i := by
+  rw [affineSimplexMap_apply_val, StdSimplex.weights_map]
+  exact Finsupp.mapDomain_apply_of_injective c.vertexEmbedding.injective _ _
+
+/-- The barycentric coordinate of the image of `w` under the affine map of a cell `c` at a vertex
+that is not a vertex of `c` is `0`. -/
+theorem affineSimplexMap_apply_val_of_notMem_range (c : RealizationCell K n)
+    (w : StdSimplex ℝ (Fin (n + 1))) {j : ι} (hj : j ∉ Set.range c.vertexEmbedding) :
+    (c.affineSimplexMap w).val j = 0 := by
+  rw [affineSimplexMap_apply_val, StdSimplex.weights_map]
+  exact Finsupp.mapDomain_of_notMem_range _ _ hj
+
+/-- The vertices of a `1`-cell with vertex set `{a, b}`, where `a < b`, are `a` and then `b`. -/
+theorem vertexEmbedding_of_val_val_eq_pair {c : RealizationCell K 1} {a b : ι}
+    (h : c.val.val = {a, b}) (hab : a < b) :
+    c.vertexEmbedding 0 = a ∧ c.vertexEmbedding 1 = b := by
+  have h0 := c.vertexEmbedding_mem 0
+  have h1 := c.vertexEmbedding_mem 1
+  have hlt := c.strictMono_vertexEmbedding (show (0 : Fin 2) < 1 by decide)
+  rw [h] at h0 h1
+  simp only [Finset.mem_insert, Finset.mem_singleton] at h0 h1
+  rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1 <;> rw [h0, h1] at hlt
+  · exact absurd hlt (lt_irrefl _)
+  · exact ⟨h0, h1⟩
+  · exact absurd hlt (lt_asymm hab)
+  · exact absurd hlt (lt_irrefl _)
+
+/-- On a `1`-cell with vertex set `{a, b}`, where `a < b`, the image of `w` under the affine map
+has barycentric coordinate `w₀` at `a`, `w₁` at `b` and `0` elsewhere. -/
+theorem affineSimplexMap_apply_val_of_val_val_eq_pair {c : RealizationCell K 1} {a b : ι}
+    (hc : c.val.val = {a, b}) (hab : a < b) (w : StdSimplex ℝ (Fin 2)) :
+    (c.affineSimplexMap w).val =
+      Finsupp.single a (w.weights 0) + Finsupp.single b (w.weights 1) := by
+  obtain ⟨h0, h1⟩ := vertexEmbedding_of_val_val_eq_pair hc hab
+  rw [affineSimplexMap_apply_val, StdSimplex.weights_map, ← h0, ← h1]
+  ext j
+  simp [Finsupp.mapDomain, Finsupp.sum_fintype, Fin.sum_univ_two]
 
 /-- On the `j`-th facet of the standard simplex, the affine map of a cell `c` is the affine map of
 its face `c.face j`. -/

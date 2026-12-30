@@ -806,8 +806,6 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_
           ((forget A Y).mapIso α) (H.inv y)).hom ≫
         eqToHom (congrArg G'.presheaf.stalk (by simp)) := by
   obtain ⟨x, rfl⟩ := (ConcreteCategory.bijective_of_isIso H.hom).2 y
-  have h1 := stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app
-    A H G x
   -- the passage between the stalks at `x` and at the equal point `H.inv (H.hom x)`, moved past
   -- the stalk maps
   have h3 : ∀ (x' : X) (hx : x = x'),
@@ -826,8 +824,8 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_
   rw [ObjectProperty.FullSubcategory.comp_hom]
   refine (whisker_eq _ (Functor.map_comp _ _ _)).trans ?_
   rw [stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso H.hom) α S x]
-  refine (whisker_eq _ (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans ?_)
-  exact (eq_whisker h1 _).trans (h3 _ (by simp))
+  exact (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_assoc
+    A H G x _).trans (h3 _ (by simp))
 
 /-- `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp` for the
 isomorphism `TopCat.isoOfHomeo φ` of a homeomorphism `φ : X ≃ₜ Y`, read through the stalk
@@ -881,10 +879,9 @@ theorem pullbackInvIsoPushforwardHom_hom_app_pullback_obj (h : f' ≫ H.hom = H'
   rw [Presheaf.stalkPushforwardIso_hom]
   -- the stalks of the sheaf pushforwards are those of the presheaf pushforwards only by
   -- unfolding, so the steps that compose with `stalkPushforward` are applied by `refine`
-  refine ((Category.assoc _ _ _).trans ((whisker_eq _ (Category.assoc _ _ _).symm).trans
-    ((Category.assoc _ _ _).symm.trans (eq_whisker
-      (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app A H'
-        ((pullback A f').obj G) x') _)))).trans ?_
+  refine ((Category.assoc _ _ _).trans
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_assoc A H'
+      ((pullback A f').obj G) x' _)).trans ?_
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp, Functor.map_comp]

@@ -165,7 +165,7 @@ theorem restrictNormalIso_footprintMap :
   -- the equation of `σ`, with the fields at `t` and at `s` put into its two sides
   rw [o.restrictNormalIso_footprintMap_iff s h t,
     o.pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormalOrientationIso_hom s
-      h t]
+      h t, restrictLineSliceNormalOrientationHom_def]
   conv_rhs => rw [o.sheafCompose_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv s h t]
   -- both sides end with `ψ^* N_I`, for the footprint map `ψ : Y_J^t ↓∩ C_IJ → Y_I^t`; the
   -- cancellations go through `comp4_comp_eq_comp5_comp` and `comp3_comp_eq_comp4_comp`, as a
