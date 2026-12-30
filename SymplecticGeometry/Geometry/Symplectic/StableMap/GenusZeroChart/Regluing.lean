@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.ReglueFib
 import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.ReglueContinuous
 import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.ReglueLift
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Mark
+import SymplecticGeometry.Topology.Constructions.Sigma
 
 /-!
 # A regluing of the genus-zero chart at every point
@@ -178,9 +179,7 @@ private structure GenusZeroReglueGood (V : Set ((genusZeroChart r).ReglueParam b
           (LinearMap.codRestrict _
             (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
               (genusZeroReglueGlueLift ζ p) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)
-  fst_eq_and_snd_mem_chartAt : ∀ j : Fin r,
-    (p.2.2 j).1 = ((genusZeroTree b₀).marking.point (.inr j)).1 ∧
-      (p.2.2 j).2 ∈ (chartAt ℂ ((genusZeroTree b₀).marking.point (.inr j)).2).source
+  fst_eq : ∀ j : Fin r, (p.2.2 j).1 = ((genusZeroTree b₀).marking.point (.inr j)).1
   base_zero_zero : p.2.2 ∈ ((genusZeroChart r).fibre b₀).marking.auxiliaryPositions →
     genusZeroReglueBase ζ ((0, 0, p.2.2) : (genusZeroChart r).ReglueParam b₀) =
       genusZeroBaseHomeomorph r (remarkBase Fact.out
@@ -208,7 +207,12 @@ private theorem eventually_genusZeroReglueGood :
     eventually_genusZeroReglueGlue_eq_genusZeroReglueGlue_iff ζ,
     eventually_genusZeroReglueGlue_point_inl ζ, eventually_genusZeroReglueGlue_inr ζ,
     eventually_incl_genusZeroReglueGlueLift ζ, eventually_holomorphic_genusZeroReglueGlueLift ζ,
-    hx.continuousAt.eventually eventually_fst_eq_and_snd_mem_chartAt_genusZeroTree_point,
+    hx.continuousAt.eventually (eventually_all.2 fun j ↦
+      (continuous_apply j).continuousAt.eventually
+        (((Filter.Eventually.of_forall (f := 𝓝 ((genusZeroTree b₀).marking.point (.inr j)).2)
+          (p := fun _ ↦ True) fun _ ↦ trivial).sigma_nhds_mk
+          (ι := (genusZeroTree b₀).V) ((genusZeroTree b₀).marking.point (.inr j)).1).mono
+          fun _ h ↦ h.1)),
     hx.continuousAt.eventually (eventually_genusZeroReglueBase_zero_zero ζ),
     hx.continuousAt.eventually (eventually_genusZeroReglueGlue_zero_zero ζ)]
     with p h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁ h₁₂ h₁₃ h₁₄ h₁₅
@@ -245,11 +249,11 @@ def genusZeroRegluing : (genusZeroChart r).Regluing ζ :=
       (hV.choose_spec.2.2 σ τ).mono fun _ hq ↦ ⟨(hU.choose_spec.1 _ hq.1).mem_V, hq.2⟩
     iso := fun x hx hp ↦
       genusZeroRemarkIso hx (isStable_remarkTree_genusZeroRemarkPair hx
-        fun j ↦ ((hU.choose_spec.1 _ hp).fst_eq_and_snd_mem_chartAt j).1) ≫
+        fun j ↦ (hU.choose_spec.1 _ hp).fst_eq j) ≫
       eqToHom (congrArg (genusZeroChart r).fibre ((hU.choose_spec.1 _ hp).base_zero_zero hx).symm)
     fibreHomeomorph_iso := fun x hx hp z ↦ by
       have hC' := isStable_remarkTree_genusZeroRemarkPair hx
-        fun j ↦ ((hU.choose_spec.1 _ hp).fst_eq_and_snd_mem_chartAt j).1
+        fun j ↦ (hU.choose_spec.1 _ hp).fst_eq j
       exact ((genusZeroChart r).coe_fibreHomeomorph_comp_eqToHom (genusZeroRemarkIso hx hC')
         ((hU.choose_spec.1 _ hp).base_zero_zero hx).symm z).trans
           ((coe_fibreHomeomorph_genusZeroRemarkIso_eq_remarkMove hx hC' z).trans
