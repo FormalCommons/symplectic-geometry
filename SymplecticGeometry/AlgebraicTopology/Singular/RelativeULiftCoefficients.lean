@@ -24,7 +24,8 @@ the ring `ULift ℤ`.
 
 * `TopPair.singularHomologyUliftIso R P n`: the isomorphism
   `Hₙ(P; ModuleCat.of R (ULift.{u} R)) ≅ f^* Hₙ(P; ModuleCat.of (ULift.{u} R) (ULift.{u} R))`,
-  built from Tau Ceti's `ModuleCat.restrictScalarsUliftIso` on coefficients and
+  the change of coefficients `TopPair.singularHomologyCoefficientIso` along Tau Ceti's
+  `ModuleCat.restrictScalarsUliftIso`, followed by
   `TopPair.singularHomologyMapCoefficientsIso` for the restriction of scalars.
 * `TopPair.singularHomologyUliftIso_hom_eq_restrictScalarsHomologyMap`: its forward map is the
   change of coefficients `SSetPair.restrictScalarsHomologyMap` along
@@ -62,10 +63,8 @@ def singularHomologyUliftIso (n : ℕ) :
       (ModuleCat.restrictScalars
         ((ULift.ringEquiv : ULift.{u} R ≃+* R).symm : R →+* ULift.{u} R)).obj
         (P.singularHomology (ModuleCat.of (ULift.{u} R) (ULift.{u} R)) n) :=
-  (HomologicalComplex.homologyFunctor _ _ n).mapIso
-      (((SSetPair.chainComplexFunctor _).mapIso
-        (ModuleCat.restrictScalarsUliftIso.{u} (R := R) (ULift.{u} R)).symm).app
-        (toSSetPair.obj P)) ≪≫
+  singularHomologyCoefficientIso
+      (ModuleCat.restrictScalarsUliftIso.{u} (R := R) (ULift.{u} R)).symm P n ≪≫
     (P.singularHomologyMapCoefficientsIso
       (ModuleCat.restrictScalars.{max v u}
         ((ULift.ringEquiv : ULift.{u} R ≃+* R).symm : R →+* ULift.{u} R))
@@ -81,8 +80,9 @@ theorem singularHomologyUliftIso_hom (n : ℕ) :
         (P.singularHomologyMapCoefficientsIso
           (ModuleCat.restrictScalars.{max v u}
             ((ULift.ringEquiv : ULift.{u} R ≃+* R).symm : R →+* ULift.{u} R))
-          (ModuleCat.of (ULift.{u} R) (ULift.{u} R)) n).inv :=
-  (rfl)
+          (ModuleCat.of (ULift.{u} R) (ULift.{u} R)) n).inv := by
+  rw [singularHomologyUliftIso, Iso.trans_hom, singularHomologyCoefficientIso_hom, Iso.symm_hom,
+    Iso.symm_hom]
 
 /-- The forward map of `TopPair.singularHomologyUliftIso` is the change of coefficients
 `SSetPair.restrictScalarsHomologyMap` of the singular simplicial pair of `P` along the inverse of
