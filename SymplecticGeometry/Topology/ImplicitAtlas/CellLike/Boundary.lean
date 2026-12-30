@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 
 /-!
 # The boundary of an implicit atlas with cell-like stratification
@@ -98,32 +99,22 @@ noncomputable def boundaryStratification :
     simp [σ.stratum_act]
   boundary_eq_preimage I := by
     simp
-  -- The core of `𝒜.boundaryAtlas.toImplicitAtlasWithBoundary` is that of `𝒜.boundaryAtlas`
-  -- (`ImplicitAtlas.toCore_toImplicitAtlasWithBoundary`), but its body is not exposed here.
-  -- The zero sets depend on the core, so it is generalized and substituted.
-  stratum_footprintMap := by
-    generalize hC : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.toCore = C
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at hC
-    subst hC
-    intro I J h x
-    exact Subtype.ext <| by simp [σ.stratum_footprintMap]
-  isCellLikeOn_regLocus := by
-    generalize hC : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.toCore = C
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at hC
-    subst hC
-    refine fun I ↦ isCellLikeOn_iff.2 fun t ↦ ?_
+  stratum_footprintMap I J h x := Subtype.ext <| by
+    simp [ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary, σ.stratum_footprintMap]
+  isCellLikeOn_regLocus I := by
+    rw [regLocus_toImplicitAtlasWithBoundary_boundaryAtlas]
+    refine isCellLikeOn_iff.2 fun t ↦ ?_
     have hY : 𝒜.regLocus I ∩ σ.stratum I ⁻¹' Iic t ⊆ 𝒜.boundary I := fun x hx ↦
       σ.mem_boundary_iff.2 (bdS.lower hx.2 t.property)
     convert (isCellLikeOn_iff.1 (σ.isCellLikeOn_regLocus I) t).preimage_subtypeVal hY
       using 1 <;>
     · ext x
       simp [← Subtype.coe_le_coe, ← Subtype.coe_lt_coe]
-  exists_openPartialHomeomorph_stratum := by
-    generalize hC : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.toCore = C
-    rw [ImplicitAtlas.toCore_toImplicitAtlasWithBoundary] at hC
-    subst hC
-    intro I J h x hx
-    simp only [regLocus_boundaryAtlas, mem_preimage, coe_footprintMap_boundaryAtlas] at hx
+  exists_openPartialHomeomorph_stratum I J h x hx := by
+    simp only [ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary,
+      regLocus_toImplicitAtlasWithBoundary_boundaryAtlas, mem_preimage,
+      coe_footprintMap_boundaryAtlas] at hx
+    simp only [ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary]
     obtain ⟨F, _, τ, hτ, e, hxe, he, hστ⟩ := σ.exists_openPartialHomeomorph_stratum h _ hx
     have hP : ∀ y ∈ e.source, y ∈ 𝒜.boundary J ↔ (e y).1 ∈ τ ⁻¹' (bdS : Set S) :=
       fun y hy ↦ by rw [σ.mem_boundary_iff, hστ y hy]; rfl
