@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Singular.Torus.FirstHomology
 public import TauCeti.AlgebraicTopology.UniversalCover.Circle.FreeLoop.Basic
 public import TauCeti.CategoryTheory.Preadditive.NSMul
 import TauCeti.AlgebraicTopology.Singular.Coefficients.ULift
+import SymplecticGeometry.Algebra.Category.ModuleCat.ULift
 
 /-!
 # Circle-valued maps on first singular homology
@@ -224,13 +225,8 @@ theorem eq_zsmul_singularHomologyOneIso_inv_one
     (x : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).obj
       (TopCat.of Circle)) :
     x = ((singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).hom.hom x).down •
-      (singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom 1 := by
-  have h : (singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).hom.hom x =
-      ((singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).hom.hom x).down • 1 := by
-    ext
-    simp
-  rw [← map_zsmul, ← h]
-  simp
+      (singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom 1 :=
+  (ModuleCat.eq_down_smul_inv_one _ x).trans (Int.cast_smul_eq_zsmul ℤ _ _)
 
 end Circle
 
