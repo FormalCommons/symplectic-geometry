@@ -77,6 +77,7 @@ variable (k : Type u) [CommRing k]
 local notation3:max "𝕆 " I:max J:max =>
   ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
 
+open IsManifoldBoundaryPair IsNormalCoordinate in
 /-- **The slice comparisons commute with the orientation sheaves of closed strata of full
 dimension.** For `I ⊆ J` and a stratum `t` with `dim t = d`, write `D = Y_J^t ↓∩ C_IJ`,
 `i : D → Y_J^t` and `ι : D → C_IJ` (`regStratumIicSliceInclusion`) for its inclusions,
@@ -168,7 +169,29 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
       (isOpen_regStratumIic_diff_regStratumIio_of_dim_eq I hdim) hdI)
   simp only [Functor.map_comp, Category.assoc] at hres
   rw [regStratumIicOrientationIso_def I, reassoc_of% hres]
-  done
+  have hfJ : IsLocalHomeomorph jY := (HsJ.isOpenEmbedding_subtypeVal_interior _).isLocalHomeomorph
+  have hνJ := hN.comp_of_finrank_eq
+    (I₀ := 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ (Fin (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat)))) hfJ rfl
+  let φJ : C(HsI.interior D, jY ⁻¹' D) :=
+    ⟨fun y ↦ ⟨hN.interiorInclusion y, y.val.property⟩, by fun_prop⟩
+  have hφJ : IsLocalHomeomorph φJ := (ContinuousMap.ext hN.interiorSliceHomeomorph_apply :
+    hN.interiorSliceHomeomorph.toContinuousMap = φJ) ▸ hN.interiorSliceHomeomorph.isLocalHomeomorph
+  rw [pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
+    hN k hfJ hνJ _ hφJ hj rfl rfl]
+  have hdJ : Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J)))) =
+      (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat := by
+    rw [Module.finrank_ulift_euclideanSpace_fin, regLocusDim_def, hdim]
+  rw [regStratumIicOrientationIso_def J]
+  rw [← Functor.map_comp_assoc (Sheaf.pullback (ModuleCat.{u} k) (ofHom jD)),
+    ← Functor.map_comp (sheafCompose _ (𝕆 I J)),
+    ← Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal D))),
+    Sheaf.pullbackSheafComposeIso_hom_naturality_assoc, ← Functor.map_comp_assoc (sheafCompose _ (𝕆 I J)),
+    Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
+    Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc, ← Functor.map_comp_assoc,
+    pullback_map_pullbackOrientationSheafIso_hom_comp_pullbackIsoOfIsLocalHomeomorph
+      k (modelWithCornersHalfSpaceOrSelf.{u} (𝒜.regLocusDim J)) (hM J t)
+      (isOpen_regStratumIic_diff_regStratumIio_of_dim_eq J hdim) hdJ]
+  sorry
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
