@@ -49,6 +49,8 @@ between the classes of the cylinders `i ≤ i'` is the number of breaks `l` with
   `SymplecticGeometry.Floer.TrajectoryDomain.glueCylinderIndex_succ_eq_iff`: the map of cylinders
   is monotone and surjective, and joins the cylinders on both sides of the breaks with
   `a j ≠ 0`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex_glue`: the class of a component is
+  attached to the glued cylinder that contains the cylinder to which the component is attached.
 
 ## References
 
@@ -189,6 +191,14 @@ theorem glueCylinderIndex_surjective : Function.Surjective (glueCylinderIndex h 
   obtain ⟨v', hv', hb⟩ := (isBetween_serreGraph_glue_iff h ha).1 hk
   obtain ⟨i, rfl⟩ := D.mem_range_cylinders_iff.2 hb
   exact ⟨i, (D.glue a t h ha).cylinders_injective (by rw [cylinders_glue, hv', hc])⟩
+
+/-- **The cylinder to which a class is attached.** In the glued domain, the class of a component
+`v` of `D` is attached to the cylinder `glueCylinderIndex h ha i` that contains the cylinder `i`
+of `D` to which `v` is attached. -/
+theorem attachedIndex_glue (v : D.V) :
+    (D.glue a t h ha).attachedIndex (glueComponentEquiv h ha (D.data.contractClass _ v)) =
+      glueCylinderIndex h ha (D.attachedIndex v) := by
+  rw [attachedIndex_eq_iff, attachedCylinder_glue, cylinders_glue, cylinders_attachedIndex]
 
 end TrajectoryDomain
 
