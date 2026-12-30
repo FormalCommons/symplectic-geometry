@@ -13,7 +13,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Sta
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Data.Fin.Tuple.Injective
-import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 
 /-!
 # Cross ratios of the regluing with the extra point at a node
@@ -108,11 +107,8 @@ theorem reglueBubbleCrossRatios_snocNone_eq_projDiv (f : C.Flag) {u : C.V}
             (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
               !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) fun o ↦ o.elim (τ f) τ)
           (fun o ↦ o.elim ![1, 1] (C.reglueMarks y x)) (some u) t.snocNone) := by
-  rw [reglueBubbleCrossRatios_def, branchCrossRatios_eq_projDiv]
-  -- The quadruple is computed on `some u`: the marks of `t` project onto it at distinct points.
-  simpa only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
-    Function.Embedding.snocNone_two, pointToward_bubbleNode_some_some] using
-    Fin.injective_three_iff.1 ht
+  rw [reglueBubbleCrossRatios_def,
+    branchCrossRatios_eq_projDiv _ _ _ _ _ (C.pairwise_ne_pointToward_bubbleNode_snocNone f ht)]
 
 /-- **At a staying node, a quadruple across the node has cross ratio `∞`.** Let `e` be a branch
 whose node stays (`τ e.1 = 0`), and let three labels `t` have marks that project onto the target
@@ -152,8 +148,8 @@ theorem reglueBubbleCrossRatios_snocNone_eq_infty {e : (serreGraph C.data).E}
     cases b
     · exact Or.inl (by rwa [serreGraph_src_false] at hc)
     · exact Or.inr (by rwa [serreGraph_src_true] at hc)
-  rw [C.reglueBubbleCrossRatios_snocNone_eq_projDiv f y Z σ τ x ht,
-    OnePoint.coe_projDiv_coe_eq_infty_iff, crossRatioDen_def,
+  rw [reglueBubbleCrossRatios_def, branchCrossRatios_eq_infty_iff_of_pairwise_ne _ _ _ _ _
+      (C.pairwise_ne_pointToward_bubbleNode_snocNone f ht), crossRatioDen_def,
     Function.Embedding.snocNone_two, Function.Embedding.snocNone_three]
   exact mul_eq_zero_of_right _ ((C.bubbleNode f).det_markVector_eq_zero_of_crosses _
     (fun w ↦ (C.bubbleNode f).exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero _ _ hτd w)
@@ -194,8 +190,9 @@ theorem eventually_reglueBubbleCrossRatios_snocNone_ne_infty (f : C.Flag) {u : C
       exact ht.ne zero_ne_one)
   have h23 := C'.eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne _ hy' hZ' hn
   filter_upwards [(C.tendsto_reglueBubbleParams Z y f).eventually (h01.and h23)] with p hp
-  rw [C.reglueBubbleCrossRatios_snocNone_eq_projDiv f y Z p.1.1 p.1.2 p.2 ht, Ne,
-    OnePoint.coe_projDiv_coe_eq_infty_iff, crossRatioDen_def, Function.Embedding.snocNone_zero,
+  rw [reglueBubbleCrossRatios_def, Ne, branchCrossRatios_eq_infty_iff_of_pairwise_ne _ _ _ _ _
+      (C.pairwise_ne_pointToward_bubbleNode_snocNone f ht), crossRatioDen_def,
+    Function.Embedding.snocNone_zero,
     Function.Embedding.snocNone_one, Function.Embedding.snocNone_two,
     Function.Embedding.snocNone_three]
   exact mul_ne_zero hp.1 hp.2
