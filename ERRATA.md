@@ -3828,6 +3828,48 @@ Palais1960.
   e-print, Theorem 3.3 and the paragraphs after it.
 - **Issue:** #21371, #21423.
 
+### Moving marks in the gluing of thickened Floer trajectories
+
+- **Kind:** `difference`.
+- **Where:** `PW3VE` *Hamiltonian Floer cohomology for closed symplectic
+  manifolds*, statement `6XYWZ@2`, through the gluing that gives the
+  local models of the atlas; [Pardon2016], Appendix C, §C.1 (the
+  intersection functions $x^i$) and §C.5 (the based section
+  $\mathcal F_{\alpha,w,y}$ of the Floer case), with the quadratic
+  estimate and the gluing that use it, and Appendix B, §B.5 (the
+  linearized operator of the based section, with the velocity of the
+  marks).
+- **Difference:** the source works in $W^{k,2}$ with weights, $k\ge6$,
+  and determines the marks of the based section as functions $x^i(\xi)$
+  of the correction: the unique point near the old mark where the
+  corrected map, with the time and the flow line, meets the divisor
+  $D_i$. For large $k$ these functions are highly differentiable, and the
+  section with them is the one to which the Newton iteration applies.
+  The design of `Gluing/Section.lean` (`design/hamiltonian-floer-cohomology.md`,
+  *Pregluing and the Newton iteration of `Gluing/`*) works in weighted
+  $W^{1,r}$, $2<r<\infty$, where the map is only continuous and these
+  functions are not differentiable. It takes instead one displacement
+  for each extra mark of each datum as a finite unknown, on a fixed
+  domain, and the incidences at the moved marks as finitely many further
+  equations, so that marks of different data that coincide may move
+  apart, as they do for nearby trajectories. Those equations, read at a
+  moving point, have no quadratic estimate in $W^{1,r}$, so the
+  correction is found in two steps: a Newton iteration with the
+  incidences replaced by their affine part at $0$ and a given right side
+  $b$, then a contraction in the finitely many variables $b$, using a
+  Hölder bound for evaluation at a moving point and interior regularity
+  of the solutions. The resulting zero of the section, its uniqueness
+  near the preglued map, and the linearization at $g=0$ (with
+  $-\operatorname{proj}_{TC_\alpha}\xi(x_i)$ as the velocity of the marks)
+  are those of the source; only the route differs.
+- **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
+  e-print arXiv:1309.2370v6: Appendix B, §B.1 (the functions $x_i$
+  and the first section) and §B.5 (the based section and the lemma on
+  the linearized operator); Appendix C, §C.1 (the functions $x^i$) and
+  §C.5 (the based section $\mathcal F_{\alpha,w,y}$ and the lemma on
+  its linearized operator).
+- **Issue:** #31629.
+
 ### Normalization of the Floer grading for small multiples of one Morse function
 
 - **Kind:** `difference`.

@@ -365,9 +365,10 @@ Under `Topology/ImplicitAtlas/`:
   `normalIso_isHom` (its `Γ_I`-equivariance),
   `normalIso_footprintMap` (its compatibility with $\psi_{IJ}$, through
   `regStratumSliceNormalOrientationIso`) and
-  `normalIso_coboundary` (the square with `regStratumBoundaryMap`); `@[ext]`;
-  its restriction to a closed stratum, `Orientation.restrict s`, with lines
-  `line t ⊗ (line s)^∨` for `σ.restrictCellLikeStratification s`.
+  `normalIso_coboundary` (the square with `regStratumBoundaryMap`); `@[ext]`.
+  Its restriction to a closed stratum, `Orientation.restrict s`, with lines
+  `line t ⊗ (line s)^∨` for `σ.restrictCellLikeStratification s`, is in
+  `CellLike/Restrict/NormalIsoFootprint.lean`.
 - `CellLike/UnitInterval.lean`. The orientation data of Tau Ceti's interval atlas
   `TauCeti.ImplicitAtlasWithBoundary.unitIntervalCellLikeStratification`, as
   the example of the structure.

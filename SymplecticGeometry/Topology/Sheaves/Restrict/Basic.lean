@@ -18,6 +18,8 @@ public import SymplecticGeometry.Topology.Sheaves.Restrict.PushforwardOfLE
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
+import SymplecticGeometry.Topology.Sheaves.Presheaf
+import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 
 /-!
 # Restricting sheaves to an open subset
@@ -55,6 +57,15 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
   the unit of the first adjunction to that of the second
   (`unit_app_comp_pushforward_map_pullbackIsoSheafPullback_hom_app`), and the counit of the second
   to that of the first (`pullbackIsoSheafPullback_hom_app_comp_counit_app`).
+* `Topology.IsOpenEmbedding.sheafPullbackIso_eq_pullbackIsoSheafPullback`: Mathlib's
+  `IsOpenEmbedding.sheafPullbackIso`, built through sheafification, is
+  `pullbackIsoSheafPullback`, so that what is proved here of the latter applies to the former. The
+  proof checks that Mathlib's isomorphism carries the unit of the sheaf pullback to that of the
+  naive pullback, using
+  `TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_comp_map_pullbackIso_hom_app_hom`
+  for the sheaf unit and
+  `IsOpenMap.pullbackPushforwardAdjunction_unit_app_app_comp_pullbackIso_hom_app_app` for the
+  presheaf unit.
 * `TopologicalSpace.Opens.pushforwardCompSheafRestrictIso`: the case of
   `pushforwardCompSheafPushforwardIso` for the inclusion
   `Opens.ofHomVal : TopCat.of U ⟶ X`, written as `TopCat.ofHom` of `Subtype.val` as in
@@ -330,6 +341,43 @@ theorem pullbackIsoSheafPullback_hom_app_comp_counit_app (G : X.Sheaf C) :
       (TopCat.Sheaf.pullbackPushforwardAdjunction C f).counit.app G := by
   rw [pullbackIsoSheafPullback_eq_leftAdjointUniq]
   exact Adjunction.leftAdjointUniq_hom_app_counit _ _ G
+
+/-- For an open embedding `f`, Mathlib's isomorphism `IsOpenEmbedding.sheafPullbackIso` between
+the sheaf pullback and the naive pullback, built through sheafification, is
+`pullbackIsoSheafPullback`, the canonical isomorphism between these two left adjoints of `f_*`. -/
+theorem sheafPullbackIso_eq_pullbackIsoSheafPullback :
+    hf.sheafPullbackIso C = hf.pullbackIsoSheafPullback C := by
+  refine Iso.ext (NatTrans.ext (funext fun F => ?_))
+  apply ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).homEquiv _ _).injective
+  rw [pullbackIsoSheafPullback_eq_leftAdjointUniq, Adjunction.homEquiv_leftAdjointUniq_hom_app,
+    Adjunction.homEquiv_unit]
+  unfold sheafPullbackIso
+  rw [Iso.trans_hom, NatTrans.comp_app, Functor.map_comp, ← Category.assoc]
+  refine Sheaf.hom_ext ?_
+  rw [ObjectProperty.FullSubcategory.comp_hom,
+    TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_comp_map_pullbackIso_hom_app_hom]
+  refine NatTrans.ext (funext fun U => ?_)
+  induction U with | op U => ?_
+  have e2 : toSheafify _ _ ≫ sheafifyMap _ (hf.isOpenMap.pullbackIso.hom.app F.presheaf) ≫
+      (isoSheafify (Opens.grothendieckTopology X)
+        (TopCat.Presheaf.isSheaf_of_isOpenEmbedding hf F.property)).inv =
+      hf.isOpenMap.pullbackIso.hom.app F.presheaf := by
+    rw [isoSheafify_inv, ← toSheafify_naturality_assoc, toSheafify_sheafifyLift]
+    exact Category.comp_id _
+  have key :
+      ((TopCat.Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
+        (hf.isOpenMap.pullbackIso.hom.app F.presheaf).app (op ((Opens.map f).obj U)) =
+      ((hf.sheafPullbackPushforwardAdjunction C).unit.app F).hom.app (op U) := by
+    rw [hf.isOpenMap.pullbackPushforwardAdjunction_unit_app_app_comp_pullbackIso_hom_app_app,
+      sheafPullbackPushforwardAdjunction_def,
+      Adjunction.sheafPushforwardContinuous_unit_app_hom_app]
+  rw [← key, ← e2]
+  -- the components of the composites are the composites of the components, and the component of
+  -- a pushforward is a component of the sheafified map; the objects in between (Mathlib's `lan`
+  -- along `Opens.map f` and `Presheaf.pullback C f`, and the sheafification as a sheaf and as a
+  -- presheaf) agree only after unfolding, so `erw` splits the composites and `rfl` matches them
+  erw [NatTrans.comp_app, NatTrans.comp_app, Category.assoc]
+  rfl
 
 end Pullback
 
