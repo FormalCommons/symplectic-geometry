@@ -3755,6 +3755,29 @@ Palais1960.
   `C5AZ4@1`.
 - **Issue:** #17334.
 
+### Local circle-orientability from a global section whose germs span the stalks
+
+- **Kind:** `difference`.
+- **Where:** `JD0AN` *Circle-equivariant implicit atlas*, statement
+  `C5AZ4@1`, the sufficient condition for local circle-orientability;
+  [Pardon2016], the remark after Definition 8.3.1.
+- **Difference:** the plan says that a nowhere vanishing global section of
+  $\mathfrak o_X$ makes a locally orientable atlas locally
+  $S^1$-orientable, and Pardon says the same of a global section. The
+  library's `SymplecticGeometry.CircleEquivariantAtlas.isLocallyCircleOrientable_of_section`
+  asks that the germ of the section at every point span the stalk there,
+  over the coefficient ring `k` of `IsLocallyCircleOrientable k`. The plan
+  can be read both ways: nowhere vanishing as a germ that generates the
+  rank-one stalk, or only as a nonzero germ. The proof uses that an
+  automorphism of the stalk fixing the germ is the identity, which needs a
+  generator: over $\mathbb Z/4$ the unit $3$ fixes the nonzero element $2$
+  of $\mathbb Z/4$. Over a domain, or when $2$ is a unit and the action on
+  the stalk is by a sign as Pardon notes, a nonzero germ is enough; the
+  library does not prove these cases.
+- **Compared with:** the plan and [Pardon2016], arXiv:1309.2370v6, the
+  LaTeX source of the e-print, Definition 8.3.1 and the remark after it.
+- **Issue:** #30387.
+
 ### Local orientability is defined with integral coefficients
 
 - **Kind:** `difference`.
