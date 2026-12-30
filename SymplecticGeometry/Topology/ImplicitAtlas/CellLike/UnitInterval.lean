@@ -31,10 +31,11 @@ structure.
 ## Main results
 
 * `regStratumIic_unitIntervalCellLikeStratification_univ`,
+  `regStratumIic_unitIntervalCellLikeStratification_pair`,
   `regStratumIio_unitIntervalCellLikeStratification_singleton`,
   `regStratumIic_unitIntervalCellLikeStratification_empty`: in the regular locus, the closed
-  stratum of `univ` is everything, an endpoint has empty boundary, and the closed stratum of `∅`
-  is empty.
+  stratum of `univ` (written `{false, true}` in the simp-normal form) is everything, an endpoint
+  has empty boundary, and the closed stratum of `∅` is empty.
 * `unitIntervalOrientation_line`, `unitIntervalOrientation_coboundary`,
   `unitIntervalOrientation_normalIso_univ`: the fields of `unitIntervalOrientation`.
 
@@ -82,6 +83,14 @@ theorem regStratumIic_unitIntervalCellLikeStratification_univ (I : Finset A) :
   rw [CellLikeStratification.regStratumIic_eq_preimage,
     stratum_unitIntervalCellLikeStratification, preimage_unitIntervalStratum_Iic_univ,
     preimage_univ]
+
+/-- The closed stratum of the top stratum `{false, true}` of the interval is the whole regular
+locus. This is `regStratumIic_unitIntervalCellLikeStratification_univ` in the form that `simp`
+reaches, since it rewrites `univ : Set Bool` to `{false, true}` (`Bool.univ_eq`). -/
+@[simp]
+theorem regStratumIic_unitIntervalCellLikeStratification_pair (I : Finset A) :
+    (σI).regStratumIic I {false, true} = univ :=
+  Bool.univ_eq ▸ regStratumIic_unitIntervalCellLikeStratification_univ Γ E ρ I
 
 /-- The boundary of the closed stratum of an endpoint `{b}` of the interval is empty. -/
 @[simp]
