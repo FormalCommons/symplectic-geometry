@@ -16,6 +16,7 @@ import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+import TauCeti.Algebra.Homology.HomotopyCofiber.HomologySequence
 
 /-!
 # Mapping cones: coproducts, limits, and maps of mapping cone functors
@@ -114,11 +115,13 @@ In an abelian category, on cohomology:
   `CochainComplex.mappingCone.homologySequenceδ_triangleh` outside the homotopy category, by the
   steps of Tau Ceti's `CochainComplex.mappingCone.shiftMap_mappingConeCompTriangle_mor₃`.
 * the cohomology of `K`, `L` and `mappingCone φ` forms a long exact sequence. Exactness at
-  `H^n(L)`, of `H^n(K) ⟶ H^n(L) ⟶ H^n(mappingCone φ)` by `φ` and `inr φ`, is Tau Ceti's
-  `HomologicalComplex.homotopyCofiber.exact_homologyMap_homologyMap_inr`, since Mathlib defines
-  `mappingCone φ` as `homotopyCofiber φ`. This file adds the two sequences that involve the third
-  map of the triangle: `H^n(L) ⟶ H^n(mappingCone φ) ⟶ H^n(K⟦1⟧)` (by `inr φ` and the third map,
-  `CochainComplex.mappingCone.homology_exact₃`) and
+  `H^n(L)`, of `H^n(K) ⟶ H^n(L) ⟶ H^n(mappingCone φ)` by `φ` and `inr φ`
+  (`CochainComplex.mappingCone.homology_exact₂`), is Tau Ceti's
+  `HomologicalComplex.homotopyCofiber.exact_homologyMap_homologyMap_inr`, read through Mathlib's
+  definition of `mappingCone φ` as `homotopyCofiber φ`; so is the vanishing of the composite
+  (`CochainComplex.mappingCone.homologyMap_comp_homologyMap_inr`). The two sequences that
+  involve the third map of the triangle are `H^n(L) ⟶ H^n(mappingCone φ) ⟶ H^n(K⟦1⟧)` (by
+  `inr φ` and the third map, `CochainComplex.mappingCone.homology_exact₃`) and
   `H^n(mappingCone φ) ⟶ H^n(K⟦1⟧) ⟶ H^n(L⟦1⟧)` (by the third map and `φ⟦1⟧'`,
   `CochainComplex.mappingCone.homology_exact₁`). The latter comes from Mathlib's
   `CochainComplex.homologyMap_exact₂_of_distTriang`, applied to the second rotation of
@@ -342,6 +345,24 @@ section HomologySequence
 open Pretriangulated
 
 variable {K L : CochainComplex C ℤ} (φ : K ⟶ L)
+
+/-- On cohomology, `φ` followed by `inr φ` is zero. -/
+@[reassoc (attr := simp)]
+lemma homologyMap_comp_homologyMap_inr (n : ℤ) :
+    HomologicalComplex.homologyMap φ n ≫ HomologicalComplex.homologyMap (inr φ) n = 0 :=
+  -- Mathlib defines `mappingCone φ` as `homotopyCofiber φ` and `inr φ` as
+  -- `homotopyCofiber.inr φ`, and states no lemma equating them, so Tau Ceti's lemma on the
+  -- homotopy cofiber applies as it is
+  HomologicalComplex.homotopyCofiber.homologyMap_comp_homologyMap_inr φ
+    (fun j ↦ ⟨j - 1, by simp⟩) n
+
+/-- **Exactness at the target** of the long exact sequence of a mapping cone: in each degree,
+`H^n(K) ⟶ H^n(L) ⟶ H^n(mappingCone φ)`, by `φ` and `inr φ`, is exact. -/
+theorem homology_exact₂ (n : ℤ) :
+    (ShortComplex.mk _ _ (homologyMap_comp_homologyMap_inr φ n)).Exact :=
+  -- as above, the mapping cone is by definition the homotopy cofiber
+  HomologicalComplex.homotopyCofiber.exact_homologyMap_homologyMap_inr φ
+    (fun j ↦ ⟨j - 1, by simp⟩) n
 
 /-- On cohomology, `inr φ` followed by the third map of the triangle is zero. -/
 @[reassoc (attr := simp)]
