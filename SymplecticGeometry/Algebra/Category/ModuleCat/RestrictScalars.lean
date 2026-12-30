@@ -5,6 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import SymplecticGeometry.Algebra.Ring.ULift
 public import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
 
 /-!
@@ -17,6 +19,11 @@ where `S` may live in a larger universe than `R`. Tau Ceti's
 (`ModuleCat.uliftUnitToRestrictScalarsMax_eq_uliftUnitToRestrictScalars`), and the definition
 here follows it. The typical case is `ℤ → k` for a ring `k` in any universe, which casts the
 coefficients `ULift ℤ` of integral chains to `k`.
+
+For integral chains that also change universe, `ModuleCat.uliftIntCastToRestrictScalars R` is the
+case of the cast `ULift.intCastRingHom R : ULift ℤ →+* R`, with its source written as the universe
+lift `ModuleCat.uliftFunctor` of the `ULift ℤ`-module `ULift ℤ`; it sends `x` to `x.down.down`
+(`ModuleCat.uliftIntCastToRestrictScalars_apply`).
 
 The file also reads Mathlib's `ModuleCat.semilinearMapAddEquiv` on elements
 (`ModuleCat.hom_semilinearMapAddEquiv_apply`): the morphism given by a semilinear map is that map.
@@ -67,6 +74,23 @@ lemma hom_semilinearMapAddEquiv_apply {R : Type u} {S : Type v} [Ring R] [Ring S
     {M : ModuleCat.{w} R} {N : ModuleCat.{w} S} (g : M →ₛₗ[f] N) (x : M) :
     (semilinearMapAddEquiv f M N g).hom x = g x :=
   (rfl)
+
+/-- The cast `x ↦ (x.down.down : R)` from the universe lift of the `ULift ℤ`-module `ULift ℤ` to
+a ring `R` of the larger universe, with scalars restricted along the cast `ULift ℤ →+* R`. -/
+def uliftIntCastToRestrictScalars (R : Type (max u v)) [Ring R] :
+    (uliftFunctor.{v} (ULift.{u} ℤ)).obj (of (ULift.{u} ℤ) (ULift.{u} ℤ)) ⟶
+      (restrictScalars (ULift.intCastRingHom R)).obj (of R R) :=
+  uliftUnitToRestrictScalarsMax.{u, v} (ULift.intCastRingHom R)
+
+/-- `ModuleCat.uliftIntCastToRestrictScalars R` sends `x` to `(x.down.down : R)`. -/
+@[simp]
+lemma uliftIntCastToRestrictScalars_apply (R : Type (max u v)) [Ring R]
+    (x : ULift.{v} (ULift.{u} ℤ)) :
+    uliftIntCastToRestrictScalars R x = (x.down.down : R) :=
+  -- `ModuleCat.uliftIntCastToRestrictScalars R` is `ModuleCat.uliftUnitToRestrictScalarsMax` with
+  -- its source written as the universe lift of `ULift ℤ`, whose carrier is `ULift (ULift ℤ)`;
+  -- `ULift.ringEquiv` is `ULift.down`, which Mathlib states by no lemma.
+  (uliftUnitToRestrictScalarsMax_apply (ULift.intCastRingHom R) x).trans (by simp; rfl)
 
 end ModuleCat
 

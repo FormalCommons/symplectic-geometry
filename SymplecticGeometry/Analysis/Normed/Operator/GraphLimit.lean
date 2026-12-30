@@ -12,8 +12,7 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-import TauCeti.Analysis.Normed.Module.Orientation
-import TauCeti.LinearAlgebra.Orientation.Basic
+import SymplecticGeometry.Analysis.Normed.Module.Orientation
 
 /-!
 # Limits of linear images of graphs over a subspace
@@ -48,9 +47,9 @@ statement of the same kind on a product `Eₛ × Eᵤ`, for graphs of slope tend
   `ContinuousLinearMap.exists_tendsto_zero_eventually_map_range_graph_eq`: the same two
   statements for the images under `A a` of the graphs of `φ a : K →L[𝕜] C`.
 
-The orientation statement reduces to Tau Ceti's
-`Orientation.eventually_map_eq_map_of_continuousAt`, and passes from one orientation to all of
-them through Tau Ceti's `Orientation.map_eq_map_iff_det_pos`. The graph maps are
+The orientation statement is
+`Orientation.eventually_exists_continuousLinearEquiv_and_map_eq_of_tendsto` applied to
+`π ∘ B a`. The graph maps are
 `ψ a = π_H ∘ B a ∘ (π ∘ B a)⁻¹`, with `π_H` the projection onto `H` along `V`; they tend to `0`
 since inversion of continuous linear maps is continuous at an equivalence
 (`contDiffAt_map_inverse`). These graph maps and the proof of their limit are adapted from Tau
@@ -191,22 +190,10 @@ theorem eventually_exists_projectionOntoL_comp_eq_and_map_eq [FiniteDimensional 
     (hι : Fintype.card ι = Module.finrank ℝ G) :
     ∀ᶠ a in l, ∃ f : G ≃L[ℝ] V, (f : G →L[ℝ] V) = V.projectionOntoL H h ∘L B a ∧
       ∀ c : Orientation ℝ G ι,
-        Orientation.map ι f.toLinearEquiv c = Orientation.map ι e₀.toLinearEquiv c := by
+        Orientation.map ι f.toLinearEquiv c = Orientation.map ι e₀.toLinearEquiv c :=
   have : CompleteSpace G := FiniteDimensional.completeSpace ℝ G
-  have hinv := eventually_isInvertible_projectionOntoL_comp h hB
-  rcases isEmpty_or_nonempty (Orientation ℝ G ι) with hO | hO
-  · filter_upwards [hinv] with a ⟨f, hf⟩
-    exact ⟨f, hf, fun c ↦ hO.elim c⟩
-  obtain ⟨c₀⟩ := hO
-  -- Whether `f` transports an orientation as `e₀` does depends only on `det (e₀⁻¹ ∘ f)`, so the
-  -- statement for one orientation `c₀` gives it for all.
-  filter_upwards [hinv, (tendsto_projectionOntoL_comp h hB).eventually
-    (Orientation.eventually_map_eq_map_of_continuousAt hι c₀
-    (L := id) (fun _ ↦ continuousAt_id) rfl)] with a ⟨f, hf⟩ ha
-  refine ⟨f, hf, fun c ↦ ?_⟩
-  rw [Orientation.map_eq_map_iff_det_pos c _ _ hι,
-    ← Orientation.map_eq_map_iff_det_pos c₀ _ _ hι]
-  exact ha f hf
+  Orientation.eventually_exists_continuousLinearEquiv_and_map_eq_of_tendsto
+    (tendsto_projectionOntoL_comp h hB) hι
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {K C : Submodule ℝ E}
   {A : α → E →L[ℝ] F} {A₀ : E →L[ℝ] F} {φ : α → K →L[ℝ] C} {e₀ : K ≃L[ℝ] V}

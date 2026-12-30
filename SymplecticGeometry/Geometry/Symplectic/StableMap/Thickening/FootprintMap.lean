@@ -92,8 +92,8 @@ of `B \ A` exactly when the vectors at those data vanish. -/
 theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedMap Jfam β B} {hx : Finite (Aut x)} :
     ObjectProperty.IsoClasses.mk x hx ∈
         kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B ↔
-      ∀ α : B, α.val ∉ A → x.e α = 0 := by
-  simp only [mem_kuranishiZeroSet, kuranishi_mk]
+      ThickenedMap.VanishesOff A x := by
+  simp only [mem_kuranishiZeroSet, kuranishi_mk, ThickenedMap.vanishesOff_iff]
 
 /-- **The footprint map** of finite sets `A ⊆ B` of thickening data ([Pardon2016],
 Definition 9.2.4): on the points of the thickened space of `B` at which the Kuranishi maps of the
@@ -210,7 +210,7 @@ theorem footprintMap_eq_footprintMap_iff (h : A ⊆ B)
 theorem range_footprintMap (h : A ⊆ B) :
     range (footprintMap (Jfam := Jfam) (β := β) h) =
       {c | ∃ (y : ThickenedMap Jfam β B) (hy : Finite (Aut y))
-        (hz : ∀ α : B, α.val ∉ A → y.e α = 0),
+        (hz : ThickenedMap.VanishesOff A y),
         ObjectProperty.IsoClasses.mk (y.restrict h hz) (ThickenedMap.finite_aut_restrict h hz hy) =
           c} := by
   ext c
@@ -229,7 +229,7 @@ theorem mk_mem_range_footprintMap_iff (h : A ⊆ B) {x : ThickenedMap Jfam β A}
     {hx : Finite (Aut x)} :
     ObjectProperty.IsoClasses.mk x hx ∈ range (footprintMap h) ↔
       ∃ (y : ThickenedMap Jfam β B) (_ : Finite (Aut y))
-        (hz : ∀ α : B, α.val ∉ A → y.e α = 0),
+        (hz : ThickenedMap.VanishesOff A y),
         Nonempty (y.restrict h hz ⟶ x) := by
   simp only [range_footprintMap, mem_ofPred_eq, ObjectProperty.IsoClasses.mk_eq_mk_iff]
 
@@ -341,7 +341,7 @@ theorem footprintMap_mem_range_iff (hAB : A ⊆ B) (hBC : B ⊆ C)
     rw [← range_footprintMap_eq_of_eq Finset.subset_union_left hBC (Finset.union_eq_right.mpr hBC),
       mk_mem_range_footprintMap_iff]
     exact ⟨z, (ThickenedMap.finite_aut_restrict_iff _ _).mp (hz ▸ hx),
-      fun γ hγ ↦ hzA γ fun hγA ↦ hγ (hAB hγA), ⟨eqToHom hz⟩⟩
+      hzA.mono hAB, ⟨eqToHom hz⟩⟩
   · have hc : footprintMap hBC w ∈
         kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B :=
       hw ▸ c.property
