@@ -277,7 +277,9 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
   obtain ⟨hsT, hbT, hPT, -⟩ := hT₀ T hT
   refine ⟨hsT, hbT.trans_le (min_le_right _ _), hPT, ?_⟩
   obtain ⟨σ', hσ', hσ'n⟩ := exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow g hf
-    B B' hz₁t hδ (hδL R (le_max_right _ _))
+    B B' hz₁t hδ (fun t ht y hy h ↦ hδL R (le_max_right _ _) t ht y hy
+      ⟨NegGradientBoxChart.mapsToBox_iff.2 fun u hu ↦ ⟨(h u hu).1, (h u hu).2.1⟩,
+        fun u hu ↦ (h u hu).2.2⟩)
     (fun t ht ↦ ⟨(hT₀ t ht).1, (hT₀ t ht).2.2.1, (hT₀ t ht).2.2.2.1⟩) W (le_max_left _ _) hτ₀ hT
   have hσ'T : ∀ w, (σ' w, w) ∈ B.transportedTangent B' T z₁ := by
     rw [B.transportedTangent_def]

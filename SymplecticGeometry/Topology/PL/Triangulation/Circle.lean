@@ -391,8 +391,10 @@ theorem addCircleHomeomorph_apply (y : Realization (standardSuccSimplexBoundary 
   simp only [coe_addCircleHomeomorph_symm_coe, addCircleCoord_addCircleLift (mem_range_self y) hj]
 
 /-- The circle `AddCircle 1`, triangulated by the boundary of the standard `2`-simplex: the arc
-`[k/3, (k+1)/3]` runs affinely along the edge from the vertex `k mod 3` to the next one. -/
-@[expose] def addCircle : OrderedTriangulation (AddCircle (1 : ℝ)) :=
+`[k/3, (k+1)/3]` runs affinely along the edge from the vertex `k mod 3` to the next one. It is
+`implicit_reducible`, so that its vertex type unfolds to `Fin (1 + 2)` when implicit arguments are
+unified: then instances on `Fin (1 + 2)` apply to sets of vertices of `addCircle`. -/
+@[expose, implicit_reducible] def addCircle : OrderedTriangulation (AddCircle (1 : ℝ)) :=
   (ofRealization (standardSuccSimplexBoundary 1)).map addCircleHomeomorph
 
 /-- `OrderedTriangulation.addCircle` is the realization of the boundary of the standard

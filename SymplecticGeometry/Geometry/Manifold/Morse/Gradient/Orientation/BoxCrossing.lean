@@ -203,13 +203,9 @@ theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
       B.addL w₀ ∈ B.q.target →
-      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
-      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      (B.MapsToBox δ (Ici 0) w₀ ∧
+        ∀ u, 0 ≤ u → B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, B.MapsToBox δ (Icc 0 (t n)) (w n)) →
       Tendsto (fun n ↦ negGradientFlow g hf (t n) (B.read (w n))) atTop (𝓝 x₀) →
       ∃ ψ : ℕ → V →L[ℝ] H, Tendsto ψ atTop (𝓝 0) ∧ ∀ᶠ n in atTop,
         Submodule.map (((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e
@@ -256,7 +252,7 @@ theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
   filter_upwards [hτ', hexit, hwn, hwq, ht.eventually_ge_atTop 0]
     with n ⟨hgraph, hdet⟩ ⟨hk, F', hF', hFo⟩ hwn hwq ht0
   have hxq : negGradientFlow g hf (t n) (B.read (w n)) ∈ B.q.source :=
-    (hwn (t n) ⟨ht0, le_rfl⟩).1
+    hwn.mem_source ⟨ht0, le_rfl⟩
   -- On the graph of `τₙ`, the whole derivative factors through the graph map of `φ' n`, after
   -- the passage `L`, which is invertible.
   obtain ⟨Le, hLe⟩ := (ContinuousLinearMap.map_range_prod_eq_range_prod_iff.1 hgraph).1
@@ -332,13 +328,9 @@ theorem eventually_exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_pr
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
       B.addL w₀ ∈ B.q.target →
-      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
-      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      (B.MapsToBox δ (Ici 0) w₀ ∧
+        ∀ u, 0 ≤ u → B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, B.MapsToBox δ (Icc 0 (t n)) (w n)) →
       Tendsto (fun n ↦ negGradientFlow g hf (t n) (B.read (w n))) atTop (𝓝 x₀) →
       ∃ C : ℕ → ℝ, Tendsto C atTop (𝓝 0) ∧ ∀ᶠ n in atTop, ∀ u : B.unstable,
         ‖u‖ ≤ C n * ‖(V.projectionOntoL H hH ∘L
@@ -365,7 +357,7 @@ theorem eventually_exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_pr
   filter_upwards [hτ', hC', hK, hwn, hwq, ht.eventually_ge_atTop 0]
     with n ⟨hgraph, _⟩ hC' hK hwn hwq ht0 u
   have hxq : negGradientFlow g hf (t n) (B.read (w n)) ∈ B.q.source :=
-    (hwn (t n) ⟨ht0, le_rfl⟩).1
+    hwn.mem_source ⟨ht0, le_rfl⟩
   rw [B.mfderiv_negGradientFlow_add_comp_addL_comp_prod_eq (e := e) (s := s) hwq hxq hgraph.le]
   -- The derivative on the graph is the passage `L`, then `B.unstableEquivKer`, then the leg out
   -- of the box, whose inverse is bounded by `K`.
