@@ -253,6 +253,13 @@ theorem lineBundlePairToThomPair_fst [IsEmpty (CirclePair.forget.obj P).snd] :
   TopPair.ofSubsetMap_fst _ _
 
 variable (P) in
+/-- On points, `lineBundlePairToThomPair P` is the identity. -/
+theorem lineBundlePairToThomPair_fst_apply [IsEmpty (CirclePair.forget.obj P).snd]
+    (x : (lineBundlePair.obj P).fst) :
+    TopPair.Hom.fst (lineBundlePairToThomPair P) x = x :=
+  ConcreteCategory.congr_hom (lineBundlePairToThomPair_fst P) x
+
+variable (P) in
 /-- On singular chains with coefficients in `M`, the map of total spaces of
 `lineBundlePairToThomPair P` induces the identity. -/
 theorem chainComplexMap_lineBundlePairToThomPair_fst {C : Type*} [Category C]
