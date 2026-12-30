@@ -39,6 +39,8 @@ at the far end of the broken trajectory.
 
 * `NegGradientBoxChart.eventually_orientation_map_mfderiv_negGradientFlow_of_broken`:
   the graphs at `zₙ` and the orientation that they carry, as above.
+* `NegGradientBoxChart.mfderiv_comp_mfderiv_negGradientFlow_add_eq_comp`: the derivative of the
+  flow, read in a chart, factors through the box chart at an intermediate point.
 
 The proof chooses times `s₁` into the box chart and `s` out of it
 (`NegGradientBoxChart.eventually_exists_passage_of_tendsto`), so that the orbit of `φ_{s₁} yₙ`
@@ -50,7 +52,9 @@ with the orientation given by `or` sent to the unstable orientation
 (`NegGradientBoxChart.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`);
 the two readings of `or` on `B.unstable` agree
 (`NegGradientBoxChart.map_quotientRangeEquivUnstable_eq_map_unstableEquivKer`). The chain rule at
-`φ_{s₁} yₙ` joins the two legs, the derivative of `B.q` cancelling against its inverse.
+`φ_{s₁} yₙ` joins the two legs, the derivative of `B.q` cancelling against its inverse
+(`NegGradientBoxChart.mfderiv_comp_mfderiv_negGradientFlow_add_eq_comp`), and the projections of
+the two legs compose (`ContinuousLinearMap.comp_eq_coe_trans_of_range_le_range_prod`).
 
 This follows Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.tendsto_stableNormal_comp_of_broken`,
 the dual λ-lemma for an adapted pseudo-gradient: it follows frames at `yₙ`, read through a chart
@@ -80,6 +84,38 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {r : M} (B : NegGradientBoxChart g hf r)
+
+/-- The derivative at `y` of the flow for time `u + s₁`, read through `e`, factors through the box
+chart at `x = φ_{s₁} y`: it is the derivative of `φ_{s₁}` at `y`, read through `B.q` and split
+along `B.stable × B.unstable`, followed by the sum of the two components, the inverse of the
+derivative of `B.q` at `x`, the derivative of `φ_u` at `x` and that of `e` at `φ_u x`. -/
+theorem mfderiv_comp_mfderiv_negGradientFlow_add_eq_comp {y : M} {s₁ : ℝ}
+    (hx : negGradientFlow g hf s₁ y ∈ B.q.source) (u : ℝ) (e : M → E) :
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (u + s₁) y) ∘L
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (u + s₁)) y :
+          TangentSpace 𝓘(ℝ, E) y →L[ℝ] E) =
+      ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf u (negGradientFlow g hf s₁ y)) ∘L
+          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf u) (negGradientFlow g hf s₁ y) ∘L
+            (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ y)).inverse :
+              E →L[ℝ] E) ∘L B.addL) ∘L
+        (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
+          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ y) ∘L
+            mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) y := by
+  have hφd (u : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (negGradientFlow g hf u) :=
+    contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf u
+  have hφ : negGradientFlow g hf (u + s₁) = negGradientFlow g hf u ∘ negGradientFlow g hf s₁ :=
+    funext fun z ↦ by rw [Function.comp_apply, ← Flow.map_add]
+  rw [hφ, mfderiv_comp y ((hφd _).mdifferentiableAt one_ne_zero)
+    ((hφd _).mdifferentiableAt one_ne_zero)]
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  have hinv := (isInvertible_mfderiv_chart B.mem_maximalAtlas_one hx).inverse_apply_self
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) y v)
+  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+    addL_addLEquiv_symm, Function.comp_apply]
+  -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`;
+  -- the two sides agree by unfolding the composition.
+  exact congrArg (fun z ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e _
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf u) _ z)) hinv.symm
 
 /-- **The flow carries the orientation of a complement past a once-broken trajectory to the
 unstable orientation.** Let `B` be a box chart at a nondegenerate critical point `r` whose Morse
@@ -155,11 +191,8 @@ theorem eventually_orientation_map_mfderiv_negGradientFlow_of_broken
     B.exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq hr or hS hy₀ hs₁ ι₀
       hι₀ oC hoC he₀ hy₀e hy hι
   -- Write `z₀` as the image at time `s` of the point `x₀` where the crossing ends.
-  obtain ⟨x₀, rfl⟩ : ∃ x₀, negGradientFlow g hf s x₀ = z₀ :=
-    ⟨negGradientFlow g hf (-s) z₀, by rw [← Flow.map_add, add_neg_cancel, Flow.map_zero_apply]⟩
-  have hx₀s : negGradientFlow g hf (-s) (negGradientFlow g hf s x₀) = x₀ := by
-    rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
-  rw [hx₀s] at hs hx
+  obtain ⟨x₀, rfl⟩ : ∃ x₀, negGradientFlow g hf s x₀ = z₀ := ⟨_, Flow.map_apply_map_neg _ s z₀⟩
+  rw [Flow.map_neg_apply_map] at hs hx
   have hx₀ : x₀ ∈ (negGradientFlow g hf).unstableSet r :=
     (Flow.apply_mem_unstableSet_iff _ s).1 hz₀
   -- The crossing leg.
@@ -168,54 +201,25 @@ theorem eventually_orientation_map_mfderiv_negGradientFlow_of_broken
   filter_upwards [hent, hcr, hread, hwn, ht.eventually_ge_atTop 0]
     with n ⟨hrange₁, F₁, hF₁, hoF₁⟩ ⟨hrange₂, F₂, hF₂, hoF₂⟩ hrn hwn ht0
   rw [hrn] at hrange₂ hF₂ hwn
-  set x := negGradientFlow g hf s₁ (y n)
-  have hxq : x ∈ B.q.source := by
+  have hxq : negGradientFlow g hf s₁ (y n) ∈ B.q.source := by
     simpa only [Flow.map_zero_apply] using (hwn 0 ⟨le_rfl, ht0⟩).1
-  -- The two legs, as continuous linear maps.
-  set P : TangentSpace 𝓘(ℝ, E) (y n) →L[ℝ] B.stable × B.unstable :=
-    (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q x ∘L mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) (y n)
-  set A : B.stable × B.unstable →L[ℝ] E :=
-    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (t n + s) x) ∘L
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (t n + s)) x ∘L
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q x).inverse : E →L[ℝ] E) ∘L B.addL
-  -- The chain rule at `x` joins them.
-  have hTn : negGradientFlow g hf (T n) = negGradientFlow g hf (t n + s) ∘
-      negGradientFlow g hf s₁ := funext fun z ↦ by
-    rw [Function.comp_apply, ← Flow.map_add, ht_eq n]
-    ring_nf
-  have hφd (u : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (negGradientFlow g hf u) :=
-    contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf u
-  have hAP : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n)) ∘L
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) :
-        TangentSpace 𝓘(ℝ, E) (y n) →L[ℝ] E) = A ∘L P := by
-    rw [hTn, mfderiv_comp (y n) ((hφd _).mdifferentiableAt one_ne_zero)
-      ((hφd _).mdifferentiableAt one_ne_zero)]
-    refine ContinuousLinearMap.ext fun v ↦ ?_
-    have hinv := (isInvertible_mfderiv_chart B.mem_maximalAtlas_one hxq).inverse_apply_self
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) (y n) v)
-    simp only [A, P, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      addL_addLEquiv_symm, Function.comp_apply]
-    -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`;
-    -- the two sides agree by unfolding the composition.
-    exact congrArg (fun z ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e _
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (t n + s)) x z)) hinv.symm
+  -- The chain rule at `φ_{s₁} yₙ` joins the two legs.
+  have hAP := B.mfderiv_comp_mfderiv_negGradientFlow_add_eq_comp hxq (t n + s) e
+  rw [show t n + s + s₁ = T n by linarith [ht_eq n]] at hAP
   refine ⟨?_, F₁.trans F₂, ?_, ?_⟩
   · rw [hAP, ContinuousLinearMap.toLinearMap_comp, Submodule.map_comp, hrange₁, hrange₂]
-  · refine ContinuousLinearMap.ext fun c ↦ ?_
-    -- `P (ι c)` lies on the graph of `τ n`, over `F₁ c`.
-    obtain ⟨u, hu⟩ : P (ι n c) ∈ LinearMap.range ((τ n).prod (.id ℝ B.unstable) :
-        B.unstable →ₗ[ℝ] B.stable × B.unstable) := hrange₁ ▸ Submodule.mem_map_of_mem ⟨c, rfl⟩
-    have hu' : u = F₁ c := by
-      have h : u = (P (ι n c)).2 := by rw [← hu]; simp
-      -- `P` is a local abbreviation of the composite in `hF₁`.
-      exact h.trans (DFunLike.congr_fun hF₁ c).symm
-    have hF₂c := DFunLike.congr_fun hF₂ (F₁ c)
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe] at hF₂c
-    rw [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.trans_apply, hF₂c, ← hu']
-    -- As above, the composites are applied by unfolding them.
-    exact congrArg (V.projectionOntoL H hH)
-      ((congrArg A hu).trans (DFunLike.congr_fun hAP (ι n c)).symm)
+  · -- The goal groups the derivatives as `π ∘ (de ∘ (dφ ∘ ι))`; `ContinuousLinearMap.comp_assoc`
+    -- cannot regroup them by `rw` or `simp`, since `de` maps into a tangent space, so the goal
+    -- is matched with `h` up to the definitional associativity of composition.
+    have h := congrArg (fun L ↦ V.projectionOntoL H hH ∘L L ∘L ι n) hAP
+    refine Eq.trans ?_ h.symm
+    rw [ContinuousLinearMap.comp_assoc _ _ (ι n), ← ContinuousLinearMap.comp_assoc]
+    refine (ContinuousLinearMap.comp_eq_coe_trans_of_range_le_range_prod (τ := τ n) ?_ hF₁ ?_).symm
+    · -- `P (ι c)` lies on the graph of `τ n`; the composite is applied by unfolding it.
+      rintro _ ⟨c, rfl⟩
+      exact hrange₁ ▸ Submodule.mem_map_of_mem ⟨c, rfl⟩
+    · rw [hF₂]
+      simp only [ContinuousLinearMap.comp_assoc]
   · rw [ContinuousLinearEquiv.trans_toLinearEquiv, Orientation.map_trans, hoF₁,
       B.map_quotientRangeEquivUnstable_eq_map_unstableEquivKer hr or hρ hS hρ hρq hU]
     exact hoF₂
