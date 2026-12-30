@@ -43,8 +43,8 @@ nodes that stay by `StableCurve.genusZeroChart_mk_ofHomogeneous_mem_remainingNod
 `StableCurve.mem_plumbedDomain_iff_mem_regluePlumbedDomain` and
 `StableCurve.mem_remainingNodes_iff_isAtStayingNode`. The first two results take `w` to be
 `toHomogeneous z.2`, as the definition of the lift does. The holomorphy is carried to the models
-of the chart as `exists_genusZeroNormalizationLift` (`GenusZeroChart/Fibre.lean`) carries that of
-`normalizationLift`. For the smoothness, near a point `⟨v, a⟩` of the normalization `w` is
+of the chart by `mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp`
+(`GenusZeroChart/Model.lean`). For the smoothness, near a point `⟨v, a⟩` of the normalization `w` is
 `OnePoint.chartHomogeneous a z.2`, which is smooth in `z`, as `StableCurve.genusZeroMarkCoords`
 does for the marks: there the lift is read by
 `StableCurve.genusZeroReglueGlueLift_mk_eq_chartHomogeneous`, from
@@ -220,28 +220,9 @@ theorem eventually_holomorphic_genusZeroReglueGlueLift :
   -- the family `genusZeroNodalCurveFamily r`, which are those of the chart by definition; instance
   -- search finds the charts of the normalization only on the first.
   let z₁ : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ := z
-  have key : MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-        (genusZeroSmoothLocusHomeomorph r ∘ F) z₁ ∧
-      ∃ hv : ∀ w : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-          (genusZeroSmoothLocusHomeomorph r ∘ F) z₁ w ∈
-            (genusZeroNodalCurveFamily r).verticalSpace ((genusZeroSmoothLocusHomeomorph r ∘ F) z₁),
-        IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-          ((genusZeroNodalCurveFamily r).verticalStructure
-            ((genusZeroSmoothLocusHomeomorph r ∘ F) z₁)).toLinearMap
-          (LinearMap.codRestrict _
-            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-              (genusZeroSmoothLocusHomeomorph r ∘ F) z₁ : TangentSpace 𝓘(ℝ, ℂ) z₁ →ₗ[ℝ] _) hv) := by
-    refine ⟨mdifferentiableAt_genusZeroSmoothLocus_comp_iff.2 hd, ?_⟩
-    rw [genusZeroNodalCurveFamily_def, genusZeroSmoothLocusHomeomorph_def]
-    exact ⟨fun w ↦
-        NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace
-          (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
-          (genusZeroSmoothLocusModelDiffeomorph r) (hv w),
-      NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp
-        (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
-        (genusZeroSmoothLocusModelDiffeomorph r) (f := F) (z := z₁) hv' hl⟩
   rw [hf]
-  exact key
+  exact mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp (z := z₁) hd
+    hv' hl
 
 /-- **The lift is smooth in the marks and the point for fixed `(σ, τ)`.** There is an open set `U`
 of chart parameters that contains the center such that for all `(σ, τ)` the map
