@@ -93,7 +93,8 @@ Nothing here is specific to circle actions; it is part of the general chain-mode
   simplicial or singular, of `z` is the sum of the fundamental chains of the images of `z` under
   the incidence maps to the strata of codimension one.
 * `SymplecticGeometry.PLCell.d_circle_fundamentalSingularChain`: the fundamental singular chain
-  of the model circle is a cycle.
+  of the model circle is a cycle, and so is its image under any continuous map
+  (`SymplecticGeometry.PLCell.singularChains_d_map_fundamentalSingularChain`).
 * `SymplecticGeometry.PLCell.map_fundamentalSingularChainOn`: the fundamental singular chain comes
   from a singular chain of the closed stratum.
 * `SymplecticGeometry.PLCell.d_singularChainComplexπ_fundamentalSingularChainOn`,
@@ -336,6 +337,15 @@ theorem d_circle_fundamentalSingularChain (w : circle.orientation ⊤) :
   -- The degree `circle.dim ⊤` of the boundary formula is `1` by `circle_dim`, a `rfl` lemma.
   exact (d_fundamentalSingularChain (X := circle) (s := ⊤) (n := 0) rfl w).trans
     (finsum_of_isEmpty _)
+
+/-- The fundamental singular chain of the model circle, pushed forward along any continuous map
+`f`, is a cycle. -/
+theorem singularChains_d_map_fundamentalSingularChain {Y : TopCat.{0}}
+    (f : TopCat.of circle ⟶ Y) (w : circle.orientation ⊤) :
+    ((singularChains (ULift.{0} ℤ)).obj Y).d 1 0
+      (((singularChains (ULift.{0} ℤ)).map f).f 1 (circle.fundamentalSingularChain ⊤ w)) = 0 := by
+  rw [← ModuleCat.comp_apply, HomologicalComplex.Hom.comm, ModuleCat.comp_apply]
+  exact (congrArg _ (d_circle_fundamentalSingularChain w)).trans (map_zero _)
 
 /-! ### The fundamental singular chain as a relative cycle of the closed stratum -/
 
