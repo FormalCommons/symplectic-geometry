@@ -22,6 +22,9 @@ compatible with the long exact sequence of the pair.
 
 ## Main declarations
 
+* `TopPair.singularHomologyCoefficientIso e P n : Hₙ(P; R) ≅ Hₙ(P; R')`: the change of
+  coefficients along an isomorphism `e : R ≅ R'` of coefficients in one category, with inverse
+  the change of coefficients along `e.inv`.
 * `TopPair.singularHomologyMapCoefficientsIso F R P n : F (Hₙ(P; R)) ≅ Hₙ(P; F R)`, natural in
   the pair (`TopPair.singularHomologyMapCoefficientsIso_hom_naturality`), and
   `TopPair.singularHomologyFunctorCompIso F R n`, the same as an isomorphism of functors on
