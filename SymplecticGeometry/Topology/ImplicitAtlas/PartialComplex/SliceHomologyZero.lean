@@ -22,8 +22,7 @@ compact set `K ⊆ X` (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceZeroSu
 in degree `0` of the partial slice complex
 `TauCeti.ImplicitAtlasWithBoundary.partialVirtualSliceComplex` with the K-presheaf
 `K ↦ (Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨)^(Γ_J)`, the `Γ_J`-invariants of the local homology of the
-slice along `L_K`, which is the module of sections over `L_K` of the orientation sheaf of `Y_IJ`
-relative to its boundary, twisted by the dual orientation line of `E_I`.
+slice along `L_K`, twisted by the dual orientation line of `E_I`.
 
 * **The action of `Γ_J`.** `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceLocalHomology` is the
   K-presheaf `K ↦ Hₐ(Y_IJ, Y_IJ ∖ L_K; k)` with the action of `Γ_J` on `Y_IJ` through
@@ -44,7 +43,7 @@ relative to its boundary, twisted by the dual orientation line of `E_I`.
   `o_B ≅ o_(B ∖ I) ⊗ o_I`), and the comparison of the `Γ_B`-invariants of the pulled-back action
   with the `Γ_J`-invariants, as the restriction `Γ_B → Γ_J` is surjective
   (`Finset.initial_toFunctor_restrict₂MonoidHom`, Mathlib's
-  `CategoryTheory.Functor.Initial.limitIso`).
+  `CategoryTheory.Functor.Initial.limIso`).
   `TauCeti.ImplicitAtlasWithBoundary.partialVirtualSliceComplexHomologyZeroIso_hom_app` gives its
   components, and
   `extendHomologyIso_inv_comp_partialVirtualSliceComplexHomologyZeroIso_hom_app_comp_π`
@@ -218,6 +217,9 @@ theorem regLocusSliceTwistedLocalHomology_map_app {I J B : Finset A} (hIJ : I �
 `Γ_B` on `Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨` of `deformationSliceTwistedLocalHomology` is the
 action of `Γ_J` of `regLocusSliceTwistedLocalHomology` pulled back along the restriction
 `Γ_B → Γ_J`, naturally in `K`; the components are identities. -/
+-- The two sides have the same values and restrictions by definition, but the actions agree only
+-- after `Finset.coe_restrict₂MonoidHom`, as `Finset.restrict₂MonoidHom` is not exposed: so this is
+-- an isomorphism with identity components, not an equality proved by `rfl`.
 def deformationSliceTwistedLocalHomologyIso {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
     (a : ℕ) :
     𝒜.deformationSliceTwistedLocalHomology k hIJ hJB a ≅
@@ -240,10 +242,20 @@ def deformationSliceTwistedLocalHomologyIso {I J B : Finset A} (hIJ : I ⊆ J) (
         ((regLocusSliceTwistedLocalHomology_map_app ..).symm.trans (Category.id_comp _).symm)))
 
 /-- The components of `deformationSliceTwistedLocalHomologyIso` are identities. -/
+@[simp]
 theorem deformationSliceTwistedLocalHomologyIso_hom_app_app {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (a : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α)) :
     ((𝒜.deformationSliceTwistedLocalHomologyIso k hIJ hJB a).hom.app K).app Y = 𝟙 _ :=
   (rfl)
+
+omit [DecidableEq A] in
+/-- The degree `n = d + dim E_B` of the homology of the invariant chains on the slice is the one
+that `ComplexShape.embeddingUpIntLE (d + ∑_(α ∈ B) dim E_α)` sends to degree `0`. -/
+theorem embeddingUpIntLE_f_eq_zero {B : Finset A} {n : ℕ}
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) :
+    (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f n = 0 := by
+  rw [ComplexShape.embeddingUpIntLE_f, hn, finrank_pi_fintype, Nat.cast_sum,
+    Finset.sum_coe_sort B (fun α ↦ (finrank ℝ (E α) : ℤ)), sub_self]
 
 /-- **`H⁰` of the partial slice complex.** Let `𝒜` be an implicit atlas with boundary of virtual
 dimension `d` on a Hausdorff space `X`, `k` a commutative ring where each isotropy group `Γ_α`
@@ -261,9 +273,7 @@ def partialVirtualSliceComplexHomologyZeroIso [T2Space X]
       𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a ⋙ lim :=
   haveI := Finset.initial_toFunctor_restrict₂MonoidHom Γ hJB
   Functor.isoWhiskerLeft (𝒜.deformationSlicePairPresheaf hIJ hJB)
-      (invariantChainsFunctorHomologyIso ρ hΓ B _ (i := n) (q := 0) (by
-        rw [ComplexShape.embeddingUpIntLE_f, hn, finrank_pi_fintype, Nat.cast_sum,
-          Finset.sum_coe_sort B (fun α ↦ (finrank ℝ (E α) : ℤ)), sub_self])) ≪≫
+      (invariantChainsFunctorHomologyIso ρ hΓ B _ (embeddingUpIntLE_f_eq_zero hn)) ≪≫
     Functor.isoWhiskerRight (𝒜.deformationSliceLocalHomologyActionIso k hIJ hJB ha hn ≪≫
       𝒜.deformationSliceTwistedLocalHomologyIso k hIJ hJB a) lim ≪≫
     Functor.isoWhiskerLeft _ (Functor.Initial.limIso (Finset.restrict₂MonoidHom Γ hJB).toFunctor)
@@ -272,27 +282,19 @@ def partialVirtualSliceComplexHomologyZeroIso [T2Space X]
 cohomology of the invariant chains as invariant homology (`invariantChainsFunctorHomologyIso`),
 then the map of invariants induced by the slice isomorphism
 `deformationSliceLocalHomologyActionIso`, then the comparison of `Γ_B`-invariants with
-`Γ_J`-invariants (`CategoryTheory.Functor.Initial.limitIso`). -/
--- Stated in the types of the right side: the source and the target of the left side are its
--- source and target only after unfolding `partialVirtualSliceComplex` and `lim`.
+`Γ_J`-invariants (`CategoryTheory.Functor.Initial.limIso`). -/
 theorem partialVirtualSliceComplexHomologyZeroIso_hom_app [T2Space X]
     (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
     {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
-    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α))
-    (hq : (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f n = 0)
-    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) (K : (Compacts (TopCat.of X))ᵒᵖ) :
     haveI := Finset.initial_toFunctor_restrict₂MonoidHom Γ hJB
-    Eq (α := (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ⋙
-          HomologicalComplex.homologyFunctor _ _ 0).obj
-            ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K) ⟶
-        limit ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K))
-      ((𝒜.partialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K)
-      ((invariantChainsFunctorHomologyIso ρ hΓ B _ hq).hom.app
+    (𝒜.partialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K =
+      (invariantChainsFunctorHomologyIso ρ hΓ B _ (embeddingUpIntLE_f_eq_zero hn)).hom.app
           ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K) ≫
-        limMap (((𝒜.deformationSliceLocalHomologyActionIso k hIJ hJB ha hn).hom.app K) ≫
+        limMap ((𝒜.deformationSliceLocalHomologyActionIso k hIJ hJB ha hn).hom.app K ≫
           (𝒜.deformationSliceTwistedLocalHomologyIso k hIJ hJB a).hom.app K) ≫
-        (Functor.Initial.limitIso (Finset.restrict₂MonoidHom Γ hJB).toFunctor
-          ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K)).hom) :=
+        (Functor.Initial.limIso (Finset.restrict₂MonoidHom Γ hJB).toFunctor).hom.app
+          ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K) :=
   (rfl)
 
 /-- **`partialVirtualSliceComplexHomologyZeroIso` on sections.** At a compact set `K`, once
@@ -304,54 +306,29 @@ inclusion of the invariant chains, followed by the component at `K` of the slice
 theorem extendHomologyIso_inv_comp_partialVirtualSliceComplexHomologyZeroIso_hom_app_comp_π
     [T2Space X] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) {a n : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
-    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α))
-    (hq : (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f n = 0)
-    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) (K : (Compacts (TopCat.of X))ᵒᵖ) :
     ((limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
           ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K))).extendHomologyIso
-            (ComplexShape.embeddingUpIntLE _) hq).inv ≫
+            (ComplexShape.embeddingUpIntLE _) (embeddingUpIntLE_f_eq_zero hn)).inv ≫
         (𝒜.partialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K ≫
           limit.π ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K) (SingleObj.star _) =
       HomologicalComplex.homologyMap (limit.π _ (SingleObj.star _)) n ≫
         ((𝒜.deformationSliceLocalHomologyActionIso k hIJ hJB ha hn).hom.app K).app
           (SingleObj.star _) := by
   have := Finset.initial_toFunctor_restrict₂MonoidHom Γ hJB
-  -- the composite with the projection, read in the types of
-  -- `partialVirtualSliceComplexHomologyZeroIso_hom_app`
-  have h : Eq (α := (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ⋙
-        HomologicalComplex.homologyFunctor _ _ 0).obj
-          ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K) ⟶
-        ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K).obj (SingleObj.star _))
-      ((𝒜.partialVirtualSliceComplexHomologyZeroIso k hΓ hIJ hJB ha hn).hom.app K ≫
-        limit.π ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K) (SingleObj.star _))
-      ((invariantChainsFunctorHomologyIso ρ hΓ B _ hq).hom.app
-          ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K) ≫
-        limit.π (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
-          ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K) ⋙
-            HomologicalComplex.homologyFunctor _ _ n) (SingleObj.star _) ≫
-        ((𝒜.deformationSliceLocalHomologyActionIso k hIJ hJB ha hn).hom.app K).app
-          (SingleObj.star _)) := by
-    refine (congrArg (fun (f : (invariantChainsFunctor ρ k B
-        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ⋙ HomologicalComplex.homologyFunctor _ _ 0).obj
-          ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K) ⟶
-          limit ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K)) ↦
-        f ≫ limit.π ((𝒜.regLocusSliceTwistedLocalHomology k hIJ hJB a).obj K) (SingleObj.star _))
-      (𝒜.partialVirtualSliceComplexHomologyZeroIso_hom_app k hΓ hIJ hJB ha hn hq K)).trans ?_
-    rw [Category.assoc, Category.assoc]
-    -- the object of `SingleObj Γ_J` is the image of that of `SingleObj Γ_B`, and the functor
-    -- `(G ⋙ whiskeringLeft _ _ _ F).obj K` is `F ⋙ G.obj K`
-    erw [Functor.Initial.limitIso_hom_π (Finset.restrict₂MonoidHom Γ hJB).toFunctor _
-      (SingleObj.star _)]
-    erw [limMap_π]
-    rw [NatTrans.comp_app, deformationSliceTwistedLocalHomologyIso_hom_app_app]
-    -- the identity is that of `deformationSliceTwistedLocalHomology`, whose values are those of
-    -- the pullback of `regLocusSliceTwistedLocalHomology` to `Γ_B`
-    erw [Category.comp_id]
-    -- the two sides differ only in how the objects of `limit.π` are written
-    rfl
-  exact (congrArg (_ ≫ ·) h).trans
-    (extendHomologyIso_inv_comp_invariantChainsFunctorHomologyIso_hom_app_comp_π_assoc ρ hΓ B _ hq
-      _ _)
+  rw [partialVirtualSliceComplexHomologyZeroIso_hom_app]
+  refine (congrArg (_ ≫ ·) ?_).trans
+    (extendHomologyIso_inv_comp_invariantChainsFunctorHomologyIso_hom_app_comp_π_assoc ρ hΓ B _
+      (embeddingUpIntLE_f_eq_zero hn) _ _)
+  refine (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) ?_)
+  refine (Category.assoc _ _ _).trans ?_
+  refine (congrArg (_ ≫ ·) (Functor.Initial.limIso_hom_app_π _ _ (SingleObj.star _))).trans ?_
+  refine (limMap_π _ _).trans (congrArg (_ ≫ ·) ?_)
+  -- the component of `deformationSliceTwistedLocalHomologyIso` is an identity
+  rw [NatTrans.comp_app, deformationSliceTwistedLocalHomologyIso_hom_app_app]
+  -- `rw [Category.comp_id]` fails here, as the identity is written on an object of
+  -- `deformationSliceTwistedLocalHomology`, the target of the slice isomorphism
+  exact Category.comp_id _
 
 end TauCeti.ImplicitAtlasWithBoundary
 

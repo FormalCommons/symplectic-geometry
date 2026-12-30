@@ -36,6 +36,8 @@ object of `CostructuredArrow L d` maps to the one given by `e.hom`, so both are 
 * `CategoryTheory.Functor.Initial.limitIso_hom_π`: for `L` initial, Mathlib's comparison
   `limitIso L G : limit (L ⋙ G) ≅ limit G` commutes with the projections, the counterpart of
   Mathlib's `CategoryTheory.Functor.Final.ι_colimitIso_hom`.
+* `CategoryTheory.Functor.Initial.limIso_hom_app_π`: the same for the components of Mathlib's
+  natural isomorphism `limIso L : (whiskeringLeft _ _ _).obj L ⋙ lim ≅ lim`.
 -/
 
 public section
@@ -100,6 +102,15 @@ namespace Initial
 theorem limitIso_hom_π (L : J ⥤ D) [L.Initial] (G : D ⥤ C) [HasLimit G] (j : J) :
     (limitIso L G).hom ≫ limit.π G (L.obj j) = limit.π (L ⋙ G) j := by
   rw [limitIso_hom, IsIso.inv_comp_eq, limit.pre_π]
+
+/-- For an initial functor `L : J ⥤ D` and `G : D ⥤ C`, the component at `G` of Mathlib's
+comparison `limIso L : (whiskeringLeft _ _ _).obj L ⋙ lim ≅ lim`, followed by the projection of
+`limit G` to `G.obj (L.obj j)`, is the projection of `limit (L ⋙ G)` to `(L ⋙ G).obj j`. -/
+@[reassoc (attr := simp)]
+theorem limIso_hom_app_π (L : J ⥤ D) [L.Initial] [HasLimitsOfShape D C] [HasLimitsOfShape J C]
+    (G : D ⥤ C) (j : J) :
+    (limIso L).hom.app G ≫ limit.π G (L.obj j) = limit.π (L ⋙ G) j :=
+  limitIso_hom_π L G j
 
 end Initial
 
