@@ -58,7 +58,8 @@ of an unstable root.
   `IsConstRescaledLevel`, with its points in `Z c` for one level `c` of `T`. Such a level stays
   one along a further
   subsequence (`IsConstRescaledLevel.comp_strictMono`), with its points read along a subsequence
-  (`IsConstRescaledLevel.of_comp`), with weaker sources (`IsConstRescaledLevel.mono`), along
+  (`IsConstRescaledLevel.of_comp`), read in the indexing of a subsequence
+  (`IsConstRescaledLevel.reindex`), with weaker sources (`IsConstRescaledLevel.mono`), along
   an embedding that keeps parents and spheres (`IsConstRescaledLevel.map_isLevelMap`), with its
   points translated by one vector (`IsConstRescaledLevel.add_const`), and in `R` with its root
   pinned at another point (`isConstRescaledLevel_recenter_iff`).
@@ -436,6 +437,19 @@ theorem of_comp (h : R.IsConstRescaledLevel U φ Y X) {φ₀ : ℕ → ℕ} (hφ
   choose z' hz' hY' using fun i ↦ hY s _ (hz i)
   obtain rfl : zQ = fun i ν ↦ z' i (φ₀ ν) := funext hz'
   exact hι.isConstRescaledLevel (hQ.of_comp hφ₀) hY' x
+
+/-- **Read in the indexing of a subsequence.** If, for every point `w` that a source `Y s`
+allows, the source `Y' (f s)` allows the point `fun ν ↦ w (χ ν)`, then a constant level of a
+tree of rescaled differences along `χ ∘ φ` with points from `Y` is one along `φ` with points
+from `Y'` (`IsRescalingTree.reindex`). No hypothesis on `χ` is needed; `of_comp` goes the
+other way. -/
+theorem reindex {χ : ℕ → ℕ} (h : R.IsConstRescaledLevel U (χ ∘ φ) Y X) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} (f : σ → σ')
+    (hY : ∀ s w, Y s w → Y' (f s) fun ν ↦ w (χ ν)) :
+    R.IsConstRescaledLevel U φ Y' X := by
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, hQ, hz, hι, x, rfl⟩ :=
+    (isConstRescaledLevel_def ..).1 h
+  exact hι.isConstRescaledLevel hQ.reindex (fun i ↦ hY s _ (hz i)) x
 
 /-- **Weaker sources.** A constant level of a tree of rescaled differences whose points come from
 the sources `Y` is one whose points come from the sources `Y'`, if every point that `Y s` allows
