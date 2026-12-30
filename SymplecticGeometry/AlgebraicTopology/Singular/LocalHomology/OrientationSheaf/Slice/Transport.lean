@@ -168,7 +168,9 @@ private theorem
     ObjectProperty.FullSubcategory.id_hom] at hS
   refine hS.trans ?_
   -- `exact`: the points `i (φ_C x)` and `φ (i x)` of `T` agree only by unfolding the coercions,
-  -- and then `stalkSpecializes_refl` makes the identification of their stalks the identity
+  -- and then `stalkSpecializes_refl` makes the identification of their stalks the identity; the
+  -- points `φ (i x)` and `(TopCat.isoOfHomeo φ).hom (i x)` also agree only by unfolding, and so the
+  -- identification of their stalks that ends `hS` is the identity
   exact eq_whisker ((Category.id_comp _).symm.trans
     (eq_whisker (TopCat.Presheaf.stalkSpecializes_refl _ _).symm _)) _
 
@@ -324,7 +326,9 @@ theorem sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationShea
   -- the second path, on the stalks at `φ_C x`
   have hP := stalkCompIso_hom_stalkFunctor_map_pre_comp_stalkPullbackIso_inv k (I := I) φ hC x
     (ModuleCat.ofHom u) t
-  -- the side of `C`: the stalk map at `φ_C x` of the last three steps
+  -- the side of `C`: the stalk map at `φ_C x` of the last three steps; `hd` is stated at the point
+  -- `(TopCat.isoOfHomeo φ_C).hom x`, which is `φ_C x` only by unfolding, and the identification of
+  -- the stalks at the two points that ends it is the identity by unfolding
   have hd := stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom
     k I' I' φC (h.sliceOrientationSheafIso k).hom x
   simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, ModuleCat.hom_comp,
