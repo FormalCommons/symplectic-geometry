@@ -33,6 +33,9 @@ object of `CostructuredArrow L d` maps to the one given by `e.hom`, so both are 
   compatible with `β` is an isomorphism when `β` is one at each `L.obj j`.
 * `CategoryTheory.Functor.Final.isIso_colimMap`: for `L` final, `colimMap β` is an isomorphism
   when `whiskerLeft L β` is.
+* `CategoryTheory.Functor.Initial.limitIso_hom_π`: for `L` initial, Mathlib's comparison
+  `limitIso L G : limit (L ⋙ G) ≅ limit G` commutes with the projections, the counterpart of
+  Mathlib's `CategoryTheory.Functor.Final.ι_colimitIso_hom`.
 -/
 
 public section
@@ -87,6 +90,18 @@ theorem isIso_colimMap (L : J ⥤ D) [L.Final] {F G : D ⥤ C} [HasColimit F] [H
     fun j ↦ by simpa using NatIso.isIso_app_of_isIso (whiskerLeft L β) j
 
 end Final
+
+namespace Initial
+
+/-- For an initial functor `L : J ⥤ D` and `G : D ⥤ C`, Mathlib's comparison
+`limitIso L G : limit (L ⋙ G) ≅ limit G`, followed by the projection of `limit G` to
+`G.obj (L.obj j)`, is the projection of `limit (L ⋙ G)` to `(L ⋙ G).obj j`. -/
+@[reassoc (attr := simp)]
+theorem limitIso_hom_π (L : J ⥤ D) [L.Initial] (G : D ⥤ C) [HasLimit G] (j : J) :
+    (limitIso L G).hom ≫ limit.π G (L.obj j) = limit.π (L ⋙ G) j := by
+  rw [limitIso_hom, IsIso.inv_comp_eq, limit.pre_π]
+
+end Initial
 
 end CategoryTheory.Functor
 
