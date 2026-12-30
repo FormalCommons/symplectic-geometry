@@ -192,7 +192,7 @@ lemma tensorMap_id (A : IntervalDiagram S D) (B : IntervalDiagram T D) :
   ext
   simp
 
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma tensorMap_comp {A A' A'' : IntervalDiagram S D} {B B' B'' : IntervalDiagram T D}
     (α : A ⟶ A') (α' : A' ⟶ A'') (β : B ⟶ B') (β' : B' ⟶ B'') :
     tensorMap (α ≫ α') (β ≫ β') = tensorMap α β ≫ tensorMap α' β' := by

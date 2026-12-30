@@ -191,7 +191,7 @@ lemma relativeConeKPresheafOfCycleCross_def :
 
 /-- On the term of `M`, the cross product on relative cones is the cross product of the relative
 chains of `M`: it commutes with the inclusions of the targets in the cones. -/
-@[simp, reassoc]
+@[simp]
 theorem mappingConeInr_comp_relativeConeKPresheafOfCycleCross :
     NatTrans.mappingConeInr (relativeConeInclusion R N Z p) ≫
         relativeConeKPresheafOfCycleCross μ c hc N Z p =
@@ -201,12 +201,29 @@ theorem mappingConeInr_comp_relativeConeKPresheafOfCycleCross :
   rw [relativeConeKPresheafOfCycleCross_def]
   exact NatTrans.mappingConeInr_comp_mappingConeFunctorMap ..
 
+-- The codomain of `NatTrans.mappingConeInr` is the domain of
+-- `relativeConeKPresheafOfCycleCross` only after unfolding `relativeConeKPresheafOf`, so
+-- `Category.assoc` does not apply, and `reassoc` would leave this form left-associated, where
+-- `simp` cannot use it on `f ≫ g ≫ h`. It is stated by hand.
+@[simp]
+theorem mappingConeInr_comp_relativeConeKPresheafOfCycleCross_assoc
+    {G : TopCat.KPresheaf (CochainComplex C ℤ) W}
+    (g : relativeConeKPresheafOf R (Set.univ ×ˢ N) (prodSupportOf T Z) (b + p) ⟶ G) :
+    NatTrans.mappingConeInr (relativeConeInclusion R N Z p) ≫
+        relativeConeKPresheafOfCycleCross μ c hc N Z p ≫ g =
+      localChainKPresheafCycleCross μ c hc Z p ≫
+        NatTrans.mappingConeInr (relativeConeInclusion R (Set.univ ×ˢ N) (prodSupportOf T Z)
+          (b + p)) ≫ g :=
+  (Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ g) (mappingConeInr_comp_relativeConeKPresheafOfCycleCross ..)).trans
+      (Category.assoc _ _ _))
+
 /-- On the shifted term of `N`, the cross product on relative cones is the cross product of the
 relative chains of `N`: in cochain degrees `k` and `k + 1`, it commutes with the projections of the
 cones to the terms of `N` (`CochainComplex.mappingCone.fst`). In cochain degree `k + 1`, the term
 of `N` holds the chains of degree `p - 1 - k`, where the cross product carries the sign
 `(-1)^(b (p - 1 - k))` (`SymplecticGeometry.localChainKPresheafCycleCross_app_f`). -/
-@[simp, reassoc]
+@[simp]
 theorem relativeConeKPresheafOfCycleCross_app_f_fst_v (K : (Compacts W)ᵒᵖ) (k l : ℤ)
     (hkl : k + 1 = l) :
     ((relativeConeKPresheafOfCycleCross μ c hc N Z p).app K).f k ≫
@@ -218,6 +235,24 @@ theorem relativeConeKPresheafOfCycleCross_app_f_fst_v (K : (Compacts W)ᵒᵖ) (
   exact CochainComplex.mappingCone.map_f_fst_v _ _ _ _ (by
     simpa only [NatTrans.comp_app] using NatTrans.congr_app
       (relativeConeInclusion_comp_localChainKPresheafCycleCross μ c hc N Z p) K) k l hkl
+
+-- The codomain of the first morphism is the domain of `CochainComplex.mappingCone.fst` only after
+-- unfolding `relativeConeKPresheafOf`, so `Category.assoc` does not apply, and `reassoc` would
+-- leave this form left-associated, where `simp` cannot use it on `f ≫ g ≫ h`. It is stated by
+-- hand.
+@[simp]
+theorem relativeConeKPresheafOfCycleCross_app_f_fst_v_assoc (K : (Compacts W)ᵒᵖ) (k l : ℤ)
+    (hkl : k + 1 = l) {X' : C}
+    (g : ((localChainKPresheaf R (relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z))
+      (b + p)).obj K).X l ⟶ X') :
+    ((relativeConeKPresheafOfCycleCross μ c hc N Z p).app K).f k ≫
+        (CochainComplex.mappingCone.fst ((relativeConeInclusion R (Set.univ ×ˢ N)
+          (prodSupportOf T Z) (b + p)).app K)).val.v k l hkl ≫ g =
+      (CochainComplex.mappingCone.fst ((relativeConeInclusion R N Z p).app K)).val.v k l hkl ≫
+        ((relativeConeSupportOfCycleCross μ c hc N Z p).app K).f l ≫ g :=
+  (Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ g) (relativeConeKPresheafOfCycleCross_app_f_fst_v ..)).trans
+      (Category.assoc _ _ _))
 
 section ZeroSection
 

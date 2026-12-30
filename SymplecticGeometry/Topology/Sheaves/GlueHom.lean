@@ -321,7 +321,7 @@ theorem sheafRestrict_map_glueHomOfStalkMap (i : ι) :
   sheafRestrict_map_glueHom hU _ i
 
 /-- The stalk map of `glueHomOfStalkMap` at every point `x` is `ψ x`. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem stalkFunctor_map_glueHomOfStalkMap (x : X) :
     (Presheaf.stalkFunctor C x).map (glueHomOfStalkMap hU φ ψ hψ).hom = ψ x := by
   obtain ⟨i, hx⟩ := hU.exists_mem x
