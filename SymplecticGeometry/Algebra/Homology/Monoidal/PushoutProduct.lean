@@ -180,20 +180,38 @@ def pushoutProductEvalSplitting :
   s_g := pushoutProductEvalS_comp s₁ s₂ n
   id := pushoutProductEvalR_comp_add s₁ s₂ sq n
 
--- Only the lemmas themselves are `simp`: their `_assoc` forms have a morphism out of an object of
--- `(ShortComplex.pushoutProduct sq).map (eval C c n)`, which `simp` first rewrites.
-@[simp, reassoc]
+-- The `_assoc` forms are stated by hand. In these lemmas the codomain of `ιTensorObj` is the
+-- domain of the splitting's map only after unfolding `ShortComplex.pushoutProduct`, so
+-- `Category.assoc` does not apply and `reassoc` would leave its `_assoc` forms left-associated,
+-- where `simp` cannot use them on `f ≫ g ≫ h`.
+@[simp]
 lemma ι_pushoutProductEvalSplitting_r (p q : I) (h : p + q = n) :
     ιTensorObj S₁.X₂ S₂.X₂ p q n h ≫ (pushoutProductEvalSplitting s₁ s₂ sq n).r =
       (s₁ p).pushoutProductRetraction (s₂ q) (ιTensorObj S₁.X₂ S₂.X₁ p q n h ≫ sq.inl.f n)
         (ιTensorObj S₁.X₁ S₂.X₂ p q n h ≫ sq.inr.f n) :=
   ι_pushoutProductEvalR s₁ s₂ sq n p q h
 
-@[simp, reassoc]
+@[simp]
+lemma ι_pushoutProductEvalSplitting_r_assoc (p q : I) (h : p + q = n) {Z : C}
+    (g : ((ShortComplex.pushoutProduct sq).map (eval C c n)).X₁ ⟶ Z) :
+    ιTensorObj S₁.X₂ S₂.X₂ p q n h ≫ (pushoutProductEvalSplitting s₁ s₂ sq n).r ≫ g =
+      (s₁ p).pushoutProductRetraction (s₂ q) (ιTensorObj S₁.X₂ S₂.X₁ p q n h ≫ sq.inl.f n)
+        (ιTensorObj S₁.X₁ S₂.X₂ p q n h ≫ sq.inr.f n) ≫ g :=
+  (Category.assoc _ _ _).symm.trans (congrArg (· ≫ g) (ι_pushoutProductEvalSplitting_r ..))
+
+@[simp]
 lemma ι_pushoutProductEvalSplitting_s (p q : I) (h : p + q = n) :
     ιTensorObj S₁.X₃ S₂.X₃ p q n h ≫ (pushoutProductEvalSplitting s₁ s₂ sq n).s =
       ((s₁ p).s ⊗ₘ (s₂ q).s) ≫ ιTensorObj S₁.X₂ S₂.X₂ p q n h :=
   ι_pushoutProductEvalS s₁ s₂ n p q h
+
+@[simp]
+lemma ι_pushoutProductEvalSplitting_s_assoc (p q : I) (h : p + q = n) {Z : C}
+    (g : ((ShortComplex.pushoutProduct sq).map (eval C c n)).X₂ ⟶ Z) :
+    ιTensorObj S₁.X₃ S₂.X₃ p q n h ≫ (pushoutProductEvalSplitting s₁ s₂ sq n).s ≫ g =
+      ((s₁ p).s ⊗ₘ (s₂ q).s) ≫ ιTensorObj S₁.X₂ S₂.X₂ p q n h ≫ g :=
+  (Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ g) (ι_pushoutProductEvalSplitting_s ..)).trans (Category.assoc _ _ _))
 
 end Splitting
 

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 
@@ -114,7 +115,7 @@ theorem regLocusBoundaryInclusion_act (I : Finset A) (g : (α : I) → Γ α)
           (𝒜.regLocusAct I g)
           (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
           (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) rfl x) =
-      ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I g
+      𝒜.boundaryAct I g
         (𝒜.regLocusBoundaryInclusion I x) := by
   ext
   simp

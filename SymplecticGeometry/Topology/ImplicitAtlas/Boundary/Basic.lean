@@ -14,7 +14,8 @@ Tau Ceti views an implicit atlas `𝒜` (`TauCeti.ImplicitAtlas`) as an implicit
 boundary, `TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary` (Pardon, Definition 3.2.1), with
 the same core (`TauCeti.ImplicitAtlas.toCore_toImplicitAtlasWithBoundary`). This file states the
 consequences for the data that the core determines, so that other files rewrite these directly.
-It also gives the extensionality lemma for implicit atlases with boundary.
+It also gives the extensionality lemma for implicit atlases with boundary, and names the action
+of `Γ_I` on the boundary `∂X_I`.
 
 ## Main results
 
@@ -29,6 +30,9 @@ It also gives the extensionality lemma for implicit atlases with boundary.
   with empty boundary, is the set of points of `∂X_I` in `X_I^reg`.
 * `TauCeti.ImplicitAtlasWithBoundary.ext`: an implicit atlas with boundary is determined by its
   core and its boundaries `∂X_I`.
+* `TauCeti.ImplicitAtlasWithBoundary.boundaryAct`: the action of `Γ_I` on `∂X_I`, the restriction
+  `TauCeti.ImplicitAtlas.restrictAct` of its action on `X_I`, which is the action of the boundary
+  atlas.
 
 ## References
 
@@ -117,6 +121,31 @@ the set of points of `∂T_I` that lie in the regular locus `X_I^reg` of `𝒜`.
 theorem regLocus_toImplicitAtlasWithBoundary_boundaryAtlas (I : Finset A) :
     𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I = Subtype.val ⁻¹' 𝒜.regLocus I := by
   rw [ImplicitAtlas.regLocus_toImplicitAtlasWithBoundary, regLocus_boundaryAtlas]
+
+/-- The action of `Γ_I` on the boundary `∂X_I` by homeomorphisms: the restriction
+`TauCeti.ImplicitAtlas.restrictAct` of its action on `X_I`, which maps `∂X_I` to itself
+(`TauCeti.ImplicitAtlasWithBoundary.act_mem_boundary`). It is the action of the boundary atlas
+`𝒜.boundaryAtlas`. -/
+def boundaryAct (I : Finset A) : ((α : I) → Γ α) →* (𝒜.boundary I ≃ₜ 𝒜.boundary I) :=
+  ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I
+
+/-- The action of `Γ_I` on `∂X_I` is the restriction of its action on `X_I`. -/
+theorem boundaryAct_def (I : Finset A) :
+    𝒜.boundaryAct I = ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I :=
+  (rfl)
+
+/-- An element `g` of `Γ_I` acts on `∂X_I` as it acts on `X_I`. -/
+@[simp]
+theorem coe_boundaryAct_apply (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜.boundary I) :
+    (𝒜.boundaryAct I g x : T I) = act I g x := by
+  rw [boundaryAct_def, ImplicitAtlas.coe_restrictAct_apply]
+
+/-- A point of `∂X_I` is fixed by `g ∈ Γ_I` acting on `∂X_I` if and only if it is fixed by `g`
+acting on `X_I`. -/
+@[simp]
+theorem boundaryAct_apply_eq_self_iff {I : Finset A} {g : (α : I) → Γ α} {x : 𝒜.boundary I} :
+    𝒜.boundaryAct I g x = x ↔ act I g x = x := by
+  rw [Subtype.ext_iff, coe_boundaryAct_apply]
 
 end TauCeti.ImplicitAtlasWithBoundary
 

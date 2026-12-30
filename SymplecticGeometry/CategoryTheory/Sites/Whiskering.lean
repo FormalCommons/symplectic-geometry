@@ -75,6 +75,11 @@ the two ways of currying agree up to the associator of `A`.
 * `Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit`: for sheaves of
   modules, swapping two twists and then removing the inner one, isomorphic to the unit, removes it
   directly.
+* `CategoryTheory.Sheaf.map_sheafComposeIhomTensorIso_hom_app_comp_sheafComposeIhomCompIhomIso`:
+  exchanging the twist by `y` past the twist by `x₁ ⊗ x₂` is exchanging it past `x₂` and then,
+  inside the twist by `x₂`, past `x₁`, through `sheafComposeIhomTensorIso x₁ x₂`.
+* `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_map_sheafComposeIhomTensorIso`:
+  likewise, exchanging the twist by `x₁ ⊗ x₂` past the twist by `y`.
 -/
 
 public section
@@ -350,6 +355,48 @@ theorem sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app (x : A
   simpa using pre_app_comp_ihomCompIhomIso_hom_app x g (F.obj.obj U)
 
 end SwapNaturality
+
+section SwapTensor
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] [BraidedCategory A]
+  (x₁ x₂ y : A) [J.HasSheafCompose (ihom x₁)] [J.HasSheafCompose (ihom x₂)]
+  [J.HasSheafCompose (ihom y)] [J.HasSheafCompose (ihom (x₁ ⊗ x₂))]
+
+/-- The exchange of twists past a tensor product: for a sheaf `F`, currying `x₁ ⊗ x₂` inside the
+twist by `y`, exchanging `y` with `x₂` and then, inside the twist by `x₂`, `y` with `x₁`, agrees
+with exchanging `y` with `x₁ ⊗ x₂` and then currying, as
+`MonoidalClosed.ihom_map_ihomCurry_comp_ihomCompIhomIso_hom_app_comp_ihom_map` says on
+sections. -/
+@[reassoc]
+theorem map_sheafComposeIhomTensorIso_hom_app_comp_sheafComposeIhomCompIhomIso
+    (F : Sheaf J A) :
+    (sheafCompose J (ihom y)).map ((sheafComposeIhomTensorIso x₁ x₂).hom.app F) ≫
+        (sheafComposeIhomCompIhomIso x₂ y).hom.app ((sheafCompose J (ihom x₁)).obj F) ≫
+        (sheafCompose J (ihom x₂)).map ((sheafComposeIhomCompIhomIso x₁ y).hom.app F) =
+      (sheafComposeIhomCompIhomIso (x₁ ⊗ x₂) y).hom.app F ≫
+        (sheafComposeIhomTensorIso x₁ x₂).hom.app ((sheafCompose J (ihom y)).obj F) := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  simpa using
+    MonoidalClosed.ihom_map_ihomCurry_comp_ihomCompIhomIso_hom_app_comp_ihom_map x₁ x₂ y
+      (F.obj.obj U)
+
+/-- The exchange of the twist by a tensor product past another twist: for a sheaf `F`,
+exchanging `x₁ ⊗ x₂` with `y` and then currying `x₁ ⊗ x₂` inside the twist by `y` agrees with
+currying, exchanging `x₁` with `y` inside the twist by `x₂` and then `x₂` with `y`, as
+`MonoidalClosed.ihomCompIhomIso_hom_app_comp_ihom_map_ihomCurry` says on sections. -/
+@[reassoc]
+theorem sheafComposeIhomCompIhomIso_hom_app_comp_map_sheafComposeIhomTensorIso
+    (F : Sheaf J A) :
+    (sheafComposeIhomCompIhomIso y (x₁ ⊗ x₂)).hom.app F ≫
+        (sheafCompose J (ihom y)).map ((sheafComposeIhomTensorIso x₁ x₂).hom.app F) =
+      (sheafComposeIhomTensorIso x₁ x₂).hom.app ((sheafCompose J (ihom y)).obj F) ≫
+        (sheafCompose J (ihom x₂)).map ((sheafComposeIhomCompIhomIso y x₁).hom.app F) ≫
+        (sheafComposeIhomCompIhomIso y x₂).hom.app ((sheafCompose J (ihom x₁)).obj F) := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  simpa using
+    MonoidalClosed.ihomCompIhomIso_hom_app_comp_ihom_map_ihomCurry x₁ x₂ y (F.obj.obj U)
+
+end SwapTensor
 
 section Assoc
 

@@ -364,13 +364,13 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   · exact .inl ⟨c, rfl, K.sphere_inl_ιT c⟩
   · refine .inr (.inl ⟨⟨b, .inl b.property⟩, j, ?_, ?_⟩)
     · exact spliceAllNeckTreesEmbedding_apply_of_mem G.ιS ⟨b, .inl b.property⟩ b.property j
-    · exact (K.isFullSubtreeEmbedding_S b).sphere_eq j
+    · simpa using (K.isFullSubtreeEmbedding_S b).sphere_eq j
   · exact .inr (.inr (.inl ⟨k, x, rfl, K.sphere_inl_ιP k x⟩))
   · exact .inr (.inr (.inr ⟨a, x, hx, rfl, K.sphere_neck a x hx⟩))
   · have ha : (a : κ) ∉ s := Finset.disjoint_right.1 hD' a.property
     refine .inr (.inl ⟨⟨a, .inr a.property⟩, j, ?_, ?_⟩)
     · exact spliceAllNeckTreesEmbedding_apply_of_notMem G.ιS ⟨a, .inr a.property⟩ ha j
-    · exact (K.isFullSubtreeEmbedding_N a).sphere_eq j
+    · simp
 
 end SymplecticGeometry.Floer.Trajectory
 
