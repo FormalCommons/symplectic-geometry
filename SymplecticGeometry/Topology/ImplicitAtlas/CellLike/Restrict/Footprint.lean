@@ -172,9 +172,8 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
         ((sheafCompose _ (ihom (ModuleCat.of k
             (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
           ((σ.restrictAtlas s).regLocusSliceOrientationSheaf k h)) ≫
-      (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
+      (Sheaf.pullback (ModuleCat.{u} k)
+          (ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))).map
         ((Sheaf.pushforwardSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
           (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)).hom
@@ -195,9 +194,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
               (σ.restrictRegLocusOrientationSheafIso k J s).hom) ≫
         (σ.regStratumSliceNormalOrientationIso k h s).hom) ≫
       ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-          (f := ofHom ((ContinuousMap.inclusion
-            (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-            (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))
+          (f := ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))
           (g := ofHom (𝒜.regLocusSliceInterFootprint h
             (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))) rfl).app _).hom ≫
       ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
@@ -223,10 +220,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
     (congrArg ofHom
       (σ.regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph h s t).symm)
     (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t)
-    -- the square writes the source of its right side as the domain of `restrictPreimage`; `trans
-    -- rfl` gives the proof the type that the cube expects, with the source `Y_J^t ↓∩ C_IJ`, so that
-    -- the rewrites below match it
-    ((σ.ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion h s t).trans rfl)
+    (σ.ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion h s t)
     (by
       ext x : 1
       exact (σ.restrictAtlas s).coe_regLocusSliceInterFootprint_apply h _ x)
@@ -256,11 +250,11 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
   -- the slice comparison, by the comparison on the closed stratum of `t`
   refine Eq.trans ?_ (Category.assoc _ _ _)
   refine Eq.trans ?_ (eq_whisker h956 _)
-  -- what is left are reassociations, through `erw` since `rw` does not find the pattern
+  -- what is left are reassociations
   symm
-  erw [Category.assoc, Category.assoc]
+  rw [Category.assoc, Category.assoc]
   simp only [Functor.map_comp, Iso.app_hom, Iso.app_inv]
-  erw [Category.assoc]
+  rw [Category.assoc]
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
