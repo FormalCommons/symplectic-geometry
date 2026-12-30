@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reg
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.OffThick
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Thick
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 
 /-!
 # Forgetting the extra point of the regluing
@@ -150,15 +151,9 @@ theorem eventually_forall_proj_reglueMove_of_isAtStayingNode
       (hT (f, s)).eventually (C.eventually_mem_reglueThickDomain_of_flagPoint y hy hZ rfl hw₀ hd₀)]
       with p hc hm hτ
     exact ⟨hc hτ, hm hτ⟩
-  have hτ : ∀ᶠ p in
-      𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      ∀ f, ‖p.1.2 f‖ < 1 := by
-    refine eventually_all.2 fun f ↦ ?_
-    have hc : Continuous fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-        (M → Fin 2 → ℂ) ↦ ‖p.1.2 f‖ := by fun_prop
-    exact hc.continuousAt.eventually_lt continuousAt_const (by simp)
   filter_upwards [C.eventually_forall_proj_reglueMove_of_mem_regluePlumbedDomain y hy hZ h hC
-    hdet hyC hsep, eventually_all.2 hA, hτ] with p hP hA hτ v w hw hst
+    hdet hyC hsep, eventually_all.2 hA, ((continuous_snd.comp continuous_fst).tendsto _).eventually
+      (Pi.eventually_forall_norm_lt one_pos)] with p hP hA hτ v w hw hst
   obtain ⟨e, rfl, hτe, hd⟩ := (C.isAtStayingNode_def Z p.1.1 p.1.2 v w).1 hst
   obtain ⟨hc, hm⟩ := hA e hτe
   set a := Z e *ᵥ ![p.1.1 e, 1]

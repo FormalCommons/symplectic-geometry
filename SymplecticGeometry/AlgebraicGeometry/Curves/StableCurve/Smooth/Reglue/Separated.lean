@@ -349,10 +349,7 @@ theorem eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain
           ¬ C.IsAtStayingNode Z p.1 p.2 v w ∧
           ¬ C.IsAtStayingNode Z p.1 p.2 ((serreGraph C.data).tgt e) w' ∧
           w' ∈ C.reglueThickDomain Z p.1 p.2 ((serreGraph C.data).tgt e) := by
-  have hτ : ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), ∀ f, ‖p.2 f‖ < 1 :=
-    (continuous_snd.tendsto (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ))).eventually
-      (Pi.eventually_forall_norm_lt one_pos)
-  filter_upwards [hτ,
+  filter_upwards [(continuous_snd.tendsto _).eventually (Pi.eventually_forall_norm_lt one_pos),
     C.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel hdet hsep]
     with p hτ hS v w hwP hwT
   obtain ⟨e, w', hv, hτ₀, hr⟩ :=

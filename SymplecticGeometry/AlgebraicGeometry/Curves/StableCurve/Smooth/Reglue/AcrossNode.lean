@@ -11,7 +11,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
-import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 
 /-!
 # The extra point on either side of a staying node
@@ -23,10 +22,11 @@ one component with dependent coordinates are equal, with `y (inl e) = Z e *ᵥ !
 `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`.
 
 A cross ratio `projDiv a b` of finite points is `∞` exactly when `b = 0`
-(`OnePoint.coe_projDiv_coe_eq_infty_iff`), the case `a = 0` included. So for three marks whose
-projections onto a component `u` are pairwise distinct, followed by the new mark, the cross ratio
-`TreeCurve.reglueMoveCrossRatios` is `∞` exactly when the vector of the third mark on `u` and that
-of the new mark are dependent, once the vectors of the first two marks on `u` are independent
+(`OnePoint.coe_projDiv_coe_eq_infty_iff`), the case `a = 0` included; for the cross ratios of
+the marks this is `TreeCurve.branchCrossRatios_eq_infty_iff_of_pairwise_ne`. So for three marks
+whose projections onto a component `u` are pairwise distinct, followed by the new mark, the cross
+ratio `TreeCurve.reglueMoveCrossRatios` is `∞` exactly when the vector of the third mark on `u` and
+that of the new mark are dependent, once the vectors of the first two marks on `u` are independent
 (`TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff`, and
 `TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff_of_ne` for three given labels).
 
@@ -108,8 +108,9 @@ theorem reglueMoveCrossRatios_snocNone_eq_infty_iff {v u : C.V} {z : OnePoint �
           (C.reglueMarks y x) u (t 2),
         C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) u v *ᵥ w]).det =
         0 := by
-  rw [C.reglueMoveCrossRatios_snocNone_eq_projDiv hz y Z σ τ x w ht,
-    coe_projDiv_coe_eq_infty_iff, crossRatioDen_def]
+  rw [reglueMoveCrossRatios_def, branchCrossRatios_eq_infty_iff_of_pairwise_ne _ _ _ _ _
+      (C.pairwise_ne_pointToward_markAt_snocNone v z hz ht), branchMatrix_withMarking,
+    crossRatioDen_def]
   simp only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
     Function.Embedding.snocNone_two, Function.Embedding.snocNone_three, markVector_markAt_some,
     markVector_markAt_none, Option.elim_none, Option.elim_some]
