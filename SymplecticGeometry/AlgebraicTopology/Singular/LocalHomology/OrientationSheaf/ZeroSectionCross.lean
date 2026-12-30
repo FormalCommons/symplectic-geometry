@@ -57,11 +57,13 @@ The same cross product makes sense along any monotone map `Z` from the compact s
 `W` to the subsets of `Y`, such as the support maps of relative cones: on a compact set `K ⊆ W`
 it is the cross product along `{0}` and `Z K`, with values in the local homology of `F × Y` at
 `{0} × Z K`, and no restriction step (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`).
-For `Z = Compacts.coeOrderHom` it is `SymplecticGeometry.orientationLineCrossKPresheafHom`, once
-the pullback along `z` is read as local homology along `K ↦ {0} × K`
-(`SymplecticGeometry.pullback_obj_localHomologyKPresheaf_zeroSectionProd`,
-`SymplecticGeometry.orientationLineCrossKPresheafHom_comp_eqToHom`). Where `Z K` is closed, its
-component at `K` is an isomorphism
+The morphism `SymplecticGeometry.orientationLineCrossKPresheafHom` is defined as its case
+`Z = Compacts.coeOrderHom`, with the pullback along `z` read as local homology along
+`K ↦ {0} × K` (`SymplecticGeometry.pullback_obj_localHomologyKPresheaf_zeroSectionProd`,
+`SymplecticGeometry.orientationLineCrossKPresheafHom_comp_eqToHom`); its component at `K` is that
+of `SymplecticGeometry.orientationLineCrossKPresheafHomOf` followed by the restriction from
+`{0} × K` to `z(K)` (`SymplecticGeometry.orientationLineCrossKPresheafHom_app_eq_comp`).
+Where `Z K` is closed, its component at `K` is an isomorphism
 (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed`): the uncurried
 cross product along `{0}` and a closed set is bijective
 (`SymplecticGeometry.bijective_localHomologyLinearCrossProd`), and `L` is invertible, so its
@@ -140,6 +142,8 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
 
 ## Main results
 
+* `SymplecticGeometry.orientationLineCrossKPresheafHom_app_eq_comp`: its components, through
+  those of the cross product along `Compacts.coeOrderHom`.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_app`: its components, as a composite of
   morphisms.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_app_apply`: its value on a compact set.
@@ -231,92 +235,6 @@ private theorem orientationLineCrossProdApp_naturality {S S' : Set Y} (h : S' �
   rw [orientationLineCrossProdApp, orientationLineCrossProdApp, whisker_exchange_assoc,
     ← id_tensorHom, ← localHomologyRestriction_refl (ModuleCat.of k k) {(0 : F)} (finrank ℝ F),
     ← localHomologyLinearCrossProd_comp_localHomologyRestriction, Category.assoc]
-
-/-- The cross product with the orientation line of `F` on a set `K ⊆ Y`, before currying:
-`(k ⊗ o_F) ⊗ Hₐ(Y, Y ∖ K; k) → H_(b+a)(F × Y, F × Y ∖ z(K); k)`, the cross product along `{0}`
-and `K` (`orientationLineCrossProdApp`), restricted to `z(K) = {0} × K`. -/
-private def orientationLineCrossKPresheafHomApp (K : Set Y) :
-    ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⊗
-        localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) K a ⟶
-      localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (zeroSectionProd F Y '' K)
-        (finrank ℝ F + a) :=
-  orientationLineCrossProdApp k F Y a K ≫
-    localHomologyRestriction (ModuleCat.of k k) (image_zeroSectionProd F K).subset
-      (finrank ℝ F + a)
-
-private theorem orientationLineCrossKPresheafHomApp_naturality {K K' : Set Y} (h : K' ⊆ K) :
-    _ ◁ localHomologyRestriction (ModuleCat.of k k) h a ≫
-        orientationLineCrossKPresheafHomApp k F Y a K' =
-      orientationLineCrossKPresheafHomApp k F Y a K ≫
-        localHomologyRestriction (ModuleCat.of k k) (image_mono h) (finrank ℝ F + a) := by
-  rw [orientationLineCrossKPresheafHomApp, orientationLineCrossKPresheafHomApp,
-    orientationLineCrossProdApp_naturality_assoc]
-  simp only [Category.assoc, localHomologyRestriction_comp]
-
-/-- `orientationLineCrossKPresheafHomApp` on a compact set, typed by the values of the two
-K-presheaves, which are by definition local homology groups (`TauCeti.localHomologyKPresheaf_obj`,
-`TopCat.KPresheaf.pullback_obj_obj`). -/
-private def orientationLineCrossKPresheafHomAppCompacts (K : (Compacts (TopCat.of Y))ᵒᵖ) :
-    ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⊗
-        (localHomologyKPresheaf (ModuleCat.of k k) Y a).obj K ⟶
-      ((TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
-        (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a))).obj K :=
-  orientationLineCrossKPresheafHomApp k F Y a (K.unop : Set Y)
-
-private theorem orientationLineCrossKPresheafHomAppCompacts_naturality
-    {K K' : (Compacts (TopCat.of Y))ᵒᵖ} (f : K ⟶ K') :
-    _ ◁ (localHomologyKPresheaf (ModuleCat.of k k) Y a).map f ≫
-        orientationLineCrossKPresheafHomAppCompacts k F Y a K' =
-      orientationLineCrossKPresheafHomAppCompacts k F Y a K ≫
-        ((TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
-          (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a))).map f := by
-  rw [localHomologyKPresheaf_map, TopCat.KPresheaf.pullback_obj_map, localHomologyKPresheaf_map]
-  -- The maps of both K-presheaves are restrictions of local homology.
-  exact orientationLineCrossKPresheafHomApp_naturality k F Y a (leOfHom f.unop)
-
-/-- **The cross product with the orientation line of `F` along the zero section**, as a morphism
-of K-presheaves of `k`-modules on `Y`: on a compact set `K`, it sends a class
-`u ∈ Hₐ(Y, Y ∖ K; k)` to the linear map `L → H_(b+a)(F × Y, F × Y ∖ z(K); k)`,
-`L = k ⊗ o_F`, that takes `l` to the cross product of `l` with `u`
-(`SymplecticGeometry.orientationLineCrossKPresheafHom_app_apply`). The target is the pullback
-along the zero section `z` of the local homology K-presheaf of `F × Y` in degree `dim F + a`,
-followed by the internal hom out of `L`. -/
-def orientationLineCrossKPresheafHom :
-    localHomologyKPresheaf (ModuleCat.of k k) Y a ⟶
-      (TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
-          (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
-        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) where
-  app K := curry (orientationLineCrossKPresheafHomAppCompacts k F Y a K)
-  naturality K K' h := by
-    rw [Functor.comp_map, ← curry_natural_left, ← curry_natural_right]
-    exact congrArg curry (orientationLineCrossKPresheafHomAppCompacts_naturality k F Y a h)
-
-/-- **The components of `orientationLineCrossKPresheafHom`**: at a compact set `K`, the curry of
-the map `L ⊗ Hₐ(Y, Y ∖ K; k) → H_(b+a)(F × Y, F × Y ∖ z(K); k)` that identifies `L = k ⊗ o_F`
-with `H_b(F, F ∖ {0}; k)` (Tau Ceti's `TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`),
-takes the cross product along `{0}` and `K`, and restricts from `{0} × K` to `z(K)`. -/
-theorem orientationLineCrossKPresheafHom_app (K : (Compacts (TopCat.of Y))ᵒᵖ) :
-    (orientationLineCrossKPresheafHom k F Y a).app K =
-      curry ((ModuleCat.ofHom (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷
-          localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (K.unop : Set Y) a) ≫
-        localHomologyLinearCrossProd k {(0 : F)} (K.unop : Set Y) (finrank ℝ F) a ≫
-        localHomologyRestriction (ModuleCat.of k k)
-          (image_zeroSectionProd F (K.unop : Set Y)).subset (finrank ℝ F + a)) :=
-  (rfl)
-
-/-- **The value of `orientationLineCrossKPresheafHom` on a compact set `K`**: it sends a class
-`u ∈ Hₐ(Y, Y ∖ K; k)` to the map taking `l ∈ k ⊗ o_F` to the cross product along `{0}` and `K` of
-the class of `H_b(F, F ∖ {0}; k)` that corresponds to `l` with `u`, restricted from `{0} × K` to
-the image `z(K)` of `K` under the zero section. -/
-theorem orientationLineCrossKPresheafHom_app_apply (K : Compacts (TopCat.of Y))
-    (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (K : Set Y) a)
-    (l : k ⊗[ℤ] orientationModule F) :
-    (((orientationLineCrossKPresheafHom k F Y a).app (op K)).hom u).hom l =
-      localHomologyRestriction (ModuleCat.of k k) (image_zeroSectionProd F (K : Set Y)).subset
-        (finrank ℝ F + a)
-        (localHomologyLinearCrossProd k {(0 : F)} (K : Set Y) (finrank ℝ F) a
-          (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ u)) :=
-  (rfl)
 
 section SupportMap
 
@@ -448,6 +366,33 @@ theorem pullback_obj_localHomologyKPresheaf_zeroSectionProd {A : Type*} [Categor
         localHomologyFunctor R (F × Y) n := by
   rw [pullback_obj_localHomologyKPresheaf, coeOrderHom_comp_map_zeroSectionProd]
 
+/-- **The cross product with the orientation line of `F` along the zero section**, as a morphism
+of K-presheaves of `k`-modules on `Y`: on a compact set `K`, it sends a class
+`u ∈ Hₐ(Y, Y ∖ K; k)` to the linear map `L → H_(b+a)(F × Y, F × Y ∖ z(K); k)`,
+`L = k ⊗ o_F`, that takes `l` to the cross product of `l` with `u`
+(`SymplecticGeometry.orientationLineCrossKPresheafHom_app_apply`). The target is the pullback
+along the zero section `z` of the local homology K-presheaf of `F × Y` in degree `dim F + a`,
+followed by the internal hom out of `L`. It is `orientationLineCrossKPresheafHomOf` along
+`Compacts.coeOrderHom`, with its target read as that pullback
+(`pullback_obj_localHomologyKPresheaf_zeroSectionProd`). -/
+def orientationLineCrossKPresheafHom :
+    localHomologyKPresheaf (ModuleCat.of k k) Y a ⟶
+      (TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
+          (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
+        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) :=
+  orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y)) ≫
+    eqToHom (congrArg (· ⋙ ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (pullback_obj_localHomologyKPresheaf_zeroSectionProd Y (ModuleCat.of k k) F
+        (finrank ℝ F + a))).symm
+
+theorem orientationLineCrossKPresheafHom_def :
+    orientationLineCrossKPresheafHom k F Y a =
+      orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y)) ≫
+        eqToHom (congrArg (· ⋙ ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+          (pullback_obj_localHomologyKPresheaf_zeroSectionProd Y (ModuleCat.of k k) F
+            (finrank ℝ F + a))).symm :=
+  (rfl)
+
 /-- **`orientationLineCrossKPresheafHom` is `orientationLineCrossKPresheafHomOf` along
 `Compacts.coeOrderHom`**, once its target, the pullback along the zero section `z`, is read as the
 local homology along the support map `K ↦ {0} × K`, which is `K ↦ z(K)`
@@ -458,29 +403,71 @@ theorem orientationLineCrossKPresheafHom_comp_eqToHom :
           (pullback_obj_localHomologyKPresheaf_zeroSectionProd Y (ModuleCat.of k k) F
             (finrank ℝ F + a))) =
       orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y)) := by
-  ext ⟨K⟩ : 2
-  rw [NatTrans.comp_app, eqToHom_app]
-  -- The identification of the targets along `z(K) = {0} × K` is the restriction between them.
-  have e : ∀ p : ((TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
-        (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
-          ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj (op K) =
-        (((prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of Y))).monotone.functor.op ⋙
+  rw [orientationLineCrossKPresheafHom_def]
+  -- A term: `rw [Category.assoc]` does not match, since the source of
+  -- `orientationLineCrossKPresheafHom` agrees with that of `orientationLineCrossKPresheafHomOf`
+  -- only by unfolding.
+  exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (eqToHom_trans _ _)).trans
+    ((congrArg (_ ≫ ·) (eqToHom_refl _ _)).trans (Category.comp_id _)))
+
+/-- **The components of `orientationLineCrossKPresheafHom` through those of
+`orientationLineCrossKPresheafHomOf`**: at a compact set `K`, the cross product along `{0}` and
+`K`, followed by the restriction of local homology from `{0} × K` to the equal set `z(K)`. -/
+theorem orientationLineCrossKPresheafHom_app_eq_comp (K : (Compacts (TopCat.of Y))ᵒᵖ) :
+    (orientationLineCrossKPresheafHom k F Y a).app K =
+      (orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y))).app K ≫
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+          (localHomologyRestriction (ModuleCat.of k k)
+            (image_zeroSectionProd F (K.unop : Set Y)).subset (finrank ℝ F + a)) := by
+  -- The identification of the targets along `{0} × K = z(K)` is the restriction between them.
+  have e : ∀ p : (((prodSupportOf {(0 : F)}
+          (Compacts.coeOrderHom (TopCat.of Y))).monotone.functor.op ⋙
           localHomologyFunctor (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
-            ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj (op K),
+            ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj K =
+        ((TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
+          (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
+            ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj K,
       eqToHom p = (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
         (localHomologyRestriction (ModuleCat.of k k)
-          (image_zeroSectionProd F (K : Set Y)).symm.subset (finrank ℝ F + a)) := fun _ ↦ by
-    rw [localHomologyRestriction_eq_eqToHom _ (image_zeroSectionProd F (K : Set Y)).symm,
+          (image_zeroSectionProd F (K.unop : Set Y)).subset (finrank ℝ F + a)) := fun _ ↦ by
+    rw [localHomologyRestriction_eq_eqToHom _ (image_zeroSectionProd F (K.unop : Set Y)),
       eqToHom_map]
     -- Two `eqToHom`s between the same objects, written once as values of the functors and once
     -- as internal homs into local homology groups.
     rfl
-  rw [e, orientationLineCrossKPresheafHom_app, orientationLineCrossKPresheafHomOf_app]
-  -- A term: `rw [← curry_natural_right]` does not match, since the objects of the two sides are
-  -- written as values of the functors and agree with local homology groups only by unfolding.
-  exact (curry_natural_right _ _).symm.trans (congrArg curry ((Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
-      ((localHomologyRestriction_comp _ _ _ _).trans (localHomologyRestriction_refl _ _ _)))))))
+  rw [orientationLineCrossKPresheafHom_def, NatTrans.comp_app, eqToHom_app]
+  exact congrArg (_ ≫ ·) (e _)
+
+/-- **The components of `orientationLineCrossKPresheafHom`**: at a compact set `K`, the curry of
+the map `L ⊗ Hₐ(Y, Y ∖ K; k) → H_(b+a)(F × Y, F × Y ∖ z(K); k)` that identifies `L = k ⊗ o_F`
+with `H_b(F, F ∖ {0}; k)` (Tau Ceti's `TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`),
+takes the cross product along `{0}` and `K`, and restricts from `{0} × K` to `z(K)`. -/
+theorem orientationLineCrossKPresheafHom_app (K : (Compacts (TopCat.of Y))ᵒᵖ) :
+    (orientationLineCrossKPresheafHom k F Y a).app K =
+      curry ((ModuleCat.ofHom (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷
+          localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (K.unop : Set Y) a) ≫
+        localHomologyLinearCrossProd k {(0 : F)} (K.unop : Set Y) (finrank ℝ F) a ≫
+        localHomologyRestriction (ModuleCat.of k k)
+          (image_zeroSectionProd F (K.unop : Set Y)).subset (finrank ℝ F + a)) := by
+  rw [orientationLineCrossKPresheafHom_app_eq_comp, orientationLineCrossKPresheafHomOf_app]
+  exact (curry_natural_right _ _).symm.trans (congrArg curry (Category.assoc _ _ _))
+
+/-- **The value of `orientationLineCrossKPresheafHom` on a compact set `K`**: it sends a class
+`u ∈ Hₐ(Y, Y ∖ K; k)` to the map taking `l ∈ k ⊗ o_F` to the cross product along `{0}` and `K` of
+the class of `H_b(F, F ∖ {0}; k)` that corresponds to `l` with `u`, restricted from `{0} × K` to
+the image `z(K)` of `K` under the zero section. -/
+theorem orientationLineCrossKPresheafHom_app_apply (K : Compacts (TopCat.of Y))
+    (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (K : Set Y) a)
+    (l : k ⊗[ℤ] orientationModule F) :
+    (((orientationLineCrossKPresheafHom k F Y a).app (op K)).hom u).hom l =
+      localHomologyRestriction (ModuleCat.of k k) (image_zeroSectionProd F (K : Set Y)).subset
+        (finrank ℝ F + a)
+        (localHomologyLinearCrossProd k {(0 : F)} (K : Set Y) (finrank ℝ F) a
+          (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ u)) := by
+  rw [orientationLineCrossKPresheafHom_app]
+  -- `curry f` sends `u` to `l ↦ f (l ⊗ₜ u)`; neither Mathlib nor this library states this for
+  -- `MonoidalClosed.curry` in `ModuleCat` on elements.
+  rfl
 
 /-- **At a singleton `{y}`, `orientationLineCrossKPresheafHom` is the cross product
 `SymplecticGeometry.orientationLineCross` at `y`**: it sends `u ∈ Hₐ(Y, Y ∖ {y}; k)` to the map

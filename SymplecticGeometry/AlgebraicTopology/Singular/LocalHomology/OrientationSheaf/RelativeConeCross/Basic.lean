@@ -600,13 +600,7 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
   ext K : 2
   -- On local homology, `orientationLineCrossKPresheafHom` is `orientationLineCrossKPresheafHomOf`
   -- along `Compacts.coeOrderHom` followed by the restriction from `{0} ×ˢ K` to `z(K)`.
-  have hr : (orientationLineCrossKPresheafHomOf k F M p (Compacts.coeOrderHom (TopCat.of M))).app
-        K ≫ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-          (localHomologyRestriction (ModuleCat.of k k)
-            (TopCat.image_zeroSectionProd F (K.unop : Set M)).subset (finrank ℝ F + p)) =
-      (orientationLineCrossKPresheafHom k F M p).app K := by
-    rw [orientationLineCrossKPresheafHomOf_app, orientationLineCrossKPresheafHom_app]
-    exact (curry_natural_right _ _).symm.trans (congrArg curry (Category.assoc _ _ _))
+  have hr := (orientationLineCrossKPresheafHom_app_eq_comp k F M p K).symm
   -- the objects between the maps agree only by unfolding the K-presheaves, so the steps are
   -- combined by a general identity in `ModuleCat k`, applied by `exact`
   have G : ∀ {H : ModuleCat.{w} k ⥤ ModuleCat.{w} k} {X₀ X₁ A B C D : ModuleCat.{w} k}
