@@ -44,14 +44,12 @@ and the nodes that stay by `StableCurve.mem_remainingNodes_iff_isAtStayingNode`
 of the chart by `mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp`
 (`GenusZeroChart/Model.lean`). For the smoothness, near a point `⟨v, a⟩` of the normalization `w` is
 `OnePoint.chartHomogeneous a z.2`, which is smooth in `z`, as `StableCurve.genusZeroMarkCoords`
-does for the marks: there the lift is read by
-`StableCurve.genusZeroReglueGlueLift_mk_eq_chartHomogeneous`, from
+does for the marks: near `⟨v, a⟩` every point `z` is `⟨v, ofHomogeneous w⟩`
+(`OnePoint.eventually_eq_mk_ofHomogeneous_chartHomogeneous`), and there the lift is read by
 `StableCurve.genusZeroReglueGlueLift_mk_ofHomogeneous`.
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.genusZeroReglueGlueLift_mk_eq_chartHomogeneous`: the lift in the
-  coordinates `OnePoint.chartHomogeneous a` near `a`.
 * `SymplecticGeometry.StableCurve.eventually_incl_genusZeroReglueGlueLift`,
   `SymplecticGeometry.StableCurve.eventually_holomorphic_genusZeroReglueGlueLift`,
   `SymplecticGeometry.StableCurve.exists_isOpen_contMDiffOn_genusZeroReglueGlueLift`: the fields
@@ -82,26 +80,6 @@ open scoped Moduli
 
 variable {r : ℕ} [Fact (1 ≤ r)] {b₀ : (genusZeroChart r).B}
   (ζ : (genusZeroChart r).BranchCoordinates b₀)
-
-/-- **The lift in the coordinates `chartHomogeneous a`.** At a point `⟨v, b⟩` of the
-normalization with `b` in the source of the chart at `a`, the lift
-`genusZeroReglueGlueLift ζ (σ, τ, x)` is the image under `genusZeroSmoothLocusHomeomorph r` of
-`TreeCurve.reglueMoveLift` of the tree at the coordinates `genusZeroMarkCoords b₀ x` of the marks
-and the coordinates `chartHomogeneous a b` of the point. -/
-theorem genusZeroReglueGlueLift_mk_eq_chartHomogeneous
-    (σ : ((genusZeroChart r).fibre b₀).Flag × Bool → ℂ)
-    (τ : ((genusZeroChart r).fibre b₀).Flag → ℂ)
-    (x : Fin r → Σ i, ((genusZeroChart r).fibre b₀).X i) (v : (genusZeroTree b₀).V)
-    {a b : OnePoint ℂ} (hb : b ∈ (chartAt ℂ a).source) :
-    genusZeroReglueGlueLift ζ (σ, τ, x) ⟨v, b⟩ =
-      genusZeroSmoothLocusHomeomorph r ((genusZeroTree b₀).reglueMoveLift
-        (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
-        (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
-        (genusZeroReglueLiftDefault b₀) σ τ (genusZeroMarkCoords b₀ x) v
-        (chartHomogeneous a b)) := by
-  have h := genusZeroReglueGlueLift_mk_ofHomogeneous ζ (σ, τ, x) v
-    (OnePoint.chartHomogeneous_ne_zero a b)
-  rwa [OnePoint.ofHomogeneous_chartHomogeneous hb, genusZeroReglueParam_def] at h
 
 /-- **Off the nodes that stay, the lift is `glue`.** Near the center, at every point `z` of the
 plumbed domain that is not a node that stays, the inclusion of `genusZeroReglueGlueLift ζ p z` into
@@ -229,11 +207,14 @@ theorem exists_isOpen_contMDiffOn_genusZeroReglueGlueLift :
   set S := {q : (Fin r → Σ i, ((genusZeroChart r).fibre b₀).X i) ×
       (Σ i, ((genusZeroChart r).fibre b₀).X i) |
     (σ, τ, q.1) ∈ interior A ∧ q.2 ∈ ζ.plumbedDomain σ τ ∧ q.2 ∉ ζ.remainingNodes σ τ}
-  set N := Prod.snd ⁻¹' (Sigma.mk v '' (chartAt ℂ a).source :
-    Set (Σ i, ((genusZeroChart r).fibre b₀).X i))
+  -- Near `⟨v, a⟩`, a point of the normalization is given by its homogeneous coordinates in the
+  -- chart at `a`.
+  set N := {q : (Fin r → Σ i, ((genusZeroChart r).fibre b₀).X i) ×
+      (Σ i, ((genusZeroChart r).fibre b₀).X i) |
+    q.2 = (⟨v, ofHomogeneous (chartHomogeneous a q.2.2)⟩ : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ)}
   have hN : N ∈ 𝓝 (x₀, (⟨v, a⟩ : Σ i, ((genusZeroChart r).fibre b₀).X i)) :=
-    ((isOpenMap_sigmaMk _ (chartAt ℂ a).open_source).preimage continuous_snd).mem_nhds
-      ⟨a, mem_chart_source ℂ a, rfl⟩
+    eventually_iff.1 <| (continuous_snd.tendsto (x₀, _)).eventually
+      (OnePoint.eventually_eq_mk_ofHomogeneous_chartHomogeneous (ι := (genusZeroTree b₀).V) v a)
   -- Near `(x₀, ⟨v, a⟩)` the lift is read in the coordinates `chartHomogeneous a` of the point.
   set g := fun q : (Fin r → Σ i, ((genusZeroChart r).fibre b₀).X i) ×
       (Σ i, ((genusZeroChart r).fibre b₀).X i) ↦
@@ -247,19 +228,23 @@ theorem exists_isOpen_contMDiffOn_genusZeroReglueGlueLift :
         (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ v ∧
         ¬ (genusZeroTree b₀).IsAtStayingNode
           (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ v q'.2} := by
-    rintro ⟨x, _⟩ ⟨⟨hU, hP, hR⟩, b, hb, rfl⟩
-    have hw := OnePoint.chartHomogeneous_ne_zero a b
-    have hwb := OnePoint.ofHomogeneous_chartHomogeneous hb
+    rintro q ⟨⟨hU, hP, hR⟩, hz⟩
+    have hw := OnePoint.chartHomogeneous_ne_zero a q.2.2
     have hUV := (interior_subset hU).1
     rw [genusZeroReglueParam_def] at hUV
-    exact ⟨hUV, hw, (mem_plumbedDomain_iff_mem_regluePlumbedDomain ζ σ τ hw hwb).1 hP,
-      (mem_remainingNodes_iff_isAtStayingNode ζ σ τ hw hwb).not.1 hR⟩
+    rw [hz] at hP hR
+    exact ⟨hUV, hw, (mem_plumbedDomain_iff_mem_regluePlumbedDomain ζ σ τ hw rfl).1 hP,
+      (mem_remainingNodes_iff_isAtStayingNode ζ σ τ hw rfl).not.1 hR⟩
   have heq : ∀ q ∈ S ∩ N, genusZeroReglueGlueLift ζ (σ, τ, q.1) q.2 =
       genusZeroSmoothLocusHomeomorph r (F (g q)) := by
-    rintro ⟨x, _⟩ ⟨-, b, hb, rfl⟩
-    exact genusZeroReglueGlueLift_mk_eq_chartHomogeneous ζ σ τ x v hb
+    rintro q ⟨-, hz⟩
+    have h := genusZeroReglueGlueLift_mk_ofHomogeneous ζ (σ, τ, q.1) v
+      (OnePoint.chartHomogeneous_ne_zero a q.2.2)
+    rw [genusZeroReglueParam_def] at h
+    rw [hz]
+    exact h
   have hq₀ : (x₀, (⟨v, a⟩ : Σ i, ((genusZeroChart r).fibre b₀).X i)) ∈ S ∩ N :=
-    ⟨⟨hq₀U, hq₀P, hq₀N⟩, a, mem_chart_source ℂ a, rfl⟩
+    ⟨⟨hq₀U, hq₀P, hq₀N⟩, mem_of_mem_nhds hN⟩
   have hg : ContMDiffAt ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, ℂ))
       𝓘(ℝ, (Fin r → Fin 2 → ℂ) × (Fin 2 → ℂ)) ∞ g
       (x₀, (⟨v, a⟩ : Σ i, ((genusZeroChart r).fibre b₀).X i)) :=
