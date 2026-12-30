@@ -28,6 +28,8 @@ of twisted sheaves on two spaces passes to subspaces:
 * `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm_of_eq`: a chain of identifications of
   iterated pullbacks around two commutative squares, with an equality of sheaves and its inverse
   inside, is the identification of `TopCat.Sheaf.pullbackCompIsoOfComm` for the outer square;
+* `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hexagon`: for a diagram of continuous maps whose
+  two outer paths agree, two chains of identifications of iterated pullbacks along it agree;
 * `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`: let `Φ` and `Φ'` be
   isomorphisms `Hom(Λ, i^* F) ≅ ψ^* G` and `Hom(Λ', i'^* F') ≅ ψ'^* G'` of sheaves on spaces `C`
   and `C'`, compatible along a map `C' → C` with given isomorphisms of `F'`, `G'` with pullbacks
@@ -166,7 +168,6 @@ theorem pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso {Z X 
     pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq h (Category.comp_id i) rfl
       (Category.id_comp i), Iso.hom_inv_id_app_assoc]
 
-
 /-- Let `a ≫ b = g`, `v ≫ i = m` and `g ≫ c = f ≫ m` be continuous maps, with `b ≫ c = h` and
 `d ≫ i = h` two factorizations of a map `h` and `a ≫ d = f ≫ v` a commutative square. For an
 equality `e : F = G` of sheaves on the common target, the chain `g^* c^* F ≅ f^* m^* F` that
@@ -190,6 +191,31 @@ theorem pullbackCompIsoOfComm_hom_app_of_comm_of_eq {W Y Z P Q R : TopCat.{w}}
   subst e hg hm
   rw [← cancel_mono ((pullbackCompIsoOfEq A (f := f) (g := v ≫ i) rfl).hom.app F)]
   simp
+
+/-- **Two chains of identifications of iterated pullbacks agree.** Let `f : S ⟶ D`,
+`g₁ : D ⟶ C`, `h₁ : C ⟶ Y`, `g₂ : D ⟶ B`, `h₂ : B ⟶ Y`, `f' : S ⟶ P`, `g₃ : P ⟶ B`, `k₃ : P ⟶ Y`,
+`β : S ⟶ N`, `j : N ⟶ C` and `d : N ⟶ P` be continuous maps with `g₁ ≫ h₁ = g₂ ≫ h₂`,
+`f ≫ g₂ = f' ≫ g₃`, `g₃ ≫ h₂ = k₃`, `f ≫ g₁ = β ≫ j`, `j ≫ h₁ = d ≫ k₃` and `β ≫ d = f'`. For a
+sheaf `F` on `Y`, two isomorphisms `f^* g₁^* h₁^* F ≅ f'^* k₃^* F` agree: the one through
+`f^* g₂^* h₂^* F` and `f'^* g₃^* h₂^* F`, and the one through `β^* j^* h₁^* F` and
+`β^* d^* k₃^* F`. -/
+theorem pullbackCompIsoOfComm_hom_app_hexagon {S D C B Y P N : TopCat.{w}} (f : S ⟶ D)
+    (g₁ : D ⟶ C) (h₁ : C ⟶ Y) (g₂ : D ⟶ B) (h₂ : B ⟶ Y) (f' : S ⟶ P) (g₃ : P ⟶ B) (k₃ : P ⟶ Y)
+    (β : S ⟶ N) (j : N ⟶ C) (d : N ⟶ P) (w₁ : g₁ ≫ h₁ = g₂ ≫ h₂) (wm : f ≫ g₂ = f' ≫ g₃)
+    (w₃ : g₃ ≫ h₂ = k₃) (w₀ : f ≫ g₁ = β ≫ j) (w₄ : j ≫ h₁ = d ≫ k₃) (w₅ : β ≫ d = f')
+    (F : Y.Sheaf A) :
+    (pullback A f).map ((pullbackCompIsoOfComm A w₁).hom.app F) ≫
+      (pullbackCompIsoOfComm A wm).hom.app ((pullback A h₂).obj F) ≫
+      (pullback A f').map ((pullbackCompIsoOfEq A w₃).hom.app F) =
+    (pullbackCompIsoOfComm A w₀).hom.app ((pullback A h₁).obj F) ≫
+      (pullback A β).map ((pullbackCompIsoOfComm A w₄).hom.app F) ≫
+      (pullbackCompIsoOfEq A w₅).hom.app ((pullback A k₃).obj F) := by
+  subst w₃ w₅
+  -- compose both sides with the identification `(β ≫ d)^* (g₃ ≫ h₂)^* ≅ (β ≫ d ≫ g₃ ≫ h₂)^*`;
+  -- then both are the identification of a triple pullback with the pullback along the composite
+  rw [← cancel_mono ((pullbackCompIsoOfEq A (f := β ≫ d) (g := g₃ ≫ h₂) rfl).hom.app F)]
+  simp [pullbackCompIsoOfComm_hom_app]
+
 end Prism
 
 variable {k : Type w} [CommRing k]

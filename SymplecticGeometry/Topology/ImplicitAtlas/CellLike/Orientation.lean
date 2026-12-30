@@ -6,11 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict
+public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Basic
 public import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
 public import SymplecticGeometry.Topology.Sheaves.Compose
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
+import TauCeti.LinearAlgebra.TensorProduct.ZSMul
 
 /-!
 # Orientation data of a cell-like stratified implicit atlas
@@ -47,10 +50,42 @@ stratified atlas, `CellLikeStratification.Orientation σ k`:
   times the composite of the precomposition with the coboundary, the pullback of
   `normalIso I t` to `Y_I^s`, and the boundary map `regStratumBoundaryMap`.
 
+For finite `S` and a stratum `s`, the file also defines the data of the restriction of `o` to
+the closed stratum of `s`, for the cell-like stratification `σ.restrictCellLikeStratification s`
+of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict.lean`):
+
+* `restrictLine s t`, the line `o_t ⊗ o_s^∨` of `t ≤ s`, with `o_s^∨ = Module.Dual ℤ o_s`, an
+  invertible `ℤ`-module by Mathlib's instances for duals and tensor products, with its pure
+  tensors `restrictLineTmul s x f`, their simp lemmas for `0`, `+` and integer multiples
+  (`restrictLineTmul_zero_left`, …, `restrictLineTmul_zsmul_right`), and the extensionality
+  lemma `restrictLine_hom_ext`;
+* `restrictCoboundary s htt' hdim`, the coboundary of `o` tensored with the identity of `o_s^∨`
+  (`restrictCoboundary_hom_tmul`);
+* `restrictNormalIso s I t`, the isomorphism of condition 3 of the restricted data at `I` and
+  `t`. Its pushforward to `Y_I^t` along `restrictRegStratumIicHomeomorph I s t` is
+  `restrictNormalPushforwardIso s I t` (`pushforward_mapIso_restrictNormalIso`), which is built
+  from the transports `restrictRegLocusOrientationSheafIso` and
+  `restrictRegStratumIicOrientationSheafIso`, the inverse of `normalIso I s` pulled back to
+  `Y_I^t`, the currying `Sheaf.sheafComposeIhomTensorIso`, the base change
+  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t` of the contraction
+  `Module.Invertible.leftCancelRightDualEquiv`, and `normalIso I t`
+  (`restrictNormalPushforwardIso_def`).
+
 ## Conventions
 
 The lines carry no parity, and all identifications are those of ungraded modules: the swap of the
-two twists has no sign. The sign `(-1)^(m_I)` in `normalIso_coboundary` is the one that the
+two twists has no sign, and neither has the exchange of `o_s` and `o_t ⊗ o_s^∨` in
+`restrictLineBaseChangeIso`, which comes from the order of the currying
+`Sheaf.sheafComposeIhomTensorIso`. That exchange adds no sign to the restricted data: [Pardon2016],
+Definition 6.1.6, restricts to the closed stratum of `s` by tensoring every line with `o_s^∨` and
+does not write out the isomorphism of condition 3. Written with the uncurried isomorphisms
+`o_(Y_I^s) ⊗ o_s ≅ o_(X_I^reg)`, `restrictNormalIso` is the composite
+`o_(Y_I^t) ⊗ (o_t ⊗ o_s^∨) ≅ o_(X_I^reg) ⊗ o_s^∨ ≅ o_(Y_I^s) ⊗ o_s ⊗ o_s^∨ ≅ o_(Y_I^s)`, where the
+last step pairs `o_s` with `o_s^∨` by `y ⊗ f ↦ f y`.
+With parities, this composite and the one of Pardon's lines can differ at most by a sign that
+depends on `s` alone, such as a Koszul sign of the pairing; it scales every `restrictNormalIso`
+of the restricted datum alike.
+The sign `(-1)^(m_I)` in `normalIso_coboundary` is the one that the
 library's boundary maps of the regular loci carry on the chart at `I`
 (`chartOrientationSheafBoundaryMap`). The slice comparisons commute with the boundary maps of the
 regular loci only up to `(-1)^(dim E_(J∖I))`
@@ -227,6 +262,302 @@ structure Orientation where
           σ.regStratumBoundaryMap I k hst hdim)
 
 attribute [instance] Orientation.invertible_line
+
+namespace Orientation
+
+section Restrict
+
+/-! ### The data of the restriction to a closed stratum -/
+
+variable {σ k} (o : σ.Orientation k) (s : S)
+
+/-- The line of `t ≤ s` in the restriction of the orientation data `o` to the closed stratum of
+`s`: the tensor product `o_t ⊗ o_s^∨` of `ℤ`-modules, where `o_s^∨ = Module.Dual ℤ o_s`. -/
+@[expose]
+def restrictLine (t : Iic s) : ModuleCat.{u} ℤ :=
+  -- The module structure of the tensor product, which the linear equivalences of tensor products
+  -- carry, and not the `ℤ`-module structure `AddCommGroup.toIntModule` of its additive group, which
+  -- instance search would find first. As `restrictLine` is not reducible, instance search on
+  -- `o.restrictLine s t` finds `ModuleCat.isModule`, which is this structure; the body is exposed
+  -- so that the pure tensors `x ⊗ₜ f` are elements of `o.restrictLine s t` in other files too.
+  @ModuleCat.of ℤ _ (o.line t ⊗[ℤ] Module.Dual ℤ (o.line s)) _ TensorProduct.instModule
+
+theorem restrictLine_def (t : Iic s) :
+    o.restrictLine s t =
+      @ModuleCat.of ℤ _ (o.line t ⊗[ℤ] Module.Dual ℤ (o.line s)) _ TensorProduct.instModule :=
+  (rfl)
+
+/-- The lines of the restricted orientation data are invertible, by Mathlib's instance for the
+tensor product of invertible modules, the dual of an invertible module being invertible. -/
+instance (t : Iic s) : Module.Invertible ℤ (o.restrictLine s t) :=
+  Module.Invertible.instTensorProduct ℤ (o.line t) (Module.Dual ℤ (o.line s))
+
+/-- The pure tensor `x ⊗ f` of `x : o_t` and `f : o_s^∨`, as an element of the line
+`o.restrictLine s t`. Statements about elements of the line are written with it: the term
+`x ⊗ₜ f` has the type `o.restrictLine s t` only up to unfolding `restrictLine`, which `simp`
+does not do. -/
+def restrictLineTmul {t : Iic s} (x : o.line t) (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLine s t :=
+  x ⊗ₜ f
+
+theorem restrictLineTmul_def {t : Iic s} (x : o.line t) (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s x f = x ⊗ₜ f :=
+  (rfl)
+
+/-- The pure tensor `restrictLineTmul` vanishes when its first factor does. The additive
+structure of `o.restrictLine s t` is that of the tensor product, so the lemmas on `0`, `+` and
+integer multiples are those of Mathlib and Tau Ceti for pure tensors. -/
+@[simp]
+theorem restrictLineTmul_zero_left {t : Iic s} (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s (0 : o.line t) f = 0 :=
+  (o.restrictLineTmul_def s _ f).trans (zero_tmul _ f)
+
+/-- The pure tensor `restrictLineTmul` vanishes when its second factor does. -/
+@[simp]
+theorem restrictLineTmul_zero_right {t : Iic s} (x : o.line t) :
+    o.restrictLineTmul s x 0 = 0 :=
+  (o.restrictLineTmul_def s x _).trans (tmul_zero _ x)
+
+/-- The pure tensor `restrictLineTmul` is additive in its first factor. -/
+@[simp]
+theorem restrictLineTmul_add_left {t : Iic s} (x x' : o.line t) (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s (x + x') f = o.restrictLineTmul s x f + o.restrictLineTmul s x' f :=
+  (o.restrictLineTmul_def s _ f).trans (add_tmul x x' f)
+
+/-- The pure tensor `restrictLineTmul` is additive in its second factor. -/
+@[simp]
+theorem restrictLineTmul_add_right {t : Iic s} (x : o.line t) (f f' : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s x (f + f') = o.restrictLineTmul s x f + o.restrictLineTmul s x f' :=
+  (o.restrictLineTmul_def s x _).trans (tmul_add x f f')
+
+/-- An integer multiple of the first factor of `restrictLineTmul` comes out of it. -/
+@[simp]
+theorem restrictLineTmul_zsmul_left {t : Iic s} (n : ℤ) (x : o.line t)
+    (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s (n • x) f = n • o.restrictLineTmul s x f :=
+  (o.restrictLineTmul_def s _ f).trans (zsmul_tmul n x f)
+
+/-- An integer multiple of the second factor of `restrictLineTmul` comes out of it. -/
+@[simp]
+theorem restrictLineTmul_zsmul_right {t : Iic s} (n : ℤ) (x : o.line t)
+    (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s x (n • f) = n • o.restrictLineTmul s x f :=
+  (o.restrictLineTmul_def s x _).trans (tmul_zsmul n x f)
+
+/-- Two linear maps out of the line `o.restrictLine s t` agree if they agree on the pure tensors
+`restrictLineTmul`. -/
+@[ext]
+theorem restrictLine_hom_ext {t : Iic s} {M : ModuleCat.{u} ℤ} {φ ψ : o.restrictLine s t ⟶ M}
+    (h : ∀ x f, φ.hom (o.restrictLineTmul s x f) = ψ.hom (o.restrictLineTmul s x f)) :
+    φ = ψ :=
+  ModuleCat.hom_ext (TensorProduct.ext' h)
+
+/-- The coboundary of `t < t'` in `Iic s`, with `dim t' = dim t + 1`, of the restriction of the
+orientation data `o` to the closed stratum of `s`: the coboundary `o_t ≅ o_t'` of `o`, tensored
+with the identity of `o_s^∨`. -/
+def restrictCoboundary {t t' : Iic s} (htt' : t < t') (hdim : dim t' = dim t + 1) :
+    o.restrictLine s t ≅ o.restrictLine s t' :=
+  ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).toLinearEquiv.rTensor
+    (Module.Dual ℤ (o.line s))).toModuleIso
+
+theorem restrictCoboundary_def {t t' : Iic s} (htt' : t < t') (hdim : dim t' = dim t + 1) :
+    o.restrictCoboundary s htt' hdim =
+      ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).toLinearEquiv.rTensor
+        (Module.Dual ℤ (o.line s))).toModuleIso :=
+  (rfl)
+
+/-- The coboundary of the restricted orientation data is that of `o` on the first factor. -/
+@[simp]
+theorem restrictCoboundary_hom_tmul {t t' : Iic s} (htt' : t < t')
+    (hdim : dim t' = dim t + 1) (x : o.line t) (f : Module.Dual ℤ (o.line s)) :
+    (o.restrictCoboundary s htt' hdim).hom.hom (o.restrictLineTmul s x f) =
+      o.restrictLineTmul s ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).hom.hom x) f :=
+  (rfl)
+
+/-- The inverse of the coboundary of the restricted orientation data is that of `o` on the first
+factor. -/
+@[simp]
+theorem restrictCoboundary_inv_tmul {t t' : Iic s} (htt' : t < t')
+    (hdim : dim t' = dim t + 1) (x : o.line t') (f : Module.Dual ℤ (o.line s)) :
+    (o.restrictCoboundary s htt' hdim).inv.hom (o.restrictLineTmul s x f) =
+      o.restrictLineTmul s ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).inv.hom x) f :=
+  (rfl)
+
+/-- The isomorphism of `k`-modules `(k ⊗ o_s) ⊗_k (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`: the base change
+(`LinearEquiv.baseChangeModuleIsoOfTensor`) of the contraction
+`o_s ⊗ (o_t ⊗ o_s^∨) ≃ o_t`, `y ⊗ (x ⊗ f) ↦ f y • x`
+(`Module.Invertible.leftCancelRightDualEquiv`), which swaps the factors of `o_t ⊗ o_s^∨` with no
+sign and then pairs `o_s` with `o_s^∨`. -/
+def restrictLineBaseChangeIso (t : Iic s) :
+    ModuleCat.of k (k ⊗[ℤ] o.line s) ⊗ ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t) ≅
+      ModuleCat.of k (k ⊗[ℤ] o.line t) :=
+  -- `N` is given, so that `o.restrictLine s t` carries its own module structure.
+  LinearEquiv.baseChangeModuleIsoOfTensor (N := o.restrictLine s t) k
+    (Module.Invertible.leftCancelRightDualEquiv ℤ (o.line s) (o.line t))
+
+theorem restrictLineBaseChangeIso_def (t : Iic s) :
+    -- `Eq` applied, not `=`: the right side is then elaborated against the type of the left one,
+    -- which fixes the additive structure of `o.restrictLine s t` before its module structure is
+    -- looked for.
+    Eq (o.restrictLineBaseChangeIso s t)
+      (LinearEquiv.baseChangeModuleIsoOfTensor (N := o.restrictLine s t) k
+        (Module.Invertible.leftCancelRightDualEquiv ℤ (o.line s) (o.line t))) :=
+  (rfl)
+
+/-- `restrictLineBaseChangeIso` sends `(a ⊗ y) ⊗ (b ⊗ (x ⊗ f))` to `(a * b) ⊗ (f y • x)`. -/
+theorem restrictLineBaseChangeIso_hom_tmul (t : Iic s) (a b : k) (y : o.line s) (x : o.line t)
+    (f : Module.Dual ℤ (o.line s)) :
+    (o.restrictLineBaseChangeIso s t).hom.hom ((a ⊗ₜ y) ⊗ₜ (b ⊗ₜ o.restrictLineTmul s x f)) =
+      (a * b) ⊗ₜ (f y • x) :=
+  (LinearEquiv.baseChangeModuleIsoOfTensor_hom_tmul (N := o.restrictLine s t) k _ a b y
+    (x ⊗ₜ f)).trans <| congrArg _ <|
+      -- The action of `f y : ℤ` on `o_t` as a module is the action of `ℤ` on its additive group.
+      (Module.Invertible.leftCancelRightDualEquiv_tmul_tmul y x f).trans
+        (int_smul_eq_zsmul (o.line t).isModule _ _)
+
+variable [Finite S] (I : Finset A) (t : Iic s)
+
+/-- The isomorphism of condition 3 of the restricted orientation data at `I` and `t ≤ s`, pushed
+forward to the closed stratum `Y_I^t` of `σ` along the homeomorphism
+`φ = restrictRegStratumIicHomeomorph I s t` from the closed stratum `Y'` of `t` of the restricted
+stratification. Write `R'` for the regular locus of `σ.restrictAtlas s` at `I`, `j' : Y' → R'`,
+`ψ = restrictRegLocusHomeomorph I s : R' ≃ Y_I^s`, `ι : Y_I^t → Y_I^s` and `j_s`, `j_t` for the
+inclusions of `Y_I^s`, `Y_I^t` in `X_I^reg`. It is the composite of
+
+* the twist by `k ⊗ (o_t ⊗ o_s^∨)` moved past `φ_*` (`TopCat.Sheaf.pushforwardSheafComposeIso`);
+* inside the twist: the base change isomorphism `φ_* j'^* ≅ ι^* ψ_*` of the square
+  `ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph`, the transport
+  `restrictRegLocusOrientationSheafIso` of orientation sheaves, the inverse of `ι^*` of
+  `o.normalIso I s`, the twist by `k ⊗ o_s` moved past `ι^*`
+  (`TopCat.Sheaf.pullbackSheafComposeIso`) and `ι^* j_s^* ≅ j_t^*`;
+* the currying `Sheaf.sheafComposeIhomTensorIso` of the two twists, and the twist by
+  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`;
+* `o.normalIso I t` and the inverse of the transport `restrictRegStratumIicOrientationSheafIso`. -/
+def restrictNormalPushforwardIso :
+    letI := (σ.restrictAtlas s).regLocusChartedSpace I
+    (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumIicHomeomorph I s t)).hom).obj
+      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).obj
+        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+            ((σ.restrictCellLikeStratification s).regStratumIic I t)))).obj
+          (orientationSheaf k ((σ.restrictAtlas s).regLocus I)
+            (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I))))) ≅
+      (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumIicHomeomorph I s t)).hom).obj
+        (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+          t).orientationSheaf k) :=
+  letI := (σ.restrictAtlas s).regLocusChartedSpace I
+  letI := 𝒜.regLocusChartedSpace I
+  (TopCat.Sheaf.pushforwardSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        (σ.restrictRegStratumIicHomeomorph I s t)).hom _).symm ≪≫
+    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).mapIso
+      (((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            (σ.restrictRegLocusHomeomorph I s))
+          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            (σ.restrictRegStratumIicHomeomorph I s t))
+          (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t)).app
+          _).symm ≪≫
+        (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
+          (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))).mapIso
+          (σ.restrictRegLocusOrientationSheafIso k I s ≪≫ (o.normalIso I s).symm) ≪≫
+        (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+          (ofHom (ContinuousMap.inclusion
+            (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))).app _ ≪≫
+        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).mapIso
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+            (f := ofHom (ContinuousMap.inclusion
+              (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))
+            (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
+            (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
+            -- Both sides are `x ↦ x.1` on `Y_I^t`.
+            rfl).app _)) ≪≫
+    (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
+    (sheafComposeMapIso _ (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+    o.normalIso I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm
+
+theorem restrictNormalPushforwardIso_def :
+    letI := (σ.restrictAtlas s).regLocusChartedSpace I
+    letI := 𝒜.regLocusChartedSpace I
+    o.restrictNormalPushforwardIso s I t =
+      (TopCat.Sheaf.pushforwardSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
+          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            (σ.restrictRegStratumIicHomeomorph I s t)).hom _).symm ≪≫
+        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).mapIso
+          (((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+              (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+                (σ.restrictRegLocusHomeomorph I s))
+              (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+                (σ.restrictRegStratumIicHomeomorph I s t))
+              (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t)).app
+              _).symm ≪≫
+            (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
+              (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))).mapIso
+              (σ.restrictRegLocusOrientationSheafIso k I s ≪≫ (o.normalIso I s).symm) ≪≫
+            (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+              (ofHom (ContinuousMap.inclusion
+                (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))).app _ ≪≫
+            (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).mapIso
+              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+                (f := ofHom (ContinuousMap.inclusion
+                  (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))
+                (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
+                (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
+            -- Both sides are `x ↦ x.1` on `Y_I^t`.
+            rfl).app _)) ≪≫
+        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
+        (sheafComposeMapIso _
+          (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+        o.normalIso I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm :=
+  (rfl)
+
+/-- **Condition 3 of the restricted orientation data.** For `t ≤ s`, the isomorphism of sheaves of
+`k`-modules on the closed stratum `Y'` of `t` of the restricted stratification
+`σ.restrictCellLikeStratification s`, from `Hom(k ⊗ (o_t ⊗ o_s^∨), j'^* o_(R'))`, for the
+regular locus `R'` of `σ.restrictAtlas s` at `I` and the inclusion `j' : Y' → R'`, to the
+orientation sheaf of `Y'`. It is the isomorphism whose pushforward along the homeomorphism
+`restrictRegStratumIicHomeomorph I s t` is `restrictNormalPushforwardIso`
+(`pushforward_mapIso_restrictNormalIso`). -/
+def restrictNormalIso :
+    letI := (σ.restrictAtlas s).regLocusChartedSpace I
+    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).obj
+        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+            ((σ.restrictCellLikeStratification s).regStratumIic I t)))).obj
+          (orientationSheaf k ((σ.restrictAtlas s).regLocus I)
+            (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I)))) ≅
+      ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+        t).orientationSheaf k :=
+  (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+      (σ.restrictRegStratumIicHomeomorph I s t)).hom).preimageIso
+    (o.restrictNormalPushforwardIso s I t)
+
+theorem restrictNormalIso_def :
+    o.restrictNormalIso s I t =
+      (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumIicHomeomorph I s t)).hom).preimageIso
+        (o.restrictNormalPushforwardIso s I t) :=
+  (rfl)
+
+/-- The pushforward of `restrictNormalIso` along `restrictRegStratumIicHomeomorph I s t` is
+`restrictNormalPushforwardIso`. -/
+theorem pushforward_mapIso_restrictNormalIso :
+    (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        (σ.restrictRegStratumIicHomeomorph I s t)).hom).mapIso (o.restrictNormalIso s I t) =
+      o.restrictNormalPushforwardIso s I t :=
+  Iso.ext <| by
+    simp [restrictNormalIso_def]
+
+end Restrict
+
+end Orientation
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
