@@ -66,7 +66,8 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
 
 * `BubbleLevelTree.IsMergedTree`: a merged tree of a component of a forest, whose non-constant
   spheres are those of the trees of the component and of its descendants, and into which these
-  trees go with their spheres.
+  trees go with their spheres, except perhaps their roots when their maps are constant, and
+  except the trees whose spheres are all constant.
 
 ## Main results
 
@@ -122,7 +123,7 @@ structure IsMergedTree (R : BubbleLevelTree 0) (J : SmoothAlmostComplexStructure
   hasSameSpheres : HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)
   /-- The tree of `a` or of a descendant goes into `R` with its spheres, except perhaps its root
   when `w d` is constant, unless all its spheres are constant. -/
-  exists_embedding (d : Fin k) (hd : IsAncestor p a d) :
+  exists_embedding_or_forall_const (d : Fin k) (hd : IsAncestor p a d) :
     (∃ (D : Set (T d).ι) (ι : D ↪ R.ι), (∀ c, U (ι c) = u d c) ∧
       ∀ c ∉ D, c = (T d).root ∧ ∀ z z', w d z = w d z') ∨
     ∀ c, ∃ m, u d c = fun _ ↦ m
@@ -242,8 +243,9 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       exact .inl ⟨D, ιT, hιT, hD⟩
     by_cases hPb : P b
     · -- A descendant of a child with a tree: compose with the embedding of that child's tree.
-      refine ((hV ⟨b, hb, hPb⟩).exists_embedding d hbd).imp (fun ⟨D', ι', hι', hD'⟩ ↦
-        ⟨D', ι'.trans (ιK ⟨b, hb, hPb⟩), fun c ↦ ?_, hD'⟩) id
+      refine ((hV ⟨b, hb, hPb⟩).exists_embedding_or_forall_const d hbd).imp
+        (fun ⟨D', ι', hι', hD'⟩ ↦
+          ⟨D', ι'.trans (ιK ⟨b, hb, hPb⟩), fun c ↦ ?_, hD'⟩) id
       rw [Embedding.trans_apply, (hK ⟨b, hb, hPb⟩).sphere_eq, hι']
     · -- A descendant of a child without a tree has only constant spheres.
       exact .inr (((ih b hb).resolve_left hPb).1 d hbd)
