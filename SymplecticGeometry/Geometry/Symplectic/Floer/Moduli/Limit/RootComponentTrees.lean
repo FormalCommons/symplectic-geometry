@@ -37,6 +37,11 @@ limit cylinder at `z` if `z` bubbles, one to one and with the same maps. So for 
 maps `OnePoint ℂ → M` that vanishes on constant maps, its sum over the spheres of the tree is the
 sum of its sums over those trees (`SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum`).
 
+At a bubbling point, the statement also says where each level of the tree comes from, along a
+strictly increasing sequence that may depend on the point: from the tree of the limit cylinder,
+from a fixed tree `S d`, with its sphere, or from a tree of rescaled differences, with a constant
+sphere, whose points are named, as `BubbleLevelTree.IsConstRescaledLevel` says.
+
 The trees of the limit cylinders and the limits of the components are produced only along a
 subsequence, while the gap for which the trees are balanced has to be fixed before that
 subsequence is taken. So the threshold `η₁` of the theorem depends only on the sequence `x` and
@@ -55,17 +60,23 @@ or to a limit sphere at a point where several components or bubbles meet: the tr
 there.
 
 * A component and its descendants first become one tree, by induction down the forest
-  (`Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`,
-  `SphereBubbleTree/Forest.lean`). A child whose attachment point tends to a bubbling point of its
-  parent becomes a level, or lies in a neck, of the tree of that bubbling point; children whose
-  attachment points tend to one point that does not bubble hang under a tree of constant levels,
-  the tree of rescaled differences of their attachment points, in which every constant level has
-  at least two children. A tree with a constant level of fewer than two children is
-  contracted, so a component whose limit is constant does not break the stability of the tree.
+  (`SphereBubbleTree/Forest.lean`,
+  `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`),
+  along one subsequence along which each level of the merged tree is a level of a fixed tree or a
+  constant level of a tree of rescaled differences. A child whose attachment point tends to a
+  bubbling point of its parent becomes a level, or lies in a neck, of the tree of that bubbling
+  point; children whose attachment points tend to one point that does not bubble hang under a
+  tree of constant levels, the tree of rescaled differences of their attachment points, in which
+  every constant level has at least two children. A tree with a constant level of fewer than two
+  children is contracted, so a component whose limit is constant does not break the stability of
+  the tree.
 * At a bubbling point `z` of the limit cylinder, the trees of the root components that fall at `z`
   are hung on the levels and in the necks of the tree of the cylinder at `z`
-  (`Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`,
-  `BubblingPointTree.lean`).
+  (`Trajectory.exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`,
+  `BubblingPointTree.lean`). The tree of the cylinder and the limits of the components are first
+  read along the subsequence of the merged trees, so that the account of the levels of the merged
+  trees carries over to the tree at `z`
+  (`exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_parent_eq_none`).
 * At a point `z` where the limit cylinder does not bubble, the trees of the root components that
   fall at `z` are joined, if there are several of them, by putting them in place of the leaves of
   the tree of rescaled differences of their attachment points
@@ -88,6 +99,10 @@ The identification of the non-constant spheres is `SymplecticGeometry.Floer.HasS
 
 ## Main results
 
+* `Trajectory.exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_parent_eq_none`:
+  the tree at a bubbling point of the limit cylinder, with the trees of the root components that
+  fall there, when these trees come with an account of their levels along a strictly increasing
+  `Ψ`; every level of the tree is then accounted for along a refinement of `Ψ`.
 * `Trajectory.exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_eq_zero`:
   along every subsequence `x ∘ χ`, with a gap threshold chosen before `χ`: at every point of every
   level, the energies of the components that fall there and of their descendants converge. At a
@@ -97,7 +112,9 @@ The identification of the non-constant spheres is `SymplecticGeometry.Floer.HasS
   limit energy of every component there, with its descendants, is `0` and their fixed trees have
   only constant spheres. The non-constant spheres of such a tree are those of the fixed trees of
   the limits of the root components there and their descendants, and of the tree of the limit
-  cylinder at a bubbling point, with the same maps.
+  cylinder at a bubbling point, with the same maps. At a bubbling point, along a strictly
+  increasing sequence, every level of the tree is a level of the tree of the limit cylinder, has
+  the sphere of a level of a fixed tree, or is a constant level of a tree of rescaled differences.
 
 ## References
 
@@ -137,8 +154,9 @@ Let each component `l` either have a tree `S` of attached, smooth, `σ.J (L l).b
 spheres `V` as there, every level `X` of which has a sphere `V X` of the family `W l` or is a
 constant level of a tree of rescaled differences along `Ψ` whose points come from the sources
 `Y l`; or have only constant spheres in `W l` and `Φ l f = 0` for every `f` that vanishes on
-constant maps. Then there is a tree rooted at `z` as in that theorem, and along `Ψ ∘ φ`, for a
-strictly increasing `φ`, every level `X` of it is
+constant maps. Then there is a tree rooted at `z` as in that theorem, with the same energies and
+the same non-constant spheres, and along `Ψ ∘ φ`, for a strictly increasing `φ`, every level `X`
+of it is
 
 * `ιT c` for a level `c` of `T`, with the sphere `T.sphere c`;
 * a level whose sphere is one of a family `W l`;
