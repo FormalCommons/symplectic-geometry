@@ -39,7 +39,8 @@ the smoothed maximum of `SmoothedMax/Basic.lean` gives.
   (`one_div_le_one_div_smoothedMin_left`, `one_div_le_one_div_smoothedMin_right`).
 * Its first derivative along two functions is again a weighted average
   (`hasDerivAt_smoothedMin_weighted`, `deriv_smoothedMin_weighted`), so it lies between theirs
-  (`min_deriv_le_deriv_smoothedMin`, `deriv_smoothedMin_le_max`), so it is nonnegative or
+  (`min_deriv_le_deriv_smoothedMin`, `deriv_smoothedMin_le_max`; in absolute value,
+  `abs_deriv_smoothedMin_le_max`), so it is nonnegative or
   negative where both of theirs are (`deriv_smoothedMin_nonneg`, `deriv_smoothedMin_neg`), and
   its second derivative (`iteratedDeriv_two_smoothedMin_weighted`) is the same average of the
   second derivatives, minus the curvature term that the smoothed maximum gains; so for `δ ≥ 0` it
@@ -299,6 +300,20 @@ theorem deriv_smoothedMin_le_max {f g : ℝ → ℝ} {x : ℝ} (hf : Differentia
   have hw := one_add_smoothedSign_div_two_mem_Icc δ (g x - f x)
   rw [deriv_smoothedMin_weighted hf hg, ← smul_eq_mul, ← smul_eq_mul (1 - _)]
   exact Convex.combo_le_max _ _ hw.1 (sub_nonneg.2 hw.2) (add_sub_cancel _ _)
+
+/-- The absolute value of the derivative of the smoothed minimum of two functions differentiable
+at `x` is at most the larger of the absolute values of their derivatives. -/
+theorem abs_deriv_smoothedMin_le_max {f g : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x)
+    (hg : DifferentiableAt ℝ g x) :
+    |deriv (fun x ↦ smoothedMin δ (f x) (g x)) x| ≤ max |deriv f x| |deriv g x| := by
+  have h₁ := min_deriv_le_deriv_smoothedMin (δ := δ) hf hg
+  have h₂ := deriv_smoothedMin_le_max (δ := δ) hf hg
+  refine abs_le.2 ⟨?_, h₂.trans (max_le_max (le_abs_self _) (le_abs_self _))⟩
+  have := neg_abs_le (deriv f x)
+  have := neg_abs_le (deriv g x)
+  have := le_max_left |deriv f x| |deriv g x|
+  have := le_max_right |deriv f x| |deriv g x|
+  exact le_trans (le_min (by linarith) (by linarith)) h₁
 
 /-- The derivative of the smoothed minimum of two functions differentiable at `x` is nonnegative
 where both of their derivatives are. -/
