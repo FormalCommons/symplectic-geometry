@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
 public import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
 
 /-!
@@ -28,6 +29,15 @@ homotopies of pairs and the relative chain maps are the absolute ones on the quo
 with the quotient maps written as `TopPair.singularChainComplexπFst`).
 
 This is the naturality of the prism operator, in its relative form.
+
+These chain homotopies also commute with a change of coefficients along a ring homomorphism
+`f : R →+* S` and a map `g : M ⟶ f^* N` of coefficient modules: for a simplicial homotopy, with
+the change of coefficients `SSet.restrictScalarsChainMap f g`
+(`SSet.Homotopy.restrictScalarsChainMap_f_comp_chainComplexMap_hom`), checked on the summand of
+each simplex by Tau Ceti's `SSet.Homotopy.ιChainComplex_chainComplexMap_hom`, and for a homotopy
+of maps of pairs, with the relative change of coefficients `SSetPair.restrictScalarsChainMap f g`
+(`TopPair.Homotopy.restrictScalarsChainMap_f_comp_singularChainComplexMap_hom`), which follows on
+the quotients of the ambient chains.
 
 The file also shows that a homotopy equivalence of pairs, that is, maps of pairs `f : P ⟶ P'` and
 `g : P' ⟶ P` with homotopies of maps of pairs `f ≫ g ≃ 𝟙 P` and `g ≫ f ≃ 𝟙 P'`, induces a chain
@@ -98,6 +108,74 @@ lemma singularChainComplexMap_hom_comm (H : Homotopy f g) (H' : Homotopy f' g') 
   simp only [TauCeti.singularChainComplexFunctor_obj_map,
     TopCat.Homotopy.singularChainComplexFunctorObjMap] at h
   exact h
+
+end TopPair.Homotopy
+
+/-! ### Change of coefficients -/
+
+namespace SSet.Homotopy
+
+variable {R S : Type*} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat.{w} R}
+  {N : ModuleCat.{w} S} (g : M ⟶ (ModuleCat.restrictScalars f).obj N) {X Y : SSet.{w}}
+  {f₀ f₁ : X ⟶ Y}
+
+/-- The chain homotopy of a simplicial homotopy `H` commutes with the change of coefficients
+`SSet.restrictScalarsChainMap` along `g : M ⟶ f^* N`: in each pair of degrees `p` and `q`, the
+component of the chain homotopy with coefficients in `M` followed by the change of coefficients is
+the change of coefficients followed by the component with coefficients in `N`. -/
+@[reassoc]
+theorem restrictScalarsChainMap_f_comp_chainComplexMap_hom (H : SSet.Homotopy f₀ f₁) (p q : ℕ) :
+    (restrictScalarsChainMap f g X).f p ≫
+        (ModuleCat.restrictScalars f).map ((H.chainComplexMap N).hom p q) =
+      (H.chainComplexMap M).hom p q ≫ (restrictScalarsChainMap f g Y).f q := by
+  by_cases hpq : p + 1 = q
+  · subst hpq
+    refine chainComplex_hom_ext fun x ↦ ?_
+    rw [ιChainComplex_restrictScalarsChainMap_f_assoc, ← Functor.map_comp,
+      ιChainComplex_chainComplexMap_hom, ιChainComplex_chainComplexMap_hom_assoc]
+    simp [Preadditive.sum_comp, Functor.map_sum, ιChainComplex_restrictScalarsChainMap_f,
+      Preadditive.comp_sum]
+  · rw [(H.chainComplexMap N).zero p q (by simpa using hpq),
+      (H.chainComplexMap M).zero p q (by simpa using hpq)]
+    simp
+
+end SSet.Homotopy
+
+namespace TopPair.Homotopy
+
+variable {R S : Type*} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat.{w} R}
+  {N : ModuleCat.{w} S} (g : M ⟶ (ModuleCat.restrictScalars f).obj N) {P P' : TopPair.{w}}
+  {f₀ f₁ : P ⟶ P'}
+
+/-- The chain homotopy of a homotopy `H` of maps of pairs commutes with the change of
+coefficients `SSetPair.restrictScalarsChainMap` along `g : M ⟶ f^* N` on relative singular
+chains: in each pair of degrees `p` and `q`, the component of the chain homotopy with coefficients
+in `M` followed by the change of coefficients is the change of coefficients followed by the
+component with coefficients in `N`. -/
+theorem restrictScalarsChainMap_f_comp_singularChainComplexMap_hom (H : Homotopy f₀ f₁)
+    (p q : ℕ) :
+    (SSetPair.restrictScalarsChainMap f g (TopPair.toSSetPair.obj P)).f p ≫
+        (ModuleCat.restrictScalars f).map ((H.singularChainComplexMap N).hom p q) =
+      (H.singularChainComplexMap M).hom p q ≫
+        (SSetPair.restrictScalarsChainMap f g (TopPair.toSSetPair.obj P')).f q := by
+  refine (cancel_epi ((P.singularChainComplexπ M).f p)).1 ?_
+  -- The square of `TopPair.Homotopy.singularChainComplexMap_hom` with coefficients in `N`, under
+  -- the restriction of scalars. It is stated by hand, and the steps below are composed as terms,
+  -- because the quotient maps of `P'` have the chains of `(TopPair.toSSetPair.obj P').right` as
+  -- source, which `rw` does not identify with the chains of `TopCat.toSSet.obj P'.fst`.
+  have hN : (ModuleCat.restrictScalars f).map ((P.singularChainComplexπ N).f p) ≫
+      (ModuleCat.restrictScalars f).map ((H.singularChainComplexMap N).hom p q) =
+        (ModuleCat.restrictScalars f).map ((H.fst.toSSet.chainComplexMap N).hom p q) ≫
+          (ModuleCat.restrictScalars f).map ((P'.singularChainComplexπ N).f q) :=
+    ((ModuleCat.restrictScalars f).map_comp _ _).symm.trans
+      ((congrArg _ (H.singularChainComplexMap_hom N p q)).trans
+        ((ModuleCat.restrictScalars f).map_comp _ _))
+  rw [SSetPair.chainComplexπ_f_restrictScalarsChainMap_f_assoc]
+  refine (congrArg (_ ≫ ·) hN).trans <|
+    (H.fst.toSSet.restrictScalarsChainMap_f_comp_chainComplexMap_hom_assoc f g p q _).trans <|
+      (congrArg (_ ≫ ·) (SSetPair.chainComplexπ_f_restrictScalarsChainMap_f f g
+        (TopPair.toSSetPair.obj P') q).symm).trans <|
+        (Category.assoc _ _ _).symm.trans (H.singularChainComplexMap_hom_assoc M p q _).symm
 
 end TopPair.Homotopy
 
