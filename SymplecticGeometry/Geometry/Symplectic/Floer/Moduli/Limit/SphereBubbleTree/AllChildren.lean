@@ -477,7 +477,7 @@ and in the chart at `∞`, embedded in `T` by `fA z` and `fB z` (`SphereBubbleTr
 for which `Rd` and `q` are the readings and the centres of some `BubbleLevelTree.ReadingsAndCentres`
 of the levels of `T`: `Rd c ν` reads a point of the domain in the affine chart at the root of `T`
 and in the coordinates `SmoothTwoForm.BubbleTreeLevels.levelCoord` of `SA z` and `SB z` at their
-levels (in the affine chart and in the chart at `∞` respectively), and `p c` is the centre `s'`
+levels (in the affine chart and in the chart at `∞` respectively), and `q c` is the centre `s'`
 of each level `c` of these trees other than their roots, and, at their roots, the point
 `s + ε • s'`, read back in the chart at `∞` for `SB z`.
 
