@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
-import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Family
+import SymplecticGeometry.Topology.Sheaves.Pullback.SheafComposeComparison
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
@@ -104,8 +104,8 @@ For families `φ_t`, `ψ_t` indexed by a topological space,
 `eventually_regZeroSetTwistedOrientationPullbackIso_germ_eq` says that if the germs of the images
 of sections under `regZeroSetOrientationPullbackIso` along `ψ_t` do not change for `t` near `t₀`,
 then neither do those under `regZeroSetTwistedOrientationPullbackIso`; this is a case of
-`TopCat.Sheaf.eventually_pullbackSheafComposeIso_hom_app_comp_sheafCompose_map_germ_eq`
-(`SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Family`).
+`TopCat.Sheaf.eventually_pullbackSheafComposeComparison_comp_map_germ_eq`
+(`SymplecticGeometry.Topology.Sheaves.Pullback.SheafComposeComparison`).
 
 ## References
 
@@ -742,8 +742,8 @@ theorem eventually_regZeroSetTwistedOrientationPullbackIso_germ_eq {P : Type*}
         (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k h (hΨ t₀) (hΦ t₀)).hom.hom.app _ ≫
           (𝒜'.regZeroSetTwistedOrientationSheaf k I).presheaf.germ _ x hx := by
   simp only [regZeroSetTwistedOrientationPullbackIso_def, Iso.trans_hom, Iso.app_hom,
-    Functor.mapIso_hom]
-  exact Sheaf.eventually_pullbackSheafComposeIso_hom_app_comp_sheafCompose_map_germ_eq _
+    Functor.mapIso_hom, Sheaf.pullbackSheafComposeIso_hom]
+  exact Sheaf.eventually_pullbackSheafComposeComparison_comp_map_germ_eq _
     (fun t ↦ ofHom (Ψ t)) _ V x t₀ hx hev
 
 /-! ### The twisted sheaves on the slices -/
