@@ -997,7 +997,7 @@ private theorem restrictNormalIso_coboundary_aux {t t' : Iic s} (htt' : t < t')
   rw [← NatTrans.naturality_assoc (Sheaf.sheafComposeIhomTensorIso
     (ModuleCat.of k (k ⊗[ℤ] o.line s)) (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t'))).inv]
   dsimp only [Functor.comp_obj, Functor.comp_map]
-  erw [← hcur]
+  rw [← hcur]
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
