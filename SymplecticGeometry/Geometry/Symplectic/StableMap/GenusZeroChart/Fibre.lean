@@ -31,9 +31,7 @@ nodes into the node locus (`coe_fiberHomeomorph_mem_nodeLocus_iff`). The lift of
 normalization is `StableCurve.normalizationLift` read in `GenusZeroSmoothLocus r`, and its
 differentiability, verticality and complex linearity carry over to the new model through the
 change of coordinates `genusZeroModelEquiv r` on the base factor
-(`mdifferentiableAt_genusZeroSmoothLocus_comp_iff`,
-`NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace`,
-`NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp`). The
+(`mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp`). The
 mark sections are `markSectionSmoothLocus` read on the new models; they pass through the marks
 of the tree by `TreeCurve.fiberHomeomorph_mark`.
 
@@ -186,22 +184,13 @@ theorem exists_genusZeroNormalizationLift (b : GenusZeroBase r) :
                 (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) f z :
                   TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) := by
   set hC := isStable_genusZeroTree b
-  refine ⟨genusZeroSmoothLocusHomeomorph r ∘ normalizationLift hC, fun z hz ↦ ⟨?_, ?_, ?_⟩⟩
+  refine ⟨genusZeroSmoothLocusHomeomorph r ∘ normalizationLift hC, fun z hz ↦ ⟨?_, ?_⟩⟩
   · rw [genusZeroNodalCurveFamily_incl_apply, Function.comp_apply, Homeomorph.symm_apply_apply,
       coe_genusZeroFibreHomeomorph, coe_normalizationLift hC hz]
-  · exact mdifferentiableAt_genusZeroSmoothLocus_comp_iff.2
+  · exact mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp
       ((contMDiffAt_normalizationLift hC hz).mdifferentiableAt (by simp))
-  · rw [genusZeroNodalCurveFamily_def, genusZeroSmoothLocusHomeomorph_def]
-    exact ⟨fun w ↦
-        NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace
-          (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
-          (genusZeroSmoothLocusModelDiffeomorph r)
-          (mfderiv_normalizationLift_mem_verticalSpace hC hz w),
-      NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp
-        (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
-        (genusZeroSmoothLocusModelDiffeomorph r)
-        (mfderiv_normalizationLift_mem_verticalSpace hC hz)
-        (isComplexLinear_mfderiv_normalizationLift hC hz)⟩
+      (mfderiv_normalizationLift_mem_verticalSpace hC hz)
+      (isComplexLinear_mfderiv_normalizationLift hC hz)
 
 /-- **The sections of the marks are smooth.** -/
 theorem contMDiff_genusZeroMarkSection (k : Fin 2 ⊕ Fin r) :

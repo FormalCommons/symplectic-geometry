@@ -29,7 +29,8 @@ in degree `n` goes from the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of `M`
 k))`, the pullback along `z` of that K-sheaf of `F × M` composed with `ihom L`. Over any Hausdorff
 space this morphism is an isomorphism (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`),
 so it is an isomorphism of K-sheaves on `M`
-(`SymplecticGeometry.orientationLineCrossRelBoundaryKSheafIso`).
+(`SymplecticGeometry.orientationLineCrossRelBoundaryKSheafIso`), an instance of
+`SymplecticGeometry.orientationLineCrossKSheafIsoOf`.
 
 If `M` has dimension `0`, no nonzero `f` exists; then `M` has no boundary, and
 `SymplecticGeometry.orientationLineCrossKSheafIso` applies.
@@ -92,23 +93,27 @@ theorem prodOrientationRelBoundaryKSheaf_obj :
 /-- `orientationLineCrossKPresheafHom` over a base with boundary, as an isomorphism of K-sheaves
 on `M`: from the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of `M` (`orientationRelBoundaryKSheaf`) to the
 pullback along the zero section of the local homology K-sheaf of `F × M`
-(`prodOrientationRelBoundaryKSheaf`), composed with the internal hom out of `L = k ⊗ o_F`. -/
+(`prodOrientationRelBoundaryKSheaf`), composed with the internal hom out of `L = k ⊗ o_F`. It is
+`orientationLineCrossKSheafIsoOf` for these two K-sheaves. -/
 def orientationLineCrossRelBoundaryKSheafIso :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
     orientationRelBoundaryKSheaf k M hf ≅
       (TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
         ((TopCat.KSheaf.pullback (zeroSectionProd F M) (injective_zeroSectionProd F M)).obj
           (prodOrientationRelBoundaryKSheaf k F M hf)) :=
-  ObjectProperty.isoMk _ (eqToIso (orientationRelBoundaryKSheaf_obj k M hf) ≪≫
-    -- `(… :)` elaborates `asIso` before unifying with the K-sheaf objects, whose unfolded form
-    -- hides `isIso_orientationLineCrossKPresheafHom` from instance search.
-    (asIso (orientationLineCrossKPresheafHom k F M (finrank ℝ E)) :))
+  haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+  orientationLineCrossKSheafIsoOf k F M (finrank ℝ E) _ _
+    (orientationRelBoundaryKSheaf_obj k M hf) (prodOrientationRelBoundaryKSheaf_obj k F M hf)
 
 theorem orientationLineCrossRelBoundaryKSheafIso_hom_hom :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
     (orientationLineCrossRelBoundaryKSheafIso k F M hf).hom.hom =
       eqToHom (orientationRelBoundaryKSheaf_obj k M hf) ≫
-        orientationLineCrossKPresheafHom k F M (finrank ℝ E) :=
-  (rfl)
+        orientationLineCrossKPresheafHom k F M (finrank ℝ E) := by
+  have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+  rw [orientationLineCrossRelBoundaryKSheafIso, orientationLineCrossKSheafIsoOf_hom_hom]
+  -- A term: the last `eqToHom` is between K-presheaves that agree only by unfolding the K-sheaf
+  -- objects, so `rw [eqToHom_refl]` does not see that it is an identity.
+  exact congrArg (_ ≫ ·) (Category.comp_id (orientationLineCrossKPresheafHom k F M (finrank ℝ E)))
 
 end SymplecticGeometry

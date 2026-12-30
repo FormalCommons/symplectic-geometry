@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Basic
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Basic
 public import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
 public import SymplecticGeometry.Topology.Sheaves.Compose
@@ -56,7 +56,7 @@ stratified atlas, `CellLikeStratification.Orientation σ k`:
 
 For finite `S` and a stratum `s`, the file also defines the data of the restriction of `o` to
 the closed stratum of `s`, for the cell-like stratification `σ.restrictCellLikeStratification s`
-of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict.lean`):
+of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict/Basic.lean`):
 
 * `restrictLine s t`, the line `o_t ⊗ o_s^∨` of `t ≤ s`, with `o_s^∨ = Module.Dual ℤ o_s`, an
   invertible `ℤ`-module by Mathlib's instances for duals and tensor products, with its pure
