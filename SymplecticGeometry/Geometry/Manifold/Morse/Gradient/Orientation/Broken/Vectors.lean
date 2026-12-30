@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxBroken
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Transversality
