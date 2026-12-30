@@ -8,6 +8,7 @@ module
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair
 public import TauCeti.Topology.Category.TopCat.Subspace
+public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 
 /-!
 # The closed strata of the regular loci of a cell-like stratified atlas
@@ -26,6 +27,7 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
   preimages of the closed stratum `X_I^≤s` of the thickening and of `X_I^<s` in `X_I^reg`. Their
   inclusions into `X_I^≤s` and `X_I^<s` are `Set.restrictPreimage Subtype.val`, open embeddings
   by `Set.restrictPreimage_isOpenEmbedding` since `X_I^reg` is open in `X_I`.
+* `mapsTo_regLocusAct_regStratumIic`: the action of `Γ_I` on `X_I^reg` maps `Y_I^s` to itself.
 * For `s < t`, `Y_I^s ⊆ ∂Y_I^t` (`regStratumIic_subset_regStratumIio`); when moreover
   `dim t = dim s + 1`, the interior `Y_I^s ∖ ∂Y_I^s` is open in `∂Y_I^t`
   (`isOpen_regStratumIic_diff_regStratumIio`). Since `∂Y_I^t` is a manifold of dimension
@@ -117,6 +119,13 @@ theorem regStratumIic_subset_regStratumIic (hst : s ≤ t) :
   fun _ hx ↦ le_trans hx hst
 
 variable (σ I s)
+
+/-- The action of `Γ_I` on the regular locus `X_I^reg` maps each closed stratum `Y_I^s` to itself,
+as the stratification of `X_I` is invariant under `Γ_I`. -/
+theorem mapsTo_regLocusAct_regStratumIic (g : (α : I) → Γ α) :
+    MapsTo (𝒜.regLocusAct I g) (σ.regStratumIic I s) (σ.regStratumIic I s) := fun x hx ↦ by
+  rw [mem_regStratumIic_iff, ImplicitAtlas.Core.coe_regLocusAct_apply, σ.stratum_act]
+  exact mem_regStratumIic_iff.1 hx
 
 /-- **The closed strata of the regular loci are manifolds with boundary.** The closed stratum
 `Y_I^s` of the regular locus of `X_I` is a topological manifold with boundary `∂Y_I^s` of
