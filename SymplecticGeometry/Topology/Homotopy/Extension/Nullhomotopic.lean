@@ -26,6 +26,9 @@ a contractible space every map is null-homotopic, so every map out of `A` extend
   map out of such a subset into a contractible space extends.
 * `TauCeti.HasHomotopyExtensionProperty.exists_continuousMap_eqOn_of_contractibleSpace`: the same
   for a map that is only continuous on the subset.
+* `TauCeti.HasHomotopyExtensionProperty.exists_continuousMap_eqOn_mapsTo_of_contractibleSpace`: a
+  map that is continuous on the subset and sends it into a contractible subset `C ⊆ Y` agrees
+  there with a continuous map `X → Y` with range in `C`.
 
 ## References
 
@@ -64,6 +67,17 @@ theorem exists_continuousMap_eqOn_of_contractibleSpace [ContractibleSpace Y] (hA
     ∃ G : C(X, Y), EqOn G f A := by
   obtain ⟨G, hG⟩ := h.exists_extension_of_contractibleSpace hA ⟨_, hf.domRestrict⟩
   exact ⟨G, fun a ha => hG ⟨a, ha⟩⟩
+
+/-- Let `A ⊆ X` be a closed subset with the homotopy extension property and `C ⊆ Y` a
+contractible subset. A map `f` that is continuous on `A` and sends `A` into `C` agrees on `A` with
+a continuous map `g : X → Y` whose range lies in `C`. -/
+theorem exists_continuousMap_eqOn_mapsTo_of_contractibleSpace {C : Set Y} [ContractibleSpace C]
+    (hA : IsClosed A) (h : HasHomotopyExtensionProperty A) {f : X → Y} (hf : ContinuousOn f A)
+    (hfC : MapsTo f A C) : ∃ g : C(X, Y), EqOn g f A ∧ range g ⊆ C := by
+  obtain ⟨G, hG⟩ := h.exists_extension_of_contractibleSpace hA ⟨_, hf.mapsToRestrict hfC⟩
+  refine ⟨(ContinuousMap.subtypeVal C).comp G, fun x hx ↦ ?_,
+    range_subset_iff.2 fun x ↦ (G x).property⟩
+  exact (congrArg Subtype.val (hG ⟨x, hx⟩)).trans (hfC.val_restrict_apply _)
 
 end TauCeti.HasHomotopyExtensionProperty
 
