@@ -311,8 +311,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   have hφJ : IsLocalHomeomorph φJ :=
     IsLocalHomeomorph.of_comp (g := (ContinuousMap.subtypeVal _).restrictPreimage _) hj
       (hfJ.restrictPreimage _) φJ.continuous
-  have hgφJ : ((ContinuousMap.subtypeVal _).restrictPreimage _).comp φJ =
-      𝔦 (𝔡 s I) 𝔇 := by
+  have hgφJ : ((ContinuousMap.subtypeVal _).restrictPreimage _).comp φJ = 𝔦 (𝔡 s I) 𝔇 := by
     ext; rfl
   rw [pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
     (σ.isNormalCoordinate_regStratumSlice h s) k hfJ hνJ _ hφJ hj hgφJ rfl]
@@ -330,14 +329,12 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (Sheaf.pullbackSheafComposeIso_inv_naturality (𝕆 I J) (f := ofHom 𝔵) φ)
   simp only [Functor.map_comp, Category.assoc] at hn ⊢
   rw [reassoc_of% hn]
-  have hn₂ := fun {Y₁ Z₁ : TopCat.{u}}
-      {f₁ : TopCat.of 𝔇 ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁}
+  have hn₂ := fun {Y₁ Z₁ : TopCat.{u}} {f₁ : TopCat.of 𝔇 ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁}
       {h₁ : TopCat.of 𝔇 ⟶ Z₁}
       (e : f₁ ≫ g₁ = h₁) {F₁ F₂} (φ : F₁ ⟶ F₂) ↦
     ((sheafCompose _ (𝕆 I J)) ⋙ 𝔓 (ofHom (𝔦 (𝔡 s I) 𝔇))).congr_map
       (Sheaf.pullbackCompIsoOfEq_inv_naturality (A := ModuleCat.{u} k) e φ)
-  have hn₃ := fun {Y₁ Z₁ : TopCat.{u}}
-      {f₁ : TopCat.of 𝔇 ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁}
+  have hn₃ := fun {Y₁ Z₁ : TopCat.{u}} {f₁ : TopCat.of 𝔇 ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁}
       {h₁ : TopCat.of 𝔇 ⟶ Z₁}
       (e : f₁ ≫ g₁ = h₁) {F₁ F₂} (φ : F₁ ⟶ F₂) ↦
     ((sheafCompose _ (𝕆 I J)) ⋙ 𝔓 (ofHom (𝔦 (𝔡 s I) 𝔇))).congr_map
@@ -364,13 +361,9 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app_assoc]
   -- on the right, read the slice comparison of `D'` on `D°` through `Y_J^s°`, charted on the model
   -- space of `∂Y_J^t` as in the reading of the restriction map of `Y_J^s` on the left
-  let : ChartedSpace (𝔼 (𝔡' t J))
-      ((𝓗 (𝔡 s J)).interior (σ.regStratumIic J s)) :=
-    (𝔐 J s).interiorChartedSpace
-      (by finrank_tac)
-  let : ChartedSpace (𝔼 (𝔡' t I))
-      ((𝓗 (𝔡 s I)).interior 𝔇) :=
-    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _
+  let : ChartedSpace (𝔼 (𝔡' t J)) ((𝓗 (𝔡 s J)).interior (σ.regStratumIic J s)) :=
+    (𝔐 J s).interiorChartedSpace (by finrank_tac)
+  let : ChartedSpace (𝔼 (𝔡' t I)) ((𝓗 (𝔡 s I)).interior 𝔇) := ChartedSpace.ofFinrankEq (𝕜 := ℝ) _
       (by finrank_tac :
       Module.finrank ℝ (𝔼 (𝔡 s I)) =
         Module.finrank ℝ (𝔼 (𝔡' t I)))
@@ -387,8 +380,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   -- `φ'` is `φJ`, with the preimage of `D'` in `Y_J^s°` for that of `D`: the two sets agree by
   -- unfolding
   have hφ' : IsLocalHomeomorph φ' := hφJ
-  have hg' : IsLocalHomeomorph ((𝔵).comp (𝔦 (𝔡 s I) 𝔇)) :=
-    (hf'.restrictPreimage _).comp hφ'
+  have hg' : IsLocalHomeomorph ((𝔵).comp (𝔦 (𝔡 s I) 𝔇)) := (hf'.restrictPreimage _).comp hφ'
   let := (σ.isNormalCoordinate_regStratumIioSlice h t).chartedSpace
   have hs := (Iso.eq_comp_inv (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓔 (𝔡' t I)
     (𝓗 (𝔡' t I)) _ hg')).2
@@ -398,8 +390,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
   -- the identity of the preimage of `D'` in `Y_J^s°`, as a map to the preimage of `D`
   let φC : ((ContinuousMap.inclusion 𝔰).comp (𝔦 (𝔡 s J) (σ.regStratumIic J s))) ⁻¹' 𝔇' ≃ₜ
-      (𝔦 (𝔡 s J) (σ.regStratumIic J s)) ⁻¹'
-        𝔇 :=
+      (𝔦 (𝔡 s J) (σ.regStratumIic J s)) ⁻¹' 𝔇 :=
     Homeomorph.refl _
   -- compare the slice isomorphisms of `Y_J^s°` for its two charted structures: the preimages of
   -- `D` and of `D'` in `Y_J^s°` agree by unfolding, and so do the normal coordinates
@@ -475,10 +466,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   -- on the right, move the last equality of orientation sheaves, between the two charted
   -- structures of `Y_I^s°`, past the comparison along `ψ°`, where it becomes the equality of the
   -- two orientation sheaves of `D°`
-  let : ChartedSpace (𝔼 (𝔡' t I))
-      ((𝓗 (𝔡 s I)).interior (σ.regStratumIic I s)) :=
-    (𝔐 I s).interiorChartedSpace
-      (by finrank_tac)
+  let : ChartedSpace (𝔼 (𝔡' t I)) ((𝓗 (𝔡 s I)).interior (σ.regStratumIic I s)) :=
+    (𝔐 I s).interiorChartedSpace (by finrank_tac)
   rw [pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq k
     𝓔 (𝔡' t I) 𝓔 (𝔡 s I) 𝓔 (𝔡' t I) 𝓔 (𝔡 s I) (by finrank_tac)
     (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)
@@ -511,8 +500,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   generalize (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓔 (𝔡' t J) (𝓗 (𝔡' t J)) _
     hf').hom = ψ
   -- what is left is a coherence of identifications of iterated pullbacks, followed by `ψ`
-  exact Sheaf.pullbackCompIsoOfEq_hom_app_chain_comp_eq
-    (ofHom (𝔦 (𝔡 s I) 𝔇))
+  exact Sheaf.pullbackCompIsoOfEq_hom_app_chain_comp_eq (ofHom (𝔦 (𝔡 s I) 𝔇))
     (ofHom (ContinuousMap.subtypeVal 𝔇))
     (ofHom (ContinuousMap.inclusion 𝔰)) (ofHom φJ)
     (ofHom (ContinuousMap.subtypeVal (𝔦 (𝔡 s J) (σ.regStratumIic J s) ⁻¹' 𝔇)))
