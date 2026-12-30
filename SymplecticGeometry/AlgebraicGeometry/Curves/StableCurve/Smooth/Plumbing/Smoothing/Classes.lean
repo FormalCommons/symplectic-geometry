@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Basic
 
 /-!
