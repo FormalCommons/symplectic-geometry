@@ -64,7 +64,7 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
   unitary frames is
   `SymplecticGeometry.exists_isUnitaryLoopFrame`, and the Darboux family along it is
   `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`; the two together
-  are `SymplecticGeometry.Floer.exists_isUnitaryLoopFrame_isDarbouxLoopChart`.
+  are `SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart`.
 * `exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot`,
   in the namespace `SymplecticGeometry.Floer`: the same at `-∞`, for `s < a`, with the bound
   `C e^{κ' s}`.
@@ -522,31 +522,6 @@ theorem IsLoopChartAtBot.eventually_norm_lt (h : IsLoopChartAtBot ω J₀ γ u �
 
 end IsLoopChart
 
-/-- **A loop of unitary frames and Darboux charts along a periodic orbit.** Let `ω` be a
-symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of period one, `J₀` an almost
-complex structure compatible with `ω`, and `γ` a periodic orbit of `X_H` of period one. Let `F`
-be a finite-dimensional complex inner product space of the real dimension of `M`. Then there are
-a loop of unitary frames `ψ` along `γ` and a periodic family `κ` of Darboux charts along `γ` on a
-ball of radius `ρ` in `F`, symplectic from `Im ⟪·, ·⟫` to `ω`, with `d κ_t (0) = ψ t`. -/
-theorem exists_isUnitaryLoopFrame_isDarbouxLoopChart
-    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
-    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Compatible J₀)
-    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
-    (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
-    ∃ ψ : ℝ → F →L[ℝ] E, ∃ ρ κ, IsUnitaryLoopFrame ω J₀ γ.val ψ ∧
-      IsDarbouxLoopChart (imInnerSymplecticForm F) ω γ.val ψ ρ κ := by
-  obtain ⟨-, hγp⟩ := mem_periodicSolutions.1 γ.property
-  obtain ⟨ψ, hψ⟩ := exists_isUnitaryLoopFrame hω.isClosed hJ₀
-    (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (H t))
-    (fun t ↦ (hH.curry_right).of_le (by simp)) (fun t ↦ by simp only [hHper t])
-    (hω.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry le_rfl (hH.of_le (by simp)))
-    γ.property hF
-  obtain ⟨ρ, κ, hκ⟩ :=
-    hω.isClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq (imInnerSymplecticForm F)
-      (γ := γ.val) (Φ := ψ) hγp hψ.periodic hψ.contMDiff
-      (fun t ↦ (hψ.isInvertible t).bijective) hψ.eval₂_apply_apply
-  exact ⟨ψ, ρ, κ, hψ, hκ⟩
-
 /-- **Exponential `C²` decay of a Floer half-cylinder in a periodic family of Darboux charts.**
 Let `ω`, `H`, `u` and `γ` be as in the theorem above,
 `exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`, with `γ 0` a
@@ -574,7 +549,8 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
     (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
     ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, IsLoopChartAtTop ω J₀ γ.val u ρ ψ κ a v := by
   -- a loop of unitary frames `ψ` along `γ` and Darboux charts `κ` with derivative `ψ` along `γ`
-  obtain ⟨ψ, ρ, κ, hψ, hκ⟩ := exists_isUnitaryLoopFrame_isDarbouxLoopChart hω hH hHper hJ₀ γ hF
+  obtain ⟨ψ, ρ, κ, hψ, hκ⟩ :=
+    SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart hω hH hHper hJ₀ γ hF
   obtain ⟨a, v, hvs, hvp, hvκ, hdec⟩ :=
     exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop hω hH hHper
       hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ.contMDiffOn hκ.periodic hκ.apply_zero hκ.mfderiv_zero
@@ -791,7 +767,8 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
     (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
     ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a v, IsLoopChartAtBot ω J₀ γ.val u ρ ψ κ a v := by
   -- a loop of unitary frames `ψ` along `γ` and Darboux charts `κ` with derivative `ψ` along `γ`
-  obtain ⟨ψ, ρ, κ, hψ, hκ⟩ := exists_isUnitaryLoopFrame_isDarbouxLoopChart hω hH hHper hJ₀ γ hF
+  obtain ⟨ψ, ρ, κ, hψ, hκ⟩ :=
+    SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart hω hH hHper hJ₀ γ hF
   obtain ⟨a, v, hvs, hvp, hvκ, hdec⟩ :=
     exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot hω hH hHper
       hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ.contMDiffOn hκ.periodic hκ.apply_zero hκ.mfderiv_zero

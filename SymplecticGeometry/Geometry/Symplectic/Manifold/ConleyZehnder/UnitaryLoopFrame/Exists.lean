@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.ConleyZehnder.UnitaryLoopFrame.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Darboux.Loop
 public import TauCeti.Geometry.Manifold.Flow.Periodic
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.Flow.LinearizedFlowAlong
@@ -42,6 +43,10 @@ The construction has three steps.
 * `SymplecticGeometry.exists_isUnitaryLoopFrame`: a loop of unitary frames exists along every
   one-periodic orbit of a one-periodic family of smooth Hamiltonian vector fields, for a closed
   two-form compatible with the almost complex structure.
+* `SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart`: for a symplectic form and
+  a smooth Hamiltonian of period one, such a loop `ψ` together with a periodic family of Darboux
+  charts along the orbit (`SymplecticGeometry.IsDarbouxLoopChart`) whose derivative at `0` is
+  `ψ`, by `TauCeti.SmoothForm.IsClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -200,6 +205,32 @@ theorem exists_isUnitaryLoopFrame (hω : ω.IsClosed) {J : SmoothAlmostComplexSt
   · refine (congrArg₂ (ω.eval₂ (γ t)) (he t v) (he t w)).trans ((hφω t _ _).trans ?_)
     exact (imInnerSymplecticForm_apply _ _).symm.trans
       (((hU _ (hKc t)).2.2 v w).trans (imInnerSymplecticForm_apply v w).symm)
+
+/-- **A loop of unitary frames and Darboux charts along a periodic orbit.** Let `ω` be a
+symplectic form on a σ-compact manifold `M`, `G` a smooth Hamiltonian of period one, `J₀` an almost
+complex structure compatible with `ω`, and `γ` a periodic orbit of `X_G` of period one. Let `F`
+be a finite-dimensional complex inner product space of the real dimension of `M`. Then there are
+a loop of unitary frames `ψ` along `γ` and a periodic family `κ` of Darboux charts along `γ` on a
+ball of radius `ρ` in `F`, symplectic from `Im ⟪·, ·⟫` to `ω`, with `d κ_t (0) = ψ t`. -/
+theorem exists_isUnitaryLoopFrame_isDarbouxLoopChart [SigmaCompactSpace M]
+    (hω : ω.IsSymplectic) {G : ℝ → M → ℝ}
+    (hG : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry G))
+    (hGper : Periodic G 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Compatible J₀)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (G t)) 1)
+    (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
+    ∃ ψ : ℝ → F →L[ℝ] E, ∃ ρ κ, IsUnitaryLoopFrame ω J₀ γ.val ψ ∧
+      IsDarbouxLoopChart (imInnerSymplecticForm F) ω γ.val ψ ρ κ := by
+  obtain ⟨-, hγp⟩ := mem_periodicSolutions.1 γ.property
+  obtain ⟨ψ, hψ⟩ := exists_isUnitaryLoopFrame hω.isClosed hJ₀
+    (fun t ↦ hω.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (G t))
+    (fun t ↦ (hG.curry_right).of_le (by simp)) (fun t ↦ by simp only [hGper t])
+    (hω.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry le_rfl (hG.of_le (by simp)))
+    γ.property hF
+  obtain ⟨ρ, κ, hκ⟩ :=
+    hω.isClosed.exists_periodic_isSymplecticMapOn_mfderiv_eq (imInnerSymplecticForm F)
+      (γ := γ.val) (Φ := ψ) hγp hψ.periodic hψ.contMDiff
+      (fun t ↦ (hψ.isInvertible t).bijective) hψ.eval₂_apply_apply
+  exact ⟨ψ, ρ, κ, hψ, hκ⟩
 
 end SymplecticGeometry
 
