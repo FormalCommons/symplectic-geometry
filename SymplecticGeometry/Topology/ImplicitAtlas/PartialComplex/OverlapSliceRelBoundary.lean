@@ -131,13 +131,12 @@ theorem map_regZeroSetOverlapSliceMap_interiorOpens {I J : Finset A} (h : I ⊆ 
 `baseInteriorOpens` of `X`. -/
 theorem map_regZeroSetOverlapFootprint_baseInteriorOpens {I J : Finset A} (h : I ⊆ J) :
     (Opens.map (𝒜.regZeroSetOverlapFootprint h)).obj
-        ((Opens.map (ofHom (ContinuousMap.subtypeVal
-            ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)) : Set X)))).obj
+        ((Opens.map (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).ofHomVal).obj
           𝒜.baseInteriorOpens) =
       𝒜.regZeroSetOverlapInteriorOpens I J := by
   ext x
   rw [Opens.map_coe, Set.mem_preimage, Opens.map_coe, Set.mem_preimage, SetLike.mem_coe,
-    ConcreteCategory.hom_ofHom, ContinuousMap.subtypeVal_apply, mem_baseInteriorOpens,
+    ConcreteCategory.hom_ofHom, ContinuousMap.coe_mk, mem_baseInteriorOpens,
     coe_regZeroSetOverlapFootprint_apply, SetLike.mem_coe, mem_regZeroSetOverlapInteriorOpens]
 
 /-- **`L° = L` in dimension `0`**: for `I ⊆ J` with `regLocusDim I = 0`, no point of the zeros
@@ -443,16 +442,15 @@ theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientat
             h).isHom_extendByZeroRestrict_counit (𝒜.regZeroSetOverlapInteriorOpens I J)
             (𝒜.mapsTo_restrictAction_regZeroSetOverlapInteriorOpens h)) ≫
         (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).hom := by
-  rw [regZeroSetOverlapSliceVirtualRelBoundaryIso_def, virtualOrientationRelBoundaryι_def]
+  rw [regZeroSetOverlapSliceVirtualRelBoundaryIso_def]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  -- `erw`: the composites are taken in the sheaves on `↥W` and on `TopCat.of ↥W`, whose category
-  -- instances agree only up to unfolding `TopCat.of`
-  erw [Category.assoc, Category.assoc,
+  rw [virtualOrientationRelBoundaryι_def, Category.assoc, Category.assoc,
     Opens.sheafRestrictExtendByZeroRestrictIso_inv_comp_sheafRestrict_map_counit,
     Adjunction.counit_naturality,
-    invariantPushforwardExtendByZeroRestrictIsoOfEq_hom_comp_counit_assoc]
-  -- `rfl`: the two sides differ only in the category instance of the composite, as above
-  rfl
+    -- regrouped: the composites are taken in the sheaves on `↥W` and on `TopCat.of ↥W`, so the
+    -- `_assoc` form of the next lemma does not match
+    ← Category.assoc,
+    invariantPushforwardExtendByZeroRestrictIsoOfEq_hom_comp_counit]
 
 end VirtualRelBoundary
 

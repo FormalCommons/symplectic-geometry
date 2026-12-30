@@ -106,7 +106,8 @@ orientation sheaf (`SymplecticGeometry.orientationRelBoundarySheafIso`).
 
 Milestone: *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`): the sheaf relative to the
 boundary. -/
-@[expose] noncomputable def virtualOrientationRelBoundary :
+-- reducible, so that lemmas about `Sheaf.extendByZeroRestrictFunctor` apply to it by `rw`
+noncomputable abbrev virtualOrientationRelBoundary :
     TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of X) :=
   (Sheaf.extendByZeroRestrictFunctor (𝒜.virtualOrientationSheaf k)).obj 𝒜.baseInteriorOpens
 
@@ -134,9 +135,7 @@ theorem virtualOrientationRelBoundaryι_def :
 orientation sheaf: `virtualOrientationRelBoundaryι` is a monomorphism. -/
 instance mono_virtualOrientationRelBoundaryι : Mono (𝒜.virtualOrientationRelBoundaryι k) := by
   rw [virtualOrientationRelBoundaryι_def]
-  -- the source of the morphism is still `virtualOrientationRelBoundary 𝒜 k`, which instance
-  -- search does not unfold, so the instance is applied by name
-  exact Opens.mono_extendByZeroAdjunction_counit_app _ _
+  infer_instance
 
 /-- The restriction of `virtualOrientationRelBoundaryι` to `X ∖ ∂X` is an isomorphism. -/
 instance isIso_sheafRestrict_map_virtualOrientationRelBoundaryι :

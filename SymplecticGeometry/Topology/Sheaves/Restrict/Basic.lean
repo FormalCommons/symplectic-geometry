@@ -917,6 +917,21 @@ theorem sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality
     ← sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp]
   exact (U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso C _ _).inv.naturality φ
 
+variable (C) in
+/-- For the inclusion `ι : U → X` of an open subset, the sheaf pullback `ι^* F` of a sheaf `F` is
+its restriction `F|_U` to `U`, naturally in `F`: Tau Ceti's
+`CategoryTheory.Adjunction.sheafPullbackIso` for `IsOpenMap.adjunction`, stated between
+`TopCat.Sheaf.pullback` and `Opens.sheafRestrict`. -/
+noncomputable def pullbackIsoSheafRestrict :
+    TopCat.Sheaf.pullback C U.ofHomVal ≅ U.sheafRestrict :=
+  U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso C _ _
+
+variable (C) in
+theorem pullbackIsoSheafRestrict_def :
+    U.pullbackIsoSheafRestrict C =
+      U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso C _ _ :=
+  (rfl)
+
 end Pullback
 
 end TopologicalSpace.Opens
