@@ -19,6 +19,10 @@ vector: it sends `v` to `![v 0 - a * v 1, v 1]` (`Matrix.adjugate_affine_mulVec`
 of Mathlib's `Matrix.adjugate_fin_two_of`. Multiplying a `2 × 2` matrix `A` on the right by
 `!![1, a; 0, 1]` keeps its determinant (`Matrix.det_mul_fin_two_of_one_zero_one`), and gives the
 matrix that sends `![u, 1]` to `A *ᵥ ![a + u, 1]` (`Matrix.mul_affine_mulVec_vecCons_one`).
+Likewise `A * !![c, 0; 0, 1]` is `A` after the dilation `u ↦ c * u`: it sends `![u, 1]` to
+`A *ᵥ ![c * u, 1]` (`Matrix.mul_dilation_mulVec_vecCons_one`), has determinant `c * A.det`
+(`Matrix.det_mul_fin_two_of_zero_zero_one`), and its adjugate multiplies the second coordinate
+of `adjugate A *ᵥ v` by `c` (`Matrix.adjugate_mul_dilation_mulVec`).
 
 For any `2 × 2` matrix `A`, moving `A` from the first row of the matrix with rows `A *ᵥ u` and
 `v` to its second row, as its adjugate, does not change the determinant
@@ -57,6 +61,12 @@ theorem mul_affine_mulVec_vecCons_one {R : Type*} [Semiring R] (A : Matrix (Fin 
     (a u : R) : (A * !![1, a; 0, 1]) *ᵥ ![u, 1] = A *ᵥ ![a + u, 1] := by
   simp [← mulVec_mulVec, add_comm]
 
+/-- In homogeneous coordinates, `A * !![c, 0; 0, 1]` is `A` after the dilation `u ↦ c * u`: it
+sends `![u, 1]` to `A *ᵥ ![c * u, 1]`. -/
+theorem mul_dilation_mulVec_vecCons_one {R : Type*} [Semiring R] (A : Matrix (Fin 2) (Fin 2) R)
+    (c u : R) : (A * !![c, 0; 0, 1]) *ᵥ ![u, 1] = A *ᵥ ![c * u, 1] := by
+  simp [← mulVec_mulVec]
+
 variable {R : Type*} [CommRing R]
 
 /-- The adjugate of a square matrix `A` undoes `A` on vectors, up to the factor `A.det`. -/
@@ -89,6 +99,20 @@ determinant. -/
 theorem det_mul_fin_two_of_one_zero_one (A : Matrix (Fin 2) (Fin 2) R) (a : R) :
     (A * !![1, a; 0, 1]).det = A.det := by
   simp
+
+/-- Multiplying a `2 × 2` matrix `A` on the right by `!![c, 0; 0, 1]` multiplies its determinant
+by `c`. -/
+theorem det_mul_fin_two_of_zero_zero_one (A : Matrix (Fin 2) (Fin 2) R) (c : R) :
+    (A * !![c, 0; 0, 1]).det = c * A.det := by
+  simp [mul_comm]
+
+/-- The adjugate of `A * !![c, 0; 0, 1]` sends `v` to the vector `adjugate A *ᵥ v` with its
+second coordinate multiplied by `c`. -/
+theorem adjugate_mul_dilation_mulVec (A : Matrix (Fin 2) (Fin 2) R) (c : R) (v : Fin 2 → R) :
+    adjugate (A * !![c, 0; 0, 1]) *ᵥ v = ![(adjugate A *ᵥ v) 0, c * (adjugate A *ᵥ v) 1] := by
+  rw [adjugate_mul_distrib, ← mulVec_mulVec]
+  ext k
+  fin_cases k <;> simp [adjugate_fin_two_of, mulVec, dotProduct, Fin.sum_univ_two]
 
 /-- The determinant of the matrix with rows `A *ᵥ u` and `v` is that of the matrix with rows `u`
 and `adjugate A *ᵥ v`. -/

@@ -608,18 +608,9 @@ structure Regluing {b₀ : c.B} (ζ : c.BranchCoordinates b₀) where
   /-- Off the nodes that stay, `glue` is `glueLift`. -/
   incl_glueLift : ∀ p ∈ U, ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
     c.family.incl (glueLift p z) = glue p z
-  /-- Off the nodes that stay, `glueLift p` is holomorphic: real differentiable, with values of
-  its differential in the vertical tangent space, where it is complex linear. -/
-  holomorphic_glueLift : ∀ p ∈ U, ∀ z ∈ ζ.plumbedDomain p.1 p.2.1,
-    z ∉ ζ.remainingNodes p.1 p.2.1 →
-    MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (glueLift p) z ∧
-      ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-          (glueLift p) z v ∈ c.family.verticalSpace (glueLift p z),
-        TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-          (c.family.verticalStructure (glueLift p z)).toLinearMap
-          (LinearMap.codRestrict _
-            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-              (glueLift p) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)
+  /-- Off the nodes that stay, `glueLift p` is holomorphic into the smooth locus of the family. -/
+  isHolomorphicAt_glueLift : ∀ p ∈ U, ∀ z ∈ ζ.plumbedDomain p.1 p.2.1,
+    z ∉ ζ.remainingNodes p.1 p.2.1 → c.family.IsHolomorphicAt (glueLift p) z
   /-- For fixed `(σ, τ)`, `glueLift` is smooth in the auxiliary marks and the point, on the
   plumbed domain off the nodes that stay. -/
   contMDiffOn_glueLift : ∀ σ τ,
@@ -763,7 +754,7 @@ def regluingOfIsEmpty {c : CurveChart g n 0} {b₀ : c.B} [IsEmpty (c.fibre b₀
     (continuous_quotient_mk'.comp continuous_snd))).continuousOn
   glueLift _ := c.normalizationLift b₀
   incl_glueLift _ _ z _ _ := c.incl_normalizationLift b₀ (by simp [flagPointSet_eq_empty])
-  holomorphic_glueLift _ _ z _ _ :=
+  isHolomorphicAt_glueLift _ _ z _ _ := c.family.isHolomorphicAt_iff.2
     (c.normalizationLift_spec b₀ (by simp [flagPointSet_eq_empty])).2
   contMDiffOn_glueLift _ _ :=
     (c.contMDiffOn_normalizationLift b₀).comp contMDiff_snd.contMDiffOn

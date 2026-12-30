@@ -95,7 +95,13 @@ functorial in `φ`.
   `EquivariantStructure.invariantPushforwardMapIso` that an equivariant isomorphism induces. The
   identification `f_* (p_* F)^G ≅ (q_* F)^G` for `p ≫ f = q`
   (`EquivariantStructure.invariantPushforwardPushforwardIso`) is natural for these morphisms
-  (`pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushforwardIso_hom`).
+  (`pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushforwardIso_hom`). An
+  equivariant morphism commutes with translates of sections
+  (`EquivariantStructure.IsHom.translate_hom_app_apply`), so where it is injective on sections a
+  section is invariant exactly when its image is
+  (`EquivariantStructure.IsHom.hom_app_mem_invariantSubmodule_iff`), and where it is bijective on
+  the sections over `p⁻¹ U` the induced morphism is bijective on those over `U`
+  (`EquivariantStructure.IsHom.bijective_invariantPushforwardMap_hom_app`).
 -/
 
 public section
@@ -802,6 +808,23 @@ theorem IsHom.apply_mem_invariantSubmodule (hφ : IsHom e₁ e₂ φ) {U : Opens
   rw [← ConcreteCategory.comp_apply, hφ.comm_inv_app, ConcreteCategory.comp_apply, hs g,
     NatTrans.naturality_apply]
 
+/-- An equivariant morphism commutes with the translates of sections over `p⁻¹ U`. -/
+theorem IsHom.translate_hom_app_apply (hφ : IsHom e₁ e₂ φ) (g : G) (U : Opens X)
+    (s : F₁.obj.obj (op ((Opens.map p).obj U))) :
+    e₂.translate p hp g U (φ.hom.app (op ((Opens.map p).obj U)) s) =
+      φ.hom.app (op ((Opens.map p).obj U)) (e₁.translate p hp g U s) := by
+  rw [translate_apply, translate_apply, ← NatTrans.naturality_apply, ← ConcreteCategory.comp_apply,
+    hφ.comm_app, ConcreteCategory.comp_apply]
+
+/-- For an equivariant morphism `φ` that is injective on the sections over `p⁻¹ U`, a section of
+`F₁` over `p⁻¹ U` is invariant exactly when its image under `φ` is. -/
+theorem IsHom.hom_app_mem_invariantSubmodule_iff (hφ : IsHom e₁ e₂ φ) {U : Opens X}
+    (hinj : Function.Injective (φ.hom.app (op ((Opens.map p).obj U))))
+    {s : F₁.obj.obj (op ((Opens.map p).obj U))} :
+    φ.hom.app (op ((Opens.map p).obj U)) s ∈ e₂.invariantSubmodule p hp U ↔
+      s ∈ e₁.invariantSubmodule p hp U := by
+  simp only [mem_invariantSubmodule_iff, hφ.translate_hom_app_apply, hinj.eq_iff]
+
 /-- On sections, read in `invariantSubmodule`, the induced morphism maps an invariant section `s`
 of `F₁` over `p⁻¹ U` to its image under `φ`. -/
 @[simp]
@@ -817,6 +840,25 @@ theorem invariantPushforwardMap_hom_app_invariantPushforwardObjEquiv_symm_apply
   rw [LinearEquiv.apply_symm_apply,
     coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
     LinearEquiv.apply_symm_apply]
+
+/-- An equivariant morphism `φ` that is bijective on the sections over `p⁻¹ U` induces a morphism
+of sheaves of invariant sections that is bijective on the sections over `U`. -/
+theorem IsHom.bijective_invariantPushforwardMap_hom_app (hφ : IsHom e₁ e₂ φ) (U : Opens X)
+    (h : Function.Bijective (φ.hom.app (op ((Opens.map p).obj U)))) :
+    Function.Bijective ((invariantPushforwardMap p hp φ hφ).hom.app (op U)) := by
+  refine ⟨fun a b hab ↦ ?_, fun t ↦ ?_⟩
+  · apply (e₁.invariantPushforwardObjEquiv p hp U).injective
+    apply Subtype.ext
+    apply h.1
+    rw [← coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply p hp hφ,
+      ← coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply p hp hφ, hab]
+  · obtain ⟨s, hs⟩ := h.2 (e₂.invariantPushforwardObjEquiv p hp U t)
+    have hmem : s ∈ e₁.invariantSubmodule p hp U :=
+      (hφ.hom_app_mem_invariantSubmodule_iff p hp h.1).1 (hs ▸ Submodule.coe_mem _)
+    refine ⟨(e₁.invariantPushforwardObjEquiv p hp U).symm ⟨s, hmem⟩, ?_⟩
+    rw [invariantPushforwardMap_hom_app_invariantPushforwardObjEquiv_symm_apply,
+      LinearEquiv.symm_apply_eq]
+    exact Subtype.ext hs
 
 /-- The identity induces the identity of the sheaf of invariant sections. -/
 @[simp]
