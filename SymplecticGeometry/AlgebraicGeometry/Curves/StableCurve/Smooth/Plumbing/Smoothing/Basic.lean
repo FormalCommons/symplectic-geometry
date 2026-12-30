@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.SpecialPoints
 
 /-!
@@ -53,6 +54,11 @@ since a Serre graph depends only on the ends of the nodes,
 (`TauCeti.NodalGluing.Marking.two_lt_encard_contractClass`), at distinct
 positions.
 
+The smoothed tree depends on the coordinates and the gluing parameters only through their values:
+at equal coordinate matrices and equal gluing parameters, two smoothings of `C` are isomorphic by
+the identity on each class (`TreeCurve.smoothingIsoOfEq`). This transports a smoothing along an
+equation that holds only propositionally.
+
 The choice of the base component matters only up to a Möbius transformation. If `u` and `v` lie
 in one class, the transition matrix from `u` to `v` times that from `v` to any component `w` is
 a nonzero multiple of that from `u` to `w`
@@ -75,6 +81,8 @@ matrices of a branch and of its reverse multiply to a nonzero multiple of `1`
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingComponentEquiv`,
   `SymplecticGeometry.StableCurve.TreeCurve.smoothingNodeEquiv`: its components are the classes,
   and its nodes are the nodes with vanishing gluing parameter.
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingIsoOfEq`: the isomorphism between smoothings
+  of `C` at equal coordinate matrices and equal gluing parameters.
 
 ## Main results
 
@@ -533,6 +541,47 @@ theorem isStable_smoothing [Fintype L] (hC : C.IsStable) : (C.smoothing τ h hy)
       fun i _ ↦ C.isStable_iff_forall_two_lt_encard.1 hC i
 
 end Smoothing
+
+/-! ### Smoothings at equal data -/
+
+section OfEq
+
+variable {C} {Z Z' : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+  {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ} {τ τ' : C.Flag → ℂ}
+
+/-- **Smoothings at equal data are isomorphic.** If the coordinate matrices `Z` and `Z'` agree,
+and so do the gluing parameters `τ` and `τ'`, the smoothings of `C` at `τ` in the coordinates `Z`
+and at `τ'` in the coordinates `Z'` are isomorphic, by the identity on each class
+(`TreeCurve.smoothingIsoOfEq_mk`). -/
+noncomputable def smoothingIsoOfEq (hZ : Z = Z') (hτ : τ = τ') (h : ∃ r, C.NeckDiscs Z y τ r)
+    (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) :
+    (C.smoothing τ h hy).Iso (C.smoothing τ' h' hy) := by
+  subst hZ hτ
+  exact AuxiliaryIso.refl _ _ _
+
+/-- At the same coordinates and gluing parameters, `TreeCurve.smoothingIsoOfEq` is the
+identity. -/
+theorem smoothingIsoOfEq_rfl (h h' : ∃ r, C.NeckDiscs Z y τ r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) :
+    smoothingIsoOfEq rfl rfl h h' hy = AuxiliaryIso.refl _ _ _ :=
+  (rfl)
+
+/-- `TreeCurve.smoothingIsoOfEq` sends the point `z` of the class of a component `v` to the point
+`z` of the class of `v`. -/
+theorem smoothingIsoOfEq_mk (hZ : Z = Z') (hτ : τ = τ') (h : ∃ r, C.NeckDiscs Z y τ r)
+    (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) (v : C.V) (z : OnePoint ℂ) :
+    smoothingIsoOfEq hZ hτ h h' hy
+        ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ =
+      ⟨(C.smoothingComponentEquiv τ' h' hy).symm (C.data.contractClass _ v), z⟩ := by
+  subst hZ hτ
+  rw [smoothingIsoOfEq_rfl, AuxiliaryIso.refl_apply]
+
+end OfEq
 
 end TreeCurve
 

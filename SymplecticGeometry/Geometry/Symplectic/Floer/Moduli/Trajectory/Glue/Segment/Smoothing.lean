@@ -25,7 +25,7 @@ The smoothing of the segment is not literally the smoothing of the restriction t
 restriction, and its gluing parameters, are only propositionally those of `D` read on the
 restriction (`TreeCurve.centeredCoord_restrict`, `TrajectoryDomain.glueParam_segment`). Smoothings
 of one tree at equal coordinates and equal gluing parameters are isomorphic by the identity on each
-class (`TreeCurve.smoothingIsoOfEq`, in `Smooth/Plumbing/Smoothing/Restrict.lean`), and the
+class (`TreeCurve.smoothingIsoOfEq`, in `Smooth/Plumbing/Smoothing/Basic.lean`), and the
 isomorphism of the segment goes through it.
 
 ## Main definitions

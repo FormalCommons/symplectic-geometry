@@ -52,17 +52,14 @@ inclusion `TauCeti.NodalGluing.FlagPairData.restrictGluedIncl` of the glued curv
 smoothed tree into that of the smoothed tree
 (`TreeCurve.restrictGluedIncl_smoothingRestrictIso_smoothingIncl`).
 
-A tree given as a restriction only up to unfolding, such as the segment of a trajectory domain,
-may have coordinates and gluing parameters that agree only propositionally with those that the
-isomorphism takes. Smoothings of one tree at equal coordinates and equal gluing parameters are
-isomorphic by the identity on each class (`TreeCurve.smoothingIsoOfEq`).
+A tree given as a restriction only up to unfolding may have coordinates and gluing parameters
+that agree only propositionally with those that the isomorphism takes; compose it then with
+`TreeCurve.smoothingIsoOfEq` of `Smoothing/Basic.lean`.
 
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingRestrictIso`: the isomorphism from the
   smoothing of the restriction to the restriction of the smoothing.
-* `SymplecticGeometry.StableCurve.TreeCurve.smoothingIsoOfEq`: the isomorphism between smoothings
-  of one tree at equal coordinate matrices and equal gluing parameters.
 
 ## Main results
 
@@ -444,46 +441,6 @@ theorem restrictGluedIncl_smoothingRestrictIso_smoothingIncl (p : Σ _ : S, OneP
     restrictIncl_smoothingRestrictIso_smoothingIncl, smoothingIncl_def]
 
 end Iso
-
-/-! ### Smoothings at equal data -/
-
-section OfEq
-
-variable {Z' : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {τ' : C.Flag → ℂ}
-
-/-- **Smoothings at equal data are isomorphic.** If the coordinate matrices `Z` and `Z'` agree,
-and so do the gluing parameters `τ` and `τ'`, the smoothings of `C` at `τ` in the coordinates `Z`
-and at `τ'` in the coordinates `Z'` are isomorphic, by the identity on each class
-(`TreeCurve.smoothingIsoOfEq_mk`). -/
-def smoothingIsoOfEq (hZ : Z = Z') (hτ : τ = τ') (h : ∃ r, C.NeckDiscs Z y τ r)
-    (h' : ∃ r, C.NeckDiscs Z' y τ' r)
-    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      (Matrix.of ![y p, y q]).det = 0 → p = q) :
-    (C.smoothing τ h hy).Iso (C.smoothing τ' h' hy) := by
-  subst hZ hτ
-  exact AuxiliaryIso.refl _ _ _
-
-/-- At the same coordinates and gluing parameters, `TreeCurve.smoothingIsoOfEq` is the
-identity. -/
-theorem smoothingIsoOfEq_rfl (h h' : ∃ r, C.NeckDiscs Z y τ r)
-    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      (Matrix.of ![y p, y q]).det = 0 → p = q) :
-    smoothingIsoOfEq rfl rfl h h' hy = AuxiliaryIso.refl _ _ _ :=
-  (rfl)
-
-/-- `TreeCurve.smoothingIsoOfEq` sends the point `z` of the class of a component `v` to the point
-`z` of the class of `v`. -/
-theorem smoothingIsoOfEq_mk (hZ : Z = Z') (hτ : τ = τ') (h : ∃ r, C.NeckDiscs Z y τ r)
-    (h' : ∃ r, C.NeckDiscs Z' y τ' r)
-    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      (Matrix.of ![y p, y q]).det = 0 → p = q) (v : C.V) (z : OnePoint ℂ) :
-    smoothingIsoOfEq hZ hτ h h' hy
-        ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ =
-      ⟨(C.smoothingComponentEquiv τ' h' hy).symm (C.data.contractClass _ v), z⟩ := by
-  subst hZ hτ
-  rw [smoothingIsoOfEq_rfl, AuxiliaryIso.refl_apply]
-
-end OfEq
 
 end TreeCurve
 
