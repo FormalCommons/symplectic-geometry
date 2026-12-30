@@ -11,7 +11,6 @@ public import Mathlib.Analysis.Normed.Operator.NormedSpace
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 
@@ -91,11 +90,7 @@ theorem tendsto_projectionOntoL_comp (h : V.IsTopCompl H)
   have hlim : V.projectionOntoL H h ∘L V.subtypeL ∘L (e₀ : G →L[𝕜] V) = e₀ := by
     ext g
     simp
-  have hc : Continuous fun T : G →L[𝕜] F ↦ V.projectionOntoL H h ∘L T :=
-    continuous_const.clm_comp continuous_id
-  have hP := (hc.tendsto _).comp hB
-  rw [hlim] at hP
-  exact hP
+  exact hlim ▸ tendsto_const_nhds.clm_comp hB
 
 /-- If continuous linear maps `B a : G → F`, `G` complete, tend to `V.subtypeL ∘L e₀`, then the
 composite of `B a` with the projection of `F` onto `V` along a topological complement `H` is
@@ -126,11 +121,7 @@ theorem exists_tendsto_zero_eventually_range_eq [CompleteSpace G] (h : V.IsTopCo
         ((V.subtypeL ∘L (e₀ : G →L[𝕜] V)) ∘L (e₀.symm : V →L[𝕜] G)) = 0 := by
       ext v
       simp [Submodule.projectionOntoL_apply_right h.symm]
-    have hc : Continuous fun T : V →L[𝕜] F ↦ H.projectionOntoL V h.symm ∘L T :=
-      continuous_const.clm_comp continuous_id
-    rw [← hlim]
-    exact (hc.tendsto _).comp
-      ((isBoundedBilinearMap_comp.continuous.tendsto _).comp (hB.prodMk_nhds hPinv))
+    exact hlim ▸ tendsto_const_nhds.clm_comp (hB.clm_comp hPinv)
   · filter_upwards [eventually_isInvertible_projectionOntoL_comp h hB] with a ha
     have hinv (g : G) :
         (V.projectionOntoL H h ∘L B a).inverse (V.projectionOntoL H h (B a g)) = g := by
