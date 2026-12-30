@@ -18,7 +18,8 @@ where `S` may live in a larger universe than `R`. Tau Ceti's
 `ModuleCat.uliftUnitToRestrictScalars` is the case of rings in one universe
 (`ModuleCat.uliftUnitToRestrictScalarsMax_eq_uliftUnitToRestrictScalars`), and the definition
 here follows it. The typical case is `ℤ → k` for a ring `k` in any universe, which casts the
-coefficients `ULift ℤ` of integral chains to `k`.
+coefficients `ULift ℤ` of integral chains to `k`. It is an isomorphism when `f` is bijective
+(`ModuleCat.isIso_uliftUnitToRestrictScalarsMax`), as for the cast `ℤ → ULift ℤ`.
 
 For integral chains that also change universe, `ModuleCat.uliftIntCastToRestrictScalars R` is the
 case of the cast `ULift.intCastRingHom R : ULift ℤ →+* R`, with its source written as the universe
@@ -62,6 +63,23 @@ lemma uliftUnitToRestrictScalarsMax_eq_uliftUnitToRestrictScalars {R S : Type u}
     uliftUnitToRestrictScalarsMax.{u, u} f = uliftUnitToRestrictScalars f := by
   ext x
   rw [uliftUnitToRestrictScalarsMax_apply, uliftUnitToRestrictScalars_apply]
+
+/-- The map `ModuleCat.uliftUnitToRestrictScalarsMax f`, `x ↦ f x.down`, is an isomorphism when
+`f` is bijective. -/
+lemma isIso_uliftUnitToRestrictScalarsMax {R : Type u} {S : Type max u v} [Ring R] [Ring S]
+    {f : R →+* S} (hf : Function.Bijective f) :
+    CategoryTheory.IsIso (uliftUnitToRestrictScalarsMax.{u, v} f) := by
+  have h : ⇑(uliftUnitToRestrictScalarsMax.{u, v} f) = f ∘ Equiv.ulift :=
+    funext (uliftUnitToRestrictScalarsMax_apply f)
+  rw [CategoryTheory.ConcreteCategory.isIso_iff_bijective, h]
+  exact hf.comp Equiv.ulift.bijective
+
+/-- The cast of integers into `ULift ℤ`, as the map `ULift ℤ → ULift ℤ` into the restriction of
+scalars of the ring `ULift ℤ` to `ℤ`, is an isomorphism. -/
+instance isIso_uliftUnitToRestrictScalarsMax_algebraMap_int :
+    CategoryTheory.IsIso (uliftUnitToRestrictScalarsMax.{0, w} (algebraMap ℤ (ULift.{w} ℤ))) :=
+  isIso_uliftUnitToRestrictScalarsMax
+    ⟨fun a b h ↦ by simpa using congrArg ULift.down h, fun b ↦ ⟨b.down, ULift.ext (by simp)⟩⟩
 
 /-- The morphism into a restriction of scalars given by an `f`-semilinear map `g` sends `x` to
 `g x`.

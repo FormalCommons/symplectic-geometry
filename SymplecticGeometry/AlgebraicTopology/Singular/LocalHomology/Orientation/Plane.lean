@@ -102,9 +102,8 @@ theorem singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProject
   rw [← hnat, hC, ← Functor.map_comp_assoc, reassoc_of% hι, ← Functor.map_comp_assoc,
     TopPair.reducedSingularHomologyδ_ofSubset_comp_ι_comp_map_assoc, Category.assoc, ← hdir,
     singularHomologyFunctor_obj_map]
-  -- The middle object of the composite on the right is the homology of the subspace of the pair,
-  -- which is that of `{p}ᶜ` only after unfolding, so the reassociation is closed by a term.
-  exact Category.assoc _ _ _
+  -- The degrees of the two connecting morphisms are written `1 + 1` and `2`.
+  rfl
 
 end TauCeti
 
