@@ -31,7 +31,9 @@ and its inverse carries that complement back
 (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl`,
 `TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl`); more generally,
 for sets `S ⊆ X` and `T ⊆ Y` it carries `(X ∖ S) × Y ∪ X × (Y ∖ T)` into the complement of
-`S × T` (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod`), and with a further
+`S × T`, and its inverse carries that complement back
+(`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod`,
+`TopCat.mapsTo_compl_prod_preimage_fst_compl_union_preimage_snd_compl`), and with a further
 set `B ⊆ Y`, `(X ∖ S) × Y ∪ X × ((Y ∖ T) ∪ B)` into `(X × Y ∖ S × T) ∪ X × B`
 (`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_union_prod`). The homeomorphism
 `(X × Y) × Z ≃ₜ X × (Y × Z)` carries the complement of `((x, y), z)` into that of `(x, (y, z))`
@@ -213,6 +215,18 @@ theorem mapsTo_preimage_fst_compl_union_preimage_snd_compl {X Y : Type w} [Topol
   simpa only [Set.singleton_prod_singleton] using
     mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod ({x} : Set X) ({y} : Set Y)
 
+/-- The inverse of `TopCat.tensorObjIsoProd X Y` carries the complement of `S × T` into
+`(X ∖ S) × Y ∪ X × (Y ∖ T)`: the converse of
+`TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod`. -/
+theorem mapsTo_compl_prod_preimage_fst_compl_union_preimage_snd_compl {X Y : Type w}
+    [TopologicalSpace X] [TopologicalSpace Y] (S : Set X) (T : Set Y) :
+    Set.MapsTo (tensorObjIsoProd X Y).inv ((S ×ˢ T)ᶜ : Set (TopCat.of (X × Y)))
+      (fst (TopCat.of X) (TopCat.of Y) ⁻¹' (Sᶜ : Set (TopCat.of X)) ∪
+        snd (TopCat.of X) (TopCat.of Y) ⁻¹' (Tᶜ : Set (TopCat.of Y))) := by
+  rw [tensorObjIsoProd_inv_eq_id]
+  rintro ⟨a, b⟩ hv
+  exact not_and_or.1 hv
+
 /-- The inverse of `TopCat.tensorObjIsoProd X Y` carries the complement of `(x, y)` into
 `(X ∖ {x}) × Y ∪ X × (Y ∖ {y})`: the converse of
 `TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl`. -/
@@ -221,12 +235,8 @@ theorem mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl {X Y 
     Set.MapsTo (tensorObjIsoProd X Y).inv ({(x, y)}ᶜ : Set (TopCat.of (X × Y)))
       (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
         snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y))) := by
-  rw [tensorObjIsoProd_inv_eq_id]
-  rintro ⟨a, b⟩ hv
-  by_contra hc
-  simp only [Set.mem_union, Set.mem_preimage, Set.mem_compl_singleton_iff, not_or,
-    not_not] at hc
-  exact hv (Prod.ext hc.1 hc.2)
+  simpa only [Set.singleton_prod_singleton] using
+    mapsTo_compl_prod_preimage_fst_compl_union_preimage_snd_compl ({x} : Set X) ({y} : Set Y)
 
 /-- The associativity homeomorphism `(X × Y) × Z ≃ₜ X × (Y × Z)` carries the complement of
 `((x, y), z)` into the complement of `(x, (y, z))`. -/

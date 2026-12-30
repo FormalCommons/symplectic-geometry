@@ -109,10 +109,13 @@ point of the product, and how a product of pairs of subsets is a pair of nested 
   the first of these iterated products to the second.
 * `TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq`: a square of isomorphisms of pairs with
   the associator of `TopCat`, read with the inverses.
-* `TopPair.prodComplSingletonIso`: the product of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})`
-  is the pair `(X × Y, X × Y ∖ {(x, y)})`; built from Tau Ceti's `TopPair.ofSubsetIso` and
-  `TopCat.preimage_fst_compl_union_preimage_snd_compl`, as Tau Ceti builds
-  `TauCeti.complZeroProdPairIso`.
+* `TopPair.prodComplIso`: for sets `S ⊆ X` and `T ⊆ Y`, in any universe, the product of the
+  pairs `(X, X ∖ S)` and `(Y, Y ∖ T)` is the pair `(X × Y, X × Y ∖ S × T)`; it is Tau Ceti's
+  `TauCeti.prodPairIso`, which is stated for spaces in `Type` only, built in the same way from
+  `TopPair.ofSubsetIso`. Its map and the inverse are those of `TopCat.tensorObjIsoProd X Y`
+  (`TopPair.prodComplIso_hom`, `TopPair.prodComplIso_inv`).
+* `TopPair.prodComplSingletonIso`: the case of two points, the pair
+  `(X × Y, X × Y ∖ {(x, y)})`, read from `TopPair.prodComplIso` along `{x} × {y} = {(x, y)}`.
 * `TopPair.prodOfInclusionIso`: for a homeomorphism `e : X × Y ≃ₜ Z` that carries `S × T` onto
   `U`, and `V ⊆ U` whose points in `S × T` are those `(x, y)` with `x ∈ A` or `y ∈ B`, the product
   of the pairs of subsets `(S, S ∩ A)` and `(T, T ∩ B)` is the pair `(U, V)`. Its point lemmas
@@ -1033,8 +1036,44 @@ theorem ofSubsetMap_inv_tensorHom_comp_inv_comp_eq {X X₁ Y : TopCat.{w}} {A₁
     id_tensorHom_id]
   exact Category.id_comp _
 
+/-- The pair `(X × Y, (X ∖ S) × Y ∪ X × (Y ∖ T))`, the product of the pairs `(X, X ∖ S)` and
+`(Y, Y ∖ T)` written through the projections of `TopCat.of X ⊗ TopCat.of Y`, is the pair
+`(X × Y, X × Y ∖ S × T)`, by the identity of `X × Y`. -/
+def prodComplIso {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y] (S : Set X)
+    (T : Set Y) :
+    ofSubset (CartesianMonoidalCategory.fst (TopCat.of X) (TopCat.of Y) ⁻¹'
+        (Sᶜ : Set (TopCat.of X)) ∪
+        CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹' (Tᶜ : Set (TopCat.of Y))) ≅
+      ofSubset ((S ×ˢ T)ᶜ : Set (TopCat.of (X × Y))) :=
+  ofSubsetIso (TopCat.prodHomeomorphTensorObj X Y).symm fun _ ↦ by
+    rw [TopCat.prodHomeomorphTensorObj_symm_apply]
+    -- The projections of `TopCat.of X ⊗ TopCat.of Y` are those of `X × Y`, by definition
+    -- (`TopCat.fst_apply`, `TopCat.snd_apply`), which `rw` does not see through the coercion.
+    exact ⟨fun hp hST ↦ hp.elim (· hST.1) (· hST.2), fun hp ↦ (not_and_or.1 hp).imp id id⟩
+
+/-- The isomorphism `TopPair.prodComplIso` is the map of pairs of `TopCat.tensorObjIsoProd X Y`. -/
+theorem prodComplIso_hom {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y] (S : Set X)
+    (T : Set Y) :
+    (prodComplIso S T).hom =
+      ofSubsetMap _ (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod S T) := by
+  refine hom_ext_of_fst _ ?_
+  rw [prodComplIso, ofSubsetIso_hom_fst, ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
+    TopCat.isoOfHomeo_hom]
+
+/-- The inverse of the isomorphism `TopPair.prodComplIso` is the map of pairs of the inverse of
+`TopCat.tensorObjIsoProd X Y`. -/
+theorem prodComplIso_inv {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y] (S : Set X)
+    (T : Set Y) :
+    (prodComplIso S T).inv =
+      ofSubsetMap _ (TopCat.mapsTo_compl_prod_preimage_fst_compl_union_preimage_snd_compl S T) := by
+  refine hom_ext_of_fst _ ?_
+  rw [prodComplIso, ofSubsetIso_inv_fst, ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
+    TopCat.isoOfHomeo_inv]
+
 /-- The pair `(X × Y, (X ∖ {x}) × Y ∪ X × (Y ∖ {y}))`, the product of the pairs `(X, X ∖ {x})`
-and `(Y, Y ∖ {y})`, is the pair `(X × Y, X × Y ∖ {(x, y)})`, by the identity of `X × Y`. -/
+and `(Y, Y ∖ {y})`, is the pair `(X × Y, X × Y ∖ {(x, y)})`, by the identity of `X × Y`: the
+isomorphism `TopPair.prodComplIso` for `S = {x}` and `T = {y}`, read along
+`{x} × {y} = {(x, y)}`. -/
 def prodComplSingletonIso {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y] (x : X)
     (y : Y) :
     ofSubset (CartesianMonoidalCategory.fst (TopCat.of X) (TopCat.of Y) ⁻¹'
@@ -1042,12 +1081,8 @@ def prodComplSingletonIso {X Y : Type w} [TopologicalSpace X] [TopologicalSpace 
         CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹'
           ({y}ᶜ : Set (TopCat.of Y))) ≅
       ofSubset ({(x, y)}ᶜ : Set (TopCat.of (X × Y))) :=
-  ofSubsetIso (TopCat.prodHomeomorphTensorObj X Y).symm fun z ↦ by
-    rw [TopCat.prodHomeomorphTensorObj_symm_apply]
-    -- `(z.1, z.2)` is `z` by eta for pairs, which Tau Ceti's set equality states for `z`.
-    exact Set.ext_iff.1
-      (TopCat.preimage_fst_compl_union_preimage_snd_compl (X := TopCat.of X) (Y := TopCat.of Y) x
-        y) z
+  prodComplIso {x} {y} ≪≫ ofSubsetIso (Homeomorph.refl _) fun _ ↦ by
+    rw [Set.singleton_prod_singleton, Homeomorph.refl_apply, id]
 
 /-- The isomorphism `TopPair.prodComplSingletonIso` is the map of pairs of
 `TopCat.tensorObjIsoProd X Y`. -/
@@ -1056,8 +1091,11 @@ theorem prodComplSingletonIso_hom {X Y : Type w} [TopologicalSpace X] [Topologic
     (prodComplSingletonIso x y).hom =
       ofSubsetMap _ (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) := by
   refine hom_ext_of_fst _ ?_
-  rw [prodComplSingletonIso, ofSubsetIso_hom_fst, ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
-    TopCat.isoOfHomeo_hom]
+  rw [prodComplSingletonIso, Iso.trans_hom, Hom.fst_comp, prodComplIso_hom, ofSubsetIso_hom_fst,
+    ofSubsetMap_fst, ofSubsetMap_fst, Homeomorph.toContinuousMap_refl, TopCat.ofHom_id]
+  -- The identity is that of `TopCat.of ↥(TopCat.of (X × Y))`, which is `TopCat.of (X × Y)` only
+  -- after unfolding, so `Category.comp_id` matches it up to definitional equality.
+  exact Category.comp_id _
 
 /-- The inverse of the isomorphism `TopPair.prodComplSingletonIso` is the map of pairs of the
 inverse of `TopCat.tensorObjIsoProd X Y`. -/
@@ -1067,8 +1105,12 @@ theorem prodComplSingletonIso_inv {X Y : Type w} [TopologicalSpace X] [Topologic
       ofSubsetMap _
         (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y) := by
   refine hom_ext_of_fst _ ?_
-  rw [prodComplSingletonIso, ofSubsetIso_inv_fst, ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
-    TopCat.isoOfHomeo_inv]
+  rw [prodComplSingletonIso, Iso.trans_inv, Hom.fst_comp, prodComplIso_inv, ofSubsetIso_inv_fst,
+    ofSubsetMap_fst, ofSubsetMap_fst, Homeomorph.refl_symm, Homeomorph.toContinuousMap_refl,
+    TopCat.ofHom_id]
+  -- As in `TopPair.prodComplSingletonIso_hom`, the identity is that of a space equal to
+  -- `TopCat.of (X × Y)` only after unfolding.
+  exact Category.id_comp _
 
 section prodOfInclusionIso
 
