@@ -95,8 +95,7 @@ def totalIsoProdRight :
   -- (`forget_obj_total`), and `totalSubset P` is the preimage of `Set.range (forget.obj P).map`
   -- (`mem_totalSubset_iff`).
   TopPair.ofSubsetProdRightIso _ _ ≪≫
-    TopPair.ofSubsetIso (B' := totalSubset P) (Homeomorph.refl _)
-      fun x ↦ (mem_totalSubset_iff x).symm
+    TopPair.ofSubsetIsoOfEq (B := totalSubset P) (Set.ext fun x ↦ (mem_totalSubset_iff x).symm)
 
 @[simp]
 theorem totalIsoProdRight_hom_fst_apply
@@ -106,7 +105,7 @@ theorem totalIsoProdRight_hom_fst_apply
       (TopCat.of (ULift.{u} circleUniversalSpace))).fst)
       (TopPair.Hom.fst (totalIsoProdRight P).hom x) x :=
   -- The composite of the two isomorphisms is applied pointwise by definition.
-  (TopPair.ofSubsetIso_hom_fst_apply (Homeomorph.refl _) _ _).trans
+  (TopPair.ofSubsetIsoOfEq_hom_fst_apply _ _).trans
     (TopPair.ofSubsetProdRightIso_hom_fst_apply _ _ x)
 
 @[simp]
@@ -114,7 +113,7 @@ theorem totalIsoProdRight_inv_fst_apply (x : (forget.obj (total.obj P)).fst) :
     Eq (α := (forget.obj (total.obj P)).fst) (TopPair.Hom.fst (totalIsoProdRight P).inv x) x :=
   -- As in `totalIsoProdRight_hom_fst_apply`.
   (TopPair.ofSubsetProdRightIso_inv_fst_apply _ _ _).trans
-    (TopPair.ofSubsetIso_inv_fst_apply (Homeomorph.refl _) _ x)
+    (TopPair.ofSubsetIsoOfEq_inv_fst_apply _ x)
 
 /-- `totalIsoProdRight_hom_fst_apply` for `x` typed as a point of the target, such as the right
 side of `totalIsoProdRight_inv_fst_apply`: with it, `simp` proves that `hom` undoes `inv` on

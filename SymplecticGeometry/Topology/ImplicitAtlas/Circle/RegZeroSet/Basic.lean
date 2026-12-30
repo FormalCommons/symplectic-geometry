@@ -29,7 +29,9 @@ The action of a single `z` is a map of thickenings of `𝒜` to itself over `z �
 (`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Defs`). The homeomorphism by which
 `z` acts on each of the four pieces below is the map that this map of thickenings induces on it
 (`regLocusMap_toThickeningMap`, `regZeroSetMap_toThickeningMap`,
-`regLocusSliceMap_toThickeningMap`, `regZeroSetSliceMap_toThickeningMap`). The equivariance,
+`regLocusSliceMap_toThickeningMap`, `regZeroSetSliceMap_toThickeningMap`). Over `X`, the map of
+`Z_I` sends a point over `p` to one over `z • p`
+(`regZeroSetToBase_toThickeningMap_regZeroSetMap`). The equivariance,
 footprint and inclusion squares of these homeomorphisms are those of
 `TauCeti.ImplicitAtlas.Core.ThickeningMap` for `toThickeningMap z`, read through these four
 equalities, and are not restated here. The maps of thickenings of `z` are local homeomorphisms
@@ -253,6 +255,32 @@ theorem regZeroSetSliceMap_toThickeningMap {I J : Finset A} (h : I ⊆ J) (z : C
   ext x : 2
   simp only [Core.ThickeningMap.coe_regZeroSetSliceMap_apply, regZeroSetMap_toThickeningMap,
     Homeomorph.coe_toContinuousMap, coe_regZeroSetSliceCircleAct_apply]
+
+end
+
+/-! The map `Z_I → X` is a morphism of `TopCat`, which asks `X` to live in the universe of the
+thickenings. -/
+
+section
+
+universe w
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} [MulAction Circle X]
+  [ContinuousSMul Circle X] (𝒮 : CircleEquivariantAtlas 𝒜)
+
+/-- The map `Z_I → Z_I` of the map of thickenings of `z` sends a point over `p ∈ X` to a point
+over `z • p`. -/
+theorem regZeroSetToBase_toThickeningMap_regZeroSetMap (z : Circle) (I : Finset A)
+    (x : 𝒜.regZeroSet I) :
+    𝒜.regZeroSetToBase I ((𝒮.toThickeningMap z).regZeroSetMap I x) =
+      z • 𝒜.regZeroSetToBase I x :=
+  (𝒮.toThickeningMap z).regZeroSetToBase_regZeroSetMap I x
 
 end
 

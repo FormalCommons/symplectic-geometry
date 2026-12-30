@@ -238,7 +238,7 @@ def closedStratumAlongColumnZeroIso (h : TauCeti.IsCellLike σ dim) {A : Set (σ
     stratumChainsAlongIsoOfForallLE (σ := (Iic t).restrictPreimage σ) K (t := ⟨t, le_rfl⟩)
       (fun x ↦ x.property) (L.line t) ≪≫
     ((TopPair.singularChainComplexFunctor C).obj (L.line t)).mapIso
-      (TopPair.ofSubsetIso (Homeomorph.refl _) fun x ↦ by rw [hKA]; exact Iff.rfl)
+      (TopPair.ofSubsetIsoOfEq (congrArg compl hKA))
 
 variable {K} in
 /-- The isomorphism `closedStratumAlongColumnZeroIso` is the projection to the summand of `t`,
@@ -259,7 +259,7 @@ theorem closedStratumAlongColumnZeroIso_hom (h : TauCeti.IsCellLike σ dim)
       (fun x ↦ x.property), Functor.mapIso_hom, ← Functor.map_comp]
   congr 2
   refine TopPair.eq_inclusionToCompl _ _ ?_
-  rw [TopPair.Hom.fst_comp, TopCat.restrictPreimagePairMap_fst, TopPair.ofSubsetIso_hom_fst]
+  rw [TopPair.Hom.fst_comp, TopCat.restrictPreimagePairMap_fst, TopPair.ofSubsetIsoOfEq_hom_fst]
   exact TopCat.ext fun _ ↦ rfl
 
 variable {K} in

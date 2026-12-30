@@ -266,14 +266,14 @@ theorem IsSaturated.homologyIso_hom_naturality (f : C(X, X'))
       (hY.homologyIso X R n).hom ≫
         HomologicalComplex.homologyMap ((circleChains R).map (ofSpaceHom (TopCat.ofHom f) hf))
           (-((n : ℤ) + 1)) := by
-  -- The quotient maps to relative homology commute with the maps of Borel constructions
-  -- (`circleBorel.singularChainsHomologyπ_naturality`), and `circleChains.homologyIso` is natural.
+  -- The identifications with relative homology commute with the maps of Borel constructions
+  -- (`circleBorel.singularChainsHomologyIsoOfIsEmpty_hom_naturality`), and
+  -- `circleChains.homologyIso` is natural.
   have hH := (circleChains.homologyIso R n).inv.naturality (ofSpaceHom (TopCat.ofHom f) hf)
   simp only [Functor.comp_map, TopPair.singularHomologyFunctor_map,
     HomologicalComplex.homologyFunctor_map, Category.assoc] at hH
   rw [homologyIso_hom, homologyIso_hom, hY.homologyIsoBorel_hom_naturality_assoc,
-    singularChainsHomologyIsoOfIsEmpty_hom, singularChainsHomologyIsoOfIsEmpty_hom,
-    singularChainsHomologyπ_naturality_assoc]
+    singularChainsHomologyIsoOfIsEmpty_hom_naturality_assoc]
   simp [← hH]
 
 end SymplecticGeometry.CircleMFSet
