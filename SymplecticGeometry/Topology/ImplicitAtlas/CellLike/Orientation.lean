@@ -283,6 +283,11 @@ def restrictLine (t : Iic s) : ModuleCat.{u} ℤ :=
   -- so that the pure tensors `x ⊗ₜ f` are elements of `o.restrictLine s t` in other files too.
   @ModuleCat.of ℤ _ (o.line t ⊗[ℤ] Module.Dual ℤ (o.line s)) _ TensorProduct.instModule
 
+theorem restrictLine_def (t : Iic s) :
+    o.restrictLine s t =
+      @ModuleCat.of ℤ _ (o.line t ⊗[ℤ] Module.Dual ℤ (o.line s)) _ TensorProduct.instModule :=
+  (rfl)
+
 /-- The lines of the restricted orientation data are invertible, by Mathlib's instance for the
 tensor product of invertible modules, the dual of an invertible module being invertible. -/
 instance (t : Iic s) : Module.Invertible ℤ (o.restrictLine s t) :=

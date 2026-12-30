@@ -86,7 +86,8 @@ variable {R : Type*} [CommRing R] (A : Type u) [CommRing A] [Algebra R A] {M N P
 isomorphism `ModuleCat.of A (A ⊗[R] M) ⊗ ModuleCat.of A (A ⊗[R] N) ≅ ModuleCat.of A (A ⊗[R] P)`
 out of the monoidal product of `ModuleCat A`: the inverse of the distributivity of base change
 over tensor products (`TensorProduct.AlgebraTensorModule.distribBaseChange`), then
-`e.baseChange R A`. It sends `(a ⊗ m) ⊗ (b ⊗ n)` to `(a * b) ⊗ e (m ⊗ n)`
+`e.baseChange R A`; the first step is the `μIso` of Mathlib's monoidal structure on
+`ModuleCat.extendScalars`. It sends `(a ⊗ m) ⊗ (b ⊗ n)` to `(a * b) ⊗ e (m ⊗ n)`
 (`baseChangeModuleIsoOfTensor_hom_tmul`). -/
 def baseChangeModuleIsoOfTensor (e : M ⊗[R] N ≃ₗ[R] P) :
     ModuleCat.of A (A ⊗[R] M) ⊗ ModuleCat.of A (A ⊗[R] N) ≅ ModuleCat.of A (A ⊗[R] P) :=
