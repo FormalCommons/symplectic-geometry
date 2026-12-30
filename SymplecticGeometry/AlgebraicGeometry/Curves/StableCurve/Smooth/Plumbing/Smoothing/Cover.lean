@@ -32,8 +32,10 @@ and `w` the target of a branch `e` with `τ e.1 ≠ 0`, if `z` has coordinates `
 the core, `r e.1 * ‖a‖ ≤ ‖τ e.1‖ * ‖b‖`, that point has coordinates `![a', b']` at the reverse of
 `e` outside the open disc of radius `r e.1`, `r e.1 * ‖b'‖ ≤ ‖a'‖`, and, when the radii fit the
 necks (`TreeCurve.NeckDiscs`), outside the core there, `‖τ e.1‖ * ‖b'‖ < r e.1 * ‖a'‖`
-(`TreeCurve.NeckDiscs.mul_norm_le_and_norm_mul_lt_of_mul_norm_le`). By
-`adjugate_mulVec_branchMatrix_mulVec`, `![a, b]` is a nonzero multiple of `![τ e.1 * b', a']`.
+(`TreeCurve.NeckDiscs.mul_norm_le_and_norm_mul_lt_of_mul_norm_le`), from
+`TreeCurve.NeckDiscs.le_norm_of_branchMatrix_mulVec` and
+`TreeCurve.NeckDiscs.norm_mul_lt_of_le`. By `adjugate_mulVec_branchMatrix_mulVec`, `![a, b]` is a
+nonzero multiple of `![τ e.1 * b', a']`.
 On the boundary circle of the core, `r e.1 * ‖a‖ = ‖τ e.1‖ * ‖b‖`, the point lands on the circle
 `r e.1 * ‖b'‖ = ‖a'‖`, so the first bound cannot be made strict.
 
@@ -78,11 +80,8 @@ theorem smoothingMoebius_tgt_smul (hZ : ∀ e, (Z e).det ≠ 0) {e : (serreGraph
         OnePoint.ofHomogeneous (C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z) := by
   have hc : C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).src e) =
       C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).tgt e) := by
-    obtain ⟨f, _ | _⟩ := e
-    · rw [serreGraph_src_false, serreGraph_tgt_false]
-      exact FlagPairData.contractClass_fst_eq_snd he
-    · rw [serreGraph_src_true, serreGraph_tgt_true]
-      exact (FlagPairData.contractClass_fst_eq_snd he).symm
+    rw [FlagPairData.contractClass_def, FlagPairData.contractClass_def]
+    exact SerreGraph.collapseVertex_src_eq_tgt _ (e := e) he
   have hv : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z ≠ 0 := fun h0 ↦
     OnePoint.toHomogeneous_ne_zero z
       (Matrix.eq_zero_of_mulVec_eq_zero (C.det_branchMatrix_ne_zero he (hZ _) (hZ _)) h0)
@@ -142,27 +141,14 @@ theorem NeckDiscs.mul_norm_le_and_norm_mul_lt_of_mul_norm_le {r : C.Flag → ℝ
         (C.det_branchMatrix_ne_zero he (hr.det_ne_zero _) (hr.det_ne_zero _)) h0)
   obtain ⟨c, hc, hcz⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hv
   rw [hM] at hcz
-  have hw : (Z ((serreGraph C.data).rev e)).adjugate *ᵥ v ≠ 0 :=
-    Matrix.adjugate_mulVec_ne_zero (hr.det_ne_zero _) (OnePoint.toHomogeneous_ne_zero z')
-  rw [hcz, Matrix.mulVec_smul, adjugate_mulVec_branchMatrix_mulVec] at hz
-  simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
-    norm_mul] at hz
-  set a' := ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ v) 0
-  set b' := ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ v) 1
-  have hk : 0 < ‖c‖ * ‖(Z e).det‖ * ‖τ e.1‖ :=
-    mul_pos (mul_pos (norm_pos_iff.2 hc) (norm_pos_iff.2 (hr.det_ne_zero e))) (norm_pos_iff.2 he)
-  have hle : r e.1 * ‖b'‖ ≤ ‖a'‖ :=
-    le_of_mul_le_mul_left (by linarith [hz]) hk
-  have ha : a' ≠ 0 := fun h0 ↦ by
-    rw [h0, norm_zero] at hle
-    have hb : b' = 0 := norm_le_zero_iff.1
-      (nonpos_of_mul_nonpos_right hle (hr.pos e.1))
-    exact hw (funext fun i ↦ by fin_cases i <;> assumption)
-  refine ⟨hle, ?_⟩
-  have hpos := hr.pos e.1
-  have ha' := norm_pos_iff.2 ha
-  nlinarith [hr.norm_lt_sq e.1, mul_le_mul_of_nonneg_left hle (norm_nonneg (τ e.1)),
-    norm_nonneg b']
+  rw [hcz, Matrix.mulVec_smul, Pi.smul_apply, Pi.smul_apply, norm_smul, norm_smul,
+    mul_left_comm, mul_left_comm ‖τ e.1‖] at hz
+  have hle := hr.le_norm_of_branchMatrix_mulVec he (le_of_mul_le_mul_left hz (norm_pos_iff.2 hc))
+  refine ⟨hle, hr.norm_mul_lt_of_le e.1 hle fun h0 ↦ ?_⟩
+  rw [h0, norm_zero] at hle
+  have hb := norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right hle (hr.pos e.1))
+  exact Matrix.adjugate_mulVec_ne_zero (hr.det_ne_zero _) (OnePoint.toHomogeneous_ne_zero z')
+    (funext (Fin.forall_fin_two.2 ⟨h0, hb⟩))
 
 end TreeCurve
 
