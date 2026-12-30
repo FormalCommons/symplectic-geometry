@@ -185,7 +185,7 @@ private theorem exists_levels_of_join {T : BubbleLevelTree 0} {u : T.ι → OneP
     Subtype.ext (Subtype.mk.inj (C.ιT.injective ((ιS _).injective h)))⟩
   have hιT (c : D) : U (ιT c) = u c :=
     ((hfull ⟨none, c.property.2⟩).sphere_eq _).trans (C.sphere_ιT _)
-  -- A level of `T` that is lost is its root, and `L.w₀` is then constant.
+  -- A level of `T` that is lost is its root.
   have hD (c : T.ι) (hc : c ∉ D) : c = T.root ∧ (c ∉ C.D ∨ none ∉ A) := by
     by_cases hcD : c ∈ C.D
     · have hA : none ∉ A := fun h ↦ hc ⟨hcD, h⟩
