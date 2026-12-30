@@ -32,6 +32,11 @@ identification is natural
   `TopPair.singularHomologyMapCoefficientsIso` in the functor
   (`TopPair.app_singularHomology_comp_singularHomologyMapCoefficientsIso_hom`).
 
+For `M = k` the identification is the right unitor (`TopPair.singularHomologyTensorIso_unit_hom`);
+with the naturality in the module, this gives it on elements: it sends `x ⊗ m` to the image of `x`
+under the change of coefficients along `k → M`, `1 ↦ m`
+(`TopPair.singularHomologyTensorIso_hom_tmul`).
+
 The same holds for the local homology `TauCeti.localHomology` along a set `S`, the homology of the
 pair `(X, X ∖ S)` (`TauCeti.localHomologyTensorIso`), compatibly with the maps
 `TauCeti.localHomologyMap` induced by continuous maps, with the restrictions
@@ -143,6 +148,32 @@ lemma singularHomologyTensorIso_hom_naturality_right {M' : ModuleCat.{u} k} [Mod
     ← singularHomologyCoefficientMap_comp, ← singularHomologyCoefficientMap_comp,
     leftUnitor_naturality]
 
+/-- For the coefficients `k` themselves, the identification `Hₙ(P; k) ⊗ k ≅ Hₙ(P; k)` is the right
+unitor. -/
+lemma singularHomologyTensorIso_unit_hom (n : ℕ) :
+    (P.singularHomologyTensorIso (𝟙_ (ModuleCat.{u} k)) n).hom = (ρ_ _).hom := by
+  have := app_singularHomology_comp_singularHomologyMapCoefficientsIso_hom (𝟙_ (ModuleCat.{u} k))
+    P (F := tensorRight (𝟙_ _)) (G := 𝟭 _) (rightUnitorNatIso _).hom n
+  rw [singularHomologyMapCoefficientsIso_id_hom, Category.comp_id, rightUnitorNatIso_hom_app,
+    rightUnitorNatIso_hom_app] at this
+  rw [singularHomologyTensorIso_hom, unitors_equal, this]
+
+/-- The identification `Hₙ(P; k) ⊗ M ≅ Hₙ(P; M)` on elements: it sends `x ⊗ m` to the image of
+`x` under the change of coefficients along the linear map `k → M`, `1 ↦ m`. -/
+lemma singularHomologyTensorIso_hom_tmul (n : ℕ)
+    (x : ↑(P.singularHomology (𝟙_ (ModuleCat.{u} k)) n)) (m : M) :
+    (P.singularHomologyTensorIso M n).hom (x ⊗ₜ m) =
+      (P.singularHomologyCoefficientMap (ModuleCat.ofHom (LinearMap.toSpanSingleton k M m)) n).hom
+        x := by
+  have := congr($(singularHomologyTensorIso_hom_naturality_right P (M := 𝟙_ (ModuleCat.{u} k))
+    (M' := M) (ModuleCat.ofHom (LinearMap.toSpanSingleton k M m)) n).hom (x ⊗ₜ (1 : k)))
+  rw [singularHomologyTensorIso_unit_hom] at this
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply,
+    ModuleCat.MonoidalCategory.rightUnitor_hom_apply, one_smul, ModuleCat.hom_ofHom] at this
+  convert this using 3
+  -- the element `1` of `𝟙_ (ModuleCat k)` is that of `k`
+  exact (LinearMap.toSpanSingleton_apply_one k M m).symm
+
 end TopPair
 
 namespace TauCeti
@@ -161,6 +192,23 @@ lemma localHomologyTensorIso_def (S : Set X) (n : ℕ) :
     localHomologyTensorIso M S n =
       (TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).singularHomologyTensorIso M n :=
   (rfl)
+
+/-- For the coefficients `k` themselves, the identification `Hₙ(X, X ∖ S; k) ⊗ k ≅ Hₙ(X, X ∖ S; k)`
+is the right unitor. -/
+lemma localHomologyTensorIso_unit_hom (S : Set X) (n : ℕ) :
+    (localHomologyTensorIso (𝟙_ (ModuleCat.{u} k)) S n).hom = (ρ_ _).hom := by
+  rw [localHomologyTensorIso_def]
+  exact TopPair.singularHomologyTensorIso_unit_hom _ n
+
+/-- The identification `Hₙ(X, X ∖ S; k) ⊗ M ≅ Hₙ(X, X ∖ S; M)` on elements: it sends `x ⊗ m` to
+the image of `x` under the change of coefficients along the linear map `k → M`, `1 ↦ m`. -/
+lemma localHomologyTensorIso_hom_tmul (S : Set X) (n : ℕ)
+    (x : ↑(localHomology (𝟙_ (ModuleCat.{u} k)) S n)) (m : M) :
+    (localHomologyTensorIso M S n).hom (x ⊗ₜ m) =
+      ((TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).singularHomologyCoefficientMap
+        (ModuleCat.ofHom (LinearMap.toSpanSingleton k M m)) n).hom x := by
+  rw [localHomologyTensorIso_def]
+  exact TopPair.singularHomologyTensorIso_hom_tmul _ M n x m
 
 /-- The identification `Hₙ(X, X ∖ S; k) ⊗ M ≅ Hₙ(X, X ∖ S; M)` commutes with the maps of local
 homology induced by a continuous map `j : X → Y` with `j ⁻¹' T ⊆ S`. -/

@@ -28,7 +28,8 @@ compatible with the long exact sequence of the pair.
   topological pairs.
 * `TopPair.app_singularHomology_comp_singularHomologyMapCoefficientsIso_hom`: it is natural in
   the functor `F`, a natural transformation `τ : F ⟶ G` corresponding to the change of
-  coefficients along `τ R`.
+  coefficients along `τ R`. For the identity functor it is the identity
+  (`TopPair.singularHomologyMapCoefficientsIso_id_hom`).
 * `TopPair.map_singularHomologyπ_comp_singularHomologyMapCoefficientsIso_hom`: it is compatible
   with the quotient map `TopPair.singularHomologyπ` from the homology of the ambient space, through
   `singularHomologyFunctorObjCompIso`.
@@ -96,6 +97,13 @@ lemma app_singularHomology_comp_singularHomologyMapCoefficientsIso_hom {G : C �
       (P.singularHomologyMapCoefficientsIso F R n).hom ≫
         P.singularHomologyCoefficientMap (τ.app R) n :=
   SSetPair.app_homology_comp_homologyMapCoefficientsIso_hom R τ (toSSetPair.obj P) n
+
+omit [F.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] [F.PreservesHomology] in
+/-- For the identity functor, the identification `𝟭 (Hₙ(P; R)) ≅ Hₙ(P; R)` is the identity. -/
+@[simp]
+lemma singularHomologyMapCoefficientsIso_id_hom (n : ℕ) :
+    (P.singularHomologyMapCoefficientsIso (𝟭 C) R n).hom = 𝟙 _ :=
+  SSetPair.homologyMapCoefficientsIso_id_hom R _ n
 
 /-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` as an isomorphism of functors on topological
 pairs. -/

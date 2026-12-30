@@ -32,7 +32,9 @@ augmentation for `F R` to `F` applied to the augmentation for `R`
 
 Mathlib's identification `F (C(X; R)) ≅ C(X; F R)` is natural in the functor `F`: a natural
 transformation `τ : F ⟶ G` corresponds to the chain map induced by the coefficient morphism
-`τ R` (`SSet.app_chainComplex_comp_chainComplexFunctorObjCompMapIso_hom_app`).
+`τ R` (`SSet.app_chainComplex_comp_chainComplexFunctorObjCompMapIso_hom_app`). For the identity
+functor both identifications are the canonical ones
+(`SSet.chainComplexFunctorObjCompMapIso_id_hom_app`, `SSet.homologyMapCoefficientsIso_id_hom`).
 
 ## References
 
@@ -144,6 +146,35 @@ lemma app_chainComplex_comp_chainComplexFunctorObjCompMapIso_hom_app :
   simp
 
 end NatTrans
+
+section Id
+
+variable (X)
+
+omit [CategoryWithHomology C] in
+/-- For the identity functor, the identification `𝟭 (C(X; R)) ≅ C(X; R)` is the canonical one,
+`CategoryTheory.Functor.mapHomologicalComplexIdIso`. -/
+lemma chainComplexFunctorObjCompMapIso_id_hom_app :
+    (chainComplexFunctorObjCompMapIso (𝟭 C) R).hom.app X =
+      (Functor.mapHomologicalComplexIdIso C _).hom.app (X.chainComplex R) := by
+  ext n : 1
+  refine X.chainComplex_hom_ext fun x ↦ ?_
+  have := map_ιChainComplex_chainComplexFunctorObjCompMapIso_hom_app_f (F := 𝟭 C) (X := X)
+    (R := R) x
+  simp only [Functor.id_map] at this
+  simp [Functor.mapHomologicalComplexIdIso, this]
+
+/-- For the identity functor, the identification `𝟭 (Hₙ(X; R)) ≅ Hₙ(X; R)` is the identity. -/
+@[simp]
+lemma homologyMapCoefficientsIso_id_hom (n : ℕ) :
+    (homologyMapCoefficientsIso (𝟭 C) R X n).hom = 𝟙 _ := by
+  rw [homologyMapCoefficientsIso_hom, chainComplexFunctorObjCompMapIso_id_hom_app,
+    Functor.mapHomologicalComplexCompHomologyFunctorIso_id_inv_app,
+    ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id_app, HomologicalComplex.homologyMap_id]
+  -- the two sides differ only by `Functor.id_obj` in the objects
+  rfl
+
+end Id
 
 end SSet
 

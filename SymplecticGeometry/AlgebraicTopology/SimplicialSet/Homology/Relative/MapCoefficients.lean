@@ -37,7 +37,9 @@ simplicial sets.
 * Both identifications are natural in the functor: for a natural transformation `τ : F ⟶ G`, the
   component of `τ` corresponds to the map induced by the coefficient morphism `τ R : F R ⟶ G R`
   (`SSetPair.app_chainComplex_comp_mapChainComplexIso_hom`,
-  `SSetPair.app_homology_comp_homologyMapCoefficientsIso_hom`).
+  `SSetPair.app_homology_comp_homologyMapCoefficientsIso_hom`). For the identity functor both
+  identifications are the canonical ones (`SSetPair.mapChainComplexIso_id_hom`,
+  `SSetPair.homologyMapCoefficientsIso_id_hom`).
 
 The last statement applies
 `HomologySequence.map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap`
@@ -159,6 +161,20 @@ lemma chainComplexShortComplexMapIso_hom_τ₃ (P : SSetPair.{w}) :
     (P.chainComplexShortComplexMapIso F R).hom.τ₃ = (P.mapChainComplexIso F R).hom :=
   (rfl)
 
+/-- For the identity functor, the identification `𝟭 (C(P; R)) ≅ C(P; R)` is the canonical one,
+`CategoryTheory.Functor.mapHomologicalComplexIdIso`. -/
+lemma mapChainComplexIso_id_hom (P : SSetPair.{w}) :
+    (P.mapChainComplexIso (𝟭 C) R).hom =
+      (Functor.mapHomologicalComplexIdIso C _).hom.app (P.chainComplex R) := by
+  have : Epi (((𝟭 C).mapHomologicalComplex (ComplexShape.down ℕ)).map (P.chainComplexπ R)) :=
+    HomologicalComplex.epi_of_epi_f _ fun n ↦ by
+      rw [Functor.mapHomologicalComplex_map_f]
+      infer_instance
+  rw [← cancel_epi (((𝟭 C).mapHomologicalComplex _).map (P.chainComplexπ R)),
+    map_chainComplexπ_comp_mapChainComplexIso_hom,
+    SSet.chainComplexFunctorObjCompMapIso_id_hom_app]
+  exact ((Functor.mapHomologicalComplexIdIso C _).hom.naturality (P.chainComplexπ R)).symm
+
 end Chains
 
 section Homology
@@ -220,6 +236,16 @@ lemma app_homology_comp_homologyMapCoefficientsIso_hom {G : C ⥤ D} [G.Additive
     NatTrans.app_homology_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_assoc,
     Category.assoc, ← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
     app_chainComplex_comp_mapChainComplexIso_hom]
+
+/-- For the identity functor, the identification `𝟭 (Hₙ(P; R)) ≅ Hₙ(P; R)` is the identity. -/
+@[simp]
+lemma homologyMapCoefficientsIso_id_hom (P : SSetPair.{w}) (n : ℕ) :
+    (P.homologyMapCoefficientsIso (𝟭 C) R n).hom = 𝟙 _ := by
+  rw [homologyMapCoefficientsIso_hom, mapChainComplexIso_id_hom,
+    Functor.mapHomologicalComplexCompHomologyFunctorIso_id_inv_app,
+    ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id_app, HomologicalComplex.homologyMap_id]
+  -- the two sides differ only by `Functor.id_obj` in the objects
+  rfl
 
 /-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` as an isomorphism of functors on pairs of
 simplicial sets. -/
