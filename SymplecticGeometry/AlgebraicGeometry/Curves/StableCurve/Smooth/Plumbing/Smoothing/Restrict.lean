@@ -410,8 +410,8 @@ def smoothingRestrictIso :
 
 /-- **The isomorphism on each class.** `TreeCurve.smoothingRestrictIso` sends the point `z` of the
 class of a component `u` of `S` in the smoothing of the restriction to the point of the class of
-`u` in the smoothing of `C`, at the image of `z` under the change of coordinate
-`TreeCurve.smoothingRestrictMoebius` of the class. -/
+`u` in the smoothing of `C` (read there by `TreeCurve.restrictIncl`), at the image of `z` under
+the change of coordinate `TreeCurve.smoothingRestrictMoebius` of the class. -/
 theorem restrictIncl_smoothingRestrictIso_mk (u : S) (z : OnePoint ℂ) :
     (C.smoothing τ h hy).restrictIncl _ (smoothingRestrictIso hS hne h hy hN hinl hinr hy₀ m' hm'
         ⟨((C.restrict S hS hne m).smoothingComponentEquiv _ _ _).symm
