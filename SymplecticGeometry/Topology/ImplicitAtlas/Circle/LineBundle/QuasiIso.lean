@@ -36,7 +36,11 @@ complement of the zero section both induce quasi-isomorphisms of singular chains
   quasi-isomorphism of absolute singular chains with coefficients in any module
   (`SymplecticGeometry.circleBorel.quasiIso_chainComplexMap_sphereBundleComplIncl`), since the
   homeomorphism does and, for any vector bundle with a continuous fibre norm, so does Tau Ceti's
-  inclusion (`TauCeti.quasiIso_chainComplexMap_sphereBundleInclusion`).
+  inclusion (`TauCeti.quasiIso_chainComplexMap_sphereBundleInclusion`). When the subspace of `P`
+  is empty, the inclusion of $E(Y)$ as the unit circle bundle, followed by the map into the Thom
+  pair, factors through `sphereBundleComplIncl P`, so it induces the zero map of relative singular
+  chains (`circleBorel.singularChainComplexMap_sphereBundleIncl_comp_lineBundlePairToThomPair`,
+  by Tau Ceti's `TopPair.singularChainComplexMap_eq_zero_of_fac`).
 
 ## Main definitions
 
@@ -174,6 +178,19 @@ theorem quasiIso_chainComplexMap_sphereBundleComplIncl {A : Type*} [Ring A]
       (sphereBundleHomeomorph P)).isIso_hom
   simp only [sphereBundleComplIncl_def, SSet.chainComplexMap, Functor.map_comp]
   infer_instance
+
+/-- **The inclusion of the unit circle bundle vanishes in the relative chains of the Thom pair**:
+when the subspace of `P` is empty, the inclusion of $E(Y)$ as the unit circle bundle, followed by
+the map into the Thom pair, lands in the complement of the zero section, so it induces the zero map
+of relative singular chains. -/
+theorem singularChainComplexMap_sphereBundleIncl_comp_lineBundlePairToThomPair
+    [IsEmpty (CirclePair.forget.obj P).snd] {C : Type*} [Category C] [HasCoproducts.{u} C]
+    [Preadditive C] (M : C) :
+    TopPair.singularChainComplexMap (sphereBundleIncl.app P ≫ lineBundlePairToThomPair P) M =
+      0 :=
+  TopPair.singularChainComplexMap_eq_zero_of_fac _ M (sphereBundleComplIncl P) <| by
+    rw [TopPair.Hom.fst_comp, sphereBundleIncl_app_fst, lineBundlePairToThomPair_fst]
+    exact (sphereBundleComplIncl_comp_map P).trans (Category.comp_id _).symm
 
 end SphereBundle
 

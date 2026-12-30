@@ -46,8 +46,12 @@ dropping the first terms of the subsequence (`IsLevelsAndNecks.add`).
 * `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice`: the data that the main theorem
   returns, as named fields: the subsequence, the tree `R` with the trees of `s` hung on the levels
   of `T`, its embeddings, and the trees of rescaled differences on the levels and in the necks.
+* `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.splicedTree`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.splicedSphere`: the tree that puts given
+  trees `N a` into the necks of such a datum, and its spheres. Its root is the image of the root
+  of `T` when no `n a` is that root (`HangAndSplice.splicedTree_root`).
 * `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.IsSplice`: the properties, as named
-  fields, of the tree that puts given trees `N a` into the necks of such a datum.
+  fields, of that tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.neckLeaves`: the leaves of a neck tree
   of such a datum, indexed by the points that fall into that neck, with which it is a tree of
   rescaled differences (`HangAndSplice.isRescalingTree_neckLeaves`).
@@ -145,8 +149,8 @@ the point of `a`. The structure gathers:
   centre (`none`) and the `a` with `ιT (n a) = r`; for `r = ιT (n a)` it is a tree of rescaled
   differences along `φ` of `p (n a)` and of the points `z a'` of these `a'`.
 
-What the tree `R.spliceAllNeckTrees (ιT ∘ n) hleaf N` satisfies, for trees `N a` put into the
-necks at the leaves of `a`, is `HangAndSplice.IsSplice`. -/
+What the tree `R.spliceAllNeckTrees (ιT ∘ n) hleaf N` (`HangAndSplice.splicedTree`) satisfies,
+for trees `N a` put into the necks at the leaves of `a`, is `HangAndSplice.IsSplice`. -/
 structure HangAndSplice {s t : Type} (T : BubbleLevelTree w₀) (u : T.ι → OnePoint ℂ → M)
     (l : s → T.ι) (y : s → ℕ → ℝ × ℝ) (q : s → ℝ × ℝ) (S : s → BubbleLevelTree 0)
     (V : ∀ b, (S b).ι → OnePoint ℂ → M) (n : t → T.ι) (p : T.ι → ℕ → ℝ × ℝ)
@@ -244,11 +248,67 @@ theorem isRescalingTree_neckLeaves (C : T.HangAndSplice u l y q S V n p z) (a : 
 
 variable [Fintype t]
 
-/-- **The tree with trees `N a` put into the necks of a hang-and-splice datum.** For trees `N a`
-with spheres `W a`, the tree `C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N` puts the trees
-`C.Rn r` into the necks of `C.R` and hangs `N a` at the leaf of `a`; it carries the spheres of
-`C.R`, of the `N a`, and on the other levels of the `C.Rn r` the constant sphere at the value of
-`C.U r` at `∞`. The predicate says that this tree:
+/-- **The tree with trees `N a` put into the necks of a hang-and-splice datum**: the trees
+`C.Rn r` are spliced into the necks of `C.R` above the levels `C.ιT (n a)`, and `N a` takes the
+place of the leaf of `a`. -/
+noncomputable abbrev splicedTree (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
+    (N : t → BubbleLevelTree w₁) : BubbleLevelTree w₀ :=
+  C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N
+
+theorem splicedTree_def (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
+    (N : t → BubbleLevelTree w₁) :
+    C.splicedTree N = C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N :=
+  (rfl)
+
+/-- **The spheres of the tree `C.splicedTree N`**, for spheres `W a` on the trees `N a`: the
+spheres of `C.R` on its levels, the `W a` on the levels of the `N a`, and on the other levels of a
+neck tree `C.Rn r` the constant sphere at the value of `C.U r` at `∞`. -/
+noncomputable def splicedSphere (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
+    {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M) :
+    (C.splicedTree N).ι → OnePoint ℂ → M :=
+  replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
+
+theorem splicedSphere_def (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
+    {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M) :
+    C.splicedSphere W =
+      replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W :=
+  (rfl)
+
+/-- On a level of `C.R`, the sphere of the spliced tree is the sphere `C.U` of that level. -/
+@[simp]
+theorem splicedSphere_spliceAllNeckTreesInl (C : T.HangAndSplice u l y q S V n p z)
+    {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M) (r : C.R.ι) :
+    C.splicedSphere W (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N r) = C.U r := by
+  rw [splicedSphere_def, replaceLeavesSphere_spliceAllNeckTreesInl]
+
+/-- On a level `x` of a neck tree `C.Rn r` that is not one of its leaves, the sphere of the
+spliced tree is the constant sphere at the value of `C.U r` at `∞`. -/
+@[simp]
+theorem splicedSphere_spliceAllNeckTreesNeck (C : T.HangAndSplice u l y q S V n p z)
+    {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M)
+    (r : range (C.ιT ∘ n)) (x : (C.Rn r).ι) (hx : x ∉ range (C.en r)) :
+    C.splicedSphere W (C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N r x hx) =
+      fun _ ↦ C.U r ∞ := by
+  rw [splicedSphere_def, replaceLeavesSphere_spliceAllNeckTreesNeck]
+
+/-- On a level `k` of a tree `N a`, the sphere of the spliced tree is the sphere `W a k`. -/
+@[simp]
+theorem splicedSphere_spliceAllNeckTreesInr (C : T.HangAndSplice u l y q S V n p z)
+    {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M) (a : t)
+    (k : (N a).ι) :
+    C.splicedSphere W (C.R.spliceAllNeckTreesInr (C.ιT ∘ n) C.hleaf N a k) = W a k := by
+  rw [splicedSphere_def, replaceLeavesSphere_replaceLeavesInr]
+
+/-- **The root of the spliced tree is the image of the root of `T`** when no `n a` is the root
+of `T`: then no neck tree is put above the root of `C.R`. -/
+theorem splicedTree_root (C : T.HangAndSplice u l y q S V n p z) (hn : ∀ a, n a ≠ T.root)
+    {w₁ : ℝ × ℝ} (N : t → BubbleLevelTree w₁) :
+    (C.splicedTree N).root = C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT T.root) :=
+  C.isHangEmbedding.inl.spliceAllNeckTrees_root_of_forall_ne hn C.hleaf N
+
+/-- **The properties of the tree with trees `N a` put into the necks of a hang-and-splice
+datum.** For trees `N a` with spheres `W a`, the predicate says that the tree `C.splicedTree N`,
+with the spheres `C.splicedSphere W`:
 
 * has attached spheres (`isAttached`);
 * has at least two children at every inserted level of a neck (`two_le_natCard_neck`);
@@ -270,54 +330,36 @@ with spheres `W a`, the tree `C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N` pu
   level of some `N a` (`exists_eq`). -/
 structure IsSplice (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
     (N : t → BubbleLevelTree w₁) (W : ∀ a, (N a).ι → OnePoint ℂ → M) : Prop where
-  isAttached : (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).IsAttached
-    (replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W)
+  isAttached : (C.splicedTree N).IsAttached (C.splicedSphere W)
   two_le_natCard_neck : ∀ r k hk, 2 ≤ Nat.card {x //
-    (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).parent x =
+    (C.splicedTree N).parent x =
       Option.some (C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N r k hk)}
   two_le_natCard : (∀ b, (S b).IsStable (V b)) → (∀ a, (N a).IsStable (W a)) →
     ∀ x, (∀ a, C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT a) = x →
       (∀ z z', u a z = u a z') → 2 ≤ Nat.card {r // T.parent r = Option.some a}) →
-    (∀ z z',
-      replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞)
-          W x z =
-        replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞)
-          W x z') →
-    2 ≤ Nat.card {k // (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).parent k = Option.some x}
-  exists_sphere_eq : ∀ x : (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).ι,
-    (∃ m, replaceLeavesSphere
-        (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W x = fun _ ↦ m) ∨
-    (∃ a, replaceLeavesSphere
-        (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W x = u a) ∨
-    (∃ b j, replaceLeavesSphere
-        (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W x = V b j) ∨
-    ∃ a k, replaceLeavesSphere
-        (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W x = W a k
-  hasSameSpheres : HasSameSpheres
-    (replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W :
-      (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).ι → OnePoint ℂ → M)
+    (∀ z z', C.splicedSphere W x z = C.splicedSphere W x z') →
+    2 ≤ Nat.card {k // (C.splicedTree N).parent k = Option.some x}
+  exists_sphere_eq : ∀ x : (C.splicedTree N).ι,
+    (∃ m, C.splicedSphere W x = fun _ ↦ m) ∨ (∃ a, C.splicedSphere W x = u a) ∨
+    (∃ b j, C.splicedSphere W x = V b j) ∨ ∃ a k, C.splicedSphere W x = W a k
+  hasSameSpheres : HasSameSpheres (C.splicedSphere W)
     (Sum.elim (Sum.elim u (Sigma.uncurry V)) (Sigma.uncurry W))
   sphere_inl_ιT : ∀ a,
-    replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
-      (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT a)) = u a
+    C.splicedSphere W (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT a)) = u a
   isFullSubtreeEmbedding_S : ∀ b,
-    (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).IsFullSubtreeEmbedding
-      (replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W)
-      (S b) (V b)
+    (C.splicedTree N).IsFullSubtreeEmbedding (C.splicedSphere W) (S b) (V b)
       ((C.ιS b).trans (C.R.spliceAllNeckTreesInlEmbedding (C.ιT ∘ n) C.hleaf N))
   isFullSubtreeEmbedding_N : ∀ a,
-    (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).IsFullSubtreeEmbedding
-      (replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W)
-      (N a) (W a) (C.R.spliceAllNeckTreesInrEmbedding (C.ιT ∘ n) C.hleaf N a)
+    (C.splicedTree N).IsFullSubtreeEmbedding (C.splicedSphere W) (N a) (W a)
+      (C.R.spliceAllNeckTreesInrEmbedding (C.ιT ∘ n) C.hleaf N a)
   sphere_inl_ιP : ∀ k x,
-    replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
-      (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιP k x)) =
-        fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)
+    C.splicedSphere W (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιP k x)) =
+      fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)
   sphere_neck : ∀ a x hx,
-    replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
-      (C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N ⟨C.ιT (n a), a, rfl⟩ x hx) =
-        fun _ ↦ u (n a) ∞
-  exists_eq : ∀ X : (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).ι,
+    C.splicedSphere W
+        (C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N ⟨C.ιT (n a), a, rfl⟩ x hx) =
+      fun _ ↦ u (n a) ∞
+  exists_eq : ∀ X : (C.splicedTree N).ι,
     (∃ a, C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT a) = X) ∨
     (∃ b j, C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιS b j) = X) ∨
     (∃ k x, C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιP k x) = X) ∨
@@ -425,12 +467,16 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
         exacts [.inl ⟨m, h.trans h'⟩, .inr (.inl ⟨a, h.trans h'⟩),
           .inr (.inr (.inl ⟨b, j, h.trans h'⟩))]
       · exact .inr (.inr (.inr ⟨a, k, h⟩))
-    · dsimp only
-      rw [replaceLeavesSphere_spliceAllNeckTreesInl, H.inl.sphere_eq]
-    · dsimp only
-      rw [replaceLeavesSphere_spliceAllNeckTreesInl, (hP k).2.sphere_eq]
-    · dsimp only
-      rw [replaceLeavesSphere_spliceAllNeckTreesNeck, H.inl.sphere_eq]
+    · rw [HangAndSplice.splicedSphere_spliceAllNeckTreesInl]
+      -- the datum is a structure literal here: `dsimp only` reduces its fields `U`, `ιT`, …
+      dsimp only
+      rw [H.inl.sphere_eq]
+    · rw [HangAndSplice.splicedSphere_spliceAllNeckTreesInl]
+      dsimp only
+      rw [(hP k).2.sphere_eq]
+    · rw [HangAndSplice.splicedSphere_spliceAllNeckTreesNeck]
+      dsimp only
+      rw [H.inl.sphere_eq]
     · -- A level of the new tree is a level of `R`, of a neck tree or of an `N a`; and a level of
       -- `R` is a level of `T`, of an `S b` or a constant level of a `P k`.
       induction X using spliceAllNeckTrees_induction with
