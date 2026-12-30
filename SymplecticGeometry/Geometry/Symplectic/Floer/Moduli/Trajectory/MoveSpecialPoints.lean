@@ -186,7 +186,7 @@ theorem breakBranch_moveSpecialPoints (j : Fin (D.moveSpecialPoints x hx hfix).l
     ((D.moveSpecialPoints x hx hfix).src_breakBranch j).trans <|
       (cylinders_moveSpecialPoints hx hfix _).trans ?_
   rw [src_breakBranch]
-  exact congrArg D.cylinders (Fin.ext rfl)
+  exact congrArg D.cylinders (Fin.ext (by simp))
 
 /-- **The moved trajectory domain has the break nodes of `D`**: its node between the cylinders
 `j` and `j + 1` is the node of `D` between the cylinders of the same indices. -/
