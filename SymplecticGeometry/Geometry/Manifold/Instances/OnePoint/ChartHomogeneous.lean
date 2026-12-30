@@ -38,6 +38,8 @@ smooth on a whole open set.
 * `OnePoint.contMDiffAt_chartHomogeneous_snd`: on disjoint unions of copies of the projective
   line, and over a smaller field of scalars, they are `C^n` at each point whose second component
   is in the source of the chart at `a`.
+* `OnePoint.eventually_fst_eq_and_snd_mem_chartAt_source`: on copies of `OnePoint 𝕜`, the points
+  near `⟨v, a⟩` lie on the copy `v`, in the source of the chart at `a`.
 * `OnePoint.eventually_eq_mk_ofHomogeneous_chartHomogeneous`: on copies of `OnePoint 𝕜`, the
   points near `⟨v, a⟩` are given by these coordinates.
 -/
@@ -82,16 +84,23 @@ theorem contMDiffAt_chartHomogeneous_snd (𝕜 : Type*) {𝕜' : Type*} [Nontriv
   exact ((contMDiffOn_chartHomogeneous a).restrictScalars' 𝕜).contMDiffAt
     ((chartAt 𝕜' a).open_source.mem_nhds hz)
 
+/-- On a disjoint union of copies of `OnePoint 𝕜`, every point `z` near `⟨v, a⟩` lies on the copy
+`v`, in the source of the chart at `a`. -/
+theorem eventually_fst_eq_and_snd_mem_chartAt_source {ι : Type*} (v : ι) (a : OnePoint 𝕜) :
+    ∀ᶠ z in 𝓝 (⟨v, a⟩ : Σ _ : ι, OnePoint 𝕜), z.1 = v ∧ z.2 ∈ (chartAt 𝕜 a).source := by
+  rw [Sigma.nhds_mk, Filter.eventually_map]
+  filter_upwards [(chartAt 𝕜 a).open_source.mem_nhds (mem_chart_source 𝕜 a)] with b hb
+  exact ⟨rfl, hb⟩
+
 /-- **Points of copies of the projective line near `⟨v, a⟩`.** On a disjoint union of copies of
 `OnePoint 𝕜`, every point `z` near `⟨v, a⟩` is the point `ofHomogeneous (chartHomogeneous a z.2)`
 of the copy `v`. -/
 theorem eventually_eq_mk_ofHomogeneous_chartHomogeneous {ι : Type*} (v : ι) (a : OnePoint 𝕜) :
     ∀ᶠ z in 𝓝 (⟨v, a⟩ : Σ _ : ι, OnePoint 𝕜),
       z = ⟨v, ofHomogeneous (chartHomogeneous a z.2)⟩ := by
-  filter_upwards [(isOpenMap_sigmaMk _ (chartAt 𝕜 a).open_source).mem_nhds
-    ⟨a, mem_chart_source 𝕜 a, rfl⟩] with z hz
-  obtain ⟨b, hb, rfl⟩ := hz
-  exact congrArg _ (ofHomogeneous_chartHomogeneous hb).symm
+  filter_upwards [eventually_fst_eq_and_snd_mem_chartAt_source v a] with z ⟨h1, h2⟩
+  rw [ofHomogeneous_chartHomogeneous h2]
+  exact Sigma.ext h1 HEq.rfl
 
 end OnePoint
 

@@ -115,37 +115,15 @@ theorem genusZeroMarkCoords_point (ζ : (genusZeroChart r).BranchCoordinates b�
       fun j ↦ genusZeroSpecialVector ζ (.inr (.inr j)) :=
   funext fun _ ↦ (OnePoint.chartHomogeneous_self _).trans (genusZeroSpecialVector_inr ζ _).symm
 
-/-- Near the present marks, each point `x j` lies on the component of the mark `inr j`, in the
-source of the chart at that mark. -/
-theorem eventually_fst_eq_and_snd_mem_chartAt_genusZeroTree_point :
-    ∀ᶠ x in 𝓝 (((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr), ∀ j : Fin r,
-      (x j).1 = ((genusZeroTree b₀).marking.point (.inr j)).1 ∧
-        (x j).2 ∈ (chartAt ℂ ((genusZeroTree b₀).marking.point (.inr j)).2).source := by
-  refine eventually_all.2 fun j ↦ ?_
-  have hc : Continuous fun x : Fin r → Σ i, ((genusZeroChart r).fibre b₀).X i ↦ x j :=
-    continuous_apply j
-  have hU : {z : Σ i, ((genusZeroChart r).fibre b₀).X i |
-      z.1 = ((genusZeroTree b₀).marking.point (.inr j)).1 ∧
-        z.2 ∈ (chartAt ℂ ((genusZeroTree b₀).marking.point (.inr j)).2).source} ∈
-      𝓝 ((genusZeroTree b₀).marking.point (.inr j)) := by
-    obtain ⟨v, a⟩ := (genusZeroTree b₀).marking.point (.inr j)
-    refine (isOpen_sigma_iff.2 fun i ↦ ?_).mem_nhds ⟨rfl, mem_chart_source ℂ a⟩
-    by_cases hi : i = v
-    · subst hi
-      convert (chartAt ℂ a).open_source using 1
-      ext b
-      exact ⟨fun h ↦ h.2, fun h ↦ ⟨rfl, h⟩⟩
-    · convert isOpen_empty using 1
-      ext b
-      exact iff_of_false (fun h ↦ hi h.1) id
-  exact (hc.tendsto (((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr)).eventually_mem hU
-
 /-- **The coordinates of the marks are smooth** near the present marks, for the real models. -/
 theorem eventually_contMDiffAt_genusZeroMarkCoords :
     ∀ᶠ x in 𝓝 (((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr),
       ContMDiffAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, Fin r → Fin 2 → ℂ) ∞
         (genusZeroMarkCoords b₀) x := by
-  filter_upwards [eventually_fst_eq_and_snd_mem_chartAt_genusZeroTree_point] with x hx
+  filter_upwards [eventually_all.2 fun j ↦ (continuous_apply j).continuousAt.eventually
+    (OnePoint.eventually_fst_eq_and_snd_mem_chartAt_source (ι := (genusZeroTree b₀).V)
+      ((genusZeroTree b₀).marking.point (.inr j)).1
+      ((genusZeroTree b₀).marking.point (.inr j)).2)] with x hx
   refine contMDiffAt_pi_module_iff.2 fun j ↦ ?_
   exact ContMDiffAt.comp (g := fun z : Σ i, ((genusZeroChart r).fibre b₀).X i ↦
       chartHomogeneous ((genusZeroTree b₀).marking.point (.inr j)).2 z.2)
@@ -165,10 +143,13 @@ theorem eventually_mk_ofHomogeneous_genusZeroMarkCoords :
       (⟨((genusZeroTree b₀).marking.point (.inr j)).1,
         ofHomogeneous (genusZeroMarkCoords b₀ x j)⟩ : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ) =
           x j := by
-  filter_upwards [eventually_fst_eq_and_snd_mem_chartAt_genusZeroTree_point] with x hx j
-  obtain ⟨h1, h2⟩ := hx j
-  rw [genusZeroMarkCoords_def, OnePoint.ofHomogeneous_chartHomogeneous h2]
-  exact Sigma.ext h1.symm HEq.rfl
+  refine eventually_all.2 fun j ↦ ?_
+  filter_upwards [(continuous_apply j).continuousAt.eventually
+    (OnePoint.eventually_eq_mk_ofHomogeneous_chartHomogeneous (ι := (genusZeroTree b₀).V)
+      ((genusZeroTree b₀).marking.point (.inr j)).1
+      ((genusZeroTree b₀).marking.point (.inr j)).2)] with x hx
+  rw [genusZeroMarkCoords_def]
+  exact hx.symm
 
 /-! ### The parameters of `Smooth/Reglue/` -/
 
