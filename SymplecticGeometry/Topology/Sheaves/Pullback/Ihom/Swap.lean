@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 
 /-!
 # Swapping two twists of a sheaf past a pullback
@@ -19,7 +19,7 @@ along a continuous map `f`, by the comparison morphism
 when the twist preserves the colimits that define stalks. This file shows that the swap commutes
 with moving both twists past `f^*`. The same statement for the pushforward `f_*`,
 `TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_pushforwardSheafComposeIso_hom`, is in
-`SymplecticGeometry.Topology.Sheaves.Compose`.
+`SymplecticGeometry.Topology.Sheaves.Compose.Basic`.
 
 ## Main declarations
 
@@ -30,7 +30,10 @@ In the namespace `TopCat.Sheaf`:
   is the pullback of the swap at `F` followed by moving `Hom(x, -)` and then `Hom(y, -)` past
   `f^*`;
 * `sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app`: the same square for
-  the inverses of `pullbackSheafComposeIso`, which move the twists back inside the pullback.
+  the inverses of `pullbackSheafComposeIso`, which move the twists back inside the pullback;
+* `pullback_map_sheafCompose_map_comp_sheafComposeIhomCompIhomIso_hom_app_comp_map`: the pullback
+  of the swap, between a twisted morphism into it and one out of it, written with the swap at
+  `f^* F` and the moves of the twists past `f^*`.
 
 The first proof follows that of `TopCat.Sheaf.pullbackSheafComposeComparison_ihom_tensor_app`,
 the corresponding statement for the currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
@@ -104,6 +107,37 @@ theorem sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app
     ← pullbackSheafComposeIso_hom, ← pullbackSheafComposeIso_hom, ← Functor.map_comp_assoc,
     Iso.hom_inv_id_app]
   simp [-pullbackSheafComposeIso_hom]
+
+/-- The swap of twists, between a twisted morphism into it and a twisted morphism out of it,
+pulled back along `f`: for `g : G ⟶ Hom(x, F)` and `φ : Hom(y, F) ⟶ H`, the pullback of
+`Hom(y, g)`, the swap at `F` and `Hom(x, φ)` is the move of `Hom(y, -)` past `f^*`, then
+`Hom(y, -)` of `f^* g` followed by the move of `Hom(x, -)` past `f^*`, the swap at `f^* F`,
+`Hom(x, -)` of the move of `Hom(y, -)` back inside the pullback followed by `f^* φ`, and the move
+of `Hom(x, -)` back inside the pullback. -/
+@[reassoc]
+theorem pullback_map_sheafCompose_map_comp_sheafComposeIhomCompIhomIso_hom_app_comp_map
+    [∀ p : X, PreservesColimitsOfShape (OpenNhds p)ᵒᵖ (ihom x)]
+    [∀ q : Y, PreservesColimitsOfShape (OpenNhds q)ᵒᵖ (ihom x)]
+    [∀ p : X, PreservesColimitsOfShape (OpenNhds p)ᵒᵖ (ihom y)]
+    [∀ q : Y, PreservesColimitsOfShape (OpenNhds q)ᵒᵖ (ihom y)] {F G H : Y.Sheaf A}
+    (g : G ⟶ (sheafCompose _ (ihom x)).obj F) (φ : (sheafCompose _ (ihom y)).obj F ⟶ H) :
+    (pullback A f).map ((sheafCompose _ (ihom y)).map g ≫
+        (CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y).hom.app F ≫
+        (sheafCompose _ (ihom x)).map φ) =
+      (pullbackSheafComposeIso (ihom y) f).hom.app G ≫
+        (sheafCompose _ (ihom y)).map
+          ((pullback A f).map g ≫ (pullbackSheafComposeIso (ihom x) f).hom.app F) ≫
+        (CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y).hom.app ((pullback A f).obj F) ≫
+        (sheafCompose _ (ihom x)).map
+          ((pullbackSheafComposeIso (ihom y) f).inv.app F ≫ (pullback A f).map φ) ≫
+        (pullbackSheafComposeIso (ihom x) f).inv.app H := by
+  rw [← cancel_epi ((pullbackSheafComposeIso (ihom y) f).inv.app G), Iso.inv_hom_id_app_assoc]
+  simp only [Functor.map_comp, Category.assoc, pullbackSheafComposeIso_inv_naturality_assoc]
+  rw [← pullbackSheafComposeIso_inv_naturality,
+    sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app_assoc,
+    ← Functor.map_comp_assoc (sheafCompose _ (ihom y))
+      ((pullbackSheafComposeIso (ihom x) f).hom.app F),
+    Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
 
 end Pullback
 

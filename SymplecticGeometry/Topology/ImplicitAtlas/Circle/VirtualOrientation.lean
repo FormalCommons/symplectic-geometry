@@ -662,10 +662,8 @@ theorem isLocallyCircleOrientable_of_germ_ne_zero [IsDomain k] (h : 𝒜.IsLocal
     -- `𝔬_X` is locally constant with value `k`, so its stalk at `p` is isomorphic to `k`; an
     -- element that fixes `p` fixes the nonzero germ of `s` at `p`, and over a domain an
     -- endomorphism of `k` that fixes a nonzero element is the identity
-    obtain ⟨U, hpU, u, hu⟩ := (Sheaf.isLocallyConstantIn_iff_forall_exists_bijective_smul_germ _).1
-      (h.virtualOrientationSheaf_isLocallyConstant k) p
-    exact Iso.ext <| ModuleCat.hom_ext <| LinearMap.eq_id_of_apply_eq_self _
-      (LinearEquiv.ofBijective (LinearMap.toSpanSingleton k _ _) (hu p hpU)).symm (hs p)
+    obtain ⟨e⟩ := (h.virtualOrientationSheaf_isLocallyConstant k).nonempty_stalk_linearEquiv p
+    exact Iso.ext <| ModuleCat.hom_ext <| LinearMap.eq_id_of_apply_eq_self _ e (hs p)
       (𝒮.orientationStalkAction_hom_germ_top k h hz s)⟩
 
 end SymplecticGeometry.CircleEquivariantAtlas
