@@ -586,7 +586,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
   have hχ' : Tendsto χ atTop atTop := hχ.tendsto_atTop
   -- 4. Along `χ`: the tree `S a` of each limit `L a` alone, and the trees at the points of the
   -- levels, into which the trees of the components are merged.
-  obtain ⟨S, u, hSu, H⟩ := HR (η := η') (fun j ↦ (hη'θ j).1) hχ
+  obtain ⟨S, u, hSu, _, -, H⟩ := HR (η := η') (fun j ↦ (hη'θ j).1) hχ
     T (fun j z hz ↦ (hT j z hz).toIsBalancedStableAttached) hp
     hlev (g := fun ν a ↦ g (χ ν) a)
     (fun ν a ↦ hg (χ ν) a) (fun a ↦ (L a).compStrictMono hχ)
