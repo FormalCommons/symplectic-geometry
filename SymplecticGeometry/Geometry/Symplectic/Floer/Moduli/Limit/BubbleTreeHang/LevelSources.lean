@@ -59,19 +59,18 @@ variable {s t : Type} {T : BubbleLevelTree w₀} {u : T.ι → OnePoint ℂ → 
 
 /-- **Where the levels of the spliced tree come from.** For a hang-and-splice datum `C` and trees
 `N a` put into its necks (`IsSplice`), the account (`LevelSources`) of the levels of
-`C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N` along `C.φ`: every level of `T`, sent to the image of
-its image in `C.R`; the trees `S b` and `N a`, by their embeddings in the spliced tree; the trees
-`C.P k` of rescaled differences at the levels `k.1`; and the neck trees above the levels
-`C.ιT (n a)`, at the parents `m a` of the levels `n a`. The points of a tree at a level `c` of `T`
-are points `y b` with `l b = c`, points `z a` with `m a = c`, and centres `p c'` of children `c'`
-of `c`. The hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
+`C.splicedTree N` along `C.φ`: every level of `T`, sent to the image of its image in `C.R`; the
+trees `S b` and `N a`, by their embeddings in the spliced tree; the trees `C.P k` of rescaled
+differences at the levels `k.1`; and the neck trees above the levels `C.ιT (n a)`, at the parents
+`m a` of the levels `n a`. The points of a tree at a level `c` of `T` are points `y b` with
+`l b = c`, points `z a` with `m a = c`, and centres `p c'` of children `c'` of `c`. The
+hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
 @[expose] noncomputable def IsSplice.levelSources {C : T.HangAndSplice u l y q S V n p z}
     {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁} {W : ∀ a, (N a).ι → OnePoint ℂ → M}
     (K : C.IsSplice N W)
     (hdisj : ∀ k x a, C.ιP k x ≠ C.ιT a) {m : t → T.ι}
     (hm : ∀ a, T.parent (n a) = some (m a)) :
-    (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).LevelSources
-      (replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W)
+    (C.splicedTree N).LevelSources (C.splicedSphere W)
       T u (wS := Sum.elim (fun _ ↦ 0) fun _ ↦ w₁) (fun | .inl b => S b | .inr a => N a)
       (fun
         | .inl b => (C.ιS b).trans (C.R.spliceAllNeckTreesInlEmbedding (C.ιT ∘ n) C.hleaf N)

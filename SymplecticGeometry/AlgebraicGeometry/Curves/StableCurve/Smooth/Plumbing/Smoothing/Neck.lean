@@ -99,6 +99,8 @@ disc of the same radius, so they differ (`Matrix.det_ne_zero_of_norm_mulVec_lt`)
 
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_eventually_neckDiscs`: for special points
   distinct on each component, some radii fit all gluing parameters near `0`.
+* `TreeCurve.NeckDiscs.mul_dilation`: in the coordinates `Z e * !![c, 0; 0, 1]`, the radii
+  divided by `‖c‖` fit.
 * `TreeCurve.NeckDiscs.norm_lt_transitionMatrix_mulVec_of_crosses`,
   `TreeCurve.NeckDiscs.eq_or_norm_lt_transitionMatrix_mulVec`: along a path in the tree, the
   transition matrix sends the points outside the core at the last neck into the disc at the first
@@ -304,6 +306,25 @@ theorem eq_or_norm_le_transitionMatrix_mulVec_of_forall_crosses (h : C.NeckDiscs
     exact .inr ⟨e, rfl, he, (h.norm_lt_branchMatrix_mulVec e (h.norm_mul_lt_of_lt e.1 hpe)).1,
       (h.norm_lt_branchMatrix_mulVec e (h.norm_mul_lt_of_lt e.1 hpe)).2 hpe.le⟩
   · exact .inr ⟨e, hse, he, hlt, hle heu⟩
+
+/-- **Rescaled coordinates.** If radii `r` fit the coordinates `Z e`, then in the coordinates
+`Z e * !![c, 0; 0, 1]`, which give the point of coordinate `c * u` in `Z e` the coordinate `u`,
+radii `r'` with `r' f * ‖c‖ ≤ r f` fit any gluing parameters `τ'` with `‖τ' f‖ < r' f ^ 2`. -/
+theorem mul_dilation (h : C.NeckDiscs Z y τ r) {c : ℂ} (hc : c ≠ 0) {τ' : C.Flag → ℂ}
+    {r' : C.Flag → ℝ} (hr' : ∀ f, 0 < r' f) (hle : ∀ f, r' f * ‖c‖ ≤ r f)
+    (hτ' : ∀ f, ‖τ' f‖ < r' f ^ 2) :
+    C.NeckDiscs (fun e ↦ Z e * !![c, 0; 0, 1]) y τ' r' := by
+  have hmul : ∀ (f : C.Flag) (b : ℂ), r' f * ‖c * b‖ ≤ r f * ‖b‖ := fun f b ↦ by
+    rw [norm_mul, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right (hle f) (norm_nonneg b)
+  refine ⟨fun e ↦ ?_, hr', hτ', fun e q hq hne ↦ ?_, fun e e' hf he v hv hv' ↦ ?_⟩
+  · rw [Matrix.det_mul_fin_two_of_zero_zero_one]
+    exact mul_ne_zero hc (h.det_ne_zero e)
+  · simp only [Matrix.adjugate_mul_dilation_mulVec, Matrix.cons_val_zero, Matrix.cons_val_one]
+    exact (hmul _ _).trans_lt (h.lt_norm e q hq hne)
+  · simp only [Matrix.adjugate_mul_dilation_mulVec, Matrix.cons_val_zero, Matrix.cons_val_one]
+      at hv' ⊢
+    exact (hmul _ _).trans_lt (h.lt_norm_of_norm_le e e' hf he v hv (hv'.trans (hmul _ _)))
 
 end NeckDiscs
 

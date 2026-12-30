@@ -180,28 +180,13 @@ theorem d_fibrePointChain (w : circle.orientation ⊤) :
         (fibrePointChain R P v w) =
       ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)).f 0
         (orbitChain R (total.obj P) v w) := by
-  let c : (forget.obj (total.obj P)).fst ⟶ TopCat.of PUnit.{u + 1} :=
-    TopCat.ofHom (ContinuousMap.const _ PUnit.unit)
-  have hconst : circleOrbitMap v ≫ c ≫ TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
-        (TopPair.Hom.fst (circleBorel.app P) v)) =
-      circleOrbitMap v ≫ TopPair.Hom.fst (circleBorel.app P) := by
-    ext u
-    simp only [TopCat.comp_app, circleOrbitMap_apply, TopCat.hom_ofHom, ContinuousMap.const_apply]
-    exact (app_fst_smul (AddCircle.toCircle u.down) v).symm
-  have key : ((singularChains R).map (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
-        (TopPair.Hom.fst (circleBorel.app P) v)))).f 1
-        (((singularChains R).map c).f 1 (orbitCycle (forget.obj (total.obj P)).fst R v w)) =
-      ((singularChains R).map (TopPair.Hom.fst (circleBorel.app P))).f 1
-        (orbitCycle (forget.obj (total.obj P)).fst R v w) := by
-    simp only [orbitCycle_apply, ← ModuleCat.comp_apply, ← comp_f, ← Functor.map_comp,
-      Category.assoc, hconst]
   have h := chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv (R := R) 1
     (Q := forget.obj (total.obj P)) (Q' := base.obj P) (circleBorel.app P) (i := 1) (i' := 0) rfl
     (orbitCycle (forget.obj (total.obj P)).fst R v w)
   rw [fibrePointChain_apply, d_chainsFunctorπ_f_extendXIso_inv
     (i := 2) (j := 1) (i' := -1) (j' := 0) _ _ rfl rfl,
-    ← ModuleCat.comp_apply (((singularChains R).map _).f 2), Hom.comm, ModuleCat.comp_apply,
-    singularChains_d_orbitCyclePointChain c v w, key, orbitChain_apply, borelChainMap_app]
+    singularChains_d_map_const_orbitCyclePointChain _ v (fun g ↦ app_fst_smul g v),
+    orbitChain_apply, borelChainMap_app]
   -- `h` writes the source of `circleBorel.app P` as `(total ⋙ forget).obj P` and the map of
   -- `borelChainMap` unfolded (`borelChainMap_app`); both agree with the goal by definition.
   exact h.symm

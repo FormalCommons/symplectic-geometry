@@ -167,32 +167,20 @@ theorem genusZeroFibreHomeomorph_mem_nodes_iff (b : GenusZeroBase r)
 /-- **The normalization of the tree lifts into the smooth locus.** For `b : GenusZeroBase r`,
 there is a map `f` from the normalization of `genusZeroTree b` to `GenusZeroSmoothLocus r` such
 that, at every point `z` that is not a flag point, `f z` is the image of the class of `z` under
-`genusZeroFibreHomeomorph b`, `f` is real differentiable at `z`, and its differential takes
-vertical values and is complex linear from multiplication by `i` to the complex structure of the
-fibre. The map is `normalizationLift` read in `GenusZeroSmoothLocus r`. -/
+`genusZeroFibreHomeomorph b` and `f` is holomorphic at `z` into the smooth locus of
+`genusZeroNodalCurveFamily r`. The map is `normalizationLift` read in `GenusZeroSmoothLocus r`. -/
 theorem exists_genusZeroNormalizationLift (b : GenusZeroBase r) :
     ∃ f : (Σ i, (genusZeroTree b).toAuxiliaryMarkedCurve.X i) → GenusZeroSmoothLocus r,
       ∀ z ∉ flagPointSet (genusZeroTree b).toAuxiliaryMarkedCurve.data,
         (genusZeroNodalCurveFamily r).incl (f z) =
             genusZeroFibreHomeomorph b (Quotient.mk _ z) ∧
-          MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) f z ∧
-          ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) f z v ∈
-              (genusZeroNodalCurveFamily r).verticalSpace (f z),
-            IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-              ((genusZeroNodalCurveFamily r).verticalStructure (f z)).toLinearMap
-              (LinearMap.codRestrict _
-                (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ)) f z :
-                  TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) := by
+          (genusZeroNodalCurveFamily r).IsHolomorphicAt f z := by
   set hC := isStable_genusZeroTree b
   refine ⟨genusZeroSmoothLocusHomeomorph r ∘ normalizationLift hC, fun z hz ↦ ⟨?_, ?_⟩⟩
   · rw [genusZeroNodalCurveFamily_incl_apply, Function.comp_apply, Homeomorph.symm_apply_apply,
       coe_genusZeroFibreHomeomorph, coe_normalizationLift hC hz]
-  · exact (genusZeroNodalCurveFamily r).isHolomorphicAt_iff.1
-      (isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp
-        ((nodalCurveFamily (Fin 2 ⊕ Fin r)).isHolomorphicAt_iff.2
-          ⟨(contMDiffAt_normalizationLift hC hz).mdifferentiableAt (by simp),
-            mfderiv_normalizationLift_mem_verticalSpace hC hz,
-            isComplexLinear_mfderiv_normalizationLift hC hz⟩))
+  · exact isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp
+      (isHolomorphicAt_normalizationLift hC hz)
 
 /-- **The sections of the marks are smooth.** -/
 theorem contMDiff_genusZeroMarkSection (k : Fin 2 ⊕ Fin r) :

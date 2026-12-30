@@ -162,21 +162,16 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
   have K := hC N (fun a ↦ (hN a).isAttached) fun a ↦ (hN a).apply_root_infty
   have hH := C.isHangEmbedding
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `C.R`.
-  have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne hnr C.hleaf N
+  have hroot := C.splicedTree_root hnr N
   -- Every level of the new tree but its root is stable.
-  have hstab' : ∀ X, X ≠ (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).root →
-      (∀ z z',
-        replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
-            X z =
-          replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
-            X z') →
-      2 ≤ Nat.card {k // (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).parent k = Option.some X} :=
+  have hstab' : ∀ X, X ≠ (C.splicedTree N).root →
+      (∀ z z', C.splicedSphere W X z = C.splicedSphere W X z') →
+      2 ≤ Nat.card {k // (C.splicedTree N).parent k = Option.some X} :=
     fun X hX ↦ K.two_le_natCard hVS (fun a ↦ (hN a).isStable) X fun c hc ↦
       hstab c fun h ↦ hX (by rw [hroot, ← hc, h])
   -- Only the image of the root of `T` is the root of the new tree.
   have hinl (r : C.R.ι) (hr : r ≠ C.ιT T.root) :
-      C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N r ≠
-        (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).root :=
+      C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N r ≠ (C.splicedTree N).root :=
     spliceAllNeckTreesInl_ne_root (hH.root_eq ▸ hr)
   -- Where each level of the new tree comes from, with the neck trees at the parents of the `n a`.
   choose m hm using fun a ↦ Option.ne_none_iff_exists'.1 fun h ↦
@@ -227,7 +222,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     have h2 := hA'.1 (by rw [hroot]; exact hD') fun z z' ↦ by
       rw [hroot, K.sphere_inl_ιT]; exact hc z z'
     rw [hroot] at h2
-    have : Nat.card {x // (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).parent x =
+    have : Nat.card {x // (C.splicedTree N).parent x =
         some (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT T.root))} ≤ 1 :=
       ((natCard_spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_le _).trans
         (hH.natCard_parent_eq_some_eq fun ⟨b, hb⟩ ↦ hlr b hb).le).trans hle
