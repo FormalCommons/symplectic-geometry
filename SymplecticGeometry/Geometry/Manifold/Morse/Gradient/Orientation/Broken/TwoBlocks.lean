@@ -44,6 +44,10 @@ two blocks of vectors:
   `SymplecticGeometry.IsMorseSmaleGradient`): eventually the two blocks form a basis of the
   tangent space of `W^u(p) ∩ W^s(q)` at `yₙ` that is positive for
   `unstableSetInterStableSetOrientation`. No sign appears.
+* `LinearMap.surjective_comp_of_isCompl_range`: along `V = H ⊕ range j`, if the vectors
+  `bH i - j (γ i)` lie in the kernel of a surjection `φ`, then `φ ∘ j` is onto;
+* `Module.Basis.orientation_eq_of_orientation_map_equivFun`: a basis has the orientation of `b₀`
+  when its coordinates in `b₀` have the orientation of the standard basis.
 
 The proof: the second block followed by lifts in `C` of a positive basis of the normal space of
 `W^s(q)` at `zₙ` is eventually a basis of `C` positive for the orientation that matches `C` with
