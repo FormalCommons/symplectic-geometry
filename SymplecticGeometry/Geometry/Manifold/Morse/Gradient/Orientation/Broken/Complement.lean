@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Bo
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
+import SymplecticGeometry.Analysis.Normed.Operator.GraphLimit
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Transversality
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
@@ -218,12 +219,9 @@ theorem eventually_exists_basis_append_orientation_eq_of_broken (h : IsMorseSmal
     set x : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c))
     -- `x` lies on the graph of `ψ n`, so it is recovered from its projection to `V`.
-    have hx : (V.subtypeL + H.subtypeL ∘L ψ n) (P x) = x := by
-      obtain ⟨u, hu⟩ : x ∈ LinearMap.range
-          ((V.subtypeL + H.subtypeL ∘L ψ n : V →L[ℝ] E) : V →ₗ[ℝ] E) :=
-        hrange ▸ Submodule.mem_map_of_mem ⟨c, rfl⟩
-      rw [← hu]
-      simp [P]
+    have hx : (V.subtypeL + H.subtypeL ∘L ψ n) (P x) = x :=
+      Submodule.subtypeL_add_subtypeL_comp_apply_projectionOntoL_of_mem_range hH'
+        (hrange ▸ Submodule.mem_map_of_mem ⟨c, rfl⟩)
     simp only [Ln, G, ContinuousLinearMap.comp_apply, hx]
     exact hslice.mkQ_mfderiv_comp_inverse_mfderiv_apply one_ne_zero he he'
       L.isClosed_of_finiteDimensional hne hn' (hzq n) _

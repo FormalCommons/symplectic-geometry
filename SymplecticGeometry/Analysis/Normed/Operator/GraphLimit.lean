@@ -75,7 +75,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {G F : Type*} [NormedAddC
 
 /-- A vector on the graph `{v + ψ v}` over `V` of a map `ψ : V →L[𝕜] H`, for a topological
 complement `H` of `V`, is the image of its projection onto `V` along `H` under the graph map. -/
-theorem _root_.Submodule.subtypeL_add_subtypeL_comp_projectionOntoL_of_mem_range
+theorem _root_.Submodule.subtypeL_add_subtypeL_comp_apply_projectionOntoL_of_mem_range
     (h : V.IsTopCompl H) {ψ : V →L[𝕜] H} {x : F}
     (hx : x ∈ LinearMap.range ((V.subtypeL + H.subtypeL ∘L ψ : V →L[𝕜] F) : V →ₗ[𝕜] F)) :
     (V.subtypeL + H.subtypeL ∘L ψ) (V.projectionOntoL H h x) = x := by
