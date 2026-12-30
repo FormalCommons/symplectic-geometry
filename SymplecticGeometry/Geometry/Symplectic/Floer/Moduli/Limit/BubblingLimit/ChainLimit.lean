@@ -27,7 +27,7 @@ of spheres of the shifted cylinders at the bubbling points (`BubbleTreeSpheres`)
 places in them of the root components attached there (`ChainLimit.isLevelOrNeckLimit_T`),
 which sphere of these each non-constant sphere of the trees of `B` is (`HasSameSpheres`), where
 each level of the trees of `B`, ghost levels included, comes from
-(`ChainLimit.exists_levelSource_of_mem_Z`, `ChainLimit.exists_levelSource_of_mem_P`), and the
+(`ChainLimit.isLevelSourceOfMem_of_mem_Z`, `ChainLimit.isLevelSourceOfNotMem_of_mem_P`), and the
 convergence of the energies.
 
 It bundles the conclusion of
@@ -116,10 +116,12 @@ the cylinder `r` of `y ν`, read through `hL ν`. The data are:
   carries no energy, and all the spheres `u d` of its descendants are constant;
 * at a point of attachment of `B` over `z ∈ Z i ∪ P i`, every level of the tree of `B` is a level
   of `T i z` (only for `z ∈ Z i`) or of a tree `S d` of such a descendant `d`, with its sphere,
-  or a constant level of a tree of rescaled differences of points of the sequence on the shifted
-  cylinders (`BubbleLevelTree.IsConstRescaledLevel`): lifts of the points of attachment of the
-  roots attached at `z`, read at a level or in a neck of `T i z` when `z ∈ Z i`, or points of
-  the merged trees of these roots (`Trajectory.IsMergedTreePoint`);
+  or a constant level of a tree of rescaled differences (`BubbleLevelTree.IsConstRescaledLevel`)
+  whose points are the lifts to the plane of the shifted points of attachment of the roots
+  attached at `z`, read at a level or in a neck of `T i z` when `z ∈ Z i`, or the points of the
+  merged trees of these roots, read in the coordinates of the sphere components
+  (`Trajectory.IsMergedTreePoint`); `Trajectory.SphereComponentLimits.IsLevelSourceOfMem` and
+  `Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem` say this;
 * the energies of the `y ν` tend to the energy of the trajectory of `B`.
 
 `Trajectory.exists_strictMono_bubblingLimit_tendsto_energy` gives such data along a subsequence of
@@ -214,67 +216,22 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
       fun a : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
         spheres.t₀ a = z.2} ↦
         Sigma.uncurry fun d : {d // IsAncestor spheres.p a.val d} ↦ spheres.u d)
-  /-- At a point `q` of attachment of `B` over a bubbling point `z`, where each level of the
-  tree of `B` at `q` comes from. There are lifts `Y a` to the plane of the shifted points of
-  attachment of the root components `a` attached at `z`, which tend to `z`; an embedding `ιT` of
-  the levels of `T` at `z` that keeps their spheres; and embeddings `ιE a d` of sets of levels of
-  the trees `spheres.S d` that keep the spheres `spheres.u d` for `d` a descendant of `a`; such
-  that every level of the tree of `B` at `q` is a level `ιT j`, a level `ιE a d j` with `d` a
-  descendant of `a`, or a constant level of a tree of rescaled differences along the whole
-  sequence (`BubbleLevelTree.IsConstRescaledLevel`) whose points all come from one source: the
-  readings of the `Y a` at a level or in a neck of `T` at `z`
-  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), or the points of the merged tree
-  of one of the `a` (`Trajectory.IsMergedTreePoint`). -/
-  exists_levelSource_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
+  /-- At a point `q` of attachment of `B` over a bubbling point `z`, every level of the tree of
+  `B` at `q` is a level of the tree `T` at `z` or of a tree of a root component attached at `z` or
+  of one of its descendants, with its sphere, or a constant level of a tree of rescaled
+  differences whose points come from `T` or from the merged tree of such a root component
+  (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem`). -/
+  isLevelSourceOfMem_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
-    ∃ Y : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-        spheres.t₀ a = z.2} → ℕ → ℝ × ℝ,
-      (∀ a, Tendsto (Y a) atTop (𝓝 z) ∧ ∀ ν, OnePoint.cylinderCoord
-        ((y ν).domain.attachmentPoint (spheres.f ν a)) =
-          (c (lev q.1).1 (lev q.1).2 ν + (Y a ν).1, ((Y a ν).2 : AddCircle (1 : ℝ)))) ∧
-    ∃ ιT : (T q.1 ⟨z, hz⟩).ι ↪ (B.tree q).ι,
-      (∀ j, B.sphere q (ιT j) = (T q.1 ⟨z, hz⟩).sphere j) ∧
-    ∃ (E : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-        spheres.t₀ a = z.2} → ∀ d, Set (spheres.S d).ι) (ιE : ∀ a d, E a d ↪ (B.tree q).ι),
-      (∀ a d, IsAncestor spheres.p a.val d → ∀ j, B.sphere q (ιE a d j) = spheres.u d j) ∧
-    ∀ X, (∃ j, ιT j = X) ∨
-      (∃ (a : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-          spheres.t₀ a = z.2}) (d : Fin spheres.k), IsAncestor spheres.p a.val d ∧
-        ∃ j, ιE a d j = X) ∨
-      (B.tree q).IsConstRescaledLevel (B.sphere q) id
-        (Sum.elim ((T q.1 ⟨z, hz⟩).IsLevelOrNeckPoint Y)
-          fun s : Σ _ : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-              spheres.t₀ a = z.2}, Σ d, Option (spheres.S d).ι ↦
-            Trajectory.IsMergedTreePoint y spheres.p (fun ν ↦ spheres.f ν) spheres.g spheres.L
-              spheres.S spheres.u s.1.val s.2) X
-  /-- At a point `q` of attachment of `B` over a point `z ∈ P i`, where each level of the tree of
-  `B` at `q` comes from. There are lifts `Y a` to the plane of the shifted points of attachment of
-  the root components `a` attached at `z`, which tend to `z`, and embeddings `ιE a d` of sets of
-  levels of the trees `spheres.S d` that keep the spheres `spheres.u d` for `d` a descendant of
-  `a`, such that every level of the tree of `B` at `q` is a level `ιE a d j` with `d` a
-  descendant of `a`, or a constant level of a tree of rescaled differences along the whole
-  sequence (`BubbleLevelTree.IsConstRescaledLevel`) whose points all come from one source: the
-  `Y a` themselves, or the points of the merged tree of one of the `a`
-  (`Trajectory.IsMergedTreePoint`). -/
-  exists_levelSource_of_mem_P (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ P q.1)
+    spheres.IsLevelSourceOfMem q.1 z (T q.1 ⟨z, hz⟩) (B.tree q) (B.sphere q)
+  /-- At a point `q` of attachment of `B` over a point `z ∈ P i`, every level of the tree of `B`
+  at `q` is a level of a tree of a root component attached at `z` or of one of its descendants,
+  with its sphere, or a constant level of a tree of rescaled differences whose points are the
+  lifts of the points of attachment of these root components or come from the merged tree of one
+  of them (`Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem`). -/
+  isLevelSourceOfNotMem_of_mem_P (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ P q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
-    ∃ Y : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-        spheres.t₀ a = z.2} → ℕ → ℝ × ℝ,
-      (∀ a, Tendsto (Y a) atTop (𝓝 z) ∧ ∀ ν, OnePoint.cylinderCoord
-        ((y ν).domain.attachmentPoint (spheres.f ν a)) =
-          (c (lev q.1).1 (lev q.1).2 ν + (Y a ν).1, ((Y a ν).2 : AddCircle (1 : ℝ)))) ∧
-    ∃ (E : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-        spheres.t₀ a = z.2} → ∀ d, Set (spheres.S d).ι) (ιE : ∀ a d, E a d ↪ (B.tree q).ι),
-      (∀ a d, IsAncestor spheres.p a.val d → ∀ j, B.sphere q (ιE a d j) = spheres.u d j) ∧
-    ∀ X, (∃ (a : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-          spheres.t₀ a = z.2}) (d : Fin spheres.k), IsAncestor spheres.p a.val d ∧
-        ∃ j, ιE a d j = X) ∨
-      (B.tree q).IsConstRescaledLevel (B.sphere q) id
-        (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
-          fun s : Σ _ : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-              spheres.t₀ a = z.2}, Σ d, Option (spheres.S d).ι ↦
-            Trajectory.IsMergedTreePoint y spheres.p (fun ν ↦ spheres.f ν) spheres.g spheres.L
-              spheres.S spheres.u s.1.val s.2) X
+    spheres.IsLevelSourceOfNotMem q.1 z (B.tree q) (B.sphere q)
   /-- A root component attached at no point of attachment of `B` carries no energy: the total
   energies of the limits of its descendants add up to `0`. -/
   sum_totalEnergy_eq_zero (a : Fin spheres.k) (ha : spheres.p a = none)
