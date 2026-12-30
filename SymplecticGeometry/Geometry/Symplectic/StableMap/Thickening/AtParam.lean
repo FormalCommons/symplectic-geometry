@@ -214,7 +214,7 @@ is that of `f`. -/
 @[simp]
 theorem keepCurveHom_toFamily (h : ∀ x, (toFamily p x).toElements = ((𝟭 _).obj x).toElements)
     (f : x ⟶ y) : keepCurveHom h f = homToElements f := by
-  rw [keepCurveHom_eq, Functor.id_map]
+  rw [keepCurveHom_def, Functor.id_map]
   -- `eqToHom_refl` applies only up to unfolding `toFamily`, whose curve is that of `x`.
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
