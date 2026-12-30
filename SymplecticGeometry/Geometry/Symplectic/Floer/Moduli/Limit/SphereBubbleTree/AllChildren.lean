@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceL
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RescalingTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
-import SymplecticGeometry.Logic.Function.Basic
+import TauCeti.Logic.Function.Extend
 
 /-!
 # One sphere component's limit, merged with the trees of all its children
@@ -69,7 +69,7 @@ proved by applying the step of `Merge.lean` to the sequences read along `Ψ`
 bubbling points read along `Ψ` (`SphereBubbleTreeLimit.IsTreeAt.compStrictMono`). Its readings
 at the levels of these trees are those of `L` at the steps of `Ψ`
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono`), and they are extended to
-every step (`Function.extend`, `Function.extend_induction`) by readings and centres for `L`
+every step (`Function.extend`, `Function.extend_mem`) by readings and centres for `L`
 itself, which `SymplecticGeometry.Floer.BubbleLevelTree.exists_readingsAndCentres` gives for the
 trees of `L` at its bubbling points, since these map jointly injectively into `T` and miss its
 root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
@@ -308,41 +308,41 @@ private theorem exists_readings_extend {e : M → F} {x : ℕ → Trajectory σ 
   have hRdΨ (c : T.ι) (m : ℕ) : Rd c (Ψ m) = Rd' c m := hΨ.injective.extend_apply _ _ m
   have hpΨ (c : T.ι) (m : ℕ) : p c (Ψ m) = p' c m := hΨ.injective.extend_apply _ _ m
   have hR (n : ℕ) (w : OnePoint ℂ) : Rd T.root n w = equivRealProdCLM (affineChart w) :=
-    extend_induction (g := Rd' T.root) (e' := Rd₀ T.root)
-      (Q := fun _ f ↦ ∀ w, f w = equivRealProdCLM (affineChart w))
+    extend_mem Ψ (u := Rd' T.root) (v := Rd₀ T.root)
+      (S := fun _ ↦ {f | ∀ w, f w = equivRealProdCLM (affineChart w)})
       hR' hR₀ n w
   have hRA (z : L.affine.bubblingZ) (i : (SA z).ι) (n : ℕ) (w : OnePoint ℂ) :
       Rd (fA z i) n w = (SA z).levelCoord i n (equivRealProdCLM (affineChart w)) :=
-    extend_induction (g := Rd' (fA z i)) (e' := Rd₀ (fA z i))
-      (Q := fun n f ↦ ∀ w, f w = (SA z).levelCoord i n (equivRealProdCLM (affineChart w)))
+    extend_mem Ψ (u := Rd' (fA z i)) (v := Rd₀ (fA z i))
+      (S := fun n ↦ {f | ∀ w, f w = (SA z).levelCoord i n (equivRealProdCLM (affineChart w))})
       (hRdA z i) (hRA₀ z i) n w
   have hRB (z : L.atInfty.bubblingZ) (i : (SB z).ι) (n : ℕ) (w : OnePoint ℂ) :
       Rd (fB z i) n w = (SB z).levelCoord i n (equivRealProdCLM (invChart w)) :=
-    extend_induction (g := Rd' (fB z i)) (e' := Rd₀ (fB z i))
-      (Q := fun n f ↦ ∀ w, f w = (SB z).levelCoord i n (equivRealProdCLM (invChart w)))
+    extend_mem Ψ (u := Rd' (fB z i)) (v := Rd₀ (fB z i))
+      (S := fun n ↦ {f | ∀ w, f w = (SB z).levelCoord i n (equivRealProdCLM (invChart w))})
       (hRdB z i) (hRB₀ z i) n w
   have hpA (z : L.affine.bubblingZ) (j : (SA z).ι) (hj : j ≠ (SA z).root) :
       p (fA z j) = (SA z).s' j :=
-    funext <| extend_induction (g := p' (fA z j)) (e' := p₀ (fA z j))
-      (Q := fun n w ↦ w = (SA z).s' j n)
+    funext <| extend_mem Ψ (u := p' (fA z j)) (v := p₀ (fA z j))
+      (S := fun n ↦ {w | w = (SA z).s' j n})
       (hpA'' z j hj) (congrFun (hpA₀ z j hj))
   have hpA₀ (z : L.affine.bubblingZ) (ν : ℕ) : p (fA z (SA z).root) ν =
       (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν :=
-    extend_induction (g := p' (fA z (SA z).root)) (e' := p₀ (fA z (SA z).root))
-      (Q := fun n w ↦
-        w = (SA z).s (SA z).root n + (SA z).ε (SA z).root n • (SA z).s' (SA z).root n)
+    extend_mem Ψ (u := p' (fA z (SA z).root)) (v := p₀ (fA z (SA z).root))
+      (S := fun n ↦ {w |
+        w = (SA z).s (SA z).root n + (SA z).ε (SA z).root n • (SA z).s' (SA z).root n})
       (hpA₀'' z) (hpA₀₀ z) ν
   have hpB (z : L.atInfty.bubblingZ) (j : (SB z).ι) (hj : j ≠ (SB z).root) :
       p (fB z j) = (SB z).s' j :=
-    funext <| extend_induction (g := p' (fB z j)) (e' := p₀ (fB z j))
-      (Q := fun n w ↦ w = (SB z).s' j n)
+    funext <| extend_mem Ψ (u := p' (fB z j)) (v := p₀ (fB z j))
+      (S := fun n ↦ {w | w = (SB z).s' j n})
       (hpB'' z j hj) (congrFun (hpB₀ z j hj))
   have hpB₀ (z : L.atInfty.bubblingZ) (ν : ℕ) : p (fB z (SB z).root) ν =
       equivRealProdCLM (equivRealProdCLM.symm
         ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹ :=
-    extend_induction (g := p' (fB z (SB z).root)) (e' := p₀ (fB z (SB z).root))
-      (Q := fun n w ↦ w = equivRealProdCLM (equivRealProdCLM.symm
-        ((SB z).s (SB z).root n + (SB z).ε (SB z).root n • (SB z).s' (SB z).root n))⁻¹)
+    extend_mem Ψ (u := p' (fB z (SB z).root)) (v := p₀ (fB z (SB z).root))
+      (S := fun n ↦ {w | w = equivRealProdCLM (equivRealProdCLM.symm
+        ((SB z).s (SB z).root n + (SB z).ε (SB z).root n • (SB z).s' (SB z).root n))⁻¹})
       (hpB₀'' z) (hpB₀₀ z) ν
   exact ⟨⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀⟩, hRdΨ, hpΨ⟩
 
