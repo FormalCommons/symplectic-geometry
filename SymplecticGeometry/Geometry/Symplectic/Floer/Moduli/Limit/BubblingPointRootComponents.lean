@@ -157,11 +157,12 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ r : Set κ,
         (∀ l ∈ r, Tendsto (fun ν ↦ ‖T.levelCoord T.root (φ ν) (y l (φ ν))‖) atTop atTop ∧
           q l = T.sphere T.root ∞) ∧
-        ∃ s t : Set {l // l ∉ r}, (∀ l, l ∈ s ∨ l ∈ t) ∧
+        ∃ (s t : Set {l // l ∉ r}) (j : s → T.ι) (q' : s → ℝ × ℝ) (n' m' : t → T.ι),
+          (∀ l, l ∈ s ∨ l ∈ t) ∧
           T.toBubbleLevelTree.IsLevelsAndNecks T.sphere
-            (fun j n w ↦ T.levelCoord j n (equivRealProdCLM (affineChart w))) T.s'
-            (fun (l : {l // l ∉ r}) n ↦ (equivRealProdCLM.symm (y l n) : OnePoint ℂ))
-            (fun l : {l // l ∉ r} ↦ q l) φ s t := by
+            (fun o ν w ↦ T.levelCoord o ν (equivRealProdCLM (affineChart w))) T.s'
+            (fun (l : {l // l ∉ r}) ν ↦ (equivRealProdCLM.symm (y l ν) : OnePoint ℂ))
+            (fun l : {l // l ∉ r} ↦ q l) φ s t j q' n' m' := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_level_of_parent_eq_none he he_inj hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTa ↦ ⟨(H hη hχ hz T hTb hTa).1,
@@ -170,11 +171,12 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
   have hyinj (k : ℕ) : Injective (y · k) :=
     (x (χ k)).domain.injective_of_cylinderCoord_attachmentPoint_eq (ha k) (hpar · k) (hidx · k)
       (hy · k)
-  obtain ⟨N, r, hr, s, t, hst, hD⟩ :=
+  obtain ⟨N, r, hr, s, t, j, q', n', m', hst, hD⟩ :=
     T.toBubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit (U := T.sphere)
       T.eventually_ε_ne_zero_of_isConvergentRoot (Y := y)
       (.of_forall hyinj) hφ.tendsto_atTop (fun l ↦ (hyz l).comp hφ.tendsto_atTop) hL
-  exact ⟨fun ν ↦ φ (ν + N), hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, r, hr, s, t, hst, hD⟩
+  exact ⟨fun ν ↦ φ (ν + N), hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, r, hr, s, t, j, q', n',
+    m', hst, hD⟩
 
 /-- **The root components at a bubbling point of the limit cylinder, on the tree with a constant
 root above the tree of the bubbling point.** Take the setting and the conclusion of
@@ -260,7 +262,8 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
       hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTa ↦ ⟨(H hη hχ hz T hTb hTa).1,
     fun κ _ a ha hpar hidx y hy hyz q hq ↦ ?_⟩⟩
-  obtain ⟨φ, hφ, r, hr, s, t, hst, hD⟩ := (H hη hχ hz T hTb hTa).2 ha hpar hidx hy hyz hq
+  obtain ⟨φ, hφ, r, hr, s, t, j, q', n', m', hst, hD⟩ :=
+    (H hη hχ hz T hTb hTa).2 ha hpar hidx hy hyz hq
   -- At the centre of the root of `T`, the reading at the root is `0`, so a point of the neck at
   -- the root eventually differs from that centre.
   have hne : ∀ᶠ ν in atTop, ∀ l : r, y l (φ ν) ≠ T.s' T.root (φ ν) :=
@@ -268,14 +271,12 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
       simp [SmoothTwoForm.BubbleTreeLevels.levelCoord_def, h] at hν
   obtain ⟨N, hN⟩ := eventually_atTop.1 hne
   have hD' := hD.add N
-  obtain ⟨j, q', hj⟩ := hD'.exists_isLevelData
-  obtain ⟨n', m', hnm, hqn, hn⟩ := hD'.exists_isNeckData
   set p' : (T.addRoot z).ι → ℕ → ℝ × ℝ :=
     extend (T.addRootEmb z) (fun j ν ↦ T.s' j (φ (ν + N))) fun _ _ ↦ 0
   have hp' (j : T.ι) : p' (T.addRootEmb z j) = fun ν ↦ T.s' j (φ (ν + N)) :=
     (T.addRootEmb z).injective.extend_apply _ _ j
   have hφN : StrictMono fun ν ↦ φ (ν + N) := hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N
-  obtain ⟨hpar', -, hneck⟩ := hn.addRoot_of_parent_eq_some hnm
+  obtain ⟨hpar', -, hneck⟩ := hD'.isNeckData.addRoot_of_parent_eq_some hD'.parent_eq
     (z' := fun (l : r) ν ↦ y l (φ (ν + N)))
     (fun ν ↦ ((x _).domain.injective_of_cylinderCoord_attachmentPoint_eq (ha _) (hpar · _)
       (hidx · _) (hy · _)).comp Subtype.val_injective)
@@ -284,10 +285,10 @@ theorem exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot
     (fun l ↦ (hyz l).comp hφN.tendsto_atTop) z hp' T.sphere
   refine ⟨fun ν ↦ φ (ν + N), hφN, r,
     fun l hl ↦ ⟨(hr l hl).1.comp (tendsto_add_atTop_nat N), (hr l hl).2⟩, s, t, hD.disjoint, hst,
-    ⟨j, q', by simpa using hj.addRoot z⟩, n', m', p', fun j ν ↦ by rw [hp'], hpar',
+    ⟨j, q', by simpa using hD'.isLevelData.addRoot z⟩, n', m', p', fun j ν ↦ by rw [hp'], hpar',
     fun a ↦ ?_, by simpa using hneck⟩
   rcases a with a | l
-  · simp [hqn a]
+  · simp [hD'.apply_eq a]
   · simp [(hr l l.property).2]
 
 end SymplecticGeometry.Floer.Trajectory

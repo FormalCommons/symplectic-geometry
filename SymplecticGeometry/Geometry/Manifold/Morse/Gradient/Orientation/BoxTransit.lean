@@ -32,7 +32,7 @@ every orientation of `B.unstable` to itself.
 
 ## Main results
 
-* `NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`:
+* `eventually_exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`:
   the graphs at the end of the passage, with slopes tending to `0`, and the positive determinant.
 
 The proof is a homotopy over the times of the passage. For large `n` and every `s ∈ [0, tₙ]`,
@@ -81,7 +81,7 @@ source of `q` with readings in that open box. Let `τₙ → τ₀` in `B.unstab
 `τₙ' → 0` such that, for large `n`, `Dₙ` maps the graph `{(τₙ u, u)}` onto the graph
 `{(τₙ' w, w)}`, and the endomorphism `u ↦ (Dₙ (τₙ u, u)).2` of `B.unstable` has positive
 determinant. -/
-theorem exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto
+theorem eventually_exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
     (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) :

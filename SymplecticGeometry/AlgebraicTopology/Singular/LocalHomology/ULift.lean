@@ -305,10 +305,8 @@ theorem map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingula
           SSet.homologyMap (TopCat.toSSet.map f.uliftUnitSphereHom)
             ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
           (congrArg (fun φ ↦ _ ≫ _ ≫ _ ≫ φ) h₂).trans (congrArg (fun φ ↦ _ ≫ φ)
-            ((Category.assoc _ _ _).symm.trans
-              ((TopPair.map_singularHomologyδ_comp_uliftSingularHomologyIso_hom_assoc.{w, v, u}
-                (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))) M (n + 1) n rfl _).trans
-                (Category.assoc _ _ _))).symm)
+            (TopPair.map_singularHomologyδ_comp_uliftSingularHomologyIso_hom_assoc.{w, v, u}
+              (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))) M (n + 1) n rfl _).symm)
       _ = (ModuleCat.uliftFunctor.{u} k).map
             (singularHomologyComplSingletonIsoOfOrientation M (OpenPartialHomeomorph.refl E)
               (OpenPartialHomeomorph.mem_refl_source 0) o hE).inv ≫

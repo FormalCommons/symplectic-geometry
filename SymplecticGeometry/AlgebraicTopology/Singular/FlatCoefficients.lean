@@ -10,6 +10,8 @@ public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import TauCeti.Algebra.Category.ModuleCat.Flat.Homology
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
+import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 
 /-!
 # Relative singular homology with coefficients in a flat module
@@ -19,7 +21,9 @@ identifies `Hₙ(P; k) ⊗ M` with `Hₙ(P; M)` (`TopPair.singularHomologyTensor
 right with `M` is exact (Tau Ceti's `TauCeti.ModuleCat.preservesHomology_tensorRight`) and
 preserves coproducts, so `TopPair.singularHomologyMapCoefficientsIso` identifies
 `Hₙ(P; k) ⊗ M` with `Hₙ(P; k ⊗ M)`; the left unitor `k ⊗ M ≅ M` on coefficients then gives
-`Hₙ(P; M)`. The identification is natural
+`Hₙ(P; M)`, through the change-of-coefficients isomorphism `Hₙ(P; R) ≅ Hₙ(P; R')` that an
+isomorphism `R ≅ R'` of coefficients induces (`TopPair.singularHomologyCoefficientIso`). The
+identification is natural
 
 * in the pair (`TopPair.singularHomologyTensorIso_hom_naturality`), and
 * in the flat module: a linear map `f : M ⟶ M'` acts on `Hₙ(P; k) ⊗ M` by `Hₙ(P; k) ◁ f` and on
@@ -31,7 +35,16 @@ preserves coproducts, so `TopPair.singularHomologyMapCoefficientsIso` identifies
 The same holds for the local homology `TauCeti.localHomology` along a set `S`, the homology of the
 pair `(X, X ∖ S)` (`TauCeti.localHomologyTensorIso`), compatibly with the maps
 `TauCeti.localHomologyMap` induced by continuous maps, with the restrictions
-`TauCeti.localHomologyRestriction`, and with linear maps of the flat module.
+`TauCeti.localHomologyRestriction`, and with linear maps of the flat module. With the
+restrictions, these identifications form a natural isomorphism of presheaves on the subsets of
+`X`, from Tau Ceti's `TauCeti.localHomologyFunctor` with coefficients `k` followed by `- ⊗ M` to
+the same presheaf with coefficients `M` (`TauCeti.localHomologyTensorNatIso`).
+
+An invertible `k`-module is projective, hence flat, by Mathlib's instances. The dual orientation
+line `Representation.dualOrientationLine` of a finite-dimensional real representation is
+invertible (`Representation.instInvertibleObjDualOrientationLine`), so the coefficients
+`TauCeti.ImplicitAtlas.partialVirtualCoefficients` of the partial virtual complexes are a valid
+`M`, as the example at the end of the file checks.
 
 For a space and a flat algebra, Tau Ceti has the analogous `TauCeti.singularHomologyTensorIso`.
 
@@ -47,9 +60,36 @@ noncomputable section
 
 open CategoryTheory Limits MonoidalCategory
 
-universe u
+universe v v' w u
 
 namespace TopPair
+
+section CoefficientIso
+
+variable {C : Type v} [Category.{v'} C] [HasCoproducts.{w} C] [Preadditive C]
+  [CategoryWithHomology C] {R R' : C}
+
+/-- The isomorphism `Hₙ(P; R) ≅ Hₙ(P; R')` of relative singular homology induced by an
+isomorphism of coefficients `e : R ≅ R'`: the change of coefficients along `e.hom`, with inverse
+the change of coefficients along `e.inv`. -/
+def singularHomologyCoefficientIso (e : R ≅ R') (P : TopPair.{w}) (n : ℕ) :
+    P.singularHomology R n ≅ P.singularHomology R' n where
+  hom := P.singularHomologyCoefficientMap e.hom n
+  inv := P.singularHomologyCoefficientMap e.inv n
+  hom_inv_id := singularHomologyCoefficientMap_hom_inv_id e P n
+  inv_hom_id := singularHomologyCoefficientMap_inv_hom_id e P n
+
+@[simp]
+lemma singularHomologyCoefficientIso_hom (e : R ≅ R') (P : TopPair.{w}) (n : ℕ) :
+    (singularHomologyCoefficientIso e P n).hom = P.singularHomologyCoefficientMap e.hom n :=
+  (rfl)
+
+@[simp]
+lemma singularHomologyCoefficientIso_inv (e : R ≅ R') (P : TopPair.{w}) (n : ℕ) :
+    (singularHomologyCoefficientIso e P n).inv = P.singularHomologyCoefficientMap e.inv n :=
+  (rfl)
+
+end CoefficientIso
 
 variable {k : Type u} [CommRing k] (P : TopPair.{u}) (M : ModuleCat.{u} k) [Module.Flat k M]
 
@@ -60,10 +100,7 @@ of coefficients along the left unitor `k ⊗ M ≅ M`. -/
 def singularHomologyTensorIso (n : ℕ) :
     P.singularHomology (𝟙_ (ModuleCat.{u} k)) n ⊗ M ≅ P.singularHomology M n :=
   P.singularHomologyMapCoefficientsIso (tensorRight M) (𝟙_ _) n ≪≫
-    { hom := P.singularHomologyCoefficientMap (λ_ M).hom n
-      inv := P.singularHomologyCoefficientMap (λ_ M).inv n
-      hom_inv_id := singularHomologyCoefficientMap_hom_inv_id (λ_ M) P n
-      inv_hom_id := singularHomologyCoefficientMap_inv_hom_id (λ_ M) P n }
+    singularHomologyCoefficientIso (λ_ M) P n
 
 lemma singularHomologyTensorIso_hom (n : ℕ) :
     (P.singularHomologyTensorIso M n).hom =
@@ -149,6 +186,28 @@ lemma localHomologyTensorIso_hom_naturality_restriction {S T : Set X} (h : S ⊆
   rwa [localHomologyMap_id (𝟙_ (ModuleCat.{u} k)) (S := T) (T := S) h,
     localHomologyMap_id M (S := T) (T := S) h] at this
 
+variable (X) in
+/-- **Local homology with flat coefficients, as presheaves on the subsets**: for a flat `k`-module
+`M`, the identifications `Hₙ(X, X ∖ S; k) ⊗ M ≅ Hₙ(X, X ∖ S; M)` (`localHomologyTensorIso`) form
+a natural isomorphism from the presheaf `S ↦ Hₙ(X, X ∖ S; k)` of local homology, tensored on the
+right with `M`, to the presheaf `S ↦ Hₙ(X, X ∖ S; M)`, both with the restrictions
+`localHomologyRestriction` as maps. -/
+def localHomologyTensorNatIso (n : ℕ) :
+    localHomologyFunctor (𝟙_ (ModuleCat.{u} k)) X n ⋙ tensorRight M ≅
+      localHomologyFunctor M X n :=
+  NatIso.ofComponents (fun S ↦ localHomologyTensorIso M S.unop n)
+    fun f ↦ localHomologyTensorIso_hom_naturality_restriction M (leOfHom f.unop) n
+
+@[simp]
+lemma localHomologyTensorNatIso_hom_app (n : ℕ) (S : (Set X)ᵒᵖ) :
+    (localHomologyTensorNatIso M X n).hom.app S = (localHomologyTensorIso M S.unop n).hom :=
+  (rfl)
+
+@[simp]
+lemma localHomologyTensorNatIso_inv_app (n : ℕ) (S : (Set X)ᵒᵖ) :
+    (localHomologyTensorNatIso M X n).inv.app S = (localHomologyTensorIso M S.unop n).inv :=
+  (rfl)
+
 variable {M} in
 /-- The identification `Hₙ(X, X ∖ S; k) ⊗ M ≅ Hₙ(X, X ∖ S; M)` is natural in the flat module `M`:
 a linear map `f : M ⟶ M'` of flat modules acts on the left by `Hₙ(X, X ∖ S; k) ◁ f` and on the
@@ -160,6 +219,14 @@ lemma localHomologyTensorIso_hom_naturality_right {M' : ModuleCat.{u} k} [Module
       (localHomologyTensorIso M S n).hom ≫
         (TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).singularHomologyCoefficientMap f n :=
   TopPair.singularHomologyTensorIso_hom_naturality_right _ f n
+
+/-- The coefficients of the partial virtual complexes, the dual orientation line of `E_B`, are a
+flat `k`-module. -/
+example {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)]
+    {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+    [∀ α, FiniteDimensional ℝ (E α)] (ρ : ∀ α, Representation ℝ (Γ α) (E α)) (B : Finset A) :
+    Module.Flat k ((ImplicitAtlas.partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) :=
+  inferInstance
 
 end TauCeti
 

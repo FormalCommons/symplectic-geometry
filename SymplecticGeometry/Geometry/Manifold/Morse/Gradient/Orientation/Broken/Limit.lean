@@ -10,7 +10,7 @@ import TauCeti.LinearAlgebra.Orientation.Breaking
 import TauCeti.LinearAlgebra.Orientation.Prod
 
 /-!
-# The limit of the comparison maps at a once-broken trajectory
+# The glued comparison map at a once-broken trajectory
 
 Let the negative gradient of `f` for `g` be Morse–Smale (`SymplecticGeometry.IsMorseSmaleGradient`)
 and let `p`, `r`, `q` be nondegenerate critical points with `ind p = m₁ + 1 + ind r` and
@@ -22,11 +22,12 @@ and let `p`, `r`, `q` be nondegenerate critical points with `ind p = m₁ + 1 + 
   T_{z₀} W^u(r) → ℝ × T_{z₀} M ⧸ T_{z₀} W^s(q)`,
 
 for the comparison maps `v ↦ (-df v, [v])` of the two trajectories. Let
-`ι : T_{y₀} M ⧸ T_{y₀} W^s(r) ≃ T_{z₀} W^u(r)` be a linear isomorphism from the normal space of
-`W^s(r)` at `y₀` onto the tangent space of `W^u(r)` at `z₀`. Comparison maps of trajectories from
-`p` to `q` close to the broken trajectory are expected to converge to
-`G = (id × (B₂ ∘ ι)) ∘ A`, for an `ι` that the flow near `r` provides; this file proves what
-happens at the limit, for any `ι`, and needs no analysis.
+`ι : T_{y₀} M ⧸ T_{y₀} W^s(r) ≃ T_{z₀} W^u(r)` be any linear isomorphism from the normal space of
+`W^s(r)` at `y₀` onto the tangent space of `W^u(r)` at `z₀`, and glue the two comparison maps
+into `G = (id × (B₂ ∘ ι)) ∘ A`. The file is linear algebra at the break, with no analysis: it
+finds the sign relating the orientation of `ker G` to those of the two pieces, for every such
+`ι`. It makes no claim about limits of the comparison maps of nearby unbroken trajectories,
+which for a general metric need not converge to `G`.
 
 * `G` is onto, since `A` and `B` are (`surjective_negGradientTrajectoryComparison`), and its kernel
   has dimension `m₁ + m₂ + 1`.
@@ -54,7 +55,7 @@ sign `(-1) ^ (m₁ + 1)` is the same in both readings.
 ## Main results
 
 * `SymplecticGeometry.IsMorseSmaleGradient.surjective_prodMap_comp_negGradientTrajectoryComparison`:
-  the limit `G` is onto;
+  the glued map `G` is onto;
 * `SymplecticGeometry.finrank_ker_prodMap_comp_negGradientTrajectoryComparison`: its kernel has
   dimension `m₁ + m₂ + 1`;
 * `SymplecticGeometry.IsMorseSmaleGradient.basis_orientation_eq_shortExactLeft_ker_of_broken`: the
@@ -101,8 +102,8 @@ section Limit
 
 variable {p r q y₀ z₀ : M}
 
-/-- **The kernel of the limit at a broken trajectory.** Where the limit
-`G = (id × (B₂ ∘ ι)) ∘ A` of the comparison maps is onto, as at a broken trajectory
+/-- **The kernel of the glued map at a broken trajectory.** Where the map
+`G = (id × (B₂ ∘ ι)) ∘ A` glued from the comparison maps is onto, as at a broken trajectory
 (`IsMorseSmaleGradient.surjective_prodMap_comp_negGradientTrajectoryComparison`),
 its kernel has dimension `m₁ + m₂ + 1` when `ind p = m₁ + 1 + ind r` and
 `ind r = m₂ + 1 + ind q`. -/
@@ -133,7 +134,7 @@ theorem finrank_ker_prodMap_comp_negGradientTrajectoryComparison {m₁ m₂ : �
 variable (h : IsMorseSmaleGradient g f)
 include h
 
-/-- **The limit at a broken trajectory is onto.** For a Morse–Smale negative gradient and
+/-- **The glued map at a broken trajectory is onto.** For a Morse–Smale negative gradient and
 critical points `p ≠ r ≠ q`, at points `y₀` of `W^u(p) ∩ W^s(r)` and `z₀` of `W^u(r) ∩ W^s(q)`,
 and for a linear isomorphism `ι` from the normal space of `W^s(r)` at `y₀` onto the tangent space
 of `W^u(r)` at `z₀`, the map `G = (id × (B₂ ∘ ι)) ∘ A` is onto, where `A` and `B = (B₁, B₂)` are
@@ -256,7 +257,7 @@ variable {p r q y₀ z₀ : M} {m₁ m₂ : ℕ} {c₁ c₂ : ℝ}
       Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)) ≃ₗ[ℝ]
     Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀))
 
-/-- **The orientation of the limiting kernel at a broken trajectory.** Let the negative gradient
+/-- **The orientation of the glued kernel at a broken trajectory.** Let the negative gradient
 of `f` be Morse–Smale, and `p`, `r`, `q` nondegenerate critical points with
 `ind p = m₁ + 1 + ind r` and `ind r = m₂ + 1 + ind q`, with orientations `op`, `or`, `oq` of their
 unstable tangent spaces. Let `y₀` be a point of a level slice of `W^u(p) ∩ W^s(r)` and `z₀` one of

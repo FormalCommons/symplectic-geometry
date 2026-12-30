@@ -66,6 +66,8 @@ given by `TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap`.
 * `TauCeti.IsSliceChart.mfderivQuotientEquiv`: the normal space of a flattened set read in the
   slice chart, with its values on classes (`TauCeti.IsSliceChart.mfderivQuotientEquiv_mk`,
   `TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk`).
+* `TauCeti.IsSliceChart.mkQ_mfderiv_comp_inverse_mfderiv_apply`: the same reading, through a
+  change of charts from any chart of the maximal atlas into the slice chart.
 -/
 
 public section
@@ -223,6 +225,26 @@ theorem IsSliceChart.mfderivQuotientEquiv_symm_mk {e : OpenPartialHomeomorph M E
   rw [IsSliceChart.mfderivQuotientEquiv_mk]
   exact congrArg _ (((e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hye).isInvertible_mfderiv
     hn).self_apply_inverse v).symm
+
+/-- **A normal vector read through a change of chart into a slice chart.** Let `e'` be a chart of
+the maximal `C^n` atlas, `n ≠ 0`, that flattens `S` onto a closed subspace `L`, and `e` any chart
+of that atlas, with `y ∈ S` in both sources. The vector `de_y v` of `E`, carried by the change of
+charts `de'_y ∘ (de_y)⁻¹` and projected to `E ⧸ L`, is the class of `v` in the normal space of `S`
+at `y`, read in `e'` by `IsSliceChart.mfderivQuotientEquiv`. -/
+theorem IsSliceChart.mkQ_mfderiv_comp_inverse_mfderiv_apply {e e' : OpenPartialHomeomorph M E}
+    {L : Submodule 𝕜 E} {S : Set M} (hslice : IsSliceChart e' (L : Set E) S) (hn : n ≠ 0)
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M)
+    (he' : e' ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M) (hL : IsClosed (L : Set E)) {y : M}
+    (hye : y ∈ e.source) (hye' : y ∈ e'.source) (hy : y ∈ S) (v : TangentSpace 𝓘(𝕜, E) y) :
+    L.mkQ ((mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e' y ∘L (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e y).inverse)
+        (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e y v)) =
+      hslice.mfderivQuotientEquiv hn he' hL hye' hy (Submodule.Quotient.mk v) := by
+  rw [IsSliceChart.mfderivQuotientEquiv_mk, ContinuousLinearMap.comp_apply,
+    ((e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hye).isInvertible_mfderiv
+      hn).inverse_apply_self]
+  -- `Submodule.mkQ_apply` is stated on `E`, the value here on `TangentSpace 𝓘(𝕜, E) (e' y)`, the
+  -- same type by definition, so `rw` fails where `exact` succeeds.
+  exact L.mkQ_apply _
 
 end Slice
 
