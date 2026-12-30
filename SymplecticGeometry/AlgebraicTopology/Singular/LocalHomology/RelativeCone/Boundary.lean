@@ -77,7 +77,7 @@ morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone wi
   sequence of the cone at a compact set `K` at its two other terms,
   `H_p(N, N ∖ Z K) ⟶ H_p(M, M ∖ Z K) ⟶ H⁰(cone)` and `H⁰(cone) ⟶ H_k(N, N ∖ Z K) ⟶ H_k(M, M ∖ Z K)`,
   the maps of local homology being induced by the inclusion of `N`. They read Tau Ceti's
-  `HomologicalComplex.homotopyCofiber.exact_homologyMap_homologyMap_inr` and
+  `HomologicalComplex.homotopyCofiber.exact_homologyMap_homologyMap_inr` and the library's
   `CochainComplex.mappingCone.homology_exact₁` in local homology.
 * `SymplecticGeometry.mono_relativeConeHomologyZeroδ_app` and
   `SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app`: the component at `K` is a
@@ -229,9 +229,9 @@ lemma homologyMap_relativeConeInclusion_app_comp_extendHomologyIso_hom (p : ℤ)
     (congrArg (_ ≫ ·) (homologyMap_localChainMap R _ _ j))
 
 /-- The map `H_p(N, N ∖ Z K) ⟶ H_p(M, M ∖ Z K)` of local homology induced by the inclusion of
-`N`, `p = k + 1`, followed by the inclusion `H⁰(inr)` of `H_p(M, M ∖ Z K)`, read through
-`localChainKPresheafHomologyIsoOf`, into the cohomology in degree `0` of the relative cone at
-`K`, vanishes. -/
+`N`, `p = k + 1`, followed by the map `H⁰(inr)` from `H_p(M, M ∖ Z K)`, read through
+`localChainKPresheafHomologyIsoOf`, to the cohomology in degree `0` of the relative cone at `K`,
+induced by the inclusion of `C_(p - •)(M, M ∖ Z K)` into the cone, vanishes. -/
 @[reassoc]
 lemma localHomologyMap_comp_homologyMap_mappingConeInr (K : (Compacts Y)ᵒᵖ) :
     localHomologyMap R (ContinuousMap.subtypeVal N)
@@ -254,9 +254,9 @@ lemma localHomologyMap_comp_homologyMap_mappingConeInr (K : (Compacts Y)ᵒᵖ) 
 
 /-- **Exactness at local homology of `M`.** For `p = k + 1`, the map
 `H_p(N, N ∖ Z K) ⟶ H_p(M, M ∖ Z K)` of local homology induced by the inclusion of `N`, followed
-by the inclusion `H⁰(inr)` of `H_p(M, M ∖ Z K)`, read through
-`localChainKPresheafHomologyIsoOf`, into the cohomology in degree `0` of the relative cone at
-`K`, is exact. -/
+by the map `H⁰(inr)` from `H_p(M, M ∖ Z K)`, read through `localChainKPresheafHomologyIsoOf`, to
+the cohomology in degree `0` of the relative cone at `K`, induced by the inclusion of
+`C_(p - •)(M, M ∖ Z K)` into the cone, is exact. -/
 theorem localHomologyMap_homologyMap_mappingConeInr_exact (K : (Compacts Y)ᵒᵖ) :
     (ShortComplex.mk _ _ (localHomologyMap_comp_homologyMap_mappingConeInr R N Z k K)).Exact := by
   -- as above, the mapping cone is by definition the homotopy cofiber
