@@ -146,7 +146,6 @@ theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p 
       (C.isHangEmbedding.inl.sphere_eq c.val)
     κP := {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // C.l b = k.1 ∧ C.q b = k.2}} ⊕ C.t
     wP := Sum.elim (fun k ↦ k.val.2) fun a ↦ C.R.w (C.ιT (C.nt a))
-    qP := Sum.elim (fun k ↦ k.val.2) fun a ↦ T.w (C.nt a)
     P := fun | .inl k => C.P k | .inr a => C.Rn ⟨C.ιT (C.nt a), a, rfl⟩
     level := Sum.elim (fun k ↦ k.val.1) C.mt
     mP := Sum.elim (fun k ↦ {b // C.l b = k.val.1 ∧ C.q b = k.val.2})
@@ -161,7 +160,11 @@ theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p 
     εP := fun | .inl k => C.εP k | .inr a => C.εn ⟨C.ιT (C.nt a), a, rfl⟩
     isRescalingTree := fun
       | .inl k => (C.isRescalingTree_P k).1
-      | .inr a => C.isRescalingTree_Rn a
+      | .inr a => by
+        -- The neck tree is built at `T.w (C.nt a)`, which `C.ιT` keeps as a bubbling point.
+        dsimp only [Sum.elim_inr]
+        convert C.isRescalingTree_Rn a using 1
+        exact C.isHangEmbedding.inl.w_eq (C.nt a)
     ιP := fun
       | .inl k => fun x ↦ C.R.spliceAllNeckTreesInl (C.ιT ∘ C.nt) C.hleaf (fun a : C.t ↦ S a)
           (C.ιP k x)
@@ -264,7 +267,8 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
   a set `C.D` of levels of `T` embed into `R` by `C.ιT` with their spheres `u`, and a level of
   `T` outside `C.D` is its root, and `L.w₀` is then constant; there is a family of trees
   `C.P k` of rescaled differences along `ψ₁` (`IsRescalingTree`), each at a level
-  `c = C.level k` of `T`, of points `C.zP k i`, each of which is the reading
+  `c = C.level k` of `T`, whose root has centres tending to its base point `C.wP k`, of points
+  `C.zP k i`, each of which is the reading
   `Rd c (φ₁ ν) (y j (φ₁ ν))` at `c` of the point of a child `j` of `s`, or the centre
   `p c' (φ₁ ν)` of a child `c'` of `c` in `T`; the levels of `C.P k` other than its leaves go
   injectively into `R` by `C.ιP k` (`IsConstLevelsMap`), a child to a child of the image of its
@@ -400,7 +404,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       exists_embedding_comp_eq hf hrange hpar hw' (C.isFullSubtreeEmbedding k) (C.root_ne k)
     -- The root is kept unless its sphere `L.w₀` is constant.
     have hr : _ ∈ range f ∨ ∀ z z', L.w₀ z = L.w₀ z' :=
-      or_iff_not_imp_left.2 fun h ↦ by_contra fun hc ↦ h (hrange' fun h' ↦ (hc (hW0 ▸ h')).elim)
+      or_iff_not_imp_left.2 fun h ↦ by_contra fun hc ↦ h (hrange'.2 fun h' ↦ (hc (hW0 ▸ h')).elim)
     obtain ⟨C', hC'⟩ := C₀.exists_comap hf hrange hpar hw' hP₀
       (ι' := fun k ↦ ι' (mem k)) fun k j ↦ hfι (mem k) j
     refine ⟨C.φ ∘ C.ψ, C.strictMono_φ.comp C.strictMono_ψ, C.s ∪ C.t, hinf', T', _, ?_,

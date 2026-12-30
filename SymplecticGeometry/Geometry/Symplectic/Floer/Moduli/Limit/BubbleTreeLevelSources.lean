@@ -24,8 +24,9 @@ of an unstable root.
   with its sphere; a level of some `S k`, through given embeddings `ι k`; or a level other than a
   leaf of a tree `P k` of rescaled differences (`IsRescalingTree`), sitting at a level `level k`
   of `T`, of points from a given set `Z (level k)` of sequences, mapped into `R` by `ιP k` as
-  `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsMap` says, below the image of
-  `level k` or at the root, with its bubbling points.
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsMap` says: below the image of
+  `level k` when it is in `D`, at the root of `R` otherwise, with its bubbling points away from
+  the root of `R`. The centres of the root of `P k` tend to its base point.
 
 ## Main results
 
@@ -56,7 +57,8 @@ open Classical in
 spheres `u`, trees `S k` embedded in `R` by `ι k`, a reindexing `φ` and, for each level `c` of
 `T`, a set `Z c` of sequences of points, the data of a set `D` of levels of `T` embedded in `R`
 by `ιT` with their spheres, and of trees `P k` of rescaled differences along `φ`
-(`IsRescalingTree`), each at a level `level k` of `T`, of points `zP k i` of `Z (level k)`,
+(`IsRescalingTree`), each at a level `level k` of `T`, of points `zP k i` of `Z (level k)`, the
+centres of its root tending to its base point `wP k`,
 whose levels other than their leaves go into `R` by `ιP k` as `IsConstLevelsMap` says: below the
 image of `level k` when it is in `D`, at the root of `R` otherwise, with the constant sphere at
 `m k`, and with the bubbling points of `P k` away from the root of `R`; such that every level of
@@ -73,10 +75,9 @@ structure LevelSources (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ →
   sphere_ιT : ∀ c, U (ιT c) = u c
   /-- The index type of the trees of rescaled differences. -/
   κP : Type
-  /-- The base points of the trees of rescaled differences. -/
+  /-- The base points of the trees of rescaled differences, the limits of the centres of their
+  roots. -/
   wP : κP → ℝ × ℝ
-  /-- The limits of the centres of the roots of the trees of rescaled differences. -/
-  qP : κP → ℝ × ℝ
   /-- The trees of rescaled differences. -/
   P : ∀ k, BubbleLevelTree (wP k)
   /-- The level of `T` at which the tree `P k` sits. -/
@@ -93,8 +94,9 @@ structure LevelSources (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ →
   cP : ∀ k, (P k).ι → ℕ → ℝ × ℝ
   /-- The scales of the levels of the trees `P k`. -/
   εP : ∀ k, (P k).ι → ℕ → ℝ
-  /-- Each `P k` is a tree of rescaled differences of its points along `φ`. -/
-  isRescalingTree : ∀ k, (P k).IsRescalingTree (zP k) (qP k) φ (eP k) (cP k) (εP k)
+  /-- Each `P k` is a tree of rescaled differences of its points along `φ`, the centres of its
+  root tending to its base point `wP k`. -/
+  isRescalingTree : ∀ k, (P k).IsRescalingTree (zP k) (wP k) φ (eP k) (cP k) (εP k)
   /-- Where the levels of the trees `P k` other than their leaves go in `R`. -/
   ιP : ∀ k, {x // x ∉ range (eP k)} → R.ι
   /-- The value of the constant spheres of the images of the levels of `P k`. -/
@@ -122,9 +124,8 @@ of `R'` is a child of another exactly when their images are, and that keeps the 
 of the levels other than the root of `R'`, as `exists_root_contraction` gives. Let no image of a
 level of a tree `P k` be the root of `R`, and let the trees `S k` embed in `R'` by `ι' k`, over
 their embeddings in `R`. Then the account `C` of the levels of `R` passes to one of the levels of
-`R'`, with the spheres `U ∘ f`, the same trees `S k` and the same trees of rescaled differences at
-the same levels of `T`, and a level of `T` that `C` has and the new account has not goes to a
-level of `R` outside the range of `f`. -/
+`R'`, with the spheres `U ∘ f` and the trees `S k` embedded by `ι'`, and a level of `T` that `C`
+has and the new account has not goes to a level of `R` outside the range of `f`. -/
 theorem exists_comap (C : R.LevelSources U T u S ι φ Z) {w₂ : ℝ × ℝ} {R' : BubbleLevelTree w₂}
     {f : R'.ι → R.ι} (hf : Injective f) (hrange : ∀ X, X ≠ R.root → X ∈ range f)
     (hpar : ∀ b b', R'.parent b = some b' ↔ R.parent (f b) = some (f b'))
@@ -149,7 +150,7 @@ theorem exists_comap (C : R.LevelSources U T u S ι φ Z) {w₂ : ℝ × ℝ} {R
   refine ⟨{
     D := D', ιT := ⟨gT, hgT'⟩
     sphere_ιT := fun c ↦ (congrArg U (hgT c)).trans (C.sphere_ιT _)
-    κP := C.κP, wP := C.wP, qP := C.qP, P := C.P, level := C.level, mP := C.mP, eP := C.eP
+    κP := C.κP, wP := C.wP, P := C.P, level := C.level, mP := C.mP, eP := C.eP
     zP := C.zP, zP_mem := C.zP_mem, cP := C.cP, εP := C.εP
     isRescalingTree := C.isRescalingTree, ιP := gP, m := C.m
     isConstLevelsMap := fun k ↦ ⟨fun x x' h ↦ (C.isConstLevelsMap k).injective
