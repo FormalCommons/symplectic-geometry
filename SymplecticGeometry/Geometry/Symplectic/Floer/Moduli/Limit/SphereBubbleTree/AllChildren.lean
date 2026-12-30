@@ -106,12 +106,6 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
   `∞` of `a ν` or all at one level of the tree of `L`; or every sphere of these trees is constant.
   The readings of the points and the trees at the bubbling points in this account are those of
   `L` itself, so that merge steps at several components can refine one subsequence in turn.
-* `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_embedding_or_forall_const`: the
-  parts of the merge step that its callers use, namely the subsequence, the stable tree, its
-  spheres, the embeddings of the tree of `L` and of the trees of the children into it, the
-  readings and centres of the levels of the tree of `L`
-  (`Trajectory.SphereBubbleTreeLimit.IsLevelReadings`), and where each level of the stable tree
-  comes from.
 
 ## References
 
@@ -893,77 +887,6 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
         (Sum.elim u (Sigma.uncurry V)) :=
       (hasSameSpheres_of_forall_const isEmptyElim fun x ↦ (hA ⟨x.1⟩).elim).trans hsameA
     exact ⟨φ, hφ, .inr h0⟩
-
-/-- **The merge step, with the embeddings of the trees and the sources of the levels.** There is
-a positive function `δ₀` on the simplex with the following property. Let `x ν`, `a ν`, `b k ν`,
-`g ν`, `g' k ν`, `v k`, `L`, `y k ν`, the trees `S k` with spheres `V k`, the tree `T` of `L` with
-spheres `u`, and the strictly increasing `Ψ` be as in
-`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const`. Then there is a
-strictly increasing `φ` such that one of the following holds:
-
-* there are a tree `R` with spheres `U` that are attached, smooth and `σ.J L.b₀`-holomorphic,
-  whose root sphere takes the value `L.w₀ ∞` at `∞`, and on which every level with a constant
-  sphere has at least two children, whose non-constant spheres correspond one to one, with the
-  same maps, to the non-constant spheres `u` and those of all the trees `S k`; a set `D` of levels
-  of `T` whose levels go into `R` through `ιT` with their spheres, a level of `T` outside `D`
-  being its root and `L.w₀` then being constant; embeddings `ιK k` through which every tree `S k`
-  is a full subtree of `R` with its spheres; and readings `Rd` and centres `q` of the levels of `T`
-  (`SphereBubbleTreeLimit.IsLevelReadings`), such that every level of `R` is `ιT c` for a level
-  `c` of `T`, or `ιK k j` for a level `j` of `S k`, or a constant level of a tree of rescaled
-  differences along `Ψ ∘ φ` (`BubbleLevelTree.IsConstRescaledLevel`) whose points are either each
-  `0` or a point `invChart (y k ν)`, in the coordinates `Complex.equivRealProdCLM`, or, for one
-  level `c` of `T`, each a reading `Rd c ν (y k ν)` or the centre `q c'` of a child `c'` of `c`;
-* every sphere `u c` and every sphere of every tree `S k` is constant.
-
-This keeps only these parts of the merge step, so that its callers need not take its whole
-conclusion apart. -/
-theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_embedding_or_forall_const
-    {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
-    ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
-      ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
-      ⦃κ : Type⦄ [Fintype κ] ⦃b : κ → ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄,
-      (∀ ν, Injective (b · ν)) →
-      (∀ k ν, (x ν).domain.parent (b k ν) = Option.some (a ν)) →
-      ∀ ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
-      (∀ ν, IsPseudoholomorphic OnePoint.almostComplexStructure
-        OnePoint.almostComplexStructure (g ν)) →
-      (∀ ν, g ν ∞ = (flagPoint (x ν).domain.data ((x ν).domain.parentDart (a ν))).2) →
-      ∀ ⦃g' : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
-      (∀ k ν, g' k ν ∞ = (flagPoint (x ν).domain.data ((x ν).domain.parentDart (b k ν))).2) →
-      ∀ ⦃v : κ → M⦄, (∀ k, Tendsto (fun ν ↦ (x ν).sphereMap (b k ν).property (g' k ν ∞)) atTop
-        (𝓝 (v k))) →
-      ∀ ⦃δ η : ℝ⦄ (L : SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
-        (β := fun _ ↦ β) e δ η x a g), η < δ₀ L.b₀ → (0 : ℝ × ℝ) ∉ L.atInfty.Z →
-      ∀ ⦃y : κ → ℕ → OnePoint ℂ⦄,
-      (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
-      ∀ ⦃S : κ → BubbleLevelTree 0⦄ ⦃V : ∀ k, (S k).ι → OnePoint ℂ → M⦄,
-      (∀ k, (S k).IsStablePseudoholomorphic (σ.J L.b₀) (V k) (v k)) →
-      ∀ ⦃T : BubbleLevelTree 0⦄ ⦃u : T.ι → OnePoint ℂ → M⦄, L.IsBubbleLevelTreeOf T u →
-      ∀ ⦃Ψ : ℕ → ℕ⦄, StrictMono Ψ →
-      ∃ φ : ℕ → ℕ, StrictMono φ ∧
-        ((∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M) (D : Set T.ι) (ιT : D ↪ R.ι)
-            (ιK : ∀ k, (S k).ι ↪ R.ι) (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (q : T.ι → ℕ → ℝ × ℝ),
-          R.IsStablePseudoholomorphic (σ.J L.b₀) U (L.w₀ ∞) ∧
-          HasSameSpheres U (Sum.elim u (Sigma.uncurry V)) ∧
-          (∀ c, U (ιT c) = u c) ∧ (∀ c ∉ D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
-          (∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ιK k)) ∧
-          L.IsLevelReadings T u Rd q ∧
-          ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ιK k j = X) ∨
-            R.IsConstRescaledLevel U (Ψ ∘ φ) (fun (src : Option T.ι) z ↦ src.elim
-              (z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)))
-              fun c ↦ (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨
-                ∃ c', T.parent c' = Option.some c ∧ z = q c') X) ∨
-        HasSameSpheres (Empty.elim : Empty → OnePoint ℂ → M) (Sum.elim u (Sigma.uncurry V))) := by
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const σ
-    (γx := γx) (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg hginf g' hg' v hv δ η L hη hL0 y hy S V hV
-    T u hT Ψ hΨ ↦ ?_⟩
-  obtain ⟨φ, hφ, hm | h⟩ := H hb hab hg hginf hg' hv L hη hL0 hy hV hT hΨ
-  · obtain ⟨m⟩ := hm
-    exact ⟨φ, hφ, .inl ⟨m.R, m.U, m.D, m.ιT, m.ιK, m.Rd, m.q, m.isStablePseudoholomorphic,
-      m.hasSameSpheres, m.U_ιT, m.of_notMem_D, m.isFullSubtreeEmbedding_ιK, m.isLevelReadings,
-      m.levels⟩⟩
-  · exact ⟨φ, hφ, .inr h⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
