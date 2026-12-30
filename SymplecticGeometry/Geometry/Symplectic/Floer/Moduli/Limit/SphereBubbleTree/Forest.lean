@@ -89,6 +89,9 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   embeddings of sets of levels of these trees into it that keep the spheres, each set missing at
   most the root of its tree, and then only when the map of that tree is constant, unless all the
   spheres of the tree are constant.
+* `Trajectory.IsMergedTreePoint`: the sequences of points that the trees of rescaled differences
+  in the merged tree of a component are built from, at a component below it or at a level of the
+  tree of such a component.
 
 ## Main results
 
@@ -171,6 +174,73 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
+section IsMergedTreePoint
+
+omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F]
+
+variable {σ} in
+/-- **The points of the merged tree of a component.** For components `a` and `d` of a forest with
+parent map `p`, whose components are `f ν` on the trajectories `x ν`, read through the
+diffeomorphisms `g ν` of the sphere, with limits `L` and trees `T d` with spheres `u d`, the
+predicate says that `d` is `a` or a descendant of it and that the sequence `w` is a point of the
+merged tree of `a` from the source `⟨d, s⟩`:
+
+* for `s = none`, `w` is `0`, or is the point `invChart ((g ν d).symm y)`, in the coordinates
+  `Complex.equivRealProdCLM`, of a child `b` of `d`, where `y` is the point of `f ν b` on `f ν d`;
+* for `s = some c`, a level `c` of `T d`, there are readings `Rd` and centres `q` of the levels of
+  `T d` (`SphereBubbleTreeLimit.IsLevelReadings`) such that `w` is the reading
+  `Rd c ν ((g ν d).symm y)` of such a point `y`, or the centre `q c'` of a child `c'` of `c` in
+  `T d`. -/
+def IsMergedTreePoint {e : M → F} {δ : ℝ} {k : ℕ} {η : Fin k → ℝ} (x : ℕ → Trajectory σ γx γy β)
+    (p : Fin k → Option (Fin k)) (f : ∀ ν, Fin k → {v // v ∉ range (x ν).domain.cylinders})
+    (g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ)
+    (L : ∀ a, SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ
+      (η a) x (fun ν ↦ f ν a) (fun ν ↦ g ν a))
+    (T : Fin k → BubbleLevelTree 0) (u : ∀ d, (T d).ι → OnePoint ℂ → M) (a : Fin k)
+    (s : Σ d, Option (T d).ι) (w : ℕ → ℝ × ℝ) : Prop :=
+  IsAncestor p a s.1 ∧
+    s.2.elim (w = (fun _ ↦ 0) ∨ ∃ b, p b = Option.some s.1 ∧ w = fun ν ↦
+      equivRealProdCLM (invChart ((g ν s.1).symm
+        ((x ν).domain.flagPointToward (f ν s.1) (f ν b)))))
+      fun c ↦ ∃ Rd q, (L s.1).IsLevelReadings (T s.1) (u s.1) Rd q ∧
+        ((∃ b, p b = Option.some s.1 ∧ w = fun ν ↦ Rd c ν ((g ν s.1).symm
+          ((x ν).domain.flagPointToward (f ν s.1) (f ν b)))) ∨
+        ∃ c', (T s.1).parent c' = Option.some c ∧ w = q c')
+
+variable {σ} {e : M → F} {δ : ℝ} {k : ℕ} {η : Fin k → ℝ} {x : ℕ → Trajectory σ γx γy β}
+  {p : Fin k → Option (Fin k)} {f : ∀ ν, Fin k → {v // v ∉ range (x ν).domain.cylinders}}
+  {g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
+  {L : ∀ a, SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ
+    (η a) x (fun ν ↦ f ν a) (fun ν ↦ g ν a)}
+  {T : Fin k → BubbleLevelTree 0} {u : ∀ d, (T d).ι → OnePoint ℂ → M} {a d : Fin k}
+  {w : ℕ → ℝ × ℝ}
+
+@[simp]
+theorem isMergedTreePoint_mk_none_iff :
+    IsMergedTreePoint x p f g L T u a ⟨d, none⟩ w ↔ IsAncestor p a d ∧
+      (w = (fun _ ↦ 0) ∨ ∃ b, p b = Option.some d ∧ w = fun ν ↦
+        equivRealProdCLM (invChart ((g ν d).symm
+          ((x ν).domain.flagPointToward (f ν d) (f ν b))))) :=
+  Iff.rfl
+
+@[simp]
+theorem isMergedTreePoint_mk_some_iff {c : (T d).ι} :
+    IsMergedTreePoint x p f g L T u a ⟨d, Option.some c⟩ w ↔ IsAncestor p a d ∧
+      ∃ Rd q, (L d).IsLevelReadings (T d) (u d) Rd q ∧
+        ((∃ b, p b = Option.some d ∧ w = fun ν ↦ Rd c ν ((g ν d).symm
+          ((x ν).domain.flagPointToward (f ν d) (f ν b)))) ∨
+        ∃ c', (T d).parent c' = Option.some c ∧ w = q c') :=
+  Iff.rfl
+
+/-- A point of the merged tree of a descendant `b` of `a` is one of the merged tree of `a`, from
+the same source. -/
+theorem IsMergedTreePoint.of_isAncestor {b : Fin k} {s : Σ d, Option (T d).ι}
+    (h : IsMergedTreePoint x p f g L T u b s w) (hab : IsAncestor p a b) :
+    IsMergedTreePoint x p f g L T u a s w :=
+  ⟨hab.trans h.1, h.2⟩
+
+end IsMergedTreePoint
+
 open Classical in
 /-- **The merged trees of all the sphere components, along one subsequence.** There is a positive
 function `δ₀` on the simplex with the following property. Let `x ν` be trajectories whose sphere
@@ -194,7 +264,8 @@ that, for every component `a`, one of the following holds:
   level `X` of `R` is either `ι d c` for a level
   `c` of `T d`, for `d` equal to `a` or a descendant of it; or a constant level of a tree of
   rescaled differences along `φ` (`BubbleLevelTree.IsConstRescaledLevel`), whose points all come
-  from one source `⟨d, s⟩`, for `d` equal to `a` or a descendant of it: for `s = none`, each of
+  from one source `⟨d, s⟩` (`Trajectory.IsMergedTreePoint`), for `d` equal to `a` or a
+  descendant of it: for `s = none`, each of
   them is `0` or the point `invChart ((g ν d).symm y)`, in the coordinates
   `Complex.equivRealProdCLM`, of a child `b` of `d`, `y` being the point of `f ν b` on `f ν d`;
   for `s = some c`, a level `c` of `T d`, there are readings `Rd` and centres `q` of the levels of
@@ -237,14 +308,8 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
           (ι : ∀ d, D d ↪ R.ι),
           R.IsMergedTree (σ.J (L a).b₀) U ((L a).w₀ ∞) p a u (fun d ↦ (L d).w₀) D ι ∧
           ∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨
-            R.IsConstRescaledLevel U φ (fun (s : Σ d, Option (T d).ι) z ↦ IsAncestor p a s.1 ∧
-              s.2.elim (z = (fun _ ↦ 0) ∨ ∃ b, p b = Option.some s.1 ∧ z = fun ν ↦
-                equivRealProdCLM (invChart ((g ν s.1).symm
-                  ((x ν).domain.flagPointToward (f ν s.1) (f ν b)))))
-                fun c ↦ ∃ Rd q, (L s.1).IsLevelReadings (T s.1) (u s.1) Rd q ∧
-                  ((∃ b, p b = Option.some s.1 ∧ z = fun ν ↦ Rd c ν ((g ν s.1).symm
-                    ((x ν).domain.flagPointToward (f ν s.1) (f ν b)))) ∨
-                  ∃ c', (T s.1).parent c' = Option.some c ∧ z = q c')) X) ∨
+            R.IsConstRescaledLevel U φ
+              (IsMergedTreePoint x p (fun ν ↦ f ν) g L T u a) X) ∨
         (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
@@ -341,12 +406,13 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
         exact .inl ⟨d, hab.trans hbd, c', hc'⟩
       · exact .inr (((hj.comp_strictMono hφ).map_isLevelMap
           (m.isFullSubtreeEmbedding_ιK ⟨b, hb, hPb⟩).toIsLevelMap).mono id
-          fun _ _ h ↦ ⟨hab.trans h.1, h.2⟩)
+          fun _ _ h ↦ h.of_isAncestor hab)
     · -- A constant level of a tree of rescaled differences at `a`.
-      refine .inr (hX.mono (fun s ↦ ⟨a, s⟩) fun s z hz ↦ ⟨.rfl, ?_⟩)
+      refine .inr (hX.mono (fun s ↦ ⟨a, s⟩) fun s z hz ↦ ?_)
       rcases s with _ | c
-      · exact hz.imp id fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩
-      · exact ⟨m.Rd, m.q, m.isLevelReadings,
+      · exact isMergedTreePoint_mk_none_iff.2
+          ⟨.rfl, hz.imp id fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩⟩
+      · exact isMergedTreePoint_mk_some_iff.2 ⟨.rfl, m.Rd, m.q, m.isLevelReadings,
           hz.imp (fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩) id⟩
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
