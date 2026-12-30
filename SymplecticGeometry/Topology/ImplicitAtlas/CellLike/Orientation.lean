@@ -54,7 +54,8 @@ the closed stratum of `s`, for the cell-like stratification `σ.restrictCellLike
 of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict.lean`):
 
 * `restrictLine s t`, the line `o_t ⊗ o_s^∨` of `t ≤ s`, with `o_s^∨ = Module.Dual ℤ o_s`, an
-  invertible `ℤ`-module by Mathlib's instances for duals and tensor products;
+  invertible `ℤ`-module by Mathlib's instances for duals and tensor products, with its pure
+  tensors `restrictLineTmul s x f` and the extensionality lemma `restrictLine_hom_ext`;
 * `restrictCoboundary s htt' hdim`, the coboundary of `o` tensored with the identity of `o_s^∨`
   (`restrictCoboundary_hom_tmul`);
 * `restrictNormalIso s I t`, the isomorphism of condition 3 of the restricted data at `I` and
@@ -62,15 +63,23 @@ of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict.lean`):
   `restrictNormalPushforwardIso s I t` (`pushforward_mapIso_restrictNormalIso`), which is built
   from the transports `restrictRegLocusOrientationSheafIso` and
   `restrictRegStratumIicOrientationSheafIso`, the inverse of `normalIso I s` pulled back to
-  `Y_I^t`, the currying `Sheaf.sheafComposeIhomTensorIso`, the contraction
-  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`, and `normalIso I t`
+  `Y_I^t`, the currying `Sheaf.sheafComposeIhomTensorIso`, the base change
+  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t` of the contraction
+  `Module.Invertible.leftCancelRightDualEquiv`, and `normalIso I t`
   (`restrictNormalPushforwardIso_def`).
 
 ## Conventions
 
 The lines carry no parity, and all identifications are those of ungraded modules: the swap of the
 two twists has no sign, and neither has the exchange of `o_s` and `o_t ⊗ o_s^∨` in
-`restrictLineContract`. The sign `(-1)^(m_I)` in `normalIso_coboundary` is the one that the
+`restrictLineBaseChangeIso`, which comes from the order of the currying
+`Sheaf.sheafComposeIhomTensorIso`. That exchange adds no sign to the restricted data: [Pardon2016],
+Definition 6.1.6, restricts to the closed stratum of `s` by tensoring every line with `o_s^∨` and
+does not write out the isomorphism of condition 3. Written with the uncurried isomorphisms
+`o_(Y_I^s) ⊗ o_s ≅ o_(X_I^reg)`, `restrictNormalIso` is the composite
+`o_(Y_I^t) ⊗ (o_t ⊗ o_s^∨) ≅ o_(X_I^reg) ⊗ o_s^∨ ≅ o_(Y_I^s) ⊗ o_s ⊗ o_s^∨ ≅ o_(Y_I^s)`, where the
+last step pairs `o_s` with `o_s^∨` by `y ⊗ f ↦ f y`.
+The sign `(-1)^(m_I)` in `normalIso_coboundary` is the one that the
 library's boundary maps of the regular loci carry on the chart at `I`
 (`chartOrientationSheafBoundaryMap`). The slice comparisons commute with the boundary maps of the
 regular loci only up to `(-1)^(dim E_(J∖I))`
@@ -265,24 +274,39 @@ variable {σ k} (o : σ.Orientation k) (s : S)
 
 /-- The line of `t ≤ s` in the restriction of the orientation data `o` to the closed stratum of
 `s`: the tensor product `o_t ⊗ o_s^∨` of `ℤ`-modules, where `o_s^∨ = Module.Dual ℤ o_s`. -/
-abbrev restrictLine (t : Iic s) : ModuleCat.{u} ℤ :=
-  -- The module structure of the tensor product, not the `ℤ`-module structure of its additive
-  -- group, which instance search finds first, so that the linear equivalences of tensor products
-  -- are maps of these modules.
+@[expose]
+def restrictLine (t : Iic s) : ModuleCat.{u} ℤ :=
+  -- The module structure of the tensor product, which the linear equivalences of tensor products
+  -- carry, and not the `ℤ`-module structure `AddCommGroup.toIntModule` of its additive group, which
+  -- instance search would find first. As `restrictLine` is not reducible, instance search on
+  -- `o.restrictLine s t` finds `ModuleCat.isModule`, which is this structure; the body is exposed
+  -- so that the pure tensors `x ⊗ₜ f` are elements of `o.restrictLine s t` in other files too.
   @ModuleCat.of ℤ _ (o.line t ⊗[ℤ] Module.Dual ℤ (o.line s)) _ TensorProduct.instModule
 
-/-- The lines of the restricted orientation data are invertible, from Mathlib's instances for
-the dual and the tensor product of invertible modules. The two `ℤ`-module structures on the
-tensor product, as a module and as an additive group, agree. -/
-instance (t : Iic s) : Module.Invertible ℤ (o.restrictLine s t) := by
-  convert Module.Invertible.instTensorProduct ℤ (o.line t) (Module.Dual ℤ (o.line s)) using 2
-  exact Subsingleton.elim _ _
+/-- The lines of the restricted orientation data are invertible, by Mathlib's instance for the
+tensor product of invertible modules, the dual of an invertible module being invertible. -/
+instance (t : Iic s) : Module.Invertible ℤ (o.restrictLine s t) :=
+  Module.Invertible.instTensorProduct ℤ (o.line t) (Module.Dual ℤ (o.line s))
 
-/- Instance search finds the `ℤ`-module structure `AddCommGroup.toIntModule` of an additive group
-before the module structures of tensor products and of objects of `ModuleCat ℤ`; the linear
-equivalences of tensor products below are stated for the latter. The two agree, as `ℤ`-module
-structures are unique. -/
-attribute [-instance] AddCommGroup.toIntModule
+/-- The pure tensor `x ⊗ f` of `x : o_t` and `f : o_s^∨`, as an element of the line
+`o.restrictLine s t`. Statements about elements of the line are written with it: the term
+`x ⊗ₜ f` has the type `o.restrictLine s t` only up to unfolding `restrictLine`, which `simp`
+does not do. -/
+def restrictLineTmul {t : Iic s} (x : o.line t) (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLine s t :=
+  x ⊗ₜ f
+
+theorem restrictLineTmul_def {t : Iic s} (x : o.line t) (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s x f = x ⊗ₜ f :=
+  (rfl)
+
+/-- Two linear maps out of the line `o.restrictLine s t` agree if they agree on the pure tensors
+`restrictLineTmul`. -/
+@[ext]
+theorem restrictLine_hom_ext {t : Iic s} {M : ModuleCat.{u} ℤ} {φ ψ : o.restrictLine s t ⟶ M}
+    (h : ∀ x f, φ.hom (o.restrictLineTmul s x f) = ψ.hom (o.restrictLineTmul s x f)) :
+    φ = ψ :=
+  ModuleCat.hom_ext (TensorProduct.ext' h)
 
 /-- The coboundary of `t < t'` in `Iic s`, with `dim t' = dim t + 1`, of the restriction of the
 orientation data `o` to the closed stratum of `s`: the coboundary `o_t ≅ o_t'` of `o`, tensored
@@ -302,8 +326,8 @@ theorem restrictCoboundary_def {t t' : Iic s} (htt' : t < t') (hdim : dim t' = d
 @[simp]
 theorem restrictCoboundary_hom_tmul {t t' : Iic s} (htt' : t < t')
     (hdim : dim t' = dim t + 1) (x : o.line t) (f : Module.Dual ℤ (o.line s)) :
-    (o.restrictCoboundary s htt' hdim).hom (x ⊗ₜ f) =
-      (o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).hom x ⊗ₜ f :=
+    (o.restrictCoboundary s htt' hdim).hom.hom (o.restrictLineTmul s x f) =
+      o.restrictLineTmul s ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).hom.hom x) f :=
   (rfl)
 
 /-- The inverse of the coboundary of the restricted orientation data is that of `o` on the first
@@ -311,48 +335,38 @@ factor. -/
 @[simp]
 theorem restrictCoboundary_inv_tmul {t t' : Iic s} (htt' : t < t')
     (hdim : dim t' = dim t + 1) (x : o.line t') (f : Module.Dual ℤ (o.line s)) :
-    (o.restrictCoboundary s htt' hdim).inv (x ⊗ₜ f) =
-      (o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).inv x ⊗ₜ f :=
+    (o.restrictCoboundary s htt' hdim).inv.hom (o.restrictLineTmul s x f) =
+      o.restrictLineTmul s ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).inv.hom x) f :=
   (rfl)
 
-/-- The contraction `o_s ⊗ (o_t ⊗ o_s^∨) ≃ o_t` of `ℤ`-modules: the swap of the two factors,
-then the evaluation `o_s^∨ ⊗ o_s ≃ ℤ` (`Module.Invertible.linearEquiv`) on the last two factors
-(`Module.Invertible.rightCancelEquiv`), an isomorphism since `o_s` is invertible. The swap has
-no sign. -/
-def restrictLineContract (t : Iic s) : o.line s ⊗[ℤ] o.restrictLine s t ≃ₗ[ℤ] o.line t :=
-  TensorProduct.comm ℤ (o.line s) (o.restrictLine s t) ≪≫ₗ
-    Module.Invertible.rightCancelEquiv (o.line t)
-      (Module.Invertible.linearEquiv ℤ (o.line s))
-
-/-- The contraction pairs the dual factor with the line of `s`. -/
-@[simp]
-theorem restrictLineContract_tmul (t : Iic s) (y : o.line s) (x : o.line t)
-    (f : Module.Dual ℤ (o.line s)) :
-    o.restrictLineContract s t (y ⊗ₜ (x ⊗ₜ f)) = f y • x := by
-  simp only [restrictLineContract, LinearEquiv.trans_apply, comm_tmul, assoc_tmul,
-    LinearEquiv.lTensor_tmul, Module.Invertible.linearEquiv_tmul, rid_tmul]
-  rw [← int_smul_eq_zsmul (o.line t).isModule]
-  -- `rid_tmul` gives the action of `ℤ` by `zsmul`, the statement that of the module `o_t`.
-  rfl
-
-/-- The isomorphism of `k`-modules `(k ⊗ o_s) ⊗_k (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`: the
-distributivity of base change over tensor products
-(`TensorProduct.AlgebraTensorModule.distribBaseChange`), then the base change of
-`restrictLineContract`. -/
+/-- The isomorphism of `k`-modules `(k ⊗ o_s) ⊗_k (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`: the base change
+(`LinearEquiv.baseChangeModuleIsoOfTensor`) of the contraction
+`o_s ⊗ (o_t ⊗ o_s^∨) ≃ o_t`, `y ⊗ (x ⊗ f) ↦ f y • x`
+(`Module.Invertible.leftCancelRightDualEquiv`), which swaps the factors of `o_t ⊗ o_s^∨` with no
+sign and then pairs `o_s` with `o_s^∨`. -/
 def restrictLineBaseChangeIso (t : Iic s) :
     ModuleCat.of k (k ⊗[ℤ] o.line s) ⊗ ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t) ≅
       ModuleCat.of k (k ⊗[ℤ] o.line t) :=
-  ((TensorProduct.AlgebraTensorModule.distribBaseChange ℤ k (o.line s)
-      (o.restrictLine s t)).symm ≪≫ₗ
-    (o.restrictLineContract s t).baseChange ℤ k _ _).toModuleIsoOfTensor
+  -- `N` is given, so that `o.restrictLine s t` carries its own module structure.
+  LinearEquiv.baseChangeModuleIsoOfTensor (N := o.restrictLine s t) k
+    (Module.Invertible.leftCancelRightDualEquiv ℤ (o.line s) (o.line t))
 
-/-- The linear map of `restrictLineBaseChangeIso`. -/
-theorem restrictLineBaseChangeIso_hom_hom (t : Iic s) :
-    (o.restrictLineBaseChangeIso s t).hom.hom =
-      ((TensorProduct.AlgebraTensorModule.distribBaseChange ℤ k (o.line s)
-        (o.restrictLine s t)).symm ≪≫ₗ
-      (o.restrictLineContract s t).baseChange ℤ k _ _).toLinearMap :=
-  LinearEquiv.toModuleIsoOfTensor_hom_hom _
+theorem restrictLineBaseChangeIso_def (t : Iic s) :
+    o.restrictLineBaseChangeIso s t =
+      LinearEquiv.baseChangeModuleIsoOfTensor (N := o.restrictLine s t) k
+        (Module.Invertible.leftCancelRightDualEquiv ℤ (o.line s) (o.line t)) :=
+  (rfl)
+
+/-- `restrictLineBaseChangeIso` sends `(a ⊗ y) ⊗ (b ⊗ (x ⊗ f))` to `(a * b) ⊗ (f y • x)`. -/
+theorem restrictLineBaseChangeIso_hom_tmul (t : Iic s) (a b : k) (y : o.line s) (x : o.line t)
+    (f : Module.Dual ℤ (o.line s)) :
+    (o.restrictLineBaseChangeIso s t).hom.hom ((a ⊗ₜ y) ⊗ₜ (b ⊗ₜ o.restrictLineTmul s x f)) =
+      (a * b) ⊗ₜ (f y • x) :=
+  (LinearEquiv.baseChangeModuleIsoOfTensor_hom_tmul (N := o.restrictLine s t) k _ a b y
+    (x ⊗ₜ f)).trans <| congrArg _ <|
+      -- The action of `f y : ℤ` on `o_t` as a module is the action of `ℤ` on its additive group.
+      (Module.Invertible.leftCancelRightDualEquiv_tmul_tmul y x f).trans
+        (int_smul_eq_zsmul (o.line t).isModule _ _)
 
 variable [Finite S] (I : Finset A) (t : Iic s)
 

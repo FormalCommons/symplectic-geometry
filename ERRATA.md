@@ -4006,35 +4006,6 @@ Palais1960.
   and the plan.
 - **Issue:** #30371.
 
-### Lines of the restriction of orientation data to a closed stratum
-
-- **Kind:** `difference`.
-- **Where:** `M6EWJ` *Implicit atlas with cell-like stratification*,
-  statement `6DN98@1`, the restriction of a cell-like stratified atlas to
-  $(X^{\le s},X^{<s})$; [Pardon2016], Definition 6.1.6.
-- **Difference:** the restricted orientation data of the library give the
-  stratum $t\le s$ the line $\mathfrak o_t\otimes\mathfrak o_s^\vee$
-  (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation.restrictLine`
-  in `Topology/ImplicitAtlas/CellLike/Orientation.lean`). Their isomorphism
-  of condition 3, `restrictNormalIso`, identifies
-  $\mathfrak o_s\otimes(\mathfrak o_t\otimes\mathfrak o_s^\vee)$ with
-  $\mathfrak o_t$ by `restrictLineContract`, which exchanges the two factors
-  of the first tensor product with no sign and then evaluates
-  $\mathfrak o_s^\vee$ on $\mathfrak o_s$. With the parities of Pardon's
-  lines and the Koszul rule, that exchange carries the sign
-  $(-1)^{|\mathfrak o_s|\,|\mathfrak o_t|}$. So, for a fixed $s$, the
-  library's isomorphism at $t$ and the Koszul-signed one differ by a sign
-  that depends on $t$ alone, the same at every $I$; a datum with one
-  convention gives one with the other by multiplying the isomorphism at $t$
-  by that sign. Whether the restricted data, with either sign, satisfy the
-  coboundary compatibility with the restricted coboundaries
-  $\mathfrak o_t\otimes\mathfrak o_s^\vee\cong\mathfrak o_{t'}\otimes
-  \mathfrak o_s^\vee$ was not checked for this entry.
-- **Compared with:** the plan, which states the restriction but not its
-  lines; the design `design/stratified-virtual-complexes.md`, which gives
-  the lines; and the note on Koszul signs in the approving review of
-  #29744, carried into #30819. [Pardon2016] was not read for this entry.
-- **Issue:** #30819.
 ### Perturbations of the Gromov–Witten thickening data are not antilinear
 
 - **Kind:** `difference`.

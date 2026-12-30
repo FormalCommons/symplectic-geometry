@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Linear equivalences out of a tensor product as isomorphisms out of the monoidal product
@@ -18,15 +19,26 @@ currying of internal homs) expect. `LinearEquiv.toModuleIsoOfTensor` gives it th
 that its users need not unfold `ModuleCat.of` and the monoidal product. Mathlib builds the
 associator and the unitors of `ModuleCat R` from `LinearEquiv.toModuleIso` in the same way.
 
+For an `R`-algebra `A`, `LinearEquiv.baseChangeModuleIsoOfTensor` gives the base change of such
+an `e` the same form:
+`ModuleCat.of A (A ⊗[R] M) ⊗ ModuleCat.of A (A ⊗[R] N) ≅ ModuleCat.of A (A ⊗[R] P)`. It is stated
+for any `R`, so that over `R = ℤ` it carries the module structure of the tensor product
+`M ⊗[ℤ] N`, and not the `ℤ`-module structure of its additive group, which instance search finds
+first when that tensor product is written over `ℤ`.
+
 ## Main definitions
 
 * `LinearEquiv.toModuleIsoOfTensor`: a linear equivalence `M ⊗[R] N ≃ₗ[R] P` as an isomorphism
   `ModuleCat.of R M ⊗ ModuleCat.of R N ≅ ModuleCat.of R P`.
+* `LinearEquiv.baseChangeModuleIsoOfTensor`: its base change to an `R`-algebra `A`, through
+  `TensorProduct.AlgebraTensorModule.distribBaseChange`.
 
 ## Main statements
 
 * `LinearEquiv.toModuleIsoOfTensor_def`: it is `e.toModuleIso`, so that other files can connect it
   to isomorphisms still written with `LinearEquiv.toModuleIso`.
+* `LinearEquiv.baseChangeModuleIsoOfTensor_hom_tmul`: the base change sends `(a ⊗ m) ⊗ (b ⊗ n)` to
+  `(a * b) ⊗ e (m ⊗ n)`.
 -/
 
 public section
@@ -64,6 +76,41 @@ theorem toModuleIsoOfTensor_inv_hom (e : M ⊗[R] N ≃ₗ[R] P) :
     e.toModuleIsoOfTensor.inv.hom = e.symm.toLinearMap :=
   (rfl)
 
+
+section BaseChange
+
+variable {R : Type*} [CommRing R] (A : Type u) [CommRing A] [Algebra R A] {M N P : Type u}
+  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
+
+/-- The base change to an `R`-algebra `A` of a linear equivalence `e : M ⊗[R] N ≃ₗ[R] P`, as an
+isomorphism `ModuleCat.of A (A ⊗[R] M) ⊗ ModuleCat.of A (A ⊗[R] N) ≅ ModuleCat.of A (A ⊗[R] P)`
+out of the monoidal product of `ModuleCat A`: the inverse of the distributivity of base change
+over tensor products (`TensorProduct.AlgebraTensorModule.distribBaseChange`), then
+`e.baseChange R A`. It sends `(a ⊗ m) ⊗ (b ⊗ n)` to `(a * b) ⊗ e (m ⊗ n)`
+(`baseChangeModuleIsoOfTensor_hom_tmul`). -/
+def baseChangeModuleIsoOfTensor (e : M ⊗[R] N ≃ₗ[R] P) :
+    ModuleCat.of A (A ⊗[R] M) ⊗ ModuleCat.of A (A ⊗[R] N) ≅ ModuleCat.of A (A ⊗[R] P) :=
+  ((TensorProduct.AlgebraTensorModule.distribBaseChange R A M N).symm ≪≫ₗ
+    e.baseChange R A _ _).toModuleIsoOfTensor
+
+theorem baseChangeModuleIsoOfTensor_def (e : M ⊗[R] N ≃ₗ[R] P) :
+    e.baseChangeModuleIsoOfTensor A =
+      ((TensorProduct.AlgebraTensorModule.distribBaseChange R A M N).symm ≪≫ₗ
+        e.baseChange R A _ _).toModuleIsoOfTensor :=
+  (rfl)
+
+/-- `LinearEquiv.baseChangeModuleIsoOfTensor` sends `(a ⊗ m) ⊗ (b ⊗ n)` to
+`(a * b) ⊗ e (m ⊗ n)`. -/
+theorem baseChangeModuleIsoOfTensor_hom_tmul (e : M ⊗[R] N ≃ₗ[R] P) (a b : A) (m : M) (n : N) :
+    (e.baseChangeModuleIsoOfTensor A).hom.hom ((a ⊗ₜ m) ⊗ₜ (b ⊗ₜ n)) = (a * b) ⊗ₜ e (m ⊗ₜ n) := by
+  -- The monoidal product of `ModuleCat A` is `ModuleCat.of A` of the tensor product, so its
+  -- pure tensors are those of the source of `distribBaseChange`.
+  rw [baseChangeModuleIsoOfTensor_def, toModuleIsoOfTensor_hom_hom]
+  exact (congrArg (e.baseChange R A _ _)
+    (TensorProduct.AlgebraTensorModule.distribBaseChange_symm_tmul R A m n a b)).trans
+    (LinearEquiv.baseChange_tmul R A _ _ _ _)
+
+end BaseChange
 end LinearEquiv
 
 end
