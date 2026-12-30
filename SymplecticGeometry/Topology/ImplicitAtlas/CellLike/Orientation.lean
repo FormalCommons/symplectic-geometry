@@ -516,6 +516,50 @@ theorem restrictNormalPushforwardIso_def :
         o.normalIso I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm :=
   (rfl)
 
+/-- `restrictNormalPushforwardIso` written as a composite of morphisms of sheaves: the steps of
+`restrictNormalPushforwardIso_def`, with the twist by `restrictLineBaseChangeIso` written as the
+precomposition with its inverse. -/
+theorem restrictNormalPushforwardIso_hom :
+    letI := (σ.restrictAtlas s).regLocusChartedSpace I
+    letI := 𝒜.regLocusChartedSpace I
+    (o.restrictNormalPushforwardIso s I t).hom =
+      (TopCat.Sheaf.pushforwardSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
+          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            (σ.restrictRegStratumIicHomeomorph I s t)).hom _).inv ≫
+        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
+          ((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+              (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+                (σ.restrictRegLocusHomeomorph I s))
+              (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+                (σ.restrictRegStratumIicHomeomorph I s t))
+              (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t)).inv.app
+              _ ≫
+            (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
+              (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))).map
+              ((σ.restrictRegLocusOrientationSheafIso k I s).hom ≫ (o.normalIso I s).inv) ≫
+            (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+              (ofHom (ContinuousMap.inclusion
+                (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))).hom.app _ ≫
+            (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
+              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+                (f := ofHom (ContinuousMap.inclusion
+                  (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))
+                (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
+                (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
+                (by ext; rfl)).hom.app _)) ≫
+        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
+        (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
+        (o.normalIso I t).hom ≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).inv :=
+  by
+  rw [restrictNormalPushforwardIso_def]
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_inv,
+    Iso.symm_inv, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv, Category.assoc,
+    Functor.map_comp]
+  erw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom]
+  erw [Iso.app_hom, Iso.symm_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv]
+  rfl
+
 /-- **Condition 3 of the restricted orientation data.** For `t ≤ s`, the isomorphism of sheaves of
 `k`-modules on the closed stratum `Y'` of `t` of the restricted stratification
 `σ.restrictCellLikeStratification s`, from `Hom(k ⊗ (o_t ⊗ o_s^∨), j'^* o_(R'))`, for the
@@ -554,6 +598,93 @@ theorem pushforward_mapIso_restrictNormalIso :
       o.restrictNormalPushforwardIso s I t :=
   Iso.ext <| by
     simp [restrictNormalIso_def]
+
+theorem whiskerLeft_restrictCoboundary_hom_comp_restrictLineBaseChangeIso_hom {t t' : Iic s}
+    (htt' : t < t') (hdim : dim t' = dim t + 1) :
+    ModuleCat.of k (k ⊗[ℤ] o.line s) ◁
+        ModuleCat.ofHom ((o.restrictCoboundary s htt' hdim).hom.hom.baseChange k) ≫
+      (o.restrictLineBaseChangeIso s t').hom =
+    (o.restrictLineBaseChangeIso s t).hom ≫
+      ModuleCat.ofHom ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).hom.hom.baseChange k) := by
+  refine ModuleCat.MonoidalCategory.tensor_ext fun x z ↦ ?_
+  induction x using TensorProduct.induction_on with
+  | zero => simp
+  | add x x' hx hx' => simp only [add_tmul, map_add, hx, hx']
+  | tmul a y =>
+  induction z using TensorProduct.induction_on with
+  | zero => simp
+  | add z z' hz hz' => simp only [tmul_add, map_add, hz, hz']
+  | tmul b l =>
+  induction l using TensorProduct.induction_on with
+  | zero =>
+    erw [tmul_zero, tmul_zero]; simp
+  | add l l' hl hl' =>
+    erw [tmul_add, tmul_add, map_add, map_add, hl, hl']
+  | tmul x f =>
+  rw [← o.restrictLineTmul_def s x f, ModuleCat.hom_comp, ModuleCat.hom_comp,
+    LinearMap.comp_apply, LinearMap.comp_apply, ModuleCat.hom_whiskerLeft, ModuleCat.hom_ofHom,
+    ModuleCat.hom_ofHom,
+    LinearMap.lTensor_tmul, LinearMap.baseChange_tmul, o.restrictCoboundary_hom_tmul,
+    o.restrictLineBaseChangeIso_hom_tmul, o.restrictLineBaseChangeIso_hom_tmul,
+    LinearMap.baseChange_tmul, map_zsmul]
+
+
+
+theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
+    (hdim : dim t' = dim t + 1) :
+    letI := (σ.restrictAtlas s).regLocusChartedSpace I
+    (o.restrictNormalIso s I t).hom =
+      (-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) •
+        ((sheafCompose_map _ (pre (ModuleCat.ofHom
+            ((o.restrictCoboundary s htt' hdim).inv.hom.baseChange k)))).app _ ≫
+          (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t')))).map
+            ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+              (f := ofHom (ContinuousMap.inclusion
+                (regStratumIic_subset_regStratumIic
+                  (σ := σ.restrictCellLikeStratification s) (I := I) htt'.le)))
+              (g := ofHom (ContinuousMap.subtypeVal
+                ((σ.restrictCellLikeStratification s).regStratumIic I t')))
+              (by ext; simp)).app _).inv ≫
+          (TopCat.Sheaf.pullbackSheafComposeIso
+              (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t')))
+              (ofHom (ContinuousMap.inclusion
+                (regStratumIic_subset_regStratumIic
+                  (σ := σ.restrictCellLikeStratification s) (I := I) htt'.le)))).inv.app _ ≫
+          (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
+              (regStratumIic_subset_regStratumIic
+                (σ := σ.restrictCellLikeStratification s) (I := I) htt'.le)))).map
+            (o.restrictNormalIso s I t').hom ≫
+          (σ.restrictCellLikeStratification s).regStratumBoundaryMap I k htt' hdim) := by
+  letI := (σ.restrictAtlas s).regLocusChartedSpace I
+  letI := 𝒜.regLocusChartedSpace I
+  apply (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+      (σ.restrictRegStratumIicHomeomorph I s t)).hom).map_injective
+  rw [← cancel_mono (σ.restrictRegStratumIicOrientationSheafIso k I s t).hom,
+    ← Functor.mapIso_hom, pushforward_mapIso_restrictNormalIso, Functor.map_zsmul,
+    Preadditive.zsmul_comp]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [σ.pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification k I s htt' hdim]
+  have hBC := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t'))
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+    (f' := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)))
+    (f := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
+      (I := I) (Subtype.coe_le_coe.2 htt'.le))))
+    (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le)).inv.naturality
+      (o.restrictNormalIso s I t').hom
+  simp only [Functor.comp_map] at hBC
+  rw [reassoc_of% hBC, ← Functor.map_comp_assoc, ← Functor.mapIso_hom (F := Sheaf.pushforward _ _),
+    pushforward_mapIso_restrictNormalIso, restrictNormalPushforwardIso_hom,
+    restrictNormalPushforwardIso_hom]
+  simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [o.normalIso_coboundary I (Subtype.coe_lt_coe.2 htt') hdim]
+  simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp]
+  congr 1
+  trace_state
+  sorry
+
+
 
 end Restrict
 
