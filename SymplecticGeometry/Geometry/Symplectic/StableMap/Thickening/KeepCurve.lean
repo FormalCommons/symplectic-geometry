@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Basic
 public import SymplecticGeometry.CategoryTheory.FaithfulDiv
 
 /-!

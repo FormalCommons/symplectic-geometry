@@ -71,6 +71,8 @@ functorial in `φ`.
   pullback of the restriction to `Z`.
 * `SymplecticGeometry.EquivariantStructure.isHom_id_iff`: the identity is equivariant from one
   structure to another exactly when they are equal.
+* `SymplecticGeometry.EquivariantStructure.isHom_of_subsingleton`: for a subsingleton monoid,
+  every morphism is equivariant for any two structures.
 * For trivial actions: `SymplecticGeometry.EquivariantStructure.isHom_trivial`, every morphism is
   equivariant for the trivial structures; `EquivariantStructure.pullback_trivial`, the
   structure pulled back from a trivial one is trivial; and
@@ -211,6 +213,18 @@ theorem isHom_trivial (hρ : ∀ g, ρ g = 1) (φ : F₁ ⟶ F₂) :
     ext ⟨V⟩
     rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app, trivial_iso_hom_app,
       trivial_iso_hom_app]
+    exact (φ.hom.naturality _).symm
+
+variable (e₁ e₂) in
+/-- For a subsingleton monoid `G`, every morphism of sheaves is equivariant for any two
+`G`-equivariant structures: the only element is `1`, whose isomorphisms identify the sections
+over `ρ(1)⁻¹ V = V` with those over `V`. -/
+theorem isHom_of_subsingleton [Subsingleton G] (φ : F₁ ⟶ F₂) : IsHom e₁ e₂ φ where
+  comm g := by
+    obtain rfl := Subsingleton.elim g 1
+    ext ⟨V⟩
+    rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app, iso_one_hom_app,
+      iso_one_hom_app]
     exact (φ.hom.naturality _).symm
 
 end General

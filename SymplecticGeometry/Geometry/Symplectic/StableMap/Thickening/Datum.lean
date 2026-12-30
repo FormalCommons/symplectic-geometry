@@ -22,7 +22,7 @@ This file defines the thickening data of the implicit atlas on the moduli space 
 of genus `g` with `n` marks in a manifold `M` ([Pardon2016], Definition 9.2.1), and the pullback
 of a relative form of a chart to a marked curve, through which the perturbation of a datum
 enters the thickened equation of `SymplecticGeometry.StableMap.ThickenedMap` in
-`StableMap/Thickening.lean`.
+`StableMap/Thickening/Basic.lean`.
 
 For a chart `c : SymplecticGeometry.CurveChart g n r` of stable curves, with total space `c.X`
 and smooth locus `c.Y`, the perturbations live on `c.Y × M`. At `(y, x)` such a perturbation is a
