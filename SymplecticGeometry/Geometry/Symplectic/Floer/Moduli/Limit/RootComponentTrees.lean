@@ -103,12 +103,12 @@ is left out. At a point that does not bubble, all the components there may be su
 is no stable tree at that point: the theorem says so as a second alternative.
 
 The coordinate `t` of an attachment point lies on the circle; the shifted attachment points are
-lifted to the plane with `TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`
-and `TrajectoryDomain.IsAttachmentLift`, both in `Trajectory/Coordinates.lean`, says that
-points of the plane are such lifts. The root components at a point `z` of a level `j` form the
-finset `rootComponentsAt` (`RootComponentsAt.lean`). The trees of the components are
-pseudoholomorphic for the structure of `σ` at the limit point of the simplex of the component,
-which is that of the limit cylinder at `z`
+lifted to the plane with `TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`,
+whose conclusion is stated with `TrajectoryDomain.IsAttachmentLift`: points of the plane that are
+such lifts. Both are in `Trajectory/Coordinates.lean`. The root components at a point `z` of a
+level `j` form the finset `rootComponentsAt` (`RootComponentsAt.lean`). The trees of the
+components are pseudoholomorphic for the structure of `σ` at the limit point of the simplex of
+the component, which is that of the limit cylinder at `z`
 (`Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_tendsto_sub`).
 
 The identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameSpheres`

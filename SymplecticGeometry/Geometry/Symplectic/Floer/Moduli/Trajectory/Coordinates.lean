@@ -44,6 +44,8 @@ read off as a map on the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderLift`: for one map `u i : ℝ × ℝ → X` of
   period one in `t` per cylinder, the map on the punctured domain that sends the point of
   coordinates `(s, t)` of the cylinder `i` to `u i (s, t)`.
+* `TrajectoryDomain.IsAttachmentLift`: points of the plane that lift the shifted coordinates of
+  the attachment points of a sequence of components and converge.
 
 ## Main results
 
@@ -72,10 +74,7 @@ read off as a map on the glued curve.
   cylinder, attached at the shifted coordinates `(c + (y l).1, (y l).2)`, have distinct `y l`.
 * `TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`: for sequences of such roots
   whose shifted coordinates converge, the points `y l` can be chosen in `ℝ × ℝ` so that they
-  converge too.
-* `TrajectoryDomain.IsAttachmentLift`: points of the plane that lift the shifted coordinates of
-  the attachment points of a sequence of components and converge; the conclusion of the previous
-  lemma is stated with it.
+  converge too, as lifts in the sense of `TrajectoryDomain.IsAttachmentLift`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.joined_spherePoint_cylinderPoint`: in the punctured
   domain, every point of a component that is not a cylinder is joined by a path to every point
   of the cylinder to which it is attached, through the components of the dual tree between them.
