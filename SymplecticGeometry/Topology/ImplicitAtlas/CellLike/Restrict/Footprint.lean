@@ -98,24 +98,20 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
                 (g := ofHom (ContinuousMap.subtypeVal
                   ((σ.restrictCellLikeStratification s).regStratumIic J t))) rfl).app _).hom ≫
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                (f := ofHom ((ContinuousMap.subtypeVal
-                  ((σ.restrictCellLikeStratification s).regStratumIic J t)).restrictPreimage
-                    ((σ.restrictAtlas s).regLocusSlice h)))
+                (f := ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
                 (g := ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)))
-                (by rfl)).app _).inv) ≫
+                (ofHom_regStratumIicSliceInclusion_comp_ofHom_subtypeVal
+                  (σ.restrictCellLikeStratification s) h t)).app _).inv) ≫
           (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-              (ofHom ((ContinuousMap.subtypeVal
-                ((σ.restrictCellLikeStratification s).regStratumIic J t)).restrictPreimage
-                  ((σ.restrictAtlas s).regLocusSlice h)))).inv.app _ ≫
-          (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.subtypeVal
-              ((σ.restrictCellLikeStratification s).regStratumIic J t)).restrictPreimage
-                ((σ.restrictAtlas s).regLocusSlice h)))).map
+              (ofHom
+                  ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion
+                    h t))).inv.app _ ≫
+          (Sheaf.pullback (ModuleCat.{u} k) (ofHom
+              ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))).map
             ((σ.restrictAtlas s).regLocusSliceNormalOrientationIso k h).hom ≫
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom ((ContinuousMap.subtypeVal
-                ((σ.restrictCellLikeStratification s).regStratumIic J t)).restrictPreimage
-                  ((σ.restrictAtlas s).regLocusSlice h)))
+              (f := ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
               (g := ofHom ((σ.restrictAtlas s).regLocusSliceFootprint h)) rfl).app _).hom ≫
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
               (f := ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h
@@ -160,16 +156,15 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
                 (g := ofHom (ContinuousMap.subtypeVal
                   ((σ.restrictCellLikeStratification s).regStratumIic J t))) rfl).app _).hom ≫
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                (f := ofHom ((ContinuousMap.subtypeVal
-                  ((σ.restrictCellLikeStratification s).regStratumIic J t)).restrictPreimage
-                    ((σ.restrictAtlas s).regLocusSlice h)))
+                (f := ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
                 (g := ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)))
-                (by rfl)).app _).inv) ≫
+                (ofHom_regStratumIicSliceInclusion_comp_ofHom_subtypeVal
+                  (σ.restrictCellLikeStratification s) h t)).app _).inv) ≫
           (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-              (ofHom ((ContinuousMap.subtypeVal
-                ((σ.restrictCellLikeStratification s).regStratumIic J t)).restrictPreimage
-                  ((σ.restrictAtlas s).regLocusSlice h)))).inv.app _) ≫
+              (ofHom
+                  ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion
+                    h t))).inv.app _) ≫
       (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
@@ -239,10 +234,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
       (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I)))
   have h956 :=
     σ.pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictAtlas_hom k h s t
-  -- Strip the common steps of `N'` on both sides. The morphisms after the twist are written on
-  -- the domain of `restrictPreimage` and not on `Y'_J ↓∩ C'_IJ`, the source of `φ_C`; the two are
-  -- equal only by unfolding, so `rw [Functor.map_comp]` and `simp` do not split their composites,
-  -- and `Functor.map_comp` is applied by unification instead.
+  -- Strip the common steps of `N'` on both sides, applying `Functor.map_comp` by unification.
   rw [Functor.map_comp, Category.assoc]
   refine Eq.trans ?_ ((eq_whisker ((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _)
     (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map_comp _ _) _).trans
@@ -256,7 +248,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
     (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map_comp _ _) _) ?_
   rw [Category.assoc]
   conv_lhs => simp only [Iso.app_hom, Iso.app_inv, Functor.map_comp, Category.assoc]
-  -- the footprint side, by the cube; `erw` for the same reason as above
+  -- the footprint side, by the cube; `rw` does not find the left side of `hfoot`
   erw [reassoc_of% hfoot]
   -- move `restrictRegLocusOrientationSheafIso k I s` past the identifications of pullbacks
   rw [← Sheaf.pullbackCompIsoOfEq_inv_naturality,
@@ -264,13 +256,11 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
   -- the slice comparison, by the comparison on the closed stratum of `t`
   refine Eq.trans ?_ (Category.assoc _ _ _)
   refine Eq.trans ?_ (eq_whisker h956 _)
-  -- what is left are reassociations, through `erw` for the same reason, and the two sides then
-  -- differ only in how the spaces of the composites are written
+  -- what is left are reassociations, through `erw` since `rw` does not find the pattern
   symm
   erw [Category.assoc, Category.assoc]
   simp only [Functor.map_comp, Iso.app_hom, Iso.app_inv]
   erw [Category.assoc]
-  rfl
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

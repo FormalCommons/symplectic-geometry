@@ -552,9 +552,7 @@ of `t` of the restricted stratification in the slice of the restricted atlas, fo
 `restrictRegLocusSliceHomeomorph h s`, is `restrictRegStratumSliceHomeomorph h s t` followed by
 the inclusion `Y_J^t ↓∩ C_IJ ⊆ Y_J^s ↓∩ C_IJ`. -/
 theorem ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph (t : Iic s) :
-    TopCat.ofHom ((ContinuousMap.subtypeVal
-        ((σ.restrictCellLikeStratification s).regStratumIic J t)).restrictPreimage
-          ((σ.restrictAtlas s).regLocusSlice h)) ≫
+    TopCat.ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t) ≫
         (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
           (σ.restrictRegLocusSliceHomeomorph h s)).hom =
       (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
@@ -1110,9 +1108,8 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
     letI := (σ.restrictAtlas s).regLocusChartedSpace I
     (Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
         (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map
-        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.subtypeVal
-          ((σ.restrictCellLikeStratification s).regStratumIic J t)).restrictPreimage
-            ((σ.restrictAtlas s).regLocusSlice h)))).map
+        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom
+            ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))).map
           ((σ.restrictAtlas s).regLocusSliceNormalOrientationIso k h).hom) ≫
       (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))

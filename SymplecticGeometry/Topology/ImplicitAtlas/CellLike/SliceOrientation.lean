@@ -31,6 +31,9 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   slice (`Y_J^s ↓∩ C_IJ`) into `Y_I^s` is a local homeomorphism
   (`TauCeti.ImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceInterFootprint`).
   `CellLike/StratumBoundarySlice.lean` does the same for their boundaries.
+* `regStratumIicSliceInclusion h s`: the inclusion `Y_J^s ↓∩ C_IJ → C_IJ`, with its source
+  written as `Y_J^s ↓∩ C_IJ`, the source of the inclusion into `Y_J^s` and of the footprint map,
+  so that the statements of condition 3 compose morphisms of sheaves over one spelling of it.
 * `exists_openPartialHomeomorph_halfSpaceOrSelf_stratum`: the cell-like local product models of
   condition 2 of Pardon's Definition 6.1.6, read on the part `X_J^P` of `X_J` with strata in a set
   `P`, for a pair `(P, Q)` of sets of strata that cell-like stratifications read as manifolds with
@@ -565,8 +568,7 @@ theorem regStratumSliceNormalOrientationIso_self_comm (I : Finset A) (s : S) (L 
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)))).map φ := by
   rw [regStratumSliceNormalOrientationIso_self_hom, regLocusSliceNormalOrientationIso_self_hom]
-  -- the general step, for the inclusions and footprint maps; the slice `Y_I^s ↓∩ C_II` appears
-  -- there also as the preimage of `C_II` under `Y_I^s → X_I^reg`, the same space by definition
+  -- the general step, for the inclusions and footprint maps
   exact regStratumSliceNormalOrientationIso_self_comm_aux _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ
 end OrientationIso
 
