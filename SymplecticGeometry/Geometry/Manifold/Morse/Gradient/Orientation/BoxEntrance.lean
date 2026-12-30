@@ -38,7 +38,7 @@ whose readings in a `C¹` chart tend to that of `ι₀`, the same composites map
 for large `n`, onto graphs `{(τₙ u, u)}` over `B.unstable` of linear maps `τₙ` with a limit, and
 still carry the orientation of `C` to the one given by `or`. These are the graphs at the entrance
 of the box that
-`NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`
+`eventually_exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`
 follows through it.
 
 ## Main results
@@ -62,7 +62,7 @@ the normal spaces of the stable manifold on the local stable disc is the entranc
 Since `B.q ∘ φ_{s₁}` is `C¹` near `y₀`, the composites `d(B.q) ∘ dφ_{s₁} ∘ ιₙ` at `yₙ` tend to
 the one at `y₀`
 (`ContMDiffAt.tendsto_mfderiv_comp_mfderiv_comp_of_tendsto_mfderiv_chart_comp`), as in
-`SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`.
+`SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq`.
 The graphs then come from `ContinuousLinearMap.exists_eventually_range_eq_range_prod_and_tendsto`,
 and the orientation from
 `Orientation.eventually_exists_continuousLinearEquiv_and_map_eq_of_tendsto`.

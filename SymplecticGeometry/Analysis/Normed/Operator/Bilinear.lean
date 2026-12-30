@@ -21,6 +21,8 @@ import TauCeti.Analysis.Normed.Operator.Prod
   `ContinuousLinearMap.apply_mk_eq_smul_add_smul` applied in both arguments.
 * `ContinuousLinearMap.compL_flip_apply`: the flip of `ContinuousLinearMap.compL` at `g`, applied
   to `f`, is `f ∘L g`.
+* `Filter.Tendsto.clm_comp`: composition of continuous linear maps respects limits along any
+  filter; it is the `Tendsto` form of Mathlib's `ContinuousAt.clm_comp`.
 * `ContinuousOn.clm_bilinearComp`: the pullback `(v, w) ↦ B x (L₁ x v) (L₂ x w)` of a family of
   continuous bilinear maps along two families of continuous linear maps, all continuous on a set
   of parameters in any topological space, is continuous on it. `Continuous.clm_bilinearComp` is
@@ -79,6 +81,22 @@ theorem compL_flip_apply (g : E →L[𝕜] F) (f : F →L[𝕜] G) :
 end CompL
 
 end ContinuousLinearMap
+
+section CompTendsto
+
+open Filter Topology
+
+variable {α 𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] [SeminormedAddCommGroup G]
+  [NormedSpace 𝕜 G] {l : Filter α}
+
+/-- If `g a → g₀` and `f a → f₀` along a filter, then `g a ∘L f a → g₀ ∘L f₀` along it. -/
+theorem Filter.Tendsto.clm_comp {g : α → F →L[𝕜] G} {f : α → E →L[𝕜] F} {g₀ : F →L[𝕜] G}
+    {f₀ : E →L[𝕜] F} (hg : Tendsto g l (𝓝 g₀)) (hf : Tendsto f l (𝓝 f₀)) :
+    Tendsto (fun a ↦ g a ∘L f a) l (𝓝 (g₀ ∘L f₀)) :=
+  ((ContinuousLinearMap.compL 𝕜 E F G).continuous₂.tendsto _).comp (hg.prodMk_nhds hf)
+
+end CompTendsto
 
 section BilinearComp
 

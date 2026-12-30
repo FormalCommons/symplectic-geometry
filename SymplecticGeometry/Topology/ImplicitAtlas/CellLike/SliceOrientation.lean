@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.ZeroDim
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Self
+import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
 
 /-!
 # The closed strata of the regular loci along the footprint maps
@@ -65,6 +67,15 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   both follow from
   `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal`,
   here after the orientation sheaf of `Y_I^s` is identified with that of its charts.
+* `regStratumSliceNormalOrientationIso_self_comm`: so at `subset_refl I` the compatibility of
+  condition 3 with the footprint maps (`Orientation.normalIso_footprintMap` in
+  `CellLike/Orientation.lean`) holds for any morphism in place of the isomorphism of condition 3:
+  once both slice comparisons are written with the identifications above, both sides are the
+  same identification followed by the pullback of that morphism along the footprint map. This
+  uses that removing a unit twist commutes with the pullback
+  (`TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom`) and
+  with the exchange of two twists
+  (`CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit`).
 
 ## References
 
@@ -362,6 +373,175 @@ theorem regStratumSliceNormalOrientationIso_self_hom (I : Finset A) (s : S) :
   rw [regStratumSliceNormalOrientationIso_self]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom]
 
+/-- The last step of `regStratumSliceNormalOrientationIso_self_comm`: the pullback identifications
+that remain once both twists are removed. It is stated for arbitrary maps, so that the footprint
+maps, equal to the inclusions only up to a proof, can be replaced by them. -/
+private theorem regStratumSliceNormalOrientationIso_self_comm_aux_pullback
+    {k : Type u} [CommRing k] {Z Y C X : TopCat.{u}} (i : Z ⟶ Y) (j : Y ⟶ X)
+    (r : Z ⟶ C) (c foot : C ⟶ X) (ψ : Z ⟶ Y) (efoot : c ≫ 𝟙 X = foot)
+    (eψ : i ≫ 𝟙 Y = ψ)
+    (h₁ : r ≫ c = i ≫ j) (h₂ : ψ ≫ j = r ≫ foot) (K : ModuleCat.{u} k)
+    [∀ z : Z, Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds z)ᵒᵖ (ihom K)]
+    [∀ y : Y, Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds y)ᵒᵖ (ihom K)]
+    (o : X.Sheaf (ModuleCat.{u} k)) {F : Y.Sheaf (ModuleCat.{u} k)}
+    (φ : (sheafCompose _ (ihom K)).obj ((Sheaf.pullback (ModuleCat.{u} k) j).obj o) ⟶ F) :
+    (Sheaf.pullbackSheafComposeIso (ihom K) i).inv.app _ ≫ (Sheaf.pullback _ i).map φ ≫
+        (Sheaf.pullback _ i).map ((Sheaf.pullbackIdIso _ Y).inv.app F) ≫
+        (Sheaf.pullbackCompIsoOfEq _ eψ).hom.app F =
+      (sheafCompose _ (ihom K)).map
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := i) (g := j) rfl).hom.app o ≫
+            (Sheaf.pullbackCompIsoOfEq _ h₁).inv.app o ≫
+            (Sheaf.pullback _ r).map
+              ((Sheaf.pullback _ c).map ((Sheaf.pullbackIdIso _ X).inv.app o)) ≫
+            (Sheaf.pullback _ r).map ((Sheaf.pullbackCompIsoOfEq _ efoot).hom.app o) ≫
+            (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := r) (g := foot) rfl).hom.app o ≫
+            (Sheaf.pullbackCompIsoOfEq _ h₂).inv.app o) ≫
+        (Sheaf.pullbackSheafComposeIso (ihom K) ψ).inv.app _ ≫ (Sheaf.pullback _ ψ).map φ := by
+  obtain rfl : foot = c := efoot.symm.trans (Category.comp_id c)
+  obtain rfl : ψ = i := eψ.symm.trans (Category.comp_id i)
+  rw [Sheaf.pullbackCompIsoOfEq_hom_app_comp_id, Sheaf.pullbackCompIsoOfEq_hom_app_comp_id]
+  simp only [← Functor.map_comp, ← Functor.map_comp_assoc, Iso.inv_hom_id_app]
+  simp only [Functor.id_obj, Category.comp_id, CategoryTheory.Functor.map_id, Category.id_comp]
+  rw [reassoc_of% (Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq h₁ rfl rfl h₂)]
+  simp
+
+/-- The step of `regStratumSliceNormalOrientationIso_self_comm` after the slice comparisons are
+unfolded, for arbitrary maps in place of the inclusions and footprint maps. -/
+private theorem regStratumSliceNormalOrientationIso_self_comm_aux
+    {k : Type u} [CommRing k] {Z Y C X : TopCat.{u}} (i : Z ⟶ Y) (j : Y ⟶ X)
+    (r : Z ⟶ C) (c foot : C ⟶ X) (ψ : Z ⟶ Y) (efoot : c ≫ 𝟙 X = foot)
+    (eψ : i ≫ 𝟙 Y = ψ)
+    (h₁ : r ≫ c = i ≫ j) (h₂ : ψ ≫ j = r ≫ foot) (K L' : ModuleCat.{u} k)
+    (e : L' ≅ MonoidalCategory.tensorUnit (ModuleCat.{u} k))
+    [∀ z : Z, Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds z)ᵒᵖ (ihom K)]
+    [∀ y : Y, Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds y)ᵒᵖ (ihom K)]
+    [∀ z : Z, Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds z)ᵒᵖ (ihom L')]
+    [∀ y : C, Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds y)ᵒᵖ (ihom L')]
+    (o : X.Sheaf (ModuleCat.{u} k)) {F : Y.Sheaf (ModuleCat.{u} k)}
+    (φ : (sheafCompose _ (ihom K)).obj ((Sheaf.pullback (ModuleCat.{u} k) j).obj o) ⟶ F) :
+    (sheafCompose _ (ihom L')).map ((Sheaf.pullbackSheafComposeIso (ihom K) i).inv.app _ ≫
+        (Sheaf.pullback _ i).map φ) ≫
+        (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e _).hom ≫
+        (Sheaf.pullback _ i).map ((Sheaf.pullbackIdIso _ Y).inv.app F) ≫
+        (Sheaf.pullbackCompIsoOfEq _ eψ).hom.app F =
+      (CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso K L').hom.app _ ≫
+        (sheafCompose _ (ihom K)).map
+          ((sheafCompose _ (ihom L')).map
+              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := i) (g := j) rfl).hom.app o ≫
+                (Sheaf.pullbackCompIsoOfEq _ h₁).inv.app o) ≫
+            (Sheaf.pullbackSheafComposeIso (ihom L') r).inv.app _ ≫
+            (Sheaf.pullback _ r).map
+              ((CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e _).hom ≫
+                (Sheaf.pullback _ c).map ((Sheaf.pullbackIdIso _ X).inv.app o) ≫
+                (Sheaf.pullbackCompIsoOfEq _ efoot).hom.app o) ≫
+            (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := r) (g := foot) rfl).hom.app o ≫
+            (Sheaf.pullbackCompIsoOfEq _ h₂).inv.app o) ≫
+        (Sheaf.pullbackSheafComposeIso (ihom K) ψ).inv.app _ ≫ (Sheaf.pullback _ ψ).map φ := by
+  have hM :
+      (sheafCompose _ (ihom L')).map
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := i) (g := j) rfl).hom.app o ≫
+            (Sheaf.pullbackCompIsoOfEq _ h₁).inv.app o) ≫
+        (Sheaf.pullbackSheafComposeIso (ihom L') r).inv.app _ ≫
+        (Sheaf.pullback _ r).map
+          ((CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e _).hom ≫
+            (Sheaf.pullback _ c).map ((Sheaf.pullbackIdIso _ X).inv.app o) ≫
+            (Sheaf.pullbackCompIsoOfEq _ efoot).hom.app o) ≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := r) (g := foot) rfl).hom.app o ≫
+        (Sheaf.pullbackCompIsoOfEq _ h₂).inv.app o =
+      (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e _).hom ≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := i) (g := j) rfl).hom.app o ≫
+        (Sheaf.pullbackCompIsoOfEq _ h₁).inv.app o ≫
+        (Sheaf.pullback _ r).map
+          ((Sheaf.pullback _ c).map ((Sheaf.pullbackIdIso _ X).inv.app o)) ≫
+        (Sheaf.pullback _ r).map ((Sheaf.pullbackCompIsoOfEq _ efoot).hom.app o) ≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := r) (g := foot) rfl).hom.app o ≫
+        (Sheaf.pullbackCompIsoOfEq _ h₂).inv.app o := by
+    simp only [Functor.map_comp, Category.assoc]
+    rw [Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_assoc]
+    rw [← Functor.map_comp_assoc]
+    exact (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_naturality_assoc e _ _).trans
+      (by simp only [Category.assoc])
+  rw [CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_naturality_assoc, hM,
+    Functor.map_comp_assoc]
+  conv_rhs => rw [← Category.assoc]
+  refine Eq.trans ?_ (congrArg (· ≫ _)
+    (CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit
+      K e _)).symm
+  refine congrArg (_ ≫ ·) ?_
+  have := regStratumSliceNormalOrientationIso_self_comm_aux_pullback i j r c foot ψ efoot eψ
+    h₁ h₂ K o φ
+  simp only [Functor.map_comp, Category.assoc] at this ⊢
+  exact this
+
+/-- **The footprint compatibility at `I ⊆ I`.** At `subset_refl I`, the compatibility of a
+morphism with the footprint maps, the condition `Orientation.normalIso_footprintMap`, holds for
+every morphism `φ : Hom(k ⊗ L, j^* o_(X_I^reg)) ⟶ o_(Y_I^s)` of sheaves of `k`-modules on
+`Y_I^s`, for any invertible `ℤ`-module `L`, put in place of both `normalIso I s` and
+`normalIso J s`: both slice comparisons are then made of canonical identifications
+(`regStratumSliceNormalOrientationIso_self` and
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso_self`), and both sides are
+`ψ^* φ`, for the footprint map `ψ`, after the same identification. -/
+theorem regStratumSliceNormalOrientationIso_self_comm (I : Finset A) (s : S) (L : ModuleCat.{u} ℤ)
+    [Module.Invertible ℤ L]
+    (φ : letI := 𝒜.regLocusChartedSpace I
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] L)))).obj
+        ((Sheaf.pullback (ModuleCat.{u} k)
+          (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))).obj
+          (orientationSheaf k (𝒜.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) ⟶
+      (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) :
+    letI := 𝒜.regLocusChartedSpace I
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))).map
+        ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] L)))
+            (ofHom (ContinuousMap.subtypeVal
+              (σ.regStratumIic I s ↓∩ 𝒜.regLocusSlice (subset_refl I))))).inv.app _ ≫
+          (Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.subtypeVal
+              (σ.regStratumIic I s ↓∩ 𝒜.regLocusSlice (subset_refl I))))).map φ) ≫
+      (σ.regStratumSliceNormalOrientationIso k (subset_refl I) s).hom =
+    (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] L)) (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α)))).hom.app _ ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] L)))).map
+        ((sheafCompose _ (ihom (ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))).map
+            (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
+              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+                (f := ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic I s)).restrictPreimage
+                  (𝒜.regLocusSlice (subset_refl I))))
+                (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))))
+                (by rfl)).app _).inv) ≫
+          (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+              (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))
+              (ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic I s)).restrictPreimage
+                (𝒜.regLocusSlice (subset_refl I))))).inv.app _ ≫
+          (Sheaf.pullback (ModuleCat.{u} k) (ofHom
+              ((ContinuousMap.subtypeVal (σ.regStratumIic I s)).restrictPreimage
+                (𝒜.regLocusSlice (subset_refl I))))).map
+            (𝒜.regLocusSliceNormalOrientationIso k (subset_refl I)).hom ≫
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+              (f := ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic I s)).restrictPreimage
+                (𝒜.regLocusSlice (subset_refl I))))
+              (g := ofHom (𝒜.regLocusSliceFootprint (subset_refl I))) rfl).app _).hom ≫
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+              (f := ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)
+                  (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)))
+              (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
+              (by
+                ext x
+                exact congrArg Subtype.val
+                  (𝒜.coe_regLocusSliceInterFootprint_apply (subset_refl I)
+                    (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s) x))).app
+                _).inv) ≫
+      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] L)))
+          (ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)
+              (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)))).inv.app _ ≫
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)))).map φ := by
+  rw [regStratumSliceNormalOrientationIso_self_hom, regLocusSliceNormalOrientationIso_self_hom]
+  -- the general step, for the inclusions and footprint maps; the slice `Y_I^s ↓∩ C_II` appears
+  -- there also as the preimage of `C_II` under `Y_I^s → X_I^reg`, the same space by definition
+  exact regStratumSliceNormalOrientationIso_self_comm_aux _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ
 end OrientationIso
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification

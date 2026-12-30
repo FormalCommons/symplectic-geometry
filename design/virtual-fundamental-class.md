@@ -985,8 +985,8 @@ them fails.
        for the functional `f` of the half-space of $Y_{IJ}$ (these product
        charts are new, a few dozen lines). Both are K-sheaves by Tau Ceti's
        `isKSheaf_localHomologyKPresheaf_halfSpace`, and the map is an
-       isomorphism at points (`isIso_orientationLineCrossKPresheafHom_app_singleton`),
-       so it is an isomorphism (`IsKSheaf.isIso_of_forall_isIso_app_singleton`).
+       isomorphism over any Hausdorff base
+       (`isIso_orientationLineCrossKPresheafHom`).
        In the absolute case both sides are $\mathcal H^0$ of
        `relativeConeKPresheafOf`, K-sheaves by purity (step 4 and Tau
        Ceti's `IsPure.isKSheaf_homology_zero`). The map is new: the

@@ -38,6 +38,11 @@ work with are asked to satisfy them.
 * `SymplecticGeometry.NegGradientBoxChart.ReadsFlowOn`: a map on the product of the two factors
   reads the negative gradient flow forward on the box of a given radius, along the orbits that
   stay in it; it does so in every smaller box (`NegGradientBoxChart.ReadsFlowOn.mono`).
+* `SymplecticGeometry.NegGradientBoxChart.ReadsInvariantSets`: box charts `B` at `c` and `B'` at
+  `c'` read the unstable set of `c` in the kernel of `B.P` and the stable set of `c'` in the range
+  of `B'.P`, on closed balls in the targets of their charts; on a box that the chart sends into
+  such a ball, this gives the four conditions above
+  (`NegGradientBoxChart.ReadsInvariantSets.unstableSetOnFactor` and its three companions).
 
 ## References
 
@@ -247,6 +252,77 @@ theorem UnstableSetOnFactor.fst_eq_zero {r : ℝ} (h : B.UnstableSetOnFactor r)
   (B.unstableSetOnFactor_def r).1 h y hy hu
 
 end RiemannianBundle
+
+end NegGradientBoxChart
+
+namespace NegGradientBoxChart
+
+variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c c' : M}
+
+/-- **Box charts that read the invariant sets on balls.** For box charts `B` at `c` and `B'` at
+`c'` and radii `ρ`, `ρ'`: the closed ball of radius `ρ` lies in the target of `B.q`, and a point
+`w` of it is read from the unstable set of `c` exactly when `B.P w = 0`; the closed ball of
+radius `ρ'` lies in the target of `B'.q`, and a point `w` of it is read from the stable set of
+`c'` exactly when `w ∈ range B'.P`.
+
+These are the hypotheses on the charts of the transition from box `c` to box `c'` in
+`SymplecticGeometry.exists_lipschitzOnWith_image_exits_comp_negGradientFlow` and the theorems
+built on it. -/
+structure ReadsInvariantSets (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c')
+    (ρ ρ' : ℝ) : Prop where
+  closedBall_ρ_subset : closedBall (0 : E) ρ ⊆ B.q.target
+  mem_unstableSet_iff : ∀ w ∈ closedBall (0 : E) ρ,
+    (B.q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ B.P w = 0)
+  closedBall_ρ'_subset : closedBall (0 : E) ρ' ⊆ B'.q.target
+  mem_stableSet_iff : ∀ w ∈ closedBall (0 : E) ρ',
+    (B'.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range B'.P)
+
+namespace ReadsInvariantSets
+
+variable [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {B : NegGradientBoxChart g hf c}
+  {B' : NegGradientBoxChart g hf c'} {ρ ρ' r : ℝ}
+
+/-- If `B` reads the unstable set of `c` on the ball of radius `ρ`, and `B.addL` maps the box of
+radius `r` into that ball, then `B` reads the unstable set of `c` on its unstable factor in that
+box. -/
+theorem unstableSetOnFactor (hB : B.ReadsInvariantSets B' ρ ρ')
+    (hr : MapsTo B.addL (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
+      (closedBall (0 : E) ρ)) :
+    B.UnstableSetOnFactor r :=
+  B.unstableSetOnFactor_of_mapsTo hr fun w hw ↦ (hB.mem_unstableSet_iff w hw).1
+
+/-- If `B'` reads the stable set of `c'` on the ball of radius `ρ'`, and `B'.addL` maps the box
+of radius `r` into that ball, then `B'` reads the stable set of `c'` on its stable factor in that
+box. -/
+theorem stableSetOnFactor (hB : B.ReadsInvariantSets B' ρ ρ')
+    (hr : MapsTo B'.addL (closedBall (0 : B'.stable) r ×ˢ closedBall (0 : B'.unstable) r)
+      (closedBall (0 : E) ρ')) :
+    B'.StableSetOnFactor r :=
+  B'.stableSetOnFactor_of_mapsTo hr fun w hw ↦ (hB.mem_stableSet_iff w hw).1
+
+/-- If `B` reads the unstable set of `c` on the ball of radius `ρ`, and `B.addL` maps the box of
+radius `r` into that ball, then `B` reads the unstable factor of that box into the unstable set of
+`c`. -/
+theorem unstableFactorInUnstableSet (hB : B.ReadsInvariantSets B' ρ ρ')
+    (hr : MapsTo B.addL (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
+      (closedBall (0 : E) ρ)) :
+    B.UnstableFactorInUnstableSet r := (B.unstableFactorInUnstableSet_def r).2 fun y hy ↦ by
+  rw [read_def]
+  exact (hB.mem_unstableSet_iff _ (hr (Prod.zero_mk_mem_closedBall_prod_iff.2
+    (mem_closedBall_zero_iff.1 hy)))).2 ((B.P_addL_eq_zero_iff _).2 rfl)
+
+/-- If `B'` reads the stable set of `c'` on the ball of radius `ρ'`, and `B'.addL` maps the box
+of radius `r` into that ball, then `B'` reads the stable factor of that box into the stable set
+of `c'`. -/
+theorem stableFactorInStableSet (hB : B.ReadsInvariantSets B' ρ ρ')
+    (hr : MapsTo B'.addL (closedBall (0 : B'.stable) r ×ˢ closedBall (0 : B'.unstable) r)
+      (closedBall (0 : E) ρ')) :
+    B'.StableFactorInStableSet r := (B'.stableFactorInStableSet_def r).2 fun x hx ↦ by
+  rw [read_def]
+  exact (hB.mem_stableSet_iff _ (hr (Prod.mk_zero_mem_closedBall_prod_iff.2
+    (mem_closedBall_zero_iff.1 hx)))).2 ((B'.addL_mem_range_iff _).2 rfl)
+
+end ReadsInvariantSets
 
 end NegGradientBoxChart
 

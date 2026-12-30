@@ -27,15 +27,24 @@ $C_1(E(Y), E(Y')) \oplus C_2(B(Y), B(Y'))$:
   cycle in the point.
 
 This is `circleChains.fibreCycle R P v w`, written with `circleChains.inl` and `circleChains.inr`
-(`circleChains.fibreCycle_fst`, `circleChains.fibreCycle_snd`). With Mathlib's signs, the
-differential of the cone `CochainComplex.mappingCone` is $(a, b) \mapsto (-da, \pi_* a + db)$
-(`CochainComplex.mappingCone.inl_v_d`, `CochainComplex.mappingCone.inr_f_d`). Since $a_v$ is a
-cycle (`circleChains.d_orbitChain`) and $db = \pi_* a_v$, because $\pi$ is constant on the orbit
-of $v$ (`circleChains.d_fibrePointChain`), the element $(-a_v, b)$ is a cycle
+(`circleChains.fibreCycle_fst`, `circleChains.fibreCycle_snd`, through the projections
+`circleChains.fst` and `circleChains.snd`). With Mathlib's signs, the differential of the cone
+`CochainComplex.mappingCone` is $(a, b) \mapsto (-da, \pi_* a + db)$; on elements this is
+`circleChains.inl_v_d_apply`, and `HomologicalComplex.Hom.comm_apply` for the chain map
+`circleChains.inr`. Since $a_v$ is a cycle (`circleChains.d_orbitChain`) and
+$db = \pi_* a_v$, because $\pi$ is constant on the orbit of $v$
+(`circleChains.d_fibrePointChain`), the element $(-a_v, b)$ is a cycle
 (`circleChains.d_fibreCycle`). All three chains are additive in `w`, so `-w` gives their negatives
 (`map_neg`), and they are natural in equivariant maps of circle pairs
 (`circleChains.chainsFunctor_map_orbitChain`, `circleChains.chainsFunctor_map_fibrePointChain`,
 `circleChains.circleChains_map_fibreCycle`). Nothing here needs the subspace $Y'$ to be empty.
+
+The cycles of two points $v$, $v'$ joined by a path $\gamma$ in $E(Y)$ are homologous
+(`circleChains.exists_d_eq_fibreCycle_sub`): their difference is the differential of
+$(\alpha, \beta)$, where $\alpha$ is the `2`-chain swept by the orbits along $\gamma$
+(`SymplecticGeometry.orbitHomotopyChain`), with $d\alpha = a_v - a_{v'}$, and $\beta$ is a
+`3`-chain of $B(Y)$ over the path $\pi\circ\gamma$ with $d\beta = b_v - b_{v'} - \pi_*\alpha$
+(`SymplecticGeometry.exists_singularChains_d_eq_sub_orbitHomotopyChain`).
 
 ## Main definitions
 
@@ -48,6 +57,8 @@ of $v$ (`circleChains.d_fibrePointChain`), the element $(-a_v, b)$ is a cycle
 
 * `SymplecticGeometry.circleChains.d_fibreCycle`: it is a cycle.
 * `SymplecticGeometry.circleChains.circleChains_map_fibreCycle`: its naturality.
+* `SymplecticGeometry.circleChains.exists_d_eq_fibreCycle_sub`: the cycles of points joined by a
+  path differ by a boundary.
 
 ## References
 
@@ -102,9 +113,9 @@ lemma orbitChain_apply (v : (forget.obj Q).fst) (w : circle.orientation ⊤) :
 theorem d_orbitChain (v : (forget.obj Q).fst) (w : circle.orientation ⊤) :
     ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, forget.obj Q)).d 0 1
       (orbitChain R Q v w) = 0 := by
-  rw [orbitChain_apply, ← ModuleCat.comp_apply, Hom.comm, ModuleCat.comp_apply,
-    extend_d_eq _ _ (i' := 0) (j' := 1) (i := 1) (j := 0) rfl rfl, ModuleCat.comp_apply,
-    ModuleCat.comp_apply, Iso.inv_hom_id_apply, singularChains_d_orbitCycle, map_zero, map_zero]
+  rw [orbitChain_apply,
+    d_chainsFunctorπ_f_extendXIso_inv (i := 1) (j := 0) (i' := 0) (j' := 1) _ _ rfl rfl,
+    singularChains_d_orbitCycle, map_zero, map_zero]
 
 /-- **Naturality of the orbit chain**: a morphism of circle pairs `f : Q ⟶ Q'` sends the orbit
 chain of `v` to that of `f v`. -/
@@ -113,9 +124,7 @@ theorem chainsFunctor_map_orbitChain {Q' : CirclePair.{u}} (f : Q ⟶ Q')
     ((chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ forget.map f)).f 0
         (orbitChain R Q v w) =
       orbitChain R Q' (TopPair.Hom.fst (forget.map f) v) w := by
-  rw [orbitChain_apply, orbitChain_apply, ← ModuleCat.comp_apply, ← comp_f,
-    chainsFunctorπ_naturality, comp_f, ModuleCat.comp_apply, extendMap_f _ _ (i' := 0) (i := 1) rfl]
-  simp only [Iso.inv_hom_id_apply, ModuleCat.comp_apply]
+  rw [orbitChain_apply, orbitChain_apply, chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv]
   exact congrArg _ (congrArg _ (singularChains_map_orbitCycle _
     (fun g y ↦ by rw [smul_def, smul_def]; exact forget_map_act_apply f g y) v w))
 
@@ -186,18 +195,12 @@ theorem d_fibrePointChain (w : circle.orientation ⊤) :
         (orbitCycle (forget.obj (total.obj P)).fst R v w) := by
     simp only [orbitCycle_apply, ← ModuleCat.comp_apply, ← comp_f, ← Functor.map_comp,
       Category.assoc, hconst]
-  rw [fibrePointChain_apply, ← ModuleCat.comp_apply, Hom.comm]
-  simp only [extend_d_eq _ (ComplexShape.embeddingUpIntLE 1) (i' := -1) (j' := 0) (i := 2) (j := 1)
-    rfl rfl, ModuleCat.comp_apply, Iso.inv_hom_id_apply]
-  have h := ConcreteCategory.congr_hom
-    (congr_hom (chainsFunctorπ_naturality (R := R) 1 (Q := forget.obj (total.obj P))
-      (Q' := base.obj P) (circleBorel.app P)) 0)
-    ((((singularChains R).obj (forget.obj (total.obj P)).fst).extendXIso
-      (ComplexShape.embeddingUpIntLE 1) (i := 1) (i' := 0) rfl).inv
-        (orbitCycle (forget.obj (total.obj P)).fst R v w))
-  rw [comp_f, comp_f, extendMap_f _ _ (i' := 0) (i := 1) rfl] at h
-  simp only [ModuleCat.comp_apply, Iso.inv_hom_id_apply] at h
-  rw [← ModuleCat.comp_apply (((singularChains R).map _).f 2), Hom.comm, ModuleCat.comp_apply,
+  have h := chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv (R := R) 1
+    (Q := forget.obj (total.obj P)) (Q' := base.obj P) (circleBorel.app P) (i := 1) (i' := 0) rfl
+    (orbitCycle (forget.obj (total.obj P)).fst R v w)
+  rw [fibrePointChain_apply, d_chainsFunctorπ_f_extendXIso_inv
+    (i := 2) (j := 1) (i' := -1) (j' := 0) _ _ rfl rfl,
+    ← ModuleCat.comp_apply (((singularChains R).map _).f 2), Hom.comm, ModuleCat.comp_apply,
     singularChains_d_orbitCyclePointChain c v w, key, orbitChain_apply, borelChainMap_app]
   -- `h` writes the source of `circleBorel.app P` as `(total ⋙ forget).obj P` and the map of
   -- `borelChainMap` unfolded (`borelChainMap_app`); both agree with the goal by definition.
@@ -206,66 +209,27 @@ theorem d_fibrePointChain (w : circle.orientation ⊤) :
 /-- The first component of the cycle `fibreCycle R P v w` of a fibre circle, in the chains of
 $E(Y)$, is the negative of the orbit chain of `v`. -/
 theorem fibreCycle_fst (w : circle.orientation ⊤) :
-    (CochainComplex.mappingCone.fst ((borelChainMap (ModuleCat.{u} R)).app
-      (ModuleCat.of R R, P))).val.v (-1) 0 (by norm_num) (fibreCycle R P v w) =
+    (fst R P).val.v (-1) 0 (by norm_num) (fibreCycle R P v w) =
       -orbitChain R (total.obj P) v w := by
-  have h₁ := ConcreteCategory.congr_hom (CochainComplex.mappingCone.inl_v_fst_v
-    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) 0 (-1) (by norm_num))
-    (-orbitChain R (total.obj P) v w)
-  have h₂ := ConcreteCategory.congr_hom (CochainComplex.mappingCone.inr_f_fst_v
-    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (-1) 0 (by norm_num))
-    (fibrePointChain R P v w)
-  simp only [ModuleCat.comp_apply, ModuleCat.id_apply, ModuleCat.hom_zero, LinearMap.zero_apply]
-    at h₁ h₂
-  rw [fibreCycle_apply, inl_v, inr_def]
-  -- `h₁` and `h₂` are typed by the mapping cone and `map_add` by `(circleChains R).obj P`, which
-  -- is that cone by definition (`circleChains_obj`, `bifunctor_obj`).
-  exact (map_add _ _ _).trans ((congrArg₂ (· + ·) h₁ h₂).trans (add_zero _))
+  rw [fibreCycle_apply, map_add, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply, inl_v_fst_v,
+    inr_f_fst_v, ModuleCat.id_apply]
+  simp only [ModuleCat.hom_zero, LinearMap.zero_apply, add_zero]
 
 /-- The second component of the cycle `fibreCycle R P v w` of a fibre circle, in the chains of
 $B(Y)$, is the chain `fibrePointChain R P v w`. -/
 theorem fibreCycle_snd (w : circle.orientation ⊤) :
-    (CochainComplex.mappingCone.snd ((borelChainMap (ModuleCat.{u} R)).app
-      (ModuleCat.of R R, P))).v (-1) (-1) (add_zero _) (fibreCycle R P v w) =
-      fibrePointChain R P v w := by
-  have h₁ := ConcreteCategory.congr_hom (CochainComplex.mappingCone.inl_v_snd_v
-    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) 0 (-1) (by norm_num))
-    (-orbitChain R (total.obj P) v w)
-  have h₂ := ConcreteCategory.congr_hom (CochainComplex.mappingCone.inr_f_snd_v
-    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (-1))
-    (fibrePointChain R P v w)
-  simp only [ModuleCat.comp_apply, ModuleCat.id_apply, ModuleCat.hom_zero, LinearMap.zero_apply]
-    at h₁ h₂
-  rw [fibreCycle_apply, inl_v, inr_def]
-  -- `h₁` and `h₂` are typed by the mapping cone and `map_add` by `(circleChains R).obj P`, which
-  -- is that cone by definition (`circleChains_obj`, `bifunctor_obj`).
-  exact (map_add _ _ _).trans ((congrArg₂ (· + ·) h₁ h₂).trans (zero_add _))
+    (snd R P).v (-1) (-1) (add_zero _) (fibreCycle R P v w) = fibrePointChain R P v w := by
+  rw [fibreCycle_apply, map_add, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply, inl_v_snd_v,
+    inr_f_snd_v, ModuleCat.id_apply]
+  simp only [ModuleCat.hom_zero, LinearMap.zero_apply, zero_add]
 
 /-- **The cycle of a fibre circle is a cycle** of the cone `(circleChains R).obj P`, under
 Mathlib's signs for the differential of `CochainComplex.mappingCone`. -/
 theorem d_fibreCycle (w : circle.orientation ⊤) :
     ((circleChains R).obj P).d (-1) 0 (fibreCycle R P v w) = 0 := by
-  have h₁ := ConcreteCategory.congr_hom (CochainComplex.mappingCone.inl_v_d
-    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) 0 (-1) 1 (by norm_num)
-      (by norm_num)) (orbitChain R (total.obj P) v w)
-  have h₂ := ConcreteCategory.congr_hom (CochainComplex.mappingCone.inr_f_d
-    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (-1) 0)
-    (fibrePointChain R P v w)
-  -- The two complexes of the cone, as `inl_v_d` and `inr_f_d` write them.
-  have ha : (((𝟭 _).prod (total ⋙ forget) ⋙ chainsFunctor (ModuleCat.{u} R) 1).obj
-      (ModuleCat.of R R, P)).d 0 1 (orbitChain R (total.obj P) v w) = 0 := d_orbitChain v w
-  have hb : (((𝟭 _).prod base ⋙ chainsFunctor (ModuleCat.{u} R) 1).obj
-      (ModuleCat.of R R, P)).d (-1) 0 (fibrePointChain R P v w) =
-      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)).f 0
-        (orbitChain R (total.obj P) v w) := d_fibrePointChain v w
-  simp only [ModuleCat.comp_apply, ModuleCat.hom_sub, LinearMap.sub_apply, ha, hb, map_zero,
-    sub_zero] at h₁ h₂
-  rw [fibreCycle_apply, inl_v, inr_def, map_neg]
-  -- `h₁` and `h₂` are typed by the mapping cone and `map_add` by `(circleChains R).obj P`, which
-  -- is that cone by definition (`circleChains_obj`, `bifunctor_obj`).
-  exact (map_add _ _ _).trans
-    ((congrArg₂ (· + ·) ((map_neg _ _).trans (congrArg Neg.neg h₁)) h₂).trans
-      (neg_add_cancel _))
+  rw [fibreCycle_apply, map_add, map_neg, map_neg, Hom.comm_apply, d_fibrePointChain,
+    inl_v_d_apply _ _ 0 (-1) 1 (by norm_num) (by norm_num), d_orbitChain, map_zero, sub_zero,
+    neg_add_cancel]
 
 /-- **Naturality of the chain over a fibre circle**: a morphism of circle pairs `f : P ⟶ Q` sends
 `fibrePointChain R P v w` to the chain of the image of `v` in $E$ of `Q`. -/
@@ -280,11 +244,9 @@ theorem chainsFunctor_map_fibrePointChain {Q : CirclePair.{u}} (f : P ⟶ Q)
         (TopPair.Hom.fst (circleBorel.app Q) (TopPair.Hom.fst (forget.map (total.map f)) v))) := by
     ext
     exact ConcreteCategory.congr_hom (congrArg TopPair.Hom.fst (circleBorel.naturality f)).symm v
-  rw [fibrePointChain_apply, fibrePointChain_apply, ← ModuleCat.comp_apply, ← comp_f,
-    chainsFunctorπ_naturality, comp_f, ModuleCat.comp_apply,
-    extendMap_f _ _ (i' := -1) (i := 2) rfl]
-  simp only [Iso.inv_hom_id_apply, ModuleCat.comp_apply]
-  rw [← ModuleCat.comp_apply (((singularChains R).map _).f 2) (((singularChains R).map _).f 2),
+  rw [fibrePointChain_apply, fibrePointChain_apply,
+    chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv,
+    ← ModuleCat.comp_apply (((singularChains R).map _).f 2) (((singularChains R).map _).f 2),
     ← comp_f, ← Functor.map_comp, hc]
 
 /-- **Naturality of the cycle of a fibre circle**: a morphism of circle pairs `f : P ⟶ Q` sends
@@ -293,20 +255,72 @@ theorem circleChains_map_fibreCycle {Q : CirclePair.{u}} (f : P ⟶ Q)
     (w : circle.orientation ⊤) :
     ((circleChains R).map f).f (-1) (fibreCycle R P v w) =
       fibreCycle R Q (TopPair.Hom.fst (forget.map (total.map f)) v) w := by
-  have comm := ((borelChainMap (ModuleCat.{u} R)).naturality (𝟙 (ModuleCat.of R R) ×ₘ f)).symm
-  have h₁ := ConcreteCategory.congr_hom (CochainComplex.mappingCone.inl_v_map_f _ _ _ _ comm 0 (-1)
-    (by norm_num)) (-orbitChain R (total.obj P) v w)
-  rw [ModuleCat.comp_apply, ModuleCat.comp_apply] at h₁
-  rw [fibreCycle_apply, fibreCycle_apply, map_add]
-  refine congrArg₂ (· + ·) ?_ ?_
-  · -- `h₁` is typed by the mapping cone, which is `(circleChains R).obj P` by definition
-    -- (`circleChains_obj`, `bifunctor_obj`).
-    rw [inl_v, inl_v, circleChains_map, bifunctor_map]
-    refine h₁.trans ?_
-    rw [map_neg]
-    exact congrArg _ (congrArg Neg.neg (chainsFunctor_map_orbitChain (R := R) (total.map f) v w))
-  · rw [← ModuleCat.comp_apply, ← comp_f, inr_naturality, comp_f, ModuleCat.comp_apply,
-      chainsFunctor_map_fibrePointChain]
+  rw [fibreCycle_apply, fibreCycle_apply, map_add, ← ModuleCat.comp_apply, ← ModuleCat.comp_apply,
+    inl_v_naturality, ← comp_f, inr_naturality, comp_f, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    map_neg, chainsFunctor_map_orbitChain, chainsFunctor_map_fibrePointChain]
+
+variable {v} in
+/-- **The boundary of the cycles of two fibre circles** in the cone `(circleChains R).obj P`: let
+`a` be a relative chain of $E(Y)$ in cochain degree `-1` with differential $a_v - a_{v'}$, the
+difference of the orbit chains of `v` and `v'`, and `b` a relative chain of $B(Y)$ in cochain
+degree `-2` with differential $b_v - b_{v'} - \pi_* a$. Then, under Mathlib's signs for the
+differential of `CochainComplex.mappingCone`, the differential of the element $(a, b)$ of the
+cone is `fibreCycle R P v w - fibreCycle R P v' w`. -/
+theorem d_inl_add_inr_eq_fibreCycle_sub {v' : (forget.obj (total.obj P)).fst}
+    (w : circle.orientation ⊤)
+    (a : ((chainsFunctor (ModuleCat.{u} R) 1).obj
+      (ModuleCat.of R R, forget.obj (total.obj P))).X (-1))
+    (b : ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)).X (-2))
+    (ha : ((chainsFunctor (ModuleCat.{u} R) 1).obj
+      (ModuleCat.of R R, forget.obj (total.obj P))).d (-1) 0 a =
+        orbitChain R (total.obj P) v w - orbitChain R (total.obj P) v' w)
+    (hb : ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)).d (-2) (-1) b =
+      fibrePointChain R P v w - fibrePointChain R P v' w -
+        ((chainsFunctor (ModuleCat.{u} R) 1).map
+          (𝟙 (ModuleCat.of R R) ×ₘ circleBorel.app P)).f (-1) a) :
+    ((circleChains R).obj P).d (-2) (-1)
+        ((inl R P).v (-1) (-2) (by norm_num) a + (inr R P).f (-2) b) =
+      fibreCycle R P v w - fibreCycle R P v' w := by
+  rw [← borelChainMap_app (ModuleCat.{u} R) (ModuleCat.of R R, P)] at hb
+  rw [map_add, inl_v_d_apply _ _ (-1) (-2) 0 (by norm_num) (by norm_num), Hom.comm_apply, ha, hb,
+    fibreCycle_apply, fibreCycle_apply]
+  simp only [map_sub, map_neg]
+  abel
+
+variable {v} in
+/-- **Cycles of fibre circles at joined points are homologous**: if `v` and `v'` are joined by a
+path in $E(Y)$, then `fibreCycle R P v w - fibreCycle R P v' w` is the differential of an element
+of `(circleChains R).obj P` in cochain degree `-2`. For a path $\gamma$ from $v$ to $v'$, that
+element is $(\alpha, \beta)$: $\alpha$ is the chain swept by the orbits along $\gamma$
+(`SymplecticGeometry.orbitHomotopyChain`), with differential $a_v - a_{v'}$, and $\beta$ is a
+`3`-chain of $B(Y)$ over the path $\pi \circ \gamma$ with differential
+$b_v - b_{v'} - \pi_* \alpha$
+(`SymplecticGeometry.exists_singularChains_d_eq_sub_orbitHomotopyChain`). -/
+theorem exists_d_eq_fibreCycle_sub {v' : (forget.obj (total.obj P)).fst} (h : Joined v v')
+    (w : circle.orientation ⊤) :
+    ∃ x : ((circleChains R).obj P).X (-2),
+      ((circleChains R).obj P).d (-2) (-1) x = fibreCycle R P v w - fibreCycle R P v' w := by
+  obtain ⟨γ⟩ := h
+  obtain ⟨β, hβ⟩ := exists_singularChains_d_eq_sub_orbitHomotopyChain (R := R)
+    (Y := (forget.obj (total.obj P)).fst)
+    (TopCat.of PUnit.{u + 1}) (TopPair.Hom.fst (circleBorel.app P)) (fun g y ↦ app_fst_smul g y)
+    γ w
+  -- The swept chain and the `3`-chain over `π ∘ γ`, in relative chains.
+  refine ⟨_, d_inl_add_inr_eq_fibreCycle_sub w
+    ((chainsFunctorπ R 1 (forget.obj (total.obj P))).f (-1)
+      ((((singularChains R).obj (forget.obj (total.obj P)).fst).extendXIso
+        (ComplexShape.embeddingUpIntLE 1) (i := 2) (i' := -1) rfl).inv (orbitHomotopyChain R γ w)))
+    ((chainsFunctorπ R 1 (base.obj P)).f (-2)
+      ((((singularChains R).obj (base.obj P).fst).extendXIso
+        (ComplexShape.embeddingUpIntLE 1) (i := 3) (i' := -2) rfl).inv β)) ?_ ?_⟩
+  · rw [d_chainsFunctorπ_f_extendXIso_inv 1 _ (i := 2) (j := 1) (i' := -1) (j' := 0) rfl rfl,
+      singularChains_d_orbitHomotopyChain, map_sub, map_sub, orbitChain_apply, orbitChain_apply]
+  · rw [d_chainsFunctorπ_f_extendXIso_inv 1 _ (i := 3) (j := 2) (i' := -2) (j' := -1) rfl rfl, hβ,
+      map_sub, map_sub, map_sub, map_sub, fibrePointChain_apply, fibrePointChain_apply]
+    -- The lemma writes the source of `circleBorel.app P` as `(total ⋙ forget).obj P`, so `rw`
+    -- does not find it in the goal, which has `forget.obj (total.obj P)`; both agree by definition.
+    exact congrArg (_ - ·) (chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv 1 (circleBorel.app P)
+      (i := 2) (i' := -1) rfl _).symm
 
 end SymplecticGeometry.circleChains
 

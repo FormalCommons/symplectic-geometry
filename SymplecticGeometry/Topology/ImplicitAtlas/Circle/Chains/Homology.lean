@@ -174,7 +174,7 @@ theorem homologyIso_hom_app (j : ℕ) (P : CirclePair.{u}) :
     homologyFunctor_map]
 
 /-- `baseChains R` has no nonzero object in cochain degrees $\ge 0$. -/
-private theorem isZero_baseChains_obj_X (P : CirclePair.{u}) {n : ℤ} (hn : 0 ≤ n) :
+theorem isZero_baseChains_obj_X (P : CirclePair.{u}) {n : ℤ} (hn : 0 ≤ n) :
     IsZero (((baseChains R).obj P).X n) := by
   rw [baseChains_obj]
   by_cases h : ∃ k, (ComplexShape.embeddingUpIntLE 1).f k = n

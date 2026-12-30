@@ -18,12 +18,12 @@ index is neither `0` nor `finrank ℝ E`, `φ` the negative gradient flow, and `
 of `unstableTangent g hf r`. Suppose that `B` reads the unstable set of `r` as `ker B.P` on a
 closed ball of radius `ρ` in the target of its chart. Take readings `wₙ → w₀`, passage times
 `tₙ → ∞` and graphs `{(τₙ u, u)}` with `τₙ → τ₀`, as in
-`NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`,
+`eventually_exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`,
 and suppose that the ends `φ_{tₙ} (B.read wₙ)` of the passages tend to a point `x₀` of the
 unstable set of `r` whose backward orbit stays in the open ball of radius `ρ`. Take a time `s`, a
 chart `e` at `φ_s x₀` and a complement `H` of the reading `V` of the tangent space of the unstable
 set there, as in
-`SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`.
+`SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq`.
 
 This file shows that, for large `n`, the derivative of the time-`(tₙ + s)` map at `B.read wₙ`,
 read through the box chart at the start and through `e` at the end, maps the graph of `τₙ` onto
@@ -33,15 +33,15 @@ followed by the projection onto `V` along `H`, carries the orientation of `B.uns
 
 ## Main results
 
-* `NegGradientBoxChart.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`:
+* `NegGradientBoxChart.eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq`:
   the graphs at the end and the orientation that they carry, as above.
 
 The chain rule splits the time-`(tₙ + s)` map at `φ_{tₙ} (B.read wₙ)`. The passage through the box
-(`NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`)
+(`eventually_exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`)
 carries the graph of `τₙ` onto graphs of slopes `τₙ' → 0`, with an isomorphism of positive
 determinant between the unstable factors, which keeps every orientation; read as linear maps from
 `ker B.P` to `range B.P`, the slopes `τₙ'` are the input of the bounded leg out of the box
-(`SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`).
+(`SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq`).
 This is the passage of tangent spaces through a box, and beyond it for a bounded time, in the
 λ-lemma ([PalisdeMelo1982], Chapter 2, §7).
 
@@ -82,7 +82,7 @@ in the open ball of radius `ρ`, at every time `u ≤ 0`; let `s` be a time, `e`
 maximal `C¹` atlas at `φ_s x₀`, `D` the linear equivalence given by the differential of `e` from
 the tangent space of the unstable set at `φ_s x₀` onto a subspace `V` of `E`, and `H` a
 topological complement of `V`. Let `wₙ`, `w₀`, `tₙ`, `τₙ`, `τ₀` be as in
-`NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`
+`eventually_exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`
 for `δ`, and suppose that `φ_{tₙ} (B.read wₙ)` tends to `x₀`. Write `Aₙ` for the derivative of the
 time-`(tₙ + s)` map at `B.read wₙ`, read through `B.addL` and the differential of `B.q` at the
 start and through the differential of `e` at the end. Then there are linear maps
@@ -91,7 +91,7 @@ the graph `{v + ψₙ v}` of `ψₙ` over `V`, and `Aₙ` on the graph of `τₙ
 onto `V` along `H`, as a map from `B.unstable` to `V`, is a continuous linear equivalence carrying
 the orientation of `B.unstable` given by `or` to the image under `D` of
 `SymplecticGeometry.unstableSetOrientation g hf hr or` at `φ_s x₀`. -/
-theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
+theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r)
     (hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E)
@@ -145,8 +145,11 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
             Orientation.map _ D
               (unstableSetOrientation g hf hr or (Flow.isInvariant_unstableSet _ r s hx₀)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  filter_upwards [B.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto hr
-    hind hind'] with δ hδ x₀ hx₀ hs s e he hse V H D hD hH w w₀ t τ τ₀ hw hτ ht hw₀q hw₀ hwn hx
+  have hpass :=
+    B.eventually_exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto hr
+      hind hind'
+  filter_upwards [hpass] with δ hδ x₀ hx₀ hs s e he hse V H D hD hH w w₀ t τ τ₀ hw hτ ht hw₀q hw₀
+    hwn hx
   obtain ⟨τ', hτ'0, hτ'⟩ := hδ w w₀ t τ τ₀ hw hτ ht hw₀q hw₀ hwn
   have hq₁ := B.mem_maximalAtlas_one
   -- The slopes at the end of the passage, read as linear maps from `ker B.P` to `range B.P`.
@@ -161,7 +164,7 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
     rw [hφ']
     simpa [Function.comp_def] using (hc.tendsto 0).comp hτ'0
   obtain ⟨ψ, hψ, hexit⟩ :=
-    SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
+    SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq
     g hf hr one_le_two B.mem_maximalAtlas hρq hU B.mem_source B.apply_self or hx₀ hs s hx hφ'0 he
     hse D hD hH
   refine ⟨ψ, hψ, ?_⟩

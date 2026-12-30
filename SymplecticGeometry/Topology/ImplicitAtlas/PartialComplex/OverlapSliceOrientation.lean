@@ -9,6 +9,9 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.FootprintOverlap
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationSheaf
+public import SymplecticGeometry.Topology.Sheaves.Restrict.PushforwardOfLE
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceEquivariant
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 
@@ -47,6 +50,28 @@ normal coordinate `s_(J∖I)` (`isNormalCoordinate_regLocusSlice`), and
   proof composes the equivariance of the steps, as
   `TauCeti.ImplicitAtlasWithBoundary.isHom_regZeroSetSliceNormalOrientationIso_hom` and
   `TauCeti.ImplicitAtlasWithBoundary.isHom_regZeroSetOverlapOrientationIso_hom` do.
+* `stalkPullbackIso_inv_stalkFunctor_map_regZeroSetOverlapSliceOrientationIso_hom_apply`:
+  the isomorphism on stalks. At a point `z` of `L`, with germs read as linear maps on
+  `k ⊗ o(E_I)` through `TopCat.Presheaf.stalkCompIso` and Tau Ceti's
+  `TopCat.Sheaf.stalkPullbackIso`, it is the stalk map at `c z` of the inverse of
+  `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ_C`, followed by the
+  identification of the stalks of `o_(X_I^reg)` at the equal points `ψ_C (c z)` and the image of
+  `p z` in `X_I^reg`. The proof follows
+  `stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationIso_hom` and
+  `stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_apply` (all three in
+  `TauCeti.ImplicitAtlasWithBoundary`).
+* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceVirtualOrientationIso k h`: the
+  isomorphism on the open `W = V_I ⊓ V_J` of `X` (`footprintOpens I ⊓ footprintOpens J`) from the
+  sheaf of `Γ_J`-invariant sections of the pushforward of `𝓞_IJ` along the footprint map
+  `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapFootprint h : L → W` to the restriction to
+  `W` of the virtual orientation sheaf
+  `virtualOrientationSheaf 𝒜 k`. It applies `regZeroSetOverlapSliceOrientationIso k h`, passes to
+  the quotient by the kernel of `Γ_J → Γ_I` as `chartOrientationSheafOverlapIso` does, reaches the
+  restriction of `chartOrientationSheaf 𝒜 k I`, and ends with the inverse of
+  `virtualOrientationSheafFootprintIso 𝒜 k I W`. Its inverse on sections is
+  `coe_invariantPushforwardObjEquiv_regZeroSetOverlapSliceVirtualOrientationIso_inv_app_apply`.
+  To read a sheaf on `U_I` on `W`, it uses
+  `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoOfLE`.
 
 Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used.
 
@@ -54,14 +79,15 @@ Neither local orientability nor the invertibility of the orders of the groups `�
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1
-  (implicit atlases with boundary), 4.1.1 (the orientation line of a real vector space) and
-  A.6.2 (the orientation sheaf of a manifold), and Section 4.3 (the local computation of the
-  partial virtual complexes, whose invariant sections this sheaf receives), as context.
+  (implicit atlases with boundary), 4.1.1 (the orientation line of a real vector space), 4.1.3
+  (the virtual orientation sheaf) and A.6.2 (the orientation sheaf of a manifold), and Section 4.3
+  (the local computation of the partial virtual complexes, whose invariant sections this sheaf
+  receives), as context.
 -/
 
 public section
 
-open CategoryTheory TopCat TopologicalSpace SymplecticGeometry
+open CategoryTheory Opposite TopCat TopologicalSpace SymplecticGeometry
 open scoped TensorProduct
 
 universe w
@@ -373,6 +399,342 @@ theorem isHom_regZeroSetOverlapSliceOrientationIso_hom {I J : Finset A} (h : I �
     regZeroSetOrientationEquivariantStructure_def, regLocusOrientationSheafEquivariantStructure_def,
     EquivariantStructure.restrict_def]
   exact hA.comp (h4.comp h5)
+
+/-- **The isomorphism from `𝓞_IJ`, on stalks**, for `I ⊆ J`. Let `z` be a point of `L`, and keep
+the notation of `regZeroSetOverlapSliceOrientationIso`, with `j : Z_I → X_I^reg` the inclusion.
+Read a germ `t` at `z` of `𝓞_IJ = Hom(k ⊗ o(E_I), c^* o_(Y_IJ))` as a linear map from
+`k ⊗ o(E_I)` to the stalk of `c^* o_(Y_IJ)` at `z`, through `TopCat.Presheaf.stalkCompIso`, and
+read the image of `t` under the stalk map at `z` of `regZeroSetOverlapSliceOrientationIso` as a
+linear map from `k ⊗ o(E_I)` to the stalk of `𝓕_I` at `ι (p z)`, through the inverses of
+Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` along `p` and `ι` and through `stalkCompIso`.
+
+Then the value of the second at `l ∈ k ⊗ o(E_I)`, taken to the stalk of `o_(X_I^reg)` at
+`j (ι (p z))` by the inverse of `stalkPullbackIso` along `j`, is the value of the first at `l`,
+taken to the stalk of `o_(Y_IJ)` at `c z` by the inverse of `stalkPullbackIso` along `c`, then
+mapped by the stalk map at `c z` of the inverse of
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ_C`, and taken to the
+stalk of `o_(X_I^reg)` at `ψ_C (c z)` by the inverse of `stalkPullbackIso` along `ψ_C`, followed
+by the identification of the stalks at the equal points `ψ_C (c z)` and `j (ι (p z))`
+(`regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint`). In words: the moves of the twist
+past the pullbacks along `p` and `ι`, and the identifications of iterated pullbacks, disappear on
+stalks, and only the comparison along `ψ_C` is left. -/
+theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetOverlapSliceOrientationIso_hom_apply
+    {I J : Finset A} (h : I ⊆ J)
+    (z : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I)))
+    (t : ↑(Presheaf.stalk (𝒜.regZeroSetOverlapSliceOrientationSheaf k h).presheaf z))
+    (l : k ⊗[ℤ] orientationModule ((α : I) → E α)) :
+    letI := 𝒜.regLocusChartedSpace I
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    (Sheaf.stalkPullbackIso (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+        (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+        (ofHom (ContinuousMap.subtypeVal
+          ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+            Set (𝒜.regZeroSet I))) (𝒜.regZeroSetOverlapHom h z))).inv
+      (((Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+          (ofHom (ContinuousMap.subtypeVal
+            ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+              Set (𝒜.regZeroSet I))) (𝒜.regZeroSetOverlapHom h z))
+          (𝒜.regZeroSetOrientationSheaf k I).presheaf).hom
+        ((Sheaf.stalkPullbackIso (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+            ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+              Set (𝒜.regZeroSet I))))
+            (𝒜.regZeroSetTwistedOrientationSheaf k I) (𝒜.regZeroSetOverlapHom h z)).inv
+          ((Sheaf.stalkPullbackIso (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h)
+            ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+              ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+                Set (𝒜.regZeroSet I))))).obj
+              (𝒜.regZeroSetTwistedOrientationSheaf k I)) z).inv
+            ((Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
+              (𝒜.regZeroSetOverlapSliceOrientationIso k h).hom.hom t)))).hom l) =
+      eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
+          (ConcreteCategory.congr_hom
+            (𝒜.regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint h) z))
+        ((Sheaf.stalkPullbackIso (ModuleCat.{w} k) (ofHom (𝒜.regLocusSliceFootprint h))
+            (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+            (𝒜.regZeroSetOverlapSliceMap h z)).inv
+          ((Presheaf.stalkFunctor (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h z)).map
+            (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
+              (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).inv.hom
+            ((Sheaf.stalkPullbackIso (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)
+                (orientationSheaf k (𝒜.regLocusSlice h)
+                  (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) z).inv
+              (((Presheaf.stalkCompIso
+                  (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) z
+                  ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
+                    (orientationSheaf k (𝒜.regLocusSlice h)
+                      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).presheaf).hom
+                t).hom l)))) := by
+  let := 𝒜.regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  -- the claim, as an equality of morphisms into `Hom(k ⊗ o(E_I), -)` of stalks
+  have key : (Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
+        (𝒜.regZeroSetOverlapSliceOrientationIso k h).hom.hom ≫
+      (Sheaf.stalkPullbackIso (ModuleCat.{w} k) (𝒜.regZeroSetOverlapHom h)
+        ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+          ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+            Set (𝒜.regZeroSet I))))).obj
+          (𝒜.regZeroSetTwistedOrientationSheaf k I)) z).inv ≫
+      (Sheaf.stalkPullbackIso (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+          ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+            Set (𝒜.regZeroSet I))))
+          (𝒜.regZeroSetTwistedOrientationSheaf k I) (𝒜.regZeroSetOverlapHom h z)).inv ≫
+      (Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+          (ofHom (ContinuousMap.subtypeVal
+            ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+              Set (𝒜.regZeroSet I))) (𝒜.regZeroSetOverlapHom h z))
+          (𝒜.regZeroSetOrientationSheaf k I).presheaf).hom ≫
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+        (Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+          (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+          (ofHom (ContinuousMap.subtypeVal
+            ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+              Set (𝒜.regZeroSet I))) (𝒜.regZeroSetOverlapHom h z))).inv =
+      (Presheaf.stalkCompIso
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) z
+          ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
+            (orientationSheaf k (𝒜.regLocusSlice h)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).presheaf).hom ≫
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+        ((Sheaf.stalkPullbackIso (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)
+            (orientationSheaf k (𝒜.regLocusSlice h)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) z).inv ≫
+          (Presheaf.stalkFunctor (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h z)).map
+            (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
+              (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).inv.hom ≫
+          (Sheaf.stalkPullbackIso (ModuleCat.{w} k) (ofHom (𝒜.regLocusSliceFootprint h))
+            (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+            (𝒜.regZeroSetOverlapSliceMap h z)).inv ≫
+          eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
+            (ConcreteCategory.congr_hom
+              (𝒜.regZeroSetOverlapSliceMap_comp_ofHom_regLocusSliceFootprint h) z))) := by
+    rw [regZeroSetOverlapSliceOrientationIso_hom]
+    simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
+    -- `erw` here and below: the sheaves of the steps agree with those of the lemmas only up to
+    -- unfolding `Functor.comp_obj`, `sheafCompose_obj_obj` and `regZeroSetOrientationSheaf`.
+    -- The moves of the twist past the pullbacks along `ι` and `p` drop out on stalks.
+    erw [Sheaf.stalkPullbackIso_inv_naturality_assoc,
+      Sheaf.stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv_assoc,
+      Sheaf.stalkFunctor_map_pullbackSheafComposeIso_inv_app_hom_comp_stalkPullbackIso_inv_assoc]
+    -- the steps inside the twist, read through `stalkCompIso`
+    erw [Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc,
+      Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc,
+      Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc]
+    refine congrArg (_ ≫ ·) ?_
+    -- both sides as `Hom(k ⊗ o(E_I), -)` of one morphism of stalks
+    erw [← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp,
+      ← Functor.map_comp]
+    erw [← Functor.map_comp (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))),
+      ← Functor.map_comp (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))),
+      ← Functor.map_comp (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))]
+    refine congrArg _ ?_
+    -- the comparison along `ψ_C`, pulled back along `c`, read through `stalkPullbackIso`
+    rw [← cancel_epi (Sheaf.stalkPullbackIso _ (𝒜.regZeroSetOverlapSliceMap h) _ z).hom,
+      Iso.hom_inv_id_assoc]
+    erw [← Sheaf.stalkPullbackIso_hom_naturality_assoc]
+    refine congrArg (_ ≫ ·) ?_
+    -- the identifications of iterated pullbacks become those of stalks at equal points
+    rw [← cancel_epi (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regLocusSliceFootprint h)) _ _).hom,
+      Iso.hom_inv_id_assoc]
+    erw [Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfComm_hom_app_assoc]
+    erw [← Sheaf.stalkPullbackIso_hom_naturality_assoc, Iso.hom_inv_id_assoc]
+    erw [
+      Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc]
+    erw [Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id]
+  -- evaluate at `t` and then at `l`
+  have := congrArg (fun f ↦ (ConcreteCategory.hom f t).hom l) key
+  simp only [ConcreteCategory.comp_apply] at this
+  -- `erw`: the left side of `ModuleCat.ihom_map_hom_apply` matches the terms here only up to
+  -- unfolding `ConcreteCategory.hom` on `ModuleCat`
+  erw [ModuleCat.ihom_map_hom_apply, ModuleCat.ihom_map_hom_apply] at this
+  exact this
+
+/-! ### The orientation sheaf of the slice as the virtual orientation sheaf on `V_I ∩ V_J`
+
+Write `W = V_I ⊓ V_J` for the open `footprintOpens I ⊓ footprintOpens J` of `X`. It is the open
+`U_I = footprintInter I J` of `V_I`, seen in `X`, through `footprintInterIsoInf I J : U_I ≅ W`,
+which keeps each point of `X`. -/
+
+/-- **The orientation sheaf of `Y_IJ` as the virtual orientation sheaf on `V_I ∩ V_J`**, for
+`I ⊆ J`. With `W = V_I ⊓ V_J` the open `footprintOpens I ⊓ footprintOpens J` of `X`, `L` the
+preimage of `footprintInter J I` in `Z_J` and `φ = regZeroSetOverlapFootprint h : L → W` the
+footprint map, this is the isomorphism from the sheaf on `W` of `Γ_J`-invariant sections of the
+pushforward along `φ` of `𝓞_IJ = regZeroSetOverlapSliceOrientationSheaf k h` to the restriction to
+`W` of the virtual orientation sheaf. It is the composite
+(`regZeroSetOverlapSliceVirtualOrientationIso_def`) of
+
+* the inverse of `SymplecticGeometry.EquivariantStructure.invariantPushforwardPushforwardIso`,
+  which writes `φ` as the footprint map `L → U_I` followed by `(footprintInterIsoInf I J).hom`;
+* pushed forward along `(footprintInterIsoInf I J).hom`: the map of invariant pushforwards
+  induced by the `Γ_J`-equivariant isomorphism `regZeroSetOverlapSliceOrientationIso k h`, the
+  inverse of the passage to the quotient by the kernel of `Γ_J → Γ_I`
+  (`SymplecticGeometry.EquivariantStructure.invariantPushforwardPullbackCompIso`, as in
+  `chartOrientationSheafOverlapIso`), and the inverse of
+  `SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso`, which reach the
+  restriction of `chartOrientationSheaf 𝒜 k I` to `U_I`;
+* the identification `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoOfLE` of its
+  pushforward along `(footprintInterIsoInf I J).hom` with the restriction to `W` of its
+  pushforward to `X`;
+* the inverse of `virtualOrientationSheafFootprintIso 𝒜 k I W`.
+
+Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used. -/
+noncomputable def regZeroSetOverlapSliceVirtualOrientationIso {I J : Finset A} (h : I ⊆ J) :
+    (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).invariantPushforward
+        (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h) ≅
+      (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.obj
+        (𝒜.virtualOrientationSheaf k) :=
+  ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).invariantPushforwardPushforwardIso
+      _ (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage_restrictAction h)
+      (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage_comp_footprintInterIsoInf_hom h)).symm ≪≫
+    (Sheaf.pushforward _ (𝒜.footprintInterIsoInf I J).hom).mapIso
+      (EquivariantStructure.invariantPushforwardMapIso _ _
+          (𝒜.regZeroSetOverlapSliceOrientationIso k h)
+          (𝒜.isHom_regZeroSetOverlapSliceOrientationIso_hom k h) ≪≫
+        (EquivariantStructure.invariantPushforwardPullbackCompIso _ (Finset.restrict₂MonoidHom Γ h)
+          (𝒜.regZeroSetOverlapHom h) (𝒜.regZeroSetOverlapHom_restrictAction h) _
+          (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
+          (Finset.surjective_restrict₂MonoidHom Γ h) (𝒜.isOpenMap_regZeroSetOverlapHom h)
+          (𝒜.surjective_regZeroSetOverlapHom h)
+          (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h)).symm ≪≫
+        ((𝒜.regZeroSetOrientationEquivariantStructure k I).sheafRestrictInvariantPushforwardIso
+          _ _ _).symm ≪≫
+        (𝒜.footprintInter I J).sheafRestrict.mapIso
+          (eqToIso (𝒜.chartOrientationSheaf_def k I).symm)) ≪≫
+    ((Opens.pushforwardCompSheafRestrictIsoOfLE _ _
+      (𝒜.map_subtypeVal_obj_le_footprintInter (W := 𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J)
+        fun _ hx ↦ hx.2)
+      (𝒜.footprintInterIsoInf I J).hom (𝒜.coe_footprintInterIsoInf_hom_apply I J) _).app
+        (𝒜.chartOrientationSheaf k I)).symm ≪≫
+    (𝒜.virtualOrientationSheafFootprintIso k I _
+      (inf_le_left : (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)) ≤ _)).symm
+
+theorem regZeroSetOverlapSliceVirtualOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h =
+      (EquivariantStructure.invariantPushforwardPushforwardIso
+          (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
+          _ (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage_restrictAction h)
+          (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage_comp_footprintInterIsoInf_hom
+            h)).symm ≪≫
+        (Sheaf.pushforward _ (𝒜.footprintInterIsoInf I J).hom).mapIso
+          (EquivariantStructure.invariantPushforwardMapIso _ _
+              (𝒜.regZeroSetOverlapSliceOrientationIso k h)
+              (𝒜.isHom_regZeroSetOverlapSliceOrientationIso_hom k h) ≪≫
+            (EquivariantStructure.invariantPushforwardPullbackCompIso _
+              (Finset.restrict₂MonoidHom Γ h)
+              (𝒜.regZeroSetOverlapHom h) (𝒜.regZeroSetOverlapHom_restrictAction h) _
+              (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
+              (Finset.surjective_restrict₂MonoidHom Γ h) (𝒜.isOpenMap_regZeroSetOverlapHom h)
+              (𝒜.surjective_regZeroSetOverlapHom h)
+              (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapHom_eq h)).symm ≪≫
+            ((𝒜.regZeroSetOrientationEquivariantStructure k I).sheafRestrictInvariantPushforwardIso
+              _ _ _).symm ≪≫
+            (𝒜.footprintInter I J).sheafRestrict.mapIso
+              (eqToIso (𝒜.chartOrientationSheaf_def k I).symm)) ≪≫
+        ((Opens.pushforwardCompSheafRestrictIsoOfLE _ _
+          (𝒜.map_subtypeVal_obj_le_footprintInter (W := 𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J)
+            fun _ hx ↦ hx.2)
+          (𝒜.footprintInterIsoInf I J).hom (𝒜.coe_footprintInterIsoInf_hom_apply I J) _).app
+            (𝒜.chartOrientationSheaf k I)).symm ≪≫
+        (𝒜.virtualOrientationSheafFootprintIso k I _
+          (inf_le_left : (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)) ≤
+            _)).symm :=
+  (rfl)
+
+/-- **The inverse of `regZeroSetOverlapSliceVirtualOrientationIso` on sections.** Let `V` be an
+open of `W = V_I ⊓ V_J` and `t` a section of the virtual orientation sheaf over `V`. Read through
+`invariantPushforwardObjEquiv`, the inverse sends `t` to the section of `𝓞_IJ` over the preimage of
+`V` in `L` obtained as follows: project `t` to the chart at `I` (`virtualOrientationSheafπ`), read
+the result as a section of `chartOrientationSheaf 𝒜 k I` over the open of `U_I` over `V`
+(`TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoOfLE`), and then as a `Γ_I`-invariant
+section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over its preimage in `P`
+(`SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso`); pull that back
+along `p = regZeroSetOverlapHom h` (the unit `F ⟶ p_* p^* F`), apply the inverse of
+`regZeroSetOverlapSliceOrientationIso k h`, and restrict along the equality of the two
+descriptions of the preimage of `V` in `L`. -/
+theorem coe_invariantPushforwardObjEquiv_regZeroSetOverlapSliceVirtualOrientationIso_inv_app_apply
+    {I J : Finset A} (h : I ⊆ J)
+    (V : Opens (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)))))
+    (t : ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.obj
+        (𝒜.virtualOrientationSheaf k)).obj.obj (op V)) :
+    ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).invariantPushforwardObjEquiv
+        (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h) V
+        ((𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).inv.hom.app (op V) t) :
+        (𝒜.regZeroSetOverlapSliceOrientationSheaf k h).obj.obj
+          (op ((Opens.map (𝒜.regZeroSetOverlapFootprint h)).obj V))) =
+      (𝒜.regZeroSetOverlapSliceOrientationSheaf k h).obj.map
+        (eqToHom (by
+          rw [regZeroSetOverlapFootprint_def, Opens.map_comp_obj, Opens.map_comp_obj]; rfl))
+        ((𝒜.regZeroSetOverlapSliceOrientationIso k h).inv.hom.app _
+          ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetOverlapHom h)
+              ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
+                ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+                  Set (𝒜.regZeroSet I))))).obj
+                (𝒜.regZeroSetTwistedOrientationSheaf k I))).app _
+            (((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
+              (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
+                (𝒜.regZeroSetFootprint_restrictAction I)
+                (𝒜.footprintInter I J))).invariantPushforwardObjEquiv
+              ((𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)))
+              (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
+              ((Opens.map (𝒜.footprintInterIsoInf I J).hom).obj V)
+              (((𝒜.regZeroSetOrientationEquivariantStructure k
+                  I).sheafRestrictInvariantPushforwardIso (ofHom (𝒜.regZeroSetFootprint I))
+                  (𝒜.regZeroSetFootprint_restrictAction I) (𝒜.footprintInter I J)).hom.hom.app
+                  (op ((Opens.map (𝒜.footprintInterIsoInf I J).hom).obj V))
+                (((𝒜.footprintInter I J).sheafRestrict.map
+                  (eqToHom (𝒜.chartOrientationSheaf_def k I))).hom.app
+                    (op ((Opens.map (𝒜.footprintInterIsoInf I J).hom).obj V))
+                  ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIsoInf I J).hom
+                      ((𝒜.footprintInter I J).sheafRestrict.obj (𝒜.chartOrientationSheaf k I))
+                      V).hom
+                    (((Opens.pushforwardCompSheafRestrictIsoOfLE _ _
+                        (𝒜.map_subtypeVal_obj_le_footprintInter
+                          (W := 𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J) fun _ hx ↦ hx.2)
+                        (𝒜.footprintInterIsoInf I J).hom
+                        (𝒜.coe_footprintInterIsoInf_hom_apply I J) _).hom.app
+                        (𝒜.chartOrientationSheaf k I)).hom.app (op V)
+                      (((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+                          Opens (TopCat.of X)).sheafRestrict.map
+                        (𝒜.virtualOrientationSheafπ k I)).hom.app (op V) t)))))).val)) := by
+  rw [regZeroSetOverlapSliceVirtualOrientationIso_def]
+  simp only [Iso.trans_inv, Iso.symm_inv, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, ConcreteCategory.comp_apply, Functor.mapIso_inv, Iso.app_hom]
+  have hp := 𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage_restrictAction h
+  have H := fun (s : ((Sheaf.pushforward (ModuleCat.{w} k) (𝒜.footprintInterIsoInf I J).hom).obj
+      ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).invariantPushforward _
+        hp)).obj.obj (op V)) ↦
+    (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k
+      h).coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIso_hom_app_apply
+      (f := (𝒜.footprintInterIsoInf I J).hom) (q := 𝒜.regZeroSetOverlapFootprint h) _ hp
+      (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage_comp_footprintInterIsoInf_hom h) V
+      ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIsoInf I J).hom
+        ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).invariantPushforward _
+          hp) V).hom s)
+  simp only [Iso.hom_inv_id_apply] at H
+  rw [H]
+  rw [← ConcreteCategory.comp_apply _ (Sheaf.pushforwardObjObjIso _ _ _).hom,
+    Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ConcreteCategory.comp_apply]
+  open EquivariantStructure in
+  rw [invariantPushforwardMapIso_inv,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardMap_hom_app_apply,
+    coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom_app_apply]
+  rw [eqToIso.inv]
+  -- `erw`: the restriction of the projection is written with the instances of `Opens.sheafRestrict`
+  -- on one side only
+  erw [virtualOrientationSheafFootprintIso_hom]
+  -- `rfl`: the two sides index the sections of `𝓞_IJ` by the preimage of `V` under `p ≫ q_I` and
+  -- by the preimage under `p` of its preimage under `q_I`, which are equal by `Opens.map_comp_obj`
+  rfl
 
 end TauCeti.ImplicitAtlasWithBoundary
 

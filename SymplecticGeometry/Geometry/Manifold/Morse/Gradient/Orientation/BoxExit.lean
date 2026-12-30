@@ -32,7 +32,7 @@ orientation of `Gₙ` to the orientation of `W^u(r)` at `φ_s x₀`, read throug
 
 ## Main results
 
-* `SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`:
+* `SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq`:
   the graphs at the time `s` and the orientation they carry, as above.
 
 The derivatives of `e ∘ φ_s ∘ q.symm` at `q xₙ` tend to the one at `q x₀`, since the map is `C¹`
@@ -42,7 +42,7 @@ the linear algebra of `Analysis/Normed/Operator/GraphLimit.lean`
 (`ContinuousLinearMap.exists_tendsto_zero_eventually_map_range_graph_eq`,
 `ContinuousLinearMap.eventually_exists_projectionOntoL_comp_graph_eq_and_map_eq`), and the
 orientation that the limit carries is identified by
-`SymplecticGeometry.orientationMap_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv`.
+`SymplecticGeometry.orientation_map_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv`.
 This is the
 step of the λ-lemma that follows tangent spaces near the unstable manifold for a bounded time
 ([PalisdeMelo1982], Chapter 2, §7).
@@ -94,7 +94,7 @@ equivalence carrying the orientation of `ker P` given by `or` to the image under
 carries the orientation of `ker P` to that of `Gₙ`, the last statement says that the derivative
 of the time-`s` map followed by the projection along `H` carries the orientation of `Gₙ` to that
 of the unstable manifold. -/
-theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
+theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq
     (hrq : r ∈ q.source) (hr0 : q r = 0)
     (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
     {x₀ : M} (hx₀ : x₀ ∈ (negGradientFlow g hf).unstableSet r)
@@ -169,8 +169,8 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
       hι] with k hk ⟨F, hF, hFo⟩
   refine ⟨hk, F, hF, ?_⟩
   rw [hFo, LinearEquiv.toLinearEquiv_toContinuousLinearEquiv, ← Orientation.map_trans,
-    ← orientationMap_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv g hf hr or hx₀ hn
-      hq hρq hU hrq hr0 hx₀q hx₀ρ hs s, ← Orientation.map_trans, ← Orientation.map_trans]
+    ← orientation_map_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv g hf hr or hx₀
+      hn hq hρq hU hrq hr0 hx₀q hx₀ρ hs s, ← Orientation.map_trans, ← Orientation.map_trans]
   rw [LinearEquiv.trans_assoc]
 
 end SymplecticGeometry
