@@ -189,6 +189,17 @@ theorem vertexEmbedding_of_val_val_eq_pair {c : RealizationCell K 1} {a b : ι}
   · exact absurd hlt (lt_asymm hab)
   · exact absurd hlt (lt_irrefl _)
 
+/-- On a `1`-cell with vertex set `{a, b}`, where `a < b`, the image of `w` under the affine map
+has barycentric coordinate `w₀` at `a`, `w₁` at `b` and `0` elsewhere. -/
+theorem affineSimplexMap_apply_val_of_val_val_eq_pair {c : RealizationCell K 1} {a b : ι}
+    (hc : c.val.val = {a, b}) (hab : a < b) (w : StdSimplex ℝ (Fin 2)) :
+    (c.affineSimplexMap w).val =
+      Finsupp.single a (w.weights 0) + Finsupp.single b (w.weights 1) := by
+  obtain ⟨h0, h1⟩ := vertexEmbedding_of_val_val_eq_pair hc hab
+  rw [affineSimplexMap_apply_val, StdSimplex.weights_map, ← h0, ← h1]
+  ext j
+  simp [Finsupp.mapDomain, Finsupp.sum_fintype, Fin.sum_univ_two]
+
 /-- On the `j`-th facet of the standard simplex, the affine map of a cell `c` is the affine map of
 its face `c.face j`. -/
 @[simp]

@@ -85,32 +85,6 @@ private theorem circleCell₁₂_val_val : circleCell₁₂.val.val = ({1, 2} : 
 private theorem circleCell₀₂_val_val : circleCell₀₂.val.val = ({0, 2} : Finset (Fin (1 + 2))) :=
   (rfl)
 
-/-- On the edge `{a, b}` with `a < b`, the image of `w` has barycentric coordinates `w₀` at `a`,
-`w₁` at `b` and `0` at the third vertex. -/
-private theorem coe_affineSimplexMap_of_val_val_eq_pair
-    {c : RealizationCell circle.triangulation.K 1} {a b : Fin 3} (hc : c.val.val = {a, b})
-    (hab : a < b) (w : StdSimplex ℝ (Fin 2)) :
-    ((c.affineSimplexMap w).val : Fin 3 → ℝ) =
-      w.weights 0 • Pi.single a 1 + w.weights 1 • Pi.single b 1 := by
-  obtain ⟨h0, h1⟩ := RealizationCell.vertexEmbedding_of_val_val_eq_pair hc hab
-  have y0 := c.affineSimplexMap_apply_val_vertexEmbedding w 0
-  have y1 := c.affineSimplexMap_apply_val_vertexEmbedding w 1
-  rw [h0] at y0
-  rw [h1] at y1
-  funext j
-  by_cases hja : j = a
-  · subst hja
-    rw [y0]
-    simp [hab.ne]
-  by_cases hjb : j = b
-  · subst hjb
-    rw [y1]
-    simp [hab.ne']
-  rw [c.affineSimplexMap_apply_val_of_notMem_range w ?_]
-  · simp [hja, hjb]
-  · rintro ⟨i, rfl⟩
-    fin_cases i <;> simp_all
-
 /-- The edge `{a, b}` with `a < b`, read in the circle and carried to `Circle`, is the path
 `Circle.exp ∘ θ`, if its point with weights `w` is the point of the edge from the vertex
 `addCircleVertex k` to the next one with weight `u t` on the next vertex, where
@@ -119,13 +93,14 @@ private theorem toCircle_addCircleHomeomorph_affineSimplexMap
     {c : RealizationCell circle.triangulation.K 1} {a b : Fin 3} (hc : c.val.val = {a, b})
     (hab : a < b) (k : ℤ) (u : I → ℝ) (hu : ∀ t, u t ∈ Set.Icc (0 : ℝ) 1)
     (hpt : ∀ w : StdSimplex ℝ (Fin 2),
-      w.weights 0 • Pi.single a 1 + w.weights 1 • Pi.single b 1 =
+      Pi.single a (w.weights 0) + Pi.single b (w.weights 1) =
         addCircleEdgePoint (addCircleVertex k) (u (StdSimplex.homeomorphI w)))
     (θ : C(I, ℝ)) (hθ : ∀ t, θ t = 2 * π * ((k + u t) / 3)) (w : StdSimplex ℝ (Fin 2)) :
     AddCircle.toCircle (addCircleHomeomorph (c.affineSimplexMap w)) =
       Circle.exp (θ (StdSimplex.homeomorphI w)) := by
   rw [addCircleHomeomorph_eq_of_coe_eq_addCircleEdgePoint (hu _)
-    ((coe_affineSimplexMap_of_val_val_eq_pair hc hab w).trans (hpt w)),
+    (by rw [RealizationCell.affineSimplexMap_apply_val_of_val_val_eq_pair hc hab w,
+      FunLike.coe_add, Finsupp.coe_single, Finsupp.coe_single, hpt w]),
     AddCircle.toCircle_apply_mk, hθ]
   congr 1
   ring
@@ -176,6 +151,7 @@ private theorem toCircle_addCircleHomeomorph_affineSimplexMap₀₂ (w : StdSimp
       fin_cases j <;> simp [StdSimplex.homeomorphI_apply_coe, hw])
     liftPath₀₂ (fun t ↦ by simp [liftPath₀₂]; ring) w
 
+/-! ### The fundamental singular chain of the standard generator -/
 
 /-- The map `AddCircle.toCircle` from the model circle to `Circle`. -/
 private abbrev toCircleHom : TopCat.of circle ⟶ TopCat.of Circle :=
