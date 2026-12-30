@@ -165,7 +165,6 @@ theorem NeckDiscs.mul_norm_le_and_norm_mul_lt_of_mul_norm_le {r : C.Flag → ℝ
   exact Matrix.adjugate_mulVec_ne_zero (hr.det_ne_zero _) (OnePoint.toHomogeneous_ne_zero z')
     (funext (Fin.forall_fin_two.2 ⟨h0, hb⟩))
 
-variable (τ) in
 /-- **The points off the necks cover the glued curve of the smoothed tree.** If the radii `r` fit
 the necks, every point of the glued curve of `C.smoothing τ h hy` is the image under
 `TreeCurve.smoothingIncl` of a point off the necks.
@@ -178,9 +177,9 @@ components of `c` at which this point lies off the core of the branch toward the
 of the reverse of `e`, the branch toward `b` there
 (`TreeCurve.NeckDiscs.mul_norm_le_and_norm_mul_lt_of_mul_norm_le`), at a component of `c` one step
 farther from `b`. -/
-theorem NeckDiscs.smoothingIncl_image_offNecks (h : ∃ r, C.NeckDiscs Z y τ r)
-    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      (Matrix.of ![y p, y q]).det = 0 → p = q) {r : C.Flag → ℝ} (hr : C.NeckDiscs Z y τ r) :
+theorem NeckDiscs.smoothingIncl_image_offNecks {h : ∃ r, C.NeckDiscs Z y τ r}
+    {hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q} {r : C.Flag → ℝ} (hr : C.NeckDiscs Z y τ r) :
     C.smoothingIncl τ h hy '' C.offNecks Z τ r = Set.univ := by
   refine Set.eq_univ_of_forall fun x ↦ ?_
   induction x using Quotient.inductionOn with | h q => ?_
@@ -210,10 +209,9 @@ theorem NeckDiscs.smoothingIncl_image_offNecks (h : ∃ r, C.NeckDiscs Z y τ r)
     have hrc : (serreGraph C.data).Crosses ((serreGraph C.data).tgt e) b
         ((serreGraph C.data).rev e) :=
       SerreGraph.crosses_rev.2 hc
-    have ht : C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).tgt e) = c' :=
-      ((FlagPairData.contractClass_eq_iff C.isTree).2 fun e' he' ↦ by
-        rw [(C.isTree.isAcyclic.crosses_src_tgt_iff e).1 he']
-        exact he).symm.trans hu
+    have ht : C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).tgt e) = c' := by
+      rw [← hu, FlagPairData.contractClass_def, FlagPairData.contractClass_def]
+      exact (SerreGraph.collapseVertex_src_eq_tgt _ (e := e) he).symm
     have hcore := (hr.mul_norm_le_and_norm_mul_lt_of_mul_norm_le he (not_lt.1 hlt)).2
     rw [hpt] at hcore
     dsimp only at hcore
@@ -230,16 +228,15 @@ theorem NeckDiscs.smoothingIncl_image_offNecks (h : ∃ r, C.NeckDiscs Z y τ r)
     dsimp only [pt]
     rw [smul_inv_smul, hu, Equiv.symm_apply_apply]
 
-variable (τ) in
 /-- **The map off the necks onto the glued curve of the smoothed tree.** If the radii `r` fit the
 necks, the restriction of `TreeCurve.smoothingIncl` to the points off the necks is surjective
 (`TreeCurve.NeckDiscs.smoothingIncl_image_offNecks`). -/
-theorem NeckDiscs.surjective_domRestrict_smoothingIncl (h : ∃ r, C.NeckDiscs Z y τ r)
-    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      (Matrix.of ![y p, y q]).det = 0 → p = q) {r : C.Flag → ℝ} (hr : C.NeckDiscs Z y τ r) :
+theorem NeckDiscs.surjective_domRestrict_smoothingIncl {h : ∃ r, C.NeckDiscs Z y τ r}
+    {hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q} {r : C.Flag → ℝ} (hr : C.NeckDiscs Z y τ r) :
     Function.Surjective ((C.offNecks Z τ r).domRestrict (C.smoothingIncl τ h hy)) := by
   rw [← Set.range_eq_univ, Set.range_domRestrict]
-  exact hr.smoothingIncl_image_offNecks τ h hy
+  exact hr.smoothingIncl_image_offNecks
 
 end TreeCurve
 
