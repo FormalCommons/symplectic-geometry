@@ -143,8 +143,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
             k.val.2 φ (eP k) (cP k) (εP k)) ∧
         (∀ a, wn a = T.w (n a)) ∧
         (∀ a, (Rn a).IsRescalingTree (fun x ν ↦ x.elim (p (n a) ν) (z ·.val ν)) (T.w (n a)) φ
-            (en a) (cn a) (εn a) ∧
-          ∀ x, U (ιR a x) = fun _ ↦ u (n a) ∞) ∧
+            (en a) (cn a) (εn a)) ∧
         (∀ X, (∃ a, ιT a = X) ∨ (∃ b j, ιS b j = X) ∨ (∃ a k, ιN a k = X) ∨
           (∃ k x, ιP k x = X) ∨ ∃ a x, ιR a x = X) ∧
         (∀ k, R.IsConstLevelsMap U (P k) (eP k)
@@ -201,7 +200,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     fun hc hle hlr hD ↦ ?_, C'.sphere_ιT, hS', hN',
     C.isRescalingTree_P,
     fun a ↦ hH.inl.w_eq (n a),
-    fun a ↦ ⟨C.isRescalingTree_neckLeaves a, (C'.isConstLevelsMap (.inr a)).sphere_eq⟩,
+    C.isRescalingTree_neckLeaves,
     fun X ↦ ?_, fun k ↦ C'.isConstLevelsMap (.inl k), fun k ↦ C'.w_eq (.inl k),
     fun a c hc ↦ ?_, fun a ↦ C'.w_eq (.inr a)⟩
   · -- A level of `T` whose image is lost is the root, which was contracted with its constant
