@@ -154,8 +154,10 @@ theorem toFamily_smul (γ : (α : A) → α.val.Γ) : toFamily p (γ • x) = γ
 
 /-- `toFamily p` commutes with the restriction to a subset of the data. -/
 theorem toFamily_restrict {B : Finset (Datum I M g n)} (h : A ⊆ B)
-    (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
-    toFamily p (x.restrict h hx) = (toFamily p x).restrict h hx :=
+    (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β B) (hx : VanishesOff A x) :
+    toFamily p (x.restrict h hx) =
+      (toFamily p x).restrict h
+        (by rw [vanishesOff_iff, toFamily_e]; exact vanishesOff_iff.mp hx) :=
   (rfl)
 
 end Fields

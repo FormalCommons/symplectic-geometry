@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Action
 public import Mathlib.Data.Finset.Pi
 import SymplecticGeometry.Algebra.BigOperators.Subset
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
@@ -85,6 +85,16 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
   [IsManifold I ∞ M] {g n : ℕ} {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M}
   {β : secondHomology M} {A B C : Finset (Datum I M g n)}
 
+variable (A) in
+/-- The `B`-thickened maps whose vectors vanish at the data of `B \ A`: those that restrict to
+`A`. -/
+def VanishesOff : ObjectProperty (ThickenedMap Jfam β B) :=
+  fun x ↦ ∀ α : B, α.val ∉ A → x.e α = 0
+
+theorem vanishesOff_iff {x : ThickenedMap Jfam β B} :
+    VanishesOff A x ↔ ∀ α : B, α.val ∉ A → x.e α = 0 :=
+  Iff.rfl
+
 /-- **The restriction of a thickened map** to a subset `A` of its data `B`, when its vectors vanish
 at the data of `B \ A`: the `A`-thickened map with the curve, the map and the parameter of `x`,
 and, at each datum of `A`, the vector, the marking, the point of the base and the isomorphism to
@@ -92,7 +102,7 @@ the fibre of `x`. -/
 -- Exposed, as the action of the groups of the data is, so that the curve of the restriction is
 -- that of `x` in the types of its fields and arrows.
 @[expose] def restrict (h : A ⊆ B) (x : ThickenedMap Jfam β B)
-    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
+    (hx : VanishesOff A x) :
     ThickenedMap Jfam β A :=
   { x.toSmoothNodalMap with
     p := x.p
@@ -104,11 +114,12 @@ the fibre of `x`. -/
       refine Eq.trans ?_ (x.delbar_add_sum_eq_zero z)
       congr 1
       rw [← Finset.sum_coe_sort_of_subset h fun α hαA ↦ ?_]
-      simp only [hx α hαA, map_zero, ZeroMemClass.coe_zero, CurveChart.pullback_zero] }
+      simp only [vanishesOff_iff.mp hx α hαA, map_zero, ZeroMemClass.coe_zero,
+        CurveChart.pullback_zero] }
 
 section Fields
 
-variable (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0)
+variable (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : VanishesOff A x)
 
 @[simp]
 theorem restrict_toSmoothNodalMap : (x.restrict h hx).toSmoothNodalMap = x.toSmoothNodalMap :=
@@ -162,27 +173,27 @@ end Fields
 
 /-- Restricting to all the data is the identity. -/
 @[simp]
-theorem restrict_self (x : ThickenedMap Jfam β A) (hx : ∀ α : A, α.val ∉ A → x.e α = 0) :
+theorem restrict_self (x : ThickenedMap Jfam β A) (hx : VanishesOff A x) :
     x.restrict (subset_refl A) hx = x :=
   (rfl)
 
 /-- Restricting twice is restricting once. -/
 @[simp]
 theorem restrict_restrict (hAB : A ⊆ B) (hBC : B ⊆ C) (x : ThickenedMap Jfam β C)
-    (hx : ∀ α : C, α.val ∉ B → x.e α = 0)
-    (hx' : ∀ α : B, α.val ∉ A → (x.restrict hBC hx).e α = 0) :
+    (hx : VanishesOff B x) (hx' : VanishesOff A (x.restrict hBC hx)) :
     (x.restrict hBC hx).restrict hAB hx' =
-      x.restrict (hAB.trans hBC) fun α hα ↦ by
+      x.restrict (hAB.trans hBC) (vanishesOff_iff.mpr fun α hα ↦ by
         by_cases hαB : α.val ∈ B
-        · exact hx' ⟨α, hαB⟩ hα
-        · exact hx α hαB :=
+        · exact vanishesOff_iff.mp hx' ⟨α, hαB⟩ hα
+        · exact vanishesOff_iff.mp hx α hαB) :=
   (rfl)
 
 /-- **Restriction commutes with the action**: the restriction of `γ • x` is the restriction of
 `γ` to `A` acting on the restriction of `x`. -/
 theorem restrict_smul (h : A ⊆ B) (γ : (α : B) → α.val.Γ) (x : ThickenedMap Jfam β B)
-    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
-    (γ • x).restrict h (fun α hα ↦ by simp [hx α hα]) =
+    (hx : VanishesOff A x) :
+    (γ • x).restrict h
+        (vanishesOff_iff.mpr fun α hα ↦ by simp [vanishesOff_iff.mp hx α hα]) =
       Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ • x.restrict h hx :=
   (rfl)
 
@@ -278,7 +289,8 @@ theorem extend_presentation_of_notMem (γ : B) (hγ : γ.val ∉ A) :
 /-- **Restricting an extension gives back the thickened map.** -/
 @[simp]
 theorem restrict_extend :
-    (x.extend h hT m hm₁ hm₂ b φ).restrict h (extend_e_of_notMem h x hT m hm₁ hm₂ b φ) = x := by
+    (x.extend h hT m hm₁ hm₂ b φ).restrict h
+        (vanishesOff_iff.mpr (extend_e_of_notMem h x hT m hm₁ hm₂ b φ)) = x := by
   refine ext ((restrict_toSmoothNodalMap ..).trans (extend_toSmoothNodalMap ..))
     ((restrict_p ..).trans (extend_p ..)) (funext fun α ↦ ?_) (fun α ↦ ?_)
   · rw [restrict_e, extend_e_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property]
@@ -292,25 +304,15 @@ end Extend
 
 /-! ### Arrows of restrictions -/
 
-variable {h : A ⊆ B} {x y z : ThickenedMap Jfam β B} {hx : ∀ α : B, α.val ∉ A → x.e α = 0}
-  {hy : ∀ α : B, α.val ∉ A → y.e α = 0} {hz : ∀ α : B, α.val ∉ A → z.e α = 0}
-
-variable (A) in
-/-- The `B`-thickened maps whose vectors vanish at the data of `B \ A`: those that restrict to
-`A`. -/
-def VanishesOff : ObjectProperty (ThickenedMap Jfam β B) :=
-  fun x ↦ ∀ α : B, α.val ∉ A → x.e α = 0
-
-theorem vanishesOff_iff :
-    VanishesOff A x ↔ ∀ α : B, α.val ∉ A → x.e α = 0 :=
-  Iff.rfl
+variable {h : A ⊆ B} {x y z : ThickenedMap Jfam β B} {hx : VanishesOff A x}
+  {hy : VanishesOff A y} {hz : VanishesOff A z}
 
 /-- Read through the restriction, which keeps the curve, the isomorphism of curves of an arrow
 `f : X ⟶ Y` between `B`-thickened maps whose vectors vanish at the data of `B \ A` is that
 of `f`. -/
 theorem keepCurveHom_restrict
     (hG : ∀ X : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory,
-      (X.obj.restrict h (vanishesOff_iff.mp X.property)).toElements =
+      (X.obj.restrict h (X.property)).toElements =
         ((VanishesOff A).ι.obj X).toElements)
     {X Y : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory} (f : X ⟶ Y) :
     keepCurveHom hG f = homToElements f.hom := by
@@ -324,7 +326,7 @@ vanish at the data of `B \ A`, the isomorphism of curves of an arrow is one of t
 restrictions. -/
 theorem keepsCurve_restrict :
     KeepsCurve (VanishesOff (Jfam := Jfam) (β := β) A).ι
-      fun x ↦ x.obj.restrict h (vanishesOff_iff.mp x.property) where
+      fun x ↦ x.obj.restrict h (x.property) where
   toElements_eq x := congrArg SmoothNodalMap.toElements (restrict_toSmoothNodalMap ..)
   p_eq f := by rw [restrict_p, restrict_p, p_eq_of_hom f.hom]
   e_eq f := funext fun α ↦ by simp [e_eq_of_hom f.hom]
@@ -345,7 +347,7 @@ variable (h hx hy) in
 /-- **An arrow of thickened maps restricts**: an arrow `x ⟶ y` gives an arrow between their
 restrictions to `A`, with the same isomorphism of curves (`restrictFunctor`). -/
 def restrictHom (f : x ⟶ y) : x.restrict h hx ⟶ y.restrict h hy :=
-  (restrictFunctor h).map (X := ⟨x, vanishesOff_iff.mpr hx⟩) (Y := ⟨y, vanishesOff_iff.mpr hy⟩)
+  (restrictFunctor h).map (X := ⟨x, hx⟩) (Y := ⟨y, hy⟩)
     (ObjectProperty.homMk f)
 
 @[simp]
@@ -361,12 +363,12 @@ theorem homToElements_restrictHom_hom (f : x ⟶ y) :
 
 @[simp]
 theorem restrictFunctor_map {X Y : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory}
-    (f : X ⟶ Y) : (restrictFunctor h).map f = restrictHom h (vanishesOff_iff.mp X.property)
-      (vanishesOff_iff.mp Y.property) f.hom :=
+    (f : X ⟶ Y) : (restrictFunctor h).map f = restrictHom h (X.property)
+      (Y.property) f.hom :=
   (rfl)
 
 @[simp]
-theorem restrictHom_id (x : ThickenedMap Jfam β B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
+theorem restrictHom_id (x : ThickenedMap Jfam β B) (hx : VanishesOff A x) :
     restrictHom h hx hx (𝟙 x) = 𝟙 (x.restrict h hx) := by
   rw [restrictHom]
   exact (restrictFunctor h).map_id _
@@ -375,8 +377,8 @@ theorem restrictHom_id (x : ThickenedMap Jfam β B) (hx : ∀ α : B, α.val ∉
 theorem restrictHom_comp (f : x ⟶ y) (f' : y ⟶ z) :
     restrictHom h hx hz (f ≫ f') = restrictHom h hx hy f ≫ restrictHom h hy hz f' := by
   rw [restrictHom, restrictHom, restrictHom]
-  exact (restrictFunctor h).map_comp (X := ⟨x, vanishesOff_iff.mpr hx⟩)
-    (Y := ⟨y, vanishesOff_iff.mpr hy⟩) (Z := ⟨z, vanishesOff_iff.mpr hz⟩)
+  exact (restrictFunctor h).map_comp (X := ⟨x, hx⟩)
+    (Y := ⟨y, hy⟩) (Z := ⟨z, hz⟩)
     (ObjectProperty.homMk f) (ObjectProperty.homMk f')
 
 /-- An arrow of thickened maps is determined by its restriction. -/
@@ -456,7 +458,7 @@ theorem exists_nonempty_hom_smul_of_hom_restrict (f' : x.restrict h hx ⟶ y.res
     by_cases hα : α.val ∈ A
     · rw [hγA α hα, map_one, one_apply_eq_self]
       simpa only [restrict_e] using congrFun he ⟨α, hα⟩
-    · rw [hx α hα, hy α hα, map_zero]
+    · rw [vanishesOff_iff.mp hx α hα, vanishesOff_iff.mp hy α hα, map_zero]
   · rw [smul_presentation, CurveChart.Presentation.chartPoint_smul]
     exact hγ α w
 
@@ -515,11 +517,11 @@ isomorphic to `y`. -/
 theorem exists_restrict_eq_of_hom_restrict [DecidableEq (Datum I M g n)]
     {B₁ B₂ : Finset (Datum I M g n)} (h₁ : A ⊆ B₁) (h₂ : A ⊆ B₂)
     {x : ThickenedMap Jfam β B₁} {y : ThickenedMap Jfam β B₂}
-    (hx : ∀ α : B₁, α.val ∉ A → x.e α = 0) (hy : ∀ α : B₂, α.val ∉ A → y.e α = 0)
+    (hx : VanishesOff A x) (hy : VanishesOff A y)
     (f : x.restrict h₁ hx ⟶ y.restrict h₂ hy) :
     ∃ (z : ThickenedMap Jfam β (B₁ ∪ B₂))
-      (hzA : ∀ γ : (B₁ ∪ B₂ : Finset _), γ.val ∉ A → z.e γ = 0),
-      z.restrict Finset.subset_union_left (fun γ hγ ↦ hzA γ fun hγA ↦ hγ (h₁ hγA)) = x := by
+      (hzA : VanishesOff A z), z.restrict Finset.subset_union_left
+        (vanishesOff_iff.mpr fun γ hγ ↦ vanishesOff_iff.mp hzA γ fun hγA ↦ hγ (h₁ hγA)) = x := by
   -- The arrow of stable maps, from the curve of `x` to that of `y`; the curves of the
   -- restrictions are those of `x` and `y` (`restrict_curve`).
   let e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking := (homToElements f).hom
@@ -549,10 +551,11 @@ theorem exists_restrict_eq_of_hom_restrict [DecidableEq (Datum I M g n)]
             (y.presentation ⟨γ, hB γ hγ⟩).φ
   refine ⟨x.extend Finset.subset_union_left
     (fun γ hγ ↦ hu ▸ (y.isTransverse ⟨γ, hB γ hγ⟩).comp e) m hm₁ hm₂
-    (fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).b) φ, fun γ hγ ↦ ?_, restrict_extend ..⟩
+    (fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).b) φ, vanishesOff_iff.mpr fun γ hγ ↦ ?_,
+    restrict_extend ..⟩
   by_cases hγ₁ : γ.val ∈ B₁
   · rw [extend_e_of_mem _ _ _ _ _ _ _ _ γ hγ₁]
-    exact hx _ hγ
+    exact vanishesOff_iff.mp hx _ hγ
   · exact extend_e_of_notMem _ _ _ _ _ _ _ _ γ hγ₁
 
 end ThickenedMap
