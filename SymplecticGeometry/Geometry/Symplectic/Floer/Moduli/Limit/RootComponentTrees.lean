@@ -182,10 +182,8 @@ coordinate with the same class on the circle. -/
 theorem IsAttachmentLift.add_sub {z' : ℝ × ℝ} (h : IsAttachmentLift D w c z y) (h₁ : z'.1 = z.1)
     (h₂ : (z'.2 : AddCircle (1 : ℝ)) = z.2) :
     IsAttachmentLift D w c z' (fun ν ↦ y ν + (z' - z)) where
-  tendsto := by simpa only [add_sub_cancel] using h.tendsto.add_const (z' - z)
-  cylinderCoord_eq ν := by
-    rw [h.cylinderCoord_eq ν, Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub, h₁,
-      sub_self, add_zero, AddCircle.coe_add, AddCircle.coe_sub, h₂, sub_self, add_zero]
+  tendsto := by simpa using h.tendsto.add_const (z' - z)
+  cylinderCoord_eq ν := by simp [h.cylinderCoord_eq ν, h₁, h₂]
 
 end SymplecticGeometry.Floer.TrajectoryDomain
 
