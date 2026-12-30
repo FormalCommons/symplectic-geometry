@@ -53,6 +53,9 @@ both subspaces are empty, it commutes with the maps to $H_0$, by the naturality 
 * `SymplecticGeometry.circleChains.baseChainsAugmentation`: the augmentation.
 * `SymplecticGeometry.circleChains.relChainsXZeroIsoBaseChainsX`: the relative `0`-chains of the
   Borel pair, as `(baseChains R).obj P` in degree $-1$.
+* `SymplecticGeometry.circleChains.relChainsXZeroNatIsoBaseChainsX`: the same, as a natural
+  isomorphism of functors on circle pairs, from Mathlib's
+  `ComplexShape.Embedding.extendFunctorCompEvalIso`.
 * `SymplecticGeometry.circleChains.baseChainsPointClass`: the `0`-simplex at a point of $B(Y)$.
 
 ## Main results
@@ -64,7 +67,7 @@ both subspaces are empty, it commutes with the maps to $H_0$, by the naturality 
 * `SymplecticGeometry.circleChains.exists_d_eq_sub_smul_baseChainsPointClass`: when $B(Y)$ is path
   connected, `x - ε(x) • [b]` is a boundary for every `x` of degree $-1$ and every point `b`.
 * `SymplecticGeometry.circleChains.baseChainsPointClass_comp_baseChains_map_f`: point classes are
-  natural, with its element form `baseChains_map_f_baseChainsPointClass_apply`.
+  natural, with its element form `baseChainsPointClass_comp_baseChains_map_f_apply`.
 * `SymplecticGeometry.circleChains.relChainsXZeroIsoBaseChainsX_hom_naturality`: the map of
   `baseChains R` in degree $-1$ is the map of relative `0`-chains of the Borel pairs.
 * `SymplecticGeometry.circleChains.baseChains_map_f_comp_baseChainsToHomology₀` and
@@ -111,19 +114,55 @@ private lemma embeddingUpIntLE_f_finrank :
     (ComplexShape.embeddingUpIntLE 1).f (0 + Module.finrank ℝ (ULift.{u} ℂ)) = -1 := by
   simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk']
 
+/-- **The relative `0`-chains in degree `-1`, naturally.** The natural isomorphism from the
+relative singular `0`-chains of the Borel pair to `baseChains R` in cochain degree `-1`: the
+inverses of Mathlib's isomorphisms `ComplexShape.Embedding.extendFunctorCompEvalIso` of the two
+extensions, whiskered by the functors that `baseChains R` applies before each. -/
+def relChainsXZeroNatIsoBaseChainsX :
+    base ⋙ (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R) ⋙
+        HomologicalComplex.eval _ _ 0 ≅
+      baseChains R ⋙ HomologicalComplex.eval _ _ (-1) :=
+  (Functor.isoWhiskerLeft (base ⋙ (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+      (ModuleCat.of R R) ⋙
+        (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))).extendFunctor _)
+      ((ComplexShape.embeddingUpIntLE 1).extendFunctorCompEvalIso _
+        embeddingUpIntLE_f_finrank.{u}) ≪≫
+    Functor.isoWhiskerLeft (base ⋙ (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+      (ModuleCat.of R R))
+      ((ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))).extendFunctorCompEvalIso
+        _ (ComplexShape.embeddingDownAdd_f _ 0))).symm
+
+/-- `relChainsXZeroNatIsoBaseChainsX` is the inverse of the composite of the two whiskered
+isomorphisms `ComplexShape.Embedding.extendFunctorCompEvalIso`. -/
+lemma relChainsXZeroNatIsoBaseChainsX_def :
+    relChainsXZeroNatIsoBaseChainsX R =
+      (Functor.isoWhiskerLeft
+          (base ⋙ (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+            (ModuleCat.of R R) ⋙
+              (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))).extendFunctor _)
+          ((ComplexShape.embeddingUpIntLE 1).extendFunctorCompEvalIso _
+            (i := 0 + Module.finrank ℝ (ULift.{u} ℂ))
+            (by simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk'])) ≪≫
+        Functor.isoWhiskerLeft
+          (base ⋙ (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R))
+          ((ComplexShape.embeddingDownAdd
+            (Module.finrank ℝ (ULift.{u} ℂ))).extendFunctorCompEvalIso
+              _ (ComplexShape.embeddingDownAdd_f _ 0))).symm :=
+  (rfl)
+
 /-- **The relative `0`-chains in degree `-1`.** The isomorphism from the relative singular
 `0`-chains $C_0(B(Y), B(Y'); R)$ of the Borel pair of `P` to `(baseChains R).obj P` in cochain
-degree `-1`: the inverses of the isomorphisms of the two extensions in that degree, followed by
-the cast along `baseChains_obj`. -/
+degree `-1`: the component at `P` of `relChainsXZeroNatIsoBaseChainsX`. -/
 def relChainsXZeroIsoBaseChainsX :
     (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
       (base.obj P)).X 0 ≅ ((baseChains R).obj P).X (-1) :=
-  ((relChains R P).extendXIso (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
-      (ComplexShape.embeddingDownAdd_f _ 0)).symm ≪≫
-    (((relChains R P).extend (ComplexShape.embeddingDownAdd
-      (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
-        (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).symm ≪≫
-    eqToIso (congrArg (fun K => K.X (-1)) (baseChains_obj R P)).symm
+  (relChainsXZeroNatIsoBaseChainsX R).app P
+
+/-- `relChainsXZeroIsoBaseChainsX R P` is the component at `P` of
+`relChainsXZeroNatIsoBaseChainsX R`. -/
+lemma relChainsXZeroIsoBaseChainsX_def :
+    relChainsXZeroIsoBaseChainsX R P = (relChainsXZeroNatIsoBaseChainsX R).app P :=
+  (rfl)
 
 /-- The forward map of `relChainsXZeroIsoBaseChainsX` is the inverse of the isomorphism of the
 extension along `ComplexShape.embeddingDownAdd 2` in degree `2`, then that of the extension along
@@ -139,8 +178,8 @@ lemma relChainsXZeroIsoBaseChainsX_hom :
           (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
             (ComplexShape.embeddingUpIntLE 1) (i := 0 + Module.finrank ℝ (ULift.{u} ℂ))
             (by simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk'])).inv ≫
-        eqToHom (congrArg (fun K => K.X (-1)) (baseChains_obj R P)).symm := by
-  simp [relChainsXZeroIsoBaseChainsX]
+        eqToHom (congrArg (fun K => K.X (-1)) (baseChains_obj R P)).symm :=
+  (rfl)
 
 section IsEmpty
 
@@ -374,47 +413,15 @@ relative chains of the Borel pairs along `circleBorel.base.map f`. -/
 theorem relChainsXZeroIsoBaseChainsX_hom_naturality {Q : CirclePair.{u}} (f : P ⟶ Q) :
     (relChainsXZeroIsoBaseChainsX R P).hom ≫ ((baseChains R).map f).f (-1) =
       (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
-          (ModuleCat.of R R)).map (base.map f)).f 0 ≫ (relChainsXZeroIsoBaseChainsX R Q).hom := by
-  -- The casts along `baseChains_obj` are identities, since `baseChains` is exposed; `simp` does not
-  -- see this, as the two sides of `baseChains_obj` are not syntactically equal.
-  have hP {Z : ModuleCat.{u} R} (g : ((baseChains R).obj P).X (-1) ⟶ Z) :
-      eqToHom (congrArg (fun K => K.X (-1)) (baseChains_obj R P)).symm ≫ g = g :=
-    (congrArg (· ≫ g) (eqToHom_refl _ _)).trans (Category.id_comp g)
-  have hQ {Z : ModuleCat.{u} R} (g : Z ⟶ (extChains R Q).X (-1)) :
-      g ≫ eqToHom (congrArg (fun K => K.X (-1)) (baseChains_obj R Q)).symm = g :=
-    (congrArg (g ≫ ·) (eqToHom_refl _ _)).trans (Category.comp_id g)
-  rw [relChainsXZeroIsoBaseChainsX_hom, relChainsXZeroIsoBaseChainsX_hom]
-  simp only [Category.assoc]
-  rw [hP, hQ]
-  have h : ((relChains R P).extendXIso
-        (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
-        (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
-      (((relChains R P).extend (ComplexShape.embeddingDownAdd
-        (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
-          (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv ≫
-        (extendMap (extendMap (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
-          (ModuleCat.of R R)).map (base.map f)) _) _).f (-1) =
-      (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
-          (ModuleCat.of R R)).map (base.map f)).f 0 ≫
-        ((relChains R Q).extendXIso
-          (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
-          (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
-        (((relChains R Q).extend (ComplexShape.embeddingDownAdd
-          (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
-            (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv := by
-    rw [extendMap_f _ _ embeddingUpIntLE_f_finrank.{u}, Iso.inv_hom_id_assoc,
-      extendMap_f _ _ (ComplexShape.embeddingDownAdd_f _ 0)]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  -- `(baseChains R).map f` is the map `h` computes (`baseChains_map`), but it goes between the
-  -- objects `(baseChains R).obj _`, which are the extended complexes only by unfolding
-  -- `baseChains`; after `rw [baseChains_map]`, `rw` and `simp` cannot cancel the isomorphisms of
-  -- the extensions against it, so `h` is applied by `exact`.
-  exact h
+          (ModuleCat.of R R)).map (base.map f)).f 0 ≫ (relChainsXZeroIsoBaseChainsX R Q).hom :=
+  -- `relChainsXZeroIsoBaseChainsX` is by definition the component of
+  -- `relChainsXZeroNatIsoBaseChainsX`, and the maps of the composite functors are those above.
+  ((relChainsXZeroNatIsoBaseChainsX R).hom.naturality f).symm
 
 /-- **Point classes are natural**: for a morphism of circle pairs `f : P ⟶ Q`, the map of
 `baseChains R` in degree `-1` sends the class of a point `b` of $B(Y)$ to the class of its image
 under the map of orbit spaces `circleBorel.baseSpaceMap f`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 theorem baseChainsPointClass_comp_baseChains_map_f {Q : CirclePair.{u}} (f : P ⟶ Q)
     (b : baseSpace P) :
     baseChainsPointClass R P b ≫ ((baseChains R).map f).f (-1) =
@@ -436,15 +443,11 @@ theorem baseChainsPointClass_comp_baseChains_map_f {Q : CirclePair.{u}} (f : P �
   exact (TopCat.toSSet_map_app_toSSetObj₀Equiv_symm _ b).trans
     (congrArg TopCat.toSSetObj₀Equiv.symm (base_map_fst_apply f b))
 
-/-- The map of `baseChains R` in degree `-1` along a morphism of circle pairs `f : P ⟶ Q` sends
-`r` times the class of a point `b` of $B(Y)$ to `r` times the class of its image under
-`circleBorel.baseSpaceMap f`. -/
-@[simp]
-theorem baseChains_map_f_baseChainsPointClass_apply {Q : CirclePair.{u}} (f : P ⟶ Q)
-    (b : baseSpace P) (r : R) :
+/-- `simp` uses the element form `baseChainsPointClass_comp_baseChains_map_f_apply`. -/
+example {Q : CirclePair.{u}} (f : P ⟶ Q) (b : baseSpace P) (r : R) :
     ((baseChains R).map f).f (-1) (baseChainsPointClass R P b r) =
       baseChainsPointClass R Q (baseSpaceMap f b) r := by
-  rw [← ModuleCat.comp_apply, baseChainsPointClass_comp_baseChains_map_f]
+  simp
 
 section IsEmpty
 
@@ -483,21 +486,19 @@ theorem baseChains_map_f_comp_baseChainsToHomology₀ {Q : CirclePair.{u}}
 /-- **The augmentation is natural**: for a morphism of circle pairs `f : P ⟶ Q` with empty
 subspaces, the map of `baseChains R` in degree `-1` followed by the augmentation at `Q` is the
 augmentation at `P`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 theorem baseChains_map_f_comp_baseChainsAugmentation {Q : CirclePair.{u}}
     [IsEmpty (forget.obj Q).snd] (f : P ⟶ Q) :
     ((baseChains R).map f).f (-1) ≫ baseChainsAugmentation R Q = baseChainsAugmentation R P := by
   rw [baseChainsAugmentation_def, baseChainsAugmentation_def,
     baseChains_map_f_comp_baseChainsToHomology₀_assoc, singularHomologyMap_singularHomology₀ε]
 
-/-- The augmentation at `Q` of the image of an element of degree `-1` under a morphism of circle
-pairs `f : P ⟶ Q` with empty subspaces is its augmentation at `P`. -/
-@[simp]
-theorem baseChainsAugmentation_baseChains_map_f_apply {Q : CirclePair.{u}}
-    [IsEmpty (forget.obj Q).snd] (f : P ⟶ Q) (x : ((baseChains R).obj P).X (-1)) :
+/-- `simp` uses the element form `baseChains_map_f_comp_baseChainsAugmentation_apply`. -/
+example {Q : CirclePair.{u}} [IsEmpty (forget.obj Q).snd] (f : P ⟶ Q)
+    (x : ((baseChains R).obj P).X (-1)) :
     baseChainsAugmentation R Q (((baseChains R).map f).f (-1) x) =
       baseChainsAugmentation R P x := by
-  rw [← ModuleCat.comp_apply, baseChains_map_f_comp_baseChainsAugmentation]
+  simp
 
 end IsEmpty
 
