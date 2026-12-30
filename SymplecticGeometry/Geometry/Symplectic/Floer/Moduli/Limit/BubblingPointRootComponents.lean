@@ -160,8 +160,8 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
         ∃ (s t : Set {l // l ∉ r}) (j : s → T.ι) (q' : s → ℝ × ℝ) (n' m' : t → T.ι),
           (∀ l, l ∈ s ∨ l ∈ t) ∧
           T.toBubbleLevelTree.IsLevelsAndNecks T.sphere
-            (fun i ν w ↦ T.levelCoord i ν (equivRealProdCLM (affineChart w))) T.s'
-            (fun (l : {l // l ∉ r}) n ↦ (equivRealProdCLM.symm (y l n) : OnePoint ℂ))
+            (fun o ν w ↦ T.levelCoord o ν (equivRealProdCLM (affineChart w))) T.s'
+            (fun (l : {l // l ∉ r}) ν ↦ (equivRealProdCLM.symm (y l ν) : OnePoint ℂ))
             (fun l : {l // l ∉ r} ↦ q l) φ s t j q' n' m' := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_level_of_parent_eq_none he he_inj hZ hvper hvint hm hv
