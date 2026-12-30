@@ -10,6 +10,8 @@ public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceFootprint
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
+import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
+import SymplecticGeometry.Topology.Sheaves.Pullback.HomEquiv
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
@@ -65,6 +67,16 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   `IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap`
   on the slice; otherwise it is the case
   `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`.
+* `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryIso`:
+  the same square in inverse-image form on the slice `C'` of `𝒜'`, with
+  `regLocusOrientationSheafBoundaryIso` at `I` and at `J` in place of `δ_I` and `δ_J`. It is the
+  adjoint transpose of the fourth result under `ι^* ⊣ ι_*`, for the inclusion `ι : C' → C` of the
+  slices: the base change morphisms become identifications of iterated inverse images
+  (`TopCat.Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app`) and the
+  twist moves past `ι^*`
+  (`TopCat.Sheaf.homEquiv_symm_sheafCompose_map_comp_pushforwardSheafComposeIso_hom`). The proof
+  follows that of
+  `IsNormalCoordinate.pullback_map_homEquiv_symm_boundarySliceOrientationSheafMap_comp`.
 
 ## References
 
@@ -409,6 +421,84 @@ theorem regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBound
       (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
       (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf)]
   simp only [Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+
+open IsNormalCoordinate in
+/-- **The slice square in inverse-image form.** Let `I ⊆ J`, `r = dim E_(J∖I)`, `C` and `C'` the
+slices of `𝒜` and of its boundary atlas `𝒜'` over their regular loci at `I`, `i : C → X_J^reg`
+and `i' : C' → X'_J^reg` their inclusions, `ι : C' → C` the inclusion of the slices, `ψ`, `ψ'`
+the footprint maps, and `Hom(Λ, -)` the twist by `Λ = k ⊗ o(E_(J∖I))`. Of the two morphisms
+`ι^* Hom(Λ, i^* o_(X_J^reg)) ⟶ ψ'^* o_(X'_I^reg)` below, the first is `(-1) ^ r` times the
+second:
+
+* `ι^*` of the slice comparison `regLocusSliceNormalOrientationIso` of `𝒜`, the identification
+  `ι^* ψ^* ≅ ψ'^* j_I^*` of the square `ψ' ≫ j_I = ι ≫ ψ`, and `ψ'^*` of
+  `regLocusOrientationSheafBoundaryIso k I`;
+* the move of the twist past `ι^*` (`TopCat.Sheaf.pullbackSheafComposeIso`), the twist of the
+  identification `ι^* i^* ≅ i'^* j_J^*` of the square `i' ≫ j_J = ι ≫ i` followed by `i'^*` of
+  `regLocusOrientationSheafBoundaryIso k J`, and the slice comparison of `𝒜'`.
+
+These are the adjoint transposes under `ι^* ⊣ ι_*` of the two sides of
+`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`. -/
+theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryIso
+    {I J : Finset A} (h : I ⊆ J) :
+    letI := 𝒜.regLocusChartedSpace I
+    letI := 𝒜.regLocusChartedSpace J
+    letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+    letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
+        (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
+      (TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
+        (𝒜.ofHom_regLocusSliceFootprint_comp_regLocusBoundaryAtlasInclusion h).symm).hom.app
+        (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h))).map
+        (𝒜.regLocusOrientationSheafBoundaryIso k I).hom =
+    (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
+      ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+          (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).hom.app
+          (𝒜.regLocusSliceOrientationSheaf k h) ≫
+        (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+          ((TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
+            (𝒜.ofHom_subtypeVal_regLocusSlice_comp_regLocusBoundaryAtlasInclusion h).symm).hom.app
+            (orientationSheaf k (𝒜.regLocus J)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))) ≫
+          (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h)))).map
+            (𝒜.regLocusOrientationSheafBoundaryIso k J).hom) ≫
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso k
+          h).hom) := by
+  let := 𝒜.regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace J
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
+  have H := congrArg ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
+      (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).homEquiv _ _).symm
+    (𝒜.regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap k h)
+  -- the transpose of a multiple is the multiple of the transpose
+  rw [← Adjunction.homAddEquiv_symm_apply (f := (-1 : ℤ) ^ _ • _), map_zsmul,
+    Adjunction.homAddEquiv_symm_apply] at H
+  -- transpose the first side: read the base change morphism by adjunction
+  have h₁ := congrArg ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
+      (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).homEquiv _ _).symm
+    (𝒜.regLocusFootprintBoundarySliceOrientationSheafMap_def k h)
+  rw [Adjunction.homEquiv_naturality_left_symm,
+    TopCat.Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app,
+    ← regLocusOrientationSheafBoundaryIso_hom] at h₁
+  -- transpose the second side: move the twist past the adjunction, then read the base change
+  -- morphism by adjunction
+  have h₂ := congrArg ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
+      (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).homEquiv _ _).symm
+    (𝒜.regLocusBoundarySliceOrientationSheafMap_def k h)
+  simp only [← Category.assoc] at h₂
+  rw [Adjunction.homEquiv_naturality_right_symm, ← Functor.map_comp,
+    TopCat.Sheaf.homEquiv_symm_sheafCompose_map_comp_pushforwardSheafComposeIso_hom,
+    TopCat.Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app,
+    ← regLocusOrientationSheafBoundaryIso_hom] at h₂
+  rw [h₁, h₂] at H
+  simpa only [Category.assoc] using H
 
 end SliceOrientationSheafIso
 
