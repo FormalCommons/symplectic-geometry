@@ -85,6 +85,16 @@ theorem regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice {I 
     ContinuousMap.coe_inclusion, coe_inclusion]
   congr 1
 
+/-- For `s < t` and a map `f` to `Y_J^s`, the preimage of the slice `C_IJ ∩ ∂Y_J^t` under `f`
+followed by the inclusion `Y_J^s → ∂Y_J^t` is the preimage of the slice `C_IJ ∩ Y_J^s` under
+`f`. -/
+theorem preimage_inclusion_comp_regStratumIio_inter_regLocusSlice {I J : Finset A} (h : I ⊆ J)
+    {s t : S} (hst : s < t) {Z : Type*} [TopologicalSpace Z] (f : C(Z, σ.regStratumIic J s)) :
+    ⇑((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp f) ⁻¹'
+        (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h) =
+      ⇑f ⁻¹' (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :=
+  rfl
+
 end Inclusion
 
 /-- A step of `sliceNormalOrientationIso_restrictMap`. For `a ≫ b = h = c ≫ r` and `e : F = G`, an
@@ -376,10 +386,12 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   have hf' : IsLocalHomeomorph 𝔧' := (isOpenEmbedding_inclusion_comp_subtypeVal (𝔐 J s) 𝔰
       (isOpen_regStratumIic_diff_regStratumIio hst hdim)).isLocalHomeomorph
   have hν' := (𝔫').comp_of_finrank_eq (I₀ := 𝓔 (𝔡' t J)) hf' rfl
-  let φ' : C((𝓗 (𝔡 s I)).interior 𝔇, 𝔧' ⁻¹' 𝔇') := φJ
-  -- `φ'` is `φJ`, with the preimage of `D'` in `Y_J^s°` for that of `D`: the two sets agree by
-  -- unfolding
-  have hφ' : IsLocalHomeomorph φ' := hφJ
+  -- the preimages of `D'` and of `D` in `Y_J^s°` are the same set; `φ'` is `φJ` followed by the
+  -- identification `φC` of the two
+  let φC : 𝔧' ⁻¹' 𝔇' ≃ₜ 𝔧 ⁻¹' 𝔇 :=
+    .setCongr (σ.preimage_inclusion_comp_regStratumIio_inter_regLocusSlice h hst 𝔧)
+  let φ' : C((𝓗 (𝔡 s I)).interior 𝔇, 𝔧' ⁻¹' 𝔇') := φC.symm.toContinuousMap.comp φJ
+  have hφ' : IsLocalHomeomorph φ' := φC.symm.isLocalHomeomorph.comp hφJ
   have hg' : IsLocalHomeomorph ((𝔵).comp 𝔍) := (hf'.restrictPreimage _).comp hφ'
   let := (𝔫').chartedSpace
   have hs := (Iso.eq_comp_inv (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓔 (𝔡' t I)
@@ -388,10 +400,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       𝔫' k hf' hν' 𝓔 (𝔡' t I) hφ' hg' (by ext; rfl) rfl)
   conv_rhs => rw [hs]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
-  -- the identity of the preimage of `D'` in `Y_J^s°`, as a map to the preimage of `D`
-  let φC : 𝔧' ⁻¹' 𝔇' ≃ₜ 𝔧 ⁻¹' 𝔇 := Homeomorph.refl _
-  -- compare the slice isomorphisms of `Y_J^s°` for its two charted structures: the preimages of
-  -- `D` and of `D'` in `Y_J^s°` agree by unfolding, and so do the normal coordinates
+  -- compare the slice isomorphisms of `Y_J^s°` for its two charted structures, along `φC`: the
+  -- normal coordinates agree on the common preimage
   have hslice :=
     hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq k hν'
       (by finrank_tac) (by finrank_tac)
@@ -404,6 +414,9 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) _ φ)
   simp only [Iso.app_inv] at hsplit
   rw [← hsplit]
+  -- `hslice` is stated with the linear equivalence of `ContinuousLinearEquiv.refl`, which is
+  -- `LinearEquiv.refl` by definition; Mathlib has no lemma for this, and the rewrite lets the
+  -- `simp only` below use `LinearEquiv.orientationModuleEquiv_refl`
   rw [show (ContinuousLinearEquiv.refl ℝ ((α : (J \ I : Finset A)) → E α)).toLinearEquiv =
     LinearEquiv.refl ℝ _ from rfl] at hslice
   rw [(Iso.eq_comp_inv _).2 hslice]
