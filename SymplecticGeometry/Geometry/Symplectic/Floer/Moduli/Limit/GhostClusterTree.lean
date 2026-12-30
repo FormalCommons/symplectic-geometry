@@ -554,14 +554,8 @@ of rescaled differences exactly when `T` is one, with the same points, centres a
 theorem isRescalingTree_recenter_iff {T : BubbleLevelTree w₀} {z : s → ℕ → ℝ × ℝ}
     {q : ℝ × ℝ} {φ : ℕ → ℕ} {e : s ↪ T.ι} {c : T.ι → ℕ → ℝ × ℝ} {ε : T.ι → ℕ → ℝ}
     (w₁ : ℝ × ℝ) :
-    (T.recenter w₁).IsRescalingTree z q φ e c ε ↔ T.IsRescalingTree z q φ e c ε := by
-  refine ⟨fun h ↦ { h with
-    tendsto_center := fun {_} hi {_} hij ↦ ?_
-    tendsto_point := fun {_} {_} hj ↦ ?_ }, fun h ↦ h.recenter w₁⟩
-  · rw [← T.recenter_w_of_parent_eq_some w₁ hij]
-    exact h.tendsto_center hi hij
-  · rw [← T.recenter_w_of_parent_eq_some w₁ hj]
-    exact h.tendsto_point hj
+    (T.recenter w₁).IsRescalingTree z q φ e c ε ↔ T.IsRescalingTree z q φ e c ε :=
+  ⟨fun h ↦ by convert h.recenter w₀; simp, fun h ↦ h.recenter w₁⟩
 
 end BubbleLevelTree
 
