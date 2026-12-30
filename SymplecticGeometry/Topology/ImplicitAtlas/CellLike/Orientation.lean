@@ -772,6 +772,42 @@ theorem pushforward_mapIso_restrictNormalIso :
   Iso.ext <| by
     simp [restrictNormalIso_def]
 
+/-- The pullback of `restrictNormalIso` along any map `f'` to the closed stratum `Y'` of `t` of the
+restricted stratification, pushed forward along an isomorphism `H' : Z' ≅ Z`, moves past the
+inverse base change isomorphism `H'_* f'^* ≅ f^* φ_*` of a square `f' ≫ φ = H' ≫ f` with
+`φ = restrictRegStratumIicHomeomorph I s t`, where it becomes the pullback along `f` of
+`restrictNormalPushforwardIso`. -/
+@[reassoc]
+theorem pushforward_map_pullback_map_restrictNormalIso_hom_comp_baseChangeIsoOfIso_inv_app
+    {Z' Z : TopCat.{u}} (H' : Z' ≅ Z)
+    {f' : Z' ⟶ of ((σ.restrictCellLikeStratification s).regStratumIic I t)}
+    {f : Z ⟶ of (σ.regStratumIic I t)}
+    (hf : f' ≫ (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom =
+      H'.hom ≫ f) :
+    letI := (σ.restrictAtlas s).regLocusChartedSpace I
+    (Sheaf.pushforward (ModuleCat.{u} k) H'.hom).map
+        ((Sheaf.pullback (ModuleCat.{u} k) f').map (o.restrictNormalIso s I t).hom) ≫
+      (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)) H'
+        hf).inv.app _ =
+    (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)) H'
+        hf).inv.app
+        ((sheafCompose (Opens.grothendieckTopology
+            (of ((σ.restrictCellLikeStratification s).regStratumIic I t)))
+            (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).obj
+          ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+              ((σ.restrictCellLikeStratification s).regStratumIic I t)))).obj
+            (orientationSheaf k ((σ.restrictAtlas s).regLocus I)
+              (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I))))) ≫
+      (Sheaf.pullback (ModuleCat.{u} k) f).map (o.restrictNormalPushforwardIso s I t).hom := by
+  let := (σ.restrictAtlas s).regLocusChartedSpace I
+  have hBC := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)) H'
+    hf).inv.naturality (o.restrictNormalIso s I t).hom
+  simp only [Functor.comp_map] at hBC
+  rw [hBC, ← o.pushforward_mapIso_restrictNormalIso s I t, Functor.mapIso_hom]
+
 /-- The coherence of the transports in `restrictNormalIso_coboundary`, for any sheaf `G` on the
 regular locus `R'` of `σ.restrictAtlas s` at `I`, any sheaf `F` on `X_I^reg` and any morphism
 `θ : ψ_* G ⟶ Hom(k ⊗ o_s, j_s^* F)` on `Y_I^s`, where `ψ = restrictRegLocusHomeomorph I s`. On
@@ -1288,22 +1324,17 @@ theorem pushforward_map_restrictNormalIso_comp_regStratumSliceNormalOrientationI
     Iso.eq_inv_comp, ← Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc,
     Iso.hom_inv_id_assoc]
   -- move `i'^*` of `o.restrictNormalIso s J t` past the base change isomorphism of the square of
-  -- the inclusions, where its pushforward along `φ_J` is `o.restrictNormalPushforwardIso s J t`
-  have hBC := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph J s t))
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
-    (f' := ofHom (ContinuousMap.subtypeVal
-      ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
-        (σ.restrictAtlas s).regLocusSlice h)))
-    (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
-    (congrArg ofHom
-      (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm)).inv.naturality
-    (o.restrictNormalIso s J t).hom
-  simp only [Functor.comp_map] at hBC
+  -- the inclusions, where it becomes `i^*` of `o.restrictNormalPushforwardIso s J t`
   have hΛ := (sheafCompose _ (ihom (ModuleCat.of k
-    (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).congr_map hBC
+    (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).congr_map
+    (o.pushforward_map_pullback_map_restrictNormalIso_hom_comp_baseChangeIsoOfIso_inv_app s J t
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
+      (f' := ofHom (ContinuousMap.subtypeVal
+        ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+          (σ.restrictAtlas s).regLocusSlice h)))
+      (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
+      (congrArg ofHom (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm))
   simp only [Functor.map_comp] at hΛ
-  rw [← o.pushforward_mapIso_restrictNormalIso s J t, Functor.mapIso_hom]
   simp only [Functor.map_comp, Category.assoc, reassoc_of% hΛ]
 
 /-- **The outer layers of the right side of the compatibility of the restricted data with the
@@ -1407,21 +1438,10 @@ theorem pushforward_map_sheafComposeIhomCompIhomIso_hom_app_comp_restrictNormalI
           (o.restrictNormalPushforwardIso s I t).hom ≫
           (σ.restrictRegStratumIicOrientationSheafIso k I s t).hom) := by
   -- move `ψ'^*` of `o.restrictNormalIso s I t` past the inverse base change isomorphism, where
-  -- its pushforward along `φ_I` is `o.restrictNormalPushforwardIso s I t`
-  have hBC := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
-    (f' := ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h
-      ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff h t)))
-    (f := ofHom (𝒜.regLocusSliceInterFootprint h
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
-    (congrArg ofHom
-      (σ.regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph h s
-        t).symm)).inv.naturality (o.restrictNormalIso s I t).hom
-  simp only [Functor.comp_map] at hBC
+  -- it becomes `ψ^*` of `o.restrictNormalPushforwardIso s I t`
   rw [Functor.map_comp, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
-    Category.assoc, reassoc_of% hBC, ← o.pushforward_mapIso_restrictNormalIso s I t,
-    Functor.mapIso_hom]
+    Category.assoc,
+    o.pushforward_map_pullback_map_restrictNormalIso_hom_comp_baseChangeIsoOfIso_inv_app_assoc]
   -- move `Hom(L, -)` past the inverse base change isomorphism, `(φ_C)_*` of `N` and the swap
   open TopCat.Sheaf in rw [reassoc_of%
     (
