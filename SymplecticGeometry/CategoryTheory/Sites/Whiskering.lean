@@ -187,6 +187,11 @@ by `F`. -/
 def sheafComposeIhomUnitIso : sheafCompose J (ihom (𝟙_ A)) ≅ 𝟭 (Sheaf J A) :=
   sheafComposeIsoOfIsoId J MonoidalClosed.unitNatIso.symm
 
+theorem sheafComposeIhomUnitIso_def :
+    sheafComposeIhomUnitIso (J := J) (A := A) =
+      sheafComposeIsoOfIsoId J MonoidalClosed.unitNatIso.symm :=
+  (rfl)
+
 @[simp]
 theorem sheafComposeIhomUnitIso_hom_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
     (sheafComposeIhomUnitIso.hom.app F).hom.app U =
@@ -214,6 +219,12 @@ def sheafComposeIhomIsoOfIsoUnit (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)
     sheafCompose J (ihom L) ≅ 𝟭 (Sheaf J A) :=
   sheafComposeIsoOfIsoId J
     ((MonoidalClosed.internalHom.mapIso e.op).symm ≪≫ MonoidalClosed.unitNatIso.symm)
+
+theorem sheafComposeIhomIsoOfIsoUnit_def (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)] :
+    sheafComposeIhomIsoOfIsoUnit (J := J) e =
+      sheafComposeIsoOfIsoId J
+        ((MonoidalClosed.internalHom.mapIso e.op).symm ≪≫ MonoidalClosed.unitNatIso.symm) :=
+  (rfl)
 
 @[simp]
 theorem sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)]
