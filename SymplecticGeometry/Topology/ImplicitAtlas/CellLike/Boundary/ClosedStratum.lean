@@ -40,8 +40,8 @@ regular locus `X_I^reg` of `𝒜` consist of the same points of `T I`: a point o
   `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`.
 * `isHom_boundaryRegStratumIicOrientationSheafIso_hom`: that isomorphism, read in the orientation
   sheaves for the charts of the closed strata, is a morphism of `Γ_I`-equivariant sheaves, by
-  `SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfHomeomorph_hom` and the equivariance
-  of the homeomorphism.
+  `isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom` in the namespace
+  `TauCeti.IsManifoldBoundaryPair` and the equivariance of the homeomorphism.
 
 These follow `restrictRegStratumIicHomeomorph`, `restrictRegStratumIioHomeomorph`,
 `restrictRegStratumIicOrientationSheafIso` and `isHom_restrictRegStratumIicOrientationSheafIso_hom`
@@ -305,15 +305,10 @@ theorem isHom_boundaryRegStratumIicOrientationSheafIso_hom :
             s).orientationSheaf_def k).symm) ≫
         (σ.boundaryRegStratumIicOrientationSheafIso I k s).hom ≫
         eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k)) := by
-  rw [boundaryRegStratumIicOrientationSheafIso_def,
-    IsManifoldBoundaryPair.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc, eqToHom_trans,
-    eqToHom_refl, Category.comp_id, ← Functor.map_comp_assoc, CategoryTheory.Functor.map_id,
-    Category.id_comp]
-  let := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-  exact isHom_orientationSheafPushforwardIsoOfHomeomorph_hom k _ _ _ _ _
-    (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
+  rw [boundaryRegStratumIicOrientationSheafIso_def]
+  open IsManifoldBoundaryPair in
+  exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+    k _ _ _ _ _ (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
 
 end OrientationSheaf
 
