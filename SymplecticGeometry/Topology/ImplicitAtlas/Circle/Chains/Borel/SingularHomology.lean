@@ -39,6 +39,12 @@ its naturality and the isomorphism with their source written as the homology of
   whose map of ambient spaces is written as `circleBorel.baseSpaceMap f`.
 * `SymplecticGeometry.circleBorel.singularChainsHomologyIsoOfIsEmpty_hom`: the isomorphism is the
   quotient map, as in Tau Ceti's `TopPair.singularHomologyIsoOfIsEmpty_hom`.
+* `circleBorel.singularChainsHomologyπ_comp_singularChainsHomologyIsoOfIsEmpty_inv` and
+  `circleBorel.singularChainsHomologyIsoOfIsEmpty_inv_comp_singularChainsHomologyπ`: the quotient
+  map and the inverse of the isomorphism compose to identities in both orders, as in Tau Ceti's
+  `TopPair.singularHomologyπ_comp_singularHomologyIsoOfIsEmpty_inv` and
+  `TopPair.singularHomologyIsoOfIsEmpty_inv_comp_singularHomologyπ`. Unlike those, they are
+  `@[simp]`.
 
 ## References
 
@@ -104,10 +110,31 @@ def singularChainsHomologyIsoOfIsEmpty [IsEmpty (forget.obj P).snd] (n : ℕ) :
       (base.obj P).singularHomology (ModuleCat.of k k) n :=
   (base.obj P).singularHomologyIsoOfIsEmpty (ModuleCat.of k k) n
 
+lemma singularChainsHomologyIsoOfIsEmpty_def [IsEmpty (forget.obj P).snd] (n : ℕ) :
+    singularChainsHomologyIsoOfIsEmpty k P n =
+      (base.obj P).singularHomologyIsoOfIsEmpty (ModuleCat.of k k) n :=
+  (rfl)
+
 /-- The forward map of `circleBorel.singularChainsHomologyIsoOfIsEmpty` is the quotient map
 `circleBorel.singularChainsHomologyπ`. -/
 lemma singularChainsHomologyIsoOfIsEmpty_hom [IsEmpty (forget.obj P).snd] (n : ℕ) :
     (singularChainsHomologyIsoOfIsEmpty k P n).hom = singularChainsHomologyπ k P n :=
   (base.obj P).singularHomologyIsoOfIsEmpty_hom (ModuleCat.of k k) n
+
+/-- The quotient map `circleBorel.singularChainsHomologyπ` followed by the inverse of
+`circleBorel.singularChainsHomologyIsoOfIsEmpty` is the identity. -/
+@[simp, reassoc]
+lemma singularChainsHomologyπ_comp_singularChainsHomologyIsoOfIsEmpty_inv
+    [IsEmpty (forget.obj P).snd] (n : ℕ) :
+    singularChainsHomologyπ k P n ≫ (singularChainsHomologyIsoOfIsEmpty k P n).inv = 𝟙 _ := by
+  rw [← singularChainsHomologyIsoOfIsEmpty_hom, Iso.hom_inv_id]
+
+/-- The inverse of `circleBorel.singularChainsHomologyIsoOfIsEmpty` followed by the quotient map
+`circleBorel.singularChainsHomologyπ` is the identity. -/
+@[simp, reassoc]
+lemma singularChainsHomologyIsoOfIsEmpty_inv_comp_singularChainsHomologyπ
+    [IsEmpty (forget.obj P).snd] (n : ℕ) :
+    (singularChainsHomologyIsoOfIsEmpty k P n).inv ≫ singularChainsHomologyπ k P n = 𝟙 _ := by
+  rw [← singularChainsHomologyIsoOfIsEmpty_hom, Iso.inv_hom_id]
 
 end SymplecticGeometry.circleBorel
