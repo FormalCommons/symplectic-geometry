@@ -178,9 +178,7 @@ theorem d_fibrePointChain (w : circle.orientation ⊤) :
       circleOrbitMap v ≫ TopPair.Hom.fst (circleBorel.app P) := by
     ext u
     simp only [TopCat.comp_app, circleOrbitMap_apply, TopCat.hom_ofHom, ContinuousMap.const_apply]
-    rw [app_fst_apply, app_fst_apply, smul_def, ← quotientMap_smul P (AddCircle.toCircle u.down) v]
-    exact congrArg _
-      ((total_act_fst_apply _ v).trans (totalSpace.ext (smul_fst P _ v).symm rfl)).symm
+    exact (app_fst_smul (AddCircle.toCircle u.down) v).symm
   have key : ((singularChains R).map (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
         (TopPair.Hom.fst (circleBorel.app P) v)))).f 1
         (((singularChains R).map c).f 1 (orbitCycle (forget.obj (total.obj P)).fst R v w)) =
@@ -298,18 +296,17 @@ theorem circleChains_map_fibreCycle {Q : CirclePair.{u}} (f : P ⟶ Q)
   have comm := ((borelChainMap (ModuleCat.{u} R)).naturality (𝟙 (ModuleCat.of R R) ×ₘ f)).symm
   have h₁ := ConcreteCategory.congr_hom (CochainComplex.mappingCone.inl_v_map_f _ _ _ _ comm 0 (-1)
     (by norm_num)) (-orbitChain R (total.obj P) v w)
-  have h₂ := ConcreteCategory.congr_hom (CochainComplex.mappingCone.inr_f_map_f _ _ _ _ comm (-1))
-    (fibrePointChain R P v w)
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply] at h₁
-  rw [ModuleCat.comp_apply, ModuleCat.comp_apply] at h₂
-  -- `h₁` and `h₂` are typed by the mapping cone and `map_add` by `(circleChains R).obj P`, which
-  -- is that cone by definition (`circleChains_obj`, `bifunctor_obj`).
-  rw [fibreCycle_apply, fibreCycle_apply, inl_v, inr_def, inl_v, inr_def, circleChains_map,
-    bifunctor_map]
-  refine (map_add _ _ _).trans (congrArg₂ (· + ·) (h₁.trans ?_) (h₂.trans ?_))
-  · rw [map_neg]
+  rw [fibreCycle_apply, fibreCycle_apply, map_add]
+  refine congrArg₂ (· + ·) ?_ ?_
+  · -- `h₁` is typed by the mapping cone, which is `(circleChains R).obj P` by definition
+    -- (`circleChains_obj`, `bifunctor_obj`).
+    rw [inl_v, inl_v, circleChains_map, bifunctor_map]
+    refine h₁.trans ?_
+    rw [map_neg]
     exact congrArg _ (congrArg Neg.neg (chainsFunctor_map_orbitChain (R := R) (total.map f) v w))
-  · exact congrArg _ (chainsFunctor_map_fibrePointChain v f w)
+  · rw [← ModuleCat.comp_apply, ← comp_f, inr_naturality, comp_f, ModuleCat.comp_apply,
+      chainsFunctor_map_fibrePointChain]
 
 end SymplecticGeometry.circleChains
 

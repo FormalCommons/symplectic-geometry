@@ -596,6 +596,12 @@ lemma app_fst_apply (x : ((total ⋙ forget).obj P).fst) :
     TopPair.Hom.fst (circleBorel.app P) x = quotientMap P x :=
   ConcreteCategory.congr_hom (app_fst P) x
 
+/-- The Borel projection $E(Y) \to B(Y)$ is constant on the orbits of `Circle` in $E(Y)$. -/
+lemma app_fst_smul (g : Circle) (x : (forget.obj (total.obj P)).fst) :
+    TopPair.Hom.fst (circleBorel.app P) (g • x) = TopPair.Hom.fst (circleBorel.app P) x := by
+  rw [app_fst_apply, app_fst_apply, smul_def, ← quotientMap_smul P g x]
+  exact congrArg _ ((total_act_fst_apply g x).trans (totalSpace.ext (smul_fst P g x).symm rfl))
+
 variable (P) in
 private lemma mapsTo_fst_totalSubset :
     Set.MapsTo (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)))
