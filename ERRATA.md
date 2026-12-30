@@ -3211,8 +3211,8 @@ Palais1960.
   milestones are not affected, for the reason that the entry on cells
   gives: $\mathbb H(\mathcal X)$ is defined with the library's resolution,
   whose equivariant models are saturated in the library's sense, and the
-  library is to prove the comparison with equivariant homology,
-  `CircleMFSet.homologyIso` (planned), for that saturation.
+  library proves the comparison with equivariant homology,
+  `CircleMFSet.IsSaturated.homologyIso`, for that saturation.
 - **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its TeX source),
   §8.7.1; and the account of the choice in
   `design/circle-implicit-atlases.md`, Decision 3.
@@ -5437,7 +5437,7 @@ Palais1960.
   arXiv 1309.2370v6), its second assertion, on the transfer; the planned
   `CircleMFSet/Chains/HomologyTransfer.lean` of
   `design/circle-implicit-atlases.md` (step 9 of the route
-  *`CircleMFSet.homologyIso`*).
+  *`CircleMFSet.IsSaturated.homologyIso`*).
 - **Difference:** besides the isomorphism with equivariant homology,
   Pardon's lemma says that the natural map from the equivariant chains of
   a saturated $S^1$-MF-set into the chains, one degree higher, of a

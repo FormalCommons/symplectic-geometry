@@ -8,9 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Forest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointTree
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CollidingNodes
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
-import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -78,9 +78,9 @@ is left out. At a point that does not bubble, all the components there may be su
 is no stable tree at that point: the theorem says so as a second alternative.
 
 The coordinate `t` of an attachment point lies on the circle; the shifted attachment points are
-lifted to the plane with `AddCircle.exists_coe_eq_tendsto_of_tendsto`. The trees of the
-components are pseudoholomorphic for the structure of `σ` at the limit point of the simplex of
-the component, which is that of the limit cylinder at `z`
+lifted to the plane with `Trajectory.exists_injective_tendsto_lift_of_parent_eq_none`
+(`CollidingNodes.lean`). The trees of the components are pseudoholomorphic for the structure of `σ`
+at the limit point of the simplex of the component, which is that of the limit cylinder at `z`
 (`Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_tendsto_sub`).
 
 The identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameSpheres`
@@ -312,13 +312,13 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       (L d).tendsto_sphereEnergy_totalEnergy,
     fun hz ↦ ?_, fun hz ↦ ?_⟩
   · -- At a bubbling point: hang the trees on the tree of the limit cylinder at `z`.
-    choose y hy hyz using fun a : A ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht a)
+    obtain ⟨y, hy, -, hyz⟩ := exists_injective_tendsto_lift_of_parent_eq_none (s := A)
+      (v := fun a ν ↦ f ν a) (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx hs ht
+      rfl
     obtain ⟨R, U, hU, hUsum, hUW, -⟩ := HB j (hη j) hχ hz (T j z hz)
       (hT j z hz) (κ := A) (a := fun a ν ↦ f ν a)
-      (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx
-      (y := fun a ν ↦ ((OnePoint.cylinderCoord ((x ν).domain.attachmentPoint (f ν a))).1 - τ ν j,
-        y a ν))
-      (fun a ν ↦ Prod.ext (by simp) (hy a ν).symm) (fun a ↦ (hs a).prodMk_nhds (hyz a))
+      (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx (y := y)
+      (fun a ν ↦ Prod.ext (by simp [(hy a ν).1]) (hy a ν).2.symm) hyz
       (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ hL a)
       (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
       (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))

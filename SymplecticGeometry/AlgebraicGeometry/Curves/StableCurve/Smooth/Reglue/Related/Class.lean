@@ -95,7 +95,7 @@ theorem NeckDiscs.exists_regluePlumbingRel_of_det_eq_zero
   have hT := C.det_transitionMatrix_branchMatrix_ne_zero_of_contractClass_eq h.det_ne_zero
     (fun _ hf ↦ hf) hcl
   have hTw' : C.transitionMatrix (C.branchMatrix Z' τ) v v' *ᵥ w' ≠ 0 :=
-    fun h0 ↦ hT (exists_mulVec_eq_zero_iff.1 ⟨w', hw₀', h0⟩)
+    fun h0 ↦ hw₀' (eq_zero_of_mulVec_eq_zero hT h0)
   -- The two points have the same image on `v`.
   have heq : OnePoint.ofHomogeneous (C.transitionMatrix (C.branchMatrix Z' τ) v v *ᵥ
         OnePoint.toHomogeneous (OnePoint.ofHomogeneous w)) =

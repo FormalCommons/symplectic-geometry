@@ -95,10 +95,8 @@ theorem eventually_isCompact_iUnion_image_reglueMove (hC : C.IsStable) (hdet : �
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       IsCompact (⋃ v, C.reglueMove hC y Z p.1.1 p.1.2 p.2 v ''
         {w | w ≠ 0 ∧ w ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v}) := by
-  have hτ : ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), ∀ f, ‖p.2 f‖ < 1 :=
-    (continuous_snd.tendsto (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ))).eventually
-      (Pi.eventually_forall_norm_lt one_pos)
-  filter_upwards [(continuous_fst.tendsto _).eventually hτ, (continuous_fst.tendsto _).eventually
+  filter_upwards [((continuous_snd.comp continuous_fst).tendsto _).eventually
+      (Pi.eventually_forall_norm_lt one_pos), (continuous_fst.tendsto _).eventually
       (C.eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain hdet hsep),
     C.eventually_reglueMove_eq_of_regluePlumbingRel y hy hZ hC hdet hyC hsep,
     C.eventually_forall_continuousWithinAt_reglueMove y hy hZ hC hdet hyC]

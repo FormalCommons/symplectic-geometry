@@ -35,7 +35,7 @@ representative (`Quotient.out`), and its face shift at a face is the piecewise-l
 the representative of the face to the restriction of the representative; it is unique since the
 action is free (`SymplecticGeometry.CircleMFSet.faceShift_eq_of_smul_map`).
 
-This is the circle MF-set of step 3 of the route to `CircleMFSet.homologyIso` in
+This is the circle MF-set of step 3 of the route to `CircleMFSet.IsSaturated.homologyIso` in
 `design/circle-implicit-atlases.md`. Pardon's proof of [Pardon2016, Lemma 8.7.10] uses
 piecewise-linear simplices; here the maps to `E` are continuous, and only the shifts between them
 along faces are piecewise linear.
