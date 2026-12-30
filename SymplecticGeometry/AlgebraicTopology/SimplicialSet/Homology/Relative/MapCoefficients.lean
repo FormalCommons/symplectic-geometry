@@ -102,10 +102,6 @@ lemma map_chainComplexπ_comp_mapChainComplexIso_hom (P : SSetPair.{w}) :
 lemma map_chainComplexMap_comp_mapChainComplexIso_hom {P Q : SSetPair.{w}} (f : P ⟶ Q) :
     (F.mapHomologicalComplex _).map (chainComplexMap f R) ≫ (Q.mapChainComplexIso F R).hom =
       (P.mapChainComplexIso F R).hom ≫ chainComplexMap f (F.obj R) := by
-  have : Epi ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map (P.chainComplexπ R)) :=
-    HomologicalComplex.epi_of_epi_f _ fun n ↦ by
-      rw [Functor.mapHomologicalComplex_map_f]
-      infer_instance
   rw [← cancel_epi ((F.mapHomologicalComplex _).map (P.chainComplexπ R)),
     ← Functor.map_comp_assoc, ← chainComplexπ_naturality, Functor.map_comp_assoc,
     map_chainComplexπ_comp_mapChainComplexIso_hom,
@@ -123,10 +119,6 @@ lemma app_chainComplex_comp_mapChainComplexIso_hom {G : C ⥤ D} [G.Additive]
     (τ : F ⟶ G) (P : SSetPair.{w}) :
     (NatTrans.mapHomologicalComplex τ _).app (P.chainComplex R) ≫ (P.mapChainComplexIso G R).hom =
       (P.mapChainComplexIso F R).hom ≫ ((chainComplexFunctor D).map (τ.app R)).app P := by
-  have : Epi ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map (P.chainComplexπ R)) :=
-    HomologicalComplex.epi_of_epi_f _ fun n ↦ by
-      rw [Functor.mapHomologicalComplex_map_f]
-      infer_instance
   rw [← cancel_epi ((F.mapHomologicalComplex _).map (P.chainComplexπ R)),
     NatTrans.naturality_assoc, map_chainComplexπ_comp_mapChainComplexIso_hom,
     map_chainComplexπ_comp_mapChainComplexIso_hom_assoc,
@@ -166,10 +158,6 @@ lemma chainComplexShortComplexMapIso_hom_τ₃ (P : SSetPair.{w}) :
 lemma mapChainComplexIso_id_hom (P : SSetPair.{w}) :
     (P.mapChainComplexIso (𝟭 C) R).hom =
       (Functor.mapHomologicalComplexIdIso C _).hom.app (P.chainComplex R) := by
-  have : Epi (((𝟭 C).mapHomologicalComplex (ComplexShape.down ℕ)).map (P.chainComplexπ R)) :=
-    HomologicalComplex.epi_of_epi_f _ fun n ↦ by
-      rw [Functor.mapHomologicalComplex_map_f]
-      infer_instance
   rw [← cancel_epi (((𝟭 C).mapHomologicalComplex _).map (P.chainComplexπ R)),
     map_chainComplexπ_comp_mapChainComplexIso_hom,
     SSet.chainComplexFunctorObjCompMapIso_id_hom_app]

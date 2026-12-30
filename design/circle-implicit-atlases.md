@@ -584,11 +584,12 @@ namespace is named.
 - `CircleEquivariantAtlas.orientationSheafAction` (in `Circle/VirtualOrientation.lean`): the
   lift of the action to part 68's virtual orientation sheaf of a locally orientable atlas,
   through its characterizing isomorphisms on the charts.
-- `CircleEquivariantAtlas.IsLocallyCircleOrientable : Prop`: locally
+- `CircleEquivariantAtlas.IsLocallyCircleOrientable k : Prop` (in
+  `Circle/VirtualOrientation.lean`): locally
   orientable, and the stalk of $\mathfrak o_X$ at each point is fixed by
   the stabilizer of that point; with
-  `isLocallyCircleOrientable_of_section` (a nowhere vanishing global
-  section of $\mathfrak o_X$ suffices, since `Circle` is connected).
+  `isLocallyCircleOrientable_of_section` (a global section of $\mathfrak o_X$ whose germs
+  span the stalks suffices, since `Circle` is connected).
 
 ### `Circle/Chains/Basic.lean`
 
@@ -1476,7 +1477,7 @@ The steps, in building order:
 | Result | Lean name | File |
 |---|---|---|
 | equivariant atlas (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas` | `Circle/Basic.lean` |
-| local $S^1$-orientability (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.IsLocallyCircleOrientable` | `Circle/Basic.lean` |
+| local $S^1$-orientability (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.IsLocallyCircleOrientable` | `Circle/VirtualOrientation.lean` |
 | equivariant chains (`JD0AN`) | `SymplecticGeometry.circleChains` | `Circle/Chains/Basic.lean` |
 | equivariant virtual cochains and the square with $s_*$ (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.virtualComplex`, `.comparison_globalTrace` | `Circle/VirtualComplex.lean`, `Circle/VirtualComplex/Trace.lean` |
 | calculation (`7D8SJ`, part 1) | `SymplecticGeometry.CircleEquivariantAtlas.virtualCohomologyIso` | `Circle/Localization.lean` |
@@ -1495,7 +1496,7 @@ The statements, with `𝒜 : TauCeti.ImplicitAtlasWithBoundary Γ E ρ T act X b
   `comparison_globalTrace`, each docstring with the milestone line naming
   the part of the statement it gives.
 - **Calculation** (`7D8SJ@1`, part 1). For a finite index set, with
-  `MulAction.IsAlmostFree Circle X` and `𝒮.IsLocallyCircleOrientable`:
+  `MulAction.IsAlmostFree Circle X` and `𝒮.IsLocallyCircleOrientable R`:
   isomorphisms of the cohomology of `𝒮.absoluteVirtualComplex` and
   `𝒮.virtualComplex` with the Čech cohomology of $X/S^1$ in
   $\pi_*\mathfrak o_X$ and $\pi_*\mathfrak o_{X\,\mathrm{rel}\,\partial}$,

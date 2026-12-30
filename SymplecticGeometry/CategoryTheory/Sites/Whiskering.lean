@@ -36,6 +36,9 @@ the two ways of currying agree up to the associator of `A`.
   when `G` and `G'` do.
 * `CategoryTheory.sheafComposeMapIso`: the isomorphism `sheafCompose J G ≅ sheafCompose J G'`
   given by an isomorphism `G ≅ G'`.
+* `CategoryTheory.sheafComposeIsoOfIsoId`: the isomorphism `sheafCompose J G ≅ 𝟭 (Sheaf J A)`
+  given by an isomorphism `G ≅ 𝟭 A`; `sheafComposeIhomUnitIso` and `sheafComposeIhomIsoOfIsoUnit`
+  are instances of it.
 * `CategoryTheory.sheafComposeCompIso`: the isomorphism
   `sheafCompose J (G ⋙ G') ≅ sheafCompose J G ⋙ sheafCompose J G'`.
 * `CategoryTheory.Sheaf.sheafComposeIhomUnitIso`: the isomorphism of functors
@@ -125,6 +128,26 @@ theorem sheafComposeMapIso_inv {G G' : A ⥤ B} [J.HasSheafCompose G] [J.HasShea
     (e : G ≅ G') : (sheafComposeMapIso J e).inv = sheafCompose_map J e.inv :=
   (rfl)
 
+/-- An isomorphism `e : G ≅ 𝟭 A` gives an isomorphism `sheafCompose J G ≅ 𝟭 (Sheaf J A)`, whose
+component at a sheaf `F` is, on presheaves, `e` whiskered by `F`. -/
+def sheafComposeIsoOfIsoId {G : A ⥤ A} [J.HasSheafCompose G] (e : G ≅ 𝟭 A) :
+    sheafCompose J G ≅ 𝟭 (Sheaf J A) :=
+  NatIso.ofComponents (fun F ↦ ObjectProperty.isoMk _ (Functor.isoWhiskerLeft F.obj e))
+    (fun φ ↦ ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦
+      e.hom.naturality (φ.hom.app U))))
+
+@[simp]
+theorem sheafComposeIsoOfIsoId_hom_app_hom_app {G : A ⥤ A} [J.HasSheafCompose G] (e : G ≅ 𝟭 A)
+    (F : Sheaf J A) (U : Cᵒᵖ) :
+    ((sheafComposeIsoOfIsoId J e).hom.app F).hom.app U = e.hom.app (F.obj.obj U) :=
+  (rfl)
+
+@[simp]
+theorem sheafComposeIsoOfIsoId_inv_app_hom_app {G : A ⥤ A} [J.HasSheafCompose G] (e : G ≅ 𝟭 A)
+    (F : Sheaf J A) (U : Cᵒᵖ) :
+    ((sheafComposeIsoOfIsoId J e).inv.app F).hom.app U = e.inv.app (F.obj.obj U) :=
+  (rfl)
+
 variable (G : A ⥤ B) (G' : B ⥤ D) [J.HasSheafCompose G] [J.HasSheafCompose G']
   [J.HasSheafCompose (G ⋙ G')]
 
@@ -162,15 +185,23 @@ variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A]
 component at a sheaf `F` is, on presheaves, the inverse of `MonoidalClosed.unitNatIso` whiskered
 by `F`. -/
 def sheafComposeIhomUnitIso : sheafCompose J (ihom (𝟙_ A)) ≅ 𝟭 (Sheaf J A) :=
-  NatIso.ofComponents
-    (fun F ↦ ObjectProperty.isoMk _ (Functor.isoWhiskerLeft F.obj MonoidalClosed.unitNatIso.symm))
-    (fun φ ↦ ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦
-      MonoidalClosed.unitNatIso.inv.naturality (φ.hom.app U))))
+  sheafComposeIsoOfIsoId J MonoidalClosed.unitNatIso.symm
+
+theorem sheafComposeIhomUnitIso_def :
+    sheafComposeIhomUnitIso (J := J) (A := A) =
+      sheafComposeIsoOfIsoId J MonoidalClosed.unitNatIso.symm :=
+  (rfl)
 
 @[simp]
 theorem sheafComposeIhomUnitIso_hom_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
     (sheafComposeIhomUnitIso.hom.app F).hom.app U =
       MonoidalClosed.unitNatIso.inv.app (F.obj.obj U) :=
+  (rfl)
+
+@[simp]
+theorem sheafComposeIhomUnitIso_inv_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
+    (sheafComposeIhomUnitIso.inv.app F).hom.app U =
+      MonoidalClosed.unitNatIso.hom.app (F.obj.obj U) :=
   (rfl)
 
 end General
@@ -186,12 +217,14 @@ followed by the inverse of `MonoidalClosed.unitNatIso`, whiskered by `F`. Unlike
 `sheafComposeIhomUnitIso`, this needs no `HasSheafCompose` instance for `ihom (𝟙_ A)`. -/
 def sheafComposeIhomIsoOfIsoUnit (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)] :
     sheafCompose J (ihom L) ≅ 𝟭 (Sheaf J A) :=
-  NatIso.ofComponents
-    (fun F ↦ ObjectProperty.isoMk _ (Functor.isoWhiskerLeft F.obj
-      ((MonoidalClosed.internalHom.mapIso e.op).symm ≪≫ MonoidalClosed.unitNatIso.symm)))
-    (fun φ ↦ ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦
-      ((MonoidalClosed.internalHom.mapIso e.op).symm ≪≫
-        MonoidalClosed.unitNatIso.symm).hom.naturality (φ.hom.app U))))
+  sheafComposeIsoOfIsoId J
+    ((MonoidalClosed.internalHom.mapIso e.op).symm ≪≫ MonoidalClosed.unitNatIso.symm)
+
+theorem sheafComposeIhomIsoOfIsoUnit_def (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)] :
+    sheafComposeIhomIsoOfIsoUnit (J := J) e =
+      sheafComposeIsoOfIsoId J
+        ((MonoidalClosed.internalHom.mapIso e.op).symm ≪≫ MonoidalClosed.unitNatIso.symm) :=
+  (rfl)
 
 @[simp]
 theorem sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)]
@@ -199,6 +232,14 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app (e : L ≅ 𝟙_ A) [J.HasS
     ((sheafComposeIhomIsoOfIsoUnit e).hom.app F).hom.app U =
       (MonoidalClosed.pre e.inv).app (F.obj.obj U) ≫
         MonoidalClosed.unitNatIso.inv.app (F.obj.obj U) :=
+  (rfl)
+
+@[simp]
+theorem sheafComposeIhomIsoOfIsoUnit_inv_app_hom_app (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)]
+    (F : Sheaf J A) (U : Cᵒᵖ) :
+    ((sheafComposeIhomIsoOfIsoUnit e).inv.app F).hom.app U =
+      MonoidalClosed.unitNatIso.hom.app (F.obj.obj U) ≫
+        (MonoidalClosed.pre e.hom).app (F.obj.obj U) :=
   (rfl)
 
 end IsoUnit

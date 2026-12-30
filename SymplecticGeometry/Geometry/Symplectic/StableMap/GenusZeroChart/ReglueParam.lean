@@ -137,6 +137,13 @@ theorem eventually_continuousAt_genusZeroMarkCoords :
       ContinuousAt (genusZeroMarkCoords b₀) x :=
   eventually_contMDiffAt_genusZeroMarkCoords.mono fun _ h ↦ h.continuousAt
 
+/-- The coordinates of the marks tend to the vectors of the marks at the present marks. -/
+theorem tendsto_genusZeroMarkCoords (ζ : (genusZeroChart r).BranchCoordinates b₀) :
+    Tendsto (genusZeroMarkCoords b₀) (𝓝 (((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr))
+      (𝓝 fun j ↦ genusZeroSpecialVector ζ (.inr (.inr j))) := by
+  rw [← genusZeroMarkCoords_point ζ]
+  exact eventually_continuousAt_genusZeroMarkCoords.self_of_nhds
+
 /-- **The coordinates of the marks give back the marks.** Near the present marks, the point with
 the coordinates `genusZeroMarkCoords b₀ x j` on the component of the mark `inr j` is `x j`. -/
 theorem eventually_mk_ofHomogeneous_genusZeroMarkCoords :
