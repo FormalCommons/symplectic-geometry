@@ -78,7 +78,8 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
 The proof assembles results of the library: the inversion of the chart family along the end,
 `SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atTop`; the invertibility of the
 differentials of the charts on the ball,
-`SymplecticGeometry.IsUnitaryLoopFrame.isInvertible_mfderiv_of_isSymplecticMapOn`; Floer's
+`TauCeti.SmoothTwoForm.IsSymplecticMapOn.isInvertible_mfderiv`, with the dimensions matched by
+the loop of unitary frames (`SymplecticGeometry.IsUnitaryLoopFrame.finrank_eq`); Floer's
 equation and the energy density in the charts, on the open set where `u` is read in them,
 `SymplecticGeometry.Floer.isComplexLinearMap_and_floerEnergyDensity_loopChart_of_eqOn`; the
 finite energy of the end,
@@ -143,18 +144,6 @@ variable {E HM M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDime
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
   {ω : SmoothTwoForm I M} {H : ℝ → M → ℝ} {u : ℝ × ℝ → M}
 
-omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
-/-- A map symplectic on a set `U` from `Im ⟪·, ·⟫` on `F` to `ω`, where `F` carries a loop of
-unitary frames for `ω`, has invertible differential at every point of `U`: the frames make `F`
-and the model space `E` of the same real dimension. -/
-theorem _root_.SymplecticGeometry.IsUnitaryLoopFrame.isInvertible_mfderiv_of_isSymplecticMapOn
-    {J₀ : SmoothAlmostComplexStructure I M} {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E}
-    (hψ : IsUnitaryLoopFrame ω J₀ γ ψ) {f : F → M} {U : Set F}
-    (hf : (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω f U) {y : F} (hy : y ∈ U) :
-    (mfderiv 𝓘(ℝ, F) I f y).IsInvertible :=
-  hf.isInvertible_mfderiv (imInnerSymplecticForm F).isNondegenerate_constSmooth
-    (hψ.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq hy
-
 /-- **A Floer half-cylinder read in a periodic family of Darboux charts.** Let `ω` be a
 symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of period one, `J₀` a smooth
 almost complex structure tamed by `ω`, and `u` a smooth map of period one in `t`, solving Floer's
@@ -206,7 +195,8 @@ theorem exists_loopChart_floer_of_tendsto_orbit_atTop
           hinv.toContinuousLinearEquiv.toLinearEquiv.symm w = Complex.I • w := by
   have hρ : 0 < ρ := hr.trans_le hrρ
   have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
-    fun t _ hy ↦ hψ.isInvertible_mfderiv_of_isSymplecticMapOn (hκω t) hy
+    fun t _ hy ↦ (hκω t).isInvertible_mfderiv
+      (imInnerSymplecticForm F).isNondegenerate_constSmooth hψ.finrank_eq hy
   -- the inversion of `κ` along the end, and the start of Floer's equation
   obtain ⟨a₀, v, hvs, hvp, hvκ, hv0⟩ := exists_contDiffOn_eq_apply_of_tendsto_atTop hκ hκper hκγ
     hκinj hinv hu (fun s t ↦ hu1 (s, t)) hlim hr hrρ
@@ -271,7 +261,8 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
   have hσ : ∀ a b, σ ![a, b] = ω₀ a b := fun a b ↦ ω₀.constSmooth_val_apply_pair 0 a b
   have hρ : 0 < ρ := hr.trans_le hrρ
   have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
-    fun t _ hy ↦ hψ.isInvertible_mfderiv_of_isSymplecticMapOn (hκω t) hy
+    fun t _ hy ↦ (hκω t).isInvertible_mfderiv
+      (imInnerSymplecticForm F).isNondegenerate_constSmooth hψ.finrank_eq hy
   have hU₀ : StarConvex ℝ 0 (ball (0 : F) ρ) := (convex_ball 0 ρ).starConvex (mem_ball_self hρ)
   have hHd (t : ℝ) (x : M) : MDifferentiableAt I 𝓘(ℝ) (H t) x :=
     hH.curry_right.mdifferentiable (by simp) x
@@ -485,15 +476,13 @@ omit [I.Boundaryless] [CompactSpace M] [T2Space M]
 theorem IsLoopChartAtTop.isInvertible_mfderiv (h : IsLoopChartAtTop ω J₀ γ u ρ ψ κ a v)
     (t : ℝ) (y : F) (hy : y ∈ ball 0 ρ) :
     (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
-  h.toIsDarbouxLoopChart.isInvertible_mfderiv
-    (h.isUnitaryLoopFrame.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq t y hy
+  h.toIsDarbouxLoopChart.isInvertible_mfderiv h.isUnitaryLoopFrame.finrank_eq t y hy
 
 /-- The charts of chart data at `-∞` have invertible derivatives on their ball. -/
 theorem IsLoopChartAtBot.isInvertible_mfderiv (h : IsLoopChartAtBot ω J₀ γ u ρ ψ κ a v)
     (t : ℝ) (y : F) (hy : y ∈ ball 0 ρ) :
     (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
-  h.toIsDarbouxLoopChart.isInvertible_mfderiv
-    (h.isUnitaryLoopFrame.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq t y hy
+  h.toIsDarbouxLoopChart.isInvertible_mfderiv h.isUnitaryLoopFrame.finrank_eq t y hy
 
 omit [FiniteDimensional ℝ E] in
 /-- For chart data at `+∞`, `v (s, t) → 0` as `s → ∞`, uniformly in `t`. -/
@@ -665,7 +654,8 @@ theorem exists_loopChart_floer_of_tendsto_orbit_atBot
           hinv.toContinuousLinearEquiv.toLinearEquiv.symm w = Complex.I • w := by
   have hρ : 0 < ρ := hr.trans_le hrρ
   have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
-    fun t _ hy ↦ hψ.isInvertible_mfderiv_of_isSymplecticMapOn (hκω t) hy
+    fun t _ hy ↦ (hκω t).isInvertible_mfderiv
+      (imInnerSymplecticForm F).isNondegenerate_constSmooth hψ.finrank_eq hy
   -- the inversion of `κ` along the end at `-∞`; then the proof is that at `+∞`
   obtain ⟨a₀, v, hvs, hvp, hvκ, hv0⟩ := exists_contDiffOn_eq_apply_of_tendsto_atBot hκ hκper hκγ
     hκinj hinv hu (fun s t ↦ hu1 (s, t)) hlim hr hrρ
