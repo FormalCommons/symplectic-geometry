@@ -137,6 +137,18 @@ theorem glueSmoothingIso_mk
         Σ _ : (D.glue a t h ha).V, OnePoint ℂ) :=
   TreeCurve.moveSpecialPointsIsoOfSmul_mk _ _ c z
 
+/-- The inverse of `TrajectoryDomain.glueSmoothingIso` sends the point `z` of a class `c` to the
+point `(glueCoord c)⁻¹ • z` of `c`. -/
+@[simp]
+theorem glueSmoothingIso_symm_mk
+    (c : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).V)
+    (z : OnePoint ℂ) :
+    (glueSmoothingIso h ha).symm (⟨c, z⟩ : Σ _ : (D.glue a t h ha).V, OnePoint ℂ) =
+      ⟨c, (D.glueCoord a t
+        (D.toTreeCurve.smoothingComponentEquiv _ h D.eq_of_det_specialVector_eq_zero c))⁻¹ •
+          z⟩ :=
+  TreeCurve.moveSpecialPointsIsoOfSmul_symm_mk _ _ c z
+
 /-- The isomorphism `TrajectoryDomain.glueSmoothingIso` sends each branch of a node of the
 smoothed tree to the same branch of the glued domain, whose nodes are those of the smoothed
 tree. -/
