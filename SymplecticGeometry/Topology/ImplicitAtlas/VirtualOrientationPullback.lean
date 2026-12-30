@@ -131,12 +131,8 @@ structure VirtualOrientationPullbackData (g : TopCat.of X' ⟶ TopCat.of X) wher
     ofHom (regZeroSetMap I) ≫ 𝒜.regZeroSetToBase (index I) = 𝒜'.regZeroSetToBase I ≫ g
   regZeroSetMap_restrictAction (I : Finset A') (γ : (α : I) → Γ' α)
     (x : TopCat.of (𝒜'.regZeroSet I)) :
-    regZeroSetMap I
-        (restrictAction (Y := TopCat.of (𝒜'.regLocus I)) (𝒜'.regLocusAct I) (𝒜'.regZeroSet I)
-          (𝒜'.mapsTo_regLocusAct_regZeroSet I) γ x) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus (index I))) (𝒜.regLocusAct (index I))
-        (𝒜.regZeroSet (index I)) (𝒜.mapsTo_regLocusAct_regZeroSet (index I)) (groupHom I γ)
-        (regZeroSetMap I x)
+    regZeroSetMap I (𝒜'.regZeroSetAct I γ x) =
+      𝒜.regZeroSetAct (index I) (groupHom I γ) (regZeroSetMap I x)
   /-- The maps of the slices of the regular zero sets. -/
   sliceMap ⦃I J : Finset A'⦄ (h : I ⊆ J) :
     C(𝒜'.regZeroSetSlice h, 𝒜.regZeroSetSlice (index_mono h))

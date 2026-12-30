@@ -152,8 +152,7 @@ theorem bijective_smul_germ_chartOrientationSheaf
   rw [chartOrientationSheafObjEquiv_apply] at hgen
   -- the stabilizer of `z` fixes the spanning germ of an invariant section, so acts trivially
   have hstab {g : (α : I) → Γ α}
-      (hg : restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I) g z = z) :
+      (hg : 𝒜.regZeroSetAct I g z = z) :
       (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction hg = 𝟙 _ :=
     (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction_eq_id_of_span_germ_eq_top _
       (𝒜.regZeroSetFootprint_restrictAction I) hg (Opens.mem_map.2 hx) (Subtype.property _)

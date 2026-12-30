@@ -195,18 +195,15 @@ orientability nor the invertibility of the orders of the groups `Γ_α` is assum
 theorem isHom_regZeroSetOverlapOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
     EquivariantStructure.IsHom
       ((𝒜.regZeroSetOrientationEquivariantStructure k J).restrict _
-        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-          (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)))
+        (𝒜.mapsTo_regZeroSetAct_map_footprintInter I J))
       ((((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
-          (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
-            (𝒜.regZeroSetFootprint_restrictAction I) (𝒜.footprintInter I J))).comap
+          (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)).comap
           (Finset.restrict₂MonoidHom Γ h)).pullback
         (𝒜.regZeroSetOverlapHom h) (𝒜.regZeroSetOverlapHom_restrictAction h))
       (𝒜.regZeroSetOverlapOrientationIso k h).hom := by
   have hj := 𝒜.regZeroSetOverlapInclusion_restrictAction h
   have hw := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-    (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-      (𝒜.mapsTo_regLocusAct_regZeroSet J)) (𝒜.regZeroSetSlice h)
+    (𝒜.regZeroSetAct J) (𝒜.regZeroSetSlice h)
     (𝒜.mapsTo_restrictAction_regZeroSetSlice h)
   -- the identification of the restriction to `φ_J⁻¹ U_J` with the pullback along `j` of the
   -- restriction to `W_IJ`
@@ -316,14 +313,12 @@ On sections it is described by `chartOrientationSheafOverlapIso_hom_app_apply`. 
 orientability nor the invertibility of the orders of the groups `Γ_α` is assumed. -/
 noncomputable def chartOrientationSheafOverlapIso {I J : Finset A} (h : I ⊆ J) :
     ((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
-        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
-          (𝒜.regZeroSetFootprint_restrictAction I) (𝒜.footprintInter I J))).invariantPushforward
+        (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)).invariantPushforward
         ((𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)))
         (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _) ≅
       (Sheaf.pushforward _ (𝒜.footprintInterIso I J).hom).obj
         (((𝒜.regZeroSetOrientationEquivariantStructure k J).restrict _
-          (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-            (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I))).invariantPushforward
+          (𝒜.mapsTo_regZeroSetAct_map_footprintInter I J)).invariantPushforward
           ((𝒜.footprintInter J I).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint J)))
           (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _)) :=
   EquivariantStructure.invariantPushforwardPullbackCompIso _ (Finset.restrict₂MonoidHom Γ h)
@@ -362,23 +357,18 @@ of `regZeroSetOverlapOrientationIso h`. -/
 theorem chartOrientationSheafOverlapIso_hom_app_apply {I J : Finset A} (h : I ⊆ J)
     (V : Opens (𝒜.footprintInter I J))
     (s : (((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
-        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
-          (𝒜.regZeroSetFootprint_restrictAction I) (𝒜.footprintInter I J))).invariantPushforward
+        (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)).invariantPushforward
         ((𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)))
         (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I)
           _)).obj.obj (op V)) :
     (((𝒜.regZeroSetOrientationEquivariantStructure k J).restrict _
-        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-          (𝒜.regZeroSetFootprint_restrictAction J)
-          (𝒜.footprintInter J I))).invariantPushforwardObjEquiv
+        (𝒜.mapsTo_regZeroSetAct_map_footprintInter I J)).invariantPushforwardObjEquiv
         ((𝒜.footprintInter J I).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint J)))
         (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _)
         ((Opens.map (𝒜.footprintInterIso I J).hom).obj V)
         ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso I J).hom
           (((𝒜.regZeroSetOrientationEquivariantStructure k J).restrict _
-            (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-              (𝒜.regZeroSetFootprint_restrictAction J)
-              (𝒜.footprintInter J I))).invariantPushforward
+            (𝒜.mapsTo_regZeroSetAct_map_footprintInter I J)).invariantPushforward
             ((𝒜.footprintInter J I).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint J)))
             (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _))
           V).hom
@@ -407,9 +397,7 @@ theorem chartOrientationSheafOverlapIso_hom_app_apply {I J : Finset A} (h : I �
                 Set (𝒜.regZeroSet I))))).obj
               (𝒜.regZeroSetTwistedOrientationSheaf k I))).app _
             (((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
-              (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
-                (𝒜.regZeroSetFootprint_restrictAction I)
-                (𝒜.footprintInter I J))).invariantPushforwardObjEquiv
+              (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)).invariantPushforwardObjEquiv
               ((𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)))
               (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
               V s).val)) := by
@@ -552,17 +540,13 @@ theorem coe_invariantPushforwardObjEquiv_chartOrientationSheafIso_hom_app_apply 
     (s : ((𝒜.footprintInter I J).sheafRestrict.obj (𝒜.chartOrientationSheaf k I)).obj.obj
       (op V)) :
     (((𝒜.regZeroSetOrientationEquivariantStructure k J).restrict _
-        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-          (𝒜.regZeroSetFootprint_restrictAction J)
-          (𝒜.footprintInter J I))).invariantPushforwardObjEquiv
+        (𝒜.mapsTo_regZeroSetAct_map_footprintInter I J)).invariantPushforwardObjEquiv
         ((𝒜.footprintInter J I).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint J)))
         (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _)
         ((Opens.map (𝒜.footprintInterIso I J).hom).obj V)
         ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso I J).hom
           (((𝒜.regZeroSetOrientationEquivariantStructure k J).restrict _
-            (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-              (𝒜.regZeroSetFootprint_restrictAction J)
-              (𝒜.footprintInter J I))).invariantPushforward
+            (𝒜.mapsTo_regZeroSetAct_map_footprintInter I J)).invariantPushforward
             ((𝒜.footprintInter J I).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint J)))
             (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction J) _))
           V).hom
