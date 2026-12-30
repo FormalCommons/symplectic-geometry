@@ -160,9 +160,9 @@ private theorem restrictContractClassMap_bijective (hT : (serreGraph d).IsConvex
     exact ⟨(d.restrict T).contractClass _ ⟨i, hi⟩, restrictContractClassMap_contractClass _⟩
 
 variable (d N T) in
-/-- **The classes of the restriction.** If `T` is a convex set of components, the classes of `d.restrict T` with the nodes of `N` inside `T` contracted are the
-classes of `d` of the components of `T`: the class of a component `u` of `T` in the restriction
-corresponds to its class in `d`. -/
+/-- **The classes of the restriction.** If `T` is a convex set of components, the classes of
+`d.restrict T` with the nodes of `N` inside `T` contracted are the classes of `d` of the components
+of `T`: the class of a component `u` of `T` in the restriction corresponds to its class in `d`. -/
 noncomputable def restrictContractClassEquiv (hT : (serreGraph d).IsConvex T) :
     (d.restrict T).ContractClass {f | f.val ∈ N} ≃ d.contractClass N '' T :=
   .ofBijective _ (restrictContractClassMap_bijective hT)
@@ -241,11 +241,10 @@ end FlagPairData
 
 variable (d N T) in
 /-- **Contracting and restricting commute on Serre graphs.** If `T` is a convex set of components
-and every node of `N` has both ends in `T` or both outside `T`,
-the Serre graph of the restriction `d.restrict T` with the nodes of `N` inside `T` contracted is
-the Serre graph of `d.contractNodes N` restricted to the classes of components of `T`: on classes
-the isomorphism is `FlagPairData.restrictContractClassEquiv`, and on branches it keeps the node and
-the side. -/
+and every node of `N` has both ends in `T` or both outside `T`, the Serre graph of the restriction
+`d.restrict T` with the nodes of `N` inside `T` contracted is the Serre graph of
+`d.contractNodes N` restricted to the classes of components of `T`: on classes the isomorphism is
+`FlagPairData.restrictContractClassEquiv`, and on branches it keeps the node and the side. -/
 noncomputable def serreGraphRestrictContractNodesIso (hT : (serreGraph d).IsConvex T)
     (hN : ∀ f ∈ N, (d.fst f ∈ T ↔ d.snd f ∈ T)) :
     (serreGraph ((d.restrict T).contractNodes {f | f.val ∈ N})).Iso
