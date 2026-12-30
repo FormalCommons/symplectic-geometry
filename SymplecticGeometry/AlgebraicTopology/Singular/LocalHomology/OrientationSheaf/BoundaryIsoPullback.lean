@@ -29,12 +29,16 @@ for `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso` and the homeomo
 `orientationSheafBoundaryIsoOfHomeomorph` for the latter
 (`TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso_of_ne_zero`).
 
-The proof is by adjunction: the transport along `e` is the adjoint transpose of the inverse of
-`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, once read on the
-pullback along `(TopCat.isoOfHomeo e).hom`
-(`SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom`), which cancels the
-last factor of `orientationSheafBoundaryIsoOfHomeomorph`, and the factors that are left are
-those of
+The proof is by adjunction along `TopCat.ofHom e.toContinuousMap`, the map along which both sides
+pull back. There the transport along `e` is the adjoint transpose of the inverse of
+`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, followed by
+`TopCat.Sheaf.pushforwardEq`
+(`homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq`), and that
+inverse cancels the last factor of `orientationSheafBoundaryIsoOfHomeomorph`. The factors that are
+left end in a pushforward along `(TopCat.isoOfHomeo e).hom`; they are moved to
+`TopCat.ofHom e.toContinuousMap` by
+`TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_eqToHom_comp` and
+`TopCat.Sheaf.eqToHom_comp_pullbackCompIsoOfEq_hom_app`, and are then those of
 `TopCat.Sheaf.homEquiv_symm_pullbackCompIsoOfEq_inv_app_comp_pullbackInvIsoPushforwardHom_hom_app`.
 
 ## Main results
@@ -86,16 +90,12 @@ theorem pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp (hι : ∀
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom e.toContinuousMap)).map
         (orientationSheafBoundaryIsoOfHomeomorph k M hf hn J hE e hι).hom ≫
       (orientationSheafPullbackIsoOfFinrankEq k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) J hE e).hom =
-    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom e.toContinuousMap)
-        (TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal e hι)).hom.app
+    (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+        (TopCat.ofHom_comp_ofHom_eq_ofHom_subtypeVal e hι)).hom.app
         (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) ≫
       (orientationSheafBoundaryIso k M hf hn).hom := by
-  -- the transport `e^* 𝔬_B ≅ 𝔬_∂M`, after the `eqToHom` for `TopCat.isoOfHomeo_hom`, is the
-  -- adjoint transpose along `(TopCat.isoOfHomeo e).hom` of the inverse of the last factor of
-  -- `orientationSheafBoundaryIsoOfHomeomorph`, which therefore cancels
-  have hP := (Equiv.eq_symm_apply _).2
-    (homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      J hE e)
+  -- the factors of `orientationSheafBoundaryIsoOfHomeomorph` before the last one, which the
+  -- inverse of `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` cancels
   have hΦ : (orientationSheafBoundaryIsoOfHomeomorph k M hf hn J hE e hι).hom ≫
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k _ J hE e).inv =
       ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
@@ -106,24 +106,24 @@ theorem pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp (hι : ∀
           (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) e).hom).map
           (orientationSheafBoundaryIso k M hf hn).hom := by
     simp [orientationSheafBoundaryIsoOfHomeomorph_def]
-  -- the factors that are left; the adjunction is named with `(TopCat.isoOfHomeo e).hom`, the map
-  -- of the pushforward in `hΦ`, which is `TopCat.ofHom e.toContinuousMap` only by unfolding; by the
-  -- same unfolding the closing `exact` drops the `eqToHom` in `hP`, since the statement pulls
-  -- back along `TopCat.ofHom e.toContinuousMap`
-  open _root_.TopCat.Sheaf in
-  have h := (Adjunction.homEquiv_naturality_right_symm
-    (adj := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
-      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) e).hom)
+  -- those factors, read in the pushforward along `TopCat.ofHom e.toContinuousMap`, are the
+  -- adjoint transpose along that map of the identification `e^* ι^* ≅ s^*`
+  have he := TopCat.isoOfHomeo_hom (X := TopCat.of _) (Y := TopCat.of B) e
+  have hu := TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_eqToHom_comp he
     ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-        (TopCat.ofHom_eq_isoOfHomeo_inv_comp_ofHom_subtypeVal e hι).symm).inv.app _ ≫
-      (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
-        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) e)).hom.app _)
-    (orientationSheafBoundaryIso k M hf hn).hom).trans (eq_whisker
+      (TopCat.ofHom_comp_ofHom_eq_ofHom_subtypeVal e hι)).hom.app
+      (orientationSheaf k M (f.halfSpaceModelWithCorners hf)))
+  open _root_.TopCat.Sheaf in
+  rw [eqToHom_comp_pullbackCompIsoOfEq_hom_app he, ← (Equiv.symm_apply_eq _).1
       (homEquiv_symm_pullbackCompIsoOfEq_inv_app_comp_pullbackInvIsoPushforwardHom_hom_app
         (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) e)
-        (TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal e hι) _) _)
-  exact (whisker_eq _ hP).trans ((Adjunction.homEquiv_naturality_left_symm _ _ _).symm.trans
-    ((congrArg _ hΦ).trans h))
+        (TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal e hι) _)] at hu
+  rw [(Equiv.eq_symm_apply _).2
+      (homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq k _ J hE e),
+    ← Adjunction.homEquiv_naturality_left_symm, reassoc_of% hΦ, NatTrans.naturality]
+  simp only [← Category.assoc]
+  rw [Adjunction.homEquiv_naturality_right_symm, hu, Category.assoc,
+    Iso.inv_hom_id_app, Category.comp_id, Equiv.symm_apply_apply]
 
 end SymplecticGeometry
 
@@ -220,7 +220,7 @@ theorem pullback_map_orientationSheafBoundaryIso_hom_comp (h : IsManifoldBoundar
         (f := TopCat.ofHom (h.boundaryHomeomorph hf).toContinuousMap)
         (g := TopCat.ofHom (ContinuousMap.inclusion h.subset))
         (h := TopCat.ofHom (ContinuousMap.subtypeVal _))
-        (TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal _
+        (TopCat.ofHom_comp_ofHom_eq_ofHom_subtypeVal _
           fun y ↦ Subtype.ext (h.coe_boundaryHomeomorph_apply hf y))).hom.app
         (h.orientationSheaf k) ≫
       (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal _))).map

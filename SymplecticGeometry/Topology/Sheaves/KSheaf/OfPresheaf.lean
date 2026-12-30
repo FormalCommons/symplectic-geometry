@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sheaves.KPresheaf
+public import TauCeti.Topology.Sheaves.KSheaf.OfPresheaf
 import Mathlib.CategoryTheory.Filtered.Final
+import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 import SymplecticGeometry.CategoryTheory.Limits.Final
 
 /-!
-# Local isomorphisms of presheaves on compact sets
+# The values of the K-presheaf of a presheaf: local isomorphisms and germs
 
 The value of the K-presheaf `P.toKPresheaf` of a presheaf `P` on a compact set `K` is the colimit
 of the values of `P` on the open neighbourhoods of `K`. When `K` lies in an open set `V`, the
@@ -20,11 +22,24 @@ is an isomorphism on the values of the K-presheaves on every compact subset of `
 (`TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_of_le`), by
 `CategoryTheory.Functor.Final.isIso_of_isColimit`.
 
+The colimit is filtered, so for values in a concrete category whose forgetful functor preserves
+filtered colimits its elements are described by germs, as Tau Ceti's
+`TopCat.Presheaf.exists_kGerm_apply_eq` and `TopCat.Presheaf.kGerm_apply_eq_kGerm_apply_iff` do
+for presheaves of types; the proofs here are theirs, with Mathlib's
+`CategoryTheory.Limits.Concrete.isColimit_exists_rep` and
+`CategoryTheory.Limits.Concrete.isColimit_rep_eq_iff_exists` in place of their lemmas on colimits
+of types.
+
 ## Main results
 
 * `TopCat.Presheaf.isIso_toKPresheafFunctorMapApp_of_le`: a morphism of presheaves that is an
   isomorphism on the open subsets of `V` induces isomorphisms on the values on compact subsets of
   `V`.
+* `TopCat.Presheaf.exists_kGerm_apply_eq_of_concreteCategory`,
+  `TopCat.Presheaf.kGerm_apply_eq_kGerm_apply_iff_of_concreteCategory`: for a presheaf with values
+  in a concrete category whose forgetful functor preserves filtered colimits, such as modules over
+  a ring, every element of the value on `K` of its K-presheaf is a germ along `K`, and two germs
+  agree exactly when the sections agree on an open neighbourhood of `K`.
 
 ## References
 
@@ -61,5 +76,39 @@ theorem isIso_toKPresheafFunctorMapApp_of_le {P Q : Presheaf C X} (φ : P ⟶ Q)
     fun W ↦ hφ _ W.property
   rw [toKPresheafObjCocone_ι_app, toKPresheafObjCocone_ι_app, Functor.whiskerLeft_app]
   exact ι_toKPresheafFunctorMapApp φ W.unop
+
+section ConcreteCategory
+
+variable {FC : C → C → Type*} {CC : C → Type*} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
+  [ConcreteCategory C FC] [PreservesFilteredColimitsOfSize.{w, w} (forget C)] (P : Presheaf C X)
+
+/-- Every element of the value on `K` of the K-presheaf of a presheaf with values in a concrete
+category whose forgetful functor preserves filtered colimits is the germ of a section over an
+open neighbourhood of `K`. -/
+theorem exists_kGerm_apply_eq_of_concreteCategory {K : Compacts X}
+    (x : ToType (P.toKPresheaf.obj (op K))) :
+    ∃ (U : Opens X) (hU : (K : Set X) ⊆ U) (s : ToType (P.obj (op U))),
+      P.kGerm K U hU s = x := by
+  obtain ⟨⟨U⟩, s, rfl⟩ := Concrete.isColimit_exists_rep _ (P.isColimitToKPresheafObjCocone K) x
+  -- `kGerm` is the colimit insertion `ιToKPresheafObj`, with the neighbourhood unbundled
+  exact ⟨U.val, U.property, s, rfl⟩
+
+/-- Two sections of a presheaf with values in a concrete category whose forgetful functor
+preserves filtered colimits have the same germ along `K` exactly when they agree on an open
+neighbourhood of `K`. -/
+theorem kGerm_apply_eq_kGerm_apply_iff_of_concreteCategory {K : Compacts X} {U V : Opens X}
+    (hU : (K : Set X) ⊆ U) (hV : (K : Set X) ⊆ V) (s : ToType (P.obj (op U)))
+    (t : ToType (P.obj (op V))) :
+    P.kGerm K U hU s = P.kGerm K V hV t ↔
+      ∃ (W : Opens X) (_ : (K : Set X) ⊆ W) (iU : W ⟶ U) (iV : W ⟶ V),
+        P.map iU.op s = P.map iV.op t := by
+  refine (Concrete.isColimit_rep_eq_iff_exists _ (P.isColimitToKPresheafObjCocone K)
+    (i := op ⟨U, hU⟩) (j := op ⟨V, hV⟩) s t).trans ⟨?_, ?_⟩
+  · rintro ⟨⟨W⟩, iU, iV, h⟩
+    exact ⟨W.val, W.property, homOfLE iU.unop.le, homOfLE iV.unop.le, h⟩
+  · rintro ⟨W, hW, iU, iV, h⟩
+    exact ⟨op ⟨W, hW⟩, (homOfLE iU.le).op, (homOfLE iV.le).op, h⟩
+
+end ConcreteCategory
 
 end TopCat.Presheaf
