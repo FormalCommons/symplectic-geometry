@@ -58,10 +58,7 @@ lemma reducedSingularHomologyδ_ofSubset_comp_ι_comp_map_assoc {X Y : TopCat.{w
         ((AlgebraicTopology.singularHomologyFunctor A k).obj R).map g ≫ g' =
       (ofSubset S).singularHomologyδ R (k + 1) k ≫ SSet.homologyMap (TopCat.toSSet.map g) R k ≫
         g' :=
-  ((Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
-   Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (reducedSingularHomologyδ_ofSubset_comp_ι_comp_map ..) g').trans <|
-      Category.assoc _ _ _
+  reducedSingularHomologyδ_comp_ι_assoc _ _ _ _
 
 end TopPair
 

@@ -379,14 +379,15 @@ theorem singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomolo
           (by omega) ≫
           (TauCeti.TopTriple.innerPair.obj (TopPair.prodUnionTripleFst A B)).singularHomologyπ
             (R ⊗ S) n' ≫ g' =
-      (((-1 : ℤ) ^ p) • (((TopPair.ofSubset A).singularHomology R p ◁
+      ((-1 : ℤ) ^ p) • ((TopPair.ofSubset A).singularHomology R p ◁
           (TopPair.ofSubset B).singularHomologyδ S q q' hq) ≫
         singularHomologyCrossRel X (TopPair.ofSubset B).snd A R S p q' n' h' ≫
-          TopPair.singularHomologyMap (TopPair.prodExcisionFst A B) (R ⊗ S) n')) ≫ g' :=
-  ((Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
-   Category.assoc _ _ _).symm.trans <|
+          TopPair.singularHomologyMap (TopPair.prodExcisionFst A B) (R ⊗ S) n' ≫ g' := by
+  refine (((Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <| Category.assoc _ _ _).symm.trans <|
     eq_whisker (singularHomologyCrossRelPair_comp_singularHomologyδ_comp_singularHomologyπ
-      (hq := hq) (h' := h') ..) g'
+      (hq := hq) (h' := h') ..) g').trans ?_
+  rw [Linear.smul_comp]
+  exact congrArg (_ • ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _)))
 
 section Triple
 
