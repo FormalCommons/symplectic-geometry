@@ -8,6 +8,10 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.Singular.IntCastULift
 public import SymplecticGeometry.AlgebraicTopology.Singular.PointChains
+public import Mathlib.Topology.Homotopy.TopCat.Basic
+import Mathlib.AlgebraicTopology.SingularHomology.HomotopyInvariance
+import Mathlib.Topology.Homotopy.Path
+import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
 
 /-!
 # The singular cycle of an orbit of the circle
@@ -33,6 +37,18 @@ of `P` from degree `2` to degree `1` is bijective
 given by a formula: the multiple of the constant `2`-simplex by the coefficient of that image on
 the constant `1`-simplex. It does not depend on `Y` or `v`.
 
+A path `γ` from `v` to `v'` moves the orbit of `v` to that of `v'`: the map
+`(t, u) ↦ AddCircle.toCircle u • γ t` is a homotopy between the two orbit maps
+(`SymplecticGeometry.circleOrbitHomotopy`). Mathlib's singular chain homotopy of it
+(`TopCat.Homotopy.singularChainComplexFunctorObjMap`), applied to the fundamental chain, is a
+`2`-chain `SymplecticGeometry.orbitHomotopyChain R γ w` whose differential is the orbit cycle of
+`v` minus that of `v'`, as the fundamental chain is a cycle. If a map `p` from `Y` is constant on
+orbits, the image under `p` of that `2`-chain is, up to a boundary, the difference of the images of
+`orbitCyclePointChain` under the constant maps at `p v` and `p v'`: the `3`-chain comes from the
+chain homotopy of the path `p ∘ γ`, seen as a homotopy between constant maps (Mathlib's
+`Path.toHomotopyConst`), and the two chain homotopies are compared by Tau Ceti's
+`TopCat.Homotopy.singularChainComplexFunctorObjMap_hom_comm`.
+
 ## Main declarations
 
 * `SymplecticGeometry.circleOrbitMap v`: the orbit map of `v`, from the universe lift of the model
@@ -44,6 +60,11 @@ the constant `1`-simplex. It does not depend on `Y` or `v`.
 * `SymplecticGeometry.orbitCyclePointChain R P`: the `2`-chain of a one-point space `P`, and
   `SymplecticGeometry.singularChains_d_orbitCyclePointChain`: its differential is the image of
   the orbit cycle under any map to `P`.
+* `SymplecticGeometry.circleOrbitHomotopy γ` and `SymplecticGeometry.orbitHomotopyChain R γ`: the
+  homotopy of orbit maps along a path `γ` and the `2`-chain it sweeps;
+  `SymplecticGeometry.singularChains_d_orbitHomotopyChain`: its differential.
+* `SymplecticGeometry.exists_singularChains_d_eq_sub_orbitHomotopyChain`: the comparison, up to a
+  boundary, with the chains of the point at the two ends of the path.
 
 ## References
 
@@ -176,6 +197,105 @@ theorem singularChains_d_orbitCyclePointChain (g : Y ⟶ P) (v : Y) (w : circle.
     ← eq_smul_pointSingularChain]
 
 end Point
+
+section Homotopy
+
+open MonoidalCategory
+
+variable {v v' : Y}
+
+/-- The **homotopy of orbit maps along a path**: for a path `γ` from `v` to `v'`, the homotopy
+`(t, u) ↦ AddCircle.toCircle u • γ t` from the orbit map of `v` to that of `v'`. -/
+def circleOrbitHomotopy (γ : Path v v') :
+    TopCat.Homotopy (circleOrbitMap v) (circleOrbitMap v') where
+  toFun p := AddCircle.toCircle p.2.down • γ p.1
+  continuous_toFun := (AddCircle.continuous_toCircle.comp
+    (continuous_uliftDown.comp continuous_snd)).smul (γ.continuous.comp continuous_fst)
+  map_zero_left u := by simp
+  map_one_left u := by simp
+
+/-- The homotopy of orbit maps along `γ` sends `(t, u)` to `AddCircle.toCircle u.down • γ t`. -/
+@[simp]
+theorem circleOrbitHomotopy_apply (γ : Path v v')
+    (p : unitInterval × TopCat.uliftFunctor.{u}.obj (TopCat.of circle)) :
+    circleOrbitHomotopy γ p = AddCircle.toCircle p.2.down • γ p.1 :=
+  (rfl)
+
+variable (R) in
+/-- The **singular `2`-chain swept by the orbit along a path** `γ` from `v` to `v'`: the singular
+chain homotopy of `circleOrbitHomotopy γ` applied to the fundamental singular chain of the model
+circle with orientation `w`, with its coefficients moved to `R`. Its differential is the orbit
+cycle of `v` minus that of `v'` (`singularChains_d_orbitHomotopyChain`). -/
+def orbitHomotopyChain (γ : Path v v') :
+    circle.orientation ⊤ →+ ((singularChains R).obj Y).X 2 :=
+  (((circleOrbitHomotopy γ).singularChainComplexFunctorObjMap
+      (ModuleCat.of R R)).hom 1 2).hom.toAddMonoidHom.comp <|
+    (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1).comp
+      (circle.fundamentalSingularChain ⊤).toAddMonoidHom
+
+theorem orbitHomotopyChain_apply (γ : Path v v') (w : circle.orientation ⊤) :
+    orbitHomotopyChain R γ w = ((circleOrbitHomotopy γ).singularChainComplexFunctorObjMap
+      (ModuleCat.of R R)).hom 1 2 (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1
+        (circle.fundamentalSingularChain ⊤ w)) :=
+  (rfl)
+
+/-- The differential of the chain `orbitHomotopyChain R γ w` swept along a path `γ` from `v` to
+`v'` is the orbit cycle of `v` minus that of `v'`. -/
+theorem singularChains_d_orbitHomotopyChain (γ : Path v v') (w : circle.orientation ⊤) :
+    ((singularChains R).obj Y).d 2 1 (orbitHomotopyChain R γ w) =
+      orbitCycle Y R v w - orbitCycle Y R v' w := by
+  have h := ConcreteCategory.congr_hom (((circleOrbitHomotopy γ).singularChainComplexFunctorObjMap
+      (ModuleCat.of R R)).hom_comp_d (i' := 0) (i := 1) (k := 2) rfl rfl)
+    (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1
+      (circle.fundamentalSingularChain ⊤ w))
+  simp only [ModuleCat.hom_sub, LinearMap.sub_apply, ModuleCat.comp_apply,
+    TopCat.singularChains_d_uliftIntCastChainsHom] at h
+  rw [d_circle_fundamentalSingularChain, map_zero, map_zero, sub_zero] at h
+  rw [orbitCycle_apply, orbitCycle_apply, orbitHomotopyChain_apply]
+  exact h
+
+variable (P : TopCat.{u}) [Unique P]
+
+/-- **The chain over a path of orbits**: let `p : Y ⟶ B` be constant on the orbits of the circle
+and `γ` a path from `v` to `v'`. Then the pushforwards of `orbitCyclePointChain R P w` along the
+constant maps at `p v` and at `p v'` differ by the image under `p` of the swept chain
+`orbitHomotopyChain R γ w`, up to a boundary. The `3`-chain whose differential this is comes from
+the chain homotopy of the path `p ∘ γ`, seen as a homotopy of constant maps of `P`. -/
+theorem exists_singularChains_d_eq_sub_orbitHomotopyChain {B : TopCat.{u}} (p : Y ⟶ B)
+    (hp : ∀ (g : Circle) (y : Y), p (g • y) = p y) (γ : Path v v') (w : circle.orientation ⊤) :
+    ∃ β : ((singularChains R).obj B).X 3, ((singularChains R).obj B).d 3 2 β =
+      ((singularChains R).map (TopCat.ofHom (ContinuousMap.const P (p v)))).f 2
+          (orbitCyclePointChain R P w) -
+        ((singularChains R).map (TopCat.ofHom (ContinuousMap.const P (p v')))).f 2
+          (orbitCyclePointChain R P w) -
+        ((singularChains R).map p).f 2 (orbitHomotopyChain R γ w) := by
+  let H' : TopCat.Homotopy (TopCat.ofHom (ContinuousMap.const P (p v)))
+      (TopCat.ofHom (ContinuousMap.const P (p v'))) := (γ.map p.hom.continuous).toHomotopyConst
+  let c : Y ⟶ P := TopCat.ofHom (ContinuousMap.const _ default)
+  refine ⟨(H'.singularChainComplexFunctorObjMap (ModuleCat.of R R)).hom 2 3
+    (orbitCyclePointChain R P w), ?_⟩
+  have h := ConcreteCategory.congr_hom ((H'.singularChainComplexFunctorObjMap
+      (ModuleCat.of R R)).hom_comp_d (i' := 1) (i := 2) (k := 3) rfl rfl)
+    (orbitCyclePointChain R P w)
+  simp only [ModuleCat.hom_sub, LinearMap.sub_apply, ModuleCat.comp_apply] at h
+  -- The homotopy of the path `p ∘ γ`, precomposed with the map of the model circle to `P`, is
+  -- `p` composed with the homotopy of orbit maps.
+  have sq : (circleOrbitMap v ≫ c) ▷ TopCat.I ≫ H'.h = (circleOrbitHomotopy γ).h ≫ p := by
+    ext x
+    simp [TopCat.Homotopy.h_hom_apply, hp, H']
+    -- Both sides are `p (γ t)` by the definitions of `Path.toHomotopyConst`, `Path.map` and of
+    -- whiskering in `TopCat`, which `simp` does not unfold under the coercion `TopCat.Hom.hom`.
+    rfl
+  have hc := ConcreteCategory.congr_hom
+    (TopCat.Homotopy.singularChainComplexFunctorObjMap_hom_comm (circleOrbitHomotopy γ) H' sq
+      (ModuleCat.of R R) 1 2) (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1
+        (circle.fundamentalSingularChain ⊤ w))
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply, Functor.map_comp, HomologicalComplex.comp_f,
+    ModuleCat.comp_apply, ← orbitCycle_apply, ← singularChains_d_orbitCyclePointChain c v w,
+    ← orbitHomotopyChain_apply] at hc
+  rwa [hc] at h
+
+end Homotopy
 
 end SymplecticGeometry
 

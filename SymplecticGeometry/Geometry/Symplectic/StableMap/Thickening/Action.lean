@@ -162,7 +162,7 @@ variable {x y : ThickenedMap Jfam β A}
 theorem keepCurveHom_smul (γ : (α : A) → α.val.Γ)
     (h : ∀ x : ThickenedMap Jfam β A, (γ • x).toElements = ((𝟭 _).obj x).toElements)
     (f : x ⟶ y) : keepCurveHom h f = homToElements f := by
-  simp [keepCurveHom_eq]
+  simp [keepCurveHom_def]
 
 /-- **The action of `γ` keeps the curve**, and moves the data of both ends of an arrow alike. -/
 theorem keepsCurve_smul (γ : (α : A) → α.val.Γ) :
