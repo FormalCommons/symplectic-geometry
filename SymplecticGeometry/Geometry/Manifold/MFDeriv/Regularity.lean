@@ -57,7 +57,10 @@ Along the identity, for a vector field on `M`, the `C^m` statement is Mathlib's
   `z₀` of the source of `q`, this map `E →L F` depends continuously on `z` at `z₀`. Its proof
   follows that of Tau Ceti's
   `TauCeti.IsAdaptedPseudoGradient.continuousWithinAt_mvfderiv_comp_unstableFrame`, which reads
-  a derivative in a chart in the same way.
+  a derivative in a chart in the same way;
+* `mfderiv_comp_comp_inverse_mfderiv_chart_eq_comp_fderiv`: the chain rule in this form, for a
+  composite `a ∘ b` read in a chart `q` at a point `y` and in a chart `q'` of another manifold
+  at `b y`.
 -/
 
 public section
@@ -219,6 +222,32 @@ theorem ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart {z₀ : M}
   (((hf.contDiffAt_comp_symm_of_mem_maximalAtlas hq hz₀).continuousAt_fderiv one_ne_zero).comp
     (q.continuousAt hz₀)).congr <| Filter.eventually_of_mem (q.open_source.mem_nhds hz₀)
       fun _ hz ↦ (mfderiv_comp_inverse_mfderiv_chart_eq_fderiv_comp_symm hq hz).symm
+
+/-- For a chart `q` of the maximal `C¹` atlas of a manifold `M` modelled on `E`, a point `y` of its
+source, a chart `q'` of the maximal `C¹` atlas of a manifold `N` modelled on `G`, a map
+`b : M → N` differentiable at `y` with `b y` in the source of `q'`, and a map `a : N → M'`
+differentiable at `b y`: the differential of `a ∘ b` at `y`, composed with the inverse of the
+differential of `q` at `y`, is the derivative of `q' ∘ b ∘ q.symm` at `q y` followed by the
+differential of `a` at `b y` composed with the inverse of the differential of `q'` at `b y`. -/
+theorem mfderiv_comp_comp_inverse_mfderiv_chart_eq_comp_fderiv
+    {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+    {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
+    {M' : Type*} [TopologicalSpace M'] [ChartedSpace F M'] {q' : OpenPartialHomeomorph N G}
+    (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M)
+    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(𝕜, G) 1 N) {a : N → M'} {b : M → N} {y : M}
+    (hy : y ∈ q.source) (hby : b y ∈ q'.source)
+    (ha : MDifferentiableAt 𝓘(𝕜, G) 𝓘(𝕜, F) a (b y))
+    (hb : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, G) b y) :
+    (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) (a ∘ b) y ∘L (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q y).inverse : E →L[𝕜] F) =
+      (mfderiv 𝓘(𝕜, G) 𝓘(𝕜, F) a (b y) ∘L
+        (mfderiv 𝓘(𝕜, G) 𝓘(𝕜, G) q' (b y)).inverse : G →L[𝕜] F) ∘L
+          fderiv 𝕜 (q' ∘ b ∘ q.symm) (q y) := by
+  rw [← Function.comp_assoc, ← mfderiv_comp_inverse_mfderiv_chart_eq_fderiv_comp_symm hq hy,
+    mfderiv_comp y ha hb, mfderiv_comp y (mdifferentiableAt_of_mem_maximalAtlas hq' hby) hb]
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `G`.
+  exact congrArg (mfderiv 𝓘(𝕜, G) 𝓘(𝕜, F) a (b y))
+    ((TauCeti.isInvertible_mfderiv_chart hq' hby).inverse_apply_self _).symm
 
 end ChartInverse
 
