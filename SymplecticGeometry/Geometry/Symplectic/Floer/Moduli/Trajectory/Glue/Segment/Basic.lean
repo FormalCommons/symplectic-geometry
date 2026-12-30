@@ -251,12 +251,10 @@ theorem restrictGluedIncl_gluedCurveHomeomorph_glueSegmentIso_glueIncl
   refine (FlagPairData.restrictGluedIncl_mk _).trans ?_
   refine congrArg (Quotient.mk _) (key.trans (Sigma.ext rfl (heq_of_eq ?_)))
   rw [mul_smul, inv_smul_smul, mul_smul, glueParam_segment hk a t]
-  have hm := TreeCurve.smoothingRestrictMoebius_smul_smoothingMoebius_smul (C := D.toTreeCurve)
-    (Z := D.centeredCoord) (τ := D.glueParam a t) (D.isConvex_segmentSet hk)
-    ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩ (D.segmentMarking hk)
-    D.det_centeredCoord_ne_zero u z
-  rw [← TreeCurve.centeredCoord_restrict] at hm
-  exact congrArg (D.glueCoord a t (D.data.contractClass _ u.val) • ·) hm
+  rw [TreeCurve.smoothingRestrictMoebius_def]
+  exact congrArg (D.glueCoord a t (D.data.contractClass _ u.val) • ·)
+    (smoothingMoebius_contractBase_smul_smoothingMoebius_smul hk
+      (D.glueParam a t ∘ Subtype.val) rfl u z)
 
 end TrajectoryDomain
 
