@@ -62,9 +62,12 @@ Two consequences follow. Extending from the sub-circle-MF-set on no index, as fo
 MF-set with collared bases, with any continuous equivariant map of spaces
 (`SymplecticGeometry.CircleMFSet.IsSaturated.exists_hom_spaceMap_eq`). For the circle MF-set
 `SymplecticGeometry.CircleMFSet.simplicialPL` of `Y.space`, this is a morphism to `Y` whose map of
-spaces is the identity (`SymplecticGeometry.CircleMFSet.IsSaturated.exists_simplicialPL_hom`).
-And since `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPL` is injective on indices and
-has the identity as map of spaces, every morphism to `Y` from the standard simplicial circle
+spaces is the identity (`SymplecticGeometry.CircleMFSet.IsSaturated.exists_simplicialPL_hom`),
+and precomposed with `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPL`, one from the
+standard simplicial circle MF-set
+(`SymplecticGeometry.CircleMFSet.IsSaturated.exists_simplicial_hom_spaceMap_eq_id`). And since
+`SymplecticGeometry.CircleMFSet.simplicialToSimplicialPL` is injective on indices and has the
+identity as map of spaces, every morphism to `Y` from the standard simplicial circle
 MF-set extends along it with the same map of spaces
 (`SymplecticGeometry.CircleMFSet.IsSaturated.exists_simplicialToSimplicialPL_comp_eq`).
 
@@ -86,6 +89,9 @@ MF-set extends along it with the same map of spaces
 * `SymplecticGeometry.CircleMFSet.IsSaturated.exists_hom_spaceMap_eq`,
   `SymplecticGeometry.CircleMFSet.IsSaturated.exists_simplicialPL_hom`: morphisms into a saturated
   circle MF-set from one with collared bases, with a given map of spaces.
+* `SymplecticGeometry.CircleMFSet.IsSaturated.exists_simplicial_hom_spaceMap_eq_id`: a morphism
+  into a saturated circle MF-set from the standard simplicial one, with the identity as map of
+  spaces.
 * `SymplecticGeometry.CircleMFSet.IsSaturated.exists_simplicialToSimplicialPL_comp_eq`: into a
   saturated circle MF-set, morphisms from the standard simplicial circle MF-set extend along
   `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPL`.
@@ -381,6 +387,18 @@ theorem IsSaturated.exists_simplicialPL_hom {Y : CircleMFSet.{0}} (hY : Y.IsSatu
       Hom.spaceMap G = ContinuousMap.id Y.space :=
   hY.exists_hom_spaceMap_eq (hasCollaredCells_simplicialPL_base _) (ContinuousMap.id _)
     fun _ _ => rfl
+
+/-- **A saturated circle MF-set `Y` receives a morphism from the standard simplicial circle MF-set
+of `Y.space`, with the identity as map of spaces:** the morphism of
+`SymplecticGeometry.CircleMFSet.IsSaturated.exists_simplicialPL_hom` precomposed with
+`CircleMFSet.simplicialToSimplicialPL`. This is the form for circle MF-sets of
+`SymplecticGeometry.MFSet.IsSaturated.nonempty_simplicial_hom`. -/
+theorem IsSaturated.exists_simplicial_hom_spaceMap_eq_id {Y : CircleMFSet.{0}}
+    (hY : Y.IsSaturated) :
+    ∃ F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y, Hom.spaceMap F = ContinuousMap.id Y.space := by
+  obtain ⟨G, hG⟩ := hY.exists_simplicialPL_hom
+  exact ⟨simplicialToSimplicialPL _ ≫ G, by
+    rw [comp_spaceMap, hG, simplicialToSimplicialPL_spaceMap]; exact ContinuousMap.comp_id _⟩
 
 /-- **Into a saturated circle MF-set, morphisms from the standard simplicial circle MF-set extend
 along `CircleMFSet.simplicialToSimplicialPL`, with the same map of spaces.** For a space `E` with
