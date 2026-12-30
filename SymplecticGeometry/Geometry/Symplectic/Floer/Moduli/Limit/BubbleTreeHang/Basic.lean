@@ -259,7 +259,7 @@ def hangInr (b : s) : (S b).ι ↪ (T.hang i q hqw S P e hl hleaf).ι :=
 `hang`. -/
 def hangConst (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) :
     {x // x ∉ range (e p)} ↪ (T.hang i q hqw S P e hl hleaf).ι :=
-  .trans ⟨_, (P p).replaceLeavesInl_injective (e p) (hl p) (hleaf p) fun b ↦ S b.val⟩
+  ((P p).replaceLeavesInlEmbedding (e p) (hl p) (hleaf p) fun b ↦ S b.val).trans
     ((T.hangSingles i q hqw S).graftInrEmbedding
       (S := fun p ↦ (P p).replaceLeaves (e p) (hl p) (hleaf p) fun b ↦ S b.val) _ _ _ _ p)
 
@@ -313,7 +313,7 @@ private theorem hangConst_apply (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b =
     T.hangConst i q hqw S P e hl hleaf p x = (T.hangSingles i q hqw S).graftInr _ _ _ _ _ p
       ((P p).replaceLeavesInl (e p) (hl p) (hleaf p) (fun b ↦ S b.val) x.val x.property) :=
   (Embedding.trans_apply ..).trans <| (graftInrEmbedding_apply ..).trans <|
-    congrArg _ (congrFun (Embedding.coeFn_mk _ _) x)
+    congrArg _ (replaceLeavesInlEmbedding_apply ..)
 
 /-- The spheres of `hang`, as spheres of the two grafts. -/
 private theorem hangSphere_def (u : T.ι → OnePoint ℂ → M) (V : ∀ b, (S b).ι → OnePoint ℂ → M) :
@@ -580,9 +580,12 @@ theorem isConstLevelsEmbedding_hangConst (u : T.ι → OnePoint ℂ → M)
     (fun b ↦ S b.val) (fun b ↦ V b.val) (u i (equivRealProdCLM.symm p.val : ℂ))
     h2).toIsConstLevelsEmbedding
   simp only [replaceLeavesInrEmbedding_apply] at h
+  -- the levels of `P p` with replaced leaves sit in `hang` through `graftInrEmbedding p`
+  simp only [← graftInrEmbedding_apply]
   exact h.map_isLevelMap
     (isFullSubtreeEmbedding_graftInr (T := T.hangSingles i q hqw S) _ _ p).toIsLevelMap
-    (graft_parent_graftInr_root ..) ((graft_w_graftInr ..).trans (w_root _))
+    ((congrArg _ (graftInrEmbedding_apply ..)).trans (graft_parent_graftInr_root ..))
+    ((congrArg _ (graftInrEmbedding_apply ..)).trans ((graft_w_graftInr ..).trans (w_root _)))
 
 variable {T i q hqw S P e hl hleaf}
 
