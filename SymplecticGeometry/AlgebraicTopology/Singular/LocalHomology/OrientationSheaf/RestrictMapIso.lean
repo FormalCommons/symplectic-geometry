@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.StalkMap
-import TauCeti.Algebra.Category.FGModuleCat.Basic
 
 /-!
 # The restriction map of orientation sheaves is an isomorphism
@@ -64,9 +63,7 @@ theorem isIso_orientationSheafRestrictMap {N : Set X} [T2Space N] [ChartedSpace 
     (hE : finrank ℝ E = n.toNat) :
     IsIso (h.orientationSheafRestrictMap k I hYN hopen hE) := by
   let := h.chartedSpace
-  have hfin : (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure ≤ ModuleCat.isFG k :=
-    (ObjectProperty.isoClosure_le_iff _ _).2
-      (ObjectProperty.singleton_le_iff.2 ((ModuleCat.isFG_iff _).2 (.self k)))
+  have hfin := ModuleCat.isoClosure_singleton_le_isFG (ModuleCat.of k k)
   have hF := (orientationSheaf_isLocallyConstant k N I).pullback
     (TopCat.ofHom (ContinuousMap.inclusion hYN))
   have hG := orientationSheaf_isLocallyConstant k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
