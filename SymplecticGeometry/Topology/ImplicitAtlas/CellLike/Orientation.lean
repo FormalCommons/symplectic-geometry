@@ -778,7 +778,7 @@ inverse base change isomorphism `H'_* f'^* ≅ f^* φ_*` of a square `f' ≫ φ 
 `φ = restrictRegStratumIicHomeomorph I s t`, where it becomes the pullback along `f` of
 `restrictNormalPushforwardIso`. -/
 @[reassoc]
-theorem pushforward_map_pullback_map_restrictNormalIso_hom_comp_baseChangeIsoOfIso_inv_app
+theorem pullback_map_restrictNormalIso_hom_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
     {Z' Z : TopCat.{u}} (H' : Z' ≅ Z)
     {f' : Z' ⟶ of ((σ.restrictCellLikeStratification s).regStratumIic I t)}
     {f : Z ⟶ of (σ.regStratumIic I t)}
@@ -1064,8 +1064,8 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
     Preadditive.zsmul_comp]
   simp only [Functor.map_comp, Category.assoc]
   rw [σ.pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification k I s htt' hdim]
-  rw [o.pushforward_map_pullback_map_restrictNormalIso_hom_comp_baseChangeIsoOfIso_inv_app_assoc s I
-      (t := t') (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+  rw [o.pullback_map_restrictNormalIso_hom_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app_assoc
+      s I (t := t') (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
       (f' := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)))
       (f := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
         (I := I) (Subtype.coe_le_coe.2 htt'.le))))
@@ -1322,7 +1322,7 @@ theorem pushforward_map_restrictNormalIso_comp_regStratumSliceNormalOrientationI
   -- the inclusions, where it becomes `i^*` of `o.restrictNormalPushforwardIso s J t`
   have hΛ := (sheafCompose _ (ihom (ModuleCat.of k
     (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).congr_map
-    (o.pushforward_map_pullback_map_restrictNormalIso_hom_comp_baseChangeIsoOfIso_inv_app s J t
+    (o.pullback_map_restrictNormalIso_hom_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app s J t
       (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
       (f' := ofHom (ContinuousMap.subtypeVal
         ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
@@ -1436,7 +1436,7 @@ theorem pushforward_map_sheafComposeIhomCompIhomIso_hom_app_comp_restrictNormalI
   -- it becomes `ψ^*` of `o.restrictNormalPushforwardIso s I t`
   rw [Functor.map_comp, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
     Category.assoc,
-    o.pushforward_map_pullback_map_restrictNormalIso_hom_comp_baseChangeIsoOfIso_inv_app_assoc]
+    o.pullback_map_restrictNormalIso_hom_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app_assoc]
   -- move `Hom(L, -)` past the inverse base change isomorphism, `(φ_C)_*` of `N` and the swap
   open TopCat.Sheaf in rw [reassoc_of%
     (
