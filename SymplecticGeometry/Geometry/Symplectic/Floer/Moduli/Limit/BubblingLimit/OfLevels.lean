@@ -55,6 +55,11 @@ of spherical classes along the points.
   `SymplecticGeometry.Floer.BubblingLimit.tree_ofLevels`,
   `SymplecticGeometry.Floer.BubblingLimit.sphere_ofLevels`: the fields of the limit read as the
   data.
+* `SymplecticGeometry.Floer.BubblingLimit.tree_sphere_ofLevels_image_of`: the tree and the
+  spheres of the limit at the image of a point of the strip have every property of the tree
+  `R` and the spheres `U` there, such as the source of each level;
+  `SymplecticGeometry.Floer.BubblingLimit.exists_equiv_sphere_ofLevels_image` reads each level
+  of that tree as a level of `R` there, with the same sphere.
 * `SymplecticGeometry.Floer.BubblingLimit.hasSameSpheres_sphere_ofLevels_image`: the
   non-constant spheres of the tree of the limit at the image of a point of the strip are those
   of the spheres `U` there; `SymplecticGeometry.Floer.BubblingLimit.hasSphereSum_sphere_ofLevels`
@@ -304,18 +309,49 @@ theorem sphere_ofLevels (x : (i : Fin (k + 1)) × ((Z (lev i).1 (lev i).2 ∪ P 
       hU hβ hne).sphere x = U x.1 (x.2.val.1, AddCircle.equivIco 1 0 x.2.val.2) :=
   rfl
 
+/-- The tree and the spheres of the limit at the image `(z.1, ↑z.2)` of a point `z` of
+`Z (lev i) ∪ P i` are the tree `R i z` and the spheres `U i z`: every property `Φ` of a tree of
+spheres that `R i z` and `U i z` have, such as the source of each of its levels, holds for them
+too. -/
+theorem tree_sphere_ofLevels_image_of {i : Fin (k + 1)} {z : ℝ × ℝ}
+    (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i)
+    {Φ : ∀ T : BubbleLevelTree 0, (T.ι → OnePoint ℂ → M) → Prop} (hΦ : Φ (R i z) (U i z)) :
+    Φ ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P hZP R
+        U hU hβ hne).tree
+          ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩)
+      ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P hZP R
+        U hU hβ hne).sphere
+          ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩) := by
+  -- `tree_ofLevels` and `sphere_ofLevels`, whose proofs are `rfl`: they do not rewrite here,
+  -- since the level `i` is typed by `Fin (k + 1)` rather than by the levels of the limit.
+  change Φ (R i (z.1, (AddCircle.equivIco 1 0 (z.2 : AddCircle (1 : ℝ)) : ℝ)))
+    (U i (z.1, (AddCircle.equivIco 1 0 (z.2 : AddCircle (1 : ℝ)) : ℝ)))
+  rwa [AddCircle.mk_fst_equivIco_coe_snd_of_mem (by simpa using (hZP i hz).2)]
+
+/-- **The levels of the tree of the limit at a point.** The levels of the tree of the limit at
+the image `(z.1, ↑z.2)` of a point `z` of `Z (lev i) ∪ P i` are, one to one, those of the tree
+`R i z`, with the same spheres. -/
+theorem exists_equiv_sphere_ofLevels_image {i : Fin (k + 1)} {z : ℝ × ℝ}
+    (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i) :
+    ∃ ε : ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P
+        hZP R U hU hβ hne).tree
+          ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩).ι ≃ (R i z).ι,
+      ∀ X, (ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P
+        hZP R U hU hβ hne).sphere
+          ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩ X = U i z (ε X) :=
+  tree_sphere_ofLevels_image_of hz
+    (Φ := fun T V ↦ ∃ ε : T.ι ≃ (R i z).ι, ∀ X, V X = U i z (ε X))
+    ⟨Equiv.refl _, fun _ ↦ rfl⟩
+
 /-- The non-constant spheres of the tree of the limit at the image `(z.1, ↑z.2)` of a point `z`
 of `Z (lev i) ∪ P i` are those of the spheres `U i z`, with the same maps. -/
 theorem hasSameSpheres_sphere_ofLevels_image {i : Fin (k + 1)} {z : ℝ × ℝ}
     (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i) :
     HasSameSpheres ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀
       hv₁ Z P hZP R U hU hβ hne).sphere
-      ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩) (U i z) := by
-  -- `sphere_ofLevels`, whose proof is `rfl`: it does not rewrite here, since the level `i` is
-  -- typed by `Fin (k + 1)` rather than by the levels of the limit.
-  change HasSameSpheres (U i (z.1, (AddCircle.equivIco 1 0 (z.2 : AddCircle (1 : ℝ)) : ℝ)))
-    (U i z)
-  rw [AddCircle.mk_fst_equivIco_coe_snd_of_mem (by simpa using (hZP i hz).2)]
+      ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩) (U i z) :=
+  tree_sphere_ofLevels_image_of hz (Φ := fun _ V ↦ HasSameSpheres V (U i z))
+    (HasSameSpheres.refl _)
 
 /-- The sums over the spheres of the tree of the limit at the image `(z.1, ↑z.2)` of a point `z`
 of `Z (lev i) ∪ P i` are the sums over the spheres `U i z`. -/
