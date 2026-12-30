@@ -249,6 +249,16 @@ theorem restrictNormalIso_footprintMap :
       (σ.ofHom_subtypeVal_comp_restrictRegLocusHomeomorph h s) hfg
       ((σ.restrictCellLikeStratification s).ofHom_regStratumIicSliceInclusion_comp_subtypeVal h
         t) _)]
+  -- both sides now start with the same base changes
+  simp only [Functor.map_comp, Category.assoc]
+  refine whisker_eq _ (whisker_eq _ ?_)
+  -- on the right, the identifications `(sv_t ≫ incl)^* ≅ ι^* sv_s^*` moved past the pullback of
+  -- `restrictRegLocusOrientationSheafIso` and of `normalIso J s`
+  simp only [← Functor.map_comp_assoc]
+  conv_rhs => rw [Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k)
+    (ofHom (σ.regStratumSliceInclusion h s t))), Category.assoc]
+  conv_rhs => rw [← Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc,
+    ← Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc]
   sorry
 
 end Orientation
