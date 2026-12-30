@@ -36,10 +36,21 @@ of `S ⊆ ∂T`
 no sign: the statement only unfolds the definition of `boundarySliceOrientationSheafMap` through
 the adjunctions.
 
+The map `β` is written `TopCat.ofHom β.toContinuousMap` where the statement pulls back along `β`
+alone, as `orientationSheafPullbackIsoOfFinrankEq` does, and `(TopCat.isoOfHomeo β).hom` in the
+composite `β ≫ j`, as in `boundarySliceOrientationSheafMap` and its square; the identification
+`β^* j^* ≅ (β ≫ j)^*` of `TopCat.Sheaf.pullbackCompIsoOfEq` joins the two, by an equality that
+`TopCat.isoOfHomeo_hom` proves.
+
 The proof transposes along `β` and `j` at once
-(`TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_homEquiv`), then moves the twist past the
-adjunction (`TopCat.Sheaf.homEquiv_symm_sheafCompose_map_comp_pushforwardSheafComposeIso_hom`)
-and reads the base change morphism by adjunction
+(`TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_homEquiv_of_eq`), reads the transport along
+`β` by adjunction
+(`SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq`)
+and matches the two spellings of the pushforward along `β`
+(`TopCat.Sheaf.pushforwardComp_hom_app_comp_map_pushforwardEq_hom_app`), then moves the twist
+past the adjunction
+(`TopCat.Sheaf.homEquiv_symm_sheafCompose_map_comp_pushforwardSheafComposeIso_hom`) and reads the
+base change morphism by adjunction
 (`TopCat.Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app`).
 
 ## References
@@ -105,9 +116,13 @@ theorem pullback_map_homEquiv_symm_boundarySliceOrientationSheafMap_comp
         (f := TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap)
         (g := TopCat.ofHom (ContinuousMap.subtypeVal
           ((f'.halfSpaceModelWithCorners hf').boundary C)))
-        rfl).hom.app _ ≫
+        (h := (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            h.boundarySliceHomeomorph).hom ≫
+          TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
+        (by rw [TopCat.isoOfHomeo_hom])).hom.app _ ≫
       (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-        (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+        ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            h.boundarySliceHomeomorph).hom ≫
           TopCat.ofHom (ContinuousMap.subtypeVal
             ((f'.halfSpaceModelWithCorners hf').boundary C)))).hom.app
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
@@ -123,21 +138,21 @@ theorem pullback_map_homEquiv_symm_boundarySliceOrientationSheafMap_comp
       (h.boundary.sliceOrientationSheafIso k).hom := by
   let := h.chartedSpace
   let := h.boundary.chartedSpace
+  have w : TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+      TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)) =
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _) h.boundarySliceHomeomorph).hom ≫
+      TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)) := by
+    rw [TopCat.isoOfHomeo_hom]
   -- move `β^* j^* ≅ (β ≫ j)^*` to the left and compare the transposes along `β ≫ j`, read as
   -- transposes along `β` and then along `j`
-  rw [← cancel_epi ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-      (f := TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap)
-      (g := TopCat.ofHom (ContinuousMap.subtypeVal
-        ((f'.halfSpaceModelWithCorners hf').boundary C))) rfl).inv.app _),
+  rw [← cancel_epi ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) w).inv.app _),
     Iso.inv_hom_id_app_assoc]
   apply ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k) _).homEquiv _ _).injective
-  rw [← cancel_mono (((TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k)
-      (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap)
-      (TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))).app
-        _).hom), Iso.app_hom,
-    ← TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_homEquiv,
+  rw [← cancel_mono ((TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) w).inv.app _),
+    ← TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_homEquiv_of_eq,
     Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right,
-    Equiv.apply_symm_apply, homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom,
+    Equiv.apply_symm_apply,
+    homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq,
     boundarySliceOrientationSheafMap_def]
   -- the two transports along `β` that end the left side cancel
   have hτ : (orientationSheafPushforwardIsoOfHomeomorph k 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
@@ -148,26 +163,22 @@ theorem pullback_map_homEquiv_symm_boundarySliceOrientationSheafMap_comp
     rw [
 orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
       Iso.hom_inv_id]
-  -- `erw` here and below: `boundarySliceOrientationSheafMap` writes `β` as
-  -- `(TopCat.isoOfHomeo β).hom`, which is `TopCat.ofHom β.toContinuousMap` only by unfolding
   simp only [Category.assoc]
-  erw [← Functor.map_comp, hτ, CategoryTheory.Functor.map_id, Category.comp_id]
+  let jC := TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+    (TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
+  rw [jC.map_comp, ← jC.map_comp_assoc, hτ, CategoryTheory.Functor.map_id,
+    Category.id_comp, TopCat.Sheaf.pushforwardComp_hom_app_comp_map_pushforwardEq_hom_app]
   simp only [← Category.assoc]
-  refine (Category.assoc _ _ _).symm.trans (eq_whisker ?_ _)
+  rw [cancel_mono]
   -- transpose back along `β ≫ j`: move the twist past the adjunction, then read the base change
   -- morphism by adjunction
   refine (Equiv.symm_apply_eq _).1 ?_
-  erw [Adjunction.homEquiv_naturality_right_symm]
-  rw [Category.assoc, ← Functor.map_comp_assoc]
-  erw [TopCat.Sheaf.homEquiv_symm_sheafCompose_map_comp_pushforwardSheafComposeIso_hom,
-    TopCat.Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app]
-  rw [← orientationSheafBoundaryIso_hom, Functor.map_comp, Category.assoc, Category.assoc]
-  -- `rfl`: the two sides differ only in writing `β` as `(TopCat.isoOfHomeo β).hom` or as
-  -- `TopCat.ofHom β.toContinuousMap`
-  rfl
+  rw [Adjunction.homEquiv_naturality_right_symm, Category.assoc, ← Functor.map_comp_assoc,
+    TopCat.Sheaf.homEquiv_symm_sheafCompose_map_comp_pushforwardSheafComposeIso_hom,
+    TopCat.Sheaf.homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app,
+    ← orientationSheafBoundaryIso_hom, Functor.map_comp]
+  simp only [Category.assoc]
 
 end IsNormalCoordinate
 
 end SymplecticGeometry
-
-end
