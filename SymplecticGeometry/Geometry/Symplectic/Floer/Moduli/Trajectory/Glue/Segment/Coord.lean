@@ -31,9 +31,9 @@ class in `D` is the run of `c` shifted up by `k`, with first and last indices
 `TrajectoryDomain.val_glueRunEnd_segmentContractClassEquiv`.
 
 **The shifts.** The shifts of `Glue/Coord.lean` depend only on the parameters `a l` of the breaks
-inside the run, and the break `j` of `E` has the parameter `a (k + j)`. So on a class with
-cylinders the shift of the cylinder `j` of `E` is that of the cylinder `k + j` of `D`
-(`TrajectoryDomain.glueShift_segment`).
+inside the run, and the break `j` of `E` has the parameter `a (k + j)`. So the shift of the
+cylinder `j` of `E` is that of the cylinder `k + j` of `D` (`TrajectoryDomain.glueShift_segment`);
+on a class with no cylinder both shifts are `0`.
 
 **The coordinates.** The two smoothings read a class in the coordinates of two base components:
 that of `c` in `E` and that of the class in `D`. The Möbius transformation of `D` at the base
@@ -236,16 +236,23 @@ private theorem sum_log_segmentParam {m m' : Fin ((D.segment k k' hk).length + 1
     lia
 
 /-- **The shifts of the segment.** If the punctures `k` and `k'` survive the gluing, on a class
-`c` of the segment with a cylinder the shift of the cylinder `j` of the segment is the shift of the
-cylinder `k + j` of `D` in the corresponding class of `D`. -/
+`c` of the segment the shift of the cylinder `j` of the segment is the shift of the cylinder
+`k + j` of `D` in the corresponding class of `D`. -/
 theorem glueShift_segment (hks : PunctureSurvives a k) (hks' : PunctureSurvives a k')
     {c : (D.segment k k' hk).data.ContractClass
       {f | (D.segment k k' hk).glueParam (D.segmentParam k k' hk a) (t ∘ Subtype.val) f ≠ 0}}
-    (h : ((D.segment k k' hk).glueRun (D.segmentParam k k' hk a) (t ∘ Subtype.val) c).Nonempty)
     (j : Fin ((D.segment k k' hk).length + 1)) :
     (D.segment k k' hk).glueShift (D.segmentParam k k' hk a) (t ∘ Subtype.val) c j =
       D.glueShift a t (D.segmentContractClassEquiv hk a t c).val
         ⟨k + j, D.val_add_lt_of_lt_length_segment hk j.isLt⟩ := by
+  obtain h | h := Finset.eq_empty_or_nonempty
+    ((D.segment k k' hk).glueRun (D.segmentParam k k' hk a) (t ∘ Subtype.val) c)
+  · -- With no cylinder in either class, both shifts are `0`.
+    have h' : D.glueRun a t (D.segmentContractClassEquiv hk a t c).val = ∅ := by
+      rw [← Finset.not_nonempty_iff_eq_empty,
+        nonempty_glueRun_segmentContractClassEquiv_iff hks hks', Finset.not_nonempty_iff_eq_empty]
+      exact h
+    rw [glueShift_of_glueRun_eq_empty h, glueShift_of_glueRun_eq_empty h']
   have hend := val_glueRunEnd_segmentContractClassEquiv hks hks' h
   have hd (m : Fin ((D.segment k k' hk).length + 1)) := sum_log_segmentParam (a := a)
     (i := ⟨k + m, D.val_add_lt_of_lt_length_segment hk m.isLt⟩) rfl hend
@@ -319,7 +326,7 @@ theorem glueCoord_segment_smul (hks : PunctureSurvives a k) (hks' : PunctureSurv
       ((D.segment k k' hk).glueParam (D.segmentParam k k' hk a) (t ∘ Subtype.val))
       ((D.segment k k' hk).cylinders j))⁻¹ • z)
   rw [mem_glueRun_iff.1 hj, smul_inv_smul, cylinders_segment] at key
-  rw [glueCoord_of_nonempty h, glueCoord_of_nonempty ⟨_, hD⟩, hstart, glueShift_segment hks hks' h,
+  rw [glueCoord_of_nonempty h, glueCoord_of_nonempty ⟨_, hD⟩, hstart, glueShift_segment hks hks',
     mul_smul, mul_smul, key, inv_smul_smul]
 
 end TrajectoryDomain
