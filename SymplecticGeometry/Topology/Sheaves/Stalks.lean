@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Mathlib.CategoryTheory.Presentable.Finite
 public import Mathlib.Topology.Sheaves.Functors
@@ -14,7 +13,6 @@ public import TauCeti.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks.Pullback
 public import TauCeti.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
-import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.CategoryTheory.Filtered.Final
 import TauCeti.Topology.Sheaves.FiberStalk
 import SymplecticGeometry.CategoryTheory.Limits.Final
@@ -171,8 +169,9 @@ restriction to `U ⊓ V`, the proof follows.
   of `f` when that range is closed.
 * `TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed`: the same for the inclusion of a
   closed set, at a point outside it.
-* `TopCat.Sheaf.isZero_stalk_pushforward_of_isClosedMap`: for a sheaf of modules and a closed map
-  `f`, the stalk of `f_* F` at `y` is zero when the stalks of `F` at all points of `f⁻¹ y` are.
+* `TopCat.Sheaf.isZero_stalk_pushforward_of_isClosedMap`: for a sheaf with values in a concrete
+  category with zero objects, such as modules, and a closed map `f`, the stalk of `f_* F` at `y` is
+  zero when the stalks of `F` at all points of `f⁻¹ y` are.
 -/
 
 public section
@@ -1053,26 +1052,35 @@ theorem isZero_stalk_pushforward_subtypeVal_of_isClosed {s : Set X} (hs : IsClos
 
 end Zero
 
-section ModuleCat
+section ConcreteZero
 
-variable {R : Type v} [Ring R] {X Y : TopCat.{v}}
+variable {C : Type u} [Category.{v} C] [HasColimits.{v} C] {X Y : TopCat.{v}}
 
-/-- For a closed map `f`, the stalk of a pushforward `f_* F` of a sheaf of modules at `y`
-vanishes once the stalks of `F` vanish at every point of the fibre `f⁻¹ y`: by Tau Ceti's
+/-- For a closed map `f`, the stalk of a pushforward `f_* F` at `y` vanishes once the stalks of `F`
+vanish at every point of the fibre `f⁻¹ y`. Here `F` is a sheaf with values in a concrete category
+with limits, colimits and zero morphisms, whose objects carry a zero preserved by the morphisms,
+and whose forgetful functor preserves limits, filtered colimits and the terminal object and
+reflects isomorphisms, such as modules over a ring. By Tau Ceti's
 `TopCat.Presheaf.exists_pushforward_map_eq_of_forall_germ_eq`, a section of `f_* F` near `y` then
 restricts to zero on a smaller neighbourhood of `y`. -/
-theorem isZero_stalk_pushforward_of_isClosedMap (f : X ⟶ Y) (hf : IsClosedMap f)
-    (F : X.Sheaf (ModuleCat.{v} R)) {y : Y}
+theorem isZero_stalk_pushforward_of_isClosedMap {FC : C → C → Type*} {CC : C → Type v}
+    [∀ A B, FunLike (FC A B) (CC A) (CC B)] [ConcreteCategory.{v} C FC] [HasLimits.{v} C]
+    [PreservesFilteredColimits (CategoryTheory.forget C)]
+    [PreservesLimits (CategoryTheory.forget C)]
+    [PreservesLimit (Functor.empty.{0} C) (CategoryTheory.forget C)]
+    [(CategoryTheory.forget C).ReflectsIsomorphisms] [∀ A, Zero (CC A)]
+    [∀ A B, ZeroHomClass (FC A B) (CC A) (CC B)] [HasZeroMorphisms C]
+    (f : X ⟶ Y) (hf : IsClosedMap f) (F : X.Sheaf C) {y : Y}
     (hF : ∀ x, f x = y → IsZero (F.presheaf.stalk x)) :
-    IsZero (((pushforward _ f).obj F).presheaf.stalk y) := by
+    IsZero (((pushforward C f).obj F).presheaf.stalk y) := by
   rw [Presheaf.isZero_stalk_iff]
   intro V s hyV
   obtain ⟨W, hyW, hWV, hW⟩ :=
     Presheaf.exists_pushforward_map_eq_of_forall_germ_eq F.property hf s 0 hyV
-      fun x _ hxy ↦ (ModuleCat.subsingleton_of_isZero (hF x hxy)).elim _ _
+      fun x _ hxy ↦ ((ConcreteCategory.isZero_iff_subsingleton _).1 (hF x hxy)).elim _ _
   exact ⟨W, hWV, hyW, hW.trans (map_zero _)⟩
 
-end ModuleCat
+end ConcreteZero
 
 end TopCat.Sheaf
 
