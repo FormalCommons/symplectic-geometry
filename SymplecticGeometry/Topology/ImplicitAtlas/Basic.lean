@@ -15,8 +15,9 @@ public import Mathlib.Topology.Sets.Opens
 Facts about Tau Ceti's zero sets `TauCeti.kuranishiZeroSet` of a family of Kuranishi maps,
 the domains of the footprint maps of an implicit atlas, and about the restriction
 `TauCeti.ImplicitAtlas.restrictAct` of the action of `Γ_I` on `X_I` to an invariant subset,
-extensionality lemmas for Tau Ceti's implicit atlases and their cores, and the regular
-footprints of an atlas core as opens of `X`, which cover `X`.
+the action of `Γ_I` on the regular locus `X_I^reg` obtained this way, extensionality lemmas for
+Tau Ceti's implicit atlases and their cores, and the regular footprints of an atlas core as opens
+of `X`, which cover `X`.
 
 ## Main results
 
@@ -132,6 +133,36 @@ theorem Core.coe_footprintOpens (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) (I :
 theorem Core.iSup_footprintOpens_eq_top (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) :
     ⨆ I, 𝒜.footprintOpens I = ⊤ :=
   SetLike.coe_injective <| by simpa using 𝒜.iUnion_footprint
+
+namespace Core
+
+variable (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
+
+/-- The action of `Γ_I` on the regular locus `X_I^reg` by homeomorphisms: the restriction
+`TauCeti.ImplicitAtlas.restrictAct` of its action on `X_I`, which maps `X_I^reg` to itself
+(`TauCeti.ImplicitAtlas.Core.act_mem_regLocus`). -/
+def regLocusAct (I : Finset A) : ((α : I) → Γ α) →* (𝒜.regLocus I ≃ₜ 𝒜.regLocus I) :=
+  restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I
+
+/-- The action of `Γ_I` on `X_I^reg` is the restriction of its action on `X_I`. -/
+theorem regLocusAct_def (I : Finset A) :
+    𝒜.regLocusAct I = restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I :=
+  (rfl)
+
+/-- An element `g` of `Γ_I` acts on `X_I^reg` as it acts on `X_I`. -/
+@[simp]
+theorem coe_regLocusAct_apply (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜.regLocus I) :
+    (𝒜.regLocusAct I g x : T I) = act I g x := by
+  rw [regLocusAct_def, coe_restrictAct_apply]
+
+/-- A point of `X_I^reg` is fixed by `g ∈ Γ_I` acting on `X_I^reg` if and only if it is fixed
+by `g` acting on `X_I`. -/
+@[simp]
+theorem regLocusAct_apply_eq_self_iff {I : Finset A} {g : (α : I) → Γ α} {x : 𝒜.regLocus I} :
+    𝒜.regLocusAct I g x = x ↔ act I g x = x := by
+  rw [regLocusAct_def, restrictAct_apply_eq_self_iff]
+
+end Core
 
 end Ext
 
