@@ -21,9 +21,7 @@ Pardon's §C.1.
 
 Within one class the Möbius transformations of two components `u` and `w` differ by the
 transition matrix between them; across a single branch `e` with `τ e.1 ≠ 0` this is its branch
-matrix: the Möbius transformation of the target of `e` is that of its source after the branch
-matrix of `e` (`TreeCurve.smoothingMoebius_tgt_smul`), by
-`TreeCurve.ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq`.
+matrix (`TreeCurve.smoothingMoebius_tgt_smul` of `Smoothing/Basic.lean`).
 
 For components `u` and `w` of one class, the point
 `(C.smoothingMoebius Z τ w)⁻¹ • (C.smoothingMoebius Z τ u • z)` of `w` has the image of `⟨u, z⟩`
@@ -41,8 +39,6 @@ On the boundary circle of the core, `r e.1 * ‖a‖ = ‖τ e.1‖ * ‖b‖`, 
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.smoothingMoebius_tgt_smul`: across a smoothed node,
-  the Möbius transformations of its two ends differ by its branch matrix.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingIncl_mk_inv_smul_smul`: moving a point to
   another component of its class by the Möbius transformations keeps its image.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.mul_norm_le_and_norm_mul_lt_of_mul_norm_le`:
@@ -68,27 +64,6 @@ namespace TreeCurve
 
 variable {L : Type*} {C : TreeCurve L} {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ} {τ : C.Flag → ℂ}
-
-/-- **The Möbius transformations across a smoothed node.** For invertible coordinate matrices and
-a branch `e` with `τ e.1 ≠ 0`, the Möbius transformation of the target of `e` onto its class sends
-`z` where that of the source of `e` sends the point of the branch matrix of `e` applied to the
-homogeneous coordinates of `z`. -/
-theorem smoothingMoebius_tgt_smul (hZ : ∀ e, (Z e).det ≠ 0) {e : (serreGraph C.data).E}
-    (he : τ e.1 ≠ 0) (z : OnePoint ℂ) :
-    C.smoothingMoebius Z τ ((serreGraph C.data).tgt e) • z =
-      C.smoothingMoebius Z τ ((serreGraph C.data).src e) •
-        OnePoint.ofHomogeneous (C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z) := by
-  have hc : C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).src e) =
-      C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).tgt e) := by
-    rw [FlagPairData.contractClass_def, FlagPairData.contractClass_def]
-    exact SerreGraph.collapseVertex_src_eq_tgt _ (e := e) he
-  have hv : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z ≠ 0 := fun h0 ↦
-    OnePoint.toHomogeneous_ne_zero z
-      (Matrix.eq_zero_of_mulVec_eq_zero (C.det_branchMatrix_ne_zero he (hZ _) (hZ _)) h0)
-  rw [C.smoothingMoebius_smul_ofHomogeneous τ hZ _ hv, C.smoothingMoebius_smul τ hZ, ← hc,
-    ← C.transitionMatrix_src_tgt (C.branchMatrix Z τ) e]
-  exact (ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq hZ (fun _ hf ↦ hf)
-    (FlagPairData.contractClass_contractBase _ _ _) _ _).symm
 
 variable (τ) in
 /-- **Moving a point within its class keeps its image in the smoothed tree.** If the components
