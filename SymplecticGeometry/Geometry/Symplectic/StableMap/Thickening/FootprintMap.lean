@@ -341,8 +341,7 @@ theorem footprintMap_mem_range_iff (hAB : A ⊆ B) (hBC : B ⊆ C)
     rw [← range_footprintMap_eq_of_eq Finset.subset_union_left hBC (Finset.union_eq_right.mpr hBC),
       mk_mem_range_footprintMap_iff]
     exact ⟨z, (ThickenedMap.finite_aut_restrict_iff _ _).mp (hz ▸ hx),
-      ThickenedMap.vanishesOff_iff.mpr fun γ hγ ↦
-        ThickenedMap.vanishesOff_iff.mp hzA γ fun hγA ↦ hγ (hAB hγA), ⟨eqToHom hz⟩⟩
+      hzA.mono hAB, ⟨eqToHom hz⟩⟩
   · have hc : footprintMap hBC w ∈
         kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B :=
       hw ▸ c.property

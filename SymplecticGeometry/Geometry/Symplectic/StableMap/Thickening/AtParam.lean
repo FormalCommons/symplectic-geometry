@@ -152,12 +152,18 @@ theorem toFamily_graph : (toFamily p x).graph = (p, x.graph.2) := by
 theorem toFamily_smul (γ : (α : A) → α.val.Γ) : toFamily p (γ • x) = γ • toFamily p x :=
   (rfl)
 
+/-- `toFamily p x` vanishes off a set of data exactly when `x` does, since their vectors are the
+same. -/
+@[simp]
+theorem vanishesOff_toFamily_iff {B : Finset (Datum I M g n)} :
+    VanishesOff B (toFamily p x) ↔ VanishesOff B x := by
+  rw [vanishesOff_iff, vanishesOff_iff, toFamily_e]
+
 /-- `toFamily p` commutes with the restriction to a subset of the data. -/
 theorem toFamily_restrict {B : Finset (Datum I M g n)} (h : A ⊆ B)
     (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β B) (hx : VanishesOff A x) :
     toFamily p (x.restrict h hx) =
-      (toFamily p x).restrict h
-        (by rw [vanishesOff_iff, toFamily_e]; exact vanishesOff_iff.mp hx) :=
+      (toFamily p x).restrict h ((vanishesOff_toFamily_iff p x).mpr hx) :=
   (rfl)
 
 end Fields

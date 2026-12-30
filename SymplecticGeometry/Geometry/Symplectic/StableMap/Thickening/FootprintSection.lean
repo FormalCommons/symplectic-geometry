@@ -187,7 +187,7 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
             γ.val.chart.pointOf ((t γ hγ).iso ⟨⟨(d'.b, ζ γ hγ), hp'⟩, hO'⟩) (d'.φ z) := by
     subst hd
     exact ⟨hp γ hγ, hO γ hγ, rfl, fun z ↦ by rw [PresentedMap.coe_newMarkingIso]⟩
-  refine ⟨y, vanishesOff_iff.mpr (extend_e_of_notMem h x hT _ _ hm₂ _ _), restrict_extend ..,
+  refine ⟨y, vanishesOff_extend .., restrict_extend ..,
     followsTransitions_def.mpr fun γ hγ ↦ ?_⟩
   obtain ⟨hp', hO', hb', hc'⟩ := key γ hγ _
     (extend_presentation_of_mem h x hT _ _ hm₂ _ _ ⟨α, h α.property⟩ α.property)

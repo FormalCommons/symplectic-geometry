@@ -23,6 +23,11 @@ isomorphism to the fibre of `x`. The thickened equation still holds, since the t
 of `B \ A` vanish (`SymplecticGeometry.CurveChart.pullback_zero`). This is the map of
 thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
 
+* `ThickenedMap.VanishesOff A x`: the vectors of `x` vanish at the data of `B \ A`. It holds for
+  larger sets of data (`VanishesOff.mono`), is kept by the action of the groups of the data
+  (`VanishesOff.smul`) and by extension (`VanishesOff.extend`, `vanishesOff_extend`), and passes
+  from a restriction to `x` (`VanishesOff.of_restrict`).
+
 * `ThickenedMap.restrictFunctor`: restriction is a functor on the full subcategory of the
   thickened maps whose vectors vanish at the data of `B \ A` (`ThickenedMap.VanishesOff`), built
   by `ThickenedMap.keepCurveFunctor` since it keeps the curve (`ThickenedMap.keepsCurve_restrict`).
@@ -94,6 +99,17 @@ def VanishesOff : ObjectProperty (ThickenedMap Jfam β B) :=
 theorem vanishesOff_iff {x : ThickenedMap Jfam β B} :
     VanishesOff A x ↔ ∀ α : B, α.val ∉ A → x.e α = 0 :=
   Iff.rfl
+
+/-- Vanishing off `A` implies vanishing off any larger set of data. -/
+theorem VanishesOff.mono {A' : Finset (Datum I M g n)} (hAA' : A ⊆ A')
+    {x : ThickenedMap Jfam β B} (hx : VanishesOff A x) : VanishesOff A' x :=
+  vanishesOff_iff.mpr fun α hα ↦ vanishesOff_iff.mp hx α fun hαA ↦ hα (hAA' hαA)
+
+/-- The action of the groups of the data keeps the vectors that vanish off `A`, since the
+representations are linear. -/
+theorem VanishesOff.smul (γ : (α : B) → α.val.Γ) {x : ThickenedMap Jfam β B}
+    (hx : VanishesOff A x) : VanishesOff A (γ • x) :=
+  vanishesOff_iff.mpr fun α hα ↦ by rw [smul_e, vanishesOff_iff.mp hx α hα, map_zero]
 
 /-- **The restriction of a thickened map** to a subset `A` of its data `B`, when its vectors vanish
 at the data of `B \ A`: the `A`-thickened map with the curve, the map and the parameter of `x`,
@@ -171,6 +187,15 @@ theorem chartImage_restrict :
 
 end Fields
 
+/-- If `x` vanishes off `B` and its restriction to `B` vanishes off `A`, then `x` vanishes off
+`A`. -/
+theorem VanishesOff.of_restrict {hBC : B ⊆ C} {x : ThickenedMap Jfam β C}
+    (hx : VanishesOff B x) (hx' : VanishesOff A (x.restrict hBC hx)) : VanishesOff A x :=
+  vanishesOff_iff.mpr fun α hα ↦ by
+    by_cases hαB : α.val ∈ B
+    · exact vanishesOff_iff.mp hx' ⟨α, hαB⟩ hα
+    · exact vanishesOff_iff.mp hx α hαB
+
 /-- Restricting to all the data is the identity. -/
 @[simp]
 theorem restrict_self (x : ThickenedMap Jfam β A) (hx : VanishesOff A x) :
@@ -182,18 +207,14 @@ theorem restrict_self (x : ThickenedMap Jfam β A) (hx : VanishesOff A x) :
 theorem restrict_restrict (hAB : A ⊆ B) (hBC : B ⊆ C) (x : ThickenedMap Jfam β C)
     (hx : VanishesOff B x) (hx' : VanishesOff A (x.restrict hBC hx)) :
     (x.restrict hBC hx).restrict hAB hx' =
-      x.restrict (hAB.trans hBC) (vanishesOff_iff.mpr fun α hα ↦ by
-        by_cases hαB : α.val ∈ B
-        · exact vanishesOff_iff.mp hx' ⟨α, hαB⟩ hα
-        · exact vanishesOff_iff.mp hx α hαB) :=
+      x.restrict (hAB.trans hBC) (hx.of_restrict hx') :=
   (rfl)
 
 /-- **Restriction commutes with the action**: the restriction of `γ • x` is the restriction of
 `γ` to `A` acting on the restriction of `x`. -/
 theorem restrict_smul (h : A ⊆ B) (γ : (α : B) → α.val.Γ) (x : ThickenedMap Jfam β B)
     (hx : VanishesOff A x) :
-    (γ • x).restrict h
-        (vanishesOff_iff.mpr fun α hα ↦ by simp [vanishesOff_iff.mp hx α hα]) =
+    (γ • x).restrict h (hx.smul γ) =
       Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ • x.restrict h hx :=
   (rfl)
 
@@ -286,11 +307,23 @@ theorem extend_presentation_of_notMem (γ : B) (hγ : γ.val ∉ A) :
     (x.extend h hT m hm₁ hm₂ b φ).presentation γ = ⟨m γ hγ, hm₁ γ hγ, b γ hγ, φ γ hγ⟩ :=
   dite_eq_right hγ
 
+/-- The extension vanishes off `A`. -/
+theorem vanishesOff_extend : VanishesOff A (x.extend h hT m hm₁ hm₂ b φ) :=
+  vanishesOff_iff.mpr (extend_e_of_notMem h x hT m hm₁ hm₂ b φ)
+
+/-- If `x` vanishes off a set of data `A'`, so does its extension, whose new vectors are `0`. -/
+theorem VanishesOff.extend {A' : Finset (Datum I M g n)} (hx : VanishesOff A' x) :
+    VanishesOff A' (x.extend h hT m hm₁ hm₂ b φ) :=
+  vanishesOff_iff.mpr fun γ hγ ↦ by
+    by_cases hγA : γ.val ∈ A
+    · rw [extend_e_of_mem h x hT m hm₁ hm₂ b φ γ hγA]
+      exact vanishesOff_iff.mp hx _ hγ
+    · exact extend_e_of_notMem h x hT m hm₁ hm₂ b φ γ hγA
+
 /-- **Restricting an extension gives back the thickened map.** -/
 @[simp]
 theorem restrict_extend :
-    (x.extend h hT m hm₁ hm₂ b φ).restrict h
-        (vanishesOff_iff.mpr (extend_e_of_notMem h x hT m hm₁ hm₂ b φ)) = x := by
+    (x.extend h hT m hm₁ hm₂ b φ).restrict h (vanishesOff_extend h x hT m hm₁ hm₂ b φ) = x := by
   refine ext ((restrict_toSmoothNodalMap ..).trans (extend_toSmoothNodalMap ..))
     ((restrict_p ..).trans (extend_p ..)) (funext fun α ↦ ?_) (fun α ↦ ?_)
   · rw [restrict_e, extend_e_of_mem h x hT m hm₁ hm₂ b φ ⟨α, h α.property⟩ α.property]
@@ -520,8 +553,7 @@ theorem exists_restrict_eq_of_hom_restrict [DecidableEq (Datum I M g n)]
     (hx : VanishesOff A x) (hy : VanishesOff A y)
     (f : x.restrict h₁ hx ⟶ y.restrict h₂ hy) :
     ∃ (z : ThickenedMap Jfam β (B₁ ∪ B₂))
-      (hzA : VanishesOff A z), z.restrict Finset.subset_union_left
-        (vanishesOff_iff.mpr fun γ hγ ↦ vanishesOff_iff.mp hzA γ fun hγA ↦ hγ (h₁ hγA)) = x := by
+      (hzA : VanishesOff A z), z.restrict Finset.subset_union_left (hzA.mono h₁) = x := by
   -- The arrow of stable maps, from the curve of `x` to that of `y`; the curves of the
   -- restrictions are those of `x` and `y` (`restrict_curve`).
   let e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking := (homToElements f).hom
@@ -551,12 +583,7 @@ theorem exists_restrict_eq_of_hom_restrict [DecidableEq (Datum I M g n)]
             (y.presentation ⟨γ, hB γ hγ⟩).φ
   refine ⟨x.extend Finset.subset_union_left
     (fun γ hγ ↦ hu ▸ (y.isTransverse ⟨γ, hB γ hγ⟩).comp e) m hm₁ hm₂
-    (fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).b) φ, vanishesOff_iff.mpr fun γ hγ ↦ ?_,
-    restrict_extend ..⟩
-  by_cases hγ₁ : γ.val ∈ B₁
-  · rw [extend_e_of_mem _ _ _ _ _ _ _ _ γ hγ₁]
-    exact vanishesOff_iff.mp hx _ hγ
-  · exact extend_e_of_notMem _ _ _ _ _ _ _ _ γ hγ₁
+    (fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).b) φ, hx.extend _ _ _ _ _ _ _ _, restrict_extend ..⟩
 
 end ThickenedMap
 
