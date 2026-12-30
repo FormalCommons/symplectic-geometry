@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Unstable
 public import Mathlib.Topology.Algebra.Module.Complement
 import SymplecticGeometry.Analysis.Normed.Operator.GraphLimit
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 
 /-!
@@ -34,6 +35,14 @@ orientation of `Gₙ` to the orientation of `W^u(r)` at `φ_s x₀`, read throug
 
 * `SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq`:
   the graphs at the time `s` and the orientation they carry, as above.
+* `SymplecticGeometry.exists_eventually_norm_le_mul_norm_projectionOntoL_comp`: the derivatives
+  on the graphs, followed by the projection onto `V`, are bounded below by one constant for large
+  `n`.
+* `SymplecticGeometry.coe_unstableSetChartKerEquiv_symm_trans_apply`: in the limit, the
+  derivative read in the charts restricts on `ker P` to the transport of the tangent space of
+  `W^u(r)`.
+* `SymplecticGeometry.tendsto_mfderiv_comp_mfderiv_negGradientFlow_comp_inverse`: the
+  derivatives of the time-`s` map read in the charts at `xₙ` tend to the one at `x₀`.
 
 The derivatives of `e ∘ φ_s ∘ q.symm` at `q xₙ` tend to the one at `q x₀`, since the map is `C¹`
 (`ContMDiffAt.continuousAt_mfderiv_comp_mfderiv_comp_inverse_mfderiv_chart`), and the limit maps
@@ -43,6 +52,8 @@ the linear algebra of `Analysis/Normed/Operator/GraphLimit.lean`
 `ContinuousLinearMap.eventually_exists_projectionOntoL_comp_graph_eq_and_map_eq`), and the
 orientation that the limit carries is identified by
 `SymplecticGeometry.orientation_map_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv`.
+The uniform lower bound comes from the same convergence to an invertible limit
+(`Filter.Tendsto.eventually_norm_le_mul_norm_apply_of_continuousLinearEquiv`).
 This is the
 step of the λ-lemma that follows tangent spaces near the unstable manifold for a bounded time
 ([PalisdeMelo1982], Chapter 2, §7).
@@ -71,6 +82,60 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (hρq : Metric.closedBall (0 : E) ρ ⊆ q.target)
   (hU : ∀ w ∈ Metric.closedBall (0 : E) ρ,
     (q.symm w ∈ (negGradientFlow g hf).unstableSet r ↔ P w = 0))
+
+include hn hq in
+/-- **The derivatives of a time map read in charts depend continuously on the point.** Let
+`q` be a chart of the maximal `Cⁿ` atlas with `1 ≤ n`, `x₀` a point of its source, `xₙ → x₀`,
+and `e` a chart of the maximal `C¹` atlas at `φ_s x₀`. Then the derivative of the time-`s` map at
+`xₙ`, read through the differential of `q` at `xₙ` and that of `e` at `φ_s xₙ`, tends to the one
+at `x₀`. -/
+theorem tendsto_mfderiv_comp_mfderiv_negGradientFlow_comp_inverse {x₀ : M}
+    (hx₀q : x₀ ∈ q.source) (s : ℝ) {x : ℕ → M} (hx : Tendsto x atTop (𝓝 x₀))
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hse : negGradientFlow g hf s x₀ ∈ e.source) :
+    Tendsto (fun k ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s (x k)) ∘L
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) (x k) ∘L
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (x k)).inverse : E →L[ℝ] E)) atTop
+      (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x₀) ∘L
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) x₀ ∘L
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q x₀).inverse : E →L[ℝ] E)) := by
+  have hq₁ : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
+    IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn) hq
+  have hφs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (negGradientFlow g hf s) :=
+    contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf s
+  exact (((contMDiffOn_of_mem_maximalAtlas he).contMDiffAt (e.open_source.mem_nhds hse)
+    ).continuousAt_mfderiv_comp_mfderiv_comp_inverse_mfderiv_chart hφs.contMDiffAt hq₁
+      hx₀q).tendsto.comp hx
+
+/-- **On `ker P`, the derivative of a time map read from a box chart is the transport of the
+tangent spaces of the unstable set.** Let `q` be a box chart at `r` that reads the unstable set
+`W^u(r)` as `ker P` on the closed ball of radius `ρ`, `x₀` a point of the source of `q` read in
+the open ball with `P (q x₀) = 0`, `e` a partial homeomorphism from `M` to `E`, and `D` a linear
+equivalence, given by the differential of `e` at `φ_s x₀`, from the tangent space of the unstable
+set at `φ_s x₀` onto a subspace `V` of `E`. Then the continuous linear equivalence
+`SymplecticGeometry.unstableSetChartKerEquiv` inverted, followed by
+`SymplecticGeometry.unstableSetTangentEquiv` and `D`, sends `v ∈ ker P` to the derivative of the
+time-`s` map at `x₀`, read through the differentials of `q` at `x₀` and of `e` at `φ_s x₀`,
+applied to `v`. -/
+theorem coe_unstableSetChartKerEquiv_symm_trans_apply {x₀ : M} (hx₀q : x₀ ∈ q.source)
+    (hx₀ρ : ‖q x₀‖ < ρ) (hPx₀ : P (q x₀) = 0) (s : ℝ) {e : OpenPartialHomeomorph M E}
+    {V : Submodule ℝ E}
+    (D : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r)
+      (negGradientFlow g hf s x₀)) ≃ₗ[ℝ] V)
+    (hD : ∀ v, (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x₀) (v : E))
+    (v : LinearMap.ker (P : E →ₗ[ℝ] E)) :
+    (((unstableSetChartKerEquiv g hf hn hq hρq hU hx₀q hx₀ρ hPx₀).symm.trans
+        ((unstableSetTangentEquiv g hf r s x₀).trans D)).toContinuousLinearEquiv v : E) =
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x₀) ∘L
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) x₀ ∘L
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q x₀).inverse : E →L[ℝ] E) v := by
+  have hinv := coe_unstableSetChartKerEquiv_symm_apply g hf hn hq hρq hU hx₀q hx₀ρ hPx₀ v
+  rw [LinearEquiv.coe_toContinuousLinearEquiv']
+  simp only [LinearEquiv.trans_apply]
+  rw [hD, unstableSetTangentEquiv_apply]
+  -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`.
+  exact congrArg (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e _)
+    (congrArg (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) x₀) hinv)
 
 /-- **From the local unstable disc of a box chart, graphs of small slope carry the unstable
 orientation for a time `s`.** Let `q` be a box chart at the nondegenerate critical point `r`, as in
@@ -125,37 +190,13 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq
             ((norm_nonneg _).trans_lt (hs 0 le_rfl).2) hrq hr0) or) =
           Orientation.map _ D
             (unstableSetOrientation g hf hr or (Flow.isInvariant_unstableSet _ r s hx₀)) := by
-  have hq₁ : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn) hq
   have hx₀q : x₀ ∈ q.source := by simpa using (hs 0 le_rfl).1
   have hx₀ρ : ‖q x₀‖ < ρ := by simpa using (hs 0 le_rfl).2
   have hPx₀ := apply_chart_eq_zero_of_mem_unstableSet hU hx₀ hx₀q hx₀ρ.le
-  have hφs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (negGradientFlow g hf s) :=
-    contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf s
-  -- The derivatives of `e ∘ φ_s ∘ q.symm` at `q xₙ` tend to the one at `q x₀`.
-  have hA : Tendsto (fun k ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s (x k)) ∘L
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) (x k) ∘L
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (x k)).inverse : E →L[ℝ] E)) atTop
-      (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x₀) ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) x₀ ∘L
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q x₀).inverse : E →L[ℝ] E)) := by
-    exact (((contMDiffOn_of_mem_maximalAtlas he).contMDiffAt (e.open_source.mem_nhds hse)
-      ).continuousAt_mfderiv_comp_mfderiv_comp_inverse_mfderiv_chart hφs.contMDiffAt hq₁
-        hx₀q).tendsto.comp hx
-  -- In the limit, `ker P` is carried onto `V` by the transport, read at both ends.
-  set K₀ := unstableSetChartKerEquiv g hf hn hq hρq hU hx₀q hx₀ρ hPx₀
-  let e₀ : LinearMap.ker (P : E →ₗ[ℝ] E) ≃L[ℝ] V :=
-    (K₀.symm.trans ((unstableSetTangentEquiv g hf r s x₀).trans D)).toContinuousLinearEquiv
-  have he₀ (v : LinearMap.ker (P : E →ₗ[ℝ] E)) :
-      (e₀ v : E) = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x₀) ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) x₀ ∘L
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q x₀).inverse : E →L[ℝ] E) v := by
-    have hinv := coe_unstableSetChartKerEquiv_symm_apply g hf hn hq hρq hU hx₀q hx₀ρ hPx₀ v
-    simp only [e₀, LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.trans_apply]
-    rw [hD, unstableSetTangentEquiv_apply]
-    -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`.
-    exact congrArg (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e _)
-      (congrArg (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) x₀) hinv)
+  -- The derivatives of `e ∘ φ_s ∘ q.symm` at `q xₙ` tend to the one at `q x₀`, which carries
+  -- `ker P` onto `V` by the transport, read at both ends.
+  have hA := tendsto_mfderiv_comp_mfderiv_negGradientFlow_comp_inverse g hf hn hq hx₀q s hx he hse
+  have he₀ := coe_unstableSetChartKerEquiv_symm_trans_apply g hf hn hq hρq hU hx₀q hx₀ρ hPx₀ s D hD
   have hι : Fintype.card (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)) =
       Module.finrank ℝ (LinearMap.ker (P : E →ₗ[ℝ] E)) :=
     (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent hr).trans
@@ -172,6 +213,47 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq
     ← orientation_map_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv g hf hr or hx₀
       hn hq hρq hU hrq hr0 hx₀q hx₀ρ hs s, ← Orientation.map_trans, ← Orientation.map_trans]
   rw [LinearEquiv.trans_assoc]
+
+include hn hq hρq hU in
+/-- **Out of a box chart, the projected derivatives on graphs of small slope have uniformly bounded
+inverses.** Let `q` be a box chart at `r` that reads the unstable set `W^u(r)` as `ker P` on the
+closed ball of radius `ρ`, as in
+`SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq`, and
+`x₀ ∈ W^u(r)` a point of the source of `q` read in the open ball. Let `xₙ → x₀`, `φₙ → 0` linear
+maps from `ker P` to a subspace `C` of `E`, `e` a chart of the maximal `C¹` atlas at `φ_s x₀`, `D`
+the linear equivalence, given by the differential of `e` at `φ_s x₀`, from the tangent space of the
+unstable set at `φ_s x₀` onto a subspace `V` of `E`, and `H` a topological complement of `V`.
+Write `Aₙ` for the derivative of the time-`s` map at `xₙ`, read through the differential of `q` at
+`xₙ` and that of `e` at `φ_s xₙ`.
+
+Then there is a constant `K` such that, for large `n`, `‖v‖ ≤ K * ‖Fₙ v‖` for every `v ∈ ker P`,
+where `Fₙ` is the graph map `v ↦ v + φₙ v` followed by `Aₙ` and the projection onto `V` along `H`:
+the maps that
+`SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientation_map_eq`
+shows to be eventually invertible. -/
+theorem exists_eventually_norm_le_mul_norm_projectionOntoL_comp
+    {x₀ : M} (hx₀ : x₀ ∈ (negGradientFlow g hf).unstableSet r) (hx₀q : x₀ ∈ q.source)
+    (hx₀ρ : ‖q x₀‖ < ρ) (s : ℝ) {x : ℕ → M} (hx : Tendsto x atTop (𝓝 x₀))
+    {C : Submodule ℝ E} {φ : ℕ → LinearMap.ker (P : E →ₗ[ℝ] E) →L[ℝ] C}
+    (hφ : Tendsto φ atTop (𝓝 0))
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hse : negGradientFlow g hf s x₀ ∈ e.source) {V H : Submodule ℝ E}
+    (D : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r)
+      (negGradientFlow g hf s x₀)) ≃ₗ[ℝ] V)
+    (hD : ∀ v, (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x₀) (v : E))
+    (hH : V.IsTopCompl H) :
+    ∃ K : ℝ, ∀ᶠ k in atTop, ∀ v : LinearMap.ker (P : E →ₗ[ℝ] E), ‖v‖ ≤ K *
+      ‖(V.projectionOntoL H hH ∘L
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s (x k)) ∘L
+          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) (x k) ∘L
+            (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (x k)).inverse : E →L[ℝ] E) ∘L
+          ((LinearMap.ker (P : E →ₗ[ℝ] E)).subtypeL + C.subtypeL ∘L φ k)) v‖ := by
+  have hPx₀ := apply_chart_eq_zero_of_mem_unstableSet hU hx₀ hx₀q hx₀ρ.le
+  exact ⟨_, (ContinuousLinearMap.tendsto_projectionOntoL_comp hH
+    (ContinuousLinearMap.tendsto_comp_subtypeL_add_subtypeL_comp
+      (tendsto_mfderiv_comp_mfderiv_negGradientFlow_comp_inverse g hf hn hq hx₀q s hx he hse) hφ
+      (coe_unstableSetChartKerEquiv_symm_trans_apply g hf hn hq hρq hU hx₀q hx₀ρ hPx₀ s D hD))
+    ).eventually_norm_le_mul_norm_apply_of_continuousLinearEquiv⟩
 
 end SymplecticGeometry
 
