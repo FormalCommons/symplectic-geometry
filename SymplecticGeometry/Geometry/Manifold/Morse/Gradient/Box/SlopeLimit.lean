@@ -108,21 +108,15 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ L : ℝ≥0, 0 < L →
     (∀ᶠ δ in 𝓝[>] 0, ∀ t ≥ (0 : ℝ), ∀ x : B.stable × B.unstable, B.addL x ∈ B.q.target →
-      (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      B.MapsToBox δ (Icc 0 t) x →
       ContinuousLinearMap.MapsConeGraphs (B.readFDeriv t x) L L) →
     ∀ᶠ δ in 𝓝[>] 0,
       ∀ (w : ℕ → B.stable × B.unstable) (w₀ : B.stable × B.unstable) (t : ℕ → ℝ)
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → B.addL w₀ ∈ B.q.target →
-      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
-      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      (B.MapsToBox δ (Ici 0) w₀ ∧
+        ∀ u, 0 ≤ u → B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, B.MapsToBox δ (Icc 0 (t n)) (w n)) →
       ∃ N : ℝ, ∀ᶠ n in atTop, ∀ s ∈ Icc 0 (t n), ∃ τ' : B.unstable →L[ℝ] B.stable,
         Submodule.map (B.readFDeriv s (w n) :
               B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
@@ -142,7 +136,7 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
   -- The derivative of the time maps, read in the box chart, is continuous along the orbit of `w₀`.
   have hcont (s : ℝ) (hs : 0 ≤ s) : ContinuousAt (fun p : ℝ × (B.stable × B.unstable) ↦
       B.readFDeriv p.1 p.2) (s, w₀) :=
-    B.continuousAt_readFDeriv hw₀q (hw₀ s hs).1
+    B.continuousAt_readFDeriv hw₀q (hw₀.1.mem_source hs)
   -- Up to the time `N₀`: along the orbit of `w₀` the graph of `τ₀` is carried onto graphs, and so,
   -- uniformly in `s ∈ [0, N₀]`, are the graphs of `τₙ` along the orbit of `wₙ` for large `n`.
   have hgraph₀ : ∀ s ∈ Icc (0 : ℝ) N₀, ∃ τ' : B.unstable →L[ℝ] B.stable,
@@ -152,14 +146,15 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
         LinearMap.range (τ'.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable) :=
     fun s hs ↦ by
       obtain ⟨τ', -, h⟩ := (hδ' (max L' ‖τ₀‖₊) (le_max_left _ _) s hs.1 w₀ hw₀q
-        fun u hu ↦ hw₀ u hu.1).exists_map_range_prod_eq (le_max_right _ _)
+        ⟨hw₀.1.mono_set Icc_subset_Ici_self, fun u hu ↦ hw₀.2 u hu.1⟩).exists_map_range_prod_eq
+          (le_max_right _ _)
       exact ⟨τ', h⟩
   have h₁ := (hw.prodMk_nhds hτ).eventually
     (isCompact_Icc.eventually_forall_exists_map_range_prod_eq (fun s hs ↦ hcont s hs.1) hgraph₀)
   -- At the time `N₀`: along the orbit of `w₀` the slope is at most `L / 2`, so along that of `wₙ`
   -- it is less than `L` for large `n`.
   obtain ⟨τ₀', hτ₀'L, hτ₀'⟩ := (hδN ‖τ₀‖₊ N₀ le_rfl w₀ hw₀q
-    fun u hu ↦ hw₀ u hu.1).exists_map_range_prod_eq le_rfl
+    ⟨hw₀.1.mono_set Icc_subset_Ici_self, fun u hu ↦ hw₀.2 u hu.1⟩).exists_map_range_prod_eq le_rfl
   obtain ⟨τ', hτ', hτ'lim⟩ := ContinuousLinearMap.exists_eventually_map_range_prod_eq_and_tendsto
     ((hcont N₀ hN₀0).tendsto.comp (tendsto_const_nhds.prodMk_nhds hw)) hτ hτ₀'
   simp only [Function.comp_apply] at hτ'
@@ -174,7 +169,7 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
     exact ⟨τ'', h, fun h' ↦ absurd h' (not_le.2 hsN)⟩
   -- After the time `N₀`: split the derivative at the reading `y` of the orbit of `wₙ` at `N₀`, from
   -- which the orbit stays in the box for the time `s - N₀`.
-  obtain ⟨hNsrc, -⟩ := hwn N₀ ⟨hN₀0, hsN.trans hs.2⟩
+  have hNsrc := hwn.mem_source ⟨hN₀0, hsN.trans hs.2⟩
   set y := B.addLEquiv.symm (B.q (negGradientFlow g hf N₀ (B.read (w n)))) with hy
   have hyq : B.addL y ∈ B.q.target := by
     rw [hy, addL_addLEquiv_symm]
@@ -182,12 +177,13 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
   have hready : B.read y = negGradientFlow g hf N₀ (B.read (w n)) :=
     B.read_addLEquiv_symm_q hNsrc
   have hsplit := B.readFDeriv_add (v := s - N₀) hwq
-    hNsrc (by rw [sub_add_cancel]; exact (hwn s hs).1)
+    hNsrc (by rw [sub_add_cancel]; exact hwn.mem_source hs)
   rw [sub_add_cancel] at hsplit
-  obtain ⟨τ'', hτ''L, hτ''⟩ := (hδ (s - N₀) (sub_nonneg.2 hsN) y hyq fun u hu ↦ by
+  have hyt : B.MapsToBox δ (Icc 0 (s - N₀)) y := mapsToBox_iff.2 fun u hu ↦ by
     rw [hready, ← Flow.map_add]
-    exact hwn (u + N₀) ⟨by linarith [hu.1], by linarith [hu.2, hs.2]⟩).exists_map_range_prod_eq
-      hτ'L
+    exact mapsToBox_iff.1 hwn (u + N₀) ⟨by linarith [hu.1], by linarith [hu.2, hs.2]⟩
+  obtain ⟨τ'', hτ''L, hτ''⟩ :=
+    (hδ (s - N₀) (sub_nonneg.2 hsN) y hyq hyt).exists_map_range_prod_eq hτ'L
   refine ⟨τ'', ?_, fun _ ↦ hτ''L⟩
   rw [hsplit, ContinuousLinearMap.toLinearMap_comp, Submodule.map_comp, hτ', hτ'']
 
@@ -212,13 +208,9 @@ theorem eventually_exists_map_range_prod_eq_and_nnnorm_le_of_tendsto
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
       B.addL w₀ ∈ B.q.target →
-      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
-      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      (B.MapsToBox δ (Ici 0) w₀ ∧
+        ∀ u, 0 ≤ u → B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, B.MapsToBox δ (Icc 0 (t n)) (w n)) →
       ∀ η : ℝ≥0, 0 < η → ∀ᶠ n in atTop, ∃ τ' : B.unstable →L[ℝ] B.stable,
         Submodule.map (B.readFDeriv (t n) (w n) :
               B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
@@ -281,12 +273,13 @@ theorem eventually_exists_map_range_prod_eq_and_nnnorm_le_of_tendsto
         negGradientFlow g hf v (B.read (w n)) ∈ B.q.source ∧
         B.addLEquiv.symm (B.q (negGradientFlow g hf v (B.read (w n)))) ∈
           closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ := fun v hv ↦ by
-      obtain ⟨h₁, h₂⟩ := hwn v ⟨by linarith [hv.1], by linarith [hv.2, hu.2]⟩
-      exact ⟨h₁, ball_subset_closedBall h₂.1, ball_subset_closedBall h₂.2⟩
+      have hv' : v ∈ Icc 0 (t n) := ⟨by linarith [hv.1], by linarith [hv.2, hu.2]⟩
+      exact ⟨hwn.mem_source hv', ball_subset_closedBall (hwn.mem_box hv').1,
+        ball_subset_closedBall (hwn.mem_box hv').2⟩
     have hc := B.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le_pow_mul
       (hδΦ 1 ⟨by norm_num, le_rfl⟩) hslab.boxEstimates J hbox
     rw [sub_add_cancel] at hc
-    refine hslabD _ (hwn u ⟨hs0.trans hu.1, hu.2⟩).2 (hc.trans_lt hJ') D h m R
+    refine hslabD _ (hwn.mem_box ⟨hs0.trans hu.1, hu.2⟩) (hc.trans_lt hJ') D h m R
       (zero_lt_one.trans hslab.one_lt_θ) (le_trans ?_ hslab.add_mul_le)
     gcongr
   obtain ⟨τ', hτ'η, hτ'⟩ := (hN₁ l (hl ▸ hjN) hlD').exists_map_range_prod_eq
@@ -315,13 +308,9 @@ theorem exists_tendsto_zero_and_eventually_map_range_prod_eq_of_tendsto
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
       B.addL w₀ ∈ B.q.target →
-      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
-      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      (B.MapsToBox δ (Ici 0) w₀ ∧
+        ∀ u, 0 ≤ u → B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, B.MapsToBox δ (Icc 0 (t n)) (w n)) →
       ∃ τ' : ℕ → B.unstable →L[ℝ] B.stable, Tendsto τ' atTop (𝓝 0) ∧ ∀ᶠ n in atTop,
         Submodule.map (B.readFDeriv (t n) (w n) :
               B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)

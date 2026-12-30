@@ -1101,12 +1101,10 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomo
     (TauCeti.localHomologyMap_comp _ _ _ _ _ _).trans
       ((TauCeti.localHomologyMap_congr _ hcomp _ _).trans
         (TauCeti.localHomologyMap_comp _ _ _ _ _ _).symm)
-  have g1 := germ_orientationSheafStalkIsoOfIsHomeomorph_hom k I I' f hf V _ hpV
-  have g2 := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
-    k I I' f hf p
-  exact (Category.assoc _ _ _).symm.trans ((eq_whisker g1.symm _).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-      ((eq_whisker g2 _).trans ((Category.assoc _ _ _).trans (whisker_eq _ hloc)))))))
+  exact (germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k I I' f hf V _ hpV _).symm.trans
+    (whisker_eq _
+      ((orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom_assoc
+        k I I' f hf p _).trans (whisker_eq _ hloc)))
 
 /-- `orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap`
 composed on the right with a morphism `h`. -/
