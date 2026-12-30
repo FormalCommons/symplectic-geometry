@@ -43,6 +43,9 @@ their spheres are not in its sum of energies.
 * `BubbleLevelTree.LevelsAndNecksSplice.root_eq`, `.isFullSubtreeEmbedding`, `.root_ne` and
   `.exists_eq`: the root of the resulting tree, the trees of the children as full subtrees of it,
   and where each of its levels comes from, with its sphere.
+* `BubbleLevelTree.LevelsAndNecksSplice.spliceAllNeckTreesEmbedding_apply_of_mem_s` and
+  `.spliceAllNeckTreesEmbedding_apply_of_mem_t`: the embedding of the tree of a child of `s`, or of
+  `t`, in the resulting tree, through `hang.R` or at the leaves of a neck tree.
 * `BubbleLevelTree.LevelsAndNecksSplice.forall_sphere`: every sphere of the resulting tree has
   each property of maps that constant maps, the spheres of `T` and those of the children's trees
   have.
@@ -161,6 +164,28 @@ theorem root_ne (C : T.LevelsAndNecksSplice u Rd p y v S V) (k : {k // k ∈ C.s
     rw [C.hang.isHangEmbedding.root_eq]
     exact C.hang.isHangEmbedding.inr_ne_inl b _ _) k
 
+/-- **The tree `S b` of a child of `C.s` enters the tree with the children put in through
+`C.hang.R`**: its embedding `spliceAllNeckTreesEmbedding C.hang.ιS` is `C.hang.ιS b` followed by
+`spliceAllNeckTreesInl`. -/
+theorem spliceAllNeckTreesEmbedding_apply_of_mem_s (C : T.LevelsAndNecksSplice u Rd p y v S V)
+    (b : C.s) (j : (S b).ι) :
+    C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS
+        ⟨b, .inl b.property⟩ j =
+      C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
+        (C.hang.ιS b j) :=
+  spliceAllNeckTreesEmbedding_apply_of_mem C.hang.ιS ⟨b, .inl b.property⟩ b.property j
+
+/-- **The tree `S a` of a child of `C.t` enters the tree with the children put in at the
+leaves of a neck tree**: its embedding `spliceAllNeckTreesEmbedding C.hang.ιS` is
+`spliceAllNeckTreesInr` at `a`, since `a` is not in `C.s`. -/
+theorem spliceAllNeckTreesEmbedding_apply_of_mem_t (C : T.LevelsAndNecksSplice u Rd p y v S V)
+    (a : C.t) (j : (S a).ι) :
+    C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS
+        ⟨a, .inr a.property⟩ j =
+      C.hang.R.spliceAllNeckTreesInr (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a) a j :=
+  spliceAllNeckTreesEmbedding_apply_of_notMem C.hang.ιS ⟨a, .inr a.property⟩
+    (Finset.disjoint_right.1 (Finset.disjoint_coe.1 C.isLevelsAndNecks.disjoint) a.property) j
+
 /-- **Where each level of the tree with the children put in comes from, with its sphere.** Each
 level is the image of a level `c` of `T`, with the sphere `u c`; of a level `j` of a tree `S k`
 of a child of `C.s` or `C.t`, with the sphere `V k j`; of a constant level of a tree
@@ -185,16 +210,14 @@ theorem exists_eq (C : T.LevelsAndNecksSplice u Rd p y v S V)
   have K := C.isSplice
   obtain ⟨c, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k, x, rfl⟩ | ⟨a, x, hx, rfl⟩ | ⟨a, j, rfl⟩ := K.exists_eq X
   · exact .inl ⟨c, rfl, K.sphere_inl_ιT c⟩
-  · refine .inr (.inl ⟨⟨b, .inl b.property⟩, j, ?_, ?_⟩)
-    · exact spliceAllNeckTreesEmbedding_apply_of_mem C.hang.ιS ⟨b, .inl b.property⟩ b.property j
-    · simpa using (K.isFullSubtreeEmbedding_S b).sphere_eq j
+  · refine .inr (.inl ⟨⟨b, .inl b.property⟩, j, C.spliceAllNeckTreesEmbedding_apply_of_mem_s b j,
+      ?_⟩)
+    simpa using (K.isFullSubtreeEmbedding_S b).sphere_eq j
   · exact .inr (.inr (.inl ⟨k, x, rfl, K.sphere_inl_ιP k x⟩))
   · exact .inr (.inr (.inr ⟨a, x, hx, rfl, K.sphere_neck a x hx⟩))
-  · have ha : (a : κ) ∉ C.s :=
-      Finset.disjoint_right.1 (Finset.disjoint_coe.1 C.isLevelsAndNecks.disjoint) a.property
-    refine .inr (.inl ⟨⟨a, .inr a.property⟩, j, ?_, ?_⟩)
-    · exact spliceAllNeckTreesEmbedding_apply_of_notMem C.hang.ιS ⟨a, .inr a.property⟩ ha j
-    · simp
+  · refine .inr (.inl ⟨⟨a, .inr a.property⟩, j, C.spliceAllNeckTreesEmbedding_apply_of_mem_t a j,
+      ?_⟩)
+    simp
 
 /-- **Every sphere of the tree with the children put in has each property of maps that holds for
 the constant maps, the spheres `u c` of `T` and the spheres `V k j` of the trees `S k`**, such as
