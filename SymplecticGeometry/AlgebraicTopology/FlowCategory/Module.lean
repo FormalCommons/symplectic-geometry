@@ -966,7 +966,7 @@ instance : Category (FlowModule P C) where
 @[simp]
 lemma id_app (W : FlowModule P C) (t : Triple P) : Hom.app (𝟙 W) t = 𝟙 _ := (rfl)
 
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma comp_app {W W' W'' : FlowModule P C} (f : W ⟶ W') (g : W' ⟶ W'') (t : Triple P) :
     Hom.app (f ≫ g) t = f.app t ≫ g.app t := (rfl)
 

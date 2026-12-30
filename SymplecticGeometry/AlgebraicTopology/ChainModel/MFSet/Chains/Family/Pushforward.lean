@@ -276,7 +276,7 @@ theorem intChainComplexPushforward_id :
 
 /-- The map of complexes of chains over `ℤ` induced by a composite of morphisms of families over
 `f` and `f'` is the composite of the maps of complexes. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem intChainComplexPushforward_comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) :
     intChainComplexPushforward (φ.comp ψ) =
       intChainComplexPushforward φ ≫ intChainComplexPushforward ψ := by
@@ -432,7 +432,7 @@ theorem chainsPushforward_id : chainsPushforward R (HomOver.id F) = 𝟙 (F.chai
 variable (R) in
 /-- The map of chains over `R` induced by a composite of morphisms of families over `f` and `f'`
 is the composite of the maps of chains. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem chainsPushforward_comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) :
     chainsPushforward R (φ.comp ψ) = chainsPushforward R φ ≫ chainsPushforward R ψ := by
   rw [chainsPushforward_def, chainsPushforward_def, chainsPushforward_def, chainsHom_comp]
@@ -467,7 +467,7 @@ theorem chainsMap_comp_chainsPushforward {F' : Family.{u, v} Y} {G' : Family.{u,
 variable (R) in
 /-- The map of chains over `R` induced by the composite of a morphism of families `φ` over `Y`
 with a morphism `ψ` over `f` is the map of chains of `φ` followed by that of `ψ`. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem chainsPushforward_compHomOver {F' : Family.{u, v} Y} (φ : F ⟶ F') (ψ : F'.HomOver f G) :
     chainsPushforward R (Hom.compHomOver φ ψ) = chainsMap R φ ≫ chainsPushforward R ψ := by
   rw [chainsMap_comp_chainsPushforward R (Hom.compHomOver φ ψ) ψ φ (𝟙 G) fun i x => by simp,
