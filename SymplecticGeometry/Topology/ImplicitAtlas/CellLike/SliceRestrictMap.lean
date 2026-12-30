@@ -314,6 +314,11 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
             (regStratumIic_subset_regStratumIio hst)
             (isOpen_regStratumIic_diff_regStratumIio hst hdim)
             (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)) := by
+  -- each move of the twist past an inverse image needs this instance on another space; stated once
+  -- for all spaces, it is not searched for again (it is a `Prop`, so the terms do not change)
+  have : ∀ (Z : TopCat.{u}) (z : Z), Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds z)ᵒᵖ
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))) :=
+    fun _ _ ↦ inferInstance
   let := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
   let := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
   let := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
@@ -716,7 +721,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       orientationModule ((α : (J \ I : Finset A)) → E α)))))]
   congr 1
   congr 1
-  simp
+  simp only [ofHom_comp, NatTrans.naturality_assoc, Functor.comp_map, NatTrans.naturality]
   -- move the comparison along `φ'` past the identifications of iterated pullbacks and the
   -- identity pullback, and cancel it
   generalize (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
