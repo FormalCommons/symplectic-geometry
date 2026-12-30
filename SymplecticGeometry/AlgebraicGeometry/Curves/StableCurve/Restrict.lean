@@ -166,30 +166,6 @@ theorem mk_restrictIncl_eq_mk_restrictIncl_iff [DecidablePred (· ∈ S)]
   rw [Quotient.eq, Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, data_restrict,
     gluedRel_restrict_iff, restrictIncl_def]
 
-/-- **The map of glued curves of the restriction.** The map from the glued curve of the
-restriction to that of `C` induced by `TreeCurve.restrictIncl`; it is injective
-(`TreeCurve.injective_restrictGluedIncl`). -/
-def restrictGluedIncl [DecidablePred (· ∈ S)] (hS : (serreGraph C.data).IsConvex S)
-    (hne : S.Nonempty) (m : Marking (C.data.restrict S) L') :
-    GluedCurve (C.restrict S hS hne m).data → GluedCurve C.data :=
-  Quotient.lift (fun z ↦ Quotient.mk _ (C.restrictIncl S z)) fun _ _ hz ↦
-    (C.mk_restrictIncl_eq_mk_restrictIncl_iff hS hne m).2 (Quotient.sound hz)
-
-/-- The map of glued curves of the restriction sends the class of a point to the class of its
-image under `TreeCurve.restrictIncl`. -/
-@[simp]
-theorem restrictGluedIncl_mk [DecidablePred (· ∈ S)] (hS : (serreGraph C.data).IsConvex S)
-    (hne : S.Nonempty) (m : Marking (C.data.restrict S) L') (z : Σ _ : S, OnePoint ℂ) :
-    C.restrictGluedIncl hS hne m (Quotient.mk _ z) = Quotient.mk _ (C.restrictIncl S z) :=
-  (rfl)
-
-/-- The map of glued curves of the restriction is injective. -/
-theorem injective_restrictGluedIncl [DecidablePred (· ∈ S)]
-    (hS : (serreGraph C.data).IsConvex S) (hne : S.Nonempty)
-    (m : Marking (C.data.restrict S) L') : Function.Injective (C.restrictGluedIncl hS hne m) := by
-  rintro ⟨z⟩ ⟨z'⟩ hzz'
-  exact (C.mk_restrictIncl_eq_mk_restrictIncl_iff hS hne m).1 hzz'
-
 /-- The map of normalizations of the restriction sends each flag point of the restriction to the
 flag point of `C` of the same branch. -/
 @[simp]

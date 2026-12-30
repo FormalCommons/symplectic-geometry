@@ -48,7 +48,8 @@ transformation after that of a component `u` in the restriction is that of `u` i
 
 So under the isomorphism the map `TreeCurve.smoothingIncl` of the restriction into its smoothing
 is the map `TreeCurve.smoothingIncl` of `C` on the points of components of `S`, followed by the
-inclusion of the glued curve of the restricted smoothed tree into that of the smoothed tree
+inclusion `TauCeti.NodalGluing.FlagPairData.restrictGluedIncl` of the glued curve of the restricted
+smoothed tree into that of the smoothed tree
 (`TreeCurve.restrictGluedIncl_smoothingRestrictIso_smoothingIncl`).
 
 ## Main definitions
@@ -192,67 +193,44 @@ variable [DecidablePred (· ∈ S)] (hS : (serreGraph C.data).IsConvex S) (hne :
 /-- The classes of the restriction, as classes of components of `S` in the smoothed tree. -/
 private def smoothingRestrictComponentEquiv :
     ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-        (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+        (exists_neckDiscs_restrict h hinl hinr)
         (eq_of_det_eq_zero_restrict hy hinl hinr)).V ≃
       ((C.smoothingComponentEquiv τ h hy).symm '' (C.data.contractClass {f | τ f ≠ 0} '' S)) :=
   ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _).trans
     ((FlagPairData.restrictContractClassEquiv C.data {f | τ f ≠ 0} S hS).trans
       ((C.smoothingComponentEquiv τ h hy).symm.image _))
 
-omit [DecidablePred (· ∈ S)] in
-include hN in
-/-- A class of `C` lies in the classes of the components of `S` exactly when its components do. -/
-private theorem smoothingComponentEquiv_symm_mem_image_iff (v : C.V) :
-    (C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass {f | τ f ≠ 0} v) ∈
-      (C.smoothingComponentEquiv τ h hy).symm '' (C.data.contractClass {f | τ f ≠ 0} '' S) ↔
-        v ∈ S := by
-  rw [(C.smoothingComponentEquiv τ h hy).symm.injective.mem_set_image]
-  exact ⟨fun ⟨w, hw, hwv⟩ ↦ (FlagPairData.mem_iff_mem_of_contractClass_eq hN hwv).1 hw,
-    fun hv ↦ mem_image_of_mem _ hv⟩
-
-/-- The first end of a node of the smoothed tree is the class of its first end in `C`. -/
-private theorem fst_smoothing_eq (g : (C.smoothing τ h hy).Flag) :
-    (C.smoothing τ h hy).data.fst g = (C.smoothingComponentEquiv τ h hy).symm
-      (C.data.contractClass _ (C.data.fst (C.smoothingNodeEquiv τ h hy g))) :=
-  (Equiv.eq_symm_apply _).2 (C.smoothingComponentEquiv_fst τ h hy g)
-
-/-- The second end of a node of the smoothed tree is the class of its second end in `C`. -/
-private theorem snd_smoothing_eq (g : (C.smoothing τ h hy).Flag) :
-    (C.smoothing τ h hy).data.snd g = (C.smoothingComponentEquiv τ h hy).symm
-      (C.data.contractClass _ (C.data.snd (C.smoothingNodeEquiv τ h hy g))) :=
-  (Equiv.eq_symm_apply _).2 (C.smoothingComponentEquiv_snd τ h hy g)
-
 include hN in
 /-- The remaining nodes of the restriction, as nodes of the smoothed tree between classes of
-components of `S`. -/
+components of `S` (`TauCeti.NodalGluing.FlagPairData.restrictContractNodesEquiv`). -/
 private def smoothingRestrictNodeEquiv :
     ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-        (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+        (exists_neckDiscs_restrict h hinl hinr)
         (eq_of_det_eq_zero_restrict hy hinl hinr)).Flag ≃
       {g : (C.smoothing τ h hy).Flag // (C.smoothing τ h hy).data.fst g ∈
           (C.smoothingComponentEquiv τ h hy).symm '' (C.data.contractClass {f | τ f ≠ 0} '' S) ∧
         (C.smoothing τ h hy).data.snd g ∈
           (C.smoothingComponentEquiv τ h hy).symm '' (C.data.contractClass {f | τ f ≠ 0} '' S)} :=
   ((C.restrict S hS hne m).smoothingNodeEquiv _ _ _).trans <|
-    (Equiv.subtypeSubtypeEquivSubtypeInter (fun f ↦ C.data.fst f ∈ S ∧ C.data.snd f ∈ S)
-      (fun f ↦ τ f = 0)).trans <|
-    (Equiv.subtypeEquivRight fun _ ↦ and_comm).trans <|
-    (Equiv.subtypeSubtypeEquivSubtypeInter (fun f ↦ τ f = 0)
-      (fun f ↦ C.data.fst f ∈ S ∧ C.data.snd f ∈ S)).symm.trans <|
-    (C.smoothingNodeEquiv τ h hy).symm.subtypeEquiv fun f ↦ by
-      rw [fst_smoothing_eq, snd_smoothing_eq, Equiv.apply_symm_apply,
-        smoothingComponentEquiv_symm_mem_image_iff h hy hN,
-        smoothingComponentEquiv_symm_mem_image_iff h hy hN]
+    (Equiv.subtypeEquivRight fun _ ↦ not_not.symm).trans <|
+    (FlagPairData.restrictContractNodesEquiv {f | τ f ≠ 0} S hN).trans <|
+    ((Equiv.subtypeEquivRight fun _ ↦ not_not).trans
+      (C.smoothingNodeEquiv τ h hy).symm).subtypeEquiv fun g ↦ by
+        rw [mem_image_equiv, mem_image_equiv, Equiv.symm_symm, smoothingComponentEquiv_fst,
+          smoothingComponentEquiv_snd, Equiv.trans_apply, Equiv.apply_symm_apply,
+          Equiv.subtypeEquivRight_apply_coe, FlagPairData.fst_contractNodes,
+          FlagPairData.snd_contractNodes]
 
 private theorem coe_smoothingNodeEquiv_smoothingRestrictNodeEquiv
     (f : ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-        (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+        (exists_neckDiscs_restrict h hinl hinr)
         (eq_of_det_eq_zero_restrict hy hinl hinr)).Flag) :
     (C.smoothingNodeEquiv τ h hy (smoothingRestrictNodeEquiv hS hne h hy hN hinl hinr f).val :
         C.Flag) =
       ((C.restrict S hS hne m).smoothingNodeEquiv _ _ _ f : (C.restrict S hS hne m).Flag).val := by
-  simp [smoothingRestrictNodeEquiv, Equiv.subtypeSubtypeEquivSubtypeInter,
-    Equiv.subtypeSubtypeEquivSubtypeExists]
+  simp only [smoothingRestrictNodeEquiv, Equiv.trans_apply, Equiv.subtypeEquiv_apply,
+    Equiv.apply_symm_apply, Equiv.subtypeEquivRight_apply_coe,
+    FlagPairData.coe_restrictContractNodesEquiv]
 
 private theorem coe_smoothingRestrictComponentEquiv_symm (u : S) :
     (smoothingRestrictComponentEquiv hS hne h hy hinl hinr
@@ -296,19 +274,19 @@ class, sits in the smoothing of `C` on the class of its component, at the image 
 its vector under the Möbius transformation of its component in `C`. -/
 private theorem restrictIncl_smoothingRestrict_specialPoint
     (p : ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-        (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+        (exists_neckDiscs_restrict h hinl hinr)
         (eq_of_det_eq_zero_restrict hy hinl hinr)).Flag × Bool ⊕ L') :
     (C.smoothing τ h hy).restrictIncl _
         (⟨smoothingRestrictComponentEquiv hS hne h hy hinl hinr
             (((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-              (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+              (exists_neckDiscs_restrict h hinl hinr)
               (eq_of_det_eq_zero_restrict hy hinl hinr)).marking.specialPoint p).1,
           smoothingRestrictMoebius Z τ ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _
             (((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-              (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+              (exists_neckDiscs_restrict h hinl hinr)
               (eq_of_det_eq_zero_restrict hy hinl hinr)).marking.specialPoint p).1) •
             (((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-              (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+              (exists_neckDiscs_restrict h hinl hinr)
               (eq_of_det_eq_zero_restrict hy hinl hinr)).marking.specialPoint p).2⟩ :
           Σ _ : ((C.smoothingComponentEquiv τ h hy).symm ''
             (C.data.contractClass {f | τ f ≠ 0} '' S)), OnePoint ℂ) =
@@ -339,13 +317,13 @@ include hy₀ in
 restriction to the flag points of the restriction of the smoothing. -/
 private theorem sigmaCongr_flagPoint_smoothingRestrict
     (e : ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-        (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+        (exists_neckDiscs_restrict h hinl hinr)
         (eq_of_det_eq_zero_restrict hy hinl hinr)).Flag × Bool) :
     Diffeomorph.sigmaCongr (smoothingRestrictComponentEquiv hS hne h hy hinl hinr)
         (fun c ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (smoothingRestrictMoebius Z τ
           ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _ c)))
         (flagPoint ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-          (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+          (exists_neckDiscs_restrict h hinl hinr)
           (eq_of_det_eq_zero_restrict hy hinl hinr)).data e) =
       flagPoint ((C.smoothing τ h hy).data.restrict
           ((C.smoothingComponentEquiv τ h hy).symm '' (C.data.contractClass {f | τ f ≠ 0} '' S)))
@@ -373,7 +351,7 @@ private theorem sigmaCongr_point_smoothingRestrict (l : L') :
         (fun c ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (smoothingRestrictMoebius Z τ
           ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _ c)))
         (((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-          (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+          (exists_neckDiscs_restrict h hinl hinr)
           (eq_of_det_eq_zero_restrict hy hinl hinr)).marking.point l) = m'.point l := by
   apply (C.smoothing τ h hy).injective_restrictIncl
   rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.constSmul_apply, ← Marking.specialPoint_inr,
@@ -395,7 +373,7 @@ smoothed tree with the marks `m'`. On each class, the isomorphism is the change 
 `TreeCurve.smoothingRestrictMoebius` (`TreeCurve.restrictIncl_smoothingRestrictIso_mk`). -/
 def smoothingRestrictIso :
     ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-        (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+        (exists_neckDiscs_restrict h hinl hinr)
         (eq_of_det_eq_zero_restrict hy hinl hinr)).Iso
       ((C.smoothing τ h hy).restrict _ (isConvex_serreGraph_smoothing_image τ h hy hS)
         ((hne.image _).image _) m') :=
@@ -444,17 +422,19 @@ theorem restrictIncl_smoothingRestrictIso_smoothingIncl (p : Σ _ : S, OnePoint 
 /-- **The isomorphism carries `TreeCurve.smoothingIncl` of the restriction to that of `C`.** For a
 point `p` of a component of `S`, the image under `TreeCurve.smoothingRestrictIso` of
 `TreeCurve.smoothingIncl` of the restriction at `p`, read in the glued curve of the smoothed tree
-by `TreeCurve.restrictGluedIncl`, is `TreeCurve.smoothingIncl` of `C` at `C.restrictIncl S p`. -/
+by `TauCeti.NodalGluing.FlagPairData.restrictGluedIncl`, is `TreeCurve.smoothingIncl` of `C` at
+`C.restrictIncl S p`. -/
 theorem restrictGluedIncl_smoothingRestrictIso_smoothingIncl (p : Σ _ : S, OnePoint ℂ) :
-    (C.smoothing τ h hy).restrictGluedIncl (isConvex_serreGraph_smoothing_image τ h hy hS)
-        ((hne.image _).image _) m'
+    (C.smoothing τ h hy).data.restrictGluedIncl
+        ((C.smoothingComponentEquiv τ h hy).symm '' (C.data.contractClass {f | τ f ≠ 0} '' S))
         ((smoothingRestrictIso hS hne h hy hN hinl hinr hy₀ m' hm').toIso.gluedCurveHomeomorph
           ((C.restrict S hS hne m).smoothingIncl (τ ∘ Subtype.val)
-            (h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩)
+            (exists_neckDiscs_restrict h hinl hinr)
             (eq_of_det_eq_zero_restrict hy hinl hinr) p)) =
       C.smoothingIncl τ h hy (C.restrictIncl S p) := by
   rw [smoothingIncl_def, NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso,
-    restrictGluedIncl_mk, restrictIncl_smoothingRestrictIso_smoothingIncl, smoothingIncl_def]
+    FlagPairData.restrictGluedIncl_mk, ← restrictIncl_def,
+    restrictIncl_smoothingRestrictIso_smoothingIncl, smoothingIncl_def]
 
 end Iso
 
