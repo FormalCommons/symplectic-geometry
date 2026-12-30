@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Restrict
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Restrict
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
@@ -42,8 +41,8 @@ keeps the index of the cylinder to which each component is attached
 (`SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex_vertexEquiv`), and it carries the marks
 of the one segment to those of the other, since it keeps the cylinders in order and fixes their
 points `0` and `∞`. So it restricts to an isomorphism of the segments, through the restriction of
-isomorphisms of nodal curves to a set of components
-(`TauCeti.NodalGluing.Iso.restrict`).
+isomorphisms of trees of spheres to convex sets of components
+(`SymplecticGeometry.StableCurve.TreeCurve.Iso.restrict`).
 
 ## Main definitions
 
@@ -684,49 +683,31 @@ theorem vertexEquiv_mem_segmentSet_iff (e : D.toTreeCurve.Iso D'.toTreeCurve)
       (a' : ℕ) ≤ D.attachedIndex v ∧ (D.attachedIndex v : ℕ) < b' := by
   rw [mem_segmentSet_iff, attachedIndex_vertexEquiv, val_cylinderIndexEquiv_apply]
 
-/-- The isomorphism of nodal curves of `e`, restricted to the segments between `a` and `b` and
-between `a'` and `b'` (`TauCeti.NodalGluing.Iso.restrict`). A step of `segmentIso`. -/
-private def segmentNodalIso (e : D.toTreeCurve.Iso D'.toTreeCurve) (h : a < b)
-    {a' b' : Fin (D'.length + 2)} (h' : a' < b') (ha : (a' : ℕ) = a) (hb : (b' : ℕ) = b) :
-    NodalGluing.Iso 𝓘(ℂ) ((⊤ : ℕ∞) : WithTop ℕ∞) (D.segment a b h).data
-      (D'.segment a' b' h').data :=
-  e.toIso.restrict (D.segmentSet a b) (D'.segmentSet a' b') fun _ ↦ by
-    rw [vertexEquiv_mem_segmentSet_iff, ha, hb, mem_segmentSet_iff]
-
-/-- `segmentNodalIso` agrees with `e` through the maps of normalizations of the segments. -/
-private theorem segmentIncl_segmentNodalIso_apply (e : D.toTreeCurve.Iso D'.toTreeCurve)
-    (h : a < b) {a' b' : Fin (D'.length + 2)} (h' : a' < b') (ha : (a' : ℕ) = a)
-    (hb : (b' : ℕ) = b) (x : Σ _ : (D.segment a b h).V, OnePoint ℂ) :
-    D'.segmentIncl a' b' h' (segmentNodalIso e h h' ha hb x) = e (D.segmentIncl a b h x) := by
-  rw [segmentIncl_def, segmentIncl_def, TreeCurve.restrictIncl_def, TreeCurve.restrictIncl_def]
-  -- `segmentNodalIso e h h' ha hb` is `e.toIso.restrict _ _ _` with its source and target read
-  -- as the data of the segments, which are the restricted data by definition
-  -- (`toTreeCurve_segment`); `rw` does not see the restriction through that reading, so the
-  -- lemma is applied as a term.
-  exact e.toIso.sigmaMap_restrict_apply _ _ _ x
-
 variable (a b) in
 /-- **The restriction of an isomorphism of trajectory domains to a segment.** An isomorphism
 `e : D ≅ D'` carries the segment of `D` between the punctures `a < b` onto the segment of `D'`
 between the punctures `a' < b'` of the same indices (`vertexEquiv_mem_segmentSet_iff`), and its
 marks `x⁻` and `x⁺`, the point `0` of the cylinder `a` and the point `∞` of the cylinder `b - 1`,
 to those of the segment of `D'`, since it keeps the cylinders in order and fixes their points `0`
-and `∞`. So it restricts to an isomorphism of the trees of spheres of the two segments. Such
-punctures of `D'` exist, since `D` and `D'` have the same length (`length_eq_of_iso`). -/
+and `∞`. So it restricts to an isomorphism of the trees of spheres of the two segments
+(`TreeCurve.Iso.restrict`). Such punctures of `D'` exist, since `D` and `D'` have the same length
+(`length_eq_of_iso`). -/
 def segmentIso (e : D.toTreeCurve.Iso D'.toTreeCurve) (h : a < b) (a' b' : Fin (D'.length + 2))
     (h' : a' < b') (ha : (a' : ℕ) = a) (hb : (b' : ℕ) = b) :
     (D.segment a b h).toTreeCurve.Iso (D'.segment a' b' h').toTreeCurve :=
-  TreeCurve.Iso.mk' (segmentNodalIso e h h' ha hb) <| Fin.forall_fin_two.2
-    ⟨D'.injective_segmentIncl h' <| by
-      simp [segmentIncl_segmentNodalIso_apply, segmentIncl_marking_point_zero,
-        ← AuxiliaryIso.coe_toIso, ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
-        componentDiffeomorph_cylinders_zero, vertexEquiv_cylinders,
-        D'.cylinders_injective.eq_iff, Fin.ext_iff, ha],
-    D'.injective_segmentIncl h' <| by
-      simp [segmentIncl_segmentNodalIso_apply, segmentIncl_marking_point_one,
-        ← AuxiliaryIso.coe_toIso, ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
-        componentDiffeomorph_cylinders_infty, vertexEquiv_cylinders,
-        D'.cylinders_injective.eq_iff, Fin.ext_iff, hb]⟩
+  e.restrict (D.isConvex_segmentSet h) (D'.isConvex_segmentSet h')
+    ⟨_, D.cylinders_castPred_mem_segmentSet h⟩ ⟨_, D'.cylinders_castPred_mem_segmentSet h'⟩
+    (D.segmentMarking h) (D'.segmentMarking h')
+    (fun _ ↦ by rw [vertexEquiv_mem_segmentSet_iff, ha, hb, mem_segmentSet_iff]) <|
+    Fin.forall_fin_two.2
+      ⟨by
+        simp [segmentMarking_point_zero, ← AuxiliaryIso.coe_toIso,
+          ← NodalGluing.Iso.mk_componentDiffeomorph_apply, componentDiffeomorph_cylinders_zero,
+          vertexEquiv_cylinders, D'.cylinders_injective.eq_iff, Fin.ext_iff, ha],
+      by
+        simp [segmentMarking_point_one, ← AuxiliaryIso.coe_toIso,
+          ← NodalGluing.Iso.mk_componentDiffeomorph_apply, componentDiffeomorph_cylinders_infty,
+          vertexEquiv_cylinders, D'.cylinders_injective.eq_iff, Fin.ext_iff, hb]⟩
 
 /-- **The restriction of an isomorphism to a segment agrees with the isomorphism**, through the
 maps of normalizations of the two segments. -/
@@ -735,7 +716,11 @@ theorem segmentIncl_segmentIso_apply (e : D.toTreeCurve.Iso D'.toTreeCurve) (h :
     {a' b' : Fin (D'.length + 2)} (h' : a' < b') (ha : (a' : ℕ) = a) (hb : (b' : ℕ) = b)
     (x : Σ _ : (D.segment a b h).V, OnePoint ℂ) :
     D'.segmentIncl a' b' h' (segmentIso a b e h a' b' h' ha hb x) = e (D.segmentIncl a b h x) := by
-  rw [segmentIso, TreeCurve.Iso.coe_mk', segmentIncl_segmentNodalIso_apply]
+  rw [segmentIncl_def, segmentIncl_def, segmentIso]
+  -- the trees of the segments are the restrictions only by definition (`toTreeCurve_segment`),
+  -- so the lemma is applied as a term
+  exact e.restrictIncl_restrict_apply (D.isConvex_segmentSet h) (D'.isConvex_segmentSet h') _ _
+    (D.segmentMarking h) (D'.segmentMarking h') _ _ x
 
 /-- The restriction of an isomorphism to a segment carries a component of the segment to its image
 under the isomorphism. -/
@@ -745,8 +730,10 @@ theorem coe_vertexEquiv_segmentIso_apply (e : D.toTreeCurve.Iso D'.toTreeCurve) 
     (v : (D.segment a b h).V) :
     Subtype.val ((segmentIso a b e h a' b' h' ha hb).toIso.vertexEquiv v) =
       e.toIso.vertexEquiv v.val := by
-  rw [segmentIso, TreeCurve.Iso.toIso_mk']
-  exact e.toIso.coe_vertexEquiv_restrict_apply _ _ _ v
+  rw [segmentIso]
+  -- as in `segmentIncl_segmentIso_apply`, the lemma is applied as a term
+  exact e.coe_vertexEquiv_restrict_apply (D.isConvex_segmentSet h) (D'.isConvex_segmentSet h') _ _
+    (D.segmentMarking h) (D'.segmentMarking h') _ _ v
 
 variable (D) in
 /-- **The restriction of the identity to a segment is the identity.** -/
