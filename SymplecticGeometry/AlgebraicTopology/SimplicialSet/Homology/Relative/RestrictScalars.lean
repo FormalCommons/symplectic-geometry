@@ -239,7 +239,7 @@ theorem relClass_restrictScalarsHomologyMap {P : SSetPair.{u}} {n : ℕ} (s : P.
 
 /-- The change of coefficients on relative homology commutes with the maps induced on relative
 homology by maps of pairs of simplicial sets. -/
-@[reassoc]
+@[reassoc, elementwise]
 theorem restrictScalarsHomologyMap_naturality {P Q : SSetPair.{u}} (h : P ⟶ Q) (n : ℕ) :
     SSetPair.homologyMap h M n ≫ restrictScalarsHomologyMap f g Q n =
       restrictScalarsHomologyMap f g P n ≫
@@ -341,7 +341,7 @@ theorem chainComplexπ_intCastChainMap (P : SSetPair.{w}) :
   rw [intCastChainMap_def, chainComplexπ_restrictScalarsChainMap, SSet.intCastChainMap_def]
 
 /-- `SSetPair.chainComplexπ_intCastChainMap` in degree `n`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise nosimp]
 theorem chainComplexπ_f_intCastChainMap_f (P : SSetPair.{w}) (n : ℕ) :
     (P.chainComplexπ (ModuleCat.of ℤ (ULift.{w} ℤ))).f n ≫ (intCastChainMap k P).f n =
       (SSet.intCastChainMap k P.right).f n ≫
@@ -487,7 +487,7 @@ theorem relClass_intCastHomologyMap {P : SSetPair.{w}} {n : ℕ} (s : P.right _�
 
 /-- Casting integral relative homology to `k` commutes with the maps induced on relative homology
 by maps of pairs of simplicial sets. -/
-@[reassoc]
+@[reassoc, elementwise]
 theorem intCastHomologyMap_naturality {P Q : SSetPair.{w}} (h : P ⟶ Q) (n : ℕ) :
     SSetPair.homologyMap h (ModuleCat.of ℤ (ULift.{w} ℤ)) n ≫ intCastHomologyMap k Q n =
       intCastHomologyMap k P n ≫
