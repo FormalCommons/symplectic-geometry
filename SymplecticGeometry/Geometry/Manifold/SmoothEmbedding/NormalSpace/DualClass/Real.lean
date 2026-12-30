@@ -382,7 +382,7 @@ theorem singularKronecker_realRelDualClass_relClass_of_hasFDerivAt
       TopPair.singularCohomologyMap ι 2
         (((TopPair.ofSubset (X := TopCat.of (EuclideanSpace ℝ (Fin 2))) {0}ᶜ
           ).singularCohomologyIntChainsIso ℝ 2).hom y) :=
-    congrArg (fun φ ↦ φ.hom y) (TopPair.singularCohomologyIntChainsIso_hom_naturality ℝ ι 2)
+    TopPair.singularCohomologyIntChainsIso_hom_naturality_apply ℝ ι 2 y
   rw [hι, TopPair.singularKronecker_naturality, ModuleCat.hom_comp, LinearMap.comp_apply]
   refine (congrArg _ ?_).trans (singularKronecker_normalSlice_realRelDualClass_relClass f hn hdim
     hf o hr hΦ x m hm σ hU hφσ hφ ho h0)
@@ -466,8 +466,7 @@ theorem singularKronecker_realRelDualClass_relClass_of_hasFDerivAt_of_eq_comp
       TopPair.singularCohomologyMap F 2
         (((TopPair.ofSubset ((range f)ᶜ : Set (TopCat.of X))).singularCohomologyIntChainsIso ℝ 2
           ).hom (f.realRelDualClass hn hdim hf o hr)) :=
-    congrArg (fun φ ↦ φ.hom (f.realRelDualClass hn hdim hf o hr))
-      (TopPair.singularCohomologyIntChainsIso_hom_naturality ℝ F 2)
+    TopPair.singularCohomologyIntChainsIso_hom_naturality_apply ℝ F 2 _
   rw [hI, TopPair.singularKronecker_naturality, ModuleCat.hom_comp, LinearMap.comp_apply]
   refine congrArg _ ?_
   rw [← localHomologyMap_def (j := ⟨B.domRestrict g, hgB.domRestrict⟩)

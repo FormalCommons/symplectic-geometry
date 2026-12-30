@@ -351,7 +351,7 @@ theorem chainComplexπ_f_intCastChainMap_f (P : SSetPair.{w}) (n : ℕ) :
 
 /-- Casting the coefficients of relative chains to `k` commutes with the chain maps induced by
 maps of pairs of simplicial sets. -/
-@[reassoc]
+@[reassoc, elementwise]
 theorem chainComplexMap_f_intCastChainMap {P Q : SSetPair.{w}} (h : P ⟶ Q) (n : ℕ) :
     (SSetPair.chainComplexMap h (ModuleCat.of ℤ (ULift.{w} ℤ))).f n ≫
         (intCastChainMap k Q).f n =
