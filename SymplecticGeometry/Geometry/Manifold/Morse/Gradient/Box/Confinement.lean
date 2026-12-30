@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Passage
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
@@ -408,12 +409,11 @@ theorem exists_pos_forall_negGradientFlow_mem_box
       ∀ t, negGradientFlow g hf t x ∈ B.q.source →
       B.addLEquiv.symm (B.q (negGradientFlow g hf t x)) ∈
         closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r →
-      ∀ u ∈ Icc 0 t, negGradientFlow g hf u x ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
-          closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r := by
+      B.MapsToReading (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r) (Icc 0 t)
+        x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨r₀, hr₀, hconf⟩ := B.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq hc
-  refine ⟨r₀, hr₀, fun r hr x hx hxr t htx htr u hu ↦ ?_⟩
+  refine ⟨r₀, hr₀, fun r hr x hx hxr t htx htr ↦ mapsToReading_iff.2 fun u hu ↦ ?_⟩
   have hxx := B.read_addLEquiv_symm_q hx
   obtain ⟨v, hv, hvq, hvx⟩ := hconf r hr _ hxr _ htr t
     (by rw [hxx, B.read_addLEquiv_symm_q htx]) u hu
@@ -433,19 +433,19 @@ theorem exists_pos_forall_nonneg_negGradientFlow_mem_box_of_mem_stableSet
     ∃ r₀ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ x ∈ B.q.source,
       B.addLEquiv.symm (B.q x) ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r →
       x ∈ (negGradientFlow g hf).stableSet c →
-      ∀ u, 0 ≤ u → negGradientFlow g hf u x ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
-          closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r := by
+      B.MapsToReading (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r) (Ici 0)
+        x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨r₀, hr₀, hpass⟩ := B.exists_pos_forall_negGradientFlow_mem_box hc
-  refine ⟨r₀, hr₀, fun r hr hrr₀ x hx hxr hxs u hu ↦ ?_⟩
+  refine ⟨r₀, hr₀, fun r hr hrr₀ x hx hxr hxs ↦
+    mapsToReading_iff.2 fun u (hu : 0 ≤ u) ↦ ?_⟩
   -- The forward orbit of `x` is back in the open box at some time `t ≥ u`.
   obtain ⟨t, ⟨hts, htr⟩, hut⟩ :=
     (((Flow.mem_stableSet.1 hxs).eventually (B.eventually_mem_source_and_addLEquiv_symm_q_mem
       (prod_mem_nhds (ball_mem_nhds _ hr) (ball_mem_nhds _ hr)))).and
       (eventually_ge_atTop u)).exists
-  exact hpass r hrr₀ x hx hxr t hts (prod_mono ball_subset_closedBall ball_subset_closedBall htr)
-    u ⟨hu, hut⟩
+  exact mapsToReading_iff.1 (hpass r hrr₀ x hx hxr t hts
+    (prod_mono ball_subset_closedBall ball_subset_closedBall htr)) u ⟨hu, hut⟩
 
 /-- **Backward orbits in the unstable set stay in a box chart.** Let `B` be a box chart at a
 nondegenerate critical point `c`, and give `B.stable` and `B.unstable` the norms of the metric `g`
@@ -459,13 +459,13 @@ theorem exists_pos_forall_nonpos_negGradientFlow_mem_box_of_mem_unstableSet
     ∃ r₀ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ x ∈ B.q.source,
       B.addLEquiv.symm (B.q x) ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r →
       x ∈ (negGradientFlow g hf).unstableSet c →
-      ∀ u ≤ 0, negGradientFlow g hf u x ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
-          closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r := by
+      B.MapsToReading (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r) (Iic 0)
+        x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   set φ := negGradientFlow g hf
   obtain ⟨r₀, hr₀, hpass⟩ := B.exists_pos_forall_negGradientFlow_mem_box hc
-  refine ⟨r₀, hr₀, fun r hr hrr₀ x hx hxr hxu u hu ↦ ?_⟩
+  refine ⟨r₀, hr₀, fun r hr hrr₀ x hx hxr hxu ↦
+    mapsToReading_iff.2 fun u (hu : u ≤ 0) ↦ ?_⟩
   -- The backward orbit of `x` is in the open box at some time `t ≤ u`, and the passage from
   -- there to `x` goes through the image of `x` at time `u`.
   obtain ⟨t, ⟨hts, htr⟩, htu⟩ :=
@@ -473,9 +473,9 @@ theorem exists_pos_forall_nonpos_negGradientFlow_mem_box_of_mem_unstableSet
       (prod_mem_nhds (ball_mem_nhds _ hr) (ball_mem_nhds _ hr)))).and
       (eventually_le_atBot u)).exists
   have hx' : φ (-t) (φ t x) = x := by rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
-  have h := hpass r hrr₀ (φ t x) hts
+  have h := mapsToReading_iff.1 (hpass r hrr₀ (φ t x) hts
     (prod_mono ball_subset_closedBall ball_subset_closedBall htr) (-t) (by rwa [hx'])
-    (by rwa [hx']) (u - t) ⟨by linarith, by linarith⟩
+    (by rwa [hx'])) (u - t) ⟨by linarith, by linarith⟩
   rwa [← Flow.map_add, sub_add_cancel] at h
 
 end NegGradientBoxChart

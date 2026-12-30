@@ -958,13 +958,12 @@ def circle : PLCell.{0} where
 instance : Unique circle.Idx :=
   inferInstanceAs (Unique Unit)
 
-/-- The model circle is triangulated by `OrderedTriangulation.addCircle`. As a `dsimp` lemma, it
-puts the vertex type of `circle` in the form `OrderedTriangulation.addCircle.ι`, so that `simp`
-closes `circle_subcomplex` without unfolding `circle`. -/
-@[simp]
+/-- The model circle is triangulated by `OrderedTriangulation.addCircle`. It is not a `simp`
+lemma: the simp-normal form of the vertex type of `circle` is `circle.triangulation.ι`, in which
+the lemmas about `circle.orientation ⊤` are stated, and rewriting it inside their terms would stop
+them from matching. -/
 theorem circle_triangulation : circle.triangulation = OrderedTriangulation.addCircle :=
-  -- A bare `rfl`, not `(rfl)`: only then is this a `dsimp` lemma.
-  rfl
+  (rfl)
 
 /-- Every point of the model circle lies in its single stratum, the top one. -/
 @[simp]
