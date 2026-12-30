@@ -42,8 +42,8 @@ limit cylinder at the limit of the attachment points.
 By `SymplecticGeometry.Floer.PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none`,
 the node of a root is the point of its cylinder at the attachment coordinates, so the values at the
 node are values of the shifted cylinders at the shifted attachment coordinates. These coordinates
-converge, once `t` is lifted to `ℝ` by lifts that converge to `t₁`
-(`AddCircle.exists_coe_eq_tendsto_of_tendsto`); so the values converge to `w (s₀, t₁)` after `e`
+converge, once they are lifted to `ℝ × ℝ` by lifts that converge to `(s₀, t₁)`
+(`AddCircle.exists_eq_add_coe_tendsto_of_tendsto`); so the values converge to `w (s₀, t₁)` after `e`
 by `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds_of_frequently_continuousOn`, and limits
 are unique in `F` and `e` is injective.
 
@@ -97,21 +97,19 @@ theorem eq_of_tendsto_sphereMap_parentDart_of_parent_eq_none
     (hq : Tendsto (fun ν ↦ (x ν).sphereMap (v ν).property
       (flagPoint (x ν).domain.data ((x ν).domain.parentDart (v ν))).2) atTop (𝓝 q)) :
     q = w (s₀, t₁) := by
-  -- Lift the coordinates `t_ν` to `ℝ` so that the lifts converge to `t₁`.
-  obtain ⟨t', hcoe, ht'⟩ := AddCircle.exists_coe_eq_tendsto_of_tendsto (ht₁ ▸ ht)
+  -- Lift the shifted coordinates to `ℝ × ℝ` so that the lifts converge to `(s₀, t₁)`.
+  obtain ⟨Y, hY, hYlim⟩ := AddCircle.exists_eq_add_coe_tendsto_of_tendsto hs (ht₁ ▸ ht)
   -- The values at the node are those of the shifted cylinders at the shifted coordinates.
   have hval (ν : ℕ) : (x ν).sphereMap (v ν).property
       (flagPoint (x ν).domain.data ((x ν).domain.parentDart (v ν))).2 =
-      (x ν).cylinderMap (j ν)
-        (τ ν + ((cylinderCoord ((x ν).domain.attachmentPoint (v ν))).1 - τ ν), t' ν) := by
-    rw [add_sub_cancel, ← hj ν,
-      PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none _ (hv ν) (p := (_, t' ν))
-        (Prod.ext rfl (hcoe ν).symm)]
+      (x ν).cylinderMap (j ν) (τ ν + (Y ν).1, (Y ν).2) := by
+    rw [← hj ν, PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none _ (hv ν)
+      (p := (τ ν + (Y ν).1, (Y ν).2)) (hY ν)]
   -- They converge to `w (s₀, t₁)`, as `(s₀, t₁)` is not a bubbling point.
   have hlim := hw.tendsto_comp_of_mem_nhds_of_frequently_continuousOn
     (.of_forall fun ν ↦ (he.comp ((x ν).continuous_cylinderMap _ |>.comp
       ((continuous_const.add continuous_fst).prodMk continuous_snd))).continuousOn)
-    ((isOpen_setOf_fract_snd_notMem Z).mem_nhds hZ) (hs.prodMk_nhds ht')
+    ((isOpen_setOf_fract_snd_notMem Z).mem_nhds hZ) hYlim
   exact he_inj (tendsto_nhds_unique ((he.tendsto q).comp (hq.congr hval)) hlim)
 
 /-- **The limit sphere of root components takes at `∞` the value of the limit cylinder.** Let

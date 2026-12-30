@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitProd
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basic
+public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitComap
 import TauCeti.Topology.Homotopy.Contractible
 
@@ -48,12 +49,16 @@ circle MF-set.
   the two maps of the zigzag.
 * `SymplecticGeometry.circleBorel.universalHomologyIso`: the isomorphism
   $H_n((X \times E)/S^1; M) \cong H_n(B(X); M)$.
+* `SymplecticGeometry.circleBorel.universalChainsHomologyIso`: the same isomorphism for
+  coefficients in a ring `k`, between the homologies of the singular chains `singularChains k`.
 
 ## Main results
 
 * `SymplecticGeometry.circleBorel.universalHomologyIso_hom_naturality`: its naturality in
   continuous equivariant maps of `X`, through the map `SymplecticGeometry.orbitProdMap` of
   orbit spaces of `f × id`.
+* `SymplecticGeometry.circleBorel.universalChainsHomologyIso_hom_naturality`: the same for
+  `universalChainsHomologyIso`, with the maps on the homology of singular chains.
 
 ## References
 
@@ -299,6 +304,68 @@ theorem universalHomologyIso_hom_naturality :
     ← Functor.map_comp, universalSnd_naturality]
 
 end Naturality
+
+/-! ### The form through the homology of singular chains -/
+
+section Chains
+
+variable (k : Type u) [Ring k]
+
+/-- **`universalHomologyIso` on the homology of singular chains.** For coefficients in the ring
+`k` itself, the isomorphism `circleBorel.universalHomologyIso`
+$H_n((X \times E)/S^1; k) \cong H_n(B(X); k)$, with its source and target written as the
+homology of the singular chains `TauCeti.singularChains k`, where chain maps to singular chains
+land. The two forms of these modules agree only after unfolding
+`AlgebraicTopology.singularHomologyFunctor` (`TauCeti.singularHomologyFunctor_obj_obj`), so
+`rw` and `simp` can rewrite composites with such chain maps only in this form. -/
+def universalChainsHomologyIso :
+    ((TauCeti.singularChains k).obj (TopCat.of (orbitRel.Quotient Circle (X × E)))).homology n ≅
+      ((TauCeti.singularChains k).obj (baseSpace (ofSpace (TopCat.of X)))).homology n :=
+  universalHomologyIso X E (ModuleCat.of k k) n hE
+
+/-- `universalChainsHomologyIso` is `universalHomologyIso` with coefficients `ModuleCat.of k k`,
+read between the same modules written in another form. -/
+lemma universalChainsHomologyIso_hom_eq :
+    (universalChainsHomologyIso X E n hE k).hom =
+      (universalHomologyIso X E (ModuleCat.of k k) n hE).hom :=
+  (rfl)
+
+/-- The inverse of `universalChainsHomologyIso` is that of `universalHomologyIso` with
+coefficients `ModuleCat.of k k`. -/
+lemma universalChainsHomologyIso_inv_eq :
+    (universalChainsHomologyIso X E n hE k).inv =
+      (universalHomologyIso X E (ModuleCat.of k k) n hE).inv :=
+  (rfl)
+
+/-- The map on the homology of singular chains induced by `universalFst`, followed by
+`universalChainsHomologyIso`, is the map induced by `universalSnd`. -/
+@[reassoc]
+lemma homologyMap_universalFst_comp_universalChainsHomologyIso_hom :
+    HomologicalComplex.homologyMap ((TauCeti.singularChains k).map (universalFst X E)) n ≫
+        (universalChainsHomologyIso X E n hE k).hom =
+      HomologicalComplex.homologyMap ((TauCeti.singularChains k).map (universalSnd X E)) n :=
+  singularHomologyMap_universalFst_comp_universalHomologyIso_hom X E (ModuleCat.of k k) n hE
+
+variable {X E} {X' : Type u} [TopologicalSpace X'] [MulAction Circle X']
+  [ContinuousSMul Circle X']
+  (f : C(X, X')) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
+
+/-- **Naturality of `universalChainsHomologyIso`.** For a continuous equivariant map
+`f : X → X'`, the isomorphisms `universalChainsHomologyIso` of `X` and `X'` commute with the maps
+on the homology of singular chains of the map $(X \times E)/S^1 \to (X' \times E)/S^1$ of orbit
+spaces of `f × id` (`SymplecticGeometry.orbitProdMap`) and of the map $B(X) \to B(X')$ of Borel
+constructions (`circleBorel.baseSpaceMap`). -/
+@[reassoc]
+theorem universalChainsHomologyIso_hom_naturality :
+    HomologicalComplex.homologyMap
+        ((TauCeti.singularChains k).map (TopCat.ofHom (orbitProdMap E f hf))) n ≫
+        (universalChainsHomologyIso X' E n hE k).hom =
+      (universalChainsHomologyIso X E n hE k).hom ≫
+        HomologicalComplex.homologyMap
+          ((TauCeti.singularChains k).map (baseSpaceMap (ofSpaceHom (TopCat.ofHom f) hf))) n :=
+  universalHomologyIso_hom_naturality (ModuleCat.of k k) n hE f hf
+
+end Chains
 
 end circleBorel
 

@@ -1066,8 +1066,7 @@ theorem eventually_not_isAtStayingNode_add_smul (hdet : ∀ e, (Z e).det ≠ 0)
     ∀ᶠ t in 𝓝[≠] (0 : ℂ), ¬ C.IsAtStayingNode Z σ τ v (a + t • k) := by
   simp_rw [not_isAtStayingNode_iff]
   refine eventually_all.2 fun e ↦ ?_
-  have hne : Z e *ᵥ ![σ e, 1] ≠ 0 := fun h0 ↦
-    one_ne_zero (congrFun (Matrix.eq_zero_of_mulVec_eq_zero (hdet e) h0) 1)
+  have hne : Z e *ᵥ ![σ e, 1] ≠ 0 := Matrix.mulVec_vecCons_one_ne_zero (hdet e) _
   by_cases h0 : (Matrix.of ![Z e *ᵥ ![σ e, 1], a]).det = 0
   · -- Then `k` is independent of the moved flag point of `e`, which is nonzero.
     have h1 : (Matrix.of ![Z e *ᵥ ![σ e, 1], k]).det ≠ 0 := fun h1 ↦
