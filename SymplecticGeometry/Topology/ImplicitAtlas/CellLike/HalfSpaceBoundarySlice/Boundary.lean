@@ -247,7 +247,6 @@ theorem pullback_map_regStratumIioSliceNormalOrientationIso_hom_comp_eq
   refine whisker_eq _ ?_
   -- both sides are now the twist of a morphism of sheaves on `S`; compare those
   simp only [← Functor.map_comp]
-  erw [← Functor.map_comp, ← Functor.map_comp]
   congr 1
   -- what is left: the boundary isomorphism of `Y_J^t`, read back on its manifold boundary, moved
   -- around the identifications of iterated inverse images
