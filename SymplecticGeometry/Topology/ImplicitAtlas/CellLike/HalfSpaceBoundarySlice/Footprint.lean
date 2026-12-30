@@ -210,23 +210,13 @@ private theorem pullback_map_orientationSheafBoundaryIso_hom_comp_regStratumIic 
     (h : I ⊆ J) (t : S) (hf : halfSpaceFunctionalOrZero.{u}
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0) :
     letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
-    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
     (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
         ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((σ.isManifoldBoundaryPair_regStratumIic I
           t).boundaryHomeomorph hf).toContinuousMap)).map
           ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafBoundaryIso k).hom) ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
-        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((σ.isManifoldBoundaryPair_regStratumIic I
-          t).boundaryHomeomorph hf).toContinuousMap)).map
-          (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def
-            k))) ≫
-      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
-        (orientationSheafPullbackIsoOfFinrankEq k _
-          (modelWithCornersHalfSpaceOrSelf.{u}
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-          (finrank_ker_halfSpaceFunctionalOrZero_toNat
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)))
-          ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf)).hom =
+        ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryOrientationSheafPullbackIso k
+          hf).hom =
     (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
       ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
           (f := ofHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph
@@ -247,7 +237,7 @@ private theorem pullback_map_orientationSheafBoundaryIso_hom_comp_regStratumIic 
             (σ.isManifoldBoundaryPair_regStratumIic I t) hf)) ≫
         (orientationSheafBoundaryIso k (σ.regStratumIic I t) hf
           (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)).hom) := by
-  rw [← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp_assoc]
+  rw [← Functor.map_comp]
   exact congrArg _ (IsManifoldBoundaryPair.pullback_map_orientationSheafBoundaryIso_hom_comp k
     (σ.isManifoldBoundaryPair_regStratumIic I t) hf)
 
