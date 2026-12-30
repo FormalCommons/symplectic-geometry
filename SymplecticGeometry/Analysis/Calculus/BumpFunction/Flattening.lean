@@ -7,12 +7,11 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
 import SymplecticGeometry.Analysis.Calculus.BumpFunction.Radial
+import SymplecticGeometry.Analysis.Complex.RealDeriv
+import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.Indicator
 
 /-!
 # Flattening a map at a point by a radial cut-off
@@ -53,19 +52,27 @@ branches meeting in an annulus, and maps `v₁ v₂ : ℂ → E` with `v₁ 0 = 
 flattening `annulusFlatten χ v₁ v₂ τ ρ z` is `cutoffFlatten χ v₁ ρ z` plus
 `cutoffFlatten χ v₂ ρ (τ / z) - v₂ 0`. Exchanging the branches gives the same map
 (`annulusFlatten_div_swap`). It is `v₁ z` where `2 ρ ≤ ‖z‖` and `‖τ‖ ≤ ρ ‖z‖`
-(`annulusFlatten_eq_left`), `v₂ (τ / z)` on the mirror region (`annulusFlatten_eq_right`), and
-the constant `v₁ 0` where `‖z‖ ≤ ρ` and `‖τ‖ ≤ ρ ‖z‖` (`annulusFlatten_eq_of_norm_le`), a region
-with a nonzero point once `‖τ‖ ≤ ρ ^ 2` (`exists_ne_zero_norm_le_and_norm_le_mul`). It is `Cⁿ`
-where both branches are (`contDiffOn_annulusFlatten`). The term that the cut-offs add to its
-derivative splits into the terms of the two flattenings, the second composed with the derivative
-of `z ↦ τ / z` (`fderiv_annulusFlatten_sub_eq`, `Complex.hasFDerivAt_real_const_div`). This gives a
-pointwise bound (`norm_fderiv_annulusFlatten_sub_le`) and an `Lᵖ(μ)` bound for `p ≥ 1`
-(`eLpNorm_fderiv_annulusFlatten_sub_le`). In the second, the term of `v₂` carries the factor
-`4 ρ ^ 2 / ‖τ‖`, which bounds the norm `‖τ‖ / ‖z‖ ^ 2` of the derivative of `z ↦ τ / z` where
-`ρ ≤ ‖τ / z‖ ≤ 2 ρ`. For the cylindrical measure `‖z‖⁻² dz`, which `z ↦ τ / z` preserves, both
-annuli have measure `2 π log 2`, so the bound does not depend on `ρ` as long as `ρ ^ 2 / ‖τ‖`
-stays bounded. This is the map on the neck of a bubble node in the pregluing of [Pardon2016],
-§C.6.
+(`annulusFlatten_eq_left`), `v₂ (τ / z)` where `‖z‖ ≤ ρ` and `2 ρ ≤ ‖τ / z‖`
+(`annulusFlatten_eq_right`), and the constant `v₁ 0` where `‖z‖ ≤ ρ` and `‖τ‖ ≤ ρ ‖z‖`
+(`annulusFlatten_eq_of_norm_le`), a region with a nonzero point once `‖τ‖ ≤ ρ ^ 2`
+(`exists_ne_zero_norm_le_and_norm_le_mul`). It is `Cⁿ`, or differentiable, where both branches
+are (`contDiffOn_annulusFlatten`, `differentiableOn_annulusFlatten`), with the derivative given by
+the chain rule through `z ↦ τ / z` (`hasFDerivAt_annulusFlatten`; the derivative of `z ↦ τ / z`
+is `Complex.hasFDerivAt_real_const_div`). The term that the cut-offs add to its derivative splits
+into the terms of the two flattenings, the second composed with the derivative of `z ↦ τ / z`
+(`fderiv_annulusFlatten_sub_eq`), and is continuous (`continuousOn_fderiv_annulusFlatten_sub`).
+
+Pointwise, that term is at most `2 B M₁` on the annulus `ρ ≤ ‖z‖ ≤ 2 ρ` plus `2 B M₂` times the
+norm `‖τ‖ / ‖z‖ ^ 2` of the derivative of `z ↦ τ / z` on its preimage
+(`norm_fderiv_annulusFlatten_sub_le_indicator`). In the Euclidean norm the second part is at most
+`8 B M₂ ρ ^ 2 / ‖τ‖` (`norm_fderiv_annulusFlatten_sub_le`), a factor that is unbounded as
+`τ → 0` at fixed `ρ`. The cylindrical length `|dz| / ‖z‖` is invariant under `z ↦ τ / z`;
+measured in it, that is multiplied by `‖z‖`, the term is at most `4 ρ B M₁` plus `4 ρ B M₂` on
+the two annuli (`norm_mul_norm_fderiv_annulusFlatten_sub_le`), whatever `τ`. Both give
+`Lᵖ(μ)` bounds for `p ≥ 1` and every measure `μ`, by the measures of the two annuli
+(`eLpNorm_fderiv_annulusFlatten_sub_le`, `eLpNorm_norm_smul_fderiv_annulusFlatten_sub_le`); the
+second is the one that does not depend on `τ`. This is the map on the neck of a bubble node in the
+pregluing of [Pardon2016], §C.6.
 
 ## References
 
@@ -288,10 +295,8 @@ theorem eLpNorm_fderiv_cutoffFlatten_sub_le [MeasurableSpace V] [OpensMeasurable
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 (mem_ball_self hr))
   refine (eLpNorm_mono_ae hmeas hle).trans
-    ((eLpNorm_indicator_const_le (2 * B * M) p hA.nullMeasurableSet).trans ?_)
-  rw [Measure.restrict_apply hA, Real.eNorm_eq_ofReal_abs, abs_of_nonneg (by positivity)]
-  gcongr
-  exact inter_subset_left
+    ((eLpNorm_indicator_const_restrict_le hA _ p _).trans_eq ?_)
+  rw [Real.eNorm_eq_ofReal (by positivity)]
 
 /-! ### The two-sided flattening on a plumbed annulus -/
 
@@ -325,34 +330,37 @@ theorem annulusFlatten_div_swap (hτ : τ ≠ 0) (h0 : v₁ 0 = v₂ 0) (z : ℂ
   rw [div_div_cancel₀ hτ, h0]
   abel
 
+/-- The flattening of `v : ℂ → E` at scale `ρ`, read at `τ / z`, is the constant `v 0` where
+`‖τ‖ ≤ ρ ‖z‖`. -/
+theorem cutoffFlatten_div_eq_of_norm_le_mul {v : ℂ → E} {z : ℂ} (hρ : 0 < ρ)
+    (hχ0 : ∀ t ≤ 1, χ t = 0) (hτ : ‖τ‖ ≤ ρ * ‖z‖) : cutoffFlatten χ v ρ (τ / z) = v 0 :=
+  cutoffFlatten_eq_of_norm_le hχ0
+    (by rw [norm_div]; exact div_le_of_le_mul₀ (norm_nonneg _) hρ.le hτ)
+
 /-- The two-sided flattening agrees with `v₁` where `2 ρ ≤ ‖z‖` and `‖τ‖ ≤ ρ ‖z‖`. -/
 theorem annulusFlatten_eq_left (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0)
     (hχ1 : ∀ t, 2 ≤ t → χ t = 1) {z : ℂ} (hz : 2 * ρ ≤ ‖z‖) (hτ : ‖τ‖ ≤ ρ * ‖z‖) :
     annulusFlatten χ v₁ v₂ τ ρ z = v₁ z := by
-  have hτz : ‖τ / z‖ ≤ ρ := by
-    rw [norm_div]
-    exact div_le_of_le_mul₀ (norm_nonneg _) hρ.le hτ
   simp only [annulusFlatten_def]
   rw [cutoffFlatten_eq_of_two_mul_le_norm hρ hχ1 hz,
-    cutoffFlatten_eq_of_norm_le hχ0 hτz, sub_self, add_zero]
+    cutoffFlatten_div_eq_of_norm_le_mul hρ hχ0 hτ, sub_self, add_zero]
 
-/-- When `τ ≠ 0` and the two maps agree at `0`, the two-sided flattening agrees with `v₂ (τ / z)`
-where `2 ρ ≤ ‖τ / z‖` and `‖τ‖ ≤ ρ ‖τ / z‖`. -/
-theorem annulusFlatten_eq_right (hτ0 : τ ≠ 0) (h0 : v₁ 0 = v₂ 0) (hρ : 0 < ρ)
-    (hχ0 : ∀ t ≤ 1, χ t = 0) (hχ1 : ∀ t, 2 ≤ t → χ t = 1) {z : ℂ} (hz : 2 * ρ ≤ ‖τ / z‖)
-    (hτ : ‖τ‖ ≤ ρ * ‖τ / z‖) :
+/-- When the two maps agree at `0`, the two-sided flattening agrees with `v₂ (τ / z)` where
+`‖z‖ ≤ ρ` and `2 ρ ≤ ‖τ / z‖`. For `τ ≠ 0` this is the region of `annulusFlatten_eq_left` read in
+the coordinate `τ / z`. -/
+theorem annulusFlatten_eq_right (h0 : v₁ 0 = v₂ 0) (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0)
+    (hχ1 : ∀ t, 2 ≤ t → χ t = 1) {z : ℂ} (hz : ‖z‖ ≤ ρ) (hτz : 2 * ρ ≤ ‖τ / z‖) :
     annulusFlatten χ v₁ v₂ τ ρ z = v₂ (τ / z) := by
-  rw [← annulusFlatten_div_swap hτ0 h0, annulusFlatten_eq_left hρ hχ0 hχ1 hz hτ]
+  simp only [annulusFlatten_def]
+  rw [cutoffFlatten_eq_of_norm_le hχ0 hz, cutoffFlatten_eq_of_two_mul_le_norm hρ hχ1 hτz, h0,
+    add_sub_cancel]
 
 /-- The two-sided flattening is the constant `v₁ 0` where `‖z‖ ≤ ρ` and `‖τ‖ ≤ ρ ‖z‖`. -/
 theorem annulusFlatten_eq_of_norm_le (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0) {z : ℂ}
     (hz : ‖z‖ ≤ ρ) (hτ : ‖τ‖ ≤ ρ * ‖z‖) :
     annulusFlatten χ v₁ v₂ τ ρ z = v₁ 0 := by
-  have hτz : ‖τ / z‖ ≤ ρ := by
-    rw [norm_div]
-    exact div_le_of_le_mul₀ (norm_nonneg _) hρ.le hτ
   simp only [annulusFlatten_def]
-  rw [cutoffFlatten_eq_of_norm_le hχ0 hz, cutoffFlatten_eq_of_norm_le hχ0 hτz,
+  rw [cutoffFlatten_eq_of_norm_le hχ0 hz, cutoffFlatten_div_eq_of_norm_le_mul hρ hχ0 hτ,
     sub_self, add_zero]
 
 /-- When `‖τ‖ ≤ ρ ^ 2`, the region `‖z‖ ≤ ρ`, `‖τ‖ ≤ ρ ‖z‖` on which the two-sided flattening is
@@ -377,12 +385,32 @@ theorem contDiffOn_annulusFlatten {n : WithTop ℕ∞} {U : Set ℂ} (hχ0 : ∀
   exact (contDiffOn_cutoffFlatten hχ0 hχ hv₁).add
     (((contDiffOn_cutoffFlatten hχ0 hχ hv₂).comp hι (mapsTo_image _ _)).sub contDiffOn_const)
 
-/-- The real derivative of `z ↦ τ / z` on `ℂ` at `z ≠ 0` is multiplication by `-(τ / z ^ 2)`. -/
-theorem _root_.Complex.hasFDerivAt_real_const_div {z : ℂ} (τ : ℂ) (hz : z ≠ 0) :
-    HasFDerivAt (fun y : ℂ ↦ τ / y) (-(τ / z ^ 2) • (1 : ℂ →L[ℝ] ℂ)) z := by
-  have h : HasDerivAt (fun y : ℂ ↦ τ / y) (-(τ / z ^ 2)) z := by
-    simpa [div_eq_mul_inv] using (hasDerivAt_inv hz).const_mul τ
-  exact h.complexToReal_fderiv
+/-- At a nonzero point `z` where the flattening of `v₁` is differentiable at `z` and that of `v₂`
+at `τ / z`, the derivative of the two-sided flattening is the derivative of the first plus that
+of the second composed with multiplication by `-(τ / z ^ 2)`, the derivative of `z ↦ τ / z`. -/
+theorem hasFDerivAt_annulusFlatten {z : ℂ} (hz0 : z ≠ 0)
+    (d₁ : DifferentiableAt ℝ (cutoffFlatten χ v₁ ρ) z)
+    (d₂ : DifferentiableAt ℝ (cutoffFlatten χ v₂ ρ) (τ / z)) :
+    HasFDerivAt (annulusFlatten χ v₁ v₂ τ ρ)
+      (fderiv ℝ (cutoffFlatten χ v₁ ρ) z +
+        (fderiv ℝ (cutoffFlatten χ v₂ ρ) (τ / z)).comp (-(τ / z ^ 2) • (1 : ℂ →L[ℝ] ℂ))) z := by
+  rw [annulusFlatten_def]
+  exact d₁.hasFDerivAt.add
+    ((d₂.hasFDerivAt.comp z (Complex.hasFDerivAt_real_const_div τ hz0)).sub_const _)
+
+/-- The two-sided flattening is differentiable on every set `U` of nonzero points on which `v₁` is
+differentiable and whose image under `z ↦ τ / z` is a set on which `v₂` is differentiable, when
+`χ` is `C¹` and vanishes on `(-∞, 1]`. -/
+theorem differentiableOn_annulusFlatten {U : Set ℂ} (hχ0 : ∀ t ≤ 1, χ t = 0)
+    (hχ : ContDiff ℝ 1 χ) (hU : ∀ z ∈ U, z ≠ 0) (hv₁ : DifferentiableOn ℝ v₁ U)
+    (hv₂ : DifferentiableOn ℝ v₂ ((fun z ↦ τ / z) '' U)) :
+    DifferentiableOn ℝ (annulusFlatten χ v₁ v₂ τ ρ) U := by
+  have hι : DifferentiableOn ℝ (fun z : ℂ ↦ τ / z) U := fun z hz ↦
+    (Complex.hasFDerivAt_real_const_div τ (hU z hz)).differentiableAt.differentiableWithinAt
+  rw [annulusFlatten_def]
+  exact (differentiableOn_cutoffFlatten hχ0 hχ hv₁).add
+    (((differentiableOn_cutoffFlatten hχ0 hχ hv₂).comp hι (mapsTo_image _ _)).sub
+      (differentiableOn_const _))
 
 /-- At a nonzero point where both flattenings are differentiable, the term that the cut-offs add
 to the derivative of the two-sided flattening is the term of the flattening of `v₁` at `z` plus
@@ -395,22 +423,62 @@ theorem fderiv_annulusFlatten_sub_eq {z : ℂ} (hz0 : z ≠ 0)
       (fderiv ℝ (cutoffFlatten χ v₁ ρ) z - χ (‖z‖ / ρ) • fderiv ℝ v₁ z) +
         (fderiv ℝ (cutoffFlatten χ v₂ ρ) (τ / z) - χ (‖τ / z‖ / ρ) • fderiv ℝ v₂ (τ / z)).comp
           (fderiv ℝ (fun y : ℂ ↦ τ / y) z) := by
-  have hι := Complex.hasFDerivAt_real_const_div τ hz0
-  have hF : HasFDerivAt (annulusFlatten χ v₁ v₂ τ ρ)
-      (fderiv ℝ (cutoffFlatten χ v₁ ρ) z +
-        (fderiv ℝ (cutoffFlatten χ v₂ ρ) (τ / z)).comp (fderiv ℝ (fun y : ℂ ↦ τ / y) z)) z := by
-    rw [annulusFlatten_def, hι.fderiv]
-    exact d₁.hasFDerivAt.add ((d₂.hasFDerivAt.comp z hι).sub_const _)
-  rw [hF.fderiv, ContinuousLinearMap.sub_comp, ContinuousLinearMap.smul_comp]
+  rw [(hasFDerivAt_annulusFlatten hz0 d₁ d₂).fderiv,
+    ← (Complex.hasFDerivAt_real_const_div τ hz0).fderiv, ContinuousLinearMap.sub_comp,
+    ContinuousLinearMap.smul_comp]
   abel
 
-/-- Let `U` be a set of nonzero points of `ball 0 r₁` that `z ↦ τ / z` maps into `ball 0 r₂`,
-where `v₁` is differentiable on `ball 0 r₁` with `‖fderiv ℝ v₁‖ ≤ M₁` and `v₂` on `ball 0 r₂` with
-`‖fderiv ℝ v₂‖ ≤ M₂`, and let `χ` be a `C¹` cut-off with `|χ'| ≤ B`. At `z ∈ U`, the term that the
-cut-offs add to the derivative of the two-sided flattening has norm at most `2 B M₁` if
-`ρ ≤ ‖z‖ ≤ 2 ρ`, plus `8 B M₂ ρ ^ 2 / ‖τ‖` if `ρ ≤ ‖τ / z‖ ≤ 2 ρ`, and the parts vanish off these
-annuli: the second part is the term of `v₂`, of norm at most `2 B M₂`, composed with the
-derivative of `z ↦ τ / z`, of norm `‖τ‖ / ‖z‖ ^ 2 ≤ 4 ρ ^ 2 / ‖τ‖` there. -/
+/-- Let `U` be a set of nonzero points of an open set `s₁` on which `v₁` is differentiable, that
+`z ↦ τ / z` maps into an open set `s₂` on which `v₂` is differentiable, and let `χ` be a `C¹`
+cut-off vanishing on `(-∞, 1]`. Then the term that the cut-offs add to the derivative of the
+two-sided flattening is continuous on `U`. -/
+theorem continuousOn_fderiv_annulusFlatten_sub {s₁ s₂ U : Set ℂ} (hs₁ : IsOpen s₁)
+    (hs₂ : IsOpen s₂) (hχ0 : ∀ t ≤ 1, χ t = 0) (hχ : ContDiff ℝ 1 χ)
+    (hv₁ : DifferentiableOn ℝ v₁ s₁) (hv₂ : DifferentiableOn ℝ v₂ s₂) (hU0 : ∀ z ∈ U, z ≠ 0)
+    (hU₁ : U ⊆ s₁) (hU₂ : MapsTo (fun z : ℂ ↦ τ / z) U s₂) :
+    ContinuousOn (fun z ↦ fderiv ℝ (annulusFlatten χ v₁ v₂ τ ρ) z -
+        χ (‖z‖ / ρ) • fderiv ℝ v₁ z -
+          χ (‖τ / z‖ / ρ) • (fderiv ℝ v₂ (τ / z)).comp (fderiv ℝ (fun y : ℂ ↦ τ / y) z)) U := by
+  have hι : ContinuousOn (fun z : ℂ ↦ τ / z) U := continuousOn_const.div continuousOn_id hU0
+  have hcont := ((continuousOn_fderiv_cutoffFlatten_sub (ρ := ρ) hs₁ hχ0 hχ hv₁).mono hU₁).add
+    (((continuousOn_fderiv_cutoffFlatten_sub (ρ := ρ) hs₂ hχ0 hχ hv₂).comp hι hU₂).clm_comp
+      ((Complex.continuousOn_fderiv_real_const_div τ).mono fun z hz ↦ hU0 z hz))
+  refine hcont.congr fun z hz ↦ fderiv_annulusFlatten_sub_eq (hU0 z hz) ?_ ?_
+  · exact (differentiableOn_cutoffFlatten hχ0 hχ hv₁).differentiableAt (hs₁.mem_nhds (hU₁ hz))
+  · exact (differentiableOn_cutoffFlatten hχ0 hχ hv₂).differentiableAt (hs₂.mem_nhds (hU₂ hz))
+
+/-- Let `v₁` be differentiable on `ball 0 r₁` with `‖fderiv ℝ v₁‖ ≤ M₁` and `v₂` on `ball 0 r₂`
+with `‖fderiv ℝ v₂‖ ≤ M₂`, let `χ` be a `C¹` cut-off with `|χ'| ≤ B`, and let `z ≠ 0` lie in
+`ball 0 r₁` with `τ / z ∈ ball 0 r₂`. The term that the cut-offs add to the derivative of the
+two-sided flattening at `z` has norm at most `2 B M₁` if `ρ ≤ ‖z‖ ≤ 2 ρ` (and `0` otherwise), plus
+`2 B M₂ · ‖τ‖ / ‖z‖ ^ 2` if `ρ ≤ ‖τ / z‖ ≤ 2 ρ` (and `0` otherwise); `‖τ‖ / ‖z‖ ^ 2` is the norm of
+the derivative of `z ↦ τ / z`. -/
+theorem norm_fderiv_annulusFlatten_sub_le_indicator {r₁ r₂ B M₁ M₂ : ℝ} (hρ : 0 < ρ)
+    (hχ0 : ∀ t ≤ 1, χ t = 0) (hχ1 : ∀ t, 2 ≤ t → χ t = 1) (hχ : ContDiff ℝ 1 χ)
+    (hB : ∀ t, |deriv χ t| ≤ B)
+    (hv₁ : DifferentiableOn ℝ v₁ (ball 0 r₁)) (hM₁ : ∀ y ∈ ball (0 : ℂ) r₁, ‖fderiv ℝ v₁ y‖ ≤ M₁)
+    (hv₂ : DifferentiableOn ℝ v₂ (ball 0 r₂)) (hM₂ : ∀ y ∈ ball (0 : ℂ) r₂, ‖fderiv ℝ v₂ y‖ ≤ M₂)
+    {z : ℂ} (hz0 : z ≠ 0) (hz₁ : z ∈ ball 0 r₁) (hz₂ : τ / z ∈ ball 0 r₂) :
+    ‖fderiv ℝ (annulusFlatten χ v₁ v₂ τ ρ) z - χ (‖z‖ / ρ) • fderiv ℝ v₁ z -
+        χ (‖τ / z‖ / ρ) • (fderiv ℝ v₂ (τ / z)).comp (fderiv ℝ (fun y : ℂ ↦ τ / y) z)‖ ≤
+      (closedBall 0 (2 * ρ) \ ball 0 ρ).indicator (fun _ ↦ 2 * B * M₁) z +
+        (closedBall 0 (2 * ρ) \ ball 0 ρ).indicator (fun _ ↦ 2 * B * M₂) (τ / z) *
+          (‖τ‖ / ‖z‖ ^ 2) := by
+  rw [fderiv_annulusFlatten_sub_eq hz0
+    ((differentiableOn_cutoffFlatten hχ0 hχ hv₁).differentiableAt (isOpen_ball.mem_nhds hz₁))
+    ((differentiableOn_cutoffFlatten hχ0 hχ hv₂).differentiableAt (isOpen_ball.mem_nhds hz₂)),
+    ← Complex.norm_fderiv_real_const_div τ hz0]
+  exact (norm_add_le _ _).trans (add_le_add
+    (norm_fderiv_cutoffFlatten_sub_le_indicator hρ hχ0 hχ1 hχ hB hv₁ hM₁ hz₁)
+    ((ContinuousLinearMap.opNorm_comp_le _ _).trans (mul_le_mul_of_nonneg_right
+      (norm_fderiv_cutoffFlatten_sub_le_indicator hρ hχ0 hχ1 hχ hB hv₂ hM₂ hz₂)
+      (norm_nonneg _))))
+
+/-- Under the hypotheses of `norm_fderiv_annulusFlatten_sub_le_indicator` and `τ ≠ 0`, the term
+that the cut-offs add to the derivative of the two-sided flattening at `z` has Euclidean norm at
+most `2 B M₁` if `ρ ≤ ‖z‖ ≤ 2 ρ`, plus `8 B M₂ ρ ^ 2 / ‖τ‖` if `ρ ≤ ‖τ / z‖ ≤ 2 ρ`, each part being
+`0` off its annulus. The factor `4 ρ ^ 2 / ‖τ‖` bounds the norm `‖τ‖ / ‖z‖ ^ 2` of the derivative
+of `z ↦ τ / z` on the second annulus; it is not bounded as `τ → 0`. -/
 theorem norm_fderiv_annulusFlatten_sub_le {r₁ r₂ B M₁ M₂ : ℝ} (hτ0 : τ ≠ 0) (hρ : 0 < ρ)
     (hχ0 : ∀ t ≤ 1, χ t = 0) (hχ1 : ∀ t, 2 ≤ t → χ t = 1) (hχ : ContDiff ℝ 1 χ)
     (hB : ∀ t, |deriv χ t| ≤ B)
@@ -425,21 +493,8 @@ theorem norm_fderiv_annulusFlatten_sub_le {r₁ r₂ B M₁ M₂ : ℝ} (hτ0 : 
   set A : Set ℂ := closedBall 0 (2 * ρ) \ ball 0 ρ
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   have hM₂0 : 0 ≤ M₂ := (norm_nonneg _).trans (hM₂ _ hz₂)
-  have d₁ : DifferentiableAt ℝ (cutoffFlatten χ v₁ ρ) z :=
-    (differentiableOn_cutoffFlatten hχ0 hχ hv₁).differentiableAt (isOpen_ball.mem_nhds hz₁)
-  have d₂ : DifferentiableAt ℝ (cutoffFlatten χ v₂ ρ) (τ / z) :=
-    (differentiableOn_cutoffFlatten hχ0 hχ hv₂).differentiableAt (isOpen_ball.mem_nhds hz₂)
-  have hιn : ‖fderiv ℝ (fun y : ℂ ↦ τ / y) z‖ = ‖τ‖ / ‖z‖ ^ 2 := by
-    rw [(Complex.hasFDerivAt_real_const_div τ hz0).fderiv, norm_smul, norm_one, mul_one,
-      norm_neg, norm_div, norm_pow]
-  rw [fderiv_annulusFlatten_sub_eq hz0 d₁ d₂]
-  refine (norm_add_le _ _).trans (add_le_add
-    (norm_fderiv_cutoffFlatten_sub_le_indicator hρ hχ0 hχ1 hχ hB hv₁ hM₁ hz₁)
-    ((ContinuousLinearMap.opNorm_comp_le _ _).trans ?_))
-  rw [hιn]
-  refine (mul_le_mul_of_nonneg_right
-    (norm_fderiv_cutoffFlatten_sub_le_indicator hρ hχ0 hχ1 hχ hB hv₂ hM₂ hz₂)
-    (by positivity)).trans ?_
+  refine (norm_fderiv_annulusFlatten_sub_le_indicator hρ hχ0 hχ1 hχ hB hv₁ hM₁ hv₂ hM₂ hz0 hz₁
+    hz₂).trans (add_le_add le_rfl ?_)
   by_cases hzA : τ / z ∈ A
   · rw [indicator_of_mem hzA, indicator_of_mem (show z ∈ (fun y ↦ τ / y) ⁻¹' A from hzA)]
     have hτ : 0 < ‖τ‖ := norm_pos_iff.2 hτ0
@@ -454,13 +509,53 @@ theorem norm_fderiv_annulusFlatten_sub_le {r₁ r₂ B M₁ M₂ : ℝ} (hτ0 : 
   · rw [indicator_of_notMem hzA, zero_mul]
     exact indicator_nonneg (fun _ _ ↦ by positivity) _
 
+/-- Under the hypotheses of `norm_fderiv_annulusFlatten_sub_le_indicator`, the term that the
+cut-offs add to the derivative of the two-sided flattening at `z`, measured in the cylindrical
+metric `|dz| / ‖z‖`, that is multiplied by `‖z‖`, has norm at most `4 ρ B M₁` if
+`ρ ≤ ‖z‖ ≤ 2 ρ`, plus `4 ρ B M₂` if `ρ ≤ ‖τ / z‖ ≤ 2 ρ`, each part being `0` off its annulus. This
+bound does not depend on `τ`. -/
+theorem norm_mul_norm_fderiv_annulusFlatten_sub_le {r₁ r₂ B M₁ M₂ : ℝ} (hρ : 0 < ρ)
+    (hχ0 : ∀ t ≤ 1, χ t = 0) (hχ1 : ∀ t, 2 ≤ t → χ t = 1) (hχ : ContDiff ℝ 1 χ)
+    (hB : ∀ t, |deriv χ t| ≤ B)
+    (hv₁ : DifferentiableOn ℝ v₁ (ball 0 r₁)) (hM₁ : ∀ y ∈ ball (0 : ℂ) r₁, ‖fderiv ℝ v₁ y‖ ≤ M₁)
+    (hv₂ : DifferentiableOn ℝ v₂ (ball 0 r₂)) (hM₂ : ∀ y ∈ ball (0 : ℂ) r₂, ‖fderiv ℝ v₂ y‖ ≤ M₂)
+    {z : ℂ} (hz0 : z ≠ 0) (hz₁ : z ∈ ball 0 r₁) (hz₂ : τ / z ∈ ball 0 r₂) :
+    ‖z‖ * ‖fderiv ℝ (annulusFlatten χ v₁ v₂ τ ρ) z - χ (‖z‖ / ρ) • fderiv ℝ v₁ z -
+        χ (‖τ / z‖ / ρ) • (fderiv ℝ v₂ (τ / z)).comp (fderiv ℝ (fun y : ℂ ↦ τ / y) z)‖ ≤
+      (closedBall 0 (2 * ρ) \ ball 0 ρ).indicator (fun _ ↦ 4 * ρ * B * M₁) z +
+        ((fun y : ℂ ↦ τ / y) ⁻¹' (closedBall 0 (2 * ρ) \ ball 0 ρ)).indicator
+          (fun _ ↦ 4 * ρ * B * M₂) z := by
+  set A : Set ℂ := closedBall 0 (2 * ρ) \ ball 0 ρ
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hM₁0 : 0 ≤ M₁ := (norm_nonneg _).trans (hM₁ _ hz₁)
+  have hM₂0 : 0 ≤ M₂ := (norm_nonneg _).trans (hM₂ _ hz₂)
+  have hz : 0 < ‖z‖ := norm_pos_iff.2 hz0
+  refine (mul_le_mul_of_nonneg_left (norm_fderiv_annulusFlatten_sub_le_indicator hρ hχ0 hχ1 hχ hB
+    hv₁ hM₁ hv₂ hM₂ hz0 hz₁ hz₂) hz.le).trans ?_
+  rw [mul_add]
+  refine add_le_add ?_ ?_
+  · by_cases hzA : z ∈ A
+    · rw [indicator_of_mem hzA, indicator_of_mem hzA]
+      have h2 : ‖z‖ ≤ 2 * ρ := by simpa [A] using hzA.1
+      calc ‖z‖ * (2 * B * M₁) ≤ 2 * ρ * (2 * B * M₁) := by gcongr
+        _ = 4 * ρ * B * M₁ := by ring
+    · rw [indicator_of_notMem hzA, indicator_of_notMem hzA, mul_zero]
+  · by_cases hzA : τ / z ∈ A
+    · rw [indicator_of_mem hzA, indicator_of_mem (show z ∈ (fun y ↦ τ / y) ⁻¹' A from hzA)]
+      have h2 : ‖τ‖ / ‖z‖ ≤ 2 * ρ := by simpa [A, norm_div] using hzA.1
+      calc ‖z‖ * (2 * B * M₂ * (‖τ‖ / ‖z‖ ^ 2)) = 2 * B * M₂ * (‖τ‖ / ‖z‖) := by
+            field_simp
+        _ ≤ 2 * B * M₂ * (2 * ρ) := by gcongr
+        _ = 4 * ρ * B * M₂ := by ring
+    · rw [indicator_of_notMem hzA, zero_mul, mul_zero]
+      exact indicator_nonneg (fun _ _ ↦ by positivity) _
+
 /-- For every exponent `p ≥ 1` and every measure `μ`, the `Lᵖ(μ)` norm over `U` of the term that
-the cut-offs add to the derivative of the two-sided flattening, under the hypotheses of
-`norm_fderiv_annulusFlatten_sub_le`, is at most `2 B M₁` times the `1 / p`-th power of the
-measure of the closed annulus `ρ ≤ ‖z‖ ≤ 2 ρ`, plus `8 B M₂ ρ ^ 2 / ‖τ‖` times that of its preimage
-under `z ↦ τ / z`. For the cylindrical measure `‖z‖⁻² dz`, which `z ↦ τ / z` preserves, both
-measures are `2 π log 2`; then the bound does not depend on `ρ` once `ρ ^ 2` is a bounded multiple
-of `‖τ‖`. -/
+the cut-offs add to the derivative of the two-sided flattening, in the Euclidean norm and under
+the hypotheses of `norm_fderiv_annulusFlatten_sub_le`, is at most `2 B M₁` times the `1 / p`-th
+power of the measure of the closed annulus `ρ ≤ ‖z‖ ≤ 2 ρ`, plus `8 B M₂ ρ ^ 2 / ‖τ‖` times that
+of its preimage under `z ↦ τ / z`. The second factor is not bounded as `τ → 0` at fixed `ρ`; see
+`eLpNorm_norm_smul_fderiv_annulusFlatten_sub_le` for a bound that does not depend on `τ`. -/
 theorem eLpNorm_fderiv_annulusFlatten_sub_le {r₁ r₂ B M₁ M₂ : ℝ} {U : Set ℂ} (hτ0 : τ ≠ 0)
     (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0) (hχ1 : ∀ t, 2 ≤ t → χ t = 1) (hχ : ContDiff ℝ 1 χ)
     (hB : ∀ t, |deriv χ t| ≤ B)
@@ -475,50 +570,56 @@ theorem eLpNorm_fderiv_annulusFlatten_sub_le {r₁ r₂ B M₁ M₂ : ℝ} {U : 
       ENNReal.ofReal (2 * B * M₁) * μ (closedBall 0 (2 * ρ) \ ball 0 ρ) ^ (1 / p.toReal) +
         ENNReal.ofReal (8 * B * M₂ * ρ ^ 2 / ‖τ‖) *
           μ ((fun z : ℂ ↦ τ / z) ⁻¹' (closedBall 0 (2 * ρ) \ ball 0 ρ)) ^ (1 / p.toReal) := by
-  set A : Set ℂ := closedBall 0 (2 * ρ) \ ball 0 ρ
   rcases U.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
   · simp
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   have hM₁0 : 0 ≤ M₁ := (norm_nonneg _).trans (hM₁ _ (hU₁ hz₀))
   have hM₂0 : 0 ≤ M₂ := (norm_nonneg _).trans (hM₂ _ (hU₂ hz₀))
-  have hA : MeasurableSet A := measurableSet_closedBall.diff measurableSet_ball
-  have hA₂ : MeasurableSet ((fun z : ℂ ↦ τ / z) ⁻¹' A) :=
-    (by fun_prop : Measurable fun z : ℂ ↦ τ / z) hA
-  have hι : ContinuousOn (fun z : ℂ ↦ τ / z) U := continuousOn_const.div continuousOn_id hU0
-  have hDι : ContinuousOn (fun z ↦ fderiv ℝ (fun y : ℂ ↦ τ / y) z) U :=
-    ((continuousOn_const.div (continuousOn_id.pow 2) fun z hz ↦
-      pow_ne_zero 2 (hU0 z hz)).neg.smul continuousOn_const).congr fun z hz ↦
-        (Complex.hasFDerivAt_real_const_div τ (hU0 z hz)).fderiv
-  have hcont : ContinuousOn (fun z ↦
-      (fderiv ℝ (cutoffFlatten χ v₁ ρ) z - χ (‖z‖ / ρ) • fderiv ℝ v₁ z) +
-        (fderiv ℝ (cutoffFlatten χ v₂ ρ) (τ / z) - χ (‖τ / z‖ / ρ) • fderiv ℝ v₂ (τ / z)).comp
-          (fderiv ℝ (fun y : ℂ ↦ τ / y) z)) U :=
-    ((continuousOn_fderiv_cutoffFlatten_sub isOpen_ball hχ0 hχ hv₁).mono hU₁).add
-      (((continuousOn_fderiv_cutoffFlatten_sub isOpen_ball hχ0 hχ hv₂).comp hι hU₂).clm_comp hDι)
-  have hT : AEStronglyMeasurable (fun z ↦ fderiv ℝ (annulusFlatten χ v₁ v₂ τ ρ) z -
-      χ (‖z‖ / ρ) • fderiv ℝ v₁ z -
-        χ (‖τ / z‖ / ρ) • (fderiv ℝ v₂ (τ / z)).comp (fderiv ℝ (fun y : ℂ ↦ τ / y) z))
-      (μ.restrict U) := by
-    refine (hcont.aestronglyMeasurable hU).congr (ae_restrict_of_forall_mem hU fun z hz ↦ ?_)
-    exact (fderiv_annulusFlatten_sub_eq (hU0 z hz)
-      ((differentiableOn_cutoffFlatten hχ0 hχ hv₁).differentiableAt (isOpen_ball.mem_nhds (hU₁ hz)))
-      ((differentiableOn_cutoffFlatten hχ0 hχ hv₂).differentiableAt
-        (isOpen_ball.mem_nhds (hU₂ hz)))).symm
-  refine (eLpNorm_mono_ae hT (g := A.indicator (fun _ ↦ 2 * B * M₁) +
-    ((fun y : ℂ ↦ τ / y) ⁻¹' A).indicator (fun _ ↦ 8 * B * M₂ * ρ ^ 2 / ‖τ‖)) ?_).trans
-    ((eLpNorm_add_le hp).trans (add_le_add ?_ ?_))
-  · refine ae_restrict_of_forall_mem hU fun z hz ↦ ?_
-    rw [Real.norm_eq_abs, Pi.add_apply]
-    exact (norm_fderiv_annulusFlatten_sub_le hτ0 hρ hχ0 hχ1 hχ hB hv₁ hM₁ hv₂ hM₂ (hU0 z hz)
-      (hU₁ hz) (hU₂ hz)).trans (le_abs_self _)
-  · refine (eLpNorm_indicator_const_le _ p hA.nullMeasurableSet).trans ?_
-    rw [Measure.restrict_apply hA, Real.eNorm_eq_ofReal_abs, abs_of_nonneg (by positivity)]
-    gcongr
-    exact inter_subset_left
-  · refine (eLpNorm_indicator_const_le _ p hA₂.nullMeasurableSet).trans ?_
-    rw [Measure.restrict_apply hA₂, Real.eNorm_eq_ofReal_abs, abs_of_nonneg (by positivity)]
-    gcongr
-    exact inter_subset_left
+  have hA : MeasurableSet (closedBall (0 : ℂ) (2 * ρ) \ ball 0 ρ) :=
+    measurableSet_closedBall.diff measurableSet_ball
+  exact eLpNorm_restrict_le_of_norm_le_indicator_add
+    ((continuousOn_fderiv_annulusFlatten_sub isOpen_ball isOpen_ball hχ0 hχ hv₁ hv₂ hU0 hU₁
+      hU₂).aestronglyMeasurable hU) hA ((by fun_prop : Measurable fun z : ℂ ↦ τ / z) hA)
+    (by positivity) (by positivity) hp (ae_restrict_of_forall_mem hU fun z hz ↦
+      norm_fderiv_annulusFlatten_sub_le hτ0 hρ hχ0 hχ1 hχ hB hv₁ hM₁ hv₂ hM₂ (hU0 z hz) (hU₁ hz)
+        (hU₂ hz))
+
+/-- For every exponent `p ≥ 1` and every measure `μ`, the `Lᵖ(μ)` norm over `U` of the term that
+the cut-offs add to the derivative of the two-sided flattening, measured in the cylindrical metric
+`|dz| / ‖z‖` (that is, multiplied by `‖z‖`) and under the hypotheses of
+`eLpNorm_fderiv_annulusFlatten_sub_le` other than `τ ≠ 0`, is at most `4 ρ B M₁` times the
+`1 / p`-th power of the measure of the closed annulus `ρ ≤ ‖z‖ ≤ 2 ρ`, plus `4 ρ B M₂` times that
+of its preimage under `z ↦ τ / z`. The factors do not depend on `τ`. -/
+theorem eLpNorm_norm_smul_fderiv_annulusFlatten_sub_le {r₁ r₂ B M₁ M₂ : ℝ} {U : Set ℂ}
+    (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0) (hχ1 : ∀ t, 2 ≤ t → χ t = 1) (hχ : ContDiff ℝ 1 χ)
+    (hB : ∀ t, |deriv χ t| ≤ B)
+    (hv₁ : DifferentiableOn ℝ v₁ (ball 0 r₁)) (hM₁ : ∀ y ∈ ball (0 : ℂ) r₁, ‖fderiv ℝ v₁ y‖ ≤ M₁)
+    (hv₂ : DifferentiableOn ℝ v₂ (ball 0 r₂)) (hM₂ : ∀ y ∈ ball (0 : ℂ) r₂, ‖fderiv ℝ v₂ y‖ ≤ M₂)
+    (hU : MeasurableSet U) (hU0 : ∀ z ∈ U, z ≠ 0) (hU₁ : U ⊆ ball 0 r₁)
+    (hU₂ : MapsTo (fun z : ℂ ↦ τ / z) U (ball 0 r₂)) {p : ENNReal} (hp : 1 ≤ p)
+    (μ : Measure ℂ) :
+    eLpNorm (fun z ↦ ‖z‖ • (fderiv ℝ (annulusFlatten χ v₁ v₂ τ ρ) z -
+        χ (‖z‖ / ρ) • fderiv ℝ v₁ z -
+          χ (‖τ / z‖ / ρ) • (fderiv ℝ v₂ (τ / z)).comp (fderiv ℝ (fun y : ℂ ↦ τ / y) z))) p
+        (μ.restrict U) ≤
+      ENNReal.ofReal (4 * ρ * B * M₁) * μ (closedBall 0 (2 * ρ) \ ball 0 ρ) ^ (1 / p.toReal) +
+        ENNReal.ofReal (4 * ρ * B * M₂) *
+          μ ((fun z : ℂ ↦ τ / z) ⁻¹' (closedBall 0 (2 * ρ) \ ball 0 ρ)) ^ (1 / p.toReal) := by
+  rcases U.eq_empty_or_nonempty with rfl | ⟨z₀, hz₀⟩
+  · simp
+  have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
+  have hM₁0 : 0 ≤ M₁ := (norm_nonneg _).trans (hM₁ _ (hU₁ hz₀))
+  have hM₂0 : 0 ≤ M₂ := (norm_nonneg _).trans (hM₂ _ (hU₂ hz₀))
+  have hA : MeasurableSet (closedBall (0 : ℂ) (2 * ρ) \ ball 0 ρ) :=
+    measurableSet_closedBall.diff measurableSet_ball
+  exact eLpNorm_restrict_le_of_norm_le_indicator_add
+    ((continuous_norm.continuousOn.smul (continuousOn_fderiv_annulusFlatten_sub isOpen_ball
+      isOpen_ball hχ0 hχ hv₁ hv₂ hU0 hU₁ hU₂)).aestronglyMeasurable hU) hA
+    ((by fun_prop : Measurable fun z : ℂ ↦ τ / z) hA) (by positivity) (by positivity) hp
+    (ae_restrict_of_forall_mem hU fun z hz ↦ by
+      rw [norm_smul, norm_norm]
+      exact norm_mul_norm_fderiv_annulusFlatten_sub_le hρ hχ0 hχ1 hχ hB hv₁ hM₁ hv₂ hM₂
+        (hU0 z hz) (hU₁ hz) (hU₂ hz))
 
 end Annulus
 
