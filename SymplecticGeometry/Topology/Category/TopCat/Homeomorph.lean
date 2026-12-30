@@ -39,6 +39,7 @@ namespace TopCat
 
 /-- For homeomorphisms `f : X ≃ₜ Y` and `g : Y ≃ₜ Z`, the morphism of `TopCat.isoOfHomeo f`
 followed by that of `TopCat.isoOfHomeo g` is the morphism of `TopCat.isoOfHomeo (f.trans g)`. -/
+@[reassoc]
 theorem isoOfHomeo_hom_comp_isoOfHomeo_hom {X Y Z : Type u} [TopologicalSpace X]
     [TopologicalSpace Y] [TopologicalSpace Z] (f : X ≃ₜ Y) (g : Y ≃ₜ Z) :
     (isoOfHomeo (X := of X) (Y := of Y) f).hom ≫ (isoOfHomeo (X := of Y) (Y := of Z) g).hom =
