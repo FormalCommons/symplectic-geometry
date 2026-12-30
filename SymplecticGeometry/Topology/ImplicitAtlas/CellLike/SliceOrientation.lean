@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Self
-import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
+import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
 
 /-!
 # The closed strata of the regular loci along the footprint maps
