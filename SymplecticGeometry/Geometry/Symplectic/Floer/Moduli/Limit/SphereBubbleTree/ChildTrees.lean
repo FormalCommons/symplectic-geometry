@@ -36,10 +36,13 @@ their spheres are not in its sum of energies.
 ## Main definitions
 
 * `BubbleLevelTree.LevelsAndNecksSplice`: the data of the trees of the children put on the levels
-  and into the necks of `T`, with the properties of the resulting tree as named fields.
+  and into the necks of `T`, with `HangAndSplice.IsSplice` for the resulting tree.
 
 ## Main results
 
+* `BubbleLevelTree.LevelsAndNecksSplice.root_eq`, `.isFullSubtreeEmbedding`, `.root_ne` and
+  `.exists_eq`: the root of the resulting tree, the trees of the children as full subtrees of it,
+  and where each of its levels comes from, with its sphere.
 * `BubbleLevelTree.LevelsAndNecksSplice.forall_sphere`: every sphere of the resulting tree has
   each property of maps that constant maps, the spheres of `T` and those of the children's trees
   have.
@@ -86,13 +89,13 @@ with centres `p c ν`, and let each child `k` of a type `κ` come with points `y
 
 The tree `hang.R.spliceAllNeckTrees (hang.ιT ∘ nt) hang.hleaf (S ·)`, which puts the trees `S a`
 of the children of `t` at the leaves of the trees in the necks, with the spheres of `hang.R`, of
-the `S a` and constant ones on the other levels of the neck trees, then has as root the image of
-the root of `T`, attached spheres, at least two children at every level other than its root with
-a constant sphere, each `S k` for `k` in `s` or `t` as a full subtree by
-`spliceAllNeckTreesEmbedding hang.ιS` that does not send the root of `S k` to the root, each of
-its levels coming from a level of `T`, of some `S k`, of some `hang.P k` or of some neck tree,
-and as its non-constant spheres those of `T` and of the `S k` for `k` in `s` or `t`
-(`HasSameSpheres`). -/
+the `S a` and constant ones on the other levels of the neck trees, then satisfies
+`HangAndSplice.IsSplice` (`isSplice`), and has at least two children at every level other than
+its root with a constant sphere (`two_le_natCard`). Its root is the image of the root of `T`
+(`root_eq`); each `S k` for `k` in `s` or `t` is a full subtree by
+`spliceAllNeckTreesEmbedding hang.ιS` (`isFullSubtreeEmbedding`) that does not send the root of
+`S k` to the root (`root_ne`); and each of its levels comes from a level of `T`, of some `S k`,
+of some `hang.P k` or of some neck tree (`exists_eq`). -/
 structure LevelsAndNecksSplice {M : Type} [TopologicalSpace M] (T : BubbleLevelTree 0)
     (u : T.ι → OnePoint ℂ → M) (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ)
     {κ : Type} (y : κ → ℕ → OnePoint ℂ) (v : κ → M) (S : κ → BubbleLevelTree 0)
@@ -117,11 +120,10 @@ structure LevelsAndNecksSplice {M : Type} [TopologicalSpace M] (T : BubbleLevelT
   levels and in its necks, along a further subsequence. -/
   hang : T.HangAndSplice u l (fun b ν ↦ Rd (l b) (φ ν) (y b (φ ν))) q (fun b : s ↦ S b)
     (fun b ↦ V b) nt (fun j ν ↦ p j (φ ν)) fun a ν ↦ Rd (mt a) (φ ν) (y a (φ ν))
-  root_eq : (hang.R.spliceAllNeckTrees (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)).root =
-    hang.R.spliceAllNeckTreesInl (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a) (hang.ιT T.root)
-  isAttached : (hang.R.spliceAllNeckTrees (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)).IsAttached
-    (replaceLeavesSphere
-      (spliceNecksSphere hang.U fun (r : range (hang.ιT ∘ nt)) _ _ ↦ hang.U r ∞) fun a : t ↦ V a)
+  /-- The trees of the children of `t`, put into the necks of `hang.R`, satisfy
+  `HangAndSplice.IsSplice`. -/
+  isSplice : hang.IsSplice (fun a : t ↦ S a) fun a : t ↦ V a
+  /-- Every level other than the root with a constant sphere has at least two children. -/
   two_le_natCard : ∀ X,
     X ≠ (hang.R.spliceAllNeckTrees (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)).root →
     (∀ z z',
@@ -133,42 +135,6 @@ structure LevelsAndNecksSplice {M : Type} [TopologicalSpace M] (T : BubbleLevelT
           (fun a : t ↦ V a) X z') →
     2 ≤ Nat.card {k // (hang.R.spliceAllNeckTrees (hang.ιT ∘ nt) hang.hleaf
       (fun a : t ↦ S a)).parent k = Option.some X}
-  isFullSubtreeEmbedding : ∀ k : {k // k ∈ s ∨ k ∈ t},
-    (hang.R.spliceAllNeckTrees (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)).IsFullSubtreeEmbedding
-      (replaceLeavesSphere
-        (spliceNecksSphere hang.U fun (r : range (hang.ιT ∘ nt)) _ _ ↦ hang.U r ∞)
-        (fun a : t ↦ V a))
-      (S k) (V k) (hang.R.spliceAllNeckTreesEmbedding (hang.ιT ∘ nt) hang.hleaf S hang.ιS k)
-  root_ne : ∀ k : {k // k ∈ s ∨ k ∈ t},
-    hang.R.spliceAllNeckTreesEmbedding (hang.ιT ∘ nt) hang.hleaf S hang.ιS k (S k).root ≠
-      (hang.R.spliceAllNeckTrees (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)).root
-  exists_eq : ∀ X : (hang.R.spliceAllNeckTrees (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)).ι,
-    (∃ c, hang.R.spliceAllNeckTreesInl (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)
-        (hang.ιT c) = X ∧
-      replaceLeavesSphere
-        (spliceNecksSphere hang.U fun (r : range (hang.ιT ∘ nt)) _ _ ↦ hang.U r ∞)
-        (fun a : t ↦ V a) X = u c) ∨
-    (∃ k j, hang.R.spliceAllNeckTreesEmbedding (hang.ιT ∘ nt) hang.hleaf S hang.ιS k j = X ∧
-      replaceLeavesSphere
-        (spliceNecksSphere hang.U fun (r : range (hang.ιT ∘ nt)) _ _ ↦ hang.U r ∞)
-        (fun a : t ↦ V a) X = V k j) ∨
-    (∃ k x, hang.R.spliceAllNeckTreesInl (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)
-        (hang.ιP k x) = X ∧
-      replaceLeavesSphere
-        (spliceNecksSphere hang.U fun (r : range (hang.ιT ∘ nt)) _ _ ↦ hang.U r ∞)
-        (fun a : t ↦ V a) X = fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) ∨
-    ∃ a x hx, hang.R.spliceAllNeckTreesNeck (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)
-        ⟨hang.ιT (nt a), a, rfl⟩ x hx = X ∧
-      replaceLeavesSphere
-        (spliceNecksSphere hang.U fun (r : range (hang.ιT ∘ nt)) _ _ ↦ hang.U r ∞)
-        (fun a : t ↦ V a) X = fun _ ↦ u (nt a) ∞
-  hasSameSpheres : HasSameSpheres
-    (replaceLeavesSphere
-        (spliceNecksSphere hang.U fun (r : range (hang.ιT ∘ nt)) _ _ ↦ hang.U r ∞)
-        (fun a : t ↦ V a) :
-      (hang.R.spliceAllNeckTrees (hang.ιT ∘ nt) hang.hleaf (fun a : t ↦ S a)).ι →
-        OnePoint ℂ → M)
-    (Sum.elim (Sum.elim u (Sigma.uncurry fun b : s ↦ V b)) (Sigma.uncurry fun a : t ↦ V a))
 
 namespace LevelsAndNecksSplice
 
@@ -176,6 +142,80 @@ variable {M : Type} [TopologicalSpace M] {T : BubbleLevelTree 0} {u : T.ι → O
   {Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ} {κ : Type}
   {y : κ → ℕ → OnePoint ℂ} {v : κ → M} {S : κ → BubbleLevelTree 0}
   {V : ∀ k, (S k).ι → OnePoint ℂ → M}
+
+/-- **The root of the tree with the children put in is the image of the root of `T`.** No child
+of `C.t` falls into the neck above the root of `T`, since each level `C.nt a` has a parent. -/
+theorem root_eq (C : T.LevelsAndNecksSplice u Rd p y v S V) :
+    (C.hang.R.spliceAllNeckTrees (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)).root =
+      C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
+        (C.hang.ιT T.root) :=
+  C.hang.isHangEmbedding.inl.spliceAllNeckTrees_root_of_forall_ne
+    (fun a ha ↦ by simpa [ha] using C.isLevelsAndNecks.parent_eq a) C.hang.hleaf _
+
+/-- **The tree `S k` of each child `k` of `C.s` or `C.t` is a full subtree of the tree with the
+children put in**, by `spliceAllNeckTreesEmbedding C.hang.ιS`, with its spheres. -/
+theorem isFullSubtreeEmbedding (C : T.LevelsAndNecksSplice u Rd p y v S V)
+    (k : {k // k ∈ C.s ∨ k ∈ C.t}) :
+    (C.hang.R.spliceAllNeckTrees (C.hang.ιT ∘ C.nt) C.hang.hleaf
+        (fun a : C.t ↦ S a)).IsFullSubtreeEmbedding
+      (replaceLeavesSphere
+        (spliceNecksSphere C.hang.U fun (r : range (C.hang.ιT ∘ C.nt)) _ _ ↦ C.hang.U r ∞)
+        (fun a : C.t ↦ V a))
+      (S k) (V k)
+      (C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS k) :=
+  isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding C.isSplice.isFullSubtreeEmbedding_S
+    C.isSplice.isFullSubtreeEmbedding_N k
+
+/-- **No tree `S k` of a child has its root at the root of the tree with the children put in.** -/
+theorem root_ne (C : T.LevelsAndNecksSplice u Rd p y v S V) (k : {k // k ∈ C.s ∨ k ∈ C.t}) :
+    C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS k
+        (S k).root ≠
+      (C.hang.R.spliceAllNeckTrees (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)).root :=
+  spliceAllNeckTreesEmbedding_root_ne (fun b ↦ by
+    rw [C.hang.isHangEmbedding.root_eq]
+    exact C.hang.isHangEmbedding.inr_ne_inl b _ _) k
+
+/-- **Where each level of the tree with the children put in comes from, with its sphere.** Each
+level is the image of a level `c` of `T`, with the sphere `u c`; of a level `j` of a tree `S k`
+of a child of `C.s` or `C.t`, with the sphere `V k j`; of a constant level of a tree
+`C.hang.P k` of rescaled differences, with the constant sphere at the value of `u k.1` at `k.2`;
+or of a level of the neck tree above `C.nt a` outside its leaves, with the constant sphere at
+the value of `u (C.nt a)` at `∞`. -/
+theorem exists_eq (C : T.LevelsAndNecksSplice u Rd p y v S V)
+    (X : (C.hang.R.spliceAllNeckTrees (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)).ι) :
+    (∃ c, C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
+        (C.hang.ιT c) = X ∧
+      replaceLeavesSphere
+        (spliceNecksSphere C.hang.U fun (r : range (C.hang.ιT ∘ C.nt)) _ _ ↦ C.hang.U r ∞)
+        (fun a : C.t ↦ V a) X = u c) ∨
+    (∃ k j,
+      C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS k j = X ∧
+      replaceLeavesSphere
+        (spliceNecksSphere C.hang.U fun (r : range (C.hang.ιT ∘ C.nt)) _ _ ↦ C.hang.U r ∞)
+        (fun a : C.t ↦ V a) X = V k j) ∨
+    (∃ k x, C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
+        (C.hang.ιP k x) = X ∧
+      replaceLeavesSphere
+        (spliceNecksSphere C.hang.U fun (r : range (C.hang.ιT ∘ C.nt)) _ _ ↦ C.hang.U r ∞)
+        (fun a : C.t ↦ V a) X = fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) ∨
+    ∃ a x hx, C.hang.R.spliceAllNeckTreesNeck (C.hang.ιT ∘ C.nt) C.hang.hleaf
+        (fun a : C.t ↦ S a) ⟨C.hang.ιT (C.nt a), a, rfl⟩ x hx = X ∧
+      replaceLeavesSphere
+        (spliceNecksSphere C.hang.U fun (r : range (C.hang.ιT ∘ C.nt)) _ _ ↦ C.hang.U r ∞)
+        (fun a : C.t ↦ V a) X = fun _ ↦ u (C.nt a) ∞ := by
+  have K := C.isSplice
+  obtain ⟨c, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k, x, rfl⟩ | ⟨a, x, hx, rfl⟩ | ⟨a, j, rfl⟩ := K.exists_eq X
+  · exact .inl ⟨c, rfl, K.sphere_inl_ιT c⟩
+  · refine .inr (.inl ⟨⟨b, .inl b.property⟩, j, ?_, ?_⟩)
+    · exact spliceAllNeckTreesEmbedding_apply_of_mem C.hang.ιS ⟨b, .inl b.property⟩ b.property j
+    · simpa using (K.isFullSubtreeEmbedding_S b).sphere_eq j
+  · exact .inr (.inr (.inl ⟨k, x, rfl, K.sphere_inl_ιP k x⟩))
+  · exact .inr (.inr (.inr ⟨a, x, hx, rfl, K.sphere_neck a x hx⟩))
+  · have ha : (a : κ) ∉ C.s :=
+      Finset.disjoint_right.1 (Finset.disjoint_coe.1 C.isLevelsAndNecks.disjoint) a.property
+    refine .inr (.inl ⟨⟨a, .inr a.property⟩, j, ?_, ?_⟩)
+    · exact spliceAllNeckTreesEmbedding_apply_of_notMem C.hang.ιS ⟨a, .inr a.property⟩ ha j
+    · simp
 
 /-- **Every sphere of the tree with the children put in has each property of maps that holds for
 the constant maps, the spheres `u c` of `T` and the spheres `V k j` of the trees `S k`**, such as
@@ -294,39 +334,16 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T huA l
       (fun b ↦ hV b) hl nt hD.isNeckData
   have K := hG (fun a : t ↦ S a) (fun a ↦ hV a) fun a ↦ by rw [hVr, hD.apply_eq]
-  have hH := G.isHangEmbedding
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `G.R`.
-  have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne (n := nt) (fun a ha ↦ by
-    simpa [ha] using hD.parent_eq a) G.hleaf fun a : t ↦ S a
-  have hD' : Disjoint s t := Finset.disjoint_coe.1 hD.disjoint
-  refine ⟨D, ⟨{
+  have hroot := G.isHangEmbedding.inl.spliceAllNeckTrees_root_of_forall_ne (n := nt)
+    (fun a ha ↦ by simpa [ha] using hD.parent_eq a) G.hleaf fun a : t ↦ S a
+  exact ⟨D, ⟨{
     φ := φ, strictMono_φ := hφ, s := s, t := t, l := l, q := q, nt := nt, mt := mt
-    isLevelsAndNecks := hD, hang := G
-    root_eq := hroot, isAttached := K.isAttached
+    isLevelsAndNecks := hD, hang := G, isSplice := K
     two_le_natCard := fun X hX ↦ K.two_le_natCard (fun b ↦ ⟨hVS b⟩) (fun a ↦ ⟨hVS a⟩) X
       fun c hc ↦ huS c (by
         rintro rfl
-        exact hX (hroot.trans hc).symm)
-    isFullSubtreeEmbedding := isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding
-      K.isFullSubtreeEmbedding_S K.isFullSubtreeEmbedding_N
-    root_ne := spliceAllNeckTreesEmbedding_root_ne fun b ↦ by
-      rw [hH.root_eq]
-      exact hH.inr_ne_inl b _ _
-    exists_eq := fun X ↦ ?_
-    hasSameSpheres := K.hasSameSpheres }⟩⟩
-  -- Every level of the new tree is the image of a level of `T`, of a tree `S k`, or of a level
-  -- of a tree of rescaled differences, hung on a level or in a neck, with a constant sphere.
-  obtain ⟨c, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k, x, rfl⟩ | ⟨a, x, hx, rfl⟩ | ⟨a, j, rfl⟩ := K.exists_eq X
-  · exact .inl ⟨c, rfl, K.sphere_inl_ιT c⟩
-  · refine .inr (.inl ⟨⟨b, .inl b.property⟩, j, ?_, ?_⟩)
-    · exact spliceAllNeckTreesEmbedding_apply_of_mem G.ιS ⟨b, .inl b.property⟩ b.property j
-    · simpa using (K.isFullSubtreeEmbedding_S b).sphere_eq j
-  · exact .inr (.inr (.inl ⟨k, x, rfl, K.sphere_inl_ιP k x⟩))
-  · exact .inr (.inr (.inr ⟨a, x, hx, rfl, K.sphere_neck a x hx⟩))
-  · have ha : (a : κ) ∉ s := Finset.disjoint_right.1 hD' a.property
-    refine .inr (.inl ⟨⟨a, .inr a.property⟩, j, ?_, ?_⟩)
-    · exact spliceAllNeckTreesEmbedding_apply_of_notMem G.ιS ⟨a, .inr a.property⟩ ha j
-    · simp
+        exact hX (hroot.trans hc).symm) }⟩⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
