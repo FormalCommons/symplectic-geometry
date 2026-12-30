@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
+public import SymplecticGeometry.Logic.Embedding.Option
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 
 /-!
 # A new mark at a point of a tree of spheres that is not special
@@ -153,6 +155,20 @@ onto a component of the tree with the new mark is the projection of the mark `l`
 theorem pointToward_markAt_some (w : C.V) (l : L) :
     (C.markAt v z hz).pointToward w (some l) = C.pointToward w l :=
   pointToward_withMarking_of_point_eq C (C.marking_point_markAt_some v z hz l) w
+
+/-- **Three marks seen apart keep being seen apart with the new mark.** If the marks of the
+labels `t 0`, `t 1`, `t 2` project onto the component `u` at pairwise distinct points, so do the
+first three marks of the quadruple `t.snocNone` in the tree with the new mark. -/
+theorem pairwise_ne_pointToward_markAt_snocNone {u : C.V} {t : Fin 3 ↪ L}
+    (ht : Function.Injective fun k ↦ C.pointToward u (t k)) :
+    (C.markAt v z hz).pointToward u (t.snocNone 0) ≠
+        (C.markAt v z hz).pointToward u (t.snocNone 1) ∧
+      (C.markAt v z hz).pointToward u (t.snocNone 0) ≠
+        (C.markAt v z hz).pointToward u (t.snocNone 2) ∧
+      (C.markAt v z hz).pointToward u (t.snocNone 1) ≠
+        (C.markAt v z hz).pointToward u (t.snocNone 2) := by
+  simpa only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
+    Function.Embedding.snocNone_two, pointToward_markAt_some] using Fin.injective_three_iff.1 ht
 
 /-- The projection of the new mark onto the component `v` that carries it is its position `z`. -/
 @[simp]

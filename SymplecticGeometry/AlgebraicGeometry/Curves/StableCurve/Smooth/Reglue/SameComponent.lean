@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
-import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
@@ -91,10 +90,9 @@ theorem reglueMoveCrossRatios_snocNone_eq_projDiv {v u : C.V} {z : OnePoint ℂ}
           (fun o ↦ o.elim w (C.reglueMarks y x)) u t.snocNone)
         ↑((C.markAt v z hz).crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
           (fun o ↦ o.elim w (C.reglueMarks y x)) u t.snocNone) := by
-  rw [reglueMoveCrossRatios_def, branchCrossRatios_eq_projDiv, branchMatrix_withMarking]
-  -- The quadruple is computed on `u`: the marks of `t` project onto it at distinct points.
-  simpa only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
-    Function.Embedding.snocNone_two, pointToward_markAt_some] using Fin.injective_three_iff.1 ht
+  rw [reglueMoveCrossRatios_def,
+    branchCrossRatios_eq_projDiv _ _ _ _ _ (C.pairwise_ne_pointToward_markAt_snocNone v z hz ht),
+    branchMatrix_withMarking]
 
 /-- **The cross ratio of three marks and the extra point on their component.** Let the marks of
 the labels `t 0`, `t 1`, `t 2` project onto the component `v` at pairwise distinct points, and let
