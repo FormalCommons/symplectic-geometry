@@ -51,11 +51,12 @@ On these parameters, `ζ.plumbingParameters`, the tree `c.fibreTree b₀` is smo
 `TreeCurve.smoothing` at the gluing parameters `τ`, with the coordinates
 `Z e * !![1, σ e; 0, 1]` and the vectors `ζ.reglueVector`. This is the plumbed tree
 `ζ.plumbedTree p hp`; the hypotheses of the smoothing at such a parameter are
-`CurveChart.BranchCoordinates.neckDiscs_of_mem_plumbingParameters` and
-`CurveChart.BranchCoordinates.eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters`. Since the vector of the auxiliary mark `j` already gives the image of the
-point `x j`, the marks of the smoothed tree are at the moved positions, and no separate step that
-moves them (`TreeCurve.moveMarks`) is needed. The smoothing of a stable tree is stable
-(`TreeCurve.isStable_smoothing`), so the plumbed tree is stable, and its curve
+`neckDiscs_of_mem_plumbingParameters` and
+`eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters`. Since the vector of the auxiliary
+mark `j` already gives the image of the point `x j`, the marks of the smoothed tree are at the
+moved positions, and no separate step that moves them (`TreeCurve.moveMarks`) is needed. The
+smoothing of a stable tree is stable (`TreeCurve.isStable_smoothing`), so the plumbed tree is
+stable, and its curve
 `ζ.plumbedCurve p hp` is a stable curve of genus `0` of the same type as the curves `c.fibre b`
 of the chart, so that it can be the source of an arrow to one of them.
 
