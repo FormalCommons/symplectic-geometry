@@ -25,12 +25,12 @@ component `a`, the limit of `a` with those of all its descendants into one tree 
 The proof is a well-founded induction from the leaves of the forest, since the parent map of the
 domain of a trajectory has no cycles (`TrajectoryDomain.wellFounded_parent`). At a component `a`,
 the children that already have a tree are merged with the limit of `a` by
-`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const`
-(`AllChildren.lean`); a child without a tree is left out, as all the spheres of the fixed trees of
-its descendants are constant. The trees of the children are pseudoholomorphic for
-the structure at the limit point of the simplex of the child, which is that of `a`, since a
-component and each component below it are attached at the same point of the same cylinder
-(`Trajectory.SphereBubbleTreeLimit.b₀_eq_of_isAncestor`).
+`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_embedding_or_forall_const`
+(`AllChildren.lean`), the parts of the merge step that this file uses; a child without a tree is
+left out, as all the spheres of the fixed trees of its descendants are constant. The trees of the
+children are pseudoholomorphic for the structure at the limit point of the simplex of the child,
+which is that of `a`, since a component and each component below it are attached at the same
+point of the same cylinder (`Trajectory.SphereBubbleTreeLimit.b₀_eq_of_isAncestor`).
 
 A tree of spheres of every limit `L d`, with its trees at the bubbling points
 (`Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`), is fixed once for the whole forest
@@ -81,6 +81,13 @@ follow from it by `SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum_sigma_su
 (`SphereSum.lean`). The statement that all the sums over the descendants of a component are `0`
 is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
 
+## Main definitions
+
+* `BubbleLevelTree.IsMergedTree`: a merged tree of a component of a forest, whose non-constant
+  spheres are those of the trees of the component and of its descendants, and into which these
+  trees go with their spheres, except perhaps their roots when their maps are constant, and
+  except the trees whose spheres are all constant.
+
 ## Main results
 
 * `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`: a tree of spheres of
@@ -111,6 +118,41 @@ open Filter Function OnePoint Set Topology
 open SymplecticGeometry (complexCurveOrientation)
 open Complex (equivRealProdCLM)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure IsAncestor)
+
+namespace SymplecticGeometry.Floer.BubbleLevelTree
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I (⊤ : ℕ∞) M]
+
+/-- **A merged tree of a component of a forest.** Let `p` be the parent map of a forest `Fin k`,
+and let every component `d` come with a tree `T d`, with spheres `u d`, and with a map `w d`.
+A tree `R` with spheres `U` is a merged tree of the component `a`, for the structure `J` and the
+root value `m`, if:
+
+* the spheres `U` are attached, smooth and `J`-holomorphic, the root sphere takes the value `m`
+  at `∞`, and every level with a constant sphere has at least two children
+  (`BubbleLevelTree.IsStablePseudoholomorphic`);
+* the non-constant spheres `U` correspond one to one, maps included, to the non-constant spheres
+  `u d c`, for `d` equal to `a` or a descendant of it (`HasSameSpheres`);
+* for `d` equal to `a` or a descendant of it, either the levels of a set `D` of levels of `T d`
+  go into `R` through an embedding `ι` with their spheres, `U (ι c) = u d c`, a level of `T d`
+  outside `D` being its root and `w d` then being constant, or every sphere `u d c` is
+  constant. -/
+structure IsMergedTree (R : BubbleLevelTree 0) (J : SmoothAlmostComplexStructure I M)
+    (U : R.ι → OnePoint ℂ → M) (m : M) {k : ℕ} (p : Fin k → Option (Fin k)) (a : Fin k)
+    {T : Fin k → BubbleLevelTree 0} (u : ∀ d, (T d).ι → OnePoint ℂ → M)
+    (w : Fin k → OnePoint ℂ → M) : Prop extends R.IsStablePseudoholomorphic J U m where
+  /-- The non-constant spheres are those of the trees of `a` and of its descendants. -/
+  hasSameSpheres : HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)
+  /-- The tree of `a` or of a descendant goes into `R` with its spheres, except perhaps its root
+  when `w d` is constant, unless all its spheres are constant. -/
+  exists_embedding_or_forall_const (d : Fin k) (hd : IsAncestor p a d) :
+    (∃ (D : Set (T d).ι) (ι : D ↪ R.ι), (∀ c, U (ι c) = u d c) ∧
+      ∀ c ∉ D, c = (T d).root ∧ ∀ z z', w d z = w d z') ∨
+    ∀ c, ∃ m, u d c = fun _ ↦ m
+
+end SymplecticGeometry.Floer.BubbleLevelTree
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -199,8 +241,9 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
         (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const σ
-    (γx := γx) (γy := γy) (β := β) he he_inj
+  obtain ⟨δ₀, hδ₀, H⟩ :=
+    exists_pos_forall_exists_strictMono_bubbleLevelTree_embedding_or_forall_const σ
+      (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
   have hpar {ν : ℕ} {a b : Fin k} (hab : p b = Option.some a) :
       (x ν).domain.parent (f ν b) = Option.some (f ν a) := by
@@ -240,11 +283,8 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
   -- descendants of a child without a tree have only constant spheres.
   have hsame := (HasSameSpheres.sumElim_sigma .rfl hVsame).trans
     (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b _ hPb ↦ not_not.1 hPb)
-  rcases hres with ⟨-, -, -, -, -, -, -, -, -, -, -, R, U, -, hRU, hUsame, -, -, SA, fA, hTA, SB,
-    fB, hTB, Rd, D, ιT, ιK, hιT, hD, hK, hcov⟩ | hsame0
-  · have hRd : (L a).IsLevelReadings (T a) (u a) Rd.R Rd.p :=
-      (SphereBubbleTreeLimit.isLevelReadings_def ..).2 ⟨SA, fA, hTA, SB, fB, hTB, Rd, rfl, rfl⟩
-    -- One embedding of the levels of each fixed tree into `R`: that of the merge step for `a`,
+  rcases hres with ⟨R, U, D, ιT, ιK, Rd, q, hRU, hUsame, hιT, hD, hK, hRd, hcov⟩ | hsame0
+  · -- One embedding of the levels of each fixed tree into `R`: that of the merge step for `a`,
     -- that of the tree of the child above it, composed with the embedding of that child's tree,
     -- for a descendant of a child with a tree, and the empty one otherwise. Each contains the
     -- levels of `R` that the merge step at `a`, or the claim at that child, gives for it.
@@ -293,7 +333,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       refine .inr (hX.mono (fun s ↦ ⟨a, s⟩) fun s z hz ↦ ⟨.rfl, ?_⟩)
       rcases s with _ | c
       · exact hz.imp id fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩
-      · exact ⟨Rd.R, Rd.p, hRd, hz.imp (fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩) id⟩
+      · exact ⟨Rd, q, hRd, hz.imp (fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩) id⟩
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
       hU.hasSphereSum_sigma_subtype⟩
@@ -310,17 +350,18 @@ Then there are, for every component `d`, a tree `T d` of `L d` with spheres `u d
 at the bubbling points (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), such that, for every
 component `a`, one of the following holds:
 
-* there are a tree `R` with spheres `U` that are attached, smooth and `σ.J (L a).b₀`-holomorphic,
-  whose root sphere takes the value `(L a).w₀ ∞` at `∞`, and on which every level with a constant
-  sphere has at least two children, such that the non-constant spheres `U` correspond one to one,
-  maps included, to the non-constant spheres `u d c` for `d` a descendant of `a` or `a` itself
-  (`HasSameSpheres`), and so such that, for every function `φ` on maps `OnePoint ℂ → M`, with values
+* there is a merged tree `R` of `a` with spheres `U`, for the structure `σ.J (L a).b₀` and the
+  root value `(L a).w₀ ∞` (`BubbleLevelTree.IsMergedTree`): the spheres `U` are attached, smooth
+  and `σ.J (L a).b₀`-holomorphic, the root sphere takes the value `(L a).w₀ ∞` at `∞`, every level
+  with a constant sphere has at least two children, the non-constant spheres `U` correspond one to
+  one, maps included, to the non-constant spheres `u d c` for `d` a descendant of `a` or `a`
+  itself (`HasSameSpheres`), and so, for every function `φ` on maps `OnePoint ℂ → M`, with values
   in an additive commutative monoid, that vanishes on constant maps, the sum of `φ` over the
   spheres `U` is the sum, over `a` and its descendants `d`, of the sums of `φ` over the spheres
-  `u d`; and such that, for `d` equal to `a` or a descendant of it, either the levels of a set
-  `D` of levels of `T d` go into `R` through an embedding `ι` with their spheres,
-  `U (ι c) = u d c`, a level of `T d` outside `D` being its root, and `(L d).w₀` then being
-  constant, or every sphere `u d c` is constant;
+  `u d` (`HasSameSpheres.hasSphereSum_sigma_subtype`); and, for `d` equal to `a` or a descendant
+  of it, either the levels of a set `D` of levels of `T d` go into `R` through an embedding `ι`
+  with their spheres, `U (ι c) = u d c`, a level of `T d` outside `D` being its root, and
+  `(L d).w₀` then being constant, or every sphere `u d c` is constant;
 * every sphere `u d c`, for `d` equal to `a` or a descendant of it, is constant, and so, for every
   such `φ`, the sum, over `a` and its descendants `d`, of the sums of `φ` over the spheres `u d`
   is `0`.
@@ -348,12 +389,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       ∃ (T : Fin k → BubbleLevelTree 0) (u : ∀ d, (T d).ι → OnePoint ℂ → M),
       (∀ d, (L d).IsBubbleLevelTreeOf (T d) (u d)) ∧
       ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-          R.IsStablePseudoholomorphic (σ.J (L a).b₀) U ((L a).w₀ ∞) ∧
-          HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d) ∧
-          ∀ d, IsAncestor p a d →
-            (∃ (D : Set (T d).ι) (ι : D ↪ R.ι), (∀ c, U (ι c) = u d c) ∧
-              ∀ c ∉ D, c = (T d).root ∧ ∀ z z', (L d).w₀ z = (L d).w₀ z') ∨
-            ∀ c, ∃ m, u d c = fun _ ↦ m) ∨
+          R.IsMergedTree (σ.J (L a).b₀) U ((L a).w₀ ∞) p a u fun d ↦ (L d).w₀) ∨
         (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
@@ -362,8 +398,8 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
   obtain ⟨T, u, hTu, _, -, h⟩ := H hp hg L hη hL0 hL
-  exact ⟨T, u, hTu, fun a ↦ (h a).imp (fun ⟨R, U, h₁, h₂, D, ι, h₃, _⟩ ↦ ⟨R, U, h₁, h₂,
-    fun d hd ↦ (h₃ d hd).2.imp (fun h ↦ ⟨D d, ι d, (h₃ d hd).1, h⟩) id⟩) id⟩
+  exact ⟨T, u, hTu, fun a ↦ (h a).imp (fun ⟨R, U, h₁, h₂, D, ι, h₃, _⟩ ↦ ⟨R, U, ⟨h₁, h₂,
+    fun d hd ↦ (h₃ d hd).2.imp (fun h ↦ ⟨D d, ι d, (h₃ d hd).1, h⟩) id⟩⟩) id⟩
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in
