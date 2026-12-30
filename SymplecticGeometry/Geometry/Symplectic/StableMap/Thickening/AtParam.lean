@@ -15,7 +15,7 @@ For a family `Jfam : P → SmoothAlmostComplexStructure I M` and a parameter `p 
 family `fun _ : PUnit ↦ Jfam p` has the structure `Jfam p` at its one parameter. This file
 identifies its thickened spaces with the fibres over `p` of those of `Jfam`. The thickened
 spaces are those of [Pardon2016], Definition 9.2.4, with a parameter as in
-`StableMap/Thickening.lean`.
+`StableMap/Thickening/Basic.lean`.
 
 * `SymplecticGeometry.StableMap.ThickenedMap.toFamily p x`: a thickened map `x` of the constant
   family is a thickened map of `Jfam` with the same fields and parameter `p`, since its thickened

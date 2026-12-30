@@ -379,8 +379,7 @@ theorem det_markVector_eq_zero_of_crosses
     (Matrix.of ![C.markVector M m v i, C.markVector M m v j]).det = 0 := by
   obtain ⟨a, ha⟩ := C.exists_markVector_eq_smul_of_crosses m hM hi
   obtain ⟨b, hb⟩ := C.exists_markVector_eq_smul_of_crosses m hM hj
-  rw [ha, hb, Matrix.det_of_smul_smul,
-    Matrix.det_zero_of_row_eq zero_ne_one (funext fun _ ↦ by simp), mul_zero]
+  rw [ha, hb, Matrix.det_of_smul_smul, Matrix.det_of_self, mul_zero]
 
 /-- **The vector of a mark depends only on the matrices of the branches along its path.** If `M`
 and `M'` agree at every branch on the path in the tree from `v` to the component of the mark of
