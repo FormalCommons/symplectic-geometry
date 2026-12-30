@@ -393,7 +393,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     rw [C.root_eq, replaceLeavesSphere_spliceAllNeckTreesInl, C.hang.isHangEmbedding.inl.sphere_eq,
       hTu.sphere_root]
   -- The non-constant spheres, with the children of `s ∪ t`.
-  have hsameF := C.hasSameSpheres.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
+  have hsameF := C.isSplice.hasSameSpheres.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
     (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_union V
       (Finset.disjoint_coe.1 C.isLevelsAndNecks.disjoint))))
   have hinf' (k : κ) (hk : k ∉ C.s ∪ C.t) :
@@ -409,7 +409,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
         ¬ ∀ z z', L.w₀ z = L.w₀ z'
   · -- Erase the root if it is constant with fewer than two children.
     obtain ⟨T', f, hf, hrange, hrange', hpar, hroot', hw', hatt', hinfty, hstab', hsame'⟩ :=
-      exists_root_contraction _ C.isAttached C.two_le_natCard (by rwa [hW0])
+      exists_root_contraction _ C.isSplice.isAttached C.two_le_natCard (by rwa [hW0])
     choose ι' hfι hι' using fun k : {k // k ∈ C.s ∨ k ∈ C.t} ↦
       exists_embedding_comp_eq hf hrange hpar hw' (C.isFullSubtreeEmbedding k) (C.root_ne k)
     -- The root is kept unless its sphere `L.w₀` is constant.
@@ -435,7 +435,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     push Not at hne
     exact ⟨C.φ ∘ C.hang.φ, C.strictMono_φ.comp C.hang.strictMono_φ, C.s ∪ C.t, hinf', _, _,
       .inl hW0,
-      fun X ↦ (hQ X).1, fun X ↦ (hQ X).2, C.isAttached, .inr ⟨hne.1, hW0, hne.2⟩,
+      fun X ↦ (hQ X).1, fun X ↦ (hQ X).2, C.isSplice.isAttached, .inr ⟨hne.1, hW0, hne.2⟩,
       fun k ↦ C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS
         (mem k),
       fun k ↦ C.isFullSubtreeEmbedding (mem k), hsameF, SA, fA, hA, SB, fB, hB, Rd, p, hR, hRA,

@@ -41,6 +41,14 @@ that vanishes on constant maps, such as the energy or the spherical class, it fo
 over the merged tree of `a` is its sum over the spheres of the fixed trees of `a` and of its
 descendants.
 
+The embeddings of the merge step carry along too. At `a`, the levels of the fixed tree of `a` go
+into the merged tree with their spheres, except perhaps its root when the limit sphere of `a` is
+constant, and the merged tree of each child with a tree is a full subtree of it. So the embedding
+of the fixed tree of a descendant `d` into the merged tree of the child above it, composed with the
+embedding of that child's tree, embeds it into the merged tree of `a`. A descendant below a child
+without a tree has only constant spheres. These embeddings are not sequences, so composing them
+needs no subsequence either.
+
 The energies are this identity at the energy for `σ.J (L a).b₀`, which vanishes on constant maps
 (`SmoothTwoForm.energy_const`): every descendant `d` of `a` has `(L d).b₀ = (L a).b₀`, so
 `Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy` turns the sum over the fixed
@@ -60,7 +68,9 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   every limit, and for every component `a`, either a stable tree of smooth, pseudoholomorphic,
   attached spheres, whose root sphere takes the value of the limit sphere of `a` at `∞`, whose
   non-constant spheres are those of the fixed trees of `a` and its descendants, so that the sum
-  over it of any function vanishing on constant maps is its sum over those fixed trees; or all the
+  over it of any function vanishing on constant maps is its sum over those fixed trees, and into
+  which the levels of the fixed tree of each of them go with their spheres, except perhaps a root
+  whose limit sphere is constant, unless all the spheres of that fixed tree are constant; or all the
   spheres of those fixed trees are constant, and the latter sums are all `0`.
 * `Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`: the energies of the spheres of the
   fixed trees of `a` and its descendants add up to the energies of their limit spheres plus their
@@ -111,7 +121,10 @@ component `a`, one of the following holds:
   (`HasSameSpheres`), and so such that, for every function `φ` on maps `OnePoint ℂ → M`, with values
   in an additive commutative monoid, that vanishes on constant maps, the sum of `φ` over the
   spheres `U` is the sum, over `a` and its descendants `d`, of the sums of `φ` over the spheres
-  `u d`;
+  `u d`; and such that, for `d` equal to `a` or a descendant of it, either the levels of a set
+  `D` of levels of `T d` go into `R` through an embedding `ι` with their spheres,
+  `U (ι c) = u d c`, a level of `T d` outside `D` being its root, and `(L d).w₀` then being
+  constant, or every sphere `u d c` is constant;
 * every sphere `u d c`, for `d` equal to `a` or a descendant of it, is constant, and so, for every
   such `φ`, the sum, over `a` and its descendants `d`, of the sums of `φ` over the spheres `u d`
   is `0`.
@@ -140,7 +153,11 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       (∀ d, (L d).IsBubbleLevelTreeOf (T d) (u d)) ∧
       ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J (L a).b₀) U ((L a).w₀ ∞) ∧
-          HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)) ∨
+          HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d) ∧
+          ∀ d, IsAncestor p a d →
+            (∃ (D : Set (T d).ι) (ι : D ↪ R.ι), (∀ c, U (ι c) = u d c) ∧
+              ∀ c ∉ D, c = (T d).root ∧ ∀ z z', (L d).w₀ z = (L d).w₀ z') ∨
+            ∀ c, ∃ m, u d c = fun _ ↦ m) ∨
         (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
@@ -165,8 +182,12 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
   -- The children of `a` that have a tree.
   set P : Fin k → Prop := fun b ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
     R.IsStablePseudoholomorphic (σ.J (L b).b₀) U ((L b).w₀ ∞) ∧
-    HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p b d} ↦ u d)
-  choose S V hV hVsame using
+    HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p b d} ↦ u d) ∧
+    ∀ d, IsAncestor p b d →
+      (∃ (D : Set (T d).ι) (ι : D ↪ R.ι), (∀ c, U (ι c) = u d c) ∧
+        ∀ c ∉ D, c = (T d).root ∧ ∀ z z', (L d).w₀ z = (L d).w₀ z') ∨
+      ∀ c, ∃ m, u d c = fun _ ↦ m
+  choose S V hV hVsame hVemb using
     fun b : {b // p b = Option.some a ∧ P b} ↦ b.property.2
   obtain ⟨_, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
@@ -183,8 +204,19 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
   have hsame := (HasSameSpheres.sumElim_sigma .rfl hVsame).trans
     (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b hb hPb ↦
       ((ih b hb).resolve_left hPb).1)
-  rcases hres with ⟨-, -, -, -, -, -, -, -, -, -, -, R, U, -, hRU, hUsame, -⟩ | hsame0
-  · exact .inl ⟨R, U, hRU, hUsame.trans hsame⟩
+  rcases hres with ⟨-, -, -, -, -, -, -, -, -, -, -, R, U, -, hRU, hUsame, -, -, -, -, -, -, -,
+    -, -, -, -, -, -, -, -, -, -, D, ιT, ιK, hιT, hD, hK, -⟩ | hsame0
+  · refine .inl ⟨R, U, hRU, hUsame.trans hsame, fun d hd ↦ ?_⟩
+    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hd with rfl | ⟨b, hb, hbd⟩
+    · -- The levels of the fixed tree of `a` itself go into `R` through `ιT`.
+      exact .inl ⟨D, ιT, hιT, hD⟩
+    by_cases hPb : P b
+    · -- A descendant of a child with a tree: compose with the embedding of that child's tree.
+      refine (hVemb ⟨b, hb, hPb⟩ d hbd).imp (fun ⟨D', ι', hι', hD'⟩ ↦
+        ⟨D', ι'.trans (ιK ⟨b, hb, hPb⟩), fun c ↦ ?_, hD'⟩) id
+      rw [Embedding.trans_apply, (hK ⟨b, hb, hPb⟩).sphere_eq, hι']
+    · -- A descendant of a child without a tree has only constant spheres.
+      exact .inr (((ih b hb).resolve_left hPb).1 d hbd)
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
       hU.hasSphereSum_sigma_subtype⟩
