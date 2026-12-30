@@ -33,6 +33,12 @@ complexes, the flag totals of the partial complexes (`TauCeti.ImplicitAtlas.Core
   naturality of that inclusion
   (`TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap`). Its commutation
   with the global traces is in `SymplecticGeometry.Topology.ImplicitAtlas.Trace.Shrinking`.
+* **Functoriality.** The maps of interval diagrams and of virtual complexes of the identity
+  shrinking are identities, and those of a composite of shrinkings are the composites
+  (`TauCeti.ImplicitAtlas.Core.virtualComplexShrinking_refl`,
+  `TauCeti.ImplicitAtlas.Core.virtualComplexShrinking_trans`), by Tau Ceti's
+  `TopCat.KPresheaf.intervalDiagramTotalMap_id` and
+  `TopCat.KPresheaf.intervalDiagramTotalMap_comp`.
 * **The absolute virtual complexes.** For a shrinking of atlases with boundary
   (`TauCeti.ImplicitAtlasWithBoundary.Shrinking`), the maps of absolute partial complexes
   `cone (i_*)^{𝒜'}_IJ ⟶ cone (i_*)^𝒜_IJ`
@@ -107,6 +113,25 @@ theorem Shrinking.partialVirtualDiagramHom_app (B : Finset A)
       (S.partialVirtualComplexHom k d x.unop.fst.val x.unop.snd.property) :=
   (rfl)
 
+variable (𝒜 k hΓ d) in
+/-- The map of interval diagrams of the identity shrinking is the identity. -/
+@[simp]
+theorem Shrinking.refl_partialVirtualDiagramHom (B : Finset A) :
+    (Shrinking.refl 𝒜).partialVirtualDiagramHom k hΓ d B = 𝟙 _ :=
+  NatTrans.ext (funext fun x ↦
+    (Shrinking.refl_partialVirtualComplexHom 𝒜 k d x.unop.fst.val x.unop.snd.property))
+
+/-- The map of interval diagrams of a composite of shrinkings is the composite of their maps. -/
+@[simp]
+theorem Shrinking.trans_partialVirtualDiagramHom {T'' : Finset A → Type u}
+    [∀ I, TopologicalSpace (T'' I)] [∀ I, T2Space (T'' I)]
+    {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
+    {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X} (S' : 𝒜''.Shrinking 𝒜') (B : Finset A) :
+    (S'.trans S).partialVirtualDiagramHom k hΓ d B =
+      S'.partialVirtualDiagramHom k hΓ d B ≫ S.partialVirtualDiagramHom k hΓ d B :=
+  NatTrans.ext (funext fun x ↦
+    (S.trans_partialVirtualComplexHom S' x.unop.fst.val x.unop.snd.property))
+
 variable (k hΓ d)
 
 /-! ### The virtual cochain complexes -/
@@ -140,6 +165,25 @@ theorem virtualComplexShrinking_app (B : Finset A) (K : (Compacts (TopCat.of X))
         (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) := by
   rw [virtualComplexShrinking_def]
   exact TopCat.KPresheaf.intervalDiagramTotalMap_app _ _ K
+
+variable (𝒜 k hΓ d) in
+/-- The map of virtual cochain complexes of the identity shrinking is the identity. -/
+@[simp]
+theorem virtualComplexShrinking_refl (B : Finset A) :
+    virtualComplexShrinking (Shrinking.refl 𝒜) k hΓ d B = 𝟙 _ := by
+  rw [virtualComplexShrinking_def, Shrinking.refl_partialVirtualDiagramHom]
+  exact TopCat.KPresheaf.intervalDiagramTotalMap_id _ _
+
+/-- The map of virtual cochain complexes of a composite of shrinkings is the composite of their
+maps. -/
+@[simp]
+theorem virtualComplexShrinking_trans {T'' : Finset A → Type u} [∀ I, TopologicalSpace (T'' I)]
+    [∀ I, T2Space (T'' I)] {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
+    {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X} (S' : 𝒜''.Shrinking 𝒜') (B : Finset A) :
+    virtualComplexShrinking (S'.trans S) k hΓ d B =
+      virtualComplexShrinking S' k hΓ d B ≫ virtualComplexShrinking S k hΓ d B := by
+  rw [virtualComplexShrinking_def, Shrinking.trans_partialVirtualDiagramHom]
+  exact TopCat.KPresheaf.intervalDiagramTotalMap_comp _ _ _
 
 /-- **The map of virtual cochain complexes of a shrinking restricts to the map of the top partial
 complexes**: on the summand `R^{𝒜'}_BB` of the one-vertex flag `(B)`

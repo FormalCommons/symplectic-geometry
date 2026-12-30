@@ -56,13 +56,15 @@ the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l�
   `TauCeti.baseChangeOrientationModuleCrossEquiv k F₁ F₂ : L₁ ⊗ L₂ ≃ L`, read as the isomorphism
   `TauCeti.baseChangeOrientationModuleCrossIso k F₁ F₂` out of the monoidal product:
   `sheafComposeMapIso` of its image under Mathlib's `CategoryTheory.MonoidalClosed.internalHom`,
-  whose `hom` is `sheafCompose_map` of `MonoidalClosed.pre` (`sheafComposeMapIso_hom`)
+  whose `hom` is `sheafCompose_map` of `MonoidalClosed.pre`
   (`TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply`).
 * The currying `Hom(L₁ ⊗ L₂, -) ≅ Hom(L₂, Hom(L₁, -))`,
   `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`
   (`TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomTensorIso_hom_app_hom_comp`; with the twist
   before it,
   `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafComposeIhomTensorIso_hom_apply_pre`).
+  With the twist before it, it is `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoTensor` along the
+  inverse of `baseChangeOrientationModuleCrossIso k F₁ F₂`.
 * The pullbacks composed, `i^* ≅ ψ^* (i₁ ∘ i₂)^* ≅ ψ^* i₂^* i₁^*`, by Tau Ceti's
   `TopCat.Sheaf.pullbackCompIsoOfEq`, on stalks by
   `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq`.
@@ -164,10 +166,10 @@ be a normal coordinate of `C`, with the first slice `C₁`, the second slice `C�
 `Hom_k(k ⊗ o_(F₁ × F₂), i^* (orientationSheaf k T I)) ≅
   ψ^* Hom_k(k ⊗ o_F₂, i₂^* (orientationSheaf k C₁))`
 
-made of the twist by `baseChangeOrientationModuleCrossIso k F₁ F₂`, the currying
-`sheafComposeIhomTensorIso`, the composition of the pullbacks along `C → C₂ → C₁ → T`, the twists
-moved past the pullbacks (`TopCat.Sheaf.pullbackSheafComposeIso`) and the slice isomorphism of the
-first step pulled back to `C` and twisted by `k ⊗ o_F₂`
+made of the twist by `baseChangeOrientationModuleCrossIso k F₁ F₂` followed by the currying, which
+together are `Sheaf.sheafComposeIhomIsoOfIsoTensor`, the composition of the pullbacks along
+`C → C₂ → C₁ → T`, the twists moved past the pullbacks (`TopCat.Sheaf.pullbackSheafComposeIso`)
+and the slice isomorphism of the first step pulled back to `C` and twisted by `k ⊗ o_F₂`
 (`IsNormalCoordinate.twoStepSliceFstIso_def`). -/
 def twoStepSliceFstIso :
     letI := h.chartedSpace
@@ -183,12 +185,7 @@ def twoStepSliceFstIso :
             (orientationSheaf k h.fstSlice (𝓘(ℝ, F₂).prod I₂)))) :=
   letI := h.chartedSpace
   letI := h.isNormalCoordinate_fstSlice.chartedSpace
-  (sheafComposeMapIso _ (internalHom.mapIso (baseChangeOrientationModuleCrossIso k F₁ F₂).op :
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (F₁ × F₂))) ≅
-        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁) ⊗
-          ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).app _ ≪≫
-    (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁))
-      (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂))).app _ ≪≫
+  (Sheaf.sheafComposeIhomIsoOfIsoTensor (baseChangeOrientationModuleCrossIso k F₁ F₂).symm).app _ ≪≫
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).mapIso
       ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))).mapIso
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
@@ -216,12 +213,8 @@ theorem twoStepSliceFstIso_def :
     letI := h.chartedSpace
     letI := h.isNormalCoordinate_fstSlice.chartedSpace
     h.twoStepSliceFstIso k =
-      (sheafComposeMapIso _ (internalHom.mapIso (baseChangeOrientationModuleCrossIso k F₁ F₂).op :
-          ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (F₁ × F₂))) ≅
-            ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁) ⊗
-              ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).app _ ≪≫
-        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁))
-          (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂))).app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoTensor
+          (baseChangeOrientationModuleCrossIso k F₁ F₂).symm).app _ ≪≫
         (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))).mapIso
           ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₁)))).mapIso
             ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
@@ -283,7 +276,8 @@ theorem twoStepSliceFstIso_hom :
         (TopCat.Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F₂)))
           (TopCat.ofHom h.sndSliceHomeomorph.symm.toContinuousMap)).inv.app _ := by
-  rw [twoStepSliceFstIso_def, Iso.trans_hom, Iso.app_hom, sheafComposeMapIso_hom]
+  rw [twoStepSliceFstIso_def, Iso.trans_hom, Iso.app_hom, Sheaf.sheafComposeIhomIsoOfIsoTensor_hom,
+    Iso.symm_inv, NatTrans.comp_app, Category.assoc]
   -- the remaining steps are the forward maps of the isomorphisms of the definition
   rfl
 
