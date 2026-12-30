@@ -229,6 +229,26 @@ theorem restrictNormalIso_footprintMap :
     rw [sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app_assoc]
   conv_rhs => simp only [← Functor.map_comp_assoc, Category.assoc, Iso.hom_inv_id_app,
     Category.comp_id]
+  -- the base changes of the two sides, through the slice of `s` and through `Y_J^t`
+  have hfg : ofHom (σ.regStratumSliceInclusion h s t) ≫
+      ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) =
+      ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) ≫
+        ofHom (ContinuousMap.inclusion
+          (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)) := rfl
+  conv_rhs => simp only [Iso.app_hom, Iso.app_inv]
+  conv_rhs => rw [Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k)
+    (ofHom (σ.regStratumSliceInclusion h s t))), Category.assoc]
+  open TopCat.Sheaf in conv_rhs => rw [reassoc_of%
+    (pullbackPushforwardBaseChangeIsoOfIso_inv_app_comp_of_comp_eq (ModuleCat.{u} k)
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusHomeomorph J s))
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph J s t))
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)) hc
+      (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph J s t)
+      (σ.ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph h s t)
+      (σ.ofHom_subtypeVal_comp_restrictRegLocusHomeomorph h s) hfg
+      ((σ.restrictCellLikeStratification s).ofHom_regStratumIicSliceInclusion_comp_subtypeVal h
+        t) _)]
   sorry
 
 end Orientation
