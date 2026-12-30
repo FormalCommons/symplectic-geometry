@@ -255,7 +255,7 @@ def contractTailBridgeIso :
   refine AuxiliaryIso.ofSubtypeNeSubtypeNe
     (ne_of_tail_of_bridge hv₁.flagPoint_fst_eq_iff hbridge hp)
     (C.contractTailBridgeFlagEquiv hv₁ hv₂ hk)
-    (fun q ↦ ⟨q.2, ?_⟩) (Equiv.refl R) (fun a ↦ ?_) (fun j ↦ ?_)
+    (fun q ↦ ⟨q.2, ?_⟩) 1 (fun a ↦ ?_) (fun j ↦ ?_)
   · -- Both points lie over the flag point `(q.1.1.1, q.2)` of `C`.
     refine Eq.trans (b := flagPoint C.data (q.1.val.val, q.2)) ?_ ?_
     · exact (congrArg (Sigma.map Subtype.val fun _ ↦ id)
@@ -272,7 +272,7 @@ def contractTailBridgeIso :
 /-- The arrow between the two curves reached does not permute the auxiliary labels. -/
 @[simp]
 theorem perm_contractTailBridgeIso :
-    (C.contractTailBridgeIso hv₁ hv₂ hk).perm = Equiv.refl R :=
+    (C.contractTailBridgeIso hv₁ hv₂ hk).perm = 1 :=
   AuxiliaryIso.perm_ofSubtypeNeSubtypeNe ..
 
 /-- The arrow between the two curves reached is the identity on the normalization: a point and its
