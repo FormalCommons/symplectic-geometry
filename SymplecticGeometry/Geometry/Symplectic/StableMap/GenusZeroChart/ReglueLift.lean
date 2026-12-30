@@ -30,8 +30,7 @@ the plumbed domain `ζ.plumbedDomain σ τ` off the nodes that stay `ζ.remainin
 
 They come from the statements of `Smooth/Reglue/` near `((0, 0), x₀)`:
 `TreeCurve.eventually_coe_reglueMoveLift`,
-`TreeCurve.eventually_mfderiv_reglueMoveLift_mem_verticalSpace`,
-`TreeCurve.eventually_isComplexLinear_mfderiv_reglueMoveLift` and
+`TreeCurve.eventually_isHolomorphicAt_reglueMoveLift` and
 `TreeCurve.exists_isOpen_contMDiffOn_reglueMoveLift`, for the vectors `genusZeroSpecialVector ζ`
 and the matrices `genusZeroMobiusMatrix ζ`, which meet their hypotheses by
 `GenusZeroChart/MobiusMatrix.lean`. They pull back to the chart parameters along
@@ -120,12 +119,9 @@ theorem eventually_isHolomorphicAt_genusZeroReglueGlueLift :
     fun e ↦ (genusZeroMobiusMatrix ζ e).det_ne_zero
   have hsep := (radiusTwoDiscs_genusZeroMobiusMatrix ζ).branchCoordsSeparated
   filter_upwards [(tendsto_genusZeroReglueParam ζ).eventually
-    (((genusZeroTree b₀).eventually_mfderiv_reglueMoveLift_mem_verticalSpace
+    ((genusZeroTree b₀).eventually_isHolomorphicAt_reglueMoveLift
       (genusZeroSpecialVector ζ) hy hZ (isStable_genusZeroTree b₀) hdet
-      (ofHomogeneous_genusZeroSpecialVector ζ) hsep).and
-    ((genusZeroTree b₀).eventually_isComplexLinear_mfderiv_reglueMoveLift
-      (genusZeroSpecialVector ζ) hy hZ (isStable_genusZeroTree b₀) hdet
-      (ofHomogeneous_genusZeroSpecialVector ζ) hsep))] with p hp z hz hn
+      (ofHomogeneous_genusZeroSpecialVector ζ) hsep)] with p hp z hz hn
   have hw := OnePoint.toHomogeneous_ne_zero z.2
   replace hz := (mem_plumbedDomain_iff_mem_regluePlumbedDomain ζ _ _ hw
     (OnePoint.ofHomogeneous_toHomogeneous _)).1 hz
@@ -142,9 +138,7 @@ theorem eventually_isHolomorphicAt_genusZeroReglueGlueLift :
       (genusZeroReglueParam p).1.2 z.1 (toHomogeneous z.2) := by
     rw [genusZeroReglueParam_def]
     exact hn
-  obtain ⟨hd, hl⟩ := hp
-  obtain ⟨hd, hv⟩ := hd (genusZeroReglueLiftDefault b₀) z hz' hn'
-  obtain ⟨hv', hl⟩ := hl (genusZeroReglueLiftDefault b₀) z hz' hn'
+  have hh := hp (genusZeroReglueLiftDefault b₀) z hz' hn'
   set F := fun z' : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ ↦
     (genusZeroTree b₀).reglueMoveLift (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
       (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
@@ -157,8 +151,7 @@ theorem eventually_isHolomorphicAt_genusZeroReglueGlueLift :
   -- search finds the charts of the normalization only on the first.
   let z₁ : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ := z
   rw [hf]
-  exact isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp (z := z₁)
-    ((nodalCurveFamily (Fin 2 ⊕ Fin r)).isHolomorphicAt_iff.2 ⟨hd, hv', hl⟩)
+  exact isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp (z := z₁) hh
 
 /-- **The lift is smooth in the marks and the point for fixed `(σ, τ)`.** There is an open set `U`
 of chart parameters that contains the center such that for all `(σ, τ)` the map

@@ -24,17 +24,17 @@ homogeneous coordinates `w` on it. Reading `w` as the homogeneous coordinates
 `OnePoint.toHomogeneous z.2` of a point `z` of the normalization `Σ _ : C.V, OnePoint ℂ` gives a
 map from the normalization to the smooth locus. Under separated coordinates and for
 `((σ, τ), x)` near `((0, 0), x₀)`, this map is differentiable at every point of the plumbed domain
-at no node that stays, its differential takes values in the vertical space of the universal curve
-(`TreeCurve.eventually_mfderiv_reglueMoveLift_mem_verticalSpace`), and, as a map to that space, it
-is complex linear for the complex structure of the fibres
-(`TreeCurve.eventually_isComplexLinear_mfderiv_reglueMoveLift`).
+at no node that stays, its differential takes values in the vertical space of the universal curve,
+and, as a map to that space, it is complex linear for the complex structure of the fibres: it is
+holomorphic there for the universal curve, in the sense of `NodalCurveFamily.IsHolomorphicAt`
+(`TreeCurve.eventually_isHolomorphicAt_reglueMoveLift`).
 
-The argument is that of `mfderiv_normalizationLift_mem_verticalSpace` and
-`isComplexLinear_mfderiv_normalizationLift` (`Smooth/NormalizationLift.lean`), which treat
-`σ = 0`, `τ = 0` at `x₀`, through the general statements of `Smooth/FibreHolomorphic.lean`. For
-fixed `(σ, τ, x)`, the lift lies over the regluing `TreeCurve.reglueBase`, which does not depend
-on the point (`TreeCurve.eventually_forall_proj_reglueMove_of_mem_regluePlumbedDomain`). Near a
-point `a` of `OnePoint ℂ`, the points `b` have homogeneous coordinates `u b` holomorphic in `b`
+The argument is that of `isHolomorphicAt_normalizationLift` (`Smooth/NormalizationLift.lean`),
+which treats `σ = 0`, `τ = 0` at `x₀`, through the general statements of
+`Smooth/FibreHolomorphic.lean`. For fixed `(σ, τ, x)`, the lift lies over the regluing
+`TreeCurve.reglueBase`, which does not depend on the point
+(`TreeCurve.eventually_forall_proj_reglueMove_of_mem_regluePlumbedDomain`). Near a point `a` of
+`OnePoint ℂ`, the points `b` have homogeneous coordinates `u b` holomorphic in `b`
 (`OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul`), proportional to
 `OnePoint.toHomogeneous b`; the lift does not change when its coordinates are rescaled
 (`TreeCurve.reglueMoveCrossRatios_smul`), and the plumbed domain and the set of coordinates at no
@@ -48,11 +48,9 @@ holomorphic in `b`, and the lift is continuous in `b`
 
 ## Main results
 
-* `TreeCurve.eventually_mfderiv_reglueMoveLift_mem_verticalSpace`: near `((0, 0), x₀)`, the lift
-  read on the normalization is differentiable at the points of the plumbed domain at no node that
-  stays, with a vertical differential.
-* `TreeCurve.eventually_isComplexLinear_mfderiv_reglueMoveLift`: there, its differential is
-  complex linear for the complex structure of the fibres.
+* `TreeCurve.eventually_isHolomorphicAt_reglueMoveLift`: near `((0, 0), x₀)`, the lift read on
+  the normalization is holomorphic for the universal curve at the points of the plumbed domain at
+  no node that stays.
 
 ## References
 
@@ -83,7 +81,7 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     (Matrix.of ![y p, y q]).det = 0 → p = q)
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
 
-/-- Step of `TreeCurve.eventually_mfderiv_reglueMoveLift_mem_verticalSpace`: for fixed
+/-- Step of `TreeCurve.eventually_isHolomorphicAt_reglueMoveLift`: for fixed
 `(σ, τ, x)` at which the lift has the cross ratios `reglueMoveCrossRatios` and lies over
 `reglueBase` on the plumbed domain at no node that stays, the map `b ↦ lift (toHomogeneous b)` on
 the component `v` is differentiable at such a point `a`, with differential `(0, D)` in the product
@@ -187,10 +185,10 @@ private theorem mfderiv_reglueMoveLift_toHomogeneous_eq [hK : Fact (3 ≤ Fintyp
   exact (hφℂ.mdifferentiableAt one_ne_zero).mfderiv_modelWithCornersSelf_smul ℝ Complex.I w
 
 include hy hZ in
-/-- Step of `TreeCurve.eventually_mfderiv_reglueMoveLift_mem_verticalSpace` and
-`TreeCurve.eventually_isComplexLinear_mfderiv_reglueMoveLift`: near `((0, 0), x₀)`, the lift read
-on the normalization is differentiable at the points of the plumbed domain at no node that stays,
-with differential `(0, D)` in the product chart, `D` commuting with multiplication by `i`. -/
+/-- Step of `TreeCurve.eventually_isHolomorphicAt_reglueMoveLift`: near `((0, 0), x₀)`, the
+lift read on the normalization is differentiable at the points of the plumbed domain at no node
+that stays, with differential `(0, D)` in the product chart, `D` commuting with multiplication
+by `i`. -/
 private theorem eventually_mfderiv_reglueMoveLift_eq [hK : Fact (3 ≤ Fintype.card (K ⊕ M))]
     (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0)
     (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
@@ -221,48 +219,17 @@ private theorem eventually_mfderiv_reglueMoveLift_eq [hK : Fact (3 ≤ Fintype.c
     (mfderiv_sigma (M := fun _ : C.V ↦ OnePoint ℂ) _ a).trans hmf⟩
 
 include hy hZ in
-/-- **The differential in the point of the regluing with an extra point is vertical.** Under the
-hypotheses of `TreeCurve.eventually_coe_reglueMoveLift`, for `((σ, τ), x)` near `((0, 0), x₀)`,
-where `x₀ j = y (inr (inr j))`, and every point `d` of the smooth locus, the map from the
-normalization `Σ _ : C.V, OnePoint ℂ` to the smooth locus of the universal curve that sends `z` to
-`C.reglueMoveLift hC y Z d σ τ x z.1 (OnePoint.toHomogeneous z.2)` is differentiable at every `z`
-whose homogeneous coordinates lie in the plumbed domain of `(σ, τ)` on `z.1` and at no node that
-stays, and its differential there takes values in the vertical space of the universal curve, the
-kernel of the differential of the projection. -/
-theorem eventually_mfderiv_reglueMoveLift_mem_verticalSpace [Fact (3 ≤ Fintype.card (K ⊕ M))]
-    (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0)
-    (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
-    (hsep : C.BranchCoordsSeparated Z) :
-    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      ∀ (d : curveSmoothLocus (K ⊕ M)) (z : Σ _ : C.V, OnePoint ℂ),
-        OnePoint.toHomogeneous z.2 ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 z.1 →
-        ¬ C.IsAtStayingNode Z p.1.1 p.1.2 z.1 (OnePoint.toHomogeneous z.2) →
-        MDifferentiableAt 𝓘(ℝ, ℂ)
-            (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))
-            (fun z' : Σ _ : C.V, OnePoint ℂ ↦
-              C.reglueMoveLift hC y Z d p.1.1 p.1.2 p.2 z'.1 (OnePoint.toHomogeneous z'.2)) z ∧
-          ∀ w : ℂ, mfderiv 𝓘(ℝ, ℂ)
-              (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))
-              (fun z' : Σ _ : C.V, OnePoint ℂ ↦
-                C.reglueMoveLift hC y Z d p.1.1 p.1.2 p.2 z'.1 (OnePoint.toHomogeneous z'.2)) z w ∈
-            (nodalCurveFamily (K ⊕ M)).verticalSpace
-              (C.reglueMoveLift hC y Z d p.1.1 p.1.2 p.2 z.1 (OnePoint.toHomogeneous z.2)) := by
-  filter_upwards [C.eventually_mfderiv_reglueMoveLift_eq y hy hZ hC hdet hyC hsep]
-    with p hp d z hz hn
-  obtain ⟨hd, D, -, hmf⟩ := hp d z hz hn
-  exact ⟨hd, mfderiv_mem_verticalSpace_of_mfderiv_eq_prod hmf⟩
-
-include hy hZ in
 /-- **The regluing with an extra point is holomorphic in the point.** Under the hypotheses of
 `TreeCurve.eventually_coe_reglueMoveLift`, for `((σ, τ), x)` near `((0, 0), x₀)`, where
-`x₀ j = y (inr (inr j))`, and every point `d` of the smooth locus, at every point `z` of the
-normalization whose homogeneous coordinates lie in the plumbed domain of `(σ, τ)` on `z.1` and at
-no node that stays, the differential of
-`z ↦ C.reglueMoveLift hC y Z d σ τ x z.1 (OnePoint.toHomogeneous z.2)` takes values in the
-vertical space of the universal curve, and as a map to that space it is complex linear from
-multiplication by `i` on the tangent space `ℂ` of the normalization to the complex structure of
-the fibre (`curveSmoothLocusVerticalStructure`). -/
-theorem eventually_isComplexLinear_mfderiv_reglueMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
+`x₀ j = y (inr (inr j))`, and every point `d` of the smooth locus, the map from the
+normalization `Σ _ : C.V, OnePoint ℂ` to the smooth locus of the universal curve that sends `z` to
+`C.reglueMoveLift hC y Z d σ τ x z.1 (OnePoint.toHomogeneous z.2)` is holomorphic for the
+universal curve at every `z` whose homogeneous coordinates lie in the plumbed domain of `(σ, τ)`
+on `z.1` and at no node that stays: it is real differentiable at `z`, its differential takes
+values in the vertical space, the kernel of the differential of the projection, and as a map to
+that space it is complex linear from multiplication by `i` on the tangent space `ℂ` of the
+normalization to the complex structure of the fibre (`curveSmoothLocusVerticalStructure`). -/
+theorem eventually_isHolomorphicAt_reglueMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
     (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0)
     (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
     (hsep : C.BranchCoordsSeparated Z) :
@@ -270,28 +237,13 @@ theorem eventually_isComplexLinear_mfderiv_reglueMoveLift [Fact (3 ≤ Fintype.c
       ∀ (d : curveSmoothLocus (K ⊕ M)) (z : Σ _ : C.V, OnePoint ℂ),
         OnePoint.toHomogeneous z.2 ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 z.1 →
         ¬ C.IsAtStayingNode Z p.1.1 p.1.2 z.1 (OnePoint.toHomogeneous z.2) →
-        ∃ hv : ∀ w : ℂ, mfderiv 𝓘(ℝ, ℂ)
-            (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))
-            (fun z' : Σ _ : C.V, OnePoint ℂ ↦
-              C.reglueMoveLift hC y Z d p.1.1 p.1.2 p.2 z'.1 (OnePoint.toHomogeneous z'.2)) z w ∈
-            (nodalCurveFamily (K ⊕ M)).verticalSpace
-              (C.reglueMoveLift hC y Z d p.1.1 p.1.2 p.2 z.1 (OnePoint.toHomogeneous z.2)),
-          IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-            ((nodalCurveFamily (K ⊕ M)).verticalStructure
-              (C.reglueMoveLift hC y Z d p.1.1 p.1.2 p.2 z.1
-                (OnePoint.toHomogeneous z.2))).toLinearMap
-            (LinearMap.codRestrict _
-              (mfderiv 𝓘(ℝ, ℂ)
-                (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))
-                (fun z' : Σ _ : C.V, OnePoint ℂ ↦
-                  C.reglueMoveLift hC y Z d p.1.1 p.1.2 p.2 z'.1 (OnePoint.toHomogeneous z'.2))
-                z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) := by
+        (nodalCurveFamily (K ⊕ M)).IsHolomorphicAt
+          (fun z' : Σ _ : C.V, OnePoint ℂ ↦
+            C.reglueMoveLift hC y Z d p.1.1 p.1.2 p.2 z'.1 (OnePoint.toHomogeneous z'.2)) z := by
   filter_upwards [C.eventually_mfderiv_reglueMoveLift_eq y hy hZ hC hdet hyC hsep]
     with p hp d z hz hn
-  obtain ⟨-, D, hD, hmf⟩ := hp d z hz hn
-  exact ⟨mfderiv_mem_verticalSpace_of_mfderiv_eq_prod hmf,
-    isComplexLinear_mfderiv_of_mfderiv_eq_prod hmf hD⟩
-
+  obtain ⟨hd, D, hD, hmf⟩ := hp d z hz hn
+  exact isHolomorphicAt_of_mfderiv_eq_prod hd hmf hD
 
 end TreeCurve
 
