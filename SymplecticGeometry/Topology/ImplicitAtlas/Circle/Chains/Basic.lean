@@ -20,6 +20,7 @@ public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.AlgebraicTopology.Singular.EquivariantChains
+public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.AlgebraicTopology.Singular.Relative
 
 /-!
@@ -263,6 +264,51 @@ lemma quasiIso_chainsFunctor_map_of_isIso_singularHomologyMap (N : ℤ) (M : C)
   infer_instance
 
 end Homology
+
+section Quotient
+
+variable (R : Type u) [Ring R]
+
+/-- The quotient map from the singular chains of the ambient space of a pair `Q` to its relative
+singular chains with coefficients in `R` (Tau Ceti's `TopPair.singularChainComplexπ`), with
+chain degree $n$ read in cochain degree $N - n$ on both sides, so that its target is a value of
+`chainsFunctor`. -/
+noncomputable def chainsFunctorπ (N : ℤ) (Q : TopPair.{u}) :
+    ((TauCeti.singularChains R).obj Q.fst).extend (ComplexShape.embeddingUpIntLE N) ⟶
+      (chainsFunctor (ModuleCat.{u} R) N).obj (ModuleCat.of R R, Q) :=
+  HomologicalComplex.extendMap (Q.singularChainComplexπ (ModuleCat.of R R) ≫
+    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _
+
+lemma chainsFunctorπ_def (N : ℤ) (Q : TopPair.{u}) :
+    chainsFunctorπ R N Q = HomologicalComplex.extendMap
+      (Q.singularChainComplexπ (ModuleCat.of R R) ≫
+        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ :=
+  (rfl)
+
+variable {R} in
+/-- The quotient map `chainsFunctorπ` is natural in maps of pairs `f`: it commutes with the map of
+relative chains that `chainsFunctor` gives `f` and the map of singular chains of the ambient
+spaces. -/
+@[reassoc]
+lemma chainsFunctorπ_naturality (N : ℤ) {Q Q' : TopPair.{u}} (f : Q ⟶ Q') :
+    chainsFunctorπ R N Q ≫ (chainsFunctor (ModuleCat.{u} R) N).map (𝟙 (ModuleCat.of R R) ×ₘ f) =
+      HomologicalComplex.extendMap ((TauCeti.singularChains R).map (TopPair.Hom.fst f)) _ ≫
+        chainsFunctorπ R N Q' := by
+  have h : (Q.singularChainComplexπ (ModuleCat.of R R) ≫
+      eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) ≫
+        ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).map f =
+      (TauCeti.singularChains R).map (TopPair.Hom.fst f) ≫
+        (Q'.singularChainComplexπ (ModuleCat.of R R) ≫
+          eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) := by
+    rw [TopPair.singularChainComplexFunctor_obj_map]
+    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+    exact (TopPair.singularChainComplexπ_pair_naturality_assoc f _ _).symm
+  rw [chainsFunctor_map_id_prod]
+  exact (HomologicalComplex.extendMap_comp _ _ _).symm.trans
+    ((congrArg (HomologicalComplex.extendMap · _) h).trans
+      (HomologicalComplex.extendMap_comp _ _ _))
+
+end Quotient
 
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
 C_\bullet(B(Y), B(Y'))$ induced by the Borel projection `circleBorel`, natural in the coefficient
