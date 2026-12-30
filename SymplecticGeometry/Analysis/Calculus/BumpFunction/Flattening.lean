@@ -7,11 +7,10 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
-import Mathlib.Analysis.Calculus.Deriv.CompMul
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Radial
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Radial
 
 /-!
 # Flattening a map at a point by a radial cut-off
@@ -38,7 +37,8 @@ and the `Lᵖ(μ)` norm of the cut-off term over the ball is at most `2 B M` tim
 `ρ ^ (2 / p)`; for the cylindrical measure `‖z‖⁻² dz` it does not depend on `ρ`.
 
 The smoothness and the bound on the derivative of `z ↦ χ (‖z‖ / ρ)` are the library's
-`ContDiff.comp_norm_of_eventuallyEq_const` and `norm_fderiv_comp_norm_le` for radial functions.
+`contDiff_cutoff_norm_div` and `norm_fderiv_cutoff_norm_div_le`
+(`Analysis/Calculus/BumpFunction/Radial.lean`).
 
 This is the flattening of a map near a node used to preglue pseudo-holomorphic curves at a bubble
 point, as in [Pardon2016], §C.6, stated here for maps on a ball of an inner product space with no
@@ -73,9 +73,10 @@ theorem cutoffFlatten_apply (χ : ℝ → ℝ) (v : V → E) (ρ : ℝ) (z : V) 
 variable {χ : ℝ → ℝ} {v : V → E} {ρ : ℝ} {z : V}
 
 /-- The flattened map is the constant `v 0` on the closed ball of radius `ρ`. -/
-theorem cutoffFlatten_eq_of_norm_le (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0) (hz : ‖z‖ ≤ ρ) :
+theorem cutoffFlatten_eq_of_norm_le (hχ0 : ∀ t ≤ 1, χ t = 0) (hz : ‖z‖ ≤ ρ) :
     cutoffFlatten χ v ρ z = v 0 := by
-  rw [cutoffFlatten_apply, hχ0 _ ((div_le_one hρ).2 hz), zero_smul, add_zero]
+  rw [cutoffFlatten_apply, hχ0 _ (div_le_one_of_le₀ hz ((norm_nonneg z).trans hz)), zero_smul,
+    add_zero]
 
 /-- The flattened map agrees with `v` where `2 ρ ≤ ‖z‖`. -/
 theorem cutoffFlatten_eq_of_two_mul_le_norm (hρ : 0 < ρ) (hχ1 : ∀ t, 2 ≤ t → χ t = 1)
@@ -83,10 +84,10 @@ theorem cutoffFlatten_eq_of_two_mul_le_norm (hρ : 0 < ρ) (hχ1 : ∀ t, 2 ≤ 
   rw [cutoffFlatten_apply, hχ1 _ ((le_div_iff₀ hρ).2 hz), one_smul, add_sub_cancel]
 
 /-- Near a point of the open ball of radius `ρ`, the flattened map is the constant `v 0`. -/
-theorem cutoffFlatten_eventuallyEq_const (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0)
-    (hz : ‖z‖ < ρ) : cutoffFlatten χ v ρ =ᶠ[𝓝 z] fun _ ↦ v 0 := by
+theorem cutoffFlatten_eventuallyEq_const (hχ0 : ∀ t ≤ 1, χ t = 0) (hz : ‖z‖ < ρ) :
+    cutoffFlatten χ v ρ =ᶠ[𝓝 z] fun _ ↦ v 0 := by
   filter_upwards [(isOpen_lt continuous_norm continuous_const).mem_nhds hz] with y hy
-  exact cutoffFlatten_eq_of_norm_le hρ hχ0 (le_of_lt hy)
+  exact cutoffFlatten_eq_of_norm_le hχ0 (le_of_lt hy)
 
 /-- Near a point with `2 ρ < ‖z‖`, the flattened map agrees with `v`. -/
 theorem cutoffFlatten_eventuallyEq (hρ : 0 < ρ) (hχ1 : ∀ t, 2 ≤ t → χ t = 1)
@@ -94,46 +95,9 @@ theorem cutoffFlatten_eventuallyEq (hρ : 0 < ρ) (hχ1 : ∀ t, 2 ≤ t → χ 
   filter_upwards [(isOpen_lt continuous_const continuous_norm).mem_nhds hz] with y hy
   exact cutoffFlatten_eq_of_two_mul_le_norm hρ hχ1 (le_of_lt hy)
 
-variable [InnerProductSpace ℝ V]
+section NormedSpace
 
-/-- The radial factor `z ↦ χ (‖z‖ / ρ)` is `Cⁿ` on `V` when `χ` is `Cⁿ` and vanishes on
-`(-∞, 1]`. -/
-theorem contDiff_cutoff_norm_div {n : WithTop ℕ∞} (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0)
-    (hχ : ContDiff ℝ n χ) : ContDiff ℝ n fun z : V ↦ χ (‖z‖ / ρ) := by
-  refine (hχ.comp (contDiff_id.div_const ρ)).comp_norm_of_eventuallyEq_const ?_
-  filter_upwards [Iio_mem_nhds hρ] with t ht
-  simp only [Function.comp_apply, id, zero_div]
-  rw [hχ0 _ ((div_le_one hρ).2 (le_of_lt ht)), hχ0 0 zero_le_one]
-
-/-- The radial factor `z ↦ χ (‖z‖ / ρ)` has derivative of norm at most `B / ρ` when
-`|χ'| ≤ B`. -/
-theorem norm_fderiv_cutoff_norm_div_le (hρ : 0 < ρ) {B : ℝ} (hB : ∀ t, |deriv χ t| ≤ B)
-    (z : V) : ‖fderiv ℝ (fun y : V ↦ χ (‖y‖ / ρ)) z‖ ≤ B / ρ := by
-  refine (norm_fderiv_comp_norm_le (fun t ↦ χ (t / ρ)) z).trans ?_
-  have : deriv (fun t ↦ χ (t / ρ)) ‖z‖ = ρ⁻¹ * deriv χ (‖z‖ / ρ) := by
-    simpa only [div_eq_inv_mul, smul_eq_mul] using deriv_comp_mul_left (f := χ) ρ⁻¹ ‖z‖
-  rw [this, Real.norm_eq_abs, abs_mul, abs_inv, abs_of_pos hρ, inv_mul_eq_div]
-  gcongr
-  exact hB _
-
-/-- The flattened map is `Cⁿ` on every set on which `v` is, when `χ` is `Cⁿ` and vanishes on
-`(-∞, 1]`. -/
-theorem contDiffOn_cutoffFlatten {n : WithTop ℕ∞} {U : Set V} (hρ : 0 < ρ)
-    (hχ0 : ∀ t ≤ 1, χ t = 0) (hχ : ContDiff ℝ n χ) (hv : ContDiffOn ℝ n v U) :
-    ContDiffOn ℝ n (cutoffFlatten χ v ρ) U := by
-  rw [cutoffFlatten_def]
-  exact contDiffOn_const.add
-    ((contDiff_cutoff_norm_div hρ hχ0 hχ).contDiffOn.smul (hv.sub contDiffOn_const))
-
-/-- The flattened map is differentiable on every set on which `v` is, when `χ` is `C¹` and
-vanishes on `(-∞, 1]`. -/
-theorem differentiableOn_cutoffFlatten {U : Set V} (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0)
-    (hχ : ContDiff ℝ 1 χ) (hv : DifferentiableOn ℝ v U) :
-    DifferentiableOn ℝ (cutoffFlatten χ v ρ) U := by
-  rw [cutoffFlatten_def]
-  exact (differentiableOn_const _).add
-    (((contDiff_cutoff_norm_div hρ hχ0 hχ).differentiable one_ne_zero).differentiableOn.smul
-      (hv.sub (differentiableOn_const _)))
+variable [NormedSpace ℝ V]
 
 /-- Where the radial factor and `v` are differentiable, the derivative of the flattened map is
 `χ (‖z‖ / ρ) • fderiv ℝ v z` plus the derivative of the radial factor times `v z - v 0`. -/
@@ -145,6 +109,14 @@ theorem hasFDerivAt_cutoffFlatten
   rw [cutoffFlatten_def]
   simpa using (hχ.hasFDerivAt.smul (hv.hasFDerivAt.sub_const (v 0))).const_add (v 0)
 
+/-- Where the radial factor and `v` are differentiable, the term that the cut-off adds to the
+derivative of the flattened map is the derivative of the radial factor times `v z - v 0`. -/
+theorem fderiv_cutoffFlatten_sub_eq_smulRight
+    (hχ : DifferentiableAt ℝ (fun y : V ↦ χ (‖y‖ / ρ)) z) (hv : DifferentiableAt ℝ v z) :
+    fderiv ℝ (cutoffFlatten χ v ρ) z - χ (‖z‖ / ρ) • fderiv ℝ v z =
+      (fderiv ℝ (fun y : V ↦ χ (‖y‖ / ρ)) z).smulRight (v z - v 0) := by
+  rw [(hasFDerivAt_cutoffFlatten hχ hv).fderiv, add_sub_cancel_left]
+
 /-- The term that the cut-off adds to the derivative of the flattened map vanishes off the closed
 annulus `ρ ≤ ‖z‖ ≤ 2 ρ`. -/
 theorem fderiv_cutoffFlatten_sub_eq_zero (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ t = 0)
@@ -152,11 +124,34 @@ theorem fderiv_cutoffFlatten_sub_eq_zero (hρ : 0 < ρ) (hχ0 : ∀ t ≤ 1, χ 
     fderiv ℝ (cutoffFlatten χ v ρ) z - χ (‖z‖ / ρ) • fderiv ℝ v z = 0 := by
   simp only [Set.mem_sdiff, mem_closedBall, dist_zero_right, mem_ball, not_and, not_lt] at hz
   by_cases h : ‖z‖ < ρ
-  · rw [(cutoffFlatten_eventuallyEq_const hρ hχ0 h).fderiv_eq, fderiv_const_apply,
+  · rw [(cutoffFlatten_eventuallyEq_const hχ0 h).fderiv_eq, fderiv_const_apply,
       hχ0 _ ((div_le_one hρ).2 (le_of_lt h)), zero_smul, sub_zero]
   · have h2 : 2 * ρ < ‖z‖ := lt_of_not_ge fun h' ↦ h (lt_of_not_ge (hz h'))
     rw [(cutoffFlatten_eventuallyEq hρ hχ1 h2).fderiv_eq,
       hχ1 _ ((le_div_iff₀ hρ).2 (le_of_lt h2)), one_smul, sub_self]
+
+end NormedSpace
+
+variable [InnerProductSpace ℝ V]
+
+/-- The flattened map is `Cⁿ` on every set on which `v` is, when `χ` is `Cⁿ` and vanishes on
+`(-∞, 1]`. -/
+theorem contDiffOn_cutoffFlatten {n : WithTop ℕ∞} {U : Set V}
+    (hχ0 : ∀ t ≤ 1, χ t = 0) (hχ : ContDiff ℝ n χ) (hv : ContDiffOn ℝ n v U) :
+    ContDiffOn ℝ n (cutoffFlatten χ v ρ) U := by
+  rw [cutoffFlatten_def]
+  exact contDiffOn_const.add
+    ((contDiff_cutoff_norm_div hχ0 hχ).contDiffOn.smul (hv.sub contDiffOn_const))
+
+/-- The flattened map is differentiable on every set on which `v` is, when `χ` is `C¹` and
+vanishes on `(-∞, 1]`. -/
+theorem differentiableOn_cutoffFlatten {U : Set V} (hχ0 : ∀ t ≤ 1, χ t = 0)
+    (hχ : ContDiff ℝ 1 χ) (hv : DifferentiableOn ℝ v U) :
+    DifferentiableOn ℝ (cutoffFlatten χ v ρ) U := by
+  rw [cutoffFlatten_def]
+  exact (differentiableOn_const _).add
+    (((contDiff_cutoff_norm_div hχ0 hχ).differentiable one_ne_zero).differentiableOn.smul
+      (hv.sub (differentiableOn_const _)))
 
 /-- On the part of the closed annulus `ρ ≤ ‖z‖ ≤ 2 ρ` in a ball `ball 0 r` on which `v` is
 differentiable with `‖fderiv ℝ v‖ ≤ M`, the term that a `C¹` cut-off with `|χ'| ≤ B` adds to the
@@ -169,9 +164,8 @@ theorem norm_fderiv_cutoffFlatten_sub_le {r B M : ℝ} (hρ : 0 < ρ) (hχ0 : �
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM z hz)
   have hvz : DifferentiableAt ℝ v z := hv.differentiableAt (isOpen_ball.mem_nhds hz)
-  have hg := (contDiff_cutoff_norm_div (V := V) hρ hχ0 hχ).differentiable one_ne_zero z
-  rw [(hasFDerivAt_cutoffFlatten hg hvz).fderiv, add_sub_cancel_left,
-    ContinuousLinearMap.norm_smulRight_apply]
+  have hg := (contDiff_cutoff_norm_div (V := V) (ρ := ρ) hχ0 hχ).differentiable one_ne_zero z
+  rw [fderiv_cutoffFlatten_sub_eq_smulRight hg hvz, ContinuousLinearMap.norm_smulRight_apply]
   have h0 : (0 : V) ∈ ball 0 r := mem_ball_self (pos_of_mem_ball hz)
   have hmv : ‖v z - v 0‖ ≤ M * ‖z‖ := by
     simpa using (convex_ball (0 : V) r).norm_image_sub_le_of_norm_fderiv_le
@@ -232,7 +226,7 @@ theorem eLpNorm_fderiv_cutoffFlatten_sub_le [MeasurableSpace V] [OpensMeasurable
       simpa [A] using hzA.1
     · rw [fderiv_cutoffFlatten_sub_eq_zero hρ hχ0 hχ1 hzA, norm_zero]
       exact norm_nonneg _
-  have hg := (contDiff_cutoff_norm_div (V := V) hρ hχ0 hχ)
+  have hg := (contDiff_cutoff_norm_div (V := V) (ρ := ρ) hχ0 hχ)
   have hmeas : AEStronglyMeasurable
       (fun z ↦ fderiv ℝ (cutoffFlatten χ v ρ) z - χ (‖z‖ / ρ) • fderiv ℝ v z)
       (μ.restrict (ball 0 r)) := by
@@ -245,8 +239,7 @@ theorem eLpNorm_fderiv_cutoffFlatten_sub_le [MeasurableSpace V] [OpensMeasurable
       (ae_restrict_of_forall_mem measurableSet_ball fun z hz ↦ ?_)
     have hvz : DifferentiableAt ℝ v z := hv.differentiableAt (isOpen_ball.mem_nhds hz)
     beta_reduce
-    rw [(hasFDerivAt_cutoffFlatten (hg.differentiable one_ne_zero z) hvz).fderiv,
-      add_sub_cancel_left]
+    rw [fderiv_cutoffFlatten_sub_eq_smulRight (hg.differentiable one_ne_zero z) hvz]
     ext
     simp
   rcases le_or_gt r 0 with hr | hr
