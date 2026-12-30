@@ -200,7 +200,7 @@ theorem gluePunctureIndex_lt_gluePunctureIndex {k k' : Fin (D.length + 2)}
 /-- **The point `0` of a cylinder goes to a puncture.** The point `0` of the cylinder `i` of `D`
 goes to the puncture of the glued domain that the puncture `i` of `D` names, the puncture at the
 start of the glued cylinder that contains the cylinder `i`. -/
-theorem glueIncl_cylinders_zero (i : Fin (D.length + 1)) :
+theorem glueIncl_cylinders_zero_eq_puncture (i : Fin (D.length + 1)) :
     glueIncl h ha ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ =
       (D.glue a t h ha).puncture (gluePunctureIndex h ha i.castSucc) := by
   rw [glueIncl_cylinders_coe, mul_zero, gluePunctureIndex_castSucc, puncture_castSucc]
@@ -222,7 +222,7 @@ theorem glueIncl_eq_puncture_gluePunctureIndex {k : Fin (D.length + 2)}
     (hx : Quotient.mk (gluedRelSetoid D.data) x = D.puncture k) :
     glueIncl h ha x = (D.glue a t h ha).puncture (gluePunctureIndex h ha k) := by
   obtain ⟨i, rfl, rfl⟩ | ⟨i, rfl, rfl⟩ := D.mk_eq_puncture_iff.1 hx
-  exacts [glueIncl_cylinders_zero h ha i, glueIncl_cylinders_infty_eq_puncture h ha hk]
+  exacts [glueIncl_cylinders_zero_eq_puncture h ha i, glueIncl_cylinders_infty_eq_puncture h ha hk]
 
 end TrajectoryDomain
 
