@@ -1038,12 +1038,12 @@ the choice of `f` in `MFSet.IsSaturated.homologyIsoSingular`.
   in `CircleMFSet.{0}`, with `vertex 0` as the map of spaces: a saturated
   circle MF-set has a space of the size of a type in `Type 0`, being
   covered by the orbits of the maps of its indices), the standard simplicial
-  $S^1$-MF-set of Decision 3, and `CircleMFSet.homologyIso` (Pardon, Lemma
+  $S^1$-MF-set of Decision 3, and `CircleMFSet.IsSaturated.homologyIso` (Pardon, Lemma
   8.7.10): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains/Basic.lean`,
   with the transfer inducing $(-1)^n\pi^!$ on homology for the generator
   `w₀` of step 9b (step 9 of its route).
 
-#### Route: `CircleMFSet.homologyIso`
+#### Route: `CircleMFSet.IsSaturated.homologyIso`
 
 **The statement.** For `Y : CircleMFSet.{0}` with `hY : Y.IsSaturated`, a
 commutative ring `R : Type` and `X : Type` with a continuous action of
@@ -1193,8 +1193,8 @@ The steps, in building order:
    for the space $(X\times E)/S^1$, then `MFSet.simplicialChainsIso`;
    natural in `X`. For `F : simplicial hE ⟶ Y` with $E$ = `Y.space` and
    `Hom.spaceMap F = ContinuousMap.id` (the convention of
-   `CircleMFSet.IsSaturated.exists_extension`; every morphism this route
-   builds has it, and for another map of spaces $\phi$ the composite below
+   `CircleMFSet.IsSaturated.exists_extension`; every morphism out of
+   `simplicial _` or `simplicialPL _` that this route builds has it, and for another map of spaces $\phi$ the composite below
    is followed by $1\times\phi$), the composite of `chainsPushforward F`
    and `chainsToSingular τ hτ`, read through step 2, sends a singular simplex $\varphi$ to
    $\varphi_*(c_f)$, where $c_f$ is a singular chain of the standard
@@ -1261,7 +1261,7 @@ The steps, in building order:
    `P ≫ chainsPushforward K` is the homotopy. Blocked by steps 2, 3 and
    4.
 8. **The quasi-isomorphism and the isomorphism**,
-   `CircleMFSet/Chains/QuasiIso.lean` and `CircleMFSet/Homology.lean`.
+   `CircleMFSet/Chains/QuasiIso.lean` and `CircleMFSet/Chains/Homology.lean`.
    With `F := simplicialToSimplicialPL _ ≫ G`, the maps
    `chainsToSingular τ hτ` and $\Psi$ (the inverse of
    `CircleMFSet.simplicialChainsIso` followed by `chainsPushforward F`)
@@ -1274,7 +1274,8 @@ The steps, in building order:
    hypothesis `Hom.spaceMap F = ContinuousMap.id`), and since each
    `chainsToSingular τ hτ` is a homotopy inverse of each such $\Psi$, the
    map on homology depends neither on `τ` nor on `F`. The route needs no
-   morphism with another map of spaces. This step defines
+   morphism out of `simplicial _` or `simplicialPL _` with another map of
+   spaces. This step defines
    `CircleMFSet.IsSaturated.homologyIsoBorel`, the homology of
    `chainsToSingular` followed by `circleBorel.universalHomologyIso` of step
    1, and `CircleMFSet.IsSaturated.homologyIso`, its composite with the

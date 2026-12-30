@@ -128,9 +128,9 @@ theorem exists_isRescalingTree_isStableAttached_replaceLeaves [Fintype s] [Nontr
 root spheres take the value `m` at `∞`, and `z a ν` points of the plane, pairwise distinct for all
 large `ν`, that all tend to `q`. Then along a subsequence `φ` there are a tree `R` rooted at `w₀`
 with stable attached spheres `U`, whose root sphere takes the value `m` at `∞`, whose non-constant
-spheres are those of the trees `S a`, with the same maps (`HasSameSpheres`), and embeddings `ιS a`
-that make each `S a` a full subtree of `R`, with its spheres (`IsFullSubtreeEmbedding`), such that
-either
+spheres are those of the trees `S a`, with the same maps (`HasSameSpheres`), each of whose spheres
+is a sphere `V a j` of some `S a` or the constant map `m`, and embeddings `ιS a` that make each
+`S a` a full subtree of `R`, with its spheres (`IsFullSubtreeEmbedding`), such that either
 
 * `s` has one element `a`, and every level of `R` is a level of `S a`; or
 * `s` has at least two elements, and there is a tree `P` of rescaled differences of the points
@@ -143,6 +143,7 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
       (ιS : ∀ a, (S a).ι ↪ R.ι),
       R.IsStableAttached U m ∧ HasSameSpheres U (Sigma.uncurry V) ∧
+      (∀ X, (∃ a j, U X = V a j) ∨ U X = fun _ ↦ m) ∧
       (∀ a, R.IsFullSubtreeEmbedding U (S a) (V a) (ιS a)) ∧
       ((Subsingleton s ∧ ∃ a, ∀ X, ∃ j, X = ιS a j) ∨
         Nontrivial s ∧ ∃ (P : BubbleLevelTree w₀) (e : s ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)
@@ -155,18 +156,20 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
     refine ⟨id, strictMono_id, (S a).recenter w₀, V a, fun b ↦ ha b ▸ Embedding.refl _,
       (isStableAttached_recenter_iff w₀).2 (hS a),
       hasSameSpheres_comp_of_injective (Sigma.uncurry V) sigma_mk_injective fun ⟨b, j⟩ _ ↦ ?_,
-      fun b ↦ ?_, .inl ⟨hs, a, fun X ↦ ⟨X, rfl⟩⟩⟩
+      fun X ↦ .inl ⟨a, X, rfl⟩, fun b ↦ ?_, .inl ⟨hs, a, fun X ↦ ⟨X, rfl⟩⟩⟩
     · obtain rfl := ha b
       exact ⟨j, rfl⟩
     · obtain rfl := ha b
       exact (isFullSubtreeEmbedding_recenter_iff _).1 (.refl _ _)
   · -- Several trees replace the leaves of the tree of rescaled differences of their points.
     have := Fintype.ofFinite s
-    obtain ⟨φ, hφ, P, e, c, ε, h, hst, -, -, hsame⟩ :=
+    obtain ⟨φ, hφ, P, e, c, ε, h, hst, -, hlev, hsame⟩ :=
       exists_isRescalingTree_isStableAttached_replaceLeaves hz hq w₀ hS
     have hR := isReplaceLeavesEmbedding_replaceLeaves P e h.apply_ne_root h.parent_ne_some_apply
       S V m fun _ ↦ h.two_le_natCard
-    exact ⟨φ, hφ, _, _, _, hst, hsame, hR.inr, .inr ⟨hs, P, e, c, ε, h, _, hR⟩⟩
+    refine ⟨φ, hφ, _, _, _, hst, hsame, fun X ↦ ?_, hR.inr, .inr ⟨hs, P, e, c, ε, h, _, hR⟩⟩
+    rcases hlev X with ⟨-, -, -, hX⟩ | ⟨a, j, -, hX⟩
+    exacts [.inr hX, .inl ⟨a, j, hX⟩]
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
