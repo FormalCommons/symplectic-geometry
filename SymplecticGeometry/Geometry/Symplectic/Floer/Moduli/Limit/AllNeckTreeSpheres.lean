@@ -180,12 +180,12 @@ theorem IsFullSubtreeEmbedding.spliceAllNeckTrees {u : T.ι → OnePoint ℂ →
     (hn : ∀ j, ι j ∉ range n) :
     (T.spliceAllNeckTrees n hleaf S).IsFullSubtreeEmbedding
       (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V) Q W
-      (ι.trans ⟨_, spliceAllNeckTreesInl_injective T n hleaf S⟩) where
+      (ι.trans (T.spliceAllNeckTreesInlEmbedding n hleaf S)) where
   w_eq j hj := by
-    simp only [Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
+    simp only [Function.Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply]
     rw [spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem (hn j), h.w_eq j hj]
   exists_eq_of_parent_eq_some j x hx := by
-    simp only [Function.Embedding.trans_apply, Function.Embedding.coeFn_mk] at hx ⊢
+    simp only [Function.Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply] at hx ⊢
     obtain ⟨c, hcj, ⟨-, rfl⟩ | ⟨hcn, -⟩⟩ :=
       spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff.1 hx
     · obtain ⟨j', hj', rfl⟩ := h.exists_eq_of_parent_eq_some j c hcj
@@ -193,11 +193,11 @@ theorem IsFullSubtreeEmbedding.spliceAllNeckTrees {u : T.ι → OnePoint ℂ →
     · obtain ⟨j', -, rfl⟩ := h.exists_eq_of_parent_eq_some j c hcj
       exact (hn j' hcn).elim
   parent_eq j j' hj := by
-    simp only [Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
+    simp only [Function.Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply]
     rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hn j), h.parent_eq j j' hj,
       Option.map_some]
   sphere_eq j := by
-    simp only [Function.Embedding.trans_apply, Function.Embedding.coeFn_mk]
+    simp only [Function.Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply]
     rw [replaceLeavesSphere_spliceAllNeckTreesInl, h.sphere_eq j]
 
 end spliceAllNeckTrees
@@ -218,22 +218,22 @@ for `a : t`, hung in the necks above the levels `n a`: for `k` in `s` it is `ιS
 def spliceAllNeckTreesEmbedding (ιS : ∀ b : s, (S b).ι ↪ T.ι) (k : {k // k ∈ s ∨ k ∈ t}) :
     (S k).ι ↪ (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).ι :=
   if h : (k : κ) ∈ s then
-    (ιS ⟨k, h⟩).trans ⟨_, spliceAllNeckTreesInl_injective T n hleaf fun a : t ↦ S a⟩
-  else ⟨_, spliceAllNeckTreesInr_injective T n hleaf (fun a : t ↦ S a)
-    ⟨k, k.property.resolve_left h⟩⟩
+    (ιS ⟨k, h⟩).trans (T.spliceAllNeckTreesInlEmbedding n hleaf fun a : t ↦ S a)
+  else T.spliceAllNeckTreesInrEmbedding n hleaf (fun a : t ↦ S a)
+    ⟨k, k.property.resolve_left h⟩
 
 theorem spliceAllNeckTreesEmbedding_of_mem (ιS : ∀ b : s, (S b).ι ↪ T.ι)
     (k : {k // k ∈ s ∨ k ∈ t}) (h : (k : κ) ∈ s) :
     T.spliceAllNeckTreesEmbedding n hleaf S ιS k =
-      (ιS ⟨k, h⟩).trans ⟨_, spliceAllNeckTreesInl_injective T n hleaf fun a : t ↦ S a⟩ := by
+      (ιS ⟨k, h⟩).trans (T.spliceAllNeckTreesInlEmbedding n hleaf fun a : t ↦ S a) := by
   ext
   simp [spliceAllNeckTreesEmbedding, h]
 
 theorem spliceAllNeckTreesEmbedding_of_notMem (ιS : ∀ b : s, (S b).ι ↪ T.ι)
     (k : {k // k ∈ s ∨ k ∈ t}) (h : (k : κ) ∉ s) :
     T.spliceAllNeckTreesEmbedding n hleaf S ιS k =
-      ⟨_, spliceAllNeckTreesInr_injective T n hleaf (fun a : t ↦ S a)
-        ⟨k, k.property.resolve_left h⟩⟩ := by
+      T.spliceAllNeckTreesInrEmbedding n hleaf (fun a : t ↦ S a)
+        ⟨k, k.property.resolve_left h⟩ := by
   ext
   simp [spliceAllNeckTreesEmbedding, h]
 
@@ -260,9 +260,9 @@ theorem isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding
     {W : (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).ι → OnePoint ℂ → M}
     {V : ∀ k, (S k).ι → OnePoint ℂ → M} {ιS : ∀ b : s, (S b).ι ↪ T.ι}
     (hs : ∀ b : s, (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).IsFullSubtreeEmbedding W
-      (S b) (V b) ((ιS b).trans ⟨_, spliceAllNeckTreesInl_injective T n hleaf fun a : t ↦ S a⟩))
+      (S b) (V b) ((ιS b).trans (T.spliceAllNeckTreesInlEmbedding n hleaf fun a : t ↦ S a)))
     (ht : ∀ a : t, (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).IsFullSubtreeEmbedding W
-      (S a) (V a) ⟨_, spliceAllNeckTreesInr_injective T n hleaf (fun a : t ↦ S a) a⟩)
+      (S a) (V a) (T.spliceAllNeckTreesInrEmbedding n hleaf (fun a : t ↦ S a) a))
     (k : {k // k ∈ s ∨ k ∈ t}) :
     (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).IsFullSubtreeEmbedding W (S k) (V k)
       (T.spliceAllNeckTreesEmbedding n hleaf S ιS k) := by
