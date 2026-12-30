@@ -78,6 +78,9 @@ The construction has two steps.
   `SymplecticGeometry.NegGradientBoxChart.nontrivial_stable`: at a nondegenerate critical point,
   the unstable space of a box chart is nontrivial when the Morse index is positive, and the
   stable space when it is less than the dimension.
+* `SymplecticGeometry.NegGradientBoxChart.readFDeriv`: the derivative at `B.addL w` of the
+  time-`t` map of the negative gradient flow in the chart `B.q`, read as a linear map of
+  `B.stable × B.unstable` through `B.addLEquiv`.
 * `SymplecticGeometry.NegGradientBoxChart.tangentChart`: the chart `B.q` followed by the inverse
   of Mathlib's `tangentSpaceCastModel` at `c`, a partial homeomorphism from `M` to the tangent
   space at `c` whose inverse sends `x.1 + x.2` to `B.read x`
@@ -522,6 +525,27 @@ noncomputable def read (y : B.stable × B.unstable) : M :=
 
 theorem read_def (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
 
+/-- **The derivative of a time map read in the box chart.** The derivative at `B.addL w` of the
+time-`t` map `q ∘ φ t ∘ q.symm` of the negative gradient flow `φ` in the chart `q = B.q`,
+conjugated by `B.addLEquiv` to a linear map of `B.stable × B.unstable`. -/
+noncomputable def readFDeriv (t : ℝ) (w : B.stable × B.unstable) :
+    B.stable × B.unstable →L[ℝ] B.stable × B.unstable :=
+  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+    (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL w))).comp B.addL
+
+theorem readFDeriv_def (t : ℝ) (w : B.stable × B.unstable) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    B.readFDeriv t w = ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL w))).comp B.addL :=
+  (rfl)
+
+theorem readFDeriv_apply (t : ℝ) (w v : B.stable × B.unstable) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    B.readFDeriv t w v = B.addLEquiv.symm
+      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL w) (B.addL v)) :=
+  (rfl)
+
 /-- **The chart of a box chart read in the tangent space.** The chart `B.q` of a box chart `B`
 at `c`, followed by the inverse `ι` of Mathlib's `tangentSpaceCastModel` at `c`, which reads a
 vector of the model space `E` in the tangent space at `c`. It is a partial homeomorphism from `M`
@@ -738,6 +762,21 @@ theorem coe_unstableEquivKer_symm_apply (v : LinearMap.ker (B.P : E →ₗ[ℝ] 
     (B.unstableEquivKer.symm v : TangentSpace 𝓘(ℝ, E) c) =
       (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v : E) :=
   ContinuousLinearEquiv.ofSubmodules_symm_apply _ _ _
+
+/-- Linear maps `B.unstable →L[ℝ] B.stable` tending to `0`, read as linear maps from `ker B.P` to
+`range B.P` through `B.unstableEquivKer` and `B.stableEquivRange`, tend to `0`. -/
+theorem tendsto_stableEquivRange_comp_comp_unstableEquivKer_symm
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {α : Type*} {l : Filter α}
+    {τ : α → B.unstable →L[ℝ] B.stable} (hτ : Tendsto τ l (𝓝 0)) :
+    Tendsto (fun a ↦
+      (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L τ a ∘L
+        (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable))
+      l (𝓝 0) := by
+  have hc : Continuous fun σ : B.unstable →L[ℝ] B.stable ↦
+      (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L σ ∘L
+        (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable) := by
+    fun_prop
+  simpa [comp_def] using (hc.tendsto 0).comp hτ
 
 /-- A pair of a stable and an unstable vector at the critical point is read by the chart of a box
 chart as the sum, in the model space, of their images in the range and the kernel of `P`. -/

@@ -76,30 +76,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {r : M} (B : NegGradientBoxChart g hf r)
 
-/-- Linear maps `B.unstable →L[ℝ] B.stable` tending to `0`, read as linear maps from `ker B.P` to
-`range B.P` through `B.unstableEquivKer` and `B.stableEquivRange`, tend to `0`. -/
-theorem tendsto_stableEquivRange_comp_comp_unstableEquivKer_symm {α : Type*} {l : Filter α}
-    {τ : α → B.unstable →L[ℝ] B.stable} :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    Tendsto τ l (𝓝 0) → Tendsto (fun a ↦
-      (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L τ a ∘L
-        (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable))
-      l (𝓝 0) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  intro hτ
-  have hc : Continuous fun σ : B.unstable →L[ℝ] B.stable ↦
-      (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L σ ∘L
-        (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable) := by
-    fun_prop
-  simpa [Function.comp_def] using (hc.tendsto 0).comp hτ
-
 /-- **Through a box chart and out of it, the derivative on a graph factors through the passage.**
-Let `y = B.read w` and `x = φ_t y` lie in the source of `B.q`, and suppose that `Dₜ`, the
-derivative at `B.addL w` of the time map `B.q ∘ φ t ∘ B.q.symm` read in `B.stable × B.unstable`,
-maps the graph `{(τ u, u)}` onto the graph `{(τ' u, u)}`. Let `e` be a partial homeomorphism of
-`M` into `E` and `s` a time. Then the derivative of the time-`(t + s)` map at `y`, read through
-`B.addL` and the differential of `B.q` at `y` at the start and through the differential of `e` at
-the end, is on the graph of `τ` the composite of the passage `u ↦ (Dₜ (τ u, u)).2` of
+Let `y = B.read w` and `x = φ_t y` lie in the source of `B.q`, and suppose that
+`B.readFDeriv t w`, the derivative of the time-`t` map read in `B.stable × B.unstable`, maps the
+graph `{(τ u, u)}` into the graph `{(τ' u, u)}`. Let `e` be a partial homeomorphism of `M` into
+`E` and `s` a time. Then the derivative of the time-`(t + s)` map at `y`, read through `B.addL`
+and the differential of `B.q` at `y` at the start and through the differential of `e` at the end,
+is on the graph of `τ` the composite of the passage `u ↦ (B.readFDeriv t w (τ u, u)).2` of
 `B.unstable`, the equivalence `B.unstableEquivKer` onto `ker B.P`, the graph map `k ↦ k + φ' k`,
 where `φ'` is `τ'` read as a linear map from `ker B.P` to `range B.P`, and the derivative of the
 time-`s` map at `x`, read through the differential of `B.q` at `x` and that of `e`. -/
@@ -107,11 +90,9 @@ theorem mfderiv_negGradientFlow_add_comp_addL_comp_prod_eq
     {e : OpenPartialHomeomorph M E} {w : B.stable × B.unstable} {t s : ℝ}
     {τ τ' : B.unstable →L[ℝ] B.stable} (hwq : B.addL w ∈ B.q.target)
     (hxq : negGradientFlow g hf t (B.read w) ∈ B.q.source)
-    (hgraph : Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL w))).comp B.addL :
-          B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
-            B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
-        (LinearMap.range (τ.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
+    (hgraph : Submodule.map
+        (B.readFDeriv t w : B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+        (LinearMap.range (τ.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) ≤
       LinearMap.range (τ'.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) :
     ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (t + s) (B.read w)) ∘L
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (t + s)) (B.read w) ∘L
@@ -126,12 +107,8 @@ theorem mfderiv_negGradientFlow_add_comp_addL_comp_prod_eq
             ((B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L τ' ∘L
               (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable))) ∘L
         (B.unstableEquivKer : B.unstable →L[ℝ] LinearMap.ker (B.P : E →ₗ[ℝ] E)) ∘L
-        (ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L
-          (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-            (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL w))).comp B.addL) ∘L
+        (ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L B.readFDeriv t w ∘L
           τ.prod (.id ℝ B.unstable)) := by
-  -- The norm on `B.unstable` that `ContinuousLinearMap.map_range_prod_eq_range_prod_iff` uses.
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hq₁ := B.mem_maximalAtlas_one
   set y := B.read w
   set x := negGradientFlow g hf t y
@@ -157,21 +134,21 @@ theorem mfderiv_negGradientFlow_add_comp_addL_comp_prod_eq
     refine ContinuousLinearMap.ext fun v ↦ ?_
     -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`.
     exact congrArg (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e _) (DFunLike.congr_fun h v)
-  -- The passage carries `(τ u, u)` to `(τ' (L u), L u)`.
-  have hfst := (ContinuousLinearMap.map_range_prod_eq_range_prod_iff.1 hgraph).2
-  set L := ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L
-    (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp T).comp B.addL) ∘L
-      τ.prod (.id ℝ B.unstable) with hL
+  -- The passage carries `(τ u, u)` into the graph of `τ'`, so to `(τ' (L u), L u)`.
+  set L := ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L B.readFDeriv t w ∘L
+    τ.prod (.id ℝ B.unstable) with hL
   set G : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] E :=
     (LinearMap.ker (B.P : E →ₗ[ℝ] E)).subtypeL +
       (LinearMap.range (B.P : E →ₗ[ℝ] E)).subtypeL ∘L
         ((B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L τ' ∘L
           (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable)) with hG
   have hTu (u : B.unstable) : T (B.addL (τ u, u)) = G (B.unstableEquivKer (L u)) := by
-    have h := hfst u
+    obtain ⟨v, hv⟩ := hgraph (Submodule.mem_map_of_mem (LinearMap.mem_range_self _ u))
+    have hv' : (τ' v, v) = B.readFDeriv t w (τ u, u) := by simpa using hv
+    have hvL : v = L u := by simpa [hL] using congrArg Prod.snd hv'
     rw [← B.addL_addLEquiv_symm (T (B.addL (τ u, u)))]
-    have hR : B.addLEquiv.symm (T (B.addL (τ u, u))) = (τ' (L u), L u) :=
-      Prod.ext (by simpa [hL] using h.symm) (by simp [hL])
+    have hR : B.addLEquiv.symm (T (B.addL (τ u, u))) = (τ' (L u), L u) := by
+      rw [← B.readFDeriv_apply, ← hv', hvL]
     rw [hR, addL_apply_eq_add, hG]
     simp [add_comm]
   rw [hsplit]
@@ -284,7 +261,7 @@ theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
   -- the passage `L`, which is invertible.
   obtain ⟨Le, hLe⟩ := (ContinuousLinearMap.map_range_prod_eq_range_prod_iff.1 hgraph).1
   have hcomp := B.mfderiv_negGradientFlow_add_comp_addL_comp_prod_eq (e := e) (s := s) hwq hxq
-    hgraph
+    hgraph.le
   rw [← hLe] at hcomp
   have hsurj : LinearMap.range (((B.unstableEquivKer : B.unstable →L[ℝ]
       LinearMap.ker (B.P : E →ₗ[ℝ] E)) ∘L (Le : B.unstable →L[ℝ] B.unstable) :
@@ -332,8 +309,9 @@ time-`(tₙ + s)` map at `B.read wₙ`, read through `B.addL` and the differenti
 start and through the differential of `e` at the end. Then there are constants `Cₙ → 0` such that,
 for large `n`, `‖u‖ ≤ Cₙ ‖Fₙ u‖` for every `u : B.unstable`, where `Fₙ` is `Aₙ` on the graph
 `{(τₙ u, u)}` followed by the projection onto `V` along `H`: the maps that
-`eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq` shows to be eventually
-continuous linear equivalences. The norm on `B.unstable` is the one given by the metric `g`. -/
+`eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq` shows, under its
+stronger hypothesis on `x₀`, to be eventually continuous linear equivalences. The norm on
+`B.unstable` is the one given by the metric `g`. -/
 theorem eventually_exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_projectionOntoL_comp
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r)
@@ -388,48 +366,20 @@ theorem eventually_exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_pr
     with n ⟨hgraph, _⟩ hC' hK hwn hwq ht0 u
   have hxq : negGradientFlow g hf (t n) (B.read (w n)) ∈ B.q.source :=
     (hwn (t n) ⟨ht0, le_rfl⟩).1
-  rw [B.mfderiv_negGradientFlow_add_comp_addL_comp_prod_eq (e := e) (s := s) hwq hxq hgraph]
-  -- The derivative on the graph is the passage `L`, then `B.unstableEquivKer`, then the leg
-  -- `F` out of the box.
-  set L := ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L
-    (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-      (fderiv ℝ (B.q ∘ negGradientFlow g hf (t n) ∘ B.q.symm) (B.addL (w n)))).comp B.addL) ∘L
-        (τ n).prod (.id ℝ B.unstable)
-  set F := V.projectionOntoL H hH ∘L
-    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s (negGradientFlow g hf (t n)
-      (B.read (w n)))) ∘L
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s)
-        (negGradientFlow g hf (t n) (B.read (w n))) ∘L
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf (t n) (B.read (w n)))).inverse :
-          E →L[ℝ] E) ∘L
-      ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).subtypeL +
-        (LinearMap.range (B.P : E →ₗ[ℝ] E)).subtypeL ∘L
-          ((B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L τ' n ∘L
-            (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable)))
-  have hF : (V.projectionOntoL H hH ∘L
-      ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s (negGradientFlow g hf (t n)
-        (B.read (w n)))) ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s)
-          (negGradientFlow g hf (t n) (B.read (w n))) ∘L
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf (t n) (B.read (w n)))).inverse :
-            E →L[ℝ] E) ∘L
-        ((LinearMap.ker (B.P : E →ₗ[ℝ] E)).subtypeL +
-          (LinearMap.range (B.P : E →ₗ[ℝ] E)).subtypeL ∘L
-            ((B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L τ' n ∘L
-              (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable))) ∘L
-        (B.unstableEquivKer : B.unstable →L[ℝ] LinearMap.ker (B.P : E →ₗ[ℝ] E)) ∘L L)) u =
-      F (B.unstableEquivKer (L u)) := by
-    simp only [F, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
-  rw [hF]
+  rw [B.mfderiv_negGradientFlow_add_comp_addL_comp_prod_eq (e := e) (s := s) hwq hxq hgraph.le]
+  -- The derivative on the graph is the passage `L`, then `B.unstableEquivKer`, then the leg out
+  -- of the box, whose inverse is bounded by `K`.
+  set L := ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L B.readFDeriv (t n) (w n) ∘L
+    (τ n).prod (.id ℝ B.unstable)
   have hLu : ‖L u‖ ≤ c * ‖B.unstableEquivKer (L u)‖ := by
     simpa using (B.unstableEquivKer.symm :
       LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable).le_opNorm (B.unstableEquivKer (L u))
-  calc ‖u‖ ≤ |C' n| * ‖L u‖ :=
-        (hC' u).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))
-    _ ≤ |C' n| * (c * (K * ‖F (B.unstableEquivKer (L u))‖)) := by
-      gcongr
-      exact hLu.trans (mul_le_mul_of_nonneg_left (hK _) (by positivity))
-    _ = |C' n| * c * K * ‖F (B.unstableEquivKer (L u))‖ := by ring
+  have hCu : ‖u‖ ≤ |C' n| * ‖L u‖ :=
+    ((hC' u).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))).trans_eq
+      (by simp [L])
+  refine (hCu.trans (mul_le_mul_of_nonneg_left
+    (hLu.trans (mul_le_mul_of_nonneg_left (hK _) (by positivity))) (abs_nonneg _))).trans_eq ?_
+  simp only [mul_assoc, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe]
 
 end NegGradientBoxChart
 
