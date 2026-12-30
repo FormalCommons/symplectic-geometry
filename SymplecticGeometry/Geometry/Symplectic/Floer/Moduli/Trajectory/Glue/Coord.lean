@@ -187,6 +187,13 @@ theorem glueShift_def (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0})
             Real.log (a l)) / (D.glueRun a t c).card :=
   (rfl)
 
+/-- On a class with no cylinder, every shift is `0`. -/
+theorem glueShift_of_glueRun_eq_empty {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
+    (h : D.glueRun a t c = ∅) (i : Fin (D.length + 1)) : D.glueShift a t c i = 0 := by
+  have hend : D.glueRunEnd a t c = 0 := by
+    rw [glueRunEnd, dite_eq_right (by simp [h])]
+  simp [glueShift_def, hend, h]
+
 /-- Two shifts differ by the sum of `-log (a l)` over the breaks between them: for `i ≤ i'` up to
 the last index of the run, `c_i - c_{i'} = -∑_{i ≤ l < i'} log (a l)`. -/
 theorem glueShift_sub_glueShift {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
