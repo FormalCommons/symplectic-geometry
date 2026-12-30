@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Local
 public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.Algebra.Homology.Embedding.Extend
-import SymplecticGeometry.SetTheory.Cardinal.Finite
-import TauCeti.CategoryTheory.Limits.Preserves.Shapes.SingleObj
+import TauCeti.SetTheory.Cardinal.Finite
+import SymplecticGeometry.CategoryTheory.Limits.Preserves.Shapes.SingleObj
 
 /-!
 # Cohomology of the absolute partial slice complex as invariants
@@ -192,13 +192,11 @@ def absolutePartialVirtualSliceComplexHomologyIso (hΓ : ∀ α, IsUnit (Nat.car
     𝒜.absolutePartialVirtualSliceComplex k hIJ hJB ⋙
         HomologicalComplex.homologyFunctor _ _ q ≅
       𝒜.absolutePartialSliceInvariantHomology k hIJ hJB q :=
-  letI := Fintype.ofFinite ((α : B) → Γ α)
-  -- the order of `Γ_B = ∏_(α ∈ B) Γ_α` is a unit, as the orders of the `Γ_α` are
-  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) :=
-    Fintype.isUnit_card_pi_iff.2 fun α ↦ hΓ α
   -- the cohomology functor is `k`-linear, so it commutes with the invariants
-  haveI := SingleObj.preservesLimitsOfShape_of_isUnit hB
-    (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q)
+  -- (the order of `Γ_B = ∏_(α ∈ B) Γ_α` is a unit, as the orders of the `Γ_α` are)
+  haveI := SingleObj.preservesLimitsOfShape_of_isUnit_natCard
+      (isUnit_natCard_pi_iff.2 fun (α : B) ↦ hΓ α)
+      (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q)
   Functor.isoWhiskerRight
       (NatTrans.mappingConeFunctorMapIso (F := 𝒜.boundaryPartialSliceComplex k hIJ hJB)
           (G := 𝒜.partialVirtualSliceComplex k hIJ hJB)
