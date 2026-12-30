@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
+public import SymplecticGeometry.Topology.ContinuousMap.RestrictPreimage
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.HalfSpaceBoundarySlice.Orientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryIsoPullback
@@ -36,9 +37,8 @@ of the half-space normal coordinate of `C'`, followed by the boundary isomorphis
 
 ## Main definitions and results
 
-* `regStratumIioSliceInclusion`: the inclusion `D → C'`, as `ContinuousMap.restrictPreimage`;
-  `coe_regStratumIioSliceInclusion` writes its function as `Set.restrictPreimage`, the form in
-  which Mathlib's lemmas about `restrictPreimage` apply to it.
+* `regStratumIioSliceInclusion`: the inclusion `D → C'`, as
+  `ContinuousMap.preimageValInclusionOfSubset`.
 * `ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint`,
   `ofHom_regStratumIioSliceInclusion_comp_subtypeVal`: the squares of footprint maps and of
   inclusions that `D → C'` makes with the boundaries `∂Y_I^t → Y_I^t` and `∂Y_J^t → Y_J^t`.
@@ -90,31 +90,15 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   (k : Type u) [CommRing k]
 
 /-- The inclusion `∂Y_J^t ↓∩ C_IJ → Y_J^t ↓∩ C_IJ` of the slice of the boundary of a closed
-stratum into the slice of the closed stratum: `ContinuousMap.restrictPreimage` of the inclusion
-`∂Y_J^t → Y_J^t` to `Y_J^t ↓∩ C_IJ`. It is stated with source `∂Y_J^t ↓∩ C_IJ`, the source of
-the footprint map `regLocusSliceInterFootprint` of the boundary, rather than the preimage that
-`ContinuousMap.restrictPreimage` has. That source equals the preimage only by unfolding, so
-Mathlib's lemmas about `Set.restrictPreimage` reach this map through
-`coe_regStratumIioSliceInclusion`. -/
+stratum into the slice of the closed stratum: the inclusion
+`ContinuousMap.preimageValInclusionOfSubset` given by `∂Y_J^t ⊆ Y_J^t`, with its source written
+`∂Y_J^t ↓∩ C_IJ` as for the footprint map `regLocusSliceInterFootprint` of the boundary.
+Mathlib's lemmas about `Set.restrictPreimage` reach it through
+`ContinuousMap.coe_preimageValInclusionOfSubset`. -/
 abbrev regStratumIioSliceInclusion {I J : Finset A} (h : I ⊆ J) (t : S) :
     C(σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h, σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) :=
-  (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
-    (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)
-
-/-- The function underlying `regStratumIioSliceInclusion` is `Set.restrictPreimage` of the
-inclusion `∂Y_J^t → Y_J^t` to `Y_J^t ↓∩ C_IJ`. -/
-theorem coe_regStratumIioSliceInclusion {I J : Finset A} (h : I ⊆ J) (t : S) :
-    ⇑(σ.regStratumIioSliceInclusion h t) =
-      (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h).restrictPreimage
-        (Set.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset) :=
-  (rfl)
-
-/-- `regStratumIioSliceInclusion` keeps the underlying point of the regular locus. -/
-@[simp]
-theorem coe_coe_regStratumIioSliceInclusion_apply {I J : Finset A} (h : I ⊆ J) (t : S)
-    (x : σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h) :
-    ((σ.regStratumIioSliceInclusion h t x : σ.regStratumIic J t) : 𝒜.regLocus J) = x :=
-  (rfl)
+  ContinuousMap.preimageValInclusionOfSubset (σ.isManifoldBoundaryPair_regStratumIic J t).subset
+    (𝒜.regLocusSlice h)
 
 /-- The square of footprint maps on the slice of the boundary of a closed stratum, in `TopCat`:
 the inclusion `ι : D → C'` followed by the footprint map `ψ_C : C' → Y_I^t` is the footprint map
@@ -132,7 +116,7 @@ theorem ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint {I J 
   simp only [hom_comp, hom_ofHom, ContinuousMap.comp_apply,
     coe_regLocusSliceInterFootprint_apply, ContinuousMap.coe_inclusion, Set.coe_inclusion]
   exact congrArg (𝒜.regLocusSliceFootprint h)
-    (Subtype.ext (σ.coe_coe_regStratumIioSliceInclusion_apply h t x))
+    (Subtype.ext (ContinuousMap.coe_coe_preimageValInclusionOfSubset_apply _ _ x))
 
 /-- The square of inclusions on the slice of the boundary of a closed stratum, in `TopCat`: the
 inclusion `ι : D → C'` followed by the inclusion `i_C : C' → Y_J^t` is the inclusion
@@ -141,9 +125,8 @@ theorem ofHom_regStratumIioSliceInclusion_comp_subtypeVal {I J : Finset A} (h : 
     ofHom (σ.regStratumIioSliceInclusion h t) ≫
         ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) =
       ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)) ≫
-        ofHom (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset) := by
-  ext x : 1
-  exact Subtype.ext (by simp)
+        ofHom (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset) :=
+  TopCat.ofHom_preimageValInclusionOfSubset_comp_subtypeVal _ _
 
 /-- The square that the boundary slice makes with the slice of the boundary of a closed stratum,
 in `TopCat`: for `I ⊆ J` with `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat ≠ 0`, the

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
 public import SymplecticGeometry.LinearAlgebra.Pi
+public import SymplecticGeometry.Topology.ContinuousMap.RestrictPreimage
 public import Mathlib.Topology.Category.TopCat.Basic
 public import TauCeti.RepresentationTheory.Pi.External
 import TauCeti.Topology.ImplicitAtlas.LocalHomeomorph
@@ -92,8 +93,8 @@ from `SymplecticGeometry.IsNormalCoordinate.comp_of_finrank_eq`).
 For a set `Y` of `X_J^reg` and a set `Y'` of `X_I^reg` such that a point of the slice lies in `Y`
 exactly when `ψ_IJ` sends it into `Y'`, `ψ_IJ` restricts to a map from the part `Y ↓∩ C_IJ` of
 the slice in `Y` to `Y'`
-(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint`), along Mathlib's
-`ContinuousMap.restrictPreimage` of the inclusion of `Y`. It is a local homeomorphism
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint`), along the inclusion
+`ContinuousMap.preimageValInclusion Y C_IJ`. It is a local homeomorphism
 (`TauCeti.ImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceInterFootprint`), as the
 restriction of `ψ_IJ` to the whole preimage of `Y'` (Tau Ceti's
 `IsLocalHomeomorph.of_isEmbedding_of_range_eq`). At `I ⊆ I` it is the inclusion of `Y ↓∩ C_II`
@@ -536,9 +537,9 @@ def regLocusSliceInterFootprint {I J : Finset A} (h : I ⊆ J) {Y : Set (𝒜.re
     (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y) :
     C(Y ↓∩ 𝒜.regLocusSlice h, Y') where
   toFun y := ⟨𝒜.regLocusSliceFootprint h
-    ((ContinuousMap.subtypeVal Y).restrictPreimage (𝒜.regLocusSlice h) y), (hY _).2 y.val.property⟩
+    (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h) y), (hY _).2 y.val.property⟩
   continuous_toFun := ((𝒜.regLocusSliceFootprint h).continuous.comp
-    ((ContinuousMap.subtypeVal Y).restrictPreimage (𝒜.regLocusSlice h)).continuous).subtype_mk _
+    (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)).continuous).subtype_mk _
 
 @[simp]
 theorem coe_regLocusSliceInterFootprint_apply {I J : Finset A} (h : I ⊆ J)
@@ -547,7 +548,7 @@ theorem coe_regLocusSliceInterFootprint_apply {I J : Finset A} (h : I ⊆ J)
     (y : Y ↓∩ 𝒜.regLocusSlice h) :
     (𝒜.regLocusSliceInterFootprint h hY y : 𝒜.regLocus I) =
       𝒜.regLocusSliceFootprint h
-        ((ContinuousMap.subtypeVal Y).restrictPreimage (𝒜.regLocusSlice h) y) :=
+        (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h) y) :=
   (rfl)
 
 /-- The value in `T I` of the footprint map `Y ↓∩ C_IJ → Y'` at `y` is `ψ_IJ` of the point `y`
