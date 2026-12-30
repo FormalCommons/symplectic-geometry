@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
-public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Face

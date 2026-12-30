@@ -204,7 +204,7 @@ theorem isReplaceLeavesEmbedding_replaceLeaves {t : Type} [Fintype t] (P : Bubbl
     (h2 : ∀ i, i ∉ range e → 2 ≤ Nat.card {b // P.parent b = some i}) :
     (P.replaceLeaves e hl hleaf S).IsReplaceLeavesEmbedding (replaceLeavesSphere (fun _ _ ↦ m) V)
       P e m V
-      (fun a ↦ ⟨P.replaceLeavesInr e hl hleaf S a, P.replaceLeavesInr_injective e hl hleaf S a⟩)
+      (P.replaceLeavesInrEmbedding e hl hleaf S)
       (fun x ↦ P.replaceLeavesInl e hl hleaf S x.val x.property) where
   injective _ _ h := Subtype.ext ((P.replaceLeavesInl_inj e hl hleaf S).1 h)
   parent_eq_of_parent_eq_none x hx := by
@@ -218,15 +218,20 @@ theorem isReplaceLeavesEmbedding_replaceLeaves {t : Type} [Fintype t] (P : Bubbl
   two_le_natCard x := (h2 x.val x.property).trans
     (natCard_parent_eq_some_le_natCard_replaceLeaves_parent_eq_some_inl P e hl hleaf S x.val
       x.property)
-  leaf a _ h := ⟨replaceLeaves_parent_replaceLeavesInr_root h,
-    replaceLeaves_w_replaceLeavesInr_root P e hl hleaf S a⟩
+  leaf a _ h := by
+    rw [replaceLeavesInrEmbedding_apply]
+    exact ⟨replaceLeaves_parent_replaceLeavesInr_root h,
+      replaceLeaves_w_replaceLeavesInr_root P e hl hleaf S a⟩
   inr := isFullSubtreeEmbedding_replaceLeavesInr _ V
-  eq_of_inr_eq _ _ _ _ h := ((P.replaceLeavesInr_inj e hl hleaf S).1 h).1
-  inr_ne_inl a j x := P.replaceLeavesInr_ne_replaceLeavesInl e hl hleaf S a j x.val x.property
+  eq_of_inr_eq _ _ _ _ h := by
+    rw [replaceLeavesInrEmbedding_apply, replaceLeavesInrEmbedding_apply,
+      replaceLeavesInr_inj] at h
+    exact h.1
+  inr_ne_inl _ _ _ := by simp
   exists_eq r := by
     induction r using replaceLeaves_induction with
     | inl i hi => exact .inr ⟨⟨i, hi⟩, rfl⟩
-    | inr a j => exact .inl ⟨a, j, rfl⟩
+    | inr a j => exact .inl ⟨a, j, (replaceLeavesInrEmbedding_apply ..).symm⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 

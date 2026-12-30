@@ -111,6 +111,19 @@ theorem ofHom_regZeroSetSliceInclusion_restrictAction {I J : Finset A} (h : I �
     (ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus J)) _ _ _) _
     (𝒜.mapsTo_regLocusAct_regLocusSlice h) (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h) g x
 
+/-- The footprint map `regLocusSliceFootprint h : regLocusSlice h → X_I^reg` intertwines the action
+of `g ∈ Γ_J` on the slice, restricted from its action on `X_J^reg`, with the action of its
+restriction to `Γ_I` on `X_I^reg`. -/
+theorem regLocusSliceFootprint_restrictAction {I J : Finset A} (h : I ⊆ J)
+    (g : (α : J) → Γ α) (x : TopCat.of (𝒜.regLocusSlice h)) :
+    𝒜.regLocusSliceFootprint h
+        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
+          (𝒜.mapsTo_regLocusAct_regLocusSlice h) g x) =
+      𝒜.regLocusAct I (Finset.restrict₂MonoidHom Γ h g) (𝒜.regLocusSliceFootprint h x) := by
+  rw [Finset.coe_restrict₂MonoidHom, ← regLocusSliceFootprint_regLocusAct]
+  exact congrArg _ (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)) _ _ _
+    g x))
+
 /-- **The slice comparison over the regular zeros is `Γ_J`-equivariant**, for `I ⊆ J`: the
 isomorphism `regZeroSetSliceNormalOrientationIso` intertwines the action of `Γ_J` on the
 restriction to `W_IJ` of the orientation sheaf of `X_J^reg`, twisted by `k ⊗ o(E_(J∖I))` with
@@ -133,14 +146,7 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
   let := 𝒜.regLocusChartedSpace I
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
   have hr := 𝒜.ofHom_regZeroSetSliceInclusion_restrictAction h
-  have hψC : ∀ g x, 𝒜.regLocusSliceFootprint h
-      (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
-        (𝒜.mapsTo_regLocusAct_regLocusSlice h) g x) =
-      𝒜.regLocusAct I (Finset.restrict₂MonoidHom Γ h g) (𝒜.regLocusSliceFootprint h x) :=
-    fun g x ↦ by
-      rw [Finset.coe_restrict₂MonoidHom, ← regLocusSliceFootprint_regLocusAct]
-      exact congrArg _ (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)) _ _ _
-        g x))
+  have hψC := 𝒜.regLocusSliceFootprint_restrictAction h
   -- The middle of the composite, on the slice of `X_J^reg` over `X_I^reg`: the slice isomorphism
   -- for the normal coordinate `s_(J∖I)`, then the inverse of the isomorphism along the local
   -- homeomorphism `regLocusSliceFootprint h`, pulled back to `W_IJ`.

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 import TauCeti.Analysis.ODE.ScalarLinear
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.Unbounded
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
@@ -278,8 +279,8 @@ theorem globalFlow_self (hXφ : ∀ y ∈ φ.toChart.source, X y = φ.field y) (
     globalFlow X hX hXc t p = p := by
   have h := φ.globalFlow_toChart_symm_coord_symm hX hXc
     (fun _ hy ↦ φ.coord_mfderiv_of_forall_eq_field hXφ hy) (z := 0) (t := t) fun s _ ↦ by
-    rw [MorseBottChart.linearFlow_zero_right, map_zero, ← φ.apply_self]
-    exact φ.toChart.map_source φ.mem_source
+    rw [MorseBottChart.linearFlow_zero_right, map_zero]
+    exact φ.zero_mem_toChart_target
   rwa [MorseBottChart.linearFlow_zero_right, φ.toChart_symm_coord_symm_zero] at h
 
 /-- The flow of `X` fixes the point of the Morse chart with coordinates `0` of negative weight,
