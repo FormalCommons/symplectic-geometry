@@ -499,7 +499,7 @@ lemma cechSingularBicomplexRowIso_inv_f (q p : ℕ) :
 /-- The component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the factor at each
 tuple `a`: followed by the projection of the product to the factor at `a`, it is the component
 `(cechSingularBicomplexπ L U p a).f q`. -/
-@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
+@[simp]
 lemma cechSingularBicomplexRowIso_hom_f_pi_π_f (q p : ℕ) (a : Fin (p + 1) → ι) :
     (cechSingularBicomplexRowIso L U q).hom.f p ≫
         (Pi.π (fun a : Fin (p + 1) → ι ↦
@@ -508,6 +508,20 @@ lemma cechSingularBicomplexRowIso_hom_f_pi_π_f (q p : ℕ) (a : Fin (p + 1) →
   rw [cechSingularBicomplexRowIso_hom_f]
   -- Here `cechSingularBicomplex` unfolds, so the `eqToHom` is the identity by definition.
   exact Category.id_comp _
+
+-- The codomain of `(cechSingularBicomplexRowIso L U q).hom.f p` is the domain of the projection
+-- only after unfolding, so `Category.assoc` does not apply, and `reassoc` would leave this form
+-- left-associated, where `simp` cannot use it on `f ≫ g ≫ h`. It is stated by hand.
+@[simp]
+lemma cechSingularBicomplexRowIso_hom_f_pi_π_f_assoc (q p : ℕ) (a : Fin (p + 1) → ι)
+    {M : ModuleCat.{max v w} R}
+    (g : (restrictCochainComplex L (openCoverTupleIntersection U a)).X q ⟶ M) :
+    (cechSingularBicomplexRowIso L U q).hom.f p ≫
+        (Pi.π (fun a : Fin (p + 1) → ι ↦
+          restrictCochainComplex L (openCoverTupleIntersection U a)) a).f q ≫ g =
+      (cechSingularBicomplexπ L U p a).f q ≫ g :=
+  (Category.assoc _ _ _).symm.trans
+    (congrArg (· ≫ g) (cechSingularBicomplexRowIso_hom_f_pi_π_f ..))
 
 /-- The component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the factor at each
 tuple `a`, on elements: the factor at `a` of the image of `x` is
