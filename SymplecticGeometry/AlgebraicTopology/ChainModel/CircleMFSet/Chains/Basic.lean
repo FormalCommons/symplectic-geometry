@@ -172,7 +172,7 @@ theorem cast_faceAt_faceAt {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
   -- The stratum `(u, ⊤)` of the face at `(s, ⊤)` of the total cell is sent to
   -- `(faceIso i s u, ⊤)`.
   exact (MFSet.inv_faceIso_inv_faceIso_apply_coe_of_eq (Y := Y.toMFSet)
-    (toMFSet_faceIso_idxIso_mk_top i s u) rfl
+    (toMFSet_faceIso_idxIso_apply_mk_top i s u) rfl
     (Y.base.faceIdx_faceIdx i s u) x).trans
     (congrArg (fun y => (inv (Y.toMFSet.faceIso i ((u.val, ⊤) : _ × PLCell.circle.Idx)) y).val)
       (Y.base.eqToHom_cell_prod_circle_apply (Y.base.faceIdx_faceIdx i s u) _ x))

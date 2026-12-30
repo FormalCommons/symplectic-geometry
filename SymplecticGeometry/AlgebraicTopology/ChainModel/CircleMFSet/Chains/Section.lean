@@ -213,7 +213,7 @@ private theorem map_toMFSet_faceIso_toFace_eq {k : Y.base.ι}
   -- The stratum `(s, ⊤)` of the face at `(t, ⊤)` of the total cell.
   let t' : ((Y.toMFSet.cell k).face ((t, ⊤) : _ × PLCell.circle.Idx)).Idx :=
     ⟨((s, ⊤) : _ × PLCell.circle.Idx), ⟨hst, le_rfl⟩⟩
-  have hu := toMFSet_faceIso_idxIso_mk_top k t u
+  have hu := toMFSet_faceIso_idxIso_apply_mk_top k t u
   let x : ((Y.toMFSet.cell k).face ((t, ⊤) : _ × PLCell.circle.Idx)).face t' :=
     ⟨toFace t y (hy.trans hst), PLCell.prod_stratum_le_iff.2 ⟨hy, le_top⟩⟩
   let y' : (Y.toMFSet.cell _).face (((Y.base.faceIso k t).idxIso u, ⊤) : _ × PLCell.circle.Idx) :=
@@ -244,7 +244,7 @@ private theorem toMFSet_faceIso_toFace_add {k : Y.base.ι} (t : (Y.base.cell k).
         (Y.circleCell (Y.base.faceIdx k t)).total) := by
   rw [toMFSet_faceIso]
   -- `toFace t (p, a + c) hp` is the translate by `c` of `toFace t (p, a) hp`, by definition.
-  exact MFSet.circleShearFaceIso_apply_add k _ (toFace t ((p, a) : (Y.circleCell k).total) hp) c _
+  exact MFSet.circleShearFaceIso_apply_add k _ (toFace t ((p, a) : (Y.circleCell k).total) hp) c
 
 open Classical in
 /-- The map on the total cell of `k` glued from equivariant maps over the faces of the base cell
