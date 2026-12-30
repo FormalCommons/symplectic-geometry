@@ -119,7 +119,7 @@ For it, the boundary and the interior of `M` for the model `𝓡∂ (n + 1)` are
 
 For a real normed space `F`, the product `F × {x | 0 ≤ f x}` is the half-space of the functional
 `f ∘L snd` on `F × E` (`ContinuousLinearMap.prodHalfSpaceHomeomorph`), which is nonzero with `f`
-(`ContinuousLinearMap.comp_snd_eq_zero_iff`). Following the product charts of `F × M` with this
+(`ContinuousLinearMap.comp_snd_ne_zero`). Following the product charts of `F × M` with this
 homeomorphism charts `F × M` on that half-space
 (`ContinuousLinearMap.prodHalfSpaceChartedSpace F f M`, a local instance too); for it the boundary
 of `F × M` is `univ ×ˢ ∂M` (`ContinuousLinearMap.boundary_prodHalfSpaceChartedSpace`). This
@@ -1066,7 +1066,7 @@ half-space model of `f ∘L snd` is `F` times the boundary of `M` for the half-s
 theorem boundary_prodHalfSpaceChartedSpace :
     letI := prodHalfSpaceChartedSpace F f M
     ((f ∘L snd ℝ F E).halfSpaceModelWithCorners
-        ((comp_snd_eq_zero_iff (M₁ := F)).not.2 hf)).boundary (F × M) =
+        (comp_snd_ne_zero F hf)).boundary (F × M) =
       univ ×ˢ (f.halfSpaceModelWithCorners hf).boundary M := by
   let := prodHalfSpaceChartedSpace F f M
   ext x

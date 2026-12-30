@@ -20,7 +20,9 @@ Let `C ⊆ T` be a slice cut out by a normal coordinate `ν : T → F`
 (`SymplecticGeometry.IsNormalCoordinate`), and suppose that `F` has dimension zero and that `T`
 and `C` are charted with corners on the same space `E`. Then `C` is open in `T`
 (`SymplecticGeometry.IsNormalCoordinate.isOpen_of_subsingleton`), so the inclusion `C → T` is a
-local homeomorphism and `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`
+local homeomorphism
+(`SymplecticGeometry.IsNormalCoordinate.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero`), and
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`
 identifies the pullback to `C` of the orientation sheaf of `T` with that of `C`.
 
 This file computes the stalk isomorphism
@@ -94,16 +96,15 @@ variable (k : Type w) [CommRing k]
 
 /-- **The stalk isomorphism of a slice whose normal space has dimension zero.** Let `C` be the
 slice of a normal coordinate `ν : T → F` with `dim F = 0`, with `T` and `C` charted on the same
-space `E`, and let `hC` say that the inclusion `C → T` is a local homeomorphism, which holds
-since `C` is open (`SymplecticGeometry.IsNormalCoordinate.isOpen_of_subsingleton`). At a point
-`y` of `C` in the manifold interiors of `T` and of `C`, the stalk isomorphism
+space `E`, so that the inclusion `C → T` is a local homeomorphism
+(`SymplecticGeometry.IsNormalCoordinate.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero`). At a
+point `y` of `C` in the manifold interiors of `T` and of `C`, the stalk isomorphism
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv` sends `m` to `u ⊗ ψ m`, where
 `u ∈ k ⊗ o_F` has coordinate `1` (`TauCeti.baseChangeOrientationModuleEquivSelf`) and `ψ` is the
 identification `TopCat.Sheaf.stalkPullbackIso` of the stalk at `y` of the orientation sheaf of
 `T` with that of its pullback to `C`, followed by the stalk map at `y` of
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the inclusion. -/
-theorem orientationSheafStalkEquiv_apply_of_finrank_eq_zero (hF : finrank ℝ F = 0)
-    (hC : IsLocalHomeomorph (ContinuousMap.subtypeVal C)) (y : C)
+theorem orientationSheafStalkEquiv_apply_of_finrank_eq_zero (hF : finrank ℝ F = 0) (y : C)
     (hyT : (y : T) ∈ I.interior T) (hyC : y ∈ I'.interior C)
     (m : (orientationSheaf k T I).presheaf.stalk (y : T)) :
     hν.orientationSheafStalkEquiv k y hyT hyC m =
@@ -111,8 +112,9 @@ theorem orientationSheafStalkEquiv_apply_of_finrank_eq_zero (hF : finrank ℝ F 
         ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.subtypeVal C))
             (orientationSheaf k T I) y).hom ≫
           (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) y).map
-            (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I
-              (ContinuousMap.subtypeVal C) hC).hom.hom) m := by
+            (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I (ContinuousMap.subtypeVal C)
+              (hν.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero hF)).hom.hom) m := by
+  have hC := hν.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero hF
   set he := hν.isNormalSliceChart_chart y
   set hx := hν.mem_chart_source y
   set R := ModuleCat.of k k
@@ -188,20 +190,21 @@ variable (k : Type w) [CommRing k]
 
 /-- **The slice isomorphism when the normal space has dimension zero.** Let `C` be the slice of a
 normal coordinate `ν : T → F` with `dim F = 0`, with `T` and `C` charted on the same space `E`
-and `C` charted by `IsNormalCoordinate.chartedSpace`, and let `hC` say that the inclusion
-`C → T` is a local homeomorphism, which holds since `C` is open
-(`SymplecticGeometry.IsNormalCoordinate.isOpen_of_subsingleton`). Then
-`IsNormalCoordinate.sliceOrientationSheafIso` is the identification
+and `C` charted by `IsNormalCoordinate.chartedSpace`, so that the inclusion `C → T` is a local
+homeomorphism
+(`SymplecticGeometry.IsNormalCoordinate.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero`).
+Then `IsNormalCoordinate.sliceOrientationSheafIso` is the identification
 `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit` of `Hom_k(k ⊗ o_F, -)` with the identity, given
 by `TauCeti.baseChangeOrientationModuleIsoUnit : k ⊗ o_F ≅ k`, followed by
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the inclusion. -/
-theorem sliceOrientationSheafIso_eq_of_finrank_eq_zero (hF : finrank ℝ F = 0)
-    (hC : IsLocalHomeomorph (ContinuousMap.subtypeVal C)) :
+theorem sliceOrientationSheafIso_eq_of_finrank_eq_zero (hF : finrank ℝ F = 0) :
     letI := h.chartedSpace
     h.sliceOrientationSheafIso k =
       Sheaf.sheafComposeIhomIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k) _ ≪≫
-        orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I (ContinuousMap.subtypeVal C) hC := by
+        orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I (ContinuousMap.subtypeVal C)
+          (h.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero hF) := by
   let := h.chartedSpace
+  have hC := h.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero hF
   refine Iso.ext (orientationSheaf_hom_ext k C I' fun y ↦
     ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_))
   -- the right side on stalks evaluates the linear map `k ⊗ o_F → (orientationSheaf k T I)_y` read
@@ -221,7 +224,7 @@ theorem sliceOrientationSheafIso_eq_of_finrank_eq_zero (hF : finrank ℝ F = 0)
       (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))
         (orientationSheaf k T I) (y : C)).inv).hom)
     ((baseChangeOrientationModuleEquivSelf F k).symm 1)
-  rw [h.orientationSheafStalkEquiv_apply_of_finrank_eq_zero k hF hC] at key
+  rw [h.orientationSheafStalkEquiv_apply_of_finrank_eq_zero k hF] at key
   -- cancel `u ⊗ -` by the coordinate of `u` and `k ⊗ N ≅ N`
   have hn := congrArg (fun z ↦ TensorProduct.lid k _
     ((baseChangeOrientationModuleEquivSelf F k).toLinearMap.rTensor _ z)) key
@@ -266,12 +269,11 @@ theorem sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal [Subsingleton F] (�
           (h := TopCat.ofHom ψ) (by rw [hψC, Category.comp_id])).app
           (orientationSheaf k T I) := by
   let := h.chartedSpace
-  have hC : IsLocalHomeomorph (ContinuousMap.subtypeVal C) :=
-    h.isOpen_of_subsingleton.isOpenEmbedding_subtypeVal.isLocalHomeomorph
+  have hF : finrank ℝ F = 0 := finrank_zero_of_subsingleton
+  have hC := h.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero hF
   have hid : IsLocalHomeomorph (ContinuousMap.id T) := (Homeomorph.refl _).isLocalHomeomorph
   refine Iso.ext ?_
-  rw [Iso.trans_hom, Iso.symm_hom,
-    h.sliceOrientationSheafIso_eq_of_finrank_eq_zero k finrank_zero_of_subsingleton hC,
+  rw [Iso.trans_hom, Iso.symm_hom, h.sliceOrientationSheafIso_eq_of_finrank_eq_zero k hF,
     Iso.trans_hom, Category.assoc,
     orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k _ _ _ _ (ContinuousMap.id _) _ hC
       hid hψ (by rw [hψC, ContinuousMap.id_comp]),

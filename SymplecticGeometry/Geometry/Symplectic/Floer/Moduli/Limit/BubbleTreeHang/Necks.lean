@@ -28,7 +28,10 @@ above `ιT (n a)` in `R`. It then puts the trees of `t` into the necks of `R` by
 data moved to `R` by `SymplecticGeometry.Floer.BubbleLevelTree.IsNeckData.map`. The trees of
 rescaled differences of the first step are passed to the composed subsequence by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`, and those of the
-second by `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`.
+second by `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`. The covering of the
+levels of the final tree comes from that of `exists_strictMono_isRescalingTree_graft_levels` and
+`SymplecticGeometry.Floer.BubbleLevelTree.spliceAllNeckTrees_induction`; the trees `S b` stay full
+subtrees by `SymplecticGeometry.Floer.BubbleLevelTree.IsFullSubtreeEmbedding.spliceAllNeckTrees`.
 
 ## Main definitions
 
@@ -45,7 +48,9 @@ dropping the first terms of the subsequence (`IsLevelsAndNecks.add`).
 * `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`:
   the trees of `s` hung on levels of `T` and those of `t` put into necks of `T`, along one
   subsequence, in one tree with attached spheres, each constant or one of `T` or of a tree of `s`
-  or `t`, stable inserted levels and the same non-constant spheres.
+  or `t`, stable inserted levels and the same non-constant spheres; every level of that tree is
+  the image of a level of `T`, of an `S b`, of an `N a`, or of a constant level of a tree of
+  rescaled differences, either one hung on a level or one in a neck.
 
 ## References
 
@@ -124,15 +129,15 @@ end Data
 
 Then along one subsequence `φ` there are a tree `R` with spheres `U` and embeddings `ιT` of `T`
 and `ιS b` of the `S b` with `IsHangEmbedding`, the next property of
-`exists_strictMono_isRescalingTree_graft_levels` and its trees of rescaled differences, stated
-for each point of collision on its own and without the covering of the levels of `R`, and in its
-necks above the levels `r` in the range of `ιT ∘ n`, trees `Rn r` with embeddings `e r` of the
-centre (`none`) and of the points of the `a` with `ιT (n a) = r`, which for `r = ιT (n a)` are
-trees of rescaled differences of `p (n a)` and these points along `φ` (`IsRescalingTree`). For
-trees `N a` with attached spheres `W a` whose roots take at `∞` the value of `u (n a)` at `∞`,
-the tree `R.spliceAllNeckTrees (ιT ∘ n) _ N`, which puts these trees into the necks of `R` and hangs
-`N a` at the leaf of `a`, with the spheres of `R`, of the `N a` and constant ones on the other
-levels of the `Rn`:
+`exists_strictMono_isRescalingTree_graft_levels` and its family of trees `P k` of rescaled
+differences, one for each level and point `k` at which several `y b` meet, with their constant
+levels in `R` through `ιP k`. In its necks above the levels `r` in the range of `ιT ∘ n`, there
+are trees `Rn r` with embeddings `e r` of the centre (`none`) and of the points of the `a` with
+`ιT (n a) = r`, which for `r = ιT (n a)` are trees of rescaled differences of `p (n a)` and these
+points along `φ` (`IsRescalingTree`). For trees `N a` with attached spheres `W a` whose roots take
+at `∞` the value of `u (n a)` at `∞`, the tree `R.spliceAllNeckTrees (ιT ∘ n) _ N`, which puts
+these trees into the necks of `R` and hangs `N a` at the leaf of `a`, with the spheres of `R`, of
+the `N a` and constant ones on the other levels of the `Rn`:
 
 * has attached spheres;
 * has at least two children at every inserted level of a neck;
@@ -141,10 +146,15 @@ levels of the `Rn`:
   every level other than the image of `T.root` when this holds on `T` away from its root;
 * has as each of its spheres a constant map, a sphere of `T`, of some `S b` or of some `N a`;
 * has as its non-constant spheres those of `T`, of the `S b` and of the `N a`, with the same maps
-  (`HasSameSpheres`).
-
-That `R` and every `N a` are subtrees of the final tree, with their spheres, is the API of
-`spliceAllNeckTrees`, as in `exists_strictMono_isRescalingTree_spliceAllNeckTrees`. -/
+  (`HasSameSpheres`);
+* has the sphere `u a` at the image of each level `a` of `T`;
+* has each `S b` and each `N a` as a full subtree, with its spheres (`IsFullSubtreeEmbedding`);
+* has the constant sphere at the value of `u k.1` at `k.2` at the image of each constant level of
+  `P k`, and the constant sphere at the value of `u (n a)` at `∞` at each level that it keeps of
+  the neck tree above `ιT (n a)`;
+* has as each of its levels the image of a level of `T`, of a level of some `S b`, of a constant
+  level of some `P k`, of a level of some neck tree outside the range of its `e`, or of a level
+  of some `N a`. -/
 theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t : Type}
     [Finite s] [Fintype t] (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M}
     (hu : T.IsAttached u) (l : s → T.ι) {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ}
@@ -156,12 +166,15 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
       (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι), R.IsHangEmbedding U T u (range l) V ιT ιS ∧
       (∀ b, (∀ b', l b' = l b → q b' = q b → b' = b) →
         R.parent (ιS b (S b).root) = some (ιT (l b)) ∧ R.w (ιS b (S b).root) = q b) ∧
-      (∀ a p, 1 < Nat.card {b // l b = a ∧ q b = p} →
-        ∃ (P : BubbleLevelTree p) (e : {b // l b = a ∧ q b = p} ↪ P.ι)
-          (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
-          P.IsRescalingTree (fun (b : {b // l b = a ∧ q b = p}) ν ↦ y b ν) p φ e c ε ∧
-          ∃ ιP, R.IsConstLevelsEmbedding U P e (some (ιT a))
-            (u a (equivRealProdCLM.symm p : ℂ)) (fun b ↦ ιS b (S b).root) ιP) ∧
+      ∃ (P : ∀ k : {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}},
+          BubbleLevelTree k.val.2)
+        (eP : ∀ k, {b // l b = k.val.1 ∧ q b = k.val.2} ↪ (P k).ι)
+        (cP : ∀ k, (P k).ι → ℕ → ℝ × ℝ) (εP : ∀ k, (P k).ι → ℕ → ℝ)
+        (ιP : ∀ k, {x // x ∉ range (eP k)} → R.ι),
+        (∀ k, (P k).IsRescalingTree (fun (b : {b // l b = k.val.1 ∧ q b = k.val.2}) ν ↦ y b ν)
+            k.val.2 φ (eP k) (cP k) (εP k) ∧
+          R.IsConstLevelsEmbedding U (P k) (eP k) (some (ιT k.val.1))
+            (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (fun b ↦ ιS b (S b).root) (ιP k)) ∧
       ∃ (Rn : (r : range (ιT ∘ n)) → BubbleLevelTree (R.w r))
         (e : (r : range (ιT ∘ n)) → Option {a // (ιT ∘ n) a = r} ↪ (Rn r).ι)
         (c : (r : range (ιT ∘ n)) → (Rn r).ι → ℕ → ℝ × ℝ)
@@ -199,10 +212,32 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
             HasSameSpheres
               (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W :
                 (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).ι → OnePoint ℂ → M)
-              (Sum.elim (Sum.elim u (Sigma.uncurry V)) (Sigma.uncurry W)) := by
+              (Sum.elim (Sum.elim u (Sigma.uncurry V)) (Sigma.uncurry W)) ∧
+            (∀ a, replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞)
+              W (R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT a)) = u a) ∧
+            (∀ b, (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).IsFullSubtreeEmbedding
+              (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W)
+              (S b) (V b) ((ιS b).trans ⟨_, spliceAllNeckTreesInl_injective R (ιT ∘ n) hleaf N⟩))
+              ∧
+            (∀ a, (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).IsFullSubtreeEmbedding
+              (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W)
+              (N a) (W a) ⟨_, spliceAllNeckTreesInr_injective R (ιT ∘ n) hleaf N a⟩) ∧
+            (∀ k x, replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞)
+              W (R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιP k x)) =
+                fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) ∧
+            (∀ a x hx, replaceLeavesSphere
+              (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W
+                (R.spliceAllNeckTreesNeck (ιT ∘ n) hleaf N ⟨ιT (n a), a, rfl⟩ x hx) =
+                fun _ ↦ u (n a) ∞) ∧
+            ∀ X : (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).ι,
+              (∃ a, R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT a) = X) ∨
+              (∃ b j, R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιS b j) = X) ∨
+              (∃ k x, R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιP k x) = X) ∨
+              (∃ a x hx, R.spliceAllNeckTreesNeck (ιT ∘ n) hleaf N ⟨ιT (n a), a, rfl⟩ x hx = X) ∨
+              ∃ a k, R.spliceAllNeckTreesInr (ιT ∘ n) hleaf N a k = X := by
   classical
   -- Hang the trees of `s` on their levels.
-  obtain ⟨φ₁, hφ₁, R, U, ιT, ιS, H, h9, h10, hstab, hU, hsame⟩ :=
+  obtain ⟨φ₁, hφ₁, R, U, ιT, ιS, H, h9, ⟨P, eP, cP, εP, ιP, hP, hcov⟩, hstab, hU, hsame⟩ :=
     exists_strictMono_isRescalingTree_graft_levels T hu l hV hl
   -- The centres of the necks of `T`, read on the levels of `R` along `φ₁`.
   set p' : R.ι → ℕ → ℝ × ℝ := extend ιT (fun j ν ↦ p j (φ₁ ν)) fun _ _ ↦ 0
@@ -211,12 +246,10 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
   obtain ⟨φ₂, hφ₂, Rn, e, c, ε, hleaf, hRn, hneck⟩ :=
     exists_strictMono_isRescalingTree_spliceAllNeckTrees R (ιT ∘ n) (p := p')
       (y := fun a ν ↦ z a (φ₁ ν)) ((hn.comp hφ₁.tendsto_atTop).map ιT.injective H.inl.w_eq hp'T)
-  refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, H, h9, fun a p hp ↦ ?_, Rn, e,
+  refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, H, h9, P, eP, cP, εP, ιP,
+    fun k ↦ ⟨(hP k).1.comp_strictMono hφ₂, (hP k).2⟩, Rn, e,
     fun r k m ↦ c r k (invFun φ₁ m), fun r k m ↦ ε r k (invFun φ₁ m), hleaf, fun a ↦ ?_,
     fun N W hW hWroot ↦ ?_⟩
-  · obtain ⟨P, e, c, ε, ιP, hP, -⟩ := h10
-    obtain ⟨hR, hιP⟩ := hP ⟨(a, p), hp⟩
-    exact ⟨_, _, _, _, hR.comp_strictMono hφ₂, _, hιP⟩
   · have := hRn ⟨ιT (n a), a, rfl⟩
     rw [hp'T] at this
     rw [← H.inl.w_eq]
@@ -229,7 +262,10 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
     obtain ⟨k1, k2, k3, kU⟩ := hneck N H.isAttached hW hWroot'
     refine ⟨k1, k2, fun hS hN x hT ↦
       k3 hN x fun r hr ↦ hstab hS r fun a ha ↦ hT a (by rw [ha, hr]), fun x ↦ ?_,
-      (hasSameSpheres_spliceAllNeckTrees U W).trans (hsame.sumElim .rfl)⟩
+      (hasSameSpheres_spliceAllNeckTrees U W).trans (hsame.sumElim .rfl), fun a ↦ ?_,
+      fun b ↦ (H.inr b).spliceAllNeckTrees fun j ⟨a, ha⟩ ↦ H.inr_ne_inl b j (n a) ha.symm,
+      fun a ↦ isFullSubtreeEmbedding_replaceLeavesInr _ W a, fun k x ↦ ?_, fun a x hx ↦ ?_,
+      fun X ↦ ?_⟩
     · -- A sphere of the new tree is constant, one of `R` or one of an `N a`; and a sphere of `R`
       -- is constant, one of `T` or one of an `S b`.
       obtain h | ⟨r, h⟩ | ⟨a, k, h⟩ := kU x
@@ -238,6 +274,19 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
         exacts [.inl ⟨m, h.trans h'⟩, .inr (.inl ⟨a, h.trans h'⟩),
           .inr (.inr (.inl ⟨b, j, h.trans h'⟩))]
       · exact .inr (.inr (.inr ⟨a, k, h⟩))
+    · rw [replaceLeavesSphere_spliceAllNeckTreesInl, H.inl.sphere_eq]
+    · rw [replaceLeavesSphere_spliceAllNeckTreesInl, (hP k).2.sphere_eq]
+    · rw [replaceLeavesSphere_spliceAllNeckTreesNeck, H.inl.sphere_eq]
+    · -- A level of the new tree is a level of `R`, of a neck tree or of an `N a`; and a level of
+      -- `R` is a level of `T`, of an `S b` or a constant level of a `P k`.
+      induction X using spliceAllNeckTrees_induction with
+      | inl r =>
+        obtain ⟨a, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k, x, rfl⟩ := hcov r
+        exacts [.inl ⟨a, rfl⟩, .inr (.inl ⟨b, j, rfl⟩), .inr (.inr (.inl ⟨k, x, rfl⟩))]
+      | neck r x hx =>
+        obtain ⟨_, a, rfl⟩ := r
+        exact .inr (.inr (.inr (.inl ⟨a, x, hx, rfl⟩)))
+      | inr a k => exact .inr (.inr (.inr (.inr ⟨a, k, rfl⟩)))
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
