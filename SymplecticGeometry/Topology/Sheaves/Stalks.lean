@@ -170,8 +170,8 @@ restriction to `U ⊓ V`, the proof follows.
 * `TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed`: the same for the inclusion of a
   closed set, at a point outside it.
 * `TopCat.Sheaf.isZero_stalk_pushforward_of_isClosedMap`: for a sheaf with values in a concrete
-  category with zero objects, such as modules, and a closed map `f`, the stalk of `f_* F` at `y` is
-  zero when the stalks of `F` at all points of `f⁻¹ y` are.
+  category with zero morphisms, such as modules, and a closed map `f`, the stalk of `f_* F` at `y`
+  is zero when the stalks of `F` at all points of `f⁻¹ y` are.
 -/
 
 public section
@@ -1058,27 +1058,24 @@ variable {C : Type u} [Category.{v} C] [HasColimits.{v} C] {X Y : TopCat.{v}}
 
 /-- For a closed map `f`, the stalk of a pushforward `f_* F` at `y` vanishes once the stalks of `F`
 vanish at every point of the fibre `f⁻¹ y`. Here `F` is a sheaf with values in a concrete category
-with limits, colimits and zero morphisms, whose objects carry a zero preserved by the morphisms,
-and whose forgetful functor preserves limits, filtered colimits and the terminal object and
-reflects isomorphisms, such as modules over a ring. By Tau Ceti's
-`TopCat.Presheaf.exists_pushforward_map_eq_of_forall_germ_eq`, a section of `f_* F` near `y` then
-restricts to zero on a smaller neighbourhood of `y`. -/
+with limits, colimits and zero morphisms, whose forgetful functor preserves limits and filtered
+colimits and reflects isomorphisms, such as modules over a ring. By Tau Ceti's
+`TopCat.Presheaf.fiberStalkMap_injective`, the stalk of `f_* F` at `y` maps by a monomorphism into
+the product of the stalks of `F` along the fibre, and that product is zero. -/
 theorem isZero_stalk_pushforward_of_isClosedMap {FC : C → C → Type*} {CC : C → Type v}
     [∀ A B, FunLike (FC A B) (CC A) (CC B)] [ConcreteCategory.{v} C FC] [HasLimits.{v} C]
     [PreservesFilteredColimits (CategoryTheory.forget C)]
     [PreservesLimits (CategoryTheory.forget C)]
-    [PreservesLimit (Functor.empty.{0} C) (CategoryTheory.forget C)]
-    [(CategoryTheory.forget C).ReflectsIsomorphisms] [∀ A, Zero (CC A)]
-    [∀ A B, ZeroHomClass (FC A B) (CC A) (CC B)] [HasZeroMorphisms C]
+    [(CategoryTheory.forget C).ReflectsIsomorphisms] [HasZeroMorphisms C]
     (f : X ⟶ Y) (hf : IsClosedMap f) (F : X.Sheaf C) {y : Y}
     (hF : ∀ x, f x = y → IsZero (F.presheaf.stalk x)) :
     IsZero (((pushforward C f).obj F).presheaf.stalk y) := by
-  rw [Presheaf.isZero_stalk_iff]
-  intro V s hyV
-  obtain ⟨W, hyW, hWV, hW⟩ :=
-    Presheaf.exists_pushforward_map_eq_of_forall_germ_eq F.property hf s 0 hyV
-      fun x _ hxy ↦ ((ConcreteCategory.isZero_iff_subsingleton _).1 (hF x hxy)).elim _ _
-  exact ⟨W, hWV, hyW, hW.trans (map_zero _)⟩
+  have hP : IsZero (∏ᶜ fun x : { x : X // f x = y } ↦ F.presheaf.stalk x.val) :=
+    (IsZero.iff_id_eq_zero _).2
+      (Pi.hom_ext _ _ fun x ↦ (hF x.val x.property).eq_of_tgt _ _)
+  have := ConcreteCategory.mono_of_injective _ (Presheaf.fiberStalkMap_injective F hf y)
+  exact (IsZero.iff_id_eq_zero _).2 ((cancel_mono (Presheaf.fiberStalkMap C f F.presheaf y)).1
+    (hP.eq_of_tgt _ _))
 
 end ConcreteZero
 
