@@ -136,9 +136,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
         B'.addLEquiv.symm (B'.q (negGradientFlow g hf u (B'.read y))) ∈
           ball (0 : B'.stable) δ ×ˢ ball (0 : B'.unstable) δ ∧
         B'.readUnstable (negGradientFlow g hf u (B'.read y)) = 0) →
-      ContinuousLinearMap.MapsConeGraphs
-        (((B'.addLEquiv.symm : E →L[ℝ] B'.stable × B'.unstable).comp
-          (fderiv ℝ (B'.q ∘ negGradientFlow g hf t ∘ B'.q.symm) (B'.addL y))).comp B'.addL) R R)
+      ContinuousLinearMap.MapsConeGraphs (B'.readFDeriv t y) R R)
     {T₀ : ℝ} (hT₀ : ∀ t ≥ T₀, negGradientFlow g hf t (B.q.symm z₁) ∈ B'.q.source ∧
       B'.q (negGradientFlow g hf t (B.q.symm z₁)) ∈ range B'.P ∧
       ‖B'.readStable (negGradientFlow g hf t (B.q.symm z₁))‖ < δ)
@@ -169,7 +167,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
   have hy₀ : B'.addL y₀ = B'.q (φ T₀ x₀) := haddL T₀ le_rfl
   -- The box derivative keeps graphs of slope at most `R`.
   have hcone : ContinuousLinearMap.MapsConeGraphs
-      (((B'.addLEquiv.symm : E →L[ℝ] B'.stable × B'.unstable).comp G).comp B'.addL) R R := by
+      (B'.readFDeriv (T - T₀) y₀) R R := by
     refine hR (T - T₀) (sub_nonneg.2 hT) y₀ (hy₀ ▸ B'.q.map_source hs₀) fun u hu ↦ ?_
     have hut : T₀ ≤ u + T₀ := by linarith [hu.1]
     have hflow : φ u (B'.read y₀) = φ (u + T₀) x₀ := by
@@ -191,7 +189,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
   refine ⟨B'.unstableEquivKer.arrowCongr B'.stableEquivRange τ',
     (B'.forall_prodMk_mem_comap_iff_forall_addL_mem τ' _).2 fun u ↦ ?_, ?_⟩
   · have hmem : (τ' u, u) ∈ Submodule.map
-        (((B'.addLEquiv.symm : E →L[ℝ] B'.stable × B'.unstable).comp G).comp B'.addL :
+        (B'.readFDeriv (T - T₀) y₀ :
           B'.stable × B'.unstable →ₗ[ℝ] B'.stable × B'.unstable)
         (LinearMap.range (τ.prod (.id ℝ B'.unstable) : B'.unstable →ₗ[ℝ] _)) := by
       rw [hτ']
@@ -199,8 +197,8 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
     obtain ⟨_, ⟨v, rfl⟩, hv⟩ := hmem
     obtain ⟨x, hx, hxe⟩ := hτ v
     have hpt : B'.addL (τ' u, u) = G (B'.addL (τ v, v)) := by
-      rw [← hv]
-      simp [B'.addL_addLEquiv_symm]
+      rw [← hv, ContinuousLinearMap.coe_coe, B'.readFDeriv_apply]
+      simp [B'.addL_addLEquiv_symm, G, φ]
     rw [hchain, hpt]
     exact ⟨x, hx, by simp [← hxe]⟩
   · exact (ContinuousLinearEquiv.nnnorm_arrowCongr_apply_le _ _ τ').trans (by gcongr)

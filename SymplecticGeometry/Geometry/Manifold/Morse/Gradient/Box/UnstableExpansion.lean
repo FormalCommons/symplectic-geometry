@@ -97,9 +97,7 @@ theorem exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_of_tendsto
         B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
           ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
       ∃ C : ℕ → ℝ, Tendsto C atTop (𝓝 0) ∧ ∀ᶠ n in atTop, ∀ u : B.unstable,
-        ‖u‖ ≤ C n * ‖((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-          (fderiv ℝ (B.q ∘ negGradientFlow g hf (t n) ∘ B.q.symm) (B.addL (w n)))).comp
-            B.addL) (τ n u, u)).2‖ := by
+        ‖u‖ ≤ C n * ‖(B.readFDeriv (t n) (w n) (τ n u, u)).2‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The slopes stay at most `1` after a fixed time, and the time maps read in the box have the
   -- box estimates with a slope bound `L ≥ 1` and an expansion rate `m > 1`.
@@ -111,8 +109,7 @@ theorem exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_of_tendsto
   filter_upwards [hslope, hsum, hev] with δ hδS hδΦ hslab w w₀ t τ τ₀ hw hτ ht hw₀q hw₀ hwn
   -- The derivative of the time-`s` map at the reading `x`, read in the box chart.
   set G : ℝ × (B.stable × B.unstable) → B.stable × B.unstable →L[ℝ] B.stable × B.unstable :=
-    fun p ↦ ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-      (fderiv ℝ (B.q ∘ negGradientFlow g hf p.1 ∘ B.q.symm) (B.addL p.2))).comp B.addL
+    fun p ↦ B.readFDeriv p.1 p.2
   obtain ⟨N₀, hN₀⟩ := hδS w w₀ t τ τ₀ hw hτ hw₀q hw₀ hwn
   set T₀ : ℝ := max N₀ 0
   have hT₀ : 0 ≤ T₀ := le_max_right _ _
@@ -128,8 +125,7 @@ theorem exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_of_tendsto
     fun z ↦ ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L G (z.2, z.1.1) ∘L
       z.1.2.prod (.id ℝ B.unstable)
   have hAcont (s : ℝ) (hs : s ∈ Icc (0 : ℝ) (T₀ + 1)) : ContinuousAt A ((w₀, τ₀), s) := by
-    have h := B.continuousAt_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_comp_addL hw₀q
-      (hw₀ s hs.1).1
+    have h := B.continuousAt_readFDeriv hw₀q (hw₀ s hs.1).1
     have hp : Continuous fun z : ((B.stable × B.unstable) × (B.unstable →L[ℝ] B.stable)) × ℝ ↦
         z.1.2.prod (.id ℝ B.unstable) :=
       (ContinuousLinearMap.prodₗᵢ ℝ).continuous.comp
@@ -214,9 +210,7 @@ theorem tendsto_zero_of_tendsto_of_eventually_norm_le
         B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
           ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
       ∀ (u : ℕ → B.unstable) (R : ℝ), (∀ᶠ n in atTop,
-        ‖((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-          (fderiv ℝ (B.q ∘ negGradientFlow g hf (t n) ∘ B.q.symm) (B.addL (w n)))).comp
-            B.addL) (τ n (u n), u n)).2‖ ≤ R) →
+        ‖(B.readFDeriv (t n) (w n) (τ n (u n), u n)).2‖ ≤ R) →
       Tendsto u atTop (𝓝 0) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   filter_upwards [B.exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_of_tendsto hc hind
