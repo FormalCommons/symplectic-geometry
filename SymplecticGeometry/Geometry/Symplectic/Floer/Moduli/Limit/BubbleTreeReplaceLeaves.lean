@@ -37,6 +37,8 @@ tree, since no level loses children.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeaves`: the tree with the leaves `l a`
   replaced by the trees `S a`; its levels are `replaceLeavesInl i hi` for the levels `i` of `T`
   that are not leaves `l a`, and `replaceLeavesInr a j` for the levels `j` of `S a`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesInlEmbedding`: `replaceLeavesInl`, as an
+  embedding of the levels of `T` other than the leaves.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesInrEmbedding`: `replaceLeavesInr a`, as
   an embedding of the levels of `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesEquiv`: its levels are matched with the
@@ -225,6 +227,20 @@ theorem replaceLeavesInl_injective :
       T.replaceLeavesInl l hl hleaf S i.val i.property :=
   fun i i₂ h ↦ by
     simpa using congrArg (T.replaceLeavesEquiv l hl hleaf S) h
+
+/-- `replaceLeavesInl`, the levels of `T` other than the leaves in the new tree, as an
+embedding. -/
+def replaceLeavesInlEmbedding : {i // i ∉ range l} ↪ (T.replaceLeaves l hl hleaf S).ι :=
+  ⟨_, T.replaceLeavesInl_injective l hl hleaf S⟩
+
+theorem replaceLeavesInlEmbedding_def :
+    T.replaceLeavesInlEmbedding l hl hleaf S = ⟨_, T.replaceLeavesInl_injective l hl hleaf S⟩ :=
+  (rfl)
+
+@[simp]
+theorem replaceLeavesInlEmbedding_apply (i : {i // i ∉ range l}) :
+    T.replaceLeavesInlEmbedding l hl hleaf S i = T.replaceLeavesInl l hl hleaf S i.val i.property :=
+  (rfl)
 
 @[simp]
 theorem replaceLeavesInl_inj {i i' : T.ι} {hi : i ∉ range l} {hi' : i' ∉ range l} :
