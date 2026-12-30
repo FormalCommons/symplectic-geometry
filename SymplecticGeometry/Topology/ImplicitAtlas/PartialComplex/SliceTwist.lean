@@ -17,43 +17,45 @@ import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
 Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on a Hausdorff space `X`,
 `k` a commutative ring and `I ⊆ J ⊆ B` finite sets of indices. Write `F = E_(B ∖ I)`,
-`Y_IJ = regLocusSlice hIJ`, `L_S = k ⊗ o(E_S)` for the scalar extension of the orientation line
+`Y_IJ = regLocusSlice hIJ`, `o_S = k ⊗ o(E_S)` for the scalar extension of the orientation line
 of `E_S`, `e_I = dim E_I` and `m_B = dim E_B`. The partial slice complex of
 `SymplecticGeometry/Topology/ImplicitAtlas/PartialComplex/Local.lean` is built, before taking
 invariants, from the local homology of `F × Y_IJ` along the supports
-`deformationSlice⁻¹ Z_K = {0} × L_K`, with coefficients in `L_B^∨`. This file identifies that
+`deformationSlice⁻¹ Z_K = {0} × L_K`, with coefficients in `o_B^∨`. This file identifies that
 local homology, as a K-presheaf on `X`, with the local homology of `Y_IJ` along `L_K` with
-coefficients in `k`, tensored with `L_I^∨`.
+coefficients in `k`, tensored with `o_I^∨`.
 
-* **The general isomorphism.** For a finite-dimensional real normed space `F`, a space `Y`, a
-  monotone map `Z` from the compact sets of a space to the closed sets of `Y`, a flat `k`-module
-  `M`, a `k`-module `N` and a natural isomorphism `e : H ⊗ M ≅ Hom(L_F, H) ⊗ N` of functors of a
-  `k`-module `H`, `SymplecticGeometry.orientationLineCrossTensorIso` is the isomorphism
-  `H_(b+a)(F × Y, F × Y ∖ {0} × Z K; M) ≅ Hₐ(Y, Y ∖ Z K; k) ⊗ N`, `b = dim F`, natural in `K`.
-  It is the composite of the change of coefficients `SymplecticGeometry.localHomologyTensorNatIso`
-  (inverted), of `e`, and of the inverse of the cross product with the orientation line of `F`,
-  `SymplecticGeometry.orientationLineCrossKPresheafHomOf`, which is an isomorphism since the
-  sets `Z K` are closed (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf`).
-  `SymplecticGeometry.orientationLineCrossTensorIso_hom_app_comp` says that the isomorphism
-  followed by the cross product is the change of coefficients followed by `e`.
+The slice isomorphism is an instance of `SymplecticGeometry.orientationLineCrossTensorIso`
+(in `LocalHomology/OrientationSheaf/ZeroSectionCross.lean`), which trades the local homology of
+`F × Y` along `{0} × Z K` with flat coefficients `M` for that of `Y` along `Z K`, tensored with a
+module `N`, given a natural isomorphism `H ⊗ M ≅ Hom(o_F, H) ⊗ N`.
+
 * **The supports in `Y_IJ`.** `TauCeti.ImplicitAtlasWithBoundary.deformationSliceZeroSupportHom`
   is `K ↦ L_K`, the points `y` with `(0, y) ∈ deformationSlice⁻¹ Z_K`. Then
   `{0} × L_K = deformationSlice⁻¹ Z_K`
   (`TauCeti.ImplicitAtlasWithBoundary.singleton_zero_prod_deformationSliceZeroSupportHom`, from
   `TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`), and each
   `L_K` is closed (`TauCeti.ImplicitAtlasWithBoundary.isClosed_deformationSliceZeroSupportHom`).
+* **Negative degree.** When `d + e_I < 0` there is no natural number `a`, but `n = d + m_B` may
+  still be one. Then `Y_IJ` is empty
+  (`TauCeti.ImplicitAtlasWithBoundary.isEmpty_regLocusSlice_of_neg`, from
+  `TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_eq_empty_of_neg`), and the local homology
+  along `deformationSlice⁻¹ Z_K` and along `L_K` vanishes in every degree and for every
+  coefficient module
+  (`TauCeti.ImplicitAtlasWithBoundary.isZero_localHomology_deformationSliceSupportHom_of_neg`,
+  `TauCeti.ImplicitAtlasWithBoundary.isZero_localHomology_deformationSliceZeroSupportHom_of_neg`).
 * **The slice.** `TauCeti.ImplicitAtlasWithBoundary.deformationSliceLocalHomologyIso` is the
   isomorphism of K-presheaves of `k`-modules on `X`
-  `H_n(F × Y_IJ, F × Y_IJ ∖ {0} × L_K; L_B^∨) ≅ Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ L_I^∨`, for natural
+  `H_n(F × Y_IJ, F × Y_IJ ∖ {0} × L_K; o_B^∨) ≅ Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨`, for natural
   numbers `a = d + e_I` and `n = d + m_B`. It is the general isomorphism for
   `e = Representation.orientationSplittingKoszulTensorDualNatIso`, built from the Koszul-signed
-  splitting `L_B ≅ L_F ⊗ L_I` with no further sign, after the equality of supports and the
+  splitting `o_B ≅ o_F ⊗ o_I` with no further sign, after the equality of supports and the
   degree transport `dim F + a = n` (`Module.finrank_pi_sdiff_add_eq_of_intCast_eq`).
-  When `d + e_I < 0` there is no such `a`, and nothing is stated. The case `d + e_I = 0` needs no
-  separate treatment: the construction does not look at the boundary of `Y_IJ`.
+  The case `d + e_I = 0` needs no separate treatment: the construction does not look at the
+  boundary of `Y_IJ`.
   `TauCeti.ImplicitAtlasWithBoundary.deformationSliceLocalHomologyIso_hom_app_tmul` describes it
   on elements: the image of a class `v ⊗ φ`, followed by the cross product and read through the
-  evaluation at `x ∈ L_F` and `y ∈ L_I`, is `φ (s (x ⊗ y)) • v`, with `s` the inverse of the
+  evaluation at `x ∈ o_F` and `y ∈ o_I`, is `φ (s (x ⊗ y)) • v`, with `s` the inverse of the
   splitting and `v` restricted from `deformationSlice⁻¹ Z_K` to `{0} × L_K`.
 
 ## References
@@ -69,79 +71,10 @@ public section
 
 noncomputable section
 
-open CategoryTheory MonoidalCategory MonoidalClosed Opposite Set Module TopologicalSpace
+open CategoryTheory MonoidalCategory MonoidalClosed Limits Opposite Set Module TopologicalSpace
 open scoped TensorProduct
 
 universe w
-
-namespace SymplecticGeometry
-
-open TauCeti
-
-variable (k : Type w) [CommRing k] (F : Type w) [NormedAddCommGroup F] [NormedSpace ℝ F]
-  [FiniteDimensional ℝ F] (Y : Type w) [TopologicalSpace Y] (a : ℕ) {W : TopCat.{w}}
-  (Z : Compacts W →o Set Y) {M N : ModuleCat.{w} k} [Module.Flat k M]
-
-/-- **Local homology along `{0} × Z K` with flat coefficients, through the orientation line of
-`F`.** Let `L = k ⊗ o_F` and `b = dim F`. For a monotone map `Z` from the compact sets of `W` to
-the closed sets of `Y`, a flat `k`-module `M` and a natural isomorphism
-`e : H ⊗ M ≅ Hom(L, H) ⊗ N` of functors of a `k`-module `H`, the isomorphism of K-presheaves on
-`W`, `H_(b+a)(F × Y, F × Y ∖ {0} × Z K; M) ≅ Hₐ(Y, Y ∖ Z K; k) ⊗ N`: the inverse of the change of
-coefficients `localHomologyTensorNatIso`, then `e`, then the inverse of the cross product with
-the orientation line, `orientationLineCrossKPresheafHomOf`, tensored with `N`. -/
-def orientationLineCrossTensorIso
-    (e : tensorRight M ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
-    (hZ : ∀ K, IsClosed (Z K)) :
-    (prodSupportOf {(0 : F)} Z).monotone.functor.op ⋙
-        localHomologyFunctor M (F × Y) (finrank ℝ F + a) ≅
-      Z.monotone.functor.op ⋙ localHomologyFunctor (𝟙_ (ModuleCat.{w} k)) Y a ⋙
-        tensorRight N :=
-  haveI := isIso_orientationLineCrossKPresheafHomOf k F Y a Z hZ
-  Functor.isoWhiskerLeft _ (localHomologyTensorNatIso M (F × Y) (finrank ℝ F + a)).symm ≪≫
-    Functor.isoWhiskerLeft ((prodSupportOf {(0 : F)} Z).monotone.functor.op ⋙
-      localHomologyFunctor (𝟙_ (ModuleCat.{w} k)) (F × Y) (finrank ℝ F + a)) e ≪≫
-    Functor.isoWhiskerRight (asIso (orientationLineCrossKPresheafHomOf k F Y a Z)).symm
-      (tensorRight N)
-
-theorem orientationLineCrossTensorIso_def
-    (e : tensorRight M ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
-    (hZ : ∀ K, IsClosed (Z K)) :
-    orientationLineCrossTensorIso k F Y a Z e hZ =
-      haveI := isIso_orientationLineCrossKPresheafHomOf k F Y a Z hZ
-      Functor.isoWhiskerLeft _ (localHomologyTensorNatIso M (F × Y) (finrank ℝ F + a)).symm ≪≫
-        Functor.isoWhiskerLeft ((prodSupportOf {(0 : F)} Z).monotone.functor.op ⋙
-          localHomologyFunctor (𝟙_ (ModuleCat.{w} k)) (F × Y) (finrank ℝ F + a)) e ≪≫
-        Functor.isoWhiskerRight (asIso (orientationLineCrossKPresheafHomOf k F Y a Z)).symm
-          (tensorRight N) :=
-  (rfl)
-
-/-- **`orientationLineCrossTensorIso` followed by the cross product.** At a compact set `K`, the
-isomorphism followed by the cross product with the orientation line of `F`, tensored with `N`,
-is the inverse of the change of coefficients `Hₙ(F × Y, F × Y ∖ {0} × Z K; k) ⊗ M ≅
-Hₙ(F × Y, F × Y ∖ {0} × Z K; M)` followed by `e`. -/
-theorem orientationLineCrossTensorIso_hom_app_comp
-    (e : tensorRight M ≅
-      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
-    (hZ : ∀ K, IsClosed (Z K)) (K : (Compacts W)ᵒᵖ) :
-    (orientationLineCrossTensorIso k F Y a Z e hZ).hom.app K ≫
-        ((orientationLineCrossKPresheafHomOf k F Y a Z).app K ▷ N) =
-      (localHomologyTensorNatIso M (F × Y) (finrank ℝ F + a)).inv.app
-          ((prodSupportOf {(0 : F)} Z).monotone.functor.op.obj K) ≫
-        e.hom.app _ := by
-  have := isIso_orientationLineCrossKPresheafHomOf k F Y a Z hZ
-  rw [orientationLineCrossTensorIso_def]
-  simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
-    asIso_inv, NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    NatIso.isIso_inv_app, Category.assoc]
-  simp only [Functor.comp_obj, Functor.op_obj, Monotone.functor_obj, Functor.flip_obj_obj,
-    curriedTensor_obj_obj, localHomologyTensorNatIso_inv_app, Functor.flip_obj_map, Functor.map_inv,
-    NatIso.isIso_inv_app, curriedTensor_map_app, inv_whiskerRight, inv_hom_whiskerRight']
-  -- The identity is that of an object written with `ModuleCat.of k k` in place of `𝟙_`.
-  exact congrArg (_ ≫ ·) (Category.comp_id _)
-
-end SymplecticGeometry
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
@@ -202,17 +135,46 @@ theorem isClosed_deformationSliceZeroSupportHom [T2Space X] {I J B : Finset A} (
   ((isClosed_deformationSupport K.isCompact.isClosed).preimage
     (𝒜.deformationSlice hIJ hJB).continuous).preimage (Continuous.prodMk_right 0)
 
+/-! ### Negative degree -/
+
+/-- When `d + dim E_I < 0`, the slice `Y_IJ` is empty (`regLocusSlice_eq_empty_of_neg`). -/
+theorem isEmpty_regLocusSlice_of_neg {I J : Finset A} (hIJ : I ⊆ J)
+    (hI : d + finrank ℝ ((α : I) → E α) < 0) : IsEmpty (𝒜.regLocusSlice hIJ) := by
+  rw [Module.finrank_pi_fintype, Nat.cast_sum,
+    Finset.sum_coe_sort I fun α ↦ (finrank ℝ (E α) : ℤ)] at hI
+  exact isEmpty_coe_sort.mpr (𝒜.regLocusSlice_eq_empty_of_neg hIJ hI)
+
+/-- When `d + dim E_I < 0`, the local homology of `F × Y_IJ` along `deformationSlice⁻¹ Z_K`
+vanishes for every coefficient module and in every degree, since `Y_IJ` is empty. -/
+theorem isZero_localHomology_deformationSliceSupportHom_of_neg {k : Type w} [CommRing k]
+    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) (hI : d + finrank ℝ ((α : I) → E α) < 0)
+    (M : ModuleCat.{w} k) (n : ℕ) (K : Compacts (TopCat.of X)) :
+    IsZero (localHomology M (𝒜.deformationSliceSupportHom hIJ hJB K) n) := by
+  have := 𝒜.isEmpty_regLocusSlice_of_neg hIJ hI
+  rw [eq_empty_of_isEmpty (𝒜.deformationSliceSupportHom hIJ hJB K)]
+  exact isZero_localHomology_empty _ _
+
+/-- When `d + dim E_I < 0`, the local homology of `Y_IJ` along `L_K` vanishes for every
+coefficient module and in every degree, since `Y_IJ` is empty. -/
+theorem isZero_localHomology_deformationSliceZeroSupportHom_of_neg {k : Type w} [CommRing k]
+    {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) (hI : d + finrank ℝ ((α : I) → E α) < 0)
+    (M : ModuleCat.{w} k) (a : ℕ) (K : Compacts (TopCat.of X)) :
+    IsZero (localHomology M (𝒜.deformationSliceZeroSupportHom hIJ hJB K) a) := by
+  have := 𝒜.isEmpty_regLocusSlice_of_neg hIJ hI
+  rw [eq_empty_of_isEmpty (𝒜.deformationSliceZeroSupportHom hIJ hJB K)]
+  exact isZero_localHomology_empty _ _
+
 /-! ### The isomorphism on the slice -/
 
 variable (k : Type w) [CommRing k]
 
 /-- **The local homology of the slice with coefficients in the dual orientation line of `E_B`.**
-Let `F = E_(B ∖ I)`, `Y_IJ = regLocusSlice hIJ` and `L_S = k ⊗ o(E_S)`. For natural numbers
+Let `F = E_(B ∖ I)`, `Y_IJ = regLocusSlice hIJ` and `o_S = k ⊗ o(E_S)`. For natural numbers
 `a = d + dim E_I` and `n = d + dim E_B`, the isomorphism of K-presheaves of `k`-modules on a
 Hausdorff `X`, natural in the compact set `K`,
-`H_n(F × Y_IJ, F × Y_IJ ∖ deformationSlice⁻¹ Z_K; L_B^∨) ≅ Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ L_I^∨`. It
+`H_n(F × Y_IJ, F × Y_IJ ∖ deformationSlice⁻¹ Z_K; o_B^∨) ≅ Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨`. It
 is `orientationLineCrossTensorIso` for the supports `L_K` and the isomorphism
-`H ⊗ L_B^∨ ≅ Hom(L_F, H) ⊗ L_I^∨` of the Koszul-signed splitting of `L_B`
+`H ⊗ o_B^∨ ≅ Hom(o_F, H) ⊗ o_I^∨` of the Koszul-signed splitting of `o_B`
 (`Representation.orientationSplittingKoszulTensorDualNatIso`), after the equality
 `deformationSlice⁻¹ Z_K = {0} × L_K` and the equality of degrees `dim F + a = n`. -/
 def deformationSliceLocalHomologyIso [T2Space X] {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
@@ -270,12 +232,12 @@ theorem deformationSliceLocalHomologyIso_hom_app [T2Space X] {I J B : Finset A} 
   -- local homology groups.
   rfl
 
-/-- **`deformationSliceLocalHomologyIso` on elements.** Let `n = dim F + a`, `s : L_F ⊗ L_I ≅ L_B`
+/-- **`deformationSliceLocalHomologyIso` on elements.** Let `n = dim F + a`, `s : o_F ⊗ o_I ≅ o_B`
 the inverse of the Koszul-signed splitting (`Representation.orientationSplittingKoszulIso`),
-`v ∈ H_n(F × Y_IJ, F × Y_IJ ∖ deformationSlice⁻¹ Z_K; k)` and `φ ∈ L_B^∨`. Take the image of the
-class `v ⊗ φ` with coefficients in `L_B^∨` in `Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ L_I^∨`, apply the cross
+`v ∈ H_n(F × Y_IJ, F × Y_IJ ∖ deformationSlice⁻¹ Z_K; k)` and `φ ∈ o_B^∨`. Take the image of the
+class `v ⊗ φ` with coefficients in `o_B^∨` in `Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨`, apply the cross
 product with the orientation line of `F` to its first factor, and read the result through the
-evaluation `f ⊗ χ ↦ χ y • f x` at `x ∈ L_F` and `y ∈ L_I`. The result is `φ (s (x ⊗ y))` times
+evaluation `f ⊗ χ ↦ χ y • f x` at `x ∈ o_F` and `y ∈ o_I`. The result is `φ (s (x ⊗ y))` times
 the restriction of `v` to `{0} × L_K`. -/
 theorem deformationSliceLocalHomologyIso_hom_app_tmul [T2Space X] {I J B : Finset A}
     (hIJ : I ⊆ J) (hJB : J ⊆ B) {a : ℕ} (ha : (a : ℤ) = d + finrank ℝ ((α : I) → E α))
