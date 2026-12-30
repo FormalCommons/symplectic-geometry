@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.ManifoldBoundaryPair
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 
@@ -236,7 +237,7 @@ theorem boundary_regLocus (I : Finset A) :
 the boundary `∂X_I` to itself. -/
 theorem act_mem_interior_regLocus_iff {I : Finset A} (g : (α : I) → Γ α) (x : 𝒜.regLocus I) :
     letI := 𝒜.regLocusChartedSpace I
-    (⟨act I g x, 𝒜.act_mem_regLocus I g x x.property⟩ : 𝒜.regLocus I) ∈
+    𝒜.regLocusAct I g x ∈
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)).interior (𝒜.regLocus I) ↔
       x ∈ (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)).interior (𝒜.regLocus I) := by
   simp [interior_regLocus]
