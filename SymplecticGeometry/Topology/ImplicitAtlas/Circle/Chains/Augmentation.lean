@@ -85,7 +85,7 @@ private abbrev relChains : ChainComplex (ModuleCat.{u} R) ℕ :=
   ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj (base.obj P)
 
 /-- `(baseChains R).obj P`, written as the two extensions of `relChains R P`, so that `rw` and
-`simp` see the lemmas on extensions apply. -/
+`simp` can use the lemmas on extensions. -/
 private abbrev extChains : CochainComplex (ModuleCat.{u} R) ℤ :=
   ((relChains R P).extend (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))).extend
     (ComplexShape.embeddingUpIntLE 1)
@@ -209,6 +209,8 @@ Mathlib's augmentation `TopCat.singularHomology₀ε`. -/
 def baseChainsAugmentation : ((baseChains R).obj P).X (-1) ⟶ ModuleCat.of R R :=
   baseChainsToHomology₀ R P ≫ (baseSpace P).singularHomology₀ε (ModuleCat.of R R)
 
+/-- `baseChainsAugmentation` is `baseChainsToHomology₀` followed by the augmentation of
+$H_0(B(Y); R)$. -/
 lemma baseChainsAugmentation_def :
     baseChainsAugmentation R P =
       baseChainsToHomology₀ R P ≫ (baseSpace P).singularHomology₀ε (ModuleCat.of R R) :=
@@ -229,6 +231,8 @@ element of degree `-1` is a cycle, and a boundary has zero homology class. -/
 @[reassoc (attr := simp)]
 theorem d_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P).snd] :
     ((baseChains R).obj P).d (-2) (-1) ≫ baseChainsToHomology₀ R P = 0 := by
+  -- `(baseChains R).obj P` is `extChains R P` only after unfolding `baseChains`, so the lemmas
+  -- on extensions and on `toHomology₀'` apply only to the restated goal.
   change (extChains R P).d (-2) (-1) ≫ toHomology₀' R P = 0
   rw [toHomology₀', ← (extChains R P).toCycles_i (-2) (-1), Category.assoc,
     iCyclesIso_hom_inv_id_assoc, toCycles_comp_homologyπ_assoc, zero_comp]
