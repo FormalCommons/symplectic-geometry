@@ -34,16 +34,16 @@ public section
 
 namespace SymplecticGeometry.Floer
 
-variable {κ ι : Type*} [Fintype κ]
+variable {κ : Type*} [Fintype κ] {N : ℕ}
 
 open Classical in
 /-- The root components of level `j` at the point `z`: the `a : κ` with `p a = none`, `i a = j`,
 `s₀ a = z.1` and `t₀ a` the class of `z.2` on the circle `ℝ/ℤ`. -/
-noncomputable def rootComponentsAt (p : κ → Option κ) (i : κ → ι) (s₀ : κ → ℝ)
-    (t₀ : κ → AddCircle (1 : ℝ)) (j : ι) (z : ℝ × ℝ) : Finset κ :=
+noncomputable def rootComponentsAt (p : κ → Option κ) (i : κ → Fin N) (s₀ : κ → ℝ)
+    (t₀ : κ → AddCircle (1 : ℝ)) (j : Fin N) (z : ℝ × ℝ) : Finset κ :=
   {a | p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2}
 
-variable {p : κ → Option κ} {i : κ → ι} {s₀ : κ → ℝ} {t₀ : κ → AddCircle (1 : ℝ)} {j : ι}
+variable {p : κ → Option κ} {i : κ → Fin N} {s₀ : κ → ℝ} {t₀ : κ → AddCircle (1 : ℝ)} {j : Fin N}
   {z : ℝ × ℝ} {a : κ}
 
 /-- Membership in `rootComponentsAt p i s₀ t₀ j z`. -/
@@ -51,6 +51,14 @@ variable {p : κ → Option κ} {i : κ → ι} {s₀ : κ → ℝ} {t₀ : κ �
 theorem mem_rootComponentsAt :
     a ∈ rootComponentsAt p i s₀ t₀ j z ↔ p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2 := by
   simp [rootComponentsAt]
+
+open Classical in
+/-- `rootComponentsAt p i s₀ t₀ j z` as a filter of `Finset.univ`, with the classical
+decidability instance. -/
+theorem rootComponentsAt_def :
+    rootComponentsAt p i s₀ t₀ j z =
+      ({a | p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} : Finset κ) :=
+  (rfl)
 
 /-- A component in `rootComponentsAt p i s₀ t₀ j z` is a root. -/
 theorem parent_eq_none_of_mem_rootComponentsAt (h : a ∈ rootComponentsAt p i s₀ t₀ j z) :
