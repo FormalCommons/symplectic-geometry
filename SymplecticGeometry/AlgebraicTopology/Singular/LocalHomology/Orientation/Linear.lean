@@ -27,6 +27,10 @@ isomorphisms send the class of the origin to `1`
 (`TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass`), and
 maps of pairs preserve point classes (`TauCeti.localHomologyPointClass_map`).
 
+With integral coefficients, the local orientation selected by `ω` generates the local homology:
+every class is an integer multiple of it, the integer being read off by the oriented local
+homology isomorphism of the identity chart (`Orientation.eq_zsmul_localOrientation`).
+
 ## Main results
 
 * `Orientation.localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom`: naturality of the
@@ -35,6 +39,9 @@ maps of pairs preserve point classes (`TauCeti.localHomologyPointClass_map`).
   naturality, stated with the forward isomorphisms.
 * `Orientation.localHomologyIso_inv_comp_eqToHom`: a change of degree of these isomorphisms is a
   reindexing of the orientation.
+* `Orientation.eq_zsmul_localOrientation`: in an inner product space, an integral class of
+  `Hₙ₊₁(X, X ∖ {0})` is its image under the oriented local homology isomorphism of the identity
+  chart times the local orientation selected by the orientation.
 
 ## References
 
@@ -127,6 +134,32 @@ theorem localHomologyIso_inv_comp_eqToHom {d d' : ℕ} (h : d = d') (ω : Orient
       (localHomologyIso R (Orientation.reindex ℝ F (finCongr h) ω) (hF.trans h)).inv := by
   subst h
   simp
+
+section InnerProduct
+
+variable {X : Type w} [NormedAddCommGroup X] [InnerProductSpace ℝ X] {n : ℕ}
+
+/-- **An integral local homology class is its degree times the local orientation.** In a real
+inner product space `X` of dimension `n + 1` with an orientation `ω`, every class `x` of
+`Hₙ₊₁(X, X ∖ {0}; ℤ)` is `k` times the local orientation selected by `ω`
+(`Orientation.localOrientation`), where `k` is the integer to which the oriented local homology
+isomorphism of the identity chart of `X` sends `x`. -/
+theorem eq_zsmul_localOrientation (ω : Orientation ℝ X (Fin (n + 1))) (hX : finrank ℝ X = n + 1)
+    (x : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of X))).singularHomology
+      (ModuleCat.of ℤ (ULift.{w} ℤ)) (n + 1) : ModuleCat.{w} ℤ)) :
+    x = ((singularHomologyComplSingletonIsoOfOrientation (ModuleCat.of ℤ (ULift.{w} ℤ))
+      (OpenPartialHomeomorph.refl X) (OpenPartialHomeomorph.mem_refl_source 0) ω hX).hom
+        x).down • (ω.localOrientation hX).val := by
+  set e := singularHomologyComplSingletonIsoOfOrientation (ModuleCat.of ℤ (ULift.{w} ℤ))
+    (OpenPartialHomeomorph.refl X) (OpenPartialHomeomorph.mem_refl_source 0) ω hX
+  rw [localOrientation_eq_localOrientationOfOrientedChart_refl,
+    OpenPartialHomeomorph.coe_localOrientationOfOrientedChart]
+  apply (ConcreteCategory.bijective_of_isIso e.hom).1
+  rw [map_zsmul, Iso.inv_hom_id_apply]
+  ext
+  simp
+
+end InnerProduct
 
 end Orientation
 

@@ -663,8 +663,7 @@ private theorem deformationSliceLocalHomologyActionIsoApp_hom_naturality [T2Spac
         (partialVirtualCoefficients ρ k I).map (X := SingleObj.star _) (Y := SingleObj.star _)
           (Finset.restrict₂ (hIJ.trans hJB) g)) := by
     refine ((reassoc_of% h₁) _).trans (congrArg (_ ≫ ·) ?_)
-    refine (congrArg (· ≫ _) (TopPair.homologyMap_diagonalChainAction_map_eq _ (P := P) g n)).trans
-      ((Category.assoc _ _ _).trans ?_)
+    refine (TopPair.homologyMap_diagonalChainAction_map_eq_assoc _ (P := P) g n _).trans ?_
     refine (TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc ..).symm.trans ?_
     obtain rfl := finrank_pi_sdiff_add_eq_of_intCast_eq (hIJ.trans hJB) ha hn
     refine Eq.trans (congrArg (· ≫ _) ?_)

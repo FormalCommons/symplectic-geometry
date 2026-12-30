@@ -8,8 +8,8 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Local
 public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.Algebra.Homology.Embedding.Extend
-import SymplecticGeometry.SetTheory.Cardinal.Finite
-import TauCeti.CategoryTheory.Limits.Preserves.Shapes.SingleObj
+import TauCeti.SetTheory.Cardinal.Finite
+import SymplecticGeometry.CategoryTheory.Limits.Preserves.Shapes.SingleObj
 
 /-!
 # Cohomology of the absolute partial slice complex as invariants
@@ -42,8 +42,9 @@ The isomorphism is a composite of three natural isomorphisms: extension by zero 
 the invariants, as it preserves limits; mapping cones commute with limits
 (`CategoryTheory.NatTrans.mappingConeFunctorWhiskerRightLimIso`, from
 `CochainComplex.mappingCone.isLimitCone`); and the cohomology functor, which is `k`-linear,
-commutes with the invariants of a finite group whose order is a unit of `k` (Tau Ceti's
-`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), as in
+commutes with the invariants of a finite group whose order is a unit of `k`
+(`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit_natCard`, the `Nat.card` form
+of Tau Ceti's `CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), as in
 `TauCeti.ImplicitAtlas.invariantChainsFunctorHomologyIso` for the invariant chains of one pair.
 
 ## References
@@ -192,13 +193,11 @@ def absolutePartialVirtualSliceComplexHomologyIso (hΓ : ∀ α, IsUnit (Nat.car
     𝒜.absolutePartialVirtualSliceComplex k hIJ hJB ⋙
         HomologicalComplex.homologyFunctor _ _ q ≅
       𝒜.absolutePartialSliceInvariantHomology k hIJ hJB q :=
-  letI := Fintype.ofFinite ((α : B) → Γ α)
-  -- the order of `Γ_B = ∏_(α ∈ B) Γ_α` is a unit, as the orders of the `Γ_α` are
-  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) :=
-    Fintype.isUnit_card_pi_iff.2 fun α ↦ hΓ α
   -- the cohomology functor is `k`-linear, so it commutes with the invariants
-  haveI := SingleObj.preservesLimitsOfShape_of_isUnit hB
-    (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q)
+  -- (the order of `Γ_B = ∏_(α ∈ B) Γ_α` is a unit, as the orders of the `Γ_α` are)
+  haveI := SingleObj.preservesLimitsOfShape_of_isUnit_natCard
+      (isUnit_natCard_pi_iff.2 fun (α : B) ↦ hΓ α)
+      (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q)
   Functor.isoWhiskerRight
       (NatTrans.mappingConeFunctorMapIso (F := 𝒜.boundaryPartialSliceComplex k hIJ hJB)
           (G := 𝒜.partialVirtualSliceComplex k hIJ hJB)
