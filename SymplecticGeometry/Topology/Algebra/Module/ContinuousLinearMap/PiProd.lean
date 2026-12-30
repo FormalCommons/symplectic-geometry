@@ -31,7 +31,8 @@ with the inclusion `single R φ j` of the factor `j`, is the identity of `φ i` 
 
 A continuous linear map `g : M₂ →L[R] M₃`, composed with the second projection
 `snd R M₁ M₂ : M₁ × M₂ →L[R] M₂`, is `0` exactly when `g` is `0`
-(`ContinuousLinearMap.comp_snd_eq_zero_iff`).
+(`ContinuousLinearMap.comp_snd_eq_zero_iff`), so it is nonzero when `g` is
+(`ContinuousLinearMap.comp_snd_ne_zero`).
 -/
 
 public section
@@ -73,6 +74,14 @@ theorem comp_snd_eq_zero_iff {R M₁ M₂ M₃ : Type*} [Semiring R] [Topologica
     [TopologicalSpace M₃] [AddCommMonoid M₃] [Module R M₃] {g : M₂ →L[R] M₃} :
     g ∘L snd R M₁ M₂ = 0 ↔ g = 0 :=
   ⟨fun h ↦ ext fun x ↦ by simpa using congr($h (0, x)), fun h ↦ by rw [h, zero_comp]⟩
+
+/-- A nonzero continuous linear map, composed with the second projection of a product
+`M₁ × M₂`, is nonzero. The first factor `M₁` is explicit, since nothing else determines it. -/
+theorem comp_snd_ne_zero {R M₂ M₃ : Type*} (M₁ : Type*) [Semiring R] [TopologicalSpace M₁]
+    [AddCommMonoid M₁] [Module R M₁] [TopologicalSpace M₂] [AddCommMonoid M₂] [Module R M₂]
+    [TopologicalSpace M₃] [AddCommMonoid M₃] [Module R M₃] {g : M₂ →L[R] M₃} (hg : g ≠ 0) :
+    g ∘L snd R M₁ M₂ ≠ 0 :=
+  comp_snd_eq_zero_iff.not.2 hg
 
 end ContinuousLinearMap
 
