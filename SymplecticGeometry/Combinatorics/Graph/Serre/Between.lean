@@ -32,7 +32,8 @@ crossings among them are the same in the induced subgraph as in the graph.
 An isomorphism `φ : Γ.Iso Δ` of Serre graphs carries paths to paths of the same length, and its
 inverse does too. So two vertices are joined by a path exactly when their images are, the distance
 between the images is the distance between the vertices, and `φ` preserves the relations
-`TauCeti.SerreGraph.IsBetween` and `TauCeti.SerreGraph.Crosses`. A map that is only injective on
+`TauCeti.SerreGraph.IsBetween` and `TauCeti.SerreGraph.Crosses`. As it also carries reduced
+paths to reduced paths, it preserves convex sets. A map that is only injective on
 darts, into an acyclic graph, carries the reduced path between two joined vertices to the reduced
 path between their images; its source is acyclic too (Tau Ceti's
 `TauCeti.SerreGraph.IsAcyclic.comap`). So such a map preserves the crossings of darts from one of
@@ -40,7 +41,8 @@ the two vertices to the other and the distance between them, and the vertices be
 are the images of the vertices between them.
 
 The equality of distances generalizes Tau Ceti's `TauCeti.SerreGraph.Aut.dist_smul` from
-automorphisms to isomorphisms between two graphs, with the same proof.
+automorphisms to isomorphisms between two graphs, with the same proof; likewise the preservation
+of convex sets adapts the proof of Tau Ceti's `TauCeti.SerreGraph.Aut.isConvex_smul_set_iff`.
 
 Two vertices are at distance one exactly when they are distinct, joined by a path, and nothing
 else lies between them. So a bijection `f` between the vertices of two acyclic graphs that
@@ -77,6 +79,9 @@ dart `e` is.
 * `TauCeti.SerreGraph.Iso.dist_equivV`: an isomorphism preserves distances.
 * `TauCeti.SerreGraph.Iso.isBetween_equivV_iff`: an isomorphism preserves betweenness.
 * `TauCeti.SerreGraph.Iso.crosses_equivV_iff`: an isomorphism preserves crossings of darts.
+* `TauCeti.SerreGraph.IsConvex.preimage_equivV`,
+  `TauCeti.SerreGraph.Iso.isConvex_preimage_equivV_iff`,
+  `TauCeti.SerreGraph.Iso.isConvex_image_equivV_iff`: an isomorphism preserves convex sets.
 * `TauCeti.SerreGraph.Hom.crosses_mapV_iff`, `TauCeti.SerreGraph.Hom.dist_mapV`,
   `TauCeti.SerreGraph.Hom.isBetween_mapV_iff`: a map that is injective on darts, into an acyclic
   graph, preserves the crossings of darts from one vertex to a joined one and the distance between
@@ -441,6 +446,31 @@ exactly when `e` is crossed from `a` to `b`. -/
 theorem crosses_equivV_iff {a b : Γ.V} {e : Γ.E} :
     Δ.Crosses (φ.equivV a) (φ.equivV b) (φ.equivE e) ↔ Γ.Crosses a b e := by
   simp only [crosses_iff, map_src, map_tgt, isBetween_equivV_iff, dist_equivV]
+
+/-- The preimage of a convex set under an isomorphism is convex: the image of a reduced path
+between vertices of the preimage is a reduced path between vertices of the set, through the
+images of the darts of the path. -/
+theorem _root_.TauCeti.SerreGraph.IsConvex.preimage_equivV {S : Set Δ.V} (hS : Δ.IsConvex S) :
+    Γ.IsConvex (φ.equivV ⁻¹' S) := isConvex_iff.2 fun a ha b hb p hp e he ↦ by
+  have hp' : Path.IsReduced Δ (φ.toHom.toPrefunctor.mapPath p) :=
+    φ.toHom.isReduced_mapPath (fun _ _ _ h ↦ φ.toHom_mapE_injective h) p hp
+  have he' : φ.equivE e ∈ Path.darts Δ (φ.toHom.toPrefunctor.mapPath p) := by
+    rw [Hom.darts_mapPath]
+    exact List.mem_map_of_mem he
+  simpa using hS.src_mem (a := φ.equivV a) (b := φ.equivV b) ha hb hp' he'
+
+/-- **An isomorphism preserves convexity.** The preimage under `φ` of a set `S` of vertices of
+`Δ` is convex exactly when `S` is. -/
+@[simp]
+theorem isConvex_preimage_equivV_iff {S : Set Δ.V} :
+    Γ.IsConvex (φ.equivV ⁻¹' S) ↔ Δ.IsConvex S :=
+  ⟨fun h ↦ by simpa [Set.preimage_preimage] using h.preimage_equivV φ.symm, (·.preimage_equivV φ)⟩
+
+/-- **An isomorphism preserves convexity.** The image under `φ` of a set `S` of vertices of `Γ`
+is convex exactly when `S` is. -/
+theorem isConvex_image_equivV_iff {S : Set Γ.V} :
+    Δ.IsConvex (φ.equivV '' S) ↔ Γ.IsConvex S := by
+  rw [← φ.isConvex_preimage_equivV_iff, Equiv.preimage_image]
 
 /-- **An isomorphism of acyclic graphs from a bijection that preserves betweenness.** A bijection
 `f` of the vertices of acyclic Serre graphs that preserves betweenness sends the two ends of each
