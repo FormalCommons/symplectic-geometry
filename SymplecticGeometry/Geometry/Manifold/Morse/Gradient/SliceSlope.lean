@@ -396,8 +396,7 @@ theorem exists_forall_ge_lipschitzOnWith_read_image_exits_comp_negGradientFlow
   set eU := (B'.unstableEquivKer : B'.unstable →L[ℝ] LinearMap.ker (B'.P : E →ₗ[ℝ] E))
   refine ⟨‖eS‖₊ * K * ‖eU‖₊ + 1, T₂, ?_, fun T hT₂ ↦ ?_⟩
   · -- The orbit tends to `c'`, which `B'.q` reads as `0`.
-    rw [← B'.apply_self]
-    exact ((B'.q.continuousAt B'.mem_source).tendsto).comp hz
+    exact B'.tendsto_q_nhds_zero.comp hz
   obtain ⟨hsrc, hlt, hmem, C, hC, σ', hσ', hσK⟩ := hK T hT₂
   refine ⟨hsrc, hlt, hmem, fun {z'} hz' hPz' hT Ψ hΨ V hV ↦ ?_⟩
   subst hV
