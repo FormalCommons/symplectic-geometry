@@ -19,8 +19,8 @@ import TauCeti.Topology.ImplicitAtlas.PartialComplex.LowerBound
 # Purity of the partial virtual complexes
 
 Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on a Hausdorff, locally
-compact space `X`, `k` a commutative ring in which the orders of the isotropy groups `Γ_α` are
-units, and `I ⊆ J ⊆ B` finite sets of indices. This file shows that the partial virtual complex
+compact space `X`, `k` a commutative ring such that each `Nat.card (Γ α)` is invertible in `k`,
+and `I ⊆ J ⊆ B` finite sets of indices. This file shows that the partial virtual complex
 `R_IJ` (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`) and the absolute partial virtual
 complex (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplex`) are pure K-presheaves
 of cochain complexes on `X` (Tau Ceti's `TopCat.KPresheaf.IsPure`, Pardon's Definition A.5.1):
@@ -87,7 +87,7 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {X : Type*} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
 
 /-- **The fibres of the footprint map are finite.** The points of the regular zero set `Z_J` with
-a given footprint `p ∈ X` form a finite set: they form one orbit of the finite group `Γ_J`. -/
+a given footprint `p ∈ X` form a finite set: they lie in one orbit of the finite group `Γ_J`. -/
 theorem finite_setOf_regZeroSetFootprint_eq (J : Finset A) (p : X) :
     {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}.Finite := by
   obtain h | ⟨z₀, hz₀⟩ := eq_empty_or_nonempty
