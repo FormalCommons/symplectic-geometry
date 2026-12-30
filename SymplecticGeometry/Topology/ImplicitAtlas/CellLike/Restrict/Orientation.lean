@@ -124,8 +124,8 @@ omit [Finite S] in
 /-- The isomorphism `N_K` of condition 3 of `o` at `K` and `t ≤ s`, through the restricted line:
 from `Hom(L, Hom(L_s, j_t^* o_(X_K^reg)))`, for `L_s = k ⊗ o_s`, `L = k ⊗ (o_t ⊗ o_s^∨)` and the
 inclusion `j_t : Y_K^t → X_K^reg`, to the orientation sheaf of `Y_K^t`. It is the inverse of the
-currying `Sheaf.sheafComposeIhomTensorIso L_s L`, the twist along
-`o.restrictLineBaseChangeIso s t : L_s ⊗ L ≅ k ⊗ o_t`, and `o.normalIso K t`. -/
+currying `Sheaf.sheafComposeIhomIsoOfIsoTensor` along the inverse of
+`o.restrictLineBaseChangeIso s t : L_s ⊗ L ≅ k ⊗ o_t`, followed by `o.normalIso K t`. -/
 noncomputable def restrictLineNormalIso (K : Finset A) (t : Iic s) :
     letI := 𝒜.regLocusChartedSpace K
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).obj
@@ -136,19 +136,14 @@ noncomputable def restrictLineNormalIso (K : Finset A) (t : Iic s) :
               (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim K))))) ≅
       (σ.isManifoldBoundaryPair_regStratumIic K t).orientationSheaf k :=
   letI := 𝒜.regLocusChartedSpace K
-  (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
-    (sheafComposeMapIso _ (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+  (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).symm.app _ ≪≫
     o.normalIso K t
 
 omit [Finite S] in
 theorem restrictLineNormalIso_def (K : Finset A) (t : Iic s) :
     letI := 𝒜.regLocusChartedSpace K
     o.restrictLineNormalIso s K t =
-      (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
-        (sheafComposeMapIso _ (G := ihom _) (G' := ihom _)
-          (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).symm.app _ ≪≫
         o.normalIso K t :=
   (rfl)
 
@@ -163,7 +158,7 @@ theorem restrictLineNormalIso_hom (K : Finset A) (t : Iic s) :
         (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
         (o.normalIso K t).hom := by
   simp only [restrictLineNormalIso_def, Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv]
+    Sheaf.sheafComposeIhomIsoOfIsoTensor_inv, NatTrans.comp_app, Category.assoc]
 
 variable {I J : Finset A} (h : I ⊆ J) (t : Iic s)
 
