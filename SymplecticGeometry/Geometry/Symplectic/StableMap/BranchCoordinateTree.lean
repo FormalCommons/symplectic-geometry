@@ -43,10 +43,9 @@ nodes, as a stable tree of spheres with a matrix at each branch, the language of
 These definitions and results take the tree `T` and the arrow `φ` as parameters, and hold for a
 chart of any genus; nothing in them depends on how `c.fibreTree b₀` was chosen.
 
-This extends to every chart of genus `0` what `GenusZeroChart/MobiusMatrix.lean` does for
-`genusZeroChart r`, whose curves are trees of spheres by construction; the proofs follow
-`StableCurve.genusZeroMobiusMatrix`, `StableCurve.genusZeroChart_pt_eq` and
-`StableCurve.radiusTwoDiscs_genusZeroMobiusMatrix`, with the arrow `φ` in between.
+For the genus-zero chart `genusZeroChart r`, whose curve over `b₀` is the curve of the tree
+`genusZeroTree b₀` by construction, the arrow is the identity `𝟙 _`
+(`StableCurve.genusZeroChart_pt_eq` in `GenusZeroChart/MobiusMatrix.lean`).
 
 ## Main definitions
 

@@ -37,9 +37,10 @@ The point with coordinate `w` at the image of a branch `e` of `C` is then the im
 the point `ofHomogeneous (Z e *ᵥ ![w, 1])` of the component of `e`
 (`CurveChart.BranchCoordinates.pt_ofMobiusMatrix_branchEquiv`).
 
-This is the converse of `StableCurve.genusZeroMobiusMatrix` (`GenusZeroChart/MobiusMatrix.lean`),
-which reads branch coordinates of the genus-zero chart as matrices; the proofs of the fields of
-the branch coordinates follow `StableCurve.radiusTwoDiscs_genusZeroMobiusMatrix` read backwards.
+This is the converse of `CurveChart.BranchCoordinates.mobiusMatrix` (`BranchCoordinateTree.lean`),
+which reads branch coordinates as matrices through an arrow to a tree of spheres; the proofs of
+the fields of the branch coordinates follow
+`CurveChart.BranchCoordinates.radiusTwoDiscs_mobiusMatrix` read backwards.
 The rescaled centred coordinates of a tree of spheres are such matrices
 (`TreeCurve.eventually_radiusTwoDiscs_centeredCoord_mul_dilation`).
 
