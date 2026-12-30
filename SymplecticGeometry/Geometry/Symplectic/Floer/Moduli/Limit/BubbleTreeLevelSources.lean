@@ -151,6 +151,14 @@ theorem level_mem_D (C : R.LevelSources U T u S ι φ Z)
     ⟨⟨(C.P k).root, fun ⟨b, hb⟩ ↦ (C.isRescalingTree k).apply_ne_root b hb⟩, (C.P k).parent_root⟩
   exact hP k x (by rw [(C.isConstLevelsMap k).parent_eq_of_parent_eq_none x hx, dite_eq_right h])
 
+/-- Conversely, if the level of `T` at which each tree `P k` sits is a level of `D`, the image of
+every level of each `P k` has a parent in `R`. -/
+theorem parent_ιP_ne_none (C : R.LevelSources U T u S ι φ Z) (hD : ∀ k, C.level k ∈ C.D)
+    (k : C.κP) (x : {x // x ∉ range (C.eP k)}) : R.parent (C.ιP k x) ≠ none := by
+  have h := C.isConstLevelsMap k
+  rw [dite_eq_left (hD k)] at h
+  exact h.parent_ne_none (C.isRescalingTree k).parent_ne_some_apply x
+
 /-- **Where the levels come from, along a contraction.** Let `f` be an injection from the levels
 of a tree `R'` into those of `R`, whose range has every level but the root, such that a level
 of `R'` is a child of another exactly when their images are, and that keeps the bubbling points
