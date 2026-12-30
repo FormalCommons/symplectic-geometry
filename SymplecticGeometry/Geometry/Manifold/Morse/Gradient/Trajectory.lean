@@ -62,7 +62,10 @@ For `f` of class `C^(n+1)`, `1 ≤ n`, the flow also moves the slices smoothly:
   (`SymplecticGeometry.mfderiv_negGradientFlow_levelCrossingTime_apply`, by
   `TauCeti.mfderiv_flow_levelCrossingTime_apply`), and `dτ (-∇f) = -1`
   (`SymplecticGeometry.mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient`, by
-  `TauCeti.mvfderiv_levelCrossingTime_apply_self`);
+  `TauCeti.mvfderiv_levelCrossingTime_apply_self`); in closed form,
+  `dτ u = -df_x (Dφ_T u) / df_x (-∇f x)` at `x = φ T z`
+  (`SymplecticGeometry.mvfderiv_levelCrossingTime_negGradientFlow_apply`, by
+  `TauCeti.mvfderiv_levelCrossingTime_apply`);
 * so, for any `C^n` structures on two level slices for which the inclusions into `M` are smooth
   embeddings, Tau Ceti's `Flow.levelSliceHomeomorph` between them is a `C^n` diffeomorphism
   (`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph`), an instance of the library's
