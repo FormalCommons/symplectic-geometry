@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceSign
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Sign
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
-import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceOrientationSheaf
+import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.OrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import TauCeti.CategoryTheory.Sites.Preadditive
@@ -25,7 +25,7 @@ objects of `𝒜'`, and `ι_W = regZeroSetSliceBoundaryAtlasInclusion h : W' →
 `𝓕_I = regZeroSetOrientationSheaf k I` and `Λ = k ⊗ o(E_(J∖I))`, the slice comparison
 `regZeroSetSliceNormalOrientationIso` identifies `Hom(Λ, w^* 𝓕_J)` with `ψ^* 𝓕_I`.
 
-This file is the analogue on `W` of `Boundary/SliceSign.lean`, which works on the slice
+This file is the analogue on `W` of `Boundary/Slice/Sign.lean`, which works on the slice
 `regLocusSlice h ⊆ X_J^reg`. It names the two sides of the square of the slice comparisons of `𝒜`
 and `𝒜'` with the boundary maps `δ_I`, `δ_J` of the orientation sheaves of the regular loci
 (`regLocusOrientationSheafBoundaryMap`, after Pardon, Definition A.6.2), restricted to the regular
@@ -57,7 +57,7 @@ followed by the base change morphism of the square of `ι_W`, `r`, `r'` and `ι`
 so a sign passes through it.
 
 The side through `δ_I` on `W` is `regZeroSetSlicePullbackMap` of the side through `δ_I` on `C`,
-`regLocusFootprintBoundarySliceOrientationSheafMap` of `Boundary/SliceSign.lean`
+`regLocusFootprintBoundarySliceOrientationSheafMap` of `Boundary/Slice/Sign.lean`
 (`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map`). The proof moves `δ_I`
 past the identifications of iterated pullbacks by naturality, and compares the two ways of
 pasting base change morphisms through the cube of footprint maps and inclusions

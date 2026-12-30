@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.HomeomorphFinrank
 public import SymplecticGeometry.Topology.Sheaves.Pushforward

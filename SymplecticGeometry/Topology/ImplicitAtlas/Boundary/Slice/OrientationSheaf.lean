@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Basic
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceFootprint
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Footprint
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
@@ -50,7 +50,7 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   the hypothesis `hν`, and removes the twist by the identity of the orientation line.
 * `regLocusBoundarySliceOrientationSheafMap_eq`: where `halfSpaceFunctionalOrZero (regLocusDim I)`
   is nonzero, the side `regLocusBoundarySliceOrientationSheafMap` of the slice square of
-  `Boundary/SliceSign.lean`, through `δ_J` and the slice comparison of the boundary atlas, is
+  `Boundary/Slice/Sign.lean`, through `δ_J` and the slice comparison of the boundary atlas, is
   `IsNormalCoordinate.boundarySliceOrientationSheafMap` of the slice `C`, read for the half-space
   models, followed by `regLocusSliceBoundaryOrientationSheafMap`. There is no sign. The proof
   unfolds both sides, uses the second result to replace the slice isomorphism of `C'`, splits the
@@ -60,7 +60,7 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   and pastes the base change morphisms of the squares of `φ_S`, `φ_J` and of the inclusions of
   the slices (`TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app`).
 * `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`: the slice
-  square of `Boundary/SliceSign.lean` for every `I ⊆ J`: the side through `δ_I` is `(-1) ^ r`
+  square of `Boundary/Slice/Sign.lean` for every `I ⊆ J`: the side through `δ_I` is `(-1) ^ r`
   times the side through `δ_J`, with `r = dim E_(J∖I)`. Where
   `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the third result and
   `regLocusFootprintBoundarySliceOrientationSheafMap_eq` turn it into the sign formula
