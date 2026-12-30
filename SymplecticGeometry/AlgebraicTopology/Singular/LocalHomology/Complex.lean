@@ -28,6 +28,9 @@ the one of `ℂ` as a complex manifold, `TauCeti.complexHomologicalOrientation �
 * `SymplecticGeometry.singularHomologyOneIso_singularHomologyδ_localOrientation_complexOrientation`:
   the connecting morphism of `(ℂ, ℂ ∖ {0})`, followed by radial projection onto `Circle`, sends the
   local orientation selected by `Complex.orientation` to `1` in `H₁(Circle; ℤ) ≅ ℤ`.
+* `SymplecticGeometry.eq_zsmul_localOrientation_complexOrientation`: since that composite is
+  the oriented local homology isomorphism `H₂(ℂ, ℂ ∖ {0}; ℤ) ≅ ℤ` of the identity chart, a class
+  that it sends to `k` is `k` times this local orientation.
 
 ## References
 
@@ -71,5 +74,38 @@ theorem singularHomologyOneIso_singularHomologyδ_localOrientation_complexOrient
   -- or as the source `{0}ᶜ` of radial projection, so `ConcreteCategory.comp_apply` cannot
   -- rewrite the last composite.
   exact h1.symm
+
+/-- **A class of the local homology of `ℂ` is its degree times the local orientation.** Let `x` be
+a class of `H₂(ℂ, ℂ ∖ {0}; ℤ)` that the connecting morphism of the pair `(ℂ, ℂ ∖ {0})`, followed by
+radial projection onto `Circle` and `Circle.singularHomologyOneIso`, sends to `k`. Then `x` is `k`
+times the local orientation of `ℂ` at the origin selected by `Complex.orientation`. -/
+theorem eq_zsmul_localOrientation_complexOrientation
+    (x : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℂ))).singularHomology
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 : ModuleCat.{0} ℤ)) (k : ℤ)
+    (hx : ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).hom
+      (((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
+        (TopCat.ofHom Circle.radialProjection)
+        ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℂ))).singularHomologyδ
+          (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 1 rfl x))).down = k) :
+    x = k • (Complex.orientation.localOrientation Complex.finrank_real_complex).val := by
+  set R := ModuleCat.of ℤ (ULift.{0} ℤ)
+  set e := singularHomologyComplSingletonIsoOfOrientation R (OpenPartialHomeomorph.refl ℂ)
+    (x := (0 : ℂ)) (by simp) (n := 1) Complex.orientation Complex.finrank_real_complex
+  have he := singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProjection R
+    Complex.orientation Complex.finrank_real_complex 0 (LinearIsometryEquiv.refl ℝ ℂ)
+    (by simp)
+  rw [Circle.radialProjectionAt_refl_zero] at he
+  -- The oriented local homology isomorphism of the identity chart is the composite of `hx`.
+  have hcomp (y) : e.hom y = (Circle.singularHomologyOneIso R).hom
+      (((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj R).map
+        (TopCat.ofHom Circle.radialProjection)
+        ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of ℂ))).singularHomologyδ R 2 1 rfl y)) :=
+    ConcreteCategory.congr_hom he y
+  have hlo := singularHomologyOneIso_singularHomologyδ_localOrientation_complexOrientation
+  rw [← hcomp] at hx hlo
+  apply (ConcreteCategory.bijective_of_isIso e.hom).1
+  rw [map_zsmul, hlo]
+  ext
+  rw [hx, ULift.smul_down, ULift.one_down, smul_eq_mul, mul_one]
 
 end SymplecticGeometry
