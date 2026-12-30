@@ -157,11 +157,6 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id`.
 * `TopCat.Sheaf.pullbackSheafComposeIso_app_trans_sheafCompose_mapIso_comp`: along `f ≫ g = h`,
   it moves `G` past a composite of isomorphisms `f^* F₁ ≅ F₀`, `g^* F₂ ≅ F₁` one step at a time.
-* `TopCat.Sheaf.pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom`: the
-  comparison for a twist `Hom(L, -)` by `L ≅ 𝟙_ A` commutes with removing the twist
-  (`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit`), with its form for the inverse of the
-  isomorphism,
-  `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom`.
 * The same coherences for the inverse of `TopCat.Sheaf.pullbackSheafComposeIso`, the form used
   by composites that move a twist from outside a pullback to inside it: its naturality in `G`,
   `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app`, and in
@@ -1478,49 +1473,6 @@ theorem pullbackSheafComposeIso_sheafComposeIhomTensorIso_trans
     Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app]
 
 end PullbackIhomTensorTrans
-
-section PullbackIhomIsoUnit
-
-open MonoidalCategory
-
-variable {A : Type v} [Category.{u} A] [MonoidalCategory A] [MonoidalClosed A]
-  {FA : A → A → Type*} {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)]
-  [ConcreteCategory.{u} A FA] [HasColimits A] [HasLimits A]
-  [PreservesLimits (CategoryTheory.forget A)] [PreservesFilteredColimits (CategoryTheory.forget A)]
-  [(CategoryTheory.forget A).ReflectsIsomorphisms]
-  {X Y : TopCat.{u}} (f : X ⟶ Y) {L : A} (e : L ≅ 𝟙_ A)
-  [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)]
-  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom L)]
-
-/-- The comparison morphism `f^* Hom(L, F) ⟶ Hom(L, f^* F)` followed by the identification
-`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e` of `Hom(L, f^* F)` with `f^* F`, for
-`e : L ≅ 𝟙_ A`, is the pullback of that identification at `F`. -/
-@[reassoc]
-theorem pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom
-    (F : Y.Sheaf A) :
-    (pullbackSheafComposeComparison (ihom L) f).app F ≫
-        (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e ((pullback A f).obj F)).hom =
-      (pullback A f).map (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e F).hom := by
-  refine pullback_hom_ext' (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
-  simp [← pullbackPushforwardUnit_naturality_app,
-    pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
-
-/-- The form of `pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom` for
-the inverse `Hom(L, f^* F) ≅ f^* Hom(L, F)` of `pullbackSheafComposeIso`: followed by the pullback
-of `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e` at `F`, it is that identification at
-`f^* F`. -/
-@[reassoc]
-theorem pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom
-    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L)]
-    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L)] (F : Y.Sheaf A) :
-    (pullbackSheafComposeIso (ihom L) f).inv.app F ≫
-        (pullback A f).map (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e F).hom =
-      (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e ((pullback A f).obj F)).hom := by
-  rw [← cancel_epi ((pullbackSheafComposeIso (ihom L) f).hom.app F), Iso.hom_inv_id_app_assoc,
-    pullbackSheafComposeIso_hom,
-    pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom]
-
-end PullbackIhomIsoUnit
 
 end Sheaf
 
