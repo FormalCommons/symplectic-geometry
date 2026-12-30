@@ -51,7 +51,7 @@ tree hung at a point of a level of `T` are not levels of `T`, by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.apply_ne_apply`, since no child
 of that level is found at that point. The contraction is injective, keeps parents and misses at
 most the root, so the account passes to the new tree by
-`SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.exists_comap`; only the root of `T` can
+`SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.comap`; only the root of `T` can
 be lost, and only when `L.w₀` is constant.
 
 Two kinds of children need a word.
@@ -405,8 +405,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     -- The root is kept unless its sphere `L.w₀` is constant.
     have hr : _ ∈ range f ∨ ∀ z z', L.w₀ z = L.w₀ z' :=
       or_iff_not_imp_left.2 fun h ↦ by_contra fun hc ↦ h (hrange'.2 fun h' ↦ (hc (hW0 ▸ h')).elim)
-    obtain ⟨C', hC'⟩ := C₀.exists_comap hf hrange hpar hw' hP₀
-      (ι' := fun k ↦ ι' (mem k)) fun k j ↦ hfι (mem k) j
+    let C' := C₀.comap hf hrange hpar hw' hP₀ (ι' := fun k ↦ ι' (mem k)) fun k j ↦ hfι (mem k) j
     refine ⟨C.φ ∘ C.ψ, C.strictMono_φ.comp C.strictMono_ψ, C.s ∪ C.t, hinf', T', _, ?_,
       fun X ↦ (hQ (f X)).1, fun X ↦ (hQ (f X)).2, hatt', .inl hstab'.two_le_natCard,
       fun k ↦ ι' (mem k), fun k ↦ hι' (mem k), hsame'.trans hsameF, SA, fA, hA, SB, fB, hB, Rd, p,
@@ -416,7 +415,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       exact hroot'.imp (fun h ↦ by rw [h, hW0]) fun h ↦ ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
     · -- A level of `T` lost in the contraction is its root, and `L.w₀` is then constant.
       obtain ⟨hc₀, hc₁⟩ := hD₀ c
-      have hcf := hC' c hc₀ hc
+      have hcf := C₀.ιT_notMem_range_of_notMem_comap_D _ _ _ _ _ _ hc₀ hc
       rw [hc₁] at hcf
       have hcr : c = T.root := by_contra fun h ↦ hcf (hrange _ (spliceAllNeckTreesInl_ne_root
         (C.isHangEmbedding.root_eq ▸ fun e ↦ h (C.ιT.injective e))))
