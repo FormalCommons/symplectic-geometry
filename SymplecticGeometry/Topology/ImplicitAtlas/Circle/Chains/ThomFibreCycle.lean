@@ -34,7 +34,7 @@ This is `circleChains.thomFibreCycle R P v w`, additive in `w`
 $d H_1(a_v) = s_* \pi_* a_v - \iota_* a_v$, and $d\, s_* b = s_* \pi_* a_v$, so the differential
 of $-H_1(a_v) + s_* b$ is $\iota_* a_v$; and $\iota$ followed by the map into the Thom pair lands
 in the complement of the zero section, so it induces the zero map of relative chains
-(`circleChains.singularChainComplexMap_sphereBundleIncl_comp_lineBundlePairToThomPair`, by Tau
+(`circleBorel.singularChainComplexMap_sphereBundleIncl_comp_lineBundlePairToThomPair`, by Tau
 Ceti's `TopPair.singularChainComplexMap_eq_zero_of_fac`), as in
 `circleBorel.chainComplexMap_sphereBundleIncl_comp_thomCochain`. The homotopy formula is that of
 Mathlib's `Homotopy`, `f = d h + h d + g`, so `H` enters with a minus sign.
@@ -74,18 +74,6 @@ attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
 
 variable (R : Type u) [Ring R] (P : CirclePair.{u}) [IsEmpty (CirclePair.forget.obj P).snd]
 
-/-- **The inclusion of the unit circle bundle vanishes in the relative chains of the Thom pair**:
-when the subspace of `P` is empty, the inclusion of $E(Y)$ as the unit circle bundle, followed by
-the map into the Thom pair, lands in the complement of the zero section, so it induces the zero map
-of relative singular chains. -/
-theorem singularChainComplexMap_sphereBundleIncl_comp_lineBundlePairToThomPair {C : Type*}
-    [Category C] [Limits.HasCoproducts.{u} C] [Preadditive C] (M : C) :
-    TopPair.singularChainComplexMap (sphereBundleIncl.app P ≫ lineBundlePairToThomPair P) M =
-      0 :=
-  TopPair.singularChainComplexMap_eq_zero_of_fac _ M (sphereBundleComplIncl P) <| by
-    rw [TopPair.Hom.fst_comp, sphereBundleIncl_app_fst, lineBundlePairToThomPair_fst]
-    exact (sphereBundleComplIncl_comp_map P).trans (Category.comp_id _).symm
-
 /-- The cycle property of `thomFibreCycle`, for any relative cycle `x` of the total pair in degree
 `1` and any relative chain `y` of the Borel pair in degree `2` with $dy = \pi_* x$. -/
 private lemma d_singularChainComplexMap_lineBundlePairToThomPair_neg_hom_add
@@ -99,19 +87,16 @@ private lemma d_singularChainComplexMap_lineBundlePairToThomPair_neg_hom_add
         (-((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of R R)).hom 1 2 x +
           (TopPair.singularChainComplexMap (lineBundleZeroSection.app P)
             (ModuleCat.of R R)).f 2 y)) = 0 := by
-  -- The homotopy formula at `x`: `f x = d (H x) + g x`.
-  have hH := congrArg (fun φ ↦ φ x) (congrArg ModuleCat.Hom.hom
-    (((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of R R)).comm 1))
-  simp only [dNext_eq _ (show (ComplexShape.down ℕ).Rel 1 0 from rfl),
-    prevD_eq _ (show (ComplexShape.down ℕ).Rel 2 1 from rfl), ModuleCat.hom_add,
-    LinearMap.add_apply, ModuleCat.hom_comp, LinearMap.comp_apply] at hH
+  -- The homotopy formula at the cycle `x`: `f x = d (H x) + g x`.
+  have hH := ((sphereBundleHomotopy P).singularChainComplexMap
+    (ModuleCat.of R R)).d_hom_apply_of_d_eq_zero x hx
   have hf : (TopPair.singularChainComplexMap (circleBorel.app P ≫ lineBundleZeroSection.app P)
       (ModuleCat.of R R)).f 1 x = (TopPair.singularChainComplexMap (lineBundleZeroSection.app P)
         (ModuleCat.of R R)).f 1
         ((TopPair.singularChainComplexMap (circleBorel.app P) (ModuleCat.of R R)).f 1 x) := by
     rw [TopPair.singularChainComplexMap_comp, comp_f, ModuleCat.comp_apply]
-  rw [hx, map_zero, zero_add, hf] at hH
-  rw [Hom.comm_apply, map_add, map_neg, Hom.comm_apply, hy, hH, neg_add_cancel_left,
+  rw [hf] at hH
+  rw [Hom.comm_apply, map_add, map_neg, Hom.comm_apply, hy, hH, neg_sub, sub_add_cancel,
     ← ModuleCat.comp_apply, ← comp_f, ← TopPair.singularChainComplexMap_comp,
     singularChainComplexMap_sphereBundleIncl_comp_lineBundlePairToThomPair, zero_f]
   simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
