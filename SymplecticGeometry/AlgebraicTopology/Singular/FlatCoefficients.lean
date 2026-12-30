@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import TauCeti.Algebra.Category.ModuleCat.Flat.Homology
+public import TauCeti.AlgebraicTopology.Singular.EquivariantChains.Shuffle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Category.TopPair.Action
 public import SymplecticGeometry.AlgebraicTopology.Singular.EquivariantChains
@@ -310,25 +311,20 @@ chains corresponds under `Hₙ(X, X ∖ S; k) ⊗ L ≅ Hₙ(X, X ∖ S; L)` to 
 lemma localHomologyTensorIso_hom_comp_homologyMap_diagonalChainAction_map (g : G) (n : ℕ) :
     (localHomologyTensorIso (L.obj (SingleObj.star G)) S n).hom ≫
         HomologicalComplex.homologyMap
-          (eqToHom (TopPair.diagonalChainAction_obj_eq L
-              (P := TopPair.ofSubsetActionFunctor (TopCat.of X) G Sᶜ hS) (SingleObj.star G)).symm ≫
+          (eqToHom (TopPair.diagonalChainAction_ofSubsetActionFunctor_obj hS L
+              (SingleObj.star G)).symm ≫
             (TopPair.diagonalChainAction L
               (TopPair.ofSubsetActionFunctor (TopCat.of X) G Sᶜ hS)).map
                 (X := SingleObj.star G) (Y := SingleObj.star G) g ≫
-            eqToHom (TopPair.diagonalChainAction_obj_eq L
-              (P := TopPair.ofSubsetActionFunctor (TopCat.of X) G Sᶜ hS) (SingleObj.star G))) n =
+            eqToHom (TopPair.diagonalChainAction_ofSubsetActionFunctor_obj hS L
+              (SingleObj.star G))) n =
       (localHomologyMap (𝟙_ (ModuleCat.{u} k)) ⟨(g • · : X → X), continuous_const_smul g⟩
           (Set.compl_subset_compl.1 (hS g).subset_preimage) n ⊗ₘ
           L.map (X := SingleObj.star G) (Y := SingleObj.star G) g) ≫
         (localHomologyTensorIso (L.obj (SingleObj.star G)) S n).hom := by
   rw [localHomologyMap_def, localHomologyTensorIso_def]
-  have h := TopPair.singularHomologyTensorIso_hom_comp_homologyMap_diagonalChainAction_map L
+  exact TopPair.singularHomologyTensorIso_hom_comp_homologyMap_diagonalChainAction_map L
     (TopPair.ofSubsetActionFunctor (TopCat.of X) G Sᶜ hS) g n
-  rw [TopPair.ofSubsetActionFunctor_map] at h
-  -- the value of `TopPair.ofSubsetActionFunctor` is the pair `(X, X ∖ S)` by definition
-  -- (`TopPair.ofSubsetActionFunctor_obj`); it is not rewritten, as it occurs in the types of the
-  -- `eqToHom`s on the left
-  exact h
 
 end DiagonalAction
 

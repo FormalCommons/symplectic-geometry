@@ -56,6 +56,7 @@ variable [CategoryWithHomology C] (P : SingleObj G ⥤ TopPair.{w})
 the identification `TopPair.diagonalChainAction_obj_eq` of the value of the action with the
 relative chain complex, an element `g` acts by the change of coefficients along its action on `L`,
 followed by the map induced by its action on the pair. -/
+@[reassoc]
 lemma homologyMap_diagonalChainAction_map_eq (g : G) (n : ℕ) :
     HomologicalComplex.homologyMap
         (eqToHom (diagonalChainAction_obj_eq L (P := P) (SingleObj.star G)).symm ≫
