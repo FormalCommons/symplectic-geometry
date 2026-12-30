@@ -272,8 +272,8 @@ def contractTailBridgeIso :
 /-- The arrow between the two curves reached does not permute the auxiliary labels. -/
 @[simp]
 theorem perm_contractTailBridgeIso :
-    (C.contractTailBridgeIso hv₁ hv₂ hk).perm = Equiv.refl R :=
-  AuxiliaryIso.perm_ofSubtypeNeSubtypeNe ..
+    (C.contractTailBridgeIso hv₁ hv₂ hk).perm = 1 :=
+  (AuxiliaryIso.perm_ofSubtypeNeSubtypeNe ..).trans Equiv.Perm.one_def.symm
 
 /-- The arrow between the two curves reached is the identity on the normalization: a point and its
 image are the same point of the normalization of `C`. -/
