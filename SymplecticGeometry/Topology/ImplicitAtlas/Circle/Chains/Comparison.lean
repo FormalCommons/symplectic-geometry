@@ -467,8 +467,9 @@ def thomComparison : circleChains R ⟶ baseChains R where
   naturality _ _ f := thomComparisonApp_naturality f
 
 -- The `simp` normal form of the comparison map at a pair is `(thomComparison R).app P`, the form
--- in which later files state their results: the component lemmas below about it are `@[simp]`,
--- and their twins about `thomComparisonApp`, which the proofs above use, are not.
+-- in which later files state their results: `inr_thomComparison_app` and
+-- `inl_v_thomComparison_app_f_assoc` below are `@[simp]`, and their twins about
+-- `thomComparisonApp`, which the proofs above use, are not.
 theorem thomComparison_app (P : CirclePair.{u}) :
     (thomComparison R).app P = thomComparisonApp R P :=
   (rfl)

@@ -44,7 +44,7 @@ inclusion as the unit circle bundle (`circleBorel.sphereBundleComplIncl`).
   is a quasi-isomorphism by Tau Ceti's `CochainComplex.mappingCone.quasiIso_desc_of_shortExact`.
 
 That the composite is the comparison map is checked on the two summands of the cone
-(`CochainComplex.mappingCone.ext_from`): on the chains of $B(Y)$ both are $s_*$ followed by
+(`circleChains.ext_from`): on the chains of $B(Y)$ both are $s_*$ followed by
 `thomCapMap`, and on the chains of $E(Y)$ both are the extended homotopy
 `circleChains.thomComparisonHomotopy`, by Tau Ceti's `Homotopy.extend_hom_comm`.
 
@@ -276,21 +276,36 @@ private def squareHomotopy :
       Homotopy.ofEq ((congrArg (extendMap · _) (totalComplMap_comp_complChainMap R P).symm).trans
         (extendMap_comp _ _ _))
 
-/-- The comparison map is the map of cones of `squareHomotopy` followed by `complConeDesc`. -/
-private theorem thomComparison_app_eq :
-    (thomComparison R).app P =
-      CochainComplex.mappingCone.mapOfHomotopy (squareHomotopy R P) ≫ complConeDesc R P := by
-  refine HomologicalComplex.hom_ext _ _ fun p ↦ ?_
-  -- The cone's `ext_from` rather than `circleChains.ext_from`: the right side is a map out of the
-  -- cone, and the lemmas about `mapOfHomotopy` match its composites only when they are written
+/-- The map of cones of `squareHomotopy` followed by `complConeDesc`, with its source written as
+`(circleChains R).obj P`, so that it composes with `circleChains.inl` and `circleChains.inr`. -/
+private def coneComplConeDesc : (circleChains R).obj P ⟶ (baseChains R).obj P :=
+  CochainComplex.mappingCone.mapOfHomotopy (squareHomotopy R P) ≫ complConeDesc R P
+
+/-- It is a quasi-isomorphism, since both of its factors are. -/
+private theorem quasiIso_coneComplConeDesc : QuasiIso (coneComplConeDesc R P) := by
+  have := (quasiIso_extendMap_iff (totalComplMap R P) (ComplexShape.embeddingUpIntLE 1)).2
+    (quasiIso_totalComplMap R P)
+  have : QuasiIso (zeroSectionMap R P) := by
+    have := quasiIso_singularChainComplexMap_lineBundleZeroSection P (ModuleCat.of R R)
+    exact (quasiIso_extendMap_iff _ _).2 (quasiIso_comp _ _ (hφ := quasiIso_of_isIso _))
+  rw [coneComplConeDesc]
+  exact quasiIso_comp _ _
+    (hφ := CochainComplex.mappingCone.quasiIso_mapOfHomotopy (squareHomotopy R P))
+    (hφ' := quasiIso_complConeDesc R P)
+
+/-- On the chains of $E(Y)$, from cochain degree `p + 1` to `p`, `coneComplConeDesc` is the
+component of the extended homotopy `thomComparisonHomotopy R P`, by Tau Ceti's
+`Homotopy.extend_hom_comm`. -/
+private theorem inl_v_coneComplConeDesc_f (p : ℤ) :
+    (inl R P).v (p + 1) p (add_neg_cancel_right p 1) ≫ (coneComplConeDesc R P).f p =
+      ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom (p + 1) p := by
+  -- Mathlib's lemmas about `mapOfHomotopy` write the composite through the cone, which is
+  -- `(circleChains R).obj P` only by definition, so they do not match the goal: `h` states it
   -- through the cone.
-  refine CochainComplex.mappingCone.ext_from
-    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (p + 1) p rfl ?_ ?_
-  · -- `ext_from` writes the composite through the cone, which is `(circleChains R).obj P` only by
-    -- definition, so `rw` cannot use `inl_v_thomComparison_app_f` here.
-    rw [← inl_v]
-    refine (inl_v_thomComparison_app_f R P p).trans ?_
-    rw [inl_v]
+  have h : (CochainComplex.mappingCone.inl ((borelChainMap (ModuleCat.{u} R)).app
+        (ModuleCat.of R R, P))).v (p + 1) p (add_neg_cancel_right p 1) ≫
+      (CochainComplex.mappingCone.mapOfHomotopy (squareHomotopy R P) ≫ complConeDesc R P).f p =
+      ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom (p + 1) p := by
     -- `simp only` rather than `rw`: the left side depends on the morphisms being rewritten.
     simp only [HomologicalComplex.comp_f, CochainComplex.mappingCone.inl_v_mapOfHomotopy_f_assoc,
       Preadditive.add_comp, Category.assoc, inl_v_complConeDesc_f, inr_f_complConeDesc_f,
@@ -305,25 +320,35 @@ private theorem thomComparison_app_eq :
         rw [thomComparisonHomotopy_def, Homotopy.compRight_hom, HomologicalComplex.id_f,
           Category.id_comp]) (p + 1) p
     rw [extendMap_id, HomologicalComplex.id_f, Category.id_comp] at h
-    exact h
-  · have h := HomologicalComplex.congr_hom (inr_thomComparison_app R P) p
-    rw [HomologicalComplex.comp_f, inr_def] at h
-    refine h.trans ?_
-    rw [← HomologicalComplex.comp_f, ← Category.assoc,
-      CochainComplex.mappingCone.triangleMapOfHomotopy_comm₂, Category.assoc, inr_complConeDesc,
-      zeroSectionMap_comp_thomCapChains]
+    exact h.symm
+  rw [inl_v, coneComplConeDesc]
+  exact h
+
+/-- On the chains of $B(Y)$, `coneComplConeDesc` is `thomComparisonInr R P`. -/
+private theorem inr_coneComplConeDesc :
+    inr R P ≫ coneComplConeDesc R P = thomComparisonInr R P := by
+  -- As for `inl_v_coneComplConeDesc_f`, `triangleMapOfHomotopy_comm₂` writes the target of `inr`
+  -- as the cone, so `h` states the equation through the cone.
+  have h : CochainComplex.mappingCone.inr ((borelChainMap (ModuleCat.{u} R)).app
+        (ModuleCat.of R R, P)) ≫
+      CochainComplex.mappingCone.mapOfHomotopy (squareHomotopy R P) ≫ complConeDesc R P =
+      thomComparisonInr R P := by
+    rw [← Category.assoc, CochainComplex.mappingCone.triangleMapOfHomotopy_comm₂, Category.assoc,
+      inr_complConeDesc, zeroSectionMap_comp_thomCapChains]
+  rw [inr_def, coneComplConeDesc]
+  exact h
+
+/-- The comparison map is the map of cones of `squareHomotopy` followed by `complConeDesc`. -/
+private theorem thomComparison_app_eq : (thomComparison R).app P = coneComplConeDesc R P := by
+  refine HomologicalComplex.hom_ext _ _ fun p ↦ ext_from (p + 1) p rfl ?_ ?_
+  · rw [inl_v_thomComparison_app_f, inl_v_coneComplConeDesc_f]
+  · rw [← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f, inr_thomComparison_app,
+      inr_coneComplConeDesc]
 
 /-- **The comparison map is a quasi-isomorphism for circle pairs with empty subspace.** -/
 theorem quasiIso_thomComparison_app : QuasiIso ((thomComparison R).app P) := by
-  have := (quasiIso_extendMap_iff (totalComplMap R P) (ComplexShape.embeddingUpIntLE 1)).2
-    (quasiIso_totalComplMap R P)
-  have : QuasiIso (zeroSectionMap R P) := by
-    have := quasiIso_singularChainComplexMap_lineBundleZeroSection P (ModuleCat.of R R)
-    exact (quasiIso_extendMap_iff _ _).2 (quasiIso_comp _ _ (hφ := quasiIso_of_isIso _))
   rw [thomComparison_app_eq]
-  exact quasiIso_comp _ _
-    (hφ := CochainComplex.mappingCone.quasiIso_mapOfHomotopy (squareHomotopy R P))
-    (hφ' := quasiIso_complConeDesc R P)
+  exact quasiIso_coneComplConeDesc R P
 
 end circleChains
 
