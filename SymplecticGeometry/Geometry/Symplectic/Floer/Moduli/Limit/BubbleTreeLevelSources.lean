@@ -37,11 +37,23 @@ of an unstable root.
   construction is the contraction step of
   `BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData`
   (`BubbleTreeHang/Contract.lean`), with the parents of the trees of rescaled differences kept.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel`: a level of a tree `R` that is
+  the image of a level other than a leaf of a tree of rescaled differences, mapped into `R` as
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsMap` says, whose points all come from
+  one source. It is the third case of `LevelSources` for one level of `R`, without the level of
+  `T` below which the tree sits and without the bubbling points.
 
 ## Main results
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.ιT_notMem_range_of_notMem_comap_D`:
   only the levels of `D` sent to a level outside the range of `f` are lost along `comap`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.isConstRescaledLevel_ιP`: each level of
+  `R` that an account gives as a level of a tree of rescaled differences satisfies
+  `IsConstRescaledLevel`, with its points in `Z c` for one level `c` of `T`. Such a level stays
+  one along a further
+  subsequence (`IsConstRescaledLevel.comp_strictMono`), with its points read along a subsequence
+  (`IsConstRescaledLevel.of_comp`), and along an embedding that keeps parents and spheres
+  (`IsConstRescaledLevel.map_isLevelMap`).
 
 ## References
 
@@ -272,6 +284,94 @@ theorem apply_comap_ιP (k : C.κP) (x : {x // x ∉ range (C.eP k)}) :
 end comap
 
 end LevelSources
+
+/-! ### Constant levels of trees of rescaled differences -/
+
+/-- **A constant level of a tree of rescaled differences.** A level `X` of a tree `R` with
+spheres `U` is the image of a level other than a leaf of a tree `Q` of rescaled differences
+(`IsRescalingTree`) along `φ`, under a map of these levels into `R` as `IsConstLevelsMap` says,
+below some level or at the root of `R`, with a constant sphere; and every point of `Q` satisfies
+`Y s` for one source `s`, the same for all the points of `Q`. -/
+def IsConstRescaledLevel (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M) (φ : ℕ → ℕ)
+    {σ : Type*} (Y : σ → (ℕ → ℝ × ℝ) → Prop) (X : R.ι) : Prop :=
+  ∃ (s : σ) (wQ : ℝ × ℝ) (Q : BubbleLevelTree wQ) (τ : Type) (eQ : τ ↪ Q.ι)
+    (zQ : τ → ℕ → ℝ × ℝ) (cQ : Q.ι → ℕ → ℝ × ℝ) (εQ : Q.ι → ℕ → ℝ)
+    (ιQ : {x // x ∉ range eQ} → R.ι) (B : Option R.ι) (m : M),
+    Q.IsRescalingTree zQ wQ φ eQ cQ εQ ∧ (∀ i, Y s (zQ i)) ∧ R.IsConstLevelsMap U Q eQ B m ιQ ∧
+      X ∈ range ιQ
+
+theorem isConstRescaledLevel_def (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
+    (φ : ℕ → ℕ) {σ : Type*} (Y : σ → (ℕ → ℝ × ℝ) → Prop) (X : R.ι) :
+    R.IsConstRescaledLevel U φ Y X ↔
+      ∃ (s : σ) (wQ : ℝ × ℝ) (Q : BubbleLevelTree wQ) (τ : Type) (eQ : τ ↪ Q.ι)
+        (zQ : τ → ℕ → ℝ × ℝ) (cQ : Q.ι → ℕ → ℝ × ℝ) (εQ : Q.ι → ℕ → ℝ)
+        (ιQ : {x // x ∉ range eQ} → R.ι) (B : Option R.ι) (m : M),
+        Q.IsRescalingTree zQ wQ φ eQ cQ εQ ∧ (∀ i, Y s (zQ i)) ∧
+          R.IsConstLevelsMap U Q eQ B m ιQ ∧ X ∈ range ιQ :=
+  Iff.rfl
+
+variable {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {φ : ℕ → ℕ} {σ : Type*}
+  {Y : σ → (ℕ → ℝ × ℝ) → Prop}
+
+/-- The image of a level other than a leaf of a tree of rescaled differences along `φ`, whose
+points all satisfy `Y s`, under a map as `IsConstLevelsMap` says, is a constant level of a tree
+of rescaled differences. -/
+theorem IsConstLevelsMap.isConstRescaledLevel {wQ : ℝ × ℝ} {Q : BubbleLevelTree wQ} {τ : Type}
+    {eQ : τ ↪ Q.ι} {B : Option R.ι} {m : M} {ιQ : {x // x ∉ range eQ} → R.ι}
+    (h : R.IsConstLevelsMap U Q eQ B m ιQ) {zQ : τ → ℕ → ℝ × ℝ} {cQ : Q.ι → ℕ → ℝ × ℝ}
+    {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ φ eQ cQ εQ) {s : σ}
+    (hY : ∀ i, Y s (zQ i)) (x : {x // x ∉ range eQ}) :
+    R.IsConstRescaledLevel U φ Y (ιQ x) :=
+  (isConstRescaledLevel_def ..).2 ⟨s, wQ, Q, τ, eQ, zQ, cQ, εQ, ιQ, B, m, hQ, hY, h, x, rfl⟩
+
+/-- Each image `C.ιP k x` of a level of a tree of rescaled differences of an account `C` of the
+levels of `R` is a constant level of a tree of rescaled differences along `φ`, whose points lie
+in `Z c` for one level `c` of `T`. -/
+theorem LevelSources.isConstRescaledLevel_ιP {T : BubbleLevelTree w₁}
+    {u : T.ι → OnePoint ℂ → M} {κ : Type*} {wS : κ → ℝ × ℝ} {S : ∀ k, BubbleLevelTree (wS k)}
+    {ι : ∀ k, (S k).ι ↪ R.ι} {Z : T.ι → Set (ℕ → ℝ × ℝ)} (C : R.LevelSources U T u S ι φ Z)
+    (k : C.κP) (x : {x // x ∉ range (C.eP k)}) :
+    R.IsConstRescaledLevel U φ (fun c z ↦ z ∈ Z c) (C.ιP k x) :=
+  (C.isConstLevelsMap k).isConstRescaledLevel (Y := fun c z ↦ z ∈ Z c) (C.isRescalingTree k)
+    (C.zP_mem k) x
+
+namespace IsConstRescaledLevel
+
+variable {X : R.ι}
+
+/-- **Along a further subsequence.** A constant level of a tree of rescaled differences along `φ`
+is one along `φ ∘ ψ`, for a strictly increasing `ψ`. -/
+theorem comp_strictMono (h : R.IsConstRescaledLevel U φ Y X) {ψ : ℕ → ℕ} (hψ : StrictMono ψ) :
+    R.IsConstRescaledLevel U (φ ∘ ψ) Y X := by
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, hQ, hY, hι, x, rfl⟩ :=
+    (isConstRescaledLevel_def ..).1 h
+  exact hι.isConstRescaledLevel (hQ.comp_strictMono hψ) hY x
+
+/-- **Points of a subsequence.** If the points that the sources `Y s` allow are sequences
+`z' ∘ φ₀`, for points `z'` that the sources `Y' (f s)` allow and an injective `φ₀`, then a
+constant level of a tree of rescaled differences along `φ` with points from `Y` is one along
+`φ₀ ∘ φ` with points from `Y'` (`IsRescalingTree.of_comp`). -/
+theorem of_comp (h : R.IsConstRescaledLevel U φ Y X) {φ₀ : ℕ → ℕ} (hφ₀ : Injective φ₀)
+    {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} (f : σ → σ')
+    (hY : ∀ s z, Y s z → ∃ z', z = (fun ν ↦ z' (φ₀ ν)) ∧ Y' (f s) z') :
+    R.IsConstRescaledLevel U (φ₀ ∘ φ) Y' X := by
+  obtain ⟨s, _, _, _, _, zQ, _, _, _, _, _, hQ, hz, hι, x, rfl⟩ :=
+    (isConstRescaledLevel_def ..).1 h
+  choose z' hz' hY' using fun i ↦ hY s _ (hz i)
+  obtain rfl : zQ = fun i ν ↦ z' i (φ₀ ν) := funext hz'
+  exact hι.isConstRescaledLevel (hQ.of_comp hφ₀) hY' x
+
+/-- **Along a map of levels.** A constant level of a tree of rescaled differences in `R₁` goes to
+one in `R` under an embedding of `R₁` into `R` that keeps parents and spheres (`IsLevelMap`). -/
+theorem map_isLevelMap {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁} {U₁ : R₁.ι → OnePoint ℂ → M}
+    {ι : R₁.ι ↪ R.ι} (hι : R.IsLevelMap U R₁ U₁ ι) {X : R₁.ι}
+    (h : R₁.IsConstRescaledLevel U₁ φ Y X) : R.IsConstRescaledLevel U φ Y (ι X) := by
+  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, hQ, hY, hc, x, rfl⟩ :=
+    (isConstRescaledLevel_def ..).1 h
+  obtain ⟨B, hB⟩ := hc.exists_map_isLevelMap hι
+  exact hB.isConstRescaledLevel hQ hY x
+
+end IsConstRescaledLevel
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 

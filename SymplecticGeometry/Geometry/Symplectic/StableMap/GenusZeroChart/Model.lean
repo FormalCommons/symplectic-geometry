@@ -31,7 +31,8 @@ the sections of the marks and of the projection over to them, as well as the dif
 maps into the smooth locus. It then moves the universal curve `nodalCurveFamily (Fin 2 ⊕ Fin r)`
 to these models with `NodalCurveFamily.remodel`, which gives a family of nodal curves over
 `GenusZeroBase r` with total space `Moduli (Option (Fin 2 ⊕ Fin r))` and smooth locus
-`GenusZeroSmoothLocus r`, the family that a curve chart asks for.
+`GenusZeroSmoothLocus r`, the family that a curve chart asks for, and carries the holomorphy of
+maps into the smooth locus over to this family.
 
 ## Main definitions
 
@@ -66,6 +67,10 @@ to these models with `NodalCurveFamily.remodel`, which gives a family of nodal c
   its smooth locus is included by `Subtype.val`, and its nodes are the points of the node locus;
   `genusZeroNodalCurveFamily_proj_apply` and `genusZeroNodalCurveFamily_incl_apply` are the
   pointwise `simp` forms of the first two.
+* `SymplecticGeometry.mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp`:
+  a map from a Riemann surface into `curveSmoothLocus` that is differentiable at a point with a
+  vertical, complex linear differential for the universal curve is so as a map into
+  `GenusZeroSmoothLocus r` for `genusZeroNodalCurveFamily r`.
 
 ## References
 
@@ -381,6 +386,51 @@ theorem genusZeroNodalCurveFamily_fibre (b : GenusZeroBase r) :
     (genusZeroNodalCurveFamily r).fibre b =
       (nodalCurveFamily (Fin 2 ⊕ Fin r)).fibre ((genusZeroBaseHomeomorph r).symm b) := by
   rw [genusZeroNodalCurveFamily_def, NodalCurveFamily.remodel_fibre, genusZeroBaseHomeomorph_def]
+
+/-! ### Holomorphy of maps into the smooth locus -/
+
+open TauCeti in
+/-- **Holomorphy passes to the smooth locus of the model.** Let `f` map a Riemann surface `N` into
+`curveSmoothLocus (Fin 2 ⊕ Fin r)` and be real differentiable at `z`, with a differential that
+takes vertical values for `nodalCurveFamily (Fin 2 ⊕ Fin r)` and is complex linear from
+multiplication by `i` to the complex structure of its fibre. Then `f` read in
+`GenusZeroSmoothLocus r` is real differentiable at `z`, and its differential takes vertical values
+for `genusZeroNodalCurveFamily r` and is complex linear from multiplication by `i` to the complex
+structure of that fibre. -/
+theorem mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp
+    {N : Type*} [TopologicalSpace N] [ChartedSpace ℂ N]
+    {f : N → curveSmoothLocus (Fin 2 ⊕ Fin r)} {z : N}
+    (hd : MDifferentiableAt 𝓘(ℝ, ℂ)
+      (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ)) f z)
+    (hv : ∀ w : ℂ, mfderiv 𝓘(ℝ, ℂ)
+      (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ)) f z w ∈
+        (nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalSpace (f z))
+    (hl : IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      ((nodalCurveFamily (Fin 2 ⊕ Fin r)).verticalStructure (f z)).toLinearMap
+      (LinearMap.codRestrict _
+        (mfderiv 𝓘(ℝ, ℂ)
+          (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (Fin 2 ⊕ Fin r) - 6))).prod 𝓘(ℝ, ℂ))
+          f z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)) :
+    MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
+        (genusZeroSmoothLocusHomeomorph r ∘ f) z ∧
+      ∃ hv : ∀ w : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
+          (genusZeroSmoothLocusHomeomorph r ∘ f) z w ∈
+            (genusZeroNodalCurveFamily r).verticalSpace ((genusZeroSmoothLocusHomeomorph r ∘ f) z),
+        IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+          ((genusZeroNodalCurveFamily r).verticalStructure
+            ((genusZeroSmoothLocusHomeomorph r ∘ f) z)).toLinearMap
+          (LinearMap.codRestrict _
+            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
+              (genusZeroSmoothLocusHomeomorph r ∘ f) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) := by
+  refine ⟨mdifferentiableAt_genusZeroSmoothLocus_comp_iff.2 hd, ?_⟩
+  rw [genusZeroNodalCurveFamily_def, genusZeroSmoothLocusHomeomorph_def]
+  exact ⟨fun w ↦
+      NodalCurveFamily.mfderiv_remodelHomeomorph_comp_mem_remodel_verticalSpace
+        (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
+        (genusZeroSmoothLocusModelDiffeomorph r) (hv w),
+    NodalCurveFamily.isComplexLinear_codRestrict_mfderiv_remodelHomeomorph_comp
+      (nodalCurveFamily (Fin 2 ⊕ Fin r)) (genusZeroBaseModelDiffeomorph r)
+      (genusZeroSmoothLocusModelDiffeomorph r) hv hl⟩
 
 end SymplecticGeometry
 
