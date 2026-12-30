@@ -20,7 +20,8 @@ carries the diagonal action. Two equivariant maps `σ` to `X` and `τ` to `F` ov
 of `Y.base` pair to an equivariant map to `X × F`
 (`SymplecticGeometry.CircleMFSet.EquivariantCellMap.pair`): its first component is the pair of
 the first components of `σ` and `τ`, and its second component, in `Y.space`, is that of `σ`.
-Pairing commutes with the restriction to faces.
+Pairing commutes with the restriction to faces
+(`SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt_pair`).
 
 A section `e` of the family of equivariant maps to `F`
 (`SymplecticGeometry.MFSet.Family.Section`) therefore gives a morphism of families
@@ -45,17 +46,11 @@ map of the total cell it is an equivariant map over the cell
 
 ## Main definitions
 
-* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.pair`: the pair of two equivariant maps over
-  an index.
-* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.ofFst`: the equivariant map over an index
-  with a given equivariant first component.
 * `SymplecticGeometry.CircleMFSet.pairSection`: the morphism of families that pairs with a
   section.
 
 ## Main results
 
-* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt_pair`: pairing commutes with the
-  restriction to faces.
 * `SymplecticGeometry.CircleMFSet.pairSection_comp_equivariantFamilyMap_fst`: pairing with a
   section and then projecting to `X` is the identity.
 * `SymplecticGeometry.CircleMFSet.exists_faceAt_eq_of_boundaryCompatible`: into a contractible
@@ -84,66 +79,6 @@ namespace CircleMFSet
 
 variable {Y : CircleMFSet.{v}} {X F : Type w} [TopologicalSpace X] [TopologicalSpace F]
   [MulAction Circle X] [MulAction Circle F]
-
-namespace EquivariantCellMap
-
-/-- The **pair** of an equivariant map `σ` to `X` and an equivariant map `τ` to `F` over the same
-index: the equivariant map to `X × F` whose map sends a point `p` of the total cell to
-`(((σ.map p).1, (τ.map p).1), (σ.map p).2)`. -/
-def pair {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (τ : Y.EquivariantCellMap F i) :
-    Y.EquivariantCellMap (X × F) i where
-  map := ((ContinuousMap.fst.comp σ.map).prodMk (ContinuousMap.fst.comp τ.map)).prodMk
-    (ContinuousMap.snd.comp σ.map)
-  map_add p a b := by
-    simp only [ContinuousMap.prod_eval, ContinuousMap.comp_apply, ContinuousMap.fst_apply,
-      ContinuousMap.snd_apply, σ.map_add, τ.map_add, Prod.smul_fst, Prod.smul_snd, Prod.smul_mk]
-  snd_map p := σ.snd_map p
-
-/-- The map of the pair of `σ` and `τ` at a point `p` is `(((σ.map p).1, (τ.map p).1),
-(σ.map p).2)`. -/
-@[simp]
-theorem pair_map_apply {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
-    (τ : Y.EquivariantCellMap F i) (p : (Y.circleCell i).total) :
-    (σ.pair τ).map p = (((σ.map p).1, (τ.map p).1), (σ.map p).2) :=
-  (rfl)
-
-/-- The restriction of the pair of `σ` and `τ` to the face at a stratum of the base cell is the
-pair of their restrictions. -/
-@[simp]
-theorem faceAt_pair {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (τ : Y.EquivariantCellMap F i)
-    (t : (Y.base.cell i).Idx) : (σ.pair τ).faceAt t = (σ.faceAt t).pair (τ.faceAt t) :=
-  EquivariantCellMap.ext fun x => by
-    rw [faceAt_map_apply, pair_map_apply, pair_map_apply, faceAt_map_apply, faceAt_map_apply]
-
-/-- Pairing `σ` with any `τ` and then composing with the projection `X × F → X` gives `σ`. -/
-@[simp]
-theorem pair_postcomp_fst {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
-    (τ : Y.EquivariantCellMap F i)
-    (hfst : ∀ (c : Circle) (x : X × F), ContinuousMap.fst (c • x) = c • ContinuousMap.fst x) :
-    (σ.pair τ).postcomp ContinuousMap.fst hfst = σ :=
-  EquivariantCellMap.ext fun p => by
-    rw [postcomp_map_apply, pair_map_apply, ContinuousMap.fst_apply]
-
-/-- The equivariant map over an index whose first component is an equivariant map `g` from the
-total cell to `X`, and whose second component is the map of the total cell. -/
-def ofFst {i : Y.base.ι} (g : C((Y.circleCell i).total, X))
-    (hg : ∀ (p : Y.base.cell i) (a b : AddCircle (1 : ℝ)),
-      g ((p, a + b) : (Y.circleCell i).total) = b.toCircle • g ((p, a) : (Y.circleCell i).total)) :
-    Y.EquivariantCellMap X i where
-  map := g.prodMk (Y.circleCell i).totalMap
-  map_add p a b := Prod.ext (hg p a b) ((Y.circleCell i).totalMap_add p a b)
-  snd_map _ := rfl
-
-/-- The map of the equivariant map with first component `g` sends `p` to
-`(g p, (Y.circleCell i).totalMap p)`. -/
-@[simp]
-theorem ofFst_map_apply {i : Y.base.ι} (g : C((Y.circleCell i).total, X))
-    (hg : ∀ (p : Y.base.cell i) (a b : AddCircle (1 : ℝ)),
-      g ((p, a + b) : (Y.circleCell i).total) = b.toCircle • g ((p, a) : (Y.circleCell i).total))
-    (p : (Y.circleCell i).total) : (ofFst g hg).map p = (g p, (Y.circleCell i).totalMap p) :=
-  (rfl)
-
-end EquivariantCellMap
 
 variable (X) in
 /-- The **pairing with a section** `e` of the family of equivariant maps to `F`: the morphism of
