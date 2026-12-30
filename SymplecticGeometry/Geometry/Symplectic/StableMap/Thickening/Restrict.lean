@@ -365,7 +365,7 @@ theorem keepCurveHom_restrict
         ((VanishesOff A).ι.obj X).toElements)
     {X Y : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory} (f : X ⟶ Y) :
     keepCurveHom hG f = homToElements f.hom := by
-  rw [keepCurveHom_eq, ObjectProperty.ι_map]
+  rw [keepCurveHom_def, ObjectProperty.ι_map]
   -- `eqToHom_refl` applies only up to unfolding `restrict`, whose curve is that of `X.obj`.
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 

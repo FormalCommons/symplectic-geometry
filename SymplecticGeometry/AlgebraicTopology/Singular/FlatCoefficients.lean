@@ -1,0 +1,166 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+public import TauCeti.Algebra.Category.ModuleCat.Flat.Homology
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
+
+/-!
+# Relative singular homology with coefficients in a flat module
+
+Let `k` be a commutative ring and `M` a flat `k`-module. For a topological pair `P`, this file
+identifies `Hₙ(P; k) ⊗ M` with `Hₙ(P; M)` (`TopPair.singularHomologyTensorIso`). Tensoring on the
+right with `M` is exact (Tau Ceti's `TauCeti.ModuleCat.preservesHomology_tensorRight`) and
+preserves coproducts, so `TopPair.singularHomologyMapCoefficientsIso` identifies
+`Hₙ(P; k) ⊗ M` with `Hₙ(P; k ⊗ M)`; the left unitor `k ⊗ M ≅ M` on coefficients then gives
+`Hₙ(P; M)`. The identification is natural
+
+* in the pair (`TopPair.singularHomologyTensorIso_hom_naturality`), and
+* in the flat module: a linear map `f : M ⟶ M'` acts on `Hₙ(P; k) ⊗ M` by `Hₙ(P; k) ◁ f` and on
+  `Hₙ(P; M)` by the change of coefficients `TopPair.singularHomologyCoefficientMap f`
+  (`TopPair.singularHomologyTensorIso_hom_naturality_right`). This follows from the naturality of
+  `TopPair.singularHomologyMapCoefficientsIso` in the functor
+  (`TopPair.app_singularHomology_comp_singularHomologyMapCoefficientsIso_hom`).
+
+The same holds for the local homology `TauCeti.localHomology` along a set `S`, the homology of the
+pair `(X, X ∖ S)` (`TauCeti.localHomologyTensorIso`), compatibly with the maps
+`TauCeti.localHomologyMap` induced by continuous maps, with the restrictions
+`TauCeti.localHomologyRestriction`, and with linear maps of the flat module.
+
+For a space and a flat algebra, Tau Ceti has the analogous `TauCeti.singularHomologyTensorIso`.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.A.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits MonoidalCategory
+
+universe u
+
+namespace TopPair
+
+variable {k : Type u} [CommRing k] (P : TopPair.{u}) (M : ModuleCat.{u} k) [Module.Flat k M]
+
+/-- **Relative singular homology with flat coefficients**: for a flat `k`-module `M` and a
+topological pair `P`, `Hₙ(P; k) ⊗ M ≅ Hₙ(P; M)`. It is
+`TopPair.singularHomologyMapCoefficientsIso` for the exact functor `- ⊗ M`, followed by the change
+of coefficients along the left unitor `k ⊗ M ≅ M`. -/
+def singularHomologyTensorIso (n : ℕ) :
+    P.singularHomology (𝟙_ (ModuleCat.{u} k)) n ⊗ M ≅ P.singularHomology M n :=
+  P.singularHomologyMapCoefficientsIso (tensorRight M) (𝟙_ _) n ≪≫
+    { hom := P.singularHomologyCoefficientMap (λ_ M).hom n
+      inv := P.singularHomologyCoefficientMap (λ_ M).inv n
+      hom_inv_id := singularHomologyCoefficientMap_hom_inv_id (λ_ M) P n
+      inv_hom_id := singularHomologyCoefficientMap_inv_hom_id (λ_ M) P n }
+
+lemma singularHomologyTensorIso_hom (n : ℕ) :
+    (P.singularHomologyTensorIso M n).hom =
+      (P.singularHomologyMapCoefficientsIso (tensorRight M) (𝟙_ _) n).hom ≫
+        P.singularHomologyCoefficientMap (λ_ M).hom n :=
+  (rfl)
+
+lemma singularHomologyTensorIso_inv (n : ℕ) :
+    (P.singularHomologyTensorIso M n).inv =
+      P.singularHomologyCoefficientMap (λ_ M).inv n ≫
+        (P.singularHomologyMapCoefficientsIso (tensorRight M) (𝟙_ _) n).inv :=
+  (rfl)
+
+variable {P} in
+/-- The identification `Hₙ(P; k) ⊗ M ≅ Hₙ(P; M)` is natural in the topological pair `P`. -/
+@[reassoc]
+lemma singularHomologyTensorIso_hom_naturality {Q : TopPair.{u}} (f : P ⟶ Q) (n : ℕ) :
+    (TopPair.singularHomologyMap f (𝟙_ (ModuleCat.{u} k)) n ▷ M) ≫
+        (Q.singularHomologyTensorIso M n).hom =
+      (P.singularHomologyTensorIso M n).hom ≫ TopPair.singularHomologyMap f M n := by
+  rw [singularHomologyTensorIso_hom, singularHomologyTensorIso_hom, Category.assoc,
+    ← singularHomologyMap_singularHomologyCoefficientMap]
+  exact singularHomologyMapCoefficientsIso_hom_naturality_assoc (tensorRight M) _ f n _
+
+variable {M} in
+/-- The identification `Hₙ(P; k) ⊗ M ≅ Hₙ(P; M)` is natural in the flat module `M`: a linear map
+`f : M ⟶ M'` of flat modules acts on the left by `Hₙ(P; k) ◁ f` and on the right by the change of
+coefficients along `f`. -/
+@[reassoc]
+lemma singularHomologyTensorIso_hom_naturality_right {M' : ModuleCat.{u} k} [Module.Flat k M']
+    (f : M ⟶ M') (n : ℕ) :
+    (P.singularHomology (𝟙_ (ModuleCat.{u} k)) n ◁ f) ≫ (P.singularHomologyTensorIso M' n).hom =
+      (P.singularHomologyTensorIso M n).hom ≫ P.singularHomologyCoefficientMap f n := by
+  have := app_singularHomology_comp_singularHomologyMapCoefficientsIso_hom_assoc
+    (𝟙_ (ModuleCat.{u} k)) P ((tensoringRight _).map f) n
+    (P.singularHomologyCoefficientMap (λ_ M').hom n)
+  -- the component of `(tensoringRight _).map f` at an object `Y` is `Y ◁ f`
+  dsimp at this
+  rw [singularHomologyTensorIso_hom, singularHomologyTensorIso_hom, this, Category.assoc,
+    ← singularHomologyCoefficientMap_comp, ← singularHomologyCoefficientMap_comp,
+    leftUnitor_naturality]
+
+end TopPair
+
+namespace TauCeti
+
+variable {k : Type u} [CommRing k] (M : ModuleCat.{u} k) [Module.Flat k M]
+  {X : Type u} [TopologicalSpace X]
+
+/-- **Local homology with flat coefficients**: for a flat `k`-module `M` and a set `S` of a space
+`X`, `Hₙ(X, X ∖ S; k) ⊗ M ≅ Hₙ(X, X ∖ S; M)`, the identification
+`TopPair.singularHomologyTensorIso` for the pair `(X, X ∖ S)`. -/
+def localHomologyTensorIso (S : Set X) (n : ℕ) :
+    localHomology (𝟙_ (ModuleCat.{u} k)) S n ⊗ M ≅ localHomology M S n :=
+  (TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).singularHomologyTensorIso M n
+
+lemma localHomologyTensorIso_def (S : Set X) (n : ℕ) :
+    localHomologyTensorIso M S n =
+      (TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).singularHomologyTensorIso M n :=
+  (rfl)
+
+/-- The identification `Hₙ(X, X ∖ S; k) ⊗ M ≅ Hₙ(X, X ∖ S; M)` commutes with the maps of local
+homology induced by a continuous map `j : X → Y` with `j ⁻¹' T ⊆ S`. -/
+@[reassoc]
+lemma localHomologyTensorIso_hom_naturality {Y : Type u} [TopologicalSpace Y] (j : C(X, Y))
+    {S : Set X} {T : Set Y} (h : j ⁻¹' T ⊆ S) (n : ℕ) :
+    (localHomologyMap (𝟙_ (ModuleCat.{u} k)) j h n ▷ M) ≫ (localHomologyTensorIso M T n).hom =
+      (localHomologyTensorIso M S n).hom ≫ localHomologyMap M j h n := by
+  rw [localHomologyMap_def, localHomologyMap_def, localHomologyTensorIso_def,
+    localHomologyTensorIso_def]
+  exact TopPair.singularHomologyTensorIso_hom_naturality M _ n
+
+/-- The identification `Hₙ(X, X ∖ S; k) ⊗ M ≅ Hₙ(X, X ∖ S; M)` commutes with the restriction
+`Hₙ(X, X ∖ T) ⟶ Hₙ(X, X ∖ S)` for `S ⊆ T`. -/
+@[reassoc]
+lemma localHomologyTensorIso_hom_naturality_restriction {S T : Set X} (h : S ⊆ T) (n : ℕ) :
+    (localHomologyRestriction (𝟙_ (ModuleCat.{u} k)) h n ▷ M) ≫
+        (localHomologyTensorIso M S n).hom =
+      (localHomologyTensorIso M T n).hom ≫ localHomologyRestriction M h n := by
+  have := localHomologyTensorIso_hom_naturality M (ContinuousMap.id X) (S := T) (T := S) h n
+  -- the restriction is the map induced by the identity; the sets must be named since `h` alone
+  -- does not fix them
+  rwa [localHomologyMap_id (𝟙_ (ModuleCat.{u} k)) (S := T) (T := S) h,
+    localHomologyMap_id M (S := T) (T := S) h] at this
+
+variable {M} in
+/-- The identification `Hₙ(X, X ∖ S; k) ⊗ M ≅ Hₙ(X, X ∖ S; M)` is natural in the flat module `M`:
+a linear map `f : M ⟶ M'` of flat modules acts on the left by `Hₙ(X, X ∖ S; k) ◁ f` and on the
+right by the change of coefficients along `f`. -/
+@[reassoc]
+lemma localHomologyTensorIso_hom_naturality_right {M' : ModuleCat.{u} k} [Module.Flat k M']
+    (f : M ⟶ M') (S : Set X) (n : ℕ) :
+    (localHomology (𝟙_ (ModuleCat.{u} k)) S n ◁ f) ≫ (localHomologyTensorIso M' S n).hom =
+      (localHomologyTensorIso M S n).hom ≫
+        (TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).singularHomologyCoefficientMap f n :=
+  TopPair.singularHomologyTensorIso_hom_naturality_right _ f n
+
+end TauCeti
+
+end

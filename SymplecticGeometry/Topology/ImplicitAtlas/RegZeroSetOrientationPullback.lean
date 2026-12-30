@@ -105,10 +105,13 @@ comparison is `TopCat.Sheaf.pullbackIdIso`:
 * `regZeroSetTwistedOrientationPullbackIso_comp` and `regZeroSetTwistedOrientationPullbackIso_id`.
 
 For families `φ_t`, `ψ_t` indexed by a topological space,
-`eventually_regZeroSetTwistedOrientationPullbackIso_germ_eq` says that if the germs of the images
-of sections under `regZeroSetOrientationPullbackIso` along `ψ_t` do not change for `t` near `t₀`,
-then neither do those under `regZeroSetTwistedOrientationPullbackIso`; this is a case of
-`TopCat.Sheaf.eventually_pullbackSheafComposeComparison_comp_map_germ_eq`
+`eventually_regZeroSetTwistedOrientationPullbackIso_germ_eq` says, for one section `s` of the
+twisted sheaf, that if the germs of the images of the sections `s l` under
+`regZeroSetOrientationPullbackIso` along `ψ_t` do not change for `t` near `t₀`, then neither does
+that of the image of `s` under `regZeroSetTwistedOrientationPullbackIso`. Its hypothesis has the
+shape of the conclusion of `eventually_germ_regZeroSetOrientationPullbackIsoOfIso_eq`, which
+comes with a neighbourhood of `t₀` for each section separately. It is a case of
+`TopCat.Sheaf.eventually_germ_pullbackSheafComposeComparison_comp_map_ihom_eq`
 (`SymplecticGeometry.Topology.Sheaves.Pullback.SheafComposeComparison`).
 
 ## References
@@ -772,14 +775,16 @@ theorem regZeroSetTwistedOrientationPullbackIso_id (h : 𝒜.regLocusDim I = �
   exact Sheaf.pullbackSheafComposeIso_hom_app_id _ _
 
 open scoped _root_.Topology in
-/-- **Locally constant germs of a family of comparisons of the twisted sheaves.** Let `φ_t` be
-local homeomorphisms of the regular loci and `ψ_t` maps of the regular zero sets over them,
-indexed by `t` in a topological space `P`. Let `V` be an open set of `Z_I`, `x` a point of
-`Z'_I` and `t₀` with `ψ_{t₀} x ∈ V`. Suppose that for `t` near `t₀`, `ψ_t x ∈ V` and the unit
-of the adjunction `ψ_t^* ⊣ ψ_{t*}` for `regZeroSetOrientationSheaf` over `V`, followed by
-`regZeroSetOrientationPullbackIso` along `ψ_t` and by the germ map at `x`, is the same as for
-`t₀`. Then the same holds for the twisted sheaves and `regZeroSetTwistedOrientationPullbackIso`.
--/
+/-- **Locally constant germs of a family of comparisons of the twisted sheaves, one section at a
+time.** Let `φ_t` be local homeomorphisms of the regular loci and `ψ_t` maps of the regular zero
+sets over them, indexed by `t` in a topological space `P`. Let `V` be an open set of `Z_I`, `x` a
+point of `Z'_I`, `t₀` with `ψ_{t₀} x ∈ V`, and `s : k ⊗ o(E_I) ⟶ o_Z(V)` a section of the twisted
+sheaf `regZeroSetTwistedOrientationSheaf` over `V`. Suppose that for every `l` in
+`k ⊗ o(E_I)`, for `t` near `t₀`, `ψ_t x ∈ V` and the germ at `x` of the image of `s l` under the
+unit of the adjunction `ψ_t^* ⊣ ψ_{t*}` for `regZeroSetOrientationSheaf` and
+`regZeroSetOrientationPullbackIso` along `ψ_t` is the same as for `t₀`. Then for `t` near `t₀`,
+`ψ_t x ∈ V` and the germ at `x` of the image of `s` under the unit for the twisted sheaf and
+`regZeroSetTwistedOrientationPullbackIso` along `ψ_t` is the same as for `t₀`. -/
 theorem eventually_regZeroSetTwistedOrientationPullbackIso_germ_eq {P : Type*}
     [TopologicalSpace P] {Φ : P → C(𝒜'.regLocus I, 𝒜.regLocus I)}
     {Ψ : P → C(𝒜'.regZeroSet I, 𝒜.regZeroSet I)}
@@ -787,28 +792,31 @@ theorem eventually_regZeroSetTwistedOrientationPullbackIso_germ_eq {P : Type*}
       ofHom (Ψ t) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
     (hΦ : ∀ t, IsLocalHomeomorph (Φ t)) (V : TopologicalSpace.Opens (𝒜.regZeroSet I))
     (x : 𝒜'.regZeroSet I) (t₀ : P) (hx : Ψ t₀ x ∈ V)
-    (hev : ∀ᶠ t in 𝓝 t₀, ∃ hxt : Ψ t x ∈ V,
-      (Sheaf.pullbackPushforwardUnit (ofHom (Ψ t)) (𝒜.regZeroSetOrientationSheaf k I)).app
-          (Opposite.op V) ≫
-        (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k h (hΨ t) (hΦ t)).hom.hom.app _ ≫
-          (𝒜'.regZeroSetOrientationSheaf k I).presheaf.germ _ x hxt =
-      (Sheaf.pullbackPushforwardUnit (ofHom (Ψ t₀)) (𝒜.regZeroSetOrientationSheaf k I)).app
-          (Opposite.op V) ≫
-        (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k h (hΨ t₀) (hΦ t₀)).hom.hom.app _ ≫
-          (𝒜'.regZeroSetOrientationSheaf k I).presheaf.germ _ x hx) :
+    (s : ToType ((𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj (Opposite.op V)))
+    (hev : ∀ l : k ⊗[ℤ] orientationModule ((α : I) → E α), ∀ᶠ t in 𝓝 t₀, ∃ hxt : Ψ t x ∈ V,
+      (𝒜'.regZeroSetOrientationSheaf k I).presheaf.germ _ x hxt
+          ((𝒜'.regZeroSetOrientationPullbackIso 𝒜 k h (hΨ t) (hΦ t)).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom (Ψ t)) (𝒜.regZeroSetOrientationSheaf k I)).app
+              (Opposite.op V) ((s : ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)) ⟶
+                (𝒜.regZeroSetOrientationSheaf k I).obj.obj (Opposite.op V)).hom l))) =
+        (𝒜'.regZeroSetOrientationSheaf k I).presheaf.germ _ x hx
+          ((𝒜'.regZeroSetOrientationPullbackIso 𝒜 k h (hΨ t₀) (hΦ t₀)).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom (Ψ t₀)) (𝒜.regZeroSetOrientationSheaf k I)).app
+              (Opposite.op V) ((s : ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)) ⟶
+                (𝒜.regZeroSetOrientationSheaf k I).obj.obj (Opposite.op V)).hom l)))) :
     ∀ᶠ t in 𝓝 t₀, ∃ hxt : Ψ t x ∈ V,
-      (Sheaf.pullbackPushforwardUnit (ofHom (Ψ t))
-          (𝒜.regZeroSetTwistedOrientationSheaf k I)).app (Opposite.op V) ≫
-        (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k h (hΨ t) (hΦ t)).hom.hom.app _ ≫
-          (𝒜'.regZeroSetTwistedOrientationSheaf k I).presheaf.germ _ x hxt =
-      (Sheaf.pullbackPushforwardUnit (ofHom (Ψ t₀))
-          (𝒜.regZeroSetTwistedOrientationSheaf k I)).app (Opposite.op V) ≫
-        (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k h (hΨ t₀) (hΦ t₀)).hom.hom.app _ ≫
-          (𝒜'.regZeroSetTwistedOrientationSheaf k I).presheaf.germ _ x hx := by
+      (𝒜'.regZeroSetTwistedOrientationSheaf k I).presheaf.germ _ x hxt
+          ((𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k h (hΨ t) (hΦ t)).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom (Ψ t))
+              (𝒜.regZeroSetTwistedOrientationSheaf k I)).app (Opposite.op V) s)) =
+        (𝒜'.regZeroSetTwistedOrientationSheaf k I).presheaf.germ _ x hx
+          ((𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k h (hΨ t₀) (hΦ t₀)).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom (Ψ t₀))
+              (𝒜.regZeroSetTwistedOrientationSheaf k I)).app (Opposite.op V) s)) := by
   simp only [regZeroSetTwistedOrientationPullbackIso_def, Iso.trans_hom, Iso.app_hom,
     Functor.mapIso_hom, Sheaf.pullbackSheafComposeIso_hom]
-  exact Sheaf.eventually_pullbackSheafComposeComparison_comp_map_germ_eq _
-    (fun t ↦ ofHom (Ψ t)) _ V x t₀ hx hev
+  exact Sheaf.eventually_germ_pullbackSheafComposeComparison_comp_map_ihom_eq _
+    (fun t ↦ ofHom (Ψ t)) _ V x t₀ hx s hev
 
 /-! ### The twisted sheaves on the slices -/
 
