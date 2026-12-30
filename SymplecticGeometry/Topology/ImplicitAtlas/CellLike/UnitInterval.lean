@@ -44,11 +44,11 @@ structure.
 On the top stratum, condition 3 is the identification of `Hom(k ⊗ ℤ, -)` with the identity
 followed by the identification of the orientation sheaf of `[0, 1]` with that of the closed
 stratum `univ`. On an endpoint it is read off the top stratum through the boundary map
-`regStratumBoundaryMap`, which is an isomorphism there since a point has empty boundary
-(`isIso_regStratumBoundaryMap`); so the compatibility with the coboundaries holds by
-construction. On `∅` it is the unique isomorphism of sheaves on the empty space. As the index
-type is empty, the only index set is `∅`, the group `Γ_∅` is trivial, and the compatibility with
-the footprint maps is the one at `∅ ⊆ ∅`, which holds for any morphism
+`regStratumBoundaryMap`, which is an isomorphism (`isIso_regStratumBoundaryMap`); so the
+compatibility with the coboundaries holds by construction. On `∅` it is the unique isomorphism
+of sheaves on the empty space. As the index type is empty, the only index set is `∅`, the group
+`Γ_∅` is trivial, and the compatibility with the footprint maps is the one at `∅ ⊆ ∅`, which holds
+for any morphism
 (`regStratumSliceNormalOrientationIso_self_comm`). The case split on the four subsets of `Bool`
 follows Tau Ceti's `TauCeti.isCellLike_unitIntervalStratum`.
 
@@ -164,15 +164,12 @@ private noncomputable def unitIntervalBoundaryNormalMap (I : Finset A) {s : Set 
       (unitIntervalTopNormalIso Γ E ρ k I).hom ≫
     (σI).regStratumBoundaryMap I k hst hdim
 
-/-- The map `unitIntervalBoundaryNormalMap` is an isomorphism: the closed stratum of an endpoint
-has empty boundary, so its boundary map is one (`isIso_regStratumBoundaryMap`). -/
+/-- The map `unitIntervalBoundaryNormalMap` is an isomorphism, since the boundary map
+`regStratumBoundaryMap` is one (`isIso_regStratumBoundaryMap`). -/
 private theorem isIso_unitIntervalBoundaryNormalMap (I : Finset A) {s : Set Bool}
     (hst : s < univ) (hdim : ((univ : Set Bool).ncard : ℤ) - 1 = (s.ncard : ℤ) - 1 + 1) :
     IsIso (unitIntervalBoundaryNormalMap Γ E ρ k I hst hdim) := by
-  have : IsIso ((σI).regStratumBoundaryMap I k hst hdim) := by
-    apply CellLikeStratification.isIso_regStratumBoundaryMap
-    obtain ⟨b, rfl⟩ := Set.ncard_eq_one.1 (by simp at hdim; omega : s.ncard = 1)
-    exact regStratumIio_unitIntervalCellLikeStratification_singleton Γ E ρ I b
+  have := (σI).isIso_regStratumBoundaryMap I k hst hdim
   rw [unitIntervalBoundaryNormalMap]
   infer_instance
 
