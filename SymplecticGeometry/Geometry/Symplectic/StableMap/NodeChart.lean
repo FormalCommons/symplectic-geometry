@@ -54,7 +54,8 @@ smooth function on a real base, and `z`, `w` are holomorphic on the fibres only.
 * `SymplecticGeometry.IsNodeChart.swap`: a node chart followed by the exchange of `z` and `w` is
   a node chart; the statements about the branch `z = 0` follow from those about `w = 0` by it.
 * The fibre of a node chart through its node is two branches meeting at the node: the branches
-  are disjoint (`SymplecticGeometry.disjoint_nodeZBranch_nodeWBranch`), miss the node
+  are disjoint (`SymplecticGeometry.disjoint_nodeZBranch_nodeWBranch`), nonempty
+  (`IsNodeChart.nodeZBranch_nonempty`, `IsNodeChart.nodeWBranch_nonempty`), miss the node
   (`IsNodeChart.notMem_nodeZBranch`, `IsNodeChart.notMem_nodeWBranch`), are preconnected
   (`IsNodeChart.isPreconnected_nodeZBranch`, `IsNodeChart.isPreconnected_nodeWBranch`) and open
   in the fibre (`IsNodeChart.exists_isOpen_inter_eq_nodeZBranch`,
@@ -240,6 +241,16 @@ theorem disjoint_nodeZBranch_nodeWBranch {r' : ℝ} :
     Disjoint (nodeZBranch proj U φ x r) (nodeWBranch proj U φ x r') :=
   Set.disjoint_left.2 fun _ h₁ h₂ ↦ h₁.2.2.2.1.ne' (by simp [h₂.2.2.1])
 
+/-- The branch `w = 0` of a node chart grows with its radius. -/
+theorem nodeZBranch_mono {r' : ℝ} (hr : r ≤ r') :
+    nodeZBranch proj U φ x r ⊆ nodeZBranch proj U φ x r' :=
+  fun _ ⟨hx', hp, hw, h0, hz⟩ ↦ ⟨hx', hp, hw, h0, hz.trans_le hr⟩
+
+/-- The branch `z = 0` of a node chart grows with its radius. -/
+theorem nodeWBranch_mono {r' : ℝ} (hr : r ≤ r') :
+    nodeWBranch proj U φ x r ⊆ nodeWBranch proj U φ x r' :=
+  fun _ ⟨hx', hp, hz, h0, hw⟩ ↦ ⟨hx', hp, hz, h0, hw.trans_le hr⟩
+
 end NodeBranch
 
 section IsNodeChartBranch
@@ -275,6 +286,27 @@ theorem notMem_nodeZBranch : x ∉ nodeZBranch proj U φ x r := fun hx ↦
 /-- The node of a node chart is not on its branch `z = 0`. -/
 theorem notMem_nodeWBranch : x ∉ nodeWBranch proj U φ x r := fun hx ↦
   hx.2.2.2.1.ne' (by simp [h.apply_self])
+
+/-- For `r > 0`, the branch `w = 0` of the fibre through the node of a node chart is nonempty. -/
+theorem nodeZBranch_nonempty (hr : 0 < r) : (nodeZBranch proj U φ x r).Nonempty := by
+  -- The point of the model over `proj x` with `w = 0` and `z = s`, for a real `0 < s < min r 1`.
+  set s : ℝ := min r 1 / 2
+  have hs : 0 < s := half_pos (lt_min hr one_pos)
+  have hs1 : s < min r 1 := half_lt_self (lt_min hr one_pos)
+  have hm : (proj x, (s : ℂ), (0 : ℂ)) ∈ φ '' U := by
+    rw [h.image_eq]
+    refine ⟨h.proj_mem, ?_, by simp, by simp [h.gluingParam_eq_zero]⟩
+    rw [Complex.norm_real, Real.norm_of_nonneg hs.le]
+    exact hs1.trans_le (min_le_right _ _)
+  obtain ⟨x', hx', hφx'⟩ := hm
+  refine ⟨x', hx', (h.fst_apply x' hx').symm.trans (congrArg Prod.fst hφx'), ?_⟩
+  rw [hφx', Complex.norm_real, Real.norm_of_nonneg hs.le]
+  exact ⟨rfl, hs, hs1.trans_le (min_le_left _ _)⟩
+
+/-- For `r > 0`, the branch `z = 0` of the fibre through the node of a node chart is nonempty. -/
+theorem nodeWBranch_nonempty (hr : 0 < r) : (nodeWBranch proj U φ x r).Nonempty := by
+  rw [nodeWBranch_eq_nodeZBranch_swap]
+  exact h.swap.nodeZBranch_nonempty hr
 
 /-- The branch `w = 0` of the fibre through the node of a node chart is open in the fibre. -/
 theorem exists_isOpen_inter_eq_nodeZBranch :
