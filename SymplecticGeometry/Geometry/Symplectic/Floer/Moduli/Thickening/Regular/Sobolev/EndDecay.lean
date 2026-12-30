@@ -50,6 +50,10 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
   the end and a periodic family `κ` of Darboux charts along it, with `d κ_t (0) = ψ t`, in which
   `u (s, t) = κ (t, v (s, t))` near the end for a map `v` that decays exponentially with its first
   and second derivatives, uniformly in `t`.
+* `exists_loopChart_cylinderMap_castSucc_atTop_succ_atBot`: at a break `j`, one `ρ`, `ψ` and `κ`
+  that are chart data both for the cylinder `j.castSucc` at its positive end and for the cylinder
+  `j.succ` at its negative end, through
+  `SymplecticGeometry.Floer.exists_isLoopChartAtTop_isLoopChartAtBot`.
 
 ## References
 
@@ -234,6 +238,34 @@ theorem exists_loopChart_cylinderMap_atBot (hF : Module.finrank ℝ F = Module.f
     (x.contMDiff_cylinder i) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot i) (x.orbit i.castSucc).2
     (x.tendsto_cylinderMap_atBot_nhds i) (σ.isNondegenerateFixedPt_vertexH _ _) hF
+
+/-- **One periodic family of Darboux charts at a break of a thickened trajectory.** Let `F` be a
+finite-dimensional complex inner product space of the real dimension of `M`, and `j` a break of
+`x`, between the cylinders `j.castSucc` and `j.succ`, with orbit `γ = (x.orbit j.castSucc.succ).2`
+and vertex `v = (x.orbit j.castSucc.succ).1`. Then there are `ρ`, one loop `ψ` of unitary frames
+along `γ` and one periodic family `κ` of Darboux charts along it, with `d κ_t (0) = ψ t`, that are
+chart data both for `x.cylinderMap j.castSucc` at its positive end
+(`SymplecticGeometry.Floer.IsLoopChartAtTop`) and for `x.cylinderMap j.succ` at its negative end
+(`SymplecticGeometry.Floer.IsLoopChartAtBot`), for the structure `σ.vertexJ v`. -/
+theorem exists_loopChart_cylinderMap_castSucc_atTop_succ_atBot (j : Fin x.domain.length)
+    (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
+    ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a₁ v₁ a₂ v₂,
+      IsLoopChartAtTop ω (σ.vertexJ (x.orbit j.castSucc.succ).1) (x.orbit j.castSucc.succ).2.val
+        (x.cylinderMap j.castSucc) ρ ψ κ a₁ v₁ ∧
+      IsLoopChartAtBot ω (σ.vertexJ (x.orbit j.castSucc.succ).1) (x.orbit j.castSucc.succ).2.val
+        (x.cylinderMap j.succ) ρ ψ κ a₂ v₂ := by
+  -- the negative end of the cylinder `j.succ` is the orbit `x.orbit j.castSucc.succ`
+  have hfl₂ := x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot j.succ
+  have hlim₂ := x.tendsto_cylinderMap_atBot_nhds j.succ
+  rw [← Fin.succ_castSucc] at hfl₂ hlim₂
+  exact Floer.exists_isLoopChartAtTop_isLoopChartAtBot
+    (H := -σ.vertexH (x.orbit j.castSucc.succ).1) hω
+    (σ.contMDiff_uncurry_vertexH _).neg (fun t ↦ congrArg Neg.neg (σ.periodic_vertexH _ t))
+    (σ.compatible_vertexJ _) (x.orbit j.castSucc.succ).2 (σ.isNondegenerateFixedPt_vertexH _ _)
+    (x.contMDiff_cylinder j.castSucc) (fun z ↦ x.cylinderMap_add_one j.castSucc z.1 z.2)
+    (x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop j.castSucc)
+    (x.tendsto_cylinderMap_atTop_nhds j.castSucc)
+    (x.contMDiff_cylinder j.succ) (fun z ↦ x.cylinderMap_add_one j.succ z.1 z.2) hfl₂ hlim₂ hF
 
 end SymplecticGeometry.Floer.ThickenedTrajectory
 
