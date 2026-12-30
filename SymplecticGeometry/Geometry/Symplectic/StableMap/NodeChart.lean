@@ -14,6 +14,7 @@ import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TauCeti.Analysis.Normed.Module.Connected
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Topology.Connected.Clopen
 
 /-!
 # The local model of a smoothed node
@@ -61,6 +62,13 @@ smooth function on a real base, and `z`, `w` are holomorphic on the fibres only.
   the node in the fibre (`IsNodeChart.nodeZBranch_union_nodeWBranch_union_mem_nhdsWithin`), and
   they lie in any given neighbourhood of the node for small `r`
   (`IsNodeChart.exists_nodeZBranch_union_nodeWBranch_subset`).
+* `SymplecticGeometry.IsNodeChart.exists_nodeBranch_subset_image`: a continuous map from a closed
+  disc of `ℂ` into the fibre through the node, which sends only the centre to the node and maps
+  the punctured open disc onto a set open in the fibre, has an image that contains one of the
+  branches. The image of the boundary circle is compact and misses the node, so small branches
+  miss it; a branch that meets the image then lies in it, by Tau Ceti's
+  `IsPreconnected.subset_of_mem_nhdsWithin`, and the map comes close to the node within the
+  fibre, so it meets a branch.
 
 ## References
 
@@ -398,6 +406,71 @@ theorem exists_nodeZBranch_union_nodeWBranch_subset {N : Set X} (hN : N ∈ nhds
   rintro x' (⟨hx', hp, hw, -, hz⟩ | ⟨hx', hp, hz, -, hw⟩)
   · exact hN' x' hx' hp (hz.trans_le (min_le_left _ _)) (by simpa [hw] using hε)
   · exact hN' x' hx' hp (by simpa [hz] using hε) (hw.trans_le (min_le_left _ _))
+
+open Set Filter Topology Metric in
+/-- **A disc through a node fills a branch.** Let `g` be a continuous map from the closed disc
+`closedBall 0 ρ` of `ℂ`, `ρ > 0`, into the fibre of `proj` through the node `x` of a node chart,
+with `g 0 = x` and `g s ≠ x` for `s ≠ 0`, such that the image of the punctured open disc
+`ball 0 ρ \ {0}` is a neighbourhood within that fibre of the image of each of its points. Then for
+some `r > 0` that image contains the branch `nodeZBranch proj U φ x r` or the branch
+`nodeWBranch proj U φ x r`. -/
+theorem exists_nodeBranch_subset_image [T2Space X] {g : ℂ → X}
+    {ρ : ℝ} (hρ : 0 < ρ) (hg : ContinuousOn g (closedBall 0 ρ)) (hg0 : g 0 = x)
+    (hF : ∀ s ∈ closedBall (0 : ℂ) ρ, proj (g s) = proj x)
+    (hne : ∀ s ∈ closedBall (0 : ℂ) ρ, s ≠ 0 → g s ≠ x)
+    (hopen : ∀ s ∈ ball (0 : ℂ) ρ, s ≠ 0 →
+      g '' (ball 0 ρ \ {0}) ∈ 𝓝[proj ⁻¹' {proj x}] (g s)) :
+    ∃ r > 0, nodeZBranch proj U φ x r ⊆ g '' (ball 0 ρ \ {0}) ∨
+      nodeWBranch proj U φ x r ⊆ g '' (ball 0 ρ \ {0}) := by
+  set D := g '' (ball 0 ρ \ {0})
+  -- The image of the circle `‖s‖ = ρ` is compact and misses the node.
+  have hK : IsCompact (g '' sphere 0 ρ) :=
+    (isCompact_sphere 0 ρ).image_of_continuousOn (hg.mono sphere_subset_closedBall)
+  have hxK : x ∉ g '' sphere 0 ρ := by
+    rintro ⟨s, hs, hsx⟩
+    refine hne s (sphere_subset_closedBall hs) ?_ hsx
+    rintro rfl
+    exact hρ.ne (by simpa using hs)
+  obtain ⟨r, hr, -, hsub⟩ :=
+    h.exists_nodeZBranch_union_nodeWBranch_subset (hK.isClosed.isOpen_compl.mem_nhds hxK)
+  have hDc : IsClosed (g '' closedBall 0 ρ) :=
+    ((isCompact_closedBall 0 ρ).image_of_continuousOn hg).isClosed
+  -- A preconnected subset of the fibre that misses the node and the image of the circle, and
+  -- meets `D`, lies in `D`.
+  have hfill {T : Set X} (hT : IsPreconnected T) (hTF : T ⊆ proj ⁻¹' {proj x}) (hxT : x ∉ T)
+      (hTK : T ⊆ (g '' sphere 0 ρ)ᶜ) (hTD : (T ∩ D).Nonempty) : T ⊆ D := by
+    -- The points of `T` in the image of the closed disc are images of the punctured open disc.
+    have hin {y : X} (hy : y ∈ T) (hyc : y ∈ g '' closedBall 0 ρ) : y ∈ D := by
+      obtain ⟨s, hs, rfl⟩ := hyc
+      refine ⟨s, ⟨?_, ?_⟩, rfl⟩
+      · refine mem_ball.2 (lt_of_le_of_ne (mem_closedBall.1 hs) fun hρs ↦ hTK hy ⟨s, ?_, rfl⟩)
+        exact mem_sphere.2 hρs
+      · rintro rfl
+        exact hxT (hg0 ▸ hy)
+    have hsub := hT.subset_of_mem_nhdsWithin hDc (fun y ⟨hy, hyc⟩ ↦ by
+        obtain ⟨s, ⟨hs, hs0⟩, rfl⟩ := hin hy hyc
+        exact mem_of_superset (nhdsWithin_mono _ hTF (hopen s hs hs0))
+          (image_mono (sdiff_subset.trans ball_subset_closedBall)))
+      (hTD.mono (inter_subset_inter_right _
+        (image_mono (sdiff_subset.trans ball_subset_closedBall))))
+    exact fun y hy ↦ hin hy (hsub hy)
+  -- Near `0`, `g` takes values in the two branches and the node.
+  have hT : Tendsto g (𝓝 0) (𝓝[proj ⁻¹' {proj x}] x) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨hg0 ▸ hg.continuousAt (closedBall_mem_nhds 0 hρ), ?_⟩
+    filter_upwards [closedBall_mem_nhds (0 : ℂ) hρ] with s hs using hF s hs
+  obtain ⟨s, ⟨hsB, hsb⟩, hs0⟩ := ((hT.eventually
+    (h.nodeZBranch_union_nodeWBranch_union_mem_nhdsWithin hr)).and (ball_mem_nhds (0 : ℂ) hρ)
+    |>.filter_mono nhdsWithin_le_nhds |>.and self_mem_nhdsWithin).exists (f := 𝓝[≠] (0 : ℂ))
+  have hsD : g s ∈ D := ⟨s, ⟨hsb, hs0⟩, rfl⟩
+  refine ⟨r, hr, ?_⟩
+  rcases hsB with (hZ | hW) | hx
+  · exact .inl <| hfill h.isPreconnected_nodeZBranch (fun y hy ↦ (mem_nodeZBranch_iff.1 hy).2.1)
+      h.notMem_nodeZBranch
+      (fun y hy ↦ hsub (.inl hy)) ⟨g s, hZ, hsD⟩
+  · exact .inr <| hfill h.isPreconnected_nodeWBranch (fun y hy ↦ (mem_nodeWBranch_iff.1 hy).2.1)
+      h.notMem_nodeWBranch
+      (fun y hy ↦ hsub (.inr hy)) ⟨g s, hW, hsD⟩
+  · exact absurd hx (hne s (ball_subset_closedBall hsb) hs0)
 
 end IsNodeChart
 
