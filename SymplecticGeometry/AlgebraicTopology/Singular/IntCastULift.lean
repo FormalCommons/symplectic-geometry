@@ -158,7 +158,6 @@ theorem uliftIntCastChainMap_def (X : TopCat.{v}) :
 `σ` of `X` to the summand of the lifted simplex, through the cast `ULift (ULift ℤ) → R` on
 coefficients. -/
 -- Not a simp lemma: `ModuleCat.uliftFunctor_map` rewrites the universe lift of the summand first.
-@[reassoc]
 theorem map_ιChainComplex_uliftIntCastChainMap_f (X : TopCat.{v}) {n : ℕ}
     (σ : (toSSet.obj X) _⦋n⦌) :
     (ModuleCat.uliftFunctor.{u} (ULift.{v} ℤ)).map
@@ -173,6 +172,22 @@ theorem map_ιChainComplex_uliftIntCastChainMap_f (X : TopCat.{v}) {n : ℕ}
   refine (SSet.map_ιChainComplex_uliftIntCastChainMap_f_assoc R (toSSet.obj X) σ _).trans ?_
   exact congrArg (_ ≫ ·) (((ModuleCat.restrictScalars _).map_comp _ _).symm.trans
     (congrArg _ (SSet.ι_chainComplexMap_f _ _ _ _ _)))
+
+/-- `TopCat.map_ιChainComplex_uliftIntCastChainMap_f`
+composed with a further morphism `h`, right-associated. It is written out because `@[reassoc]`
+leaves the left side as `(_ ≫ _) ≫ h`: the middle object of the composite is spelled differently
+in the two morphisms, so `Category.assoc` does not apply. -/
+theorem map_ιChainComplex_uliftIntCastChainMap_f_assoc (X : TopCat.{v}) {n : ℕ}
+    (σ : (toSSet.obj X) _⦋n⦌) {Z : ModuleCat.{max v u} (ULift.{v} ℤ)} (h : _ ⟶ Z) :
+    (ModuleCat.uliftFunctor.{u} (ULift.{v} ℤ)).map
+          ((toSSet.obj X).ιChainComplex (R := ModuleCat.of (ULift.{v} ℤ) (ULift.{v} ℤ)) σ) ≫
+        (uliftIntCastChainMap R X).f n ≫ h =
+      ModuleCat.uliftIntCastToRestrictScalars.{v, u} R ≫
+        (ModuleCat.restrictScalars (ULift.intCastRingHom R)).map
+          ((toSSet.obj (uliftFunctor.{u}.obj X)).ιChainComplex (R := ModuleCat.of R R)
+            ((toSSetUliftIso X).inv.app _ ((toSSet.obj X).uliftFunctorObjEquiv _ σ))) ≫ h :=
+  (Category.assoc _ _ _).symm.trans <|
+    (eq_whisker (map_ιChainComplex_uliftIntCastChainMap_f R X σ) h).trans (Category.assoc _ _ _)
 
 /-- The change of universe and of coefficients of singular chains commutes with the chain maps
 induced by continuous maps. -/

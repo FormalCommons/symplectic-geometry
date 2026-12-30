@@ -627,12 +627,11 @@ to the class of `x` with coefficient `φ r`. -/
 @[reassoc, elementwise]
 lemma singularHomology₀Section_singularHomologyπ_coefficient_naturality (φ : R ⟶ R')
     (P : TopPair.{w}) (x : P.fst) :
-    (TauCeti.singularHomology₀Section R x ≫ P.singularHomologyπ R 0) ≫
+    TauCeti.singularHomology₀Section R x ≫ P.singularHomologyπ R 0 ≫
         P.singularHomologyCoefficientMap φ 0 =
       φ ≫ TauCeti.singularHomology₀Section R' x ≫ P.singularHomologyπ R' 0 :=
-  (Category.assoc _ _ _).trans <|
-    (congrArg (_ ≫ ·) (P.singularHomologyπFst_coefficient_naturality φ 0).symm).trans <|
-      TauCeti.singularHomology₀Section_coefficient_naturality_assoc φ x _
+  (congrArg (_ ≫ ·) (P.singularHomologyπFst_coefficient_naturality φ 0).symm).trans <|
+    TauCeti.singularHomology₀Section_coefficient_naturality_assoc φ x _
 
 end CoefficientNaturality
 

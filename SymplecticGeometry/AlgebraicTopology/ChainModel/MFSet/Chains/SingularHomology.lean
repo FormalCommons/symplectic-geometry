@@ -339,7 +339,6 @@ theorem IsSaturated.relHomologyIsoSingular_inv_app (hY : Y.IsSaturated) (f : sim
 /-- **Naturality of `relHomologyIsoSingular` in the pair**: for a map of pairs `φ : P ⟶ P'`, the
 isomorphism commutes with the maps on homology induced by `φ` on the relative chains of `Y` and on
 the relative singular chains. -/
-@[reassoc]
 theorem IsSaturated.relHomologyIsoSingular_hom_naturality (hY : Y.IsSaturated) (n : ℕ)
     {P P' : TopPair.{u}} (φ : P ⟶ P') :
     HomologicalComplex.homologyMap (Y.relChainsMap R φ) n ≫
@@ -349,6 +348,21 @@ theorem IsSaturated.relHomologyIsoSingular_hom_naturality (hY : Y.IsSaturated) (
           (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).map φ)
           n :=
   (hY.relHomologyIsoSingular R n).hom.naturality φ
+
+/-- `MFSet.IsSaturated.relHomologyIsoSingular_hom_naturality`
+composed with a further morphism `h`, right-associated. It is written out because `@[reassoc]`
+leaves the left side as `(_ ≫ _) ≫ h`: the middle object of the composite is spelled differently
+in the two morphisms, so `Category.assoc` does not apply. -/
+theorem IsSaturated.relHomologyIsoSingular_hom_naturality_assoc (hY : Y.IsSaturated) (n : ℕ)
+    {P P' : TopPair.{u}} (φ : P ⟶ P') {Z : ModuleCat.{u} R} (h : _ ⟶ Z) :
+    HomologicalComplex.homologyMap (Y.relChainsMap R φ) n ≫
+        (hY.relHomologyIsoSingular R n).hom.app P' ≫ h =
+      (hY.relHomologyIsoSingular R n).hom.app P ≫
+        HomologicalComplex.homologyMap
+          (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).map φ)
+          n ≫ h :=
+  (Category.assoc _ _ _).symm.trans <|
+    (eq_whisker (hY.relHomologyIsoSingular_hom_naturality n φ) h).trans (Category.assoc _ _ _)
 
 end Relative
 

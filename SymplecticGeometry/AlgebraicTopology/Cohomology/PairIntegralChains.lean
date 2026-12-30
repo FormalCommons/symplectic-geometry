@@ -135,7 +135,6 @@ theorem singularCochainComplexIntChainsHom_naturality {P' : TopPair.{w}} (f : P 
 
 /-- The comparison of relative cochains commutes with the maps to the cochains of the ambient
 space, followed there by `TopCat.singularCochainComplexIntChainsHom`. -/
-@[reassoc]
 theorem singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map :
     ((ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).mapHomologicalComplex _).map
         ((ChainComplex.linearYonedaFunctor k (ModuleCat.of k k)).map
@@ -148,6 +147,23 @@ theorem singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map :
   -- Both sides apply to `ψ` the comparisons and the maps to ambient cochains, which act on a
   -- cochain by precomposition; the restriction of scalars of a morphism is that morphism.
   exact (singularChainComplexπ_f_comp_singularCochainComplexIntChainsHom_f k P p ψ).symm
+
+/-- `TopPair.singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map`
+composed with a further morphism `h`, right-associated. It is written out because `@[reassoc]`
+leaves the left side as `(_ ≫ _) ≫ h`: the middle object of the composite is spelled differently
+in the two morphisms, so `Category.assoc` does not apply. -/
+theorem singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map_assoc
+    {Z : CochainComplex (ModuleCat.{w} ℤ) ℕ} (h : _ ⟶ Z) :
+    ((ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).mapHomologicalComplex _).map
+        ((ChainComplex.linearYonedaFunctor k (ModuleCat.of k k)).map
+          (P.singularChainComplexπ (ModuleCat.of k k)).op) ≫
+      P.fst.singularCochainComplexIntChainsHom k ≫ h =
+    P.singularCochainComplexIntChainsHom k ≫
+      (ChainComplex.linearYonedaFunctor ℤ (ModuleCat.of ℤ k)).map
+        (P.singularChainComplexπ (ModuleCat.of ℤ (ULift.{w} ℤ))).op ≫ h :=
+  (Category.assoc _ _ _).symm.trans <|
+    (eq_whisker (singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map
+      k P) h).trans (Category.assoc _ _ _)
 
 /-- The comparison of relative cochains is an isomorphism, by the four lemma applied to the
 morphism of cochain sequences of the pair given by the comparisons of relative, ambient and

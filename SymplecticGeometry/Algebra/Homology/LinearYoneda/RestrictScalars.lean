@@ -89,7 +89,6 @@ theorem linearYonedaObjMap_f_apply
 
 /-- The map of morphism complexes commutes with the maps induced by chain maps `β : P ⟶ P'` and
 `γ : Q ⟶ Q'` that the chain maps `θ` and `θ'` intertwine. -/
-@[reassoc]
 theorem linearYonedaObjMap_naturality
     {θ : P ⟶ ((ModuleCat.restrictScalars.{v} f).mapHomologicalComplex _).obj Q}
     {θ' : P' ⟶ ((ModuleCat.restrictScalars.{v} f).mapHomologicalComplex _).obj Q'}
@@ -108,6 +107,23 @@ theorem linearYonedaObjMap_naturality
   exact (show θ.f n ≫ (ModuleCat.restrictScalars.{v} f).map (γ.f n ≫ ψ) ≫ e =
     β.f n ≫ θ'.f n ≫ (ModuleCat.restrictScalars.{v} f).map ψ ≫ e by
       rw [Functor.map_comp, Category.assoc, reassoc_of% hn])
+
+/-- `RingHom.linearYonedaObjMap_naturality`
+composed with a further morphism `h`, right-associated. It is written out because `@[reassoc]`
+leaves the left side as `(_ ≫ _) ≫ h`: the middle object of the composite is spelled differently
+in the two morphisms, so `Category.assoc` does not apply. -/
+theorem linearYonedaObjMap_naturality_assoc
+    {θ : P ⟶ ((ModuleCat.restrictScalars.{v} f).mapHomologicalComplex _).obj Q}
+    {θ' : P' ⟶ ((ModuleCat.restrictScalars.{v} f).mapHomologicalComplex _).obj Q'}
+    {β : P ⟶ P'} {γ : Q ⟶ Q'}
+    (hθ : θ ≫ ((ModuleCat.restrictScalars.{v} f).mapHomologicalComplex _).map γ = β ≫ θ')
+    (e : (ModuleCat.restrictScalars.{v} f).obj A ⟶ B)
+    {Z : CochainComplex (ModuleCat.{v} R) α} (h : P.linearYonedaObj R B ⟶ Z) :
+    ((ModuleCat.restrictScalars.{v} f).mapHomologicalComplex _).map
+        ((TauCeti.ChainComplex.linearYonedaFunctor S A).map γ.op) ≫ f.linearYonedaObjMap θ e ≫ h =
+      f.linearYonedaObjMap θ' e ≫ (TauCeti.ChainComplex.linearYonedaFunctor R B).map β.op ≫ h :=
+  (Category.assoc _ _ _).symm.trans <|
+    (eq_whisker (linearYonedaObjMap_naturality f hθ e) h).trans (Category.assoc _ _ _)
 
 end RingHom
 
