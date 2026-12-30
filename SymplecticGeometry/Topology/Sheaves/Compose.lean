@@ -517,6 +517,15 @@ theorem pushforwardSheafComposeIso_hom_naturality {F F' : X.Sheaf A} (α : F ⟶
       (pushforwardSheafComposeIso G f F).hom ≫ (pushforward B f).map ((sheafCompose _ G).map α) :=
   ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom.naturality α
 
+/-- The inverse of the isomorphism `pushforwardSheafComposeIso` `G ∘ f_* F ≅ f_* (G ∘ F)` is
+natural in the sheaf `F`, written with the two functors unfolded, the form in which `rw` finds
+it. -/
+@[reassoc]
+theorem pushforwardSheafComposeIso_inv_naturality {F F' : X.Sheaf A} (α : F ⟶ F') :
+    (pushforwardSheafComposeIso G f F).inv ≫ (sheafCompose _ G).map ((pushforward A f).map α) =
+      (pushforward B f).map ((sheafCompose _ G).map α) ≫ (pushforwardSheafComposeIso G f F').inv :=
+  (((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).inv.naturality α).symm
+
 /-- The isomorphism `pushforwardSheafComposeIso` `G ∘ f_* F ≅ f_* (G ∘ F)` is the identity: both
 sheaves have the sections `G(F(f⁻¹ U))` over `U`. -/
 theorem pushforwardSheafComposeIso_hom_eq_id (F : X.Sheaf A) :
