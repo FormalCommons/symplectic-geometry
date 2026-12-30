@@ -229,7 +229,8 @@ open IsManifoldBoundaryPair IsNormalCoordinate in
 /-- **The slice comparisons of the closed strata commute with the restriction maps.** For
 `I ⊆ J` and `s < t` with `dim t = dim s + 1`, write `D = C_IJ ∩ Y_J^s`, `D' = C_IJ ∩ ∂Y_J^t`,
 `ι : D → D'` for the inclusion (`regStratumSliceToRegStratumIioSlice`), and `ψ : D → Y_I^s`,
-`ψ' : D' → ∂Y_I^t` for the footprint maps. Two morphisms of sheaves of `k`-modules on `D`, from
+`ψ' : D' → ∂Y_I^t` for the footprint maps, and `i : D → Y_J^s`, `r : Y_J^s → ∂Y_J^t` for the
+inclusions. Two morphisms of sheaves of `k`-modules on `D`, from
 `Hom(k ⊗ o(E_(J∖I)), i^* r^* o_(∂Y_J^t))` to `ψ^* o_(Y_I^s)`, agree:
 
 * the twist of the inverse image of the restriction map

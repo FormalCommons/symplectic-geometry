@@ -704,9 +704,9 @@ variable [ChartedSpace H₁ M] [ChartedSpace H₂ M]
 
 /-- **The pullback across models of the same dimension along the identity.** For `M` charted
 with `I₁` and with `I₂`, on spaces of the same finite dimension, with the same manifold interior
-for both, the morphism `𝔬_M(I₂) ⟶ 𝔬_M(I₁)` of `orientationSheafPullbackIsoOfFinrankEq` along the
-identity of `M` is `TopCat.Sheaf.pullbackIdIso` followed by the equality of the two orientation
-sheaves. -/
+for both, the morphism `(𝟙 M)^* 𝔬_M(I₂) ⟶ 𝔬_M(I₁)` of `orientationSheafPullbackIsoOfFinrankEq`
+along the identity of `M` is `TopCat.Sheaf.pullbackIdIso` followed by the equality of the two
+orientation sheaves. -/
 theorem orientationSheafPullbackIsoOfFinrankEq_refl_hom (hE : finrank ℝ E₁ = finrank ℝ E₂)
     (hM : I₁.interior M = I₂.interior M) :
     (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE (Homeomorph.refl M)).hom =
