@@ -47,15 +47,17 @@ of the orientation module, because such a condition says nothing over a ring in 
 
 ## Main definitions
 
-* `SymplecticGeometry.circleChains.fibreCycleCoeff`: the integer $c(w)$, additive in `w`.
+All names below are in the namespace `SymplecticGeometry`.
+
+* `circleChains.fibreCycleCoeff`: the integer $c(w)$, additive in `w`.
 
 ## Main results
 
-* `SymplecticGeometry.circleChains.thomComparison_app_f_fibreCycle_eq_baseChains_map_f_orbitMap`:
+* `circleChains.thomComparison_app_f_fibreCycle_eq_baseChains_map_f_orbitMap`:
   the comparison map on the cycle of a fibre circle is the image of that at the free orbit pair.
 * `circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle_eq_fibreCycleCoeff`: the
   augmentation of the comparison map on the cycle of a fibre circle is the cast of $c(w)$.
-* `SymplecticGeometry.circleChains.exists_d_eq_thomComparison_app_f_fibreCycle_sub`: the
+* `circleChains.exists_d_eq_thomComparison_app_f_fibreCycle_sub`: the
   comparison map on the cycle of a fibre circle is homologous to $c(w)$ times the class of
   $\pi(v)$.
 
@@ -85,6 +87,10 @@ attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
 $ES^1$, at which `fibreCycleCoeff` is computed. -/
 def fibreCycleCoeffPoint : (forget.obj (total.obj freeOrbit.{u})).fst :=
   freeOrbitPoint (TauCeti.MilnorTotalSpace.basepoint Circle)
+
+lemma fibreCycleCoeffPoint_def :
+    fibreCycleCoeffPoint.{u} = freeOrbitPoint (TauCeti.MilnorTotalSpace.basepoint Circle) :=
+  (rfl)
 
 /-- **The integer of the cycle of a fibre circle**: for `w` in the orientation module of the model
 circle, the augmentation `baseChainsAugmentation` of the image under `thomComparison (ULift ℤ)` of
