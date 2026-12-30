@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Projectivization
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 public import TauCeti.Geometry.Manifold.Instances.Sigma
@@ -22,9 +21,10 @@ basic lemmas in `SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Project
 `![affineChart b, 1]` for finite `a` and `![1, invChart b]` for `a = ∞`. This file shows that
 these coordinates are the coordinates `toHomogeneous a` at `b = a`
 (`OnePoint.chartHomogeneous_self`), give back the point `b` on the source of the chart at `a`
-(`OnePoint.ofHomogeneous_chartHomogeneous`), and are `C^n` there, for every `n`
-(`OnePoint.contMDiffOn_chartHomogeneous`), also on disjoint unions of copies of the projective
-line and over a smaller field of scalars (`OnePoint.contMDiffAt_chartHomogeneous_snd`).
+(`OnePoint.ofHomogeneous_chartHomogeneous`), and are `C^n` there on disjoint unions of copies of
+the projective line and over a smaller field of scalars
+(`OnePoint.contMDiffAt_chartHomogeneous_snd`). That they are `C^n` on the source of the chart at
+`a` itself is `OnePoint.contMDiffOn_chartHomogeneous`, in the file that defines them.
 
 `OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul` gives such coordinates up to a nonzero
 factor, by a choice; the coordinates here are explicit, agree with `toHomogeneous` at `a`, and are
@@ -35,7 +35,9 @@ smooth on a whole open set.
 * `OnePoint.chartHomogeneous_self`: at `a`, they are `toHomogeneous a`.
 * `OnePoint.ofHomogeneous_chartHomogeneous`: on the source of the chart at `a`, they are
   homogeneous coordinates of `b`.
-* `OnePoint.contMDiffOn_chartHomogeneous`: they are `C^n` on the source of the chart at `a`.
+* `OnePoint.contMDiffAt_chartHomogeneous_snd`: on disjoint unions of copies of the projective
+  line, and over a smaller field of scalars, they are `C^n` at each point whose second component
+  is in the source of the chart at `a`.
 -/
 
 public section
@@ -63,12 +65,6 @@ theorem ofHomogeneous_chartHomogeneous {a b : OnePoint 𝕜} (hb : b ∈ (chartA
   rw [ofHomogeneous_eq_symm_mk (chartHomogeneous_ne_zero a b), Equiv.symm_apply_eq]
   exact (equivProjectivization_eq_mk_chartHomogeneous hb).symm
 
-/-- **The coordinates in the chart at `a` are smooth** on the source of that chart, for every
-`n`. -/
-theorem contMDiffOn_chartHomogeneous (a : OnePoint 𝕜) {n : WithTop ℕ∞} :
-    ContMDiffOn 𝓘(𝕜) 𝓘(𝕜, Fin 2 → 𝕜) n (chartHomogeneous a) (chartAt 𝕜 a).source :=
-  fun _ hb ↦ contMDiffWithinAt_chartHomogeneous_comp (f := id) (contMDiffOn_chart _ hb)
-
 /-- **The coordinates in a chart on copies of the projective line.** On a disjoint union of
 copies of `OnePoint 𝕜'`, the map `z ↦ chartHomogeneous a z.2` is `C^n` for the models over any
 field `𝕜` over which `𝕜'` is a normed algebra, such as `ℝ` for `𝕜' = ℂ`, at every point `z` with
@@ -83,6 +79,7 @@ theorem contMDiffAt_chartHomogeneous_snd (𝕜 : Type*) {𝕜' : Type*} [Nontriv
   rw [TauCeti.contMDiffAt_sigma_iff]
   exact ((contMDiffOn_chartHomogeneous a).restrictScalars' 𝕜).contMDiffAt
     ((chartAt 𝕜' a).open_source.mem_nhds hz)
+
 end OnePoint
 
 end

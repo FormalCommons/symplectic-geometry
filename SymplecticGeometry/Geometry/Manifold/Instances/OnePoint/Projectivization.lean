@@ -24,7 +24,8 @@ that only need these facts do not pull in the geometry of the Riemann sphere.
   `![affineChart b, 1]` for finite `a` and `![1, invChart b]` for `a = ∞`. They are nonzero
   (`OnePoint.chartHomogeneous_ne_zero`), are coordinates of `b` on the source of the chart at `a`
   (`OnePoint.equivProjectivization_eq_mk_chartHomogeneous`), and are `C^n` in `b` wherever the
-  chart at `a` is (`OnePoint.contMDiffWithinAt_chartHomogeneous_comp`).
+  chart at `a` is (`OnePoint.contMDiffWithinAt_chartHomogeneous_comp`), so on the source of
+  that chart (`OnePoint.contMDiffOn_chartHomogeneous`).
 
 ## Main results
 
@@ -209,11 +210,17 @@ theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedSpace
   have hc : ContMDiffAt I 𝓘(𝕜, 𝕜') n (chartAt 𝕜' (f x₀) ∘ f) x₀ := by
     simpa only [mfld_simps] using (contMDiffAt_iff_target.1 hf).2
   refine ⟨fun x ↦ chartHomogeneous (f x₀) (f x), contMDiffAt_chartHomogeneous_comp hc, ?_⟩
-  filter_upwards [hf.continuousAt.preimage_mem_nhds
-    ((chartAt 𝕜' (f x₀)).open_source.mem_nhds (mem_chart_source 𝕜' (f x₀)))] with x hx
+  filter_upwards [hf.continuousAt (chart_source_mem_nhds 𝕜' (f x₀))] with x hx
   exact ⟨chartHomogeneous_ne_zero _ _, equivProjectivization_eq_mk_chartHomogeneous hx⟩
 
 end NormedSpace
+
+omit [DecidableEq 𝕜'] in
+/-- **The coordinates in the chart at `a` are smooth** on the source of that chart, for every
+`n`. -/
+theorem contMDiffOn_chartHomogeneous (a : OnePoint 𝕜') {n : WithTop ℕ∞} :
+    ContMDiffOn 𝓘(𝕜') 𝓘(𝕜', Fin 2 → 𝕜') n (chartHomogeneous a) (chartAt 𝕜' a).source :=
+  fun _ hb ↦ contMDiffWithinAt_chartHomogeneous_comp (f := id) (contMDiffOn_chart _ hb)
 
 end OnePoint
 
