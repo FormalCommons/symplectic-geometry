@@ -170,6 +170,23 @@ theorem restrictNormalIso_footprintMap :
   -- both sides now start with that move, inside the twist by `Λ`
   rw [Functor.map_comp_assoc]
   refine whisker_eq _ ?_
+  -- the swap of `Λ` past `L` moved past the twists by `L` of the rest of the left side; `erw`, as
+  -- these twists live on the slice written in two ways, `rw` does not match them
+  rw [Functor.map_comp_assoc]
+  conv_lhs => arg 2; erw [(Sheaf.sheafComposeIhomCompIhomIso
+    (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
+    (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.naturality_assoc]
+  simp only [Functor.comp_map]
+  erw [(Sheaf.sheafComposeIhomCompIhomIso
+    (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
+    (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.naturality_assoc]
+  refine whisker_eq _ ?_
+  -- what is left is an equation inside the twist by `L`
+  simp only [Functor.comp_map, ← Functor.map_comp]
+  refine congrArg _ ?_
+  simp only [Category.assoc]
   sorry
 
 end Orientation
