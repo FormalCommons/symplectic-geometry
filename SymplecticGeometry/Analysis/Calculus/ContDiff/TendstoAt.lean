@@ -8,10 +8,10 @@ module
 public import TauCeti.Analysis.Calculus.ContDiff.TendstoAt
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Normed.Operator.Prod
 import Mathlib.Tactic.IntervalCases
 import TauCeti.Analysis.Calculus.Equicontinuity
 import TauCeti.Analysis.Calculus.IteratedFDeriv.Basic
+import TauCeti.Analysis.Normed.Operator.BoundedLinearMaps
 
 /-!
 # `C¹` convergence on open sets and under rescaling of the first factor
@@ -109,13 +109,10 @@ theorem tendstoContDiffAt_one_add_smul_prod {c : ι → E} {ε : ι → 𝕜} {z
       rw [← continuousMultilinearCurryFin1_iteratedFDeriv_one, LinearIsometryEquiv.symm_apply_apply]
     simp only [h₁, (hd _ _ _).fderiv, (hd₀ _).fderiv]
     refine ((continuousMultilinearCurryFin1 𝕜 _ _).symm.continuous.tendsto _).comp ?_
-    have hcont : Continuous fun b : 𝕜 ↦
-        (b • ContinuousLinearMap.fst 𝕜 E F).prod (ContinuousLinearMap.snd 𝕜 E F) :=
-      (ContinuousLinearMap.prodₗᵢ 𝕜).continuous.comp
-        ((continuous_id.smul continuous_const).prodMk continuous_const)
-    have h₀ := hcont.tendsto 0
+    have h₀ := (hε.smul_const (ContinuousLinearMap.fst 𝕜 E F)).clm_prod
+      (tendsto_const_nhds (x := ContinuousLinearMap.snd 𝕜 E F))
     rw [zero_smul] at h₀
-    exact (h₀.comp hε).comp tendsto_fst
+    exact h₀.comp tendsto_fst
 
 /-- **Rescaling the first factor of a family converging in `C¹`.** Let `f i` be maps on `E × F`
 that are eventually `C¹` near `(z₀, x₀)` and converge in `C¹` there to `f₀`, with `f₀` of class
