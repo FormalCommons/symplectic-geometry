@@ -212,8 +212,8 @@ theorem segmentIncl_glueSmoothingSegmentIso_mk
           Σ _ : (D.glue a t h ha).V, OnePoint ℂ) := by
   rw [segmentIncl_glueSmoothingSegmentIso_apply, TreeCurve.restrictIncl_mk, glueSmoothingIso_mk]
 
-/-- **The restriction of `glueSmoothingIso` to a segment acts on components as
-`glueSmoothingIso` does.** -/
+/-- **The restriction of `glueSmoothingIso` to a segment fixes each class.** Like
+`glueSmoothingIso` (`vertexEquiv_glueSmoothingIso`), it sends a class `c` to `c` itself. -/
 theorem coe_vertexEquiv_glueSmoothingSegmentIso_apply
     (m' : Marking ((D.toTreeCurve.smoothing (D.glueParam a t) h
       D.eq_of_det_specialVector_eq_zero).data.restrict
