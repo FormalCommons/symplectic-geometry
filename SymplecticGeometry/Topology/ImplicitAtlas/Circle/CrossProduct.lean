@@ -425,9 +425,7 @@ lemma crossProduct_triangleMor₃ :
   exact (Category.assoc _ _ _).trans <|
     (whisker_eq _ ((eq_whisker (CochainComplex.mappingCone.map_eq_mapOfHomotopy _ _ _ _ _) _).trans
       (CochainComplex.mappingCone.triangleMapOfHomotopy_comm₃ _))).trans <|
-    (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (CochainComplex.mapBifunctorMappingCone₁Iso_hom_triangle_mor₃_whiskerRight _ _)
-      _).trans (Category.assoc _ _ _)
+    CochainComplex.mapBifunctorMappingCone₁Iso_hom_triangle_mor₃_whiskerRight_assoc _ _ _
 
 section Naturality
 
