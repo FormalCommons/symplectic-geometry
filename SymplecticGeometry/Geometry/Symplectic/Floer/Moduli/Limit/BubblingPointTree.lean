@@ -459,10 +459,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (fun b ↦ (hV _).isStable)
       _ (hneck.comp_injective (f := fun a : {a : ↑t ⊕ ↑r // P (ιn a)} ↦ a.val)
         Subtype.val_injective)
-      (fun a h ↦ by
-        have := hpar' a.val
-        rw [h, BubbleLevelTree.parent_root] at this
-        exact Option.some_ne_none _ this.symm)
+      (fun a ↦ BubbleLevelTree.ne_root_of_parent_eq_some _ (hpar' a.val))
       (N := fun a ↦ S ⟨_, a.property⟩) (W := fun a ↦ V ⟨_, a.property⟩)
       fun a ↦ ⟨(hV _).isAttached, (hV _).apply_root_infty.trans (hval a.val).symm,
         (hV _).isStable⟩

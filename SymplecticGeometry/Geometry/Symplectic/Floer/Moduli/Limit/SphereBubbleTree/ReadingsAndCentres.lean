@@ -29,9 +29,10 @@ these trees.
 
 The trees occupy disjoint sets of levels of `T`, none of which is the root of `T`, so the map
 from the levels of all of them to those of `T` is injective and misses the root
-(`injective_sigma` and `root_notMem_range_sigma`, `BubbleTreeCurve.lean`, applied to the trees
-of both charts as one family). Both the readings and the centres are then defined by
-`Function.extend` along this map.
+(`injective_sumElim_sigma` and `root_notMem_range_sumElim_sigma`, `BubbleTreeCurve.lean`, for the
+trees of both charts; `SphereBubbleTreeLimit.injective_sumElim_sigma`, `Graft.lean`, for those of
+a limit). Both the readings and the centres are then defined by `Function.extend` along this
+map.
 
 The readings `R l` take, at the image of a level `i`, the level coordinates of `i` of the reading
 in the affine chart (for `SA z`) or in the chart at `∞` (for `SB z`), and the affine chart at the
@@ -127,8 +128,9 @@ structure ReadingsAndCentres
 /-- **Readings and centres at the levels of `T`.** Let `SA z` and `SB z` be families of levels
 whose roots are `IsConvergentRoot`s for their points `zA z` and `zB z`, and let `fA z` and `fB z`
 map their levels to those of `T`, so that the map from the levels of all of them is injective
-(`injective_sigma`) and misses the root of `T` (`root_notMem_range_sigma`), keeping the points
-`T.w` of the levels other than the roots and sending the root of `SA z` to a level at `zA z`.
+(`injective_sumElim_sigma`) and misses the root of `T` (`root_notMem_range_sumElim_sigma`),
+keeping the points `T.w` of the levels other than the roots and sending the root of `SA z` to a
+level at `zA z`.
 Then there are readings and centres `D` at the levels of `T`
 (`BubbleLevelTree.ReadingsAndCentres`) such that:
 
