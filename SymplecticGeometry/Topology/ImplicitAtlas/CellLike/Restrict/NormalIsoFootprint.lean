@@ -220,6 +220,15 @@ theorem restrictNormalIso_footprintMap :
     CategoryTheory.Functor.map_id, Category.id_comp,
     Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
     Sheaf.pullbackSheafComposeIso_inv_naturality_assoc, Iso.inv_hom_id_app_assoc]
+  -- the swap at the slice of `t` as the pullback along `ι` of the swap at the slice of `s`
+  conv_rhs => simp only [Functor.map_comp, Category.assoc]
+  conv_rhs => dsimp only [Functor.comp_obj]
+  repeat rw [← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc
+    (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))) (f := ofHom (σ.regStratumSliceInclusion h s t))]
+  open TopCat.Sheaf in
+    rw [sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app_assoc]
+  conv_rhs => simp only [← Functor.map_comp_assoc, Category.assoc, Iso.hom_inv_id_app,
+    Category.comp_id]
   sorry
 
 end Orientation
