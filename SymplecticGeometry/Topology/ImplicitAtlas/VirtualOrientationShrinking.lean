@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Shrinking
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationPullback
-import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Shrinking
 
 /-!
 # The virtual orientation sheaf of a shrinking
@@ -23,12 +23,15 @@ For a finite set of indices `I`, the shrinking gives an open embedding `j_I : Z'
 regular zero sets over the identity of `X` (`ThickeningMap.regZeroSetMap` of
 `Core.Shrinking.toThickeningMap`), the maps of the slices `regZeroSetSliceMap`, and the
 comparison `regZeroSetTwistedOrientationIso` of the twisted orientation sheaves
-`o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases along `j_I`. With the identity of the index sets
+`o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases along `j_I`
+(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Orientation`, for the open embeddings
+`isOpenEmbedding_thickeningMap`). With the identity of the index sets
 and of the groups, these make `𝒜'` a map of atlases to `𝒜` over `𝟙 X`
 (`Shrinking.virtualOrientationPullbackData`). This is the case of
 `VirtualOrientationPullbackData.ofIsLocalHomeomorph` for the open embeddings `regLocusMap` of the
 regular loci; its slice hypothesis is
-`Shrinking.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso`. The
+`TauCeti.ImplicitAtlas.Core.ThickeningMap`
+`.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso`. The
 isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIsoOfId` of
 `VirtualOrientationPullback.lean`, for data over the identity, then identifies `𝔬_X` with the
 virtual orientation sheaf of `𝒜'`. This is the argument of
@@ -81,7 +84,8 @@ namespace Shrinking
 /-- **A shrinking as a map of atlases.** A shrinking `S : 𝒜'.Shrinking 𝒜` maps `𝒜'` to `𝒜` over
 the identity of `X`: a finite `I` goes to itself, with the identity of the groups, the open
 embeddings `regZeroSetMap` and `regZeroSetSliceMap` of the regular zero sets and of their slices,
-and the comparisons `regZeroSetTwistedOrientationIso` of the twisted orientation sheaves. -/
+and the comparisons `regZeroSetTwistedOrientationIso` of `S.toThickeningMap` of the twisted
+orientation sheaves. -/
 @[expose, simps! index groupHom regZeroSetMap sliceMap]
 def virtualOrientationPullbackData :
     VirtualOrientationPullbackData 𝒜' 𝒜 k (𝟙 (TopCat.of X)) :=
@@ -95,17 +99,21 @@ def virtualOrientationPullbackData :
     (fun _ _ h ↦ (S.toThickeningMap.ofHom_subtypeVal_comp_regZeroSetMap h).symm)
     (fun _ _ h ↦ S.toThickeningMap.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
     fun _ _ h ↦ by
-      have hΦ :=
-        S.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso k h
-      rwa [regZeroSetOrientationIso_def, regZeroSetOrientationIso_def] at hΦ
+      have hΦ := S.toThickeningMap
+        |>.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso k h
+          (S.isOpenEmbedding_thickeningMap _).isLocalHomeomorph
+          (S.isOpenEmbedding_thickeningMap _).isLocalHomeomorph
+      rwa [ImplicitAtlas.Core.ThickeningMap.regZeroSetOrientationIso_def,
+        ImplicitAtlas.Core.ThickeningMap.regZeroSetOrientationIso_def] at hΦ
 
 /-- The twisted orientation isomorphisms of `S.virtualOrientationPullbackData` are the
-comparisons `regZeroSetTwistedOrientationIso`. -/
+comparisons `regZeroSetTwistedOrientationIso` of `S.toThickeningMap`. -/
 @[simp]
 theorem virtualOrientationPullbackData_twistedOrientationIso (I : Finset A) :
     (S.virtualOrientationPullbackData k).twistedOrientationIso I =
-      S.regZeroSetTwistedOrientationIso k I := by
-  rw [regZeroSetTwistedOrientationIso_def]
+      S.toThickeningMap.regZeroSetTwistedOrientationIso k
+        (S.isOpenEmbedding_thickeningMap I).isLocalHomeomorph := by
+  rw [ImplicitAtlas.Core.ThickeningMap.regZeroSetTwistedOrientationIso_def]
   -- the type of the field depends on `index`, so the definition cannot be rewritten; it is
   -- an application of `ofIsLocalHomeomorph`, whose projection lemma closes the goal
   exact VirtualOrientationPullbackData.ofIsLocalHomeomorph_twistedOrientationIso ..
@@ -113,7 +121,7 @@ theorem virtualOrientationPullbackData_twistedOrientationIso (I : Finset A) :
 /-- **The pulled back chart isomorphisms of a shrinking.** The isomorphism
 `VirtualOrientationPullbackData.chartIso` of `S.virtualOrientationPullbackData` at `I` is the
 pullback along `regZeroSetMap` of the chart isomorphism of `𝒜` at `I`, followed by
-`regZeroSetTwistedOrientationIso`. -/
+`regZeroSetTwistedOrientationIso` of `S.toThickeningMap`. -/
 theorem virtualOrientationPullbackData_chartIso (h : 𝒜.IsLocallyOrientable) (I : Finset A) :
     (S.virtualOrientationPullbackData k).chartIso h I =
       (Sheaf.pullbackCompIsoOfComm _
@@ -122,9 +130,10 @@ theorem virtualOrientationPullbackData_chartIso (h : 𝒜.IsLocallyOrientable) (
           (𝒜.virtualOrientationSheaf k) ≪≫
         (Sheaf.pullback _ (ofHom (S.toThickeningMap.regZeroSetMap I))).mapIso
           (𝒜.virtualOrientationSheafChartIso k h I) ≪≫
-        S.regZeroSetTwistedOrientationIso k I := by
+        S.toThickeningMap.regZeroSetTwistedOrientationIso k
+          (S.isOpenEmbedding_thickeningMap I).isLocalHomeomorph := by
   rw [virtualOrientationPullbackData, VirtualOrientationPullbackData.ofIsLocalHomeomorph_chartIso,
-    regZeroSetTwistedOrientationIso_def]
+    ImplicitAtlas.Core.ThickeningMap.regZeroSetTwistedOrientationIso_def]
 
 end Shrinking
 
