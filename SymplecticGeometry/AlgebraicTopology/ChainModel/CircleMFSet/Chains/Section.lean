@@ -272,9 +272,7 @@ private theorem boundaryGlue_eq [Nonempty F] {k : Y.base.ι}
   rw [boundaryGlue, dite_eq_left (hy.trans_lt ht), map_toMFSet_faceIso_toFace_eq hb hy ht y le_rfl]
 
 /-- For maps compatible on the boundary, the glued map is continuous on the points whose base
-coordinate lies in the boundary: that set is the union of the finitely many closed sets over the
-closed strata `t < ⊤`, on each of which the glued map is the continuous map over the face at
-`t`. -/
+coordinate lies in the boundary. -/
 private theorem continuousOn_boundaryGlue [Nonempty F] {k : Y.base.ι}
     {b : ∀ t : (Y.base.cell k).Idx, t < ⊤ → Y.EquivariantCellMap F (Y.base.faceIdx k t)}
     (hb : MFSet.Family.BoundaryCompatible (F := Y.equivariantFamily F) b) :
