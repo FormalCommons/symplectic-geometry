@@ -42,7 +42,8 @@ are the images of the vertices between them.
 
 The equality of distances generalizes Tau Ceti's `TauCeti.SerreGraph.Aut.dist_smul` from
 automorphisms to isomorphisms between two graphs, with the same proof; likewise the preservation
-of convex sets adapts the proof of Tau Ceti's `TauCeti.SerreGraph.Aut.isConvex_smul_set_iff`.
+of convex sets adapts the proof of Tau Ceti's `TauCeti.SerreGraph.Aut.isConvex_smul_set_iff` to
+maps that are injective on darts.
 
 Two vertices are at distance one exactly when they are distinct, joined by a path, and nothing
 else lies between them. So a bijection `f` between the vertices of two acyclic graphs that
@@ -79,9 +80,10 @@ dart `e` is.
 * `TauCeti.SerreGraph.Iso.dist_equivV`: an isomorphism preserves distances.
 * `TauCeti.SerreGraph.Iso.isBetween_equivV_iff`: an isomorphism preserves betweenness.
 * `TauCeti.SerreGraph.Iso.crosses_equivV_iff`: an isomorphism preserves crossings of darts.
-* `TauCeti.SerreGraph.IsConvex.preimage_equivV`,
-  `TauCeti.SerreGraph.Iso.isConvex_preimage_equivV_iff`,
+* `TauCeti.SerreGraph.Iso.isConvex_preimage_equivV_iff`,
   `TauCeti.SerreGraph.Iso.isConvex_image_equivV_iff`: an isomorphism preserves convex sets.
+* `TauCeti.SerreGraph.IsConvex.preimage_mapV`: the preimage of a convex set under a map that is
+  injective on darts is convex.
 * `TauCeti.SerreGraph.Hom.crosses_mapV_iff`, `TauCeti.SerreGraph.Hom.dist_mapV`,
   `TauCeti.SerreGraph.Hom.isBetween_mapV_iff`: a map that is injective on darts, into an acyclic
   graph, preserves the crossings of darts from one vertex to a joined one and the distance between
@@ -412,6 +414,19 @@ theorem IsConvex.crosses_induce_iff (hC : Γ.IsConvex C) {a b : (Γ.induce C).V}
 
 end Induce
 
+/-- **The preimage of a convex set under a map injective on darts is convex.** The image of a
+reduced path between vertices of the preimage is a reduced path between vertices of the set,
+through the images of the darts of the path. -/
+theorem IsConvex.preimage_mapV {Γ Δ : SerreGraph} (f : Γ.Hom Δ) (hf : Function.Injective f.mapE)
+    {S : Set Δ.V} (hS : Δ.IsConvex S) : Γ.IsConvex (f.mapV ⁻¹' S) :=
+  isConvex_iff.2 fun a ha b hb p hp e he ↦ by
+    have hp' : Path.IsReduced Δ (f.toPrefunctor.mapPath p) :=
+      f.isReduced_mapPath (fun _ _ _ h ↦ hf h) p hp
+    have he' : f.mapE e ∈ Path.darts Δ (f.toPrefunctor.mapPath p) := by
+      rw [Hom.darts_mapPath]
+      exact List.mem_map_of_mem he
+    simpa using hS.src_mem (a := f.mapV a) (b := f.mapV b) ha hb hp' he'
+
 end TauCeti.SerreGraph
 
 namespace TauCeti.SerreGraph.Iso
@@ -447,27 +462,18 @@ theorem crosses_equivV_iff {a b : Γ.V} {e : Γ.E} :
     Δ.Crosses (φ.equivV a) (φ.equivV b) (φ.equivE e) ↔ Γ.Crosses a b e := by
   simp only [crosses_iff, map_src, map_tgt, isBetween_equivV_iff, dist_equivV]
 
-/-- The preimage of a convex set under an isomorphism is convex: the image of a reduced path
-between vertices of the preimage is a reduced path between vertices of the set, through the
-images of the darts of the path. -/
-theorem _root_.TauCeti.SerreGraph.IsConvex.preimage_equivV {S : Set Δ.V} (hS : Δ.IsConvex S) :
-    Γ.IsConvex (φ.equivV ⁻¹' S) := isConvex_iff.2 fun a ha b hb p hp e he ↦ by
-  have hp' : Path.IsReduced Δ (φ.toHom.toPrefunctor.mapPath p) :=
-    φ.toHom.isReduced_mapPath (fun _ _ _ h ↦ φ.toHom_mapE_injective h) p hp
-  have he' : φ.equivE e ∈ Path.darts Δ (φ.toHom.toPrefunctor.mapPath p) := by
-    rw [Hom.darts_mapPath]
-    exact List.mem_map_of_mem he
-  simpa using hS.src_mem (a := φ.equivV a) (b := φ.equivV b) ha hb hp' he'
-
 /-- **An isomorphism preserves convexity.** The preimage under `φ` of a set `S` of vertices of
 `Δ` is convex exactly when `S` is. -/
 @[simp]
 theorem isConvex_preimage_equivV_iff {S : Set Δ.V} :
     Γ.IsConvex (φ.equivV ⁻¹' S) ↔ Δ.IsConvex S :=
-  ⟨fun h ↦ by simpa [Set.preimage_preimage] using h.preimage_equivV φ.symm, (·.preimage_equivV φ)⟩
+  ⟨fun h ↦ by
+    simpa [Set.preimage_preimage] using h.preimage_mapV φ.symm.toHom φ.symm.toHom_mapE_injective,
+    fun h ↦ by simpa using h.preimage_mapV φ.toHom φ.toHom_mapE_injective⟩
 
 /-- **An isomorphism preserves convexity.** The image under `φ` of a set `S` of vertices of `Γ`
 is convex exactly when `S` is. -/
+@[simp]
 theorem isConvex_image_equivV_iff {S : Set Γ.V} :
     Δ.IsConvex (φ.equivV '' S) ↔ Γ.IsConvex S := by
   rw [← φ.isConvex_preimage_equivV_iff, Equiv.preimage_image]
