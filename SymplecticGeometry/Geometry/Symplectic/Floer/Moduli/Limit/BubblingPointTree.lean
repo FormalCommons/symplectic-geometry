@@ -174,6 +174,21 @@ theorem IsLevelOrNeckPoint.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMon
       -- the type of the levels depends on the tree.
       simp only [hlc]; rfl
 
+/-- **Read along a subsequence.** A point `w` of the moving points `y l` at a level or in a neck
+of `T` gives, read along a strictly increasing `χ`, a point of the moving points `y l ∘ χ` at that
+level or in that neck of `T` read along `χ`; `IsLevelOrNeckPoint.of_compStrictMono` goes the other
+way. -/
+theorem IsLevelOrNeckPoint.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    {y : κ → ℕ → ℝ × ℝ} {s : T.ι ⊕ T.ι} {w : ℕ → ℝ × ℝ} (h : T.IsLevelOrNeckPoint y s w) :
+    (T.compStrictMono hχ hP).IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) s fun ν ↦ w (χ ν) := by
+  rcases s with c | n
+  · obtain ⟨l, rfl⟩ := h
+    exact ⟨l, by simp⟩
+  · rcases h with rfl | ⟨l, rfl⟩
+    · exact .inl (T.compStrictMono_s' hχ hP n).symm
+    · exact .inr ⟨l, by simp⟩
+
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
 namespace SymplecticGeometry.Floer
