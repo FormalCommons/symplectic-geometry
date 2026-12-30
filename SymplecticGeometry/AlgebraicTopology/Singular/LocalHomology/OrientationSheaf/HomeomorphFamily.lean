@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ChartComparison
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph.FamilyChartComparison
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
@@ -26,6 +26,15 @@ section does not change for `t` near `t₀`
 For a preconnected parameter space and a section over all of `M`, the germ at `x` of the
 transport is then independent of the parameter
 (`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph_inv_app_top_germ_eq`).
+
+The same holds for the comparison
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` of the pullback along `h t`,
+read after the unit of the adjunction between pullback and pushforward along `h t`
+(`SymplecticGeometry.eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ_eq`),
+and for its form `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` on spaces charted on
+`HalfSpaceOrSelf m`. For a homeomorphism, that composite is the inverse of the transport
+(`pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app`), so
+the statement is the one above, for the family `h` itself.
 
 The first step is the case of a point `x` of the interior `M°`
 (`eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq_of_mem_interior`). Its
@@ -203,6 +212,76 @@ theorem orientationSheafPushforwardIsoOfHomeomorph_inv_app_top_germ_eq [Preconne
     fun t₀ ↦ ?_).apply_eq_of_preconnectedSpace t t'
   filter_upwards [eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq k I h hh
     ⊤ x t₀ (Opens.mem_top _)] with t ⟨_, hgerm⟩ using hgerm
+
+
+/-- **The germs of the pullback comparison along a continuous family of homeomorphisms are locally
+constant in the parameter.** Let `h : P → (M ≃ₜ M)` be a family of homeomorphisms with
+`(t, y) ↦ h t y` continuous, `V` an open set of `M`, `x` a point of `M`, on the boundary or not,
+and `t₀ : P` with `h t₀ x ∈ V`. For `t` near `t₀`, `h t x` lies in `V`, and the map that sends a
+section of the orientation sheaf over `V` to the germ at `x` of its image under the unit of the
+adjunction between pullback and pushforward along `h t`, followed by
+`orientationSheafPullbackIsoOfIsLocalHomeomorph` for `h t`, is the same as for `t₀`. -/
+theorem eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ_eq
+    (h : P → (M ≃ₜ M)) (hh : Continuous fun q : P × M ↦ h q.1 q.2) (V : Opens M)
+    (x : M) (t₀ : P) (hx : h t₀ x ∈ V) :
+    ∀ᶠ t in 𝓝 t₀, ∃ hxt : h t x ∈ V,
+      (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (h t).toContinuousMap)
+          (orientationSheaf k M I)).app (Opposite.op V) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I (h t).toContinuousMap
+          ((h t).isHomeomorph.isOpenEmbedding
+            (f := (h t).toContinuousMap)).isLocalHomeomorph).hom.hom.app _ ≫
+        (orientationSheaf k M I).presheaf.germ _ x hxt =
+      (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (h t₀).toContinuousMap)
+          (orientationSheaf k M I)).app (Opposite.op V) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I (h t₀).toContinuousMap
+          ((h t₀).isHomeomorph.isOpenEmbedding
+            (f := (h t₀).toContinuousMap)).isLocalHomeomorph).hom.hom.app _ ≫
+        (orientationSheaf k M I).presheaf.germ _ x hx := by
+  filter_upwards [eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq k I h hh V
+    x t₀ hx] with t ⟨hxt, hgerm⟩
+  refine ⟨hxt, ?_⟩
+  -- a term: the germs are taken over `(h t)⁻¹ V`, written with `TopCat.ofHom (h t)` on the left
+  -- and with `TopCat.isoOfHomeo (h t)` in `hgerm`, which agree only by unfolding
+  refine (Category.assoc _ _ _).symm.trans (Eq.trans ?_ (Category.assoc _ _ _))
+  exact (eq_whisker
+    (pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k I I
+      (h t) V) _).trans (hgerm.trans (eq_whisker
+      (pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k I I
+        (h t₀) V) _).symm)
+
+section HalfSpaceOrSelf
+
+variable {m : ℕ} {N : Type w} [TopologicalSpace N] [T2Space N]
+  [ChartedSpace (HalfSpaceOrSelf.{w} m) N]
+
+/-- `eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ_eq` for a space `N`
+charted on `HalfSpaceOrSelf m` and the comparison
+`orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` for a proof `hm` of `m = m`, as it arises
+when the dimension of `N` is an expression that the comparison receives with a proof that it is
+equal to itself. -/
+theorem eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_germ_eq
+    (hm : m = m) (h : P → (N ≃ₜ N)) (hh : Continuous fun q : P × N ↦ h q.1 q.2) (V : Opens N)
+    (x : N) (t₀ : P) (hx : h t₀ x ∈ V) :
+    ∀ᶠ t in 𝓝 t₀, ∃ hxt : h t x ∈ V,
+      (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (h t).toContinuousMap)
+          (orientationSheaf k N (modelWithCornersHalfSpaceOrSelf m))).app (Opposite.op V) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hm (h t).toContinuousMap
+          ((h t).isHomeomorph.isOpenEmbedding
+            (f := (h t).toContinuousMap)).isLocalHomeomorph).hom.hom.app _ ≫
+        (orientationSheaf k N (modelWithCornersHalfSpaceOrSelf m)).presheaf.germ _ x hxt =
+      (TopCat.Sheaf.pullbackPushforwardUnit (TopCat.ofHom (h t₀).toContinuousMap)
+          (orientationSheaf k N (modelWithCornersHalfSpaceOrSelf m))).app (Opposite.op V) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hm (h t₀).toContinuousMap
+          ((h t₀).isHomeomorph.isOpenEmbedding
+            (f := (h t₀).toContinuousMap)).isLocalHomeomorph).hom.hom.app _ ≫
+        (orientationSheaf k N (modelWithCornersHalfSpaceOrSelf m)).presheaf.germ _ x hx := by
+  filter_upwards [eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ_eq k
+    (modelWithCornersHalfSpaceOrSelf m) h hh V x t₀ hx] with t ⟨hxt, hgerm⟩
+  refine ⟨hxt, ?_⟩
+  rwa [orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl,
+    orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl]
+
+end HalfSpaceOrSelf
 
 end SymplecticGeometry
 
