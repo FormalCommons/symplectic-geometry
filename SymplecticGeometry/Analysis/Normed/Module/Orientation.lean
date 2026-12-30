@@ -11,6 +11,7 @@ public import TauCeti.LinearAlgebra.Orientation.ShortExact
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import TauCeti.Analysis.Normed.Module.Orientation
 import TauCeti.LinearAlgebra.Basis.Exact
+import TauCeti.LinearAlgebra.LinearMap.Range
 import TauCeti.LinearAlgebra.Orientation.Basic
 import TauCeti.Topology.Algebra.Module.Determinant
 
@@ -153,11 +154,9 @@ theorem eventually_exists_basis_append_orientation_eq_shortExact_of_tendsto {α 
     eventually_orientation_eq_shortExactLeft_iff_of_tendsto hL hL₀ b₀ hv hc ov p]
     with x hvi hvx ⟨e, he, hep⟩ hx
   -- `L x` is onto, since its range contains the basis `e`, so its kernel has dimension `a`.
-  have hg : Function.Surjective (L x) := by
-    refine LinearMap.range_eq_top.1 (eq_top_iff.2 ?_)
-    rw [← e.span_eq, Submodule.span_le]
-    rintro _ ⟨j, rfl⟩
-    exact ⟨w x j, by simp [he]⟩
+  have hg : Function.Surjective (L x) :=
+    LinearMap.surjective_of_span_range_eq_top (L x).toLinearMap e.span_eq
+      fun j ↦ ⟨w x j, by simp [he]⟩
   have ha : finrank ℝ (LinearMap.ker (L x).toLinearMap) = a := by
     have h₁ := (L x).toLinearMap.finrank_range_add_finrank_ker
     have h₂ := L₀.toLinearMap.finrank_range_add_finrank_ker
@@ -168,7 +167,7 @@ theorem eventually_exists_basis_append_orientation_eq_shortExact_of_tendsto {α 
   set b : Basis (Fin a) ℝ (LinearMap.ker (L x).toLinearMap) :=
     basisOfLinearIndependentOfCardEqFinrank' (fun i ↦ ⟨v x i, hvx i⟩)
       (LinearIndependent.of_comp (LinearMap.ker _).subtype hvi) (by rw [Fintype.card_fin, ha])
-  have hb (i : Fin a) : (b i : V) = v x i := by simp [b, basisOfLinearIndependentOfCardEqFinrank']
+  have hb (i : Fin a) : (b i : V) = v x i := by simp [b]
   have ht (j : Fin c) : (L x).toLinearMap (w x j) = e j := by simp [he]
   refine ⟨(Basis.ofExactLift (LinearMap.ker _).subtype_injective
     (LinearMap.exact_subtype_ker_map (L x).toLinearMap) b e (w x) ht).reindex finSumFinEquiv,
