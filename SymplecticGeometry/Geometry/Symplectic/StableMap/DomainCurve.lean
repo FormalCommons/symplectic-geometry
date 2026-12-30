@@ -775,6 +775,12 @@ prestable domain (`CurveChart.isStableDomainCurve_fibre`). -/
 instance compactSpace_fibre (b : c.B) (i : (c.fibre b).ι) : CompactSpace ((c.fibre b).X i) :=
   (c.isStableDomainCurve_fibre b).isPrestableDomain.compactSpace i
 
+/-- The components of the normalization of a curve of a chart are connected: the curve is a
+prestable domain (`CurveChart.isStableDomainCurve_fibre`). -/
+instance connectedSpace_fibre (b : c.B) (i : (c.fibre b).ι) :
+    ConnectedSpace ((c.fibre b).X i) :=
+  (c.isStableDomainCurve_fibre b).isPrestableDomain.connectedSpace i
+
 /-- **The components of the normalization of a curve of a chart are smooth complex
 manifolds**: each is a complex curve (`CurveChart.isStableDomainCurve_fibre`). -/
 instance isManifold_fibre (b : c.B) (i : (c.fibre b).ι) :
