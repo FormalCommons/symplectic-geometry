@@ -79,22 +79,10 @@ noncomputable section
 
 open CategoryTheory TauCeti TauCeti.NodalGluing Matrix
 open OnePoint (ofHomogeneous toHomogeneous toHomogeneous_coe ofHomogeneous_mulVec_toHomogeneous
-  toHomogeneous_ne_zero ofHomogeneous_toHomogeneous ofHomogeneous_eq_ofHomogeneous_iff)
+  toHomogeneous_ne_zero ofHomogeneous_toHomogeneous)
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
-
-/-- **Points with dependent images under an arrow to a tree are equal.** If an arrow `φ` from a
-marked nodal curve to the curve of a tree of spheres `T` carries `P` and `Q` to points of one
-component `a` of `T` with nonzero homogeneous coordinates `v` and `w`, and `v` and `w` are
-dependent, then `P = Q`. -/
-theorem StableCurve.TreeCurve.eq_of_apply_eq_of_det_eq_zero {N R : Type}
-    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R} {T : StableCurve.TreeCurve (N ⊕ R)}
-    (φ : C ⟶ T.toAuxiliaryMarkedCurve) {P Q : Σ i, C.X i} {a : T.V} {v w : Fin 2 → ℂ}
-    (hv : v ≠ 0) (hw : w ≠ 0) (hP : φ.toIso P = ⟨a, ofHomogeneous v⟩)
-    (hQ : φ.toIso Q = ⟨a, ofHomogeneous w⟩) (h : (of ![v, w]).det = 0) : P = Q :=
-  EquivLike.injective φ.toIso <| by
-    rw [hP, hQ, (ofHomogeneous_eq_ofHomogeneous_iff hv hw).2 h]
 
 namespace CurveChart
 
