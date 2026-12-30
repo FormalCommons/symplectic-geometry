@@ -911,17 +911,17 @@ as an isomorphism from the segment marked by `marking α` of `x` to the segment 
 `marking α` of `y`, which keeps the label of every mark: the restriction of the isomorphism of
 domains (`TrajectoryDomain.segmentIso`), with the identity permutation. -/
 def markingIso (e : x.Iso y) (α : A) :
-    AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (y.marking α) where
-  toIso := (TrajectoryDomain.segmentIso (x.start α) (x.stop α)
+    AuxiliaryIso 𝓘(ℂ) (⊤ : ℕ∞) (x.marking α) (y.marking α) :=
+  AuxiliaryIso.ofApplyEq (TrajectoryDomain.segmentIso (x.start α) (x.stop α)
     (PreTrajectory.Iso.domainIso e.val.hom) (x.start_lt_stop α) (y.start α) (y.stop α)
     (y.start_lt_stop α) (e.keepsThickening.val_start α) (e.keepsThickening.val_stop α)).toIso
-  perm := Equiv.refl _
-  apply_inl' l := by
-    rw [x.marking_point_inl, y.marking_point_inl, AuxiliaryIso.coe_toIso]
-    exact StableCurve.TreeCurve.Iso.apply_point _ l
-  apply_inr' k := y.domain.injective_segmentIncl (y.start_lt_stop α) <| by
-    rw [AuxiliaryIso.coe_toIso, TrajectoryDomain.segmentIncl_segmentIso_apply,
-      e.keepsThickening.domainIso_segmentIncl_marking_point_inr, Equiv.refl_apply]
+    fun l ↦ by
+      rcases l with l | k
+      · rw [x.marking_point_inl, y.marking_point_inl, AuxiliaryIso.coe_toIso]
+        exact StableCurve.TreeCurve.Iso.apply_point _ l
+      · refine y.domain.injective_segmentIncl (y.start_lt_stop α) ?_
+        rw [AuxiliaryIso.coe_toIso, TrajectoryDomain.segmentIncl_segmentIso_apply,
+          e.keepsThickening.domainIso_segmentIncl_marking_point_inr]
 
 /-- The isomorphism of nodal curves of the restriction of an isomorphism to the segment of a datum
 is that of the restriction of the isomorphism of domains. -/
@@ -929,7 +929,7 @@ theorem toIso_markingIso (e : x.Iso y) (α : A) :
     (e.markingIso α).toIso = (TrajectoryDomain.segmentIso (x.start α) (x.stop α)
       (PreTrajectory.Iso.domainIso e.val.hom) (x.start_lt_stop α) (y.start α) (y.stop α)
       (y.start_lt_stop α) (e.keepsThickening.val_start α) (e.keepsThickening.val_stop α)).toIso :=
-  (rfl)
+  AuxiliaryIso.toIso_ofApplyEq ..
 
 /-- The restriction of an isomorphism to the segment of a datum acts as the restriction of the
 isomorphism of domains. -/
@@ -937,12 +937,12 @@ theorem coe_markingIso (e : x.Iso y) (α : A) :
     ⇑(e.markingIso α) = TrajectoryDomain.segmentIso (x.start α) (x.stop α)
       (PreTrajectory.Iso.domainIso e.val.hom) (x.start_lt_stop α) (y.start α) (y.stop α)
       (y.start_lt_stop α) (e.keepsThickening.val_start α) (e.keepsThickening.val_stop α) :=
-  (rfl)
+  (AuxiliaryIso.coe_ofApplyEq ..).trans (AuxiliaryIso.coe_toIso _)
 
 /-- The restriction of an isomorphism to the segment of a datum keeps the label of every mark. -/
 @[simp]
 theorem perm_markingIso (e : x.Iso y) (α : A) : (e.markingIso α).perm = 1 :=
-  (rfl)
+  (AuxiliaryIso.perm_ofApplyEq ..).trans Equiv.Perm.one_def.symm
 
 /-- The restriction of an isomorphism to the segment of a datum carries the mark of each label
 of `marking α` of `x` to the mark of the same label of `y`. -/

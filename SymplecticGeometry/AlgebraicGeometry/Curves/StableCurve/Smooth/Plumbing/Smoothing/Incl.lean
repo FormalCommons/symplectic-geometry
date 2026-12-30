@@ -629,15 +629,8 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
   obtain ⟨u, z⟩ := p
   obtain ⟨w, z'⟩ := q
   dsimp only at hs htg hrel
-  -- The two ends of `e` lie in one class, and the branch matrix of `e` carries `z'` to `z`.
-  have hc : C.data.contractClass {f | τ f ≠ 0} u = C.data.contractClass {f | τ f ≠ 0} w :=
-    (FlagPairData.contractClass_eq_iff C.isTree).2 fun e' he' ↦ by
-      rw [← hs, ← htg] at he'
-      rw [(C.isTree.isAcyclic.crosses_src_tgt_iff e).1 he']
-      exact ht
-  have hT : C.transitionMatrix (C.branchMatrix Z τ) u w = C.branchMatrix Z τ e := by
-    rw [← hs, ← htg]
-    exact C.transitionMatrix_src_tgt _ e
+  subst hs htg
+  -- The branch matrix of `e` carries `z'` to `z`.
   have hd := C.det_branchMatrix_ne_zero ht (hr.det_ne_zero e) (hr.det_ne_zero _)
   have hB : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z' ≠ 0 :=
     mt (Matrix.eq_zero_of_mulVec_eq_zero hd) (OnePoint.toHomogeneous_ne_zero z')
@@ -651,12 +644,12 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
     simp only [Matrix.of_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
       Matrix.cons_val_one]
     linear_combination -(Z e).det * hrel
-  rw [smoothingIncl_def, smoothingIncl_def, ← hz,
-    C.smoothingMoebius_smul_ofHomogeneous τ hr.det_ne_zero _ hB,
-    C.smoothingMoebius_smul τ hr.det_ne_zero, hc,
-    ← ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq hr.det_ne_zero
-      (fun _ hf ↦ hf) ((FlagPairData.contractClass_contractBase _ _ _).trans hc.symm) w
-      (OnePoint.toHomogeneous z'), hT]
+  -- The two ends of `e` lie in one class, where the Möbius transformations differ by the branch
+  -- matrix of `e`.
+  rw [smoothingIncl_def, smoothingIncl_def]
+  dsimp only
+  rw [← hz, ← smoothingMoebius_tgt_smul hr.det_ne_zero ht, FlagPairData.contractClass_def,
+    FlagPairData.contractClass_def, SerreGraph.collapseVertex_src_eq_tgt _ ht]
 
 /-- **The points off the necks sent to a surviving special point.** Let the radii `r` fit the
 necks, let the vectors `y p` not vanish, and let `σ` be a mark or a flag point of a node with
