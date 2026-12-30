@@ -55,9 +55,9 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
   slope `(k S + ε) / m` with `k < m`, a composite of `n` of them sends slope `S` to slope
   `(k / m) ^ n S + ε / (m - k)`, hence below any `δ > ε / (m - k)` once `n` is large.
   The versions `…_of_le` ask this only for slopes up to a cap `S₁ ≥ S + ε / (m - k)`.
-* `ContinuousLinearMap.pow_length_mul_norm_snd_le_norm_snd_list_prod_apply`: if each map keeps the
-  cone of slope `S` and multiplies the second component of its vectors by at least `m` in norm, a
-  composite of `n` of them multiplies it by at least `m ^ n`.
+* `ContinuousLinearMap.pow_length_mul_norm_snd_le_and_norm_fst_le_list_prod_apply`: if each
+  map keeps the cone of slope `S` and multiplies the second component of its vectors by at least
+  `m` in norm, a composite of `n` of them multiplies it by at least `m ^ n` and keeps the cone.
 * `ContinuousLinearMap.mapsConeGraphs_of_mapsTo_cone`: a map that sends the cone of slope `S` into
   that of slope `S'`, as above, maps graphs of slope at most `S` onto graphs of slope at most `S'`.
 * `ContinuousLinearMap.map_range_prod_eq_range_prod_of_surjective`: `D` maps the graph of `τ`
@@ -246,7 +246,7 @@ theorem mapsConeGraphs_list_prod_pow_mul_add_div {l : List (Eₛ × Eᵤ →L[�
 `‖v.1‖ ≤ S ‖v.2‖` of `Eₛ × Eᵤ` and multiplies the second component of each of its vectors by at
 least `m` in norm, then so does their product with `m ^ n` in place of `m`, `n` being the length
 of the list. -/
-theorem pow_length_mul_norm_snd_le_norm_snd_list_prod_apply
+theorem pow_length_mul_norm_snd_le_and_norm_fst_le_list_prod_apply
     {l : List (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ)} {m S : ℝ≥0}
     (hl : ∀ D ∈ l, ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ →
       m * ‖v.2‖ ≤ ‖(D v).2‖ ∧ ‖(D v).1‖ ≤ S * ‖(D v).2‖)

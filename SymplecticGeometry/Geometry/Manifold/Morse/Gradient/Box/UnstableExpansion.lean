@@ -42,7 +42,7 @@ Each unit step is the derivative of the time-one map at a point of the box, whic
 of a slope `L ≥ 1` and multiplies the unstable component of its vectors by at least `m > 1`
 (`SymplecticGeometry.BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt`), so the
 `⌊tₙ - N⌋` steps multiply it by at least `m ^ ⌊tₙ - N⌋`
-(`ContinuousLinearMap.pow_length_mul_norm_snd_le_norm_snd_list_prod_apply`). For the
+(`ContinuousLinearMap.pow_length_mul_norm_snd_le_and_norm_fst_le_list_prod_apply`). For the
 derivative at the time `s`, the maps `u ↦ (D (τ u, u)).2` along the orbit of `w₀`, for times in
 `[0, N + 1]`, are invertible and continuous, so those along the orbit of `wₙ` are uniformly
 invertible for large `n` (`IsCompact.exists_pos_eventually_forall_norm_le_mul_norm_apply`).
@@ -179,7 +179,7 @@ theorem exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_of_tendsto
     refine (τ₁.le_opNorm _).trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
     exact_mod_cast (hτ₁1 ((le_max_left _ _).trans hsT₀)).trans h1L
   obtain ⟨hexp, -⟩ :=
-    ContinuousLinearMap.pow_length_mul_norm_snd_le_norm_snd_list_prod_apply hstep hvc
+    ContinuousLinearMap.pow_length_mul_norm_snd_le_and_norm_fst_le_list_prod_apply hstep hvc
   rw [hl] at hexp
   have hu : ‖u‖ ≤ C₀ * ‖v.2‖ := hC s ⟨hs0, by linarith⟩ u
   have hmj : (0 : ℝ) < (m : ℝ) ^ j := pow_pos (zero_lt_one.trans hm1) _

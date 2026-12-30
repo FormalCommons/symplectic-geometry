@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Analysis.Normed.Ring.Units
+import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 
 /-!
 # Lower bounds of continuous linear maps under small perturbations
@@ -21,8 +21,8 @@ this kind on the ranges of a linear map `P` and of `1 - P` make small boxes arou
 by the two components, shrink into any neighbourhood of `0`. If `B` is invertible and `w` lies
 within `δ * ‖y‖` of `B y`, then `‖w‖` is at least `(‖B⁻¹‖⁻¹ - δ) * ‖y‖`. Adding an operator
 of norm at most `b` to one bounded below by `c` gives one bounded below by `c - b`. A family of
-endomorphisms of a Banach space that is continuous and invertible along `{x₀} × K`, with `K`
-compact, is bounded below by one constant on a neighbourhood of `x₀` times `K`. No
+continuous linear maps that is continuous and invertible along `{x₀} × K`, with `K` compact, is
+bounded below by one constant on a neighbourhood of `x₀` times `K`. No
 finite-dimensionality is assumed.
 
 ## Main results
@@ -41,8 +41,8 @@ finite-dimensionality is assumed.
   `‖w - B y‖ ≤ δ * ‖y‖`, `m * ‖y‖ ≤ ‖w‖`.
 * `ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`: for semilinear maps, from
   `c * ‖v‖ ≤ ‖A v‖` and `‖B‖ ≤ b`, `(c - b) * ‖v‖ ≤ ‖(A + B) v‖`.
-* `IsCompact.exists_pos_eventually_forall_norm_le_mul_norm_apply`: endomorphisms `A (x, y)` of a
-  Banach space, continuous and invertible at `(x₀, y)` for `y` in a compact set `K`, are bounded
+* `IsCompact.exists_pos_eventually_forall_norm_le_mul_norm_apply`: continuous linear maps
+  `A (x, y)`, continuous and invertible at `(x₀, y)` for `y` in a compact set `K`, are bounded
   below by one constant for all `y ∈ K` and all `x` near `x₀`.
 
 ## Implementation notes
@@ -57,10 +57,10 @@ The dual bound at `x₀` comes from the open mapping theorem
 `Filter.Tendsto.eventually_norm_le_mul_norm_apply`, applied to the family `ℓ ↦ ℓ.comp (L x)` of
 maps on the dual.
 
-The uniform bound near `{x₀} × K` bounds the norm of `Ring.inverse`, which is continuous at the
-units (`NormedRing.inverse_continuousAt`), on the compact set `{x₀} × K`, and spreads the bound
-to a neighbourhood by `IsCompact.eventually_forall_of_forall_eventually`. Tau Ceti's
-`IsCompact.exists_forall_norm_le_mul_norm_apply` gives a bound on a compact set only, not near it.
+The uniform bound near `{x₀} × K` is Tau Ceti's `IsCompact.exists_forall_norm_le_mul_norm_apply`,
+one constant on the compact set `{x₀} × K`, carried to a neighbourhood of each of its points by
+`Filter.Tendsto.eventually_norm_le_mul_norm_apply` and made uniform over `K` by
+`IsCompact.eventually_forall_of_forall_eventually`.
 -/
 
 public section
@@ -190,41 +190,26 @@ theorem LinearMap.exists_pos_forall_mem_of_norm_apply_le {G F₁ F₂ : Type*}
       _ ≤ ‖P z‖ + ‖(1 - P) z‖ := norm_add_le _ _
   nlinarith
 
-/-- **Uniform invertibility near a compact set.** Let `A (x, y)` be endomorphisms of a Banach
-space `V`, continuous at `(x₀, y)` and invertible there for every `y` in a compact set `K`. Then
-there is `C > 0` such that, for `x` near `x₀`, every `A (x, y)`, `y ∈ K`, satisfies
-`‖v‖ ≤ C ‖A (x, y) v‖`. -/
-theorem IsCompact.exists_pos_eventually_forall_norm_le_mul_norm_apply {X Y V : Type*}
-    [TopologicalSpace X] [TopologicalSpace Y] [NormedAddCommGroup V] [NormedSpace ℝ V]
-    [CompleteSpace V] {K : Set Y} (hK : IsCompact K) {A : X × Y → V →L[ℝ] V} {x₀ : X}
-    (hA : ∀ y ∈ K, ContinuousAt A (x₀, y)) (hinv : ∀ y ∈ K, (A (x₀, y)).IsInvertible) :
+/-- **Uniform invertibility near a compact set.** Let `A (x, y) : E →L[𝕜] F` be continuous at
+`(x₀, y)` and invertible there for every `y` in a compact set `K`. Then there is `C > 0` such
+that, for `x` near `x₀`, every `A (x, y)`, `y ∈ K`, satisfies `‖v‖ ≤ C ‖A (x, y) v‖`. -/
+theorem IsCompact.exists_pos_eventually_forall_norm_le_mul_norm_apply {Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y] {K : Set Y} (hK : IsCompact K)
+    {A : X × Y → E →L[𝕜] F} {x₀ : X} (hA : ∀ y ∈ K, ContinuousAt A (x₀, y))
+    (hinv : ∀ y ∈ K, (A (x₀, y)).IsInvertible) :
     ∃ C > 0, ∀ᶠ x in 𝓝 x₀, ∀ y ∈ K, ∀ v, ‖v‖ ≤ C * ‖A (x, y) v‖ := by
-  have hunit (y : Y) (hy : y ∈ K) : IsUnit (A (x₀, y)) := by
-    obtain ⟨e, he⟩ := hinv y hy
-    exact he ▸ ⟨⟨e, e.symm, by ext; simp, by ext; simp⟩, rfl⟩
-  -- The norm of the inverse is continuous along `{x₀} × K`, hence bounded there.
-  have hcont (y : Y) (hy : y ∈ K) :
-      ContinuousAt (fun z ↦ ‖Ring.inverse (A z)‖) (x₀, y) := by
-    obtain ⟨u, hu⟩ := hunit y hy
-    exact ((hu ▸ NormedRing.inverse_continuousAt u).comp (hA y hy)).norm
-  obtain ⟨C₀, hC₀⟩ := (isCompact_singleton.prod hK).exists_bound_of_continuousOn
-    (f := fun z ↦ ‖Ring.inverse (A z)‖) <| by
+  -- One constant on the compact set `{x₀} × K`, by Tau Ceti's uniform a priori estimate.
+  obtain ⟨C, hC⟩ := (isCompact_singleton.prod hK).exists_forall_norm_le_mul_norm_apply
+    (by rintro ⟨x, y⟩ ⟨rfl, hy⟩; exact (hA y hy).continuousWithinAt)
+    (by
       rintro ⟨x, y⟩ ⟨rfl, hy⟩
-      exact (hcont y hy).continuousWithinAt
-  refine ⟨max C₀ 0 + 1, by positivity, ?_⟩
-  -- Near each point of `{x₀} × K`, `A` is invertible with an inverse of norm less than the bound.
-  refine hK.eventually_forall_of_forall_eventually (P := fun x y ↦ ∀ v, ‖v‖ ≤
-    (max C₀ 0 + 1) * ‖A (x, y) v‖) fun y hy ↦ ?_
-  have hlt : ‖Ring.inverse (A (x₀, y))‖ < max C₀ 0 + 1 := by
-    have := hC₀ (x₀, y) ⟨rfl, hy⟩
-    rw [Real.norm_of_nonneg (norm_nonneg _)] at this
-    linarith [le_max_left C₀ 0]
-  filter_upwards [(hA y hy).eventually (Units.isOpen.mem_nhds (hunit y hy)),
-    (hcont y hy).eventually (gt_mem_nhds hlt)] with z hz hzC v
-  calc ‖v‖ = ‖Ring.inverse (A z) (A z v)‖ := by
-        rw [← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.mul_def,
-          Ring.inverse_mul_cancel _ hz, ContinuousLinearMap.one_def, ContinuousLinearMap.id_apply]
-    _ ≤ ‖Ring.inverse (A z)‖ * ‖A z v‖ := ContinuousLinearMap.le_opNorm _ _
-    _ ≤ (max C₀ 0 + 1) * ‖A z v‖ := by gcongr
+      obtain ⟨e, he⟩ := hinv y hy
+      exact ⟨‖(e.symm : F →L[𝕜] E)‖, fun v ↦ by
+        simpa [← he] using (e.symm : F →L[𝕜] E).le_opNorm (e v)⟩)
+  -- Doubled, it holds near each `(x₀, y)`, and then near `x₀` uniformly over `K`.
+  refine ⟨2 * max C 1, by positivity, hK.eventually_forall_of_forall_eventually
+    (P := fun x y ↦ ∀ v, ‖v‖ ≤ 2 * max C 1 * ‖A (x, y) v‖) fun y hy ↦ ?_⟩
+  exact (hA y hy).tendsto.eventually_norm_le_mul_norm_apply
+    fun v ↦ (hC (x₀, y) ⟨rfl, hy⟩ v).trans (by gcongr; exact le_max_left _ _)
 
 end
