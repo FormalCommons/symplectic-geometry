@@ -333,9 +333,8 @@ theorem deformationSpacePosHomeomorph_smul {I J B : Finset A} {hIJ : I ⊆ J} {h
         ((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
           (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g
           (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.1,
-        ⟨𝒜.regLocusAct J (Finset.restrict₂ hJB g) (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.2,
-          𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _
-            (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.2.property⟩) := by
+        (𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+          (Finset.restrict₂ hJB g) (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.2) := by
   refine Prod.ext (funext fun α ↦ Subtype.ext ?_) (Prod.ext (funext fun α ↦ ?_)
     (Subtype.ext (Subtype.ext ?_)))
   · simp [deformationSpace_smul_def]
@@ -379,8 +378,9 @@ theorem val_deformationSlice_apply {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J �
 variable (𝒜) in
 /-- **The action of `Γ_B` on the domain of the slice** `E_(B ∖ I) × Y_IJ`, for `I ⊆ J ⊆ B`: the
 product of the action on `E_(B ∖ I)` by the representations and of the action on the slice
-`Y_IJ = regLocusSlice hIJ ⊆ X_J^reg` by `Γ_J` through the restriction `Γ_B → Γ_J`. The slice
-`deformationSlice` is equivariant for it (`deformationSlice_smul`). -/
+`Y_IJ = regLocusSlice hIJ ⊆ X_J^reg` by `Γ_J` through the restriction `Γ_B → Γ_J`, where `Γ_J`
+acts on `Y_IJ` by the restriction `MonoidHom.restrictHomeomorph` of its action on `X_J^reg`.
+The slice `deformationSlice` is equivariant for it (`deformationSlice_smul`). -/
 -- A definition and not an instance: the action needs `J ⊆ B`, which the type does not record.
 @[instance_reducible]
 def deformationSliceMulAction {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
@@ -388,10 +388,9 @@ def deformationSliceMulAction {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
   letI : MulAction ((α : B) → Γ α) ((α : ↥(B \ I)) → E α) := MulAction.compHom _
     ((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
       (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset))
-  letI : MulAction ((α : B) → Γ α) (𝒜.regLocus J) :=
-    MulAction.compHom _ ((𝒜.regLocusAct J).comp (Finset.restrict₂MonoidHom Γ hJB))
-  letI : MulAction ((α : B) → Γ α) (𝒜.regLocusSlice hIJ) := SubMulAction.mulAction
-    ⟨𝒜.regLocusSlice hIJ, fun _ _ hx ↦ 𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _ hx⟩
+  letI : MulAction ((α : B) → Γ α) (𝒜.regLocusSlice hIJ) := MulAction.compHom _
+    (((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)).comp
+      (Finset.restrict₂MonoidHom Γ hJB))
   Prod.mulAction
 
 /-- An element `g` of `Γ_B` acts on `E_(B ∖ I) × Y_IJ` by the representation on the first factor
@@ -402,12 +401,13 @@ theorem deformationSliceMulAction_smul_def {I J B : Finset A} {hIJ : I ⊆ J} {h
     g • q =
       (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
           (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g q.1,
-        ⟨𝒜.regLocusAct J (Finset.restrict₂ hJB g) q.2,
-          𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _ q.2.property⟩) :=
+        (𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+          (Finset.restrict₂ hJB g) q.2) :=
   -- The second factor acts through `Finset.restrict₂MonoidHom`, which is not exposed, so its
   -- value is rewritten to `Finset.restrict₂`; the rest is the definition of the action.
-  Prod.ext (rfl) (Subtype.ext (congrArg (fun g' ↦ (𝒜.regLocusAct J g' q.2 : 𝒜.regLocus J))
-    (congrFun (Finset.coe_restrict₂MonoidHom Γ hJB) g)))
+  Prod.ext (rfl) (congrArg (fun g' ↦ (𝒜.regLocusAct J).restrictHomeomorph _
+    (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) g' q.2)
+    (congrFun (Finset.coe_restrict₂MonoidHom Γ hJB) g))
 
 variable (𝒜) in
 /-- Each element of `Γ_B` acts continuously on `E_(B ∖ I) × Y_IJ`: by a linear map of the
@@ -420,8 +420,8 @@ theorem continuousConstSMul_deformationSliceMulAction {I J B : Finset A} (hIJ : 
   ⟨fun g ↦ by
     simp only [deformationSliceMulAction_smul_def]
     exact (LinearMap.continuous_of_finiteDimensional _ |>.comp continuous_fst).prodMk
-      (((𝒜.regLocusAct J (Finset.restrict₂ hJB g)).continuous.comp
-        (continuous_subtypeVal.comp continuous_snd)).subtype_mk _)⟩
+      (((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+        (Finset.restrict₂ hJB g)).continuous.comp continuous_snd)⟩
 
 /-- **The slice of the deformation space is `Γ_B`-equivariant.** For `g ∈ Γ_B`, acting on
 `E_(B ∖ I) × Y_IJ` by `deformationSliceMulAction` and on `D_(I,J,B)` by

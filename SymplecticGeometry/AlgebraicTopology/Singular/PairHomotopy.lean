@@ -123,7 +123,7 @@ variable {R S : Type*} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat.{w} R}
 `SSet.restrictScalarsChainMap` along `g : M ⟶ f^* N`: in each pair of degrees `p` and `q`, the
 component of the chain homotopy with coefficients in `M` followed by the change of coefficients is
 the change of coefficients followed by the component with coefficients in `N`. -/
-@[reassoc]
+@[reassoc, elementwise]
 theorem restrictScalarsChainMap_f_comp_chainComplexMap_hom (H : SSet.Homotopy f₀ f₁) (p q : ℕ) :
     (restrictScalarsChainMap f g X).f p ≫
         (ModuleCat.restrictScalars f).map ((H.chainComplexMap N).hom p q) =

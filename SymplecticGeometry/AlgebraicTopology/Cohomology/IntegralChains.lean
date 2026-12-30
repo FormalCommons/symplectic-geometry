@@ -269,7 +269,7 @@ theorem map_homologyπ_singularCohomologyIntChainsIso_hom (p : ℕ) :
 
 variable {X} in
 /-- The comparison of cohomologies commutes with the maps induced by a continuous map. -/
-@[reassoc]
+@[reassoc, elementwise]
 theorem singularCohomologyIntChainsIso_hom_naturality {Y : TopCat.{w}} (f : X ⟶ Y) (p : ℕ) :
     (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
         (TopCat.singularCohomologyMap (R := ModuleCat.of k k) (k := k) (M := ModuleCat.of k k)
@@ -308,8 +308,7 @@ theorem injective_singularCohomologyMap_of_surjective [Injective (ModuleCat.of �
       X.singularKronecker ℤ p ((X.singularCohomologyIntChainsIso k p).hom
         (TopCat.singularCohomologyMap f p c)) := fun c => by
     rw [← singularKronecker_naturality]
-    exact congrArg _
-      (congrArg (fun φ => φ c) (singularCohomologyIntChainsIso_hom_naturality k f p)).symm
+    exact congrArg _ (singularCohomologyIntChainsIso_hom_naturality_apply k f p c).symm
   intro a b hab
   refine (ConcreteCategory.bijective_of_isIso (Y.singularCohomologyIntChainsIso k p).hom).1 ?_
   refine (Y.singularKronecker_bijective (R := ModuleCat.of ℤ (ULift.{w} ℤ))

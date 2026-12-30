@@ -278,7 +278,7 @@ theorem intCastChainMap_f_ιChainComplex (S : SSet.{w}) {n : ℕ} (σ : S _⦋n�
 
 variable {k} in
 /-- Casting coefficients to `k` commutes with the chain maps induced by maps of simplicial sets. -/
-@[reassoc]
+@[reassoc, elementwise]
 theorem chainComplexMap_f_intCastChainMap {S T : SSet.{w}} (j : S ⟶ T) (n : ℕ) :
     (SSet.chainComplexMap j (ModuleCat.of ℤ (ULift.{w} ℤ))).f n ≫
         (intCastChainMap k T).f n =
