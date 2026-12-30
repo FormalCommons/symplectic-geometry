@@ -241,6 +241,43 @@ variable {G : Type*} [Group G] {X Y : TopCat.{u}} {σ : G →* (X ≃ₜ X)} {ρ
   [(CategoryTheory.forget A).ReflectsIsomorphisms]
   {F : Y.Sheaf A} (e : EquivariantStructure ρ F)
 
+/-- On stalks, the isomorphism of `g` of the pullback `f^* F` is that of `F`: at a point `x`,
+Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` carries the isomorphism from the stalk of `F` at `f x`
+to that at `ρ g (f x) = f (σ g x)`, induced by the isomorphism of `g` of `e`
+(`TopCat.Presheaf.stalkIsoOfPushforwardIso`), to the isomorphism from the stalk of `f^* F` at `x`
+to that at `σ g x`, induced by the isomorphism of `g` of `e.pullback f hf`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom (f : X ⟶ Y)
+    (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (x : X) :
+    (Sheaf.stalkPullbackIso A f F x).hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso (σ g).isInducing ((e.pullback f hf).iso g) x).hom =
+      (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e.iso g) (f x)).hom ≫
+        eqToHom (congrArg F.presheaf.stalk (hf g x).symm) ≫
+        (Sheaf.stalkPullbackIso A f F (σ g x)).hom := by
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
+    fun V hV ↦ ?_
+  have hx' : x ∈ (Opens.map (actionHom σ g)).obj ((Opens.map f).obj V) := by
+    rw [← map_map_actionHom_obj f hf]
+    exact hV
+  have hσx : f (σ g x) ∈ V := by
+    rw [hf]
+    exact hV
+  refine Eq.trans ?_ (Presheaf.germ_stalkIsoOfPushforwardIso_hom_assoc (ρ g).isInducing
+    (e.iso g) V (f x) hV _).symm
+  rw [Sheaf.germ_stalkPullbackIso_hom_assoc f F x _ hV, ← Presheaf.germ_res' _
+      (eqToHom (congrArg op (map_map_actionHom_obj f hf g V))) x hx', Category.assoc]
+  -- `refine`: the stalk isomorphism takes `IsInducing` of `σ g`, which is that of
+  -- `actionHom σ g` only by unfolding, so `rw` cannot rewrite it
+  refine Eq.trans (whisker_eq _ (whisker_eq _
+    (Presheaf.germ_stalkIsoOfPushforwardIso_hom (σ g).isInducing _ ((Opens.map f).obj V) x
+      hx'))) ?_
+  rw [pullbackPushforwardUnit_app_comp_pullback_iso_hom_app_assoc]
+  refine whisker_eq _ (Eq.symm ?_)
+  -- `exact`: the germs are at `ρ g (f x)` and `σ g x`, which are the points of the goal,
+  -- `actionHom ρ g (f x)` and `actionHom σ g x`, only by unfolding `actionHom`
+  exact (Presheaf.germ_comp_eqToHom_stalk_assoc F.presheaf (hf g x).symm V hV _).trans
+    (Sheaf.germ_stalkPullbackIso_hom f F (σ g x) V hσx)
+
 /-- On stalks, `g` acts on the pullback `f^* F` as it acts on `F`: for `g` that fixes `x`, and
 so fixes `f x`, Tau Ceti's `TopCat.Sheaf.stalkPullbackIso`, from the stalk of `F` at `f x` to
 that of `f^* F` at `x`, carries the action of `g` for `e` to its action for `e.pullback f hf`. -/
