@@ -126,7 +126,7 @@ noncomputable def unitIntervalTopNormalIso (I : Finset A) :
       ((σI).isManifoldBoundaryPair_regStratumIic I univ).orientationSheaf k :=
   letI := (unitIntervalAtlas Γ E ρ).regLocusChartedSpace I
   letI := ((σI).isManifoldBoundaryPair_regStratumIic I univ).chartedSpace
-  Sheaf.sheafComposeIhomIsoOfIsoUnit (AlgebraTensorModule.rid ℤ k k).toModuleIso _ ≪≫
+  (Sheaf.sheafComposeIhomIsoOfIsoUnit (AlgebraTensorModule.rid ℤ k k).toModuleIso).app _ ≪≫
     orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (by
       rw [regLocusDim_def]
       simp [Finset.eq_empty_of_isEmpty I]) _
