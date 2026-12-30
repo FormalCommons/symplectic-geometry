@@ -22,13 +22,17 @@ open CategoryTheory Limits
 namespace HomologicalComplex
 
 variable {C : Type*} [Category C] [HasZeroMorphisms C] {ι : Type*} {c : ComplexShape ι}
-  {K L : HomologicalComplex C c} [CategoryWithHomology C]
+  {K L : HomologicalComplex C c}
 
 /-- A retract `K` of a homological complex `L` that is exact in degree `i` is exact in degree
 `i`. -/
-theorem ExactAt.of_retract (h : Retract K L) {i : ι} (hL : L.ExactAt i) : K.ExactAt i := by
+theorem ExactAt.of_retract (h : Retract K L) {i : ι} [K.HasHomology i] [L.HasHomology i]
+    (hL : L.ExactAt i) : K.ExactAt i := by
   rw [exactAt_iff_isZero_homology] at hL ⊢
-  exact IsZero.of_mono (h.map (homologyFunctor C c i)).i hL
+  -- `homologyMap h.r i` is a left inverse of `homologyMap h.i i`
+  have : Mono (homologyMap h.i i) := ⟨fun f g e => by
+    simpa [← homologyMap_comp] using congrArg (· ≫ homologyMap h.r i) e⟩
+  exact IsZero.of_mono (homologyMap h.i i) hL
 
 end HomologicalComplex
 

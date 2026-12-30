@@ -38,11 +38,12 @@ cochain degree `0`. It is checked on the slice `t = 1_I`, through the quasi-isom
 `TauCeti.ImplicitAtlasWithBoundary.quasiIso_absolutePartialVirtualSliceComplexHom_app` of
 `SymplecticGeometry/Topology/ImplicitAtlas/PartialComplex/Local.lean`.
 
-* **The support at a point is finite.** The fibre of the footprint map `Z_J → X` over `p` is a
-  single orbit of the finite group `Γ_J`
-  (`TauCeti.ImplicitAtlas.Core.finite_setOf_regZeroSetFootprint_eq`, from the atlas axiom
-  `footprintMap_eq_footprintMap_iff`), so the support `{0} × L_{p}` of the slice complexes at `p`
-  is finite (`TauCeti.ImplicitAtlasWithBoundary.finite_deformationSliceSupportHom_singleton`).
+* **The support at a point is finite.** The fibre of the footprint map `Z_J → X` over `p` is
+  finite, being a single orbit of the finite group `Γ_J`
+  (`TauCeti.ImplicitAtlasWithBoundary.finite_setOf_regZeroSetFootprint_eq`, in
+  `SymplecticGeometry/Topology/ImplicitAtlas/OrientationSheaf.lean`), so the support
+  `{0} × L_{p}` of the slice complexes at `p` is finite
+  (`TauCeti.ImplicitAtlasWithBoundary.finite_deformationSliceSupportHom_singleton`).
 * **Exactness of the chains on the slice.** The domain `M = E_(B ∖ I) × Y_IJ` of the slice is a
   manifold of dimension `d + m_B` with boundary the boundary slice `N`, so its local homology at
   a point vanishes outside degree `d + m_B`, and that of `N` outside degree `d + m_B - 1`
@@ -54,10 +55,12 @@ cochain degree `0`. It is checked on the slice `t = 1_I`, through the quasi-isom
   and so is the library's relative cone of `N ⊆ M` along these supports
   (`exactAt_relativeConeKPresheafOf_deformationSliceSupportHom_singleton`),
   by Tau Ceti's `CochainComplex.exactAt_mappingCone`.
-* **The slice complexes.** The partial slice complex and the absolute partial slice complex are
-  retracts of these complexes (Tau Ceti's `TauCeti.ImplicitAtlas.supportPairInvariantChainsRetract`
-  and `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexRetract`), so their
-  stalks are exact outside degree `0` too
+* **The slice complexes.** The partial slice complex is the complex of `Γ_B`-invariant chains of
+  the first of these complexes, so its stalks are exact where those chains are (Tau Ceti's
+  `TauCeti.ImplicitAtlas.exactAt_supportPairPresheaf_comp_invariantChainsFunctor_obj`). The
+  absolute partial slice complex is a retract of the relative cone
+  (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexRetract`). So the
+  stalks of both are exact outside degree `0` too
   (`TauCeti.ImplicitAtlasWithBoundary.exactAt_partialVirtualSliceComplex_obj_singleton`,
   `TauCeti.ImplicitAtlasWithBoundary.exactAt_absolutePartialVirtualSliceComplex_obj_singleton`).
 
@@ -76,34 +79,6 @@ public section
 open CategoryTheory Limits TopologicalSpace Module Set Opposite HomologicalComplex
 
 universe u
-
-namespace TauCeti.ImplicitAtlas.Core
-
-variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type*} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
-
-/-- **The fibres of the footprint map are finite.** The points of the regular zero set `Z_J` with
-a given footprint `p ∈ X` form a finite set: they lie in one orbit of the finite group `Γ_J`. -/
-theorem finite_setOf_regZeroSetFootprint_eq (J : Finset A) (p : X) :
-    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}.Finite := by
-  obtain h | ⟨z₀, hz₀⟩ := eq_empty_or_nonempty
-    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}
-  · exact h ▸ finite_empty
-  refine ((finite_range fun g : (α : J) → Γ α ↦ 𝒜.regLocusAct J g z₀.val).preimage
-    Subtype.val_injective.injOn).subset fun z hz ↦ ?_
-  have hz : 𝒜.footprintMap (Finset.empty_subset J) ⟨z₀.val, 𝒜.mem_regZeroSet.1 z₀.property⟩ =
-      𝒜.footprintMap (Finset.empty_subset J) ⟨z.val, 𝒜.mem_regZeroSet.1 z.property⟩ :=
-    𝒜.baseHomeomorph.injective (by
-      rw [← coe_regZeroSetFootprint_apply, ← coe_regZeroSetFootprint_apply]
-      exact hz₀.trans hz.symm)
-  obtain ⟨g, -, hg⟩ := (𝒜.footprintMap_eq_footprintMap_iff _ _ _).1 hz
-  exact ⟨g, Subtype.ext ((𝒜.coe_regLocusAct_apply J g _).trans hg)⟩
-
-end TauCeti.ImplicitAtlas.Core
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
@@ -125,7 +100,7 @@ theorem finite_deformationSliceSupportHom_singleton {I J B : Finset A} (hIJ : I 
     (hJB : J ⊆ B) (p : X) : (𝒜.deformationSliceSupportHom hIJ hJB {p}).Finite := by
   rw [deformationSliceSupportHom_apply, preimage_deformationSlice_deformationSupport]
   refine (finite_singleton _).prod (Finite.image _ ?_)
-  refine ((𝒜.finite_setOf_regZeroSetFootprint_eq J p).preimage
+  refine ((finite_setOf_regZeroSetFootprint_eq 𝒜 J p).preimage
     Subtype.val_injective.injOn).subset fun z hz ↦ ?_
   simpa using hz
 
@@ -184,10 +159,14 @@ theorem exactAt_partialVirtualSliceComplex_obj_singleton {I J B : Finset A} (hIJ
   let := 𝒜.deformationSliceMulAction hIJ hJB
   have := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
   rw [partialVirtualSliceComplex_def, deformationSlicePairPresheaf_def]
-  -- averaging over `Γ_B` makes the invariant chains a retract of all relative chains
-  exact ExactAt.of_retract ((supportPairInvariantChainsRetract ρ _ _
-    (𝒜.mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB) hΓ _).app (op {p}))
-    (exactAt_localChainComplex_deformationSliceSupportHom_singleton _ hIJ hJB p hi)
+  -- the invariant chains of a support pair are exact where all relative chains are
+  refine exactAt_supportPairPresheaf_comp_invariantChainsFunctor_obj ρ hΓ _
+    (𝒜.deformationSliceSupportHom hIJ hJB)
+    (𝒜.mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB) _ (op {p}) ?_
+  have h := exactAt_localChainComplex_deformationSliceSupportHom_singleton (𝒜 := 𝒜)
+    ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) hIJ hJB p hi
+  rw [localChainComplex_extend_exactAt_iff] at h
+  exact h
 
 /-- **The stalks of the absolute partial slice complex.** When the orders of the isotropy groups
 are units of `k`, the absolute partial slice complex at a point `p` of `X` is exact in every

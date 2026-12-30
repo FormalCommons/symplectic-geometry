@@ -12,7 +12,7 @@ import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 /-!
 # Local chains along a finite set
 
-For a finite subset `S` of a Hausdorff space `M`, the relative singular chains
+For a finite subset `S` of a T1 space `M`, the relative singular chains
 `C_(p - •)(M, M ∖ S)` are exact in a cochain degree `i` as soon as the chains
 `C_(p - •)(M, M ∖ {x})` are, for every `x ∈ S`
 (`TauCeti.localChainComplex_extend_exactAt_of_finite`). No local compactness of `M` is needed:
@@ -36,9 +36,9 @@ universe w v u
 namespace TauCeti
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
-  {M : Type w} [TopologicalSpace M] [T2Space M]
+  {M : Type w} [TopologicalSpace M] [T1Space M]
 
-/-- **Local chains along a finite set.** For a finite subset `S` of a Hausdorff space `M` and
+/-- **Local chains along a finite set.** For a finite subset `S` of a T1 space `M` and
 integers `p` and `i`, if the relative chains `C_(p - •)(M, M ∖ {x})` are exact in degree `i` for
 every `x ∈ S`, then so are the relative chains `C_(p - •)(M, M ∖ S)`. -/
 theorem localChainComplex_extend_exactAt_of_finite {S : Set M} (hS : S.Finite) (p : ℤ) {i : ℤ}
