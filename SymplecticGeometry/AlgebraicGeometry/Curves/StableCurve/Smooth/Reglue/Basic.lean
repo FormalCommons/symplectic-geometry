@@ -952,6 +952,21 @@ theorem reglueMove_smul (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → 
       C.reglueMove_eq_mkD hC hz h, reglueMoveCrossRatios_smul _ _ _ _ _ _ _ _ hc,
       reglueMoveDefault_smul _ _ _ _ _ hc]
 
+/-- **The regluing with an extra point is the same at dependent points.** If `a` and `w` are
+nonzero and dependent (`(Matrix.of ![a, w]).det = 0`), the regluing with an extra point has the
+same value at `w` and at `a`. -/
+theorem reglueMove_eq_of_det_eq_zero (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (v : C.V) {a w : Fin 2 → ℂ} (ha : a ≠ 0) (hw : w ≠ 0)
+    (hd : (Matrix.of ![a, w]).det = 0) :
+    C.reglueMove hC y Z σ τ x v w = C.reglueMove hC y Z σ τ x v a := by
+  obtain ⟨k, hk⟩ := Matrix.exists_det_ne_zero_of_ne_zero ha
+  have hka : (Matrix.of ![k, a]).det ≠ 0 := by rwa [Matrix.det_of_swap, neg_ne_zero]
+  have hw' := Matrix.eq_det_div_det_smul_of_det_eq_zero hka hd
+  have hc0 : (Matrix.of ![k, w]).det / (Matrix.of ![k, a]).det ≠ 0 := fun h0 ↦
+    hw (by rw [hw', h0, zero_smul])
+  rw [hw', C.reglueMove_smul hC y Z _ _ _ _ _ hc0]
+
 /-! ### Near `(0, 0, x₀, w₀)` -/
 
 section Near
