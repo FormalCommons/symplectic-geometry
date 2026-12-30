@@ -37,6 +37,11 @@ of `P` from degree `2` to degree `1` is bijective
 given by a formula: the multiple of the constant `2`-simplex by the coefficient of that image on
 the constant `1`-simplex. It does not depend on `Y` or `v`.
 
+Both chains commute with a change of coefficients along a ring homomorphism `f : R →+* S`
+(`SSet.restrictScalarsChainMap` along `ModuleCat.unitToRestrictScalars f`): over `R` they are sent
+to the same chains over `S`, since both come from the fundamental chain, which has integral
+coefficients.
+
 A path `γ` from `v` to `v'` moves the orbit of `v` to that of `v'`: the map
 `(t, u) ↦ AddCircle.toCircle u • γ t` is a homotopy between the two orbit maps
 (`SymplecticGeometry.circleOrbitHomotopy`). Mathlib's singular chain homotopy of it
@@ -60,6 +65,9 @@ chain homotopy of the path `p ∘ γ`, seen as a homotopy between constant maps 
 * `SymplecticGeometry.orbitCyclePointChain R P`: the `2`-chain of a one-point space `P`, and
   `SymplecticGeometry.singularChains_d_orbitCyclePointChain`: its differential is the image of
   the orbit cycle under any map to `P`.
+* `SymplecticGeometry.restrictScalarsChainMap_f_orbitCycle` and
+  `SymplecticGeometry.restrictScalarsChainMap_f_orbitCyclePointChain`: both commute with a change
+  of coefficients along a ring homomorphism.
 * `SymplecticGeometry.circleOrbitHomotopy γ` and `SymplecticGeometry.orbitHomotopyChain R γ`: the
   homotopy of orbit maps along a path `γ` and the `2`-chain it sweeps;
   `SymplecticGeometry.singularChains_d_orbitHomotopyChain`: its differential.
@@ -147,6 +155,15 @@ theorem singularChains_map_orbitCycle {Z : TopCat.{u}} [MulAction Circle Z]
   rw [orbitCycle_apply, orbitCycle_apply, ← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
     ← Functor.map_comp, circleOrbitMap_comp f hf]
 
+/-- The singular cycle of the orbit commutes with a change of coefficients: the change of
+coefficients along a ring homomorphism `f : R →+* S` (`SSet.restrictScalarsChainMap` along
+`ModuleCat.unitToRestrictScalars f`) sends the orbit cycle over `R` to the orbit cycle over `S`. -/
+theorem restrictScalarsChainMap_f_orbitCycle {S : Type u} [Ring S] (f : R →+* S) (v : Y)
+    (w : circle.orientation ⊤) :
+    (SSet.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f) (TopCat.toSSet.obj Y)).f 1
+      (orbitCycle Y R v w) = orbitCycle Y S v w :=
+  TopCat.restrictScalarsChainMap_f_singularChains_map_f_uliftIntCastChainsHom f _ 1 _
+
 section Point
 
 variable (R) (P : TopCat.{u}) [Unique P]
@@ -195,6 +212,20 @@ theorem singularChains_d_orbitCyclePointChain (g : Y ⟶ P) (v : Y) (w : circle.
       ((singularChains R).map g).f 1 (orbitCycle Y R v w) := by
   rw [orbitCyclePointChain_eq_smul g v w, pointSingularChains_d_two_one_smul,
     ← eq_smul_pointSingularChain]
+
+/-- The chain `orbitCyclePointChain` commutes with a change of coefficients: the change of
+coefficients along a ring homomorphism `f : R →+* S` (`SSet.restrictScalarsChainMap` along
+`ModuleCat.unitToRestrictScalars f`) sends `orbitCyclePointChain R P w` to
+`orbitCyclePointChain S P w`. -/
+theorem restrictScalarsChainMap_f_orbitCyclePointChain {S : Type u} [Ring S] (f : R →+* S)
+    (w : circle.orientation ⊤) :
+    (SSet.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f) (TopCat.toSSet.obj P)).f 2
+      (orbitCyclePointChain R P w) = orbitCyclePointChain S P w := by
+  rw [orbitCyclePointChain_def, orbitCyclePointChain_def,
+    restrictScalarsChainMap_f_pointSingularChainsEquiv_symm,
+    ← pointSingularChainsEquiv_restrictScalarsChainMap_f]
+  exact congrArg _ (congrArg _
+    (TopCat.restrictScalarsChainMap_f_singularChains_map_f_uliftIntCastChainsHom f _ 1 _))
 
 end Point
 
