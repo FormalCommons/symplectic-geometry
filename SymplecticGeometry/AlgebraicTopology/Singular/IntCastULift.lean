@@ -190,9 +190,8 @@ theorem map_ιChainComplex_uliftIntCastChainMap_f_assoc (X : TopCat.{v}) {n : �
       ModuleCat.uliftIntCastToRestrictScalars.{v, u} R ≫
         (ModuleCat.restrictScalars (ULift.intCastRingHom R)).map
           ((toSSet.obj (uliftFunctor.{u}.obj X)).ιChainComplex (R := ModuleCat.of R R)
-            ((toSSetUliftIso X).inv.app _ ((toSSet.obj X).uliftFunctorObjEquiv _ σ))) ≫ h :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (map_ιChainComplex_uliftIntCastChainMap_f R X σ) h).trans (Category.assoc _ _ _)
+            ((toSSetUliftIso X).inv.app _ ((toSSet.obj X).uliftFunctorObjEquiv _ σ))) ≫ h := by
+  apply reassoc_of% @map_ιChainComplex_uliftIntCastChainMap_f
 
 /-- The change of universe and of coefficients of singular chains commutes with the chain maps
 induced by continuous maps. -/

@@ -370,10 +370,8 @@ theorem boundaryPairHom_app_comp_boundaryPairInclusion_app_assoc (I : Finset A) 
     (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) {F : SingleObj ((α : B) → Γ α) ⥤ TopPair.{u}}
     (h : 𝒜.deformationPairFunctor I hJB K.unop ⟶ F) :
     (S.boundaryPairHom I hJB).app K ≫ (𝒜.boundaryPairInclusion I hJB).app K ≫ h =
-      (𝒜'.boundaryPairInclusion I hJB).app K ≫ S.deformationPairHom I hJB K.unop ≫ h :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (S.boundaryPairHom_app_comp_boundaryPairInclusion_app I hJB K) h).trans
-      (Category.assoc _ _ _)
+      (𝒜'.boundaryPairInclusion I hJB).app K ≫ S.deformationPairHom I hJB K.unop ≫ h := by
+  apply reassoc_of% @boundaryPairHom_app_comp_boundaryPairInclusion_app
 
 /-- **The map of physical boundary pairs commutes with their comparisons**
 (`TauCeti.ImplicitAtlasWithBoundary.boundaryPairArrow`), for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`. -/

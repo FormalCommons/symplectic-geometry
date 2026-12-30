@@ -436,10 +436,8 @@ theorem orientationSheafStalkIso_hom_naturality_assoc
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) (z : M)).map
         (orientationSheafPullbackIsoOfIsLocalHomeomorph k (f.halfSpaceModelWithCorners hf)
           (f.halfSpaceModelWithCorners hf) φ hφ).hom.hom ≫
-      (orientationSheafStalkIso k M hf hn z).hom ≫ h :=
-  (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (orientationSheafStalkIso_hom_naturality k hf hn φ hφ z) h).trans <|
-      (Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))
+      (orientationSheafStalkIso k M hf hn z).hom ≫ h := by
+  apply reassoc_of% @orientationSheafStalkIso_hom_naturality
 
 /-- **The boundary map of the orientation sheaf commutes with local homeomorphisms.** Let
 `φ : M → M'` be a local homeomorphism of Hausdorff spaces charted on the same half-space
@@ -632,10 +630,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph_assoc (hn : Module.finrank �
           𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
         ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V)
         (e.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
-          (f.halfSpaceModelWithCorners hf) rfl z) hz ≫ h :=
-  (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (orientationSheafBoundaryMap_germ_homeomorph k hf hn e V z hz) h).trans <|
-      (Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))
+          (f.halfSpaceModelWithCorners hf) rfl z) hz ≫ h := by
+  apply reassoc_of% @orientationSheafBoundaryMap_germ_homeomorph
 
 /-- **`orientationSheafStalkIso` is natural under homeomorphisms.** Let `e : M ≃ₜ M'` be a
 homeomorphism of Hausdorff spaces charted on the same half-space `{x | 0 ≤ f x}`, and `z` a
@@ -696,10 +692,8 @@ theorem orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfHomeomorph_h
         (f.halfSpaceModelWithCorners hf) e z).hom ≫
       (orientationSheafStalkIso k M' hf hn
         (e.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
-          (f.halfSpaceModelWithCorners hf) rfl z)).hom ≫ h :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom k hf
-      hn e z) h).trans (Category.assoc _ _ _)
+          (f.halfSpaceModelWithCorners hf) rfl z)).hom ≫ h := by
+  apply reassoc_of% @orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom
 
 /-- At a boundary point `z` of `M` fixed by a homeomorphism `e : M ≃ₜ M`, the stalk endomorphism
 `orientationSheafStalkEndOfHomeomorph` of `e` at `z` is carried by `orientationSheafStalkIso` at
