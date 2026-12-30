@@ -134,7 +134,9 @@ noncomputable def toKPresheafFixedPointsHom (K : Compacts X) :
     ((Presheaf.toKPresheafFunctorMap (fixedPointsι F φ).hom).app (op K)).hom
     (toKPresheafFunctorMap_fixedPointsι_apply_mem F φ K)
 
-@[simp]
+/- Not `@[simp]`: Tau Ceti's dsimp lemma `TopCat.Presheaf.toKPresheaf_obj` rewrites the implicit
+objects of `ModuleCat.Hom.hom` on the left-hand side, so `simp` would never use it. Use it with
+`simp only`. -/
 theorem coe_toKPresheafFixedPointsHom_apply (K : Compacts X)
     (x : (Presheaf.toKPresheaf (fixedPoints F φ).obj).obj (op K)) :
     ((toKPresheafFixedPointsHom F φ K).hom x).val =
