@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedProj
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedProj.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Class
 
 /-!
@@ -15,7 +15,7 @@ Let `ζ : c.BranchCoordinates b₀` be Möbius coordinates at the branches of th
 over `b₀` of a chart `c` of genus `0`, and `p = (σ, τ, x)` a parameter of the plumbed curve. This
 file shows that two different points `z` and `z'` of the plumbed domain `ζ.plumbedDomain σ τ` have
 the same image under the map `ζ.plumbedProj p hp` onto the plumbed curve
-(`StableMap/PlumbedProj.lean`) exactly when the plumbing relation `ζ.PlumbingRel σ τ` of
+(`StableMap/PlumbedProj/Basic.lean`) exactly when the plumbing relation `ζ.PlumbingRel σ τ` of
 `StableMap/GluingChart.lean` relates them. This is the identification of points that the field
 `glue_eq_glue_iff` of `CurveChart.Regluing` asks of a regluing.
 

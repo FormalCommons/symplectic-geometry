@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reg
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Incl
 
 /-!
-# Points of one class with the same image are related by the plumbing
+# Points with the same image in the smoothed tree are related by the plumbing
 
 Let `C` be a tree of spheres with matrices `Z e` of Möbius coordinates at the branches `e` of its
 nodes, node positions `σ` and gluing parameters `τ`, and write `Ẑ e = Z e * !![1, σ e; 0, 1]` and
@@ -33,9 +33,9 @@ node and are related by the plumbing at `e`
 for the coordinates `a`, `a'` of the two points at `e` and at its reverse. The plumbed domain
 makes `a 0` and `a' 0` nonzero, hence `a 1` and `a' 1` too, and the ratios `u = a 0 / a 1`,
 `u' = a' 0 / a' 1` have `u * u' = τ e.1` and norms greater than `‖τ e.1‖`, so both have norm less
-than `1`. So at a glued node, for points of the plumbed domains, the plumbing relation is that
-equation (`TreeCurve.regluePlumbingRel_iff_mul_eq`). No condition on the nodes that stay is
-needed.
+than `1`: for points of the plumbed domains, that equation is the plumbing relation at a glued
+node (`TreeCurve.regluePlumbingRel_iff_mul_eq`, in `Smooth/Reglue/Related/Basic.lean`). No
+condition on the nodes that stay is needed.
 
 The same reading identifies the fibres of the map `TreeCurve.smoothingIncl` into the smoothed
 tree on the plumbed domains, when the vectors of the flag points are `Z e *ᵥ ![σ e, 1]`: two
@@ -49,15 +49,12 @@ relation there.
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.regluePlumbingRel_iff_mul_eq`: at a glued node, the
-  plumbing relation of two points of the plumbed domains is the equation
-  `a 0 * a' 0 = τ e.1 * a 1 * a' 1` of their coordinates.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.exists_regluePlumbingRel_of_det_eq_zero`:
   within one class, two different points of the plumbed domains with the same image are related
   by the plumbing at a branch over a glued node.
-* `TreeCurve.NeckDiscs.smoothingIncl_mk_eq_smoothingIncl_mk_iff`: two different points of the
-  plumbed domains have the same image in the smoothed tree exactly when they are related by the
-  plumbing.
+* `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.smoothingIncl_mk_eq_smoothingIncl_mk_iff`:
+  two different points of the plumbed domains have the same image in the smoothed tree exactly
+  when they are related by the plumbing.
 
 ## References
 
@@ -107,46 +104,6 @@ theorem mk_ofHomogeneous_mem_offNecks_iff {v : C.V} {w : Fin 2 → ℂ} (hw₀ :
     rwa [one_mul, hcw, ← branchCoord_def] at this
   simpa only [smul_smul, inv_mul_cancel₀ hc, one_smul] using
     C.smul_mem_regluePlumbedDomain (inv_ne_zero hc) hcw'
-
-/-- **The plumbing relation across a glued node.** Let `e` be a branch over a node with
-`τ e.1 ≠ 0`, and `w`, `w'` points of the plumbed domains of its source and of its target.
-Then `w` and `w'` are related by the plumbing at `e` exactly when their coordinates `a` at `e`
-and `a'` at its reverse satisfy `a 0 * a' 0 = τ e.1 * a 1 * a' 1`: the plumbed domains make
-`a 0` and `a' 0` nonzero, and the affine coordinates `a 0 / a 1` and `a' 0 / a' 1`, of norms
-greater than `‖τ e.1‖` and with product `τ e.1`, both have norm less than `1`. -/
-theorem regluePlumbingRel_iff_mul_eq {e : (serreGraph C.data).E} (hτ : τ e.1 ≠ 0)
-    {w w' : Fin 2 → ℂ} (hw : w ∈ C.regluePlumbedDomain Z σ τ ((serreGraph C.data).src e))
-    (hw' : w' ∈ C.regluePlumbedDomain Z σ τ ((serreGraph C.data).tgt e)) :
-    C.RegluePlumbingRel Z σ τ e w w' ↔
-      C.branchCoord Z σ e w 0 * C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 =
-        τ e.1 * C.branchCoord Z σ e w 1 * C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 := by
-  have hev : (flagPoint C.data e).1 = (serreGraph C.data).src e := (serreGraph_src e).symm
-  have hev' : (flagPoint C.data ((serreGraph C.data).rev e)).1 = (serreGraph C.data).tgt e :=
-    (serreGraph_src _).symm.trans (SerreGraph.src_rev _ e)
-  have hτ' : τ ((serreGraph C.data).rev e).1 ≠ 0 := by rwa [serreGraph_rev_fst]
-  have ha0 := C.ne_zero_of_mem_regluePlumbedDomain hw hev hτ
-  have ha0' := C.ne_zero_of_mem_regluePlumbedDomain hw' hev' hτ'
-  have hu := fun h₁ ↦ C.lt_norm_branchAffineCoord_of_mem_regluePlumbedDomain hw hev hτ h₁
-  have hu' := fun h₁ ↦ C.lt_norm_branchAffineCoord_of_mem_regluePlumbedDomain hw' hev' hτ' h₁
-  rw [serreGraph_rev_fst] at hu'
-  simp only [regluePlumbingRel_iff, branchAffineCoord_def] at hu hu' ⊢
-  -- Write `a`, `a'` for the coordinates of `w`, `w'` at `e` and at its reverse.
-  generalize C.branchCoord Z σ e w = a at *
-  generalize C.branchCoord Z σ ((serreGraph C.data).rev e) w' = a' at *
-  refine ⟨fun ⟨ha1, ha1', _, _, hmul, _⟩ ↦ ?_, fun hrel ↦ ?_⟩
-  · field_simp at hmul
-    linear_combination hmul
-  have hprod : τ e.1 * a 1 * a' 1 ≠ 0 := hrel ▸ mul_ne_zero ha0 ha0'
-  have ha1 : a 1 ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hprod)
-  have ha1' : a' 1 ≠ 0 := right_ne_zero_of_mul hprod
-  have hmul : a 0 / a 1 * (a' 0 / a' 1) = τ e.1 := by
-    field_simp
-    linear_combination hrel
-  have hn : ‖a 0 / a 1‖ * ‖a' 0 / a' 1‖ = ‖τ e.1‖ := by rw [← norm_mul, hmul]
-  have ht0 : 0 < ‖τ e.1‖ := norm_pos_iff.2 hτ
-  have h₀ := hu ha1
-  have h₀' := hu' ha1'
-  refine ⟨ha1, ha1', ?_, ?_, hmul, fun h0 ↦ (hτ h0).elim⟩ <;> nlinarith
 
 /-- **Points of one class with the same image are related by the plumbing.** Let the radii `1`
 fit the coordinates `Z e * !![1, σ e; 0, 1]`, vectors `y` of the special points and the gluing
