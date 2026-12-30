@@ -39,6 +39,10 @@ surviving puncture to the puncture that it names.
   unglued breaks.
 * `SymplecticGeometry.Floer.TrajectoryDomain.strictMonoOn_gluePunctureIndex`: the map is strictly
   monotone on the surviving punctures.
+* `SymplecticGeometry.Floer.TrajectoryDomain.val_gluePunctureIndex_le_glueCylinderIndex_iff` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.glueCylinderIndex_lt_val_gluePunctureIndex_iff`: a
+  cylinder of `D` lies after or before a surviving puncture of `D` exactly when its glued
+  cylinder lies after or before the image of that puncture.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueIncl_eq_puncture_gluePunctureIndex`: the map
   `glueIncl` sends the representatives of a surviving puncture of `D` to its puncture in the glued
   domain.
@@ -194,6 +198,46 @@ theorem gluePunctureIndex_lt_gluePunctureIndex {k k' : Fin (D.length + 2)}
     (hk : PunctureSurvives a k) (hk' : PunctureSurvives a k') (hkk' : k < k') :
     gluePunctureIndex h ha k < gluePunctureIndex h ha k' :=
   strictMonoOn_gluePunctureIndex h ha hk hk' hkk'
+
+/-- **The map of cylinders at a surviving puncture.** If the puncture `j` of `D`, at the start of
+the cylinder `j`, survives the gluing, the cylinder `i` of `D` lies in a glued cylinder at or after
+the one that contains the cylinder `j` exactly when `j ≤ i`. -/
+theorem glueCylinderIndex_le_glueCylinderIndex_iff {j : Fin (D.length + 1)}
+    (hj : PunctureSurvives a j.castSucc) (i : Fin (D.length + 1)) :
+    glueCylinderIndex h ha j ≤ glueCylinderIndex h ha i ↔ j ≤ i := by
+  refine ⟨fun hji ↦ ?_, fun hji ↦ monotone_glueCylinderIndex h ha hji⟩
+  by_contra hij
+  rw [not_le] at hij
+  -- The cylinder `j` follows the break `l = j - 1`, which is not glued.
+  induction j using Fin.cases with
+  | zero => exact Fin.not_lt_zero _ hij
+  | succ l =>
+    rw [← Fin.succ_castSucc, punctureSurvives_castSucc_succ_iff] at hj
+    have hmono := monotone_glueCylinderIndex h ha (Fin.le_castSucc_iff.2 hij)
+    rw [Fin.le_def] at hji hmono
+    rw [val_glueCylinderIndex_succ] at hji
+    simp only [hj, ↓reduceIte] at hji
+    omega
+
+/-- A cylinder of `D` lies in a glued cylinder at or after the puncture that a surviving puncture
+`k` of `D` becomes exactly when it lies at or after `k`. -/
+theorem val_gluePunctureIndex_le_glueCylinderIndex_iff {k : Fin (D.length + 2)}
+    (hk : PunctureSurvives a k) (i : Fin (D.length + 1)) :
+    (gluePunctureIndex h ha k : ℕ) ≤ glueCylinderIndex h ha i ↔ (k : ℕ) ≤ i := by
+  induction k using Fin.lastCases with
+  | last =>
+    rw [gluePunctureIndex_last, Fin.val_last, Fin.val_last]
+    exact iff_of_false (by lia) (by lia)
+  | cast j =>
+    rw [gluePunctureIndex_castSucc, Fin.val_castSucc, Fin.val_castSucc, ← Fin.le_def,
+      ← Fin.le_def, glueCylinderIndex_le_glueCylinderIndex_iff h ha hk]
+
+/-- A cylinder of `D` lies in a glued cylinder before the puncture that a surviving puncture `k`
+of `D` becomes exactly when it lies before `k`. -/
+theorem glueCylinderIndex_lt_val_gluePunctureIndex_iff {k : Fin (D.length + 2)}
+    (hk : PunctureSurvives a k) (i : Fin (D.length + 1)) :
+    (glueCylinderIndex h ha i : ℕ) < gluePunctureIndex h ha k ↔ (i : ℕ) < k := by
+  rw [← not_le, ← not_le, val_gluePunctureIndex_le_glueCylinderIndex_iff h ha hk]
 
 /-! ### The map `glueIncl` at the punctures -/
 
