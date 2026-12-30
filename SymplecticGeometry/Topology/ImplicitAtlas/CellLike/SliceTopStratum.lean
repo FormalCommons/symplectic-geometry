@@ -287,7 +287,12 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
     (𝒜.regLocusSliceFootprint h) ψo ((ContinuousMap.subtypeVal _).comp jI) hg'
     (𝒜.isLocalHomeomorph_regLocusSliceFootprint h) _ _ hpt),
     Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc]
-  done
+  iterate 3 rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (𝕆 I J) (f := ofHom φ')]
+  simp only [← Functor.map_comp_assoc (sheafCompose _ (𝕆 I J))]
+  congr 2
+  simp only [ofHom_comp, NatTrans.naturality_assoc, Functor.comp_map, NatTrans.naturality]
+  exact Sheaf.pullbackCompIsoOfEq_hom_app_chain_comp_eq _ _ _ _ _ _ _ _ _ _ _ _ (by ext; rfl)
+    (by ext; rfl) rfl rfl (by ext; rfl) _ _
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
