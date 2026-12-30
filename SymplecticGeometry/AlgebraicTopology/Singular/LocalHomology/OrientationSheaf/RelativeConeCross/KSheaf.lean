@@ -95,7 +95,7 @@ the half-space of `f ∘L snd` (`ContinuousLinearMap.prodHalfSpaceChartedSpace`)
       (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + ((q + 1 : ℕ) : ℤ)) ⋙
     HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0, by
     have hf' : f ∘L ContinuousLinearMap.snd ℝ F E ≠ 0 :=
-      (ContinuousLinearMap.comp_snd_eq_zero_iff (M₁ := F)).not.2 hf
+      ContinuousLinearMap.comp_snd_ne_zero F hf
     have hFE : finrank ℝ (F × E) = (finrank ℝ F + q) + 1 := by
       rw [Module.finrank_prod, hE, add_assoc]
     let := ContinuousLinearMap.prodHalfSpaceChartedSpace F f M
