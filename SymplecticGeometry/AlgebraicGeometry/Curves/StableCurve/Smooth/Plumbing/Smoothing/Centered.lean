@@ -78,6 +78,12 @@ theorem centeredCoord_def (e : (serreGraph C.data).E) :
     C.centeredCoord e = OnePoint.centeredMatrix (flagPoint C.data e).2 :=
   (rfl)
 
+/-- The centred coordinates depend only on the gluing data, not on the marks. -/
+@[simp]
+theorem centeredCoord_withMarking {L' : Type*} (m : Marking C.data L') :
+    (C.withMarking m).centeredCoord = C.centeredCoord :=
+  (rfl)
+
 /-- The homogeneous coordinates `OnePoint.toHomogeneous` of the position of a special point. -/
 def specialVector (p : C.Flag × Bool ⊕ L) : Fin 2 → ℂ :=
   OnePoint.toHomogeneous (C.marking.specialPoint p).2
