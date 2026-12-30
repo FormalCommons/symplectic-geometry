@@ -349,12 +349,15 @@ theorem singularHomologyδ_modelThomCycle (w : circle.orientation ⊤) :
     rw [modelThomCycle_apply]
     refine (map_add _ _ _).trans ?_
     refine congrArg₂ (· + ·) ((map_neg _ _).trans (congrArg _ ?_)) ?_
-    · rw [TopCat.Homotopy.singularChainComplexFunctorObjMap]
+    · -- Mathlib defines the chain homotopy of a homotopy of spaces as that of its `toSSet`.
+      rw [TopCat.Homotopy.singularChainComplexFunctorObjMap]
       exact (ConcreteCategory.congr_hom (TopPair.Homotopy.singularChainComplexMap_hom
         unitCircleHomotopy.{u} (ModuleCat.of R R) 1 2) a).symm
     · exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
         (TopPair.singularChainComplexπ_pair_naturality pointToZero.{u} (ModuleCat.of R R)) 2) β
-  -- By the homotopy formula, the boundary of the lift is `ι_* a`.
+  -- By the homotopy formula, the boundary of the lift is `ι_* a`. The source of the homotopy,
+  -- `Hom.fst (unitCircleToPoint ≫ pointToZero)`, is the composite of the two maps on ambient
+  -- spaces by definition (`TopPair.Hom.fst_comp`), so `p` and `s` are given explicitly.
   have hd : ((singularChains R).map P.map).f 1
       (((singularChains R).map unitCircleToCompl.{u}).f 1 a) =
       ((singularChains R).obj P.fst).d 2 1 z := by
