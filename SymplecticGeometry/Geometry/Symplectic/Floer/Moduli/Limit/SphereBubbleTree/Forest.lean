@@ -24,13 +24,14 @@ component `a`, the limit of `a` with those of all its descendants into one tree 
 
 The proof is a well-founded induction from the leaves of the forest, since the parent map of the
 domain of a trajectory has no cycles (`TrajectoryDomain.wellFounded_parent`). At a component `a`,
-the children that already have a tree are merged with the limit of `a` by
-`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_embedding_or_forall_const`
-(`AllChildren.lean`), the parts of the merge step that this file uses; a child without a tree is
-left out, as all the spheres of the fixed trees of its descendants are constant. The trees of the
-children are pseudoholomorphic for the structure at the limit point of the simplex of the child,
-which is that of `a`, since a component and each component below it are attached at the same
-point of the same cylinder (`Trajectory.SphereBubbleTreeLimit.b₀_eq_of_isAncestor`).
+the children that already have a tree are merged with the limit of `a` by the merge step
+`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const`
+(`AllChildren.lean`), whose data `Trajectory.SphereBubbleTreeLimit.AllChildrenMerge` this file
+reads by their fields; a child without a tree is left out, as all the spheres of the fixed trees
+of its descendants are constant. The trees of the children are pseudoholomorphic for the structure
+at the limit point of the simplex of the child, which is that of `a`, since a component and each
+component below it are attached at the same point of the same cylinder
+(`Trajectory.SphereBubbleTreeLimit.b₀_eq_of_isAncestor`).
 
 A tree of spheres of every limit `L d`, with its trees at the bubbling points
 (`Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`), is fixed once for the whole forest
@@ -241,7 +242,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
   obtain ⟨δ₀, hδ₀, H⟩ :=
-    exists_pos_forall_exists_strictMono_bubbleLevelTree_embedding_or_forall_const σ
+    exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const σ
       (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
   have hpar {ν : ℕ} {a b : Fin k} (hab : p b = Option.some a) :
@@ -283,29 +284,32 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
   -- descendants of a child without a tree have only constant spheres.
   have hsame := (HasSameSpheres.sumElim_sigma .rfl fun b ↦ (hV b).hasSameSpheres).trans
     (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b _ hPb ↦ not_not.1 hPb)
-  rcases hres with ⟨R, U, D, ιT, ιK, Rd, q, hRU, hUsame, hιT, hD, hK, hRd, hcov⟩ | hsame0
-  · -- One embedding of the levels of each fixed tree into `R`: that of the merge step for `a`,
-    -- that of the tree of the child above it, composed with the embedding of that child's tree,
-    -- for a descendant of a child with a tree, and the empty one otherwise. Each contains the
-    -- levels of `R` that the merge step at `a`, or the claim at that child, gives for it.
-    have hι : ∀ d, ∃ (D' : Set (T d).ι) (ι' : D' ↪ R.ι), (∀ c, U (ι' c) = u d c) ∧
+  rcases hres with hm | hsame0
+  · obtain ⟨m⟩ := hm
+    -- One embedding of the levels of each fixed tree into the merged tree `m.R` of the merge
+    -- step for `a`: that of the merge step for `a`, that of the tree of the child above it,
+    -- composed with the embedding of that child's tree, for a descendant of a child with a
+    -- tree, and the empty one otherwise. Each contains the levels of `m.R` that the merge step at
+    -- `a`, or the claim at that child, gives for it.
+    have hι : ∀ d, ∃ (D' : Set (T d).ι) (ι' : D' ↪ m.R.ι), (∀ c, m.U (ι' c) = u d c) ∧
         (IsAncestor p a d → (∀ c ∉ D', c = (T d).root ∧ ∀ z z', (L d).w₀ z = (L d).w₀ z') ∨
           ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
-        (d = a → ∀ c, ∃ c', ι' c' = ιT c) ∧
+        (d = a → ∀ c, ∃ c', ι' c' = m.ιT c) ∧
         ∀ b (hb : p b = Option.some a ∧ P b), IsAncestor p b d →
-          ∀ c, ∃ c', ι' c' = ιK ⟨b, hb⟩ (ιV ⟨b, hb⟩ d c) := by
+          ∀ c, ∃ c', ι' c' = m.ιK ⟨b, hb⟩ (ιV ⟨b, hb⟩ d c) := by
       intro d
       by_cases hda : d = a
       · subst hda
-        exact ⟨D, ιT, hιT, fun _ ↦ .inl hD, fun _ c ↦ ⟨c, rfl⟩,
+        exact ⟨m.D, m.ιT, m.U_ιT, fun _ ↦ .inl m.of_notMem_D, fun _ c ↦ ⟨c, rfl⟩,
           fun b hb hbd ↦ (not_isAncestor_of_parent_eq_some hwf hb.1 hbd).elim⟩
       by_cases hb : ∃ b : {b // p b = Option.some a ∧ P b}, IsAncestor p b.val d
       · -- A descendant of a child with a tree: compose with the embedding of that child's tree.
         obtain ⟨b, hbd⟩ := hb
-        refine ⟨DV b d, (ιV b d).trans (ιK b), fun c ↦ ?_,
+        refine ⟨DV b d, (ιV b d).trans (m.ιK b), fun c ↦ ?_,
           fun _ ↦ (hV b).root_or_forall_const d hbd, fun h ↦ (hda h).elim,
           fun b' hb' hb'd c ↦ ?_⟩
-        · rw [Embedding.trans_apply, (hK b).sphere_eq, (hV b).sphere_eq d hbd]
+        · rw [Embedding.trans_apply, (m.isFullSubtreeEmbedding_ιK b).sphere_eq,
+            (hV b).sphere_eq d hbd]
         · obtain rfl : b' = b.val := eq_of_isAncestor_of_parent_eq_some hwf hb'.1 b.property.1
             hb'd hbd
           exact ⟨c, rfl⟩
@@ -317,9 +321,9 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
         · exact (hda rfl).elim
         exact not_not.1 (fun hP ↦ hb ⟨⟨b', hb', hP⟩, hb'd⟩) d hb'd
     choose D' ι' hι'U hι'D hι'T hι'K using hι
-    refine .inl ⟨R, U, D', ι', ⟨hRU, hUsame.trans hsame, fun d _ ↦ hι'U d, hι'D⟩,
-      fun X ↦ ?_⟩
-    rcases hcov X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
+    refine .inl ⟨m.R, m.U, D', ι', ⟨m.isStablePseudoholomorphic, m.hasSameSpheres.trans hsame,
+      fun d _ ↦ hι'U d, hι'D⟩, fun X ↦ ?_⟩
+    rcases m.levels X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
     · -- A level of the fixed tree of `a`.
       obtain ⟨c', hc'⟩ := hι'T a rfl c
       exact .inl ⟨a, .rfl, c', hc'⟩
@@ -329,12 +333,14 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       · obtain ⟨c', hc'⟩ := hι'K d b ⟨hb, hPb⟩ hbd c
         exact .inl ⟨d, hab.trans hbd, c', hc'⟩
       · exact .inr (((hj.comp_strictMono hφ).map_isLevelMap
-          (hK ⟨b, hb, hPb⟩).toIsLevelMap).mono id fun _ _ h ↦ ⟨hab.trans h.1, h.2⟩)
+          (m.isFullSubtreeEmbedding_ιK ⟨b, hb, hPb⟩).toIsLevelMap).mono id
+          fun _ _ h ↦ ⟨hab.trans h.1, h.2⟩)
     · -- A constant level of a tree of rescaled differences at `a`.
       refine .inr (hX.mono (fun s ↦ ⟨a, s⟩) fun s z hz ↦ ⟨.rfl, ?_⟩)
       rcases s with _ | c
       · exact hz.imp id fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩
-      · exact ⟨Rd, q, hRd, hz.imp (fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩) id⟩
+      · exact ⟨m.rd, m.p, m.isLevelReadings,
+          hz.imp (fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩) id⟩
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
       hU.hasSphereSum_sigma_subtype⟩
