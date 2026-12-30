@@ -59,27 +59,26 @@ variable {s t : Type} {T : BubbleLevelTree w₀} {u : T.ι → OnePoint ℂ → 
 
 /-- **Where the levels of the spliced tree come from.** For a hang-and-splice datum `C` and trees
 `N a` put into its necks (`IsSplice`), the account (`LevelSources`) of the levels of
-`C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N` along `C.φ`: every level of `T`, sent to the image of
-its image in `C.R`; the trees `S b` and `N a`, by their embeddings in the spliced tree; the trees
-`C.P k` of rescaled differences at the levels `k.1`; and the neck trees above the levels
-`C.ιT (n a)`, at the parents `m a` of the levels `n a`. The points of a tree at a level `c` of `T`
-are points `y b` with `l b = c`, points `z a` with `m a = c`, and centres `p c'` of children `c'`
-of `c`. The hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
+`C.splicedTree N` along `C.φ`: every level of `T`, sent to the image of its image in `C.R`; the
+trees `S b` and `N a`, by their embeddings in the spliced tree; the trees `C.P k` of rescaled
+differences at the levels `k.1`; and the neck trees above the levels `C.ιT (n a)`, at the parents
+`m a` of the levels `n a`. The points of a tree at a level `c` of `T` are points `y b` with
+`l b = c`, points `z a` with `m a = c`, and centres `p c'` of children `c'` of `c`. The
+hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
 @[expose] noncomputable def IsSplice.levelSources {C : T.HangAndSplice u l y q S V n p z}
     {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁} {W : ∀ a, (N a).ι → OnePoint ℂ → M}
     (K : C.IsSplice N W)
     (hdisj : ∀ k x a, C.ιP k x ≠ C.ιT a) {m : t → T.ι}
     (hm : ∀ a, T.parent (n a) = some (m a)) :
-    (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).LevelSources
-      (replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W)
+    (C.splicedTree N).LevelSources (C.splicedSphere W)
       T u (wS := Sum.elim (fun _ ↦ 0) fun _ ↦ w₁) (fun | .inl b => S b | .inr a => N a)
       (fun
-        | .inl b => (C.ιS b).trans (C.R.spliceAllNeckTreesInlEmbedding (C.ιT ∘ n) C.hleaf N)
-        | .inr a => C.R.spliceAllNeckTreesInrEmbedding (C.ιT ∘ n) C.hleaf N a) C.φ
+        | .inl b => (C.ιS b).trans (C.splicedInlEmbedding N)
+        | .inr a => C.splicedInrEmbedding N a) C.φ
       (fun c ↦ {x | (∃ b, l b = c ∧ x = y b) ∨ (∃ a, m a = c ∧ x = z a) ∨
         ∃ c', T.parent c' = some c ∧ x = p c'}) where
   D := univ
-  ιT := ⟨fun c ↦ C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT c.val),
+  ιT := ⟨fun c ↦ C.splicedInl N (C.ιT c.val),
     fun c c' h ↦ Subtype.ext (C.ιT.injective (spliceAllNeckTreesInl_injective _ _ _ _ h))⟩
   sphere_ιT c := K.sphere_inl_ιT c.val
   κP := {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}} ⊕ t
@@ -108,8 +107,8 @@ of `c`. The hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
       convert C.isRescalingTree_neckLeaves a using 1
       exact C.isHangEmbedding.inl.w_eq (n a)
   ιP := fun
-    | .inl k => fun x ↦ C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιP k x)
-    | .inr a => fun x ↦ C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N ⟨C.ιT (n a), a, rfl⟩
+    | .inl k => fun x ↦ C.splicedInl N (C.ιP k x)
+    | .inr a => fun x ↦ C.splicedNeck N ⟨C.ιT (n a), a, rfl⟩
         x.val (C.range_neckLeaves a ▸ x.property)
   m := Sum.elim (fun k ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) fun a ↦ u (n a) ∞
   isConstLevelsMap := fun
@@ -245,20 +244,19 @@ theorem IsSplice.levelSources_D : (K.levelSources hdisj hm).D = univ := rfl
   rfl
 
 @[simp] theorem IsSplice.levelSources_ιP_inl (k) (x) :
-    (K.levelSources hdisj hm).ιP (.inl k) x =
-      C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιP k x) :=
+    (K.levelSources hdisj hm).ιP (.inl k) x = C.splicedInl N (C.ιP k x) :=
   rfl
 
 @[simp] theorem IsSplice.levelSources_ιP_inr (a : t) (x) :
     (K.levelSources hdisj hm).ιP (.inr a) x =
-      C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N ⟨C.ιT (n a), a, rfl⟩ x.val
+      C.splicedNeck N ⟨C.ιT (n a), a, rfl⟩ x.val
         (C.range_neckLeaves a ▸ x.property) :=
   rfl
 
 /-- The account of the levels of the spliced tree sends a level of `T` to the image of its image
 in `C.R`. -/
 @[simp] theorem IsSplice.levelSources_ιT (c : (K.levelSources hdisj hm).D) :
-    (K.levelSources hdisj hm).ιT c = C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT c) :=
+    (K.levelSources hdisj hm).ιT c = C.splicedInl N (C.ιT c) :=
   rfl
 
 end levelSources

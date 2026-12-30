@@ -140,8 +140,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
         (∀ b, R.IsFullSubtreeEmbedding U (S b) (V b) (ιS b)) ∧
         (∀ a, R.IsFullSubtreeEmbedding U (N a) (W a) (ιN a)) ∧
         (∀ k, (P k).IsRescalingTree (fun (b : {b // l b = k.val.1 ∧ q b = k.val.2}) ν ↦ y b ν)
-            k.val.2 φ (eP k) (cP k) (εP k) ∧
-          ∀ x, U (ιP k x) = fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) ∧
+            k.val.2 φ (eP k) (cP k) (εP k)) ∧
         (∀ a, wn a = T.w (n a)) ∧
         (∀ a, (Rn a).IsRescalingTree (fun x ν ↦ x.elim (p (n a) ν) (z ·.val ν)) (T.w (n a)) φ
             (en a) (cn a) (εn a) ∧
@@ -162,21 +161,16 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
   have K := hC N (fun a ↦ (hN a).isAttached) fun a ↦ (hN a).apply_root_infty
   have hH := C.isHangEmbedding
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `C.R`.
-  have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne hnr C.hleaf N
+  have hroot := C.splicedTree_root hnr N
   -- Every level of the new tree but its root is stable.
-  have hstab' : ∀ X, X ≠ (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).root →
-      (∀ z z',
-        replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
-            X z =
-          replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
-            X z') →
-      2 ≤ Nat.card {k // (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).parent k = Option.some X} :=
+  have hstab' : ∀ X, X ≠ (C.splicedTree N).root →
+      (∀ z z', C.splicedSphere W X z = C.splicedSphere W X z') →
+      2 ≤ Nat.card {k // (C.splicedTree N).parent k = Option.some X} :=
     fun X hX ↦ K.two_le_natCard hVS (fun a ↦ (hN a).isStable) X fun c hc ↦
       hstab c fun h ↦ hX (by rw [hroot, ← hc, h])
   -- Only the image of the root of `T` is the root of the new tree.
   have hinl (r : C.R.ι) (hr : r ≠ C.ιT T.root) :
-      C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N r ≠
-        (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).root :=
+      C.splicedInl N r ≠ (C.splicedTree N).root :=
     spliceAllNeckTreesInl_ne_root (hH.root_eq ▸ hr)
   -- Where each level of the new tree comes from, with the neck trees at the parents of the `n a`.
   choose m hm using fun a ↦ Option.ne_none_iff_exists'.1 fun h ↦
@@ -205,7 +199,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     fun a ↦ C.Rn ⟨C.ιT (n a), a, rfl⟩, C.neckLeaves, fun a ↦ C.cn ⟨C.ιT (n a), a, rfl⟩,
     fun a ↦ C.εn ⟨C.ιT (n a), a, rfl⟩, fun a ↦ C'.ιP (.inr a), fun a ha ↦ ?_,
     fun hc hle hlr hD ↦ ?_, C'.sphere_ιT, hS', hN',
-    fun k ↦ ⟨C.isRescalingTree_P k, (C'.isConstLevelsMap (.inl k)).sphere_eq⟩,
+    C.isRescalingTree_P,
     fun a ↦ hH.inl.w_eq (n a),
     fun a ↦ ⟨C.isRescalingTree_neckLeaves a, (C'.isConstLevelsMap (.inr a)).sphere_eq⟩,
     fun X ↦ ?_, fun k ↦ C'.isConstLevelsMap (.inl k), fun k ↦ C'.w_eq (.inl k),
@@ -227,8 +221,8 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     have h2 := hA'.1 (by rw [hroot]; exact hD') fun z z' ↦ by
       rw [hroot, K.sphere_inl_ιT]; exact hc z z'
     rw [hroot] at h2
-    have : Nat.card {x // (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).parent x =
-        some (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT T.root))} ≤ 1 :=
+    have : Nat.card {x // (C.splicedTree N).parent x =
+        some (C.splicedInl N (C.ιT T.root))} ≤ 1 :=
       ((natCard_spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_le _).trans
         (hH.natCard_parent_eq_some_eq fun ⟨b, hb⟩ ↦ hlr b hb).le).trans hle
     omega
