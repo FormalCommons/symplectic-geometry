@@ -45,6 +45,9 @@ its naturality and the isomorphism with their source written as the homology of
   `TopPair.singularHomologyπ_comp_singularHomologyIsoOfIsEmpty_inv` and
   `TopPair.singularHomologyIsoOfIsEmpty_inv_comp_singularHomologyπ`. Unlike those, they and
   their `_assoc` forms are `@[simp]`.
+* `SymplecticGeometry.circleBorel.singularChainsHomologyIsoOfIsEmpty_inv_naturality`: the inverse
+  of the isomorphism commutes with the maps induced by a morphism of circle pairs with empty
+  subspaces.
 
 ## References
 
@@ -138,5 +141,21 @@ lemma singularChainsHomologyIsoOfIsEmpty_inv_comp_singularChainsHomologyπ
     [IsEmpty (forget.obj P).snd] (n : ℕ) :
     (singularChainsHomologyIsoOfIsEmpty k P n).inv ≫ singularChainsHomologyπ k P n = 𝟙 _ := by
   rw [← singularChainsHomologyIsoOfIsEmpty_hom, Iso.inv_hom_id]
+
+variable {P} in
+/-- The inverse of `circleBorel.singularChainsHomologyIsoOfIsEmpty` is natural: for a morphism of
+circle pairs `f : P ⟶ Q` with empty subspaces, it commutes with the map on relative homology of
+the map of Borel pairs `circleBorel.base.map f` and the map on the homology of singular chains of
+the map of Borel constructions `circleBorel.baseSpaceMap f`. -/
+@[reassoc]
+lemma singularChainsHomologyIsoOfIsEmpty_inv_naturality {Q : CirclePair.{u}}
+    [IsEmpty (forget.obj P).snd] [IsEmpty (forget.obj Q).snd] (f : P ⟶ Q) (n : ℕ) :
+    TopPair.singularHomologyMap (base.map f) (ModuleCat.of k k) n ≫
+        (singularChainsHomologyIsoOfIsEmpty k Q n).inv =
+      (singularChainsHomologyIsoOfIsEmpty k P n).inv ≫
+        HomologicalComplex.homologyMap ((singularChains k).map (baseSpaceMap f)) n := by
+  rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq,
+    singularChainsHomologyIsoOfIsEmpty_hom, singularChainsHomologyIsoOfIsEmpty_hom,
+    singularChainsHomologyπ_naturality]
 
 end SymplecticGeometry.circleBorel

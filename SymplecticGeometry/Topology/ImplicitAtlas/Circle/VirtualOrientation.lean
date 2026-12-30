@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.RegZeroSet.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.VirtualOrientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFamily
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
+import SymplecticGeometry.Topology.Sheaves.Pullback.GermFamily
 
 /-!
 # The circle acting on the virtual orientation sheaf
@@ -64,6 +65,17 @@ stalk; the circle is commutative, so the order of the factors does not matter.
   `germ_orientationStalkAction_hom`.
 * `SymplecticGeometry.CircleEquivariantAtlas.orientationStalkActionHom`: the action of the
   stabilizer of `p` on the stalk at `p`, as a group hom to its automorphisms.
+* `SymplecticGeometry.CircleEquivariantAtlas.eventually_germ_orientationSheafAction_eq`: the germ
+  at `p` of the image of a section of `𝔬_X` under `orientationSheafAction` at `z`, the right side
+  of `germ_orientationStalkAction_hom`, does not change for `z` near `z₀`. Read at a point `x` of
+  a regular zero set `Z_I` over `p`, through `TopCat.Sheaf.stalkPullbackIso` and the chart
+  isomorphism at `I`, the action of `z` is the twisted comparison of `toThickeningMap z`
+  (`stalkFunctor_map_virtualOrientationSheafChartIso_germ_orientationSheafAction`, from
+  `pullback_mapIso_orientationSheafAction_trans_virtualOrientationSheafChartIso` and
+  `TopCat.Sheaf.germ_pullbackCompIsoOfComm_inv_app_comp_pullback_map_of_germ_eq`), whose germs
+  are locally constant in `z` by the result above. For a section over all of `X`, the circle
+  being connected, this germ is the same for all `z`
+  (`germ_orientationSheafAction_app_top_eq`).
 
 The file follows `SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationUnion`, which
 does the same for the maps of thickenings of the summands of a union of atlases.
@@ -401,6 +413,163 @@ theorem orientationStalkActionHom_apply_asIso (h : 𝒜.IsLocallyOrientable) (p 
     (𝒮.orientationStalkActionHom k h p z).asIso =
       𝒮.orientationStalkAction k h (MulAction.mem_stabilizer_iff.1 z.prop) :=
   (rfl)
+
+open TopologicalSpace in
+/-- **The action on the germs of `𝔬_X`, read on a chart.** For a locally orientable `𝒜`, an
+open set `V` of `X`, a section `s` of `𝔬_X` over `V`, `z : Circle`, `I` and a point `x` of
+`Z_I` whose image under the action of `z` on `Z_I` lies over `V`, map the germ at
+`ψ_I x` of the image of `s` under the unit of the adjunction between pullback and pushforward
+along `z • ·`, followed by `orientationSheafAction` at `z`, to the stalk at `x` of the twisted
+orientation sheaf of `Z_I`, through `TopCat.Sheaf.stalkPullbackIso` and the chart isomorphism
+at `I`. The result is the germ at `x` of the image, under the comparison
+`regZeroSetTwistedOrientationIso` of `toThickeningMap z`, of the pullback along the action of
+`z` on `Z_I` of the section of the twisted sheaf that the chart gives for `s`. -/
+theorem stalkFunctor_map_virtualOrientationSheafChartIso_germ_orientationSheafAction
+    (h : 𝒜.IsLocallyOrientable) (V : Opens X)
+    (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (Opposite.op V))) (z : Circle)
+    (I : Finset A) (x : 𝒜.regZeroSet I)
+    (hxz : x ∈ (Opens.map (ofHom ((𝒮.toThickeningMap z).regZeroSetMap I))).obj
+      ((Opens.map (𝒜.regZeroSetToBase I)).obj V)) :
+    (Presheaf.stalkFunctor _ x).map (𝒜.virtualOrientationSheafChartIso k h I).hom.hom
+        ((Sheaf.stalkPullbackIso _ (𝒜.regZeroSetToBase I) (𝒜.virtualOrientationSheaf k) x).hom
+          ((𝒜.virtualOrientationSheaf k).presheaf.germ _ _
+            (Opens.mem_map.2 (show z • 𝒜.regZeroSetToBase I x ∈ V from
+              (show _ = z • 𝒜.regZeroSetToBase I x from
+                (𝒮.toThickeningMap z).regZeroSetToBase_regZeroSetMap I x) ▸ hxz))
+            ((𝒮.orientationSheafAction k h z).hom.hom.app _
+              ((Sheaf.pullbackPushforwardUnit
+                (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)
+                (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) s)))) =
+      (𝒜.regZeroSetTwistedOrientationSheaf k I).presheaf.germ _ x hxz
+        (((𝒮.toThickeningMap z).regZeroSetTwistedOrientationIso k
+            (𝒮.isLocalHomeomorph_toThickeningMap_thickeningMap z I)).hom.hom.app _
+          ((Sheaf.pullbackPushforwardUnit (ofHom ((𝒮.toThickeningMap z).regZeroSetMap I))
+            (𝒜.regZeroSetTwistedOrientationSheaf k I)).app _
+            ((𝒜.virtualOrientationSheafChartIso k h I).hom.hom.app _
+              ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I)
+                (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) s)))) := by
+  -- the square of the action of `z` on the chart at `I`, in the direction that
+  -- `germ_pullbackCompIsoOfComm_inv_app_comp_pullback_map_of_germ_eq` takes
+  have w := ((𝒮.toThickeningMap z).ofHom_regZeroSetMap_comp_regZeroSetToBase I).symm
+  -- the action of `z` read on the chart at `I`, in the same form
+  have hid :
+      (Sheaf.pullbackCompIsoOfComm _ w).inv.app (𝒜.virtualOrientationSheaf k) ≫
+          (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).map
+            (𝒮.orientationSheafAction k h z).hom ≫
+          (𝒜.virtualOrientationSheafChartIso k h I).hom =
+        (Sheaf.pullback _ (ofHom ((𝒮.toThickeningMap z).regZeroSetMap I))).map
+            (𝒜.virtualOrientationSheafChartIso k h I).hom ≫
+          ((𝒮.toThickeningMap z).regZeroSetTwistedOrientationIso k
+            (𝒮.isLocalHomeomorph_toThickeningMap_thickeningMap z I)).hom := by
+    have e := congrArg Iso.hom
+      (𝒮.pullback_mapIso_orientationSheafAction_trans_virtualOrientationSheafChartIso k h z I)
+    simp only [Iso.trans_hom, Functor.mapIso_hom, Sheaf.pullbackCompIsoOfComm_symm_app] at e
+    rw [e, Iso.app_hom, Iso.inv_hom_id_app_assoc]
+  have e := Sheaf.germ_pullbackCompIsoOfComm_inv_app_comp_pullback_map_of_germ_eq w
+    (𝒮.orientationSheafAction k h z).hom hxz
+    ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I)
+      (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) s)
+    hxz s (Sheaf.germ_stalkPullbackIso_hom_apply _ _ _ _ _ _).symm
+  rw [← e, Presheaf.stalkFunctor_map_germ_apply]
+  have hs : (((Sheaf.pullbackCompIsoOfComm _ w).inv.app (𝒜.virtualOrientationSheaf k) ≫
+        (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).map
+          (𝒮.orientationSheafAction k h z).hom) ≫
+        (𝒜.virtualOrientationSheafChartIso k h I).hom).hom.app _
+      ((Sheaf.pullbackPushforwardUnit (ofHom ((𝒮.toThickeningMap z).regZeroSetMap I))
+          ((Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj (𝒜.virtualOrientationSheaf k))).app
+          (Opposite.op ((Opens.map (𝒜.regZeroSetToBase I)).obj V))
+        ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I)
+          (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) s)) =
+      ((𝒮.toThickeningMap z).regZeroSetTwistedOrientationIso k
+            (𝒮.isLocalHomeomorph_toThickeningMap_thickeningMap z I)).hom.hom.app _
+          ((Sheaf.pullbackPushforwardUnit (ofHom ((𝒮.toThickeningMap z).regZeroSetMap I))
+            (𝒜.regZeroSetTwistedOrientationSheaf k I)).app _
+            ((𝒜.virtualOrientationSheafChartIso k h I).hom.hom.app _
+              ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I)
+                (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) s))) := by
+    rw [Category.assoc, hid, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+      ConcreteCategory.comp_apply]
+    congr 1
+    exact (ConcreteCategory.congr_hom (Sheaf.pullbackPushforwardUnit_naturality_app _
+      (𝒜.virtualOrientationSheafChartIso k h I).hom _) _).symm
+  refine Eq.trans ?_
+    (congrArg ((𝒜.regZeroSetTwistedOrientationSheaf k I).presheaf.germ _ x hxz) hs)
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ConcreteCategory.comp_apply]
+  -- the two sides differ only in how the presheaf of the twisted sheaf is written, as
+  -- `Sheaf.obj` or as `TopCat.Sheaf.presheaf`, and in the open set, written with `Opposite.op`
+  -- of `Opposite.unop`
+  rfl
+
+open TopologicalSpace Topology in
+/-- **The germs of the action on `𝔬_X` are locally constant in `z`.** For a locally orientable
+`𝒜`, let `V` be an open set of `X`, `s` a section of `𝔬_X` over `V`, `p` a point of `X` and
+`z₀ : Circle` with `z₀ • p ∈ V`. Then for `z` near `z₀` we have `z • p ∈ V`, and the germ at `p`
+of the image of `s` under the unit of the adjunction between pullback and pushforward along
+`z • ·`, followed by `orientationSheafAction` at `z`, is the one at `z₀`. This image is the
+right side of `germ_orientationStalkAction_hom`. -/
+theorem eventually_germ_orientationSheafAction_eq (h : 𝒜.IsLocallyOrientable) (V : Opens X)
+    (p : X) (z₀ : Circle) (hp : z₀ • p ∈ V)
+    (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (Opposite.op V))) :
+    ∀ᶠ z in 𝓝 z₀, ∃ hz : z • p ∈ V,
+      (𝒜.virtualOrientationSheaf k).presheaf.germ _ p (Opens.mem_map.2 hz)
+          ((𝒮.orientationSheafAction k h z).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)
+              (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) s)) =
+        (𝒜.virtualOrientationSheaf k).presheaf.germ _ p (Opens.mem_map.2 hp)
+          ((𝒮.orientationSheafAction k h z₀).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit
+              (ofHom (Homeomorph.smul z₀ : X ≃ₜ X).toContinuousMap)
+              (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) s)) := by
+  -- read everything at a point `x` of a regular zero set `Z_I` over `p`
+  obtain ⟨I, x, rfl⟩ := 𝒜.exists_regZeroSetToBase_eq p
+  have hx0 : x ∈ (Opens.map (ofHom ((𝒮.toThickeningMap z₀).regZeroSetMap I))).obj
+      ((Opens.map (𝒜.regZeroSetToBase I)).obj V) :=
+    Opens.mem_map.2 (Opens.mem_map.2
+      (((𝒮.toThickeningMap z₀).regZeroSetToBase_regZeroSetMap I x :
+        _ = z₀ • 𝒜.regZeroSetToBase I x) ▸ hp))
+  -- `stalkPullbackIso` and the chart are isomorphisms, so it suffices to compare the images
+  have hinj : Function.Injective fun g ↦
+      (Presheaf.stalkFunctor _ x).map (𝒜.virtualOrientationSheafChartIso k h I).hom.hom
+        ((Sheaf.stalkPullbackIso _ (𝒜.regZeroSetToBase I) (𝒜.virtualOrientationSheaf k)
+          x).hom g) :=
+    (ConcreteCategory.injective_of_mono_of_preservesPullback _).comp
+      (ConcreteCategory.injective_of_mono_of_preservesPullback _)
+  filter_upwards [𝒮.eventually_germ_regZeroSetTwistedOrientationIso_toThickeningMap_eq k I _ x
+    z₀ hx0 ((𝒜.virtualOrientationSheafChartIso k h I).hom.hom.app _
+      ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I)
+        (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) s))] with z ⟨hxz, hz⟩
+  refine ⟨(show _ = z • 𝒜.regZeroSetToBase I x from
+    (𝒮.toThickeningMap z).regZeroSetToBase_regZeroSetMap I x) ▸ hxz, hinj
+    ((𝒮.stalkFunctor_map_virtualOrientationSheafChartIso_germ_orientationSheafAction k h V s
+        z I x hxz).trans
+      (hz.trans (𝒮.stalkFunctor_map_virtualOrientationSheafChartIso_germ_orientationSheafAction
+        k h V s z₀ I x hx0).symm))⟩
+
+open TopologicalSpace in
+/-- **The action of the circle on the germs of a global section of `𝔬_X`.** For a locally
+orientable `𝒜`, a section `s` of `𝔬_X` over all of `X` and a point `p`, the germ at `p` of the
+image of `s` under the unit of the adjunction between pullback and pushforward along `z • ·`,
+followed by `orientationSheafAction` at `z`, is the same for all `z : Circle`: it is locally
+constant in `z` (`eventually_germ_orientationSheafAction_eq`), and the circle is connected. -/
+theorem germ_orientationSheafAction_app_top_eq (h : 𝒜.IsLocallyOrientable)
+    (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (Opposite.op ⊤))) (p : X)
+    (z z' : Circle) :
+    (𝒜.virtualOrientationSheaf k).presheaf.germ _ p (Opens.mem_map.2 (Opens.mem_top _))
+        ((𝒮.orientationSheafAction k h z).hom.hom.app _
+          ((Sheaf.pullbackPushforwardUnit (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)
+            (𝒜.virtualOrientationSheaf k)).app (Opposite.op ⊤) s)) =
+      (𝒜.virtualOrientationSheaf k).presheaf.germ _ p (Opens.mem_map.2 (Opens.mem_top _))
+        ((𝒮.orientationSheafAction k h z').hom.hom.app _
+          ((Sheaf.pullbackPushforwardUnit (ofHom (Homeomorph.smul z' : X ≃ₜ X).toContinuousMap)
+            (𝒜.virtualOrientationSheaf k)).app (Opposite.op ⊤) s)) := by
+  refine ((IsLocallyConstant.iff_eventually_eq fun z ↦
+    (𝒜.virtualOrientationSheaf k).presheaf.germ _ p (Opens.mem_map.2 (Opens.mem_top _))
+      ((𝒮.orientationSheafAction k h z).hom.hom.app _
+        ((Sheaf.pullbackPushforwardUnit (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)
+          (𝒜.virtualOrientationSheaf k)).app (Opposite.op ⊤) s))).2
+    fun z₀ ↦ ?_).apply_eq_of_preconnectedSpace z z'
+  filter_upwards [𝒮.eventually_germ_orientationSheafAction_eq k h ⊤ p z₀ (Opens.mem_top _) s]
+    with z ⟨_, hgerm⟩ using hgerm
 
 end SymplecticGeometry.CircleEquivariantAtlas
 

@@ -1128,7 +1128,6 @@ theorem stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality
   -- term steps: the composite of the transport along `φ` and `orientationSheafStalkIso` that the
   -- rewrite above produced is well typed only up to unfolding `restrictModelWithCornersBoundary`,
   -- so `rw` and `simp` cannot rewrite around it
-  refine (whisker_eq _ (Category.assoc _ _ _)).trans ?_
   refine (key _ (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm _ _ hy' _ rfl
     ((congrArg (h.orientationSheaf k).presheaf.stalk (congrArg φ hy')).trans
       (congrArg (fun F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y) ↦ F.presheaf.stalk (φ y))

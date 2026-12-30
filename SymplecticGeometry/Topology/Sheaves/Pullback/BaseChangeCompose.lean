@@ -310,13 +310,7 @@ theorem pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIs
     ((pullbackPushforwardBaseChangeIsoOfIso A Ψ Φ' hb).inv.app F)
   -- `erw`: the goal writes `Φ'_* jV'^* F` as `(jV'^* ⋙ Φ'_*).obj F`
   erw [← hN]
-  have hP : (pushforwardSheafComposeIso G Φ.hom ((pullback A jW').obj F)).inv ≫
-      (sheafCompose _ G).map ((pushforward A Φ.hom).map ((pullbackCompIsoOfEq A e').inv.app F)) =
-      (pushforward B Φ.hom).map ((sheafCompose _ G).map ((pullbackCompIsoOfEq A e').inv.app F)) ≫
-        (pushforwardSheafComposeIso G Φ.hom _).inv := by
-    rw [Iso.inv_comp_eq, ← Category.assoc, ← pushforwardSheafComposeIso_hom_naturality,
-      Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  rw [reassoc_of% hP]
+  rw [pushforwardSheafComposeIso_inv_naturality_assoc]
   erw [reassoc_of% hS']
   -- the two sides differ only in objects written through composite functors
   rfl
