@@ -34,7 +34,7 @@ center `(0, 0, point ∘ inr)`:
   (`OnePoint.chartHomogeneous`, `OnePoint.eventually_eq_mk_ofHomogeneous_chartHomogeneous`),
   which depend continuously on the point, and in which the thick
   domain of the chart is that of `Smooth/Reglue/`
-  (`StableCurve.mk_ofHomogeneous_mem_thickDomain_iff`).
+  (`StableCurve.mem_thickDomain_iff_mem_reglueThickDomain`).
 
 Each statement holds on a neighbourhood of the center, so on any open set `U` inside that
 neighbourhood it gives the fields `continuousOn_base`, `contMDiffOn_base` and `continuousOn_glue`
@@ -166,7 +166,8 @@ theorem eventually_forall_continuousWithinAt_genusZeroReglueGlue :
   have h1 : q.2 ∈ ζ.thickDomain q.1.1 q.1.2.1 := hq'.1
   rw [hq'.2] at h1
   simp only [Set.mem_preimage, Set.mem_ofPred_eq, Ψ, genusZeroReglueParam_def]
-  exact (mk_ofHomogeneous_mem_thickDomain_iff ζ _ _ v (OnePoint.chartHomogeneous_ne_zero a _)).1 h1
+  exact (mem_thickDomain_iff_mem_reglueThickDomain ζ _ _ (OnePoint.chartHomogeneous_ne_zero a _)
+    rfl).1 h1
 
 end StableCurve
 
