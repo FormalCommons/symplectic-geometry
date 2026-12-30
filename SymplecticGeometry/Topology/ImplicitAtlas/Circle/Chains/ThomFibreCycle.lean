@@ -248,7 +248,6 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
   have hr (x) : ((thomComparison K).app P).f (-1) ((inr K P).f (-1) x) =
       (thomComparisonInr K P).f (-1) x := by
     rw [← ModuleCat.comp_apply, ← comp_f, inr_thomComparison_app]
-  -- The cap map through the Thom pair.
   -- The augmentation of the image of a relative `2`-chain `z` of the Thom pair is `τ z`.
   have key (z) := (baseChainsAugmentation_extendXIso_inv_extendMap_f (R := K) (P := P) 2 (by simp)
     rfl _).trans (ConcreteCategory.congr_hom
