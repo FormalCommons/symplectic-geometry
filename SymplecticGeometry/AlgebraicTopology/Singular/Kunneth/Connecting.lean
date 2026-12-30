@@ -478,8 +478,7 @@ theorem singularHomologyCrossRelPair_comp_singularHomologyδOfSubset {q' n' : �
   -- of the pair `TopPair.ofSubset P` in the goal, which agree only up to unfolding.
   exact (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
       (hcross.symm.trans (Category.assoc _ _ _)))).trans
-    ((Category.assoc _ _ _).symm.trans
-      (congrArg (· ≫ _) (MonoidalCategory.whiskerLeft_comp _ _ _).symm))
+    (MonoidalCategory.whiskerLeft_comp_assoc _ _ _ _).symm
 
 end Triple
 

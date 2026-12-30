@@ -32,6 +32,7 @@ that is the subspace of the pair `TopPair.ofSubset {0}ᶜ`, and because its defi
 ## Main results
 
 * `Circle.coe_radialProjection_apply`: `radialProjection z = |z|⁻¹ • z`.
+* `Circle.radialProjection_coe`: `radialProjection` fixes the points of the unit circle.
 * `Circle.radialProjection_eq_directionFrom_comp`: `radialProjection` is
   `Complex.directionFrom 0 univ` restricted to `{0}ᶜ`.
 * `Circle.coe_radialProjectionAt_apply`: `radialProjectionAt φ p y = |φ (y - p)|⁻¹ • φ (y - p)`.
@@ -71,6 +72,11 @@ theorem radialProjection_def :
 theorem coe_radialProjection_apply (z : ({0}ᶜ : Set ℂ)) :
     (radialProjection z : ℂ) = ‖(z : ℂ)‖⁻¹ • (z : ℂ) := by
   simp [radialProjection_def]
+
+/-- Radial projection fixes the points of the unit circle. -/
+@[simp]
+theorem radialProjection_coe (z : Circle) : radialProjection ⟨(z : ℂ), by simp⟩ = z := by
+  ext; simp
 
 /-- Radial projection is Tau Ceti's `Complex.directionFrom 0 univ`, the direction seen from the
 origin, restricted along the inclusion of `{0}ᶜ` into `univ ∖ {0}`. -/

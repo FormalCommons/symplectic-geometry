@@ -712,6 +712,9 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
           Subtype.ext (Subtype.mk.inj ((ι _ d).injective ((ιS _).injective hcc)))⟩,
       fun _ _ c ↦ ⟨c.property.fst, c.property.snd, rfl⟩,
       fun a _ c ↦ ⟨⟨c.val, a.property, c.property⟩, rfl⟩⟩
+  -- The root components at a point, as the subtypes of the structure.
+  replace H (j z) :=
+    Eq.mp (by rw [funext fun a ↦ propext (mem_rootComponentsAt (a := a) (j := j) (z := z))]) (H j z)
   -- Everything is read along `χ₂`; the trees are pinned at `0`, which changes neither their
   -- levels nor their attachment.
   exact ⟨{
@@ -745,8 +748,8 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
         simpa only [SphereBubbleTreeLimit.compStrictMono_w₀] using (hC a).compStrictMono hχ₂
       η'_pos := fun j ↦ (hη' j).1
       tendsto_sum := fun j z ↦ by
-        simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy, Function.comp_def] using
-          (H j z).1.comp hχ₂.tendsto_atTop }
+        simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy, Function.comp_def,
+          rootComponentsAt_def] using (H j z).1.comp hχ₂.tendsto_atTop }
     strictMono := hφ.comp (hχ.comp hχ₂)
     η_lt := fun a ↦ by
       rw [SphereBubbleTreeLimit.compStrictMono_b₀, SphereBubbleTreeLimit.compStrictMono_b₀]
@@ -768,9 +771,10 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
             SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
             SmoothTwoForm.BubbleTreeLevels.compStrictMono_toBubbleLevelTree]
           using (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
-        by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using hUE,
-        hUW, fun a ν ↦ y a (χ (χ₂ ν)), fun a ↦ ⟨(hy a).1.comp hχχ₂, fun ν ↦ (hy a).2 _⟩, ιT,
-        hιT, E', ιE, fun a d had c ↦ ?_, fun X ↦ ?_⟩
+        by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy, rootComponentsAt_def]
+          using hUE, hUW, fun a ν ↦ y a (χ (χ₂ ν)),
+        fun a ↦ let h := (hy a).comp_strictMono (hχ.comp hχ₂); ⟨h.tendsto, h.cylinderCoord_eq⟩,
+        ιT, hιT, E', ιE, fun a d had c ↦ ?_, fun X ↦ ?_⟩
       · obtain ⟨h, hc, hcE⟩ := hιE₁ a d c
         rw [hcE]
         exact hι ⟨a, h⟩ d had ⟨c, hc⟩
@@ -789,9 +793,10 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
         let ⟨E', ιE, hιE₁, hιE₂⟩ := hιE E ι ιS
         ⟨R.recenter 0, U,
         (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
-        by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using hUE, hUW,
-        fun a ν ↦ y a (χ (χ₂ ν)), fun a ↦ ⟨(hy a).1.comp hχχ₂, fun ν ↦ (hy a).2 _⟩, E', ιE,
-        fun a d had c ↦ by
+        by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy, rootComponentsAt_def]
+          using hUE, hUW, fun a ν ↦ y a (χ (χ₂ ν)),
+        fun a ↦ let h := (hy a).comp_strictMono (hχ.comp hχ₂); ⟨h.tendsto, h.cylinderCoord_eq⟩,
+        E', ιE, fun a d had c ↦ by
           obtain ⟨h, hc, hcE⟩ := hιE₁ a d c
           rw [hcE]
           exact hι ⟨a, h⟩ d had ⟨c, hc⟩,
@@ -806,7 +811,9 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
             · obtain ⟨a, -, rfl⟩ := hw
               exact ⟨a, rfl⟩
             · exact hw.compStrictMono hχ₂⟩)
-      fun h ↦ by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using h }⟩
+      fun h ↦ by
+        simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy, mem_rootComponentsAt,
+          and_imp] using h }⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
