@@ -185,6 +185,29 @@ theorem mapsTo_regLocusAct_regZeroSet (I : Finset A) (g : (α : I) → Γ α) :
   rw [mem_regZeroSet, coe_regLocusAct_apply]
   exact 𝒜.act_mem_kuranishiZeroSet g hx
 
+/-- The action of `Γ_I` on the regular zero set `Z_I`: the action `regLocusAct` of `Γ_I` on
+`X_I^reg`, restricted to `Z_I`, which it maps into itself (`mapsTo_regLocusAct_regZeroSet`), as
+an action on the object `TopCat.of Z_I` of `TopCat`. It is reducible, so that the lemmas about
+`TopCat.restrictAction` apply to it. -/
+abbrev regZeroSetAct (I : Finset A) :
+    ((α : I) → Γ α) →* (TopCat.of (𝒜.regZeroSet I) ≃ₜ TopCat.of (𝒜.regZeroSet I)) :=
+  TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
+    (𝒜.mapsTo_regLocusAct_regZeroSet I)
+
+theorem regZeroSetAct_def (I : Finset A) :
+    𝒜.regZeroSetAct I =
+      TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
+        (𝒜.mapsTo_regLocusAct_regZeroSet I) :=
+  (rfl)
+
+-- Not `@[simp]`, for the reason given at `TopCat.restrictAction_apply_coe`.
+/-- An element `g` of `Γ_I` acts on a point of `Z_I` as it acts on the regular locus
+`X_I^reg`. -/
+theorem coe_regZeroSetAct_apply (I : Finset A) (g : (α : I) → Γ α)
+    (x : TopCat.of (𝒜.regZeroSet I)) :
+    (𝒜.regZeroSetAct I g x : 𝒜.regLocus I) = 𝒜.regLocusAct I g x :=
+  TopCat.restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _ _ _ g x
+
 /-- The footprint map `Z_I → V_I` onto the regular footprint `V_I ⊆ X`: a point `x` of the
 regular zero set goes to `ψ_∅I(x)`, read in `X` through `X_∅ ≃ₜ X`. -/
 def regZeroSetFootprint (I : Finset A) : C(𝒜.regZeroSet I, 𝒜.footprint I) where
@@ -256,8 +279,7 @@ footprint map `Z_I → V_I` are `Γ_I`-orbits, the converse of `regZeroSetFootpr
 This is the atlas condition `footprintMap_eq_footprintMap_iff` for `∅ ⊆ I`. -/
 theorem exists_restrictAction_eq_of_regZeroSetFootprint_eq {I : Finset A}
     {x y : 𝒜.regZeroSet I} (hxy : 𝒜.regZeroSetFootprint I x = 𝒜.regZeroSetFootprint I y) :
-    ∃ g : (α : I) → Γ α, TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I))
-      (𝒜.regLocusAct I) (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g x = y := by
+    ∃ g : (α : I) → Γ α, 𝒜.regZeroSetAct I g x = y := by
   have hxy' := congrArg Subtype.val hxy
   rw [coe_regZeroSetFootprint_apply, coe_regZeroSetFootprint_apply] at hxy'
   obtain ⟨g, -, hg⟩ := (𝒜.footprintMap_eq_footprintMap_iff (Finset.empty_subset I) _ _).1
@@ -274,9 +296,7 @@ theorem finite_setOf_regZeroSetFootprint_eq (J : Finset A) (p : X) :
   obtain h | ⟨z₀, hz₀⟩ := Set.eq_empty_or_nonempty
     {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}
   · exact h ▸ Set.finite_empty
-  refine (Set.finite_range fun g ↦ TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus J))
-    (𝒜.regLocusAct J) (𝒜.regZeroSet J) (𝒜.mapsTo_regLocusAct_regZeroSet J) g z₀).subset
-    fun z hz ↦ ?_
+  refine (Set.finite_range fun g ↦ 𝒜.regZeroSetAct J g z₀).subset fun z hz ↦ ?_
   exact 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq
     (Subtype.ext (hz₀.trans hz.symm))
 
@@ -395,9 +415,7 @@ theorem coe_regZeroSetSliceFootprint_apply {I J : Finset A} (h : I ⊆ J)
 
 /-- The action of `g ∈ Γ_J` on the regular zero set `Z_J` maps `W_IJ` into itself. -/
 theorem mapsTo_restrictAction_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) (g : (α : J) → Γ α) :
-    Set.MapsTo (TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
-      (𝒜.regZeroSet J) (𝒜.mapsTo_regLocusAct_regZeroSet J) g)
-      (𝒜.regZeroSetSlice h) (𝒜.regZeroSetSlice h) := fun x hx ↦ by
+    Set.MapsTo (𝒜.regZeroSetAct J g) (𝒜.regZeroSetSlice h) (𝒜.regZeroSetSlice h) := fun x hx ↦ by
   rw [mem_regZeroSetSlice, TopCat.restrictAction_apply_coe]
   exact 𝒜.mapsTo_regLocusAct_regLocusSlice h g hx
 
@@ -407,9 +425,7 @@ theorem regZeroSetSliceFootprint_restrictAction {I J : Finset A} (h : I ⊆ J) (
     (x : 𝒜.regZeroSetSlice h) :
     𝒜.regZeroSetSliceFootprint h
         ⟨_, 𝒜.mapsTo_restrictAction_regZeroSetSlice h g x.property⟩ =
-      TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I) (Finset.restrict₂ (π := Γ) h g)
-        (𝒜.regZeroSetSliceFootprint h x) := by
+      𝒜.regZeroSetAct I (Finset.restrict₂ (π := Γ) h g) (𝒜.regZeroSetSliceFootprint h x) := by
   refine Subtype.ext ?_
   rw [TopCat.restrictAction_apply_coe, coe_regZeroSetSliceFootprint_apply,
     coe_regZeroSetSliceFootprint_apply, ← regLocusSliceFootprint_regLocusAct]
@@ -629,9 +645,7 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 /-- The footprint map `Z_I → V_I` is invariant under the action of `Γ_I` on `Z_I`. -/
 theorem regZeroSetFootprint_restrictAction (I : Finset A) (g : (α : I) → Γ α)
     (x : TopCat.of (𝒜.regZeroSet I)) :
-    ofHom (𝒜.regZeroSetFootprint I)
-        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-          (𝒜.mapsTo_regLocusAct_regZeroSet I) g x) =
+    ofHom (𝒜.regZeroSetFootprint I) (𝒜.regZeroSetAct I g x) =
       ofHom (𝒜.regZeroSetFootprint I) x := by
   rw [ConcreteCategory.hom_ofHom, ← 𝒜.regZeroSetFootprint_regLocusAct I g x]
   exact congrArg _
@@ -640,9 +654,7 @@ theorem regZeroSetFootprint_restrictAction (I : Finset A) (g : (α : I) → Γ �
 /-- The map `Z_I → X` is invariant under the action of `Γ_I` on `Z_I`. -/
 theorem regZeroSetToBase_restrictAction (I : Finset A) (g : (α : I) → Γ α)
     (x : TopCat.of (𝒜.regZeroSet I)) :
-    𝒜.regZeroSetToBase I
-        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-          (𝒜.mapsTo_regLocusAct_regZeroSet I) g x) =
+    𝒜.regZeroSetToBase I (𝒜.regZeroSetAct I g x) =
       𝒜.regZeroSetToBase I x := by
   have h := 𝒜.regZeroSetFootprint_restrictAction I g x
   rw [ConcreteCategory.hom_ofHom] at h
@@ -707,10 +719,7 @@ determinants. Its sections over `W` are the linear maps from `k ⊗ o_(E_I)` to 
 `W` of the restricted orientation sheaf `regZeroSetOrientationSheaf`. -/
 def regZeroSetOrientationEquivariantStructure (I : Finset A) :
     letI := 𝒜.regLocusChartedSpace I
-    EquivariantStructure
-      (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I))
-      (𝒜.regZeroSetTwistedOrientationSheaf k I) :=
+    EquivariantStructure (𝒜.regZeroSetAct I) (𝒜.regZeroSetTwistedOrientationSheaf k I) :=
   ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
     (𝒜.mapsTo_regLocusAct_regZeroSet I)).twist
       ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
