@@ -146,6 +146,14 @@ def orbitCyclePointChain : circle.orientation ⊤ →+ ((singularChains R).obj P
 
 variable {R P}
 
+theorem orbitCyclePointChain_def (w : circle.orientation ⊤) :
+    orbitCyclePointChain R P w =
+      (pointSingularChainsEquiv R P 2).symm (pointSingularChainsEquiv R P 1
+        (((singularChains R).map (TopCat.ofHom (ContinuousMap.const _ default))).f 1
+          (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1
+            (circle.fundamentalSingularChain ⊤ w)))) :=
+  (rfl)
+
 /-- The chain `orbitCyclePointChain R P w` is `r` times the constant `2`-simplex of `P`, for `r`
 the coefficient on the constant `1`-simplex of the image in `P` of the orbit cycle of any point of
 any space with a circle action. -/
@@ -155,8 +163,8 @@ theorem orbitCyclePointChain_eq_smul (g : Y ⟶ P) (v : Y) (w : circle.orientati
         pointSingularChain R P 2 := by
   have hg : circleOrbitMap v ≫ g = TopCat.ofHom (ContinuousMap.const _ default) := by
     ext; exact Subsingleton.elim _ _
-  rw [orbitCycle_apply, ← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, ← Functor.map_comp,
-    hg]
+  rw [orbitCyclePointChain_def, orbitCycle_apply, ← ModuleCat.comp_apply,
+    ← HomologicalComplex.comp_f, ← Functor.map_comp, hg]
   exact pointSingularChainsEquiv_symm_apply 2 _
 
 /-- The differential of `orbitCyclePointChain R P w` is the image of the singular cycle of the
