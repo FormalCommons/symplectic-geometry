@@ -169,8 +169,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   choose SA fA hA using fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
   choose SB fB hB using fun z : L.atInfty.bubblingZ ↦ hTu.exists_atInfty z.val z.property
   obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
-      U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
-      hstab, ⟨ι, hι, hιr⟩, hsame, hreg⟩ :=
+      U, ιT, ιS, hH, -, _, _, _, _, _, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
+      hstab, ⟨ι, hι, hιr, -⟩, hsame, hreg⟩ :=
     H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA
       (fun z ↦ (hA z).isBalanced) (fun z ↦ (hA z).isAttached) fA
       (fun z ↦ (hA z).isFullSubtreeEmbedding) (fun z ↦ (hA z).parent_root)

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Module.FinitePresentation
 public import Mathlib.RingTheory.PicardGroup
+public import TauCeti.RingTheory.PicardGroup.Contraction
 
 /-!
 # Cancelling an invertible factor from a space of linear maps
@@ -24,6 +25,9 @@ as linear maps `R → N`, that is, elements of `N`. More generally, a linear equ
 
 * `Module.Invertible.linearMapEquivOfEquivTensor`: for invertible `M` and `e : P ≃ M ⊗ N`, the
   linear equivalence `(M →ₗ P) ≃ N`.
+* `Module.Invertible.leftCancelRightDualEquiv`: for invertible `M`, the contraction
+  `M ⊗ (P ⊗ M^*) ≃ P`, `ℓ ⊗ (p ⊗ ξ) ↦ ξ ℓ • p`: the swap of the inner factors, then Tau Ceti's
+  `Module.Invertible.leftCancelDualEquiv`.
 
 ## Main results
 
@@ -39,6 +43,8 @@ as linear maps `R → N`, that is, elements of `N`. More generally, a linear equ
 * `Module.Invertible.linearMapEquivOfEquivTensor_lTensor_assoc_rTensor_apply`: through a
   decomposition `P ≃ M₁ ⊗ Q`, `Q ≃ M₂ ⊗ N`, the element attached to a linear map `f : M → P`,
   with `c : M₁ ⊗ M₂ ≃ M`, is obtained by currying `f ∘ c`, first in `M₁`, then in `M₂`.
+* `Module.Invertible.leftCancelRightDualEquiv_tmul_tmul`: the value of the contraction on pure
+  tensors.
 
 ## Main instances
 
@@ -130,6 +136,20 @@ theorem linearMapEquivOfEquivTensor_lTensor_assoc_rTensor_apply {M₁ M₂ Q : T
   rw [linearMapEquivOfEquivTensor_trans_rTensor, ← LinearEquiv.eq_symm_apply]
   ext m₁ m₂
   simp [← apply_linearMapEquivOfEquivTensor]
+
+variable (R M P) in
+/-- Cancel an invertible module `M` against its dual in `M ⊗ (P ⊗ M^*)`: swap the two factors
+of `P ⊗ M^*`, then apply the contraction `M ⊗ (M^* ⊗ P) ≃ P` of Tau Ceti's
+`Module.Invertible.leftCancelDualEquiv`. It sends `ℓ ⊗ (p ⊗ ξ)` to `ξ ℓ • p`
+(`leftCancelRightDualEquiv_tmul_tmul`). -/
+noncomputable def leftCancelRightDualEquiv : M ⊗[R] (P ⊗[R] Dual R M) ≃ₗ[R] P :=
+  (TensorProduct.comm R P (Dual R M)).lTensor M ≪≫ₗ leftCancelDualEquiv R M P
+
+/-- `Module.Invertible.leftCancelRightDualEquiv` sends `ℓ ⊗ (p ⊗ ξ)` to `ξ ℓ • p`. -/
+@[simp]
+theorem leftCancelRightDualEquiv_tmul_tmul (ℓ : M) (p : P) (ξ : Dual R M) :
+    leftCancelRightDualEquiv R M P (ℓ ⊗ₜ (p ⊗ₜ ξ)) = ξ ℓ • p := by
+  simp [leftCancelRightDualEquiv]
 
 /-- An invertible module over a commutative ring is finitely presented, being finitely generated
 and projective. Mathlib does not make `Module.finitePresentation_of_projective` an instance, so

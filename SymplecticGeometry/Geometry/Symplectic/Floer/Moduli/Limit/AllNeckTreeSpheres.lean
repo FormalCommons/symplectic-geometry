@@ -213,7 +213,9 @@ there by construction. For `b` in `s`, let `ιS b` embed `S b` with its spheres 
 with spheres `u` as a full subtree (`IsFullSubtreeEmbedding`) that misses the range of `n` and
 does not send the root of `S b` to the root of `T`. Then each `S k`, with its spheres `V k`,
 embeds as a full subtree in the new tree, with the spheres `replaceLeavesSphere` of its levels,
-and its root does not go to the root of the new tree. -/
+and its root does not go to the root of the new tree. The embedding of `S b`, for `b` in `s`, is
+`ιS b` followed by `spliceAllNeckTreesInl`, and that of `S a`, for `a` in `t` but not in `s`, is
+`spliceAllNeckTreesInr`. -/
 theorem exists_embedding_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
     (V : ∀ k, (S k).ι → OnePoint ℂ → M) (ιS : ∀ b : s, (S b).ι ↪ T.ι)
     (hS : ∀ b : s, T.IsFullSubtreeEmbedding u (S b) (V b) (ιS b))
@@ -225,15 +227,19 @@ theorem exists_embedding_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
           (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞)
             fun a : t ↦ V a)
           (S k) (V k) (ι k)) ∧
-      ∀ k : {k // k ∈ s ∨ k ∈ t},
-        ι k (S k).root ≠ (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).root := by
+      (∀ k : {k // k ∈ s ∨ k ∈ t},
+        ι k (S k).root ≠ (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).root) ∧
+      (∀ (b : s) j, ι ⟨b, .inl b.property⟩ j =
+        T.spliceAllNeckTreesInl n hleaf (fun a : t ↦ S a) (ιS b j)) ∧
+      ∀ a : t, (a : κ) ∉ s → ∀ j, ι ⟨a, .inr a.property⟩ j =
+        T.spliceAllNeckTreesInr n hleaf (fun a : t ↦ S a) a j := by
   classical
   have ht (k : {k // k ∈ s ∨ k ∈ t}) (h : (k : κ) ∉ s) : (k : κ) ∈ t :=
     k.property.resolve_left h
   refine ⟨fun k ↦ if h : (k : κ) ∈ s then
       (ιS ⟨k, h⟩).trans ⟨_, spliceAllNeckTreesInl_injective T n hleaf fun a : t ↦ S a⟩
     else ⟨_, spliceAllNeckTreesInr_injective T n hleaf (fun a : t ↦ S a) ⟨k, ht k h⟩⟩,
-    fun k ↦ ?_, fun k ↦ ?_⟩
+    fun k ↦ ?_, fun k ↦ ?_, fun b j ↦ ?_, fun a ha j ↦ ?_⟩
   · by_cases h : (k : κ) ∈ s
     · simp only [h, dite_true]
       exact (hS ⟨k, h⟩).spliceAllNeckTrees (hn ⟨k, h⟩)
@@ -244,6 +250,9 @@ theorem exists_embedding_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
       exact spliceAllNeckTreesInl_ne_root (hr ⟨k, h⟩)
     · simp only [h, dite_false, Function.Embedding.coeFn_mk]
       exact replaceLeavesInr_ne_root _ _ _ _ _ _ _
+  · simp only [b.property, dite_true, Function.Embedding.trans_apply,
+      Function.Embedding.coeFn_mk]
+  · simp only [ha, dite_false, Function.Embedding.coeFn_mk]
 
 end subtree
 

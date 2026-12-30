@@ -274,12 +274,9 @@ coordinates, shifted by `τ ν (i a)`. -/
 theorem exists_lift_attachmentPoint (h : SphereComponentLimits e δ y c τ) (a : Fin h.k)
     {z : ℝ × ℝ} (hs : h.s₀ a = z.1) (ht : h.t₀ a = z.2) :
     ∃ Y : ℕ → ℝ × ℝ, (∀ ν, OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.f ν a)) =
-      (τ ν (h.i a) + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ)))) ∧ Tendsto Y atTop (𝓝 z) := by
-  obtain ⟨t', ht', htt⟩ := AddCircle.exists_coe_eq_tendsto_of_tendsto
+      (τ ν (h.i a) + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ)))) ∧ Tendsto Y atTop (𝓝 z) :=
+  AddCircle.exists_eq_add_coe_tendsto_of_tendsto (hs ▸ h.tendsto_attachmentPoint_fst a)
     (ht ▸ h.tendsto_attachmentPoint_snd a)
-  exact ⟨fun ν ↦ ((OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.f ν a))).1 -
-      τ ν (h.i a), t' ν), fun ν ↦ Prod.ext (add_sub_cancel _ _).symm (ht' ν).symm,
-    (hs ▸ h.tendsto_attachmentPoint_fst a).prodMk_nhds htt⟩
 
 open Classical in
 /-- **The limit energy at the point of a root is at least the quantum.** Let every `y ν` be
