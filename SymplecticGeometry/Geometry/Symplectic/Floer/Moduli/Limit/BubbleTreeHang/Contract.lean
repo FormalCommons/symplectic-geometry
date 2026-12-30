@@ -214,12 +214,59 @@ theorem IsSplice.levelSources_D : (K.levelSources hdisj hm).D = univ := rfl
     (K.levelSources hdisj hm).P (.inr a) = C.Rn ⟨C.ιT (n a), a, rfl⟩ :=
   rfl
 
-@[simp] theorem IsSplice.levelSources_eP_inl (k) :
-    (K.levelSources hdisj hm).eP (.inl k) = C.eP k :=
+@[simp] theorem IsSplice.levelSources_mP_inl (k) :
+    (K.levelSources hdisj hm).mP (.inl k) = {b // l b = k.val.1 ∧ q b = k.val.2} :=
   rfl
 
-@[simp] theorem IsSplice.levelSources_eP_inr (a : t) :
-    (K.levelSources hdisj hm).eP (.inr a) = C.neckLeaves a :=
+@[simp] theorem IsSplice.levelSources_mP_inr (a : t) :
+    (K.levelSources hdisj hm).mP (.inr a) = Option {a' // n a' = n a} :=
+  rfl
+
+-- `simp↓`: before the arguments of `eP _ x` are simplified. Afterwards `simp` has rewritten `mP`
+-- and `P` in the types of the coercion but not in its `FunLike` instance, and the lemma no longer
+-- matches.
+@[simp↓] theorem IsSplice.levelSources_eP_inl
+    (k : {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}})
+    (b : {b // l b = k.val.1 ∧ q b = k.val.2}) :
+    (K.levelSources hdisj hm).eP (.inl k) b = C.eP k b :=
+  rfl
+
+@[simp↓] theorem IsSplice.levelSources_eP_inr (a : t) (x : Option {a' // n a' = n a}) :
+    (K.levelSources hdisj hm).eP (.inr a) x = C.neckLeaves a x :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_zP_inl
+    (k : {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}})
+    (b : {b // l b = k.val.1 ∧ q b = k.val.2}) (ν : ℕ) :
+    (K.levelSources hdisj hm).zP (.inl k) b ν = y b.val ν :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_zP_inr (a : t) (x : Option {a' // n a' = n a}) (ν : ℕ) :
+    (K.levelSources hdisj hm).zP (.inr a) x ν = x.elim (p (n a) ν) (z ·.val ν) :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_cP_inl (k) :
+    (K.levelSources hdisj hm).cP (.inl k) = C.cP k :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_cP_inr (a : t) :
+    (K.levelSources hdisj hm).cP (.inr a) = C.cn ⟨C.ιT (n a), a, rfl⟩ :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_εP_inl (k) :
+    (K.levelSources hdisj hm).εP (.inl k) = C.εP k :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_εP_inr (a : t) :
+    (K.levelSources hdisj hm).εP (.inr a) = C.εn ⟨C.ιT (n a), a, rfl⟩ :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_m_inl (k) :
+    (K.levelSources hdisj hm).m (.inl k) = u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ) :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_m_inr (a : t) :
+    (K.levelSources hdisj hm).m (.inr a) = u (n a) ∞ :=
   rfl
 
 @[simp] theorem IsSplice.levelSources_ιP_inl (k) (x) :
