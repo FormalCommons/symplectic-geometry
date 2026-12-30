@@ -106,6 +106,8 @@ the faithful functor `toElementsFunctor` (`CategoryTheory.Functor.Faithful.div`)
   Functor.Faithful.div (Φ ⋙ toElementsFunctor Jfam β A) (toElementsFunctor Jfam' β' A') G
     hG.toElements_eq
     (fun f ↦ homMk (keepCurveHom hG.toElements_eq f) (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f))
+    -- `(toElementsFunctor _).map` is `homToElements` (`toElementsFunctor_map`) and `keepCurveHom`
+    -- is `divHom`, both by definition.
     fun {_ _ f} ↦ Functor.Faithful.heq_of_map_eq_divHom
       (homToElements_homMk _ (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f))
 
