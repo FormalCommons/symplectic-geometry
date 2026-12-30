@@ -53,7 +53,7 @@ the node locus:
   nodes then have rank one (`TreeCurve.exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero`), so
   two marks on one side of `f` have dependent vectors on the new sphere, and the cross ratio of a
   quadruple `(none, b, a, a')` with `a`, `a'` on one side and `b` on the other has a vanishing
-  denominator there.
+  denominator there, so it is `∞` (`TreeCurve.branchCrossRatios_eq_infty_of_det_eq_zero`).
 
 ## References
 
@@ -437,13 +437,12 @@ theorem branchCrossRatios_bubbleNode_mem_nodeLocus [Fintype L] {C : TreeCurve L}
       exact h0.symm
     · rw [(hA b).1 (hb.2 haA), (hside a).1 haA]
       exact h0
-  rw [Subtype.coe_mk, (C.bubbleNode f).branchCrossRatios_eq_projDiv Z' σ' τ' m (v := none)
-    (by simpa only [coe_optionQuad, Matrix.cons_val] using
+  rw [Subtype.coe_mk]
+  refine (C.bubbleNode f).branchCrossRatios_eq_infty_of_det_eq_zero Z' σ' τ' m (v := none) ?_ ?_
+  · simpa only [coe_optionQuad, Matrix.cons_val] using
       ⟨pointToward_bubbleNode_none_none_ne_none_some f b,
-        pointToward_bubbleNode_none_none_ne_none_some f a, hab⟩),
-    coe_projDiv_coe_eq_infty_iff, crossRatioDen_def]
-  simp only [coe_optionQuad, Matrix.cons_val]
-  exact mul_eq_zero_of_right _ (hdep ha)
+        pointToward_bubbleNode_none_none_ne_none_some f a, hab⟩
+  · simpa only [coe_optionQuad, Matrix.cons_val] using hdep ha
 
 end TreeCurve
 
