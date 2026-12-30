@@ -55,6 +55,9 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
   slope `(k S + ε) / m` with `k < m`, a composite of `n` of them sends slope `S` to slope
   `(k / m) ^ n S + ε / (m - k)`, hence below any `δ > ε / (m - k)` once `n` is large.
   The versions `…_of_le` ask this only for slopes up to a cap `S₁ ≥ S + ε / (m - k)`.
+* `ContinuousLinearMap.pow_length_mul_norm_snd_le_and_norm_fst_le_list_prod_apply`: if each
+  map keeps the cone of slope `S` and multiplies the second component of its vectors by at least
+  `m` in norm, a composite of `n` of them multiplies it by at least `m ^ n` and keeps the cone.
 * `ContinuousLinearMap.mapsConeGraphs_of_mapsTo_cone`: a map that sends the cone of slope `S` into
   that of slope `S'`, as above, maps graphs of slope at most `S` onto graphs of slope at most `S'`.
 * `ContinuousLinearMap.map_range_prod_eq_range_prod_of_surjective`: `D` maps the graph of `τ`
@@ -238,6 +241,27 @@ theorem mapsConeGraphs_list_prod_pow_mul_add_div {l : List (Eₛ × Eᵤ →L[�
     {k m ε : ℝ≥0} (hkm : k < m) (hl : ∀ D ∈ l, ∀ S, MapsConeGraphs D S ((k * S + ε) / m))
     (S : ℝ≥0) : MapsConeGraphs l.prod S ((k / m) ^ l.length * S + ε / (m - k)) :=
   mapsConeGraphs_list_prod_pow_mul_add_div_of_le hkm (fun D hD R _ ↦ hl D hD R) le_rfl
+
+/-- **Expansion along a product of cone maps.** If each map of a list keeps the cone
+`‖v.1‖ ≤ S ‖v.2‖` of `Eₛ × Eᵤ` and multiplies the second component of each of its vectors by at
+least `m` in norm, then so does their product with `m ^ n` in place of `m`, `n` being the length
+of the list. -/
+theorem pow_length_mul_norm_snd_le_and_norm_fst_le_list_prod_apply
+    {l : List (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ)} {m S : ℝ≥0}
+    (hl : ∀ D ∈ l, ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ →
+      m * ‖v.2‖ ≤ ‖(D v).2‖ ∧ ‖(D v).1‖ ≤ S * ‖(D v).2‖)
+    {v : Eₛ × Eᵤ} (hv : ‖v.1‖ ≤ S * ‖v.2‖) :
+    (m : ℝ) ^ l.length * ‖v.2‖ ≤ ‖(l.prod v).2‖ ∧ ‖(l.prod v).1‖ ≤ S * ‖(l.prod v).2‖ := by
+  induction l with
+  | nil => simpa using hv
+  | cons D l ih =>
+    obtain ⟨h₁, h₂⟩ := ih fun D' hD' ↦ hl D' (List.mem_cons_of_mem _ hD')
+    obtain ⟨h₃, h₄⟩ := hl D List.mem_cons_self _ h₂
+    rw [List.prod_cons, List.length_cons, mul_def, comp_apply]
+    refine ⟨?_, h₄⟩
+    calc (m : ℝ) ^ (l.length + 1) * ‖v.2‖ = m * ((m : ℝ) ^ l.length * ‖v.2‖) := by ring
+      _ ≤ m * ‖(l.prod v).2‖ := by gcongr
+      _ ≤ ‖(D (l.prod v)).2‖ := h₃
 
 /-- Let `k < m`, `ε / (m - k) < δ` and `S + ε / (m - k) ≤ S₁`. There is `N` such that every
 composite of at least `N` continuous linear maps of `Eₛ × Eᵤ`, each of which maps graphs of slope

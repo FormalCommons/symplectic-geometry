@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import Mathlib.Analysis.Normed.Operator.Banach
+import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 
 /-!
 # Lower bounds of continuous linear maps under small perturbations
@@ -18,7 +20,9 @@ transposes of onto maps between Banach spaces are locally uniformly bounded belo
 this kind on the ranges of a linear map `P` and of `1 - P` make small boxes around `0`, measured
 by the two components, shrink into any neighbourhood of `0`. If `B` is invertible and `w` lies
 within `δ * ‖y‖` of `B y`, then `‖w‖` is at least `(‖B⁻¹‖⁻¹ - δ) * ‖y‖`. Adding an operator
-of norm at most `b` to one bounded below by `c` gives one bounded below by `c - b`. No
+of norm at most `b` to one bounded below by `c` gives one bounded below by `c - b`. A family of
+continuous linear maps that is continuous and invertible along `{x₀} × K`, with `K` compact, is
+bounded below by one constant on a neighbourhood of `x₀` times `K`. No
 finite-dimensionality is assumed.
 
 ## Main results
@@ -37,6 +41,9 @@ finite-dimensionality is assumed.
   `‖w - B y‖ ≤ δ * ‖y‖`, `m * ‖y‖ ≤ ‖w‖`.
 * `ContinuousLinearMap.sub_mul_norm_le_norm_add_apply`: for semilinear maps, from
   `c * ‖v‖ ≤ ‖A v‖` and `‖B‖ ≤ b`, `(c - b) * ‖v‖ ≤ ‖(A + B) v‖`.
+* `IsCompact.exists_pos_eventually_forall_norm_le_mul_norm_apply`: continuous linear maps
+  `A (x, y)`, continuous and invertible at `(x₀, y)` for `y` in a compact set `K`, are bounded
+  below by one constant for all `y ∈ K` and all `x` near `x₀`.
 
 ## Implementation notes
 
@@ -49,6 +56,11 @@ The dual bound at `x₀` comes from the open mapping theorem
 (`ContinuousLinearMap.exists_preimage_norm_le`). It passes to nearby `x` by
 `Filter.Tendsto.eventually_norm_le_mul_norm_apply`, applied to the family `ℓ ↦ ℓ.comp (L x)` of
 maps on the dual.
+
+The uniform bound near `{x₀} × K` is Tau Ceti's `IsCompact.exists_forall_norm_le_mul_norm_apply`,
+one constant on the compact set `{x₀} × K`, carried to a neighbourhood of each of its points by
+`Filter.Tendsto.eventually_norm_le_mul_norm_apply` and made uniform over `K` by
+`IsCompact.eventually_forall_of_forall_eventually`.
 -/
 
 public section
@@ -177,5 +189,27 @@ theorem LinearMap.exists_pos_forall_mem_of_norm_apply_le {G F₁ F₂ : Type*}
     calc ‖z‖ = ‖P z + (1 - P) z‖ := by simp
       _ ≤ ‖P z‖ + ‖(1 - P) z‖ := norm_add_le _ _
   nlinarith
+
+/-- **Uniform invertibility near a compact set.** Let `A (x, y) : E →L[𝕜] F` be continuous at
+`(x₀, y)` and invertible there for every `y` in a compact set `K`. Then there is `C > 0` such
+that, for `x` near `x₀`, every `A (x, y)`, `y ∈ K`, satisfies `‖v‖ ≤ C ‖A (x, y) v‖`. -/
+theorem IsCompact.exists_pos_eventually_forall_norm_le_mul_norm_apply {Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y] {K : Set Y} (hK : IsCompact K)
+    {A : X × Y → E →L[𝕜] F} {x₀ : X} (hA : ∀ y ∈ K, ContinuousAt A (x₀, y))
+    (hinv : ∀ y ∈ K, (A (x₀, y)).IsInvertible) :
+    ∃ C > 0, ∀ᶠ x in 𝓝 x₀, ∀ y ∈ K, ∀ v, ‖v‖ ≤ C * ‖A (x, y) v‖ := by
+  -- One constant on the compact set `{x₀} × K`, by Tau Ceti's uniform a priori estimate.
+  obtain ⟨C, hC⟩ := (isCompact_singleton.prod hK).exists_forall_norm_le_mul_norm_apply
+    (by rintro ⟨x, y⟩ ⟨rfl, hy⟩; exact (hA y hy).continuousWithinAt)
+    (by
+      rintro ⟨x, y⟩ ⟨rfl, hy⟩
+      obtain ⟨e, he⟩ := hinv y hy
+      exact ⟨‖(e.symm : F →L[𝕜] E)‖, fun v ↦ by
+        simpa [← he] using (e.symm : F →L[𝕜] E).le_opNorm (e v)⟩)
+  -- Doubled, it holds near each `(x₀, y)`, and then near `x₀` uniformly over `K`.
+  refine ⟨2 * max C 1, by positivity, hK.eventually_forall_of_forall_eventually
+    (P := fun x y ↦ ∀ v, ‖v‖ ≤ 2 * max C 1 * ‖A (x, y) v‖) fun y hy ↦ ?_⟩
+  exact (hA y hy).tendsto.eventually_norm_le_mul_norm_apply
+    fun v ↦ (hC (x₀, y) ⟨rfl, hy⟩ v).trans (by gcongr; exact le_max_left _ _)
 
 end
