@@ -22,12 +22,9 @@ inclusion, and `φ = regZeroSetOverlapFootprint h : L → W` for the footprint m
 
 ## Main definitions and results
 
-* `TauCeti.ImplicitAtlasWithBoundary.coe_regZeroSetFootprint_mem_iff`: a point of `Z_J` has its
-  footprint on `∂X` exactly when it lies on the boundary `∂X_J`. This follows from the axioms
-  `boundary_empty` and `footprintMap_mem_boundary_iff` of Tau Ceti's implicit atlases with
-  boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapInteriorOpens I J`: the open `L°` of `L` made
-  of the points whose footprint in `X` is off `∂X` (`mem_regZeroSetOverlapInteriorOpens`).
+  of the points whose footprint in `X` is off `∂X` (`mem_regZeroSetOverlapInteriorOpens`), the
+  preimage of the open `V_J ∖ ∂X` of `V_J` (`footprintInteriorOpens`).
 * `TauCeti.ImplicitAtlasWithBoundary.map_regZeroSetOverlapSliceMap_interiorOpens`: `L°` is the
   preimage under `c` of the manifold interior of `Y_IJ`.
 * `TauCeti.ImplicitAtlasWithBoundary.map_regZeroSetOverlapFootprint_baseInteriorOpens`: `L°` is
@@ -59,29 +56,24 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
-/-- A point of the regular zero set `Z_J` has its footprint on the boundary `∂X` exactly when it
-lies on the boundary `∂X_J` of the thickening. -/
-theorem coe_regZeroSetFootprint_mem_iff (J : Finset A) (x : 𝒜.regZeroSet J) :
-    (𝒜.regZeroSetFootprint J x : X) ∈ bd ↔ ((x : 𝒜.regLocus J) : T J) ∈ 𝒜.boundary J := by
-  rw [ImplicitAtlas.Core.coe_regZeroSetFootprint_apply, ← Set.mem_preimage, ← 𝒜.boundary_empty,
-    𝒜.footprintMap_mem_boundary_iff]
-
 /-- For `I ⊆ J`, **the open `L°` of the zeros above `V_I ∩ V_J` off the boundary**: the points of
 the preimage `L` of `footprintInter J I` in `Z_J` whose footprint in `X` is not on the boundary
-`∂X`. -/
+`∂X`, that is, the preimage of the open `V_J ∖ ∂X` of `V_J` (`footprintInteriorOpens`). -/
 def regZeroSetOverlapInteriorOpens (I J : Finset A) :
     Opens (TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
       (𝒜.footprintInter J I))) :=
-  ⟨{x | (𝒜.regZeroSetFootprint J x.val : X) ∉ bd},
-    𝒜.isClosed_baseBoundary.isOpen_compl.preimage
-      (continuous_subtypeVal.comp ((𝒜.regZeroSetFootprint J).continuous.comp
-        continuous_subtypeVal))⟩
+  (Opens.map (Opens.inclusion' _ ≫ ofHom (𝒜.regZeroSetFootprint J))).obj
+    (𝒜.footprintInteriorOpens J)
 
 @[simp]
 theorem mem_regZeroSetOverlapInteriorOpens {I J : Finset A}
     {x : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))} :
-    x ∈ 𝒜.regZeroSetOverlapInteriorOpens I J ↔ (𝒜.regZeroSetFootprint J x.val : X) ∉ bd :=
-  Iff.rfl
+    x ∈ 𝒜.regZeroSetOverlapInteriorOpens I J ↔ (𝒜.regZeroSetFootprint J x.val : X) ∉ bd := by
+  rw [regZeroSetOverlapInteriorOpens]
+  -- `x` lives in `TopCat.of L`, not `(toTopCat _).obj L`, so `rw` and `simp` cannot apply
+  -- `Opens.mem_map` here; the term below matches up to unfolding the composite of the inclusion
+  -- and the footprint map.
+  exact Opens.mem_map.trans 𝒜.mem_footprintInteriorOpens
 
 /-- **`L°` is the preimage of the interior of `Y_IJ`**: for `I ⊆ J`, the open
 `regZeroSetOverlapInteriorOpens I J` of `L` is the preimage under
