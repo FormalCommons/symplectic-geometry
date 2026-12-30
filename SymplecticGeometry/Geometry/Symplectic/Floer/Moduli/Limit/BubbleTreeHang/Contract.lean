@@ -84,9 +84,9 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
   have := Fintype.ofFinite t
   have hW a := (hN a).isAttached
   have hWS a := (hN a).isStable
-  obtain ⟨-, -, R, U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hneck⟩ :=
+  obtain ⟨-, -, R, U, ιT, ιS, hH, -, _, _, _, _, _, -, Rn, en, cn, εn, hleaf, -, hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T hu l hV hl n hn
-  obtain ⟨k1, -, k3, kU, k5⟩ := hneck N hW fun a ↦ (hN a).apply_root_infty
+  obtain ⟨k1, -, k3, kU, k5, -⟩ := hneck N hW fun a ↦ (hN a).apply_root_infty
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
   have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne hnr hleaf N
   have hU (a : T.ι) : replaceLeavesSphere
