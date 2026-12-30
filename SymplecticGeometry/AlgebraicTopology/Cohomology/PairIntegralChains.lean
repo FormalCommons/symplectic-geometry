@@ -252,7 +252,7 @@ theorem singularCohomologyIntChainsIso_hom (p : ℕ) :
 variable {P} in
 /-- **Naturality**: the comparison of cohomologies of pairs commutes with the maps induced by a
 map of pairs. -/
-@[reassoc]
+@[reassoc, elementwise]
 theorem singularCohomologyIntChainsIso_hom_naturality {P' : TopPair.{w}} (f : P ⟶ P') (p : ℕ) :
     (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
         (TopPair.singularCohomologyMap (R := ModuleCat.of k k) (k := k) (M := ModuleCat.of k k)
