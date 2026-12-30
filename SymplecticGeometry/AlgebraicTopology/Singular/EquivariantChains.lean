@@ -18,6 +18,11 @@ its components (`TopPair.diagonalChainActionMap_app`). This file states the whis
 (`TopPair.diagonalChainActionMap_eq_whiskerRight`), so that a natural transformation out of the
 bifunctor, whiskered by the pairings `L.prod' P`, commutes with these chain maps by its own
 naturality.
+
+It also gives the action on homology: read in `Hₙ(P; L)`, an element `g` acts by the change of
+coefficients along its action on `L`, followed by the map that its action on the pair induces
+(`TopPair.homologyMap_diagonalChainAction_map_eq`), Tau Ceti's
+`TopPair.diagonalChainAction_map_comp_eqToHom` taken to homology.
 -/
 
 public section
@@ -44,6 +49,25 @@ lemma diagonalChainActionMap_eq_whiskerRight (τ : P ⟶ P') :
   -- it: its objects are typed by `diagonalChainAction` and by the bifunctor.
   exact (diagonalChainActionMap_app L τ Y).trans <| (Category.id_comp _).symm.trans <|
     congrArg (· ≫ _) (congrArg (NatTrans.app · _) ((singularChainComplexFunctor C).map_id _)).symm
+
+variable [CategoryWithHomology C] (P : SingleObj G ⥤ TopPair.{w})
+
+/-- **The diagonal action on homology**: read in the relative singular homology `Hₙ(P; L)`, through
+the identification `TopPair.diagonalChainAction_obj_eq` of the value of the action with the
+relative chain complex, an element `g` acts by the change of coefficients along its action on `L`,
+followed by the map induced by its action on the pair. -/
+@[reassoc]
+lemma homologyMap_diagonalChainAction_map_eq (g : G) (n : ℕ) :
+    HomologicalComplex.homologyMap
+        (eqToHom (diagonalChainAction_obj_eq L (P := P) (SingleObj.star G)).symm ≫
+          (diagonalChainAction L P).map (X := SingleObj.star G) (Y := SingleObj.star G) g ≫
+          eqToHom (diagonalChainAction_obj_eq L (P := P) (SingleObj.star G))) n =
+      (P.obj (SingleObj.star G)).singularHomologyCoefficientMap
+          (L.map (X := SingleObj.star G) (Y := SingleObj.star G) g) n ≫
+        TopPair.singularHomologyMap (P.map (X := SingleObj.star G) (Y := SingleObj.star G) g)
+          (L.obj (SingleObj.star G)) n := by
+  rw [diagonalChainAction_map_comp_eqToHom, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp, HomologicalComplex.homologyMap_comp, singularHomologyCoefficientMap_def]
 
 end TopPair
 
