@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxBroken
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
@@ -23,16 +22,11 @@ that `t` tends to `∞` along `yₙ`, and that the derivative of `t` at `yₙ` a
 gluing vector of
 `eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken`
 (namespace `SymplecticGeometry.IsMorseSmaleGradient`, in `Orientation/Broken/Level.lean`) is
-eventually negative: moving along that vector, the orbit
-reaches the level sooner, away from the broken end.
+eventually negative: moving along that vector, the orbit reaches the level sooner, away from the
+broken end.
 
 ## Main results
 
-* `ContMDiffAt.tendsto_mvfderiv_apply_of_tendsto_mfderiv_chart_apply`: if `f` is `C¹` at `z₀`,
-  `yₐ → z₀`, and the readings in a chart at `z₀` of tangent vectors `Xₐ` at `yₐ` tend to that of
-  `X₀`, then `df_{yₐ} Xₐ → df_{z₀} X₀`.
-* `SymplecticGeometry.levelCrossingTime_negGradientFlow_eq`: on a trajectory between two distinct
-  points, the time to a level is the time at which the orbit lies on it.
 * `SymplecticGeometry.IsMorseSmaleGradient.levelCrossingTime_eq_and_tendsto_atTop_of_broken`:
   `t (yₙ) = Tₙ`, and `t (yₙ) → ∞`.
 * `SymplecticGeometry.IsMorseSmaleGradient.eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken`:
@@ -41,11 +35,14 @@ reaches the level sooner, away from the broken end.
 
 The derivative of `t` along a vector `v` is `-df_{zₙ}(Dφ_{Tₙ} v) / df_{zₙ}(-∇f zₙ)`
 (`mvfderiv_levelCrossingTime_negGradientFlow_apply`), and `dt(-∇f) = -1`
-(`mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient`), so
+(`mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient`), at the time
+`t (yₙ) = Tₙ`, so
 `dt_{yₙ}(πₙ v) = dt_{yₙ} v + df_{yₙ} v / df_{yₙ}(-∇f yₙ)`. Along the gluing vectors the first
 term tends to `-df_{z₀} w / df_{z₀}(-∇f z₀) < 0`, while `df_{yₙ} v → 0`, since the gluing vectors
 themselves tend to `0` in a chart at `y₀`
 (`NegGradientBoxChart.tendsto_zero_of_isBoundedUnder_norm_mfderiv_negGradientFlow_of_broken`).
+Each limit of a value of `df` is read in a chart
+(`ContMDiffAt.tendsto_mvfderiv_apply_of_tendsto_mfderiv_chart_apply`).
 
 This is the counterpart, for any metric and with the time to a level in place of a coordinate
 of a box chart, of Tau Ceti's theorem
@@ -67,40 +64,6 @@ public section
 open Bundle Filter Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold Topology
 
-section ChartReading
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-  {q : OpenPartialHomeomorph M E} {f : M → F}
-
-/-- Let `f` be `C¹` at a point `z₀` of the source of a chart `q` of the maximal `C¹` atlas of a
-manifold modelled on `E`. If `y a → z₀` and the readings through the differential of `q` of
-tangent vectors `X a` at `y a` tend to the reading of a tangent vector `X₀` at `z₀`, then
-`df_{y a} (X a)` tends to `df_{z₀} X₀`. -/
-theorem ContMDiffAt.tendsto_mvfderiv_apply_of_tendsto_mfderiv_chart_apply {z₀ : M}
-    (hf : ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜, F) 1 f z₀) (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M)
-    (hz₀ : z₀ ∈ q.source) {α : Type*} {l : Filter α} {y : α → M}
-    (hy : Tendsto y l (𝓝 z₀)) {X : ∀ a, TangentSpace 𝓘(𝕜, E) (y a)}
-    {X₀ : TangentSpace 𝓘(𝕜, E) z₀}
-    (hX : Tendsto (fun a ↦ mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q (y a) (X a)) l
-      (𝓝 (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q z₀ X₀))) :
-    Tendsto (fun a ↦ mvfderiv 𝓘(𝕜, E) f (y a) (X a)) l (𝓝 (mvfderiv 𝓘(𝕜, E) f z₀ X₀)) := by
-  -- On the source of `q`, `df_z v` is `df_z ∘ dq_z⁻¹` applied to the reading `dq_z v`.
-  have hread {z : M} (hz : z ∈ q.source) (v : TangentSpace 𝓘(𝕜, E) z) :
-      (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) f z ∘L (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q z).inverse : E →L[𝕜] F)
-        (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q z v) = mvfderiv 𝓘(𝕜, E) f z v := by
-    rw [mvfderiv_eq_mfderiv_apply]
-    exact congrArg (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) f z)
-      ((TauCeti.isInvertible_mfderiv_chart hq hz).inverse_apply_self v)
-  have hlim := (isBoundedBilinearMap_apply.continuous.tendsto _).comp
-    (((hf.continuousAt_mfderiv_comp_inverse_mfderiv_chart hq hz₀).tendsto.comp hy).prodMk_nhds hX)
-  rw [hread hz₀] at hlim
-  exact hlim.congr' ((hy.eventually (q.open_source.mem_nhds hz₀)).mono fun a ha ↦ hread ha (X a))
-
-end ChartReading
-
 namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -108,19 +71,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ}
-
-variable (g) in
-/-- **The time to a level on a trajectory.** On the orbit of a point `z` that runs from `a` to
-`b ≠ a` under the negative gradient flow `φ` of `f`, if `f (φ_T z) = c` then the time
-`Flow.levelCrossingTime φ f c z` the orbit takes to reach the level `{f = c}` is `T`. -/
-theorem levelCrossingTime_negGradientFlow_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a b z : M}
-    (hab : a ≠ b)
-    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
-    {T c : ℝ} (hT : f (negGradientFlow g hf T z) = c) :
-    Flow.levelCrossingTime (negGradientFlow g hf) f c z = T :=
-  ((Flow.eq_levelCrossingTime_iff
-    (strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz) ⟨T, hT⟩).2
-      hT).symm
 
 namespace IsMorseSmaleGradient
 
@@ -136,7 +86,11 @@ theorem levelCrossingTime_eq_and_tendsto_atTop_of_broken {p q : M} (hpq : p ≠ 
     (hT : Tendsto T atTop atTop) (hTf : ∀ n, f (negGradientFlow g hf (T n) (y n)) = c) :
     (∀ n, Flow.levelCrossingTime (negGradientFlow g hf) f c (y n) = T n) ∧
       Tendsto (fun n ↦ Flow.levelCrossingTime (negGradientFlow g hf) f c (y n)) atTop atTop := by
-  have ht n := levelCrossingTime_negGradientFlow_eq g hf hpq (hyn n) (hTf n)
+  -- `f` strictly decreases along the orbit of `yₙ`, so it meets the level only at `Tₙ`.
+  have ht n : Flow.levelCrossingTime (negGradientFlow g hf) f c (y n) = T n :=
+    ((Flow.eq_levelCrossingTime_iff
+      (strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hpq (hyn n))
+        ⟨T n, hTf n⟩).2 (hTf n)).symm
   exact ⟨ht, hT.congr fun n ↦ (ht n).symm⟩
 
 /-- **Near a once-broken trajectory, the gluing vector shortens the time to the level.** Take the
@@ -211,7 +165,7 @@ theorem eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken (h : IsMorseSmal
       g hf hrq hz₀
   have hc : f q < f z₀ ∧ f z₀ < f p :=
     ⟨hz₀f.1, hz₀f.2.trans (hy₀f.1.trans hy₀f.2)⟩
-  have ht n := levelCrossingTime_negGradientFlow_eq g hf hpq (hyn n) (hTf n)
+  have ht := (levelCrossingTime_eq_and_tendsto_atTop_of_broken hpq hyn hT hTf).1
   set X : ∀ n, TangentSpace 𝓘(ℝ, E) (y n) := fun n ↦ (τ n (jC (γg n)) : E)
   -- The derivative along the projected vector, in terms of `df` at `zₙ` and at `yₙ`.
   have hformula (n : ℕ) :
