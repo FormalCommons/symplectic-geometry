@@ -24,6 +24,8 @@ the closed stratum of `t`, so that `Y_I^s ⊆ ∂Y_I^t`. Write `C_IJ = regLocusS
   slice `C_IJ ∩ ∂Y_J^t`.
 * `regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice`: the footprint maps of the
   two slices commute with these inclusions and the inclusion `Y_I^s → ∂Y_I^t`.
+  `ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint` is the same square
+  in `TopCat`.
 * `preimage_inclusion_comp_regStratumIio_inter_regLocusSlice`: under a map to `Y_J^s`, the
   preimages of `C_IJ ∩ ∂Y_J^t` and of `C_IJ ∩ Y_J^s` agree.
 * `sliceNormalOrientationIso_restrictMap`: the slice comparisons
@@ -89,6 +91,20 @@ theorem regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice {I 
   simp only [ContinuousMap.comp_apply, coe_regLocusSliceInterFootprint_apply,
     ContinuousMap.coe_inclusion, coe_inclusion]
   congr 1
+
+/-- `regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice` as a commutative square
+of `TopCat`: the inclusion `D → ∂Y_J^t ↓∩ C_IJ` followed by the footprint map to `∂Y_I^t` is the
+footprint map `ψ : D → Y_I^s` followed by the inclusion `Y_I^s → ∂Y_I^t`. -/
+theorem ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint
+    {I J : Finset A} (h : I ⊆ J) {s t : S} (hst : s < t) :
+    ofHom (σ.regStratumSliceToRegStratumIioSlice h hst) ≫
+        ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)) =
+      ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) ≫
+        ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)) := by
+  rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+    regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice]
 
 /-- For `s < t` and a map `f` to `Y_J^s`, the preimage of the slice `C_IJ ∩ ∂Y_J^t` under `f`
 followed by the inclusion `Y_J^s → ∂Y_J^t` is the preimage of the slice `C_IJ ∩ Y_J^s` under
@@ -196,8 +212,9 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
         (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))).map
         (σ.regStratumIioSliceNormalOrientationIso k h t).hom ≫
-      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-          regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice])).hom.app _ ≫
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+        (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint h
+          hst)).hom.app _ ≫
       (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
