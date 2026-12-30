@@ -145,10 +145,9 @@ theorem bijective_smul_germ_chartOrientationSheaf
     Function.Bijective fun c : k ↦ c • (𝒜.chartOrientationSheaf k I).presheaf.germ V x hx t := by
   obtain ⟨z, rfl⟩ := 𝒜.surjective_regZeroSetFootprint I x
   -- upstairs, the stalk at `z` is free of rank one, so the spanning germ is a free generator
-  obtain ⟨U, hzU, u, hu⟩ := (Sheaf.isLocallyConstantIn_iff_forall_exists_bijective_smul_germ _).1
-    (isLocallyConstantIn_sheafCompose_ihom_regZeroSetOrientationSheaf k 𝒜 I) z
-  have hgen := (LinearEquiv.ofBijective (LinearMap.toSpanSingleton k _ _) (hu z hzU)).symm
-    |>.bijective_toSpanSingleton_of_span_eq_top (ht z hx)
+  obtain ⟨e⟩ := (isLocallyConstantIn_sheafCompose_ihom_regZeroSetOrientationSheaf k 𝒜 I)
+    |>.nonempty_stalk_linearEquiv z
+  have hgen := e.bijective_toSpanSingleton_of_span_eq_top (ht z hx)
   -- the stalk maps below go through `chartOrientationSheaf_def` and the invariant sections
   rw [chartOrientationSheafObjEquiv_apply] at hgen
   -- the stabilizer of `z` fixes the spanning germ of an invariant section, so acts trivially
