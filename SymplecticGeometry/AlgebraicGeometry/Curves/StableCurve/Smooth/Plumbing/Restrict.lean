@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Restrict
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
@@ -16,11 +15,11 @@ import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 For a tree of spheres `C`, a convex nonempty set `S` of its components and marks `m` on the
 restricted gluing data, the branches of the Serre graph of `C.restrict S hS hne m` are the
-branches `(f, b)` of `C` over the nodes `f` with both ends in `S`; `TreeCurve.restrictBranch`
-sends such a branch to the same branch of `C`. It keeps sources, targets and reversal.
+branches `(f, b)` of `C` over the nodes `f` with both ends in `S`; the morphism of Serre graphs
+`TauCeti.NodalGluing.serreGraphRestrictHom` sends such a branch to the same branch of `C`.
 
 This file shows that the data that the plumbing construction of `Smoothing/Basic.lean` takes pass
-to the restriction, read through `TreeCurve.restrictBranch`:
+to the restriction, read through that morphism:
 
 * the transition matrices of the restriction between components of `S` are those of `C`, since
   `S` is convex and so the paths between its components are those of `C`
@@ -32,11 +31,6 @@ to the restriction, read through `TreeCurve.restrictBranch`:
 * the coordinates centred at the flag points and the homogeneous coordinates of the special
   points of the restriction are those of `C`, and at a mark the homogeneous coordinates of its
   position.
-
-## Main definitions
-
-* `SymplecticGeometry.StableCurve.TreeCurve.restrictBranch`: the map from the branches of the
-  restriction to those of `C`.
 
 ## Main results
 
@@ -62,7 +56,7 @@ to the restriction, read through `TreeCurve.restrictBranch`:
 
 public noncomputable section
 
-open Set TauCeti NodalGluing
+open Set TauCeti NodalGluing SerreGraph
 open scoped Matrix
 
 namespace SymplecticGeometry.StableCurve
@@ -70,45 +64,6 @@ namespace SymplecticGeometry.StableCurve
 namespace TreeCurve
 
 variable {L L' : Type*} (C : TreeCurve L) (S : Set C.V)
-
-/-! ### The branches of the restriction -/
-
-/-- **The branches of the restriction as branches of `C`.** A branch `(f, b)` of the Serre graph
-of the restricted gluing data, over a node `f` of `C` with both ends in `S`, is the branch
-`(f, b)` of `C`. -/
-def restrictBranch (e : (serreGraph (C.data.restrict S)).E) : (serreGraph C.data).E :=
-  (e.1.val, e.2)
-
-/-- A branch of the restriction is sent to the branch of `C` over the same node and side. -/
-@[simp]
-theorem restrictBranch_apply (e : (serreGraph (C.data.restrict S)).E) :
-    C.restrictBranch S e = (e.1.val, e.2) :=
-  (rfl)
-
-/-- The map from the branches of the restriction to those of `C` is injective. -/
-theorem injective_restrictBranch : Function.Injective (C.restrictBranch S) := by
-  rintro ⟨f, b⟩ ⟨f', b'⟩ h
-  rw [restrictBranch_apply, restrictBranch_apply, Prod.mk.injEq] at h
-  exact Prod.ext (Subtype.ext h.1) h.2
-
-/-- The source of a branch of the restriction is the source of its branch of `C`. -/
-theorem src_restrictBranch (e : (serreGraph (C.data.restrict S)).E) :
-    (serreGraph C.data).src (C.restrictBranch S e) =
-      ((serreGraph (C.data.restrict S)).src e).val := by
-  rw [serreGraph_src, serreGraph_src, restrictBranch_apply, ← restrictIncl_flagPoint,
-    fst_restrictIncl]
-
-/-- Reversing a branch of the restriction reverses its branch of `C`. -/
-theorem rev_restrictBranch (e : (serreGraph (C.data.restrict S)).E) :
-    (serreGraph C.data).rev (C.restrictBranch S e) =
-      C.restrictBranch S ((serreGraph (C.data.restrict S)).rev e) := by
-  rw [serreGraph_rev, serreGraph_rev, restrictBranch_apply, restrictBranch_apply]
-
-/-- The target of a branch of the restriction is the target of its branch of `C`. -/
-theorem tgt_restrictBranch (e : (serreGraph (C.data.restrict S)).E) :
-    (serreGraph C.data).tgt (C.restrictBranch S e) =
-      ((serreGraph (C.data.restrict S)).tgt e).val := by
-  rw [← SerreGraph.src_rev, rev_restrictBranch, src_restrictBranch, SerreGraph.src_rev]
 
 /-! ### Transition and branch matrices -/
 
@@ -123,20 +78,21 @@ components `u` and `v` of `S`, is the transition matrix of `C` between them. Sin
 convex, the path from `u` to `v` in `C` stays in `S`. -/
 theorem transitionMatrix_restrict (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
     (u v : S) :
-    (C.restrict S hS hne m).transitionMatrix (M ∘ C.restrictBranch S) u v =
+    (C.restrict S hS hne m).transitionMatrix (M ∘ (serreGraphRestrictHom C.data S).mapE) u v =
       C.transitionMatrix M u v := by
   refine SerreGraph.crosses_induction (motive := fun x : S ↦
-      (C.restrict S hS hne m).transitionMatrix (M ∘ C.restrictBranch S) x v =
+      (C.restrict S hS hne m).transitionMatrix (M ∘ (serreGraphRestrictHom C.data S).mapE) x v =
         C.transitionMatrix M x v)
     ((C.restrict S hS hne m).isTree.nonempty_path u v) (by simp) ?_
   intro e he ih
   replace he := he.crosses_src
-  have hC : (serreGraph C.data).Crosses ((serreGraph C.data).src (C.restrictBranch S e)) v
-      (C.restrictBranch S e) := by
-    rw [src_restrictBranch]
+  have hC : (serreGraph C.data).Crosses
+      ((serreGraph C.data).src ((serreGraphRestrictHom C.data S).mapE e)) v
+      ((serreGraphRestrictHom C.data S).mapE e) := by
+    rw [Hom.map_src, serreGraphRestrictHom_mapV, serreGraphRestrictHom_mapE]
     exact (crosses_serreGraph_restrict_iff hS).1 he
   have hT := C.transitionMatrix_eq_mul_of_crosses M hC
-  rw [src_restrictBranch, tgt_restrictBranch] at hT
+  rw [Hom.map_src, Hom.map_tgt, serreGraphRestrictHom_mapV, serreGraphRestrictHom_mapV] at hT
   rw [(C.restrict S hS hne m).transitionMatrix_eq_mul_of_crosses _ he, ih, hT,
     Function.comp_apply]
 
@@ -145,11 +101,12 @@ theorem transitionMatrix_restrict (M : (serreGraph C.data).E → Matrix (Fin 2) 
 on its branches and `τ` on the nodes kept are those of `C`, read on its branches. -/
 theorem branchMatrix_restrict (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
     (τ : C.Flag → R) :
-    (C.restrict S hS hne m).branchMatrix (Z ∘ C.restrictBranch S) (τ ∘ Subtype.val) =
-      C.branchMatrix Z τ ∘ C.restrictBranch S := by
+    (C.restrict S hS hne m).branchMatrix (Z ∘ (serreGraphRestrictHom C.data S).mapE)
+        (τ ∘ Subtype.val) =
+      C.branchMatrix Z τ ∘ (serreGraphRestrictHom C.data S).mapE := by
   funext e
   simp only [branchMatrix_def, Function.comp_apply]
-  rw [rev_restrictBranch, restrictBranch_apply]
+  rw [← Hom.map_rev, serreGraphRestrictHom_mapE]
 
 end Matrix
 
@@ -164,8 +121,8 @@ variable {S} [DecidablePred (· ∈ S)] (hS : (serreGraph C.data).IsConvex S) (h
 branch. -/
 theorem restrictIncl_specialPoint_restrict_inl (e : (serreGraph (C.data.restrict S)).E) :
     C.restrictIncl S ((C.restrict S hS hne m).marking.specialPoint (.inl e)) =
-      C.marking.specialPoint (.inl (C.restrictBranch S e)) := by
-  rw [Marking.specialPoint_inl, Marking.specialPoint_inl]
+      C.marking.specialPoint (.inl ((serreGraphRestrictHom C.data S).mapE e)) := by
+  rw [Marking.specialPoint_inl, Marking.specialPoint_inl, serreGraphRestrictHom_mapE]
   exact C.restrictIncl_flagPoint e
 
 variable {C hS hne m}
@@ -176,7 +133,8 @@ private theorem eq_inl_iff_of_restrictIncl_eq {p : (C.restrict S hS hne m).Flag 
     {q : C.Flag × Bool ⊕ L}
     (hpq : C.restrictIncl S ((C.restrict S hS hne m).marking.specialPoint p) =
       C.marking.specialPoint q)
-    (e : (serreGraph (C.data.restrict S)).E) : q = .inl (C.restrictBranch S e) ↔ p = .inl e := by
+    (e : (serreGraph (C.data.restrict S)).E) :
+    q = .inl ((serreGraphRestrictHom C.data S).mapE e) ↔ p = .inl e := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · subst h
     rw [← C.restrictIncl_specialPoint_restrict_inl hS hne m] at hpq
@@ -192,14 +150,15 @@ variable {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ}
 /-- Under the hypotheses on `y'` of `TreeCurve.NeckDiscs.restrict`, each special point of the
 restriction sits, in `C`, at a special point of `C` with the same vector. -/
 theorem exists_restrictIncl_specialPoint_eq
-    (hinl : ∀ e, y' (.inl e) = y (.inl (C.restrictBranch S e)))
+    (hinl : ∀ e, y' (.inl e) = y (.inl ((serreGraphRestrictHom C.data S).mapE e)))
     (hinr : ∀ l, ∃ q, C.restrictIncl S (m.point l) = C.marking.specialPoint q ∧
       y' (.inr l) = y q)
     (p : (C.restrict S hS hne m).Flag × Bool ⊕ L') :
     ∃ q, C.restrictIncl S ((C.restrict S hS hne m).marking.specialPoint p) =
       C.marking.specialPoint q ∧ y' p = y q := by
   rcases p with e | l
-  · exact ⟨.inl (C.restrictBranch S e), C.restrictIncl_specialPoint_restrict_inl hS hne m e,
+  · exact ⟨.inl ((serreGraphRestrictHom C.data S).mapE e),
+      C.restrictIncl_specialPoint_restrict_inl hS hne m e,
       hinl e⟩
   · rw [Marking.specialPoint_inr]
     exact hinr l
@@ -217,33 +176,36 @@ another point of its component, which as a mark of the restriction would then li
 the restriction. -/
 theorem NeckDiscs.restrict {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     {τ : C.Flag → ℂ} {r : C.Flag → ℝ} (h : C.NeckDiscs Z y τ r)
-    (hinl : ∀ e, y' (.inl e) = y (.inl (C.restrictBranch S e)))
+    (hinl : ∀ e, y' (.inl e) = y (.inl ((serreGraphRestrictHom C.data S).mapE e)))
     (hinr : ∀ l, ∃ q, C.restrictIncl S (m.point l) = C.marking.specialPoint q ∧
       y' (.inr l) = y q) :
-    (C.restrict S hS hne m).NeckDiscs (Z ∘ C.restrictBranch S) y' (τ ∘ Subtype.val)
-      (r ∘ Subtype.val) where
+    (C.restrict S hS hne m).NeckDiscs (Z ∘ (serreGraphRestrictHom C.data S).mapE) y'
+      (τ ∘ Subtype.val) (r ∘ Subtype.val) where
   det_ne_zero e := h.det_ne_zero _
   pos f := h.pos _
   norm_lt_sq f := h.norm_lt_sq _
   lt_norm e p hp hpe := by
     obtain ⟨q, hq, hyq⟩ := exists_restrictIncl_specialPoint_eq hinl hinr p
     have hc : (C.marking.specialPoint q).1 =
-        (C.marking.specialPoint (.inl (C.restrictBranch S e))).1 := by
+        (C.marking.specialPoint (.inl ((serreGraphRestrictHom C.data S).mapE e))).1 := by
       rw [← hq, ← C.restrictIncl_specialPoint_restrict_inl hS hne m, fst_restrictIncl,
         fst_restrictIncl, hp]
-    simpa only [hyq, Function.comp_apply, restrictBranch_apply] using
-      h.lt_norm (C.restrictBranch S e) q hc (mt (eq_inl_iff_of_restrictIncl_eq hq e).1 hpe)
+    simpa only [hyq, Function.comp_apply, serreGraphRestrictHom_mapE] using
+      h.lt_norm ((serreGraphRestrictHom C.data S).mapE e) q hc
+        (mt (eq_inl_iff_of_restrictIncl_eq hq e).1 hpe)
   lt_norm_of_norm_le e e' hee' hc := by
-    have hc' : (C.marking.specialPoint (.inl (C.restrictBranch S e))).1 =
-        (C.marking.specialPoint (.inl (C.restrictBranch S e'))).1 := by
+    have hc' : (C.marking.specialPoint (.inl ((serreGraphRestrictHom C.data S).mapE e))).1 =
+        (C.marking.specialPoint (.inl ((serreGraphRestrictHom C.data S).mapE e'))).1 := by
       rw [← C.restrictIncl_specialPoint_restrict_inl hS hne m,
         ← C.restrictIncl_specialPoint_restrict_inl hS hne m, fst_restrictIncl,
         fst_restrictIncl, hc]
-    have hee'' : (C.restrictBranch S e).1 ≠ (C.restrictBranch S e').1 := by
-      rw [restrictBranch_apply, restrictBranch_apply]
+    have hee'' : ((serreGraphRestrictHom C.data S).mapE e).1 ≠
+        ((serreGraphRestrictHom C.data S).mapE e').1 := by
+      rw [serreGraphRestrictHom_mapE, serreGraphRestrictHom_mapE]
       exact fun h' ↦ hee' (Subtype.ext h')
-    simpa only [Function.comp_apply, restrictBranch_apply] using
-      h.lt_norm_of_norm_le (C.restrictBranch S e) (C.restrictBranch S e') hee'' hc'
+    simpa only [Function.comp_apply, serreGraphRestrictHom_mapE] using
+      h.lt_norm_of_norm_le ((serreGraphRestrictHom C.data S).mapE e)
+        ((serreGraphRestrictHom C.data S).mapE e') hee'' hc'
 
 /-- **Dependent vectors of the restriction.** If two special points of one component of `C` with
 dependent vectors `y` are equal, and `y'` is as in `TreeCurve.NeckDiscs.restrict`, then two
@@ -251,7 +213,7 @@ special points of one component of the restriction with dependent vectors `y'` a
 theorem eq_of_det_eq_zero_restrict
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       (Matrix.of ![y p, y q]).det = 0 → p = q)
-    (hinl : ∀ e, y' (.inl e) = y (.inl (C.restrictBranch S e)))
+    (hinl : ∀ e, y' (.inl e) = y (.inl ((serreGraphRestrictHom C.data S).mapE e)))
     (hinr : ∀ l, ∃ q, C.restrictIncl S (m.point l) = C.marking.specialPoint q ∧
       y' (.inr l) = y q)
     (p p' : (C.restrict S hS hne m).Flag × Bool ⊕ L')
@@ -277,17 +239,18 @@ variable {S} [DecidablePred (· ∈ S)] (hS : (serreGraph C.data).IsConvex S) (h
 
 /-- **The centred coordinates of the restriction** are those of `C`, read on its branches. -/
 theorem centeredCoord_restrict :
-    (C.restrict S hS hne m).centeredCoord = C.centeredCoord ∘ C.restrictBranch S := by
+    (C.restrict S hS hne m).centeredCoord =
+      C.centeredCoord ∘ (serreGraphRestrictHom C.data S).mapE := by
   funext e
   rw [centeredCoord_def, Function.comp_apply, centeredCoord_def,
-    restrictBranch_apply, ← restrictIncl_flagPoint, snd_restrictIncl]
+    serreGraphRestrictHom_mapE, ← restrictIncl_flagPoint, snd_restrictIncl]
 
 /-- The homogeneous coordinates of the flag point of a branch of the restriction are those of
 the flag point of its branch of `C`. -/
 @[simp]
 theorem specialVector_restrict_inl (e : (serreGraph (C.data.restrict S)).E) :
     (C.restrict S hS hne m).specialVector (.inl e) =
-      C.specialVector (.inl (C.restrictBranch S e)) := by
+      C.specialVector (.inl ((serreGraphRestrictHom C.data S).mapE e)) := by
   rw [specialVector_def, specialVector_def,
     ← C.restrictIncl_specialPoint_restrict_inl hS hne m, snd_restrictIncl]
 
