@@ -33,7 +33,7 @@ The trees of rescaled differences of the first step are passed to the later subs
 induction to the composed subsequence by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`; both are reindexed by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_equiv`. The embeddings of their
-constant levels are moved to the final tree by
+constant levels are moved to the final tree, with their images, by
 `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.exists_map_equiv`.
 The level data (`SymplecticGeometry.Floer.BubbleLevelTree.IsLevelData`) of the trees on the first
 level are those of `T` restricted to it (`IsLevelData.subtype_level_eq`), and those of the
@@ -74,12 +74,14 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   no new children (`IsHangEmbedding`);
 * when `y b` is the only point of a `b'` on the level `l b` tending to `q b`, the root of `S b` is
   a child of `l b` found at `q b`;
-* at a point `p` that is the limit of the points `y b` of several `b` on one level `a`, there is
-  a tree `P` of rescaled differences of these points along `φ` (`IsRescalingTree`) whose constant
-  levels embed in `R` through `ιP` (`IsConstLevelsEmbedding`): its root as a child of `a`, found
-  at `p`, with its parents and bubbling points, each with the constant sphere at the value of
-  `u a` at `p` and with at least two children; and the root of each such `S b` takes the place
-  of the leaf of `b` in `P`;
+* at each point `p` that is the limit of the points `y b` of several `b` on one level `a`, there
+  is a tree `P (a, p)` of rescaled differences of these points along `φ` (`IsRescalingTree`)
+  whose constant levels embed in `R` through `ιP (a, p)` (`IsConstLevelsEmbedding`): its root as
+  a child of `a`, found at `p`, with its parents and bubbling points, each with the constant
+  sphere at the value of `u a` at `p` and with at least two children; and the root of each such
+  `S b` takes the place of the leaf of `b` in `P (a, p)`;
+* every level of `R` is the image of a level of `T` under `ιT`, of a level of some `S b` under
+  `ιS b`, or of a constant level of some `P (a, p)` under `ιP (a, p)`;
 * a level `x` of `R` with a constant sphere has at least two children when this holds in every
   `S b` and, if `x` is the image of a level of `T`, at that level of `T`; so every level of `R`
   other than its root has this property when every level of `T` other than its root has it;
@@ -96,12 +98,16 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Finite s]
       (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι), R.IsHangEmbedding U T u (range l) V ιT ιS ∧
       (∀ b, (∀ b', l b' = l b → q b' = q b → b' = b) →
         R.parent (ιS b (S b).root) = some (ιT (l b)) ∧ R.w (ιS b (S b).root) = q b) ∧
-      (∀ a p, 1 < Nat.card {b // l b = a ∧ q b = p} →
-        ∃ (P : BubbleLevelTree p) (e : {b // l b = a ∧ q b = p} ↪ P.ι)
-          (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
-          P.IsRescalingTree (fun (b : {b // l b = a ∧ q b = p}) ν ↦ y b ν) p φ e c ε ∧
-          ∃ ιP, R.IsConstLevelsEmbedding U P e (some (ιT a))
-            (u a (equivRealProdCLM.symm p : ℂ)) (fun b ↦ ιS b (S b).root) ιP) ∧
+      (∃ (P : ∀ k : {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}},
+          BubbleLevelTree k.val.2)
+        (e : ∀ k, {b // l b = k.val.1 ∧ q b = k.val.2} ↪ (P k).ι)
+        (c : ∀ k, (P k).ι → ℕ → ℝ × ℝ) (ε : ∀ k, (P k).ι → ℕ → ℝ)
+        (ιP : ∀ k, {x // x ∉ range (e k)} → R.ι),
+        (∀ k, (P k).IsRescalingTree (fun (b : {b // l b = k.val.1 ∧ q b = k.val.2}) ν ↦ y b ν)
+            k.val.2 φ (e k) (c k) (ε k) ∧
+          R.IsConstLevelsEmbedding U (P k) (e k) (some (ιT k.val.1))
+            (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (fun b ↦ ιS b (S b).root) (ιP k)) ∧
+        ∀ x, (∃ a, ιT a = x) ∨ (∃ b j, ιS b j = x) ∨ ∃ k z, ιP k z = x) ∧
       ((∀ b, (S b).IsStable (V b)) →
         ∀ x, (∀ a, ιT a = x → (∀ z z', u a z = u a z') →
           2 ≤ Nat.card {r // T.parent r = some a}) →
@@ -120,20 +126,24 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Finite s]
         inr_ne_inl := fun b ↦ isEmptyElim b
         eq_of_inr_eq := fun b ↦ isEmptyElim b
         isAttached := hu },
-      fun b ↦ isEmptyElim b, fun a p hp ↦ ?_, fun _ x hT ↦ hT x rfl,
+      fun b ↦ isEmptyElim b, ?_, fun _ x hT ↦ hT x rfl,
       fun x ↦ .inr (.inl ⟨x, rfl⟩),
       (hasSameSpheres_sumElim_of_forall_const u fun x ↦ isEmptyElim x.1).symm⟩
-    simp at hp
+    -- With no trees to hang, there is no point of collision.
+    have : IsEmpty {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}} :=
+      ⟨fun k ↦ by simpa using k.property⟩
+    exact ⟨isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim, isEmptyElim,
+      fun x ↦ .inl ⟨x, rfl⟩⟩
   obtain ⟨b₀⟩ := hs
   obtain ⟨a₀, ha₀⟩ : ∃ a, l b₀ = a := ⟨_, rfl⟩
   -- Hang the trees on the level `a₀`.
-  obtain ⟨φ₁, hφ₁, R₁, U₁, ιT₁, ιS₁, H, h9, h10, h11, hU₁, h12'⟩ :=
+  obtain ⟨φ₁, hφ₁, R₁, U₁, ιT₁, ιS₁, H, h9, ⟨P₁, e₁, c₁, ε₁, ιP₁, hP₁, hcov₁⟩, h11, hU₁, h12'⟩ :=
     exists_strictMono_isRescalingTree_graft (s := {b // l b = a₀}) T hu a₀
       (S := fun b ↦ S b) (fun b ↦ hV b) (hl.subtype_level_eq a₀)
   -- Hang the others, on the tree `R₁`.
   have hlt : Nat.card {b // l b ≠ a₀} < n :=
     hn ▸ Finite.card_subtype_lt (p := fun b ↦ l b ≠ a₀) (x := b₀) (by simp [ha₀])
-  obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, G, g9, g10, g11, hU, g12'⟩ :=
+  obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, G, g9, ⟨P₂, e₂, c₂, ε₂, ιP₂, hP₂, hcov₂⟩, g11, hU, g12'⟩ :=
     ih _ hlt R₁ H.isAttached (fun b : {b // l b ≠ a₀} ↦ ιT₁ (l b)) (S := fun b ↦ S b)
       (fun b ↦ hV b)
       (((hl.comp_injective Subtype.val_injective).map ιT₁.injective H.inl.w_eq H.inl.sphere_eq
@@ -152,8 +162,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Finite s]
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT₁.trans ιT₂, ιS,
     H.trans (fun b ↦ l b = a₀) G (singleton_subset_iff.2 ⟨b₀, ha₀⟩)
       (range_subset_iff.2 fun b ↦ ⟨l b, mem_range_self _, rfl⟩) hS₁ hS₂, fun b hb ↦ ?_,
-    fun a p hp ↦ ?_,
-    fun hS x hT ↦ g11 (fun b ↦ hS b) x fun a₁ ha₁ ↦ h11 (fun b ↦ hS b) a₁ fun a ha ↦
+    ?_, fun hS x hT ↦ g11 (fun b ↦ hS b) x fun a₁ ha₁ ↦ h11 (fun b ↦ hS b) a₁ fun a ha ↦
       hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun x ↦ ?_, hsame⟩
   · by_cases h : l b = a₀
     · obtain ⟨e1, e2⟩ := h9 ⟨b, h⟩ fun b' hb' ↦ Subtype.ext (hb b' (b'.property.trans h.symm) hb')
@@ -161,24 +170,77 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Finite s]
       exact ⟨rfl, rfl⟩
     · rw [hS₂ b h]
       exact g9 ⟨b, h⟩ fun b' hb' hq' ↦ Subtype.ext (hb b' (ιT₁.injective hb') hq')
-  · by_cases ha : a = a₀
-    · subst ha
-      let σ := Equiv.subtypeSubtypeEquivSubtypeInter (fun b ↦ l b = a) (fun b ↦ q b = p)
-      obtain ⟨P, e, c, ε, hR, ιP, hP⟩ := h10 p (by rwa [Nat.card_congr σ])
-      exact ⟨P, σ.symm.toEmbedding.trans e, c, ε, (hR.comp_equiv σ.symm).comp_strictMono hφ₂,
-        hP.exists_map_equiv G.inl σ
-          (fun b ↦ by rw [Equiv.subtypeSubtypeEquivSubtypeInter_apply_coe, hS₁ _ b.val.property])⟩
-    · let σ : {b : {b // l b ≠ a₀} // ιT₁ (l b) = ιT₁ a ∧ q b = p} ≃ {b // l b = a ∧ q b = p} :=
-        (Equiv.subtypeEquivRight fun _ ↦ by rw [ιT₁.injective.eq_iff]).trans
-        (Equiv.subtypeSubtypeEquivSubtype fun h ↦ h.1.trans_ne ha)
-      obtain ⟨P, e, c, ε, hR, ιP, hP⟩ := g10 (ιT₁ a) p (by rwa [Nat.card_congr σ])
-      rw [H.inl.sphere_eq] at hP
-      exact ⟨P, σ.symm.toEmbedding.trans e, _, _,
-        (hR.of_comp (z := fun b ν ↦ y b.val.val ν) hφ₁.injective).comp_equiv σ.symm,
-        hP.exists_map_equiv (.refl R U) σ
+  · -- The tree of rescaled differences at a point of collision on `a₀` is one of the first step,
+    -- and one on another level is one of the second; the images of their constant levels are
+    -- those of the step they come from, moved to `R`.
+    have key : ∀ k : {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}},
+        ∃ (Pk : BubbleLevelTree k.val.2) (ek : {b // l b = k.val.1 ∧ q b = k.val.2} ↪ Pk.ι)
+          (ck : Pk.ι → ℕ → ℝ × ℝ) (εk : Pk.ι → ℕ → ℝ) (ιPk : {x // x ∉ range ek} → R.ι),
+          (Pk.IsRescalingTree (fun (b : {b // l b = k.val.1 ∧ q b = k.val.2}) ν ↦ y b ν)
+              k.val.2 (φ₁ ∘ φ₂) ek ck εk ∧
+            R.IsConstLevelsEmbedding U Pk ek (some ((ιT₁.trans ιT₂) k.val.1))
+              (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (fun b ↦ ιS b (S b).root) ιPk) ∧
+          (∀ k₁, k.val = (a₀, Subtype.val k₁) → ιT₂ '' range (ιP₁ k₁) ⊆ range ιPk) ∧
+          ∀ k₂, Subtype.val k₂ = (ιT₁ k.val.1, k.val.2) → range (ιP₂ k₂) ⊆ range ιPk := by
+      rintro ⟨⟨a, p⟩, hp⟩
+      dsimp only at hp ⊢
+      by_cases ha : a = a₀
+      · subst ha
+        let σ := Equiv.subtypeSubtypeEquivSubtypeInter (fun b ↦ l b = a) (fun b ↦ q b = p)
+        let k₁ : {p : ℝ × ℝ // 1 < Nat.card {b : {b // l b = a} // q b = p}} :=
+          ⟨p, by rwa [Nat.card_congr σ]⟩
+        obtain ⟨hR, hP⟩ := hP₁ k₁
+        obtain ⟨ιP', hP', hrange⟩ := hP.exists_map_equiv G.inl σ (ρ := fun b ↦ ιS b (S b).root)
+          (fun b ↦ by rw [Equiv.subtypeSubtypeEquivSubtypeInter_apply_coe, hS₁ _ b.val.property])
+        refine ⟨P₁ k₁, σ.symm.toEmbedding.trans (e₁ k₁), c₁ k₁, ε₁ k₁, ιP',
+          ⟨(hR.comp_equiv σ.symm).comp_strictMono hφ₂, hP'⟩, fun k₁' hk ↦ ?_, fun k₂ hk ↦ ?_⟩
+        · obtain rfl : k₁' = k₁ := Subtype.ext (Prod.ext_iff.1 hk).2.symm
+          exact hrange.ge
+        · -- No tree of the second step hangs on `a`.
+          obtain ⟨⟨⟨b, hb⟩, hb₁, -⟩⟩ := (Nat.card_pos_iff.1 (zero_lt_one.trans k₂.property)).1
+          rw [hk] at hb₁
+          exact (hb (ιT₁.injective hb₁)).elim
+      · let σ : {b : {b // l b ≠ a₀} // ιT₁ (l b) = ιT₁ a ∧ q b = p} ≃ {b // l b = a ∧ q b = p} :=
+          (Equiv.subtypeEquivRight fun _ ↦ by rw [ιT₁.injective.eq_iff]).trans
+          (Equiv.subtypeSubtypeEquivSubtype fun h ↦ h.1.trans_ne ha)
+        let k₂ : {k : R₁.ι × (ℝ × ℝ) //
+            1 < Nat.card {b : {b // l b ≠ a₀} // ιT₁ (l b) = k.1 ∧ q b = k.2}} :=
+          ⟨(ιT₁ a, p), by rwa [Nat.card_congr σ]⟩
+        obtain ⟨hR, hP⟩ := hP₂ k₂
+        rw [H.inl.sphere_eq] at hP
+        obtain ⟨ιP', hP', hrange⟩ := hP.exists_map_equiv (.refl R U) σ
+          (ρ := fun b ↦ ιS b (S b).root)
           (fun b ↦ by
             rw [Equiv.trans_apply, Equiv.subtypeSubtypeEquivSubtype_apply_coe,
-              Equiv.subtypeEquivRight_apply_coe, hS₂ _ b.val.property, Embedding.coe_refl, id])⟩
+              Equiv.subtypeEquivRight_apply_coe, hS₂ _ b.val.property, Embedding.coe_refl, id])
+        refine ⟨P₂ k₂, σ.symm.toEmbedding.trans (e₂ k₂), _, _, ιP',
+          ⟨(hR.of_comp (z := fun b ν ↦ y b.val.val ν) hφ₁.injective).comp_equiv σ.symm, hP'⟩,
+          fun k₁ hk ↦ (ha (Prod.ext_iff.1 hk).1).elim, fun k₂' hk ↦ ?_⟩
+        obtain rfl : k₂' = k₂ := Subtype.ext hk
+        rw [hrange, Embedding.coe_refl, image_id]
+    choose P e c ε ιP hP hc₁ hc₂ using key
+    refine ⟨P, e, c, ε, ιP, hP, fun x ↦ ?_⟩
+    -- A level of `R` is a level of `R₁`, of a tree off `a₀` or a constant level of the second
+    -- step; and a level of `R₁` is a level of `T`, of a tree on `a₀` or a constant level of the
+    -- first step.
+    obtain ⟨r, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k₂, z, rfl⟩ := hcov₂ x
+    · obtain ⟨a, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k₁, z, rfl⟩ := hcov₁ r
+      · exact .inl ⟨a, rfl⟩
+      · exact .inr (.inl ⟨b.val, j, hS₁ b.val b.property j⟩)
+      · let σ := Equiv.subtypeSubtypeEquivSubtypeInter (fun b ↦ l b = a₀) (fun b ↦ q b = k₁.val)
+        obtain ⟨z', hz'⟩ := hc₁ ⟨(a₀, k₁.val), lt_of_lt_of_eq k₁.property (Nat.card_congr σ)⟩ k₁
+          rfl (mem_image_of_mem _ (mem_range_self z))
+        exact .inr (.inr ⟨_, z', hz'⟩)
+    · exact .inr (.inl ⟨b.val, j, hS₂ b.val b.property j⟩)
+    · -- A point of collision of the second step is on the image of a level other than `a₀`.
+      obtain ⟨⟨⟨b, hb⟩, hb₁, -⟩⟩ := (Nat.card_pos_iff.1 (zero_lt_one.trans k₂.property)).1
+      let σ : {b' : {b // l b ≠ a₀} // ιT₁ (l b') = k₂.val.1 ∧ q b' = k₂.val.2} ≃
+          {b' // l b' = l b ∧ q b' = k₂.val.2} :=
+        (Equiv.subtypeEquivRight fun _ ↦ by rw [← hb₁, ιT₁.injective.eq_iff]).trans
+        (Equiv.subtypeSubtypeEquivSubtype fun h ↦ h.1.trans_ne hb)
+      obtain ⟨z', hz'⟩ := hc₂ ⟨(l b, k₂.val.2), lt_of_lt_of_eq k₂.property (Nat.card_congr σ)⟩
+        k₂ (Prod.ext hb₁.symm rfl) (mem_range_self z)
+      exact .inr (.inr ⟨_, z', hz'⟩)
   · -- A sphere of `R` is constant, one of `R₁` or one of a tree off `a₀`; and a sphere of `R₁`
     -- is constant, one of `T` or one of a tree on `a₀`.
     obtain h | ⟨a₁, h⟩ | ⟨b, j, h⟩ := hU x

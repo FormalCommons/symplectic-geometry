@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComp
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Merge
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceLeavesEmbedding
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RescalingTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 
@@ -224,9 +225,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
   -- They tend to `0`, the point `∞` read in that chart.
   have hw0 (k : {k // k ∉ s}) : Tendsto (fun ν ↦ w k (φ ν)) atTop (𝓝 0) := by
     have h := (equivRealProdCLM.continuous.tendsto _).comp
-      ((invChart.continuousAt (by simp : (∞ : OnePoint ℂ) ∈ invChart.source)).tendsto.comp
-        (hinf k k.property))
-    rwa [invChart_infty, map_zero] at h
+      (tendsto_invChart_of_tendsto_infty (hinf k k.property))
+    rwa [map_zero] at h
   -- Eventually they and `0` are pairwise distinct: a child is attached neither at the point of
   -- another child nor at the node of `a ν` toward its parent, which is `g ν ∞`.
   have hz : ∀ᶠ ν in atTop,
@@ -285,7 +285,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
   by_cases hA : Nonempty A
   · -- Join the trees of `A`, through the tree of rescaled differences of their points in the
     -- chart at `∞`, with `0` for the merged tree.
-    obtain ⟨φ', hφ', R', U', ιS, hR', hsame', hfull, halt⟩ :=
+    obtain ⟨φ', hφ', R', U', ιS, hR', hsame', hlev, hfull, halt⟩ :=
       exists_isStableAttached_isFullSubtreeEmbedding (s := A)
         (z := fun i ν ↦ i.val.elim (0 : ℝ × ℝ) fun k ↦ w k (φ ν))
         (hz.mono fun _ h ↦ h.comp Subtype.val_injective) (q := 0)
@@ -296,19 +296,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
           obtain ⟨_ | k, hi⟩ := i
           · exact ⟨hUA, hUinf, ⟨hi.resolve_left fun h ↦ h rfl⟩⟩
           · exact ⟨(hV k).isAttached, hvinf k k.property, (hV k).isStable⟩
-    -- Every level of the joined tree is a level of a tree of `A` or has a constant sphere.
-    have hlev (X : R'.ι) : (∃ (i : A) (j : (S' i).ι), U' X = V' i j) ∨ ∃ m, U' X = fun _ ↦ m := by
-      rcases halt with ⟨-, i, hX⟩ | ⟨-, P, eP, c, ε, -, ιP, hRP⟩
-      · obtain ⟨j, rfl⟩ := hX X
-        exact .inl ⟨i, j, (hfull i).sphere_eq j⟩
-      · rcases hRP.exists_eq X with ⟨i, j, rfl⟩ | ⟨p, rfl⟩
-        exacts [.inl ⟨i, j, (hfull i).sphere_eq j⟩, .inr ⟨_, hRP.sphere_eq p⟩]
     have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
         IsPseudoholomorphic OnePoint.almostComplexStructure (σ.J L.b₀) (U' X) := by
-      rcases hlev X with ⟨⟨_ | k, _⟩, j, h⟩ | ⟨m, h⟩
+      rcases hlev X with ⟨⟨_ | k, _⟩, j, h⟩ | h
       · rw [h]; exact ⟨hUs j, hUJ j⟩
       · rw [h]; exact ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩
-      · rw [h]; exact hregC m
+      · rw [h]; exact hregC _
     refine ⟨φ ∘ φ', hφ.comp hφ', .inl ⟨s, R, U, fun k hk ↦ (hinf k hk).comp hφ'.tendsto_atTop,
       hroot, hUA, ⟨ι, hι⟩, hsame, A, hsomeA, hnoneA, R', U', ιS,
       isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩, hsame'.trans hsameA, hfull, ?_⟩⟩

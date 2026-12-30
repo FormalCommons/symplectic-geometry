@@ -108,7 +108,7 @@ transports along these equalities, is a chain homotopy from `ρ` followed by the
 (`SymplecticGeometry.CircleMFSet.IsSaturated.exists_prism_extension`), which gives
 `SymplecticGeometry.CircleMFSet.IsSaturated.chainsPrismHomotopy`.
 
-This is the prism homotopy of step 7 of the route to `CircleMFSet.homologyIso` in
+This is the prism homotopy of step 7 of the route to `CircleMFSet.IsSaturated.homologyIso` in
 `design/circle-implicit-atlases.md`. It
 adapts the prism argument of [Pardon2016, proof of Lemma 8.7.10], and the prism operator of
 singular homology [Hatcher2002, §2.1, proof of Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into

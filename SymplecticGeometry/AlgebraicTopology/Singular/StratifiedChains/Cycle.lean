@@ -15,8 +15,8 @@ import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegm
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedCycle
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedExcision
 import SymplecticGeometry.AlgebraicTopology.Singular.StratumCollarSuspension
+import SymplecticGeometry.CategoryTheory.Preadditive.ZSMul
 import SymplecticGeometry.Topology.Stratification.CellLike
-import TauCeti.CategoryTheory.Preadditive.IsIso
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -256,8 +256,8 @@ theorem quasiIso_stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B
     obtain ⟨t, ht, P, ε, Φ, hε, H⟩ := exists_stratifiedCycle R p L d h hM hpB hi
     have := he' t ht (DimStep.le_of_path P)
     have hiso : IsIso (ε j • (homologyMap (((TopPair.singularChainComplexFunctor C).map
-        ((L.coboundaryPath P).hom ≫ e t ht)).app _) j ≫ (Φ j (i + j) rfl).hom)) := by
-      rcases hε j with hε | hε <;> simp only [hε, one_smul, neg_smul] <;> infer_instance
+        ((L.coboundaryPath P).hom ≫ e t ht)).app _) j ≫ (Φ j (i + j) rfl).hom)) :=
+      IsIso.zsmul_of_isUnit (Int.isUnit_iff.2 (hε j)) _
     rwa [← H e he j (i + j) rfl, stratifiedChainsToPointComplSingularChains_def,
       homologyMap_comp, isIso_comp_left_iff, isIso_comp_right_iff] at hiso
   · -- In degrees `m < i ≤ d`, both sides vanish.
@@ -412,8 +412,8 @@ theorem quasiIso_stratifiedChainsToHomotopyCofiber (h : TauCeti.IsCellLike σ di
     obtain ⟨j, hj⟩ : ∃ j, i + j = n + 1 := ⟨n + 1 - i, by omega⟩
     have := hf' s hs (DimStep.le_of_path P) hsB
     have hiso : IsIso (ε j • (homologyMap (((TopPair.singularChainComplexFunctor C).map
-        ((L.coboundaryPath P).hom ≫ f s hs)).app _) j ≫ (Φ j n hj).hom)) := by
-      rcases hε j with hε | hε <;> simp only [hε, one_smul, neg_smul] <;> infer_instance
+        ((L.coboundaryPath P).hom ≫ f s hs)).app _) j ≫ (Φ j n hj).hom)) :=
+      IsIso.zsmul_of_isUnit (Int.isUnit_iff.2 (hε j)) _
     rwa [← H e f he hef hf j n hj, isIso_comp_left_iff, isIso_comp_right_iff] at hiso
   · -- In degrees `m < i ≤ d`, both sides vanish.
     have hmd : (m : ℤ) ≠ d := by omega
