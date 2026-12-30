@@ -126,6 +126,15 @@ theorem fibreTreeIso_point (k : Fin n ⊕ Fin r) :
       (c.fibreTree b₀).marking.point k := by
   simpa using AuxiliaryIso.apply_point (c.fibreTreeIso b₀) k
 
+-- The arrows `C ⟶ C'` have no coercion to functions of their own; the statement uses that of
+-- the underlying isomorphism `toIso`, as `BranchCoordinates.apply_pt` does.
+/-- The arrow `c.fibreTreeIso b₀` carries a point of the component of the mark `k` of the curve
+over `b₀` to the component of the mark `k` of the tree `c.fibreTree b₀`. -/
+theorem fst_fibreTreeIso_apply {z : Σ i, (c.fibre b₀).X i}
+    {k : Fin n ⊕ Fin r} (h : z.1 = ((c.fibre b₀).marking.point k).1) :
+    ((c.fibreTreeIso b₀).toIso z).1 = ((c.fibreTree b₀).marking.point k).1 := by
+  rw [Iso.fst_apply, h, ← Iso.fst_apply, AuxiliaryIso.coe_toIso, fibreTreeIso_point]
+
 namespace BranchCoordinates
 
 /-! ### Matrices of branch coordinates through an arrow to a tree of spheres
