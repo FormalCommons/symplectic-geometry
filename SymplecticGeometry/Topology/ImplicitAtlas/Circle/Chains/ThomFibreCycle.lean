@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relati
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PushforwardAugmentation
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
 import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
+import Mathlib.Algebra.Homology.ConcreteCategory
 
 /-!
 # A relative cycle of the Thom pair over a fibre circle
@@ -71,6 +72,16 @@ $B(Y)$ read in degree `-1` of `circleChains.baseChains K` is that of its homolog
 and of `circleChains.fibrePointChain` in the relative chains are read off with
 `circleChains.extendXIso_hom_chainsFunctorπ_f_extendXIso_inv`.
 
+The Thom cocycles over different rings are chosen separately, but the augmentation on the cycle of
+the fibre circle does not see the choice: it is the image of the same number computed over
+`ULift ℤ` (`circleChains.map_baseChainsAugmentation_thomComparison_app_f_fibreCycle`), hence the
+cast of an integer
+(`circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle_eq_intCast`). Indeed, both
+augmentations are values of Thom cocycles on the cycles $z$ over `K` and over `ULift ℤ`, the
+first is the change of coefficients of the second, and the Thom cocycles over `K` and over
+`ULift ℤ` agree on such cycles up to that change
+(`circleBorel.iCycles_thomCocycle_restrictScalarsChainMap_f_iCycles`).
+
 ## Main definitions
 
 * `SymplecticGeometry.circleChains.thomFibreCycle R P v`: the relative `2`-chain $z_R(P, v, w)$
@@ -83,6 +94,9 @@ and of `circleChains.fibrePointChain` in the relative chains are read off with
   change of coefficients.
 * `SymplecticGeometry.circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle`: the
   Thom cocycle on it is the augmentation of the comparison map on the cycle of the fibre circle.
+* `SymplecticGeometry.circleChains.map_baseChainsAugmentation_thomComparison_app_f_fibreCycle`:
+  that augmentation is the image of the one over `ULift ℤ`, so it is the cast of an integer
+  (`circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle_eq_intCast`).
 
 ## References
 
@@ -306,6 +320,90 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
     thomComparisonInr_f_fibrePointChain, eqToHom_comp_thomCapMap, thomFibreCycle_apply, map_add,
     map_add]
   exact congrArg₂ (· + ·) (key _) (key _)
+
+omit [IsEmpty (forget.obj P).snd] in
+/-- The comparison of the values of the Thom cocycles over `K` and over `ULift ℤ` on a relative
+`2`-cycle over `ULift ℤ`, read in degree `n` with `2 = n`. The cocycles live in degree `n`, which
+is `finrank ℝ (ULift ℂ)` in `thomCocycle`; taking it as a variable lets `subst` identify it with
+`2`, where the cycle property of the chain gives a cycle. -/
+private lemma iCycles_XIsoOfEq_restrictScalarsChainMap_f (f : ULift.{u} ℤ →+* K) {n : ℕ}
+    (h : 2 = n)
+    (τK : ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+        (ModuleCat.of K K) K (ModuleCat.of K K)).cycles n)
+    (τZ : ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ULift.{u} ℤ)
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).cycles n)
+    (hτ : ∀ z : ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).cycles n,
+      (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+        (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ τK).hom
+        ((SSetPair.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
+          (TopPair.toSSetPair.obj (thomPair (ULift.{u} ℂ) (lineBundle P)))).f _
+          (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
+            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ z)) =
+      f ((((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ULift.{u} ℤ)
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ τZ).hom
+        (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ z)))
+    (x : ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).X 2)
+    (hx : ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).d 2 1 x = 0) :
+    ((((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex (ModuleCat.of K K)).XIsoOfEq
+          h).hom ≫
+        ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex (ModuleCat.of K K) K
+          (ModuleCat.of K K)).iCycles _ τK)
+      ((SSetPair.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
+          (TopPair.toSSetPair.obj (thomPair (ULift.{u} ℂ) (lineBundle P)))).f 2 x) =
+      f (((((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).XIsoOfEq h).hom ≫
+        ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ULift.{u} ℤ)
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ τZ) x) := by
+  subst h
+  have hc := HomologicalComplex.i_cyclesMk
+    ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))) (i := 2) x 1 (ChainComplex.next_nat_succ 1) hx
+  rw [XIsoOfEq_rfl, XIsoOfEq_rfl, Iso.refl_hom, Iso.refl_hom, Category.id_comp, Category.id_comp]
+  exact (congrArg _ (congrArg _ hc)).symm.trans ((hτ _).trans (congrArg _ (congrArg _ hc)))
+
+/-- **The augmentation of the comparison map on the cycle of a fibre circle comes from
+`ULift ℤ`**: for a circle pair `P` with empty subspace, a point `v` of $E(Y)$, `w` in the
+orientation module of the model circle and a ring homomorphism `f : ULift ℤ →+* K` (necessarily
+the cast), the augmentation `baseChainsAugmentation K P` of the image under `thomComparison K` of
+`fibreCycle K P v w` is the image under `f` of the same number computed over `ULift ℤ`. Both are
+values of Thom cocycles on the relative cycle `thomFibreCycle`
+(`baseChainsAugmentation_thomComparison_app_f_fibreCycle`), which commutes with the change of
+coefficients (`restrictScalarsChainMap_f_thomFibreCycle`), and the Thom cocycles over `K` and
+over `ULift ℤ` agree on such cycles (`iCycles_thomCocycle_restrictScalarsChainMap_f_iCycles`),
+although each is chosen separately. -/
+theorem map_baseChainsAugmentation_thomComparison_app_f_fibreCycle (f : ULift.{u} ℤ →+* K)
+    (w : circle.orientation ⊤) :
+    f (baseChainsAugmentation (ULift.{u} ℤ) P
+        (((thomComparison (ULift.{u} ℤ)).app P).f (-1) (fibreCycle (ULift.{u} ℤ) P v w))) =
+      baseChainsAugmentation K P (((thomComparison K).app P).f (-1) (fibreCycle K P v w)) := by
+  rw [baseChainsAugmentation_thomComparison_app_f_fibreCycle,
+    baseChainsAugmentation_thomComparison_app_f_fibreCycle,
+    ← restrictScalarsChainMap_f_thomFibreCycle v f]
+  exact (iCycles_XIsoOfEq_restrictScalarsChainMap_f f _ _ _
+    (iCycles_thomCocycle_restrictScalarsChainMap_f_iCycles (K := K) f P) _
+    (d_thomFibreCycle v w)).symm
+
+/-- **The augmentation of the comparison map on the cycle of a fibre circle is an integer**: the
+augmentation `baseChainsAugmentation K P` of the image under `thomComparison K` of
+`fibreCycle K P v w` is the cast to `K` of the integer that the same construction gives over
+`ULift ℤ`. -/
+theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle_eq_intCast
+    (w : circle.orientation ⊤) :
+    baseChainsAugmentation K P (((thomComparison K).app P).f (-1) (fibreCycle K P v w)) =
+      ((baseChainsAugmentation (ULift.{u} ℤ) P
+        (((thomComparison (ULift.{u} ℤ)).app P).f (-1) (fibreCycle (ULift.{u} ℤ) P v w))).down :
+          K) := by
+  rw [← map_baseChainsAugmentation_thomComparison_app_f_fibreCycle v
+    ((Int.castRingHom K).comp (ULift.ringEquiv : ULift.{u} ℤ ≃+* ℤ).toRingHom) w]
+  -- `ULift.ringEquiv` is `ULift.down` by definition; Mathlib has no `_apply` lemma for it.
+  rfl
 
 end Augmentation
 
