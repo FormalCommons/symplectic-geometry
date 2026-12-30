@@ -35,6 +35,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.SymplecticMap
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
+import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold.Naturality
 import TauCeti.Geometry.Symplectic.Manifold.Flat
 
@@ -131,6 +132,8 @@ proof follows that of Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.perturbe
   `d K = ι_{Y_t} ω₀` at the point.
 * `SymplecticGeometry.Floer.floerEnergyDensity_loopChart` (and `_of_hasFDerivAt`): the Floer
   energy densities of `u` and `v` agree.
+* `SymplecticGeometry.Floer.isComplexLinearMap_and_floerEnergyDensity_loopChart_of_eqOn`: the
+  two statements above at each point of an open set on which `u (s, t) = κ (t, v (s, t))`.
 * `SymplecticGeometry.Floer.hasMFDerivAt_loopChart_hamiltonianVectorField`: a curve `y` in `U`
   with `y' t = X_{H'_t} (y t)` is carried to the curve `t ↦ κ (t, y t)`, with velocity
   `X_{H_t} (κ (t, y t))`; and `SymplecticGeometry.Floer.mem_periodicSolutions_loopChart`: if `κ`
@@ -731,6 +734,49 @@ theorem floerEnergyDensity_loopChart (hθc : θ.IsClosed) (hU : IsOpen U)
     (hinv z.2 (v z) hvU) hH hσ
     (hasFDerivAt_loopChartHamiltonian_of_isSymplecticMapOn hθc hU hU₀ hκ hinv hsymp hσ
       z.2 hvU) hH'
+
+/-- **Floer's equation and the energy density on an open set read in the charts.** Under the
+hypotheses of `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff` on `θ`,
+`U`, `κ` and `σ`, with `H t` differentiable everywhere, let `S` be an open subset of `ℝ × ℝ`, and
+`v` differentiable on `S` with values in `U`, with `u (w) = κ (w.2, v w)` on `S`. At each `z ∈ S`
+where `u` solves Floer's equation for `θ`, `H` and `J`, the map `v` solves Floer's equation for
+`ω₀`, `H'_t = H_t ∘ κ t - K_t` and the structure `J` pulled back along `κ z.2`; and at each
+`z ∈ S` the Floer energy density of `v` for `ω₀` and `H'` equals that of `u` for `θ` and `H`. -/
+theorem isComplexLinearMap_and_floerEnergyDensity_loopChart_of_eqOn (hθc : θ.IsClosed)
+    (hU : IsOpen U) (hU₀ : StarConvex ℝ 0 U)
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ U))
+    (hinv : ∀ t, ∀ y ∈ U, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hsymp : ∀ t, SmoothTwoForm.IsSymplecticMapOn ω₀.constSmooth θ (fun y ↦ κ (t, y)) U)
+    (hσ : ∀ a b, σ ![a, b] = ω₀ a b) {H : ℝ → M → ℝ}
+    (hH : ∀ t x, MDifferentiableAt I 𝓘(ℝ) (H t) x) {S : Set (ℝ × ℝ)} (hS : IsOpen S)
+    {v : ℝ × ℝ → F} (hv : DifferentiableOn ℝ v S) (hvU : MapsTo v S U) {u : ℝ × ℝ → M}
+    (huv : EqOn u (fun w ↦ κ (w.2, v w)) S)
+    {J : (x : M) → AlmostComplexStructure (TangentSpace I x)} {z : ℝ × ℝ} (hz : z ∈ S) :
+    (IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J (u z))
+        (θ.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u z).toLinearMap →
+      ∃ hinv : (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (z.2, y)) (v z)).IsInvertible,
+        IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+          ((J (κ (z.2, v z))).transport hinv.toContinuousLinearEquiv.toLinearEquiv.symm)
+          (ω₀.perturbedFDeriv (fun _ _ ↦ 0)
+            (fun w x ↦ H w.2 (κ (w.2, x)) - loopChartHamiltonian I σ κ w.2 x) v z :
+            ℝ × ℝ →ₗ[ℝ] F)) ∧
+      ω₀.floerEnergyDensity (fun _ _ ↦ 0)
+        (fun w x ↦ H w.2 (κ (w.2, x)) - loopChartHamiltonian I σ κ w.2 x) v z =
+        θ.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H w.2) u z := by
+  have hvd : DifferentiableAt ℝ v z := hv.differentiableAt (hS.mem_nhds hz)
+  -- `u` is `κ (t, v)` near `z`
+  have hloc : (fun w ↦ κ (w.2, v w)) =ᶠ[𝓝 z] u := by
+    filter_upwards [hS.mem_nhds hz] with w hw
+    exact (huv hw).symm
+  refine ⟨fun hfl ↦ ⟨hinv z.2 _ (hvU hz), ?_⟩, ?_⟩
+  · exact (isComplexLinearMap_perturbedFDeriv_loopChart_iff hθc hU hU₀ hκ hinv hsymp hσ (hvU hz)
+      hvd (hH _ _) (H' := fun t x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x)
+      Filter.EventuallyEq.rfl _).1 (θ.isComplexLinearMap_perturbedMFDeriv_of_eventuallyEq
+        (fun _ _ ↦ 0) (fun w ↦ H w.2) hloc hfl)
+  · rw [← θ.floerEnergyDensity_congr_of_eventuallyEq _ _ hloc]
+    exact (floerEnergyDensity_loopChart hθc hU hU₀ hκ hinv hsymp hσ (hvU hz) hvd (hH _ _)
+      (H' := fun t x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x)
+      Filter.EventuallyEq.rfl).symm
 
 /-- **Hamiltonian orbits read in a periodic family of Darboux charts.** Under the hypotheses of
 `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff` on `θ`, `U`, `κ` and

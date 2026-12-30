@@ -269,13 +269,11 @@ theorem eventually_exists_map_range_prod_eq_and_nnnorm_le_of_tendsto
   have hlD' : ∀ D ∈ l, ∀ R ≤ L, D.MapsConeGraphs R ((k * R + η') / m) := fun D hD' R hR ↦ by
     obtain ⟨u, hu, h⟩ := hlD D hD'
     have hJu : (J : ℝ) ≤ u := ((le_max_right _ _).trans hsT₀).trans hu.1
-    have hbox : ∀ v ∈ Icc (u - J) (u - J + J),
-        negGradientFlow g hf v (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf v (B.read (w n)))) ∈
-          closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ := fun v hv ↦ by
-      have hv' : v ∈ Icc 0 (t n) := ⟨by linarith [hv.1], by linarith [hv.2, hu.2]⟩
-      exact ⟨hwn.mem_source hv', ball_subset_closedBall (hwn.mem_box hv').1,
-        ball_subset_closedBall (hwn.mem_box hv').2⟩
+    have hbox : B.MapsToReading (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ)
+        (Icc (u - J) (u - J + J)) (B.read (w n)) :=
+      (mapsToBox_iff_mapsToReading.1 hwn).mono
+        (fun v hv ↦ ⟨by linarith [hv.1], by linarith [hv.2, hu.2]⟩)
+        (prod_mono ball_subset_closedBall ball_subset_closedBall)
     have hc := B.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le_pow_mul
       (hδΦ 1 ⟨by norm_num, le_rfl⟩) hslab.boxEstimates J hbox
     rw [sub_add_cancel] at hc

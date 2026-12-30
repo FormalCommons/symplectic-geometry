@@ -12,6 +12,8 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relati
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PushforwardAugmentation
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
 import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.ModelThomCycle
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.FiberEquiv
 
 /-!
 # A relative cycle of the Thom pair over a fibre circle
@@ -56,6 +58,19 @@ sends the orbit cycle and `SymplecticGeometry.orbitCyclePointChain` over `R` to 
 (`SymplecticGeometry.restrictScalarsChainMap_f_orbitCycle`,
 `SymplecticGeometry.restrictScalarsChainMap_f_orbitCyclePointChain`).
 
+The cycle lives in one fibre: it is the image of the model relative cycle
+`circleChains.modelThomCycle R w` of $(\mathbb C, \mathbb C \setminus 0)$ under the fibre map
+$c \mapsto [v, c]$ through `v`, as a map of pairs into the Thom pair
+(`circleBorel.fiberEquivThomPairMap P v`), with no sign
+(`circleChains.singularChainComplexMap_fiberEquivThomPairMap_f_modelThomCycle`). Indeed, since
+$[u \cdot v, 1] = [v, u]$ (`circleBorel.coe_sphereBundleHomeomorph_smul`), the orbit map
+$u \mapsto u \cdot v$ of the unit circle sends the orbit cycle of `1` to $a_v$
+(`SymplecticGeometry.singularChains_map_orbitCycle`), and along it `sphereBundleHomotopy P`,
+followed by the map into the Thom pair, is the straight-line homotopy of `ULift ℂ` followed by the
+fibre map; so the chain homotopies correspond
+(`TopPair.Homotopy.singularChainComplexMap_hom_comm_comp`). The constant map at `0` followed by the
+fibre map is the constant map at $\pi(v)$ followed by $s$, which matches the two point chains.
+
 For a commutative ring `K`, this cycle computes the augmentation of the comparison map on the cycle
 of the fibre circle (`circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle`): the
 augmentation `circleChains.baseChainsAugmentation K P` of the image of
@@ -93,6 +108,9 @@ both Thom cocycles, `circleBorel.homologyπ_thomCocycle_eq_singularCohomologyInt
 * `SymplecticGeometry.circleChains.d_thomFibreCycle`: it is a relative cycle.
 * `SymplecticGeometry.circleChains.restrictScalarsChainMap_f_thomFibreCycle`: it commutes with a
   change of coefficients.
+* `SymplecticGeometry.circleChains.singularChainComplexMap_fiberEquivThomPairMap_f_modelThomCycle`:
+  it is the image of the model cycle of $(\mathbb C, \mathbb C \setminus 0)$ under the fibre map
+  through `v`.
 * `SymplecticGeometry.circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle`: the
   Thom cocycle on it is the augmentation of the comparison map on the cycle of the fibre circle.
 * `SymplecticGeometry.circleChains.map_baseChainsAugmentation_thomComparison_app_f_fibreCycle`:
@@ -119,7 +137,7 @@ universe u
 
 namespace SymplecticGeometry.circleChains
 
-open CategoryTheory TauCeti HomologicalComplex CirclePair circleBorel PLCell
+open CategoryTheory MonoidalCategory TauCeti HomologicalComplex CirclePair circleBorel PLCell
 
 attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
 
@@ -219,6 +237,131 @@ theorem restrictScalarsChainMap_f_thomFibreCycle (f : R →+* S) (w : circle.ori
         (congrArg _ (restrictScalarsChainMap_f_orbitCyclePointChain f w))))))
 
 end RestrictScalars
+
+section Model
+
+/-! ### The image of the model cycle under the fibre map through `v` -/
+
+omit [IsEmpty (forget.obj P).snd] in
+/-- The orbit map `u ↦ u • v` of `v`, as a map of pairs from the unit circle of `ULift ℂ` with
+empty subspace to $(E(Y), E(Y'))$. -/
+private def orbitPairMap :
+    TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle))) ⟶ (total ⋙ forget).obj P :=
+  TopPair.ofSubsetLift (TopCat.ofHom (X := TopCat.of (ULift.{u} Circle))
+    (Y := (forget.obj (total.obj P)).fst) ⟨fun y ↦ y.down • v,
+      continuous_uliftDown.smul continuous_const⟩) (Set.mapsTo_empty _ _)
+
+omit [IsEmpty (forget.obj P).snd] in
+private lemma orbitPairMap_fst_apply (y : ULift.{u} Circle) :
+    TopPair.Hom.fst (orbitPairMap v) y = (y.down • v : (forget.obj (total.obj P)).fst) :=
+  (TopPair.ofSubsetLift_fst_apply _ _ y).trans (TopCat.ofHom_apply _ _)
+
+/-- The constant map at $\pi(v)$, as a map of pairs from the point with empty subspace to the
+Borel pair $(B(Y), B(Y'))$. -/
+private def pointPairMap : TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1})) ⟶ base.obj P :=
+  TopPair.ofSubsetLift (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
+    (TopPair.Hom.fst (circleBorel.app P) v))) (Set.mapsTo_empty _ _)
+
+omit [IsEmpty (forget.obj P).snd] in
+private lemma pointPairMap_fst :
+    TopPair.Hom.fst (pointPairMap v) = TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
+      (TopPair.Hom.fst (circleBorel.app P) v)) :=
+  TopPair.ofSubsetLift_fst _ _
+
+/-- On the orbit of `v`, the homotopy `sphereBundleHomotopy P` followed by the map into the Thom
+pair is the straight-line homotopy of `ULift ℂ` followed by the fibre map through `v`: both send
+`(t, u)` to $[v, t u]$. -/
+private lemma orbitPairMap_whiskerRight_sphereBundleHomotopy :
+    TopPair.Hom.fst (orbitPairMap v) ▷ TopCat.I ≫ (sphereBundleHomotopy P).fst.h ≫
+        TopPair.Hom.fst (lineBundlePairToThomPair P) =
+      unitCircleHomotopy.fst.h ≫ TopPair.Hom.fst (fiberEquivThomPairMap P v) := by
+  have key (t : unitInterval) (y : ULift.{u} Circle) :
+      (sphereBundleHomotopy P).fst (t, (y.down • v : (forget.obj (total.obj P)).fst)) =
+        TopPair.Hom.fst (fiberEquivThomPairMap P v) ⟨(t : ℝ) * (y.down : ℂ)⟩ := by
+    -- The action on $E(Y)$ as the ambient space of `total.obj P` is that on `totalSpace P`.
+    have hs : (y.down • v : (forget.obj (total.obj P)).fst) =
+        @HSMul.hSMul Circle (totalSpace P) (totalSpace P) _ y.down v := by
+      rw [smul_def]
+      exact (total_act_fst_apply _ v).trans (totalSpace.ext (smul_fst P _ v).symm rfl)
+    rw [hs, sphereBundleHomotopy_fst_apply]
+    dsimp only
+    rw [coe_sphereBundleHomeomorph_smul v y.down, fiberEquivThomPairMap_fst_apply v]
+    congr 1
+    refine ((fiberEquiv P v).map_smul_of_tower (t : ℝ) _).symm.trans (congrArg _ ?_)
+    exact ULift.ext (by simp [Complex.real_smul])
+  ext p
+  exact (lineBundlePairToThomPair_fst_apply P _).trans <|
+    ((congrArg (fun x ↦ (sphereBundleHomotopy P).fst (_, x)) (orbitPairMap_fst_apply v p.1)).trans
+      (key _ _)).trans
+      (congrArg _ (unitCircleHomotopy_fst_apply (TopCat.I.homeomorph p.2, p.1)).symm)
+
+omit [IsEmpty (forget.obj P).snd] in
+/-- The orbit map of `v` sends the orbit cycle of `1`, read in relative chains, to that of `v`. -/
+private lemma singularChainComplexMap_orbitPairMap_f_orbitCycle {R : Type u} [Ring R]
+    (w : circle.orientation ⊤) :
+    (TopPair.singularChainComplexMap (orbitPairMap v) (ModuleCat.of R R)).f 1
+        (((TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).singularChainComplexπ
+          (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) =
+      ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)).f 1
+        (orbitCycle (forget.obj (total.obj P)).fst R v w) := by
+  refine (ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
+    (TopPair.singularChainComplexπ_pair_naturality (orbitPairMap v) (ModuleCat.of R R)) 1)
+      _).symm.trans (congrArg _ ((singularChains_map_orbitCycle
+        (Y := TopCat.of (ULift.{u} Circle)) (Z := (forget.obj (total.obj P)).fst)
+        (TopPair.Hom.fst (orbitPairMap v)) (fun g y ↦ ?_) _ w).trans ?_))
+  · rw [orbitPairMap_fst_apply, orbitPairMap_fst_apply, ULift.smul_down, smul_eq_mul, mul_smul]
+  · rw [orbitPairMap_fst_apply, one_smul]
+
+/-- The constant map at `0` followed by the fibre map through `v` is the constant map at
+$\pi(v)$ followed by the zero section and the map into the Thom pair. -/
+private lemma pointToZero_comp_fiberEquivThomPairMap :
+    pointToZero ≫ fiberEquivThomPairMap P v =
+      pointPairMap v ≫ lineBundleZeroSection.app P ≫ lineBundlePairToThomPair P := by
+  refine TopPair.hom_ext_of_fst _ ?_
+  ext x
+  have hx : TopPair.Hom.fst (pointPairMap v) x = TopPair.Hom.fst (circleBorel.app P) v :=
+    (TopPair.ofSubsetLift_fst_apply _ _ x).trans (TopCat.ofHom_apply _ _)
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app,
+    TopCat.comp_app, TopCat.comp_app, pointToZero_fst_apply, lineBundlePairToThomPair_fst_apply P,
+    lineBundleZeroSection_app_fst_apply, hx]
+  exact (fiberEquivThomPairMap_fst_apply_zero v).trans
+    (congrArg _ ((app_fst_apply v).trans (quotientMap_apply P v)).symm)
+
+/-- **The relative cycle over a fibre circle is the image of the model cycle**: the map of pairs
+`fiberEquivThomPairMap P v`, $c \mapsto [v, c]$ from $(\mathbb C, \mathbb C \setminus 0)$ to the
+Thom pair, sends the model relative cycle `modelThomCycle R w` to `thomFibreCycle R P v w`, with
+no sign. -/
+theorem singularChainComplexMap_fiberEquivThomPairMap_f_modelThomCycle
+    (w : circle.orientation ⊤) :
+    (TopPair.singularChainComplexMap (fiberEquivThomPairMap P v) (ModuleCat.of R R)).f 2
+      (modelThomCycle R w) = thomFibreCycle R P v w := by
+  -- The images of the two point chains.
+  have hb : (TopPair.singularChainComplexMap (fiberEquivThomPairMap P v) (ModuleCat.of R R)).f 2
+      ((TopPair.singularChainComplexMap pointToZero.{u} (ModuleCat.of R R)).f 2
+        (((TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1}))).singularChainComplexπ
+          (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w))) =
+      (TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R)).f 2
+        ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of R R)).f 2
+          (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 2
+            (singularFibrePointChain R P v w))) := by
+    have e := congrArg (fun φ ↦ (TopPair.singularChainComplexMap φ (ModuleCat.of R R)).f 2
+      (((TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1}))).singularChainComplexπ
+          (ModuleCat.of R R)).f 2 (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w)))
+      (pointToZero_comp_fiberEquivThomPairMap v)
+    simp only [TopPair.singularChainComplexMap_comp, comp_f, ModuleCat.comp_apply] at e
+    rw [singularFibrePointChain_apply, ← pointPairMap_fst, e]
+    congr 2
+    exact (ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
+      (TopPair.singularChainComplexπ_pair_naturality (pointPairMap v) (ModuleCat.of R R)) 2)
+        _).symm
+  rw [modelThomCycle_apply, thomFibreCycle_apply, map_add, map_neg, map_add, map_neg, hb,
+    ← singularChainComplexMap_orbitPairMap_f_orbitCycle]
+  congr 2
+  exact (ConcreteCategory.congr_hom (TopPair.Homotopy.singularChainComplexMap_hom_comm_comp
+    unitCircleHomotopy (sphereBundleHomotopy P) (lineBundlePairToThomPair P)
+    (orbitPairMap_whiskerRight_sphereBundleHomotopy v) (ModuleCat.of R R) 1 2) _).symm
+
+end Model
 
 section Augmentation
 

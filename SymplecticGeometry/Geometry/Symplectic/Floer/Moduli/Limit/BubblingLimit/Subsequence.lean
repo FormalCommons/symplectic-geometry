@@ -355,6 +355,12 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (fun j z hz ↦ hδ.trans_le ((hcyl' _ _).le_mass z hz))
       (fun j ↦ (hcyl' _ _).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp)
       (θ := δ₀) hδ₀ (θ' := fun j ↦ min η₁ (η₂ j)) (fun j ↦ lt_min hη₁ (hη₂ j))
+  -- The trees of the levels at their points, without the account of where their levels come
+  -- from, which is not used here.
+  have hZtree j z hz := (H.exists_of_mem j z hz).imp fun _ h ↦ And.intro h.1 (h.2.imp fun _ ↦
+    Exists.imp fun _ h ↦ And.intro h.1 (And.intro h.2.1 h.2.2.1))
+  have hPtree j z hz := (H.of_notMem j z hz).imp_left (Exists.imp fun _ ↦
+    Exists.imp fun _ h ↦ And.intro h.1 (And.intro h.2.1 h.2.2.1))
   -- The points and trees of the levels.
   obtain ⟨TF, P, R, U, hTF, hZP, hRZ, hRP, hEZ, hEP, hEroot, hQZ, hQP, hQroot⟩ :=
     exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
@@ -363,7 +369,7 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (τ := fun ν j ↦ c (lev j).1 (lev j).2 (ψ₁ ν)) (ℓ := fun j ↦ ℓ (lev j).1 (lev j).2)
       (Z := fun j ↦ Z (lev j).1 (lev j).2) (v := fun j ↦ v' (lev j).1 (lev j).2)
       (m := fun j ↦ m (lev j).1 (lev j).2) (D := fun d ↦ (H.toLimits.L d).totalEnergy)
-      (fun j ↦ (hcyl' _ _).subset_univ_prod_Ico) H.exists_of_mem H.of_notMem
+      (fun j ↦ (hcyl' _ _).subset_univ_prod_Ico) hZtree hPtree
   -- The sphere sums of the trees of the levels, from the identification of their spheres.
   classical
   have hSZ : ∀ j (z : Z (lev j).1 (lev j).2), HasSphereSum.{0} (U j z) _ := fun j z ↦

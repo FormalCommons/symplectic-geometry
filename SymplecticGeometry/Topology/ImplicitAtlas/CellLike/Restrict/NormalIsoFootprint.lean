@@ -19,8 +19,13 @@ the restricted data, for the stratification `σ.restrictCellLikeStratification s
 `σ.restrictAtlas s` and the lines `o.restrictLine s t`, satisfy the equation of the field
 `normalIso_footprintMap` of `CellLikeStratification.Orientation`.
 
-The proof reduces the equation to one of `σ` by `restrictNormalIso_footprintMap_iff`, rewrites
-its left side by
+With it, all the fields of orientation data are now proved for the restricted data, and the file
+puts them together into `Orientation.restrict s`, the orientation data of
+`σ.restrictCellLikeStratification s` over `k`, with the lemmas `restrict_line`,
+`restrict_coboundary` and `restrict_normalIso` that say what its data are.
+
+The proof of `restrictNormalIso_footprintMap` reduces the equation to one of `σ` by
+`restrictNormalIso_footprintMap_iff`, rewrites its left side by
 `pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormalOrientationIso_hom` (the
 field `o.normalIso_footprintMap h t`) and its right side by
 `sheafCompose_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv` (the field
@@ -162,14 +167,10 @@ theorem restrictNormalIso_footprintMap :
     o.pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormalOrientationIso_hom s
       h t]
   conv_rhs => rw [o.sheafCompose_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv s h t]
-  set NI := (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
-    (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
-    (o.normalIso I t).hom
   -- both sides end with `ψ^* N_I`, for the footprint map `ψ : Y_J^t ↓∩ C_IJ → Y_I^t`; the
   -- cancellations go through `comp4_comp_eq_comp5_comp` and `comp3_comp_eq_comp4_comp`, as a
   -- reassociation of the whole goal is slow
-  rw [Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k) _) _ NI]
+  rw [Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k) _) _ (o.restrictLineNormalIso s I t).hom]
   refine comp4_comp_eq_comp5_comp _ ?_
   -- then with the move of the twist by `L` past `ψ^*`, once the rest of the right side is moved
   -- inside that twist
@@ -331,6 +332,39 @@ theorem restrictNormalIso_footprintMap :
   · -- the identifications of iterated pullbacks of the orientation sheaf of `Y_I`
     exact whisker_eq _ (whisker_eq _ (Sheaf.pullbackCompIsoOfEq_hom_app_comp_inv_app_of_comm
       _ _ _ _ _ _))
+
+/-- **The restriction of orientation data to a closed stratum.** Orientation data `o` of `σ`
+over `k` give orientation data over `k` of the stratification `σ.restrictCellLikeStratification s`
+of the restricted atlas `σ.restrictAtlas s`, stratified by `Iic s`: the line of `t ≤ s` is
+`o_t ⊗ o_s^∨` (`restrictLine`), the coboundaries are those of `o` tensored with the identity of
+`o_s^∨` (`restrictCoboundary`), and condition 3 at `I` and `t` is `restrictNormalIso s I t`.
+This is the restriction of orientation data to the closed strata in Pardon's Definition 6.1.6. -/
+@[expose]
+noncomputable def restrict : (σ.restrictCellLikeStratification s).Orientation k where
+  line := o.restrictLine s
+  coboundary := o.restrictCoboundary s
+  normalIso I t := o.restrictNormalIso s I t
+  normalIso_isHom I t := o.isHom_restrictNormalIso_hom s I t
+  normalIso_footprintMap h t := o.restrictNormalIso_footprintMap s h t
+  normalIso_coboundary I _ _ htt' hdim := o.restrictNormalIso_coboundary s I htt' hdim
+
+/-- The line of `t ≤ s` in the restriction of `o` to the closed stratum of `s` is
+`o_t ⊗ o_s^∨`. -/
+@[simp]
+theorem restrict_line : (o.restrict s).line t = o.restrictLine s t :=
+  (rfl)
+
+/-- The coboundaries of the restriction of `o` are those of `o` tensored with `o_s^∨`. -/
+@[simp]
+theorem restrict_coboundary {t t' : Iic s} (htt' : t < t') (hdim : dim t' = dim t + 1) :
+    (o.restrict s).coboundary htt' hdim = o.restrictCoboundary s htt' hdim :=
+  (rfl)
+
+/-- Condition 3 of the restriction of `o` at `I` and `t ≤ s` is `restrictNormalIso s I t`. -/
+@[simp]
+theorem restrict_normalIso (I : Finset A) :
+    (o.restrict s).normalIso I t = o.restrictNormalIso s I t :=
+  (rfl)
 
 end Orientation
 

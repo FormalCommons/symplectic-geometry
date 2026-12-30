@@ -52,6 +52,10 @@ inclusion `TauCeti.NodalGluing.FlagPairData.restrictGluedIncl` of the glued curv
 smoothed tree into that of the smoothed tree
 (`TreeCurve.restrictGluedIncl_smoothingRestrictIso_smoothingIncl`).
 
+A tree given as a restriction only up to unfolding may have coordinates and gluing parameters
+that agree only propositionally with those that the isomorphism takes; compose it then with
+`TreeCurve.smoothingIsoOfEq` of `Smoothing/Basic.lean`.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingRestrictIso`: the isomorphism from the
