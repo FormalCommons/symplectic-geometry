@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.MobiusMatrix
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.MoveLift
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.ChartHomogeneous
+import SymplecticGeometry.Topology.Constructions.Sigma
 
 /-!
 # The parameters of a regluing of the genus-zero chart in tree coordinates
@@ -121,9 +122,9 @@ theorem eventually_contMDiffAt_genusZeroMarkCoords :
       ContMDiffAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, Fin r → Fin 2 → ℂ) ∞
         (genusZeroMarkCoords b₀) x := by
   filter_upwards [eventually_all.2 fun j ↦ (continuous_apply j).continuousAt.eventually
-    (OnePoint.eventually_fst_eq_and_snd_mem_chartAt_source (ι := (genusZeroTree b₀).V)
-      ((genusZeroTree b₀).marking.point (.inr j)).1
-      ((genusZeroTree b₀).marking.point (.inr j)).2)] with x hx
+    (Filter.Eventually.sigma_nhds_mk (ι := (genusZeroTree b₀).V)
+      (p := (· ∈ (chartAt ℂ ((genusZeroTree b₀).marking.point (.inr j)).2).source))
+      (chart_source_mem_nhds ℂ _) ((genusZeroTree b₀).marking.point (.inr j)).1)] with x hx
   refine contMDiffAt_pi_module_iff.2 fun j ↦ ?_
   exact ContMDiffAt.comp (g := fun z : Σ i, ((genusZeroChart r).fibre b₀).X i ↦
       chartHomogeneous ((genusZeroTree b₀).marking.point (.inr j)).2 z.2)
