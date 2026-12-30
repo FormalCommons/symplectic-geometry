@@ -22,7 +22,7 @@ Mathlib's `TopCat.Sheaf.pushforward` along a continuous map `f` is the functor
 `sheafPushforwardContinuous` of `TopologicalSpace.Opens.map f`, and Mathlib's
 `TopologicalSpace.Opens.sheafRestrict` to an open set `U` is that of the functor
 `IsOpenMap.functor` of the inclusion of `U`, so this isomorphism covers both cases;
-`SymplecticGeometry.Topology.Sheaves.Compose` reads it on the sections of a pushforward and on
+`SymplecticGeometry.Topology.Sheaves.Compose.Basic` reads it on the sections of a pushforward and on
 the stalks of a restriction. Mathlib's
 `CategoryTheory.Functor.sheafPushforwardContinuousCompSheafToPresheafIso` is the analogous
 identity for the forgetful functor `sheafToPresheaf` in place of `sheafCompose`.

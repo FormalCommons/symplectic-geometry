@@ -9,7 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientatio
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Basic
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Basic
 public import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
