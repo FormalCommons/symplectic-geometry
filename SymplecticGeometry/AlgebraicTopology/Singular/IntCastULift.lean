@@ -43,6 +43,9 @@ different categories, `ModuleCat.{v} (ULift ℤ)` and `ModuleCat.{max v u} R`.
 * `TopCat.singularChains_d_uliftIntCastChainsHom`: it commutes with the differentials, so it
   sends cycles to cycles.
 * `TopCat.singularChains_map_f_uliftIntCastChainsHom`: it is natural in continuous maps.
+* `TopCat.restrictScalarsChainMap_f_simplexChain`: the change of coefficients
+  `SSet.restrictScalarsChainMap` along a ring homomorphism `f` sends a simplex with coefficient
+  `a` to the same simplex with coefficient `f a`.
 * `TopCat.restrictScalarsChainMap_f_uliftIntCastChainsHom`: followed by the change of
   coefficients `SSet.restrictScalarsChainMap` along a ring homomorphism `f : R →+* S`, it is the
   same map with `S` in place of `R`; with a pushforward in between, this is
@@ -58,7 +61,7 @@ public section
 
 noncomputable section
 
-universe v u
+universe w v u
 
 open CategoryTheory Limits AlgebraicTopology TauCeti
 open scoped Simplicial
@@ -274,6 +277,17 @@ theorem singularChains_map_f_uliftIntCastChainsHom {X Y : TopCat.{v}} (g : X ⟶
 
 section RestrictScalars
 
+/-- The change of coefficients along a ring homomorphism `f : R₁ →+* S₁`
+(`SSet.restrictScalarsChainMap` along `ModuleCat.unitToRestrictScalars f`) sends the chain of a
+singular simplex `σ` with coefficient `a` to the chain of `σ` with coefficient `f a`. -/
+-- Not a simp lemma: `Functor.mapHomologicalComplex_obj_X` rewrites its left side.
+theorem restrictScalarsChainMap_f_simplexChain {R₁ S₁ : Type w} [Ring R₁] [Ring S₁]
+    (f : R₁ →+* S₁) {X : TopCat.{w}} {n : ℕ} (σ : (toSSet.obj X) _⦋n⦌) (a : R₁) :
+    (SSet.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f) (toSSet.obj X)).f n
+      (simplexChain σ a) = simplexChain σ (f a) := by
+  rw [simplexChain, SSet.restrictScalarsChainMap_f_ιChainComplex,
+    ModuleCat.unitToRestrictScalars_apply]
+
 variable {R} {S : Type (max v u)} [Ring S]
 
 /-- Casting integral coefficients to `R` and then changing them along a ring homomorphism
@@ -291,14 +305,9 @@ theorem restrictScalarsChainMap_f_uliftIntCastChainsHom (f : R →+* S) (X : Top
       (uliftIntCastChainsHom R X n)
   refine DFunLike.congr_fun (singularChains_addMonoidHom_ext ULift.ringEquiv
     (f := L) (g := uliftIntCastChainsHom S X n) fun σ ↦ ?_) c
-  -- `L` is the composite of the two maps, here evaluated on the chain of `σ`.
-  change (SSet.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
-      (toSSet.obj (uliftFunctor.{u}.obj X))).f n
-        (uliftIntCastChainsHom R X n (simplexChain σ 1)) = _
-  rw [uliftIntCastChainsHom_simplexChain, uliftIntCastChainsHom_simplexChain]
-  exact (SSet.restrictScalarsChainMap_f_ιChainComplex f _ _ _ _).trans
-    (congrArg (simplexChain _) ((ModuleCat.unitToRestrictScalars_apply f _).trans
-      (map_intCast f _)))
+  rw [uliftIntCastChainsHom_simplexChain]
+  exact (congrArg _ (uliftIntCastChainsHom_simplexChain R X σ _)).trans
+    ((restrictScalarsChainMap_f_simplexChain f _ _).trans (congrArg _ (map_intCast f _)))
 
 /-- Casting integral coefficients to `R`, pushing forward along a map `g` from the universe lift
 of `X`, and then changing the coefficients along a ring homomorphism `f : R →+* S`, is casting

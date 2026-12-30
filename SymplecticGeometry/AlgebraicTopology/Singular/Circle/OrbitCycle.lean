@@ -87,7 +87,6 @@ noncomputable section
 universe u
 
 open CategoryTheory TauCeti
-open scoped Simplicial
 
 namespace SymplecticGeometry
 
@@ -214,7 +213,6 @@ theorem singularChains_d_orbitCyclePointChain (g : Y ⟶ P) (v : Y) (w : circle.
   rw [orbitCyclePointChain_eq_smul g v w, pointSingularChains_d_two_one_smul,
     ← eq_smul_pointSingularChain]
 
-
 /-- The chain `orbitCyclePointChain` commutes with a change of coefficients: the change of
 coefficients along a ring homomorphism `f : R →+* S` (`SSet.restrictScalarsChainMap` along
 `ModuleCat.unitToRestrictScalars f`) sends `orbitCyclePointChain R P w` to
@@ -223,35 +221,12 @@ theorem restrictScalarsChainMap_f_orbitCyclePointChain {S : Type u} [Ring S] (f 
     (w : circle.orientation ⊤) :
     (SSet.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f) (TopCat.toSSet.obj P)).f 2
       (orbitCyclePointChain R P w) = orbitCyclePointChain S P w := by
-  -- The change of coefficients sends the chain of a simplex with coefficient `a` to the chain of
-  -- the same simplex with coefficient `f a`.
-  have hσ (n : ℕ) (σ : (TopCat.toSSet.obj P) _⦋n⦌) (a : R) :
-      (SSet.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
-        (TopCat.toSSet.obj P)).f n (simplexChain σ a) = simplexChain σ (f a) :=
-    (SSet.restrictScalarsChainMap_f_ιChainComplex f (ModuleCat.unitToRestrictScalars f)
-      (TopCat.toSSet.obj P) σ a).trans
-        (congrArg (simplexChain σ) (ModuleCat.unitToRestrictScalars_apply f a))
-  let c : TopCat.uliftFunctor.{u}.obj (TopCat.of circle) ⟶ P :=
-    TopCat.ofHom (ContinuousMap.const _ default)
-  -- The coefficient over `S` of the image of the fundamental chain in `P` is the image under `f`
-  -- of that over `R`.
-  have he : pointSingularChainsEquiv S P 1 (((singularChains S).map c).f 1
-        (TopCat.uliftIntCastChainsHom.{0, u} S (TopCat.of circle) 1
-          (circle.fundamentalSingularChain ⊤ w))) =
-      f (pointSingularChainsEquiv R P 1 (((singularChains R).map c).f 1
-        (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1
-          (circle.fundamentalSingularChain ⊤ w)))) := by
-    have hx := eq_smul_pointSingularChain (((singularChains R).map c).f 1
-      (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1
-        (circle.fundamentalSingularChain ⊤ w)))
-    rw [← simplexChain_eq_smul_pointSingularChain R P default] at hx
-    rw [← TopCat.restrictScalarsChainMap_f_singularChains_map_f_uliftIntCastChainsHom f]
-    conv_lhs => rw [hx]
-    rw [hσ, pointSingularChainsEquiv_simplexChain]
-  rw [orbitCyclePointChain_def, orbitCyclePointChain_def, pointSingularChainsEquiv_symm_apply,
-    pointSingularChainsEquiv_symm_apply, ← simplexChain_eq_smul_pointSingularChain R P default,
-    ← simplexChain_eq_smul_pointSingularChain S P default, hσ]
-  exact congrArg (simplexChain default) he.symm
+  rw [orbitCyclePointChain_def, orbitCyclePointChain_def,
+    restrictScalarsChainMap_f_pointSingularChainsEquiv_symm,
+    ← pointSingularChainsEquiv_restrictScalarsChainMap_f]
+  exact congrArg _ (congrArg _
+    (TopCat.restrictScalarsChainMap_f_singularChains_map_f_uliftIntCastChainsHom f _ 1 _))
+
 end Point
 
 section Homotopy

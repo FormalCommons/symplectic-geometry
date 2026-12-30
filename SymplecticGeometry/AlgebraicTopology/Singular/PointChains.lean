@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.IntCastULift
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.AlgebraicTopology.Singular.Point
 
@@ -25,6 +26,9 @@ elements.
   coefficient `1`.
 * `SymplecticGeometry.pointSingularChainsEquiv R P n`: the linear isomorphism between the
   singular `n`-chains of `P` and `R`, sending the chain of the simplex with coefficient `a` to `a`.
+* `SymplecticGeometry.restrictScalarsChainMap_f_pointSingularChainsEquiv_symm` and
+  `SymplecticGeometry.pointSingularChainsEquiv_restrictScalarsChainMap_f`: under this
+  isomorphism, the change of coefficients along a ring homomorphism `f` is `f`.
 * `SymplecticGeometry.existsUnique_eq_smul_pointSingularChain`: every `n`-chain of `P` is
   `r • pointSingularChain R P n` for a unique `r : R`.
 * `SymplecticGeometry.pointSingularChains_d_pointSingularChain`: the differential from degree
@@ -122,6 +126,33 @@ theorem pointSingularChainsEquiv_symm_apply (n : ℕ) (a : R) :
 theorem eq_smul_pointSingularChain {n : ℕ} (x : ((singularChains R).obj P).X n) :
     x = pointSingularChainsEquiv R P n x • pointSingularChain R P n := by
   rw [← pointSingularChainsEquiv_symm_apply, LinearEquiv.symm_apply_apply]
+
+section RestrictScalars
+
+variable {S : Type u} [Ring S] (f : R →+* S)
+
+/-- The change of coefficients along a ring homomorphism `f : R →+* S`
+(`SSet.restrictScalarsChainMap` along `ModuleCat.unitToRestrictScalars f`) sends the `n`-chain
+of a one-point space with coefficient `a` to the `n`-chain with coefficient `f a`. -/
+theorem restrictScalarsChainMap_f_pointSingularChainsEquiv_symm (n : ℕ) (a : R) :
+    (SSet.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f) (TopCat.toSSet.obj P)).f n
+      ((pointSingularChainsEquiv R P n).symm a) = (pointSingularChainsEquiv S P n).symm (f a) := by
+  rw [pointSingularChainsEquiv_symm_apply, pointSingularChainsEquiv_symm_apply,
+    ← simplexChain_eq_smul_pointSingularChain R P default,
+    ← simplexChain_eq_smul_pointSingularChain S P default,
+    TopCat.restrictScalarsChainMap_f_simplexChain]
+
+/-- The coefficient of the change of coefficients of an `n`-chain `x` of a one-point space, along
+a ring homomorphism `f : R →+* S`, is the image under `f` of the coefficient of `x`. -/
+theorem pointSingularChainsEquiv_restrictScalarsChainMap_f {n : ℕ}
+    (x : ((singularChains R).obj P).X n) :
+    pointSingularChainsEquiv S P n
+        ((SSet.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
+          (TopCat.toSSet.obj P)).f n x) = f (pointSingularChainsEquiv R P n x) := by
+  rw [← LinearEquiv.apply_symm_apply (pointSingularChainsEquiv S P n) (f _),
+    ← restrictScalarsChainMap_f_pointSingularChainsEquiv_symm, LinearEquiv.symm_apply_apply]
+
+end RestrictScalars
 
 /-- Two multiples of the chain of the constant simplex of a one-point space agree only when
 their coefficients do. -/
