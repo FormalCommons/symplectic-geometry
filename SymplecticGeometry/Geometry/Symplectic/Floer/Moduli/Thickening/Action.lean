@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
+import SymplecticGeometry.Algebra.Group.End
 import SymplecticGeometry.CategoryTheory.Endomorphism
 
 /-!
@@ -256,7 +257,7 @@ instance : MulAction ((α : A) → Equiv.Perm (Fin α.val.2.r))
     (ThickenedTrajectory σ p q β h 𝔰 A) where
   one_smul x := ext rfl HEq.rfl HEq.rfl
     (heq_of_eq (funext fun α ↦ Marking.reindex_eq_iff.2 fun l ↦ by
-      cases l <;> simp [Equiv.Perm.one_def])) (funext fun α ↦ by simp)
+      cases l <;> simp)) (funext fun α ↦ by simp)
   mul_smul γ δ x := ext rfl HEq.rfl HEq.rfl
     (heq_of_eq (funext fun α ↦ Marking.reindex_eq_iff.2 fun l ↦ by
       cases l <;> simp [Equiv.Perm.mul_def])) (funext fun α ↦ by simp)
