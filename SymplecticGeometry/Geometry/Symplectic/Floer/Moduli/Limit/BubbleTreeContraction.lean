@@ -481,18 +481,14 @@ theorem exists_embedding_comp_eq {T' : BubbleLevelTree w₀} {w₁ : ℝ × ℝ}
   have hne (j : S.ι) : ι j ≠ T.root := by
     by_cases hj : j = S.root
     · exact hj ▸ hιr
-    obtain ⟨j', hj'⟩ := S.exists_parent_eq_some hj
-    intro h
-    simpa [h, parent_root] using hι.parent_eq j j' hj'
+    exact T.apply_ne_root_of_ne_root hι.parent_eq hj
   choose g hg using fun j ↦ hrange (ι j) (hne j)
   obtain ⟨ι', hι'⟩ : ∃ ι' : S.ι ↪ T'.ι, ∀ j, f (ι' j) = ι j :=
     ⟨⟨g, fun j j' h ↦ ι.injective (by rw [← hg, ← hg, h])⟩, hg⟩
   have hpar' (j j' : S.ι) (h : S.parent j = some j') : T'.parent (ι' j) = some (ι' j') :=
     (hpar _ _).2 (by rw [hι', hι']; exact hι.parent_eq j j' h)
   refine ⟨ι', hι', ⟨fun j hj ↦ ?_, fun j r hr ↦ ?_⟩, hpar', fun j ↦ by rw [hι', hι.sphere_eq]⟩
-  · obtain ⟨j', hj'⟩ := S.exists_parent_eq_some hj
-    have hr : ι' j ≠ T'.root := fun h ↦ by simpa [h, parent_root] using hpar' j j' hj'
-    rw [hw _ hr, hι', hι.w_eq j hj]
+  · rw [hw _ (T'.apply_ne_root_of_ne_root hpar' hj), hι', hι.w_eq j hj]
   · obtain ⟨j', hj', hr'⟩ := hι.exists_eq_of_parent_eq_some j (f r)
       (by rw [← hι']; exact (hpar _ _).1 hr)
     exact ⟨j', hj', hf (hr'.trans (hι' j').symm)⟩
