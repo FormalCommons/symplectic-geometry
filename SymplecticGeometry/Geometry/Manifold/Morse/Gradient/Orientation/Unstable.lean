@@ -63,7 +63,7 @@ is `o` at `p`, changes sign with `o`, and is carried along orbits by the transpo
 * `SymplecticGeometry.unstableSetBoxChartEquiv_self_apply`,
   `SymplecticGeometry.unstableSetBoxChartEquiv_self`: at `z = p`, read through
   `SymplecticGeometry.unstableTangent_def`, it is the identity of `unstableTangent g hf p`;
-* `SymplecticGeometry.orientationMap_unstableSetBoxChartEquiv_self`: so at `z = p` it sends each
+* `SymplecticGeometry.orientation_map_unstableSetBoxChartEquiv_self`: so at `z = p` it sends each
   orientation of `unstableTangent g hf p` to itself;
 * `SymplecticGeometry.map_chart_negGradientFlow_eq_zero`: if the image of such a `z` by the flow
   is again in the source of `q` and read in the closed ball, `P` vanishes on that reading;
@@ -71,29 +71,29 @@ is `o` at `p`, changes sign with `o`, and is carried along orbits by the transpo
   differential of the flow at time `t`, read in `q` at `z` and at its image, is the transport
   `unstableSetTangentEquiv g hf p t z` read through `SymplecticGeometry.unstableSetChartKerEquiv`
   at both ends;
-* `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_trans_unstableSetChartKerEquiv`,
-  `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv`: if
+* `SymplecticGeometry.orientation_map_unstableSetTangentEquiv_trans_unstableSetChartKerEquiv`,
+  `SymplecticGeometry.orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv`: if
   the orbit of `z` stays in the open ball of the chart between the times `0` and `s`, the
   transport `unstableSetTangentEquiv g hf p s z` followed by the box-chart isomorphism at the
   image of `z` carries each orientation as the box-chart isomorphism at `z` does, both onto
   `ker P` and onto `unstableTangent g hf p`;
-* `SymplecticGeometry.eventually_orientationMap_unstableSetBoxChartEquiv_eq`: near `p`, the
+* `SymplecticGeometry.eventually_orientation_map_unstableSetBoxChartEquiv_eq`: near `p`, the
   box-chart isomorphisms of two charts send each orientation to the same orientation;
 * `SymplecticGeometry.unstableSetBoxChartEquiv_apply_congr`,
   `SymplecticGeometry.unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_add`: the box-chart
   isomorphism depends only on the base point, and composes with the transport by the chain rule;
-* `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq`,
-  `orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq_of_forall_le`:
+* `SymplecticGeometry.orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq`,
+  `orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq_of_forall_le`:
   two times, and two box charts at times far enough back, give the same orientations;
 * `SymplecticGeometry.unstableSetOrientation g hf hp o hz`: the orientation of the unstable
   manifold at a point `z` of the unstable set of `p`, indexed by `Fin` of the Morse index;
-* `SymplecticGeometry.orientationMap_unstableSetOrientation`: it is read through any box chart
+* `SymplecticGeometry.orientation_map_unstableSetOrientation`: it is read through any box chart
   from any time before which the orbit of `z` stays in the chart's ball;
 * `SymplecticGeometry.unstableSetOrientation_self`: at `z = p` it is `o`;
 * `SymplecticGeometry.unstableSetOrientation_neg`: it changes sign with `o`;
-* `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_unstableSetOrientation`: the transport
+* `SymplecticGeometry.orientation_map_unstableSetTangentEquiv_unstableSetOrientation`: the transport
   for the time `t` carries it at `z` to it at the image of `z`;
-* `SymplecticGeometry.orientationMap_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv`:
+* `SymplecticGeometry.orientation_map_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv`:
   if the backward orbit of `z` stays in the open ball of a box chart, the inverse of the reading at
   `z` on `ker P`, followed by the transport for the time `t`, carries the orientation of `ker P`
   that `SymplecticGeometry.unstableTangentChartKerEquiv` gives to `o` to the orientation of the
@@ -147,7 +147,7 @@ gives, and the time for each point among those that
 `Flow.eventually_atBot_mem_source_norm_lt_of_mem_unstableSet` (`Dynamics/Flow/Chart.lean`)
 gives; private definitions name these choices, so that the proofs use the chart through the
 fields of `SymplecticGeometry.IsNegGradientBallChart` and the time through one lemma.
-`SymplecticGeometry.orientationMap_unstableSetOrientation` shows that any other choice gives the
+`SymplecticGeometry.orientation_map_unstableSetOrientation` shows that any other choice gives the
 same orientation, by the compatibility with the flow in one chart and the comparison of two charts
 near `p`, so that statements about the orientation need not unfold the choice.
 
@@ -386,7 +386,7 @@ theorem unstableSetBoxChartEquiv_self (hρ : 0 < ρ) (hp : p ∈ q.source) (hp0 
 `SymplecticGeometry.unstableSetBoxChartEquiv`, preceded by the identification of
 `unstableTangent g hf p` with the span of the tangent cone of the unstable set at `p`, sends each
 orientation of `unstableTangent g hf p` to itself under `Orientation.map`. -/
-theorem orientationMap_unstableSetBoxChartEquiv_self (hρ : 0 < ρ) (hp : p ∈ q.source)
+theorem orientation_map_unstableSetBoxChartEquiv_self (hρ : 0 < ρ) (hp : p ∈ q.source)
     (hp0 : q p = 0) {ι : Type*} (o : Orientation ℝ (unstableTangent g hf p) ι) :
     Orientation.map ι
       ((LinearEquiv.ofEq (unstableTangent g hf p)
@@ -441,7 +441,7 @@ Then `SymplecticGeometry.unstableSetTangentEquiv` from `z` to its image at time 
 `SymplecticGeometry.unstableSetChartKerEquiv` at that image, sends each orientation of the
 tangent space of the unstable set at `z`, indexed by a type whose cardinality is its dimension, to
 the same orientation of `ker P` as `SymplecticGeometry.unstableSetChartKerEquiv` at `z`. -/
-theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetChartKerEquiv {z : M}
+theorem orientation_map_unstableSetTangentEquiv_trans_unstableSetChartKerEquiv {z : M}
     (hz : z ∈ q.source) (hzρ : ‖q z‖ < ρ) (hPz : P (q z) = 0) {s : ℝ}
     (hsrc : ∀ u ∈ Set.uIcc 0 s,
       negGradientFlow g hf u z ∈ q.source ∧ ‖q (negGradientFlow g hf u z)‖ < ρ)
@@ -517,7 +517,7 @@ from `z` to its image at time `s`, followed by `SymplecticGeometry.unstableSetBo
 that image, sends each orientation of the tangent space of the unstable set at `z`, indexed by a
 type whose cardinality is its dimension, to the same orientation of `unstableTangent g hf p` as
 `SymplecticGeometry.unstableSetBoxChartEquiv` at `z`. -/
-theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv (hp : p ∈ q.source)
+theorem orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv (hp : p ∈ q.source)
     (hp0 : q p = 0) {z : M} (hz : z ∈ q.source) (hzρ : ‖q z‖ < ρ) (hPz : P (q z) = 0) {s : ℝ}
     (hsrc : ∀ u ∈ Set.uIcc 0 s,
       negGradientFlow g hf u z ∈ q.source ∧ ‖q (negGradientFlow g hf u z)‖ < ρ)
@@ -535,8 +535,8 @@ theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv (h
   rw [unstableSetBoxChartEquiv_def, unstableSetBoxChartEquiv_def, ← LinearEquiv.trans_assoc,
     Orientation.map_trans ((unstableSetTangentEquiv g hf p s z).trans _) _ o,
     Orientation.map_trans (unstableSetChartKerEquiv g hf hn hq hρq hU hz hzρ hPz) _ o,
-    orientationMap_unstableSetTangentEquiv_trans_unstableSetChartKerEquiv g hf hn hq hρq hU hz hzρ
-      hPz hsrc hι]
+    orientation_map_unstableSetTangentEquiv_trans_unstableSetChartKerEquiv g hf hn hq hρq hU hz
+      hzρ hPz hsrc hι]
 
 /-- **The box-chart isomorphism depends only on the base point and the vector.** For two base
 points `z = z'`, two vectors with the same underlying element of `E`, and any two smoothness
@@ -584,7 +584,7 @@ readings of the images at the times `s₁` and `s₂`. Then the transport from `
 followed by the box-chart isomorphism there, and the same for `s₂`, send each orientation of the
 tangent space of the unstable set at `z`, indexed by a type of cardinality the dimension of
 `unstableTangent g hf p`, to the same orientation of `unstableTangent g hf p`. -/
-theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq
+theorem orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq
     (hp : p ∈ q.source) (hp0 : q p = 0) {z : M} {s₁ s₂ : ℝ}
     (hsrc : ∀ u ∈ Set.uIcc s₁ s₂,
       negGradientFlow g hf u z ∈ q.source ∧ ‖q (negGradientFlow g hf u z)‖ < ρ)
@@ -605,8 +605,8 @@ theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq
     intro u hu
     rw [← Flow.map_add]
     exact hsrc _ (by simpa using Set.mem_image_of_mem (· + s₁) hu)
-  have h := orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv g hf hn hq hρq hU
-    hp hp0 hy.1 hy.2 hP₁ hsrc'
+  have h := orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv g hf hn hq hρq
+    hU hp hp0 hy.1 hy.2 hP₁ hsrc'
     (hι.trans (unstableSetBoxChartEquiv g hf hn hq hρq hU hp hp0 hy.1 hy.2 hP₁).finrank_eq.symm)
     (Orientation.map ι (unstableSetTangentEquiv g hf p s₁ z) o)
   rw [← Orientation.map_trans, ← Orientation.map_trans,
@@ -660,7 +660,7 @@ sources with `‖q₁ z‖ < ρ₁`, `P₁ (q₁ z) = 0`, `‖q₂ z‖ < ρ₂`
 property: the box-chart isomorphisms of `q₁` and of `q₂` at `z` send each orientation of the
 tangent space of the unstable set of `p` at `z`, indexed by a type of cardinality the dimension of
 `unstableTangent g hf p`, to the same orientation of `unstableTangent g hf p`. -/
-theorem eventually_orientationMap_unstableSetBoxChartEquiv_eq (hp₁ : p ∈ q₁.source)
+theorem eventually_orientation_map_unstableSetBoxChartEquiv_eq (hp₁ : p ∈ q₁.source)
     (hp₁0 : q₁ p = 0) (hp₂ : p ∈ q₂.source) (hp₂0 : q₂ p = 0) {ι : Type*} [Fintype ι]
     (hι : Fintype.card ι = Module.finrank ℝ (unstableTangent g hf p)) :
     ∀ᶠ z in 𝓝 p, ∀ (hz₁ : z ∈ q₁.source) (hzρ₁ : ‖q₁ z‖ < ρ₁) (hPz₁ : P₁ (q₁ z) = 0)
@@ -809,7 +809,7 @@ lies in the open ball of `q₁` at every time `u ≤ s₁`, and in that of `q₂
 `q₁`, and the same for `s₂` and `q₂`, send each orientation of the tangent space of the unstable
 set at `z`, indexed by a type of cardinality the dimension of `unstableTangent g hf p`, to the same
 orientation of `unstableTangent g hf p`. -/
-theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq_of_forall_le
+theorem orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq_of_forall_le
     {z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet p)
     {n₁ n₂ : ℕ} (hn₁ : 1 ≤ n₁) (hn₂ : 1 ≤ n₂) {P₁ P₂ : E →L[ℝ] E}
     {q₁ q₂ : OpenPartialHomeomorph M E}
@@ -840,8 +840,8 @@ theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq
   have hq₂' : q₂ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn₂) hq₂
   obtain ⟨T₀, hT₀⟩ := Filter.eventually_atBot.1 ((Flow.mem_unstableSet.1 hz).eventually
-    (eventually_orientationMap_unstableSetBoxChartEquiv_eq g hf le_rfl hq₁' hq₂' hρq₁ hρq₂ hU₁ hU₂
-      hp₁ hp₁0 hp₂ hp₂0 hι))
+    (eventually_orientation_map_unstableSetBoxChartEquiv_eq g hf le_rfl hq₁' hq₂' hρq₁ hρq₂ hU₁
+      hU₂ hp₁ hp₁0 hp₂ hp₂0 hι))
   set T := min T₀ (min s₁ s₂)
   have hT₁ : T ≤ s₁ := (min_le_right _ _).trans (min_le_left _ _)
   have hT₂ : T ≤ s₂ := (min_le_right _ _).trans (min_le_right _ _)
@@ -853,10 +853,10 @@ theorem orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq
   have hle {s : ℝ} (hTs : T ≤ s) {u : ℝ} (hu : u ∈ Set.uIcc s T) : u ≤ s := by
     rw [Set.uIcc_of_ge hTs] at hu
     exact hu.2
-  rw [orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq g hf hn₁ hq₁ hρq₁
-      hU₁ hp₁ hp₁0 (s₂ := T) (fun u hu ↦ hs₁ u (hle hT₁ hu)) hP₁ hPy₁ hι,
-    orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq g hf hn₂ hq₂ hρq₂
-      hU₂ hp₂ hp₂0 (s₂ := T) (fun u hu ↦ hs₂ u (hle hT₂ hu)) hP₂ hPy₂ hι,
+  rw [orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq g hf hn₁ hq₁
+      hρq₁ hU₁ hp₁ hp₁0 (s₂ := T) (fun u hu ↦ hs₁ u (hle hT₁ hu)) hP₁ hPy₁ hι,
+    orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq g hf hn₂ hq₂
+      hρq₂ hU₂ hp₂ hp₂0 (s₂ := T) (fun u hu ↦ hs₂ u (hle hT₂ hu)) hP₂ hPy₂ hι,
     Orientation.map_trans, Orientation.map_trans]
   have e₁ : unstableSetBoxChartEquiv g hf hn₁ hq₁ hρq₁ hU₁ hp₁ hp₁0 hy₁.1 hy₁.2 hPy₁ =
       unstableSetBoxChartEquiv g hf le_rfl hq₁' hρq₁ hU₁ hp₁ hp₁0 hy₁.1 hy₁.2 hPy₁ :=
@@ -874,7 +874,7 @@ variable (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
 /-! The box chart at `p`, and for each point of the unstable set the time, with which
 `SymplecticGeometry.unstableSetOrientation` is defined. They are chosen once, here; the rest of
 the file uses them only through the lemmas below, and the orientation does not depend on them
-(`SymplecticGeometry.orientationMap_unstableSetOrientation`). -/
+(`SymplecticGeometry.orientation_map_unstableSetOrientation`). -/
 
 /-- The box chart at `p` with which `SymplecticGeometry.unstableSetOrientation` is defined. -/
 private noncomputable def unstableSetOrientationChart : OpenPartialHomeomorph M E :=
@@ -922,7 +922,7 @@ unstable set at `z` (the span of its tangent cone) obtained by flowing `z` backw
 stays in the ball of a box chart at `p`, and pulling `o` back along the transport
 `SymplecticGeometry.unstableSetTangentEquiv` followed by the box-chart isomorphism
 `SymplecticGeometry.unstableSetBoxChartEquiv`. It depends on no choice: see
-`SymplecticGeometry.orientationMap_unstableSetOrientation`. -/
+`SymplecticGeometry.orientation_map_unstableSetOrientation`. -/
 noncomputable def unstableSetOrientation
     (o : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
     {z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet p) :
@@ -947,7 +947,7 @@ chart at `p`, as in `SymplecticGeometry.unstableSetBoxChartEquiv`, and `s` a tim
 orbit of `z` lies in the open ball of `q` at every time `u ≤ s`. Then the transport from `z` for the
 time `s`, followed by the box-chart isomorphism of `q` there, sends
 `SymplecticGeometry.unstableSetOrientation g hf hp o hz` to `o`. -/
-theorem orientationMap_unstableSetOrientation
+theorem orientation_map_unstableSetOrientation
     (o : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
     {z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet p) {n : ℕ} (hn : 1 ≤ n)
     {P : E →L[ℝ] E} {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
@@ -961,7 +961,7 @@ theorem orientationMap_unstableSetOrientation
           (apply_chart_eq_zero_of_mem_unstableSet hU (Flow.isInvariant_unstableSet _ p s hz)
             (hs s le_rfl).1 (hs s le_rfl).2.le)))
       (unstableSetOrientation g hf hp o hz) = o :=
-  (orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq_of_forall_le g hf
+  (orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq_of_forall_le g hf
     hz hn le_rfl hq (unstableSetOrientationChart_spec g hf hp).mem_maximalAtlas hρq
     (unstableSetOrientationChart_spec g hf hp).closedBall_subset_target hU
     (unstableSetOrientationChart_spec g hf hp).mem_unstableSet_iff hpq hp0
@@ -987,9 +987,9 @@ theorem unstableSetOrientation_self
       negGradientFlow g hf u p ∈ q.source ∧ ‖q (negGradientFlow g hf u p)‖ < ρ := by
     rw [negGradientFlow_eq_self g hf hp.mem_criticalPoints u, hc.apply_self, norm_zero]
     exact ⟨hc.mem_source, hc.pos⟩
-  have h := orientationMap_unstableSetOrientation g hf hp o hpp le_rfl hc.mem_maximalAtlas
+  have h := orientation_map_unstableSetOrientation g hf hp o hpp le_rfl hc.mem_maximalAtlas
     hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self hs
-  rw [orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv g hf le_rfl
+  rw [orientation_map_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv g hf le_rfl
     hc.mem_maximalAtlas hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source
     hc.apply_self hc.mem_source (by simpa [hc.apply_self] using hc.pos)
     (by simp [hc.apply_self])
@@ -1001,7 +1001,7 @@ theorem unstableSetOrientation_self
     (by simpa [hc.apply_self] using hc.pos) (by simp [hc.apply_self]))).injective
   rw [h]
   exact ((Orientation.map_trans _ _ o).symm.trans
-    (orientationMap_unstableSetBoxChartEquiv_self g hf le_rfl hc.mem_maximalAtlas
+    (orientation_map_unstableSetBoxChartEquiv_self g hf le_rfl hc.mem_maximalAtlas
       hc.closedBall_subset_target hc.mem_unstableSet_iff hc.pos hc.mem_source hc.apply_self
       o)).symm
 
@@ -1020,7 +1020,7 @@ theorem unstableSetOrientation_neg
 flow at time `t`, sends the orientation of the unstable manifold at `z` to its orientation at the
 image of `z` at time `t`. -/
 @[simp]
-theorem orientationMap_unstableSetTangentEquiv_unstableSetOrientation
+theorem orientation_map_unstableSetTangentEquiv_unstableSetOrientation
     (o : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
     {z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet p) (t : ℝ) :
     Orientation.map _ (unstableSetTangentEquiv g hf p t z) (unstableSetOrientation g hf hp o hz) =
@@ -1039,9 +1039,9 @@ theorem orientationMap_unstableSetTangentEquiv_unstableSetOrientation
   have hsz (u : ℝ) (hu : u ≤ T - t + t) :
       negGradientFlow g hf u z ∈ q.source ∧ ‖q (negGradientFlow g hf u z)‖ < ρ :=
     hT u (by linarith)
-  have hy := orientationMap_unstableSetOrientation g hf hp o hzt le_rfl hc.mem_maximalAtlas
+  have hy := orientation_map_unstableSetOrientation g hf hp o hzt le_rfl hc.mem_maximalAtlas
     hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self hsy
-  have hz' := orientationMap_unstableSetOrientation g hf hp o hz le_rfl hc.mem_maximalAtlas
+  have hz' := orientation_map_unstableSetOrientation g hf hp o hz le_rfl hc.mem_maximalAtlas
     hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self hsz
   apply (Orientation.map _
     ((unstableSetTangentEquiv g hf p (T - t) (negGradientFlow g hf t z)).trans
@@ -1064,7 +1064,7 @@ theorem orientationMap_unstableSetTangentEquiv_unstableSetOrientation
 sends the orientation of `ker P` that `SymplecticGeometry.unstableTangentChartKerEquiv` gives to
 `o` to the orientation `SymplecticGeometry.unstableSetOrientation g hf hp o` at the image of `z`
 at time `t`. -/
-theorem orientationMap_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv
+theorem orientation_map_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEquiv
     (o : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
     {z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet p) {n : ℕ} (hn : 1 ≤ n)
     {P : E →L[ℝ] E} {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
@@ -1090,7 +1090,7 @@ theorem orientationMap_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEqu
     LinearEquiv.ext fun v ↦ unstableSetBoxChartEquiv_apply_congr g hf hn hq hρq hU hn hq hpq hp0
       _ _ _ hzq hzρ hPz (Flow.map_zero_apply _ z) _ v
       (unstableSetTangentEquiv_zero_apply g hf p z v)
-  have h₀ := orientationMap_unstableSetOrientation g hf hp o hz hn hq hρq hU hpq hp0 hs
+  have h₀ := orientation_map_unstableSetOrientation g hf hp o hz hn hq hρq hU hpq hp0 hs
   rw [hB] at h₀
   -- The box-chart isomorphism is the reading at `z` followed by the inverse of the one at `p`.
   have hK : (unstableSetBoxChartEquiv g hf hn hq hρq hU hpq hp0 hzq hzρ hPz).trans
@@ -1101,7 +1101,7 @@ theorem orientationMap_unstableSetChartKerEquiv_symm_trans_unstableSetTangentEqu
   conv_lhs => rw [← h₀]
   rw [← Orientation.map_trans, ← Orientation.map_trans, ← LinearEquiv.trans_assoc, hK,
     ← LinearEquiv.trans_assoc, LinearEquiv.self_trans_symm, LinearEquiv.refl_trans,
-    orientationMap_unstableSetTangentEquiv_unstableSetOrientation]
+    orientation_map_unstableSetTangentEquiv_unstableSetOrientation]
 
 end Orientation
 
