@@ -802,7 +802,7 @@ Imports `Sobolev/Basic.lean`.
   of smooth forms
   (`TauCeti.dense_ofContMDiffSection_zeroOneSobolevSections`) give the other.
 
-### `Thickening.lean`
+### `Thickening/Basic.lean`
 
 The thickening data and the thickened spaces. Imports `Basic.lean`,
 `DomainCurve.lean` and `Linearization.lean`.
@@ -878,7 +878,7 @@ here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
 ### `Thickening/Regular/`
 
 The perturbation term of a thickened map and the regular locus. Imports
-`Thickening.lean`, `InhomogeneousPerturbation.lean`, `DeligneMumford.lean`,
+`Thickening/Basic.lean`, `InhomogeneousPerturbation.lean`, `DeligneMumford.lean`,
 `PerturbationDeriv.lean` and the library's
 `Geometry/Symplectic/Manifold/AlmostComplex/Inhomogeneous/Basic.lean`.
 
@@ -970,7 +970,7 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
     `kuranishiZeroSet kuranishi ↑I ↑J`.
 
   Each new definition comes with the lemma that unfolds it, and the lemmas
-  of `Thickening.lean` that Tau Ceti's fields ask for are transferred to
+  of `Thickening/Basic.lean` that Tau Ceti's fields ask for are transferred to
   these data.
 - `GluingHypothesis 𝒰 Jfam bdP d β : Prop` (*Decisions*, *Which
   charts*), for a family of charts `𝒰`,
@@ -1441,7 +1441,7 @@ definition of the Gromov topology.
    library keeps one copy of the analysis, and the alternative of
    proving it again for graph data from Tau Ceti's compactness theorems
    is not taken.
-   - In `Thickening.lean`, ahead of `ThickenedMap`:
+   - In `Thickening/Basic.lean`, ahead of `ThickenedMap`:
      `StableMap.PresentedMap Jfam β A`, the fields of `ThickenedMap`
      except `isTransverse` and `range_marking_point_inr`, so that the
      marking at `γ` is any marking by `Fin n ⊕ Fin γ.val.r` extending
@@ -1736,7 +1736,7 @@ thickened spaces in which the zero sets lie; nothing is asked of `Jfam`.
        (ofDistribMulAction ℝ c.Γ (c.perturbationForms I M))
        (equivariantExtension L)`, from the change
      of variable `δ ↦ γ * δ` in the sum.
-5. **The thickened map.** In `Thickening.lean`, before
+5. **The thickened map.** In `Thickening/Basic.lean`, before
    `toThickenedMap`: `ThickenedMap.ofStableMap (x : StableMap Jfam g n β)
    (A : Finset (Datum I M g n))
    (hT : ∀ α : A, IsTransverse x.curve.marking x.u α.val.divisor)
@@ -1761,7 +1761,7 @@ thickened spaces in which the zero sets lie; nothing is asked of `Jfam`.
    `Groupoid.IsoClasses.mk x`; the footprint map forgets the data
    (`Thickening/FootprintMap.lean`), and what is left is
    `x.toThickenedMap` (`thickenedEmptyEquiv_symm_mk`).
-6. **The automorphism group.** In `Thickening.lean`, after
+6. **The automorphism group.** In `Thickening/Basic.lean`, after
    `b_eq_of_hom`: `ThickenedMap.subsingleton_aut (x : ThickenedMap Jfam β A)
    (hA : A.Nonempty) : Subsingleton (Aut x)`. It holds for every
    thickened map over a nonempty set of data: for a datum `α` of `A`,
@@ -2025,7 +2025,7 @@ In order; each names what it waits for.
 5. `DomainCurve.lean`: `forgetStabilize` and the last clause of
    `DeligneMumfordHypothesis`, with `AuxiliaryMarkedCurve.stabilize` in
    `NodalGluing/ContractionStep.lean`. Waits for 4.
-6. `Thickening.lean` and `Thickening/Datum.lean`: `Datum`, thickened maps
+6. `Thickening/Basic.lean` and `Thickening/Datum.lean`: `Datum`, thickened maps
    and spaces with their topology, actions, Kuranishi and footprint maps. Waits for 2, for
    `delbar`, and 4, for the charts.
 6a. `DeligneMumford.lean`: `CurveChart.Unfolding`, the theorem
@@ -2095,7 +2095,7 @@ In order; each names what it waits for.
 8m. `Thickening/Presented.lean`: `PresentedMap`'s
     topology, `firstCountableTopology` and `thickened.toPresented`, with
     `PresentedMap`, its points, image in the charts and graph in
-    `Thickening.lean`, extended by `ThickenedMap`, and
+    `Thickening/Basic.lean`, extended by `ThickenedMap`, and
     `firstCountableTopology_thickened` moved here and proved through them
     (*Every Gromov neighbourhood contains one of Pardon's sets*, step 3).
     Waits for 8l.
@@ -2127,7 +2127,7 @@ In order; each names what it waits for.
     6, 6a and 8a.
 9d. `Thickening/Extension.lean`: `exists_mem_perturbationForms_pullback_eq`,
     by a partition of unity (step 3). Waits for 9c.
-9e. `Thickening.lean`: `ThickenedMap.subsingleton_aut` (step 6) and
+9e. `Thickening/Basic.lean`: `ThickenedMap.subsingleton_aut` (step 6) and
     `ThickenedMap.ofStableMap` (step 5); `Thickening/OfStableMap.lean`:
     its footprint (step 5). Waits for 6.
 9f. `Sobolev/Regularity.lean`:

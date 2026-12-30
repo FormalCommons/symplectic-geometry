@@ -87,9 +87,9 @@ and the complex linearity of the differential of `φ`
 
 The thickened equation, read in these coordinates, starts from its form as complex linearity,
 `SymplecticGeometry.StableMap.PresentedMap.isComplexLinear_mfderiv_add_sum_pullback` of
-`StableMap/Thickening.lean`: `du` plus the sum of the pullbacks of the perturbations is complex
-linear, from multiplication by `i` to `J_p` at `x.u z`. For fibre charts `σ γ` of all the data,
-points `b₀ γ` of their bases and a point `y₀` of `M`, the coordinates have names:
+`StableMap/Thickening/Basic.lean`: `du` plus the sum of the pullbacks of the perturbations is
+complex linear, from multiplication by `i` to `J_p` at `x.u z`. For fibre charts `σ γ` of all the
+data, points `b₀ γ` of their bases and a point `y₀` of `M`, the coordinates have names:
 
 * `SymplecticGeometry.StableMap.PresentedMap.fibreCoordinates x σ`: the map `v = (v_γ)_γ`, whose
   `γ`-component is `ψ` above for `c = γ.val.chart`, `b = (x.presentation γ).b` and

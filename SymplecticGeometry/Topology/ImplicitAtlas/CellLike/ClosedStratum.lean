@@ -40,7 +40,8 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
   `Y_I^s → ∂Y_I^t` of `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso` for `Y_I^t`,
   followed by `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` from `∂Y_I^t` to
   `Y_I^s`. It is an isomorphism on stalks at the points of `Y_I^s` outside `∂Y_I^s`
-  (`isIso_stalkFunctor_map_regStratumBoundaryMap`).
+  (`isIso_stalkFunctor_map_regStratumBoundaryMap`), so it is an isomorphism of sheaves when
+  `∂Y_I^s` is empty (`isIso_regStratumBoundaryMap`).
   On stalks, it is read through `TopCat.Sheaf.stalkPullbackIso` as the stalk maps of these two
   morphisms (`stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap`).
 
@@ -219,6 +220,16 @@ theorem isIso_stalkFunctor_map_regStratumBoundaryMap (hst : s < t) (hdim : dim t
   rw [regStratumBoundaryMap_def, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp]
   infer_instance
+
+/-- **The boundary map is an isomorphism when the closed stratum has no boundary.** If the
+boundary `∂Y_I^s` of the closed stratum `Y_I^s` is empty, then the boundary map
+`regStratumBoundaryMap` is an isomorphism of sheaves, since it is one on every stalk
+(`isIso_stalkFunctor_map_regStratumBoundaryMap`). -/
+theorem isIso_regStratumBoundaryMap (hst : s < t) (hdim : dim t = dim s + 1)
+    (h : σ.regStratumIio I s = ∅) : IsIso (σ.regStratumBoundaryMap I k hst hdim) := by
+  have (y : σ.regStratumIic I s) :=
+    isIso_stalkFunctor_map_regStratumBoundaryMap I k hst hdim (y := y) (by simp [h])
+  exact TopCat.Presheaf.isIso_of_stalkFunctor_map_iso _
 
 open _root_.TopCat.Sheaf in
 /-- **The boundary map on stalks.** At a point `y` of the closed stratum `Y_I^s`, read through
