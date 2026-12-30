@@ -75,8 +75,11 @@ subcomplexes.
   `SymplecticGeometry.PLCell.exists_zsmul_circleOrientation_eq`,
   `SymplecticGeometry.PLCell.circleOrientation_ne_zero`: the standard generator of the orientation
   module of the model circle spans it, freely.
-* `SymplecticGeometry.PLCell.toFinsetFinsupp_circleOrientation`: that generator as a function on
-  finite sets of vertices.
+* `SymplecticGeometry.PLCell.toFinsetFinsupp_circleOrientation_apply_zero_one`,
+  `SymplecticGeometry.PLCell.toFinsetFinsupp_circleOrientation_apply_one_two`,
+  `SymplecticGeometry.PLCell.toFinsetFinsupp_circleOrientation_apply_zero_two`,
+  `SymplecticGeometry.PLCell.toFinsetFinsupp_circleOrientation_apply_of_ne`: the values of that
+  generator as a function on finite sets of vertices.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_orientationProd_tmul`: the value of
   `SymplecticGeometry.PLCell.orientationProd` on pure tensors, as a function on finite sets of
   vertices.
