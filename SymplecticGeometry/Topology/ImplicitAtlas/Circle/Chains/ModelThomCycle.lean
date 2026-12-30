@@ -142,8 +142,14 @@ def unitCircleHomotopy :
   TopPair.Homotopy.ofHomotopyFst (ContinuousMap.Homotopy.affine (E := ULift.{u} ℂ) _ _)
     fun _ s ↦ s.property.elim
 
-/-- On ambient spaces, the straight-line homotopy sends `(t, z)` to `t * z`. -/
+/-- On ambient spaces, the straight-line homotopy is Mathlib's affine homotopy from the
+constant map at `0` to the inclusion. -/
 @[simp]
+theorem unitCircleHomotopy_fst :
+    unitCircleHomotopy.{u}.fst = ContinuousMap.Homotopy.affine (E := ULift.{u} ℂ) _ _ := by
+  rw [unitCircleHomotopy, TopPair.Homotopy.ofHomotopyFst_fst]
+
+/-- On ambient spaces, the straight-line homotopy sends `(t, z)` to `t * z`. -/
 theorem unitCircleHomotopy_fst_apply (p : unitInterval × ULift.{u} Circle) :
     unitCircleHomotopy.{u}.fst p = ⟨(p.1 : ℝ) * (p.2.down : ℂ)⟩ := by
   rw [unitCircleHomotopy, TopPair.Homotopy.ofHomotopyFst_fst_apply,
