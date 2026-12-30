@@ -64,9 +64,8 @@ boundary, the regular locus of the boundary atlas is empty, and the map is zero.
   sheaf of the regular locus of the boundary atlas as an inverse image. The adjoint transpose of
   the boundary map under `j_I^* ⊣ (j_I)_*` is an isomorphism `j_I^* o_(X_I^reg) ≅ o_(X'_I^reg)`
   (`regLocusOrientationSheafBoundaryIso_hom`), since `j_I` is an embedding and the boundary map
-  is an isomorphism on the stalks at its points
-  (`TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map`). Its germs and stalk maps are
-  those of the boundary map
+  is an isomorphism on the stalks at its points (`TopCat.Sheaf.pullbackIsoOfIsIsoStalkFunctorMap`).
+  Its germs and stalk maps are those of the boundary map
   (`germ_stalkPullbackIso_hom_stalkFunctor_map_regLocusOrientationSheafBoundaryIso_hom`,
   `stalkFunctor_map_regLocusOrientationSheafBoundaryIso_hom`), and it is `Γ_I`-equivariant from
   the pullback along `j_I` of the equivariant structure of `o_(X_I^reg)`
@@ -632,9 +631,10 @@ def regLocusOrientationSheafBoundaryIso (I : Finset A) :
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I)) :=
   letI := 𝒜.regLocusChartedSpace I
   letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  asIso (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
-    (TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I))).homEquiv _ _).symm
-      (𝒜.regLocusOrientationSheafBoundaryMap k I))
+  TopCat.Sheaf.pullbackIsoOfIsIsoStalkFunctorMap
+    (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).isInducing
+    (𝒜.regLocusOrientationSheafBoundaryMap k I)
+    (𝒜.isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap k I)
 
 /-- The morphism of `regLocusOrientationSheafBoundaryIso` is the adjoint transpose of the
 boundary map `regLocusOrientationSheafBoundaryMap`. -/
@@ -645,7 +645,7 @@ theorem regLocusOrientationSheafBoundaryIso_hom (I : Finset A) :
       ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
         (TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I))).homEquiv _ _).symm
           (𝒜.regLocusOrientationSheafBoundaryMap k I) :=
-  (rfl)
+  TopCat.Sheaf.pullbackIsoOfIsIsoStalkFunctorMap_hom _ _ _
 
 /-- **`regLocusOrientationSheafBoundaryIso` on germs.** Through `stalkPullbackIso`, the germ at
 `j_I y` of a section `s` of `o_(X_I^reg)` over `U` is sent to the germ at `y` of the image of `s`
@@ -668,10 +668,11 @@ theorem germ_stalkPullbackIso_hom_stalkFunctor_map_regLocusOrientationSheafBound
           (modelWithCornersHalfSpaceOrSelf
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))).presheaf.germ
           ((Opens.map (TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I))).obj U) y
-          (Opens.mem_map.2 hy) := by
-  rw [regLocusOrientationSheafBoundaryIso_hom]
-  exact TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm
-    (TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I)) _ y U hy
+          (Opens.mem_map.2 hy) :=
+  TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom
+    (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).isInducing
+    (𝒜.regLocusOrientationSheafBoundaryMap k I)
+    (𝒜.isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap k I) y U hy
 
 /-- **`regLocusOrientationSheafBoundaryIso` on stalks.** Its map on the stalks at `y` is the map
 of the boundary map on the stalks at `j_I y`, read through the inverse of `stalkPullbackIso` on
@@ -691,11 +692,11 @@ theorem stalkFunctor_map_regLocusOrientationSheafBoundaryIso_hom (I : Finset A)
           (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).isInducing
           (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
             (modelWithCornersHalfSpaceOrSelf
-              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))).presheaf y).hom := by
-  rw [regLocusOrientationSheafBoundaryIso_hom]
-  exact TopCat.Sheaf.stalkFunctor_map_homEquiv_symm
-    (f := TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I))
-    (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).isInducing _ y
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))).presheaf y).hom :=
+  TopCat.Sheaf.stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom
+    (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).isInducing
+    (𝒜.regLocusOrientationSheafBoundaryMap k I)
+    (𝒜.isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap k I) y
 
 /-- **`regLocusOrientationSheafBoundaryIso` is `Γ_I`-equivariant**, from the pullback along the
 equivariant inclusion `j_I` (`regLocusBoundaryAtlasInclusion_act`) of the equivariant structure
