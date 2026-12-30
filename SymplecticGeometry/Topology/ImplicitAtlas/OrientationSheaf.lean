@@ -17,6 +17,7 @@ public import SymplecticGeometry.Topology.Sheaves.Compose.ModuleCat
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.Topology.Maps.Closed
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 
 /-!
@@ -293,15 +294,12 @@ theorem exists_restrictAction_eq_of_regZeroSetFootprint_eq {I : Finset A}
 
 /-- **The fibres of the footprint map are finite.** The points of the regular zero set `Z_J` with
 a given footprint `p ∈ X` form a finite set: they lie in one orbit of the finite group `Γ_J`
-(`exists_restrictAction_eq_of_regZeroSetFootprint_eq`). -/
+(`exists_restrictAction_eq_of_regZeroSetFootprint_eq`), and the fibres of a map that are orbits
+of a finite family are finite (`finite_preimage_singleton_of_fiber_eq_orbit`). -/
 theorem finite_setOf_regZeroSetFootprint_eq (J : Finset A) (p : X) :
     {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}.Finite := by
-  obtain h | ⟨z₀, hz₀⟩ := Set.eq_empty_or_nonempty
-    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}
-  · exact h ▸ Set.finite_empty
-  refine (Set.finite_range fun g ↦ 𝒜.regZeroSetAct J g z₀).subset fun z hz ↦ ?_
-  exact 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq
-    (Subtype.ext (hz₀.trans hz.symm))
+  exact finite_preimage_singleton_of_fiber_eq_orbit (fun g ↦ 𝒜.regZeroSetAct J g)
+    (fun _ _ hxy ↦ 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq (Subtype.ext hxy)) p
 
 end TauCeti.ImplicitAtlas.Core
 

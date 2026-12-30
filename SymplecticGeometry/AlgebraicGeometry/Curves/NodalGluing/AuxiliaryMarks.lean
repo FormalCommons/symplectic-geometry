@@ -100,7 +100,10 @@ differential of a composite of arrows is the composite of their real differentia
 `TauCeti.NodalGluing.AuxiliaryIso.mfderiv_trans_apply` at a tangent vector). The normalization
 of a curve is nonempty when its glued curve is
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.nonempty_sigma`). An arrow
-carries marks exactly to marks (`TauCeti.NodalGluing.AuxiliaryIso.apply_mem_range_point_iff`).
+carries marks exactly to marks (`TauCeti.NodalGluing.AuxiliaryIso.apply_mem_range_point_iff`),
+and the special point of each branch or label to the special point of its image under the maps of
+branches and of labels (`TauCeti.NodalGluing.AuxiliaryIso.apply_specialPoint`), on the component
+that `TauCeti.NodalGluing.AuxiliaryIso.vertexEquiv_fst_specialPoint` gives.
 An arrow has the identity permutation exactly when it carries each mark to the mark of the same
 label (`TauCeti.NodalGluing.AuxiliaryIso.perm_eq_one_iff_forall_apply_point`), or, equivalently,
 when its homeomorphism of glued curves does so for the images of the marks
@@ -161,6 +164,16 @@ theorem apply_mem_range_point_iff (e : AuxiliaryIso I n m m') (x : Σ i, X i) :
     cases l <;> simp
   · rw [← hl, apply_point]
 
+/-- **An arrow carries special points to special points**: the special point of a branch `p` of a
+node goes to the special point of the branch `e.toIso.branchEquiv p`, and the mark of a label `l`
+to the mark of the label `Sum.map id e.perm l`. -/
+theorem apply_specialPoint (e : AuxiliaryIso I n m m') (p : Flag × Bool ⊕ (N ⊕ R)) :
+    e (m.specialPoint p) = m'.specialPoint (Sum.map e.toIso.branchEquiv (Sum.map id e.perm) p) := by
+  rcases p with p | l
+  · rw [Marking.specialPoint_inl, Sum.map_inl, Marking.specialPoint_inl,
+      Iso.flagPoint_branchEquiv, coe_toIso]
+  · rw [Marking.specialPoint_inr, Sum.map_inr, Marking.specialPoint_inr, apply_point]
+
 end AuxiliaryIso
 
 /-! ### Special points of a component under an arrow -/
@@ -182,6 +195,13 @@ theorem componentDiffeomorph_mem_specialPoints_iff (e : AuxiliaryIso I n m m') (
   simp only [Marking.mem_specialPoints_iff, Iso.mk_componentDiffeomorph_apply,
     Iso.apply_mem_flagPointSet_iff]
   simpa only [coe_toIso, Set.mem_range] using or_congr_right (e.apply_mem_range_point_iff ⟨i, z⟩)
+
+/-- An arrow carries the component of the special point `p` of the source to the component of
+the special point of the target that `AuxiliaryIso.apply_specialPoint` gives for `p`. -/
+theorem vertexEquiv_fst_specialPoint (e : AuxiliaryIso I n m m') (p : Flag × Bool ⊕ (N ⊕ R)) :
+    e.toIso.vertexEquiv (m.specialPoint p).1 =
+      (m'.specialPoint (Sum.map e.toIso.branchEquiv (Sum.map id e.perm) p)).1 := by
+  rw [← Iso.fst_apply, coe_toIso, apply_specialPoint]
 
 /-- **An arrow carries the special points of each component onto those of its image**: the
 diffeomorphism of the component `i` onto the component `e.toIso.vertexEquiv i` maps the special

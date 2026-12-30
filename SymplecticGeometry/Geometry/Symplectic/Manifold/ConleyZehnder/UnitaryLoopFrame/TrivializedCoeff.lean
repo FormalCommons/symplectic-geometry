@@ -106,8 +106,7 @@ theorem exists_loop_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ ψ)
       (∀ v, ψ 0 (dysonSeriesLeft (fun t : ℝ ↦ T t) 1 v) =
         mfderiv I I (timeDependentFlowOf X 0 1) (γ 0) (ψ 0 v)) ∧
       IsNondegenerateDysonSeriesLeft (fun t : ℝ ↦ T t) 1 := by
-  have : FiniteDimensional ℝ F :=
-    (hψ.isInvertible 0).toContinuousLinearEquiv.symm.toLinearEquiv.finiteDimensional
+  have : FiniteDimensional ℝ F := hψ.finiteDimensional
   have : CompleteSpace F := FiniteDimensional.completeSpace ℝ F
   set Ψ : ℝ → F →L[ℝ] E :=
     fun t ↦ (linearizedFlowAlong hX hγ t).symm.toContinuousLinearMap ∘L ψ t
@@ -191,8 +190,7 @@ theorem floerLinearization_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ
       ψ z.2 (-(Complex.I • trivializedCoeff (fun t ↦
         ((linearizedFlowAlong (X := fun u ↦ ω.hamiltonianVectorField (G u)) hX hγ
           t).symm.toContinuousLinearMap ∘L ψ t : F →L[ℝ] E)) 0 z.2 a)) := by
-  have : FiniteDimensional ℝ F :=
-    (hψ.isInvertible 0).toContinuousLinearEquiv.symm.toLinearEquiv.finiteDimensional
+  have : FiniteDimensional ℝ F := hψ.finiteDimensional
   have : FiniteDimensional ℂ F := Module.Finite.of_restrictScalars_finite ℝ ℂ F
   set Ψ : ℝ → F →L[ℝ] E :=
     fun t ↦ (linearizedFlowAlong hX hγ t).symm.toContinuousLinearMap ∘L ψ t
