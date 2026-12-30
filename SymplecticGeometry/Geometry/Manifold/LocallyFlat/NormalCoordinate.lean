@@ -438,6 +438,17 @@ theorem coe_interiorSliceHomeomorph_apply
     (h.interiorSliceHomeomorph y : I.interior T) = h.interiorInclusion y := by
   rw [interiorSliceHomeomorph_apply]
 
+/-- The inverse of `IsNormalCoordinate.interiorSliceHomeomorph` keeps the underlying point
+of `T`. -/
+@[simp]
+theorem coe_coe_interiorSliceHomeomorph_symm_apply
+    (z : ContinuousMap.subtypeVal (I.interior T) ⁻¹' C) :
+    letI := h.chartedSpace
+    ((h.interiorSliceHomeomorph.symm z : C) : T) = ((z : I.interior T) : T) := by
+  let := h.chartedSpace
+  obtain ⟨y, rfl⟩ := h.interiorSliceHomeomorph.surjective z
+  rw [Homeomorph.symm_apply_apply, coe_interiorSliceHomeomorph_apply, coe_interiorInclusion_apply]
+
 /-- `IsNormalCoordinate.interiorSliceHomeomorph`, followed by the map from the preimage of `C` in
 the interior of `T` to `C`, is the inclusion of the interior of `C` into `C`. -/
 theorem restrictPreimage_comp_interiorSliceHomeomorph :
