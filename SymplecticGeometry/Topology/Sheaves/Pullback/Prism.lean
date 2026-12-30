@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 
 /-!
@@ -46,9 +48,9 @@ once the naturality of `TopCat.Sheaf.pullbackCompIsoOfComm` has moved `Φ₁` pa
 identifications, and its identity law follows from the unit laws of
 `TopCat.Sheaf.pullbackCompIsoOfEq`. The compatibility of twisted isomorphisms rewrites with the
 prism lemmas, with the naturality of the identifications, and with the coherence lemmas of
-`TopCat.Sheaf.pullbackSheafComposeIso` in `SymplecticGeometry.Topology.Sheaves.Compose`. Its case
-`M = 𝟙 Λ` follows, where `MonoidalClosed.pre_id` and `sheafCompose_id` remove the precomposition
-with `M`.
+`TopCat.Sheaf.pullbackSheafComposeIso` in `SymplecticGeometry.Topology.Sheaves.Compose.Basic`. Its
+case `M = 𝟙 Λ` follows, where `MonoidalClosed.pre_id` and `sheafCompose_id` remove the
+precomposition with `M`.
 -/
 
 public section
