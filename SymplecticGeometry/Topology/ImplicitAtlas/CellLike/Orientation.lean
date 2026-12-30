@@ -125,10 +125,10 @@ regular loci only up to `(-1)^(dim E_(J∖I))`
 slice comparisons of the closed strata commute with their boundary maps `regStratumBoundaryMap`
 up to the same sign (`regStratumSliceFootprintOrientationSheafMap_eq_zsmul`,
 `CellLike/SliceBoundaryMap.lean`). Without the sign in `normalIso_coboundary`, the two
-compatibilities, applied around the square of `s < t` and `I ⊆ J`, would ask that sign to be `1` where the slices
-meet the interiors of the strata, so they could not both hold there when `dim E_(J∖I)` is odd.
-`ERRATA.md` says how a datum of Pardon's definition, with its parities and Koszul signs, gives
-one of the library.
+compatibilities, applied around the square of `s < t` and `I ⊆ J`, would ask that sign to be `1`
+where the slices meet the interiors of the strata, so they could not both hold there when
+`dim E_(J∖I)` is odd. `ERRATA.md` says how a datum of Pardon's definition, with its parities and
+Koszul signs, gives one of the library.
 
 Pardon does not write the `Γ_I`-equivariance of the isomorphisms of condition 3, but his
 Proposition 6.2.3 passes them to the quotients by `Γ_I`, as his Definition 4.1.3 asks of the
