@@ -17,7 +17,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
-import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom
+import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 
 /-!
 # The slice isomorphism under a local homeomorphism
