@@ -64,6 +64,8 @@ at each of its points. No assumption is made on `g` near `q`.
 * `SymplecticGeometry.stableCoorientation_self`: at `q`, the coorientation is the image of `o`
   under `SymplecticGeometry.unstableTangentEquivQuotientStable`;
 * `SymplecticGeometry.stableCoorientation_neg`: reversing `o` reverses the coorientation;
+* `SymplecticGeometry.stableCoorientation_positiveOrientation_of_isEmpty`: when `ind q = 0`,
+  the positive orientation gives the positive coorientation;
 * `SymplecticGeometry.stableCoorientation_negGradientFlow`: the maps that the flow induces on the
   normal spaces (`Flow.mfderivQuotientEquiv`) carry the coorientation at `z` to the coorientation
   at its image;
@@ -515,6 +517,16 @@ theorem stableCoorientation_neg
     stableCoorientationAt_def, stableCoorientationAt_def, stableSliceOrientation_def,
     stableSliceOrientation_def, Orientation.map_neg]
   exact Orientation.map_neg _ _
+
+/-- **In index zero, the positive orientation gives the positive coorientation.** -/
+theorem stableCoorientation_positiveOrientation_of_isEmpty
+    [IsEmpty (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))] {z : M}
+    (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) :
+    stableCoorientation g hf hq positiveOrientation hz = positiveOrientation := by
+  obtain ⟨T, hT⟩ := exists_forall_le_negGradientFlow_mem_stableSliceChart_source hq hz
+  rw [stableCoorientation_eq g hf hq _ hz rfl hT, stableCoorientationAt_def,
+    stableSliceOrientation_def, Orientation.map_positiveOrientation_of_isEmpty,
+    Orientation.map_positiveOrientation_of_isEmpty]
 
 /-- **The flow carries the coorientation along its orbits.** The map that the time-`t` map of the
 negative gradient flow induces from the normal space of the stable set of `q` at `z` to the one at
