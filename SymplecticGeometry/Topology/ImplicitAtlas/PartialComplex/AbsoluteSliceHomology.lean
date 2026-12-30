@@ -42,8 +42,9 @@ The isomorphism is a composite of three natural isomorphisms: extension by zero 
 the invariants, as it preserves limits; mapping cones commute with limits
 (`CategoryTheory.NatTrans.mappingConeFunctorWhiskerRightLimIso`, from
 `CochainComplex.mappingCone.isLimitCone`); and the cohomology functor, which is `k`-linear,
-commutes with the invariants of a finite group whose order is a unit of `k` (Tau Ceti's
-`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), as in
+commutes with the invariants of a finite group whose order is a unit of `k`
+(`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit_natCard`, the `Nat.card` form
+of Tau Ceti's `CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), as in
 `TauCeti.ImplicitAtlas.invariantChainsFunctorHomologyIso` for the invariant chains of one pair.
 
 ## References

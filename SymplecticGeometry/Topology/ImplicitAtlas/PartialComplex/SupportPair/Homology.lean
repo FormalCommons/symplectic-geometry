@@ -28,7 +28,8 @@ to `ℤ` is the homology in the degree `i`, naturally (Tau Ceti's
 `ComplexShape.Embedding.extendFunctorCompHomologyFunctorIso`, whose components are Mathlib's
 `HomologicalComplex.extendHomologyIso`), and the homology functor, which is `k`-linear, commutes
 with invariants of a finite group whose order is a unit of `k`
-(`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), so that
+(`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit_natCard`, the `Nat.card` form
+of Tau Ceti's `CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), so that
 Mathlib's comparison map `CategoryTheory.Limits.limit.post` from the homology of the invariants to
 the invariants of the homology is a natural isomorphism
 (`CategoryTheory.Limits.preservesLimitNatIso`;
