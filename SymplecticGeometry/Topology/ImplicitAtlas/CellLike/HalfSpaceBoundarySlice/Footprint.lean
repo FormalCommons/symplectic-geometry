@@ -36,7 +36,9 @@ of the half-space normal coordinate of `C'`, followed by the boundary isomorphis
 
 ## Main definitions and results
 
-* `regStratumIioSliceInclusion`: the inclusion `D → C'`.
+* `regStratumIioSliceInclusion`: the inclusion `D → C'`, as `ContinuousMap.restrictPreimage`;
+  `coe_regStratumIioSliceInclusion` writes its function as `Set.restrictPreimage`, the form in
+  which Mathlib's lemmas about `restrictPreimage` apply to it.
 * `ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint`,
   `ofHom_regStratumIioSliceInclusion_comp_subtypeVal`: the squares of footprint maps and of
   inclusions that `D → C'` makes with the boundaries `∂Y_I^t → Y_I^t` and `∂Y_J^t → Y_J^t`.
@@ -88,14 +90,24 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   (k : Type u) [CommRing k]
 
 /-- The inclusion `∂Y_J^t ↓∩ C_IJ → Y_J^t ↓∩ C_IJ` of the slice of the boundary of a closed
-stratum into the slice of the closed stratum. -/
-def regStratumIioSliceInclusion {I J : Finset A} (h : I ⊆ J) (t : S) :
-    C(σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h, σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) where
-  toFun x :=
-    ⟨Set.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset x.val, x.property⟩
-  continuous_toFun :=
-    ((continuous_inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset).comp
-      continuous_subtypeVal).subtype_mk _
+stratum into the slice of the closed stratum: `ContinuousMap.restrictPreimage` of the inclusion
+`∂Y_J^t → Y_J^t` to `Y_J^t ↓∩ C_IJ`. It is stated with source `∂Y_J^t ↓∩ C_IJ`, the source of
+the footprint map `regLocusSliceInterFootprint` of the boundary, rather than the preimage that
+`ContinuousMap.restrictPreimage` has. That source equals the preimage only by unfolding, so
+Mathlib's lemmas about `Set.restrictPreimage` reach this map through
+`coe_regStratumIioSliceInclusion`. -/
+abbrev regStratumIioSliceInclusion {I J : Finset A} (h : I ⊆ J) (t : S) :
+    C(σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h, σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) :=
+  (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
+    (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)
+
+/-- The function underlying `regStratumIioSliceInclusion` is `Set.restrictPreimage` of the
+inclusion `∂Y_J^t → Y_J^t` to `Y_J^t ↓∩ C_IJ`. -/
+theorem coe_regStratumIioSliceInclusion {I J : Finset A} (h : I ⊆ J) (t : S) :
+    ⇑(σ.regStratumIioSliceInclusion h t) =
+      (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h).restrictPreimage
+        (Set.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset) :=
+  (rfl)
 
 /-- `regStratumIioSliceInclusion` keeps the underlying point of the regular locus. -/
 @[simp]
@@ -210,23 +222,13 @@ private theorem pullback_map_orientationSheafBoundaryIso_hom_comp_regStratumIic 
     (h : I ⊆ J) (t : S) (hf : halfSpaceFunctionalOrZero.{u}
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0) :
     letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
-    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
     (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
         ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((σ.isManifoldBoundaryPair_regStratumIic I
           t).boundaryHomeomorph hf).toContinuousMap)).map
           ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafBoundaryIso k).hom) ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
-        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((σ.isManifoldBoundaryPair_regStratumIic I
-          t).boundaryHomeomorph hf).toContinuousMap)).map
-          (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def
-            k))) ≫
-      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
-        (orientationSheafPullbackIsoOfFinrankEq k _
-          (modelWithCornersHalfSpaceOrSelf.{u}
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-          (finrank_ker_halfSpaceFunctionalOrZero_toNat
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)))
-          ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf)).hom =
+        ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryOrientationSheafPullbackIso k
+          hf).hom =
     (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
       ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
           (f := ofHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph
@@ -247,7 +249,7 @@ private theorem pullback_map_orientationSheafBoundaryIso_hom_comp_regStratumIic 
             (σ.isManifoldBoundaryPair_regStratumIic I t) hf)) ≫
         (orientationSheafBoundaryIso k (σ.regStratumIic I t) hf
           (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)).hom) := by
-  rw [← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp_assoc]
+  rw [← Functor.map_comp]
   exact congrArg _ (IsManifoldBoundaryPair.pullback_map_orientationSheafBoundaryIso_hom_comp k
     (σ.isManifoldBoundaryPair_regStratumIic I t) hf)
 
