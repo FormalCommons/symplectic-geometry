@@ -306,22 +306,14 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid
       (orientationSheafEquivariantStructure k I' ρ)
       (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom where
   comm g := by
-    -- the transports along two equal homeomorphisms differ by the restriction between the two
-    -- equal preimages
-    have key : ∀ {ψ χ : M ≃ₜ N} (h : ψ = χ) (V : Opens N),
-        (orientationSheafPushforwardIsoOfHomeomorph k I I' ψ).hom.hom.app (Opposite.op V) =
-          (orientationSheaf k M I).obj.map (eqToHom (by rw [h])) ≫
-            (orientationSheafPushforwardIsoOfHomeomorph k I I' χ).hom.hom.app (Opposite.op V) := by
-      intro ψ χ h V
-      subst h
-      simp
     refine NatTrans.ext (funext fun ⟨V⟩ ↦ ?_)
     -- both sides are the transport along `φ ∘ σ g = ρ g ∘ φ`, by the composition law
     have e₁ := congrArg (fun f ↦ f.hom.app (Opposite.op V))
       (orientationSheafPushforwardIsoOfHomeomorph_hom_trans k I I' I' φ (ρ g))
     have e₂ := congrArg (fun f ↦ f.hom.app (Opposite.op V))
       (orientationSheafPushforwardIsoOfHomeomorph_hom_trans k I I I' (σ g) φ)
-    have e₃ := key (Homeomorph.ext fun x ↦ (hφ g x).symm : φ.trans (ρ g) = (σ g).trans φ) V
+    have e₃ := orientationSheafPushforwardIsoOfHomeomorph_hom_app_congr k I I'
+      (Homeomorph.ext fun x ↦ (hφ g x).symm : φ.trans (ρ g) = (σ g).trans φ) V
     -- `@`: given by name, the action `ρ` is not known when `hφ` is checked against the
     -- equation for `(TopCat.isoOfHomeo φ).hom`
     have e₄ := @EquivariantStructure.pushforward_iso_hom_app G _ (TopCat.of M) (TopCat.of N) σ ρ
