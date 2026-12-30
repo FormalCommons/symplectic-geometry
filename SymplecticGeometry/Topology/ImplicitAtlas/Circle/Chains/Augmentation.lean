@@ -31,6 +31,10 @@ then the component at `P` of `circleChains.baseChainsHomologyIso`, then the inve
 `R`-linear map to `R` that sends each `0`-simplex to `1`. The `0`-simplex at a point $b$ of $B(Y)$
 is `circleChains.baseChainsPointClass R P b`; its class in $H_0(B(Y); R)$ is Tau Ceti's
 `TauCeti.singularHomology₀Section` (`circleChains.baseChainsPointClass_comp_baseChainsToHomology₀`).
+More generally, the class of any singular `0`-chain of $B(Y)$, sent to degree $-1$ through the
+relative chains, is its homology class
+(`singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsToHomology₀`),
+and its augmentation is that of its homology class.
 
 Two elements of degree $-1$ with the same image in $H_0(B(Y); R)$ differ by a boundary, the
 image of the differential from degree $-2$. When $B(Y)$ is path connected, Tau Ceti's
@@ -66,6 +70,8 @@ both subspaces are empty, it commutes with the maps to $H_0$, by the naturality 
 * `SymplecticGeometry.circleChains.baseChainsPointClass_comp_baseChainsAugmentation`: it sends
   the class of a point to `1`, with its element form
   `baseChainsPointClass_comp_baseChainsAugmentation_apply`.
+* `singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation`:
+  the augmentation of a `0`-chain of $B(Y)$ is that of its homology class.
 * `SymplecticGeometry.circleChains.exists_d_eq_sub_smul_baseChainsPointClass`: when $B(Y)$ is path
   connected, `x - ε(x) • [b]` is a boundary for every `x` of degree $-1$ and every point `b`.
 * `SymplecticGeometry.circleChains.baseChainsPointClass_comp_baseChains_map_f`: point classes are
@@ -391,6 +397,8 @@ theorem baseChainsPointClass_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P
       singularHomology₀Section (ModuleCat.of R R) b := by
   rw [baseChainsPointClass_def, Category.assoc, Category.assoc, Category.assoc,
     singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsToHomology₀]
+  -- The vertex lies in the singular simplicial set of `(base.obj P).fst`, which is that of
+  -- `baseSpace P` only after unfolding, so Tau Ceti's lemma is applied by `exact`.
   exact (SSet.ιChainComplex_cycles₀Iso_inv_homologyπ _ _).trans
     (singularHomology₀Section_def _ b).symm
 
