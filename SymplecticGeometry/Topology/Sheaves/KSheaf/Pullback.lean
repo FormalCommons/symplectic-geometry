@@ -463,12 +463,11 @@ theorem stalkFunctor_map_pullbackObjIsoOfKSheafPullbackIso_hom_comp_sheafStalkIs
       (KSheaf.sheafStalkIso G (f x)).hom ≫
       G.obj.map (eqToHom (congrArg op (Compacts.map_singleton f.hom.continuous x).symm)) ≫
       e.hom.hom.app (op {x}) ≫
-      H.obj.map (eqToHom (congrArg op (Compacts.map_singleton g.hom.continuous x))) ≫ h :=
-  (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (stalkFunctor_map_pullbackObjIsoOfKSheafPullbackIso_hom_comp_sheafStalkIso_hom
-      hf hg e x) h).trans <|
-    (Category.assoc _ _ _).trans <| whisker_eq _ <| (Category.assoc _ _ _).trans <|
-      whisker_eq _ <| (Category.assoc _ _ _).trans <| whisker_eq _ (Category.assoc _ _ _)
+      H.obj.map (eqToHom (congrArg op (Compacts.map_singleton g.hom.continuous x))) ≫ h := by
+  rw [pullbackObjIsoOfKSheafPullbackIso_def, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
+    Iso.app_hom, Iso.app_inv, Functor.mapIso_hom]
+  exact stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_map_comp_inv_app_assoc
+    hf hg e.hom x h
 
 end Sheaf
 
