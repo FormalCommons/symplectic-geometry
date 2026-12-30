@@ -223,7 +223,8 @@ theorem restrictNormalIso_footprintMap :
   conv_rhs => simp only [Functor.map_comp, Category.assoc]
   conv_rhs => dsimp only [Functor.comp_obj]
   repeat rw [← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc
-    (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))) (f := ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))]
+    (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+    (f := ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))]
   open TopCat.Sheaf in
     rw [sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app_assoc]
   conv_rhs => simp only [← Functor.map_comp_assoc, Category.assoc, Iso.hom_inv_id_app,
@@ -273,13 +274,16 @@ theorem restrictNormalIso_footprintMap :
   -- on the right, the pullback along `ι` of the swap written as the swap at the slice of `t`:
   -- the stray identity is split as the move of `L` past `ι^*` and back
   conv_rhs => rw [← Iso.hom_inv_id_app (Sheaf.pullbackSheafComposeIso
-    (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))) (ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))),
+    (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+    (ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))),
     Functor.map_comp, Category.assoc]
   open TopCat.Sheaf in
-    conv_rhs => rw [← sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app_assoc]
+    conv_rhs =>
+      rw [← sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app_assoc]
   -- the moves of `L` and of `Λ` past `ι^*` pushed past the maps after them
   repeat rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc
-    (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))) (f := ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))]
+    (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+    (f := ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))]
   conv_rhs => simp only [← Functor.map_comp_assoc
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))))]
   repeat rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc
@@ -291,7 +295,8 @@ theorem restrictNormalIso_footprintMap :
     Category.assoc, ← reassoc_of% nat, ← reassoc_of% nat]
   -- the moves of `Λ` past `ι^*` and past the pullback to the slice of `s`, as the move past the
   -- pullback to the slice of `t`
-  have e : ofHom (σ.regStratumIicSliceInclusionOfLE h t.property) ≫ ofHom (σ.regStratumIicSliceInclusion h s) =
+  have e : ofHom (σ.regStratumIicSliceInclusionOfLE h t.property) ≫
+      ofHom (σ.regStratumIicSliceInclusion h s) =
       ofHom (σ.regStratumIicSliceInclusion h t) := rfl
   have key := Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app
     (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))) e
@@ -321,24 +326,29 @@ theorem restrictNormalIso_footprintMap :
   · -- the moves of `L` past the pullbacks of the closed strata `Y_J^t`, `Y_J^s` and of the slices
     have k1 := Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app
       (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))) hfg
-      ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)))).obj
+      ((Sheaf.pullback (ModuleCat.{u} k)
+          (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)))).obj
         (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))
     rw [← Iso.app_hom (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) hfg)
-      ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)))).obj
+      ((Sheaf.pullback (ModuleCat.{u} k)
+          (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)))).obj
         (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))),
       ← Functor.mapIso_hom, ← Category.assoc, ← Iso.comp_inv_eq,
       Functor.mapIso_inv, Iso.app_inv] at k1
     conv_rhs => rw [reassoc_of% k1.symm, Iso.inv_hom_id_app_assoc]
-    conv_rhs => rw [reassoc_of% (Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app
+    conv_rhs => rw [reassoc_of%
+      (Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app
       (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
       (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
       (g := ofHom (ContinuousMap.inclusion
         (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property))) rfl
-      ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)))).obj
+      ((Sheaf.pullback (ModuleCat.{u} k)
+          (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)))).obj
         (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))))]
     rw [Functor.map_comp, Category.assoc]
     erw [(Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
-      (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.naturality_assoc]
+        (ofHom (ContinuousMap.subtypeVal
+          (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.naturality_assoc]
     refine whisker_eq _ (whisker_eq _ ?_)
     simp only [Functor.comp_map, ← Functor.map_comp]
     refine congrArg _ ?_
