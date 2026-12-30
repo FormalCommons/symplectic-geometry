@@ -58,6 +58,8 @@ namespace Orientation
 
 variable (o : σ.Orientation k) (s : S) {I J : Finset A} (h : I ⊆ J) (t : Iic s)
 
+-- the coherence below elaborates a long chain of sheaf maps
+set_option maxHeartbeats 1000000 in
 /-- **The restricted orientation data are compatible with the footprint maps.** For `I ⊆ J` and
 `t ≤ s`, the isomorphisms `o.restrictNormalIso s _ t` of condition 3 of the restriction of `o` to
 the closed stratum of `s` satisfy the equation of the field `normalIso_footprintMap` of

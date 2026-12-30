@@ -546,6 +546,25 @@ theorem regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph (t : 
             t)) :=
   ContinuousMap.ext <| σ.regLocusSliceInterFootprint_restrictRegStratumSliceHomeomorph h s t
 
+/-- The inclusion `Y_J^t ↓∩ C_IJ → Y_J^s ↓∩ C_IJ` of the parts of the slice `C_IJ` in the closed
+strata of `t ≤ s`. Its domain is the subtype of `Y_J^t ↓∩ C_IJ` itself, not the preimage of
+`Y_J^s ↓∩ C_IJ` under the inclusion `Y_J^t ⊆ Y_J^s`, which is the same set but not reducibly so;
+this keeps the sheaves pulled back along it on the same site as the other sheaves on
+`Y_J^t ↓∩ C_IJ`. -/
+@[expose] def regStratumSliceInclusion (t : Iic s) :
+    C(σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h, σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) where
+  toFun x := ⟨Set.inclusion (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)
+    x.val, x.property⟩
+  continuous_toFun := by fun_prop
+
+omit [Finite S] in
+variable {σ h s} in
+@[simp]
+theorem coe_regStratumSliceInclusion_apply (t : Iic s)
+    (x : σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) :
+    ((σ.regStratumSliceInclusion h s t x : σ.regStratumIic J s) : 𝒜.regLocus J) = x.val :=
+  rfl
+
 /-- `restrictRegStratumSliceHomeomorph` is compatible with `restrictRegLocusSliceHomeomorph`, as
 a commutative square in `TopCat`: for `t ≤ s`, the inclusion of the slice of the closed stratum
 of `t` of the restricted stratification in the slice of the restricted atlas, followed by
@@ -559,9 +578,7 @@ theorem ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph (t : Iic s) 
           (σ.restrictRegLocusSliceHomeomorph h s)).hom =
       (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
           (σ.restrictRegStratumSliceHomeomorph h s t)).hom ≫
-        TopCat.ofHom ((ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) := by
+        TopCat.ofHom (σ.regStratumSliceInclusion h s t) := by
   ext y : 1
   exact Subtype.ext ((σ.coe_restrictRegLocusSliceHomeomorph_apply h s _).trans
     (σ.inclusion_restrictRegStratumIicHomeomorph J s t y).symm)
@@ -576,9 +593,7 @@ theorem ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion (t : Iic s) :
         (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)) ≫
         TopCat.ofHom (ContinuousMap.inclusion
           (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)) =
-      TopCat.ofHom ((ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) ≫
+      TopCat.ofHom (σ.regStratumSliceInclusion h s t) ≫
         TopCat.ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
   ext x : 1
@@ -586,9 +601,8 @@ theorem ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion (t : Iic s) :
   exact (𝒜.coe_regLocusSliceInterFootprint_apply h
     (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x).trans
     (𝒜.coe_regLocusSliceInterFootprint_apply h
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) ((ContinuousMap.inclusion
-        (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) x)).symm
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)
+      (σ.regStratumSliceInclusion h s t x)).symm
 
 end StratumSlice
 
@@ -1118,9 +1132,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
         (σ.ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph h s t)).inv.app _ ≫
-      (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceInclusion h s t))).map
         ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
           (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusHomeomorph I s))
           (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
@@ -1137,9 +1149,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
         (σ.ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph h s t)).inv.app _ ≫
-      (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceInclusion h s t))).map
         ((Sheaf.pushforwardSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
           (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)).hom
@@ -1169,9 +1179,8 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
     ((σ.restrictAtlas s).regLocusSliceNormalOrientationIso k h).hom
   simp only [Functor.comp_map] at hn
   -- and apply the comparison on the closed stratum of `s`, pulled back along `ι`
-  have hs := congrArg (fun f ↦ (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.inclusion
-    (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-    (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map f)
+  have hs := congrArg
+    (fun f ↦ (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceInclusion h s t))).map f)
     (σ.pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_hom k h s)
   simp only [Functor.map_comp, Category.assoc] at hs
   simp only [Functor.map_comp, Category.assoc]
