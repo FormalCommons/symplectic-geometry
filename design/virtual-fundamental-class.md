@@ -764,7 +764,7 @@ maps of the virtual orientation sheaf on the charts*).
 
 **Files**, in the order to build them:
 
-1. `Topology/ImplicitAtlas/Boundary/ChartOrientationSheaf.lean` (#26867):
+1. `Topology/ImplicitAtlas/Boundary/Chart/OrientationSheaf.lean` (#26867):
    `footprintBoundaryInclusion I :
    C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I,
    𝒜.footprint I)`, the inclusion $i_I$;
@@ -781,7 +781,7 @@ maps of the virtual orientation sheaf on the charts*).
    L_I\to\mathcal L_I\to(i_I)_*\mathcal L^\partial_I\to0$ is short exact on
    $V_I$, checked on stalks as `orientationSheaf_shortExact` is; it needs
    no `hΓ`.
-2. `Topology/ImplicitAtlas/Boundary/ChartOrientationRestrict.lean`
+2. `Topology/ImplicitAtlas/Boundary/Chart/OrientationRestrict.lean`
    (#26868): `chartOrientationSheafBoundaryMap_restrictIso`, for `h : I ⊆ J`
    and `U ⊆ V_I ∩ V_J`, the equation
    $\varphi^\partial_{IJ}\circ\delta'_I=\delta'_J\circ\varphi_{IJ}$ on `U`,

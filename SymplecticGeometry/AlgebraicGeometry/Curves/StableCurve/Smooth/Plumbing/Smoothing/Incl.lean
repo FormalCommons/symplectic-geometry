@@ -47,7 +47,8 @@ image of `z` under the Möbius transformation `TreeCurve.smoothingMoebius C Z τ
 point of its vector, to the corresponding special point of the smoothed tree
 (`TreeCurve.smoothingIncl_smoothingSpecialPointIndex`): the marks to the marks
 (`TreeCurve.smoothingIncl_mark`), and the flag points of a node with `τ f = 0` to its node
-(`TreeCurve.smoothingIncl_flag_of_eq_zero`).
+(`TreeCurve.smoothingIncl_flag_of_eq_zero`). On the normalization of the smoothed tree, these
+flag points already land on flag points (`TreeCurve.mk_smoothingMoebius_smul_mem_flagPointSet`).
 
 The map identifies the points of the annuli of a smoothed node across it, and on one component it
 is not open at the flag points of a node with `τ f = 0`, since the other branch of the node meets
@@ -93,6 +94,8 @@ relation above.
   `SymplecticGeometry.StableCurve.TreeCurve.smoothingIncl_flag_of_eq_zero`: it sends the marks of
   `C` to those of the smoothed tree, and the flag points of the nodes with vanishing gluing
   parameter to the nodes of the smoothed tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.mk_smoothingMoebius_smul_mem_flagPointSet`: these
+  flag points go to flag points of the normalization of the smoothed tree.
 * `TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`:
   on each component, away from those flag points, the map is an open embedding.
 * `TreeCurve.NeckDiscs.isOpenMap_domRestrict_smoothingIncl`: away
@@ -516,6 +519,25 @@ theorem smoothingIncl_flag_of_eq_zero {f : C.Flag} (hf : τ f = 0) (s : Bool)
     mk_flagPoint] using this
 
 variable {C τ h hy} {r : C.Flag → ℝ}
+
+/-- **The flag points of the nodes that stay go to flag points of the smoothed tree.** For a
+point `p` of `C` at a flag point of a node with `τ f = 0`, when no flag vector `y (.inl e)`
+vanishes, the point of the normalization of `C.smoothing τ h hy` that `p` gives, on the
+class of its component at the image of `p` under the Möbius transformation of that component, is
+a flag point of the smoothed tree. -/
+theorem mk_smoothingMoebius_smul_mem_flagPointSet {p : Σ _ : C.V, OnePoint ℂ}
+    (hp : p ∈ C.zeroFlagPoints y τ) (hy0 : ∀ e, y (.inl e) ≠ 0) :
+    (⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ p.1),
+      C.smoothingMoebius Z τ p.1 • p.2⟩ : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ) ∈
+      flagPointSet (C.smoothing τ h hy).data := by
+  obtain ⟨e, he, rfl⟩ := hp
+  rw [flagPointSet_eq_range]
+  refine ⟨((C.smoothingNodeEquiv τ h hy).symm ⟨e.1, he⟩, e.2), ?_⟩
+  rw [← Marking.specialPoint_inl (C.smoothing τ h hy).marking, specialPoint_smoothing,
+    smoothingSpecialPointIndex_inl, Equiv.apply_symm_apply]
+  dsimp only
+  rw [C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ h.choose_spec.det_ne_zero
+    (hy0 _)]
 
 /-- **On each component, the map off the necks is an open embedding.** If the radii `r` fit the
 necks and the vectors `y p` do not vanish, then for each component `u` of `C`, the map into the
