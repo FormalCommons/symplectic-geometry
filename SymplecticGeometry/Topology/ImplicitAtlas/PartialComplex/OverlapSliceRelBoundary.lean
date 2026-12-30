@@ -243,29 +243,19 @@ theorem regZeroSetOverlapSliceRelBoundaryIso_hom_comp_counit {I J : Finset A} (h
               (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf)))) := by
   let := 𝒜.regLocusChartedSpace J
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-  -- the change of model commutes with the counits, as seen for models that are variables
-  have key : ∀ (I₁ I₂ : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))
-      (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))) (hI : I₁ = I₂)
-      (e : (Sheaf.extendByZeroRestrictFunctor (orientationSheaf k (𝒜.regLocusSlice h) I₁)).obj
-          (I₁.interiorOpens (𝒜.regLocusSlice h)) =
-        (Sheaf.extendByZeroRestrictFunctor (orientationSheaf k (𝒜.regLocusSlice h) I₂)).obj
-          (I₂.interiorOpens (𝒜.regLocusSlice h))),
-      eqToHom e ≫ (Opens.extendByZeroAdjunction
-          (I₂.interiorOpens (𝒜.regLocusSlice h) : Opens (TopCat.of (𝒜.regLocusSlice h)))
-          (ModuleCat.{w} k)).counit.app (orientationSheaf k (𝒜.regLocusSlice h) I₂) =
-        (Opens.extendByZeroAdjunction
-          (I₁.interiorOpens (𝒜.regLocusSlice h) : Opens (TopCat.of (𝒜.regLocusSlice h)))
-          (ModuleCat.{w} k)).counit.app (orientationSheaf k (𝒜.regLocusSlice h) I₁) ≫
-          eqToHom (congrArg (fun I' ↦ orientationSheaf k (𝒜.regLocusSlice h) I') hI) := by
-    rintro _ _ rfl _
-    simp
   simp only [regZeroSetOverlapSliceRelBoundaryIso_def, Iso.trans_hom, Functor.mapIso_hom,
     eqToIso.hom, Category.assoc]
   rw [Opens.sheafComposeExtendByZeroRestrictIso_hom_comp_counit, ← Functor.map_comp]
   simp only [Category.assoc]
   rw [Opens.extendByZeroRestrictMap_comp_counit,
     Sheaf.pullbackExtendByZeroRestrictIso_hom_comp_counit, ← Functor.map_comp, Category.assoc,
-    key _ _ (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf),
+    ← eqToHom_naturality (fun I' : ModelWithCorners ℝ
+        (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))
+        (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) ↦
+      (Opens.extendByZeroAdjunction
+        (I'.interiorOpens (𝒜.regLocusSlice h) : Opens (TopCat.of (𝒜.regLocusSlice h)))
+        (ModuleCat.{w} k)).counit.app (orientationSheaf k (𝒜.regLocusSlice h) I'))
+      (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf),
     orientationRelBoundarySheafToOrientationSheaf_def, Category.assoc]
 
 /-- **The isomorphism `regZeroSetOverlapSliceRelBoundaryIso` on stalks**, for `I ⊆ J` with
