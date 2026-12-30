@@ -188,16 +188,13 @@ def threePointedSphereChart : CurveChart 0 3 0 where
       exact mfderiv_prodMk_right_apply w
     refine ⟨by
         rw [NodalCurveFamily.trivial_incl]; exact (coe_threePointedSphereHomeomorph_mk b _).symm,
-      ?_, fun w ↦ ?_, TauCeti.isComplexLinear_of_apply fun w ↦ Subtype.ext ?_⟩
+      (pointFamily).isHolomorphicAt_iff_mfderiv_I_smul.2 ⟨?_, fun w ↦ ?_, fun w ↦ ?_⟩⟩
     · exact (TauCeti.contMDiffAt_sigma_iff.mpr
         ((contMDiff_const.prodMk contMDiff_id : ContMDiff _ _ ∞ _) x)).mdifferentiableAt (by simp)
     · -- `rw` closes the goal `0 = 0` by `rfl`: the zero of the tangent space of the base is that
       -- of `CurveChartModel 0 3 0` by definition only.
       rw [NodalCurveFamily.mem_trivial_verticalSpace_iff, hD]
-    · -- `LinearMap.codRestrict_apply` does not apply, since the differential has the tangent space
-      -- of `ℂ` as source, which is `ℂ` by definition only. The coercion of `codRestrict` unfolds
-      -- to the differential, which `hD` computes, `DistribSMul.toLinearMap` unfolds to
-      -- multiplication by `i`, and the zeros agree as above.
+    · -- The zeros of the tangent spaces agree as above.
       rw [NodalCurveFamily.trivial_verticalStructure_apply]
       exact (hD _).trans
         (congrArg (fun u : CurveChartModel 0 3 0 × ℂ ↦ (0, Complex.I • u.2)) (hD w)).symm

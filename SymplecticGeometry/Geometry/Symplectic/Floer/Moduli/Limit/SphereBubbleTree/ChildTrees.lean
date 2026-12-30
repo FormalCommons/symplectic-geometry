@@ -142,8 +142,7 @@ variable {M : Type} [TopologicalSpace M] {T : BubbleLevelTree 0} {u : T.ι → O
 of `C.t` falls into the neck above the root of `T`, since each level `C.nt a` has a parent. -/
 theorem root_eq (C : T.LevelsAndNecksSplice u Rd p y v S V) :
     (C.hang.splicedTree (fun a : C.t ↦ S a)).root =
-      C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
-        (C.hang.ιT T.root) :=
+      C.hang.splicedInl (fun a : C.t ↦ S a) (C.hang.ιT T.root) :=
   C.hang.splicedTree_root (fun a ha ↦ by simpa [ha] using C.isLevelsAndNecks.parent_eq a) _
 
 /-- **The tree `S k` of each child `k` of `C.s` or `C.t` is a full subtree of the tree with the
@@ -171,8 +170,7 @@ theorem spliceAllNeckTreesEmbedding_apply_of_mem_s (C : T.LevelsAndNecksSplice u
     (b : C.s) (j : (S b).ι) :
     C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS
         ⟨b, .inl b.property⟩ j =
-      C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
-        (C.hang.ιS b j) :=
+      C.hang.splicedInl (fun a : C.t ↦ S a) (C.hang.ιS b j) :=
   spliceAllNeckTreesEmbedding_apply_of_mem C.hang.ιS ⟨b, .inl b.property⟩ b.property j
 
 /-- **The tree `S a` of a child of `C.t` enters the tree with the children put in at the
@@ -182,7 +180,7 @@ theorem spliceAllNeckTreesEmbedding_apply_of_mem_t (C : T.LevelsAndNecksSplice u
     (a : C.t) (j : (S a).ι) :
     C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS
         ⟨a, .inr a.property⟩ j =
-      C.hang.R.spliceAllNeckTreesInr (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a) a j :=
+      C.hang.splicedInr (fun a : C.t ↦ S a) a j :=
   spliceAllNeckTreesEmbedding_apply_of_notMem C.hang.ιS ⟨a, .inr a.property⟩
     (Finset.disjoint_right.1 (Finset.disjoint_coe.1 C.isLevelsAndNecks.disjoint) a.property) j
 
@@ -194,18 +192,15 @@ or of a level of the neck tree above `C.nt a` outside its leaves, with the const
 the value of `u (C.nt a)` at `∞`. -/
 theorem exists_eq (C : T.LevelsAndNecksSplice u Rd p y v S V)
     (X : (C.hang.splicedTree (fun a : C.t ↦ S a)).ι) :
-    (∃ c, C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
-        (C.hang.ιT c) = X ∧
+    (∃ c, C.hang.splicedInl (fun a : C.t ↦ S a) (C.hang.ιT c) = X ∧
       C.hang.splicedSphere (fun a : C.t ↦ V a) X = u c) ∨
     (∃ k j,
       C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS k j = X ∧
       C.hang.splicedSphere (fun a : C.t ↦ V a) X = V k j) ∨
-    (∃ k x, C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
-        (C.hang.ιP k x) = X ∧
+    (∃ k x, C.hang.splicedInl (fun a : C.t ↦ S a) (C.hang.ιP k x) = X ∧
       C.hang.splicedSphere (fun a : C.t ↦ V a) X =
         fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) ∨
-    ∃ a x hx, C.hang.R.spliceAllNeckTreesNeck (C.hang.ιT ∘ C.nt) C.hang.hleaf
-        (fun a : C.t ↦ S a) ⟨C.hang.ιT (C.nt a), a, rfl⟩ x hx = X ∧
+    ∃ a x hx, C.hang.splicedNeck (fun a : C.t ↦ S a) ⟨C.hang.ιT (C.nt a), a, rfl⟩ x hx = X ∧
       C.hang.splicedSphere (fun a : C.t ↦ V a) X = fun _ ↦ u (C.nt a) ∞ := by
   have K := C.isSplice
   obtain ⟨c, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k, x, rfl⟩ | ⟨a, x, hx, rfl⟩ | ⟨a, j, rfl⟩ := K.exists_eq X
