@@ -94,6 +94,10 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
 
 ## Main results
 
+* `SymplecticGeometry.circleBorel.pathConnectedSpace_totalSpace`,
+  `SymplecticGeometry.circleBorel.pathConnectedSpace_baseSpace`: if the ambient space $Y$ of a
+  circle pair is path connected, so are $E(Y)$, since $ES^1$ is contractible, and its quotient
+  $B(Y)$.
 * `SymplecticGeometry.circleBorel.isPrincipal`: $\pi : E(Y) \to B(Y)$ is a principal
   `Circle`-bundle, for the atlas `circleBorel.atlas`; `circleBorel.hasPrincipalOrbitBundle` states
   it as `SymplecticGeometry.HasPrincipalOrbitBundle`.
@@ -159,6 +163,12 @@ instance : MulAction Circle (totalSpace P) :=
 instance : ContinuousSMul Circle (totalSpace P) :=
   inferInstanceAs (ContinuousSMul Circle ((forget.obj P).fst × ULift.{u} circleUniversalSpace))
 
+/-- The space $E(Y) = Y \times ES^1$ of a circle pair whose ambient space $Y$ is path connected is
+path connected, since $ES^1$ is contractible. -/
+instance pathConnectedSpace_totalSpace [PathConnectedSpace (forget.obj P).fst] :
+    PathConnectedSpace (totalSpace P) :=
+  inferInstanceAs (PathConnectedSpace ((forget.obj P).fst × ULift.{u} circleUniversalSpace))
+
 /-- The subspace $E(Y') = Y' \times ES^1$ of `totalSpace P`, for the subspace $Y'$ of `P`. -/
 def totalSubset : Set (totalSpace P) := Prod.fst ⁻¹' Set.range (forget.obj P).map
 
@@ -194,6 +204,12 @@ lemma mapsTo_smul_totalSubset (g : Circle) :
 lemma baseSpace_def :
     baseSpace P = TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
   (rfl)
+
+/-- The Borel space $B(Y) = E(Y)/S^1$ of a circle pair whose ambient space $Y$ is path connected is
+path connected, as a quotient of $E(Y)$ (Mathlib's instance for `Quotient`). -/
+instance pathConnectedSpace_baseSpace [PathConnectedSpace (forget.obj P).fst] :
+    PathConnectedSpace (baseSpace P) :=
+  inferInstanceAs (PathConnectedSpace (Quotient (MulAction.orbitRel Circle (totalSpace P))))
 
 /-- The quotient map $\pi : E(Y) \to B(Y)$, the quotient map `TopCat.orbitRelQuotientMk` of the
 action of `Circle` on $E(Y)$. -/
@@ -543,6 +559,13 @@ where Tau Ceti's `TauCeti.eulerClass` takes its values. -/
 lemma base_obj_fst :
     (base.obj P).fst = TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
   (rfl)
+
+variable (P) in
+/-- The ambient space of the Borel pair `base.obj P` is path connected when the ambient space of
+`P` is: it is the Borel space $B(Y)$. -/
+instance pathConnectedSpace_base_obj_fst [PathConnectedSpace (forget.obj P).fst] :
+    PathConnectedSpace (base.obj P).fst :=
+  inferInstanceAs (PathConnectedSpace (baseSpace P))
 
 variable (P) in
 /-- An equation between points of $B(Y)$, read in the ambient space of the Borel pair
