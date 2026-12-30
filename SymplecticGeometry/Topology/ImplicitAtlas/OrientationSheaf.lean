@@ -59,7 +59,8 @@ the obstruction spaces in one universe `Type w` (the sheaves of
 
 * `TauCeti.ImplicitAtlas.Core.regZeroSet`: the regular zero set
   `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, which `Γ_I` maps to itself
-  (`TauCeti.ImplicitAtlas.Core.mapsTo_regLocusAct_regZeroSet`);
+  (`TauCeti.ImplicitAtlas.Core.mapsTo_regLocusAct_regZeroSet`), so that `Γ_I` acts on it
+  (`TauCeti.ImplicitAtlas.Core.regZeroSetAct`);
 * `TauCeti.ImplicitAtlas.Core.regZeroSetFootprint`: the footprint map `Z_I → V_I`, onto, open
   (`TauCeti.ImplicitAtlas.Core.isOpenMap_regZeroSetFootprint`) and invariant under `Γ_I`, whose
   fibres are `Γ_I`-orbits
