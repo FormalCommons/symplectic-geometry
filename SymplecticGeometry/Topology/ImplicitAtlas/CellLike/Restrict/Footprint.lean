@@ -59,14 +59,17 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 open _root_.TopCat Set.Notation TensorProduct
 
 /-- **The slice comparison of the restricted atlas inside the footprint compatibility, moved to
-`σ`.** For `I ⊆ J` and `t ≤ s`, write `Y'_I`, `Y'_J` for the closed strata of `t` of the
+`σ`.** For `I ⊆ J` and `t ≤ s`, write `R'_I`, `R'_J` for the regular loci of
+`σ.restrictAtlas s` at `I` and `J`, `C'_IJ ⊆ R'_J` for its slice
+`(σ.restrictAtlas s).regLocusSlice h`, `Y'_I`, `Y'_J` for the closed strata of `t` of the
 restricted stratification, `C' = Y'_J ↓∩ C'_IJ` for their slice, `i' : C' → Y'_J`,
-`ι' : C' → C'_IJ` and `j'_I : Y'_I → R'_I` for the inclusions, `ψ' : C' → Y'_I` and
-`ψ'_s : C'_IJ → R'_I` for the footprint maps of the restricted atlas, and on the side of `σ`,
-`C = Y_J^t ↓∩ C_IJ`, `ι : C → Y_J^s ↓∩ C_IJ` and `ι_I : Y_I^t → Y_I^s` for the inclusions,
-`ψ : C → Y_I^t` and `ψ_s : Y_J^s ↓∩ C_IJ → Y_I^s` for the footprint maps,
+`ι' : C' → C'_IJ`, `j'_I : Y'_I → R'_I` and `j'_J : Y'_J → R'_J` for the inclusions,
+`ψ' : C' → Y'_I` and `ψ'_s : C'_IJ → R'_I` for the footprint maps of the restricted atlas, and on
+the side of `σ`, `C = Y_J^t ↓∩ C_IJ`, `ι : C → Y_J^s ↓∩ C_IJ` and `ι_I : Y_I^t → Y_I^s` for the
+inclusions, `ψ : C → Y_I^t` and `ψ_s : Y_J^s ↓∩ C_IJ → Y_I^s` for the footprint maps,
 `φ_C = restrictRegStratumSliceHomeomorph h s t`, `φ_I = restrictRegStratumIicHomeomorph I s t`,
-`φ_s = restrictRegLocusSliceHomeomorph h s` and `Λ = k ⊗ o(E_(J∖I))`.
+`φ_s = restrictRegLocusSliceHomeomorph h s`, `φ_R = restrictRegLocusHomeomorph I s : R'_I ≃ₜ Y_I^s`
+and `Λ = k ⊗ o(E_(J∖I))`.
 
 Let `N'` be the morphism `Hom(Λ, i'^* j'_J^* o_(R'_J)) ⟶ ψ'^* j'_I^* o_(R'_I)` that the field
 `normalIso_footprintMap` of orientation data of the restricted stratification applies inside the
