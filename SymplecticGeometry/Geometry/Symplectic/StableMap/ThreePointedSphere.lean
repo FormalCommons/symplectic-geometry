@@ -188,7 +188,8 @@ def threePointedSphereChart : CurveChart 0 3 0 where
       exact mfderiv_prodMk_right_apply w
     refine ⟨by
         rw [NodalCurveFamily.trivial_incl]; exact (coe_threePointedSphereHomeomorph_mk b _).symm,
-      ?_, fun w ↦ ?_, TauCeti.isComplexLinear_of_apply fun w ↦ Subtype.ext ?_⟩
+      (pointFamily).isHolomorphicAt_iff.2
+        ⟨?_, fun w ↦ ?_, TauCeti.isComplexLinear_of_apply fun w ↦ Subtype.ext ?_⟩⟩
     · exact (TauCeti.contMDiffAt_sigma_iff.mpr
         ((contMDiff_const.prodMk contMDiff_id : ContMDiff _ _ ∞ _) x)).mdifferentiableAt (by simp)
     · -- `rw` closes the goal `0 = 0` by `rfl`: the zero of the tangent space of the base is that
