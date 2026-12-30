@@ -64,7 +64,7 @@ on `W^s(q)` are flowed into the disc: the flow multiplies the normal coordinates
 scalar (`TauCeti.IsAdaptedPseudoGradient.stableNormal_mfderiv_flow`) and carries the
 coorientations to each other (`SymplecticGeometry.stableCoorientation_eq`,
 `SymplecticGeometry.map_stableCoorientationAt` and
-`SymplecticGeometry.stableSliceOrientation_def`). The comparison uses Tau Ceti's normal
+`SymplecticGeometry.stableSliceOrientation_eq_map_map`). The comparison uses Tau Ceti's normal
 coordinates only through `TauCeti.IsAdaptedPseudoGradient.stableNormal_apply_of_zero_mem`,
 `TauCeti.IsAdaptedPseudoGradient.stableNormal_mfderiv_flow`,
 `TauCeti.IsAdaptedPseudoGradient.stableNormal_eq_zero_iff` and
@@ -381,7 +381,7 @@ theorem orientationMap_stableSetNormalEquiv_stableCoorientation
   apply (Orientation.map _ (F.trans Qw)).injective
   rw [stableCoorientation_eq g hf hq _ hz rfl fun u hu ↦ (hT u hu).1, map_stableCoorientationAt,
     Orientation.map_trans, orientationMap_mfderivQuotientEquiv_stableSetNormalEquiv_symm,
-    stableSliceOrientation_def]
+    stableSliceOrientation_eq_map_map]
   -- Compare in the chart at `Φ_T z` and at `q`.
   have hC := orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv g hf hXg hφ hq
     hρS (hT T le_rfl).1 hwT (hT T le_rfl).2

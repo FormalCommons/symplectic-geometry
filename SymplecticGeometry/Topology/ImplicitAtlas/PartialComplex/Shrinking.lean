@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
-import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair
+import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
 
 /-!
 # The partial virtual complexes of a shrinking

@@ -364,9 +364,9 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
         sphere_inl_ιT := fun a ↦ ?_
         isFullSubtreeEmbedding_S := fun b ↦ (H.inr b).spliceAllNeckTrees fun j ⟨a, ha⟩ ↦
           H.inr_ne_inl b j (n a) ha.symm
-        isFullSubtreeEmbedding_N := fun a ↦
-          spliceAllNeckTreesInrEmbedding_def R (ιT ∘ n) hleaf N a ▸
-            isFullSubtreeEmbedding_replaceLeavesInr _ W a
+        isFullSubtreeEmbedding_N := fun a ↦ by
+          rw [spliceAllNeckTreesInrEmbedding_def]
+          exact isFullSubtreeEmbedding_replaceLeavesInr _ W a
         sphere_inl_ιP := fun k x ↦ ?_
         sphere_neck := fun a x hx ↦ ?_
         exists_eq := fun X ↦ ?_ }

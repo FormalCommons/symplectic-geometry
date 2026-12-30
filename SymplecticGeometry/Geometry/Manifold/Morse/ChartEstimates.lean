@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Chart
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Operator.Functional
+import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
 import SymplecticGeometry.Geometry.Manifold.Morse.RadialEstimate
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Derivatives
@@ -318,8 +319,7 @@ theorem BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_mvfderiv_
                 (s * l) • Y z) := by
   set e := φ.toMorseBottChart.toChart
   have he := φ.toMorseBottChart.mem_maximalAtlas
-  have h0 : (0 : E) ∈ e.target := by
-    rw [← φ.toMorseBottChart.apply_self]; exact e.map_source φ.toMorseBottChart.mem_source
+  have h0 : (0 : E) ∈ e.target := φ.toMorseBottChart.zero_mem_toChart_target
   have hV : ContDiffAt ℝ 2 (fun z ↦ mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))) 0 := by
     have hXs' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 2 (T% X) (e.symm 0) := by
       rwa [← φ.toMorseBottChart.apply_self, e.left_inv φ.toMorseBottChart.mem_source]
