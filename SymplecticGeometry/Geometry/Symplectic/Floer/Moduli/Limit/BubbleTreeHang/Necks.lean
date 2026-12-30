@@ -37,8 +37,8 @@ subtrees by `SymplecticGeometry.Floer.BubbleLevelTree.IsFullSubtreeEmbedding.spl
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelsAndNecks`: points of the Riemann sphere,
   read at the levels of `T`, sorted along a subsequence into those tending to `∞`, those with
-  level data (`IsLevelData`, `BubbleTreeHang/LevelData.lean`) and those with neck data
-  (`IsNeckData`, `AllNeckRescalingTrees.lean`).
+  level data at given levels (`IsLevelData`, `BubbleTreeHang/LevelData.lean`) and those with
+  neck data above given levels (`IsNeckData`, `AllNeckRescalingTrees.lean`).
 
 It is kept along a reindexing that tends to `∞` (`IsLevelsAndNecks.comp`), in particular after
 dropping the first terms of the subsequence (`IsLevelsAndNecks.add`).
@@ -80,44 +80,44 @@ section Data
 
 variable {X : Type*} {T : BubbleLevelTree w₀} {U : T.ι → OnePoint ℂ → X}
 
-/-- **Points sorted onto the levels and into the necks of a tree, along a subsequence.** Let `R l`
-read the points of the Riemann sphere at the level `l` of `T`, and `p` be the centres of the
+/-- **Points sorted onto given levels and into given necks of a tree, along a subsequence.** Let
+`R l` read the points of the Riemann sphere at the level `l` of `T`, and `p` be the centres of the
 levels. Along `φ`, the points `y k` with values `v k` split into three disjoint parts: those
-outside `s` and `t` tend to `∞`; those of `s` have level data for their readings at some levels
-`l b` (`IsLevelData`); and those of `t` have neck data for their readings at the parents `m a` of
-some levels `n a` (`IsNeckData`), with `v a` the value of the sphere `U (n a)` at `∞`. -/
+outside `s` and `t` tend to `∞`; those of `s` have level data at the levels `l b`, with limits
+`q b`, for their readings there (`IsLevelData`); and those of `t` have neck data above the levels
+`n a`, for their readings at the parents `m a` of these levels (`IsNeckData`), with `v a` the
+value of the sphere `U (n a)` at `∞`. -/
 structure IsLevelsAndNecks (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → X)
     (R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ) {κ : Type*}
-    (y : κ → ℕ → OnePoint ℂ) (v : κ → X) (φ : ℕ → ℕ) (s t : Set κ) : Prop where
+    (y : κ → ℕ → OnePoint ℂ) (v : κ → X) (φ : ℕ → ℕ) (s t : Set κ) (l : s → T.ι)
+    (q : s → ℝ × ℝ) (n m : t → T.ι) : Prop where
   disjoint : Disjoint s t
   tendsto_infty : ∀ k ∉ s, k ∉ t → Tendsto (fun ν ↦ y k (φ ν)) atTop (𝓝 ∞)
-  exists_isLevelData : ∃ (l : s → T.ι) (q : s → ℝ × ℝ),
-    T.IsLevelData U l (fun b ν ↦ R (l b) (φ ν) (y b (φ ν))) q fun b ↦ v b
-  exists_isNeckData : ∃ n m : t → T.ι, (∀ a, T.parent (n a) = some (m a)) ∧
-    (∀ a : t, v a = U (n a) ∞) ∧
-    T.IsNeckData n (fun j ν ↦ p j (φ ν)) (fun a ν ↦ R (m a) (φ ν) (y a (φ ν)))
+  isLevelData : T.IsLevelData U l (fun b ν ↦ R (l b) (φ ν) (y b (φ ν))) q fun b ↦ v b
+  parent_eq : ∀ a, T.parent (n a) = some (m a)
+  apply_eq : ∀ a : t, v a = U (n a) ∞
+  isNeckData : T.IsNeckData n (fun j ν ↦ p j (φ ν)) fun a ν ↦ R (m a) (φ ν) (y a (φ ν))
+
+variable {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ} {κ : Type*}
+  {y : κ → ℕ → OnePoint ℂ} {v : κ → X} {φ : ℕ → ℕ} {s t : Set κ} {l : s → T.ι}
+  {q : s → ℝ × ℝ} {n m : t → T.ι}
 
 /-- The sorting of points onto levels and into necks along `φ` holds along `φ ∘ ψ` for every `ψ`
 that tends to `∞`. -/
-theorem IsLevelsAndNecks.comp {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ}
-    {κ : Type*} {y : κ → ℕ → OnePoint ℂ} {v : κ → X} {φ : ℕ → ℕ} {s t : Set κ}
-    (h : T.IsLevelsAndNecks U R p y v φ s t) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :
-    T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ψ ν)) s t where
+theorem IsLevelsAndNecks.comp (h : T.IsLevelsAndNecks U R p y v φ s t l q n m) {ψ : ℕ → ℕ}
+    (hψ : Tendsto ψ atTop atTop) :
+    T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ψ ν)) s t l q n m where
   disjoint := h.disjoint
   tendsto_infty k hs ht := (h.tendsto_infty k hs ht).comp hψ
-  exists_isLevelData := by
-    obtain ⟨l, q, hl⟩ := h.exists_isLevelData
-    exact ⟨l, q, hl.comp hψ⟩
-  exists_isNeckData := by
-    obtain ⟨n, m, hnm, hv, hn⟩ := h.exists_isNeckData
-    exact ⟨n, m, hnm, hv, hn.comp hψ⟩
+  isLevelData := h.isLevelData.comp hψ
+  parent_eq := h.parent_eq
+  apply_eq := h.apply_eq
+  isNeckData := h.isNeckData.comp hψ
 
 /-- The sorting of points onto levels and into necks along `φ` holds after dropping the first `N`
 terms of `φ`. -/
-theorem IsLevelsAndNecks.add {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ} {p : T.ι → ℕ → ℝ × ℝ}
-    {κ : Type*} {y : κ → ℕ → OnePoint ℂ} {v : κ → X} {φ : ℕ → ℕ} {s t : Set κ}
-    (h : T.IsLevelsAndNecks U R p y v φ s t) (N : ℕ) :
-    T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t :=
+theorem IsLevelsAndNecks.add (h : T.IsLevelsAndNecks U R p y v φ s t l q n m) (N : ℕ) :
+    T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t l q n m :=
   h.comp (tendsto_add_atTop_nat N)
 
 end Data
