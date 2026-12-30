@@ -95,8 +95,8 @@ variable (Y : TopCat.{u}) [MulAction Circle Y] [ContinuousSMul Circle Y]
 /-- The **singular cycle of the orbit** of a point `v` of a space with a continuous action of the
 circle: the fundamental singular chain of the model circle with orientation `w`, with its
 coefficients moved from `ULift ℤ` to `R` and the space lifted to the universe of `Y`
-(`TopCat.uliftIntCastChainsHom`), pushed forward along the orbit map `circleOrbitMap v`. It is additive in `w`, so `-w` gives its
-negative (`map_neg`). -/
+(`TopCat.uliftIntCastChainsHom`), pushed forward along the orbit map `circleOrbitMap v`.
+It is additive in `w`, so `-w` gives its negative (`map_neg`). -/
 def orbitCycle (v : Y) : circle.orientation ⊤ →+ ((singularChains R).obj Y).X 1 :=
   (((singularChains R).map (circleOrbitMap v)).f 1).hom.toAddMonoidHom.comp <|
     (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1).comp
