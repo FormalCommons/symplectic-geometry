@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
@@ -70,6 +71,9 @@ coordinates of the fibres of the universal curve.
   stable tree is determined by its permutation.
 * `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph_toIso`: an
   arrow carries `fiberHomeomorph` of the relabelled tree to that of the target.
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_of_apply_eq_of_det_eq_zero`: two points that an
+  arrow to the curve of a tree carries to one component, with dependent homogeneous coordinates,
+  are equal.
 
 ## References
 
@@ -250,6 +254,19 @@ theorem hom_ext_of_perm_eq (hC : C.IsStable)
   congrArg Subtype.val (Subsingleton.elim (⟨e, h⟩ : {e // e.perm = e'.perm}) ⟨e', rfl⟩)
 
 end Relabel
+
+/-- **Points with dependent images under an arrow to a tree are equal.** If an arrow `φ` from a
+marked nodal curve to the curve of a tree of spheres `T` carries `P` and `Q` to points of one
+component `a` of `T` with nonzero homogeneous coordinates `v` and `w`, and `v` and `w` are
+dependent, then `P = Q`. -/
+theorem eq_of_apply_eq_of_det_eq_zero {N R : Type*}
+    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R} {T : TreeCurve (N ⊕ R)}
+    (φ : C ⟶ T.toAuxiliaryMarkedCurve) {P Q : Σ i, C.X i} {a : T.V} {v w : Fin 2 → ℂ}
+    (hv : v ≠ 0) (hw : w ≠ 0) (hP : φ.toIso P = ⟨a, OnePoint.ofHomogeneous v⟩)
+    (hQ : φ.toIso Q = ⟨a, OnePoint.ofHomogeneous w⟩) (h : (Matrix.of ![v, w]).det = 0) :
+    P = Q :=
+  EquivLike.injective φ.toIso <| by
+    rw [hP, hQ, (OnePoint.ofHomogeneous_eq_ofHomogeneous_iff hv hw).2 h]
 
 end StableCurve.TreeCurve
 

@@ -92,8 +92,7 @@ public section
 noncomputable section
 
 open CategoryTheory TauCeti TauCeti.NodalGluing Matrix
-open OnePoint (ofHomogeneous toHomogeneous toHomogeneous_ne_zero ofHomogeneous_toHomogeneous
-  ofHomogeneous_eq_ofHomogeneous_iff)
+open OnePoint (ofHomogeneous toHomogeneous toHomogeneous_ne_zero ofHomogeneous_toHomogeneous)
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
@@ -182,13 +181,6 @@ private theorem apply_movedPoint
       Marking.specialPoint_inr]
     exact Sigma.ext (hx j) HEq.rfl
 
-/-- Two points whose images under `φ` lie on one component with dependent vectors are equal. -/
-private theorem eq_of_apply_eq_of_det_eq_zero {P Q : Σ i, (c.fibre b₀).X i} {a : T.V}
-    {v w : Fin 2 → ℂ} (hv : v ≠ 0) (hw : w ≠ 0) (hP : φ.toIso P = ⟨a, ofHomogeneous v⟩)
-    (hQ : φ.toIso Q = ⟨a, ofHomogeneous w⟩) (h : (of ![v, w]).det = 0) : P = Q :=
-  EquivLike.injective φ.toIso <| by
-    rw [hP, hQ, (ofHomogeneous_eq_ofHomogeneous_iff hv hw).2 h]
-
 variable {ζ σ x}
 
 /-- The point `movedPoint k` of a mark lies in no disc of `ζ`. -/
@@ -239,7 +231,8 @@ theorem neckDiscs_reglueVector (hσ : ∀ e, ‖σ e‖ < 1) {τ : (c.fibre b₀
     fun e j hj u hu h ↦ ?_
   obtain ⟨e, rfl⟩ := φ.toIso.branchEquiv.surjective e
   refine movedPoint_inr_notMem_disc φ (σ := σ) hxd (.inr j) e ?_
-  rw [← eq_of_apply_eq_of_det_eq_zero φ (ζ.mobiusMatrix_mulVec_ne_zero φ _ u)
+  rw [← StableCurve.TreeCurve.eq_of_apply_eq_of_det_eq_zero φ
+    (ζ.mobiusMatrix_mulVec_ne_zero φ _ u)
     (ζ.reglueVector_ne_zero φ σ x (.inr (.inr j))) (ζ.apply_pt φ e u)
     ((apply_movedPoint ζ φ σ x hx (.inr (.inr j))).trans (by rw [hj, Marking.specialPoint_inl]))
     (by rwa [reglueVector_inr_inr])]
@@ -258,7 +251,7 @@ theorem eq_of_det_reglueVector_eq_zero (hσ : ∀ e, ‖σ e‖ ≤ 2)
     (h : (of ![ζ.reglueVector φ σ x p, ζ.reglueVector φ σ x q]).det = 0) :
     p = q :=
   movedPoint_injective φ hσ hxa hxd <|
-    eq_of_apply_eq_of_det_eq_zero φ (ζ.reglueVector_ne_zero φ σ x p)
+    StableCurve.TreeCurve.eq_of_apply_eq_of_det_eq_zero φ (ζ.reglueVector_ne_zero φ σ x p)
       (ζ.reglueVector_ne_zero φ σ x q) (apply_movedPoint ζ φ σ x hx p)
       ((apply_movedPoint ζ φ σ x hx q).trans (by rw [hpq])) h
 

@@ -8,9 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxBroken
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Transversality
-import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The sign of the second block near a once-broken trajectory
@@ -160,17 +160,8 @@ theorem eventually_exists_basis_append_orientation_eq_of_broken (h : IsMorseSmal
   have hzq (n : ℕ) : negGradientFlow g hf (T n) (y n) ∈ (negGradientFlow g hf).stableSet q :=
     Flow.isInvariant_stableSet (negGradientFlow g hf) q (T n) (hyq n)
   -- The reading `V` in `e` of the tangent space of `W^u(r)` at `z₀`, and a complement `H` of it.
-  set U := Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀)
-  set de : TangentSpace 𝓘(ℝ, E) z₀ →L[ℝ] E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀
-  have hinj : Function.Injective ((de : TangentSpace 𝓘(ℝ, E) z₀ →ₗ[ℝ] E) ∘ₗ U.subtype) :=
-    (isInvertible_mfderiv_chart he hz₀e).injective.comp Subtype.val_injective
-  set V := LinearMap.range ((de : TangentSpace 𝓘(ℝ, E) z₀ →ₗ[ℝ] E) ∘ₗ U.subtype)
-  set D : U ≃ₗ[ℝ] V := LinearEquiv.ofInjective _ hinj
-  -- `LinearEquiv.ofInjective_apply` followed by `LinearMap.comp_apply`, which `rw` cannot use since
-  -- the composite is stated on the tangent space at `z₀`, which is `E` only by definition.
-  have hD (v : U) : (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ (v : E) := rfl
-  obtain ⟨H, hH⟩ := V.exists_isCompl
-  have hH' := Submodule.IsCompl.isTopCompl_of_finiteDimensional hH
+  obtain ⟨V, H, D, hD, hH'⟩ := exists_linearEquiv_mfderiv_chart_apply_and_isTopCompl he hz₀e
+    (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀))
   set P := V.projectionOntoL H hH'
   -- A slice chart of `W^s(q)` at `z₀`.
   obtain ⟨L, -, hL⟩ := exists_submodule_forall_isSliceChart_stableSet_negGradientFlow (g := g) hf hq

@@ -410,10 +410,8 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
     -- range of `π₀`, which is everything.
     exact ((LinearEquiv.ofInjective jC hjC).trans ((π₀.kerComplementEquivRange hC.symm).trans
       (LinearEquiv.ofTop _ (LinearMap.range_eq_top.2 hπ₀s)))).bijective
-  let oC : Orientation ℝ C (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)) :=
-    (Orientation.map _ (LinearEquiv.ofBijective _ hι₀)).symm (stableCoorientation g hf hr or hy₀.2)
-  have hoC : oC.map _ (LinearEquiv.ofBijective _ hι₀) = stableCoorientation g hf hr or hy₀.2 :=
-    Equiv.apply_symm_apply _ _
+  obtain ⟨oC, hoC⟩ := (Orientation.map _ (LinearEquiv.ofBijective _ hι₀)).surjective
+    (stableCoorientation g hf hr or hy₀.2)
   have hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E)) atTop
       (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E)) := by
     let jL : C →L[ℝ] unstableTangent g hf p := LinearMap.toContinuousLinearMap jC
