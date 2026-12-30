@@ -31,12 +31,8 @@ isomorphisms of atlases do, and they are carried along the relabelling and the t
 `SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel`
 (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabel`,
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.transport`), over the relabelling
-and the transport of isomorphisms of atlases (`TauCeti.ImplicitAtlas.Core.Iso.transport`). Tau
-Ceti's `TauCeti.ImplicitAtlas.Core.Iso.relabel` is stated for implicit atlases without boundary
-only, so the isomorphism of relabelled atlases
-underlying `Iso.relabel` is built here with the same pieces, and its proof adapts that of
-`TauCeti.ImplicitAtlas.Core.Iso.relabel` to the relabelling of atlases with boundary
-(`TauCeti.ImplicitAtlasWithBoundary.relabel`). The groupoid structure follows
+and the transport of isomorphisms of atlases (`TauCeti.ImplicitAtlas.Core.Iso.relabelCore`,
+`TauCeti.ImplicitAtlas.Core.Iso.transport`). The groupoid structure follows
 `TauCeti.ImplicitAtlas.Core.Iso.refl`, `TauCeti.ImplicitAtlas.Core.Iso.symm` and
 `TauCeti.ImplicitAtlas.Core.Iso.trans`.
 
@@ -123,6 +119,12 @@ theorem ext {Φ Ψ : σ.Iso σ'} (h : Φ.toIso = Ψ.toIso) (h' : Φ.orderIso = �
   cases h'
   rfl
 
+/-- `σ_I ∘ Φ_I⁻¹ = e⁻¹ ∘ σ'_I`. -/
+@[simp]
+theorem stratum_thickeningHomeomorph_symm (Φ : σ.Iso σ') (I : Finset A) (x' : T' I) :
+    σ.stratum I ((Φ.toIso.thickeningHomeomorph I).symm x') = Φ.orderIso.symm (σ'.stratum I x') := by
+  rw [OrderIso.eq_symm_apply, ← Φ.stratum_thickeningHomeomorph, Homeomorph.apply_symm_apply]
+
 /-- `e` carries the boundary faces onto the boundary faces: `e s ∈ ∂S' ↔ s ∈ ∂S`. -/
 @[simp]
 theorem orderIso_mem_bdS_iff (Φ : σ.Iso σ') {s : S} : Φ.orderIso s ∈ bdS' ↔ s ∈ bdS := by
@@ -180,9 +182,9 @@ def symm (Φ : σ.Iso σ') : σ'.Iso σ where
     rw [← Φ.dim_orderIso, OrderIso.apply_symm_apply]
   preimage_orderIso_bdS := by
     rw [← Φ.preimage_orderIso_bdS, OrderIso.symm_preimage_preimage]
-  stratum_thickeningHomeomorph I x' := Φ.orderIso.injective <| by
-    rw [OrderIso.apply_symm_apply, ← Φ.stratum_thickeningHomeomorph,
-      ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph, Homeomorph.apply_symm_apply]
+  stratum_thickeningHomeomorph I x' := by
+    rw [ImplicitAtlas.Core.Iso.symm_thickeningHomeomorph]
+    exact Φ.stratum_thickeningHomeomorph_symm I x'
 
 @[simp]
 theorem symm_toIso (Φ : σ.Iso σ') : Φ.symm.toIso = Φ.toIso.symm :=
@@ -252,65 +254,21 @@ section Relabel
 variable {A' : Type*} [DecidableEq A'] (f : A' ↪ A)
   (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
 
-/-- An isomorphism `σ ≅ σ'` induces an isomorphism of the relabellings along `f`. Its isomorphism
-of relabelled atlases takes the group, obstruction and thickening identifications of `Φ` at `f α`
-and `f I`, as Tau Ceti's `TauCeti.ImplicitAtlas.Core.Iso.relabel` does for implicit atlases
-without boundary, and its order isomorphism of the posets is that of `Φ`. -/
+/-- An isomorphism `σ ≅ σ'` induces an isomorphism of the relabellings along `f`, with the
+isomorphism of relabelled atlases `TauCeti.ImplicitAtlas.Core.Iso.relabelCore` and the same order
+isomorphism of the posets. -/
 noncomputable def relabel (Φ : σ.Iso σ') :
     (σ.relabel f hf).Iso (σ'.relabel f (Φ.toIso.iUnion_footprint_eq_univ hf)) where
-  toIso :=
-    { groupEquiv α := Φ.toIso.groupEquiv (f α)
-      obstructionEquiv α := Φ.toIso.obstructionEquiv (f α)
-      obstructionEquiv_rep α := Φ.toIso.obstructionEquiv_rep (f α)
-      thickeningHomeomorph I := Φ.toIso.thickeningHomeomorph (I.map f)
-      thickeningHomeomorph_act I g x := by
-        simp only [ImplicitAtlas.relabelAct_apply]
-        rw [Φ.toIso.thickeningHomeomorph_act]
-        congr 2
-        ext ⟨b, hb⟩
-        obtain ⟨a, ha, rfl⟩ := mem_map.1 hb
-        -- `⟨f a, hb⟩` is `⟨f a, mem_map_of_mem f ha⟩`, by proof irrelevance.
-        exact congrArg (Φ.toIso.groupEquiv (f a))
-          (MulEquiv.piFinsetMap_apply_mk Γ f I g ⟨a, ha⟩) |>.trans
-          (MulEquiv.piFinsetMap_apply_mk Γ' f I
-            (fun α ↦ Φ.toIso.groupEquiv (f α) (g α)) ⟨a, ha⟩).symm
-      -- `∅.map f` is `∅` by definition, so `Φ_(∅.map f)` is `Φ_∅`.
-      baseHomeomorph_thickeningHomeomorph x := by
-        rw [baseHomeomorph_relabel, baseHomeomorph_relabel]
-        exact Φ.toIso.baseHomeomorph_thickeningHomeomorph x
-      kuranishi_thickeningHomeomorph I α x := by
-        rw [kuranishi_relabel, kuranishi_relabel, ImplicitAtlas.relabelKuranishi_apply,
-          ImplicitAtlas.relabelKuranishi_apply]
-        exact Φ.toIso.kuranishi_thickeningHomeomorph (I.map f)
-          ⟨f α, mem_map_of_mem f α.property⟩ x
-      thickeningHomeomorph_mem_regLocus_iff I x := by
-        rw [regLocus_relabel, regLocus_relabel]
-        exact Φ.toIso.thickeningHomeomorph_mem_regLocus_iff (I.map f) x
-      footprintMap_thickeningHomeomorph I J h x hx := by
-        rw [footprintMap_relabel, footprintMap_relabel]
-        exact Φ.toIso.footprintMap_thickeningHomeomorph (map_subset_map.2 h)
-          ⟨x.val, 𝒜.kuranishiZeroSet_relabel f hf I J ▸ x.property⟩
-          (𝒜'.kuranishiZeroSet_relabel f _ I J ▸ hx) }
+  toIso := Φ.toIso.relabelCore f hf
   orderIso := Φ.orderIso
   dim_orderIso := Φ.dim_orderIso
   preimage_orderIso_bdS := Φ.preimage_orderIso_bdS
   stratum_thickeningHomeomorph I x := by
-    rw [stratum_relabel, stratum_relabel]
+    rw [stratum_relabel, stratum_relabel, ImplicitAtlas.Core.Iso.relabelCore_thickeningHomeomorph]
     exact Φ.stratum_thickeningHomeomorph (I.map f) x
 
 @[simp]
-theorem relabel_toIso_groupEquiv (Φ : σ.Iso σ') (α : A') :
-    (Φ.relabel f hf).toIso.groupEquiv α = Φ.toIso.groupEquiv (f α) :=
-  (rfl)
-
-@[simp]
-theorem relabel_toIso_obstructionEquiv (Φ : σ.Iso σ') (α : A') :
-    (Φ.relabel f hf).toIso.obstructionEquiv α = Φ.toIso.obstructionEquiv (f α) :=
-  (rfl)
-
-@[simp]
-theorem relabel_toIso_thickeningHomeomorph (Φ : σ.Iso σ') (I : Finset A') :
-    (Φ.relabel f hf).toIso.thickeningHomeomorph I = Φ.toIso.thickeningHomeomorph (I.map f) :=
+theorem relabel_toIso (Φ : σ.Iso σ') : (Φ.relabel f hf).toIso = Φ.toIso.relabelCore f hf :=
   (rfl)
 
 @[simp]
