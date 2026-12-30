@@ -521,8 +521,8 @@ theorem smoothingIncl_flag_of_eq_zero {f : C.Flag} (hf : τ f = 0) (s : Bool)
 variable {C τ h hy} {r : C.Flag → ℝ}
 
 /-- **The flag points of the nodes that stay go to flag points of the smoothed tree.** For a
-point `p` of `C` at a flag point of a node with `τ f = 0`, at the point of its vector
-`y (.inl e) ≠ 0`, the point of the normalization of `C.smoothing τ h hy` that `p` gives, on the
+point `p` of `C` at a flag point of a node with `τ f = 0`, when no flag vector `y (.inl e)`
+vanishes, the point of the normalization of `C.smoothing τ h hy` that `p` gives, on the
 class of its component at the image of `p` under the Möbius transformation of that component, is
 a flag point of the smoothed tree. -/
 theorem mk_smoothingMoebius_smul_mem_flagPointSet {p : Σ _ : C.V, OnePoint ℂ}
