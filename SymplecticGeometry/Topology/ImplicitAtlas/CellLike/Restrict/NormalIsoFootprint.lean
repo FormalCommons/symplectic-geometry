@@ -259,6 +259,10 @@ theorem restrictNormalIso_footprintMap :
     (ofHom (σ.regStratumSliceInclusion h s t))), Category.assoc]
   conv_rhs => rw [← Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc,
     ← Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc]
+  -- both sides now start with the pullbacks of `restrictRegLocusOrientationSheafIso` and of
+  -- `normalIso J s`; what is left moves `L`, `Λ` and the swaps
+  simp only [Functor.map_comp, Category.assoc]
+  refine whisker_eq _ (whisker_eq _ ?_)
   sorry
 
 end Orientation
