@@ -80,8 +80,9 @@ tree of rescaled differences:
 * for each level and point `k` at which several `y b` meet, there is a tree `P k` of rescaled
   differences of these `y b` along `φ` (`IsRescalingTree`), whose levels other than its leaves
   go into `R` by `ιP k` with the constant sphere at the value of `u k.1` at `k.2`;
-* for each `a` of `t` there is a tree `Rn a` of rescaled differences along `φ` of the centre
-  `p (n a)` and the points `z a'` with `n a' = n a`, whose levels other than its leaves go into
+* for each `a` of `t` there is a tree `Rn a`, whose root point `wn a` is the point `T.w (n a)`
+  of `n a`, of rescaled differences along `φ` of the centre `p (n a)` and the points `z a'` with
+  `n a' = n a`, whose levels other than its leaves go into
   `R` by `ιR a` with the constant sphere at the value of `u (n a)` at `∞`;
 * every level of `R` is in the image of `ιT`, of some `ιS b`, of some `ιN a`, of some `ιP k`
   or of some `ιR a`. -/
@@ -119,6 +120,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
         (∀ k, (P k).IsRescalingTree (fun (b : {b // l b = k.val.1 ∧ q b = k.val.2}) ν ↦ y b ν)
             k.val.2 φ (eP k) (cP k) (εP k) ∧
           ∀ x, U (ιP k x) = fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) ∧
+        (∀ a, wn a = T.w (n a)) ∧
         (∀ a, (Rn a).IsRescalingTree (fun x ν ↦ x.elim (p (n a) ν) (z ·.val ν)) (T.w (n a)) φ
             (en a) (cn a) (εn a) ∧
           ∀ x, U (ιR a x) = fun _ ↦ u (n a) ∞) ∧
@@ -144,7 +146,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
   -- Only the image of the root of `T` is the root of the new tree.
   have hinl (r : R.ι) (hr : r ≠ ιT T.root) :
       R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N r ≠ (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).root :=
-    fun h ↦ hr (spliceAllNeckTreesInl_injective _ _ _ _ (h.trans hroot))
+    spliceAllNeckTreesInl_ne_root (hH.root_eq ▸ hr)
   obtain ⟨a₀, ha₀⟩ := hne
   obtain ⟨R', g, hg, hA, hA', hpar, -, hw, hatt, hr, hS, hss⟩ := exists_root_contraction _ k1
     hstab' (.inl ⟨_, hinl _ fun h ↦ ha₀ (ιT.injective h)⟩)
@@ -180,7 +182,8 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     fun a ↦ (σ a).toEmbedding.trans
       (en ⟨ιT (n a), a, rfl⟩), fun a ↦ cn ⟨ιT (n a), a, rfl⟩,
     fun a ↦ εn ⟨ιT (n a), a, rfl⟩, ιR', fun a ha ↦ ?_, fun a ↦ ?_, hS', hN',
-    fun k ↦ ⟨(hP k).1, fun x ↦ by simp only [hιP', kP]⟩, fun a ↦ ⟨?_, fun x ↦ ?_⟩, fun X ↦ ?_⟩
+    fun k ↦ ⟨(hP k).1, fun x ↦ by simp only [hιP', kP]⟩, fun a ↦ hH.inl.w_eq (n a),
+    fun a ↦ ⟨?_, fun x ↦ ?_⟩, fun X ↦ ?_⟩
   · -- A level of `T` whose image is lost is the root, which was contracted with its constant
     -- sphere.
     have ha' : a = T.root := by_contra fun ha' ↦ ha (hA _ (hinl _ fun e ↦ ha' (ιT.injective e)))
