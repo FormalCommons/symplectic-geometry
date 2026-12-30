@@ -311,55 +311,49 @@ private theorem restrictIncl_smoothingRestrict_specialPoint
     (Z := Z ∘ (serreGraphRestrictHom C.data S).mapE) _ (fun e ↦ hZ _) (hy'₀ _)]
   exact restrictIncl_smoothingRestrict_mk hS hne h hy hinl hinr _ _
 
-
-include hy₀ in
-/-- The change of coordinate of the classes carries the flag points of the smoothing of the
-restriction to the flag points of the restriction of the smoothing. -/
-private theorem sigmaCongr_flagPoint_smoothingRestrict
-    (e : ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-        (exists_neckDiscs_restrict h hinl hinr)
-        (eq_of_det_eq_zero_restrict hy hinl hinr)).Flag × Bool) :
-    Diffeomorph.sigmaCongr (smoothingRestrictComponentEquiv hS hne h hy hinl hinr)
-        (fun c ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (smoothingRestrictMoebius Z τ
-          ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _ c)))
-        (flagPoint ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
-          (exists_neckDiscs_restrict h hinl hinr)
-          (eq_of_det_eq_zero_restrict hy hinl hinr)).data e) =
-      flagPoint ((C.smoothing τ h hy).data.restrict
-          ((C.smoothingComponentEquiv τ h hy).symm '' (C.data.contractClass {f | τ f ≠ 0} '' S)))
-        ((smoothingRestrictNodeEquiv hS hne h hy hN hinl hinr).prodCongr (Equiv.refl Bool) e) := by
-  have hZ := (Classical.choose_spec h).det_ne_zero
-  apply (C.smoothing τ h hy).injective_restrictIncl
-  rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.constSmul_apply, restrictIncl_flagPoint,
-    ← Marking.specialPoint_inl, ← Marking.specialPoint_inl,
-    restrictIncl_smoothingRestrict_specialPoint hS hne h hy hinl hinr hy₀, specialPoint_smoothing]
-  obtain ⟨f, b⟩ := e
-  simp only [smoothingSpecialPointIndex_inl, Equiv.prodCongr_apply, Prod.map_apply,
-    Equiv.refl_apply]
-  have hX := congrArg Sigma.fst (C.restrictIncl_specialPoint_restrict_inl hS hne m
-    ((((C.restrict S hS hne m).smoothingNodeEquiv _ _ _ f : (C.restrict S hS hne m).Flag)), b))
-  rw [fst_restrictIncl, serreGraphRestrictHom_mapE] at hX
-  rw [hX, hinl, serreGraphRestrictHom_mapE,
-    C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ hZ (hy₀ _),
-    coe_smoothingNodeEquiv_smoothingRestrictNodeEquiv]
+variable [DecidablePred (· ∈ (C.smoothingComponentEquiv τ h hy).symm ''
+    (C.data.contractClass {f | τ f ≠ 0} '' S))]
 
 include hy₀ hm' in
-/-- The change of coordinate of the classes carries the marks of the smoothing of the restriction
-to the marks `m'`. -/
-private theorem sigmaCongr_point_smoothingRestrict (l : L') :
+/-- The change of coordinate of the classes carries the special point of each branch `e` of a node
+of the smoothing of the restriction to the special point of the branch
+`(smoothingRestrictNodeEquiv … e.1, e.2)` of the restriction of the smoothing with the marks `m'`,
+and the mark of each label to the mark of the same label of `m'`. -/
+private theorem sigmaCongr_specialPoint_smoothingRestrict
+    (p : ((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
+        (exists_neckDiscs_restrict h hinl hinr)
+        (eq_of_det_eq_zero_restrict hy hinl hinr)).Flag × Bool ⊕ L') :
     Diffeomorph.sigmaCongr (smoothingRestrictComponentEquiv hS hne h hy hinl hinr)
         (fun c ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (smoothingRestrictMoebius Z τ
           ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _ c)))
         (((C.restrict S hS hne m).smoothing (τ ∘ Subtype.val)
           (exists_neckDiscs_restrict h hinl hinr)
-          (eq_of_det_eq_zero_restrict hy hinl hinr)).marking.point l) = m'.point l := by
-  apply (C.smoothing τ h hy).injective_restrictIncl
-  rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.constSmul_apply, ← Marking.specialPoint_inr,
-    restrictIncl_smoothingRestrict_specialPoint hS hne h hy hinl hinr hy₀, hm',
-    smoothingSpecialPointIndex_inr, Marking.specialPoint_inr, marking_restrict]
-
-variable [DecidablePred (· ∈ (C.smoothingComponentEquiv τ h hy).symm ''
-    (C.data.contractClass {f | τ f ≠ 0} '' S))]
+          (eq_of_det_eq_zero_restrict hy hinl hinr)).marking.specialPoint p) =
+      ((C.smoothing τ h hy).restrict _ (isConvex_serreGraph_smoothing_image τ h hy hS)
+          ((hne.image _).image _) m').marking.specialPoint
+        (Sum.map ((smoothingRestrictNodeEquiv hS hne h hy hN hinl hinr).prodCongr
+          (Equiv.refl Bool)) id p) := by
+  have hZ := (Classical.choose_spec h).det_ne_zero
+  rcases p with e | l
+  · rw [Sum.map_inl, Marking.specialPoint_inl, Marking.specialPoint_inl]
+    apply (C.smoothing τ h hy).injective_restrictIncl
+    rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.constSmul_apply, restrictIncl_flagPoint,
+      ← Marking.specialPoint_inl, ← Marking.specialPoint_inl,
+      restrictIncl_smoothingRestrict_specialPoint hS hne h hy hinl hinr hy₀, specialPoint_smoothing]
+    obtain ⟨f, b⟩ := e
+    simp only [smoothingSpecialPointIndex_inl, Equiv.prodCongr_apply, Prod.map_apply,
+      Equiv.refl_apply]
+    have hX := congrArg Sigma.fst (C.restrictIncl_specialPoint_restrict_inl hS hne m
+      ((((C.restrict S hS hne m).smoothingNodeEquiv _ _ _ f : (C.restrict S hS hne m).Flag)), b))
+    rw [fst_restrictIncl, serreGraphRestrictHom_mapE] at hX
+    rw [hX, hinl, serreGraphRestrictHom_mapE,
+      C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ hZ (hy₀ _),
+      coe_smoothingNodeEquiv_smoothingRestrictNodeEquiv]
+  · rw [Sum.map_inr, id_eq, Marking.specialPoint_inr, Marking.specialPoint_inr, marking_restrict]
+    apply (C.smoothing τ h hy).injective_restrictIncl
+    rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.constSmul_apply, ← Marking.specialPoint_inr,
+      restrictIncl_smoothingRestrict_specialPoint hS hne h hy hinl hinr hy₀, hm',
+      smoothingSpecialPointIndex_inr, Marking.specialPoint_inr, marking_restrict]
 
 /-- **Smoothing commutes with restricting to a union of classes.** Let `S` be a convex nonempty set
 of components of `C` such that each node with `τ f ≠ 0` has both ends in `S` or both outside `S`,
@@ -381,14 +375,8 @@ def smoothingRestrictIso :
     (fun c ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (smoothingRestrictMoebius Z τ
       ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _ c)))
     ((smoothingRestrictNodeEquiv hS hne h hy hN hinl hinr).prodCongr (Equiv.refl Bool))
-    (fun _ ↦ Prod.ext rfl rfl) fun p ↦ by
-      rcases p with e | l
-      · rw [Marking.specialPoint_inl, Sum.map_inl, Marking.specialPoint_inl]
-        exact (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans
-          (sigmaCongr_flagPoint_smoothingRestrict hS hne h hy hN hinl hinr hy₀ e)
-      · rw [Marking.specialPoint_inr, Sum.map_inr, id_eq, Marking.specialPoint_inr]
-        exact (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans
-          (sigmaCongr_point_smoothingRestrict hS hne h hy hinl hinr hy₀ m' hm' l)
+    (fun _ ↦ Prod.ext rfl rfl) fun p ↦ (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans
+      (sigmaCongr_specialPoint_smoothingRestrict hS hne h hy hN hinl hinr hy₀ m' hm' p)
 
 /-- **The isomorphism on each class.** `TreeCurve.smoothingRestrictIso` sends the point `z` of the
 class of a component `u` of `S` in the smoothing of the restriction to the point of the class of

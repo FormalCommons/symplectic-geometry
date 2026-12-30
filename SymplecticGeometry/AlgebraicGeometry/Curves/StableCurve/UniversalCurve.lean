@@ -12,12 +12,12 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoin
 public import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
+import SymplecticGeometry.Logic.Equiv.Subtype
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 import TauCeti.Logic.Function.Update
 
@@ -743,14 +743,12 @@ spheres isomorphic to `C`. The isomorphism is the identity of each sphere `some 
 `some (some g)` to `g`. -/
 def contractBridgeBubbleNodeIso :
     (((C.bubbleNode f).reindex Function.Embedding.some).contractBridge hbridge hp hm).Iso C :=
-  Iso.mk' (NodalGluing.Iso.ofMatching (Equiv.subtypeNeNone C.V)
-    (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) (C.contractBridgeBubbleNodeFlagEquiv f)
-    (C.exists_sigmaCongr_flagPoint_contractBridge_reindex_bubbleNode hbridge hp hm)) fun l ↦ by
-      -- `rw` cannot rewrite with these two equations here, for the reason given in the proof
-      -- above, so they are applied as terms.
-      refine (congrFun (NodalGluing.Iso.coe_toDiffeomorph _) _).symm.trans ?_
-      refine (DFunLike.congr_fun (NodalGluing.Iso.toDiffeomorph_ofMatching _) _).trans ?_
-      exact sigmaCongr_subtypeNeNone_of_sigmaMap C
+  Iso.ofMatching (Equiv.subtypeNeNone C.V) (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
+    (C.contractBridgeBubbleNodeFlagEquiv f)
+    (fun q ↦ (C.exists_sigmaCongr_flagPoint_contractBridge_reindex_bubbleNode hbridge hp hm q).imp
+      fun _ ↦ (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans)
+    fun l ↦ (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans <|
+      sigmaCongr_subtypeNeNone_of_sigmaMap C
         ((Marking.sigmaMap_point_contractBridge hbridge hp _ hm l).trans
           (by rw [marking_point_reindex, Function.Embedding.some_apply, bubbleNode_marking,
             bubbleNodeMarking_point_some]))
@@ -760,34 +758,32 @@ def contractBridgeBubbleNodeIso :
 @[simp]
 theorem contractBridgeBubbleNodeIso_apply (v : C.V) (z : OnePoint ℂ) :
     contractBridgeBubbleNodeIso C hbridge hp hm ⟨⟨some v, Option.some_ne_none v⟩, z⟩ = ⟨v, z⟩ :=
-  ((congrFun (Iso.coe_mk' _ _) _).trans (NodalGluing.Iso.ofMatching_apply _ _)).trans
-    (congrArg (Sigma.mk · z) (Equiv.subtypeNeNone_mk v _))
+  (Iso.ofMatching_apply ..).trans (congrArg (Sigma.mk · z) (Equiv.subtypeNeNone_mk v _))
 
 /-- The isomorphism `contractBridgeBubbleNodeIso` sends each component `some v` to `v`. -/
 @[simp]
 theorem vertexEquiv_contractBridgeBubbleNodeIso (v : C.V) :
     (contractBridgeBubbleNodeIso C hbridge hp hm).toIso.vertexEquiv
       ⟨some v, Option.some_ne_none v⟩ = v :=
-  DFunLike.congr_fun ((congrArg NodalGluing.Iso.vertexEquiv (Iso.toIso_mk' _ _)).trans
-    (NodalGluing.Iso.vertexEquiv_ofMatching _)) _ |>.trans (Equiv.subtypeNeNone_mk v _)
+  (DFunLike.congr_fun (Iso.vertexEquiv_ofMatching ..) _).trans (Equiv.subtypeNeNone_mk v _)
 
 /-- The isomorphism `contractBridgeBubbleNodeIso` sends the new node `none`, which joins the two
 points of `f` once the new sphere is contracted, to `f`. -/
 @[simp]
 theorem edgeEquiv_contractBridgeBubbleNodeIso_none :
     (contractBridgeBubbleNodeIso C hbridge hp hm).toIso.edgeEquiv none = f :=
-  (congrArg (fun e ↦ NodalGluing.Iso.edgeEquiv e none) (Iso.toIso_mk' _ _)).trans
-    ((DFunLike.congr_fun (NodalGluing.Iso.edgeEquiv_ofMatching _) none).trans
-      (contractBridgeBubbleNodeFlagEquiv_none C f))
+  (DFunLike.congr_fun (Iso.edgeEquiv_ofMatching (C := ((C.bubbleNode f).reindex
+      Function.Embedding.some).contractBridge hbridge hp hm) ..) none).trans
+    (contractBridgeBubbleNodeFlagEquiv_none C f)
 
 /-- The isomorphism `contractBridgeBubbleNodeIso` sends each old node `some (some g)` to `g`. -/
 @[simp]
 theorem edgeEquiv_contractBridgeBubbleNodeIso_some (g : C.Flag)
     (hg : (C.bubbleNodeData f).fst (some g) ≠ none ∧ (C.bubbleNodeData f).snd (some g) ≠ none) :
     (contractBridgeBubbleNodeIso C hbridge hp hm).toIso.edgeEquiv (some ⟨some g, hg⟩) = g :=
-  (congrArg (fun e ↦ NodalGluing.Iso.edgeEquiv e _) (Iso.toIso_mk' _ _)).trans
-    ((DFunLike.congr_fun (NodalGluing.Iso.edgeEquiv_ofMatching _) _).trans
-      (contractBridgeBubbleNodeFlagEquiv_some C f g hg))
+  (DFunLike.congr_fun (Iso.edgeEquiv_ofMatching (C := ((C.bubbleNode f).reindex
+      Function.Embedding.some).contractBridge hbridge hp hm) ..) _).trans
+    (contractBridgeBubbleNodeFlagEquiv_some C f g hg)
 
 /-- **The contracted new sphere is the node `f`.** The isomorphism `contractBridgeBubbleNodeIso`
 sends the image of each point `z` of the new sphere under the contraction of the bridge, the new

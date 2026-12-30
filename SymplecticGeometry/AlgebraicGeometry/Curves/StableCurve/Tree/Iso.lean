@@ -30,10 +30,15 @@ exchanging the two branches of a node give an isomorphism `C ≅ C'`
 (`TreeCurve.Iso.ofBranchEquiv`) as soon as the map sending the point `z` of `v` to the point
 `g v z` of `σ v` carries each special point of `C`, a branch `p` of a node or a mark, to the
 special point of `C'` of the branch `ψ p` or of the same label. It is the isomorphism of nodal
-curves `TauCeti.NodalGluing.Iso.ofBranchEquiv`. In particular, a bijection `σ` of the components
-and a bijection `φ` of the nodes such that each special point of `C` and the special point of
-`C'` that `φ` gives for it lie on corresponding components at the same position give an
-isomorphism `C ≅ C'` that is the identity on each sphere (`TreeCurve.Iso.ofComponentEquiv`).
+curves `TauCeti.NodalGluing.Iso.ofBranchEquiv`. When the map carries each point of a node `f` to a
+point of the node `φ f`, for a bijection `φ` of the nodes, the bijection of the branches need not
+be given (`TreeCurve.Iso.ofMatching`, which is `TauCeti.NodalGluing.Iso.ofMatching`). In
+particular, a bijection `σ` of the components and a bijection `φ` of the nodes such that each
+special point of `C` and the special point of `C'` that `φ` gives for it lie on corresponding
+components at the same position give an isomorphism `C ≅ C'` that is the identity on each sphere
+(`TreeCurve.Iso.ofComponentEquiv`). An isomorphism carries each special point to the special point
+of the image of its branch or of the same label (`TreeCurve.Iso.apply_specialPoint`), the case
+with no auxiliary labels of `TauCeti.NodalGluing.AuxiliaryIso.apply_specialPoint`.
 
 ## Main definitions
 
@@ -43,6 +48,10 @@ isomorphism `C ≅ C'` that is the identity on each sphere (`TreeCurve.Iso.ofCom
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.ofBranchEquiv`: the isomorphism of trees of
   spheres from bijections of the components and of the branches and biholomorphisms of the
   spheres that respect every special point.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.ofMatching`: the isomorphism of trees of spheres
+  from bijections of the components and of the nodes and biholomorphisms of the spheres that
+  carry the points of each node to the points of its image and each mark to the mark of the same
+  label.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.ofComponentEquiv`: the isomorphism of trees of
   spheres that is the identity on each sphere, from bijections of the components and of the
   nodes that respect every special point.
@@ -115,14 +124,21 @@ theorem Iso.vertexEquiv_fst_point (e : C.Iso C') (l : L) :
     e.toIso.vertexEquiv (C.marking.point l).1 = (C'.marking.point l).1 := by
   rw [← NodalGluing.Iso.fst_apply, AuxiliaryIso.coe_toIso, Iso.apply_point]
 
+/-- The special point of `C.markingSumEmpty` of the index `Sum.map id inl p` is the special point
+of `C.marking` of the index `p`. -/
+theorem markingSumEmpty_specialPoint_map_inl (p : C.Flag × Bool ⊕ L) :
+    C.markingSumEmpty.specialPoint (Sum.map id Sum.inl p) = C.marking.specialPoint p := by
+  rcases p with p | l <;> simp
+
 /-- An isomorphism carries the special point of each branch `p` of a node to the special point of
-the branch `e.toIso.branchEquiv p`, and the mark of each label to the mark of the same label. -/
+the branch `e.toIso.branchEquiv p`, and the mark of each label to the mark of the same label. This
+is `AuxiliaryIso.apply_specialPoint` with no auxiliary labels. -/
 theorem Iso.apply_specialPoint (e : C.Iso C') (p : C.Flag × Bool ⊕ L) :
     e (C.marking.specialPoint p) = C'.marking.specialPoint (Sum.map e.toIso.branchEquiv id p) := by
-  rcases p with p | l
-  · rw [Marking.specialPoint_inl, Sum.map_inl, Marking.specialPoint_inl,
-      NodalGluing.Iso.flagPoint_branchEquiv, AuxiliaryIso.coe_toIso]
-  · rw [Marking.specialPoint_inr, Sum.map_inr, id_eq, Marking.specialPoint_inr, Iso.apply_point]
+  rw [← markingSumEmpty_specialPoint_map_inl, AuxiliaryIso.apply_specialPoint,
+    ← markingSumEmpty_specialPoint_map_inl]
+  congr 1
+  rcases p with p | l <;> simp
 
 /-- An isomorphism carries the component of each special point `p` of `C` to the component of the
 special point of `C'` that it gives for `p`. -/
@@ -212,6 +228,52 @@ theorem Iso.branchEquiv_ofBranchEquiv :
   exact NodalGluing.Iso.branchEquiv_ofBranchEquiv ..
 
 end OfBranchEquiv
+
+/-! ### Isomorphisms from a matching of components and nodes -/
+
+section OfMatching
+
+variable (σ : C.V ≃ C'.V) (g : C.V → OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) (φ : C.Flag ≃ C'.Flag)
+  (h : ∀ p : C.Flag × Bool, ∃ b, (⟨σ (flagPoint C.data p).1, g _ (flagPoint C.data p).2⟩ :
+    Σ _ : C'.V, OnePoint ℂ) = flagPoint C'.data (φ p.1, b))
+  (hmark : ∀ l, (⟨σ (C.marking.point l).1, g _ (C.marking.point l).2⟩ : Σ _ : C'.V, OnePoint ℂ) =
+    C'.marking.point l)
+
+/-- **An isomorphism of trees of spheres from a matching of components and nodes.** Let `σ` be a
+bijection of the components, `g v` a biholomorphism of the sphere for each component `v`, and `φ`
+a bijection of the nodes. If the map that sends the point `z` of each component `v` to the point
+`g v z` of `σ v` carries each point of a node `f` of `C` to a
+point of the node `φ f` of `C'`, and the mark of each label to the mark of the same label, then it
+is an isomorphism `C ≅ C'`. It is Tau Ceti's isomorphism of nodal curves
+`TauCeti.NodalGluing.Iso.ofMatching`. -/
+def Iso.ofMatching : C.Iso C' :=
+  Iso.mk' (NodalGluing.Iso.ofMatching σ g φ fun p ↦ (h p).imp fun _ ↦
+      (Diffeomorph.sigmaCongr_apply _ _ _).trans) fun l ↦
+    (NodalGluing.Iso.ofMatching_apply _ _).trans (hmark l)
+
+/-- The isomorphism `TreeCurve.Iso.ofMatching σ g φ h hmark` sends the point `z` of a component
+`v` to the point `g v z` of `σ v`. -/
+@[simp]
+theorem Iso.ofMatching_apply (p : Σ _ : C.V, OnePoint ℂ) :
+    TreeCurve.Iso.ofMatching σ g φ h hmark p = ⟨σ p.1, g p.1 p.2⟩ := by
+  rw [TreeCurve.Iso.ofMatching, Iso.coe_mk']
+  exact NodalGluing.Iso.ofMatching_apply _ _
+
+/-- The isomorphism `TreeCurve.Iso.ofMatching σ g φ h hmark` acts on the components by `σ`. -/
+@[simp]
+theorem Iso.vertexEquiv_ofMatching :
+    (TreeCurve.Iso.ofMatching σ g φ h hmark).toIso.vertexEquiv = σ := by
+  rw [TreeCurve.Iso.ofMatching, Iso.toIso_mk']
+  exact NodalGluing.Iso.vertexEquiv_ofMatching ..
+
+/-- The isomorphism `TreeCurve.Iso.ofMatching σ g φ h hmark` acts on the nodes by `φ`. -/
+@[simp]
+theorem Iso.edgeEquiv_ofMatching :
+    (TreeCurve.Iso.ofMatching σ g φ h hmark).toIso.edgeEquiv = φ := by
+  rw [TreeCurve.Iso.ofMatching, Iso.toIso_mk']
+  exact NodalGluing.Iso.edgeEquiv_ofMatching ..
+
+end OfMatching
 
 /-! ### Isomorphisms that are the identity on each sphere -/
 
