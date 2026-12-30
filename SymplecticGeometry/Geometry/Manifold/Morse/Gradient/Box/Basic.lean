@@ -902,6 +902,14 @@ theorem coe_addLEquiv_symm_apply_snd (v : E) :
       (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v - B.P v) := by
   simp [addLEquiv_symm_apply]
 
+/-- A vector of `ker B.P` has, in the splitting `B.addLEquiv.symm`, the unstable component that
+`B.unstableEquivKer` identifies with it. -/
+theorem addLEquiv_symm_apply_snd_of_mem_ker (k : LinearMap.ker (B.P : E →ₗ[ℝ] E)) :
+    (B.addLEquiv.symm (k : E)).2 = B.unstableEquivKer.symm k := by
+  have hk : (k : E) = B.addL (0, B.unstableEquivKer.symm k) := by
+    rw [addL_zero_left, ContinuousLinearEquiv.apply_symm_apply]
+  rw [hk, addLEquiv_symm_addL]
+
 /-- **The quotient by the stable factor of a box chart is its unstable factor.** The linear
 equivalence from `E ⧸ range B.P` onto the unstable subspace `B.unstable` that sends the class of
 `v` to the unstable component of `B.addLEquiv.symm v`, the reading of `v - B.P v`
