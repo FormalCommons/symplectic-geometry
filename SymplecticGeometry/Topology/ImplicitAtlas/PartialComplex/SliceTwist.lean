@@ -666,7 +666,9 @@ private theorem deformationSliceLocalHomologyActionIsoApp_hom_naturality [T2Spac
     refine Eq.trans (congrArg (· ≫ _) ?_)
       (𝒜.deformationSliceLocalHomologyIso_hom_app_equivariant k hIJ hJB ha hn g K)
     -- The action of `g` on the pair `P` is the map of pairs that induces the map of local homology.
-    rw [localHomologyMap_def]
+    rw [localHomologyMap_def, deformationSlicePairPresheaf_obj_map]
+    -- The two sides differ only in how the pair is written: as the value of the functor, and as
+    -- `TopPair.ofSubset` (`deformationSlicePairPresheaf_obj_obj`).
     rfl
   rw [deformationSliceTwistedLocalHomology_obj_map]
   exact h
@@ -708,7 +710,9 @@ private theorem deformationSliceLocalHomologyActionIsoApp_hom_naturality_restric
       ((𝒜.deformationSliceLocalHomologyIso k hIJ hJB ha hn).hom.naturality f)
     -- The restriction of the pairs is the map of pairs that induces the restriction of local
     -- homology.
-    rw [Functor.comp_map, localHomologyFunctor_map, localHomologyRestriction_def]
+    rw [Functor.comp_map, localHomologyFunctor_map, localHomologyRestriction_def,
+      deformationSlicePairPresheaf_map_app]
+    -- `TopPair.singularHomologyMap` is `homologyMap` of `TopPair.singularChainComplexMap`.
     rfl
   exact h
 
