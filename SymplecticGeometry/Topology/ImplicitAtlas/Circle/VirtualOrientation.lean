@@ -615,21 +615,13 @@ theorem isLocallyCircleOrientable_iff :
       rw [orientationStalkActionHom_apply_asIso, hs, one_apply, Aut.one_asIso]⟩⟩
 
 open TopologicalSpace in
-/-- **A global section that generates every stalk makes the atlas locally circle-orientable.**
-Let `𝒜` be locally orientable, and `s` a section of `𝔬_X` over all of `X` whose germ at every
-point spans the stalk there. Then `𝒜` is locally circle-orientable: the circle being connected,
-the action moves the germs of `s` as the identity does (`germ_orientationSheafAction_app_top_eq`),
-so an element that fixes `p` fixes the germ of `s` at `p`, and a linear map that fixes a spanning
-element is the identity.
-
-[Pardon2016] states this for a global section of `𝔬_X`; here the germs are asked to span the
-stalks, which says more than that they are nonzero. -/
-theorem isLocallyCircleOrientable_of_section (h : 𝒜.IsLocallyOrientable)
-    (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (Opposite.op ⊤)))
-    (hs : ∀ p : X, Submodule.span k
-      {(𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s} = ⊤) :
-    𝒮.IsLocallyCircleOrientable k := by
-  refine (𝒮.isLocallyCircleOrientable_iff k).2 ⟨h, fun {z p} hz ↦ ?_⟩
+/-- An element of the circle that fixes `p` fixes, under its action on the stalk of `𝔬_X` at `p`,
+the germ at `p` of every section of `𝔬_X` over all of `X`. -/
+theorem orientationStalkAction_hom_germ_top (h : 𝒜.IsLocallyOrientable) {z : Circle} {p : X}
+    (hz : z • p = p) (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (Opposite.op ⊤))) :
+    (𝒮.orientationStalkAction k h hz).hom
+        ((𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s) =
+      (𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s := by
   -- the image of the germ of `s` under the action of an element that fixes `p`
   have hgerm : ∀ {u : Circle} (hu : u • p = p),
       (𝒮.orientationStalkAction k h hu).hom
@@ -639,13 +631,26 @@ theorem isLocallyCircleOrientable_of_section (h : 𝒜.IsLocallyOrientable)
             ((Sheaf.pullbackPushforwardUnit (ofHom (Homeomorph.smul u : X ≃ₜ X).toContinuousMap)
               (𝒜.virtualOrientationSheaf k)).app (Opposite.op ⊤) s)) := fun hu ↦
     ConcreteCategory.congr_hom (𝒮.germ_orientationStalkAction_hom k h hu ⊤ (Opens.mem_top _)) s
-  have hfix : (𝒮.orientationStalkAction k h hz).hom
-      ((𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s) =
-        (𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s := by
-    rw [hgerm, 𝒮.germ_orientationSheafAction_app_top_eq k h s p z 1, ← hgerm (one_smul _ p),
-      orientationStalkAction_one, Iso.refl_hom, ConcreteCategory.id_apply]
-  ext1
-  exact ModuleCat.hom_ext (LinearMap.ext_on (hs p) (Set.eqOn_singleton.2 hfix))
+  -- the circle being connected, `z` moves the germ of `s` as `1` does, and `1` acts trivially
+  rw [hgerm, 𝒮.germ_orientationSheafAction_app_top_eq k h s p z 1, ← hgerm (one_smul _ p),
+    orientationStalkAction_one, Iso.refl_hom, ConcreteCategory.id_apply]
+
+open TopologicalSpace in
+/-- **A global section that generates every stalk makes the atlas locally circle-orientable.**
+Let `𝒜` be locally orientable, and `s` a section of `𝔬_X` over all of `X` whose germ at every
+point spans the stalk there. Then `𝒜` is locally circle-orientable.
+
+[Pardon2016] states this for a global section of `𝔬_X`; here the germs are asked to span the
+stalks, which says more than that they are nonzero. -/
+theorem isLocallyCircleOrientable_of_section (h : 𝒜.IsLocallyOrientable)
+    (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (Opposite.op ⊤)))
+    (hs : ∀ p : X, Submodule.span k
+      {(𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s} = ⊤) :
+    𝒮.IsLocallyCircleOrientable k :=
+  -- an element that fixes `p` fixes the germ of `s` at `p`, and a linear map that fixes a
+  -- spanning element is the identity
+  (𝒮.isLocallyCircleOrientable_iff k).2 ⟨h, fun {_ p} hz ↦ Iso.ext <| ModuleCat.hom_ext <|
+    LinearMap.ext_on (hs p) (Set.eqOn_singleton.2 (𝒮.orientationStalkAction_hom_germ_top k h hz s))⟩
 
 end SymplecticGeometry.CircleEquivariantAtlas
 
