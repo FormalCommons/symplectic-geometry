@@ -267,6 +267,26 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
     (ofHom (ContinuousMap.subtypeVal (jY ⁻¹' D)))
     (ofHom (ContinuousMap.subtypeVal (jY' ⁻¹' 𝒜.regLocusSlice h)))]
   case hr => rw [Homeomorph.toContinuousMap_refl, TopCat.ofHom_id]
+  let : ChartedSpace (ULift.{u} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))
+      (HsI.interior (σ.regStratumIic I t)) := (hM I t).interiorChartedSpace hdI
+  rw [pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq k
+    EtI EsI EtI EsI (by finrank_tac) (by interior_tac) (by interior_tac)]
+  simp only [Iso.app_hom, Iso.app_inv]
+  have hpt : ∀ x, 𝒜.regLocusSliceFootprint h ((ι.comp jD) x) =
+      ((ContinuousMap.subtypeVal (σ.regStratumIic I t)).comp jI) (ψo x) := fun x ↦ by
+    apply Subtype.ext
+    simp only [ContinuousMap.comp_apply, ContinuousMap.subtypeVal_apply, jI, ψo,
+      hψ.coe_restrictModelWithCornersInterior_apply]
+    exact congrArg Subtype.val (𝒜.coe_regLocusSliceInterFootprint_apply h hfp _).symm
+  have hsq : ofHom (ι.comp jD) ≫ ofHom (𝒜.regLocusSliceFootprint h) =
+      ofHom ψo ≫ ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic I t)).comp jI) := by
+    ext x
+    exact congrArg Subtype.val (hpt x)
+  rw [TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm_assoc _ _ _ _ _ hsq]
+  rw [← reassoc_of% (orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k HtI HtI _ _ _
+    (𝒜.regLocusSliceFootprint h) ψo ((ContinuousMap.subtypeVal _).comp jI) hg'
+    (𝒜.isLocalHomeomorph_regLocusSliceFootprint h) _ _ hpt),
+    Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc]
   done
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
