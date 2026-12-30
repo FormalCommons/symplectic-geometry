@@ -779,7 +779,7 @@ theorem isClosedEmbedding_toEndomorphism_frameTopology (hcover : ∀ x, ∃ i, x
       (e := trivializationAt (F →L[ℝ] F) (fun x ↦ V x →L[ℝ] V x) x)
       (mem_baseSet_trivializationAt _ _ x), hom_trivializationAt_apply]
   exact isClosed_eq (f := fun s ↦ c x s * c x s)
-    (isBoundedBilinearMap_comp.continuous.comp (hx.prodMk hx)) continuous_const
+    (hx.mul hx) continuous_const
 
 /-- A covering frame system gives a Hausdorff topology on complex structures. -/
 theorem t2Space_frameTopology (hcover : ∀ x, ∃ i, x ∈ U i) :

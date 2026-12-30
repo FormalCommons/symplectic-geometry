@@ -12,6 +12,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Analysis.SpecificLimits.Basic
 import TauCeti.Dynamics.HadamardPerron.SlopeTransform
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 
 /-!
 # Linear maps that send a cone into a cone map graphs to graphs
@@ -364,7 +365,6 @@ theorem exists_eventually_map_range_prod_eq_and_tendsto [FiniteDimensional ℝ E
   let c : (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) → (Eᵤ × Eₛ →L[ℝ] Eᵤ × Eₛ) := fun D ↦
     (ContinuousLinearEquiv.prodComm ℝ Eₛ Eᵤ : Eₛ × Eᵤ →L[ℝ] Eᵤ × Eₛ) ∘L D ∘L
       (ContinuousLinearEquiv.prodComm ℝ Eᵤ Eₛ : Eᵤ × Eₛ →L[ℝ] Eₛ × Eᵤ)
-  have hc : Continuous c := continuous_const.clm_comp (continuous_id.clm_comp continuous_const)
   have hfst (D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) (τ : Eᵤ →L[ℝ] Eₛ) :
       fst ℝ Eᵤ Eₛ ∘L c D ∘L (ContinuousLinearMap.id ℝ Eᵤ).prod τ =
         snd ℝ Eₛ Eᵤ ∘L D ∘L τ.prod (.id ℝ Eᵤ) := by
@@ -390,7 +390,7 @@ theorem exists_eventually_map_range_prod_eq_and_tendsto [FiniteDimensional ℝ E
     exact (key _ _ _ ha).2 rfl
   · rw [(key _ _ _ hA₀).1 h₀]
     exact (TauCeti.HadamardPerron.continuousAt_slopeTransform (by rwa [hfst])).tendsto.comp
-      (((hc.tendsto D₀).comp hD).prodMk_nhds hτ)
+      ((tendsto_const_nhds.clm_comp (hD.clm_comp tendsto_const_nhds)).prodMk_nhds hτ)
 
 /-- Let `Eᵤ` be finite-dimensional, and let continuous linear maps `A a : G → Eₛ × Eᵤ` tend along
 `l` to a map `A₀` whose second component is a continuous linear equivalence `e₀ : G ≃L[ℝ] Eᵤ`.
@@ -423,9 +423,8 @@ theorem exists_eventually_range_eq_range_prod_and_tendsto [FiniteDimensional ℝ
     ext u
     · simp
     · simpa using congrArg (fun L : G →L[ℝ] Eᵤ ↦ L (e₀.symm u)) he₀.symm
-  have hc : Continuous fun B : G →L[ℝ] Eₛ × Eᵤ ↦ B ∘L p := continuous_id.clm_comp continuous_const
   obtain ⟨τ, hτ, hlim⟩ := exists_eventually_map_range_prod_eq_and_tendsto
-    ((hc.tendsto A₀).comp hA) (tendsto_const_nhds (x := (0 : Eᵤ →L[ℝ] Eₛ)))
+    (hA.clm_comp (tendsto_const_nhds (x := p))) (tendsto_const_nhds (x := (0 : Eᵤ →L[ℝ] Eₛ)))
     (by
       rw [hgraph, h₀, toLinearMap_comp]
       exact (LinearMap.range_comp_of_range_eq_top _ hsurj).symm)
