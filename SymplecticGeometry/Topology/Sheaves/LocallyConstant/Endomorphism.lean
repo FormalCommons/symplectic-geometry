@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Generator
 public import TauCeti.Topology.Sheaves.LocallyConstant.Basic
-import Mathlib.CategoryTheory.Preadditive.Basic
+import SymplecticGeometry.LinearAlgebra.LinearMap.RankOne
+import SymplecticGeometry.Topology.LocallyConstant.Units
 
 /-!
 # Endomorphisms of a locally constant sheaf of rank one
@@ -53,8 +54,6 @@ exactly when `φ` is an isomorphism.
   an isomorphism exactly when every value of its coefficient function is a unit.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.coeff_comp`: the coefficient function of a composite
   is the product of the coefficient functions.
-* `LocallyConstant.isUnit_iff`: a locally constant function to a monoid is a unit exactly when
-  each of its values is.
 
 ## References
 
@@ -68,21 +67,6 @@ noncomputable section
 open CategoryTheory Opposite TopologicalSpace
 
 universe u
-
-namespace LocallyConstant
-
-variable {Y M : Type*} [TopologicalSpace Y] [Monoid M]
-
-/-- A locally constant function to a monoid is a unit of the monoid of locally constant functions
-exactly when each of its values is a unit: the pointwise inverse is again locally constant. -/
-theorem isUnit_iff {f : LocallyConstant Y M} : IsUnit f ↔ ∀ y, IsUnit (f y) := by
-  classical
-  refine ⟨fun h y ↦ h.map (FunLike.evalMonoidHom (LocallyConstant Y M) y),
-    fun h ↦ isUnit_iff_exists.2 ?_⟩
-  refine ⟨f.map fun m ↦ if hm : IsUnit m then ((hm.unit⁻¹ : Mˣ) : M) else 1, ?_, ?_⟩ <;>
-    ext y <;> simp [h y]
-
-end LocallyConstant
 
 namespace TopCat.Sheaf
 
@@ -136,6 +120,17 @@ theorem stalkFunctor_map_locallyConstantSMulEnd_apply (c : LocallyConstant X k) 
   obtain ⟨U, hx, t, rfl⟩ := Presheaf.exists_germ_eq F.presheaf y
   rw [Presheaf.stalkFunctor_map_germ_apply, germ_locallyConstantSMulEnd_hom_app_apply]
 
+/-- A form of `stalkFunctor_map_locallyConstantSMulEnd_apply` whose left side is in `simp` normal
+form, as Mathlib's `TopCat.Presheaf.stalkFunctor_map_germ_apply'`: `simp` rewrites the type
+`(stalkFunctor _ x).obj F.presheaf` of the coercion to `F.presheaf.stalk x`. -/
+@[simp]
+theorem stalkFunctor_map_locallyConstantSMulEnd_apply' (c : LocallyConstant X k) (x : X)
+    (y : F.presheaf.stalk x) :
+    DFunLike.coe (F := F.presheaf.stalk x →ₗ[k] F.presheaf.stalk x)
+      ((Presheaf.stalkFunctor (ModuleCat k) x).map (F.locallyConstantSMulEnd c).hom).hom y =
+      c x • y :=
+  stalkFunctor_map_locallyConstantSMulEnd_apply c x y
+
 variable (F)
 
 @[simp]
@@ -148,6 +143,7 @@ theorem locallyConstantSMulEnd_zero : F.locallyConstantSMulEnd 0 = 0 := by
   ext ⟨U⟩ t
   exact Presheaf.section_ext F _ _ _ fun x hx ↦ by simp
 
+@[simp]
 theorem locallyConstantSMulEnd_add (c d : LocallyConstant X k) :
     F.locallyConstantSMulEnd (c + d) = F.locallyConstantSMulEnd c + F.locallyConstantSMulEnd d := by
   ext ⟨U⟩ t
@@ -176,7 +172,7 @@ def locallyConstantSMulEndRingHom : LocallyConstant X k →+* End F where
     rw [End.mul_asHom, ← locallyConstantSMulEnd_mul, mul_comm]
   map_zero' := End.ext F.locallyConstantSMulEnd_zero
   map_add' c d := End.ext <| by
-    simpa using F.locallyConstantSMulEnd_add c d
+    simp
 
 @[simp]
 theorem locallyConstantSMulEndRingHom_apply_asHom (c : LocallyConstant X k) :
@@ -215,13 +211,9 @@ theorem exists_locallyConstantSMulEnd_eq (φ : F ⟶ F) :
   have hstalk (x : X) : ∃ a : k, ∀ y : F.presheaf.stalk x,
       (TopCat.Presheaf.stalkFunctor (ModuleCat k) x).map φ.hom y = a • y := by
     obtain ⟨e⟩ := hF.nonempty_stalk_linearEquiv x
-    set g := ((TopCat.Presheaf.stalkFunctor (ModuleCat k) x).map φ.hom).hom
-    refine ⟨e (g (e.symm 1)), fun y ↦ e.injective ?_⟩
-    -- `y = e y • e⁻¹ 1`, and `k` is commutative
-    have hy : y = e y • e.symm 1 := by rw [← map_smul, smul_eq_mul, mul_one, e.symm_apply_apply]
-    change e (g y) = _
-    rw [hy, map_smul, map_smul, map_smul, map_smul, e.apply_symm_apply, smul_eq_mul,
-      smul_eq_mul, smul_eq_mul, mul_one, mul_comm]
+    obtain ⟨a, ha⟩ :=
+      e.exists_eq_smul_id ((TopCat.Presheaf.stalkFunctor (ModuleCat k) x).map φ.hom).hom
+    exact ⟨a, fun y ↦ congr($ha y)⟩
   choose c hc using hstalk
   have hlc : IsLocallyConstant c := by
     refine (IsLocallyConstant.iff_exists_open c).2 fun x ↦ ?_
@@ -291,7 +283,17 @@ theorem coeff_eq_iff (φ : F ⟶ F) (c : LocallyConstant X k) :
 theorem coeff_id : hF.coeff (𝟙 F) = 1 := by
   rw [coeff_eq_iff, locallyConstantSMulEnd_one]
 
+@[simp]
+theorem coeff_zero : hF.coeff (0 : F ⟶ F) = 0 := by
+  rw [coeff_eq_iff, locallyConstantSMulEnd_zero]
+
+@[simp]
+theorem coeff_add (φ ψ : F ⟶ F) : hF.coeff (φ + ψ) = hF.coeff φ + hF.coeff ψ := by
+  rw [coeff_eq_iff, locallyConstantSMulEnd_add, locallyConstantSMulEnd_coeff,
+    locallyConstantSMulEnd_coeff]
+
 /-- The coefficient function of a composite is the product of the coefficient functions. -/
+@[simp]
 theorem coeff_comp (φ ψ : F ⟶ F) : hF.coeff (φ ≫ ψ) = hF.coeff φ * hF.coeff ψ := by
   rw [coeff_eq_iff, locallyConstantSMulEnd_mul, locallyConstantSMulEnd_coeff,
     locallyConstantSMulEnd_coeff]
