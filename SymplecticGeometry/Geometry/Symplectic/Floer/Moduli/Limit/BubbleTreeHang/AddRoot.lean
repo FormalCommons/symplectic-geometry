@@ -24,8 +24,8 @@ centre `p T.root ν` of the root of `T`, give one family of neck data on the new
 above the old root. That neck now lies above a level with a parent. In the new tree every point
 of this family lies above a level with a parent, and the sphere of that level takes at `∞` the
 value of the sphere of `T` at its level, or `u T.root ∞` for the points `z'`. This is the form
-that the field `exists_isNeckData` of `IsLevelsAndNecks` and the hang theorem
-`exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` take
+that the fields `parent_eq`, `apply_eq` and `isNeckData` of `IsLevelsAndNecks` and the hang
+theorem `exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` take
 (`IsNeckData.addRoot_of_parent_eq_some`).
 
 In the limit of a sequence of Floer trajectories, the points `z'` are the components that fall

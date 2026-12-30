@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 
 /-!
 # Limits of linear images of graphs over a subspace
@@ -148,11 +149,7 @@ theorem tendsto_comp_subtypeL_add_subtypeL_comp (hA : Tendsto A l (𝓝 A₀))
   have hlim : A₀ ∘L (K.subtypeL + C.subtypeL ∘L 0) = V.subtypeL ∘L (e₀ : K →L[𝕜] V) := by
     ext k
     simp [he₀]
-  have hc : Continuous fun T : K →L[𝕜] C ↦ K.subtypeL + C.subtypeL ∘L T :=
-    continuous_const.add (continuous_const.clm_comp continuous_id)
-  rw [← hlim]
-  exact (isBoundedBilinearMap_comp.continuous.tendsto _).comp
-    (hA.prodMk_nhds ((hc.tendsto _).comp hφ))
+  exact hlim ▸ hA.clm_comp (tendsto_const_nhds.add (tendsto_const_nhds.clm_comp hφ))
 
 /-- Let `K` be a complete subspace of `E`, `C` a subspace of `E`, and `F = V ⊕ H` a
 topological direct sum. Let `A a → A₀` along `l`, where `A₀` restricts on `K` to a continuous

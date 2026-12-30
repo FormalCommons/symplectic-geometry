@@ -96,7 +96,7 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 * `unstableSetInterStableSetOrientation_eq_orientation_iff`: its positive bases;
 * `unstableSetInterStableSetOrientation_neg_left`,
   `unstableSetInterStableSetOrientation_neg_right`: it reverses with `op` and with `oq`;
-* `orientationMap_unstableSetInterStableSetOrientation`: the derivative of the negative gradient
+* `orientation_map_unstableSetInterStableSetOrientation`: the derivative of the negative gradient
   flow at time `t` carries the orientation at `z` to the orientation at the image of `z`;
 * `exact_inclusion_negGradientTrajectoryComparison`,
   `surjective_negGradientTrajectoryComparison`: the sequence of a
@@ -466,7 +466,7 @@ theorem unstableSetInterStableSetOrientation_neg_right
 the time-`t` map of the negative gradient flow at `z`, as an isomorphism between the tangent spaces
 of the invariant set `W^u(p) ∩ W^s(q)` at `z` and at its image (`Flow.spanMTangentConeAtEquiv`),
 carries the orientation at `z` to the orientation at the image. -/
-theorem orientationMap_unstableSetInterStableSetOrientation
+theorem orientation_map_unstableSetInterStableSetOrientation
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
     (t : ℝ) :
     Orientation.map (Fin k) (Flow.spanMTangentConeAtEquiv
@@ -506,7 +506,7 @@ theorem orientationMap_unstableSetInterStableSetOrientation
     exact (Flow.mfderivQuotientEquiv_mk _ _ _ t rfl _).symm
   rw [eq_comm, unstableSetInterStableSetOrientation_def, Orientation.shortExactLeft_eq_iff,
     ← stableCoorientation_negGradientFlow g hf hq oq hz.2 t,
-    ← orientationMap_unstableSetTangentEquiv_unstableSetOrientation g hf hp op hz.1 t,
+    ← orientation_map_unstableSetTangentEquiv_unstableSetOrientation g hf hp op hz.1 t,
     ← Orientation.map_reindex,
     ← Orientation.map_shortExact (Submodule.inclusion_injective _)
       (h.exact_inclusion_mkQ_comp_subtype_unstableSet_inter_stableSet hf hp hq hz)
