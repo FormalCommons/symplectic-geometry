@@ -92,6 +92,11 @@ of `φ`
 (`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`),
 and the second is the inverse of the local homology isomorphism of `φ⁻¹`, which is the map of
 local homology of `φ⁻¹` (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap`).
+In that statement the pullback along `φ⁻¹` is written `(TopCat.isoOfHomeo φ).inv` on the left and
+`TopCat.ofHom φ.symm.toContinuousMap` on the right, which agree only by unfolding;
+`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom_eq`
+states it with the `eqToHom` along `TopCat.isoOfHomeo_inv` between the two, for use where the
+two spellings must be told apart.
 
 For a homeomorphism `φ : M ≃ₜ N`, the file also reads the isomorphism `φ^* 𝔬_N ≅ 𝔬_M` on stalks
 (`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph`):
@@ -633,6 +638,30 @@ theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIso
   refine (whisker_eq _ (TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap
     (ModuleCat.of k k) φ.symm.toContinuousMap φ.symm.isOpenEmbedding y.val _)).trans ?_
   exact TauCeti.localHomologyMap_comp_localHomologyMap_symm _ φ _ _ _
+
+/-- `pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`
+with the pullback along `φ⁻¹` written as `(TopCat.isoOfHomeo φ).inv` on the left and as
+`TopCat.ofHom φ.symm.toContinuousMap` on the right, joined by the `eqToHom` along
+`TopCat.isoOfHomeo_inv`. Unlike that lemma, both sides have the same source without unfolding
+`TopCat.isoOfHomeo`. -/
+@[reassoc]
+theorem
+pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom_eq
+    (φ : M ≃ₜ N) :
+    (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationSheaf k M I) ≫
+        (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom =
+      eqToHom (congrArg (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj
+          (orientationSheaf k M I))
+          (TopCat.isoOfHomeo_inv (X := TopCat.of M) (Y := TopCat.of N) φ)) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I φ.symm.toContinuousMap
+          φ.symm.isLocalHomeomorph).hom := by
+  rw [pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom]
+  -- `exact`: the `eqToHom` is between the pullbacks along `(TopCat.isoOfHomeo φ).inv` and
+  -- `TopCat.ofHom φ.symm.toContinuousMap`, which are equal by unfolding, so it is an identity; this
+  -- lemma states that equality once, so that its uses need no unfolding
+  exact (Category.id_comp _).symm
 
 /-- On stalks, the isomorphism `(φ⁻¹)^* 𝔬_M ≅ 𝔬_N` of
 `orientationSheafPullbackIsoOfIsLocalHomeomorph` for the inverse of a homeomorphism `φ : M ≃ₜ N`
