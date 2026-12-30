@@ -1960,7 +1960,7 @@ the coorientation read there through the projection onto the unstable
 factor is `or`, by `stableCoorientation_eq` and `stableCoorientation_self`
 with the same homotopy along the stable axis; on the local unstable disc
 the box chart reads `unstableSetOrientation` as `or`
-(`orientationMap_unstableSetOrientation`).
+(`orientation_map_unstableSetOrientation`).
 
 **Step 4: the sign, `Orientation/Broken.lean`** (about 400 lines), in the
 namespace `SymplecticGeometry.IsMorseSmaleGradient`, for every `m₁ m₂ : ℕ`:

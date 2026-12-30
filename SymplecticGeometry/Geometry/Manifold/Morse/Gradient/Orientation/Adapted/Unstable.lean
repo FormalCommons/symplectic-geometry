@@ -33,9 +33,9 @@ matches with it.
   linear isomorphism from `V⁻` onto the span of the tangent cone of `W^u(p)` at `z`;
 * `SymplecticGeometry.unstableSetFrameEquiv_self_trans_ofEq`: at `p`, the frame is the inverse of
   `SymplecticGeometry.unstableTangentChartEquiv`;
-* `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_unstableSetFrameEquiv`: the transport
+* `SymplecticGeometry.orientation_map_unstableSetTangentEquiv_unstableSetFrameEquiv`: the transport
   by the flow carries the frame orientations to each other;
-* `SymplecticGeometry.orientationMap_unstableSetBoxChartEquiv_unstableSetFrameEquiv`: read in a box
+* `SymplecticGeometry.orientation_map_unstableSetBoxChartEquiv_unstableSetFrameEquiv`: read in a box
   chart at `p`, the frame orientation at a point of the local unstable disc is the frame
   orientation at `p`;
 * `SymplecticGeometry.unstableSetOrientation_eq_map_unstableSetFrameEquiv`: the comparison, for
@@ -50,7 +50,7 @@ matches with it.
 The adapted field gives no box chart in which the comparison is immediate: the Morse chart need
 not be one in which `W^u(p)` is a coordinate subspace on a whole closed ball. So the comparison is
 made in the box chart `q` with which `SymplecticGeometry.unstableSetOrientation` is read
-(`SymplecticGeometry.orientationMap_unstableSetOrientation`). On the local unstable disc, the
+(`SymplecticGeometry.orientation_map_unstableSetOrientation`). On the local unstable disc, the
 points `w` of `ker P` of norm less than `ρ`, the maps `c ↦ dq (F_{q⁻¹ w} c)` from `V⁻` to `ker P`,
 with `F` the unstable frame, form a continuous family of injective maps, by Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.continuousWithinAt_mvfderiv_comp_unstableFrame`. The disc is
@@ -60,7 +60,7 @@ map at `0`, where the frame inverts `SymplecticGeometry.unstableTangentChartEqui
 `W^u(p)` are flowed back into the disc: the flow carries the frame to a positive multiple of
 itself (`TauCeti.IsAdaptedPseudoGradient.unstableFrame_flow`), and carries the orientations of
 `SymplecticGeometry.unstableSetOrientation` to each other. This is the argument of
-`SymplecticGeometry.eventually_orientationMap_unstableSetBoxChartEquiv_eq`
+`SymplecticGeometry.eventually_orientation_map_unstableSetBoxChartEquiv_eq`
 (`Morse/Gradient/Orientation/Unstable.lean`), with the frame in place of a second box chart.
 
 ## References
@@ -124,7 +124,7 @@ flow at time `t`, sends the orientation that the unstable frame at `y` carries f
 `o` of the coordinates of negative weight to the one that the unstable frame at the image of `y`
 carries from `o`. -/
 @[simp]
-theorem orientationMap_unstableSetTangentEquiv_unstableSetFrameEquiv {y : M}
+theorem orientation_map_unstableSetTangentEquiv_unstableSetFrameEquiv {y : M}
     (hy : y ∈ (negGradientFlow g hf).unstableSet p) (t : ℝ) {ι : Type*} [Finite ι]
     (o : Orientation ℝ ({i // φ.weight i < 0} → ℝ) ι) :
     Orientation.map ι (unstableSetTangentEquiv g hf p t y)
@@ -176,7 +176,7 @@ theorem unstableSetFrameEquiv_self_trans_ofEq
 source of `q`, with `‖q w‖ < ρ` and `P (q w) = 0`. Then the box-chart isomorphism at `w` sends the
 orientation that the unstable frame at `w` carries from an orientation `o` of the coordinates of
 negative weight to the one that the unstable frame at `p` carries from `o`. -/
-theorem orientationMap_unstableSetBoxChartEquiv_unstableSetFrameEquiv {n : ℕ} (hn : 1 ≤ n)
+theorem orientation_map_unstableSetBoxChartEquiv_unstableSetFrameEquiv {n : ℕ} (hn : 1 ≤ n)
     {P : E →L[ℝ] E} {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
     {ρ : ℝ} (hρq : Metric.closedBall (0 : E) ρ ⊆ q.target)
     (hU : ∀ w ∈ Metric.closedBall (0 : E) ρ,
@@ -296,14 +296,14 @@ theorem unstableSetOrientation_eq_map_unstableSetFrameEquiv
     Flow.self_mem_unstableSet_iff.2 (negGradientFlow_eq_self g hf hp.mem_criticalPoints)
   have hzT := Flow.isInvariant_unstableSet _ p T hz
   have hPT := apply_chart_eq_zero_of_mem_unstableSet hU hzT (hT T le_rfl).1 (hT T le_rfl).2.le
-  have h := orientationMap_unstableSetOrientation g hf hp
+  have h := orientation_map_unstableSetOrientation g hf hp
     (Orientation.map _ (unstableTangentChartEquiv g hf hp φ).symm o) hz le_rfl hq hρq hU hpq hp0 hT
   apply (Orientation.map _ ((unstableSetTangentEquiv g hf p T z).trans
     (unstableSetBoxChartEquiv g hf le_rfl hq hρq hU hpq hp0 (hT T le_rfl).1 (hT T le_rfl).2
       hPT))).injective
-  rw [h, Orientation.map_trans, orientationMap_unstableSetTangentEquiv_unstableSetFrameEquiv,
-    orientationMap_unstableSetBoxChartEquiv_unstableSetFrameEquiv g hf hXg hfM hφ le_rfl hq hρq hU
-      hpq hp0 hpp (hT T le_rfl).1 (hT T le_rfl).2 hPT hzT
+  rw [h, Orientation.map_trans, orientation_map_unstableSetTangentEquiv_unstableSetFrameEquiv,
+    orientation_map_unstableSetBoxChartEquiv_unstableSetFrameEquiv g hf hXg hfM hφ le_rfl hq hρq
+      hU hpq hp0 hpp (hT T le_rfl).1 (hT T le_rfl).2 hPT hzT
       ((Fintype.card_fin _).trans φ.finrank_negativeWeight_fun.symm),
     unstableSetFrameEquiv_self_trans_ofEq g hf hXg hfM hφ hp hpp]
   rfl
