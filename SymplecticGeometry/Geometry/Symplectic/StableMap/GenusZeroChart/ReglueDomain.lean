@@ -36,7 +36,8 @@ through the coordinates `TreeCurve.branchCoord Z σ e w` in the moved matrix
 
 * `SymplecticGeometry.StableCurve.mk_ofHomogeneous_mem_plumbedDomain_iff`: the point with
   homogeneous coordinates `w ≠ 0` on the component `v` lies in `ζ.plumbedDomain σ τ` exactly when
-  `w ∈ (genusZeroTree b₀).regluePlumbedDomain Z σ τ v`.
+  `w ∈ (genusZeroTree b₀).regluePlumbedDomain Z σ τ v`; `StableCurve.mk_mem_plumbedDomain_iff`
+  is the same for any point `⟨v, a⟩`, with `w = toHomogeneous a`.
 * `SymplecticGeometry.StableCurve.mk_ofHomogeneous_mem_thickDomain_iff`: the same for
   `ζ.thickDomain σ τ` and `(genusZeroTree b₀).reglueThickDomain Z σ τ v`.
 
@@ -112,6 +113,18 @@ theorem mk_ofHomogeneous_mem_plumbedDomain_iff (σ : (genusZeroTree b₀).Flag �
   refine (imp_congr_right fun _ ↦ h.not).trans ?_
   simp only [not_and, not_le]
   exact imp.swap
+
+/-- **The plumbed domain in tree coordinates, at any point.** A point `⟨v, a⟩` lies in the
+plumbed domain `ζ.plumbedDomain σ τ` exactly when its homogeneous coordinates `toHomogeneous a`
+lie in `(genusZeroTree b₀).regluePlumbedDomain Z σ τ v`, for the matrices
+`Z e = genusZeroMobiusMatrix ζ e` of the coordinates of `ζ`. -/
+theorem mk_mem_plumbedDomain_iff (σ : (genusZeroTree b₀).Flag × Bool → ℂ)
+    (τ : (genusZeroTree b₀).Flag → ℂ) (v : (genusZeroTree b₀).V) (a : OnePoint ℂ) :
+    (⟨v, a⟩ : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ) ∈ ζ.plumbedDomain σ τ ↔
+      OnePoint.toHomogeneous a ∈ (genusZeroTree b₀).regluePlumbedDomain
+        (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ v := by
+  conv_lhs => rw [← OnePoint.ofHomogeneous_toHomogeneous a]
+  exact mk_ofHomogeneous_mem_plumbedDomain_iff ζ σ τ v (OnePoint.toHomogeneous_ne_zero a)
 
 /-- **The thick domain in tree coordinates.** The point with homogeneous coordinates `w ≠ 0` on
 the component `v` lies in the thick domain `ζ.thickDomain σ τ` exactly when `w` lies in
