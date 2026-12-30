@@ -11,6 +11,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Category.TopCat.OnePoint
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
+import SymplecticGeometry.Topology.Sheaves.Compose
 import SymplecticGeometry.Topology.Sheaves.Pushforward
 import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 import SymplecticGeometry.Topology.Sheaves.Stalks
@@ -64,6 +65,26 @@ counit identifies the stalk of `j_{V!} j_V^* F` with that of `F`
 (`TopologicalSpace.Opens.extendByZeroRestrictStalkIso`), compatibly with these morphisms, which
 are therefore isomorphisms on the stalks at the points of `V`
 (`TopologicalSpace.Opens.isIso_stalkFunctor_map_extendByZeroRestrictMap`).
+
+Composing sheaves with a functor `G` (Mathlib's `CategoryTheory.sheafCompose`) commutes with
+`j_! j^*` when `G` preserves zero morphisms and the colimits that compute stalks: the stalks of
+`G(j_! j^* F)` are `G` of those of `j_! j^* F` (`TopCat.Presheaf.stalkCompIso`), so they vanish
+off `U` (`TopologicalSpace.Opens.isZero_stalk_sheafCompose_extendByZero_obj`), and on `U` the
+morphism `G(j_! j^* F) → G(F)` obtained from the counit is an isomorphism
+(`TopologicalSpace.Opens.isIso_sheafRestrict_map_sheafCompose_map_counit`). Then
+`TopologicalSpace.Opens.isoExtendByZeroObj` gives an isomorphism `G(j_! j^* F) ≅ j_! j^* G(F)`
+(`TopologicalSpace.Opens.sheafComposeExtendByZeroRestrictIso`). Followed by the counit of `G(F)`
+it is `G` of the counit of `F`
+(`TopologicalSpace.Opens.sheafComposeExtendByZeroRestrictIso_hom_comp_counit`), which determines
+it since that counit is a monomorphism, and for `V ≤ W` it commutes with
+`TopologicalSpace.Opens.extendByZeroRestrictMap`
+(`sheafCompose_map_extendByZeroRestrictMap_comp_sheafComposeExtendByZeroRestrictIso_hom`).
+The main example is the twist `Hom(M, -)` of sheaves of `k`-modules,
+`G = ihom (ModuleCat.of k M)`, by a finitely presented `k`-module `M`, such as a finite free one:
+such a twist preserves filtered colimits by the library's instance
+`ModuleCat.preservesFilteredColimits_ihom`. A finite projective module is finitely presented by
+Mathlib's lemma `Module.finitePresentation_of_projective`, which is not an instance, so a use for
+such a module supplies it by `haveI`.
 
 Finally, the file extends this to an open embedding `f : X ⟶ Y`. Its image `f(X)` is an open
 subset, Mathlib's `hf.isOpenMap.functor.obj ⊤`, and `f` is a homeomorphism onto it
@@ -382,6 +403,88 @@ theorem isoExtendByZeroObj_inv_comp_eq_counit (hF : ∀ x ∉ U, IsZero (F.presh
   simpa using U.isoExtendByZeroObj_inv_comp hF e φ (𝟙 _) (by rw [h, Category.comp_id])
 
 end IsoExtendByZeroObj
+
+section SheafCompose
+
+variable {D : Type*} [Category.{v} D] [HasColimits D] (G : C ⥤ D)
+  [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+  [(Opens.grothendieckTopology X).HasSheafCompose G] (F : X.Sheaf C)
+
+/-- For a functor `G` that preserves zero morphisms and the colimits defining stalks, the stalks
+of `G(j_! j^* F)` vanish at the points outside `U`. -/
+theorem isZero_stalk_sheafCompose_extendByZero_obj [HasZeroMorphisms C] [HasZeroMorphisms D]
+    [G.PreservesZeroMorphisms] {x : X} (hx : x ∉ U) :
+    IsZero (TopCat.Presheaf.stalk (TopCat.Sheaf.presheaf
+      ((sheafCompose _ G).obj ((U.extendByZero C).obj (U.sheafRestrict.obj F)))) x) :=
+  (Functor.map_isZero G (U.isZero_stalk_extendByZero_obj _ hx)).of_iso
+    (TopCat.Presheaf.stalkCompIso _ x _)
+
+variable {FD : D → D → Type*} {CD : D → Type v} [∀ X Y, FunLike (FD X Y) (CD X) (CD Y)]
+  [ConcreteCategory.{v} D FD] [HasLimits D] [PreservesLimits (CategoryTheory.forget D)]
+  [PreservesFilteredColimits (CategoryTheory.forget D)]
+  [(CategoryTheory.forget D).ReflectsIsomorphisms]
+
+/-- For a functor `G` that preserves the colimits defining stalks, the morphism
+`G(j_! j^* F) → G(F)`, `G` applied to the counit of extension by zero, is an isomorphism on `U`. -/
+instance isIso_sheafRestrict_map_sheafCompose_map_counit :
+    IsIso (U.sheafRestrict.map
+      ((sheafCompose _ G).map ((U.extendByZeroAdjunction C).counit.app F))) :=
+  U.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map _ fun x hx ↦
+    have := U.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app F hx
+    TopCat.Presheaf.isIso_stalkFunctor_map_sheafCompose_map _ x _
+
+variable [HasZeroMorphisms C] [HasZeroMorphisms D] [G.PreservesZeroMorphisms] [HasZeroObject D]
+  [HasSheafify (Opens.grothendieckTopology X) D]
+
+/-- **Composing with a functor commutes with extension by zero.** For a functor `G` that preserves
+zero morphisms and the colimits defining stalks, an open subset `U` of `X` with inclusion `j`, and
+a sheaf `F` on `X`, the isomorphism `G(j_! j^* F) ≅ j_! j^* G(F)`: the unique morphism that,
+followed by the counit of `G(F)`, is `G` applied to the counit of `F`
+(`sheafComposeExtendByZeroRestrictIso_hom_comp_counit`). -/
+noncomputable def sheafComposeExtendByZeroRestrictIso :
+    (sheafCompose _ G).obj ((U.extendByZero C).obj (U.sheafRestrict.obj F)) ≅
+      (U.extendByZero D).obj (U.sheafRestrict.obj ((sheafCompose _ G).obj F)) :=
+  U.isoExtendByZeroObj (fun _ hx ↦ U.isZero_stalk_sheafCompose_extendByZero_obj G F hx)
+    (asIso (U.sheafRestrict.map
+      ((sheafCompose _ G).map ((U.extendByZeroAdjunction C).counit.app F))))
+
+/-- The inverse of `sheafComposeExtendByZeroRestrictIso`, followed by `G` applied to the counit
+`j_! j^* F → F`, is the counit `j_! j^* G(F) → G(F)`. -/
+@[reassoc (attr := simp)]
+theorem sheafComposeExtendByZeroRestrictIso_inv_comp_sheafCompose_map_counit :
+    (U.sheafComposeExtendByZeroRestrictIso G F).inv ≫
+        (sheafCompose _ G).map ((U.extendByZeroAdjunction C).counit.app F) =
+      (U.extendByZeroAdjunction D).counit.app ((sheafCompose _ G).obj F) :=
+  U.isoExtendByZeroObj_inv_comp_eq_counit _ _ _ rfl
+
+/-- The isomorphism `sheafComposeExtendByZeroRestrictIso`, followed by the counit
+`j_! j^* G(F) → G(F)`, is `G` applied to the counit `j_! j^* F → F`. Since that counit is a
+monomorphism, this characterizes the isomorphism. -/
+@[reassoc (attr := simp)]
+theorem sheafComposeExtendByZeroRestrictIso_hom_comp_counit :
+    (U.sheafComposeExtendByZeroRestrictIso G F).hom ≫
+        (U.extendByZeroAdjunction D).counit.app ((sheafCompose _ G).obj F) =
+      (sheafCompose _ G).map ((U.extendByZeroAdjunction C).counit.app F) := by
+  rw [← sheafComposeExtendByZeroRestrictIso_inv_comp_sheafCompose_map_counit,
+    Iso.hom_inv_id_assoc]
+
+/-- For open subsets `V ≤ W`, the isomorphisms `sheafComposeExtendByZeroRestrictIso` of `V` and of
+`W` commute with `G` applied to the morphism `j_{V!} j_V^* F → j_{W!} j_W^* F` and with the
+morphism `j_{V!} j_V^* G(F) → j_{W!} j_W^* G(F)` of
+`TopologicalSpace.Opens.extendByZeroRestrictMap`. -/
+@[reassoc]
+theorem sheafCompose_map_extendByZeroRestrictMap_comp_sheafComposeExtendByZeroRestrictIso_hom
+    {V W : Opens X} (h : V ≤ W) :
+    (sheafCompose _ G).map (extendByZeroRestrictMap h F) ≫
+        (W.sheafComposeExtendByZeroRestrictIso G F).hom =
+      (V.sheafComposeExtendByZeroRestrictIso G F).hom ≫
+        extendByZeroRestrictMap h ((sheafCompose _ G).obj F) := by
+  rw [← cancel_mono ((W.extendByZeroAdjunction D).counit.app ((sheafCompose _ G).obj F)),
+    Category.assoc, Category.assoc, sheafComposeExtendByZeroRestrictIso_hom_comp_counit,
+    extendByZeroRestrictMap_comp_counit, sheafComposeExtendByZeroRestrictIso_hom_comp_counit,
+    ← Functor.map_comp, extendByZeroRestrictMap_comp_counit]
+
+end SheafCompose
 
 end TopologicalSpace.Opens
 
