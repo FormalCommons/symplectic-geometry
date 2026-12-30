@@ -944,24 +944,21 @@ them fails.
    `[LocallyCompactSpace X]`.
    - `exactAt_partialVirtualSliceComplex_obj_singleton` and its absolute
      form: at `{p}` the support is the finite set $\{0\}\times L_{\{p\}}$,
-     which is empty off $W_{IJ}$. The cross product with the orientation
-     line of $E_{B\setminus I}$, written first, is an isomorphism at every
-     point (`isIso_orientationLineCrossKPresheafHom_app_singleton`, for
-     $F=E_{B\setminus I}$ and the base $Y_{IJ}$). It reduces the stalk to
-     local homology of $Y_{IJ}$ at finitely many points, which vanishes
-     outside degree $d+e_I$ (Tau Ceti's `isPure_localChainKPresheaf_coe` and
-     `isPure_localChainKPresheaf_coe_halfSpace`; at boundary points the
-     relative complex has none, and the cone with the boundary chains has
-     it in that degree only). In cochain degrees this is degree $0$.
-   - `isPure_partialVirtualComplex 𝒜 k d hΓ hIJ hJB` and
+     which is empty off $W_{IJ}$. Chains along a finite set are exact
+     where they are at each of its points, and the local homology of
+     $E_{B\setminus I}\times Y_{IJ}$ and of its boundary slice at a point
+     vanishes outside degree $d+m_B$, resp. $d+m_B-1$
+     (`DeformationSpace/SliceLocalHomology.lean`). So the relative chains
+     and the relative cone on the slice at `{p}` are exact outside cochain
+     degree $0$, and so are their retracts, the slice complexes.
+   - `isPure_partialVirtualComplex 𝒜 k hΓ hIJ hJB` and
      `isPure_absolutePartialVirtualComplex`: Tau Ceti's
      `isHomotopyKSheaf_partialVirtualComplex`,
      `isHomotopyKSheaf_absolutePartialVirtualComplex`,
      `locallyBoundedBelow_partialVirtualComplex` and
      `locallyBoundedBelow_absolutePartialVirtualComplex`, and the stalk
      condition, by the first point through
-     `quasiIso_partialVirtualSliceComplexHom_app`. At points off $W_{IJ}$
-     the support is empty (Tau Ceti's `nonempty_deformationSupport_iff`).
+     `quasiIso_partialVirtualSliceComplexHom_app`.
      Local orientability is not used.
 5. `PartialComplex/HomologyZero.lean` (about 600 lines; its issue may
    split the boundary forms of the cross product and the boundary square
