@@ -308,6 +308,39 @@ lemma chainsFunctorπ_naturality (N : ℤ) {Q Q' : TopPair.{u}} (f : Q ⟶ Q') :
     ((congrArg (HomologicalComplex.extendMap · _) h).trans
       (HomologicalComplex.extendMap_comp _ _ _))
 
+variable {R} in
+/-- The differential of the relative chains of a pair `Q` on the image under `chainsFunctorπ` of
+a singular `i`-chain `x` of the ambient space, read in cochain degree `i'`, is the image of the
+differential of `x`, read in cochain degree `j'`. -/
+lemma d_chainsFunctorπ_f_extendXIso_inv (N : ℤ) (Q : TopPair.{u}) {i j : ℕ} {i' j' : ℤ}
+    (hi : (ComplexShape.embeddingUpIntLE N).f i = i')
+    (hj : (ComplexShape.embeddingUpIntLE N).f j = j')
+    (x : ((TauCeti.singularChains R).obj Q.fst).X i) :
+    ((chainsFunctor (ModuleCat.{u} R) N).obj (ModuleCat.of R R, Q)).d i' j'
+        ((chainsFunctorπ R N Q).f i'
+          ((((TauCeti.singularChains R).obj Q.fst).extendXIso _ hi).inv x)) =
+      (chainsFunctorπ R N Q).f j' ((((TauCeti.singularChains R).obj Q.fst).extendXIso _ hj).inv
+        (((TauCeti.singularChains R).obj Q.fst).d i j x)) := by
+  rw [← ModuleCat.comp_apply, HomologicalComplex.Hom.comm, ModuleCat.comp_apply,
+    HomologicalComplex.extend_d_eq _ _ hi hj, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    Iso.inv_hom_id_apply]
+
+variable {R} in
+/-- A map of pairs `f : Q ⟶ Q'` sends the image under `chainsFunctorπ` of a singular `i`-chain
+`x` of the ambient space of `Q`, read in cochain degree `i'`, to the image of the pushforward of
+`x` along `f`. -/
+lemma chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv (N : ℤ) {Q Q' : TopPair.{u}}
+    (f : Q ⟶ Q') {i : ℕ} {i' : ℤ} (hi : (ComplexShape.embeddingUpIntLE N).f i = i')
+    (x : ((TauCeti.singularChains R).obj Q.fst).X i) :
+    ((chainsFunctor (ModuleCat.{u} R) N).map (𝟙 (ModuleCat.of R R) ×ₘ f)).f i'
+        ((chainsFunctorπ R N Q).f i'
+          ((((TauCeti.singularChains R).obj Q.fst).extendXIso _ hi).inv x)) =
+      (chainsFunctorπ R N Q').f i' ((((TauCeti.singularChains R).obj Q'.fst).extendXIso _ hi).inv
+        (((TauCeti.singularChains R).map (TopPair.Hom.fst f)).f i x)) := by
+  rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, chainsFunctorπ_naturality,
+    HomologicalComplex.comp_f, ModuleCat.comp_apply, HomologicalComplex.extendMap_f _ _ hi]
+  simp only [ModuleCat.comp_apply, Iso.inv_hom_id_apply]
+
 end Quotient
 
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
