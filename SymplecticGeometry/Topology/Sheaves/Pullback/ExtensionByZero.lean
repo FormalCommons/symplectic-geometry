@@ -66,22 +66,14 @@ theorem isZero_stalk_pullback_obj_extendByZeroRestrictFunctor_obj {x : L}
     IsZero (((pullback C c).obj ((extendByZeroRestrictFunctor G).obj V)).presheaf.stalk x) :=
   (V.isZero_stalk_extendByZero_obj _ hx).of_iso (stalkPullbackIso _ c _ x).symm
 
-/-- At a point of `c⁻¹ V`, the pullback along `c` of the counit `j_! j^* G → G` of extension by
-zero from `V` is an isomorphism on stalks. -/
-theorem isIso_stalkFunctor_map_pullback_map_extendByZeroAdjunction_counit_app {x : L}
-    (hx : x ∈ (Opens.map c).obj V) :
-    IsIso ((Presheaf.stalkFunctor C x).map
-      ((pullback C c).map ((V.extendByZeroAdjunction C).counit.app G)).hom) :=
-  have := V.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app G hx
-  isIso_stalkFunctor_map_pullback_map c _ x
-
 /-- The pullback along `c` of the counit `j_! j^* G → G` of extension by zero from `V` restricts
 to an isomorphism on `c⁻¹ V`. -/
 theorem isIso_sheafRestrict_map_pullback_map_extendByZeroAdjunction_counit_app :
     IsIso (((Opens.map c).obj V).sheafRestrict.map
       ((pullback C c).map ((V.extendByZeroAdjunction C).counit.app G))) :=
-  ((Opens.map c).obj V).isIso_sheafRestrict_map_of_isIso_stalkFunctor_map _
-    fun _ hx ↦ isIso_stalkFunctor_map_pullback_map_extendByZeroAdjunction_counit_app c G V hx
+  ((Opens.map c).obj V).isIso_sheafRestrict_map_of_isIso_stalkFunctor_map _ fun _ hx ↦
+    have := V.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app G hx
+    isIso_stalkFunctor_map_pullback_map c _ _
 
 variable [HasSheafify (Opens.grothendieckTopology L) C]
 
@@ -96,6 +88,15 @@ noncomputable def pullbackExtendByZeroRestrictIso :
     (fun _ hx ↦ isZero_stalk_pullback_obj_extendByZeroRestrictFunctor_obj c G V hx)
     (asIso (((Opens.map c).obj V).sheafRestrict.map
       ((pullback C c).map ((V.extendByZeroAdjunction C).counit.app G))))
+
+theorem pullbackExtendByZeroRestrictIso_def :
+    haveI := isIso_sheafRestrict_map_pullback_map_extendByZeroAdjunction_counit_app c G V
+    pullbackExtendByZeroRestrictIso c G V =
+      ((Opens.map c).obj V).isoExtendByZeroObj
+        (fun _ hx ↦ isZero_stalk_pullback_obj_extendByZeroRestrictFunctor_obj c G V hx)
+        (asIso (((Opens.map c).obj V).sheafRestrict.map
+          ((pullback C c).map ((V.extendByZeroAdjunction C).counit.app G)))) :=
+  (rfl)
 
 /-- The inverse of `c^* (j_{V!} j_V^* G) ≅ j_{c⁻¹V!} j_{c⁻¹V}^* (c^* G)`, followed by the pullback
 along `c` of the counit of extension by zero from `V` at `G`, is the counit of extension by zero
