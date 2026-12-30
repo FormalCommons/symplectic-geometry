@@ -553,7 +553,8 @@ lemma map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomolo
         (uliftFunctor.{v, u}.obj P).singularHomologyπ _ 0 ≫ g' :=
   (Category.assoc _ _ _).symm.trans <|
     (eq_whisker
-      (map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom ..) g').trans <|
+      (map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom ..)
+        g').trans <|
       Category.assoc _ _ _
 
 section ULiftCoefficients

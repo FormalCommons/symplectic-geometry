@@ -171,7 +171,8 @@ lemma singularHomologyδOfSubset_comp_singularHomologyMap_ofSubsetPreimageValIso
         (TopPair.ofSubset (X := TopCat.of A) (Subtype.val ⁻¹' B)).singularHomologyπ R m ≫ g' :=
   (Category.assoc _ _ _).symm.trans <|
     (eq_whisker
-      (singularHomologyδOfSubset_comp_singularHomologyMap_ofSubsetPreimageValIso_inv ..) g').trans <|
+      (singularHomologyδOfSubset_comp_singularHomologyMap_ofSubsetPreimageValIso_inv ..)
+        g').trans <|
       Category.assoc _ _ _
 
 section Coefficient
