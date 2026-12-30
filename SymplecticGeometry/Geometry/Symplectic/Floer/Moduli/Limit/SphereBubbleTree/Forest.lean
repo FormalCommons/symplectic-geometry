@@ -92,18 +92,16 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
 
 ## Main results
 
-* `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`: a tree of spheres of
-  every limit, and for every component `a`, either a stable tree of smooth, pseudoholomorphic,
-  attached spheres, whose root sphere takes the value of the limit sphere of `a` at `∞`, whose
-  non-constant spheres are those of the fixed trees of `a` and its descendants, so that the sum
-  over it of any function vanishing on constant maps is its sum over those fixed trees, and into
-  which the levels of the fixed tree of each of them go with their spheres, except perhaps a root
-  whose limit sphere is constant, unless all the spheres of that fixed tree are constant; or all the
-  spheres of those fixed trees are constant, and the latter sums are all `0`.
 * `Trajectory.exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`:
-  the same, with one subsequence for the whole forest, along which every level of the merged tree of
-  `a` is the image of a level of the fixed tree of `a` or of a descendant, or a constant level of
-  a tree of rescaled differences of the points of the children of `a` or of a descendant.
+  a tree of spheres of every limit, a subsequence for the whole forest, and for every component
+  `a`, either a stable tree of smooth, pseudoholomorphic, attached spheres, whose root sphere takes
+  the value of the limit sphere of `a` at `∞`, whose non-constant spheres are those of the fixed
+  trees of `a` and its descendants, into which the levels of the fixed tree of each of them go with
+  their spheres, except perhaps a root whose limit sphere is constant, unless all the spheres of
+  that fixed tree are constant, and every level of which is the image of a level of one of these
+  fixed trees or, along the subsequence, a constant level of a tree of rescaled differences of the
+  points of the children of `a` or of a descendant; or all the spheres of those fixed trees are
+  constant, and the sums over them of functions vanishing on constant maps are all `0`.
 * `Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`: the energies of the spheres of the
   fixed trees of `a` and its descendants add up to the energies of their limit spheres plus their
   masses.
@@ -175,15 +173,24 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 open Classical in
 /-- **The merged trees of all the sphere components, along one subsequence.** There is a positive
-function `δ₀` on the simplex with the following property. Let `x ν`, `k`, `p`, `f ν`, `g ν a` and
-`L a` be as in `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`. Then
+function `δ₀` on the simplex with the following property. Let `x ν` be trajectories whose sphere
+components form the forest `Fin k` with parent map `p`, through equivalences `f ν`; let `g ν a` be
+pseudoholomorphic Möbius maps sending `∞` to the node of `f ν a` toward its parent; and let `L a`
+be a limit of the components `f ν a` read through `g ν a`, for gaps `η a < δ₀ (L a).b₀`, that does
+not bubble at `∞`, such that the values of `f ν a` at that node tend to `(L a).w₀ ∞`. Then
 there are, for every component `d`, a tree `T d` of `L d` with spheres `u d`, with its trees at the
-bubbling points, and a strictly increasing `φ`, such that, for every component `a`, one of the
-following holds:
+bubbling points (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), and a strictly increasing `φ`, such
+that, for every component `a`, one of the following holds:
 
 * there are a tree `R` with spheres `U` and, for every component `d`, an embedding `ι d` of the
   levels of a set `D d` of levels of `T d` into `R`, such that `R` is a merged tree of `a` through
-  these embeddings, as in that theorem (`BubbleLevelTree.IsMergedTree`), and such that every
+  these embeddings, for the structure `σ.J (L a).b₀` and the root value `(L a).w₀ ∞`
+  (`BubbleLevelTree.IsMergedTree`): its spheres are attached, smooth and
+  `σ.J (L a).b₀`-holomorphic, the root sphere takes the value `(L a).w₀ ∞` at `∞`, every level
+  with a constant sphere has at least two children, its non-constant spheres are those of the
+  `u d` for `d` equal to `a` or a descendant of it, `ι d` keeps the spheres for these `d`, and a
+  level of `T d` outside `D d` is its root, with `(L d).w₀` constant, unless every sphere of `u d`
+  is constant; and such that every
   level `X` of `R` is either `ι d c` for a level
   `c` of `T d`, for `d` equal to `a` or a descendant of it; or a constant level of a tree of
   rescaled differences along `φ` (`BubbleLevelTree.IsConstRescaledLevel`), whose points all come
@@ -344,70 +351,6 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
       hU.hasSphereSum_sigma_subtype⟩
-
-open Classical in
-/-- **The merged trees of all the sphere components.** There is a positive function `δ₀` on the
-simplex with the following property. Let `x ν` be trajectories whose sphere components form the
-forest `Fin k` with parent map `p`, through equivalences `f ν`; let `g ν a` be pseudoholomorphic
-Möbius maps sending `∞` to the node of `f ν a` toward its parent; and let `L a` be a limit of the
-components `f ν a` read through `g ν a`, for gaps `η a < δ₀ (L a).b₀`, that does not bubble at
-`∞`, such that the values of `f ν a` at that node tend to `(L a).w₀ ∞`.
-
-Then there are, for every component `d`, a tree `T d` of `L d` with spheres `u d`, with its trees
-at the bubbling points (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), such that, for every
-component `a`, one of the following holds:
-
-* there are a tree `R` with spheres `U` and, for every component `d`, an embedding `ι d` of the
-  levels of a set `D d` of levels of `T d` into `R`, such that `R` is a merged tree of `a` through
-  these embeddings, for the structure `σ.J (L a).b₀` and the root value `(L a).w₀ ∞`
-  (`BubbleLevelTree.IsMergedTree`): the spheres `U` are attached, smooth
-  and `σ.J (L a).b₀`-holomorphic, the root sphere takes the value `(L a).w₀ ∞` at `∞`, every level
-  with a constant sphere has at least two children, the non-constant spheres `U` correspond one to
-  one, maps included, to the non-constant spheres `u d c` for `d` a descendant of `a` or `a`
-  itself (`HasSameSpheres`), and so, for every function `φ` on maps `OnePoint ℂ → M`, with values
-  in an additive commutative monoid, that vanishes on constant maps, the sum of `φ` over the
-  spheres `U` is the sum, over `a` and its descendants `d`, of the sums of `φ` over the spheres
-  `u d` (`HasSameSpheres.hasSphereSum_sigma_subtype`); and, for `d` equal to `a` or a descendant
-  of it, `ι d` keeps the spheres, `U (ι d c) = u d c`, and either a level of `T d` outside `D d`
-  is its root and `(L d).w₀` is then constant, or every sphere `u d c` is constant;
-* every sphere `u d c`, for `d` equal to `a` or a descendant of it, is constant, and so, for every
-  such `φ`, the sum, over `a` and its descendants `d`, of the sums of `φ` over the spheres `u d`
-  is `0`.
-
-At the energy for `σ.J (L a).b₀`, the sum over `a` and its descendants is that of the energies of
-the limit spheres `(L d).w₀` plus the masses of their bubbling points
-(`Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`). This does not say that the root
-sphere of the tree is `(L a).w₀`. -/
-theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F}
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
-    ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
-      ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃k : ℕ⦄ ⦃p : Fin k → Option (Fin k)⦄
-      ⦃f : ∀ ν, Fin k ≃ {v // v ∉ range (x ν).domain.cylinders}⦄,
-      (∀ ν a, (x ν).domain.parent (f ν a) = (p a).map (f ν)) →
-      ∀ ⦃g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
-      (∀ ν a, g ν a ∞ =
-          (flagPoint (x ν).domain.data ((x ν).domain.parentDart (f ν a))).2 ∧
-        IsPseudoholomorphic OnePoint.almostComplexStructure
-          OnePoint.almostComplexStructure (g ν a)) →
-      ∀ ⦃δ : ℝ⦄ ⦃η : Fin k → ℝ⦄ (L : ∀ a, SphereBubbleTreeLimit (γx := fun _ ↦ γx)
-        (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ (η a) x (fun ν ↦ f ν a) (fun ν ↦ g ν a)),
-      (∀ a, η a < δ₀ (L a).b₀) → (∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z) →
-      (∀ a, Tendsto (fun ν ↦ (x ν).sphereMap (f ν a).property (g ν a ∞)) atTop
-        (𝓝 ((L a).w₀ ∞))) →
-      ∃ (T : Fin k → BubbleLevelTree 0) (u : ∀ d, (T d).ι → OnePoint ℂ → M),
-      (∀ d, (L d).IsBubbleLevelTreeOf (T d) (u d)) ∧
-      ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M) (D : ∀ d, Set (T d).ι)
-          (ι : ∀ d, D d ↪ R.ι),
-          R.IsMergedTree (σ.J (L a).b₀) U ((L a).w₀ ∞) p a u (fun d ↦ (L d).w₀) D ι) ∨
-        (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
-        HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-          fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
-  obtain ⟨δ₀, hδ₀, H⟩ :=
-    exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero σ
-      (γx := γx) (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
-  obtain ⟨T, u, hTu, _, -, h⟩ := H hp hg L hη hL0 hL
-  exact ⟨T, u, hTu, fun a ↦ (h a).imp (fun ⟨R, U, D, ι, hR, _⟩ ↦ ⟨R, U, D, ι, hR⟩) id⟩
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in

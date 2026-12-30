@@ -31,9 +31,9 @@ the plumbed domain `ζ.plumbedDomain σ τ` off the nodes that stay `ζ.remainin
 They come from the statements of `Smooth/Reglue/` near `((0, 0), x₀)`:
 `TreeCurve.eventually_coe_reglueMoveLift`,
 `TreeCurve.eventually_isHolomorphicAt_reglueMoveLift` and
-`TreeCurve.exists_isOpen_contMDiffOn_reglueMoveLift`, for the vectors `genusZeroSpecialVector ζ`
-and the matrices `genusZeroMobiusMatrix ζ`, which meet their hypotheses by
-`GenusZeroChart/MobiusMatrix.lean`. They pull back to the chart parameters along
+`TreeCurve.exists_isOpen_contMDiffOn_reglueMoveLift`, for the vectors `ζ.specialVector (𝟙 _)`
+and the matrices `ζ.mobiusMatrix (𝟙 _)`, which meet their hypotheses by
+`BranchCoordinateTree.lean`. They pull back to the chart parameters along
 `StableCurve.tendsto_genusZeroReglueParam`. A point `z` of the normalization is read in any
 homogeneous coordinates `w ≠ 0` of `z.2`: the plumbed domain by
 `StableCurve.mem_plumbedDomain_iff_mem_regluePlumbedDomain` (`GenusZeroChart/ReglueDomain.lean`)
@@ -68,6 +68,7 @@ public section
 noncomputable section
 
 open Filter Topology TauCeti TauCeti.NodalGluing
+open scoped CategoryTheory
 open OnePoint (ofHomogeneous toHomogeneous chartHomogeneous)
 open scoped Manifold ContDiff
 
@@ -90,11 +91,11 @@ theorem eventually_incl_genusZeroReglueGlueLift :
         (genusZeroChart r).family.incl (genusZeroReglueGlueLift ζ p z) =
           genusZeroReglueGlue ζ p z := by
   filter_upwards [(tendsto_genusZeroReglueParam ζ).eventually
-    ((genusZeroTree b₀).eventually_coe_reglueMoveLift (genusZeroSpecialVector ζ)
-      (eq_of_det_genusZeroSpecialVector_eq_zero ζ) (genusZeroSpecialVector_inl ζ)
-      (isStable_genusZeroTree b₀) (fun e ↦ (genusZeroMobiusMatrix ζ e).det_ne_zero)
-      (ofHomogeneous_genusZeroSpecialVector ζ)
-      (radiusTwoDiscs_genusZeroMobiusMatrix ζ).branchCoordsSeparated)] with p hp z hz hn
+    ((genusZeroTree b₀).eventually_coe_reglueMoveLift (ζ.specialVector (𝟙 _))
+      (ζ.eq_of_det_specialVector_eq_zero (𝟙 _)) (ζ.specialVector_inl (𝟙 _))
+      (isStable_genusZeroTree b₀) (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e).det_ne_zero)
+      (ζ.ofHomogeneous_specialVector (𝟙 _))
+      (ζ.radiusTwoDiscs_mobiusMatrix (𝟙 _)).branchCoordsSeparated)] with p hp z hz hn
   have hw := OnePoint.toHomogeneous_ne_zero z.2
   replace hz := (mem_plumbedDomain_iff_mem_regluePlumbedDomain ζ _ _ hw
     (OnePoint.ofHomogeneous_toHomogeneous _)).1 hz
@@ -113,15 +114,15 @@ theorem eventually_isHolomorphicAt_genusZeroReglueGlueLift :
         (genusZeroChart r).ReglueParam b₀),
       ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
         (genusZeroChart r).family.IsHolomorphicAt (genusZeroReglueGlueLift ζ p) z := by
-  have hy := eq_of_det_genusZeroSpecialVector_eq_zero ζ
-  have hZ := genusZeroSpecialVector_inl ζ
-  have hdet : ∀ e, (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ).det ≠ 0 :=
-    fun e ↦ (genusZeroMobiusMatrix ζ e).det_ne_zero
-  have hsep := (radiusTwoDiscs_genusZeroMobiusMatrix ζ).branchCoordsSeparated
+  have hy := ζ.eq_of_det_specialVector_eq_zero (𝟙 _)
+  have hZ := ζ.specialVector_inl (𝟙 _)
+  have hdet : ∀ e, (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ).det ≠ 0 :=
+    fun e ↦ (ζ.mobiusMatrix (𝟙 _) e).det_ne_zero
+  have hsep := (ζ.radiusTwoDiscs_mobiusMatrix (𝟙 _)).branchCoordsSeparated
   filter_upwards [(tendsto_genusZeroReglueParam ζ).eventually
     ((genusZeroTree b₀).eventually_isHolomorphicAt_reglueMoveLift
-      (genusZeroSpecialVector ζ) hy hZ (isStable_genusZeroTree b₀) hdet
-      (ofHomogeneous_genusZeroSpecialVector ζ) hsep)] with p hp z hz hn
+      (ζ.specialVector (𝟙 _)) hy hZ (isStable_genusZeroTree b₀) hdet
+      (ζ.ofHomogeneous_specialVector (𝟙 _)) hsep)] with p hp z hz hn
   have hw := OnePoint.toHomogeneous_ne_zero z.2
   replace hz := (mem_plumbedDomain_iff_mem_regluePlumbedDomain ζ _ _ hw
     (OnePoint.ofHomogeneous_toHomogeneous _)).1 hz
@@ -129,19 +130,19 @@ theorem eventually_isHolomorphicAt_genusZeroReglueGlueLift :
     (OnePoint.ofHomogeneous_toHomogeneous _)).not.1 hn
   -- The parameters of `Smooth/Reglue/` of `p` are `((p.1, p.2.1), _)`.
   have hz' : toHomogeneous z.2 ∈ (genusZeroTree b₀).regluePlumbedDomain
-      (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) (genusZeroReglueParam p).1.1
+      (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) (genusZeroReglueParam p).1.1
       (genusZeroReglueParam p).1.2 z.1 := by
     rw [genusZeroReglueParam_def]
     exact hz
   have hn' : ¬ (genusZeroTree b₀).IsAtStayingNode
-      (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) (genusZeroReglueParam p).1.1
+      (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) (genusZeroReglueParam p).1.1
       (genusZeroReglueParam p).1.2 z.1 (toHomogeneous z.2) := by
     rw [genusZeroReglueParam_def]
     exact hn
   have hh := hp (genusZeroReglueLiftDefault b₀) z hz' hn'
   set F := fun z' : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ ↦
-    (genusZeroTree b₀).reglueMoveLift (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
-      (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+    (genusZeroTree b₀).reglueMoveLift (isStable_genusZeroTree b₀) (ζ.specialVector (𝟙 _))
+      (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
       (genusZeroReglueLiftDefault b₀) (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2
       (genusZeroReglueParam p).2 z'.1 (toHomogeneous z'.2)
   have hf : genusZeroReglueGlueLift ζ p = genusZeroSmoothLocusHomeomorph r ∘ F :=
@@ -170,10 +171,10 @@ theorem exists_isOpen_contMDiffOn_genusZeroReglueGlueLift :
             genusZeroReglueGlueLift ζ (σ, τ, q.1) q.2)
           {q | (σ, τ, q.1) ∈ U ∧ q.2 ∈ ζ.plumbedDomain σ τ ∧ q.2 ∉ ζ.remainingNodes σ τ} := by
   obtain ⟨V, hVo, hV₀, hV⟩ := (genusZeroTree b₀).exists_isOpen_contMDiffOn_reglueMoveLift
-    (genusZeroSpecialVector ζ) (eq_of_det_genusZeroSpecialVector_eq_zero ζ)
-    (genusZeroSpecialVector_inl ζ) (isStable_genusZeroTree b₀)
-    (fun e ↦ (genusZeroMobiusMatrix ζ e).det_ne_zero) (ofHomogeneous_genusZeroSpecialVector ζ)
-    (radiusTwoDiscs_genusZeroMobiusMatrix ζ).branchCoordsSeparated
+    (ζ.specialVector (𝟙 _)) (ζ.eq_of_det_specialVector_eq_zero (𝟙 _))
+    (ζ.specialVector_inl (𝟙 _)) (isStable_genusZeroTree b₀)
+    (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e).det_ne_zero) (ζ.ofHomogeneous_specialVector (𝟙 _))
+    (ζ.radiusTwoDiscs_mobiusMatrix (𝟙 _)).branchCoordsSeparated
   have hx : Continuous fun p : (genusZeroChart r).ReglueParam b₀ ↦ p.2.2 := continuous_snd.snd
   -- The open set: the interior of the parameters whose parameters of `Smooth/Reglue/` lie in
   -- `V` and at whose marks the coordinates of the marks are smooth.
@@ -202,14 +203,14 @@ theorem exists_isOpen_contMDiffOn_genusZeroReglueGlueLift :
       (Σ i, ((genusZeroChart r).fibre b₀).X i) ↦
     (genusZeroMarkCoords b₀ q.1, chartHomogeneous a q.2.2)
   set F := fun q' : (Fin r → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
-    (genusZeroTree b₀).reglueMoveLift (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
-      (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+    (genusZeroTree b₀).reglueMoveLift (isStable_genusZeroTree b₀) (ζ.specialVector (𝟙 _))
+      (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
       (genusZeroReglueLiftDefault b₀) σ τ q'.1 v q'.2
   have hmem : ∀ q ∈ S ∩ N, g q ∈ {q' : (Fin r → Fin 2 → ℂ) × (Fin 2 → ℂ) |
       ((σ, τ), q'.1) ∈ V ∧ q'.2 ≠ 0 ∧ q'.2 ∈ (genusZeroTree b₀).regluePlumbedDomain
-        (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ v ∧
+        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ v ∧
         ¬ (genusZeroTree b₀).IsAtStayingNode
-          (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ v q'.2} := by
+          (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ v q'.2} := by
     rintro q ⟨⟨hU, hP, hR⟩, hz⟩
     have hw := OnePoint.chartHomogeneous_ne_zero a q.2.2
     have hUV := (interior_subset hU).1
