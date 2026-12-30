@@ -40,7 +40,7 @@ differ by the sign of
 `IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryIso_hom`
 (`OrientationSheaf/Slice/Boundary/Sign.lean`) for the half-space normal coordinate of `C'`. The
 argument is that of `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`
-(`ImplicitAtlas/Boundary/SliceOrientationSheaf.lean`) for the slices of the regular loci.
+(`ImplicitAtlas/Boundary/Slice/OrientationSheaf.lean`) for the slices of the regular loci.
 
 ## References
 
