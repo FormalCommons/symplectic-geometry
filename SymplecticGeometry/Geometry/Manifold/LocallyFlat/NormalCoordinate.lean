@@ -37,7 +37,9 @@ The union of the sources of the charts chosen at the points of `C` is an open se
 (`SymplecticGeometry.IsNormalCoordinate.chartDomain`) that contains `C` and on which `C` is the
 zero set of `ν` (`SymplecticGeometry.IsNormalCoordinate.chartDomain_inter`). When `F` has a
 single point, as a normed space of dimension zero does, that open set is `C` itself, so `C` is
-open (`SymplecticGeometry.IsNormalCoordinate.isOpen_of_subsingleton`).
+open (`SymplecticGeometry.IsNormalCoordinate.isOpen_of_subsingleton`). For a normed space of
+dimension zero, the inclusion `C → T` is then a local homeomorphism
+(`SymplecticGeometry.IsNormalCoordinate.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero`).
 
 Followed by the swap of the factors, a normal slice chart is a slice chart onto `H' × {0}`
 (`SymplecticGeometry.IsNormalSliceChart.isSliceChart_trans_prodComm`), the form that Tau Ceti's
@@ -288,6 +290,16 @@ coordinate takes values in a space with a single point, such as a normed space o
 then the slice is open, being the union of the sources of its normal slice charts. -/
 theorem isOpen_of_subsingleton [Subsingleton F] : IsOpen C :=
   h.coe_chartDomain_of_subsingleton ▸ h.chartDomain.isOpen
+
+/-- **The inclusion of a slice whose normal space has dimension zero is a local homeomorphism.**
+If the normal coordinate takes values in a finite-dimensional normed space of dimension zero, then
+the inclusion `C → T` is a local homeomorphism, since `C` is open. -/
+theorem isLocalHomeomorph_subtypeVal_of_finrank_eq_zero {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F] {ν : T → F} (h : IsNormalCoordinate I I' ν C)
+    (hF : Module.finrank 𝕜 F = 0) : IsLocalHomeomorph (ContinuousMap.subtypeVal C) := by
+  have : Subsingleton F := Module.finrank_zero_iff.1 hF
+  rw [funext (ContinuousMap.subtypeVal_apply C)]
+  exact h.isOpen_of_subsingleton.isOpenEmbedding_subtypeVal.isLocalHomeomorph
 
 /-- **The charts of a slice** `C` cut out by a normal coordinate `ν`: at each point `x` of `C`,
 the chart `y ↦ (e y).2` of `C` for the normal slice chart `e` that `ν` gives at `x`. It is Tau
