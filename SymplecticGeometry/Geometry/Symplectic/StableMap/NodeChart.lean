@@ -11,9 +11,9 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import TauCeti.Geometry.Symplectic.AlmostComplex
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TauCeti.Analysis.Normed.Module.Connected
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.LinearAlgebra.Complex.Finrank
 import TauCeti.Topology.Connected.Clopen
 
 /-!
@@ -376,7 +376,7 @@ theorem isPreconnected_nodeZBranch :
   rw [hA, Topology.IsInducing.subtypeVal.isPreconnected_image,
     ← h.isEmbedding.isInducing.isPreconnected_image, Set.image_preimage_eq_of_subset hPM, hP]
   exact ((isConnected_ball_sdiff_singleton
-    (by rw [Complex.rank_real_complex]; exact Nat.one_lt_ofNat) (0 : ℂ) hs₀).image _
+    Complex.one_lt_rank_real_complex (0 : ℂ) hs₀).image _
     (by fun_prop : Continuous fun z : ℂ ↦ (proj x, z, (0 : ℂ))).continuousOn).isPreconnected
 
 /-- The branch `z = 0` of the fibre through the node of a node chart is preconnected. -/
