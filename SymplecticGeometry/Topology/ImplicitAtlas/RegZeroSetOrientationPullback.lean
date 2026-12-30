@@ -77,11 +77,10 @@ equivariant:
   `π` when `Ψ` is and `ψ` is equivariant along `π`
   (`isHom_regZeroSetTwistedOrientationPullbackIsoOfIso_hom`).
 
-The open embeddings of the regular loci of a summand into those of a union of atlases
-(through the maps of thickenings of
-`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Orientation`) and of a shrinking into
-the atlas it shrinks (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation`)
-are cases of the comparisons along a local homeomorphism that the library uses. The relabelling of
+The open embeddings of the regular loci of a summand into those of a union of atlases and of a
+shrinking into the atlas it shrinks, both through the maps of thickenings of
+`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Orientation`, are cases of the
+comparisons along a local homeomorphism that the library uses. The relabelling of
 an atlas (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation`) is a case of
 the general ones, with `π` the relabelling `MulEquiv.piFinsetMap` of the groups, `Φ` its own
 comparison of the regular loci and `L` the relabelling of the orientation lines.
