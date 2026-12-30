@@ -109,10 +109,15 @@ def baseChainsToHomology₀ :
     ((baseChains R).obj P).homologyπ (-1) ≫
       ((baseChainsHomologyIso R 0).app P ≪≫
         eqToIso (TopPair.singularHomologyFunctor_obj (base.obj P) (ModuleCat.of R R) 0) ≪≫
-          (singularChainsHomologyIsoOfIsEmpty R P 0).symm).hom
+          (singularChainsHomologyIsoOfIsEmpty R P 0).symm ≪≫ eqToIso (show
+            ((singularChains R).obj (baseSpace P)).homology 0 =
+              ((singularHomologyFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)).obj
+                (baseSpace P) from rfl)).hom
 
 /-- `baseChainsToHomology₀` takes the class in the cohomology of degree `-1`, then applies
-`baseChainsHomologyIso` and the inverse of `circleBorel.singularChainsHomologyIsoOfIsEmpty`. -/
+`baseChainsHomologyIso` and the inverse of `circleBorel.singularChainsHomologyIsoOfIsEmpty`, and
+ends with the cast from the homology of `singularChains R` to Mathlib's
+`singularHomologyFunctor`. -/
 lemma baseChainsToHomology₀_def :
     baseChainsToHomology₀ R P =
       (((baseChains R).obj P).iCyclesIso (-1) 0 (by simp)
@@ -120,7 +125,10 @@ lemma baseChainsToHomology₀_def :
         ((baseChains R).obj P).homologyπ (-1) ≫
           ((baseChainsHomologyIso R 0).app P ≪≫
             eqToIso (TopPair.singularHomologyFunctor_obj (base.obj P) (ModuleCat.of R R) 0) ≪≫
-              (singularChainsHomologyIsoOfIsEmpty R P 0).symm).hom :=
+              (singularChainsHomologyIsoOfIsEmpty R P 0).symm ≪≫ eqToIso (show
+                ((singularChains R).obj (baseSpace P)).homology 0 =
+                  ((singularHomologyFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)).obj
+                    (baseSpace P) from rfl)).hom :=
   (rfl)
 
 /-- **The augmentation of the `0`-chains of the orbit pair.** For a circle pair `P` with empty
@@ -154,11 +162,12 @@ def baseChainsPointClass (b : baseSpace P) : ModuleCat.of R R ⟶ ((baseChains R
         (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
     (((relChains R P).extend (ComplexShape.embeddingDownAdd
         (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
-          (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv
+          (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv ≫
+    eqToHom (congrArg (fun K => K.X (-1)) (baseChains_obj R P)).symm
 
 /-- `baseChainsPointClass R P b` is the vertex `b` of the singular simplicial set of $B(Y)$, as a
 `0`-chain with coefficients in `R`, sent to the relative chains of the Borel pair and then along
-the two extensions by zero to cochain degree `-1`. -/
+the two extensions by zero to cochain degree `-1`, and cast along `baseChains_obj`. -/
 lemma baseChainsPointClass_def (b : baseSpace P) :
     baseChainsPointClass R P b =
       SSet.ιChainComplex (X := (TopPair.toSSetPair.obj (base.obj P)).right)
@@ -174,7 +183,8 @@ lemma baseChainsPointClass_def (b : baseSpace P) :
             (ModuleCat.of R R)).obj (base.obj P)).extend (ComplexShape.embeddingDownAdd
             (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
               (ComplexShape.embeddingUpIntLE 1) (i := 0 + Module.finrank ℝ (ULift.{u} ℂ))
-              (by simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk'])).inv :=
+              (by simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk'])).inv ≫
+        eqToHom (congrArg (fun K => K.X (-1)) (baseChains_obj R P)).symm :=
   (rfl)
 
 /-- Transporting a degree-zero chain along an equation of chain complexes does not change its
@@ -186,6 +196,20 @@ private lemma eqToHom_f_zero_cycles₀Iso_inv_homologyπ {A B : ChainComplex (Mo
   subst h
   simp
 
+/-- Transporting an element of degree `i` along an equation `K = L` of cochain complexes, at a
+degree where both differentials out of `i` vanish, and then taking its homology class and applying
+`φ`, is taking its homology class in `K` and applying the transport `φ'` of `φ`. -/
+@[reassoc]
+private lemma eqToHom_X_comp_iCyclesIso_inv_comp_homologyπ_comp
+    {K L : CochainComplex (ModuleCat.{u} R) ℤ} (h : K = L) (i j : ℤ)
+    (hij : (ComplexShape.up ℤ).next i = j) (hK : K.d i j = 0) (hL : L.d i j = 0)
+    {Z : ModuleCat.{u} R} {φ : L.homology i ⟶ Z} {φ' : K.homology i ⟶ Z}
+    (hφ : eqToHom (congrArg (fun M => M.homology i) h) ≫ φ = φ') :
+    eqToHom (congrArg (fun M => M.X i) h) ≫ (L.iCyclesIso i j hij hL).inv ≫ L.homologyπ i ≫ φ =
+      (K.iCyclesIso i j hij hK).inv ≫ K.homologyπ i ≫ φ' := by
+  subst h hφ
+  simp
+
 variable {R P}
 
 /-- `baseChainsToHomology₀` vanishes on the image of the differential from degree `-2`: every
@@ -193,17 +217,8 @@ element of degree `-1` is a cycle, and a boundary has zero homology class. -/
 @[reassoc (attr := simp)]
 theorem d_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P).snd] :
     ((baseChains R).obj P).d (-2) (-1) ≫ baseChainsToHomology₀ R P = 0 := by
-  -- The codomain of `baseChainsToHomology₀` is $H_0(B(Y); R)$ as Mathlib's
-  -- `singularHomologyFunctor` writes it, which is the homology of `singularChains R`, the codomain
-  -- of its last factor, only after unfolding; the lemmas on composites apply only to the restated
-  -- goal.
-  change ((baseChains R).obj P).d (-2) (-1) ≫ (((baseChains R).obj P).iCyclesIso (-1) 0
-      (by simp) (baseChains_obj_d_neg_one_zero R P)).inv ≫ ((baseChains R).obj P).homologyπ (-1) ≫
-        ((baseChainsHomologyIso R 0).app P ≪≫
-          eqToIso (TopPair.singularHomologyFunctor_obj (base.obj P) (ModuleCat.of R R) 0) ≪≫
-            (singularChainsHomologyIsoOfIsEmpty R P 0).symm).hom = 0
-  rw [← ((baseChains R).obj P).toCycles_i (-2) (-1), Category.assoc, iCyclesIso_hom_inv_id_assoc,
-    toCycles_comp_homologyπ_assoc, zero_comp]
+  rw [baseChainsToHomology₀_def, ← ((baseChains R).obj P).toCycles_i (-2) (-1), Category.assoc,
+    iCyclesIso_hom_inv_id_assoc, toCycles_comp_homologyπ_assoc, zero_comp]
 
 /-- **The augmentation vanishes on boundaries**: `baseChainsAugmentation` vanishes on the image of
 the differential from degree `-2`. -/
@@ -218,7 +233,7 @@ theorem baseChainsAugmentation_d_apply [IsEmpty (forget.obj P).snd]
     (y : ((baseChains R).obj P).X (-2)) :
     baseChainsAugmentation R P (((baseChains R).obj P).d (-2) (-1) y) = 0 := by
   rw [← ModuleCat.comp_apply, d_comp_baseChainsAugmentation]
-  rfl
+  simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
 
 /-- The class in $H_0(B(Y); R)$ of the `0`-simplex at a point `b` is Tau Ceti's class of the
 point, `TauCeti.singularHomology₀Section`. -/
@@ -227,57 +242,47 @@ theorem baseChainsPointClass_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P
     (b : baseSpace P) :
     baseChainsPointClass R P b ≫ baseChainsToHomology₀ R P =
       singularHomology₀Section (ModuleCat.of R R) b := by
-  -- `(baseChains R).obj P` is `extChains R P` only after unfolding `baseChains`, and the
-  -- codomain of `baseChainsToHomology₀` is that of its last factor only after unfolding Mathlib's
-  -- `singularHomologyFunctor`, so the lemmas on extensions apply only to the restated goal. The
-  -- vanishing of the differential is restated as `hd` on `extChains R P` for the same reason.
-  have hd : (extChains R P).d (-1) 0 = 0 := baseChains_obj_d_neg_one_zero R P
-  -- The point class, with codomain `extChains R P` in degree `-1`.
-  let pc : ModuleCat.of R R ⟶ (extChains R P).X (-1) :=
-    SSet.ιChainComplex (X := (TopPair.toSSetPair.obj (base.obj P)).right)
-        (TopCat.toSSetObj₀Equiv.symm b) ≫
-      ((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
-      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj P)
-        (ModuleCat.of R R)).symm).f 0 ≫
-      ((relChains R P).extendXIso
+  have hd : (extChains R P).d (-1) 0 = 0 := by
+    have := baseChains_obj_d_neg_one_zero R P
+    rwa [baseChains_obj] at this
+  -- The point class, as a cycle of `extChains R P`: the vertex, sent to the degree-zero cycles of
+  -- the relative chains and then along the cycle isomorphisms of the two extensions.
+  have hA : ((relChains R P).extendXIso
           (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
           (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
       (((relChains R P).extend (ComplexShape.embeddingDownAdd
           (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
-            (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv
-  change pc ≫ ((extChains R P).iCyclesIso (-1) 0 (by simp) hd).inv ≫
-      (extChains R P).homologyπ (-1) ≫ (baseChainsHomologyIso R 0).hom.app P ≫
-        eqToHom (TopPair.singularHomologyFunctor_obj (base.obj P) (ModuleCat.of R R) 0) ≫
-          (singularChainsHomologyIsoOfIsEmpty R P 0).inv = _
-  -- The point class, as a cycle of `extChains R P`: the vertex, sent to the degree-zero cycles of
-  -- the relative chains and then along the cycle isomorphisms of the two extensions.
-  have hA : pc ≫ ((extChains R P).iCyclesIso (-1) 0 (by simp) hd).inv =
-    SSet.ιChainComplex (X := (TopPair.toSSetPair.obj (base.obj P)).right)
-      (TopCat.toSSetObj₀Equiv.symm b) ≫
-    ((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
-    (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj P)
-      (ModuleCat.of R R)).symm).f 0 ≫
-    (relChains R P).cycles₀Iso.inv ≫
-    ((relChains R P).extendCyclesIso
-        (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
-        (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
-    (((relChains R P).extend (ComplexShape.embeddingDownAdd
-        (Module.finrank ℝ (ULift.{u} ℂ)))).extendCyclesIso
-          (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv := by
+            (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv ≫
+        ((extChains R P).iCyclesIso (-1) 0 (by simp) hd).inv =
+      (relChains R P).cycles₀Iso.inv ≫
+        ((relChains R P).extendCyclesIso
+          (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+          (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
+        (((relChains R P).extend (ComplexShape.embeddingDownAdd
+          (Module.finrank ℝ (ULift.{u} ℂ)))).extendCyclesIso
+            (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv := by
     refine (cancel_mono ((extChains R P).iCycles (-1))).1 ?_
-    rw [Category.assoc, iCyclesIso_inv_hom_id]
-    simp [pc]
+    rw [Category.assoc, Category.assoc, iCyclesIso_inv_hom_id]
+    simp
   have key : homologyMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) 0 ≫
       (singularChainsHomologyIsoOfIsEmpty R P 0).inv = 𝟙 _ :=
     singularChainsHomologyπ_comp_singularChainsHomologyIsoOfIsEmpty_inv R P 0
-  rw [← Category.assoc, hA, baseChainsHomologyIso_hom_app]
+  rw [baseChainsPointClass_def, baseChainsToHomology₀_def]
+  simp only [Iso.trans_hom, Iso.symm_hom, eqToIso.hom, Iso.app_hom, Category.assoc]
+  -- `(baseChains R).obj P` is `extChains R P` by definition, so the cast between their homologies
+  -- is the identity, and `baseChainsHomologyIso_hom_app` unfolds what follows it.
+  rw [eqToHom_X_comp_iCyclesIso_inv_comp_homologyπ_comp_assoc R (baseChains_obj R P).symm (-1) 0
+    (by simp) hd (baseChains_obj_d_neg_one_zero R P) ((congrArg (· ≫ _) (eqToHom_refl _ _)).trans
+      ((Category.id_comp _).trans (baseChainsHomologyIso_hom_app R 0 P))), reassoc_of% hA]
   simp only [Category.assoc, homologyπ_extendHomologyIso_hom_assoc, Iso.inv_hom_id_assoc,
     eqToHom_trans_assoc]
   rw [reassoc_of% eqToHom_f_zero_cycles₀Iso_inv_homologyπ,
-    ← ChainComplex.cycles₀Iso_inv_naturality_assoc, ← homologyπ_naturality_assoc, key]
+    ← ChainComplex.cycles₀Iso_inv_naturality_assoc, ← homologyπ_naturality_assoc, reassoc_of% key]
   -- The vertex lies in the singular simplicial set of `(base.obj P).fst`, which is that of
-  -- `baseSpace P` only after unfolding, so Tau Ceti's lemma is applied by `exact`.
-  exact (congrArg _ (congrArg _ (Category.comp_id _))).trans
+  -- `baseSpace P` only after unfolding, and the last cast is between two forms of its homology
+  -- that agree by definition, so Tau Ceti's lemma is applied by `exact`.
+  exact (congrArg _ (congrArg _ ((congrArg _ ((Category.id_comp _).trans (eqToHom_refl _ _))).trans
+    (Category.comp_id _)))).trans
     ((SSet.ιChainComplex_cycles₀Iso_inv_homologyπ _ _).trans
       (singularHomology₀Section_def _ b).symm)
 
@@ -295,8 +300,7 @@ theorem baseChainsPointClass_comp_baseChainsAugmentation [IsEmpty (forget.obj P)
 theorem baseChainsAugmentation_baseChainsPointClass_apply [IsEmpty (forget.obj P).snd]
     (b : baseSpace P) (r : R) :
     baseChainsAugmentation R P (baseChainsPointClass R P b r) = r := by
-  rw [← ModuleCat.comp_apply, baseChainsPointClass_comp_baseChainsAugmentation]
-  rfl
+  rw [← ModuleCat.comp_apply, baseChainsPointClass_comp_baseChainsAugmentation, ModuleCat.id_apply]
 
 /-- Two elements of degree `-1` with the same class in $H_0(B(Y); R)$ differ by a boundary, the
 differential of an element of degree `-2`. -/
@@ -304,9 +308,9 @@ theorem exists_d_eq_sub_of_baseChainsToHomology₀_eq [IsEmpty (forget.obj P).sn
     (x x' : ((baseChains R).obj P).X (-1))
     (h : baseChainsToHomology₀ R P x = baseChainsToHomology₀ R P x') :
     ∃ y : ((baseChains R).obj P).X (-2), ((baseChains R).obj P).d (-2) (-1) y = x - x' := by
-  have hπ := ((baseChainsHomologyIso R 0).app P ≪≫
-    eqToIso (TopPair.singularHomologyFunctor_obj (base.obj P) (ModuleCat.of R R) 0) ≪≫
-      (singularChainsHomologyIsoOfIsEmpty R P 0).symm).toLinearEquiv.injective h
+  rw [baseChainsToHomology₀_def, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    ModuleCat.comp_apply, ModuleCat.comp_apply] at h
+  have hπ := (ModuleCat.mono_iff_injective _).1 inferInstance h
   obtain ⟨y, hy⟩ :=
     (((baseChains R).obj P).moduleCat_homologyπ_eq_iff (m := -2) (by simp) _ _).1 hπ
   have e (z : ((baseChains R).obj P).X (-1)) : ((baseChains R).obj P).iCycles (-1)
