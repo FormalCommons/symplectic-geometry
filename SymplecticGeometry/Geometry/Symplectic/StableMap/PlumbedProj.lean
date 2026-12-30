@@ -23,8 +23,8 @@ The map `ζ.plumbedProj p hp` sends the ordered mark `a` of the curve over `b₀
 plumbed tree at these marks give the images of these points (`TreeCurve.smoothingIncl_mark`). It
 is continuous. On the component `i` it is the arrow, the Möbius transformation
 `TreeCurve.smoothingMoebius` at the component of the tree that the arrow sends `i` to, and the
-projection to the glued curve. On the points of the component `i` that lie in the plumbed domain
-and are not nodes that stay, it is an open embedding, by
+projection to the glued curve. The points of the component `i` that lie in the plumbed domain
+and are not nodes that stay form an open set, and on it the map is an open embedding, by
 `TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk` and the readings of these
 two sets through the arrow, `CurveChart.BranchCoordinates.apply_mem_offNecks_iff` and
 `CurveChart.BranchCoordinates.apply_mem_zeroFlagPoints_iff`
@@ -45,9 +45,10 @@ transformation and the projection.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.continuous_plumbedProj`: continuity.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedProj_mk`: the Möbius form on a
   component.
+* `CurveChart.BranchCoordinates.isOpen_preimage_sigmaMk_plumbedDomain_diff_remainingNodes`:
+  the points of a component in the plumbed domain that are not nodes that stay form an open set.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.isOpenEmbedding_domRestrict_plumbedProj_mk`:
-  on the points of a component in the plumbed domain that are not nodes that stay, the map is an
-  open embedding.
+  on these points, the map is an open embedding.
 
 ## References
 
@@ -157,11 +158,46 @@ theorem plumbedProj_mk (i : (c.fibre b₀).ι) (w : (c.fibre b₀).X i) :
   -- The component of `⟨i, w⟩` is `i` by the projection of a pair.
   rfl
 
+/-- On the component `i`, the points in the plumbed domain that are not nodes that stay are the
+preimage, under the arrow on that component, of the points of the tree off the necks of radius
+`1` that are not surviving flag points. -/
+private theorem preimage_sigmaMk_plumbedDomain_diff_remainingNodes_eq (i : (c.fibre b₀).ι) :
+    Sigma.mk i ⁻¹' (ζ.plumbedDomain p.1 p.2.1 \ ζ.remainingNodes p.1 p.2.1) =
+      (c.fibreTreeIso b₀).toIso.componentDiffeomorph i ⁻¹'
+        ((fun y ↦ (⟨(c.fibreTreeIso b₀).toIso.vertexEquiv i, y⟩ :
+            Σ _ : (c.fibreTree b₀).V, OnePoint ℂ)) ⁻¹'
+          ((c.fibreTree b₀).offNecks
+            (fun e ↦ (ζ.mobiusMatrix (c.fibreTreeIso b₀) e : Matrix (Fin 2) (Fin 2) ℂ) *
+              !![1, p.1 ((c.fibreTreeIso b₀).toIso.branchEquiv.symm e); 0, 1])
+            (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm) (fun _ ↦ 1) \
+          (c.fibreTree b₀).zeroFlagPoints (ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2)
+            (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm))) := by
+  ext w
+  rw [Set.mem_preimage, Set.mem_preimage, Set.mem_preimage,
+    (c.fibreTreeIso b₀).toIso.mk_componentDiffeomorph_apply i, Set.mem_sdiff, Set.mem_sdiff,
+    ζ.apply_mem_offNecks_iff (c.fibreTreeIso b₀) p.1 p.2.1,
+    ζ.apply_mem_zeroFlagPoints_iff (c.fibreTreeIso b₀) p.1 p.2.1 p.2.2]
+
+include hp in
+/-- **The points of a component in the plumbed domain that are not nodes that stay form an open
+set.** For a parameter `p = (σ, τ, x)` of the plumbed curve and a component `i` of the
+normalization of the curve over `b₀`, the points of `i` that lie in `ζ.plumbedDomain σ τ` and not
+in `ζ.remainingNodes σ τ` form an open set of `i`. -/
+theorem isOpen_preimage_sigmaMk_plumbedDomain_diff_remainingNodes (i : (c.fibre b₀).ι) :
+    IsOpen (Sigma.mk i ⁻¹' (ζ.plumbedDomain p.1 p.2.1 \ ζ.remainingNodes p.1 p.2.1)) := by
+  have hN := neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
+    (ζ.mem_plumbingParameters_iff.1 hp).2
+  rw [ζ.preimage_sigmaMk_plumbedDomain_diff_remainingNodes_eq p i]
+  exact (((c.fibreTree b₀).isOpen_offNecks_diff_zeroFlagPoints _ _ _ hN.det_ne_zero
+    hN.pos).preimage continuous_sigmaMk).preimage
+      ((c.fibreTreeIso b₀).toIso.componentDiffeomorph i).continuous
+
 /-- **The map onto the plumbed curve is an open embedding on a component, off the nodes that
 stay.** For a parameter `p = (σ, τ, x)` of the plumbed curve and a component `i` of the
 normalization of the curve over `b₀`, the map onto the plumbed curve, restricted to the points of
 `i` that lie in `ζ.plumbedDomain σ τ` and not in `ζ.remainingNodes σ τ`, is an open embedding
-into the glued curve of the plumbed tree. -/
+into the glued curve of the plumbed tree. These points form an open set of `i`
+(`isOpen_preimage_sigmaMk_plumbedDomain_diff_remainingNodes`). -/
 theorem isOpenEmbedding_domRestrict_plumbedProj_mk (i : (c.fibre b₀).ι) :
     Topology.IsOpenEmbedding ((Sigma.mk i ⁻¹'
       (ζ.plumbedDomain p.1 p.2.1 \ ζ.remainingNodes p.1 p.2.1)).domRestrict
@@ -182,18 +218,13 @@ theorem isOpenEmbedding_domRestrict_plumbedProj_mk (i : (c.fibre b₀).ι) :
       (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm) (fun _ ↦ 1) \
     (c.fibreTree b₀).zeroFlagPoints (ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2)
       (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm))
-  have hS : Sigma.mk i ⁻¹' (ζ.plumbedDomain p.1 p.2.1 \ ζ.remainingNodes p.1 p.2.1) = ψ ⁻¹' S := by
-    ext w
-    rw [Set.mem_preimage, Set.mem_preimage, Set.mem_preimage, hψφ, Set.mem_sdiff, Set.mem_sdiff,
-      ζ.apply_mem_offNecks_iff (c.fibreTreeIso b₀) p.1 p.2.1,
-      ζ.apply_mem_zeroFlagPoints_iff (c.fibreTreeIso b₀) p.1 p.2.1 p.2.2]
   have hfac : (ψ ⁻¹' S).domRestrict (fun w ↦ ζ.plumbedProj p hp ⟨i, w⟩) =
       S.domRestrict (fun y ↦ (c.fibreTree b₀).smoothingIncl _ ⟨_, hN⟩ hy ⟨v, y⟩) ∘
         S.restrictPreimage ψ := by
     funext w
     rw [Function.comp_apply, Set.domRestrict_apply, Set.domRestrict_apply,
       Set.restrictPreimage_coe, plumbedProj_def, hψφ]
-  rw [hS, hfac]
+  rw [ζ.preimage_sigmaMk_plumbedDomain_diff_remainingNodes_eq p i, hfac]
   exact (hN.isOpenEmbedding_domRestrict_smoothingIncl_mk (ζ.reglueVector_ne_zero _ _ _)
     v).comp (ψ.toHomeomorph.isOpenEmbedding.restrictPreimage _)
 
