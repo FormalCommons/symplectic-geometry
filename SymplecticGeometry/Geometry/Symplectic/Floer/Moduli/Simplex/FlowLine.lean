@@ -69,6 +69,10 @@ these drops add up to `1` in every coordinate.
   large, the lines through all points of the simplex near `ℓ 0` are at time `s` in a given
   neighbourhood of the end (respectively start) vertex of `ℓ`, though their own vertices may
   differ from those of `ℓ`.
+* `Floer.SimplexFlowLine.tendsto_apply_of_tendsto_atTop`,
+  `Floer.SimplexFlowLine.tendsto_apply_of_tendsto_atBot`: flow lines whose points at time `0`
+  converge to those of `ℓ`, and which keep its end (respectively start) vertex, tend to that vertex
+  as the time tends to `∞` (respectively `-∞`), jointly in the line and the time.
 * `Floer.SimplexFlowLine.existsUnique_vadd_eq`: two non-constant flow lines with the same end
   vertices and the same ratios differ by exactly one translation.
 * `Floer.SimplexFlowLine.exists_startVertex_eq_endVertex_eq_ratio_eq`: for `b < a`, any ratios in

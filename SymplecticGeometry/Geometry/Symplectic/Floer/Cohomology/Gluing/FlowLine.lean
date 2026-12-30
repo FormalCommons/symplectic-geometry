@@ -64,6 +64,21 @@ neck then hold for every `c` (`Floer.SimplexFlowLine.tendsto_moveOffGlue_neck`,
 multiplied by `exp (π² R)` in `tan (π x / 2)` at time `-R`, so the neck statements would need a
 bound on `c` in terms of `exp (-π² R)`.
 
+These statements also hold jointly in `c` and the neck length, as `c → 0` within the nonnegative
+vectors. They follow from the statements on the glued lines of families of pairs of flow lines
+whose points at time `0` converge and which keep their common vertex
+(`Floer.SimplexFlowLine.tendsto_glue_neck_of_tendsto`,
+`Floer.SimplexFlowLine.tendsto_glue_sub_of_tendsto`,
+`Floer.SimplexFlowLine.tendsto_glue_add_of_tendsto`): the two moved lines tend to `ℓ₁` and `ℓ₂`
+at time `0` and keep the common vertex for `c` small
+(`Floer.SimplexFlowLine.tendsto_moveOff_ite_apply_zero`,
+`Floer.SimplexFlowLine.eventually_endVertex_moveOff_ite`,
+`Floer.SimplexFlowLine.eventually_startVertex_moveOff_ite`). On the neck the moved glued line
+tends to the common vertex (`Floer.SimplexFlowLine.tendsto_moveOffGlue_neck_nhdsWithin`), and
+translated by `-R` and by `R` it tends to `ℓ₁` and to `ℓ₂` uniformly on compact sets of times
+(`Floer.SimplexFlowLine.tendstoUniformlyOn_moveOffGlue_sub`,
+`Floer.SimplexFlowLine.tendstoUniformlyOn_moveOffGlue_add`).
+
 ## Main definitions
 
 * `Floer.SimplexFlowLine.glue ℓ₁ ℓ₂ R`: the line glued from `ℓ₁` and `ℓ₂` with neck length `R`.
@@ -78,6 +93,13 @@ bound on `c` in terms of `exp (-π² R)`.
   structure along the glued line is that of the common vertex.
 * `Floer.SimplexFlowLine.eventually_J_moveOffGlue_eq_vertexJ`: the same for the glued line moved
   off its face.
+* `Floer.SimplexFlowLine.tendsto_moveOffGlue_neck_nhdsWithin`,
+  `Floer.SimplexFlowLine.eventually_J_moveOffGlue_eq_vertexJ_nhdsWithin`: the same jointly in `c`
+  and the neck, as `c → 0`.
+* `Floer.SimplexFlowLine.tendstoUniformlyOn_moveOffGlue_sub`,
+  `Floer.SimplexFlowLine.tendstoUniformlyOn_moveOffGlue_add`: translated by `-R` and by `R`, the
+  moved glued line tends to `ℓ₁` and to `ℓ₂`, uniformly on compact sets of times, as `c → 0` and
+  `R → ∞`.
 
 ## References
 
@@ -160,7 +182,8 @@ theorem glue_apply_of_le {R : ℝ} (h : gluePoint ℓ₁ ℓ₂ R ∈ orderPolyt
 
 The statements on the glued line hold jointly for families of pairs of flow lines `ℓ₁' i`,
 `ℓ₂' i` whose points at time `0` tend to those of `ℓ₁` and `ℓ₂`, and which eventually keep their
-end and start vertex. The statements for `ℓ₁` and `ℓ₂` above are the constant families. -/
+end and start vertex. For the constant families they give `eventually_gluePoint_mem_orderPolytope`,
+`tendsto_glue_sub`, `tendsto_glue_add` and `tendsto_glue_neck` below. -/
 
 section Family
 
