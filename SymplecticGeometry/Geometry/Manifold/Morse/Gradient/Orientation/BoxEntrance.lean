@@ -131,6 +131,7 @@ theorem unstableTangentEquivUnstable_def {ρ : ℝ} (hρ : 0 < ρ)
 /-- `NegGradientBoxChart.unstableTangentEquivUnstable` sends a vector `v` of the unstable tangent
 space at `c` to the `B.unstable` component of `B.addLEquiv.symm` applied to the differential of
 `B.q` at `c` on `v`. -/
+@[simp]
 theorem unstableTangentEquivUnstable_apply {ρ : ℝ} (hρ : 0 < ρ)
     (hS : ∀ w ∈ closedBall (0 : E) ρ,
       (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range B.P))
