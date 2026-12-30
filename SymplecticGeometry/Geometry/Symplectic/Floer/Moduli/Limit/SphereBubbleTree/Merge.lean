@@ -231,9 +231,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     T u hTu ↦ ?_⟩
   choose SA fA hA using fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
   choose SB fB hB using fun z : L.atInfty.bubblingZ ↦ hTu.exists_atInfty z.val z.property
-  obtain ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -,
-      -, -, ψ, hψ, R, U, ιT, ιS, hH, -, P, eP, cP, εP, ιP, hP, Rn, en, cn, εn, hleaf, hRn, hroot,
-      hatt, hstab, ⟨ι, hι, hιr, hcov⟩, hsame, hreg⟩ :=
+  obtain ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, ⟨C⟩⟩ :=
     H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA
       (fun z ↦ (hA z).isBalanced) (fun z ↦ (hA z).isAttached) fA
       (fun z ↦ (hA z).isFullSubtreeEmbedding) (fun z ↦ (hA z).parent_root)
@@ -241,6 +239,18 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       (fun z ↦ (hB z).isFullSubtreeEmbedding) (fun z ↦ (hB z).parent_root)
       (fun z ↦ (hB z).w_root) hTu.w_of_parent_eq_some_root hy
       fun k ↦ (hV k).toIsStableAttached
+  -- Smoothness and pseudoholomorphy hold for constant maps, so they pass to the new tree.
+  have hQ := C.forall_sphere (Q := fun w ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧ IsPseudoholomorphic
+      OnePoint.almostComplexStructure (σ.J L.b₀) w)
+    (fun m ↦ ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩)
+    (fun c ↦ ⟨hTu.contMDiff c, hTu.isPseudoholomorphic c⟩)
+    fun k j ↦ ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩
+  -- Name the fields of `C`; unlike `obtain`, `cases` keeps `hQ`, which is stated through `C`.
+  cases C
+  rename_i φ hφ s t hst hinf l q _ nt mt _ _ _ ψ hψ R U ιT ιS hH _ P eP cP εP ιP hP Rn en cn εn
+    hleaf hRn hroot hatt hstab hι hιr hcov hsame
+  -- The embeddings of the children's trees into the tree with the children placed.
+  let ι (k : {k // k ∈ s ∨ k ∈ t}) := R.spliceAllNeckTreesEmbedding (ιT ∘ nt) hleaf S ιS k
   set W := replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
     (fun a : t ↦ V a) with hW
   -- The root sphere of the tree with the children placed is `L.w₀`.
@@ -249,12 +259,6 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   -- The non-constant spheres, with the children of `s ∪ t`.
   have hsameF := hsame.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
     (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_union V hst)))
-  -- Smoothness and pseudoholomorphy hold for constant maps, so they pass to the new tree.
-  have hQ := hreg (fun w ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧ IsPseudoholomorphic
-      OnePoint.almostComplexStructure (σ.J L.b₀) w)
-    (fun m ↦ ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩)
-    (fun c ↦ ⟨hTu.contMDiff c, hTu.isPseudoholomorphic c⟩)
-    fun k j ↦ ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩
   have hinf' (k : κ) (hk : k ∉ s ∪ t) : Tendsto (fun ν ↦ y k ((φ ∘ ψ) ν)) atTop (𝓝 ∞) :=
     (hinf k (Finset.notMem_union.1 hk).1 (Finset.notMem_union.1 hk).2).comp hψ.tendsto_atTop
   -- The children of `s ∪ t`, as they index the embeddings above.
@@ -345,8 +349,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     choose ι' hfι hι' using fun k : {k // k ∈ s ∨ k ∈ t} ↦
       exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
     -- The root is kept unless its sphere `L.w₀` is constant.
-    have hr : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root ∈ range f ∨
-        ∀ z z', L.w₀ z = L.w₀ z' :=
+    have hr : _ ∈ range f ∨ ∀ z z', L.w₀ z = L.w₀ z' :=
       or_iff_not_imp_left.2 fun h ↦ by_contra fun hc ↦ h (hrange' fun h' ↦ (hc (hW0 ▸ h')).elim)
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hQ (f X)).1,
       fun X ↦ (hQ (f X)).2, hatt', .inl hstab'.two_le_natCard, fun k ↦ ι' (mem k),
@@ -356,9 +359,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       exact hroot'.imp (fun h ↦ by rw [h, hW0]) fun h ↦ ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
   · -- The tree has a single level, with a constant sphere.
     push Not at hne
-    obtain ⟨hone, hconst⟩ := hne
     exact ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', _, _, .inl hW0, fun X ↦ (hQ X).1,
-      fun X ↦ (hQ X).2, hatt, .inr ⟨hone, hW0, hconst⟩, fun k ↦ ι (mem k), fun k ↦ hι (mem k),
+      fun X ↦ (hQ X).2, hatt, .inr ⟨hne.1, hW0, hne.2⟩, fun k ↦ ι (mem k), fun k ↦ hι (mem k),
       hsameF, SA, fA, hA, SB, fB, hB, Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ, ψ, hφ, hψ, rfl,
       key (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)) id injective_id
         (fun X _ ↦ ⟨X, rfl⟩) (.inl ⟨_, rfl⟩) (fun k ↦ ι (mem k)) fun _ _ ↦ rfl⟩

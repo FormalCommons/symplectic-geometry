@@ -111,7 +111,7 @@ theorem regLocusBoundaryInclusion_act (I : Finset A) (g : (α : I) → Γ α)
     letI := 𝒜.regLocusChartedSpace I
     𝒜.regLocusBoundaryInclusion I
         (Homeomorph.restrictModelWithCornersBoundary
-          (ImplicitAtlas.restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I g)
+          (𝒜.regLocusAct I g)
           (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
           (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) rfl x) =
       ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I g
