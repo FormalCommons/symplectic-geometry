@@ -199,13 +199,21 @@ local macro:max "𝔣'" : term =>
 local macro:max "𝔍" : term => `(𝔦 (𝔡 $(Lean.mkIdent `s) $(Lean.mkIdent `I)) 𝔇)
 /-- The inclusion `Y_J^s° → Y_J^s` of the manifold interior of the closed stratum. -/
 local macro:max "𝔧" : term =>
-  `(𝔦 (𝔡 $(Lean.mkIdent `s) $(Lean.mkIdent `J)) (($(Lean.mkIdent `σ)).regStratumIic $(Lean.mkIdent `J) $(Lean.mkIdent `s)))
+  `(𝔦 (𝔡 $(Lean.mkIdent `s) $(Lean.mkIdent `J))
+    (($(Lean.mkIdent `σ)).regStratumIic $(Lean.mkIdent `J) $(Lean.mkIdent `s)))
 /-- The inclusion `Y_J^s° → ∂Y_J^t`. -/
 local macro:max "𝔧'" : term => `((ContinuousMap.inclusion 𝔰).comp 𝔧)
 /-- Two models with corners without boundary have the same interior, the whole space. -/
 local macro:max "𝔲" : term =>
   `((ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm))
 
+/-- The footprint map `ψ° : D° → Y_I^s°` on the manifold interiors, given `hψ`. -/
+local macro:max "𝔣ᵒ" : term => `(($(Lean.mkIdent `hψ)).restrictModelWithCornersInterior
+  (𝓗 (𝔡 $(Lean.mkIdent `s) $(Lean.mkIdent `I))) (𝓗 (𝔡 $(Lean.mkIdent `s) $(Lean.mkIdent `I))) rfl)
+/-- The inclusion `Y_I^s° → Y_I^s` of the manifold interior of the closed stratum. -/
+local macro:max "𝔎" : term =>
+  `(𝔦 (𝔡 $(Lean.mkIdent `s) $(Lean.mkIdent `I))
+    (($(Lean.mkIdent `σ)).regStratumIic $(Lean.mkIdent `I) $(Lean.mkIdent `s)))
 /-- Proves `finrank ℝ ℝ^m = finrank ℝ ℝ^n` for two of the dimensions above, using `hdim`. -/
 local macro "finrank_tac" : tactic =>
   `(tactic| (simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega))
@@ -268,11 +276,11 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   let := (𝔐 I t).boundary.chartedSpace
   -- read the common target `ψ^* o_(Y_I^s)` as the orientation sheaf of the slice `D`, and pass to
   -- its manifold interior `D°`, the part of `D` off `∂Y_J^s`
+  have hψ := 𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)
   rw [← Iso.cancel_iso_hom_right _ _ ((𝔓 (ofHom 𝔣)).mapIso
       (eqToIso ((𝔐 I s).orientationSheaf_def k)) ≪≫
-    (orientationSheafPullbackIsoOfIsLocalHomeomorph k (𝓗 (𝔡 s I)) (𝓗 (𝔡 s I)) 𝔣
-      (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
-        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))),
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k (𝓗 (𝔡 s I)) (𝓗 (𝔡 s I)) 𝔣 hψ)),
     Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
   refine orientationSheaf_hom_ext_of_pullback_map k _ _ (ofHom 𝔍) (fun y hy ↦ ⟨⟨y, hy⟩, rfl⟩) ?_
   -- on the left, the slice comparison of `D` ends with the inverse of the comparison along `ψ`
@@ -287,23 +295,18 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (𝓗 (𝔡 s I)) (ContinuousMap.subtypeVal _) hj).hom]
   -- on the right, the comparison along `ψ ∘ j` factors through the interior of `Y_I^s`
   simp only [Functor.map_comp, Category.assoc]
-  have hψ := 𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
-    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)
   rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k _ _ 𝓔 (𝔡 s I)
-    𝓔 (𝔡 s I) (ContinuousMap.subtypeVal _) _ (hψ.restrictModelWithCornersInterior (𝓗 (𝔡 s I))
-      (𝓗 (𝔡 s I)) rfl)
-    (𝔦 (𝔡 s I) (σ.regStratumIic I s)) hj hψ (hψ.isLocalHomeomorph_restrictModelWithCornersInterior
+    𝓔 (𝔡 s I) (ContinuousMap.subtypeVal _) _ 𝔣ᵒ
+    𝔎 hj hψ (hψ.isLocalHomeomorph_restrictModelWithCornersInterior
       (𝓗 (𝔡 s I)) (𝓗 (𝔡 s I)) rfl) ((𝓗 (𝔡 s I)).isOpenEmbedding_subtypeVal_interior
         (σ.regStratumIic I s)).isLocalHomeomorph (fun _ ↦ rfl)]
   -- move the identification of inverse images along `ψ ∘ j = χ ∘ ψ°` before the restriction map
   have hnat := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) (f := ofHom 𝔍) (g := ofHom 𝔣)
-    (f' := ofHom (hψ.restrictModelWithCornersInterior (𝓗 (𝔡 s I)) (𝓗 (𝔡 s I)) rfl))
-    (g' := ofHom (𝔦 (𝔡 s I) (σ.regStratumIic I s))) (by ext; rfl)).hom.naturality
+    (f' := ofHom 𝔣ᵒ) (g' := ofHom 𝔎) (by ext; rfl)).hom.naturality
   simp only [Functor.comp_map] at hnat
   rw [reassoc_of% hnat, reassoc_of% hnat, reassoc_of% hnat]
   -- on the interior of `Y_I^s`, the restriction map is the comparison along `Y_I^s° → ∂Y_I^t`
-  have hres := congrArg (𝔓 (ofHom (hψ.restrictModelWithCornersInterior (𝓗 (𝔡 s I))
-      (𝓗 (𝔡 s I)) rfl))).map
+  have hres := congrArg (𝔓 (ofHom 𝔣ᵒ)).map
     (pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
       k (𝓗 (𝔡' t I)) (𝔐 I s) 𝔰 (isOpen_regStratumIic_diff_regStratumIio hst hdim) (by finrank_tac))
   simp only [Functor.map_comp, Category.assoc] at hres
@@ -319,8 +322,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   have hφJ : IsLocalHomeomorph φJ :=
     IsLocalHomeomorph.of_comp (g := (ContinuousMap.subtypeVal _).restrictPreimage _) hj
       (hfJ.restrictPreimage _) φJ.continuous
-  have hgφJ : ((ContinuousMap.subtypeVal _).restrictPreimage _).comp φJ = 𝔍 := by
-    ext; rfl
+  have hgφJ : ((ContinuousMap.subtypeVal _).restrictPreimage _).comp φJ = 𝔍 := by ext; rfl
   rw [pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
     (σ.isNormalCoordinate_regStratumSlice h s) k hfJ hνJ _ hφJ hj hgφJ rfl]
   -- move the restriction map of `Y_J^s` on the left past the twist and the identifications of
@@ -367,16 +369,12 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   let : ChartedSpace (𝔼 (𝔡' t J)) ((𝓗 (𝔡 s J)).interior (σ.regStratumIic J s)) :=
     (𝔐 J s).interiorChartedSpace (by finrank_tac)
   let : ChartedSpace (𝔼 (𝔡' t I)) ((𝓗 (𝔡 s I)).interior 𝔇) := ChartedSpace.ofFinrankEq (𝕜 := ℝ) _
-      (by finrank_tac :
-      Module.finrank ℝ (𝔼 (𝔡 s I)) =
-        Module.finrank ℝ (𝔼 (𝔡' t I)))
+    (by finrank_tac : Module.finrank ℝ (𝔼 (𝔡 s I)) = Module.finrank ℝ (𝔼 (𝔡' t I)))
   have hf' : IsLocalHomeomorph 𝔧' := (isOpenEmbedding_inclusion_comp_subtypeVal (𝔐 J s) 𝔰
       (isOpen_regStratumIic_diff_regStratumIio hst hdim)).isLocalHomeomorph
   have hν' := (σ.isNormalCoordinate_regStratumIioSlice h t).comp_of_finrank_eq
     (I₀ := 𝓔 (𝔡' t J)) hf' rfl
-  let φ' : C((𝓗 (𝔡 s I)).interior 𝔇, 𝔧' ⁻¹' 𝔇') :=
-    ⟨fun y ↦ ⟨⟨y.val.val, Set.ext_iff.1 (σ.isNormalCoordinate_regStratumSlice h s).interior_eq
-      y.val |>.1 y.property⟩, y.val.property⟩, by fun_prop⟩
+  let φ' : C((𝓗 (𝔡 s I)).interior 𝔇, 𝔧' ⁻¹' 𝔇') := φJ
   -- `φ'` is `φJ`, with the preimage of `D'` in `Y_J^s°` for that of `D`: the two sets agree by
   -- unfolding
   have hφ' : IsLocalHomeomorph φ' := hφJ
@@ -409,8 +407,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   rw [(Iso.eq_comp_inv _).2 hslice]
   -- the twist by the identity of `E_(J∖I)` is the identity
   have hbc : ((LinearEquiv.refl ℤ (orientationModule ((α : (J \ I : Finset A)) → E α))).baseChange
-      ℤ k _ _).symm.toLinearMap = LinearMap.id := by
-    ext x; simp
+      ℤ k _ _).symm.toLinearMap = LinearMap.id := by ext x; simp
   simp only [LinearEquiv.orientationModuleEquiv_refl, hbc, ModuleCat.ofHom_id,
     MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp]
   -- on the left, merge the twist moved past `φJ` with the one moved past `φ'` and `φC`
@@ -429,7 +426,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   rw [orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _ 𝔲]
   -- on the left, move the equality of the two orientation sheaves of `Y_J^s°` forward, past the
   -- identifications of iterated pullbacks
-  have hn₄ := fun {X₁ Y₁ Z₁ : TopCat.{u}} {f₁ : X₁ ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁} {h₁ : X₁ ⟶ Z₁}
+  have hn₄ := fun {X₁ Y₁ Z₁ : TopCat.{u}} {f₁ : X₁ ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁} {h₁}
       (e : f₁ ≫ g₁ = h₁) {F₁ F₂} (φ : F₁ ⟶ F₂) ↦
     (sheafCompose (Opens.grothendieckTopology X₁) (𝕆 I J)).congr_map
       (Sheaf.pullbackCompIsoOfEq_inv_naturality (A := ModuleCat.{u} k) e φ)
@@ -469,9 +466,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   -- around that square, the comparisons along `ψ°` and `Y_I^s° → ∂Y_I^t` are those along `ι ∘ j`
   -- and `ψ'`, whose inverses precede them and cancel
   rw [← reassoc_of% (orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k (𝓗 (𝔡' t I)) (𝓗 (𝔡' t I))
-    _ _ _ 𝔣' (hψ.restrictModelWithCornersInterior (𝓗 (𝔡 s I)) (𝓗 (𝔡 s I)) rfl)
-    ((ContinuousMap.inclusion 𝔰).comp
-      (𝔦 (𝔡 s I) (σ.regStratumIic I s))) hg' (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+    _ _ _ 𝔣' 𝔣ᵒ ((ContinuousMap.inclusion 𝔰).comp
+      𝔎) hg' (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
       (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)) _ _ (fun x ↦ DFunLike.congr_fun
       (σ.regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice h hst) x.val))]
   rw [Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc]
