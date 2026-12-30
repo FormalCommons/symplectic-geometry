@@ -13,6 +13,7 @@ public import Mathlib.Topology.Category.TopCat.Basic
 public import TauCeti.RepresentationTheory.Pi.External
 import TauCeti.Topology.ImplicitAtlas.LocalHomeomorph
 import TauCeti.Topology.IsLocalHomeomorph.Basic
+import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
 /-!
 # The Kuranishi maps of an implicit atlas are normal coordinates of the slices `Z_IJ`
@@ -148,8 +149,7 @@ theorem regLocusSlice_eq_empty_of_neg {I J : Finset A} (h : I ⊆ J)
 /-- When `d + dim E_I < 0`, the slice over `X_I^reg` is empty (`regLocusSlice_eq_empty_of_neg`). -/
 theorem isEmpty_regLocusSlice_of_neg {I J : Finset A} (hIJ : I ⊆ J)
     (hI : d + Module.finrank ℝ ((α : I) → E α) < 0) : IsEmpty (𝒜.regLocusSlice hIJ) := by
-  rw [Module.finrank_pi_fintype, Nat.cast_sum,
-    Finset.sum_coe_sort I fun α ↦ (Module.finrank ℝ (E α) : ℤ)] at hI
+  rw [Module.natCast_finrank_pi_finset] at hI
   exact isEmpty_coe_sort.mpr (𝒜.regLocusSlice_eq_empty_of_neg hIJ hI)
 
 /-- For `I ⊆ J ⊆ K`, the slice of `X_K^reg` over `X_I^reg` lies in the slice over `X_J^reg`: a

@@ -8,7 +8,14 @@ module
 public import Mathlib.Topology.Category.TopCat.Basic
 
 /-!
-# Sections of a homeomorphism onto a subspace
+# Homeomorphisms as isomorphisms of `TopCat`
+
+Mathlib's `TopCat.isoOfHomeo` turns a homeomorphism into an isomorphism of `TopCat`. For
+homeomorphisms `f : X ≃ₜ Y` and `g : Y ≃ₜ Z`, the morphism of the isomorphism of `f.trans g` is
+the composite of those of `f` and `g` (`TopCat.isoOfHomeo_hom_comp_isoOfHomeo_hom`); this is the
+equation along which pushforwards of sheaves along the three are compared.
+
+## Sections of a homeomorphism onto a subspace
 
 Let `S` be a subset of a space `M`, `e : S ≃ₜ B` a homeomorphism and `ι : B → M` a continuous map
 with `ι (e y) = y` for every `y : S`. Then `ι` is the inverse of `e` followed by the inclusion of
@@ -29,6 +36,16 @@ universe u
 open CategoryTheory
 
 namespace TopCat
+
+/-- For homeomorphisms `f : X ≃ₜ Y` and `g : Y ≃ₜ Z`, the morphism of `TopCat.isoOfHomeo f`
+followed by that of `TopCat.isoOfHomeo g` is the morphism of `TopCat.isoOfHomeo (f.trans g)`. -/
+@[reassoc]
+theorem isoOfHomeo_hom_comp_isoOfHomeo_hom {X Y Z : Type u} [TopologicalSpace X]
+    [TopologicalSpace Y] [TopologicalSpace Z] (f : X ≃ₜ Y) (g : Y ≃ₜ Z) :
+    (isoOfHomeo (X := of X) (Y := of Y) f).hom ≫ (isoOfHomeo (X := of Y) (Y := of Z) g).hom =
+      (isoOfHomeo (X := of X) (Y := of Z) (f.trans g)).hom := by
+  ext x
+  simp
 
 variable {M B : Type u} [TopologicalSpace M] [TopologicalSpace B] {S : Set M}
 
