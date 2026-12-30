@@ -679,6 +679,10 @@ theorem
       (orientationSheafStalkIsoOfHomeomorph k I I' φ (φ.symm y)).hom ≫
         eqToHom (congrArg (orientationSheaf k N I').presheaf.stalk (φ.apply_symm_apply y)) := by
   rw [← pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom]
+  -- `exact`: this statement pulls back along `TopCat.ofHom φ.symm.toContinuousMap` and reads the
+  -- stalk at `φ.symm y`, as `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ.symm` does,
+  -- while the lemma applied pulls back along `(TopCat.isoOfHomeo φ).inv` and reads the stalk at
+  -- `(TopCat.isoOfHomeo φ).inv y`; the two agree only by unfolding `TopCat.isoOfHomeo`
   exact stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph
     k I I' φ y
 

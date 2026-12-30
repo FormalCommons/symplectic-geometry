@@ -377,7 +377,7 @@ theorem orientationSheafStalkIsoOfHomeomorph_hom (h : IsManifoldBoundaryPair Y B
         eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y) ↦
           G.presheaf.stalk (φ x)) (h.orientationSheaf_def k).symm) := by
   rw [orientationSheafStalkIsoOfHomeomorph_def, orientationSheafPushforwardIsoOfHomeomorph_def,
-    orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
+    orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def, TopCat.Sheaf.stalkIsoOfHomeomorph_def]
   -- `exact`: the stalk isomorphisms take `IsInducing` of `(TopCat.isoOfHomeo φ).hom`, which is
   -- that of `φ` only by unfolding, so `rw` does not find the pattern
   exact TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_trans_eqToIso_hom
@@ -499,7 +499,8 @@ theorem orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
           G.presheaf.stalk (φ y)) (h.orientationSheaf_def k).symm) := by
   rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
     orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
-    SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph_def]
+    SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph_def,
+    TopCat.Sheaf.stalkIsoOfHomeomorph_def]
   let f := (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom
   -- `exact`: the stalk isomorphisms take `IsInducing` of `(TopCat.isoOfHomeo φ).hom`, which is
   -- that of `φ` only by unfolding, so `rw` does not find the pattern

@@ -206,7 +206,9 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   for its action on stalks, and
   `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp` for its
   action on stalks when followed by the pushforward of a morphism `S : G ⟶ F` and an isomorphism
-  `H.hom_* F ≅ G'`, as the stalk map of `S` and `TopCat.Presheaf.stalkIsoOfPushforwardIso`;
+  `H.hom_* F ≅ G'`, as the stalk map of `S` and `TopCat.Presheaf.stalkIsoOfPushforwardIso`, and
+  `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeo`
+  for the same with `TopCat.Sheaf.stalkIsoOfHomeomorph`, for `H = TopCat.isoOfHomeo φ`;
   `TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`
   identifies it with Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
   `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`.
@@ -826,6 +828,28 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_
   rw [stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso H.hom) α S x]
   refine (whisker_eq _ (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans ?_)
   exact (eq_whisker h1 _).trans (h3 _ (by simp))
+
+/-- `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp` for the
+isomorphism `TopCat.isoOfHomeo φ` of a homeomorphism `φ : X ≃ₜ Y`, read through the stalk
+isomorphism `TopCat.Sheaf.stalkIsoOfHomeomorph` of `α` at `(TopCat.isoOfHomeo φ).inv y`: that is
+the stalk map of `S` at that point, followed by `stalkIsoOfHomeomorph` and by the identification of
+the stalks of `G'` at the equal points `φ ((TopCat.isoOfHomeo φ).inv y)` and `y`. -/
+@[reassoc]
+theorem
+stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeo
+    (φ : X ≃ₜ Y) {F G : X.Sheaf A} {G' : Y.Sheaf A}
+    (α : (pushforward A (isoOfHomeo φ).hom).obj F ≅ G') (S : G ⟶ F) (y : Y) :
+    (stalkPullbackIso _ (isoOfHomeo φ).inv G y).hom ≫
+        (Presheaf.stalkFunctor A y).map
+          ((pullbackInvIsoPushforwardHom A (isoOfHomeo φ)).hom.app G ≫
+            (pushforward A (isoOfHomeo φ).hom).map S ≫ α.hom).hom =
+      (Presheaf.stalkFunctor A ((isoOfHomeo φ).inv y)).map S.hom ≫
+        (stalkIsoOfHomeomorph φ α ((isoOfHomeo φ).inv y)).hom ≫
+        eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
+  (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp A
+    (isoOfHomeo φ) α S y).trans (whisker_eq _
+      ((eq_whisker (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α _ (by simp)).symm _).trans
+        ((Category.assoc _ _ _).trans (whisker_eq _ (eqToHom_trans _ _)))))
 
 end Iso
 
