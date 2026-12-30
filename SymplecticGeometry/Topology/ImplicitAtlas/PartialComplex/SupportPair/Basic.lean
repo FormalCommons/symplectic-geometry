@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainM
 public import TauCeti.CategoryTheory.Limits.Shapes.SingleObj
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.HomotopyKSheaf
 import all TauCeti.Topology.ImplicitAtlas.PartialComplex.HomotopyKSheaf
-import TauCeti.SetTheory.Cardinal.Finite
+import SymplecticGeometry.SetTheory.Cardinal.Finite
 
 /-!
 # Maps of the pairs along equivariant families of supports
@@ -148,9 +148,8 @@ def invariantChainsFunctorMapRetractArrow (hΓ : ∀ α, IsUnit (Nat.card (Γ α
           (ComplexShape.embeddingUpIntLE n)) :=
   letI := Fintype.ofFinite ((α : B) → Γ α)
   -- the order of `Γ_B = ∏_(α ∈ B) Γ_α` is a unit, as the orders of the `Γ_α` are
-  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) := by
-    rw [← Nat.card_eq_fintype_card]
-    exact isUnit_natCard_pi_iff.2 fun α ↦ hΓ α
+  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) :=
+    Fintype.isUnit_card_pi_iff.2 fun α ↦ hΓ α
   -- Averaging retracts `lim` onto the evaluation at the point, naturally in the action, so on the
   -- arrow of `τ` it retracts the map of limits onto the map of the underlying complexes. The
   -- invariant chains functor is `lim` followed by `extendFunctor`, whose maps are `extendMap`.
@@ -286,9 +285,8 @@ theorem supportPairInvariantChainsRetract_i_app (n : ℤ) (K : (Compacts (TopCat
           (ComplexShape.embeddingUpIntLE n) ≫
         (supportPairChainsIso ρ Y Z hZ k n).hom.app K) :=
   letI := Fintype.ofFinite ((α : B) → Γ α)
-  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) := by
-    rw [← Nat.card_eq_fintype_card]
-    exact isUnit_natCard_pi_iff.2 fun α ↦ hΓ α
+  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) :=
+    Fintype.isUnit_card_pi_iff.2 fun α ↦ hΓ α
   -- the section of Tau Ceti's retract is that of `SingleObj.limRetract`, extended to `ℤ`
   congrArg (fun x ↦ HomologicalComplex.extendMap x (ComplexShape.embeddingUpIntLE n) ≫
       (supportPairChainsIso ρ Y Z hZ k n).hom.app K)
@@ -364,9 +362,8 @@ theorem supportPairInvariantChainsRetract_r_comp_whiskerRight (n : ℤ) (f : C(Y
           (fun K ↦ compl_subset_compl.1 (hfZ K).subset_preimage) n ≫
         (supportPairInvariantChainsRetract ρ Y' Z' hZ' hΓ n).r := by
   let := Fintype.ofFinite ((α : B) → Γ α)
-  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) := by
-    rw [← Nat.card_eq_fintype_card]
-    exact isUnit_natCard_pi_iff.2 fun α ↦ hΓ α
+  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) :=
+    Fintype.isUnit_card_pi_iff.2 fun α ↦ hΓ α
   ext K : 2
   let e := ComplexShape.embeddingUpIntLE n
   let τ := TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B)
