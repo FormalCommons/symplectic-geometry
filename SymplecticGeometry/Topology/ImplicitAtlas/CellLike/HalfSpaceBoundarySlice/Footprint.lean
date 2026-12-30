@@ -71,9 +71,10 @@ followed by the transport `φ^* 𝔬_N ≅ 𝔬_M` of `orientationSheafPullbackI
 identification `φ^* ψ^* ≅ ψ'^*` of `TopCat.Sheaf.pullbackCompIsoOfEq` followed by the isomorphism
 `ψ'^* 𝔬_P ≅ 𝔬_M`. -/
 theorem orientationSheafPullbackIsoOfFinrankEq_comp_of_eq (k : Type u) [Ring k] {M N P : Type u}
-    [TopologicalSpace M] [TopologicalSpace N] [TopologicalSpace P] [T2Space M] [T2Space P] {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] {H₁ H₂ H' : Type*} [TopologicalSpace H₁] [TopologicalSpace H₂]
-    [TopologicalSpace H'] (I₁ : ModelWithCorners ℝ E H₁) (I₂ : ModelWithCorners ℝ E H₂)
+    [TopologicalSpace M] [TopologicalSpace N] [TopologicalSpace P] [T2Space M] [T2Space N]
+    [T2Space P] {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H₁ H₂ H' : Type*} [TopologicalSpace H₁] [TopologicalSpace H₂] [TopologicalSpace H']
+    (I₁ : ModelWithCorners ℝ E H₁) (I₂ : ModelWithCorners ℝ E H₂)
     (I' : ModelWithCorners ℝ E H') [ChartedSpace H₁ M] [ChartedSpace H₂ N] [ChartedSpace H' P]
     (φ : M ≃ₜ N) (ψ : C(N, P)) (ψ' : C(M, P)) (hψ : IsLocalHomeomorph ψ)
     (hψ' : IsLocalHomeomorph ψ') (hw : ∀ x, ψ (φ x) = ψ' x) :
@@ -271,12 +272,16 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
               hf).toContinuousMap)
             (g := ofHom (ContinuousMap.inclusion
               (σ.isManifoldBoundaryPair_regStratumIic I t).subset))
-            (h := ofHom (ContinuousMap.subtypeVal _))
+            (h := ofHom (ContinuousMap.subtypeVal
+              (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+                ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic I t))))
             (TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal _ fun y ↦ Subtype.ext
               ((σ.isManifoldBoundaryPair_regStratumIic I t).coe_boundaryHomeomorph_apply hf
                 y))).hom.app
             ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k) ≫
-          (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal _))).map
+          (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+              (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+                ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic I t))))).map
             (eqToHom (IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k
               (σ.isManifoldBoundaryPair_regStratumIic I t) hf)) ≫
           (orientationSheafBoundaryIso k (σ.regStratumIic I t) hf
@@ -363,7 +368,23 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
     reassoc_of% hβ, Iso.hom_inv_id, Category.comp_id, Sheaf.pullbackCompIsoOfEq_hom_naturality]
   simp only [← Category.assoc]
   congr 1
-  trace_state
+  -- what is left are two identifications of the pullbacks along equal composites: compose them
+  -- with that of `ψ'^* s_I^*`, `s_I` the inclusion of the manifold boundary of `Y_I^t`, and
+  -- write all as identifications of triple pullbacks
+  rw [← cancel_mono
+    (letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := ofHom (σ.regStratumSliceFootprintBoundary h t hf))
+      (g := ofHom (ContinuousMap.subtypeVal
+        (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+          ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic I t)))) rfl).hom.app
+      (orientationSheaf k (σ.regStratumIic I t)
+        ((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+          ).halfSpaceModelWithCorners hf)))]
+  simp only [Sheaf.pullbackCompIsoOfComm_hom_app, Functor.map_comp, Category.assoc]
+  simp
+  -- TODO: the right side is now one `pullbackCompCompIsoOfEq`; the left side should reduce to the
+  -- same by the `@[simp]` lemmas of `Topology/Sheaves/Pullback/Comp.lean`, but they do not fire
+  -- on it (see the pull request)
   sorry
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
