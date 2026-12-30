@@ -71,10 +71,11 @@ of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict/Basic.lean`):
   `restrictNormalPushforwardIso s I t` (`pushforward_mapIso_restrictNormalIso`), which is built
   from the transports `restrictRegLocusOrientationSheafIso` and
   `restrictRegStratumIicOrientationSheafIso`, the inverse of `normalIso I s` pulled back to
-  `Y_I^t`, the currying `Sheaf.sheafComposeIhomTensorIso`, the base change
+  `Y_I^t`, and `restrictLineNormalIso s I t`, which is the currying
+  `Sheaf.sheafComposeIhomTensorIso`, the base change
   `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t` of the contraction
   `Module.Invertible.leftCancelRightDualEquiv`, and `normalIso I t`
-  (`restrictNormalPushforwardIso_def`);
+  (`restrictNormalPushforwardIso_def`, `restrictLineNormalIso_def`);
 * `isHom_restrictNormalIso_hom`: `restrictNormalIso s I t` is `Γ_I`-equivariant, as the field
   `normalIso_isHom` asks of the restricted data. It is enough to check this after the pushforward
   along `restrictRegStratumIicHomeomorph I s t` (`EquivariantStructure.IsHom.of_pushforward`),
@@ -583,6 +584,48 @@ theorem sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv
   rw [H', reassoc_of% hinv, Iso.inv_hom_id_app_assoc]
 
 
+/-- The isomorphism `N_K` of condition 3 of `o` at `K` and `t ≤ s`, through the restricted line:
+from `Hom(L, Hom(L_s, j_t^* o_(X_K^reg)))`, for `L_s = k ⊗ o_s`, `L = k ⊗ (o_t ⊗ o_s^∨)` and the
+inclusion `j_t : Y_K^t → X_K^reg`, to the orientation sheaf of `Y_K^t`. It is the inverse of the
+currying `Sheaf.sheafComposeIhomTensorIso L_s L`, the twist along
+`o.restrictLineBaseChangeIso s t : L_s ⊗ L ≅ k ⊗ o_t`, and `o.normalIso K t`. -/
+noncomputable def restrictLineNormalIso (K : Finset A) (t : Iic s) :
+    letI := 𝒜.regLocusChartedSpace K
+    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).obj
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).obj
+          ((Sheaf.pullback (ModuleCat.{u} k)
+              (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic K t)))).obj
+            (orientationSheaf k (𝒜.regLocus K)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim K))))) ≅
+      (σ.isManifoldBoundaryPair_regStratumIic K t).orientationSheaf k :=
+  letI := 𝒜.regLocusChartedSpace K
+  (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
+    (sheafComposeMapIso _ (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+    o.normalIso K t
+
+theorem restrictLineNormalIso_def (K : Finset A) (t : Iic s) :
+    letI := 𝒜.regLocusChartedSpace K
+    o.restrictLineNormalIso s K t =
+      (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
+        (sheafComposeMapIso _ (G := ihom _) (G' := ihom _)
+          (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+        o.normalIso K t :=
+  (rfl)
+
+/-- The morphism of `restrictLineNormalIso`, with the twist along `restrictLineBaseChangeIso`
+written as the precomposition with its inverse. -/
+theorem restrictLineNormalIso_hom (K : Finset A) (t : Iic s) :
+    letI := 𝒜.regLocusChartedSpace K
+    (o.restrictLineNormalIso s K t).hom =
+      (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
+        (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
+        (o.normalIso K t).hom := by
+  simp only [restrictLineNormalIso_def, Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
+    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv]
+
 variable [Finite S] (I : Finset A) (t : Iic s)
 
 /-- The isomorphism of condition 3 of the restricted orientation data at `I` and `t ≤ s`, pushed
@@ -598,9 +641,10 @@ inclusions of `Y_I^s`, `Y_I^t` in `X_I^reg`. It is the composite of
   `restrictRegLocusOrientationSheafIso` of orientation sheaves, the inverse of `ι^*` of
   `o.normalIso I s`, the twist by `k ⊗ o_s` moved past `ι^*`
   (`TopCat.Sheaf.pullbackSheafComposeIso`) and `ι^* j_s^* ≅ j_t^*`;
-* the currying `Sheaf.sheafComposeIhomTensorIso` of the two twists, and the twist by
-  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`;
-* `o.normalIso I t` and the inverse of the transport `restrictRegStratumIicOrientationSheafIso`. -/
+* `o.restrictLineNormalIso s I t`: the inverse of the currying `Sheaf.sheafComposeIhomTensorIso`
+  of the two twists, the twist by
+  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t` and `o.normalIso I t`;
+* the inverse of the transport `restrictRegStratumIicOrientationSheafIso`. -/
 def restrictNormalPushforwardIso :
     letI := (σ.restrictAtlas s).regLocusChartedSpace I
     (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
@@ -643,10 +687,7 @@ def restrictNormalPushforwardIso :
             (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
             -- Both sides are `x ↦ x.1` on `Y_I^t`.
             rfl).app _)) ≪≫
-    (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
-    (sheafComposeMapIso _ (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
-    o.normalIso I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm
+    o.restrictLineNormalIso s I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm
 
 theorem restrictNormalPushforwardIso_def :
     letI := (σ.restrictAtlas s).regLocusChartedSpace I
@@ -677,11 +718,8 @@ theorem restrictNormalPushforwardIso_def :
                 (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
             -- Both sides are `x ↦ x.1` on `Y_I^t`.
             rfl).app _)) ≪≫
-        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
-        (sheafComposeMapIso _ (G := ihom _) (G' := ihom _)
-          (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
-        o.normalIso I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm :=
+        o.restrictLineNormalIso s I t ≪≫
+          (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm :=
   (rfl)
 
 /-- The morphism of `restrictNormalPushforwardIso`, as the composite of the morphisms of its
@@ -715,14 +753,11 @@ theorem restrictNormalPushforwardIso_hom :
                 (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
                 (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
                 (by ext; rfl)).hom.app _)) ≫
-        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
-        (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
-        (o.normalIso I t).hom ≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).inv :=
-  by
+        (o.restrictLineNormalIso s I t).hom ≫
+          (σ.restrictRegStratumIicOrientationSheafIso k I s t).inv := by
   rw [restrictNormalPushforwardIso_def]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_inv,
-    Category.assoc, Functor.map_comp, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv]
+    Category.assoc, Functor.map_comp]
 
 /-- **Condition 3 of the restricted orientation data.** For `t ≤ s`, the isomorphism of sheaves of
 `k`-modules on the closed stratum `Y'` of `t` of the restricted stratification
@@ -1059,7 +1094,8 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
       (f := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
         (I := I) (Subtype.coe_le_coe.2 htt'.le))))
       (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le),
-    ← Functor.map_comp_assoc, restrictNormalPushforwardIso_hom, restrictNormalPushforwardIso_hom]
+    ← Functor.map_comp_assoc, restrictNormalPushforwardIso_hom, restrictNormalPushforwardIso_hom,
+    restrictLineNormalIso_hom, restrictLineNormalIso_hom]
   simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [o.normalIso_coboundary I (Subtype.coe_lt_coe.2 htt') hdim]
   simp only [Preadditive.comp_zsmul]
@@ -1214,7 +1250,7 @@ theorem isHom_restrictNormalIso_hom :
     (h6.comp (h7.comp (h8.comp h9)))))
   convert key using 1
   rw [Functor.map_comp, ← Functor.mapIso_hom, pushforward_mapIso_restrictNormalIso,
-    restrictNormalPushforwardIso_hom]
+    restrictNormalPushforwardIso_hom, restrictLineNormalIso_hom]
   simp only [Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv, Iso.app_inv, Category.assoc,
     Functor.map_comp, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
