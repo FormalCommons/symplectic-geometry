@@ -320,7 +320,38 @@ theorem restrictNormalIso_footprintMap :
   dsimp only [Functor.comp_obj]
   refine congrArg₂ (· ≫ ·) (congrArg _ ?_) (whisker_eq _ (congrArg _ ?_))
   · -- the moves of `L` past the pullbacks of the closed strata `Y_J^t`, `Y_J^s` and of the slices
-    sorry
+    have k1 := Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app
+      (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))) hfg
+      ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)))).obj
+        (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))
+    rw [← Iso.app_hom (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) hfg)
+      ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)))).obj
+        (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))),
+      ← Functor.mapIso_hom, ← Category.assoc, ← Iso.comp_inv_eq,
+      Functor.mapIso_inv, Iso.app_inv] at k1
+    conv_rhs => rw [reassoc_of% k1.symm, Iso.inv_hom_id_app_assoc]
+    conv_rhs => rw [reassoc_of% (Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app
+      (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+      (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
+      (g := ofHom (ContinuousMap.inclusion
+        (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property))) rfl
+      ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)))).obj
+        (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))))]
+    rw [Functor.map_comp, Category.assoc]
+    erw [(Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+      (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.naturality_assoc]
+    refine whisker_eq _ (whisker_eq _ ?_)
+    simp only [Functor.comp_map, ← Functor.map_comp]
+    refine congrArg _ ?_
+    conv_lhs => rw [← Category.assoc]
+    rw [Iso.comp_inv_eq]
+    simp only [Functor.map_comp, Category.assoc, Iso.app_hom]
+    rw [Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+      Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app,
+      Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+      Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+      Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+      Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app]
   · -- the identifications of iterated pullbacks of the orientation sheaf of `Y_I`
     refine whisker_eq _ (whisker_eq _ ?_)
     rw [Iso.comp_inv_eq]
