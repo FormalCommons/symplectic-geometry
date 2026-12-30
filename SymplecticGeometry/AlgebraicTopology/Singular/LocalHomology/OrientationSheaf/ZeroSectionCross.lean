@@ -81,6 +81,13 @@ dimension, the pullback along the injective map `z` keeps K-sheaves
 (`TopCat.KPresheaf.IsKSheaf.pullback`), and `ihom L` preserves limits and, `L` being finitely
 presented, filtered colimits (`ModuleCat.preservesFilteredColimits_ihom`).
 
+Over a locally compact Hausdorff space `Y`, the isomorphism of K-presheaves is one of K-sheaves
+as soon as both sides are given as K-sheaves: for any K-sheaf on `Y` whose K-presheaf is the local
+homology K-presheaf in degree `a`, and any K-sheaf on `F × Y` whose K-presheaf is the local
+homology K-presheaf in degree `b + a`, the cross product is an isomorphism from the first to the
+pullback of the second, composed with `ihom L`
+(`SymplecticGeometry.orientationLineCrossKSheafIsoOf`).
+
 As an isomorphism of K-sheaves (`SymplecticGeometry.orientationLineCrossKSheafIso`), it gives one
 of sheaves of `k`-modules on `Y` (`SymplecticGeometry.orientationLineCrossSheafIso`), between the
 twist `Hom_k(L, z^* P)` of the sheaf pullback of the sheaf `P` of the local homology K-sheaf of
@@ -100,6 +107,9 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
 * `SymplecticGeometry.orientationLineCrossKPresheafHomOf`: the cross product with the orientation
   line of `F` along a monotone support map `Z`, as a morphism of K-presheaves on the source of
   `Z`.
+* `SymplecticGeometry.orientationLineCrossKSheafIsoOf`: the cross product as an isomorphism
+  from any K-sheaf on `Y` given by local homology to the twisted pullback of any K-sheaf on
+  `F × Y` given by local homology.
 * `SymplecticGeometry.prodOrientationKSheaf`: the local homology K-sheaf of `F × Y` in degree
   `b + a`.
 * `SymplecticGeometry.orientationLineCrossKSheafIso`: the cross product as an isomorphism of
@@ -470,6 +480,54 @@ instance isIso_orientationLineCrossKPresheafHom [T2Space Y] :
   rw [← orientationLineCrossKPresheafHom_comp_eqToHom] at h
   exact (isIso_comp_right_iff _ _).mp h
 
+section KSheaf
+
+variable [T2Space Y] [LocallyCompactSpace Y]
+
+/-- The target of `orientationLineCrossKPresheafHom`, for a K-sheaf `Q` on `F × Y` whose
+K-presheaf is the local homology K-presheaf in degree `dim F + a`, is the K-presheaf of the
+pullback of `Q` along the zero section, composed with the internal hom out of `L = k ⊗ o_F`. -/
+theorem compose_pullback_obj_obj_of_eq_localHomologyKPresheaf
+    (Q : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of (F × Y)))
+    (hQ : Q.obj = localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) :
+    (TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
+          (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) ⋙
+        ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) =
+      ((TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+        ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj
+          Q)).obj := by
+  rw [TopCat.KSheaf.compose_obj_obj, TopCat.KSheaf.pullback_obj_obj, hQ]
+
+/-- **The cross product with the orientation line of `F` along the zero section, as an
+isomorphism of K-sheaves.** Over `Y` locally compact and Hausdorff, take a K-sheaf `P` on `Y`
+whose K-presheaf is `K ↦ Hₐ(Y, Y ∖ K; k)`, and `Q` a K-sheaf on `F × Y` whose K-presheaf is
+`K ↦ H_(dim F + a)(F × Y, F × Y ∖ K; k)`. Then `orientationLineCrossKPresheafHom` is an
+isomorphism from `P` to the pullback of `Q` along the zero section, composed with the internal
+hom out of `L = k ⊗ o_F` (`orientationLineCrossKSheafIsoOf_hom_hom`). -/
+def orientationLineCrossKSheafIsoOf (P : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of Y))
+    (Q : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of (F × Y)))
+    (hP : P.obj = localHomologyKPresheaf (ModuleCat.of k k) Y a)
+    (hQ : Q.obj = localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) :
+    P ≅ (TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+      ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj Q) :=
+  ObjectProperty.isoMk _ (eqToIso hP ≪≫ asIso (orientationLineCrossKPresheafHom k F Y a) ≪≫
+    eqToIso (compose_pullback_obj_obj_of_eq_localHomologyKPresheaf k F Y a Q hQ))
+
+/-- The morphism of K-presheaves underlying `orientationLineCrossKSheafIsoOf` is
+`orientationLineCrossKPresheafHom`, between the identifications of the source and the target with
+the local homology K-presheaves. -/
+theorem orientationLineCrossKSheafIsoOf_hom_hom
+    (P : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of Y))
+    (Q : TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of (F × Y)))
+    (hP : P.obj = localHomologyKPresheaf (ModuleCat.of k k) Y a)
+    (hQ : Q.obj = localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + a)) :
+    (orientationLineCrossKSheafIsoOf k F Y a P Q hP hQ).hom.hom =
+      eqToHom hP ≫ orientationLineCrossKPresheafHom k F Y a ≫
+        eqToHom (compose_pullback_obj_obj_of_eq_localHomologyKPresheaf k F Y a Q hQ) :=
+  (rfl)
+
+end KSheaf
+
 variable {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [T2Space Y] [ChartedSpace E' Y]
 
@@ -494,24 +552,28 @@ variable (E')
 
 /-- `orientationLineCrossKPresheafHom` as an isomorphism of K-sheaves on `Y`: from the
 orientation K-sheaf of `Y` to the pullback along the zero section of the local homology K-sheaf
-of `F × Y` (`prodOrientationKSheaf`), composed with the internal hom out of `L = k ⊗ o_F`. -/
+of `F × Y` (`prodOrientationKSheaf`), composed with the internal hom out of `L = k ⊗ o_F`. It
+is `orientationLineCrossKSheafIsoOf` for these two K-sheaves. -/
 def orientationLineCrossKSheafIso :
     haveI := ChartedSpace.locallyCompactSpace E' Y
     orientationKSheaf (ModuleCat.of k k) Y E' ≅
       (TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
         ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj
           (prodOrientationKSheaf k F Y E')) :=
-  ObjectProperty.isoMk _ (eqToIso (orientationKSheaf_obj (ModuleCat.of k k) Y E') ≪≫
-    -- `(… :)` elaborates `asIso` before unifying with the K-sheaf objects, whose unfolded form
-    -- hides `isIso_orientationLineCrossKPresheafHom` from instance search.
-    (asIso (orientationLineCrossKPresheafHom k F Y (finrank ℝ E')) :))
+  haveI := ChartedSpace.locallyCompactSpace E' Y
+  orientationLineCrossKSheafIsoOf k F Y (finrank ℝ E') _ _
+    (orientationKSheaf_obj (ModuleCat.of k k) Y E') (prodOrientationKSheaf_obj (E' := E') k F Y)
 
 theorem orientationLineCrossKSheafIso_hom_hom :
     haveI := ChartedSpace.locallyCompactSpace E' Y
     (orientationLineCrossKSheafIso k F Y E').hom.hom =
       eqToHom (orientationKSheaf_obj (ModuleCat.of k k) Y E') ≫
-        orientationLineCrossKPresheafHom k F Y (finrank ℝ E') :=
-  (rfl)
+        orientationLineCrossKPresheafHom k F Y (finrank ℝ E') := by
+  have := ChartedSpace.locallyCompactSpace E' Y
+  rw [orientationLineCrossKSheafIso, orientationLineCrossKSheafIsoOf_hom_hom]
+  -- A term: the last `eqToHom` is between K-presheaves that agree only by unfolding the K-sheaf
+  -- objects, so `rw [eqToHom_refl]` does not see that it is an identity.
+  exact congrArg (_ ≫ ·) (Category.comp_id (orientationLineCrossKPresheafHom k F Y (finrank ℝ E')))
 
 /-- **The cross product with the orientation line of `F` along the zero section, as an
 isomorphism of sheaves.** Let `Y` be a Hausdorff space modelled on a finite-dimensional real
