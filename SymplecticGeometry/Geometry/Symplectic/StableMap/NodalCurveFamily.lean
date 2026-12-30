@@ -86,6 +86,8 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
   real dimension two.
 * `SymplecticGeometry.NodalCurveFamily.IsHolomorphicAt.comp`: precomposition with a map of
   Riemann surfaces whose differential is complex linear keeps holomorphy.
+* `SymplecticGeometry.NodalCurveFamily.IsHolomorphicAt.congr_of_eventuallyEq`: holomorphy at a
+  point depends only on the map near that point.
 
 ## References
 
@@ -98,7 +100,7 @@ public section
 noncomputable section
 
 open TauCeti
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff Topology
 
 namespace SymplecticGeometry
 
@@ -442,13 +444,37 @@ theorem comp {g : N' → N} {z' : N'} (hf : F.IsHolomorphicAt f (g z'))
   -- vertical spaces at them are dependent types, which `rw` cannot change.
   rfl
 
+/-- **Holomorphy at a point is local.** A map that agrees near `z` with a map holomorphic at `z`
+is holomorphic at `z`. -/
+theorem congr_of_eventuallyEq {f' : N → Y} (hf : F.IsHolomorphicAt f z) (h : f' =ᶠ[𝓝 z] f) :
+    F.IsHolomorphicAt f' z := by
+  have hD (w : ℂ) : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f' z w =
+      mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z w :=
+    DFunLike.congr_fun h.mfderiv_eq w
+  -- The vertical spaces at `f z` and at `f' z`, the same point, are dependent types, so the
+  -- structures there are compared through a variable base point.
+  have key : ∀ y (_ : f z = y) (a : F.verticalSpace (f z)) (a' : F.verticalSpace y),
+      a.val = a'.val → (F.verticalStructure y a').val = (F.verticalStructure (f z) a).val := by
+    rintro _ rfl a a' ha
+    rw [Subtype.ext ha]
+  have hmem : ∀ y (_ : f z = y) (u : TangentSpace (I.prod 𝓘(ℝ, ℂ)) y),
+      (u : TangentSpace (I.prod 𝓘(ℝ, ℂ)) (f z)) ∈ F.verticalSpace (f z) →
+        u ∈ F.verticalSpace y := by
+    rintro _ rfl u hu
+    exact hu
+  have hv (w : ℂ) :
+      mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f' z w ∈ F.verticalSpace (f' z) :=
+    hmem _ h.eq_of_nhds.symm _ ((hD w).symm ▸ hf.mfderiv_mem_verticalSpace w)
+  refine F.isHolomorphicAt_iff_mfderiv_I_smul.2
+    ⟨hf.mdifferentiableAt.congr_of_eventuallyEq h, hv, fun w ↦ ?_⟩
+  rw [hD]
+  exact (hf.mfderiv_I_smul w).trans (key _ h.eq_of_nhds.symm _ _ (hD w).symm).symm
+
 end IsHolomorphicAt
 
 end Holomorphic
 
 section RelativeForms
-
-open scoped Topology
 
 variable {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
   (I' : ModelWithCorners ℝ E' H') (M : Type*) [TopologicalSpace M] [ChartedSpace H' M]
