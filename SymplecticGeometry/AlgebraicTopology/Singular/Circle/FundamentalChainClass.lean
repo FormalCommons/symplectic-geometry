@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle
 public import TauCeti.AlgebraicTopology.Singular.Circle
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Basic
+import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 
 /-!
 # The homology class of the standard generator of the model circle
@@ -33,11 +35,22 @@ gives the class of such a cycle. The sign agrees with
 `AddCircle.ιHomology₁_circuitSimplex_comp_map_toCircle`, by which the circuit `t ↦ [t]` of
 `AddCircle 1`, which the generator runs along, is carried to minus the generator.
 
+The singular cycle `SymplecticGeometry.orbitCycle` of the orbit of `1` under the action of
+`Circle` on itself also lifts the universe and casts the coefficients; with coefficients
+`ULift ℤ` in universe `0` neither changes anything, which is checked on single simplices with
+Tau Ceti's `TauCeti.singularChains_addMonoidHom_ext`.
+
 ## Main results
 
 * `SymplecticGeometry.PLCell.liftCycles_toCircle_fundamentalSingularChain_circleOrientation`:
   the class in `H₁(Circle; ULift ℤ)` of the fundamental singular chain of the standard generator,
   pushed forward along `AddCircle.toCircle`, is `-(Circle.singularHomologyOneIso _).inv`.
+* `SymplecticGeometry.PLCell.fundamentalChain_circleOrientation`: the fundamental chain of the
+  standard generator is `[0,1] + [1,2] - [0,2]` in `circle.triangulation.K`, with the edges
+  `AbstractSimplicialComplex.RealizationCell.edge`.
+* `SymplecticGeometry.orbitCycle_one`: the singular cycle
+  `orbitCycle (TopCat.of Circle) (ULift ℤ) 1 w` of the orbit of `1` is that pushforward, so its
+  class is the same (`SymplecticGeometry.liftCycles_orbitCycle_one_circleOrientation`).
 
 ## References
 
@@ -58,32 +71,6 @@ namespace SymplecticGeometry.PLCell
 open OrderedTriangulation
 
 /-! ### The edges of the model circle as paths -/
-
-/-- The edge of the triangulated circle with vertex set `s`. -/
-private def circleCell (s : Finset (Fin (1 + 2))) (hs : s.Nonempty ∧ s ⊂ Finset.univ)
-    (hc : s.card = 2) : RealizationCell circle.triangulation.K 1 :=
-  ⟨⟨s, mem_standardSuccSimplexBoundary_iff.mpr hs⟩, hc⟩
-
-/-- The edge `[0,1]` of the triangulated circle. -/
-private def circleCell₀₁ : RealizationCell circle.triangulation.K 1 :=
-  circleCell {0, 1} (by decide) (by decide)
-
-/-- The edge `[1,2]` of the triangulated circle. -/
-private def circleCell₁₂ : RealizationCell circle.triangulation.K 1 :=
-  circleCell {1, 2} (by decide) (by decide)
-
-/-- The edge `[0,2]` of the triangulated circle. -/
-private def circleCell₀₂ : RealizationCell circle.triangulation.K 1 :=
-  circleCell {0, 2} (by decide) (by decide)
-
-private theorem circleCell₀₁_val_val : circleCell₀₁.val.val = ({0, 1} : Finset (Fin (1 + 2))) :=
-  (rfl)
-
-private theorem circleCell₁₂_val_val : circleCell₁₂.val.val = ({1, 2} : Finset (Fin (1 + 2))) :=
-  (rfl)
-
-private theorem circleCell₀₂_val_val : circleCell₀₂.val.val = ({0, 2} : Finset (Fin (1 + 2))) :=
-  (rfl)
 
 /-- The edge `{a, b}` with `a < b`, read in the circle and carried to `Circle`, is the path
 `Circle.exp ∘ θ`, if its point with weights `w` is the point of the edge from the vertex
@@ -114,10 +101,12 @@ private def liftPath₁₂ : C(I, ℝ) := ⟨fun t ↦ 2 * π * ((1 + t) / 3), b
 /-- The lift to `ℝ` of the path along the edge `[0,2]`, carried to `Circle`. -/
 private def liftPath₀₂ : C(I, ℝ) := ⟨fun t ↦ 2 * π * (-t / 3), by fun_prop⟩
 
-private theorem toCircle_addCircleHomeomorph_affineSimplexMap₀₁ (w : StdSimplex ℝ (Fin 2)) :
-    AddCircle.toCircle (addCircleHomeomorph (circleCell₀₁.affineSimplexMap w)) =
+private theorem toCircle_addCircleHomeomorph_affineSimplexMap₀₁
+    {c : RealizationCell circle.triangulation.K 1}
+    (hc : c.val.val = ({0, 1} : Finset (Fin (1 + 2)))) (w : StdSimplex ℝ (Fin 2)) :
+    AddCircle.toCircle (addCircleHomeomorph (c.affineSimplexMap w)) =
       Circle.exp (liftPath₀₁ (StdSimplex.homeomorphI w)) :=
-  toCircle_addCircleHomeomorph_affineSimplexMap circleCell₀₁_val_val (by decide) 0 (fun t ↦ t)
+  toCircle_addCircleHomeomorph_affineSimplexMap hc (by decide) 0 (fun t ↦ t)
     (fun t ↦ t.property) (fun w ↦ by
       have hv : addCircleVertex 0 = 0 := Fin.ext (by have := natCast_val_addCircleVertex 0; omega)
       have hw : w.weights 0 = 1 - w.weights 1 := eq_sub_of_add_eq (by simp)
@@ -126,10 +115,12 @@ private theorem toCircle_addCircleHomeomorph_affineSimplexMap₀₁ (w : StdSimp
       fin_cases j <;> simp [StdSimplex.homeomorphI_apply_coe, hw])
     liftPath₀₁ (fun t ↦ by simp [liftPath₀₁]) w
 
-private theorem toCircle_addCircleHomeomorph_affineSimplexMap₁₂ (w : StdSimplex ℝ (Fin 2)) :
-    AddCircle.toCircle (addCircleHomeomorph (circleCell₁₂.affineSimplexMap w)) =
+private theorem toCircle_addCircleHomeomorph_affineSimplexMap₁₂
+    {c : RealizationCell circle.triangulation.K 1}
+    (hc : c.val.val = ({1, 2} : Finset (Fin (1 + 2)))) (w : StdSimplex ℝ (Fin 2)) :
+    AddCircle.toCircle (addCircleHomeomorph (c.affineSimplexMap w)) =
       Circle.exp (liftPath₁₂ (StdSimplex.homeomorphI w)) :=
-  toCircle_addCircleHomeomorph_affineSimplexMap circleCell₁₂_val_val (by decide) 1 (fun t ↦ t)
+  toCircle_addCircleHomeomorph_affineSimplexMap hc (by decide) 1 (fun t ↦ t)
     (fun t ↦ t.property) (fun w ↦ by
       have hv : addCircleVertex 1 = 1 := Fin.ext (by have := natCast_val_addCircleVertex 1; omega)
       have hw : w.weights 0 = 1 - w.weights 1 := eq_sub_of_add_eq (by simp)
@@ -138,10 +129,12 @@ private theorem toCircle_addCircleHomeomorph_affineSimplexMap₁₂ (w : StdSimp
       fin_cases j <;> simp [StdSimplex.homeomorphI_apply_coe, hw])
     liftPath₁₂ (fun t ↦ by simp [liftPath₁₂]) w
 
-private theorem toCircle_addCircleHomeomorph_affineSimplexMap₀₂ (w : StdSimplex ℝ (Fin 2)) :
-    AddCircle.toCircle (addCircleHomeomorph (circleCell₀₂.affineSimplexMap w)) =
+private theorem toCircle_addCircleHomeomorph_affineSimplexMap₀₂
+    {c : RealizationCell circle.triangulation.K 1}
+    (hc : c.val.val = ({0, 2} : Finset (Fin (1 + 2)))) (w : StdSimplex ℝ (Fin 2)) :
+    AddCircle.toCircle (addCircleHomeomorph (c.affineSimplexMap w)) =
       Circle.exp (liftPath₀₂ (StdSimplex.homeomorphI w)) :=
-  toCircle_addCircleHomeomorph_affineSimplexMap circleCell₀₂_val_val (by decide) (-1)
+  toCircle_addCircleHomeomorph_affineSimplexMap hc (by decide) (-1)
     (fun t ↦ 1 - t) (fun t ↦ (unitInterval.symm t).property) (fun w ↦ by
       have hv : addCircleVertex (-1) = 2 :=
         Fin.ext (by have := natCast_val_addCircleVertex (-1); omega)
@@ -188,17 +181,21 @@ private theorem singularChains_map_ιChainComplex (c : RealizationCell circle.tr
   exact congr(($key).hom a)
 
 /-- The fundamental chain of the standard generator is `[0,1] + [1,2] - [0,2]`, read in the
-triangulating complex. -/
-private theorem fundamentalChain_circleOrientation :
+triangulating complex `circle.triangulation.K`. -/
+theorem fundamentalChain_circleOrientation :
     circle.fundamentalChain ⊤ circleOrientation =
-      Finsupp.single circleCell₀₁ 1 + Finsupp.single circleCell₁₂ 1 -
-        Finsupp.single circleCell₀₂ 1 := by
+      Finsupp.single (RealizationCell.edge (a := 0) (b := 1)
+          (mem_standardSuccSimplexBoundary_iff.mpr (by decide)) (by decide)) 1 +
+        Finsupp.single (RealizationCell.edge (a := 1) (b := 2)
+          (mem_standardSuccSimplexBoundary_iff.mpr (by decide)) (by decide)) 1 -
+        Finsupp.single (RealizationCell.edge (a := 0) (b := 2)
+          (mem_standardSuccSimplexBoundary_iff.mpr (by decide)) (by decide)) 1 := by
   refine OrderedSimplicialChain.toFinsetFinsupp_injective ?_
   ext s
   rw [toFinsetFinsupp_fundamentalChain, map_sub, map_add,
     OrderedSimplicialChain.toFinsetFinsupp_single, OrderedSimplicialChain.toFinsetFinsupp_single,
-    OrderedSimplicialChain.toFinsetFinsupp_single, circleCell₀₁_val_val, circleCell₁₂_val_val,
-    circleCell₀₂_val_val, sub_apply, add_apply]
+    OrderedSimplicialChain.toFinsetFinsupp_single, RealizationCell.edge_val_val,
+    RealizationCell.edge_val_val, RealizationCell.edge_val_val, sub_apply, add_apply]
   by_cases h₀₁ : s = ({0, 1} : Finset (Fin (1 + 2)))
   · subst h₀₁
     rw [toFinsetFinsupp_circleOrientation_apply_zero_one]
@@ -230,8 +227,12 @@ private theorem singularChains_map_fundamentalSingularChain_circleOrientation :
           (TopCat.simplex₁ (Circle.exp.comp liftPath₀₂))).hom 1 := by
   have hchain : Finsupp.mapRange (ULift.ringEquiv.symm : ℤ ≃+* ULift.{0} ℤ).toRingHom
       (map_zero _) (circle.fundamentalChain ⊤ circleOrientation) =
-      Finsupp.single circleCell₀₁ 1 + Finsupp.single circleCell₁₂ 1 -
-        Finsupp.single circleCell₀₂ 1 := by
+      Finsupp.single (RealizationCell.edge (a := 0) (b := 1)
+          (mem_standardSuccSimplexBoundary_iff.mpr (by decide)) (by decide)) 1 +
+        Finsupp.single (RealizationCell.edge (a := 1) (b := 2)
+          (mem_standardSuccSimplexBoundary_iff.mpr (by decide)) (by decide)) 1 -
+        Finsupp.single (RealizationCell.edge (a := 0) (b := 2)
+          (mem_standardSuccSimplexBoundary_iff.mpr (by decide)) (by decide)) 1 := by
     rw [fundamentalChain_circleOrientation, Finsupp.mapRange_sub (map_sub _),
       Finsupp.mapRange_add (map_add _), Finsupp.mapRange_single, Finsupp.mapRange_single,
       Finsupp.mapRange_single, map_one]
@@ -242,9 +243,12 @@ private theorem singularChains_map_fundamentalSingularChain_circleOrientation :
   rw [map_sub, map_add, affineSingularChainLinearMap_single, affineSingularChainLinearMap_single,
     affineSingularChainLinearMap_single]
   erw [map_sub, map_add,
-    singularChains_map_ιChainComplex _ _ toCircle_addCircleHomeomorph_affineSimplexMap₀₁,
-    singularChains_map_ιChainComplex _ _ toCircle_addCircleHomeomorph_affineSimplexMap₁₂,
-    singularChains_map_ιChainComplex _ _ toCircle_addCircleHomeomorph_affineSimplexMap₀₂]
+    singularChains_map_ιChainComplex _ _
+      (toCircle_addCircleHomeomorph_affineSimplexMap₀₁ (RealizationCell.edge_val_val _ _)),
+    singularChains_map_ιChainComplex _ _
+      (toCircle_addCircleHomeomorph_affineSimplexMap₁₂ (RealizationCell.edge_val_val _ _)),
+    singularChains_map_ιChainComplex _ _
+      (toCircle_addCircleHomeomorph_affineSimplexMap₀₂ (RealizationCell.edge_val_val _ _))]
   simp only [ModuleCat.hom_add, ModuleCat.hom_sub, LinearMap.add_apply, LinearMap.sub_apply]
   -- The two sides differ only in the additive structure, that of the singular chains on the left
   -- and that of the chains of the singular simplicial set on the right.
@@ -289,4 +293,68 @@ theorem liftCycles_toCircle_fundamentalSingularChain_circleOrientation :
   -- the left and as chains of the singular simplicial set on the right.
   rfl
 
+
 end SymplecticGeometry.PLCell
+
+/-! ### The singular cycle of the orbit of `1` -/
+
+namespace SymplecticGeometry
+
+open PLCell
+
+/-- The singular cycle of the orbit of `1` under the action of `Circle` on itself, with
+coefficients `ULift ℤ`, is the fundamental singular chain of the model circle pushed forward along
+`AddCircle.toCircle`: the change of universe and of coefficients in `orbitCycle` does nothing
+here, and the orbit map of `1` is `AddCircle.toCircle`. -/
+theorem orbitCycle_one (w : circle.orientation ⊤) :
+    orbitCycle (TopCat.of Circle) (ULift.{0} ℤ) 1 w =
+      ((singularChains (ULift.{0} ℤ)).map
+        (TopCat.ofHom ⟨AddCircle.toCircle, AddCircle.continuous_toCircle⟩)).f 1
+        (circle.fundamentalSingularChain ⊤ w) := by
+  rw [orbitCycle_apply]
+  -- Both sides are additive in the chain of the model circle; compare them on simplices.
+  have h := singularChains_addMonoidHom_ext (R := ULift.{0} ℤ) ULift.ringEquiv
+    (f := (((singularChains (ULift.{0} ℤ)).map
+      (circleOrbitMap (1 : TopCat.of Circle))).f 1).hom.toAddMonoidHom.comp
+        (TopCat.uliftIntCastChainsHom.{0, 0} (ULift.{0} ℤ) (TopCat.of circle) 1))
+    (g := (((singularChains (ULift.{0} ℤ)).map
+      (TopCat.ofHom ⟨AddCircle.toCircle, AddCircle.continuous_toCircle⟩)).f 1).hom.toAddMonoidHom)
+    (fun s ↦ by
+      simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
+        TopCat.uliftIntCastChainsHom_simplexChain, singularChains_map_f_simplexChain]
+      congr 1
+      apply ((TopCat.of Circle).toSSetObjEquiv _).injective
+      refine ContinuousMap.ext fun x ↦ ?_
+      rw [TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply,
+        circleOrbitMap_apply, smul_eq_mul, mul_one, TopCat.toSSetUliftIso_inv_app_apply,
+        Equiv.apply_symm_apply, ContinuousMap.comp_apply, Equiv.symm_apply_apply,
+        TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply]
+      -- Both sides are `AddCircle.toCircle` at the point of the simplex: on the left that point is
+      -- lifted along `TopCat.uliftFunctorObjHomeo`, which is `ULift.up`, and lowered again.
+      rfl)
+  exact DFunLike.congr_fun h _
+
+/-- **The homology class of the orbit cycle of the standard generator.** The singular cycle
+`orbitCycle (TopCat.of Circle) (ULift ℤ) 1 circleOrientation` of the orbit of `1` under the
+action of `Circle` on itself has class `-(Circle.singularHomologyOneIso _).inv` in
+`H₁(Circle; ULift ℤ)`, minus the complex orientation of the circle. This is
+`PLCell.liftCycles_toCircle_fundamentalSingularChain_circleOrientation` through
+`orbitCycle_one`. -/
+theorem liftCycles_orbitCycle_one_circleOrientation :
+    ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).liftCycles
+        (ConcreteCategory.ofHom (C := ModuleCat (ULift.{0} ℤ)) (X := ModuleCat.of _ (ULift.{0} ℤ))
+          (Y := ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).X 1)
+          (LinearMap.toSpanSingleton (ULift.{0} ℤ)
+          (((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).X 1)
+          (orbitCycle (TopCat.of Circle) (ULift.{0} ℤ) 1 circleOrientation)))
+        0 (by simp) (by
+          refine ModuleCat.hom_ext (LinearMap.ext_ring ?_)
+          rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+            LinearMap.toSpanSingleton_apply_one, ModuleCat.hom_zero, LinearMap.zero_apply]
+          exact singularChains_d_orbitCycle 1 circleOrientation) ≫
+      ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).homologyπ 1 =
+    -(Circle.singularHomologyOneIso (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).inv := by
+  rw [← liftCycles_toCircle_fundamentalSingularChain_circleOrientation]
+  simp only [orbitCycle_one]
+
+end SymplecticGeometry

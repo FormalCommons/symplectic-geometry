@@ -423,42 +423,13 @@ section CircleOrientation
 
 open OrderedSimplicialChain
 
-/-- An edge `s` of the boundary of the standard `2`-simplex, as a `1`-cell of the complex that
-carries the chains of the orientation module of the model circle. -/
-private def circleEdge (s : Finset (Fin (1 + 2))) (hs : s.Nonempty ∧ s ⊂ Finset.univ)
-    (hc : s.card = 2) :
-    RealizationCell (addSingletons circle.triangulation.ι (circle.subcomplex ⊤)) (circle.dim ⊤) :=
-  addSingletonsCell (K := circle.subcomplex ⊤) (σ := s) (k := 1)
-    (mem_toPreAbstractSimplicialComplex.mpr (mem_standardSuccSimplexBoundary_iff.mpr hs)) hc
-
-private theorem circleEdge_val_val (s : Finset (Fin (1 + 2)))
-    (hs : s.Nonempty ∧ s ⊂ Finset.univ) (hc : s.card = 2) :
-    (circleEdge s hs hc).val.val = s :=
-  addSingletonsCell_val_val _ _
-
-/-- The edge `[0,1]` of the model circle. -/
-private def circleEdge₀₁ :
-    RealizationCell (addSingletons circle.triangulation.ι (circle.subcomplex ⊤)) (circle.dim ⊤) :=
-  circleEdge {0, 1} (by decide) (by decide)
-
-/-- The edge `[1,2]` of the model circle. -/
-private def circleEdge₁₂ :
-    RealizationCell (addSingletons circle.triangulation.ι (circle.subcomplex ⊤)) (circle.dim ⊤) :=
-  circleEdge {1, 2} (by decide) (by decide)
-
-/-- The edge `[0,2]` of the model circle. -/
-private def circleEdge₀₂ :
-    RealizationCell (addSingletons circle.triangulation.ι (circle.subcomplex ⊤)) (circle.dim ⊤) :=
-  circleEdge {0, 2} (by decide) (by decide)
-
-private theorem circleEdge₀₁_val_val : circleEdge₀₁.val.val = ({0, 1} : Finset (Fin (1 + 2))) :=
-  circleEdge_val_val _ _ _
-
-private theorem circleEdge₁₂_val_val : circleEdge₁₂.val.val = ({1, 2} : Finset (Fin (1 + 2))) :=
-  circleEdge_val_val _ _ _
-
-private theorem circleEdge₀₂_val_val : circleEdge₀₂.val.val = ({0, 2} : Finset (Fin (1 + 2))) :=
-  circleEdge_val_val _ _ _
+/-- A proper nonempty subset of the vertices of the standard `2`-simplex is a face of the complex
+that carries the chains of the orientation module of the model circle. -/
+private theorem mem_addSingletons_circle_subcomplex {s : Finset (Fin (1 + 2))}
+    (hs : s.Nonempty ∧ s ⊂ Finset.univ) :
+    s ∈ addSingletons circle.triangulation.ι (circle.subcomplex ⊤) :=
+  (mem_addSingletons _).mpr (.inl
+    (mem_toPreAbstractSimplicialComplex.mpr (mem_standardSuccSimplexBoundary_iff.mpr hs)))
 
 /-- The **standard generator** of the orientation module of the model circle: the `1`-cycle
 `[0,1] + [1,2] - [0,2]` of the boundary of the standard `2`-simplex. Along the triangulation
@@ -466,60 +437,41 @@ homeomorphism `OrderedTriangulation.addCircleHomeomorph`, which sends the edge f
 `j` to the vertex `j + 1` onto the arc `[j/3, (j+1)/3]`, it runs once around `AddCircle 1` in
 the increasing direction. -/
 def circleOrientation : circle.orientation ⊤ :=
-  ⟨Finsupp.single circleEdge₀₁ 1 + Finsupp.single circleEdge₁₂ 1 - Finsupp.single circleEdge₀₂ 1,
+  ⟨Finsupp.single (RealizationCell.edge (a := (0 : Fin (1 + 2))) (b := 1)
+      (mem_addSingletons_circle_subcomplex (by decide)) (by decide)) 1 +
+    Finsupp.single (RealizationCell.edge (a := (1 : Fin (1 + 2))) (b := 2)
+      (mem_addSingletons_circle_subcomplex (by decide)) (by decide)) 1 -
+    Finsupp.single (RealizationCell.edge (a := (0 : Fin (1 + 2))) (b := 2)
+      (mem_addSingletons_circle_subcomplex (by decide)) (by decide)) 1,
     by
     -- The vertices of the circle are those of `Fin 3` by definition; `decide` needs the
     -- inequalities stated on `Fin 3` itself.
     rw [circle_orientation, LinearMap.mem_ker]
-    exact boundary_single_add_single_sub_single_of_val_eq_pair ℤ circleEdge₀₁_val_val
-      circleEdge₁₂_val_val circleEdge₀₂_val_val (by decide : (0 : Fin 3) < 1)
+    exact boundary_single_add_single_sub_single_of_val_eq_pair ℤ
+      (RealizationCell.edge_val_val _ _) (RealizationCell.edge_val_val _ _)
+      (RealizationCell.edge_val_val _ _) (by decide : (0 : Fin 3) < 1)
       (by decide : (1 : Fin 3) < 2)⟩
 
 private theorem coe_circleOrientation :
     circleOrientation.val =
-      Finsupp.single circleEdge₀₁ 1 + Finsupp.single circleEdge₁₂ 1 -
-        Finsupp.single circleEdge₀₂ 1 :=
+      Finsupp.single (RealizationCell.edge (a := (0 : Fin (1 + 2))) (b := 1)
+          (mem_addSingletons_circle_subcomplex (by decide)) (by decide)) 1 +
+        Finsupp.single (RealizationCell.edge (a := (1 : Fin (1 + 2))) (b := 2)
+          (mem_addSingletons_circle_subcomplex (by decide)) (by decide)) 1 -
+        Finsupp.single (RealizationCell.edge (a := (0 : Fin (1 + 2))) (b := 2)
+          (mem_addSingletons_circle_subcomplex (by decide)) (by decide)) 1 :=
   (rfl)
 
-private theorem circleEdge₁₂_ne_circleEdge₀₁ : circleEdge₁₂ ≠ circleEdge₀₁ := fun h ↦
-  absurd (congrArg (·.val.val) h) (by
-    rw [circleEdge₀₁_val_val, circleEdge₁₂_val_val]
-    exact (by decide : ({1, 2} : Finset (Fin 3)) ≠ {0, 1}))
-
-private theorem circleEdge₀₂_ne_circleEdge₀₁ : circleEdge₀₂ ≠ circleEdge₀₁ := fun h ↦
-  absurd (congrArg (·.val.val) h) (by
-    rw [circleEdge₀₁_val_val, circleEdge₀₂_val_val]
-    exact (by decide : ({0, 2} : Finset (Fin 3)) ≠ {0, 1}))
-
-private theorem circleEdge₀₂_ne_circleEdge₁₂ : circleEdge₀₂ ≠ circleEdge₁₂ := fun h ↦
-  absurd (congrArg (·.val.val) h) (by
-    rw [circleEdge₁₂_val_val, circleEdge₀₂_val_val]
-    exact (by decide : ({0, 2} : Finset (Fin 3)) ≠ {1, 2}))
-
-/-- The coefficient of the standard generator of the orientation module of the model circle on
-the edge `[0,1]` is `1`. -/
-private theorem coe_circleOrientation_apply_circleEdge₀₁ :
-    circleOrientation.val circleEdge₀₁ = 1 := by
-  rw [coe_circleOrientation, sub_apply, add_apply, Finsupp.single_eq_same,
-    Finsupp.single_eq_of_ne circleEdge₁₂_ne_circleEdge₀₁.symm,
-    Finsupp.single_eq_of_ne circleEdge₀₂_ne_circleEdge₀₁.symm, add_zero, sub_zero]
-
-/-- The coefficient of the standard generator of the orientation module of the model circle on
-the edge `[1,2]` is `1`. -/
-private theorem coe_circleOrientation_apply_circleEdge₁₂ :
-    circleOrientation.val circleEdge₁₂ = 1 := by
-  rw [coe_circleOrientation, sub_apply, add_apply,
-    Finsupp.single_eq_of_ne circleEdge₁₂_ne_circleEdge₀₁, Finsupp.single_eq_same,
-    Finsupp.single_eq_of_ne circleEdge₀₂_ne_circleEdge₁₂.symm, zero_add, sub_zero]
-
-/-- The coefficient of the standard generator of the orientation module of the model circle on
-the edge `[0,2]` is `-1`. -/
-private theorem coe_circleOrientation_apply_circleEdge₀₂ :
-    circleOrientation.val circleEdge₀₂ = -1 := by
-  rw [coe_circleOrientation, sub_apply, add_apply,
-    Finsupp.single_eq_of_ne circleEdge₀₂_ne_circleEdge₀₁,
-    Finsupp.single_eq_of_ne circleEdge₀₂_ne_circleEdge₁₂, Finsupp.single_eq_same, add_zero,
-    zero_sub]
+/-- As a function on finite sets of vertices, the standard generator of the orientation module of
+the model circle is `{0, 1} + {1, 2} - {0, 2}`. -/
+private theorem toFinsetFinsupp_circleOrientation :
+    toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val =
+      Finsupp.single ({0, 1} : Finset (Fin (1 + 2))) 1 +
+        Finsupp.single ({1, 2} : Finset (Fin (1 + 2))) 1 -
+        Finsupp.single ({0, 2} : Finset (Fin (1 + 2))) 1 := by
+  rw [coe_circleOrientation, map_sub, map_add, toFinsetFinsupp_single, toFinsetFinsupp_single,
+    toFinsetFinsupp_single, RealizationCell.edge_val_val, RealizationCell.edge_val_val,
+    RealizationCell.edge_val_val]
 
 /-! The values of the standard generator as a function on finite sets of vertices. The vertex
 type of the model circle is `Fin (1 + 2)` by definition, and the sets are written on it. -/
@@ -530,7 +482,8 @@ the model circle is `1` on the edge `{0, 1}`. -/
 theorem toFinsetFinsupp_circleOrientation_apply_zero_one :
     toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val ({0, 1} : Finset (Fin (1 + 2))) =
       1 := by
-  rw [← circleEdge₀₁_val_val, toFinsetFinsupp_apply_val, coe_circleOrientation_apply_circleEdge₀₁]
+  rw [toFinsetFinsupp_circleOrientation]
+  simp +decide
 
 /-- As a function on finite sets of vertices, the standard generator of the orientation module of
 the model circle is `1` on the edge `{1, 2}`. -/
@@ -538,7 +491,8 @@ the model circle is `1` on the edge `{1, 2}`. -/
 theorem toFinsetFinsupp_circleOrientation_apply_one_two :
     toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val ({1, 2} : Finset (Fin (1 + 2))) =
       1 := by
-  rw [← circleEdge₁₂_val_val, toFinsetFinsupp_apply_val, coe_circleOrientation_apply_circleEdge₁₂]
+  rw [toFinsetFinsupp_circleOrientation]
+  simp +decide
 
 /-- As a function on finite sets of vertices, the standard generator of the orientation module of
 the model circle is `-1` on the edge `{0, 2}`. -/
@@ -546,7 +500,8 @@ the model circle is `-1` on the edge `{0, 2}`. -/
 theorem toFinsetFinsupp_circleOrientation_apply_zero_two :
     toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val ({0, 2} : Finset (Fin (1 + 2))) =
       -1 := by
-  rw [← circleEdge₀₂_val_val, toFinsetFinsupp_apply_val, coe_circleOrientation_apply_circleEdge₀₂]
+  rw [toFinsetFinsupp_circleOrientation]
+  simp +decide
 
 /-- As a function on finite sets of vertices, the standard generator of the orientation module of
 the model circle vanishes on every set other than the edges `{0, 1}`, `{1, 2}` and `{0, 2}`. -/
@@ -554,23 +509,24 @@ theorem toFinsetFinsupp_circleOrientation_apply_of_ne {s : Finset circle.triangu
     (h₀₁ : s ≠ ({0, 1} : Finset (Fin (1 + 2)))) (h₁₂ : s ≠ ({1, 2} : Finset (Fin (1 + 2))))
     (h₀₂ : s ≠ ({0, 2} : Finset (Fin (1 + 2)))) :
     toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val s = 0 := by
-  rw [← circleEdge₀₁_val_val] at h₀₁
-  rw [← circleEdge₁₂_val_val] at h₁₂
-  rw [← circleEdge₀₂_val_val] at h₀₂
-  rw [coe_circleOrientation, map_sub, map_add, toFinsetFinsupp_single, toFinsetFinsupp_single,
-    toFinsetFinsupp_single, sub_apply, add_apply, Finsupp.single_eq_of_ne h₀₁,
+  rw [toFinsetFinsupp_circleOrientation, sub_apply, add_apply, Finsupp.single_eq_of_ne h₀₁,
     Finsupp.single_eq_of_ne h₁₂, Finsupp.single_eq_of_ne h₀₂, add_zero, sub_zero]
 
 /-- The chain of the standard generator spans the orientation module of the model circle: its
 coefficient on the edge `[0,1]` is `1`. -/
 theorem span_val_circleOrientation :
     Submodule.span ℤ {circleOrientation.val} = circle.orientation ⊤ := by
-  have hmem : circleEdge₀₁.val.val ∈ circle.subcomplex ⊤ := by
-    rw [circleEdge₀₁_val_val]
+  let e := RealizationCell.edge (a := (0 : Fin (1 + 2))) (b := 1)
+    (mem_addSingletons_circle_subcomplex (by decide)) (by decide)
+  have hmem : e.val.val ∈ circle.subcomplex ⊤ := by
+    rw [RealizationCell.edge_val_val]
     exact mem_toPreAbstractSimplicialComplex.mpr
       (mem_standardSuccSimplexBoundary_iff.mpr (by decide))
+  have he : circleOrientation.val e = 1 := by
+    rw [← toFinsetFinsupp_apply_val, RealizationCell.edge_val_val,
+      toFinsetFinsupp_circleOrientation_apply_zero_one]
   exact (span_singleton_eq_orientation_iff circleOrientation.property).mpr
-    ⟨circleEdge₀₁, hmem, coe_circleOrientation_apply_circleEdge₀₁ ▸ isUnit_one⟩
+    ⟨e, hmem, he ▸ isUnit_one⟩
 
 /-- Every element of the orientation module of the model circle is an integral multiple of the
 standard generator. -/
