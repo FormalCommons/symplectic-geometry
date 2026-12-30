@@ -183,7 +183,7 @@ lemma restrictCochainComplexPresheafMap_id :
   exact (congrArg _ (CategoryTheory.Functor.map_id _ _)).trans
     (cochainComplexCoefficientMap_id _)
 
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma restrictCochainComplexPresheafMap_comp :
     restrictCochainComplexPresheafMap (η ≫ θ) =
       restrictCochainComplexPresheafMap η ≫ restrictCochainComplexPresheafMap θ := by
@@ -222,7 +222,7 @@ lemma restrictCohomologyPresheafMap_id (q : ℕ) :
   exact (congrArg (cohomologyCoefficientMap · q) (CategoryTheory.Functor.map_id _ _)).trans
     (cohomologyCoefficientMap_id _ q)
 
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma restrictCohomologyPresheafMap_comp (q : ℕ) :
     restrictCohomologyPresheafMap (η ≫ θ) q =
       restrictCohomologyPresheafMap η q ≫ restrictCohomologyPresheafMap θ q := by
@@ -321,7 +321,7 @@ lemma restrictIntCochainComplexPresheafMap_id :
     NatTrans.id_app, NatTrans.id_app]
   exact HomologicalComplex.extendMap_id _ _
 
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma restrictIntCochainComplexPresheafMap_comp :
     restrictIntCochainComplexPresheafMap (η ≫ θ) =
       restrictIntCochainComplexPresheafMap η ≫ restrictIntCochainComplexPresheafMap θ := by
