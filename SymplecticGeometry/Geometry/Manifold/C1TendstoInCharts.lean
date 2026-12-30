@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 
 /-!
@@ -92,11 +93,8 @@ theorem eventually_mem_source_and_tendsto_of_extChartAt (Φ : PartialDiffeomorph
   have hlim : Tendsto (fun p ↦ ‖g (e (u p)) - g (e (v p))‖ +
       ‖fderiv 𝕜 g (e (u p)) ∘L fderiv 𝕜 (e ∘ u) p - fderiv 𝕜 g (e (v p)) ∘L fderiv 𝕜 (e ∘ v) p‖)
       L (𝓝 0) := by
-    have hcomp := (continuous_fst.clm_comp continuous_snd :
-      Continuous fun q : (E →L[𝕜] V) × (X →L[𝕜] E) ↦ q.1 ∘L q.2).tendsto (fderiv 𝕜 g (e m), A)
     simpa using ((hgc.tendsto.comp hP).sub (hgc.tendsto.comp hq)).norm.add
-      ((hcomp.comp ((hgc'.tendsto.comp hP).prodMk_nhds hA)).sub
-        (hcomp.comp ((hgc'.tendsto.comp hq).prodMk_nhds hvA))).norm
+      (((hgc'.tendsto.comp hP).clm_comp hA).sub ((hgc'.tendsto.comp hq).clm_comp hvA)).norm
   refine hlim.congr' ?_
   -- At a point where `w ∈ {u, v}` is differentiable with `w p` in the chart source,
   -- `Φ ∘ w = g ∘ (φ ∘ w)` near `p`.

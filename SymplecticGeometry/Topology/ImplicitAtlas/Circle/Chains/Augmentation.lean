@@ -61,9 +61,11 @@ both subspaces are empty, it commutes with the maps to $H_0$, by the naturality 
 ## Main results
 
 * `SymplecticGeometry.circleChains.d_comp_baseChainsAugmentation`: the augmentation vanishes on
-  the image of the differential from degree $-2$.
-* `SymplecticGeometry.circleChains.baseChainsAugmentation_baseChainsPointClass_apply`: it sends
-  `r` times the class of a point to `r`.
+  the image of the differential from degree $-2$, with its element form
+  `d_comp_baseChainsAugmentation_apply`.
+* `SymplecticGeometry.circleChains.baseChainsPointClass_comp_baseChainsAugmentation`: it sends
+  the class of a point to `1`, with its element form
+  `baseChainsPointClass_comp_baseChainsAugmentation_apply`.
 * `SymplecticGeometry.circleChains.exists_d_eq_sub_smul_baseChainsPointClass`: when $B(Y)$ is path
   connected, `x - ε(x) • [b]` is a boundary for every `x` of degree $-1$ and every point `b`.
 * `SymplecticGeometry.circleChains.baseChainsPointClass_comp_baseChains_map_f`: point classes are
@@ -222,7 +224,7 @@ lemma baseChainsToHomology₀_def :
 /-- **The augmentation of the `0`-chains of the orbit pair.** For a circle pair `P` with empty
 subspace, the `R`-linear map from `(baseChains R).obj P` in cochain degree `-1`, the singular
 `0`-chains of $B(Y)$, to `R` that sends each `0`-simplex to `1`
-(`baseChainsAugmentation_baseChainsPointClass_apply`): `baseChainsToHomology₀` followed by
+(`baseChainsPointClass_comp_baseChainsAugmentation_apply`): `baseChainsToHomology₀` followed by
 Mathlib's augmentation `TopCat.singularHomology₀ε`. -/
 def baseChainsAugmentation : ((baseChains R).obj P).X (-1) ⟶ ModuleCat.of R R :=
   baseChainsToHomology₀ R P ≫ (baseSpace P).singularHomology₀ε (ModuleCat.of R R)
@@ -295,18 +297,15 @@ theorem d_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P).snd] :
 
 /-- **The augmentation vanishes on boundaries**: `baseChainsAugmentation` vanishes on the image of
 the differential from degree `-2`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 theorem d_comp_baseChainsAugmentation [IsEmpty (forget.obj P).snd] :
     ((baseChains R).obj P).d (-2) (-1) ≫ baseChainsAugmentation R P = 0 := by
   rw [baseChainsAugmentation_def, d_comp_baseChainsToHomology₀_assoc, zero_comp]
 
-/-- The augmentation vanishes on the differential of every element of degree `-2`. -/
-@[simp]
-theorem baseChainsAugmentation_d_apply [IsEmpty (forget.obj P).snd]
-    (y : ((baseChains R).obj P).X (-2)) :
+/-- `simp` uses the element form `d_comp_baseChainsAugmentation_apply`. -/
+example [IsEmpty (forget.obj P).snd] (y : ((baseChains R).obj P).X (-2)) :
     baseChainsAugmentation R P (((baseChains R).obj P).d (-2) (-1) y) = 0 := by
-  rw [← ModuleCat.comp_apply, d_comp_baseChainsAugmentation]
-  simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
+  simp
 
 /-- The class in $H_0(B(Y); R)$ of the `0`-simplex at a point `b` is Tau Ceti's class of the
 point, `TauCeti.singularHomology₀Section`. -/
@@ -361,19 +360,18 @@ theorem baseChainsPointClass_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P
 
 /-- The augmentation sends the class of a point to `1`: `baseChainsPointClass R P b` followed by
 `baseChainsAugmentation R P` is the identity of `R`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 theorem baseChainsPointClass_comp_baseChainsAugmentation [IsEmpty (forget.obj P).snd]
     (b : baseSpace P) :
     baseChainsPointClass R P b ≫ baseChainsAugmentation R P = 𝟙 _ := by
   rw [baseChainsAugmentation_def, baseChainsPointClass_comp_baseChainsToHomology₀_assoc,
     singularHomology₀Section_singularHomology₀ε]
 
-/-- The augmentation sends `r` times the `0`-simplex at a point to `r`. -/
-@[simp]
-theorem baseChainsAugmentation_baseChainsPointClass_apply [IsEmpty (forget.obj P).snd]
-    (b : baseSpace P) (r : R) :
+/-- `simp` uses the element form `baseChainsPointClass_comp_baseChainsAugmentation_apply`: the
+augmentation sends `r` times the `0`-simplex at a point to `r`. -/
+example [IsEmpty (forget.obj P).snd] (b : baseSpace P) (r : R) :
     baseChainsAugmentation R P (baseChainsPointClass R P b r) = r := by
-  rw [← ModuleCat.comp_apply, baseChainsPointClass_comp_baseChainsAugmentation, ModuleCat.id_apply]
+  simp
 
 /-- Two elements of degree `-1` with the same class in $H_0(B(Y); R)$ differ by a boundary, the
 differential of an element of degree `-2`. -/
