@@ -93,7 +93,7 @@ noncomputable def relabel : (𝒜.relabel f hf).CellLikeStratification S dim bdS
     rw [sum_map]
   exists_openPartialHomeomorph_stratum I J h x hx := by
     let Ψ := Homeomorph.piCongrLeft (Y := fun α : ↥(J.map f \ I.map f) ↦ E α)
-      (((J \ I).equivMap f).trans (Equiv.subtypeEquivRight fun _ ↦ by rw [map_sdiff]))
+      (sdiffMapEquiv f I J)
     rw [footprintMap_relabel, regLocus_relabel] at hx
     obtain ⟨F, _, τ, hτ, e, hxe, he, hστ⟩ := σ.exists_openPartialHomeomorph_stratum
       (map_subset_map.2 h) ⟨x.val, 𝒜.kuranishiZeroSet_relabel f hf I J ▸ x.property⟩ hx
