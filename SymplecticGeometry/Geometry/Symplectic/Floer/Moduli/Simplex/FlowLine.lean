@@ -510,6 +510,59 @@ theorem tendsto_curve_add {ι : Type*} {l : Filter ι} {ℓ' : ι → SimplexFlo
     Tendsto (fun k ↦ (ℓ' k).curve (c k + s' k)) l (𝓝 (ℓ.curve s)) :=
   tendsto_subtype_rng.2 (by simpa using tendsto_apply_add hc hs)
 
+/-- **A family of flow lines at large times.** If the points at time `0` of flow lines `ℓ' i`
+tend to that of a flow line `ℓ`, the lines eventually end at the end vertex of `ℓ`, and the times
+`t i` tend to `∞`, then the points `ℓ' i (t i)` tend to the end vertex of `ℓ`. This is
+`SimplexFlowLine.tendsto_atTop` for a family: a coordinate of `ℓ 0` below `1` stays below some
+`a < 1` on the lines `ℓ' i`, and the flow is monotone in the initial value
+(`strictMonoOn_simplexFlowCoord`). -/
+theorem tendsto_apply_of_tendsto_atTop {ι : Type*} {l : Filter ι} {ℓ' : ι → SimplexFlowLine n}
+    {ℓ : SimplexFlowLine n} {t : ι → ℝ} (h₀ : Tendsto (fun i ↦ ℓ' i 0) l (𝓝 (ℓ 0)))
+    (he : ∀ᶠ i in l, (ℓ' i).endVertex = ℓ.endVertex) (ht : Tendsto t l atTop) :
+    Tendsto (fun i ↦ ℓ' i (t i)) l (𝓝 (simplexVertex n ℓ.endVertex)) := by
+  refine tendsto_pi_nhds.2 fun k ↦ ?_
+  rw [simplexVertex_apply]
+  split_ifs with hk
+  · exact tendsto_const_nhds.congr' (he.mono fun i hi ↦
+      (((ℓ' i).apply_eq_one_iff_le_endVertex_add _ k).2 (by rwa [hi])).symm)
+  have hy : ℓ 0 k < 1 := lt_of_le_of_ne (ℓ.apply_mem_Icc 0 k).2
+    (mt (ℓ.apply_eq_one_iff_le_endVertex_add 0 k).1 hk)
+  obtain ⟨a, hya, ha⟩ := exists_between hy
+  have ha₀ : 0 ≤ a := (ℓ.apply_mem_Icc 0 k).1.trans hya.le
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    ((tendsto_simplexFlowCoord_atTop ⟨ha₀, ha⟩).comp ht)
+    (.of_forall fun i ↦ ((ℓ' i).apply_mem_Icc _ k).1)
+    (((tendsto_order.1 (tendsto_pi_nhds.1 h₀ k)).2 a hya).mono fun i hi ↦ ?_)
+  rw [(ℓ' i).apply_eq_simplexFlow, simplexFlow_apply]
+  exact (strictMonoOn_simplexFlowCoord (t i)).monotoneOn ((ℓ' i).apply_mem_Icc 0 k)
+    ⟨ha₀, ha.le⟩ hi.le
+
+/-- **A family of flow lines at large negative times.** If the points at time `0` of flow lines
+`ℓ' i` tend to that of a flow line `ℓ`, the lines eventually start at the start vertex of `ℓ`, and
+the times `t i` tend to `-∞`, then the points `ℓ' i (t i)` tend to the start vertex of `ℓ`. This
+is `SimplexFlowLine.tendsto_atBot` for a family. -/
+theorem tendsto_apply_of_tendsto_atBot {ι : Type*} {l : Filter ι} {ℓ' : ι → SimplexFlowLine n}
+    {ℓ : SimplexFlowLine n} {t : ι → ℝ} (h₀ : Tendsto (fun i ↦ ℓ' i 0) l (𝓝 (ℓ 0)))
+    (hs : ∀ᶠ i in l, (ℓ' i).startVertex = ℓ.startVertex) (ht : Tendsto t l atBot) :
+    Tendsto (fun i ↦ ℓ' i (t i)) l (𝓝 (simplexVertex n ℓ.startVertex)) := by
+  refine tendsto_pi_nhds.2 fun k ↦ ?_
+  rw [simplexVertex_apply]
+  split_ifs with hk
+  · have hy : 0 < ℓ 0 k := (ℓ.apply_pos_iff_le_startVertex_add 0 k).2 hk
+    obtain ⟨a, ha, hya⟩ := exists_between hy
+    have ha₁ : a ≤ 1 := hya.le.trans (ℓ.apply_mem_Icc 0 k).2
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
+      ((tendsto_simplexFlowCoord_atBot ⟨ha, ha₁⟩).comp ht) tendsto_const_nhds
+      (((tendsto_order.1 (tendsto_pi_nhds.1 h₀ k)).1 a hya).mono fun i hi ↦ ?_)
+      (.of_forall fun i ↦ ((ℓ' i).apply_mem_Icc _ k).2)
+    rw [(ℓ' i).apply_eq_simplexFlow, simplexFlow_apply]
+    exact (strictMonoOn_simplexFlowCoord (t i)).monotoneOn ⟨ha.le, ha₁⟩
+      ((ℓ' i).apply_mem_Icc 0 k) hi.le
+  · refine tendsto_const_nhds.congr' (hs.mono fun i hi ↦ ?_)
+    have h0 := ((ℓ' i).apply_mem_Icc (t i) k).1
+    exact (le_antisymm (not_lt.1 (mt ((ℓ' i).apply_pos_iff_le_startVertex_add _ k).1
+      (by rwa [hi]))) h0).symm
+
 /-- A property of the points of the simplex near the end vertex of `ℓ` holds, for `s` large, at
 the points at time `s` of the flow lines through all points of the simplex near `ℓ 0`. -/
 theorem eventually_eventually_curveThrough_atTop (ℓ : SimplexFlowLine n)
