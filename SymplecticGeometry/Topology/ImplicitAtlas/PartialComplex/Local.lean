@@ -222,6 +222,20 @@ theorem deformationSlicePairPresheaf_obj_obj {I J B : Finset A} (hIJ : I ⊆ J) 
         (𝒜.deformationSliceSupportHom hIJ hJB K.unop)ᶜ :=
   (rfl)
 
+/-- An element `g` of `Γ_B` acts on the pair on the slice of a compact set `K` by the map of pairs
+induced by `q ↦ g • q`, for the action `deformationSliceMulAction` on `E_(B ∖ I) × Y_IJ`. -/
+theorem deformationSlicePairPresheaf_obj_map {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) (g : (α : B) → Γ α) :
+    ((𝒜.deformationSlicePairPresheaf hIJ hJB).obj K).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g =
+      letI := 𝒜.deformationSliceMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+      TopPair.ofSubsetMap
+        (TopCat.ofHom (X := TopCat.of (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ))
+          ⟨(g • ·), continuous_const_smul g⟩)
+        (𝒜.mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB g K.unop) :=
+  (rfl)
+
 /-- The restrictions of the pairs on the slice are induced by the identity of
 `E_(B ∖ I) × Y_IJ`. -/
 theorem deformationSlicePairPresheaf_map_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
