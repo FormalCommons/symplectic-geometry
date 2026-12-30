@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.LinearAlgebra.Orientation.Prod
+public import TauCeti.LinearAlgebra.Orientation.ShortExact
 
 /-!
 # Product orientations: zero-dimensional factors and block-triangular maps
@@ -28,6 +29,21 @@ shear, and applies Tau Ceti's `Orientation.map_prod` and `Orientation.map_skewPr
 splitting `V = H ⊕ N` this gives `Orientation.map_map_prodEquivOfIsCompl_prod`: an equivalence
 `D : V ≃ U × W` that maps `N` into `{0} × W` sends the orientation of `V` induced by orientations
 of `H` and `N` to the product of their images in `U` and `W`.
+
+For the same splitting, bases `bH` of `H` and `bN` of `N`, and any vectors `x i ∈ N`, the vectors
+`bH i - x i` followed by those of `bN` form a basis of `V` with the orientation induced by those of
+`bH` and `bN` (`Orientation.exists_basis_orientation_eq_map_prodEquivOfIsCompl_prod`, and
+`Orientation.map_prodEquivOfIsCompl_prod` for a given basis): it is the image of the product
+basis under a lower triangular shear of `H × N`, which Tau Ceti's `Orientation.map_skewProd_refl`
+says preserves orientations. When `bN` has `b` vectors followed by `c` vectors, the first `b` and
+the vectors `bH i - x i` lie in the kernel of a surjection `π : V → W`, and the images of the last
+`c` form a basis `bW` of `W`, the first two blocks form a basis of `ker π` whose orientation is
+the one induced by those of `V` and of `bW` through `0 → ker π → V → W → 0`, Tau Ceti's
+`Orientation.shortExactLeft`
+(`Orientation.exists_basis_orientation_eq_shortExactLeft_reindex_map_prodEquivOfIsCompl_prod`, and
+`Orientation.shortExactLeft_reindex_map_prodEquivOfIsCompl_prod` for a given basis). Its proof
+applies Tau Ceti's `Orientation.shortExactLeft_eq_iff` and
+`Orientation.shortExact_basis_orientation`.
 -/
 
 public section
@@ -121,5 +137,126 @@ theorem map_map_prodEquivOfIsCompl_prod {V : Type*} [AddCommGroup V] [Module K V
     hm hn
 
 end Field
+
+section IsCompl
+
+variable {K V W : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+  [AddCommGroup V] [Module K V] [FiniteDimensional K V] [AddCommGroup W] [Module K W]
+  [FiniteDimensional K W] {H N : Submodule K V} {a b c n : ℕ}
+
+/-- Let `V = H ⊕ N`, let `bH` be a basis of `H` and `bN` one of `N`, and let `x` be any family of
+vectors of `N` indexed like `bH`. Then the vectors `bH i - x i`, followed by the vectors of `bN`,
+form a basis of `V`, and its orientation is the one that the product of the orientations of `bH`
+and `bN` induces through `H × N ≃ V`. -/
+theorem exists_basis_orientation_eq_map_prodEquivOfIsCompl_prod (hc : IsCompl H N)
+    (bH : Basis (Fin a) K H) (bN : Basis (Fin n) K N) (x : Fin a → N)
+    (ha : finrank K H = a) (hn : finrank K N = n) :
+    ∃ B : Basis (Fin (a + n)) K V, (∀ i, B (Fin.castAdd n i) = (bH i : V) - x i) ∧
+      (∀ j, B (Fin.natAdd a j) = bN j) ∧
+      B.orientation = Orientation.map (Fin (a + n)) (Submodule.prodEquivOfIsCompl H N hc)
+        (bH.orientation.prod bN.orientation ha hn) := by
+  -- Subtracting `x` is the lower triangular shear `(u, w) ↦ (u, w + s u)` of `H × N`.
+  let s : H →ₗ[K] N := bH.constr K (-x)
+  let φ := ((LinearEquiv.refl K H).skewProd (LinearEquiv.refl K N) s).trans
+    (Submodule.prodEquivOfIsCompl H N hc)
+  refine ⟨((bH.prod bN).reindex finSumFinEquiv).map φ, fun i ↦ ?_, fun j ↦ ?_, ?_⟩
+  · simp [φ, s, sub_eq_add_neg]
+  · simp [φ]
+  · rw [Basis.orientation_map, ← prod_basis_orientation, map_trans, map_skewProd_refl]
+    simp [finrank_prod, ha, hn]
+
+/-- Let `V = H ⊕ N`, let `bH` be a basis of `H` and `bN` one of `N`, and let `x` be any family of
+vectors of `N` indexed like `bH`. A basis `B` of `V` made of the vectors `bH i - x i` followed by
+the vectors of `bN` has the orientation that the product of the orientations of `bH` and `bN`
+induces through `H × N ≃ V`. -/
+theorem map_prodEquivOfIsCompl_prod (hc : IsCompl H N) (bH : Basis (Fin a) K H)
+    (bN : Basis (Fin n) K N) (x : Fin a → N) (ha : finrank K H = a) (hn : finrank K N = n)
+    (B : Basis (Fin (a + n)) K V) (hB₁ : ∀ i, B (Fin.castAdd n i) = (bH i : V) - x i)
+    (hB₂ : ∀ j, B (Fin.natAdd a j) = bN j) :
+    Orientation.map (Fin (a + n)) (Submodule.prodEquivOfIsCompl H N hc)
+      (bH.orientation.prod bN.orientation ha hn) = B.orientation := by
+  obtain ⟨B', hB'₁, hB'₂, hB'⟩ :=
+    exists_basis_orientation_eq_map_prodEquivOfIsCompl_prod hc bH bN x ha hn
+  have hBB' : B = B' := Basis.eq_of_apply_eq fun k ↦
+    Fin.addCases (fun i ↦ (hB₁ i).trans (hB'₁ i).symm) (fun j ↦ (hB₂ j).trans (hB'₂ j).symm) k
+  rw [hBB', hB']
+
+/-- Let `V = H ⊕ N` carry the orientation `oV` induced by the orientations of bases `bH` of `H`
+and `bN` of `N`, where `bN` has `b` vectors followed by `c` vectors, and let `π : V → W` be onto,
+with `W` oriented by a basis `bW` whose vectors are the images under `π` of the last `c` vectors
+of `bN`. Let `B` be a basis of `ker π` made of vectors `bH i - x i`, with `x i ∈ N`, followed by
+the first `b` vectors of `bN`. Then the orientation of `ker π` that `oV` and the orientation of
+`bW` induce through `0 → ker π → V → W → 0` is that of `B`. -/
+theorem shortExactLeft_reindex_map_prodEquivOfIsCompl_prod (hc : IsCompl H N)
+    (bH : Basis (Fin a) K H) (bN : Basis (Fin (b + c)) K N) (x : Fin a → N)
+    (ha : finrank K H = a) (hn : finrank K N = b + c) (π : V →ₗ[K] W)
+    (hπ : Function.Surjective π) (bW : Basis (Fin c) K W)
+    (hk : finrank K (LinearMap.ker π) = a + b) (hw : finrank K W = c)
+    (hW : ∀ l, π (bN (Fin.natAdd b l)) = bW l) (B : Basis (Fin (a + b)) K (LinearMap.ker π))
+    (hB₁ : ∀ i, (B (Fin.castAdd b i) : V) = bH i - x i)
+    (hB₂ : ∀ j, (B (Fin.natAdd a j) : V) = bN (Fin.castAdd c j)) :
+    shortExactLeft (LinearMap.ker π).injective_subtype π.exact_subtype_ker_map hπ hk hw
+      (Orientation.reindex K V (finCongr (add_assoc a b c).symm)
+        (Orientation.map (Fin (a + (b + c))) (Submodule.prodEquivOfIsCompl H N hc)
+          (bH.orientation.prod bN.orientation ha hn))) bW.orientation = B.orientation := by
+  obtain ⟨BV, hBV₁, hBV₂, hBV⟩ :=
+    exists_basis_orientation_eq_map_prodEquivOfIsCompl_prod hc bH bN x ha hn
+  rw [← hBV, ← Basis.orientation_reindex, shortExactLeft_eq_iff]
+  refine shortExact_basis_orientation _ _ _ _ _ _ _ _ (fun k ↦ ?_) (fun l ↦ ?_)
+  · refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) k
+    · rw [Basis.reindex_apply, Submodule.subtype_apply, hB₁,
+        show (finCongr (add_assoc a b c).symm).symm (Fin.castAdd c (Fin.castAdd b i)) =
+          Fin.castAdd (b + c) i from Fin.ext (by simp), hBV₁]
+    · rw [Basis.reindex_apply, Submodule.subtype_apply, hB₂,
+        show (finCongr (add_assoc a b c).symm).symm (Fin.castAdd c (Fin.natAdd a j)) =
+          Fin.natAdd a (Fin.castAdd c j) from Fin.ext (by simp), hBV₂]
+  · rw [Basis.reindex_apply,
+      show (finCongr (add_assoc a b c).symm).symm (Fin.natAdd (a + b) l) =
+        Fin.natAdd a (Fin.natAdd b l) from Fin.ext (by simp [Nat.add_assoc]), hBV₂, hW]
+
+/-- Let `V = H ⊕ N` carry the orientation `oV` induced by the orientations of bases `bH` of `H`
+and `bN` of `N`, where `bN` has `b` vectors followed by `c` vectors, and let `π : V → W` be onto,
+with `W` oriented by a basis `bW` whose vectors are the images under `π` of the last `c` vectors
+of `bN`. If the vectors `bH i - x i`, with `x i ∈ N`, and the first `b` vectors of `bN` lie in
+`ker π`, then they form a basis of `ker π`, and its orientation is the one that `oV` and the
+orientation of `bW` induce through `0 → ker π → V → W → 0`. -/
+theorem exists_basis_orientation_eq_shortExactLeft_reindex_map_prodEquivOfIsCompl_prod
+    (hc : IsCompl H N) (bH : Basis (Fin a) K H) (bN : Basis (Fin (b + c)) K N) (x : Fin a → N)
+    (ha : finrank K H = a) (hn : finrank K N = b + c) (π : V →ₗ[K] W)
+    (hπ : Function.Surjective π) (bW : Basis (Fin c) K W)
+    (hk : finrank K (LinearMap.ker π) = a + b) (hw : finrank K W = c)
+    (hW : ∀ l, π (bN (Fin.natAdd b l)) = bW l) (hx : ∀ i, π ((bH i : V) - x i) = 0)
+    (hb : ∀ j, π (bN (Fin.castAdd c j)) = 0) :
+    ∃ B : Basis (Fin (a + b)) K (LinearMap.ker π),
+      (∀ i, (B (Fin.castAdd b i) : V) = bH i - x i) ∧
+      (∀ j, (B (Fin.natAdd a j) : V) = bN (Fin.castAdd c j)) ∧
+      B.orientation =
+        shortExactLeft (LinearMap.ker π).injective_subtype π.exact_subtype_ker_map hπ hk hw
+          (Orientation.reindex K V (finCongr (add_assoc a b c).symm)
+            (Orientation.map (Fin (a + (b + c))) (Submodule.prodEquivOfIsCompl H N hc)
+              (bH.orientation.prod bN.orientation ha hn))) bW.orientation := by
+  obtain ⟨BV, hBV₁, hBV₂, -⟩ :=
+    exists_basis_orientation_eq_map_prodEquivOfIsCompl_prod hc bH bN x ha hn
+  let u : Fin (a + b) → LinearMap.ker π :=
+    Fin.append (fun i ↦ ⟨bH i - x i, hx i⟩) (fun j ↦ ⟨bN (Fin.castAdd c j), hb j⟩)
+  -- In `V`, the family `u` is the restriction of `BV` to its first `a + b` indices.
+  have hu : (LinearMap.ker π).subtype ∘ u = BV ∘ Fin.castLE (by omega) := by
+    funext k
+    refine Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_) k
+    · have hi : ∀ h, Fin.castLE h (Fin.castAdd b i) = Fin.castAdd (b + c) i :=
+        fun _ ↦ Fin.ext (by simp)
+      simp [u, hBV₁, hi]
+    · have hj : ∀ h, Fin.castLE h (Fin.natAdd a j) = Fin.natAdd a (Fin.castAdd c j) :=
+        fun _ ↦ Fin.ext (by simp)
+      simp [u, hBV₂, hj]
+  have hli : LinearIndependent K u := LinearIndependent.of_comp _
+    (hu ▸ BV.linearIndependent.comp _ (Fin.castLE_injective _))
+  let B := basisOfLinearIndependentOfCardEqFinrank' u hli (by simp [hk])
+  have hB₁ : ∀ i, (B (Fin.castAdd b i) : V) = bH i - x i := fun i ↦ by simp [B, u]
+  have hB₂ : ∀ j, (B (Fin.natAdd a j) : V) = bN (Fin.castAdd c j) := fun j ↦ by simp [B, u]
+  exact ⟨B, hB₁, hB₂, (shortExactLeft_reindex_map_prodEquivOfIsCompl_prod hc bH bN x ha hn π hπ
+    bW hk hw hW B hB₁ hB₂).symm⟩
+
+end IsCompl
 
 end Orientation
