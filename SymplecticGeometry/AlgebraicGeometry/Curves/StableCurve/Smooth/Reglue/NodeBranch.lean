@@ -114,16 +114,14 @@ private theorem nodeBranch_subset_image_reglueMove_of_forall [hL : Fact (3 ≤ F
           (of ![Z e *ᵥ ![σ e, 1], w]).det ≠ 0} := by
   set R := C.reglueMove hC y Z σ τ x v
   set w₀ := Z e *ᵥ ![σ e, 1]
-  have hw₀ : w₀ ≠ 0 := fun h0 ↦
-    one_ne_zero (congrFun (eq_zero_of_mulVec_eq_zero (hdet e) h0) 1)
+  have hw₀ : w₀ ≠ 0 := mulVec_vecCons_one_ne_zero (hdet e) _
   -- The line `γ` through `w₀` in a direction `u` not proportional to `w₀`.
   obtain ⟨u, hu⟩ := exists_det_ne_zero_of_ne_zero hw₀
   set γ : ℂ → Fin 2 → ℂ := fun s ↦ w₀ + s • u
   have hγc : Continuous γ := by fun_prop
   have hγ0 : γ 0 = w₀ := by simp [γ]
   have hdetγ (s : ℂ) : (of ![w₀, γ s]).det = s * (of ![w₀, u]).det := by
-    rw [det_of_add_smul_right]
-    simp [det_fin_two, mul_comm]
+    rw [det_of_add_smul_right, det_of_self, zero_add]
   have hdetu (s : ℂ) : (of ![γ s, u]).det = (of ![w₀, u]).det := by
     simp only [γ, det_fin_two, of_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
       cons_val_zero, cons_val_one]
@@ -229,8 +227,7 @@ theorem eventually_nodeBranch_subset_image_reglueMove [hL : Fact (3 ≤ Fintype.
     C.eventually_reglueMove_line_image_mem_nhdsWithin y hy hZ hL.out hC hdet hyC hD]
     with p hτ hct hproj hproj₀ hoff hnode hline v e hev he U V t φ hφ N hN
   -- The moved flag point of `e` is a nonzero point at a node that stays.
-  have hw₀ : Z e *ᵥ ![p.1.1 e, 1] ≠ 0 := fun h0 ↦
-    one_ne_zero (congrFun (eq_zero_of_mulVec_eq_zero (hdet e) h0) 1)
+  have hw₀ : Z e *ᵥ ![p.1.1 e, 1] ≠ 0 := mulVec_vecCons_one_ne_zero (hdet e) _
   have hst₀ : C.IsAtStayingNode Z p.1.1 p.1.2 v (Z e *ᵥ ![p.1.1 e, 1]) :=
     (C.isAtStayingNode_def Z p.1.1 p.1.2 v _).2 ⟨e, hev, he, by
       rw [det_fin_two]; simp only [of_apply, cons_val_zero, cons_val_one]; ring⟩

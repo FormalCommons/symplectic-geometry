@@ -9,6 +9,7 @@ public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import TauCeti.Topology.Compactification.OnePoint.Division
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.LinearAlgebra.Projectivization.OnePoint
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Scalar
 
@@ -85,7 +86,6 @@ theorem crossRatio_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K}
   open Matrix Projectivization in
   have hd {i j : Fin 4} (h : p i ≠ p j) : (of ![v i, v j]).det ≠ 0 :=
     fun h' ↦ h ((eq_iff_det_eq_zero (hp i) (hp j)).2 h')
-  have hself (u : Fin 2 → K) : (of ![u, u]).det = 0 := by simp [det_fin_two]; ring
   have h01' := hd h01
   have h20 := hd (Ne.symm h02)
   have h21 := hd (Ne.symm h12)
@@ -110,7 +110,7 @@ theorem crossRatio_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K}
   have h0 : g • p 0 = ((0 : K) : OnePoint K) := by
     rw [hg]
     simp only [equivProjectivization_symm_apply_mk, hgv, hMv]
-    simp [hself, h01', h20]
+    simp [h01', h20]
   have h1 : g • p 1 = ((1 : K) : OnePoint K) := by
     rw [hg]
     simp only [equivProjectivization_symm_apply_mk, hgv, hMv, cons_val_one, cons_val_zero,
@@ -120,7 +120,7 @@ theorem crossRatio_eq_det {p : Fin 4 → OnePoint K} {v : Fin 4 → Fin 2 → K}
   have h2 : g • p 2 = ∞ := by
     rw [hg]
     simp only [equivProjectivization_symm_apply_mk, hgv, hMv]
-    simp [hself]
+    simp
   rw [crossRatio_eq_gl_smul _ h0 h1 h2, hg]
   simp only [equivProjectivization_symm_apply_mk, hgv, hMv, cons_val_one, cons_val_zero]
   by_cases h : (of ![v 0, v 1]).det * (of ![v 2, v 3]).det = 0
