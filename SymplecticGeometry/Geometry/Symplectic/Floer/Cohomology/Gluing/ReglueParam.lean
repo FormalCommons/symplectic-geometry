@@ -8,10 +8,13 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.MobiusBranchCoordinates
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Restrict
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
-# The branch coordinates of a datum
+# The branch coordinates and the regluing parameter of a datum
 
 Let `x : Floer.ThickenedTrajectory σ p q β h 𝔰 A` be a thickened trajectory and `α ∈ A` a datum.
 The segment of `α`, `x.domain.segment (x.start α) (x.stop α) _`, is a tree of spheres; marked by
@@ -38,16 +41,41 @@ The point with coordinate `w` at a branch `e` of the curve over `x.b α` is then
 sends to `e` (`Floer.ThickenedTrajectory.pt_branchCoord`). So a gluing parameter `τ` of the segment
 at a node becomes `ε⁻² τ` in these coordinates, and a displacement `y` of a node becomes `ε⁻¹ y`.
 
+A gluing parameter `g : x.GluingParam` then gives a parameter `(σ, τ, x')` of the regluing clause
+of the chart of `α` in these coordinates (`Floer.ThickenedTrajectory.reglueParam`). Its `τ` is
+the parameter `Floer.TrajectoryDomain.glueParam` of the gluing at the node of `x.domain` under
+each node of the curve, times `ε⁻²`. Its `σ` is, at each branch, the affine coordinate
+(`TreeCurve.branchAffineCoord`) of the moved flag point `TreeCurve.stratumPoint g.y (inl e')` in
+the rescaled coordinate; away from the pole of that coordinate, the moved node is the point with
+that coordinate (`Floer.ThickenedTrajectory.pt_branchCoord_reglueNodePos`). The motion of the
+marks is carried by `x'` alone. Both are also given as functions of the break parameters, the
+node parameters and the positions `y` (`Floer.ThickenedTrajectory.reglueGlue`,
+`Floer.ThickenedTrajectory.reglueNodePos`). At `g = 0`, with the present auxiliary marks, the
+parameter is the centre `(0, 0, x₀)` of every regluing
+(`Floer.ThickenedTrajectory.reglueParam_zero`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.branchScale`: the rescaling factor `ε > 0`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.branchCoord`: the branch coordinates of a datum.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.domainBranch`: the branch of `x.domain` under a
+  branch of the curve over `x.b α`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.reglueGlue`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.reglueNodePos`: the gluing parameters and the node
+  positions of a datum, from plain data.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.reglueParam`: the regluing parameter of a gluing
+  parameter.
 
 ## Main results
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.branchScale_pos`: `0 < ε`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.pt_branchCoord`: the point with coordinate `w` at
   a branch, in terms of `x.φ α` and the centred coordinate of the segment.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.pt_branchCoord_reglueNodePos`: the moved node is
+  the point with coordinate `σ e`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.reglueParam_zero`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.reglueParam_zero_mem`: at `g = 0` the parameter is
+  the centre of every regluing.
 
 ## References
 
@@ -164,6 +192,139 @@ theorem pt_branchCoord (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) (w : �
         ofHomogeneous ((x.domain.segment (x.start α) (x.stop α) _).centeredCoord
           ((x.φ α).toIso.branchEquiv.symm e) *ᵥ ![(x.branchScale α : ℂ) * w, 1])⟩ := by
   rw [← pt_branchCoord_branchEquiv, Equiv.apply_symm_apply]
+
+/-! ### The regluing parameter of a datum -/
+
+/-- **The branch of the domain under a branch of the curve of a datum**: the branch of
+`x.domain` that the branch `e` of the curve over `x.b α` comes from, through `x.φ α` and the
+inclusion of the segment of `α` into `x.domain`. -/
+def domainBranch (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) :
+    (serreGraph x.domain.data).E :=
+  (serreGraphRestrictHom x.domain.data _).mapE ((x.φ α).toIso.branchEquiv.symm e)
+
+theorem domainBranch_def (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) :
+    x.domainBranch α e =
+      (((x.φ α).toIso.branchEquiv.symm e).1.val, ((x.φ α).toIso.branchEquiv.symm e).2) :=
+  serreGraphRestrictHom_mapE _ _ _
+
+/-- **The gluing parameters of a datum, from plain data.** For break parameters `a` and node
+parameters `t` of `x.domain`, the parameter at a flag `f` of the curve over `x.b α` is
+`ε⁻² * TrajectoryDomain.glueParam a t f'`, for `ε = x.branchScale α` and `f'` the flag of
+`x.domain` that `f` comes from (`domainBranch`): `a j ^ (2π)` if `f'` is the break `j`, and
+`t f'` otherwise. -/
+def reglueGlue (a : Fin x.domain.length → ℝ) (t : x.domain.Flag → ℂ)
+    (f : (α.val.2.chart.fibre (x.b α)).Flag) : ℂ :=
+  ((x.branchScale α : ℂ) ^ 2)⁻¹ * x.domain.glueParam a t (x.domainBranch α (f, false)).1
+
+theorem reglueGlue_def (a : Fin x.domain.length → ℝ) (t : x.domain.Flag → ℂ)
+    (f : (α.val.2.chart.fibre (x.b α)).Flag) :
+    x.reglueGlue α a t f =
+      ((x.branchScale α : ℂ) ^ 2)⁻¹ * x.domain.glueParam a t (x.domainBranch α (f, false)).1 :=
+  (rfl)
+
+/-- With no break glued and no node smoothed, the gluing parameters of a datum vanish. -/
+@[simp]
+theorem reglueGlue_zero : x.reglueGlue α 0 0 = 0 := by
+  funext f
+  rw [reglueGlue_def, TrajectoryDomain.glueParam_zero, Pi.zero_apply, mul_zero, Pi.zero_apply]
+
+/-- **The node positions of a datum, from plain data.** For positions `y` of the special points of
+`x.domain`, the position at a branch `e` of the curve over `x.b α` is `ε⁻¹` times the affine
+coordinate (`TreeCurve.branchAffineCoord`) of the moved flag point
+`TreeCurve.stratumPoint y (inl e')` in the centred coordinate at `e'`, for `ε = x.branchScale α`
+and `e'` the branch of `x.domain` that `e` comes from (`domainBranch`). -/
+def reglueNodePos (y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ)
+    (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) : ℂ :=
+  (x.branchScale α : ℂ)⁻¹ * x.domain.branchAffineCoord x.domain.centeredCoord 0
+    (x.domainBranch α e)
+    (OnePoint.toHomogeneous (x.domain.stratumPoint y (.inl (x.domainBranch α e))))
+
+theorem reglueNodePos_def (y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ)
+    (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) :
+    x.reglueNodePos α y e = (x.branchScale α : ℂ)⁻¹ * x.domain.branchAffineCoord
+      x.domain.centeredCoord 0 (x.domainBranch α e)
+      (OnePoint.toHomogeneous (x.domain.stratumPoint y (.inl (x.domainBranch α e)))) :=
+  (rfl)
+
+/-- The node position at a branch is the affine coordinate of the moved flag point in the
+rescaled centred coordinate there. -/
+theorem reglueNodePos_eq_branchAffineCoord_mul_dilation (y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ)
+    (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) :
+    x.reglueNodePos α y e = x.domain.branchAffineCoord
+      (fun e' ↦ x.domain.centeredCoord e' * !![(x.branchScale α : ℂ), 0; 0, 1]) 0
+      (x.domainBranch α e)
+      (OnePoint.toHomogeneous (x.domain.stratumPoint y (.inl (x.domainBranch α e)))) := by
+  rw [StableCurve.TreeCurve.branchAffineCoord_mul_dilation, smul_zero, reglueNodePos_def]
+
+/-- **The moved node in the branch coordinates of a datum.** Where the moved flag point
+`TreeCurve.stratumPoint y (inl e')` of the branch `e'` of `x.domain` under a branch `e` is not the
+pole of the centred coordinate at `e'`, the point with coordinate `x.reglueNodePos α y e` at `e`
+in `x.branchCoord α` is the image under `x.φ α` of that moved flag point. -/
+theorem pt_branchCoord_reglueNodePos (y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ)
+    (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool)
+    (h : x.domain.branchCoord x.domain.centeredCoord 0 (x.domainBranch α e)
+      (OnePoint.toHomogeneous (x.domain.stratumPoint y (.inl (x.domainBranch α e)))) 1 ≠ 0) :
+    (x.branchCoord α).pt e (x.reglueNodePos α y e) =
+      x.φ α ⟨(flagPoint (x.domain.segment (x.start α) (x.stop α) _).data
+          ((x.φ α).toIso.branchEquiv.symm e)).1,
+        x.domain.stratumPoint y (.inl (x.domainBranch α e))⟩ := by
+  have hc : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).centeredCoord
+      ((x.φ α).toIso.branchEquiv.symm e) = x.domain.centeredCoord (x.domainBranch α e) :=
+    congrFun (x.domain.toTreeCurve.centeredCoord_restrict
+      (x.domain.isConvex_segmentSet (x.start_lt_stop α))
+      ⟨_, x.domain.cylinders_castPred_mem_segmentSet (x.start_lt_stop α)⟩ _) _
+  have hp := (x.domain.ofHomogeneous_eq_ofHomogeneous_mulVec_iff x.domain.centeredCoord 0
+    (x.domainBranch α e) (x.domain.det_centeredCoord_ne_zero _)
+    (OnePoint.toHomogeneous_ne_zero _) _).2 ⟨h, rfl⟩
+  rw [OnePoint.ofHomogeneous_toHomogeneous, Pi.zero_apply, zero_add] at hp
+  rw [pt_branchCoord, hc, reglueNodePos_def, ← mul_assoc,
+    mul_inv_cancel₀ (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne'), one_mul, ← hp]
+
+/-- With no special point moved, the node positions of a datum vanish. -/
+@[simp]
+theorem reglueNodePos_zero : x.reglueNodePos α 0 = 0 := by
+  funext e
+  rw [reglueNodePos_def, StableCurve.TreeCurve.stratumPoint_zero,
+    ← StableCurve.TreeCurve.specialVector_def,
+    StableCurve.TreeCurve.branchAffineCoord_centeredCoord_specialVector_inl, mul_zero,
+    Pi.zero_apply]
+
+/-- **The regluing parameter of a datum** ([Pardon2016], §C.1). For a gluing parameter `g` of `x`
+and positions `x'` of the auxiliary marks of the curve over `x.b α`, the parameter `(σ, τ, x')`
+of the regluing clause of the chart of `α`, in the branch coordinates `x.branchCoord α`:
+
+* `τ = reglueGlue x α g.breakParam g.nodeParam`: at each node of the segment of `α`, the break
+  parameter `a ^ (2π)` at a break and the plumbing parameter `g.τ` at a bubble node, multiplied
+  by `ε⁻²` for the rescaled coordinates;
+* `σ = reglueNodePos x α g.y`: the position of each moved node in these coordinates. It carries
+  the motion of the nodes of the segment; the motion of its marks, those of `α` included, is
+  carried by `x'` alone. -/
+def reglueParam (g : x.GluingParam)
+    (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i) :
+    CurveChart.ReglueParam α.val.2.chart (x.b α) :=
+  (x.reglueNodePos α g.y, x.reglueGlue α g.breakParam g.nodeParam, x')
+
+theorem reglueParam_def (g : x.GluingParam)
+    (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i) :
+    x.reglueParam α g x' =
+      (x.reglueNodePos α g.y, x.reglueGlue α g.breakParam g.nodeParam, x') :=
+  (rfl)
+
+/-- **The regluing parameter of the gluing parameter `0`**: with the present auxiliary marks, it
+is the centre `(0, 0, x₀)` of every regluing. -/
+@[simp]
+theorem reglueParam_zero :
+    x.reglueParam α 0 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr) =
+      (0, 0, (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr) := by
+  rw [reglueParam_def, GluingParam.y_zero, GluingParam.breakParam_zero,
+    GluingParam.nodeParam_zero, reglueNodePos_zero, reglueGlue_zero]
+
+/-- The regluing parameter of the gluing parameter `0`, with the present auxiliary marks, lies in
+the open set of every regluing in the branch coordinates of the datum. -/
+theorem reglueParam_zero_mem (R : α.val.2.chart.Regluing (x.branchCoord α)) :
+    x.reglueParam α 0 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr) ∈ R.U := by
+  rw [reglueParam_zero]
+  exact R.center_mem
 
 end ThickenedTrajectory
 
