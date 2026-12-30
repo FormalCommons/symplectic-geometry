@@ -567,8 +567,8 @@ Write `W = V_I ⊓ V_J` for the open `footprintOpens I ⊓ footprintOpens J` of 
 keeps each point of `X`. -/
 
 /-- For finite `I`, `J`, the map from the open `U_I = footprintInter I J` of `V_I` to the open
-`V_I ⊓ V_J` of `X` that keeps each point of `X`. It is a homeomorphism; it is used to read
-sheaves on `U_I` as sheaves on the open `V_I ⊓ V_J` of `X`. -/
+`V_I ⊓ V_J` of `X` that keeps each point of `X`, used to read sheaves on `U_I` as sheaves on the
+open `V_I ⊓ V_J` of `X`. -/
 def footprintInterToInf (I J : Finset A) :
     TopCat.of (𝒜.footprintInter I J) ⟶
       TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X))) :=

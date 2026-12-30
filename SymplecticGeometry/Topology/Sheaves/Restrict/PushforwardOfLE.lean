@@ -8,15 +8,16 @@ module
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 
 /-!
-# Restricting a pushforward to an open, through a larger open of the source
+# Restricting a pushforward to an open, through an open of the source over it
 
 Let `f : X ⟶ Y` be continuous, `U` an open of `Y` and `U'` an open of `X` that contains the
 preimage `f⁻¹(U)`, and let `e : U' → U` be a continuous map that agrees with `f` on the points of
-`U'` (so `U'` maps into `U` only through `e`, and `e⁻¹(V) = f⁻¹(V)` for every open `V` of `U`).
-Then restricting `f_* G` to `U` is pushing the restriction of `G` to `U'` forward along `e`,
+`U'`. Then `U'` and `f⁻¹(U)` have the same points, and `e⁻¹(V)` is `f⁻¹(V)` for every open `V`
+of `U`.
+So restricting `f_* G` to `U` is pushing the restriction of `G` to `U'` forward along `e`,
 naturally in `G`. For `U' = f⁻¹(U)` and `e` the restriction of `f`, this is
 `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`; the generality lets
-`U'` be an open of `X` that is equal to `f⁻¹(U)` only as a set, or larger.
+`U'` be an open of `X` that is equal to `f⁻¹(U)` as a set but not as a term.
 
 ## Main declarations
 
@@ -62,7 +63,7 @@ theorem functor_obj_map_obj_eq_map_obj_functor_obj (V : Opens U) :
     exact (congrArg (· ∈ V) this).mpr hz
 
 include hU' he in
-/-- **Restricting a pushforward through a larger open of the source.** For `f : X ⟶ Y`, an open
+/-- **Restricting a pushforward through an open of the source over it.** For `f : X ⟶ Y`, an open
 `U` of `Y`, an open `U'` of `X` that contains `f⁻¹(U)` and `e : U' → U` that agrees with `f`,
 pushing a sheaf forward along `f` and restricting it to `U` is the same as restricting it to `U'`
 and pushing it forward along `e`, naturally in the sheaf: both give the sections of the sheaf over
