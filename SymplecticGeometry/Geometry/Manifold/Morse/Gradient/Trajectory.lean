@@ -341,6 +341,40 @@ theorem mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient
     (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
       g hf hab hw).ne
 
+/-- **The derivative of the time to a level in closed form.** Let `z` be a point whose orbit
+under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`;
+write `τ = Flow.levelCrossingTime φ f c'`, `T = τ z` and `x = φ T z`. Then the derivative of `τ`
+at `z` sends `u` to `-df_x (Dφ_T u) / df_x (-∇f x)`, where the denominator is negative
+(`mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`).
+-/
+theorem mvfderiv_levelCrossingTime_negGradientFlow_apply
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
+    (hc' : f b < c' ∧ c' < f a) (u : TangentSpace 𝓘(ℝ, E) z) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime (negGradientFlow g hf) f c') z u =
+      -mvfderiv 𝓘(ℝ, E) f
+          (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z)
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E)
+            (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z)) z u) /
+        mvfderiv 𝓘(ℝ, E) f
+          (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z)
+          (-mgradient 𝓘(ℝ, E) f
+            (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z)) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
+  have hzc := notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+  have hw := (negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b
+    (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) hz
+  rw [← Pi.neg_apply (f := mgradient 𝓘(ℝ, E) f)]
+  exact mvfderiv_levelCrossingTime_apply (contMDiff_neg_mgradient_one hf) hcomplete
+    (flowOf_neg_mgradient_eq_negGradientFlow g hf)
+    (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
+    (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
+    ((hf.of_le one_le_two) _)
+    (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+      g hf hab hw).ne u
+
 /-- **The flow between two level slices is a diffeomorphism.** Let `f` be `C^(n+1)`, `1 ≤ n`,
 `a ≠ b`, and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices
 `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` and `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c'}` of the negative gradient flow `φ` of

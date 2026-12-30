@@ -91,6 +91,8 @@ restricted to the other slice.
   is the map that flows each point to the point where its orbit crosses the level.
 * `TauCeti.mfderiv_flow_levelCrossingTime_apply`: the derivative of that map is the derivative of
   the flow at the crossing time plus the derivative of the crossing time times the field.
+* `TauCeti.mvfderiv_levelCrossingTime_apply`: the derivative of the crossing time sends `u` to
+  `-dg (DΦ_T u) / dg (v)`, both taken at the crossing point.
 * `TauCeti.mvfderiv_levelCrossingTime_apply_self`: the derivative of the crossing time along the
   field is `-1`.
 * `TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos`: each orbit meets a level crossed
@@ -200,6 +202,23 @@ theorem levelCrossingTime_eventuallyEq_flowHittingTime
   have hyc : g (Φ (flowHittingTime v g T x y) y) = c := by rw [← hc, ← hΦ, hy.2]
   exact Flow.levelCrossingTime_eq_of_subsingleton huniq_y hyc
 
+/-- **The map to the level is a transition.** Under the hypotheses of
+`TauCeti.levelCrossingTime_eventuallyEq_flowHittingTime`, near `x` the map
+`y ↦ Φ (Flow.levelCrossingTime Φ g c y) y` is the transition `flowTransition v g T x` to the
+section through the crossing point, with `T = Flow.levelCrossingTime Φ g c x`. -/
+theorem flow_levelCrossingTime_eventuallyEq_flowTransition
+    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hcomplete : IsCompleteVectorField v)
+    (hΦ : flowOf v = ⇑Φ) (huniq : ∀ᶠ y in 𝓝 x, {t | g (Φ t y) = c}.Subsingleton)
+    (hx : ∃ t, g (Φ t x) = c)
+    (hg : ContMDiffAt I 𝓘(ℝ) 1 g (Φ (Flow.levelCrossingTime Φ g c x) x))
+    (hgv : mvfderiv I g (Φ (Flow.levelCrossingTime Φ g c x) x)
+      (v (Φ (Flow.levelCrossingTime Φ g c x) x)) ≠ 0) :
+    (fun y ↦ Φ (Flow.levelCrossingTime Φ g c y) y) =ᶠ[𝓝 x]
+      flowTransition v g (Flow.levelCrossingTime Φ g c x) x := by
+  filter_upwards [levelCrossingTime_eventuallyEq_flowHittingTime hv hcomplete hΦ huniq hx hg
+    hgv] with y hy
+  rw [flowTransition_apply, hy, hΦ]
+
 /-- **The kernel of the derivative of the map to the level.** Let `v` be a complete `C¹` field on a
 manifold without boundary, with flow `Φ`, and let the orbits through a neighbourhood of `x` meet
 the level `{g = c}` at most once. If the orbit of `x` meets the level at a point where `g` is `C¹`
@@ -214,11 +233,7 @@ theorem ker_mfderiv_flow_levelCrossingTime
       (v (Φ (Flow.levelCrossingTime Φ g c x) x)) ≠ 0) :
     (mfderiv I I (fun y ↦ Φ (Flow.levelCrossingTime Φ g c y) y) x).ker = ℝ ∙ v x := by
   set T := Flow.levelCrossingTime Φ g c x
-  -- Near `x`, the map to the level is the transition to the section through `Φ T x`.
-  have hF : (fun y ↦ Φ (Flow.levelCrossingTime Φ g c y) y) =ᶠ[𝓝 x] flowTransition v g T x := by
-    filter_upwards [levelCrossingTime_eventuallyEq_flowHittingTime hv hcomplete hΦ huniq hx hg
-      hgv] with y hy
-    rw [flowTransition_apply, hy, hΦ]
+  have hF := flow_levelCrossingTime_eventuallyEq_flowTransition hv hcomplete hΦ huniq hx hg hgv
   have hT := hcomplete.mem_flowDomain T x
   rw [← hΦ] at hg hgv
   have hD (w : TangentSpace I x) :
@@ -382,6 +397,37 @@ theorem mvfderiv_levelCrossingTime_apply_self
     rwa [add_smul, one_smul]
   have hv0 : v (Φ T x) ≠ 0 := fun h ↦ hgv (by rw [h, map_zero])
   exact eq_neg_of_add_eq_zero_left ((smul_eq_zero.1 hsum).resolve_right hv0)
+
+omit hn hv hcomplete hΦ in
+/-- **The derivative of the crossing time in closed form.** Under the hypotheses of
+`TauCeti.ker_mfderiv_flow_levelCrossingTime`, write `τ` for the crossing time
+`Flow.levelCrossingTime Φ g c`, `T = τ x` and `q = Φ T x` for the crossing point. Then the
+derivative of `τ` at `x` sends `u` to `-dg_q (DΦ_T u) / dg_q (v q)`. -/
+theorem mvfderiv_levelCrossingTime_apply
+    (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hcomplete : IsCompleteVectorField v)
+    (hΦ : flowOf v = ⇑Φ) (huniq : ∀ᶠ y in 𝓝 x, {t | g (Φ t y) = c}.Subsingleton)
+    (hx : ∃ t, g (Φ t x) = c)
+    (hg : ContMDiffAt I 𝓘(ℝ) 1 g (Φ (Flow.levelCrossingTime Φ g c x) x))
+    (hgv : mvfderiv I g (Φ (Flow.levelCrossingTime Φ g c x) x)
+      (v (Φ (Flow.levelCrossingTime Φ g c x) x)) ≠ 0) (u : TangentSpace I x) :
+    mvfderiv I (Flow.levelCrossingTime Φ g c) x u =
+      -mvfderiv I g (Φ (Flow.levelCrossingTime Φ g c x) x)
+          (mfderiv I I (Φ (Flow.levelCrossingTime Φ g c x)) x u) /
+        mvfderiv I g (Φ (Flow.levelCrossingTime Φ g c x) x)
+          (v (Φ (Flow.levelCrossingTime Φ g c x) x)) := by
+  set T := Flow.levelCrossingTime Φ g c x
+  -- The map to the level agrees near `x` with a transition, so `dg` at the crossing point kills
+  -- its derivative `dτ u • v + DΦ_T u`.
+  have h0 : mvfderiv I g (Φ T x)
+      (mfderiv I I (fun y ↦ Φ (Flow.levelCrossingTime Φ g c y) y) x u) = 0 := by
+    rw [(flow_levelCrossingTime_eventuallyEq_flowTransition hv hcomplete hΦ huniq hx hg
+      hgv).mfderiv_apply_eq u]
+    exact mvfderiv_mfderiv_flowTransition_apply_eq_zero hv (hcomplete.mem_flowDomain T x)
+      (by rw [hΦ]) hg hgv u
+  rw [mfderiv_flow_levelCrossingTime_apply hv hcomplete hΦ huniq hx hg hgv, map_add, map_smul,
+    smul_eq_mul] at h0
+  rw [eq_div_iff hgv]
+  linarith
 
 /-- **The crossing point is `C^n` where the crossing is transverse.** Under the hypotheses of
 `TauCeti.contMDiffAt_levelCrossingTime`, the map `y ↦ Φ (Flow.levelCrossingTime Φ g c y) y`, which
