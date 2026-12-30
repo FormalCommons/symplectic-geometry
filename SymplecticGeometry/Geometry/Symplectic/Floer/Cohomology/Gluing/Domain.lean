@@ -27,7 +27,8 @@ parameters, after Pardon's Appendix C [Pardon2016], form the structure
 * positions `y` of the special points of the domain, in the slice
   `Floer.TrajectoryDomain.stratumSlice` of the parameters along the stratum, which keeps in place
   the special points at `0` and `∞` of each cylinder and `min 3 k` of the `k` special points of
-  each sphere component (`Trajectory/MoveSpecialPoints.lean`); the translations of the cylinders
+  each sphere component, among them its special point at `∞` if it has one
+  (`Trajectory/MoveSpecialPoints.lean`); the translations of the cylinders
   and the reparametrizations of the spheres with fewer than three special points remain;
 * for each flow line `x.flowLine i`, nonnegative weights `c i v` at the vertices `v` of `𝔰`
   strictly between its end vertex and its start vertex at which its barycentric coordinates
