@@ -1939,11 +1939,14 @@ is the stable counterpart of `Orientation/UnstableTrivialization.lean`.
   (`SlabBoxEstimates.exists_forall_mapsConeGraphs_mul_add_div_of_hasFDerivAt`),
   and the unit steps up to $t_n$ bring the slope below any $\delta>0$.
 
-**Step 3: orientations through the box, `Orientation/BoxPassage.lean`**
+**Step 3: orientations through the box, `Orientation/BoxBroken.lean`**
 (about 400 lines).
-`SymplecticGeometry.IsMorseSmaleGradient.eventually_orientation_map_mfderiv_negGradientFlow_of_broken`:
-in the setting above, read $T_{z_n}M$ through the differential of a chart
-of the maximal `C¹` atlas at $z_0$, and fix a complement `H` of the reading
+`SymplecticGeometry.NegGradientBoxChart.eventually_orientation_map_mfderiv_negGradientFlow_of_broken`:
+in the setting above, for a box chart `B` at `r` that reads $W^s(r)$ and
+$W^u(r)$ on a closed ball, and with $C_n$ the range of a map `ι n` into
+$T_{y_n}M$ whose readings in a chart at $y_0$ tend to that of `ι₀`, read
+$T_{z_n}M$ through the differential of a chart of the maximal `C¹` atlas at
+$z_0$, and fix a complement `H` of the reading
 of $T_{z_0}W^u(r)$. Then eventually $D_n$ maps $C_n$ onto a subspace $G_n$
 whose reading is the graph over that of $T_{z_0}W^u(r)$ of a linear map
 into `H` tending to `0`, and $D_n$ followed by the projection along `H`
