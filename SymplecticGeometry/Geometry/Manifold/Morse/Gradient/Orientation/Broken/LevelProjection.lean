@@ -188,8 +188,7 @@ theorem exists_unstableSetInterStableSetOrientation_eq_orientation_iff_neg_one_p
       (Orientation.reindex ℝ _ _).injective.eq_iff]
   · rw [Module.Ray.neg_units_smul, one_smul, ← Basis.orientation_ne_iff_eq_neg] at H
     rw [Module.Ray.neg_units_smul, one_smul, eq_comm (a := b.orientation)]
-    rw [show ∀ x y : Orientation ℝ _ (Fin (m₁ + m₂ + 1)), -x = y ↔ x = -y from
-        fun x y ↦ ⟨fun h ↦ h ▸ (neg_neg x).symm, fun h ↦ h ▸ neg_neg y⟩,
+    rw [neg_eq_iff_eq_neg (G := Orientation ℝ _ (Fin (m₁ + m₂ + 1))),
       ← Basis.orientation_ne_iff_eq_neg, ne_eq, ← H, not_not, Basis.orientation_reindex,
       (Orientation.reindex ℝ _ _).injective.eq_iff]
 

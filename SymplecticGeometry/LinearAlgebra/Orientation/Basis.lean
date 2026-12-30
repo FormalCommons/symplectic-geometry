@@ -125,7 +125,6 @@ theorem exists_coe_eq_snoc_cons_append_and_orientation_eq {m₁ m₂ : ℕ}
       ← two_mul, pow_mul]
     simp [i]
 
-
 end Module.Basis
 
 end
