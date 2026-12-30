@@ -8,8 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.QuasiIso
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Universal
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Homology
-import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.PL
-import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.TriangulationCylinder
+import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Extension
 import TauCeti.AlgebraicTopology.Singular.Empty
 
 /-!
@@ -50,8 +49,6 @@ trivial circle bundles* of `ERRATA.md`.
 
 ## Main results
 
-* `SymplecticGeometry.CircleMFSet.IsSaturated.exists_simplicial_hom_spaceMap_eq_id`: a morphism
-  `simplicial Y.hasPrincipalOrbitBundle ⟶ Y` with the identity as map of spaces exists.
 * `SymplecticGeometry.CircleMFSet.IsSaturated.homologyMap_chainsToSingular_eq`: the map on homology
   of `chainsToSingular τ hτ X R` does not depend on `τ`.
 * `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIsoBorel`: the isomorphism
@@ -83,53 +80,8 @@ variable {Y : CircleMFSet.{0}} (hY : Y.IsSaturated)
   (R : Type) [CommRing R]
 
 include hY
-/-- A saturated circle MF-set `Y` receives a morphism `simplicial Y.hasPrincipalOrbitBundle ⟶ Y`
-whose map of spaces is the identity of `Y.space`: the restriction to the end `1` of a retraction
-of `CircleMFSet.triangulationCylinder τ hτ` onto `Y`, for an ordered triangulation `τ` of
-`Y.base`, precomposed with `CircleMFSet.simplicialToSimplicialPL`. -/
-theorem IsSaturated.exists_simplicial_hom_spaceMap_eq_id :
-    ∃ F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y, Hom.spaceMap F = ContinuousMap.id Y.space := by
-  obtain ⟨τ, hτ⟩ := hY.hasCollaredCells.exists_triangulation_isOrdered
-  obtain ⟨h, hh, -⟩ := hY.exists_triangulationCylinder_retraction τ hτ
-  refine ⟨simplicialToSimplicialPL Y.hasPrincipalOrbitBundle ≫ triangulationCylinderι₁ τ hτ ≫ h,
-    ?_⟩
-  rw [comp_spaceMap, spaceMap_triangulationCylinderι₁_comp_eq_id τ hτ hh,
-    simplicialToSimplicialPL_spaceMap]
-  exact ContinuousMap.comp_id _
 
 variable {X R}
-
-/-- For a saturated circle MF-set `Y`, an ordered triangulation `τ` of `Y.base` and
-`F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` with the identity of `Y.space` as map of spaces,
-the map on homology of `CircleMFSet.chainsToSingular τ hτ X R` followed by that of the inverse of
-`CircleMFSet.simplicialChainsIso` and the map of chains of `F` is the identity. -/
-@[reassoc]
-theorem IsSaturated.homologyMap_chainsToSingular_comp_homologyMap_chainsPushforward
-    (τ : Y.base.Triangulation) (hτ : τ.IsOrdered) (F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y)
-    (hF : Hom.spaceMap F = ContinuousMap.id Y.space) (n : ℕ) :
-    HomologicalComplex.homologyMap (chainsToSingular τ hτ X R) n ≫
-        HomologicalComplex.homologyMap
-          ((simplicialChainsIso Y.hasPrincipalOrbitBundle X R).inv ≫ chainsPushforward X R F) n =
-      𝟙 _ := by
-  have := (hY.chainsPushforwardHomotopyEquiv τ hτ X R F hF).homotopyInvHomId.homologyMap_eq n
-  rwa [chainsPushforwardHomotopyEquiv_hom, chainsPushforwardHomotopyEquiv_inv,
-    HomologicalComplex.homologyMap_comp, HomologicalComplex.homologyMap_id] at this
-
-/-- For a saturated circle MF-set `Y`, an ordered triangulation `τ` of `Y.base` and
-`F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` with the identity of `Y.space` as map of spaces,
-the map on homology of the inverse of `CircleMFSet.simplicialChainsIso` followed by the map of
-chains of `F`, followed by that of `CircleMFSet.chainsToSingular τ hτ X R`, is the identity. -/
-@[reassoc]
-theorem IsSaturated.homologyMap_chainsPushforward_comp_homologyMap_chainsToSingular
-    (τ : Y.base.Triangulation) (hτ : τ.IsOrdered) (F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y)
-    (hF : Hom.spaceMap F = ContinuousMap.id Y.space) (n : ℕ) :
-    HomologicalComplex.homologyMap
-          ((simplicialChainsIso Y.hasPrincipalOrbitBundle X R).inv ≫ chainsPushforward X R F) n ≫
-        HomologicalComplex.homologyMap (chainsToSingular τ hτ X R) n =
-      𝟙 _ := by
-  have := (hY.chainsPushforwardHomotopyEquiv τ hτ X R F hF).homotopyHomInvId.homologyMap_eq n
-  rwa [chainsPushforwardHomotopyEquiv_hom, chainsPushforwardHomotopyEquiv_inv,
-    HomologicalComplex.homologyMap_comp, HomologicalComplex.homologyMap_id] at this
 
 /-- **The map on homology of `chainsToSingular` does not depend on the triangulation.** For a
 saturated circle MF-set `Y` and ordered triangulations `τ` and `τ'` of `Y.base`, the maps on
@@ -141,19 +93,12 @@ theorem IsSaturated.homologyMap_chainsToSingular_eq (τ : Y.base.Triangulation) 
     HomologicalComplex.homologyMap (chainsToSingular τ hτ X R) n =
       HomologicalComplex.homologyMap (chainsToSingular τ' hτ' X R) n := by
   obtain ⟨F, hF⟩ := hY.exists_simplicial_hom_spaceMap_eq_id
-  rw [← Category.comp_id (HomologicalComplex.homologyMap (chainsToSingular τ hτ X R) n),
-    ← hY.homologyMap_chainsPushforward_comp_homologyMap_chainsToSingular τ' hτ' F hF n,
-    hY.homologyMap_chainsToSingular_comp_homologyMap_chainsPushforward_assoc τ hτ F hF n]
-
-/-- For a saturated circle MF-set `Y` and an ordered triangulation `τ` of `Y.base`, the map on
-homology of `CircleMFSet.chainsToSingular τ hτ X R` is an isomorphism. -/
-theorem IsSaturated.isIso_homologyMap_chainsToSingular (τ : Y.base.Triangulation)
-    (hτ : τ.IsOrdered) (n : ℕ) :
-    IsIso (HomologicalComplex.homologyMap (chainsToSingular τ hτ X R) n) :=
-  ⟨⟨_, hY.homologyMap_chainsToSingular_comp_homologyMap_chainsPushforward τ hτ _
-    hY.exists_simplicial_hom_spaceMap_eq_id.choose_spec n,
-    hY.homologyMap_chainsPushforward_comp_homologyMap_chainsToSingular τ hτ _
-    hY.exists_simplicial_hom_spaceMap_eq_id.choose_spec n⟩⟩
+  have h := ((hY.chainsPushforwardHomotopyEquiv τ hτ X R F hF).toHomologyIso n).inv_hom_id
+  have h' := ((hY.chainsPushforwardHomotopyEquiv τ' hτ' X R F hF).toHomologyIso n).hom_inv_id
+  simp only [HomotopyEquiv.toHomologyIso_hom, HomotopyEquiv.toHomologyIso_inv,
+    chainsPushforwardHomotopyEquiv_hom, chainsPushforwardHomotopyEquiv_inv] at h h'
+  rw [← Category.comp_id (HomologicalComplex.homologyMap (chainsToSingular τ hτ X R) n), ← h',
+    reassoc_of% h]
 
 /-! ### The isomorphism with the homology of the Borel construction -/
 
@@ -178,12 +123,8 @@ def IsSaturated.homologyIsoBorel (n : ℕ) :
       ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} R) n).obj
         (ModuleCat.of R R)).obj (baseSpace (ofSpace (TopCat.of X))) :=
   have := hY.contractibleSpace
-  haveI := hY.isIso_homologyMap_chainsToSingular
-    hY.hasCollaredCells.exists_triangulation_isOrdered.choose
-    hY.hasCollaredCells.exists_triangulation_isOrdered.choose_spec (X := X) (R := R) n
-  asIso (HomologicalComplex.homologyMap
-      (chainsToSingular hY.hasCollaredCells.exists_triangulation_isOrdered.choose
-        hY.hasCollaredCells.exists_triangulation_isOrdered.choose_spec X R) n) ≪≫
+  (hY.chainsToSingularHomotopyEquiv hY.hasCollaredCells.exists_triangulation_isOrdered.choose
+      hY.hasCollaredCells.exists_triangulation_isOrdered.choose_spec X R).toHomologyIso n ≪≫
     universalHomologyIso X Y.space (ModuleCat.of R R) n Y.hasPrincipalOrbitBundle
 
 /-- **`homologyIsoBorel` does not depend on the triangulation.** For every ordered triangulation
@@ -200,7 +141,10 @@ theorem IsSaturated.homologyIsoBorel_hom (τ : Y.base.Triangulation) (hτ : τ.I
   -- the target of `homologyMap (chainsToSingular τ hτ X R)`, only after unfolding
   -- `AlgebraicTopology.singularHomologyFunctor` (`TauCeti.singularHomologyFunctor_obj_obj`), so
   -- the composite is not type-correct at the transparency at which `rw` checks its motive.
-  (Iso.trans_hom _ _).trans (congrArg (· ≫ _) (hY.homologyMap_chainsToSingular_eq _ _ τ hτ n))
+  (Iso.trans_hom _ _).trans (congrArg (· ≫ _) ((HomotopyEquiv.toHomologyIso_hom _ n).trans
+    ((congrArg (HomologicalComplex.homologyMap · n)
+      (hY.chainsToSingularHomotopyEquiv_hom _ _ X R)).trans
+      (hY.homologyMap_chainsToSingular_eq _ _ τ hτ n))))
 
 /-- **`homologyIsoBorel` does not depend on the morphism from the simplicial circle MF-set.** For
 every `F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` with the identity of `Y.space` as map of
@@ -218,12 +162,15 @@ theorem IsSaturated.homologyIsoBorel_inv (F : simplicial Y.hasPrincipalOrbitBund
           n := by
   obtain ⟨τ, hτ⟩ := hY.hasCollaredCells.exists_triangulation_isOrdered
   rw [← cancel_epi (hY.homologyIsoBorel X R n).hom, Iso.hom_inv_id, hY.homologyIsoBorel_hom τ hτ]
+  have h := ((hY.chainsPushforwardHomotopyEquiv τ hτ X R F hF).toHomologyIso n).inv_hom_id
+  simp only [HomotopyEquiv.toHomologyIso_hom, HomotopyEquiv.toHomologyIso_inv,
+    chainsPushforwardHomotopyEquiv_hom, chainsPushforwardHomotopyEquiv_inv] at h
   -- Not `rw [Category.assoc, Iso.hom_inv_id_assoc]`: the source of
   -- `circleBorel.universalHomologyIso` is the singular homology of `(X × Y.space)/S¹`, which is
   -- the homology of `singularChains R`, the target of `homologyMap (chainsToSingular τ hτ X R)`,
   -- only after unfolding `AlgebraicTopology.singularHomologyFunctor`
   -- (`TauCeti.singularHomologyFunctor_obj_obj`), so `rw` cannot rebracket the composite.
-  exact (hY.homologyMap_chainsToSingular_comp_homologyMap_chainsPushforward τ hτ F hF n).symm.trans
+  exact h.symm.trans
     ((congrArg (HomologicalComplex.homologyMap (chainsToSingular τ hτ X R) n ≫ ·)
       (Iso.hom_inv_id_assoc _ _).symm).trans (Category.assoc _ _ _).symm)
 
@@ -256,7 +203,6 @@ theorem IsSaturated.homologyIsoBorel_hom_naturality (f : C(X, X'))
       (universalHomologyIso_hom_naturality (ModuleCat.of R R) n Y.hasPrincipalOrbitBundle f
         hf)).trans (Category.assoc _ _ _).symm)))
 
-
 /-! ### The isomorphism with the equivariant chains of the circle pair `(X, ∅)` -/
 
 variable (X R) in
@@ -268,8 +214,11 @@ cohomology in cochain degree $-(n+1)$ of the equivariant chains
 `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIsoBorel`, followed by the identification
 `TopPair.singularHomologyIsoOfIsEmpty` of the homology of $B(X)$ with the relative homology of
 the pair $(B(X), \emptyset)$ and by the inverse of `circleChains.homologyIso`. Like
-`homologyIsoBorel`, it does not depend on the ordered triangulation of `Y.base`
-(`SymplecticGeometry.CircleMFSet.IsSaturated.homologyIso_hom`), and its inverse ends with the map
+`homologyIsoBorel`, it does not depend on the ordered triangulation of `Y.base`: it is
+`homologyIsoBorel` followed by isomorphisms that involve no triangulation
+(`SymplecticGeometry.CircleMFSet.IsSaturated.homologyIso_hom`), and `homologyIsoBorel` is the same
+for every ordered triangulation (`SymplecticGeometry.CircleMFSet.IsSaturated.homologyIsoBorel_hom`);
+and its inverse ends with the map
 on homology of the pushforward along any `F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` with the
 identity of `Y.space` as map of spaces
 (`SymplecticGeometry.CircleMFSet.IsSaturated.homologyIso_inv`);
@@ -334,8 +283,6 @@ theorem IsSaturated.homologyIso_inv (F : simplicial Y.hasPrincipalOrbitBundle �
       (circleBorel.base.obj (ofSpace (TopCat.of X))) (ModuleCat.of R R) n) ≫
     ((circleBorel.base.obj (ofSpace (TopCat.of X))).singularHomologyIsoOfIsEmpty
       (ModuleCat.of R R) n).inv ≫ φ) (hY.homologyIsoBorel_inv F hF n)
-
-variable {X' : Type} [TopologicalSpace X'] [MulAction Circle X'] [ContinuousSMul Circle X']
 
 /-- **Naturality of `homologyIso` in the space.** For a continuous equivariant map `f : X → X'`,
 the isomorphisms `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIso` of `X` and `X'` commute
