@@ -12,13 +12,13 @@ import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 
 /-!
-# Twists of sheaves of modules: stalks, pushforwards and pullbacks
+# Twists of sheaves of modules: stalks and pushforwards
 
 For a commutative ring `k`, a sheaf `F` of `k`-modules on a space `X` and a `k`-module `L`, the
 twist `Hom(L, F)` is the sheaf `(sheafCompose _ (ihom L)).obj F`, whose sections over `U` are the
 linear maps `L ⟶ F(U)`. This file reads, for these twists, the general isomorphisms of
-`SymplecticGeometry.Topology.Sheaves.Compose.Basic`, which move a functor `G` past stalks,
-pushforwards and pullbacks, on elements. When `L` is finitely presented, for instance finite and
+`SymplecticGeometry.Topology.Sheaves.Compose.Basic`, which move a functor `G` past stalks and
+pushforwards, on elements. When `L` is finitely presented, for instance finite and
 free, `ihom L` preserves filtered colimits (`ModuleCat.preservesFilteredColimits_ihom`), so the
 hypotheses of those isomorphisms hold for `G = ihom L`, and the stalk of `Hom(L, F)` at `x` is
 `Hom(L, F_x)`.
@@ -40,9 +40,6 @@ hypotheses of those isomorphisms hold for `G = ihom L`, and the stalk of `Hom(L,
 * `TopCat.Sheaf.stalkCompIso_ihom_stalkPushforward_pushforwardSheafComposeIso_hom_apply`: the
   form on germs, for `Hom(L, -)`, of
   `TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom`.
-* `TopCat.Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_trans`: composites that move a
-  twist past a pullback, curry, apply a morphism under the twist and move the twist back compose
-  along two steps, given that the precompositions and the morphisms do.
 -/
 
 public section
