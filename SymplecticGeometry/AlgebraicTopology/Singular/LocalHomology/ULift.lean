@@ -586,10 +586,8 @@ theorem map_singularHomologyπ_comp_uliftLocalHomologyMap_assoc (S : Set X) (n :
         ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} ℤ) n).map
           (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom).app (TopCat.of (ULift.{u} X)) ≫
         (TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X)))).singularHomologyπ
-          (ModuleCat.of ℤ (ULift.{max v u} ℤ)) n ≫ h :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (map_singularHomologyπ_comp_uliftLocalHomologyMap.{v, u} S n) h).trans <|
-      (Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))
+          (ModuleCat.of ℤ (ULift.{max v u} ℤ)) n ≫ h := by
+  apply reassoc_of% @map_singularHomologyπ_comp_uliftLocalHomologyMap
 
 end LocalHomology
 

@@ -441,13 +441,7 @@ theorem stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap_assoc
         Presheaf.stalkSpecializes _ (specializes_of_eq
           (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion_apply I z)) ≫
         Presheaf.stalkPushforward _ _ _ _ ≫ h := by
-  refine (congrArg (CategoryStruct.comp _) (Category.assoc _ _ _).symm).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  refine (eq_whisker (𝒜.stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap k I z)
-    h).trans ?_
-  refine (Category.assoc _ _ _).trans ?_
-  refine congrArg (CategoryStruct.comp _) ((Category.assoc _ _ _).trans ?_)
-  exact congrArg (CategoryStruct.comp _) (Category.assoc _ _ _)
+  apply reassoc_of% @stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap
 
 /-- **The untwisted raw boundary map is an isomorphism on stalks** at the points `j'_I z` of
 `Z^∂_I`. Of its two factors (`regZeroSetOrientationSheafUntwistedBoundaryMap_def`), the

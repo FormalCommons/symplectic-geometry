@@ -153,10 +153,7 @@ theorem extendHomologyIso_inv_comp_invariantChainsFunctorHomologyIso_hom_app_com
           limit.π (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P ⋙
             HomologicalComplex.homologyFunctor _ _ i) (SingleObj.star _) ≫ h =
       HomologicalComplex.homologyMap (limit.π _ (SingleObj.star _)) i ≫ h := by
-  refine (congrArg (CategoryStruct.comp _) (Category.assoc _ _ _).symm).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  exact eq_whisker
-    (extendHomologyIso_inv_comp_invariantChainsFunctorHomologyIso_hom_app_comp_π ρ hΓ B n hq P) h
+  apply reassoc_of% @extendHomologyIso_inv_comp_invariantChainsFunctorHomologyIso_hom_app_comp_π
 
 /-- **An invariant cycle goes to its class.** Through `invariantChainsFunctorHomologyIso`, the
 cohomology class of an invariant cycle of `C(P; o_(E_B)^∨)^(Γ_B)` of dimension `i` goes to the
@@ -195,13 +192,7 @@ theorem homologyπ_comp_invariantChainsFunctorHomologyIso_hom_app_comp_π_assoc 
       HomologicalComplex.cyclesMap (limit.π _ (SingleObj.star _)) i ≫
         ((TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P).obj
           (SingleObj.star _)).homologyπ i ≫ h := by
-  refine (congrArg (CategoryStruct.comp _) (congrArg (CategoryStruct.comp _)
-    (Category.assoc _ _ _).symm)).trans ?_
-  refine (congrArg (CategoryStruct.comp _) (Category.assoc _ _ _).symm).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  exact (eq_whisker
-    (homologyπ_comp_invariantChainsFunctorHomologyIso_hom_app_comp_π ρ hΓ B n hq P) h).trans
-      (Category.assoc _ _ _)
+  apply reassoc_of% @homologyπ_comp_invariantChainsFunctorHomologyIso_hom_app_comp_π
 
 /-! ### Along an equivariant family of supports -/
 
@@ -277,10 +268,8 @@ theorem supportPairInvariantHomology_map_π_assoc (i : ℕ) {K K' : (Compacts (T
     (supportPairInvariantHomology ρ k B Y Z hZ i).map h ≫ limit.π _ (SingleObj.star _) ≫ h' =
       limit.π _ (SingleObj.star _) ≫ HomologicalComplex.homologyMap
         ((TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B)
-          ((supportPairPresheaf Y Z hZ).map h)).app (SingleObj.star _)) i ≫ h' :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (supportPairInvariantHomology_map_π ρ k B Y Z hZ i h) h').trans
-      (Category.assoc _ _ _)
+          ((supportPairPresheaf Y Z hZ).map h)).app (SingleObj.star _)) i ≫ h' := by
+  apply reassoc_of% @supportPairInvariantHomology_map_π
 
 /-- **The cohomology of the invariant chains along the supports is the invariant local
 homology.** When the orders of the isotropy groups are units of `k`, the cohomology in degree `q`
@@ -341,11 +330,8 @@ theorem extendHomologyIso_inv_comp_supportPairInvariantChainsHomologyIso_hom_app
             ((supportPairPresheaf Y Z hZ).obj K) ⋙ HomologicalComplex.homologyFunctor _ _ i)
               (SingleObj.star _) ≫ h =
       HomologicalComplex.homologyMap (limit.π _ (SingleObj.star _)) i ≫ h := by
-  refine (congrArg (CategoryStruct.comp _) (Category.assoc _ _ _).symm).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  exact eq_whisker
-    (extendHomologyIso_inv_comp_supportPairInvariantChainsHomologyIso_hom_app_comp_π ρ hΓ B Y Z hZ
-      n hq K) h
+  apply reassoc_of%
+    @extendHomologyIso_inv_comp_supportPairInvariantChainsHomologyIso_hom_app_comp_π
 
 /-- **An invariant cycle goes to its class.** Through `supportPairInvariantChainsHomologyIso`, at a
 compact set `K`, the cohomology class of an invariant relative cycle of `(Y, Y ∖ Z_K)` of dimension
@@ -389,13 +375,7 @@ theorem homologyπ_comp_supportPairInvariantChainsHomologyIso_hom_app_comp_π_as
       HomologicalComplex.cyclesMap (limit.π _ (SingleObj.star _)) i ≫
         ((TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
           ((supportPairPresheaf Y Z hZ).obj K)).obj (SingleObj.star _)).homologyπ i ≫ h := by
-  refine (congrArg (CategoryStruct.comp _) (congrArg (CategoryStruct.comp _)
-    (Category.assoc _ _ _).symm)).trans ?_
-  refine (congrArg (CategoryStruct.comp _) (Category.assoc _ _ _).symm).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  exact (eq_whisker
-    (homologyπ_comp_supportPairInvariantChainsHomologyIso_hom_app_comp_π ρ hΓ B Y Z hZ n hq K)
-      h).trans (Category.assoc _ _ _)
+  apply reassoc_of% @homologyπ_comp_supportPairInvariantChainsHomologyIso_hom_app_comp_π
 
 end SupportPairs
 

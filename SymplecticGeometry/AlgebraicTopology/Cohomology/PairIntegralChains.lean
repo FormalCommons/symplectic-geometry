@@ -161,10 +161,8 @@ theorem singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map_assoc
       P.fst.singularCochainComplexIntChainsHom k ≫ h =
     P.singularCochainComplexIntChainsHom k ≫
       (ChainComplex.linearYonedaFunctor ℤ (ModuleCat.of ℤ k)).map
-        (P.singularChainComplexπ (ModuleCat.of ℤ (ULift.{w} ℤ))).op ≫ h :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map
-      k P) h).trans (Category.assoc _ _ _)
+        (P.singularChainComplexπ (ModuleCat.of ℤ (ULift.{w} ℤ))).op ≫ h := by
+  apply reassoc_of% @singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map
 
 /-- The comparison of relative cochains is an isomorphism, by the four lemma applied to the
 morphism of cochain sequences of the pair given by the comparisons of relative, ambient and

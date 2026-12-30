@@ -360,9 +360,8 @@ theorem IsSaturated.relHomologyIsoSingular_hom_naturality_assoc (hY : Y.IsSatura
       (hY.relHomologyIsoSingular R n).hom.app P ≫
         HomologicalComplex.homologyMap
           (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).map φ)
-          n ≫ h :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (hY.relHomologyIsoSingular_hom_naturality n φ) h).trans (Category.assoc _ _ _)
+          n ≫ h := by
+  apply reassoc_of% @IsSaturated.relHomologyIsoSingular_hom_naturality
 
 end Relative
 

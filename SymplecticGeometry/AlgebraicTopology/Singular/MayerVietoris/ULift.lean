@@ -214,12 +214,8 @@ theorem map_reducedMayerVietorisδ_ι_comp_uliftSingularHomologyIso_hom_assoc (M
           (hU.preimage X.uliftFunctorObjHomeo.{u}.symm.continuous)
           (hV.preimage X.uliftFunctorObjHomeo.{u}.symm.continuous)
           (by rw [← Set.preimage_union, hUV, Set.preimage_univ]) n ≫
-        (TauCeti.reducedSingularHomologyι _ n).app _ ≫ g' :=
-  ((Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
-   Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (map_reducedMayerVietorisδ_ι_comp_uliftSingularHomologyIso_hom ..) g').trans <|
-      (Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
-      Category.assoc _ _ _
+        (TauCeti.reducedSingularHomologyι _ n).app _ ≫ g' := by
+  apply reassoc_of% @map_reducedMayerVietorisδ_ι_comp_uliftSingularHomologyIso_hom
 
 end TopCat
 
