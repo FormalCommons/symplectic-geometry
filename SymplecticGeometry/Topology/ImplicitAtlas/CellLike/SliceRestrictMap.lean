@@ -453,7 +453,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq k hν'
       (by finrank_tac) (by finrank_tac)
       (Homeomorph.refl _) φC (fun _ ↦ rfl) (ContinuousLinearEquiv.refl ℝ _) rfl
-  -- on the left, split `φJ^*` as `φ'^* φC^*`, `φC` the identity of the preimage of `D'` in `Y°`,
+  -- on the left, split `φJ^*` as `φ'^* φC^*`, `φC` the identification of the two preimages,
   -- and rewrite `φC^*` of the slice isomorphism of `Y°` by `hslice`
   have hsplit := fun {F₁ F₂} (φ : F₁ ⟶ F₂) ↦ (Iso.inv_comp_eq ((Sheaf.pullbackCompIsoOfEq
     (ModuleCat.{u} k) (Z := TopCat.of (𝔧 ⁻¹' 𝔇))
