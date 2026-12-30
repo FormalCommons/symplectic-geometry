@@ -3998,6 +3998,10 @@ Palais1960.
   library's slice comparisons commute with its boundary maps only up to
   $(-1)^{\dim E_{J\setminus I}}$
   (`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`),
+  and its slice comparisons of the closed strata commute with their
+  boundary maps up to the same sign
+  (`regStratumSliceFootprintOrientationSheafMap_eq_zsmul`,
+  `Topology/ImplicitAtlas/CellLike/SliceBoundaryMap.lean`),
   so without a sign the two compatibilities could not both hold near a
   point of a slice in the interior of a stratum when $\dim E_{J\setminus
   I}$ is odd. Reading Pardon's data without parities, his square holds
@@ -4033,7 +4037,9 @@ Palais1960.
   checked in Lean.
 - **Compared with:** [Pardon2016], arXiv:1309.2370, the TeX source of its
   latest arXiv version, Definition 6.1.6 and Remark 4.4.1; the library's theorem
-  `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`;
+  `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`
+  and its analogue for the closed strata,
+  `regStratumSliceFootprintOrientationSheafMap_eq_zsmul`;
   for the signs of the compatibility with $\psi_{IJ}$, the argument given in
   #30371; and the plan.
 - **Issue:** #30275, #30407.
