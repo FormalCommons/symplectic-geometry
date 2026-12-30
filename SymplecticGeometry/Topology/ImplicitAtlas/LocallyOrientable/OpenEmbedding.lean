@@ -175,25 +175,15 @@ theorem IsLocallyOrientable.of_isOpenEmbedding
     (hzero : ∀ I x, x ∈ kuranishiZeroSet 𝒜'.kuranishi ∅ I →
       f I x ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I)
     (hbd : ∀ I x, f I x ∈ 𝒜.boundary I ↔ x ∈ 𝒜'.boundary I) :
-    𝒜'.IsLocallyOrientable := by
-  refine isLocallyOrientable_iff.2 ⟨fun I x hx hxb hx₀ ↦
+    𝒜'.IsLocallyOrientable :=
+  isLocallyOrientable_iff.2 ⟨fun I x hx hxb hx₀ ↦
     (ImplicitAtlas.forall_localHomologyMap_eq_sign_iff_of_isOpenEmbedding ρ d (hf I) (hact I)
       x).1 <| (isLocallyOrientable_iff.1 h).1 I _ (hreg I x hx) ((hbd I x).not.2 hxb)
         (hzero I x hx₀),
-    ImplicitAtlas.isLocallyOrientable_iff.2 fun I x hx hx₀ ↦ ?_⟩
-  have hx' : (⟨f I x, (hbd I x).2 x.property⟩ : 𝒜.boundary I) ∈ 𝒜.boundaryAtlas.regLocus I := by
-    rw [regLocus_boundaryAtlas] at hx ⊢
-    exact hreg I _ hx
-  have hx₀' : (⟨f I x, (hbd I x).2 x.property⟩ : 𝒜.boundary I) ∈
-      kuranishiZeroSet 𝒜.boundaryAtlas.kuranishi ∅ I := by
-    rw [mem_kuranishiZeroSet_boundaryAtlas] at hx₀ ⊢
-    exact hzero I _ hx₀
-  -- the boundary atlases act through `ImplicitAtlas.restrictAct`, which `boundaryAct` names
-  have key := (forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding 𝒜 𝒜' (hf I)
-    (hact I) (hbd I) x).1 (by
-      simpa only [boundaryAct_def] using
-        ImplicitAtlas.isLocallyOrientable_iff.1 h.boundaryAtlas I _ hx' hx₀')
-  simpa only [boundaryAct_def] using key
+    isLocallyOrientable_boundaryAtlas_iff.2 fun I x hx hx₀ ↦
+      (forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding 𝒜 𝒜' (hf I) (hact I)
+        (hbd I) x).1 <|
+          isLocallyOrientable_boundaryAtlas_iff.1 h.boundaryAtlas I _ (hreg I _ hx) (hzero I _ hx₀)⟩
 
 end ImplicitAtlasWithBoundary
 
