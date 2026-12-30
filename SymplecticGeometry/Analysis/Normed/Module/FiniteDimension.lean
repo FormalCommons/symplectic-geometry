@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 import TauCeti.Data.Fintype.Lattice
 
@@ -38,6 +39,8 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
   `e` are.
 * `LinearMap.exists_norm_le_mul_norm_apply`: an injective linear map `f` out of a
   finite-dimensional space satisfies `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
+* `Filter.Tendsto.tendsto_of_clm_apply_of_injective`: if `A i → T` with `T` injective and
+  `A i (v i) → T v₀`, then `v i → v₀`.
 * `LinearMap.exists_mul_norm_le_of_ker_inf_eq_bot`: a linear map whose kernel meets a submodule
   `T` only in `0` satisfies `C * ‖u‖ ≤ ‖f u‖` for some `C > 0` and every `u ∈ T`.
 * `LinearMap.exists_mul_norm_le_of_forall_ker_inf_eq_bot`: one such `C` serves a finite family
@@ -112,6 +115,25 @@ theorem exists_mul_norm_le_of_forall_ker_inf_eq_bot {ι : Type*} [Finite ι] {G 
     (mul_le_mul_of_nonneg_right (hcC i (hC0 i)) (norm_nonneg u)).trans (hC i u hu)⟩
 
 end LinearMap
+
+/-- **Convergence through an injective limit.** Let `A i` be continuous linear maps out of a
+finite-dimensional space tending to an injective map `T` along a filter `l`. If the vectors
+`A i (v i)` tend to `T v₀`, then the vectors `v i` tend to `v₀`. -/
+theorem Filter.Tendsto.tendsto_of_clm_apply_of_injective {ι : Type*} {l : Filter ι}
+    {A : ι → E →L[𝕜] F} {T : E →L[𝕜] F} (hA : Filter.Tendsto A l (𝓝 T))
+    (hT : Function.Injective T) {v : ι → E} {v₀ : E}
+    (hv : Filter.Tendsto (fun i ↦ A i (v i)) l (𝓝 (T v₀))) : Filter.Tendsto v l (𝓝 v₀) := by
+  obtain ⟨C, -, hC⟩ := LinearMap.exists_norm_le_mul_norm_apply T.toLinearMap hT
+  have hAv₀ : Filter.Tendsto (fun i ↦ A i v₀) l (𝓝 (T v₀)) :=
+    (isBoundedBilinearMap_apply.continuous.tendsto (T, v₀)).comp
+      (hA.prodMk_nhds tendsto_const_nhds)
+  have h0 : Filter.Tendsto (fun i ↦ 2 * C * ‖A i (v i) - A i v₀‖) l (𝓝 0) := by
+    simpa using (tendsto_iff_norm_sub_tendsto_zero.1 (hv.sub hAv₀)).const_mul (2 * C)
+  -- Eventually `‖x‖ ≤ 2 * C * ‖A i x‖` for every `x`; apply it to `v i - v₀`.
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine squeeze_zero' (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
+    ((hA.eventually_norm_le_mul_norm_apply hC).mono fun i hi ↦ ?_) h0
+  simpa using hi (v i - v₀)
 
 namespace IsCompact
 
