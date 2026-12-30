@@ -1149,33 +1149,33 @@ private theorem isPseudomanifold_circle : circle.IsPseudomanifold 1 where
         ⟨hσ, hσk, Finset.inter_subset_left⟩, ⟨hσ', hσ'k, Finset.inter_subset_right⟩⟩
   exists_isCoherentOrientation n hn := by
     obtain rfl : n = 0 := by omega
-    have h01 : ({0, 1} : Finset (Fin 3)) ∈ circle := by rw [mem_simplexBoundary]; decide
-    have h12 : ({1, 2} : Finset (Fin 3)) ∈ circle := by rw [mem_simplexBoundary]; decide
-    have h02 : ({0, 2} : Finset (Fin 3)) ∈ circle := by rw [mem_simplexBoundary]; decide
-    let e01 : RealizationCell (addSingletons (Fin 3) circle) 1 :=
-      addSingletonsCell h01 (by decide)
-    let e12 : RealizationCell (addSingletons (Fin 3) circle) 1 :=
-      addSingletonsCell h12 (by decide)
-    let e02 : RealizationCell (addSingletons (Fin 3) circle) 1 :=
-      addSingletonsCell h02 (by decide)
+    have h01 : ({0, 1} : Finset (Fin 3)) ∈ addSingletons (Fin 3) circle :=
+      (mem_addSingletons _).mpr (.inl (by rw [mem_simplexBoundary]; decide))
+    have h12 : ({1, 2} : Finset (Fin 3)) ∈ addSingletons (Fin 3) circle :=
+      (mem_addSingletons _).mpr (.inl (by rw [mem_simplexBoundary]; decide))
+    have h02 : ({0, 2} : Finset (Fin 3)) ∈ addSingletons (Fin 3) circle :=
+      (mem_addSingletons _).mpr (.inl (by rw [mem_simplexBoundary]; decide))
+    let e01 := RealizationCell.edge h01 (by decide)
+    let e12 := RealizationCell.edge h12 (by decide)
+    let e02 := RealizationCell.edge h02 (by decide)
     refine ⟨single e01 1 + single e12 1 - single e02 1, fun σ => ?_, fun τ hτ => ?_⟩
     · have key : ∀ s : Finset (Fin 3), s.card = 2 → s = {0, 1} ∨ s = {1, 2} ∨ s = {0, 2} := by
         decide
       rcases key σ.val.val σ.property with h | h | h
       · obtain rfl : σ = e01 :=
-          RealizationCell.ext (h.trans (addSingletonsCell_val_val _ _).symm)
+          RealizationCell.ext (h.trans (RealizationCell.edge_val_val _ _).symm)
         simp +decide [e01, e12, e02, Subtype.ext_iff]
       · obtain rfl : σ = e12 :=
-          RealizationCell.ext (h.trans (addSingletonsCell_val_val _ _).symm)
+          RealizationCell.ext (h.trans (RealizationCell.edge_val_val _ _).symm)
         simp +decide [e01, e12, e02, Subtype.ext_iff]
       · obtain rfl : σ = e02 :=
-          RealizationCell.ext (h.trans (addSingletonsCell_val_val _ _).symm)
+          RealizationCell.ext (h.trans (RealizationCell.edge_val_val _ _).symm)
         simp +decide [e01, e12, e02, Subtype.ext_iff]
     · have hzero : OrderedSimplicialChain.boundary ℤ 0
           (single e01 1 + single e12 1 - single e02 1) = 0 :=
         OrderedSimplicialChain.boundary_single_add_single_sub_single_of_val_eq_pair ℤ
-          (addSingletonsCell_val_val _ _) (addSingletonsCell_val_val _ _)
-          (addSingletonsCell_val_val _ _) (by decide) (by decide)
+          (RealizationCell.edge_val_val _ _) (RealizationCell.edge_val_val _ _)
+          (RealizationCell.edge_val_val _ _) (by decide) (by decide)
       simp [hzero] at hτ
 
 private theorem pseudomanifoldBoundary_circle : circle.pseudomanifoldBoundary 1 = ⊥ := by
