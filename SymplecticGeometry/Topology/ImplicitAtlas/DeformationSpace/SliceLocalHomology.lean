@@ -19,8 +19,8 @@ of indices. The slice of the deformation space at `t = 1_I`
 `M = E_(B ∖ I) × Y_IJ`, where `Y_IJ = regLocusSlice hIJ` is the slice of `X_J^reg` over
 `X_I^reg`, and `N ⊆ M` (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceBoundary`) is the set
 of points whose second coordinate lies on `∂X_J`. With `n = d + dim E_B`, this file shows that
-`M` is a topological manifold of dimension `n` with boundary `N`, in the sense of Tau Ceti's
-`TauCeti.IsManifoldBoundaryPair`, and reads off the local homology of `M` and `N` at a point.
+the pair `(M, N)` satisfies Tau Ceti's `TauCeti.IsManifoldBoundaryPair` in dimension `n`, and
+reads off the local homology of `M` and `N` at a point.
 
 * The footprint map `ψ_IJ : Y_IJ → X_I^reg` is a local homeomorphism
   (`TauCeti.ImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint`) onto the
@@ -65,8 +65,8 @@ variable {A : Type u₁} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ �
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
 /-- **The slice `Y_IJ` is a manifold with boundary.** For `I ⊆ J`, the slice
-`regLocusSlice h ⊆ X_J^reg` over `X_I^reg`, with boundary its points on `∂X_J`, is a topological
-manifold with boundary of dimension `d + dim E_I`: the footprint map `ψ_IJ` is a local
+`regLocusSlice h ⊆ X_J^reg` over `X_I^reg`, with boundary its points on `∂X_J`, satisfies
+`IsManifoldBoundaryPair` in dimension `d + dim E_I`: the footprint map `ψ_IJ` is a local
 homeomorphism onto the manifold with boundary `X_I^reg` that sends exactly the points of `∂X_J`
 to `∂X_I`. -/
 theorem isManifoldBoundaryPair_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
@@ -80,7 +80,7 @@ theorem isManifoldBoundaryPair_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
         𝒜.footprintMap_mem_boundary_iff, mem_preimage]
 
 /-- **The domain of the slice is a manifold with boundary.** For `I ⊆ J ⊆ B`, the product
-`E_(B ∖ I) × Y_IJ` is a topological manifold of dimension `d + dim E_B` whose boundary is the
+`E_(B ∖ I) × Y_IJ` satisfies `IsManifoldBoundaryPair` in dimension `d + dim E_B`, with the
 boundary slice `deformationSliceBoundary hIJ hJB` of the points over `∂X_J`. -/
 theorem isManifoldBoundaryPair_univ_deformationSlice {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) :
@@ -103,8 +103,9 @@ theorem isManifoldBoundaryPair_univ_deformationSlice {I J B : Finset A} (hIJ : I
     simp [mem_deformationSliceBoundary]
 
 /-- **The boundary slice is a manifold without boundary.** For `I ⊆ J ⊆ B`, the boundary slice
-`deformationSliceBoundary hIJ hJB ⊆ E_(B ∖ I) × Y_IJ` is a topological manifold of dimension
-`d + dim E_B - 1` with empty boundary: it is the boundary of the manifold `E_(B ∖ I) × Y_IJ`. -/
+`deformationSliceBoundary hIJ hJB ⊆ E_(B ∖ I) × Y_IJ`, with empty boundary, satisfies
+`IsManifoldBoundaryPair` in dimension `d + dim E_B - 1`: it is the boundary of the manifold
+`E_(B ∖ I) × Y_IJ`. -/
 theorem isManifoldBoundaryPair_univ_deformationSliceBoundary {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) :
     IsManifoldBoundaryPair (univ : Set (𝒜.deformationSliceBoundary hIJ hJB)) ∅

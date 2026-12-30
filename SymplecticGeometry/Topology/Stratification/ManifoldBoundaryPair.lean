@@ -175,10 +175,10 @@ end IsManifoldBoundaryPair
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- **Manifolds with boundary pull back along local homeomorphisms.** If `(Y', B')` is a
-topological manifold with boundary of dimension `n` and `f : Y → Y'` is a local homeomorphism
+/-- **Manifolds with boundary pull back along local homeomorphisms.** If `(Y', B')` satisfies
+`IsManifoldBoundaryPair` in dimension `n` and `f : Y → Y'` is a local homeomorphism
 from a subspace `Y` of `X` such that a point of `Y` lies in `B ⊆ Y` exactly when its image lies
-in `B'`, then `(Y, B)` is a topological manifold with boundary of dimension `n`: its charts are
+in `B'`, then `(Y, B)` satisfies it in the same dimension: its charts are
 those of `Y'` composed with the local inverses of `f`. -/
 theorem IsManifoldBoundaryPair.of_isLocalHomeomorph {X' : Type*} [TopologicalSpace X']
     {Y B : Set X} {Y' B' : Set X'} {n : ℤ} (h : IsManifoldBoundaryPair Y' B' n) {f : Y → Y'}
