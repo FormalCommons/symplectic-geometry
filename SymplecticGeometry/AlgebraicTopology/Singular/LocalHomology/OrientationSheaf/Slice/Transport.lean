@@ -153,14 +153,14 @@ private theorem
       (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))
         (orientationSheaf k T I) x).inv ≫
       (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom := by
-  have hb := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app
+  have hb := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app_assoc
     (ModuleCat.{w} k) (f' := TopCat.ofHom (ContinuousMap.subtypeVal C))
     (i := (TopCat.isoOfHomeo (X := TopCat.of T) (Y := TopCat.of T) φ).hom)
     (i' := (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of C)
       (φ.subtype (fun y ↦ (hC y).symm))).hom)
     (f := TopCat.ofHom (ContinuousMap.subtypeVal C)) rfl (orientationSheaf k T I) x
-  refine Eq.trans ?_ ((reassoc_of% hb)
-    (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom).symm
+    (orientationSheafStalkIsoOfHomeomorph k I I φ x).hom
+  refine Eq.trans ?_ hb.symm
   refine whisker_eq _ ?_
   have hS := stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom
     k I I φ (𝟙 _) x
