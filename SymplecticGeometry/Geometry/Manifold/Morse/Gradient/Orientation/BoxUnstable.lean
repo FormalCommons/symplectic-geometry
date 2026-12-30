@@ -57,14 +57,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {r : M} (B : NegGradientBoxChart g hf r)
 
-/-- A vector of `ker B.P` has, in the splitting `B.addLEquiv.symm`, the unstable component that
-`B.unstableEquivKer` identifies with it. -/
-theorem addLEquiv_symm_apply_snd_of_mem_ker (k : LinearMap.ker (B.P : E →ₗ[ℝ] E)) :
-    (B.addLEquiv.symm (k : E)).2 = B.unstableEquivKer.symm k := by
-  have hk : (k : E) = B.addL (0, B.unstableEquivKer.symm k) := by
-    rw [addL_zero_left, ContinuousLinearEquiv.apply_symm_apply]
-  rw [hk, addLEquiv_symm_addL]
-
 /-- **The entrance and crossing readings of the unstable tangent space in a box chart agree.**
 Let `B` be a box chart at a nondegenerate critical point `r`, `ρ > 0` a radius on whose closed
 ball `B.q` reads the stable set of `r` as `range B.P`, and `ρ' > 0` a radius whose closed ball
