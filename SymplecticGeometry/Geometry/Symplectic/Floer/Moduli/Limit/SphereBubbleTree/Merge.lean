@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ChildTrees
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeContraction
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Contract
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.AllNeckTreeSpheres
 
 /-!
@@ -46,10 +47,14 @@ that meet at one point of a level of `T`, or of the centre of a neck of `T` and 
 children that fall into it. `BubbleLevelTree.LevelsAndNecksSplice.exists_levelSources`
 records this account as `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources`, with the
 level of `T` at which each of these trees sits, which its points are read at, and the embeddings
-of its constant levels, whose parents and bubbling points it keeps; the constant levels of a
-tree hung at a point of a level of `T` are not levels of `T`, by
-`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.apply_ne_apply`, since no child
-of that level is found at that point. The contraction is injective, keeps parents and misses at
+of its constant levels, whose parents and bubbling points it keeps. This account is
+`SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.IsSplice.levelSources`
+(`BubbleTreeHang/Contract.lean`), whose hypothesis that the constant levels of a tree hung at a
+point of a level of `T` are not levels of `T` is
+`SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.ιP_ne_ιT`, passed by
+`SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.mono` to the trees `S k` indexed by the
+placed children together, and to the readings at each level of the points of all these
+children. The contraction is injective, keeps parents and misses at
 most the root, so the account passes to the new tree by
 `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.comap`; only the root of `T` can
 be lost, and only when `L.w₀` is constant.
@@ -116,7 +121,8 @@ image of its image in `C.hang.R`; with the trees `S k` of the children of `C.s` 
 their embeddings `spliceAllNeckTreesEmbedding`; and with the trees of rescaled differences
 `C.hang.P k` and those in the necks. The points of a tree at a level `c` of `T` are readings
 `Rd c (C.φ ν) (y j (C.φ ν))` at `c` of the points of children `j` of `C.s` or `C.t`, and centres
-`p c' (C.φ ν)` of children `c'` of `c` in `T`. -/
+`p c' (C.φ ν)` of children `c'` of `c` in `T`. The account is
+`HangAndSplice.IsSplice.levelSources` of `C.hang`, with every level of `T`. -/
 theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p y v S V) :
     ∃ C' : (C.hang.R.spliceAllNeckTrees (C.hang.ιT ∘ C.nt) C.hang.hleaf
           fun a : C.t ↦ S a).LevelSources
@@ -132,96 +138,23 @@ theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p 
         C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
           (C.hang.ιT c) := by
   classical
-  -- No constant level of a tree `C.hang.P k` is a level of `T`, so none is below a neck.
-  have hdisj (k) (x : {x // x ∉ range (C.hang.eP k)}) :
-      C.hang.ιP k x ∉ range (C.hang.ιT ∘ C.nt) := by
-    obtain ⟨⟨b, hb⟩⟩ := (Nat.card_pos_iff.1 (Nat.zero_lt_of_lt k.property)).1
-    rintro ⟨a, ha⟩
-    refine (C.hang.isConstLevelsEmbedding_P k).apply_ne_apply C.hang.isHangEmbedding.inl
-      (C.hang.isRescalingTree_P k).parent_ne_some_apply (fun j hj ↦ ?_) x (C.nt a) ha.symm
-    rw [← hb.2]
-    exact C.isLevelsAndNecks.isLevelData.w_ne b j (by rw [hb.1]; exact hj)
-  refine ⟨{
-    D := univ
-    ιT := ⟨fun c ↦ C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf
-        (fun a : C.t ↦ S a) (C.hang.ιT c.val),
-      fun c c' h ↦ Subtype.ext (C.hang.ιT.injective (spliceAllNeckTreesInl_injective _ _ _ _ h))⟩
-    sphere_ιT := fun c ↦ (replaceLeavesSphere_spliceAllNeckTreesInl ..).trans
-      (C.hang.isHangEmbedding.inl.sphere_eq c.val)
-    κP := {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // C.l b = k.1 ∧ C.q b = k.2}} ⊕ C.t
-    wP := Sum.elim (fun k ↦ k.val.2) fun a ↦ C.hang.R.w (C.hang.ιT (C.nt a))
-    P := fun | .inl k => C.hang.P k | .inr a => C.hang.Rn ⟨C.hang.ιT (C.nt a), a, rfl⟩
-    level := Sum.elim (fun k ↦ k.val.1) C.mt
-    mP := Sum.elim (fun k ↦ {b // C.l b = k.val.1 ∧ C.q b = k.val.2})
-      fun a ↦ Option {a' // (C.hang.ιT ∘ C.nt) a' = C.hang.ιT (C.nt a)}
-    eP := fun | .inl k => C.hang.eP k | .inr a => C.hang.en ⟨C.hang.ιT (C.nt a), a, rfl⟩
-    zP := fun
-      | .inl _ => fun b ν ↦ Rd (C.l b.val) (C.φ ν) (y b.val (C.φ ν))
-      | .inr a => fun x ν ↦ x.elim (p (C.nt a) (C.φ ν)) fun a' ↦
-          Rd (C.mt a'.val) (C.φ ν) (y a'.val (C.φ ν))
-    zP_mem := ?_
-    cP := fun | .inl k => C.hang.cP k | .inr a => C.hang.cn ⟨C.hang.ιT (C.nt a), a, rfl⟩
-    εP := fun | .inl k => C.hang.εP k | .inr a => C.hang.εn ⟨C.hang.ιT (C.nt a), a, rfl⟩
-    isRescalingTree := fun
-      | .inl k => C.hang.isRescalingTree_P k
-      | .inr a => by
-        -- The neck tree is built at `T.w (C.nt a)`, which `C.hang.ιT` keeps as a bubbling point.
-        dsimp only [Sum.elim_inr]
-        convert C.hang.isRescalingTree_Rn a using 1
-        exact C.hang.isHangEmbedding.inl.w_eq (C.nt a)
-    ιP := fun
-      | .inl k => fun x ↦ C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf
-          (fun a : C.t ↦ S a) (C.hang.ιP k x)
-      | .inr a => fun x ↦ C.hang.R.spliceAllNeckTreesNeck (C.hang.ιT ∘ C.nt) C.hang.hleaf
-          (fun a : C.t ↦ S a) ⟨C.hang.ιT (C.nt a), a, rfl⟩ x.val x.property
-    m := Sum.elim (fun k ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ))
-      fun a ↦ C.hang.U (C.hang.ιT (C.nt a)) ∞
-    isConstLevelsMap := fun k ↦ ⟨?_, ?_, ?_, ?_⟩
-    w_eq := ?_
-    exists_eq := fun X ↦ ?_ }, fun c ↦ ⟨trivial, rfl⟩⟩
-  · rintro (k | a) i
-    · exact Or.inl ⟨i.val.val, Finset.mem_union_left _ i.val.property, by simp [i.property.1]⟩
-    · rcases i with _ | ⟨a', ha'⟩
-      · exact Or.inr ⟨C.nt a, C.isLevelsAndNecks.parent_eq a, rfl⟩
-      · have hm : C.mt a' = C.mt a := Option.some_injective _ <| by
-          rw [← C.isLevelsAndNecks.parent_eq, ← C.isLevelsAndNecks.parent_eq,
-            C.hang.ιT.injective ha']
-        exact Or.inl ⟨a'.val, Finset.mem_union_right _ a'.property, by simp [hm]⟩
-  · rcases k with k | a <;> intro x x' h
-    · exact (C.hang.isConstLevelsEmbedding_P k).injective
-        (spliceAllNeckTreesInl_injective _ _ _ _ h)
-    · exact Subtype.ext (eq_of_heq ((spliceAllNeckTreesNeck_inj ..).1 h).2)
-  · -- Both sides are images of the level of the tree, by the embedding `ιT` built above.
-    rw [dite_eq_left (mem_univ _)]
-    rcases k with k | a <;> intro x hx
-    · dsimp only
-      rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hdisj k x),
-        (C.hang.isConstLevelsEmbedding_P k).parent_eq_of_parent_eq_none x hx]
-      rfl
-    · obtain ⟨x, hx'⟩ := x
-      obtain rfl := ((C.hang.Rn _).parent_eq_none_iff x).1 hx
-      dsimp only
-      rw [spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_root,
-        C.hang.isHangEmbedding.inl.parent_eq, C.isLevelsAndNecks.parent_eq a]
-      rfl
-  · rcases k with k | a <;> intro x x' hx
-    · dsimp only
-      rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hdisj k x),
-        (C.hang.isConstLevelsEmbedding_P k).parent_eq_of_parent_eq_some x x' hx, Option.map_some]
-    · exact spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_of_parent_eq_some x.property hx
-  · rcases k with k | a <;> intro x
-    · exact (replaceLeavesSphere_spliceAllNeckTreesInl ..).trans
-        ((C.hang.isConstLevelsEmbedding_P k).sphere_eq x)
-    · exact replaceLeavesSphere_spliceAllNeckTreesNeck ..
-  · rintro (k | a) x -
-    · exact (spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem (hdisj k x)).trans
-        ((C.hang.isConstLevelsEmbedding_P k).w_eq x)
-    · exact spliceAllNeckTrees_w_spliceAllNeckTreesNeck ..
-  · obtain ⟨c, h, -⟩ | ⟨k, j, h, -⟩ | ⟨k, x, h, -⟩ | ⟨a, x, hx, h, -⟩ := C.exists_eq X
-    · exact .inl ⟨⟨c, trivial⟩, h⟩
-    · exact .inr (.inl ⟨⟨k, Finset.mem_union.2 k.property⟩, j, h⟩)
-    · exact .inr (.inr ⟨.inl k, x, h⟩)
-    · exact .inr (.inr ⟨.inr a, ⟨x, hx⟩, h⟩)
+  refine ⟨(C.isSplice.levelSources (C.hang.ιP_ne_ιT C.isLevelsAndNecks.isLevelData)
+    C.isLevelsAndNecks.parent_eq).mono ?_ ?_, fun c ↦ ⟨mem_univ c, rfl⟩⟩
+  · -- The tree of a child of `C.s` or `C.t` has the same embedding in both accounts.
+    rintro (b | a) j
+    · exact ⟨⟨b, Finset.mem_union_left _ b.property⟩, j,
+        (spliceAllNeckTreesEmbedding_apply_of_mem C.hang.ιS ⟨b, .inl b.property⟩ b.property
+          j).trans (spliceAllNeckTreesInlEmbedding_apply ..).symm⟩
+    · have ha : (a : κ) ∉ C.s :=
+        Finset.disjoint_right.1 (Finset.disjoint_coe.1 C.isLevelsAndNecks.disjoint) a.property
+      exact ⟨⟨a, Finset.mem_union_right _ a.property⟩, j,
+        (spliceAllNeckTreesEmbedding_apply_of_notMem C.hang.ιS ⟨a, .inr a.property⟩ ha
+          j).trans (spliceAllNeckTreesInrEmbedding_apply ..).symm⟩
+  · -- The points of the children of `C.s` and `C.t` are read at their levels.
+    rintro c z (⟨b, rfl, rfl⟩ | ⟨a, rfl, rfl⟩ | ⟨c', hc', rfl⟩)
+    · exact Or.inl ⟨b, Finset.mem_union_left _ b.property, rfl⟩
+    · exact Or.inl ⟨a, Finset.mem_union_right _ a.property, rfl⟩
+    · exact Or.inr ⟨c', hc', rfl⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree.LevelsAndNecksSplice
 

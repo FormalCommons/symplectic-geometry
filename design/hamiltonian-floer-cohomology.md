@@ -1962,7 +1962,7 @@ with the same homotopy along the stable axis; on the local unstable disc
 the box chart reads `unstableSetOrientation` as `or`
 (`orientation_map_unstableSetOrientation`).
 
-**Step 4: the sign, `Orientation/Broken.lean`** (about 400 lines), in the
+**Step 4: the sign, `Orientation/Broken/Complement.lean`** (about 400 lines), in the
 namespace `SymplecticGeometry.IsMorseSmaleGradient`, for every `m₁ m₂ : ℕ`:
 
 - `eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken`

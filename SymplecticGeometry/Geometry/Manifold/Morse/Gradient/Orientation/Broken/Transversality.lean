@@ -41,13 +41,18 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 * `surjective_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL`: `L₀` is onto.
 * `ker_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL`: the kernel of `L₀` is the image
   under `D` of the tangent space of `W^u(r) ∩ W^s(q)`.
+* `exists_basis_ker_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL_and_shortExact_eq`: a
+  positive basis of that tangent space, read in `e`, is a basis of the kernel of `L₀`, and with the
+  coorientation of `W^s(q)` read in `e'` it induces on `V` the image under `D` of the unstable
+  orientation.
 
-The first is `TauCeti.IsSliceChart.mkQ_mfderiv_comp_inverse_mfderiv_apply` at `z₀`; the other two
+The first is `TauCeti.IsSliceChart.mkQ_mfderiv_comp_inverse_mfderiv_apply` at `z₀`; the next two
 transport the short exact sequence of `W^u(r) ∩ W^s(q)` at `z₀`
 (`exact_inclusion_mkQ_comp_subtype_unstableSet_inter_stableSet` and
 `surjective_mkQ_comp_subtype_unstableSet`, in the namespace
 `SymplecticGeometry.IsMorseSmaleGradient`) along the
-linear equivalences `D` and `TauCeti.IsSliceChart.mfderivQuotientEquiv`.
+linear equivalences `D` and `TauCeti.IsSliceChart.mfderivQuotientEquiv`. The last carries the
+orientation of that sequence along the same equivalences (Tau Ceti's `Orientation.map_shortExact`).
 
 ## References
 
@@ -158,6 +163,67 @@ theorem ker_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL
     ← (h.exact_inclusion_mkQ_comp_subtype_unstableSet_inter_stableSet hf hr hq
       hz₀).linearMap_ker_eq,
     LinearMap.mem_ker]
+
+/-- **The orientations at the far end, read in charts.** In the setting of
+`SymplecticGeometry.mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL_apply`, for
+nondegenerate critical points `r` and `q` with `ind r = k + ind q`, orientations `or` and `oq` of
+their unstable tangent spaces, and `z₀ ∈ W^u(r) ∩ W^s(q)`, let `b` be a basis of the tangent space
+of `W^u(r) ∩ W^s(q)` at `z₀` positive for `unstableSetInterStableSetOrientation`. Then the vectors
+`de_{z₀} (b j)` form a basis `b₀` of the kernel of `L₀ = [·] ∘ de'_{z₀} ∘ (de_{z₀})⁻¹` on `V`, and
+the orientation of `V` induced, subspace first, through `0 → ker L₀ → V → E ⧸ L → 0` by `b₀` and
+by the coorientation `stableCoorientation g hf hq oq` read in `e'` is the image under `D` of
+`unstableSetOrientation g hf hr or` at `z₀`. -/
+theorem exists_basis_ker_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL_and_shortExact_eq
+    (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
+    (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))) {k : ℕ}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f r = k + manifoldMorseIndex 𝓘(ℝ, E) f q)
+    (hz₀ : z₀ ∈ (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q)
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (hz₀e : z₀ ∈ e.source)
+    (he' : e' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (hz₀e' : z₀ ∈ e'.source)
+    (hslice : IsSliceChart e' (L : Set E) ((negGradientFlow g hf).stableSet q))
+    (D : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀)
+      ≃ₗ[ℝ] V)
+    (hD : ∀ v, (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ (v : E))
+    (b : Module.Basis (Fin k) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q) z₀)))
+    (hb : b.orientation = h.unstableSetInterStableSetOrientation hf hr hq or oq hk hz₀) :
+    ∃ b₀ : Module.Basis (Fin k) ℝ (LinearMap.ker ((L.mkQL ∘L
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e' z₀ ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀).inverse : E →L[ℝ] E) ∘L
+          V.subtypeL : V →L[ℝ] E ⧸ L) : V →ₗ[ℝ] E ⧸ L)),
+      (∀ j, ((b₀ j : V) : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ (b j : E)) ∧
+      Orientation.shortExact (LinearMap.ker _).subtype_injective
+          (LinearMap.exact_subtype_ker_map _)
+          (h.surjective_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL
+            (mem_criticalPoints_iff_mfderiv_eq_zero.1 hr.mem_criticalPoints)
+            (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints) hz₀ he hz₀e he'
+            hz₀e' hslice D hD)
+          b₀.orientation
+          ((stableCoorientation g hf hq oq hz₀.2).map _
+            (hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hz₀e'
+              hz₀.2))
+          ((Module.finrank_eq_card_basis b₀).trans (Fintype.card_fin k))
+          ((hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hz₀e'
+            hz₀.2).finrank_eq.symm.trans
+            (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz₀.2)) =
+        Orientation.map _ D
+          (Orientation.reindex ℝ _ (finCongr hk) (unstableSetOrientation g hf hr or hz₀.1)) := by
+  have hle := span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet (g := g) hf
+    (p := r) (q := q) (z := z₀)
+  have hinj : Function.Injective (D.toLinearMap ∘ₗ Submodule.inclusion hle) :=
+    D.injective.comp (Submodule.inclusion_injective hle)
+  -- The tangent space of the intersection, carried by `D` onto the kernel of `L₀`.
+  let eU := (LinearEquiv.ofInjective _ hinj).trans (LinearEquiv.ofEq _ _
+    (h.ker_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL hr hq hz₀ he hz₀e he' hz₀e'
+      hslice D hD).symm)
+  refine ⟨b.map eU, fun j ↦ ?_, ?_⟩
+  · rw [Module.Basis.map_apply, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
+      LinearEquiv.ofInjective_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hD,
+      Submodule.coe_inclusion]
+  rw [Module.Basis.orientation_map, hb,
+    ← h.shortExact_unstableSetInterStableSetOrientation hf hr hq or oq hk hz₀]
+  exact (Orientation.map_shortExact _ _ _ _ _ _ _ _ eU D _ (LinearMap.ext fun _ ↦ rfl)
+    (LinearMap.ext fun v ↦ mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL_apply he hz₀e he'
+      hz₀e' hslice hz₀.2 D hD v) _ _).symm
 
 end IsMorseSmaleGradient
 
