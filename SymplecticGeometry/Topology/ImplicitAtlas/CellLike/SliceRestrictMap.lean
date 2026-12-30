@@ -227,8 +227,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
           (regStratumIic_subset_regStratumIio hst)
           (isOpen_regStratumIic_diff_regStratumIio hst hdim) (by finrank_tac)) := by
   have hM := σ.isManifoldBoundaryPair_regStratumIic
-  have hsub : ∀ I, σ.regStratumIic I s ⊆ σ.regStratumIio I t :=
-    fun _ ↦ regStratumIic_subset_regStratumIio hst
+  have hsub := fun I ↦ σ.regStratumIic_subset_regStratumIio (I := I) hst
   have hopen := fun I ↦ σ.isOpen_regStratumIic_diff_regStratumIio (I := I) hst hdim
   have hN := σ.isNormalCoordinate_regStratumSlice h s
   have hN' := σ.isNormalCoordinate_regStratumIioSlice h t
@@ -291,8 +290,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   simp only [Functor.map_comp, Category.assoc] at hres
   rw [reassoc_of% hres]
   -- on the left, read the slice comparison of `D` on `D°` through the interior `Y_J^s°` of `Y_J^s`
-  have hfJ : IsLocalHomeomorph jY :=
-    (HsJ.isOpenEmbedding_subtypeVal_interior (σ.regStratumIic J s)).isLocalHomeomorph
+  have hfJ : IsLocalHomeomorph jY := (HsJ.isOpenEmbedding_subtypeVal_interior _).isLocalHomeomorph
   have hνJ :=
     hN.comp_of_finrank_eq (I₀ := 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ (Fin (𝔡 s J).toNat)))) hfJ rfl
   -- `φJ : D° → j⁻¹ D` is the homeomorphism `interiorSliceHomeomorph`, written out pointwise so
@@ -346,9 +344,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   let : ChartedSpace (ULift.{u} (EuclideanSpace ℝ (Fin (𝔡' t J).toNat)))
       (HsJ.interior (σ.regStratumIic J s)) := (hM J s).interiorChartedSpace (by finrank_tac)
   let : ChartedSpace (ULift.{u} (EuclideanSpace ℝ (Fin (𝔡' t I).toNat))) (HsI.interior D) :=
-    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ (by finrank_tac :
-      Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ (Fin (𝔡 s I).toNat))) =
-        Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ (Fin (𝔡' t I).toNat))))
+    ChartedSpace.ofFinrankEq (𝕜 := ℝ) (E := ULift.{u} (EuclideanSpace ℝ (Fin (𝔡 s I).toNat))) _
+      (by finrank_tac)
   have hf' : IsLocalHomeomorph jY' :=
     (isOpenEmbedding_inclusion_comp_subtypeVal (hM J s) (hsub _) (hopen _)).isLocalHomeomorph
   have hν' :=
