@@ -339,7 +339,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       refine .inr (hX.mono (fun s ↦ ⟨a, s⟩) fun s z hz ↦ ⟨.rfl, ?_⟩)
       rcases s with _ | c
       · exact hz.imp id fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩
-      · exact ⟨m.rd, m.p, m.isLevelReadings,
+      · exact ⟨m.Rd, m.q, m.isLevelReadings,
           hz.imp (fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩) id⟩
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
