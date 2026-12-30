@@ -910,9 +910,7 @@ theorem germ_orientationSheafStalkIso_hom_comp_orientationSheafStalkLocalHomolog
         (hc.inter_collarSegment_subset_of_disjoint z
           (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI)
         (ModuleCat.of k k) hD n).inv := by
-  exact ((Category.assoc _ _ _).symm.trans ((eq_whisker
-    (germ_orientationSheafStalkIso_hom k M hf hn U ⟨z, hDB z.property⟩ _) _).trans
-    (Category.assoc _ _ _))).trans
+  exact (germ_orientationSheafStalkIso_hom_assoc k M hf hn U ⟨z, hDB z.property⟩ _ _).trans
     (orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLocalHomologyIso_hom
       k M hf hn hc hDB hcI z hD U hσU)
 

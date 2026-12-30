@@ -221,8 +221,8 @@ noncomputable def orientationSheafBoundaryIso (h : IsManifoldBoundaryPair Y B n)
       eqToIso (h.boundary.orientationSheaf_def k).symm
   else
     haveI : IsEmpty (TopCat.of B) :=
-      Set.isEmpty_coe_sort.2 (h.boundary_eq_empty_of_nonpos
-        (by have := halfSpaceFunctionalOrZero_ne_zero_iff.not.1 hf; omega))
+      Set.isEmpty_coe_sort.2
+        (h.boundary_eq_empty_of_halfSpaceFunctionalOrZero_eq_zero (not_ne_iff.1 hf))
     ⟨0, 0, TopCat.Sheaf.hom_ext_of_isEmpty _ _, TopCat.Sheaf.hom_ext_of_isEmpty _ _⟩
 
 /-- Where the functional `halfSpaceFunctionalOrZero n.toNat` is nonzero, that is for `n ≥ 1`,
@@ -1156,8 +1156,7 @@ theorem stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality
   have := h.t2Space_boundary
   have := h'.t2Space_boundary
   by_cases hf : halfSpaceFunctionalOrZero.{w} n.toNat = 0
-  · have hB' := h'.boundary_eq_empty_of_nonpos
-      (by have := halfSpaceFunctionalOrZero_ne_zero_iff.not.1 (not_not.2 hf); omega)
+  · have hB' := h'.boundary_eq_empty_of_halfSpaceFunctionalOrZero_eq_zero hf
     obtain ⟨_, hz⟩ := z
     rw [hB'] at hz
     exact absurd hz (Set.notMem_empty _)

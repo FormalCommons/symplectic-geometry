@@ -198,9 +198,9 @@ theorem eventually_orientation_map_mfderiv_negGradientFlow_of_broken
   refine ⟨ψ, hψ, ?_⟩
   filter_upwards [hent, hcr, hread, hwn, ht.eventually_ge_atTop 0]
     with n ⟨hrange₁, F₁, hF₁, hoF₁⟩ ⟨hrange₂, F₂, hF₂, hoF₂⟩ hrn hwn ht0
-  rw [hrn] at hrange₂ hF₂ hwn
+  rw [hrn] at hrange₂ hF₂
   have hxq : negGradientFlow g hf s₁ (y n) ∈ B.q.source := by
-    simpa only [Flow.map_zero_apply] using (hwn 0 ⟨le_rfl, ht0⟩).1
+    simpa only [Flow.map_zero_apply, hrn] using hwn.mem_source ⟨le_rfl, ht0⟩
   -- The chain rule at `φ_{s₁} yₙ` joins the two legs.
   have hAP := B.mfderiv_comp_mfderiv_negGradientFlow_add_eq_comp hxq (t n + s) e
   rw [show t n + s + s₁ = T n by linarith [ht_eq n]] at hAP

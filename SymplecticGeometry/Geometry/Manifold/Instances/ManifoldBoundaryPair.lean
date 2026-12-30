@@ -62,11 +62,19 @@ public section
 
 open Set Topology SymplecticGeometry Set.Notation
 
-universe w
+universe u w
 
 namespace TauCeti.IsManifoldBoundaryPair
 
 variable {X : Type w} [TopologicalSpace X] {Y B : Set X} {n : ℤ}
+
+/-- Where the functional `halfSpaceFunctionalOrZero n.toNat` vanishes, that is for `n ≤ 0`, a
+manifold with boundary `(Y, B)` of dimension `n` has empty boundary `B`. -/
+theorem boundary_eq_empty_of_halfSpaceFunctionalOrZero_eq_zero (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{u} n.toNat = 0) : B = ∅ :=
+  h.boundary_eq_empty_of_nonpos <| by
+    have := halfSpaceFunctionalOrZero_ne_zero_iff.not.1 (not_not.2 hf)
+    omega
 
 /-- **Charts of a manifold with boundary on the model space.** If `(Y, B)` is a manifold with
 boundary of dimension `n`, each point of `Y` lies in the source of a chart of `Y` with values in
