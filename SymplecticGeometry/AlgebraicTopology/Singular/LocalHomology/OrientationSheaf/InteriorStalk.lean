@@ -354,8 +354,7 @@ theorem orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
   case hKL => exact (Subtype.val_injective.preimage_singleton x).subset
   -- `erw`: the `eqToHom`s are between two descriptions of the same values, which agree only by
   -- unfolding
-  erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
-    Category.comp_id]
+  erw [eqToHom_trans, eqToHom_refl, Category.comp_id]
   -- the two sides differ only in how the inclusion `M° → M` is written and in the proofs of the
   -- equalities in `eqToHom`
   rfl

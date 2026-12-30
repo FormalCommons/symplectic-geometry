@@ -23,8 +23,9 @@ the components into an isomorphism of functors `ihom (x ⊗ y) ≅ ihom x ⋙ ih
 to be coherent with the associator of `C`. It also proves the naturality in `x`, and the
 naturality in `x` and `y` together, along a tensor product of morphisms `f ⊗ g`. In a braided
 category, it shows that the two curryings and the braiding give Tau Ceti's exchange of internal
-homs `[y, [x, z]] ≅ [x, [y, z]]`. It also writes the components of `unitNatIso.hom` as curries of
-the left unitor.
+homs `[y, [x, z]] ≅ [x, [y, z]]`, that this exchange is natural in `x` and in `y`, and that it is
+compatible with currying a tensor product. It also writes the components of `unitNatIso.hom` as
+curries of the left unitor.
 
 ## Main results
 
@@ -59,11 +60,28 @@ the left unitor.
 * `CategoryTheory.MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry`: in a braided
   category, uncurrying, precomposing with the braiding and currying again is Tau Ceti's exchange
   of internal homs `CategoryTheory.MonoidalClosed.ihomCompIhomIso`.
+* `CategoryTheory.MonoidalClosed.ihom_map_pre_app_comp_ihomCompIhomIso_hom_app`,
+  `CategoryTheory.MonoidalClosed.pre_app_comp_ihomCompIhomIso_hom_app`: the exchange of internal
+  homs is natural in each of its two objects.
+* `CategoryTheory.MonoidalClosed.ihom_map_ihomCurry_comp_ihomCompIhomIso_hom_app_comp_ihom_map`:
+  in a braided category, exchanging `y` past `x₁ ⊗ x₂` is exchanging it past `x₂` and then,
+  inside `C(x₂, -)`, past `x₁`, once `C(x₁ ⊗ x₂, -)` is curried; this is the hexagon identity of
+  the braiding, read on internal homs;
+  `CategoryTheory.MonoidalClosed.ihomCompIhomIso_hom_app_comp_ihom_map_ihomCurry`, the same for
+  exchanging `x₁ ⊗ x₂` past `y`, by the other hexagon identity.
+* `CategoryTheory.MonoidalClosed.uncurry_uncurry_ihomCompIhomIso_hom_app`,
+  `CategoryTheory.MonoidalClosed.uncurry_uncurry_comp_ihomCompIhomIso_hom_app`: uncurrying twice
+  the exchange `ihomCompIhomIso A B`, alone or after a map `f`, braids `B` past `A` and evaluates
+  at `B`, then at `A`; after a map `f`, it first whiskers `f` by `B` and `A`.
 
 The proofs of naturality in `z`, in `x` and along `f ⊗ g` uncurry twice, as Tau Ceti's
 `CategoryTheory.MonoidalClosed.pre_whiskerLeft_app_comp_ihomCurryIso_hom`, the naturality in
 `y`, does.
 The coherence with the associator is proved the same way, by uncurrying three times.
+The naturality of the exchange of internal homs in `x` and in `y` follows Tau Ceti's
+`CategoryTheory.MonoidalClosed.ihomSwapEquiv_comp_pre_app` and
+`CategoryTheory.MonoidalClosed.ihomSwapEquiv_comp`, which state it on hom-sets: after uncurrying,
+the precomposition passes the braiding by its naturality.
 -/
 
 public section
@@ -308,6 +326,135 @@ theorem ihomUncurry_comp_pre_app_comp_ihomCurry (x y z : C) [Closed x] [Closed y
   rw [associator_inv_naturality_right_assoc, associator_inv_naturality_right_assoc,
     id_tensor_pre_app_comp_ev, whisker_exchange_assoc,
     ← uncurry_eq (ihomUncurry x y z), uncurry_ihomUncurry]
+
+/-- Tau Ceti's exchange of internal homs `ihomCompIhomIso x y : C(y, C(x, z)) ≅ C(x, C(y, z))` is
+natural in `x`: for `f : x' ⟶ x`, precomposition with `f` in the inner internal hom of
+`C(y, C(x, z))` corresponds to precomposition with `f` in the outer internal hom of
+`C(x, C(y, z))`. On hom-sets this is Tau Ceti's `ihomSwapEquiv_comp_pre_app`. -/
+@[reassoc]
+theorem ihom_map_pre_app_comp_ihomCompIhomIso_hom_app {x x' : C} (f : x' ⟶ x) (y z : C)
+    [Closed x] [Closed x'] [Closed y] :
+    (ihom y).map ((pre f).app z) ≫ (ihomCompIhomIso x' y).hom.app z =
+      (ihomCompIhomIso x y).hom.app z ≫ (pre f).app ((ihom y).obj z) := by
+  apply uncurry_injective
+  rw [uncurry_pre_app, uncurry_natural_left, ihomCompIhomIso_hom_app, ihomCompIhomIso_hom_app,
+    uncurry_curry, uncurry_curry, ← curry_natural_left, ← curry_natural_left]
+  congr 1
+  rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
+    associator_naturality_right_assoc, ← whiskerLeft_comp_assoc, ihom.ev_naturality,
+    whiskerLeft_comp_assoc, id_tensor_pre_app_comp_ev]
+  simp only [Functor.id_obj, whisker_exchange_assoc]
+  rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc,
+    BraidedCategory.braiding_naturality_right, comp_whiskerRight_assoc,
+    associator_naturality_left_assoc]
+
+/-- Tau Ceti's exchange of internal homs `ihomCompIhomIso x y : C(y, C(x, z)) ≅ C(x, C(y, z))` is
+natural in `y`: for `g : y' ⟶ y`, precomposition with `g` in the outer internal hom of
+`C(y, C(x, z))` corresponds to precomposition with `g` in the inner internal hom of
+`C(x, C(y, z))`. On hom-sets this is Tau Ceti's `ihomSwapEquiv_comp`. -/
+@[reassoc]
+theorem pre_app_comp_ihomCompIhomIso_hom_app (x : C) {y y' : C} (g : y' ⟶ y) (z : C)
+    [Closed x] [Closed y] [Closed y'] :
+    (pre g).app ((ihom x).obj z) ≫ (ihomCompIhomIso x y').hom.app z =
+      (ihomCompIhomIso x y).hom.app z ≫ (ihom x).map ((pre g).app z) := by
+  apply uncurry_injective
+  rw [uncurry_natural_left, ihomCompIhomIso_hom_app, ihomCompIhomIso_hom_app,
+    uncurry_curry, uncurry_natural_right, uncurry_curry, ← curry_natural_left]
+  -- `curry_pre_app` does not match by `rw`: the source of the curried map is stated through
+  -- `ihom x ⋙ ihom y` in `ihomCompIhomIso_hom_app`.
+  refine Eq.trans ?_ (curry_pre_app g _).symm
+  congr 1
+  rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
+    associator_naturality_right_assoc, ← whiskerLeft_comp_assoc, id_tensor_pre_app_comp_ev,
+    whiskerLeft_comp_assoc, associator_inv_naturality_left_assoc, ← comp_whiskerRight_assoc,
+    BraidedCategory.braiding_naturality_left, comp_whiskerRight_assoc,
+    associator_naturality_middle_assoc]
+
+/-- Double uncurrying of Tau Ceti's exchange of internal homs
+`(ihomCompIhomIso A B).hom.app X : C(B, C(A, X)) ⟶ C(A, C(B, X))` braids `B` past `A` and
+evaluates at `B` and then at `A`. -/
+theorem uncurry_uncurry_ihomCompIhomIso_hom_app (A B X : C) [Closed A] [Closed B] :
+    uncurry (uncurry ((ihomCompIhomIso A B).hom.app X)) =
+      (α_ B A _).inv ≫ (β_ B A).hom ▷ _ ≫ (α_ A B _).hom ≫
+        A ◁ (ihom.ev B).app _ ≫ (ihom.ev A).app X := by
+  rw [ihomCompIhomIso_hom_app, uncurry_curry, uncurry_curry]
+
+/-- Double uncurrying of a map `f : T ⟶ C(B, C(A, X))` followed by the exchange of internal homs
+`ihomCompIhomIso A B` whiskers `f` by `B` and `A`, braids `B` past `A`, and evaluates at `B` and
+then at `A`. -/
+theorem uncurry_uncurry_comp_ihomCompIhomIso_hom_app {A B T X : C} [Closed A] [Closed B]
+    (f : T ⟶ (ihom B).obj ((ihom A).obj X)) :
+    uncurry (uncurry (f ≫ (ihomCompIhomIso A B).hom.app X)) =
+      B ◁ A ◁ f ≫ (α_ B A _).inv ≫ (β_ B A).hom ▷ _ ≫ (α_ A B _).hom ≫
+        A ◁ (ihom.ev B).app _ ≫ (ihom.ev A).app X := by
+  rw [uncurry_natural_left, uncurry_natural_left, uncurry_uncurry_ihomCompIhomIso_hom_app]
+
+/-- The exchange of internal homs past a tensor product, read through internal currying: as maps
+`C(y, C(x₁ ⊗ x₂, z)) ⟶ C(x₂, C(x₁, C(y, z)))`, currying `x₁ ⊗ x₂` inside, exchanging `y` with
+`x₂` and then, inside `C(x₂, -)`, `y` with `x₁`, agrees with exchanging `y` with `x₁ ⊗ x₂` and
+then currying. This is the hexagon identity `BraidedCategory.braiding_tensor_right_hom` of the
+braiding `β_ y (x₁ ⊗ x₂)`, read on internal homs. -/
+@[reassoc]
+theorem ihom_map_ihomCurry_comp_ihomCompIhomIso_hom_app_comp_ihom_map (x₁ x₂ y z : C)
+    [Closed x₁] [Closed x₂] [Closed y] [Closed (x₁ ⊗ x₂)] :
+    (ihom y).map (ihomCurry x₁ x₂ z) ≫ (ihomCompIhomIso x₂ y).hom.app ((ihom x₁).obj z) ≫
+        (ihom x₂).map ((ihomCompIhomIso x₁ y).hom.app z) =
+      (ihomCompIhomIso (x₁ ⊗ x₂) y).hom.app z ≫ ihomCurry x₁ x₂ ((ihom y).obj z) := by
+  have h : x₁ ◁ x₂ ◁ ihomCurry x₁ x₂ z ≫ x₁ ◁ (ihom.ev x₂).app ((ihom x₁).obj z) ≫
+      (ihom.ev x₁).app z = (α_ x₁ x₂ _).inv ≫ (ihom.ev (x₁ ⊗ x₂)).app z := by
+    rw [← uncurry_uncurry_ihomCurry, uncurry_eq, uncurry_eq, whiskerLeft_comp, Category.assoc]
+  apply uncurry_injective
+  apply uncurry_injective
+  apply uncurry_injective
+  -- Uncurry the left side and move the exchanges and evaluations past the curried maps.
+  rw [← Category.assoc, uncurry_natural_right, uncurry_natural_left, uncurry_natural_left,
+    uncurry_uncurry_ihomCompIhomIso_hom_app, associator_inv_naturality_right_assoc,
+    whisker_exchange_assoc, associator_naturality_right_assoc, ← whiskerLeft_comp_assoc,
+    ← uncurry_eq (uncurry _), uncurry_uncurry_comp_ihomCompIhomIso_hom_app,
+    associator_inv_naturality_right_assoc, whisker_exchange_assoc,
+    associator_naturality_right_assoc, ← whiskerLeft_comp_assoc x₂, ihom.ev_naturality]
+  simp only [whiskerLeft_comp, Category.assoc, h]
+  -- Uncurry the right side, then compare the braidings by the hexagon identity.
+  rw [← ihomCurryIso_hom, uncurry_uncurry_comp_ihomCurryIso_hom, uncurry_natural_left,
+    uncurry_uncurry_ihomCompIhomIso_hom_app, BraidedCategory.braiding_tensor_right_hom]
+  monoidal
+
+/-- The exchange of internal homs of a tensor product past an object, read through internal
+currying: as maps `C(x₁ ⊗ x₂, C(y, z)) ⟶ C(y, C(x₂, C(x₁, z)))`, exchanging `x₁ ⊗ x₂` with `y`
+and then currying `x₁ ⊗ x₂` inside agrees with currying, exchanging `x₁` with `y` inside
+`C(x₂, -)` and then `x₂` with `y`. This is the hexagon identity
+`BraidedCategory.braiding_tensor_left_hom` of the braiding `β_ (x₁ ⊗ x₂) y`, read on internal
+homs. -/
+@[reassoc]
+theorem ihomCompIhomIso_hom_app_comp_ihom_map_ihomCurry (x₁ x₂ y z : C) [Closed x₁] [Closed x₂]
+    [Closed y] [Closed (x₁ ⊗ x₂)] :
+    (ihomCompIhomIso y (x₁ ⊗ x₂)).hom.app z ≫ (ihom y).map (ihomCurry x₁ x₂ z) =
+      ihomCurry x₁ x₂ ((ihom y).obj z) ≫ (ihom x₂).map ((ihomCompIhomIso y x₁).hom.app z) ≫
+        (ihomCompIhomIso y x₂).hom.app ((ihom x₁).obj z) := by
+  have h : x₁ ◁ x₂ ◁ ihomCurry x₁ x₂ ((ihom y).obj z) ≫
+      x₁ ◁ (ihom.ev x₂).app ((ihom x₁).obj ((ihom y).obj z)) ≫
+      (ihom.ev x₁).app ((ihom y).obj z) = (α_ x₁ x₂ _).inv ≫ (ihom.ev (x₁ ⊗ x₂)).app _ := by
+    rw [← uncurry_uncurry_ihomCurry, uncurry_eq, uncurry_eq, whiskerLeft_comp, Category.assoc]
+  apply uncurry_injective
+  apply uncurry_injective
+  apply uncurry_injective
+  -- Uncurry the left side, then the right side, moving the exchanges past the curried maps.
+  rw [uncurry_natural_right, ← ihomCurryIso_hom, uncurry_uncurry_comp_ihomCurryIso_hom,
+    uncurry_uncurry_ihomCompIhomIso_hom_app, ← Category.assoc (ihomCurry _ _ _),
+    uncurry_uncurry_comp_ihomCompIhomIso_hom_app, associator_inv_naturality_right_assoc,
+    whisker_exchange_assoc, associator_naturality_right_assoc, whiskerLeft_comp, whiskerLeft_comp,
+    Category.assoc, ← whiskerLeft_comp_assoc y (x₂ ◁ (ihom x₂).map _)]
+  simp only [ihom.ev_naturality, Functor.comp_obj]
+  rw [whiskerLeft_comp_assoc, ← uncurry_eq ((ihomCompIhomIso y x₁).hom.app z)]
+  simp only [uncurry_natural_left, uncurry_uncurry_ihomCompIhomIso_hom_app]
+  rw [← whiskerLeft_comp_assoc x₁ (y ◁ x₂ ◁ _) (y ◁ _), ← whiskerLeft_comp y]
+  -- The objects `(𝟭 C).obj _` in the types of the evaluations block the next rewrite.
+  dsimp only [Functor.id_obj]
+  -- Compare the braidings by the hexagon identity.
+  rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
+    associator_naturality_right_assoc, ← whiskerLeft_comp_assoc y, whiskerLeft_comp x₁,
+    Category.assoc, h, BraidedCategory.braiding_tensor_left_hom]
+  monoidal
 
 end Braided
 

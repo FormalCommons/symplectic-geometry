@@ -380,10 +380,9 @@ theorem thomComparisonInr_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
 
 /-- **The comparison map at a circle pair**: the morphism out of the cone of the Borel projection
 given by `CochainComplex.mappingCone.desc` from the cochain of degree `-1` of the extended
-homotopy `thomComparisonHomotopy R P` and the chain map `thomComparisonInr R P`. -/
-def thomComparisonApp (P : CirclePair.{u}) :
-    CochainComplex.mappingCone ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) ⟶
-      (baseChains R).obj P :=
+homotopy `thomComparisonHomotopy R P` and the chain map `thomComparisonInr R P`. Its source is
+written as `(circleChains R).obj P`, so that it composes with maps typed by `circleChains R`. -/
+def thomComparisonApp (P : CirclePair.{u}) : (circleChains R).obj P ⟶ (baseChains R).obj P :=
   CochainComplex.mappingCone.desc ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))
     (CochainComplex.HomComplex.Cochain.ofHomotopy
       ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)))
@@ -398,12 +397,22 @@ def thomComparisonApp (P : CirclePair.{u}) :
 `thomComparisonApp R P` is the component of the extended homotopy `thomComparisonHomotopy R P`. -/
 @[reassoc]
 theorem inl_v_thomComparisonApp_f (P : CirclePair.{u}) (p : ℤ) :
-    (CochainComplex.mappingCone.inl ((borelChainMap (ModuleCat.{u} R)).app
-        (ModuleCat.of R R, P))).v (p + 1) p (add_neg_cancel_right p 1) ≫
-        (thomComparisonApp R P).f p =
+    (inl R P).v (p + 1) p (add_neg_cancel_right p 1) ≫ (thomComparisonApp R P).f p =
       ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom (p + 1) p := by
-  rw [thomComparisonApp, CochainComplex.mappingCone.inl_v_desc_f]
+  rw [inl_v, thomComparisonApp]
+  -- `inl_v_desc_f` writes the composite through the cone, which is `(circleChains R).obj P` only
+  -- by definition, so `rw` cannot use it.
+  refine (CochainComplex.mappingCone.inl_v_desc_f _ _ _ _ _ _ _).trans ?_
   simp only [CochainComplex.HomComplex.Cochain.ofHomotopy, CochainComplex.HomComplex.Cochain.mk_v]
+
+/-- On the chains of the orbit pair, the comparison map `thomComparisonApp R P` is
+`thomComparisonInr R P`. -/
+@[reassoc]
+theorem inr_thomComparisonApp (P : CirclePair.{u}) :
+    inr R P ≫ thomComparisonApp R P = thomComparisonInr R P := by
+  rw [inr_def, thomComparisonApp]
+  -- As for `inl_v_thomComparisonApp_f`, `inr_desc` writes the target of `inr` as the cone.
+  exact CochainComplex.mappingCone.inr_desc _ _ _ _
 
 variable {R} in
 /-- **Naturality of `thomComparisonHomotopy`**: in each pair of degrees, it commutes with the chain
@@ -438,35 +447,33 @@ variable {R} in
 theorem thomComparisonApp_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
     (circleChains R).map f ≫ thomComparisonApp R Q =
       thomComparisonApp R P ≫ (baseChains R).map f := by
-  have ha : ((𝟭 (ModuleCat.{u} R)).prod (total ⋙ CirclePair.forget) ⋙
-      chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ f) =
-      (chainsFunctor (ModuleCat.{u} R) 1).map
-        (𝟙 (ModuleCat.of R R) ×ₘ CirclePair.forget.map (total.map f)) :=
-    -- The map of `(𝟭 _).prod F` at `𝟙 _ ×ₘ f` is `𝟙 _ ×ₘ F.map f` by definition.
-    rfl
-  have hb : ((𝟭 (ModuleCat.{u} R)).prod base ⋙
-      chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ f) =
-      (chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ base.map f) :=
-    rfl
-  -- The map of cones written with the components of `borelChainMap` at `(ModuleCat.of R R, P)`,
-  -- which is `circleChains_map` and `bifunctor_map` with the sources and targets of the maps typed
-  -- as the cone of `thomComparisonApp`.
-  change CochainComplex.mappingCone.map
-      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))
-      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, Q)) _ _
-      ((borelChainMap (ModuleCat.{u} R)).naturality (𝟙 (ModuleCat.of R R) ×ₘ f)).symm ≫
-        thomComparisonApp R Q = thomComparisonApp R P ≫ (baseChains R).map f
   refine HomologicalComplex.hom_ext _ _ fun p ↦ ?_
   refine CochainComplex.mappingCone.ext_from
     ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (p + 1) p rfl ?_ ?_
-  · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
-      CochainComplex.mappingCone.inl_v_map_f_assoc, inl_v_thomComparisonApp_f,
-      inl_v_thomComparisonApp_f_assoc, ha, chainsFunctor_map_id_prod, baseChains_map]
+  -- `ext_from` writes the composites through the cone of `borelChainMap`, which is
+  -- `(circleChains R).obj P` only by definition; the `change`s write them through `circleChains R`,
+  -- where `inl`, `inr` and the lemmas about `thomComparisonApp` apply.
+  · have hl : (inl R P).v (p + 1) p (add_neg_cancel_right p 1) ≫ ((circleChains R).map f).f p =
+        ((chainsFunctor (ModuleCat.{u} R) 1).map
+          (𝟙 (ModuleCat.of R R) ×ₘ CirclePair.forget.map (total.map f))).f (p + 1) ≫
+          (inl R Q).v (p + 1) p (add_neg_cancel_right p 1) := by
+      rw [inl_v, inl_v, circleChains_map, bifunctor_map]
+      -- `inl_v_map_f` writes the objects of the composites as cones.
+      exact CochainComplex.mappingCone.inl_v_map_f ..
+    rw [← inl_v]
+    change (inl R P).v (p + 1) p (add_neg_cancel_right p 1) ≫
+        ((circleChains R).map f ≫ thomComparisonApp R Q).f p =
+      (inl R P).v (p + 1) p (add_neg_cancel_right p 1) ≫
+        (thomComparisonApp R P ≫ (baseChains R).map f).f p
+    rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, reassoc_of% hl,
+      inl_v_thomComparisonApp_f, inl_v_thomComparisonApp_f_assoc, chainsFunctor_map_id_prod,
+      baseChains_map]
     exact Homotopy.extend_hom_comm _ _ _ _ _ (thomComparisonHomotopy_hom_naturality f) _ _
-  · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
-      CochainComplex.mappingCone.inr_f_map_f_assoc, thomComparisonApp, thomComparisonApp,
-      CochainComplex.mappingCone.inr_f_desc_f, CochainComplex.mappingCone.inr_f_desc_f_assoc, hb,
-      ← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f, thomComparisonInr_naturality]
+  · rw [← inr_def]
+    change (inr R P).f p ≫ ((circleChains R).map f ≫ thomComparisonApp R Q).f p =
+      (inr R P).f p ≫ (thomComparisonApp R P ≫ (baseChains R).map f).f p
+    rw [← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f, inr_naturality_assoc,
+      inr_thomComparisonApp, inr_thomComparisonApp_assoc, thomComparisonInr_naturality]
 
 /-- **The comparison map from the cone of the Borel projection to the chains of the orbit pair**,
 natural in the circle pair: at `P` with pair $(Y, Y')$, the morphism `thomComparisonApp R P` from
@@ -487,8 +494,7 @@ theorem thomComparison_app (P : CirclePair.{u}) :
 @[reassoc (attr := simp)]
 theorem inr_thomComparison_app (P : CirclePair.{u}) :
     inr R P ≫ (thomComparison R).app P = thomComparisonInr R P := by
-  rw [thomComparison_app, inr_def, thomComparisonApp]
-  exact CochainComplex.mappingCone.inr_desc _ _ _ _
+  rw [thomComparison_app, inr_thomComparisonApp]
 
 -- Only the `_assoc` form is `@[simp]`: the type of the right-hand side agrees with the type of
 -- the equation only after unfolding definitions, not reducibly, so rewriting with this form
@@ -499,9 +505,7 @@ component of the extended homotopy `thomComparisonHomotopy R P`. -/
 theorem inl_v_thomComparison_app_f (P : CirclePair.{u}) (p : ℤ) :
     (inl R P).v (p + 1) p (add_neg_cancel_right p 1) ≫ ((thomComparison R).app P).f p =
       ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom (p + 1) p := by
-  rw [thomComparison_app, inl_v]
-  -- The two statements differ only in how the objects of the composition are written.
-  exact inl_v_thomComparisonApp_f R P p
+  rw [thomComparison_app, inl_v_thomComparisonApp_f]
 
 attribute [simp] inl_v_thomComparison_app_f_assoc
 

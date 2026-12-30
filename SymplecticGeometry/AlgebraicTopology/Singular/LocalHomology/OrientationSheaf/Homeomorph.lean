@@ -67,7 +67,10 @@ composite. `SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph` is its stal
 which lands in the stalk at `φ x`, with its germ lemma
 `germ_orientationSheafStalkIsoOfHomeomorph_hom`. They agree with the transports of `φ` as a
 continuous map (`orientationSheafPushforwardIsoOfHomeomorph_def`,
-`orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph`). For
+`orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph`); with the
+identification `TopCat.Sheaf.pushforwardEq` of the pushforwards along `(TopCat.isoOfHomeo φ).hom`
+and `TopCat.ofHom φ.toContinuousMap` in front, the first holds without unfolding
+(`orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp`). For
 `f : M ≃ₜ N` and `g : N ≃ₜ P`, the transport along `f.trans g` is the pushforward along `g` of the
 transport along `f` followed by the transport along `g`
 (`orientationSheafPushforwardIsoOfHomeomorph_hom_trans`, from
@@ -444,6 +447,25 @@ theorem orientationSheafPushforwardIsoOfHomeomorph_def (φ : M ≃ₜ N) :
       orientationSheafPushforwardIsoOfIsHomeomorph k I I' φ.toContinuousMap φ.isHomeomorph :=
   (rfl)
 
+/-- `orientationSheafPushforwardIsoOfHomeomorph` is `orientationSheafPushforwardIsoOfIsHomeomorph`
+for the underlying continuous map, preceded by the identification `TopCat.Sheaf.pushforwardEq` of
+the pushforwards along `(TopCat.isoOfHomeo φ).hom` and `TopCat.ofHom φ.toContinuousMap`
+(`TopCat.isoOfHomeo_hom`). Unlike `orientationSheafPushforwardIsoOfHomeomorph_def`, both sides
+are morphisms between the same sheaves without unfolding `TopCat.isoOfHomeo`. -/
+theorem orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp
+    (φ : M ≃ₜ N) :
+    (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom =
+      (TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationSheaf k M I) ≫
+        (orientationSheafPushforwardIsoOfIsHomeomorph k I I' φ.toContinuousMap
+          φ.isHomeomorph).hom := by
+  rw [TopCat.Sheaf.pushforwardEq_hom_app, orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `exact`: the `eqToHom` is between the pushforwards along `(TopCat.isoOfHomeo φ).hom` and
+  -- `TopCat.ofHom φ.toContinuousMap`, which are equal by unfolding, so it is an identity; this
+  -- lemma states that equality once, so that its uses need no unfolding
+  exact (Category.id_comp _).symm
+
 /-- **The transport commutes with a change of models.** For equal models `I₁ = I₂` of `M` and
 `I₁' = I₂'` of `N` and a homeomorphism `φ : M ≃ₜ N`, the transport along `φ` for the models `I₁`,
 `I₁'`, followed over `V` by the identification of the orientation sheaves of `N` for `I₁'` and
@@ -655,7 +677,6 @@ theorem orientationSheafStalkEndOfIsHomeomorph_comp (f : C(M, M)) (hf : IsHomeom
 `orientationSheafInteriorStalkIso` at `x` and at the image of `x` in `N°`, is the map
 `Hₙ(M°, M° ∖ {x}) → Hₙ(N°, N° ∖ {f x})` that the restriction `M° → N°` of `f` induces,
 `n = dim E`. -/
-@[reassoc]
 theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
     (f : C(M, N)) (hf : IsHomeomorph f) (x : I.interior M) :
     (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom ≫
@@ -694,17 +715,39 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInterior
   erw [orientationSheafPushforwardIso_hom_app_kRestrict_assoc k (E := E) (L := {x})]
   case hL => exact Set.singleton_subset_iff.2 hx
   case hKL => exact fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h)
-  erw [Category.assoc, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
-    Category.comp_id]
+  erw [eqToHom_trans, eqToHom_refl, Category.comp_id]
   -- the two sides differ only in the proofs of the equalities in `eqToHom`
   rfl
+
+/-- `orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom`
+followed by a morphism `h` out of `Hₙ(N°, N° ∖ {f x})`, with both composites associated to the
+right. -/
+theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom_assoc
+    (f : C(M, N)) (hf : IsHomeomorph f) (x : I.interior M) {Z : ModuleCat.{w} k}
+    (h : TauCeti.localHomology (ModuleCat.of k k)
+      ({(hf.homeomorph f).restrictModelWithCornersInterior I I' rfl x} : Set (I'.interior N))
+      (Module.finrank ℝ E) ⟶ Z) :
+    (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom ≫
+        (orientationSheafInteriorStalkIso k N I'
+          ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl x)).hom ≫ h =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k)
+          ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap
+          (S := {x}) (T := {(hf.homeomorph f).restrictModelWithCornersInterior I I' rfl x})
+          (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
+          (Module.finrank ℝ E) ≫ h :=
+  -- not generated by `@[reassoc]`: the stalk of `N` at the image of `x` in `N°` is that at `f x`
+  -- only by unfolding `Homeomorph.restrictModelWithCornersInterior`, so `Category.assoc` does not
+  -- match the left side
+  (Category.assoc _ _ _).symm.trans <| (eq_whisker
+    (orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
+      k I I' f hf x) h).trans (Category.assoc _ _ _)
 
 /-- At a point `x` of the interior `M°`, the stalk isomorphism
 `orientationSheafStalkIsoOfHomeomorph` of a homeomorphism `φ : M ≃ₜ N`, read through
 `orientationSheafInteriorStalkIso` at `x` and at the image of `x` in `N°`, is the map
 `Hₙ(M°, M° ∖ {x}) → Hₙ(N°, N° ∖ {φ x})` that the restriction
 `Homeomorph.restrictModelWithCornersInterior` of `φ` induces, `n = dim E`. -/
-@[reassoc]
 theorem orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
     (φ : M ≃ₜ N) (x : I.interior M) :
     (orientationSheafStalkIsoOfHomeomorph k I I' φ x).hom ≫
@@ -724,6 +767,29 @@ theorem orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorSt
   -- composite on the left is well typed only because the image of `x` in `N°` is `φ x` by
   -- unfolding; both restrictions have the values of `φ` by definition
   exact h
+
+/-- `orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom` followed
+by a morphism `h` out of `Hₙ(N°, N° ∖ {φ x})`, with both composites associated to the right. -/
+theorem orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom_assoc
+    (φ : M ≃ₜ N) (x : I.interior M) {Z : ModuleCat.{w} k}
+    (h : TauCeti.localHomology (ModuleCat.of k k)
+      ({φ.restrictModelWithCornersInterior I I' rfl x} : Set (I'.interior N))
+      (Module.finrank ℝ E) ⟶ Z) :
+    (orientationSheafStalkIsoOfHomeomorph k I I' φ x).hom ≫
+        (orientationSheafInteriorStalkIso k N I'
+          (φ.restrictModelWithCornersInterior I I' rfl x)).hom ≫ h =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k)
+          (φ.restrictModelWithCornersInterior I I' rfl).toContinuousMap
+          (S := {x}) (T := {φ.restrictModelWithCornersInterior I I' rfl x})
+          (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
+          (Module.finrank ℝ E) ≫ h :=
+  -- not generated by `@[reassoc]`: the stalk of `N` at the image of `x` in `N°` is that at `φ x`
+  -- only by unfolding `Homeomorph.restrictModelWithCornersInterior`, so `Category.assoc` does not
+  -- match the left side
+  (Category.assoc _ _ _).symm.trans <| (eq_whisker
+    (orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom k I I' φ x)
+    h).trans (Category.assoc _ _ _)
 
 /-- **The germ of a transported section at an interior point.** For a homeomorphism
 `φ : M ≃ₜ N`, an open set `V` of `N` and a point `x` of the interior `M°` with `φ x ∈ V`, the germ

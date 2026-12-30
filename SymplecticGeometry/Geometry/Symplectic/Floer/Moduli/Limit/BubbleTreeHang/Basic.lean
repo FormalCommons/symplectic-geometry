@@ -129,6 +129,16 @@ variable {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {T : Bubbl
   {u : T.ι → OnePoint ℂ → M} {L : Set T.ι} {s : Type*} {S : s → BubbleLevelTree 0}
   {V : ∀ b, (S b).ι → OnePoint ℂ → M} {ιT : T.ι ↪ R.ι} {ιS : ∀ b, (S b).ι ↪ R.ι}
 
+/-- **A level of `T` outside `L` has as many children in `R` as in `T`.** -/
+theorem natCard_parent_eq_some_eq (h : R.IsHangEmbedding U T u L V ιT ιS) {a : T.ι}
+    (ha : a ∉ L) :
+    Nat.card {r // R.parent r = some (ιT a)} = Nat.card {j // T.parent j = some a} := by
+  refine le_antisymm (Nat.card_le_card_of_surjective
+    (Subtype.map ιT fun _ ↦ h.inl.parent_apply_of_parent_eq_some) fun r ↦ ?_)
+    (h.inl.natCard_parent_eq_some_le a)
+  obtain ⟨j, hj, hp⟩ := h.exists_eq_inl_of_parent_eq_some r a r.property ha
+  exact ⟨⟨j, hp⟩, Subtype.ext hj.symm⟩
+
 /-- The root of `R` is that of `T`. -/
 theorem root_eq (h : R.IsHangEmbedding U T u L V ιT ιS) : R.root = ιT T.root :=
   h.inl.apply_root.symm
@@ -229,28 +239,29 @@ def hang : BubbleLevelTree w₀ :=
 
 /-- The levels of `T`, as levels of `hang`. -/
 def hangInl : T.ι ↪ (T.hang i q hqw S P e hl hleaf).ι :=
-  ⟨fun a ↦ (T.hangSingles i q hqw S).graftInl _ _ _ _ _ (T.graftInl _ _ _ _ _ a),
-    (graftInl_injective ..).comp (graftInl_injective ..)⟩
+  (T.graftInlEmbedding .. : T.ι ↪ (T.hangSingles i q hqw S).ι).trans
+    ((T.hangSingles i q hqw S).graftInlEmbedding ..)
 
 /-- The levels of the tree `S b`, as levels of `hang`. -/
 def hangInr (b : s) : (S b).ι ↪ (T.hang i q hqw S P e hl hleaf).ι :=
   letI := Classical.propDecidable (∀ b', q b' = q b → b' = b)
   if hb : ∀ b', q b' = q b → b' = b then
-    ⟨fun j ↦ (T.hangSingles i q hqw S).graftInl _ _ _ _ _ (T.graftInr _ _ _ _ _ ⟨b, hb⟩ j),
-      (graftInl_injective ..).comp (graftInr_injective ..)⟩
+    (T.graftInrEmbedding (fun _ : {b // ∀ b', q b' = q b → b' = b} ↦ i) (fun k ↦ q k.val)
+      (fun k ↦ (S k.val).recenter (q k.val)) _ _ ⟨b, hb⟩).trans
+      ((T.hangSingles i q hqw S).graftInlEmbedding ..)
   else
-    ⟨fun j ↦ (T.hangSingles i q hqw S).graftInr _ _ _ _ _
-        ⟨q b, (Nat.one_lt_card_fiber_iff q b).2 hb⟩
-      ((P _).replaceLeavesInr (e _) (hl _) (hleaf _) (fun b ↦ S b.val) ⟨b, rfl⟩ j),
-      (graftInr_injective ..).comp (replaceLeavesInr_injective ..)⟩
+    ((P _).replaceLeavesInrEmbedding (e _) (hl _) (hleaf _) (fun b ↦ S b.val) ⟨b, rfl⟩).trans
+      ((T.hangSingles i q hqw S).graftInrEmbedding
+        (S := fun p ↦ (P p).replaceLeaves (e p) (hl p) (hleaf p) fun b ↦ S b.val) _ _ _ _
+        ⟨q b, (Nat.one_lt_card_fiber_iff q b).2 hb⟩)
 
 /-- The constant levels of the tree `P p`, those that are not leaves `e p b`, as levels of
 `hang`. -/
 def hangConst (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) :
     {x // x ∉ range (e p)} ↪ (T.hang i q hqw S P e hl hleaf).ι :=
-  ⟨fun x ↦ (T.hangSingles i q hqw S).graftInr _ _ _ _ _ p
-      ((P p).replaceLeavesInl (e p) (hl p) (hleaf p) (fun b ↦ S b.val) x.val x.property),
-    fun _ _ h ↦ replaceLeavesInl_injective _ _ _ _ _ (graftInr_injective _ _ _ _ _ _ _ h)⟩
+  ((P p).replaceLeavesInlEmbedding (e p) (hl p) (hleaf p) fun b ↦ S b.val).trans
+    ((T.hangSingles i q hqw S).graftInrEmbedding
+      (S := fun p ↦ (P p).replaceLeaves (e p) (hl p) (hleaf p) fun b ↦ S b.val) _ _ _ _ p)
 
 /-- **The spheres of `hang`**: the spheres `u` on the levels of `T`, `V b` on those of the trees
 `S b`, and, on the constant levels of the tree `P p`, the constant map at the value of `u i` at
@@ -268,15 +279,17 @@ def hangSphere (u : T.ι → OnePoint ℂ → M) (V : ∀ b, (S b).ι → OnePoi
 private theorem hangInl_apply (a : T.ι) :
     T.hangInl i q hqw S P e hl hleaf a =
       (T.hangSingles i q hqw S).graftInl _ _ _ _ _ (T.graftInl _ _ _ _ _ a) :=
-  (rfl)
+  (Embedding.trans_apply ..).trans <| (graftInlEmbedding_apply ..).trans <|
+    congrArg _ (graftInlEmbedding_apply ..)
 
 /-- When `q b` is the image of no other element, the levels of `S b` are seen in `hang`
 through the graft of `hangSingles`. -/
 private theorem hangInr_apply_of_forall {b : s} (hb : ∀ b', q b' = q b → b' = b) (j : (S b).ι) :
     T.hangInr i q hqw S P e hl hleaf b j =
       (T.hangSingles i q hqw S).graftInl _ _ _ _ _ (T.graftInr _ _ _ _ _ ⟨b, hb⟩ j) := by
-  simp only [hangInr, dite_eq_left hb]
-  exact congrFun (Embedding.coeFn_mk _ _) j
+  rw [hangInr, dite_eq_left hb]
+  exact (Embedding.trans_apply ..).trans <| (graftInlEmbedding_apply ..).trans <|
+    congrArg _ (graftInrEmbedding_apply ..)
 
 /-- When `q b = p` is a point of collision, the levels of `S b` are seen in `hang` through
 `replaceLeaves` on `P p` and the graft at `p`. -/
@@ -289,8 +302,9 @@ private theorem hangInr_apply_of_eq (p : {p : ℝ × ℝ // 1 < Nat.card {b // q
   obtain ⟨b, hb⟩ := b
   obtain rfl : q b = p := hb
   intro j
-  simp only [hangInr, dite_eq_right fun hb ↦ (Nat.one_lt_card_fiber_iff q b).1 hp hb]
-  exact congrFun (Embedding.coeFn_mk _ _) j
+  rw [hangInr, dite_eq_right fun hb ↦ (Nat.one_lt_card_fiber_iff q b).1 hp hb]
+  exact (Embedding.trans_apply ..).trans <| (graftInrEmbedding_apply ..).trans <|
+    congrArg _ (replaceLeavesInrEmbedding_apply ..)
 
 /-- The constant levels of `P p` are seen in `hang` through `replaceLeaves` and the graft at
 `p`. -/
@@ -298,7 +312,8 @@ private theorem hangConst_apply (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b =
     (x : {x // x ∉ range (e p)}) :
     T.hangConst i q hqw S P e hl hleaf p x = (T.hangSingles i q hqw S).graftInr _ _ _ _ _ p
       ((P p).replaceLeavesInl (e p) (hl p) (hleaf p) (fun b ↦ S b.val) x.val x.property) :=
-  (rfl)
+  (Embedding.trans_apply ..).trans <| (graftInrEmbedding_apply ..).trans <|
+    congrArg _ (replaceLeavesInlEmbedding_apply ..)
 
 /-- The spheres of `hang`, as spheres of the two grafts. -/
 private theorem hangSphere_def (u : T.ι → OnePoint ℂ → M) (V : ∀ b, (S b).ι → OnePoint ℂ → M) :
@@ -557,13 +572,20 @@ theorem isConstLevelsEmbedding_hangConst (u : T.ι → OnePoint ℂ → M)
       (some (T.hangInl i q hqw S P e hl hleaf i)) (u i (equivRealProdCLM.symm p.val : ℂ))
       (fun b ↦ T.hangInr i q hqw S P e hl hleaf b (S b).root)
       (T.hangConst i q hqw S P e hl hleaf p) := by
-  rw [funext fun b ↦ hangInr_apply_of_eq T i q hqw S P e hl hleaf p b (S b).root]
-  -- `hang`, `hangSphere`, `hangInl` and `hangConst` are, by definition, the graft of the trees
-  -- with replaced leaves onto `hangSingles`, its spheres and its embeddings
-  exact (isReplaceLeavesEmbedding_replaceLeaves (P p) (e p) (hl p) (hleaf p) (fun b ↦ S b.val)
-    (fun b ↦ V b.val) _ h2).toIsConstLevelsEmbedding.map_isLevelMap
+  rw [funext fun b ↦ hangInr_apply_of_eq T i q hqw S P e hl hleaf p b (S b).root,
+    funext (hangConst_apply T i q hqw S P e hl hleaf p), hangInl_apply]
+  -- `hang` and `hangSphere` are, by definition, the graft of the trees with replaced leaves onto
+  -- `hangSingles` and its spheres
+  have h := (isReplaceLeavesEmbedding_replaceLeaves (P p) (e p) (hl p) (hleaf p)
+    (fun b ↦ S b.val) (fun b ↦ V b.val) (u i (equivRealProdCLM.symm p.val : ℂ))
+    h2).toIsConstLevelsEmbedding
+  simp only [replaceLeavesInrEmbedding_apply] at h
+  -- the levels of `P p` with replaced leaves sit in `hang` through `graftInrEmbedding p`
+  simp only [← graftInrEmbedding_apply]
+  exact h.map_isLevelMap
     (isFullSubtreeEmbedding_graftInr (T := T.hangSingles i q hqw S) _ _ p).toIsLevelMap
-    (graft_parent_graftInr_root ..) ((graft_w_graftInr ..).trans (w_root _))
+    ((congrArg _ (graftInrEmbedding_apply ..)).trans (graft_parent_graftInr_root ..))
+    ((congrArg _ (graftInrEmbedding_apply ..)).trans ((graft_w_graftInr ..).trans (w_root _)))
 
 variable {T i q hqw S P e hl hleaf}
 

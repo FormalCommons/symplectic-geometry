@@ -21,7 +21,8 @@ pushforward `f_*` along a continuous map `f`.
   `(f ≫ g)^* F ≅ f^* g^* F` of Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq` and the
   identification `(f ≫ g)_* ≅ g_* f_*` of `TopCat.Sheaf.pushforwardComp`. It follows from the
   factorization `TopCat.Sheaf.pullbackPushforwardAdjunction_comp_unit_app` of the unit for
-  `f ≫ g`.
+  `f ≫ g`. `TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_homEquiv_of_eq` is the same for a
+  map `h` with `f ≫ g = h`, through `TopCat.Sheaf.pushforwardCompIsoOfEq`.
 * `TopCat.Sheaf.homEquiv_symm_sheafCompose_map_comp_pushforwardSheafComposeIso_hom`: for a
   functor `G` and a morphism `a : F ⟶ f_* F'`, the transpose `f^* (G ∘ F) ⟶ G ∘ F'` of
   `G ∘ a` followed by the identification `G ∘ f_* F' ≅ f_* (G ∘ F')` of
@@ -64,6 +65,24 @@ theorem pullbackPushforwardAdjunction_homEquiv_homEquiv (f : X ⟶ Y) (g : Y ⟶
   erw [← (pushforwardComp A f g).inv.naturality_assoc]
   rw [Iso.inv_hom_id_app, Category.comp_id]
   simp only [Functor.comp_map, ← Functor.map_comp, Category.assoc, Iso.hom_inv_id_app_assoc]
+
+/-- For `f : X ⟶ Y`, `g : Y ⟶ Z` and `h : X ⟶ Z` with `f ≫ g = h`, the adjoint transpose along
+`g` of the adjoint transpose along `f` of a morphism `φ : f^* g^* F ⟶ H` is the transpose along
+`h` of the identification `h^* F ≅ f^* g^* F` (`TopCat.Sheaf.pullbackCompIsoOfEq`) followed by
+`φ`, followed by the identification `h_* H ≅ g_* f_* H` (`TopCat.Sheaf.pushforwardCompIsoOfEq`).
+For `h = f ≫ g` this is `TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_homEquiv`; the
+equality `f ≫ g = h` lets `h` be written in another form than `f ≫ g`. -/
+theorem pullbackPushforwardAdjunction_homEquiv_homEquiv_of_eq {f : X ⟶ Y} {g : Y ⟶ Z}
+    {h : X ⟶ Z} (w : f ≫ g = h) {F : Z.Sheaf A} {H : X.Sheaf A}
+    (φ : (pullback A f).obj ((pullback A g).obj F) ⟶ H) :
+    (pullbackPushforwardAdjunction A g).homEquiv _ _
+        ((pullbackPushforwardAdjunction A f).homEquiv _ _ φ) =
+      (pullbackPushforwardAdjunction A h).homEquiv _ _
+          ((pullbackCompIsoOfEq A w).inv.app F ≫ φ) ≫
+        (pushforwardCompIsoOfEq A w).inv.app H := by
+  subst w
+  rw [pullbackPushforwardAdjunction_homEquiv_homEquiv, pushforwardComp_hom_app,
+    pushforwardCompIsoOfEq_inv_app]
 
 end Comp
 

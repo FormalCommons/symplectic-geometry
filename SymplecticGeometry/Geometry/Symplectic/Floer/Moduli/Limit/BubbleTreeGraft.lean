@@ -40,6 +40,9 @@ the stability of the constant levels pass to the grafted tree.
   `SymplecticGeometry.Floer.BubbleLevelTree.graftInl`,
   `SymplecticGeometry.Floer.BubbleLevelTree.graftInr`: its levels are those of `T` and those of
   the `S k`; the lemmas on its root, parents and bubbling points are stated through these maps.
+* `SymplecticGeometry.Floer.BubbleLevelTree.graftInlEmbedding`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.graftInrEmbedding`: `graftInl` and `graftInr k`, as
+  embeddings.
 * `SymplecticGeometry.Floer.BubbleLevelTree.graftSphere`: the maps on the spheres of its levels
   given by maps `u` on those of `T` and `v k` on those of `S k`.
 
@@ -275,6 +278,19 @@ theorem graftInl_inj {a b : T.ι} :
     T.graftInl site pt S hpt hw a = T.graftInl site pt S hpt hw b ↔ a = b :=
   (T.graftInl_injective site pt S hpt hw).eq_iff
 
+/-- `graftInl`, the levels of `T` in the grafted tree, as an embedding. -/
+def graftInlEmbedding : T.ι ↪ (T.graft site pt S hpt hw).ι :=
+  ⟨_, T.graftInl_injective site pt S hpt hw⟩
+
+theorem graftInlEmbedding_def :
+    T.graftInlEmbedding site pt S hpt hw = ⟨_, T.graftInl_injective site pt S hpt hw⟩ :=
+  (rfl)
+
+@[simp]
+theorem graftInlEmbedding_apply (a : T.ι) :
+    T.graftInlEmbedding site pt S hpt hw a = T.graftInl site pt S hpt hw a :=
+  (rfl)
+
 /-- Two levels of the trees `S k` are equal in the grafted tree exactly when they are levels of
 the same tree `S k` and equal there. -/
 @[simp]
@@ -285,6 +301,19 @@ theorem graftInr_inj {k k' : κ} {j : (S k).ι} {j' : (S k').ι} :
 
 theorem graftInr_injective (k : κ) : Function.Injective (T.graftInr site pt S hpt hw k) :=
   fun _ _ h ↦ eq_of_heq ((T.graftInr_inj site pt S hpt hw).1 h).2
+
+/-- `graftInr k`, the levels of the tree `S k` in the grafted tree, as an embedding. -/
+def graftInrEmbedding (k : κ) : (S k).ι ↪ (T.graft site pt S hpt hw).ι :=
+  ⟨_, T.graftInr_injective site pt S hpt hw k⟩
+
+theorem graftInrEmbedding_def (k : κ) :
+    T.graftInrEmbedding site pt S hpt hw k = ⟨_, T.graftInr_injective site pt S hpt hw k⟩ :=
+  (rfl)
+
+@[simp]
+theorem graftInrEmbedding_apply (k : κ) (j : (S k).ι) :
+    T.graftInrEmbedding site pt S hpt hw k j = T.graftInr site pt S hpt hw k j :=
+  (rfl)
 
 @[simp]
 theorem graftInl_ne_graftInr (a : T.ι) (k : κ) (j : (S k).ι) :
@@ -525,13 +554,15 @@ are the images of its children there. The image of the root of `S k` hangs under
 theorem isFullSubtreeEmbedding_graftInr (u : T.ι → OnePoint ℂ → M)
     (v : (k : κ) → (S k).ι → OnePoint ℂ → M) (k : κ) :
     (T.graft site pt S hpt hw).IsFullSubtreeEmbedding (graftSphere u v) (S k) (v k)
-      ⟨T.graftInr site pt S hpt hw k, T.graftInr_injective site pt S hpt hw k⟩ where
-  parent_eq _ _ h := graft_parent_graftInr_of_parent_eq_some h
+      (T.graftInrEmbedding site pt S hpt hw k) where
+  parent_eq _ _ h := by
+    simpa only [graftInrEmbedding_apply] using graft_parent_graftInr_of_parent_eq_some h
   exists_eq_of_parent_eq_some _ _ h := by
+    rw [graftInrEmbedding_apply] at h
     obtain ⟨j', rfl, hj'⟩ := graft_parent_eq_some_graftInr_iff.1 h
-    exact ⟨j', hj', rfl⟩
-  w_eq j _ := graft_w_graftInr T site pt S hpt hw k j
-  sphere_eq := graftSphere_graftInr u v k
+    exact ⟨j', hj', graftInrEmbedding_apply ..⟩
+  w_eq j _ := by rw [graftInrEmbedding_apply, graft_w_graftInr]
+  sphere_eq j := by rw [graftInrEmbedding_apply, graftSphere_graftInr]
 
 end Sphere
 

@@ -378,7 +378,7 @@ theorem intChainComplexMap_id : intChainComplexMap (𝟙 F) = 𝟙 F.intChainCom
 
 /-- The map of complexes of chains over `ℤ` induced by a composite of morphisms of families is the
 composite of the maps of complexes. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem intChainComplexMap_comp (φ : F ⟶ G) (ψ : G ⟶ H) :
     intChainComplexMap (φ ≫ ψ) = intChainComplexMap φ ≫ intChainComplexMap ψ := by
   rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexMap_def,
@@ -485,7 +485,7 @@ theorem chainsMap_id : chainsMap R (𝟙 F) = 𝟙 (F.chains R) := by
 variable (R) in
 /-- The map of chains over `R` induced by a composite of morphisms of families is the composite of
 the maps of chains. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem chainsMap_comp (φ : F ⟶ G) (ψ : G ⟶ H) :
     chainsMap R (φ ≫ ψ) = chainsMap R φ ≫ chainsMap R ψ := by
   rw [chainsMap_def, chainsMap_def, chainsMap_def, chainsHom_comp]

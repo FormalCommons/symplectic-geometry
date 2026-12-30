@@ -138,9 +138,8 @@ theorem exists_unstableEquivKer_eq_negGradientFlow {ρ : ℝ} (hρ : 0 < ρ)
   set C := ‖(B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable)‖
   have hC : 0 < C + 1 := by positivity
   -- In backward time the orbit enters the source of the chart, with a small chart value.
-  have hq : Tendsto (fun t ↦ B.q (φ t x)) atBot (𝓝 0) := by
-    rw [← B.apply_self]
-    exact ((B.q.continuousAt B.mem_source).tendsto).comp (Flow.mem_unstableSet.1 hx)
+  have hq : Tendsto (fun t ↦ B.q (φ t x)) atBot (𝓝 0) :=
+    B.tendsto_q_nhds_zero.comp (Flow.mem_unstableSet.1 hx)
   have hsmall : ∀ᶠ t in atBot, ‖B.q (φ t x)‖ < min ρ (ε / (C + 1)) :=
     (by simpa using hq.norm : Tendsto (fun t ↦ ‖B.q (φ t x)‖) atBot (𝓝 0)).eventually_lt_const
       (lt_min hρ (div_pos hε hC))

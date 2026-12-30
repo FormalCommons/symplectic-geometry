@@ -132,7 +132,9 @@ The construction has two steps.
   (`NegGradientBoxChart.read_readStable_readUnstable`); near a point that the chart reads, both
   coordinates are near those of the point
   (`NegGradientBoxChart.tendsto_readStable_readUnstable_read`), and every point lies in the
-  source (`NegGradientBoxChart.eventually_mem_source_and_mem`).
+  source (`NegGradientBoxChart.eventually_mem_source_and_mem`); points near the critical
+  point lie in the source and are read in each given neighbourhood of `0`
+  (`NegGradientBoxChart.eventually_mem_source_and_addLEquiv_symm_q_mem`).
 * `SymplecticGeometry.NegGradientBoxChart.eventually_negGradientFlow_mem_box_of_tendsto`: a
   forward orbit that converges to the critical point eventually lies in the source of the chart,
   in the stable set read as the range of `P`, and in the open box of every radius, where the
@@ -580,6 +582,16 @@ theorem read_eq_of_addL_eq_apply {y : B.stable × B.unstable} {p : M} (hp : p �
 theorem read_zero : B.read 0 = c :=
   B.read_eq_of_addL_eq_apply B.mem_source (by rw [map_zero, B.apply_self])
 
+/-- The chart value of the critical point lies in the target of the chart of a box chart:
+`B.addL 0` is in the target of `B.q`. -/
+theorem addL_zero_mem_target : B.addL 0 ∈ B.q.target := by
+  rw [map_zero, ← B.apply_self]
+  exact B.q.map_source B.mem_source
+
+/-- The chart `B.q` of a box chart tends to `0` at the critical point `c`. -/
+theorem tendsto_q_nhds_zero : Tendsto B.q (𝓝 c) (𝓝 0) := by
+  simpa only [B.apply_self] using (B.q.continuousAt B.mem_source).tendsto
+
 /-- The reading of a box chart is continuous on every set that `B.addL` maps into the target of
 the chart `B.q`. -/
 theorem continuousOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
@@ -641,8 +653,7 @@ theorem tendsto_of_tendsto_read {α : Type*} {l : Filter α} {y : B.stable × B.
 theorem tendsto_nhds_zero_of_tendsto_read {α : Type*} {l : Filter α}
     {w : α → B.stable × B.unstable} (hw : ∀ᶠ a in l, B.addL (w a) ∈ B.q.target)
     (h : Tendsto (fun a ↦ B.read (w a)) l (𝓝 c)) : Tendsto w l (𝓝 0) :=
-  B.tendsto_of_tendsto_read (by rw [map_zero, ← B.apply_self]; exact B.q.map_source B.mem_source)
-    hw (by rwa [read_zero])
+  B.tendsto_of_tendsto_read B.addL_zero_mem_target hw (by rwa [read_zero])
 
 /-- Let the chart of a box chart read its closed box of radius `r`. If a point `(y, w)` of that
 box reads as a point `(z, 0)` of the stable axis in the box, then `w = 0`. -/
@@ -678,8 +689,7 @@ theorem eventually_addL_mem_target [RiemannianBundle (fun x : M ↦ TangentSpace
     ∀ᶠ δ in 𝓝[>] (0 : ℝ),
       MapsTo B.addL (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) B.q.target :=
   B.eventually_mapsTo_addL <| B.q.open_target.mem_nhds <| by
-    rw [← B.apply_self]
-    exact B.q.map_source B.mem_source
+    simpa only [map_zero] using B.addL_zero_mem_target
 
 /-- The reading `tangentSpaceCastModel` of the stable subspace of a box chart is the range of its
 projection `P`. -/
@@ -1192,6 +1202,15 @@ theorem eventually_mem_source_and_mem {y : B.stable × B.unstable}
   (B.q.open_source.eventually_mem (B.read_mem_source hy)).and
     (B.tendsto_readStable_readUnstable_read hy hU)
 
+/-- **Near the critical point, the chart reads points near the origin.** For every neighbourhood
+`U` of `0` in `B.stable × B.unstable`, every point near the critical point `c` lies in the source
+of the chart `B.q` and is read by `B.addLEquiv.symm ∘ B.q` in `U`. -/
+theorem eventually_mem_source_and_addLEquiv_symm_q_mem {U : Set (B.stable × B.unstable)}
+    (hU : U ∈ 𝓝 0) :
+    ∀ᶠ x in 𝓝 c, x ∈ B.q.source ∧ B.addLEquiv.symm (B.q x) ∈ U := by
+  simpa only [read_zero, addLEquiv_symm_q] using
+    B.eventually_mem_source_and_mem B.addL_zero_mem_target hU
+
 /-- **The unstable coordinate inverts the reading of a box chart**: the point `B.read y` has
 unstable coordinate `y.2`, for every `y` whose sum `B.addL y` lies in the target of the chart
 `B.q`. -/
@@ -1277,23 +1296,17 @@ theorem eventually_negGradientFlow_mem_box_of_tendsto
       ‖B.readStable (negGradientFlow g hf t x)‖ < δ ∧
       B.read (B.readStable (negGradientFlow g hf t x), 0) = negGradientFlow g hf t x := by
   set φ := negGradientFlow g hf
-  have hsrc : ∀ᶠ t in atTop, φ t x ∈ B.q.source :=
-    hx (B.q.open_source.mem_nhds B.mem_source)
-  -- The chart value of the orbit tends to `B.q c = 0`, and its stable coordinate to `0`.
-  have hq : Tendsto (fun t ↦ B.q (φ t x)) atTop (𝓝 0) := by
-    rw [← B.apply_self]
-    exact ((B.q.continuousAt B.mem_source).tendsto).comp hx
+  -- Eventually the orbit lies in the source with stable coordinate of norm less than `δ`, and its
+  -- chart value tends to `B.q c = 0`.
+  have hev : ∀ᶠ t in atTop, φ t x ∈ B.q.source ∧ ‖B.readStable (φ t x)‖ < δ := by
+    filter_upwards [hx.eventually (B.eventually_mem_source_and_addLEquiv_symm_q_mem
+      (prod_mem_nhds (ball_mem_nhds _ hδ) univ_mem))] with t ⟨hts, hte⟩
+    rw [addLEquiv_symm_q, mem_prod, mem_ball_zero_iff] at hte
+    exact ⟨hts, hte.1⟩
   have hball : ∀ᶠ t in atTop, ‖B.q (φ t x)‖ < min δ ρ :=
-    (by simpa using hq.norm : Tendsto (fun t ↦ ‖B.q (φ t x)‖) atTop (𝓝 0)).eventually_lt_const
-      (lt_min hδ hρ)
-  have hrs : Tendsto (fun t ↦ B.readStable (φ t x)) atTop (𝓝 0) := by
-    rw [← B.readStable_self]
-    exact ((B.continuousOn_readStable.continuousAt
-      (B.q.open_source.mem_nhds B.mem_source)).tendsto).comp hx
-  have hbox : ∀ᶠ t in atTop, ‖B.readStable (φ t x)‖ < δ :=
-    (by simpa using hrs.norm :
-      Tendsto (fun t ↦ ‖B.readStable (φ t x)‖) atTop (𝓝 0)).eventually_lt_const hδ
-  filter_upwards [hsrc, hball, hbox] with t hts htb hte
+    (by simpa using (B.tendsto_q_nhds_zero.comp hx).norm :
+      Tendsto (fun t ↦ ‖B.q (φ t x)‖) atTop (𝓝 0)).eventually_lt_const (lt_min hδ hρ)
+  filter_upwards [hev, hball] with t ⟨hts, hte⟩ htb
   have hP : B.q (φ t x) ∈ range B.P := by
     refine hS _ (mem_closedBall_zero_iff.2 (htb.le.trans (min_le_right _ _))) ?_
     rw [B.q.left_inv hts]

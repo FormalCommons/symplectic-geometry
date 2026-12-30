@@ -314,6 +314,11 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     obtain ⟨y, hy, -, hyz⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
       (s := A) (v := fun a ν ↦ f ν a) (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot
       hidx hs ht rfl
+    -- The components at `z` that have a tree, with their trees.
+    set P : A → Prop := fun a ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
+      R.IsStablePseudoholomorphic (σ.J (L a).b₀) U ((L a).w₀ ∞) ∧
+        HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
+    choose S V hSV using fun a : {a // P a} ↦ a.property
     obtain ⟨R, U, hU, hUsum, hUW, -⟩ := HB j (hη j) hχ hz (T j z hz)
       (hT j z hz) (κ := A) (a := fun a ν ↦ f ν a)
       (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx (y := y)
@@ -321,9 +326,10 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ hL a)
       (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
       (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-      (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
-      fun a ↦ (hF₀ a).imp (fun ⟨R, U, h, h'⟩ ↦ ⟨R, U, h, h', h'.hasSphereSum_sigma_subtype⟩)
-        fun h ↦ ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ h.1 d hd c, h.2⟩
+      (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d) (S := S) (V := V)
+      (fun a ↦ ⟨(hSV a).1, (hSV a).2, (hSV a).2.hasSphereSum_sigma_subtype⟩)
+      fun a ha ↦ ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ ((hF₀ a).resolve_left ha).1 d hd c,
+        ((hF₀ a).resolve_left ha).2⟩
     refine ⟨R, U, hU, ?_, hUW.trans (HasSameSpheres.rfl.sumElim hAW.symm)⟩
     rw [hUsum, ← Finset.sum_coe_sort A D]
     exact congrArg _ (Finset.sum_congr rfl fun a _ ↦ hD a)
