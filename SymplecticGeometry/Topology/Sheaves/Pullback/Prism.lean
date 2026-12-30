@@ -353,6 +353,29 @@ theorem pullback_map_comp_pullbackCompIsoOfEq_of_comm {S D C Y B N P : TopCat.{w
   rw [← cancel_mono ((pullbackCompIsoOfEq A (f := i') (g := φ ≫ iB) rfl).hom.app O)]
   simp
 
+/-- Under two functors `G₁` and `G₂`, for `a ≫ b = h₀`, `c ≫ r = h₀` and `r = 𝟙 Z`, an equality
+`e : F = G` of sheaves on `Z`, carried through the identifications of iterated pullbacks
+`a^* b^* ≅ h₀^* ≅ c^* r^*` and `r^* ≅ 𝟙` (`TopCat.Sheaf.pullbackIdIso`), meets its inverse and
+cancels. -/
+@[reassoc]
+theorem map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq {C D : Type*} [Category C]
+    [Category D] {V B Z : TopCat.{w}} (G₁ : V.Sheaf A ⥤ C) (G₂ : C ⥤ D)
+    (a : V ⟶ B) (b : B ⟶ Z) (c : V ⟶ Z) {r : Z ⟶ Z} {h₀ : V ⟶ Z} (hab : a ≫ b = h₀)
+    (hcr : c ≫ r = h₀) (hr : r = 𝟙 Z) {F G : Z.Sheaf A} (e : F = G) :
+    G₂.map (G₁.map ((pullback _ a).map ((pullback _ b).map (eqToHom e)))) ≫
+      G₂.map (G₁.map ((pullbackCompIsoOfEq _ hab).hom.app G)) ≫
+      G₂.map (G₁.map ((pullbackCompIsoOfEq _ hcr).inv.app G)) ≫
+      G₂.map (G₁.map ((pullback _ c).map
+        (eqToHom (congrArg (fun g ↦ (pullback _ g).obj G) hr) ≫
+          (pullbackIdIso _ Z).hom.app G ≫ eqToHom e.symm))) =
+    G₂.map (G₁.map ((pullbackCompIsoOfEq _ hab).hom.app F)) ≫
+      G₂.map (G₁.map ((pullbackCompIsoOfEq _ (hr ▸ hcr : c ≫ 𝟙 Z = h₀)).inv.app F)) ≫
+      G₂.map (G₁.map ((pullback _ c).map ((pullbackIdIso _ Z).hom.app F))) := by
+  subst e
+  simp only [← Functor.map_comp]
+  congr 2
+  simp [pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom_assoc hcr hr]
+
 end Prism
 
 variable {k : Type w} [CommRing k]

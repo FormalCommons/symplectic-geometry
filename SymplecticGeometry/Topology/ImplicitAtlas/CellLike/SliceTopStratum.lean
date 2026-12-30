@@ -256,6 +256,17 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
   rw [pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph k
     EtI EsI HtI HsI (by finrank_tac) (by interior_tac) φC φJ φ' hφJ hφ' (by ext; rfl)]
   rw [orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _ (by interior_tac)]
+  have hn₄ := fun {X₁ Y₁ Z₁ : TopCat.{u}} {f₁ : X₁ ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁} {h₁} (e : f₁ ≫ g₁ = h₁)
+      {F₁ F₂} (φ : F₁ ⟶ F₂) ↦ ((CommSq.mk (Sheaf.pullbackCompIsoOfEq_inv_naturality
+        (A := ModuleCat.{u} k) e φ)).map (sheafCompose (Opens.grothendieckTopology X₁) (𝕆 I J))).w
+  rw [reassoc_of% hn₄ (φ := eqToHom _), reassoc_of% hn₄ (φ := (Sheaf.pullback _ _).map (eqToHom _)),
+    ← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (𝕆 I J) (f := ofHom φ')
+    ((Sheaf.pullback _ _).map ((Sheaf.pullback _ _).map (eqToHom _)))]
+  rw [Sheaf.map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq_assoc (sheafCompose _ (𝕆 I J))
+    (Sheaf.pullback (ModuleCat.{u} k) (ofHom φ')) (ofHom φC.toContinuousMap)
+    (ofHom (ContinuousMap.subtypeVal (jY ⁻¹' D)))
+    (ofHom (ContinuousMap.subtypeVal (jY' ⁻¹' 𝒜.regLocusSlice h)))]
+  case hr => rw [Homeomorph.toContinuousMap_refl, TopCat.ofHom_id]
   done
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
