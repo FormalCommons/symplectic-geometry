@@ -329,8 +329,10 @@ def restrictLineContract (t : Iic s) : o.line s ⊗[ℤ] o.restrictLine s t ≃�
 theorem restrictLineContract_tmul (t : Iic s) (y : o.line s) (x : o.line t)
     (f : Module.Dual ℤ (o.line s)) :
     o.restrictLineContract s t (y ⊗ₜ (x ⊗ₜ f)) = f y • x := by
-  simp [restrictLineContract]
+  simp only [restrictLineContract, LinearEquiv.trans_apply, comm_tmul, assoc_tmul,
+    LinearEquiv.lTensor_tmul, Module.Invertible.linearEquiv_tmul, rid_tmul]
   rw [← int_smul_eq_zsmul (o.line t).isModule]
+  -- `rid_tmul` gives the action of `ℤ` by `zsmul`, the statement that of the module `o_t`.
   rfl
 
 /-- The isomorphism of `k`-modules `(k ⊗ o_s) ⊗_k (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`: the
@@ -344,6 +346,7 @@ def restrictLineBaseChangeIso (t : Iic s) :
       (o.restrictLine s t)).symm ≪≫ₗ
     (o.restrictLineContract s t).baseChange ℤ k _ _).toModuleIsoOfTensor
 
+/-- The linear map of `restrictLineBaseChangeIso`. -/
 theorem restrictLineBaseChangeIso_hom_hom (t : Iic s) :
     (o.restrictLineBaseChangeIso s t).hom.hom =
       ((TensorProduct.AlgebraTensorModule.distribBaseChange ℤ k (o.line s)
@@ -408,7 +411,9 @@ def restrictNormalPushforwardIso :
             (f := ofHom (ContinuousMap.inclusion
               (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))
             (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-            (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t))) rfl).app _)) ≪≫
+            (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
+            -- Both sides are `x ↦ x.1` on `Y_I^t`.
+            rfl).app _)) ≪≫
     (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
       (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
     (sheafComposeMapIso _ (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
@@ -440,7 +445,9 @@ theorem restrictNormalPushforwardIso_def :
                 (f := ofHom (ContinuousMap.inclusion
                   (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))
                 (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-                (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t))) rfl).app _)) ≪≫
+                (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
+            -- Both sides are `x ↦ x.1` on `Y_I^t`.
+            rfl).app _)) ≪≫
         (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
           (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
         (sheafComposeMapIso _
