@@ -32,6 +32,8 @@ left and right unitors agree.
 
 * `TopPair.pushforwardCapChainMap_f_comp_homology₀ε`: `ε(p₀_*(x ⌢ φ)) = φ x` for a relative chain
   `x` of degree `n` and a relative cocycle `φ` of degree `n`.
+* `TopPair.pushforwardCapChainMap_f_comp_homology₀ε_of_eq`: the same in a degree `m` that is
+  equal to `n` but not syntactically, such as `2` for `finrank ℝ ℂ`.
 
 ## References
 
@@ -91,6 +93,23 @@ theorem pushforwardCapChainMap_f_comp_homology₀ε
   rw [hinv, hhom]
   -- The tensor unit of `ModuleCat K` is `ModuleCat.of K K` by definition, so `h` closes the goal.
   exact h
+
+/-- `TopPair.pushforwardCapChainMap_f_comp_homology₀ε` in a degree `m` equal to `n`: the component
+of `TopPair.pushforwardCapChainMap` in degree `m`, followed by the augmentation of the class of a
+`0`-chain of `Y`, is `φ` after the identification of the relative chains in degrees `m` and `n`. -/
+theorem pushforwardCapChainMap_f_comp_homology₀ε_of_eq
+    (φ : (P.singularChainComplex (ModuleCat.of K K)).X n ⟶ ModuleCat.of K K)
+    (hφ : (P.singularChainComplex (ModuleCat.of K K)).d (n + 1) n ≫ φ = 0) (m : ℕ) (hm : m = n) :
+    (P.pushforwardCapChainMap p₀ (ModuleCat.of K K) n φ hφ).f m ≫
+        (((TopCat.toSSet.obj Y).chainComplex (ModuleCat.of K K)).extendXIso
+          (embeddingDownAdd n) (by rw [embeddingDownAdd_f]; omega)).hom ≫
+        ((TopCat.toSSet.obj Y).chainComplex (ModuleCat.of K K)).cycles₀Iso.inv ≫
+        ((TopCat.toSSet.obj Y).chainComplex (ModuleCat.of K K)).homologyπ 0 ≫
+        (TopCat.toSSet.obj Y).homology₀ε (ModuleCat.of K K) =
+      ((P.singularChainComplex (ModuleCat.of K K)).XIsoOfEq hm).hom ≫ φ := by
+  subst hm
+  rw [XIsoOfEq_rfl, Iso.refl_hom, Category.id_comp]
+  exact P.pushforwardCapChainMap_f_comp_homology₀ε p₀ m φ hφ
 
 end TopPair
 
