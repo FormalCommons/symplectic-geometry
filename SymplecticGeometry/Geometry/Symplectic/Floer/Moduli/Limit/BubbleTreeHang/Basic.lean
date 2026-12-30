@@ -133,11 +133,11 @@ variable {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {T : Bubbl
 theorem natCard_parent_eq_some_eq (h : R.IsHangEmbedding U T u L V ιT ιS) {a : T.ι}
     (ha : a ∉ L) :
     Nat.card {r // R.parent r = some (ιT a)} = Nat.card {j // T.parent j = some a} := by
-  refine le_antisymm ?_ (h.inl.natCard_parent_eq_some_le a)
-  choose j hj hpar using fun r : {r // R.parent r = some (ιT a)} ↦
-    h.exists_eq_inl_of_parent_eq_some r a r.property ha
-  exact Nat.card_le_card_of_injective (fun r ↦ ⟨j r, hpar r⟩) fun r r' e ↦
-    Subtype.ext ((hj r).trans ((congrArg (fun x ↦ ιT x.val) e).trans (hj r').symm))
+  refine le_antisymm (Nat.card_le_card_of_surjective
+    (Subtype.map ιT fun _ ↦ h.inl.parent_apply_of_parent_eq_some) fun r ↦ ?_)
+    (h.inl.natCard_parent_eq_some_le a)
+  obtain ⟨j, hj, hp⟩ := h.exists_eq_inl_of_parent_eq_some r a r.property ha
+  exact ⟨⟨j, hp⟩, Subtype.ext hj.symm⟩
 
 /-- The root of `R` is that of `T`. -/
 theorem root_eq (h : R.IsHangEmbedding U T u L V ιT ιS) : R.root = ιT T.root :=

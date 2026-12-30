@@ -374,25 +374,24 @@ theorem spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff {i : T.ι}
 
 /-- **A level of `T` has no more children in the new tree than in `T`**: by
 `spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff`, each of its children in the new
-tree comes from one of its children in `T`, and different children from different ones. -/
+tree comes from one of its children in `T`. -/
 theorem natCard_spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_le (i : T.ι) :
     Nat.card {x // (T.spliceAllNeckTrees n hleaf S).parent x =
         some (T.spliceAllNeckTreesInl n hleaf S i)} ≤
       Nat.card {c // T.parent c = some i} := by
   classical
-  choose c hc hx using fun x : {x // (T.spliceAllNeckTrees n hleaf S).parent x =
-      some (T.spliceAllNeckTreesInl n hleaf S i)} ↦
+  refine Nat.card_le_card_of_surjective (fun c ↦ ⟨if hc : c.val ∈ range n then
+      T.spliceAllNeckTreesNeck n hleaf S ⟨c, hc⟩ (R ⟨c, hc⟩).root
+        (T.neckTree_root_notMem_range n hleaf ⟨c, hc⟩)
+    else T.spliceAllNeckTreesInl n hleaf S c,
+    spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff.2 ⟨c, c.property, by
+      by_cases hc : c.val ∈ range n
+      · exact .inr ⟨hc, dite_eq_left hc⟩
+      · exact .inl ⟨hc, dite_eq_right hc⟩⟩⟩) fun x ↦ ?_
+  obtain ⟨c, hc, ⟨hn, h⟩ | ⟨hm, h⟩⟩ :=
     spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff.1 x.property
-  -- The level of the new tree that a child of `i` in `T` gives.
-  let F (c : T.ι) : (T.spliceAllNeckTrees n hleaf S).ι :=
-    if hc : c ∈ range n then T.spliceAllNeckTreesNeck n hleaf S ⟨c, hc⟩ (R ⟨c, hc⟩).root
-      (T.neckTree_root_notMem_range n hleaf ⟨c, hc⟩) else T.spliceAllNeckTreesInl n hleaf S c
-  have hF x : x.val = F (c x) := by
-    rcases hx x with ⟨hn, h⟩ | ⟨hm, h⟩
-    · simp only [F, h, hn, ↓reduceDIte]
-    · simp only [F, h, hm, ↓reduceDIte]
-  exact Nat.card_le_card_of_injective (fun x ↦ ⟨c x, hc x⟩) fun x x' h ↦
-    Subtype.ext ((hF x).trans ((congrArg (F ∘ Subtype.val) h).trans (hF x').symm))
+  · exact ⟨⟨c, hc⟩, Subtype.ext (by simp only [hn, ↓reduceDIte, h])⟩
+  · exact ⟨⟨c, hc⟩, Subtype.ext (by simp only [hm, ↓reduceDIte, h])⟩
 
 /-- A level of `T` outside the range of `n` keeps its bubbling point in the new tree. -/
 theorem spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem {i : T.ι} (hi : i ∉ range n) :
