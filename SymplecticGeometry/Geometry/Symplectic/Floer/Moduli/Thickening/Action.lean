@@ -269,6 +269,7 @@ variable {x y z : ThickenedTrajectory σ p q β h 𝔰 A}
 
 /-- Read through the action of `γ`, which keeps the pre-trajectory, the isomorphism of
 pre-trajectories of an arrow `f : x ⟶ y` is that of `f`. -/
+@[simp]
 theorem keepPreTrajectoryHom_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
     (hG : ∀ x : ThickenedTrajectory σ p q β h 𝔰 A,
       (γ • x).toPreTrajectory = ((𝟭 _).obj x).toPreTrajectory) (f : x ⟶ y) :
@@ -327,7 +328,6 @@ def smulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
     ThickenedTrajectory σ p q β h 𝔰 A ⥤ ThickenedTrajectory σ p q β h 𝔰 A :=
   keepPreTrajectoryFunctor (keepsPreTrajectory_smul γ)
 
-@[simp]
 theorem smulFunctor_obj (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
     (x : ThickenedTrajectory σ p q β h 𝔰 A) : (smulFunctor γ).obj x = γ • x :=
   (rfl)

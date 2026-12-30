@@ -817,7 +817,7 @@ structure KeepsPreTrajectory : Prop where
 
 /-- **The functor of a map that keeps the pre-trajectory**: it sends `c` to `G c` and an arrow `f`
 to the arrow with the isomorphism of pre-trajectories of `Φ.map f`. -/
-@[expose, reducible] def keepPreTrajectoryFunctor (hG : KeepsPreTrajectory Φ G) :
+@[expose] def keepPreTrajectoryFunctor (hG : KeepsPreTrajectory Φ G) :
     C ⥤ ThickenedTrajectory σ p q β h 𝔰 A' where
   obj := G
   map f := ⟨InducedCategory.homMk (keepPreTrajectoryHom hG.toPreTrajectory_eq f),
@@ -825,8 +825,14 @@ to the arrow with the isomorphism of pre-trajectories of `Φ.map f`. -/
   map_id c := InducedWideGroupoid.hom_ext (by simp)
   map_comp f f' := InducedWideGroupoid.hom_ext (by simp)
 
+@[simp]
+theorem keepPreTrajectoryFunctor_obj (hG : KeepsPreTrajectory Φ G) (c : C) :
+    (keepPreTrajectoryFunctor hG).obj c = G c :=
+  (rfl)
+
 /-- The functor of a map that keeps the pre-trajectory sends an arrow `f` to the arrow with the
 isomorphism of pre-trajectories of `Φ.map f`. -/
+@[simp]
 theorem val_hom_keepPreTrajectoryFunctor_map (hG : KeepsPreTrajectory Φ G) (f : c ⟶ c') :
     ((keepPreTrajectoryFunctor hG).map f).val.hom = keepPreTrajectoryHom hG.toPreTrajectory_eq f :=
   (rfl)
@@ -850,9 +856,13 @@ def KeepsPreTrajectory.ReflectsArrows.fullyFaithful {hG : KeepsPreTrajectory Φ 
   preimage f := hΦ.preimage ⟨InducedCategory.homMk (eqToHom (hG.toPreTrajectory_eq _).symm ≫
     (f : (G _).Iso (G _)).val.hom ≫ eqToHom (hG.toPreTrajectory_eq _)),
     mem_isoSubgroupoid_arrows_iff.2 (h.keepsThickening f)⟩
-  map_preimage f := InducedWideGroupoid.hom_ext (by simp [keepPreTrajectoryHom_eq])
+  -- The `eqToHom`s of the preimage are typed with `G x`, and `simp` matches them with
+  -- `(keepPreTrajectoryFunctor hG).obj x` only once `keepPreTrajectoryFunctor` is unfolded, in the
+  -- type of `f` too; `keepPreTrajectoryFunctor_obj` does not rewrite the type of `f`.
+  map_preimage f := InducedWideGroupoid.hom_ext (by
+    dsimp only [keepPreTrajectoryFunctor] at f ⊢; simp [keepPreTrajectoryHom_eq])
   preimage_map f := hΦ.map_injective <| InducedWideGroupoid.hom_ext (by
-    simp [keepPreTrajectoryHom_eq])
+    dsimp only [keepPreTrajectoryFunctor]; simp [keepPreTrajectoryHom_eq])
 
 end KeepPreTrajectory
 

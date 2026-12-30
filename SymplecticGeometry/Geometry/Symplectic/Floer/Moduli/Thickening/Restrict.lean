@@ -194,6 +194,7 @@ variable (hAB) in
 /-- Read through restriction, which keeps the pre-trajectory, the isomorphism of pre-trajectories
 of an arrow `f : X ⟶ Y` of the full subcategory of trajectories whose vectors vanish at the
 indices of `B \ A` is that of `f`. -/
+@[simp]
 theorem keepPreTrajectoryHom_restrict
     {X Y : (VanishesOff (σ := σ) (p := p) (q := q) (β := β) (h := h) (B := B) A).FullSubcategory}
     (hG : ∀ W : (VanishesOff (σ := σ) (p := p) (q := q) (β := β) (h := h) A).FullSubcategory,
