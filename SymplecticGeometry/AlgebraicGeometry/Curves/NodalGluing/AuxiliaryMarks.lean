@@ -101,6 +101,10 @@ differential of a composite of arrows is the composite of their real differentia
 of a curve is nonempty when its glued curve is
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.nonempty_sigma`). An arrow
 carries marks exactly to marks (`TauCeti.NodalGluing.AuxiliaryIso.apply_mem_range_point_iff`).
+An arrow has the identity permutation exactly when it carries each mark to the mark of the same
+label (`TauCeti.NodalGluing.AuxiliaryIso.perm_eq_one_iff_forall_apply_point`), or, equivalently,
+when its homeomorphism of glued curves does so for the images of the marks
+(`TauCeti.NodalGluing.AuxiliaryIso.perm_eq_one_iff_forall_gluedCurveHomeomorph_mk_point`).
 When the components are connected, an arrow carries the special points of each component onto
 those of its image
 (`TauCeti.NodalGluing.AuxiliaryIso.image_specialPoints`), so the two components have the same
@@ -453,28 +457,53 @@ as an arrow from `m` to the marking `m.map f` whose marks are the images under `
 `m`. It permutes no auxiliary label. This is the counterpart, for a change of curve, of
 `AuxiliaryIso.reindexPerm`, which changes the labels. -/
 noncomputable def ofMap (f : Iso I n d d') (m : Marking d (N ⊕ R)) :
-    AuxiliaryIso I n m (m.map f) where
-  toIso := f
-  perm := Equiv.refl R
-  apply_inl' _ := (Marking.point_map _ _ _).symm
-  apply_inr' _ := (Marking.point_map _ _ _).symm
+    AuxiliaryIso I n m (m.map f) :=
+  ofApplyEq f fun _ ↦ (Marking.point_map _ _ _).symm
 
 variable (f : Iso I n d d') (m : Marking d (N ⊕ R))
 
 /-- The isomorphism of nodal curves of `AuxiliaryIso.ofMap f m` is `f`. -/
 @[simp]
 theorem toIso_ofMap : (ofMap f m).toIso = f :=
-  (rfl)
+  toIso_ofApplyEq ..
 
 /-- The arrow `AuxiliaryIso.ofMap f m` acts as `f`. -/
 @[simp]
 theorem coe_ofMap : ⇑(ofMap f m) = f :=
-  (rfl)
+  coe_ofApplyEq ..
 
 /-- The arrow `AuxiliaryIso.ofMap f m` permutes no auxiliary label. -/
 @[simp]
 theorem perm_ofMap : (ofMap f m).perm = Equiv.refl R :=
-  (rfl)
+  perm_ofApplyEq ..
+
+end AuxiliaryIso
+
+/-! ### Arrows that fix every label -/
+
+namespace AuxiliaryIso
+
+variable {N R : Type*} {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
+
+/-- **An arrow permutes no auxiliary label exactly when it fixes every mark**: it carries the
+mark of each label `l` of `m` to the mark of `l` of `m'`. For automorphisms this is Tau Ceti's
+`AuxiliaryAut.mem_ordered_iff_forall`. -/
+theorem perm_eq_one_iff_forall_apply_point (e : AuxiliaryIso I n m m') :
+    e.perm = 1 ↔ ∀ l, e (m.point l) = m'.point l := by
+  refine ⟨fun h l ↦ ?_, fun h ↦ Equiv.ext fun j ↦ (e.perm_apply_eq_iff j j).2 (h (.inr j))⟩
+  rw [apply_point, h]
+  cases l <;> rfl
+
+/-- **An arrow permutes no auxiliary label exactly when it fixes every mark on the glued
+curve**: the homeomorphism of glued curves that it induces carries the image of the mark of each
+label `l` of `m` to the image of the mark of `l` of `m'`. Marks are not flag points, so a mark is
+the only point of the normalization with its image in the glued curve
+(`Marking.mk_eq_mk_point_iff`). -/
+theorem perm_eq_one_iff_forall_gluedCurveHomeomorph_mk_point (e : AuxiliaryIso I n m m') :
+    e.perm = 1 ↔ ∀ l, e.toIso.gluedCurveHomeomorph (Quotient.mk (gluedRelSetoid d) (m.point l)) =
+      Quotient.mk (gluedRelSetoid d') (m'.point l) := by
+  simp only [Iso.gluedCurveHomeomorph_mk, Marking.mk_eq_mk_point_iff, coe_toIso,
+    perm_eq_one_iff_forall_apply_point]
 
 end AuxiliaryIso
 

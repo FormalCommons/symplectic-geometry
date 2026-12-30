@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.BranchCoordinateTree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Basic
 
 /-!
-# The data of a regluing parameter on the tree of a genus-zero chart
+# The plumbed curve of a regluing parameter of a genus-zero chart
 
 Let `ζ : c.BranchCoordinates b₀` be Möbius coordinates at the branches of the nodes of the curve
 over `b₀` of a chart `c`, and let `φ` be an arrow from that curve to the curve of a tree of
@@ -46,10 +47,25 @@ the discs of radius `2` to the discs of radius `1` is
 `StableCurve.TreeCurve.RadiusTwoDiscs.neckDiscs_reglue`, the step that
 `StableCurve.TreeCurve.eventually_neckDiscs_reglue` takes at each nearby parameter.
 
+On these parameters, `ζ.plumbingParameters`, the tree `c.fibreTree b₀` is smoothed by
+`TreeCurve.smoothing` at the gluing parameters `τ`, with the coordinates
+`Z e * !![1, σ e; 0, 1]` and the vectors `ζ.reglueVector`. This is the plumbed tree
+`ζ.plumbedTree p hp`. Since the vector of the auxiliary mark `j` already gives the image of the
+point `x j`, the marks of the smoothed tree are at the moved positions, and no separate step that
+moves them (`TreeCurve.moveMarks`) is needed. The smoothing of a stable tree is stable
+(`TreeCurve.isStable_smoothing`), so the plumbed tree is stable, and its curve
+`ζ.plumbedCurve p hp` is a stable curve of genus `0` of the same type as the curves `c.fibre b`
+of the chart, so that it can be the source of an arrow to one of them.
+
 ## Main definitions
 
 * `SymplecticGeometry.CurveChart.BranchCoordinates.reglueVector`: the vectors of the special
   points of `T` at a regluing parameter.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.plumbingParameters`: the parameters of
+  `ζ.parameters` whose points `x j` lie on the components of the marks `inr j`.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedTree`,
+  `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedCurve`: the plumbed tree of a
+  regluing parameter, and its curve.
 
 ## Main results
 
@@ -57,6 +73,11 @@ the discs of radius `2` to the discs of radius `1` is
   radius `1` fit the necks (`TreeCurve.NeckDiscs`).
 * `SymplecticGeometry.CurveChart.BranchCoordinates.eq_of_det_reglueVector_eq_zero`: the
   hypothesis `hy` of `TreeCurve.smoothing` for these vectors.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.isOpen_plumbingParameters`,
+  `SymplecticGeometry.CurveChart.BranchCoordinates.zero_zero_mem_plumbingParameters`: the
+  parameters of the plumbed curve form an open set that contains `(0, 0, x₀)`.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.isStableDomainCurve_plumbedCurve`: the
+  plumbed curve is a stable curve of genus `0`.
 
 ## References
 
@@ -71,8 +92,7 @@ public section
 noncomputable section
 
 open CategoryTheory TauCeti TauCeti.NodalGluing Matrix
-open OnePoint (ofHomogeneous toHomogeneous toHomogeneous_ne_zero ofHomogeneous_toHomogeneous
-  ofHomogeneous_eq_ofHomogeneous_iff)
+open OnePoint (ofHomogeneous toHomogeneous toHomogeneous_ne_zero ofHomogeneous_toHomogeneous)
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
@@ -161,13 +181,6 @@ private theorem apply_movedPoint
       Marking.specialPoint_inr]
     exact Sigma.ext (hx j) HEq.rfl
 
-/-- Two points whose images under `φ` lie on one component with dependent vectors are equal. -/
-private theorem eq_of_apply_eq_of_det_eq_zero {P Q : Σ i, (c.fibre b₀).X i} {a : T.V}
-    {v w : Fin 2 → ℂ} (hv : v ≠ 0) (hw : w ≠ 0) (hP : φ.toIso P = ⟨a, ofHomogeneous v⟩)
-    (hQ : φ.toIso Q = ⟨a, ofHomogeneous w⟩) (h : (of ![v, w]).det = 0) : P = Q :=
-  EquivLike.injective φ.toIso <| by
-    rw [hP, hQ, (ofHomogeneous_eq_ofHomogeneous_iff hv hw).2 h]
-
 variable {ζ σ x}
 
 /-- The point `movedPoint k` of a mark lies in no disc of `ζ`. -/
@@ -218,7 +231,8 @@ theorem neckDiscs_reglueVector (hσ : ∀ e, ‖σ e‖ < 1) {τ : (c.fibre b₀
     fun e j hj u hu h ↦ ?_
   obtain ⟨e, rfl⟩ := φ.toIso.branchEquiv.surjective e
   refine movedPoint_inr_notMem_disc φ (σ := σ) hxd (.inr j) e ?_
-  rw [← eq_of_apply_eq_of_det_eq_zero φ (ζ.mobiusMatrix_mulVec_ne_zero φ _ u)
+  rw [← StableCurve.TreeCurve.eq_of_apply_eq_of_det_eq_zero φ
+    (ζ.mobiusMatrix_mulVec_ne_zero φ _ u)
     (ζ.reglueVector_ne_zero φ σ x (.inr (.inr j))) (ζ.apply_pt φ e u)
     ((apply_movedPoint ζ φ σ x hx (.inr (.inr j))).trans (by rw [hj, Marking.specialPoint_inl]))
     (by rwa [reglueVector_inr_inr])]
@@ -237,7 +251,7 @@ theorem eq_of_det_reglueVector_eq_zero (hσ : ∀ e, ‖σ e‖ ≤ 2)
     (h : (of ![ζ.reglueVector φ σ x p, ζ.reglueVector φ σ x q]).det = 0) :
     p = q :=
   movedPoint_injective φ hσ hxa hxd <|
-    eq_of_apply_eq_of_det_eq_zero φ (ζ.reglueVector_ne_zero φ σ x p)
+    StableCurve.TreeCurve.eq_of_apply_eq_of_det_eq_zero φ (ζ.reglueVector_ne_zero φ σ x p)
       (ζ.reglueVector_ne_zero φ σ x q) (apply_movedPoint ζ φ σ x hx p)
       ((apply_movedPoint ζ φ σ x hx q).trans (by rw [hpq])) h
 
@@ -272,6 +286,93 @@ theorem eq_of_det_reglueVector_fibreTree_eq_zero {c : CurveChart 0 n r} {b₀ : 
   obtain ⟨hσ, -, hxa, hxd⟩ := ζ.mem_parameters_iff.1 hp
   exact ζ.eq_of_det_reglueVector_eq_zero _ (fun e ↦ (hσ e).le.trans one_le_two) hxa hxd
     (fun j ↦ c.fst_fibreTreeIso_apply b₀ (hx j)) q q' hqq' h
+
+/-! ### The plumbed curve -/
+
+variable {c : CurveChart 0 n r} {b₀ : c.B} (ζ : c.BranchCoordinates b₀)
+
+/-- **The parameters of the plumbed curve**: the regluing parameters `(σ, τ, x)` of
+`ζ.parameters` whose point `x j` lies, for each auxiliary mark `j`, on the component of the mark
+`inr j` of the curve over `b₀`. They form an open set (`isOpen_plumbingParameters`) that contains
+`(0, 0, x₀)` (`zero_zero_mem_plumbingParameters`). -/
+def plumbingParameters : Set (ReglueParam c b₀) :=
+  {p | p ∈ ζ.parameters ∧ ∀ j, (p.2.2 j).1 = ((c.fibre b₀).marking.point (.inr j)).1}
+
+theorem mem_plumbingParameters_iff {p : ReglueParam c b₀} :
+    p ∈ ζ.plumbingParameters ↔
+      p ∈ ζ.parameters ∧ ∀ j, (p.2.2 j).1 = ((c.fibre b₀).marking.point (.inr j)).1 :=
+  Iff.rfl
+
+theorem plumbingParameters_subset_parameters : ζ.plumbingParameters ⊆ ζ.parameters :=
+  fun _ hp ↦ (ζ.mem_plumbingParameters_iff.1 hp).1
+
+/-- The parameters of the plumbed curve contain `(0, 0, x₀)`, where `x₀` are the auxiliary marks
+of the curve over `b₀`. -/
+theorem zero_zero_mem_plumbingParameters :
+    ((0, 0, (c.fibre b₀).marking.point ∘ Sum.inr) : ReglueParam c b₀) ∈
+      ζ.plumbingParameters :=
+  ζ.mem_plumbingParameters_iff.2 ⟨ζ.zero_zero_mem_parameters, fun _ ↦ rfl⟩
+
+/-- **The parameters of the plumbed curve form an open set**, since `ζ.parameters` is open and
+each component of the normalization is open in it. -/
+theorem isOpen_plumbingParameters : IsOpen ζ.plumbingParameters := by
+  have h : ζ.plumbingParameters = ζ.parameters ∩
+      ⋂ j, (fun p : ReglueParam c b₀ ↦ p.2.2 j) ⁻¹'
+        (Sigma.fst ⁻¹' {((c.fibre b₀).marking.point (.inr j)).1}) := by
+    ext p
+    simp only [mem_plumbingParameters_iff, Set.mem_inter_iff, Set.mem_iInter, Set.mem_preimage,
+      Set.mem_singleton_iff]
+  rw [h]
+  exact ζ.isOpen_parameters.inter <| isOpen_iInter_of_finite fun j ↦
+    (isOpen_sigma_fst_preimage _).preimage ((continuous_apply j).comp continuous_snd.snd)
+
+/-- **The plumbed tree of a regluing parameter.** For a parameter `p = (σ, τ, x)` of
+`ζ.plumbingParameters`, the tree of spheres `c.fibreTree b₀` smoothed by `TreeCurve.smoothing`
+at the gluing parameters `τ`, with the coordinates `Z e * !![1, σ e; 0, 1]` at the branches,
+where `Z = ζ.mobiusMatrix (c.fibreTreeIso b₀)`, and the vectors `ζ.reglueVector` of the special
+points: the flag points moved by `σ`, the marks `inl a` where they are, and the auxiliary mark
+`j` at the image of the point `x j`. Here `σ` and `τ` are carried to the tree by
+`c.fibreTreeIso b₀`. -/
+def plumbedTree (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
+    StableCurve.TreeCurve (Fin n ⊕ Fin r) :=
+  (c.fibreTree b₀).smoothing (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
+    ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
+      (ζ.mem_plumbingParameters_iff.1 hp).2⟩
+    (eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
+      (ζ.mem_plumbingParameters_iff.1 hp).2)
+
+theorem plumbedTree_def (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
+    ζ.plumbedTree p hp =
+      (c.fibreTree b₀).smoothing (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
+        ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
+          (ζ.mem_plumbingParameters_iff.1 hp).2⟩
+        (eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
+          (ζ.mem_plumbingParameters_iff.1 hp).2) :=
+  (rfl)
+
+/-- **The plumbed tree of a regluing parameter is stable**, since `c.fibreTree b₀` is
+(`TreeCurve.isStable_smoothing`). -/
+theorem isStable_plumbedTree (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
+    (ζ.plumbedTree p hp).IsStable := by
+  rw [plumbedTree_def]
+  exact StableCurve.TreeCurve.isStable_smoothing _ _ _ _ (c.isStable_fibreTree b₀)
+
+/-- **The plumbed curve of a regluing parameter**: the plumbed tree `ζ.plumbedTree p hp` as a
+marked nodal curve with `n` ordered and `r` auxiliary marks, of the same type as the curves
+`c.fibre b` of the chart. -/
+def plumbedCurve (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
+    AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r) :=
+  (ζ.plumbedTree p hp).toAuxiliaryMarkedCurve
+
+theorem plumbedCurve_def (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
+    ζ.plumbedCurve p hp = (ζ.plumbedTree p hp).toAuxiliaryMarkedCurve :=
+  (rfl)
+
+/-- **The plumbed curve of a regluing parameter is a stable curve of genus `0`.** -/
+theorem isStableDomainCurve_plumbedCurve (p : ReglueParam c b₀)
+    (hp : p ∈ ζ.plumbingParameters) : IsStableDomainCurve 0 (ζ.plumbedCurve p hp) := by
+  rw [plumbedCurve_def]
+  exact (ζ.isStable_plumbedTree p hp).isStableDomainCurve
 
 end BranchCoordinates
 

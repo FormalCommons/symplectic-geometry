@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import Mathlib.Topology.Algebra.Module.Complement
 public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
+import Mathlib.Analysis.LocallyConvex.HahnBanach
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Perturbation
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -20,6 +22,7 @@ import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Order.Filter.Cofinite.Basic
@@ -99,6 +102,12 @@ and `TangentBundle.mem_chart_source_iff`.
 * `MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero`: between manifolds modelled on the
   same finite-dimensional space, a map whose reading in the charts at `x` and at its image has a
   derivative of nonzero determinant has injective differential at `x`.
+* `SymplecticGeometry.exists_linearEquiv_mfderiv_chart_apply_and_isTopCompl`: a subspace `U` of
+  the tangent space at `z`, read in a chart `e` of the maximal `C¹` atlas, when the model space
+  `E` is real and finite-dimensional: its image `V` under the differential of `e`, the linear
+  equivalence `D : U ≃ V` that this differential gives, and a topological complement `H` of `V`.
+  `D` is Mathlib's `Submodule.equivMapOfInjective`, and `H` comes from
+  `Submodule.ClosedComplemented.of_finiteDimensional`.
 * `MDifferentiableAt.hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas`: a map between manifolds
   without boundary, read from a chart of the maximal `C¹` atlas of its source to one of its
   target, has as derivative the composite of the differentials of the inverse of the first chart,
@@ -381,6 +390,29 @@ theorem MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero {g : X → Y} 
     ((LinearMap.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet))).1
 
 end Determinant
+
+section Subspace
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+/-- **A subspace of a tangent space, read in a chart.** For a chart `e` of the maximal `C¹` atlas
+at `z`, the differential of `e` at `z` carries a subspace `U` of the tangent space `E` at `z` onto
+a subspace `V` of `E`, through a linear equivalence `D : U ≃ V`, and `V` has a topological
+complement `H`. -/
+theorem SymplecticGeometry.exists_linearEquiv_mfderiv_chart_apply_and_isTopCompl
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {z : M}
+    (hz : z ∈ e.source) (U : Submodule ℝ E) :
+    ∃ (V H : Submodule ℝ E) (D : U ≃ₗ[ℝ] V),
+      (∀ v, (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z (v : E)) ∧ V.IsTopCompl H := by
+  obtain ⟨H, hH⟩ := (Submodule.ClosedComplemented.of_finiteDimensional
+    (U.map ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z).toLinearMap : E →ₗ[ℝ] E))).exists_isTopCompl
+  -- The second component is `Submodule.coe_equivMapOfInjective_apply`, which does not elaborate
+  -- here: the differential acts on the tangent space at `z`, which is `E` only by definition.
+  exact ⟨_, H, Submodule.equivMapOfInjective _
+    (TauCeti.isInvertible_mfderiv_chart he hz).injective U, fun _ ↦ rfl, hH⟩
+
+end Subspace
 
 section CompSymm
 
