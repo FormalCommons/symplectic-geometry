@@ -191,7 +191,42 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
     pullback_map_pullbackOrientationSheafIso_hom_comp_pullbackIsoOfIsLocalHomeomorph
       k (modelWithCornersHalfSpaceOrSelf.{u} (𝒜.regLocusDim J)) (hM J t)
       (isOpen_regStratumIic_diff_regStratumIio_of_dim_eq J hdim) hdJ]
-  sorry
+  rw [regLocusSliceNormalOrientationIso_hom]
+  simp only [Functor.map_comp, Category.assoc]
+  conv_rhs => simp only [Sheaf.pullback_map_pullback_map_eq_hom_app_comp (A := ModuleCat.{u} k)
+    (f := ofHom jD) (g := ofHom ι) (h := ofHom (ι.comp jD)) rfl]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+  rw [← cancel_epi ((Sheaf.pullbackSheafComposeIso (𝕆 I J) (ofHom jD)).inv.app _),
+    Iso.inv_hom_id_app_assoc]
+  conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+    Sheaf.pullbackSheafComposeIso_inv_naturality_assoc]
+  simp only [Functor.comp_obj]
+  rw [Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app_assoc]
+  have hopenJ := isOpen_regStratumIic_diff_regStratumIio_of_dim_eq (σ := σ) J hdim
+  let EtI := 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))
+  let EtJ := 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))))
+  let HtI := modelWithCornersHalfSpaceOrSelf.{u} (𝒜.regLocusDim I)
+  let : ChartedSpace (ULift.{u} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))))
+      (HsJ.interior (σ.regStratumIic J t)) := (hM J t).interiorChartedSpace hdJ
+  let : ChartedSpace (ULift.{u} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I)))) (HsI.interior D) :=
+    ChartedSpace.ofFinrankEq (𝕜 := ℝ)
+      (E := ULift.{u} (EuclideanSpace ℝ (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)))
+      _ (by rw [hdI, Module.finrank_ulift_euclideanSpace_fin])
+  let jY' := (ContinuousMap.subtypeVal (σ.regStratumIic J t)).comp jY
+  have hf' : IsLocalHomeomorph jY' :=
+    (isOpenEmbedding_subtypeVal_comp_subtypeVal_interior (hM J t) hopenJ).isLocalHomeomorph
+  have hN' := 𝒜.isNormalCoordinate_regLocusSlice h
+  have hν' := hN'.comp_of_finrank_eq (I₀ := EtJ) hf' rfl
+  let φC : jY' ⁻¹' 𝒜.regLocusSlice h ≃ₜ jY ⁻¹' D := .setCongr rfl
+  let φ' : C(HsI.interior D, jY' ⁻¹' 𝒜.regLocusSlice h) := φC.symm.toContinuousMap.comp φJ
+  have hφ' : IsLocalHomeomorph φ' := φC.symm.isLocalHomeomorph.comp hφJ
+  have hg' : IsLocalHomeomorph (ι.comp jD) := (hf'.restrictPreimage _).comp hφ'
+  let := hN'.chartedSpace
+  have hs := (Iso.eq_comp_inv (orientationSheafPullbackIsoOfIsLocalHomeomorph k EtI HtI _ hg')).2
+    (pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
+      hN' k hf' hν' EtI hφ' hg' (by ext; rfl) rfl)
+  conv_rhs => rw [hs]; simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+  done
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
