@@ -283,7 +283,7 @@ theorem glueShift_segment (hks : PunctureSurvives a k) (hks' : PunctureSurvives 
 after the Möbius transformation of `u` in the segment, is the Möbius transformation of `u` in `D`;
 stated for node parameters `τ'` of the segment equal to those of `D`, so that the equation can be
 substituted. -/
-private theorem smoothingMoebius_contractBase_smul_smoothingMoebius_smul (hk : k < k')
+theorem smoothingMoebius_contractBase_smul_smoothingMoebius_smul (hk : k < k')
     {τ : D.Flag → ℂ} (τ' : (D.segment k k' hk).Flag → ℂ) (hτ : τ' = τ ∘ Subtype.val)
     (u : (D.segment k k' hk).V) (z : OnePoint ℂ) :
     D.smoothingMoebius D.centeredCoord τ

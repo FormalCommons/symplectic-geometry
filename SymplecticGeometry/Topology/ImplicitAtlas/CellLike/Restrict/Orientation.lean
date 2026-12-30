@@ -21,13 +21,6 @@ of `σ.restrictAtlas s`, compares two morphisms on the slice `C' = Y'_J ↓∩ C
 strata of `t` of the restricted atlas. This file moves its right side to `σ`, and reduces the
 field to an equation of `σ`:
 
-* `restrictLineNormalIso`: for `K` and `t ≤ s`, the isomorphism `N_K` from
-  `Hom(k ⊗ (o_t ⊗ o_s^∨), Hom(k ⊗ o_s, j_t^* o_(X_K^reg)))` to the orientation sheaf of `Y_K^t`
-  that `restrictNormalPushforwardIso s K t` applies just before its last step, the inverse of
-  `σ.restrictRegStratumIicOrientationSheafIso k K s t`: the uncurrying of the two twists, the twist
-  along `restrictLineBaseChangeIso` and `o.normalIso K t`. The statements below are written with
-  it.
-
 * `pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_comp_restrictNormalIso_hom`:
   that right side, pushed forward along `restrictRegStratumSliceHomeomorph h s t` and followed
   by the base change isomorphism of the square of the footprint maps and by
@@ -124,46 +117,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 namespace Orientation
 
 variable (o : σ.Orientation k) (s : S)
-
-omit [Finite S] in
-/-- The isomorphism `N_K` of condition 3 of `o` at `K` and `t ≤ s`, through the restricted line:
-from `Hom(L, Hom(L_s, j_t^* o_(X_K^reg)))`, for `L_s = k ⊗ o_s`, `L = k ⊗ (o_t ⊗ o_s^∨)` and the
-inclusion `j_t : Y_K^t → X_K^reg`, to the orientation sheaf of `Y_K^t`. It is the inverse of the
-currying `Sheaf.sheafComposeIhomIsoOfIsoTensor` along the inverse of
-`o.restrictLineBaseChangeIso s t : L_s ⊗ L ≅ k ⊗ o_t`, followed by `o.normalIso K t`. -/
-noncomputable def restrictLineNormalIso (K : Finset A) (t : Iic s) :
-    letI := 𝒜.regLocusChartedSpace K
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).obj
-          ((Sheaf.pullback (ModuleCat.{u} k)
-              (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic K t)))).obj
-            (orientationSheaf k (𝒜.regLocus K)
-              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim K))))) ≅
-      (σ.isManifoldBoundaryPair_regStratumIic K t).orientationSheaf k :=
-  letI := 𝒜.regLocusChartedSpace K
-  (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).symm.app _ ≪≫
-    o.normalIso K t
-
-omit [Finite S] in
-theorem restrictLineNormalIso_def (K : Finset A) (t : Iic s) :
-    letI := 𝒜.regLocusChartedSpace K
-    o.restrictLineNormalIso s K t =
-      (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).symm.app _ ≪≫
-        o.normalIso K t :=
-  (rfl)
-
-omit [Finite S] in
-/-- The morphism of `restrictLineNormalIso`, with the twist along `restrictLineBaseChangeIso`
-written as the precomposition with its inverse. -/
-theorem restrictLineNormalIso_hom (K : Finset A) (t : Iic s) :
-    letI := 𝒜.regLocusChartedSpace K
-    (o.restrictLineNormalIso s K t).hom =
-      (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
-        (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
-        (o.normalIso K t).hom := by
-  simp only [restrictLineNormalIso_def, Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
-    Sheaf.sheafComposeIhomIsoOfIsoTensor_inv, NatTrans.comp_app, Category.assoc]
 
 variable {I J : Finset A} (h : I ⊆ J) (t : Iic s)
 
@@ -371,7 +324,7 @@ theorem pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_comp_res
   let := 𝒜.regLocusChartedSpace I
   -- the outer layers, with the middle morphism of the field as `N`
   rw [o.pushforward_map_sheafComposeIhomCompIhomIso_hom_app_comp_restrictNormalIso_hom s h t,
-    restrictNormalPushforwardIso_hom, restrictLineNormalIso_hom]
+    restrictNormalPushforwardIso_hom]
   -- the moves of the twist by `L` past `(φ_I)_*` and the transports of `Y'_I` cancel
   simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.inv_hom_id, Category.comp_id]
   refine whisker_eq _ (whisker_eq _ (whisker_eq _ ?_))
@@ -1306,7 +1259,6 @@ theorem pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormal
   -- the transport of orientation sheaves of `Y_J^t` cancels against its inverse
   rw [restrictNormalPushforwardIso_hom]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [← o.restrictLineNormalIso_hom s J t]
   -- the twist by `Λ` of `ι^* N_J`, followed by the slice comparison at `t`
   have hN := o.normalIso_footprintMap_restrictLine s h t
   simp only [Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal

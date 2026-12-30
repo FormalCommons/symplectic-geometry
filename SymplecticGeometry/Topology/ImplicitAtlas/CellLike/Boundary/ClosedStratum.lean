@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrientationBoundaryMap
 public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 
 /-!
 # The closed strata of the boundary stratification
@@ -31,8 +32,19 @@ regular locus `X_I^reg` of `𝒜` consist of the same points of `T I`: a point o
   with the inclusions of the closed strata of `s` in those of `t`;
 * `boundaryRegStratumIicHomeomorph_restrictAction`: the homeomorphism intertwines the actions of
   `Γ_I`, restricted to the closed strata from the regular loci.
+* `boundaryRegStratumIicOrientationSheafIso I k s`: the pushforward along
+  `boundaryRegStratumIicHomeomorph I s` of the orientation sheaf of the closed stratum of `s` of
+  the boundary stratification is the orientation sheaf of `Y_I^s`. Both closed strata are
+  manifolds with boundary of dimension `dim s + m_I`, but each has charts of its own, so it is
+  the transport between two such pairs, in the namespace `TauCeti.IsManifoldBoundaryPair`,
+  `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`.
+* `isHom_boundaryRegStratumIicOrientationSheafIso_hom`: that isomorphism, read in the orientation
+  sheaves for the charts of the closed strata, is a morphism of `Γ_I`-equivariant sheaves, by
+  `isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom` in the namespace
+  `TauCeti.IsManifoldBoundaryPair` and the equivariance of the homeomorphism.
 
-These follow `restrictRegStratumIicHomeomorph` and `restrictRegStratumIioHomeomorph`
+These follow `restrictRegStratumIicHomeomorph`, `restrictRegStratumIioHomeomorph`,
+`restrictRegStratumIicOrientationSheafIso` and `isHom_restrictRegStratumIicOrientationSheafIso_hom`
 (`CellLike/Restrict/Basic.lean`), which do the same for the restricted stratification
 `σ.restrictCellLikeStratification s`.
 
@@ -230,6 +242,75 @@ theorem boundaryRegStratumIicHomeomorph_restrictAction (s : bdS) (g : (α : I) �
   rw [coe_boundaryRegStratumIicHomeomorph_apply, restrictAction_apply_coe,
     restrictAction_apply_coe, coe_boundaryRegStratumIicHomeomorph_apply,
     regLocusBoundaryAtlasInclusion_act]
+
+section OrientationSheaf
+
+open _root_.CategoryTheory SymplecticGeometry
+
+variable (k : Type u) [Ring k] (s : bdS)
+
+/-- **The orientation sheaves of the closed strata of the boundary stratification.** For a
+boundary face `s ∈ ∂S`, the pushforward along `boundaryRegStratumIicHomeomorph I s` of the
+orientation sheaf of the closed stratum of `s` of the boundary stratification is isomorphic to the
+orientation sheaf of the closed stratum `Y_I^s` of `σ`. Both are manifolds with boundary of the
+same dimension `dim s + m_I`, each with charts of its own, so it is the transport
+`TauCeti.IsManifoldBoundaryPair.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`
+along the homeomorphism. -/
+def boundaryRegStratumIicOrientationSheafIso :
+    (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
+        (TopCat.isoOfHomeo (X := TopCat.of (σ.boundaryStratification.regStratumIic I s))
+          (Y := TopCat.of (σ.regStratumIic I s)) (σ.boundaryRegStratumIicHomeomorph I s)).hom).obj
+        ((σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) ≅
+      (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k :=
+  (σ.isManifoldBoundaryPair_regStratumIic I
+    s).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
+    (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+    (σ.boundaryRegStratumIicHomeomorph I s)
+
+theorem boundaryRegStratumIicOrientationSheafIso_def :
+    σ.boundaryRegStratumIicOrientationSheafIso I k s =
+      (σ.isManifoldBoundaryPair_regStratumIic I
+        s).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
+        (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+        (σ.boundaryRegStratumIicHomeomorph I s) :=
+  (rfl)
+
+/-- **`boundaryRegStratumIicOrientationSheafIso` is `Γ_I`-equivariant.** For a boundary face `s`,
+the transport `boundaryRegStratumIicOrientationSheafIso I k s` of orientation sheaves, read in the
+orientation sheaves of the two closed strata of `s` for their charts through
+`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`, is a morphism of equivariant sheaves: from
+the pushforward along `boundaryRegStratumIicHomeomorph I s` of the equivariant structure of the
+orientation sheaf of the closed stratum of `s` of the boundary stratification, for the action of
+`Γ_I` restricted from the regular locus of the boundary atlas, to the equivariant structure of the
+orientation sheaf of `Y_I^s` for the action restricted from `X_I^reg`. -/
+theorem isHom_boundaryRegStratumIicOrientationSheafIso_hom :
+    letI := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
+    EquivariantStructure.IsHom
+      ((orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+        (restrictAction (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I)
+          (σ.boundaryStratification.regStratumIic I s)
+          (σ.boundaryStratification.mapsTo_regLocusAct_regStratumIic I s))).pushforward
+        (TopCat.isoOfHomeo (X := TopCat.of (σ.boundaryStratification.regStratumIic I s))
+          (Y := TopCat.of (σ.regStratumIic I s)) (σ.boundaryRegStratumIicHomeomorph I s)).hom
+        (σ.boundaryRegStratumIicHomeomorph_restrictAction I s))
+      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I s)
+          (σ.mapsTo_regLocusAct_regStratumIic I s)))
+      ((TopCat.Sheaf.pushforward _ (TopCat.isoOfHomeo
+          (X := TopCat.of (σ.boundaryStratification.regStratumIic I s))
+          (Y := TopCat.of (σ.regStratumIic I s)) (σ.boundaryRegStratumIicHomeomorph I s)).hom).map
+          (eqToHom ((σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I
+            s).orientationSheaf_def k).symm) ≫
+        (σ.boundaryRegStratumIicOrientationSheafIso I k s).hom ≫
+        eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k)) := by
+  rw [boundaryRegStratumIicOrientationSheafIso_def]
+  open IsManifoldBoundaryPair in
+  exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+    k _ _ _ _ _ (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
+
+end OrientationSheaf
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
