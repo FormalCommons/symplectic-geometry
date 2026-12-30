@@ -9,6 +9,7 @@ public import Mathlib.Data.Fintype.BigOperators
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
+import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
 # Grafting rooted trees of bubble levels onto the levels of another
@@ -411,20 +412,16 @@ as in `T`. -/
 theorem natCard_parent_eq_some_le_natCard_graft (a : T.ι) :
     Nat.card {b // T.parent b = some a} ≤ Nat.card
       {b // (T.graft site pt S hpt hw).parent b = some (T.graftInl site pt S hpt hw a)} :=
-  Nat.card_le_card_of_injective _ <| Subtype.coind_injective
-    (f := fun b : {b // T.parent b = some a} ↦ T.graftInl site pt S hpt hw b.val)
-    (fun b ↦ by rw [graft_parent_graftInl, b.property, Option.map_some])
-    fun _ _ h ↦ Subtype.ext (T.graftInl_injective site pt S hpt hw h)
+  natCard_parent_eq_some_le_of_injective (T.graftInl_injective site pt S hpt hw) fun b hb ↦ by
+    rw [graft_parent_graftInl, hb, Option.map_some]
 
 /-- **A level of a grafted tree `S k` keeps its children**: it has in the grafted tree at least as
 many children as in `S k`. -/
 theorem natCard_parent_eq_some_le_natCard_graft_inr (k : κ) (j : (S k).ι) :
     Nat.card {b // (S k).parent b = some j} ≤ Nat.card
       {b // (T.graft site pt S hpt hw).parent b = some (T.graftInr site pt S hpt hw k j)} :=
-  Nat.card_le_card_of_injective _ <| Subtype.coind_injective
-    (f := fun b : {b // (S k).parent b = some j} ↦ T.graftInr site pt S hpt hw k b.val)
-    (fun b ↦ graft_parent_graftInr_of_parent_eq_some b.property)
-    fun _ _ h ↦ Subtype.ext (T.graftInr_injective site pt S hpt hw k h)
+  natCard_parent_eq_some_le_of_injective (T.graftInr_injective site pt S hpt hw k) fun _ ↦
+    graft_parent_graftInr_of_parent_eq_some
 
 section Sphere
 
