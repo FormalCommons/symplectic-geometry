@@ -886,8 +886,13 @@ arrow with the isomorphism of curves of `Φ.map f`. -/
     C ⥤ ThickenedMap Jfam' β' A' where
   obj := G
   map f := homMk (keepCurveHom hG.toElements_eq f) (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
-  map_id c := hom_ext (by simp [keepCurveHom_def])
-  map_comp f f' := hom_ext (by simp [keepCurveHom_def])
+  map_id c := hom_ext (by
+    rw [homToElements_homMk, homToElements_id, keepCurveHom_def]
+    exact CategoryTheory.Functor.map_id _ c)
+  map_comp f f' := hom_ext (by
+    rw [homToElements_homMk, homToElements_comp, homToElements_homMk, homToElements_homMk]
+    simp only [keepCurveHom_def]
+    exact CategoryTheory.Functor.map_comp _ f f')
 
 @[simp]
 theorem keepCurveFunctor_obj (hG : KeepsCurve Φ G) (c : C) : (keepCurveFunctor hG).obj c = G c :=
