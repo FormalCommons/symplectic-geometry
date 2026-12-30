@@ -216,7 +216,7 @@ theorem homologyπ_restrictScalarsHomologyMap (P : SSetPair.{u}) (n : ℕ) :
         (ModuleCat.restrictScalars f).map ((P.chainComplex N).homologyπ n) := by
   rw [restrictScalarsHomologyMap_def,
     homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app,
-    restrictScalarsCyclesMap_def, cyclesMapInto_def, Category.assoc]
+    restrictScalarsCyclesMap_def]
 
 /-- The change of coefficients on relative homology sends the relative class of an
 `(n + 1)`-simplex `s` whose faces lie in the subcomplex, with coefficients in `M`, to the relative

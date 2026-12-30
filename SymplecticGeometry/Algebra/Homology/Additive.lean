@@ -32,12 +32,15 @@ For a chain map `ψ : K ⟶ F(L)` into the complex `L` mapped along `F`, in the 
 * `homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`: when both
   categories have homology and `F` preserves it, the map that `ψ` induces on homology, after the
   comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso`, sends the class of a cycle to
-  `F` applied to the class of its image under `ψ`.
+  `F` applied to the class of its image under `ψ`: the class map of `K` followed by that map is
+  `HomologicalComplex.cyclesMapInto F ψ i` followed by `F` applied to the class map of `L`.
 
 These are Tau Ceti's
-`CategoryTheory.Functor.mapCyclesIso_inv_comp_cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles`
-and `HomologicalComplex.cyclesComparison_homologyπ`, for a source or a target that is not itself
-mapped along a functor, proved by the same steps.
+`CategoryTheory.Functor.mapCyclesIso_inv_comp_cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles`,
+`HomologicalComplex.cyclesComparison` with `HomologicalComplex.cyclesComparison_iCycles`, and
+`HomologicalComplex.cyclesComparison_homologyπ`, for a source or a target that is not itself
+mapped along a functor, built and proved by the same steps: `cyclesMapInto` and
+`cyclesMapInto_iCycles` are the counterparts of `cyclesComparison` and `cyclesComparison_iCycles`.
 
 When both categories have homology and `F` preserves it, the comparison
 `Functor.mapHomologicalComplexCompHomologyFunctorIso` sends the class of the cycle `F x` of
@@ -139,16 +142,17 @@ theorem map_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_
 /-- A chain map `ψ : K ⟶ F(L)` acts on classes as on cycles: the map `ψ` induces on homology,
 followed by the comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso` of the homology
 of `F(L)` with `F` applied to the homology of `L`, sends the class of a cycle of `K` to `F`
-applied to the class of the cycle of `L` that `ψ` gives. -/
+applied to the class of the cycle of `L` that `ψ` gives, through `cyclesMapInto F ψ i`. -/
 @[reassoc, elementwise nosimp]
 theorem homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
     {K : HomologicalComplex D c} {L : HomologicalComplex C c}
     (ψ : K ⟶ (F.mapHomologicalComplex c).obj L) :
     K.homologyπ i ≫ homologyMap ψ i ≫
         (F.mapHomologicalComplexCompHomologyFunctorIso c i).hom.app L =
-      cyclesMap ψ i ≫ ((L.sc i).mapCyclesIso F).hom ≫ F.map (L.homologyπ i) := by
+      cyclesMapInto F ψ i ≫ F.map (L.homologyπ i) := by
   rw [homologyπ_naturality_assoc,
-    Functor.homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app]
+    Functor.homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app, cyclesMapInto_def,
+    Category.assoc]
 
 end Homology
 
