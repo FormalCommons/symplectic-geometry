@@ -17,6 +17,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
+import TauCeti.Algebra.Homology.ModuleCat.HomotopyCofiber
 import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.AlgebraicTopology.Singular.EquivariantChains
@@ -76,7 +77,8 @@ degree $-j$ its target, the chains shifted by one, is $C_j(Y, Y')$.
   `circleChains.snd` are its projections to the chains of the total and of the orbit pair. The
   lemmas `circleChains.inl_v_fst_v`, `circleChains.inl_v_d`, `circleChains.d_snd_v`,
   `circleChains.id_X`, `circleChains.ext_to` and their neighbours restate those of
-  `CochainComplex.mappingCone` with these maps, and `circleChains.inl_v_naturality`,
+  `CochainComplex.mappingCone` with these maps, `circleChains.inl_v_d_apply` restates Tau Ceti's
+  `CochainComplex.mappingCone.inl_v_d_apply` with them, and `circleChains.inl_v_naturality`,
   `circleChains.fst_v_naturality` and `circleChains.snd_v_naturality` restate Tau Ceti's
   `CochainComplex.mappingCone.inl_v_map_f`, `map_f_fst_v` and `map_f_snd_v` for Mathlib's
   `CochainComplex.mappingCone.map`.
@@ -651,6 +653,19 @@ lemma inl_v_d (i j k : ℤ) (hij : i + -1 = j) (hik : k + -1 = i) :
         ((chainsFunctor (ModuleCat.{u} R) 1).obj
           (ModuleCat.of R R, forget.obj (total.obj P))).d i k ≫ (inl R P).v k i hik :=
   CochainComplex.mappingCone.inl_v_d _ i j k hij hik
+
+/-- The differential of the cone `(circleChains R).obj P` on the image under `circleChains.inl` of
+an element `x`: with Mathlib's signs, it is $\pi_* x - dx$, the first term in the chains of the
+orbit pair through `circleChains.inr`. This restates Tau Ceti's
+`CochainComplex.mappingCone.inl_v_d_apply` with the maps of `circleChains R`. -/
+lemma inl_v_d_apply (i j k : ℤ) (hij : i + -1 = j) (hik : k + -1 = i)
+    (x : ((chainsFunctor (ModuleCat.{u} R) 1).obj
+      (ModuleCat.of R R, forget.obj (total.obj P))).X i) :
+    ((circleChains R).obj P).d j i ((inl R P).v i j hij x) =
+      (inr R P).f i (((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)).f i x) -
+        (inl R P).v k i hik (((chainsFunctor (ModuleCat.{u} R) 1).obj
+          (ModuleCat.of R R, forget.obj (total.obj P))).d i k x) :=
+  CochainComplex.mappingCone.inl_v_d_apply _ i j k hij hik x
 
 /-- The differential of the cone `(circleChains R).obj P` followed by the projection
 `circleChains.fst`: with Mathlib's signs, the component in the chains of the total pair of the
