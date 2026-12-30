@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.BoundaryData
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Reading
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
