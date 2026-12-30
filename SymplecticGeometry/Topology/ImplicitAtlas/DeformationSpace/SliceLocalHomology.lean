@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
-import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 
 /-!

@@ -7,9 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 public import TauCeti.Topology.Stratification.CellLike
-public import Mathlib.Topology.IsLocalHomeomorph
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 import TauCeti.Geometry.Manifold.Boundary.Model
 import TauCeti.Topology.Stratification.Dimension
@@ -49,8 +46,8 @@ at the point, through `OpenPartialHomeomorph.exists_isCollar_of_mem_nhds` in
 Manifolds with boundary pull back along local homeomorphisms that respect the boundaries
 (`TauCeti.IsManifoldBoundaryPair.of_isLocalHomeomorph`), as Tau Ceti's
 `TauCeti.IsManifoldBoundaryPair.preimage_isEmbedding` pulls them back along embeddings, and a
-finite-dimensional real normed space `V` is a manifold of dimension `dim V` without boundary
-(`TauCeti.isManifoldBoundaryPair_univ_finrank`).
+Hausdorff finite-dimensional real topological vector space `V` is a manifold of dimension `dim V`
+without boundary (`TauCeti.isManifoldBoundaryPair_univ_finrank`).
 
 In a cell-like stratification this applies to the closed strata: the boundary `X^<u` of the
 closed stratum of `u` is a manifold of dimension `dim u - 1` without boundary.
@@ -194,11 +191,12 @@ theorem IsManifoldBoundaryPair.of_isLocalHomeomorph {X' : Type*} [TopologicalSpa
   · exact fun hzB ↦ hcB _ hz.2 ((hfB z).1 hzB)
   · exact (hfB z).trans (hcB _ hz.2)
 
-/-- **A finite-dimensional real normed space is a manifold without boundary** of its dimension:
-`(V, ∅)` satisfies `IsManifoldBoundaryPair` in dimension `dim V`, through a linear isomorphism
-onto `ℝ^(dim V)`. -/
-theorem isManifoldBoundaryPair_univ_finrank (V : Type*) [NormedAddCommGroup V]
-    [NormedSpace ℝ V] [FiniteDimensional ℝ V] :
+/-- **A Hausdorff finite-dimensional real topological vector space is a manifold without
+boundary** of its dimension: `(V, ∅)` satisfies `IsManifoldBoundaryPair` in dimension `dim V`,
+through a linear isomorphism onto `ℝ^(dim V)`. -/
+theorem isManifoldBoundaryPair_univ_finrank (V : Type*) [AddCommGroup V] [Module ℝ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℝ V] [T2Space V]
+    [FiniteDimensional ℝ V] :
     IsManifoldBoundaryPair (univ : Set V) ∅ (Module.finrank ℝ V) :=
   isManifoldBoundaryPair_iff.2 ⟨empty_subset _, fun _ _ ↦ Or.inl ⟨Module.finrank ℝ V, rfl,
     (Homeomorph.Set.univ V).toOpenPartialHomeomorph.trans
