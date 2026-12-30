@@ -416,8 +416,7 @@ orientation sheaf of `X_I^reg` satisfies `σ_g ∘ φ ∘ τ(g⁻¹) = φ`, wher
 orientation line. This holds for every atlas with boundary, over every commutative ring `k`. -/
 theorem stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff (k : Type w) [CommRing k]
     {I : Finset A} {g : (α : I) → Γ α} {z : TopCat.of (𝒜.regZeroSet I)}
-    (hg : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
-      (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g z = z) :
+    (hg : 𝒜.regZeroSetAct I g z = z) :
     (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction hg = 𝟙 _ ↔
       ∀ φ : letI := 𝒜.regLocusChartedSpace I
           k ⊗[ℤ] orientationModule ((α : I) → E α) →ₗ[k]
@@ -463,8 +462,7 @@ set `Z_I` acts by the identity on the stalk at `z` of the equivariant sheaf
 theorem IsLocallyOrientable.stalkAction_regZeroSetOrientationEquivariantStructure
     (h : 𝒜.IsLocallyOrientable) (k : Type w) [CommRing k] {I : Finset A} {g : (α : I) → Γ α}
     {z : TopCat.of (𝒜.regZeroSet I)}
-    (hg : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
-      (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g z = z) :
+    (hg : 𝒜.regZeroSetAct I g z = z) :
     (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction hg = 𝟙 _ :=
   (stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff k hg).2
     (h.stalkMap_comp_baseChange_orientation_eq k z.val (𝒜.mem_regZeroSet.1 z.property) g _)
@@ -480,13 +478,11 @@ theorem isLocallyOrientable_iff_stalkAction (k : Type w) [CommRing k] [Nontrivia
     (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) :
     𝒜.IsLocallyOrientable ↔
       ∀ (I : Finset A) (g : (α : I) → Γ α) (z : TopCat.of (𝒜.regZeroSet I))
-        (hg : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
-          (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g z = z),
+        (hg : 𝒜.regZeroSetAct I g z = z),
         (𝒜.regZeroSetOrientationEquivariantStructure k I).stalkAction hg = 𝟙 _ := by
   refine ⟨fun h I g z hg ↦ h.stalkAction_regZeroSetOrientationEquivariantStructure k hg,
     fun H ↦ (isLocallyOrientable_iff_stalk k hΓ).2 fun I x hx₀ g hg ↦ ?_⟩
-  have hgz : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
-      (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g ⟨x, 𝒜.mem_regZeroSet.2 hx₀⟩ =
+  have hgz : 𝒜.regZeroSetAct I g ⟨x, 𝒜.mem_regZeroSet.2 hx₀⟩ =
         ⟨x, 𝒜.mem_regZeroSet.2 hx₀⟩ :=
     TopCat.restrictAction_apply_eq_self_iff.2 (𝒜.regLocusAct_apply_eq_self_iff.2 hg)
   exact (stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff k hgz).1 (H I g _ hgz)

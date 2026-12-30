@@ -254,13 +254,8 @@ regular zero sets. -/
 theorem regZeroSetBoundaryAtlasInclusion_restrictAction (I : Finset A) (g : (α : I) → Γ α)
     (z : TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)) :
     ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)
-        (restrictAction
-          (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I)
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regZeroSet I) g z) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I) g (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) :=
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetAct I g z) =
+      𝒜.regZeroSetAct I g (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) :=
   restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (𝒜.regLocusBoundaryAtlasInclusion_act I)
     (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regZeroSet I)
     (𝒜.mapsTo_regLocusAct_regZeroSet I) (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)

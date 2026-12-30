@@ -47,7 +47,8 @@ Tau Ceti's `TauCeti.ImplicitAtlas.Core.baseHomeomorph_footprintMap_mem_footprint
   `footprintOpens I ⊓ footprintOpens J` of `X` that keeps each point of `X`, from
   `Homeomorph.Set.preimageValInter`.
 * `regZeroSetOverlapAct I J`: the action of `Γ_J` on `(Opens.map φ_J).obj U_J`, restricted from
-  its action on `Z_J` along `TopCat.mapsTo_map_obj_of_apply_eq`.
+  its action `TauCeti.ImplicitAtlas.Core.regZeroSetAct J` on `Z_J`, which maps that preimage into
+  itself (`mapsTo_regZeroSetAct_map_footprintInter`, from `TopCat.mapsTo_map_obj_of_apply_eq`).
 * `regZeroSetOverlapInclusion h`: the inclusion `j` of `(Opens.map φ_J).obj U_J` into `W_IJ`, as a
   morphism of `TopCat`. It is onto (`surjective_regZeroSetOverlapInclusion`), an open map
   (`isOpenMap_regZeroSetOverlapInclusion`) and `Γ_J`-equivariant
@@ -185,9 +186,7 @@ theorem exists_regZeroSetSliceFootprint_eq {I J : Finset A} (h : I ⊆ J) (y : �
 theorem exists_restrictAction_eq_of_regZeroSetSliceFootprint_eq {I J : Finset A} (h : I ⊆ J)
     {x y : 𝒜.regZeroSetSlice h}
     (hxy : 𝒜.regZeroSetSliceFootprint h x = 𝒜.regZeroSetSliceFootprint h y) :
-    ∃ g : (α : J) → Γ α, Finset.restrict₂ (π := Γ) h g = 1 ∧
-      restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-        (𝒜.mapsTo_regLocusAct_regZeroSet J) g x = y := by
+    ∃ g : (α : J) → Γ α, Finset.restrict₂ (π := Γ) h g = 1 ∧ 𝒜.regZeroSetAct J g x = y := by
   have hxy' := congrArg (fun z : 𝒜.regZeroSet I ↦ (z : T I)) hxy
   simp only [coe_regZeroSetSliceFootprint_apply, coe_regLocusSliceFootprint_apply,
     coe_regZeroSetSliceInclusion_apply] at hxy'
@@ -295,6 +294,17 @@ theorem coe_map_footprintInter_eq_regZeroSetSlice {I J : Finset A} (h : I ⊆ J)
   ext x
   rw [SetLike.mem_coe, mem_map_footprintInter, mem_regZeroSetSlice_iff_footprint_mem]
 
+/-- The action of `Γ_J` on `Z_J` maps the preimage of `U_J = V_J ∩ V_I` under the footprint map
+`φ_J : Z_J → V_J` into itself, since `φ_J` is `Γ_J`-invariant
+(`regZeroSetFootprint_restrictAction`). -/
+theorem mapsTo_regZeroSetAct_map_footprintInter (I J : Finset A) (g : (α : J) → Γ α) :
+    Set.MapsTo (𝒜.regZeroSetAct J g)
+      ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I) :
+        Set (TopCat.of (𝒜.regZeroSet J)))
+      ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I)) :=
+  mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
+    (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I) g
+
 /-- The action of `Γ_J` on the preimage `L` of `U_J = V_J ∩ V_I` under the footprint map
 `φ_J : Z_J → V_J`: the action of `Γ_J` on `Z_J`, restricted to `L`, which it maps into itself
 since `φ_J` is `Γ_J`-invariant (`regZeroSetFootprint_restrictAction`). It is reducible, so that
@@ -303,21 +313,15 @@ abbrev regZeroSetOverlapAct (I J : Finset A) :
     ((α : J) → Γ α) →*
       (TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I)) ≃ₜ
         TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :=
-  restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-    (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-      (𝒜.mapsTo_regLocusAct_regZeroSet J))
+  restrictAction (Y := TopCat.of (𝒜.regZeroSet J)) (𝒜.regZeroSetAct J)
     ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))
-    (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-      (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I))
+    (𝒜.mapsTo_regZeroSetAct_map_footprintInter I J)
 
 theorem regZeroSetOverlapAct_def (I J : Finset A) :
     𝒜.regZeroSetOverlapAct I J =
-      restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-          (𝒜.mapsTo_regLocusAct_regZeroSet J))
+      restrictAction (Y := TopCat.of (𝒜.regZeroSet J)) (𝒜.regZeroSetAct J)
         ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))
-        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-          (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)) :=
+        (𝒜.mapsTo_regZeroSetAct_map_footprintInter I J) :=
   (rfl)
 
 -- Not `@[simp]`: the types in this left-hand side contain `(TopCat.of S).carrier` for subtypes
@@ -337,9 +341,7 @@ theorem ofHom_subtypeVal_regZeroSetOverlapAct (I J : Finset A) (g : (α : J) →
     ofHom (ContinuousMap.subtypeVal
         ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I) :
           Set (𝒜.regZeroSet J))) (𝒜.regZeroSetOverlapAct I J g x) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-        (𝒜.mapsTo_regLocusAct_regZeroSet J) g
-        (ofHom (ContinuousMap.subtypeVal
+      𝒜.regZeroSetAct J g (ofHom (ContinuousMap.subtypeVal
           ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I) :
             Set (𝒜.regZeroSet J))) x) :=
   ofHom_subtypeVal_restrictAction _ _ _ g x
@@ -427,9 +429,7 @@ theorem regZeroSetOverlapInclusion_restrictAction {I J : Finset A} (h : I ⊆ J)
     (x : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :
     𝒜.regZeroSetOverlapInclusion h
         (𝒜.regZeroSetOverlapAct I J g x) =
-      restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-          (𝒜.mapsTo_regLocusAct_regZeroSet J))
+      restrictAction (Y := TopCat.of (𝒜.regZeroSet J)) (𝒜.regZeroSetAct J)
         (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g
         (𝒜.regZeroSetOverlapInclusion h x) :=
   restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (p := 𝟙 _)

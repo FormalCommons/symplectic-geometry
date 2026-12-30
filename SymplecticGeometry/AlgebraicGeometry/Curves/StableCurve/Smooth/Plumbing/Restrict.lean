@@ -37,7 +37,8 @@ to the restriction, read through that morphism:
 * `SymplecticGeometry.StableCurve.TreeCurve.transitionMatrix_restrict`,
   `SymplecticGeometry.StableCurve.TreeCurve.branchMatrix_restrict`: transition and branch
   matrices of the restriction.
-* `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.restrict`: radii for `C` fit the
+* `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.restrict`,
+  `SymplecticGeometry.StableCurve.TreeCurve.exists_neckDiscs_restrict`: radii for `C` fit the
   restriction.
 * `SymplecticGeometry.StableCurve.TreeCurve.eq_of_det_eq_zero_restrict`: the hypothesis on the
   vectors of the special points of `TreeCurve.smoothing` passes to the restriction.
@@ -206,6 +207,18 @@ theorem NeckDiscs.restrict {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2)
     simpa only [Function.comp_apply, serreGraphRestrictHom_mapE] using
       h.lt_norm_of_norm_le ((serreGraphRestrictHom C.data S).mapE e)
         ((serreGraphRestrictHom C.data S).mapE e') hee'' hc'
+
+/-- **Radii for the restriction**, in the form that `TreeCurve.smoothing` takes: if some radii
+fit `Z`, `y` and `τ` on `C`, and `y'` is as in `TreeCurve.NeckDiscs.restrict`, then some radii fit
+`Z` read on the branches of the restriction, `y'` and the gluing parameters of the nodes kept. -/
+theorem exists_neckDiscs_restrict {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    {τ : C.Flag → ℂ} (h : ∃ r, C.NeckDiscs Z y τ r)
+    (hinl : ∀ e, y' (.inl e) = y (.inl ((serreGraphRestrictHom C.data S).mapE e)))
+    (hinr : ∀ l, ∃ q, C.restrictIncl S (m.point l) = C.marking.specialPoint q ∧
+      y' (.inr l) = y q) :
+    ∃ r, (C.restrict S hS hne m).NeckDiscs (Z ∘ (serreGraphRestrictHom C.data S).mapE) y'
+      (τ ∘ Subtype.val) r :=
+  h.elim fun _ hr ↦ ⟨_, hr.restrict hinl hinr⟩
 
 /-- **Dependent vectors of the restriction.** If two special points of one component of `C` with
 dependent vectors `y` are equal, and `y'` is as in `TreeCurve.NeckDiscs.restrict`, then two

@@ -389,11 +389,8 @@ pullback along `ψ` of `regZeroSetOrientationEquivariantStructure` of `𝒜` at 
 `π`, to that of `𝒜'` at `I'`. -/
 theorem isHom_regZeroSetTwistedOrientationPullbackIsoOfIso_hom
     (π : ((α : I') → Γ' α) →* ((α : I) → Γ α))
-    (hψact : ∀ g z, ofHom ψ
-      (restrictAction (Y := TopCat.of (𝒜'.regLocus I')) (𝒜'.regLocusAct I') (𝒜'.regZeroSet I')
-        (𝒜'.mapsTo_regLocusAct_regZeroSet I') g z) =
-      ((restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I)).comp π) g (ofHom ψ z))
+    (hψact : ∀ g z, ofHom ψ (𝒜'.regZeroSetAct I' g z) =
+      ((𝒜.regZeroSetAct I).comp π) g (ofHom ψ z))
     (L : ((Representation.externalPi fun α : I' ↦ ρ' α).orientation.baseChange k).Equiv
       (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp π))
     {Ψ : (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ)).obj (𝒜.regZeroSetOrientationSheaf k I) ≅

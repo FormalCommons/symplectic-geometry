@@ -173,12 +173,8 @@ theorem ofHom_subtypeVal_comp_setCongr_regLocus_relabel (I : Finset A') :
 `Z_I` with that of its image `MulEquiv.piFinsetMap Γ f I g ∈ ∏_(β ∈ f I) Γ_β` on `Z_(f I)`. -/
 theorem regZeroSetRelabelHomeomorph_restrictAction (I : Finset A') (g : (α : I) → Γ (f α))
     (x : TopCat.of ((𝒜.relabel f hf).regZeroSet I)) :
-    𝒜.regZeroSetRelabelHomeomorph f hf I
-        (restrictAction (Y := TopCat.of ((𝒜.relabel f hf).regLocus I))
-          ((𝒜.relabel f hf).regLocusAct I) ((𝒜.relabel f hf).regZeroSet I)
-          ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I) g x) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus (I.map f))) (𝒜.regLocusAct (I.map f))
-        (𝒜.regZeroSet (I.map f)) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))
+    𝒜.regZeroSetRelabelHomeomorph f hf I ((𝒜.relabel f hf).regZeroSetAct I g x) =
+      𝒜.regZeroSetAct (I.map f)
         (MulEquiv.piFinsetMap Γ f I g) (𝒜.regZeroSetRelabelHomeomorph f hf I x) :=
   restrictAction_comp_apply_of_comm (π := (MulEquiv.piFinsetMap Γ f I).toMonoidHom)
     (𝒜.setCongr_regLocus_relabel_regLocusAct f hf I) _ _

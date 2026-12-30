@@ -23,8 +23,10 @@ component, up to the choice of index types.
 
 The flag points of the restriction are the flag points of `d` of the flag pairs with both
 components in `S` (`TauCeti.NodalGluing.mem_flagPointSet_restrict_iff`), and two points on
-components of `S` are glued by the restriction exactly when they are glued by `d`. The Serre
-graph of the restriction is the subgraph of `serreGraph d` induced on `S`
+components of `S` are glued by the restriction exactly when they are glued by `d`, so the glued
+curve of the restriction maps injectively and continuously into that of `d`
+(`TauCeti.NodalGluing.FlagPairData.restrictGluedIncl`). The Serre graph of the restriction is
+the subgraph of `serreGraph d` induced on `S`
 (`TauCeti.NodalGluing.serreGraphRestrictIso`). So when the Serre graph of `d` is a tree and `S`
 is convex and nonempty, the Serre graph of the restriction is a tree, and when `S` is convex the
 paths of the restriction between components of `S` cross the same branches as those of `d`,
@@ -41,6 +43,8 @@ place of the complement of one component.
 ## Main definitions
 
 * `TauCeti.NodalGluing.FlagPairData.restrict`: the flag-pair data on a set of components.
+* `TauCeti.NodalGluing.FlagPairData.restrictGluedIncl`: the glued curve of the restriction in that
+  of `d`.
 * `TauCeti.NodalGluing.serreGraphRestrictIso`: the Serre graph of the restriction is the
   subgraph of the Serre graph induced on the set.
 * `TauCeti.NodalGluing.serreGraphRestrictHom`: the Serre graph of the restriction maps into that
@@ -192,6 +196,38 @@ theorem gluedRel_restrict_iff (x y : Σ i : S, X i) :
         (Sigma.map Subtype.val (fun _ ↦ id) y) := by
   rw [gluedRel_def, gluedRel_def, flagRel_restrict_iff,
     Sigma.map_val_injective.eq_iff]
+
+/-! ### The glued curve of the restriction -/
+
+variable (d S) in
+/-- **The glued curve of the restriction in that of `d`.** The map from the glued curve of
+`d.restrict S` to that of `d` that sends the class of a point of a component of `S` to the class
+of the same point in `d`. It is injective (`FlagPairData.injective_restrictGluedIncl`). -/
+def FlagPairData.restrictGluedIncl : GluedCurve (d.restrict S) → GluedCurve d :=
+  Quotient.map (Sigma.map Subtype.val fun _ ↦ id) fun x y hxy ↦
+    (gluedRelSetoid_r _ _ _).2 ((gluedRel_restrict_iff x y).1 ((gluedRelSetoid_r _ _ _).1 hxy))
+
+/-- The map of glued curves of the restriction sends the class of a point to the class of the
+same point in `d`. -/
+@[simp]
+theorem FlagPairData.restrictGluedIncl_mk (x : Σ i : S, X i) :
+    d.restrictGluedIncl S (Quotient.mk _ x) =
+      Quotient.mk (gluedRelSetoid d) (Sigma.map Subtype.val (fun _ ↦ id) x) :=
+  (rfl)
+
+variable (d S) in
+/-- The map of glued curves of the restriction is injective: two points of components of `S` that
+are glued by `d` are glued by the restriction. -/
+theorem FlagPairData.injective_restrictGluedIncl : Function.Injective (d.restrictGluedIncl S) := by
+  rintro ⟨x⟩ ⟨y⟩ hxy
+  exact Quotient.sound ((gluedRelSetoid_r _ _ _).2
+    ((gluedRel_restrict_iff x y).2 ((gluedRelSetoid_r _ _ _).1 (Quotient.exact hxy))))
+
+variable (d S) in
+/-- The map of glued curves of the restriction is continuous. -/
+theorem FlagPairData.continuous_restrictGluedIncl [∀ i, TopologicalSpace (X i)] :
+    Continuous (d.restrictGluedIncl S) :=
+  continuous_quot_lift _ (continuous_quot_mk.comp (continuous_sigma_map.2 fun _ ↦ continuous_id))
 
 /-! ### The Serre graph of the restriction -/
 
