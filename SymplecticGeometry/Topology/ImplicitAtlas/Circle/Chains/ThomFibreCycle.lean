@@ -249,17 +249,6 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
       (thomComparisonInr K P).f (-1) x := by
     rw [← ModuleCat.comp_apply, ← comp_f, inr_thomComparison_app]
   -- The cap map through the Thom pair.
-  have hT : eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap K P =
-      TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of K K) ≫
-        (thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap
-          (Y := (base.obj P).fst) (thomPairProj (ULift.{u} ℂ) (lineBundle P)) (ModuleCat.of K K) _
-          (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
-            (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ (thomCocycle K P))
-          (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle K P)) ≫
-        extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of K K)) _ ≫
-        extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ := by
-    rw [thomCapMap_eq_pushforwardCapChainMap_thomPair, eqToHom_trans_assoc, eqToHom_refl,
-      Category.id_comp]
   -- The augmentation of the image of a relative `2`-chain `z` of the Thom pair is `τ z`.
   have key (z) := (baseChainsAugmentation_extendXIso_inv_extendMap_f (R := K) (P := P) 2 (by simp)
     rfl _).trans (ConcreteCategory.congr_hom
@@ -269,7 +258,8 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
           (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ (thomCocycle K P))
         (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle K P)) 2 (by simp)) z)
   rw [fibreCycle_apply, map_add, map_add, hl, hr, thomComparisonHomotopy_extend_hom_neg_orbitChain,
-    thomComparisonInr_f_fibrePointChain, hT, thomFibreCycle_apply, map_add, map_add]
+    thomComparisonInr_f_fibrePointChain, eqToHom_comp_thomCapMap, thomFibreCycle_apply, map_add,
+    map_add]
   exact congrArg₂ (· + ·) (key _) (key _)
 
 end Augmentation
