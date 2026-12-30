@@ -431,21 +431,28 @@ theorem sliceIndices_of_mem_range {v : D.V} (hv : v ∈ range D.cylinders) :
   simp only [sliceIndices, hv, ↓reduceIte]
 
 variable {D} in
-theorem card_sliceIndices_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders) :
-    (D.sliceIndices v).card = min 3 (D.marking.componentIndices v).card := by
+/-- On a sphere component `v`, `sliceIndices v` contains the special point at `∞` of `v`, lies
+among the special points of `v` and has `min 3 k` elements, where `k` is their number. -/
+theorem sliceIndices_spec_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders) :
+    (D.marking.componentIndices v).filter (· ∈ D.infinityIndices) ⊆ D.sliceIndices v ∧
+      D.sliceIndices v ⊆ D.marking.componentIndices v ∧
+      (D.sliceIndices v).card = min 3 (D.marking.componentIndices v).card := by
   classical
   simp only [sliceIndices, hv, ↓reduceIte]
   exact (Finset.exists_subsuperset_card_eq (Finset.filter_subset _ _)
-    (D.card_filter_infinityIndices_le_min v) (min_le_right 3 _)).choose_spec.2.2
+    (D.card_filter_infinityIndices_le_min v) (min_le_right 3 _)).choose_spec
+
+variable {D} in
+theorem card_sliceIndices_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders) :
+    (D.sliceIndices v).card = min 3 (D.marking.componentIndices v).card :=
+  (sliceIndices_spec_of_notMem_range hv).2.2
 
 theorem sliceIndices_subset (v : D.V) : D.sliceIndices v ⊆ D.marking.componentIndices v := by
   classical
   by_cases hv : v ∈ range D.cylinders
   · rw [sliceIndices_of_mem_range hv]
     exact Finset.filter_subset _ _
-  · simp only [sliceIndices, hv, ↓reduceIte]
-    exact (Finset.exists_subsuperset_card_eq (Finset.filter_subset _ _)
-      (D.card_filter_infinityIndices_le_min v) (min_le_right 3 _)).choose_spec.2.1
+  · exact (sliceIndices_spec_of_notMem_range hv).2.1
 
 theorem filter_cylinderEndIndices_subset_sliceIndices (v : D.V) :
     (D.marking.componentIndices v).filter (· ∈ D.cylinderEndIndices) ⊆ D.sliceIndices v := by
@@ -466,9 +473,7 @@ theorem filter_infinityIndices_subset_sliceIndices (v : D.V) :
     rw [sliceIndices_of_mem_range hv, Finset.mem_filter, Marking.mem_componentIndices_iff,
       mem_cylinderEndIndices_iff]
     exact ⟨hp.1, hp.1 ▸ hv, .inr hp.2⟩
-  · simp only [sliceIndices, hv, ↓reduceIte]
-    exact (Finset.exists_subsuperset_card_eq (Finset.filter_subset _ _)
-      (D.card_filter_infinityIndices_le_min v) (min_le_right 3 _)).choose_spec.1
+  · exact (sliceIndices_spec_of_notMem_range hv).1
 
 /-- **The slice of the parameters along the stratum**: the parameters `s` along the stratum that
 vanish at the special points of `sliceIndices`, so that on each component these points stay in

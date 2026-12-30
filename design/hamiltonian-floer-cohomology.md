@@ -2441,8 +2441,9 @@ the gluing parameters and of the positions of the marks.
 
 The glued domain `GluingParam.glueDomain` and the curve of the regluing
 clause at `Floer.ThickenedTrajectory.reglueParam x α g` are glued at the
-same parameters (`GluingParam.glueParam_deformDomain`) and in the same
-coordinates at every node. The glued domain smooths a node in the
+same parameters (`GluingParam.glueParam_deformDomain`), and for
+positions `y` near `0` also in the same coordinates at every node. The
+glued domain smooths a node in the
 coordinate `TreeCurve.centeredCoord` of the moved domain, centred at the
 moved flag point; the regluing smooths it in the centred coordinate of
 `x.domain`, rescaled by `ε` and translated by `σ`. At a finite flag point
@@ -2461,9 +2462,15 @@ sphere moved to a finite `a'`, the two coordinates would be `u = z - a'`
 and `(1/z - 1/a') / ε = -u / (ε a' (a' + u))`, whose derivative at `0` is
 `-1 / (ε a'²)` and not `1 / ε`, so the curves would differ to first order
 in the plumbing parameter, and as `a'` tends to `∞` with `y → 0` the
-glued domain would not be continuous in `y` at `y = 0`. So
-`Gluing/ChartPoint.lean` reads `φ α` off the regluing clause at
-`reglueParam` at every node.
+glued domain would not be continuous in `y` at `y = 0`. The converse
+needs `y` small: `TreeCurve.stratumChart` may send the point `∞` of a
+sphere component to a finite `w₀`, and `TreeCurve.stratumPoint` moves a
+free flag point affinely in that chart, so a large position can carry a
+finite flag point to `∞`, where the two coordinates differ again. Since
+`w₀` lies at positive distance from the chart coordinates of the special
+points, this cannot happen for `y` in a neighbourhood of `0` in the
+slice. So on that neighbourhood `Gluing/ChartPoint.lean` reads `φ α` off
+the regluing clause at `reglueParam` at every node.
 
 **The preglued map** (`Gluing/Pregluing.lean`).
 `Floer.ThickenedTrajectory.pregluedMap x g`, on the punctured glued
