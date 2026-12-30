@@ -4411,7 +4411,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
 
 - **Files:** under `Geometry/Symplectic/StableMap/`: `Basic.lean` (stable
   maps of type $(g,n)$ in a class $\beta$, and transversality to a
-  codimension-two divisor), `Thickening.lean` (the thickening data
+  codimension-two divisor), `Thickening/Basic.lean` (the thickening data
   $A^{\rm GW}$, the thickened moduli spaces with their regular loci, and
   the Gromov topology) and `ImplicitAtlas.lean` (the implicit atlas, its
   dimension and canonical orientation, and the independence of $J$ of the
@@ -4936,7 +4936,7 @@ written, and its Mathlib.
 | *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`) | *Floer trajectories* (`GromovTopology.lean`). |
 | *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`) | *Floer trajectories* (`Hausdorff.lean`). |
 | *Compactness of the space of Floer trajectories* (`P9E7N`, `C2S2Q@1`) | *Floer trajectories* (`Compactness.lean`). Existing inputs: Tau Ceti's `Geometry/Symplectic/Floer/Compactness/` and `Floer/Breaking/`. |
-| *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`) | *Gromov–Witten atlas* (`Basic.lean`, `Thickening.lean`). |
+| *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`) | *Gromov–Witten atlas* (`Basic.lean`, `Thickening/Basic.lean`). |
 | *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`) | *Gromov–Witten atlas* (`ImplicitAtlas.lean`). |
 | *Hamiltonian Floer cohomology for closed symplectic manifolds* (`PW3VE`, `6XYWZ@1`) | Released again at `6XYWZ@2`: see *Items of #23446*. |
 | *The circle action for small Hamiltonian functions* (`WYMZB`, `EZVVT@2`) | Released again at `EZVVT@3`: see *Items of #23446*. |
