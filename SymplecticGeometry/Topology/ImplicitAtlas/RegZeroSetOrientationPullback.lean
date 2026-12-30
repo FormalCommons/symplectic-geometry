@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
+import SymplecticGeometry.Topology.Sheaves.Pullback.GermFamily
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
@@ -70,7 +71,10 @@ equivariant:
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationPullbackIsoOfIso`: from any comparison
   `Φ` of the orientation sheaves of the regular loci along `φ`, the comparison of their
   restrictions to the regular zero sets along `ψ`; it is equivariant along `π` when `Φ` is
-  (`isHom_regZeroSetOrientationPullbackIsoOfIso_hom`);
+  (`isHom_regZeroSetOrientationPullbackIsoOfIso_hom`), and for families `φ t`, `ψ t`, `Φ t`
+  over a topological space of parameters, its germs are locally constant in `t` when those of
+  `Φ t` are (`eventually_germ_regZeroSetOrientationPullbackIsoOfIso_eq`, from
+  `TopCat.Sheaf.eventually_germ_pullbackCompIsoOfComm_inv_app_comp_pullback_map_eq`);
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetTwistedOrientationPullbackIsoOfIso`: from any
   comparison `Ψ` of those restrictions and any isomorphism `L` of the twisting lines that
   intertwines the actions along `π`, the comparison of the twisted sheaves; it is equivariant along
@@ -216,6 +220,66 @@ theorem isHom_regZeroSetOrientationPullbackIsoOfIso_hom
     (𝒜.regLocusOrientationSheafEquivariantStructure k I) (𝒜'.mapsTo_regLocusAct_regZeroSet I')
     (𝒜.mapsTo_regLocusAct_regZeroSet I) hψ).comp
     (hΦ.restrict (𝒜'.regZeroSet I') (𝒜'.mapsTo_regLocusAct_regZeroSet I'))
+
+/-- **Locally constant germs of a family of comparisons of the regular loci survive the
+restriction to the regular zero sets.** For `t` in a topological space `P`, let
+`φ t : X'_(I')^reg → X_I^reg` be maps of the regular loci, `ψ t : Z'_(I') → Z_I` maps of the
+regular zero sets over them (`hψ t`), and `Φ t : (φ t)^* o_(X_I^reg) ≅ o_(X'_(I')^reg)`
+isomorphisms whose germs are locally constant in `t`: for a section `r` over an open `V` of
+`X_I^reg` and a point `x` with `φ t₀ x ∈ V`, for `t` near `t₀` we have `φ t x ∈ V`, and the germ
+at `x` of the image of `r` under the unit of `φ t` and `Φ t` is the one at `t₀`. Then the same
+holds for the comparisons `regZeroSetOrientationPullbackIsoOfIso` of the restrictions to the
+regular zero sets, for a section `s` of `regZeroSetOrientationSheaf` of `𝒜` over an open `W`
+of `Z_I` and a point `z` of `Z'_(I')` with `ψ t₀ z ∈ W`. This is
+`TopCat.Sheaf.eventually_germ_pullbackCompIsoOfComm_inv_app_comp_pullback_map_eq` for the
+inclusions of the regular zero sets. -/
+theorem eventually_germ_regZeroSetOrientationPullbackIsoOfIso_eq {P : Type*}
+    [TopologicalSpace P] {φ : P → C(𝒜'.regLocus I', 𝒜.regLocus I)}
+    {ψ : P → C(𝒜'.regZeroSet I', 𝒜.regZeroSet I)}
+    (hψ : ∀ t, ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet I')) ≫ ofHom (φ t) =
+      ofHom (ψ t) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (Φ : ∀ t, letI := 𝒜'.regLocusChartedSpace I'
+      letI := 𝒜.regLocusChartedSpace I
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (φ t))).obj
+          (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) ≅
+        orientationSheaf k (𝒜'.regLocus I')
+          (modelWithCornersHalfSpaceOrSelf (𝒜'.regLocusDim I')))
+    (hΦ : letI := 𝒜'.regLocusChartedSpace I'
+      letI := 𝒜.regLocusChartedSpace I
+      ∀ (V : TopologicalSpace.Opens (𝒜.regLocus I)) (x : 𝒜'.regLocus I') (t₀ : P)
+        (hx : φ t₀ x ∈ V) (r : ToType ((orientationSheaf k (𝒜.regLocus I)
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).obj.obj (Opposite.op V))),
+        ∀ᶠ t in nhds t₀, ∃ hxt : φ t x ∈ V,
+          (orientationSheaf k (𝒜'.regLocus I')
+              (modelWithCornersHalfSpaceOrSelf (𝒜'.regLocusDim I'))).presheaf.germ _ x
+              (TopologicalSpace.Opens.mem_map.2 hxt)
+              ((Φ t).hom.hom.app _ ((Sheaf.pullbackPushforwardUnit (ofHom (φ t)) (orientationSheaf k
+                (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).app
+                (Opposite.op V) r)) =
+            (orientationSheaf k (𝒜'.regLocus I')
+              (modelWithCornersHalfSpaceOrSelf (𝒜'.regLocusDim I'))).presheaf.germ _ x
+              (TopologicalSpace.Opens.mem_map.2 hx)
+              ((Φ t₀).hom.hom.app _ ((Sheaf.pullbackPushforwardUnit (ofHom (φ t₀))
+                (orientationSheaf k (𝒜.regLocus I)
+                  (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).app
+                (Opposite.op V) r)))
+    (W : TopologicalSpace.Opens (𝒜.regZeroSet I)) (z : 𝒜'.regZeroSet I') (t₀ : P)
+    (hz : ψ t₀ z ∈ W) (s : ToType ((𝒜.regZeroSetOrientationSheaf k I).obj.obj (Opposite.op W))) :
+    ∀ᶠ t in nhds t₀, ∃ hzt : ψ t z ∈ W,
+      (𝒜'.regZeroSetOrientationSheaf k I').presheaf.germ _ z
+          (TopologicalSpace.Opens.mem_map.2 hzt)
+          ((𝒜'.regZeroSetOrientationPullbackIsoOfIso 𝒜 k (hψ t) (Φ t)).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom (ψ t)) (𝒜.regZeroSetOrientationSheaf k I)).app
+              (Opposite.op W) s)) =
+        (𝒜'.regZeroSetOrientationSheaf k I').presheaf.germ _ z
+          (TopologicalSpace.Opens.mem_map.2 hz)
+          ((𝒜'.regZeroSetOrientationPullbackIsoOfIso 𝒜 k (hψ t₀) (Φ t₀)).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom (ψ t₀)) (𝒜.regZeroSetOrientationSheaf k I)).app
+              (Opposite.op W) s)) := by
+  simp only [regZeroSetOrientationPullbackIsoOfIso_def, Iso.trans_hom, Iso.app_hom, Iso.symm_hom,
+    Functor.mapIso_hom]
+  exact Sheaf.eventually_germ_pullbackCompIsoOfComm_inv_app_comp_pullback_map_eq
+    Topology.IsInducing.subtypeVal hψ (fun t ↦ (Φ t).hom) hΦ W z t₀ hz s
 
 /-- **The twisted orientation sheaves of the regular zero sets from a comparison of the
 untwisted ones.** For a map `ψ : Z'_(I') → Z_I` of the regular zero sets, an isomorphism

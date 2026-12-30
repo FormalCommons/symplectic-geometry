@@ -94,38 +94,23 @@ variable (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
 at a nondegenerate critical point `c`, and `ρ > 0` a radius such that a point `w` of the closed
 ball of radius `ρ` is read from the stable set `W^s(c)` exactly when `w ∈ range B.P`. This is the
 linear equivalence from `unstableTangent g hf c` onto `B.unstable` through the normal space of
-`W^s(c)` at `c` (`unstableTangentEquivQuotientStable`), its reading as `E ⧸ range B.P` in `B.q`
-restricted to the open ball of radius `ρ` (`TauCeti.IsSliceChart.mfderivQuotientEquiv`), and
+`W^s(c)` at `c`, read as `E ⧸ range B.P` in `B.q` restricted to the open ball of radius `ρ`
+(`unstableTangentEquivQuotientRange`), followed by
 `NegGradientBoxChart.quotientRangeEquivUnstable`. It sends `v` to the `B.unstable` component of
 `B.addLEquiv.symm (d(B.q)_c v)` (`NegGradientBoxChart.unstableTangentEquivUnstable_apply`). -/
 noncomputable def unstableTangentEquivUnstable {ρ : ℝ} (hρ : 0 < ρ)
     (hS : ∀ w ∈ closedBall (0 : E) ρ,
       (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range B.P)) :
     unstableTangent g hf c ≃ₗ[ℝ] B.unstable :=
-  ((unstableTangentEquivQuotientStable g hf hc).trans
-    ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
-      ).mfderivQuotientEquiv one_ne_zero
-      (restr_mem_maximalAtlas _ B.mem_maximalAtlas_one (B.q.isOpen_inter_preimage isOpen_ball))
-      (Submodule.isClosed_of_finiteDimensional _)
-      ((B.q.mem_restr_inter_preimage_source isOpen_ball).2
-        ⟨B.mem_source, by rw [B.apply_self]; exact mem_ball_self hρ⟩)
-      (self_mem_stableSet_negGradientFlow g hf hc.mem_criticalPoints))).trans
-    B.quotientRangeEquivUnstable
+  (unstableTangentEquivQuotientRange hc B.mem_maximalAtlas_one hρ hS B.mem_source
+    B.apply_self).trans B.quotientRangeEquivUnstable
 
 theorem unstableTangentEquivUnstable_def {ρ : ℝ} (hρ : 0 < ρ)
     (hS : ∀ w ∈ closedBall (0 : E) ρ,
       (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range B.P)) :
     B.unstableTangentEquivUnstable hc hρ hS =
-      ((unstableTangentEquivQuotientStable g hf hc).trans
-        ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
-          ).mfderivQuotientEquiv one_ne_zero
-          (restr_mem_maximalAtlas _ B.mem_maximalAtlas_one
-            (B.q.isOpen_inter_preimage isOpen_ball))
-          (Submodule.isClosed_of_finiteDimensional _)
-          ((B.q.mem_restr_inter_preimage_source isOpen_ball).2
-            ⟨B.mem_source, by rw [B.apply_self]; exact mem_ball_self hρ⟩)
-          (self_mem_stableSet_negGradientFlow g hf hc.mem_criticalPoints))).trans
-        B.quotientRangeEquivUnstable :=
+      (unstableTangentEquivQuotientRange hc B.mem_maximalAtlas_one hρ hS B.mem_source
+        B.apply_self).trans B.quotientRangeEquivUnstable :=
   (rfl)
 
 /-- `NegGradientBoxChart.unstableTangentEquivUnstable` sends a vector `v` of the unstable tangent
@@ -138,22 +123,11 @@ theorem unstableTangentEquivUnstable_apply {ρ : ℝ} (hρ : 0 < ρ)
     (v : unstableTangent g hf c) :
     B.unstableTangentEquivUnstable hc hρ hS v =
       (B.addLEquiv.symm (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q c (v : TangentSpace 𝓘(ℝ, E) c))).2 := by
-  have h₂ := (isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
-    ).mfderivQuotientEquiv_mk one_ne_zero
-    (restr_mem_maximalAtlas _ B.mem_maximalAtlas_one (B.q.isOpen_inter_preimage isOpen_ball))
-    (Submodule.isClosed_of_finiteDimensional _)
-    ((B.q.mem_restr_inter_preimage_source isOpen_ball).2
-      ⟨B.mem_source, by rw [B.apply_self]; exact mem_ball_self hρ⟩)
-    (self_mem_stableSet_negGradientFlow g hf hc.mem_criticalPoints) (v : TangentSpace 𝓘(ℝ, E) c)
-  rw [unstableTangentEquivUnstable_def]
-  -- The definition composes a quotient of the tangent space at `c` with one of `E`, the same type
-  -- by definition; `rw` cannot see through this, so the steps are joined with `Eq.trans`.
-  calc _ = B.quotientRangeEquivUnstable (Submodule.Quotient.mk
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (B.q.restr (B.q.source ∩ B.q ⁻¹' ball 0 ρ)) c
-          (v : TangentSpace 𝓘(ℝ, E) c))) :=
-        congrArg B.quotientRangeEquivUnstable
-          ((congrArg _ (unstableTangentEquivQuotientStable_apply g hf hc v)).trans h₂)
-    _ = _ := (B.quotientRangeEquivUnstable_mk _).trans (by rw [OpenPartialHomeomorph.restr_apply])
+  rw [unstableTangentEquivUnstable_def, LinearEquiv.trans_apply,
+    unstableTangentEquivQuotientRange_apply]
+  -- The value of the differential lies in the tangent space at `B.q c`, the same type as `E` by
+  -- definition; `rw [quotientRangeEquivUnstable_mk]` cannot see through this, `exact` can.
+  exact B.quotientRangeEquivUnstable_mk _
 
 /-- **A box chart reads the stable coorientation carried to the local stable disc as the given
 orientation.** Let `B` be a box chart at a nondegenerate critical point `c`, `or` an orientation of
@@ -234,10 +208,7 @@ theorem exists_continuousLinearEquiv_eq_and_orientation_map_eq
     simp only [T, Orientation.map_trans]
     rw [hoC, stableCoorientation_negGradientFlow g hf hc or hy₀ s₁,
       map_stableCoorientation_eq_of_forall_norm_lt hc or B.mem_maximalAtlas_one hS B.mem_source
-        B.apply_self hx₁ hs₁, unstableTangentEquivUnstable_def]
-    -- The two maps of quotients have the tangent space at `c` and `E` as domains, the same type by
-    -- definition; `rw [Orientation.map_trans]` cannot see through this, `congrArg` can.
-    exact (congrArg _ (Orientation.map_trans _ _ or).symm).trans (Orientation.map_trans _ _ or).symm
+        B.apply_self hx₁ hs₁, unstableTangentEquivUnstable_def, Orientation.map_trans]
 
 
 /-- **Near a point of the stable set, the bounded flow into a box chart carries complements of the

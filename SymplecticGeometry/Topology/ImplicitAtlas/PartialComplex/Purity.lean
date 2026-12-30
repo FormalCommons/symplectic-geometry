@@ -40,7 +40,7 @@ cochain degree `0`. It is checked on the slice `t = 1_I`, through the quasi-isom
 
 * **The support at a point is finite.** The fibre of the footprint map `Z_J → X` over `p` is
   finite, being a single orbit of the finite group `Γ_J`
-  (`TauCeti.ImplicitAtlasWithBoundary.finite_setOf_regZeroSetFootprint_eq`, in
+  (`TauCeti.ImplicitAtlas.Core.finite_setOf_regZeroSetFootprint_eq`, in
   `SymplecticGeometry/Topology/ImplicitAtlas/OrientationSheaf.lean`), so the support
   `{0} × L_{p}` of the slice complexes at `p` is finite
   (`TauCeti.ImplicitAtlasWithBoundary.finite_deformationSliceSupportHom_singleton`).
@@ -100,7 +100,7 @@ theorem finite_deformationSliceSupportHom_singleton {I J B : Finset A} (hIJ : I 
     (hJB : J ⊆ B) (p : X) : (𝒜.deformationSliceSupportHom hIJ hJB {p}).Finite := by
   rw [deformationSliceSupportHom_apply, preimage_deformationSlice_deformationSupport]
   refine (finite_singleton _).prod (Finite.image _ ?_)
-  refine ((finite_setOf_regZeroSetFootprint_eq 𝒜 J p).preimage
+  refine ((𝒜.finite_setOf_regZeroSetFootprint_eq J p).preimage
     Subtype.val_injective.injOn).subset fun z hz ↦ ?_
   simpa using hz
 
