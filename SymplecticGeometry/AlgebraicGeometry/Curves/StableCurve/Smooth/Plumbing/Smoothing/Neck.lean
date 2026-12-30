@@ -44,7 +44,10 @@ its source; and on one component the closed discs of two different nodes are dis
 condition `‖τ f‖ < r f ^ 2` makes the branch matrix of `e` send the vectors outside the core at the
 reverse of `e`, the closed disc of radius `‖τ f‖ / r f`, into the open disc of radius `r f` at
 `e`, and those outside that open disc into the core at `e`
-(`TreeCurve.NeckDiscs.norm_lt_branchMatrix_mulVec`).
+(`TreeCurve.NeckDiscs.norm_lt_branchMatrix_mulVec`). Conversely, for `τ f ≠ 0`, a vector
+whose image lies in the core at `e` lies outside the open disc at the reverse of `e`
+(`TreeCurve.NeckDiscs.le_norm_of_branchMatrix_mulVec`), and a vector outside the open disc whose
+first coordinate is nonzero lies outside the core (`TreeCurve.NeckDiscs.norm_mul_lt_of_le`).
 
 Along the path in the tree from the source of a branch `e` to a component `u`, with `e` its first
 branch, the transition matrix of the branch matrices then sends each vector of `u` outside the core
@@ -180,6 +183,14 @@ theorem norm_mul_lt_of_lt (h : C.NeckDiscs Z y τ r) (f : C.Flag) {a b : ℂ}
   have hr := h.pos f
   nlinarith [h.norm_lt_sq f, norm_nonneg b, mul_lt_mul_of_pos_left hab hr]
 
+/-- A nonzero point outside the open disc of radius `r f` lies outside the core of radius
+`‖τ f‖ / r f`: `r f * ‖b‖ ≤ ‖a‖` and `a ≠ 0` give `‖τ f‖ * ‖b‖ < r f * ‖a‖`. -/
+theorem norm_mul_lt_of_le (h : C.NeckDiscs Z y τ r) (f : C.Flag) {a b : ℂ}
+    (hab : r f * ‖b‖ ≤ ‖a‖) (ha : a ≠ 0) : ‖τ f‖ * ‖b‖ < r f * ‖a‖ := by
+  have hr := h.pos f
+  have ha' := norm_pos_iff.2 ha
+  nlinarith [h.norm_lt_sq f, mul_le_mul_of_nonneg_left hab (norm_nonneg (τ f)), norm_nonneg b]
+
 /-- **The neck of one node.** If the coordinates `![a', b']` at the reverse `e'` of a branch `e`
 of a vector `v` lie outside the core, `‖τ f‖ * ‖b'‖ < r f * ‖a'‖`, then the coordinates
 `![a, b]` at `e` of its image under the branch matrix lie in the open disc, `‖a‖ < r f * ‖b‖`.
@@ -200,6 +211,22 @@ theorem norm_lt_branchMatrix_mulVec (h : C.NeckDiscs Z y τ r) (e : (serreGraph 
   simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one, norm_mul]
   refine ⟨by nlinarith [mul_lt_mul_of_pos_left hv hd], fun hab ↦ ?_⟩
   nlinarith [mul_le_mul_of_nonneg_left hab (mul_nonneg hd.le (norm_nonneg (τ e.1)))]
+
+/-- **The neck of one node, backwards.** For `τ e.1 ≠ 0`, if the coordinates `![a, b]` at `e`
+of the image of a vector `v` under the branch matrix lie in the core,
+`r e.1 * ‖a‖ ≤ ‖τ e.1‖ * ‖b‖`, then the coordinates `![a', b']` of `v` at the reverse of `e` lie
+outside the open disc, `r e.1 * ‖b'‖ ≤ ‖a'‖`. -/
+theorem le_norm_of_branchMatrix_mulVec (h : C.NeckDiscs Z y τ r) {e : (serreGraph C.data).E}
+    (he : τ e.1 ≠ 0) {v : Fin 2 → ℂ}
+    (hv : r e.1 * ‖((Z e).adjugate *ᵥ (C.branchMatrix Z τ e *ᵥ v)) 0‖ ≤
+      ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ (C.branchMatrix Z τ e *ᵥ v)) 1‖) :
+    r e.1 * ‖((Z ((serreGraph C.data).rev e)).adjugate *ᵥ v) 1‖ ≤
+      ‖((Z ((serreGraph C.data).rev e)).adjugate *ᵥ v) 0‖ := by
+  have hk := mul_pos (norm_pos_iff.2 (h.det_ne_zero e)) (norm_pos_iff.2 he)
+  rw [C.adjugate_mulVec_branchMatrix_mulVec] at hv
+  simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+    norm_mul] at hv
+  exact le_of_mul_le_mul_left (by linarith [hv]) hk
 
 /-- **The necks along a path.** Let `e` be the first branch of the path in the tree from the
 source of `e` to `u`, and let `P` be a vector on `u` whose coordinates at the reverse of the last

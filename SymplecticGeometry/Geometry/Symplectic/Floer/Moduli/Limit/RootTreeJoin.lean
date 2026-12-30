@@ -43,8 +43,7 @@ the limit at `(s₀, t₁)` (McDuff–Salamon, proof of Theorem 5.3.1). So every
 tree is a level of the tree of one component, with its sphere, or a constant level of a tree of
 rescaled differences of the lifts `y a`
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel`, `BubbleTreeLevelSources.lean`),
-read off the embedding of the tree of rescaled differences
-(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsMap.isConstRescaledLevel`).
+as the join states.
 
 The components without a tree, all of whose spheres are constant, are left out, of the tree of
 rescaled differences too; the theorem asks that at least one component has a tree.
@@ -177,20 +176,14 @@ theorem exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
       (fun a ↦ hj a k) fun a ↦ hy a k
   -- A single tree is pinned at `(s₀, t₁)`; several trees replace the leaves of the tree of
   -- rescaled differences of their points, whose other levels are constant levels.
-  obtain ⟨φ, hφ, R, U, ιS, hR, hsame, hlev, hfull, halt⟩ :=
+  obtain ⟨φ, hφ, R, U, ιS, hR, hsame, hlev, hfull, -, hcov⟩ :=
     BubbleLevelTree.exists_isStableAttached_isFullSubtreeEmbedding (.of_forall hinj)
       (fun a ↦ hlim a) (s₀, t₁) hVm
   refine ⟨φ, hφ, R, U, ιS, hR, fun X ↦ ?_, hsame.trans hSW, hfull, fun X ↦ ?_⟩
   · -- `Q` passes to the joined tree: each of its spheres is a sphere of a component or constant.
     rcases hlev X with ⟨a, i, h⟩ | h <;> rw [h]
     exacts [(hS a).2.1 i, hQ _]
-  · rcases halt with ⟨-, a, ha⟩ | ⟨-, P', e', c, ε, hP', ιP, hRP⟩
-    · obtain ⟨i, rfl⟩ := ha X
-      exact .inl ⟨a, i, rfl⟩
-    · rcases hRP.exists_eq X with ⟨a, i, rfl⟩ | ⟨p, rfl⟩
-      · exact .inl ⟨a, i, rfl⟩
-      · exact .inr (hRP.toIsConstLevelsMap.isConstRescaledLevel hP' (s := ())
-          (fun a ↦ ⟨a.val, a.property, rfl⟩) p)
+  · exact (hcov X).imp_right (·.mono id fun _ _ ⟨a, h⟩ ↦ ⟨a.val, a.property, h⟩)
 
 end Trajectory
 
