@@ -38,6 +38,16 @@ for all its uses. It composes two results:
   are stable already, and the trees `S k` pass to the new tree by
   `SymplecticGeometry.Floer.BubbleLevelTree.exists_embedding_comp_eq`.
 
+The first result also says where each level of the tree with the children placed comes from: a
+level of `T`, a level of some `S k`, or a constant level of a tree of rescaled differences
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`), either of the points of the children
+that meet at one point of a level of `T`, or of the centre of a neck of `T` and the points of the
+children that fall into it. The contraction is injective and misses at most the root, so this
+account passes to the new tree, as in
+`BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData`
+(`BubbleTreeHang/Contract.lean`); only the root of `T` can be lost, and only when `L.w₀` is
+constant.
+
 Two kinds of children need a word.
 
 * A child whose point on `a ν` tends to `∞`, the node of `a ν` toward its parent, is not placed:
@@ -65,7 +75,10 @@ Two kinds of children need a word.
   children. For the energy, with
   `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy`, this says that the energies of the
   spheres of the new tree add up to the energy of `L.w₀`, the masses of its bubbling points and
-  the energies of the trees of these children.
+  the energies of the trees of these children. Finally, each level of the new tree is a level of
+  the given tree, a level of the tree of one of these children, or a constant level of a tree of
+  rescaled differences of the points of the children on the component, or of these and the centre
+  of a neck, read through `g ν` and the coordinates of the levels of the given tree.
 
 ## References
 
@@ -118,7 +131,20 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
   by an embedding `ι k` that keeps parents, children, the bubbling points of the levels other
   than the root of `S k`, and the spheres;
 * the non-constant spheres of `R` are those of `T` and of the trees `S k` for `k` in `s`,
-  with the same maps (`HasSameSpheres`).
+  with the same maps (`HasSameSpheres`);
+* there are trees `SA z` and `SB z` of `L` at its bubbling points, embedded in `T` by `fA z` and
+  `fB z` (`SphereBubbleTreeLimit.IsTreeAt`), and readings `Rd c ν` of the points of the sphere
+  in the coordinates of each level `c` of `T`, with centres `p c ν`: the affine chart at the
+  root, and the level coordinates of `SA z` and `SB z` on their levels;
+* `φ` is `φ₁ ∘ ψ₁` for strictly increasing `φ₁` and `ψ₁`;
+* the levels of a set `D` of levels of `T` embed into `R` by `ιT` with their spheres `u`, and a
+  level of `T` outside `D` is its root, and `L.w₀` is then constant;
+* there is a family of trees `P k` of rescaled differences along `ψ₁` (`IsRescalingTree`) of
+  points `zP k i`, each of which is the reading `Rd c (φ₁ ν)` of the point `y j (φ₁ ν)` of a
+  child `j` at a level `c` of `T`, or a centre `p c (φ₁ ν)`, and the levels of `P k` other
+  than its leaves go into `R` by `ιP k`, with constant spheres;
+* every level of `R` is `ιT c` for a level `c` of `D`, `ι k j` for a level `j` of some `S k`
+  with `k` in `s`, or `ιP k x` for a level `x` of some `P k` that is not a leaf.
 
 So, by `HasSameSpheres.hasSphereSum`, for every function `f` from maps to an additive commutative
 monoid that vanishes on constant maps, such as the energy, the sum of `f` over the spheres of `R`
