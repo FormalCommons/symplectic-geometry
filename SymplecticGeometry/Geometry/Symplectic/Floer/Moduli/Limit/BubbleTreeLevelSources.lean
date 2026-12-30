@@ -347,15 +347,6 @@ theorem comp_strictMono (h : R.IsConstRescaledLevel U φ Y X) {ψ : ℕ → ℕ}
     (isConstRescaledLevel_def ..).1 h
   exact hι.isConstRescaledLevel (hQ.comp_strictMono hψ) hY x
 
-/-- **Weaker sources.** A constant level of a tree of rescaled differences whose points come from
-the sources `Y` is one whose points come from the sources `Y'`, if every point that `Y s` allows
-is allowed by `Y' (f s)`. -/
-theorem mono (h : R.IsConstRescaledLevel U φ Y X) {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop}
-    (f : σ → σ') (hY : ∀ s z, Y s z → Y' (f s) z) : R.IsConstRescaledLevel U φ Y' X := by
-  obtain ⟨s, _, _, _, _, _, _, _, _, _, _, hQ, hz, hι, x, rfl⟩ :=
-    (isConstRescaledLevel_def ..).1 h
-  exact hι.isConstRescaledLevel hQ (fun i ↦ hY s _ (hz i)) x
-
 /-- **Points of a subsequence.** If the points that the sources `Y s` allow are sequences
 `z' ∘ φ₀`, for points `z'` that the sources `Y' (f s)` allow and an injective `φ₀`, then a
 constant level of a tree of rescaled differences along `φ` with points from `Y` is one along
@@ -369,6 +360,13 @@ theorem of_comp (h : R.IsConstRescaledLevel U φ Y X) {φ₀ : ℕ → ℕ} (hφ
   choose z' hz' hY' using fun i ↦ hY s _ (hz i)
   obtain rfl : zQ = fun i ν ↦ z' i (φ₀ ν) := funext hz'
   exact hι.isConstRescaledLevel (hQ.of_comp hφ₀) hY' x
+
+/-- **Weaker sources.** A constant level of a tree of rescaled differences whose points come from
+the sources `Y` is one whose points come from the sources `Y'`, if every point that `Y s` allows
+is allowed by `Y' (f s)`. -/
+theorem mono (h : R.IsConstRescaledLevel U φ Y X) {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop}
+    (f : σ → σ') (hY : ∀ s z, Y s z → Y' (f s) z) : R.IsConstRescaledLevel U φ Y' X :=
+  h.of_comp injective_id f fun s z hz ↦ ⟨z, rfl, hY s z hz⟩
 
 /-- **Along a map of levels.** A constant level of a tree of rescaled differences in `R₁` goes to
 one in `R` under an embedding of `R₁` into `R` that keeps parents and spheres (`IsLevelMap`). -/

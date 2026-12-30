@@ -74,17 +74,12 @@ the tree of a child are carried into the merged tree by its embedding
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.map_isLevelMap`). The readings
 and centres of the levels of the fixed tree of `d` come from the merge step at `d`, so the
 source of such a level says only that there are some
-(`Trajectory.SphereBubbleTreeLimit.IsLevelReadings`).
+(`Trajectory.SphereBubbleTreeLimit.IsLevelReadings`, `AllChildren.lean`).
 
 The identification is stated through `SymplecticGeometry.Floer.HasSameSpheres`, and the sums
 follow from it by `SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum_sigma_subtype`
 (`SphereSum.lean`). The statement that all the sums over the descendants of a component are `0`
 is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
-
-## Main definitions
-
-* `Trajectory.SphereBubbleTreeLimit.IsLevelReadings`: readings and centres of the levels of a tree
-  of a limit, given by its trees at the bubbling points.
 
 ## Main results
 
@@ -96,8 +91,8 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   which the levels of the fixed tree of each of them go with their spheres, except perhaps a root
   whose limit sphere is constant, unless all the spheres of that fixed tree are constant; or all the
   spheres of those fixed trees are constant, and the latter sums are all `0`.
-* `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero_of_strictMono`: the
-  same, with one subsequence for the whole forest, along which every level of the merged tree of
+* `Trajectory.exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`:
+  the same, with one subsequence for the whole forest, along which every level of the merged tree of
   `a` is the image of a level of the fixed tree of `a` or of a descendant, or a constant level of
   a tree of rescaled differences of the points of the children of `a` or of a descendant.
 * `Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`: the energies of the spheres of the
@@ -116,90 +111,6 @@ open Filter Function OnePoint Set Topology
 open SymplecticGeometry (complexCurveOrientation)
 open Complex (equivRealProdCLM)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure IsAncestor)
-
-namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
-
-open TauCeti NodalGluing BubbleLevelTree
-open scoped Manifold TauCeti.ComplexManifold
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
-  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
-  {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] {σ : JHSimplex ω n}
-  {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop (γx k))}
-  {e : M → F} {δ η : ℝ} {x : ∀ k, Trajectory σ (γx k) (γy k) (β k)}
-  {v : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
-  {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
-
-/-- **Readings and centres of the levels of a tree of a limit.** Let `T`, with spheres `u`, be a
-tree of the limit `L`. Functions `Rd` and `p` on the levels of `T` are readings and centres of
-its levels if there are trees `SA z` and `SB z` of `L` at its bubbling points in the affine chart
-and in the chart at `∞`, embedded in `T` by `fA z` and `fB z` (`SphereBubbleTreeLimit.IsTreeAt`),
-such that `Rd c ν` reads a point of the domain in the affine chart at the root of `T` and in the
-coordinates `SmoothTwoForm.BubbleTreeLevels.levelCoord` of `SA z` and `SB z` at their levels (in
-the affine chart and in the chart at `∞` respectively), and `p c` is the centre `s'` of each
-level `c` of these trees other than their roots, and, at their roots, the point `s + ε • s'`,
-read back in the chart at `∞` for `SB z`.
-
-These are the data of the trees of rescaled differences that
-`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const`
-(`AllChildren.lean`) builds at the levels of `T`. -/
-def IsLevelReadings (L : SphereBubbleTreeLimit e δ η x v g) (T : BubbleLevelTree 0)
-    (u : T.ι → OnePoint ℂ → M) (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ) :
-    Prop :=
-  ∃ (SA : (z : L.affine.bubblingZ) →
-      SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
-        (fun ν y ↦ (x ν).sphereMap (v ν).property (g ν (equivRealProdCLM.symm y)))
-        (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val))
-    (fA : ∀ z, (SA z).ι ↪ T.ι), (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) ∧
-  ∃ (SB : (z : L.atInfty.bubblingZ) →
-      SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
-        (fun ν y ↦ (x ν).sphereMap (v ν).property
-          (g ν (invChart.symm (equivRealProdCLM.symm y))))
-        (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val))
-    (fB : ∀ z, (SB z).ι ↪ T.ι),
-    (∀ z, L.IsTreeAt T u invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹)
-      (SB z) (fB z)) ∧
-    (∀ n y, Rd T.root n y = equivRealProdCLM (affineChart y)) ∧
-    (∀ z i n y, Rd (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
-    (∀ z i n y, Rd (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y))) ∧
-    (∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j) ∧
-    (∀ z ν, p (fA z (SA z).root) ν =
-      (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν) ∧
-    (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
-    (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
-      ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹)
-
-theorem isLevelReadings_def (L : SphereBubbleTreeLimit e δ η x v g) (T : BubbleLevelTree 0)
-    (u : T.ι → OnePoint ℂ → M) (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ) :
-    L.IsLevelReadings T u Rd p ↔
-    ∃ (SA : (z : L.affine.bubblingZ) →
-        SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
-          (fun ν y ↦ (x ν).sphereMap (v ν).property (g ν (equivRealProdCLM.symm y)))
-          (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val))
-      (fA : ∀ z, (SA z).ι ↪ T.ι), (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) ∧
-    ∃ (SB : (z : L.atInfty.bubblingZ) →
-        SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
-          (fun ν y ↦ (x ν).sphereMap (v ν).property
-            (g ν (invChart.symm (equivRealProdCLM.symm y))))
-          (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val))
-      (fB : ∀ z, (SB z).ι ↪ T.ι),
-      (∀ z, L.IsTreeAt T u invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹)
-        (SB z) (fB z)) ∧
-      (∀ n y, Rd T.root n y = equivRealProdCLM (affineChart y)) ∧
-      (∀ z i n y, Rd (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
-      (∀ z i n y, Rd (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y))) ∧
-      (∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j) ∧
-      (∀ z ν, p (fA z (SA z).root) ν =
-        (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν) ∧
-      (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
-      (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
-        ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) :=
-  Iff.rfl
-
-end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -223,20 +134,26 @@ there are, for every component `d`, a tree `T d` of `L d` with spheres `u d`, wi
 bubbling points, and a strictly increasing `φ`, such that, for every component `a`, one of the
 following holds:
 
-* there are a tree `R` with spheres `U` with all the properties of that theorem, and such that
-  every level `X` of `R` is either the image of a level of `T d`, for `d` equal to `a` or a
-  descendant of it, under an embedding `ι` of the levels of a set `D` of levels of `T d` into `R`
-  with their spheres, `U (ι c) = u d c`, a level of `T d` outside `D` being its root and `(L d).w₀`
-  then being constant; or a constant level of a tree of rescaled differences along `φ`
-  (`BubbleLevelTree.IsConstRescaledLevel`), whose points all come from one source `⟨d, s⟩`, for
-  `d` equal to `a` or a descendant of it: for `s = none`, each of them is `0` or the point
-  `invChart ((g ν d).symm y)`, in the coordinates `Complex.equivRealProdCLM`, of a child `b` of `d`,
-  `y` being the point of `f ν b` on `f ν d`; for `s = some c`, a level `c` of `T d`, there are
-  readings `Rd` and centres `q` of the levels of `T d` (`SphereBubbleTreeLimit.IsLevelReadings`)
-  such that each of them is the reading `Rd c ν ((g ν d).symm y)` of such a point `y`, or the
-  centre `q c'` of a child `c'` of `c` in `T d`;
+* there are a tree `R` with spheres `U` with all the properties of that theorem, and, for every
+  component `d`, an embedding `ι d` of the levels of a set `D d` of levels of `T d` into `R`, such
+  that, for `d` equal to `a` or a descendant of it, `ι d` keeps the spheres, `U (ι d c) = u d c`,
+  and either a level of `T d` outside `D d` is its root and `(L d).w₀` is then constant, or every
+  sphere `u d c` is constant; and such that every level `X` of `R` is either `ι d c` for a level
+  `c` of `T d`, for `d` equal to `a` or a descendant of it; or a constant level of a tree of
+  rescaled differences along `φ` (`BubbleLevelTree.IsConstRescaledLevel`), whose points all come
+  from one source `⟨d, s⟩`, for `d` equal to `a` or a descendant of it: for `s = none`, each of
+  them is `0` or the point `invChart ((g ν d).symm y)`, in the coordinates
+  `Complex.equivRealProdCLM`, of a child `b` of `d`, `y` being the point of `f ν b` on `f ν d`;
+  for `s = some c`, a level `c` of `T d`, there are readings `Rd` and centres `q` of the levels of
+  `T d` (`SphereBubbleTreeLimit.IsLevelReadings`) such that each of them is the reading
+  `Rd c ν ((g ν d).symm y)` of such a point `y`, or the centre `q c'` of a child `c'` of `c` in
+  `T d`;
 * every sphere `u d c`, for `d` equal to `a` or a descendant of it, is constant, and so, for every
   function on maps that vanishes on constant maps, its sum over these spheres is `0`.
+
+The embeddings `ι d` are the same in both clauses of the first case, so the levels of `R` that do
+not come from a tree of rescaled differences are the images of the levels of the trees `T d`
+under these embeddings.
 
 A constant level of a tree of rescaled differences along `φ` is one along `φ ∘ ψ` for every
 strictly increasing `ψ` (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`), so all of this
@@ -244,8 +161,8 @@ also holds along every further subsequence.
 
 The readings of the second case are given for each point on its own, so the points of one tree of
 rescaled differences at a level of `T d` need not be read with the same readings. -/
-theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero_of_strictMono {e : M → F}
-    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
+theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero
+    {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃k : ℕ⦄ ⦃p : Fin k → Option (Fin k)⦄
       ⦃f : ∀ ν, Fin k ≃ {v // v ∉ range (x ν).domain.cylinders}⦄,
@@ -266,13 +183,11 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero_of_strictMon
       ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J (L a).b₀) U ((L a).w₀ ∞) ∧
           HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d) ∧
-          (∀ d, IsAncestor p a d →
-            (∃ (D : Set (T d).ι) (ι : D ↪ R.ι), (∀ c, U (ι c) = u d c) ∧
-              ∀ c ∉ D, c = (T d).root ∧ ∀ z z', (L d).w₀ z = (L d).w₀ z') ∨
-            ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
-          ∀ X, (∃ d, IsAncestor p a d ∧ ∃ (D : Set (T d).ι) (ι : D ↪ R.ι),
-              (∀ c, U (ι c) = u d c) ∧
-              (∀ c ∉ D, c = (T d).root ∧ ∀ z z', (L d).w₀ z = (L d).w₀ z') ∧ ∃ c, ι c = X) ∨
+          ∃ (D : ∀ d, Set (T d).ι) (ι : ∀ d, D d ↪ R.ι),
+          (∀ d, IsAncestor p a d → (∀ c, U (ι d c) = u d c) ∧
+            ((∀ c ∉ D d, c = (T d).root ∧ ∀ z z', (L d).w₀ z = (L d).w₀ z') ∨
+              ∀ c, ∃ m, u d c = fun _ ↦ m)) ∧
+          ∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨
             R.IsConstRescaledLevel U φ (fun (s : Σ d, Option (T d).ι) z ↦ IsAncestor p a s.1 ∧
               s.2.elim (z = (fun _ ↦ 0) ∨ ∃ b, p b = Option.some s.1 ∧ z = fun ν ↦
                 equivRealProdCLM (invChart ((g ν s.1).symm
@@ -302,12 +217,12 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero_of_strictMon
   -- The subsequence is refined down the forest: first for the children of a component, then for
   -- the merge step at the component. The claim at a component survives a further subsequence.
   refine hwf.exists_strictMono_forall_of_forall_exists_comp
-    (fun a φ ψ hψ h ↦ h.imp (fun ⟨R, U, hRU, hsame, hemb, hcov⟩ ↦
-      ⟨R, U, hRU, hsame, hemb, fun X ↦ (hcov X).imp id fun h ↦ h.comp_strictMono hψ⟩) id)
+    (fun a φ ψ hψ h ↦ h.imp (fun ⟨R, U, hRU, hsame, D, ι, hemb, hcov⟩ ↦
+      ⟨R, U, hRU, hsame, D, ι, hemb, fun X ↦ (hcov X).imp id fun h ↦ h.comp_strictMono hψ⟩) id)
     fun a Ψ hΨ ih ↦ ?_
   -- The children of `a` with a tree: those below which not every sphere is constant.
   set P : Fin k → Prop := fun b ↦ ¬ ∀ d, IsAncestor p b d → ∀ c, ∃ m, u d c = fun _ ↦ m
-  choose S V hV hVsame hVemb hVcov using
+  choose S V hV hVsame DV ιV hVemb hVcov using
     fun b : {b // p b = Option.some a ∧ P b} ↦ (ih b.val b.property.1).resolve_right
       fun h ↦ b.property.2 h.1
   obtain ⟨φ, hφ, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
@@ -330,25 +245,49 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero_of_strictMon
   · have hRd : (L a).IsLevelReadings (T a) (u a) Rd q :=
       (SphereBubbleTreeLimit.isLevelReadings_def ..).2
         ⟨SA, fA, hTA, SB, fB, hTB, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀⟩
-    refine .inl ⟨R, U, hRU, hUsame.trans hsame, fun d hd ↦ ?_, fun X ↦ ?_⟩
-    · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hd with rfl | ⟨b, hb, hbd⟩
-      · -- The levels of the fixed tree of `a` itself go into `R` through `ιT`.
-        exact .inl ⟨D, ιT, hιT, hD⟩
-      by_cases hPb : P b
+    -- One embedding of the levels of each fixed tree into `R`: that of the merge step for `a`,
+    -- that of the tree of the child above it, composed with the embedding of that child's tree,
+    -- for a descendant of a child with a tree, and the empty one otherwise. Each contains the
+    -- levels of `R` that the merge step at `a`, or the claim at that child, gives for it.
+    have hι : ∀ d, ∃ (D' : Set (T d).ι) (ι' : D' ↪ R.ι), (∀ c, U (ι' c) = u d c) ∧
+        (IsAncestor p a d → (∀ c ∉ D', c = (T d).root ∧ ∀ z z', (L d).w₀ z = (L d).w₀ z') ∨
+          ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+        (d = a → ∀ c, ∃ c', ι' c' = ιT c) ∧
+        ∀ b (hb : p b = Option.some a ∧ P b), IsAncestor p b d →
+          ∀ c, ∃ c', ι' c' = ιK ⟨b, hb⟩ (ιV ⟨b, hb⟩ d c) := by
+      intro d
+      by_cases hda : d = a
+      · subst hda
+        exact ⟨D, ιT, hιT, fun _ ↦ .inl hD, fun _ c ↦ ⟨c, rfl⟩,
+          fun b hb hbd ↦ (not_isAncestor_of_parent_eq_some hwf hb.1 hbd).elim⟩
+      by_cases hb : ∃ b : {b // p b = Option.some a ∧ P b}, IsAncestor p b.val d
       · -- A descendant of a child with a tree: compose with the embedding of that child's tree.
-        refine (hVemb ⟨b, hb, hPb⟩ d hbd).imp (fun ⟨D', ι', hι', hD'⟩ ↦
-          ⟨D', ι'.trans (ιK ⟨b, hb, hPb⟩), fun c ↦ ?_, hD'⟩) id
-        rw [Embedding.trans_apply, (hK ⟨b, hb, hPb⟩).sphere_eq, hι']
-      · -- A descendant of a child without a tree has only constant spheres.
-        exact .inr (not_not.1 hPb d hbd)
+        obtain ⟨b, hbd⟩ := hb
+        refine ⟨DV b d, (ιV b d).trans (ιK b), fun c ↦ ?_, fun _ ↦ (hVemb b d hbd).2,
+          fun h ↦ (hda h).elim, fun b' hb' hb'd c ↦ ?_⟩
+        · rw [Embedding.trans_apply, (hK b).sphere_eq, (hVemb b d hbd).1]
+        · obtain rfl : b' = b.val := eq_of_isAncestor_of_parent_eq_some hwf hb'.1 b.property.1
+            hb'd hbd
+          exact ⟨c, rfl⟩
+      · -- Otherwise the embedding is empty: a descendant of `a` other than `a` lies below a child
+        -- without a tree, and has only constant spheres.
+        refine ⟨∅, Embedding.ofIsEmpty, fun c ↦ c.property.elim, fun had ↦ .inr ?_,
+          fun h ↦ (hda h).elim, fun b' hb' hb'd ↦ (hb ⟨⟨b', hb'⟩, hb'd⟩).elim⟩
+        obtain rfl | ⟨b', hb', hb'd⟩ := isAncestor_iff_eq_or_exists_parent_eq_some.1 had
+        · exact (hda rfl).elim
+        exact not_not.1 (fun hP ↦ hb ⟨⟨b', hb', hP⟩, hb'd⟩) d hb'd
+    choose D' ι' hι'U hι'D hι'T hι'K using hι
+    refine .inl ⟨R, U, hRU, hUsame.trans hsame, D', ι', fun d hd ↦ ⟨hι'U d, hι'D d hd⟩,
+      fun X ↦ ?_⟩
     rcases hcov X with ⟨c, rfl⟩ | ⟨⟨b, hb, hPb⟩, j, rfl⟩ | hX
     · -- A level of the fixed tree of `a`.
-      exact .inl ⟨a, .rfl, D, ιT, hιT, hD, c, rfl⟩
+      obtain ⟨c', hc'⟩ := hι'T a rfl c
+      exact .inl ⟨a, .rfl, c', hc'⟩
     · -- A level of the tree of a child `b` with a tree: one of that tree's levels, carried along.
       have hab : IsAncestor p a b := isAncestor_of_parent_eq_some hb
-      rcases hVcov ⟨b, hb, hPb⟩ j with ⟨d, hbd, D', ι', hι', hD', c, rfl⟩ | hj
-      · refine .inl ⟨d, hab.trans hbd, D', ι'.trans (ιK ⟨b, hb, hPb⟩), fun c ↦ ?_, hD', c, rfl⟩
-        rw [Embedding.trans_apply, (hK ⟨b, hb, hPb⟩).sphere_eq, hι']
+      rcases hVcov ⟨b, hb, hPb⟩ j with ⟨d, hbd, c, rfl⟩ | hj
+      · obtain ⟨c', hc'⟩ := hι'K d b ⟨hb, hPb⟩ hbd c
+        exact .inl ⟨d, hab.trans hbd, c', hc'⟩
       · exact .inr (((hj.comp_strictMono hφ).map_isLevelMap
           (hK ⟨b, hb, hPb⟩).toIsLevelMap).mono id fun _ _ h ↦ ⟨hab.trans h.1, h.2⟩)
     · -- A constant level of a tree of rescaled differences at `a`.
@@ -419,11 +358,13 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
         (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero_of_strictMono σ
-    (γx := γx) (γy := γy) (β := β) he he_inj
+  obtain ⟨δ₀, hδ₀, H⟩ :=
+    exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero σ
+      (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
   obtain ⟨T, u, hTu, _, -, h⟩ := H hp hg L hη hL0 hL
-  exact ⟨T, u, hTu, fun a ↦ (h a).imp (fun ⟨R, U, h₁, h₂, h₃, _⟩ ↦ ⟨R, U, h₁, h₂, h₃⟩) id⟩
+  exact ⟨T, u, hTu, fun a ↦ (h a).imp (fun ⟨R, U, h₁, h₂, D, ι, h₃, _⟩ ↦ ⟨R, U, h₁, h₂,
+    fun d hd ↦ (h₃ d hd).2.imp (fun h ↦ ⟨D d, ι d, (h₃ d hd).1, h⟩) id⟩) id⟩
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in
