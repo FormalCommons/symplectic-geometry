@@ -172,6 +172,12 @@ theorem ofHomogeneous_toHomogeneous (z : OnePoint K) : ofHomogeneous (toHomogene
   | infty => rw [toHomogeneous_infty, ofHomogeneous_one_zero]
   | coe a => rw [toHomogeneous_coe, ofHomogeneous_vecCons_one]
 
+/-- A point of a disjoint union of copies of the projective line is the point given by the
+homogeneous coordinates of its second component, on the same copy. -/
+theorem sigma_mk_ofHomogeneous_toHomogeneous {ι : Type*} (y : Σ _ : ι, OnePoint K) :
+    (⟨y.1, ofHomogeneous (toHomogeneous y.2)⟩ : Σ _ : ι, OnePoint K) = y :=
+  Sigma.ext rfl (heq_of_eq (ofHomogeneous_toHomogeneous _))
+
 /-- **The Möbius coordinate centred at a point of the projective line.** The matrix of the map
 `u ↦ u + a` for `z = a ∈ K` and of `u ↦ 1 / u` for `z = ∞`: it sends `0` to `z`, and the
 coordinate that it gives near `z` is `z - a`, or `1 / z` at `∞`. -/

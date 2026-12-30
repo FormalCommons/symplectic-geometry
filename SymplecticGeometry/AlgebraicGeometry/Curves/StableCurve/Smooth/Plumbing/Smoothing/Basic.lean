@@ -247,9 +247,8 @@ theorem smoothingMoebius_tgt_smul (hZ : ∀ e, (Z e).det ≠ 0) {e : (serreGraph
       C.smoothingMoebius Z τ ((serreGraph C.data).src e) •
         OnePoint.ofHomogeneous (C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z) := by
   have hc : C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).src e) =
-      C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).tgt e) := by
-    rw [FlagPairData.contractClass_def, FlagPairData.contractClass_def]
-    exact SerreGraph.collapseVertex_src_eq_tgt _ (e := e) he
+      C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).tgt e) :=
+    FlagPairData.contractClass_src_eq_tgt he
   have hv : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z ≠ 0 := fun h0 ↦
     OnePoint.toHomogeneous_ne_zero z
       (Matrix.eq_zero_of_mulVec_eq_zero (C.det_branchMatrix_ne_zero he (hZ _) (hZ _)) h0)

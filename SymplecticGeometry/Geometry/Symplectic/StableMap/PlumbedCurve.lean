@@ -332,8 +332,10 @@ at the gluing parameters `τ`, with the coordinates `Z e * !![1, σ e; 0, 1]` at
 where `Z = ζ.mobiusMatrix (c.fibreTreeIso b₀)`, and the vectors `ζ.reglueVector` of the special
 points: the flag points moved by `σ`, the marks `inl a` where they are, and the auxiliary mark
 `j` at the image of the point `x j`. Here `σ` and `τ` are carried to the tree by
-`c.fibreTreeIso b₀`. -/
-def plumbedTree (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
+`c.fibreTreeIso b₀`. Its body is exposed, so that a map into the glued curve of the
+smoothing is a map into the glued curve of the plumbed tree
+(`CurveChart.BranchCoordinates.plumbedProj`). -/
+@[expose] def plumbedTree (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
     StableCurve.TreeCurve (Fin n ⊕ Fin r) :=
   (c.fibreTree b₀).smoothing (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
     ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
