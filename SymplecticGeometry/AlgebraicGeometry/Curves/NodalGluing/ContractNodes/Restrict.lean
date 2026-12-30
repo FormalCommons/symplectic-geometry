@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Restrict
+import SymplecticGeometry.Combinatorics.Graph.Serre.Collapse
 
 /-!
 # Contracting nodes and restricting to a convex set of components
@@ -16,7 +17,8 @@ node of `N` has both ends in `T` or both outside `T`. Contracting the nodes of `
 merges a component of `T` with one outside `T`: a component lies in `T` exactly when its class
 is the class of a component of `T`
 (`TauCeti.NodalGluing.FlagPairData.contractClass_preimage_image`).
-This uses Tau Ceti's `TauCeti.SerreGraph.Path.mem_iff_mem_of_forall_mem_darts`.
+This is `TauCeti.SerreGraph.collapseVertex_preimage_image` for the collapse that gives the
+classes.
 
 When the Serre graph of `d` is a forest and `T` is convex, the classes of the components of `T`
 form a convex set of the graph of classes
@@ -74,26 +76,24 @@ variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {N : 
 
 namespace FlagPairData
 
-/-- If every node of `N` has both ends in `T` or both outside `T`, two components in the same class
-both lie in `T` or both lie outside `T`. -/
-theorem mem_iff_mem_of_contractClass_eq (hN : ∀ f ∈ N, (d.fst f ∈ T ↔ d.snd f ∈ T)) {i j : ι}
-    (h : d.contractClass N i = d.contractClass N j) : i ∈ T ↔ j ∈ T := by
-  rw [contractClass_def, contractClass_def] at h
-  obtain ⟨p, hp⟩ := (collapseVertex_eq_iff (rev_mem_setOf_fst_mem d N)).1 h
-  refine Path.mem_iff_mem_of_forall_mem_darts _ (rev_mem_setOf_fst_mem d N) ?_ p hp
+/-- **A union of classes.** If every node of `N` has both ends in `T` or both outside `T`, a
+component lies in `T` exactly when its class is the class of a component of `T`. -/
+theorem contractClass_preimage_image (hN : ∀ f ∈ N, (d.fst f ∈ T ↔ d.snd f ∈ T)) :
+    d.contractClass N ⁻¹' (d.contractClass N '' T) = T := by
+  rw [show d.contractClass N = _ from funext (contractClass_def d N)]
+  refine collapseVertex_preimage_image ?_
   rintro ⟨f, _ | _⟩ hf
   · rw [serreGraph_src_false, serreGraph_tgt_false]
     exact (hN f hf).1
   · rw [serreGraph_src_true, serreGraph_tgt_true]
     exact (hN f hf).2
 
-/-- **A union of classes.** If every node of `N` has both ends in `T` or both outside `T`, a
-component lies in `T` exactly when its class is the class of a component of `T`. -/
-theorem contractClass_preimage_image (hN : ∀ f ∈ N, (d.fst f ∈ T ↔ d.snd f ∈ T)) :
-    d.contractClass N ⁻¹' (d.contractClass N '' T) = T := by
-  refine Set.Subset.antisymm ?_ (Set.subset_preimage_image _ _)
-  rintro i ⟨j, hj, h⟩
-  exact (mem_iff_mem_of_contractClass_eq hN h).1 hj
+/-- If every node of `N` has both ends in `T` or both outside `T`, two components in the same class
+both lie in `T` or both lie outside `T`. -/
+theorem mem_iff_mem_of_contractClass_eq (hN : ∀ f ∈ N, (d.fst f ∈ T ↔ d.snd f ∈ T)) {i j : ι}
+    (h : d.contractClass N i = d.contractClass N j) : i ∈ T ↔ j ∈ T :=
+  ⟨fun hi ↦ (contractClass_preimage_image hN).subset ⟨i, hi, h⟩,
+    fun hj ↦ (contractClass_preimage_image hN).subset ⟨j, hj, h.symm⟩⟩
 
 end FlagPairData
 
@@ -103,9 +103,7 @@ graph of `d.contractNodes N`. -/
 theorem isConvex_serreGraph_contractNodes_image (hd : (serreGraph d).IsAcyclic)
     (hT : (serreGraph d).IsConvex T) :
     (serreGraph (d.contractNodes N)).IsConvex (d.contractClass N '' T) := by
-  have hA : (serreGraph (d.contractNodes N)).IsAcyclic :=
-    (serreGraphContractNodesIso d N).isAcyclic_iff.1 (hd.collapse _ _)
-  rw [hA.isConvex_iff_forall_isBetween]
+  rw [(isAcyclic_serreGraph_contractNodes hd).isConvex_iff_forall_isBetween]
   rintro _ ⟨i, hi, rfl⟩ _ ⟨j, hj, rfl⟩ x hx
   obtain ⟨k, rfl⟩ := d.contractClass_surjective N x
   obtain ⟨k', hk', hb⟩ := (isBetween_serreGraph_contractNodes_iff hd).1 hx

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreePseudoholomorphic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevelSources
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointRootComponents
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.SimplexPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Contract
@@ -89,6 +90,12 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   components; along a subsequence, each of its levels is a level of the tree of the bubbling
   point, a level of the tree of a component, or a constant level of a tree of rescaled differences
   of the points of the components at a level or in a neck of the tree of the bubbling point.
+* `Trajectory.exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`:
+  the same tree, with the last claim stated for each level on its own: a level of the tree of the
+  bubbling point with its sphere, a level of the tree of a component, or a level that
+  `BubbleLevelTree.IsConstRescaledLevel` describes (`BubbleTreeLevelSources.lean`), with the
+  readings at a level, or the centre and the points in a neck, of the tree of the bubbling point
+  as its sources.
 
 ## References
 
@@ -524,7 +531,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   · rw [hsum.sum_energy, ← T.eq_sum_energy]
   · exact (hιT _).trans (BubbleLevelTree.addRootSphere_addRootEmb _ _ _ _)
   · refine BubbleLevelTree.IsRescalingTree.of_comp hφ₁.injective ?_
-    convert (hP k).1 using 2 with b ν
+    convert hP k using 2 with b ν
     rw [hj₁' k b]
   · exact ⟨_, by simpa only [← hj₁ k, BubbleLevelTree.addRootSphere_addRootEmb] using hPc k⟩
   · rw [hwn, hn₂, BubbleLevelTree.addRoot_w_addRootEmb]
@@ -552,6 +559,109 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       exact .inr (.inl ⟨_, j', hj'⟩)
     · exact .inr (.inr (.inl ⟨k, x, rfl⟩))
     · exact .inr (.inr (.inr ⟨k, x, rfl⟩))
+
+/-- **The tree of a bubbling point of the limit cylinder, with the source of each level.** The
+setting and the first part of the conclusion are those of
+`exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`. Its last part is said here level by
+level: along a strictly increasing `φ`, every level `X` of the tree `R` is
+
+* `ιT c` for a level `c` of `T`, with the sphere `T.sphere c`;
+* `ιS l c` for a level `c` of the tree `S l` of a component `l` with `P l`, the trees `S l` being
+  full subtrees of `R` through `ιS l` (`BubbleLevelTree.IsFullSubtreeEmbedding`);
+* or a constant level of a tree of rescaled differences along `φ`
+  (`BubbleLevelTree.IsConstRescaledLevel`), whose points come from one source of two kinds: for a
+  level `c` of `T` (`Sum.inl c`), the readings `ν ↦ T.levelCoord c ν (y l (χ ν))` at `c` of the
+  points of components `l`; for the neck above a level `n` of `T` (`Sum.inr n`), the centres
+  `T.s' n` of `n` and the points `y l (χ ν)` of components `l`, read at the parent of `n`, or on
+  the cylinder itself when `n` is the root of `T`.
+
+A level of the third kind stays one along every further subsequence of `φ`
+(`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`). -/
+theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+    {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)}
+    {x : (k : ℕ) → Trajectory σ γx (γy k) (β k)}
+    {i : (k : ℕ) → Fin ((x k).domain.length + 1)} {c : ℕ → ℝ} {ℓ : SimplexFlowLine n}
+    {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
+    (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0)))
+    (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) (hvper : ∀ s t, v (s, t + 1) = v (s, t))
+    (hvint : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
+      (univ ×ˢ Ico 0 1))
+    (hm : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+        ω.floerEnergyDensity (fun _ _ ↦ 0)
+          (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
+          (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) y) atTop
+      (𝓝 (m z + ∫ y in ball z ε \ {z},
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y)))
+    (hv : ∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
+      Tendsto (fun k ↦ (x k).cylinderMap (i k) (c k + y.1, y.2)) atTop (𝓝 (v y))) :
+    ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, η < η₁ → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z →
+      ∀ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
+          (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
+          (σ.J (ℓ.curve z.1)) e
+          (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
+          (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
+      T.IsBalancedStableAttached η →
+      ∀ ⦃κ : Type⦄ [Fintype κ] ⦃a : κ → ∀ k, {v // v ∉ range (x k).domain.cylinders}⦄,
+      (∀ k, Injective (a · k)) →
+      (∀ l k, (x k).domain.parent (a l k) = none) →
+      (∀ l k, (x k).domain.attachedIndex (a l k) = i k) →
+      ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ l k, OnePoint.cylinderCoord
+        ((x k).domain.attachmentPoint (a l k)) =
+          (c k + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
+      (∀ l, Tendsto (y l) atTop (𝓝 z)) →
+      ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x k).sphereMap (a l k).property
+        (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2) atTop (𝓝 (q l))) →
+      ∀ ⦃δ : ℝ⦄ ⦃η' : κ → ℝ⦄ ⦃g : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄
+        (L : ∀ l, SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun k ↦ γy (χ k))
+          (β := fun k ↦ β (χ k)) e δ (η' l) (fun k ↦ x (χ k)) (fun k ↦ a l (χ k)) (g l))
+        ⦃Φ : κ → ∀ {γ : Type} [AddCommMonoid γ], ((OnePoint ℂ → M) → γ) → γ⦄
+        ⦃α : κ → Type*⦄ ⦃W : (l : κ) → α l → OnePoint ℂ → M⦄ ⦃P : κ → Prop⦄
+        ⦃S : {l // P l} → BubbleLevelTree 0⦄ ⦃V : ∀ l, (S l).ι → OnePoint ℂ → M⦄,
+      (∀ l, (S l).IsStablePseudoholomorphic (σ.J (L l).b₀) (V l) (q l) ∧
+        HasSameSpheres (V l) (W l) ∧ HasSphereSum (V l) (Φ l)) →
+      (∀ l, ¬P l → (∀ y, ∃ m, W l y = fun _ ↦ m) ∧
+        HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (Φ l)) →
+      ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
+        R.IsStablePseudoholomorphic (σ.J (ℓ.curve z.1)) U (T.sphere T.root ∞) ∧
+        ∑ X, ω.energy (σ.J (ℓ.curve z.1))
+            OnePoint.almostComplexStructure
+            (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
+          m z + ∑ l, Φ l (ω.energy (σ.J (ℓ.curve z.1))
+            OnePoint.almostComplexStructure
+            (complexCurveOrientation ℂ (OnePoint ℂ))) ∧
+        HasSameSpheres U (Sum.elim T.sphere (Sigma.uncurry W)) ∧
+        (HasSphereSum U fun f ↦ ∑ X, f (T.sphere X) + ∑ l, Φ l f) ∧
+        ∃ φ : ℕ → ℕ, StrictMono φ ∧
+        ∃ (ιT : T.ι ↪ R.ι) (ιS : ∀ l, (S l).ι ↪ R.ι),
+          (∀ j, U (ιT j) = T.sphere j) ∧
+          (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
+          ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨
+            R.IsConstRescaledLevel U φ
+              (Sum.elim (fun c z ↦ ∃ l, z = fun ν ↦ T.levelCoord c ν (y l (χ ν)))
+                fun n z ↦ z = T.s' n ∨ ∃ l, z = fun ν ↦
+                  (T.parent n).elim (y l (χ ν)) fun c ↦ T.levelCoord c ν (y l (χ ν))) X := by
+  obtain ⟨η₁, hη₁, H⟩ :=
+    exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none he he_inj hℓ hZ hvper hvint hm hv
+  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy hyz q hq δ η' g L Φ
+    α W P S V hS hS0 ↦ ?_⟩
+  obtain ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, _, j₁, _, _, l₁, _, _, _, _, ι₁, _, n₂, _, _,
+      l₂, _, _, _, _, ι₂, hιT, hιS, h₁, hw₂, h₂, hcov⟩ :=
+    H hη hχ hz T hT ha hpar hidx hy hyz hq L hS hS0
+  refine ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, hιT, hιS, fun X ↦ ?_⟩
+  rcases hcov X with h | h | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
+  · exact .inl h
+  · exact .inr (.inl h)
+  · obtain ⟨hQ, B, hB⟩ := h₁ k
+    exact .inr (.inr (hB.isConstRescaledLevel hQ (s := .inl (j₁ k))
+      (fun b ↦ ⟨l₁ k b, rfl⟩) x))
+  · obtain ⟨hQ, B, hB⟩ := h₂ k
+    rw [← hw₂ k] at hQ
+    refine .inr (.inr (hB.isConstRescaledLevel hQ (s := .inr (n₂ k)) (fun b ↦ ?_) x))
+    rcases b with _ | b
+    · exact .inl rfl
+    · exact .inr ⟨l₂ k b, rfl⟩
 
 end Trajectory
 

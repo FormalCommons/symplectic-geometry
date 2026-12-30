@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Homology.Additive
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RestrictScalars
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RelativeClass
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.MapCoefficients
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
-import SymplecticGeometry.Algebra.Homology.Additive
 import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Basic
 
 /-!
@@ -35,8 +35,9 @@ sets.
 * `SSetPair.chainComplexMap_f_restrictScalarsChainMap`: it commutes with the chain maps of maps
   of pairs.
 * `SSetPair.restrictScalarsCyclesMap f g P n : Zₙ(P; M) ⟶ f^* Zₙ(P; N)`: the induced map on
-  relative cycles, which `SSetPair.restrictScalarsCyclesMap_iCycles` relates to the map on
-  relative chains.
+  relative cycles, `HomologicalComplex.cyclesMapInto` for the relative chain map, which
+  `SSetPair.restrictScalarsCyclesMap_iCycles` relates to the map on relative
+  chains.
 * `SSetPair.restrictScalarsHomologyMap f g P n : Hₙ(P; M) ⟶ f^* Hₙ(P; N)`: the induced map on
   relative homology. `SSetPair.homologyπ_restrictScalarsHomologyMap` gives it on the class of a
   relative cycle, `SSetPair.relClass_restrictScalarsHomologyMap` on the relative class
@@ -60,9 +61,7 @@ sets.
   from `SSetPair.intCastChainMap_f_comp_restrictScalarsComp'App_hom`), and every relative cycle
   over `ULift ℤ` is the cast of an integral one (`SSetPair.exists_intCastChainMap_f_iCycles_eq`).
 * `SSetPair.intCastCyclesMap k P n : Zₙ(P; ℤ) ⟶ F (Zₙ(P; k))`: the induced map on relative
-  cycles, which `SSetPair.intCastCyclesMap_eq_cyclesMap` writes with
-  `HomologicalComplex.cyclesMap` and `SSetPair.intCastCyclesMap_iCycles` relates to
-  `SSetPair.intCastChainMap`.
+  cycles, which `SSetPair.intCastCyclesMap_iCycles` relates to `SSetPair.intCastChainMap`.
 * `SSetPair.intCastHomologyMap k P n : Hₙ(P; ℤ) ⟶ F (Hₙ(P; k))`: the induced map on relative
   homology, with `SSetPair.homologyπ_intCastHomologyMap` on classes of relative cycles,
   `SSetPair.relClass_intCastHomologyMap` on relative classes of simplices and
@@ -155,16 +154,16 @@ by `g`. -/
 def restrictScalarsCyclesMap (P : SSetPair.{u}) (n : ℕ) :
     (P.chainComplex M).cycles n ⟶
       (ModuleCat.restrictScalars f).obj ((P.chainComplex N).cycles n) :=
-  HomologicalComplex.cyclesMap (restrictScalarsChainMap f g P) n ≫
-    (((P.chainComplex N).sc n).mapCyclesIso (ModuleCat.restrictScalars f)).hom
+  HomologicalComplex.cyclesMapInto (ModuleCat.restrictScalars f)
+    (restrictScalarsChainMap f g P) n
 
 /-- The change of coefficients on relative cycles is the map on cycles of the change of
 coefficients on relative chains, followed by the identification of the cycles of the restricted
 complex with the restriction of the cycles. -/
 theorem restrictScalarsCyclesMap_def (P : SSetPair.{u}) (n : ℕ) :
     restrictScalarsCyclesMap f g P n =
-      HomologicalComplex.cyclesMap (restrictScalarsChainMap f g P) n ≫
-        (((P.chainComplex N).sc n).mapCyclesIso (ModuleCat.restrictScalars f)).hom :=
+      HomologicalComplex.cyclesMapInto (ModuleCat.restrictScalars f)
+        (restrictScalarsChainMap f g P) n :=
   (rfl)
 
 /-- The underlying relative chain of the change of coefficients of a relative cycle is the change
@@ -174,8 +173,7 @@ theorem restrictScalarsCyclesMap_iCycles (P : SSetPair.{u}) (n : ℕ) :
     restrictScalarsCyclesMap f g P n ≫
         (ModuleCat.restrictScalars f).map ((P.chainComplex N).iCycles n) =
       (P.chainComplex M).iCycles n ≫ (restrictScalarsChainMap f g P).f n := by
-  rw [restrictScalarsCyclesMap_def, Category.assoc,
-    HomologicalComplex.cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles]
+  rw [restrictScalarsCyclesMap_def, HomologicalComplex.cyclesMapInto_iCycles]
 
 /-- The change of coefficients on the relative homology of a pair `P` of simplicial sets along
 `g : M ⟶ f^* N`: the map `Hₙ(P; M) ⟶ f^* Hₙ(P; N)` induced by `SSetPair.restrictScalarsChainMap`,
@@ -218,7 +216,7 @@ theorem homologyπ_restrictScalarsHomologyMap (P : SSetPair.{u}) (n : ℕ) :
         (ModuleCat.restrictScalars f).map ((P.chainComplex N).homologyπ n) := by
   rw [restrictScalarsHomologyMap_def,
     homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app,
-    restrictScalarsCyclesMap_def, Category.assoc]
+    restrictScalarsCyclesMap_def]
 
 /-- The change of coefficients on relative homology sends the relative class of an
 `(n + 1)`-simplex `s` whose faces lie in the subcomplex, with coefficients in `M`, to the relative
@@ -411,16 +409,6 @@ theorem intCastCyclesMap_def (P : SSetPair.{w}) (n : ℕ) :
       restrictScalarsCyclesMap (algebraMap ℤ k) (N := ModuleCat.of k k)
         (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) P n :=
   (rfl)
-
-/-- The map casting integral relative cycles to `k` is the map induced on cycles by
-`SSetPair.intCastChainMap`, followed by the identification of the cycles of the restricted
-complex with the restriction of the cycles. -/
-theorem intCastCyclesMap_eq_cyclesMap (P : SSetPair.{w}) (n : ℕ) :
-    intCastCyclesMap k P n =
-      HomologicalComplex.cyclesMap (intCastChainMap k P) n ≫
-        (((P.chainComplex (ModuleCat.of k k)).sc n).mapCyclesIso
-          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k))).hom := by
-  rw [intCastCyclesMap_def, restrictScalarsCyclesMap_def, intCastChainMap_def]
 
 /-- The underlying relative chain of an integral relative cycle cast to `k` is the underlying
 relative chain cast to `k`. -/
