@@ -204,19 +204,18 @@ of a tree `S` to those of `T` sends the parent of each level to the parent of it
 root of `S` to a level with a parent, then no level of `S` goes to the root of `T`. -/
 theorem apply_ne_root {w₁ : ℝ × ℝ} (S : BubbleLevelTree w₁) {f : S.ι → T.ι}
     (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i)) {j : T.ι}
-    (hroot : T.parent (f S.root) = some j) (i : S.ι) : f i ≠ T.root := fun h ↦ by
-  have h' := (T.isAncestor_apply_root S hf i).eq_of_parent_eq_none (h ▸ T.parent_root)
-  rw [h', h, parent_root] at hroot
-  exact Option.some_ne_none _ hroot.symm
+    (hroot : T.parent (f S.root) = some j) (i : S.ι) : f i ≠ T.root :=
+  fun h ↦ T.ne_root_of_parent_eq_some hroot
+    (((T.isAncestor_apply_root S hf i).eq_of_parent_eq_none (h ▸ T.parent_root)).trans h)
 
 /-- A map `f` from the levels of a tree `S` to those of `T` that sends the parent of each level
 to the parent of its image sends every level other than the root of `S` to a level other than the
 root of `T`. -/
 theorem apply_ne_root_of_ne_root {w₁ : ℝ × ℝ} {S : BubbleLevelTree w₁} {f : S.ι → T.ι}
     (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i)) {i : S.ι}
-    (hi : i ≠ S.root) : f i ≠ T.root := fun h ↦ by
-  obtain ⟨j, hj⟩ := S.exists_parent_eq_some hi
-  simpa [h] using hf i j hj
+    (hi : i ≠ S.root) : f i ≠ T.root :=
+  have ⟨j, hj⟩ := S.exists_parent_eq_some hi
+  T.ne_root_of_parent_eq_some (hf i j hj)
 
 /-- **Subtrees hanging from distinct siblings are disjoint.** Let `f` and `f'` be maps from the
 levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the parent of

@@ -206,8 +206,7 @@ def erase (a : T.ι) (hsub : ∀ ⦃b b'⦄, T.parent b = some a → T.parent b'
     · rw [T.eraseRoot_val_of_ne h]
       split_ifs with hi
       · refine ⟨fun e ↦ absurd ((T.parent_eq_none_iff _).1 e) h, fun e ↦ ?_⟩
-        have : T.parent i.val = none := (T.parent_eq_none_iff _).2 e
-        exact absurd (hi.symm.trans this) (Option.some_ne_none _)
+        exact absurd e (T.ne_root_of_parent_eq_some hi)
       · exact T.parent_eq_none_iff _
   wellFounded_parent := by
     refine Subrelation.wf (r := InvImage (Relation.TransGen fun i j ↦ T.parent i = some j)
