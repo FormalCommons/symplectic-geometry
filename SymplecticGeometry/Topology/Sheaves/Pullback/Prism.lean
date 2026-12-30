@@ -30,6 +30,9 @@ of twisted sheaves on two spaces passes to subspaces:
 * `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm_of_eq`: a chain of identifications of
   iterated pullbacks around two commutative squares, with an equality of sheaves and its inverse
   inside, is the identification of `TopCat.Sheaf.pullbackCompIsoOfComm` for the outer square;
+  `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm` is the same without the equality;
+* `TopCat.Sheaf.map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq`: under two functors, an
+  equality of sheaves carried through identifications of iterated pullbacks meets its inverse;
 * `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hexagon`: for a diagram of continuous maps whose
   two outer paths agree, two chains of identifications of iterated pullbacks along it agree;
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_chain_eq`: two longer such chains, one of them
