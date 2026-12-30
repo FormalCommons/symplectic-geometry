@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 
 /-!
 # Moving the special points of a tree of spheres by Möbius transformations
@@ -17,7 +16,7 @@ component `v`. Moving every special point `p` of `C` to the image `g v • z` of
 under the Möbius transformation of its component (`TreeCurve.moveSpecialPoints`) gives a tree of
 spheres isomorphic to `C`: the Möbius transformations `z ↦ g v • z` of the components carry the
 flag points and the marks of `C` to those of the moved tree. This is
-`TreeCurve.moveSpecialPointsIsoOfSmul`, built with `TauCeti.NodalGluing.Iso.ofBranchEquiv` from
+`TreeCurve.moveSpecialPointsIsoOfSmul`, built with `TreeCurve.Iso.ofBranchEquiv` from
 the diffeomorphisms `Diffeomorph.constSmul` of the Möbius action, the identity on the components
 and on the branches.
 
@@ -56,37 +55,38 @@ transformation `z ↦ g v • z` of its component `v`, the isomorphism from `C` 
 `C.moveSpecialPoints x hx` that is the identity on components and on nodes, and acts on the
 component `v` by `z ↦ g v • z`. -/
 noncomputable def moveSpecialPointsIsoOfSmul : C.Iso (C.moveSpecialPoints x hx) :=
-  Iso.mk' (NodalGluing.Iso.ofBranchEquiv (Equiv.refl C.V)
-      (fun v ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (g v)) (Equiv.refl (C.Flag × Bool)) (fun _ ↦ rfl)
-      fun e ↦ by
-        refine (Diffeomorph.sigmaCongr_apply _ _ _).trans
-          (Eq.trans ?_ (flagPoint_data_moveSpecialPoints hx e).symm)
-        rw [hg, Marking.specialPoint_inl]
-        exact Sigma.ext rfl (heq_of_eq (Diffeomorph.constSmul_apply _ _)))
-    fun l ↦ by
-      refine (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans
-        (Eq.trans ?_ (marking_point_moveSpecialPoints hx l).symm)
-      rw [hg, Marking.specialPoint_inr]
-      exact Sigma.ext rfl (heq_of_eq (Diffeomorph.constSmul_apply _ _))
+  TreeCurve.Iso.ofBranchEquiv (Equiv.refl C.V) (fun v ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (g v))
+    (Equiv.refl (C.Flag × Bool)) (fun _ ↦ rfl) fun p ↦ by
+      have h (q : C.Flag × Bool ⊕ L) : (⟨(C.marking.specialPoint q).1,
+          Diffeomorph.constSmul 𝓘(ℂ) ∞ (g (C.marking.specialPoint q).1)
+            (C.marking.specialPoint q).2⟩ : Σ _ : C.V, OnePoint ℂ) =
+          (C.moveSpecialPoints x hx).marking.specialPoint q := by
+        rw [specialPoint_moveSpecialPoints, hg, Diffeomorph.constSmul_apply]
+      -- The moved tree has the branches of `C` only up to unfolding, so `Sum.map` is reduced by
+      -- cases on `p` rather than rewritten.
+      rcases p with e | l
+      · exact h (.inl e)
+      · exact h (.inr l)
 
 /-- The isomorphism `TreeCurve.moveSpecialPointsIsoOfSmul` sends the point `z` of a component
 `v` to the point `g v • z` of `v`. -/
 @[simp]
 theorem moveSpecialPointsIsoOfSmul_mk (v : C.V) (z : OnePoint ℂ) :
     moveSpecialPointsIsoOfSmul hx hg ⟨v, z⟩ = (⟨v, g v • z⟩ : Σ _ : C.V, OnePoint ℂ) := by
-  rw [moveSpecialPointsIsoOfSmul, Iso.coe_mk']
-  exact (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans <|
-    Sigma.ext rfl (heq_of_eq (Diffeomorph.constSmul_apply _ _))
+  rw [moveSpecialPointsIsoOfSmul]
+  -- The moved tree has the branches of `C` only up to unfolding, so `rw` cannot use the lemma.
+  exact (TreeCurve.Iso.ofBranchEquiv_apply ..).trans
+    (Sigma.ext rfl (heq_of_eq (Diffeomorph.constSmul_apply _ _)))
 
 /-- The isomorphism `TreeCurve.moveSpecialPointsIsoOfSmul` sends each branch of a node of `C` to
 the same branch of the moved tree, whose nodes are those of `C`. -/
 @[simp]
 theorem branchEquiv_moveSpecialPointsIsoOfSmul (fb : C.Flag × Bool) :
     (moveSpecialPointsIsoOfSmul hx hg).toIso.branchEquiv fb = fb := by
-  rw [moveSpecialPointsIsoOfSmul, Iso.toIso_mk']
+  rw [moveSpecialPointsIsoOfSmul]
   -- `rw` cannot use the lemma: the branches of the moved tree are those of `C` only up to
   -- unfolding, so its pattern is not type-correct here.
-  exact congrFun (congrArg DFunLike.coe (NodalGluing.Iso.branchEquiv_ofBranchEquiv ..)) fb
+  exact congrFun (congrArg DFunLike.coe (TreeCurve.Iso.branchEquiv_ofBranchEquiv ..)) fb
 
 /-- The isomorphism `TreeCurve.moveSpecialPointsIsoOfSmul` sends each component of `C` to the same
 component of the moved tree, whose components are those of `C`. -/

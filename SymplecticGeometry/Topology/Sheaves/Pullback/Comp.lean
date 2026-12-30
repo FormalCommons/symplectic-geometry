@@ -427,9 +427,7 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_o
   rw [germ_stalkPullbackIso_hom_assoc, germ_stalkPullbackIso_hom]
   -- the unit for `f ≫ g`, followed by the inverse of the isomorphism, is the unit for `g` and
   -- then for `f`
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g F U)).trans
-      (Category.assoc _ _ _))
+  exact pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_assoc f g F U _
 
 /-- On stalks, the isomorphism `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` at `F`,
 for a map `h` equal to `f ≫ g`: read through the inverses of `TopCat.Sheaf.stalkPullbackIso`,
