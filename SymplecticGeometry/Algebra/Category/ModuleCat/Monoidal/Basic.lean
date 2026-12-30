@@ -79,8 +79,8 @@ theorem toModuleIsoOfTensor_inv_hom (e : M ⊗[R] N ≃ₗ[R] P) :
 
 section BaseChange
 
-variable {R : Type*} [CommRing R] (A : Type u) [CommRing A] [Algebra R A] {M N P : Type u}
-  [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup P] [Module R P]
+variable {R : Type*} [CommSemiring R] (A : Type u) [CommRing A] [Algebra R A] {M N P : Type u}
+  [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R P]
 
 /-- The base change to an `R`-algebra `A` of a linear equivalence `e : M ⊗[R] N ≃ₗ[R] P`, as an
 isomorphism `ModuleCat.of A (A ⊗[R] M) ⊗ ModuleCat.of A (A ⊗[R] N) ≅ ModuleCat.of A (A ⊗[R] P)`

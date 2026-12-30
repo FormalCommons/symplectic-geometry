@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.Sheaves.Compose
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
+import TauCeti.LinearAlgebra.TensorProduct.ZSMul
 
 /-!
 # Orientation data of a cell-like stratified implicit atlas
@@ -55,7 +56,9 @@ of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict.lean`):
 
 * `restrictLine s t`, the line `o_t ⊗ o_s^∨` of `t ≤ s`, with `o_s^∨ = Module.Dual ℤ o_s`, an
   invertible `ℤ`-module by Mathlib's instances for duals and tensor products, with its pure
-  tensors `restrictLineTmul s x f` and the extensionality lemma `restrictLine_hom_ext`;
+  tensors `restrictLineTmul s x f`, their simp lemmas for `0`, `+` and integer multiples
+  (`restrictLineTmul_zero_left`, …, `restrictLineTmul_zsmul_right`), and the extensionality
+  lemma `restrictLine_hom_ext`;
 * `restrictCoboundary s htt' hdim`, the coboundary of `o` tensored with the identity of `o_s^∨`
   (`restrictCoboundary_hom_tmul`);
 * `restrictNormalIso s I t`, the isomorphism of condition 3 of the restricted data at `I` and
@@ -79,6 +82,9 @@ does not write out the isomorphism of condition 3. Written with the uncurried is
 `o_(Y_I^s) ⊗ o_s ≅ o_(X_I^reg)`, `restrictNormalIso` is the composite
 `o_(Y_I^t) ⊗ (o_t ⊗ o_s^∨) ≅ o_(X_I^reg) ⊗ o_s^∨ ≅ o_(Y_I^s) ⊗ o_s ⊗ o_s^∨ ≅ o_(Y_I^s)`, where the
 last step pairs `o_s` with `o_s^∨` by `y ⊗ f ↦ f y`.
+With parities, this composite and the one of Pardon's lines can differ at most by a sign that
+depends on `s` alone, such as a Koszul sign of the pairing; it scales every `restrictNormalIso`
+of the restricted datum alike.
 The sign `(-1)^(m_I)` in `normalIso_coboundary` is the one that the
 library's boundary maps of the regular loci carry on the chart at `I`
 (`chartOrientationSheafBoundaryMap`). The slice comparisons commute with the boundary maps of the
@@ -298,6 +304,46 @@ theorem restrictLineTmul_def {t : Iic s} (x : o.line t) (f : Module.Dual ℤ (o.
     o.restrictLineTmul s x f = x ⊗ₜ f :=
   (rfl)
 
+/-- The pure tensor `restrictLineTmul` vanishes when its first factor does. The additive
+structure of `o.restrictLine s t` is that of the tensor product, so the lemmas on `0`, `+` and
+integer multiples are those of Mathlib and Tau Ceti for pure tensors. -/
+@[simp]
+theorem restrictLineTmul_zero_left {t : Iic s} (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s (0 : o.line t) f = 0 :=
+  (o.restrictLineTmul_def s _ f).trans (zero_tmul _ f)
+
+/-- The pure tensor `restrictLineTmul` vanishes when its second factor does. -/
+@[simp]
+theorem restrictLineTmul_zero_right {t : Iic s} (x : o.line t) :
+    o.restrictLineTmul s x 0 = 0 :=
+  (o.restrictLineTmul_def s x _).trans (tmul_zero _ x)
+
+/-- The pure tensor `restrictLineTmul` is additive in its first factor. -/
+@[simp]
+theorem restrictLineTmul_add_left {t : Iic s} (x x' : o.line t) (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s (x + x') f = o.restrictLineTmul s x f + o.restrictLineTmul s x' f :=
+  (o.restrictLineTmul_def s _ f).trans (add_tmul x x' f)
+
+/-- The pure tensor `restrictLineTmul` is additive in its second factor. -/
+@[simp]
+theorem restrictLineTmul_add_right {t : Iic s} (x : o.line t) (f f' : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s x (f + f') = o.restrictLineTmul s x f + o.restrictLineTmul s x f' :=
+  (o.restrictLineTmul_def s x _).trans (tmul_add x f f')
+
+/-- An integer multiple of the first factor of `restrictLineTmul` comes out of it. -/
+@[simp]
+theorem restrictLineTmul_zsmul_left {t : Iic s} (n : ℤ) (x : o.line t)
+    (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s (n • x) f = n • o.restrictLineTmul s x f :=
+  (o.restrictLineTmul_def s _ f).trans (zsmul_tmul n x f)
+
+/-- An integer multiple of the second factor of `restrictLineTmul` comes out of it. -/
+@[simp]
+theorem restrictLineTmul_zsmul_right {t : Iic s} (n : ℤ) (x : o.line t)
+    (f : Module.Dual ℤ (o.line s)) :
+    o.restrictLineTmul s x (n • f) = n • o.restrictLineTmul s x f :=
+  (o.restrictLineTmul_def s x _).trans (tmul_zsmul n x f)
+
 /-- Two linear maps out of the line `o.restrictLine s t` agree if they agree on the pure tensors
 `restrictLineTmul`. -/
 @[ext]
@@ -350,9 +396,12 @@ def restrictLineBaseChangeIso (t : Iic s) :
     (Module.Invertible.leftCancelRightDualEquiv ℤ (o.line s) (o.line t))
 
 theorem restrictLineBaseChangeIso_def (t : Iic s) :
-    o.restrictLineBaseChangeIso s t =
-      LinearEquiv.baseChangeModuleIsoOfTensor (N := o.restrictLine s t) k
-        (Module.Invertible.leftCancelRightDualEquiv ℤ (o.line s) (o.line t)) :=
+    -- `Eq` applied, not `=`: the right side is then elaborated against the type of the left one,
+    -- which fixes the additive structure of `o.restrictLine s t` before its module structure is
+    -- looked for.
+    Eq (o.restrictLineBaseChangeIso s t)
+      (LinearEquiv.baseChangeModuleIsoOfTensor (N := o.restrictLine s t) k
+        (Module.Invertible.leftCancelRightDualEquiv ℤ (o.line s) (o.line t))) :=
   (rfl)
 
 /-- `restrictLineBaseChangeIso` sends `(a ⊗ y) ⊗ (b ⊗ (x ⊗ f))` to `(a * b) ⊗ (f y • x)`. -/
