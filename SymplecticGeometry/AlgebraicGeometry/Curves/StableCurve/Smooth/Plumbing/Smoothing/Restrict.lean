@@ -377,14 +377,18 @@ def smoothingRestrictIso :
         (eq_of_det_eq_zero_restrict hy hinl hinr)).Iso
       ((C.smoothing τ h hy).restrict _ (isConvex_serreGraph_smoothing_image τ h hy hS)
         ((hne.image _).image _) m') :=
-  Iso.mk' (NodalGluing.Iso.ofBranchEquiv (smoothingRestrictComponentEquiv hS hne h hy hinl hinr)
-      (fun c ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (smoothingRestrictMoebius Z τ
-        ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _ c)))
-      ((smoothingRestrictNodeEquiv hS hne h hy hN hinl hinr).prodCongr (Equiv.refl Bool))
-      (fun _ ↦ rfl) (sigmaCongr_flagPoint_smoothingRestrict hS hne h hy hN hinl hinr hy₀))
-    fun l ↦ (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans
-      ((Diffeomorph.sigmaCongr_apply _ _ _).symm.trans
-        (sigmaCongr_point_smoothingRestrict hS hne h hy hinl hinr hy₀ m' hm' l))
+  TreeCurve.Iso.ofBranchEquiv (smoothingRestrictComponentEquiv hS hne h hy hinl hinr)
+    (fun c ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (smoothingRestrictMoebius Z τ
+      ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _ c)))
+    ((smoothingRestrictNodeEquiv hS hne h hy hN hinl hinr).prodCongr (Equiv.refl Bool))
+    (fun _ ↦ Prod.ext rfl rfl) fun p ↦ by
+      rcases p with e | l
+      · rw [Marking.specialPoint_inl, Sum.map_inl, Marking.specialPoint_inl]
+        exact (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans
+          (sigmaCongr_flagPoint_smoothingRestrict hS hne h hy hN hinl hinr hy₀ e)
+      · rw [Marking.specialPoint_inr, Sum.map_inr, id_eq, Marking.specialPoint_inr]
+        exact (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans
+          (sigmaCongr_point_smoothingRestrict hS hne h hy hinl hinr hy₀ m' hm' l)
 
 /-- **The isomorphism on each class.** `TreeCurve.smoothingRestrictIso` sends the point `z` of the
 class of a component `u` of `S` in the smoothing of the restriction to the point of the class of
@@ -396,12 +400,8 @@ theorem restrictIncl_smoothingRestrictIso_mk (u : S) (z : OnePoint ℂ) :
           ((C.data.restrict S).contractClass _ u), z⟩) =
       ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ u.val),
         smoothingRestrictMoebius Z τ ((C.data.restrict S).contractClass _ u) • z⟩ := by
-  rw [smoothingRestrictIso, Iso.coe_mk']
-  -- `rw` cannot use `ofBranchEquiv_apply` here: the proof that the bijection of branches commutes
-  -- with exchanging the branches has its type only up to unfolding.
-  refine (congrArg _ (NodalGluing.Iso.ofBranchEquiv_apply _ _ _)).trans ?_
-  rw [Diffeomorph.constSmul_apply, restrictIncl_mk, coe_smoothingRestrictComponentEquiv_symm,
-    Equiv.apply_symm_apply]
+  rw [smoothingRestrictIso, TreeCurve.Iso.ofBranchEquiv_apply, Diffeomorph.constSmul_apply,
+    restrictIncl_mk, coe_smoothingRestrictComponentEquiv_symm, Equiv.apply_symm_apply]
 
 /-- **`TreeCurve.smoothingIncl` of the restriction and of `C`.** On the normalization, the
 isomorphism `TreeCurve.smoothingRestrictIso` carries the point by which

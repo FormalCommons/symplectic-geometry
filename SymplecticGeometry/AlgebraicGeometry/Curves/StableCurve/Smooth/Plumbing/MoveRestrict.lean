@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Restrict
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 
 /-!
 # Moving special points, restriction and isomorphisms of trees of spheres
@@ -34,7 +33,7 @@ only look at those:
   of `C'` are the images under these maps of the new positions `x` of the special points of `C`,
   then `e`, as a map of the normalizations, is also an isomorphism of the moved trees
   (`TreeCurve.Iso.moveSpecialPoints`). It is built with
-  `TauCeti.NodalGluing.Iso.ofBranchEquiv` from the components, the maps `componentDiffeomorph`
+  `TreeCurve.Iso.ofBranchEquiv` from the components, the maps `componentDiffeomorph`
   and the branches of `e`.
 
 ## Main definitions
@@ -189,47 +188,44 @@ of each special point `p` (a branch of a node or a label) is the image of `x p` 
 biholomorphism of `e` on the component of `p`. Then `e`, as a map of the normalizations, is an
 isomorphism of the moved trees; it acts on the components and on the branches as `e` does. -/
 def Iso.moveSpecialPoints : (C.moveSpecialPoints x hx).Iso (C'.moveSpecialPoints x' hx') :=
-  Iso.mk' (NodalGluing.Iso.ofBranchEquiv e.toIso.vertexEquiv e.toIso.componentDiffeomorph
-      e.toIso.branchEquiv e.toIso.branchEquiv_swap fun p ↦ by
-        -- The moved trees have the components and nodes of `C` and `C'` only up to unfolding
-        -- `TreeCurve.moveSpecialPoints`, so the equalities are assembled as terms.
-        refine ((Diffeomorph.sigmaCongr_apply _ _ _).trans ?_).trans
-          (flagPoint_data_moveSpecialPoints hx' _).symm
-        have hp := flagPoint_data_moveSpecialPoints hx p
-        have h := (hxx' (.inl p)).trans (congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦
-          e.toIso.componentDiffeomorph z.1 (x (.inl p))) (Marking.specialPoint_inl _ p))
-        exact Sigma.ext ((congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦ e.toIso.vertexEquiv z.1)
-            hp).trans (e.toIso.fst_flagPoint_branchEquiv p).symm)
-          (heq_of_eq ((congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦
-            e.toIso.componentDiffeomorph z.1 z.2) hp).trans h.symm)))
-    fun l ↦ by
-      refine (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans
-        (Eq.trans ?_ (marking_point_moveSpecialPoints hx' l).symm)
-      have h := (hxx' (.inr l)).trans (congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦
-        e.toIso.componentDiffeomorph z.1 (x (.inr l))) (Marking.specialPoint_inr _ l))
-      exact Sigma.ext (Iso.vertexEquiv_fst_point e l) (heq_of_eq h.symm)
+  TreeCurve.Iso.ofBranchEquiv e.toIso.vertexEquiv e.toIso.componentDiffeomorph e.toIso.branchEquiv
+    e.toIso.branchEquiv_swap fun p ↦ by
+      -- The moved trees have the branches of `C` and `C'` only up to unfolding
+      -- `TreeCurve.moveSpecialPoints`, so the condition is proved for the branches of `C`.
+      have h (q : C.Flag × Bool ⊕ L) : (⟨e.toIso.vertexEquiv
+          ((C.moveSpecialPoints x hx).marking.specialPoint q).1,
+          e.toIso.componentDiffeomorph ((C.moveSpecialPoints x hx).marking.specialPoint q).1
+            ((C.moveSpecialPoints x hx).marking.specialPoint q).2⟩ : Σ _ : C'.V, OnePoint ℂ) =
+          (C'.moveSpecialPoints x' hx').marking.specialPoint
+            (Sum.map e.toIso.branchEquiv id q) := by
+        refine Eq.trans ?_ (specialPoint_moveSpecialPoints hx' _).symm
+        rw [specialPoint_moveSpecialPoints]
+        exact Sigma.ext (Iso.vertexEquiv_fst_specialPoint e q) (heq_of_eq (hxx' q).symm)
+      exact h p
 
 /-- **The moved isomorphism acts on points as `e` does.** -/
 @[simp]
 theorem Iso.moveSpecialPoints_apply (p : Σ _ : C.V, OnePoint ℂ) :
     e.moveSpecialPoints hx hx' hxx' p = e p := by
-  rw [Iso.moveSpecialPoints, Iso.coe_mk', ← AuxiliaryIso.coe_toIso]
-  exact (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans
-    (e.toIso.mk_componentDiffeomorph_apply p.1 p.2)
+  rw [Iso.moveSpecialPoints]
+  -- The moved trees have the branches of `C` and `C'` only up to unfolding, so `rw` cannot use
+  -- the lemmas of `TreeCurve.Iso.ofBranchEquiv` here.
+  exact (TreeCurve.Iso.ofBranchEquiv_apply ..).trans
+    ((e.toIso.mk_componentDiffeomorph_apply p.1 p.2).trans (congrFun (AuxiliaryIso.coe_toIso e) p))
 
 /-- The moved isomorphism acts on the components as `e` does. -/
 @[simp]
 theorem Iso.vertexEquiv_moveSpecialPoints :
     (e.moveSpecialPoints hx hx' hxx').toIso.vertexEquiv = e.toIso.vertexEquiv := by
-  rw [Iso.moveSpecialPoints, Iso.toIso_mk']
-  exact NodalGluing.Iso.vertexEquiv_ofBranchEquiv ..
+  rw [Iso.moveSpecialPoints]
+  exact TreeCurve.Iso.vertexEquiv_ofBranchEquiv ..
 
 /-- The moved isomorphism acts on the branches as `e` does. -/
 @[simp]
 theorem Iso.branchEquiv_moveSpecialPoints :
     (e.moveSpecialPoints hx hx' hxx').toIso.branchEquiv = e.toIso.branchEquiv := by
-  rw [Iso.moveSpecialPoints, Iso.toIso_mk']
-  exact NodalGluing.Iso.branchEquiv_ofBranchEquiv ..
+  rw [Iso.moveSpecialPoints]
+  exact TreeCurve.Iso.branchEquiv_ofBranchEquiv ..
 
 end Iso
 

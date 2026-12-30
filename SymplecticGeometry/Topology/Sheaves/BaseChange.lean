@@ -960,13 +960,11 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
   -- the right side: the unit for `f ≫ g` is that for `g` followed by that for `f`, which moves
   -- past the pullback along `f` of the base change morphism of the lower square
-  have e1 := pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g
-    ((pushforward A k).obj G) W
   have e2 := pullbackPushforwardUnit_naturality_app f
     ((pullbackPushforwardBaseChange A h₂).app G) ((Opens.map g).obj W)
   -- applied by `refine`, since `(f ≫ g)⁻¹ W` is `f⁻¹ (g⁻¹ W)` only by definition
-  refine Eq.symm ((Category.assoc _ _ _).symm.trans ((eq_whisker e1 _).trans
-    ((Category.assoc _ _ _).trans ?_)))
+  refine Eq.symm ((pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_assoc f g _
+    W _).trans ?_)
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e2.symm _).trans
     (Category.assoc _ _ _)))).trans ?_
   -- the characterizations of the two base change morphisms, through the identifications of
