@@ -264,7 +264,8 @@ theorem isOpenMap_regZeroSetFootprint (I : Finset A) :
 /-- The footprint map `Z_I → V_I` is invariant under `Γ_I`. -/
 theorem regZeroSetFootprint_regLocusAct (I : Finset A) (g : (α : I) → Γ α)
     (x : 𝒜.regZeroSet I) :
-    𝒜.regZeroSetFootprint I ⟨𝒜.regLocusAct I g x, 𝒜.mapsTo_regLocusAct_regZeroSet I g x.property⟩ =
+    𝒜.regZeroSetFootprint I
+        ((𝒜.regLocusAct I).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regZeroSet I) g x) =
       𝒜.regZeroSetFootprint I x := by
   refine Subtype.ext ?_
   rw [coe_regZeroSetFootprint_apply, coe_regZeroSetFootprint_apply]
@@ -273,7 +274,8 @@ theorem regZeroSetFootprint_regLocusAct (I : Finset A) (g : (α : I) → Γ α)
   rw [Subsingleton.elim (Finset.restrict₂ (π := Γ) (Finset.empty_subset I) g) 1, map_one,
     Homeomorph.one_apply] at h
   refine congrArg _ (Eq.trans (congrArg _ (Subtype.ext ?_)) h)
-  rw [coe_zeroSetAct_apply, coe_regLocusAct_apply]
+  rw [coe_zeroSetAct_apply, Subtype.coe_mk, MonoidHom.restrictHomeomorph_apply_coe,
+    coe_regLocusAct_apply]
 
 /-- Two points of `Z_I` with the same footprint differ by an element of `Γ_I`: the fibres of the
 footprint map `Z_I → V_I` are `Γ_I`-orbits, the converse of `regZeroSetFootprint_regLocusAct`.
@@ -335,10 +337,11 @@ its restriction `g|_I ∈ Γ_I` on `X_I^reg`. -/
 theorem regLocusSliceFootprint_regLocusAct {I J : Finset A} (h : I ⊆ J) (g : (α : J) → Γ α)
     (y : 𝒜.regLocusSlice h) :
     𝒜.regLocusSliceFootprint h
-        ⟨𝒜.regLocusAct J g y, 𝒜.mapsTo_regLocusAct_regLocusSlice h g y.property⟩ =
+        ((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice h) g y) =
       𝒜.regLocusAct I (Finset.restrict₂ (π := Γ) h g) (𝒜.regLocusSliceFootprint h y) := by
   refine Subtype.ext ?_
-  simp only [coe_regLocusSliceFootprint_apply, 𝒜.coe_regLocusAct_apply]
+  simp only [coe_regLocusSliceFootprint_apply, MonoidHom.restrictHomeomorph_apply_coe,
+    𝒜.coe_regLocusAct_apply]
   exact 𝒜.footprintMap_act h g ⟨y.val, (𝒜.mem_regLocusSlice.1 y.property).fst⟩ _
 
 /-- The part `W_IJ` of the regular zero set `Z_J` that lies in the slice `regLocusSlice h` of
@@ -431,7 +434,8 @@ theorem regZeroSetSliceFootprint_restrictAction {I J : Finset A} (h : I ⊆ J) (
   rw [TopCat.restrictAction_apply_coe, coe_regZeroSetSliceFootprint_apply,
     coe_regZeroSetSliceFootprint_apply, ← regLocusSliceFootprint_regLocusAct]
   refine congrArg _ (Subtype.ext ?_)
-  rw [coe_regZeroSetSliceInclusion_apply]
+  rw [coe_regZeroSetSliceInclusion_apply, MonoidHom.restrictHomeomorph_apply_coe,
+    coe_regZeroSetSliceInclusion_apply]
   exact TopCat.restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)) _ _ _ g x.val
 
 /-- For `I ⊆ J ⊆ K`, the part `W_IK` of `Z_K` over `X_I^reg` lies in the part `W_JK` over
@@ -648,9 +652,8 @@ theorem regZeroSetFootprint_restrictAction (I : Finset A) (g : (α : I) → Γ �
     (x : TopCat.of (𝒜.regZeroSet I)) :
     ofHom (𝒜.regZeroSetFootprint I) (𝒜.regZeroSetAct I g x) =
       ofHom (𝒜.regZeroSetFootprint I) x := by
-  rw [ConcreteCategory.hom_ofHom, ← 𝒜.regZeroSetFootprint_regLocusAct I g x]
-  exact congrArg _
-    (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _ _ _ g x))
+  rw [ConcreteCategory.hom_ofHom, ImplicitAtlas.Core.regZeroSetAct_def, restrictAction_def]
+  exact 𝒜.regZeroSetFootprint_regLocusAct I g x
 
 /-- The map `Z_I → X` is invariant under the action of `Γ_I` on `Z_I`. -/
 theorem regZeroSetToBase_restrictAction (I : Finset A) (g : (α : I) → Γ α)
