@@ -360,17 +360,10 @@ the map `f` induces a quasi-isomorphism of relative singular chains with coeffic
 and only if the opposite map `f'` does. -/
 theorem quasiIso_singularChainComplexMap_iff_of_comp_eq {P P' Q Q' : TopPair.{w}} (f : P ⟶ Q)
     (f' : P' ⟶ Q') (e : P ≅ P') (e' : Q ≅ Q') (h : f ≫ e'.hom = e.hom ≫ f') :
-    QuasiIso (singularChainComplexMap f R) ↔ QuasiIso (singularChainComplexMap f' R) := by
-  let i : P.singularChainComplex R ≅ P'.singularChainComplex R :=
-    ⟨singularChainComplexMap e.hom R, singularChainComplexMap e.inv R,
-      by rw [← singularChainComplexMap_comp, e.hom_inv_id, singularChainComplexMap_id],
-      by rw [← singularChainComplexMap_comp, e.inv_hom_id, singularChainComplexMap_id]⟩
-  let i' : Q.singularChainComplex R ≅ Q'.singularChainComplex R :=
-    ⟨singularChainComplexMap e'.hom R, singularChainComplexMap e'.inv R,
-      by rw [← singularChainComplexMap_comp, e'.hom_inv_id, singularChainComplexMap_id],
-      by rw [← singularChainComplexMap_comp, e'.inv_hom_id, singularChainComplexMap_id]⟩
-  exact quasiIso_iff_of_arrow_mk_iso _ _ (Arrow.isoMk i i'
-    (by simp only [Arrow.mk_hom, i, i', ← singularChainComplexMap_comp, h]))
+    QuasiIso (singularChainComplexMap f R) ↔ QuasiIso (singularChainComplexMap f' R) :=
+  quasiIso_iff_of_arrow_mk_iso _ _
+    ((toSSetPair ⋙ (SSetPair.chainComplexFunctor C).obj R).mapArrow.mapIso
+      (Arrow.isoMk (f := Arrow.mk f) (g := Arrow.mk f') e e' h.symm))
 
 section Fst
 
