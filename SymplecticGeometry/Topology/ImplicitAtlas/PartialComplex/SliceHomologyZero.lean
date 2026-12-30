@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceTwis
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Homology
 import SymplecticGeometry.Algebra.Group.Pi.Finset
 import SymplecticGeometry.CategoryTheory.Limits.Final
+import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 public import SymplecticGeometry.CategoryTheory.SingleObj
 
 /-!
@@ -254,8 +255,7 @@ that `ComplexShape.embeddingUpIntLE (d + ∑_(α ∈ B) dim E_α)` sends to degr
 theorem embeddingUpIntLE_f_eq_zero {B : Finset A} {n : ℕ}
     (hn : (n : ℤ) = d + finrank ℝ ((α : B) → E α)) :
     (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).f n = 0 := by
-  rw [ComplexShape.embeddingUpIntLE_f, hn, finrank_pi_fintype, Nat.cast_sum,
-    Finset.sum_coe_sort B (fun α ↦ (finrank ℝ (E α) : ℤ)), sub_self]
+  rw [ComplexShape.embeddingUpIntLE_f, hn, natCast_finrank_pi_finset, sub_self]
 
 /-- **`H⁰` of the partial slice complex.** Let `𝒜` be an implicit atlas with boundary of virtual
 dimension `d` on a Hausdorff space `X`, `k` a commutative ring where each isotropy group `Γ_α`

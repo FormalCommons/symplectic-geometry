@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
+import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Local homology of the slice `E_(B ∖ I) × Y_IJ` and of its boundary slice at a point
@@ -91,8 +92,7 @@ theorem isManifoldBoundaryPair_univ_deformationSlice {I J B : Finset A} (hIJ : I
   have hn : ((Module.finrank ℝ ((α : ↥(B \ I)) → E α) : ℕ) : ℤ) +
       (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) =
         d + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ) := by
-    rw [Module.finrank_pi_fintype, Nat.cast_sum, Finset.sum_coe_sort (B \ I)
-      (fun α ↦ (Module.finrank ℝ (E α) : ℤ)), ← Finset.sum_sdiff (hIJ.trans hJB)]
+    rw [Module.natCast_finrank_pi_finset, ← Finset.sum_sdiff (hIJ.trans hJB)]
     ring
   rw [hn] at h
   convert h using 1

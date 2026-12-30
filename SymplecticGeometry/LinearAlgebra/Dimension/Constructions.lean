@@ -8,11 +8,13 @@ module
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
-# The dimension of a product over the difference of two finite sets
+# The dimension of a product over a finite set
 
 For finite sets `s ⊆ t` of indices and a family `M i` of finite free modules over a ring with the
 strong rank condition, the product of the `M i` over `t \ s` has dimension
-`∑ i ∈ t, dim M i - ∑ i ∈ s, dim M i`.
+`∑ i ∈ t, dim M i - ∑ i ∈ s, dim M i`. Over one finite set `s`, the dimension of the
+product, cast to an additive monoid with one such as `ℤ`, is the sum of the cast dimensions of
+the `M i`.
 
 ## Main results
 
@@ -24,12 +26,15 @@ strong rank condition, the product of the `M i` over `t \ s` has dimension
   dim (Π i : s, M i) + dim (Π i : t \ s, M i)`.
 * `Module.finrank_pi_sdiff_add_eq_of_intCast_eq`: for `a = d + dim (Π i : s, M i)` and
   `n = d + dim (Π i : t, M i)` in the integers, `dim (Π i : t \ s, M i) + a = n`.
+* `Module.natCast_finrank_pi_finset`: the dimension of `Π i : s, M i`, cast to `S`, is
+  `∑ i ∈ s, (dim M i : S)`.
 
 The first two are the count of dimensions in the proof of Tau Ceti's `private` lemma
 `TauCeti.ImplicitAtlas.ThickeningData.finrank_ker_eq`, stated on its own: the first combines
 Mathlib's `Module.finrank_pi_fintype` with `Finset.sum_sdiff`, and the second adds
 `Module.finrank_prod` for a first factor `X`. The third rewrites the first with
-`Module.finrank_pi_fintype` for the products over `s` and over `t`.
+`Module.finrank_pi_fintype` for the products over `s` and over `t`. The last is
+`Module.finrank_pi_fintype` for the product over a finite set, cast to `S`.
 -/
 
 public section
@@ -38,7 +43,17 @@ namespace Module
 
 variable {R ι : Type*} [Semiring R] [StrongRankCondition R] {M : ι → Type*}
   [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)] [∀ i, Module.Free R (M i)]
-  [∀ i, Module.Finite R (M i)] [DecidableEq ι]
+  [∀ i, Module.Finite R (M i)]
+
+/-- For a finite set `s`, the dimension of the product of the `M i` over `s`, cast to an additive
+monoid with one `S` such as `ℤ`, is the sum of the dimensions of the `M i` for `i ∈ s`, cast to
+`S`. -/
+theorem natCast_finrank_pi_finset {S : Type*} [AddCommMonoidWithOne S] (s : Finset ι) :
+    (finrank R ((i : ↥s) → M i) : S) = ∑ i ∈ s, (finrank R (M i) : S) := by
+  rw [finrank_pi_fintype, Nat.cast_sum,
+    Finset.sum_coe_sort s fun i ↦ (finrank R (M i) : S)]
+
+variable [DecidableEq ι]
 
 /-- For finite sets `s ⊆ t`, the dimension of the product of the `M i` over `t \ s`, added to the
 dimensions of the `M i` for `i ∈ s`, is the sum of the dimensions of the `M i` for `i ∈ t`. -/
