@@ -1804,8 +1804,8 @@ This is the route to the third point of #29329: near a trajectory broken
 once, the orientations `unstableSetInterStableSetLevelOrientation` of the
 nearby unbroken trajectories compare with the two pieces by the sign
 $(-1)^{m_1+1}$ of
-`SymplecticGeometry.IsMorseSmaleGradient.basis_orientation_eq_shortExactLeft_ker_of_broken`
-(`Orientation/Broken/Limit.lean`). It replaces the convergence of
+`SymplecticGeometry.IsMorseSmaleGradient.eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken`
+(`Orientation/Broken/Level.lean`). It replaces the convergence of
 comparison maps that #29783 asked for, which fails for a general metric
 (#29998 explains why: read through a fixed isomorphism, the maps
 `negGradientTrajectoryComparison p q yₙ` grow without bound, and after
@@ -2004,9 +2004,7 @@ namespace `SymplecticGeometry.IsMorseSmaleGradient`, for every `m₁ m₂ : ℕ`
   moving the flow direction of the first piece to the end and the gluing
   vector to the front is the permutation sign
   $(-1)^{m_2+1}(-1)^{m_1+m_2}=(-1)^{m_1+1}$, and $\pi_n$ changes nothing
-  once $-\nabla f(y_n)$ is last. This is the sign, and the order of the
-  basis, of `basis_orientation_eq_shortExactLeft_ker_of_broken`, which the
-  proof does not use.
+  once $-\nabla f(y_n)$ is last.
 
 **How this replaces #29783 and feeds #29784.** Steps 1, 2 and 3 take the
 place of #29783, and step 4 is #29784 with the statements above in place
