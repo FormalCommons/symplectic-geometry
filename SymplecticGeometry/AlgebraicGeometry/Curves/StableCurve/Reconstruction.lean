@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 public import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
@@ -85,7 +84,7 @@ and the cross ratios with the three labels agree
 (`TreeCurve.exists_diffeomorph_pointToward_componentEquiv`). Every special point of `v` is such a
 projection, so these Möbius maps, over the bijection of components and the map of darts of
 `TreeCurve.serreGraphIso`, form an isomorphism of the trees
-(`TauCeti.NodalGluing.Iso.ofBranchEquiv`) that fixes every label.
+(`TreeCurve.Iso.ofBranchEquiv`) that fixes every label.
 
 This is the reconstruction in McDuff–Salamon, Appendix D. Their cross ratio is normalized
 differently: their `w_{ijkl}` is `OnePoint.crossRatio z_i z_k z_j z_l`, so a statement there about
@@ -662,9 +661,11 @@ theorem nonempty_iso_iff_crossRatios_eq (hC : C.IsStable) (hC' : C'.IsStable) :
   have hrev (p : C.Flag × Bool) : (serreGraphIso hC hC' h).equivE (p.1, !p.2) =
       (((serreGraphIso hC hC' h).equivE p).1, !((serreGraphIso hC hC' h).equivE p).2) :=
     ((serreGraphIso hC hC' h).map_rev p).trans (serreGraph_rev _)
-  refine ⟨TreeCurve.Iso.mk' (NodalGluing.Iso.ofBranchEquiv (componentEquiv hC hC' h) g
-    (serreGraphIso hC hC' h).equivE hrev fun p ↦ ?_) fun l ↦ ?_⟩
+  refine ⟨TreeCurve.Iso.ofBranchEquiv (componentEquiv hC hC' h) g (serreGraphIso hC hC' h).equivE
+    hrev fun p ↦ ?_⟩
+  rcases p with p | l
   · -- The flag point of `p` is the projection of a mark beyond `p`, and so is its image.
+    rw [Marking.specialPoint_inl, Sum.map_inl, Marking.specialPoint_inl]
     obtain ⟨i, -, -, hi, -⟩ := exists_ne_crosses hC p
     have hsrc : (serreGraph C'.data).src ((serreGraphIso hC hC' h).equivE p) =
         componentEquiv hC hC' h ((serreGraph C.data).src p) := by
@@ -672,15 +673,14 @@ theorem nonempty_iso_iff_crossRatios_eq (hC : C.IsStable) (hC' : C'.IsStable) :
       rwa [serreGraphIso_equivV] at this
     have hi' := (crosses_serreGraphIso_iff (hC := hC) (hC' := hC') (h := h)).2 hi
     rw [componentEquiv_fst_marking_point] at hi'
-    rw [Diffeomorph.sigmaCongr_apply]
     have hsrc' : (flagPoint C'.data ((serreGraphIso hC hC' h).equivE p)).1 =
         componentEquiv hC hC' h (flagPoint C.data p).1 :=
       (serreGraph_src _).symm.trans (hsrc.trans (congrArg _ (serreGraph_src p)))
     exact Sigma.ext hsrc'.symm <| heq_of_eq <|
       (congrArg (g _) (pointToward_eq_flagPoint (serreGraph_src p) hi).symm).trans
         ((hg _ i).trans (pointToward_eq_flagPoint hsrc hi'))
-  · refine (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans <|
-      Sigma.ext (componentEquiv_fst_marking_point l) (heq_of_eq ?_)
+  · rw [Marking.specialPoint_inr, Sum.map_inr, id_eq, Marking.specialPoint_inr]
+    refine Sigma.ext (componentEquiv_fst_marking_point l) (heq_of_eq ?_)
     rw [← pointToward_fst, hg, componentEquiv_fst_marking_point, pointToward_fst]
 
 end SameCrossRatios
