@@ -48,8 +48,10 @@ forest, the class of a component lies between the classes of two others exactly 
 of that class lies between them (`TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`), by
 `TauCeti.SerreGraph.IsAcyclic.isBetween_collapse_iff`, and the distance between two classes counts
 the crossed branches of remaining nodes (`TauCeti.NodalGluing.dist_serreGraph_contractNodes`), by
-`TauCeti.SerreGraph.IsAcyclic.dist_collapse`. So in a forest each class is a convex set of
-components (`TauCeti.NodalGluing.FlagPairData.isConvex_setOf_contractClass_eq`). Contracting no
+`TauCeti.SerreGraph.IsAcyclic.dist_collapse`. In a forest each class is a convex set of
+components (`TauCeti.NodalGluing.FlagPairData.isConvex_setOf_contractClass_eq`), since the fibres
+of the collapse map of a forest are convex
+(`TauCeti.SerreGraph.IsAcyclic.isConvex_collapseVertex_preimage_singleton`). Contracting no
 node leaves each component in a class of its own
 (`TauCeti.NodalGluing.FlagPairData.contractClassEquivOfEmpty`).
 
@@ -300,12 +302,8 @@ theorem contractClass_eq_iff (hT : (serreGraph d).IsTree) {i j : ι} :
 /-- **A class is convex.** If the Serre graph of `d` is a forest, the components in one class
 form a convex set of it: a component between two components of the class lies in the class. -/
 theorem isConvex_setOf_contractClass_eq (hT : (serreGraph d).IsAcyclic) (c : d.ContractClass S) :
-    (serreGraph d).IsConvex {i | d.contractClass S i = c} := by
-  refine hT.isConvex_iff_forall_isBetween.2 fun i hi j hj k hk ↦ ?_
-  have h := (isBetween_serreGraph_contractNodes_iff (S := S) hT).2 ⟨k, rfl, hk⟩
-  rw [Set.mem_ofPred_eq] at hi hj
-  rw [hi, hj, SerreGraph.isBetween_self_iff] at h
-  exact h
+    (serreGraph d).IsConvex {i | d.contractClass S i = c} :=
+  hT.isConvex_collapseVertex_preimage_singleton _ (rev_mem_setOf_fst_mem d S) c
 
 /-! ### Contracting no node -/
 

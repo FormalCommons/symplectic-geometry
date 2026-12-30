@@ -92,12 +92,9 @@ theorem IsStable.two_lt_encard_contractClass [Fintype L] (hC : C.IsStable)
     rw [Set.mem_toFinset] at hu
     have hsub : C.marking.specialPoints u ⊆ (fun p ↦ (C.marking.specialPoint p).2) ''
         ↑({p ∈ A | (C.marking.specialPoint p).1 = u}) := by
-      intro z hz
-      rw [Marking.specialPoints_eq_preimage_range] at hz
-      obtain ⟨p, hp⟩ := hz
-      refine ⟨p, ?_, congrArg (fun x : Σ _ : C.V, OnePoint ℂ ↦ x.2) hp⟩
-      simp only [A, coe_filter, mem_filter, mem_univ, true_and, Set.mem_ofPred_eq, hp, and_true]
-      exact hu
+      rw [Marking.specialPoints_eq_image]
+      exact Set.image_mono fun p hp ↦ by
+        simp only [Set.mem_ofPred_eq] at hp; simpa [A, T, hp] using hu
     have h3 := ((C.isStable_iff_forall_two_lt_encard.1 hC u).trans_le
       ((Set.encard_le_encard hsub).trans (Set.encard_image_le _ _)))
     rw [Set.encard_coe_eq_coe_finsetCard] at h3
