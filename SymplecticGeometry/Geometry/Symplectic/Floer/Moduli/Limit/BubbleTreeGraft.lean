@@ -554,13 +554,15 @@ are the images of its children there. The image of the root of `S k` hangs under
 theorem isFullSubtreeEmbedding_graftInr (u : T.ι → OnePoint ℂ → M)
     (v : (k : κ) → (S k).ι → OnePoint ℂ → M) (k : κ) :
     (T.graft site pt S hpt hw).IsFullSubtreeEmbedding (graftSphere u v) (S k) (v k)
-      ⟨T.graftInr site pt S hpt hw k, T.graftInr_injective site pt S hpt hw k⟩ where
-  parent_eq _ _ h := graft_parent_graftInr_of_parent_eq_some h
+      (T.graftInrEmbedding site pt S hpt hw k) where
+  parent_eq _ _ h := by
+    simpa only [graftInrEmbedding_apply] using graft_parent_graftInr_of_parent_eq_some h
   exists_eq_of_parent_eq_some _ _ h := by
+    rw [graftInrEmbedding_apply] at h
     obtain ⟨j', rfl, hj'⟩ := graft_parent_eq_some_graftInr_iff.1 h
-    exact ⟨j', hj', rfl⟩
-  w_eq j _ := graft_w_graftInr T site pt S hpt hw k j
-  sphere_eq := graftSphere_graftInr u v k
+    exact ⟨j', hj', graftInrEmbedding_apply ..⟩
+  w_eq j _ := by rw [graftInrEmbedding_apply, graft_w_graftInr]
+  sphere_eq j := by rw [graftInrEmbedding_apply, graftSphere_graftInr]
 
 end Sphere
 

@@ -76,15 +76,20 @@ abbrev addRoot : BubbleLevelTree w₁ :=
   (single w₁).graft (fun _ : Unit ↦ ()) (fun _ ↦ w) (fun _ ↦ T) (fun _ _ _ _ ↦ rfl)
     (fun _ _ h ↦ nomatch h)
 
-/-- **The levels of `T` as levels of `addRoot T w₁`**, through `graftInr`. -/
+/-- **The levels of `T` as levels of `addRoot T w₁`**, through `graftInrEmbedding`. -/
 def addRootEmb : T.ι ↪ (T.addRoot w₁).ι :=
-  ⟨(single w₁).graftInr (fun _ : Unit ↦ ()) (fun _ ↦ w) (fun _ ↦ T) (fun _ _ _ _ ↦ rfl)
-    (fun _ _ h ↦ nomatch h) (), graftInr_injective _ _ _ _ _ _ ()⟩
+  (single w₁).graftInrEmbedding (fun _ : Unit ↦ ()) (fun _ ↦ w) (fun _ ↦ T) (fun _ _ _ _ ↦ rfl)
+    (fun _ _ h ↦ nomatch h) ()
+
+theorem addRootEmb_def :
+    T.addRootEmb w₁ = (single w₁).graftInrEmbedding (fun _ : Unit ↦ ()) (fun _ ↦ w) (fun _ ↦ T)
+      (fun _ _ _ _ ↦ rfl) (fun _ _ h ↦ nomatch h) () :=
+  (rfl)
 
 theorem addRootEmb_apply (a : T.ι) :
     T.addRootEmb w₁ a = (single w₁).graftInr (fun _ : Unit ↦ ()) (fun _ ↦ w) (fun _ ↦ T)
-      (fun _ _ _ _ ↦ rfl) (fun _ _ h ↦ nomatch h) () a :=
-  (rfl)
+      (fun _ _ _ _ ↦ rfl) (fun _ _ h ↦ nomatch h) () a := by
+  rw [addRootEmb_def, graftInrEmbedding_apply]
 
 /-- No level of `T` is the new root. -/
 theorem addRootEmb_ne_root (a : T.ι) : T.addRootEmb w₁ a ≠ (T.addRoot w₁).root := by
@@ -155,7 +160,8 @@ theorem exists_eq_addRootEmb_of_parent_eq_some {a : T.ι} {r : (T.addRoot w₁).
     (h : (T.addRoot w₁).parent r = some (T.addRootEmb w₁ a)) :
     ∃ j, r = T.addRootEmb w₁ j ∧ T.parent j = some a := by
   rw [addRootEmb_apply] at h
-  exact graft_parent_eq_some_graftInr_iff.1 h
+  obtain ⟨j, rfl, hj⟩ := graft_parent_eq_some_graftInr_iff.1 h
+  exact ⟨j, (addRootEmb_apply ..).symm, hj⟩
 
 /-- **A level of `T` has the image of a level `b` of `T` as parent** in `addRoot T w₁` exactly
 when it has `b` as parent in `T`. -/
@@ -225,7 +231,7 @@ keeps its sphere, and the children of the image of a level are the images of its
 (`isFullSubtreeEmbedding_graftInr`). -/
 theorem isFullSubtreeEmbedding_addRootEmb (u : T.ι → OnePoint ℂ → M) :
     (T.addRoot w₁).IsFullSubtreeEmbedding (T.addRootSphere w₁ u) T u (T.addRootEmb w₁) := by
-  rw [addRootSphere_def]
+  rw [addRootSphere_def, addRootEmb_def]
   exact isFullSubtreeEmbedding_graftInr (T := single w₁) _ (fun _ ↦ u) ()
 
 end Sphere
