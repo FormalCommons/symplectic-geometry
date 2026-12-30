@@ -16,7 +16,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 Let `x : Floer.ThickenedTrajectory σ p q β h 𝔰 A` be a thickened trajectory and `α ∈ A` a datum.
 The segment of `α`, `x.domain.segment (x.start α) (x.stop α) _`, is a tree of spheres; marked by
 the marking `x.marking α`, which adds the extra marks of `α` to the two marks of the segment, it
-is `Floer.ThickenedTrajectory.datumTreeCurve x α`, and `x.φ α` is an isomorphism of marked curves
+is `Floer.ThickenedTrajectory.markedSegment x α`, and `x.φ α` is an isomorphism of marked curves
 from it onto the curve over `x.b α` of the chart of `α`.
 
 This file gives Möbius coordinates at the branches of the nodes of that curve
@@ -40,8 +40,6 @@ at a node becomes `ε⁻² τ` in these coordinates, and a displacement `y` of a
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.datumTreeCurve`: the segment of a datum, marked
-  by its marking.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.branchScale`: the rescaling factor `ε > 0`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.branchCoord`: the branch coordinates of a datum.
 
@@ -80,12 +78,14 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   {A : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
   (x : ThickenedTrajectory σ p q β h 𝔰 A) (α : A)
 
-/-- **The segment of a datum, marked by its marking.** The tree of spheres of the segment of `α`,
-with its marks replaced by `x.marking α`: the two marks of the segment and the extra marks of
-`α`. The isomorphism `x.φ α` goes from it onto the curve over `x.b α`. -/
-abbrev datumTreeCurve : StableCurve.TreeCurve (Fin 2 ⊕ Fin α.val.2.r) :=
-  (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).toTreeCurve.withMarking
-    (x.marking α)
+/-- A rescaling factor `ε > 0` whose rescaled centred coordinates of the segment of `α` have
+disjoint discs of radius `2` free of marks. -/
+private theorem exists_radiusTwoDiscs_centeredCoord_mul_dilation :
+    ∃ ε : ℝ, (x.markedSegment α).RadiusTwoDiscs
+      (fun e ↦ (x.markedSegment α).centeredCoord e * !![(ε : ℂ), 0; 0, 1])
+      (x.markedSegment α).specialVector ∧ 0 < ε :=
+  ((x.markedSegment α).eventually_radiusTwoDiscs_centeredCoord_mul_dilation.and
+    self_mem_nhdsWithin).exists
 
 /-- **The rescaling factor of the branch coordinates of a datum**: a number `ε > 0` such that the
 closed discs of radius `2` in the rescaled centred coordinates
@@ -93,47 +93,43 @@ closed discs of radius `2` in the rescaled centred coordinates
 and miss the marks of `x.marking α`. It exists by
 `TreeCurve.eventually_radiusTwoDiscs_centeredCoord_mul_dilation`. -/
 def branchScale : ℝ :=
-  ((x.datumTreeCurve α).eventually_radiusTwoDiscs_centeredCoord_mul_dilation.and
-    self_mem_nhdsWithin).exists.choose
+  (x.exists_radiusTwoDiscs_centeredCoord_mul_dilation α).choose
 
 /-- The rescaled centred coordinates of the segment of `α` by `x.branchScale α` have disjoint
 discs of radius `2` free of marks. -/
 theorem radiusTwoDiscs_branchScale :
-    (x.datumTreeCurve α).RadiusTwoDiscs
-      (fun e ↦ (x.datumTreeCurve α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1])
-      (x.datumTreeCurve α).specialVector :=
-  ((x.datumTreeCurve α).eventually_radiusTwoDiscs_centeredCoord_mul_dilation.and
-    self_mem_nhdsWithin).exists.choose_spec.1
+    (x.markedSegment α).RadiusTwoDiscs
+      (fun e ↦ (x.markedSegment α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1])
+      (x.markedSegment α).specialVector :=
+  (x.exists_radiusTwoDiscs_centeredCoord_mul_dilation α).choose_spec.1
 
 /-- The rescaling factor of the branch coordinates of a datum is positive. -/
 theorem branchScale_pos : 0 < x.branchScale α :=
-  ((x.datumTreeCurve α).eventually_radiusTwoDiscs_centeredCoord_mul_dilation.and
-    self_mem_nhdsWithin).exists.choose_spec.2
+  (x.exists_radiusTwoDiscs_centeredCoord_mul_dilation α).choose_spec.2
 
 /-- The rescaled centred coordinate of the segment of `α` at a branch, as an invertible
 matrix. -/
-private def branchMatrix (e : (x.datumTreeCurve α).Flag × Bool) : GL (Fin 2) ℂ :=
+private def branchMatrix (e : (x.markedSegment α).Flag × Bool) : GL (Fin 2) ℂ :=
   GeneralLinearGroup.mkOfDetNeZero
-    ((x.datumTreeCurve α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1])
-    ((x.datumTreeCurve α).det_centeredCoord_mul_dilation_ne_zero
+    ((x.markedSegment α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1])
+    ((x.markedSegment α).det_centeredCoord_mul_dilation_ne_zero
       (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne') e)
 
-private theorem coe_branchMatrix (e : (x.datumTreeCurve α).Flag × Bool) :
+private theorem coe_branchMatrix (e : (x.markedSegment α).Flag × Bool) :
     (x.branchMatrix α e : Matrix (Fin 2) (Fin 2) ℂ) =
-      (x.datumTreeCurve α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1] :=
+      (x.markedSegment α).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1] :=
   GeneralLinearGroup.val_mkOfDetNeZero _ _
 
-private theorem ofHomogeneous_branchMatrix_mulVec (e : (x.datumTreeCurve α).Flag × Bool) :
+private theorem ofHomogeneous_branchMatrix_mulVec (e : (x.markedSegment α).Flag × Bool) :
     ofHomogeneous ((x.branchMatrix α e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![0, 1]) =
-      (flagPoint (x.datumTreeCurve α).data e).2 := by
-  rw [coe_branchMatrix, mul_dilation_mulVec_vecCons_one, mul_zero,
-    ← StableCurve.TreeCurve.specialVector_inl,
-    StableCurve.TreeCurve.ofHomogeneous_specialVector, Marking.specialPoint_inl]
+      (flagPoint (x.markedSegment α).data e).2 := by
+  rw [coe_branchMatrix]
+  exact (x.markedSegment α).ofHomogeneous_centeredCoord_mul_dilation_mulVec_zero_one _ e
 
 private theorem radiusTwoDiscs_branchMatrix :
-    (x.datumTreeCurve α).RadiusTwoDiscs
+    (x.markedSegment α).RadiusTwoDiscs
       (fun e ↦ (x.branchMatrix α e : Matrix (Fin 2) (Fin 2) ℂ))
-      (x.datumTreeCurve α).specialVector := by
+      (x.markedSegment α).specialVector := by
   simpa only [coe_branchMatrix] using x.radiusTwoDiscs_branchScale α
 
 /-- **The branch coordinates of a datum** ([Pardon2016], §C.1): Möbius coordinates at the
