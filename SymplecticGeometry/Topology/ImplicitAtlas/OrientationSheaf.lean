@@ -520,6 +520,20 @@ theorem exists_restrictAction_eq_of_regZeroSetFootprint_eq {I : Finset A}
   rw [restrictAction_apply_coe, ImplicitAtlas.Core.coe_regLocusAct_apply]
   exact hg
 
+/-- **The fibres of the footprint map are finite.** The points of the regular zero set `Z_J` with
+a given footprint `p ∈ X` form a finite set: they lie in one orbit of the finite group `Γ_J`
+(`exists_restrictAction_eq_of_regZeroSetFootprint_eq`). -/
+theorem finite_setOf_regZeroSetFootprint_eq (J : Finset A) (p : X) :
+    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}.Finite := by
+  obtain h | ⟨z₀, hz₀⟩ := Set.eq_empty_or_nonempty
+    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}
+  · exact h ▸ Set.finite_empty
+  refine (Set.finite_range fun g ↦ restrictAction (Y := TopCat.of (𝒜.regLocus J))
+    (𝒜.regLocusAct J) (𝒜.regZeroSet J) (𝒜.mapsTo_regLocusAct_regZeroSet J) g z₀).subset
+    fun z hz ↦ ?_
+  exact exists_restrictAction_eq_of_regZeroSetFootprint_eq 𝒜
+    (Subtype.ext (hz₀.trans hz.symm))
+
 variable (k : Type w) [Ring k]
 
 /-- **The `Γ_I`-equivariant structure of the orientation sheaf of the regular locus** `X_I^reg`,
