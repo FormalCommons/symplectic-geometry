@@ -840,13 +840,11 @@ theorem pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification
   refine (Iso.inv_comp_eq _).2 ?_
   -- move `restrictRegStratumIicOrientationSheafIso` at `t'` past the inverse image, and read both
   -- boundary maps on stalks
-  have hN := Sheaf.stalkPullbackIso_hom_naturality (A := ModuleCat.{u} k)
+  refine Eq.trans ?_ (Sheaf.stalkPullbackIso_hom_naturality_assoc (A := ModuleCat.{u} k)
     (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
       (I := I) (Subtype.coe_le_coe.2 htt'.le))))
     (σ.restrictRegStratumIicOrientationSheafIso k I s t').hom
-    ((isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom y')
-  refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans ((eq_whisker hN _).trans
-    (Category.assoc _ _ _)))
+    ((isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom y') _)
   refine Eq.trans ?_ (whisker_eq _ (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
     I k (Subtype.coe_lt_coe.2 htt') hdim _).symm)
   refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker
