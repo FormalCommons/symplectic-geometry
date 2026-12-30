@@ -56,7 +56,7 @@ file sets up that index type and the data of the atlas on it, in the form that T
   an implicit atlas, and its lemmas follow the proofs of the fields of
   `TauCeti.ImplicitAtlas.relabel` there.
 
-The lemmas of `Thickening.lean`, `Thickening/Topology.lean`, `Thickening/FootprintMap.lean`,
+The lemmas of `Thickening/Basic.lean`, `Thickening/Topology.lean`, `Thickening/FootprintMap.lean`,
 `Thickening/Regular/RegLocus.lean` and `Thickening/Regular/FootprintMap.lean` that state the
 fields of `TauCeti.ImplicitAtlas.Core` are transferred to these data: the continuity and
 equivariance of the Kuranishi maps, the invariance of the regular loci under the actions, the
