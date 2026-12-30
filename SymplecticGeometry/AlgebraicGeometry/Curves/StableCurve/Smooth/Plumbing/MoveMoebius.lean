@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 
 /-!
 # Moving the special points of a tree of spheres by Möbius transformations
@@ -20,17 +21,27 @@ flag points and the marks of `C` to those of the moved tree. This is
 the diffeomorphisms `Diffeomorph.constSmul` of the Möbius action, the identity on the components
 and on the branches.
 
+When the flag points of `C` keep their positions and only the marks move, the identity of the
+normalization is an isomorphism of nodal curves from `C` to the moved tree,
+`TreeCurve.moveSpecialPointsDataIso`. It is not one of trees of spheres, since it does not carry
+the marks of `C` to those of the moved tree.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPointsIsoOfSmul`: the isomorphism from a
   tree of spheres to the tree with its special points moved by Möbius transformations of the
   components.
+* `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPointsDataIso`: the identity of the
+  normalization, as an isomorphism of nodal curves from a tree of spheres to the tree with its
+  marks moved and its flag points in place.
 
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPointsIsoOfSmul_mk` and
   `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_moveSpecialPointsIsoOfSmul_mk`:
   the isomorphism and its map of glued curves act on the component `v` by `z ↦ g v • z`.
+* `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPointsIsoOfSmul_symm_mk`: the inverse of
+  the isomorphism acts on the component `v` by `z ↦ (g v)⁻¹ • z`.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchEquiv_moveSpecialPointsIsoOfSmul`: the
   isomorphism is the identity on the branches.
 -/
@@ -78,6 +89,15 @@ theorem moveSpecialPointsIsoOfSmul_mk (v : C.V) (z : OnePoint ℂ) :
   exact (TreeCurve.Iso.ofBranchEquiv_apply ..).trans
     (Sigma.ext rfl (heq_of_eq (Diffeomorph.constSmul_apply _ _)))
 
+/-- The inverse of `TreeCurve.moveSpecialPointsIsoOfSmul` sends the point `z` of a component `v`
+to the point `(g v)⁻¹ • z` of `v`. -/
+@[simp]
+theorem moveSpecialPointsIsoOfSmul_symm_mk (v : C.V) (z : OnePoint ℂ) :
+    (moveSpecialPointsIsoOfSmul hx hg).symm (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) =
+      ⟨v, (g v)⁻¹ • z⟩ := by
+  conv_lhs => rw [← smul_inv_smul (g v) z, ← moveSpecialPointsIsoOfSmul_mk hx hg]
+  exact AuxiliaryIso.symm_apply_apply _ _
+
 /-- The isomorphism `TreeCurve.moveSpecialPointsIsoOfSmul` sends each branch of a node of `C` to
 the same branch of the moved tree, whose nodes are those of `C`. -/
 @[simp]
@@ -105,6 +125,32 @@ theorem gluedCurveHomeomorph_moveSpecialPointsIsoOfSmul_mk (v : C.V) (z : OnePoi
       Quotient.mk _ (⟨v, g v • z⟩ : Σ _ : C.V, OnePoint ℂ) := by
   rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso,
     moveSpecialPointsIsoOfSmul_mk]
+
+section FlagPoint
+
+variable (hf : ∀ e, x (.inl e) = (flagPoint C.data e).2)
+
+/-- **Moving only the marks is an isomorphism of nodal curves.** If every flag point of `C` keeps
+its position, the identity of the normalization of `C` is an isomorphism of nodal curves from `C`
+to `C.moveSpecialPoints x hx`. The marks may move, so it is not an isomorphism of trees of
+spheres. -/
+noncomputable def moveSpecialPointsDataIso :
+    NodalGluing.Iso 𝓘(ℂ) ∞ C.data (C.moveSpecialPoints x hx).data :=
+  NodalGluing.Iso.ofBranchEquiv (Equiv.refl C.V) (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
+    (Equiv.refl _) (fun _ ↦ rfl) fun e ↦
+      -- Composed as terms: the flag points of the moved tree lie on the components of `C` only
+      -- up to unfolding, so `rw` cannot use `flagPoint_data_moveSpecialPoints`.
+      (Diffeomorph.sigmaCongr_apply _ _ _).trans
+        ((congrArg (fun z : OnePoint ℂ ↦ (⟨(flagPoint C.data e).1, z⟩ : Σ _ : C.V, OnePoint ℂ))
+          (hf e).symm).trans (flagPoint_data_moveSpecialPoints hx e).symm)
+
+/-- The isomorphism `TreeCurve.moveSpecialPointsDataIso` is the identity of the normalization. -/
+@[simp]
+theorem moveSpecialPointsDataIso_apply (p : Σ _ : C.V, OnePoint ℂ) :
+    moveSpecialPointsDataIso hx hf p = p :=
+  NodalGluing.Iso.ofBranchEquiv_apply _ _ _
+
+end FlagPoint
 
 end TreeCurve
 
