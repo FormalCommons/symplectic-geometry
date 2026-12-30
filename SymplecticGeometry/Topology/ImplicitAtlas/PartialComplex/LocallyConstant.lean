@@ -22,6 +22,9 @@ by `TopPair.diagonalChainActionLocallyConstantSmul`.
 Main results:
 
 * `TauCeti.ImplicitAtlas.invariantChainsLocallyConstantSmul_def`: the definition;
+* `TauCeti.ImplicitAtlas.invariantChainsLocallyConstantSmul_one` and
+  `TauCeti.ImplicitAtlas.invariantChainsLocallyConstantSmul_mul`: the function `1` gives the
+  identity, and a product gives the composite;
 * `TauCeti.ImplicitAtlas.invariantChainsFunctor_map_comp_invariantChainsLocallyConstantSmul`:
   naturality in equivariant maps of pairs `τ : P ⟶ P'`, for functions `d` on `P` and `d'` on `P'`
   with `d` the pullback of `d'` along `τ`.
@@ -67,6 +70,49 @@ lemma invariantChainsLocallyConstantSmul_def (P : SingleObj ((α : B) → Γ α)
           (partialVirtualCoefficients ρ k B) P d hd)) (ComplexShape.embeddingUpIntLE n) :=
   (rfl)
 
+/-- The constant function `1` gives the identity of the invariant chains. -/
+@[simp]
+lemma invariantChainsLocallyConstantSmul_one (P : SingleObj ((α : B) → Γ α) ⥤ TopPair.{u})
+    (hd : ∀ g : (α : B) → Γ α,
+      (1 : LocallyConstant (P.obj (SingleObj.star _)).fst k).comap
+        (TopPair.Hom.fst (P.map (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom = 1) :
+    invariantChainsLocallyConstantSmul ρ k B n P 1 hd = 𝟙 _ := by
+  rw [invariantChainsLocallyConstantSmul_def, TopPair.diagonalChainActionLocallyConstantSmul_one]
+  have h : limMap (𝟙 (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)) = 𝟙 _ :=
+    limit.hom_ext fun j ↦ by simp
+  rw [h]
+  exact HomologicalComplex.extendMap_id ..
+
+/-- The product `d * e` of invariant functions gives the endomorphism of the invariant chains for
+`d` followed by that for `e`. -/
+lemma invariantChainsLocallyConstantSmul_mul (P : SingleObj ((α : B) → Γ α) ⥤ TopPair.{u})
+    (d e : LocallyConstant (P.obj (SingleObj.star _)).fst k)
+    (hd : ∀ g : (α : B) → Γ α,
+      d.comap (TopPair.Hom.fst (P.map (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom =
+        d)
+    (he : ∀ g : (α : B) → Γ α,
+      e.comap (TopPair.Hom.fst (P.map (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom =
+        e)
+    (hde : ∀ g : (α : B) → Γ α,
+      (d * e).comap
+        (TopPair.Hom.fst (P.map (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom = d * e) :
+    invariantChainsLocallyConstantSmul ρ k B n P (d * e) hde =
+      invariantChainsLocallyConstantSmul ρ k B n P d hd ≫
+        invariantChainsLocallyConstantSmul ρ k B n P e he := by
+  rw [invariantChainsLocallyConstantSmul_def, invariantChainsLocallyConstantSmul_def,
+    invariantChainsLocallyConstantSmul_def,
+    TopPair.diagonalChainActionLocallyConstantSmul_mul _ _ d e hd he hde]
+  have h : limMap (TopPair.diagonalChainActionLocallyConstantSmul
+      (partialVirtualCoefficients ρ k B) P d hd ≫ TopPair.diagonalChainActionLocallyConstantSmul
+        (partialVirtualCoefficients ρ k B) P e he) =
+      limMap (TopPair.diagonalChainActionLocallyConstantSmul
+        (partialVirtualCoefficients ρ k B) P d hd) ≫
+        limMap (TopPair.diagonalChainActionLocallyConstantSmul
+          (partialVirtualCoefficients ρ k B) P e he) :=
+    limit.hom_ext fun j ↦ by simp
+  rw [h]
+  exact HomologicalComplex.extendMap_comp ..
+
 /-- **Naturality of the multiplication of invariant chains.** For an equivariant map of pairs
 `τ : P ⟶ P'` and invariant locally constant functions `d` on the ambient space of `P` and `d'` on
 that of `P'`, with `d` the pullback of `d'` along `τ`, the map of invariant chains induced by `τ`
@@ -95,7 +141,7 @@ lemma invariantChainsFunctor_map_comp_invariantChainsLocallyConstantSmul
   -- `invariantChainsFunctor` and as extensions of limits, which blocks rewriting.
   exact (HomologicalComplex.extendMap_comp ..).symm.trans <|
     (congrArg (HomologicalComplex.extendMap · (ComplexShape.embeddingUpIntLE n))
-      (TopPair.limMap_diagonalChainActionMap_comp_limMap_locallyConstantSmul _ τ d hd d' hd'
-        hτ)).trans (HomologicalComplex.extendMap_comp ..)
+      (TopPair.limMap_diagonalChainActionMap_comp_limMap_diagonalChainActionLocallyConstantSmul _ τ
+        d hd d' hd' hτ)).trans (HomologicalComplex.extendMap_comp ..)
 
 end TauCeti.ImplicitAtlas

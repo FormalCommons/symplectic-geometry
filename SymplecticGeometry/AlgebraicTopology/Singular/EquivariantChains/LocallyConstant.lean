@@ -28,14 +28,20 @@ Main results:
 
 * `TopPair.singularChainComplexπFst_singularChainLocallyConstantSmul`: the relative multiplication
   is the absolute one followed by the quotient map;
+* `TopPair.singularChainLocallyConstantSmul_const`, `_zero`, `_one`, `_add`, `_neg`, `_sub`,
+  `_mul` and `_comm`: the relative multiplication for constants, sums, differences and products;
 * `TopPair.singularChainLocallyConstantSmul_naturality` and
   `TopPair.singularChainLocallyConstantSmul_coefficient_naturality`: compatibility with maps of
   pairs and with changes of coefficients;
 * `TopPair.diagonalChainActionLocallyConstantSmul_app_comp_eqToHom` and
   `TopPair.limMap_diagonalChainActionLocallyConstantSmul_π_comp_eqToHom`: the endomorphism of the
   action, and the induced map of invariant chains, read in the relative chain complex;
+* `TopPair.diagonalChainActionLocallyConstantSmul_one` and
+  `TopPair.diagonalChainActionLocallyConstantSmul_mul`: the function `1` gives the identity, and a
+  product gives the composite;
 * `TopPair.diagonalChainActionMap_comp_diagonalChainActionLocallyConstantSmul` and its form on
-  invariant chains `TopPair.limMap_diagonalChainActionMap_comp_limMap_locallyConstantSmul`:
+  invariant chains
+  `TopPair.limMap_diagonalChainActionMap_comp_limMap_diagonalChainActionLocallyConstantSmul`:
   naturality in equivariant maps of pairs `τ : P ⟶ P'`, for functions `d` on `P` and `d'` on `P'`
   with `d` the pullback of `d'` along `τ`; when `τ` is the identity on the ambient spaces, this
   says that `d` and `d'` are the same function.
@@ -97,13 +103,56 @@ lemma singularChainLocallyConstantSmul_const (r : R) :
   refine (cancel_epi (P.singularChainComplexπFst M)).1 ?_
   simp
 
+@[simp]
+lemma singularChainLocallyConstantSmul_zero :
+    P.singularChainLocallyConstantSmul M (0 : LocallyConstant P.fst R) = 0 := by
+  refine (cancel_epi (P.singularChainComplexπFst M)).1 ?_
+  simp
+
+@[simp]
+lemma singularChainLocallyConstantSmul_one :
+    P.singularChainLocallyConstantSmul M (1 : LocallyConstant P.fst R) = 𝟙 _ := by
+  refine (cancel_epi (P.singularChainComplexπFst M)).1 ?_
+  simp
+
+@[simp]
+lemma singularChainLocallyConstantSmul_add (d e : LocallyConstant P.fst R) :
+    P.singularChainLocallyConstantSmul M (d + e) =
+      P.singularChainLocallyConstantSmul M d + P.singularChainLocallyConstantSmul M e := by
+  refine (cancel_epi (P.singularChainComplexπFst M)).1 ?_
+  simp
+
+@[simp]
+lemma singularChainLocallyConstantSmul_neg {R : Type u'} [Ring R] [Linear R C]
+    (d : LocallyConstant P.fst R) :
+    P.singularChainLocallyConstantSmul M (-d) = -P.singularChainLocallyConstantSmul M d := by
+  refine (cancel_epi (P.singularChainComplexπFst M)).1 ?_
+  simp
+
+@[simp]
+lemma singularChainLocallyConstantSmul_sub {R : Type u'} [Ring R] [Linear R C]
+    (d e : LocallyConstant P.fst R) :
+    P.singularChainLocallyConstantSmul M (d - e) =
+      P.singularChainLocallyConstantSmul M d - P.singularChainLocallyConstantSmul M e := by
+  refine (cancel_epi (P.singularChainComplexπFst M)).1 ?_
+  simp
+
 /-- The product `d * e` acts on relative chains as multiplication by `d` followed by
-multiplication by `e`. -/
+multiplication by `e`; for a commutative `R` the order does not matter, by
+`TopPair.singularChainLocallyConstantSmul_comm`. -/
 lemma singularChainLocallyConstantSmul_mul (d e : LocallyConstant P.fst R) :
     P.singularChainLocallyConstantSmul M (d * e) =
       P.singularChainLocallyConstantSmul M d ≫ P.singularChainLocallyConstantSmul M e := by
   refine (cancel_epi (P.singularChainComplexπFst M)).1 ?_
   simp [TauCeti.singularChainLocallyConstantSmul_mul]
+
+/-- For a commutative `R`, multiplications of relative chains by two locally constant functions
+commute. -/
+lemma singularChainLocallyConstantSmul_comm {R : Type u'} [CommSemiring R] [Linear R C]
+    (d e : LocallyConstant P.fst R) :
+    P.singularChainLocallyConstantSmul M d ≫ P.singularChainLocallyConstantSmul M e =
+      P.singularChainLocallyConstantSmul M e ≫ P.singularChainLocallyConstantSmul M d := by
+  rw [← singularChainLocallyConstantSmul_mul, ← singularChainLocallyConstantSmul_mul, mul_comm]
 
 variable {P} in
 /-- Multiplication by `d` on relative chains commutes with the chain map of a map of pairs
@@ -194,6 +243,37 @@ lemma limMap_diagonalChainActionLocallyConstantSmul_π_comp_eqToHom
         (P.obj Y).singularChainLocallyConstantSmul (L.obj Y) d := by
   rw [limMap_π_assoc, Category.assoc, diagonalChainActionLocallyConstantSmul_app_comp_eqToHom]
 
+/-- The constant function `1` gives the identity of the diagonal action. -/
+@[simp]
+lemma diagonalChainActionLocallyConstantSmul_one
+    (hd : ∀ g : G, (1 : LocallyConstant (P.obj (SingleObj.star G)).fst R).comap
+      (Hom.fst (P.map (X := SingleObj.star G) (Y := SingleObj.star G) g)).hom = 1) :
+    diagonalChainActionLocallyConstantSmul L P 1 hd = 𝟙 _ := by
+  ext Y : 2
+  rw [← cancel_mono (eqToHom (diagonalChainAction_obj_eq L (P := P) Y)),
+    diagonalChainActionLocallyConstantSmul_app_comp_eqToHom, singularChainLocallyConstantSmul_one,
+    NatTrans.id_app, Category.comp_id, Category.id_comp]
+
+/-- The product `d * e` of invariant functions gives the endomorphism of the diagonal action for
+`d` followed by that for `e`. -/
+lemma diagonalChainActionLocallyConstantSmul_mul
+    (d e : LocallyConstant (P.obj (SingleObj.star G)).fst R)
+    (hd : ∀ g : G,
+      d.comap (Hom.fst (P.map (X := SingleObj.star G) (Y := SingleObj.star G) g)).hom = d)
+    (he : ∀ g : G,
+      e.comap (Hom.fst (P.map (X := SingleObj.star G) (Y := SingleObj.star G) g)).hom = e)
+    (hde : ∀ g : G, (d * e).comap
+      (Hom.fst (P.map (X := SingleObj.star G) (Y := SingleObj.star G) g)).hom = d * e) :
+    diagonalChainActionLocallyConstantSmul L P (d * e) hde =
+      diagonalChainActionLocallyConstantSmul L P d hd ≫
+        diagonalChainActionLocallyConstantSmul L P e he := by
+  ext Y : 2
+  rw [← cancel_mono (eqToHom (diagonalChainAction_obj_eq L (P := P) Y)), NatTrans.comp_app,
+    Category.assoc, diagonalChainActionLocallyConstantSmul_app_comp_eqToHom,
+    diagonalChainActionLocallyConstantSmul_app_comp_eqToHom,
+    diagonalChainActionLocallyConstantSmul_app_comp_eqToHom_assoc,
+    singularChainLocallyConstantSmul_mul]
+
 variable {P} {P' : SingleObj G ⥤ TopPair.{w}}
 
 /-- **Naturality of the multiplication by an invariant locally constant function.** For an
@@ -232,7 +312,7 @@ lemma diagonalChainActionMap_comp_diagonalChainActionLocallyConstantSmul (τ : P
 chains: the map of invariant chains induced by `τ` intertwines the multiplications by `d` and by
 `d'`. -/
 @[reassoc]
-lemma limMap_diagonalChainActionMap_comp_limMap_locallyConstantSmul
+lemma limMap_diagonalChainActionMap_comp_limMap_diagonalChainActionLocallyConstantSmul
     [HasLimit (diagonalChainAction L P)] [HasLimit (diagonalChainAction L P')] (τ : P ⟶ P')
     (d : LocallyConstant (P.obj (SingleObj.star G)).fst R)
     (hd : ∀ g : G,
