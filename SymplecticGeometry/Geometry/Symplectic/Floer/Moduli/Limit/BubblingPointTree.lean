@@ -531,7 +531,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   · rw [hsum.sum_energy, ← T.eq_sum_energy]
   · exact (hιT _).trans (BubbleLevelTree.addRootSphere_addRootEmb _ _ _ _)
   · refine BubbleLevelTree.IsRescalingTree.of_comp hφ₁.injective ?_
-    convert (hP k).1 using 2 with b ν
+    convert hP k using 2 with b ν
     rw [hj₁' k b]
   · exact ⟨_, by simpa only [← hj₁ k, BubbleLevelTree.addRootSphere_addRootEmb] using hPc k⟩
   · rw [hwn, hn₂, BubbleLevelTree.addRoot_w_addRootEmb]
