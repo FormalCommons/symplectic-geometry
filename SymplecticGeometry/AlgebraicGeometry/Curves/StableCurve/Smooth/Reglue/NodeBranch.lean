@@ -78,12 +78,12 @@ open scoped Moduli in
 /-- Step of `TreeCurve.eventually_nodeBranch_subset_image_reglueMove`, for fixed `(σ, τ, x)` at
 which the regluing with an extra point lies over `reglueBase`, off the node locus, and is open onto
 the fibre along complex lines at the nonzero points of the plumbed domain of `v` at no node that
-stays; lies over `reglueBase` and in the node locus at the moved flag point `w₀` of a branch `e`
-on `v` whose node stays; and is continuous near `w₀`, where the points lie in the thick domain. -/
+stays; lies over `reglueBase` and in the node locus at the moved flag point `w₀ = Z e *ᵥ ![σ e, 1]`
+of a branch `e`; and is continuous near `w₀`, where the points lie in the thick domain. -/
 private theorem nodeBranch_subset_image_reglueMove_of_forall [hL : Fact (3 ≤ Fintype.card (K ⊕ M))]
     {hC : C.IsStable} (hdet : ∀ e, (Z e).det ≠ 0) {σ : (serreGraph C.data).E → ℂ}
     {τ : C.Flag → ℂ} {x : M → Fin 2 → ℂ} {v : C.V} {e : (serreGraph C.data).E}
-    (hev : (flagPoint C.data e).1 = v) (he : τ e.1 = 0) (hτ : ∀ f, ‖τ f‖ < 1)
+    (hτ : ∀ f, ‖τ f‖ < 1)
     (hct : ∀ᶠ w in 𝓝 (Z e *ᵥ ![σ e, 1]), ContinuousAt (C.reglueMove hC y Z σ τ x v) w ∧
       w ∈ C.reglueThickDomain Z σ τ v)
     (hproj : ∀ w : Fin 2 → ℂ, w ≠ 0 → w ∈ C.regluePlumbedDomain Z σ τ v →
@@ -234,7 +234,7 @@ theorem eventually_nodeBranch_subset_image_reglueMove [hL : Fact (3 ≤ Fintype.
   have hst₀ : C.IsAtStayingNode Z p.1.1 p.1.2 v (Z e *ᵥ ![p.1.1 e, 1]) :=
     (C.isAtStayingNode_def Z p.1.1 p.1.2 v _).2 ⟨e, hev, he, by
       rw [det_fin_two]; simp only [of_apply, cons_val_zero, cons_val_one]; ring⟩
-  exact C.nodeBranch_subset_image_reglueMove_of_forall y hdet hev he hτ (hct v e hev he) (hproj v)
+  exact C.nodeBranch_subset_image_reglueMove_of_forall y hdet hτ (hct v e hev he) (hproj v)
     (hproj₀ v _ hw₀ hst₀) (hoff v) (hnode v _ hw₀ hst₀) (hline v) hφ hN
 
 end TreeCurve
