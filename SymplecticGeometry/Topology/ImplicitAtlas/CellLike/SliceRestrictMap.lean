@@ -336,10 +336,17 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   have hfJ : IsLocalHomeomorph 𝔧 :=
     ((𝓗 (𝔡 s J)).isOpenEmbedding_subtypeVal_interior (σ.regStratumIic J s)).isLocalHomeomorph
   have hνJ := (𝔫).comp_of_finrank_eq (I₀ := 𝓔 (𝔡 s J)) hfJ rfl
-  let φJ := (𝔫).interiorToPreimage
-  have hφJ : IsLocalHomeomorph φJ := (𝔫).isLocalHomeomorph_interiorToPreimage
+  -- `φJ : D° → 𝔧⁻¹ D` is the homeomorphism `interiorSliceHomeomorph`, written out pointwise so
+  -- that the equations between the maps below, which keep every point, hold by `ext; rfl`
+  let φJ : C((𝓗 (𝔡 s I)).interior 𝔇, 𝔧 ⁻¹' 𝔇) :=
+    ⟨fun y ↦ ⟨(𝔫).interiorInclusion y, y.val.property⟩, by fun_prop⟩
+  have hφJe : (𝔫).interiorSliceHomeomorph.toContinuousMap = φJ :=
+    ContinuousMap.ext (𝔫).interiorSliceHomeomorph_apply
+  have hφJ : IsLocalHomeomorph φJ := by
+    rw [← hφJe]
+    exact (𝔫).interiorSliceHomeomorph.isLocalHomeomorph
   rw [pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
-    𝔫 k hfJ hνJ _ hφJ hj (𝔫).restrictPreimage_comp_interiorToPreimage rfl]
+    𝔫 k hfJ hνJ _ hφJ hj rfl rfl]
   -- move the restriction map of `Y_J^s` on the left past the twist and the identifications of
   -- inverse images, next to the comparison along `Y_J^s° → Y_J^s`
   conv_lhs => rw [← Functor.map_comp_assoc, ← Functor.map_comp,
