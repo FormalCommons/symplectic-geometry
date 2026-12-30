@@ -132,8 +132,9 @@ closed strata, are morphisms of equivariant sheaves, from the pushforward of the
 source (`isHom_restrictRegLocusOrientationSheafIso_hom`,
 `isHom_restrictRegStratumIicOrientationSheafIso_hom`): the transports of orientation sheaves along
 such homeomorphisms are equivariant
-(`SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`,
-`SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfHomeomorph_hom`).
+(`SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`, and
+`isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom` in the namespace
+`TauCeti.IsManifoldBoundaryPair`).
 
 ## References
 
@@ -1334,16 +1335,10 @@ theorem isHom_restrictRegStratumIicOrientationSheafIso_hom (t : Iic s) :
             t).orientationSheaf_def k).symm) ≫
         (σ.restrictRegStratumIicOrientationSheafIso k I s t).hom ≫
         eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k)) := by
-  rw [restrictRegStratumIicOrientationSheafIso_def,
-    IsManifoldBoundaryPair.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc, eqToHom_trans,
-    eqToHom_refl, Category.comp_id, ← Functor.map_comp_assoc, CategoryTheory.Functor.map_id,
-    Category.id_comp]
-  let := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-    t).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
-  exact isHom_orientationSheafPushforwardIsoOfHomeomorph_hom k _ _ _ _ _
-    (σ.restrictRegStratumIicHomeomorph_restrictAction I s t)
+  rw [restrictRegStratumIicOrientationSheafIso_def]
+  open IsManifoldBoundaryPair in
+  exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+    k _ _ _ _ _ (σ.restrictRegStratumIicHomeomorph_restrictAction I s t)
 
 end Equivariant
 
