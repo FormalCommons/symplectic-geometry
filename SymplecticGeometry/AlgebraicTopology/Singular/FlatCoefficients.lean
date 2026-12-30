@@ -60,36 +60,9 @@ noncomputable section
 
 open CategoryTheory Limits MonoidalCategory
 
-universe v v' w u
+universe u
 
 namespace TopPair
-
-section CoefficientIso
-
-variable {C : Type v} [Category.{v'} C] [HasCoproducts.{w} C] [Preadditive C]
-  [CategoryWithHomology C] {R R' : C}
-
-/-- The isomorphism `Hₙ(P; R) ≅ Hₙ(P; R')` of relative singular homology induced by an
-isomorphism of coefficients `e : R ≅ R'`: the change of coefficients along `e.hom`, with inverse
-the change of coefficients along `e.inv`. -/
-def singularHomologyCoefficientIso (e : R ≅ R') (P : TopPair.{w}) (n : ℕ) :
-    P.singularHomology R n ≅ P.singularHomology R' n where
-  hom := P.singularHomologyCoefficientMap e.hom n
-  inv := P.singularHomologyCoefficientMap e.inv n
-  hom_inv_id := singularHomologyCoefficientMap_hom_inv_id e P n
-  inv_hom_id := singularHomologyCoefficientMap_inv_hom_id e P n
-
-@[simp]
-lemma singularHomologyCoefficientIso_hom (e : R ≅ R') (P : TopPair.{w}) (n : ℕ) :
-    (singularHomologyCoefficientIso e P n).hom = P.singularHomologyCoefficientMap e.hom n :=
-  (rfl)
-
-@[simp]
-lemma singularHomologyCoefficientIso_inv (e : R ≅ R') (P : TopPair.{w}) (n : ℕ) :
-    (singularHomologyCoefficientIso e P n).inv = P.singularHomologyCoefficientMap e.inv n :=
-  (rfl)
-
-end CoefficientIso
 
 variable {k : Type u} [CommRing k] (P : TopPair.{u}) (M : ModuleCat.{u} k) [Module.Flat k M]
 
@@ -105,14 +78,14 @@ def singularHomologyTensorIso (n : ℕ) :
 lemma singularHomologyTensorIso_hom (n : ℕ) :
     (P.singularHomologyTensorIso M n).hom =
       (P.singularHomologyMapCoefficientsIso (tensorRight M) (𝟙_ _) n).hom ≫
-        P.singularHomologyCoefficientMap (λ_ M).hom n :=
-  (rfl)
+        P.singularHomologyCoefficientMap (λ_ M).hom n := by
+  rw [singularHomologyTensorIso, Iso.trans_hom, singularHomologyCoefficientIso_hom]
 
 lemma singularHomologyTensorIso_inv (n : ℕ) :
     (P.singularHomologyTensorIso M n).inv =
       P.singularHomologyCoefficientMap (λ_ M).inv n ≫
-        (P.singularHomologyMapCoefficientsIso (tensorRight M) (𝟙_ _) n).inv :=
-  (rfl)
+        (P.singularHomologyMapCoefficientsIso (tensorRight M) (𝟙_ _) n).inv := by
+  rw [singularHomologyTensorIso, Iso.trans_inv, singularHomologyCoefficientIso_inv]
 
 variable {P} in
 /-- The identification `Hₙ(P; k) ⊗ M ≅ Hₙ(P; M)` is natural in the topological pair `P`. -/

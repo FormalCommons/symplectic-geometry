@@ -40,7 +40,7 @@ internal hom functor `ihom L`. -/
 theorem IsLocallyConstantIn.sheafCompose_ihom {L : A} (e : L ≅ 𝟙_ A)
     [J.HasSheafCompose (ihom L)] {F : Sheaf J A} (hF : F.IsLocallyConstantIn J P) :
     ((sheafCompose J (ihom L)).obj F).IsLocallyConstantIn J P :=
-  hF.of_iso (sheafComposeIhomIsoOfIsoUnit e F).symm
+  hF.of_iso ((sheafComposeIhomIsoOfIsoUnit e).app F).symm
 
 end CategoryTheory.Sheaf
 
