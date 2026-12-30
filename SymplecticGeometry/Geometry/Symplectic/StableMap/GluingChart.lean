@@ -50,7 +50,8 @@ and maps the glued curve onto a fibre of the universal curve ([Pardon2016], Appe
   and the point off the nodes that stay, and the map of the curve over `b₀` onto its fibre at
   `(0, 0, x₀)`.
 * `SymplecticGeometry.CurveChart.IsGluingChart c`: the chart has a remarking at every point of its
-  base, gluing coordinates near every fibre (node charts `SymplecticGeometry.IsNodeChart` at its
+  base, a regluing at every point of its base in all Möbius coordinates, gluing coordinates near
+  every fibre (node charts `SymplecticGeometry.IsNodeChart` at its
   nodes whose gluing parameters, with further smooth functions, have a bijective differential).
 
 ## Main results
@@ -72,7 +73,7 @@ and maps the glued curve onto a fibre of the universal curve ([Pardon2016], Appe
   has unfoldings.
 * `SymplecticGeometry.isGluingChart_threePointedSphereChart`: the chart of the thrice-marked
   sphere has the gluing condition: it has no auxiliary marks, no nodes, and a base of dimension
-  `0`.
+  `0`, so its remarkings and regluings leave the base point where it is.
 
 ## References
 
@@ -165,32 +166,6 @@ structure Remarking (b₀ : c.B) where
   /-- At `b₀` with its auxiliary marks, `move` is the identity of the fibre over `b₀`. -/
   move_center : ∀ x : c.X, c.family.proj x = b₀ →
     move (b₀, fun j ↦ c.markSection (.inr j) b₀) x = x
-
-/-- **The gluing condition on a chart of stable curves**: what the gluing analysis of thickened
-moduli spaces of maps asks of a chart, beyond its node charts.
-
-* *Remarking*: the chart has a remarking (`CurveChart.Remarking`) at every point of its base.
-* *Gluing coordinates*: at every point `b₀` of the base, with the nodes `x₁, …, x_k` of its fibre,
-  there are node charts at them (`SymplecticGeometry.IsNodeChart`) with gluing parameters
-  `t₁, …, t_k`, and a function `s` to `ℝ^(dim - 2k)` smooth near `b₀`, such that
-  `b ↦ (s b, t₁ b, …, t_k b)` has a bijective differential at `b₀`: the gluing parameters, with
-  coordinates along the stratum, are a smooth chart of the base near `b₀`. -/
-structure IsGluingChart : Prop where
-  /-- The chart has a remarking at every point of its base. -/
-  nonempty_remarking : ∀ b₀, Nonempty (c.Remarking b₀)
-  /-- Near every fibre, the gluing parameters of node charts at its nodes, with further smooth
-  functions, have a bijective differential. -/
-  exists_gluingCoordinates : ∀ b₀, ∃ (k : ℕ) (x : Fin k → c.X) (t : Fin k → c.B → ℂ),
-    Set.BijOn x Set.univ (c.family.nodes ∩ c.family.fibre b₀) ∧
-    (∀ j, ∃ (U : Set c.X) (V : Set c.B) (φ : c.X → c.B × ℂ × ℂ),
-      IsNodeChart 𝓘(ℝ, CurveChartModel g n r) c.family.proj c.family.incl
-        c.family.verticalStructure (x j) U V (t j) φ) ∧
-    ∃ s : c.B → EuclideanSpace ℝ (Fin (curveChartDim g n r - 2 * k)), ∃ W ∈ 𝓝 b₀,
-      ContMDiffOn 𝓘(ℝ, CurveChartModel g n r)
-        𝓘(ℝ, EuclideanSpace ℝ (Fin (curveChartDim g n r - 2 * k))) ∞ s W ∧
-      Function.Bijective (mfderiv 𝓘(ℝ, CurveChartModel g n r)
-        𝓘(ℝ, EuclideanSpace ℝ (Fin (curveChartDim g n r - 2 * k)) × (Fin k → ℂ))
-        (fun b ↦ (s b, fun j ↦ t j b)) b₀)
 
 /-! ### A remarking restricted to one fibre is an unfolding -/
 
@@ -310,14 +285,6 @@ theorem toUnfolding_iso (x : R.toUnfolding.U) :
   (rfl)
 
 end Remarking
-
-/-- **A chart with the gluing condition has unfoldings**: at each point `b` of its base, the
-remarking at `b`, restricted to the fibre over `b`, is an unfolding
-(`CurveChart.Remarking.toUnfolding`). -/
-theorem IsGluingChart.hasUnfoldings {c : CurveChart g n r} (h : c.IsGluingChart) :
-    c.HasUnfoldings :=
-  c.hasUnfoldings_def.2 fun b ↦
-    ⟨(h.nonempty_remarking b).some.toUnfolding⟩
 
 /-! ### Charts without auxiliary marks -/
 
@@ -802,21 +769,50 @@ def regluingOfIsEmpty {c : CurveChart g n 0} {b₀ : c.B} [IsEmpty (c.fibre b₀
   fibreHomeomorph_iso x hx _ z := (remarkingOfIsEmpty b₀).fibreHomeomorph_iso x hx trivial z
   glue_center _ := rfl
 
+/-! ### The gluing condition -/
+
+/-- **The gluing condition on a chart of stable curves**: what the gluing analysis of thickened
+moduli spaces of maps asks of a chart, beyond its node charts.
+
+* *Remarking*: the chart has a remarking (`CurveChart.Remarking`) at every point of its base.
+* *Regluing*: at every point `b₀` of its base, the chart has a regluing (`CurveChart.Regluing`)
+  in every choice of Möbius coordinates at the branches of the nodes of the curve over `b₀`.
+* *Gluing coordinates*: at every point `b₀` of the base, with the nodes `x₁, …, x_k` of its fibre,
+  there are node charts at them (`SymplecticGeometry.IsNodeChart`) with gluing parameters
+  `t₁, …, t_k`, and a function `s` to `ℝ^(dim - 2k)` smooth near `b₀`, such that
+  `b ↦ (s b, t₁ b, …, t_k b)` has a bijective differential at `b₀`: the gluing parameters, with
+  coordinates along the stratum, are a smooth chart of the base near `b₀`. -/
+structure IsGluingChart : Prop where
+  /-- The chart has a remarking at every point of its base. -/
+  nonempty_remarking : ∀ b₀, Nonempty (c.Remarking b₀)
+  /-- At every point of its base, the chart has a regluing in all Möbius coordinates at the
+  branches of the nodes of the fibre. -/
+  nonempty_regluing : ∀ b₀ (ζ : c.BranchCoordinates b₀), Nonempty (c.Regluing ζ)
+  /-- Near every fibre, the gluing parameters of node charts at its nodes, with further smooth
+  functions, have a bijective differential. -/
+  exists_gluingCoordinates : ∀ b₀, ∃ (k : ℕ) (x : Fin k → c.X) (t : Fin k → c.B → ℂ),
+    Set.BijOn x Set.univ (c.family.nodes ∩ c.family.fibre b₀) ∧
+    (∀ j, ∃ (U : Set c.X) (V : Set c.B) (φ : c.X → c.B × ℂ × ℂ),
+      IsNodeChart 𝓘(ℝ, CurveChartModel g n r) c.family.proj c.family.incl
+        c.family.verticalStructure (x j) U V (t j) φ) ∧
+    ∃ s : c.B → EuclideanSpace ℝ (Fin (curveChartDim g n r - 2 * k)), ∃ W ∈ 𝓝 b₀,
+      ContMDiffOn 𝓘(ℝ, CurveChartModel g n r)
+        𝓘(ℝ, EuclideanSpace ℝ (Fin (curveChartDim g n r - 2 * k))) ∞ s W ∧
+      Function.Bijective (mfderiv 𝓘(ℝ, CurveChartModel g n r)
+        𝓘(ℝ, EuclideanSpace ℝ (Fin (curveChartDim g n r - 2 * k)) × (Fin k → ℂ))
+        (fun b ↦ (s b, fun j ↦ t j b)) b₀)
+
+/-- **A chart with the gluing condition has unfoldings**: at each point `b` of its base, the
+remarking at `b`, restricted to the fibre over `b`, is an unfolding
+(`CurveChart.Remarking.toUnfolding`). -/
+theorem IsGluingChart.hasUnfoldings {c : CurveChart g n r} (h : c.IsGluingChart) :
+    c.HasUnfoldings :=
+  c.hasUnfoldings_def.2 fun b ↦
+    ⟨(h.nonempty_remarking b).some.toUnfolding⟩
+
 end CurveChart
 
 /-! ### The chart of the thrice-marked sphere -/
-
-/-- **The chart of the thrice-marked sphere has the gluing condition**: it has no auxiliary marks,
-so the base point and the total space stay put (`CurveChart.remarkingOfIsEmpty`); and it has no
-nodes and a base of dimension `0`, so the gluing coordinates are empty. -/
-theorem isGluingChart_threePointedSphereChart : threePointedSphereChart.IsGluingChart where
-  nonempty_remarking b₀ := ⟨CurveChart.remarkingOfIsEmpty b₀⟩
-  exists_gluingCoordinates _ := ⟨0, Fin.elim0, Fin.elim0,
-    by rw [threePointedSphereChart_nodes, Set.empty_inter]
-       exact ⟨fun j ↦ j.elim0, fun j ↦ j.elim0, Set.empty_subset _⟩,
-    fun j ↦ j.elim0, 0, Set.univ, Filter.univ_mem, contMDiffOn_const,
-    ⟨fun _ _ _ ↦ Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0)) _ _, fun _ ↦
-      ⟨0, Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0) × (Fin 0 → ℂ)) _ _⟩⟩⟩
 
 /-- **The chart of the thrice-marked sphere has a regluing in all Möbius coordinates**: its fibre
 has no node and it has no auxiliary marks (`CurveChart.regluingOfIsEmpty`). -/
@@ -826,6 +822,21 @@ theorem nonempty_regluing_threePointedSphereChart (b₀ : threePointedSphereChar
   haveI : IsEmpty (threePointedSphereChart.fibre b₀).Flag := by
     rw [threePointedSphereChart_fibre]; infer_instance
   ⟨CurveChart.regluingOfIsEmpty ζ⟩
+
+/-- **The chart of the thrice-marked sphere has the gluing condition**: it has no auxiliary marks,
+so the base point and the total space stay put (`CurveChart.remarkingOfIsEmpty`); its fibres
+have no nodes, so a regluing has nothing to move or smooth
+(`nonempty_regluing_threePointedSphereChart`); and it has no nodes and a base of dimension `0`,
+so the gluing coordinates are empty. -/
+theorem isGluingChart_threePointedSphereChart : threePointedSphereChart.IsGluingChart where
+  nonempty_remarking b₀ := ⟨CurveChart.remarkingOfIsEmpty b₀⟩
+  nonempty_regluing := nonempty_regluing_threePointedSphereChart
+  exists_gluingCoordinates _ := ⟨0, Fin.elim0, Fin.elim0,
+    by rw [threePointedSphereChart_nodes, Set.empty_inter]
+       exact ⟨fun j ↦ j.elim0, fun j ↦ j.elim0, Set.empty_subset _⟩,
+    fun j ↦ j.elim0, 0, Set.univ, Filter.univ_mem, contMDiffOn_const,
+    ⟨fun _ _ _ ↦ Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0)) _ _, fun _ ↦
+      ⟨0, Subsingleton.elim (α := EuclideanSpace ℝ (Fin 0) × (Fin 0 → ℂ)) _ _⟩⟩⟩
 
 end SymplecticGeometry
 
