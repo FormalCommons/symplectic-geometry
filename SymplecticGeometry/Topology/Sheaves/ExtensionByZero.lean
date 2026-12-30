@@ -11,7 +11,6 @@ public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Category.TopCat.OnePoint
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
-import Mathlib.CategoryTheory.Adjunction.Evaluation
 import SymplecticGeometry.Topology.Sheaves.Pushforward
 import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 import SymplecticGeometry.Topology.Sheaves.Stalks
@@ -37,9 +36,9 @@ For every sheaf `F`, the counit is a monomorphism, since it is an isomorphism on
 points of `U` and its source has zero stalks elsewhere
 (`TopologicalSpace.Opens.mono_extendByZeroAdjunction_counit_app`). The proof adapts Tau Ceti's
 `AlgebraicGeometry.Scheme.Modules.mono_extendByZeroAdjunction_counit_app`, which proves this for
-sheaves of modules on a scheme. For values in a category with colimits, the counit is then a
-monomorphism on the sections over each open subset
-(`TopologicalSpace.Opens.mono_extendByZeroAdjunction_counit_app_hom_app`).
+sheaves of modules on a scheme. For a homeomorphism `f` of `X` that maps `U` into `U`, the
+pushforward along `f` of an extension by zero from `U` still has zero stalks outside `U`
+(`TopologicalSpace.Opens.isZero_stalk_pushforward_extendByZero_obj`).
 
 For an `F` whose stalks vanish outside `U` and an isomorphism `e : j^* F ≅ G` with a sheaf `G`
 on `U`, the inverse of the counit followed by `j_! e` is an isomorphism `F ≅ j_! G`
@@ -312,20 +311,15 @@ instance mono_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C
     infer_instance
   · exact (U.isZero_stalk_extendByZero_obj _ hx).mono _
 
-/-- For a sheaf `F` on a space `TopCat.of Y`, with values in a concrete category as in
-`mono_extendByZeroAdjunction_counit_app` that also has colimits, the counit `j_! j^* F → F` of
-extension by zero along the inclusion `j` of an open subset `U` is a monomorphism on the sections
-over every open subset. -/
-instance mono_extendByZeroAdjunction_counit_app_hom_app {FC : C → C → Type*} {CC : C → Type v}
-    [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{v} C FC] [HasLimits C]
-    [PreservesLimits (CategoryTheory.forget C)]
-    [PreservesFilteredColimits (CategoryTheory.forget C)]
-    [(CategoryTheory.forget C).ReflectsIsomorphisms] {Y : Type v} [TopologicalSpace Y]
-    [HasSheafify (Opens.grothendieckTopology (TopCat.of Y)) C] (U : Opens (TopCat.of Y))
-    (F : (TopCat.of Y).Sheaf C) (V : (Opens (TopCat.of Y))ᵒᵖ) :
-    Mono (((U.extendByZeroAdjunction C).counit.app F).hom.app V) :=
-  (NatTrans.mono_iff_mono_app' (η := ((U.extendByZeroAdjunction C).counit.app F).hom)).1
-    inferInstance V
+/-- For a homeomorphism `f` of `X` that maps `U` into `U`, the pushforward along `f` of the
+extension by zero `j_! G` of a sheaf `G` on `U` has zero stalks at the points outside `U`. -/
+theorem isZero_stalk_pushforward_extendByZero_obj (f : X ≃ₜ X) (hU : Set.MapsTo f U U)
+    (G : Sheaf (Opens.grothendieckTopology U) C) {y : X} (hy : y ∉ U) :
+    IsZero (((TopCat.Sheaf.pushforward C (TopCat.isoOfHomeo f).hom).obj
+      ((U.extendByZero C).obj G)).presheaf.stalk y) := by
+  obtain ⟨x, rfl⟩ := f.surjective y
+  exact (U.isZero_stalk_extendByZero_obj _ fun hx ↦ hy (hU hx)).of_iso
+    (TopCat.Presheaf.stalkPushforwardIso (f := (TopCat.isoOfHomeo f).hom) f.isInducing _ x)
 
 section IsoExtendByZeroObj
 
