@@ -26,7 +26,8 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
 * `ThickenedMap.VanishesOff A x`: the vectors of `x` vanish at the data of `B \ A`. It holds for
   larger sets of data (`VanishesOff.mono`), is kept by the action of the groups of the data
   (`VanishesOff.smul`) and by extension (`VanishesOff.extend`, `vanishesOff_extend`), and passes
-  from a restriction to `x` (`VanishesOff.of_restrict`).
+  from a restriction to `x` (`VanishesOff.of_restrict`). A thickened map with vector `0`
+  (`ThickenedMap.ofDelbarEqZero`) vanishes off every set of data (`vanishesOff_ofDelbarEqZero`).
 
 * `ThickenedMap.restrictFunctor`: restriction is a functor on the full subcategory of the
   thickened maps whose vectors vanish at the data of `B \ A` (`ThickenedMap.VanishesOff`), built
@@ -334,6 +335,20 @@ theorem restrict_extend :
     exact .rfl
 
 end Extend
+
+/-- **The thickened map with vector `0` vanishes off every set of data** `A'`. -/
+theorem vanishesOff_ofDelbarEqZero (u : SmoothNodalMap I M g n β) (p : P)
+    (hu : ∀ z, delbar (Jfam p) u.u z = 0)
+    (A : Finset (Datum I M g n))
+    (hT : ∀ α : A, IsTransverse u.curve.marking u.u α.val.divisor)
+    (m' : ∀ α : A, Marking u.curve.data (Fin n ⊕ Fin α.val.r))
+    (hm₁ : ∀ α i, (m' α).point (.inl i) = u.curve.marking.point (.inl i))
+    (hm₂ : ∀ α, Set.range (fun k ↦ (m' α).point (.inr k)) = transversePoints u.u α.val.divisor)
+    (b : ∀ α : A, α.val.chart.B)
+    (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking)
+    (A' : Finset (Datum I M g n)) :
+    VanishesOff A' (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ) :=
+  vanishesOff_iff.mpr fun α _ ↦ by simp
 
 /-! ### Arrows of restrictions -/
 
