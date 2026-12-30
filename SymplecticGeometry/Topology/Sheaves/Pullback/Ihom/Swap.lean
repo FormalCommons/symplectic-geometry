@@ -8,17 +8,18 @@ module
 public import SymplecticGeometry.Topology.Sheaves.Compose
 
 /-!
-# Swapping two twists of a sheaf past a pullback and a pushforward
+# Swapping two twists of a sheaf past a pullback
 
 Let `A` be a braided closed monoidal category and `x y : A`. For sheaves with values in `A`, the
 two twists `Hom(x, -) = ihom x` and `Hom(y, -) = ihom y` can be applied in either order, and
 `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y` swaps them: it identifies
 `Hom(y, Hom(x, F))` with `Hom(x, Hom(y, F))`. A twist can also be moved past the pullback `f^*`
-along a continuous map `f` (by the comparison morphism
+along a continuous map `f`, by the comparison morphism
 `TopCat.Sheaf.pullbackSheafComposeComparison`, an isomorphism `TopCat.Sheaf.pullbackSheafComposeIso`
-when the twist preserves the colimits that define stalks), and past the pushforward `f_*` (by
-`TopCat.Sheaf.pushforwardSheafComposeIso`). This file shows that the swap commutes with moving
-both twists past `f^*` and past `f_*`.
+when the twist preserves the colimits that define stalks. This file shows that the swap commutes
+with moving both twists past `f^*`. The same statement for the pushforward `f_*`,
+`TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_pushforwardSheafComposeIso_hom`, is in
+`SymplecticGeometry.Topology.Sheaves.Compose`.
 
 ## Main declarations
 
@@ -29,13 +30,10 @@ In the namespace `TopCat.Sheaf`:
   is the pullback of the swap at `F` followed by moving `Hom(x, -)` and then `Hom(y, -)` past
   `f^*`;
 * `sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app`: the same square for
-  the inverses of `pullbackSheafComposeIso`, which move the twists back inside the pullback;
-* `sheafComposeIhomCompIhomIso_hom_app_comp_pushforwardSheafComposeIso_hom`: the same square for
-  the pushforward, where every map is the identity on sections.
+  the inverses of `pullbackSheafComposeIso`, which move the twists back inside the pullback.
 
-The proofs follow those of `TopCat.Sheaf.pullbackSheafComposeComparison_ihom_tensor_app` and
-`TopCat.Sheaf.sheafComposeIhomTensorIso_hom_app_comp_pushforwardSheafComposeIso_hom`, the
-corresponding statements for the currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
+The first proof follows that of `TopCat.Sheaf.pullbackSheafComposeComparison_ihom_tensor_app`,
+the corresponding statement for the currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
 -/
 
 public section
@@ -108,36 +106,6 @@ theorem sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app
   simp [-pullbackSheafComposeIso_hom]
 
 end Pullback
-
-section Pushforward
-
-variable {A : Type v} [Category* A] [MonoidalCategory A] [MonoidalClosed A] [BraidedCategory A]
-  {X Y : TopCat.{u}} (f : X ⟶ Y) (x y : A)
-  [(Opens.grothendieckTopology X).HasSheafCompose (ihom x)]
-  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom x)]
-  [(Opens.grothendieckTopology X).HasSheafCompose (ihom y)]
-  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom y)]
-
-/-- The swap of twists `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y` commutes with the
-isomorphisms `G ∘ f_* F ≅ f_* (G ∘ F)` of `pushforwardSheafComposeIso`: at `f_* F`, the swap
-`Hom(y, Hom(x, f_* F)) ≅ Hom(x, Hom(y, f_* F))`, followed by moving `Hom(y, -)` and then
-`Hom(x, -)` past `f_*`, is moving `Hom(x, -)` and then `Hom(y, -)` past `f_*`, followed by the
-pushforward of the swap at `F`. -/
-@[reassoc]
-theorem sheafComposeIhomCompIhomIso_hom_app_comp_pushforwardSheafComposeIso_hom (F : X.Sheaf A) :
-    (CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y).hom.app ((pushforward A f).obj F) ≫
-        (sheafCompose _ (ihom x)).map (pushforwardSheafComposeIso (ihom y) f F).hom ≫
-          (pushforwardSheafComposeIso (ihom x) f ((sheafCompose _ (ihom y)).obj F)).hom =
-      (sheafCompose _ (ihom y)).map (pushforwardSheafComposeIso (ihom x) f F).hom ≫
-        (pushforwardSheafComposeIso (ihom y) f ((sheafCompose _ (ihom x)).obj F)).hom ≫
-          (pushforward A f).map
-            ((CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y).hom.app F) := by
-  ext ⟨U⟩ : 3
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_hom,
-    Functor.whiskerRight_app, pushforwardSheafComposeIso_hom_hom_app]
-  simp
-
-end Pushforward
 
 end TopCat.Sheaf
 
