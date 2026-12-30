@@ -5,10 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevelSources
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeReplaceLeaves
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceLeavesEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 
 /-!
@@ -44,7 +43,8 @@ and with at least two trees the joined tree is `P` with its leaves replaced
   in place of its leaves.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_isFullSubtreeEmbedding`:
   the single tree, or the trees put in place of the leaves of the tree of rescaled differences of
-  their points, each a full subtree of the joined tree.
+  their points, each a full subtree of the joined tree; the levels of the joined tree that come
+  from none of them are constant levels of a tree of rescaled differences of the points.
 
 ## References
 
@@ -135,7 +135,11 @@ is a sphere `V a j` of some `S a` or the constant map `m`, and embeddings `ιS a
 * `s` has one element `a`, and every level of `R` is a level of `S a`; or
 * `s` has at least two elements, and there is a tree `P` of rescaled differences of the points
   `z a` along `φ` (`IsRescalingTree`) such that `R` is `P` with each leaf `e a` replaced by `S a`
-  and the constant sphere `m` on the other levels of `P` (`IsReplaceLeavesEmbedding`). -/
+  and the constant sphere `m` on the other levels of `P` (`IsReplaceLeavesEmbedding`).
+
+In both cases, every level of `R` is the image of a level of some `S a` or a constant level of a
+tree of rescaled differences along `φ` whose points are among the `z a`
+(`IsConstRescaledLevel`). -/
 theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
     {z : s → ℕ → ℝ × ℝ} (hz : ∀ᶠ ν in atTop, Injective (z · ν)) {q : ℝ × ℝ}
     (hq : ∀ a, Tendsto (z a) atTop (𝓝 q)) (w₀ : ℝ × ℝ) {S : s → BubbleLevelTree 0}
@@ -148,7 +152,9 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
       ((Subsingleton s ∧ ∃ a, ∀ X, ∃ j, X = ιS a j) ∨
         Nontrivial s ∧ ∃ (P : BubbleLevelTree w₀) (e : s ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)
           (ε : P.ι → ℕ → ℝ), P.IsRescalingTree z q φ e c ε ∧
-          ∃ ιP, R.IsReplaceLeavesEmbedding U P e m V ιS ιP) := by
+          ∃ ιP, R.IsReplaceLeavesEmbedding U P e m V ιS ιP) ∧
+      ∀ X, (∃ a j, ιS a j = X) ∨
+        R.IsConstRescaledLevel U φ (fun (_ : Unit) y ↦ ∃ a, z a = y) X := by
   rcases subsingleton_or_nontrivial s with hs | hs
   · -- A single tree, with its root pinned at `w₀`.
     obtain ⟨a⟩ := ‹Nonempty s›
@@ -156,7 +162,8 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
     refine ⟨id, strictMono_id, (S a).recenter w₀, V a, fun b ↦ ha b ▸ Embedding.refl _,
       (isStableAttached_recenter_iff w₀).2 (hS a),
       hasSameSpheres_comp_of_injective (Sigma.uncurry V) sigma_mk_injective fun ⟨b, j⟩ _ ↦ ?_,
-      fun X ↦ .inl ⟨a, X, rfl⟩, fun b ↦ ?_, .inl ⟨hs, a, fun X ↦ ⟨X, rfl⟩⟩⟩
+      fun X ↦ .inl ⟨a, X, rfl⟩, fun b ↦ ?_, .inl ⟨hs, a, fun X ↦ ⟨X, rfl⟩⟩,
+      fun X ↦ .inl ⟨a, X, rfl⟩⟩
     · obtain rfl := ha b
       exact ⟨j, rfl⟩
     · obtain rfl := ha b
@@ -167,7 +174,8 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
       exists_isRescalingTree_isStableAttached_replaceLeaves hz hq w₀ hS
     have hR := isReplaceLeavesEmbedding_replaceLeaves P e h.apply_ne_root h.parent_ne_some_apply
       S V m fun _ ↦ h.two_le_natCard
-    refine ⟨φ, hφ, _, _, _, hst, hsame, fun X ↦ ?_, hR.inr, .inr ⟨hs, P, e, c, ε, h, _, hR⟩⟩
+    refine ⟨φ, hφ, _, _, _, hst, hsame, fun X ↦ ?_, hR.inr, .inr ⟨hs, P, e, c, ε, h, _, hR⟩,
+      hR.exists_eq_or_isConstRescaledLevel h (s := ()) fun a ↦ ⟨a, rfl⟩⟩
     rcases hlev X with ⟨-, -, -, hX⟩ | ⟨a, j, -, hX⟩
     exacts [.inr hX, .inl ⟨a, j, hX⟩]
 
