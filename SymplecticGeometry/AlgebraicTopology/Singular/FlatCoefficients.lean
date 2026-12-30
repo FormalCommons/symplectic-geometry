@@ -32,7 +32,8 @@ identification is natural
   `TopPair.singularHomologyMapCoefficientsIso` in the functor
   (`TopPair.app_singularHomology_comp_singularHomologyMapCoefficientsIso_hom`).
 
-For `M = k` the identification is the right unitor (`TopPair.singularHomologyTensorIso_unit_hom`);
+For `M = k` the identification is the right unitor (`TopPair.singularHomologyTensorIso_unit_hom`,
+`TopPair.singularHomologyTensorIso_unit_inv`);
 with the naturality in the module, this gives it on elements: it sends `x ⊗ m` to the image of `x`
 under the change of coefficients along `k → M`, `1 ↦ m`
 (`TopPair.singularHomologyTensorIso_hom_tmul`).
@@ -158,8 +159,15 @@ lemma singularHomologyTensorIso_unit_hom (n : ℕ) :
     rightUnitorNatIso_hom_app] at this
   rw [singularHomologyTensorIso_hom, unitors_equal, this]
 
+/-- For the coefficients `k` themselves, the inverse identification `Hₙ(P; k) ≅ Hₙ(P; k) ⊗ k` is
+the inverse of the right unitor. -/
+lemma singularHomologyTensorIso_unit_inv (n : ℕ) :
+    (P.singularHomologyTensorIso (𝟙_ (ModuleCat.{u} k)) n).inv = (ρ_ _).inv :=
+  Iso.inv_ext (by rw [singularHomologyTensorIso_unit_hom, Iso.hom_inv_id])
+
 /-- The identification `Hₙ(P; k) ⊗ M ≅ Hₙ(P; M)` on elements: it sends `x ⊗ m` to the image of
 `x` under the change of coefficients along the linear map `k → M`, `1 ↦ m`. -/
+@[simp]
 lemma singularHomologyTensorIso_hom_tmul (n : ℕ)
     (x : ↑(P.singularHomology (𝟙_ (ModuleCat.{u} k)) n)) (m : M) :
     (P.singularHomologyTensorIso M n).hom (x ⊗ₜ m) =
@@ -200,8 +208,16 @@ lemma localHomologyTensorIso_unit_hom (S : Set X) (n : ℕ) :
   rw [localHomologyTensorIso_def]
   exact TopPair.singularHomologyTensorIso_unit_hom _ n
 
+/-- For the coefficients `k` themselves, the inverse identification
+`Hₙ(X, X ∖ S; k) ≅ Hₙ(X, X ∖ S; k) ⊗ k` is the inverse of the right unitor. -/
+lemma localHomologyTensorIso_unit_inv (S : Set X) (n : ℕ) :
+    (localHomologyTensorIso (𝟙_ (ModuleCat.{u} k)) S n).inv = (ρ_ _).inv := by
+  rw [localHomologyTensorIso_def]
+  exact TopPair.singularHomologyTensorIso_unit_inv _ n
+
 /-- The identification `Hₙ(X, X ∖ S; k) ⊗ M ≅ Hₙ(X, X ∖ S; M)` on elements: it sends `x ⊗ m` to
 the image of `x` under the change of coefficients along the linear map `k → M`, `1 ↦ m`. -/
+@[simp]
 lemma localHomologyTensorIso_hom_tmul (S : Set X) (n : ℕ)
     (x : ↑(localHomology (𝟙_ (ModuleCat.{u} k)) S n)) (m : M) :
     (localHomologyTensorIso M S n).hom (x ⊗ₜ m) =

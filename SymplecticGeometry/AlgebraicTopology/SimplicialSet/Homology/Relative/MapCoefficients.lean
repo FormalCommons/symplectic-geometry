@@ -39,7 +39,7 @@ simplicial sets.
   (`SSetPair.app_chainComplex_comp_mapChainComplexIso_hom`,
   `SSetPair.app_homology_comp_homologyMapCoefficientsIso_hom`). For the identity functor both
   identifications are the canonical ones (`SSetPair.mapChainComplexIso_id_hom`,
-  `SSetPair.homologyMapCoefficientsIso_id_hom`).
+  `SSetPair.homologyMapCoefficientsIso_id_hom`, and their inverse forms).
 
 The last statement applies
 `HomologySequence.map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap`
@@ -175,6 +175,13 @@ lemma mapChainComplexIso_id_hom (P : SSetPair.{w}) :
     SSet.chainComplexFunctorObjCompMapIso_id_hom_app]
   exact ((Functor.mapHomologicalComplexIdIso C _).hom.naturality (P.chainComplexπ R)).symm
 
+/-- For the identity functor, the inverse identification `C(P; R) ≅ 𝟭 (C(P; R))` is the canonical
+one, `CategoryTheory.Functor.mapHomologicalComplexIdIso`. -/
+lemma mapChainComplexIso_id_inv (P : SSetPair.{w}) :
+    (P.mapChainComplexIso (𝟭 C) R).inv =
+      (Functor.mapHomologicalComplexIdIso C _).inv.app (P.chainComplex R) := by
+  rw [← Iso.app_inv, Iso.inv_eq_inv, Iso.app_hom, mapChainComplexIso_id_hom]
+
 end Chains
 
 section Homology
@@ -246,6 +253,13 @@ lemma homologyMapCoefficientsIso_id_hom (P : SSetPair.{w}) (n : ℕ) :
     ← HomologicalComplex.homologyMap_comp, Iso.inv_hom_id_app, HomologicalComplex.homologyMap_id]
   -- the two sides differ only by `Functor.id_obj` in the objects
   rfl
+
+/-- For the identity functor, the inverse identification `Hₙ(P; R) ≅ 𝟭 (Hₙ(P; R))` is the
+identity. -/
+@[simp]
+lemma homologyMapCoefficientsIso_id_inv (P : SSetPair.{w}) (n : ℕ) :
+    (P.homologyMapCoefficientsIso (𝟭 C) R n).inv = 𝟙 _ :=
+  Iso.inv_ext (by simp)
 
 /-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` as an isomorphism of functors on pairs of
 simplicial sets. -/
