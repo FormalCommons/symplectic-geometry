@@ -211,7 +211,7 @@ private theorem pullback_map_orientationSheafBoundaryIso_hom_comp_regStratumIic 
           (h := ofHom (ContinuousMap.subtypeVal
             (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
               ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic I t))))
-          (TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal _ fun y ↦ Subtype.ext
+          (TopCat.ofHom_comp_ofHom_eq_ofHom_subtypeVal _ fun y ↦ Subtype.ext
             ((σ.isManifoldBoundaryPair_regStratumIic I t).coe_boundaryHomeomorph_apply hf
               y))).hom.app
           ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k) ≫
