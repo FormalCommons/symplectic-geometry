@@ -419,30 +419,82 @@ private theorem coe_circleOrientation :
         Finsupp.single circleEdge₀₂ 1 :=
   (rfl)
 
-/-- As a function on finite sets of vertices, the standard generator of the orientation module of
-the model circle is `1` on the edges `{0, 1}` and `{1, 2}` and `-1` on the edge `{0, 2}`. -/
-theorem toFinsetFinsupp_circleOrientation :
-    toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val =
-      (Finsupp.single ({0, 1} : Finset (Fin (1 + 2))) 1 +
-        Finsupp.single ({1, 2} : Finset (Fin (1 + 2))) 1 -
-        Finsupp.single ({0, 2} : Finset (Fin (1 + 2))) 1 : Finset circle.triangulation.ι →₀ ℤ) := by
-  rw [coe_circleOrientation, map_sub, map_add, toFinsetFinsupp_single, toFinsetFinsupp_single,
-    toFinsetFinsupp_single, circleEdge₀₁_val_val, circleEdge₁₂_val_val, circleEdge₀₂_val_val]
-  -- The two sides now differ only in the instances by which the operations on
-  -- `Finset (Fin (1 + 2)) →₀ ℤ` are read on the vertex type `circle.triangulation.ι`.
-  rfl
+private theorem circleEdge₁₂_ne_circleEdge₀₁ : circleEdge₁₂ ≠ circleEdge₀₁ := fun h ↦
+  absurd (congrArg (·.val.val) h) (by
+    rw [circleEdge₀₁_val_val, circleEdge₁₂_val_val]
+    exact (by decide : ({1, 2} : Finset (Fin 3)) ≠ {0, 1}))
+
+private theorem circleEdge₀₂_ne_circleEdge₀₁ : circleEdge₀₂ ≠ circleEdge₀₁ := fun h ↦
+  absurd (congrArg (·.val.val) h) (by
+    rw [circleEdge₀₁_val_val, circleEdge₀₂_val_val]
+    exact (by decide : ({0, 2} : Finset (Fin 3)) ≠ {0, 1}))
+
+private theorem circleEdge₀₂_ne_circleEdge₁₂ : circleEdge₀₂ ≠ circleEdge₁₂ := fun h ↦
+  absurd (congrArg (·.val.val) h) (by
+    rw [circleEdge₁₂_val_val, circleEdge₀₂_val_val]
+    exact (by decide : ({0, 2} : Finset (Fin 3)) ≠ {1, 2}))
 
 /-- The coefficient of the standard generator of the orientation module of the model circle on
 the edge `[0,1]` is `1`. -/
 private theorem coe_circleOrientation_apply_circleEdge₀₁ :
     circleOrientation.val circleEdge₀₁ = 1 := by
-  have h₁₂ : circleEdge₁₂ ≠ circleEdge₀₁ := fun h ↦ absurd (congrArg (·.val.val) h)
-    (by rw [circleEdge₀₁_val_val, circleEdge₁₂_val_val]; exact (by decide :
-      ({1, 2} : Finset (Fin 3)) ≠ {0, 1}))
-  have h₀₂ : circleEdge₀₂ ≠ circleEdge₀₁ := fun h ↦ absurd (congrArg (·.val.val) h)
-    (by rw [circleEdge₀₁_val_val, circleEdge₀₂_val_val]; exact (by decide :
-      ({0, 2} : Finset (Fin 3)) ≠ {0, 1}))
-  simp [coe_circleOrientation, h₁₂, h₀₂]
+  rw [coe_circleOrientation, sub_apply, add_apply, Finsupp.single_eq_same,
+    Finsupp.single_eq_of_ne circleEdge₁₂_ne_circleEdge₀₁.symm,
+    Finsupp.single_eq_of_ne circleEdge₀₂_ne_circleEdge₀₁.symm, add_zero, sub_zero]
+
+/-- The coefficient of the standard generator of the orientation module of the model circle on
+the edge `[1,2]` is `1`. -/
+private theorem coe_circleOrientation_apply_circleEdge₁₂ :
+    circleOrientation.val circleEdge₁₂ = 1 := by
+  rw [coe_circleOrientation, sub_apply, add_apply,
+    Finsupp.single_eq_of_ne circleEdge₁₂_ne_circleEdge₀₁, Finsupp.single_eq_same,
+    Finsupp.single_eq_of_ne circleEdge₀₂_ne_circleEdge₁₂.symm, zero_add, sub_zero]
+
+/-- The coefficient of the standard generator of the orientation module of the model circle on
+the edge `[0,2]` is `-1`. -/
+private theorem coe_circleOrientation_apply_circleEdge₀₂ :
+    circleOrientation.val circleEdge₀₂ = -1 := by
+  rw [coe_circleOrientation, sub_apply, add_apply,
+    Finsupp.single_eq_of_ne circleEdge₀₂_ne_circleEdge₀₁,
+    Finsupp.single_eq_of_ne circleEdge₀₂_ne_circleEdge₁₂, Finsupp.single_eq_same, add_zero,
+    zero_sub]
+
+/-! The values of the standard generator as a function on finite sets of vertices. The vertex
+type of the model circle is `Fin (1 + 2)` by definition, and the sets are written on it. -/
+
+/-- As a function on finite sets of vertices, the standard generator of the orientation module of
+the model circle is `1` on the edge `{0, 1}`. -/
+theorem toFinsetFinsupp_circleOrientation_apply_zero_one :
+    toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val ({0, 1} : Finset (Fin (1 + 2))) =
+      1 := by
+  rw [← circleEdge₀₁_val_val, toFinsetFinsupp_apply_val, coe_circleOrientation_apply_circleEdge₀₁]
+
+/-- As a function on finite sets of vertices, the standard generator of the orientation module of
+the model circle is `1` on the edge `{1, 2}`. -/
+theorem toFinsetFinsupp_circleOrientation_apply_one_two :
+    toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val ({1, 2} : Finset (Fin (1 + 2))) =
+      1 := by
+  rw [← circleEdge₁₂_val_val, toFinsetFinsupp_apply_val, coe_circleOrientation_apply_circleEdge₁₂]
+
+/-- As a function on finite sets of vertices, the standard generator of the orientation module of
+the model circle is `-1` on the edge `{0, 2}`. -/
+theorem toFinsetFinsupp_circleOrientation_apply_zero_two :
+    toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val ({0, 2} : Finset (Fin (1 + 2))) =
+      -1 := by
+  rw [← circleEdge₀₂_val_val, toFinsetFinsupp_apply_val, coe_circleOrientation_apply_circleEdge₀₂]
+
+/-- As a function on finite sets of vertices, the standard generator of the orientation module of
+the model circle vanishes on every set other than the edges `{0, 1}`, `{1, 2}` and `{0, 2}`. -/
+theorem toFinsetFinsupp_circleOrientation_apply_of_ne {s : Finset circle.triangulation.ι}
+    (h₀₁ : s ≠ ({0, 1} : Finset (Fin (1 + 2)))) (h₁₂ : s ≠ ({1, 2} : Finset (Fin (1 + 2))))
+    (h₀₂ : s ≠ ({0, 2} : Finset (Fin (1 + 2)))) :
+    toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val s = 0 := by
+  rw [← circleEdge₀₁_val_val] at h₀₁
+  rw [← circleEdge₁₂_val_val] at h₁₂
+  rw [← circleEdge₀₂_val_val] at h₀₂
+  rw [coe_circleOrientation, map_sub, map_add, toFinsetFinsupp_single, toFinsetFinsupp_single,
+    toFinsetFinsupp_single, sub_apply, add_apply, Finsupp.single_eq_of_ne h₀₁,
+    Finsupp.single_eq_of_ne h₁₂, Finsupp.single_eq_of_ne h₀₂, add_zero, sub_zero]
 
 /-- The chain of the standard generator spans the orientation module of the model circle: its
 coefficient on the edge `[0,1]` is `1`. -/
