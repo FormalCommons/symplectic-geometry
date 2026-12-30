@@ -85,6 +85,9 @@ every step by those that the step of `Merge.lean` gives for `L` itself (`Functio
   `∞` of `a ν` or all at one level of the tree of `L`; or every sphere of these trees is constant.
   The readings of the points and the trees at the bubbling points in this account are those of
   `L` itself, so that merge steps at several components can refine one subsequence in turn.
+* `Trajectory.exists_pos_forall_exists_bubbleLevelTree_embedding_or_forall_const`: the parts of
+  the merge step that do not depend on the subsequence, namely the stable tree, its spheres, and
+  the embeddings of the tree of `L` and of the trees of the children into it.
 
 ## References
 
@@ -686,6 +689,61 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
       (hasSameSpheres_of_forall_const isEmptyElim fun x ↦ (hA ⟨x.1⟩).elim).trans hsameA
     exact ⟨φ, hφ, .inr h0⟩
 
+/-- **The merge step, with the embeddings of the trees.** There is a positive function `δ₀` on
+the simplex with the following property. Let `x ν`, `a ν`, `b k ν`, `g ν`, `g' k ν`, `v k`, `L`,
+`y k ν`, the trees `S k` with spheres `V k`, and the tree `T` of `L` with spheres `u` be as in
+`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const`. Then one of the
+following holds:
+
+* there are a tree `R` with spheres `U` that are attached, smooth and `σ.J L.b₀`-holomorphic,
+  whose root sphere takes the value `L.w₀ ∞` at `∞`, and on which every level with a constant
+  sphere has at least two children, whose non-constant spheres correspond one to one, with the
+  same maps, to the non-constant spheres `u` and those of all the trees `S k`, a set `D` of levels
+  of `T` whose levels go into `R` through `ιT` with their spheres, a level of `T` outside `D`
+  being its root and `L.w₀` then being constant, and embeddings `ιK k` through which every tree
+  `S k` is a full subtree of `R` with its spheres;
+* every sphere `u c` and every sphere of every tree `S k` is constant.
+
+This keeps only these parts of the merge step, which hold along the whole sequence: none of them
+depends on the subsequence along which the merge step takes its trees of rescaled differences. -/
+theorem exists_pos_forall_exists_bubbleLevelTree_embedding_or_forall_const {e : M → F}
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
+    ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
+      ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄
+      ⦃κ : Type⦄ [Fintype κ] ⦃b : κ → ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄,
+      (∀ ν, Injective (b · ν)) →
+      (∀ k ν, (x ν).domain.parent (b k ν) = Option.some (a ν)) →
+      ∀ ⦃g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
+      (∀ ν, IsPseudoholomorphic OnePoint.almostComplexStructure
+        OnePoint.almostComplexStructure (g ν)) →
+      (∀ ν, g ν ∞ = (flagPoint (x ν).domain.data ((x ν).domain.parentDart (a ν))).2) →
+      ∀ ⦃g' : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄,
+      (∀ k ν, g' k ν ∞ = (flagPoint (x ν).domain.data ((x ν).domain.parentDart (b k ν))).2) →
+      ∀ ⦃v : κ → M⦄, (∀ k, Tendsto (fun ν ↦ (x ν).sphereMap (b k ν).property (g' k ν ∞)) atTop
+        (𝓝 (v k))) →
+      ∀ ⦃δ η : ℝ⦄ (L : SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
+        (β := fun _ ↦ β) e δ η x a g), η < δ₀ L.b₀ → (0 : ℝ × ℝ) ∉ L.atInfty.Z →
+      ∀ ⦃y : κ → ℕ → OnePoint ℂ⦄,
+      (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
+      ∀ ⦃S : κ → BubbleLevelTree 0⦄ ⦃V : ∀ k, (S k).ι → OnePoint ℂ → M⦄,
+      (∀ k, (S k).IsStablePseudoholomorphic (σ.J L.b₀) (V k) (v k)) →
+      ∀ ⦃T : BubbleLevelTree 0⦄ ⦃u : T.ι → OnePoint ℂ → M⦄, L.IsBubbleLevelTreeOf T u →
+        (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M) (D : Set T.ι) (ιT : D ↪ R.ι)
+            (ιK : ∀ k, (S k).ι ↪ R.ι),
+          R.IsStablePseudoholomorphic (σ.J L.b₀) U (L.w₀ ∞) ∧
+          HasSameSpheres U (Sum.elim u (Sigma.uncurry V)) ∧
+          (∀ c, U (ιT c) = u c) ∧ (∀ c ∉ D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
+          ∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ιK k)) ∨
+        HasSameSpheres (Empty.elim : Empty → OnePoint ℂ → M) (Sum.elim u (Sigma.uncurry V)) := by
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const σ
+    (γx := γx) (γy := γy) (β := β) he he_inj
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg hginf g' hg' v hv δ η L hη hL0 y hy S V hV
+    T u hT ↦ ?_⟩
+  obtain ⟨_, -, h | h⟩ := H hb hab hg hginf hg' hv L hη hL0 hy hV hT strictMono_id
+  · obtain ⟨-, -, -, -, -, -, -, -, -, -, -, R, U, -, hRU, hUsame, -, -, -, -, -, -, -, -, -, D,
+      ιT, ιK, hιT, hD, hK, -⟩ := h
+    exact .inl ⟨R, U, D, ιT, ιK, hRU, hUsame, hιT, hD, hK⟩
+  · exact .inr h
 end SymplecticGeometry.Floer.Trajectory
 
 end
