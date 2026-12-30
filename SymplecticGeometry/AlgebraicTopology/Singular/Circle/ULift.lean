@@ -9,6 +9,8 @@ public import Mathlib.LinearAlgebra.Complex.Orientation
 public import SymplecticGeometry.Analysis.InnerProductSpace.ULift
 public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Chart
+public import SymplecticGeometry.Topology.Circle.ULift
+import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.Analysis.InnerProductSpace.TwoDim
 
@@ -27,7 +29,8 @@ As in `SymplecticGeometry/AlgebraicTopology/Singular/Circle/Basic.lean`, the inv
 in the complex line, here `ULift.{w} ℂ`: it is the generator of the reduced homology of the unit
 circle of `ULift ℂ` selected by `Complex.orientation` carried to `ULift ℂ` along
 `ContinuousLinearEquiv.ulift` (`TauCeti.reducedSingularHomologySphereIsoOfOrientation`), carried
-to `ULift Circle` by the homeomorphism `Circle.uliftHomeomorphSphere`
+to `ULift Circle` by the homeomorphism `Circle.uliftHomeomorphSphere` of
+`SymplecticGeometry/Topology/Circle/ULift.lean`
 (`Circle.uliftSingularHomologyOneIso_inv_eq_complexOrientation`). The proof follows that of
 `Circle.singularHomologyOneIso_inv_eq_complexOrientation`: the identification of
 `TopCat.sphere 1` with `ULift Circle` is induced by a linear isometry from the Euclidean model of
@@ -37,7 +40,6 @@ and oriented sphere generators are natural under such isometries
 
 ## Main declarations
 
-* `Circle.uliftHomeomorphSphere`: `ULift Circle` is homeomorphic to the unit circle of `ULift ℂ`.
 * `Circle.uliftSingularHomologyOneIso`: `H₁(ULift.{w} Circle; A) ≅ A`;
   `Circle.uliftSingularHomologyOneIso_inv`: its inverse is the standard generator of the sphere.
 * `Circle.uliftSingularHomologyOneIso_inv_eq_complexOrientation`: its inverse is the generator of
@@ -59,21 +61,6 @@ open CategoryTheory Limits Metric TauCeti AlgebraicTopology
 namespace Circle
 
 universe w u v
-
-/-- `ULift Circle` is homeomorphic to the unit circle of `ULift ℂ`, by `z ↦ ⟨z.down⟩`: the lift
-of `Circle.homeomorphSphere`. -/
-def uliftHomeomorphSphere : ULift.{w} Circle ≃ₜ sphere (0 : ULift.{w} ℂ) 1 :=
-  (Homeomorph.ulift.trans homeomorphSphere).trans
-    (Homeomorph.ulift.subtype fun x ↦ by simp [Homeomorph.ulift]).symm
-
-@[simp]
-lemma coe_uliftHomeomorphSphere_apply (z : ULift.{w} Circle) :
-    (uliftHomeomorphSphere z : ULift.{w} ℂ) = ULift.up (z.down : ℂ) := by
-  simp [uliftHomeomorphSphere, Homeomorph.ulift]
-
-lemma coe_down_uliftHomeomorphSphere_symm_apply (x : sphere (0 : ULift.{w} ℂ) 1) :
-    ((uliftHomeomorphSphere.symm x).down : ℂ) = (x : ULift.{w} ℂ).down := by
-  simp [uliftHomeomorphSphere, Homeomorph.ulift]
 
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (A : C)
 
@@ -106,9 +93,7 @@ private def modelEquiv : EuclideanSpace ℝ (ULift.{w} (Fin 2)) ≃ₗᵢ[ℝ] U
 
 private lemma down_modelEquiv_apply (x : EuclideanSpace ℝ (ULift.{w} (Fin 2))) :
     (modelEquiv x).down = euclideanULiftComplexEquiv x := by
-  -- `LinearIsometryEquiv.ulift` has no lemma for its inverse; `.down` undoes it by definition.
-  change (Complex.isometryOfOrthonormal _).symm x = _
-  simp [Complex.isometryOfOrthonormal_symm_apply]
+  simp [modelEquiv, Complex.isometryOfOrthonormal_symm_apply]
 
 /-- `modelEquiv` carries the standard orientation of the Euclidean model to the orientation of
 `ℂ` carried to `ULift ℂ`. -/
