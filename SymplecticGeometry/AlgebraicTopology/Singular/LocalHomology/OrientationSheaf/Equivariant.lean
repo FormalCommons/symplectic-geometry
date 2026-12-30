@@ -698,6 +698,54 @@ pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinran
 
 end Pullback
 
+section PullbackRefl
+
+variable [ChartedSpace H₁ M] [ChartedSpace H₂ M]
+
+/-- **The pullback across models of the same dimension along the identity.** For `M` charted
+with `I₁` and with `I₂`, on spaces of the same finite dimension, with the same manifold interior
+for both, the morphism `refl^* 𝔬_M(I₂) ⟶ 𝔬_M(I₁)` of `orientationSheafPullbackIsoOfFinrankEq`
+along `Homeomorph.refl M` is the identification of `refl^*` with `(𝟙 M)^*`, followed by
+`TopCat.Sheaf.pullbackIdIso` and the equality of the two orientation sheaves. The first factor
+is written out, so that `pullbackIdIso` is used only at the identity of `M`. -/
+theorem orientationSheafPullbackIsoOfFinrankEq_refl_hom (hE : finrank ℝ E₁ = finrank ℝ E₂)
+    (hM : I₁.interior M = I₂.interior M) :
+    (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE (Homeomorph.refl M)).hom =
+      eqToHom (congrArg (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj
+          (orientationSheaf k M I₂))
+          (by rw [Homeomorph.toContinuousMap_refl, TopCat.ofHom_id] :
+            TopCat.ofHom (Homeomorph.refl M).toContinuousMap = 𝟙 (TopCat.of M))) ≫
+        (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).hom.app
+          (orientationSheaf k M I₂) ≫
+        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM).symm := by
+  have hE₂ : finrank ℝ E₂ = finrank ℝ E₂ := rfl
+  have hI₂ : I₂.interior M = I₂.interior M := rfl
+  -- `@`: the charts of `M` pulled back along the identity are a second instance on `H₂`
+  have h :=
+    @pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq
+      k _ M M _ _ _ _ E₂ E₂ _ _ _ _ _ _ H₂ H₂ H₂ H₂ _ _ _ _ I₂ I₂ I₂ I₂
+      (Homeomorph.refl M).symm.chartedSpace _ _ _ hE₂
+      (by
+        exact ((Homeomorph.refl M).modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂
+          hE).symm.trans hM) hI₂ (Homeomorph.refl M).toContinuousMap
+      (Homeomorph.refl M).isLocalHomeomorph
+  have hid : orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I₂
+      (Homeomorph.refl M).toContinuousMap (Homeomorph.refl M).isLocalHomeomorph =
+      (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).app (orientationSheaf k M I₂) :=
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_id k I₂ _
+  rw [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp, hid, Iso.app_hom] at h
+  -- the statement with `pullbackIdIso` at the site of `refl`, which is `𝟙 M` by definition
+  have h₁ : (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE (Homeomorph.refl M)).hom =
+      (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).hom.app
+          (orientationSheaf k M I₂) ≫
+        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM).symm := by
+    rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, eqToIso.hom, h]
+    simp
+  -- the first factor on the right is `eqToHom` between objects equal by definition
+  exact h₁.trans (Category.id_comp _).symm
+
+end PullbackRefl
+
 section ChangeOfModels
 
 variable {M' : Type w} [TopologicalSpace M'] [T2Space M'] {N' : Type w} [TopologicalSpace N']
@@ -884,6 +932,37 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOf
   exact congrArg _ ((congrArg _
     (orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph
       k I₁ I₂ J₁ J₂ hE φ χ ψ ψ' hψ hψ' hw).symm).trans (Functor.map_comp _ _ _))
+
+/-- **`orientationSheafPullbackIsoOfFinrankEq` before a comparison along a composite.** Let `M'`
+be charted with corners on models `I₁` on `E₁` and `I₂` on `E₂`, with `dim E₁ = dim E₂` and the
+same manifold interior for both, let `N'` be charted on `J₁` and `N` on `J₂`, let `χ : N' ≃ₜ N` be
+a homeomorphism and `ψ' : M' → N'`, `ψ : M' → N` local homeomorphisms with `χ ∘ ψ' = ψ`. Then
+`ψ'^*` of the inverse of the isomorphism `χ^* 𝔬_N ≅ 𝔬_N'` of
+`orientationSheafPullbackIsoOfFinrankEq`, followed by the identification `ψ'^* χ^* ≅ ψ^*` and the
+isomorphism `ψ^* 𝔬_N(J₂) ≅ 𝔬_M'(I₂)` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`, is
+the isomorphism `ψ'^* 𝔬_N'(J₁) ≅ 𝔬_M'(I₁)` followed by the equality of the two orientation
+sheaves of `M'`. -/
+theorem pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph
+    [ChartedSpace H₁ M'] [ChartedSpace H₂ M'] [ChartedSpace H₁' N'] [ChartedSpace H₂' N]
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (hM : I₁.interior M' = I₂.interior M') (χ : N' ≃ₜ N)
+    (ψ : C(M', N)) (ψ' : C(M', N')) (hψ : IsLocalHomeomorph ψ) (hψ' : IsLocalHomeomorph ψ')
+    (hw : χ.toContinuousMap.comp ψ' = ψ) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ')).map
+        (orientationSheafPullbackIsoOfFinrankEq k J₁ J₂ hE χ).inv ≫
+      (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom ψ')
+        (g := TopCat.ofHom χ.toContinuousMap) (h := TopCat.ofHom ψ) (by rw [← hw]; rfl)).hom.app
+        (orientationSheaf k N J₂) ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ ψ hψ).hom =
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁ J₁ ψ' hψ').hom ≫
+      eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM) := by
+  rw [orientationSheafPullbackIsoOfFinrankEq_def]
+  let : ChartedSpace H₂' N' := χ.symm.chartedSpace
+  have hc := orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₂ J₂ J₂ ψ'
+    χ.toContinuousMap ψ hψ' χ.isLocalHomeomorph hψ hw
+  simp only [Iso.trans_inv, eqToIso.inv, Functor.map_comp, Category.assoc]
+  rw [← reassoc_of% hc, Iso.inv_hom_id, Category.comp_id]
+  exact pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq k
+    _ _ _ _ hE hM (χ.modelWithCornersInterior_eq_symm_chartedSpace _ _ hE) ψ' hψ'
 
 end ChangeOfModels
 

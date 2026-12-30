@@ -122,6 +122,11 @@ identification (`cancel_mono`).
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
   composite functors unfolded.
+* `TopCat.Sheaf.pullback_map_pullback_map_eq_hom_app_comp` and
+  `TopCat.Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map`: the same, solved for
+  `f^* g^* φ` and for `h^* φ`.
+* `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom`: it respects a change of
+  the second map along an equality.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq`: for maps `h₁` and `h₂` that are
   equal, the inverse of the identification `f^* g^* F ≅ h₁^* F` followed by the identification
   `f^* g^* F ≅ h₂^* F` is the same for every factorization `f ≫ g` of them.
@@ -431,6 +436,30 @@ theorem stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_o
       f g hfg F x)]
   simp
 
+/-- On stalks, the isomorphism `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` at `F`,
+for a map `h` equal to `f ≫ g`, read through `TopCat.Sheaf.stalkPullbackIso` on both sides: the
+stalk of `f^* g^* F` at a point `x` of `X` is the stalk of `F` at `g (f x)`, that of `h^* F` is the
+stalk of `F` at `h x`, and the map between them is the identification of the stalks of `F` at
+these equal points. This is
+`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq` for the
+inverse isomorphism, with the identifications of stalks on the source side. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_hom_app
+    (f : X ⟶ Y) (g : Y ⟶ Z) {h : X ⟶ Z} (hfg : f ≫ g = h) (F : Z.Sheaf A) (x : X) :
+    (stalkPullbackIso _ g F (f x)).hom ≫ (stalkPullbackIso _ f ((pullback A g).obj F) x).hom ≫
+        (Presheaf.stalkFunctor A x).map ((pullbackCompIsoOfEq A hfg).hom.app F).hom =
+      eqToHom (congrArg F.presheaf.stalk
+          ((TopCat.comp_app f g x).symm.trans (ConcreteCategory.congr_hom hfg x))) ≫
+        (stalkPullbackIso _ h F x).hom := by
+  rw [← cancel_mono ((Presheaf.stalkFunctor A x).map ((pullbackCompIsoOfEq A hfg).inv.app F).hom)]
+  simp only [Category.assoc,
+    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Iso.cancel_iso_hom_left]
+  rw [← Functor.map_comp, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_app]
+  -- the identity is that of `(pullback A g ⋙ pullback A f).obj F`, which `Functor.map_id` matches
+  -- only up to unfolding `Functor.comp_obj`
+  exact (whisker_eq _ ((Presheaf.stalkFunctor A x).map_id _)).trans (Category.comp_id _)
+
 /-- On stalks, two factorizations of one map. For `f₁ ≫ g₁ = h` and `f₂ ≫ g₂ = h`, the
 isomorphism `f₁^* g₁^* F ≅ h^* F ≅ f₂^* g₂^* F` made of `TopCat.Sheaf.pullbackCompIsoOfEq` for the
 first equality and the inverse of that for the second, read through
@@ -611,6 +640,36 @@ theorem pullbackCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X �
     (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' =
       (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
   (pullbackCompIsoOfEq A e).inv.naturality φ
+
+/-- For `f ≫ g = h`, the inverse image `f^* g^* φ` of a morphism of sheaves `φ` is its inverse
+image `h^* φ`, conjugated by the identification `f^* g^* ≅ h^*` of
+`TopCat.Sheaf.pullbackCompIsoOfEq`. -/
+theorem pullback_map_pullback_map_eq_hom_app_comp {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z}
+    (e : f ≫ g = h) {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    (pullback A f).map ((pullback A g).map φ) = (pullbackCompIsoOfEq A e).hom.app F ≫
+      (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' :=
+  (NatIso.naturality_2 (pullbackCompIsoOfEq A e) φ).symm
+
+/-- For `f ≫ g = h`, the inverse image `h^* φ` of a morphism of sheaves `φ` is its inverse image
+`f^* g^* φ`, conjugated by the identification `f^* g^* ≅ h^*` of
+`TopCat.Sheaf.pullbackCompIsoOfEq`. -/
+theorem pullback_map_eq_inv_app_comp_pullback_map_pullback_map {f : X ⟶ Y} {g : Y ⟶ Z}
+    {h : X ⟶ Z} (e : f ≫ g = h) {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    (pullback A h).map φ = (pullbackCompIsoOfEq A e).inv.app F ≫
+      (pullback A f).map ((pullback A g).map φ) ≫ (pullbackCompIsoOfEq A e).hom.app F' :=
+  (NatIso.naturality_1 (pullbackCompIsoOfEq A e) φ).symm
+
+/-- The identification `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` respects a change
+of the second map along an equality `g = g'`: its inverse followed by `f^*` of the equality
+`g^* F = g'^* F` is the inverse of the identification for `f ≫ g' = h`. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom {f : X ⟶ Y} {g g' : Y ⟶ Z}
+    {h : X ⟶ Z} (e : f ≫ g = h) (hg : g = g') (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq A e).inv.app F ≫
+        (pullback A f).map (eqToHom (congrArg (fun g ↦ (pullback A g).obj F) hg)) =
+      (pullbackCompIsoOfEq A (hg ▸ e)).inv.app F := by
+  subst hg
+  simp
 
 /-- For two factorizations `f ≫ g` and `f' ≫ g'` of the same map, written once as `h₁` and once
 as `h₂`, the inverse of the identification `f^* g^* F ≅ h₁^* F` followed by the identification
