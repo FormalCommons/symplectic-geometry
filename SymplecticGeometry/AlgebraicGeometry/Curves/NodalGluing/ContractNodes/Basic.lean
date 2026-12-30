@@ -48,8 +48,11 @@ forest, the class of a component lies between the classes of two others exactly 
 of that class lies between them (`TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`), by
 `TauCeti.SerreGraph.IsAcyclic.isBetween_collapse_iff`, and the distance between two classes counts
 the crossed branches of remaining nodes (`TauCeti.NodalGluing.dist_serreGraph_contractNodes`), by
-`TauCeti.SerreGraph.IsAcyclic.dist_collapse`. Contracting no node leaves each component
-in a class of its own
+`TauCeti.SerreGraph.IsAcyclic.dist_collapse`. In a forest each class is a convex set of
+components (`TauCeti.NodalGluing.FlagPairData.isConvex_setOf_contractClass_eq`), since the fibres
+of the collapse map of a forest are convex
+(`TauCeti.SerreGraph.IsAcyclic.isConvex_collapseVertex_preimage_singleton`). Contracting no
+node leaves each component in a class of its own
 (`TauCeti.NodalGluing.FlagPairData.contractClassEquivOfEmpty`).
 
 ## Main definitions
@@ -74,6 +77,8 @@ in a class of its own
   remaining nodes.
 * `TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`: in a forest, betweenness of classes.
 * `TauCeti.NodalGluing.dist_serreGraph_contractNodes`: in a forest, distances between classes.
+* `TauCeti.NodalGluing.FlagPairData.isConvex_setOf_contractClass_eq`: in a forest, each class is
+  a convex set of components.
 
 ## References
 
@@ -293,6 +298,12 @@ theorem contractClass_eq_iff (hT : (serreGraph d).IsTree) {i j : ι} :
     d.contractClass S i = d.contractClass S j ↔
       ∀ e : (serreGraph d).E, (serreGraph d).Crosses i j e → e.1 ∈ S :=
   hT.collapseVertex_eq_iff_forall_crosses
+
+/-- **A class is convex.** If the Serre graph of `d` is a forest, the components in one class
+form a convex set of it: a component between two components of the class lies in the class. -/
+theorem isConvex_setOf_contractClass_eq (hT : (serreGraph d).IsAcyclic) (c : d.ContractClass S) :
+    (serreGraph d).IsConvex {i | d.contractClass S i = c} :=
+  hT.isConvex_collapseVertex_preimage_singleton _ (rev_mem_setOf_fst_mem d S) c
 
 /-! ### Contracting no node -/
 
