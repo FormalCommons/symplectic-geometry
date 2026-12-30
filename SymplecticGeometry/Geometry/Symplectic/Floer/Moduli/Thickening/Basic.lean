@@ -20,6 +20,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.CategoryTheory.Endomorphism
 import SymplecticGeometry.CategoryTheory.InducedCategory
+import SymplecticGeometry.CategoryTheory.NatIso
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
 /-!
@@ -751,16 +752,57 @@ variable {A' : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) �
   {G : C → ThickenedTrajectory σ p q β h 𝔰 A'} {c c' : C}
 
 /-- The isomorphism of pre-trajectories of `Φ.map f`, for `f : c ⟶ c'`, as an isomorphism between
-the pre-trajectories of `G c` and `G c'`, when `G` keeps the pre-trajectory of `Φ` (`hG`). -/
+the pre-trajectories of `G c` and `G c'`, when `G` keeps the pre-trajectory of `Φ` (`hG`): the
+arrow of `f` under the functor from `C` to pre-trajectories through `Φ`, with its objects replaced
+by the equal objects `(G c).toPreTrajectory` (`CategoryTheory.Functor.copyObj`), which is
+`(Φ.map f).val.hom` transported along `hG` (`keepPreTrajectoryHom_eq`). -/
 @[expose] def keepPreTrajectoryHom
     (hG : ∀ c, (G c).toPreTrajectory = (Φ.obj c).toPreTrajectory) (f : c ⟶ c') :
     (G c).toPreTrajectory ⟶ (G c').toPreTrajectory :=
-  eqToHom (hG c) ≫ (Φ.map f).val.hom ≫ eqToHom (hG c').symm
+  -- `by exact` types `eqToIso` from the object of the composite, as `copyObj` expects, and not
+  -- from `Φ.obj c`, so that `Functor.copyObj_eqToIso_map` rewrites it.
+  ((Φ ⋙ InducedWideGroupoid.inclusion isoSubgroupoid isWide_isoSubgroupoid ⋙
+    inducedFunctor toPreTrajectory).copyObj (fun c ↦ (G c).toPreTrajectory)
+      fun c ↦ eqToIso (by exact (hG c).symm)).map f
 
 theorem keepPreTrajectoryHom_def
     (hG : ∀ c, (G c).toPreTrajectory = (Φ.obj c).toPreTrajectory) (f : c ⟶ c') :
-    keepPreTrajectoryHom hG f = eqToHom (hG c) ≫ (Φ.map f).val.hom ≫ eqToHom (hG c').symm :=
+    keepPreTrajectoryHom hG f =
+      ((Φ ⋙ InducedWideGroupoid.inclusion isoSubgroupoid isWide_isoSubgroupoid ⋙
+        inducedFunctor toPreTrajectory).copyObj (fun c ↦ (G c).toPreTrajectory)
+          fun c ↦ eqToIso (by exact (hG c).symm)).map f :=
   (rfl)
+
+/-- `keepPreTrajectoryHom hG f` is the isomorphism of pre-trajectories of `Φ.map f` transported
+along `hG`. -/
+theorem keepPreTrajectoryHom_eq
+    (hG : ∀ c, (G c).toPreTrajectory = (Φ.obj c).toPreTrajectory) (f : c ⟶ c') :
+    keepPreTrajectoryHom hG f = eqToHom (hG c) ≫ (Φ.map f).val.hom ≫ eqToHom (hG c').symm := by
+  rw [keepPreTrajectoryHom_def, Functor.copyObj_eqToIso_map]
+  -- `(inclusion ⋙ inducedFunctor _).map` is `·.val.hom` (`InducedWideGroupoid.inclusion_map`,
+  -- `inducedFunctor_map`), but once the first rewrites, `(Φ.map f).val` is an arrow between
+  -- `Φ.obj c` and `Φ.obj c'`, which are their images under `inclusion` only once `inclusion` is
+  -- unfolded, so `inducedFunctor_map` does not rewrite it.
+  rfl
+
+/-- `keepPreTrajectoryHom hG` keeps identities, as the functor it is built from does. -/
+@[simp]
+theorem keepPreTrajectoryHom_id
+    (hG : ∀ c, (G c).toPreTrajectory = (Φ.obj c).toPreTrajectory) (c : C) :
+    keepPreTrajectoryHom hG (𝟙 c) = 𝟙 _ := by
+  -- The objects of the copy are `(G c).toPreTrajectory` by definition (`Functor.copyObj_obj`);
+  -- the identity depends on them, so that lemma does not rewrite the result of `map_id`.
+  rw [keepPreTrajectoryHom_def]
+  exact CategoryTheory.Functor.map_id _ c
+
+/-- `keepPreTrajectoryHom hG` keeps composites, as the functor it is built from does. -/
+@[simp]
+theorem keepPreTrajectoryHom_comp
+    (hG : ∀ c, (G c).toPreTrajectory = (Φ.obj c).toPreTrajectory) {c'' : C} (f : c ⟶ c')
+    (f' : c' ⟶ c'') :
+    keepPreTrajectoryHom hG (f ≫ f') = keepPreTrajectoryHom hG f ≫ keepPreTrajectoryHom hG f' := by
+  simp only [keepPreTrajectoryHom_def]
+  exact CategoryTheory.Functor.map_comp _ f f'
 
 variable (Φ G) in
 /-- A map `G` from the objects of a category `C` to thickened trajectories, possibly for another
@@ -780,8 +822,8 @@ to the arrow with the isomorphism of pre-trajectories of `Φ.map f`. -/
   obj := G
   map f := ⟨InducedCategory.homMk (keepPreTrajectoryHom hG.toPreTrajectory_eq f),
     mem_isoSubgroupoid_arrows_iff.2 (hG.keepsThickening f)⟩
-  map_id c := InducedWideGroupoid.hom_ext (by simp [keepPreTrajectoryHom_def])
-  map_comp f f' := InducedWideGroupoid.hom_ext (by simp [keepPreTrajectoryHom_def])
+  map_id c := InducedWideGroupoid.hom_ext (by simp)
+  map_comp f f' := InducedWideGroupoid.hom_ext (by simp)
 
 @[simp]
 theorem keepPreTrajectoryFunctor_obj (hG : KeepsPreTrajectory Φ G) (c : C) :
@@ -818,9 +860,9 @@ def KeepsPreTrajectory.ReflectsArrows.fullyFaithful {hG : KeepsPreTrajectory Φ 
   -- `(keepPreTrajectoryFunctor hG).obj x` only once `keepPreTrajectoryFunctor` is unfolded, in the
   -- type of `f` too; `keepPreTrajectoryFunctor_obj` does not rewrite the type of `f`.
   map_preimage f := InducedWideGroupoid.hom_ext (by
-    dsimp only [keepPreTrajectoryFunctor] at f ⊢; simp [keepPreTrajectoryHom_def])
+    dsimp only [keepPreTrajectoryFunctor] at f ⊢; simp [keepPreTrajectoryHom_eq])
   preimage_map f := hΦ.map_injective <| InducedWideGroupoid.hom_ext (by
-    dsimp only [keepPreTrajectoryFunctor]; simp [keepPreTrajectoryHom_def])
+    dsimp only [keepPreTrajectoryFunctor]; simp [keepPreTrajectoryHom_eq])
 
 end KeepPreTrajectory
 
