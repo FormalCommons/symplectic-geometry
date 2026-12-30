@@ -22,7 +22,6 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.SymplecticMap
 import SymplecticGeometry.Geometry.Symplectic.Manifold.TwoForm
 import TauCeti.Analysis.SpecialFunctions.Exp.Limits
 import TauCeti.Geometry.Symplectic.Floer.ExponentialDecay
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Reflection
 import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 import TauCeti.Geometry.Symplectic.Hamiltonian.Variation
@@ -77,9 +76,12 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
   `SymplecticGeometry.Floer`: the same at `-∞`, with the bound `C e^{κ s}` for `s` near `-∞`.
 
 The proof assembles results of the library: the inversion of the chart family along the end,
-`SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atTop`; Floer's equation and the energy
-density in the charts, `SymplecticGeometry.Floer.isComplexLinearMap_perturbedFDeriv_loopChart_iff`
-and `SymplecticGeometry.Floer.floerEnergyDensity_loopChart`; the finite energy of the end,
+`SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atTop`; the invertibility of the
+differentials of the charts on the ball,
+`SymplecticGeometry.IsUnitaryLoopFrame.isInvertible_mfderiv_of_isSymplecticMapOn`; Floer's
+equation and the energy density in the charts, on the open set where `u` is read in them,
+`SymplecticGeometry.Floer.isComplexLinearMap_and_floerEnergyDensity_loopChart_of_eqOn`; the
+finite energy of the end,
 `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames`; and the structure
 at `0`, `SymplecticGeometry.IsUnitaryLoopFrame.transport_symm_apply_eq_I_smul`.
 
@@ -104,8 +106,8 @@ second plus `(0, v)`, whose norm and first two derivatives have the norms of tho
 `SymplecticGeometry.exists_norm_comp_add_sub_comp_add_le` bounds the differences of values,
 first and second derivatives by `C (‖v‖ + ‖Dv‖ + ‖D²v‖)`.
 
-The statements at `-∞`, apart from the reading of Floer's equation in the charts, which repeats
-the proof at `+∞` with `SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atBot`, follow
+The statements at `-∞`, apart from the reading of Floer's equation in the charts, which uses the
+same lemmas with `SymplecticGeometry.exists_contDiffOn_eq_apply_of_tendsto_atBot`, follow
 from those at `+∞` by the reflection `(s, t) ↦ (-s, -t)`, which carries their hypotheses to those
 at `+∞` (`SymplecticGeometry.Floer.halfCylinder_comp_neg_atTop_of_atBot`). The
 reflected cylinder `w ↦ u (-w)` solves Floer's equation for the Hamiltonian `(t, x) ↦ -H (-t) x`
@@ -140,6 +142,18 @@ variable {E HM M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDime
   [ChartedSpace HM M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M] [T2Space M]
   {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
   {ω : SmoothTwoForm I M} {H : ℝ → M → ℝ} {u : ℝ × ℝ → M}
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] in
+/-- A map symplectic on a set `U` from `Im ⟪·, ·⟫` on `F` to `ω`, where `F` carries a loop of
+unitary frames for `ω`, has invertible differential at every point of `U`: the frames make `F`
+and the model space `E` of the same real dimension. -/
+theorem _root_.SymplecticGeometry.IsUnitaryLoopFrame.isInvertible_mfderiv_of_isSymplecticMapOn
+    {J₀ : SmoothAlmostComplexStructure I M} {γ : ℝ → M} {ψ : ℝ → F →L[ℝ] E}
+    (hψ : IsUnitaryLoopFrame ω J₀ γ ψ) {f : F → M} {U : Set F}
+    (hf : (imInnerSymplecticForm F).constSmooth.IsSymplecticMapOn ω f U) {y : F} (hy : y ∈ U) :
+    (mfderiv 𝓘(ℝ, F) I f y).IsInvertible :=
+  hf.isInvertible_mfderiv (imInnerSymplecticForm F).isNondegenerate_constSmooth
+    (hψ.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq hy
 
 /-- **A Floer half-cylinder read in a periodic family of Darboux charts.** Let `ω` be a
 symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of period one, `J₀` a smooth
@@ -191,52 +205,34 @@ theorem exists_loopChart_floer_of_tendsto_orbit_atTop
         (J₀.almostComplexStructureAt (κ (t, 0))).transport
           hinv.toContinuousLinearEquiv.toLinearEquiv.symm w = Complex.I • w := by
   have hρ : 0 < ρ := hr.trans_le hrρ
-  -- each `κ t` has invertible differential on the ball, being symplectic between spaces of the
-  -- same dimension
-  have hdim : Module.finrank ℝ F = Module.finrank ℝ E :=
-    (hψ.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq
-  have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ,
-      (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible := fun t _ hy ↦
-    (hκω t).isInvertible_mfderiv (imInnerSymplecticForm F).isNondegenerate_constSmooth hdim hy
-  have hU₀ : StarConvex ℝ 0 (ball (0 : F) ρ) := (convex_ball 0 ρ).starConvex (mem_ball_self hρ)
-  have hHd (t : ℝ) (x : M) : MDifferentiableAt I 𝓘(ℝ) (H t) x :=
-    hH.curry_right.mdifferentiable (by simp) x
+  have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
+    fun t _ hy ↦ hψ.isInvertible_mfderiv_of_isSymplecticMapOn (hκω t) hy
   -- the inversion of `κ` along the end, and the start of Floer's equation
   obtain ⟨a₀, v, hvs, hvp, hvκ, hv0⟩ := exists_contDiffOn_eq_apply_of_tendsto_atTop hκ hκper hκγ
     hκinj hinv hu (fun s t ↦ hu1 (s, t)) hlim hr hrρ
   obtain ⟨a₁, ha₁⟩ := eventually_atTop.1 hfl
-  -- beyond `a₀`, `u` is `κ (t, v)` near each point, and `v` is differentiable with values in the
-  -- ball
-  have hloc (z : ℝ × ℝ) (hz : a₀ < z.1) : (fun w ↦ κ (w.2, v w)) =ᶠ[𝓝 z] u := by
-    filter_upwards [(isOpen_Ioi.preimage continuous_fst).mem_nhds hz] with w hw
-    exact (hvκ w.1 hw w.2).2.symm
-  have hvd (z : ℝ × ℝ) (hz : a₀ < z.1) : DifferentiableAt ℝ v z :=
-    (hvs.differentiableOn (by simp)).differentiableAt
-      ((isOpen_Ioi.prod isOpen_univ).mem_nhds ⟨hz, mem_univ _⟩)
-  have hvU (z : ℝ × ℝ) (hz : a₀ < z.1) : v z ∈ ball (0 : F) ρ :=
-    mem_ball_zero_iff.2 ((hvκ z.1 hz z.2).1.trans_le hrρ)
+  -- beyond `a₀`, Floer's equation and the energy density of `u` read in the charts
+  have hHd (t : ℝ) (x : M) : MDifferentiableAt I 𝓘(ℝ) (H t) x :=
+    hH.curry_right.mdifferentiable (by simp) x
+  have hkey {z : ℝ × ℝ} (hz : z ∈ Ioi a₀ ×ˢ univ) :=
+    isComplexLinearMap_and_floerEnergyDensity_loopChart_of_eqOn hω.isClosed isOpen_ball
+      ((convex_ball 0 ρ).starConvex (mem_ball_self hρ)) hκ hinv hκω hσ hHd
+      (isOpen_Ioi.prod isOpen_univ) (hvs.differentiableOn (by simp))
+      (fun w hw ↦ mem_ball_zero_iff.2 ((hvκ w.1 hw.1 w.2).1.trans_le hrρ))
+      (fun w hw ↦ (hvκ w.1 hw.1 w.2).2) (J := J₀.almostComplexStructureAt) (z := z) hz
   have ha (s : ℝ) (hs : max a₀ a₁ < s) : a₀ < s := (le_max_left _ _).trans_lt hs
   refine ⟨max a₀ a₁, v, hvs.mono (prod_mono (Ioi_subset_Ioi (le_max_left _ _)) subset_rfl), hvp,
-    fun s hs t ↦ hvκ s (ha s hs) t, fun s hs t ↦ ⟨hinv t _ (hvU (s, t) (ha s hs)), ?_⟩, ?_, hv0,
+    fun s hs t ↦ hvκ s (ha s hs) t, fun s hs t ↦ (hkey (z := (s, t)) ⟨ha s hs, mem_univ _⟩).1
+      (ha₁ s ((le_max_right _ _).trans hs.le) t), ?_, hv0,
     fun t hinv' w ↦ hψ.transport_symm_apply_eq_I_smul (hκγ t).symm _
       (fun y ↦ (hinv'.toContinuousLinearEquiv_apply y).trans (congrArg (· y) (hκψ t))) w⟩
-  · -- Floer's equation for `v`, read off that for `u`
-    have hJ := ω.isComplexLinearMap_perturbedMFDeriv_of_eventuallyEq (fun _ _ ↦ 0)
-      (fun w ↦ H w.2) (J := J₀.almostComplexStructureAt) (hloc (s, t) (ha s hs))
-      (ha₁ s ((le_max_right _ _).trans hs.le) t)
-    exact (isComplexLinearMap_perturbedFDeriv_loopChart_iff hω.isClosed isOpen_ball hU₀ hκ hinv
-      hκω hσ (hvU (s, t) (ha s hs)) (hvd (s, t) (ha s hs)) (hHd _ _)
-      (H' := fun t x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) EventuallyEq.rfl _).1 hJ
-  · -- the energy of `v` is that of `u`, finite by the convergence to the orbit
-    have hE := integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames hω hH hHper hJ₀ hu hu1
-      (s₀ := a₁) ha₁ γ hlim
-    refine (hE.mono_set (prod_mono (Ioi_subset_Ici (le_max_right _ _)) subset_rfl)).congr_fun
-      ?_ (measurableSet_Ioi.prod measurableSet_Icc)
-    rintro ⟨s, t⟩ ⟨hs, -⟩
-    rw [← ω.floerEnergyDensity_congr_of_eventuallyEq _ _ (hloc (s, t) (ha s hs))]
-    exact floerEnergyDensity_loopChart hω.isClosed isOpen_ball hU₀ hκ hinv hκω hσ
-      (hvU (s, t) (ha s hs)) (hvd (s, t) (ha s hs)) (hHd _ _)
-      (H' := fun t x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) EventuallyEq.rfl
+  -- the energy of `v` is that of `u`, finite by the convergence to the orbit
+  have hE := integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames hω hH hHper hJ₀ hu hu1
+    (s₀ := a₁) ha₁ γ hlim
+  refine (hE.mono_set (prod_mono (Ioi_subset_Ici (le_max_right _ _)) subset_rfl)).congr_fun
+    ?_ (measurableSet_Ioi.prod measurableSet_Icc)
+  rintro ⟨s, t⟩ ⟨hs, -⟩
+  exact (hkey (z := (s, t)) ⟨ha s hs, mem_univ _⟩).2.symm
 
 /-- **Exponential `C²` decay of a Floer half-cylinder read in a periodic family of Darboux
 charts.** Under the hypotheses of
@@ -274,11 +270,8 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTo
   set σ : F [⋀^Fin 2]→L[ℝ] ℝ := ω₀.constSmooth.val 0
   have hσ : ∀ a b, σ ![a, b] = ω₀ a b := fun a b ↦ ω₀.constSmooth_val_apply_pair 0 a b
   have hρ : 0 < ρ := hr.trans_le hrρ
-  have hdim : Module.finrank ℝ F = Module.finrank ℝ E :=
-    (hψ.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq
-  have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ,
-      (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible := fun t _ hy ↦
-    (hκω t).isInvertible_mfderiv ω₀.isNondegenerate_constSmooth hdim hy
+  have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
+    fun t _ hy ↦ hψ.isInvertible_mfderiv_of_isSymplecticMapOn (hκω t) hy
   have hU₀ : StarConvex ℝ 0 (ball (0 : F) ρ) := (convex_ball 0 ρ).starConvex (mem_ball_self hρ)
   have hHd (t : ℝ) (x : M) : MDifferentiableAt I 𝓘(ℝ) (H t) x :=
     hH.curry_right.mdifferentiable (by simp) x
@@ -671,46 +664,32 @@ theorem exists_loopChart_floer_of_tendsto_orbit_atBot
         (J₀.almostComplexStructureAt (κ (t, 0))).transport
           hinv.toContinuousLinearEquiv.toLinearEquiv.symm w = Complex.I • w := by
   have hρ : 0 < ρ := hr.trans_le hrρ
-  have hdim : Module.finrank ℝ F = Module.finrank ℝ E :=
-    (hψ.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq
-  have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ,
-      (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible := fun t _ hy ↦
-    (hκω t).isInvertible_mfderiv (imInnerSymplecticForm F).isNondegenerate_constSmooth hdim hy
-  have hU₀ : StarConvex ℝ 0 (ball (0 : F) ρ) := (convex_ball 0 ρ).starConvex (mem_ball_self hρ)
-  have hHd (t : ℝ) (x : M) : MDifferentiableAt I 𝓘(ℝ) (H t) x :=
-    hH.curry_right.mdifferentiable (by simp) x
+  have hinv : ∀ t, ∀ y ∈ ball (0 : F) ρ, (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible :=
+    fun t _ hy ↦ hψ.isInvertible_mfderiv_of_isSymplecticMapOn (hκω t) hy
   -- the inversion of `κ` along the end at `-∞`; then the proof is that at `+∞`
   obtain ⟨a₀, v, hvs, hvp, hvκ, hv0⟩ := exists_contDiffOn_eq_apply_of_tendsto_atBot hκ hκper hκγ
     hκinj hinv hu (fun s t ↦ hu1 (s, t)) hlim hr hrρ
   obtain ⟨a₁, ha₁⟩ := eventually_atBot.1 hfl
-  have hloc (z : ℝ × ℝ) (hz : z.1 < a₀) : (fun w ↦ κ (w.2, v w)) =ᶠ[𝓝 z] u := by
-    filter_upwards [(isOpen_Iio.preimage continuous_fst).mem_nhds hz] with w hw
-    exact (hvκ w.1 hw w.2).2.symm
-  have hvd (z : ℝ × ℝ) (hz : z.1 < a₀) : DifferentiableAt ℝ v z :=
-    (hvs.differentiableOn (by simp)).differentiableAt
-      ((isOpen_Iio.prod isOpen_univ).mem_nhds ⟨hz, mem_univ _⟩)
-  have hvU (z : ℝ × ℝ) (hz : z.1 < a₀) : v z ∈ ball (0 : F) ρ :=
-    mem_ball_zero_iff.2 ((hvκ z.1 hz z.2).1.trans_le hrρ)
+  have hHd (t : ℝ) (x : M) : MDifferentiableAt I 𝓘(ℝ) (H t) x :=
+    hH.curry_right.mdifferentiable (by simp) x
+  have hkey {z : ℝ × ℝ} (hz : z ∈ Iio a₀ ×ˢ univ) :=
+    isComplexLinearMap_and_floerEnergyDensity_loopChart_of_eqOn hω.isClosed isOpen_ball
+      ((convex_ball 0 ρ).starConvex (mem_ball_self hρ)) hκ hinv hκω hσ hHd
+      (isOpen_Iio.prod isOpen_univ) (hvs.differentiableOn (by simp))
+      (fun w hw ↦ mem_ball_zero_iff.2 ((hvκ w.1 hw.1 w.2).1.trans_le hrρ))
+      (fun w hw ↦ (hvκ w.1 hw.1 w.2).2) (J := J₀.almostComplexStructureAt) (z := z) hz
   have ha (s : ℝ) (hs : s < min a₀ a₁) : s < a₀ := hs.trans_le (min_le_left _ _)
   refine ⟨min a₀ a₁, v, hvs.mono (prod_mono (Iio_subset_Iio (min_le_left _ _)) subset_rfl), hvp,
-    fun s hs t ↦ hvκ s (ha s hs) t, fun s hs t ↦ ⟨hinv t _ (hvU (s, t) (ha s hs)), ?_⟩, ?_, hv0,
+    fun s hs t ↦ hvκ s (ha s hs) t, fun s hs t ↦ (hkey (z := (s, t)) ⟨ha s hs, mem_univ _⟩).1
+      (ha₁ s (hs.le.trans (min_le_right _ _)) t), ?_, hv0,
     fun t hinv' w ↦ hψ.transport_symm_apply_eq_I_smul (hκγ t).symm _
       (fun y ↦ (hinv'.toContinuousLinearEquiv_apply y).trans (congrArg (· y) (hκψ t))) w⟩
-  · have hJ := ω.isComplexLinearMap_perturbedMFDeriv_of_eventuallyEq (fun _ _ ↦ 0)
-      (fun w ↦ H w.2) (J := J₀.almostComplexStructureAt) (hloc (s, t) (ha s hs))
-      (ha₁ s (hs.le.trans (min_le_right _ _)) t)
-    exact (isComplexLinearMap_perturbedFDeriv_loopChart_iff hω.isClosed isOpen_ball hU₀ hκ hinv
-      hκω hσ (hvU (s, t) (ha s hs)) (hvd (s, t) (ha s hs)) (hHd _ _)
-      (H' := fun t x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) EventuallyEq.rfl _).1 hJ
-  · have hE := integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames hω hH hHper hJ₀ hu hu1
-      (s₀ := a₁) ha₁ γ hlim
-    refine (hE.mono_set (prod_mono (Iio_subset_Iic_self.trans (Iic_subset_Iic.2
-      (min_le_right _ _))) subset_rfl)).congr_fun ?_ (measurableSet_Iio.prod measurableSet_Icc)
-    rintro ⟨s, t⟩ ⟨hs, -⟩
-    rw [← ω.floerEnergyDensity_congr_of_eventuallyEq _ _ (hloc (s, t) (ha s hs))]
-    exact floerEnergyDensity_loopChart hω.isClosed isOpen_ball hU₀ hκ hinv hκω hσ
-      (hvU (s, t) (ha s hs)) (hvd (s, t) (ha s hs)) (hHd _ _)
-      (H' := fun t x ↦ H t (κ (t, x)) - loopChartHamiltonian I σ κ t x) EventuallyEq.rfl
+  have hE := integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames hω hH hHper hJ₀ hu hu1
+    (s₀ := a₁) ha₁ γ hlim
+  refine (hE.mono_set (prod_mono (Iio_subset_Iic_self.trans (Iic_subset_Iic.2
+    (min_le_right _ _))) subset_rfl)).congr_fun ?_ (measurableSet_Iio.prod measurableSet_Icc)
+  rintro ⟨s, t⟩ ⟨hs, -⟩
+  exact (hkey (z := (s, t)) ⟨ha s hs, mem_univ _⟩).2.symm
 
 /-- **Exponential `C²` decay of a Floer half-cylinder at `-∞` read in a periodic family of
 Darboux charts.** The statement of
