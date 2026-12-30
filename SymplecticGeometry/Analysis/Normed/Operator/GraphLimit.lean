@@ -73,6 +73,15 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {G F : Type*} [NormedAddC
   [NormedSpace 𝕜 G] [NormedAddCommGroup F] [NormedSpace 𝕜 F] {V H : Submodule 𝕜 F}
   {α : Type*} {l : Filter α} {B : α → G →L[𝕜] F} {e₀ : G ≃L[𝕜] V}
 
+/-- A vector on the graph `{v + ψ v}` over `V` of a map `ψ : V →L[𝕜] H`, for a topological
+complement `H` of `V`, is the image of its projection onto `V` along `H` under the graph map. -/
+theorem _root_.Submodule.subtypeL_add_subtypeL_comp_apply_projectionOntoL_of_mem_range
+    (h : V.IsTopCompl H) {ψ : V →L[𝕜] H} {x : F}
+    (hx : x ∈ LinearMap.range ((V.subtypeL + H.subtypeL ∘L ψ : V →L[𝕜] F) : V →ₗ[𝕜] F)) :
+    (V.subtypeL + H.subtypeL ∘L ψ) (V.projectionOntoL H h x) = x := by
+  obtain ⟨v, rfl⟩ := hx
+  simp
+
 /-- If continuous linear maps `B a : G → F` tend to `V.subtypeL ∘L e₀`, then their composites
 with the projection of `F` onto `V` along a topological complement `H` tend to `e₀`. -/
 theorem tendsto_projectionOntoL_comp (h : V.IsTopCompl H)

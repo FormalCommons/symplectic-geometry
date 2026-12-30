@@ -24,12 +24,12 @@ non-constant spheres.
 
 The account of where each level of the spliced tree comes from is recorded as a
 `BubbleLevelTree.LevelSources` (`BubbleTreeLevelSources.lean`) by
-`BubbleLevelTree.HangAndSplice.IsSplice.levelSources`, as
-`BubbleLevelTree.LevelsAndNecksSplice.exists_levelSources` (`SphereBubbleTree/Merge.lean`) does
-for the tree with the children of a sphere component put in. It is carried through the contraction
-by `BubbleLevelTree.LevelSources.comap`, which keeps the trees of rescaled differences with their
-data, so that the theorem can still name them and say that their constant levels go into the
-result injectively and with their parents. The full subtrees pass by
+`BubbleLevelTree.HangAndSplice.IsSplice.levelSources`, which
+`BubbleLevelTree.LevelsAndNecksSplice.exists_levelSources` (`SphereBubbleTree/Merge.lean`) also
+uses for the tree with the children of a sphere component put in. It is carried through the
+contraction by `BubbleLevelTree.LevelSources.comap`, which keeps the trees of rescaled differences
+with their data, so that the theorem can still name them and say that their constant levels go
+into the result injectively and with their parents. The full subtrees pass by
 `BubbleLevelTree.exists_embedding_comp_eq`. The root of the spliced tree has no more children than
 the root of `T` when no tree hangs on the latter
 (`BubbleLevelTree.IsHangEmbedding.natCard_parent_eq_some_eq` and

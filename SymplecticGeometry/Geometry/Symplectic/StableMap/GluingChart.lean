@@ -464,6 +464,27 @@ theorem zero_zero_mem_parameters :
     (c.fibre b₀).marking.point_comp_inr_mem_auxiliaryPositions,
     fun j e ↦ ζ.point_notMem_disc (.inr j) e⟩
 
+/-- **The parameters of a regluing form an open set**: the bounds on `σ` and `τ` are open
+conditions, the positions of the auxiliary marks form an open set, and the discs of radius `2` at
+the branches are compact. -/
+theorem isOpen_parameters : IsOpen ζ.parameters := by
+  have hx : Continuous fun p : ReglueParam c b₀ ↦ p.2.2 := continuous_snd.snd
+  have h : ζ.parameters = (⋂ e, {p : ReglueParam c b₀ | ‖p.1 e‖ < 1}) ∩
+      ((⋂ f, {p : ReglueParam c b₀ | ‖p.2.1 f‖ < 1}) ∩
+        ((fun p : ReglueParam c b₀ ↦ p.2.2) ⁻¹' (c.fibre b₀).marking.auxiliaryPositions ∩
+          ⋂ j, ⋂ e, {p : ReglueParam c b₀ | p.2.2 j ∉ ζ.disc e})) := by
+    ext p
+    simp only [mem_parameters_iff, Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq,
+      Set.mem_preimage]
+  rw [h]
+  exact (isOpen_iInter_of_finite fun e ↦ isOpen_lt
+      ((continuous_apply e).comp continuous_fst).norm continuous_const).inter
+    ((isOpen_iInter_of_finite fun f ↦ isOpen_lt
+      ((continuous_apply f).comp continuous_snd.fst).norm continuous_const).inter
+    (((Marking.isOpen_auxiliaryPositions _).preimage hx).inter
+      (isOpen_iInter_of_finite fun j ↦ isOpen_iInter_of_finite fun e ↦
+        (ζ.isCompact_disc e).isClosed.isOpen_compl.preimage ((continuous_apply j).comp hx))))
+
 /-- **The plumbed domain** of the parameters `(σ, τ)`: the points of the normalization that lie
 in no core `pt e '' closedBall (σ e) ‖τ e.1‖` of a branch `e` whose node is glued, `τ e.1 ≠ 0`. -/
 def plumbedDomain (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
