@@ -30,7 +30,8 @@ for `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso` and the homeomo
 (`TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso_of_ne_zero`).
 
 The proof is by adjunction: the transport along `e` is the adjoint transpose of the inverse of
-`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`
+`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, once read on the
+pullback along `(TopCat.isoOfHomeo e).hom`
 (`SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom`), which cancels the
 last factor of `orientationSheafBoundaryIsoOfHomeomorph`, and the factors that are left are
 those of
@@ -89,7 +90,8 @@ theorem pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp (hι : ∀
         (TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal e hι)).hom.app
         (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) ≫
       (orientationSheafBoundaryIso k M hf hn).hom := by
-  -- the transport `e^* 𝔬_B ≅ 𝔬_∂M` is the adjoint transpose of the inverse of the last factor of
+  -- the transport `e^* 𝔬_B ≅ 𝔬_∂M`, after the `eqToHom` for `TopCat.isoOfHomeo_hom`, is the
+  -- adjoint transpose along `(TopCat.isoOfHomeo e).hom` of the inverse of the last factor of
   -- `orientationSheafBoundaryIsoOfHomeomorph`, which therefore cancels
   have hP := (Equiv.eq_symm_apply _).2
     (homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
@@ -105,7 +107,9 @@ theorem pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp (hι : ∀
           (orientationSheafBoundaryIso k M hf hn).hom := by
     simp [orientationSheafBoundaryIsoOfHomeomorph_def]
   -- the factors that are left; the adjunction is named with `(TopCat.isoOfHomeo e).hom`, the map
-  -- of the pushforward in `hΦ`, which is `TopCat.ofHom e.toContinuousMap` only by unfolding
+  -- of the pushforward in `hΦ`, which is `TopCat.ofHom e.toContinuousMap` only by unfolding; by the
+  -- same unfolding the closing `exact` drops the `eqToHom` in `hP`, since the statement pulls
+  -- back along `TopCat.ofHom e.toContinuousMap`
   open _root_.TopCat.Sheaf in
   have h := (Adjunction.homEquiv_naturality_right_symm
     (adj := TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
