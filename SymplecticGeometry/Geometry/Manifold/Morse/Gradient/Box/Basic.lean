@@ -763,6 +763,21 @@ theorem coe_unstableEquivKer_symm_apply (v : LinearMap.ker (B.P : E →ₗ[ℝ] 
       (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v : E) :=
   ContinuousLinearEquiv.ofSubmodules_symm_apply _ _ _
 
+/-- Linear maps `B.unstable →L[ℝ] B.stable` tending to `0`, read as linear maps from `ker B.P` to
+`range B.P` through `B.unstableEquivKer` and `B.stableEquivRange`, tend to `0`. -/
+theorem tendsto_stableEquivRange_comp_comp_unstableEquivKer_symm
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] {α : Type*} {l : Filter α}
+    {τ : α → B.unstable →L[ℝ] B.stable} (hτ : Tendsto τ l (𝓝 0)) :
+    Tendsto (fun a ↦
+      (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L τ a ∘L
+        (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable))
+      l (𝓝 0) := by
+  have hc : Continuous fun σ : B.unstable →L[ℝ] B.stable ↦
+      (B.stableEquivRange : B.stable →L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E)) ∘L σ ∘L
+        (B.unstableEquivKer.symm : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] B.unstable) := by
+    fun_prop
+  simpa [comp_def] using (hc.tendsto 0).comp hτ
+
 /-- A pair of a stable and an unstable vector at the critical point is read by the chart of a box
 chart as the sum, in the model space, of their images in the range and the kernel of `P`. -/
 theorem addL_apply_eq_add (x : B.stable × B.unstable) :
