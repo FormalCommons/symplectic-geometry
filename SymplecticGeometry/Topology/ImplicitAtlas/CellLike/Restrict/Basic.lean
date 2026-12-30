@@ -65,8 +65,7 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
   restricted atlas and of `Y_J^t ↓∩ C_IJ` in `Y_J^s ↓∩ C_IJ`
   (`ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph`; the latter inclusion
   is `regStratumIicSliceInclusionOfLE`, whose source is written `Y_J^t ↓∩ C_IJ`, and which commutes
-  with the inclusions in `Y_J^t ⊆ Y_J^s` and in `C_IJ`:
-  `ofHom_regStratumIicSliceInclusionOfLE_comp_subtypeVal`,
+  with the inclusions in `C_IJ`:
   `ofHom_regStratumIicSliceInclusionOfLE_comp_regStratumIicSliceInclusion`), and the normal
   coordinates `s_(J ∖ I)` of the two atlases agree under it
   (`kuranishiSdiff_restrictRegStratumIicHomeomorph`, from `kuranishiSdiff_restrictAtlas`).
@@ -593,20 +592,6 @@ theorem ofHom_subtypeVal_comp_restrictRegStratumIicHomeomorph (t : Iic s) :
         TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) := by
   ext x : 1
   exact DFunLike.congr_fun (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm x
-
-variable {s} in
-omit [Finite S] in
-/-- `regStratumIicSliceInclusionOfLE` commutes with the inclusions of the slices in the closed
-strata, as a commutative square in `TopCat`: for `t ≤ s`, the inclusion
-`Y_J^t ↓∩ C_IJ ⊆ Y_J^s ↓∩ C_IJ` followed by the inclusion in `Y_J^s` is the inclusion in `Y_J^t`
-followed by the inclusion `Y_J^t ⊆ Y_J^s`. -/
-theorem ofHom_regStratumIicSliceInclusionOfLE_comp_subtypeVal {t : S} (hts : t ≤ s) :
-    TopCat.ofHom (σ.regStratumIicSliceInclusionOfLE h hts) ≫
-        TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) =
-      TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) ≫
-        TopCat.ofHom (ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIic (σ := σ) (I := J) hts)) :=
-  rfl
 
 variable {s} in
 omit [Finite S] in
