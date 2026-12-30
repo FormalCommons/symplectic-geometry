@@ -8,12 +8,12 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.ModuleCat
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom

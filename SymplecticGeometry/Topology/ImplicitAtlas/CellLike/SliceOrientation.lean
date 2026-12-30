@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.ZeroDim
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
+import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Self
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
 

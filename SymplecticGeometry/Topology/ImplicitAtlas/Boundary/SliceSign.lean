@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 
 /-!
 # The slice comparison and the boundary maps of the regular loci

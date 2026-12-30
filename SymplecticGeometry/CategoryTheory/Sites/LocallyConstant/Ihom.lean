@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 
 /-!

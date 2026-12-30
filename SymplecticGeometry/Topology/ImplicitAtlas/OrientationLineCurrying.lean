@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Category.ModuleCat.FiniteProjective.DualTensor
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
 
 /-!
