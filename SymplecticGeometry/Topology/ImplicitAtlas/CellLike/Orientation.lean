@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 import TauCeti.LinearAlgebra.TensorProduct.ZSMul
+import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
 
 /-!
 # Orientation data of a cell-like stratified implicit atlas
@@ -129,7 +130,7 @@ universe u v w
 
 namespace TopCat.Sheaf
 
-section PullbackCompSheafCompose
+section RestrictCoboundary
 
 open CategoryTheory Limits TopologicalSpace Opposite
 
@@ -142,44 +143,46 @@ variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
   [ConcreteCategory.{u} B FB] [HasColimits B] [HasLimits B]
   [PreservesLimits (CategoryTheory.forget B)] [PreservesFilteredColimits (CategoryTheory.forget B)]
   [(CategoryTheory.forget B).ReflectsIsomorphisms]
-  (G : A ⥤ B) {W V U Z : TopCat.{u}} {a : W ⟶ V} {b : V ⟶ U} {c : W ⟶ U} (e : a ≫ b = c)
-  {j : U ⟶ Z} {jV : V ⟶ Z} {jW : W ⟶ Z} (hV : b ≫ j = jV) (hW : c ≫ j = jW) (hW' : a ≫ jV = jW)
+  (G : A ⥤ B) {R' U W W' V V' : TopCat.{u}} (Ψ : R' ≅ U) (Φ : W' ≅ W) (Φ' : V' ≅ V)
+  {jW' : W' ⟶ R'} {jV' : V' ⟶ R'} {c : W ⟶ U} {b : V ⟶ U} {a : W ⟶ V} {a' : W' ⟶ V'}
+  (hc : jW' ≫ Ψ.hom = Φ.hom ≫ c) (hb : jV' ≫ Ψ.hom = Φ'.hom ≫ b)
+  (ha : a' ≫ Φ'.hom = Φ.hom ≫ a) (e : a ≫ b = c) (e' : a' ≫ jV' = jW')
   [(Opens.grothendieckTopology W).HasSheafCompose G]
+  [(Opens.grothendieckTopology W').HasSheafCompose G]
   [(Opens.grothendieckTopology V).HasSheafCompose G]
-  [(Opens.grothendieckTopology U).HasSheafCompose G]
+  [(Opens.grothendieckTopology V').HasSheafCompose G]
   [∀ x : W, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+  [∀ x : W', PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
   [∀ y : V, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
-  [∀ z : U, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G]
+  [∀ y : V', PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
 
-/-- Pulling back a morphism `θ : H ⟶ G ∘ j^* F` along a composite `c = a ≫ b` and transporting it
-to `G ∘ a^* jV^* F`, for factorizations `b ≫ j = jV`, `c ≫ j = jW` and `a ≫ jV = jW`, is the
-identification `c^* H ≅ a^* b^* H` followed by the pullback along `a` of `b^* θ` transported to
-`G ∘ jV^* F`. -/
-theorem pullback_map_comp_pullbackSheafComposeIso_hom_app_comp_of_comp_eq (F : Z.Sheaf A)
-    {H : U.Sheaf B} (θ : H ⟶ (sheafCompose _ G).obj ((pullback A j).obj F)) :
-    (pullback B c).map θ ≫ (pullbackSheafComposeIso G c).hom.app ((pullback A j).obj F) ≫
-      (sheafCompose _ G).map ((pullbackCompIsoOfEq A hW).hom.app F) ≫
-      (sheafCompose _ G).map ((pullbackCompIsoOfEq A hW').inv.app F) ≫
-      (pullbackSheafComposeIso G a).inv.app ((pullback A jV).obj F) =
-    (pullbackCompIsoOfEq B e).inv.app H ≫ (pullback B a).map ((pullback B b).map θ ≫
-      (pullbackSheafComposeIso G b).hom.app ((pullback A j).obj F) ≫
-      (sheafCompose _ G).map ((pullbackCompIsoOfEq A hV).hom.app F)) := by
-  rw [← cancel_epi ((pullbackCompIsoOfEq B e).hom.app H), Iso.hom_inv_id_app_assoc,
-    ← pullbackCompIsoOfEq_hom_naturality_assoc]
+/-- `pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app` followed by
+`G` applied to the pullback along `a` of a composite of four morphisms, in the form in which it
+occurs in `restrictNormalIso_coboundary_aux`. -/
+private theorem pushforwardSheafComposeIso_inv_comp_sheafCompose_map_comp_pullback_map_comp (F : R'.Sheaf A) {T₁ T₂ T₃ T₄ : V.Sheaf A}
+    (y₁ : (pullback A b).obj ((pushforward A Ψ.hom).obj F) ⟶ T₁) (y₂ : T₁ ⟶ T₂) (y₃ : T₂ ⟶ T₃)
+    (y₄ : T₃ ⟶ T₄) :
+    (pushforwardSheafComposeIso G Φ.hom ((pullback A jW').obj F)).inv ≫
+      (sheafCompose _ G).map ((pullbackPushforwardBaseChangeIsoOfIso A Ψ Φ hc).inv.app F ≫
+        (pullbackCompIsoOfEq A e).inv.app ((pushforward A Ψ.hom).obj F) ≫
+        (pullback A a).map y₁ ≫ (pullback A a).map (y₂ ≫ y₃ ≫ y₄)) ≫
+      (pullbackSheafComposeIso G a).inv.app T₄ =
+    (pushforward B Φ.hom).map ((sheafCompose _ G).map ((pullbackCompIsoOfEq A e').inv.app F)) ≫
+      (pushforward B Φ.hom).map ((pullbackSheafComposeIso G a').inv.app ((pullback A jV').obj F)) ≫
+      (pullbackPushforwardBaseChangeIsoOfIso B Φ' Φ ha).inv.app
+        ((sheafCompose _ G).obj ((pullback A jV').obj F)) ≫
+      (pullback B a).map (pushforwardSheafComposeIso G Φ'.hom ((pullback A jV').obj F)).inv ≫
+      (pullback B a).map ((sheafCompose _ G).map
+        ((pullbackPushforwardBaseChangeIsoOfIso A Ψ Φ' hb).inv.app F)) ≫
+      (pullback B a).map ((sheafCompose _ G).map y₁) ≫
+      (pullback B a).map ((sheafCompose _ G).map y₂) ≫
+      (pullback B a).map ((sheafCompose _ G).map y₃) ≫
+      (pullback B a).map ((sheafCompose _ G).map y₄) := by
+  rw [← Functor.map_comp (pullback A a) y₁, Functor.map_comp, Functor.map_comp, Category.assoc,
+    Category.assoc, ← pullbackSheafComposeIso_inv_naturality, reassoc_of% (pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app G Ψ Φ Φ' hc hb ha e e' F)]
   simp only [Functor.map_comp]
-  congr 1
-  rw [pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app_assoc G e]
-  congr 1
-  rw [← cancel_mono ((pullbackSheafComposeIso G a).hom.app _)]
-  simp only [Category.assoc, Iso.inv_hom_id_app]
-  rw [pullbackSheafComposeIso_hom_naturality]
-  congr 1
-  erw [Category.comp_id]
-  simp only [← Functor.map_comp]
-  rw [← pullbackCompIsoOfEq_hom_app_comp_assoc hV hW' e hW, Iso.hom_inv_id_app]
-  erw [Category.comp_id]
 
-end PullbackCompSheafCompose
+end RestrictCoboundary
 
 end TopCat.Sheaf
 
@@ -956,7 +959,31 @@ theorem restrictNormalIso_coboundary_aux {t t' : Iic s} (htt' : t < t')
   simp only [Iso.app_inv]
   simp only [← (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t')))).map_comp_assoc]
   rw [hM, TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
-  sorry
+  exact TopCat.Sheaf.pushforwardSheafComposeIso_inv_comp_sheafCompose_map_comp_pullback_map_comp
+    (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t')))
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _) (σ.restrictRegLocusHomeomorph I s))
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+      (σ.restrictRegStratumIicHomeomorph I s t))
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+      (σ.restrictRegStratumIicHomeomorph I s t'))
+    (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t)
+    (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t')
+    (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le) (by ext; simp)
+    (by ext; simp) G
+    ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
+      (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t'.property)))).map θ₁)
+    ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
+      (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t'.property)))).map θ₂)
+    ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+      (ofHom (ContinuousMap.inclusion
+        (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t'.property)))).hom.app _)
+    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
+      ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+        (f := ofHom (ContinuousMap.inclusion
+          (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t'.property)))
+        (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
+        (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t')))
+        (by ext; rfl)).hom.app F))
 
 /-- **Compatibility of the restricted condition 3 with the coboundaries.** For `t < t'` in `Iic s`
 with `dim t' = dim t + 1`, `restrictNormalIso s I t` is `(-1)^(∑ α ∈ I, dim E_α)` times the
