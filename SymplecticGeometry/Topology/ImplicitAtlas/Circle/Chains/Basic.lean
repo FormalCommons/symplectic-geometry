@@ -646,6 +646,28 @@ lemma d_snd_v (i j : ℤ) (hij : i + 1 = j) :
           ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)).d i j :=
   CochainComplex.mappingCone.d_snd_v _ i j hij
 
+/-- The form of `circleChains.d_fst_v` at the degrees `i - 1, i`, which `simp` uses. -/
+@[reassoc (attr := simp)]
+lemma d_fst_v' (i j : ℤ) (hij : i + 1 = j) :
+    ((circleChains R).obj P).d (i - 1) i ≫ (fst R P).val.v i j hij =
+      -(fst R P).val.v (i - 1) i (by lia) ≫
+        ((chainsFunctor (ModuleCat.{u} R) 1).obj
+          (ModuleCat.of R R, forget.obj (total.obj P))).d i j :=
+  d_fst_v R P (i - 1) i j (by lia) hij
+
+/-- The form of `circleChains.d_snd_v` at the degrees `n - 1, n`, which `simp` uses. -/
+@[reassoc (attr := simp)]
+lemma d_snd_v' (n : ℤ) :
+    ((circleChains R).obj P).d (n - 1) n ≫ (snd R P).v n n (add_zero n) =
+      -- The ascription writes the target as that of `circleChains.snd`, as in `d_snd_v`.
+      ((fst R P).val.v (n - 1) n (by lia) ≫
+          ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)).f n :
+        ((circleChains R).obj P).X (n - 1) ⟶
+          ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)).X n) +
+        (snd R P).v (n - 1) (n - 1) (add_zero _) ≫
+          ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)).d (n - 1) n :=
+  d_snd_v R P (n - 1) n (by lia)
+
 /-- Each component of the cone `(circleChains R).obj P` is the sum of its images under the
 projections `circleChains.fst` and `circleChains.snd`, included back by `circleChains.inl` and
 `circleChains.inr`. -/
