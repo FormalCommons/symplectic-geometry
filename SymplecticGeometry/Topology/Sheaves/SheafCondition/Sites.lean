@@ -30,8 +30,11 @@ continuous, by Mathlib's `Topology.IsOpenEmbedding.functor_isContinuous`, as an 
 form. As for `Opens.map`, the instance is stated for an open of `TopCat.of T` over a bare type
 `T`, and instance search then finds it for an open of any space.
 
-Last, two morphisms of sheaves on an empty space are equal, since a sheaf takes a terminal value
-on the empty open set.
+Last, on an empty space every sieve covers, so the Grothendieck topology of open covers is the
+top topology, and Mathlib's `CategoryTheory.Sheaf.isTerminalOfEqTop` then makes every sheaf on
+the space terminal. Mathlib's API for terminal objects (`Limits.IsTerminal.from`,
+`Limits.IsTerminal.uniqueUpToIso`, `Limits.IsTerminal.hom_ext`) gives from this a morphism, an
+isomorphism, and the equality of any two morphisms between two sheaves on an empty space.
 
 ## Main declarations
 
@@ -47,6 +50,9 @@ on the empty open set.
   that `Opens.sheafRestrict` uses, is an open embedding.
 * `TopologicalSpace.Opens.isContinuous_functor_isOpenEmbedding_ofHomVal`: its image functor is
   continuous for the Grothendieck topologies of open covers.
+* `Opens.grothendieckTopology_eq_top_of_isEmpty`: on an empty space, the Grothendieck topology of
+  open covers is `⊤`.
+* `TopCat.Sheaf.isTerminalOfIsEmpty`: every sheaf on an empty space is terminal.
 * `TopCat.Sheaf.hom_ext_of_isEmpty`: two morphisms of sheaves on an empty space are equal.
 -/
 
@@ -134,14 +140,26 @@ instance isContinuous_functor_isOpenEmbedding_ofHomVal (U : Opens T) :
 
 end TopologicalSpace.Opens
 
+/-- On an empty space, the Grothendieck topology of open covers is the top topology: every sieve,
+the empty one included, covers every open set, since an open set has no points to cover. -/
+theorem Opens.grothendieckTopology_eq_top_of_isEmpty (T : Type u) [TopologicalSpace T]
+    [IsEmpty T] : Opens.grothendieckTopology T = ⊤ :=
+  (GrothendieckTopology.eq_top_iff _).2 fun _ x _ => isEmptyElim x
+
 namespace TopCat.Sheaf
 
-/-- Two morphisms of sheaves on an empty space are equal: the only open set is `⊥`, on which a
-sheaf takes a terminal value (`TopCat.Sheaf.isTerminalOfEqEmpty`). -/
+/-- Every sheaf on an empty space is a terminal object of the category of sheaves. So between
+any two sheaves `F` and `G` on an empty space there is a morphism `(isTerminalOfIsEmpty G).from F`
+and an isomorphism `(isTerminalOfIsEmpty F).uniqueUpToIso (isTerminalOfIsEmpty G)`. -/
+noncomputable def isTerminalOfIsEmpty {C : Type*} [Category C] {X : TopCat} [IsEmpty X]
+    (F : X.Sheaf C) : Limits.IsTerminal F :=
+  Sheaf.isTerminalOfEqTop (Opens.grothendieckTopology_eq_top_of_isEmpty X) F
+
+/-- Two morphisms of sheaves on an empty space are equal, since the target is terminal
+(`TopCat.Sheaf.isTerminalOfIsEmpty`). -/
 theorem hom_ext_of_isEmpty {C : Type*} [Category C] {X : TopCat} [IsEmpty X] {F G : X.Sheaf C}
-    (f g : F ⟶ G) : f = g := by
-  ext U : 3
-  exact (G.isTerminalOfEqEmpty (Subsingleton.elim U.unop ⊥)).hom_ext _ _
+    (f g : F ⟶ G) : f = g :=
+  (isTerminalOfIsEmpty G).hom_ext f g
 
 end TopCat.Sheaf
 
