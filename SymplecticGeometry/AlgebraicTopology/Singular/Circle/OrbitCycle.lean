@@ -23,7 +23,9 @@ triangulated by the boundary of the standard `2`-simplex, has a fundamental sing
 stratum; it has coefficients in `ULift ℤ` and lives in universe `0`. Moving its coefficients to
 `R` and the space to the universe of `Y` (`TopCat.uliftIntCastChainsHom`), then pushing it forward
 along the orbit map `u ↦ AddCircle.toCircle u • v`, gives a singular `1`-chain of `Y` with
-coefficients in `R`, `SymplecticGeometry.orbitCycle Y R v w`, additive in `w`.
+coefficients in `R`, `SymplecticGeometry.orbitCycle Y R v w`, additive in `w`. When `Y` is in
+universe `0` and `R` is `ULift ℤ`, the change of universe and of coefficients does nothing, which
+is checked on single simplices with Tau Ceti's `TauCeti.singularChains_addMonoidHom_ext`.
 
 It is a cycle: the model circle has a single stratum and no stratum below it, so the boundary
 formula `SymplecticGeometry.PLCell.d_fundamentalSingularChain` has no terms
@@ -60,6 +62,8 @@ chain homotopy of the path `p ∘ γ`, seen as a homotopy between constant maps 
   circle to `Y`.
 * `SymplecticGeometry.orbitCycle Y R v`: the singular `1`-cycle of the orbit of `v`, as an
   additive map of the orientation module of the model circle.
+* `SymplecticGeometry.orbitCycle_ulift_int_apply`: for a space in universe `0` and coefficients
+  `ULift ℤ`, it is the pushforward of the fundamental singular chain along the orbit map.
 * `SymplecticGeometry.singularChains_d_orbitCycle`: it is a cycle.
 * `SymplecticGeometry.singularChains_map_orbitCycle`: naturality in continuous equivariant maps.
 * `SymplecticGeometry.orbitCyclePointChain R P`: the `2`-chain of a one-point space `P`, and
@@ -141,6 +145,40 @@ theorem orbitCycle_apply (v : Y) (w : circle.orientation ⊤) :
       (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1
         (circle.fundamentalSingularChain ⊤ w)) :=
   (rfl)
+
+/-- For a space `X` in universe `0` and coefficients `ULift ℤ`, the singular cycle of the orbit
+of `v` is the fundamental singular chain of the model circle pushed forward along the map
+`u ↦ AddCircle.toCircle u • v`: the change of universe and of coefficients in `orbitCycle` does
+nothing there. -/
+theorem orbitCycle_ulift_int_apply {X : TopCat.{0}} [MulAction Circle X] [ContinuousSMul Circle X]
+    (v : X) (w : circle.orientation ⊤) :
+    orbitCycle X (ULift.{0} ℤ) v w =
+      ((singularChains (ULift.{0} ℤ)).map (TopCat.ofHom
+        ⟨fun u ↦ AddCircle.toCircle u • v, AddCircle.continuous_toCircle.smul continuous_const⟩)).f
+        1 (circle.fundamentalSingularChain ⊤ w) := by
+  rw [orbitCycle_apply]
+  -- Both sides are additive in the chain of the model circle; compare them on simplices.
+  have h := singularChains_addMonoidHom_ext (R := ULift.{0} ℤ) ULift.ringEquiv
+    (f := (((singularChains (ULift.{0} ℤ)).map (circleOrbitMap v)).f 1).hom.toAddMonoidHom.comp
+      (TopCat.uliftIntCastChainsHom.{0, 0} (ULift.{0} ℤ) (TopCat.of circle) 1))
+    (g := (((singularChains (ULift.{0} ℤ)).map (TopCat.ofHom
+      ⟨fun u ↦ AddCircle.toCircle u • v,
+        AddCircle.continuous_toCircle.smul continuous_const⟩)).f 1).hom.toAddMonoidHom)
+    (fun s ↦ by
+      simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
+        TopCat.uliftIntCastChainsHom_simplexChain, singularChains_map_f_simplexChain]
+      congr 1
+      apply (X.toSSetObjEquiv _).injective
+      refine ContinuousMap.ext fun x ↦ ?_
+      rw [TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply,
+        circleOrbitMap_apply, TopCat.toSSetUliftIso_inv_app_apply, Equiv.apply_symm_apply,
+        ContinuousMap.comp_apply, Equiv.symm_apply_apply,
+        TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply]
+      -- Both sides are `AddCircle.toCircle` at the point of the simplex, acting on `v`: on the
+      -- left that point is lifted along `TopCat.uliftFunctorObjHomeo`, which is `ULift.up`, and
+      -- lowered again.
+      rfl)
+  exact DFunLike.congr_fun h _
 
 /-- The singular chain of the orbit of `v` is a cycle. -/
 theorem singularChains_d_orbitCycle (v : Y) (w : circle.orientation ⊤) :

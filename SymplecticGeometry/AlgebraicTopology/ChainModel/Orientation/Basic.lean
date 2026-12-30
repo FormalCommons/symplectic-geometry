@@ -463,8 +463,9 @@ private theorem coe_circleOrientation :
   (rfl)
 
 /-- As a function on finite sets of vertices, the standard generator of the orientation module of
-the model circle is `{0, 1} + {1, 2} - {0, 2}`. -/
-private theorem toFinsetFinsupp_circleOrientation :
+the model circle is `{0, 1} + {1, 2} - {0, 2}`: the sum of the indicators of the edges `{0, 1}`
+and `{1, 2}` minus that of the edge `{0, 2}`. -/
+theorem toFinsetFinsupp_circleOrientation :
     toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val =
       Finsupp.single ({0, 1} : Finset (Fin (1 + 2))) 1 +
         Finsupp.single ({1, 2} : Finset (Fin (1 + 2))) 1 -
