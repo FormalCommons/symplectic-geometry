@@ -347,7 +347,8 @@ theorem map_reducedSingularHomologySphereIso_inv_ι_comp_uliftSingularHomologyIs
   ((Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
    Category.assoc _ _ _).symm.trans <|
     (eq_whisker
-      (map_reducedSingularHomologySphereIso_inv_ι_comp_uliftSingularHomologyIso_hom ..) g').trans <|
+      (map_reducedSingularHomologySphereIso_inv_ι_comp_uliftSingularHomologyIso_hom (hf := hf) ..)
+        g').trans <|
       Category.assoc _ _ _
 
 end ULift
