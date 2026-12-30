@@ -209,12 +209,13 @@ theorem exists_eq (C : T.LevelsAndNecksSplice u Rd p y v S V)
       C.hang.splicedSphere (fun a : C.t ↦ V a) X = fun _ ↦ u (C.nt a) ∞ := by
   have K := C.isSplice
   obtain ⟨c, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k, x, rfl⟩ | ⟨a, x, hx, rfl⟩ | ⟨a, j, rfl⟩ := K.exists_eq X
-  · exact .inl ⟨c, rfl, K.sphere_inl_ιT c⟩
+  · exact .inl ⟨c, rfl, C.hang.splicedSphere_spliceAllNeckTreesInl_ιT _ c⟩
   · refine .inr (.inl ⟨⟨b, .inl b.property⟩, j, C.spliceAllNeckTreesEmbedding_apply_of_mem_s b j,
       ?_⟩)
     simpa using (K.isFullSubtreeEmbedding_S b).sphere_eq j
-  · exact .inr (.inr (.inl ⟨k, x, rfl, K.sphere_inl_ιP k x⟩))
-  · exact .inr (.inr (.inr ⟨a, x, hx, rfl, K.sphere_neck a x hx⟩))
+  · exact .inr (.inr (.inl ⟨k, x, rfl, C.hang.splicedSphere_spliceAllNeckTreesInl_ιP _ k x⟩))
+  · exact .inr (.inr (.inr
+      ⟨a, x, hx, rfl, C.hang.splicedSphere_spliceAllNeckTreesNeck_ιT _ a x hx⟩))
   · refine .inr (.inl ⟨⟨a, .inr a.property⟩, j, C.spliceAllNeckTreesEmbedding_apply_of_mem_t a j,
       ?_⟩)
     simp
