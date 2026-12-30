@@ -61,6 +61,9 @@ the two ways of currying agree up to the associator of `A`.
   precomposition followed by currying is natural in both factors of the tensor product.
 * `CategoryTheory.Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom`: the twist along
   `MonoidalClosed.internalHom.mapIso e.op`, for an isomorphism `e`, is precomposition with `e`.
+* `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoTensor`: for `e : z ≅ x ⊗ y`, the isomorphism of
+  functors `sheafCompose J (ihom z) ≅ sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y)`,
+  precomposition with `e.inv` followed by the currying `sheafComposeIhomTensorIso x y`.
 * `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso`: for a braided `A`, the isomorphism of
   functors `sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y) ≅
   sheafCompose J (ihom y) ⋙ sheafCompose J (ihom x)` given by Tau Ceti's
@@ -520,6 +523,65 @@ theorem sheafComposeMapIso_internalHom_mapIso_op_inv (e : x₁ ≅ y) :
   (rfl)
 
 end Pre
+
+section IsoTensor
+
+open MonoidalClosed
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] {x y z : A}
+  [J.HasSheafCompose (ihom x)] [J.HasSheafCompose (ihom y)] [J.HasSheafCompose (ihom z)]
+  [J.HasSheafCompose (ihom (x ⊗ y))]
+
+/-- For an isomorphism `e : z ≅ x ⊗ y`, composing sheaves with the internal hom out of `z` is
+composing them with `ihom x` and then with `ihom y`: the twist along
+`MonoidalClosed.internalHom.mapIso e.symm.op : ihom z ≅ ihom (x ⊗ y)`, which is precomposition
+with `e.inv`, followed by the currying `sheafComposeIhomTensorIso x y`. -/
+def sheafComposeIhomIsoOfIsoTensor (e : z ≅ x ⊗ y) :
+    sheafCompose J (ihom z) ≅ sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y) :=
+  sheafComposeMapIso J (G := ihom z) (G' := ihom (x ⊗ y)) (internalHom.mapIso e.symm.op) ≪≫
+    sheafComposeIhomTensorIso x y
+
+theorem sheafComposeIhomIsoOfIsoTensor_def (e : z ≅ x ⊗ y) :
+    sheafComposeIhomIsoOfIsoTensor (J := J) e =
+      sheafComposeMapIso J (G := ihom z) (G' := ihom (x ⊗ y)) (internalHom.mapIso e.symm.op) ≪≫
+        sheafComposeIhomTensorIso x y :=
+  (rfl)
+
+/-- The forward map of `sheafComposeIhomIsoOfIsoTensor e` is precomposition with `e.inv`
+followed by the currying `sheafComposeIhomTensorIso x y`. -/
+theorem sheafComposeIhomIsoOfIsoTensor_hom (e : z ≅ x ⊗ y) :
+    (sheafComposeIhomIsoOfIsoTensor (J := J) e).hom =
+      sheafCompose_map J (pre e.inv) ≫ (sheafComposeIhomTensorIso x y).hom := by
+  rw [sheafComposeIhomIsoOfIsoTensor_def, Iso.trans_hom,
+    sheafComposeMapIso_internalHom_mapIso_op_hom, Iso.symm_hom]
+
+/-- The inverse of `sheafComposeIhomIsoOfIsoTensor e` is the uncurrying, the inverse of
+`sheafComposeIhomTensorIso x y`, followed by precomposition with `e.hom`. -/
+theorem sheafComposeIhomIsoOfIsoTensor_inv (e : z ≅ x ⊗ y) :
+    (sheafComposeIhomIsoOfIsoTensor (J := J) e).inv =
+      (sheafComposeIhomTensorIso x y).inv ≫ sheafCompose_map J (pre e.hom) := by
+  rw [sheafComposeIhomIsoOfIsoTensor_def, Iso.trans_inv,
+    sheafComposeMapIso_internalHom_mapIso_op_inv, Iso.symm_inv]
+
+/-- The component of `sheafComposeIhomIsoOfIsoTensor e` at a sheaf `F` and an object `U` is
+precomposition with `e.inv` followed by internal currying. -/
+@[simp]
+theorem sheafComposeIhomIsoOfIsoTensor_hom_app_hom_app (e : z ≅ x ⊗ y) (F : Sheaf J A)
+    (U : Cᵒᵖ) :
+    ((sheafComposeIhomIsoOfIsoTensor (J := J) e).hom.app F).hom.app U =
+      (pre e.inv).app (F.obj.obj U) ≫ ihomCurry x y (F.obj.obj U) := by
+  simp [sheafComposeIhomIsoOfIsoTensor_hom, sheafCompose_map_app_hom]
+
+/-- The component of the inverse of `sheafComposeIhomIsoOfIsoTensor e` at a sheaf `F` and an
+object `U` is internal uncurrying followed by precomposition with `e.hom`. -/
+@[simp]
+theorem sheafComposeIhomIsoOfIsoTensor_inv_app_hom_app (e : z ≅ x ⊗ y) (F : Sheaf J A)
+    (U : Cᵒᵖ) :
+    ((sheafComposeIhomIsoOfIsoTensor (J := J) e).inv.app F).hom.app U =
+      ihomUncurry x y (F.obj.obj U) ≫ (pre e.hom).app (F.obj.obj U) := by
+  simp [sheafComposeIhomIsoOfIsoTensor_inv, sheafCompose_map_app_hom]
+
+end IsoTensor
 
 section PreNaturality
 

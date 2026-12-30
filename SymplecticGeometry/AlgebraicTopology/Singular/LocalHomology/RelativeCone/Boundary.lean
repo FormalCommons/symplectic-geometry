@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithBoundary
 import TauCeti.Algebra.Homology.HomologySequenceLemmas
+import TauCeti.Algebra.Homology.HomotopyCofiber.HomologySequence
 import TauCeti.Algebra.Homology.ShortComplex.FunctorCategory
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Triple
@@ -71,6 +72,13 @@ morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone wi
 
 * `SymplecticGeometry.relativeConeHomologyZeroδ_exact`: the inclusion of the second term into the
   cone, on cohomology in degree `0`, followed by `relativeConeHomologyZeroδ`, is exact.
+* `SymplecticGeometry.localHomologyMap_homologyMap_mappingConeInr_exact` and
+  `SymplecticGeometry.relativeConeHomologyZeroδ_app_localHomologyMap_exact`: exactness of the
+  sequence of the cone at a compact set `K` at its two other terms,
+  `H_p(N, N ∖ Z K) ⟶ H_p(M, M ∖ Z K) ⟶ H⁰(cone)` and `H⁰(cone) ⟶ H_k(N, N ∖ Z K) ⟶ H_k(M, M ∖ Z K)`,
+  the maps of local homology being induced by the inclusion of `N`. They read Tau Ceti's
+  `HomologicalComplex.homotopyCofiber.exact_homologyMap_homologyMap_inr` and the library's
+  `CochainComplex.mappingCone.homology_exact₁` in local homology.
 * `SymplecticGeometry.mono_relativeConeHomologyZeroδ_app` and
   `SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app`: the component at `K` is a
   monomorphism when `H_p(M, M ∖ Z K)` vanishes, and an isomorphism when `H_k(M, M ∖ Z K)` vanishes
@@ -203,6 +211,137 @@ theorem relativeConeHomologyZeroδ_exact :
     -- both sides are those of `relativeConeHomologyZeroδ_app`, up to the components of a short
     -- complex mapped by `evaluation` and of a composite of isomorphisms
     exact relativeConeHomologyZeroδ_app R N Z k K
+
+/-- On cohomology in degree `d = p - j`, the map `C_(p - •)(N, N ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z K)`
+induced by the inclusion of `N`, read in local homology through `extendHomologyIso`, is the map
+`H_j(N, N ∖ Z K) ⟶ H_j(M, M ∖ Z K)` induced by the inclusion of `N`. -/
+lemma homologyMap_relativeConeInclusion_app_comp_extendHomologyIso_hom (p : ℤ) (j : ℕ) {d : ℤ}
+    (hd : p - j = d) (K : (Compacts Y)ᵒᵖ) :
+    homologyMap ((relativeConeInclusion R N Z p).app K) d ≫
+        ((localChainComplex R (Z K.unop)).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE p) hd).hom =
+      ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE p) hd).hom ≫
+        localHomologyMap R (ContinuousMap.subtypeVal N)
+          (subtypeVal_preimage_subset_relativeConeSupportOf N Z K.unop) j := by
+  rw [relativeConeInclusion_app]
+  exact (extendHomologyIso_hom_naturality _ _ hd).trans
+    (congrArg (_ ≫ ·) (homologyMap_localChainMap R _ _ j))
+
+/-- The map `H_p(N, N ∖ Z K) ⟶ H_p(M, M ∖ Z K)` of local homology induced by the inclusion of
+`N`, `p = k + 1`, followed by the map `H⁰(inr)` from `H_p(M, M ∖ Z K)`, read through
+`localChainKPresheafHomologyIsoOf`, to the cohomology in degree `0` of the relative cone at `K`,
+induced by the inclusion of `C_(p - •)(M, M ∖ Z K)` into the cone, vanishes. -/
+@[reassoc]
+lemma localHomologyMap_comp_homologyMap_mappingConeInr (K : (Compacts Y)ᵒᵖ) :
+    localHomologyMap R (ContinuousMap.subtypeVal N)
+        (subtypeVal_preimage_subset_relativeConeSupportOf N Z K.unop) (k + 1) ≫
+        (localChainKPresheafHomologyIsoOf R Z (k + 1) (k + 1) (sub_self _)).inv.app K ≫
+        (Functor.whiskerRight (NatTrans.mappingConeInr (relativeConeInclusion R N Z (k + 1)))
+          (homologyFunctor A (ComplexShape.up ℤ) 0)).app K = 0 := by
+  have h := homologyMap_relativeConeInclusion_app_comp_extendHomologyIso_hom R N Z (k + 1) (k + 1)
+    (sub_self _) K
+  -- `h` read with the inverses: `localHomologyMap ≫ e.inv = e'.inv ≫ homologyMap _`
+  have h' := (Iso.comp_inv_eq _).2 ((Category.assoc _ _ _).trans ((Iso.inv_comp_eq _).2 h)).symm
+  rw [localChainKPresheafHomologyIsoOf_inv_app, Functor.whiskerRight_app, homologyFunctor_map,
+    NatTrans.mappingConeInr_app]
+  -- Mathlib's `mappingCone φ` is `homotopyCofiber φ`, and `mappingCone.inr φ` is
+  -- `homotopyCofiber.inr φ`, so Tau Ceti's lemma on the homotopy cofiber applies as it is
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h').trans ((Category.assoc _ _ _).trans
+    ((congrArg (_ ≫ ·)
+      (homotopyCofiber.homologyMap_comp_homologyMap_inr _ (fun j ↦ ⟨j - 1, by simp⟩) 0)).trans
+        comp_zero)))
+
+/-- **Exactness at local homology of `M`.** For `p = k + 1`, the map
+`H_p(N, N ∖ Z K) ⟶ H_p(M, M ∖ Z K)` of local homology induced by the inclusion of `N`, followed
+by the map `H⁰(inr)` from `H_p(M, M ∖ Z K)`, read through `localChainKPresheafHomologyIsoOf`, to
+the cohomology in degree `0` of the relative cone at `K`, induced by the inclusion of
+`C_(p - •)(M, M ∖ Z K)` into the cone, is exact. -/
+theorem localHomologyMap_homologyMap_mappingConeInr_exact (K : (Compacts Y)ᵒᵖ) :
+    (ShortComplex.mk _ _ (localHomologyMap_comp_homologyMap_mappingConeInr R N Z k K)).Exact := by
+  -- as above, the mapping cone is by definition the homotopy cofiber
+  have hS := homotopyCofiber.exact_homologyMap_homologyMap_inr
+    ((relativeConeInclusion R N Z (k + 1)).app K) (fun j ↦ ⟨j - 1, by simp⟩) 0
+  refine ShortComplex.exact_of_iso ?_ hS
+  refine ShortComplex.isoMk
+    ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
+      (ComplexShape.embeddingUpIntLE (k + 1)) (j := k + 1) (sub_self _))
+    ((localChainComplex R (Z K.unop)).extendHomologyIso
+      (ComplexShape.embeddingUpIntLE (k + 1)) (j := k + 1) (sub_self _))
+    (Iso.refl _) ?_ ?_
+  · exact (homologyMap_relativeConeInclusion_app_comp_extendHomologyIso_hom R N Z (k + 1) (k + 1)
+      (sub_self _) K).symm
+  · dsimp only
+    rw [localChainKPresheafHomologyIsoOf_inv_app]
+    -- the second maps agree after unfolding the whiskering and `mappingConeInr`, so the steps are
+    -- composed by `Eq.trans`
+    exact (Iso.hom_inv_id_assoc ((localChainComplex R (Z K.unop)).extendHomologyIso
+      (ComplexShape.embeddingUpIntLE (k + 1)) (j := k + 1) (sub_self _))
+        (homologyMap (CochainComplex.mappingCone.inr
+          ((relativeConeInclusion R N Z (k + 1)).app K)) 0)).trans (Category.comp_id _).symm
+
+/-- The map of the shifted first term `C_(p - •)(N, N ∖ Z K)⟦1⟧` of the relative cone at `K` into
+`C_(p - •)(M, M ∖ Z K)⟦1⟧`, `p = k + 1`, on cohomology in degree `0`, read in local homology in
+degree `k` through the shift (`Functor.shiftIso`) and `extendHomologyIso`, is the map
+`H_k(N, N ∖ Z K) ⟶ H_k(M, M ∖ Z K)` induced by the inclusion of `N`. -/
+@[reassoc]
+lemma homologyMap_shift_map_relativeConeInclusion_app_comp (K : (Compacts Y)ᵒᵖ) :
+    homologyMap ((relativeConeInclusion R N Z (k + 1)).app K⟦(1 : ℤ)⟧') 0 ≫
+        ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app
+          ((localChainKPresheaf R Z (k + 1)).obj K) ≫
+        ((localChainComplex R (Z K.unop)).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE (k + 1)) (j := k) (by simp)).hom =
+      ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app
+          ((localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1)).obj K) ≫
+        ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE (k + 1)) (j := k) (by simp)).hom ≫
+        localHomologyMap R (ContinuousMap.subtypeVal N)
+          (subtypeVal_preimage_subset_relativeConeSupportOf N Z K.unop) k :=
+  -- `(homologyFunctor _ _ 0).shift a` is `homologyFunctor _ _ a` by definition
+  -- (`HomologicalComplex.homologyFunctor_shift`), so the naturality of the shift applies by `exact`
+  (Functor.shiftIso_hom_naturality_assoc (homologyFunctor A (ComplexShape.up ℤ) 0) 1 0 1
+    (add_zero 1) ((relativeConeInclusion R N Z (k + 1)).app K) _).trans
+    (congrArg (_ ≫ ·) (homologyMap_relativeConeInclusion_app_comp_extendHomologyIso_hom R N Z
+      (k + 1) k (by simp) K))
+
+/-- The component at `K` of `relativeConeHomologyZeroδ`, followed by the map
+`H_k(N, N ∖ Z K) ⟶ H_k(M, M ∖ Z K)` of local homology induced by the inclusion of `N`,
+vanishes. -/
+@[simp, reassoc]
+lemma relativeConeHomologyZeroδ_app_comp_localHomologyMap (K : (Compacts Y)ᵒᵖ) :
+    (relativeConeHomologyZeroδ R N Z k).app K ≫
+      localHomologyMap R (ContinuousMap.subtypeVal N)
+        (subtypeVal_preimage_subset_relativeConeSupportOf N Z K.unop) k = 0 := by
+  rw [relativeConeHomologyZeroδ_app]
+  -- the objects of the composite are values of the triangle of the mapping cone, which are those
+  -- of `homologyMap_shift_map_relativeConeInclusion_app_comp` only by unfolding, so the steps are
+  -- composed by `Eq.trans`
+  exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
+    (homologyMap_shift_map_relativeConeInclusion_app_comp R N Z k K).symm)).trans
+    ((CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_homologyMap_shift_map_assoc
+      _ 0 _).trans zero_comp))
+
+/-- **Exactness at local homology of `N`.** For `p = k + 1`, the component at `K` of
+`relativeConeHomologyZeroδ`, followed by the map `H_k(N, N ∖ Z K) ⟶ H_k(M, M ∖ Z K)` of local
+homology induced by the inclusion of `N`, is exact. -/
+theorem relativeConeHomologyZeroδ_app_localHomologyMap_exact (K : (Compacts Y)ᵒᵖ) :
+    (ShortComplex.mk _ _
+      (relativeConeHomologyZeroδ_app_comp_localHomologyMap R N Z k K)).Exact := by
+  have hS := CochainComplex.mappingCone.homology_exact₁
+    ((relativeConeInclusion R N Z (k + 1)).app K) 0
+  refine ShortComplex.exact_of_iso ?_ hS
+  refine ShortComplex.isoMk (Iso.refl _)
+    (((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).app
+        ((localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1)).obj K) ≪≫
+      (localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
+        (ComplexShape.embeddingUpIntLE (k + 1)) (j := k) (by simp))
+    (((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).app
+        ((localChainKPresheaf R Z (k + 1)).obj K) ≪≫
+      (localChainComplex R (Z K.unop)).extendHomologyIso
+        (ComplexShape.embeddingUpIntLE (k + 1)) (j := k) (by simp)) ?_ ?_
+  · exact (Category.id_comp _).trans (relativeConeHomologyZeroδ_app R N Z k K)
+  · exact (Category.assoc _ _ _).trans
+      (homologyMap_shift_map_relativeConeInclusion_app_comp R N Z k K).symm
 
 /-- The component of `relativeConeHomologyZeroδ` at `K` is a monomorphism when
 `H_p(M, M ∖ Z K)` vanishes, `p = k + 1`. -/

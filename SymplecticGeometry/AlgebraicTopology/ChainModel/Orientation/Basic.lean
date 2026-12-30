@@ -45,6 +45,8 @@ subcomplexes.
   the tensor product of those of its factors.
 * `SymplecticGeometry.PLCell.orientationProdCircle`: the product orientation `z ⊗ w` with a fixed
   orientation `w` of the model circle, as a linear map in `z`.
+* `SymplecticGeometry.PLCell.orientationEquivOfSpanVal`: the isomorphism of the orientation
+  module with `ℤ` given by an element whose chain spans it.
 * `SymplecticGeometry.PLCell.stdSimplexOrientation`,
   `SymplecticGeometry.PLCell.stdSimplexOrientationEquiv`:
   the standard generator of the orientation module of a face of the standard simplex, and the
@@ -59,6 +61,10 @@ subcomplexes.
 * `SymplecticGeometry.PLCell.span_singleton_eq_orientation_iff`: the generators of the
   orientation module.
 * `SymplecticGeometry.PLCell.finrank_orientation`: the orientation module is free of rank one.
+* `SymplecticGeometry.PLCell.exists_zsmul_eq_of_span_val`,
+  `SymplecticGeometry.PLCell.zsmul_eq_zero_iff_of_span_val`,
+  `SymplecticGeometry.PLCell.ne_zero_of_span_val`: an element of the orientation module whose
+  chain spans the module spans it freely.
 * `SymplecticGeometry.PLCell.mem_and_card_of_mem_support_toFinsetFinsupp_orientation`,
   `SymplecticGeometry.PLCell.filter_toFinsetFinsupp_orientation`,
   `SymplecticGeometry.PLCell.filter_toFinsetFinsupp_orientation_eq_zero`: a chain of the
@@ -71,6 +77,9 @@ subcomplexes.
 * `SymplecticGeometry.PLCell.stdSimplex_orientation`,
   `SymplecticGeometry.PLCell.circle_orientation`:
   the orientation modules of the standard simplex and of the model circle.
+* `SymplecticGeometry.PLCell.span_val_stdSimplexOrientation`,
+  `SymplecticGeometry.PLCell.span_val_circleOrientation`: the chains of the standard generators
+  span the orientation modules of a face of the standard simplex and of the model circle.
 * `SymplecticGeometry.PLCell.span_circleOrientation`,
   `SymplecticGeometry.PLCell.exists_zsmul_circleOrientation_eq`,
   `SymplecticGeometry.PLCell.circleOrientation_ne_zero`: the standard generator of the orientation
@@ -199,6 +208,61 @@ theorem finrank_orientation (s : X.Idx) : Module.finrank ℤ (X.orientation s) =
 instance finite_orientation (s : X.Idx) : Module.Finite ℤ (X.orientation s) :=
   Module.finite_of_finrank_eq_succ (finrank_orientation s)
 
+/-! ### Generators of the orientation module
+
+The results below hold for any element `z` of the orientation module of `s` whose chain spans
+it, as `PLCell.span_singleton_eq_orientation_iff` characterizes. -/
+
+section Generator
+
+variable {s : X.Idx} {z : X.orientation s}
+
+/-- Every element of the orientation module is an integral multiple of an element whose chain
+spans the module. -/
+theorem exists_zsmul_eq_of_span_val (hz : Submodule.span ℤ {z.val} = X.orientation s)
+    (w : X.orientation s) : ∃ k : ℤ, k • z = w :=
+  Submodule.mem_span_singleton.mp
+    (((Submodule.span_val_image_eq_iff _ {z}).mp (by rwa [Set.image_singleton])).ge trivial)
+
+/-- An element of the orientation module whose chain spans the module is not zero: the module
+has rank one. -/
+theorem ne_zero_of_span_val (hz : Submodule.span ℤ {z.val} = X.orientation s) : z ≠ 0 := by
+  rintro rfl
+  have : Subsingleton (X.orientation s) := ⟨fun w w' ↦ by
+    obtain ⟨k, rfl⟩ := exists_zsmul_eq_of_span_val hz w
+    obtain ⟨l, rfl⟩ := exists_zsmul_eq_of_span_val hz w'
+    rw [smul_zero, smul_zero]⟩
+  exact zero_ne_one ((Module.finrank_zero_of_subsingleton).symm.trans (finrank_orientation s))
+
+/-- An integral multiple of an element of the orientation module whose chain spans the module
+vanishes only for the coefficient `0`. -/
+theorem zsmul_eq_zero_iff_of_span_val (hz : Submodule.span ℤ {z.val} = X.orientation s)
+    {k : ℤ} : k • z = 0 ↔ k = 0 :=
+  smul_eq_zero.trans (or_iff_left (ne_zero_of_span_val hz))
+
+variable (z) in
+/-- The orientation module is free of rank one on an element `z` whose chain spans it: `k` goes
+to `k • z`. -/
+def orientationEquivOfSpanVal (hz : Submodule.span ℤ {z.val} = X.orientation s) :
+    ℤ ≃ₗ[ℤ] X.orientation s :=
+  LinearEquiv.toSpanNonzeroSingleton ℤ _ z (ne_zero_of_span_val hz) ≪≫ₗ
+    LinearEquiv.ofTop _
+      ((Submodule.span_val_image_eq_iff _ {z}).mp (by rwa [Set.image_singleton]))
+
+/-- The isomorphism `PLCell.orientationEquivOfSpanVal z hz` sends `k` to `k • z`. -/
+@[simp]
+theorem orientationEquivOfSpanVal_apply (hz : Submodule.span ℤ {z.val} = X.orientation s)
+    (k : ℤ) : orientationEquivOfSpanVal z hz k = k • z := by
+  simp [orientationEquivOfSpanVal]
+
+/-- The inverse of `PLCell.orientationEquivOfSpanVal z hz` sends `z` to `1`. -/
+@[simp]
+theorem orientationEquivOfSpanVal_symm_self (hz : Submodule.span ℤ {z.val} = X.orientation s) :
+    (orientationEquivOfSpanVal z hz).symm z = 1 := by
+  rw [LinearEquiv.symm_apply_eq, orientationEquivOfSpanVal_apply, one_smul]
+
+end Generator
+
 /-! ### Product strata -/
 
 section Prod
@@ -292,53 +356,52 @@ theorem toFinsetFinsupp_stdSimplexOrientation_simplex {n : ℕ} (V : (simplex.{u
   -- the general lemma is matched by unification, since a rewrite would change the type of `V`.
   toFinsetFinsupp_stdSimplexOrientation V
 
+/-- The chain of the standard generator spans the orientation module of the face `V` of the
+standard simplex. -/
+theorem span_val_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
+    Submodule.span ℤ {(stdSimplexOrientation V).val} = (stdSimplex ι).orientation V := by
+  rw [coe_stdSimplexOrientation, stdSimplex_orientation]
+
 /-- Every element of the orientation module of the face `V` of the standard simplex is an integral
 multiple of the standard generator. -/
 theorem exists_zsmul_stdSimplexOrientation_eq {V : (stdSimplex ι).Idx}
-    (z : (stdSimplex ι).orientation V) : ∃ k : ℤ, k • stdSimplexOrientation V = z := by
-  obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp ((stdSimplex_orientation V).le z.property)
-  exact ⟨k, Subtype.ext hk⟩
+    (z : (stdSimplex ι).orientation V) : ∃ k : ℤ, k • stdSimplexOrientation V = z :=
+  exists_zsmul_eq_of_span_val (span_val_stdSimplexOrientation V) z
 
 /-- The standard generator spans the orientation module of the face `V` of the standard
 simplex. -/
 theorem span_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
     Submodule.span ℤ {stdSimplexOrientation V} = ⊤ :=
-  Submodule.eq_top_iff'.mpr fun z ↦ Submodule.mem_span_singleton.mpr
-    (exists_zsmul_stdSimplexOrientation_eq z)
+  (Submodule.span_val_image_eq_iff _ {stdSimplexOrientation V}).mp
+    (by rw [Set.image_singleton]; exact span_val_stdSimplexOrientation V)
 
 /-- An integral multiple of the standard generator vanishes only for the coefficient `0`. -/
 theorem zsmul_stdSimplexOrientation_eq_zero_iff {V : (stdSimplex ι).Idx} {k : ℤ} :
-    k • stdSimplexOrientation V = 0 ↔ k = 0 := by
-  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, zero_smul]⟩
-  have h' := congrArg Subtype.val h
-  rwa [Submodule.coe_smul, coe_stdSimplexOrientation, Finsupp.smul_single_one,
-    Submodule.coe_zero, Finsupp.single_eq_zero] at h'
+    k • stdSimplexOrientation V = 0 ↔ k = 0 :=
+  zsmul_eq_zero_iff_of_span_val (span_val_stdSimplexOrientation V)
 
 /-- The standard generator of the orientation module of the face `V` of the standard simplex is
 not zero. -/
 theorem stdSimplexOrientation_ne_zero (V : (stdSimplex ι).Idx) : stdSimplexOrientation V ≠ 0 :=
-  fun h ↦ one_ne_zero (zsmul_stdSimplexOrientation_eq_zero_iff.mp ((one_smul ℤ _).trans h))
+  ne_zero_of_span_val (span_val_stdSimplexOrientation V)
 
 /-- The orientation module of the face `V` of the standard simplex is free of rank one on the
 standard generator: `k` goes to `k` times `PLCell.stdSimplexOrientation V`. -/
 def stdSimplexOrientationEquiv (V : (stdSimplex ι).Idx) :
     ℤ ≃ₗ[ℤ] (stdSimplex ι).orientation V :=
-  LinearEquiv.ofBijective (LinearMap.toSpanSingleton ℤ _ (stdSimplexOrientation V))
-    ⟨LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr fun _ h ↦
-      zsmul_stdSimplexOrientation_eq_zero_iff.mp h), fun z ↦
-      exists_zsmul_stdSimplexOrientation_eq z⟩
+  orientationEquivOfSpanVal _ (span_val_stdSimplexOrientation V)
 
 /-- The isomorphism `PLCell.stdSimplexOrientationEquiv` sends `k` to `k` times the standard
 generator. -/
 theorem stdSimplexOrientationEquiv_apply (V : (stdSimplex ι).Idx) (k : ℤ) :
     stdSimplexOrientationEquiv V k = k • stdSimplexOrientation V :=
-  (rfl)
+  orientationEquivOfSpanVal_apply _ k
 
 /-- The inverse of `PLCell.stdSimplexOrientationEquiv V` sends the standard generator to `1`. -/
 @[simp]
 theorem stdSimplexOrientationEquiv_symm_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
-    (stdSimplexOrientationEquiv V).symm (stdSimplexOrientation V) = 1 := by
-  rw [LinearEquiv.symm_apply_eq, stdSimplexOrientationEquiv_apply, one_smul]
+    (stdSimplexOrientationEquiv V).symm (stdSimplexOrientation V) = 1 :=
+  orientationEquivOfSpanVal_symm_self _
 
 end StdSimplex
 
@@ -407,14 +470,10 @@ def circleOrientation : circle.orientation ⊤ :=
     by
     -- The vertices of the circle are those of `Fin 3` by definition; `decide` needs the
     -- inequalities stated on `Fin 3` itself.
-    have h₀₁ : (0 : Fin 3) < 1 := by decide
-    have h₁₂ : (1 : Fin 3) < 2 := by decide
-    have h₀₂ : (0 : Fin 3) < 2 := by decide
-    rw [circle_orientation, LinearMap.mem_ker, map_sub, map_add,
-      boundary_single_of_val_eq_pair ℤ circleEdge₀₁_val_val h₀₁,
-      boundary_single_of_val_eq_pair ℤ circleEdge₁₂_val_val h₁₂,
-      boundary_single_of_val_eq_pair ℤ circleEdge₀₂_val_val h₀₂]
-    abel⟩
+    rw [circle_orientation, LinearMap.mem_ker]
+    exact boundary_single_add_single_sub_single_of_val_eq_pair ℤ circleEdge₀₁_val_val
+      circleEdge₁₂_val_val circleEdge₀₂_val_val (by decide : (0 : Fin 3) < 1)
+      (by decide : (1 : Fin 3) < 2)⟩
 
 private theorem coe_circleOrientation :
     circleOrientation.val =
@@ -504,7 +563,7 @@ theorem toFinsetFinsupp_circleOrientation_apply_of_ne {s : Finset circle.triangu
 
 /-- The chain of the standard generator spans the orientation module of the model circle: its
 coefficient on the edge `[0,1]` is `1`. -/
-private theorem span_coe_circleOrientation :
+theorem span_val_circleOrientation :
     Submodule.span ℤ {circleOrientation.val} = circle.orientation ⊤ := by
   have hmem : circleEdge₀₁.val.val ∈ circle.subcomplex ⊤ := by
     rw [circleEdge₀₁_val_val]
@@ -516,45 +575,39 @@ private theorem span_coe_circleOrientation :
 /-- Every element of the orientation module of the model circle is an integral multiple of the
 standard generator. -/
 theorem exists_zsmul_circleOrientation_eq (z : circle.orientation ⊤) :
-    ∃ k : ℤ, k • circleOrientation = z := by
-  obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp (span_coe_circleOrientation.ge z.property)
-  exact ⟨k, Subtype.ext hk⟩
+    ∃ k : ℤ, k • circleOrientation = z :=
+  exists_zsmul_eq_of_span_val span_val_circleOrientation z
 
 /-- The standard generator spans the orientation module of the model circle. -/
 theorem span_circleOrientation : Submodule.span ℤ {circleOrientation} = ⊤ :=
-  Submodule.eq_top_iff'.mpr fun z ↦ Submodule.mem_span_singleton.mpr
-    (exists_zsmul_circleOrientation_eq z)
+  (Submodule.span_val_image_eq_iff _ {circleOrientation}).mp
+    (by rw [Set.image_singleton]; exact span_val_circleOrientation)
 
 /-- An integral multiple of the standard generator of the orientation module of the model circle
 vanishes only for the coefficient `0`. -/
-theorem zsmul_circleOrientation_eq_zero_iff {k : ℤ} : k • circleOrientation = 0 ↔ k = 0 := by
-  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, zero_smul]⟩
-  have h' := congrArg (fun z : circle.orientation ⊤ ↦ z.val circleEdge₀₁) h
-  simp only [Submodule.coe_smul, Submodule.coe_zero] at h'
-  rwa [smul_apply, coe_circleOrientation_apply_circleEdge₀₁, smul_eq_mul, mul_one] at h'
+theorem zsmul_circleOrientation_eq_zero_iff {k : ℤ} : k • circleOrientation = 0 ↔ k = 0 :=
+  zsmul_eq_zero_iff_of_span_val span_val_circleOrientation
 
 /-- The standard generator of the orientation module of the model circle is not zero. -/
 theorem circleOrientation_ne_zero : circleOrientation ≠ 0 :=
-  fun h ↦ one_ne_zero (zsmul_circleOrientation_eq_zero_iff.mp ((one_smul ℤ _).trans h))
+  ne_zero_of_span_val span_val_circleOrientation
 
 /-- The orientation module of the model circle is free of rank one on the standard generator:
 `k` goes to `k` times `PLCell.circleOrientation`. -/
 def circleOrientationEquiv : ℤ ≃ₗ[ℤ] circle.orientation ⊤ :=
-  LinearEquiv.ofBijective (LinearMap.toSpanSingleton ℤ _ circleOrientation)
-    ⟨LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr fun _ h ↦
-      zsmul_circleOrientation_eq_zero_iff.mp h), exists_zsmul_circleOrientation_eq⟩
+  orientationEquivOfSpanVal _ span_val_circleOrientation
 
 /-- The isomorphism `PLCell.circleOrientationEquiv` sends `k` to `k` times the standard
 generator. -/
 theorem circleOrientationEquiv_apply (k : ℤ) :
     circleOrientationEquiv k = k • circleOrientation :=
-  (rfl)
+  orientationEquivOfSpanVal_apply _ k
 
 /-- The inverse of `PLCell.circleOrientationEquiv` sends the standard generator to `1`. -/
 @[simp]
 theorem circleOrientationEquiv_symm_circleOrientation :
-    circleOrientationEquiv.symm circleOrientation = 1 := by
-  rw [LinearEquiv.symm_apply_eq, circleOrientationEquiv_apply, one_smul]
+    circleOrientationEquiv.symm circleOrientation = 1 :=
+  orientationEquivOfSpanVal_symm_self _
 
 end CircleOrientation
 

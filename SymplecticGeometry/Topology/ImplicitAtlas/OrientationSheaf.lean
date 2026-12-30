@@ -1098,9 +1098,9 @@ composite (`regZeroSetSliceOrientationIso_def`) of
   `Representation.orientationSplittingKoszul` (`Representation.orientationSplitting` followed
   by the exchange of the two factors with the Koszul sign `(-1)^(a b)`,
   `x ⊗ y ↦ (-1)^(a b) • y ⊗ x`), as the precomposition with its inverse
-  `Representation.orientationSplittingKoszulIso`, whose source is the monoidal product; then the
-  currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, which makes the twist by
-  `k ⊗ o(E_J)` the twist by `k ⊗ o(E_I)` of the twist by `k ⊗ o(E_(J∖I))`;
+  `Representation.orientationSplittingKoszulIso`, whose source is the monoidal product, followed
+  by the currying, which makes the twist by `k ⊗ o(E_J)` the twist by `k ⊗ o(E_I)` of the twist
+  by `k ⊗ o(E_(J∖I))`; together they are `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoTensor`;
 * inside the twist by `k ⊗ o(E_I)`, the slice comparison
   `regZeroSetSliceNormalOrientationIso`;
 * the twist by `k ⊗ o(E_I)` moved back past the pullback along `ψ`.
@@ -1116,16 +1116,8 @@ def regZeroSetSliceOrientationIso {I J : Finset A} (h : I ⊆ J) :
   (Sheaf.pullbackSheafComposeIso
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
-    (sheafComposeMapIso _
-      (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
-      (G' := ihom (MonoidalCategory.tensorObj
-        (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-        (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))))
-      (MonoidalClosed.internalHom.mapIso
-        (Representation.orientationSplittingKoszulIso ρ k h).op)).app _ ≪≫
-    (Sheaf.sheafComposeIhomTensorIso
-      (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-      (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).app _ ≪≫
+    (Sheaf.sheafComposeIhomIsoOfIsoTensor
+      (Representation.orientationSplittingKoszulIso ρ k h).symm).app _ ≪≫
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
       (𝒜.regZeroSetSliceNormalOrientationIso k h) ≪≫
     (Sheaf.pullbackSheafComposeIso
@@ -1137,16 +1129,8 @@ theorem regZeroSetSliceOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
       (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).app _ ≪≫
-        (sheafComposeMapIso _
-          (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
-          (G' := ihom (MonoidalCategory.tensorObj
-            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))))
-          (MonoidalClosed.internalHom.mapIso
-            (Representation.orientationSplittingKoszulIso ρ k h).op)).app _ ≪≫
-        (Sheaf.sheafComposeIhomTensorIso
-          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).app _ ≪≫
+        (Sheaf.sheafComposeIhomIsoOfIsoTensor
+          (Representation.orientationSplittingKoszulIso ρ k h).symm).app _ ≪≫
         (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
           (𝒜.regZeroSetSliceNormalOrientationIso k h) ≪≫
         (Sheaf.pullbackSheafComposeIso
@@ -1176,8 +1160,9 @@ theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
         (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
           (ofHom (𝒜.regZeroSetSliceFootprint h))).inv.app (𝒜.regZeroSetOrientationSheaf k I) := by
-  rw [regZeroSetSliceOrientationIso_def]
-  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom]
+  rw [regZeroSetSliceOrientationIso_def, Sheaf.sheafComposeIhomIsoOfIsoTensor_def]
+  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.symm_symm_eq,
+    NatTrans.comp_app, Category.assoc]
 
 /-- **The stalks of the isomorphism of twisted orientation sheaves over the interior of the
 slice.** For `I ⊆ J`, let `y` be a point of `W_IJ = regZeroSetSlice h` whose image under the
