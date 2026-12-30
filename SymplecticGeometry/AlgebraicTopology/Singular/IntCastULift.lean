@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Category.ModuleCat.RestrictScalars
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RestrictScalars
+public import SymplecticGeometry.AlgebraicTopology.Singular.RestrictScalars
 public import SymplecticGeometry.AlgebraicTopology.Singular.ULift
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 
@@ -43,9 +44,6 @@ different categories, `ModuleCat.{v} (ULift ℤ)` and `ModuleCat.{max v u} R`.
 * `TopCat.singularChains_d_uliftIntCastChainsHom`: it commutes with the differentials, so it
   sends cycles to cycles.
 * `TopCat.singularChains_map_f_uliftIntCastChainsHom`: it is natural in continuous maps.
-* `TopCat.restrictScalarsChainMap_f_simplexChain`: the change of coefficients
-  `SSet.restrictScalarsChainMap` along a ring homomorphism `f` sends a simplex with coefficient
-  `a` to the same simplex with coefficient `f a`.
 * `TopCat.restrictScalarsChainMap_f_uliftIntCastChainsHom`: followed by the change of
   coefficients `SSet.restrictScalarsChainMap` along a ring homomorphism `f : R →+* S`, it is the
   same map with `S` in place of `R`; with a pushforward in between, this is
@@ -61,7 +59,7 @@ public section
 
 noncomputable section
 
-universe w v u
+universe v u
 
 open CategoryTheory Limits AlgebraicTopology TauCeti
 open scoped Simplicial
@@ -276,17 +274,6 @@ theorem singularChains_map_f_uliftIntCastChainsHom {X Y : TopCat.{v}} (g : X ⟶
     (mapHomologicalComplex_map_singularChains_map_comp_uliftIntCastChainMap R g)).symm
 
 section RestrictScalars
-
-/-- The change of coefficients along a ring homomorphism `f : R₁ →+* S₁`
-(`SSet.restrictScalarsChainMap` along `ModuleCat.unitToRestrictScalars f`) sends the chain of a
-singular simplex `σ` with coefficient `a` to the chain of `σ` with coefficient `f a`. -/
--- Not a simp lemma: `Functor.mapHomologicalComplex_obj_X` rewrites its left side.
-theorem restrictScalarsChainMap_f_simplexChain {R₁ S₁ : Type w} [Ring R₁] [Ring S₁]
-    (f : R₁ →+* S₁) {X : TopCat.{w}} {n : ℕ} (σ : (toSSet.obj X) _⦋n⦌) (a : R₁) :
-    (SSet.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f) (toSSet.obj X)).f n
-      (simplexChain σ a) = simplexChain σ (f a) := by
-  rw [simplexChain, SSet.restrictScalarsChainMap_f_ιChainComplex,
-    ModuleCat.unitToRestrictScalars_apply]
 
 variable {R} {S : Type (max v u)} [Ring S]
 
