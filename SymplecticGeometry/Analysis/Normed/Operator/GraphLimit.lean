@@ -13,6 +13,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 
 /-!
 # Limits of linear images of graphs over a subspace
@@ -43,8 +44,6 @@ statement of the same kind on a product `Eₛ × Eᵤ`, for graphs of slope tend
   `π ∘ B a` is a linear equivalence that transports each orientation of `G` as `e₀` does.
 * `ContinuousLinearMap.exists_tendsto_zero_eventually_range_eq`: the range of `B a` is eventually
   the graph over `V` of maps `ψ a : V →L[𝕜] H` tending to `0`.
-* `ContinuousLinearMap.tendsto_comp_add_comp`: if `A a → A₀` and `φ a → 0`, then
-  `A a ∘ (P + R ∘ φ a)` tends to `A₀ ∘ P`, for any fixed `P` and `R`.
 * `ContinuousLinearMap.eventually_exists_projectionOntoL_comp_graph_eq_and_map_eq`,
   `ContinuousLinearMap.exists_tendsto_zero_eventually_map_range_graph_eq`: the same two
   statements for the images under `A a` of the graphs of `φ a : K →L[𝕜] C`.
@@ -141,29 +140,16 @@ theorem exists_tendsto_zero_eventually_range_eq [CompleteSpace G] (h : V.IsTopCo
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {K C : Submodule 𝕜 E}
   {A : α → E →L[𝕜] F} {A₀ : E →L[𝕜] F} {φ : α → K →L[𝕜] C} {e₀ : K ≃L[𝕜] V}
 
-/-- If `A a → A₀` and `φ a → 0`, then `A a` composed with `P + R ∘L φ a` tends to `A₀ ∘L P`. For
-`P = K.subtypeL` and `R = C.subtypeL`, this is `A a` restricted to the graph of `φ a` over `K`,
-read as a map on `K`. -/
-theorem tendsto_comp_add_comp {G' : Type*} [NormedAddCommGroup G'] [NormedSpace 𝕜 G']
-    (P : G →L[𝕜] E) (R : G' →L[𝕜] E) {φ : α → G →L[𝕜] G'} (hA : Tendsto A l (𝓝 A₀))
-    (hφ : Tendsto φ l (𝓝 0)) :
-    Tendsto (fun a ↦ A a ∘L (P + R ∘L φ a)) l (𝓝 (A₀ ∘L P)) := by
-  have hc : Continuous fun T : G →L[𝕜] G' ↦ P + R ∘L T :=
-    continuous_const.add (continuous_const.clm_comp continuous_id)
-  have h := (isBoundedBilinearMap_comp.continuous.tendsto _).comp
-    (hA.prodMk_nhds ((hc.tendsto _).comp hφ))
-  rwa [comp_zero, add_zero] at h
-
 /-- If `A a → A₀` and `φ a → 0`, and `A₀` restricts on `K` to `e₀ : K ≃L[𝕜] V`, then `A a`
 restricted to the graph of `φ a` over `K`, read as a map on `K`, tends to `V.subtypeL ∘L e₀`. -/
 theorem tendsto_comp_subtypeL_add_subtypeL_comp (hA : Tendsto A l (𝓝 A₀))
     (hφ : Tendsto φ l (𝓝 0)) (he₀ : ∀ k : K, (e₀ k : F) = A₀ k) :
     Tendsto (fun a ↦ A a ∘L (K.subtypeL + C.subtypeL ∘L φ a)) l
       (𝓝 (V.subtypeL ∘L (e₀ : K →L[𝕜] V))) := by
-  have hlim : A₀ ∘L K.subtypeL = V.subtypeL ∘L (e₀ : K →L[𝕜] V) := by
+  have hlim : A₀ ∘L (K.subtypeL + C.subtypeL ∘L 0) = V.subtypeL ∘L (e₀ : K →L[𝕜] V) := by
     ext k
     simp [he₀]
-  exact hlim ▸ tendsto_comp_add_comp K.subtypeL C.subtypeL hA hφ
+  exact hlim ▸ hA.clm_comp (tendsto_const_nhds.add (tendsto_const_nhds.clm_comp hφ))
 
 /-- Let `K` be a complete subspace of `E`, `C` a subspace of `E`, and `F = V ⊕ H` a
 topological direct sum. Let `A a → A₀` along `l`, where `A₀` restricts on `K` to a continuous
