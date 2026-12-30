@@ -133,30 +133,25 @@ structure KeepsCurve.ReflectsArrows (hG : KeepsCurve (𝟭 _) G) : Prop where
         (eqToHom (hG.toElements_eq x).symm ≫ homToElements f ≫
           eqToHom (hG.toElements_eq y)).hom w) = (x.presentation α).chartPoint w
 
-/-- **The functor of a map that keeps the curve and reflects arrows is fully faithful**: the
-preimage of an arrow `G x ⟶ G y` is the arrow `x ⟶ y` with the same isomorphism of curves. -/
-@[expose, simps preimage]
+/-- **The functor of a map that keeps the curve and reflects arrows is full**: an arrow
+`G x ⟶ G y` is the image of the arrow `x ⟶ y` with the same isomorphism of curves. -/
+theorem KeepsCurve.ReflectsArrows.full {hG : KeepsCurve (𝟭 _) G} (h : hG.ReflectsArrows) :
+    (keepCurveFunctor hG).Full :=
+  (Functor.full_liftOfFaithful_iff _ _ _ _ _).2 fun _ _ f ↦
+    ⟨homMk (eqToHom (hG.toElements_eq _).symm ≫ homToElements f ≫ eqToHom (hG.toElements_eq _))
+      (h.p_eq f) (h.e_eq f) (h.chartPoint_eq f), by
+        rw [Functor.comp_map, Functor.id_map, toElementsFunctor_map, homToElements_homMk,
+          toElementsFunctor_map, eqToIso.inv, eqToIso.hom]⟩
+
+/-- **The functor of a map that keeps the curve and reflects arrows is fully faithful**
+(`KeepsCurve.ReflectsArrows.full`). -/
 def KeepsCurve.ReflectsArrows.fullyFaithful {hG : KeepsCurve (𝟭 _) G} (h : hG.ReflectsArrows) :
-    (keepCurveFunctor hG).FullyFaithful where
-  -- The arrow is read as an arrow `G x ⟶ G y`, and not `(keepCurveFunctor hG).obj x ⟶ _`, so that
-  -- the objects of its isomorphism of curves are those of the `eqToHom`s.
-  preimage {x y} (f : G x ⟶ G y) := homMk (eqToHom (hG.toElements_eq _).symm ≫ homToElements f ≫
-    eqToHom (hG.toElements_eq _)) (h.p_eq f) (h.e_eq f) (h.chartPoint_eq f)
-  map_preimage f := by
-    -- As in the preimage.
-    change G _ ⟶ G _ at f
-    refine Functor.liftOfFaithful_map_eq _ _ _ _ _ ?_
-    rw [toElementsFunctor_map, Functor.comp_map, Functor.id_map, toElementsFunctor_map,
-      homToElements_homMk]
-    simp
-  preimage_map f := hom_ext (by
-    -- `homToElements_keepCurveFunctor_map`, with `f` read as an arrow `G x ⟶ G y`, as in the
-    -- preimage.
-    have h : homToElements (x := G _) (y := G _) ((keepCurveFunctor hG).map f) =
-        keepCurveHom hG.toElements_eq f :=
-      homToElements_keepCurveFunctor_map hG f
-    rw [homToElements_homMk, h, keepCurveHom_def]
-    simp)
+    (keepCurveFunctor hG).FullyFaithful :=
+  have := h.full
+  have : (keepCurveFunctor hG).Faithful := by
+    unfold keepCurveFunctor
+    infer_instance
+  .ofFullyFaithful _
 
 end ThickenedMap
 

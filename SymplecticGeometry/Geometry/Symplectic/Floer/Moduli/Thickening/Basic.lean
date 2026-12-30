@@ -837,38 +837,34 @@ structure KeepsPreTrajectory.ReflectsArrows (hG : KeepsPreTrajectory Φ G) : Pro
       (eqToHom (hG.toPreTrajectory_eq c).symm ≫ (f : (G c).Iso (G c')).val.hom ≫
         eqToHom (hG.toPreTrajectory_eq c'))
 
-/-- **The functor of a map that keeps the pre-trajectory and reflects arrows is fully faithful**
-when `Φ` is: the preimage of an arrow `G c ⟶ G c'` is the preimage under `Φ` of the arrow
+/-- **The functor of a map that keeps the pre-trajectory and reflects arrows is full** when `Φ`
+is: an arrow `G c ⟶ G c'` is the image of the preimage under `Φ` of the arrow
 `Φ.obj c ⟶ Φ.obj c'` with the same isomorphism of pre-trajectories. -/
-@[expose, simps preimage]
+theorem KeepsPreTrajectory.ReflectsArrows.full {hG : KeepsPreTrajectory Φ G}
+    (h : hG.ReflectsArrows) [Φ.Full] : (keepPreTrajectoryFunctor hG).Full :=
+  (Functor.full_liftOfFaithful_iff _ _ _ _ _).2 fun X Y f ↦
+    ⟨Φ.preimage ⟨InducedCategory.homMk
+      (eqToHom (hG.toPreTrajectory_eq _).symm ≫ (f : (G X).Iso (G Y)).val.hom ≫
+        eqToHom (hG.toPreTrajectory_eq _)),
+      mem_isoSubgroupoid_arrows_iff.2 (h.keepsThickening f)⟩, by
+        rw [Functor.comp_map, Functor.map_preimage,
+          InducedWideGroupoid.inclusion_comp_inducedFunctor_map, InducedCategory.homMk_hom,
+          InducedWideGroupoid.inclusion_comp_inducedFunctor_map]
+        -- As in `keepPreTrajectoryFunctor`, `exact` unfolds `eqToIso`.
+        exact rfl⟩
+
+/-- **The functor of a map that keeps the pre-trajectory and reflects arrows is fully faithful**
+when `Φ` is (`KeepsPreTrajectory.ReflectsArrows.full`). -/
 def KeepsPreTrajectory.ReflectsArrows.fullyFaithful {hG : KeepsPreTrajectory Φ G}
     (h : hG.ReflectsArrows) (hΦ : Φ.FullyFaithful) :
-    (keepPreTrajectoryFunctor hG).FullyFaithful where
-  -- The arrow is read as an arrow `G X ⟶ G Y`, and not `(keepPreTrajectoryFunctor hG).obj X ⟶ _`,
-  -- so that the objects of its pre-trajectory isomorphism are those of the `eqToHom`s.
-  preimage {X Y} (f : G X ⟶ G Y) := hΦ.preimage ⟨InducedCategory.homMk
-    (eqToHom (hG.toPreTrajectory_eq _).symm ≫ (f : (G _).Iso (G _)).val.hom ≫
-      eqToHom (hG.toPreTrajectory_eq _)),
-    mem_isoSubgroupoid_arrows_iff.2 (h.keepsThickening f)⟩
-  map_preimage {X Y} f := by
-    -- As in the preimage.
-    change G X ⟶ G Y at f
-    refine Functor.liftOfFaithful_map_eq _ _ _ _ _ ?_
-    rw [InducedWideGroupoid.inclusion_comp_inducedFunctor_map, Functor.comp_map, hΦ.map_preimage,
-      InducedWideGroupoid.inclusion_comp_inducedFunctor_map, InducedCategory.homMk_hom]
-    -- As in `keepPreTrajectoryFunctor`, `exact` unfolds `eqToIso`.
-    exact (by simp : (f : (G X).Iso (G Y)).val.hom = eqToHom (hG.toPreTrajectory_eq X) ≫
-      (eqToHom (hG.toPreTrajectory_eq X).symm ≫ (f : (G X).Iso (G Y)).val.hom ≫
-        eqToHom (hG.toPreTrajectory_eq Y)) ≫ eqToHom (hG.toPreTrajectory_eq Y).symm)
-  preimage_map {X Y} f := hΦ.map_injective <| InducedWideGroupoid.hom_ext (by
-    rw [hΦ.map_preimage, InducedCategory.homMk_hom]
-    -- `val_hom_keepPreTrajectoryFunctor_map`, with the objects of the arrow written `G X` and
-    -- `G Y`, as in the preimage.
-    have hf : ((keepPreTrajectoryFunctor hG).map f : (G X).Iso (G Y)).val.hom =
-        keepPreTrajectoryHom hG.toPreTrajectory_eq f :=
-      val_hom_keepPreTrajectoryFunctor_map hG f
-    rw [hf, keepPreTrajectoryHom_def]
-    simp)
+    (keepPreTrajectoryFunctor hG).FullyFaithful :=
+  have := hΦ.full
+  have := hΦ.faithful
+  have := h.full
+  have : (keepPreTrajectoryFunctor hG).Faithful := by
+    unfold keepPreTrajectoryFunctor
+    infer_instance
+  .ofFullyFaithful _
 
 end KeepPreTrajectory
 
