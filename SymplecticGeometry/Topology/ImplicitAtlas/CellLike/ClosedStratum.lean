@@ -33,7 +33,8 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
   (`isOpen_regStratumIic_diff_regStratumIio`). Since `∂Y_I^t` is a manifold of dimension
   `dim t + m_I - 1 = dim s + m_I` without boundary, this is the invariance of domain statement
   `TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff`; it needs only a preorder on `S`, unlike
-  `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`.
+  `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`. Where `Y_I^t` has dimension at
+  most `0`, its boundary is empty, and so is `Y_I^s` (`isEmpty_regStratumIic_of_lt_of_eq_zero`).
 * `regStratumBoundaryMap I k hst hdim`: the boundary map of Pardon's square for condition 3 of
   Definition 6.1.6, a morphism from the inverse image along `Y_I^s → Y_I^t` of the orientation
   sheaf of `Y_I^t` to the orientation sheaf of `Y_I^s`. It is the inverse image along
@@ -139,6 +140,18 @@ theorem isManifoldBoundaryPair_regStratumIic :
   convert h using 1 <;> ext x <;> simp
 
 variable {σ I s}
+
+/-- For `s < t`, where `halfSpaceFunctionalOrZero (dim t + m_I).toNat = 0`, with
+`m_I = ∑ α ∈ I, dim E_α`, the closed stratum `Y_I^s` is empty: it lies in the boundary `∂Y_I^t`
+of the closed stratum of `t`, which is empty since `Y_I^t` has dimension `dim t + m_I ≤ 0`. -/
+theorem isEmpty_regStratumIic_of_lt_of_eq_zero (I : Finset A) (hst : s < t)
+    (hf : SymplecticGeometry.halfSpaceFunctionalOrZero
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat = 0) :
+    IsEmpty (σ.regStratumIic I s) := by
+  have hB := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary_eq_empty_of_nonpos
+    (by have := SymplecticGeometry.halfSpaceFunctionalOrZero_ne_zero_iff.not.1 (not_not.2 hf)
+        omega)
+  exact ⟨fun y ↦ by simpa [hB] using regStratumIic_subset_regStratumIio hst y.property⟩
 
 /-- **The interior of a closed stratum is open in the boundary of the next one.** For `s < t`
 with `dim t = dim s + 1`, the points of the closed stratum `Y_I^s` outside its boundary `∂Y_I^s`

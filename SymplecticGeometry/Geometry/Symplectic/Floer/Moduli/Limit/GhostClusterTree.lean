@@ -65,8 +65,10 @@ its limit configuration has two points at distance one.
 * `SymplecticGeometry.Floer.exists_strictMono_forall_bubbleLevelTree_of_tendsto`: trees of
   rescaled differences for finitely many configurations of points, along one subsequence.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`,
-  `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`: such a tree stays one
-  along a further subsequence, and one for a subsequence of the points is one for the points.
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.of_comp`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.reindex`: such a tree stays one
+  along a further subsequence, one for a subsequence of the points is one for the points, and one
+  along `χ ∘ φ` is one along `φ` for the points read through `χ`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_equiv`: such a tree, reindexed
   by an equivalence of the index type of the points.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.add_const`: such a tree stays one
@@ -491,6 +493,25 @@ theorem of_comp {φ₀ : ℕ → ℕ} (hφ₀ : Injective φ₀)
       simpa only [comp_apply, hl] using h.tendsto_scale_div hi hij
     tendsto_point := fun hj ↦ by simpa only [comp_apply, hl] using h.tendsto_point hj
     two_le_natCard := h.two_le_natCard }
+
+/-- **A tree of rescaled differences read in the indexing of a subsequence.** If `T` is a tree
+of rescaled differences of the points `z a` along `χ ∘ φ`, it is one of the points `z a (χ ν)`
+along `φ`, with the centres `c j (χ ν)` and the scales `ε j (χ ν)`. No hypothesis on `χ` is
+needed; `of_comp` goes the other way. -/
+theorem reindex {χ : ℕ → ℕ} (h : T.IsRescalingTree z q (χ ∘ φ) e c ε) :
+    T.IsRescalingTree (fun a ν ↦ z a (χ ν)) q φ e (fun j ν ↦ c j (χ ν))
+      (fun j ν ↦ ε j (χ ν)) where
+  root_notMem_range := h.root_notMem_range
+  parent_ne_some_apply := h.parent_ne_some_apply
+  notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
+  scale_pos hj _ := h.scale_pos hj _
+  tendsto_scale hj := by simpa only [comp_apply] using h.tendsto_scale hj
+  tendsto_center_root := by simpa only [comp_apply] using h.tendsto_center_root
+  tendsto_center {_} hi {_} hij := by simpa only [comp_apply] using h.tendsto_center hi hij
+  tendsto_scale_div {_} hi {_} hij := by
+    simpa only [comp_apply] using h.tendsto_scale_div hi hij
+  tendsto_point hj := by simpa only [comp_apply] using h.tendsto_point hj
+  two_le_natCard := h.two_le_natCard
 
 /-- **A tree of rescaled differences, reindexed by an equivalence** `σ : s' ≃ s`: the points
 `z (σ a)` form the same tree, with the embedding `e ∘ σ`. -/

@@ -40,8 +40,9 @@ of $-H_1(a_v) + s_* b$ is $\iota_* a_v$; and $\iota$ followed by the map into th
 in the complement of the zero section, so it induces the zero map of relative chains
 (`circleBorel.singularChainComplexMap_sphereBundleIncl_comp_lineBundlePairToThomPair`, by Tau
 Ceti's `TopPair.singularChainComplexMap_eq_zero_of_fac`), as in
-`circleBorel.chainComplexMap_sphereBundleIncl_comp_thomCochain`. The homotopy formula is that of
-Mathlib's `Homotopy`, `f = d h + h d + g`, so `H` enters with a minus sign.
+`circleBorel.chainComplexMap_sphereBundleIncl_comp_thomCochain`. This argument, for any homotopy
+of maps of pairs, is `TopPair.Homotopy.d_singularChainComplexMap_f_neg_hom_add`. The homotopy
+formula is that of Mathlib's `Homotopy`, `f = d h + h d + g`, so `H` enters with a minus sign.
 
 The cycle commutes with a change of coefficients along a ring homomorphism `f : R →+* S`
 (`circleChains.restrictScalarsChainMap_f_thomFibreCycle`): the change of coefficients
@@ -124,33 +125,6 @@ attribute [local instance] CirclePair.mulAction CirclePair.continuousSMul
 
 variable (R : Type u) [Ring R] (P : CirclePair.{u}) [IsEmpty (CirclePair.forget.obj P).snd]
 
-/-- The cycle property of `thomFibreCycle`, for any relative cycle `x` of the total pair in degree
-`1` and any relative chain `y` of the Borel pair in degree `2` with $dy = \pi_* x$. -/
-private lemma d_singularChainComplexMap_lineBundlePairToThomPair_neg_hom_add
-    (x : (((total ⋙ forget).obj P).singularChainComplex (ModuleCat.of R R)).X 1)
-    (y : ((base.obj P).singularChainComplex (ModuleCat.of R R)).X 2)
-    (hx : (((total ⋙ forget).obj P).singularChainComplex (ModuleCat.of R R)).d 1 0 x = 0)
-    (hy : ((base.obj P).singularChainComplex (ModuleCat.of R R)).d 2 1 y =
-      (TopPair.singularChainComplexMap (circleBorel.app P) (ModuleCat.of R R)).f 1 x) :
-    ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex (ModuleCat.of R R)).d 2 1
-      ((TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R)).f 2
-        (-((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of R R)).hom 1 2 x +
-          (TopPair.singularChainComplexMap (lineBundleZeroSection.app P)
-            (ModuleCat.of R R)).f 2 y)) = 0 := by
-  -- The homotopy formula at the cycle `x`: `f x = d (H x) + g x`.
-  have hH := ((sphereBundleHomotopy P).singularChainComplexMap
-    (ModuleCat.of R R)).d_hom_apply_of_d_eq_zero x hx
-  have hf : (TopPair.singularChainComplexMap (circleBorel.app P ≫ lineBundleZeroSection.app P)
-      (ModuleCat.of R R)).f 1 x = (TopPair.singularChainComplexMap (lineBundleZeroSection.app P)
-        (ModuleCat.of R R)).f 1
-        ((TopPair.singularChainComplexMap (circleBorel.app P) (ModuleCat.of R R)).f 1 x) := by
-    rw [TopPair.singularChainComplexMap_comp, comp_f, ModuleCat.comp_apply]
-  rw [hf] at hH
-  rw [Hom.comm_apply, map_add, map_neg, Hom.comm_apply, hy, hH, neg_sub, sub_add_cancel,
-    ← ModuleCat.comp_apply, ← comp_f, ← TopPair.singularChainComplexMap_comp,
-    singularChainComplexMap_sphereBundleIncl_comp_lineBundlePairToThomPair, zero_f]
-  simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
-
 variable (v : (forget.obj (total.obj P)).fst)
 
 /-- **The relative cycle of the Thom pair over a fibre circle**: for a point `v` of $E(Y)$, the
@@ -206,7 +180,10 @@ theorem d_thomFibreCycle (w : circle.orientation ⊤) :
     ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
       (TopPair.singularChainComplexπ_pair_naturality (circleBorel.app P) (ModuleCat.of R R)) 1) _
   rw [thomFibreCycle_apply]
-  refine d_singularChainComplexMap_lineBundlePairToThomPair_neg_hom_add (R := R) (P := P) _ _ ?_ ?_
+  refine TopPair.Homotopy.d_singularChainComplexMap_f_neg_hom_add (ModuleCat.of R R)
+    (sphereBundleHomotopy P) (lineBundlePairToThomPair P)
+    (singularChainComplexMap_sphereBundleIncl_comp_lineBundlePairToThomPair (P := P) _) (n := 1)
+    _ _ ?_ ?_
   · exact (Hom.comm_apply _ 1 0 _).trans
       ((congrArg _ (singularChains_d_orbitCycle v w)).trans (map_zero _))
   · exact (Hom.comm_apply _ 2 1 _).trans ((congrArg _
