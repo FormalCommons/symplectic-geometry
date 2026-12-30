@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
+import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Basic
 import TauCeti.CategoryTheory.Limits.Preserves.Shapes.SingleObj
 import TauCeti.SetTheory.Cardinal.Finite
 
@@ -23,9 +24,11 @@ an invariant cycle goes to its class in the homology of `P`
 (`TauCeti.ImplicitAtlas.homologyπ_comp_invariantChainsFunctorHomologyIso_hom_app_comp_π`).
 
 The isomorphism is a composite of what Mathlib and Tau Ceti have: the cohomology of the extension
-to `ℤ` is the homology in the degree `i` (`HomologicalComplex.extendHomologyIso`), and the
-homology functor, which is `k`-linear, commutes with invariants of a finite group whose order is a
-unit of `k` (`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), so that
+to `ℤ` is the homology in the degree `i`, naturally (Tau Ceti's
+`ComplexShape.Embedding.extendFunctorCompHomologyFunctorIso`, whose components are Mathlib's
+`HomologicalComplex.extendHomologyIso`), and the homology functor, which is `k`-linear, commutes
+with invariants of a finite group whose order is a unit of `k`
+(`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), so that
 Mathlib's comparison map `CategoryTheory.Limits.limit.post` from the homology of the invariants to
 the invariants of the homology is a natural isomorphism
 (`CategoryTheory.Limits.preservesLimitNatIso`;
@@ -90,11 +93,8 @@ def invariantChainsFunctorHomologyIso (n : ℤ) {i : ℕ} {q : ℤ}
     -- the cohomology of the extension to `ℤ` is the homology in degree `i`, naturally, and the
     -- homology of the invariants is the invariants of the homology, naturally
     (Functor.isoWhiskerLeft lim
-        (NatIso.ofComponents (fun K ↦ K.extendHomologyIso (ComplexShape.embeddingUpIntLE n) hq)
-          fun _ ↦ HomologicalComplex.extendHomologyIso_hom_naturality _ _ hq :
-            (ComplexShape.embeddingUpIntLE n).extendFunctor (ModuleCat.{u} k) ⋙
-                HomologicalComplex.homologyFunctor _ _ q ≅
-              HomologicalComplex.homologyFunctor _ _ i) ≪≫
+        ((ComplexShape.embeddingUpIntLE n).extendFunctorCompHomologyFunctorIso
+          (ModuleCat.{u} k) hq) ≪≫
       preservesLimitNatIso
         (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i))
 
@@ -116,7 +116,7 @@ theorem invariantChainsFunctorHomologyIso_hom_app (n : ℤ) {i : ℕ} {q : ℤ}
           (ComplexShape.embeddingUpIntLE n) hq).hom ≫
         limit.post (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)
           (HomologicalComplex.homologyFunctor _ _ i)) :=
-  (rfl)
+  congrArg (· ≫ _) (ComplexShape.Embedding.extendFunctorCompHomologyFunctorIso_hom_app _ _ hq _)
 
 /-- Through `invariantChainsFunctorHomologyIso`, the projection of the invariants of the homology
 to the homology of the pair is the map induced on homology by the inclusion of the invariant
@@ -210,9 +210,9 @@ theorem supportPairInvariantHomology_obj (i : ℕ) (K : (Compacts (TopCat.of X))
 omit [∀ α, Finite (Γ α)] in
 variable (k) in
 /-- The restrictions of the invariant local homology along the supports are induced by the
-identity of `Y`: followed by the projection to the homology of the smaller pair, the restriction
-along `K ⊆ K'` is the projection to the homology of `(Y, Y ∖ Z_K')` followed by the map that the
-map of pairs `(Y, Y ∖ Z_K') → (Y, Y ∖ Z_K)` induces on homology. -/
+identity of `Y`: followed by the projection to the homology of `(Y, Y ∖ Z_K')`, the restriction
+along `K' ⊆ K` is the projection to the homology of `(Y, Y ∖ Z_K)` followed by the map that the
+map of pairs `(Y, Y ∖ Z_K) → (Y, Y ∖ Z_K')` induces on homology. -/
 @[reassoc]
 theorem supportPairInvariantHomology_map_π (i : ℕ) {K K' : (Compacts (TopCat.of X))ᵒᵖ}
     (h : K ⟶ K') :
