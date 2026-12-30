@@ -56,6 +56,10 @@ the argument after the choice of the homotopy holds for any two local homeomorph
   `L`.
 * `ContinuousMap.exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyChartIso`:
   the local constancy of the local homology isomorphisms of a family.
+* the variant at the point `x` itself, in the namespace `ContinuousMap`,
+  `exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyChartIso_of_mem_nhds`,
+  in which the closed ball of the comparison has its image inside any given neighbourhood of
+  `Φ (t₀, x)`, by `TauCeti.localHomologyChartIso_eq_of_subset`.
 
 ## References
 
@@ -292,5 +296,64 @@ theorem exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyC
     (isCompact_closedBall a ρ) hρχ hC'U
     (χ.mem_chartBall.1 hx'.2).1 hx'a ((convex_closedBall a ρ).starConvex hx'a) φ
     (isCompact_closedBall c r) hrφ _ _ _ _ _ _ H hHS k
+
+/-- **The local homology isomorphisms of a family, compared inside a given neighbourhood.** Let
+`Φ : C(P × M, N)` be a continuous family of local homeomorphisms `Φ.curry t` between Hausdorff
+spaces charted on a finite-dimensional real normed space `E`, let `U` be a neighbourhood of
+`Φ (t₀, x)` and `φ` the chart of `N` at `Φ (t₀, x)`. There is a closed ball
+`L = closedBall (φ (Φ (t₀, x))) r` in the target of `φ` with `φ.symm '' L ⊆ U` such that, for `t`
+near `t₀`, the points `Φ (t, x)` and `Φ (t₀, x)` lie in the source of `φ` with chart values in
+`L`, and in every degree `k` the local homology isomorphism of `Φ.curry t` at `x`, followed by the
+comparison `TauCeti.localHomologyChartIso` through `L` from `Φ (t, x)` to `Φ (t₀, x)`, is the
+local homology isomorphism of `Φ.curry t₀` at `x`. -/
+theorem exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyChartIso_of_mem_nhds
+    (Φ : C(P × M, N)) (hΦ : ∀ t, IsLocalHomeomorph (Φ.curry t)) (x : M) (t₀ : P) {U : Set N}
+    (hU : U ∈ 𝓝 (Φ (t₀, x))) :
+    ∃ r > 0, ∃ hr : closedBall (chartAt E (Φ (t₀, x)) (Φ (t₀, x))) r ⊆
+        (chartAt E (Φ (t₀, x))).target,
+      (chartAt E (Φ (t₀, x))).symm '' closedBall (chartAt E (Φ (t₀, x)) (Φ (t₀, x))) r ⊆ U ∧
+      ∀ᶠ t in 𝓝 t₀,
+        ∃ (h : Φ.curry t x ∈ (chartAt E (Φ (t₀, x))).source)
+          (hL : chartAt E (Φ (t₀, x)) (Φ.curry t x) ∈
+            closedBall (chartAt E (Φ (t₀, x)) (Φ (t₀, x))) r)
+          (h₀ : Φ.curry t₀ x ∈ (chartAt E (Φ (t₀, x))).source)
+          (hL₀ : chartAt E (Φ (t₀, x)) (Φ.curry t₀ x) ∈
+            closedBall (chartAt E (Φ (t₀, x)) (Φ (t₀, x))) r),
+          ∀ k, (localHomologyIsoOfIsLocalHomeomorph R (hΦ t) x k).hom ≫
+              (localHomologyChartIso R (chartAt E (Φ (t₀, x))) (isCompact_closedBall _ r) hr
+                h hL ((convex_closedBall _ r).starConvex hL) h₀ hL₀
+                ((convex_closedBall _ r).starConvex hL₀) k).hom =
+            (localHomologyIsoOfIsLocalHomeomorph R (hΦ t₀) x k).hom := by
+  obtain ⟨r, hr, hrφ, W, hW, V, hV, hkey⟩ :=
+    Φ.exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyChartIso (E := E) R hΦ
+      x t₀
+  set φ := chartAt E (Φ (t₀, x))
+  set c := φ (Φ (t₀, x))
+  have hc : Φ (t₀, x) ∈ φ.source := mem_chart_source E _
+  -- a smaller closed ball around `c` whose image lies in `U`
+  have hUc : φ.symm ⁻¹' U ∈ 𝓝 c := by
+    refine (φ.continuousAt_symm (φ.map_source hc)).preimage_mem_nhds ?_
+    rwa [φ.left_inv hc]
+  obtain ⟨ε, hε, hεU⟩ := Metric.mem_nhds_iff.1 hUc
+  set r' := min r (ε / 2)
+  have hr' : 0 < r' := lt_min hr (half_pos hε)
+  have hr'r : closedBall c r' ⊆ closedBall c r := closedBall_subset_closedBall (min_le_left _ _)
+  refine ⟨r', hr', hr'r.trans hrφ, ?_, ?_⟩
+  · rintro _ ⟨y, hy, rfl⟩
+    exact hεU (closedBall_subset_ball ((min_le_right _ _).trans_lt (by linarith)) hy)
+  -- for `t` near `t₀`, the chart value of `Φ (t, x)` lies in that ball
+  have hnear : ∀ᶠ t in 𝓝 t₀, φ (Φ (t, x)) ∈ ball c r' :=
+    ((φ.continuousAt hc).comp (f := fun t ↦ Φ (t, x))
+      (Φ.continuous.comp (continuous_id.prodMk continuous_const)).continuousAt).preimage_mem_nhds
+      (isOpen_ball.mem_nhds (mem_ball_self hr'))
+  filter_upwards [hV, hnear] with t ht htb
+  obtain ⟨h1, hL1, h0, hL0, heq⟩ := hkey x (mem_of_mem_nhds hW) t ht
+  have hL1' : φ (Φ.curry t x) ∈ closedBall c r' := ball_subset_closedBall htb
+  have hL0' : φ (Φ.curry t₀ x) ∈ closedBall c r' := mem_closedBall_self hr'.le
+  refine ⟨h1, hL1', h0, hL0', fun k ↦ ?_⟩
+  -- the chart comparison through the smaller ball is that through `closedBall c r`
+  rw [localHomologyChartIso_eq_of_subset R φ _ hrφ h1 hL1 _ h0 hL0 _ (isCompact_closedBall c r')
+    hr'r hL1' _ hL0' _]
+  exact heq k
 
 end ContinuousMap
