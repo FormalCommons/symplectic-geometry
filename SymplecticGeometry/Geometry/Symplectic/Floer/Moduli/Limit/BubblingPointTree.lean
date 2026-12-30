@@ -164,15 +164,8 @@ theorem IsLevelOrNeckPoint.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMon
       isLevelOrNeckPoint_inl_iff.2 ⟨l, rfl⟩⟩
   · rcases isLevelOrNeckPoint_inr_iff.1 h with rfl | ⟨l, rfl⟩
     · exact ⟨T.s' n, T.compStrictMono_s' hχ hP n, isLevelOrNeckPoint_inr_iff.2 (.inl rfl)⟩
-    · refine ⟨fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν), ?_,
+    · exact ⟨fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν), by simp,
         isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l, rfl⟩)⟩
-      have hlc (c : (T.compStrictMono hχ hP).ι) (ν : ℕ) (z : ℝ × ℝ) :
-          (T.compStrictMono hχ hP).levelCoord c ν z = T.levelCoord c (χ ν) z :=
-        levelCoord_compStrictMono T hχ hP c ν z
-      -- The parents of `T` read along `χ` are those of `T` by definition
-      -- (`BubbleTreeLevels.compStrictMono_toBubbleLevelTree`), which `simp` cannot rewrite, as
-      -- the type of the levels depends on the tree.
-      simp only [hlc]; rfl
 
 /-- **Read along a subsequence.** A point `w` of the moving points `y l` at a level or in a neck
 of `T` gives, read along a strictly increasing `χ`, a point of the moving points `y l ∘ χ` at that

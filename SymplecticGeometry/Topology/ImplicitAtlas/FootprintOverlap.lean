@@ -82,7 +82,8 @@ Tau Ceti's `TauCeti.ImplicitAtlas.Core.baseHomeomorph_footprintMap_mem_footprint
   `Γ_J`-invariant (`regZeroSetOverlapFootprint_restrictAction`). It is open
   (`isOpenMap_regZeroSetOverlapFootprint`) and onto (`surjective_regZeroSetOverlapFootprint`),
   and its fibres are `Γ_J`-orbits (`exists_restrictAction_eq_of_regZeroSetOverlapFootprint_eq`),
-  so it is a closed map (`isClosedMap_regZeroSetOverlapFootprint`).
+  so it is a closed map (`isClosedMap_regZeroSetOverlapFootprint`) and, being continuous, a
+  proper map (`isProperMap_regZeroSetOverlapFootprint`).
 
 ## References
 
@@ -655,6 +656,15 @@ theorem isClosedMap_regZeroSetOverlapFootprint {I J : Finset A} (h : I ⊆ J) :
     IsClosedMap (𝒜.regZeroSetOverlapFootprint h) :=
   (𝒜.isOpenMap_regZeroSetOverlapFootprint h).isClosedMap_of_fiber_eq_orbit _
     (𝒜.surjective_regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+    (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapFootprint_eq h)
+
+/-- **The footprint map `L → V_I ⊓ V_J` is proper**, for `I ⊆ J`: it is continuous, open and
+onto, and its fibres are orbits of the finite group `Γ_J`. -/
+theorem isProperMap_regZeroSetOverlapFootprint {I J : Finset A} (h : I ⊆ J) :
+    IsProperMap (𝒜.regZeroSetOverlapFootprint h) :=
+  (𝒜.isOpenMap_regZeroSetOverlapFootprint h).isProperMap_of_fiber_eq_orbit _
+    (𝒜.regZeroSetOverlapFootprint h).hom.continuous (𝒜.surjective_regZeroSetOverlapFootprint h)
+    (𝒜.regZeroSetOverlapFootprint_restrictAction h)
     (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapFootprint_eq h)
 
 end TauCeti.ImplicitAtlasWithBoundary

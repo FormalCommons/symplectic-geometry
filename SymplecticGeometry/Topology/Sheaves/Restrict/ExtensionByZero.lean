@@ -18,8 +18,8 @@ an open subset (`TopCat.Sheaf.extendByZeroRestrictFunctor`). The restriction to 
 `V ∩ U` of `U` on `V`: this file builds the isomorphism
 (`TopologicalSpace.Opens.sheafRestrictExtendByZeroRestrictIso`).
 
-The restriction to `V` is the sheaf pullback along the inclusion `V.ofHomVal` (Tau Ceti's
-`CategoryTheory.Adjunction.sheafPullbackIso`, for `IsOpenMap.adjunction`), so the isomorphism is
+The restriction to `V` is the sheaf pullback along the inclusion `V.ofHomVal` (Mathlib's
+`IsOpenEmbedding.sheafPullbackIso` for the inclusion), so the isomorphism is
 `TopCat.Sheaf.pullbackExtendByZeroRestrictIso` for that inclusion, read through this
 identification. The counits determine it
 (`TopologicalSpace.Opens.sheafRestrictExtendByZeroRestrictIso_inv_comp_sheafRestrict_map_counit`
