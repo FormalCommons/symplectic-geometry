@@ -14,6 +14,7 @@ public import TauCeti.Topology.Category.TopCat.Opens
 public import TauCeti.Topology.Sheaves.Over
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
+public import SymplecticGeometry.Topology.Sheaves.Restrict.PushforwardOfLE
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.CategoryTheory.Adjunction.Unique
@@ -456,20 +457,14 @@ variable {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens Y) (A : Type v) [Category.{
 /-- For a continuous map `f : X ⟶ Y` and an open `U ⊆ Y`, pushing a sheaf forward along `f` and
 restricting it to `U` is the same as restricting it to `f⁻¹(U)` and pushing it forward along the
 restriction `f⁻¹(U) → U` of `f`, naturally in the sheaf: both give the sections over the preimage
-in `X` of an open of `U`. -/
+in `X` of an open of `U`. This is the case `U' = f⁻¹(U)` of `pushforwardCompSheafRestrictIsoOfLE`.
+-/
 noncomputable def pushforwardCompSheafRestrictIsoRestrictPreimage :
     TopCat.Sheaf.pushforward A f ⋙ U.sheafRestrict ≅
       ((Opens.map f).obj U).sheafRestrict ⋙
         TopCat.Sheaf.pushforward A (U.ofHomRestrictPreimage f) :=
-  -- both composites of functors on opens send `V ⊆ U` to `f⁻¹(V)`
-  Functor.sheafPushforwardContinuousComp' (F := U.isOpenEmbedding_ofHomVal.functor)
-    (G := Opens.map f)
-    (NatIso.ofComponents (fun V ↦ eqToIso (by
-      ext1
-      simp only [Functor.comp_obj, IsOpenMap.coe_functor_obj, Opens.map_coe]
-      exact (Set.image_val_preimage_restrictPreimage (f := f) (t := (U : Set Y))
-        (u := (V : Set U))).symm)) (by intros; rfl)) A _ _ _ ≪≫
-    (Functor.sheafPushforwardContinuousComp _ _ A _ _ _).symm
+  pushforwardCompSheafRestrictIsoOfLE f U le_rfl (U.ofHomRestrictPreimage f)
+    (coe_ofHomRestrictPreimage_apply f U) A
 
 /-- For an open `V` of `U`, the image in `X` of the preimage of `V` under the restriction
 `f⁻¹(U) → U` of `f` is the preimage under `f` of the image of `V` in `Y`. -/
@@ -477,16 +472,28 @@ theorem functor_obj_map_restrictPreimage_obj (V : Opens U) :
     ((Opens.map f).obj U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
         ((Opens.map (U.ofHomRestrictPreimage f)).obj V) =
       (Opens.map f).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V) :=
-  Opens.ext (Set.image_val_preimage_restrictPreimage _)
+  functor_obj_map_obj_eq_map_obj_functor_obj f U le_rfl _ (coe_ofHomRestrictPreimage_apply f U) V
+
+/-- On an open `V` of `U`, the isomorphism `pushforwardCompSheafRestrictIsoRestrictPreimage` at a
+sheaf `G` on `X` is the restriction map of `G` along the equality
+`functor_obj_map_restrictPreimage_obj` of the two descriptions of the preimage of `V` in `X`. The
+form with `homOfLE` is `pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app`. -/
+-- Not `@[simp]`: the right side has the type of the left only by unfolding `Opens.sheafRestrict`
+-- and `Sheaf.pushforward`.
+lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app' (G : X.Sheaf A)
+    (V : Opens U) :
+    ((pushforwardCompSheafRestrictIsoRestrictPreimage f U A).hom.app G).hom.app (op V) =
+      G.obj.map (eqToHom (functor_obj_map_restrictPreimage_obj f U V)).op :=
+  pushforwardCompSheafRestrictIsoOfLE_hom_app_hom_app f U le_rfl _
+    (coe_ofHomRestrictPreimage_apply f U) A G V
 
 /-- On an open `V` of `U`, the isomorphism `pushforwardCompSheafRestrictIsoRestrictPreimage` at a
 sheaf `G` on `X` is the restriction map of `G` along the inclusion of the two descriptions of the
 preimage of `V` in `X`, as a `homOfLE`. The form with `eqToHom` of
 `functor_obj_map_restrictPreimage_obj` is
 `pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app'`. -/
--- Not `@[simp]`: the right side has the type of the left only by unfolding `Opens.sheafRestrict`
--- and `Sheaf.pushforward`. `simp` rewrites with this lemma but then cannot close the goal it
--- leaves.
+-- Not `@[simp]`, for the reason given at the `eqToHom` form above. `simp` rewrites with this
+-- lemma but then cannot close the goal it leaves.
 lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.Sheaf A)
     (V : Opens U) :
     ((pushforwardCompSheafRestrictIsoRestrictPreimage f U A).hom.app G).hom.app (op V) =
@@ -496,24 +503,7 @@ lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.She
           (((Opens.map f).obj U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
             ((Opens.map (U.ofHomRestrictPreimage f)).obj V)) ⟶
           (Opens.map f).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)).op := by
-  rw [pushforwardCompSheafRestrictIsoRestrictPreimage]
-  -- `erw`: the instances of continuity in the statement are those of `Opens.sheafRestrict`, which
-  -- agree with those of the definition only up to unfolding
-  erw [Iso.trans_hom, NatTrans.comp_app, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    Category.comp_id, Functor.sheafPushforwardContinuousComp_hom_app_hom_app, Category.id_comp,
-    Functor.sheafPushforwardContinuousIso_hom, Functor.sheafPushforwardContinuousNatTrans_app_hom]
-  -- `homOfLE` and `eqToHom` of the same inclusion of opens agree by definition
-  rfl
-
-/-- On an open `V` of `U`, the isomorphism `pushforwardCompSheafRestrictIsoRestrictPreimage` at a
-sheaf `G` on `X` is the restriction map of `G` along the equality
-`functor_obj_map_restrictPreimage_obj` of the two descriptions of the preimage of `V` in `X`. -/
--- Not `@[simp]`, for the reason given at the `homOfLE` form above.
-lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app' (G : X.Sheaf A)
-    (V : Opens U) :
-    ((pushforwardCompSheafRestrictIsoRestrictPreimage f U A).hom.app G).hom.app (op V) =
-      G.obj.map (eqToHom (functor_obj_map_restrictPreimage_obj f U V)).op := by
-  rw [pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app]
+  rw [pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app']
   congr 2
 
 /-- The preimage of an open `V` of `U` under the restriction `f⁻¹(U) → U` of `f` lies in the
