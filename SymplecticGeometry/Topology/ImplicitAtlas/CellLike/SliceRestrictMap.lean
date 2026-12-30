@@ -326,15 +326,17 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   let := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
   -- read the common target `ψ^* o_(Y_I^s)` as the orientation sheaf of the slice `D`, and pass to
   -- its manifold interior `D°`, the part of `D` off `∂Y_J^s`
-  rw [← cancel_mono ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
-      (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k)) ≫
+  rw [← Iso.cancel_iso_hom_right _ _ ((Sheaf.pullback (ModuleCat.{u} k)
+      (ofHom (𝒜.regLocusSliceInterFootprint h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).mapIso
+      (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k)) ≪≫
     (orientationSheafPullbackIsoOfIsLocalHomeomorph k
       (modelWithCornersHalfSpaceOrSelf (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
       (modelWithCornersHalfSpaceOrSelf (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
       (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))
       (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
-        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))).hom)]
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))),
+    Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
   refine orientationSheaf_hom_ext_of_pullback_map k _ _ (ofHom (ContinuousMap.subtypeVal
     ((modelWithCornersHalfSpaceOrSelf.{u}
       (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
@@ -694,11 +696,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
     (modelWithCornersHalfSpaceOrSelf.{u}
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-    𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
-      (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
-    𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
-      (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
-    _ (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t))
+    _ _ _ (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t))
     (hψ.restrictModelWithCornersInterior
       (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
       (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
