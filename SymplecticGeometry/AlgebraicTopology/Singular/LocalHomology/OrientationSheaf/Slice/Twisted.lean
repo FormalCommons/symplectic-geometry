@@ -813,7 +813,6 @@ theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
         (orientationLineCrossSheafIso k F (I'.interior C) E').hom.hom)
   refine (whisker_eq _ (whisker_eq _ ((whisker_eq _ (whisker_eq _
     (Iso.hom_inv_id_assoc _ _).symm)).trans hA))).trans ?_
-  refine (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _))).trans ?_
   refine (whisker_eq _
     (TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
