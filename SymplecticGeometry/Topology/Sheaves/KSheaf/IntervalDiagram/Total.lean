@@ -9,16 +9,17 @@ public import Mathlib.Topology.Sheaves.KPresheaf
 public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.ExtendTotal
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
+public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 
 /-!
-# The truncation degree and the pushforward of the flag total of an interval diagram
+# The truncation degree, the pushforward and the pullback of the flag total of an interval diagram
 
 Let `D` be an interval diagram, on a finite partially ordered set `S`, of K-presheaves of cochain
 complexes on `X` (Pardon, Appendix A.7). Tau Ceti's flag total
 `TopCat.KPresheaf.intervalDiagramTotal D N` is formed in the chain degrees `N - •`, for a degree
 `N` that the construction takes as given. This file shows that the choice of `N` does not matter
 once it bounds the values of `D`, and that the flag total commutes with the pushforward along a
-proper map.
+proper map and with the pullback along a continuous map.
 
 * **The truncation degree.** When every value of `D` is strictly supported in degrees `≤ N` and
   in degrees `≤ N'`, the flag totals formed at `N` and at `N'` are isomorphic:
@@ -38,6 +39,14 @@ proper map.
   (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`).
   The map out of the flag total of the pushed-forward diagram induced by a compatible family of
   maps on `K` is that of `D` on `f⁻¹(K)` (`intervalDiagramTotalDesc_pushforward`).
+* **The pullback.** For a continuous map `f : Y ⟶ X`, the flag total of the diagram pulled back
+  along `f` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the pullback of the flag total:
+  `TopCat.KPresheaf.intervalDiagramTotalPullbackIso`, whose components are identities. It is
+  natural in the diagram
+  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPullbackIso_hom`) and commutes
+  with the inclusions of the vertices
+  (`intervalDiagramTotalVertexι_comp_intervalDiagramTotalPullbackIso_hom`), with the proofs given
+  for the pushforward.
 
 ## References
 
@@ -266,5 +275,85 @@ theorem intervalDiagramTotalDesc_pushforward (K : (Compacts Y)ᵒᵖ) {T : Cocha
   rw [intervalDiagramTotalDesc_def, intervalDiagramTotalDesc_def]
 
 end Pushforward
+
+/-! ### The pullback -/
+
+section Pullback
+
+variable {Y : TopCat.{w}} (f : Y ⟶ X) (D : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X))
+  (N : ℤ)
+
+/-- **The flag total commutes with the pullback** along a continuous map `f : Y ⟶ X`: the flag
+total of the diagram `D` pulled back along `f` (`TopCat.KPresheaf.pullback`) is the pullback of
+the flag total of `D`. Both have the value of the flag total of `D` on `f(K)` on a compact set `K`
+of `Y`, and the components are identities. -/
+def intervalDiagramTotalPullbackIso :
+    intervalDiagramTotal (D ⋙ pullback f) N ≅ (pullback f).obj (intervalDiagramTotal D N) :=
+  Iso.refl _
+
+-- Not `@[simp]`, for the reason given at `intervalDiagramTotalPushforwardIso_hom_app`.
+-- Stated in the type of the right side, as `intervalDiagramTotalTruncIso_hom_app` is.
+theorem intervalDiagramTotalPullbackIso_hom_app (K : (Compacts Y)ᵒᵖ) :
+    Eq (α := (intervalDiagramTotal (D ⋙ pullback f) N).obj K ⟶
+        (intervalDiagramTotal (D ⋙ pullback f) N).obj K)
+      ((intervalDiagramTotalPullbackIso f D N).hom.app K) (𝟙 _) :=
+  (rfl)
+
+-- Not `@[simp]`, for the reason given at `intervalDiagramTotalPushforwardIso_hom_app`.
+-- Stated in the type of the right side, as `intervalDiagramTotalTruncIso_hom_app` is.
+theorem intervalDiagramTotalPullbackIso_inv_app (K : (Compacts Y)ᵒᵖ) :
+    Eq (α := ((pullback f).obj (intervalDiagramTotal D N)).obj K ⟶
+        ((pullback f).obj (intervalDiagramTotal D N)).obj K)
+      ((intervalDiagramTotalPullbackIso f D N).inv.app K) (𝟙 _) :=
+  (rfl)
+
+/-- The identification of the flag total of the pulled-back diagram with the pullback of the flag
+total commutes with the inclusions of a vertex `m`. -/
+@[reassoc (attr := simp)]
+theorem intervalDiagramTotalVertexι_comp_intervalDiagramTotalPullbackIso_hom (m : S) :
+    intervalDiagramTotalVertexι (D ⋙ pullback f) N m ≫
+        (intervalDiagramTotalPullbackIso f D N).hom =
+      (pullback f).map (intervalDiagramTotalVertexι D N m) := by
+  ext K : 2
+  rw [NatTrans.comp_app, intervalDiagramTotalPullbackIso_hom_app]
+  -- The identity is typed across the two readings of the value at `K`, which agree by definition,
+  -- so `rw` cannot remove it; the two vertex inclusions at `K` are then the same map.
+  refine (Category.comp_id
+    ((intervalDiagramTotalVertexι (D ⋙ pullback f) N m).app K)).trans ?_
+  rw [pullback_map_app, intervalDiagramTotalVertexι_app, intervalDiagramTotalVertexι_app]
+  -- Both sides are the vertex inclusion of `D` at `f(K)`, written for `D ⋙ pullback f`.
+  rfl
+
+/-- The identification of the flag total of the pulled-back diagram with the pullback of the flag
+total is natural in the diagram: for a map `φ : D ⟶ D'` of interval diagrams on `X`, it carries
+the map of flag totals of `φ` pulled back along `f` to the pullback of the map of flag totals of
+`φ`. -/
+@[reassoc]
+theorem intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPullbackIso_hom
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D ⟶ D') :
+    intervalDiagramTotalMap N (Functor.whiskerRight φ (pullback f)) ≫
+        (intervalDiagramTotalPullbackIso f D' N).hom =
+      (intervalDiagramTotalPullbackIso f D N).hom ≫
+        (pullback f).map (intervalDiagramTotalMap N φ) := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, intervalDiagramTotalPullbackIso_hom_app,
+    intervalDiagramTotalPullbackIso_hom_app]
+  -- The identities are typed across the two readings of the values at `K`, which agree by
+  -- definition, so `rw` cannot remove them.
+  refine (Category.comp_id _).trans (Eq.trans ?_ (Category.id_comp _).symm)
+  rw [pullback_map_app, intervalDiagramTotalMap_app, intervalDiagramTotalMap_app]
+  -- At `K`, the map in chain degrees of the pulled-back `φ` is that of `φ` at `f(K)`: their
+  -- components agree by `intervalDiagramRestrictionMap_app_app`.
+  have h : (intervalDiagramRestrictionMap N (Functor.whiskerRight φ (pullback f))).app K =
+      (intervalDiagramRestrictionMap N φ).app (op (Compacts.map f f.hom.continuous K.unop)) :=
+    NatTrans.ext (funext fun x ↦ (intervalDiagramRestrictionMap_app_app _ _ _ _).trans
+      (intervalDiagramRestrictionMap_app_app N φ
+        (op (Compacts.map f f.hom.continuous K.unop)) x).symm)
+  rw [h]
+  -- The two sides are now the same map, typed through the totals of `D ⋙ pullback f` at `K` and
+  -- of `D` at `f(K)`, which agree by definition.
+  rfl
+
+end Pullback
 
 end TopCat.KPresheaf
