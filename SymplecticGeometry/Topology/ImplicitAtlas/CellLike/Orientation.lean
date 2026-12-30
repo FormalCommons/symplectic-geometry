@@ -121,11 +121,11 @@ The sign `(-1)^(m_I)` in `normalIso_coboundary` is the one that the
 library's boundary maps of the regular loci carry on the chart at `I`
 (`chartOrientationSheafBoundaryMap`). The slice comparisons commute with the boundary maps of the
 regular loci only up to `(-1)^(dim E_(J∖I))`
-(`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`); the closed
-strata are manifolds with boundary read in the same local models, with the normal coordinate
-`s_(J∖I)` written first, so the same local computation gives that sign for their slice
-comparisons. Without the sign in `normalIso_coboundary`, the two compatibilities, applied
-around the square of `s < t` and `I ⊆ J`, would ask that sign to be `1` where the slices
+(`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`), and the
+slice comparisons of the closed strata commute with their boundary maps `regStratumBoundaryMap`
+up to the same sign (`regStratumSliceFootprintOrientationSheafMap_eq_zsmul`,
+`CellLike/SliceBoundaryMap.lean`). Without the sign in `normalIso_coboundary`, the two
+compatibilities, applied around the square of `s < t` and `I ⊆ J`, would ask that sign to be `1` where the slices
 meet the interiors of the strata, so they could not both hold there when `dim E_(J∖I)` is odd.
 `ERRATA.md` says how a datum of Pardon's definition, with its parities and Koszul signs, gives
 one of the library.

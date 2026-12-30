@@ -62,6 +62,9 @@ sides into `ι'^*` of the two sides of the sign on `D'`
 (`pullback_map_regStratumSliceNormalOrientationIso_hom_comp_eq_zsmul`), between the same
 identifications of inverse images, and followed by the same restriction map at `I`.
 
+The two cases give the square for all such `s` and `t`
+(`regStratumSliceFootprintOrientationSheafMap_eq_zsmul`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -395,6 +398,30 @@ theorem regStratumSliceFootprintOrientationSheafMap_eq_zsmul_of_ne_zero {I J : F
     regStratumSliceBoundaryOrientationSheafMap_eq_comp,
     pullback_map_regStratumSliceNormalOrientationIso_hom_comp_eq_zsmul σ k h t hf]
   simp only [Functor.map_zsmul, Preadditive.comp_zsmul, Preadditive.zsmul_comp]
+
+/-- **The slice comparisons of the closed strata and the boundary maps.** Let `I ⊆ J`, `s < t`
+with `dim t = dim s + 1`, and `r = dim E_(J∖I)`. The morphism
+`regStratumSliceFootprintOrientationSheafMap`, made of the slice comparison
+`regStratumSliceNormalOrientationIso` of `Y_J^t ↓∩ C_IJ` and the boundary map
+`regStratumBoundaryMap` of `I`, is `(-1) ^ r` times `regStratumSliceBoundaryOrientationSheafMap`,
+made of the boundary map of `J` and the slice comparison of `Y_J^s ↓∩ C_IJ`. This is the analogue
+for the closed strata of
+`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`. Pardon
+(Definition 6.1.6, condition 3) works with graded orientation lines, in which the boundary maps
+are odd, and does not write this sign.
+
+The proof is by cases on whether `halfSpaceFunctionalOrZero (dim t + m_I).toNat` vanishes
+(`regStratumSliceFootprintOrientationSheafMap_eq_zsmul_of_eq_zero` and
+`regStratumSliceFootprintOrientationSheafMap_eq_zsmul_of_ne_zero`). -/
+theorem regStratumSliceFootprintOrientationSheafMap_eq_zsmul {I J : Finset A} (h : I ⊆ J)
+    {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
+    σ.regStratumSliceFootprintOrientationSheafMap k h hst hdim =
+      (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
+        σ.regStratumSliceBoundaryOrientationSheafMap k h hst hdim := by
+  by_cases hf : halfSpaceFunctionalOrZero.{u}
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat = 0
+  · exact σ.regStratumSliceFootprintOrientationSheafMap_eq_zsmul_of_eq_zero k h hst hdim hf
+  · exact σ.regStratumSliceFootprintOrientationSheafMap_eq_zsmul_of_ne_zero k h hst hdim hf
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
