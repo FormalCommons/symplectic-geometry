@@ -72,7 +72,14 @@ degree $-j$ its target, the chains shifted by one, is $C_j(Y, Y')$.
 * `SymplecticGeometry.circleChains R`: the cone of $\pi_*$ with coefficients in `R`;
   `circleChains.inl`, `circleChains.inr` and `circleChains.triangleMor₃` are the cochain of degree
   `-1` from the chains of the total pair into it, the inclusion of the chains of the orbit pair
-  into it and the third map of its triangle, typed by `circleChains R`.
+  into it and the third map of its triangle, typed by `circleChains R`; `circleChains.fst` and
+  `circleChains.snd` are its projections to the chains of the total and of the orbit pair. The
+  lemmas `circleChains.inl_v_fst_v`, `circleChains.inl_v_d`, `circleChains.d_snd_v`,
+  `circleChains.id_X`, `circleChains.ext_to` and their neighbours restate those of
+  `CochainComplex.mappingCone` with these maps, and `circleChains.inl_v_naturality`,
+  `circleChains.fst_v_naturality` and `circleChains.snd_v_naturality` restate Tau Ceti's
+  `CochainComplex.mappingCone.inl_v_map_f`, `map_f_fst_v` and `map_f_snd_v` for Mathlib's
+  `CochainComplex.mappingCone.map`.
 * `SymplecticGeometry.circleChains.diagonalAction`: the cone with coefficients carrying a
   commuting action of a monoid.
 * `SymplecticGeometry.circleChains.transfer`: the transfer $\pi^!$ from `circleChains R` to the
@@ -308,6 +315,39 @@ lemma chainsFunctorπ_naturality (N : ℤ) {Q Q' : TopPair.{u}} (f : Q ⟶ Q') :
     ((congrArg (HomologicalComplex.extendMap · _) h).trans
       (HomologicalComplex.extendMap_comp _ _ _))
 
+variable {R} in
+/-- The differential of the relative chains of a pair `Q` on the image under `chainsFunctorπ` of
+a singular `i`-chain `x` of the ambient space, read in cochain degree `i'`, is the image of the
+differential of `x`, read in cochain degree `j'`. -/
+lemma d_chainsFunctorπ_f_extendXIso_inv (N : ℤ) (Q : TopPair.{u}) {i j : ℕ} {i' j' : ℤ}
+    (hi : (ComplexShape.embeddingUpIntLE N).f i = i')
+    (hj : (ComplexShape.embeddingUpIntLE N).f j = j')
+    (x : ((TauCeti.singularChains R).obj Q.fst).X i) :
+    ((chainsFunctor (ModuleCat.{u} R) N).obj (ModuleCat.of R R, Q)).d i' j'
+        ((chainsFunctorπ R N Q).f i'
+          ((((TauCeti.singularChains R).obj Q.fst).extendXIso _ hi).inv x)) =
+      (chainsFunctorπ R N Q).f j' ((((TauCeti.singularChains R).obj Q.fst).extendXIso _ hj).inv
+        (((TauCeti.singularChains R).obj Q.fst).d i j x)) := by
+  rw [← ModuleCat.comp_apply, HomologicalComplex.Hom.comm, ModuleCat.comp_apply,
+    HomologicalComplex.extend_d_eq _ _ hi hj, ModuleCat.comp_apply, ModuleCat.comp_apply,
+    Iso.inv_hom_id_apply]
+
+variable {R} in
+/-- A map of pairs `f : Q ⟶ Q'` sends the image under `chainsFunctorπ` of a singular `i`-chain
+`x` of the ambient space of `Q`, read in cochain degree `i'`, to the image of the pushforward of
+`x` along `f`. -/
+lemma chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv (N : ℤ) {Q Q' : TopPair.{u}}
+    (f : Q ⟶ Q') {i : ℕ} {i' : ℤ} (hi : (ComplexShape.embeddingUpIntLE N).f i = i')
+    (x : ((TauCeti.singularChains R).obj Q.fst).X i) :
+    ((chainsFunctor (ModuleCat.{u} R) N).map (𝟙 (ModuleCat.of R R) ×ₘ f)).f i'
+        ((chainsFunctorπ R N Q).f i'
+          ((((TauCeti.singularChains R).obj Q.fst).extendXIso _ hi).inv x)) =
+      (chainsFunctorπ R N Q').f i' ((((TauCeti.singularChains R).obj Q'.fst).extendXIso _ hi).inv
+        (((TauCeti.singularChains R).map (TopPair.Hom.fst f)).f i x)) := by
+  rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, chainsFunctorπ_naturality,
+    HomologicalComplex.comp_f, ModuleCat.comp_apply, HomologicalComplex.extendMap_f _ _ hi]
+  simp only [ModuleCat.comp_apply, Iso.inv_hom_id_apply]
+
 end Quotient
 
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
@@ -467,6 +507,38 @@ lemma inl_v (p q : ℤ) (hpq : p + -1 = q) :
         ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).v p q hpq :=
   (rfl)
 
+/-- The projection of the cone `(circleChains R).obj P` to the relative singular chains of the
+total pair $(E(Y), E(Y'))$, as a cocycle of degree `1`: the cocycle
+`CochainComplex.mappingCone.fst` of the cone of $\pi_*$, with its source and target written as
+`(circleChains R).obj P` and through `circleChains.chainsFunctor`, so that its components compose
+with maps typed by them. -/
+noncomputable def fst :
+    CochainComplex.HomComplex.Cocycle ((circleChains R).obj P)
+      ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, forget.obj (total.obj P))) 1 :=
+  CochainComplex.mappingCone.fst ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))
+
+lemma fst_def :
+    fst R P =
+      CochainComplex.mappingCone.fst
+        ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) :=
+  (rfl)
+
+/-- The projection of the cone `(circleChains R).obj P` to the relative singular chains of the
+orbit pair $(B(Y), B(Y'))$, as a cochain of degree `0`: the cochain
+`CochainComplex.mappingCone.snd` of the cone of $\pi_*$, with its source and target written as
+`(circleChains R).obj P` and through `circleChains.chainsFunctor`, so that its components compose
+with maps typed by them. -/
+noncomputable def snd :
+    CochainComplex.HomComplex.Cochain ((circleChains R).obj P)
+      ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)) 0 :=
+  CochainComplex.mappingCone.snd ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))
+
+lemma snd_def :
+    snd R P =
+      CochainComplex.mappingCone.snd
+        ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) :=
+  (rfl)
+
 /-- The third map of the mapping cone triangle of $\pi_*$, from the cone `(circleChains R).obj P`
 to the relative singular chains of $(E(Y), E(Y'))$ shifted by one: the map
 `circleChains.bifunctorTriangleMor₃` with coefficients in `R`, with its source written as
@@ -504,6 +576,158 @@ lemma triangleMor₃_naturality {P' : CirclePair.{u}} (f : P ⟶ P') :
         (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map f)))⟦(1 : ℤ)⟧' :=
   (NatTrans.mappingConeInrShortComplex (borelChainMap (ModuleCat.{u} R))).g.naturality
     (𝟙 (ModuleCat.of R R) ×ₘ f)
+
+variable {R P} in
+/-- **Naturality of `circleChains.inl`**: for an equivariant map of pairs `f : P ⟶ P'`, the
+components of the cochain from the chains of the total pair into the cone commute with the maps
+that `f` induces on the chains of the total pairs and on the cones. -/
+@[reassoc (attr := simp)]
+lemma inl_v_naturality {P' : CirclePair.{u}} (f : P ⟶ P') (p q : ℤ) (hpq : p + -1 = q) :
+    (inl R P).v p q hpq ≫ ((circleChains R).map f).f q =
+      ((chainsFunctor (ModuleCat.{u} R) 1).map
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map f))).f p ≫ (inl R P').v p q hpq :=
+  CochainComplex.mappingCone.inl_v_map_f _ _ _ _
+    ((borelChainMap (ModuleCat.{u} R)).naturality (𝟙 (ModuleCat.of R R) ×ₘ f)).symm p q hpq
+
+variable {R P} in
+/-- **Naturality of `circleChains.fst`**: for an equivariant map of pairs `f : P ⟶ P'`, the
+components of the projection of the cone to the chains of the total pair commute with the maps
+that `f` induces on the cones and on the chains of the total pairs. -/
+@[reassoc (attr := simp)]
+lemma fst_v_naturality {P' : CirclePair.{u}} (f : P ⟶ P') (p q : ℤ) (hpq : p + 1 = q) :
+    ((circleChains R).map f).f p ≫ (fst R P').val.v p q hpq =
+      (fst R P).val.v p q hpq ≫ ((chainsFunctor (ModuleCat.{u} R) 1).map
+        (𝟙 (ModuleCat.of R R) ×ₘ forget.map (total.map f))).f q :=
+  CochainComplex.mappingCone.map_f_fst_v _ _ _ _
+    ((borelChainMap (ModuleCat.{u} R)).naturality (𝟙 (ModuleCat.of R R) ×ₘ f)).symm p q hpq
+
+variable {R P} in
+/-- **Naturality of `circleChains.snd`**: for an equivariant map of pairs `f : P ⟶ P'`, the
+components of the projection of the cone to the chains of the orbit pair commute with the maps
+that `f` induces on the cones and on the chains of the orbit pairs. -/
+@[reassoc (attr := simp)]
+lemma snd_v_naturality {P' : CirclePair.{u}} (f : P ⟶ P') (p : ℤ) :
+    ((circleChains R).map f).f p ≫ (snd R P').v p p (add_zero p) =
+      (snd R P).v p p (add_zero p) ≫
+        ((chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ base.map f)).f p :=
+  CochainComplex.mappingCone.map_f_snd_v _ _ _ _
+    ((borelChainMap (ModuleCat.{u} R)).naturality (𝟙 (ModuleCat.of R R) ×ₘ f)).symm p
+
+/-- The projection `circleChains.fst` is a left inverse of the components of `circleChains.inl`. -/
+@[reassoc (attr := simp)]
+lemma inl_v_fst_v (p q : ℤ) (hpq : q + 1 = p) :
+    (inl R P).v p q (by rw [← hpq, add_neg_cancel_right]) ≫ (fst R P).val.v q p hpq = 𝟙 _ :=
+  CochainComplex.mappingCone.inl_v_fst_v _ p q hpq
+
+/-- The projection `circleChains.snd` vanishes on the components of `circleChains.inl`. -/
+@[reassoc (attr := simp)]
+lemma inl_v_snd_v (p q : ℤ) (hpq : p + -1 = q) :
+    (inl R P).v p q hpq ≫ (snd R P).v q q (add_zero q) = 0 :=
+  CochainComplex.mappingCone.inl_v_snd_v _ p q hpq
+
+/-- The projection `circleChains.fst` vanishes on the components of `circleChains.inr`. -/
+@[reassoc (attr := simp)]
+lemma inr_f_fst_v (p q : ℤ) (hpq : p + 1 = q) :
+    (inr R P).f p ≫ (fst R P).val.v p q hpq = 0 :=
+  CochainComplex.mappingCone.inr_f_fst_v _ p q hpq
+
+/-- The projection `circleChains.snd` is a left inverse of the components of `circleChains.inr`. -/
+@[reassoc (attr := simp)]
+lemma inr_f_snd_v (p : ℤ) :
+    (inr R P).f p ≫ (snd R P).v p p (add_zero p) = 𝟙 _ :=
+  CochainComplex.mappingCone.inr_f_snd_v _ p
+
+/-- The differential of the cone `(circleChains R).obj P` on the components of `circleChains.inl`:
+with Mathlib's signs, it sends $a$ to $\pi_* a - da$, the first term in the chains of the orbit
+pair through `circleChains.inr`. -/
+@[reassoc]
+lemma inl_v_d (i j k : ℤ) (hij : i + -1 = j) (hik : k + -1 = i) :
+    (inl R P).v i j hij ≫ ((circleChains R).obj P).d j i =
+      -- The ascription writes the source as that of `circleChains.inl`, so that the difference
+      -- typechecks; `borelChainMap` writes it through composite functors.
+      (((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)).f i ≫ (inr R P).f i :
+        ((chainsFunctor (ModuleCat.{u} R) 1).obj
+          (ModuleCat.of R R, forget.obj (total.obj P))).X i ⟶ ((circleChains R).obj P).X i) -
+        ((chainsFunctor (ModuleCat.{u} R) 1).obj
+          (ModuleCat.of R R, forget.obj (total.obj P))).d i k ≫ (inl R P).v k i hik :=
+  CochainComplex.mappingCone.inl_v_d _ i j k hij hik
+
+/-- The differential of the cone `(circleChains R).obj P` followed by the projection
+`circleChains.fst`: with Mathlib's signs, the component in the chains of the total pair of the
+differential of an element is minus the differential of its component. -/
+@[reassoc]
+lemma d_fst_v (i j k : ℤ) (hij : i + 1 = j) (hjk : j + 1 = k) :
+    ((circleChains R).obj P).d i j ≫ (fst R P).val.v j k hjk =
+      -(fst R P).val.v i j hij ≫
+        ((chainsFunctor (ModuleCat.{u} R) 1).obj
+          (ModuleCat.of R R, forget.obj (total.obj P))).d j k :=
+  CochainComplex.mappingCone.d_fst_v _ i j k hij hjk
+
+/-- The differential of the cone `(circleChains R).obj P` followed by the projection
+`circleChains.snd`: with Mathlib's signs, the component in the chains of the orbit pair of the
+differential of $(a, b)$ is $\pi_* a + db$. -/
+@[reassoc]
+lemma d_snd_v (i j : ℤ) (hij : i + 1 = j) :
+    ((circleChains R).obj P).d i j ≫ (snd R P).v j j (add_zero j) =
+      -- The ascription writes the target as that of `circleChains.snd`, so that the sum
+      -- typechecks; `borelChainMap` writes it through composite functors.
+      ((fst R P).val.v i j hij ≫
+          ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)).f j :
+        ((circleChains R).obj P).X i ⟶
+          ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)).X j) +
+        (snd R P).v i i (add_zero i) ≫
+          ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)).d i j :=
+  CochainComplex.mappingCone.d_snd_v _ i j hij
+
+/-- The form of `circleChains.d_fst_v` at the degrees `i - 1, i`, which `simp` uses. -/
+@[reassoc (attr := simp)]
+lemma d_fst_v' (i j : ℤ) (hij : i + 1 = j) :
+    ((circleChains R).obj P).d (i - 1) i ≫ (fst R P).val.v i j hij =
+      -(fst R P).val.v (i - 1) i (by lia) ≫
+        ((chainsFunctor (ModuleCat.{u} R) 1).obj
+          (ModuleCat.of R R, forget.obj (total.obj P))).d i j :=
+  d_fst_v R P (i - 1) i j (by lia) hij
+
+/-- The form of `circleChains.d_snd_v` at the degrees `n - 1, n`, which `simp` uses. -/
+@[reassoc (attr := simp)]
+lemma d_snd_v' (n : ℤ) :
+    ((circleChains R).obj P).d (n - 1) n ≫ (snd R P).v n n (add_zero n) =
+      -- The ascription writes the target as that of `circleChains.snd`, as in `d_snd_v`.
+      ((fst R P).val.v (n - 1) n (by lia) ≫
+          ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)).f n :
+        ((circleChains R).obj P).X (n - 1) ⟶
+          ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)).X n) +
+        (snd R P).v (n - 1) (n - 1) (add_zero _) ≫
+          ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P)).d (n - 1) n :=
+  d_snd_v R P (n - 1) n (by lia)
+
+/-- Each component of the cone `(circleChains R).obj P` is the sum of its images under the
+projections `circleChains.fst` and `circleChains.snd`, included back by `circleChains.inl` and
+`circleChains.inr`. -/
+lemma id_X (p q : ℤ) (hpq : p + 1 = q) :
+    (fst R P).val.v p q hpq ≫ (inl R P).v q p (by lia) +
+      (snd R P).v p p (add_zero p) ≫ (inr R P).f p = 𝟙 (((circleChains R).obj P).X p) :=
+  CochainComplex.mappingCone.id_X _ p q hpq
+
+variable {R P} in
+/-- Two maps into a component of the cone `(circleChains R).obj P` are equal if their
+compositions with the projections `circleChains.fst` and `circleChains.snd` are. -/
+lemma ext_to (i j : ℤ) (hij : i + 1 = j) {A : ModuleCat.{u} R}
+    {f g : A ⟶ ((circleChains R).obj P).X i}
+    (h₁ : f ≫ (fst R P).val.v i j hij = g ≫ (fst R P).val.v i j hij)
+    (h₂ : f ≫ (snd R P).v i i (add_zero i) = g ≫ (snd R P).v i i (add_zero i)) :
+    f = g :=
+  CochainComplex.mappingCone.ext_to _ i j hij h₁ h₂
+
+variable {R P} in
+/-- Two maps out of a component of the cone `(circleChains R).obj P` are equal if their
+compositions with the components of `circleChains.inl` and `circleChains.inr` are. -/
+lemma ext_from (i j : ℤ) (hij : j + 1 = i) {A : ModuleCat.{u} R}
+    {f g : ((circleChains R).obj P).X j ⟶ A}
+    (h₁ : (inl R P).v i j (by lia) ≫ f = (inl R P).v i j (by lia) ≫ g)
+    (h₂ : (inr R P).f j ≫ f = (inr R P).f j ≫ g) :
+    f = g :=
+  CochainComplex.mappingCone.ext_from _ i j hij h₁ h₂
 
 /-- The inclusion `circleChains.inr` followed by the third map `circleChains.triangleMor₃` of the
 cone triangle is zero. -/
