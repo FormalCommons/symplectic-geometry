@@ -45,6 +45,8 @@ modules and of the simplicial sets.
   universe `w`, which may be any universe. On simplices it is
   `SSet.ιChainComplex_intCastChainMap_f`, on an element `SSet.intCastChainMap_f_ιChainComplex`,
   and followed by a cochain `SSet.intCastChainMap_f_comp_apply`.
+  `SSet.intCastChainMap_f_comp_restrictScalarsComp'App_hom` says that casting to `ULift ℤ` and then
+  changing coefficients along a ring homomorphism `f : ULift ℤ →+* k` is casting to `k`.
 * `SSet.intCastCyclesMap k S n : Z_n(S; ℤ) ⟶ F (Z_n(S; k))`: the induced map on cycles, which
   `SSet.intCastCyclesMap_eq_cyclesMap` writes with `HomologicalComplex.cyclesMap` and
   `SSet.intCastCyclesMap_iCycles` relates to `SSet.intCastChainMap`.
@@ -285,6 +287,37 @@ theorem chainComplexMap_f_intCastChainMap {S T : SSet.{w}} (j : S ⟶ T) (n : �
         (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
           ((SSet.chainComplexMap j (ModuleCat.of k k)).f n) := by
   rw [intCastChainMap_def, intCastChainMap_def, SSet.chainComplexMap_f_restrictScalarsChainMap]
+
+variable {k} in
+/-- **Casting integral chains through `ULift ℤ`.** Casting the coefficients of integral chains to
+the ring `ULift ℤ` and then changing them along a ring homomorphism `f : ULift ℤ →+* k` is
+casting them to `k`, once the two restrictions of scalars, along `ℤ → k` and along
+`ℤ → ULift ℤ` followed by `f`, are identified (Mathlib's `ModuleCat.restrictScalarsComp'App`).
+Both sides send `σ` with coefficient `a` to `σ` with coefficient `(a.down : k)`. -/
+theorem intCastChainMap_f_comp_restrictScalarsComp'App_hom (f : ULift.{w} ℤ →+* k)
+    (S : SSet.{w}) (n : ℕ) :
+    (intCastChainMap k S).f n ≫
+        (ModuleCat.restrictScalarsComp'App (algebraMap ℤ (ULift.{w} ℤ)) f (algebraMap ℤ k)
+          (RingHom.ext_int _ _) ((S.chainComplex (ModuleCat.of k k)).X n)).hom =
+      (intCastChainMap (ULift.{w} ℤ) S).f n ≫
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ (ULift.{w} ℤ))).map
+          ((restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f) S).f n) := by
+  refine chainComplex_hom_ext fun σ ↦ ?_
+  rw [ιChainComplex_intCastChainMap_f_assoc, ιChainComplex_intCastChainMap_f_assoc,
+    ModuleCat.restrictScalarsComp'App_hom_naturality, ← Functor.map_comp,
+    ιChainComplex_restrictScalarsChainMap_f, Functor.map_comp, ← Category.assoc,
+    ← Category.assoc]
+  congr 1
+  ext a
+  rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
+  -- The evaluation lemmas of these maps are stated for the underlying types, which `rw` does not
+  -- identify with the carriers of the restrictions of scalars here.
+  erw [ModuleCat.restrictScalarsComp'App_hom_apply,
+    ModuleCat.restrictScalars.map_apply (algebraMap ℤ (ULift.{w} ℤ)),
+    ModuleCat.uliftUnitToRestrictScalarsMax_apply (algebraMap ℤ k),
+    ModuleCat.uliftUnitToRestrictScalarsMax_apply (algebraMap ℤ (ULift.{w} ℤ)),
+    ModuleCat.unitToRestrictScalars_apply]
+  rw [eq_intCast, eq_intCast, map_intCast]
 
 variable {k} in
 /-- Casting the coefficients of an integral chain to `k` and then applying a `k`-linear map `φ`
