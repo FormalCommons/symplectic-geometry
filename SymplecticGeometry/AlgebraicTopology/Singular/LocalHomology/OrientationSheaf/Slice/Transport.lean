@@ -433,8 +433,8 @@ theorem pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwar
     exact (eq_whisker hα _).trans ((Category.assoc _ _ _).trans
       (h.sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationSheafIso_hom k φ hC
         L hν))
-  · exact (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-      (eq_whisker (Functor.map_comp _ _ _).symm _)))
+  · exact (Category.assoc _ _ _).trans
+      (whisker_eq _ (Functor.map_comp_assoc (sheafCompose _ _) _ _ _).symm)
 
 end IsNormalCoordinate
 
