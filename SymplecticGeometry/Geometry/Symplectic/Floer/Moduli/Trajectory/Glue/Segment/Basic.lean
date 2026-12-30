@@ -44,6 +44,14 @@ of the class and then the change of coordinate `glueCoord` of `D`
 (`TrajectoryDomain.glueCoord_segment_smul`), so there the isomorphism is the identity in the
 coordinates of the classes (`TrajectoryDomain.segmentIncl_glueSegmentIso_mk_of_nonempty`).
 
+The isomorphism carries the map `TrajectoryDomain.glueIncl` of the segment to that of `D`: on the
+glued curves, read in that of the glued domain by
+`TauCeti.NodalGluing.FlagPairData.restrictGluedIncl`, it sends `glueIncl` of the segment at a
+point to `glueIncl` of `D` at the same point of `D`
+(`TrajectoryDomain.restrictGluedIncl_gluedCurveHomeomorph_glueSegmentIso_glueIncl`). The two
+changes of coordinate of the segment cancel, and the Möbius transformation of the class after that
+of the component of the segment is that of the component in `D`.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueSegmentIso`: the isomorphism from the gluing of
@@ -55,6 +63,8 @@ coordinates of the classes (`TrajectoryDomain.segmentIncl_glueSegmentIso_mk_of_n
   points of each class, read in the glued domain through `segmentIncl`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.segmentIncl_glueSegmentIso_mk_of_nonempty`: on a
   class with a cylinder it is the identity in the coordinates of the classes.
+* `TrajectoryDomain.restrictGluedIncl_gluedCurveHomeomorph_glueSegmentIso_glueIncl`: it
+  carries `glueIncl` of the segment to `glueIncl` of `D` after `segmentIncl`.
 
 ## References
 
@@ -212,6 +222,41 @@ theorem segmentIncl_glueSegmentIso_mk_of_nonempty (u : D.segmentSet k k')
   refine Sigma.ext rfl (heq_of_eq ?_)
   rw [TreeCurve.smoothingRestrictMoebius_def, ← hb _ (glueParam_segment hk a t)]
   exact hc.symm
+
+/-- **`glueIncl` of the segment is `glueIncl` of `D` after `segmentIncl`.** For a point `p` of the
+normalization of the segment of `D` between `k` and `k'`, the homeomorphism of glued curves of
+`TrajectoryDomain.glueSegmentIso` sends the image of `p` under `glueIncl` of the segment to a
+point of the glued curve of the segment of the glued domain, which, read in the glued curve of
+`D.glue a t h ha` by `TauCeti.NodalGluing.FlagPairData.restrictGluedIncl`, is the image under
+`glueIncl` of `D` of the same point `D.segmentIncl k k' hk p` of `D`. -/
+theorem restrictGluedIncl_gluedCurveHomeomorph_glueSegmentIso_glueIncl
+    (p : Σ _ : (D.segment k k' hk).V, OnePoint ℂ) :
+    (D.glue a t h ha).data.restrictGluedIncl
+        ((D.glue a t h ha).segmentSet (gluePunctureIndex h ha k) (gluePunctureIndex h ha k'))
+        ((glueSegmentIso h ha hks hks' hk).toIso.gluedCurveHomeomorph
+          (glueIncl (exists_neckDiscs_segment hk h) (segmentParam_nonneg hk ha) p)) =
+      glueIncl h ha (D.segmentIncl k k' hk p) := by
+  obtain ⟨u, z⟩ := p
+  have key := segmentIncl_glueSegmentIso_mk h ha hks hks' hk u
+    (((D.segment k k' hk).glueCoord (D.segmentParam k k' hk a) (t ∘ Subtype.val)
+        ((D.data.restrict (D.segmentSet k k')).contractClass _ u) *
+      (D.segment k k' hk).smoothingMoebius (D.segment k k' hk).centeredCoord
+        ((D.segment k k' hk).glueParam (D.segmentParam k k' hk a) (t ∘ Subtype.val)) u) • z)
+  rw [segmentIncl_def, TreeCurve.restrictIncl_def] at key
+  -- The components of the segment are those of `D.segmentSet k k'` only up to unfolding the
+  -- segment (`toTreeCurve_segment`), so `segmentIncl_mk` is stated here for `u`.
+  have hu : D.segmentIncl k k' hk ⟨u, z⟩ = ⟨u.val, z⟩ := segmentIncl_mk hk u z
+  rw [hu, glueIncl_mk h ha, glueIncl_mk, NodalGluing.Iso.gluedCurveHomeomorph_mk,
+    glueComponentEquiv_def]
+  refine (FlagPairData.restrictGluedIncl_mk _).trans ?_
+  refine congrArg (Quotient.mk _) (key.trans (Sigma.ext rfl (heq_of_eq ?_)))
+  rw [mul_smul, inv_smul_smul, mul_smul, glueParam_segment hk a t]
+  have hm := TreeCurve.smoothingRestrictMoebius_smul_smoothingMoebius_smul (C := D.toTreeCurve)
+    (Z := D.centeredCoord) (τ := D.glueParam a t) (D.isConvex_segmentSet hk)
+    ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩ (D.segmentMarking hk)
+    D.det_centeredCoord_ne_zero u z
+  rw [← TreeCurve.centeredCoord_restrict] at hm
+  exact congrArg (D.glueCoord a t (D.data.contractClass _ u.val) • ·) hm
 
 end TrajectoryDomain
 
