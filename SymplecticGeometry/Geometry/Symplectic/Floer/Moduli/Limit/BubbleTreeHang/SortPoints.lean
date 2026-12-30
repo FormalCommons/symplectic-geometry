@@ -118,7 +118,8 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeck {X : Type*} {U : T.ι → OnePo
     (hφ : Tendsto φ atTop atTop)
     (hk : ∀ k, Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞) ∨
       ((∀ᶠ n in atTop, y k (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U R p (y k) (v k) φ)) :
-    ∃ N : ℕ, ∃ s t : Set κ, T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t := by
+    ∃ (N : ℕ) (s t : Set κ) (l : s → T.ι) (q : s → ℝ × ℝ) (n m : t → T.ι),
+      T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t l q n m := by
   classical
   -- Sort the points: those tending to `∞`, those on a level, and those in a neck.
   let Inf (k : κ) : Prop := Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞)
@@ -144,11 +145,11 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeck {X : Type*} {U : T.ι → OnePo
   obtain ⟨N, hN⟩ := eventually_atTop.1 hgood
   have hN' (ν : ℕ) := hN (ν + N) (Nat.le_add_left N ν)
   have hshift := tendsto_add_atTop_nat N
-  refine ⟨N, s, t, ⟨disjoint_left.2 fun k hs ht ↦ ht.2 hs.2, fun k hks hkt ↦ ?_,
-    ⟨l, q, ⟨fun ν b b' hl heq ↦ ?_, fun b ↦ (hlq b).1.comp hshift, fun b ↦ (hlq b).2.1,
-      fun b ↦ (hlq b).2.2⟩⟩,
-    ⟨n, m, fun a ↦ (hnm a).1, fun a ↦ (hnm a).2.2.2.2, ⟨fun j ν ↦ ?_,
-      fun a ↦ (hnm a).2.2.2.1.comp hshift, fun a ↦ (hnm a).2.1.comp hshift⟩⟩⟩⟩
+  refine ⟨N, s, t, l, q, n, m, ⟨disjoint_left.2 fun k hs ht ↦ ht.2 hs.2, fun k hks hkt ↦ ?_,
+    ⟨fun ν b b' hl heq ↦ ?_, fun b ↦ (hlq b).1.comp hshift, fun b ↦ (hlq b).2.1,
+      fun b ↦ (hlq b).2.2⟩,
+    fun a ↦ (hnm a).1, fun a ↦ (hnm a).2.2.2.2, ⟨fun j ν ↦ ?_,
+      fun a ↦ (hnm a).2.2.2.1.comp hshift, fun a ↦ (hnm a).2.1.comp hshift⟩⟩⟩
   · have hk' : Inf k := by_contra fun hk' ↦
       if hL : Lev k then hks ⟨hk', hL⟩ else hkt ⟨hk', hL⟩
     exact hk'.comp hshift
@@ -202,12 +203,13 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
     ∃ N : ℕ, ∃ r : Set κ,
       (∀ l ∈ r, Tendsto (fun ν ↦ ‖S.levelCoord S.root (φ (ν + N)) (Y l (φ (ν + N)))‖) atTop
         atTop ∧ v l = U S.root ∞) ∧
-      ∃ s t : Set {l // l ∉ r}, (∀ l, l ∈ s ∨ l ∈ t) ∧
+      ∃ (s t : Set {l // l ∉ r}) (l : s → S.ι) (q : s → ℝ × ℝ) (n m : t → S.ι),
+        (∀ l, l ∈ s ∨ l ∈ t) ∧
         S.toBubbleLevelTree.IsLevelsAndNecks U
           (fun i n y ↦ S.levelCoord i n (equivRealProdCLM (affineChart y))) S.s'
           (fun (l : {l // l ∉ r}) n ↦ (equivRealProdCLM.symm (Y l n) : OnePoint ℂ))
           (fun l : {l // l ∉ r} ↦ v l)
-          (fun ν ↦ φ (ν + N)) s t := by
+          (fun ν ↦ φ (ν + N)) s t l q n m := by
   classical
   -- The points in the neck above the root.
   set r : Set κ := {l | Tendsto (fun n ↦ ‖S.levelCoord S.root (φ n) (Y l (φ n))‖) atTop atTop ∧
@@ -236,12 +238,12 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
     · exact .level i q (by simpa only [hR] using hi) hq hv
     · exact (l.property ⟨hroot, hv⟩).elim
     · exact .neck j i hij (by simpa only [hR] using hi) (by simpa only [hR] using hne) hj hv
-  obtain ⟨N, s, t, hD⟩ :=
+  obtain ⟨N, s, t, l', q, n, m, hD⟩ :=
     SymplecticGeometry.Floer.BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck
       (T := S.toBubbleLevelTree) (U := U) (p := S.s') (v := fun l : {l // l ∉ r} ↦ v l)
       hRinj hy hφ hk
   have hshift := tendsto_add_atTop_nat N
-  refine ⟨N, r, fun l hl ↦ ⟨hl.1.comp hshift, hl.2⟩, s, t, fun l ↦ ?_, hD⟩
+  refine ⟨N, r, fun l hl ↦ ⟨hl.1.comp hshift, hl.2⟩, s, t, l', q, n, m, fun l ↦ ?_, hD⟩
   -- No point tends to `∞`, since every point converges in the plane.
   by_contra hst
   rw [not_or] at hst
