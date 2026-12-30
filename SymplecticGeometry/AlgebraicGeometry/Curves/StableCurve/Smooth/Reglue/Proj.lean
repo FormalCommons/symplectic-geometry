@@ -132,11 +132,7 @@ theorem eventually_forall_proj_reglueMove_of_isAtStayingNode
   have ha : a ≠ 0 := mulVec_vecCons_one_ne_zero (hdet e) _
   -- The point `w` is a nonzero multiple of `a`, and rescaling does not change the regluing.
   obtain ⟨k, hk⟩ := exists_det_ne_zero_of_ne_zero ha
-  have hka : (Matrix.of ![k, a]).det ≠ 0 := by rwa [det_of_swap, neg_ne_zero]
-  have hw' := eq_det_div_det_smul_of_det_eq_zero hka hd
-  have hc0 : (Matrix.of ![k, w]).det / (Matrix.of ![k, a]).det ≠ 0 := fun h0 ↦
-    hw (by rw [hw', h0, zero_smul])
-  rw [hw', C.reglueMove_smul hC y Z _ _ _ _ _ hc0]
+  rw [C.reglueMove_eq_of_det_eq_zero hC y Z _ _ _ _ ha hw hd]
   -- Approach `a` along the line `t ↦ a + t • k`, which leaves the nodes that stay at once.
   have hγ : Tendsto (fun t : ℂ ↦ a + t • k) (𝓝[≠] 0) (𝓝 a) := by
     have := ((by fun_prop : Continuous fun t : ℂ ↦ a + t • k).tendsto 0).mono_left
