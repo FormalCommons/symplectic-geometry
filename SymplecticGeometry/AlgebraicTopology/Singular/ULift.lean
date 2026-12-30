@@ -463,12 +463,9 @@ lemma map_singularHomologyδ_comp_uliftSingularHomologyIso_hom (P : TopPair.{v})
         (TopCat.uliftSingularHomologyIso.{w, v, u} P.snd M m).hom =
       (P.uliftSingularHomologyIso M n).hom ≫
         (uliftFunctor.{v, u}.obj P).singularHomologyδ _ n m h := by
-  have h₁ := SSetPair.map_homologyδ_comp_uliftHomologyIso_hom (toSSetPair.obj P) M n m h
-  have h₂ := SSetPair.homologyδ_naturality (toSSetPairUliftIso.{v, u} P).inv
-    ((ModuleCat.uliftFunctor.{u} k).obj M) n m h
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₁).trans
-    ((Category.assoc _ _ _).trans ((congrArg (((toSSetPair.obj P).uliftHomologyIso M n).hom ≫ ·)
-      h₂).trans (Category.assoc _ _ _).symm)))
+  rw [TopCat.uliftSingularHomologyIso_hom, uliftSingularHomologyIso_hom, Category.assoc,
+    ← SSetPair.homologyδ_naturality (h := h)]
+  exact SSetPair.map_homologyδ_comp_uliftHomologyIso_hom_assoc _ M n m h _
 
 /-- `TopPair.map_singularHomologyδ_comp_uliftSingularHomologyIso_hom` followed by a
 morphism `h'`. -/
@@ -653,9 +650,11 @@ lemma uliftSingularHomologyMap_comp_singularHomologyδ (f : uliftFunctor.{v, u}.
     ← TopPair.singularHomologyδ_coefficient_naturality]
   -- The connecting maps land in the singular homology of the subspaces, which is the homology of
   -- their singular simplicial sets only up to unfolding, so the naturality squares are composed
-  -- as terms.
-  refine (congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    (TopPair.singularHomologyδ_naturality _ f n m h).symm).trans (Category.assoc _ _ _)))).trans ?_
+  -- as terms. Tau Ceti's generated `singularHomologyδ_naturality_assoc` keeps both sides as
+  -- `(_ ≫ _) ≫ _` for the same reason, hence the two reassociations around it.
+  refine (congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans
+    ((TopPair.singularHomologyδ_naturality_assoc _ f n m h _).symm.trans
+      (Category.assoc _ _ _)))).trans ?_
   exact (map_singularHomologyδ_comp_uliftSingularHomologyIso_hom_assoc.{0, v, u}
     P (ModuleCat.of k (ULift.{v} k)) n m h _).symm
 
