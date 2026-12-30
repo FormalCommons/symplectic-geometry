@@ -108,6 +108,8 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 * `shortExact_unstableSetInterStableSetLevelOrientation_eq`,
   `unstableSetInterStableSetOrientation_eq_orientation_iff_level`: the orientation of
   `W^u(p) ∩ W^s(q)` is that of the level slice followed by the flow direction;
+* `exists_basis_coe_eq_snoc_and_orientation_eq_of_level`: a positive basis of a level slice,
+  followed by a vector along which `f` decreases, is a positive basis of `W^u(p) ∩ W^s(q)`;
 * `unstableSetInterStableSetLevelOrientation_neg_left`,
   `unstableSetInterStableSetLevelOrientation_neg_right`: it reverses with `op` and with `oq`;
 * `unstableSetInterStableSetLevelOrientation_eq_positiveOrientation_iff`,
@@ -856,6 +858,55 @@ theorem unstableSetInterStableSetOrientation_eq_orientation_iff_level
       (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
       (Module.finrank_self ℝ) b e B hB₁ hB₂', he,
     Orientation.shortExact_inj_left]
+
+/-- **A positive basis of a level slice, followed by a descending vector.** At a point `z` of the
+level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, with `ind p = k + 1 + ind q`, a basis `b` of the
+tangent space of the level slice positive for `unstableSetInterStableSetLevelOrientation`,
+followed by a tangent vector `v` of `W^u(p) ∩ W^s(q)` at `z` with `df_z v < 0`, is a basis of the
+tangent space of `W^u(p) ∩ W^s(q)` positive for `unstableSetInterStableSetOrientation`. -/
+theorem exists_basis_coe_eq_snoc_and_orientation_eq_of_level
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c})
+    (b : Module.Basis (Fin k) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {c}) z)))
+    (hb : b.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz)
+    (v : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z))
+    (hv : mvfderiv 𝓘(ℝ, E) f z v.val < 0) :
+    ∃ B : Module.Basis (Fin (k + 1)) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)),
+      ⇑B = Fin.snoc (fun i ↦ Submodule.inclusion
+        (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (b i)) v ∧
+      B.orientation = h.unstableSetInterStableSetOrientation hf hp hq op oq hk₁ hz.1 := by
+  -- Restricted to `T_z(W^u(p) ∩ W^s(q))`, the differential `df_z` vanishes on the vectors of `b`
+  -- and not on `v`.
+  let φ : Module.Dual ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)) :=
+    (mvfderiv 𝓘(ℝ, E) f z : E →L[ℝ] ℝ).toLinearMap ∘ₗ Submodule.subtype _
+  have hle : Submodule.span ℝ (range fun i ↦ Submodule.inclusion
+      (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (b i)) ≤ LinearMap.ker φ := by
+    refine Submodule.span_le.2 ?_
+    rintro _ ⟨i, rfl⟩
+    have hmem := (h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq
+      (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz).le (b i).property
+    exact LinearMap.mem_ker.1 (Submodule.mem_inf.1 hmem).2
+  have hli : LinearIndependent ℝ (Fin.snoc (fun i ↦ Submodule.inclusion
+      (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (b i)) v :
+        Fin (k + 1) → _) :=
+    (b.linearIndependent.map' _ (LinearMap.ker_eq_bot.2
+      (Submodule.inclusion_injective _))).finSnoc fun hmem ↦ hv.ne (hle hmem)
+  have hcard : Fintype.card (Fin (k + 1)) = Module.finrank ℝ (Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)) := by
+    rw [Fintype.card_fin,
+      h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet hf hp hq hk₁ hz.1]
+  have hB : ⇑(basisOfLinearIndependentOfCardEqFinrank hli hcard) = Fin.snoc (fun i ↦
+      Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (b i)) v :=
+    coe_basisOfLinearIndependentOfCardEqFinrank _ _
+  refine ⟨_, hB, ((h.unstableSetInterStableSetOrientation_eq_orientation_iff_level hf hp hq op oq
+    hk₁ hz b _ (fun i ↦ by rw [hB, Fin.snoc_castSucc]) (by rwa [hB, Fin.snoc_last])).2
+      hb.symm).symm⟩
 
 /-- **In index difference one, the orientation of a level slice is the sign of the comparison
 map.** When `ind p = 0 + 1 + ind q`, the tangent space of the level slice
