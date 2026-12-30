@@ -21,7 +21,8 @@ homology along two descriptions of one set, such as `{x} × {y}` and `{(x, y)}`,
 
 The file also shows how the restriction meets the maps from the homology of a pair: for
 `B ⊆ M ∖ T` and `S ⊆ T`, mapping `Hₖ(M, B)` to the local homology at `T` and then restricting to
-`S` is the map from `Hₖ(M, B)` to the local homology at `S`.
+`S` is the map from `Hₖ(M, B)` to the local homology at `S`; and it commutes with changes of
+coefficients.
 
 ## Main definitions
 
@@ -38,6 +39,8 @@ The file also shows how the restriction meets the maps from the homology of a pa
 * `SymplecticGeometry.singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction`: the map
   `Hₖ(M, B) ⟶ Hₖ(M, M ∖ T)` followed by the restriction to `S ⊆ T` is the map
   `Hₖ(M, B) ⟶ Hₖ(M, M ∖ S)`.
+* `SymplecticGeometry.localHomologyRestriction_comp_singularHomologyCoefficientMap`: the
+  restriction along `S ⊆ T` commutes with the change of coefficients along `R ⟶ R'`.
 
 ## References
 
@@ -108,6 +111,19 @@ theorem singularHomologyMap_ofSubsetMap_comp_localHomologyRestriction
   rw [localHomologyRestriction_def, ← TopPair.singularHomologyMap_comp]
   exact congrArg (TopPair.singularHomologyMap · R k)
     (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _))
+
+variable {R} in
+/-- The restriction `Hₖ(M, M ∖ T) ⟶ Hₖ(M, M ∖ S)` along `S ⊆ T` commutes with the change of
+coefficients along a morphism `φ : R ⟶ R'`. -/
+@[reassoc]
+theorem localHomologyRestriction_comp_singularHomologyCoefficientMap {R' : A} (φ : R ⟶ R')
+    {S T : Set M} (h : S ⊆ T) (k : ℕ) :
+    localHomologyRestriction R h k ≫
+        (TopPair.ofSubset (Sᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap φ k =
+      (TopPair.ofSubset (Tᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap φ k ≫
+        localHomologyRestriction R' h k := by
+  rw [localHomologyRestriction_def, localHomologyRestriction_def]
+  exact TopPair.singularHomologyMap_singularHomologyCoefficientMap φ _ k
 
 end SymplecticGeometry
 
