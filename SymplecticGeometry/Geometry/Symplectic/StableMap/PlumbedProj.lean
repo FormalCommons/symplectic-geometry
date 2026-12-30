@@ -83,19 +83,15 @@ of the plumbed tree `ζ.plumbedTree p hp`: the arrow `c.fibreTreeIso b₀` to th
 smoothing at `τ`, which is the plumbed tree. -/
 def plumbedProj (z : Σ i, (c.fibre b₀).X i) : GluedCurve (ζ.plumbedTree p hp).data :=
   (c.fibreTree b₀).smoothingIncl (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
-    ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-      (ζ.mem_plumbingParameters_iff.1 hp).2⟩
-    (eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
-      (ζ.mem_plumbingParameters_iff.1 hp).2)
+    ⟨_, neckDiscs_of_mem_plumbingParameters hp⟩
+    (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp)
     ((c.fibreTreeIso b₀).toIso z)
 
 theorem plumbedProj_def (z : Σ i, (c.fibre b₀).X i) :
     ζ.plumbedProj p hp z =
       (c.fibreTree b₀).smoothingIncl (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
-        ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-          (ζ.mem_plumbingParameters_iff.1 hp).2⟩
-        (eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
-          (ζ.mem_plumbingParameters_iff.1 hp).2)
+        ⟨_, neckDiscs_of_mem_plumbingParameters hp⟩
+        (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp)
         ((c.fibreTreeIso b₀).toIso z) :=
   (rfl)
 
@@ -143,10 +139,8 @@ theorem plumbedProj_mk (i : (c.fibre b₀).ι) (w : (c.fibre b₀).X i) :
     ζ.plumbedProj p hp ⟨i, w⟩ =
       Quotient.mk _ ⟨((c.fibreTree b₀).smoothingComponentEquiv
           (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
-          ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-            (ζ.mem_plumbingParameters_iff.1 hp).2⟩
-          (eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
-            (ζ.mem_plumbingParameters_iff.1 hp).2)).symm
+          ⟨_, neckDiscs_of_mem_plumbingParameters hp⟩
+          (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp)).symm
           ((c.fibreTree b₀).data.contractClass _ ((c.fibreTreeIso b₀).toIso.vertexEquiv i)),
         (c.fibreTree b₀).smoothingMoebius
             (fun e ↦ (ζ.mobiusMatrix (c.fibreTreeIso b₀) e : Matrix (Fin 2) (Fin 2) ℂ) *
@@ -185,8 +179,7 @@ normalization of the curve over `b₀`, the points of `i` that lie in `ζ.plumbe
 in `ζ.remainingNodes σ τ` form an open set of `i`. -/
 theorem isOpen_preimage_sigmaMk_plumbedDomain_diff_remainingNodes (i : (c.fibre b₀).ι) :
     IsOpen (Sigma.mk i ⁻¹' (ζ.plumbedDomain p.1 p.2.1 \ ζ.remainingNodes p.1 p.2.1)) := by
-  have hN := neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-    (ζ.mem_plumbingParameters_iff.1 hp).2
+  have hN := neckDiscs_of_mem_plumbingParameters hp
   rw [ζ.preimage_sigmaMk_plumbedDomain_diff_remainingNodes_eq p i]
   exact (((c.fibreTree b₀).isOpen_offNecks_diff_zeroFlagPoints _ _ _ hN.det_ne_zero
     hN.pos).preimage continuous_sigmaMk).preimage
@@ -202,10 +195,8 @@ theorem isOpenEmbedding_domRestrict_plumbedProj_mk (i : (c.fibre b₀).ι) :
     Topology.IsOpenEmbedding ((Sigma.mk i ⁻¹'
       (ζ.plumbedDomain p.1 p.2.1 \ ζ.remainingNodes p.1 p.2.1)).domRestrict
         fun w ↦ ζ.plumbedProj p hp ⟨i, w⟩) := by
-  have hy := eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
-    (ζ.mem_plumbingParameters_iff.1 hp).2
-  have hN := neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-    (ζ.mem_plumbingParameters_iff.1 hp).2
+  have hy := eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp
+  have hN := neckDiscs_of_mem_plumbingParameters hp
   -- On the component `i`, the arrow is a diffeomorphism `ψ` onto the component `v` of the tree.
   set v := (c.fibreTreeIso b₀).toIso.vertexEquiv i
   set ψ := (c.fibreTreeIso b₀).toIso.componentDiffeomorph i

@@ -50,7 +50,9 @@ the discs of radius `2` to the discs of radius `1` is
 On these parameters, `ζ.plumbingParameters`, the tree `c.fibreTree b₀` is smoothed by
 `TreeCurve.smoothing` at the gluing parameters `τ`, with the coordinates
 `Z e * !![1, σ e; 0, 1]` and the vectors `ζ.reglueVector`. This is the plumbed tree
-`ζ.plumbedTree p hp`. Since the vector of the auxiliary mark `j` already gives the image of the
+`ζ.plumbedTree p hp`; the hypotheses of the smoothing at such a parameter are
+`CurveChart.BranchCoordinates.neckDiscs_of_mem_plumbingParameters` and
+`CurveChart.BranchCoordinates.eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters`. Since the vector of the auxiliary mark `j` already gives the image of the
 point `x j`, the marks of the smoothed tree are at the moved positions, and no separate step that
 moves them (`TreeCurve.moveMarks`) is needed. The smoothing of a stable tree is stable
 (`TreeCurve.isStable_smoothing`), so the plumbed tree is stable, and its curve
@@ -306,6 +308,32 @@ theorem mem_plumbingParameters_iff {p : ReglueParam c b₀} :
 theorem plumbingParameters_subset_parameters : ζ.plumbingParameters ⊆ ζ.parameters :=
   fun _ hp ↦ (ζ.mem_plumbingParameters_iff.1 hp).1
 
+variable {ζ} in
+/-- **The discs of radius `1` fit the necks of `c.fibreTree b₀` at a parameter of the plumbed
+curve**: `neckDiscs_fibreTree` for a parameter `p = (σ, τ, x)` of `ζ.plumbingParameters`. -/
+theorem neckDiscs_of_mem_plumbingParameters {p : ReglueParam c b₀}
+    (hp : p ∈ ζ.plumbingParameters) :
+    (c.fibreTree b₀).NeckDiscs
+      (fun e ↦ (ζ.mobiusMatrix (c.fibreTreeIso b₀) e : Matrix (Fin 2) (Fin 2) ℂ) *
+        !![1, p.1 ((c.fibreTreeIso b₀).toIso.branchEquiv.symm e); 0, 1])
+      (ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2)
+      (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm) fun _ ↦ 1 :=
+  neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1 (ζ.mem_plumbingParameters_iff.1 hp).2
+
+variable {ζ} in
+/-- **Special points of `c.fibreTree b₀` with dependent vectors at a parameter of the plumbed
+curve are equal**: `eq_of_det_reglueVector_fibreTree_eq_zero` for a parameter `p = (σ, τ, x)`
+of `ζ.plumbingParameters`, the hypothesis `hy` of `TreeCurve.smoothing`. -/
+theorem eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters {p : ReglueParam c b₀}
+    (hp : p ∈ ζ.plumbingParameters) (q q' : (c.fibreTree b₀).Flag × Bool ⊕ (Fin n ⊕ Fin r))
+    (hqq' : ((c.fibreTree b₀).marking.specialPoint q).1 =
+      ((c.fibreTree b₀).marking.specialPoint q').1)
+    (h : (of ![ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2 q,
+      ζ.reglueVector (c.fibreTreeIso b₀) p.1 p.2.2 q']).det = 0) :
+    q = q' :=
+  eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
+    (ζ.mem_plumbingParameters_iff.1 hp).2 q q' hqq' h
+
 /-- The parameters of the plumbed curve contain `(0, 0, x₀)`, where `x₀` are the auxiliary marks
 of the curve over `b₀`. -/
 theorem zero_zero_mem_plumbingParameters :
@@ -338,18 +366,14 @@ smoothing is a map into the glued curve of the plumbed tree
 @[expose] def plumbedTree (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
     StableCurve.TreeCurve (Fin n ⊕ Fin r) :=
   (c.fibreTree b₀).smoothing (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
-    ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-      (ζ.mem_plumbingParameters_iff.1 hp).2⟩
-    (eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
-      (ζ.mem_plumbingParameters_iff.1 hp).2)
+    ⟨_, neckDiscs_of_mem_plumbingParameters hp⟩
+    (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp)
 
 theorem plumbedTree_def (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
     ζ.plumbedTree p hp =
       (c.fibreTree b₀).smoothing (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
-        ⟨_, neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-          (ζ.mem_plumbingParameters_iff.1 hp).2⟩
-        (eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
-          (ζ.mem_plumbingParameters_iff.1 hp).2) :=
+        ⟨_, neckDiscs_of_mem_plumbingParameters hp⟩
+        (eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp) :=
   (rfl)
 
 /-- **The plumbed tree of a regluing parameter is stable**, since `c.fibreTree b₀` is
