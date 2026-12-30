@@ -480,10 +480,8 @@ lemma map_singularHomologyδ_comp_uliftSingularHomologyIso_hom_assoc (P : TopPai
     (ModuleCat.uliftFunctor.{u} k).map (P.singularHomologyδ M n m h) ≫
         (TopCat.uliftSingularHomologyIso.{w, v, u} P.snd M m).hom ≫ h' =
       (P.uliftSingularHomologyIso M n).hom ≫
-        (uliftFunctor.{v, u}.obj P).singularHomologyδ _ n m h ≫ h' :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (map_singularHomologyδ_comp_uliftSingularHomologyIso_hom
-      P M n m h) h').trans (Category.assoc _ _ _)
+        (uliftFunctor.{v, u}.obj P).singularHomologyδ _ n m h ≫ h' := by
+  apply reassoc_of% @map_singularHomologyδ_comp_uliftSingularHomologyIso_hom
 
 /-- The comparison `TopPair.uliftSingularHomologyIso` commutes with the maps from the singular
 homology of the ambient space to relative singular homology, the former being compared by
@@ -512,10 +510,8 @@ lemma map_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc (P : TopPai
     (ModuleCat.uliftFunctor.{u} k).map (P.singularHomologyπ M n) ≫
         (P.uliftSingularHomologyIso M n).hom ≫ g' =
       (TopCat.uliftSingularHomologyIso.{w, v, u} P.fst M n).hom ≫
-        (uliftFunctor.{v, u}.obj P).singularHomologyπ _ n ≫ g' :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (map_singularHomologyπ_comp_uliftSingularHomologyIso_hom ..) g').trans <|
-      Category.assoc _ _ _
+        (uliftFunctor.{v, u}.obj P).singularHomologyπ _ n ≫ g' := by
+  apply reassoc_of% @map_singularHomologyπ_comp_uliftSingularHomologyIso_hom
 
 /-- The comparison `TopPair.uliftSingularHomologyIso` carries the universe lift of the class in
 `H₀(P; M)` of a point `x` of the ambient space to the class in `H₀(P'; M')` of the point of the
@@ -550,12 +546,9 @@ lemma map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomolo
         (P.uliftSingularHomologyIso M 0).hom ≫ g' =
       TauCeti.singularHomology₀Section ((ModuleCat.uliftFunctor.{u} k).obj M)
           (P.fst.uliftFunctorObjHomeo.{u} x) ≫
-        (uliftFunctor.{v, u}.obj P).singularHomologyπ _ 0 ≫ g' :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker
-      (map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom ..)
-        g').trans <|
-      Category.assoc _ _ _
+        (uliftFunctor.{v, u}.obj P).singularHomologyπ _ 0 ≫ g' := by
+  apply reassoc_of%
+    @map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom
 
 section ULiftCoefficients
 
@@ -640,12 +633,8 @@ lemma map_singularHomologyπ_comp_uliftSingularHomologyMap_assoc (f : uliftFunct
         SSet.homologyMap (TopCat.toSSet.map (Hom.fst f)) _ n ≫
           ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} k) n).map
             (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom).app Q.fst ≫
-            Q.singularHomologyπ (ModuleCat.of k (ULift.{max v u} k)) n ≫ g' :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (map_singularHomologyπ_comp_uliftSingularHomologyMap ..) g').trans <|
-      (Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
-      (Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
-      Category.assoc _ _ _
+            Q.singularHomologyπ (ModuleCat.of k (ULift.{max v u} k)) n ≫ g' := by
+  apply reassoc_of% @map_singularHomologyπ_comp_uliftSingularHomologyMap
 
 /-- `TopPair.uliftSingularHomologyMap` followed by the connecting map of `Q`: it is the universe
 lift of the connecting map of `P`, from `Hₙ(P; ULift.{v} k)` to `Hₘ(P.snd; ULift.{v} k)`, followed
@@ -684,12 +673,8 @@ lemma uliftSingularHomologyMap_comp_singularHomologyδ_assoc (f : uliftFunctor.{
         (TopCat.uliftSingularHomologyIso.{0, v, u} P.snd (ModuleCat.of k (ULift.{v} k)) m).hom ≫
           SSet.homologyMap (TopCat.toSSet.map (Hom.snd f)) _ m ≫
             ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} k) m).map
-              (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom).app Q.snd ≫ g' :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (uliftSingularHomologyMap_comp_singularHomologyδ ..) g').trans <|
-      (Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
-      (Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
-      Category.assoc _ _ _
+              (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom).app Q.snd ≫ g' := by
+  apply reassoc_of% @uliftSingularHomologyMap_comp_singularHomologyδ
 
 /-- `TopPair.uliftSingularHomologyMap` carries the universe lift of the class in
 `H₀(P; ULift.{v} k)` of a point `x` of the ambient space of `P` to the class in
@@ -725,12 +710,8 @@ lemma map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomolo
           P.singularHomologyπ _ 0) ≫ uliftSingularHomologyMap f 0 ≫ g' =
       (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom ≫
         TauCeti.singularHomology₀Section _ (Hom.fst f (P.fst.uliftFunctorObjHomeo.{u} x)) ≫
-          Q.singularHomologyπ _ 0 ≫ g' :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker
-      (map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyMap ..) g').trans <|
-      (Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <|
-      Category.assoc _ _ _
+          Q.singularHomologyπ _ 0 ≫ g' := by
+  apply reassoc_of% @map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyMap
 
 /-- `TopPair.uliftSingularHomologyMap` carries the universe lift of the class in
 `H₀(P; ULift.{v} k)` of a point `x` with coefficient `r` to the class in
