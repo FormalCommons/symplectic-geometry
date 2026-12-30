@@ -69,6 +69,11 @@ along it (`TreeCurve.Iso.restrictMarking`) are such marks `m`.
   of an isomorphism acts as the isomorphism on points and on components;
   `SymplecticGeometry.StableCurve.TreeCurve.Iso.apply_restrictIncl_restrictMarking_point`: the
   carried-back marks are matched with `m'`.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrict_refl`,
+  `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrict_symm` and
+  `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrict_trans`: restriction respects identities,
+  inverses and composites, as `TauCeti.NodalGluing.Iso.restrict_refl`, `restrict_symm` and
+  `restrict_trans` do for isomorphisms of nodal curves.
 
 ## References
 
@@ -324,6 +329,53 @@ theorem coe_vertexEquiv_restrict_apply (e : C.Iso C')
     ((e.restrict hS hS' hne hne' m m' hv hm).toIso.vertexEquiv v : C'.V) =
       e.toIso.vertexEquiv v := by
   simp
+
+open scoped Manifold ContDiff in
+variable (C) in
+/-- **The restriction of the identity is the identity.** -/
+@[simp]
+theorem restrict_refl
+    (hv : ∀ v, v ∈ S ↔ (AuxiliaryIso.refl 𝓘(ℂ) ∞ C.markingSumEmpty).toIso.vertexEquiv v ∈ S)
+    (hm : ∀ l, AuxiliaryIso.refl 𝓘(ℂ) ∞ C.markingSumEmpty (C.restrictIncl S (m.point l)) =
+      C.restrictIncl S (m.point l)) :
+    Iso.restrict (AuxiliaryIso.refl 𝓘(ℂ) ∞ C.markingSumEmpty) hS hS hne hne m m hv hm =
+      AuxiliaryIso.refl _ _ _ :=
+  AuxiliaryIso.ext fun x ↦ C.injective_restrictIncl S <| by
+    rw [restrictIncl_restrict_apply, AuxiliaryIso.refl_apply, AuxiliaryIso.refl_apply]
+
+/-- **The restriction of an inverse is the inverse of the restriction.** -/
+@[simp]
+theorem restrict_symm (e : C.Iso C') (hv : ∀ v, v ∈ S' ↔ e.symm.toIso.vertexEquiv v ∈ S)
+    (hm : ∀ l, e.symm (C'.restrictIncl S' (m'.point l)) = C.restrictIncl S (m.point l)) :
+    Iso.restrict e.symm hS' hS hne' hne m' m hv hm =
+      (e.restrict hS hS' hne hne' m m'
+        (fun v ↦ by
+          rw [hv, AuxiliaryIso.toIso_symm, NodalGluing.Iso.vertexEquiv_symm,
+            Equiv.symm_apply_apply])
+        fun l ↦ by rw [← hm, AuxiliaryIso.apply_symm_apply]).symm :=
+  AuxiliaryIso.ext fun y ↦ EquivLike.injective (e.restrict hS hS' hne hne' m m' _ _) <|
+    C'.injective_restrictIncl S' <| by
+      rw [restrictIncl_restrict_apply, restrictIncl_restrict_apply, AuxiliaryIso.apply_symm_apply,
+        AuxiliaryIso.apply_symm_apply]
+
+variable {C'' : TreeCurve L} {S'' : Set C''.V} [DecidablePred (· ∈ S'')]
+  (hS'' : (serreGraph C''.data).IsConvex S'') (hne'' : S''.Nonempty)
+  (m'' : Marking (C''.data.restrict S'') L')
+
+/-- **The restriction of a composite is the composite of the restrictions.** -/
+theorem restrict_trans (e : C.Iso C') (e' : C'.Iso C'')
+    (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l))
+    (hv' : ∀ v, v ∈ S' ↔ e'.toIso.vertexEquiv v ∈ S'')
+    (hm' : ∀ l, e' (C'.restrictIncl S' (m'.point l)) = C''.restrictIncl S'' (m''.point l))
+    (hv'' : ∀ v, v ∈ S ↔ (e.trans e').toIso.vertexEquiv v ∈ S'')
+    (hm'' : ∀ l, e.trans e' (C.restrictIncl S (m.point l)) = C''.restrictIncl S'' (m''.point l)) :
+    Iso.restrict (e.trans e') hS hS'' hne hne'' m m'' hv'' hm'' =
+      (e.restrict hS hS' hne hne' m m' hv hm).trans
+        (e'.restrict hS' hS'' hne' hne'' m' m'' hv' hm') :=
+  AuxiliaryIso.ext fun x ↦ C''.injective_restrictIncl S'' <| by
+    rw [restrictIncl_restrict_apply, AuxiliaryIso.trans_apply, AuxiliaryIso.trans_apply,
+      restrictIncl_restrict_apply, restrictIncl_restrict_apply]
 
 end Iso
 
