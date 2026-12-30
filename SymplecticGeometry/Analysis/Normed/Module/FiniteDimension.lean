@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 import TauCeti.Data.Fintype.Lattice
 
@@ -32,12 +33,21 @@ compact set `K` and each `L x`, `x ∈ K`, is injective, then one constant works
 `c ↦ ∑ l, c l • b l x` of a family of vectors that depend continuously on `x` and are linearly
 independent at every point of `K`, this bounds the coordinates in the frame uniformly on `K`.
 
+Two facts about limits use these bounds or the continuity of linear maps: vectors whose images
+under maps tending to an injective one converge, converge themselves; and a family that tends to
+a point of a submodule `K` splits, along a complement of `K`, into a part in `K` with the same
+limit and a part in the complement.
+
 ## Main results
 
 * `ContinuousAt.linearMap_apply`: `t ↦ L t (e t)` is continuous at `x` if each `t ↦ L t f` and
   `e` are.
 * `LinearMap.exists_norm_le_mul_norm_apply`: an injective linear map `f` out of a
   finite-dimensional space satisfies `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
+* `Filter.Tendsto.tendsto_of_clm_apply_of_injective`: if `A i → T` with `T` injective and
+  `A i (v i) → T v₀`, then `v i → v₀`.
+* `Submodule.exists_tendsto_and_sub_mem_of_isCompl`: a family tending to a point of `K` differs,
+  by vectors of a complement `L` of `K`, from a family in `K` tending to the same point.
 * `LinearMap.exists_mul_norm_le_of_ker_inf_eq_bot`: a linear map whose kernel meets a submodule
   `T` only in `0` satisfies `C * ‖u‖ ≤ ‖f u‖` for some `C > 0` and every `u ∈ T`.
 * `LinearMap.exists_mul_norm_le_of_forall_ker_inf_eq_bot`: one such `C` serves a finite family
@@ -112,6 +122,40 @@ theorem exists_mul_norm_le_of_forall_ker_inf_eq_bot {ι : Type*} [Finite ι] {G 
     (mul_le_mul_of_nonneg_right (hcC i (hC0 i)) (norm_nonneg u)).trans (hC i u hu)⟩
 
 end LinearMap
+
+/-- **Convergence through an injective limit.** Let `A i` be continuous linear maps out of a
+finite-dimensional space tending to an injective map `T` along a filter `l`. If the vectors
+`A i (v i)` tend to `T v₀`, then the vectors `v i` tend to `v₀`. -/
+theorem Filter.Tendsto.tendsto_of_clm_apply_of_injective {ι : Type*} {l : Filter ι}
+    {A : ι → E →L[𝕜] F} {T : E →L[𝕜] F} (hA : Filter.Tendsto A l (𝓝 T))
+    (hT : Function.Injective T) {v : ι → E} {v₀ : E}
+    (hv : Filter.Tendsto (fun i ↦ A i (v i)) l (𝓝 (T v₀))) : Filter.Tendsto v l (𝓝 v₀) := by
+  obtain ⟨C, -, hC⟩ := LinearMap.exists_norm_le_mul_norm_apply T.toLinearMap hT
+  have hAv₀ : Filter.Tendsto (fun i ↦ A i v₀) l (𝓝 (T v₀)) :=
+    (isBoundedBilinearMap_apply.continuous.tendsto (T, v₀)).comp
+      (hA.prodMk_nhds tendsto_const_nhds)
+  have h0 : Filter.Tendsto (fun i ↦ 2 * C * ‖A i (v i) - A i v₀‖) l (𝓝 0) := by
+    simpa using (tendsto_iff_norm_sub_tendsto_zero.1 (hv.sub hAv₀)).const_mul (2 * C)
+  -- Eventually `‖x‖ ≤ 2 * C * ‖A i x‖` for every `x`; apply it to `v i - v₀`.
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  refine squeeze_zero' (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
+    ((hA.eventually_norm_le_mul_norm_apply hC).mono fun i hi ↦ ?_) h0
+  simpa using hi (v i - v₀)
+
+/-- **Splitting a convergent family along a complement.** Let `K` and `L` be complements in a
+finite-dimensional space `E`, and let `N i` tend to a point `N₀` of `K` along `l`. Then there are
+`κ i ∈ K` with `κ i → N₀` and `N i - κ i ∈ L`: the projections of `N i` onto `K` along `L`. -/
+theorem Submodule.exists_tendsto_and_sub_mem_of_isCompl {K L : Submodule 𝕜 E} (hK : IsCompl K L)
+    {ι : Type*} {l : Filter ι} {N : ι → E} {N₀ : E} (hN₀ : N₀ ∈ K)
+    (hN : Filter.Tendsto N l (𝓝 N₀)) :
+    ∃ κ : ι → E, (∀ i, κ i ∈ K) ∧ Filter.Tendsto κ l (𝓝 N₀) ∧ ∀ i, N i - κ i ∈ L := by
+  refine ⟨fun i ↦ K.projection L hK (N i), fun i ↦ projection_apply_mem hK (N i), ?_,
+    fun i ↦ ?_⟩
+  · have hc : Continuous (K.projection L hK) := LinearMap.continuous_of_finiteDimensional _
+    simpa only [projection_apply_left hK ⟨N₀, hN₀⟩, Function.comp_def] using
+      (hc.tendsto N₀).comp hN
+  · convert projection_apply_mem hK.symm (N i) using 1
+    rw [sub_eq_iff_eq_add', projection_add_projection_eq_self]
 
 namespace IsCompact
 
