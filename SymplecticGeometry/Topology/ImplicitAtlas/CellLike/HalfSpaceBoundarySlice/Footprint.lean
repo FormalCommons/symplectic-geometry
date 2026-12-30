@@ -9,14 +9,15 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.HalfSpaceBoundarySlice.Orientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryIsoPullback
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.PullbackFinrankEq
-import SymplecticGeometry.Topology.Sheaves.Pullback.Hexagon
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
+import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
 # The footprint side of the sign of the slice comparison on the boundary slice
 
 Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`, let `I ⊆ J`, and
-write `Y_J^t = σ.regStratumIic J t`, `∂Y_J^t = σ.regStratumIio J t` and `C_IJ = 𝒜.regLocusSlice h`.
+write `m_I = ∑ α ∈ I, finrank ℝ (E α)`, `Y_J^t = σ.regStratumIic J t`,
+`∂Y_J^t = σ.regStratumIio J t` and `C_IJ = 𝒜.regLocusSlice h`.
 Where `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat` is nonzero, `C' = Y_J^t ↓∩ C_IJ` is
 charted on the half-space of `f_I` by the normal coordinate
 `isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners`; write `∂C'` for its manifold
@@ -147,9 +148,10 @@ private theorem pullback_map_orientationSheafBoundaryIso_hom_comp_regStratumIic 
 /-- **The footprint side of the sign of the slice comparison on the boundary slice.** Let
 `I ⊆ J` with `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat ≠ 0`, and let `C'`, `∂C'`,
 `j`, `S`, `β`, `D`, `φ_C` and `ψ'` be as in the module docstring; write `ι : D → C'` for the
-inclusion, `ψ_C` and `ψ_D` for the footprint maps of `C'` and `D`, `φ_I` for `boundaryHomeomorph`
-of `Y_I^t`, and `h'` for the half-space normal coordinate of `C'`. Then two morphisms of sheaves
-of `k`-modules on `S`, from `φ_C^* ι^* Hom(k ⊗ o(E_(J∖I)), o_(Y_J^t)|_(C'))` to
+inclusion, `ψ_C` and `ψ_D` for the footprint maps of `C'` and `D`, `i_I : ∂Y_I^t → Y_I^t` for
+the inclusion, `φ_I` for `boundaryHomeomorph` of `Y_I^t`, and `h'` for the half-space normal
+coordinate of `C'`. Then two morphisms of sheaves of `k`-modules on `S`, from
+`φ_C^* ι^* Hom(k ⊗ o(E_(J∖I)), o_(Y_J^t)|_(C'))` to
 `ψ'^* o_(∂Y_I^t)`, agree, `o_(∂Y_I^t)` being the orientation sheaf of the manifold boundary of
 `Y_I^t` for the half-space model of `f_I`, charted on `ker f_I`:
 
