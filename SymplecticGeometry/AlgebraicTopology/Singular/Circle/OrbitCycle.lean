@@ -214,6 +214,8 @@ def circleOrbitHomotopy (γ : Path v v') :
   map_zero_left u := by simp
   map_one_left u := by simp
 
+/-- The homotopy of orbit maps along `γ` sends `(t, u)` to `AddCircle.toCircle u.down • γ t`. -/
+@[simp]
 theorem circleOrbitHomotopy_apply (γ : Path v v')
     (p : unitInterval × TopCat.uliftFunctor.{u}.obj (TopCat.of circle)) :
     circleOrbitHomotopy γ p = AddCircle.toCircle p.2.down • γ p.1 :=
@@ -243,15 +245,14 @@ theorem singularChains_d_orbitHomotopyChain (γ : Path v v') (w : circle.orienta
     ((singularChains R).obj Y).d 2 1 (orbitHomotopyChain R γ w) =
       orbitCycle Y R v w - orbitCycle Y R v' w := by
   have h := ConcreteCategory.congr_hom (((circleOrbitHomotopy γ).singularChainComplexFunctorObjMap
-      (ModuleCat.of R R)).comm 1) (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1
-        (circle.fundamentalSingularChain ⊤ w))
-  rw [dNext_eq _ (show (ComplexShape.down ℕ).Rel 1 0 from rfl),
-    prevD_eq _ (show (ComplexShape.down ℕ).Rel 2 1 from rfl)] at h
-  simp only [ModuleCat.hom_add, LinearMap.add_apply, ModuleCat.comp_apply,
+      (ModuleCat.of R R)).hom_comp_d (i' := 0) (i := 1) (k := 2) rfl rfl)
+    (TopCat.uliftIntCastChainsHom.{0, u} R (TopCat.of circle) 1
+      (circle.fundamentalSingularChain ⊤ w))
+  simp only [ModuleCat.hom_sub, LinearMap.sub_apply, ModuleCat.comp_apply,
     TopCat.singularChains_d_uliftIntCastChainsHom] at h
-  rw [d_circle_fundamentalSingularChain, map_zero, map_zero, zero_add] at h
+  rw [d_circle_fundamentalSingularChain, map_zero, map_zero, sub_zero] at h
   rw [orbitCycle_apply, orbitCycle_apply, orbitHomotopyChain_apply]
-  exact eq_sub_of_add_eq h.symm
+  exact h
 
 variable (P : TopCat.{u}) [Unique P]
 
@@ -274,15 +275,14 @@ theorem exists_singularChains_d_eq_sub_orbitHomotopyChain {B : TopCat.{u}} (p : 
   refine ⟨(H'.singularChainComplexFunctorObjMap (ModuleCat.of R R)).hom 2 3
     (orbitCyclePointChain R P w), ?_⟩
   have h := ConcreteCategory.congr_hom ((H'.singularChainComplexFunctorObjMap
-      (ModuleCat.of R R)).comm 2) (orbitCyclePointChain R P w)
-  rw [dNext_eq _ (show (ComplexShape.down ℕ).Rel 2 1 from rfl),
-    prevD_eq _ (show (ComplexShape.down ℕ).Rel 3 2 from rfl)] at h
-  simp only [ModuleCat.hom_add, LinearMap.add_apply, ModuleCat.comp_apply] at h
+      (ModuleCat.of R R)).hom_comp_d (i' := 1) (i := 2) (k := 3) rfl rfl)
+    (orbitCyclePointChain R P w)
+  simp only [ModuleCat.hom_sub, LinearMap.sub_apply, ModuleCat.comp_apply] at h
   -- The homotopy of the path `p ∘ γ`, precomposed with the map of the model circle to `P`, is
   -- `p` composed with the homotopy of orbit maps.
   have sq : (circleOrbitMap v ≫ c) ▷ TopCat.I ≫ H'.h = (circleOrbitHomotopy γ).h ≫ p := by
     ext x
-    simp [TopCat.Homotopy.h_hom_apply, circleOrbitHomotopy_apply, hp, H']
+    simp [TopCat.Homotopy.h_hom_apply, hp, H']
     -- Both sides are `p (γ t)` by the definitions of `Path.toHomotopyConst`, `Path.map` and of
     -- whiskering in `TopCat`, which `simp` does not unfold under the coercion `TopCat.Hom.hom`.
     rfl
@@ -293,9 +293,7 @@ theorem exists_singularChains_d_eq_sub_orbitHomotopyChain {B : TopCat.{u}} (p : 
   rw [ModuleCat.comp_apply, ModuleCat.comp_apply, Functor.map_comp, HomologicalComplex.comp_f,
     ModuleCat.comp_apply, ← orbitCycle_apply, ← singularChains_d_orbitCyclePointChain c v w,
     ← orbitHomotopyChain_apply] at hc
-  rw [hc] at h
-  rw [h]
-  abel
+  rwa [hc] at h
 
 end Homotopy
 
