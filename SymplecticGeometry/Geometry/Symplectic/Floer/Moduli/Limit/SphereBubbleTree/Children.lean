@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.ConvergentRoot
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentChildren
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ReadingsAndCentres
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.SortPoints
 

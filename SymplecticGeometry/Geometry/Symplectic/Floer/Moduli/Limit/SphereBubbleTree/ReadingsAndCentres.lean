@@ -5,10 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.LevelOrNeck
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.ConvergentRoot
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 
 /-!
 # Readings and centres at the levels of the tree of a sphere component's limit
@@ -16,9 +15,15 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 Let `T : SymplecticGeometry.Floer.BubbleLevelTree w₀` be the tree of a sphere component's limit,
 and suppose that trees of levels `SA z` hang from the root of `T` at points `z` of the affine
 chart, and trees `SB z` at points of the chart at `∞`, through maps `fA z` and `fB z` of their
-levels, as `SphereBubbleTreeLimit.exists_bubbleLevelTree` (`Graft.lean`) gives them. This file
-builds readings and centres at the levels of `T` (`BubbleLevelTree.ReadingsAndCentres`,
-`LevelOrNeck.lean`) from these trees.
+levels, as `SphereBubbleTreeLimit.exists_bubbleLevelTree` (`Graft.lean`) gives them.
+
+This file defines `BubbleLevelTree.ReadingsAndCentres`: readings `D.R` of the points of the
+Riemann sphere and centres `D.p` at the levels of `T`. A point of the Riemann sphere is read at
+the root of `T` in the affine chart, at the image `fA z i` of a level `i` of `SA z` by the level
+coordinates of `i` of its reading in the affine chart, and at the image `fB z i` by those of its
+reading in the chart at `∞`; the centres at the images of the levels of these trees are their
+centres, read in the coordinates of `T`. The file then builds such readings and centres from
+these trees.
 
 ## Proof
 
@@ -46,6 +51,7 @@ charts; they are `0` elsewhere. They tend to the point `T.w` of each image level
 
 In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 
+* `ReadingsAndCentres`: readings of points and centres at the levels of `T`;
 * `exists_readingsAndCentres`: readings and centres at the levels of `T`, the readings being
   eventually injective on the finite points, and the centres tending to the point `T.w` of each
   image level, except possibly at the roots of the trees `SB z`, where the theorem says nothing
@@ -73,6 +79,50 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
   [IsManifold I (⊤ : ℕ∞) M] {F : Type*} [NormedAddCommGroup F]
   {ω : SmoothTwoForm I M} {J₀ : SmoothAlmostComplexStructure I M} {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
   {e : M → F} {uA uB : ℕ → ℝ × ℝ → M} {zA : A → ℝ × ℝ} {zB : B → ℝ × ℝ}
+
+/-- **Readings and centres at the levels of `T`.** Let trees of levels `SA z` and `SB z` map to
+the levels of `T` by `fA z` and `fB z`. Readings `R l n y` of the points `y` of the Riemann
+sphere at the levels `l` of `T` and the steps `n`, with centres `p l n`, are:
+
+* at the root of `T`, the reading of `y` in the affine chart;
+* at `fA z i`, the level coordinates of `i` of the reading of `y` in the affine chart, and at
+  `fB z i`, those of its reading in the chart at `∞`;
+* for centres at the image of a level `j` other than a root, the centres `s' j` of `j`;
+* for centres at the image of the root of `SA z`, its composed centres `s + ε • s'`, and at the
+  image of the root of `SB z`, the image of its composed centres under `1 / ·`, read in `ℝ × ℝ`
+  through `Complex.equivRealProdCLM`.
+
+Nothing is said of the other levels. `exists_readingsAndCentres`, below, gives such readings and
+centres when the roots of all `SA z` and `SB z` are `IsConvergentRoot`s, the map from the levels
+of all the trees to those of `T` is injective and misses its root, and `fA z` and `fB z` keep the
+points `T.w` of the levels other than the roots and send the root of `SA z` to a level at
+`zA z`. -/
+structure ReadingsAndCentres
+    {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
+    {mA : A → ℝ} {mB : B → ℝ} (T : BubbleLevelTree w₀)
+    (SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (PA z) (s₀A z) (ε₀A z) (zA z)
+      (mA z))
+    (fA : ∀ z, (SA z).ι → T.ι)
+    (SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
+      (mB z))
+    (fB : ∀ z, (SB z).ι → T.ι) where
+  /-- The reading `R l n y` of a point `y` of the Riemann sphere at the level `l` and the step
+  `n`. -/
+  R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ
+  /-- The centre `p l n` of the level `l` at the step `n`. -/
+  p : T.ι → ℕ → ℝ × ℝ
+  R_root (n : ℕ) (y : OnePoint ℂ) : R T.root n y = equivRealProdCLM (affineChart y)
+  R_fA (z : A) (i : (SA z).ι) (n : ℕ) (y : OnePoint ℂ) :
+    R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))
+  R_fB (z : B) (i : (SB z).ι) (n : ℕ) (y : OnePoint ℂ) :
+    R (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y))
+  p_fA (z : A) (j : (SA z).ι) (hj : j ≠ (SA z).root) : p (fA z j) = (SA z).s' j
+  p_fA_root (z : A) (ν : ℕ) : p (fA z (SA z).root) ν =
+    (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν
+  p_fB (z : B) (j : (SB z).ι) (hj : j ≠ (SB z).root) : p (fB z j) = (SB z).s' j
+  p_fB_root (z : B) (ν : ℕ) : p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
+    ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹
 
 /-- **Readings and centres at the levels of `T`.** Let `SA z` and `SB z` be families of levels
 whose roots are `IsConvergentRoot`s for their points `zA z` and `zB z`, and let `fA z` and `fB z`

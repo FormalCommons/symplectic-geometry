@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.SortPoints
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ReadingsAndCentres
 
 /-!
 # The level or neck data of one child of a sphere component, in the tree of its limit
@@ -16,29 +17,22 @@ affine chart, and trees `SB z` hanging from it at points of the chart at `∞`, 
 `fA z` and `fB z` of their levels, as `Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`
 (`Graft.lean`) gives them.
 
-This file defines `BubbleLevelTree.ReadingsAndCentres`: readings `D.R` of the points of the
-Riemann sphere and centres `D.p` at the levels of `T`. A point `y n` of the Riemann sphere, the
-point of a child of the sphere component, is read at the root of `T` in the affine chart, at the
-image `fA z i` of a level `i` of `SA z` by the level coordinates of `i` of its reading in the
-affine chart, and at the image `fB z i` by the level coordinates of `i` of its reading in the
-chart at `∞`; the centres at the images of the levels of these trees are their centres, read in
-the coordinates of `T`. `BubbleLevelTree.exists_readingsAndCentres` (`ReadingsAndCentres.lean`)
-gives such readings and centres.
-
-It also defines `BubbleLevelTree.IsChildPlace`, the four places where such points can
-fall in `T` along a subsequence: they tend to `∞`, or to a point of `ℂ` off the children of the
-root of `T`, or they are placed in a tree `SA z` or `SB z`. These are the places that
-`Trajectory.exists_pos_forall_exists_strictMono_isChildPlace`
-(`SphereComponentChildren.lean`, in the namespace `SymplecticGeometry.Floer`) finds for the
-children of a sphere component. The file then shows that in each of the last three places the
-points either tend to `∞`, which happens only in a tree `SB z` with `zB z` equal to `0`, or give
-the data of a level `l` of `T`, at which the readings tend to a point at which no child of `l` is
-found, or the data of a neck of `T` above a level `m`, in which the readings at the parent of `m`
-tend to the point `T.w m` while they eventually avoid the centres `D.p m`, which tend to that
-point (`BubbleLevelTree.IsLevelOrNeck`, `BubbleTreeHang/SortPoints.lean`). These are the data that
+This file defines `BubbleLevelTree.IsChildPlace`, the four places where points of the Riemann
+sphere, such as the points of the children of the sphere component, can fall in `T` along a
+subsequence: they tend to `∞`, or to a point of `ℂ` off the children of the root of `T`, or they are
+placed in a tree `SA z` or `SB z`. These are the places that
+`Trajectory.exists_pos_forall_exists_strictMono_isChildPlace` (`SphereComponentChildren.lean`, in
+the namespace `SymplecticGeometry.Floer`) finds for the children of a sphere component. The file
+then shows that in each of the last three places the points either tend to `∞`, which happens only
+in a tree `SB z` with `zB z` equal to `0`, or give the data of a level `l` of `T`, at which the
+readings `D.R` (`BubbleLevelTree.ReadingsAndCentres`, `ReadingsAndCentres.lean`) tend to a point at
+which no child of `l` is found, or the data of a neck of `T` above a level `m`, in which the
+readings at the parent of `m` tend to the point `T.w m` while they eventually avoid the centres
+`D.p m`, which tend to that point (`BubbleLevelTree.IsLevelOrNeck`,
+`BubbleTreeHang/SortPoints.lean`). These are the data that
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
-(`BubbleTreeHang/Necks.lean`, in the same namespace) takes for the trees hung on a level and
-those put in a neck.
+(`BubbleTreeHang/Necks.lean`, in the same namespace) takes for the trees hung on a level and those
+put in a neck.
 
 ## Proof
 
@@ -63,7 +57,6 @@ finite. In the fourth they tend to the image of `zB z` under the chart at `∞`:
 
 In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 
-* `ReadingsAndCentres`: readings of points and centres at the levels of `T`;
 * `IsChildPlace`: where points fall in `T` along a subsequence;
 * `IsChildPlace.comp`: the place persists along further subsequences;
 * `IsChildPlace.compStrictMono`: the place carries over to the points and the trees read along a
@@ -129,50 +122,6 @@ def IsChildPlace
       (SB z).IsLevelOrNeckLimit T U (fB z) φ (fun n ↦ equivRealProdCLM (invChart (y n))) v ∧
       Tendsto (fun n ↦ equivRealProdCLM (affineChart (y (φ n)))) atTop
         (𝓝 (T.w (fB z (SB z).root)))
-
-/-- **Readings and centres at the levels of `T`.** Let trees of levels `SA z` and `SB z` map to
-the levels of `T` by `fA z` and `fB z`. Readings `R l n y` of the points `y` of the Riemann
-sphere at the levels `l` of `T` and the steps `n`, with centres `p l n`, are:
-
-* at the root of `T`, the reading of `y` in the affine chart;
-* at `fA z i`, the level coordinates of `i` of the reading of `y` in the affine chart, and at
-  `fB z i`, those of its reading in the chart at `∞`;
-* for centres at the image of a level `j` other than a root, the centres `s' j` of `j`;
-* for centres at the image of the root of `SA z`, its composed centres `s + ε • s'`, and at the
-  image of the root of `SB z`, the image of its composed centres under `1 / ·`, read in `ℝ × ℝ`
-  through `Complex.equivRealProdCLM`.
-
-Nothing is said of the other levels. `BubbleLevelTree.exists_readingsAndCentres`
-(`ReadingsAndCentres.lean`) gives such readings and centres when the roots of all `SA z` and
-`SB z` are `IsConvergentRoot`s, the map from the levels of all the trees to those of `T` is
-injective and misses its root, and `fA z` and `fB z` keep the points `T.w` of the levels other
-than the roots and send the root of `SA z` to a level at `zA z`. -/
-structure ReadingsAndCentres
-    {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
-    {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
-    {mA : A → ℝ} {mB : B → ℝ} (T : BubbleLevelTree w₀)
-    (SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (PA z) (s₀A z) (ε₀A z) (zA z)
-      (mA z))
-    (fA : ∀ z, (SA z).ι → T.ι)
-    (SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
-      (mB z))
-    (fB : ∀ z, (SB z).ι → T.ι) where
-  /-- The reading `R l n y` of a point `y` of the Riemann sphere at the level `l` and the step
-  `n`. -/
-  R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ
-  /-- The centre `p l n` of the level `l` at the step `n`. -/
-  p : T.ι → ℕ → ℝ × ℝ
-  R_root (n : ℕ) (y : OnePoint ℂ) : R T.root n y = equivRealProdCLM (affineChart y)
-  R_fA (z : A) (i : (SA z).ι) (n : ℕ) (y : OnePoint ℂ) :
-    R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))
-  R_fB (z : B) (i : (SB z).ι) (n : ℕ) (y : OnePoint ℂ) :
-    R (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y))
-  p_fA (z : A) (j : (SA z).ι) (hj : j ≠ (SA z).root) : p (fA z j) = (SA z).s' j
-  p_fA_root (z : A) (ν : ℕ) : p (fA z (SA z).root) ν =
-    (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν
-  p_fB (z : B) (j : (SB z).ι) (hj : j ≠ (SB z).root) : p (fB z j) = (SB z).s' j
-  p_fB_root (z : B) (ν : ℕ) : p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
-    ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹
 
 section IsChildPlace
 
