@@ -47,8 +47,9 @@ These are the forms for two vector spaces of
 `stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom` and
 `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph`. The
 first, like its form for one vector space, is a case of the `TopCat.Sheaf` lemma
-`stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, and the second of
-`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeo`.
+`stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, and the second of the lemma
+`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeomorph`
+of the same namespace.
 At a point of the interior of `M`, read in local homology through
 `orientationSheafStalkIsoOfMemInterior` on both sides, the stalk isomorphism is the change of
 degree from `dim E₁` to `dim E₂` followed by the map of local homology of `φ`, as the theorem
@@ -189,7 +190,9 @@ theorem germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_assoc
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom.hom.app
           (Opposite.op V) ≫
         (orientationSheaf k N I₂).presheaf.germ V (φ x) hx ≫ h := by
-  apply reassoc_of% @germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom
+  rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
+  exact TopCat.Sheaf.germ_stalkIsoOfHomeomorph_hom_assoc (X := TopCat.of M) (Y := TopCat.of N) φ _ V
+    x hx h
 
 /-- For a homeomorphism `φ : M ≃ₜ N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
 dimension, and a morphism of sheaves `S : G ⟶ orientationSheaf k M I₁` on `M`, the stalk map at
@@ -245,8 +248,9 @@ stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfFinra
           ((TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).inv y)).hom ≫
         eqToHom (congrArg (orientationSheaf k N I₂).presheaf.stalk (by simp)) := by
   rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
+  -- the lemma's name starts at the column of the tactic, since it is 98 characters long
   exact open TopCat.Sheaf in
-    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeo
+  stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeomorph
       (ModuleCat.{w} k) (X := TopCat.of M) (Y := TopCat.of N) φ
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ) S y
 
@@ -264,12 +268,9 @@ private theorem orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_eq
         (orientationSheafStalkIsoOfHomeomorph k I₂ I₂ φ x).hom := by
   rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
     orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_def,
-    orientationSheafStalkIsoOfHomeomorph_def, TopCat.Sheaf.stalkIsoOfHomeomorph_def,
-    TopCat.Sheaf.stalkIsoOfHomeomorph_def, Iso.trans_hom, Iso.trans_hom]
-  exact (eq_whisker (TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom
-    (TopCat.isInducing_of_isIso
-      (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom) _ _ x) _).trans
-    (Category.assoc _ _ _)
+    orientationSheafStalkIsoOfHomeomorph_def]
+  exact TopCat.Sheaf.stalkIsoOfHomeomorph_mapIso_eqToIso_trans_hom (X := TopCat.of M)
+    (Y := TopCat.of N) φ _ _ x
 
 /-- At a point `p` of the interior of `M` for `I₁`, and a point `q` of the interior of `N` for
 `I₂` equal to `φ p`, the stalk isomorphism `orientationSheafStalkIsoOfFinrankEqOfHomeomorph` at

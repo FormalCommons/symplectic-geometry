@@ -85,8 +85,8 @@ along `φ`, followed by the transport, acts on the stalk at `y`, read through
 `TopCat.Sheaf.stalkPullbackIso`, as the stalk isomorphism at `φ⁻¹ y` followed by the
 identification of the stalks at `φ (φ⁻¹ y) = y`
 (`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph`, a case of
-the lemma of `TopCat.Sheaf`
-`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeo`).
+`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeomorph`
+in `TopCat.Sheaf`).
 The stalk maps of pushforwards along `φ`, and along `φ` followed by a continuous map, are read
 as for continuous maps, at the point `(TopCat.isoOfHomeo φ).hom x` and followed by the
 identification of the stalks there and at `φ x`
@@ -679,7 +679,9 @@ theorem germ_orientationSheafStalkIsoOfHomeomorph_hom_assoc (φ : M ≃ₜ N) (V
         (orientationSheafStalkIsoOfHomeomorph k I I' φ x).hom ≫ h =
       (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom.hom.app (Opposite.op V) ≫
         (orientationSheaf k N I').presheaf.germ V (φ x) hx ≫ h := by
-  apply reassoc_of% @germ_orientationSheafStalkIsoOfHomeomorph_hom
+  rw [orientationSheafStalkIsoOfHomeomorph_def]
+  exact TopCat.Sheaf.germ_stalkIsoOfHomeomorph_hom_assoc (X := TopCat.of M) (Y := TopCat.of N) φ _ V
+    x hx h
 
 /-- For a homeomorphism `φ : M ≃ₜ N` and a morphism of sheaves `S : G ⟶ orientationSheaf k M I` on
 `M`, the stalk map at `(TopCat.isoOfHomeo φ).hom x` of the pushforward of `S` along
@@ -768,8 +770,9 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIs
       (orientationSheafStalkIsoOfHomeomorph k I I' f
           ((TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) f).inv y)).hom ≫
         eqToHom (congrArg (orientationSheaf k N I').presheaf.stalk (by simp)) := by
+  -- the lemma's name starts at the column of the tactic, since it is 98 characters long
   have h := open TopCat.Sheaf in
-    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeo
+  stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeomorph
       (ModuleCat.{w} k) (X := TopCat.of M) (Y := TopCat.of N) f
       (orientationSheafPushforwardIsoOfHomeomorph k I I' f) (𝟙 _) y
   simp only [CategoryTheory.Functor.map_id, Category.id_comp,

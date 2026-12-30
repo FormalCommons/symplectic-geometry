@@ -207,7 +207,7 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp` for its
   action on stalks when followed by the pushforward of a morphism `S : G ⟶ F` and an isomorphism
   `H.hom_* F ≅ G'`, as the stalk map of `S` and `TopCat.Presheaf.stalkIsoOfPushforwardIso`, and
-  `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeo`
+`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeomorph`
   for the same with `TopCat.Sheaf.stalkIsoOfHomeomorph`, for `H = TopCat.isoOfHomeo φ`;
   `TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`
   identifies it with Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
@@ -834,7 +834,7 @@ the stalk map of `S` at that point, followed by `stalkIsoOfHomeomorph` and by th
 the stalks of `G'` at the equal points `φ ((TopCat.isoOfHomeo φ).inv y)` and `y`. -/
 @[reassoc]
 theorem
-stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeo
+stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeomorph
     (φ : X ≃ₜ Y) {F G : X.Sheaf A} {G' : Y.Sheaf A}
     (α : (pushforward A (isoOfHomeo φ).hom).obj F ≅ G') (S : G ⟶ F) (y : Y) :
     (stalkPullbackIso _ (isoOfHomeo φ).inv G y).hom ≫
