@@ -36,7 +36,7 @@ of the half-space normal coordinate of `C'`, followed by the boundary isomorphis
 
 ## Main definitions and results
 
-* `regStratumIioSliceInclusion`: the inclusion `D → C'`.
+* `regStratumIioSliceInclusion`: the inclusion `D → C'`, as `ContinuousMap.restrictPreimage`.
 * `ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint`,
   `ofHom_regStratumIioSliceInclusion_comp_subtypeVal`: the squares of footprint maps and of
   inclusions that `D → C'` makes with the boundaries `∂Y_I^t → Y_I^t` and `∂Y_J^t → Y_J^t`.
@@ -88,14 +88,15 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   (k : Type u) [CommRing k]
 
 /-- The inclusion `∂Y_J^t ↓∩ C_IJ → Y_J^t ↓∩ C_IJ` of the slice of the boundary of a closed
-stratum into the slice of the closed stratum. -/
-def regStratumIioSliceInclusion {I J : Finset A} (h : I ⊆ J) (t : S) :
-    C(σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h, σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) where
-  toFun x :=
-    ⟨Set.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset x.val, x.property⟩
-  continuous_toFun :=
-    ((continuous_inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset).comp
-      continuous_subtypeVal).subtype_mk _
+stratum into the slice of the closed stratum: `ContinuousMap.restrictPreimage` of the inclusion
+`∂Y_J^t → Y_J^t` to `Y_J^t ↓∩ C_IJ`. It is an abbreviation, so that the API of
+`ContinuousMap.restrictPreimage` applies to it; it is stated with source `∂Y_J^t ↓∩ C_IJ`, the
+source of the footprint map `regLocusSliceInterFootprint` of the boundary, rather than the
+preimage `ContinuousMap.restrictPreimage` has. -/
+abbrev regStratumIioSliceInclusion {I J : Finset A} (h : I ⊆ J) (t : S) :
+    C(σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h, σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) :=
+  (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
+    (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)
 
 /-- `regStratumIioSliceInclusion` keeps the underlying point of the regular locus. -/
 @[simp]
