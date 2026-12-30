@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceSign
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceOrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose

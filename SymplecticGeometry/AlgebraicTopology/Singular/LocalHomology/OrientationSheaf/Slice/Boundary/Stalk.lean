@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Basic
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
-import SymplecticGeometry.Topology.Sheaves.Compose
+import SymplecticGeometry.Topology.Sheaves.Compose.ModuleCat
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 
 /-!

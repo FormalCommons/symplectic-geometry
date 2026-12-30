@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 
 /-!
 # Swapping two twists of a sheaf past a pullback
@@ -19,7 +19,7 @@ along a continuous map `f`, by the comparison morphism
 when the twist preserves the colimits that define stalks. This file shows that the swap commutes
 with moving both twists past `f^*`. The same statement for the pushforward `f_*`,
 `TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_pushforwardSheafComposeIso_hom`, is in
-`SymplecticGeometry.Topology.Sheaves.Compose`.
+`SymplecticGeometry.Topology.Sheaves.Compose.Basic`.
 
 ## Main declarations
 

@@ -39,6 +39,8 @@ section that freely generates every stalk, and so trivialize `F` on all of `X`.
 * `TopCat.Sheaf.isLocallyConstantIn_iff_forall_exists_bijective_smul_germ`: `F` is locally
   constant with value `k` if and only if every point has an open neighbourhood `U` with a
   section over `U` that freely generates the stalks at the points of `U`.
+* `CategoryTheory.Sheaf.IsLocallyConstantIn.nonempty_stalk_linearEquiv`: every stalk of such a
+  sheaf is linearly equivalent to `k`.
 * `TopCat.Sheaf.exists_map_eq_and_bijective_smul_germ_of_isCompatible`: local generators over an
   open cover that agree on the overlaps glue to a global section that freely generates every
   stalk.
@@ -107,6 +109,16 @@ theorem isLocallyConstantIn_iff_forall_exists_bijective_smul_germ
         fun z ↦ (bijective_smul_germ_sheafRestrict_iff F U _ z).2 ?_).symm⟩⟩
     rw [Presheaf.germ_res_apply]
     exact hs z z.property
+
+/-- Every stalk of a sheaf of `k`-modules that is locally constant with value `k` is linearly
+equivalent to `k`. -/
+theorem _root_.CategoryTheory.Sheaf.IsLocallyConstantIn.nonempty_stalk_linearEquiv
+    {F : X.Sheaf (ModuleCat.{u} k)}
+    (hF : F.IsLocallyConstantIn (Opens.grothendieckTopology X)
+      (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure) (x : X) :
+    Nonempty (F.presheaf.stalk x ≃ₗ[k] k) := by
+  obtain ⟨U, hx, s, hs⟩ := (isLocallyConstantIn_iff_forall_exists_bijective_smul_germ F).1 hF x
+  exact ⟨(LinearEquiv.ofBijective (LinearMap.toSpanSingleton k _ _) (hs x hx)).symm⟩
 
 section Gluing
 

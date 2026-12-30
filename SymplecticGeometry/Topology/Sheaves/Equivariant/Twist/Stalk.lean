@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Basic
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom

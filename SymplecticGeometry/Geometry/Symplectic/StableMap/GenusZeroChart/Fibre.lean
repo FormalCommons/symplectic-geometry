@@ -181,10 +181,7 @@ theorem exists_genusZeroNormalizationLift (b : GenusZeroBase r) :
   · rw [genusZeroNodalCurveFamily_incl_apply, Function.comp_apply, Homeomorph.symm_apply_apply,
       coe_genusZeroFibreHomeomorph, coe_normalizationLift hC hz]
   · exact isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp
-      ((nodalCurveFamily (Fin 2 ⊕ Fin r)).isHolomorphicAt_iff.2
-        ⟨(contMDiffAt_normalizationLift hC hz).mdifferentiableAt (by simp),
-          mfderiv_normalizationLift_mem_verticalSpace hC hz,
-          isComplexLinear_mfderiv_normalizationLift hC hz⟩)
+      (isHolomorphicAt_normalizationLift hC hz)
 
 /-- **The sections of the marks are smooth.** -/
 theorem contMDiff_genusZeroMarkSection (k : Fin 2 ⊕ Fin r) :
