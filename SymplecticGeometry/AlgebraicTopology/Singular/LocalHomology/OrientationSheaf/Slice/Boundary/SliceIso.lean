@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
-import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom
+import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 
 /-!
 # The slice isomorphism followed by the boundary map of the slice, through a boundary class
