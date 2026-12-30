@@ -32,6 +32,7 @@ of twisted sheaves on two spaces passes to subspaces:
   two outer paths agree, two chains of identifications of iterated pullbacks along it agree;
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_chain_eq`: two longer such chains, one of them
   passing through `TopCat.Sheaf.pullbackIdIso`, agree; they are compared on stalks;
+  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_chain_comp_eq` is the same followed by a morphism;
 * `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`: let `Φ` and `Φ'` be
   isomorphisms `Hom(Λ, i^* F) ≅ ψ^* G` and `Hom(Λ', i'^* F') ≅ ψ'^* G'` of sheaves on spaces `C`
   and `C'`, compatible along a map `C' → C` with given isomorphisms of `F'`, `G'` with pullbacks
@@ -270,6 +271,40 @@ theorem pullbackCompIsoOfEq_hom_app_chain_eq {W D Y Z P P' Q D' : TopCat.{w}} (j
     Functor.id_obj, Functor.comp_obj, Presheaf.eqToHom_congrArg_stalk,
     CategoryTheory.Functor.map_id, ObjectProperty.FullSubcategory.id_hom, Category.comp_id,
     Presheaf.stalkSpecializes_comp_assoc, stalkPullbackIso_hom_comp_stalkSpecializes_assoc]
+
+/-- `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_chain_eq` followed by a morphism
+`ψ : m^* O ⟶ G` of sheaves on `Q`: the first chain with `f'^* e^* p^* ψ` inserted after its fifth
+factor, and continued on `G`, is the second chain followed by `f'^* p'^* ψ`. -/
+theorem pullbackCompIsoOfEq_hom_app_chain_comp_eq {W D Y Z P P' Q D' : TopCat.{w}} (j : W ⟶ D)
+    (a : D ⟶ Y) (i : Y ⟶ Z) (f : W ⟶ P) (p : P ⟶ Q) (q : Q ⟶ Y) (f' : W ⟶ P') (e : P' ⟶ P)
+    (p' : P' ⟶ Q) (ι : D ⟶ D') (a' : D' ⟶ Z) (m : Q ⟶ Z) (hj : j ≫ a = (f ≫ p) ≫ q)
+    (hf : f' ≫ e = f) (hm : q ≫ i = m) (hp : e ≫ p = p') (hι : ι ≫ a' = a ≫ i) (O : Z.Sheaf A)
+    {G : Q.Sheaf A} (ψ : (pullback A m).obj O ⟶ G) :
+    (pullbackCompIsoOfEq A hj).hom.app ((pullback A i).obj O) ≫
+      (pullbackCompIsoOfEq A (f := f ≫ p) (g := q) rfl).inv.app ((pullback A i).obj O) ≫
+      (pullbackCompIsoOfEq A (f := f) (g := p) rfl).inv.app
+        ((pullback A q).obj ((pullback A i).obj O)) ≫
+      (pullbackCompIsoOfEq A hf).inv.app ((pullback A p).obj ((pullback A q).obj
+        ((pullback A i).obj O))) ≫
+      (pullback A f').map ((pullback A e).map ((pullback A p).map
+        ((pullbackCompIsoOfEq A hm).hom.app O))) ≫
+      (pullback A f').map ((pullback A e).map ((pullback A p).map ψ)) ≫
+      (pullback A f').map ((pullbackCompIsoOfEq A hp).hom.app G) ≫
+      (pullback A f').map ((pullbackCompIsoOfEq A (Category.comp_id p')).inv.app G) ≫
+      (pullback A f').map ((pullback A p').map ((pullbackIdIso A Q).hom.app G)) =
+    (pullback A j).map ((pullbackCompIsoOfEq A (f := a) (g := i) rfl).hom.app O) ≫
+      (pullback A j).map ((pullbackCompIsoOfEq A hι).inv.app O) ≫
+      (pullbackCompIsoOfEq A (f := j) (g := ι) rfl).hom.app ((pullback A a').obj O) ≫
+      (pullbackCompIsoOfEq A (f := j ≫ ι) (g := a') (h := (f' ≫ p') ≫ m)
+        (by rw [Category.assoc, hι, ← Category.assoc, hj, ← hf, ← hp, ← hm]; simp)).hom.app O ≫
+      (pullbackCompIsoOfEq A (f := f' ≫ p') (g := m) rfl).inv.app O ≫
+      (pullbackCompIsoOfEq A (f := f') (g := p') rfl).inv.app ((pullback A m).obj O) ≫
+      (pullback A f').map ((pullback A p').map ψ) := by
+  rw [← reassoc_of% (pullbackCompIsoOfEq_hom_app_chain_eq j a i f p q f' e p' ι a' m hj hf hm hp
+    hι O)]
+  simp only [← Functor.map_comp]
+  rw [pullbackCompIsoOfEq_hom_naturality_assoc, pullbackCompIsoOfEq_inv_naturality_assoc,
+    ← Functor.map_comp, (pullbackIdIso A Q).hom.naturality ψ, Functor.id_map]
 
 end Prism
 

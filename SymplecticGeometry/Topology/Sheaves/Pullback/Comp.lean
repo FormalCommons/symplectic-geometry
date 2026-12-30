@@ -455,41 +455,6 @@ theorem stalkPullbackIso_hom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_
   -- only up to unfolding `Functor.comp_obj`
   exact (whisker_eq _ ((Presheaf.stalkFunctor A x).map_id _)).trans (Category.comp_id _)
 
-/-- `TopCat.Sheaf.stalkPullbackIso` along equal points: for `e : x = x'`, the identification of the
-stalks of `f^* F` at `x` and `x'`, after `stalkPullbackIso` at `x`, is the identification of the
-stalks of `F` at `f x` and `f x'`, before `stalkPullbackIso` at `x'`. The equality `h` of the stalks
-is arbitrary, so that the lemma rewrites an `eqToHom` whose proof is not built from `e`. -/
-@[reassoc]
-theorem stalkPullbackIso_hom_comp_eqToHom (f : X ⟶ Y) (F : Y.Sheaf A) {x x' : X} (e : x = x')
-    (h : ((pullback A f).obj F).presheaf.stalk x = ((pullback A f).obj F).presheaf.stalk x') :
-    (stalkPullbackIso _ f F x).hom ≫ eqToHom h =
-      eqToHom (congrArg (fun y ↦ F.presheaf.stalk (f y)) e) ≫ (stalkPullbackIso _ f F x').hom := by
-  subst e
-  simp
-
-/-- `TopCat.Sheaf.stalkPullbackIso` for equal sheaves `F = F'`: it is the one for `F'`, between the
-identifications of the stalks of `F` and `F'` and of those of `f^* F` and `f^* F'`. -/
-@[reassoc]
-theorem stalkPullbackIso_hom_eq_of_eq (f : X ⟶ Y) {F F' : Y.Sheaf A} (e : F = F') (x : X) :
-    (stalkPullbackIso _ f F x).hom =
-      eqToHom (congrArg (fun G : Y.Sheaf A ↦ G.presheaf.stalk (f x)) e) ≫
-        (stalkPullbackIso _ f F' x).hom ≫
-          eqToHom (congrArg (fun G ↦ ((pullback A f).obj G).presheaf.stalk x) e.symm) := by
-  subst e
-  simp
-
-/-- `TopCat.Sheaf.stalkPullbackIso` along equal maps `f = f'`: it is the one along `f'`, between
-the identifications of the stalks of `F` at `f x` and `f' x` and of those of `f^* F` and `f'^* F`
-at `x`. -/
-@[reassoc]
-theorem stalkPullbackIso_hom_eq_of_map_eq {f f' : X ⟶ Y} (e : f = f') (F : Y.Sheaf A) (x : X) :
-    (stalkPullbackIso _ f F x).hom =
-      eqToHom (congrArg (fun g : X ⟶ Y ↦ F.presheaf.stalk (g x)) e) ≫
-        (stalkPullbackIso _ f' F x).hom ≫
-          eqToHom (congrArg (fun g ↦ ((pullback A g).obj F).presheaf.stalk x) e.symm) := by
-  subst e
-  simp
-
 /-- On stalks, two factorizations of one map. For `f₁ ≫ g₁ = h` and `f₂ ≫ g₂ = h`, the
 isomorphism `f₁^* g₁^* F ≅ h^* F ≅ f₂^* g₂^* F` made of `TopCat.Sheaf.pullbackCompIsoOfEq` for the
 first equality and the inverse of that for the second, read through

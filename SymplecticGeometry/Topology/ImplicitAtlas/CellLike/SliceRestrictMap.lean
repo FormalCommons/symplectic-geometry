@@ -124,39 +124,6 @@ private theorem eqToHom_cancel_aux (k : Type u) [CommRing k] {W Y Y' Z : TopCat.
   subst e hφ₀ hφ₂
   simp
 
-/-- A step of `sliceNormalOrientationIso_restrictMap`. For `φC ≫ pre = h₁ = pre' ≫ i`, a map
-`χ X : i^* X ⟶ X` natural in `ψ : F ⟶ G`, and a functor `Φ`, the inverse image `φC^* pre^* ψ`
-followed by the identifications of iterated pullbacks with `h₁^*` and by `pre'^* (χ G)` is the same
-chain for `F` followed by `pre'^* ψ`: it moves `ψ` to the end. The three factors after `ψ` and
-their target are left free, with their values as one hypothesis, so that the lemma rewrites a
-chain whose sites and objects agree with these only by unfolding. -/
-private theorem pullback_map_pullbackIdIso_aux (k : Type u) [CommRing k] {P' P Y : TopCat.{u}}
-    {C : Type*} [Category C]
-    (Φ : Sheaf (Opens.grothendieckTopology P') (ModuleCat.{u} k) ⥤ C)
-    (φC : P' ⟶ P) (pre : P ⟶ Y) (pre' : P' ⟶ Y) (i : Y ⟶ Y) {h₁ : P' ⟶ Y}
-    (e₁ : φC ≫ pre = h₁) (e₂ : pre' ≫ i = h₁)
-    (χ : ∀ X, (Sheaf.pullback (ModuleCat.{u} k) i).obj X ⟶ X)
-    {F G : Sheaf (Opens.grothendieckTopology Y) (ModuleCat.{u} k)} (ψ : F ⟶ G)
-    (hχ : (Sheaf.pullback (ModuleCat.{u} k) i).map ψ ≫ χ G = χ F ≫ ψ) {R₁ R₂ R : C}
-    (φ₁ : Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) φC).obj
-      ((Sheaf.pullback (ModuleCat.{u} k) pre).obj G)) ⟶ R₁) (φ₂ : R₁ ⟶ R₂) (φ₃ : R₂ ⟶ R)
-    (hR : R = Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) pre').obj G))
-    (hφ : φ₁ ≫ φ₂ ≫ φ₃ = Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₁).hom.app G) ≫
-      Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₂).inv.app G) ≫
-      Φ.map ((Sheaf.pullback (ModuleCat.{u} k) pre').map (χ G)) ≫ eqToHom hR.symm) :
-    Φ.map ((Sheaf.pullback (ModuleCat.{u} k) φC).map
-      ((Sheaf.pullback (ModuleCat.{u} k) pre).map ψ)) ≫ φ₁ ≫ φ₂ ≫ φ₃ =
-    Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₁).hom.app F) ≫
-      Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₂).inv.app F) ≫
-      Φ.map ((Sheaf.pullback (ModuleCat.{u} k) pre').map (χ F)) ≫
-      Φ.map ((Sheaf.pullback (ModuleCat.{u} k) pre').map ψ) ≫ eqToHom hR.symm := by
-  rw [hφ]
-  subst hR
-  simp only [eqToHom_refl, Category.comp_id, ← Functor.map_comp]
-  congr 1
-  rw [Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
-    Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
-  simp only [← Functor.map_comp, hχ]
 section RestrictMap
 
 variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
@@ -653,28 +620,13 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   congr 1
   congr 1
   simp only [ofHom_comp, NatTrans.naturality_assoc, Functor.comp_map, NatTrans.naturality]
-  -- move the comparison along `φ'` past the identifications of iterated pullbacks and the
-  -- identity pullback, and cancel it
+  -- the comparison along `φ'` is the last factor of both sides; call it `ψ`
   generalize (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
       (Fin (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
       (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) -
       1).toNat) _ hf').hom = ψ
-  rw [pullback_map_pullbackIdIso_aux k _ _ _ ?_ (ofHom (Homeomorph.refl _).toContinuousMap) ?_ rfl
-      (fun X ↦ (Sheaf.pullbackIdIso (ModuleCat.{u} k) _).hom.app X) ψ ?_ _ _ _ ?_ ?_]
-  on_goal 2 => exact ofHom (ContinuousMap.subtypeVal (((ContinuousMap.inclusion
-      (regStratumIic_subset_regStratumIio hst)).comp (ContinuousMap.subtypeVal
-      ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) :
-      ℤ)).toNat).interior (σ.regStratumIic J s)))) ⁻¹' (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))
-  on_goal 2 => exact rfl
-  on_goal 2 => exact (Sheaf.pullbackIdIso (ModuleCat.{u} k) _).hom.naturality ψ
-  on_goal 2 => exact rfl
-  on_goal 2 => exact rfl
-  simp only [eqToHom_refl, Category.comp_id]
-  simp only [← Category.assoc]
-  congr 1
-  simp only [Category.assoc]
-  -- what is left is a coherence of identifications of iterated pullbacks
-  exact Sheaf.pullbackCompIsoOfEq_hom_app_chain_eq
+  -- what is left is a coherence of identifications of iterated pullbacks, followed by `ψ`
+  exact Sheaf.pullbackCompIsoOfEq_hom_app_chain_comp_eq
     (ofHom (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
       (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
         (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h))))
@@ -695,7 +647,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (ofHom ((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
       (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
         (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)))))
-    (by ext; rfl) (by ext; rfl) rfl rfl (by ext; rfl) _
+    (by ext; rfl) (by ext; rfl) rfl rfl (by ext; rfl) _ ψ
 
 end RestrictMap
 
