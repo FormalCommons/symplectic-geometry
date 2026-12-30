@@ -27,12 +27,9 @@ canonical identifications only, with no slice charts
 * the identification `TopCat.Sheaf.pullbackCompIsoOfEq` of `i^* (𝟙)^*` with `ψ_II^*`, for
   `i ≫ 𝟙 = ψ_II`.
 
-No sign appears. The proof combines the computation of the slice isomorphism for a normal
-coordinate valued in a space of dimension zero,
-`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_eq_of_finrank_eq_zero`, with the
-composition and identity laws
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq` and
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_id`.
+No sign appears. This is the computation for a normal coordinate valued in a space of dimension
+zero and a footprint equal to the inclusion,
+`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal`.
 
 ## References
 
@@ -91,24 +88,12 @@ theorem regLocusSliceNormalOrientationIso_self (I : Finset A) :
           (orientationSheaf k (𝒜.regLocus I)
             (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) := by
   let := 𝒜.regLocusChartedSpace I
-  have hν := 𝒜.isNormalCoordinate_regLocusSlice (subset_refl I)
-  let := hν.chartedSpace
   -- the normal factor `E_∅` is a product over the empty set `I ∖ I`
   have : Subsingleton ((α : (I \ I : Finset A)) → E α) :=
     ⟨fun _ _ ↦ funext fun α ↦ absurd α.property (by simp)⟩
-  have hC : IsLocalHomeomorph (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))) :=
-    hν.isOpen_of_subsingleton.isOpenEmbedding_subtypeVal.isLocalHomeomorph
-  have hid : IsLocalHomeomorph (ContinuousMap.id (𝒜.regLocus I)) :=
-    (Homeomorph.refl _).isLocalHomeomorph
-  refine Iso.ext ?_
-  rw [regLocusSliceNormalOrientationIso_hom,
-    hν.sliceOrientationSheafIso_eq_of_finrank_eq_zero k finrank_zero_of_subsingleton hC,
-    Iso.trans_hom, Category.assoc,
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k _ _ _ _ (ContinuousMap.id _) _ hC
-      hid _ (by rw [regLocusSliceFootprint_self, ContinuousMap.id_comp]),
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_id]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_inv, Iso.symm_hom,
-    Functor.id_obj]
+  exact (𝒜.regLocusSliceNormalOrientationIso_def k (subset_refl I)).trans
+    (IsNormalCoordinate.sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal
+      (𝒜.isNormalCoordinate_regLocusSlice (subset_refl I)) k _ _ (𝒜.regLocusSliceFootprint_self I))
 
 /-- The forward map of `regLocusSliceNormalOrientationIso` at `subset_refl I`, read from
 `regLocusSliceNormalOrientationIso_self`. -/

@@ -62,8 +62,9 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   `i` of `TopCat.Sheaf.pullbackIdIso`, and `TopCat.Sheaf.pullbackCompIsoOfEq`, with no sign. These
   are the identifications of
   `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso_self` for `X_I^reg`, and
-  the proof is the one of that theorem, after the orientation sheaf of `Y_I^s` is identified with
-  that of its charts.
+  both follow from
+  `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal`,
+  here after the orientation sheaf of `Y_I^s` is identified with that of its charts.
 
 ## References
 
@@ -325,33 +326,20 @@ theorem regStratumSliceNormalOrientationIso_self (I : Finset A) (s : S) :
           (by rw [regLocusSliceInterFootprint_self, Category.comp_id])).app
           ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) := by
   let := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-  have hν := σ.isNormalCoordinate_regStratumSlice (subset_refl I) s
-  let := hν.chartedSpace
+  let := (σ.isNormalCoordinate_regStratumSlice (subset_refl I) s).chartedSpace
   -- the normal factor `E_∅` is a product over the empty set `I ∖ I`
   have : Subsingleton ((α : (I \ I : Finset A)) → E α) :=
     ⟨fun _ _ ↦ funext fun α ↦ absurd α.property (by simp)⟩
-  have hC : IsLocalHomeomorph (ContinuousMap.subtypeVal
-      (σ.regStratumIic I s ↓∩ 𝒜.regLocusSlice (subset_refl I))) :=
-    hν.isOpen_of_subsingleton.isOpenEmbedding_subtypeVal.isLocalHomeomorph
-  have hid : IsLocalHomeomorph (ContinuousMap.id (σ.regStratumIic I s)) :=
-    (Homeomorph.refl _).isLocalHomeomorph
-  refine Iso.ext ?_
-  rw [regStratumSliceNormalOrientationIso_hom]
+  rw [regStratumSliceNormalOrientationIso_def]
   -- the orientation sheaf of `Y_I^s` and that of its charts are the same sheaf, read on both
   -- sides, so they can be identified before the computation
   generalize (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k = e
   generalize (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k = F at e ⊢
   subst e
-  simp only [eqToHom_refl]
-  rw [hν.sliceOrientationSheafIso_eq_of_finrank_eq_zero k Module.finrank_zero_of_subsingleton hC,
-    Iso.trans_hom]
-  simp only [Category.assoc, reassoc_of% (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq
-    k _ _ _ _ (ContinuousMap.id _) (𝒜.regLocusSliceInterFootprint (subset_refl I)
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)) hC hid
-      (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint _ _)
-      (by rw [regLocusSliceInterFootprint_self, ContinuousMap.id_comp])),
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_id]
-  simp
+  simp only [eqToIso_refl, Iso.refl_symm, Functor.mapIso_refl, Iso.refl_trans, Iso.trans_refl]
+  exact IsNormalCoordinate.sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal
+    (σ.isNormalCoordinate_regStratumSlice (subset_refl I) s) k _ _
+    (𝒜.regLocusSliceInterFootprint_self I _)
 
 /-- The forward map of `regStratumSliceNormalOrientationIso` at `subset_refl I`, read from
 `regStratumSliceNormalOrientationIso_self`. -/
