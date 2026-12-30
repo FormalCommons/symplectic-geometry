@@ -2462,7 +2462,8 @@ plumbing parameter `t` the glued domain is smoothed at that node by about
 is not continuous in `y` at `y = 0` there. So `Gluing/ChartPoint.lean`
 cannot read `φ α` off the regluing clause at `reglueParam` at such nodes
 as the glued domain stands; the glued domain, or the slice, needs a
-change first.
+change first, which #31497 chooses; the issue of `Gluing/ChartPoint.lean`
+waits for it.
 
 **The preglued map** (`Gluing/Pregluing.lean`).
 `Floer.ThickenedTrajectory.pregluedMap x g`, on the punctured glued
@@ -2667,8 +2668,8 @@ The building issues of issue 7, in order; each waits for building issue
 2. `Gluing/FlowLine.lean`: the glued flow lines and the vertex data on
    the necks. Waits for nothing more.
 3. `Gluing/ChartPoint.lean`: the chart points, isomorphisms and
-   perturbation terms of the glued segments. Waits for 1 and for
-   #28410.
+   perturbation terms of the glued segments. Waits for 1, for #28410
+   and for #31497.
 4. `Gluing/Pregluing.lean`: the preglued map and
    `tendsto_norm_pregluingError`. Waits for 1, 2 and 3.
 5. `Gluing/Section.lean`: the based section, the mark displacements and

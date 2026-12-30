@@ -178,14 +178,12 @@ branch of the break of `D` of the same index. -/
 theorem breakBranch_moveSpecialPoints (j : Fin (D.moveSpecialPoints x hx hfix).length) :
     (D.moveSpecialPoints x hx hfix).breakBranch j =
       D.breakBranch (Fin.cast (length_moveSpecialPoints hx hfix) j) := by
-  refine D.isTree.isAcyclic.eq_of_crosses_of_src_eq
+  refine D.eq_breakBranch_of_crosses
     ((TreeCurve.crosses_serreGraph_moveSpecialPoints_iff hx).1
-      ((D.moveSpecialPoints x hx hfix).breakBranch_spec j).1)
-    (D.breakBranch_spec _).1 ?_
+      ((D.moveSpecialPoints x hx hfix).breakBranch_spec j).1) ?_
   refine (TreeCurve.src_serreGraph_moveSpecialPoints hx _).symm.trans <|
     ((D.moveSpecialPoints x hx hfix).src_breakBranch j).trans <|
       (cylinders_moveSpecialPoints hx hfix _).trans ?_
-  rw [src_breakBranch]
   exact congrArg D.cylinders (Fin.ext (by simp))
 
 /-- **The moved trajectory domain has the break nodes of `D`**: its node between the cylinders
