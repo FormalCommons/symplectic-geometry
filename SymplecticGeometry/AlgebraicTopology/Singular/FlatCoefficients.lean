@@ -172,10 +172,12 @@ def localHomologyTensorNatIso (n : ℕ) :
   NatIso.ofComponents (fun S ↦ localHomologyTensorIso M S.unop n)
     fun f ↦ localHomologyTensorIso_hom_naturality_restriction M (leOfHom f.unop) n
 
+@[simp]
 lemma localHomologyTensorNatIso_hom_app (n : ℕ) (S : (Set X)ᵒᵖ) :
     (localHomologyTensorNatIso M X n).hom.app S = (localHomologyTensorIso M S.unop n).hom :=
   (rfl)
 
+@[simp]
 lemma localHomologyTensorNatIso_inv_app (n : ℕ) (S : (Set X)ᵒᵖ) :
     (localHomologyTensorNatIso M X n).inv.app S = (localHomologyTensorIso M S.unop n).inv :=
   (rfl)

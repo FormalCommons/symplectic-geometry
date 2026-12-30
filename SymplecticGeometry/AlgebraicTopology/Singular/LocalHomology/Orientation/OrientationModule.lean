@@ -181,6 +181,13 @@ theorem baseChange_orientation_inv_eq_symm (ρ : Representation ℝ G E) (g : G)
   rw [← LinearEquiv.coe_toLinearMap, h, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
     one_apply_eq_self]
 
+end Representation
+
+namespace Representation
+
+variable {G : Type*} [Group G] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] (k : Type*) [CommRing k]
+
 /-- The dual orientation line `(k ⊗ o_E)^∨` of a real representation on a finite-dimensional space
 is an invertible `k`-module, as the dual of the invertible module `k ⊗ o_E`. Hence it is finite,
 projective and flat. -/
