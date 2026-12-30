@@ -70,6 +70,12 @@ the stable component need not decrease along orbits, even of a linear flow.
   a box chart on a ball at a nondegenerate critical point `p` such that, for every point of the
   unstable set of `p` near `p`, the whole backward orbit stays in the open ball of the chart. The
   backward orbit enters a small box, and a passage from there to the point stays in it.
+* `NegGradientBoxChart.exists_pos_forall_negGradientFlow_mem_box`: the passage lemma for a box
+  chart `B`, stated for points of `M` read by `B.addLEquiv.symm ∘ B.q`.
+* `NegGradientBoxChart.exists_pos_forall_nonneg_negGradientFlow_mem_box_of_mem_stableSet` and
+  `NegGradientBoxChart.exists_pos_forall_nonpos_negGradientFlow_mem_box_of_mem_unstableSet`: in a
+  small box of `B`, the forward orbit of a point of the stable set and the backward orbit of a
+  point of the unstable set stay in the box, by the same argument as for the ball chart.
 
 ## References
 
@@ -387,6 +393,101 @@ theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq_of_pos
     (mul_le_mul_of_nonneg_left (min_le_right _ _) hC₂.le).trans_eq (mul_div_cancel₀ _ hC₂.ne')
   exact ⟨y, (by gcongr : closedBall (0 : B.stable) (C₂ * ρ) ×ˢ closedBall (0 : B.unstable) (C₂ * ρ)
     ⊆ closedBall 0 r ×ˢ closedBall 0 r) (to_amb ρ y hy), hyq, hys⟩
+
+/-- **A passage through a box chart stays in the box, for points of `M`.** Let `B` be a box chart
+at a nondegenerate critical point `c`, and give `B.stable` and `B.unstable` the norms of the metric
+`g` at `c`. Then there is `r₀ > 0` such that for every `r ≤ r₀`, if `x` and its image at time `t`
+under the negative gradient flow lie in the source of `B.q` and are read by
+`B.addLEquiv.symm ∘ B.q` in the box `closedBall 0 r ×ˢ closedBall 0 r`, then so is the image of
+`x` at every time `u ∈ [0, t]`. -/
+theorem exists_pos_forall_negGradientFlow_mem_box
+    (B : NegGradientBoxChart g hf c) (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∃ r₀ > 0, ∀ r, r ≤ r₀ → ∀ x ∈ B.q.source,
+      B.addLEquiv.symm (B.q x) ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r →
+      ∀ t, negGradientFlow g hf t x ∈ B.q.source →
+      B.addLEquiv.symm (B.q (negGradientFlow g hf t x)) ∈
+        closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r →
+      ∀ u ∈ Icc 0 t, negGradientFlow g hf u x ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
+          closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨r₀, hr₀, hconf⟩ := B.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq hc
+  refine ⟨r₀, hr₀, fun r hr x hx hxr t htx htr u hu ↦ ?_⟩
+  have hxx := B.read_addLEquiv_symm_q hx
+  obtain ⟨v, hv, hvq, hvx⟩ := hconf r hr _ hxr _ htr t
+    (by rw [hxx, B.read_addLEquiv_symm_q htx]) u hu
+  rw [hxx] at hvx
+  rw [hvx, B.addLEquiv_symm_q_read hvq]
+  exact ⟨B.read_mem_source hvq, hv⟩
+
+/-- For `r > 0`, the points near the critical point of a box chart lie in the source of `B.q`
+and are read by `B.addLEquiv.symm ∘ B.q` in the open box `ball 0 r ×ˢ ball 0 r`. -/
+theorem eventually_mem_source_and_mem_ball_prod
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (B : NegGradientBoxChart g hf c)
+    {r : ℝ} (hr : 0 < r) :
+    ∀ᶠ x in 𝓝 c, x ∈ B.q.source ∧
+      B.addLEquiv.symm (B.q x) ∈ ball (0 : B.stable) r ×ˢ ball (0 : B.unstable) r := by
+  have h0 : B.addL 0 ∈ B.q.target := by
+    rw [map_zero, ← B.apply_self]
+    exact B.q.map_source B.mem_source
+  simpa only [read_zero, addLEquiv_symm_q] using
+    B.eventually_mem_source_and_mem h0 (prod_mem_nhds (ball_mem_nhds _ hr) (ball_mem_nhds _ hr))
+
+/-- **Forward orbits in the stable set stay in a box chart.** Let `B` be a box chart at a
+nondegenerate critical point `c`, and give `B.stable` and `B.unstable` the norms of the metric `g`
+at `c`. Then there is `r₀ > 0` such that for every `0 < r ≤ r₀`, a point `x` of the stable set of
+`c` that lies in the source of `B.q` and is read by `B.addLEquiv.symm ∘ B.q` in the box
+`closedBall 0 r ×ˢ closedBall 0 r` keeps its whole forward orbit in the source, read in the same
+box. -/
+theorem exists_pos_forall_nonneg_negGradientFlow_mem_box_of_mem_stableSet
+    (B : NegGradientBoxChart g hf c) (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∃ r₀ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ x ∈ B.q.source,
+      B.addLEquiv.symm (B.q x) ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r →
+      x ∈ (negGradientFlow g hf).stableSet c →
+      ∀ u, 0 ≤ u → negGradientFlow g hf u x ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
+          closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨r₀, hr₀, hpass⟩ := B.exists_pos_forall_negGradientFlow_mem_box hc
+  refine ⟨r₀, hr₀, fun r hr hrr₀ x hx hxr hxs u hu ↦ ?_⟩
+  -- The forward orbit of `x` is back in the open box at some time `t ≥ u`.
+  obtain ⟨t, ⟨hts, htr⟩, hut⟩ :=
+    (((Flow.mem_stableSet.1 hxs).eventually (B.eventually_mem_source_and_mem_ball_prod hr)).and
+      (eventually_ge_atTop u)).exists
+  exact hpass r hrr₀ x hx hxr t hts (prod_mono ball_subset_closedBall ball_subset_closedBall htr)
+    u ⟨hu, hut⟩
+
+/-- **Backward orbits in the unstable set stay in a box chart.** Let `B` be a box chart at a
+nondegenerate critical point `c`, and give `B.stable` and `B.unstable` the norms of the metric `g`
+at `c`. Then there is `r₀ > 0` such that for every `0 < r ≤ r₀`, a point `x` of the unstable set
+of `c` that lies in the source of `B.q` and is read by `B.addLEquiv.symm ∘ B.q` in the box
+`closedBall 0 r ×ˢ closedBall 0 r` keeps its whole backward orbit in the source, read in the same
+box. -/
+theorem exists_pos_forall_nonpos_negGradientFlow_mem_box_of_mem_unstableSet
+    (B : NegGradientBoxChart g hf c) (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∃ r₀ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ x ∈ B.q.source,
+      B.addLEquiv.symm (B.q x) ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r →
+      x ∈ (negGradientFlow g hf).unstableSet c →
+      ∀ u ≤ 0, negGradientFlow g hf u x ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
+          closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  set φ := negGradientFlow g hf
+  obtain ⟨r₀, hr₀, hpass⟩ := B.exists_pos_forall_negGradientFlow_mem_box hc
+  refine ⟨r₀, hr₀, fun r hr hrr₀ x hx hxr hxu u hu ↦ ?_⟩
+  -- The backward orbit of `x` is in the open box at some time `t ≤ u`, and the passage from
+  -- there to `x` goes through the image of `x` at time `u`.
+  obtain ⟨t, ⟨hts, htr⟩, htu⟩ :=
+    (((Flow.mem_unstableSet.1 hxu).eventually (B.eventually_mem_source_and_mem_ball_prod hr)).and
+      (eventually_le_atBot u)).exists
+  have hx' : φ (-t) (φ t x) = x := by rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+  have h := hpass r hrr₀ (φ t x) hts
+    (prod_mono ball_subset_closedBall ball_subset_closedBall htr) (-t) (by rwa [hx'])
+    (by rwa [hx']) (u - t) ⟨by linarith, by linarith⟩
+  rwa [← Flow.map_add, sub_add_cancel] at h
 
 end NegGradientBoxChart
 

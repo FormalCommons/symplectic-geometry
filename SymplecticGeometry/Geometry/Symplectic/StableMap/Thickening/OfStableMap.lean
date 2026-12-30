@@ -12,8 +12,8 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 
 For a stable map `x` and a finite set `A` of thickening data whose divisors `x` meets
 transversally, `SymplecticGeometry.StableMap.ThickenedMap.ofStableMap` (in
-`StableMap/Thickening.lean`) is the `A`-thickened map with the parameter, the curve and the map
-of `x`, the vector `0` at each datum, and given markings, points of the bases of the charts and
+`StableMap/Thickening/Basic.lean`) is the `A`-thickened map with the parameter, the curve and the
+map of `x`, the vector `0` at each datum, and given markings, points of the bases of the charts and
 isomorphisms to their fibres. For `A = {α}`, this is the thickened map that Pardon builds from a
 stable map and a datum to show that the footprints of the thickened spaces cover the moduli space
 ([Pardon2016], Lemma 9.2.9).
@@ -28,7 +28,7 @@ by the markings, points and isomorphisms of the other data of `A`
 (`extend_ofStableMap`); for the empty subset, `ofStableMap x A …` is the extension of
 `x.toThickenedMap` (`extend_toThickenedMap`). The two constructions stay separate:
 `toThickenedMap` and the finiteness of the automorphism groups need `ofStableMap` in
-`StableMap/Thickening.lean`, which `ThickenedMap.extend` builds on.
+`StableMap/Thickening/Basic.lean`, which `ThickenedMap.extend` builds on.
 
 Its vectors vanish, so its class lies in the zero set of every `A' ⊆ A`
 (`ofStableMap_mem_kuranishiZeroSet`), and the footprint map of `∅ ⊆ A` sends its class to the
@@ -36,7 +36,7 @@ class of `x` in the moduli set, read through `SymplecticGeometry.StableMap.thick
 (`thickenedEmptyEquiv_footprintMap_ofStableMap`).
 
 Its class in the thickened space uses the finiteness of its automorphism group,
-`ThickenedMap.finite_aut_ofStableMap` of `StableMap/Thickening.lean`.
+`ThickenedMap.finite_aut_ofStableMap` of `StableMap/Thickening/Basic.lean`.
 
 ## References
 
