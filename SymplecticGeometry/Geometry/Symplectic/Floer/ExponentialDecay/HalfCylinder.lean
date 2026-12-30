@@ -68,6 +68,10 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
 * `exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot`,
   in the namespace `SymplecticGeometry.Floer`: the same at `-∞`, for `s < a`, with the bound
   `C e^{κ' s}`.
+* `exists_isLoopChartAtTop_isLoopChartAtBot`, in the namespace `SymplecticGeometry.Floer`: for
+  two half-cylinders, one converging to `γ` at `+∞` and one at `-∞`, the same `ρ`, `ψ` and `κ`
+  are chart data for both, the first through `IsLoopChartAtTop` and the second through
+  `IsLoopChartAtBot`: the charts are chosen once and given to both theorems with given charts.
 * `exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop`, in the namespace
   `SymplecticGeometry.Floer`: the same decay read in the extended chart `φ` at a point `γ t₀` of
   the orbit. Near `t₀` and for `s` large, `u (s, t)` lies in the source of `φ`, and
@@ -766,6 +770,51 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
   exact ⟨ρ, ψ, κ, a, v, hκ, hψ, hvs, hvp, fun s hs t ↦ (hvκ s hs t).1,
     fun s hs t ↦ (hvκ s hs t).2, hdec⟩
 
+/-- **One periodic family of Darboux charts for two half-cylinders along the same orbit.** Let
+`ω`, `H`, `J₀`, `γ` and `F` be as in
+`exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`,
+with `J₀` compatible with `ω` and `γ 0` a nondegenerate fixed point of the time-one map of
+`X_H`. Let `u₁` be a smooth map of period one in `t` solving Floer's equation for `s` large and
+converging to `γ` at `+∞`, and `u₂` one solving it for `s` near `-∞` and converging to `γ` at
+`-∞`. Then there are `ρ`, one loop of unitary frames `ψ` along `γ` and one periodic family `κ`
+of Darboux charts along `γ`, together with `a₁`, `v₁`, `a₂`, `v₂`, such that `(ρ, ψ, κ, a₁, v₁)`
+is chart data for `u₁` at `+∞` (`IsLoopChartAtTop`) and `(ρ, ψ, κ, a₂, v₂)` is chart data for
+`u₂` at `-∞` (`IsLoopChartAtBot`). -/
+theorem exists_isLoopChartAtTop_isLoopChartAtBot
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Compatible J₀)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hnd : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0))
+    {u₁ : ℝ × ℝ → M} (hu₁ : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u₁)
+    (hu₁1 : ∀ z : ℝ × ℝ, u₁ (z.1, z.2 + 1) = u₁ z)
+    (hfl₁ : ∀ᶠ s in atTop, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u₁ (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u₁ (s, t)).toLinearMap)
+    (hlim₁ : ∀ t, Tendsto u₁ (atTop ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    {u₂ : ℝ × ℝ → M} (hu₂ : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u₂)
+    (hu₂1 : ∀ z : ℝ × ℝ, u₂ (z.1, z.2 + 1) = u₂ z)
+    (hfl₂ : ∀ᶠ s in atBot, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u₂ (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u₂ (s, t)).toLinearMap)
+    (hlim₂ : ∀ t, Tendsto u₂ (atBot ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
+    ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a₁ v₁ a₂ v₂, IsLoopChartAtTop ω J₀ γ.val u₁ ρ ψ κ a₁ v₁ ∧
+      IsLoopChartAtBot ω J₀ γ.val u₂ ρ ψ κ a₂ v₂ := by
+  -- one loop of unitary frames `ψ` and one Darboux family `κ` along `γ`, for both ends
+  obtain ⟨ψ, ρ, κ, hψ, hκ⟩ :=
+    SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart hω hH hHper hJ₀ γ hF
+  obtain ⟨a₁, v₁, hvs₁, hvp₁, hvκ₁, hdec₁⟩ :=
+    exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop hω hH hHper
+      hJ₀.tames hu₁ hu₁1 hfl₁ γ hlim₁ hnd hψ hκ.contMDiffOn hκ.periodic hκ.apply_zero
+      hκ.mfderiv_zero hκ.injOn hκ.isSymplecticMapOn hκ.pos le_rfl
+  obtain ⟨a₂, v₂, hvs₂, hvp₂, hvκ₂, hdec₂⟩ :=
+    exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot hω hH hHper
+      hJ₀.tames hu₂ hu₂1 hfl₂ γ hlim₂ hnd hψ hκ.contMDiffOn hκ.periodic hκ.apply_zero
+      hκ.mfderiv_zero hκ.injOn hκ.isSymplecticMapOn hκ.pos le_rfl
+  exact ⟨ρ, ψ, κ, a₁, v₁, a₂, v₂,
+    ⟨hκ, hψ, hvs₁, hvp₁, fun s hs t ↦ (hvκ₁ s hs t).1, fun s hs t ↦ (hvκ₁ s hs t).2, hdec₁⟩,
+    ⟨hκ, hψ, hvs₂, hvp₂, fun s hs t ↦ (hvκ₂ s hs t).1, fun s hs t ↦ (hvκ₂ s hs t).2, hdec₂⟩⟩
 /-- **Exponential `C²` convergence of a Floer half-cylinder at `+∞`, in the charts along the
 orbit.** Let `ω` be a symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of
 period one, `J₀` a smooth almost complex structure compatible with `ω`, and `u` a smooth map of
