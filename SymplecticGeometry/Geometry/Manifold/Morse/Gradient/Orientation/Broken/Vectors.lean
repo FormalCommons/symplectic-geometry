@@ -19,7 +19,7 @@ import TauCeti.Analysis.Normed.Operator.Surjective
 # The vectors of the two blocks near a once-broken trajectory
 
 Let the negative gradient of `f` for `g` be Morse–Smale, `r` and `q` nondegenerate critical points
-with `ind r = m₂ + 1 + ind q`, and let orbits through points `yₙ → y₀ ∈ W^s(r)` of `W^s(q)` reach,
+with `0 < ind r`, and let orbits through points `yₙ → y₀ ∈ W^s(r)` of `W^s(q)` reach,
 after times `Tₙ → ∞`, points `zₙ = φ_{Tₙ} yₙ` tending to `z₀ ∈ W^u(r) ∩ W^s(q)`. Write `Dₙ` for
 the derivative of `φ_{Tₙ}` at `yₙ` and `Sₙ` for the tangent space of `W^s(q)` at `zₙ`. Let
 `ιₙ : C →L[ℝ] T_{yₙ}M` tend, read in a chart at `y₀`, to a map `ι₀` that is an isomorphism from
@@ -27,19 +27,21 @@ the derivative of `φ_{Tₙ}` at `yₙ` and `Sₙ` for the tangent space of `W^s
 
 In the namespace `SymplecticGeometry.IsMorseSmaleGradient`,
 `eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken` reads the
-orientation of `W^u(p) ∩ W^s(q)` near the broken trajectory on two blocks of vectors,
-which it takes as hypotheses. This file shows that such vectors exist.
+orientation of `W^u(p) ∩ W^s(q)`, for a critical point `p` above `r`, near a trajectory
+broken at `r`, on two blocks of vectors, which it takes as hypotheses.
+This file shows that such vectors exist.
 
 ## Main results
 
 In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 
-* `eventually_surjective_mk_mfderiv_negGradientFlow_of_broken`: eventually `Gₙ + Sₙ` is the whole
-  tangent space at `zₙ`, and `Dₙ ∘ ιₙ` is injective;
+* `eventually_surjective_mk_and_injective_mfderiv_negGradientFlow_of_broken`: eventually
+  `Gₙ + Sₙ` is the whole tangent space at `zₙ`, and `Dₙ ∘ ιₙ` is injective;
 * `eventually_forall_exists_mfderiv_negGradientFlow_sub_mem_of_broken`: eventually, for every
   tangent vector `k` at `yₙ` there is a `c ∈ C` with `Dₙ (k - ιₙ c) ∈ Sₙ`, which gives the first
   block;
-* `eventually_finrank_range_inf_eq_of_broken`: eventually `Gₙ ∩ Sₙ` has dimension `m₂ + 1`;
+* `eventually_finrank_range_inf_eq_of_broken`: if `ind r = m₂ + 1 + ind q`,
+  eventually `Gₙ ∩ Sₙ` has dimension `m₂ + 1`;
 * `exists_tendsto_mfderiv_negGradientFlow_of_broken`: every finite family `b` of tangent vectors
   of `W^u(r) ∩ W^s(q)` at `z₀` is, read in a chart at `z₀`, the limit of vectors `Dₙ (ιₙ (cₙ j))`
   of `Gₙ ∩ Sₙ`, which gives the second block.
@@ -91,10 +93,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 variable (h : IsMorseSmaleGradient g f) (B : NegGradientBoxChart g hf r)
   (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
+  (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r)
   (hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E)
   {ρ : ℝ} (hρ : 0 < ρ) (hB : B.ReadsInvariantSets B ρ ρ)
   (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
-  {m₂ : ℕ} (hk : manifoldMorseIndex 𝓘(ℝ, E) f r = m₂ + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
   {y₀ z₀ : M} (hy₀ : y₀ ∈ Flow.stableSet (negGradientFlow g hf) r)
   (hz₀ : z₀ ∈ (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q)
   {y : ℕ → M} {T : ℕ → ℝ} (hyq : ∀ n, y n ∈ (negGradientFlow g hf).stableSet q)
@@ -110,7 +112,7 @@ variable (h : IsMorseSmaleGradient g f) (B : NegGradientBoxChart g hf r)
   (hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E)) atTop
     (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E)))
 
-include h B hr hind' hρ hB hq hk hy₀ hz₀ hyq hy hT hyz hι₀ he₀ hy₀e hι
+include h B hr hind hind' hρ hB hq hy₀ hz₀ hyq hy hT hyz hι₀ he₀ hy₀e hι
 
 /-- The facts of this file, read in a chart `e` at `z₀`: eventually `Dₙ ∘ ιₙ` is injective and
 onto the normal space of `W^s(q)` at `zₙ`, and every tangent vector of `W^u(r) ∩ W^s(q)` at `z₀`
@@ -141,7 +143,6 @@ private theorem eventually_surjective_and_exists_tendsto_of_broken
     Flow.isInvariant_stableSet (negGradientFlow g hf) q (T n) (hyq n)
   -- Orientations `or` of the unstable tangent space at `r` and `oC` of `C`, matched by `ι₀`; the
   -- passage past `r` needs them, though the statement does not.
-  have hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r := by omega
   let or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)) :=
     (Module.finBasisOfFinrankEq ℝ _ (finrank_unstableTangent (g := g) (hf := hf) hr)).orientation
   let oC : Orientation ℝ C (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)) :=
@@ -282,11 +283,11 @@ private theorem eventually_surjective_and_exists_tendsto_of_broken
 a box chart `B` at `r` reading `W^s(r)` and `W^u(r)` on a closed ball, `yₙ → y₀ ∈ W^s(r)` and
 `Tₙ → ∞` with `zₙ = φ_{Tₙ} yₙ → z₀ ∈ W^u(r)`, and maps `ιₙ : C →L[ℝ] T_{yₙ}M` tending in a chart at
 `y₀` to a map `ι₀` that is an isomorphism from `C` onto the normal space of `W^s(r)` at `y₀`. Let
-moreover the negative gradient be Morse–Smale, `q` a nondegenerate critical point with
-`ind r = m₂ + 1 + ind q`, `z₀ ∈ W^s(q)` and all `yₙ ∈ W^s(q)`. Then eventually the map
+moreover `0 < ind r`, the negative gradient be Morse–Smale, `q` a nondegenerate critical point,
+`z₀ ∈ W^s(q)` and all `yₙ ∈ W^s(q)`. Then eventually the map
 `c ↦ [Dₙ (ιₙ c)]` from `C` to the normal space of `W^s(q)` at `zₙ` is onto, where `Dₙ` is the
 derivative of `φ_{Tₙ}` at `yₙ`, and `Dₙ ∘ ιₙ` is injective. -/
-theorem eventually_surjective_mk_mfderiv_negGradientFlow_of_broken :
+theorem eventually_surjective_mk_and_injective_mfderiv_negGradientFlow_of_broken :
     ∀ᶠ n in atTop, Function.Surjective (fun c : C ↦
         (Submodule.Quotient.mk
           (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c)) :
@@ -295,11 +296,11 @@ theorem eventually_surjective_mk_mfderiv_negGradientFlow_of_broken :
               (negGradientFlow g hf (T n) (y n))))) ∧
       Function.Injective (fun c : C ↦
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c)) :=
-  (eventually_surjective_and_exists_tendsto_of_broken h B hr hind' hρ hB hq hk hy₀ hz₀ hyq hy hT
-    hyz ι₀ hι₀ he₀ hy₀e hι (IsManifold.chart_mem_maximalAtlas z₀) (mem_chart_source E z₀)).1
+  (eventually_surjective_and_exists_tendsto_of_broken h B hr hind hind' hρ hB hq hy₀ hz₀ hyq hy
+    hT hyz ι₀ hι₀ he₀ hy₀e hι (IsManifold.chart_mem_maximalAtlas z₀) (mem_chart_source E z₀)).1
 
 /-- **Near a once-broken trajectory, the first block exists.** In the setting of
-`eventually_surjective_mk_mfderiv_negGradientFlow_of_broken`,
+`eventually_surjective_mk_and_injective_mfderiv_negGradientFlow_of_broken`,
 eventually every tangent vector `k` at `yₙ` has a `c ∈ C` with `Dₙ (k - ιₙ c)` tangent to `W^s(q)`
 at `zₙ`. -/
 theorem eventually_forall_exists_mfderiv_negGradientFlow_sub_mem_of_broken :
@@ -307,30 +308,33 @@ theorem eventually_forall_exists_mfderiv_negGradientFlow_sub_mem_of_broken :
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (k - ι n c) ∈
         Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
           (negGradientFlow g hf (T n) (y n))) := by
-  filter_upwards [eventually_surjective_mk_mfderiv_negGradientFlow_of_broken h B hr hind' hρ hB hq
-    hk hy₀ hz₀ hyq hy hT hyz ι₀ hι₀ he₀ hy₀e hι] with n ⟨hs, _⟩ k
+  filter_upwards [eventually_surjective_mk_and_injective_mfderiv_negGradientFlow_of_broken h B hr
+    hind hind' hρ hB hq hy₀ hz₀ hyq hy hT hyz ι₀ hι₀ he₀ hy₀e hι] with n ⟨hs, _⟩ k
   obtain ⟨c, hc⟩ := hs (Submodule.Quotient.mk
     (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) k))
   refine ⟨c, ?_⟩
   rw [map_sub]
   exact (Submodule.Quotient.eq _).1 hc.symm
 
+omit hind in
 /-- **Near a once-broken trajectory, `Gₙ ∩ Sₙ` has dimension `m₂ + 1`.** In the setting of
-`eventually_surjective_mk_mfderiv_negGradientFlow_of_broken`,
-eventually the image of `Dₙ ∘ ιₙ` meets the tangent space of `W^s(q)` at `zₙ` in a subspace of
-dimension `m₂ + 1`. -/
-theorem eventually_finrank_range_inf_eq_of_broken :
+`eventually_surjective_mk_and_injective_mfderiv_negGradientFlow_of_broken`, but with
+`ind r = m₂ + 1 + ind q` in place of `0 < ind r`, eventually the image of `Dₙ ∘ ιₙ` meets the
+tangent space of `W^s(q)` at `zₙ` in a subspace of dimension `m₂ + 1`. -/
+theorem eventually_finrank_range_inf_eq_of_broken {m₂ : ℕ}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f r = m₂ + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q) :
     ∀ᶠ n in atTop, Module.finrank ℝ ↥(LinearMap.range
         ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) ∘L ι n : C →L[ℝ] E) :
           C →ₗ[ℝ] E) ⊓
         Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
           (negGradientFlow g hf (T n) (y n)))) = m₂ + 1 := by
+  have hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r := by omega
   have hC : Module.finrank ℝ C = manifoldMorseIndex 𝓘(ℝ, E) f r :=
     (LinearEquiv.ofBijective _ hι₀).finrank_eq.trans
       (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hr hy₀)
   have : FiniteDimensional ℝ C := Module.Finite.equiv (LinearEquiv.ofBijective _ hι₀).symm
-  filter_upwards [eventually_surjective_mk_mfderiv_negGradientFlow_of_broken h B hr hind' hρ hB hq
-    hk hy₀ hz₀ hyq hy hT hyz ι₀ hι₀ he₀ hy₀e hι] with n ⟨hs, hi⟩
+  filter_upwards [eventually_surjective_mk_and_injective_mfderiv_negGradientFlow_of_broken h B hr
+    hind hind' hρ hB hq hy₀ hz₀ hyq hy hT hyz ι₀ hι₀ he₀ hy₀e hι] with n ⟨hs, hi⟩
   set S : Submodule ℝ E :=
     Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
     (negGradientFlow g hf (T n) (y n)))
@@ -352,7 +356,7 @@ theorem eventually_finrank_range_inf_eq_of_broken :
   omega
 
 /-- **Near a once-broken trajectory, the second block exists.** In the setting of
-`eventually_surjective_mk_mfderiv_negGradientFlow_of_broken`,
+`eventually_surjective_mk_and_injective_mfderiv_negGradientFlow_of_broken`,
 let `e` be a chart of the maximal `C¹` atlas at `z₀`, and `b` a finite family of tangent vectors of
 `W^u(r) ∩ W^s(q)` at `z₀`. Then there are vectors `c n j ∈ C` such that `Dₙ (ιₙ (c n j))` is
 eventually tangent to `W^s(q)` at `zₙ` and, read through the differential of `e`, tends to
@@ -369,8 +373,8 @@ theorem exists_tendsto_mfderiv_negGradientFlow_of_broken
       Tendsto (fun n j ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n (c n j)))) atTop
         (𝓝 fun j ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ (b j : E)) := by
-  choose c hcS hc using fun j ↦ (eventually_surjective_and_exists_tendsto_of_broken h B hr hind'
-    hρ hB hq hk hy₀ hz₀ hyq hy hT hyz ι₀ hι₀ he₀ hy₀e hι he hz₀e).2 (b j)
+  choose c hcS hc using fun j ↦ (eventually_surjective_and_exists_tendsto_of_broken h B hr hind
+    hind' hρ hB hq hy₀ hz₀ hyq hy hT hyz ι₀ hι₀ he₀ hy₀e hι he hz₀e).2 (b j)
   exact ⟨fun n j ↦ c j n, eventually_all.2 hcS, tendsto_pi_nhds.2 hc⟩
 
 end IsMorseSmaleGradient
