@@ -557,8 +557,8 @@ theorem IsLevelReadings.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g}
   obtain ⟨SA, fA, hA, SB, fB, hB, D, rfl, rfl⟩ := h
   -- The limit along `χ` has the bubbling points of `L`; the trees at them are indexed by these
   -- points, so the index is carried over by an equivalence rather than by a rewrite.
-  let eA := L.affine.compStrictMonoBubblingZEquiv hχ
-  let eB := L.atInfty.compStrictMonoBubblingZEquiv hχ
+  let eA := Finset.equivOfEq (L.affine.compStrictMono_bubblingZ hχ)
+  let eB := Finset.equivOfEq (L.atInfty.compStrictMono_bubblingZ hχ)
   have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
   exact ⟨fun z ↦ (SA (eA z)).compStrictMono hχ (hP z.val), fun z ↦ fA (eA z),
     fun z ↦ (hA (eA z)).compStrictMono hχ,
@@ -774,8 +774,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
     fun z ↦ (hTB z).isFullSubtreeEmbedding.w_eq
   -- The limit along `Ψ` has the same bubbling points, and its trees are those of `L` read along
   -- `Ψ`.
-  let eA := L.affine.compStrictMonoBubblingZEquiv hΨ
-  let eB := L.atInfty.compStrictMonoBubblingZEquiv hΨ
+  let eA := Finset.equivOfEq (L.affine.compStrictMono_bubblingZ hΨ)
+  let eB := Finset.equivOfEq (L.atInfty.compStrictMono_bubblingZ hΨ)
   have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hΨ
   -- The merge of `T` and the trees of the children for the sequences read along `Ψ`, with the
   -- trees of `L` read along `Ψ`. The types of these trees depend on the limit along `Ψ`, whose

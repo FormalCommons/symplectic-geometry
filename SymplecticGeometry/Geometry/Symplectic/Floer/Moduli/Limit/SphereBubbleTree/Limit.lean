@@ -53,8 +53,7 @@ the limit:
   converge off finitely many bubbling points, which carry masses and attached trees of spheres;
   it passes to subsequences (`SymplecticGeometry.Floer.ChartBubbleTreeLimit.compStrictMono`).
   Its bubbling points inside the radius, which carry the trees, are the Finset
-  `SymplecticGeometry.Floer.ChartBubbleTreeLimit.bubblingZ`; a subsequence keeps them
-  (`SymplecticGeometry.Floer.ChartBubbleTreeLimit.compStrictMonoBubblingZEquiv`).
+  `SymplecticGeometry.Floer.ChartBubbleTreeLimit.bubblingZ`.
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`: reparametrized sphere components
   of a sequence of trajectories converge to a limit sphere, in both charts, with the convergence
   of the energy; it passes to subsequences
@@ -454,25 +453,6 @@ omit [FiniteDimensional ℝ E] in
 @[simp]
 theorem compStrictMono_bubblingZ : (L.compStrictMono hχ).bubblingZ = L.bubblingZ := by
   rw [bubblingZ_def, bubblingZ_def, compStrictMono_Z]
-
-/-- **The bubbling points along a subsequence are those of `L`** (`compStrictMono_bubblingZ`), as
-an equivalence of their subtypes that keeps each point. It carries an index of the trees of the
-limit along `χ` to an index of the trees of `L`, where a rewrite cannot, since the types of the
-trees depend on the index. -/
-@[expose] def compStrictMonoBubblingZEquiv : (L.compStrictMono hχ).bubblingZ ≃ L.bubblingZ :=
-  Equiv.subtypeEquivRight fun _ ↦ by rw [compStrictMono_bubblingZ]
-
-omit [FiniteDimensional ℝ E] in
-@[simp]
-theorem coe_compStrictMonoBubblingZEquiv (z : (L.compStrictMono hχ).bubblingZ) :
-    (L.compStrictMonoBubblingZEquiv hχ z : ℝ × ℝ) = z :=
-  (rfl)
-
-omit [FiniteDimensional ℝ E] in
-@[simp]
-theorem coe_compStrictMonoBubblingZEquiv_symm (z : L.bubblingZ) :
-    ((L.compStrictMonoBubblingZEquiv hχ).symm z : ℝ × ℝ) = z :=
-  (rfl)
 
 omit [FiniteDimensional ℝ E] in
 /-- **Only the bubbling points in the disc of radius `ρ` carry mass**: the sum of the masses over

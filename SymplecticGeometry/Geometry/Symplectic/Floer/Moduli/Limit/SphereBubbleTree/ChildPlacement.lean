@@ -167,8 +167,8 @@ theorem IsChildPlacement.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
     (L.compStrictMono hχ).IsChildPlacement T u (fun k n ↦ y k (χ n)) v id := by
   obtain ⟨SA, fA, SB, fB, hA, hB, hk⟩ := h
   -- The limit along `χ` has the same bubbling points; its trees are those of `L` read along `χ`.
-  let eA := L.affine.compStrictMonoBubblingZEquiv hχ
-  let eB := L.atInfty.compStrictMonoBubblingZEquiv hχ
+  let eA := Finset.equivOfEq (L.affine.compStrictMono_bubblingZ hχ)
+  let eB := Finset.equivOfEq (L.atInfty.compStrictMono_bubblingZ hχ)
   have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
   refine ⟨fun z ↦ (SA (eA z)).compStrictMono hχ (hP z.val), fun z ↦ fA (eA z),
     fun z ↦ (SB (eB z)).compStrictMono hχ (hP z.val), fun z ↦ fB (eB z),
