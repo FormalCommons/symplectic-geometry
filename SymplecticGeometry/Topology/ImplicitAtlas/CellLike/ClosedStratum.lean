@@ -41,9 +41,7 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
   sheaf of `Y_I^t` to the orientation sheaf of `Y_I^s`. It is the inverse image along
   `Y_I^s → ∂Y_I^t` of `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso` for `Y_I^t`,
   followed by `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` from `∂Y_I^t` to
-  `Y_I^s`. It is an isomorphism on stalks at the points of `Y_I^s` outside `∂Y_I^s`
-  (`isIso_stalkFunctor_map_regStratumBoundaryMap`), and it is an isomorphism of sheaves
-  (`isIso_regStratumBoundaryMap`), by
+  `Y_I^s`. It is an isomorphism of sheaves (`isIso_regStratumBoundaryMap`), by
   `TauCeti.IsManifoldBoundaryPair.isIso_orientationSheafRestrictMap`, which uses that the interior
   of `Y_I^s` is dense in it.
   On stalks, it is read through `TopCat.Sheaf.stalkPullbackIso` as the stalk maps of these two
@@ -217,24 +215,6 @@ theorem regStratumBoundaryMap_def (hst : s < t) (hdim : dim t = dim s + 1) :
           (isOpen_regStratumIic_diff_regStratumIio hst hdim)
           (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega) :=
   (rfl)
-
-/-- **The boundary map is an isomorphism on stalks in the interior.** At each point of the closed
-stratum `Y_I^s` outside its boundary `∂Y_I^s`, the boundary map `regStratumBoundaryMap` induces an
-isomorphism of stalks. -/
-theorem isIso_stalkFunctor_map_regStratumBoundaryMap (hst : s < t) (hdim : dim t = dim s + 1)
-    {y : σ.regStratumIic I s} (hy : (y : 𝒜.regLocus I) ∉ σ.regStratumIio I s) :
-    IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) y).map
-      (σ.regStratumBoundaryMap I k hst hdim).hom) := by
-  let := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
-  have := IsManifoldBoundaryPair.isIso_stalkFunctor_map_orientationSheafRestrictMap k
-    (h := σ.isManifoldBoundaryPair_regStratumIic I s)
-    (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{u}
-      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-    (regStratumIic_subset_regStratumIio hst) (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-    (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega) hy
-  rw [regStratumBoundaryMap_def, ObjectProperty.FullSubcategory.comp_hom,
-    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp]
-  infer_instance
 
 /-- **The boundary map is an isomorphism.** For `s < t` with `dim t = dim s + 1`, the boundary map
 `regStratumBoundaryMap` is an isomorphism of sheaves: each of its three factors is one, the last

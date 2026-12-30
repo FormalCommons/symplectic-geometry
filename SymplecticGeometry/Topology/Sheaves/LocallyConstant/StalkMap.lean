@@ -11,7 +11,6 @@ public import TauCeti.CategoryTheory.Sites.LocallyConstant.Module
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
 import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
-import TauCeti.Algebra.Category.FGModuleCat.Basic
 
 /-!
 # Stalk maps of morphisms of locally constant sheaves
@@ -44,9 +43,6 @@ sheaves with sheaves of locally constant functions
   `D` has an isomorphism as its stalk map at each point of the closure of `D`.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.isIso_of_dense`: such a morphism whose stalk maps are
   isomorphisms at the points of a dense set is an isomorphism.
-* `ModuleCat.isoClosure_singleton_le_isFG`: the modules isomorphic to a finitely generated module
-  are finitely generated, so that sheaves locally constant with value `k` are locally constant of
-  finite type.
 -/
 
 public section
@@ -84,18 +80,6 @@ theorem isIso_stalkFunctor_map_constantSheaf_map_iff {M N : ModuleCat.{u} k} (g 
       (ConcreteCategory.isIso_iff_bijective g).symm)
 
 end TopCat
-
-namespace ModuleCat
-
-/-- The modules isomorphic to a finitely generated `k`-module `M` are finitely generated. With
-`M = k`, this lets `CategoryTheory.Sheaf.IsLocallyConstantIn.isIso_of_dense` apply to sheaves that
-are locally constant with value `k`. -/
-theorem isoClosure_singleton_le_isFG {k : Type*} [Ring k] (M : ModuleCat k) [Module.Finite k M] :
-    (ObjectProperty.singleton M).isoClosure ≤ isFG k :=
-  (ObjectProperty.isoClosure_le_iff _ _).2
-    (ObjectProperty.singleton_le_iff.2 ((isFG_iff M).2 inferInstance))
-
-end ModuleCat
 
 namespace CategoryTheory.Sheaf.IsLocallyConstantIn
 
