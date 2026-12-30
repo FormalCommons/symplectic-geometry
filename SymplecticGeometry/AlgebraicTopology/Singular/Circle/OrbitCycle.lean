@@ -64,7 +64,10 @@ chain homotopy of the path `p ∘ γ`, seen as a homotopy between constant maps 
 * `SymplecticGeometry.singularChains_map_orbitCycle`: naturality in continuous equivariant maps.
 * `SymplecticGeometry.orbitCyclePointChain R P`: the `2`-chain of a one-point space `P`, and
   `SymplecticGeometry.singularChains_d_orbitCyclePointChain`: its differential is the image of
-  the orbit cycle under any map to `P`.
+  the orbit cycle under any map to `P`;
+  `SymplecticGeometry.singularChains_d_map_const_orbitCyclePointChain`: pushed forward along the
+  constant map at the value of a map constant on the orbit, its differential is the image of the
+  orbit cycle under that map.
 * `SymplecticGeometry.restrictScalarsChainMap_f_orbitCycle` and
   `SymplecticGeometry.restrictScalarsChainMap_f_orbitCyclePointChain`: both commute with a change
   of coefficients along a ring homomorphism.
@@ -212,6 +215,24 @@ theorem singularChains_d_orbitCyclePointChain (g : Y ⟶ P) (v : Y) (w : circle.
       ((singularChains R).map g).f 1 (orbitCycle Y R v w) := by
   rw [orbitCyclePointChain_eq_smul g v w, pointSingularChains_d_two_one_smul,
     ← eq_smul_pointSingularChain]
+
+/-- If a map `f : Y ⟶ Z` is constant on the orbit of `v`, the pushforward of
+`orbitCyclePointChain R P w` along the constant map from `P` at `f v` has differential the image
+under `f` of the singular cycle of the orbit of `v`. -/
+theorem singularChains_d_map_const_orbitCyclePointChain {Z : TopCat.{u}} (f : Y ⟶ Z) (v : Y)
+    (hf : ∀ g : Circle, f (g • v) = f v) (w : circle.orientation ⊤) :
+    ((singularChains R).obj Z).d 2 1 (((singularChains R).map
+        (TopCat.ofHom (ContinuousMap.const P (f v)))).f 2 (orbitCyclePointChain R P w)) =
+      ((singularChains R).map f).f 1 (orbitCycle Y R v w) := by
+  let c : Y ⟶ P := TopCat.ofHom (ContinuousMap.const _ default)
+  have hc : circleOrbitMap v ≫ c ≫ TopCat.ofHom (ContinuousMap.const P (f v)) =
+      circleOrbitMap v ≫ f := by
+    ext u
+    exact (hf _).symm
+  rw [← ModuleCat.comp_apply, HomologicalComplex.Hom.comm, ModuleCat.comp_apply,
+    singularChains_d_orbitCyclePointChain c v w]
+  simp only [orbitCycle_apply, ← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
+    ← Functor.map_comp, Category.assoc, hc]
 
 /-- The chain `orbitCyclePointChain` commutes with a change of coefficients: the change of
 coefficients along a ring homomorphism `f : R →+* S` (`SSet.restrictScalarsChainMap` along
