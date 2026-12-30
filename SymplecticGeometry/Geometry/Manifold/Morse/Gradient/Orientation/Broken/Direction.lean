@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxBroken
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.TwoBlocks
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
@@ -203,44 +204,12 @@ theorem eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken (h : IsMorseSmal
     have h1 : Module.finrank ℝ (unstableTangent g hf p) ≤ Module.finrank ℝ E :=
       Submodule.finrank_le (unstableTangent g hf p)
     omega
-  set π₀ := ((Submodule.span ℝ
-    (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
-      (Submodule.span ℝ
-        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype) ∘ₗ
-      τ₀.toLinearMap
-  have hπ₀s : Function.Surjective π₀ :=
-    (h.surjective_mkQ_comp_subtype_unstableSet hf
-      (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
-      (mem_criticalPoints_iff_mfderiv_eq_zero.1 hr.mem_criticalPoints) hy₀).comp
-      τ₀.surjective
-  let ι : ∀ n, C →L[ℝ] TangentSpace 𝓘(ℝ, E) (y n) := fun n ↦ LinearMap.toContinuousLinearMap
-    ((Submodule.span ℝ
-      (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n))).subtype ∘ₗ
-        (τ n).toLinearMap ∘ₗ jC)
-  let ι₀ : C →L[ℝ] TangentSpace 𝓘(ℝ, E) y₀ := LinearMap.toContinuousLinearMap
-    ((Submodule.span ℝ
-      (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype ∘ₗ
-        τ₀.toLinearMap ∘ₗ jC)
-  have hι₀ : Function.Bijective ((Submodule.span ℝ
-      (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) r) y₀)).mkQ ∘ₗ
-        (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀)) := by
-    -- The composite is `π₀ ∘ jC`, by unfolding `ι₀`.
-    change Function.Bijective (π₀ ∘ₗ jC)
-    exact ((LinearEquiv.ofInjective jC hjC).trans ((π₀.kerComplementEquivRange hC.symm).trans
-      (LinearEquiv.ofTop _ (LinearMap.range_eq_top.2 hπ₀s)))).bijective
-  have hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E)) atTop
-      (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E)) := by
-    let jL : C →L[ℝ] unstableTangent g hf p := LinearMap.toContinuousLinearMap jC
-    have h0 : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E) = F y₀ ∘L jL :=
-      ContinuousLinearMap.ext fun c ↦ hFτ₀ (jC c)
-    rw [h0]
-    have h3 : Tendsto (fun n ↦ F (y n) ∘L jL) atTop (𝓝 (F y₀ ∘L jL)) :=
-      ((ContinuousLinearMap.precomp E jL).continuous.tendsto _).comp (hF.tendsto.comp hy)
-    refine Tendsto.congr' ?_ h3
-    filter_upwards [hFτ] with n hn
-    exact ContinuousLinearMap.ext fun c ↦ (hn (jC c)).symm
+  obtain ⟨hι₀, hι⟩ := h.bijective_mkQ_comp_and_tendsto_mfderiv_chart_comp_of_isCompl
+    (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
+    (mem_criticalPoints_iff_mfderiv_eq_zero.1 hr.mem_criticalPoints) hy₀ hy τ₀ τ hF hFτ₀ hFτ jC hjC
+    hC
   obtain ⟨-, hdec⟩ := B.tendsto_zero_of_isBoundedUnder_norm_mfderiv_negGradientFlow_of_broken hr
-    hind hind' hρ hB hy₀.2 hz₀.1 hy hT hyz ι₀ hι₀ he₀ hy₀e hι he hz₀e (c := γg)
+    hind hind' hρ hB hy₀.2 hz₀.1 hy hT hyz _ hι₀ he₀ hy₀e hι he hz₀e (c := γg)
     hγg.norm.isBoundedUnder_le
   have hC₀ : Tendsto (fun n ↦ mvfderiv 𝓘(ℝ, E) f (y n) (X n)) atTop
       (𝓝 (mvfderiv 𝓘(ℝ, E) f y₀ 0)) :=
