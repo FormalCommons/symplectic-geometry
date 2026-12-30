@@ -47,6 +47,8 @@ namespace `ContinuousLinearEquiv`).
 * `Representation.orientation_eq_orientationModuleEquiv`,
   `Representation.baseChange_orientation_inv_eq_symm`: the orientation representation through
   these identifications.
+* `Representation.instInvertibleObjDualOrientationLine`: the dual orientation line is an
+  invertible module, hence flat.
 
 ## References
 
@@ -178,6 +180,21 @@ theorem baseChange_orientation_inv_eq_symm (ρ : Representation ℝ G E) (g : G)
     simp
   rw [← LinearEquiv.coe_toLinearMap, h, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
     one_apply_eq_self]
+
+end Representation
+
+namespace Representation
+
+variable {G : Type*} [Group G] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] (k : Type*) [CommRing k]
+
+/-- The dual orientation line `(k ⊗ o_E)^∨` of a real representation on a finite-dimensional space
+is an invertible `k`-module, as the dual of the invertible module `k ⊗ o_E`. Hence it is finite,
+projective and flat. -/
+instance instInvertibleObjDualOrientationLine (ρ : Representation ℝ G E)
+    (Y : CategoryTheory.SingleObj G) :
+    Module.Invertible k ((dualOrientationLine k ρ).obj Y) :=
+  inferInstanceAs (Module.Invertible k (Dual k (k ⊗[ℤ] orientationModule E)))
 
 end Representation
 
