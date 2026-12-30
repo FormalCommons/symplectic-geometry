@@ -213,6 +213,19 @@ theorem isFullSubtreeEmbedding_recenter_iff {R : BubbleLevelTree w₀}
     fun h ↦ ⟨⟨fun j hj ↦ ?_, h.exists_eq_of_parent_eq_some⟩, h.parent_eq, h.sphere_eq⟩⟩
   all_goals rw [h.w_eq j hj, S.recenter_w_of_ne w₂ hj]
 
+/-- **A full subtree of a tree pinned elsewhere.** The embedding `ι` makes `S` a full subtree of
+`R.recenter w₂` exactly when it makes `S` one of `R`: the image of a level of `S` other than its
+root has a parent, so it is not the root of `R`, the only level whose bubbling point moves. -/
+@[simp]
+theorem isFullSubtreeEmbedding_recenter_left_iff {R : BubbleLevelTree w₀}
+    {U : R.ι → OnePoint ℂ → M} {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M}
+    {ι : S.ι ↪ R.ι} (w₂ : ℝ × ℝ) :
+    (R.recenter w₂).IsFullSubtreeEmbedding U S V ι ↔ R.IsFullSubtreeEmbedding U S V ι := by
+  refine ⟨fun h ↦ ⟨⟨fun j hj ↦ ?_, h.exists_eq_of_parent_eq_some⟩, h.parent_eq, h.sphere_eq⟩,
+    fun h ↦ ⟨⟨fun j hj ↦ ?_, h.exists_eq_of_parent_eq_some⟩, h.parent_eq, h.sphere_eq⟩⟩
+  · rw [← h.w_eq j hj, R.recenter_w_of_ne w₂ (R.apply_ne_root_of_ne_root h.parent_eq hj)]
+  · rw [R.recenter_w_of_ne w₂ (R.apply_ne_root_of_ne_root h.parent_eq hj), h.w_eq j hj]
+
 /-- **A full subtree stays one inside a larger tree** into which its tree sits keeping parents,
 bubbling points and spheres, when the images of its levels get no new children there. -/
 theorem IsFullSubtreeEmbedding.trans_isSubtreeEmbedding {R R₁ : BubbleLevelTree w₀}

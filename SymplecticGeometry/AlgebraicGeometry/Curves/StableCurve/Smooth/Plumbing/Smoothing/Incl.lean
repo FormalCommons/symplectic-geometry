@@ -648,8 +648,8 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
   -- matrix of `e`.
   rw [smoothingIncl_def, smoothingIncl_def]
   dsimp only
-  rw [← hz, ← smoothingMoebius_tgt_smul hr.det_ne_zero ht, FlagPairData.contractClass_def,
-    FlagPairData.contractClass_def, SerreGraph.collapseVertex_src_eq_tgt _ ht]
+  rw [← hz, ← smoothingMoebius_tgt_smul hr.det_ne_zero ht,
+    FlagPairData.contractClass_src_eq_tgt (S := {f | τ f ≠ 0}) ht]
 
 /-- **The points off the necks sent to a surviving special point.** Let the radii `r` fit the
 necks, let the vectors `y p` not vanish, and let `σ` be a mark or a flag point of a node with

@@ -671,7 +671,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
         by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using hUE,
         hUW⟩
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp
-      (fun ⟨R, U, hU, hUE, hUW⟩ ↦ ⟨R.recenter 0, U,
+      (fun ⟨R, U, hU, hUE, hUW, _⟩ ↦ ⟨R.recenter 0, U,
         (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
         by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using hUE, hUW⟩)
       fun h ↦ by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using h }⟩
