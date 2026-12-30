@@ -322,7 +322,7 @@ theorem BirthDeathChart.exists_mul_le_fderiv_normalForm_add_smul_apply_mvfderiv_
   have h0 : (0 : E) ∈ e.target := φ.toMorseBottChart.zero_mem_toChart_target
   have hV : ContDiffAt ℝ 2 (fun z ↦ mvfderiv 𝓘(ℝ, E) e (e.symm z) (X (e.symm z))) 0 := by
     have hXs' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 2 (T% X) (e.symm 0) := by
-      rwa [← φ.toMorseBottChart.apply_self, e.left_inv φ.toMorseBottChart.mem_source]
+      rwa [φ.toMorseBottChart.toChart_symm_zero]
     exact hXs'.contDiffAt_mvfderiv_symm_of_mem_maximalAtlas (by simp) he h0
   obtain ⟨c, hc, h⟩ := φ.exists_mul_le_fderiv_normalForm_mvfderiv hX
   obtain ⟨μ, hμV, hμ⟩ := φ.exists_comp_fderiv_eq_zero_and_apply_eq_one
