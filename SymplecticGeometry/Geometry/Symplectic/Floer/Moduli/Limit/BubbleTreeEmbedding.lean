@@ -221,15 +221,10 @@ theorem isFullSubtreeEmbedding_recenter_left_iff {R : BubbleLevelTree w₀}
     {U : R.ι → OnePoint ℂ → M} {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M}
     {ι : S.ι ↪ R.ι} (w₂ : ℝ × ℝ) :
     (R.recenter w₂).IsFullSubtreeEmbedding U S V ι ↔ R.IsFullSubtreeEmbedding U S V ι := by
-  have hne {j : S.ι} (hj : j ≠ S.root)
-      (hpar : ∀ j j', S.parent j = some j' → R.parent (ι j) = some (ι j')) : ι j ≠ R.root := by
-    obtain ⟨j', hj'⟩ := Option.ne_none_iff_exists'.1 (mt (S.parent_eq_none_iff j).1 hj)
-    intro h
-    simpa [h] using hpar j j' hj'
   refine ⟨fun h ↦ ⟨⟨fun j hj ↦ ?_, h.exists_eq_of_parent_eq_some⟩, h.parent_eq, h.sphere_eq⟩,
     fun h ↦ ⟨⟨fun j hj ↦ ?_, h.exists_eq_of_parent_eq_some⟩, h.parent_eq, h.sphere_eq⟩⟩
-  · rw [← h.w_eq j hj, R.recenter_w_of_ne w₂ (hne hj h.parent_eq)]
-  · rw [R.recenter_w_of_ne w₂ (hne hj h.parent_eq), h.w_eq j hj]
+  · rw [← h.w_eq j hj, R.recenter_w_of_ne w₂ (R.apply_ne_root_of_ne_root h.parent_eq hj)]
+  · rw [R.recenter_w_of_ne w₂ (R.apply_ne_root_of_ne_root h.parent_eq hj), h.w_eq j hj]
 
 /-- **A full subtree stays one inside a larger tree** into which its tree sits keeping parents,
 bubbling points and spheres, when the images of its levels get no new children there. -/

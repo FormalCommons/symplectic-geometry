@@ -701,47 +701,44 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (u d c) = D a := by
     rw [← hb₀ j z a]
     exact sum_isAncestor_sum_energy_eq_sum_totalEnergy σ (fun ν ↦ hp (χ ν)) L hSu a
-  -- At the bubbling points: the tree at each of them along a refinement of `φF`; at the lifts of
-  -- the point `(s₀ a, t₀ a)` of the level `i a` of a component `a`, if they do not bubble, the
-  -- joined tree along a refinement of `φF`; and one refinement `ψ₀` for the finitely many of them.
-  -- Along further refinements the trees, their spheres and their embeddings stay the same; only
-  -- the subsequence of the account of their levels moves. The properties `G` and `G'` at each
-  -- point are found by unification with the goal.
+  -- The root components at a bubbling point with a merged tree, their trees and embeddings.
+  set P : ∀ j z, B j z → Prop := fun j z a ↦
+    ¬ ((∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+      HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+        fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
+  choose K V Dl ι hK hKcov using fun j z (a : {a // P j z a}) ↦ (hF _).resolve_right a.property
+  -- One refinement `ψ₀` of `φF` for the finitely many bubbling points and for the lifts of the
+  -- points `(s₀ a, t₀ a)` of the levels `i a`. Along further refinements only the subsequence of
+  -- the account of the levels moves. `G` and `G'` are found by unification with the goal.
   refine (extraction_forall_of_finite (ι := (Σ j, Z j) ⊕ Fin k)
       (P := (fun (G : ∀ j, ∀ z ∈ Z j, (ℕ → ℕ) → Prop) (G' : Fin N → ℝ × ℝ → (ℕ → ℕ) → Prop)
           w ψ ↦ match w with
         | .inl ⟨j, z, hz⟩ => G j z hz ψ
-        | .inr a => ∀ j (z : ℝ × ℝ), i a = j → s₀ a = z.1 → t₀ a = z.2 → G' j z ψ) _ _)
+        | .inr a => ∀ j (z : ℝ × ℝ), i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2 → G' j z ψ) _ _)
       ?_ ?_).elim fun ψ₀ ⟨hψ₀, hP⟩ ↦
     ⟨φF ∘ ψ₀, hφF.comp hψ₀, fun j z ↦ ⟨tendsto_finsetSum _ fun a _ ↦
       tendsto_finsetSum _ fun d _ ↦ (L d).tendsto_sphereEnergy_totalEnergy,
       fun hz ↦ hP (.inl ⟨j, z, hz⟩),
-      if hA : ∃ a, p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2 then
-        hP (.inr hA.choose) j z hA.choose_spec.2.1 hA.choose_spec.2.2.1 hA.choose_spec.2.2.2
-      else fun _ ↦ .inr fun a ha hi hs₀ ht₀ ↦ (hA ⟨a, ha, hi, hs₀, ht₀⟩).elim⟩⟩
+      if hA : ∃ a, i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2 then hA.elim fun a ↦ hP (.inr a) j z
+      else fun _ ↦ .inr fun a _ hi hs₀ ht₀ ↦ (hA ⟨a, hi, hs₀, ht₀⟩).elim⟩⟩
   · rintro (⟨j, z, hz⟩ | a) ψ hψ
     · -- At one bubbling point: hang the merged trees on the tree of the limit cylinder at `z`,
       -- along the refinement `φF ∘ ψ`.
       obtain ⟨y, hy, -, hyz⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
         (v := fun (a : B j z) ν ↦ f ν a) (fun ν ↦ (f ν).injective.comp Subtype.val_injective)
         (hroot j z) (hidx j z) (hs j z) (ht j z) rfl
-      -- The root components at `z` with a merged tree, with their trees and embeddings.
-      set P : B j z → Prop := fun a ↦ ¬ ((∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
-        HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-          fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-      choose K V Dl ι hK hKcov using fun a : {a // P a} ↦ (hF a.val.val).resolve_right a.property
       obtain ⟨R, U, hU, hUsum, hUW, φ, hφ, ιT, ιS, hιT, hιS, hcov⟩ := HB j (hη j) hχ hz
         (T j z hz) (hT j z hz) (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (hroot j z)
-        (hidx j z) hy hyz (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P) (S := K) (V := V)
-        (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
-        (Q := fun a X ↦ ∃ d, IsAncestor p a.val.val d ∧ ∃ c, ι a d c = X)
-        (fun a ↦ ⟨(hK a).toIsStablePseudoholomorphic, (hK a).hasSameSpheres,
-          (hK a).hasSameSpheres.hasSphereSum_sigma_subtype,
-          fun X ↦ (hKcov a X).imp_right (·.comp_strictMono hψ)⟩)
+        (hidx j z) hy hyz (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P j z) (S := K j z)
+        (V := V j z) (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
+        (Q := fun a X ↦ ∃ d, IsAncestor p a.val.val d ∧ ∃ c, ι j z a d c = X)
+        (fun a ↦ ⟨(hK j z a).toIsStablePseudoholomorphic, (hK j z a).hasSameSpheres,
+          (hK j z a).hasSameSpheres.hasSphereSum_sigma_subtype,
+          fun X ↦ (hKcov j z a X).imp_right (·.comp_strictMono hψ)⟩)
         fun a ha ↦ ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ (not_not.1 ha).1 d hd c, (not_not.1 ha).2⟩
-      refine ⟨φ, hφ, R, U, hU, ?_, hUW, y, fun a ↦ ⟨hyz a, hy a⟩, ιT, hιT, P, K, V, Dl, ι, ιS,
-        fun a ↦ ⟨hK a, hιS a⟩, fun a ha ↦ (not_not.1 ha).1,
-        fun a d hd c ↦ by rw [(hιS a).sphere_eq, (hK a).sphere_eq d hd c],
+      refine ⟨φ, hφ, R, U, hU, ?_, hUW, y, fun a ↦ ⟨hyz a, hy a⟩, ιT, hιT, P j z, K j z, V j z,
+        Dl j z, ι j z, ιS, fun a ↦ ⟨hK j z a, hιS a⟩, fun a ha ↦ (not_not.1 ha).1,
+        fun a d hd c ↦ by rw [(hιS a).sphere_eq, (hK j z a).sphere_eq d hd c],
         fun X ↦ (hcov X).imp id
           (Or.imp_left fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩)⟩
       simp only [hUsum, hD]
@@ -749,14 +746,14 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     · -- At the lifts of the point `(s₀ a, t₀ a)` of the level `i a` that do not bubble.
       exact (exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem σ he he_inj hℓ hvper hw
         hχ hp hlev (fun ν a ↦ (hg ν a).1) L hL0 hSu hφF hF (i a) (s₀ a) (t₀ a) hψ).imp
-        fun _ h ↦ ⟨h.1, fun j z hj ↦ hj ▸ h.2 z⟩
+        fun _ h ↦ ⟨h.1, fun j z ⟨hj, hs', ht'⟩ ↦ hj ▸ h.2 z hs' ht'⟩
   · rintro (⟨j, z, hz⟩ | a) ψ ψ' hψ' h
     · -- Along a further refinement, only the account of the levels changes, and it carries over.
       obtain ⟨R, U, hU, hUsum, hUW, y, hy, ιT, hιT, P, K, V, E, ι, ιS, hK, hP0, hιS, hcov⟩ := h
       exact ⟨R, U, hU, hUsum, hUW, y, hy, ιT, hιT, P, K, V, E, ι, ιS, hK, hP0, hιS,
         fun X ↦ (hcov X).imp_right (Or.imp_right (·.comp_strictMono (φ := φF ∘ ψ) hψ'))⟩
     · -- The same at the lifts of a point that does not bubble.
-      exact fun j z hj hs' ht' hZ ↦ (h j z hj hs' ht' hZ).imp
+      exact fun j z hz hZ ↦ (h j z hz hZ).imp
         (fun ⟨R, U, hU, hUs, hUW, y, hy, P, K, V, E, ι, ιS, hK, hP0, hιS, hcov⟩ ↦
           ⟨R, U, hU, hUs, hUW, y, hy, P, K, V, E, ι, ιS, hK, hP0, hιS,
             fun X ↦ (hcov X).imp_right (·.comp_strictMono (φ := φF ∘ ψ) hψ')⟩) id
