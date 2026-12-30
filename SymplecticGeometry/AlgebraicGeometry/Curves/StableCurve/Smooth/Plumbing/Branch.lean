@@ -1019,6 +1019,20 @@ theorem branchCrossRatios_eq_projDiv (Z : (serreGraph C.data).E → Matrix (Fin 
   beta_reduce
   rw [← C.eq_crossRatioComponent_iff.2 hv]
 
+/-- **Where the cross ratio of the marks is `∞`.** If the marks of `q 0`, `q 1`, `q 2` project
+onto the component `v` at pairwise distinct points, then the cross ratio
+`C.branchCrossRatios Z σ τ m q` is `∞` exactly when its denominator `TreeCurve.crossRatioDen` on
+`v`, for the moved branch matrices, vanishes. -/
+theorem branchCrossRatios_eq_infty_iff_of_pairwise_ne
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) (m : L → Fin 2 → ℂ) {q : Fin 4 ↪ L} {v : C.V}
+    (hv : C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
+      C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
+      C.pointToward v (q 1) ≠ C.pointToward v (q 2)) :
+    C.branchCrossRatios Z σ τ m q = ∞ ↔
+      C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m v q = 0 := by
+  rw [C.branchCrossRatios_eq_projDiv Z σ τ m hv, coe_projDiv_coe_eq_infty_iff]
+
 /-- **The cross ratio of the marks is `∞` when the last two vectors are dependent.** If the marks
 of `q 0`, `q 1`, `q 2` project onto the component `v` at pairwise distinct points, and the vectors
 of the marks of `q 2` and `q 3` on `v`, for the moved branch matrices, are dependent, then the
@@ -1032,8 +1046,8 @@ theorem branchCrossRatios_eq_infty_of_det_eq_zero
     (h23 : (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m v (q 2),
       C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m v (q 3)]).det = 0) :
     C.branchCrossRatios Z σ τ m q = ∞ := by
-  rw [C.branchCrossRatios_eq_projDiv Z σ τ m hv, coe_projDiv_coe_eq_infty_iff, crossRatioDen_def,
-    h23, mul_zero]
+  rw [C.branchCrossRatios_eq_infty_iff_of_pairwise_ne Z σ τ m hv, crossRatioDen_def, h23,
+    mul_zero]
 
 /-- **A new mark keeps the cross ratios of the old marks for the moved branch matrices.** In the
 tree `C.markAt v z hz` with a new mark, the cross ratio of a quadruple of old marks `some ∘ q`, the

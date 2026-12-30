@@ -93,8 +93,9 @@ The subsequences are taken in this order.
    gives a further subsequence `χ` and the trees of the limit cylinders at their bubbling points,
    balanced for a gap `η' j` below that bound.
 4. `RootComponentTrees.lean` along `χ`, with the limits `L a` carried to `χ`
-   (`SphereBubbleTreeLimit.compStrictMono`), gives the merged trees `S a`, and those of the
-   levels, which are then pinned at `0`.
+   (`SphereBubbleTreeLimit.compStrictMono`), gives the tree `S a` of each `L a` alone, with its
+   trees at the bubbling points, and the trees at the points of the levels, into which the trees
+   of the sphere components and their descendants are merged; these last are pinned at `0`.
 5. With the trees `S a` known, `exists_pos_forall_exists_strictMono_isChildPlacement` gives, for
    each component, a further subsequence along which its children have their places in `S a`;
    these places persist along further subsequences (`SphereBubbleTreeLimit.IsChildPlacement.comp`),
@@ -586,7 +587,8 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
     lt_min_iff.1 ((hη' j).2.trans_lt (half_lt_self (lt_min (hη₁ j) (hθ' j))))
   choose T hT using hT
   have hχ' : Tendsto χ atTop atTop := hχ.tendsto_atTop
-  -- 4. The merged trees along `χ`.
+  -- 4. Along `χ`: the tree `S a` of each limit `L a` alone, and the trees at the points of the
+  -- levels, into which the trees of the components are merged.
   obtain ⟨S, u, hSu, H⟩ := HR (η := η') (fun j ↦ (hη'θ j).1) hχ
     T (fun j z hz ↦ (hT j z hz).toIsBalancedStableAttached) hp
     hlev (g := fun ν a ↦ g (χ ν) a)
