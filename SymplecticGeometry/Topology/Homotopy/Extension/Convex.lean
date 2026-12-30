@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.Star
-public import TauCeti.Topology.Homotopy.Extension.Basic
+public import Mathlib.Analysis.Convex.Contractible
+public import SymplecticGeometry.Topology.Homotopy.Extension.Nullhomotopic
 
 /-!
 # Extending maps into a star-convex set from a closed cofibration
@@ -16,10 +16,12 @@ Let `A ⊆ X` be a closed subset with the homotopy extension property
 space that is star-convex about a point `c ∈ C`. Every map `f` that is continuous on `A` and
 sends it into `C` agrees on `A` with a continuous map `X → V` with values in `C`.
 
-The straight-line homotopy `(t, a) ↦ (1 - t) • c + t • f a` on `I × A` starts at the constant
-map `c` and stays in `C`. The constant map `c` is defined on all of `X`, so the homotopy
-extension property (`TauCeti.HasHomotopyExtensionProperty.exists_extension_of_isClosed`) extends
-the homotopy to `I × X → C`, and its end is the extension.
+Since `C` is star-convex and nonempty, it is contractible (`StarConvex.contractibleSpace`). The
+corestriction `A → C` of `f` therefore extends to a continuous map `X → C`
+(`TauCeti.HasHomotopyExtensionProperty.exists_extension_of_contractibleSpace`), and composing
+with the inclusion of `C` into `V` gives the extension. Mathlib states the contractibility for
+an additive group; a real module is one (`Module.addCommMonoidToAddCommGroup`), so the lemma
+keeps the hypothesis `AddCommMonoid V`.
 
 ## Main results
 
@@ -38,7 +40,6 @@ the homotopy to `I × X → C`, and its end is the extension.
 public section
 
 open Set TauCeti
-open scoped unitInterval
 
 namespace StarConvex
 
@@ -52,18 +53,13 @@ theorem exists_continuousMap_eqOn_of_hasHomotopyExtensionProperty (hC : StarConv
     (hc : c ∈ C) (hA : IsClosed A) (hAX : HasHomotopyExtensionProperty A)
     (hf : ContinuousOn f A) (hfC : MapsTo f A C) :
     ∃ g : C(X, V), EqOn g f A ∧ range g ⊆ C := by
-  have hfc : Continuous fun p : I × A ↦ f p.2 := hf.domRestrict.comp continuous_snd
-  have ht : Continuous fun p : I × A ↦ (p.1 : ℝ) := by fun_prop
-  let H : C(I × A, C) :=
-    ⟨fun p ↦ ⟨(1 - (p.1 : ℝ)) • c + (p.1 : ℝ) • f p.2,
-      hC (hfC p.2.property) (sub_nonneg.2 p.1.property.2) p.1.property.1 (sub_add_cancel _ _)⟩,
-      (((continuous_const.sub ht).smul continuous_const).add (ht.smul hfc)).subtype_mk _⟩
-  obtain ⟨G, -, hG⟩ :=
-    hAX.exists_extension_of_isClosed hA (ContinuousMap.const _ ⟨c, hc⟩) H fun a ↦ by ext; simp [H]
-  refine ⟨⟨fun x ↦ G (1, x), by fun_prop⟩, fun x hx ↦ ?_, ?_⟩
-  · simpa [H] using congrArg Subtype.val (hG 1 ⟨x, hx⟩)
-  · rintro _ ⟨x, rfl⟩
-    exact (G (1, x)).property
+  -- Mathlib's contractibility of star-convex sets asks for a group; a real module is one.
+  let := Module.addCommMonoidToAddCommGroup ℝ (M := V)
+  have := hC.contractibleSpace ⟨c, hc⟩
+  obtain ⟨G, hG⟩ := hAX.exists_extension_of_contractibleSpace hA ⟨_, hf.mapsToRestrict hfC⟩
+  refine ⟨(ContinuousMap.subtypeVal C).comp G, fun x hx ↦ ?_,
+    range_subset_iff.2 fun x ↦ (G x).property⟩
+  exact (congrArg Subtype.val (hG ⟨x, hx⟩)).trans (hfC.val_restrict_apply _)
 
 end StarConvex
 
