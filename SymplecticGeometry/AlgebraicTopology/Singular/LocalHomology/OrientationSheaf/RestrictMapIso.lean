@@ -21,6 +21,8 @@ isomorphism, not only on the stalks at the points of `Y` outside `B`.
 
 ## Main results
 
+* `TauCeti.IsManifoldBoundaryPair.orientationSheaf_isLocallyConstant`: the orientation sheaf of a
+  manifold with boundary is locally constant with value `k`.
 * `TauCeti.IsManifoldBoundaryPair.isIso_orientationSheafRestrictMap`: the restriction map is an
   isomorphism. It is one on the stalks outside `B`
   (`TauCeti.IsManifoldBoundaryPair.isIso_stalkFunctor_map_orientationSheafRestrictMap`), both of
@@ -55,6 +57,17 @@ variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {Y B : Set X} [
   {n : ℤ} {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
 
+/-- **The orientation sheaf of a manifold with boundary is locally constant.** For a Hausdorff
+manifold with boundary `(Y, B)` of dimension `n`, the orientation sheaf `h.orientationSheaf k` is
+locally constant with value `k`: this is `SymplecticGeometry.orientationSheaf_isLocallyConstant`
+for the charts `h.chartedSpace`. -/
+theorem orientationSheaf_isLocallyConstant (h : IsManifoldBoundaryPair Y B n) :
+    (h.orientationSheaf k).IsLocallyConstantIn (Opens.grothendieckTopology (TopCat.of Y))
+      (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
+  let := h.chartedSpace
+  rw [h.orientationSheaf_def k]
+  exact SymplecticGeometry.orientationSheaf_isLocallyConstant k Y _
+
 /-- **The restriction map of orientation sheaves is an isomorphism.** For a Hausdorff manifold
 with boundary `(Y, B)` of dimension `n` inside a Hausdorff space `N` charted with corners on a
 model `I` whose vector space has dimension `n.toNat`, with `Y ⊆ N` and `Y ∖ B` open in `N`, the
@@ -67,10 +80,9 @@ theorem isIso_orientationSheafRestrictMap {N : Set X} [T2Space N] [ChartedSpace 
   have hfin : (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure ≤ ModuleCat.isFG k :=
     (ObjectProperty.isoClosure_le_iff _ _).2
       (ObjectProperty.singleton_le_iff.2 ((ModuleCat.isFG_iff _).2 (.self k)))
-  have hF := (orientationSheaf_isLocallyConstant k N I).pullback
+  have hF := (SymplecticGeometry.orientationSheaf_isLocallyConstant k N I).pullback
     (TopCat.ofHom (ContinuousMap.inclusion hYN))
-  have hG := orientationSheaf_isLocallyConstant k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-  rw [← h.orientationSheaf_def k] at hG
+  have hG := h.orientationSheaf_isLocallyConstant k
   refine Sheaf.IsLocallyConstantIn.isIso_of_dense (hF.mono hfin) (hG.mono hfin) _
     ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).dense_interior_of_finiteDimensional (M := Y))
     fun y hy ↦ ?_

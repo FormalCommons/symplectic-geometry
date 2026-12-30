@@ -1,0 +1,228 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Endomorphism
+import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
+import SymplecticGeometry.Topology.LocallyConstant.Units
+import SymplecticGeometry.LinearAlgebra.Basis.Int
+
+/-!
+# The signs of the top strata on the regular loci
+
+Let `o : CellLikeStratification.Orientation σ k` be orientation data of a cell-like stratified
+implicit atlas, over a commutative ring `k`, and `t` a stratum with `dim t = d`, the virtual
+dimension. Write `F = j^* o_(X_I^reg)` for the inverse image of the orientation sheaf of the
+regular locus along the inclusion `j : Y_I^t → X_I^reg` of the closed stratum, and `o_(Y_I^t)`
+for the orientation sheaf of `Y_I^t`. A generator `b` of the rank-one line `o_t`, given as a basis
+`b : Module.Basis Unit ℤ (o.line t)`, identifies `k ⊗ o_t` with `k` (`topLineIsoUnit`), hence the
+twist `Hom(k ⊗ o_t, F)` with `F` by evaluation at `1 ⊗ b ()`. As `t` has full dimension,
+`regStratumIicOrientationIso` identifies `F` with `o_(Y_I^t)`. Under these two identifications,
+the isomorphism `o.normalIso I t : Hom(k ⊗ o_t, F) ≅ o_(Y_I^t)` of condition 3 becomes an
+automorphism of `o_(Y_I^t)`, a sheaf that is locally constant with value `k`; so it is
+multiplication by a locally constant function on `Y_I^t` with values in the units of `k`.
+
+## Main definitions
+
+* `Orientation.topLineIsoUnit o b`: the isomorphism `k ⊗ o_t ≅ k` of `k`-modules given by the
+  generator `b ()`, sending `1 ⊗ b ()` to `1`.
+* `Orientation.topLineSign o I hdim b`: the locally constant function on `Y_I^t` by which
+  `o.normalIso I t` multiplies, read through the evaluation at `1 ⊗ b ()` and
+  `regStratumIicOrientationIso`.
+
+## Main results
+
+* `Orientation.normalIso_hom_eq_topLineSign`: the characterizing property, `o.normalIso I t` is
+  the evaluation at `1 ⊗ b ()`, followed by `regStratumIicOrientationIso` and the multiplication
+  by `topLineSign`.
+* `Orientation.isUnit_topLineSign_apply`: `topLineSign` takes its values in the units of `k`.
+* `Orientation.topLineSign_of_apply_eq_neg`: the other generator, `-b ()`, gives `-topLineSign`.
+* `Orientation.topLineSign_eq_or_eq_neg`: any two generators give the same function or opposite
+  ones, as the generators of `o_t` are `± b ()`.
+
+The same construction for a boundary stratum of dimension `d - 1` needs the orientation data of
+the boundary stratification, which is not here.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, §6.1–6.2 (the top
+  strata and condition 3 of Definition 6.1.6, as used in the proof of Proposition 6.2.3).
+-/
+
+public section
+
+noncomputable section
+
+universe u
+
+open CategoryTheory MonoidalCategory MonoidalClosed TopCat SymplecticGeometry TensorProduct
+
+namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
+  {dim : S → ℤ} {bdS : LowerSet S} {σ : 𝒜.CellLikeStratification S dim bdS}
+  {k : Type u} [CommRing k] (o : σ.Orientation k) {t : S}
+
+/-- The isomorphism `k ⊗ o_t ≅ k` of `k`-modules given by a generator `b ()` of the line `o_t`:
+the coordinate in the basis `1 ⊗ b ()` of the scalar extension. -/
+def topLineIsoUnit (b : Module.Basis Unit ℤ (o.line t)) :
+    ModuleCat.of k (k ⊗[ℤ] o.line t) ≅ 𝟙_ (ModuleCat.{u} k) :=
+  ((b.baseChange k).equivFun.trans (LinearEquiv.funUnique Unit k k)).toModuleIso
+
+theorem topLineIsoUnit_def (b : Module.Basis Unit ℤ (o.line t)) :
+    o.topLineIsoUnit (k := k) b =
+      ((b.baseChange k).equivFun.trans (LinearEquiv.funUnique Unit k k)).toModuleIso :=
+  (rfl)
+
+/-- The inverse of `topLineIsoUnit` sends `c` to `c ⊗ b ()`. -/
+@[simp]
+theorem topLineIsoUnit_inv_apply (b : Module.Basis Unit ℤ (o.line t)) (c : k) :
+    (o.topLineIsoUnit b).inv.hom c = c ⊗ₜ b () := by
+  rw [topLineIsoUnit_def, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_eq]
+  simp
+
+variable (I : Finset A) (hdim : dim t = d)
+
+/-- The automorphism of the orientation sheaf `o_(Y_I^t)` of the closed stratum of a stratum `t`
+of full dimension that `o.normalIso I t` gives, for a generator `b ()` of `o_t`: the inverse of
+`regStratumIicOrientationIso : j^* o_(X_I^reg) ≅ o_(Y_I^t)`, then the inverse of the evaluation
+`Hom(k ⊗ o_t, j^* o_(X_I^reg)) ≅ j^* o_(X_I^reg)` at `1 ⊗ b ()`, then `o.normalIso I t`. -/
+def topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
+    (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k ⟶
+      (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k :=
+  (σ.regStratumIicOrientationIso I k hdim).inv ≫
+    ((Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _).inv ≫
+    (o.normalIso I t).hom
+
+theorem topLineEnd_def (b : Module.Basis Unit ℤ (o.line t)) :
+    o.topLineEnd I hdim b =
+      (σ.regStratumIicOrientationIso I k hdim).inv ≫
+        ((Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _).inv ≫
+        (o.normalIso I t).hom :=
+  (rfl)
+
+/-- **The sign of a top stratum on the regular locus.** For a stratum `t` of full dimension
+`dim t = d` and a generator `b ()` of the line `o_t`, the locally constant function on the closed
+stratum `Y_I^t` by which the isomorphism `o.normalIso I t` of condition 3 multiplies, once its
+source `Hom(k ⊗ o_t, j^* o_(X_I^reg))` is identified with `j^* o_(X_I^reg)` by evaluation at
+`1 ⊗ b ()` and its target `o_(Y_I^t)` with `j^* o_(X_I^reg)` by `regStratumIicOrientationIso`
+(`normalIso_hom_eq_topLineSign`). Its values are units of `k` (`isUnit_topLineSign_apply`). -/
+def topLineSign (b : Module.Basis Unit ℤ (o.line t)) :
+    LocallyConstant (σ.regStratumIic I t) k :=
+  ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_isLocallyConstant k).coeff
+    (o.topLineEnd I hdim b)
+
+theorem topLineSign_def (b : Module.Basis Unit ℤ (o.line t)) :
+    o.topLineSign I hdim b =
+      ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_isLocallyConstant k).coeff
+        (o.topLineEnd I hdim b) :=
+  (rfl)
+
+/-- Multiplication by `topLineSign` is the automorphism `topLineEnd` of `o_(Y_I^t)`. -/
+theorem locallyConstantSMulEnd_topLineSign (b : Module.Basis Unit ℤ (o.line t)) :
+    ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k).locallyConstantSMulEnd
+        (o.topLineSign I hdim b) = o.topLineEnd I hdim b :=
+  Sheaf.IsLocallyConstantIn.locallyConstantSMulEnd_coeff _ _
+
+/-- **The characterizing property of `topLineSign`.** The isomorphism `o.normalIso I t` of
+condition 3 is the evaluation of `Hom(k ⊗ o_t, j^* o_(X_I^reg))` at `1 ⊗ b ()`, followed by
+`regStratumIicOrientationIso : j^* o_(X_I^reg) ≅ o_(Y_I^t)` and the multiplication by
+`topLineSign`. -/
+theorem normalIso_hom_eq_topLineSign (b : Module.Basis Unit ℤ (o.line t)) :
+    (o.normalIso I t).hom =
+      ((Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _).hom ≫
+        (σ.regStratumIicOrientationIso I k hdim).hom ≫
+        ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k).locallyConstantSMulEnd
+          (o.topLineSign I hdim b) := by
+  rw [locallyConstantSMulEnd_topLineSign, topLineEnd_def, Iso.hom_inv_id_assoc,
+    Iso.hom_inv_id_assoc]
+
+/-- `topLineSign` is the only locally constant function with the characterizing property
+`normalIso_hom_eq_topLineSign`. -/
+theorem topLineSign_eq_iff (b : Module.Basis Unit ℤ (o.line t))
+    (c : LocallyConstant (σ.regStratumIic I t) k) :
+    o.topLineSign I hdim b = c ↔
+      (o.normalIso I t).hom =
+        ((Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _).hom ≫
+          (σ.regStratumIicOrientationIso I k hdim).hom ≫
+          ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k).locallyConstantSMulEnd
+            c := by
+  rw [topLineSign_def, Sheaf.IsLocallyConstantIn.coeff_eq_iff, topLineEnd_def,
+    eq_comm, Iso.inv_comp_eq, Iso.inv_comp_eq]
+
+/-- `topLineEnd` is an isomorphism, as a composite of isomorphisms. -/
+instance isIso_topLineEnd (b : Module.Basis Unit ℤ (o.line t)) : IsIso (o.topLineEnd I hdim b) := by
+  rw [topLineEnd_def]
+  infer_instance
+
+/-- **`topLineSign` takes its values in the units of `k`.** -/
+theorem isUnit_topLineSign_apply (b : Module.Basis Unit ℤ (o.line t)) (y : σ.regStratumIic I t) :
+    IsUnit (o.topLineSign I hdim b y) := by
+  rw [topLineSign_def]
+  exact (Sheaf.IsLocallyConstantIn.isIso_iff_forall_isUnit_coeff _ _).1
+    (o.isIso_topLineEnd I hdim b) y
+
+/-- `topLineSign` is a unit of the ring of locally constant functions on `Y_I^t`. -/
+theorem isUnit_topLineSign (b : Module.Basis Unit ℤ (o.line t)) :
+    IsUnit (o.topLineSign I hdim b) :=
+  LocallyConstant.isUnit_iff.2 (o.isUnit_topLineSign_apply I hdim b)
+
+/-- The evaluation `Hom(k ⊗ o_t, F) ≅ F` at `1 ⊗ b' ()` is minus the evaluation at `1 ⊗ b ()`
+when `b' () = -b ()`. -/
+private theorem sheafComposeIhomIsoOfIsoUnit_hom_app_of_apply_eq_neg
+    {b b' : Module.Basis Unit ℤ (o.line t)} (h : b' () = -b ())
+    (F : Sheaf (Opens.grothendieckTopology (of (σ.regStratumIic I t))) (ModuleCat.{u} k)) :
+    (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b')).hom.app F =
+      -(Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).hom.app F := by
+  refine eq_neg_of_add_eq_zero_left (ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_)))
+  refine ModuleCat.hom_ext (LinearMap.ext fun φ ↦ ?_)
+  rw [Sheaf.Hom.add_app, ModuleCat.hom_add, LinearMap.add_apply,
+    Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply,
+    Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply, topLineIsoUnit_inv_apply,
+    topLineIsoUnit_inv_apply, h, TensorProduct.tmul_neg, map_neg, neg_add_cancel]
+  simp
+
+/-- The inverse of the evaluation `Hom(k ⊗ o_t, F) ≅ F` at `1 ⊗ b' ()` is minus the inverse of the
+evaluation at `1 ⊗ b ()` when `b' () = -b ()`. -/
+private theorem sheafComposeIhomIsoOfIsoUnit_inv_app_of_apply_eq_neg
+    {b b' : Module.Basis Unit ℤ (o.line t)} (h : b' () = -b ())
+    (F : Sheaf (Opens.grothendieckTopology (of (σ.regStratumIic I t))) (ModuleCat.{u} k)) :
+    (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b')).inv.app F =
+      -(Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).inv.app F := by
+  refine ((Iso.hom_comp_eq_id ((Sheaf.sheafComposeIhomIsoOfIsoUnit _).app F)).1 ?_).symm
+  rw [Iso.app_hom, sheafComposeIhomIsoOfIsoUnit_hom_app_of_apply_eq_neg o I h,
+    Preadditive.neg_comp_neg, Iso.hom_inv_id_app]
+
+/-- **The change of generator.** The other generator `-b ()` of `o_t` changes `topLineSign` by
+the sign `-1`. -/
+theorem topLineSign_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)} (h : b' () = -b ()) :
+    o.topLineSign I hdim b' = -o.topLineSign I hdim b := by
+  rw [topLineSign_def, topLineSign_def, topLineEnd_def, topLineEnd_def, Iso.app_inv,
+    sheafComposeIhomIsoOfIsoUnit_inv_app_of_apply_eq_neg o I h, Preadditive.neg_comp,
+    Preadditive.comp_neg, Sheaf.IsLocallyConstantIn.coeff_neg, Iso.app_inv]
+
+/-- **Any two generators give the same sign up to a global sign.** For two generators of `o_t`,
+the functions `topLineSign` are equal or opposite. -/
+theorem topLineSign_eq_or_eq_neg (b b' : Module.Basis Unit ℤ (o.line t)) :
+    o.topLineSign I hdim b' = o.topLineSign I hdim b ∨
+      o.topLineSign I hdim b' = -o.topLineSign I hdim b := by
+  rcases b.apply_unit_eq_or_eq_neg b' with h | h
+  · exact .inl (by rw [show b' = b from Module.Basis.eq_of_apply_eq fun _ ↦ h])
+  · exact .inr (o.topLineSign_of_apply_eq_neg I hdim h)
+
+end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation
+
+end
