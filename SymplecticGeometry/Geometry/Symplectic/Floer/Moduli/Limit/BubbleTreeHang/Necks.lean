@@ -257,11 +257,11 @@ structure IsSplice (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
     (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).IsFullSubtreeEmbedding
       (replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W)
       (S b) (V b)
-      ((C.ιS b).trans ⟨_, spliceAllNeckTreesInl_injective C.R (C.ιT ∘ n) C.hleaf N⟩)
+      ((C.ιS b).trans (C.R.spliceAllNeckTreesInlEmbedding (C.ιT ∘ n) C.hleaf N))
   isFullSubtreeEmbedding_N : ∀ a,
     (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).IsFullSubtreeEmbedding
       (replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W)
-      (N a) (W a) ⟨_, spliceAllNeckTreesInr_injective C.R (C.ιT ∘ n) C.hleaf N a⟩
+      (N a) (W a) (C.R.spliceAllNeckTreesInrEmbedding (C.ιT ∘ n) C.hleaf N a)
   sphere_inl_ιP : ∀ k x,
     replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
       (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιP k x)) =
@@ -364,7 +364,9 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
         sphere_inl_ιT := fun a ↦ ?_
         isFullSubtreeEmbedding_S := fun b ↦ (H.inr b).spliceAllNeckTrees fun j ⟨a, ha⟩ ↦
           H.inr_ne_inl b j (n a) ha.symm
-        isFullSubtreeEmbedding_N := fun a ↦ isFullSubtreeEmbedding_replaceLeavesInr _ W a
+        isFullSubtreeEmbedding_N := fun a ↦
+          spliceAllNeckTreesInrEmbedding_def R (ιT ∘ n) hleaf N a ▸
+            isFullSubtreeEmbedding_replaceLeavesInr _ W a
         sphere_inl_ιP := fun k x ↦ ?_
         sphere_neck := fun a x hx ↦ ?_
         exists_eq := fun X ↦ ?_ }
