@@ -68,14 +68,9 @@ theorem orderedTriangulationNatTrans_app_f_eq_d_of_isDegenerate {c : SingularCub
     ((orderedTriangulationNatTrans k).app X).f (n + 1) (rawCubicalChainOfCube c) =
       ((singularChains k).obj X).d (n + 2) (n + 1)
         ((orderedTriangulationHomotopy k X).hom (n + 1) (n + 2) (rawCubicalChainOfCube c)) := by
-  have h := ConcreteCategory.congr_hom ((orderedTriangulationHomotopy k X).hom_comp_d
-    (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl)
-    (show (ComplexShape.down ℕ).Rel (n + 2) (n + 1) from rfl)) (rawCubicalChainOfCube c)
-  simp only [ModuleCat.hom_sub, LinearMap.sub_apply, ModuleCat.comp_apply, hd, map_zero,
-    sub_zero, NatTrans.comp_app, HomologicalComplex.comp_f,
-    rawCubicalChainComplexπ_app_f_rawCubicalChainOfCube,
-    NormalizedCubicalChain.ofCube_eq_zero (R := k) hc] at h
-  exact h.symm
+  rw [(orderedTriangulationHomotopy k X).comm_succ_apply n, hd, map_zero, zero_add]
+  simp [rawCubicalChainComplexπ_app_f_rawCubicalChainOfCube,
+    NormalizedCubicalChain.ofCube_eq_zero (R := k) hc, map_zero]
 
 end TauCeti
 
