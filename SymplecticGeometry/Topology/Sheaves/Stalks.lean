@@ -119,7 +119,8 @@ restriction to `U ⊓ V`, the proof follows.
   (`TopCat.Sheaf.stalkFunctor_map_eq_of_pullback_map_eq`).
 * `TopCat.Sheaf.stalkSpecializes_comp_stalkPullbackIso_inv`: the inverse of the isomorphism
   commutes with the maps `TopCat.Presheaf.stalkSpecializes` along a specialization `x ⤳ x'` and
-  its image `f x ⤳ f x'`.
+  its image `f x ⤳ f x'`, and `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkSpecializes`: the same
+  for the isomorphism.
 * `TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm` and its form on
   elements `TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm_apply`: for any
   `f`, through `stalkPullbackIso`, the transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` sends the germ at
@@ -785,6 +786,18 @@ theorem stalkSpecializes_comp_stalkPullbackIso_inv (f : X ⟶ Y) (F : Y.Sheaf A)
   refine Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
   rw [germ_stalkPullbackIso_hom_assoc, Presheaf.germ_stalkSpecializes_assoc,
     germ_stalkPullbackIso_inv, Presheaf.germ_stalkSpecializes]
+
+/-- The isomorphism `stalkPullbackIso` commutes with the maps between stalks along a
+specialization: for `x' ⤳ x` in `X`, `stalkPullbackIso` at `x`, followed by the map
+`TopCat.Presheaf.stalkSpecializes` from the stalk of `f^* F` at `x` to that at `x'`, is the map
+`stalkSpecializes` of `F` along `f x' ⤳ f x`, followed by `stalkPullbackIso` at `x'`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkSpecializes (f : X ⟶ Y) (F : Y.Sheaf A) {x x' : X}
+    (h : x' ⤳ x) :
+    (stalkPullbackIso _ f F x).hom ≫ ((pullback A f).obj F).presheaf.stalkSpecializes h =
+      F.presheaf.stalkSpecializes (h.map f.hom.continuous) ≫ (stalkPullbackIso _ f F x').hom := by
+  rw [← Iso.comp_inv_eq, Category.assoc, stalkSpecializes_comp_stalkPullbackIso_inv,
+    Iso.hom_inv_id_assoc]
 
 /-- The pullback `f^* α` of a morphism `α : F ⟶ G` of sheaves on `Y` is an isomorphism on the
 stalk at `x` when `α` is one on the stalk at `f x`, since `stalkPullbackIso` identifies the two

@@ -50,7 +50,9 @@ the manifold interior and boundary of `C` are the traces on `C` of those of `T`
 (`SymplecticGeometry.IsNormalCoordinate.interior_eq` and `boundary_eq`), so the points of the
 boundary of `T` that lie in `C` form a space homeomorphic to the boundary of `C`
 (`SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`), and the inclusion of the
-interior of `C` into that of `T` is `SymplecticGeometry.IsNormalCoordinate.interiorInclusion`.
+interior of `C` into that of `T` is `SymplecticGeometry.IsNormalCoordinate.interiorInclusion`;
+with its codomain restricted to the preimage of `C`, it is the homeomorphism
+`SymplecticGeometry.IsNormalCoordinate.interiorSliceHomeomorph`.
 The same holds for an open subset of `C`, charted as such
 (`SymplecticGeometry.IsNormalCoordinate.mem_interior_opens_iff`), and for the slice of a normal
 coordinate on an open set of `T`
@@ -406,6 +408,56 @@ theorem coe_interiorInclusion_apply
     (x : letI := h.chartedSpace; I'.interior C) :
     (h.interiorInclusion x : T) = x :=
   (rfl)
+
+/-- **The interior of the slice as the preimage of the slice in the interior of `T`.** For the
+charts `chartedSpace` of the slice, the manifold interior of `C` is homeomorphic to the preimage of
+`C` under the inclusion of the manifold interior of `T`, by the map that keeps the underlying point
+of `T`: the retyping along `IsNormalCoordinate.interior_eq` followed by the swap of subspaces
+`Homeomorph.Set.preimageValComm`. It is the interior counterpart of
+`IsNormalCoordinate.boundarySliceHomeomorph`. -/
+noncomputable def interiorSliceHomeomorph :
+    letI := h.chartedSpace
+    I'.interior C ≃ₜ ContinuousMap.subtypeVal (I.interior T) ⁻¹' C :=
+  letI := h.chartedSpace
+  (Homeomorph.setCongr h.interior_eq).trans (Homeomorph.Set.preimageValComm C (I.interior T))
+
+/-- `IsNormalCoordinate.interiorSliceHomeomorph` is `IsNormalCoordinate.interiorInclusion` with
+its codomain restricted. -/
+theorem interiorSliceHomeomorph_apply
+    (y : letI := h.chartedSpace; I'.interior C) :
+    h.interiorSliceHomeomorph y = ⟨h.interiorInclusion y, y.val.property⟩ := by
+  let := h.chartedSpace
+  -- the codomain is the preimage under `ContinuousMap.subtypeVal`, which `preimageValComm_apply`
+  -- states for `Subtype.val`
+  exact Homeomorph.Set.preimageValComm_apply C (I.interior T) (Homeomorph.setCongr h.interior_eq y)
+
+/-- `IsNormalCoordinate.interiorSliceHomeomorph` keeps the point of the interior of `T`. -/
+@[simp]
+theorem coe_interiorSliceHomeomorph_apply
+    (y : letI := h.chartedSpace; I'.interior C) :
+    (h.interiorSliceHomeomorph y : I.interior T) = h.interiorInclusion y := by
+  rw [interiorSliceHomeomorph_apply]
+
+/-- The inverse of `IsNormalCoordinate.interiorSliceHomeomorph` keeps the underlying point
+of `T`. -/
+@[simp]
+theorem coe_coe_interiorSliceHomeomorph_symm_apply
+    (z : ContinuousMap.subtypeVal (I.interior T) ⁻¹' C) :
+    letI := h.chartedSpace
+    ((h.interiorSliceHomeomorph.symm z : C) : T) = ((z : I.interior T) : T) := by
+  let := h.chartedSpace
+  obtain ⟨y, rfl⟩ := h.interiorSliceHomeomorph.surjective z
+  rw [Homeomorph.symm_apply_apply, coe_interiorSliceHomeomorph_apply, coe_interiorInclusion_apply]
+
+/-- `IsNormalCoordinate.interiorSliceHomeomorph`, followed by the map from the preimage of `C` in
+the interior of `T` to `C`, is the inclusion of the interior of `C` into `C`. -/
+theorem restrictPreimage_comp_interiorSliceHomeomorph :
+    letI := h.chartedSpace
+    ((ContinuousMap.subtypeVal (I.interior T)).restrictPreimage C).comp
+        h.interiorSliceHomeomorph.toContinuousMap =
+      ContinuousMap.subtypeVal (I'.interior C) := by
+  ext y
+  simp [interiorSliceHomeomorph_apply]
 
 /-- A point of an open subset `U` of the slice, charted as an open subset of the slice with its
 charts `chartedSpace`, lies in the manifold interior of `U` exactly when it lies in the manifold
