@@ -3833,10 +3833,12 @@ Palais1960.
 - **Kind:** `difference`.
 - **Where:** `PW3VE` *Hamiltonian Floer cohomology for closed symplectic
   manifolds*, statement `6XYWZ@2`, through the gluing that gives the
-  local models of the atlas; [Pardon2016], Appendix C, the setup of the
-  gluing (the intersection functions $x^i$) and the based section
-  $\mathcal F_{\alpha,w,y}$ of the Floer case, with the quadratic
-  estimate and the gluing that use it.
+  local models of the atlas; [Pardon2016], Appendix C, §C.1 (the
+  intersection functions $x^i$) and §C.5 (the based section
+  $\mathcal F_{\alpha,w,y}$ of the Floer case), with the quadratic
+  estimate and the gluing that use it, and Appendix B, §B.5 (the
+  linearized operator of the based section, with the velocity of the
+  marks).
 - **Difference:** the source works in $W^{k,2}$ with weights, $k\ge6$,
   and determines the marks of the based section as functions $x^i(\xi)$
   of the correction: the unique point near the old mark where the
@@ -3857,15 +3859,15 @@ Palais1960.
   $b$, then a contraction in the finitely many variables $b$, using a
   Hölder bound for evaluation at a moving point and interior regularity
   of the solutions. The resulting zero of the section, its uniqueness
-  near the preglued map, and the linearization at $g=0$ (with $-\proj
-  \xi(x_i)$ as the velocity of the marks) are those of the source; only
-  the route differs.
+  near the preglued map, and the linearization at $g=0$ (with
+  $-\operatorname{proj}_{TC_\alpha}\xi(x_i)$ as the velocity of the marks)
+  are those of the source; only the route differs.
 - **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
-  e-print arXiv:1309.2370v6: Appendix C, the setup of the gluing
-  (the functions $x_i$ and the first section), the based section and
-  its linearization in the Gromov–Witten case (Lemma on the linearized
-  operator), and the based section $\mathcal F_{\alpha,w,y}$ of the
-  Floer case.
+  e-print arXiv:1309.2370v6: Appendix B, §B.1 (the functions $x_i$
+  and the first section) and §B.5 (the based section and the lemma on
+  the linearized operator); Appendix C, §C.1 (the functions $x^i$) and
+  §C.5 (the based section $\mathcal F_{\alpha,w,y}$ and the lemma on
+  its linearized operator).
 - **Issue:** #31629.
 
 ### Normalization of the Floer grading for small multiples of one Morse function

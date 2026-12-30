@@ -2553,9 +2553,10 @@ coordinates of a divisor chart.
 In `W^{1,r}` the evaluation at a moving point is differentiable at the
 smooth map `u_g` (point evaluation is continuous for `2 < r`, and
 `|ξ (a + h) - ξ a| ≤ C |h|^{1 - 2/r} ‖ξ‖_{W^{1,r}}` on a fixed patch, by
-Morrey), but it has no quadratic estimate on a ball: a bump
-`h f ((z - a) / h)` has `W^{1,r}` norm of order `h` and changes by about
-`h^{2 - 2/r}`, more than `h²`, across a move of size `h`. Pardon's
+Morrey), but it has no quadratic estimate on a ball: the bump
+`ξ = h^{2 - 2/r} f ((z - a) / h)` has `W^{1,r}` norm of order `h`, and
+for `f` with `f 1 ≠ f 0` the remainder `ξ (a + h) - ξ a` is a nonzero
+multiple of `h^{2 - 2/r}`, which is not `O(h²)` for any `r > 2`. Pardon's
 `x^i(ξ)`, differentiable for his `k ≥ 6`, is not available. So the
 section is solved in two steps (`Gluing/Newton.lean`), and the file
 gives what they use:
