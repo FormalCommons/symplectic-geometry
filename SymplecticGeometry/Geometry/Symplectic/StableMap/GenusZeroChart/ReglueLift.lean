@@ -24,7 +24,7 @@ the plumbed domain `ζ.plumbedDomain σ τ` off the nodes that stay `ζ.remainin
 * there the inclusion of the lift is the map `glue`
   (`StableCurve.eventually_incl_genusZeroReglueGlueLift`);
 * there the lift is holomorphic in the point
-  (`StableCurve.eventually_holomorphic_genusZeroReglueGlueLift`);
+  (`StableCurve.eventually_isHolomorphicAt_genusZeroReglueGlueLift`);
 * for fixed `(σ, τ)` the lift is smooth in the auxiliary marks and the point, for parameters in an
   open set around the center (`StableCurve.exists_isOpen_contMDiffOn_genusZeroReglueGlueLift`).
 
@@ -51,9 +51,9 @@ does for the marks: there every point `z` is `⟨v, ofHomogeneous w⟩`
 ## Main results
 
 * `SymplecticGeometry.StableCurve.eventually_incl_genusZeroReglueGlueLift`,
-  `SymplecticGeometry.StableCurve.eventually_holomorphic_genusZeroReglueGlueLift`,
+  `SymplecticGeometry.StableCurve.eventually_isHolomorphicAt_genusZeroReglueGlueLift`,
   `SymplecticGeometry.StableCurve.exists_isOpen_contMDiffOn_genusZeroReglueGlueLift`: the fields
-  `incl_glueLift`, `holomorphic_glueLift` and `contMDiffOn_glueLift` of a regluing of the
+  `incl_glueLift`, `isHolomorphicAt_glueLift` and `contMDiffOn_glueLift` of a regluing of the
   genus-zero chart, near the center.
 
 ## References
@@ -109,7 +109,7 @@ theorem eventually_incl_genusZeroReglueGlueLift :
 /-- **The lift is holomorphic off the nodes that stay.** Near the center, at every point `z` of
 the plumbed domain that is not a node that stays, `genusZeroReglueGlueLift ζ p` is holomorphic at
 `z` into the smooth locus of the family of the chart. -/
-theorem eventually_holomorphic_genusZeroReglueGlueLift :
+theorem eventually_isHolomorphicAt_genusZeroReglueGlueLift :
     ∀ᶠ p in 𝓝 ((0, 0, ((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr) :
         (genusZeroChart r).ReglueParam b₀),
       ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
