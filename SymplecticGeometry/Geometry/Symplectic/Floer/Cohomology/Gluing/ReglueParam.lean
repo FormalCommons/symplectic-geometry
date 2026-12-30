@@ -284,14 +284,10 @@ theorem pt_branchCoord_reglueNodePos (y : x.domain.Flag × Bool ⊕ Fin 2 → �
 @[simp]
 theorem reglueNodePos_zero : x.reglueNodePos α 0 = 0 := by
   funext e
-  have h := x.domain.ofHomogeneous_eq_ofHomogeneous_mulVec_iff x.domain.centeredCoord 0
-    (x.domainBranch α e) (x.domain.det_centeredCoord_ne_zero _)
-    (OnePoint.toHomogeneous_ne_zero (x.domain.stratumPoint 0 (.inl (x.domainBranch α e)))) 0
-  rw [OnePoint.ofHomogeneous_toHomogeneous, Pi.zero_apply, add_zero] at h
-  rw [reglueNodePos_def, (h.1 ?_).2, mul_zero, Pi.zero_apply]
-  rw [StableCurve.TreeCurve.stratumPoint_zero, StableCurve.TreeCurve.centeredCoord_def,
-    OnePoint.centeredMatrix_mulVec_zero_one, OnePoint.ofHomogeneous_toHomogeneous,
-    Marking.specialPoint_inl]
+  rw [reglueNodePos_def, StableCurve.TreeCurve.stratumPoint_zero,
+    ← StableCurve.TreeCurve.specialVector_def,
+    StableCurve.TreeCurve.branchAffineCoord_centeredCoord_specialVector_inl, mul_zero,
+    Pi.zero_apply]
 
 /-- **The regluing parameter of a datum** ([Pardon2016], §C.1). For a gluing parameter `g` of `x`
 and positions `x'` of the auxiliary marks of the curve over `x.b α`, the parameter `(σ, τ, x')`
