@@ -1063,15 +1063,14 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
   rw [reassoc_of% key]
   -- what is left is the reading of the orientation sheaf of the restricted `Y_J^t` in its charts,
   -- moved past the twist and the base change isomorphism of the square of the inclusions
-  have hJ := Sheaf.pushforwardSheafComposeIso_hom_naturality
+  have hJ := (Sheaf.pushforwardSheafComposeIso_inv_naturality
     (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
     (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom
     ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
       ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
         (σ.restrictAtlas s).regLocusSlice h)))).map
       (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
-        t).orientationSheaf_def k)))
-  rw [← Iso.inv_comp_eq, ← Category.assoc, eq_comm, ← Iso.comp_inv_eq] at hJ
+        t).orientationSheaf_def k)))).symm
   have hnatJ := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
     (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph J s t))
     (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
