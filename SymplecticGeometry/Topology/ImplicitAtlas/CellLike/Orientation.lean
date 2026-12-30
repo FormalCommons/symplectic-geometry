@@ -15,6 +15,7 @@ public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 import TauCeti.LinearAlgebra.TensorProduct.ZSMul
 import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
+import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
 import SymplecticGeometry.RepresentationTheory.Trivial
@@ -984,21 +985,19 @@ private theorem restrictNormalIso_coboundary_aux {t t' : Iic s} (htt' : t < t')
   congr 1
   simp only [Category.assoc]
   -- Move the uncurrying at `t'` to the end on the left, and cancel it.
-  have hcur := TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app
-    (L₁ := ModuleCat.of k (k ⊗[ℤ] o.line s)) (L₂ := ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t'))
+  have hcur := TopCat.Sheaf.pullback_map_sheafComposeIhomTensorIso_inv_app
     (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ) (I := I)
       (Subtype.coe_lt_coe.2 htt').le)))
-    (𝟙 _) ((Sheaf.pullback (ModuleCat.{u} k)
+    (ModuleCat.of k (k ⊗[ℤ] o.line s)) (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t'))
+    ((Sheaf.pullback (ModuleCat.{u} k)
       (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t')))).obj F)
-  simp only [sheafCompose_id, NatTrans.id_app, CategoryTheory.Functor.map_id, Category.id_comp]
-    at hcur
-  erw [Category.id_comp] at hcur
-  rw [← IsIso.eq_comp_inv, Category.assoc, ← IsIso.inv_comp_eq] at hcur
-  simp only [← Functor.map_inv, ← Iso.app_hom, IsIso.Iso.inv_hom, Iso.app_inv] at hcur
+  simp only [← Iso.app_hom, ← Functor.mapIso_hom] at hcur
+  rw [← Iso.inv_comp_eq, ← Iso.inv_comp_eq] at hcur
+  simp only [Functor.mapIso_inv, Iso.app_inv] at hcur
   rw [← NatTrans.naturality_assoc (Sheaf.sheafComposeIhomTensorIso
     (ModuleCat.of k (k ⊗[ℤ] o.line s)) (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t'))).inv]
   dsimp only [Functor.comp_obj, Functor.comp_map]
-  erw [hcur]
+  rw [← hcur]
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
