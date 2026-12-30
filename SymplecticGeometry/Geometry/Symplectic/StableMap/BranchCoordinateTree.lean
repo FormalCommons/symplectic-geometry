@@ -84,6 +84,18 @@ open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
+/-- **Points with dependent images under an arrow to a tree are equal.** If an arrow `φ` from a
+marked nodal curve to the curve of a tree of spheres `T` carries `P` and `Q` to points of one
+component `a` of `T` with nonzero homogeneous coordinates `v` and `w`, and `v` and `w` are
+dependent, then `P = Q`. -/
+theorem StableCurve.TreeCurve.eq_of_apply_eq_of_det_eq_zero {N R : Type}
+    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R} {T : StableCurve.TreeCurve (N ⊕ R)}
+    (φ : C ⟶ T.toAuxiliaryMarkedCurve) {P Q : Σ i, C.X i} {a : T.V} {v w : Fin 2 → ℂ}
+    (hv : v ≠ 0) (hw : w ≠ 0) (hP : φ.toIso P = ⟨a, ofHomogeneous v⟩)
+    (hQ : φ.toIso Q = ⟨a, ofHomogeneous w⟩) (h : (of ![v, w]).det = 0) : P = Q :=
+  EquivLike.injective φ.toIso <| by
+    rw [hP, hQ, (ofHomogeneous_eq_ofHomogeneous_iff hv hw).2 h]
+
 namespace CurveChart
 
 variable {g n r : ℕ}
@@ -270,19 +282,20 @@ theorem radiusTwoDiscs_mobiusMatrix :
     obtain ⟨e, rfl⟩ := φ.toIso.branchEquiv.surjective e
     obtain ⟨e', rfl⟩ := φ.toIso.branchEquiv.surjective e'
     rw [Marking.specialPoint_inl, Marking.specialPoint_inl] at hc
-    have heq : ζ.pt e u = ζ.pt e' u' := EquivLike.injective φ.toIso <| by
-      rw [apply_pt, apply_pt]
-      exact Sigma.ext hc (heq_of_eq ((ofHomogeneous_eq_ofHomogeneous_iff
-        (ζ.mobiusMatrix_mulVec_ne_zero φ _ u) (ζ.mobiusMatrix_mulVec_ne_zero φ _ u')).2 h))
+    have heq : ζ.pt e u = ζ.pt e' u' :=
+      StableCurve.TreeCurve.eq_of_apply_eq_of_det_eq_zero φ (ζ.mobiusMatrix_mulVec_ne_zero φ _ u)
+        (ζ.mobiusMatrix_mulVec_ne_zero φ _ u') (ζ.apply_pt φ e u) (by rw [apply_pt, ← hc]) h
     exact Set.disjoint_left.1 (ζ.disjoint_disc (ne_of_apply_ne _ hee')) (ζ.pt_mem_disc hu)
       (heq ▸ ζ.pt_mem_disc hu')
   mark_notMem e k hc u hu h := by
     obtain ⟨e, rfl⟩ := φ.toIso.branchEquiv.surjective e
     rw [Marking.specialPoint_inl] at hc
     have heq : φ.toIso (ζ.pt e u) = T.marking.point k := by
-      rw [apply_pt, ← Marking.specialPoint_inr, ← ζ.mk_ofHomogeneous_specialVector φ (.inr k)]
-      exact Sigma.ext hc.symm (heq_of_eq ((ofHomogeneous_eq_ofHomogeneous_iff
-        (ζ.mobiusMatrix_mulVec_ne_zero φ _ u) (ζ.specialVector_ne_zero φ (.inr k))).2 h))
+      rw [StableCurve.TreeCurve.eq_of_apply_eq_of_det_eq_zero φ
+        (ζ.mobiusMatrix_mulVec_ne_zero φ _ u) (ζ.specialVector_ne_zero φ (.inr k))
+        (ζ.apply_pt φ e u) (Q := φ.toIso.symm (T.marking.point k)) (by
+          rw [Iso.apply_symm_apply, ← Marking.specialPoint_inr,
+            ← ζ.mk_ofHomogeneous_specialVector φ (.inr k), hc]) h, Iso.apply_symm_apply]
     obtain ⟨k', hk'⟩ := (AuxiliaryIso.apply_mem_range_point_iff φ (ζ.pt e u)).1 <| by
       rw [← AuxiliaryIso.coe_toIso, heq]
       exact Set.mem_range_self k
