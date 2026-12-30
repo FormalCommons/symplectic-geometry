@@ -2441,27 +2441,29 @@ the gluing parameters and of the positions of the marks.
 
 The glued domain `GluingParam.glueDomain` and the curve of the regluing
 clause at `Floer.ThickenedTrajectory.reglueParam x α g` are glued at the
-same parameters (`GluingParam.glueParam_deformDomain`), but not in the
-same coordinates at every node. The glued domain smooths a node in the
+same parameters (`GluingParam.glueParam_deformDomain`) and in the same
+coordinates at every node. The glued domain smooths a node in the
 coordinate `TreeCurve.centeredCoord` of the moved domain, centred at the
 moved flag point; the regluing smooths it in the centred coordinate of
 `x.domain`, rescaled by `ε` and translated by `σ`. At a finite flag point
-`a` moved to `a'` these are `z - a'` and `(z - a') / ε`, at a flag point
-`∞` that stays they are `1/z` and `1 / (ε z)`, and in both cases the two
-curves agree. A flag point `∞` of a sphere component that is not a point
-of `TrajectoryDomain.sliceIndices` is moved by a nonzero position to a
-finite `a'`; then the two coordinates are `u = z - a'` and
-`(1/z - 1/a') / ε = -u / (ε a' (a' + u))`, which differ by a Möbius map
-whose derivative at `0` is `-1 / (ε a'²)` and not `1 / ε`, so the two
-curves differ already to first order in the plumbing parameter. As the
-positions `y` tend to `0`, `a'` tends to `∞`, and at a fixed nonzero
-plumbing parameter `t` the glued domain is smoothed at that node by about
-`-t / a'²` in the coordinate `1/z` of `x.domain`, which tends to `0`: it
-is not continuous in `y` at `y = 0` there. So `Gluing/ChartPoint.lean`
-cannot read `φ α` off the regluing clause at `reglueParam` at such nodes
-as the glued domain stands; the glued domain, or the slice, needs a
-change first, which #31497 chooses; the issue of `Gluing/ChartPoint.lean`
-waits for it.
+`a` moved to `a'` these are `z - a'` and `(z - a') / ε`. A flag point
+`∞` does not move: the slice keeps every special point at `∞` in place,
+on the sphere components as on the cylinders
+(`TrajectoryDomain.stratumPoint_of_mem_stratumSlice_of_eq_infty`).
+`TrajectoryDomain.sliceIndices` takes the `min 3 k` fixed points of a
+sphere component with `k` special points so that they include its point
+at `∞`; a component has at most one
+(`TrajectoryDomain.card_filter_infinityIndices_le_one`), so this is
+always possible and the number of slice parameters is unchanged. There
+the two coordinates are `1/z` and `1 / (ε z)`, and in both cases the two
+curves agree. This choice of slice is needed: if a flag point `∞` of a
+sphere moved to a finite `a'`, the two coordinates would be `u = z - a'`
+and `(1/z - 1/a') / ε = -u / (ε a' (a' + u))`, whose derivative at `0` is
+`-1 / (ε a'²)` and not `1 / ε`, so the curves would differ to first order
+in the plumbing parameter, and as `a'` tends to `∞` with `y → 0` the
+glued domain would not be continuous in `y` at `y = 0`. So
+`Gluing/ChartPoint.lean` reads `φ α` off the regluing clause at
+`reglueParam` at every node.
 
 **The preglued map** (`Gluing/Pregluing.lean`).
 `Floer.ThickenedTrajectory.pregluedMap x g`, on the punctured glued
@@ -2666,8 +2668,7 @@ The building issues of issue 7, in order; each waits for building issue
 2. `Gluing/FlowLine.lean`: the glued flow lines and the vertex data on
    the necks. Waits for nothing more.
 3. `Gluing/ChartPoint.lean`: the chart points, isomorphisms and
-   perturbation terms of the glued segments. Waits for 1, for #28410
-   and for #31497.
+   perturbation terms of the glued segments. Waits for 1 and for #28410.
 4. `Gluing/Pregluing.lean`: the preglued map and
    `tendsto_norm_pregluingError`. Waits for 1, 2 and 3.
 5. `Gluing/Section.lean`: the based section, the mark displacements and
