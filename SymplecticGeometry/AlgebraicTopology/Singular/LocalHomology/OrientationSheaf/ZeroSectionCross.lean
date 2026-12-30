@@ -69,17 +69,17 @@ is an isomorphism where `Z K` is a point of a `T₁` space
 (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton`); the case of
 a singleton `{y} ⊆ Y` and `Z = Compacts.coeOrderHom` gives the same for
 `SymplecticGeometry.orientationLineCrossKPresheafHom`
-(`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom_app_singleton`).
+(`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom_app_singleton`). In a Hausdorff space
+every compact set is closed, so there `SymplecticGeometry.orientationLineCrossKPresheafHom` is an
+isomorphism of K-presheaves in every degree
+(`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`).
 
 For a Hausdorff space `Y` modelled on a real normed space `E'` of dimension `a`, both K-presheaves
 are K-sheaves: the source is the orientation K-sheaf of `Y` (`TauCeti.orientationKSheaf`), and the
 target is a K-sheaf because the local homology K-presheaf of the manifold `F × Y` is one in its
 dimension, the pullback along the injective map `z` keeps K-sheaves
 (`TopCat.KPresheaf.IsKSheaf.pullback`), and `ihom L` preserves limits and, `L` being finitely
-presented, filtered colimits (`ModuleCat.preservesFilteredColimits_ihom`). A morphism of K-sheaves
-that is an isomorphism at every singleton is an isomorphism
-(`TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton`), so the morphism is an
-isomorphism of K-presheaves (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`).
+presented, filtered colimits (`ModuleCat.preservesFilteredColimits_ihom`).
 
 As an isomorphism of K-sheaves (`SymplecticGeometry.orientationLineCrossKSheafIso`), it gives one
 of sheaves of `k`-modules on `Y` (`SymplecticGeometry.orientationLineCrossSheafIso`), between the
@@ -127,8 +127,8 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
 * `SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton`: the cross
   product along a support map is an isomorphism at a compact set whose support is a point of a
   `T₁` space.
-* `SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`: for a Hausdorff space modelled on a
-  finite-dimensional real normed space, it is an isomorphism of K-presheaves.
+* `SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`: for a Hausdorff space, it is an
+  isomorphism of K-presheaves in every degree.
 * `SymplecticGeometry.orientationLineCrossSheafIso_stalk_apply` and
   `SymplecticGeometry.orientationLineCrossSheafIso_stalk`: the stalk lemma of the isomorphism of
   sheaves.
@@ -458,6 +458,18 @@ theorem isIso_orientationLineCrossKPresheafHom_app_singleton [T1Space Y] (y : Y)
   rw [← orientationLineCrossKPresheafHom_comp_eqToHom, NatTrans.comp_app] at h
   exact (isIso_comp_right_iff _ _).mp h
 
+/-- **The cross product with the orientation line of `F` along the zero section is an
+isomorphism of K-presheaves** over a Hausdorff space `Y`, in every degree `a`: from
+`K ↦ Hₐ(Y, Y ∖ K; k)` to `K ↦ Hom_k(k ⊗ o_F, H_(dim F + a)(F × Y, F × Y ∖ z(K); k))`. -/
+theorem isIso_orientationLineCrossKPresheafHom [T2Space Y] :
+    IsIso (orientationLineCrossKPresheafHom k F Y a) := by
+  -- Compact sets of a Hausdorff space are closed, so the cross product along
+  -- `Compacts.coeOrderHom` is an isomorphism; it is the given one followed by an `eqToHom`.
+  have h := isIso_orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y))
+    fun K ↦ by rw [Compacts.coeOrderHom_apply]; exact K.isCompact.isClosed
+  rw [← orientationLineCrossKPresheafHom_comp_eqToHom] at h
+  exact (isIso_comp_right_iff _ _).mp h
+
 variable {E' : Type w} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [FiniteDimensional ℝ E']
   [T2Space Y] [ChartedSpace E' Y]
 
@@ -478,18 +490,6 @@ theorem prodOrientationKSheaf_obj :
       localHomologyKPresheaf (ModuleCat.of k k) (F × Y) (finrank ℝ F + finrank ℝ E') :=
   (rfl)
 
-/-- **The cross product with the orientation line of `F` along the zero section is an
-isomorphism of K-presheaves**, for a Hausdorff space `Y` modelled on a finite-dimensional real
-normed space `E'` of dimension `a`: from the orientation K-sheaf `K ↦ Hₐ(Y, Y ∖ K; k)` of `Y` to
-`K ↦ Hom_k(k ⊗ o_F, H_(dim F + a)(F × Y, F × Y ∖ z(K); k))`. -/
-theorem isIso_orientationLineCrossKPresheafHom :
-    IsIso (orientationLineCrossKPresheafHom k F Y (finrank ℝ E')) := by
-  have := ChartedSpace.locallyCompactSpace E' Y
-  exact TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton
-    (isKSheaf_localHomologyKPresheaf (ModuleCat.of k k) Y rfl)
-    (((prodOrientationKSheaf k F Y E').property.pullback (injective_zeroSectionProd F Y)).comp _)
-    _ fun y ↦ isIso_orientationLineCrossKPresheafHom_app_singleton k F Y _ y
-
 variable (E')
 
 /-- `orientationLineCrossKPresheafHom` as an isomorphism of K-sheaves on `Y`: from the
@@ -503,7 +503,7 @@ def orientationLineCrossKSheafIso :
           (prodOrientationKSheaf k F Y E')) :=
   ObjectProperty.isoMk _ (eqToIso (orientationKSheaf_obj (ModuleCat.of k k) Y E') ≪≫
     @asIso _ _ _ _ (orientationLineCrossKPresheafHom k F Y (finrank ℝ E'))
-      (isIso_orientationLineCrossKPresheafHom k F Y))
+      (isIso_orientationLineCrossKPresheafHom k F Y _))
 
 theorem orientationLineCrossKSheafIso_hom_hom :
     haveI := ChartedSpace.locallyCompactSpace E' Y
