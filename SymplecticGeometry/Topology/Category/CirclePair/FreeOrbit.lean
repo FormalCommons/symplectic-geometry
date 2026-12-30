@@ -82,9 +82,13 @@ lemma freeOrbitOne_def :
     freeOrbitOne.{u} = (ofSpaceHomeomorph (TopCat.of (ULift.{u} Circle))).symm (ULift.up 1) :=
   (rfl)
 
+-- The type of the coercion is marked `no_index` so that `simp` uses this lemma, as said in
+-- the module docstring of `SymplecticGeometry.Topology.Category.CirclePair`.
 /-- Read in `Circle`, the unit point of the free orbit pair is `1`. -/
+@[simp]
 lemma ofSpaceHomeomorph_freeOrbitOne :
-    ofSpaceHomeomorph (TopCat.of (ULift.{u} Circle)) freeOrbitOne = ULift.up 1 := by
+    DFunLike.coe (F := no_index _) (ofSpaceHomeomorph (TopCat.of (ULift.{u} Circle)))
+      freeOrbitOne = ULift.up 1 := by
   rw [freeOrbitOne_def, Homeomorph.apply_symm_apply]
 
 /-- Every point `u` of the free orbit pair is the image of the unit point under the action of
@@ -113,8 +117,9 @@ lemma forget_map_orbitMap_fst_apply (u : (forget.obj freeOrbit.{u}).fst) :
       TopPair.Hom.fst (act P (ofSpaceHomeomorph _ u).down) x :=
   forget_map_ofSpaceLift_fst_apply' _ _ u
 
+-- Not `@[simp]`: `simp` proves it by `forget_map_orbitMap_fst_apply`,
+-- `ofSpaceHomeomorph_freeOrbitOne` and `act_one`.
 /-- The orbit morphism of `x` sends the unit point of the free orbit pair to `x`. -/
-@[simp high]
 lemma forget_map_orbitMap_fst_one :
     TopPair.Hom.fst (forget.map (orbitMap P x)) freeOrbitOne = x := by
   rw [forget_map_orbitMap_fst_apply, ofSpaceHomeomorph_freeOrbitOne, act_one_apply]
