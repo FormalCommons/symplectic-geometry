@@ -19,7 +19,8 @@ the component `v`. Suppose that the radii `1` fit the necks of these coordinates
 (`TreeCurve.NeckDiscs`). The condition of the plumbed domain
 `TreeCurve.regluePlumbedDomain Z σ τ v` is that of the points off the necks `TreeCurve.offNecks`
 of radius `1`, so a nonzero vector of the plumbed domain gives a point off the necks
-(`TreeCurve.mk_ofHomogeneous_mem_offNecks_of_mem_regluePlumbedDomain`).
+(`TreeCurve.mk_ofHomogeneous_mem_offNecks_of_mem_regluePlumbedDomain`), and conversely
+(`TreeCurve.mk_ofHomogeneous_mem_offNecks_iff`).
 
 Let `v` and `v'` lie in one class of the curve smoothed at the nodes with `τ f ≠ 0`, that is, let
 every node that the path from `v` to `v'` crosses be glued (`FlagPairData.contractClass_eq_iff`).
@@ -71,6 +72,23 @@ theorem mk_ofHomogeneous_mem_offNecks_of_mem_regluePlumbedDomain {v : C.V} {w : 
   rw [one_mul, hcw, ← branchCoord_def]
   exact C.mem_regluePlumbedDomain_iff.1 (C.smul_mem_regluePlumbedDomain hc hw) e
     ((serreGraph_src e).symm.trans ((Marking.fst_specialPoint_inl _ e).symm.trans hev)) he
+
+/-- **The plumbed domain is the set of points off the necks.** A nonzero vector `w` lies in the
+plumbed domain of `v` exactly when the point `⟨v, ofHomogeneous w⟩` lies off the necks of
+radius `1` for the coordinates `Z e * !![1, σ e; 0, 1]`. -/
+theorem mk_ofHomogeneous_mem_offNecks_iff {v : C.V} {w : Fin 2 → ℂ} (hw₀ : w ≠ 0) :
+    (⟨v, OnePoint.ofHomogeneous w⟩ : Σ _ : C.V, OnePoint ℂ) ∈
+        C.offNecks (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (fun _ ↦ 1) ↔
+      w ∈ C.regluePlumbedDomain Z σ τ v := by
+  refine ⟨fun h ↦ ?_, fun h ↦ C.mk_ofHomogeneous_mem_offNecks_of_mem_regluePlumbedDomain h hw₀⟩
+  obtain ⟨c, hc, hcw⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hw₀
+  have hcw' : c • w ∈ C.regluePlumbedDomain Z σ τ v := by
+    refine C.mem_regluePlumbedDomain_iff.2 fun e he hτ ↦ ?_
+    have := mem_offNecks_iff.1 h e hτ
+      (((Marking.fst_specialPoint_inl _ e).trans (serreGraph_src e)).trans he)
+    rwa [one_mul, hcw, ← branchCoord_def] at this
+  simpa only [smul_smul, inv_mul_cancel₀ hc, one_smul] using
+    C.smul_mem_regluePlumbedDomain (inv_ne_zero hc) hcw'
 
 /-- **Points of one class with the same image are related by the plumbing.** Let the radii `1`
 fit the coordinates `Z e * !![1, σ e; 0, 1]`, vectors `y` of the special points and the gluing

@@ -17,7 +17,6 @@ public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Sheaves.Restrict.PushforwardOfLE
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
-import SymplecticGeometry.CategoryTheory.Adjunction.Unique
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
@@ -48,7 +47,16 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
 * `Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso`: for an open embedding `f`, Mathlib's
   naive pullback `IsOpenEmbedding.sheafPullback` followed by the pushforward along the
   homeomorphism `X ≅ f(X)` is isomorphic to restriction to `f(X)`, with its components on opens.
-* `TopologicalSpace.Opens.pushforwardCompSheafRestrictIso`: its case of the inclusion
+* `Topology.IsOpenEmbedding.sheafPullbackPushforwardAdjunction`: for an open embedding `f`, the
+  naive pullback is left adjoint to `f_*`.
+* `Topology.IsOpenEmbedding.pullbackIsoSheafPullback`: for an open embedding `f`, the sheaf
+  pullback `f^*` is isomorphic to the naive pullback, the two being left adjoints of `f_*`. It is
+  Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for `IsOpenMap.adjunction`. It carries
+  the unit of the first adjunction to that of the second
+  (`unit_app_comp_pushforward_map_pullbackIsoSheafPullback_hom_app`), and the counit of the second
+  to that of the first (`pullbackIsoSheafPullback_hom_app_comp_counit_app`).
+* `TopologicalSpace.Opens.pushforwardCompSheafRestrictIso`: the case of
+  `pushforwardCompSheafPushforwardIso` for the inclusion
   `Opens.ofHomVal : TopCat.of U ⟶ X`, written as `TopCat.ofHom` of `Subtype.val` as in
   `Opens.sheafRestrict`: the composite of the pushforward of sheaves along it with
   `U.sheafRestrict`.
@@ -94,8 +102,10 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
   isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
 * `TopologicalSpace.Opens.pullbackIsoSheafRestrict`: for the inclusion `ι : U → X`, the sheaf
   pullback `ι^*` is isomorphic to restriction to `U`, the two being left adjoints of `ι_*`. It is
-  Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for `IsOpenMap.adjunction`, typed
-  through `TopCat.Sheaf.pullback` and `Opens.sheafRestrict`.
+  `pullbackIsoSheafPullback` for `ι`, typed through `TopCat.Sheaf.pullback` and
+  `Opens.sheafRestrict`. Its component at `ι_* G`, followed by the counit of
+  `sheafRestrictPushforwardAdjunction`, is the counit of the pullback
+  (`pullbackIsoSheafRestrict_hom_app_comp_counit_app`).
 * `TopologicalSpace.Opens.pullbackIsoSheafRestrict_inv_app_eq_sheafRestrict_map_unit_comp`: the
   component at `F` of its inverse is the restriction to `U` of the unit `F ⟶ ι_* ι^* F` of the
   pullback, followed by `sheafRestrictPushforwardIso`; so that composite is natural in `F`
@@ -148,10 +158,8 @@ The proof of `IsLocallyConstantIn.pullback` adapts that of Tau Ceti's
 open `V` of `Y` in place of the fibre product of an étale `V ⟶ Y` with `f`. On `f⁻¹(V)`, the
 restriction of `f^* F` is the pullback along `f⁻¹(V) → V` of the restriction of `F` to `V`, by
 `pullbackCompSheafRestrictIsoRestrictPreimage`, which is built from `pullbackCompSheafRestrictIso`,
-`TopCat.Sheaf.pullbackCompIsoOfEq` and Mathlib's
-`Topology.IsOpenEmbedding.sheafPullbackIso`, and
-the pullback of a constant sheaf is constant by Tau Ceti's
-`CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
+`TopCat.Sheaf.pullbackCompIsoOfEq` and `pullbackIsoSheafRestrict`, and the pullback of a
+constant sheaf is constant by Tau Ceti's `CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
 
 -/
 
@@ -231,6 +239,20 @@ noncomputable def sheafPullbackCompPushforwardIso :
     (FG := (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding_ofHomVal.functor)
     (NatIso.ofComponents fun V ↦ eqToIso (hf.functor_obj_map_isoFunctorObjTop_hom V)) _ _ _ _
 
+/-- For an open embedding `f : X ⟶ Y`, the naive pullback `IsOpenEmbedding.sheafPullback` is left
+adjoint to the pushforward of sheaves along `f`: Mathlib's `Adjunction.sheafPushforwardContinuous`
+for the adjunction `IsOpenMap.adjunction` between taking images and taking preimages of opens. -/
+noncomputable def sheafPullbackPushforwardAdjunction :
+    hf.sheafPullback C ⊣ TopCat.Sheaf.pushforward C f :=
+  haveI := hf.functor_isContinuous
+  hf.isOpenMap.adjunction.sheafPushforwardContinuous (E := C) _ _
+
+theorem sheafPullbackPushforwardAdjunction_def :
+    hf.sheafPullbackPushforwardAdjunction C =
+      haveI := hf.functor_isContinuous
+      hf.isOpenMap.adjunction.sheafPushforwardContinuous (E := C) _ _ :=
+  (rfl)
+
 variable {C}
 
 /-- On an open `V` of `f(X)`, the isomorphism `sheafPullbackCompPushforwardIso` at a sheaf `G` on
@@ -256,6 +278,60 @@ lemma sheafPullbackCompPushforwardIso_inv_app_hom_app (G : Y.Sheaf C)
   exact Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _
 
 end SheafPullback
+
+section Pullback
+
+variable (C : Type v) [Category.{u} C] {FC : C → C → Type*} {CC : C → Type u}
+  [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{u} C FC] [Limits.HasColimits C]
+  [Limits.HasLimits C] [Limits.PreservesLimits (forget C)]
+  [Limits.PreservesFilteredColimits (forget C)] [(forget C).ReflectsIsomorphisms]
+
+/-- For an open embedding `f : X ⟶ Y`, the sheaf pullback `f^*` is isomorphic to the naive pullback
+`IsOpenEmbedding.sheafPullback`, the two being left adjoints of `f_*`: Tau Ceti's
+`CategoryTheory.Adjunction.sheafPullbackIso` for `IsOpenMap.adjunction`, stated between
+`TopCat.Sheaf.pullback` and `IsOpenEmbedding.sheafPullback`. -/
+noncomputable def pullbackIsoSheafPullback : TopCat.Sheaf.pullback C f ≅ hf.sheafPullback C :=
+  hf.isOpenMap.adjunction.sheafPullbackIso C _ _ (hF := hf.functor_isContinuous)
+
+theorem pullbackIsoSheafPullback_def :
+    hf.pullbackIsoSheafPullback C =
+      hf.isOpenMap.adjunction.sheafPullbackIso C _ _ (hF := hf.functor_isContinuous) :=
+  (rfl)
+
+/-- `pullbackIsoSheafPullback` is the canonical isomorphism between the two left adjoints
+`TopCat.Sheaf.pullback C f` and `IsOpenEmbedding.sheafPullback` of the pushforward along `f`. -/
+theorem pullbackIsoSheafPullback_eq_leftAdjointUniq :
+    hf.pullbackIsoSheafPullback C =
+      Adjunction.leftAdjointUniq (TopCat.Sheaf.pullbackPushforwardAdjunction C f)
+        (hf.sheafPullbackPushforwardAdjunction C) := by
+  rw [pullbackIsoSheafPullback_def, Adjunction.sheafPullbackIso_eq_leftAdjointUniq,
+    sheafPullbackPushforwardAdjunction_def]
+  -- the two sides differ only in that Mathlib's `TopCat.Sheaf.pullbackPushforwardAdjunction` is
+  -- unfolded to `Functor.sheafAdjunctionContinuous` on the left, which is its definition
+  rfl
+
+/-- The unit `F ⟶ f_* f^* F` of the sheaf pullback, followed by the pushforward of the component
+at `F` of `pullbackIsoSheafPullback`, is the unit of `sheafPullbackPushforwardAdjunction`. -/
+@[reassoc (attr := simp)]
+theorem unit_app_comp_pushforward_map_pullbackIsoSheafPullback_hom_app (F : Y.Sheaf C) :
+    (TopCat.Sheaf.pullbackPushforwardAdjunction C f).unit.app F ≫
+        (TopCat.Sheaf.pushforward C f).map ((hf.pullbackIsoSheafPullback C).hom.app F) =
+      (hf.sheafPullbackPushforwardAdjunction C).unit.app F := by
+  rw [pullbackIsoSheafPullback_eq_leftAdjointUniq]
+  exact Adjunction.unit_leftAdjointUniq_hom_app _ _ F
+
+/-- For a sheaf `G` on `X`, the component at `f_* G` of `pullbackIsoSheafPullback`, followed by
+the counit of `sheafPullbackPushforwardAdjunction`, is the counit `f^* f_* G ⟶ G` of the sheaf
+pullback. -/
+@[reassoc (attr := simp)]
+theorem pullbackIsoSheafPullback_hom_app_comp_counit_app (G : X.Sheaf C) :
+    (hf.pullbackIsoSheafPullback C).hom.app ((TopCat.Sheaf.pushforward C f).obj G) ≫
+        (hf.sheafPullbackPushforwardAdjunction C).counit.app G =
+      (TopCat.Sheaf.pullbackPushforwardAdjunction C f).counit.app G := by
+  rw [pullbackIsoSheafPullback_eq_leftAdjointUniq]
+  exact Adjunction.leftAdjointUniq_hom_app_counit _ _ G
+
+end Pullback
 
 end Topology.IsOpenEmbedding
 
@@ -831,6 +907,19 @@ theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
   exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) hu.symm)
 
 variable (C) in
+/-- For the inclusion `ι : U → X` of an open subset, the sheaf pullback `ι^* F` of a sheaf `F` is
+its restriction `F|_U` to `U`, naturally in `F`: `IsOpenEmbedding.pullbackIsoSheafPullback` for
+the inclusion, stated between `TopCat.Sheaf.pullback` and `Opens.sheafRestrict`. -/
+noncomputable def pullbackIsoSheafRestrict :
+    TopCat.Sheaf.pullback C U.ofHomVal ≅ U.sheafRestrict :=
+  U.isOpenEmbedding_ofHomVal.pullbackIsoSheafPullback C
+
+variable (C) in
+theorem pullbackIsoSheafRestrict_def :
+    U.pullbackIsoSheafRestrict C = U.isOpenEmbedding_ofHomVal.pullbackIsoSheafPullback C :=
+  (rfl)
+
+variable (C) in
 /-- For a continuous map `f : X ⟶ Y` and an open `V ⊆ Y`, pulling a sheaf back along `f` and
 restricting it to `f⁻¹(V)` is the same as restricting it to `V` and pulling it back along the
 restriction `f⁻¹(V) → V` of `f`, naturally in the sheaf. This is the counterpart for pullbacks of
@@ -843,7 +932,7 @@ noncomputable def pullbackCompSheafRestrictIsoRestrictPreimage (V : Opens Y) :
       (g := V.ofHomRestrictPreimage f ≫ V.ofHomVal) rfl ≪≫
     (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _)
       (g := V.ofHomVal) rfl).symm ≪≫
-    Functor.isoWhiskerRight (V.isOpenEmbedding_ofHomVal.sheafPullbackIso C) _
+    Functor.isoWhiskerRight (V.pullbackIsoSheafRestrict C) _
 
 variable (C) in
 theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
@@ -852,23 +941,23 @@ theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
           (g := V.ofHomRestrictPreimage f ≫ V.ofHomVal) rfl ≪≫
         (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _)
       (g := V.ofHomVal) rfl).symm ≪≫
-        Functor.isoWhiskerRight (V.isOpenEmbedding_ofHomVal.sheafPullbackIso C) _ :=
+        Functor.isoWhiskerRight (V.pullbackIsoSheafRestrict C) _ :=
   (rfl)
 
 variable (C) in
-/-- For the inclusion `ι : U → X` of an open subset, the sheaf pullback `ι^* F` of a sheaf `F` is
-its restriction `F|_U` to `U`, naturally in `F`: Tau Ceti's
-`CategoryTheory.Adjunction.sheafPullbackIso` for `IsOpenMap.adjunction`, stated between
-`TopCat.Sheaf.pullback` and `Opens.sheafRestrict`. -/
-noncomputable def pullbackIsoSheafRestrict :
-    TopCat.Sheaf.pullback C U.ofHomVal ≅ U.sheafRestrict :=
-  U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso C _ _
-
-variable (C) in
-theorem pullbackIsoSheafRestrict_def :
-    U.pullbackIsoSheafRestrict C =
-      U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso C _ _ :=
-  (rfl)
+/-- For the inclusion `ι : U → X` of an open subset and a sheaf `G` on `U`, the component at
+`ι_* G` of `pullbackIsoSheafRestrict`, followed by the counit `(ι_* G)|_U ⟶ G` of
+`sheafRestrictPushforwardAdjunction`, is the counit `ι^* ι_* G ⟶ G` of the pullback. This is
+`IsOpenEmbedding.pullbackIsoSheafPullback_hom_app_comp_counit_app` for the inclusion of `U`. -/
+@[reassoc]
+theorem pullbackIsoSheafRestrict_hom_app_comp_counit_app (G : (TopCat.of U).Sheaf C) :
+    (U.pullbackIsoSheafRestrict C).hom.app ((TopCat.Sheaf.pushforward C U.ofHomVal).obj G) ≫
+        (U.sheafRestrictPushforwardAdjunction C).counit.app G =
+      (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).counit.app G := by
+  -- `U.sheafRestrict` is `IsOpenEmbedding.sheafPullback` for the inclusion of `U` only up to
+  -- unfolding, so the two sides of `pullbackIsoSheafRestrict_def` have different types and a
+  -- rewrite with it leaves a goal that is not type-correct; `exact` checks the unfolding instead
+  exact U.isOpenEmbedding_ofHomVal.pullbackIsoSheafPullback_hom_app_comp_counit_app C G
 
 /-- For the inclusion `ι : U → X` of an open subset, the component at `F` of the inverse of
 `pullbackIsoSheafRestrict`, the isomorphism `ι^* F ≅ F|_U` between the two left adjoints of
@@ -878,12 +967,10 @@ theorem pullbackIsoSheafRestrict_inv_app_eq_sheafRestrict_map_unit_comp (F : X.S
     (U.pullbackIsoSheafRestrict C).inv.app F =
       U.sheafRestrict.map ((TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).unit.app F) ≫
         (U.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C U.ofHomVal).obj F)).hom := by
-  rw [pullbackIsoSheafRestrict_def, Adjunction.sheafPullbackIso_eq_leftAdjointUniq,
-    Adjunction.leftAdjointUniq_inv_app,
-    ← sheafRestrictPushforwardAdjunction_counit_app]
-  exact (Adjunction.map_unit_app_comp_counit_app_eq_leftAdjointUniq_hom_app
-    (U.sheafRestrictPushforwardAdjunction C)
-    (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal) F).symm
+  rw [← cancel_epi ((U.pullbackIsoSheafRestrict C).hom.app F), Iso.hom_inv_id_app,
+    ← sheafRestrictPushforwardAdjunction_counit_app,
+    ← (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).left_triangle_components F,
+    ← pullbackIsoSheafRestrict_hom_app_comp_counit_app, NatTrans.naturality_assoc]
 
 /-- For the inclusion `ι : U → X` of an open subset and a sheaf `G` on `U`, the component at
 `ι_* G` of the inverse of `pullbackIsoSheafRestrict`, followed by the counit `ι^* ι_* G ⟶ G` of
@@ -893,11 +980,8 @@ theorem pullbackIsoSheafRestrict_inv_app_comp_counit_app (G : (TopCat.of U).Shea
         ((TopCat.Sheaf.pushforward C U.ofHomVal).obj G) ≫
         (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).counit.app G =
       (U.sheafRestrictPushforwardIso G).hom := by
-  rw [pullbackIsoSheafRestrict_def, Adjunction.sheafPullbackIso_eq_leftAdjointUniq,
-    Adjunction.leftAdjointUniq_inv_app,
-    ← sheafRestrictPushforwardAdjunction_counit_app]
-  exact Adjunction.leftAdjointUniq_hom_app_counit (U.sheafRestrictPushforwardAdjunction C)
-    (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal) G
+  rw [← sheafRestrictPushforwardAdjunction_counit_app, ← Iso.app_inv, Iso.inv_comp_eq,
+    Iso.app_hom, pullbackIsoSheafRestrict_hom_app_comp_counit_app]
 
 /-- For the inclusion `ι : U → X` of an open subset, a sheaf `F` on `X` and a sheaf `G` on `U`,
 the morphism `ι^* F ⟶ G` that the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches
