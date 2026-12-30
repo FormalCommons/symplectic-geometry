@@ -119,7 +119,7 @@ theorem eventually_exists_regluePlumbingRel_of_isAtStayingNode [DecidableEq K] [
   · -- The same branch: then `v = v'`, and `w`, `w'` are proportional.
     refine (hvw.resolve_left (not_not.2 (he.symm.trans he'))
       (det_of_eq_zero_of_det_eq_zero hd hd' fun h0 ↦ ?_)).elim
-    simpa using congrFun (eq_zero_of_mulVec_eq_zero (hdet e) h0) 1
+    exact mulVec_vecCons_one_ne_zero (hdet e) _ h0
   · -- The reverse branch: the two moved flag points of one node that stays.
     have he'' : e' = (serreGraph C.data).rev e := by rw [hrev, SerreGraph.rev_rev]
     subst he''
