@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Homotopy
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Indicator
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Handle.Homotopy.LiouvilleField
+import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.BirthDeath.Removal
 import SymplecticGeometry.Geometry.Manifold.Morse.ChartEstimates
 import SymplecticGeometry.Geometry.Manifold.Morse.LocalCoordinates
@@ -123,7 +124,7 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
   have hpe : p ∈ e.source := φ.toMorseBottChart.mem_source
   have hep : e p = 0 := φ.toMorseBottChart.apply_self
   have hsymm0 : e.symm 0 = p := by rw [← hep, e.left_inv hpe]
-  have h0t : (0 : E) ∈ e.target := hep ▸ e.map_source hpe
+  have h0t : (0 : E) ∈ e.target := φ.toMorseBottChart.zero_mem_toChart_target
   set v₀ := φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)
   obtain ⟨μ, hμ, hμY⟩ := φ.exists_mul_le_fderiv_normalForm_add_smul_apply_mvfderiv_add_smul
     ((hXs p).of_le (by simp)) (hX.isGradientLikeAt p)
