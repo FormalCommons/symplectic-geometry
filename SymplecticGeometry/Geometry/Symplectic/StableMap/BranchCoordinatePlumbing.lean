@@ -38,13 +38,9 @@ The arrow `φ` matches the two branches of a node of the curve over `b₀` with 
 a node of `T` (`TauCeti.NodalGluing.Iso.branchEquiv_swap`), which is what the plumbing relation
 needs.
 
-These are the statements of `GenusZeroChart/ReglueDomain.lean` and
-`GenusZeroChart/MobiusPlumbing.lean` for any chart and any arrow to a tree; the proofs follow
-`StableCurve.mk_ofHomogeneous_mem_plumbedDomain_iff`,
-`StableCurve.mk_ofHomogeneous_mem_thickDomain_iff`,
-`StableCurve.genusZeroChart_plumbingRel_mk_ofHomogeneous_iff` and
-`StableCurve.genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff`, with
-`CurveChart.BranchCoordinates.apply_pt` in place of `StableCurve.genusZeroChart_pt_eq`.
+`GenusZeroChart/ReglueDomain.lean` and `GenusZeroChart/MobiusPlumbing.lean` derive the
+genus-zero readings from these statements, as the case of the chart `genusZeroChart r` and the
+identity arrow `𝟙 _` to the curve of `genusZeroTree b₀`.
 
 ## Main results
 

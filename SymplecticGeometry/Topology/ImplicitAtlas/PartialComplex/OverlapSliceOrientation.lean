@@ -327,8 +327,7 @@ orientability nor the invertibility of the orders of the groups `Γ_α` is assum
 theorem isHom_regZeroSetOverlapSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
     EquivariantStructure.IsHom (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h)
       ((((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
-          (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
-            (𝒜.regZeroSetFootprint_restrictAction I) (𝒜.footprintInter I J))).comap
+          (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)).comap
           (Finset.restrict₂MonoidHom Γ h)).pullback
         (𝒜.regZeroSetOverlapHom h) (𝒜.regZeroSetOverlapHom_restrictAction h))
       (𝒜.regZeroSetOverlapSliceOrientationIso k h).hom := by
@@ -667,9 +666,7 @@ theorem coe_invariantPushforwardObjEquiv_regZeroSetOverlapSliceVirtualOrientatio
                   Set (𝒜.regZeroSet I))))).obj
                 (𝒜.regZeroSetTwistedOrientationSheaf k I))).app _
             (((𝒜.regZeroSetOrientationEquivariantStructure k I).restrict _
-              (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
-                (𝒜.regZeroSetFootprint_restrictAction I)
-                (𝒜.footprintInter I J))).invariantPushforwardObjEquiv
+              (𝒜.mapsTo_regZeroSetAct_map_footprintInter J I)).invariantPushforwardObjEquiv
               ((𝒜.footprintInter I J).ofHomRestrictPreimage (ofHom (𝒜.regZeroSetFootprint I)))
               (restrictPreimage_restrictAction_apply _ (𝒜.regZeroSetFootprint_restrictAction I) _)
               ((Opens.map (𝒜.footprintInterIsoInf I J).hom).obj V)

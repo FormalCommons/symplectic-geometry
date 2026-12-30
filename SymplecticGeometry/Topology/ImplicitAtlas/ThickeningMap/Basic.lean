@@ -190,11 +190,8 @@ theorem ofHom_subtypeVal_comp_regLocusMap (I : Finset A) :
 /-- The map `Z'_I → Z_I` intertwines the actions of `γ ∈ Γ_I` on the two regular zero sets. -/
 theorem regZeroSetMap_restrictAction (I : Finset A) (γ : (α : I) → Γ α)
     (x : TopCat.of (𝒜'.regZeroSet I)) :
-    F.regZeroSetMap I
-        (restrictAction (Y := TopCat.of (𝒜'.regLocus I)) (𝒜'.regLocusAct I) (𝒜'.regZeroSet I)
-          (𝒜'.mapsTo_regLocusAct_regZeroSet I) γ x) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I) γ (F.regZeroSetMap I x) :=
+    F.regZeroSetMap I (𝒜'.regZeroSetAct I γ x) =
+      𝒜.regZeroSetAct I γ (F.regZeroSetMap I x) :=
   restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (p := ofHom (F.regLocusMap I))
     (F.regLocusMap_regLocusAct I) _ (𝒜.mapsTo_regLocusAct_regZeroSet I)
     (F.ofHom_subtypeVal_comp_regLocusMap I) γ x

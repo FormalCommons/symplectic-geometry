@@ -83,12 +83,9 @@ restriction to `Γ_I` on `Z_I`, as maps of `TopCat`. -/
 theorem ofHom_regZeroSetSliceFootprint_restrictAction {I J : Finset A} (h : I ⊆ J)
     (g : (α : J) → Γ α) (x : TopCat.of (𝒜.regZeroSetSlice h)) :
     ofHom (𝒜.regZeroSetSliceFootprint h)
-        (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-            (𝒜.mapsTo_regLocusAct_regZeroSet J))
+        (restrictAction (Y := TopCat.of (𝒜.regZeroSet J)) (𝒜.regZeroSetAct J)
           (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g x) =
-      ((restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-          (𝒜.mapsTo_regLocusAct_regZeroSet I)).comp (Finset.restrict₂MonoidHom Γ h)) g
+      ((𝒜.regZeroSetAct I).comp (Finset.restrict₂MonoidHom Γ h)) g
         (ofHom (𝒜.regZeroSetSliceFootprint h) x) := by
   rw [ConcreteCategory.hom_ofHom, MonoidHom.comp_apply, Finset.coe_restrict₂MonoidHom,
     ← 𝒜.regZeroSetSliceFootprint_restrictAction h g x]
@@ -101,9 +98,7 @@ slice of `X_J^reg` over `X_I^reg`, both restricted from its action on `X_J^reg`,
 theorem ofHom_regZeroSetSliceInclusion_restrictAction {I J : Finset A} (h : I ⊆ J)
     (g : (α : J) → Γ α) (x : TopCat.of (𝒜.regZeroSetSlice h)) :
     ofHom (𝒜.regZeroSetSliceInclusion h)
-        (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-            (𝒜.mapsTo_regLocusAct_regZeroSet J))
+        (restrictAction (Y := TopCat.of (𝒜.regZeroSet J)) (𝒜.regZeroSetAct J)
           (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g x) =
       restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
         (𝒜.mapsTo_regLocusAct_regLocusSlice h) g (ofHom (𝒜.regZeroSetSliceInclusion h) x) :=
@@ -170,8 +165,7 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
   have hzJ := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
     (𝒜.regZeroSet J) (𝒜.mapsTo_regLocusAct_regZeroSet J)
   have hw := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-    (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-      (𝒜.mapsTo_regLocusAct_regZeroSet J)) (𝒜.regZeroSetSlice h)
+    (𝒜.regZeroSetAct J) (𝒜.regZeroSetSlice h)
     (𝒜.mapsTo_restrictAction_regZeroSetSlice h)
   have hc := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J)
     (𝒜.regLocusSlice h) (𝒜.mapsTo_regLocusAct_regLocusSlice h)
@@ -231,8 +225,7 @@ theorem isHom_regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
         (𝒜.ofHom_regZeroSetSliceFootprint_restrictAction h))
       (𝒜.regZeroSetSliceOrientationIso k h).hom := by
   have hw := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-    (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-      (𝒜.mapsTo_regLocusAct_regZeroSet J)) (𝒜.regZeroSetSlice h)
+    (𝒜.regZeroSetAct J) (𝒜.regZeroSetSlice h)
     (𝒜.mapsTo_restrictAction_regZeroSetSlice h)
   have hN := (𝒜.isHom_regZeroSetSliceNormalOrientationIso_hom k h).twist
     (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp

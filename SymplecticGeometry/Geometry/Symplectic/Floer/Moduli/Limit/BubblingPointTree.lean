@@ -78,6 +78,12 @@ energies are read off them by `SymplecticGeometry.Floer.HasSphereSum.sum_energy`
 identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameSpheres`, also in
 `SphereSum.lean`.
 
+## Main definitions
+
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`: the readings of moving points at a
+  level of a tree of levels, and the centre of a level with the moving points read at its parent,
+  as the sources of the trees of rescaled differences at a level or in a neck.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`:
@@ -112,11 +118,70 @@ open Complex (equivRealProdCLM)
 open SymplecticGeometry (complexCurveOrientation IsConvergentRoot)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 
+namespace TauCeti.SmoothTwoForm.BubbleTreeLevels
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {F : Type*} [NormedAddCommGroup F] {M : Type*} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M}
+  {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M} {e : M → F}
+  {u : ℕ → ℝ × ℝ → M} {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ}
+  {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ} (T : BubbleTreeLevels ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+  {κ : Type*}
+
+/-- **The points of moving points `y l` at a level or in a neck of a tree of levels.** For a
+level `c` of `T` (the source `Sum.inl c`), the sequence `w` is the reading
+`ν ↦ T.levelCoord c ν (y l ν)` at `c` of one of the sequences `y l`. For the neck above a level
+`n` of `T` (the source `Sum.inr n`), it is the centre `T.s' n` of `n`, or one of the `y l` read at
+the parent of `n`, or `y l` itself when `n` is the root. -/
+def IsLevelOrNeckPoint (y : κ → ℕ → ℝ × ℝ) : T.ι ⊕ T.ι → (ℕ → ℝ × ℝ) → Prop :=
+  Sum.elim (fun c w ↦ ∃ l, w = fun ν ↦ T.levelCoord c ν (y l ν))
+    fun n w ↦ w = T.s' n ∨ ∃ l, w = fun ν ↦
+      (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν)
+
+variable {T}
+
+@[simp]
+theorem isLevelOrNeckPoint_inl_iff {y : κ → ℕ → ℝ × ℝ} {c : T.ι} {w : ℕ → ℝ × ℝ} :
+    T.IsLevelOrNeckPoint y (.inl c) w ↔ ∃ l, w = fun ν ↦ T.levelCoord c ν (y l ν) :=
+  Iff.rfl
+
+@[simp]
+theorem isLevelOrNeckPoint_inr_iff {y : κ → ℕ → ℝ × ℝ} {n : T.ι} {w : ℕ → ℝ × ℝ} :
+    T.IsLevelOrNeckPoint y (.inr n) w ↔
+      w = T.s' n ∨ ∃ l, w = fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν) :=
+  Iff.rfl
+
+/-- **Along a subsequence.** A point of the moving points `y l ∘ χ` at a level or in a neck of `T`
+read along `χ` is a point of the `y l` at that level or in that neck of `T`, read along `χ`. -/
+theorem IsLevelOrNeckPoint.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    {y : κ → ℕ → ℝ × ℝ} {s : T.ι ⊕ T.ι} {w : ℕ → ℝ × ℝ}
+    (h : (T.compStrictMono hχ hP).IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) s w) :
+    ∃ w', w = (fun ν ↦ w' (χ ν)) ∧ T.IsLevelOrNeckPoint y s w' := by
+  rcases s with c | n
+  · obtain ⟨l, rfl⟩ := isLevelOrNeckPoint_inl_iff.1 h
+    exact ⟨fun ν ↦ T.levelCoord c ν (y l ν), by simp only [levelCoord_compStrictMono],
+      isLevelOrNeckPoint_inl_iff.2 ⟨l, rfl⟩⟩
+  · rcases isLevelOrNeckPoint_inr_iff.1 h with rfl | ⟨l, rfl⟩
+    · exact ⟨T.s' n, T.compStrictMono_s' hχ hP n, isLevelOrNeckPoint_inr_iff.2 (.inl rfl)⟩
+    · refine ⟨fun ν ↦ (T.parent n).elim (y l ν) fun c ↦ T.levelCoord c ν (y l ν), ?_,
+        isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l, rfl⟩)⟩
+      have hlc (c : (T.compStrictMono hχ hP).ι) (ν : ℕ) (z : ℝ × ℝ) :
+          (T.compStrictMono hχ hP).levelCoord c ν z = T.levelCoord c (χ ν) z :=
+        levelCoord_compStrictMono T hχ hP c ν z
+      -- The parents of `T` read along `χ` are those of `T` by definition
+      -- (`BubbleTreeLevels.compStrictMono_toBubbleLevelTree`), which `simp` cannot rewrite, as
+      -- the type of the levels depends on the tree.
+      simp only [hlc]; rfl
+
+end TauCeti.SmoothTwoForm.BubbleTreeLevels
+
 namespace SymplecticGeometry.Floer
 
 namespace Trajectory
 
 open MeasureTheory Metric TauCeti NodalGluing
+open SmoothTwoForm.BubbleTreeLevels (isLevelOrNeckPoint_inl_iff isLevelOrNeckPoint_inr_iff)
 open scoped Manifold TauCeti.ComplexManifold
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -569,7 +634,8 @@ level: along a strictly increasing `φ`, every level `X` of the tree `R` is
 * `ιS l c` for a level `c` of the tree `S l` of a component `l` with `P l`, the trees `S l` being
   full subtrees of `R` through `ιS l` (`BubbleLevelTree.IsFullSubtreeEmbedding`);
 * or a constant level of a tree of rescaled differences along `φ`
-  (`BubbleLevelTree.IsConstRescaledLevel`), whose points come from one source of two kinds: for a
+  (`BubbleLevelTree.IsConstRescaledLevel`), whose points come from one source of two kinds
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`): for a
   level `c` of `T` (`Sum.inl c`), the readings `ν ↦ T.levelCoord c ν (y l (χ ν))` at `c` of the
   points of components `l`; for the neck above a level `n` of `T` (`Sum.inr n`), the centres
   `T.s' n` of `n` and the points `y l (χ ν)` of components `l`, read at the parent of `n`, or on
@@ -638,10 +704,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
           (∀ j, U (ιT j) = T.sphere j) ∧
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨
-            R.IsConstRescaledLevel U φ
-              (Sum.elim (fun c z ↦ ∃ l, z = fun ν ↦ T.levelCoord c ν (y l (χ ν)))
-                fun n z ↦ z = T.s' n ∨ ∃ l, z = fun ν ↦
-                  (T.parent n).elim (y l (χ ν)) fun c ↦ T.levelCoord c ν (y l (χ ν))) X := by
+            R.IsConstRescaledLevel U φ (T.IsLevelOrNeckPoint fun l ν ↦ y l (χ ν)) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none he he_inj hℓ hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy hyz q hq δ η' g L Φ
@@ -655,13 +718,13 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
   · exact .inr (.inl h)
   · obtain ⟨hQ, B, hB⟩ := h₁ k
     exact .inr (.inr (hB.isConstRescaledLevel hQ (s := .inl (j₁ k))
-      (fun b ↦ ⟨l₁ k b, rfl⟩) x))
+      (fun b ↦ isLevelOrNeckPoint_inl_iff.2 ⟨l₁ k b, rfl⟩) x))
   · obtain ⟨hQ, B, hB⟩ := h₂ k
     rw [← hw₂ k] at hQ
     refine .inr (.inr (hB.isConstRescaledLevel hQ (s := .inr (n₂ k)) (fun b ↦ ?_) x))
     rcases b with _ | b
-    · exact .inl rfl
-    · exact .inr ⟨l₂ k b, rfl⟩
+    · exact isLevelOrNeckPoint_inr_iff.2 (.inl rfl)
+    · exact isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l₂ k b, rfl⟩)
 
 end Trajectory
 
