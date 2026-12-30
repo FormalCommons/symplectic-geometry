@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import Mathlib.Tactic.LinearCombination
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
@@ -32,9 +31,9 @@ independent of `u` (`Matrix.eq_det_div_det_smul_of_det_eq_zero`), over a ring wi
 divisors a matrix that kills a nonzero `u` kills every `v` dependent on `u`
 (`Matrix.mulVec_eq_zero_of_det_eq_zero`), and two vectors dependent on one nonzero `u` are
 dependent (`Matrix.det_of_eq_zero_of_det_eq_zero`). Along a line `t ↦ a + t • k` the
-determinant `det (b, a + t • k)` is affine in `t` (`Matrix.det_of_add_smul_right`). Over a ring
-without zero divisors, a `2 × 2` matrix with nonzero determinant sends no vector `![c, 1]` to `0`
-(`Matrix.mulVec_vecCons_one_ne_zero`, from Mathlib's `Matrix.eq_zero_of_mulVec_eq_zero`).
+determinant `det (b, a + t • k)` is affine in `t` (`Matrix.det_of_add_smul_right`). A `2 × 2`
+matrix with nonzero determinant sends no vector `![c, 1]` to `0`
+(`Matrix.mulVec_vecCons_one_ne_zero`).
 -/
 
 public section
@@ -139,12 +138,14 @@ theorem det_of_eq_zero_of_det_eq_zero [NoZeroDivisors R] {w : Fin 2 → R}
   rw [huv, huw, zero_smul, zero_smul, zero_sub, eq_comm, neg_eq_zero] at h
   exact (smul_eq_zero.1 h).resolve_right hu
 
-/-- Over a ring without zero divisors, a `2 × 2` matrix `A` with nonzero determinant sends no
-vector `![c, 1]` to `0`. -/
-theorem mulVec_vecCons_one_ne_zero [NoZeroDivisors R] {A : Matrix (Fin 2) (Fin 2) R}
-    (hA : A.det ≠ 0) (c : R) : A *ᵥ ![c, 1] ≠ 0 := by
-  have : Nontrivial R := nontrivial_of_ne _ _ hA
-  exact fun h ↦ one_ne_zero <| congrFun (eq_zero_of_mulVec_eq_zero hA h) 1
+/-- A `2 × 2` matrix `A` with nonzero determinant sends no vector `![c, 1]` to `0`. -/
+theorem mulVec_vecCons_one_ne_zero {A : Matrix (Fin 2) (Fin 2) R} (hA : A.det ≠ 0) (c : R) :
+    A *ᵥ ![c, 1] ≠ 0 := fun h ↦ hA <| by
+  have h0 := congrFun h 0
+  have h1 := congrFun h 1
+  simp [mulVec, dotProduct, Fin.sum_univ_two] at h0 h1
+  rw [det_fin_two]
+  linear_combination A 0 0 * h1 - A 1 0 * h0
 
 end Matrix
 
