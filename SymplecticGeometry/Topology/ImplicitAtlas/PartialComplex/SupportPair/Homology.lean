@@ -27,8 +27,9 @@ to `ℤ` is the homology in the degree `i` (`HomologicalComplex.extendHomologyIs
 homology functor, which is `k`-linear, commutes with invariants of a finite group whose order is a
 unit of `k` (`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), so that
 Mathlib's comparison map `CategoryTheory.Limits.limit.post` from the homology of the invariants to
-the invariants of the homology is an isomorphism
-(`TauCeti.ImplicitAtlas.invariantChainsFunctorHomologyIso_hom_app`). The invariants of the
+the invariants of the homology is a natural isomorphism
+(`CategoryTheory.Limits.preservesLimitNatIso`;
+`TauCeti.ImplicitAtlas.invariantChainsFunctorHomologyIso_hom_app`). The invariants of the
 homology are the limit of the action on it; Tau Ceti's `ModuleCat.range_π_app_star_of_isLimit`
 identifies such a limit with the submodule `ModuleCat.invariants` of the fixed classes.
 
@@ -36,7 +37,10 @@ For the pairs `(Y, Y ∖ Z_K)` along an equivariant family of supports
 (`TauCeti.ImplicitAtlas.supportPairPresheaf`), this gives the cohomology of the K-presheaf of
 invariant chains as the K-presheaf `K ↦ H_i(Y, Y ∖ Z_K; o_(E_B)^∨)^(Γ_B)` of invariant local
 homology along the supports (`TauCeti.ImplicitAtlas.supportPairInvariantHomology`,
-`TauCeti.ImplicitAtlas.supportPairInvariantChainsHomologyIso`).
+`TauCeti.ImplicitAtlas.supportPairInvariantChainsHomologyIso`). On a compact set `K`, the value is
+the limit of the action on that homology (`TauCeti.ImplicitAtlas.supportPairInvariantHomology_obj`),
+and the restrictions are induced on homology by the identity of `Y`
+(`TauCeti.ImplicitAtlas.supportPairInvariantHomology_map_π`).
 
 ## References
 
@@ -82,20 +86,17 @@ def invariantChainsFunctorHomologyIso (n : ℤ) {i : ℕ} {q : ℤ}
   -- the homology functor is `k`-linear, so it commutes with the invariants
   haveI := SingleObj.preservesLimitsOfShape_of_isUnit hB
     (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i)
-  NatIso.ofComponents
-    (fun P ↦ (limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
-        P)).extendHomologyIso (ComplexShape.embeddingUpIntLE n) hq ≪≫ preservesLimitIso
-          (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i)
-          (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P))
-    fun τ ↦
-      -- the identification of the homology of an extension, then the comparison of the homology
-      -- of a limit with the limit of the homology, are both natural
-      ((Category.assoc _ _ _).symm.trans (eq_whisker
-        (HomologicalComplex.extendHomologyIso_hom_naturality _ (ComplexShape.embeddingUpIntLE n) hq)
-          _)).trans ((Category.assoc _ _ _).trans ((whisker_eq _ (limit.map_post
-            (TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B) τ)
-              (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i))).trans
-                (Category.assoc _ _ _).symm))
+  Functor.isoWhiskerLeft (TopPair.diagonalChainActionFunctor (partialVirtualCoefficients ρ k B))
+    -- the cohomology of the extension to `ℤ` is the homology in degree `i`, naturally, and the
+    -- homology of the invariants is the invariants of the homology, naturally
+    (Functor.isoWhiskerLeft lim
+        (NatIso.ofComponents (fun K ↦ K.extendHomologyIso (ComplexShape.embeddingUpIntLE n) hq)
+          fun _ ↦ HomologicalComplex.extendHomologyIso_hom_naturality _ _ hq :
+            (ComplexShape.embeddingUpIntLE n).extendFunctor (ModuleCat.{u} k) ⋙
+                HomologicalComplex.homologyFunctor _ _ q ≅
+              HomologicalComplex.homologyFunctor _ _ i) ≪≫
+      preservesLimitNatIso
+        (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i))
 
 /-- The component of `invariantChainsFunctorHomologyIso` at a pair `P` is the identification of
 the cohomology of the extension to `ℤ` with the homology of the invariant chains
@@ -194,6 +195,33 @@ theorem supportPairInvariantHomology_def (i : ℕ) :
             (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i) ⋙ lim :=
   (rfl)
 
+omit [∀ α, Finite (Γ α)] in
+variable (k) in
+/-- The value of the invariant local homology along the supports on a compact set `K` is the limit
+of the diagonal action of `Γ_B` on the homology `H_i(Y, Y ∖ Z_K; o_(E_B)^∨)`. -/
+@[simp]
+theorem supportPairInvariantHomology_obj (i : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (supportPairInvariantHomology ρ k B Y Z hZ i).obj K =
+      limit (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B)
+        ((supportPairPresheaf Y Z hZ).obj K) ⋙
+          HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i) :=
+  (rfl)
+
+omit [∀ α, Finite (Γ α)] in
+variable (k) in
+/-- The restrictions of the invariant local homology along the supports are induced by the
+identity of `Y`: followed by the projection to the homology of the smaller pair, the restriction
+along `K ⊆ K'` is the projection to the homology of `(Y, Y ∖ Z_K')` followed by the map that the
+map of pairs `(Y, Y ∖ Z_K') → (Y, Y ∖ Z_K)` induces on homology. -/
+@[reassoc]
+theorem supportPairInvariantHomology_map_π (i : ℕ) {K K' : (Compacts (TopCat.of X))ᵒᵖ}
+    (h : K ⟶ K') :
+    (supportPairInvariantHomology ρ k B Y Z hZ i).map h ≫ limit.π _ (SingleObj.star _) =
+      limit.π _ (SingleObj.star _) ≫ HomologicalComplex.homologyMap
+        ((TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B)
+          ((supportPairPresheaf Y Z hZ).map h)).app (SingleObj.star _)) i :=
+  limMap_π _ _
+
 /-- **The cohomology of the invariant chains along the supports is the invariant local
 homology.** When the orders of the isotropy groups are units of `k`, the cohomology in degree `q`
 of the K-presheaf of invariant relative chains of the pairs `(Y, Y ∖ Z_K)` in the cochain degrees
@@ -205,6 +233,18 @@ def supportPairInvariantChainsHomologyIso (n : ℤ) {i : ℕ} {q : ℤ}
       supportPairInvariantHomology ρ k B Y Z hZ i :=
   Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft (supportPairPresheaf Y Z hZ)
     (invariantChainsFunctorHomologyIso ρ hΓ B n hq)
+
+/-- The component of `supportPairInvariantChainsHomologyIso` at a compact set `K` is that of
+`invariantChainsFunctorHomologyIso` at the pair `(Y, Y ∖ Z_K)`. -/
+theorem supportPairInvariantChainsHomologyIso_hom_app (n : ℤ) {i : ℕ} {q : ℤ}
+    (hq : (ComplexShape.embeddingUpIntLE n).f i = q) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (supportPairInvariantChainsHomologyIso ρ hΓ B Y Z hZ n hq).hom.app K =
+      (invariantChainsFunctorHomologyIso ρ hΓ B n hq).hom.app
+        ((supportPairPresheaf Y Z hZ).obj K) :=
+  -- the component of `Functor.associator` is the identity (`Functor.associator_hom_app`); the
+  -- rewriting lemmas of `Iso.trans` do not apply, as the target is only definitionally the
+  -- composite `Functor.isoWhiskerLeft` lands in
+  Category.id_comp _
 
 /-- Through `supportPairInvariantChainsHomologyIso`, at a compact set `K`, the projection of the
 invariants of `H_i(Y, Y ∖ Z_K; o_(E_B)^∨)` to that homology is the map induced on homology by the
@@ -222,7 +262,7 @@ theorem extendHomologyIso_inv_comp_supportPairInvariantChainsHomologyIso_hom_app
             ((supportPairPresheaf Y Z hZ).obj K) ⋙ HomologicalComplex.homologyFunctor _ _ i)
               (SingleObj.star _) =
       HomologicalComplex.homologyMap (limit.π _ (SingleObj.star _)) i := by
-  simp only [supportPairInvariantChainsHomologyIso]
+  rw [supportPairInvariantChainsHomologyIso_hom_app]
   exact extendHomologyIso_inv_comp_invariantChainsFunctorHomologyIso_hom_app_comp_π ρ hΓ B n hq _
 
 /-- **An invariant cycle goes to its class.** Through `supportPairInvariantChainsHomologyIso`, at a
