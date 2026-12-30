@@ -200,6 +200,7 @@ theorem eventually_exists_basis_append_orientation_eq_of_broken (h : IsMorseSmal
   have hvL : ∀ᶠ n in atTop, ∀ j, Ln n (v n j) = 0 := by
     filter_upwards [hread, hc'S, hyz.eventually (e'.open_source.mem_nhds hz₀e')]
       with n hn hS hn' j
+    -- `hn` is stated on the composite that `Ln n` names, so it is matched up to unfolding `Ln`.
     rw [show Ln n (v n j) = _ from hn hn' (c' n j), (Submodule.Quotient.mk_eq_zero _).2 (hS j)]
     exact LinearEquiv.map_zero _
   have hv : Tendsto v atTop (𝓝 fun j ↦ (b₀ j : V)) := by
