@@ -513,9 +513,8 @@ theorem orientationSheafPushforwardIso_hom_comp_assoc {P : Type w} [TopologicalS
     (orientationSheafPushforwardIso k (E := E) (g.comp f) (hg.comp hf)).hom ≫ h =
       (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
           (orientationSheafPushforwardIso k f hf).hom ≫
-        (orientationSheafPushforwardIso k g hg).hom ≫ h :=
-  ((reassoc_of% orientationSheafPushforwardIso_hom_comp k f hf g hg) h).trans
-    (Category.assoc _ _ _)
+        (orientationSheafPushforwardIso k g hg).hom ≫ h := by
+  apply reassoc_of% @orientationSheafPushforwardIso_hom_comp
 
 /-- **`orientationSheafPushforwardIso` respects the identity.** The isomorphism for the identity of
 `M` is the identity: the pushforward along the identity is, by definition, the sheaf itself, and
@@ -1155,9 +1154,8 @@ theorem germ_orientationRelBoundarySheafStalkIso_hom_assoc (hf : f ≠ 0) (x : M
       eqToHom (congrArg (fun P ↦ P.obj (Opposite.op U))
         (orientationRelBoundarySheaf_presheaf k M hf)) ≫
       (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).kRestrict U {x}
-        (Set.singleton_subset_iff.2 hx) ≫ h :=
-  ((reassoc_of% germ_orientationRelBoundarySheafStalkIso_hom k M hf x U hx) h).trans
-    (Category.assoc _ _ _)
+        (Set.singleton_subset_iff.2 hx) ≫ h := by
+  apply reassoc_of% @germ_orientationRelBoundarySheafStalkIso_hom
 
 variable {M} in
 /-- The orientation sheaf of `M` relative to its boundary has zero stalks at the boundary points
