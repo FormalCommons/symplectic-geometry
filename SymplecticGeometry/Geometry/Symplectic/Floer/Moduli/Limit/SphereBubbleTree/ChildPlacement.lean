@@ -167,26 +167,21 @@ theorem IsChildPlacement.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
     (L.compStrictMono hχ).IsChildPlacement T u (fun k n ↦ y k (χ n)) v id := by
   obtain ⟨SA, fA, SB, fB, hA, hB, hk⟩ := h
   -- The limit along `χ` has the same bubbling points; its trees are those of `L` read along `χ`.
-  have hA' (z : (L.compStrictMono hχ).affine.bubblingZ) : z.val ∈ L.affine.bubblingZ :=
-    L.affine.compStrictMono_bubblingZ hχ ▸ z.property
-  have hB' (z : (L.compStrictMono hχ).atInfty.bubblingZ) : z.val ∈ L.atInfty.bubblingZ :=
-    L.atInfty.compStrictMono_bubblingZ hχ ▸ z.property
+  let eA := L.affine.compStrictMonoBubblingZEquiv hχ
+  let eB := L.atInfty.compStrictMonoBubblingZEquiv hχ
   have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
-  refine ⟨fun z ↦ (SA ⟨z.val, hA' z⟩).compStrictMono hχ (hP z.val), fun z ↦ fA ⟨z.val, hA' z⟩,
-    fun z ↦ (SB ⟨z.val, hB' z⟩).compStrictMono hχ (hP z.val), fun z ↦ fB ⟨z.val, hB' z⟩,
+  refine ⟨fun z ↦ (SA (eA z)).compStrictMono hχ (hP z.val), fun z ↦ fA (eA z),
+    fun z ↦ (SB (eB z)).compStrictMono hχ (hP z.val), fun z ↦ fB (eB z),
     fun z ↦ ?_, fun z ↦ ?_, fun k ↦ ?_⟩
-  · exact (hA ⟨z.val, hA' z⟩).compStrictMono hχ
-  · exact (hB ⟨z.val, hB' z⟩).compStrictMono hχ
+  · exact (hA (eA z)).compStrictMono hχ
+  · exact (hB (eB z)).compStrictMono hχ
   -- The places along `χ` are places of the children read along `χ`, along `id`, for the trees
   -- read along `χ`, indexed by the bubbling points of the limit along `χ`. The predicate takes
   -- the trees of levels of the trees of spheres read along `χ`; these are the trees of levels
   -- read along `χ` by definition (`BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels`), and a
   -- rewrite is not possible here, since the types of the maps of levels depend on the trees.
   exact ((hk k).compStrictMono hχ (fun z ↦ hP z.val) (fun z ↦ hP z.val)).comp_surjective
-    (eA := fun z ↦ ⟨z.val, hA' z⟩)
-    (fun z ↦ ⟨⟨z.val, (L.affine.compStrictMono_bubblingZ hχ).symm ▸ z.property⟩, rfl⟩)
-    (eB := fun z ↦ ⟨z.val, hB' z⟩)
-    (fun z ↦ ⟨⟨z.val, (L.atInfty.compStrictMono_bubblingZ hχ).symm ▸ z.property⟩, rfl⟩)
+    (eA := eA) eA.surjective (eB := eB) eB.surjective
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
