@@ -298,15 +298,12 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   have hj : IsLocalHomeomorph 𝔍 := ((𝓗 (𝔡 s I)).isOpenEmbedding_subtypeVal_interior
     𝔇).isLocalHomeomorph
   -- follow both sides by the comparison of orientation sheaves along `j : D° → D`
-  rw [← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓔 (𝔡 s I)
-    (𝓗 (𝔡 s I)) (ContinuousMap.subtypeVal _) hj).hom]
+  rw [← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓔 (𝔡 s I) _ _ hj).hom]
   -- on the right, the comparison along `ψ ∘ j` factors through the interior of `Y_I^s`
   simp only [Functor.map_comp, Category.assoc]
-  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k _ _ 𝓔 (𝔡 s I)
-    𝓔 (𝔡 s I) (ContinuousMap.subtypeVal _) _ 𝔣ᵒ
-    𝔎 hj hψ (hψ.isLocalHomeomorph_restrictModelWithCornersInterior
-      (𝓗 (𝔡 s I)) (𝓗 (𝔡 s I)) rfl) ((𝓗 (𝔡 s I)).isOpenEmbedding_subtypeVal_interior
-        (σ.regStratumIic I s)).isLocalHomeomorph (fun _ ↦ rfl)]
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k _ _ 𝓔 (𝔡 s I) 𝓔 (𝔡 s I)
+    (ContinuousMap.subtypeVal _) _ 𝔣ᵒ 𝔎 hj hψ (hψ.isLocalHomeomorph_restrictModelWithCornersInterior
+      _ _ rfl) ((𝓗 (𝔡 s I)).isOpenEmbedding_subtypeVal_interior _).isLocalHomeomorph (fun _ ↦ rfl)]
   -- move the identification of inverse images along `ψ ∘ j = χ ∘ ψ°` before the restriction map
   have hnat := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) (f := ofHom 𝔍) (g := ofHom 𝔣)
     (f' := ofHom 𝔣ᵒ) (g' := ofHom 𝔎) (by ext; rfl)).hom.naturality
