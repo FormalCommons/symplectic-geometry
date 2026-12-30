@@ -527,10 +527,11 @@ sequence of indices. These are the data of the first alternative of
 structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
     (y : κ → ℕ → OnePoint ℂ) (S : κ → BubbleLevelTree 0) (V : ∀ k, (S k).ι → OnePoint ℂ → M)
     (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M) (Φ : ℕ → ℕ) where
-  /-- The children whose points do not tend to `∞`, whose trees are merged into `R₀`. -/
+  /-- A finite set of children such that the points `y k (Φ ν)` of every child outside it tend
+  to `∞`; the trees `S k` for `k ∈ t` are merged into `R₀`. -/
   t : Finset κ
-  /-- The tree merging `T` with the trees `S k` for `k ∈ t`, as
-  `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children` builds it. -/
+  /-- A tree merging `T` with the trees `S k` for `k ∈ t`, such as
+  `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children` gives. -/
   R₀ : BubbleLevelTree 0
   /-- The spheres of the tree `R₀`. -/
   U₀ : R₀.ι → OnePoint ℂ → M
