@@ -19,7 +19,7 @@ Let `v a ν`, for `a` in a finite type `s`, be distinct sphere components of Flo
 `x ν` without parent, attached to the cylinders `j ν` at points whose coordinates, shifted by
 `τ ν`, tend to a point `(s₀, t₁)` at which the limit `w` of the shifted cylinders does not bubble.
 Each component comes with the merged tree of its limit and of the limits of its descendants, as
-`Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
+`Trajectory.exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`
 (`SphereBubbleTree/Forest.lean`) gives it, or has no tree, and then every sphere of its
 descendants is constant.
 This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`, built from the sequence.
