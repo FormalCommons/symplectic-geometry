@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.Algebra.Group.End
 import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
 /-!

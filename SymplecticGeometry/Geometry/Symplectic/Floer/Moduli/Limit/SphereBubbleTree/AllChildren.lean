@@ -109,6 +109,9 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
   `∞` of `a ν` or all at one level of the tree of `L`; or every sphere of these trees is constant.
   The readings of the points and the trees at the bubbling points in this account are those of
   `L` itself, so that merge steps at several components can refine one subsequence in turn.
+* `Trajectory.SphereBubbleTreeLimit.IsLevelReadings.compStrictMono`: readings and centres of the
+  levels of a tree of `L`, read along a subsequence, are readings and centres for `L` read along
+  it.
 
 ## References
 
@@ -550,6 +553,35 @@ theorem isLevelReadings_def (L : SphereBubbleTreeLimit e δ η x v g) (T : Bubbl
       ∃ D : T.ReadingsAndCentres (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
         (fun z ↦ (SB z).toBubbleTreeLevels) (fun z ↦ fB z), D.R = Rd ∧ D.p = q :=
   Iff.rfl
+
+/-- **Readings and centres of the levels of a tree along a subsequence.** If `Rd` and `q` are
+readings and centres of the levels of a tree `T` of `L` (`SphereBubbleTreeLimit.IsLevelReadings`),
+then, for a strictly increasing `χ`, the readings `Rd c (χ ν)` and the centres `q c (χ ν)` are
+readings and centres of the levels of `T` as a tree of `L` taken along `χ`
+(`SphereBubbleTreeLimit.compStrictMono`). The trees at the bubbling points are those of `L` read
+along `χ` (`SphereBubbleTreeLimit.IsTreeAt.compStrictMono`), with the same embeddings
+(`BubbleLevelTree.ReadingsAndCentres.compStrictMono`). -/
+theorem IsLevelReadings.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g}
+    {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} {Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ}
+    {q : T.ι → ℕ → ℝ × ℝ} (h : L.IsLevelReadings T u Rd q) {χ : ℕ → ℕ} (hχ : StrictMono χ) :
+    (L.compStrictMono hχ).IsLevelReadings T u (fun c ν ↦ Rd c (χ ν)) (fun c ν ↦ q c (χ ν)) := by
+  obtain ⟨SA, fA, hA, SB, fB, hB, D, rfl, rfl⟩ := h
+  -- The limit along `χ` has the bubbling points of `L`; the trees at them are indexed by these
+  -- points, so the index is carried over by a term rather than by a rewrite.
+  have hA' (z : (L.compStrictMono hχ).affine.bubblingZ) : z.val ∈ L.affine.bubblingZ :=
+    L.affine.compStrictMono_bubblingZ hχ ▸ z.property
+  have hB' (z : (L.compStrictMono hχ).atInfty.bubblingZ) : z.val ∈ L.atInfty.bubblingZ :=
+    L.atInfty.compStrictMono_bubblingZ hχ ▸ z.property
+  have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
+  set D' := D.compStrictMono hχ (fun z ↦ hP z.val) fun z ↦ hP z.val
+  refine ⟨fun z ↦ (SA ⟨z.val, hA' z⟩).compStrictMono hχ (hP z.val), fun z ↦ fA ⟨z.val, hA' z⟩,
+    fun z ↦ (hA ⟨z.val, hA' z⟩).compStrictMono hχ,
+    fun z ↦ (SB ⟨z.val, hB' z⟩).compStrictMono hχ (hP z.val), fun z ↦ fB ⟨z.val, hB' z⟩,
+    fun z ↦ (hB ⟨z.val, hB' z⟩).compStrictMono hχ,
+    ⟨D'.R, D'.p, D'.R_root, fun z ↦ D'.R_fA ⟨z.val, hA' z⟩, fun z ↦ D'.R_fB ⟨z.val, hB' z⟩,
+      fun z ↦ D'.p_fA ⟨z.val, hA' z⟩, fun z ↦ D'.p_fA_root ⟨z.val, hA' z⟩,
+      fun z ↦ D'.p_fB ⟨z.val, hB' z⟩, fun z ↦ D'.p_fB_root ⟨z.val, hB' z⟩⟩,
+    D.compStrictMono_R hχ _ _, D.compStrictMono_p hχ _ _⟩
 
 /-- **The merge step at a sphere component, with all its children.** Let `L` be a limit of the
 components `v ν`, let the children `k` of `v ν` have points `y k ν` on `v ν`, read through `g ν`,

@@ -57,15 +57,21 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
   stratification is homeomorphic to the slice `Y_J^t ↓∩ C_IJ` of `σ`
   (`CellLike/SliceOrientation.lean`), by the restriction of `restrictRegStratumIicHomeomorph J s t`
   (membership by `mem_regLocusSlice_restrictAtlas_iff`). It is compatible with the inclusions of
-  the slices in the closed strata (`subtypeVal_comp_restrictRegStratumSliceHomeomorph`) and with
+  the slices in the closed strata (`subtypeVal_comp_restrictRegStratumSliceHomeomorph`, and as a
+  square in `TopCat`, `ofHom_subtypeVal_comp_restrictRegStratumIicHomeomorph`) and with
   the footprint maps `regLocusSliceInterFootprint`
   (`regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph`), it commutes with
   `restrictRegLocusSliceHomeomorph h s` through the inclusions of `Y ↓∩ C` in the slice of the
   restricted atlas and of `Y_J^t ↓∩ C_IJ` in `Y_J^s ↓∩ C_IJ`
   (`ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph`; the latter inclusion
-  is `regStratumIicSliceInclusionOfLE`, whose source is written `Y_J^t ↓∩ C_IJ`), and the normal
+  is `regStratumIicSliceInclusionOfLE`, whose source is written `Y_J^t ↓∩ C_IJ`, and which commutes
+  with the inclusions in `C_IJ`:
+  `ofHom_regStratumIicSliceInclusionOfLE_comp_regStratumIicSliceInclusion`), and the normal
   coordinates `s_(J ∖ I)` of the two atlases agree under it
   (`kuranishiSdiff_restrictRegStratumIicHomeomorph`, from `kuranishiSdiff_restrictAtlas`).
+* `isEmpty_regStratumIic_inter_regLocusSlice_of_eq_zero`: for `s < t`, where
+  `halfSpaceFunctionalOrZero (dim t + m_I).toNat = 0`, the slice `Y_J^s ↓∩ C_IJ` is empty, since
+  its footprint map lands in `Y_I^s`, which is (`isEmpty_regStratumIic_of_lt_of_eq_zero`).
 * `restrictRegLocusOrientationSheafIso k I s`: the pushforward along `restrictRegLocusHomeomorph`
   of the orientation sheaf of the regular locus of `σ.restrictAtlas s`, for its charts
   `regLocusChartedSpace`, is the orientation sheaf of the manifold with boundary `Y_I^s`
@@ -415,8 +421,8 @@ in `TopCat`: the inclusion of the slice of the restricted atlas followed by
 of `Y_J^s ∩ C_IJ` in `Y_J^s`. -/
 theorem ofHom_subtypeVal_comp_restrictRegLocusHomeomorph :
     ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)) ≫
-        ofHom (σ.restrictRegLocusHomeomorph J s).toContinuousMap =
-      ofHom (σ.restrictRegLocusSliceHomeomorph h s).toContinuousMap ≫
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusHomeomorph J s)).hom =
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)).hom ≫
         ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) := by
   ext x : 1
   exact (σ.coe_restrictRegLocusSliceHomeomorph_apply h s x).symm
@@ -441,8 +447,8 @@ square in `TopCat`: the footprint map of the restricted atlas followed by
 map `Y_J^s ∩ C_IJ → Y_I^s`. -/
 theorem ofHom_regLocusSliceFootprint_comp_restrictRegLocusHomeomorph :
     ofHom ((σ.restrictAtlas s).regLocusSliceFootprint h) ≫
-        ofHom (σ.restrictRegLocusHomeomorph I s).toContinuousMap =
-      ofHom (σ.restrictRegLocusSliceHomeomorph h s).toContinuousMap ≫
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusHomeomorph I s)).hom =
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)).hom ≫
         ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
   ext x : 1
@@ -573,6 +579,35 @@ theorem ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph (
   exact Subtype.ext ((σ.coe_restrictRegLocusSliceHomeomorph_apply h s _).trans
     (σ.inclusion_restrictRegStratumIicHomeomorph J s t y).symm)
 
+/-- `restrictRegStratumSliceHomeomorph` is compatible with `restrictRegStratumIicHomeomorph`, as a
+commutative square in `TopCat`: the inclusion of the slice of the closed stratum of `t` of the
+restricted stratification in that closed stratum, followed by
+`restrictRegStratumIicHomeomorph J s t`, is `restrictRegStratumSliceHomeomorph h s t` followed by
+the inclusion of `Y_J^t ↓∩ C_IJ` in `Y_J^t`. -/
+theorem ofHom_subtypeVal_comp_restrictRegStratumIicHomeomorph (t : Iic s) :
+    TopCat.ofHom (ContinuousMap.subtypeVal
+        ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+          (σ.restrictAtlas s).regLocusSlice h)) ≫
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumIicHomeomorph J s t)).hom =
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumSliceHomeomorph h s t)).hom ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) := by
+  ext x : 1
+  exact DFunLike.congr_fun (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm x
+
+variable {s} in
+omit [Finite S] in
+/-- `regStratumIicSliceInclusionOfLE` commutes with the inclusions of the slices in the slice
+`C_IJ`: for `t ≤ s`, the inclusion `Y_J^t ↓∩ C_IJ ⊆ Y_J^s ↓∩ C_IJ` followed by the inclusion of
+`Y_J^s ↓∩ C_IJ` in `C_IJ` is the inclusion of `Y_J^t ↓∩ C_IJ` in `C_IJ`. -/
+theorem ofHom_regStratumIicSliceInclusionOfLE_comp_regStratumIicSliceInclusion {t : S}
+    (hts : t ≤ s) :
+    TopCat.ofHom (σ.regStratumIicSliceInclusionOfLE h hts) ≫
+        TopCat.ofHom (σ.regStratumIicSliceInclusion h s) =
+      TopCat.ofHom (σ.regStratumIicSliceInclusion h t) :=
+  rfl
+
 omit [Finite S] in
 /-- The footprint maps of `σ` at `t ≤ s` and at `s` commute with the inclusions of the closed
 strata, as a commutative square in `TopCat`: the footprint map `Y_J^t ↓∩ C_IJ → Y_I^t` followed
@@ -593,6 +628,19 @@ theorem ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion (t : Iic s) :
     (𝒜.coe_regLocusSliceInterFootprint_apply h
       (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)
       (σ.regStratumIicSliceInclusionOfLE h t.property x)).symm
+
+omit [Finite S] in
+variable {s} in
+/-- For `s < t`, where `halfSpaceFunctionalOrZero (dim t + m_I).toNat = 0`, the slice
+`Y_J^s ↓∩ C_IJ` of the closed stratum of `s` is empty, as its footprint map lands in `Y_I^s`,
+which is empty (`isEmpty_regStratumIic_of_lt_of_eq_zero`). -/
+theorem isEmpty_regStratumIic_inter_regLocusSlice_of_eq_zero {t : S} (hst : s < t)
+    (hf : halfSpaceFunctionalOrZero
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat = 0) :
+    IsEmpty (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :=
+  have := isEmpty_regStratumIic_of_lt_of_eq_zero (σ := σ) I hst hf
+  Function.isEmpty
+    (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))
 
 end StratumSlice
 
