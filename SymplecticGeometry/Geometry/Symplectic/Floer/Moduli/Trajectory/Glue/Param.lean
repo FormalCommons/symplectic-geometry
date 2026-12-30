@@ -60,6 +60,8 @@ the necks for all parameters near `0` (`TrajectoryDomain.exists_eventually_neckD
   and `w` at the two sides of a break.
 * `SymplecticGeometry.Floer.TrajectoryDomain.transitionMatrix_branchMatrix_cylinders`: the
   transition matrix between two cylinders.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueParam_comp`: the gluing parameters along a map
+  of flags that matches the breaks of two domains.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueParam_breakNode_eq_zero_iff`: the parameter of a
   break vanishes exactly when its real parameter does.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_eventually_neckDiscs_glueParam`: radii fit
@@ -166,6 +168,22 @@ theorem glueParam_breakNode (a : Fin D.length → ℝ) (t : D.Flag → ℂ) (j :
 theorem glueParam_of_notMem_range (a : Fin D.length → ℝ) (t : D.Flag → ℂ) {f : D.Flag}
     (hf : f ∉ range D.breakNode) : D.glueParam a t f = t f := by
   rw [glueParam_def, Function.extend_apply' _ _ _ fun ⟨j, hj⟩ ↦ hf ⟨j, hj⟩]
+
+/-- **Transport of the gluing parameters along a map of flags.** Let `φ` send the flags of `D'`
+to those of `D`, and `σ` the breaks of `D'` to those of `D`, so that `φ` sends the node of the
+break `j` of `D'` to the node of the break `σ j` of `D`, and nodes of `D'` that are not breaks
+to nodes of `D` that are not breaks. Then the gluing parameters of `D'` at the break parameters
+`a ∘ σ` and the node parameters `t ∘ φ` are those of `D` at `a` and `t`, read along `φ`. -/
+theorem glueParam_comp {D' : TrajectoryDomain} (φ : D'.Flag → D.Flag)
+    (σ : Fin D'.length → Fin D.length) (hσ : ∀ j, D.breakNode (σ j) = φ (D'.breakNode j))
+    (hφ : ∀ f ∉ range D'.breakNode, φ f ∉ range D.breakNode) (a : Fin D.length → ℝ)
+    (t : D.Flag → ℂ) : D'.glueParam (a ∘ σ) (t ∘ φ) = D.glueParam a t ∘ φ := by
+  funext f
+  by_cases hf : f ∈ range D'.breakNode
+  · obtain ⟨j, rfl⟩ := hf
+    rw [glueParam_breakNode, Function.comp_apply, Function.comp_apply, ← hσ, glueParam_breakNode]
+  · rw [glueParam_of_notMem_range _ _ _ hf, Function.comp_apply, Function.comp_apply,
+      glueParam_of_notMem_range _ _ _ (hφ f hf)]
 
 /-- **A break is kept exactly when its parameter vanishes.** For `0 ≤ a j`, the gluing parameter
 of the break `j` vanishes exactly when `a j = 0`. -/
