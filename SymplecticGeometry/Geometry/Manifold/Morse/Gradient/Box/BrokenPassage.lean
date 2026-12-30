@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Passage
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Confinement
 
 /-!
@@ -98,19 +99,15 @@ theorem eventually_exists_passage_of_tendsto
       (∀ n, t n = T n - s₁ - s) ∧
       (∀ u, 0 ≤ u → negGradientFlow g hf u (negGradientFlow g hf s₁ y₀) ∈ B.q.source ∧
         ‖B.q (negGradientFlow g hf u (negGradientFlow g hf s₁ y₀))‖ < ρ) ∧
-      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) ∧
+      (B.MapsToBox δ (Ici 0) w₀ ∧
+        ∀ u, 0 ≤ u → B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) ∧
       (∀ u ≤ 0, negGradientFlow g hf u (negGradientFlow g hf (-s) z₀) ∈ B.q.source ∧
         ‖B.q (negGradientFlow g hf u (negGradientFlow g hf (-s) z₀))‖ < ρ) ∧
       Tendsto w atTop (𝓝 w₀) ∧
       (∀ᶠ n in atTop, B.read (w n) = negGradientFlow g hf s₁ (y n)) ∧
       B.read w₀ = negGradientFlow g hf s₁ y₀ ∧ B.addL w₀ ∈ B.q.target ∧
       Tendsto t atTop atTop ∧
-      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) ∧
+      (∀ᶠ n in atTop, B.MapsToBox δ (Icc 0 (t n)) (w n)) ∧
       Tendsto (fun n ↦ negGradientFlow g hf (t n) (B.read (w n))) atTop
         (𝓝 (negGradientFlow g hf (-s) z₀)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -170,13 +167,17 @@ theorem eventually_exists_passage_of_tendsto
     B.read_addLEquiv_symm_q hs₁O.1
   refine ⟨s₁, s, fun n ↦ B.addLEquiv.symm (B.q (φ s₁ (y n))),
     B.addLEquiv.symm (B.q (φ s₁ y₀)), fun n ↦ T n - s₁ - s, fun _ ↦ rfl, rfl, fun _ ↦ rfl,
-    fun u hu ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ ?_, ?_, hreadn, hread₀, ?_, ht, ?_, ?_⟩
+    fun u hu ↦ ?_, ⟨mapsToBox_iff.2 fun u hu ↦ ?_, fun u hu ↦ ?_⟩, fun u hu ↦ ?_, ?_,
+    hreadn, hread₀, ?_, ht, ?_, ?_⟩
   · obtain ⟨hsrc, hv⟩ := hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁ u hu
     exact ⟨hsrc, by simpa using (hεδ _ hv).2⟩
   · rw [hread₀]
     obtain ⟨hsrc, hv⟩ := hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁ u hu
-    obtain ⟨hδv, hρv⟩ := hεδ _ hv
-    refine ⟨hsrc, hδv, (B.q_mem_range_P_iff_readUnstable_eq_zero _).1 ?_⟩
+    exact ⟨hsrc, (hεδ _ hv).1⟩
+  · rw [hread₀]
+    obtain ⟨hsrc, hv⟩ := hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁ u hu
+    have hρv := (hεδ _ hv).2
+    refine (B.q_mem_range_P_iff_readUnstable_eq_zero _).1 ?_
     -- The point lies in the stable set and is read in the ball of radius `ρ`, so on `range B.P`.
     refine hS _ (mem_closedBall_zero_iff.2 (by simpa using hρv.le)) ?_
     rw [B.q.left_inv hsrc]
@@ -187,7 +188,8 @@ theorem eventually_exists_passage_of_tendsto
       (((B.q.continuousAt hs₁O.1).tendsto).comp (((hφc s₁).tendsto y₀).comp hy))
   · rw [addL_addLEquiv_symm]
     exact B.q.map_source hs₁O.1
-  · filter_upwards [hyO, hxO, hreadn] with n hn hxn hrn u hu
+  · filter_upwards [hyO, hxO, hreadn] with n hn hxn hrn
+    refine mapsToBox_iff.2 fun u hu ↦ ?_
     rw [hrn]
     obtain ⟨hsrc, hv⟩ := hpass ε hεr₀ _ hn.1 (hOc hn) _ (by rw [hTs]; exact hxn.1)
       (by rw [hTs]; exact hOc hxn) u hu
