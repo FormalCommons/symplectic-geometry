@@ -113,7 +113,8 @@ describes `u₁ × u₂`, in
   (`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCrossProd`)
   and commutes with restriction to smaller sets
   (`SymplecticGeometry.localHomologyLinearCrossProd_comp_localHomologyRestriction`), both derived
-  from the naturality of `SymplecticGeometry.localHomologyMulCross`.
+  from the naturality of `SymplecticGeometry.localHomologyMulCross`. Changing the degree of its
+  first factor commutes with it (`SymplecticGeometry.eqToHom_localHomologyLinearCrossProd_tmul`).
 * `SymplecticGeometry.localHomologyLinearCross`: the cross product of local homology at points,
   with coefficients in `k`, `Hₚ(X, X ∖ {x}; k) ⊗ H_q(Y, Y ∖ {y}; k) ⟶
   H_(p+q)(X × Y, X × Y ∖ {(x, y)}; k)`, defined as `SymplecticGeometry.localHomologyMulCrossAt` for
@@ -129,7 +130,9 @@ describes `u₁ × u₂`, in
   (`SymplecticGeometry.eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul`); both are
   the laws of `SymplecticGeometry.localHomologyMulCrossAt` for a unit. The law on the left holds
   as well for a class in a degree that is zero only propositionally
-  (`eqToHom_localHomologyLinearCross_tmul_of_eqToHom_eq_localHomologyPointClass`).
+  (`eqToHom_localHomologyLinearCross_tmul_of_eqToHom_eq_localHomologyPointClass`). Changing the
+  degree of the first factor commutes with the cross product at points
+  (`SymplecticGeometry.eqToHom_localHomologyLinearCross_tmul`).
 * `SymplecticGeometry.orientationLineCross`: the cross product with the orientation line of `F`.
 * `SymplecticGeometry.orientationLineCrossEquiv`: the same map, as a linear equivalence, for a
   `T₁` space `Y`.
@@ -248,6 +251,20 @@ theorem localHomologyLinearCrossProd_comp_localHomologyRestriction {S S' : Set X
         localHomologyLinearCrossProd k S' T' p q :=
   localHomologyMulCross_comp_localHomologyRestriction _ hS hT p q _ rfl
 
+/-- **The cross product of local homology along sets commutes with a change of degree in the
+first factor**: for `p = p'`, carrying `a × b` from degree `p + q` to degree `p' + q` gives the
+cross product of `a`, carried from degree `p` to degree `p'`, with `b`. -/
+theorem eqToHom_localHomologyLinearCrossProd_tmul (S : Set X) (T : Set Y) {p p' : ℕ} (q : ℕ)
+    (h : p = p') (a : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S p)
+    (b : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) T q) :
+    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (S ×ˢ T))
+        (congrArg (· + q) h))).hom ((localHomologyLinearCrossProd k S T p q).hom (a ⊗ₜ b)) =
+      (localHomologyLinearCrossProd k S T p' q).hom
+        ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S) h)).hom a ⊗ₜ
+          b) := by
+  subst h
+  simp
+
 /-- **The cross product of local homology with coefficients in a commutative ring `k`**,
 `Hₚ(X, X ∖ {x}; k) ⊗ H_q(Y, Y ∖ {y}; k) ⟶ H_(p+q)(X × Y, X × Y ∖ {(x, y)}; k)`: the cross product
 of local homology at points (`SymplecticGeometry.localHomologyMulCrossAt`) for the unit `k`,
@@ -264,6 +281,21 @@ theorem localHomologyLinearCross_def (x : X) (y : Y) (p q : ℕ) :
     localHomologyLinearCross k x y p q =
       localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom x y p q (p + q) rfl :=
   (rfl)
+
+/-- **The cross product of local homology at points commutes with a change of degree in the first
+factor**: for `p = p'`, carrying `a × b` from degree `p + q` to degree `p' + q` gives the cross
+product of `a`, carried from degree `p` to degree `p'`, with `b`. -/
+theorem eqToHom_localHomologyLinearCross_tmul (x : X) (y : Y) {p p' : ℕ} (q : ℕ) (h : p = p')
+    (a : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} : Set X) p)
+    (b : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) q) :
+    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({(x, y)} : Set (X × Y))) (congrArg (· + q) h))).hom
+        ((localHomologyLinearCross k x y p q).hom (a ⊗ₜ b)) =
+      (localHomologyLinearCross k x y p' q).hom
+        ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+          ({x} : Set X)) h)).hom a ⊗ₜ b) := by
+  subst h
+  simp
 
 /-- **The cross product with the class of a point, with coefficients in `k`.** For points `x` of
 `X` and `y` of `Y` and a class `a` of `Hₚ(X, X ∖ {x}; k)`, the cross product of `a` with the class

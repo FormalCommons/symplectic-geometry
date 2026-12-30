@@ -23,6 +23,10 @@ cross product at `y` to the cross product at `y'` after `M ⊗ g`
 For `F' = F`, `M` is multiplication by the sign of `det L`
 (`LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`), and the statement becomes
 `SymplecticGeometry.localHomologyMap_prodMap_comp_orientationLineCross`.
+The same holds for the cross product of local homology along sets `{0} ⊆ F` and `S ⊆ Y`, sent to
+the one along `{0} ⊆ F'` and `S' ⊆ Y'` when `g⁻¹ S' ⊆ S`, with the same proof from the naturality
+of the cross product of local homology along sets:
+`SymplecticGeometry.eqToHom_localHomologyMap_prodMap_localHomologyLinearCrossProd_orientationLine`.
 
 The proof reduces it, by the naturality of the cross product of local homology classes, to the
 case `Y` a point: the naturality along `L` of Tau Ceti's identification
@@ -73,18 +77,6 @@ theorem eqToHom_comp_localHomologyMap_prodMap_comp_orientationLineCross (L : F �
           (localHomologyMap (ModuleCat.of k k) g hg a).hom := by
   have hL0 : ContinuousMap.ofClass (L : F →L[ℝ] F') ⁻¹' {0} ⊆ {0} :=
     L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)
-  -- the change of degree in the first factor of the cross product
-  have hdeg : ∀ (m m' : ℕ) (h : m = m') (z : localHomology (A := ModuleCat.{w} k)
-      (ModuleCat.of k k) ({(0 : F')} : Set F') m)
-      (β : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y'} : Set Y') a),
-      (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-          ({((0 : F'), y')} : Set (F' × Y'))) (congrArg (· + a) h))).hom
-        (localHomologyLinearCross k (0 : F') y' m a (z ⊗ₜ β)) =
-      localHomologyLinearCross k (0 : F') y' m' a
-        ((eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-          ({(0 : F')} : Set F')) h)).hom z ⊗ₜ β) := by
-    rintro m _ rfl z β
-    simp
   have nat := localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross k
     (ContinuousMap.ofClass (L : F →L[ℝ] F')) g hL0 hg (finrank ℝ F) a
   refine TensorProduct.ext' fun u β ↦ ?_
@@ -94,7 +86,43 @@ theorem eqToHom_comp_localHomologyMap_prodMap_comp_orientationLineCross (L : F �
   simp only [LinearMap.comp_apply, TensorProduct.map_tmul, LinearEquiv.coe_toLinearMap,
     orientationLineCross_tmul]
   rw [L.baseChangeOrientationModuleLocalHomologyEquiv_baseChange_orientationModuleEquiv k,
-    ← hdeg _ _ L.toLinearEquiv.finrank_eq,
+    ← eqToHom_localHomologyLinearCross_tmul k _ _ _ L.toLinearEquiv.finrank_eq,
+    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
+  exact congrArg _ key.symm
+
+/-- **Naturality of the cross product with the orientation line along sets, in the linear
+factor.** For a continuous linear equivalence `L : F ≃L[ℝ] F'`, a continuous map `g : Y → Y'` and
+sets `S ⊆ Y`, `S' ⊆ Y'` with `g⁻¹ S' ⊆ S`, take the class of `H_b(F, F ∖ {0}; k)`, `b = dim F`,
+that corresponds to `l ∈ k ⊗ o_F`, and its cross product along `{0}` and `S` with
+`u ∈ Hₐ(Y, Y ∖ S; k)`. Its image under the map of local homology of `L × g`, read in degree
+`dim F' + a`, is the cross product along `{0}` and `S'` of the class that corresponds to `M l` with
+`g_* u`, where `M : k ⊗ o_F ≃ k ⊗ o_F'` is the base change of the identification of the
+orientation lines along `L`. -/
+theorem eqToHom_localHomologyMap_prodMap_localHomologyLinearCrossProd_orientationLine
+    (L : F ≃L[ℝ] F') (g : C(Y, Y')) {S : Set Y} {S' : Set Y'} (hg : g ⁻¹' S' ⊆ S) (a : ℕ)
+    (l : k ⊗[ℤ] orientationModule F)
+    (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S a) :
+    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({(0 : F')} ×ˢ S')) (congrArg (· + a) L.toLinearEquiv.finrank_eq))).hom
+      ((localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F')).prodMap g)
+          (Set.preimage_prodMap_prod_subset
+            (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) hg)
+          (finrank ℝ F + a)).hom
+        (localHomologyLinearCrossProd k {(0 : F)} S (finrank ℝ F) a
+          (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ u))) =
+      localHomologyLinearCrossProd k {(0 : F')} S' (finrank ℝ F') a
+        (baseChangeOrientationModuleLocalHomologyEquiv k F'
+            (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _ l) ⊗ₜ
+          (localHomologyMap (ModuleCat.of k k) g hg a).hom u) := by
+  have hL0 : ContinuousMap.ofClass (L : F →L[ℝ] F') ⁻¹' {0} ⊆ {0} :=
+    L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)
+  have key := ConcreteCategory.congr_hom
+    (localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCrossProd k
+      (ContinuousMap.ofClass (L : F →L[ℝ] F')) g hL0 hg (finrank ℝ F) a)
+    (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ u)
+  simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at key
+  rw [L.baseChangeOrientationModuleLocalHomologyEquiv_baseChange_orientationModuleEquiv k,
+    ← eqToHom_localHomologyLinearCrossProd_tmul k _ _ _ L.toLinearEquiv.finrank_eq,
     ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap]
   exact congrArg _ key.symm
 
