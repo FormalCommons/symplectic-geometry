@@ -7,6 +7,9 @@ module
 
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 public import TauCeti.Topology.Stratification.CellLike
+public import Mathlib.Topology.IsLocalHomeomorph
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 import TauCeti.Geometry.Manifold.Boundary.Model
 import TauCeti.Topology.Stratification.Dimension
@@ -42,6 +45,12 @@ meeting `B` only at depth `0`. So the inclusion of `B` is locally collared in M.
 (`TauCeti.IsManifoldBoundaryPair.isLocallyCollared_subtypeVal`). Both come from a half-space chart
 at the point, through `OpenPartialHomeomorph.exists_isCollar_of_mem_nhds` in
 `SymplecticGeometry/Geometry/Manifold/Boundary/Collar/Chart.lean`.
+
+Manifolds with boundary pull back along local homeomorphisms that respect the boundaries
+(`TauCeti.IsManifoldBoundaryPair.of_isLocalHomeomorph`), as Tau Ceti's
+`TauCeti.IsManifoldBoundaryPair.preimage_isEmbedding` pulls them back along embeddings, and a
+finite-dimensional real normed space `V` is a manifold of dimension `dim V` without boundary
+(`TauCeti.isManifoldBoundaryPair_univ_finrank`).
 
 In a cell-like stratification this applies to the closed strata: the boundary `X^<u` of the
 closed stratum of `u` is a manifold of dimension `dim u - 1` without boundary.
@@ -163,6 +172,39 @@ theorem isLocallyCollared_subtypeVal (h : IsManifoldBoundaryPair (univ : Set X) 
   simp
 
 end IsManifoldBoundaryPair
+
+variable {X : Type*} [TopologicalSpace X]
+
+/-- **Manifolds with boundary pull back along local homeomorphisms.** If `(Y', B')` is a
+topological manifold with boundary of dimension `n` and `f : Y → Y'` is a local homeomorphism
+from a subspace `Y` of `X` such that a point of `Y` lies in `B ⊆ Y` exactly when its image lies
+in `B'`, then `(Y, B)` is a topological manifold with boundary of dimension `n`: its charts are
+those of `Y'` composed with the local inverses of `f`. -/
+theorem IsManifoldBoundaryPair.of_isLocalHomeomorph {X' : Type*} [TopologicalSpace X']
+    {Y B : Set X} {Y' B' : Set X'} {n : ℤ} (h : IsManifoldBoundaryPair Y' B' n) {f : Y → Y'}
+    (hf : IsLocalHomeomorph f) (hB : B ⊆ Y) (hfB : ∀ y : Y, (y : X) ∈ B ↔ (f y : X') ∈ B') :
+    IsManifoldBoundaryPair Y B n := by
+  refine isManifoldBoundaryPair_iff.2 ⟨hB, fun y hy ↦ ?_⟩
+  obtain ⟨e, hye, rfl⟩ := hf ⟨y, hy⟩
+  rcases (isManifoldBoundaryPair_iff.1 h).2 _ (e ⟨y, hy⟩).property with
+      ⟨m, hm, c, hyc, hcB⟩ | ⟨m, hm, c, hyc, hcB⟩ <;>
+    [left; right] <;>
+    refine ⟨m, hm, e.trans c, ⟨hye, hyc⟩, fun z hz ↦ ?_⟩ <;>
+    rw [OpenPartialHomeomorph.trans_source, mem_inter_iff, mem_preimage] at hz
+  · exact fun hzB ↦ hcB _ hz.2 ((hfB z).1 hzB)
+  · exact (hfB z).trans (hcB _ hz.2)
+
+/-- **A finite-dimensional real normed space is a manifold without boundary** of its dimension:
+`(V, ∅)` satisfies `IsManifoldBoundaryPair` in dimension `dim V`, through a linear isomorphism
+onto `ℝ^(dim V)`. -/
+theorem isManifoldBoundaryPair_univ_finrank (V : Type*) [NormedAddCommGroup V]
+    [NormedSpace ℝ V] [FiniteDimensional ℝ V] :
+    IsManifoldBoundaryPair (univ : Set V) ∅ (Module.finrank ℝ V) :=
+  isManifoldBoundaryPair_iff.2 ⟨empty_subset _, fun _ _ ↦ Or.inl ⟨Module.finrank ℝ V, rfl,
+    (Homeomorph.Set.univ V).toOpenPartialHomeomorph.trans
+      (ContinuousLinearEquiv.ofFinrankEq (finrank_euclideanSpace_fin (𝕜 := ℝ)).symm
+        ).toHomeomorph.toOpenPartialHomeomorph,
+    by simp, fun _ _ ↦ notMem_empty _⟩⟩
 
 end TauCeti
 
