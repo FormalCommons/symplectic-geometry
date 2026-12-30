@@ -93,10 +93,10 @@ component of the moved tree, whose components are those of `C`. -/
 @[simp]
 theorem vertexEquiv_moveSpecialPointsIsoOfSmul (v : C.V) :
     (moveSpecialPointsIsoOfSmul hx hg).toIso.vertexEquiv v = v := by
-  rw [moveSpecialPointsIsoOfSmul, Iso.toIso_mk']
+  rw [moveSpecialPointsIsoOfSmul]
   -- As in `branchEquiv_moveSpecialPointsIsoOfSmul`, the components of the moved tree are those of
   -- `C` only up to unfolding, so the lemma is applied as a term.
-  exact congrFun (congrArg DFunLike.coe (NodalGluing.Iso.vertexEquiv_ofBranchEquiv ..)) v
+  exact congrFun (congrArg DFunLike.coe (TreeCurve.Iso.vertexEquiv_ofBranchEquiv ..)) v
 
 /-- The map of glued curves of `TreeCurve.moveSpecialPointsIsoOfSmul` sends the class of the
 point `z` of a component `v` to the class of the point `g v • z` of `v`. -/
