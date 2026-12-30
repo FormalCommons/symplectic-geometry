@@ -33,11 +33,11 @@ nodes, as a stable tree of spheres with a matrix at each branch, the language of
   sphere, hence the action of an invertible matrix (Tau Ceti's `Diffeomorph.exists_coe_eq_smul`),
   `ζ.mobiusMatrix φ e` at the branch `e` of `T`;
 * the point with coordinate `u` at the branch `e` is carried to `ofHomogeneous (Z e *ᵥ ![u, 1])`
-  on the component of `e` (`CurveChart.BranchCoordinates.fibreTreeIso_pt`), the vectors
+  on the component of `e` (`CurveChart.BranchCoordinates.apply_pt`), the vectors
   `ζ.specialVector φ`, with `Z e *ᵥ ![0, 1]` at the flag points, are homogeneous coordinates of
   the special points of the tree, so two special points of one component with dependent vectors
   are equal (`CurveChart.BranchCoordinates.eq_of_det_specialVector_eq_zero`), and the discs of
-  radius `2` of `ζ` satisfy `TreeCurve.RadiusTwoDiscs` when `φ` permutes no auxiliary mark
+  radius `2` of `ζ` satisfy `TreeCurve.RadiusTwoDiscs`
   (`CurveChart.BranchCoordinates.radiusTwoDiscs_mobiusMatrix`).
 
 These definitions and results take the tree `T` and the arrow `φ` as parameters, and hold for a
@@ -60,7 +60,7 @@ This extends to every chart of genus `0` what `GenusZeroChart/MobiusMatrix.lean`
 
 ## Main results
 
-* `SymplecticGeometry.CurveChart.BranchCoordinates.fibreTreeIso_pt`: the point dictionary.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.apply_pt`: the point dictionary.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.eq_of_det_specialVector_eq_zero`: special
   points of one component with dependent vectors are equal.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.radiusTwoDiscs_mobiusMatrix`: the discs of
@@ -131,29 +131,28 @@ namespace BranchCoordinates
 /-! ### Matrices of branch coordinates through an arrow to a tree of spheres
 
 Everything below holds for any arrow `φ` from the curve over `b₀` to the curve of a tree of
-spheres `T`, for a chart of any genus; the case of `fibreTree` is `φ := c.fibreTreeIso b₀`. Only
-`radiusTwoDiscs_mobiusMatrix` needs `φ` to permute no auxiliary mark. -/
+spheres `T`, for a chart of any genus; the case of `fibreTree` is `φ := c.fibreTreeIso b₀`. -/
 
 variable {c : CurveChart g n r} {b₀ : c.B} (ζ : c.BranchCoordinates b₀)
   {T : StableCurve.TreeCurve (Fin n ⊕ Fin r)} (φ : c.fibre b₀ ⟶ T.toAuxiliaryMarkedCurve)
 
 /-- The coordinate of `ζ` at the branch `e` of the curve over `b₀`, followed by the arrow
 `φ` on the component of `e`: a biholomorphism of the Riemann sphere. -/
-def fibreTreeCoord (e : (c.fibre b₀).Flag × Bool) :
+def treeCoord (e : (c.fibre b₀).Flag × Bool) :
     OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ :=
   (ζ.coord e).trans (φ.toIso.componentDiffeomorph _)
 
-theorem fibreTreeCoord_def (e : (c.fibre b₀).Flag × Bool) :
-    ζ.fibreTreeCoord φ e = (ζ.coord e).trans (φ.toIso.componentDiffeomorph _) :=
+theorem treeCoord_def (e : (c.fibre b₀).Flag × Bool) :
+    ζ.treeCoord φ e = (ζ.coord e).trans (φ.toIso.componentDiffeomorph _) :=
   (rfl)
 
-/-- The point `ζ.fibreTreeCoord φ e x` is the image under `φ` of the point with
+/-- The point `ζ.treeCoord φ e x` is the image under `φ` of the point with
 coordinate `x` at the branch `e`. -/
-theorem mk_fibreTreeCoord (e : (c.fibre b₀).Flag × Bool) (x : OnePoint ℂ) :
+theorem mk_treeCoord (e : (c.fibre b₀).Flag × Bool) (x : OnePoint ℂ) :
     (⟨(flagPoint T.data (φ.toIso.branchEquiv e)).1,
-      ζ.fibreTreeCoord φ e x⟩ : Σ _ : T.V, OnePoint ℂ) =
+      ζ.treeCoord φ e x⟩ : Σ _ : T.V, OnePoint ℂ) =
       φ.toIso ⟨_, ζ.coord e x⟩ := by
-  rw [← Iso.mk_componentDiffeomorph_apply, fibreTreeCoord_def, Diffeomorph.coe_trans,
+  rw [← Iso.mk_componentDiffeomorph_apply, treeCoord_def, Diffeomorph.coe_trans,
     Function.comp_apply]
   exact Sigma.ext (Iso.fst_flagPoint_branchEquiv _ e) HEq.rfl
 
@@ -164,14 +163,14 @@ action of an element of `GL (Fin 2) ℂ` (`Diffeomorph.exists_coe_eq_smul`); thi
 element. It is determined up to a nonzero scalar. -/
 def mobiusMatrix (e : T.Flag × Bool) : GL (Fin 2) ℂ :=
   (Diffeomorph.exists_coe_eq_smul
-    (ζ.fibreTreeCoord φ (φ.toIso.branchEquiv.symm e)) (by simp)).choose
+    (ζ.treeCoord φ (φ.toIso.branchEquiv.symm e)) (by simp)).choose
 
 /-- The coordinate at the branch `e`, read through `φ`, is the action of the
 matrix `ζ.mobiusMatrix φ` at the corresponding branch of the tree. -/
 @[simp]
-theorem fibreTreeCoord_apply (e : (c.fibre b₀).Flag × Bool) (x : OnePoint ℂ) :
-    ζ.fibreTreeCoord φ e x = ζ.mobiusMatrix φ (φ.toIso.branchEquiv e) • x := by
-  have h : ζ.fibreTreeCoord φ
+theorem treeCoord_apply (e : (c.fibre b₀).Flag × Bool) (x : OnePoint ℂ) :
+    ζ.treeCoord φ e x = ζ.mobiusMatrix φ (φ.toIso.branchEquiv e) • x := by
+  have h : ζ.treeCoord φ
       (φ.toIso.branchEquiv.symm (φ.toIso.branchEquiv e)) x =
         ζ.mobiusMatrix φ (φ.toIso.branchEquiv e) • x :=
     congrFun (Diffeomorph.exists_coe_eq_smul _ (by simp)).choose_spec x
@@ -180,13 +179,13 @@ theorem fibreTreeCoord_apply (e : (c.fibre b₀).Flag × Bool) (x : OnePoint ℂ
 /-- **The point dictionary.** The arrow `φ` carries the point with coordinate `u`
 at the branch `e` of the curve over `b₀` to the point `ofHomogeneous (Z e' *ᵥ ![u, 1])` of the
 component of the corresponding branch `e'` of the tree, where `Z = ζ.mobiusMatrix φ`. -/
-theorem fibreTreeIso_pt (e : (c.fibre b₀).Flag × Bool) (u : ℂ) :
+theorem apply_pt (e : (c.fibre b₀).Flag × Bool) (u : ℂ) :
     φ.toIso (ζ.pt e u) =
       ⟨(flagPoint T.data (φ.toIso.branchEquiv e)).1,
         ofHomogeneous ((ζ.mobiusMatrix φ (φ.toIso.branchEquiv e) :
           Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![u, 1])⟩ := by
-  rw [← toHomogeneous_coe, ofHomogeneous_mulVec_toHomogeneous, ← fibreTreeCoord_apply,
-    mk_fibreTreeCoord, pt_def]
+  rw [← toHomogeneous_coe, ofHomogeneous_mulVec_toHomogeneous, ← treeCoord_apply,
+    mk_treeCoord, pt_def]
 
 /-- The vector `Z e *ᵥ ![u, 1]` of a point with coordinate `u` at a branch is nonzero. -/
 theorem mobiusMatrix_mulVec_ne_zero (e : T.Flag × Bool) (u : ℂ) :
@@ -229,7 +228,7 @@ theorem mk_ofHomogeneous_specialVector (p : T.Flag × Bool ⊕ (Fin n ⊕ Fin r)
       Σ _ : T.V, OnePoint ℂ) = T.marking.specialPoint p := by
   rcases p with e | k
   · obtain ⟨e, rfl⟩ := φ.toIso.branchEquiv.surjective e
-    rw [specialVector_inl, Marking.specialPoint_inl, ← fibreTreeIso_pt, pt_zero,
+    rw [specialVector_inl, Marking.specialPoint_inl, ← apply_pt, pt_zero,
       Iso.flagPoint_branchEquiv]
   · rw [specialVector_inr, ofHomogeneous_toHomogeneous, Marking.specialPoint_inr]
 
@@ -253,10 +252,10 @@ theorem eq_of_det_specialVector_eq_zero (p q : T.Flag × Bool ⊕ (Fin n ⊕ Fin
 /-- **The discs of radius `2` of the branch coordinates, in matrices.** In the Möbius matrices
 `ζ.mobiusMatrix φ` and the homogeneous coordinates `ζ.specialVector φ`, the closed discs of
 radius `2` of `ζ` at different branches of one component of the tree are disjoint and miss the
-marks of their component (`TreeCurve.RadiusTwoDiscs`), when the arrow `φ` permutes no
-auxiliary mark. This is the reading of the fields `pairwise_disjoint` and `point_notMem` of `ζ`
-through `fibreTreeIso_pt`. -/
-theorem radiusTwoDiscs_mobiusMatrix (hφ : φ.perm = 1) :
+marks of their component (`TreeCurve.RadiusTwoDiscs`). This is the reading of the fields
+`pairwise_disjoint` and `point_notMem` of `ζ` through `apply_pt`; it holds for every arrow `φ`,
+since an arrow carries marks exactly to marks, whatever its permutation of the auxiliary marks. -/
+theorem radiusTwoDiscs_mobiusMatrix :
     T.RadiusTwoDiscs (fun e ↦ (ζ.mobiusMatrix φ e : Matrix (Fin 2) (Fin 2) ℂ))
       (ζ.specialVector φ) where
   pairwise_disjoint e e' hee' hc u u' hu hu' h := by
@@ -264,7 +263,7 @@ theorem radiusTwoDiscs_mobiusMatrix (hφ : φ.perm = 1) :
     obtain ⟨e', rfl⟩ := φ.toIso.branchEquiv.surjective e'
     rw [Marking.specialPoint_inl, Marking.specialPoint_inl] at hc
     have heq : ζ.pt e u = ζ.pt e' u' := EquivLike.injective φ.toIso <| by
-      rw [fibreTreeIso_pt, fibreTreeIso_pt]
+      rw [apply_pt, apply_pt]
       exact Sigma.ext hc (heq_of_eq ((ofHomogeneous_eq_ofHomogeneous_iff
         (ζ.mobiusMatrix_mulVec_ne_zero φ _ u) (ζ.mobiusMatrix_mulVec_ne_zero φ _ u')).2 h))
     exact Set.disjoint_left.1 (ζ.disjoint_disc (ne_of_apply_ne _ hee')) (ζ.pt_mem_disc hu)
@@ -272,15 +271,14 @@ theorem radiusTwoDiscs_mobiusMatrix (hφ : φ.perm = 1) :
   mark_notMem e k hc u hu h := by
     obtain ⟨e, rfl⟩ := φ.toIso.branchEquiv.surjective e
     rw [Marking.specialPoint_inl] at hc
-    have hk : φ.toIso ((c.fibre b₀).marking.point k) = T.marking.point k := by
-      simpa [hφ] using AuxiliaryIso.apply_point φ k
-    have heq : ζ.pt e u = (c.fibre b₀).marking.point k :=
-      EquivLike.injective φ.toIso <| by
-        rw [fibreTreeIso_pt, hk, ← Marking.specialPoint_inr,
-          ← ζ.mk_ofHomogeneous_specialVector φ (.inr k)]
-        exact Sigma.ext hc.symm (heq_of_eq ((ofHomogeneous_eq_ofHomogeneous_iff
-          (ζ.mobiusMatrix_mulVec_ne_zero φ _ u) (ζ.specialVector_ne_zero φ (.inr k))).2 h))
-    exact ζ.point_notMem_disc k e (heq ▸ ζ.pt_mem_disc hu)
+    have heq : φ.toIso (ζ.pt e u) = T.marking.point k := by
+      rw [apply_pt, ← Marking.specialPoint_inr, ← ζ.mk_ofHomogeneous_specialVector φ (.inr k)]
+      exact Sigma.ext hc.symm (heq_of_eq ((ofHomogeneous_eq_ofHomogeneous_iff
+        (ζ.mobiusMatrix_mulVec_ne_zero φ _ u) (ζ.specialVector_ne_zero φ (.inr k))).2 h))
+    obtain ⟨k', hk'⟩ := (AuxiliaryIso.apply_mem_range_point_iff φ (ζ.pt e u)).1 <| by
+      rw [← AuxiliaryIso.coe_toIso, heq]
+      exact Set.mem_range_self k
+    exact ζ.point_notMem_disc k' e (hk' ▸ ζ.pt_mem_disc hu)
 
 -- The vectors `ζ.specialVector φ` and the matrices `ζ.mobiusMatrix φ` meet the hypotheses of
 -- `TreeCurve.markVector_branchMatrix_zero_ne_zero`.
@@ -298,7 +296,7 @@ example {c : CurveChart 0 n r} {b₀ : c.B} (ζ : c.BranchCoordinates b₀) :
     (c.fibreTree b₀).RadiusTwoDiscs
       (fun e ↦ (ζ.mobiusMatrix (c.fibreTreeIso b₀) e : Matrix (Fin 2) (Fin 2) ℂ))
       (ζ.specialVector (c.fibreTreeIso b₀)) :=
-  ζ.radiusTwoDiscs_mobiusMatrix _ (c.perm_fibreTreeIso b₀)
+  ζ.radiusTwoDiscs_mobiusMatrix _
 
 end BranchCoordinates
 
