@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.Linear
 public import Mathlib.Topology.LocallyConstant.Algebra
 public import TauCeti.AlgebraicTopology.Singular.LocallyConstant
+import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
 # Multiplication of singular chains by a locally constant ring-valued function
@@ -22,19 +23,24 @@ a simplex is connected, and so the map commutes with the boundary.
 Main results:
 
 * `ιChainComplex_singularChainLocallyConstantSmul_f`: the action on the summand of a simplex;
-* `singularChainLocallyConstantSmul_const`, `_zero`, `_one`, `_add`, `_mul`: a constant acts as
-  scalar multiplication, and sums and products of functions act as sums and composites;
+* `singularChainLocallyConstantSmul_const`, `_zero`, `_one`, `_add`, `_neg`, `_sub`, `_mul`: a
+  constant acts as scalar multiplication, and sums, negatives, differences and products of
+  functions act as sums, negatives, differences and composites;
 * `singularChainLocallyConstantSmul_naturality` and
   `chainComplexMap_comp_singularChainLocallyConstantSmul`: compatibility with the chain map of a
   continuous map, and the scalar on the image of a preconnected space;
 * `singularChainLocallyConstantSmul_map_natCast`: Tau Ceti's natural-number form
   `TauCeti.singularChainLocallyConstantNsmul` is the case of a function composed with `Nat.cast`.
 
-The definition and the proofs adapt those of `TauCeti.singularChainLocallyConstantNsmul`,
+The definition and the proofs adapt those of Tau Ceti's file
+`TauCeti/AlgebraicTopology/Singular/LocallyConstant.lean`, from natural numbers to the scalars of
+a linear category: `TauCeti.singularChainLocallyConstantNsmul`,
+`TauCeti.ιChainComplex_singularChainLocallyConstantNsmul_f`,
+`TauCeti.ιChainComplex_singularChainLocallyConstantNsmul_f_initial`,
+`TauCeti.singularChainLocallyConstantNsmul_const`,
 `TauCeti.singularChainLocallyConstantNsmul_naturality` and
-`TauCeti.chainComplexMap_comp_singularChainLocallyConstantNsmul` from natural numbers to the
-scalars of a linear category. The declarations are in Tau Ceti's namespace `TauCeti`, next to
-that form.
+`TauCeti.chainComplexMap_comp_singularChainLocallyConstantNsmul`. The declarations are in Tau
+Ceti's namespace `TauCeti`, next to the natural-number form.
 -/
 
 public section
@@ -51,33 +57,21 @@ namespace TauCeti
 variable {B Y : TopCat.{w}} {C : Type u} [Category.{v} C] [Preadditive C]
   [HasCoproducts.{w} C] {R : Type u'} [Semiring R] [Linear R C] (M : C)
 
-private def locallyConstantSmulX (d : LocallyConstant B R) (n : ℕ) :
-    ((TopCat.toSSet.obj B).chainComplex M).X n ⟶
-      ((TopCat.toSSet.obj B).chainComplex M).X n :=
-  Cofan.IsColimit.desc ((TopCat.toSSet.obj B).isColimitChainComplexXCofan M n)
-    fun σ ↦ d (simplexMap σ (SimplexCategory.toTopInitialVertex _)) •
-      (TopCat.toSSet.obj B).ιChainComplex σ
-
-@[reassoc]
-private lemma ι_locallyConstantSmulX (d : LocallyConstant B R) {n : ℕ}
-    (σ : (TopCat.toSSet.obj B) _⦋n⦌) :
-    (TopCat.toSSet.obj B).ιChainComplex σ ≫ locallyConstantSmulX M d n =
-      d (simplexMap σ (SimplexCategory.toTopInitialVertex _)) •
-        (TopCat.toSSet.obj B).ιChainComplex σ :=
-  Cofan.IsColimit.fac _ _ σ
-
 /-- Multiplication of singular chains by a locally constant function `d : B → R`, with
 coefficients in an object `M` of an `R`-linear category: the summand of a singular simplex is
 multiplied by the value of `d` at its initial vertex (or at any of its points, by
 `ιChainComplex_singularChainLocallyConstantSmul_f`). -/
 def singularChainLocallyConstantSmul (d : LocallyConstant B R) :
     (TopCat.toSSet.obj B).chainComplex M ⟶ (TopCat.toSSet.obj B).chainComplex M where
-  f := locallyConstantSmulX M d
+  f _ := (TopCat.toSSet.obj B).chainComplexXDesc fun σ ↦
+    d (simplexMap σ (SimplexCategory.toTopInitialVertex _)) •
+      (TopCat.toSSet.obj B).ιChainComplex σ
   comm' := by
     rintro _ n rfl
     ext σ
-    simp only [ι_locallyConstantSmulX_assoc, SSet.ιChainComplex_d_assoc, Linear.smul_comp,
-      Preadditive.sum_comp, ι_locallyConstantSmulX, SSet.ιChainComplex_d, Finset.smul_sum]
+    simp only [SSet.ιChainComplex_chainComplexXDesc_assoc, SSet.ιChainComplex_d_assoc,
+      Linear.smul_comp, Preadditive.sum_comp, SSet.ιChainComplex_chainComplexXDesc,
+      SSet.ιChainComplex_d, Finset.smul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [smul_comm]
     congr 2
@@ -92,7 +86,7 @@ lemma ιChainComplex_singularChainLocallyConstantSmul_f
     (x : SimplexCategory.toTop.{w}.obj ⦋n⦌) :
     (TopCat.toSSet.obj B).ιChainComplex σ ≫ (singularChainLocallyConstantSmul M d).f n =
       d (simplexMap σ x) • (TopCat.toSSet.obj B).ιChainComplex σ := by
-  exact (ι_locallyConstantSmulX M d σ).trans
+  exact (SSet.ιChainComplex_chainComplexXDesc _ _ σ).trans
     (congrArg (fun a ↦ a • (TopCat.toSSet.obj B).ιChainComplex σ)
       ((d.comap (simplexMap σ)).apply_eq_of_preconnectedSpace _ x))
 
@@ -125,11 +119,27 @@ lemma singularChainLocallyConstantSmul_one :
   ext n σ
   simp
 
+@[simp]
 lemma singularChainLocallyConstantSmul_add (d e : LocallyConstant B R) :
     singularChainLocallyConstantSmul M (d + e) =
       singularChainLocallyConstantSmul M d + singularChainLocallyConstantSmul M e := by
   ext n σ
   simp [add_smul]
+
+@[simp]
+lemma singularChainLocallyConstantSmul_neg {R : Type u'} [Ring R] [Linear R C]
+    (d : LocallyConstant B R) :
+    singularChainLocallyConstantSmul M (-d) = -singularChainLocallyConstantSmul M d := by
+  ext n σ
+  simp [neg_smul]
+
+@[simp]
+lemma singularChainLocallyConstantSmul_sub {R : Type u'} [Ring R] [Linear R C]
+    (d e : LocallyConstant B R) :
+    singularChainLocallyConstantSmul M (d - e) =
+      singularChainLocallyConstantSmul M d - singularChainLocallyConstantSmul M e := by
+  ext n σ
+  simp [sub_smul]
 
 /-- The product `d * e` acts as multiplication by `d` followed by multiplication by `e`; for a
 commutative `R` the order does not matter, by `singularChainLocallyConstantSmul_comm`. -/
