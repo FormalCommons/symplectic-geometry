@@ -46,7 +46,10 @@ A gluing parameter `g` gives the parameters of `Floer.TrajectoryDomain.glue`: th
 parameters `g.breakParam`, which are `0` at the cut pairs, and the node parameters
 `g.nodeParam`, which are `0` at the breaks. The glued domain `g.glueDomain hr` first moves the
 special points of `x.domain` to the positions `y` (`Floer.TrajectoryDomain.stratumDeform`), then
-glues it at these parameters, for radii `hr` that fit the necks. At the parameter `0` it is
+glues it at these parameters, for radii `hr` that fit the necks. The moved domain has the break
+nodes of `x.domain` (`Floer.ThickenedTrajectory.GluingParam.breakNode_deformDomain`), so these
+parameters are `x.domain.glueParam g.breakParam g.nodeParam`
+(`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). At the parameter `0` it is
 isomorphic to `x.domain` (`Floer.ThickenedTrajectory.GluingParam.glueDomainZeroIso`), by the
 isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zero`
 (`Floer.TrajectoryDomain.glueIsoOfEqZero`).
@@ -376,6 +379,38 @@ theorem glueBreakParam_def (j : Fin g.deformDomain.length) :
   (rfl)
 
 theorem glueBreakParam_nonneg : 0 ≤ g.glueBreakParam := fun _ ↦ g.breakParam_nonneg _
+
+/-- **The moved domain has the break nodes of `x.domain`**: its node between the cylinders `j`
+and `j + 1` is the node of `x.domain` between the cylinders of the same indices. -/
+@[simp]
+theorem breakNode_deformDomain (j : Fin g.deformDomain.length) :
+    g.deformDomain.breakNode j = x.domain.breakNode (Fin.cast g.length_deformDomain j) :=
+  TrajectoryDomain.breakNode_stratumDeform _ _ j
+
+/-- **The gluing parameters of the moved domain are those of `x.domain`**: the parameter
+`TrajectoryDomain.glueParam` of the moved domain at the break parameters `glueBreakParam` is that
+of `x.domain` at the break parameters `breakParam`, for any node parameters `t`. In particular,
+with `t = nodeParam`, the glued domain `glueDomain` is glued at the parameters
+`x.domain.glueParam g.breakParam g.nodeParam`. -/
+theorem glueParam_deformDomain (t : x.domain.Flag → ℂ) :
+    g.deformDomain.glueParam g.glueBreakParam t = x.domain.glueParam g.breakParam t := by
+  funext f
+  by_cases hf : f ∈ range x.domain.breakNode
+  · obtain ⟨j, rfl⟩ := hf
+    have hj : x.domain.breakNode j =
+        g.deformDomain.breakNode (Fin.cast g.length_deformDomain.symm j) := by
+      rw [breakNode_deformDomain, Fin.cast_cast, Fin.cast_eq_self]
+    -- The flags of the moved domain are those of `x.domain`, but `rw` does not see through
+    -- `deformDomain`, so the rewriting at the moved domain goes through `congrArg`.
+    refine (congrArg (g.deformDomain.glueParam g.glueBreakParam t) hj).trans <|
+      (TrajectoryDomain.glueParam_breakNode _ _ _ _).trans ?_
+    rw [TrajectoryDomain.glueParam_breakNode, glueBreakParam_def, Fin.cast_cast,
+      Fin.cast_eq_self]
+  · have hf' : f ∉ range g.deformDomain.breakNode := by
+      rintro ⟨j, rfl⟩
+      exact hf ⟨_, (breakNode_deformDomain g j).symm⟩
+    exact (TrajectoryDomain.glueParam_of_notMem_range _ _ _ hf').trans
+      (TrajectoryDomain.glueParam_of_notMem_range _ _ _ hf).symm
 
 /-- **The glued domain of a gluing parameter**: the domain of `x` with its special points moved
 to the positions `y` (`deformDomain`), glued by `TrajectoryDomain.glue` at the break parameters
