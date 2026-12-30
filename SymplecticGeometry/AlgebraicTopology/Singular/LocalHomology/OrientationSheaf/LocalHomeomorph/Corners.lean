@@ -271,11 +271,7 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk (f : C(M, N))
   simp only [Functor.map_comp, Category.assoc]
   -- the stalk map of the pushforward from `M°`, read through `orientationSheafInteriorStalkIso`
   rw [stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom_assoc]
-  -- `erw`: the stalk of the pushforward at `x` and that of the presheaf pushforward at the image
-  -- of `x` are the same only up to unfolding, so `rw [Category.assoc]` finds no instance; the
-  -- first argument is given so that `erw` does not unfold `stalkPushforward` itself
-  erw [Category.assoc (TopCat.Presheaf.stalkPushforward _ _ _ _),
-    Category.assoc ((TopCat.Presheaf.stalkFunctor _ _).map _), hφ]
+  rw [hφ]
   rw [← TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc,
     TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, asIso_hom]
   -- `erw`: `hbc` is stated at the image of `x` under the inclusion `M° → M`
