@@ -844,6 +844,19 @@ theorem restrictNormalIso_coboundary_aux {t t' : Iic s} (htt' : t < t')
     (pre (ModuleCat.ofHom ((o.restrictCoboundary s htt' hdim).inv.hom.baseChange k))))]
   rw [reassoc_of% hpf]
   congr 1
+  -- Move `pre` of the contraction at `t'` to the end on the left, and cancel it.
+  rw [← NatTrans.naturality_assoc (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t').inv))]
+  dsimp only [Functor.comp_obj]
+  -- `rw` does not see through the two forms `↥(TopCat.of _)` and `↥_` of the closed stratum.
+  erw [← TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app
+    (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ) (I := I)
+      (Subtype.coe_lt_coe.2 htt').le)))
+    (pre (o.restrictLineBaseChangeIso s t').inv)
+    ((Sheaf.pullback (ModuleCat.{u} k)
+      (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t')))).obj F)]
+  simp only [← Category.assoc]
+  congr 1
+  simp only [Category.assoc]
   sorry
 
 /-- **Compatibility of the restricted condition 3 with the coboundaries.** For `t < t'` in `Iic s`
