@@ -82,12 +82,12 @@ lemma freeOrbitOne_def :
     freeOrbitOne.{u} = (ofSpaceHomeomorph (TopCat.of (ULift.{u} Circle))).symm (ULift.up 1) :=
   (rfl)
 
--- The coercion is stated at `_ ≃ₜ ULift Circle`, the form in which `simp` meets it, as said in
+-- The type of the coercion is marked `no_index` so that `simp` uses this lemma, as said in
 -- the module docstring of `SymplecticGeometry.Topology.Category.CirclePair`.
 /-- Read in `Circle`, the unit point of the free orbit pair is `1`. -/
 @[simp]
 lemma ofSpaceHomeomorph_freeOrbitOne :
-    DFunLike.coe (F := _ ≃ₜ ULift.{u} Circle) (ofSpaceHomeomorph (TopCat.of (ULift.{u} Circle)))
+    DFunLike.coe (F := no_index _) (ofSpaceHomeomorph (TopCat.of (ULift.{u} Circle)))
       freeOrbitOne = ULift.up 1 := by
   rw [freeOrbitOne_def, Homeomorph.apply_symm_apply]
 
