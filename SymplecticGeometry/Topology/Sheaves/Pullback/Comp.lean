@@ -122,6 +122,8 @@ identification (`cancel_mono`).
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
   composite functors unfolded.
+* `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom`: it respects a change of
+  the second map along an equality.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq`: for maps `h₁` and `h₂` that are
   equal, the inverse of the identification `f^* g^* F ≅ h₁^* F` followed by the identification
   `f^* g^* F ≅ h₂^* F` is the same for every factorization `f ≫ g` of them.
@@ -635,6 +637,18 @@ theorem pullbackCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X �
     (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' =
       (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
   (pullbackCompIsoOfEq A e).inv.naturality φ
+
+/-- The identification `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` respects a change
+of the second map along an equality `g = g'`: its inverse followed by `f^*` of the equality
+`g^* F = g'^* F` is the inverse of the identification for `f ≫ g' = h`. -/
+@[reassoc]
+theorem pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom {f : X ⟶ Y} {g g' : Y ⟶ Z}
+    {h : X ⟶ Z} (e : f ≫ g = h) (hg : g = g') (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq A e).inv.app F ≫
+        (pullback A f).map (eqToHom (congrArg (fun g ↦ (pullback A g).obj F) hg)) =
+      (pullbackCompIsoOfEq A (hg ▸ e)).inv.app F := by
+  subst hg
+  simp
 
 /-- For two factorizations `f ≫ g` and `f' ≫ g'` of the same map, written once as `h₁` and once
 as `h₂`, the inverse of the identification `f^* g^* F ≅ h₁^* F` followed by the identification

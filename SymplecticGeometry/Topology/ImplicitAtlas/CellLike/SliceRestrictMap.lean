@@ -203,6 +203,28 @@ local macro:max "𝔫'" : term =>
 local macro "finrank_tac" : tactic =>
   `(tactic| (simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega))
 
+/-- A step of the proof of `sliceNormalOrientationIso_restrictMap`, under two functors `G₁` and
+`G₂`: for `a ≫ b = h₀`, `c ≫ r = h₀` and `r = 𝟙 Z`, an equality `e : F = G` of sheaves on `Z`
+meets its inverse around the identifications of iterated pullbacks and cancels. -/
+@[reassoc]
+private theorem map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq {C D : Type*} [Category C]
+    [Category D] {V B Z : TopCat.{u}} (G₁ : V.Sheaf (ModuleCat.{u} k) ⥤ C) (G₂ : C ⥤ D)
+    (a : V ⟶ B) (b : B ⟶ Z) (c : V ⟶ Z) {r : Z ⟶ Z} {h₀ : V ⟶ Z} (hab : a ≫ b = h₀)
+    (hcr : c ≫ r = h₀) (hr : r = 𝟙 Z) {F G : Z.Sheaf (ModuleCat.{u} k)} (e : F = G) :
+    G₂.map (G₁.map ((Sheaf.pullback _ a).map ((Sheaf.pullback _ b).map (eqToHom e)))) ≫
+      G₂.map (G₁.map ((Sheaf.pullbackCompIsoOfEq _ hab).hom.app G)) ≫
+      G₂.map (G₁.map ((Sheaf.pullbackCompIsoOfEq _ hcr).inv.app G)) ≫
+      G₂.map (G₁.map ((Sheaf.pullback _ c).map
+        (eqToHom (congrArg (fun g ↦ (Sheaf.pullback _ g).obj G) hr) ≫
+          (Sheaf.pullbackIdIso _ Z).hom.app G ≫ eqToHom e.symm))) =
+    G₂.map (G₁.map ((Sheaf.pullbackCompIsoOfEq _ hab).hom.app F)) ≫
+      G₂.map (G₁.map ((Sheaf.pullbackCompIsoOfEq _ (hr ▸ hcr : c ≫ 𝟙 Z = h₀)).inv.app F)) ≫
+      G₂.map (G₁.map ((Sheaf.pullback _ c).map ((Sheaf.pullbackIdIso _ Z).hom.app F))) := by
+  subst e
+  simp only [← Functor.map_comp]
+  congr 2
+  simp [Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom_assoc hcr hr]
+
 open IsManifoldBoundaryPair IsNormalCoordinate in
 /-- **The slice comparisons of the closed strata commute with the restriction maps.** For
 `I ⊆ J` and `s < t` with `dim t = dim s + 1`, write `D = C_IJ ∩ Y_J^s`, `D' = C_IJ ∩ ∂Y_J^t`,
@@ -418,13 +440,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     ((𝔓 _).map ((𝔓 _).map (eqToHom _)))]
   -- on the left, the equality of the two orientation sheaves of `Y_J^s°` meets its inverse past
   -- the identifications of iterated pullbacks along `φC ≫ val` and `val' ≫ refl`, and cancels
-  have hc := fun {B Z : TopCat.{u}} (a : _ ⟶ B) (b : B ⟶ Z) (c : _ ⟶ Z) {r : Z ⟶ Z} {h₀}
-      (hab : a ≫ b = h₀) (hcr : c ≫ r = h₀) (hr : r = 𝟙 Z) {F G : Z.Sheaf (ModuleCat.{u} k)}
-      (e : F = G) ↦ ((sheafCompose _ (𝕆 I J)) ⋙ 𝔓 (ofHom φ')).congr_map
-    (Sheaf.pullback_map_eqToHom_comp_pullbackCompIsoOfEq_comp_pullbackIdIso a b c hab hcr hr e)
-  simp only [Functor.comp_map, Functor.map_comp (𝔓 (ofHom φ')),
-    Functor.map_comp (sheafCompose _ (𝕆 I J))] at hc
-  rw [reassoc_of% hc (ofHom φC.toContinuousMap) (ofHom (ContinuousMap.subtypeVal (𝔧 ⁻¹' 𝔇)))
+  rw [map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq_assoc k (sheafCompose _ (𝕆 I J))
+    (𝔓 (ofHom φ')) (ofHom φC.toContinuousMap) (ofHom (ContinuousMap.subtypeVal (𝔧 ⁻¹' 𝔇)))
     (ofHom (ContinuousMap.subtypeVal (𝔧' ⁻¹' 𝔇')))]
   case hr => rw [Homeomorph.toContinuousMap_refl, TopCat.ofHom_id]
   -- on the right, move the last equality of orientation sheaves, between the two charted
