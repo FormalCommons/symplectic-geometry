@@ -115,9 +115,8 @@ theorem regLocusSliceFootprint_restrictAction {I J : Finset A} (h : I ⊆ J)
         (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
           (𝒜.mapsTo_regLocusAct_regLocusSlice h) g x) =
       𝒜.regLocusAct I (Finset.restrict₂MonoidHom Γ h g) (𝒜.regLocusSliceFootprint h x) := by
-  rw [Finset.coe_restrict₂MonoidHom, ← regLocusSliceFootprint_regLocusAct]
-  exact congrArg _ (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)) _ _ _
-    g x))
+  rw [Finset.coe_restrict₂MonoidHom, restrictAction_def]
+  exact 𝒜.regLocusSliceFootprint_regLocusAct h g x
 
 /-- **The slice comparison over the regular zeros is `Γ_J`-equivariant**, for `I ⊆ J`: the
 isomorphism `regZeroSetSliceNormalOrientationIso` intertwines the action of `Γ_J` on the

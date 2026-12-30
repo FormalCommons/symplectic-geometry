@@ -251,20 +251,18 @@ def genusZeroRemarkIso (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxiliar
       (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).IsStable) :
     ((genusZeroChart r).fibre b).withAuxiliary x hx ⟶
       (genusZeroChart r).fibre (genusZeroBaseHomeomorph r (remarkBase Fact.out
-        (genusZeroRemarkPair r (b, (genusZeroChart r).normalizationLift b ∘ x)))) where
-  toIso := (genusZeroRemarkTreeIso hx hC').toIso
-  perm := 1
-  apply_inl' a := by
-    rw [AuxiliaryMarkedCurve.marking_withAuxiliary, Marking.point_withAuxiliary_inl]
-    have h := (genusZeroRemarkTreeIso hx hC').apply_point (.inl a)
-    rw [marking_point_moveMarks_inl, ← AuxiliaryIso.coe_toIso] at h
-    exact h
-  apply_inr' j := by
-    rw [AuxiliaryMarkedCurve.marking_withAuxiliary, Marking.point_withAuxiliary_inr,
-      Equiv.Perm.one_apply, ← out_fiberPoints_genusZeroRemarkPair hx j]
-    have h := (genusZeroRemarkTreeIso hx hC').apply_point (.inr j)
-    rw [marking_point_moveMarks_inr, ← AuxiliaryIso.coe_toIso] at h
-    exact h
+        (genusZeroRemarkPair r (b, (genusZeroChart r).normalizationLift b ∘ x)))) :=
+  AuxiliaryIso.ofApplyEq (genusZeroRemarkTreeIso hx hC').toIso fun l ↦ by
+    rcases l with a | j
+    · rw [AuxiliaryMarkedCurve.marking_withAuxiliary, Marking.point_withAuxiliary_inl]
+      have h := (genusZeroRemarkTreeIso hx hC').apply_point (.inl a)
+      rw [marking_point_moveMarks_inl, ← AuxiliaryIso.coe_toIso] at h
+      exact h
+    · rw [AuxiliaryMarkedCurve.marking_withAuxiliary, Marking.point_withAuxiliary_inr,
+        ← out_fiberPoints_genusZeroRemarkPair hx j]
+      have h := (genusZeroRemarkTreeIso hx hC').apply_point (.inr j)
+      rw [marking_point_moveMarks_inr, ← AuxiliaryIso.coe_toIso] at h
+      exact h
 
 /-- The arrow `genusZeroRemarkIso` has the isomorphism of nodal curves of
 `genusZeroRemarkTreeIso`. -/
@@ -274,7 +272,7 @@ theorem toIso_genusZeroRemarkIso
     (hC' : (remarkTree (isStable_genusZeroTree b) (genusZeroRemarkPair_mem_remarkPositions hx)
       (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).IsStable) :
     (genusZeroRemarkIso hx hC').toIso = (genusZeroRemarkTreeIso hx hC').toIso :=
-  (rfl)
+  AuxiliaryIso.toIso_ofApplyEq ..
 
 /-- The arrow `genusZeroRemarkIso` keeps every auxiliary label. -/
 @[simp]
@@ -283,7 +281,7 @@ theorem perm_genusZeroRemarkIso
     (hC' : (remarkTree (isStable_genusZeroTree b) (genusZeroRemarkPair_mem_remarkPositions hx)
       (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).IsStable) :
     (genusZeroRemarkIso hx hC').perm = 1 :=
-  (rfl)
+  (AuxiliaryIso.perm_ofApplyEq ..).trans Equiv.Perm.one_def.symm
 
 /-- **The arrow that moves the marks, on the glued curves.** The image in
 `Moduli (Option (Fin 2 ⊕ Fin r))` of the point that `genusZeroRemarkIso` sends a point `z` to is
