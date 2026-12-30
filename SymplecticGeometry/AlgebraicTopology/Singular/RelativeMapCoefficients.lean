@@ -26,6 +26,9 @@ compatible with the long exact sequence of the pair.
   the pair (`TopPair.singularHomologyMapCoefficientsIso_hom_naturality`), and
   `TopPair.singularHomologyFunctorCompIso F R n`, the same as an isomorphism of functors on
   topological pairs.
+* `TopPair.app_singularHomology_comp_singularHomologyMapCoefficientsIso_hom`: it is natural in
+  the functor `F`, a natural transformation `τ : F ⟶ G` corresponding to the change of
+  coefficients along `τ R`.
 * `TopPair.map_singularHomologyπ_comp_singularHomologyMapCoefficientsIso_hom`: it is compatible
   with the quotient map `TopPair.singularHomologyπ` from the homology of the ambient space, through
   `singularHomologyFunctorObjCompIso`.
@@ -79,6 +82,20 @@ lemma singularHomologyMapCoefficientsIso_hom_naturality {Q : TopPair.{w}} (f : P
       (P.singularHomologyMapCoefficientsIso F R n).hom ≫
         TopPair.singularHomologyMap f (F.obj R) n :=
   SSetPair.homologyMapCoefficientsIso_hom_naturality F R (toSSetPair.map f) n
+
+variable {F} in
+/-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` is natural in the functor: for a natural
+transformation `τ : F ⟶ G`, the component of `τ` at `Hₙ(P; R)` followed by the identification
+with `Hₙ(P; G R)` is the identification with `Hₙ(P; F R)` followed by the change of coefficients
+along `τ R : F R ⟶ G R`. -/
+@[reassoc]
+lemma app_singularHomology_comp_singularHomologyMapCoefficientsIso_hom {G : C ⥤ D} [G.Additive]
+    [∀ T : Type w, PreservesColimitsOfShape (Discrete T) G] [G.PreservesHomology] (τ : F ⟶ G)
+    (n : ℕ) :
+    τ.app (P.singularHomology R n) ≫ (P.singularHomologyMapCoefficientsIso G R n).hom =
+      (P.singularHomologyMapCoefficientsIso F R n).hom ≫
+        P.singularHomologyCoefficientMap (τ.app R) n :=
+  SSetPair.app_homology_comp_homologyMapCoefficientsIso_hom R τ (toSSetPair.obj P) n
 
 /-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` as an isomorphism of functors on topological
 pairs. -/

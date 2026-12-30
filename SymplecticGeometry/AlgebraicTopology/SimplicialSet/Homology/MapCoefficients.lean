@@ -9,6 +9,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalCom
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Zero
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import SymplecticGeometry.Algebra.Homology.Additive
+import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Pairing
 
 /-!
 # Simplicial homology along a functor of coefficients
@@ -28,6 +29,10 @@ In degree zero this identification sends `F` applied to the class of a vertex to
 vertex (`SSet.map_ιHomology₀_comp_homologyMapCoefficientsIso_hom`), and so carries the
 augmentation for `F R` to `F` applied to the augmentation for `R`
 (`SSet.homologyMapCoefficientsIso_hom_homology₀ε`).
+
+Mathlib's identification `F (C(X; R)) ≅ C(X; F R)` is natural in the functor `F`: a natural
+transformation `τ : F ⟶ G` corresponds to the chain map induced by the coefficient morphism
+`τ R` (`SSet.app_chainComplex_comp_chainComplexFunctorObjCompMapIso_hom_app`).
 
 ## References
 
@@ -111,6 +116,34 @@ lemma homologyMapCoefficientsIso_hom_homology₀ε :
   ext x
   rw [ιHomology₀_homology₀ε, ← map_ιHomology₀_comp_homologyMapCoefficientsIso_hom_assoc,
     Iso.hom_inv_id_assoc, ← F.map_comp, ιHomology₀_homology₀ε, F.map_id]
+
+section NatTrans
+
+omit [CategoryWithHomology C] [CategoryWithHomology D] [F.PreservesHomology]
+
+variable {F} {G : C ⥤ D} [G.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) G]
+  (τ : F ⟶ G) (X)
+
+/-- The identification `F (C(X; R)) ≅ C(X; F R)` is natural in the functor: for a natural
+transformation `τ : F ⟶ G`, applying `τ` termwise and then identifying with `C(X; G R)` is the
+same as identifying with `C(X; F R)` and then applying the chain map induced by the coefficient
+morphism `τ R : F R ⟶ G R`. -/
+@[reassoc]
+lemma app_chainComplex_comp_chainComplexFunctorObjCompMapIso_hom_app :
+    (NatTrans.mapHomologicalComplex τ _).app (X.chainComplex R) ≫
+        (chainComplexFunctorObjCompMapIso G R).hom.app X =
+      (chainComplexFunctorObjCompMapIso F R).hom.app X ≫
+        ((chainComplexFunctor D).map (τ.app R)).app X := by
+  rw [← cancel_epi ((chainComplexFunctorObjCompMapIso F R).inv.app X), Iso.inv_hom_id_app_assoc]
+  ext n : 1
+  refine X.chainComplex_hom_ext fun x ↦ ?_
+  simp only [HomologicalComplex.comp_f, NatTrans.mapHomologicalComplex_app_f,
+    ιChainComplex_chainComplexFunctorObjCompMapIso_inv_app_f_assoc,
+    ιChainComplex_chainComplexFunctor_map_app_f]
+  rw [τ.naturality_assoc]
+  simp
+
+end NatTrans
 
 end SSet
 
