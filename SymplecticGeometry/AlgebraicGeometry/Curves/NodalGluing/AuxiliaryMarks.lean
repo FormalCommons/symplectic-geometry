@@ -43,6 +43,8 @@ merge.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofMap`: an isomorphism of nodal curves, as the arrow from a
   marking to the marking carried along it (`TauCeti.NodalGluing.Marking.map`); it permutes no
   label.
+* `TauCeti.NodalGluing.AuxiliaryIso.ofApplyEq`: an isomorphism of nodal curves that carries the
+  mark of each label to the mark of the same label, as an arrow with the identity permutation.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofIsEmpty`: the arrow with an empty type of auxiliary labels
   given by an isomorphism of nodal curves that fixes every distinguished label.
 * `TauCeti.NodalGluing.AuxiliaryIso.forgetAuxiliary`: an arrow between markings with auxiliary
@@ -292,6 +294,41 @@ theorem subsingleton_ordered_congr (e : AuxiliaryIso I n m m') :
 
 end AuxiliaryIso
 
+/-! ### Arrows that keep every label -/
+
+namespace AuxiliaryIso
+
+variable {N R : Type*} {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
+
+/-- **An arrow that keeps every label.** An isomorphism `f` of nodal curves that carries the mark
+of each label of `m`, distinguished or auxiliary, to the mark of the same label of `m'` is an
+arrow from `m` to `m'`, with the identity permutation. -/
+def ofApplyEq (f : Iso I n d d') (hf : ∀ l, f (m.point l) = m'.point l) :
+    AuxiliaryIso I n m m' where
+  toIso := f
+  perm := Equiv.refl R
+  apply_inl' a := hf (.inl a)
+  apply_inr' j := hf (.inr j)
+
+variable (f : Iso I n d d') (hf : ∀ l, f (m.point l) = m'.point l)
+
+/-- The underlying isomorphism of `AuxiliaryIso.ofApplyEq f hf` is `f`. -/
+@[simp]
+theorem toIso_ofApplyEq : (ofApplyEq f hf).toIso = f :=
+  (rfl)
+
+/-- The arrow `AuxiliaryIso.ofApplyEq f hf` acts as `f`. -/
+@[simp]
+theorem coe_ofApplyEq : ⇑(ofApplyEq f hf) = f :=
+  (rfl)
+
+/-- The permutation of `AuxiliaryIso.ofApplyEq f hf` is the identity. -/
+@[simp]
+theorem perm_ofApplyEq : (ofApplyEq f hf).perm = Equiv.refl R :=
+  (rfl)
+
+end AuxiliaryIso
+
 /-! ### Arrows with no auxiliary labels -/
 
 namespace AuxiliaryIso
@@ -301,27 +338,27 @@ variable {N R : Type*} [IsEmpty R] {m : Marking d (N ⊕ R)} {m' : Marking d' (N
 /-- **An arrow with no auxiliary labels.** When the type `R` of auxiliary labels is empty, an
 isomorphism `f` of nodal curves that carries the mark of each distinguished label of `m` to the
 mark of the same label of `m'` is an arrow from `m` to `m'`, with the identity permutation. It
-is `AuxiliaryIso.ofImageRangeEq` with both sets of auxiliary marks empty. -/
-noncomputable def ofIsEmpty (f : Iso I n d d')
+is `AuxiliaryIso.ofApplyEq`, with no auxiliary label to check. -/
+def ofIsEmpty (f : Iso I n d d')
     (hf : ∀ a, f (m.point (.inl a)) = m'.point (.inl a)) : AuxiliaryIso I n m m' :=
-  ofImageRangeEq f hf <| by simp only [Set.range_eq_empty, Set.image_empty]
+  ofApplyEq f <| Sum.rec hf isEmptyElim
 
 variable (f : Iso I n d d') (hf : ∀ a, f (m.point (.inl a)) = m'.point (.inl a))
 
 /-- The underlying isomorphism of `AuxiliaryIso.ofIsEmpty f hf` is `f`. -/
 @[simp]
 theorem toIso_ofIsEmpty : (ofIsEmpty f hf).toIso = f :=
-  toIso_ofImageRangeEq ..
+  toIso_ofApplyEq ..
 
 /-- The arrow `AuxiliaryIso.ofIsEmpty f hf` acts as `f`. -/
 @[simp]
 theorem coe_ofIsEmpty : ⇑(ofIsEmpty f hf) = f :=
-  coe_ofImageRangeEq ..
+  coe_ofApplyEq ..
 
 /-- The permutation of `AuxiliaryIso.ofIsEmpty f hf` is the identity. -/
 @[simp]
 theorem perm_ofIsEmpty : (ofIsEmpty f hf).perm = Equiv.refl R :=
-  Equiv.ext isEmptyElim
+  perm_ofApplyEq ..
 
 variable {R₁ : Type*} {m₁ : Marking d (N ⊕ R₁)} {m₁' : Marking d' (N ⊕ R₁)}
 

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.HolomorphicLift
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.TopologicalNodes
 import TauCeti.Geometry.Manifold.Connected
 import TauCeti.LinearAlgebra.Complex.Finrank
@@ -145,11 +146,13 @@ theorem AuxiliaryIso.existsUnique_gluedCurveHomeomorph_eq_of_eventually (n : Wit
   obtain ⟨f, hf, hu⟩ := existsUnique_iso_gluedCurveHomeomorph_eq_of_eventually n h hS hh
   have hp (l : N ⊕ R) : f (m.point l) = m'.point l :=
     (m'.mk_eq_mk_point_iff l _).1 (by rw [← Iso.gluedCurveHomeomorph_mk, hf, hm])
-  let e₀ : AuxiliaryIso 𝓘(ℂ) n m m' := ⟨f, 1, fun a ↦ hp (.inl a), fun j ↦ hp (.inr j)⟩
-  have he₀ (e : AuxiliaryIso 𝓘(ℂ) n m m') (he : e.toIso.gluedCurveHomeomorph = h) : e = e₀ :=
-    AuxiliaryIso.toIso_injective (hu e.toIso he)
-  refine ⟨⟨e₀, hf, he₀⟩, fun e he ↦ ?_⟩
-  rw [he₀ e he]
+  have he₀ (e : AuxiliaryIso 𝓘(ℂ) n m m') (he : e.toIso.gluedCurveHomeomorph = h) :
+      e = AuxiliaryIso.ofApplyEq f hp :=
+    AuxiliaryIso.toIso_injective ((hu e.toIso he).trans (AuxiliaryIso.toIso_ofApplyEq f hp).symm)
+  refine ⟨⟨AuxiliaryIso.ofApplyEq f hp,
+    (congrArg Iso.gluedCurveHomeomorph (AuxiliaryIso.toIso_ofApplyEq f hp)).trans hf, he₀⟩,
+    fun e he ↦ ?_⟩
+  rw [he₀ e he, AuxiliaryIso.perm_ofApplyEq, Equiv.Perm.one_def]
 
 end NodalGluing
 
