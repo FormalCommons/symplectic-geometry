@@ -73,6 +73,11 @@ normal coordinate `s_(J∖I)` (`isNormalCoordinate_regLocusSlice`), and
   To read a sheaf on `U_I` on `W`, it uses
   `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoOfLE`.
 
+The file also shows that `c` is injective
+(`TauCeti.ImplicitAtlasWithBoundary.injective_regZeroSetOverlapSliceMap`) and that `L` is locally
+compact (`TauCeti.ImplicitAtlasWithBoundary.locallyCompactSpace_regZeroSetOverlap`), as an open
+subset of `Z_J`, which is closed in the manifold `X_J^reg`.
+
 Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used.
 
 ## References
@@ -124,6 +129,27 @@ theorem coe_regZeroSetOverlapSliceMap_apply {I J : Finset A} (h : I ⊆ J)
     (𝒜.regZeroSetOverlapSliceMap h x : 𝒜.regLocus J) = x.val := by
   rw [regZeroSetOverlapSliceMap_def, ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
     coe_regZeroSetSliceInclusion_apply, coe_regZeroSetOverlapInclusion_apply]
+
+/-- For `I ⊆ J`, the inclusion `c = regZeroSetOverlapSliceMap h` of the zeros `L` above
+`V_I ∩ V_J` into the slice `Y_IJ = regLocusSlice h` is injective. -/
+theorem injective_regZeroSetOverlapSliceMap {I J : Finset A} (h : I ⊆ J) :
+    Function.Injective (𝒜.regZeroSetOverlapSliceMap h) := fun x y hxy ↦ by
+  have := congrArg (fun z : 𝒜.regLocusSlice h ↦ (z : 𝒜.regLocus J)) hxy
+  exact Subtype.ext (Subtype.ext ((𝒜.coe_regZeroSetOverlapSliceMap_apply h x).symm.trans
+    (this.trans (𝒜.coe_regZeroSetOverlapSliceMap_apply h y))))
+
+/-- **The zeros above `V_I ∩ V_J` are locally compact**: the preimage `L` in the regular zero set
+`Z_J` of the open `footprintInter J I` of `V_J` is locally compact, as an open subset of `Z_J`,
+which is closed (`isClosed_regZeroSet`) in the manifold `X_J^reg`. -/
+instance locallyCompactSpace_regZeroSetOverlap (I J : Finset A) :
+    LocallyCompactSpace ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
+      (𝒜.footprintInter J I)) := by
+  let := 𝒜.regLocusChartedSpace J
+  have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim J))
+    (𝒜.regLocus J)
+  have := (𝒜.isClosed_regZeroSet J).isClosedEmbedding_subtypeVal.locallyCompactSpace
+  exact ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
+    (𝒜.footprintInter J I)).isOpen.isOpenEmbedding_subtypeVal.locallyCompactSpace
 
 /-- The map `regZeroSetOverlapSliceMap h : L → regLocusSlice h` intertwines the actions of `Γ_J`
 on both, restricted from its actions on `Z_J` and on `X_J^reg`. -/
