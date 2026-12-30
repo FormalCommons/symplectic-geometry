@@ -76,8 +76,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 variable (g) in
 /-- **Near a once-broken trajectory, the time to the level tends to `∞`.** Let `p ≠ q`, let
 `yₙ ∈ W^u(p) ∩ W^s(q)`, and let `Tₙ → ∞` with every `φ_{Tₙ} yₙ` on the level `{f = c}`. Then the
-time `Flow.levelCrossingTime φ f c` that the orbit of `yₙ` takes to reach that level is `Tₙ`,
-and it tends to `∞`. -/
+time `Flow.levelCrossingTime φ f c` that the orbit of `yₙ` takes to reach that level is `Tₙ`
+(`levelCrossingTime_negGradientFlow_eq`), and it tends to `∞`. -/
 theorem levelCrossingTime_negGradientFlow_eq_and_tendsto_atTop
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p q : M} (hpq : p ≠ q) {c : ℝ}
     {y : ℕ → M} {T : ℕ → ℝ}
@@ -85,11 +85,7 @@ theorem levelCrossingTime_negGradientFlow_eq_and_tendsto_atTop
     (hT : Tendsto T atTop atTop) (hTf : ∀ n, f (negGradientFlow g hf (T n) (y n)) = c) :
     (∀ n, Flow.levelCrossingTime (negGradientFlow g hf) f c (y n) = T n) ∧
       Tendsto (fun n ↦ Flow.levelCrossingTime (negGradientFlow g hf) f c (y n)) atTop atTop := by
-  -- `f` strictly decreases along the orbit of `yₙ`, so it meets the level only at `Tₙ`.
-  have ht n : Flow.levelCrossingTime (negGradientFlow g hf) f c (y n) = T n :=
-    ((Flow.eq_levelCrossingTime_iff
-      (strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hpq (hyn n))
-        ⟨T n, hTf n⟩).2 (hTf n)).symm
+  have ht n := levelCrossingTime_negGradientFlow_eq g hf hpq (hyn n) (hTf n)
   exact ⟨ht, hT.congr fun n ↦ (ht n).symm⟩
 
 namespace IsMorseSmaleGradient
@@ -168,7 +164,7 @@ theorem eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken (h : IsMorseSmal
       g hf hrq hz₀
   have hc : f q < f z₀ ∧ f z₀ < f p :=
     ⟨hz₀f.1, hz₀f.2.trans (hy₀f.1.trans hy₀f.2)⟩
-  have ht := (levelCrossingTime_negGradientFlow_eq_and_tendsto_atTop g hf hpq hyn hT hTf).1
+  have ht n := levelCrossingTime_negGradientFlow_eq g hf hpq (hyn n) (hTf n)
   set X : ∀ n, TangentSpace 𝓘(ℝ, E) (y n) := fun n ↦ (τ n (jC (γg n)) : E)
   -- The derivative along the projected vector, in terms of `df` at `zₙ` and at `yₙ`.
   have hformula (n : ℕ) :
@@ -200,18 +196,19 @@ theorem eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken (h : IsMorseSmal
   have hB₀ := (hcont z₀).tendsto.comp hyz
   have hD₀ := (hcont y₀).tendsto.comp hy
   -- The gluing vectors tend to `0` in the chart `e₀`, so `df_{yₙ}` of them tends to `0`.
-  have hfinW := finrank_unstableTangent (g := g) (hf := hf) hp
   have hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r := by omega
   have hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E := by
-    have h1 : Module.finrank ℝ (unstableTangent g hf p) ≤ Module.finrank ℝ E :=
-      Submodule.finrank_le (unstableTangent g hf p)
+    have := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, E)) (f := f) (x := p)
     omega
-  obtain ⟨hι₀, hι⟩ := h.bijective_mkQ_comp_and_tendsto_mfderiv_chart_comp_of_isCompl
+  have hι₀ := h.bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl
     (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
-    (mem_criticalPoints_iff_mfderiv_eq_zero.1 hr.mem_criticalPoints) hy₀ hy τ₀ τ hF hFτ₀ hFτ jC hjC
-    hC
+    (mem_criticalPoints_iff_mfderiv_eq_zero.1 hr.mem_criticalPoints) hy₀ τ₀ jC hjC hC
+  rw [← LinearMap.coe_toContinuousLinearMap ((Submodule.span ℝ
+    (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype ∘ₗ
+      τ₀.toLinearMap ∘ₗ jC)] at hι₀
   obtain ⟨-, hdec⟩ := B.tendsto_zero_of_isBoundedUnder_norm_mfderiv_negGradientFlow_of_broken hr
-    hind hind' hρ hB hy₀.2 hz₀.1 hy hT hyz _ hι₀ he₀ hy₀e hι he hz₀e (c := γg)
+    hind hind' hρ hB hy₀.2 hz₀.1 hy hT hyz _ hι₀ he₀ hy₀e
+    (tendsto_mfderiv_chart_comp_unstableSet_comp hy hF hFτ₀ hFτ jC) he hz₀e (c := γg)
     hγg.norm.isBoundedUnder_le
   have hC₀ : Tendsto (fun n ↦ mvfderiv 𝓘(ℝ, E) f (y n) (X n)) atTop
       (𝓝 (mvfderiv 𝓘(ℝ, E) f y₀ 0)) :=

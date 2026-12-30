@@ -69,7 +69,8 @@ what the general results on the crossing time ask of the level. For `f` of class
   `TauCeti.mvfderiv_levelCrossingTime_apply_self`); in closed form,
   `dτ u = -df_x (Dφ_T u) / df_x (-∇f x)` at `x = φ T z`
   (`SymplecticGeometry.mvfderiv_levelCrossingTime_negGradientFlow_apply`, by
-  `TauCeti.mvfderiv_levelCrossingTime_apply`);
+  `TauCeti.mvfderiv_levelCrossingTime_apply`), at the time `T`, which is the one time at which the
+  orbit of `z` is on the level (`SymplecticGeometry.levelCrossingTime_negGradientFlow_eq`);
 * so, for any `C^n` structures on two level slices for which the inclusions into `M` are smooth
   embeddings, Tau Ceti's `Flow.levelSliceHomeomorph` between them is a `C^n` diffeomorphism
   (`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph`), an instance of the library's
@@ -380,6 +381,19 @@ theorem mvfderiv_levelCrossingTime_negGradientFlow_apply
   exact mvfderiv_levelCrossingTime_apply (contMDiff_neg_mgradient_one hf) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     huniq hx ((hf.of_le one_le_two) _) hgv.ne u
+
+/-- **The time to a level is the time at which the orbit is on it.** Let `z` be a point whose
+orbit under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and let `φ_T z` lie
+on the level `{f = c'}`. Then `Flow.levelCrossingTime φ f c' z = T`: since `f` strictly
+decreases along the orbit, it meets the level at no other time. -/
+theorem levelCrossingTime_negGradientFlow_eq
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
+    {T : ℝ} (hT : f (negGradientFlow g hf T z) = c') :
+    Flow.levelCrossingTime (negGradientFlow g hf) f c' z = T :=
+  ((Flow.eq_levelCrossingTime_iff
+    (strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz) ⟨T, hT⟩).2
+      hT).symm
 
 /-- **The flow between two level slices is a diffeomorphism.** Let `f` be `C^(n+1)`, `1 ≤ n`,
 `a ≠ b`, and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices
