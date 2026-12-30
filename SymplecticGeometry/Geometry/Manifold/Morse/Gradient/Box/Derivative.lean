@@ -285,8 +285,7 @@ theorem mapsConeGraphs_of_forall_hasFDerivAt
       ∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         B.addL (Φ s y) = B.q (negGradientFlow g hf s (B.read y))) →
     (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ U, ∀ D, HasFDerivAt (Φ s) D y → D.MapsConeGraphs S S) →
-    (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-      B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈ U) →
+    B.MapsToReading U (Icc 0 t) (B.read x) →
     ContinuousLinearMap.MapsConeGraphs (B.readFDeriv t x) S S := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hU hΦ hΦU hxt
@@ -298,9 +297,9 @@ theorem mapsConeGraphs_of_forall_hasFDerivAt
   · -- The reading `y` of the orbit at time `u` lies in the open box, where `Φ v` agrees with the
     -- time-`v` map; split the derivative at time `v + u` there.
     have hu' : u ∈ Icc 0 t := ⟨hu, by linarith [hv.1]⟩
-    obtain ⟨hux, hyU⟩ := hxt u hu'
+    obtain ⟨hux, hyU⟩ := mapsToReading_iff.1 hxt u hu'
     have hy := hU hyU
-    obtain ⟨hvux, -⟩ := hxt (v + u) ⟨by linarith [hv.1], by linarith⟩
+    have hvux := hxt.mem_source (u := v + u) ⟨by linarith [hv.1], by linarith⟩
     obtain ⟨hD, hsplit⟩ :=
       B.differentiableAt_and_readFDeriv_add_eq_fderiv_comp hxq hux hvux hy (hΦ v hv)
     rw [hsplit]
@@ -328,7 +327,7 @@ theorem mapsConeGraphs_of_flowBoxEstimates
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hΦ hΦs hxt
   refine B.mapsConeGraphs_of_forall_hasFDerivAt ht hxq subset_rfl hΦ (fun s hs y hy D hD ↦ ?_)
-    (mapsToBox_iff.1 hxt)
+    (mapsToBox_iff_mapsToReading.1 hxt)
   obtain ⟨_, _, _, _, -, hm, hmS, hS, hest⟩ := hΦs.exists_boxEstimates s hs
   exact hest.mapsConeGraphs_of_hasFDerivAt hy hD (zero_lt_one.trans hm) hmS hS
 
@@ -357,8 +356,9 @@ theorem mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero
   intro hΦ hΦs hxt
   refine B.mapsConeGraphs_of_forall_hasFDerivAt (U := ball (0 : B.stable) δ ×ˢ
       ball (0 : B.unstable) δ ∩ {y | y.2 = 0}) ht hxq inter_subset_left hΦ
-    (fun s hs y hy D hD ↦ ?_) fun u hu ↦ ⟨hxt.1.mem_source hu, hxt.1.mem_box hu,
-      (congrArg Prod.snd (B.addLEquiv_symm_q _)).trans (hxt.2 u hu)⟩
+    (fun s hs y hy D hD ↦ ?_) ((mapsToBox_iff_mapsToReading.1 hxt.1).inter
+      (mapsToReading_iff.2 fun u hu ↦ ⟨hxt.1.mem_source hu,
+        (congrArg Prod.snd (B.addLEquiv_symm_q _)).trans (hxt.2 u hu)⟩))
   obtain ⟨k, m, ε, _, hk, hm, hmS, hS, hest⟩ := hΦs.exists_boxEstimates s hs
   -- From `k ≤ m` and `k L + ε ≤ m L` follows `k R + ε ≤ m R`.
   have hR : k * R + ε ≤ m * R := by
