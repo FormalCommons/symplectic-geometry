@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Data.Finset.Image
 public import SymplecticGeometry.LinearAlgebra.Pi
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
@@ -78,6 +79,9 @@ and Tau Ceti does not expose them to statements.
 * `TauCeti.ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi`: the extra
   obstruction `s_(J ∖ I)` of relabelled Kuranishi maps is `s_(f J ∖ f I)` with its coordinates
   relabelled along `J ∖ I ≃ f J ∖ f I`.
+* `TauCeti.ImplicitAtlas.piCongrLeft_symm_kuranishiSdiff_relabelKuranishi`: the same, with the
+  coordinates read through `Finset.sdiffMapEquiv`, as the local product models of the relabelling
+  read them.
 
 ## References
 
@@ -254,6 +258,24 @@ theorem ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi
   refine (LinearEquiv.piFinsetMap_apply_mk R E f (J \ I) _ hα hβ').trans ?_
   rw [kuranishiSdiff_apply, kuranishiSdiff_apply, relabelKuranishi_apply]
 
+/-- For finite `I, J ⊆ A'`, the extra obstruction `s_(J ∖ I)` of the relabelled Kuranishi maps
+`TauCeti.ImplicitAtlas.relabelKuranishi f s` is the extra obstruction `s_(f J ∖ f I)` of `s`, read
+at `f α` for `α ∈ J ∖ I` through the bijection `Finset.sdiffMapEquiv f I J : J ∖ I ≃ f J ∖ f I`. -/
+theorem ImplicitAtlas.piCongrLeft_symm_kuranishiSdiff_relabelKuranishi {E : A → Type*}
+    [∀ α, TopologicalSpace (E α)] {T : Finset A → Type*} (s : ∀ (J : Finset A) (α : J), T J → E α)
+    (I J : Finset A') (y : T (J.map f)) :
+    (Homeomorph.piCongrLeft (Y := fun α : ↥(J.map f \ I.map f) ↦ E α)
+        (sdiffMapEquiv f I J)).symm (kuranishiSdiff s (I.map f) (J.map f) y) =
+      kuranishiSdiff (T := fun J ↦ T (J.map f)) (E := fun α ↦ E (f α))
+        (relabelKuranishi f s) I J y := by
+  funext α
+  rw [Homeomorph.piCongrLeft_symm_apply, kuranishiSdiff_apply, relabelKuranishi_apply]
+  simp only [kuranishiSdiff_apply]
+  -- The two sides live in `E ↑(sdiffMapEquiv f I J α)` and `E (f α)`, which agree only by the
+  -- definition of `Finset.sdiffMapEquiv`, so `Finset.coe_sdiffMapEquiv_apply` cannot rewrite
+  -- the index here.
+  rfl
+
 /-- The core of Tau Ceti's relabelling of an implicit atlas is the relabelling of its core. -/
 theorem ImplicitAtlas.toCore_relabel {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T act X d)
     (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
@@ -281,29 +303,16 @@ noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = un
   footprintMap_mem_boundary_iff I J h x :=
     𝒜.footprintMap_mem_boundary_iff (map_subset_map.2 h) ⟨x.val, _⟩
   exists_openPartialHomeomorph I J h x hx := by
-    -- The indices `J \ I` correspond to the indices `f J \ f I` of the original atlas.
-    let σ : ↥(J \ I) ≃ ↥(J.map f \ I.map f) :=
-      ((J \ I).equivMap f).trans (Equiv.subtypeEquivRight fun _ ↦ by rw [map_sdiff])
-    let Ψ := Homeomorph.piCongrLeft (Y := fun α : ↥(J.map f \ I.map f) ↦ E α) σ
-    -- `Ψ.symm` reads a family at `σ α`, which is `f α` by definition, so it undoes the
-    -- relabelling of coordinates of
-    -- `ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi`.
-    have key : ∀ (y : T (J.map f)) (v : (α : ↥(J.map f \ I.map f)) → E α),
-        v = kuranishiSdiff 𝒜.kuranishi (I.map f) (J.map f) y →
-          (Ψ.symm v : (α : ↥(J \ I)) → E (f α)) = kuranishiSdiff (T := fun J ↦ T (J.map f))
-            (E := fun α ↦ E (f α))
-            (ImplicitAtlas.relabelKuranishi f 𝒜.kuranishi) I J y := by
-      rintro y v rfl
-      rw [← ImplicitAtlas.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabelKuranishi f ℝ _ I J y]
-      funext α
-      simp only [Ψ, Homeomorph.piCongrLeft_symm_apply, LinearEquiv.piFinsetCongr_apply]
-      exact LinearEquiv.piFinsetMap_apply_mk ℝ E f (J \ I) _ α.property _
+    let Ψ := Homeomorph.piCongrLeft (Y := fun α : ↥(J.map f \ I.map f) ↦ E α)
+      (sdiffMapEquiv f I J)
     rcases 𝒜.exists_openPartialHomeomorph (map_subset_map.2 h) ⟨x.val, _⟩ hx with
       ⟨n, hn, e, hxe, hbd, he⟩ | ⟨n, hn, e, hxe, hbd, he⟩
     · exact Or.inl ⟨n, by rw [hn, sum_map], e.transHomeomorph ((Homeomorph.refl _).prodCongr
-        Ψ.symm), hxe, hbd, fun y hy ↦ key y _ (he y hy)⟩
+        Ψ.symm), hxe, hbd, fun y hy ↦ (congrArg Ψ.symm (he y hy)).trans
+          (ImplicitAtlas.piCongrLeft_symm_kuranishiSdiff_relabelKuranishi f _ I J y)⟩
     · exact Or.inr ⟨n, by rw [hn, sum_map], e.transHomeomorph ((Homeomorph.refl _).prodCongr
-        Ψ.symm), hxe, hbd, fun y hy ↦ key y _ (he y hy)⟩
+        Ψ.symm), hxe, hbd, fun y hy ↦ (congrArg Ψ.symm (he y hy)).trans
+          (ImplicitAtlas.piCongrLeft_symm_kuranishiSdiff_relabelKuranishi f _ I J y)⟩
 
 variable (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
 
