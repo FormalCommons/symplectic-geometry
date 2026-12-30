@@ -331,13 +331,13 @@ along every further subsequence (`BubbleLevelTree.IsRescalingTree.comp_strictMon
   (`BubbleLevelTree.IsFullSubtreeEmbedding`);
 * for each `k` of `K₁`, the non-leaf levels of a tree `P₁ k`, pinned at a point `w₁ k`, of
   rescaled differences of the readings `T.levelCoord (j₁ k) ν (y l (χ ν))` at a level `j₁ k` of
-  `T` of the points of the components `l = l₁ k b`, go in by `ι₁ k`, with the constant sphere at
-  the value of `T.sphere (j₁ k)` at `w₁ k`;
+  `T` of the points of the components `l = l₁ k b`, go in by `ι₁ k`, injectively and keeping
+  parents, with the constant sphere at the value of `T.sphere (j₁ k)` at `w₁ k`;
 * for each `k` of `K₂`, the non-leaf levels of a tree `P₂ k`, pinned at `T.w (n₂ k)`, of rescaled
   differences of the centre `T.s' (n₂ k) ν` of a level `n₂ k` of `T` and of the points
   `y l (χ ν)` of the components `l = l₂ k b`, read at the parent of `n₂ k` or, if `n₂ k` is the
-  root of `T`, on the cylinder itself, go in by `ι₂ k`, with the constant sphere at the value of
-  `T.sphere (n₂ k)` at `∞`;
+  root of `T`, on the cylinder itself, go in by `ι₂ k` in the same way, with the constant sphere
+  at the value of `T.sphere (n₂ k)` at `∞`;
 * every level is in the image of `ιT`, of some `ιS l`, of some `ι₁ k` or of some `ι₂ k`. -/
 theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
@@ -409,13 +409,14 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           (∀ k, (P₁ k).IsRescalingTree (fun b ν ↦ T.levelCoord (j₁ k) ν (y (l₁ k b) (χ ν)))
               (w₁ k) φ (e₁ k) (c₁ k) (ε₁ k) ∧
-            ∀ x, U (ι₁ k x) = fun _ ↦ T.sphere (j₁ k) (equivRealProdCLM.symm (w₁ k) : ℂ)) ∧
+            ∃ B, R.IsConstLevelsMap U (P₁ k) (e₁ k) B
+              (T.sphere (j₁ k) (equivRealProdCLM.symm (w₁ k) : ℂ)) (ι₁ k)) ∧
           (∀ k, w₂ k = T.w (n₂ k)) ∧
           (∀ k, (P₂ k).IsRescalingTree (fun x ν ↦ x.elim (T.s' (n₂ k) ν) fun b ↦
                 (T.parent (n₂ k)).elim (y (l₂ k b) (χ ν)) fun j ↦
                   T.levelCoord j ν (y (l₂ k b) (χ ν)))
               (T.w (n₂ k)) φ (e₂ k) (c₂ k) (ε₂ k) ∧
-            ∀ x, U (ι₂ k x) = fun _ ↦ T.sphere (n₂ k) ∞) ∧
+            ∃ B, R.IsConstLevelsMap U (P₂ k) (e₂ k) B (T.sphere (n₂ k) ∞) (ι₂ k)) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨ (∃ k x, ι₁ k x = X) ∨
             ∃ k x, ι₂ k x = X := by
   classical
@@ -452,7 +453,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (fun _ ↦ T.isStable_sphere hT.isStable)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
   obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW, φ₂, hφ₂, D, ιT, ιS, ιN, Pc, eP, cP, εP, ιP, wn, Rn,
-      en, cn, εn, ιR, hD, hDr, hιT, hιS, hιN, hP, hwn, hRn, hcov, -⟩ :=
+      en, cn, εn, ιR, hD, hDr, hιT, hιS, hιN, hP, hwn, hRn, hcov, hPc, -, hRc, -⟩ :=
     BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hT.isAttached) hstabT
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
@@ -518,14 +519,14 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     _, j₁, _, _, fun k b ↦ b.val.val.val.val, Pc, eP, fun k i ν ↦ cP k i (invFun φ₁ ν),
     fun k i ν ↦ εP k i (invFun φ₁ ν), ιP, _, fun a ↦ n₂ a.val, wn, _,
     fun k a ↦ ιn a.val.val, Rn, en, fun k i ν ↦ cn k i (invFun φ₁ ν),
-    fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, fun j₀ ↦ ?_, hιS', fun k ↦ ⟨?_, fun x ↦ ?_⟩,
-    fun k ↦ ?_, fun k ↦ ⟨?_, fun x ↦ ?_⟩, fun X ↦ ?_⟩
+    fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, fun j₀ ↦ ?_, hιS', fun k ↦ ⟨?_, ?_⟩,
+    fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩, fun X ↦ ?_⟩
   · rw [hsum.sum_energy, ← T.eq_sum_energy]
   · exact (hιT _).trans (BubbleLevelTree.addRootSphere_addRootEmb _ _ _ _)
   · refine BubbleLevelTree.IsRescalingTree.of_comp hφ₁.injective ?_
     convert (hP k).1 using 2 with b ν
     rw [hj₁' k b]
-  · rw [(hP k).2 x, ← hj₁ k, BubbleLevelTree.addRootSphere_addRootEmb]
+  · exact ⟨_, by simpa only [← hj₁ k, BubbleLevelTree.addRootSphere_addRootEmb] using hPc k⟩
   · rw [hwn, hn₂, BubbleLevelTree.addRoot_w_addRootEmb]
   · refine BubbleLevelTree.IsRescalingTree.of_comp hφ₁.injective ?_
     have h := (hRn k).1
@@ -539,7 +540,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       simp only [Option.elim_some]
       funext ν
       rw [hzn, h]
-  · rw [(hRn k).2 x, hn₂, BubbleLevelTree.addRootSphere_addRootEmb]
+  · exact ⟨_, by
+      simpa only [hn₂, BubbleLevelTree.addRootSphere_addRootEmb] using hRc k _ (hpar' k.val)⟩
   · rcases hcov X with ⟨a, rfl⟩ | ⟨b, j₀, rfl⟩ | ⟨a, j₀, rfl⟩ | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
     · obtain h | ⟨j₀, hj₀⟩ := BubbleLevelTree.eq_root_or_exists_addRootEmb_eq _ z a.val
       · exact (hrD (h ▸ a.property)).elim
