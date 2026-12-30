@@ -328,10 +328,6 @@ def smulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
     ThickenedTrajectory σ p q β h 𝔰 A ⥤ ThickenedTrajectory σ p q β h 𝔰 A :=
   keepPreTrajectoryFunctor (keepsPreTrajectory_smul γ)
 
-theorem smulFunctor_obj (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q β h 𝔰 A) : (smulFunctor γ).obj x = γ • x :=
-  (rfl)
-
 /-- **The action on arrows**: an arrow `f : x ⟶ y` of thickened trajectories gives an arrow
 `γ • x ⟶ γ • y` with the same isomorphism of pre-trajectories (`smulFunctor`). -/
 def smulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ y) : γ • x ⟶ γ • y :=
@@ -369,17 +365,15 @@ def fullyFaithfulSmulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
 /-- **The action keeps the finiteness of the automorphism group**: `γ • x` has a finite
 automorphism group exactly when `x` has, since `smulFunctor γ` is full and faithful. -/
 theorem finite_aut_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
-    (x : ThickenedTrajectory σ p q β h 𝔰 A) : Finite (Aut (γ • x)) ↔ Finite (Aut x) := by
-  rw [← smulFunctor_obj γ x]
-  exact (fullyFaithfulSmulFunctor γ).finite_aut_iff x
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : Finite (Aut (γ • x)) ↔ Finite (Aut x) :=
+  (fullyFaithfulSmulFunctor γ).finite_aut_iff x
 
 /-- **The action keeps the triviality of the automorphism group**: `γ • x` has a trivial
 automorphism group exactly when `x` has, since `smulFunctor γ` is full and faithful. -/
 theorem subsingleton_aut_smul_iff (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
     (x : ThickenedTrajectory σ p q β h 𝔰 A) :
-    Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) := by
-  rw [← smulFunctor_obj γ x]
-  exact (fullyFaithfulSmulFunctor γ).subsingleton_aut_iff x
+    Subsingleton (Aut (γ • x)) ↔ Subsingleton (Aut x) :=
+  (fullyFaithfulSmulFunctor γ).subsingleton_aut_iff x
 
 /-- **The action keeps stability**: `γ • x` is stable exactly when `x` is, since `smulFunctor γ`
 identifies their groups of automorphisms (`finite_aut_smul_iff`). -/
