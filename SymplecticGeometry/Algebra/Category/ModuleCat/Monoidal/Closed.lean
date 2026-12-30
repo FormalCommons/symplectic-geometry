@@ -10,8 +10,9 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Filtered
 public import Mathlib.Algebra.Module.FinitePresentation
 public import Mathlib.RingTheory.PicardGroup
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
-import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
+import SymplecticGeometry.CategoryTheory.Monoidal.InvertibleObject
 import TauCeti.Algebra.Category.ModuleCat.FinitePresentation.Presentable
+import TauCeti.Algebra.Category.ModuleCat.Invertible
 import TauCeti.CategoryTheory.Presentable.Preadditive
 
 /-!
@@ -31,9 +32,9 @@ reflects filtered colimits.
 
 For an invertible module `L` (`Module.Invertible R L`), currying turns an isomorphism
 `L ⊗ M ≅ N` into one `M ≅ Hom_R(L, N)`: a bijective morphism `f : L ⊗ M ⟶ N` has an invertible
-curried morphism `MonoidalClosed.curry f : M ⟶ (ihom L).obj N`. On elements, `curry f` is the
-inverse of `Module.Invertible.linearMapEquivOfEquivTensor` for the linear equivalence that `f`
-gives.
+curried morphism `MonoidalClosed.curry f : M ⟶ (ihom L).obj N`. This is the case of modules of
+`CategoryTheory.isIso_curry_of_isInvertible`, through Tau Ceti's `ModuleCat.isInvertible_iff`,
+by which the invertible objects of `ModuleCat R` are the invertible modules.
 
 How `ihom L` acts on elements is in `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom`,
 which needs none of this.
@@ -79,18 +80,9 @@ instance preservesFilteredColimits_ihom (L : ModuleCat.{u} R) [Module.FinitePres
 isomorphism `curry f : M ⟶ (ihom L).obj N`, which sends `m` to the linear map `l ↦ f (l ⊗ m)`. -/
 theorem isIso_curry_of_bijective {L M N : ModuleCat.{u} R} [Module.Invertible R L]
     (f : L ⊗ M ⟶ N) (hf : Function.Bijective f.hom) : IsIso (MonoidalClosed.curry f) := by
-  let g := LinearEquiv.ofBijective _ hf
-  have hv (m : M) (l : L) : ((MonoidalClosed.curry f).hom m).hom l =
-      (Module.Invertible.linearMapEquivOfEquivTensor g.symm).symm m l := by
-    rw [monoidalClosed_curry, Module.Invertible.linearMapEquivOfEquivTensor_symm_apply,
-      LinearEquiv.symm_symm, LinearEquiv.ofBijective_apply]
-  have he : ⇑(MonoidalClosed.curry f).hom = (homLinearEquiv (S := R)).symm ∘
-      (Module.Invertible.linearMapEquivOfEquivTensor g.symm).symm := by
-    funext m
-    -- The value of `ModuleCat.homLinearEquiv.symm` at a linear map is that map.
-    exact hom_ext (LinearMap.ext (hv m))
-  rw [ConcreteCategory.isIso_iff_bijective, he]
-  exact (homLinearEquiv (S := R)).symm.bijective.comp (LinearEquiv.bijective _)
+  have : IsInvertible L := (isInvertible_iff L).mpr inferInstance
+  have : IsIso f := (ConcreteCategory.isIso_iff_bijective f).mpr hf
+  infer_instance
 
 end ModuleCat
 
