@@ -1805,7 +1805,7 @@ once, the orientations `unstableSetInterStableSetLevelOrientation` of the
 nearby unbroken trajectories compare with the two pieces by the sign
 $(-1)^{m_1+1}$ of
 `SymplecticGeometry.IsMorseSmaleGradient.basis_orientation_eq_shortExactLeft_ker_of_broken`
-(`Orientation/BrokenLimit.lean`). It replaces the convergence of
+(`Orientation/Broken/Limit.lean`). It replaces the convergence of
 comparison maps that #29783 asked for, which fails for a general metric
 (#29998 explains why: read through a fixed isomorphism, the maps
 `negGradientTrajectoryComparison p q yₙ` grow without bound, and after
@@ -1960,7 +1960,7 @@ the coorientation read there through the projection onto the unstable
 factor is `or`, by `stableCoorientation_eq` and `stableCoorientation_self`
 with the same homotopy along the stable axis; on the local unstable disc
 the box chart reads `unstableSetOrientation` as `or`
-(`orientationMap_unstableSetOrientation`).
+(`orientation_map_unstableSetOrientation`).
 
 **Step 4: the sign, `Orientation/Broken.lean`** (about 400 lines), in the
 namespace `SymplecticGeometry.IsMorseSmaleGradient`, for every `m₁ m₂ : ℕ`:
