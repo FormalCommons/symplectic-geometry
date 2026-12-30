@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.GluedNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Regluing with an extra point near a flag point, on the thick domain
@@ -552,9 +553,8 @@ theorem eventually_forall_eventually_continuousAt_and_mem_reglueThickDomain (hC 
   obtain ⟨f, s⟩ := e
   have hy0 : y (.inl (f, s)) ≠ 0 := by
     rw [hZ]
-    exact fun h0 ↦ one_ne_zero (congrFun (eq_zero_of_mulVec_eq_zero (hdet _) h0) 1)
-  have hd0 : (Matrix.of ![y (.inl (f, s)), y (.inl (f, s))]).det = 0 := by
-    simp [det_fin_two, mul_comm]
+    exact mulVec_vecCons_one_ne_zero (hdet _) _
+  have hd0 : (Matrix.of ![y (.inl (f, s)), y (.inl (f, s))]).det = 0 := det_of_self
   -- Along `p ↦ (p, Z e *ᵥ ![σ e, 1])`, the base point goes to `(((0, 0), x₀), y (inl e))`.
   have hT : Tendsto
       (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
@@ -568,7 +568,7 @@ theorem eventually_forall_eventually_continuousAt_and_mem_reglueThickDomain (hC 
         (((continuous_apply _).comp continuous_fst.fst).matrixVecCons continuous_const))
     convert hc.tendsto _ using 2
     rw [hZ]
-    rfl
+    simp only [Prod.fst_zero, Pi.zero_apply]
   filter_upwards [hT.eventually ((C.eventually_continuousAt_reglueMove_extraPoint_of_flagPoint y hy
       hZ hC hv hdet hy0 hd0).and (C.eventually_mem_reglueThickDomain_of_flagPoint y hy hZ hv hy0
       hd0)).eventually_nhds] with p hp _ hτ

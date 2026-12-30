@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.ZeroDim
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 
@@ -53,6 +54,17 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   isomorphism `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` followed by the
   inverse of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`, as
   `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso` is for `X_J^reg`.
+* `regStratumSliceNormalOrientationIso_self`: at `subset_refl I`, where `Y_I^s ↓∩ C_II` is all
+  of `Y_I^s`, its footprint map is the inclusion `i`
+  (`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint_self`) and `E_∅` is the zero
+  space, this isomorphism is made of canonical identifications only: the removal of the unit
+  `k ⊗ o(E_∅) ≅ k` (`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit`), the pullback along
+  `i` of `TopCat.Sheaf.pullbackIdIso`, and `TopCat.Sheaf.pullbackCompIsoOfEq`, with no sign. These
+  are the identifications of
+  `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso_self` for `X_I^reg`, and
+  both follow from
+  `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal`,
+  here after the orientation sheaf of `Y_I^s` is identified with that of its charts.
 
 ## References
 
@@ -281,6 +293,74 @@ theorem regStratumSliceNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J) (
           (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k).symm) := by
   simp only [regStratumSliceNormalOrientationIso_def, Iso.trans_hom, Iso.symm_hom,
     Functor.mapIso_hom, eqToIso.hom, eqToIso.inv]
+
+/-- **The slice comparison on the slice of a closed stratum over itself.** At `subset_refl I`,
+the part `Y_I^s ↓∩ C_II` of the slice is all of `Y_I^s` (`regLocusSlice_self`), its footprint map
+`ψ` is the inclusion `i : Y_I^s ↓∩ C_II → Y_I^s` (`regLocusSliceInterFootprint_self`), and the
+normal factor `E_∅ = ∏_(α ∈ I∖I) E_α` is the zero space. The isomorphism
+`regStratumSliceNormalOrientationIso` at `subset_refl I` is then
+
+* the identification `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit` of
+  `Hom(k ⊗ o(E_∅), i^* o_(Y_I^s))` with `i^* o_(Y_I^s)`, given by
+  `TauCeti.baseChangeOrientationModuleIsoUnit : k ⊗ o(E_∅) ≅ k`,
+* followed by the pullback along `i` of the inverse of `TopCat.Sheaf.pullbackIdIso` at
+  `o_(Y_I^s)`,
+* followed by `TopCat.Sheaf.pullbackCompIsoOfEq` at `o_(Y_I^s)`, for `i ≫ 𝟙 = ψ`.
+
+These are the identifications of
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso_self` for `X_I^reg`. -/
+theorem regStratumSliceNormalOrientationIso_self (I : Finset A) (s : S) :
+    σ.regStratumSliceNormalOrientationIso k (subset_refl I) s =
+      Sheaf.sheafComposeIhomIsoOfIsoUnit
+          (baseChangeOrientationModuleIsoUnit ((α : (I \ I : Finset A)) → E α) k) _ ≪≫
+        (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+          (σ.regStratumIic I s ↓∩ 𝒜.regLocusSlice (subset_refl I))))).mapIso
+          ((Sheaf.pullbackIdIso (ModuleCat.{u} k) (TopCat.of (σ.regStratumIic I s))).symm.app
+            ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k)) ≪≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+          (f := ofHom (ContinuousMap.subtypeVal
+            (σ.regStratumIic I s ↓∩ 𝒜.regLocusSlice (subset_refl I))))
+          (g := 𝟙 (TopCat.of (σ.regStratumIic I s)))
+          (h := ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)
+            (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)))
+          (by rw [regLocusSliceInterFootprint_self, Category.comp_id])).app
+          ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) := by
+  let := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
+  let := (σ.isNormalCoordinate_regStratumSlice (subset_refl I) s).chartedSpace
+  -- the normal factor `E_∅` is a product over the empty set `I ∖ I`
+  have : Subsingleton ((α : (I \ I : Finset A)) → E α) :=
+    ⟨fun _ _ ↦ funext fun α ↦ absurd α.property (by simp)⟩
+  rw [regStratumSliceNormalOrientationIso_def]
+  -- the orientation sheaf of `Y_I^s` and that of its charts are the same sheaf, read on both
+  -- sides, so they can be identified before the computation
+  generalize (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k = e
+  generalize (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k = F at e ⊢
+  subst e
+  simp only [eqToIso_refl, Iso.refl_symm, Functor.mapIso_refl, Iso.refl_trans, Iso.trans_refl]
+  exact IsNormalCoordinate.sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal
+    (σ.isNormalCoordinate_regStratumSlice (subset_refl I) s) k _ _
+    (𝒜.regLocusSliceInterFootprint_self I _)
+
+/-- The forward map of `regStratumSliceNormalOrientationIso` at `subset_refl I`, read from
+`regStratumSliceNormalOrientationIso_self`. -/
+theorem regStratumSliceNormalOrientationIso_self_hom (I : Finset A) (s : S) :
+    (σ.regStratumSliceNormalOrientationIso k (subset_refl I) s).hom =
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit
+          (baseChangeOrientationModuleIsoUnit ((α : (I \ I : Finset A)) → E α) k) _).hom ≫
+        (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+          (σ.regStratumIic I s ↓∩ 𝒜.regLocusSlice (subset_refl I))))).map
+          ((Sheaf.pullbackIdIso (ModuleCat.{u} k) (TopCat.of (σ.regStratumIic I s))).inv.app
+            ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k)) ≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+          (f := ofHom (ContinuousMap.subtypeVal
+            (σ.regStratumIic I s ↓∩ 𝒜.regLocusSlice (subset_refl I))))
+          (g := 𝟙 (TopCat.of (σ.regStratumIic I s)))
+          (h := ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)
+            (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)))
+          (by rw [regLocusSliceInterFootprint_self, Category.comp_id])).hom.app
+          ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k) := by
+  rw [regStratumSliceNormalOrientationIso_self]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom]
 
 end OrientationIso
 
