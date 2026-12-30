@@ -195,7 +195,7 @@ theorem pullbackCompIsoOfComm_hom_app_hexagon {S D C B Y P N : TopCat.{w}} (f : 
 /-- **Moving a morphism of pullbacks around a diagram of identifications.** Let
 `φC : S ⟶ D`, `ι : D ⟶ C`, `iC : C ⟶ Y`, `iD : D ⟶ B`, `iB : B ⟶ Y`, `β : S ⟶ N`, `j : N ⟶ C`,
 `i' : S ⟶ P`, `iT : P ⟶ Y` and `φ : P ⟶ B` be continuous maps with `ι ≫ iC = iD ≫ iB`,
-`φC ≫ ι = β ≫ j`, `φC ≫ iD = i' ≫ φ`, `φ ≫ iB = iT` and `(β ≫ j) ≫ iC = i' ≫ iT`. Let
+`φC ≫ ι = β ≫ j`, `φC ≫ iD = i' ≫ φ` and `φ ≫ iB = iT`, so that `(β ≫ j) ≫ iC = i' ≫ iT`. Let
 `e : O ⟶ O'` be a morphism of sheaves on `Y`, and `ψ : iB^* O ⟶ P'`, `χ : φ^* P' ⟶ Q` and
 `ω : iT^* O' ⟶ Q` morphisms with `φ^* ψ ≫ χ = (φ^* iB^* O ≅ iT^* O) ≫ iT^* e ≫ ω`. Then two
 morphisms `(β ≫ j)^* iC^* O ⟶ i'^* Q` agree: the one through `φC^* iD^* iB^* O`, `φC^* iD^* ψ`,
@@ -204,7 +204,7 @@ morphisms `(β ≫ j)^* iC^* O ⟶ i'^* Q` agree: the one through `φC^* iD^* iB
 theorem pullback_map_comp_pullbackCompIsoOfEq_of_comm {S D C Y B N P : TopCat.{w}}
     {φC : S ⟶ D} {ι : D ⟶ C} {iC : C ⟶ Y} {iD : D ⟶ B} {iB : B ⟶ Y} {β : S ⟶ N} {j : N ⟶ C}
     {i' : S ⟶ P} {iT : P ⟶ Y} {φ : P ⟶ B} (w₁ : ι ≫ iC = iD ≫ iB) (w₂ : φC ≫ ι = β ≫ j)
-    (w₃ : φC ≫ iD = i' ≫ φ) (w₄ : φ ≫ iB = iT) (w₅ : (β ≫ j) ≫ iC = i' ≫ iT)
+    (w₃ : φC ≫ iD = i' ≫ φ) (w₄ : φ ≫ iB = iT)
     {O O' : Y.Sheaf A} {P' : B.Sheaf A} {Q : P.Sheaf A} (e : O ⟶ O')
     (ψ : (pullback A iB).obj O ⟶ P') (χ : (pullback A φ).obj P' ⟶ Q)
     (ω : (pullback A iT).obj O' ⟶ Q)
@@ -218,7 +218,9 @@ theorem pullback_map_comp_pullbackCompIsoOfEq_of_comm {S D C Y B N P : TopCat.{w
       (pullbackCompIsoOfEq A (f := i') (g := φ) rfl).inv.app P' ≫
       (pullback A i').map χ =
     (pullback A (β ≫ j)).map ((pullback A iC).map e) ≫
-      ((pullbackCompIsoOfEq A w₅).hom.app O' ≫
+      ((pullbackCompIsoOfEq A (f := β ≫ j) (g := iC) (h := i' ≫ iT)
+          (by rw [← w₂, Category.assoc, w₁, ← Category.assoc, w₃, Category.assoc, w₄])).hom.app
+          O' ≫
         (pullbackCompIsoOfEq A (f := i') (g := iT) rfl).inv.app O') ≫
       (pullback A i').map ω := by
   rw [pullbackCompIsoOfEq_hom_naturality_assoc, pullbackCompIsoOfEq_inv_naturality_assoc,

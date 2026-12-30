@@ -76,8 +76,9 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 /-- **The boundary side of the sign of the slice comparison on the boundary slice.** Let
 `I ⊆ J` with `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat ≠ 0`, and let `C'`, `∂C'`,
 `j`, `S`, `β`, `D`, `ι`, `φ_C` and `ψ'` be as in the module docstring; write `i_C : C' → Y_J^t`,
-`i_D : D → ∂Y_J^t` and `i_J : ∂Y_J^t → Y_J^t` for the inclusions, `φ_I` for `boundaryHomeomorph`
-of `Y_I^t`, `h'` for the half-space normal coordinate of `C'`, and `Λ = k ⊗ o(E_(J∖I))`. Then two
+`i_D : D → ∂Y_J^t` and `i_J : ∂Y_J^t → Y_J^t` for the inclusions, `ψ_D` for the footprint map
+`regLocusSliceInterFootprint` of `D`, `φ_I` for `boundaryHomeomorph` of `Y_I^t`, `h'` for the
+half-space normal coordinate of `C'`, and `Λ = k ⊗ o(E_(J∖I))`. Then two
 morphisms of sheaves of `k`-modules on `S`, from `φ_C^* ι^* Hom(Λ, i_C^* o_(Y_J^t))` to
 `ψ'^* o_(∂Y_I^t)`, agree, `o_(∂Y_I^t)` being the orientation sheaf of the manifold boundary of
 `Y_I^t` for the half-space model of `f_I`, charted on `ker f_I`:
@@ -255,7 +256,7 @@ theorem pullback_map_regStratumIioSliceNormalOrientationIso_hom_comp_eq
       (σ.isManifoldBoundaryPair_regStratumIic J t)
       (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
   rw [Functor.map_comp, Category.assoc] at hJ
-  exact Sheaf.pullback_map_comp_pullbackCompIsoOfEq_of_comm _ _ _ _ _ _ _ _ _ hJ
+  exact Sheaf.pullback_map_comp_pullbackCompIsoOfEq_of_comm _ _ _ _ _ _ _ _ hJ
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
