@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Topology.Homotopy.Affine
 public import Mathlib.Algebra.Homology.ConcreteCategory
 public import SymplecticGeometry.Analysis.Complex.RadialProjection
+import SymplecticGeometry.Algebra.Homology.ModuleCat.CyclesMk
 
 /-!
 # The model relative cycle of $(\mathbb C, \mathbb C \setminus 0)$ over the unit circle
@@ -326,13 +327,14 @@ theorem singularHomologyδ_modelThomCycle (w : circle.orientation ⊤) :
         (ModuleCat.of R R) 2 1 rfl
       (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
         (ModuleCat.of R R)).homologyπ 2
-        (cyclesMk ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
-          (ModuleCat.of R R)) (i := 2) (modelThomCycle R w) 1 (ChainComplex.next_nat_succ 1)
+        (moduleCatCyclesMk
+          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+            (ModuleCat.of R R)) (n := 2) (modelThomCycle R w) 1 (ChainComplex.next_nat_succ 1)
           (d_modelThomCycle w))) =
       ((singularChains R).obj
         (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd).homologyπ 1
-        (cyclesMk ((singularChains R).obj
-          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd) (i := 1)
+        (moduleCatCyclesMk ((singularChains R).obj
+          (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd) (n := 1)
           (((singularChains R).map unitCircleToCompl.{u}).f 1
             (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) 0 (ChainComplex.next_nat_succ 0)
           (d_map_unitCircleToCompl_orbitCycle w)) := by
@@ -377,6 +379,8 @@ theorem singularHomologyδ_modelThomCycle (w : circle.orientation ⊤) :
       (P := TopCat.of PUnit.{u + 1}) (TopPair.Hom.fst unitCircleToPoint.{u}) ⟨1⟩ w]
     rw [← ModuleCat.comp_apply, ← comp_f, ← Functor.map_comp, unitCircleToCompl_comp_map, neg_sub]
     exact (sub_add_cancel _ _).symm
+  -- `δ_apply` states its classes with Mathlib's `cyclesMk`.
+  rw [← cyclesMk_eq_moduleCatCyclesMk, ← cyclesMk_eq_moduleCatCyclesMk]
   exact ((TopPair.toSSetPair.obj P).shortExact_chainComplexShortComplex (ModuleCat.of R R)).δ_apply
     2 1 rfl _ _ z hz _ hd 0 (ChainComplex.next_nat_succ 0)
 
@@ -403,7 +407,7 @@ theorem unitCircleToCompl_comp_complRadialProjection :
     unitCircleToCompl.{u} ≫ complRadialProjection.{u} = 𝟙 _ := by
   ext z
   rw [TopCat.comp_app, unitCircleToCompl_apply, complRadialProjection_apply, TopCat.id_app]
-  simp
+  exact congrArg (fun z : Circle ↦ (z : ℂ)) (Circle.radialProjection_coe z.down)
 
 /-- **The connecting map on the class of the model cycle, followed by radial projection.** The
 connecting map of the pair `(ULift ℂ, ULift ℂ ∖ {0})`, followed by radial projection onto the unit
@@ -418,24 +422,19 @@ theorem complRadialProjection_singularHomologyδ_modelThomCycle
         (ModuleCat.of R R) 2 1 rfl
         (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
           (ModuleCat.of R R)).homologyπ 2
-          (cyclesMk ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
-            (ModuleCat.of R R)) (i := 2) (modelThomCycle R w) 1 (ChainComplex.next_nat_succ 1)
+          (moduleCatCyclesMk
+            ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
+              (ModuleCat.of R R)) (n := 2) (modelThomCycle R w) 1 (ChainComplex.next_nat_succ 1)
             (d_modelThomCycle w)))) =
       ((singularChains R).obj (TopCat.of (ULift.{u} Circle))).homologyπ 1
-        (cyclesMk ((singularChains R).obj (TopCat.of (ULift.{u} Circle))) (i := 1)
+        (moduleCatCyclesMk ((singularChains R).obj (TopCat.of (ULift.{u} Circle))) (n := 1)
           (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w) 0 (ChainComplex.next_nat_succ 0)
           (singularChains_d_orbitCycle _ w)) := by
   rw [singularHomologyδ_modelThomCycle, singularHomologyFunctor_obj_map_eq_homologyMap]
-  refine ((ConcreteCategory.comp_apply _ _ _).symm.trans (ConcreteCategory.congr_hom
-    (homologyπ_naturality ((singularChains R).map complRadialProjection.{u}) 1) _)).trans
-    ((ConcreteCategory.comp_apply _ _ _).trans (congrArg _ ?_))
-  refine (ModuleCat.mono_iff_injective (iCycles _ 1)).1 inferInstance ?_
-  rw [← ConcreteCategory.comp_apply, cyclesMap_i, ConcreteCategory.comp_apply]
-  refine (congrArg _ (i_cyclesMk (C := ModuleCat R) _ _ _ _ _)).trans
-    (Eq.trans ?_ (i_cyclesMk (C := ModuleCat R) _ _ _ _ _).symm)
-  rw [← ConcreteCategory.comp_apply, ← comp_f, ← Functor.map_comp,
-    unitCircleToCompl_comp_complRadialProjection, CategoryTheory.Functor.map_id, id_f]
-  exact ConcreteCategory.id_apply _
+  refine (homologyMap_homologyπ_moduleCatCyclesMk _ _ _ _ _).trans ?_
+  simp only [← ModuleCat.comp_apply, ← comp_f, ← Functor.map_comp,
+    unitCircleToCompl_comp_complRadialProjection, CategoryTheory.Functor.map_id, id_f,
+    ModuleCat.id_apply]
 
 end SymplecticGeometry.circleChains
 
