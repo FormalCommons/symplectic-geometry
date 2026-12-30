@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Transport
-public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.MappingCone
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
+import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.MappingCone
 
 /-!
 # The virtual cochain complexes of a transported atlas
