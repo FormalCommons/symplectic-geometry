@@ -72,8 +72,9 @@ be stable.
   centres and scales on the components.
 * The trees that `exists_bubbleLevelTree` hangs at distinct bubbling points occupy disjoint sets
   of levels, none of them the root, so the levels of all of them map injectively into those of
-  the tree: `SymplecticGeometry.Floer.BubbleLevelTree.injective_sigma` and
-  `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sigma`
+  the tree: `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
+  from `SymplecticGeometry.Floer.BubbleLevelTree.injective_sumElim_sigma`, and
+  `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sumElim_sigma`
   (`BubbleTreeCurve.lean`), since the points at which they are grafted are distinct
   (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.injective_sumElim_bubblingZ`,
   `Limit.lean`); `IsBubbleLevelTreeOf.sum_eq` uses these distinct points to tell the roots of the
@@ -146,6 +147,36 @@ theorem IsTreeAt.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g} {T : B
       (S.compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ)) f :=
   ⟨(S.isAttachedTree_compStrictMono_iff hχ _).2 h.toIsAttachedTree,
     h.isFullSubtreeEmbedding, h.parent_root, h.w_root⟩
+
+/-- **Trees hanging at the bubbling points of `L` map jointly injectively.** Let `L` not bubble at
+`∞`, and let `fA z` and `fB z` be injective maps from the levels of trees `SA z` and `SB z`,
+indexed by the bubbling points of `L.affine` and of `L.atInfty`, to those of a tree `T`, each
+sending the parent of a level to the parent of its image, and the root of each tree to a child of
+the root of `T`: found at `z` for `SA z`, and at the point `1 / z` of the affine chart for `SB z`.
+Then the map from the levels of all these trees to those of `T` is injective. -/
+theorem injective_sumElim_sigma {w₀ : ℝ × ℝ} (L : SphereBubbleTreeLimit e δ η x v g)
+    (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) {T : BubbleLevelTree w₀}
+    {SA : (z : L.affine.bubblingZ) → BubbleLevelTree z.val}
+    {SB : (z : L.atInfty.bubblingZ) → BubbleLevelTree z.val}
+    {fA : ∀ z, (SA z).ι → T.ι} {fB : ∀ z, (SB z).ι → T.ι}
+    (hfA : ∀ z, Function.Injective (fA z)) (hfB : ∀ z, Function.Injective (fB z))
+    (hpA : ∀ z j i, (SA z).parent j = some i → T.parent (fA z j) = some (fA z i))
+    (hpB : ∀ z j i, (SB z).parent j = some i → T.parent (fB z j) = some (fB z i))
+    (hrA : ∀ z, T.parent (fA z (SA z).root) = some T.root)
+    (hrB : ∀ z, T.parent (fB z (SB z).root) = some T.root)
+    (hwA : ∀ z, T.w (fA z (SA z).root) = z.val)
+    (hwB : ∀ z, T.w (fB z (SB z).root) = equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) :
+    Function.Injective (Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2)
+      fun x : Σ z, (SB z).ι ↦ fB x.1 x.2) := by
+  refine T.injective_sumElim_sigma hfA hfB hpA hpB hrA hrB fun k k' h ↦
+    L.injective_sumElim_bubblingZ hL ?_
+  have hw : T.w ∘ Sum.elim (fun z ↦ fA z (SA z).root) (fun z ↦ fB z (SB z).root) =
+      Sum.elim (fun z : L.affine.bubblingZ ↦ z.val)
+        fun z : L.atInfty.bubblingZ ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹ := by
+    ext1 (z | z)
+    exacts [hwA z, hwB z]
+  rw [← congrFun hw k, ← congrFun hw k']
+  exact congrArg T.w h
 
 /-- A rooted tree of bubble levels `T`, pinned at `0`, with spheres `u a` of its levels, is a tree
 of spheres of the `SphereBubbleTreeLimit` `L` with its trees at the bubbling points when:

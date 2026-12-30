@@ -328,7 +328,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
       (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d) (S := S) (V := V)
       (fun a ↦ ⟨(hSV a).1, (hSV a).2, (hSV a).2.hasSphereSum_sigma_subtype⟩)
-      fun a ha ↦ have ha' := (hF₀ a).resolve_left fun ⟨R, U, h, h6, _⟩ ↦ ha ⟨R, U, h, h6⟩
+      fun a ha ↦ have ha' := (hF₀ a).resolve_left (fun ⟨R, U, h⟩ ↦
+          ha ⟨R, U, h.toIsStablePseudoholomorphic, h.hasSameSpheres⟩)
         ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ ha'.1 d hd c, ha'.2⟩
     refine ⟨R, U, hU, ?_, hUW.trans (HasSameSpheres.rfl.sumElim hAW.symm)⟩
     rw [hUsum, ← Finset.sum_coe_sort A D]
@@ -347,8 +348,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (fun a ↦ (hs a).comp hχ') (fun a ↦ (ht a).comp hχ') he.continuous he_inj
         ((hw j).comp_tendsto hχ') rfl hz (Q := Q) hQ
         (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)
-        (fun a ↦ (hS a).imp (fun ⟨R, U, h, h6, _⟩ ↦
-          ⟨R, U, h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h6⟩)
+        (fun a ↦ (hS a).imp (fun ⟨R, U, h⟩ ↦ ⟨R, U, h.toIsStableAttached,
+          fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h.hasSameSpheres⟩)
           fun h ⟨⟨d, hd⟩, c⟩ ↦ h.1 d hd c) with
       ⟨-, -, -, -, -, R, U, -, hU, hUQ, hUW, -⟩ | h0
     · refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW.trans hAW.symm⟩
