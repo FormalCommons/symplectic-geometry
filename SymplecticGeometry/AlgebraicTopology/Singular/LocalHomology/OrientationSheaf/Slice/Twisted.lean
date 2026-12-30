@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalProduct
 public import SymplecticGeometry.Topology.Sheaves.Compose
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
+import SymplecticGeometry.Topology.Sheaves.Restrict.Compose
 
 /-!
 # The twisted slice isomorphism over the source of a normal slice chart
