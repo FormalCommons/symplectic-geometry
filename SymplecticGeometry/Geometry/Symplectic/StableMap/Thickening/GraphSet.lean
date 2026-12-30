@@ -85,7 +85,7 @@ parameter is that of `x`, and its graph pairs `x.u w`, for each point `w` of the
 the image under the map of `t` of the point of `w` in the chart of `α`. -/
 theorem ThickenedMap.exists_graphDatum_transition {A : Finset (Datum I M g n)}
     (x : ThickenedMap Jfam β A) (α : A)
-    (hz : ∀ a : A, a.val ∉ (∅ : Finset (Datum I M g n)) → x.e a = 0)
+    (hz : ThickenedMap.VanishesOff (∅ : Finset (Datum I M g n)) x)
     (hfin : Finite (Aut (x.restrict (Finset.empty_subset A) hz))) {r : ℕ}
     {c' : CurveChart g n r} {b₀ : α.val.chart.B} {y₀ : Fin r → α.val.chart.Y}
     {h₀ : (b₀, y₀) ∈ α.val.chart.newMarkPositions r} {b'₀ : c'.B}
@@ -122,8 +122,7 @@ there. This is the step of `isOpen_preimage_graphSet` that carries `d₀` to the
 private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n r)}
     (h𝒰 : HasTransitions 𝒰) {ℓ : ℕ} {c : CurveChart g n ℓ} (hc : c ∈ 𝒰 ℓ) {α : Datum I M g n}
     (x₀ : ThickenedMap Jfam β {α}) (hx₀ : Finite (Aut x₀))
-    (hz₀ : ∀ a : ({α} : Finset (Datum I M g n)), a.val ∉ (∅ : Finset (Datum I M g n)) →
-      x₀.e a = 0)
+    (hz₀ : ThickenedMap.VanishesOff (∅ : Finset (Datum I M g n)) x₀)
     (hfin₀ : Finite (Aut (x₀.restrict (Finset.empty_subset _) hz₀)))
     (d₀ : GraphDatum ((x₀.restrict (Finset.empty_subset _) hz₀).toStableMap hfin₀) c) :
     ∃ O : Set (thickened Jfam g n β {α}), IsOpen O ∧ ObjectProperty.IsoClasses.mk x₀ hx₀ ∈ O ∧
@@ -132,8 +131,8 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
         H (ObjectProperty.IsoClasses.mk x₀ hx₀) = d₀.graph ∧
         ∀ (x : ThickenedMap Jfam β {α}) (hx : Finite (Aut x)),
           ObjectProperty.IsoClasses.mk x hx ∈ O →
-          ∀ (hz : ∀ a : ({α} : Finset (Datum I M g n)), a.val ∉ (∅ : Finset (Datum I M g n)) →
-            x.e a = 0) (hfin : Finite (Aut (x.restrict (Finset.empty_subset _) hz))),
+          ∀ (hz : ThickenedMap.VanishesOff (∅ : Finset (Datum I M g n)) x)
+            (hfin : Finite (Aut (x.restrict (Finset.empty_subset _) hz))),
           ∃ d : GraphDatum ((x.restrict (Finset.empty_subset _) hz).toStableMap hfin) c,
             d.graph = H (ObjectProperty.IsoClasses.mk x hx) := by
   classical
@@ -219,8 +218,7 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
   -- image in the chart of `α` under `Ψ'`.
   have hdatum (x : ThickenedMap Jfam β {α}) (hx : Finite (Aut x))
       (hxO : ObjectProperty.IsoClasses.mk x hx ∈ O)
-      (hz : ∀ a : ({α} : Finset (Datum I M g n)), a.val ∉ (∅ : Finset (Datum I M g n)) →
-        x.e a = 0)
+      (hz : ThickenedMap.VanishesOff (∅ : Finset (Datum I M g n)) x)
       (hfin : Finite (Aut (x.restrict (Finset.empty_subset _) hz))) :
       ∃ d : GraphDatum ((x.restrict (Finset.empty_subset _) hz).toStableMap hfin) c,
         d.graph.1 = x.p ∧ (d.graph.2 : Set (M × c.X)) =
