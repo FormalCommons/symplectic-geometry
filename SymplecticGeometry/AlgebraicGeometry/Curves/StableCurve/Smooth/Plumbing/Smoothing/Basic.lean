@@ -54,9 +54,8 @@ since a Serre graph depends only on the ends of the nodes,
 (`TauCeti.NodalGluing.Marking.two_lt_encard_contractClass`), at distinct
 positions.
 
-The smoothed tree depends on the coordinates and the gluing parameters only through their values:
-at equal coordinate matrices and equal gluing parameters, two smoothings of `C` are isomorphic by
-the identity on each class (`TreeCurve.smoothingIsoOfEq`). This transports a smoothing along an
+At equal coordinate matrices and equal gluing parameters, two smoothings of `C` are isomorphic by
+the identity on each class (`TreeCurve.smoothingIsoOfEq`), which transports a smoothing along an
 equation that holds only propositionally.
 
 The choice of the base component matters only up to a Möbius transformation. If `u` and `v` lie
