@@ -53,6 +53,7 @@ applies.
 
 ## Main results
 
+* `TreeCurve.reglueMoveLift_smul`: the lift does not change when `w` is rescaled.
 * `TreeCurve.coe_reglueMoveLift_of_notMem_nodeLocus`: off the node locus, the lift is the regluing.
 * `TreeCurve.eventually_coe_reglueMoveLift`: near `((0, 0), x₀)`, the lift is the regluing at the
   nonzero points of the plumbed domain at no node that stays.
@@ -100,6 +101,15 @@ theorem reglueMoveLift_def (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) �
     (w : Fin 2 → ℂ) :
     C.reglueMoveLift hC y Z d σ τ x v w = Subtype.mkD (C.reglueMove hC y Z σ τ x v w) d :=
   (rfl)
+
+/-- The lift does not change when the homogeneous coordinates `w` of the point are multiplied by a
+nonzero scalar, as the regluing does not (`TreeCurve.reglueMove_smul`). -/
+theorem reglueMoveLift_smul (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (d : curveSmoothLocus (K ⊕ M))
+    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (v : C.V)
+    (w : Fin 2 → ℂ) {c : ℂ} (hc : c ≠ 0) :
+    C.reglueMoveLift hC y Z d σ τ x v (c • w) = C.reglueMoveLift hC y Z d σ τ x v w := by
+  simp only [reglueMoveLift_def, C.reglueMove_smul hC y Z σ τ x v w hc]
 
 /-- **Off the node locus, the lift is the regluing.** Where the regluing with an extra point
 `C.reglueMove hC y Z σ τ x v w` lies off the node locus, its lift to the smooth locus, read in
