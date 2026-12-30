@@ -66,6 +66,10 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   joined by a node, which glues the point `∞` of the one to the point `0` of the next.
 * `SymplecticGeometry.Floer.TrajectoryDomain.crosses_cylinders_iff`: the branches crossed between
   two cylinders are the branches of the breaks between them.
+* `SymplecticGeometry.Floer.TrajectoryDomain.eq_breakBranch_of_src_tgt`: a branch from the
+  cylinder `l` to the cylinder `l + 1` is the branch of the break `l`;
+  `SymplecticGeometry.Floer.TrajectoryDomain.exists_breakNode_eq_of_attachedIndex_ne`: a node
+  between components attached to cylinders of different indices is a break.
 * `SymplecticGeometry.Floer.TrajectoryDomain.zero_mem_specialPoints_cylinders` and
   `SymplecticGeometry.Floer.TrajectoryDomain.infty_mem_specialPoints_cylinders`: `0` and `∞` are
   special points of every cylinder; when all components are cylinders, they are the only ones
@@ -408,6 +412,14 @@ theorem crosses_cylinders_iff {i i' : Fin (D.length + 1)} (hii' : i ≤ i')
   refine D.isTree.isAcyclic.eq_of_crosses_of_src_eq (hb hik (Fin.lt_def.2 hlt)) he ?_
   rw [src_breakBranch, ← hks]
   exact congrArg D.cylinders (Fin.ext (Fin.val_castSucc _))
+
+/-- **The branch from a cylinder to the next is that of the break.** A branch of the dual tree
+from the cylinder `l` to the cylinder `l + 1` is the branch of the break `l`. -/
+theorem eq_breakBranch_of_src_tgt {l : Fin D.length} {e : (serreGraph D.data).E}
+    (hs : (serreGraph D.data).src e = D.cylinders l.castSucc)
+    (ht : (serreGraph D.data).tgt e = D.cylinders l.succ) : e = D.breakBranch l :=
+  D.isTree.isAcyclic.eq_of_src_eq_of_tgt_eq (hs.trans (D.src_breakBranch l).symm)
+    (ht.trans (D.tgt_breakBranch l).symm)
 
 /-! ### Special points of the cylinders -/
 
@@ -1113,6 +1125,57 @@ theorem attachedIndex_flagPoint_not {p : D.Flag × Bool}
     (hp : Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data p) ∈ D.punctured) :
     D.attachedIndex (flagPoint D.data (p.1, !p.2)).1 = D.attachedIndex (flagPoint D.data p).1 := by
   rw [attachedIndex_eq_iff, cylinders_attachedIndex, D.attachedCylinder_flagPoint_not hp]
+
+/-- **A node between components attached to different cylinders is a break.** If the components
+of a node `f` are attached to cylinders of different indices, then `f` is the node of a break `l`
+and its components are the cylinders `l` and `l + 1`, in some order. -/
+theorem exists_breakNode_eq_of_attachedIndex_ne {f : D.Flag}
+    (hf : D.attachedIndex (D.data.fst f) ≠ D.attachedIndex (D.data.snd f)) :
+    ∃ l, D.breakNode l = f ∧
+      (D.data.fst f = D.cylinders l.castSucc ∧ D.data.snd f = D.cylinders l.succ ∨
+        D.data.fst f = D.cylinders l.succ ∧ D.data.snd f = D.cylinders l.castSucc) := by
+  have hs : (serreGraph D.data).src (f, false) = D.data.fst f := serreGraph_src_false f
+  have ht : (serreGraph D.data).tgt (f, false) = D.data.snd f := serreGraph_tgt_false f
+  have heq {v w : D.V} (h : D.attachedCylinder v = D.attachedCylinder w) :
+      D.attachedIndex v = D.attachedIndex w := by
+    rw [attachedIndex_eq_iff, cylinders_attachedIndex, h]
+  -- Both components are cylinders: otherwise they are attached to the same cylinder.
+  have hfst : D.data.fst f ∈ range D.cylinders := by
+    by_contra h
+    exact hf (heq (by rw [← hs, ← ht, D.attachedCylinder_tgt (by rwa [hs])])).symm
+  have hsnd : D.data.snd f ∈ range D.cylinders := by
+    by_contra h
+    refine hf (heq ?_).symm
+    rw [← hs, ← ht, D.attachedCylinder_tgt_of_src_mem_range (by rwa [hs]) (by rwa [ht]),
+      D.attachedCylinder_eq_self_iff.2 (by rwa [hs])]
+  obtain ⟨i, hi⟩ := hfst
+  obtain ⟨i', hi'⟩ := hsnd
+  have hii' : i ≠ i' := by
+    rintro rfl
+    exact hf (by rw [← hi, ← hi'])
+  -- The two cylinders are adjacent in the dual tree, so their indices differ by one.
+  have hd := SerreGraph.dist_src_tgt_of_ne (Γ := serreGraph D.data) (e := (f, false))
+    (by rw [hs, ht, ← hi, ← hi']; exact D.cylinders_injective.ne hii')
+  rw [hs, ht, ← hi, ← hi'] at hd
+  rcases lt_or_gt_of_ne hii' with hlt | hlt
+  · rw [D.dist_cylinders_of_le hlt.le] at hd
+    have hl : (i : ℕ) < D.length := by have := i'.isLt; lia
+    refine ⟨⟨i, hl⟩, ?_, .inl ⟨?_, ?_⟩⟩
+    · rw [breakNode_def, ← D.eq_breakBranch_of_src_tgt (e := (f, false))]
+      · rw [hs, ← hi]; rfl
+      · rw [ht, ← hi']; congr 1; ext; simp only [Fin.val_succ]; lia
+    · rw [← hi]; rfl
+    · rw [← hi']; congr 1; ext; simp only [Fin.val_succ]; lia
+  · rw [(serreGraph D.data).dist_comm, D.dist_cylinders_of_le hlt.le] at hd
+    have hl : (i' : ℕ) < D.length := by have := i.isLt; lia
+    have hs' : (serreGraph D.data).src (f, true) = D.data.snd f := serreGraph_src_true f
+    have ht' : (serreGraph D.data).tgt (f, true) = D.data.fst f := serreGraph_tgt_true f
+    refine ⟨⟨i', hl⟩, ?_, .inr ⟨?_, ?_⟩⟩
+    · rw [breakNode_def, ← D.eq_breakBranch_of_src_tgt (e := (f, true))]
+      · rw [hs', ← hi']; rfl
+      · rw [ht', ← hi]; congr 1; ext; simp only [Fin.val_succ]; lia
+    · rw [← hi]; congr 1; ext; simp only [Fin.val_succ]; lia
+    · rw [← hi']; rfl
 
 /-! ### The domain with one cylinder -/
 
