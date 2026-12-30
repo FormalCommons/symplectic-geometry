@@ -295,7 +295,7 @@ theorem eLpNorm_fderiv_cutoffFlatten_sub_le [MeasurableSpace V] [OpensMeasurable
   have hB0 : 0 ≤ B := (abs_nonneg _).trans (hB 0)
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0 (mem_ball_self hr))
   refine (eLpNorm_mono_ae hmeas hle).trans
-    ((eLpNorm_indicator_const_restrict_le hA _ p _).trans_eq ?_)
+    ((eLpNorm_indicator_const_restrict_le hA.nullMeasurableSet _ p _).trans_eq ?_)
   rw [Real.eNorm_eq_ofReal (by positivity)]
 
 /-! ### The two-sided flattening on a plumbed annulus -/
