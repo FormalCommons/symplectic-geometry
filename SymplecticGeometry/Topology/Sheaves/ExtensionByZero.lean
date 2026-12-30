@@ -11,7 +11,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Category.TopCat.OnePoint
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
-import SymplecticGeometry.Topology.Sheaves.Compose
+import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 import SymplecticGeometry.Topology.Sheaves.Pushforward
 import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 import SymplecticGeometry.Topology.Sheaves.Stalks
