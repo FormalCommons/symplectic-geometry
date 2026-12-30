@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Defs
+public import TauCeti.Topology.ImplicitAtlas.Iso
 public import TauCeti.Topology.ImplicitAtlas.Shrinking
 import SymplecticGeometry.Topology.Maps.Embedding
 
@@ -44,6 +45,10 @@ in those of `𝒜`), apply to it through `TauCeti.ImplicitAtlas.Core.Shrinking.t
 * `TauCeti.ImplicitAtlas.Core.Shrinking 𝒜' 𝒜`: a shrinking of `𝒜` to `𝒜'`.
 * `TauCeti.ImplicitAtlas.Core.Shrinking.refl`, `TauCeti.ImplicitAtlas.Core.Shrinking.trans`:
   the identity and the composite.
+* `TauCeti.ImplicitAtlas.Core.Shrinking.ofIso`: an isomorphism of atlases
+  (`TauCeti.ImplicitAtlas.Core.Iso`) with identity maps of isotropy groups and obstruction spaces,
+  as a shrinking, through its homeomorphisms of thickenings; it carries `Iso.refl` and `Iso.trans`
+  to `refl` and `trans`.
 * `TauCeti.ImplicitAtlas.Core.Shrinking.restrictRegLocus`: Tau Ceti's shrinking of the regular
   loci, with the identity maps.
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking 𝒜' 𝒜`: a shrinking of atlases with boundary on
@@ -164,6 +169,48 @@ theorem trans_assoc {T''' : Finset A → Type*} [∀ I, TopologicalSpace (T''' I
     (S' : 𝒜''.Shrinking 𝒜') (S'' : 𝒜'.Shrinking 𝒜) :
     (S.trans S').trans S'' = S.trans (S'.trans S'') :=
   (rfl)
+
+/-- An isomorphism `Φ : 𝒜' ≅ 𝒜` of implicit atlases (`TauCeti.ImplicitAtlas.Core.Iso`) with the
+same isotropy groups and obstruction spaces, whose isomorphisms of isotropy groups and of
+obstruction spaces are identities, is a shrinking `𝒜' → 𝒜`, with the homeomorphisms
+`Φ_I : X'_I ≃ₜ X_I` as maps of thickenings. -/
+def ofIso (Φ : 𝒜'.Iso 𝒜) (hg : ∀ α, Φ.groupEquiv α = MulEquiv.refl _)
+    (hE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _) : 𝒜'.Shrinking 𝒜 where
+  thickeningMap I := Φ.thickeningHomeomorph I
+  isOpenEmbedding_thickeningMap I := (Φ.thickeningHomeomorph I).isOpenEmbedding
+  thickeningMap_act I g x := by
+    simp only [Φ.thickeningHomeomorph_act, hg, MulEquiv.refl_apply]
+  baseHomeomorph_thickeningMap x := Φ.baseHomeomorph_thickeningHomeomorph x
+  kuranishi_thickeningMap I α x := by
+    rw [Φ.kuranishi_thickeningHomeomorph, hE, LinearEquiv.refl_apply]
+  regLocus_subset_preimage_regLocus I x hx := (Φ.thickeningHomeomorph_mem_regLocus_iff I x).2 hx
+  thickeningMap_footprintMap I J h x hx := (Φ.footprintMap_thickeningHomeomorph h x hx).symm
+
+@[simp]
+theorem ofIso_thickeningMap (Φ : 𝒜'.Iso 𝒜) (hg : ∀ α, Φ.groupEquiv α = MulEquiv.refl _)
+    (hE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _) (I : Finset A) :
+    (ofIso Φ hg hE).thickeningMap I = Φ.thickeningHomeomorph I :=
+  (rfl)
+
+variable (𝒜) in
+/-- The shrinking given by the identity isomorphism is the identity shrinking. -/
+@[simp]
+theorem ofIso_refl :
+    ofIso (Iso.refl 𝒜) (Iso.refl_groupEquiv 𝒜) (Iso.refl_obstructionEquiv 𝒜) = refl 𝒜 := by
+  ext I x
+  simp
+
+/-- The shrinking given by a composite of isomorphisms is the composite of their shrinkings. -/
+theorem ofIso_trans (Φ : 𝒜''.Iso 𝒜') (Ψ : 𝒜'.Iso 𝒜)
+    (hΦg : ∀ α, Φ.groupEquiv α = MulEquiv.refl _)
+    (hΦE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _)
+    (hΨg : ∀ α, Ψ.groupEquiv α = MulEquiv.refl _)
+    (hΨE : ∀ α, Ψ.obstructionEquiv α = LinearEquiv.refl ℝ _) :
+    ofIso (Φ.trans Ψ) (fun α ↦ by rw [Iso.trans_groupEquiv, hΦg, hΨg]; rfl)
+        (fun α ↦ by rw [Iso.trans_obstructionEquiv, hΦE, hΨE]; rfl) =
+      (ofIso Φ hΦg hΦE).trans (ofIso Ψ hΨg hΨE) := by
+  ext I x
+  simp
 
 /-- A shrinking `𝒜' → 𝒜`, as a shrinking between atlases equal to `𝒜'` and `𝒜`, with the same
 maps of thickenings. Tau Ceti's equalities such as

@@ -278,12 +278,7 @@ private lemma orbitPairMap_whiskerRight_sphereBundleHomotopy :
   have key (t : unitInterval) (y : ULift.{u} Circle) :
       (sphereBundleHomotopy P).fst (t, (y.down • v : (forget.obj (total.obj P)).fst)) =
         TopPair.Hom.fst (fiberEquivThomPairMap P v) ⟨(t : ℝ) * (y.down : ℂ)⟩ := by
-    -- The action on $E(Y)$ as the ambient space of `total.obj P` is that on `totalSpace P`.
-    have hs : (y.down • v : (forget.obj (total.obj P)).fst) =
-        @HSMul.hSMul Circle (totalSpace P) (totalSpace P) _ y.down v := by
-      rw [smul_def]
-      exact (total_act_fst_apply _ v).trans (totalSpace.ext (smul_fst P _ v).symm rfl)
-    rw [hs, sphereBundleHomotopy_fst_apply]
+    rw [total_smul_eq, sphereBundleHomotopy_fst_apply]
     dsimp only
     rw [coe_sphereBundleHomeomorph_smul v y.down, fiberEquivThomPairMap_fst_apply v]
     congr 1
