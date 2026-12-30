@@ -138,7 +138,9 @@ restriction to `U ⊓ V`, the proof follows.
   `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom` and
   `TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom`, which reads the pushforward
   of an equality `F₁ = F₂` followed by `α` as the identification of the stalks of `F₁` and `F₂`
-  followed by the stalk isomorphism of `α`.
+  followed by the stalk isomorphism of `α`; and
+  `TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_eqToHom_of_eq`, which compares the stalk
+  isomorphisms along two equal maps.
 * `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_germ`: for `f ≫ g = k`, the inverse of
   `TopCat.Sheaf.pushforwardCompIsoOfEq` keeps the germs of sections.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
@@ -420,6 +422,24 @@ theorem stalkIsoOfPushforwardIso_mapIso_trans_eqToIso_hom {f : X ⟶ Y} (hf : Is
   -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
   -- cannot abstract the stalk over the sheaf
   exact (Category.comp_id _).symm
+
+/-- For equal inducing maps `f = g`, isomorphisms `α : f_* F ≅ G` and `β : g_* F ≅ G`, with `α`
+the identification `pushforwardEq` of `f_* F` with `g_* F` followed by `β`, the stalk
+isomorphism of `α` at `x`, followed by the identification of the stalks of `G` at the equal
+points `f x` and `g x`, is the stalk isomorphism of `β` at `x`. -/
+theorem stalkIsoOfPushforwardIso_hom_comp_eqToHom_of_eq {f g : X ⟶ Y} (hf : IsInducing f)
+    (hg : IsInducing g) (h : f = g) {F : Sheaf C X} {G : Sheaf C Y}
+    (α : (pushforward C f).obj F ≅ G) (β : (pushforward C g).obj F ≅ G)
+    (hαβ : α.hom = (pushforwardEq C h).hom.app F ≫ β.hom) (x : X) :
+    (Presheaf.stalkIsoOfPushforwardIso hf ((forget C Y).mapIso α) x).hom ≫
+        eqToHom (congrArg G.presheaf.stalk (by rw [h])) =
+      (Presheaf.stalkIsoOfPushforwardIso hg ((forget C Y).mapIso β) x).hom := by
+  subst h
+  rw [pushforwardEq_hom_app, eqToHom_refl, Category.id_comp] at hαβ
+  obtain rfl : α = β := Iso.ext hαβ
+  -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
+  -- cannot abstract the stalk over the point
+  exact Category.comp_id _
 
 /-- On germs, the inverse of the identification `pushforwardCompIsoOfEq C h : g_* ∘ f_* ≅ k_*`
 at a sheaf `F` does nothing: for `h : f ≫ g = k` and a point `x` with `k x ∈ W`, a section of
