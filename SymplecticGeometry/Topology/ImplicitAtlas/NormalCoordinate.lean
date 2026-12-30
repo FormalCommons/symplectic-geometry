@@ -570,7 +570,7 @@ theorem isLocalHomeomorph_regLocusSliceInterFootprint {I J : Finset A} (h : I �
     (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y) :
     IsLocalHomeomorph (𝒜.regLocusSliceInterFootprint h hY) := by
   refine (𝒜.isLocalHomeomorph_regLocusSliceFootprint h).of_isEmbedding_of_range_eq
-    (IsEmbedding.subtypeVal.restrictPreimage _) IsEmbedding.subtypeVal rfl ?_
+    (ContinuousMap.isEmbedding_preimageValInclusion _ _) IsEmbedding.subtypeVal rfl ?_
   ext y
   rw [Subtype.range_coe, mem_preimage, hY]
   refine ⟨?_, fun hy ↦ ⟨⟨⟨y, hy⟩, y.property⟩, rfl⟩⟩

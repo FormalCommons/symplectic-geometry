@@ -132,16 +132,6 @@ abbrev regStratumIicSliceInclusion {I J : Finset A} (h : I ⊆ J) (s : S) :
     C(σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h, 𝒜.regLocusSlice h) :=
   ContinuousMap.preimageValInclusion (σ.regStratumIic J s) (𝒜.regLocusSlice h)
 
-/-- The square of inclusions of `Y_J^s ↓∩ C_IJ` into `X_J^reg`, in `TopCat`: through `C_IJ`
-and through `Y_J^s`. -/
-theorem ofHom_regStratumIicSliceInclusion_comp_subtypeVal {I J : Finset A} (h : I ⊆ J)
-    (s : S) :
-    ofHom (σ.regStratumIicSliceInclusion h s) ≫
-        ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) =
-      ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) ≫
-        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)) :=
-  TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _
-
 /-- **Product charts on a union of strata.** Let `I ⊆ J`, let `P` and `Q` be sets of strata, and
 let `n` be an integer such that for every cell-like stratification `τ` of a space by `S`, for the
 dimensions `dim s + m_I`, the pair `(τ⁻¹(P), τ⁻¹(Q))` is a manifold with boundary of dimension `n`.
@@ -532,7 +522,7 @@ theorem regStratumSliceNormalOrientationIso_self_comm (I : Finset A) (s : S) (L 
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
                 (f := ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))
                 (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))))
-                (σ.ofHom_regStratumIicSliceInclusion_comp_subtypeVal (subset_refl I) s)).app
+                (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app
                   _).inv) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))

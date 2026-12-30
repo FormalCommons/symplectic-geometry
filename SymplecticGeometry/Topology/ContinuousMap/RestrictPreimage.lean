@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Category.TopCat.Basic
+import Mathlib.Topology.LocalAtTarget
 
 /-!
 # Inclusions of preimages written with `↓∩`
@@ -29,6 +30,8 @@ written over one could not be composed and rewritten together with maps written 
 * `ContinuousMap.coe_preimageValInclusion_apply` and
   `ContinuousMap.coe_coe_preimageValInclusionOfSubset_apply`: both inclusions keep the underlying
   point of `X`.
+* `ContinuousMap.isEmbedding_preimageValInclusion` and
+  `ContinuousMap.isEmbedding_preimageValInclusionOfSubset`: both inclusions are embeddings.
 * `ContinuousMap.subtypeVal_comp_preimageValInclusion` and
   `ContinuousMap.subtypeVal_comp_preimageValInclusionOfSubset`: the squares that they make with
   the inclusions of subsets, with their forms `TopCat.ofHom_preimageValInclusion_comp_subtypeVal`
@@ -39,7 +42,7 @@ written over one could not be composed and rewritten together with maps written 
 
 public section
 
-open Set.Notation
+open Set.Notation Topology
 
 namespace ContinuousMap
 
@@ -62,6 +65,11 @@ theorem coe_preimageValInclusion (s t : Set X) :
 theorem coe_preimageValInclusion_apply (s t : Set X) (x : s ↓∩ t) :
     (preimageValInclusion s t x : X) = x :=
   (rfl)
+
+/-- `preimageValInclusion s t` is an embedding of `s ↓∩ t` into `t`. -/
+theorem isEmbedding_preimageValInclusion (s t : Set X) :
+    IsEmbedding (preimageValInclusion s t) :=
+  IsEmbedding.subtypeVal.restrictPreimage t
 
 /-- The square of inclusions of `s ↓∩ t` into `X`: through `t` and through `s`. -/
 theorem subtypeVal_comp_preimageValInclusion (s t : Set X) :
@@ -86,6 +94,11 @@ theorem coe_preimageValInclusionOfSubset {s t : Set X} (h : s ⊆ t) (u : Set X)
 theorem coe_coe_preimageValInclusionOfSubset_apply {s t : Set X} (h : s ⊆ t) (u : Set X)
     (x : s ↓∩ u) : ((preimageValInclusionOfSubset h u x : t) : X) = x :=
   (rfl)
+
+/-- `preimageValInclusionOfSubset h u` is an embedding of `s ↓∩ u` into `t ↓∩ u`. -/
+theorem isEmbedding_preimageValInclusionOfSubset {s t : Set X} (h : s ⊆ t) (u : Set X) :
+    IsEmbedding (preimageValInclusionOfSubset h u) :=
+  (IsEmbedding.inclusion h).restrictPreimage (t ↓∩ u)
 
 /-- The square of inclusions of `s ↓∩ u` into `t`: through `t ↓∩ u` and through `s`. -/
 theorem subtypeVal_comp_preimageValInclusionOfSubset {s t : Set X} (h : s ⊆ t) (u : Set X) :

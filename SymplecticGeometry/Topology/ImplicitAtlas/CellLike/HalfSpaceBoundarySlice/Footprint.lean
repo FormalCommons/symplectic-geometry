@@ -39,9 +39,9 @@ of the half-space normal coordinate of `C'`, followed by the boundary isomorphis
 
 * `regStratumIioSliceInclusion`: the inclusion `D → C'`, as
   `ContinuousMap.preimageValInclusionOfSubset`.
-* `ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint`,
-  `ofHom_regStratumIioSliceInclusion_comp_subtypeVal`: the squares of footprint maps and of
-  inclusions that `D → C'` makes with the boundaries `∂Y_I^t → Y_I^t` and `∂Y_J^t → Y_J^t`.
+* `ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint`: the square of footprint
+  maps that `D → C'` makes with the boundary `∂Y_I^t → Y_I^t`. Its square of inclusions with
+  `∂Y_J^t → Y_J^t` is `TopCat.ofHom_preimageValInclusionOfSubset_comp_subtypeVal`.
 * `ofHom_boundaryPreimageHomeomorph_comp_regStratumIioSliceInclusion`: the square
   `φ_C ≫ ι = β ≫ j` of inclusions and homeomorphisms on `S`.
 * `regStratumIioSliceFootprintOrientationSheafMap`: the morphism of sheaves on `D` made of the
@@ -117,16 +117,6 @@ theorem ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint {I J 
     coe_regLocusSliceInterFootprint_apply, ContinuousMap.coe_inclusion, Set.coe_inclusion]
   exact congrArg (𝒜.regLocusSliceFootprint h)
     (Subtype.ext (ContinuousMap.coe_coe_preimageValInclusionOfSubset_apply _ _ x))
-
-/-- The square of inclusions on the slice of the boundary of a closed stratum, in `TopCat`: the
-inclusion `ι : D → C'` followed by the inclusion `i_C : C' → Y_J^t` is the inclusion
-`i_D : D → ∂Y_J^t` followed by the inclusion `i_J : ∂Y_J^t → Y_J^t`. -/
-theorem ofHom_regStratumIioSliceInclusion_comp_subtypeVal {I J : Finset A} (h : I ⊆ J) (t : S) :
-    ofHom (σ.regStratumIioSliceInclusion h t) ≫
-        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) =
-      ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)) ≫
-        ofHom (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset) :=
-  TopCat.ofHom_preimageValInclusionOfSubset_comp_subtypeVal _ _
 
 /-- The square that the boundary slice makes with the slice of the boundary of a closed stratum,
 in `TopCat`: for `I ⊆ J` with `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat ≠ 0`, the
