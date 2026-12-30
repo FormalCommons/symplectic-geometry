@@ -35,8 +35,10 @@ For a homeomorphism `φ : M ≃ₜ N` and a point `x` of `M`, the transport indu
 isomorphism `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph`, with its germ
 lemma `germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom`. Its definition lands in the
 stalk at `(TopCat.isoOfHomeo φ).hom x`; the passage to the stalk at `φ x` is written as an
-`eqToHom` in `orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_eq_comp_eqToHom`, so that
-the stalk lemmas below need no unfolding of `TopCat.isoOfHomeo`. For a morphism of sheaves
+`eqToHom` in `orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_eq_comp_eqToHom`, which the
+proof of
+`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`
+uses in place of unfolding `TopCat.isoOfHomeo`. For a morphism of sheaves
 `S : G ⟶ orientationSheaf k M I₁`, the pushforward of `S` along `φ` followed by the transport
 acts on stalks as the stalk map of `S` followed by this isomorphism: read through
 `TopCat.Presheaf.stalkPushforward` in the theorem
@@ -468,7 +470,7 @@ theorem pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfHomeomorph_
   -- `TopCat.ofHom a.toContinuousMap` to the front on both sides
   rw [orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp,
     orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp,
-    NatTrans.naturality_assoc]
+    NatTrans.naturality_assoc, Category.assoc]
   exact whisker_eq _
     (pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k I₁ I₂ I₁'
       I₂' hE hM hN _ _)
