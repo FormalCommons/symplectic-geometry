@@ -244,7 +244,7 @@ bijection of the components, `g v` a biholomorphism of the sphere for each compo
 a bijection of the nodes. If the map that sends the point `z` of each component `v` to the point
 `g v z` of `σ v` carries each point of a node `f` of `C` to a
 point of the node `φ f` of `C'`, and the mark of each label to the mark of the same label, then it
-is an isomorphism `C ≅ C'`. It is Tau Ceti's isomorphism of nodal curves
+is an isomorphism `C ≅ C'`. It is the isomorphism of nodal curves
 `TauCeti.NodalGluing.Iso.ofMatching`. -/
 def Iso.ofMatching : C.Iso C' :=
   Iso.mk' (NodalGluing.Iso.ofMatching σ g φ fun p ↦ (h p).imp fun _ ↦

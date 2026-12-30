@@ -690,26 +690,27 @@ variable {f} {p : Fin 2 → Option C.Flag × Bool}
   (hm : ∀ l, (((C.bubbleNode f).reindex Function.Embedding.some).marking.point l).1 ≠ none)
 
 /-- A point off the new sphere, seen as a point of `C`. -/
-private theorem sigmaCongr_subtypeNeNone_of_sigmaMap {x : Σ _ : {i : Option C.V //
+private theorem mk_subtypeNeNone_of_sigmaMap {x : Σ _ : {i : Option C.V //
     i ≠ none}, OnePoint ℂ} {y : Σ _ : C.V, OnePoint ℂ}
     (h : Sigma.map Subtype.val (fun _ ↦ id) x = C.toOptionSigma y) :
-    Diffeomorph.sigmaCongr (Equiv.subtypeNeNone C.V)
-      (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) x = y := by
+    (⟨Equiv.subtypeNeNone C.V x.1, Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞ x.2⟩ :
+      Σ _ : C.V, OnePoint ℂ) = y := by
   obtain ⟨⟨i, hi⟩, z⟩ := x
   obtain ⟨v, w⟩ := y
   simp only [Sigma.map, id_eq, toOptionSigma_mk, Sigma.mk.injEq, heq_eq_eq] at h
   obtain ⟨rfl, rfl⟩ := h
-  rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.coe_refl, id_eq,
-    Equiv.subtypeNeNone_mk]
+  rw [Diffeomorph.coe_refl, id_eq, Equiv.subtypeNeNone_mk]
 
 /-- The map of the normalizations matches the nodes. -/
-private theorem exists_sigmaCongr_flagPoint_contractBridge_reindex_bubbleNode
+private theorem exists_mk_flagPoint_contractBridge_reindex_bubbleNode
     (q : Option {g : Option C.Flag //
       (C.bubbleNodeData f).fst g ≠ none ∧ (C.bubbleNodeData f).snd g ≠ none} × Bool) :
-    ∃ b, Diffeomorph.sigmaCongr (Equiv.subtypeNeNone C.V)
-      (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
+    ∃ b, (⟨Equiv.subtypeNeNone C.V
         (flagPoint (((C.bubbleNode f).reindex Function.Embedding.some).contractBridge
-          hbridge hp hm).data q) =
+          hbridge hp hm).data q).1,
+      Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞
+        (flagPoint (((C.bubbleNode f).reindex Function.Embedding.some).contractBridge
+          hbridge hp hm).data q).2⟩ : Σ _ : C.V, OnePoint ℂ) =
       flagPoint C.data (C.contractBridgeBubbleNodeFlagEquiv f q.1, b) := by
   obtain ⟨_ | ⟨_ | g, hg⟩, c⟩ := q
   · -- The new node joins the two attaching points of the bridge, the two points of `f`.
@@ -723,7 +724,7 @@ private theorem exists_sigmaCongr_flagPoint_contractBridge_reindex_bubbleNode
           rw [Bool.not_true, flagPoint_false, flagPoint_false, fstPoint_bubbleNodeData_some]⟩
       · exact ⟨true, by
           rw [Bool.not_false, flagPoint_true, flagPoint_true, sndPoint_bubbleNodeData_none]⟩
-    refine ⟨b, sigmaCongr_subtypeNeNone_of_sigmaMap C ?_⟩
+    refine ⟨b, mk_subtypeNeNone_of_sigmaMap C ?_⟩
     -- `rw [data_contractBridge]` fails here: the bridge `none` is elaborated in `Option C.V` and
     -- not in the components of the reindexed tree, which are the same type only by unfolding.
     exact (congrArg _ (flagPoint_contractBridge_none hbridge hp c)).trans
@@ -731,7 +732,7 @@ private theorem exists_sigmaCongr_flagPoint_contractBridge_reindex_bubbleNode
   · exact absurd (bubbleNodeData_fst_none C f) hg.1
   · -- An old node `g ≠ f` keeps its flag points.
     have hgf : g ≠ f := fun h ↦ hg.2 (by rw [h, bubbleNodeData_snd_some_self])
-    refine ⟨c, sigmaCongr_subtypeNeNone_of_sigmaMap C
+    refine ⟨c, mk_subtypeNeNone_of_sigmaMap C
       ((sigmaMap_flagPoint_contractBridge_some hbridge hp ⟨some g, hg⟩ c).trans ?_)⟩
     exact flagPoint_bubbleNodeData_some_of_ne hgf c
 
@@ -745,10 +746,8 @@ def contractBridgeBubbleNodeIso :
     (((C.bubbleNode f).reindex Function.Embedding.some).contractBridge hbridge hp hm).Iso C :=
   Iso.ofMatching (Equiv.subtypeNeNone C.V) (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
     (C.contractBridgeBubbleNodeFlagEquiv f)
-    (fun q ↦ (C.exists_sigmaCongr_flagPoint_contractBridge_reindex_bubbleNode hbridge hp hm q).imp
-      fun _ ↦ (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans)
-    fun l ↦ (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans <|
-      sigmaCongr_subtypeNeNone_of_sigmaMap C
+    (C.exists_mk_flagPoint_contractBridge_reindex_bubbleNode hbridge hp hm)
+    fun l ↦ mk_subtypeNeNone_of_sigmaMap C
         ((Marking.sigmaMap_point_contractBridge hbridge hp _ hm l).trans
           (by rw [marking_point_reindex, Function.Embedding.some_apply, bubbleNode_marking,
             bubbleNodeMarking_point_some]))
