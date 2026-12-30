@@ -14,16 +14,18 @@ Let `T : SymplecticGeometry.Floer.BubbleLevelTree w₀`, with spheres `U`, be th
 component's limit, with trees of levels `SA z` hanging from its root at the points `zA z` of the
 affine chart, and trees `SB z` hanging from it at points of the chart at `∞`, embedded by maps
 `fA z` and `fB z` of their levels, as `Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`
-(`Graft.lean`) gives them. Let `p` be one function on the levels of `T` that takes the centres
-of the levels of these trees, as `BubbleLevelTree.exists_centre_sumElim_sigma`
-(`Centre.lean`) gives it.
+(`Graft.lean`) gives them.
 
-A point `y n` of the Riemann sphere, the point of a child of the sphere component, is read at the
-root of `T` in the affine chart, at the image `fA z i` of a level `i` of `SA z` by the level
-coordinates of `i` of its reading in the affine chart, and at the image `fB z i` by the level
-coordinates of `i` of its reading in the chart at `∞`.
+This file defines `BubbleLevelTree.ReadingsAndCentres`: readings `D.R` of the points of the
+Riemann sphere and centres `D.p` at the levels of `T`. A point `y n` of the Riemann sphere, the
+point of a child of the sphere component, is read at the root of `T` in the affine chart, at the
+image `fA z i` of a level `i` of `SA z` by the level coordinates of `i` of its reading in the
+affine chart, and at the image `fB z i` by the level coordinates of `i` of its reading in the
+chart at `∞`; the centres at the images of the levels of these trees are their centres, read in
+the coordinates of `T`. `BubbleLevelTree.exists_readingsAndCentres` (`ReadingsAndCentres.lean`)
+gives such readings and centres.
 
-This file defines `BubbleLevelTree.IsChildPlace`, the four places where such points can
+It also defines `BubbleLevelTree.IsChildPlace`, the four places where such points can
 fall in `T` along a subsequence: they tend to `∞`, or to a point of `ℂ` off the children of the
 root of `T`, or they are placed in a tree `SA z` or `SB z`. These are the places that
 `Trajectory.exists_pos_forall_exists_strictMono_isChildPlace`
@@ -32,7 +34,7 @@ children of a sphere component. The file then shows that in each of the last thr
 points either tend to `∞`, which happens only in a tree `SB z` with `zB z` equal to `0`, or give
 the data of a level `l` of `T`, at which the readings tend to a point at which no child of `l` is
 found, or the data of a neck of `T` above a level `m`, in which the readings at the parent of `m`
-tend to the point `T.w m` while they eventually avoid the centres `p m`, which tend to the same
+tend to the point `T.w m` while they eventually avoid the centres `D.p m`, which tend to that
 point (`BubbleLevelTree.IsLevelOrNeck`, `BubbleTreeHang/SortPoints.lean`). These are the data that
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`
 (`BubbleTreeHang/Necks.lean`, in the same namespace) takes for the trees hung on a level and
@@ -140,9 +142,11 @@ sphere at the levels `l` of `T` and the steps `n`, with centres `p l n`, are:
   image of the root of `SB z`, the image of its composed centres under `1 / ·`, read in `ℝ × ℝ`
   through `Complex.equivRealProdCLM`.
 
-Nothing is said of the other levels. `BubbleLevelTree.exists_isLevelsAndNecks` (`Children.lean`)
-gives such readings when the map from the levels of all the trees to those of `T` is injective
-and misses its root. -/
+Nothing is said of the other levels. `BubbleLevelTree.exists_readingsAndCentres`
+(`ReadingsAndCentres.lean`) gives such readings and centres when the roots of all `SA z` and
+`SB z` are `IsConvergentRoot`s, the map from the levels of all the trees to those of `T` is
+injective and misses its root, and `fA z` and `fB z` keep the points `T.w` of the levels other
+than the roots and send the root of `SA z` to a level at `zA z`. -/
 structure ReadingsAndCentres
     {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
     {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
