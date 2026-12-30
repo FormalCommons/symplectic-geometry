@@ -168,37 +168,6 @@ theorem val_gluePunctureIndex_last :
     (gluePunctureIndex h ha (Fin.last _) : ℕ) = #{l | a l = 0} + 1 := by
   rw [gluePunctureIndex_last, Fin.val_last, length_glue_eq_card]
 
-/-- **The map of punctures is strictly monotone on the surviving punctures**: the images of two
-surviving punctures `k < k'` of `D` are in the same order. -/
-theorem strictMonoOn_gluePunctureIndex :
-    StrictMonoOn (gluePunctureIndex h ha) {k | PunctureSurvives a k} := by
-  intro k _ k' hk' hkk'
-  obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.2 (Fin.ne_last_of_lt hkk')
-  induction k' using Fin.lastCases with
-  | last =>
-    rw [gluePunctureIndex_castSucc, gluePunctureIndex_last]
-    exact Fin.castSucc_lt_last _
-  | cast i' =>
-    -- The puncture `i'` is the puncture of the break `i' - 1`, which is not glued.
-    induction i' using Fin.cases with
-    | zero => exact absurd hkk' (by simp)
-    | succ l =>
-      rw [Set.mem_ofPred_eq, ← Fin.succ_castSucc, punctureSurvives_castSucc_succ_iff] at hk'
-      rw [gluePunctureIndex_castSucc, gluePunctureIndex_castSucc, Fin.castSucc_lt_castSucc_iff,
-        Fin.lt_def, val_glueCylinderIndex_succ]
-      simp only [hk', ↓reduceIte, Nat.lt_succ_iff, ← Fin.le_def]
-      refine monotone_glueCylinderIndex h ha ?_
-      rw [Fin.castSucc_lt_castSucc_iff, Fin.lt_def, Fin.val_succ] at hkk'
-      rw [Fin.le_def, Fin.val_castSucc]
-      omega
-
-/-- The map of punctures is strictly monotone on the surviving punctures: for surviving punctures
-`k < k'` of `D`, the image of `k` is below that of `k'`. -/
-theorem gluePunctureIndex_lt_gluePunctureIndex {k k' : Fin (D.length + 2)}
-    (hk : PunctureSurvives a k) (hk' : PunctureSurvives a k') (hkk' : k < k') :
-    gluePunctureIndex h ha k < gluePunctureIndex h ha k' :=
-  strictMonoOn_gluePunctureIndex h ha hk hk' hkk'
-
 /-- **The map of cylinders at a surviving puncture.** If the puncture `j` of `D`, at the start of
 the cylinder `j`, survives the gluing, the cylinder `i` of `D` lies in a glued cylinder at or after
 the one that contains the cylinder `j` exactly when `j ≤ i`. -/
@@ -218,6 +187,28 @@ theorem glueCylinderIndex_le_glueCylinderIndex_iff {j : Fin (D.length + 1)}
     rw [val_glueCylinderIndex_succ] at hji
     simp only [hj, ↓reduceIte] at hji
     omega
+
+/-- **The map of punctures is strictly monotone on the surviving punctures**: the images of two
+surviving punctures `k < k'` of `D` are in the same order. -/
+theorem strictMonoOn_gluePunctureIndex :
+    StrictMonoOn (gluePunctureIndex h ha) {k | PunctureSurvives a k} := by
+  intro k _ k' hk' hkk'
+  obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.2 (Fin.ne_last_of_lt hkk')
+  induction k' using Fin.lastCases with
+  | last =>
+    rw [gluePunctureIndex_castSucc, gluePunctureIndex_last]
+    exact Fin.castSucc_lt_last _
+  | cast i' =>
+    rw [gluePunctureIndex_castSucc, gluePunctureIndex_castSucc, Fin.castSucc_lt_castSucc_iff,
+      lt_iff_not_ge, glueCylinderIndex_le_glueCylinderIndex_iff h ha hk', not_le]
+    exact Fin.castSucc_lt_castSucc_iff.1 hkk'
+
+/-- The map of punctures is strictly monotone on the surviving punctures: for surviving punctures
+`k < k'` of `D`, the image of `k` is below that of `k'`. -/
+theorem gluePunctureIndex_lt_gluePunctureIndex {k k' : Fin (D.length + 2)}
+    (hk : PunctureSurvives a k) (hk' : PunctureSurvives a k') (hkk' : k < k') :
+    gluePunctureIndex h ha k < gluePunctureIndex h ha k' :=
+  strictMonoOn_gluePunctureIndex h ha hk hk' hkk'
 
 /-- A cylinder of `D` lies in a glued cylinder at or after the puncture that a surviving puncture
 `k` of `D` becomes exactly when it lies at or after `k`. -/
