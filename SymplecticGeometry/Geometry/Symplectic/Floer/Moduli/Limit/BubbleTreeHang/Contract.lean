@@ -130,74 +130,82 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
   have := Fintype.ofFinite t
   have hW a := (hN a).isAttached
   have hWS a := (hN a).isStable
-  obtain ⟨φ, hφ, R, U, ιT, ιS, hH, -, P, eP, cP, εP, ιP, hP, Rn, en, cn, εn, hleaf, hRn, hneck⟩ :=
+  obtain ⟨C, hC⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T hu l hV hl n hn
-  obtain ⟨k1, -, k3, kU, k5, hU, kS, kN, kP, kR, kcov⟩ :=
-    hneck N hW fun a ↦ (hN a).apply_root_infty
-  -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
-  have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne hnr hleaf N
+  have K := hC N hW fun a ↦ (hN a).apply_root_infty
+  have hH := C.isHangEmbedding
+  -- No level of a neck is the root of `T`, so the root of the new tree is that of `C.R`.
+  have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne hnr C.hleaf N
   -- Every level of the new tree but its root is stable.
-  have hstab' : ∀ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).root →
-      (∀ z z', replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W
-          X z =
-        replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W X z') →
-      2 ≤ Nat.card {k // (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).parent k = Option.some X} :=
-    fun X hX ↦ k3 hVS hWS X fun c hc ↦ hstab c fun h ↦ hX (by rw [hroot, ← hc, h])
+  have hstab' : ∀ X, X ≠ (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).root →
+      (∀ z z',
+        replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
+            X z =
+          replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W
+            X z') →
+      2 ≤ Nat.card {k // (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).parent k = Option.some X} :=
+    fun X hX ↦ K.two_le_natCard hVS hWS X fun c hc ↦ hstab c fun h ↦ hX (by rw [hroot, ← hc, h])
   -- Only the image of the root of `T` is the root of the new tree.
-  have hinl (r : R.ι) (hr : r ≠ ιT T.root) :
-      R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N r ≠ (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).root :=
+  have hinl (r : C.R.ι) (hr : r ≠ C.ιT T.root) :
+      C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N r ≠
+        (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).root :=
     spliceAllNeckTreesInl_ne_root (hH.root_eq ▸ hr)
   obtain ⟨a₀, ha₀⟩ := hne
-  obtain ⟨R', g, hg, hA, hA', hpar, -, hw, hatt, hr, hS, hss⟩ := exists_root_contraction _ k1
-    hstab' (.inl ⟨_, hinl _ fun h ↦ ha₀ (ιT.injective h)⟩)
+  obtain ⟨R', g, hg, hA, hA', hpar, -, hw, hatt, hr, hS, hss⟩ :=
+    exists_root_contraction _ K.isAttached hstab' (.inl ⟨_, hinl _ fun h ↦ ha₀ (C.ιT.injective h)⟩)
   -- The levels of `T` whose image survives the contraction, and where they go.
-  choose fT hfT using fun a : {a // R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT a) ∈ range g} ↦
-    mem_range.1 a.property
-  have hfT' : Injective fT := fun a a' h ↦ Subtype.ext (ιT.injective
+  choose fT hfT using
+    fun a : {a // C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT a) ∈ range g} ↦
+      mem_range.1 a.property
+  have hfT' : Injective fT := fun a a' h ↦ Subtype.ext (C.ιT.injective
     (spliceAllNeckTreesInl_injective _ _ _ _ (by rw [← hfT, ← hfT, h])))
   -- The full subtrees `S b` and `N a` pass to the contraction.
-  choose ιS' hιS' hS' using fun b ↦ exists_embedding_comp_eq hg hA hpar hw (kS b)
-    (hinl _ (hH.inr_ne_inl b _ T.root))
-  choose ιN' hιN' hN' using fun a ↦ exists_embedding_comp_eq hg hA hpar hw (kN a)
+  choose ιS' hιS' hS' using fun b ↦ exists_embedding_comp_eq hg hA hpar hw
+    (K.isFullSubtreeEmbedding_S b) (hinl _ (hH.inr_ne_inl b _ T.root))
+  choose ιN' hιN' hN' using fun a ↦ exists_embedding_comp_eq hg hA hpar hw
+    (K.isFullSubtreeEmbedding_N a)
     (by rw [hroot]; exact ne_comm.1 (spliceAllNeckTreesInl_ne_spliceAllNeckTreesInr _ _ _ _ _ _ _))
-  -- The constant levels of the trees `P k` have a parent in `R`, so they are not its root.
-  have hPr (k) (x : {x // x ∉ range (eP k)}) : ιP k x ≠ ιT T.root := fun h ↦
-    (hP k).2.parent_ne_none (hP k).1.parent_ne_some_apply x (by rw [h, ← hH.root_eq, parent_root])
+  -- The constant levels of the trees `C.P k` have a parent in `C.R`, so they are not its root.
+  have hPr (k) (x : {x // x ∉ range (C.eP k)}) : C.ιP k x ≠ C.ιT T.root := fun h ↦
+    (C.isConstLevelsEmbedding_P k).parent_ne_none (C.isRescalingTree_P k).parent_ne_some_apply x
+      (by rw [h, ← hH.root_eq, parent_root])
   choose ιP' hιP' using fun k x ↦ mem_range.1 (hA _ (hinl _ (hPr k x)))
   -- The neck trees, indexed by the points of `t`.
-  let σ (a : t) : Option {a' // n a' = n a} ≃ Option {a' // (ιT ∘ n) a' = ιT (n a)} :=
-    Equiv.optionCongr (Equiv.subtypeEquivRight fun _ ↦ ιT.injective.eq_iff.symm)
-  have hσ (a : t) : range ((σ a).toEmbedding.trans (en ⟨ιT (n a), a, rfl⟩)) =
-      range (en ⟨ιT (n a), a, rfl⟩) :=
+  let σ (a : t) : Option {a' // n a' = n a} ≃ Option {a' // (C.ιT ∘ n) a' = C.ιT (n a)} :=
+    Equiv.optionCongr (Equiv.subtypeEquivRight fun _ ↦ C.ιT.injective.eq_iff.symm)
+  have hσ (a : t) : range ((σ a).toEmbedding.trans (C.en ⟨C.ιT (n a), a, rfl⟩)) =
+      range (C.en ⟨C.ιT (n a), a, rfl⟩) :=
     (σ a).surjective.range_comp _
   choose ιR' hιR' using fun a (x : {x // x ∉ range ((σ a).toEmbedding.trans
-      (en ⟨ιT (n a), a, rfl⟩))}) ↦ mem_range.1 (hA (R.spliceAllNeckTreesNeck (ιT ∘ n) hleaf N
-        ⟨ιT (n a), a, rfl⟩ x.val (hσ a ▸ x.property))
+      (C.en ⟨C.ιT (n a), a, rfl⟩))}) ↦
+    mem_range.1 (hA (C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N
+        ⟨C.ιT (n a), a, rfl⟩ x.val (hσ a ▸ x.property))
       (by
         rw [hroot]
         exact ne_comm.1 (spliceAllNeckTreesInl_ne_spliceAllNeckTreesNeck _ _ _ _ _ _ _ _)))
-  refine ⟨R', _, ⟨hatt, by rw [hr, hroot, hU], hS⟩, fun X ↦ kU (g X), hss.trans k5, φ, hφ,
-    {a | R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT a) ∈ range g},
-    ⟨fT, hfT'⟩, ιS', ιN', P, eP, cP, εP, ιP', _, fun a ↦ Rn ⟨ιT (n a), a, rfl⟩,
+  refine ⟨R', _, ⟨hatt, by rw [hr, hroot, K.sphere_inl_ιT], hS⟩,
+    fun X ↦ K.exists_sphere_eq (g X), hss.trans K.hasSameSpheres, C.φ, C.strictMono_φ,
+    {a | C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT a) ∈ range g},
+    ⟨fT, hfT'⟩, ιS', ιN', C.P, C.eP, C.cP, C.εP, ιP', _, fun a ↦ C.Rn ⟨C.ιT (n a), a, rfl⟩,
     fun a ↦ (σ a).toEmbedding.trans
-      (en ⟨ιT (n a), a, rfl⟩), fun a ↦ cn ⟨ιT (n a), a, rfl⟩,
-    fun a ↦ εn ⟨ιT (n a), a, rfl⟩, ιR', fun a ha ↦ ?_, fun a ↦ ?_, hS', hN',
-    fun k ↦ ⟨(hP k).1, fun x ↦ by simp only [hιP', kP]⟩, fun a ↦ hH.inl.w_eq (n a),
-    fun a ↦ ⟨?_, fun x ↦ ?_⟩, fun X ↦ ?_⟩
+      (C.en ⟨C.ιT (n a), a, rfl⟩), fun a ↦ C.cn ⟨C.ιT (n a), a, rfl⟩,
+    fun a ↦ C.εn ⟨C.ιT (n a), a, rfl⟩, ιR', fun a ha ↦ ?_, fun a ↦ ?_, hS', hN',
+    fun k ↦ ⟨C.isRescalingTree_P k, fun x ↦ by simp only [hιP', K.sphere_inl_ιP]⟩,
+    fun a ↦ hH.inl.w_eq (n a), fun a ↦ ⟨?_, fun x ↦ ?_⟩, fun X ↦ ?_⟩
   · -- A level of `T` whose image is lost is the root, which was contracted with its constant
     -- sphere.
-    have ha' : a = T.root := by_contra fun ha' ↦ ha (hA _ (hinl _ fun e ↦ ha' (ιT.injective e)))
+    have ha' : a = T.root := by_contra fun ha' ↦ ha (hA _ (hinl _ fun e ↦ ha' (C.ιT.injective e)))
     subst ha'
     refine ⟨rfl, fun z z' ↦ by_contra fun hc ↦ ha ?_⟩
     rw [mem_ofPred_eq, ← hroot]
     refine hA' fun hc' ↦ (hc ?_).elim
-    simpa only [hroot, hU] using hc' z z'
-  · simp only [Embedding.coeFn_mk, hfT, hU]
-  · have := (hRn a).comp_equiv (σ a)
+    simpa only [hroot, K.sphere_inl_ιT] using hc' z z'
+  · simp only [Embedding.coeFn_mk, hfT, K.sphere_inl_ιT]
+  · have := (C.isRescalingTree_Rn a).comp_equiv (σ a)
     convert this using 2 with x
     cases x <;> simp [σ]
-  · simp only [hιR', kR]
-  · obtain ⟨a, h⟩ | ⟨b, j, h⟩ | ⟨k, x, h⟩ | ⟨a, x, hx, h⟩ | ⟨a, k, h⟩ := kcov (g X)
+  · simp only [hιR', K.sphere_neck]
+  · obtain ⟨a, h⟩ | ⟨b, j, h⟩ | ⟨k, x, h⟩ | ⟨a, x, hx, h⟩ | ⟨a, k, h⟩ := K.exists_eq (g X)
     · exact .inl ⟨⟨a, X, h.symm⟩, hg ((hfT _).trans h)⟩
     · exact .inr (.inl ⟨b, j, hg ((hιS' b j).trans h)⟩)
     · exact .inr (.inr (.inr (.inl ⟨k, x, hg ((hιP' k x).trans h)⟩)))

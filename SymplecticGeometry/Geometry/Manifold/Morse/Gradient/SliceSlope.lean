@@ -175,9 +175,8 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
     have hflow : φ u (B'.read y₀) = φ (u + T₀) x₀ := by
       rw [B'.read_def, hy₀, B'.q.left_inv hs₀, ← Flow.map_add]
     obtain ⟨hsu, hPu, hru⟩ := hT₀ (u + T₀) hut
-    have hν : B'.readUnstable (φ (u + T₀) x₀) = 0 := by
-      rw [← B'.read_readStable_zero hsu hPu,
-        B'.readUnstable_read (haddL _ hut ▸ B'.q.map_source hsu)]
+    have hν : B'.readUnstable (φ (u + T₀) x₀) = 0 :=
+      (B'.q_mem_range_P_iff_readUnstable_eq_zero _).1 hPu
     rw [hflow, ← haddL _ hut, B'.addLEquiv_symm_addL]
     exact ⟨hsu, ⟨mem_ball_zero_iff.2 hru, mem_ball_zero_iff.2 (by simpa using hδ)⟩, hν⟩
   -- The chain rule: the derivative at time `T` is `G` after the derivative at time `T₀`.
