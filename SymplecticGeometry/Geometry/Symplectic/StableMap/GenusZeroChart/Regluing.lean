@@ -38,11 +38,12 @@ Without moves of the nodes and without gluing, the regluing is the remarking of
 `TreeCurve.eventually_reglueMove_zero_eq_remarkMove`. The arrow `iso x` is then the arrow
 `genusZeroRemarkIso` of the remarking, carried to the fibre over `base (0, 0, x)` along this
 equality of base points; the tree with the marks moved stays stable since each moved mark stays on
-its component (`StableCurve.isStable_remarkTree_genusZeroRemarkPair`,
-`GenusZeroChart/Remarking.lean`). At the present marks
-`remarkMove` is the identity (`StableCurve.remarkMove_markSection`), which gives `glue_center`.
-The lifted marks are read as the moved points of `Smooth/Reglue/` by
-`StableCurve.genusZeroRemarkPair_eq_fiberSmoothPoints`.
+its component (`StableCurve.isStable_remarkTree_genusZeroRemarkPair`), and on the glued curves
+that arrow is `remarkMove` (`StableCurve.coe_fibreHomeomorph_genusZeroRemarkIso_eq_remarkMove`),
+which gives `fibreHomeomorph_iso`. At the present marks `remarkMove` is the identity
+(`StableCurve.remarkMove_markSection`), which gives `glue_center`. The lifted marks are read as
+the moved points of `Smooth/Reglue/` by `StableCurve.genusZeroRemarkPair_eq_fiberSmoothPoints`;
+these three lemmas are in `GenusZeroChart/Remarking.lean`.
 
 ## Main definitions
 
@@ -80,29 +81,6 @@ namespace StableCurve
 open TreeCurve
 
 variable {r : ℕ} [Fact (1 ≤ r)] {b₀ : (genusZeroChart r).B}
-
-/-- **The lifted marks are the moved points.** For a position `x` of the auxiliary marks of the
-curve over `b₀` at which the points `TreeCurve.reglueMovedPoints` of the coordinates
-`genusZeroMarkCoords b₀ x` are the points `x j`, the pair of `b₀` and the lift of `x` reads on the
-universal curve as the point of `genusZeroTree b₀` and the points `fiberSmoothPoints` of these
-moved points. -/
-theorem genusZeroRemarkPair_eq_fiberSmoothPoints
-    {x : Fin r → Σ i, ((genusZeroChart r).fibre b₀).X i}
-    (hx : x ∈ ((genusZeroChart r).fibre b₀).marking.auxiliaryPositions)
-    (hgn : ∀ j, (genusZeroTree b₀).reglueMovedPoints (genusZeroMarkCoords b₀ x) j ∉
-      nodeSet (genusZeroTree b₀).data)
-    (hm : ∀ j, (genusZeroTree b₀).reglueMovedPoints (genusZeroMarkCoords b₀ x) j =
-      Quotient.mk _ (x j)) :
-    genusZeroRemarkPair r (b₀, (genusZeroChart r).normalizationLift b₀ ∘ x) =
-      ((genusZeroTree b₀).toModuli (isStable_genusZeroTree b₀),
-        fiberSmoothPoints (isStable_genusZeroTree b₀) hgn) := by
-  refine Prod.ext (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _).symm
-    (funext fun j ↦ Subtype.ext ?_)
-  have h := (genusZeroChart r).incl_normalizationLift b₀
-    ((Marking.mem_auxiliaryPositions_iff.1 hx).2 j).1
-  rw [genusZeroChart_incl_apply, genusZeroChart_fibreHomeomorph] at h
-  rw [genusZeroRemarkPair_snd, coe_fiberSmoothPoints, hm j]
-  exact h.trans (coe_genusZeroFibreHomeomorph b₀ _)
 
 variable (ζ : (genusZeroChart r).BranchCoordinates b₀)
 
@@ -157,6 +135,85 @@ theorem eventually_genusZeroReglueGlue_zero_zero :
     (Quotient.mk _ ⟨v, w⟩) : Moduli (Option (Fin 2 ⊕ Fin r))))
     (OnePoint.ofHomogeneous_toHomogeneous a)
 
+
+/-- **The conditions on the open set of the regluing.** A parameter `p` satisfies them when it is a
+parameter of `ζ` in the set `V`, the statements of `GenusZeroChart/ReglueFibre.lean`,
+`GenusZeroChart/ReglueContinuous.lean` and `GenusZeroChart/ReglueLift.lean` hold at `p`, and at
+the marks `p.2.2` each mark lies on its component and in a chart around it, and the regluing at
+`σ = 0`, `τ = 0` is the remarking. -/
+private structure GenusZeroReglueGood (V : Set ((genusZeroChart r).ReglueParam b₀))
+    (p : (genusZeroChart r).ReglueParam b₀) : Prop where
+  mem_parameters : p ∈ ζ.parameters
+  mem_V : p ∈ V
+  continuousAt_base : ContinuousAt (genusZeroReglueBase ζ) p
+  contMDiffAt_base : ContMDiffAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+    𝓘(ℝ, CurveChartModel 0 2 r) ∞ (fun x ↦ genusZeroReglueBase ζ (p.1, p.2.1, x)) p.2.2
+  continuousWithinAt_glue : ∀ z : Σ i, ((genusZeroChart r).fibre b₀).X i,
+    ContinuousWithinAt
+      (fun q : (genusZeroChart r).ReglueParam b₀ × (Σ i, ((genusZeroChart r).fibre b₀).X i) ↦
+        genusZeroReglueGlue ζ q.1 q.2)
+      {q | q.2 ∈ ζ.thickDomain q.1.1 q.1.2.1} (p, z)
+  proj_glue : ∀ z ∈ ζ.plumbedDomain p.1 p.2.1,
+    (genusZeroChart r).family.proj (genusZeroReglueGlue ζ p z) = genusZeroReglueBase ζ p
+  exists_glue_eq : ∀ y : (genusZeroChart r).X,
+    (genusZeroChart r).family.proj y = genusZeroReglueBase ζ p →
+      ∃ z ∈ ζ.plumbedDomain p.1 p.2.1, genusZeroReglueGlue ζ p z = y
+  glue_eq_glue_iff : ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, ∀ z' ∈ ζ.plumbedDomain p.1 p.2.1, z ≠ z' →
+    (genusZeroReglueGlue ζ p z = genusZeroReglueGlue ζ p z' ↔ ζ.PlumbingRel p.1 p.2.1 z z')
+  glue_point_inl : ∀ a, genusZeroReglueGlue ζ p (((genusZeroChart r).fibre b₀).marking.point
+    (.inl a)) = (genusZeroChart r).family.incl
+      ((genusZeroChart r).markSection (.inl a) (genusZeroReglueBase ζ p))
+  glue_inr : ∀ j, genusZeroReglueGlue ζ p (p.2.2 j) = (genusZeroChart r).family.incl
+    ((genusZeroChart r).markSection (.inr j) (genusZeroReglueBase ζ p))
+  incl_glueLift : ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
+    (genusZeroChart r).family.incl (genusZeroReglueGlueLift ζ p z) = genusZeroReglueGlue ζ p z
+  holomorphic_glueLift : ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
+    MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
+        (genusZeroReglueGlueLift ζ p) z ∧
+      ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
+          (genusZeroReglueGlueLift ζ p) z v ∈
+            (genusZeroChart r).family.verticalSpace (genusZeroReglueGlueLift ζ p z),
+        IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+          ((genusZeroChart r).family.verticalStructure (genusZeroReglueGlueLift ζ p z)).toLinearMap
+          (LinearMap.codRestrict _
+            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
+              (genusZeroReglueGlueLift ζ p) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)
+  fst_eq_and_snd_mem_chartAt : ∀ j : Fin r,
+    (p.2.2 j).1 = ((genusZeroTree b₀).marking.point (.inr j)).1 ∧
+      (p.2.2 j).2 ∈ (chartAt ℂ ((genusZeroTree b₀).marking.point (.inr j)).2).source
+  base_zero_zero : p.2.2 ∈ ((genusZeroChart r).fibre b₀).marking.auxiliaryPositions →
+    genusZeroReglueBase ζ ((0, 0, p.2.2) : (genusZeroChart r).ReglueParam b₀) =
+      genusZeroBaseHomeomorph r (remarkBase Fact.out
+        (genusZeroRemarkPair r (b₀, (genusZeroChart r).normalizationLift b₀ ∘ p.2.2)))
+  glue_zero_zero : p.2.2 ∈ ((genusZeroChart r).fibre b₀).marking.auxiliaryPositions →
+    ∀ z : Σ i, ((genusZeroChart r).fibre b₀).X i,
+      genusZeroReglueGlue ζ ((0, 0, p.2.2) : (genusZeroChart r).ReglueParam b₀) z =
+        remarkMove Fact.out
+          (genusZeroRemarkPair r (b₀, (genusZeroChart r).normalizationLift b₀ ∘ p.2.2))
+          (fiberHomeomorph (isStable_genusZeroTree b₀) (Quotient.mk _ z))
+
+/-- The conditions `GenusZeroReglueGood` for the open set of
+`exists_isOpen_contMDiffOn_genusZeroReglueGlueLift` hold near the center. -/
+private theorem eventually_genusZeroReglueGood :
+    ∀ᶠ p in 𝓝 ((0, 0, ((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr) :
+        (genusZeroChart r).ReglueParam b₀),
+      GenusZeroReglueGood ζ (exists_isOpen_contMDiffOn_genusZeroReglueGlueLift ζ).choose p := by
+  have hV := exists_isOpen_contMDiffOn_genusZeroReglueGlueLift ζ
+  have hx : Continuous fun p : (genusZeroChart r).ReglueParam b₀ ↦ p.2.2 := continuous_snd.snd
+  filter_upwards [ζ.isOpen_parameters.eventually_mem ζ.zero_zero_mem_parameters,
+    hV.choose_spec.1.eventually_mem hV.choose_spec.2.1,
+    eventually_continuousAt_genusZeroReglueBase ζ, eventually_contMDiffAt_genusZeroReglueBase ζ,
+    eventually_forall_continuousWithinAt_genusZeroReglueGlue ζ,
+    eventually_proj_genusZeroReglueGlue ζ, eventually_exists_genusZeroReglueGlue_eq ζ,
+    eventually_genusZeroReglueGlue_eq_genusZeroReglueGlue_iff ζ,
+    eventually_genusZeroReglueGlue_point_inl ζ, eventually_genusZeroReglueGlue_inr ζ,
+    eventually_incl_genusZeroReglueGlueLift ζ, eventually_holomorphic_genusZeroReglueGlueLift ζ,
+    hx.continuousAt.eventually eventually_fst_eq_and_snd_mem_chartAt_genusZeroTree_point,
+    hx.continuousAt.eventually (eventually_genusZeroReglueBase_zero_zero ζ),
+    hx.continuousAt.eventually (eventually_genusZeroReglueGlue_zero_zero ζ)]
+    with p h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁ h₁₂ h₁₃ h₁₄ h₁₅
+  exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂, h₁₃, h₁₄, h₁₅⟩
+
 /-- **A regluing of the genus-zero chart at `b₀` in the Möbius coordinates `ζ`.** Its maps are
 `genusZeroReglueBase ζ`, `genusZeroReglueGlue ζ` and `genusZeroReglueGlueLift ζ`; its open set is
 an open neighbourhood of the center, inside the parameters of `ζ`, on which the statements of
@@ -165,78 +222,40 @@ an open neighbourhood of the center, inside the parameters of `ζ`, on which the
 its arrows are `genusZeroRemarkIso`, carried to the fibre over the base point of the regluing. -/
 def genusZeroRegluing : (genusZeroChart r).Regluing ζ :=
   let hV := exists_isOpen_contMDiffOn_genusZeroReglueGlueLift ζ
-  have hx : Continuous fun p : (genusZeroChart r).ReglueParam b₀ ↦ p.2.2 := continuous_snd.snd
-  let hU := eventually_nhds_iff.1
-    ((ζ.isOpen_parameters.eventually_mem ζ.zero_zero_mem_parameters).and <|
-    (hV.choose_spec.1.eventually_mem hV.choose_spec.2.1).and <|
-    (eventually_continuousAt_genusZeroReglueBase ζ).and <|
-    (eventually_contMDiffAt_genusZeroReglueBase ζ).and <|
-    (eventually_forall_continuousWithinAt_genusZeroReglueGlue ζ).and <|
-    (eventually_proj_genusZeroReglueGlue ζ).and <|
-    (eventually_exists_genusZeroReglueGlue_eq ζ).and <|
-    (eventually_genusZeroReglueGlue_eq_genusZeroReglueGlue_iff ζ).and <|
-    (eventually_genusZeroReglueGlue_point_inl ζ).and <|
-    (eventually_genusZeroReglueGlue_inr ζ).and <|
-    (eventually_incl_genusZeroReglueGlueLift ζ).and <|
-    (eventually_holomorphic_genusZeroReglueGlueLift ζ).and <|
-    hx.continuousAt.eventually <|
-      eventually_fst_eq_and_snd_mem_chartAt_genusZeroTree_point.and <|
-      (eventually_genusZeroReglueBase_zero_zero ζ).and
-      (eventually_genusZeroReglueGlue_zero_zero ζ))
+  let hU := eventually_nhds_iff.1 (eventually_genusZeroReglueGood ζ)
   { U := ⟨hU.choose, hU.choose_spec.2.1⟩
-    subset_parameters := fun _ hp ↦ (hU.choose_spec.1 _ hp).1
+    subset_parameters := fun _ hp ↦ (hU.choose_spec.1 _ hp).mem_parameters
     center_mem := hU.choose_spec.2.2
     base := genusZeroReglueBase ζ
-    continuousOn_base := fun _ hp ↦ (hU.choose_spec.1 _ hp).2.2.1.continuousWithinAt
-    contMDiffOn_base := fun _ _ _ hp ↦ (hU.choose_spec.1 _ hp).2.2.2.1.contMDiffWithinAt
+    continuousOn_base := fun _ hp ↦ (hU.choose_spec.1 _ hp).continuousAt_base.continuousWithinAt
+    contMDiffOn_base := fun _ _ _ hp ↦
+      (hU.choose_spec.1 _ hp).contMDiffAt_base.contMDiffWithinAt
     glue := genusZeroReglueGlue ζ
-    proj_glue := fun _ hp ↦ (hU.choose_spec.1 _ hp).2.2.2.2.2.1
-    exists_glue_eq := fun _ hp ↦ (hU.choose_spec.1 _ hp).2.2.2.2.2.2.1
-    glue_eq_glue_iff := fun _ hp ↦ (hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.1
-    glue_point_inl := fun _ hp ↦ (hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.2.1
-    glue_inr := fun _ hp ↦ (hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.2.2.1
+    proj_glue := fun _ hp ↦ (hU.choose_spec.1 _ hp).proj_glue
+    exists_glue_eq := fun _ hp ↦ (hU.choose_spec.1 _ hp).exists_glue_eq
+    glue_eq_glue_iff := fun _ hp ↦ (hU.choose_spec.1 _ hp).glue_eq_glue_iff
+    glue_point_inl := fun _ hp ↦ (hU.choose_spec.1 _ hp).glue_point_inl
+    glue_inr := fun _ hp ↦ (hU.choose_spec.1 _ hp).glue_inr
     continuousOn_glue := fun q hq ↦
-      ((hU.choose_spec.1 _ hq.1).2.2.2.2.1 q.2).mono fun _ hq' ↦ hq'.2
+      ((hU.choose_spec.1 _ hq.1).continuousWithinAt_glue q.2).mono fun _ hq' ↦ hq'.2
     glueLift := genusZeroReglueGlueLift ζ
-    incl_glueLift := fun _ hp ↦ (hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.2.2.2.1
-    holomorphic_glueLift := fun _ hp ↦ (hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.2.2.2.2.1
+    incl_glueLift := fun _ hp ↦ (hU.choose_spec.1 _ hp).incl_glueLift
+    holomorphic_glueLift := fun _ hp ↦ (hU.choose_spec.1 _ hp).holomorphic_glueLift
     contMDiffOn_glueLift := fun σ τ ↦
-      (hV.choose_spec.2.2 σ τ).mono fun _ hq ↦ ⟨(hU.choose_spec.1 _ hq.1).2.1, hq.2⟩
+      (hV.choose_spec.2.2 σ τ).mono fun _ hq ↦ ⟨(hU.choose_spec.1 _ hq.1).mem_V, hq.2⟩
     iso := fun x hx hp ↦
       genusZeroRemarkIso hx (isStable_remarkTree_genusZeroRemarkPair hx
-        fun j ↦ ((hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.2.2.2.2.2.1 j).1) ≫
-      eqToHom (congrArg (genusZeroChart r).fibre
-        ((hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.2.2.2.2.2.2.1 hx).symm)
+        fun j ↦ ((hU.choose_spec.1 _ hp).fst_eq_and_snd_mem_chartAt j).1) ≫
+      eqToHom (congrArg (genusZeroChart r).fibre ((hU.choose_spec.1 _ hp).base_zero_zero hx).symm)
     fibreHomeomorph_iso := fun x hx hp z ↦ by
       have hC' := isStable_remarkTree_genusZeroRemarkPair hx
-        fun j ↦ ((hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.2.2.2.2.2.1 j).1
-      have hb := toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst (b := b₀)
-        ((genusZeroChart r).normalizationLift b₀ ∘ x)
-      have hw : proj Fact.out (fiberHomeomorph (isStable_genusZeroTree b₀) (Quotient.mk _ z) :
-          Moduli (Option (Fin 2 ⊕ Fin r))) = (genusZeroRemarkPair r
-            (b₀, (genusZeroChart r).normalizationLift b₀ ∘ x)).1 :=
-        (fiberHomeomorph _ (Quotient.mk _ z)).property.trans hb
-      -- Composing with the `eqToHom` of an equality of base points does not move the image in
-      -- the total space.
-      have key : ∀ {b b' : (genusZeroChart r).B} (h : b = b')
-          (f : ((genusZeroChart r).fibre b₀).withAuxiliary x hx ⟶ (genusZeroChart r).fibre b),
-          ((genusZeroChart r).fibreHomeomorph b' (Quotient.mk _
-            ((f ≫ eqToHom (congrArg (genusZeroChart r).fibre h)).toIso z)) :
-              (genusZeroChart r).X) =
-            (genusZeroChart r).fibreHomeomorph b (Quotient.mk _ (f.toIso z)) := by
-        rintro b _ rfl f
-        rw [eqToHom_refl, Category.comp_id]
-      refine (key ((hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.2.2.2.2.2.2.1 hx).symm
-        (genusZeroRemarkIso hx hC')).trans
-          ((coe_fibreHomeomorph_genusZeroRemarkIso hx hC' z).trans ?_)
-      refine Eq.symm (((hU.choose_spec.1 _ hp).2.2.2.2.2.2.2.2.2.2.2.2.2.2 hx z).trans ?_)
-      refine (remarkMove_eq_fiberHomeomorph (genusZeroRemarkPair_mem_remarkPositions hx) _ hb
-        hC' hw).trans ?_
-      -- The point `⟨↑w, _⟩` of the fibre is `w` by eta for structures.
-      exact congrArg (fun w ↦ (fiberHomeomorph hC' w : Moduli (Option (Fin 2 ⊕ Fin r))))
-        ((fiberHomeomorph (isStable_genusZeroTree b₀)).symm_apply_apply _)
+        fun j ↦ ((hU.choose_spec.1 _ hp).fst_eq_and_snd_mem_chartAt j).1
+      exact ((genusZeroChart r).coe_fibreHomeomorph_comp_eqToHom (genusZeroRemarkIso hx hC')
+        ((hU.choose_spec.1 _ hp).base_zero_zero hx).symm z).trans
+          ((coe_fibreHomeomorph_genusZeroRemarkIso_eq_remarkMove hx hC' z).trans
+            ((hU.choose_spec.1 _ hp).glue_zero_zero hx z).symm)
     glue_center := fun z ↦ by
-      refine ((hU.choose_spec.1 _ hU.choose_spec.2.2).2.2.2.2.2.2.2.2.2.2.2.2.2.2
+      refine ((hU.choose_spec.1 _ hU.choose_spec.2.2).glue_zero_zero
         ((genusZeroChart r).fibre b₀).marking.point_comp_inr_mem_auxiliaryPositions z).trans ?_
       rw [(genusZeroChart r).normalizationLift_comp_point_comp_inr]
       refine ((congrArg (fun p ↦ remarkMove Fact.out p _)
