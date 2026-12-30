@@ -88,6 +88,16 @@ theorem branchEquiv_moveSpecialPointsIsoOfSmul (fb : C.Flag × Bool) :
   -- unfolding, so its pattern is not type-correct here.
   exact congrFun (congrArg DFunLike.coe (NodalGluing.Iso.branchEquiv_ofBranchEquiv ..)) fb
 
+/-- The isomorphism `TreeCurve.moveSpecialPointsIsoOfSmul` sends each component of `C` to the same
+component of the moved tree, whose components are those of `C`. -/
+@[simp]
+theorem vertexEquiv_moveSpecialPointsIsoOfSmul (v : C.V) :
+    (moveSpecialPointsIsoOfSmul hx hg).toIso.vertexEquiv v = v := by
+  rw [moveSpecialPointsIsoOfSmul, Iso.toIso_mk']
+  -- As in `branchEquiv_moveSpecialPointsIsoOfSmul`, the components of the moved tree are those of
+  -- `C` only up to unfolding, so the lemma is applied as a term.
+  exact congrFun (congrArg DFunLike.coe (NodalGluing.Iso.vertexEquiv_ofBranchEquiv ..)) v
+
 /-- The map of glued curves of `TreeCurve.moveSpecialPointsIsoOfSmul` sends the class of the
 point `z` of a component `v` to the class of the point `g v • z` of `v`. -/
 theorem gluedCurveHomeomorph_moveSpecialPointsIsoOfSmul_mk (v : C.V) (z : OnePoint ℂ) :
