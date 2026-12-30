@@ -1064,18 +1064,13 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
     Preadditive.zsmul_comp]
   simp only [Functor.map_comp, Category.assoc]
   rw [σ.pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification k I s htt' hdim]
-  have hBC := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t'))
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
-    (f' := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)))
-    (f := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
-      (I := I) (Subtype.coe_le_coe.2 htt'.le))))
-    (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le)).inv.naturality
-      (o.restrictNormalIso s I t').hom
-  simp only [Functor.comp_map] at hBC
-  rw [reassoc_of% hBC, ← Functor.map_comp_assoc, ← Functor.mapIso_hom (F := Sheaf.pushforward _ _),
-    pushforward_mapIso_restrictNormalIso, restrictNormalPushforwardIso_hom,
-    restrictNormalPushforwardIso_hom]
+  rw [o.pushforward_map_pullback_map_restrictNormalIso_hom_comp_baseChangeIsoOfIso_inv_app_assoc s I
+      (t := t') (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+      (f' := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)))
+      (f := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
+        (I := I) (Subtype.coe_le_coe.2 htt'.le))))
+      (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le),
+    ← Functor.map_comp_assoc, restrictNormalPushforwardIso_hom, restrictNormalPushforwardIso_hom]
   simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [o.normalIso_coboundary I (Subtype.coe_lt_coe.2 htt') hdim]
   simp only [Preadditive.comp_zsmul]
@@ -1084,7 +1079,7 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
     (σ.restrictRegStratumIicOrientationSheafIso k I s t').inv, Iso.inv_hom_id,
     CategoryTheory.Functor.map_id, Category.id_comp]
   simp only [← Category.assoc]
-  congr 2
+  refine eq_whisker (eq_whisker ?_ _) _
   simp only [Category.assoc]
   rw [o.sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv_comp_pre_assoc s
     _ htt' hdim]
