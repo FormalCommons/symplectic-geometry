@@ -168,9 +168,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     T u hTu ↦ ?_⟩
   choose SA fA hA using fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
   choose SB fB hB using fun z : L.atInfty.bubblingZ ↦ hTu.exists_atInfty z.val z.property
-  obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
-      U, ιT, ιS, hH, -, _, _, _, _, _, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
-      hstab, ⟨ι, hι, hιr, -⟩, hsame, hreg⟩ :=
+  obtain ⟨_, _, -, -, -, -, -, -, -, ⟨C⟩⟩ :=
     H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA
       (fun z ↦ (hA z).isBalanced) (fun z ↦ (hA z).isAttached) fA
       (fun z ↦ (hA z).isFullSubtreeEmbedding) (fun z ↦ (hA z).parent_root)
@@ -179,31 +177,37 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       (fun z ↦ (hB z).w_root) hTu.w_of_parent_eq_some_root hy
       fun k ↦ (hV k).toIsStableAttached
   -- The root sphere of the tree with the children placed is `L.w₀`.
-  have hW0 : replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
-      (fun a : t ↦ V a) (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root = L.w₀ := by
-    rw [hroot, replaceLeavesSphere_spliceAllNeckTreesInl, hH.inl.sphere_eq, hTu.sphere_root]
+  have hW0 : replaceLeavesSphere
+      (spliceNecksSphere C.U fun (r : range (C.ιT ∘ C.nt)) _ _ ↦ C.U r ∞) (fun a : C.t ↦ V a)
+      (C.R.spliceAllNeckTrees (C.ιT ∘ C.nt) C.hleaf (fun a : C.t ↦ S a)).root = L.w₀ := by
+    rw [C.root_eq, replaceLeavesSphere_spliceAllNeckTreesInl, C.isHangEmbedding.inl.sphere_eq,
+      hTu.sphere_root]
   -- The non-constant spheres, with the children of `s ∪ t`.
-  have hsameF := hsame.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
-    (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_union V hst)))
+  have hsameF := C.hasSameSpheres.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
+    (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_union V C.disjoint)))
   -- Smoothness and pseudoholomorphy hold for constant maps, so they pass to the new tree.
-  have hP := hreg (fun w ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧ IsPseudoholomorphic
+  have hP := C.forall_sphere (Q := fun w ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧ IsPseudoholomorphic
       OnePoint.almostComplexStructure (σ.J L.b₀) w)
     (fun m ↦ ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩)
     (fun c ↦ ⟨hTu.contMDiff c, hTu.isPseudoholomorphic c⟩)
     fun k j ↦ ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩
-  have hinf' (k : κ) (hk : k ∉ s ∪ t) : Tendsto (fun ν ↦ y k ((φ ∘ ψ) ν)) atTop (𝓝 ∞) :=
-    (hinf k (Finset.notMem_union.1 hk).1 (Finset.notMem_union.1 hk).2).comp hψ.tendsto_atTop
+  have hinf' (k : κ) (hk : k ∉ C.s ∪ C.t) :
+      Tendsto (fun ν ↦ y k ((C.φ ∘ C.ψ) ν)) atTop (𝓝 ∞) :=
+    (C.tendsto_infty k (Finset.notMem_union.1 hk).1 (Finset.notMem_union.1 hk).2).comp
+      C.strictMono_ψ.tendsto_atTop
   -- The children of `s ∪ t`, as they index the embeddings above.
-  let mem (k : {k // k ∈ s ∪ t}) : {k // k ∈ s ∨ k ∈ t} := ⟨k, Finset.mem_union.1 k.property⟩
-  by_cases hne : (∃ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∨
+  let mem (k : {k // k ∈ C.s ∪ C.t}) : {k // k ∈ C.s ∨ k ∈ C.t} :=
+    ⟨k, Finset.mem_union.1 k.property⟩
+  by_cases hne :
+      (∃ X, X ≠ (C.R.spliceAllNeckTrees (C.ιT ∘ C.nt) C.hleaf (fun a : C.t ↦ S a)).root) ∨
       ¬ ∀ z z', L.w₀ z = L.w₀ z'
   · -- Erase the root if it is constant with fewer than two children.
     obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', hsame'⟩ :=
-      exists_root_contraction _ hatt hstab (by rwa [hW0])
-    choose ι' _ hι' using fun k : {k // k ∈ s ∨ k ∈ t} ↦
-      exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
-    refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hP (f X)).1,
-      fun X ↦ (hP (f X)).2, hatt', .inl hstab'.two_le_natCard,
+      exists_root_contraction _ C.isAttached C.two_le_natCard (by rwa [hW0])
+    choose ι' _ hι' using fun k : {k // k ∈ C.s ∨ k ∈ C.t} ↦
+      exists_embedding_comp_eq hf hrange hpar hw' (C.isFullSubtreeEmbedding k) (C.root_ne k)
+    refine ⟨C.φ ∘ C.ψ, C.strictMono_φ.comp C.strictMono_ψ, C.s ∪ C.t, hinf', T', _, ?_,
+      fun X ↦ (hP (f X)).1, fun X ↦ (hP (f X)).2, hatt', .inl hstab'.two_le_natCard,
       ⟨fun k ↦ ι' (mem k), fun k ↦ hι' (mem k)⟩, hsame'.trans hsameF⟩
     · rcases hroot' with h | h
       · exact .inl (by rw [h, hW0])
@@ -212,9 +216,10 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   · -- The tree has a single level, with a constant sphere.
     push Not at hne
     obtain ⟨hone, hconst⟩ := hne
-    refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', _, _, .inl hW0, fun X ↦ (hP X).1,
-      fun X ↦ (hP X).2, hatt, .inr ⟨hone, hW0, hconst⟩,
-      ⟨fun k ↦ ι (mem k), fun k ↦ hι (mem k)⟩, hsameF⟩
+    refine ⟨C.φ ∘ C.ψ, C.strictMono_φ.comp C.strictMono_ψ, C.s ∪ C.t, hinf', _, _, .inl hW0,
+      fun X ↦ (hP X).1, fun X ↦ (hP X).2, C.isAttached, .inr ⟨hone, hW0, hconst⟩,
+      ⟨fun k ↦ spliceAllNeckTreesEmbedding C.ιS (mem k),
+        fun k ↦ C.isFullSubtreeEmbedding (mem k)⟩, hsameF⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
