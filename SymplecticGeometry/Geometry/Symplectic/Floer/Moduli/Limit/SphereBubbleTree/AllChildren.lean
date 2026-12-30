@@ -79,8 +79,10 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
 
 * `Trajectory.SphereBubbleTreeLimit.IsLevelReadings`: readings and centres of the levels of a tree
   of a limit, given by its trees at the bubbling points, as the merge step gives them.
-* `Trajectory.SphereBubbleTreeLimit.AllChildrenMerge`: the data of the first alternative of the
-  merge step, with its parts as named fields, so that callers need not take it apart by position.
+* `Trajectory.SphereBubbleTreeLimit.AllChildrenMerge`: a tree of spheres merging the tree of a
+  limit with the trees of all the children, with the trees it joins, the readings and centres of
+  the levels of the limit's tree, and where each of its levels comes from: the first alternative
+  of the merge step.
 
 ## Main results
 
@@ -510,9 +512,8 @@ sequence of indices. These are the data of the first alternative of
   `Complex.equivRealProdCLM` (`0` for `none`, the image of `invChart (y k ν)` for `some k`), such
   that `R` is `P` with the leaf of each index replaced by its tree and the constant sphere
   `L.w₀ ∞` on the other levels of `P` (`BubbleLevelTree.IsReplaceLeavesEmbedding`);
-* trees `SA z`, `SB z` of `L` at its bubbling points in the two charts, their embeddings `fA z`,
-  `fB z` into `T` (`SphereBubbleTreeLimit.IsTreeAt`), and readings `Rd.R` and centres `Rd.p` of
-  the levels of `T` (`BubbleLevelTree.ReadingsAndCentres`), as in `Merge.lean`;
+* readings `rd` and centres `p` of the levels of `T`, given by trees of `L` at its bubbling
+  points in the two charts (`SphereBubbleTreeLimit.IsLevelReadings`);
 * a set `D` of levels of `T` that go into `R` through `ιT` with their spheres, a level of `T`
   outside `D` being its root and `L.w₀` then being constant, and embeddings `ιK k` through which
   every tree `S k` is a full subtree of `R` with its spheres, such that every level of `R` is
@@ -521,25 +522,26 @@ sequence of indices. These are the data of the first alternative of
   constant sphere (`BubbleLevelTree.IsConstRescaledLevel`), and whose points come from one source:
   either each of them is `0` or one of the points `invChart (y k ν)` in the coordinates
   `Complex.equivRealProdCLM`, as for the tree `P`; or, for one level `c` of `T`, each of them is
-  one of the readings `Rd.R c ν (y k ν)` or one of the centres `Rd.p c'` of the children `c'` of
+  one of the readings `rd c ν (y k ν)` or one of the centres `p c'` of the children `c'` of
   `c`, as for the trees of `Merge.lean` at `c`. -/
 structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
     (y : κ → ℕ → OnePoint ℂ) (S : κ → BubbleLevelTree 0) (V : ∀ k, (S k).ι → OnePoint ℂ → M)
     (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M) (Φ : ℕ → ℕ) where
-  /-- The children merged by `Merge.lean`. -/
+  /-- The children whose points do not tend to `∞`, whose trees are merged into `R₀`. -/
   t : Finset κ
-  /-- The tree of `Merge.lean`. -/
+  /-- The tree merging `T` with the trees `S k` for `k ∈ t`, as
+  `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children` builds it. -/
   R₀ : BubbleLevelTree 0
-  /-- The spheres of the tree of `Merge.lean`. -/
+  /-- The spheres of the tree `R₀`. -/
   U₀ : R₀.ι → OnePoint ℂ → M
   tendsto_infty : ∀ k ∉ t, Tendsto (fun ν ↦ y k (Φ ν)) atTop (𝓝 ∞)
   root_U₀ : U₀ R₀.root = L.w₀ ∨ (∀ z z', L.w₀ z = L.w₀ z') ∧ U₀ R₀.root ∞ = L.w₀ ∞
   isAttached_U₀ : R₀.IsAttached U₀
-  /-- The embeddings of the trees of the children of `t` into the tree of `Merge.lean`. -/
+  /-- The embeddings of the trees `S k`, for `k ∈ t`, into `R₀`. -/
   ι₀ : ∀ k : {k // k ∈ t}, (S k).ι ↪ R₀.ι
   isFullSubtreeEmbedding_ι₀ : ∀ k : {k // k ∈ t}, R₀.IsFullSubtreeEmbedding U₀ (S k) (V k) (ι₀ k)
   hasSameSpheres_U₀ : HasSameSpheres U₀ (Sum.elim u (Sigma.uncurry fun k : {k // k ∈ t} ↦ V k))
-  /-- The joined trees: `none` for the tree of `Merge.lean`, `some k` for that of `k ∉ t`. -/
+  /-- The joined trees: `none` for `R₀`, `some k` for `S k` with `k ∉ t`. -/
   A : Set (Option {k // k ∉ t})
   some_mem_A : ∀ k, Option.some k ∈ A
   of_none_notMem_A :
@@ -564,27 +566,11 @@ structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
         (fun i ↦ @Option.rec {k // k ∉ t}
           (fun i ↦ (i.elim R₀ fun k ↦ S k).ι → OnePoint ℂ → M)
           U₀ (fun k ↦ V k) i.val) ιS ιP
-  /-- The trees of `L` at its bubbling points in the affine chart. -/
-  SA : (z : L.affine.bubblingZ) →
-    SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
-      (fun ν y ↦ (x ν).sphereMap (v ν).property (g ν (equivRealProdCLM.symm y)))
-      (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val)
-  /-- The embeddings of the trees `SA z` into `T`. -/
-  fA : ∀ z, (SA z).ι ↪ T.ι
-  isTreeAt_SA : ∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)
-  /-- The trees of `L` at its bubbling points in the chart at `∞`. -/
-  SB : (z : L.atInfty.bubblingZ) →
-    SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
-      (fun ν y ↦ (x ν).sphereMap (v ν).property
-        (g ν (invChart.symm (equivRealProdCLM.symm y))))
-      (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val)
-  /-- The embeddings of the trees `SB z` into `T`. -/
-  fB : ∀ z, (SB z).ι ↪ T.ι
-  isTreeAt_SB : ∀ z, L.IsTreeAt T u invChart.symm
-    (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) (SB z) (fB z)
-  /-- The readings and centres of the levels of `T`. -/
-  Rd : T.ReadingsAndCentres (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
-    (fun z ↦ (SB z).toBubbleTreeLevels) (fun z ↦ fB z)
+  /-- The readings of the levels of `T`. -/
+  rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ
+  /-- The centres of the levels of `T`. -/
+  p : T.ι → ℕ → ℝ × ℝ
+  isLevelReadings : L.IsLevelReadings T u rd p
   /-- The levels of `T` that go into the merged tree. -/
   D : Set T.ι
   /-- The embedding of the levels of `D` into the merged tree. -/
@@ -597,15 +583,8 @@ structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
   levels : ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ιK k j = X) ∨
     R.IsConstRescaledLevel U Φ (fun (src : Option T.ι) z ↦ src.elim
       (z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)))
-      fun c ↦ (∃ k, z = fun ν ↦ Rd.R c ν (y k ν)) ∨
-        ∃ c', T.parent c' = Option.some c ∧ z = Rd.p c') X
-
-/-- The readings and centres of the merge step are readings and centres of the levels of `T`. -/
-theorem AllChildrenMerge.isLevelReadings {L : SphereBubbleTreeLimit e δ η x v g} {κ : Type}
-    {y : κ → ℕ → OnePoint ℂ} {S : κ → BubbleLevelTree 0} {V : ∀ k, (S k).ι → OnePoint ℂ → M}
-    {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} {Φ : ℕ → ℕ}
-    (m : L.AllChildrenMerge y S V T u Φ) : L.IsLevelReadings T u m.Rd.R m.Rd.p :=
-  (isLevelReadings_def ..).2 ⟨m.SA, m.fA, m.isTreeAt_SA, m.SB, m.fB, m.isTreeAt_SB, m.Rd, rfl, rfl⟩
+      fun c ↦ (∃ k, z = fun ν ↦ rd c ν (y k ν)) ∨
+        ∃ c', T.parent c' = Option.some c ∧ z = p c') X
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
@@ -652,10 +631,10 @@ Then, along a subsequence `Ψ ∘ φ` of `Ψ`, one of the following holds:
   `f`, its sum over the spheres `u` plus its sum over the spheres of all the trees `S k` is
   `0`.
 
-All of this is about the given sequences: the trees `SA z`, `SB z` and the readings and centres
-`Rd` of these data are those of `L`, and only the subsequence `Ψ ∘ φ` of `Ψ` along which the trees
-of rescaled differences are taken is new. So a merge step for one component can refine the
-subsequence chosen for another (`Ψ = id` gives a subsequence of the whole sequence).
+All of this is about the given sequences: the readings and centres `rd`, `p` of these data are
+given by trees of `L` itself at its bubbling points, and only the subsequence `Ψ ∘ φ` of `Ψ`
+along which the trees of rescaled differences are taken is new. So a merge step for one component
+can refine the subsequence chosen for another (`Ψ = id` gives a subsequence of the whole sequence).
 
 For the energy, `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy` turns the sum over the
 spheres `u` into `L.totalEnergy`, the energy of `L.w₀` plus the masses of the bubbling points
@@ -845,13 +824,10 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
       hasSameSpheres := hsame'.trans hsameA
       isFullSubtreeEmbedding_ιS := hfull
       join := ?_
-      SA := SA
-      fA := fA
-      isTreeAt_SA := hTA
-      SB := SB
-      fB := fB
-      isTreeAt_SB := hTB
-      Rd := Rd
+      rd := Rd.R
+      p := Rd.p
+      isLevelReadings := (SphereBubbleTreeLimit.isLevelReadings_def ..).2
+        ⟨SA, fA, hTA, SB, fB, hTB, Rd, rfl, rfl⟩
       D := D
       ιT := ιT
       ιK := ιK
@@ -937,7 +913,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_embedding_or_forall_
     T u hT Ψ hΨ ↦ ?_⟩
   obtain ⟨φ, hφ, hm | h⟩ := H hb hab hg hginf hg' hv L hη hL0 hy hV hT hΨ
   · obtain ⟨m⟩ := hm
-    exact ⟨φ, hφ, .inl ⟨m.R, m.U, m.D, m.ιT, m.ιK, m.Rd.R, m.Rd.p, m.isStablePseudoholomorphic,
+    exact ⟨φ, hφ, .inl ⟨m.R, m.U, m.D, m.ιT, m.ιK, m.rd, m.p, m.isStablePseudoholomorphic,
       m.hasSameSpheres, m.U_ιT, m.of_notMem_D, m.isFullSubtreeEmbedding_ιK, m.isLevelReadings,
       m.levels⟩⟩
   · exact ⟨φ, hφ, .inr h⟩
