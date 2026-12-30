@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Energy
 public import SymplecticGeometry.Algebra.BigOperators.Fin
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
 import SymplecticGeometry.Topology.Instances.AddCircle.EquivIco
 
@@ -58,8 +59,9 @@ of spherical classes along the points.
 * `SymplecticGeometry.Floer.BubblingLimit.tree_sphere_ofLevels_image_of`: the tree and the
   spheres of the limit at the image of a point of the strip have every property of the tree
   `R` and the spheres `U` there, such as the source of each level;
-  `SymplecticGeometry.Floer.BubblingLimit.exists_equiv_sphere_ofLevels_image` reads each level
-  of that tree as a level of `R` there, with the same sphere.
+  `SymplecticGeometry.Floer.BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image`
+  matches the levels of that tree with those of `R` there by an equivalence that is a full
+  subtree embedding in each direction, along which the sources of the levels are carried.
 * `SymplecticGeometry.Floer.BubblingLimit.hasSameSpheres_sphere_ofLevels_image`: the
   non-constant spheres of the tree of the limit at the image of a point of the strip are those
   of the spheres `U` there; `SymplecticGeometry.Floer.BubblingLimit.hasSphereSum_sphere_ofLevels`
@@ -329,19 +331,38 @@ theorem tree_sphere_ofLevels_image_of {i : Fin (k + 1)} {z : ℝ × ℝ}
   rwa [AddCircle.mk_fst_equivIco_coe_snd_of_mem (by simpa using (hZP i hz).2)]
 
 /-- **The levels of the tree of the limit at a point.** The levels of the tree of the limit at
-the image `(z.1, ↑z.2)` of a point `z` of `Z (lev i) ∪ P i` are, one to one, those of the tree
-`R i z`, with the same spheres. -/
-theorem exists_equiv_sphere_ofLevels_image {i : Fin (k + 1)} {z : ℝ × ℝ}
+the image `(z.1, ↑z.2)` of a point `z` of `Z (lev i) ∪ P i` match those of the tree `R i z` along
+an equivalence `ε` that, in each direction, is a full subtree embedding: it keeps bubbling points,
+parents and spheres, and covers children. So `IsFullSubtreeEmbedding.toIsLevelMap` and
+`BubbleLevelTree.IsConstRescaledLevel.map_isLevelMap` carry the source of a level of `R i z` to
+its image in the tree of the limit, and back. -/
+theorem exists_equiv_isFullSubtreeEmbedding_ofLevels_image {i : Fin (k + 1)} {z : ℝ × ℝ}
     (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i) :
     ∃ ε : ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P
         hZP R U hU hβ hne).tree
           ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩).ι ≃ (R i z).ι,
-      ∀ X, (ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P
-        hZP R U hU hβ hne).sphere
-          ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩ X = U i z (ε X) :=
+      BubbleLevelTree.IsFullSubtreeEmbedding
+        ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P
+          hZP R U hU hβ hne).tree
+            ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩)
+        ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P
+          hZP R U hU hβ hne).sphere
+            ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩)
+        (R i z) (U i z) ε.symm.toEmbedding ∧
+      (R i z).IsFullSubtreeEmbedding (U i z)
+        ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P
+          hZP R U hU hβ hne).tree
+            ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩)
+        ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P
+          hZP R U hU hβ hne).sphere
+            ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩)
+        ε.toEmbedding :=
   tree_sphere_ofLevels_image_of hz
-    (Φ := fun T V ↦ ∃ ε : T.ι ≃ (R i z).ι, ∀ X, V X = U i z (ε X))
-    ⟨Equiv.refl _, fun _ ↦ rfl⟩
+    (Φ := fun T V ↦ ∃ ε : T.ι ≃ (R i z).ι,
+      T.IsFullSubtreeEmbedding V (R i z) (U i z) ε.symm.toEmbedding ∧
+        (R i z).IsFullSubtreeEmbedding (U i z) T V ε.toEmbedding)
+    ⟨Equiv.refl _, BubbleLevelTree.IsFullSubtreeEmbedding.refl _ _,
+      BubbleLevelTree.IsFullSubtreeEmbedding.refl _ _⟩
 
 /-- The non-constant spheres of the tree of the limit at the image `(z.1, ↑z.2)` of a point `z`
 of `Z (lev i) ∪ P i` are those of the spheres `U i z`, with the same maps. -/
