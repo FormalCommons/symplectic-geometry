@@ -96,13 +96,13 @@ theorem regLocusSliceNormalOrientationIso_self (I : Finset A) :
   -- the normal factor `E_∅` is a product over the empty set `I ∖ I`
   have : Subsingleton ((α : (I \ I : Finset A)) → E α) :=
     ⟨fun _ _ ↦ funext fun α ↦ absurd α.property (by simp)⟩
-  have hC : IsLocalHomeomorph (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))) :=
-    hν.isOpen_of_subsingleton.isOpenEmbedding_subtypeVal.isLocalHomeomorph
+  have hF : finrank ℝ ((α : (I \ I : Finset A)) → E α) = 0 := finrank_zero_of_subsingleton
+  have hC := hν.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero hF
   have hid : IsLocalHomeomorph (ContinuousMap.id (𝒜.regLocus I)) :=
     (Homeomorph.refl _).isLocalHomeomorph
   refine Iso.ext ?_
   rw [regLocusSliceNormalOrientationIso_hom,
-    hν.sliceOrientationSheafIso_eq_of_finrank_eq_zero k finrank_zero_of_subsingleton hC,
+    hν.sliceOrientationSheafIso_eq_of_finrank_eq_zero k hF,
     Iso.trans_hom, Category.assoc,
     orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k _ _ _ _ (ContinuousMap.id _) _ hC
       hid _ (by rw [regLocusSliceFootprint_self, ContinuousMap.id_comp]),
