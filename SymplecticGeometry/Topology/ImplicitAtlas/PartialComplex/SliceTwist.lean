@@ -348,8 +348,10 @@ theorem preimage_regLocusSliceSMul_deformationSliceZeroSupportHom_subset {I J B 
 `F = E_(B ∖ I)`, `n = dim F + a`, `M = o_B^∨` and `g ∈ Γ_B`. On the source
 `H_n(F × Y_IJ, F × Y_IJ ∖ deformationSlice⁻¹ Z_K; M)`, let `g` act diagonally: by the map induced
 by its action `deformationSliceMulAction` on `F × Y_IJ`, followed by the change of coefficients
-along its action on `M`; by `TopPair.homologyMap_diagonalChainAction_map_eq`, this is the action
-of `g` on the homology of Tau Ceti's diagonal chain action `TopPair.diagonalChainAction`. On the
+along its action on `M`. The two commute
+(`TopPair.singularHomologyMap_singularHomologyCoefficientMap`), and by
+`TopPair.homologyMap_diagonalChainAction_map_eq` their composite is the action of `g` on the
+homology of Tau Ceti's diagonal chain action `TopPair.diagonalChainAction`. On the
 target `Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨`, let `g` act by the map induced by its action
 `regLocusSliceSMul` on `Y_IJ`, tensored with the action of its restriction to `Γ_I` on `o_I^∨`.
 Then at each compact set `K`, the component of `deformationSliceLocalHomologyIso` intertwines

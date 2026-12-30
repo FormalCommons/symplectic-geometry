@@ -283,6 +283,7 @@ theorem whiskerLeft_map_comp_orientationSplittingKoszulTensorDualNatIso_hom_app
   erw [ht]
   rw [hl, ← hdet, SignType.coe_mul]
   erw [Preadditive.comp_zsmul, Category.comp_id, Preadditive.zsmul_comp, Category.id_comp]
+  -- The two sides differ only in the name `sF` for the sign of the determinant on `E_(B∖I)`.
   rfl
 
 end Representation
