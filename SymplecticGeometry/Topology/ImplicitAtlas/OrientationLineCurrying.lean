@@ -5,12 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Category.ModuleCat.FiniteProjective.DualTensor
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
 
 /-!
-# Splittings of orientation lines along `I ⊆ J ⊆ K` and the currying of internal homs
+# Splittings of orientation lines: currying of internal homs and twists by dual lines
 
 Let `ρ α` be real representations on finite-dimensional normed spaces `E α`, `k` a commutative
 ring and `I ⊆ J ⊆ K` finite sets of indices. Write `L_X = k ⊗ o(E_X)` as an object of
@@ -42,6 +43,14 @@ Both follow from the coherence of precomposition and currying with the associato
 `CategoryTheory.MonoidalClosed.pre_comp_ihomCurryNatIso_hom_comp_whiskerRight_eq` and its sheaf
 form `CategoryTheory.Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_eq`.
 
+For `I ⊆ B`, the file also trades a twist by the dual line `L_B^∨` for an internal hom out of
+`L_(B∖I)` followed by a twist by `L_I^∨`:
+
+* `Representation.orientationSplittingKoszulTensorDualNatIso`: the natural isomorphism
+  `H ⊗ L_B^∨ ≅ Hom(L_(B∖I), H) ⊗ L_I^∨` of functors of the `k`-module `H`, the case of
+  `ModuleCat.tensorDualNatIsoOfTensorIso` for the inverse of the Koszul-signed splitting;
+  `orientationSplittingKoszulTensorDualNatIso_hom_app_tmul` describes it on elements.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -65,7 +74,7 @@ namespace Representation
 variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] {E : A → Type w}
   [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] (ρ : ∀ α, Representation ℝ (Γ α) (E α)) (k : Type w)
-  [CommRing k] {I J K : Finset A}
+  [CommRing k] {I J K B : Finset A}
 
 /-- **The splittings of orientation lines along `I ⊆ J ⊆ K`, as morphisms of `ModuleCat k`.**
 With `L_X = k ⊗ o(E_X)`, `Λ₁ = L_(K∖J)` and `Λ₂ = L_(J∖I)`, let `κ : Λ₁ ⊗ Λ₂ ⟶ L_(K∖I)` be the
@@ -170,5 +179,39 @@ theorem orientationSplittingKoszul_sheafCompose_comp_sheafComposeIhomTensorIso_h
   have h := Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_eq _ _ _ _
     (orientationSplittingKoszul_symm_whiskerRight_comp ρ k hIJ hJK) G
   simpa only [pre_map, sheafCompose_comp, NatTrans.comp_app, Category.assoc] using h
+
+/-- **Twisting by the dual orientation line of `E_B` as an internal hom followed by a twist.**
+For `I ⊆ B`, with `L_X = k ⊗ o(E_X)` and `L_X^∨` its `k`-linear dual, the natural isomorphism
+`H ⊗ L_B^∨ ≅ Hom(L_(B∖I), H) ⊗ L_I^∨` of functors of a `k`-module `H`: the isomorphism
+`ModuleCat.tensorDualNatIsoOfTensorIso` of the inverse `L_(B∖I) ⊗ L_I ≅ L_B` of the Koszul-signed
+splitting (`orientationSplittingKoszulIso`), with no further sign. It applies since the
+orientation lines are invertible, hence finite and projective. -/
+def orientationSplittingKoszulTensorDualNatIso (h : I ⊆ B) :
+    tensorRight (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule (∀ α : B, E α)))) ≅
+      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (B \ I : Finset A), E α))) ⋙
+        tensorRight (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule (∀ α : I, E α)))) :=
+  ModuleCat.tensorDualNatIsoOfTensorIso (orientationSplittingKoszulIso ρ k h)
+
+theorem orientationSplittingKoszulTensorDualNatIso_def (h : I ⊆ B) :
+    orientationSplittingKoszulTensorDualNatIso ρ k h =
+      ModuleCat.tensorDualNatIsoOfTensorIso (orientationSplittingKoszulIso ρ k h) :=
+  (rfl)
+
+/-- **`orientationSplittingKoszulTensorDualNatIso` on elements.** Let `s : L_(B∖I) ⊗ L_I ≅ L_B`
+be `orientationSplittingKoszulIso`, the inverse of the Koszul-signed splitting. For `x ∈ L_(B∖I)`
+and `y ∈ L_I`, read `Hom(L_(B∖I), H) ⊗ L_I^∨` through the evaluation `f ⊗ χ ↦ χ y • f x` (with
+`f x` the internal-hom evaluation `ihom.ev`). Then the image of `v ⊗ φ`, for `v ∈ H` and
+`φ ∈ L_B^∨`, is `φ (s (x ⊗ y)) • v`. -/
+theorem orientationSplittingKoszulTensorDualNatIso_hom_app_tmul (h : I ⊆ B) (H : ModuleCat.{w} k)
+    (v : H) (φ : Module.Dual k (k ⊗[ℤ] orientationModule (∀ α : B, E α)))
+    (x : k ⊗[ℤ] orientationModule (∀ α : (B \ I : Finset A), E α))
+    (y : k ⊗[ℤ] orientationModule (∀ α : I, E α)) :
+    TensorProduct.lift ((LinearMap.lsmul k H).compl₁₂ (Module.Dual.eval k _ y)
+        (((ihom.ev _).app H).hom ∘ₗ TensorProduct.mk k _ _ x)).flip
+      ((orientationSplittingKoszulTensorDualNatIso ρ k h).hom.app H (v ⊗ₜ φ)) =
+      φ ((orientationSplittingKoszulIso ρ k h).hom (x ⊗ₜ y)) • v := by
+  rw [orientationSplittingKoszulTensorDualNatIso_def]
+  exact ModuleCat.tensorDualNatIsoOfTensorIso_hom_app_tmul (orientationSplittingKoszulIso ρ k h) H v
+    φ x y
 
 end Representation

@@ -111,6 +111,14 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   type. `simp` indexes these lemmas by the type of the equation, so each applies only to
   equations in its own ambient space.
 
+  At a concrete space `X = TopCat.of Y`, `simp` first reduces the codomain `↑(TopCat.of Y)` in
+  the type of the coercion of `ofHomeomorph X S hS` or `ofSpaceHomeomorph X` to `Y`, while the
+  index of a simp lemma keeps that codomain as a projection, which does not match `Y`. So a
+  `@[simp]` lemma about such a coercion at `TopCat.of Y` marks the type of the coercion with
+  `no_index`, as in `DFunLike.coe (F := no_index _) (ofSpaceHomeomorph (TopCat.of Y)) x`; see
+  `CirclePair.ofSpaceHomeomorph_freeOrbitOne`, and the note on the same cause in
+  `SymplecticGeometry.Topology.Category.TopCat.Monoidal`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
