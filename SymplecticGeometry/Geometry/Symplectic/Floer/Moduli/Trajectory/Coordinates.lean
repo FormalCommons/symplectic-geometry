@@ -11,6 +11,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
+import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 import TauCeti.AlgebraicTopology.Sphere.SimplyConnected
 
 /-!
@@ -69,6 +70,9 @@ read off as a map on the glued curve.
   cylinder of the same index whose points of attachment have the same coordinates are equal.
 * `TrajectoryDomain.injective_of_cylinderCoord_attachmentPoint_eq`: pairwise distinct roots on one
   cylinder, attached at the shifted coordinates `(c + (y l).1, (y l).2)`, have distinct `y l`.
+* `TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`: for sequences of such roots
+  whose shifted coordinates converge, the points `y l` can be chosen in `ℝ × ℝ` so that they
+  converge too.
 * `SymplecticGeometry.Floer.TrajectoryDomain.joined_spherePoint_cylinderPoint`: in the punctured
   domain, every point of a component that is not a cylinder is joined by a path to every point
   of the cylinder to which it is attached, through the components of the dual tree between them.
@@ -447,6 +451,32 @@ theorem injective_of_cylinderCoord_attachmentPoint_eq
     Function.Injective y := fun l l' h ↦
   ha (D.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none (hpar l) (hpar l')
     (by rw [hidx, hidx]) (by rw [hy, hy, h]))
+
+open Filter Topology in
+/-- **Lifts of the shifted attachment points of distinct roots.** Let `v a k`, for `a` in a type
+`s`, be components of trajectory domains `D k` without a parent, pairwise distinct for each `k`,
+all attached to the cylinder `j k`, at points whose coordinates `(s_{a,k}, t_{a,k})` satisfy
+`s_{a,k} - τ k → s₀` and `t_{a,k} → t₀`, and let `t₁ ∈ ℝ` be a lift of `t₀`. Then there are
+points `y a k ∈ ℝ × ℝ`, pairwise distinct for every `k`, with
+`(s_{a,k}, t_{a,k}) = (τ k + (y a k).1, (y a k).2)`, that tend to `(s₀, t₁)`. -/
+theorem exists_injective_tendsto_lift_of_parent_eq_none {D : ℕ → TrajectoryDomain} {s : Type*}
+    {v : s → ∀ k, {v // v ∉ range (D k).cylinders}} (hv : ∀ k, Function.Injective (v · k))
+    (hroot : ∀ a k, (D k).parent (v a k) = none) {j : ∀ k, Fin ((D k).length + 1)}
+    (hj : ∀ a k, (D k).attachedIndex (v a k) = j k) {τ : ℕ → ℝ} {s₀ : ℝ}
+    {t₀ : AddCircle (1 : ℝ)}
+    (hs₀ : ∀ a, Tendsto (fun k ↦ (OnePoint.cylinderCoord ((D k).attachmentPoint (v a k))).1 - τ k)
+      atTop (𝓝 s₀))
+    (ht₀ : ∀ a, Tendsto (fun k ↦ (OnePoint.cylinderCoord ((D k).attachmentPoint (v a k))).2)
+      atTop (𝓝 t₀))
+    {t₁ : ℝ} (ht₁ : (t₁ : AddCircle (1 : ℝ)) = t₀) :
+    ∃ y : s → ℕ → ℝ × ℝ,
+      (∀ a k, OnePoint.cylinderCoord ((D k).attachmentPoint (v a k)) =
+        (τ k + (y a k).1, ((y a k).2 : AddCircle (1 : ℝ)))) ∧
+      (∀ k, Function.Injective (y · k)) ∧ ∀ a, Tendsto (y a) atTop (𝓝 (s₀, t₁)) := by
+  choose y hy hlim using fun a ↦
+    AddCircle.exists_eq_add_coe_tendsto_of_tendsto (hs₀ a) (ht₁ ▸ ht₀ a)
+  exact ⟨y, hy, fun k ↦ (D k).injective_of_cylinderCoord_attachmentPoint_eq (hv k) (hroot · k)
+    (hj · k) fun a ↦ hy a k, hlim⟩
 
 /-- **A tree of spheres is joined to its cylinder in the punctured domain.** For a component `v`
 that is not a cylinder, every point of `v` is joined by a path in the punctured domain to every
