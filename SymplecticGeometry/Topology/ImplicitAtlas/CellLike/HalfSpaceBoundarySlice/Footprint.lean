@@ -61,6 +61,40 @@ open CategoryTheory Set Topology TopCat SymplecticGeometry TensorProduct Set.Not
 
 universe u
 
+namespace SymplecticGeometry
+
+/-- **The transport along a homeomorphism after the isomorphism of a local homeomorphism.** Let
+`φ : M ≃ₜ N` be a homeomorphism and `ψ : N → P`, `ψ' : M → P` local homeomorphisms with
+`ψ ∘ φ = ψ'`, the spaces charted with corners on the same `E`, with models `I₁`, `I₂` and `I'`.
+Then `φ^*` of the isomorphism `ψ^* 𝔬_P ≅ 𝔬_N` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`,
+followed by the transport `φ^* 𝔬_N ≅ 𝔬_M` of `orientationSheafPullbackIsoOfFinrankEq`, is the
+identification `φ^* ψ^* ≅ ψ'^*` of `TopCat.Sheaf.pullbackCompIsoOfEq` followed by the isomorphism
+`ψ'^* 𝔬_P ≅ 𝔬_M`. -/
+theorem orientationSheafPullbackIsoOfFinrankEq_comp_of_eq (k : Type u) [Ring k] {M N P : Type u}
+    [TopologicalSpace M] [TopologicalSpace N] [TopologicalSpace P] [T2Space M] [T2Space P] {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {H₁ H₂ H' : Type*} [TopologicalSpace H₁] [TopologicalSpace H₂]
+    [TopologicalSpace H'] (I₁ : ModelWithCorners ℝ E H₁) (I₂ : ModelWithCorners ℝ E H₂)
+    (I' : ModelWithCorners ℝ E H') [ChartedSpace H₁ M] [ChartedSpace H₂ N] [ChartedSpace H' P]
+    (φ : M ≃ₜ N) (ψ : C(N, P)) (ψ' : C(M, P)) (hψ : IsLocalHomeomorph ψ)
+    (hψ' : IsLocalHomeomorph ψ') (hw : ∀ x, ψ (φ x) = ψ' x) :
+    (Sheaf.pullback (ModuleCat.{u} k) (ofHom φ.toContinuousMap)).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I' ψ hψ).hom ≫
+      (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ rfl φ).hom =
+    (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := ofHom φ.toContinuousMap) (g := ofHom ψ)
+        (h := ofHom ψ') (by ext x; exact hw x)).hom.app (orientationSheaf k P I') ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁ I' ψ' hψ').hom := by
+  -- the charts of `N` pulled back to `M`
+  let c : ChartedSpace H₂ M := φ.symm.chartedSpace
+  have hc := orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₂ I₂ I'
+    φ.toContinuousMap ψ ψ' φ.isLocalHomeomorph hψ hψ' (ContinuousMap.ext hw)
+  rw [Iso.comp_inv_eq, Category.assoc] at hc
+  rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, eqToIso.hom, reassoc_of% hc,
+    ← Functor.map_comp_assoc, Iso.hom_inv_id, CategoryTheory.Functor.map_id, Category.id_comp,
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_eqToHom]
+  exact (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ rfl).symm
+
+end SymplecticGeometry
+
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
 variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
@@ -298,6 +332,37 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
         ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))))), ← NatTrans.naturality_assoc]
   simp only [Functor.comp_map]
   refine whisker_eq _ ?_
+  -- the transport along `β` after the isomorphism of `∂ψ_C` is the isomorphism of `ψ'`
+  have hβ :=
+    letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+      hf).boundary.chartedSpace
+    orientationSheafPullbackIsoOfFinrankEq_comp_of_eq k
+      (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+          ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
+      (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+          ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
+      (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+          ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
+      (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+        hf).boundarySliceHomeomorph _ (σ.regStratumSliceFootprintBoundary h t hf)
+      ((𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)).isLocalHomeomorph_restrictModelWithCornersBoundary
+          _ _ rfl)
+      (σ.isLocalHomeomorph_regStratumSliceFootprintBoundary h t hf)
+      (σ.restrictModelWithCornersBoundary_boundarySliceHomeomorph_apply h t hf)
+  rw [regStratumBoundarySliceOrientationSheafIso_def, Iso.trans_hom, Iso.symm_hom,
+    reassoc_of% hβ, Iso.hom_inv_id, Category.comp_id, Sheaf.pullbackCompIsoOfEq_hom_naturality]
+  simp only [← Category.assoc]
+  congr 1
   trace_state
   sorry
 
