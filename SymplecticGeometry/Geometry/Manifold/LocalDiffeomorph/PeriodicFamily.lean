@@ -22,7 +22,8 @@ manifold `M`, `1`-periodic in `t` and smooth on `univ ×ˢ ball 0 ρ`, with `κ 
 `1`-periodic in its second variable, with `u (s, t) → γ t` as `s → ∞` locally uniformly in `t`,
 can then be written for large `s` as `u (s, t) = κ (t, v (s, t))`, with `v` smooth, `1`-periodic
 in `t`, small, and tending to `0` uniformly in `t`
-(`exists_contDiffOn_eq_apply_of_tendsto_atTop`).
+(`exists_contDiffOn_eq_apply_of_tendsto_atTop`), and likewise as `s → -∞`
+(`exists_contDiffOn_eq_apply_of_tendsto_atBot`, by the reflection `(s, t) ↦ (-s, t)`).
 
 The map `v` is the second component of the inverse of `Ψ (t, y) = (t, κ (t, y))`, which is
 injective on `univ ×ˢ ball 0 ρ`, applied to `(t, u (s, t))`. By the inverse function theorem
@@ -147,6 +148,33 @@ theorem exists_contDiffOn_eq_apply_of_tendsto_atTop
     filter_upwards [hevent (min ε ρ) (lt_min hε (hr.trans_le hrρ)) (min_le_right _ _)]
       with s hs t
     exact (hv_eq (min_le_right _ _) _ (hs t)).1.trans_le (min_le_left _ _)
+
+/-- The statement of `exists_contDiffOn_eq_apply_of_tendsto_atTop` at the other end of the
+cylinder: if `u (s, t) → γ t` as `s → -∞`, locally uniformly in `t`, then for each `r ∈ (0, ρ]`
+there are `a` and `v : ℝ × ℝ → F`, smooth on `Iio a ×ˢ univ` and `1`-periodic in `t`, with
+`‖v (s, t)‖ < r` and `u (s, t) = κ (t, v (s, t))` for `s < a`, and with `v (s, t) → 0` uniformly
+in `t` as `s → -∞`. -/
+theorem exists_contDiffOn_eq_apply_of_tendsto_atBot
+    (hκ : ContMDiffOn (𝓘(ℝ).prod 𝓘(ℝ, F)) I ∞ κ (univ ×ˢ ball 0 ρ))
+    (hκper : ∀ t y, κ (t + 1, y) = κ (t, y)) (hκγ : ∀ t, κ (t, 0) = γ t)
+    (hκinj : ∀ t, InjOn (fun y ↦ κ (t, y)) (ball 0 ρ))
+    (hκinv : ∀ t, ∀ y ∈ ball (0 : F) ρ,
+      (mfderiv 𝓘(ℝ, F) I (fun y ↦ κ (t, y)) y).IsInvertible)
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u) (hu1 : ∀ s t, u (s, t + 1) = u (s, t))
+    (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (γ t))) {r : ℝ} (hr : 0 < r) (hrρ : r ≤ ρ) :
+    ∃ a : ℝ, ∃ v : ℝ × ℝ → F, ContDiffOn ℝ ∞ v (Iio a ×ˢ univ) ∧
+      (∀ s t, v (s, t + 1) = v (s, t)) ∧
+      (∀ s < a, ∀ t, ‖v (s, t)‖ < r ∧ u (s, t) = κ (t, v (s, t))) ∧
+      ∀ ε > 0, ∀ᶠ s in atBot, ∀ t, ‖v (s, t)‖ < ε := by
+  -- the cylinder `(s, t) ↦ u (-s, t)` tends to `γ` at `+∞`
+  have hrefl : ContDiff ℝ ∞ fun z : ℝ × ℝ ↦ (-z.1, z.2) := contDiff_fst.neg.prodMk contDiff_snd
+  obtain ⟨a, v, hvs, hvp, hvκ, hv0⟩ := exists_contDiffOn_eq_apply_of_tendsto_atTop hκ hκper hκγ
+    hκinj hκinv (u := fun z ↦ u (-z.1, z.2)) (hu.comp hrefl.contMDiff) (fun s t ↦ hu1 (-s) t)
+    (fun t ↦ (hlim t).comp (tendsto_neg_atTop_atBot.prodMap tendsto_id)) hr hrρ
+  refine ⟨-a, fun z ↦ v (-z.1, z.2), hvs.comp hrefl.contDiffOn fun z hz ↦
+      ⟨lt_neg_of_lt_neg hz.1, mem_univ _⟩, fun s t ↦ hvp (-s) t, fun s hs t ↦ ?_, fun ε hε ↦
+      tendsto_neg_atBot_atTop.eventually (hv0 ε hε)⟩
+  simpa only [neg_neg] using hvκ (-s) (lt_neg_of_lt_neg hs) t
 
 end Periodic
 
