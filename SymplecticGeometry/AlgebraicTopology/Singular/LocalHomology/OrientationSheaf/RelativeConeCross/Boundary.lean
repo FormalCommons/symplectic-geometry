@@ -89,7 +89,7 @@ theorem isIso_relativeConeOrientationLineCross_app_singleton_of_mem_boundary {E 
     refine isIso_relativeConeHomologyZeroδ_app_singleton N _ ?_
     rwa [ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hE M]
   have hf' : f ∘L ContinuousLinearMap.snd ℝ F E ≠ 0 :=
-    (ContinuousLinearMap.comp_snd_eq_zero_iff (M₁ := F)).not.2 hf
+    ContinuousLinearMap.comp_snd_ne_zero F hf
   have : FiniteDimensional ℝ E := Module.finite_of_finrank_eq_succ hE
   have hFE : finrank ℝ (F × E) = (finrank ℝ F + q) + 1 := by
     rw [Module.finrank_prod, hE, add_assoc]
