@@ -123,13 +123,14 @@ end Data
   `T.w (n a)` (`IsNeckData`).
 
 Then along one subsequence `φ` there are a tree `R` with spheres `U` and embeddings `ιT` of `T`
-and `ιS b` of the `S b` with `IsHangEmbedding` and every other property of
-`exists_strictMono_isRescalingTree_graft_levels` but the last three, and in its necks above the
-levels `r` in the range of `ιT ∘ n`, trees `Rn r` with embeddings `e r` of the centre (`none`)
-and of the points of the `a` with `ιT (n a) = r`, which for `r = ιT (n a)` are trees of rescaled
-differences of `p (n a)` and these points along `φ` (`IsRescalingTree`). For trees `N a`
-with attached spheres `W a` whose roots take at `∞` the value of `u (n a)` at `∞`, the tree
-`R.spliceAllNeckTrees (ιT ∘ n) _ N`, which puts these trees into the necks of `R` and hangs
+and `ιS b` of the `S b` with `IsHangEmbedding`, the next property of
+`exists_strictMono_isRescalingTree_graft_levels` and its trees of rescaled differences, stated
+for each point of collision on its own and without the covering of the levels of `R`, and in its
+necks above the levels `r` in the range of `ιT ∘ n`, trees `Rn r` with embeddings `e r` of the
+centre (`none`) and of the points of the `a` with `ιT (n a) = r`, which for `r = ιT (n a)` are
+trees of rescaled differences of `p (n a)` and these points along `φ` (`IsRescalingTree`). For
+trees `N a` with attached spheres `W a` whose roots take at `∞` the value of `u (n a)` at `∞`,
+the tree `R.spliceAllNeckTrees (ιT ∘ n) _ N`, which puts these trees into the necks of `R` and hangs
 `N a` at the leaf of `a`, with the spheres of `R`, of the `N a` and constant ones on the other
 levels of the `Rn`:
 
@@ -213,8 +214,9 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT, ιS, H, h9, fun a p hp ↦ ?_, Rn, e,
     fun r k m ↦ c r k (invFun φ₁ m), fun r k m ↦ ε r k (invFun φ₁ m), hleaf, fun a ↦ ?_,
     fun N W hW hWroot ↦ ?_⟩
-  · obtain ⟨P, e, c, ε, hP, hιP⟩ := h10 a p hp
-    exact ⟨P, e, c, ε, hP.comp_strictMono hφ₂, hιP⟩
+  · obtain ⟨P, e, c, ε, ιP, hP, -⟩ := h10
+    obtain ⟨hR, hιP⟩ := hP ⟨(a, p), hp⟩
+    exact ⟨_, _, _, _, hR.comp_strictMono hφ₂, _, hιP⟩
   · have := hRn ⟨ιT (n a), a, rfl⟩
     rw [hp'T] at this
     rw [← H.inl.w_eq]
