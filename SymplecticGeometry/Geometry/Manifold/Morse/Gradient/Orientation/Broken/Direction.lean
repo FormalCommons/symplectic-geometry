@@ -28,8 +28,8 @@ broken end.
 
 ## Main results
 
-* `SymplecticGeometry.IsMorseSmaleGradient.levelCrossingTime_eq_and_tendsto_atTop_of_broken`:
-  `t (yₙ) = Tₙ`, and `t (yₙ) → ∞`.
+* `SymplecticGeometry.levelCrossingTime_negGradientFlow_eq_and_tendsto_atTop`: `t (yₙ) = Tₙ`, and
+  `t (yₙ) → ∞`.
 * `SymplecticGeometry.IsMorseSmaleGradient.eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken`:
   eventually `dt_{yₙ} (πₙ (τ n (jC (γg n)))) < 0`, where `πₙ` is the projection onto the kernel
   of `df_{yₙ}` along `-∇f(yₙ)`.
@@ -73,15 +73,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ}
 
-namespace IsMorseSmaleGradient
-
-variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
-
+variable (g) in
 /-- **Near a once-broken trajectory, the time to the level tends to `∞`.** Let `p ≠ q`, let
 `yₙ ∈ W^u(p) ∩ W^s(q)`, and let `Tₙ → ∞` with every `φ_{Tₙ} yₙ` on the level `{f = c}`. Then the
 time `Flow.levelCrossingTime φ f c` that the orbit of `yₙ` takes to reach that level is `Tₙ`,
 and it tends to `∞`. -/
-theorem levelCrossingTime_eq_and_tendsto_atTop_of_broken {p q : M} (hpq : p ≠ q) {c : ℝ}
+theorem levelCrossingTime_negGradientFlow_eq_and_tendsto_atTop
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p q : M} (hpq : p ≠ q) {c : ℝ}
     {y : ℕ → M} {T : ℕ → ℝ}
     (hyn : ∀ n, y n ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
     (hT : Tendsto T atTop atTop) (hTf : ∀ n, f (negGradientFlow g hf (T n) (y n)) = c) :
@@ -93,6 +91,10 @@ theorem levelCrossingTime_eq_and_tendsto_atTop_of_broken {p q : M} (hpq : p ≠ 
       (strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hpq (hyn n))
         ⟨T n, hTf n⟩).2 (hTf n)).symm
   exact ⟨ht, hT.congr fun n ↦ (ht n).symm⟩
+
+namespace IsMorseSmaleGradient
+
+variable {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
 
 /-- **Near a once-broken trajectory, the gluing vector shortens the time to the level.** Take the
 setting of
@@ -107,8 +109,8 @@ of that theorem is needed. Assume moreover that every `zₙ` lies on the level `
 `t = Flow.levelCrossingTime φ f (f z₀)`. Then eventually the derivative of `t` at `yₙ` along
 `πₙ (τ n (jC (γg n)))` is negative, where
 `πₙ x = x - (df_{yₙ} x / df_{yₙ} (-∇f(yₙ))) • (-∇f(yₙ))` is the projection onto the kernel of
-`df_{yₙ}` along `-∇f(yₙ)`. By `levelCrossingTime_eq_and_tendsto_atTop_of_broken`, `t (yₙ) = Tₙ`
-tends to `∞`. -/
+`df_{yₙ}` along `-∇f(yₙ)`. By `levelCrossingTime_negGradientFlow_eq_and_tendsto_atTop`,
+`t (yₙ) = Tₙ` tends to `∞`. -/
 theorem eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken (h : IsMorseSmaleGradient g f)
     {p r q : M} (B : NegGradientBoxChart g hf r)
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
@@ -166,7 +168,7 @@ theorem eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken (h : IsMorseSmal
       g hf hrq hz₀
   have hc : f q < f z₀ ∧ f z₀ < f p :=
     ⟨hz₀f.1, hz₀f.2.trans (hy₀f.1.trans hy₀f.2)⟩
-  have ht := (levelCrossingTime_eq_and_tendsto_atTop_of_broken hpq hyn hT hTf).1
+  have ht := (levelCrossingTime_negGradientFlow_eq_and_tendsto_atTop g hf hpq hyn hT hTf).1
   set X : ∀ n, TangentSpace 𝓘(ℝ, E) (y n) := fun n ↦ (τ n (jC (γg n)) : E)
   -- The derivative along the projected vector, in terms of `df` at `zₙ` and at `yₙ`.
   have hformula (n : ℕ) :
