@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.NodeChart.Family
-public import TauCeti.LinearAlgebra.Complex.LinearPart
 
 /-!
 # Maps into one fibre of the smooth locus of the universal curve
@@ -22,12 +21,12 @@ a differential takes values in the vertical space of the universal curve
 (`mfderiv_mem_verticalSpace_of_mfderiv_eq_prod`), on which the complex structure of the fibres is
 multiplication by `i` in the second component (`curveSmoothLocusVerticalStructure_apply`). So
 when `N` is modelled on `ℂ` and `φ'` commutes with multiplication by `i`, as it does when the
-fibre coordinate is holomorphic, the differential of `f` is complex linear for that structure
-(`isComplexLinear_mfderiv_of_mfderiv_eq_prod`).
+fibre coordinate is holomorphic, the differential of `f` is complex linear for that structure,
+and a differentiable `f` is holomorphic at `x₀` for the universal curve in the sense of
+`NodalCurveFamily.IsHolomorphicAt` (`isHolomorphicAt_of_mfderiv_eq_prod`).
 
 `Smooth/NormalizationLift.lean` applies these lemmas to the lift of the normalization of a
-stable tree, in `mfderiv_normalizationLift_eq`, `mfderiv_normalizationLift_mem_verticalSpace` and
-`isComplexLinear_mfderiv_normalizationLift`.
+stable tree, in `mfderiv_normalizationLift_eq` and `isHolomorphicAt_normalizationLift`.
 
 ## Main results
 
@@ -37,9 +36,9 @@ stable tree, in `mfderiv_normalizationLift_eq`, `mfderiv_normalizationLift_mem_v
   differentiable at `x₀`, with differential `(0, φ')`.
 * `SymplecticGeometry.StableCurve.mfderiv_mem_verticalSpace_of_mfderiv_eq_prod`: a differential
   of the form `(0, D)` is vertical.
-* `SymplecticGeometry.StableCurve.isComplexLinear_mfderiv_of_mfderiv_eq_prod`: if moreover `D`
-  commutes with multiplication by `i`, it is complex linear for the complex structure of the
-  fibre.
+* `SymplecticGeometry.StableCurve.isHolomorphicAt_of_mfderiv_eq_prod`: if moreover the map is
+  differentiable there and `D` commutes with multiplication by `i`, the map is holomorphic there
+  for the universal curve.
 
 ## References
 
@@ -129,25 +128,24 @@ theorem mfderiv_mem_verticalSpace_of_mfderiv_eq_prod {D : TangentSpace I x₀ �
   rfl
 
 omit [TopologicalSpace H] [ChartedSpace H N] in
-/-- **A vertical differential that is complex linear on the fibre.** If the differential of `f`
-at `x₀`, read in the product chart at `f x₀`, is `(0, D)` with `D` commuting with multiplication
-by `i`, then, as a map to the vertical space of the universal curve, it is complex linear from
-multiplication by `i` on the tangent space `ℂ` of `N` to the complex structure of the fibre
+/-- **A map into one fibre with a complex linear fibre differential is holomorphic.** If `f`, from
+a manifold modelled on `ℂ`, is differentiable at `x₀`, and its differential at `x₀`, read in the
+product chart at `f x₀`, is `(0, D)` with `D` commuting with multiplication by `i`, then `f` is
+holomorphic at `x₀` for the universal curve `nodalCurveFamily L`: its differential takes vertical
+values and is complex linear from multiplication by `i` to the complex structure of the fibre
 (`curveSmoothLocusVerticalStructure`). -/
-theorem isComplexLinear_mfderiv_of_mfderiv_eq_prod [ChartedSpace ℂ N] {D : ℂ →L[ℝ] ℂ}
+theorem isHolomorphicAt_of_mfderiv_eq_prod [ChartedSpace ℂ N] {D : ℂ →L[ℝ] ℂ}
+    (hd : MDifferentiableAt 𝓘(ℝ, ℂ)
+      ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)) f x₀)
     (h : mfderiv 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
       f x₀ = (0 : ℂ →L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod D)
     (hD : ∀ w, D (Complex.I • w) = Complex.I • D w) :
-    IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-      ((nodalCurveFamily L).verticalStructure (f x₀)).toLinearMap
-      (LinearMap.codRestrict _
-        (mfderiv 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod
-          𝓘(ℝ, ℂ)) f x₀ : TangentSpace 𝓘(ℝ, ℂ) x₀ →ₗ[ℝ] _)
-        (fun w ↦ mfderiv_mem_verticalSpace_of_mfderiv_eq_prod (I := 𝓘(ℝ, ℂ)) h w)) := by
-  refine isComplexLinear_of_apply fun w ↦ Subtype.ext ?_
+    (nodalCurveFamily L).IsHolomorphicAt f x₀ := by
+  refine (nodalCurveFamily L).isHolomorphicAt_iff_mfderiv_I_smul.2
+    ⟨hd, fun w ↦ mfderiv_mem_verticalSpace_of_mfderiv_eq_prod (I := 𝓘(ℝ, ℂ)) h w, fun w ↦ ?_⟩
   rw [nodalCurveFamily_verticalStructure_apply, curveSmoothLocusVerticalStructure_apply]
-  -- The coercions of `codRestrict` and of `DistribSMul.toLinearMap` unfold to the differential
-  -- and to multiplication by `i`, and the tangent spaces to `ℂ` and to the model space.
+  -- The coercion of the vertical vector unfolds to the differential, and the tangent spaces to
+  -- `ℂ` and to the model space.
   change mfderiv 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
       f x₀ (Complex.I • w) =
     ((0 : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))), Complex.I *
