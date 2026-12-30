@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import Mathlib.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Topology.Homotopy.Affine
 import TauCeti.Topology.OpenPartialHomeomorph.Ball
+import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph.Family
 import SymplecticGeometry.Topology.MetricSpace.Tube
@@ -331,16 +332,12 @@ theorem exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyC
   set c := φ (Φ (t₀, x))
   have hc : Φ (t₀, x) ∈ φ.source := mem_chart_source E _
   -- a smaller closed ball around `c` whose image lies in `U`
-  have hUc : φ.symm ⁻¹' U ∈ 𝓝 c := by
-    refine (φ.continuousAt_symm (φ.map_source hc)).preimage_mem_nhds ?_
-    rwa [φ.left_inv hc]
-  obtain ⟨ε, hε, hεU⟩ := Metric.mem_nhds_iff.1 hUc
-  set r' := min r (ε / 2)
-  have hr' : 0 < r' := lt_min hr (half_pos hε)
+  obtain ⟨ε, hε, -, hεU, -⟩ := φ.exists_symm_image_closedBall_subset hc hU
+  set r' := min r ε
+  have hr' : 0 < r' := lt_min hr hε
   have hr'r : closedBall c r' ⊆ closedBall c r := closedBall_subset_closedBall (min_le_left _ _)
-  refine ⟨r', hr', hr'r.trans hrφ, ?_, ?_⟩
-  · rintro _ ⟨y, hy, rfl⟩
-    exact hεU (closedBall_subset_ball ((min_le_right _ _).trans_lt (by linarith)) hy)
+  refine ⟨r', hr', hr'r.trans hrφ,
+    (image_mono (closedBall_subset_closedBall (min_le_right _ _))).trans hεU, ?_⟩
   -- for `t` near `t₀`, the chart value of `Φ (t, x)` lies in that ball
   have hnear : ∀ᶠ t in 𝓝 t₀, φ (Φ (t, x)) ∈ ball c r' :=
     ((φ.continuousAt hc).comp (f := fun t ↦ Φ (t, x))
