@@ -38,7 +38,7 @@ along `StableCurve.tendsto_genusZeroReglueParam`, for the vectors `genusZeroSpec
 the matrices `genusZeroMobiusMatrix ζ`, whose hypotheses `GenusZeroChart/MobiusMatrix.lean`
 proves. A point `⟨v, a⟩` of the normalization is read as the point of the nonzero vector
 `toHomogeneous a` on `v`; the plumbed domain and the plumbing relation of `ζ` are read in these
-coordinates by `StableCurve.mk_ofHomogeneous_mem_plumbedDomain_iff` and
+coordinates by `StableCurve.mk_mem_plumbedDomain_iff` and
 `StableCurve.genusZeroChart_plumbingRel_mk_ofHomogeneous_iff`.
 
 ## Main results
@@ -100,9 +100,8 @@ theorem eventually_proj_genusZeroReglueGlue :
       (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2 v (toHomogeneous a)
   · exact hS v _ hw hst
   · refine hP v _ hw ?_ hst
-    rw [← OnePoint.ofHomogeneous_toHomogeneous a] at hz
     rw [genusZeroReglueParam_def]
-    exact (mk_ofHomogeneous_mem_plumbedDomain_iff ζ _ _ v hw).1 hz
+    exact (mk_mem_plumbedDomain_iff ζ _ _ v a).1 hz
 
 /-- **The plumbed domain covers the fibre over `base`.** For parameters `p` near the center,
 every point `y` of the total space over `genusZeroReglueBase ζ p` is the image under
@@ -145,18 +144,18 @@ theorem eventually_genusZeroReglueGlue_eq_genusZeroReglueGlue_iff :
   rintro ⟨v, a⟩ hz ⟨v', a'⟩ hz' hne
   have hw := OnePoint.toHomogeneous_ne_zero a
   have hw' := OnePoint.toHomogeneous_ne_zero a'
-  rw [← OnePoint.ofHomogeneous_toHomogeneous a] at hz hne ⊢
-  rw [← OnePoint.ofHomogeneous_toHomogeneous a'] at hz' hne ⊢
   have hP : toHomogeneous a ∈ (genusZeroTree b₀).regluePlumbedDomain
       (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
       (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2 v := by
     rw [genusZeroReglueParam_def]
-    exact (mk_ofHomogeneous_mem_plumbedDomain_iff ζ _ _ v hw).1 hz
+    exact (mk_mem_plumbedDomain_iff ζ _ _ v a).1 hz
   have hP' : toHomogeneous a' ∈ (genusZeroTree b₀).regluePlumbedDomain
       (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
       (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2 v' := by
     rw [genusZeroReglueParam_def]
-    exact (mk_ofHomogeneous_mem_plumbedDomain_iff ζ _ _ v' hw').1 hz'
+    exact (mk_mem_plumbedDomain_iff ζ _ _ v' a').1 hz'
+  rw [← OnePoint.ofHomogeneous_toHomogeneous a] at hne ⊢
+  rw [← OnePoint.ofHomogeneous_toHomogeneous a'] at hne ⊢
   -- Two distinct points lie on different components or have independent vectors.
   have hvw : v ≠ v' ∨ (of ![toHomogeneous a, toHomogeneous a']).det ≠ 0 := by
     refine or_iff_not_imp_left.2 fun hv h ↦ hne ?_
