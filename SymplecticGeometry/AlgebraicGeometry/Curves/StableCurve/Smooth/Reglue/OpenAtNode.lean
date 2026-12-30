@@ -15,6 +15,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Rel
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Thick
 import SymplecticGeometry.Analysis.Normed.Group.Pi
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # The regluing is open onto the fibre at the nodes that stay
@@ -116,21 +117,19 @@ theorem eventually_reglueMove_image_union_mem_nhdsWithin_of_eq_zero
     C.eventually_reglueMove_eq_iff_exists_regluePlumbingRel y hy hZ hC hdet hyC hD]
     with p hτ hct hNB heq hnode hproj₀ hrel v₀ v₁ e hv₀ hv₁ he N₀ hN₀ N₁ hN₁
   set e' := (serreGraph C.data).rev e
-  have hne (f : (serreGraph C.data).E) : Z f *ᵥ ![p.1.1 f, 1] ≠ 0 := fun h0 ↦
-    one_ne_zero (congrFun (eq_zero_of_mulVec_eq_zero (hdet f) h0) 1)
-  have hdet_self (u : Fin 2 → ℂ) : (of ![u, u]).det = 0 := by
-    rw [det_fin_two]; simp only [of_apply, cons_val_zero, cons_val_one]; ring
+  have hne (f : (serreGraph C.data).E) : Z f *ᵥ ![p.1.1 f, 1] ≠ 0 :=
+    mulVec_vecCons_one_ne_zero (hdet f) _
   have he' : p.1.2 e'.1 = 0 := by rwa [serreGraph_rev_fst]
   have hev₀ : (flagPoint C.data e).1 = v₀ := (serreGraph_src e).symm.trans hv₀
   have hev₁ : (flagPoint C.data e').1 = v₁ :=
     (serreGraph_src _).symm.trans ((SerreGraph.src_rev _ e).trans hv₁)
   have hst₀ : C.IsAtStayingNode Z p.1.1 p.1.2 v₀ (Z e *ᵥ ![p.1.1 e, 1]) :=
-    (C.isAtStayingNode_def Z p.1.1 p.1.2 v₀ _).2 ⟨e, hev₀, he, hdet_self _⟩
+    (C.isAtStayingNode_def Z p.1.1 p.1.2 v₀ _).2 ⟨e, hev₀, he, det_of_self⟩
   -- The two moved flag points have the same image `P`, a node over `reglueBase`.
   have hP : C.reglueMove hC y Z p.1.1 p.1.2 p.2 v₀ (Z e *ᵥ ![p.1.1 e, 1]) =
       C.reglueMove hC y Z p.1.1 p.1.2 p.2 v₁ (Z e' *ᵥ ![p.1.1 e', 1]) :=
     heq v₀ v₁ e hv₀ hv₁ he _ _ ((C.regluePlumbingRel_iff_of_eq_zero he (hdet e) (hdet e')).2
-      ⟨⟨hne e, hdet_self _⟩, hne e', hdet_self _⟩)
+      ⟨⟨hne e, det_of_self⟩, hne e', det_of_self⟩)
   -- A node chart at `P`, and the branches that the two sides fill.
   obtain ⟨U, V, t, φ, hφ, -⟩ := exists_isNodeChart_of_mem_nodeLocus (hnode v₀ _ (hne e) hst₀)
   have hφ₁ := hφ
@@ -156,12 +155,10 @@ theorem eventually_reglueMove_image_union_mem_nhdsWithin_of_eq_zero
     obtain ⟨q, hq⟩ := hT
     obtain ⟨w, ⟨⟨-, hwP⟩, hw⟩, hwq⟩ := hT₀ hq
     obtain ⟨w', ⟨⟨-, hwP'⟩, hw'⟩, hwq'⟩ := hT₁ hq
-    -- A point not proportional to another is nonzero.
-    have hne' {a b : Fin 2 → ℂ} (h : (of ![a, b]).det ≠ 0) : b ≠ 0 := fun hb ↦
-      h (by simp [hb, det_fin_two])
     have hvv : v₀ ≠ v₁ := fun h ↦ C.isTree.isAcyclic.src_ne_tgt e (hv₀.trans (h.trans hv₁.symm))
     obtain ⟨f, hf₀, hf₁, hr⟩ := (hrel v₀ v₁ w w' hwP hwP'
-      (hne' hw) (hne' hw') (.inl hvv)).1 (hwq.trans hwq'.symm)
+      (right_ne_zero_of_det_ne_zero hw) (right_ne_zero_of_det_ne_zero hw') (.inl hvv)).1
+      (hwq.trans hwq'.symm)
     obtain rfl : f = e := C.isTree.isAcyclic.eq_of_src_eq_of_tgt_eq (hf₀.trans hv₀.symm)
       (hf₁.trans hv₁.symm)
     exact hw ((C.regluePlumbingRel_iff_of_eq_zero he (hdet f) (hdet e')).1 hr).1.2
