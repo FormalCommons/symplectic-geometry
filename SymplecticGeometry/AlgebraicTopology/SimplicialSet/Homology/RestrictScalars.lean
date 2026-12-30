@@ -7,9 +7,9 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import SymplecticGeometry.Algebra.Category.ModuleCat.RestrictScalars
+public import SymplecticGeometry.Algebra.Homology.Additive
 public import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Pairing
-import SymplecticGeometry.Algebra.Homology.Additive
 
 /-!
 # Change of coefficients on simplicial chains along restriction of scalars
@@ -28,7 +28,8 @@ modules and of the simplicial sets.
   it sends the simplex `x` with coefficient `m` to `x` with coefficient `g m`.
 * `SSet.chainComplexMap_f_restrictScalarsChainMap`: it commutes with the chain maps induced by
   maps of simplicial sets.
-* `SSet.restrictScalarsCyclesMap f g X n`: the induced map on cycles, which
+* `SSet.restrictScalarsCyclesMap f g X n`: the induced map on cycles,
+  `HomologicalComplex.cyclesMapInto` for the chain map above, which
   `SSet.restrictScalarsCyclesMap_iCycles` relates to the map on chains.
 * `SSet.restrictScalarsChainIso f e X`: for an isomorphism `e : M ≅ f^* N`, the isomorphism
   `C(X; M) ≅ f^* C(X; N)` whose forward map is `SSet.restrictScalarsChainMap f e.hom X`, with
@@ -48,7 +49,6 @@ modules and of the simplicial sets.
   `SSet.intCastChainMap_f_comp_restrictScalarsComp'App_hom` says that casting to `ULift ℤ` and then
   changing coefficients along a ring homomorphism `f : ULift ℤ →+* k` is casting to `k`.
 * `SSet.intCastCyclesMap k S n : Z_n(S; ℤ) ⟶ F (Z_n(S; k))`: the induced map on cycles, which
-  `SSet.intCastCyclesMap_eq_cyclesMap` writes with `HomologicalComplex.cyclesMap` and
   `SSet.intCastCyclesMap_iCycles` relates to `SSet.intCastChainMap`.
 
 ## Implementation notes
@@ -126,16 +126,16 @@ simplices and the coefficients changed by `g`. -/
 def restrictScalarsCyclesMap (X : SSet.{u}) (n : ℕ) :
     (X.chainComplex M).cycles n ⟶
       (ModuleCat.restrictScalars f).obj ((X.chainComplex N).cycles n) :=
-  HomologicalComplex.cyclesMap (restrictScalarsChainMap f g X) n ≫
-    (((X.chainComplex N).sc n).mapCyclesIso (ModuleCat.restrictScalars f)).hom
+  HomologicalComplex.cyclesMapInto (ModuleCat.restrictScalars f)
+    (restrictScalarsChainMap f g X) n
 
 /-- The change of coefficients along `g` on cycles is the map on cycles of the change of
 coefficients on chains, followed by the identification of the cycles of the restricted complex
 with the restriction of the cycles. -/
 theorem restrictScalarsCyclesMap_def (X : SSet.{u}) (n : ℕ) :
     restrictScalarsCyclesMap f g X n =
-      HomologicalComplex.cyclesMap (restrictScalarsChainMap f g X) n ≫
-        (((X.chainComplex N).sc n).mapCyclesIso (ModuleCat.restrictScalars f)).hom :=
+      HomologicalComplex.cyclesMapInto (ModuleCat.restrictScalars f)
+        (restrictScalarsChainMap f g X) n :=
   (rfl)
 
 /-- The underlying chain of the change of coefficients of a cycle is the change of coefficients
@@ -145,8 +145,7 @@ theorem restrictScalarsCyclesMap_iCycles (X : SSet.{u}) (n : ℕ) :
     restrictScalarsCyclesMap f g X n ≫
         (ModuleCat.restrictScalars f).map ((X.chainComplex N).iCycles n) =
       (X.chainComplex M).iCycles n ≫ (restrictScalarsChainMap f g X).f n := by
-  rw [restrictScalarsCyclesMap_def, Category.assoc,
-    HomologicalComplex.cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles]
+  rw [restrictScalarsCyclesMap_def, HomologicalComplex.cyclesMapInto_iCycles]
 
 section Iso
 
@@ -359,17 +358,6 @@ theorem intCastCyclesMap_def (S : SSet.{w}) (n : ℕ) :
         (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k))
         S n :=
   (rfl)
-
-variable {k} in
-/-- The map casting integral cycles to `k` is the map induced on cycles by
-`SSet.intCastChainMap`, followed by the identification of the cycles of the
-restricted complex with the restriction of the cycles. -/
-theorem intCastCyclesMap_eq_cyclesMap (S : SSet.{w}) (n : ℕ) :
-    intCastCyclesMap k S n =
-      HomologicalComplex.cyclesMap (intCastChainMap k S) n ≫
-        (((S.chainComplex (ModuleCat.of k k)).sc n).mapCyclesIso
-          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k))).hom := by
-  rw [intCastCyclesMap_def, SSet.restrictScalarsCyclesMap_def, intCastChainMap_def]
 
 variable {k} in
 /-- The underlying chain of an integral cycle cast to `k` is the underlying chain cast to `k`. -/

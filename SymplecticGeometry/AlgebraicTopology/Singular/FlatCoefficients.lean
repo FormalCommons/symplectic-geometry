@@ -8,7 +8,10 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import TauCeti.Algebra.Category.ModuleCat.Flat.Homology
+public import TauCeti.AlgebraicTopology.Singular.EquivariantChains.Shuffle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+public import TauCeti.Topology.Category.TopPair.Action
+public import SymplecticGeometry.AlgebraicTopology.Singular.EquivariantChains
 public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
@@ -45,6 +48,16 @@ pair `(X, X ∖ S)` (`TauCeti.localHomologyTensorIso`), compatibly with the maps
 restrictions, these identifications form a natural isomorphism of presheaves on the subsets of
 `X`, from Tau Ceti's `TauCeti.localHomologyFunctor` with coefficients `k` followed by `- ⊗ M` to
 the same presheaf with coefficients `M` (`TauCeti.localHomologyTensorNatIso`).
+
+For an action `P` of a monoid `G` on a pair and an action `L` of `G` on a flat `k`-module, an
+element `g` acts on `Hₙ(P; L)` through Tau Ceti's diagonal action `TopPair.diagonalChainAction L P`
+on relative chains. Under the identification, this action is the tensor product of the map that
+`g` induces on `Hₙ(P; k)` with the action of `g` on `L`
+(`TopPair.singularHomologyTensorIso_hom_comp_homologyMap_diagonalChainAction_map`); this combines
+the description of the action on homology (`TopPair.homologyMap_diagonalChainAction_map_eq`) with
+the two naturalities above. For an action on a space carrying the complement of `S` into itself,
+the same holds for local homology, with the maps `TauCeti.localHomologyMap` induced by `g • ·`
+(`TauCeti.localHomologyTensorIso_hom_comp_homologyMap_diagonalChainAction_map`).
 
 An invertible `k`-module is projective, hence flat, by Mathlib's instances. The dual orientation
 line `Representation.dualOrientationLine` of a finite-dimensional real representation is
@@ -155,6 +168,32 @@ lemma singularHomologyTensorIso_hom_tmul (n : ℕ)
   -- the element `1` of `𝟙_ (ModuleCat k)` is that of `k`
   exact (LinearMap.toSpanSingleton_apply_one k M m).symm
 
+section DiagonalAction
+
+variable {G : Type*} [Monoid G] (L : SingleObj G ⥤ ModuleCat.{u} k) (P : SingleObj G ⥤ TopPair.{u})
+  [Module.Flat k (L.obj (SingleObj.star G))]
+
+/-- **The diagonal action on homology with flat coefficients**: for an action `P` of `G` on a pair
+and an action `L` of `G` on a flat `k`-module, the action of `g` on `Hₙ(P; L)` induced by the
+diagonal action `TopPair.diagonalChainAction L P` on relative chains, read through
+`TopPair.diagonalChainAction_obj_eq`, corresponds under `Hₙ(P; k) ⊗ L ≅ Hₙ(P; L)` to the tensor
+product of the map induced by `g` on `Hₙ(P; k)` with the action of `g` on `L`. -/
+@[reassoc]
+lemma singularHomologyTensorIso_hom_comp_homologyMap_diagonalChainAction_map (g : G) (n : ℕ) :
+    ((P.obj (SingleObj.star G)).singularHomologyTensorIso (L.obj (SingleObj.star G)) n).hom ≫
+        HomologicalComplex.homologyMap
+          (eqToHom (diagonalChainAction_obj_eq L (P := P) (SingleObj.star G)).symm ≫
+            (diagonalChainAction L P).map (X := SingleObj.star G) (Y := SingleObj.star G) g ≫
+            eqToHom (diagonalChainAction_obj_eq L (P := P) (SingleObj.star G))) n =
+      (TopPair.singularHomologyMap (P.map (X := SingleObj.star G) (Y := SingleObj.star G) g)
+          (𝟙_ (ModuleCat.{u} k)) n ⊗ₘ L.map (X := SingleObj.star G) (Y := SingleObj.star G) g) ≫
+        ((P.obj (SingleObj.star G)).singularHomologyTensorIso (L.obj (SingleObj.star G))
+          n).hom := by
+  rw [homologyMap_diagonalChainAction_map_eq, tensorHom_def', Category.assoc,
+    singularHomologyTensorIso_hom_naturality, singularHomologyTensorIso_hom_naturality_right_assoc]
+
+end DiagonalAction
+
 end TopPair
 
 namespace TauCeti
@@ -256,6 +295,38 @@ lemma localHomologyTensorIso_hom_naturality_right {M' : ModuleCat.{u} k} [Module
       (localHomologyTensorIso M S n).hom ≫
         (TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).singularHomologyCoefficientMap f n :=
   TopPair.singularHomologyTensorIso_hom_naturality_right _ f n
+
+section DiagonalAction
+
+variable {G : Type*} [Monoid G] (L : SingleObj G ⥤ ModuleCat.{u} k)
+  [Module.Flat k (L.obj (SingleObj.star G))] [MulAction G X] [ContinuousConstSMul G X] (S : Set X)
+  (hS : ∀ g : G, Set.MapsTo (g • ·) Sᶜ Sᶜ)
+
+/-- **The diagonal action on local homology with flat coefficients**: for an action of `G` on `X`
+by continuous maps `g • ·` that carry `X ∖ S` into itself, and an action `L` of `G` on a flat
+`k`-module, the action of `g` on `Hₙ(X, X ∖ S; L)` induced by the diagonal action on relative
+chains corresponds under `Hₙ(X, X ∖ S; k) ⊗ L ≅ Hₙ(X, X ∖ S; L)` to the tensor product of the map
+`localHomologyMap` induced by `g • ·` with the action of `g` on `L`. -/
+@[reassoc]
+lemma localHomologyTensorIso_hom_comp_homologyMap_diagonalChainAction_map (g : G) (n : ℕ) :
+    (localHomologyTensorIso (L.obj (SingleObj.star G)) S n).hom ≫
+        HomologicalComplex.homologyMap
+          (eqToHom (TopPair.diagonalChainAction_ofSubsetActionFunctor_obj hS L
+              (SingleObj.star G)).symm ≫
+            (TopPair.diagonalChainAction L
+              (TopPair.ofSubsetActionFunctor (TopCat.of X) G Sᶜ hS)).map
+                (X := SingleObj.star G) (Y := SingleObj.star G) g ≫
+            eqToHom (TopPair.diagonalChainAction_ofSubsetActionFunctor_obj hS L
+              (SingleObj.star G))) n =
+      (localHomologyMap (𝟙_ (ModuleCat.{u} k)) ⟨(g • · : X → X), continuous_const_smul g⟩
+          (Set.compl_subset_compl.1 (hS g).subset_preimage) n ⊗ₘ
+          L.map (X := SingleObj.star G) (Y := SingleObj.star G) g) ≫
+        (localHomologyTensorIso (L.obj (SingleObj.star G)) S n).hom := by
+  rw [localHomologyMap_def, localHomologyTensorIso_def]
+  exact TopPair.singularHomologyTensorIso_hom_comp_homologyMap_diagonalChainAction_map L
+    (TopPair.ofSubsetActionFunctor (TopCat.of X) G Sᶜ hS) g n
+
+end DiagonalAction
 
 /-- The coefficients of the partial virtual complexes, the dual orientation line of `E_B`, are a
 flat `k`-module. -/

@@ -23,6 +23,10 @@ uses. The second (`TauCeti.SerreGraph.exists_path_forall_mem_darts_of_collapse`)
 of paths in the proof of Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.collapse`, which is the private
 lemma `exists_isReduced_path_of_collapse` of Tau Ceti's file.
 
+If every collapsed dart with source in a vertex set `R` has its target in `R`, the collapse never
+merges a vertex of `R` with one outside `R` (`TauCeti.SerreGraph.collapseVertex_preimage_image`),
+by Tau Ceti's `TauCeti.SerreGraph.Path.mem_iff_mem_of_forall_mem_darts`.
+
 In a forest, a dart is crossed between two joined vertices exactly when every path between them
 passes through it (`TauCeti.SerreGraph.IsAcyclic.crosses_iff_forall_mem_darts`), and the collapse
 is again a forest (Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.collapse`). Carrying paths back and
@@ -41,6 +45,8 @@ Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.natCard_crosses` gives the distance bet
 
 ## Main results
 
+* `TauCeti.SerreGraph.collapseVertex_preimage_image`: a vertex set that the collapsed darts keep is
+  a union of fibres of the collapse.
 * `TauCeti.SerreGraph.exists_collapse_path_forall_mem_darts`: a path of `Γ` gives a path of the
   collapse through some of its darts.
 * `TauCeti.SerreGraph.exists_path_forall_mem_darts_of_collapse`: a path of the collapse lifts to a
@@ -117,6 +123,17 @@ theorem exists_path_forall_mem_darts_of_collapse {a b : Γ.V}
     · exact (hp e he).imp_right fun ⟨f, hf, hfe⟩ ↦ ⟨f, by simp [hf], hfe⟩
     · exact .inr ⟨g, by simp, rfl⟩
     · exact .inl (hq e he)
+
+variable {hS} in
+/-- **A collapse keeps a vertex set that its darts keep.** If every collapsed dart with source in
+`R` has its target in `R`, a vertex lies in `R` exactly when its image in the collapse is the image
+of a vertex of `R`. -/
+theorem collapseVertex_preimage_image {R : Set Γ.V} (hR : ∀ e ∈ S, Γ.src e ∈ R → Γ.tgt e ∈ R) :
+    Γ.collapseVertex S hS ⁻¹' (Γ.collapseVertex S hS '' R) = R := by
+  refine Set.Subset.antisymm ?_ (Set.subset_preimage_image _ _)
+  rintro a ⟨b, hb, h⟩
+  obtain ⟨p, hp⟩ := (collapseVertex_eq_iff hS).1 h
+  exact (Path.mem_iff_mem_of_forall_mem_darts Γ hS hR p hp).1 hb
 
 variable {hS} in
 /-- **Collapsing darts of a forest keeps the crossings of the other darts.** In an acyclic graph, a

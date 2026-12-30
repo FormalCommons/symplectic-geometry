@@ -80,7 +80,7 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
   D := univ
   ιT := ⟨fun c ↦ C.splicedInl N (C.ιT c.val),
     fun c c' h ↦ Subtype.ext (C.ιT.injective (spliceAllNeckTreesInl_injective _ _ _ _ h))⟩
-  sphere_ιT c := K.sphere_inl_ιT c.val
+  sphere_ιT c := C.splicedSphere_splicedInl_ιT W c.val
   κP := {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}} ⊕ t
   wP := Sum.elim (fun k ↦ k.val.2) fun a ↦ C.R.w (C.ιT (n a))
   P := fun | .inl k => C.P k | .inr a => C.Rn ⟨C.ιT (n a), a, rfl⟩
@@ -116,7 +116,7 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
       have hk (x) : C.ιP k x ∉ range (C.ιT ∘ n) := fun ⟨a, ha⟩ ↦ hdisj k x (n a) ha.symm
       refine ⟨fun x x' h ↦ (C.isConstLevelsEmbedding_P k).injective
           (spliceAllNeckTreesInl_injective _ _ _ _ h), fun x hx ↦ ?_, fun x x' hx ↦ ?_,
-        fun x ↦ K.sphere_inl_ιP k x⟩
+        fun x ↦ C.splicedSphere_splicedInl_ιP W k x⟩
       · rw [dite_eq_left (mem_univ _)]
         dsimp only
         rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hk x),
@@ -129,7 +129,7 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
       refine ⟨fun x x' h ↦ Subtype.ext (eq_of_heq ((spliceAllNeckTreesNeck_inj ..).1 h).2),
         fun x hx ↦ ?_, fun x x' hx ↦
           spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_of_parent_eq_some _ hx,
-        fun x ↦ K.sphere_neck a _ _⟩
+        fun x ↦ C.splicedSphere_splicedNeck_ιT W a _ _⟩
       rw [dite_eq_left (mem_univ _)]
       obtain ⟨x, hx'⟩ := x
       obtain rfl := ((C.Rn _).parent_eq_none_iff x).1 hx

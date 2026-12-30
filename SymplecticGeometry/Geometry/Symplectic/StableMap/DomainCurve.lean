@@ -87,7 +87,8 @@ The charts of the Deligne–Mumford spaces are families of such curves over mani
 * `SymplecticGeometry.CurveChart.markSet`: the marks of the fibres of a chart, as a set of points
   of its total space, closed since that space is Hausdorff (`CurveChart.isClosed_markSet`).
 * `SymplecticGeometry.CurveChart.normalizationLift`: a chosen lift of the normalization of a
-  fibre to the smooth locus, as in the field `exists_normalizationLift`; its differential is
+  fibre to the smooth locus, as in the field `exists_normalizationLift`, holomorphic off the
+  flag points (`CurveChart.isHolomorphicAt_normalizationLift`); its differential is
   vertical off the flag points (`CurveChart.mfderiv_normalizationLift_mem_verticalSpace`), and
   `CurveChart.verticalDeriv` is that differential with values in the vertical tangent spaces,
   complex linear off the flag points (`CurveChart.isComplexLinear_verticalDeriv`).
@@ -507,9 +508,10 @@ quotient of `B` onto its image.
 * Over each `b` there is a stable curve `fibre b` of genus `g` and a homeomorphism
   `fibreHomeomorph b` from its glued curve onto the fibre of the family over `b`, matching the
   nodes. Off the flag points, the quotient map of the normalization followed by this
-  homeomorphism factors through the smooth locus by a map that is real differentiable there
-  (`exists_normalizationLift`), with a differential that is complex linear for the complex
-  structure of the fibre. So the complex structure of `fibre b` is the one its fibre gets from
+  homeomorphism factors through the smooth locus by a map that is holomorphic there
+  (`exists_normalizationLift`, stated with `NodalCurveFamily.IsHolomorphicAt`): real
+  differentiable, with a differential that is complex linear for the complex structure of the
+  fibre. So the complex structure of `fibre b` is the one its fibre gets from
   the total space.
 * The marks are smooth sections `markSection k` of the smooth locus over `B`, whose values at `b`
   are the images of the marks of `fibre b`.
@@ -560,23 +562,16 @@ structure CurveChart (g n r : ℕ) where
   fibreHomeomorph_mem_nodes_iff : ∀ b z,
     ((fibreHomeomorph b z : X) ∈ family.nodes ↔ z ∈ nodeSet (fibre b).data)
   /-- Off the flag points, the quotient map of the normalization of `fibre b` followed by
-  `fibreHomeomorph b` factors through the smooth locus by a map `f` that is real differentiable
-  there, whose differential takes vertical values and, as a map to the vertical tangent space,
-  is complex linear (`TauCeti.IsComplexLinear`), from multiplication by `i` on the
-  normalization to the complex structure of the fibre. Verticality also follows from the other
-  conditions, since `f` stays in one fibre. Only the existence of `f` is asked: off the flag
-  points it is determined, since `family.incl` is injective. -/
+  `fibreHomeomorph b` factors through the smooth locus by a map `f` that is holomorphic there
+  (`NodalCurveFamily.IsHolomorphicAt`): real differentiable, with a differential that takes
+  vertical values and, as a map to the vertical tangent space, is complex linear from
+  multiplication by `i` on the normalization to the complex structure of the fibre.
+  Verticality also follows from the other conditions, since `f` stays in one fibre. Only the
+  existence of `f` is asked: off the flag points it is determined, since `family.incl` is
+  injective. -/
   exists_normalizationLift : ∀ b, ∃ f : (Σ i, (fibre b).X i) → Y,
     ∀ z ∉ flagPointSet (fibre b).data,
-      family.incl (f z) = fibreHomeomorph b (Quotient.mk _ z) ∧
-      MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z ∧
-      ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z v ∈
-          family.verticalSpace (f z),
-        TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-          (family.verticalStructure (f z)).toLinearMap
-          (LinearMap.codRestrict _
-            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z :
-              TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)
+      family.incl (f z) = fibreHomeomorph b (Quotient.mk _ z) ∧ family.IsHolomorphicAt f z
   /-- The marks, as sections of the smooth locus over the base. -/
   markSection : Fin n ⊕ Fin r → B → Y
   /-- The marks are smooth. -/
@@ -779,6 +774,12 @@ instance t2Space_fibre (b : c.B) (i : (c.fibre b).ι) : T2Space ((c.fibre b).X i
 prestable domain (`CurveChart.isStableDomainCurve_fibre`). -/
 instance compactSpace_fibre (b : c.B) (i : (c.fibre b).ι) : CompactSpace ((c.fibre b).X i) :=
   (c.isStableDomainCurve_fibre b).isPrestableDomain.compactSpace i
+
+/-- The components of the normalization of a curve of a chart are connected: the curve is a
+prestable domain (`CurveChart.isStableDomainCurve_fibre`). -/
+instance connectedSpace_fibre (b : c.B) (i : (c.fibre b).ι) :
+    ConnectedSpace ((c.fibre b).X i) :=
+  (c.isStableDomainCurve_fibre b).isPrestableDomain.connectedSpace i
 
 /-- **The components of the normalization of a curve of a chart are smooth complex
 manifolds**: each is a complex curve (`CurveChart.isStableDomainCurve_fibre`). -/
@@ -1039,15 +1040,7 @@ def normalizationLift (b : c.B) : (Σ i, (c.fibre b).X i) → c.Y :=
 theorem normalizationLift_spec (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) :
     c.family.incl (c.normalizationLift b z) = c.fibreHomeomorph b (Quotient.mk _ z) ∧
-      MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-        (c.normalizationLift b) z ∧
-      ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-          (c.normalizationLift b) z v ∈ c.family.verticalSpace (c.normalizationLift b z),
-        TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-          (c.family.verticalStructure (c.normalizationLift b z)).toLinearMap
-          (LinearMap.codRestrict _
-            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-              (c.normalizationLift b) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) :=
+      c.family.IsHolomorphicAt (c.normalizationLift b) z :=
   (c.exists_normalizationLift b).choose_spec z hz
 
 /-- Off the flag points, the lift of the normalization, followed by the inclusion of the smooth
@@ -1067,12 +1060,19 @@ theorem incl_normalizationLift_eq_pointOf {ι Flag : Type*} {X : ι → Type*}
     c.family.incl (c.normalizationLift b (φ w)) = c.pointOf φ w :=
   (c.incl_normalizationLift b hw).trans (c.pointOf_def φ w).symm
 
+/-- **The lift of the normalization is holomorphic off the flag points**, as a map into the
+smooth locus of the family (`NodalCurveFamily.IsHolomorphicAt`). -/
+theorem isHolomorphicAt_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    c.family.IsHolomorphicAt (c.normalizationLift b) z :=
+  (c.normalizationLift_spec b hz).2
+
 /-- **The lift of the normalization is real differentiable off the flag points.** -/
 theorem mdifferentiableAt_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) :
     MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
       (c.normalizationLift b) z :=
-  (c.normalizationLift_spec b hz).2.1
+  (c.isHolomorphicAt_normalizationLift b hz).mdifferentiableAt
 
 /-- **The lift of the normalization is continuous off the flag points**, since it is
 differentiable there. -/
@@ -1093,7 +1093,7 @@ theorem mfderiv_normalizationLift_mem_verticalSpace (b : c.B) {z : Σ i, (c.fibr
     (hz : z ∉ flagPointSet (c.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
     mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z v ∈
       c.family.verticalSpace (c.normalizationLift b z) :=
-  (c.normalizationLift_spec b hz).2.2.fst v
+  (c.isHolomorphicAt_normalizationLift b hz).mfderiv_mem_verticalSpace v
 
 /-- **The vertical differential of the lift of the normalization** at a point `z` of the
 normalization of `c.fibre b`: off the flag points, the differential of
@@ -1117,7 +1117,7 @@ theorem isComplexLinear_verticalDeriv (b : c.B) {z : Σ i, (c.fibre b).X i}
       (c.family.verticalStructure (c.normalizationLift b z)).toLinearMap
       (c.verticalDeriv b z) := by
   simp only [verticalDeriv, hz, ↓reduceDIte]
-  exact (c.normalizationLift_spec b hz).2.2.2
+  exact (c.isHolomorphicAt_normalizationLift b hz).isComplexLinear
 
 /-- Off the flag points, the vertical differential is the differential of the lift. -/
 theorem coe_verticalDeriv_apply (b : c.B) {z : Σ i, (c.fibre b).X i}

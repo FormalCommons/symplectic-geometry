@@ -754,8 +754,8 @@ def regluingOfIsEmpty {c : CurveChart g n 0} {b₀ : c.B} [IsEmpty (c.fibre b₀
     (continuous_quotient_mk'.comp continuous_snd))).continuousOn
   glueLift _ := c.normalizationLift b₀
   incl_glueLift _ _ z _ _ := c.incl_normalizationLift b₀ (by simp [flagPointSet_eq_empty])
-  isHolomorphicAt_glueLift _ _ z _ _ := c.family.isHolomorphicAt_iff.2
-    (c.normalizationLift_spec b₀ (by simp [flagPointSet_eq_empty])).2
+  isHolomorphicAt_glueLift _ _ z _ _ :=
+    c.isHolomorphicAt_normalizationLift b₀ (by simp [flagPointSet_eq_empty])
   contMDiffOn_glueLift _ _ :=
     (c.contMDiffOn_normalizationLift b₀).comp contMDiff_snd.contMDiffOn
     fun _ _ ↦ by simp [flagPointSet_eq_empty]

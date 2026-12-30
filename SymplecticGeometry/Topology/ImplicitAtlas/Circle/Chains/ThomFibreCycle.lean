@@ -25,10 +25,10 @@ $-H_1(a_v) + s_* b$ in the relative chains of $(L_Y, \emptyset)$, where
 * $H$ is the chain homotopy of relative singular chains induced by the fibrewise homotopy
   `circleBorel.sphereBundleHomotopy P`, from the Borel projection $\pi$ followed by the zero
   section $s$ to the inclusion $\iota$ of $E(Y)$ as the unit circle bundle;
-* $b$ is the pushforward along the constant map at $\pi(v)$ of the `2`-chain
-  `SymplecticGeometry.orbitCyclePointChain` of a point, the singular `2`-chain of $B(Y)$ behind
-  `circleChains.fibrePointChain`, whose differential is $\pi_* a_v$
-  (`SymplecticGeometry.singularChains_d_map_const_orbitCyclePointChain`).
+* $b$ is the singular `2`-chain `circleChains.singularFibrePointChain R P v w` of $B(Y)$ behind
+  `circleChains.fibrePointChain`, the pushforward along the constant map at $\pi(v)$ of the
+  `2`-chain `SymplecticGeometry.orbitCyclePointChain` of a point, whose differential is
+  $\pi_* a_v$ (`circleChains.singularChains_d_singularFibrePointChain`).
 
 This is `circleChains.thomFibreCycle R P v w`, additive in `w`
 (`circleChains.thomFibreCycle_apply`). It is a relative cycle
@@ -127,8 +127,8 @@ variable (v : (forget.obj (total.obj P)).fst)
 image under the map of pairs `lineBundlePairToThomPair P` of $-H_1(a_v) + s_* b$, a relative
 singular `2`-chain of the Thom pair $(L_Y, L_Y \setminus 0)$. Here $a_v$ is the orbit cycle
 `orbitCycle _ R v w` read in relative chains, $H$ the chain homotopy of
-`sphereBundleHomotopy P`, $s$ the zero section `lineBundleZeroSection.app P`, and $b$ the
-pushforward of `orbitCyclePointChain` along the constant map at $\pi(v)$, read in relative
+`sphereBundleHomotopy P`, $s$ the zero section `lineBundleZeroSection.app P`, and $b$ the singular
+chain `singularFibrePointChain R P v w` of $B(Y)$ over the fibre circle, read in relative
 chains. It is additive in `w`, and a relative cycle (`d_thomFibreCycle`). -/
 def thomFibreCycle :
     circle.orientation ⊤ →+
@@ -142,10 +142,8 @@ def thomFibreCycle :
           (orbitCycle (forget.obj (total.obj P)).fst R v)) +
       (((TopPair.singularChainComplexMap (lineBundleZeroSection.app P)
           (ModuleCat.of R R)).f 2).hom.toAddMonoidHom.comp <|
-        (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 2).hom.toAddMonoidHom.comp <|
-          (((singularChains R).map (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
-            (TopPair.Hom.fst (circleBorel.app P) v)))).f 2).hom.toAddMonoidHom.comp
-            (orbitCyclePointChain R (TopCat.of PUnit.{u + 1})))
+        (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 2).hom.toAddMonoidHom.comp
+          (singularFibrePointChain R P v))
 
 variable {R P}
 
@@ -157,9 +155,7 @@ lemma thomFibreCycle_apply (w : circle.orientation ⊤) :
               (orbitCycle (forget.obj (total.obj P)).fst R v w)) +
           (TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of R R)).f 2
             (((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 2
-              (((singularChains R).map (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
-                (TopPair.Hom.fst (circleBorel.app P) v)))).f 2
-                (orbitCyclePointChain R (TopCat.of PUnit.{u + 1}) w)))) :=
+              (singularFibrePointChain R P v w))) :=
   (rfl)
 
 /-- **The chain over a fibre circle is a relative cycle of the Thom pair**: the differential of
@@ -184,8 +180,7 @@ theorem d_thomFibreCycle (w : circle.orientation ⊤) :
   · exact (Hom.comm_apply _ 1 0 _).trans
       ((congrArg _ (singularChains_d_orbitCycle v w)).trans (map_zero _))
   · exact (Hom.comm_apply _ 2 1 _).trans ((congrArg _
-      (singularChains_d_map_const_orbitCyclePointChain _ v (fun g ↦ app_fst_smul g v) w)).trans
-        hn)
+      (singularChains_d_singularFibrePointChain v w)).trans hn)
 
 
 section Augmentation

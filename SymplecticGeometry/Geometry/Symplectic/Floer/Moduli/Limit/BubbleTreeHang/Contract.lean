@@ -140,8 +140,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
         (∀ b, R.IsFullSubtreeEmbedding U (S b) (V b) (ιS b)) ∧
         (∀ a, R.IsFullSubtreeEmbedding U (N a) (W a) (ιN a)) ∧
         (∀ k, (P k).IsRescalingTree (fun (b : {b // l b = k.val.1 ∧ q b = k.val.2}) ν ↦ y b ν)
-            k.val.2 φ (eP k) (cP k) (εP k) ∧
-          ∀ x, U (ιP k x) = fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) ∧
+            k.val.2 φ (eP k) (cP k) (εP k)) ∧
         (∀ a, wn a = T.w (n a)) ∧
         (∀ a, (Rn a).IsRescalingTree (fun x ν ↦ x.elim (p (n a) ν) (z ·.val ν)) (T.w (n a)) φ
             (en a) (cn a) (εn a) ∧
@@ -182,25 +181,25 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     exists_root_contraction _ K.isAttached hstab' (.inl ⟨_, hinl _ fun h ↦ ha₀ (C.ιT.injective h)⟩)
   -- The full subtrees `S b` and `N a` pass to the contraction.
   choose ιS' hιS' hS' using fun b ↦ exists_embedding_comp_eq hg hA hpar hw
-    (K.isFullSubtreeEmbedding_S b)
+    (C.isFullSubtreeEmbedding_S W b)
     (by
       rw [Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply]
       exact hinl _ (hH.inr_ne_inl b _ T.root))
   choose ιN' hιN' hN' using fun a ↦ exists_embedding_comp_eq hg hA hpar hw
-    (K.isFullSubtreeEmbedding_N a)
+    (C.isFullSubtreeEmbedding_N W a)
     (by
       rw [hroot, spliceAllNeckTreesInrEmbedding_apply]
       exact ne_comm.1 (spliceAllNeckTreesInl_ne_spliceAllNeckTreesInr _ _ _ _ _ _ _))
   -- The account of the levels passes to the contraction.
   let C' := C₀.comap hg hA hpar hw (C₀.parent_ιP_ne_none fun _ ↦ mem_univ _)
     (ι' := fun | .inl b => ιS' b | .inr a => ιN' a) fun | .inl b => hιS' b | .inr a => hιN' a
-  refine ⟨R', _, ⟨hatt, by rw [hr, hroot, K.sphere_inl_ιT], hS⟩,
+  refine ⟨R', _, ⟨hatt, by rw [hr, hroot, C.splicedSphere_splicedInl_ιT], hS⟩,
     fun X ↦ K.exists_sphere_eq (g X), hss.trans K.hasSameSpheres, C.φ, C.strictMono_φ,
     C'.D, C'.ιT, ιS', ιN', C.P, C.eP, C.cP, C.εP, fun k ↦ C'.ιP (.inl k), _,
     fun a ↦ C.Rn ⟨C.ιT (n a), a, rfl⟩, C.neckLeaves, fun a ↦ C.cn ⟨C.ιT (n a), a, rfl⟩,
     fun a ↦ C.εn ⟨C.ιT (n a), a, rfl⟩, fun a ↦ C'.ιP (.inr a), fun a ha ↦ ?_,
     fun hc hle hlr hD ↦ ?_, C'.sphere_ιT, hS', hN',
-    fun k ↦ ⟨C.isRescalingTree_P k, (C'.isConstLevelsMap (.inl k)).sphere_eq⟩,
+    C.isRescalingTree_P,
     fun a ↦ hH.inl.w_eq (n a),
     fun a ↦ ⟨C.isRescalingTree_neckLeaves a, (C'.isConstLevelsMap (.inr a)).sphere_eq⟩,
     fun X ↦ ?_, fun k ↦ C'.isConstLevelsMap (.inl k), fun k ↦ C'.w_eq (.inl k),
@@ -214,13 +213,13 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     refine ⟨rfl, fun z z' ↦ by_contra fun hc ↦ hcf ?_⟩
     rw [← hroot]
     refine hA'.2 fun hc' ↦ (hc ?_).elim
-    simpa only [hroot, K.sphere_inl_ιT] using hc' z z'
+    simpa only [hroot, C.splicedSphere_splicedInl_ιT] using hc' z z'
   · -- The root of the new tree has at most one child, like the root of `T`, so a constant sphere
     -- on it is contracted.
     obtain ⟨_, hD'⟩ := (C₀.mem_comap_D _ _ _ _ _ _).1 hD
     rw [HangAndSplice.IsSplice.levelSources_ιT] at hD'
     have h2 := hA'.1 (by rw [hroot]; exact hD') fun z z' ↦ by
-      rw [hroot, K.sphere_inl_ιT]; exact hc z z'
+      rw [hroot, C.splicedSphere_splicedInl_ιT]; exact hc z z'
     rw [hroot] at h2
     have : Nat.card {x // (C.splicedTree N).parent x =
         some (C.splicedInl N (C.ιT T.root))} ≤ 1 :=
