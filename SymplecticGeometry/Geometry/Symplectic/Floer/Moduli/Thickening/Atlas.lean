@@ -138,8 +138,8 @@ theorem kuranishi_mk (α : A) (x : ThickenedTrajectory σ p q β h 𝔰 A) (hx :
 indices of `B \ A` exactly when the vectors of a representative at those indices vanish. -/
 theorem mk_mem_kuranishiZeroSet_iff {x : ThickenedTrajectory σ p q β h 𝔰 B} {hx : x.IsStable} :
     mk x hx ∈ kuranishiZeroSet (fun J α ↦ kuranishi (β := β) J α) A B ↔
-      ∀ α : B, α.val ∉ A → x.e α = 0 := by
-  simp only [mem_kuranishiZeroSet, kuranishi_mk]
+      ThickenedTrajectory.VanishesOff A x := by
+  simp only [mem_kuranishiZeroSet, kuranishi_mk, ThickenedTrajectory.vanishesOff_iff]
 
 /-! ### The action of the symmetric groups -/
 
@@ -334,7 +334,7 @@ stable `B`-thickened trajectories whose vectors vanish at the indices of `B \ A`
 theorem range_footprintMap (hAB : A ⊆ B) :
     range (footprintMap (σ := σ) (p := p) (q := q) (β := β) (h := h) hAB) =
       {c | ∃ (y : ThickenedTrajectory σ p q β h 𝔰 B) (hy : y.IsStable)
-        (hz : ∀ α : B, α.val ∉ A → y.e α = 0),
+        (hz : ThickenedTrajectory.VanishesOff A y),
         mk (y.restrict hAB hz) (hy.restrict hAB hz) = c} := by
   ext c
   constructor
@@ -351,7 +351,7 @@ theorem mk_mem_range_footprintMap_iff (hAB : A ⊆ B) {x : ThickenedTrajectory �
     {hx : x.IsStable} :
     mk x hx ∈ range (footprintMap hAB) ↔
       ∃ (y : ThickenedTrajectory σ p q β h 𝔰 B) (_ : y.IsStable)
-        (hz : ∀ α : B, α.val ∉ A → y.e α = 0), Nonempty (y.restrict hAB hz ⟶ x) := by
+        (hz : ThickenedTrajectory.VanishesOff A y), Nonempty (y.restrict hAB hz ⟶ x) := by
   simp only [range_footprintMap, mem_ofPred_eq, mk_eq_mk_iff]
 
 end thickenedModuli
@@ -369,7 +369,8 @@ its vectors vanish at the indices of `B \ A`: the restriction of its thickened t
 -- Reducible, as `toMarkedPreTrajectory` is, so that its thickened trajectory is seen to be
 -- `x.toThickenedTrajectory.restrict hAB hx` in the types of the arrows of `restrictHom`.
 abbrev restrict (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q β h 𝔰 B r')
-    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) : MarkedThickenedTrajectory σ p q β h 𝔰 A r' where
+    (hx : ThickenedTrajectory.VanishesOff A x.toThickenedTrajectory) :
+    MarkedThickenedTrajectory σ p q β h 𝔰 A r' where
   toThickenedTrajectory := x.toThickenedTrajectory.restrict hAB hx
   isStable := x.isStable.restrict hAB hx
   marks := x.marks
@@ -379,7 +380,7 @@ abbrev restrict (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q β h 𝔰 
   marks_point_inr_pos α k := x.marks_point_inr_pos ⟨α, hAB α.property⟩ k
 
 variable (hAB : A ⊆ B) (x : MarkedThickenedTrajectory σ p q β h 𝔰 B r')
-  (hx : ∀ α : B, α.val ∉ A → x.e α = 0)
+  (hx : ThickenedTrajectory.VanishesOff A x.toThickenedTrajectory)
 
 @[simp]
 theorem restrict_toThickenedTrajectory :
@@ -413,7 +414,7 @@ theorem graph_restrict :
   exact funext fun α ↦ ThickenedTrajectory.restrict_e hAB x.toThickenedTrajectory hx α
 
 variable {x} {y : MarkedThickenedTrajectory σ p q β h 𝔰 B r'}
-  {hy : ∀ α : B, α.val ∉ A → y.e α = 0}
+  {hy : ThickenedTrajectory.VanishesOff A y.toThickenedTrajectory}
 
 variable (hy) in
 /-- An arrow `x ⟶ y` of marked thickened trajectories gives an arrow between their restrictions,
@@ -437,7 +438,7 @@ maps of the indices of `B \ A` exactly when its vectors at those indices vanish.
 theorem mk_mem_preimage_kuranishiZeroSet_iff {x : MarkedThickenedTrajectory σ p q β h 𝔰 B r'} :
     mk x ∈ thickenedModuli.forgetMarks r' ⁻¹'
         kuranishiZeroSet (fun J α ↦ thickenedModuli.kuranishi (β := β) J α) A B ↔
-      ∀ α : B, α.val ∉ A → x.e α = 0 := by
+      ThickenedTrajectory.VanishesOff A x.toThickenedTrajectory := by
   rw [mem_preimage, thickenedModuli.forgetMarks_mk, thickenedModuli.mk_mem_kuranishiZeroSet_iff]
 
 /-- **The restriction of the classes of marked thickened trajectories** to a subset `A` of the

@@ -7,11 +7,13 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
+public import SymplecticGeometry.Logic.Embedding.Option
 public import TauCeti.Combinatorics.Graph.Serre.Subdivide
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Subdivide
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 
 /-!
 # A new component inserted at a node of a tree of spheres
@@ -897,6 +899,22 @@ theorem pointToward_bubbleNode_some_some (v : C.V) (j : L) :
       toOptionSigma_snd]
   · rw [pointToward_of_fst_ne hv, pointToward_of_fst_ne (by rwa [hj, toOptionSigma_fst, Ne,
       Option.some_inj]), hj, toOptionSigma_fst, flagPointToward_bubbleNode_some_some]
+
+/-- **Three marks seen apart on an old component keep being seen apart with the new sphere.** If
+the marks of the labels `t 0`, `t 1`, `t 2` project onto the component `v` at pairwise distinct
+points, so do the first three marks of the quadruple `t.snocNone` onto `some v` in
+`C.bubbleNode f`. -/
+theorem pairwise_ne_pointToward_bubbleNode_snocNone {v : C.V} {t : Fin 3 ↪ L}
+    (ht : Function.Injective fun k ↦ C.pointToward v (t k)) :
+    (C.bubbleNode f).pointToward (some v) (t.snocNone 0) ≠
+        (C.bubbleNode f).pointToward (some v) (t.snocNone 1) ∧
+      (C.bubbleNode f).pointToward (some v) (t.snocNone 0) ≠
+        (C.bubbleNode f).pointToward (some v) (t.snocNone 2) ∧
+      (C.bubbleNode f).pointToward (some v) (t.snocNone 1) ≠
+        (C.bubbleNode f).pointToward (some v) (t.snocNone 2) := by
+  simpa only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
+    Function.Embedding.snocNone_two, pointToward_bubbleNode_some_some] using
+    Fin.injective_three_iff.1 ht
 
 /-- The mark `none` of `C.bubbleNode f` lies on the new sphere, so it projects onto `some v` at
 the flag point toward the new sphere. -/

@@ -13,6 +13,7 @@ public import TauCeti.RepresentationTheory.Continuous.Intertwining
 public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.CategoryTheory.Endomorphism
+import SymplecticGeometry.CategoryTheory.NatIso
 
 /-!
 # Thickened maps of the Gromov–Witten atlas
@@ -845,14 +846,24 @@ variable {P' : Type} {Jfam' : P' → SmoothAlmostComplexStructure I M} {β' : se
   {G : C → ThickenedMap Jfam' β' A'} {c c' : C}
 
 /-- The isomorphism of curves of `Φ.map f`, for `f : c ⟶ c'`, as an arrow of the map groupoid
-between `G c` and `G c'`, when `G` keeps the smooth nodal map of `Φ` (`hG`). -/
+between `G c` and `G c'`, when `G` keeps the smooth nodal map of `Φ` (`hG`): the arrow of `f`
+under the functor `Φ ⋙ toElementsFunctor` with its objects replaced by the equal objects
+`(G c).toElements` (`CategoryTheory.Functor.copyObj`), which is `homToElements (Φ.map f)`
+transported along `hG` (`keepCurveHom_eq`). -/
 @[expose] def keepCurveHom (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (f : c ⟶ c') :
     (G c).toElements ⟶ (G c').toElements :=
-  eqToHom (hG c) ≫ homToElements (Φ.map f) ≫ eqToHom (hG c').symm
+  ((Φ ⋙ toElementsFunctor Jfam β A).copyObj (fun c ↦ (G c).toElements)
+    fun c ↦ eqToIso (hG c).symm).map f
 
 theorem keepCurveHom_def (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (f : c ⟶ c') :
-    keepCurveHom hG f = eqToHom (hG c) ≫ homToElements (Φ.map f) ≫ eqToHom (hG c').symm :=
+    keepCurveHom hG f = ((Φ ⋙ toElementsFunctor Jfam β A).copyObj (fun c ↦ (G c).toElements)
+      fun c ↦ eqToIso (hG c).symm).map f :=
   (rfl)
+
+/-- `keepCurveHom hG f` is `homToElements (Φ.map f)` transported along `hG`. -/
+theorem keepCurveHom_eq (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (f : c ⟶ c') :
+    keepCurveHom hG f = eqToHom (hG c) ≫ homToElements (Φ.map f) ≫ eqToHom (hG c').symm := by
+  rw [keepCurveHom_def, Functor.copyObj_eqToIso_map, Functor.comp_map, toElementsFunctor_map]
 
 variable (Φ G) in
 /-- A map `G` from the objects of a category `C` to thickened maps, possibly of another family,
@@ -875,8 +886,13 @@ arrow with the isomorphism of curves of `Φ.map f`. -/
     C ⥤ ThickenedMap Jfam' β' A' where
   obj := G
   map f := homMk (keepCurveHom hG.toElements_eq f) (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
-  map_id c := hom_ext (by simp [keepCurveHom_def])
-  map_comp f f' := hom_ext (by simp [keepCurveHom_def])
+  map_id c := hom_ext (by
+    rw [homToElements_homMk, homToElements_id, keepCurveHom_def]
+    exact CategoryTheory.Functor.map_id _ c)
+  map_comp f f' := hom_ext (by
+    rw [homToElements_homMk, homToElements_comp, homToElements_homMk, homToElements_homMk]
+    simp only [keepCurveHom_def]
+    exact CategoryTheory.Functor.map_comp _ f f')
 
 @[simp]
 theorem keepCurveFunctor_obj (hG : KeepsCurve Φ G) (c : C) : (keepCurveFunctor hG).obj c = G c :=
@@ -912,8 +928,8 @@ def KeepsCurve.ReflectsArrows.fullyFaithful {hG : KeepsCurve (𝟭 _) G} (h : hG
   -- The `eqToHom`s of the preimage are typed with `G x`, and `simp` matches them with
   -- `(keepCurveFunctor hG).obj x` only once `keepCurveFunctor` is unfolded, in the type of `f` too;
   -- `keepCurveFunctor_obj` does not rewrite the type of `f`.
-  map_preimage f := hom_ext (by dsimp only [keepCurveFunctor] at f ⊢; simp [keepCurveHom_def])
-  preimage_map f := hom_ext (by dsimp only [keepCurveFunctor]; simp [keepCurveHom_def])
+  map_preimage f := hom_ext (by dsimp only [keepCurveFunctor] at f ⊢; simp [keepCurveHom_eq])
+  preimage_map f := hom_ext (by dsimp only [keepCurveFunctor]; simp [keepCurveHom_eq])
 
 end ThickenedMap
 
@@ -1076,7 +1092,7 @@ variable {x y : ThickenedMap Jfam β A}
 theorem keepCurveHom_smul (γ : (α : A) → α.val.Γ)
     (h : ∀ x : ThickenedMap Jfam β A, (γ • x).toElements = ((𝟭 _).obj x).toElements)
     (f : x ⟶ y) : keepCurveHom h f = homToElements f := by
-  simp [keepCurveHom_def]
+  simp [keepCurveHom_eq]
 
 /-- **The action of `γ` keeps the curve**, and moves the data of both ends of an arrow alike. -/
 theorem keepsCurve_smul (γ : (α : A) → α.val.Γ) :

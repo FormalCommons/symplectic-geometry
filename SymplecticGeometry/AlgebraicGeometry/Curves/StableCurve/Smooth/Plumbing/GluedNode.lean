@@ -113,9 +113,8 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
     rw [crossRatioDen_def, hq, C.markVector_eq_mulVec_of_crosses M p.2 h2,
       C.markVector_eq_mulVec_of_crosses M p.2 h3, det_of_mulVec_mulVec]
     exact mul_ne_zero hp01 (mul_ne_zero hMe hp23)
-  rw [branchCrossRatios_def]
-  dsimp only
-  rwa [Ne, coe_projDiv_coe_eq_infty_iff]
+  rwa [Ne, C.branchCrossRatios_eq_infty_iff_of_pairwise_ne Z p.1.1 p.1.2 p.2
+    (C.pairwise_ne_pointToward_crossRatioComponent q)]
 
 /-- **A finite cross ratio across a glued node at the component of the mark `none`.** Let
 `C : TreeCurve (Option L)` be stable, let the matrices `Z e` be invertible, and let `y` be
