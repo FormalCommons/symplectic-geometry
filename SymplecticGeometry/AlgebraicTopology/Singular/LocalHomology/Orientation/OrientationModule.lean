@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linea
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.LinearAlgebra.TensorProduct.ZSMul
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
+import TauCeti.Data.SignType.Basic
 
 /-!
 # Generators of orientation lines along linear equivalences
@@ -42,8 +43,9 @@ namespace `ContinuousLinearEquiv`).
   trivializations selected by orientations.
 * `LinearEquiv.orientationModuleEquiv_apply_eq_sign_det_smul`: along a linear automorphism, the
   identification is multiplication by the sign of the determinant.
-* `LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul`: the same after base
-  change to `k`.
+* `LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul`,
+  `LinearEquiv.baseChange_orientationModuleEquiv_symm_apply_eq_sign_det_smul`: the same, and for its
+  inverse, after base change to `k`.
 * `Representation.orientation_eq_orientationModuleEquiv`,
   `Representation.baseChange_orientation_inv_eq_symm`: the orientation representation through
   these identifications.
@@ -117,6 +119,16 @@ theorem baseChange_orientationModuleEquiv_apply_eq_sign_det_smul (f : E ≃ₗ[�
   | tmul a u =>
     rw [baseChange_tmul, orientationModuleEquiv_apply_eq_sign_det_smul, TensorProduct.tmul_zsmul]
   | add x y hx hy => rw [map_add, hx, hy, smul_add]
+
+/-- The inverse of the base change to `k` of the identification of the orientation line of `E`
+with itself along a linear automorphism `f` of `E` is multiplication by the sign of `det f`. -/
+theorem baseChange_orientationModuleEquiv_symm_apply_eq_sign_det_smul (f : E ≃ₗ[ℝ] E)
+    (x : k ⊗[ℤ] orientationModule E) :
+    (f.orientationModuleEquiv.baseChange ℤ k _ _).symm x =
+      (SignType.sign (LinearMap.det (f : E →ₗ[ℝ] E)) : ℤ) • x := by
+  rw [LinearEquiv.symm_apply_eq, baseChange_orientationModuleEquiv_apply_eq_sign_det_smul,
+    smul_smul, TauCeti.coe_sign_mul_coe_sign_of_ne_zero (LinearEquiv.isUnit_det' f).ne_zero,
+    one_smul]
 
 end LinearEquiv
 
