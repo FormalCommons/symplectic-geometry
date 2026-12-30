@@ -17,6 +17,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
+import TauCeti.Algebra.Homology.Embedding.Extend
 import TauCeti.Algebra.Homology.ModuleCat.HomotopyCofiber
 import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
@@ -333,6 +334,22 @@ lemma d_chainsFunctorπ_f_extendXIso_inv (N : ℤ) (Q : TopPair.{u}) {i j : ℕ}
   rw [← ModuleCat.comp_apply, HomologicalComplex.Hom.comm, ModuleCat.comp_apply,
     HomologicalComplex.extend_d_eq _ _ hi hj, ModuleCat.comp_apply, ModuleCat.comp_apply,
     Iso.inv_hom_id_apply]
+
+variable {R} in
+/-- The image under `chainsFunctorπ` of a singular `i`-chain `x` of the ambient space of a pair
+`Q`, read in cochain degree `i'`, is in chain degree `i` of the relative chains the image of `x`
+under Tau Ceti's quotient map `TopPair.singularChainComplexπ`. -/
+lemma extendXIso_hom_chainsFunctorπ_f_extendXIso_inv (N : ℤ) (Q : TopPair.{u}) {i : ℕ} {i' : ℤ}
+    (hi : (ComplexShape.embeddingUpIntLE N).f i = i')
+    (x : ((TauCeti.singularChains R).obj Q.fst).X i) :
+    ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+        Q).extendXIso _ hi).hom ((chainsFunctorπ R N Q).f i'
+          ((((TauCeti.singularChains R).obj Q.fst).extendXIso _ hi).inv x)) =
+      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} R) Q
+        (ModuleCat.of R R)).symm).f i ((Q.singularChainComplexπ (ModuleCat.of R R)).f i x) := by
+  rw [chainsFunctorπ_def]
+  exact (HomologicalComplex.extendMap_f_comp_extendXIso_hom_apply _ _ hi _).trans
+    (congrArg _ (Iso.inv_hom_id_apply _ _))
 
 variable {R} in
 /-- A map of pairs `f : Q ⟶ Q'` sends the image under `chainsFunctorπ` of a singular `i`-chain
