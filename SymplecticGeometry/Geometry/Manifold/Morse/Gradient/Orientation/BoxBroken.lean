@@ -120,7 +120,8 @@ theorem mfderiv_comp_mfderiv_negGradientFlow_add_eq_comp {y : M} {s₁ : ℝ}
 unstable orientation.** Let `B` be a box chart at a nondegenerate critical point `r` whose Morse
 index is neither `0` nor `finrank ℝ E`, `φ` the negative gradient flow, `or` an orientation of
 `unstableTangent g hf r`, and `ρ > 0` a radius whose closed ball lies in the target of `B.q`, on
-which `B.q.symm` reads the stable set of `r` as `range B.P` and the unstable set as `ker B.P`.
+which `B.q.symm` reads the stable set of `r` as `range B.P` and the unstable set as `ker B.P`
+(`B.ReadsInvariantSets B ρ ρ`).
 Let `y₀` lie in the stable set and `z₀` in the unstable set of `r`, and `yₙ → y₀`, `Tₙ → ∞` with
 `φ_{Tₙ} yₙ → z₀`.
 
@@ -142,11 +143,7 @@ theorem eventually_orientation_map_mfderiv_negGradientFlow_of_broken
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r)
     (hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E)
     (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
-    {ρ : ℝ} (hρ : 0 < ρ) (hρq : closedBall (0 : E) ρ ⊆ B.q.target)
-    (hS : ∀ w ∈ closedBall (0 : E) ρ,
-      (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) r ↔ w ∈ range B.P))
-    (hU : ∀ w ∈ closedBall (0 : E) ρ,
-      (B.q.symm w ∈ (negGradientFlow g hf).unstableSet r ↔ B.P w = 0))
+    {ρ : ℝ} (hρ : 0 < ρ) (hB : B.ReadsInvariantSets B ρ ρ)
     {y₀ z₀ : M} (hy₀ : y₀ ∈ Flow.stableSet (negGradientFlow g hf) r)
     (hz₀ : z₀ ∈ (negGradientFlow g hf).unstableSet r) {y : ℕ → M} {T : ℕ → ℝ}
     (hy : Tendsto y atTop (𝓝 y₀)) (hT : Tendsto T atTop atTop)
@@ -179,6 +176,7 @@ theorem eventually_orientation_map_mfderiv_negGradientFlow_of_broken
             mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) ∘L ι n ∧
         oC.map _ F.toLinearEquiv = (unstableSetOrientation g hf hr or hz₀).map _ D := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hρq, hU, -, hS⟩ := hB
   -- A radius `δ` for the crossing of the box, and the times into and out of the box for it.
   obtain ⟨δ, hcross, hpass⟩ :=
     ((B.eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq hr hind hind' or
