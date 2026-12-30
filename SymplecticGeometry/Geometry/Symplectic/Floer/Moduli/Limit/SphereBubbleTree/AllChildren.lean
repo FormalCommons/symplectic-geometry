@@ -461,9 +461,9 @@ Then, along a subsequence `Ψ ∘ φ` of `Ψ`, one of the following holds:
   `f`, its sum over the spheres `u` plus its sum over the spheres of all the trees `S k` is
   `0`.
 
-All of this is about the given sequences: the trees `SA z`, `SB z`, the readings `Rd` and the
-centres `p` are those of `L`, and only the subsequence `Ψ ∘ φ` of `Ψ` along which the trees of
-rescaled differences are taken is new. So a merge step for one component can refine the
+All of this is about the given sequences: the trees `SA z`, `SB z`, the readings `Rd.R` and the
+centres `Rd.p` are those of `L`, and only the subsequence `Ψ ∘ φ` of `Ψ` along which the trees
+of rescaled differences are taken is new. So a merge step for one component can refine the
 subsequence chosen for another (`Ψ = id` gives a subsequence of the whole sequence).
 
 For the energy, `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy` turns the sum over the
