@@ -415,7 +415,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       exact hroot'.imp (fun h ↦ by rw [h, hW0]) fun h ↦ ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
     · -- A level of `T` lost in the contraction is its root, and `L.w₀` is then constant.
       obtain ⟨hc₀, hc₁⟩ := hD₀ c
-      have hcf := C₀.ιT_notMem_range_of_notMem_comap_D _ _ _ _ _ _ hc₀ hc
+      have hcf := C₀.ιT_notMem_range_of_notMem_comap_D hc₀ hc
       rw [hc₁] at hcf
       have hcr : c = T.root := by_contra fun h ↦ hcf (hrange _ (spliceAllNeckTreesInl_ne_root
         (C.isHangEmbedding.root_eq ▸ fun e ↦ h (C.ιT.injective e))))

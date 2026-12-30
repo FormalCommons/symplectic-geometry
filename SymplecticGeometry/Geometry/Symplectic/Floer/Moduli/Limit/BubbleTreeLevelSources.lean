@@ -216,10 +216,11 @@ variable (C : R.LevelSources U T u S ι φ Z) {w₂ : ℝ × ℝ} {R' : BubbleLe
 
 /-- The levels of `T` that the account along a contraction has are those of `D` whose images lie
 in the range of `f`. -/
-theorem mem_comap_D {c : T.ι} :
+@[simp] theorem mem_comap_D {c : T.ι} :
     c ∈ (C.comap hf hrange hpar hw hP hι').D ↔ ∃ hc : c ∈ C.D, C.ιT ⟨c, hc⟩ ∈ range f :=
   Iff.rfl
 
+variable {hf hrange hpar hw hP hι'} in
 /-- A level of `D` that the account along a contraction has goes, by `f`, to its image under
 `ιT`. -/
 theorem apply_comap_ιT (c : (C.comap hf hrange hpar hw hP hι').D) :
@@ -227,6 +228,7 @@ theorem apply_comap_ιT (c : (C.comap hf hrange hpar hw hP hι').D) :
       C.ιT ⟨c, ((C.mem_comap_D hf hrange hpar hw hP hι').1 c.property).1⟩ :=
   Classical.choose_spec ((C.mem_comap_D hf hrange hpar hw hP hι').1 c.property).2
 
+variable {hf hrange hpar hw hP hι'} in
 /-- A level of `T` that `C` has and the account along a contraction has not goes to a level of
 `R` outside the range of `f`. -/
 theorem ιT_notMem_range_of_notMem_comap_D {c : T.ι} (hc : c ∈ C.D)
