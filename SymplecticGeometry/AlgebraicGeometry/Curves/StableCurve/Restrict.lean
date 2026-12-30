@@ -118,6 +118,18 @@ theorem restrictIncl_def :
 theorem restrictIncl_mk (v : S) (z : OnePoint ℂ) : C.restrictIncl S ⟨v, z⟩ = ⟨v.val, z⟩ :=
   (rfl)
 
+/-- The map of normalizations of the restriction keeps the component. -/
+@[simp]
+theorem fst_restrictIncl (z : Σ _ : S, OnePoint ℂ) : (C.restrictIncl S z).1 = z.1.val := by
+  obtain ⟨v, w⟩ := z
+  rw [restrictIncl_mk]
+
+/-- The map of normalizations of the restriction keeps the position. -/
+@[simp]
+theorem snd_restrictIncl (z : Σ _ : S, OnePoint ℂ) : (C.restrictIncl S z).2 = z.2 := by
+  obtain ⟨v, w⟩ := z
+  rw [restrictIncl_mk]
+
 variable (S) in
 /-- The map of normalizations of the restriction is injective. -/
 theorem injective_restrictIncl : Function.Injective (C.restrictIncl S) := by

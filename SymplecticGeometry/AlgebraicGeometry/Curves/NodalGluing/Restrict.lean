@@ -43,6 +43,8 @@ place of the complement of one component.
 * `TauCeti.NodalGluing.FlagPairData.restrict`: the flag-pair data on a set of components.
 * `TauCeti.NodalGluing.serreGraphRestrictIso`: the Serre graph of the restriction is the
   subgraph of the Serre graph induced on the set.
+* `TauCeti.NodalGluing.serreGraphRestrictHom`: the Serre graph of the restriction maps into that
+  of `d`, keeping components and branches.
 * `TauCeti.NodalGluing.Marking.ofRestrict`: marks on the restriction, from points that are not
   flag points of the nodes kept.
 
@@ -233,6 +235,36 @@ theorem serreGraphRestrictIso_equivE (p : ((serreGraph d).induce S).E) :
     (serreGraphRestrictIso d S).equivE p =
       (⟨p.val.1, (mem_inducedDarts_serreGraph_iff d S).1 p.property⟩, p.val.2) :=
   (rfl)
+
+/-- **The Serre graph of the restriction in that of `d`**: a component of `S` is the same
+component of `d`, and the branch `(f, b)` of a node `f` with both points on components of `S` is
+the branch `(f, b)` of `d`. -/
+def serreGraphRestrictHom : (serreGraph (d.restrict S)).Hom (serreGraph d) where
+  mapV := Subtype.val
+  mapE p := (p.1.val, p.2)
+  map_src p := by
+    rw [serreGraph_src, serreGraph_src, ← sigmaMap_flagPoint_restrict]
+    -- `Sigma.map` sends the first coordinate by `Subtype.val`; the sides agree once it is unfolded.
+    rfl
+  map_rev _ := rfl
+
+/-- A component of the restriction is the same component of `d`. -/
+@[simp]
+theorem serreGraphRestrictHom_mapV (i : S) : (serreGraphRestrictHom d S).mapV i = i.val :=
+  (rfl)
+
+/-- The branch `(f, b)` of the restriction is the branch `(f, b)` of `d`. -/
+@[simp]
+theorem serreGraphRestrictHom_mapE (p : (serreGraph (d.restrict S)).E) :
+    (serreGraphRestrictHom d S).mapE p = (p.1.val, p.2) :=
+  (rfl)
+
+/-- The map of the Serre graph of the restriction is injective on branches. -/
+theorem serreGraphRestrictHom_mapE_injective :
+    Function.Injective (serreGraphRestrictHom d S).mapE := by
+  rintro ⟨f, b⟩ ⟨f', b'⟩ h
+  rw [serreGraphRestrictHom_mapE, serreGraphRestrictHom_mapE, Prod.mk.injEq] at h
+  exact Prod.ext (Subtype.ext h.1) h.2
 
 variable {d S}
 
