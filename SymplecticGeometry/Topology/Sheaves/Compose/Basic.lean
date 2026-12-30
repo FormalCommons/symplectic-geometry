@@ -920,10 +920,10 @@ theorem pullbackSheafComposeComparison_app_of_comp_eq (F : Z.Sheaf A) :
   rw [pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
   -- The sections over `(f ≫ g)⁻¹ U` and over `f⁻¹ (g⁻¹ U)` agree only by unfolding `Opens.map`,
   -- so `rw` does not see the units for `f ≫ g` in the goal, and both ends are chained as terms.
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-    (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g _ U)).trans ?_)
+  refine (pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_assoc f g _ U _).trans
+    ?_
   simp only [sheafCompose_obj_obj, Functor.comp_obj, Presheaf.pushforward_obj_obj,
-    Opens.map_comp_obj, Category.assoc, ← pullbackPushforwardUnit_naturality_app_assoc,
+    Opens.map_comp_obj, ← pullbackPushforwardUnit_naturality_app_assoc,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc,
     ← Functor.map_comp, sheafCompose_map_hom, Functor.whiskerRight_app]
