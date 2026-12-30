@@ -84,6 +84,9 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.optionSpheres`: the spheres of a tree and of a family
   of trees, as one family over `Option`, as the joined trees carry them.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsMergedLevelPoint`: the points of the trees of
+  rescaled differences of the merged tree of one component, by source: the chart at `∞` of the
+  component, or a level of the tree of its limit.
 * `Trajectory.SphereBubbleTreeLimit.IsLevelReadings`: readings and centres of the levels of a tree
   of a limit, given by its trees at the bubbling points, as the merge step gives them.
 * `Trajectory.SphereBubbleTreeLimit.AllChildrenMerge`: a tree of spheres merging the tree of a
@@ -139,6 +142,37 @@ theorem optionSpheres_none : optionSpheres R₀ S U₀ V none = U₀ := (rfl)
 
 @[simp]
 theorem optionSpheres_some (k : κ) : optionSpheres R₀ S U₀ V (Option.some k) = V k := (rfl)
+
+/-- **The points of the merged tree of one component, by source.** Let `T` be a tree with readings
+`Rd` and centres `q` of its levels, and let `y k` be the points of the children `k` of the
+component. The source `none` stands for the chart at `∞` of the component: its points are `0` and
+the points `invChart (y k ν)`, in the coordinates `Complex.equivRealProdCLM`. The source `some c`
+stands for a level `c` of `T`: its points are the readings `Rd c ν (y k ν)` and the centres `q c'`
+of the children `c'` of `c` in `T`. -/
+def IsMergedLevelPoint (T : BubbleLevelTree w) (y : κ → ℕ → OnePoint ℂ)
+    (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (q : T.ι → ℕ → ℝ × ℝ) :
+    Option T.ι → (ℕ → ℝ × ℝ) → Prop := fun src z ↦
+  src.elim (z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)))
+    fun c ↦ (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = q c'
+
+section IsMergedLevelPoint
+
+variable {T : BubbleLevelTree w} {y : κ → ℕ → OnePoint ℂ} {Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ}
+  {q : T.ι → ℕ → ℝ × ℝ} {z : ℕ → ℝ × ℝ}
+
+@[simp]
+theorem isMergedLevelPoint_none_iff :
+    T.IsMergedLevelPoint y Rd q none z ↔
+      z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)) :=
+  Iff.rfl
+
+@[simp]
+theorem isMergedLevelPoint_some_iff {c : T.ι} :
+    T.IsMergedLevelPoint y Rd q (Option.some c) z ↔
+      (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = q c' :=
+  Iff.rfl
+
+end IsMergedLevelPoint
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
@@ -556,7 +590,8 @@ sequence of indices. These are the data of the first alternative of
   either each of them is `0` or one of the points `invChart (y k ν)` in the coordinates
   `Complex.equivRealProdCLM`, as for the tree `P`; or, for one level `c` of `T`, each of them is
   one of the readings `Rd c ν (y k ν)` or one of the centres `q c'` of the children `c'` of
-  `c`, as for the trees of rescaled differences of `R₀` at `c`. -/
+  `c`, as for the trees of rescaled differences of `R₀` at `c`
+  (`BubbleLevelTree.IsMergedLevelPoint`). -/
 structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
     (y : κ → ℕ → OnePoint ℂ) (S : κ → BubbleLevelTree 0) (V : ∀ k, (S k).ι → OnePoint ℂ → M)
     (T : BubbleLevelTree 0) (u : T.ι → OnePoint ℂ → M) (Φ : ℕ → ℕ) where
@@ -612,10 +647,7 @@ structure AllChildrenMerge (L : SphereBubbleTreeLimit e δ η x v g) {κ : Type}
   of_notMem_D : ∀ c ∉ D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z'
   isFullSubtreeEmbedding_ιK : ∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ιK k)
   levels : ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ιK k j = X) ∨
-    R.IsConstRescaledLevel U Φ (fun (src : Option T.ι) z ↦ src.elim
-      (z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)))
-      fun c ↦ (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨
-        ∃ c', T.parent c' = Option.some c ∧ z = q c') X
+    R.IsConstRescaledLevel U Φ (T.IsMergedLevelPoint y Rd q) X
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
@@ -822,17 +854,15 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
       · rw [h]; exact ⟨contMDiff_const, isPseudoholomorphic_const _ _ _⟩
     -- The points of the trees of rescaled differences, from one source each: the tree of the
     -- join (`none`), or the trees of `C` at a level `c` of `T`.
-    let Y : Option T.ι → (ℕ → ℝ × ℝ) → Prop := fun src z ↦ src.elim
-      (z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)))
-      fun c ↦ (∃ k, z = fun ν ↦ Rd.R c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = Rd.p c'
     obtain ⟨D, ιT, ιK, hιT, hD, hK, hcov⟩ := exists_levels_of_join hT.two_le_natCard
       (fun k ↦ (hV k).isStable) hι (hΨ.comp hφ₁) (Φ := Ψ ∘ φ) (by rw [hφeq]; rfl) C
-      (fun c hc ↦ (hCD c hc).1) (Y := Y)
+      (fun c hc ↦ (hCD c hc).1) (Y := T.IsMergedLevelPoint y Rd.R Rd.p)
       (fun c z hz ↦ hz.elim
         (fun ⟨j, _, h⟩ ↦ ⟨fun m ↦ Rd.R c m (y j m),
-          h.trans (funext fun ν ↦ (congrFun (hRdΨ c (φ₁ ν)) _).symm), Or.inl ⟨j, rfl⟩⟩)
+          h.trans (funext fun ν ↦ (congrFun (hRdΨ c (φ₁ ν)) _).symm),
+          isMergedLevelPoint_some_iff.2 (.inl ⟨j, rfl⟩)⟩)
         fun ⟨c', hc', h⟩ ↦ ⟨Rd.p c', h.trans (funext fun ν ↦ (hpΨ c' (φ₁ ν)).symm),
-          Or.inr ⟨c', hc', rfl⟩⟩)
+          isMergedLevelPoint_some_iff.2 (.inr ⟨c', hc', rfl⟩)⟩)
       hsomeA (fun h ↦ ⟨(hnoneA h).1, (hnoneA h).2.1 ▸ (hnoneA h).2.2⟩) hfull hφ' fun X ↦ by
         rcases halt with ⟨-, i, hi⟩ | ⟨-, P, eP, c, ε, hP, ιP, hRP⟩
         · obtain ⟨j, rfl⟩ := hi X
@@ -844,7 +874,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
               hP)
               (s := none) (fun i ↦ ?_) x)
             obtain ⟨_ | k, -⟩ := i
-            exacts [Or.inl rfl, Or.inr ⟨k.val, rfl⟩]
+            exacts [isMergedLevelPoint_none_iff.2 (.inl rfl),
+              isMergedLevelPoint_none_iff.2 (.inr ⟨k.val, rfl⟩)]
     refine ⟨φ ∘ φ', hφ.comp hφ', .inl ⟨{
       t := s
       R₀ := R
