@@ -9,8 +9,8 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Stable
 import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import TauCeti.Analysis.Normed.Module.Orientation
-import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
 # The stable coorientation read in a box chart
@@ -55,8 +55,9 @@ checks that the composite of the maps of quotients is the projected derivative. 
 the normal spaces of the stable manifold on the local stable disc is the entrance step of the
 λ-lemma ([PalisdeMelo1982], Chapter 2, §7).
 
-Near `y₀`, the derivatives of `B.q ∘ φ_{s₁}`, read through the chart at `yₙ`, tend to the one at
-`y₀` (`ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart`), as in
+Since `B.q ∘ φ_{s₁}` is `C¹` near `y₀`, the composites `d(B.q) ∘ dφ_{s₁} ∘ ιₙ` at `yₙ` tend to
+the one at `y₀`
+(`ContMDiffAt.tendsto_mfderiv_comp_mfderiv_comp_of_tendsto_mfderiv_chart_comp`), as in
 `SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`.
 The graphs then come from `ContinuousLinearMap.exists_eventually_range_eq_range_prod_and_tendsto`,
 and the orientation from Tau Ceti's `Orientation.eventually_map_eq_map_of_continuousAt`.
@@ -193,8 +194,7 @@ and by `B.addLEquiv.symm`, a linear map from the tangent space at `yₙ` to
 such that, for large `n`, `Dₙ` maps the range of `ιₙ` onto the graph `{(τₙ u, u)}`, and the
 composite of `ιₙ`, `Dₙ` and the projection onto `B.unstable` is a continuous linear equivalence
 from `C` onto `B.unstable` that carries `oC` to the orientation of `B.unstable` given by `or`, as
-in `NegGradientBoxChart.exists_continuousLinearEquiv_eq_and_orientation_map_eq`. The limit
-`τₙ → τ₀` is taken for the norms that the metric `g` gives the tangent spaces. -/
+in `NegGradientBoxChart.exists_continuousLinearEquiv_eq_and_orientation_map_eq`. -/
 theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
     (or : Orientation ℝ (unstableTangent g hf c) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f c)))
     {ρ : ℝ} (hS : ∀ w ∈ closedBall (0 : E) ρ,
@@ -214,7 +214,6 @@ theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
     {ι : ∀ n, C →L[ℝ] TangentSpace 𝓘(ℝ, E) (y n)}
     (hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (y n) ∘L ι n : C →L[ℝ] E)) atTop
       (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y₀ ∘L ι₀ : C →L[ℝ] E))) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∃ τ : ℕ → B.unstable →L[ℝ] B.stable, ∃ τ₀ : B.unstable →L[ℝ] B.stable,
       Tendsto τ atTop (𝓝 τ₀) ∧ ∀ᶠ n in atTop,
         Submodule.map ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
@@ -242,6 +241,8 @@ theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
                     exact mem_ball_self ((norm_nonneg _).trans_lt (hs₁ 0 le_rfl).2)⟩)
                 (self_mem_stableSet_negGradientFlow g hf hc.mem_criticalPoints))).map _
               B.quotientRangeEquivUnstable := by
+  -- The linear algebra below needs a norm on the tangent space at `c`, which has none by default;
+  -- the metric gives one. The statement uses only the topology, which does not depend on it.
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨F₀, hF₀, hoF₀⟩ :=
     B.exists_continuousLinearEquiv_eq_and_orientation_map_eq hc or hS hy₀ hs₁ ι₀ hι₀ oC hoC
@@ -250,40 +251,6 @@ theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
     simpa only [Flow.map_zero_apply] using (hs₁ 0 le_rfl).1
   have hφs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (negGradientFlow g hf s₁) :=
     contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf s₁
-  -- The derivatives of `B.q ∘ φ s₁`, read through `e`, are continuous at `y₀`.
-  have hh : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (B.q ∘ negGradientFlow g hf s₁) y₀ :=
-    ((contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas_one).contMDiffAt
-      (B.q.open_source.mem_nhds hx₁q)).comp y₀ hφs.contMDiffAt
-  have hcomp : ∀ᶠ z in 𝓝 y₀, z ∈ e.source ∧
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (B.q ∘ negGradientFlow g hf s₁) z =
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ z) ∘L
-          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) z := by
-    filter_upwards [e.open_source.mem_nhds hy₀e,
-      hφs.continuous.continuousAt.preimage_mem_nhds (B.q.open_source.mem_nhds hx₁q)] with z hze hz
-    exact ⟨hze, mfderiv_comp z (((contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas_one
-      ).contMDiffAt (B.q.open_source.mem_nhds hz)).mdifferentiableAt one_ne_zero)
-      (hφs.mdifferentiableAt one_ne_zero)⟩
-  have hread {z : M} (hz : z ∈ e.source ∧
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (B.q ∘ negGradientFlow g hf s₁) z =
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ z) ∘L
-          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) z)
-      (L : C →L[ℝ] TangentSpace 𝓘(ℝ, E) z) :
-      ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
-        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (B.q ∘ negGradientFlow g hf s₁) z ∘L
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z).inverse : E →L[ℝ] E) ∘L
-            (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z ∘L L : C →L[ℝ] E))) =
-      (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ z) ∘L
-          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) z ∘L L := by
-    have hinv := (isInvertible_mfderiv_chart he hz.1).inverse_comp_self
-    refine congrArg ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp ·)
-      (ContinuousLinearMap.ext fun v ↦ ?_)
-    have hv := congrArg (fun T ↦ T (L v)) hinv
-    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at hv
-    -- The composites are stated on tangent spaces, which `rw` does not see as `E`; both sides
-    -- unfold to the same application.
-    exact (congrArg (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (B.q ∘ negGradientFlow g hf s₁) z) hv).trans
-      (congrArg (fun T : TangentSpace 𝓘(ℝ, E) z →L[ℝ] E ↦ T (L v)) hz.2)
   set A : ℕ → C →L[ℝ] B.stable × B.unstable := fun n ↦
     (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ (y n)) ∘L
@@ -291,36 +258,26 @@ theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
   set A₀ : C →L[ℝ] B.stable × B.unstable :=
     (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ y₀) ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) y₀ ∘L ι₀ with hA₀def
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) y₀ ∘L ι₀
   have hA : Tendsto A atTop (𝓝 A₀) := by
-    have hG := (hh.continuousAt_mfderiv_comp_inverse_mfderiv_chart he hy₀e).tendsto.comp hy
-    have hM := (isBoundedBilinearMap_comp (𝕜 := ℝ) (E := C) (F := E) (G := E)).continuous.tendsto _
-      |>.comp (hG.prodMk_nhds hι)
-    have hlim := (isBoundedBilinearMap_comp (𝕜 := ℝ) (E := C) (F := E)
+    -- The composites `d(B.q) ∘ dφ_{s₁} ∘ ιₙ` at `yₙ` tend to the one at `y₀`.
+    have hq : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 1 B.q (negGradientFlow g hf s₁ y₀) :=
+      (contMDiffOn_of_mem_maximalAtlas B.mem_maximalAtlas_one).contMDiffAt
+        (B.q.open_source.mem_nhds hx₁q)
+    have hM := hq.tendsto_mfderiv_comp_mfderiv_comp_of_tendsto_mfderiv_chart_comp
+      (k := negGradientFlow g hf s₁) hφs.contMDiffAt he hy₀e hy hι
+    exact (isBoundedBilinearMap_comp (𝕜 := ℝ) (E := C) (F := E)
       (G := B.stable × B.unstable)).continuous.tendsto _ |>.comp
         ((tendsto_const_nhds (x := (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable))).prodMk_nhds
           hM)
-    refine Tendsto.congr' ((hy.eventually hcomp).mono fun n hn ↦ hread hn (ι n)) ?_
-    rw [hA₀def, ← hread hcomp.self_of_nhds ι₀]
-    exact hlim
   have hsnd : ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L A₀ = F₀ := hF₀.symm
   obtain ⟨τ, hτ, hlim⟩ :=
     ContinuousLinearMap.exists_eventually_range_eq_range_prod_and_tendsto hA hsnd
-  -- The dimension of `C` is the Morse index, through `F₀` and the reading of `or` in the box.
+  -- The dimension of `C` is the Morse index, through the normal space of `W^s(c)` at `y₀`.
   have hι' : Fintype.card (Fin (manifoldMorseIndex 𝓘(ℝ, E) f c)) = Module.finrank ℝ C := by
-    rw [card_fin_manifoldMorseIndex_eq_finrank_unstableTangent (g := g) (hf := hf) hc]
-    exact ((((unstableTangentEquivQuotientStable g hf hc).trans
-      ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
-        ).mfderivQuotientEquiv one_ne_zero
-        (restr_mem_maximalAtlas _ B.mem_maximalAtlas_one
-          (B.q.isOpen_inter_preimage isOpen_ball))
-        (Submodule.isClosed_of_finiteDimensional _)
-        ((B.q.mem_restr_inter_preimage_source isOpen_ball).2
-          ⟨B.mem_source, by
-            rw [B.apply_self]
-            exact mem_ball_self ((norm_nonneg _).trans_lt (hs₁ 0 le_rfl).2)⟩)
-        (self_mem_stableSet_negGradientFlow g hf hc.mem_criticalPoints))).trans
-      B.quotientRangeEquivUnstable).finrank_eq).trans F₀.toLinearEquiv.finrank_eq.symm
+    rw [Fintype.card_fin, ← finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hc
+      hy₀]
+    exact (LinearEquiv.ofBijective _ hι₀).finrank_eq.symm
   have hsndA : Tendsto (fun n ↦ ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L A n) atTop
       (𝓝 (F₀ : C →L[ℝ] B.unstable)) := by
     rw [← hsnd]
