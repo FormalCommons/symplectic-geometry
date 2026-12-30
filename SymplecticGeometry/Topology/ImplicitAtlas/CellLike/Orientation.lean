@@ -94,8 +94,8 @@ of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict.lean`):
   `restrictNormalIso s I t`, pushed forward along `restrictRegStratumSliceHomeomorph`, are written
   with the pushforward of `N`, `restrictNormalPushforwardIso s I t` and moves of the twists past
   pullbacks and pushforwards (the step past the base change isomorphism is the lemma
-  `pushforward_pullbackSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv` of
-  `TopCat.Sheaf`);
+`pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`
+  of `TopCat.Sheaf`);
 * `restrictNormalIso_coboundary`: the compatibility of `restrictNormalIso` with the coboundaries
   `restrictCoboundary`, the field `normalIso_coboundary` for the restricted data, with the same
   sign `(-1)^(m_I)`. Its proof pushes both sides forward to `Y_I^t`, uses `normalIso_coboundary`
@@ -1423,8 +1423,9 @@ theorem pushforward_map_sheafComposeIhomCompIhomIso_hom_app_comp_restrictNormalI
     Category.assoc, reassoc_of% hBC, ← o.pushforward_mapIso_restrictNormalIso s I t,
     Functor.mapIso_hom]
   -- move `Hom(L, -)` past the inverse base change isomorphism, `(φ_C)_*` of `N` and the swap
-  rw [reassoc_of%
-    (Sheaf.pushforward_pullbackSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv
+  open TopCat.Sheaf in rw [reassoc_of%
+    (
+  pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
       (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
       (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
       (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)) _ _)]
