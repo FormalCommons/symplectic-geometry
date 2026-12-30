@@ -269,6 +269,24 @@ theorem stalkAction_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
   -- that is not type correct
   rfl
 
+/-- On stalks, the isomorphism of `g` of the equivariant structure of the orientation sheaf is the
+stalk isomorphism of the transport along `ρ g`: the isomorphism from the stalk at `x` to the stalk
+at `ρ g x` that it induces (`TopCat.Presheaf.stalkIsoOfPushforwardIso`) is
+`orientationSheafStalkIsoOfFinrankEqOfHomeomorph` of `ρ g` at `x`, for the model `I` on both
+sides. -/
+theorem stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom {G : Type*}
+    [Monoid G] (ρ : G →* (M ≃ₜ M)) (g : G) (x : M) :
+    (TopCat.Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing
+        ((orientationSheafEquivariantStructure k I ρ).iso g) x).hom =
+      (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I I rfl (ρ g) x).hom := by
+  rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
+    orientationSheafEquivariantStructure_iso, Iso.trans_hom]
+  -- `exact`: the `eqToHom` that remains identifies the stalks at `(TopCat.isoOfHomeo (ρ g)).hom x`
+  -- and at `ρ g x`, points equal by unfolding; rewriting it away gives a motive that is not type
+  -- correct, as in `stalkAction_orientationSheafEquivariantStructure`
+  exact (Category.comp_id _).symm
+
 section LocalHomeomorph
 
 variable {N : Type w} [TopologicalSpace N] [T2Space N] {H' : Type*} [TopologicalSpace H']
