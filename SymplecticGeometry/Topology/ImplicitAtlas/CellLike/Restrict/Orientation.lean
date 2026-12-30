@@ -23,8 +23,10 @@ field to an equation of `σ`:
 
 * `restrictLineNormalIso`: for `K` and `t ≤ s`, the isomorphism `N_K` from
   `Hom(k ⊗ (o_t ⊗ o_s^∨), Hom(k ⊗ o_s, j_t^* o_(X_K^reg)))` to the orientation sheaf of `Y_K^t`
-  that ends `restrictNormalPushforwardIso s K t`: the uncurrying of the two twists, the twist along
-  `restrictLineBaseChangeIso` and `o.normalIso K t`. The statements below are written with it.
+  that `restrictNormalPushforwardIso s K t` applies just before its last step, the inverse of
+  `σ.restrictRegStratumIicOrientationSheafIso k K s t`: the uncurrying of the two twists, the twist
+  along `restrictLineBaseChangeIso` and `o.normalIso K t`. The statements below are written with
+  it.
 
 * `pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_comp_restrictNormalIso_hom`:
   that right side, pushed forward along `restrictRegStratumSliceHomeomorph h s t` and followed
