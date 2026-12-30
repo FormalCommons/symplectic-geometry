@@ -193,14 +193,53 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
                 ∃ ιP, R.IsReplaceLeavesEmbedding U P eP (L.w₀ ∞)
                   (fun i ↦ @Option.rec {k // k ∉ t}
                     (fun i ↦ (i.elim R₀ fun k ↦ S k).ι → OnePoint ℂ → M)
-                    U₀ (fun k ↦ V k) i.val) ιS ιP)) ∨
+                    U₀ (fun k ↦ V k) i.val) ιS ιP) ∧
+          ∃ (SA : (z : L.affine.bubblingZ) →
+              SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+                (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm y)))
+                (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val))
+            (fA : ∀ z, (SA z).ι ↪ T.ι), (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) ∧
+          ∃ (SB : (z : L.atInfty.bubblingZ) →
+              SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+                (fun ν y ↦ (x ν).sphereMap (a ν).property
+                  (g ν (invChart.symm (equivRealProdCLM.symm y))))
+                (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val))
+            (fB : ∀ z, (SB z).ι ↪ T.ι),
+            (∀ z, L.IsTreeAt T u invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹)
+              (SB z) (fB z)) ∧
+          ∃ (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ),
+            (∀ n y, Rd T.root n y = equivRealProdCLM (affineChart y)) ∧
+            (∀ z i n y, Rd (fA z i) n y =
+              (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
+            (∀ z i n y, Rd (fB z i) n y =
+              (SB z).levelCoord i n (equivRealProdCLM (invChart y))) ∧
+            (∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j) ∧
+            (∀ z ν, p (fA z (SA z).root) ν =
+              (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν) ∧
+            (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
+            (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
+              ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
+          ∃ (D : Set T.ι) (ιT : D ↪ R.ι) (ιK : ∀ k, (S k).ι ↪ R.ι),
+            (∀ c, U (ιT c) = u c) ∧ (∀ c ∉ D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
+            (∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ιK k)) ∧
+            ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ιK k j = X) ∨
+              ∃ (wQ : ℝ × ℝ) (Q : BubbleLevelTree wQ) (τ : Type) (eQ : τ ↪ Q.ι)
+                (zQ : τ → ℕ → ℝ × ℝ) (cQ : Q.ι → ℕ → ℝ × ℝ) (εQ : Q.ι → ℕ → ℝ)
+                (ιQ : {x // x ∉ range eQ} → R.ι) (B : Option R.ι) (m : M),
+                Q.IsRescalingTree zQ wQ φ eQ cQ εQ ∧
+                (∀ i, zQ i = (fun _ ↦ 0) ∨
+                  (∃ k, zQ i = fun ν ↦ equivRealProdCLM (invChart (y k ν))) ∨
+                  ∃ c, (∃ k, zQ i = fun ν ↦ Rd c ν (y k ν)) ∨
+                    ∃ c', T.parent c' = Option.some c ∧ zQ i = p c') ∧
+                R.IsConstLevelsMap U Q eQ B m ιQ ∧ X ∈ range ιQ) ∨
           HasSameSpheres (Empty.elim : Empty → OnePoint ℂ → M) (Sum.elim u (Sigma.uncurry V))) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_children σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg hginf g' hg' v hv δ η L hη hL0 y hy S V hV
     T u hT ↦ ?_⟩
-  obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, ι, hι, hsame, -⟩ :=
+  obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, ι, hι, hsame, SA, fA, hSA, SB, fB,
+    hSB, Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ₁, ψ₁, hφ₁, -, hφeq, C, hCD⟩ :=
     H hb hab hg hg' hv L hη hL0 hy hV hT
   -- The root sphere of the merged tree takes the value `L.w₀ ∞` at `∞`.
   have hUinf : U R.root ∞ = L.w₀ ∞ := by
@@ -302,13 +341,109 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
       · rw [h]; exact ⟨hUs j, hUJ j⟩
       · rw [h]; exact ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩
       · rw [h]; exact hregC _
-    refine ⟨φ ∘ φ', hφ.comp hφ', .inl ⟨s, R, U, fun k hk ↦ (hinf k hk).comp hφ'.tendsto_atTop,
-      hroot, hUA, ⟨ι, hι⟩, hsame, A, hsomeA, hnoneA, R', U', ιS,
-      isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩, hsame'.trans hsameA, hfull, ?_⟩⟩
-    rcases halt with h | ⟨hA2, P, eP, c, ε, hP, ιP, hRP⟩
-    · exact .inl h
-    · exact .inr ⟨hA2, P, eP, _, _, IsRescalingTree.of_comp (z := fun (i : A) ν ↦
-        i.val.elim (0 : ℝ × ℝ) fun k ↦ w k ν) hφ.injective hP, ιP, hRP⟩
+    -- A child whose point does not tend to `∞` makes the merged tree more than one constant
+    -- level, so that tree is joined.
+    have hnone (k : {k // k ∈ s}) : none ∈ A := by
+      by_contra h
+      obtain ⟨hone, hW, hc⟩ := hnoneA h
+      have h2 := (hV k).isStable.two_le_natCard (S k).root fun z z' ↦ by
+        rw [← (hι k).sphere_eq, hone (ι k _), hW]; exact hc z z'
+      have : Subsingleton {d // (S k).parent d = Option.some (S k).root} :=
+        ⟨fun d d' ↦ Subtype.ext ((ι k).injective ((hone _).trans (hone _).symm))⟩
+      have := Finite.card_le_one_iff_subsingleton.2 this
+      omega
+    -- The levels of `T` that the merged tree has, when it is joined.
+    let D : Set T.ι := {c | c ∈ C.D ∧ none ∈ A}
+    let ιT : D ↪ R'.ι := ⟨fun c ↦ ιS ⟨none, c.2.2⟩ (C.ιT ⟨c, c.2.1⟩), fun c c' h ↦
+      Subtype.ext (Subtype.mk.inj (C.ιT.injective ((ιS _).injective h)))⟩
+    have hιT (c : D) : U' (ιT c) = u c :=
+      ((hfull ⟨none, c.2.2⟩).sphere_eq _).trans (C.sphere_ιT _)
+    -- A level of `T` that is lost is its root, and `L.w₀` is then constant.
+    have hD (c : T.ι) (hc : c ∉ D) : c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z' := by
+      by_cases hcD : c ∈ C.D
+      · obtain ⟨hone, hW, hc'⟩ := hnoneA fun h ↦ hc ⟨hcD, h⟩
+        refine ⟨by_contra fun hcr ↦ ?_, hc'⟩
+        have h2 := hT.two_le_natCard c hcr fun z z' ↦ by
+          rw [← C.sphere_ιT ⟨c, hcD⟩, hone (C.ιT _), hW]; exact hc' z z'
+        have hd (d : {d // T.parent d = Option.some c}) : d.val ∈ C.D := by
+          by_contra h'
+          have hd := d.property
+          rw [(hCD d.val h').1, parent_root] at hd
+          cases hd
+        have : Subsingleton {d // T.parent d = Option.some c} :=
+          ⟨fun d d' ↦ Subtype.ext (Subtype.mk.inj (C.ιT.injective
+            ((hone (C.ιT ⟨d, hd d⟩)).trans (hone (C.ιT ⟨d', hd d'⟩)).symm)))⟩
+        have := Finite.card_le_one_iff_subsingleton.2 this
+        omega
+      · exact hCD c hcD
+    -- The trees of all the children in the joined tree.
+    let ιK (k : κ) : (S k).ι ↪ R'.ι :=
+      if hk : k ∈ s then (ι ⟨k, hk⟩).trans (ιS ⟨none, hnone ⟨k, hk⟩⟩)
+      else ιS ⟨Option.some ⟨k, hk⟩, hsomeA _⟩
+    have hιK_mem (k : κ) (hk : k ∈ s) :
+        ιK k = (ι ⟨k, hk⟩).trans (ιS ⟨none, hnone ⟨k, hk⟩⟩) := dite_eq_left hk
+    have hιK_not (k : κ) (hk : k ∉ s) : ιK k = ιS ⟨Option.some ⟨k, hk⟩, hsomeA _⟩ := dite_eq_right hk
+    have hK (k : κ) : R'.IsFullSubtreeEmbedding U' (S k) (V k) (ιK k) := by
+      by_cases hk : k ∈ s
+      · rw [hιK_mem k hk]; exact (hι ⟨k, hk⟩).trans (hfull ⟨none, hnone ⟨k, hk⟩⟩)
+      · rw [hιK_not k hk]; exact hfull ⟨Option.some ⟨k, hk⟩, hsomeA _⟩
+    -- The points of the trees of rescaled differences of `C`, before the reindexing by `φ₁`.
+    have hZ (k : C.κP) (i : C.mP k) : ∃ z : ℕ → ℝ × ℝ, (C.zP k i = fun ν ↦ z (φ₁ ν)) ∧
+        ∃ c, (∃ j, z = fun ν ↦ Rd c ν (y j ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = p c' := by
+      rcases C.zP_mem k i with ⟨j, -, hj⟩ | ⟨c', hc', hc''⟩
+      · exact ⟨_, hj, _, .inl ⟨j, rfl⟩⟩
+      · exact ⟨_, hc'', _, .inr ⟨c', hc', rfl⟩⟩
+    choose zC hzC hzC' using hZ
+    -- The trees of rescaled differences of `C` stay such trees along `φ₁ ∘ ψ₁ ∘ φ'`.
+    have hCresc (k : C.κP) : (C.P k).IsRescalingTree (zC k) (C.wP k) (φ ∘ φ') (C.eP k)
+        (fun j n ↦ C.cP k j (invFun φ₁ n)) (fun j n ↦ C.εP k j (invFun φ₁ n)) := by
+      have h : (fun i ν ↦ zC k i (φ₁ ν)) = C.zP k := funext fun i ↦ (hzC k i).symm
+      rw [hφeq]
+      exact ((h ▸ C.isRescalingTree k).of_comp hφ₁.injective).comp_strictMono hφ'
+    -- Each level of a joined tree is a level of `T`, of a tree `S k`, or a constant level of a
+    -- tree of rescaled differences of `C`.
+    have hSij (i : A) (j) : (∃ c, ιT c = ιS i j) ∨ (∃ k j', ιK k j' = ιS i j) ∨
+        ∃ (wQ : ℝ × ℝ) (Q : BubbleLevelTree wQ) (τ : Type) (eQ : τ ↪ Q.ι)
+          (zQ : τ → ℕ → ℝ × ℝ) (cQ : Q.ι → ℕ → ℝ × ℝ) (εQ : Q.ι → ℕ → ℝ)
+          (ιQ : {x // x ∉ range eQ} → R'.ι) (B : Option R'.ι) (m : M),
+          Q.IsRescalingTree zQ wQ (φ ∘ φ') eQ cQ εQ ∧
+          (∀ i, zQ i = (fun _ ↦ 0) ∨
+            (∃ k, zQ i = fun ν ↦ equivRealProdCLM (invChart (y k ν))) ∨
+            ∃ c, (∃ k, zQ i = fun ν ↦ Rd c ν (y k ν)) ∨
+              ∃ c', T.parent c' = Option.some c ∧ zQ i = p c') ∧
+          R'.IsConstLevelsMap U' Q eQ B m ιQ ∧ ιS i j ∈ range ιQ := by
+      obtain ⟨_ | k, hi⟩ := i
+      · rcases C.exists_eq j with ⟨c, rfl⟩ | ⟨k, j', rfl⟩ | ⟨k, x, rfl⟩
+        · exact .inl ⟨⟨c, c.2, hi⟩, rfl⟩
+        · refine .inr (.inl ⟨k, j', ?_⟩)
+          rw [hιK_mem k k.2]
+          rfl
+        · obtain ⟨B, hB⟩ := (C.isConstLevelsMap k).exists_map_isLevelMap
+            (hfull ⟨none, hi⟩).toIsLevelMap
+          exact .inr (.inr ⟨_, C.P k, C.mP k, C.eP k, zC k, _, _, _, B, C.m k, hCresc k,
+            fun i ↦ .inr (.inr (hzC' k i)), hB, x, rfl⟩)
+      · refine .inr (.inl ⟨k, j, ?_⟩)
+        rw [hιK_not k k.2]
+        rfl
+    refine ⟨φ ∘ φ', hφ.comp hφ', .inl ⟨s, R, U,
+      fun k hk ↦ (hinf k hk).comp hφ'.tendsto_atTop, hroot, hUA, ⟨ι, hι⟩, hsame, A, hsomeA, hnoneA,
+      R', U', ιS, isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩, hsame'.trans hsameA, hfull, ?_,
+      SA, fA, hSA, SB, fB, hSB, Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, D, ιT, ιK, hιT, hD, hK,
+      fun X ↦ ?_⟩⟩
+    · rcases halt with h | ⟨hA2, P, eP, c, ε, hP, ιP, hRP⟩
+      · exact .inl h
+      · exact .inr ⟨hA2, P, eP, _, _, IsRescalingTree.of_comp (z := fun (i : A) ν ↦
+          i.val.elim (0 : ℝ × ℝ) fun k ↦ w k ν) hφ.injective hP, ιP, hRP⟩
+    · rcases halt with ⟨-, i, hi⟩ | ⟨hA2, P, eP, c, ε, hP, ιP, hRP⟩
+      · obtain ⟨j, rfl⟩ := hi X
+        exact hSij i j
+      · rcases hRP.exists_eq X with ⟨i, j, rfl⟩ | ⟨x, rfl⟩
+        · exact hSij i j
+        · refine .inr (.inr ⟨0, P, A, eP, _, _, _, ιP, none, L.w₀ ∞,
+            IsRescalingTree.of_comp (z := fun (i : A) ν ↦ i.val.elim (0 : ℝ × ℝ) fun k ↦ w k ν)
+              hφ.injective hP, fun i ↦ ?_, hRP.toIsConstLevelsMap, x, rfl⟩)
+          obtain ⟨_ | k, -⟩ := i
+          exacts [.inl rfl, .inr (.inl ⟨k.val, rfl⟩)]
   · -- No tree is left, so every sphere is constant.
     have h0 : HasSameSpheres (Empty.elim : Empty → OnePoint ℂ → M)
         (Sum.elim u (Sigma.uncurry V)) :=

@@ -218,6 +218,29 @@ theorem IsConstLevelsEmbedding.map_isLevelMap {w₁ : ℝ × ℝ} {R₁ : Bubble
     refine ⟨hι.parent_eq _ _ h₁, ?_⟩
     rw [hι.w_eq _ fun hb ↦ by simp [hb] at h₁, h₂]
 
+/-- **Constant levels carried along a map of levels.** If the constant levels of `P` go into
+`R₁` as `IsConstLevelsMap` says, then their images under an embedding `ι` of `R₁` into `R` that
+keeps parents and spheres (`IsLevelMap`) go into `R` in the same way, below some `A`: the parent
+in `R` of the image of the root of `P`. -/
+theorem IsConstLevelsMap.exists_map_isLevelMap {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁}
+    {R : BubbleLevelTree w₀} {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M}
+    {ι : R₁.ι ↪ R.ι} (hι : R.IsLevelMap U R₁ U₁ ι) {p : ℝ × ℝ} {P : BubbleLevelTree p}
+    {t : Type*} {e : t ↪ P.ι} {A₁ : Option R₁.ι} {m : M} {ιP : {x // x ∉ range e} → R₁.ι}
+    (h : R₁.IsConstLevelsMap U₁ P e A₁ m ιP) :
+    ∃ A, R.IsConstLevelsMap U P e A m fun x ↦ ι (ιP x) := by
+  have hsome (x x' : {x // x ∉ range e}) (hx : P.parent x.val = some x'.val) :
+      R.parent (ι (ιP x)) = some (ι (ιP x')) :=
+    hι.parent_eq _ _ (h.parent_eq_of_parent_eq_some x x' hx)
+  have hsph (x : {x // x ∉ range e}) : U (ι (ιP x)) = fun _ ↦ m := by
+    rw [hι.sphere_eq, h.sphere_eq]
+  by_cases hr : P.root ∈ range e
+  · refine ⟨none, ι.injective.comp h.injective, fun x hx ↦ ?_, hsome, hsph⟩
+    exact (x.property (by rwa [(P.parent_eq_none_iff _).1 hx])).elim
+  · refine ⟨R.parent (ι (ιP ⟨P.root, hr⟩)), ι.injective.comp h.injective, fun x hx ↦ ?_, hsome,
+      hsph⟩
+    obtain rfl : x = ⟨P.root, hr⟩ := Subtype.ext ((P.parent_eq_none_iff _).1 hx)
+    rfl
+
 /-- **A tree with the leaves of another replaced by trees, inside a larger tree.** The embeddings
 `ιS a` of the levels of the trees `S a`, and the map `ιP` of the levels of `P` other than its
 leaves `e a`, into the levels of `R`, with spheres `V a` on `S a` and `U` on `R`, make `R` the

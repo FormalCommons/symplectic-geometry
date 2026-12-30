@@ -232,6 +232,26 @@ theorem IsFullSubtreeEmbedding.trans_isSubtreeEmbedding {R R₁ : BubbleLevelTre
   w_eq j hj := by rw [Embedding.trans_apply, h₂.w_eq, h₁.w_eq j hj]
   sphere_eq j := by rw [Embedding.trans_apply, h₂.sphere_eq, h₁.sphere_eq]
 
+/-- **A full subtree of a full subtree is a full subtree.** -/
+theorem IsFullSubtreeEmbedding.trans {w₂ : ℝ × ℝ} {R : BubbleLevelTree w₀}
+    {R₁ : BubbleLevelTree w₂} {U : R.ι → OnePoint ℂ → M} {U₁ : R₁.ι → OnePoint ℂ → M}
+    {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M} {ι₁ : S.ι ↪ R₁.ι} {ι₂ : R₁.ι ↪ R.ι}
+    (h₁ : R₁.IsFullSubtreeEmbedding U₁ S V ι₁) (h₂ : R.IsFullSubtreeEmbedding U R₁ U₁ ι₂) :
+    R.IsFullSubtreeEmbedding U S V (ι₁.trans ι₂) where
+  parent_eq j j' hj := h₂.parent_eq _ _ (h₁.parent_eq j j' hj)
+  exists_eq_of_parent_eq_some j r hr := by
+    obtain ⟨r₁, hr₁, rfl⟩ := h₂.exists_eq_of_parent_eq_some _ r hr
+    obtain ⟨j', hj', rfl⟩ := h₁.exists_eq_of_parent_eq_some j r₁ hr₁
+    exact ⟨j', hj', rfl⟩
+  w_eq j hj := by
+    have h : ι₁ j ≠ R₁.root := fun h ↦ by
+      obtain ⟨j', hj'⟩ := S.exists_parent_eq_some hj
+      have h' := h₁.parent_eq j j' hj'
+      rw [h, parent_root] at h'
+      cases h'
+    rw [Embedding.trans_apply, h₂.w_eq _ h, h₁.w_eq j hj]
+  sphere_eq j := by rw [Embedding.trans_apply, h₂.sphere_eq, h₁.sphere_eq]
+
 /-- **Disjoint full subtrees of a tree.** The embeddings `ιS a` of the levels of trees `S a` into
 the levels of `R`, with spheres `V a` on `S a` and `U` on `R`, make each `S a` a full subtree of
 `R` with its spheres (`IsFullSubtreeEmbedding`); levels of two trees `S a` and `S a'` with the same
