@@ -33,10 +33,20 @@ that it carries the orientation of `C` given by `stableCoorientation g hf hc or`
 orientation of `B.unstable` given by `or`. This is the orientation at the entrance of a box chart
 from which tangent spaces are followed through the box (`Orientation/BoxTransit.lean`).
 
+The file then perturbs `y₀`: for points `yₙ → y₀` and maps `ιₙ` into the tangent spaces at `yₙ`
+whose readings in a `C¹` chart tend to that of `ι₀`, the same composites map the ranges of `ιₙ`,
+for large `n`, onto graphs `{(τₙ u, u)}` over `B.unstable` of linear maps `τₙ` with a limit, and
+still carry the orientation of `C` to the one given by `or`. These are the graphs at the entrance
+of the box that
+`NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`
+follows through it.
+
 ## Main results
 
 * `SymplecticGeometry.NegGradientBoxChart.exists_continuousLinearEquiv_eq_and_orientation_map_eq`:
   the reading of the stable coorientation in the box chart, as above.
+* `NegGradientBoxChart.exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq`:
+  the graphs over `B.unstable` and their orientations near `y₀`.
 
 The proof carries the coorientation from `y₀` to `φ_{s₁} y₀` with
 `SymplecticGeometry.stableCoorientation_negGradientFlow`, reads it there in the restricted chart
@@ -44,6 +54,12 @@ as `or` read at `c` with `SymplecticGeometry.map_stableCoorientation_eq_of_foral
 checks that the composite of the maps of quotients is the projected derivative. This reading of
 the normal spaces of the stable manifold on the local stable disc is the entrance step of the
 λ-lemma ([PalisdeMelo1982], Chapter 2, §7).
+
+Near `y₀`, the derivatives of `B.q ∘ φ_{s₁}`, read through the chart at `yₙ`, tend to the one at
+`y₀` (`ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart`), as in
+`SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`.
+The graphs then come from `ContinuousLinearMap.exists_eventually_range_eq_range_prod_and_tendsto`,
+and the orientation from Tau Ceti's `Orientation.eventually_map_eq_map_of_continuousAt`.
 
 ## References
 
@@ -177,8 +193,9 @@ and by `B.addLEquiv.symm`, a linear map from the tangent space at `yₙ` to
 such that, for large `n`, `Dₙ` maps the range of `ιₙ` onto the graph `{(τₙ u, u)}`, and the
 composite of `ιₙ`, `Dₙ` and the projection onto `B.unstable` is a continuous linear equivalence
 from `C` onto `B.unstable` that carries `oC` to the orientation of `B.unstable` given by `or`, as
-in `NegGradientBoxChart.exists_continuousLinearEquiv_eq_and_orientation_map_eq`. -/
-theorem exists_tendsto_and_eventually_map_range_eq_range_prod_and_orientation_map_eq
+in `NegGradientBoxChart.exists_continuousLinearEquiv_eq_and_orientation_map_eq`. The limit
+`τₙ → τ₀` is taken for the norms that the metric `g` gives the tangent spaces. -/
+theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
     (or : Orientation ℝ (unstableTangent g hf c) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f c)))
     {ρ : ℝ} (hS : ∀ w ∈ closedBall (0 : E) ρ,
       (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range B.P))

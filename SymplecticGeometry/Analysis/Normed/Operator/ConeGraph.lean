@@ -62,6 +62,9 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
   finite-dimensional, if `D` maps the graph of `τ` onto the graph of `τ'`, and `Dₐ → D` and
   `τₐ → τ` along a filter `l`, then eventually along `l` the map `Dₐ` sends the graph of `τₐ` onto
   the graph of some `τₐ'`, where `τₐ' → τ'` along `l`.
+* `ContinuousLinearMap.exists_eventually_range_eq_range_prod_and_tendsto`: for `Eᵤ`
+  finite-dimensional, if maps `Aₐ : G → Eₛ × Eᵤ` tend to a map whose second component is an
+  isomorphism, then eventually the range of `Aₐ` is the graph of some `τₐ`, and `τₐ` converges.
 * `IsCompact.eventually_forall_exists_map_range_prod_eq`: a version uniform over a compact set of
   parameters. If `D (t, x₀)` maps the graph of `τ₀` onto a graph for every `t` in a compact `K`,
   and `D` is continuous at each `(t, x₀)`, then `D (t, x)` maps the graph of `τ` onto a graph for
