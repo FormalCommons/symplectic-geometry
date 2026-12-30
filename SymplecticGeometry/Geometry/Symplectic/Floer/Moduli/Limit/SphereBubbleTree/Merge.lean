@@ -158,9 +158,46 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
           R.IsAttached U ∧
           ((∀ c, (∀ z z', U c z = U c z') → 2 ≤ Nat.card {d // R.parent d = Option.some c}) ∨
             (∀ c, c = R.root) ∧ U R.root = L.w₀ ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
-          (∃ ι : ∀ k : {k // k ∈ s}, (S k).ι ↪ R.ι,
-            ∀ k : {k // k ∈ s}, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
-          HasSameSpheres U (Sum.elim u (Sigma.uncurry fun k : {k // k ∈ s} ↦ V k)) := by
+          ∃ ι : ∀ k : {k // k ∈ s}, (S k).ι ↪ R.ι,
+          (∀ k : {k // k ∈ s}, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
+          HasSameSpheres U (Sum.elim u (Sigma.uncurry fun k : {k // k ∈ s} ↦ V k)) ∧
+          ∃ (SA : (z : L.affine.bubblingZ) →
+              SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+                (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm y)))
+                (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val))
+            (fA : ∀ z, (SA z).ι ↪ T.ι), (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) ∧
+          ∃ (SB : (z : L.atInfty.bubblingZ) →
+              SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+                (fun ν y ↦ (x ν).sphereMap (a ν).property
+                  (g ν (invChart.symm (equivRealProdCLM.symm y))))
+                (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val))
+            (fB : ∀ z, (SB z).ι ↪ T.ι),
+            (∀ z, L.IsTreeAt T u invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹)
+              (SB z) (fB z)) ∧
+          ∃ (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ),
+            (∀ n y, Rd T.root n y = equivRealProdCLM (affineChart y)) ∧
+            (∀ z i n y, Rd (fA z i) n y =
+              (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
+            (∀ z i n y, Rd (fB z i) n y =
+              (SB z).levelCoord i n (equivRealProdCLM (invChart y))) ∧
+            (∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j) ∧
+            (∀ z ν, p (fA z (SA z).root) ν =
+              (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν) ∧
+            (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
+            (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
+              ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
+          ∃ φ₁ ψ₁ : ℕ → ℕ, StrictMono φ₁ ∧ StrictMono ψ₁ ∧ φ = φ₁ ∘ ψ₁ ∧
+          ∃ (D : Set T.ι) (ιT : D ↪ R.ι),
+            (∀ c, c ∉ D → c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧ (∀ c, U (ιT c) = u c) ∧
+          ∃ (κP : Type) (wP qP : κP → ℝ × ℝ) (P : ∀ k, BubbleLevelTree (wP k)) (mP : κP → Type)
+            (eP : ∀ k, mP k ↪ (P k).ι) (zP : ∀ k, mP k → ℕ → ℝ × ℝ)
+            (cP : ∀ k, (P k).ι → ℕ → ℝ × ℝ) (εP : ∀ k, (P k).ι → ℕ → ℝ)
+            (ιP : ∀ k, {x // x ∉ range (eP k)} → R.ι),
+            (∀ k, (P k).IsRescalingTree (zP k) (qP k) ψ₁ (eP k) (cP k) (εP k)) ∧
+            (∀ k i, (∃ c j, zP k i = fun ν ↦ Rd c (φ₁ ν) (y j (φ₁ ν))) ∨
+              ∃ c, zP k i = fun ν ↦ p c (φ₁ ν)) ∧
+            (∀ k x, ∃ m, U (ιP k x) = fun _ ↦ m) ∧
+            ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ι k j = X) ∨ ∃ k x, ιP k x = X := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees σ
     (γx := γx) (γy := γy) (β := β) he he_inj
@@ -168,9 +205,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     T u hTu ↦ ?_⟩
   choose SA fA hA using fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
   choose SB fB hB using fun z : L.atInfty.bubblingZ ↦ hTu.exists_atInfty z.val z.property
-  obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
-      U, ιT, ιS, hH, -, _, _, _, _, _, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
-      hstab, ⟨ι, hι, hιr, -⟩, hsame, hreg⟩ :=
+  obtain ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -,
+      -, -, ψ, hψ, R, U, ιT, ιS, hH, -, P, eP, cP, εP, ιP, hP, Rn, en, cn, εn, hleaf, hRn, hroot,
+      hatt, hstab, ⟨ι, hι, hιr, hcov⟩, hsame, hreg⟩ :=
     H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA
       (fun z ↦ (hA z).isBalanced) (fun z ↦ (hA z).isAttached) fA
       (fun z ↦ (hA z).isFullSubtreeEmbedding) (fun z ↦ (hA z).parent_root)
@@ -178,15 +215,16 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       (fun z ↦ (hB z).isFullSubtreeEmbedding) (fun z ↦ (hB z).parent_root)
       (fun z ↦ (hB z).w_root) hTu.w_of_parent_eq_some_root hy
       fun k ↦ (hV k).toIsStableAttached
+  set W := replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
+    (fun a : t ↦ V a) with hW
   -- The root sphere of the tree with the children placed is `L.w₀`.
-  have hW0 : replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
-      (fun a : t ↦ V a) (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root = L.w₀ := by
-    rw [hroot, replaceLeavesSphere_spliceAllNeckTreesInl, hH.inl.sphere_eq, hTu.sphere_root]
+  have hW0 : W (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root = L.w₀ := by
+    rw [hroot, hW, replaceLeavesSphere_spliceAllNeckTreesInl, hH.inl.sphere_eq, hTu.sphere_root]
   -- The non-constant spheres, with the children of `s ∪ t`.
   have hsameF := hsame.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
     (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_union V hst)))
   -- Smoothness and pseudoholomorphy hold for constant maps, so they pass to the new tree.
-  have hP := hreg (fun w ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧ IsPseudoholomorphic
+  have hQ := hreg (fun w ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧ IsPseudoholomorphic
       OnePoint.almostComplexStructure (σ.J L.b₀) w)
     (fun m ↦ ⟨contMDiff_const, isPseudoholomorphic_const _ _ m⟩)
     (fun c ↦ ⟨hTu.contMDiff c, hTu.isPseudoholomorphic c⟩)
@@ -195,26 +233,109 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     (hinf k (Finset.notMem_union.1 hk).1 (Finset.notMem_union.1 hk).2).comp hψ.tendsto_atTop
   -- The children of `s ∪ t`, as they index the embeddings above.
   let mem (k : {k // k ∈ s ∪ t}) : {k // k ∈ s ∨ k ∈ t} := ⟨k, Finset.mem_union.1 k.property⟩
+  -- Only the image of the root of `T` is the root of the tree with the children placed.
+  have hinl (r : R.ι) (hr : r ≠ ιT T.root) :
+      R.spliceAllNeckTreesInl (ιT ∘ nt) hleaf (fun a : t ↦ S a) r ≠
+        (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root :=
+    spliceAllNeckTreesInl_ne_root (hH.root_eq ▸ hr)
+  -- The constant levels of the trees `P k` have a parent in `R`, so they are not its root.
+  have hPr (k) (x : {x // x ∉ range (eP k)}) : ιP k x ≠ ιT T.root := fun h ↦
+    (hP k).2.parent_ne_none (hP k).1.parent_ne_some_apply x (by rw [h, ← hH.root_eq, parent_root])
+  -- Where each level comes from, carried along an injection `f` that misses at most the root.
+  have key (R' : BubbleLevelTree 0) (f : R'.ι → _) (hf : Injective f)
+      (hrange : ∀ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root →
+        X ∈ range f)
+      (hr : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root ∈ range f ∨
+        ∀ z z', L.w₀ z = L.w₀ z')
+      (ι' : ∀ k : {k // k ∈ s ∪ t}, (S k).ι ↪ R'.ι) (hι' : ∀ k j, f (ι' k j) = ι (mem k) j) :
+      ∃ (D : Set T.ι) (ιT' : D ↪ R'.ι),
+        (∀ c, c ∉ D → c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧ (∀ c, W (f (ιT' c)) = u c) ∧
+      ∃ (κP : Type) (wP qP : κP → ℝ × ℝ) (P : ∀ k, BubbleLevelTree (wP k)) (mP : κP → Type)
+        (eP : ∀ k, mP k ↪ (P k).ι) (zP : ∀ k, mP k → ℕ → ℝ × ℝ)
+        (cP : ∀ k, (P k).ι → ℕ → ℝ × ℝ) (εP : ∀ k, (P k).ι → ℕ → ℝ)
+        (ιP : ∀ k, {x // x ∉ range (eP k)} → R'.ι),
+        (∀ k, (P k).IsRescalingTree (zP k) (qP k) ψ (eP k) (cP k) (εP k)) ∧
+        (∀ k i, (∃ c j, zP k i = fun ν ↦ Rd c (φ ν) (y j (φ ν))) ∨
+          ∃ c, zP k i = fun ν ↦ p c (φ ν)) ∧
+        (∀ k x, ∃ m, W (f (ιP k x)) = fun _ ↦ m) ∧
+        ∀ X, (∃ c, ιT' c = X) ∨ (∃ k j, ι' k j = X) ∨ ∃ k x, ιP k x = X := by
+    -- The levels of `T` whose image is in the range of `f`, and where they go.
+    choose fT hfT using fun c : {c // R.spliceAllNeckTreesInl (ιT ∘ nt) hleaf
+      (fun a : t ↦ S a) (ιT c) ∈ range f} ↦ mem_range.1 c.property
+    have hfT' : Injective fT := fun c c' h ↦ Subtype.ext (ιT.injective
+      (spliceAllNeckTreesInl_injective _ _ _ _ (by rw [← hfT, ← hfT, h])))
+    choose gP hgP using fun k x ↦ mem_range.1 (hrange _ (hinl _ (hPr k x)))
+    choose gN hgN using fun (a : t) (x : {x // x ∉ range (en ⟨ιT (nt a), a, rfl⟩)}) ↦
+      mem_range.1 (hrange (R.spliceAllNeckTreesNeck (ιT ∘ nt) hleaf (fun a : t ↦ S a)
+        ⟨ιT (nt a), a, rfl⟩ x.val x.property) (by
+          rw [hroot]
+          exact ne_comm.1 (spliceAllNeckTreesInl_ne_spliceAllNeckTreesNeck _ _ _ _ _ _ _ _)))
+    refine ⟨{c | R.spliceAllNeckTreesInl (ιT ∘ nt) hleaf (fun a : t ↦ S a) (ιT c) ∈ range f},
+      ⟨fT, hfT'⟩, fun c hc ↦ ?_, fun c ↦ ?_,
+      {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}} ⊕ t,
+      Sum.elim (fun k : {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}} ↦
+        k.val.2) fun a ↦ R.w (ιT (nt a)),
+      Sum.elim (fun k : {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}} ↦
+        k.val.2) fun a ↦ T.w (nt a),
+      fun | .inl k => P k | .inr a => Rn ⟨ιT (nt a), a, rfl⟩,
+      Sum.elim (fun k ↦ {b // l b = k.val.1 ∧ q b = k.val.2})
+        fun a ↦ Option {a' // (ιT ∘ nt) a' = ιT (nt a)},
+      fun | .inl k => eP k | .inr a => en ⟨ιT (nt a), a, rfl⟩,
+      fun | .inl _ => fun b ν ↦ Rd (l b.val) (φ ν) (y b.val (φ ν))
+          | .inr a => fun x ν ↦ x.elim (p (nt a) (φ ν)) fun a' ↦ Rd (mt a'.val) (φ ν)
+              (y a'.val (φ ν)),
+      fun | .inl k => cP k | .inr a => cn ⟨ιT (nt a), a, rfl⟩,
+      fun | .inl k => εP k | .inr a => εn ⟨ιT (nt a), a, rfl⟩,
+      fun | .inl k => gP k | .inr a => gN a, ?_, ?_, ?_, fun X ↦ ?_⟩
+    · -- A level of `T` whose image is not in the range is the root, and `L.w₀` is constant.
+      have hc' : c = T.root :=
+        by_contra fun hc' ↦ hc (hrange _ (hinl _ fun e ↦ hc' (ιT.injective e)))
+      subst hc'
+      refine ⟨rfl, hr.resolve_left fun h ↦ hc ?_⟩
+      rw [mem_ofPred_eq, ← hroot]
+      exact h
+    · simp only [Embedding.coeFn_mk, hfT, hW, replaceLeavesSphere_spliceAllNeckTreesInl,
+        hH.inl.sphere_eq]
+    · exact fun | .inl k => (hP k).1 | .inr a => hRn a
+    · rintro (k | a) i
+      · exact .inl ⟨l i.val, i.val, rfl⟩
+      · rcases i with _ | a'
+        exacts [.inr ⟨nt a, rfl⟩, .inl ⟨mt a'.val, a'.val, rfl⟩]
+    · rintro (k | a) x
+      · exact ⟨_, (congrArg W (hgP k x)).trans
+          ((replaceLeavesSphere_spliceAllNeckTreesInl ..).trans ((hP k).2.sphere_eq x))⟩
+      · exact ⟨_, (congrArg W (hgN a x)).trans (replaceLeavesSphere_spliceAllNeckTreesNeck ..)⟩
+    · obtain ⟨c, h, -⟩ | ⟨k, j, h, -⟩ | ⟨k, x, h, -⟩ | ⟨a, x, hx, h, -⟩ := hcov (f X)
+      · exact .inl ⟨⟨c, X, h.symm⟩, hf ((hfT _).trans h)⟩
+      · exact .inr (.inl ⟨⟨k, Finset.mem_union.2 k.property⟩, j,
+          hf ((hι' ⟨k, Finset.mem_union.2 k.property⟩ j).trans h)⟩)
+      · exact .inr (.inr ⟨.inl k, x, hf ((hgP k x).trans h)⟩)
+      · exact .inr (.inr ⟨.inr a, ⟨x, hx⟩, hf ((hgN a ⟨x, hx⟩).trans h)⟩)
   by_cases hne : (∃ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∨
       ¬ ∀ z z', L.w₀ z = L.w₀ z'
   · -- Erase the root if it is constant with fewer than two children.
-    obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', hsame'⟩ :=
+    obtain ⟨T', f, hf, hrange, hrange', hpar, hroot', hw', hatt', hinfty, hstab', hsame'⟩ :=
       exists_root_contraction _ hatt hstab (by rwa [hW0])
-    choose ι' _ hι' using fun k : {k // k ∈ s ∨ k ∈ t} ↦
+    choose ι' hfι hι' using fun k : {k // k ∈ s ∨ k ∈ t} ↦
       exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
-    refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hP (f X)).1,
-      fun X ↦ (hP (f X)).2, hatt', .inl hstab'.two_le_natCard,
-      ⟨fun k ↦ ι' (mem k), fun k ↦ hι' (mem k)⟩, hsame'.trans hsameF⟩
-    · rcases hroot' with h | h
-      · exact .inl (by rw [h, hW0])
-      · -- The root was erased, so its sphere `L.w₀` is constant.
-        exact .inr ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
+    -- The root is kept unless its sphere `L.w₀` is constant.
+    have hr : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root ∈ range f ∨
+        ∀ z z', L.w₀ z = L.w₀ z' :=
+      or_iff_not_imp_left.2 fun h ↦ by_contra fun hc ↦ h (hrange' fun h' ↦ (hc (hW0 ▸ h')).elim)
+    refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hQ (f X)).1,
+      fun X ↦ (hQ (f X)).2, hatt', .inl hstab'.two_le_natCard, fun k ↦ ι' (mem k),
+      fun k ↦ hι' (mem k), hsame'.trans hsameF, SA, fA, hA, SB, fB, hB, Rd, p, hR, hRA, hRB, hpA,
+      hpA₀, hpB, hpB₀, φ, ψ, hφ, hψ, rfl, key T' f hf hrange hr _ fun k j ↦ hfι (mem k) j⟩
+    · -- If the root was erased, its sphere `L.w₀` is constant.
+      exact hroot'.imp (fun h ↦ by rw [h, hW0]) fun h ↦ ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
   · -- The tree has a single level, with a constant sphere.
     push Not at hne
     obtain ⟨hone, hconst⟩ := hne
-    refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', _, _, .inl hW0, fun X ↦ (hP X).1,
-      fun X ↦ (hP X).2, hatt, .inr ⟨hone, hW0, hconst⟩,
-      ⟨fun k ↦ ι (mem k), fun k ↦ hι (mem k)⟩, hsameF⟩
+    exact ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', _, _, .inl hW0, fun X ↦ (hQ X).1,
+      fun X ↦ (hQ X).2, hatt, .inr ⟨hone, hW0, hconst⟩, fun k ↦ ι (mem k), fun k ↦ hι (mem k),
+      hsameF, SA, fA, hA, SB, fB, hB, Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ, ψ, hφ, hψ, rfl,
+      key (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)) id injective_id
+        (fun X _ ↦ ⟨X, rfl⟩) (.inl ⟨_, rfl⟩) (fun k ↦ ι (mem k)) fun _ _ ↦ rfl⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
