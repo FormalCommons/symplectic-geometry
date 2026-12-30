@@ -200,8 +200,11 @@ are those of `D`. -/
 def moveSpecialPointsFlagEquiv : (D.moveSpecialPoints x hx hfix).Flag ≃ D.Flag :=
   Equiv.refl _
 
+/-- The equivalence of flags of the moved domain is the identity of the common type of flags. -/
+theorem moveSpecialPointsFlagEquiv_def : moveSpecialPointsFlagEquiv hx hfix = Equiv.refl _ :=
+  (rfl)
+
 /-- The equivalence of flags sends each flag of the moved domain to the same flag of `D`. -/
-@[simp]
 theorem moveSpecialPointsFlagEquiv_apply (f : (D.moveSpecialPoints x hx hfix).Flag) :
     moveSpecialPointsFlagEquiv hx hfix f = f :=
   (rfl)
@@ -355,6 +358,8 @@ flags `moveSpecialPointsFlagEquiv` of the moved domain. -/
 def stratumDeformFlagEquiv : (D.stratumDeform s hs hs₀).Flag ≃ D.Flag :=
   moveSpecialPointsFlagEquiv _ _
 
+/-- The equivalence of flags of the deformation along the stratum is that of the domain with its
+special points moved to `D.stratumPoint s`. -/
 theorem stratumDeformFlagEquiv_def :
     stratumDeformFlagEquiv hs hs₀ =
       moveSpecialPointsFlagEquiv (x := D.stratumPoint s)
@@ -363,7 +368,6 @@ theorem stratumDeformFlagEquiv_def :
   (rfl)
 
 /-- The equivalence of flags sends each flag of the deformed domain to the same flag of `D`. -/
-@[simp]
 theorem stratumDeformFlagEquiv_apply (f : (D.stratumDeform s hs hs₀).Flag) :
     stratumDeformFlagEquiv hs hs₀ f = f :=
   (rfl)
