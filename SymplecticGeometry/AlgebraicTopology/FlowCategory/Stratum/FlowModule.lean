@@ -1072,7 +1072,7 @@ lemma chainMap_self {s : Stratum t} (c : Chain s s) : W.chainMap c = 𝟙 _ := b
   rw [c.eq_nil, chainMap_nil]
 
 /-- The map along a concatenation of chains is the composite of the maps along them. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma chainMap_append {s s' s'' : Stratum t} (c : Chain s s') (c' : Chain s' s'') :
     W.chainMap (c.append c') = W.chainMap c ≫ W.chainMap c' := by
   induction c with

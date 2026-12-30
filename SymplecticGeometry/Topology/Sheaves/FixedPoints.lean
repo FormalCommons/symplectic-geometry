@@ -316,7 +316,7 @@ theorem isLimitFixedPointsCone_lift (s : Limits.Cone J) :
 
 /-- The lift into the subsheaf of fixed sections, followed by its inclusion, is the leg of the
 cone at the object of `SingleObj G`. -/
-@[simp, reassoc]
+@[reassoc (attr := simp)]
 theorem isLimitFixedPointsCone_lift_comp_fixedPointsι (s : Limits.Cone J) :
     (isLimitFixedPointsCone J).lift s ≫ fixedPointsι _ _ = s.π.app (SingleObj.star G) :=
   (isLimitFixedPointsCone J).fac s (SingleObj.star G)
