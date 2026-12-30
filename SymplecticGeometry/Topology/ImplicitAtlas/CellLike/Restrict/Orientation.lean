@@ -951,8 +951,9 @@ For `I ⊆ J` and `t ≤ s`, with the notation of
 `ψ : Y_J^t ↓∩ C_IJ → Y_I^t` for the footprint map, `L = k ⊗ o.restrictLine s t`, `φ` and `φ'` for
 the homeomorphisms `σ.restrictRegStratumSliceHomeomorph h s t` and
 `σ.restrictRegLocusSliceHomeomorph h s` from the slices of the restricted data, `f` for the
-inclusion of the slice `Y'_J^t ↓∩ C'_IJ` of the restricted data, and `β` for the inverse of the
-base change `φ_* f^* Z ≅ ι^* φ'_* Z` (`Sheaf.pullbackPushforwardBaseChangeIsoOfIso`). Let
+inclusion of the slice `Y'_J^t ↓∩ C'_IJ` of the restricted data in `C'_IJ`, and, for a sheaf `Z`
+on `C'_IJ`, `β : φ_* f^* Z ⟶ ι^* φ'_* Z` for the inverse of the base change isomorphism
+`Sheaf.pullbackPushforwardBaseChangeIsoOfIso` at `Z`. Let
 `p : X₀ ⟶ φ_* W` and `q : φ_* W ⟶ φ_* f^* Z` be morphisms of sheaves on `Y_J^t ↓∩ C_IJ`, and
 `a : φ'_* Z ⟶ Y₁` and `b` morphisms of sheaves on `Y_J^s ↓∩ C_IJ`, `b` ending at the source of
 `σ.regStratumSliceNormalOrientationIso k h s`.
