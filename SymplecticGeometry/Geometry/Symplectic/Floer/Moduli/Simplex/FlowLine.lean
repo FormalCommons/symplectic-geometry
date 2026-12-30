@@ -440,80 +440,6 @@ theorem startVertex_mem_of_simplexCoordsToBary_eq_zero (ℓ : SimplexFlowLine n)
   by_contra hv
   exact (ℓ.simplexCoordsToBary_startVertex_pos s).ne' (h _ hv)
 
-/-- As the time goes to `-∞`, a flow line tends to the vertex `simplexVertex n ℓ.startVertex`. -/
-theorem tendsto_atBot (ℓ : SimplexFlowLine n) :
-    Tendsto ℓ atBot (𝓝 (simplexVertex n ℓ.startVertex)) := by
-  refine tendsto_pi_nhds.2 fun k ↦ ?_
-  rw [ℓ.coe_eq_simplexFlow]
-  simp only [simplexFlow_apply, simplexVertex_apply,
-    ← ℓ.apply_pos_iff_le_startVertex_add 0 k]
-  have hk := ℓ.apply_mem_Icc 0 k
-  split_ifs with h
-  · exact tendsto_simplexFlowCoord_atBot ⟨h, hk.2⟩
-  · rw [le_antisymm (not_lt.1 h) hk.1]
-    simp
-
-/-- As the time goes to `∞`, a flow line tends to the vertex `simplexVertex n ℓ.endVertex`. -/
-theorem tendsto_atTop (ℓ : SimplexFlowLine n) :
-    Tendsto ℓ atTop (𝓝 (simplexVertex n ℓ.endVertex)) := by
-  refine tendsto_pi_nhds.2 fun k ↦ ?_
-  rw [ℓ.coe_eq_simplexFlow]
-  simp only [simplexFlow_apply, simplexVertex_apply,
-    ← ℓ.apply_eq_one_iff_le_endVertex_add 0 k]
-  have hk := ℓ.apply_mem_Icc 0 k
-  split_ifs with h
-  · simp [h]
-  · exact tendsto_simplexFlowCoord_atTop ⟨hk.1, lt_of_le_of_ne hk.2 h⟩
-
-/-- As the time goes to `-∞`, a flow line, as a curve in the simplex, tends to the vertex
-`simplexVertexPt n ℓ.startVertex`. -/
-theorem tendsto_curve_atBot (ℓ : SimplexFlowLine n) :
-    Tendsto ℓ.curve atBot (𝓝 (simplexVertexPt n ℓ.startVertex)) :=
-  tendsto_subtype_rng.2 ℓ.tendsto_atBot
-
-/-- As the time goes to `∞`, a flow line, as a curve in the simplex, tends to the vertex
-`simplexVertexPt n ℓ.endVertex`. -/
-theorem tendsto_curve_atTop (ℓ : SimplexFlowLine n) :
-    Tendsto ℓ.curve atTop (𝓝 (simplexVertexPt n ℓ.endVertex)) :=
-  tendsto_subtype_rng.2 ℓ.tendsto_atTop
-
-/-- At a fixed time `s`, the point at time `s` of the flow line through a point of the simplex
-tends, as that point tends to `ℓ 0` within the simplex, to the point `ℓ.curve s` of `ℓ`. -/
-theorem tendsto_curveThrough (ℓ : SimplexFlowLine n) (s : ℝ) :
-    Tendsto (curveThrough s) (𝓝[orderPolytope (Fin n)] (ℓ 0)) (𝓝 (ℓ.curve s)) := by
-  have h := ((contDiffOn_coe_curveThrough (k := 0) s).continuousOn (ℓ 0)
-    (ℓ.apply_mem_orderPolytope 0)).tendsto
-  rw [curveThrough_of_mem s (ℓ.apply_mem_orderPolytope 0), through_apply_zero_self] at h
-  exact tendsto_subtype_rng.2 h
-
-/-- If the points `ℓ' k (c k)` of flow lines `ℓ' k` tend to the point `ℓ 0` of a flow line `ℓ`
-and the times `s' k` tend to `s`, then the points `ℓ' k (c k + s' k)` tend to `ℓ s`: the flow on
-the simplex is continuous jointly in the time and the point (`continuousOn_simplexFlow`). -/
-theorem tendsto_apply_add {ι : Type*} {l : Filter ι} {ℓ' : ι → SimplexFlowLine n}
-    {ℓ : SimplexFlowLine n} {c s' : ι → ℝ} {s : ℝ}
-    (hc : Tendsto (fun k ↦ ℓ' k (c k)) l (𝓝 (ℓ 0))) (hs : Tendsto s' l (𝓝 s)) :
-    Tendsto (fun k ↦ ℓ' k (c k + s' k)) l (𝓝 (ℓ s)) := by
-  have hcont : Tendsto (fun p : ℝ × (Fin n → ℝ) ↦ simplexFlow n p.1 p.2)
-      (𝓝[univ ×ˢ orderPolytope (Fin n)] (s, ℓ 0)) (𝓝 (ℓ s)) := by
-    rw [ℓ.apply_eq_simplexFlow s]
-    exact (continuousOn_simplexFlow n (s, ℓ 0)
-      ⟨mem_univ s, ℓ.apply_mem_orderPolytope 0⟩).tendsto
-  have hmem : Tendsto (fun k ↦ (s' k, ℓ' k (c k))) l
-      (𝓝[univ ×ˢ orderPolytope (Fin n)] (s, ℓ 0)) :=
-    tendsto_nhdsWithin_iff.2 ⟨hs.prodMk_nhds hc,
-      .of_forall fun k ↦ ⟨mem_univ _, (ℓ' k).apply_mem_orderPolytope _⟩⟩
-  -- The point at time `c k + s' k` is the point at time `s' k` of the flow through `ℓ' k (c k)`.
-  refine (hcont.comp hmem).congr fun k ↦ ?_
-  rw [Function.comp_apply, ← vadd_apply_zero, ← apply_eq_simplexFlow, vadd_apply, add_comm]
-
-/-- The form of `SimplexFlowLine.tendsto_apply_add` for the curves in the simplex: if
-`ℓ' k (c k) → ℓ 0` and `s' k → s`, then `(ℓ' k).curve (c k + s' k) → ℓ.curve s`. -/
-theorem tendsto_curve_add {ι : Type*} {l : Filter ι} {ℓ' : ι → SimplexFlowLine n}
-    {ℓ : SimplexFlowLine n} {c s' : ι → ℝ} {s : ℝ}
-    (hc : Tendsto (fun k ↦ ℓ' k (c k)) l (𝓝 (ℓ 0))) (hs : Tendsto s' l (𝓝 s)) :
-    Tendsto (fun k ↦ (ℓ' k).curve (c k + s' k)) l (𝓝 (ℓ.curve s)) :=
-  tendsto_subtype_rng.2 (by simpa using tendsto_apply_add hc hs)
-
 /-- **A family of flow lines at large times.** If the points at time `0` of flow lines `ℓ' i`
 tend to that of a flow line `ℓ`, the lines eventually end at the end vertex of `ℓ`, and the times
 `t i` tend to `∞`, then the points `ℓ' i (t i)` tend to the end vertex of `ℓ`. This is
@@ -566,6 +492,67 @@ theorem tendsto_apply_of_tendsto_atBot {ι : Type*} {l : Filter ι} {ℓ' : ι �
     have h0 := ((ℓ' i).apply_mem_Icc (t i) k).1
     exact (le_antisymm (not_lt.1 (mt ((ℓ' i).apply_pos_iff_le_startVertex_add _ k).1
       (by rwa [hi]))) h0).symm
+
+/-- As the time goes to `-∞`, a flow line tends to the vertex `simplexVertex n ℓ.startVertex`. -/
+theorem tendsto_atBot (ℓ : SimplexFlowLine n) :
+    Tendsto ℓ atBot (𝓝 (simplexVertex n ℓ.startVertex)) :=
+  tendsto_apply_of_tendsto_atBot (ℓ' := fun _ ↦ ℓ) tendsto_const_nhds (.of_forall fun _ ↦ rfl)
+    tendsto_id
+
+/-- As the time goes to `∞`, a flow line tends to the vertex `simplexVertex n ℓ.endVertex`. -/
+theorem tendsto_atTop (ℓ : SimplexFlowLine n) :
+    Tendsto ℓ atTop (𝓝 (simplexVertex n ℓ.endVertex)) :=
+  tendsto_apply_of_tendsto_atTop (ℓ' := fun _ ↦ ℓ) tendsto_const_nhds (.of_forall fun _ ↦ rfl)
+    tendsto_id
+
+/-- As the time goes to `-∞`, a flow line, as a curve in the simplex, tends to the vertex
+`simplexVertexPt n ℓ.startVertex`. -/
+theorem tendsto_curve_atBot (ℓ : SimplexFlowLine n) :
+    Tendsto ℓ.curve atBot (𝓝 (simplexVertexPt n ℓ.startVertex)) :=
+  tendsto_subtype_rng.2 ℓ.tendsto_atBot
+
+/-- As the time goes to `∞`, a flow line, as a curve in the simplex, tends to the vertex
+`simplexVertexPt n ℓ.endVertex`. -/
+theorem tendsto_curve_atTop (ℓ : SimplexFlowLine n) :
+    Tendsto ℓ.curve atTop (𝓝 (simplexVertexPt n ℓ.endVertex)) :=
+  tendsto_subtype_rng.2 ℓ.tendsto_atTop
+
+/-- At a fixed time `s`, the point at time `s` of the flow line through a point of the simplex
+tends, as that point tends to `ℓ 0` within the simplex, to the point `ℓ.curve s` of `ℓ`. -/
+theorem tendsto_curveThrough (ℓ : SimplexFlowLine n) (s : ℝ) :
+    Tendsto (curveThrough s) (𝓝[orderPolytope (Fin n)] (ℓ 0)) (𝓝 (ℓ.curve s)) := by
+  have h := ((contDiffOn_coe_curveThrough (k := 0) s).continuousOn (ℓ 0)
+    (ℓ.apply_mem_orderPolytope 0)).tendsto
+  rw [curveThrough_of_mem s (ℓ.apply_mem_orderPolytope 0), through_apply_zero_self] at h
+  exact tendsto_subtype_rng.2 h
+
+/-- If the points `ℓ' k (c k)` of flow lines `ℓ' k` tend to the point `ℓ 0` of a flow line `ℓ`
+and the times `s' k` tend to `s`, then the points `ℓ' k (c k + s' k)` tend to `ℓ s`: the flow on
+the simplex is continuous jointly in the time and the point (`continuousOn_simplexFlow`). -/
+theorem tendsto_apply_add {ι : Type*} {l : Filter ι} {ℓ' : ι → SimplexFlowLine n}
+    {ℓ : SimplexFlowLine n} {c s' : ι → ℝ} {s : ℝ}
+    (hc : Tendsto (fun k ↦ ℓ' k (c k)) l (𝓝 (ℓ 0))) (hs : Tendsto s' l (𝓝 s)) :
+    Tendsto (fun k ↦ ℓ' k (c k + s' k)) l (𝓝 (ℓ s)) := by
+  have hcont : Tendsto (fun p : ℝ × (Fin n → ℝ) ↦ simplexFlow n p.1 p.2)
+      (𝓝[univ ×ˢ orderPolytope (Fin n)] (s, ℓ 0)) (𝓝 (ℓ s)) := by
+    rw [ℓ.apply_eq_simplexFlow s]
+    exact (continuousOn_simplexFlow n (s, ℓ 0)
+      ⟨mem_univ s, ℓ.apply_mem_orderPolytope 0⟩).tendsto
+  have hmem : Tendsto (fun k ↦ (s' k, ℓ' k (c k))) l
+      (𝓝[univ ×ˢ orderPolytope (Fin n)] (s, ℓ 0)) :=
+    tendsto_nhdsWithin_iff.2 ⟨hs.prodMk_nhds hc,
+      .of_forall fun k ↦ ⟨mem_univ _, (ℓ' k).apply_mem_orderPolytope _⟩⟩
+  -- The point at time `c k + s' k` is the point at time `s' k` of the flow through `ℓ' k (c k)`.
+  refine (hcont.comp hmem).congr fun k ↦ ?_
+  rw [Function.comp_apply, ← vadd_apply_zero, ← apply_eq_simplexFlow, vadd_apply, add_comm]
+
+/-- The form of `SimplexFlowLine.tendsto_apply_add` for the curves in the simplex: if
+`ℓ' k (c k) → ℓ 0` and `s' k → s`, then `(ℓ' k).curve (c k + s' k) → ℓ.curve s`. -/
+theorem tendsto_curve_add {ι : Type*} {l : Filter ι} {ℓ' : ι → SimplexFlowLine n}
+    {ℓ : SimplexFlowLine n} {c s' : ι → ℝ} {s : ℝ}
+    (hc : Tendsto (fun k ↦ ℓ' k (c k)) l (𝓝 (ℓ 0))) (hs : Tendsto s' l (𝓝 s)) :
+    Tendsto (fun k ↦ (ℓ' k).curve (c k + s' k)) l (𝓝 (ℓ.curve s)) :=
+  tendsto_subtype_rng.2 (by simpa using tendsto_apply_add hc hs)
 
 /-- A property of the points of the simplex near the end vertex of `ℓ` holds, for `s` large, at
 the points at time `s` of the flow lines through all points of the simplex near `ℓ 0`. -/

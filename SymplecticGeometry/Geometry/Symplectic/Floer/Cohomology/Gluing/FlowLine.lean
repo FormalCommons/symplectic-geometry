@@ -75,7 +75,9 @@ at time `0` and keep the common vertex for `c` small
 `Floer.SimplexFlowLine.eventually_endVertex_moveOff_ite`,
 `Floer.SimplexFlowLine.eventually_startVertex_moveOff_ite`). On the neck the moved glued line
 tends to the common vertex (`Floer.SimplexFlowLine.tendsto_moveOffGlue_neck_nhdsWithin`), and
-translated by `-R` and by `R` it tends to `ℓ₁` and to `ℓ₂` uniformly on compact sets of times
+translated by `-R` and by `R` it tends to `ℓ₁` and to `ℓ₂`
+(`Floer.SimplexFlowLine.tendsto_moveOffGlue_sub_nhdsWithin`,
+`Floer.SimplexFlowLine.tendsto_moveOffGlue_add_nhdsWithin`), uniformly on compact sets of times
 (`Floer.SimplexFlowLine.tendstoUniformlyOn_moveOffGlue_sub`,
 `Floer.SimplexFlowLine.tendstoUniformlyOn_moveOffGlue_add`).
 
@@ -113,6 +115,13 @@ open Filter Finset Set TauCeti
 open scoped Topology
 
 namespace SymplecticGeometry
+
+/-- Near `0`, the sum of the coordinates of a vector of `ι → ℝ` is less than any given positive
+number. -/
+theorem eventually_sum_lt_of_pos {ι : Type*} [Fintype ι] {r : ℝ} (hr : 0 < r) :
+    ∀ᶠ c in 𝓝 (0 : ι → ℝ), ∑ i, c i < r :=
+  ((continuous_finsetSum _ fun i _ ↦ continuous_apply i).tendsto' 0 0 (by simp)).eventually
+    (gt_mem_nhds hr)
 
 namespace Floer
 
@@ -548,12 +557,6 @@ theorem startVertex_moveOff (ℓ : SimplexFlowLine n) {c : Fin (n + 1) → ℝ} 
     exact lt_irrefl 0 h
   · nlinarith [mul_pos (sub_pos.2 hc₁) h]
 
-/-- Near `0`, the vectors of the nonnegative orthant have sum less than `1`. -/
-theorem eventually_nonneg_and_sum_lt_one :
-    ∀ᶠ c in 𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0, (∀ i, 0 ≤ c i) ∧ ∑ i, c i < 1 :=
-  Eventually.and self_mem_nhdsWithin (nhdsWithin_le_nhds (((continuous_finsetSum _ fun i _ ↦
-    continuous_apply i).tendsto' 0 0 (by simp)).eventually (gt_mem_nhds one_pos)))
-
 /-- As `c → 0` within the nonnegative vectors, the moved line `ℓ.moveOff c` tends to `ℓ` at
 time `0`. -/
 theorem tendsto_moveOff_apply_zero (ℓ : SimplexFlowLine n) :
@@ -563,8 +566,9 @@ theorem tendsto_moveOff_apply_zero (ℓ : SimplexFlowLine n) :
     exact ((continuous_const.sub (continuous_finsetSum _ fun i _ ↦ continuous_apply i)).smul
       continuous_const).add (baryToSimplexCoords n).continuous_of_finiteDimensional
   refine ((hcont.tendsto' 0 _ (moveOffPoint_zero _)).mono_left nhdsWithin_le_nhds).congr' ?_
-  filter_upwards [eventually_nonneg_and_sum_lt_one] with c h
-  exact (ℓ.moveOff_apply_zero h.1 h.2.le).symm
+  filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (eventually_sum_lt_of_pos one_pos)]
+    with c h₀ h₁
+  exact (ℓ.moveOff_apply_zero h₀ h₁.le).symm
 
 /-- As `c → 0` within the nonnegative vectors, the line `ℓ` moved by the weights of `c` at the
 vertices `i` with `p i` tends to `ℓ` at time `0`. -/
@@ -662,22 +666,33 @@ vertices at or above `ℓ₁.endVertex` eventually ends at `ℓ₁.endVertex`. -
 theorem eventually_endVertex_moveOff_ite :
     ∀ᶠ c in 𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0,
       (ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0).endVertex = ℓ₁.endVertex :=
-  eventually_nonneg_and_sum_lt_one.mono fun _ h ↦ endVertex_moveOff_ite h.1 h.2
+  (Eventually.and self_mem_nhdsWithin (nhdsWithin_le_nhds (eventually_sum_lt_of_pos one_pos))).mono
+    fun _ h ↦ endVertex_moveOff_ite h.1 h.2
 
 /-- As `c → 0` within the nonnegative vectors, the line `ℓ₂` moved by the weights of `c` at the
 vertices below `ℓ₁.endVertex = ℓ₂.startVertex` eventually starts at `ℓ₂.startVertex`. -/
 theorem eventually_startVertex_moveOff_ite (hb : ℓ₁.endVertex = ℓ₂.startVertex) :
     ∀ᶠ c in 𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0,
       (ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i).startVertex = ℓ₂.startVertex :=
-  eventually_nonneg_and_sum_lt_one.mono fun _ h ↦ by
+  (Eventually.and self_mem_nhdsWithin (nhdsWithin_le_nhds (eventually_sum_lt_of_pos one_pos))).mono
+    fun _ h ↦ by
     rw [← endVertex_moveOff_eq_startVertex_moveOff hb h.1 h.2, endVertex_moveOff_ite h.1 h.2, hb]
 
-/-- As `c → 0` within the nonnegative vectors, the line `ℓ₂` moved by the weights of `c` at the
-vertices below `ℓ₁.endVertex` tends to `ℓ₂` at time `0`. -/
-theorem tendsto_moveOff_ite_zero_apply_zero :
+/-- The two lines that `moveOffGlue` glues, as families in `c`, satisfy the hypotheses of
+`tendsto_glue_neck_of_tendsto`, `tendsto_glue_sub_of_tendsto` and `tendsto_glue_add_of_tendsto`
+as `c → 0` within the nonnegative vectors. -/
+private theorem moveOffGlue_hyps (hb : ℓ₁.endVertex = ℓ₂.startVertex) :
+    Tendsto (fun c ↦ (ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0) 0)
+      (𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0) (𝓝 (ℓ₁ 0)) ∧
     Tendsto (fun c ↦ (ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i) 0)
-      (𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0) (𝓝 (ℓ₂ 0)) := by
-  simpa only [ite_not] using ℓ₂.tendsto_moveOff_ite_apply_zero fun i ↦ ¬ℓ₁.endVertex ≤ i
+      (𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0) (𝓝 (ℓ₂ 0)) ∧
+    (∀ᶠ c in 𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0,
+      (ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0).endVertex = ℓ₁.endVertex) ∧
+    ∀ᶠ c in 𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0,
+      (ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i).startVertex = ℓ₂.startVertex :=
+  ⟨ℓ₁.tendsto_moveOff_ite_apply_zero (ℓ₁.endVertex ≤ ·),
+    by simpa only [ite_not] using ℓ₂.tendsto_moveOff_ite_apply_zero fun i ↦ ¬ℓ₁.endVertex ≤ i,
+    eventually_endVertex_moveOff_ite, eventually_startVertex_moveOff_ite hb⟩
 
 /-- **The moved glued line on the neck, jointly in `c`.** As `c → 0` within the nonnegative
 vectors and `R + s`, `R - s` tend to `∞`, the moved glued line with neck length `R` at time `s`
@@ -687,10 +702,8 @@ theorem tendsto_moveOffGlue_neck_nhdsWithin (hb : ℓ₁.endVertex = ℓ₂.star
       (𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0 ×ˢ
         comap (fun p : ℝ × ℝ ↦ (p.1 + p.2, p.1 - p.2)) (atTop ×ˢ atTop))
       (𝓝 (simplexVertex n ℓ₁.endVertex)) := by
-  have h₁ := ℓ₁.tendsto_moveOff_ite_apply_zero (ℓ₁.endVertex ≤ ·)
-  have h₂ := tendsto_moveOff_ite_zero_apply_zero (ℓ₁ := ℓ₁) (ℓ₂ := ℓ₂)
-  have he₁ := eventually_endVertex_moveOff_ite (ℓ₁ := ℓ₁)
-  have hs₂ := eventually_startVertex_moveOff_ite hb
+  obtain ⟨h₁, h₂, he₁, hs₂⟩ := moveOffGlue_hyps hb
+  simp only [moveOffGlue_def]
   exact tendsto_glue_neck_of_tendsto
     (ℓ₁' := fun c : Fin (n + 1) → ℝ ↦ ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0)
     (ℓ₂' := fun c : Fin (n + 1) → ℝ ↦ ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i)
@@ -706,6 +719,30 @@ theorem tendsto_curve_moveOffGlue_neck_nhdsWithin (hb : ℓ₁.endVertex = ℓ�
   tendsto_subtype_rng.2 (by
     simpa only [coe_curve_apply] using tendsto_moveOffGlue_neck_nhdsWithin hb)
 
+/-- As `c → 0` within the nonnegative vectors and `R → ∞`, the moved glued line with neck
+length `R`, translated by `-R`, tends at the times near `s` to `ℓ₁ s`. -/
+theorem tendsto_moveOffGlue_sub_nhdsWithin (hb : ℓ₁.endVertex = ℓ₂.startVertex) (s : ℝ) :
+    Tendsto (fun p : ((Fin (n + 1) → ℝ) × ℝ) × ℝ ↦ moveOffGlue ℓ₁ ℓ₂ p.1.1 p.1.2 (p.2 - p.1.2))
+      ((𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0 ×ˢ atTop) ×ˢ 𝓝 s) (𝓝 (ℓ₁ s)) := by
+  obtain ⟨h₁, h₂, he₁, hs₂⟩ := moveOffGlue_hyps hb
+  simp only [moveOffGlue_def]
+  exact tendsto_glue_sub_of_tendsto
+    (ℓ₁' := fun c : Fin (n + 1) → ℝ ↦ ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0)
+    (ℓ₂' := fun c : Fin (n + 1) → ℝ ↦ ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i)
+    hb h₁ h₂ he₁ hs₂ s
+
+/-- As `c → 0` within the nonnegative vectors and `R → ∞`, the moved glued line with neck
+length `R`, translated by `R`, tends at the times near `s` to `ℓ₂ s`. -/
+theorem tendsto_moveOffGlue_add_nhdsWithin (hb : ℓ₁.endVertex = ℓ₂.startVertex) (s : ℝ) :
+    Tendsto (fun p : ((Fin (n + 1) → ℝ) × ℝ) × ℝ ↦ moveOffGlue ℓ₁ ℓ₂ p.1.1 p.1.2 (p.2 + p.1.2))
+      ((𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0 ×ˢ atTop) ×ˢ 𝓝 s) (𝓝 (ℓ₂ s)) := by
+  obtain ⟨h₁, h₂, he₁, hs₂⟩ := moveOffGlue_hyps hb
+  simp only [moveOffGlue_def]
+  exact tendsto_glue_add_of_tendsto
+    (ℓ₁' := fun c : Fin (n + 1) → ℝ ↦ ℓ₁.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then c i else 0)
+    (ℓ₂' := fun c : Fin (n + 1) → ℝ ↦ ℓ₂.moveOff fun i ↦ if ℓ₁.endVertex ≤ i then 0 else c i)
+    hb h₁ h₂ he₁ hs₂ s
+
 /-- **The moved glued line near `ℓ₁`, jointly in `c`.** As `c → 0` within the nonnegative vectors
 and `R → ∞`, the moved glued line with neck length `R`, translated by `-R`, tends to `ℓ₁`
 uniformly on each compact set of times. -/
@@ -713,16 +750,11 @@ theorem tendstoUniformlyOn_moveOffGlue_sub (hb : ℓ₁.endVertex = ℓ₂.start
     (hK : IsCompact K) :
     TendstoUniformlyOn (fun (p : (Fin (n + 1) → ℝ) × ℝ) s ↦ moveOffGlue ℓ₁ ℓ₂ p.1 p.2 (s - p.2))
       ℓ₁ (𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0 ×ˢ atTop) K := by
-  have h₁ := ℓ₁.tendsto_moveOff_ite_apply_zero (ℓ₁.endVertex ≤ ·)
-  have h₂ := tendsto_moveOff_ite_zero_apply_zero (ℓ₁ := ℓ₁) (ℓ₂ := ℓ₂)
-  have he₁ := eventually_endVertex_moveOff_ite (ℓ₁ := ℓ₁)
-  have hs₂ := eventually_startVertex_moveOff_ite hb
   refine tendstoLocallyUniformly_iff_forall_isCompact.1 ?_ K hK
   rw [← tendstoLocallyUniformlyOn_univ,
     isOpen_univ.tendstoLocallyUniformlyOn_iff_forall_tendsto_of_continuousOn
       ℓ₁.continuous.continuousOn]
-  simp only [moveOffGlue_def]
-  exact fun s _ ↦ tendsto_glue_sub_of_tendsto hb h₁ h₂ he₁ hs₂ s
+  exact fun s _ ↦ tendsto_moveOffGlue_sub_nhdsWithin hb s
 
 /-- **The moved glued line near `ℓ₂`, jointly in `c`.** As `c → 0` within the nonnegative vectors
 and `R → ∞`, the moved glued line with neck length `R`, translated by `R`, tends to `ℓ₂`
@@ -731,16 +763,11 @@ theorem tendstoUniformlyOn_moveOffGlue_add (hb : ℓ₁.endVertex = ℓ₂.start
     (hK : IsCompact K) :
     TendstoUniformlyOn (fun (p : (Fin (n + 1) → ℝ) × ℝ) s ↦ moveOffGlue ℓ₁ ℓ₂ p.1 p.2 (s + p.2))
       ℓ₂ (𝓝[{c : Fin (n + 1) → ℝ | ∀ i, 0 ≤ c i}] 0 ×ˢ atTop) K := by
-  have h₁ := ℓ₁.tendsto_moveOff_ite_apply_zero (ℓ₁.endVertex ≤ ·)
-  have h₂ := tendsto_moveOff_ite_zero_apply_zero (ℓ₁ := ℓ₁) (ℓ₂ := ℓ₂)
-  have he₁ := eventually_endVertex_moveOff_ite (ℓ₁ := ℓ₁)
-  have hs₂ := eventually_startVertex_moveOff_ite hb
   refine tendstoLocallyUniformly_iff_forall_isCompact.1 ?_ K hK
   rw [← tendstoLocallyUniformlyOn_univ,
     isOpen_univ.tendstoLocallyUniformlyOn_iff_forall_tendsto_of_continuousOn
       ℓ₂.continuous.continuousOn]
-  simp only [moveOffGlue_def]
-  exact fun s _ ↦ tendsto_glue_add_of_tendsto hb h₁ h₂ he₁ hs₂ s
+  exact fun s _ ↦ tendsto_moveOffGlue_add_nhdsWithin hb s
 
 
 variable {E HM M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
