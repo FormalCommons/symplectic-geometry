@@ -49,7 +49,8 @@ stratified atlas, `CellLikeStratification.Orientation σ k`:
 * `normalIso_footprintMap`: on the part `C_IJ ∩ Y_J^s` of the slice (`Y_J^s ↓∩ C_IJ`), the
   pullback of `normalIso J s` and the pullback along the footprint map of `normalIso I s`
   correspond under the slice comparisons `regLocusSliceNormalOrientationIso` (restricted to
-  `C_IJ ∩ Y_J^s`) and `regStratumSliceNormalOrientationIso`, once the twists by `k ⊗ o_s` and
+  `C_IJ ∩ Y_J^s`, `regLocusSliceInterNormalOrientationIso`) and
+  `regStratumSliceNormalOrientationIso`, once the twists by `k ⊗ o_s` and
   by `k ⊗ o(E_(J∖I))` are swapped (`Sheaf.sheafComposeIhomCompIhomIso`);
 * `normalIso_coboundary`: for `s < t` with `dim t = dim s + 1`, `normalIso I s` is `(-1)^(m_I)`
   times the composite of the precomposition with the coboundary, the pullback of
@@ -280,7 +281,8 @@ structure Orientation where
   /-- The compatibility of `normalIso` with the footprint maps: on `C_IJ ∩ Y_J^s`, the pullback
   of `normalIso J s` followed by the slice comparison of the closed strata agrees with the swap
   of the twists (`Sheaf.sheafComposeIhomCompIhomIso`), the slice comparison of the regular loci
-  restricted to `C_IJ ∩ Y_J^s`, and the pullback along the footprint map of `normalIso I s`. -/
+  restricted to `C_IJ ∩ Y_J^s` (`regLocusSliceInterNormalOrientationIso`), and the pullback along
+  the footprint map of `normalIso I s`. -/
   normalIso_footprintMap : ∀ {I J : Finset A} (h : I ⊆ J) (s : S),
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.regLocusChartedSpace I
@@ -296,29 +298,8 @@ structure Orientation where
     (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] line s)) (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] line s)))).map
-        ((sheafCompose _ (ihom (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-            (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
-              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                (f := ofHom (σ.regStratumIicSliceInclusion h s))
-                (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
-                (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
-          (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-              (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-              (ofHom (σ.regStratumIicSliceInclusion h s))).inv.app _ ≫
-          (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumIicSliceInclusion h s))).map
-            (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
-          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom (σ.regStratumIicSliceInclusion h s))
-              (g := ofHom (𝒜.regLocusSliceFootprint h)) rfl).app _).hom ≫
-          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom (𝒜.regLocusSliceInterFootprint h
-                  (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))
-              (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-              (by
-                ext x
-                exact congrArg Subtype.val (𝒜.coe_regLocusSliceInterFootprint_apply h _ x))).app
-                _).inv) ≫
+        (𝒜.regLocusSliceInterNormalOrientationIso k h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)).hom ≫
       (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] line s)))
           (ofHom (𝒜.regLocusSliceInterFootprint h
               (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).inv.app _ ≫

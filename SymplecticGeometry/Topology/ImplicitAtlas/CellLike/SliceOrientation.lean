@@ -516,39 +516,15 @@ theorem regStratumSliceNormalOrientationIso_self_comm (I : Finset A) (s : S) (L 
     (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] L)) (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α)))).hom.app _ ≫
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] L)))).map
-        ((sheafCompose _ (ihom (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))).map
-            (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
-              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                (f := ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))
-                (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))))
-                (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app
-                  _).inv) ≫
-          (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-              (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))
-              (ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))).inv.app _ ≫
-          (Sheaf.pullback (ModuleCat.{u} k)
-              (ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))).map
-            (𝒜.regLocusSliceNormalOrientationIso k (subset_refl I)).hom ≫
-          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))
-              (g := ofHom (𝒜.regLocusSliceFootprint (subset_refl I))) rfl).app _).hom ≫
-          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)
-                  (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)))
-              (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-              (by
-                ext x
-                exact congrArg Subtype.val
-                  (𝒜.coe_regLocusSliceInterFootprint_apply (subset_refl I)
-                    (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s) x))).app
-                _).inv) ≫
+        (𝒜.regLocusSliceInterNormalOrientationIso k (subset_refl I)
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)).hom ≫
       (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] L)))
           (ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)
               (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)))).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff (subset_refl I) s)))).map φ := by
-  rw [regStratumSliceNormalOrientationIso_self_hom, regLocusSliceNormalOrientationIso_self_hom]
+  rw [regLocusSliceInterNormalOrientationIso_hom, regStratumSliceNormalOrientationIso_self_hom,
+    regLocusSliceNormalOrientationIso_self_hom]
   -- the general step, for the inclusions and footprint maps
   exact regStratumSliceNormalOrientationIso_self_comm_aux _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ
 end OrientationIso

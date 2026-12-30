@@ -634,6 +634,8 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_comp_pullback_map_norma
             (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).inv.app _) := by
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
+  have hF := o.normalIso_footprintMap h s
+  rw [regLocusSliceInterNormalOrientationIso_hom] at hF
   -- `G(β) ≫ R = a ≫ ν` with `β`, `ν` isomorphisms gives `R ≫ ν⁻¹ = G(β⁻¹) ≫ a`; stated for any
   -- category, since `rw` and `simp` do not see through how the field writes the slice
   have solve : ∀ {𝒞 : Type (u + 1)} [Category.{u} 𝒞] {P W Z V N U : 𝒞} (G : 𝒞 ⥤ 𝒞) (β : P ≅ W)
@@ -651,7 +653,7 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_comp_pullback_map_norma
         (o.normalIso J s)) _ _ _ _
     ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
       (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).mapIso (o.normalIso I s))
-    (o.normalIso_footprintMap h s)
+    hF
   exact (Functor.map_comp _ _ _).symm.trans ((congrArg _ h3).trans ((Functor.map_comp _ _ _).trans
     (Sheaf.pullback_map_sheafCompose_map_comp_sheafComposeIhomCompIhomIso_hom_app_comp_map_assoc
       _ _ _ _ _ _)))
@@ -930,6 +932,7 @@ theorem normalIso_footprintMap_restrictLine :
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t)))).obj
         (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))))
   have hE := o.normalIso_footprintMap h t
+  rw [regLocusSliceInterNormalOrientationIso_hom] at hE
   simp only [Functor.map_comp (sheafCompose _ (ihom (ModuleCat.of k
     (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))), Category.assoc] at hE
   -- `ι^*` and `ψ^*` of the uncurrying and of `pre β⁻¹`, with the twists moved past them
