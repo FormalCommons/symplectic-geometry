@@ -40,7 +40,9 @@ invariant sections of `p_* (j'_! j'^* F)` is `j_! j^*` of that of `p_* F`
 (`SymplecticGeometry.EquivariantStructure.invariantPushforwardExtendByZeroRestrictIso`), and
 followed by the counit of `j`, this isomorphism is the morphism of sheaves of invariant sections
 that the counit of `j'` induces
-(`EquivariantStructure.invariantPushforwardExtendByZeroRestrictIso_hom_comp_counit`).
+(`EquivariantStructure.invariantPushforwardExtendByZeroRestrictIso_hom_comp_counit`). The same
+holds for an invariant open `U'` that is only equal to `p⁻¹ U`
+(`SymplecticGeometry.EquivariantStructure.invariantPushforwardExtendByZeroRestrictIsoOfEq`).
 The proof applies `TopologicalSpace.Opens.isoExtendByZeroObj` to that induced morphism. Its
 restriction to `U` is an isomorphism, since the counit of `j'` is bijective on the sections over
 every open of `U'` and so is the induced morphism on invariant sections over every open of `U`
@@ -208,6 +210,45 @@ theorem invariantPushforwardExtendByZeroRestrictIso_hom_comp_counit (hpc : IsClo
         (e.isHom_extendByZeroRestrict_counit _ (mapsTo_map_obj_of_apply_eq p hp U)) := by
   rw [← e.invariantPushforwardExtendByZeroRestrictIso_inv_comp_invariantPushforwardMap_counit
     p hp U hpc, Iso.hom_inv_id_assoc]
+
+/-- The isomorphism `EquivariantStructure.invariantPushforwardExtendByZeroRestrictIso`, for an
+invariant open `U'` of `Y` that is equal to the preimage `p⁻¹ U` without being given as it: the
+sheaf of invariant sections of the pushforward along `p` of `j'_! j'^* F`, for the inclusion `j'`
+of `U'`, is `j_! j^*` of that of `p_* F`. -/
+noncomputable def invariantPushforwardExtendByZeroRestrictIsoOfEq (hpc : IsClosedMap p)
+    {U' : Opens Y} (hU' : (Opens.map p).obj U = U') (hU : ∀ g, Set.MapsTo (ρ g) U' U') :
+    (e.extendByZeroRestrict U' hU).invariantPushforward p hp ≅
+      (Sheaf.extendByZeroRestrictFunctor (e.invariantPushforward p hp)).obj U :=
+  eqToIso (by subst hU'; rfl) ≪≫ e.invariantPushforwardExtendByZeroRestrictIso p hp U hpc
+
+theorem invariantPushforwardExtendByZeroRestrictIsoOfEq_def (hpc : IsClosedMap p)
+    {U' : Opens Y} (hU' : (Opens.map p).obj U = U') (hU : ∀ g, Set.MapsTo (ρ g) U' U') :
+    e.invariantPushforwardExtendByZeroRestrictIsoOfEq p hp U hpc hU' hU =
+      eqToIso (by subst hU'; rfl) ≪≫ e.invariantPushforwardExtendByZeroRestrictIso p hp U hpc :=
+  (rfl)
+
+/-- For `U' = p⁻¹ U`, the isomorphism
+`EquivariantStructure.invariantPushforwardExtendByZeroRestrictIsoOfEq` is
+`EquivariantStructure.invariantPushforwardExtendByZeroRestrictIso`. -/
+@[simp]
+theorem invariantPushforwardExtendByZeroRestrictIsoOfEq_rfl (hpc : IsClosedMap p)
+    (hU : ∀ g, Set.MapsTo (ρ g) ((Opens.map p).obj U) ((Opens.map p).obj U)) :
+    e.invariantPushforwardExtendByZeroRestrictIsoOfEq p hp U hpc rfl hU =
+      e.invariantPushforwardExtendByZeroRestrictIso p hp U hpc := by
+  rw [invariantPushforwardExtendByZeroRestrictIsoOfEq_def, eqToIso_refl, Iso.refl_trans]
+
+/-- The isomorphism `EquivariantStructure.invariantPushforwardExtendByZeroRestrictIsoOfEq`,
+followed by the counit `j_! j^* (p_* F)^G ⟶ (p_* F)^G`, is the morphism of sheaves of invariant
+sections induced by the counit `j'_! j'^* F ⟶ F`. -/
+@[reassoc (attr := simp)]
+theorem invariantPushforwardExtendByZeroRestrictIsoOfEq_hom_comp_counit (hpc : IsClosedMap p)
+    {U' : Opens Y} (hU' : (Opens.map p).obj U = U') (hU : ∀ g, Set.MapsTo (ρ g) U' U') :
+    (e.invariantPushforwardExtendByZeroRestrictIsoOfEq p hp U hpc hU' hU).hom ≫
+        (U.extendByZeroAdjunction _).counit.app (e.invariantPushforward p hp) =
+      invariantPushforwardMap p hp _ (e.isHom_extendByZeroRestrict_counit U' hU) := by
+  subst hU'
+  rw [invariantPushforwardExtendByZeroRestrictIsoOfEq_rfl,
+    invariantPushforwardExtendByZeroRestrictIso_hom_comp_counit]
 
 end InvariantPushforward
 
