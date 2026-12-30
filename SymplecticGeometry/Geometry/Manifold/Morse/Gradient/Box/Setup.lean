@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BoundaryData
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerStep
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Reading
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions

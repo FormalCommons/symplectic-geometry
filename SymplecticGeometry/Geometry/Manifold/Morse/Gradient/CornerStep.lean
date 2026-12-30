@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BoxTransition
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Reading
 public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
 import SymplecticGeometry.Dynamics.Flow.Chart
-import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
