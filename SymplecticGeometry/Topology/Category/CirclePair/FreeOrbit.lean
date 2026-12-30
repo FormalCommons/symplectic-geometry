@@ -83,7 +83,6 @@ lemma freeOrbitOne_def :
   (rfl)
 
 /-- Read in `Circle`, the unit point of the free orbit pair is `1`. -/
-@[simp]
 lemma ofSpaceHomeomorph_freeOrbitOne :
     ofSpaceHomeomorph (TopCat.of (ULift.{u} Circle)) freeOrbitOne = ULift.up 1 := by
   rw [freeOrbitOne_def, Homeomorph.apply_symm_apply]
@@ -115,6 +114,7 @@ lemma forget_map_orbitMap_fst_apply (u : (forget.obj freeOrbit.{u}).fst) :
   forget_map_ofSpaceLift_fst_apply' _ _ u
 
 /-- The orbit morphism of `x` sends the unit point of the free orbit pair to `x`. -/
+@[simp high]
 lemma forget_map_orbitMap_fst_one :
     TopPair.Hom.fst (forget.map (orbitMap P x)) freeOrbitOne = x := by
   rw [forget_map_orbitMap_fst_apply, ofSpaceHomeomorph_freeOrbitOne, act_one_apply]
@@ -137,6 +137,7 @@ lemma orbitMap_freeOrbitOne : orbitMap freeOrbit.{u} freeOrbitOne = 𝟙 freeOrb
 
 /-- Every morphism `φ` from the free orbit pair is the orbit morphism of the image of the unit
 point under `φ`. -/
+@[simp]
 lemma orbitMap_forget_map_fst_freeOrbitOne (φ : freeOrbit.{u} ⟶ P) :
     orbitMap P (TopPair.Hom.fst (forget.map φ) freeOrbitOne) = φ := by
   rw [← orbitMap_comp, orbitMap_freeOrbitOne, Category.id_comp]
