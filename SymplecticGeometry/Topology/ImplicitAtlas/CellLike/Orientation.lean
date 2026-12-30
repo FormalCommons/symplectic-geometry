@@ -1426,20 +1426,17 @@ theorem pushforward_map_sheafComposeIhomCompIhomIso_hom_app_comp_restrictNormalI
       (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
       (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
       (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)) _ _)]
-  have hN := Sheaf.pushforwardSheafComposeIso_hom_naturality
-    (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom N
   have hS := Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_pushforwardSheafComposeIso_hom
     (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom
     (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
     (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))) F'
   simp only [Functor.map_comp, Category.assoc]
-  rw [Iso.eq_inv_comp, ← cancel_epi ((sheafCompose _ (ihom (ModuleCat.of k
+  rw [← Sheaf.pushforwardSheafComposeIso_inv_naturality_assoc, Iso.eq_inv_comp,
+    ← cancel_epi ((sheafCompose _ (ihom (ModuleCat.of k
     (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
       (Sheaf.pushforwardSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom
-        F').hom), Iso.hom_inv_id_map_assoc, ← reassoc_of% hS, ← reassoc_of% hN,
-    Iso.hom_inv_id_assoc]
+        F').hom), Iso.hom_inv_id_map_assoc, ← reassoc_of% hS, Iso.hom_inv_id_assoc]
 
 end RestrictFootprintMap
 
