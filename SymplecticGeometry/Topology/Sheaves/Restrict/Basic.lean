@@ -17,6 +17,7 @@ public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Sheaves.Restrict.PushforwardOfLE
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
+import TauCeti.Topology.Sheaves.Presheaf
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
@@ -55,6 +56,14 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
   the unit of the first adjunction to that of the second
   (`unit_app_comp_pushforward_map_pullbackIsoSheafPullback_hom_app`), and the counit of the second
   to that of the first (`pullbackIsoSheafPullback_hom_app_comp_counit_app`).
+* `Topology.IsOpenEmbedding.sheafPullbackIso_eq_pullbackIsoSheafPullback`: Mathlib's
+  `IsOpenEmbedding.sheafPullbackIso`, built through sheafification, is
+  `pullbackIsoSheafPullback`, so that what is proved here of the latter applies to the former. The
+  proof checks that Mathlib's isomorphism carries the unit of the sheaf pullback to that of the
+  naive pullback, using
+  `IsOpenMap.pullbackPushforwardAdjunction_unit_app_app_comp_pullbackIso_hom_app_app`: for an
+  open map `f`, the presheaf unit followed by Mathlib's `IsOpenMap.pullbackIso` is a restriction
+  map.
 * `TopologicalSpace.Opens.pushforwardCompSheafRestrictIso`: the case of
   `pushforwardCompSheafPushforwardIso` for the inclusion
   `Opens.ofHomVal : TopCat.of U ⟶ X`, written as `TopCat.ofHom` of `Subtype.val` as in
@@ -168,6 +177,33 @@ public section
 universe u v w
 
 open CategoryTheory Opposite TopologicalSpace Topology
+
+/-- For an open map `f : X ⟶ Y` and a presheaf `ℱ` on `Y`, the unit `ℱ ⟶ f_* f⁻¹ ℱ` of the
+presheaf pullback at an open `U` of `Y`, followed by Mathlib's identification
+`IsOpenMap.pullbackIso` of `(f⁻¹ ℱ)(f⁻¹ U)` with `ℱ(f(f⁻¹ U))`, is the restriction map of `ℱ`
+along `f(f⁻¹ U) ⊆ U`. -/
+theorem IsOpenMap.pullbackPushforwardAdjunction_unit_app_app_comp_pullbackIso_hom_app_app
+    {C : Type v} [Category.{u} C] [Limits.HasColimits C] {X Y : TopCat.{u}} {f : X ⟶ Y}
+    (hf : IsOpenMap f) (ℱ : Y.Presheaf C) (U : Opens Y) :
+    ((TopCat.Presheaf.pullbackPushforwardAdjunction C f).unit.app ℱ).app (op U) ≫
+        (hf.pullbackIso.hom.app ℱ).app (op ((Opens.map f).obj U)) =
+      ℱ.map (hf.adjunction.counit.app U).op := by
+  -- `U` with the identity of `f⁻¹ U`, as an object of the diagram whose colimit is `(f⁻¹ ℱ)(f⁻¹ U)`
+  let j : CostructuredArrow (Opens.map f).op (op ((Opens.map f).obj U)) :=
+    CostructuredArrow.mk (Y := op U) (𝟙 _)
+  have e : ((TopCat.Presheaf.pullbackPushforwardAdjunction C f).unit.app ℱ).app (op U) =
+      ((Functor.LeftExtension.mk ((Opens.map f).op.leftKanExtension ℱ)
+        ((Opens.map f).op.leftKanExtensionUnit ℱ)).coconeAt
+        (op ((Opens.map f).obj U))).ι.app j := by
+    simpa [j] using TopCat.Presheaf.pullbackPushforwardAdjunction_unit_app_app_comp_map f ℱ j
+  rw [IsOpenMap.pullbackIso_hom_app_app]
+  unfold TopCat.Presheaf.pullbackObjObjOfImageOpen
+  dsimp only [unop_op]
+  rw [e]
+  refine (Limits.IsColimit.comp_coconePointUniqueUpToIso_hom _ _ j).trans ?_
+  rw [Limits.coconeOfDiagramTerminal_ι_app]
+  -- both sides are `ℱ.map` of a morphism between the same two opens, and opens form a preorder
+  rfl
 
 namespace Topology.IsOpenEmbedding
 
@@ -330,6 +366,60 @@ theorem pullbackIsoSheafPullback_hom_app_comp_counit_app (G : X.Sheaf C) :
       (TopCat.Sheaf.pullbackPushforwardAdjunction C f).counit.app G := by
   rw [pullbackIsoSheafPullback_eq_leftAdjointUniq]
   exact Adjunction.leftAdjointUniq_hom_app_counit _ _ G
+
+/-- For an open embedding `f`, Mathlib's isomorphism `IsOpenEmbedding.sheafPullbackIso` between
+the sheaf pullback and the naive pullback, built through sheafification, is
+`pullbackIsoSheafPullback`, the canonical isomorphism between these two left adjoints of `f_*`. -/
+theorem sheafPullbackIso_eq_pullbackIsoSheafPullback :
+    hf.sheafPullbackIso C = hf.pullbackIsoSheafPullback C := by
+  refine Iso.ext (NatTrans.ext (funext fun F => ?_))
+  apply ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).homEquiv _ _).injective
+  rw [pullbackIsoSheafPullback_eq_leftAdjointUniq, Adjunction.homEquiv_leftAdjointUniq_hom_app,
+    Adjunction.homEquiv_unit]
+  have hc : (TopCat.Presheaf.pushforward C f).map ((TopCat.Sheaf.pullbackIso C f).inv.app F).hom ≫
+      (TopCat.Presheaf.pushforward C f).map ((TopCat.Sheaf.pullbackIso C f).hom.app F).hom =
+        𝟙 _ := by
+    rw [← Functor.map_comp, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id_app]
+    exact CategoryTheory.Functor.map_id _ _
+  -- the unit of the sheaf pullback, followed by `TopCat.Sheaf.pullbackIso`, is the presheaf unit
+  -- followed by sheafification
+  have hA : ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).unit.app F ≫
+      (TopCat.Sheaf.pushforward C f).map ((TopCat.Sheaf.pullbackIso C f).hom.app F)).hom =
+      (TopCat.Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf ≫
+        (TopCat.Presheaf.pushforward C f).map (toSheafify (Opens.grothendieckTopology X)
+          ((TopCat.Presheaf.pullback C f).obj F.presheaf)) := by
+    rw [ObjectProperty.FullSubcategory.comp_hom,
+      TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom, TopCat.Sheaf.pushforward_map]
+    -- `rw [Category.assoc]` does not apply: the middle objects of the composites in
+    -- `TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom` agree only after unfolding
+    refine ((Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))).trans ?_
+    exact congrArg _ ((congrArg _ hc).trans (Category.comp_id _))
+  unfold sheafPullbackIso
+  rw [Iso.trans_hom, NatTrans.comp_app, Functor.map_comp, ← Category.assoc]
+  refine Sheaf.hom_ext ?_
+  rw [ObjectProperty.FullSubcategory.comp_hom, hA]
+  refine NatTrans.ext (funext fun U => ?_)
+  induction U with | op U => ?_
+  have e2 : toSheafify _ _ ≫ sheafifyMap _ (hf.isOpenMap.pullbackIso.hom.app F.presheaf) ≫
+      (isoSheafify (Opens.grothendieckTopology X)
+        (TopCat.Presheaf.isSheaf_of_isOpenEmbedding hf F.property)).inv =
+      hf.isOpenMap.pullbackIso.hom.app F.presheaf := by
+    rw [isoSheafify_inv, ← toSheafify_naturality_assoc, toSheafify_sheafifyLift]
+    exact Category.comp_id _
+  have key :
+      ((TopCat.Presheaf.pullbackPushforwardAdjunction C f).unit.app F.presheaf).app (op U) ≫
+        (hf.isOpenMap.pullbackIso.hom.app F.presheaf).app (op ((Opens.map f).obj U)) =
+      ((hf.sheafPullbackPushforwardAdjunction C).unit.app F).hom.app (op U) := by
+    rw [hf.isOpenMap.pullbackPushforwardAdjunction_unit_app_app_comp_pullbackIso_hom_app_app,
+      sheafPullbackPushforwardAdjunction_def,
+      Adjunction.sheafPushforwardContinuous_unit_app_hom_app]
+  rw [← key, ← e2]
+  -- the components of the composites are the composites of the components, and the component of
+  -- a pushforward is a component of the sheafified map; the objects in between (Mathlib's `lan`
+  -- along `Opens.map f` and `Presheaf.pullback C f`, and the sheafification as a sheaf and as a
+  -- presheaf) agree only after unfolding, so `erw` splits the composites and `rfl` matches them
+  erw [NatTrans.comp_app, NatTrans.comp_app, Category.assoc]
+  rfl
 
 end Pullback
 
