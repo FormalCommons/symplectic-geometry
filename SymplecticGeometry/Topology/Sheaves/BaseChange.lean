@@ -229,7 +229,9 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   local homeomorphisms.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app_of_comp_eq`: for two pairs of squares
   pasted along their horizontal sides between the same outer maps, whose composites agree, the
-  two pasted base change morphisms agree up to the identifications of iterated pullbacks.
+  two pasted base change morphisms agree up to the identifications of iterated pullbacks;
+  `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_app_comp_of_comp_eq` states the same
+  with the inverse isomorphisms when the horizontal maps are isomorphisms.
 
 ## References
 
@@ -1056,6 +1058,45 @@ theorem pullbackPushforwardBaseChange_comp_app_of_comp_eq (h₁ : f₁' ≫ i₁
   rw [← e₂', ← reassoc_of% e₁', reassoc_of% (key _ hfg _ hfg'
     (by rw [Category.assoc, h₂, reassoc_of% h₁]))]
   simp [← Functor.map_comp]
+
+
+/-- **The cube of base change squares, for the inverse isomorphisms.** The form of
+`pullbackPushforwardBaseChange_comp_app_of_comp_eq` for squares whose horizontal maps are
+isomorphisms `Hi' : X' ≅ X`, `Hk : Z' ≅ Z`, `H₁ : Y₁' ≅ Y₁` and `H₂ : Y₂' ≅ Y₂`, read with the
+inverses of the base change isomorphisms `pullbackPushforwardBaseChangeIsoOfIso`: at a sheaf `G`
+on `Z'`, the identification `f₁'^* g₁'^* G ≅ f₂'^* g₂'^* G` pushed forward along `Hi'`, followed
+by the inverse base change isomorphisms of the squares through `Y₂`, is the inverse base change
+isomorphisms of the squares through `Y₁`, followed by the identification
+`f₁^* g₁^* ≅ f₂^* g₂^*` at `Hk.hom_* G`. -/
+theorem pullbackPushforwardBaseChangeIsoOfIso_inv_app_comp_of_comp_eq (Hi' : X' ≅ X) (Hk : Z' ≅ Z)
+    (H₁ : Y₁' ≅ Y₁) (H₂ : Y₂' ≅ Y₂) (h₁ : f₁' ≫ H₁.hom = Hi'.hom ≫ f₁)
+    (h₂ : g₁' ≫ Hk.hom = H₁.hom ≫ g₁) (h₃ : f₂' ≫ H₂.hom = Hi'.hom ≫ f₂)
+    (h₄ : g₂' ≫ Hk.hom = H₂.hom ≫ g₂) (hfg : f₂ ≫ g₂ = f₁ ≫ g₁) (hfg' : f₂' ≫ g₂' = f₁' ≫ g₁')
+    (G : Z'.Sheaf A) :
+    (pushforward A Hi'.hom).map ((pullbackCompIsoOfEq A (f := f₁') (g := g₁') rfl).hom.app G ≫
+        (pullbackCompIsoOfEq A hfg').inv.app G) ≫
+      (pullbackPushforwardBaseChangeIsoOfIso A H₂ Hi' h₃).inv.app ((pullback A g₂').obj G) ≫
+      (pullback A f₂).map ((pullbackPushforwardBaseChangeIsoOfIso A Hk H₂ h₄).inv.app G) =
+    (pullbackPushforwardBaseChangeIsoOfIso A H₁ Hi' h₁).inv.app ((pullback A g₁').obj G) ≫
+      (pullback A f₁).map ((pullbackPushforwardBaseChangeIsoOfIso A Hk H₁ h₂).inv.app G) ≫
+      (pullbackCompIsoOfEq A (f := f₁) (g := g₁) rfl).hom.app ((pushforward A Hk.hom).obj G) ≫
+      (pullbackCompIsoOfEq A hfg).inv.app ((pushforward A Hk.hom).obj G) := by
+  have e := pullbackPushforwardBaseChange_comp_app_of_comp_eq A h₁ h₂ h₃ h₄ hfg hfg' G
+  rw [← pullbackPushforwardBaseChangeIsoOfIso_hom A Hk H₁ h₂,
+    ← pullbackPushforwardBaseChangeIsoOfIso_hom A H₁ Hi' h₁,
+    ← pullbackPushforwardBaseChangeIsoOfIso_hom A Hk H₂ h₄,
+    ← pullbackPushforwardBaseChangeIsoOfIso_hom A H₂ Hi' h₃] at e
+  rw [← cancel_epi ((pullback A f₁).map ((pullbackPushforwardBaseChangeIsoOfIso A Hk H₁ h₂).hom.app
+      G) ≫ (pullbackPushforwardBaseChangeIsoOfIso A H₁ Hi' h₁).hom.app ((pullback A g₁').obj G)),
+    ← cancel_mono ((pullback A f₂).map ((pullbackPushforwardBaseChangeIsoOfIso A Hk H₂ h₄).hom.app
+      G))]
+  rw [← cancel_mono ((pullbackPushforwardBaseChangeIsoOfIso A H₂ Hi' h₃).hom.app _)]
+  simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id_app]
+  -- `erw`: the identity is that of an object written with a composite functor
+  erw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app, Category.comp_id,
+    Iso.hom_inv_id_app_assoc, ← Functor.map_comp_assoc, Iso.hom_inv_id_app,
+    CategoryTheory.Functor.map_id, Category.id_comp]
+  exact e.symm
 
 end Cube
 
