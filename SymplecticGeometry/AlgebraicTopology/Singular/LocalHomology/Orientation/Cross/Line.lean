@@ -382,23 +382,9 @@ theorem bijective_localHomologyLinearCrossProd {E : Type w} [NormedAddCommGroup 
     Function.Bijective (localHomologyLinearCrossProd k {x} T (finrank ℝ E) a).hom := by
   have hcross := bijective_singularHomologyCrossRelPair_complSingleton (k := k) φ hx
     (TopCat.of Y) hT.isOpen_compl rfl a _ rfl
-  -- The product of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ T)` is `(X × Y, X × Y ∖ {x} × T)`.
-  let e : TopPair.ofSubset (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
-        snd (TopCat.of X) (TopCat.of Y) ⁻¹' (Tᶜ : Set (TopCat.of Y))) ≅
-      TopPair.ofSubset (({x} ×ˢ T)ᶜ : Set (TopCat.of (X × Y))) :=
-    TopPair.ofSubsetIso (TopCat.prodHomeomorphTensorObj X Y).symm fun _ ↦ by
-      rw [TopCat.prodHomeomorphTensorObj_symm_apply]
-      -- The projections of `TopCat.of X ⊗ TopCat.of Y` are those of `X × Y`, by definition
-      -- (`TopCat.fst_apply`, `TopCat.snd_apply`), which `rw` does not see through the coercion.
-      exact ⟨fun hp hST ↦ hp.elim (· hST.1) (· hST.2), fun hp ↦ (not_and_or.1 hp).imp id id⟩
-  have he : e.hom = TopPair.ofSubsetMap _
-      (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod {x} T) := by
-    refine TopPair.hom_ext_of_fst _ ?_
-    rw [TopPair.ofSubsetIso_hom_fst, TopPair.ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
-      TopCat.isoOfHomeo_hom]
   have hpair := (ConcreteCategory.isIso_iff_bijective _).1 (Iso.isIso_hom
-    (TopPair.singularHomologyMapIso (𝟙_ (ModuleCat.{w} k) ⊗ 𝟙_ (ModuleCat.{w} k) : ModuleCat k) e
-      (finrank ℝ E + a)))
+    (TopPair.singularHomologyMapIso (𝟙_ (ModuleCat.{w} k) ⊗ 𝟙_ (ModuleCat.{w} k) : ModuleCat k)
+      (TopPair.prodComplIso {x} T) (finrank ℝ E + a)))
   rw [TopPair.singularHomologyMapIso_hom] at hpair
   -- The change of coefficients along the left unitor `k ⊗ k ≅ k` is an isomorphism.
   have hcoeff := (ConcreteCategory.isIso_iff_bijective _).1
@@ -406,7 +392,8 @@ theorem bijective_localHomologyLinearCrossProd {E : Type w} [NormedAddCommGroup 
       { hom := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom
           (TopPair.ofSubset (({x} ×ˢ T)ᶜ : Set (TopCat.of (X × Y)))) (finrank ℝ E + a)
         inv := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).inv _ _ })
-  rw [localHomologyLinearCrossProd_def, localHomologyMulCross_def, ← he]
+  rw [localHomologyLinearCrossProd_def, localHomologyMulCross_def,
+    ← TopPair.prodComplIso_hom]
   exact hcoeff.comp (hpair.comp hcross)
 
 /-- **The cross product of local homology with coefficients in `k` is bijective** at a point `x`

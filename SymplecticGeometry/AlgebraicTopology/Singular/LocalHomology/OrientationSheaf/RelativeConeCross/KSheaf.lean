@@ -32,9 +32,8 @@ K-sheaves, so it is an isomorphism as soon as it is one at every point
 (`TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton`): at points off `N` by
 `SymplecticGeometry.isIso_relativeConeOrientationLineCross_app_singleton_of_notMem`, and at points
 of `N` by `SymplecticGeometry.isIso_relativeConeOrientationLineCross_app_singleton_of_mem_boundary`.
-This is the argument of `SymplecticGeometry.isIso_orientationLineCrossKPresheafHom_halfSpace` and
-`SymplecticGeometry.orientationLineCrossRelBoundaryKSheafIso` for local homology, with relative
-cones in its place.
+The isomorphism of K-sheaves is then built from it as
+`SymplecticGeometry.orientationLineCrossRelBoundaryKSheafIso` is for local homology.
 
 A nonzero functional exists only on a space of positive dimension, so the hypothesis
 `finrank ℝ E = q + 1` leaves out no case.
