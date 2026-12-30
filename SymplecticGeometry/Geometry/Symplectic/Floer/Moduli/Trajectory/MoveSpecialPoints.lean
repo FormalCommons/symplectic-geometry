@@ -194,6 +194,39 @@ theorem breakNode_moveSpecialPoints (j : Fin (D.moveSpecialPoints x hx hfix).len
       D.breakNode (Fin.cast (length_moveSpecialPoints hx hfix) j) := by
   rw [breakNode_def, breakBranch_moveSpecialPoints, breakNode_def]
 
+/-- **The flags of the moved trajectory domain are those of `D`.** Moving the special points
+changes neither the components nor the nodes, so the flags of `D.moveSpecialPoints x hx hfix`
+are those of `D`. -/
+def moveSpecialPointsFlagEquiv : (D.moveSpecialPoints x hx hfix).Flag ≃ D.Flag :=
+  Equiv.refl _
+
+/-- The equivalence of flags sends each flag of the moved domain to the same flag of `D`. -/
+@[simp]
+theorem moveSpecialPointsFlagEquiv_apply (f : (D.moveSpecialPoints x hx hfix).Flag) :
+    moveSpecialPointsFlagEquiv hx hfix f = f :=
+  (rfl)
+
+/-- The equivalence of flags sends the node of the break `j` of the moved domain to the node of
+the break of `D` of the same index. -/
+theorem moveSpecialPointsFlagEquiv_breakNode (j : Fin (D.moveSpecialPoints x hx hfix).length) :
+    moveSpecialPointsFlagEquiv hx hfix ((D.moveSpecialPoints x hx hfix).breakNode j) =
+      D.breakNode (Fin.cast (length_moveSpecialPoints hx hfix) j) := by
+  rw [moveSpecialPointsFlagEquiv_apply, breakNode_moveSpecialPoints]
+
+/-- A flag of the moved domain is the node of a break exactly when the flag of `D` that it
+corresponds to is. -/
+theorem moveSpecialPointsFlagEquiv_mem_range_breakNode_iff
+    {f : (D.moveSpecialPoints x hx hfix).Flag} :
+    moveSpecialPointsFlagEquiv hx hfix f ∈ range D.breakNode ↔
+      f ∈ range (D.moveSpecialPoints x hx hfix).breakNode := by
+  constructor
+  · rintro ⟨j, hj⟩
+    refine ⟨Fin.cast (length_moveSpecialPoints hx hfix).symm j,
+      (moveSpecialPointsFlagEquiv hx hfix).injective ?_⟩
+    rw [moveSpecialPointsFlagEquiv_breakNode, Fin.cast_cast, Fin.cast_eq_self, hj]
+  · rintro ⟨j, rfl⟩
+    exact ⟨_, (moveSpecialPointsFlagEquiv_breakNode hx hfix j).symm⟩
+
 /-- **Each component of the moved trajectory domain is attached to the same cylinder as in
 `D`.** -/
 @[simp]
@@ -316,6 +349,38 @@ theorem breakNode_stratumDeform (j : Fin (D.stratumDeform s hs hs₀).length) :
     (D.stratumDeform s hs hs₀).breakNode j =
       D.breakNode (Fin.cast (length_stratumDeform hs hs₀) j) :=
   breakNode_moveSpecialPoints _ _ j
+
+/-- **The flags of the deformation along the stratum are those of `D`**: the equivalence of
+flags `moveSpecialPointsFlagEquiv` of the moved domain. -/
+def stratumDeformFlagEquiv : (D.stratumDeform s hs hs₀).Flag ≃ D.Flag :=
+  moveSpecialPointsFlagEquiv _ _
+
+theorem stratumDeformFlagEquiv_def :
+    stratumDeformFlagEquiv hs hs₀ =
+      moveSpecialPointsFlagEquiv (x := D.stratumPoint s)
+        (fun _ _ h₁ h₂ ↦ D.eq_of_stratumPoint_eq hs h₁ h₂)
+        (fun p hp h ↦ D.stratumPoint_of_eq_zero (hs₀ p hp h)) :=
+  (rfl)
+
+/-- The equivalence of flags sends each flag of the deformed domain to the same flag of `D`. -/
+@[simp]
+theorem stratumDeformFlagEquiv_apply (f : (D.stratumDeform s hs hs₀).Flag) :
+    stratumDeformFlagEquiv hs hs₀ f = f :=
+  (rfl)
+
+/-- The equivalence of flags sends the node of the break `j` of the deformed domain to the node
+of the break of `D` of the same index. -/
+theorem stratumDeformFlagEquiv_breakNode (j : Fin (D.stratumDeform s hs hs₀).length) :
+    stratumDeformFlagEquiv hs hs₀ ((D.stratumDeform s hs hs₀).breakNode j) =
+      D.breakNode (Fin.cast (length_stratumDeform hs hs₀) j) :=
+  moveSpecialPointsFlagEquiv_breakNode _ _ j
+
+/-- A flag of the deformed domain is the node of a break exactly when the flag of `D` that it
+corresponds to is. -/
+theorem stratumDeformFlagEquiv_mem_range_breakNode_iff {f : (D.stratumDeform s hs hs₀).Flag} :
+    stratumDeformFlagEquiv hs hs₀ f ∈ range D.breakNode ↔
+      f ∈ range (D.stratumDeform s hs hs₀).breakNode :=
+  moveSpecialPointsFlagEquiv_mem_range_breakNode_iff _ _
 
 /-- Each component of the deformation of a trajectory domain along its stratum is attached to
 the same cylinder as in `D`. -/

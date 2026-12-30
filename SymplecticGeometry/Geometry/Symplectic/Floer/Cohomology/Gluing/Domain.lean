@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.MoveSpecialPoints
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Deform
 
 /-!
 # The gluing parameters of a thickened trajectory
@@ -394,14 +395,13 @@ with `t = nodeParam`, the glued domain `glueDomain` is glued at the parameters
 `x.domain.glueParam g.breakParam g.nodeParam`. -/
 theorem glueParam_deformDomain (t : x.domain.Flag → ℂ) :
     g.deformDomain.glueParam g.glueBreakParam t = x.domain.glueParam g.breakParam t := by
-  rw [show g.glueBreakParam = g.breakParam ∘ Fin.cast g.length_deformDomain from
+  have h := x.domain.glueParam_stratumDeform
+    (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice)
+    (TrajectoryDomain.eq_zero_of_mem_stratumSlice g.y_mem_stratumSlice) g.breakParam t
+  simp only [Function.comp_def, TrajectoryDomain.stratumDeformFlagEquiv_apply] at h
+  rw [show g.glueBreakParam = fun j ↦ g.breakParam (Fin.cast g.length_deformDomain j) from
     funext g.glueBreakParam_def]
-  -- The flags of the moved domain are those of `x.domain`, so the map of flags is `id`.
-  exact x.domain.glueParam_comp (D' := g.deformDomain) id (Fin.cast g.length_deformDomain)
-    (fun j ↦ (breakNode_deformDomain g j).symm)
-    (fun f hf ⟨j, hj⟩ ↦ hf ⟨Fin.cast g.length_deformDomain.symm j, by
-      rw [breakNode_deformDomain, Fin.cast_cast, Fin.cast_eq_self, hj, id_eq]⟩)
-    g.breakParam t
+  exact h
 
 /-- **The glued domain of a gluing parameter**: the domain of `x` with its special points moved
 to the positions `y` (`deformDomain`), glued by `TrajectoryDomain.glue` at the break parameters
