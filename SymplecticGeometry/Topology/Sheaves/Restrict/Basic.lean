@@ -306,6 +306,8 @@ theorem pullbackIsoSheafPullback_eq_leftAdjointUniq :
         (hf.sheafPullbackPushforwardAdjunction C) := by
   rw [pullbackIsoSheafPullback_def, Adjunction.sheafPullbackIso_eq_leftAdjointUniq,
     sheafPullbackPushforwardAdjunction_def]
+  -- the two sides differ only in that Mathlib's `TopCat.Sheaf.pullbackPushforwardAdjunction` is
+  -- unfolded to `Functor.sheafAdjunctionContinuous` on the left, which is its definition
   rfl
 
 /-- The unit `F ⟶ f_* f^* F` of the sheaf pullback, followed by the pushforward of the component
