@@ -157,6 +157,15 @@ theorem exists_eq_addRootEmb_of_parent_eq_some {a : T.ι} {r : (T.addRoot w₁).
   rw [addRootEmb_apply] at h
   exact graft_parent_eq_some_graftInr_iff.1 h
 
+/-- **A level of `T` has the image of a level `b` of `T` as parent** in `addRoot T w₁` exactly
+when it has `b` as parent in `T`. -/
+theorem addRoot_parent_addRootEmb_eq_some_addRootEmb_iff {a b : T.ι} :
+    (T.addRoot w₁).parent (T.addRootEmb w₁ a) = some (T.addRootEmb w₁ b) ↔
+      T.parent a = some b := by
+  refine ⟨fun h ↦ ?_, T.addRoot_parent_addRootEmb_of_parent_eq_some w₁⟩
+  obtain ⟨j, hj, h'⟩ := T.exists_eq_addRootEmb_of_parent_eq_some w₁ h
+  rwa [(T.addRootEmb w₁).injective hj]
+
 section Sphere
 
 /-- **The spheres of `addRoot T w₁`** given spheres `u` on the levels of `T`: the constant map
