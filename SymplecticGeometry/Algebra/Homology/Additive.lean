@@ -26,7 +26,9 @@ For a chain map `ψ : K ⟶ F(L)` into the complex `L` mapped along `F`, in the 
 
 * `HomologicalComplex.cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles`: when `F` preserves the
   left homology of `L` in the degree considered, the map that `ψ` induces on cycles, read in `F`
-  applied to the cycles of `L`, is `ψ` on the underlying chains;
+  applied to the cycles of `L`, is `ψ` on the underlying chains. That map is
+  `HomologicalComplex.cyclesMapInto F ψ i`, with `HomologicalComplex.cyclesMapInto_iCycles` and
+  the instance `HomologicalComplex.isIso_cyclesMapInto`;
 * `homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`: when both
   categories have homology and `F` preserves it, the map that `ψ` induces on homology, after the
   comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso`, sends the class of a cycle to
@@ -88,6 +90,31 @@ theorem cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles :
       K.iCycles i ≫ ψ.f i :=
   -- `(L.sc i).map F` is the short complex of `F(L)` in degree `i` only up to unfolding.
   (congrArg (cyclesMap ψ i ≫ ·) ((L.sc i).mapCyclesIso_hom_iCycles F)).trans (cyclesMap_i ψ i)
+
+/-- The map `K.cycles i ⟶ F(L.cycles i)` that a chain map `ψ : K ⟶ F(L)` induces on cycles: the
+map `ψ` induces on cycles, followed by the identification `ShortComplex.mapCyclesIso` of the
+cycles of `F(L)` with `F` applied to the cycles of `L`. -/
+noncomputable def cyclesMapInto : K.cycles i ⟶ F.obj (L.cycles i) :=
+  cyclesMap ψ i ≫ ((L.sc i).mapCyclesIso F).hom
+
+/-- The map `cyclesMapInto F ψ i` is the map `ψ` induces on cycles, followed by the
+identification of the cycles of `F(L)` with `F` applied to the cycles of `L`. -/
+theorem cyclesMapInto_def :
+    cyclesMapInto F ψ i = cyclesMap ψ i ≫ ((L.sc i).mapCyclesIso F).hom :=
+  (rfl)
+
+/-- The map `cyclesMapInto F ψ i` on cycles, followed by `F` applied to the inclusion of the
+cycles of `L`, is the inclusion of the cycles of `K` followed by `ψ`. -/
+@[reassoc (attr := simp), elementwise]
+theorem cyclesMapInto_iCycles :
+    cyclesMapInto F ψ i ≫ F.map (L.iCycles i) = K.iCycles i ≫ ψ.f i := by
+  rw [cyclesMapInto_def, Category.assoc, cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles]
+
+/-- The map that an isomorphism of complexes `ψ : K ⟶ F(L)` induces on cycles, read in `F`
+applied to the cycles of `L`, is an isomorphism. -/
+instance isIso_cyclesMapInto [IsIso ψ] : IsIso (cyclesMapInto F ψ i) := by
+  rw [cyclesMapInto_def]
+  infer_instance
 
 end CyclesInto
 
