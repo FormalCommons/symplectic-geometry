@@ -357,11 +357,7 @@ the `Γ_J`-invariant footprint map (`map_regZeroSetOverlapFootprint_baseInterior
 theorem mapsTo_restrictAction_regZeroSetOverlapInteriorOpens {I J : Finset A} (h : I ⊆ J)
     (g : (α : J) → Γ α) :
     Set.MapsTo
-      (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-          (𝒜.mapsTo_regLocusAct_regZeroSet J)) _
-        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-          (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)) g)
+      (𝒜.regZeroSetOverlapAct I J g)
       (𝒜.regZeroSetOverlapInteriorOpens I J : Set _) (𝒜.regZeroSetOverlapInteriorOpens I J) := by
   rw [← 𝒜.map_regZeroSetOverlapFootprint_baseInteriorOpens h]
   exact mapsTo_map_obj_of_apply_eq _ (𝒜.regZeroSetOverlapFootprint_restrictAction h) _ g

@@ -131,11 +131,7 @@ theorem regZeroSetOverlapSliceMap_restrictAction {I J : Finset A} (h : I ⊆ J)
     (g : (α : J) → Γ α)
     (x : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :
     𝒜.regZeroSetOverlapSliceMap h
-        (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-            (𝒜.mapsTo_regLocusAct_regZeroSet J)) _
-          (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-            (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)) g x) =
+        (𝒜.regZeroSetOverlapAct I J g x) =
       restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
         (𝒜.mapsTo_regLocusAct_regLocusSlice h) g (𝒜.regZeroSetOverlapSliceMap h x) := by
   rw [regZeroSetOverlapSliceMap_def, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
@@ -195,11 +191,7 @@ sheaf is `regZeroSetOverlapSliceOrientationSheaf k h`. -/
 noncomputable def regZeroSetOverlapSliceOrientationEquivariantStructure {I J : Finset A}
     (h : I ⊆ J) :
     EquivariantStructure
-      (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-          (𝒜.mapsTo_regLocusAct_regZeroSet J)) _
-        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-          (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)))
+      (𝒜.regZeroSetOverlapAct I J)
       (𝒜.regZeroSetOverlapSliceOrientationSheaf k h) :=
   letI := 𝒜.regLocusChartedSpace J
   letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
@@ -346,11 +338,7 @@ theorem isHom_regZeroSetOverlapSliceOrientationIso_hom {I J : Finset A} (h : I �
   have hc := 𝒜.regZeroSetOverlapSliceMap_restrictAction h
   have hp := 𝒜.regZeroSetOverlapHom_restrictAction h
   have hψC := 𝒜.regLocusSliceFootprint_restrictAction h
-  have hP := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regZeroSet I))
-    (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-      (𝒜.mapsTo_regLocusAct_regZeroSet I)) _
-    (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint I))
-      (𝒜.regZeroSetFootprint_restrictAction I) (𝒜.footprintInter I J))
+  have hP := 𝒜.ofHom_subtypeVal_regZeroSetOverlapAct J I
   have hzI := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
     (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I)
   -- inside the twist: the inverse of the isomorphism along `ψ_C`, pulled back along `c`
