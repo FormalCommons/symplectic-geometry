@@ -303,7 +303,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   have hW0 :
       C.hang.splicedSphere (fun a : C.t ↦ V a) (C.hang.splicedTree (fun a : C.t ↦ S a)).root =
         L.w₀ := by
-    rw [C.root_eq, HangAndSplice.splicedSphere_def, replaceLeavesSphere_spliceAllNeckTreesInl,
+    rw [C.root_eq, HangAndSplice.splicedSphere_spliceAllNeckTreesInl,
       C.hang.isHangEmbedding.inl.sphere_eq, hTu.sphere_root]
   -- The non-constant spheres, with the children of `s ∪ t`.
   have hsameF := C.isSplice.hasSameSpheres.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans

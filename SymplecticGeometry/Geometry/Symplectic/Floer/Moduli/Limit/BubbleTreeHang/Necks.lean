@@ -274,6 +274,31 @@ theorem splicedSphere_def (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ ×
       replaceLeavesSphere (spliceNecksSphere C.U fun (r : range (C.ιT ∘ n)) _ _ ↦ C.U r ∞) W :=
   (rfl)
 
+/-- On a level of `C.R`, the sphere of the spliced tree is the sphere `C.U` of that level. -/
+@[simp]
+theorem splicedSphere_spliceAllNeckTreesInl (C : T.HangAndSplice u l y q S V n p z)
+    {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M) (r : C.R.ι) :
+    C.splicedSphere W (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N r) = C.U r := by
+  rw [splicedSphere_def, replaceLeavesSphere_spliceAllNeckTreesInl]
+
+/-- On a level `x` of a neck tree `C.Rn r` that is not one of its leaves, the sphere of the
+spliced tree is the constant sphere at the value of `C.U r` at `∞`. -/
+@[simp]
+theorem splicedSphere_spliceAllNeckTreesNeck (C : T.HangAndSplice u l y q S V n p z)
+    {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M)
+    (r : range (C.ιT ∘ n)) (x : (C.Rn r).ι) (hx : x ∉ range (C.en r)) :
+    C.splicedSphere W (C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N r x hx) =
+      fun _ ↦ C.U r ∞ := by
+  rw [splicedSphere_def, replaceLeavesSphere_spliceAllNeckTreesNeck]
+
+/-- On a level `k` of a tree `N a`, the sphere of the spliced tree is the sphere `W a k`. -/
+@[simp]
+theorem splicedSphere_spliceAllNeckTreesInr (C : T.HangAndSplice u l y q S V n p z)
+    {w₁ : ℝ × ℝ} {N : t → BubbleLevelTree w₁} (W : ∀ a, (N a).ι → OnePoint ℂ → M) (a : t)
+    (k : (N a).ι) :
+    C.splicedSphere W (C.R.spliceAllNeckTreesInr (C.ιT ∘ n) C.hleaf N a k) = W a k := by
+  rw [splicedSphere_def, replaceLeavesSphere_replaceLeavesInr]
+
 /-- **The root of the spliced tree is the image of the root of `T`** when no `n a` is the root
 of `T`: then no neck tree is put above the root of `C.R`. -/
 theorem splicedTree_root (C : T.HangAndSplice u l y q S V n p z) (hn : ∀ a, n a ≠ T.root)
@@ -442,15 +467,16 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
         exacts [.inl ⟨m, h.trans h'⟩, .inr (.inl ⟨a, h.trans h'⟩),
           .inr (.inr (.inl ⟨b, j, h.trans h'⟩))]
       · exact .inr (.inr (.inr ⟨a, k, h⟩))
-    · rw [HangAndSplice.splicedSphere_def]
+    · rw [HangAndSplice.splicedSphere_spliceAllNeckTreesInl]
+      -- the datum is a structure literal here: `dsimp only` reduces its fields `U`, `ιT`, …
       dsimp only
-      rw [replaceLeavesSphere_spliceAllNeckTreesInl, H.inl.sphere_eq]
-    · rw [HangAndSplice.splicedSphere_def]
+      rw [H.inl.sphere_eq]
+    · rw [HangAndSplice.splicedSphere_spliceAllNeckTreesInl]
       dsimp only
-      rw [replaceLeavesSphere_spliceAllNeckTreesInl, (hP k).2.sphere_eq]
-    · rw [HangAndSplice.splicedSphere_def]
+      rw [(hP k).2.sphere_eq]
+    · rw [HangAndSplice.splicedSphere_spliceAllNeckTreesNeck]
       dsimp only
-      rw [replaceLeavesSphere_spliceAllNeckTreesNeck, H.inl.sphere_eq]
+      rw [H.inl.sphere_eq]
     · -- A level of the new tree is a level of `R`, of a neck tree or of an `N a`; and a level of
       -- `R` is a level of `T`, of an `S b` or a constant level of a `P k`.
       induction X using spliceAllNeckTrees_induction with

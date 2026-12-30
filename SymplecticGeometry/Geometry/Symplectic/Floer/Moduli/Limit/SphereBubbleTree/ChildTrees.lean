@@ -194,7 +194,7 @@ theorem exists_eq (C : T.LevelsAndNecksSplice u Rd p y v S V)
       Finset.disjoint_right.1 (Finset.disjoint_coe.1 C.isLevelsAndNecks.disjoint) a.property
     refine .inr (.inl ⟨⟨a, .inr a.property⟩, j, ?_, ?_⟩)
     · exact spliceAllNeckTreesEmbedding_apply_of_notMem C.hang.ιS ⟨a, .inr a.property⟩ ha j
-    · simp [HangAndSplice.splicedSphere_def]
+    · simp
 
 /-- **Every sphere of the tree with the children put in has each property of maps that holds for
 the constant maps, the spheres `u c` of `T` and the spheres `V k j` of the trees `S k`**, such as
