@@ -263,9 +263,7 @@ theorem stalkFunctor_map_pullbackOrientationSheafIso_hom_comp_orientationKSheafS
   rw [orientationSheafInteriorStalkIso_def, Iso.trans_hom, eqToIso.hom]
   -- terms, not `rw`: the two sides write the point as `i x` and as `j (i° x)`, which agree only
   -- by unfolding, so `rw` does not find the patterns
-  refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm.trans ?_
-  refine (h.stalkFunctor_map_pullbackOrientationSheafIso_hom (k := k) x =≫ _).trans
-    ((Category.assoc _ _ _).trans ((whisker_eq _ (Category.assoc _ _ _)).trans ?_))
+  refine (h.stalkFunctor_map_pullbackOrientationSheafIso_hom_assoc (k := k) x _).trans ?_
   refine ((reassoc_of% n) _).trans (whisker_eq _ (whisker_eq _ ?_))
   exact ((Iso.trans_hom _ _).trans ((TopCat.Presheaf.stalkPushforwardIso_hom _ _ _) =≫ _)).symm
 
