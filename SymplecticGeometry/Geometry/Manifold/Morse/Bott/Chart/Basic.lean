@@ -11,6 +11,9 @@ import SymplecticGeometry.Logic.Equiv.PartialEquiv
 /-!
 # Morse–Bott charts read on the chart's target
 
+The centre of a Morse–Bott chart has chart value `0`, so `0` lies in the target of the chart
+(`TauCeti.MorseBottChart.zero_mem_toChart_target`).
+
 Tau Ceti's `TauCeti.MorseBottChart.eqOn_quadratic` says that, on the source of a Morse–Bott
 chart `φ` for `f`, the function `f` is the quadratic normal form composed with the chart. This
 file states the same fact on the target of the chart: there, the reading `f ∘ φ.toChart.symm`
@@ -18,12 +21,13 @@ of `f` is the quadratic normal form itself.
 
 ## Main declarations
 
+* `TauCeti.MorseBottChart.zero_mem_toChart_target`: `0` lies in `φ.toChart.target`.
 * `TauCeti.MorseBottChart.eqOn_comp_symm_quadratic`: `f ∘ φ.toChart.symm` agrees with
   `φ.quadratic` on `φ.toChart.target`.
 
 ## Implementation notes
 
-The lemma is in the namespace `TauCeti`, since it concerns Tau Ceti's Morse–Bott charts.
+The lemmas are in the namespace `TauCeti`, since they concern Tau Ceti's Morse–Bott charts.
 -/
 
 public section
@@ -37,6 +41,10 @@ namespace MorseBottChart
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {f : M → ℝ} {x : M}
   (φ : MorseBottChart E f x)
+
+/-- The origin lies in the target of a Morse–Bott chart: it is the chart value of the centre. -/
+theorem zero_mem_toChart_target : (0 : E) ∈ φ.toChart.target :=
+  φ.apply_self ▸ φ.toChart.map_source φ.mem_source
 
 /-- On the target of a Morse–Bott chart `φ` for `f`, the reading `f ∘ φ.toChart.symm` of `f` is
 the quadratic normal form of `φ`. -/

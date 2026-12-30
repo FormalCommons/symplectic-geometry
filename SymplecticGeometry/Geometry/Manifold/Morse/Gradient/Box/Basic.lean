@@ -588,6 +588,10 @@ theorem addL_zero_mem_target : B.addL 0 ∈ B.q.target := by
   rw [map_zero, ← B.apply_self]
   exact B.q.map_source B.mem_source
 
+/-- The chart `B.q` of a box chart tends to `0` at the critical point `c`. -/
+theorem tendsto_q_nhds_zero : Tendsto B.q (𝓝 c) (𝓝 0) := by
+  simpa only [B.apply_self] using (B.q.continuousAt B.mem_source).tendsto
+
 /-- The reading of a box chart is continuous on every set that `B.addL` maps into the target of
 the chart `B.q`. -/
 theorem continuousOn_read {s : Set (B.stable × B.unstable)} (hs : MapsTo B.addL s B.q.target) :
@@ -1292,23 +1296,17 @@ theorem eventually_negGradientFlow_mem_box_of_tendsto
       ‖B.readStable (negGradientFlow g hf t x)‖ < δ ∧
       B.read (B.readStable (negGradientFlow g hf t x), 0) = negGradientFlow g hf t x := by
   set φ := negGradientFlow g hf
-  have hsrc : ∀ᶠ t in atTop, φ t x ∈ B.q.source :=
-    hx (B.q.open_source.mem_nhds B.mem_source)
-  -- The chart value of the orbit tends to `B.q c = 0`, and its stable coordinate to `0`.
-  have hq : Tendsto (fun t ↦ B.q (φ t x)) atTop (𝓝 0) := by
-    rw [← B.apply_self]
-    exact ((B.q.continuousAt B.mem_source).tendsto).comp hx
+  -- Eventually the orbit lies in the source with stable coordinate of norm less than `δ`, and its
+  -- chart value tends to `B.q c = 0`.
+  have hev : ∀ᶠ t in atTop, φ t x ∈ B.q.source ∧ ‖B.readStable (φ t x)‖ < δ := by
+    filter_upwards [hx.eventually (B.eventually_mem_source_and_addLEquiv_symm_q_mem
+      (prod_mem_nhds (ball_mem_nhds _ hδ) univ_mem))] with t ⟨hts, hte⟩
+    rw [addLEquiv_symm_q, mem_prod, mem_ball_zero_iff] at hte
+    exact ⟨hts, hte.1⟩
   have hball : ∀ᶠ t in atTop, ‖B.q (φ t x)‖ < min δ ρ :=
-    (by simpa using hq.norm : Tendsto (fun t ↦ ‖B.q (φ t x)‖) atTop (𝓝 0)).eventually_lt_const
-      (lt_min hδ hρ)
-  have hrs : Tendsto (fun t ↦ B.readStable (φ t x)) atTop (𝓝 0) := by
-    rw [← B.readStable_self]
-    exact ((B.continuousOn_readStable.continuousAt
-      (B.q.open_source.mem_nhds B.mem_source)).tendsto).comp hx
-  have hbox : ∀ᶠ t in atTop, ‖B.readStable (φ t x)‖ < δ :=
-    (by simpa using hrs.norm :
-      Tendsto (fun t ↦ ‖B.readStable (φ t x)‖) atTop (𝓝 0)).eventually_lt_const hδ
-  filter_upwards [hsrc, hball, hbox] with t hts htb hte
+    (by simpa using (B.tendsto_q_nhds_zero.comp hx).norm :
+      Tendsto (fun t ↦ ‖B.q (φ t x)‖) atTop (𝓝 0)).eventually_lt_const (lt_min hδ hρ)
+  filter_upwards [hev, hball] with t ⟨hts, hte⟩ htb
   have hP : B.q (φ t x) ∈ range B.P := by
     refine hS _ (mem_closedBall_zero_iff.2 (htb.le.trans (min_le_right _ _))) ?_
     rw [B.q.left_inv hts]

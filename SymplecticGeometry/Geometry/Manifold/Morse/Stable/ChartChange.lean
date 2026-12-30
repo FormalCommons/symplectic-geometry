@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.ChartChange
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
+import SymplecticGeometry.Geometry.Manifold.Morse.Bott.Chart.Basic
 
 /-!
 # Changing the Morse chart: the transition map at the centre
@@ -63,7 +64,7 @@ omit [FiniteDimensional ℝ E] in
 theorem zero_mem_transition_source :
     (0 : E) ∈ (φ.toChart.symm.trans φ'.toChart).source := by
   rw [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source]
-  exact ⟨by simpa using φ.toChart.map_source φ.mem_source, by simp⟩
+  exact ⟨by simpa using φ.zero_mem_toChart_target, by simp⟩
 
 omit [FiniteDimensional ℝ E] in
 /-- Near `0`, the transition map `φ' ∘ φ⁻¹` carries the quadratic normal form of `φ'` to that
