@@ -145,11 +145,9 @@ plumbed curve, every point of the glued curve of the plumbed tree is the image u
 theorem plumbedProj_image_plumbedDomain :
     ζ.plumbedProj p hp '' ζ.plumbedDomain p.1 p.2.1 = Set.univ := by
   refine Set.eq_univ_of_forall fun x ↦ ?_
-  have hN := neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-    (ζ.mem_plumbingParameters_iff.1 hp).2
+  have hN := neckDiscs_of_mem_plumbingParameters hp
   obtain ⟨⟨q, hq⟩, rfl⟩ := hN.surjective_domRestrict_smoothingIncl (h := ⟨_, hN⟩)
-    (hy := eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
-      (ζ.mem_plumbingParameters_iff.1 hp).2) x
+    (hy := eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp) x
   refine ⟨(c.fibreTreeIso b₀).toIso.symm q, ?_, ?_⟩
   · rw [← ζ.apply_mem_offNecks_iff (c.fibreTreeIso b₀) p.1 p.2.1, Iso.apply_symm_apply]
     exact hq
