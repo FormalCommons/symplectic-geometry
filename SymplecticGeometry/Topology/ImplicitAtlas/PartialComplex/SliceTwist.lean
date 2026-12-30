@@ -184,4 +184,58 @@ theorem deformationSliceLocalHomologyIso_hom_app [T2Space X] {I J B : Finset A} 
     localHomologyRestriction_eq_eqToHom _ (𝒜.singleton_zero_prod_deformationSliceZeroSupportHom hIJ hJB K)]
   rfl
 
+
+theorem deformationSliceLocalHomologyIso_hom_app_tmul [T2Space X] {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) (a : ℕ) (K : Compacts (TopCat.of X))
+    (v : localHomology (A := ModuleCat.{w} k) (𝟙_ (ModuleCat.{w} k)) (𝒜.deformationSliceSupportHom hIJ hJB K)
+      (finrank ℝ ((α : ↥(B \ I)) → E α) + a))
+    (φ : Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α)))
+    (x : k ⊗[ℤ] orientationModule ((α : ↥(B \ I)) → E α))
+    (y : k ⊗[ℤ] orientationModule ((α : I) → E α)) :
+    TensorProduct.lift ((LinearMap.lsmul k _).compl₁₂ (Module.Dual.eval k _ y)
+        (((ihom.ev (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(B \ I)) → E α)))).app _).hom ∘ₗ TensorProduct.mk k _ _ x)).flip
+      (((orientationLineCrossKPresheafHomOf k ((α : ↥(B \ I)) → E α) (𝒜.regLocusSlice hIJ) a
+          (𝒜.deformationSliceZeroSupportHom hIJ hJB)).app (op K) ▷ _).hom
+        ((𝒜.deformationSliceLocalHomologyIso k hIJ hJB rfl).hom.app (op K)
+          ((localHomologyTensorIso
+            (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α)))) _ _).hom
+              (v ⊗ₜ φ)))) =
+      φ ((Representation.orientationSplittingKoszulIso ρ k (hIJ.trans hJB)).hom (x ⊗ₜ y)) •
+        localHomologyRestriction (𝟙_ (ModuleCat.{w} k))
+          (𝒜.singleton_zero_prod_deformationSliceZeroSupportHom hIJ hJB K).subset _ v := by
+  let LB := ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α)))
+  have hmor := orientationLineCrossTensorIso_hom_app_comp k ((α : ↥(B \ I)) → E α)
+    (𝒜.regLocusSlice hIJ) a (𝒜.deformationSliceZeroSupportHom hIJ hJB)
+    (Representation.orientationSplittingKoszulTensorDualNatIso ρ k (hIJ.trans hJB))
+    (𝒜.isClosed_deformationSliceZeroSupportHom hIJ hJB) (op K)
+  have hnat := localHomologyTensorIso_hom_naturality_restriction
+    (ModuleCat.of k (Module.Dual k (k ⊗[ℤ] orientationModule ((α : B) → E α))))
+    (𝒜.singleton_zero_prod_deformationSliceZeroSupportHom hIJ hJB K).subset
+    (finrank ℝ ((α : ↥(B \ I)) → E α) + a)
+  have h3 : (localHomologyTensorIso LB _ _).hom (localHomologyRestriction (𝟙_ (ModuleCat.{w} k))
+      (𝒜.singleton_zero_prod_deformationSliceZeroSupportHom hIJ hJB K).subset _ v ⊗ₜ φ) =
+      localHomologyRestriction LB
+        (𝒜.singleton_zero_prod_deformationSliceZeroSupportHom hIJ hJB K).subset _
+        ((localHomologyTensorIso LB _ _).hom (v ⊗ₜ φ)) :=
+    ConcreteCategory.congr_hom hnat (v ⊗ₜ φ)
+  have h5 : (localHomologyTensorNatIso LB _ (finrank ℝ ((α : ↥(B \ I)) → E α) + a)).inv.app
+      (op ({0} ×ˢ 𝒜.deformationSliceZeroSupportHom hIJ hJB K))
+      (localHomologyRestriction LB
+        (𝒜.singleton_zero_prod_deformationSliceZeroSupportHom hIJ hJB K).subset _
+        ((localHomologyTensorIso LB _ _).hom (v ⊗ₜ φ))) =
+      localHomologyRestriction (𝟙_ (ModuleCat.{w} k))
+        (𝒜.singleton_zero_prod_deformationSliceZeroSupportHom hIJ hJB K).subset _ v ⊗ₜ φ := by
+    rw [← h3, localHomologyTensorNatIso_inv_app]
+    exact Iso.hom_inv_id_apply _ _
+  refine Eq.trans (congrArg (TensorProduct.lift _) ?_)
+    (Representation.orientationSplittingKoszulTensorDualNatIso_hom_app_tmul ρ k (hIJ.trans hJB) _
+      _ φ x y)
+  rw [deformationSliceLocalHomologyIso_hom_app]
+  -- The objects of `hmor` and of `h5` are written as values of functors, and agree with those of
+  -- the goal only by unfolding them.
+  exact ((ConcreteCategory.congr_hom hmor _).trans (ConcreteCategory.comp_apply _ _ _)).trans
+    (congrArg (ConcreteCategory.hom
+      ((Representation.orientationSplittingKoszulTensorDualNatIso ρ k (hIJ.trans hJB)).hom.app _))
+      h5)
+
 end TauCeti.ImplicitAtlasWithBoundary
