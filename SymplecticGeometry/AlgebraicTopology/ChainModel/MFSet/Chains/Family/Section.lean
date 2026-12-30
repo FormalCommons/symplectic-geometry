@@ -150,6 +150,17 @@ def BoundaryCompatible {k : Y.ι} (b : ∀ t : (Y.cell k).Idx, t < ⊤ → F.obj
     cast (congrArg F.obj (Y.faceIdx_faceIdx k s u))
       (F.res _ ((Y.faceIso k s).idxIso u) (b s hs)) = b u.val (lt_of_le_of_lt u.property hs)
 
+/-- Elements are compatible on the boundary exactly when, for each stratum `s < ⊤` and each
+stratum `u` of the face at `s`, restricting the element over the face at `s` to the face at the
+image of `u` gives the element over the face at `u`, up to the cast along
+`SymplecticGeometry.MFSet.faceIdx_faceIdx`. -/
+theorem boundaryCompatible_iff {k : Y.ι}
+    {b : ∀ t : (Y.cell k).Idx, t < ⊤ → F.obj (Y.faceIdx k t)} :
+    BoundaryCompatible b ↔ ∀ (s : (Y.cell k).Idx) (hs : s < ⊤) (u : ((Y.cell k).face s).Idx),
+      cast (congrArg F.obj (Y.faceIdx_faceIdx k s u))
+        (F.res _ ((Y.faceIso k s).idxIso u) (b s hs)) = b u.val (lt_of_le_of_lt u.property hs) :=
+  Iff.rfl
+
 /-- Elements compatible on the boundary: restricting the element over the face at `s` to the face
 at the image of a stratum `u` of that face gives the element over the face at `u`, up to the cast
 along `SymplecticGeometry.MFSet.faceIdx_faceIdx`. -/
@@ -158,13 +169,13 @@ theorem BoundaryCompatible.cast_res {k : Y.ι}
     (s : (Y.cell k).Idx) (hs : s < ⊤) (u : ((Y.cell k).face s).Idx) :
     cast (congrArg F.obj (Y.faceIdx_faceIdx k s u))
       (F.res _ ((Y.faceIso k s).idxIso u) (b s hs)) = b u.val (lt_of_le_of_lt u.property hs) :=
-  hb s hs u
+  boundaryCompatible_iff.mp hb s hs u
 
 /-- The restrictions of an element over `k` to the faces at the strata below the greatest one
 are compatible on the boundary. -/
 theorem boundaryCompatible_res {k : Y.ι} (x : F.obj k) :
     BoundaryCompatible (F := F) fun t (_ : t < ⊤) => F.res k t x :=
-  fun s _ u => F.cast_res_res k s u x
+  boundaryCompatible_iff.mpr fun s _ u => F.cast_res_res k s u x
 
 /-- One step of the induction: a partial section below `n` extends to one below `n + 1`. -/
 private theorem PartialSection.exists_extend
@@ -178,7 +189,8 @@ private theorem PartialSection.exists_extend
     exact ((Y.cell k).dim_strictMono ht).trans_le (Nat.lt_succ_iff.mp hk)
   have hc : ∀ k (hk : (Y.cell k).dim ⊤ < n + 1),
       BoundaryCompatible (F := F) fun t ht => p.val (Y.faceIdx k t) (hb k hk t ht) := by
-    intro k hk s hs u
+    intro k hk
+    refine boundaryCompatible_iff.mpr fun s hs u => ?_
     rw [p.res_val, cast_eq_iff_heq]
     exact val_heq p.val (Y.faceIdx_faceIdx k s u) _ _
   choose x hx using fun k (hk : (Y.cell k).dim ⊤ < n + 1) => h k _ (hc k hk)
@@ -199,7 +211,7 @@ private theorem PartialSection.exists_extend
 the cell.** If, for every index `k` of `Y`, all elements over the faces of the cell of `k` at the
 strata below the greatest one that are compatible on the boundary
 (`SymplecticGeometry.MFSet.Family.BoundaryCompatible`) are the restrictions of an element over
-`k`, then `F` has a section. The section is chosen by induction on the dimension of the cells. -/
+`k`, then `F` has a section. -/
 theorem nonempty_section_of_forall_exists
     (h : ∀ (k : Y.ι) (b : ∀ t : (Y.cell k).Idx, t < ⊤ → F.obj (Y.faceIdx k t)),
       BoundaryCompatible b → ∃ x : F.obj k, ∀ t (ht : t < ⊤), F.res k t x = b t ht) :
