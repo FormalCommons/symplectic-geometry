@@ -32,9 +32,12 @@ entrance and the passage of
 
 The orbits of `y₀` and of `z₀` reach every neighbourhood of `r`, forward and backward in time, and
 so do the orbits of `yₙ` near times `s₁` and `Tₙ - s` for large `n`, by continuity of the time
-maps. Between two points of a small box, a piece of an orbit stays in a given box
-(`NegGradientBoxChart.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq`). This is how
-orbits near a broken trajectory are followed past the critical point in the λ-lemma
+maps. Between two points of a small box, a piece of an orbit stays in the box
+(`NegGradientBoxChart.exists_pos_forall_negGradientFlow_mem_box`), and so do the forward orbit of
+`φ_{s₁} y₀` and the backward orbit of `φ_{-s} z₀`
+(`NegGradientBoxChart.exists_pos_forall_nonneg_negGradientFlow_mem_box_of_mem_stableSet`,
+`NegGradientBoxChart.exists_pos_forall_nonpos_negGradientFlow_mem_box_of_mem_unstableSet`). This is
+how orbits near a broken trajectory are followed past the critical point in the λ-lemma
 ([PalisdeMelo1982], Chapter 2, §7).
 
 ## References
@@ -113,61 +116,36 @@ theorem eventually_exists_passage_of_tendsto
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   set φ := negGradientFlow g hf
   have hφc (t : ℝ) : Continuous (φ t) := φ.continuous continuous_const continuous_id
-  obtain ⟨r₀, hr₀, hconf⟩ := B.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq hr
-  have hK : 0 < ρ / (‖B.addL‖ + 1) := by positivity
-  filter_upwards [Ioo_mem_nhdsGT hK] with δ ⟨hδ, hδρ⟩
-  set ε := min r₀ (δ / 2)
-  have hε : 0 < ε := lt_min hr₀ (half_pos hδ)
+  obtain ⟨r₀, hr₀, hpass⟩ := B.exists_pos_forall_negGradientFlow_mem_box hr
+  obtain ⟨r₁, hr₁, hfwd⟩ :=
+    B.exists_pos_forall_nonneg_negGradientFlow_mem_box_of_mem_stableSet hr
+  obtain ⟨r₂, hr₂, hbwd⟩ :=
+    B.exists_pos_forall_nonpos_negGradientFlow_mem_box_of_mem_unstableSet hr
+  filter_upwards [B.eventually_mapsTo_addL (ball_mem_nhds 0 hρ), self_mem_nhdsWithin]
+    with δ hδρ (hδ : 0 < δ)
+  set ε := min (min r₀ (min r₁ r₂)) (δ / 2)
+  have hε : 0 < ε := lt_min (lt_min hr₀ (lt_min hr₁ hr₂)) (half_pos hδ)
+  have hεr₀ : ε ≤ r₀ := (min_le_left _ _).trans (min_le_left _ _)
+  have hεr₁ : ε ≤ r₁ := (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hεr₂ : ε ≤ r₂ := (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
   -- A pair of the closed box of radius `ε` lies in the open box of radius `δ` and is read in
   -- the open ball of radius `ρ`.
   have hεδ (v : B.stable × B.unstable)
       (hv : v ∈ closedBall (0 : B.stable) ε ×ˢ closedBall (0 : B.unstable) ε) :
       v ∈ ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧ ‖B.addL v‖ < ρ := by
-    rw [mem_prod, mem_closedBall_zero_iff, mem_closedBall_zero_iff] at hv
     have hεδ' : ε < δ := (min_le_right _ _).trans_lt (half_lt_self hδ)
-    refine ⟨⟨mem_ball_zero_iff.2 (hv.1.trans_lt hεδ'), mem_ball_zero_iff.2 (hv.2.trans_lt hεδ')⟩,
-      ?_⟩
-    have hvε : ‖v‖ ≤ ε := norm_prod_le_iff.2 hv
-    have hδρ' : (‖B.addL‖ + 1) * δ < ρ := by
-      rwa [lt_div_iff₀ (by positivity), mul_comm] at hδρ
-    calc ‖B.addL v‖ ≤ ‖B.addL‖ * ‖v‖ := B.addL.le_opNorm v
-      _ ≤ (‖B.addL‖ + 1) * δ := by gcongr <;> linarith
-      _ < ρ := hδρ'
+    refine ⟨prod_mono (closedBall_subset_ball hεδ') (closedBall_subset_ball hεδ') hv, ?_⟩
+    exact mem_ball_zero_iff.1 (hδρ (prod_mono (closedBall_subset_closedBall hεδ'.le)
+      (closedBall_subset_closedBall hεδ'.le) hv))
   -- The points of the source of `B.q` read in the open box of radius `ε`.
   set O : Set M := B.q.source ∩ (fun x ↦ B.addLEquiv.symm (B.q x)) ⁻¹'
     (ball (0 : B.stable) ε ×ˢ ball (0 : B.unstable) ε)
   have hOo : IsOpen O := (B.addLEquiv.symm.continuous.comp_continuousOn B.q.continuousOn
     ).isOpen_inter_preimage B.q.open_source (isOpen_ball.prod isOpen_ball)
   have hrO : r ∈ O := ⟨B.mem_source, by simp [B.apply_self, hε]⟩
-  -- A piece of an orbit between two points of `O` stays in the closed box of radius `ε`.
-  have hpass (x : M) (hx : x ∈ O) (t : ℝ) (htx : φ t x ∈ O) (u : ℝ) (hu : u ∈ Icc 0 t) :
-      φ u x ∈ B.q.source ∧ B.addLEquiv.symm (B.q (φ u x)) ∈
-        closedBall (0 : B.stable) ε ×ˢ closedBall (0 : B.unstable) ε := by
-    have hsub := prod_mono (ball_subset_closedBall (x := (0 : B.stable)) (ε := ε))
-      (ball_subset_closedBall (x := (0 : B.unstable)) (ε := ε))
-    have hxr := B.read_addLEquiv_symm_q hx.1
-    obtain ⟨v, hv, hvq, hvx⟩ := hconf ε (min_le_left _ _) _ (hsub hx.2) _ (hsub htx.2) t
-      (by rw [hxr, B.read_addLEquiv_symm_q htx.1]) u hu
-    rw [hxr] at hvx
-    rw [hvx, B.addLEquiv_symm_q_read hvq]
-    exact ⟨B.read_mem_source hvq, hv⟩
-  -- Forward orbits in the stable set and backward orbits in the unstable set, from `O`.
-  have hfwd (x : M) (hx : x ∈ O) (hxs : x ∈ φ.stableSet r) (u : ℝ) (hu : 0 ≤ u) :
-      φ u x ∈ B.q.source ∧ B.addLEquiv.symm (B.q (φ u x)) ∈
-        closedBall (0 : B.stable) ε ×ˢ closedBall (0 : B.unstable) ε := by
-    obtain ⟨t, htO, hut⟩ :=
-      (((Flow.mem_stableSet.1 hxs).eventually_mem (hOo.mem_nhds hrO)).and
-        (eventually_ge_atTop u)).exists
-    exact hpass x hx t htO u ⟨hu, hut⟩
-  have hbwd (x : M) (hx : x ∈ O) (hxu : x ∈ φ.unstableSet r) (u : ℝ) (hu : u ≤ 0) :
-      φ u x ∈ B.q.source ∧ B.addLEquiv.symm (B.q (φ u x)) ∈
-        closedBall (0 : B.stable) ε ×ˢ closedBall (0 : B.unstable) ε := by
-    obtain ⟨t, htO, htu⟩ :=
-      (((Flow.mem_unstableSet.1 hxu).eventually_mem (hOo.mem_nhds hrO)).and
-        (eventually_le_atBot u)).exists
-    have h := hpass (φ t x) htO (-t) (by rwa [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply])
-      (u - t) ⟨by linarith, by linarith⟩
-    rwa [← Flow.map_add, sub_add_cancel] at h
+  have hOc {x : M} (hx : x ∈ O) :
+      B.addLEquiv.symm (B.q x) ∈ closedBall (0 : B.stable) ε ×ˢ closedBall (0 : B.unstable) ε :=
+    prod_mono ball_subset_closedBall ball_subset_closedBall hx.2
   -- The times `s₁` and `s`.
   obtain ⟨s₁, hs₁O⟩ := ((Flow.mem_stableSet.1 hy₀).eventually_mem (hOo.mem_nhds hrO)).exists
   obtain ⟨s, hsO⟩ := (((Flow.mem_unstableSet.1 hz₀).comp tendsto_neg_atTop_atBot)
@@ -193,21 +171,17 @@ theorem eventually_exists_passage_of_tendsto
   refine ⟨s₁, s, fun n ↦ B.addLEquiv.symm (B.q (φ s₁ (y n))),
     B.addLEquiv.symm (B.q (φ s₁ y₀)), fun n ↦ T n - s₁ - s, fun _ ↦ rfl, rfl, fun _ ↦ rfl,
     fun u hu ↦ ?_, fun u hu ↦ ?_, fun u hu ↦ ?_, ?_, hreadn, hread₀, ?_, ht, ?_, ?_⟩
-  · obtain ⟨hsrc, hv⟩ := hfwd _ hs₁O hy₁ u hu
+  · obtain ⟨hsrc, hv⟩ := hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁ u hu
     exact ⟨hsrc, by simpa using (hεδ _ hv).2⟩
   · rw [hread₀]
-    obtain ⟨hsrc, hv⟩ := hfwd _ hs₁O hy₁ u hu
+    obtain ⟨hsrc, hv⟩ := hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁ u hu
     obtain ⟨hδv, hρv⟩ := hεδ _ hv
-    refine ⟨hsrc, hδv, ?_⟩
+    refine ⟨hsrc, hδv, (B.q_mem_range_P_iff_readUnstable_eq_zero _).1 ?_⟩
     -- The point lies in the stable set and is read in the ball of radius `ρ`, so on `range B.P`.
-    have hP : B.q (φ u (φ s₁ y₀)) ∈ range B.P := by
-      refine hS _ (mem_closedBall_zero_iff.2 (by simpa using hρv.le)) ?_
-      rw [B.q.left_inv hsrc]
-      exact (Flow.apply_mem_stableSet_iff φ u).2 hy₁
-    have h := B.addLEquiv_symm_q (φ u (φ s₁ y₀))
-    rw [← B.addL_readStable_zero hP, addLEquiv_symm_addL] at h
-    exact (congrArg Prod.snd h).symm
-  · obtain ⟨hsrc, hv⟩ := hbwd _ hsO hx₀ u hu
+    refine hS _ (mem_closedBall_zero_iff.2 (by simpa using hρv.le)) ?_
+    rw [B.q.left_inv hsrc]
+    exact (Flow.apply_mem_stableSet_iff φ u).2 hy₁
+  · obtain ⟨hsrc, hv⟩ := hbwd ε hε hεr₂ _ hsO.1 (hOc hsO) hx₀ u hu
     exact ⟨hsrc, by simpa using (hεδ _ hv).2⟩
   · exact (B.addLEquiv.symm.continuous.tendsto _).comp
       (((B.q.continuousAt hs₁O.1).tendsto).comp (((hφc s₁).tendsto y₀).comp hy))
@@ -215,7 +189,8 @@ theorem eventually_exists_passage_of_tendsto
     exact B.q.map_source hs₁O.1
   · filter_upwards [hyO, hxO, hreadn] with n hn hxn hrn u hu
     rw [hrn]
-    obtain ⟨hsrc, hv⟩ := hpass _ hn _ (by rwa [hTs]) u hu
+    obtain ⟨hsrc, hv⟩ := hpass ε hεr₀ _ hn.1 (hOc hn) _ (by rw [hTs]; exact hxn.1)
+      (by rw [hTs]; exact hOc hxn) u hu
     exact ⟨hsrc, (hεδ _ hv).1⟩
   · refine hxT.congr' ?_
     filter_upwards [hreadn] with n hrn

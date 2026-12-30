@@ -126,6 +126,8 @@ The construction has two steps.
   (`NegGradientBoxChart.contMDiffOn_unstableEquivKer_readUnstable`), read in the kernel of `P`,
   and in the unstable space itself (`NegGradientBoxChart.contMDiffOn_readUnstable`), where it is
   a submersion (`NegGradientBoxChart.isRegularPoint_readUnstable`);
+  it vanishes exactly at the points whose chart value lies in the range of `P`
+  (`NegGradientBoxChart.q_mem_range_P_iff_readUnstable_eq_zero`);
   with the stable coordinate it reads every point of the source back
   (`NegGradientBoxChart.read_readStable_readUnstable`); near a point that the chart reads, both
   coordinates are near those of the point
@@ -1151,6 +1153,12 @@ coordinates of `x`. -/
 theorem addLEquiv_symm_q (x : M) :
     B.addLEquiv.symm (B.q x) = (B.readStable x, B.readUnstable x) := by
   rw [addLEquiv_symm_apply, readStable_def, readUnstable_def]
+
+/-- The chart value of a point `x` lies in the range of the projection `P` of a box chart exactly
+when the unstable coordinate of `x` vanishes. -/
+theorem q_mem_range_P_iff_readUnstable_eq_zero (x : M) :
+    B.q x ∈ range B.P ↔ B.readUnstable x = 0 := by
+  rw [← B.addL_addLEquiv_symm (B.q x), addL_mem_range_iff, addLEquiv_symm_q]
 
 /-- A point `x` of the source of a box chart is the point that the chart reads as the pair of its
 stable and unstable coordinates. -/
