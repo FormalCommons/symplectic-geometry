@@ -45,12 +45,11 @@ recursion `NegGradientBoxChart.exists_forall_ge_mapsConeGraphs_of_readUnstable_e
 the image of the graph of `τ₀` to slope at most `L / 2` by a time `N`, and
 `NegGradientBoxChart.exists_forall_mapsConeGraphs_of_readUnstable_eq_zero` keeps it a graph
 before. The derivative of the time maps is continuous in the time and the point
-(`NegGradientBoxChart.continuousAt_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_comp_addL`), so
+(`NegGradientBoxChart.continuousAt_readFDeriv`), so
 `IsCompact.eventually_forall_exists_map_range_prod_eq` gives graphs at `wₙ` for `s ∈ [0, N]`,
 and `ContinuousLinearMap.exists_eventually_map_range_prod_eq_and_tendsto` gives slope less than
 `L` at the time `N`. From there the assumed cone invariance at `L` keeps the slope at most `L`
-for the rest of the passage, by the chain rule
-`NegGradientBoxChart.addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add_comp_addL`.
+for the rest of the passage, by the chain rule `NegGradientBoxChart.readFDeriv_add`.
 
 For the limit, the box estimates of the time-one map make the stable coordinate shrink by a factor
 `k < 1` at each unit step, so after a fixed number of steps the passage stays in a thin slab around
@@ -112,8 +111,7 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
       (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
         B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
           ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
-      ContinuousLinearMap.MapsConeGraphs (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) L L) →
+      ContinuousLinearMap.MapsConeGraphs (B.readFDeriv t x) L L) →
     ∀ᶠ δ in 𝓝[>] 0,
       ∀ (w : ℕ → B.stable × B.unstable) (w₀ : B.stable × B.unstable) (t : ℕ → ℝ)
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
@@ -126,10 +124,8 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
         B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
           ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
       ∃ N : ℝ, ∀ᶠ n in atTop, ∀ s ∈ Icc 0 (t n), ∃ τ' : B.unstable →L[ℝ] B.stable,
-        Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-            (fderiv ℝ (B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL (w n)))).comp B.addL :
-              B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
-                B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+        Submodule.map (B.readFDeriv s (w n) :
+              B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
             (LinearMap.range
               ((τ n).prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
           LinearMap.range (τ'.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable) ∧
@@ -145,17 +141,13 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
   refine ⟨N₀, ?_⟩
   -- The derivative of the time maps, read in the box chart, is continuous along the orbit of `w₀`.
   have hcont (s : ℝ) (hs : 0 ≤ s) : ContinuousAt (fun p : ℝ × (B.stable × B.unstable) ↦
-      ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf p.1 ∘ B.q.symm) (B.addL p.2))).comp B.addL)
-      (s, w₀) :=
-    B.continuousAt_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_comp_addL hw₀q (hw₀ s hs).1
+      B.readFDeriv p.1 p.2) (s, w₀) :=
+    B.continuousAt_readFDeriv hw₀q (hw₀ s hs).1
   -- Up to the time `N₀`: along the orbit of `w₀` the graph of `τ₀` is carried onto graphs, and so,
   -- uniformly in `s ∈ [0, N₀]`, are the graphs of `τₙ` along the orbit of `wₙ` for large `n`.
   have hgraph₀ : ∀ s ∈ Icc (0 : ℝ) N₀, ∃ τ' : B.unstable →L[ℝ] B.stable,
-      Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-          (fderiv ℝ (B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL w₀))).comp B.addL :
-            B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
-              B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+      Submodule.map (B.readFDeriv s w₀ :
+            B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
           (LinearMap.range (τ₀.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
         LinearMap.range (τ'.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable) :=
     fun s hs ↦ by
@@ -189,7 +181,7 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
     exact B.q.map_source hNsrc
   have hready : B.read y = negGradientFlow g hf N₀ (B.read (w n)) :=
     B.read_addLEquiv_symm_q hNsrc
-  have hsplit := B.addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add_comp_addL (v := s - N₀) hwq
+  have hsplit := B.readFDeriv_add (v := s - N₀) hwq
     hNsrc (by rw [sub_add_cancel]; exact (hwn s hs).1)
   rw [sub_add_cancel] at hsplit
   obtain ⟨τ'', hτ''L, hτ''⟩ := (hδ (s - N₀) (sub_nonneg.2 hsN) y hyq fun u hu ↦ by
@@ -228,10 +220,8 @@ theorem eventually_exists_map_range_prod_eq_and_nnnorm_le_of_tendsto
         B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
           ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
       ∀ η : ℝ≥0, 0 < η → ∀ᶠ n in atTop, ∃ τ' : B.unstable →L[ℝ] B.stable,
-        Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-            (fderiv ℝ (B.q ∘ negGradientFlow g hf (t n) ∘ B.q.symm) (B.addL (w n)))).comp B.addL :
-              B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
-                B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+        Submodule.map (B.readFDeriv (t n) (w n) :
+              B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
             (LinearMap.range
               ((τ n).prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
           LinearMap.range (τ'.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable) ∧
@@ -333,10 +323,8 @@ theorem exists_tendsto_zero_and_eventually_map_range_prod_eq_of_tendsto
         B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
           ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
       ∃ τ' : ℕ → B.unstable →L[ℝ] B.stable, Tendsto τ' atTop (𝓝 0) ∧ ∀ᶠ n in atTop,
-        Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-            (fderiv ℝ (B.q ∘ negGradientFlow g hf (t n) ∘ B.q.symm) (B.addL (w n)))).comp B.addL :
-              B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
-                B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+        Submodule.map (B.readFDeriv (t n) (w n) :
+              B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
             (LinearMap.range
               ((τ n).prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
           LinearMap.range ((τ' n).prod (.id ℝ B.unstable) :
@@ -348,10 +336,8 @@ theorem exists_tendsto_zero_and_eventually_map_range_prod_eq_of_tendsto
   -- The image graph at the time `tₙ`, where there is one, and `0` otherwise.
   classical
   set P : ℕ → (B.unstable →L[ℝ] B.stable) → Prop := fun n σ ↦
-    Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf (t n) ∘ B.q.symm) (B.addL (w n)))).comp B.addL :
-          B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
-            B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+    Submodule.map (B.readFDeriv (t n) (w n) :
+          B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
         (LinearMap.range
           ((τ n).prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
       LinearMap.range (σ.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)
