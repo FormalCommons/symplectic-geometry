@@ -536,8 +536,10 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans
     Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, Category.assoc]
   rw [← reassoc_of% key, ← Functor.map_comp_assoc]
   simp only [eqToHom_map, eqToHom_trans]
-  rw [orientationSheafPushforwardIsoOfHomeomorph_hom_trans k I₃ I₃ I₃ f g]
-  rw [TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app, TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app,
+  -- the composition rule for one vector space; the identifications of the pushforward along
+  -- `f.trans g` with the iterated one, on both sides, absorb the change of charts
+  rw [orientationSheafPushforwardIsoOfHomeomorph_hom_trans k I₃ I₃ I₃ f g,
+    TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app, TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app,
     eqToHom_trans_assoc, eqToHom_trans_assoc]
 
 /-- **The transport across models respects composition**, for homeomorphisms `f : M ≃ₜ N`,
