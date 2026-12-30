@@ -321,7 +321,7 @@ def contractBridgeCongr :
         fin_cases k
         · exact ⟨false, by simpa using hk⟩
         · exact ⟨true, by simpa using hk⟩)
-    (Equiv.refl R) (fun _ ↦ by simp [Marking.point_contractBridge])
+    1 (fun _ ↦ by simp [Marking.point_contractBridge])
     (fun _ ↦ by simp [Marking.point_contractBridge])
 
 /-- The arrow between two bridge contractions of the same component is the identity on the
@@ -336,7 +336,7 @@ auxiliary labels. -/
 @[simp]
 theorem perm_contractBridgeCongr :
     (C.contractBridgeCongr hbridge hp hbridge' hp' hm).perm = 1 :=
-  (AuxiliaryIso.perm_ofMatching ..).trans Equiv.Perm.one_def.symm
+  AuxiliaryIso.perm_ofMatching ..
 
 end SameComponent
 
