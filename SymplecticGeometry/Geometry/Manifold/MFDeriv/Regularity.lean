@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorField.Regularity
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
@@ -278,9 +279,8 @@ theorem ContMDiffAt.tendsto_mfderiv_comp_mfderiv_comp_of_tendsto_mfderiv_chart_c
     -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`.
     exact congrArg (fun w ↦ mfderiv 𝓘(𝕜, G) 𝓘(𝕜, F) f (k z) (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, G) k z w))
       ((TauCeti.isInvertible_mfderiv_chart hq hz).inverse_apply_self (L' v))
-  have hlim := ((isBoundedBilinearMap_comp.continuous.tendsto _).comp
-    (((hf.continuousAt_mfderiv_comp_mfderiv_comp_inverse_mfderiv_chart hk hq
-      hz₀).tendsto.comp hy).prodMk_nhds hL)).congr' <|
+  have hlim := (((hf.continuousAt_mfderiv_comp_mfderiv_comp_inverse_mfderiv_chart hk hq
+    hz₀).tendsto.comp hy).clm_comp hL).congr' <|
         (hy.eventually (q.open_source.mem_nhds hz₀)).mono fun a ha ↦ hread ha (L a)
   exact hread hz₀ L₀ ▸ hlim
 
