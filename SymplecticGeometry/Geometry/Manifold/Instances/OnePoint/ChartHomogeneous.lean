@@ -38,12 +38,14 @@ smooth on a whole open set.
 * `OnePoint.ofHomogeneous_chartHomogeneous`: on the source of the chart at `a`, they are
   homogeneous coordinates of `b`.
 * `OnePoint.contMDiffOn_chartHomogeneous`: they are `C^n` on the source of the chart at `a`.
+* `OnePoint.eventually_eq_mk_ofHomogeneous_chartHomogeneous`: on copies of `OnePoint 𝕜`, the
+  points near `⟨v, a⟩` are given by these coordinates.
 -/
 
 public section
 
 open Set
-open scoped Manifold
+open scoped Manifold Topology
 
 namespace OnePoint
 
@@ -135,6 +137,18 @@ theorem contMDiffAt_chartHomogeneous_snd (𝕜 : Type*) {𝕜' : Type*} [Nontriv
   rw [TauCeti.contMDiffAt_sigma_iff]
   exact ((contMDiffOn_chartHomogeneous a).restrictScalars' 𝕜).contMDiffAt
     ((chartAt 𝕜' a).open_source.mem_nhds hz)
+
+/-- **Points of copies of the projective line near `⟨v, a⟩`.** On a disjoint union of copies of
+`OnePoint 𝕜`, every point `z` near `⟨v, a⟩` is the point `ofHomogeneous (chartHomogeneous a z.2)`
+of the copy `v`. -/
+theorem eventually_eq_mk_ofHomogeneous_chartHomogeneous {ι : Type*} (v : ι) (a : OnePoint 𝕜) :
+    ∀ᶠ z in 𝓝 (⟨v, a⟩ : Σ _ : ι, OnePoint 𝕜),
+      z = ⟨v, ofHomogeneous (chartHomogeneous a z.2)⟩ := by
+  filter_upwards [(isOpenMap_sigmaMk _ (chartAt 𝕜 a).open_source).mem_nhds
+    ⟨a, mem_chart_source 𝕜 a, rfl⟩] with z hz
+  obtain ⟨b, hb, rfl⟩ := hz
+  exact congrArg _ (ofHomogeneous_chartHomogeneous hb).symm
+
 end OnePoint
 
 end
