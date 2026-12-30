@@ -8,6 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.BranchCoordinateTree
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Incl
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedCurve
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Class
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
 
 /-!
@@ -34,6 +37,12 @@ of the normalization whose image under `φ` is the point `⟨v, ofHomogeneous w�
   `T.RegluePlumbingRel Z _ _ e w w'` holds at a branch `e` of `T` from the component of `z` to
   that of `z'`.
 
+Through `φ`, two sets of the smoothing of `T` (`Smooth/Plumbing/Smoothing/Incl.lean`) are then
+sets of the chart: the image of `z` lies off the necks of radius `1` (`TreeCurve.offNecks`)
+exactly when `z` lies in the plumbed domain, and it is a flag point that survives the smoothing
+(`TreeCurve.zeroFlagPoints`), for the vectors `ζ.reglueVector φ σ x` of
+`StableMap/PlumbedCurve.lean`, exactly when `z` is one of the nodes that stay.
+
 The arrow `φ` matches the two branches of a node of the curve over `b₀` with the two branches of
 a node of `T` (`TauCeti.NodalGluing.Iso.branchEquiv_swap`), which is what the plumbing relation
 needs.
@@ -52,6 +61,10 @@ identity arrow `𝟙 _` to the curve of `genusZeroTree b₀`.
   nodes that stay in tree coordinates.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.plumbingRel_iff_regluePlumbingRel`: the
   plumbing relation in tree coordinates.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.apply_mem_offNecks_iff`: the points off the
+  necks are the points of the plumbed domain.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.apply_mem_zeroFlagPoints_iff`: the flag points
+  that survive the smoothing are the nodes that stay.
 
 ## References
 
@@ -66,7 +79,8 @@ public section
 noncomputable section
 
 open CategoryTheory TauCeti TauCeti.NodalGluing Matrix
-open OnePoint (ofHomogeneous ofHomogeneous_eq_ofHomogeneous_iff)
+open OnePoint (ofHomogeneous toHomogeneous toHomogeneous_ne_zero ofHomogeneous_toHomogeneous
+  ofHomogeneous_eq_ofHomogeneous_iff)
 
 namespace SymplecticGeometry
 
@@ -185,6 +199,42 @@ theorem mem_remainingNodes_iff_isAtStayingNode (σ : (c.fibre b₀).Flag × Bool
   rw [Function.comp_apply, Iso.fst_branchEquiv, Equiv.symm_apply_apply, Function.comp_apply,
     Equiv.symm_apply_apply, h]
   exact ⟨fun ⟨hτ, hv, hd⟩ ↦ ⟨hv, hτ, hd⟩, fun ⟨hv, hτ, hd⟩ ↦ ⟨hτ, hv, hd⟩⟩
+
+/-- **The points off the necks are the points of the plumbed domain.** The image of `z` under
+`φ` lies off the necks of radius `1` of `T` for the coordinates `Z e * !![1, σ' e; 0, 1]`, where
+`Z = ζ.mobiusMatrix φ`, exactly when `z` lies in the plumbed domain `ζ.plumbedDomain σ τ`. Here
+`σ' = σ ∘ φ.toIso.branchEquiv.symm` and `τ ∘ φ.toIso.edgeEquiv.symm` are the parameters carried
+to `T` by `φ`. -/
+theorem apply_mem_offNecks_iff (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ)
+    (z : Σ i, (c.fibre b₀).X i) :
+    φ.toIso z ∈ T.offNecks
+        (fun e ↦ (ζ.mobiusMatrix φ e : Matrix (Fin 2) (Fin 2) ℂ) *
+          !![1, σ (φ.toIso.branchEquiv.symm e); 0, 1])
+        (τ ∘ φ.toIso.edgeEquiv.symm) (fun _ ↦ 1) ↔
+      z ∈ ζ.plumbedDomain σ τ := by
+  have hz := (OnePoint.sigma_mk_ofHomogeneous_toHomogeneous (φ.toIso z)).symm
+  rw [hz, ζ.mem_plumbedDomain_iff_mem_regluePlumbedDomain φ σ τ (toHomogeneous_ne_zero _) hz]
+  exact StableCurve.TreeCurve.mk_ofHomogeneous_mem_offNecks_iff (toHomogeneous_ne_zero _)
+
+/-- **The flag points that survive the smoothing are the nodes that stay.** The image of `z`
+under `φ` is the point of the vector `ζ.reglueVector φ σ x` at a flag point of `T` whose gluing
+parameter vanishes exactly when `z` is one of the nodes that stay, `ζ.remainingNodes σ τ`. Here
+`τ ∘ φ.toIso.edgeEquiv.symm` are the gluing parameters carried to `T` by `φ`. -/
+theorem apply_mem_zeroFlagPoints_iff (σ : (c.fibre b₀).Flag × Bool → ℂ)
+    (τ : (c.fibre b₀).Flag → ℂ) (x : Fin r → Σ i, (c.fibre b₀).X i)
+    (z : Σ i, (c.fibre b₀).X i) :
+    φ.toIso z ∈ T.zeroFlagPoints (ζ.reglueVector φ σ x) (τ ∘ φ.toIso.edgeEquiv.symm) ↔
+      z ∈ ζ.remainingNodes σ τ := by
+  have hw : toHomogeneous (φ.toIso z).2 ≠ 0 := toHomogeneous_ne_zero _
+  have hz := (OnePoint.sigma_mk_ofHomogeneous_toHomogeneous (φ.toIso z)).symm
+  rw [ζ.mem_remainingNodes_iff_isAtStayingNode φ σ τ hw hz,
+    StableCurve.TreeCurve.isAtStayingNode_def, StableCurve.TreeCurve.mem_zeroFlagPoints_iff]
+  refine exists_congr fun e ↦ ?_
+  rw [← ofHomogeneous_eq_ofHomogeneous_iff (ζ.mobiusMatrix_mulVec_ne_zero φ _ _) hw]
+  conv_lhs => rw [hz]
+  rw [Sigma.mk.inj_iff, heq_iff_eq, Marking.specialPoint_inl, reglueVector_inl,
+    ofHomogeneous_toHomogeneous]
+  exact ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₂.symm, h₁, h₃.symm⟩, fun ⟨h₂, h₁, h₃⟩ ↦ ⟨h₁, h₂.symm, h₃.symm⟩⟩
 
 /-- If `φ` carries `z` to the point `⟨v, ofHomogeneous w⟩` with `w ≠ 0`, then `z` is the point
 with coordinate `σ e + u` at the branch `e` exactly when `v` is the component of the branch
