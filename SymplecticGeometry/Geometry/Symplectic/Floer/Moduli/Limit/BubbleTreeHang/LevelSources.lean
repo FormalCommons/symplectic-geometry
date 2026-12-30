@@ -73,14 +73,14 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
     (C.splicedTree N).LevelSources (C.splicedSphere W)
       T u (wS := Sum.elim (fun _ ↦ 0) fun _ ↦ w₁) (fun | .inl b => S b | .inr a => N a)
       (fun
-        | .inl b => (C.ιS b).trans (C.R.spliceAllNeckTreesInlEmbedding (C.ιT ∘ n) C.hleaf N)
-        | .inr a => C.R.spliceAllNeckTreesInrEmbedding (C.ιT ∘ n) C.hleaf N a) C.φ
+        | .inl b => (C.ιS b).trans (C.splicedInlEmbedding N)
+        | .inr a => C.splicedInrEmbedding N a) C.φ
       (fun c ↦ {x | (∃ b, l b = c ∧ x = y b) ∨ (∃ a, m a = c ∧ x = z a) ∨
         ∃ c', T.parent c' = some c ∧ x = p c'}) where
   D := univ
-  ιT := ⟨fun c ↦ C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT c.val),
+  ιT := ⟨fun c ↦ C.splicedInl N (C.ιT c.val),
     fun c c' h ↦ Subtype.ext (C.ιT.injective (spliceAllNeckTreesInl_injective _ _ _ _ h))⟩
-  sphere_ιT c := C.splicedSphere_spliceAllNeckTreesInl_ιT W c.val
+  sphere_ιT c := C.splicedSphere_splicedInl_ιT W c.val
   κP := {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}} ⊕ t
   wP := Sum.elim (fun k ↦ k.val.2) fun a ↦ C.R.w (C.ιT (n a))
   P := fun | .inl k => C.P k | .inr a => C.Rn ⟨C.ιT (n a), a, rfl⟩
@@ -107,8 +107,8 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
       convert C.isRescalingTree_neckLeaves a using 1
       exact C.isHangEmbedding.inl.w_eq (n a)
   ιP := fun
-    | .inl k => fun x ↦ C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιP k x)
-    | .inr a => fun x ↦ C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N ⟨C.ιT (n a), a, rfl⟩
+    | .inl k => fun x ↦ C.splicedInl N (C.ιP k x)
+    | .inr a => fun x ↦ C.splicedNeck N ⟨C.ιT (n a), a, rfl⟩
         x.val (C.range_neckLeaves a ▸ x.property)
   m := Sum.elim (fun k ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) fun a ↦ u (n a) ∞
   isConstLevelsMap := fun
@@ -116,7 +116,7 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
       have hk (x) : C.ιP k x ∉ range (C.ιT ∘ n) := fun ⟨a, ha⟩ ↦ hdisj k x (n a) ha.symm
       refine ⟨fun x x' h ↦ (C.isConstLevelsEmbedding_P k).injective
           (spliceAllNeckTreesInl_injective _ _ _ _ h), fun x hx ↦ ?_, fun x x' hx ↦ ?_,
-        fun x ↦ C.splicedSphere_spliceAllNeckTreesInl_ιP W k x⟩
+        fun x ↦ C.splicedSphere_splicedInl_ιP W k x⟩
       · rw [dite_eq_left (mem_univ _)]
         dsimp only
         rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hk x),
@@ -129,7 +129,7 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
       refine ⟨fun x x' h ↦ Subtype.ext (eq_of_heq ((spliceAllNeckTreesNeck_inj ..).1 h).2),
         fun x hx ↦ ?_, fun x x' hx ↦
           spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_of_parent_eq_some _ hx,
-        fun x ↦ C.splicedSphere_spliceAllNeckTreesNeck_ιT W a _ _⟩
+        fun x ↦ C.splicedSphere_splicedNeck_ιT W a _ _⟩
       rw [dite_eq_left (mem_univ _)]
       obtain ⟨x, hx'⟩ := x
       obtain rfl := ((C.Rn _).parent_eq_none_iff x).1 hx
@@ -244,20 +244,19 @@ theorem IsSplice.levelSources_D : (K.levelSources hdisj hm).D = univ := rfl
   rfl
 
 @[simp] theorem IsSplice.levelSources_ιP_inl (k) (x) :
-    (K.levelSources hdisj hm).ιP (.inl k) x =
-      C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιP k x) :=
+    (K.levelSources hdisj hm).ιP (.inl k) x = C.splicedInl N (C.ιP k x) :=
   rfl
 
 @[simp] theorem IsSplice.levelSources_ιP_inr (a : t) (x) :
     (K.levelSources hdisj hm).ιP (.inr a) x =
-      C.R.spliceAllNeckTreesNeck (C.ιT ∘ n) C.hleaf N ⟨C.ιT (n a), a, rfl⟩ x.val
+      C.splicedNeck N ⟨C.ιT (n a), a, rfl⟩ x.val
         (C.range_neckLeaves a ▸ x.property) :=
   rfl
 
 /-- The account of the levels of the spliced tree sends a level of `T` to the image of its image
 in `C.R`. -/
 @[simp] theorem IsSplice.levelSources_ιT (c : (K.levelSources hdisj hm).D) :
-    (K.levelSources hdisj hm).ιT c = C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT c) :=
+    (K.levelSources hdisj hm).ιT c = C.splicedInl N (C.ιT c) :=
   rfl
 
 end levelSources

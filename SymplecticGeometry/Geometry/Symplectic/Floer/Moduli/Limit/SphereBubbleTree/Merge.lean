@@ -132,8 +132,7 @@ theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p 
         (fun c ↦ {z | (∃ j ∈ C.s ∪ C.t, z = fun ν ↦ Rd c (C.φ ν) (y j (C.φ ν))) ∨
           ∃ c', T.parent c' = Option.some c ∧ z = fun ν ↦ p c' (C.φ ν)}),
       ∀ c, ∃ hc : c ∈ C'.D, C'.ιT ⟨c, hc⟩ =
-        C.hang.R.spliceAllNeckTreesInl (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)
-          (C.hang.ιT c) := by
+        C.hang.splicedInl (fun a : C.t ↦ S a) (C.hang.ιT c) := by
   classical
   refine ⟨(C.isSplice.levelSources (C.hang.ιP_ne_ιT C.isLevelsAndNecks.isLevelData)
     C.isLevelsAndNecks.parent_eq).mono ?_ ?_, fun c ↦ ⟨mem_univ c, rfl⟩⟩
@@ -301,7 +300,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   have hW0 :
       C.hang.splicedSphere (fun a : C.t ↦ V a) (C.hang.splicedTree (fun a : C.t ↦ S a)).root =
         L.w₀ := by
-    rw [C.root_eq, C.hang.splicedSphere_spliceAllNeckTreesInl_ιT, hTu.sphere_root]
+    rw [C.root_eq, C.hang.splicedSphere_splicedInl_ιT, hTu.sphere_root]
   -- The non-constant spheres, with the children of `s ∪ t`.
   have hsameF := C.isSplice.hasSameSpheres.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
     (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_union V
