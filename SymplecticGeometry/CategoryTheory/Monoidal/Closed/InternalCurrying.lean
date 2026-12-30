@@ -61,12 +61,15 @@ the left unitor.
   category, uncurrying, precomposing with the braiding and currying again is Tau Ceti's exchange
   of internal homs `CategoryTheory.MonoidalClosed.ihomCompIhomIso`.
 * `CategoryTheory.MonoidalClosed.ihom_map_ihomCurry_comp_ihomCompIhomIso_hom_app_comp_ihom_map`:
-  in a braided category, exchanging `y` past `x₁ ⊗ x₂` is exchanging it past `x₁` and then past
-  `x₂`, once `C(x₁ ⊗ x₂, -)` is curried; this is the hexagon identity of the braiding, read on
-  internal homs; `CategoryTheory.MonoidalClosed.ihomCompIhomIso_hom_app_comp_ihom_map_ihomCurry`,
-  the same for exchanging `x₁ ⊗ x₂` past `y`, by the other hexagon identity.
-  `CategoryTheory.MonoidalClosed.uncurry_uncurry_comp_ihomCompIhomIso_hom_app` gives the double
-  uncurrying of the exchange that their proofs use.
+  in a braided category, exchanging `y` past `x₁ ⊗ x₂` is exchanging it past `x₂` and then,
+  inside `C(x₂, -)`, past `x₁`, once `C(x₁ ⊗ x₂, -)` is curried; this is the hexagon identity of
+  the braiding, read on internal homs;
+  `CategoryTheory.MonoidalClosed.ihomCompIhomIso_hom_app_comp_ihom_map_ihomCurry`, the same for
+  exchanging `x₁ ⊗ x₂` past `y`, by the other hexagon identity.
+* `CategoryTheory.MonoidalClosed.uncurry_uncurry_ihomCompIhomIso_hom_app`,
+  `CategoryTheory.MonoidalClosed.uncurry_uncurry_comp_ihomCompIhomIso_hom_app`: uncurrying twice
+  the exchange `ihomCompIhomIso A B`, alone or after a map `f`, braids `B` past `A` and evaluates
+  at `B`, then at `A`; after a map `f`, it first whiskers `f` by `B` and `A`.
 
 The proofs of naturality in `z`, in `x` and along `f ⊗ g` uncurry twice, as Tau Ceti's
 `CategoryTheory.MonoidalClosed.pre_whiskerLeft_app_comp_ihomCurryIso_hom`, the naturality in

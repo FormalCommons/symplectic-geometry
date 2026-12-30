@@ -68,8 +68,8 @@ the two ways of currying agree up to the associator of `A`.
   `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_eq`, it is uncurrying, precomposing
   with the braiding and currying again.
 * `CategoryTheory.Sheaf.map_sheafComposeIhomTensorIso_hom_app_comp_sheafComposeIhomCompIhomIso`:
-  exchanging the twist by `y` past the twist by `x₁ ⊗ x₂` is exchanging it past `x₁` and then
-  past `x₂`, through `sheafComposeIhomTensorIso x₁ x₂`.
+  exchanging the twist by `y` past the twist by `x₁ ⊗ x₂` is exchanging it past `x₂` and then,
+  inside the twist by `x₂`, past `x₁`, through `sheafComposeIhomTensorIso x₁ x₂`.
 * `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_map_sheafComposeIhomTensorIso`:
   likewise, exchanging the twist by `x₁ ⊗ x₂` past the twist by `y`.
 -/
