@@ -64,6 +64,8 @@ of its ancestors (`SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq
   `SymplecticGeometry.Floer.BubbleLevelTree.apply_root_eq_of_apply_eq`: a tree mapped into `T`
   along the parents, with its root sent to a level that has a parent, avoids the root of `T`;
   two such trees whose roots go to distinct children of one level share no level.
+* `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root_of_ne_root`: a map of levels along the
+  parents sends the levels other than the root to levels other than the root.
 * `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_apply_of_w_ne`: two such trees whose roots
   go to children of one level at distinct points share no level.
 * `SymplecticGeometry.Floer.BubbleLevelTree.injective_sigma`,
@@ -201,6 +203,15 @@ theorem apply_ne_root {w₁ : ℝ × ℝ} (S : BubbleLevelTree w₁) {f : S.ι �
   have h' := (T.isAncestor_apply_root S hf i).eq_of_parent_eq_none (h ▸ T.parent_root)
   rw [h', h, parent_root] at hroot
   exact Option.some_ne_none _ hroot.symm
+
+/-- A map `f` from the levels of a tree `S` to those of `T` that sends the parent of each level
+to the parent of its image sends every level other than the root of `S` to a level other than the
+root of `T`. -/
+theorem apply_ne_root_of_ne_root {w₁ : ℝ × ℝ} {S : BubbleLevelTree w₁} {f : S.ι → T.ι}
+    (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i)) {i : S.ι}
+    (hi : i ≠ S.root) : f i ≠ T.root := fun h ↦ by
+  obtain ⟨j, hj⟩ := S.exists_parent_eq_some hi
+  simpa [h] using hf i j hj
 
 /-- **Subtrees hanging from distinct siblings are disjoint.** Let `f` and `f'` be maps from the
 levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the parent of
