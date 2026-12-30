@@ -35,6 +35,8 @@ point of the product, and how a product of pairs of subsets is a pair of nested 
   `TopPair.ofSubsetIso_inv_fst_apply` say the same on points, and
   `TopPair.isoOfSubsetRange_trans_ofSubsetIso_hom_fst_apply` says the same after
   `TopPair.isoOfSubsetRange`.
+* `TopPair.ofSubsetIsoOfEq`: for equal subsets `A = B` of `X`, the isomorphism of pairs
+  `(X, A) ≅ (X, B)` that is the identity on ambient spaces.
 * `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
   `TopPair.isoOfSubsetRange` in maps of pairs, stated with `TopPair.toOfSubset` below, and
   `TopPair.isoOfSubsetRange_hom_ofSubset`, which computes it for a pair of the form `(X, A)`.
@@ -248,6 +250,70 @@ theorem ofSubsetIso_inv_fst_apply (y : Y) : Hom.fst (ofSubsetIso e h).inv y = e.
   ConcreteCategory.congr_hom (ofSubsetIso_inv_fst e h) y
 
 end ofSubsetIso
+
+section ofSubsetIsoOfEq
+
+variable {X : TopCat.{w}} {A B C : Set X}
+
+/-- For equal subsets `A = B` of a space `X`, the isomorphism of pairs `(X, A) ≅ (X, B)` that is the
+identity of `X` on ambient spaces. -/
+def ofSubsetIsoOfEq (h : A = B) : ofSubset A ≅ ofSubset B where
+  hom := ofSubsetMap (𝟙 X) (by subst h; exact fun _ hx ↦ hx)
+  inv := ofSubsetMap (𝟙 X) (by subst h; exact fun _ hx ↦ hx)
+  hom_inv_id := (ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ (by exact fun _ hx ↦ hx)
+    (Category.comp_id _)).trans (ofSubsetMap_id _)
+  inv_hom_id := (ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ (by exact fun _ hx ↦ hx)
+    (Category.comp_id _)).trans (ofSubsetMap_id _)
+
+/-- `TopPair.ofSubsetIsoOfEq` is the map of pairs of the identity of `X`. -/
+lemma ofSubsetIsoOfEq_hom (h : A = B) :
+    (ofSubsetIsoOfEq h).hom = ofSubsetMap (𝟙 X) (by subst h; exact fun _ hx ↦ hx) :=
+  (rfl)
+
+/-- The inverse of `TopPair.ofSubsetIsoOfEq` is the map of pairs of the identity of `X`. -/
+lemma ofSubsetIsoOfEq_inv (h : A = B) :
+    (ofSubsetIsoOfEq h).inv = ofSubsetMap (𝟙 X) (by subst h; exact fun _ hx ↦ hx) :=
+  (rfl)
+
+/-- The map of ambient spaces of `TopPair.ofSubsetIsoOfEq` is the identity of `X`. -/
+@[simp]
+lemma ofSubsetIsoOfEq_hom_fst (h : A = B) : Hom.fst (ofSubsetIsoOfEq h).hom = 𝟙 _ :=
+  ofSubsetMap_fst _ _
+
+/-- The map of ambient spaces of the inverse of `TopPair.ofSubsetIsoOfEq` is the identity of
+`X`. -/
+@[simp]
+lemma ofSubsetIsoOfEq_inv_fst (h : A = B) : Hom.fst (ofSubsetIsoOfEq h).inv = 𝟙 _ :=
+  ofSubsetMap_fst _ _
+
+/-- `TopPair.ofSubsetIsoOfEq` is the identity on points. -/
+lemma ofSubsetIsoOfEq_hom_fst_apply (h : A = B) (x : X) :
+    Hom.fst (ofSubsetIsoOfEq h).hom x = x := by
+  rw [ofSubsetIsoOfEq_hom_fst, TopCat.id_app]
+
+/-- The inverse of `TopPair.ofSubsetIsoOfEq` is the identity on points. -/
+lemma ofSubsetIsoOfEq_inv_fst_apply (h : A = B) (x : X) :
+    Hom.fst (ofSubsetIsoOfEq h).inv x = x := by
+  rw [ofSubsetIsoOfEq_inv_fst, TopCat.id_app]
+
+/-- `TopPair.ofSubsetIsoOfEq` for `A = A` is the identity of `(X, A)`. -/
+@[simp]
+lemma ofSubsetIsoOfEq_refl (h : A = A) : ofSubsetIsoOfEq h = Iso.refl (ofSubset A) :=
+  Iso.ext (ofSubsetMap_id _)
+
+/-- The inverse of `TopPair.ofSubsetIsoOfEq h` is `TopPair.ofSubsetIsoOfEq h.symm`. -/
+@[simp]
+lemma ofSubsetIsoOfEq_symm (h : A = B) : (ofSubsetIsoOfEq h).symm = ofSubsetIsoOfEq h.symm :=
+  (rfl)
+
+/-- The composite of `TopPair.ofSubsetIsoOfEq h` and `TopPair.ofSubsetIsoOfEq h'` is
+`TopPair.ofSubsetIsoOfEq (h.trans h')`. -/
+@[simp]
+lemma ofSubsetIsoOfEq_trans (h : A = B) (h' : B = C) :
+    ofSubsetIsoOfEq h ≪≫ ofSubsetIsoOfEq h' = ofSubsetIsoOfEq (h.trans h') :=
+  Iso.ext (ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _))
+
+end ofSubsetIsoOfEq
 
 /-- A pair `P` is isomorphic to `(Y, B)` through `TopPair.isoOfSubsetRange` and the isomorphism
 that a homeomorphism `e : P.fst ≃ₜ Y` carrying the range of `P.map` onto `B` induces; on points of
@@ -730,7 +796,7 @@ variable {Y : Set X} {y : X}
 noncomputable def ofSubsetComplSingletonIso (hy : y ∈ Y) :
     ofSubset ({⟨y, hy⟩}ᶜ : Set (TopCat.of Y)) ≅
       ofInclusion (Set.inter_subset_left : Y ∩ {y}ᶜ ⊆ Y) :=
-  ofSubsetIso (Homeomorph.refl _) (fun z ↦ by simp [Subtype.ext_iff]) ≪≫
+  ofSubsetIsoOfEq (Set.ext fun z ↦ by simp [Subtype.ext_iff]) ≪≫
     ofSubsetPreimageValIso _
 
 /-- The map of spaces of `ofSubsetComplSingletonIso` is the identity of `Y`. -/
@@ -739,8 +805,7 @@ lemma ofSubsetComplSingletonIso_hom_fst (hy : y ∈ Y) :
     Hom.fst (ofSubsetComplSingletonIso hy).hom = 𝟙 _ := by
   ext x
   rw [ofSubsetComplSingletonIso, Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply,
-    ofSubsetPreimageValIso_hom_fst_apply, ofSubsetIso_hom_fst_apply, Homeomorph.refl_apply, id_eq,
-    TopCat.id_app]
+    ofSubsetPreimageValIso_hom_fst_apply, ofSubsetIsoOfEq_hom_fst_apply, TopCat.id_app]
 
 /-- `ofSubsetComplSingletonIso` is the identity on the points of `Y`. -/
 lemma ofSubsetComplSingletonIso_hom_fst_apply (hy : y ∈ Y) (x : Y) :
@@ -751,7 +816,7 @@ lemma ofSubsetComplSingletonIso_hom_fst_apply (hy : y ∈ Y) (x : Y) :
 lemma ofSubsetComplSingletonIso_hom_snd_apply (hy : y ∈ Y)
     (x : (ofSubset ({⟨y, hy⟩}ᶜ : Set (TopCat.of Y))).snd) :
     (Hom.snd (ofSubsetComplSingletonIso hy).hom x).val = x.val.val := by
-  rw [ofSubsetComplSingletonIso, Iso.trans_hom, ofSubsetIso_hom]
+  rw [ofSubsetComplSingletonIso, Iso.trans_hom, ofSubsetIsoOfEq_hom]
   exact (ofSubsetPreimageValIso_hom_snd_apply _).trans
     ((congrArg Subtype.val (ofSubsetMap_snd_apply _ _ x)).trans (by simp))
 
@@ -761,8 +826,7 @@ lemma ofSubsetComplSingletonIso_inv_fst (hy : y ∈ Y) :
     Hom.fst (ofSubsetComplSingletonIso hy).inv = 𝟙 _ := by
   ext x
   rw [ofSubsetComplSingletonIso, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
-    ofSubsetPreimageValIso_inv_fst_apply, ofSubsetIso_inv_fst_apply, Homeomorph.refl_symm,
-    Homeomorph.refl_apply, id_eq, TopCat.id_app]
+    ofSubsetPreimageValIso_inv_fst_apply, ofSubsetIsoOfEq_inv_fst_apply, TopCat.id_app]
 
 /-- The inverse of `ofSubsetComplSingletonIso` is the identity on the points of `Y`. -/
 lemma ofSubsetComplSingletonIso_inv_fst_apply (hy : y ∈ Y) (x : Y) :
@@ -774,10 +838,9 @@ of `Y ∖ {y}`. -/
 lemma ofSubsetComplSingletonIso_inv_snd_apply (hy : y ∈ Y)
     (x : (ofInclusion (Set.inter_subset_left : Y ∩ {y}ᶜ ⊆ Y)).snd) :
     (Hom.snd (ofSubsetComplSingletonIso hy).inv x).val = ⟨x.val, x.property.1⟩ := by
-  rw [ofSubsetComplSingletonIso, Iso.trans_inv, ofSubsetIso_inv]
+  rw [ofSubsetComplSingletonIso, Iso.trans_inv, ofSubsetIsoOfEq_inv]
   refine (ofSubsetMap_snd_apply _ _ _).trans ?_
-  simp only [Homeomorph.refl_symm, TopCat.hom_ofHom, Homeomorph.toContinuousMap_refl,
-    ContinuousMap.id_apply]
+  rw [TopCat.id_app]
   exact ofSubsetPreimageValIso_inv_snd_apply x
 
 /-- For `y ∈ Y` and a subset `B = Y` of `X`, the pair of the space `Y` and the complement of `y`
@@ -1081,8 +1144,7 @@ def prodComplSingletonIso {X Y : Type w} [TopologicalSpace X] [TopologicalSpace 
         CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹'
           ({y}ᶜ : Set (TopCat.of Y))) ≅
       ofSubset ({(x, y)}ᶜ : Set (TopCat.of (X × Y))) :=
-  prodComplIso {x} {y} ≪≫ ofSubsetIso (Homeomorph.refl _) fun _ ↦ by
-    rw [Set.singleton_prod_singleton, Homeomorph.refl_apply, id]
+  prodComplIso {x} {y} ≪≫ ofSubsetIsoOfEq (by rw [Set.singleton_prod_singleton])
 
 /-- The isomorphism `TopPair.prodComplSingletonIso` is the map of pairs of
 `TopCat.tensorObjIsoProd X Y`. -/
@@ -1091,11 +1153,8 @@ theorem prodComplSingletonIso_hom {X Y : Type w} [TopologicalSpace X] [Topologic
     (prodComplSingletonIso x y).hom =
       ofSubsetMap _ (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) := by
   refine hom_ext_of_fst _ ?_
-  rw [prodComplSingletonIso, Iso.trans_hom, Hom.fst_comp, prodComplIso_hom, ofSubsetIso_hom_fst,
-    ofSubsetMap_fst, ofSubsetMap_fst, Homeomorph.toContinuousMap_refl, TopCat.ofHom_id]
-  -- The identity is that of `TopCat.of ↥(TopCat.of (X × Y))`, which is `TopCat.of (X × Y)` only
-  -- after unfolding, so `Category.comp_id` matches it up to definitional equality.
-  exact Category.comp_id _
+  rw [prodComplSingletonIso, Iso.trans_hom, prodComplIso_hom, ofSubsetIsoOfEq_hom,
+    ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.comp_id _)]
 
 /-- The inverse of the isomorphism `TopPair.prodComplSingletonIso` is the map of pairs of the
 inverse of `TopCat.tensorObjIsoProd X Y`. -/
@@ -1105,12 +1164,8 @@ theorem prodComplSingletonIso_inv {X Y : Type w} [TopologicalSpace X] [Topologic
       ofSubsetMap _
         (TopCat.mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y) := by
   refine hom_ext_of_fst _ ?_
-  rw [prodComplSingletonIso, Iso.trans_inv, Hom.fst_comp, prodComplIso_inv, ofSubsetIso_inv_fst,
-    ofSubsetMap_fst, ofSubsetMap_fst, Homeomorph.refl_symm, Homeomorph.toContinuousMap_refl,
-    TopCat.ofHom_id]
-  -- As in `TopPair.prodComplSingletonIso_hom`, the identity is that of a space equal to
-  -- `TopCat.of (X × Y)` only after unfolding.
-  exact Category.id_comp _
+  rw [prodComplSingletonIso, Iso.trans_inv, prodComplIso_inv, ofSubsetIsoOfEq_inv,
+    ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ (Category.id_comp _)]
 
 section prodOfInclusionIso
 

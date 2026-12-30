@@ -169,8 +169,8 @@ theorem acyclic_stratumChainsAlong_segmentFamily_self (R : C) :
   let A : Set (TopCat.of M) := σ ⁻¹' Iic t
   let e : TopPair.ofSubset ((Subtype.val ⁻¹' c.segment)ᶜ : Set (TopCat.of A)) ≅
       stratumPairAlong σ c.segmentFamily t :=
-    TopPair.ofSubsetIso (Y := TopCat.of A) (B' := Subtype.val ⁻¹' (A ∩ (c.segmentFamily t)ᶜ))
-        (Homeomorph.refl _) (fun x ↦ by simp [A]) ≪≫
+    TopPair.ofSubsetIsoOfEq (B := Subtype.val ⁻¹' (A ∩ (c.segmentFamily t)ᶜ))
+        (Set.ext fun x ↦ by simp [A]) ≪≫
       TopPair.ofSubsetPreimageValIso _
   exact hY.of_iso (((TopPair.singularChainComplexFunctor C).obj R).mapIso e)
 
