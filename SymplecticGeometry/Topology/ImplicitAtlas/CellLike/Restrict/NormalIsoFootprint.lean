@@ -56,9 +56,56 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 
 namespace Orientation
 
+/-- The identifications of iterated pullbacks along the footprint maps of the slices of `t` and of
+`s` agree. A step of `restrictNormalIso_footprintMap`, where `F` is the orientation sheaf of
+`Y_I`. -/
+private theorem pullbackCompIsoOfEq_footprint_coherence {P Q R U V W : TopCat.{u}} {ι : P ⟶ Q}
+    {a : Q ⟶ R} {a' : P ⟶ R} {b : R ⟶ U} {c : Q ⟶ V} {d : V ⟶ U} {c' : P ⟶ W} {d' : W ⟶ U}
+    {j : W ⟶ V} (e : ι ≫ a = a') (hs : c ≫ d = a ≫ b) (ht : c' ≫ d' = a' ≫ b) (hj : j ≫ d = d')
+    (hc : c' ≫ j = ι ≫ c) (F : U.Sheaf (ModuleCat.{u} k)) :
+    ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := a') (g := b) rfl).app F).hom ≫
+        ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) ht).app F).inv =
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e).inv.app
+          ((Sheaf.pullback (ModuleCat.{u} k) b).obj F) ≫
+        (Sheaf.pullback (ModuleCat.{u} k) ι).map
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := a) (g := b) rfl).hom.app F ≫
+            (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) hs).inv.app F) ≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := ι) (g := c) rfl).hom.app
+          ((Sheaf.pullback (ModuleCat.{u} k) d).obj F) ≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) hc).inv.app
+          ((Sheaf.pullback (ModuleCat.{u} k) d).obj F) ≫
+        (Sheaf.pullback (ModuleCat.{u} k) c').map
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) hj).hom.app F) := by
+  rw [Iso.comp_inv_eq]
+  simp only [Functor.map_comp, Category.assoc, Iso.app_hom]
+  rw [Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+    Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+    Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+    Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app]
+
+/-- Cancel a common last map from both sides of an equation of composites, given on the right
+with one more factor. A step of `restrictNormalIso_footprintMap`. -/
+private theorem comp4_comp_eq_comp5_comp {C : Type*} [Category C] {A X₁ X₂ X₃ Y Y₁ Y₂ Y₃ W Z : C}
+    {f₁ : A ⟶ X₁} {f₂ : X₁ ⟶ X₂} {f₃ : X₂ ⟶ X₃} {f₄ : X₃ ⟶ Y} {g₁ : A ⟶ Y₁} {g₂ : Y₁ ⟶ Y₂}
+    {g₃ : Y₂ ⟶ Y₃} {g₄ : Y₃ ⟶ W} {x : W ⟶ Y} (n : Y ⟶ Z)
+    (e : f₁ ≫ f₂ ≫ f₃ ≫ f₄ = g₁ ≫ g₂ ≫ g₃ ≫ g₄ ≫ x) :
+    f₁ ≫ f₂ ≫ f₃ ≫ f₄ ≫ n = g₁ ≫ g₂ ≫ g₃ ≫ g₄ ≫ x ≫ n := by
+  simp only [← Category.assoc] at e ⊢
+  rw [e]
+
+/-- Cancel a common last map from both sides of an equation of composites, given on the right
+with one more factor. A step of `restrictNormalIso_footprintMap`. -/
+private theorem comp3_comp_eq_comp4_comp {C : Type*} [Category C] {A X₁ X₂ Y Y₁ Y₂ W Z : C}
+    {f₁ : A ⟶ X₁} {f₂ : X₁ ⟶ X₂} {f₃ : X₂ ⟶ Y} {g₁ : A ⟶ Y₁} {g₂ : Y₁ ⟶ Y₂} {g₃ : Y₂ ⟶ W}
+    {x : W ⟶ Y} (n : Y ⟶ Z) (e : f₁ ≫ f₂ ≫ f₃ = g₁ ≫ g₂ ≫ g₃ ≫ x) :
+    f₁ ≫ f₂ ≫ f₃ ≫ n = g₁ ≫ g₂ ≫ g₃ ≫ x ≫ n := by
+  simp only [← Category.assoc] at e ⊢
+  rw [e]
+
 variable (o : σ.Orientation k) (s : S) {I J : Finset A} (h : I ⊆ J) (t : Iic s)
 
-set_option maxHeartbeats 1000000 in -- the proof rewrites a long chain of sheaf maps
 /-- **The restricted orientation data are compatible with the footprint maps.** For `I ⊆ J` and
 `t ≤ s`, the isomorphisms `o.restrictNormalIso s _ t` of condition 3 of the restriction of `o` to
 the closed stratum of `s` satisfy the equation of the field `normalIso_footprintMap` of
@@ -135,24 +182,21 @@ theorem restrictNormalIso_footprintMap :
     o.pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormalOrientationIso_hom s
       h t]
   conv_rhs => rw [o.sheafCompose_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv s h t]
-  -- both sides end with `ψ^* N_I`, for the footprint map `ψ : Y_J^t ↓∩ C_IJ → Y_I^t`
   set NI := (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
       (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
     (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
     (o.normalIso I t).hom
-  simp only [Functor.map_comp, Category.assoc]
-  simp only [← Category.assoc]
-  refine eq_whisker ?_ _
+  -- both sides end with `ψ^* N_I`, for the footprint map `ψ : Y_J^t ↓∩ C_IJ → Y_I^t`; the
+  -- cancellations go through `comp4_comp_eq_comp5_comp` and `comp3_comp_eq_comp4_comp`, as a
+  -- reassociation of the whole goal is slow
+  rw [Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k) _) _ NI]
+  refine comp4_comp_eq_comp5_comp _ ?_
   -- then with the move of the twist by `L` past `ψ^*`, once the rest of the right side is moved
   -- inside that twist
-  simp only [Category.assoc]
-  conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
-    Sheaf.pullbackSheafComposeIso_inv_naturality]
-  simp only [← Category.assoc]
-  refine eq_whisker ?_ _
+  conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_naturality]
+  refine comp3_comp_eq_comp4_comp _ ?_
   -- on the left, the moves of the twist by `L` past the pullbacks to the slices and past the base
   -- change of their square become the move past the pushforward to `Y_J^t ↓∩ C_IJ`
-  simp only [Category.assoc, ← Functor.map_comp_assoc]
   -- the square of the base change, stated as the base change lemma expects it: a proof term of
   -- another but defeq type would make the goal ill-typed at `.implicit` transparency
   have hc : ofHom (ContinuousMap.subtypeVal
@@ -316,13 +360,11 @@ theorem restrictNormalIso_footprintMap :
   conv_rhs => rw [Functor.map_comp (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))),
     Category.assoc, ← reassoc_of% nat]
   simp only [Functor.map_comp, Category.assoc]
-  simp only [← Category.assoc]
-  refine eq_whisker ?_ _
-  simp only [Category.assoc, ← Functor.map_comp]
+  simp only [← Functor.map_comp_assoc]
   -- both sides are now a map twisted by `Λ`, the swap at the slice of `t`, and a map twisted by
   -- `L`; the twisted maps are compared one by one
   dsimp only [Functor.comp_obj]
-  refine congrArg₂ (· ≫ ·) (congrArg _ ?_) (whisker_eq _ (congrArg _ ?_))
+  refine congrArg₂ (· ≫ ·) (congrArg _ ?_) (whisker_eq _ (eq_whisker (congrArg _ ?_) _))
   · -- the moves of `L` past the pullbacks of the closed strata `Y_J^t`, `Y_J^s` and of the slices
     have k1 := Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app
       (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s))) hfg
@@ -362,16 +404,7 @@ theorem restrictNormalIso_footprintMap :
       Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
       Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app]
   · -- the identifications of iterated pullbacks of the orientation sheaf of `Y_I`
-    refine whisker_eq _ (whisker_eq _ ?_)
-    rw [Iso.comp_inv_eq]
-    simp only [Functor.map_comp, Category.assoc, Iso.app_hom]
-    rw [Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
-      Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
-      Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app,
-      Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
-      Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
-      Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app]
-
+    exact whisker_eq _ (whisker_eq _ (pullbackCompIsoOfEq_footprint_coherence _ _ _ _ _ _))
 end Orientation
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
