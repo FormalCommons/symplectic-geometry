@@ -48,7 +48,8 @@ above at `I` and `J`:
 They are the cases of the general statements of
 `SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.OrientationPullback`, whose slice
 hypotheses `F` satisfies by the lemmas of `ThickeningMap/Basic.lean`, and whose normal
-coordinates agree, `s_(J∖I) ∘ f_J = s'_(J∖I)`, by the field `kuranishi_thickeningMap`.
+coordinates agree, `s_(J∖I) ∘ f_J = s'_(J∖I)`, by
+`TauCeti.ImplicitAtlas.Core.ThickeningMap.kuranishiSdiff_thickeningMap`.
 
 The summands of a union of atlases (`TauCeti.ImplicitAtlasWithBoundary.thickeningMapInl` and
 `TauCeti.ImplicitAtlasWithBoundary.thickeningMapInr`, whose maps are open embeddings) are the cases
@@ -263,8 +264,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
   exact 𝒜'.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso
     𝒜 k h (𝒜.regLocusDim_eq_regLocusDim 𝒜' I) (𝒜.regLocusDim_eq_regLocusDim 𝒜' J)
     (F.isLocalHomeomorph_regLocusMap hI) (F.isLocalHomeomorph_regLocusMap hJ)
-    (fun y ↦ funext fun _ ↦ by
-      simp only [kuranishiSdiff_apply, coe_regLocusMap_apply, F.kuranishi_thickeningMap])
+    (fun y ↦ by rw [coe_regLocusMap_apply, F.kuranishiSdiff_thickeningMap])
     (F.regLocusSlice_subset_preimage_regLocusSlice h)
     (F.isOpenEmbedding_inclusion_regLocusSlice h).isLocalHomeomorph
     (F.restrictPreimage_comp_inclusion_regLocusSlice h)
