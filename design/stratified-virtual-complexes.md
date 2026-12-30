@@ -406,7 +406,7 @@ Under `Topology/ImplicitAtlas/`:
   `σ.regStratumIic I s`; `σ.isNormalCoordinate_regStratumSlice`; and
   `σ.regStratumSliceNormalOrientationIso h s`, the closed-stratum analogue
   of `regLocusSliceNormalOrientationIso`.
-- `CellLike/Boundary.lean`. `CellLikeStratification.boundaryStratification`:
+- `CellLike/Boundary/Basic.lean`. `CellLikeStratification.boundaryStratification`:
   the cell-like stratification of `𝒜.boundaryAtlas` by the boundary faces
   `∂S`, with empty boundary faces, and `Orientation.boundary`, its
   orientation data with lines `line s ⊗ o_ℝ`, here `line s` since the
@@ -545,7 +545,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    and `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` (its issue 3, after those
    of the manifold orientation sheaves and of local orientability with
    boundary), and by 13 and 14.
-2. **The boundary of a stratified atlas.** `CellLike/Boundary.lean`, without
+2. **The boundary of a stratified atlas.** `CellLike/Boundary/Basic.lean`, without
    `Orientation.boundary`, which joins it after 1. About 250 lines. No
    blockers.
 3. **The stratified complex.** `CellLike/Complex.lean`. About 450 lines.
