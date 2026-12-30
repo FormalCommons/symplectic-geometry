@@ -154,9 +154,9 @@ for `k` in a finite type, be points of the Riemann sphere, eventually pairwise d
 which falls in `T` along a subsequence `φ` (`BubbleLevelTree.IsChildPlace`).
 
 Then there are readings `D.R` of the points at the levels of `T` and centres `D.p`
-(`BubbleLevelTree.ReadingsAndCentres`), and a number
-`N` such that along the subsequence `ν ↦ φ (ν + N)`, which drops the first `N` terms of `φ`, the
-children split into three disjoint parts, as `BubbleLevelTree.IsLevelsAndNecks` says:
+(`BubbleLevelTree.ReadingsAndCentres`), and a number `N` such that along the subsequence
+`ν ↦ φ (ν + N)`, which drops the first `N` terms of `φ`, the children split into three disjoint
+parts, as `BubbleLevelTree.IsLevelsAndNecks` says:
 
 * those outside `s` and `t`, whose points tend to `∞`;
 * those `b` of `s`, on a level `l b` of `T`, whose readings at `l b` tend to a point `q b` at which
@@ -195,10 +195,10 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
   obtain ⟨p, hpA, hpA₀, hpB, hpB₀, -, -, htA₀⟩ := T.exists_centre_sumElim_sigma SA SB hinj hwA
     (fun z ↦ (hfA z).w_eq) (fun z ↦ (hfB z).w_eq)
   obtain ⟨R, hR, hRA, hRB, hRinj⟩ := T.exists_reading_injOn SA SB hinj hroot
-  -- Each child tends to `∞`, or its points are eventually finite and it has level or neck data.
   let D : T.ReadingsAndCentres SA fA SB fB :=
     { R, p, R_root := hR, R_fA := hRA, R_fB := hRB, p_fA := hpA, p_fA_root := hpA₀, p_fB := hpB,
       p_fB_root := hpB₀ }
+  -- Each child tends to `∞`, or its points are eventually finite and it has level or neck data.
   have hk (k : κ) := (h k).tendsto_infty_or_eventually_ne_and_isLevelOrNeck hrA hrB hwA hfA hfB
     D htA₀ (fun z ↦ (htB₀ z).congr fun ν ↦ (hpB₀ z ν).symm) hφ.tendsto_atTop
   exact ⟨D, BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck hRinj hy hφ.tendsto_atTop hk⟩
