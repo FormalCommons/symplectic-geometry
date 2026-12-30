@@ -15,9 +15,9 @@ import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 
 If a family `A : X → F →L[𝕜] G` of continuous linear maps between normed spaces is continuous at
 `z₀` and `A z₀` is invertible, then the maps `A z` are bounded below by one constant near `z₀`,
-so every `V : X → F` is `O(A z (V z))` at `z₀`. No completeness is needed: `A z₀` is bounded
-below, `‖v‖ ≤ ‖(A z₀)⁻¹‖ * ‖A z₀ v‖`, and `Filter.Tendsto.eventually_norm_le_mul_norm_apply` passes
-that bound to the nearby `A z` without inverting them.
+so every `V : X → F` is `O(A z (V z))` at `z₀`. No completeness is needed:
+`Filter.Tendsto.eventually_norm_le_mul_norm_apply_of_continuousLinearEquiv` bounds the nearby
+`A z` below, with constant `2 * ‖(A z₀)⁻¹‖`, without inverting them.
 
 The statement is the step that Tau Ceti writes inline in the private
 `hasFDerivAt_mpullbackWithin_moserField` (`TauCeti/Geometry/Symplectic/Manifold/RelativeMoser.lean`)
@@ -47,12 +47,9 @@ theorem isBigO_apply_of_continuousAt_of_isInvertible {A : X → F →L[𝕜] G} 
     (hA : ContinuousAt A z₀) (hA₀ : (A z₀).IsInvertible) (V : X → F) :
     V =O[𝓝 z₀] fun z ↦ A z (V z) := by
   obtain ⟨e, he⟩ := hA₀
-  -- `A z₀` is bounded below, with constant `‖e⁻¹‖`.
-  have hbelow (v : F) : ‖v‖ ≤ ‖(e.symm : G →L[𝕜] F)‖ * ‖A z₀ v‖ := by
-    calc ‖v‖ = ‖(e.symm : G →L[𝕜] F) (A z₀ v)‖ := by rw [← he]; simp
-      _ ≤ ‖(e.symm : G →L[𝕜] F)‖ * ‖A z₀ v‖ := ContinuousLinearMap.le_opNorm _ _
   refine IsBigO.of_bound (2 * ‖(e.symm : G →L[𝕜] F)‖) ?_
-  filter_upwards [hA.tendsto.eventually_norm_le_mul_norm_apply hbelow] with z hz
+  filter_upwards [(he ▸ hA.tendsto).eventually_norm_le_mul_norm_apply_of_continuousLinearEquiv]
+    with z hz
   exact hz (V z)
 
 end Asymptotics
