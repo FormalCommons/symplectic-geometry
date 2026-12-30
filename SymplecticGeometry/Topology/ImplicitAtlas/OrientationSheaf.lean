@@ -63,7 +63,7 @@ the obstruction spaces in one universe `Type w` (the sheaves of
 * `TauCeti.ImplicitAtlas.Core.regZeroSetFootprint`: the footprint map `Z_I → V_I`, onto, open
   (`TauCeti.ImplicitAtlas.Core.isOpenMap_regZeroSetFootprint`) and invariant under `Γ_I`, whose
   fibres are `Γ_I`-orbits
-  (`TauCeti.ImplicitAtlasWithBoundary.exists_restrictAction_eq_of_regZeroSetFootprint_eq`);
+  (`TauCeti.ImplicitAtlas.Core.exists_restrictAction_eq_of_regZeroSetFootprint_eq`);
 * `TauCeti.ImplicitAtlas.Core.regZeroSetToBase`: the footprint map followed by the inclusion of
   `V_I`, the map `Z_I ⟶ X` of `TopCat` along which sheaves on `X` are pulled back to `Z_I`;
   the preimage of an open set under it (`TauCeti.ImplicitAtlas.Core.map_regZeroSetToBase_obj`);
@@ -250,6 +250,35 @@ theorem regZeroSetFootprint_regLocusAct (I : Finset A) (g : (α : I) → Γ α)
     Homeomorph.one_apply] at h
   refine congrArg _ (Eq.trans (congrArg _ (Subtype.ext ?_)) h)
   rw [coe_zeroSetAct_apply, coe_regLocusAct_apply]
+
+/-- Two points of `Z_I` with the same footprint differ by an element of `Γ_I`: the fibres of the
+footprint map `Z_I → V_I` are `Γ_I`-orbits, the converse of `regZeroSetFootprint_regLocusAct`.
+This is the atlas condition `footprintMap_eq_footprintMap_iff` for `∅ ⊆ I`. -/
+theorem exists_restrictAction_eq_of_regZeroSetFootprint_eq {I : Finset A}
+    {x y : 𝒜.regZeroSet I} (hxy : 𝒜.regZeroSetFootprint I x = 𝒜.regZeroSetFootprint I y) :
+    ∃ g : (α : I) → Γ α, TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I))
+      (𝒜.regLocusAct I) (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g x = y := by
+  have hxy' := congrArg Subtype.val hxy
+  rw [coe_regZeroSetFootprint_apply, coe_regZeroSetFootprint_apply] at hxy'
+  obtain ⟨g, -, hg⟩ := (𝒜.footprintMap_eq_footprintMap_iff (Finset.empty_subset I) _ _).1
+    (𝒜.baseHomeomorph.injective hxy')
+  refine ⟨g, Subtype.ext (Subtype.ext ?_)⟩
+  rw [TopCat.restrictAction_apply_coe, coe_regLocusAct_apply]
+  exact hg
+
+/-- **The fibres of the footprint map are finite.** The points of the regular zero set `Z_J` with
+a given footprint `p ∈ X` form a finite set: they lie in one orbit of the finite group `Γ_J`
+(`exists_restrictAction_eq_of_regZeroSetFootprint_eq`). -/
+theorem finite_setOf_regZeroSetFootprint_eq (J : Finset A) (p : X) :
+    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}.Finite := by
+  obtain h | ⟨z₀, hz₀⟩ := Set.eq_empty_or_nonempty
+    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}
+  · exact h ▸ Set.finite_empty
+  refine (Set.finite_range fun g ↦ TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus J))
+    (𝒜.regLocusAct J) (𝒜.regZeroSet J) (𝒜.mapsTo_regLocusAct_regZeroSet J) g z₀).subset
+    fun z hz ↦ ?_
+  exact 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq
+    (Subtype.ext (hz₀.trans hz.symm))
 
 end TauCeti.ImplicitAtlas.Core
 
@@ -502,37 +531,6 @@ theorem ofHom_regZeroSetSliceFootprint_comp {I J : Finset A} (h : I ⊆ J) :
       ofHom (𝒜.regZeroSetSliceInclusion h) ≫ ofHom (𝒜.regLocusSliceFootprint h) := by
   ext x
   simp
-
-/-- Two points of `Z_I` with the same footprint differ by an element of `Γ_I`: the fibres of the
-footprint map `Z_I → V_I` are `Γ_I`-orbits, the converse of `regZeroSetFootprint_regLocusAct`.
-This is the atlas condition `TauCeti.ImplicitAtlas.Core.footprintMap_eq_footprintMap_iff` for
-`∅ ⊆ I`. -/
-theorem exists_restrictAction_eq_of_regZeroSetFootprint_eq {I : Finset A}
-    {x y : 𝒜.regZeroSet I} (hxy : 𝒜.regZeroSetFootprint I x = 𝒜.regZeroSetFootprint I y) :
-    ∃ g : (α : I) → Γ α, restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
-      (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g x = y := by
-  have hxy' := congrArg Subtype.val hxy
-  rw [ImplicitAtlas.Core.coe_regZeroSetFootprint_apply,
-    ImplicitAtlas.Core.coe_regZeroSetFootprint_apply] at hxy'
-  obtain ⟨g, -, hg⟩ := (𝒜.footprintMap_eq_footprintMap_iff (Finset.empty_subset I) _ _).1
-    (𝒜.baseHomeomorph.injective hxy')
-  refine ⟨g, Subtype.ext (Subtype.ext ?_)⟩
-  rw [restrictAction_apply_coe, ImplicitAtlas.Core.coe_regLocusAct_apply]
-  exact hg
-
-/-- **The fibres of the footprint map are finite.** The points of the regular zero set `Z_J` with
-a given footprint `p ∈ X` form a finite set: they lie in one orbit of the finite group `Γ_J`
-(`exists_restrictAction_eq_of_regZeroSetFootprint_eq`). -/
-theorem finite_setOf_regZeroSetFootprint_eq (J : Finset A) (p : X) :
-    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}.Finite := by
-  obtain h | ⟨z₀, hz₀⟩ := Set.eq_empty_or_nonempty
-    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}
-  · exact h ▸ Set.finite_empty
-  refine (Set.finite_range fun g ↦ restrictAction (Y := TopCat.of (𝒜.regLocus J))
-    (𝒜.regLocusAct J) (𝒜.regZeroSet J) (𝒜.mapsTo_regLocusAct_regZeroSet J) g z₀).subset
-    fun z hz ↦ ?_
-  exact exists_restrictAction_eq_of_regZeroSetFootprint_eq 𝒜
-    (Subtype.ext (hz₀.trans hz.symm))
 
 variable (k : Type w) [Ring k]
 
