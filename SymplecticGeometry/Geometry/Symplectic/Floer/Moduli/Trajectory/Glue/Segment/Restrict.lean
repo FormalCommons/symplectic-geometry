@@ -169,7 +169,6 @@ def glueSmoothingSegmentIso
 /-- **The restriction of `glueSmoothingIso` to a segment agrees with `glueSmoothingIso`**, through
 the maps of normalizations of the restriction of the smoothed tree and of the segment of the
 glued domain. -/
-@[simp]
 theorem segmentIncl_glueSmoothingSegmentIso_apply
     (m' : Marking ((D.toTreeCurve.smoothing (D.glueParam a t) h
       D.eq_of_det_specialVector_eq_zero).data.restrict
@@ -215,7 +214,6 @@ theorem segmentIncl_glueSmoothingSegmentIso_mk
 
 /-- **The restriction of `glueSmoothingIso` to a segment acts on components as
 `glueSmoothingIso` does.** -/
-@[simp]
 theorem coe_vertexEquiv_glueSmoothingSegmentIso_apply
     (m' : Marking ((D.toTreeCurve.smoothing (D.glueParam a t) h
       D.eq_of_det_specialVector_eq_zero).data.restrict
@@ -229,8 +227,8 @@ theorem coe_vertexEquiv_glueSmoothingSegmentIso_apply
     (c : (D.toTreeCurve.smoothingComponentEquiv _ h D.eq_of_det_specialVector_eq_zero).symm ''
       (D.data.contractClass {f | D.glueParam a t f ≠ 0} '' D.segmentSet k k')) :
     Subtype.val ((glueSmoothingSegmentIso h ha hks hks' hk m' hm').toIso.vertexEquiv c) =
-      (glueSmoothingIso h ha).toIso.vertexEquiv c.val := by
-  rw [glueSmoothingSegmentIso, TreeCurve.Iso.toIso_mk']
+      (c.val : (D.glue a t h ha).V) := by
+  rw [glueSmoothingSegmentIso, TreeCurve.Iso.toIso_mk', ← vertexEquiv_glueSmoothingIso h ha c.val]
   exact (glueSmoothingIso h ha).toIso.coe_vertexEquiv_restrict_apply _ _ _ c
 
 end TrajectoryDomain
