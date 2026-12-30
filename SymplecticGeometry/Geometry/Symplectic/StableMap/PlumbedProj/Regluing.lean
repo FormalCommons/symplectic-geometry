@@ -25,7 +25,8 @@ This bijection is a homeomorphism. Read through `ζ.plumbedProj p hp` on the thi
 compact and covers the plumbed curve
 (`CurveChart.BranchCoordinates.plumbedProj_image_thickDomain`), so the restriction of
 `ζ.plumbedProj p hp` to it is a quotient map onto the Hausdorff glued curve, and the bijection is
-continuous. A continuous bijection from a compact space to a Hausdorff one is a homeomorphism.
+continuous. As the glued curve of the plumbed tree is compact, being the image of the thick
+domain, and the fibre is Hausdorff, the bijection is closed, hence a homeomorphism.
 No derivative in `(σ, τ)` is used: a regluing gives `glue` only continuously in them.
 
 ## Main definitions
