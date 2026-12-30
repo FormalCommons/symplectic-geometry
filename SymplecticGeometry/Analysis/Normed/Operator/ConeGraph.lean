@@ -62,6 +62,9 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
   finite-dimensional, if `D` maps the graph of `τ` onto the graph of `τ'`, and `Dₐ → D` and
   `τₐ → τ` along a filter `l`, then eventually along `l` the map `Dₐ` sends the graph of `τₐ` onto
   the graph of some `τₐ'`, where `τₐ' → τ'` along `l`.
+* `ContinuousLinearMap.exists_eventually_range_eq_range_prod_and_tendsto`: for `Eᵤ`
+  finite-dimensional, if maps `Aₐ : G → Eₛ × Eᵤ` tend to a map whose second component is an
+  isomorphism, then eventually the range of `Aₐ` is the graph of some `τₐ`, and `τₐ` converges.
 * `IsCompact.eventually_forall_exists_map_range_prod_eq`: a version uniform over a compact set of
   parameters. If `D (t, x₀)` maps the graph of `τ₀` onto a graph for every `t` in a compact `K`,
   and `D` is continuous at each `(t, x₀)`, then `D (t, x)` maps the graph of `τ` onto a graph for
@@ -360,6 +363,45 @@ theorem exists_eventually_map_range_prod_eq_and_tendsto [FiniteDimensional ℝ E
   · rw [(key _ _ _ hA₀).1 h₀]
     exact (TauCeti.HadamardPerron.continuousAt_slopeTransform (by rwa [hfst])).tendsto.comp
       (((hc.tendsto D₀).comp hD).prodMk_nhds hτ)
+
+/-- Let `Eᵤ` be finite-dimensional, and let continuous linear maps `A a : G → Eₛ × Eᵤ` tend along
+`l` to a map `A₀` whose second component is a continuous linear equivalence `e₀ : G ≃L[ℝ] Eᵤ`.
+Then there are linear maps `τ a : Eᵤ →L[ℝ] Eₛ` such that eventually along `l` the range of `A a`
+is the graph `{(τ a u, u)}` of `τ a`, and `τ a` tends to `u ↦ (A₀ (e₀⁻¹ u)).1`, the map whose
+graph is the range of `A₀`. -/
+theorem exists_eventually_range_eq_range_prod_and_tendsto [FiniteDimensional ℝ Eᵤ] {G : Type*}
+    [NormedAddCommGroup G] [NormedSpace ℝ G] {α : Type*} {l : Filter α}
+    {A : α → G →L[ℝ] Eₛ × Eᵤ} {A₀ : G →L[ℝ] Eₛ × Eᵤ} {e₀ : G ≃L[ℝ] Eᵤ} (hA : Tendsto A l (𝓝 A₀))
+    (he₀ : snd ℝ Eₛ Eᵤ ∘L A₀ = e₀) :
+    ∃ τ : α → Eᵤ →L[ℝ] Eₛ,
+      (∀ᶠ a in l, LinearMap.range (A a : G →ₗ[ℝ] Eₛ × Eᵤ) =
+        LinearMap.range ((τ a).prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) ∧
+      Tendsto τ l (𝓝 (fst ℝ Eₛ Eᵤ ∘L A₀ ∘L (e₀.symm : Eᵤ →L[ℝ] G))) := by
+  -- Precomposing with `e₀⁻¹ ∘ snd` turns `A a` into an endomorphism of `Eₛ × Eᵤ` that maps the
+  -- second factor, the graph of `0`, onto the range of `A a`.
+  set p : Eₛ × Eᵤ →L[ℝ] G := (e₀.symm : Eᵤ →L[ℝ] G) ∘L snd ℝ Eₛ Eᵤ
+  have hsurj : LinearMap.range (e₀.symm : Eᵤ →ₗ[ℝ] G) = ⊤ :=
+    LinearMap.range_eq_top.2 e₀.symm.surjective
+  have hgraph (B : G →L[ℝ] Eₛ × Eᵤ) : Submodule.map ((B ∘L p : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) :
+      Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) (LinearMap.range ((0 : Eᵤ →L[ℝ] Eₛ).prod (.id ℝ Eᵤ) :
+        Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) = LinearMap.range (B : G →ₗ[ℝ] Eₛ × Eᵤ) := by
+    have h : ((B ∘L p : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ
+        ((0 : Eᵤ →L[ℝ] Eₛ).prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) =
+          (B : G →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (e₀.symm : Eᵤ →ₗ[ℝ] G) := by
+      ext u <;> simp [p]
+    rw [← LinearMap.range_comp, h, LinearMap.range_comp_of_range_eq_top _ hsurj]
+  have h₀ : (fst ℝ Eₛ Eᵤ ∘L A₀ ∘L (e₀.symm : Eᵤ →L[ℝ] G)).prod (.id ℝ Eᵤ) =
+      A₀ ∘L (e₀.symm : Eᵤ →L[ℝ] G) := by
+    ext u
+    · simp
+    · simpa using congrArg (fun L : G →L[ℝ] Eᵤ ↦ L (e₀.symm u)) he₀.symm
+  have hc : Continuous fun B : G →L[ℝ] Eₛ × Eᵤ ↦ B ∘L p := continuous_id.clm_comp continuous_const
+  obtain ⟨τ, hτ, hlim⟩ := exists_eventually_map_range_prod_eq_and_tendsto
+    ((hc.tendsto A₀).comp hA) (tendsto_const_nhds (x := (0 : Eᵤ →L[ℝ] Eₛ)))
+    (by
+      rw [hgraph, h₀, toLinearMap_comp]
+      exact (LinearMap.range_comp_of_range_eq_top _ hsurj).symm)
+  exact ⟨τ, hτ.mono fun a ha ↦ (hgraph (A a)).symm.trans ha, hlim⟩
 
 end ContinuousLinearMap
 
