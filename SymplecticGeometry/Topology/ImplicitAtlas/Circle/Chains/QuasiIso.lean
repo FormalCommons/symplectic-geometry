@@ -174,14 +174,6 @@ private theorem quasiIso_thomPairCapMap : QuasiIso (thomPairCapMap R P) := by
     (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))).2 inferInstance
   exact quasiIso_comp _ _ (hφ := h₁) (hφ' := quasiIso_comp _ _ (hφ := h₂) (hφ' := h₃))
 
-/-- `thomCapMap` is the map into the Thom pair followed by `thomPairCapMap`. -/
-private theorem eqToHom_comp_thomCapMap :
-    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap R P =
-      TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R) ≫
-        thomPairCapMap R P := by
-  rw [thomCapMap_eq_pushforwardCapChainMap_thomPair, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, thomPairCapMap]
-
 /-- `thomCapMap` vanishes on the chains of the complement of the zero section. -/
 private theorem complChainMap_comp_thomCapMap :
     complChainMap R P ≫ eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫
@@ -208,6 +200,7 @@ private theorem quasiIso_complConeDesc : QuasiIso (complConeDesc R P) := by
   exact @CochainComplex.mappingCone.quasiIso_desc_of_shortExact _ _ _ _
     ((thomShortComplex_shortExact R P).extend (ComplexShape.embeddingUpIntLE 1))
     _ (extendMap (thomPairCapMap R P) _) this _
+    -- The right side of `eqToHom_comp_thomCapMap` is `thomPairCapMap` unfolded.
     ((extendMap_comp _ _ _).symm.trans
       (congrArg (extendMap · _) (eqToHom_comp_thomCapMap R P).symm)) _
 
