@@ -136,30 +136,29 @@ theorem forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding
     (hf : IsOpenEmbedding f) (hact : ∀ g z, act I g (f z) = f (act' I g z))
     (hbd : ∀ x, f x ∈ 𝒜.boundary I ↔ x ∈ 𝒜'.boundary I) (x : 𝒜'.boundary I) :
     (∀ (g : (α : I) → Γ α)
-      (hg : ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I g
-        ⟨f x, (hbd x).2 x.property⟩ = ⟨f x, (hbd x).2 x.property⟩) (n : ℕ),
+      (hg : 𝒜.boundaryAct I g ⟨f x, (hbd x).2 x.property⟩ = ⟨f x, (hbd x).2 x.property⟩)
+      (n : ℕ),
       (n : ℤ) = d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) →
       localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ))
-          (ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I g).toContinuousMap
+          (𝒜.boundaryAct I g).toContinuousMap
           (Homeomorph.preimage_singleton_subset_of_apply_eq hg) n =
         (SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) : ℤ) •
           𝟙 _) ↔
     ∀ (g : (α : I) → Γ α)
-      (hg : ImplicitAtlas.restrictAct act' 𝒜'.boundary 𝒜'.act_mem_boundary I g x = x) (n : ℕ),
+      (hg : 𝒜'.boundaryAct I g x = x) (n : ℕ),
       (n : ℤ) = d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) →
       localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ))
-          (ImplicitAtlas.restrictAct act' 𝒜'.boundary 𝒜'.act_mem_boundary I g).toContinuousMap
+          (𝒜'.boundaryAct I g).toContinuousMap
           (Homeomorph.preimage_singleton_subset_of_apply_eq hg) n =
         (SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) : ℤ) •
           𝟙 _ :=
   -- On the boundaries, `f` restricts to an open embedding `∂X'_I → ∂X_I`.
   ImplicitAtlas.forall_localHomologyMap_eq_sign_iff_of_isOpenEmbedding ρ (d - 1)
     (T := fun I ↦ 𝒜.boundary I) (T' := fun I ↦ 𝒜'.boundary I)
-    (act := ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary)
-    (act' := ImplicitAtlas.restrictAct act' 𝒜'.boundary 𝒜'.act_mem_boundary)
+    (act := 𝒜.boundaryAct) (act' := 𝒜'.boundaryAct)
     (f := fun x ↦ ⟨f x, (hbd x).2 x.property⟩)
     (hf.restrict_of_mem_iff hbd)
-    (fun g z ↦ Subtype.ext <| by simp only [ImplicitAtlas.coe_restrictAct_apply, hact]) x
+    (fun g z ↦ Subtype.ext <| by simp only [coe_boundaryAct_apply, hact]) x
 
 /-- **Local orientability of atlases with boundary passes back along open embeddings of
 thickenings.** Let `𝒜` and `𝒜'` be implicit atlases with boundary with the same groups,
@@ -176,19 +175,15 @@ theorem IsLocallyOrientable.of_isOpenEmbedding
     (hzero : ∀ I x, x ∈ kuranishiZeroSet 𝒜'.kuranishi ∅ I →
       f I x ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I)
     (hbd : ∀ I x, f I x ∈ 𝒜.boundary I ↔ x ∈ 𝒜'.boundary I) :
-    𝒜'.IsLocallyOrientable := by
-  refine isLocallyOrientable_iff.2 ⟨fun I x hx hxb hx₀ ↦
+    𝒜'.IsLocallyOrientable :=
+  isLocallyOrientable_iff.2 ⟨fun I x hx hxb hx₀ ↦
     (ImplicitAtlas.forall_localHomologyMap_eq_sign_iff_of_isOpenEmbedding ρ d (hf I) (hact I)
       x).1 <| (isLocallyOrientable_iff.1 h).1 I _ (hreg I x hx) ((hbd I x).not.2 hxb)
         (hzero I x hx₀),
-    ImplicitAtlas.isLocallyOrientable_iff.2 fun I x hx hx₀ ↦
-      (forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding 𝒜 𝒜' (hf I)
-        (hact I) (hbd I) x).1 <|
-        ImplicitAtlas.isLocallyOrientable_iff.1 h.boundaryAtlas I _ ?_ ?_⟩
-  · rw [regLocus_boundaryAtlas] at hx ⊢
-    exact hreg I _ hx
-  · rw [mem_kuranishiZeroSet_boundaryAtlas] at hx₀ ⊢
-    exact hzero I _ hx₀
+    isLocallyOrientable_boundaryAtlas_iff.2 fun I x hx hx₀ ↦
+      (forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding 𝒜 𝒜' (hf I) (hact I)
+        (hbd I) x).1 <|
+          isLocallyOrientable_boundaryAtlas_iff.1 h.boundaryAtlas I _ (hreg I _ hx) (hzero I _ hx₀)⟩
 
 end ImplicitAtlasWithBoundary
 

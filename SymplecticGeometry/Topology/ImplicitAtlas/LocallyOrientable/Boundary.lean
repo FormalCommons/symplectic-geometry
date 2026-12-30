@@ -45,6 +45,8 @@ Tau Ceti's predicate for the boundary atlas `𝒜.boundaryAtlas`.
   a stabilizer acts on the local orientation line by the sign of its determinant on `E_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable.boundaryAtlas`: the boundary atlas of a
   locally orientable atlas is locally orientable.
+* `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_boundaryAtlas_iff`: local orientability
+  of the boundary atlas, stated with the action `boundaryAct` of `Γ_I` on `∂X_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable.stalkMap_eq_sign_smul`: at every
   regular zero, on the boundary or off it, a stabilizer acts on the stalk of the orientation
   sheaf of `X_I^reg`, with coefficients in any commutative ring `k`, by the sign of its
@@ -165,6 +167,24 @@ theorem IsLocallyOrientable.boundaryAtlas {𝒜 : ImplicitAtlasWithBoundary Γ E
     (h : 𝒜.IsLocallyOrientable) : 𝒜.boundaryAtlas.IsLocallyOrientable :=
   h.2
 
+/-- Tau Ceti's local orientability of the boundary atlas `𝒜.boundaryAtlas`, stated with the
+action `𝒜.boundaryAct` of `Γ_I` on `∂X_I`: at every regular zero `x ∈ ∂X_I`, each `g ∈ Γ_I`
+fixing `x` acts on `Hₙ(∂X_I, ∂X_I ∖ {x}; ℤ)`, `n = d - 1 + dim E_I`, by the sign of the
+determinant of its action on `E_I`. -/
+theorem isLocallyOrientable_boundaryAtlas_iff
+    {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} :
+    𝒜.boundaryAtlas.IsLocallyOrientable ↔
+      ∀ (I : Finset A) (x : 𝒜.boundary I), (x : T I) ∈ 𝒜.regLocus I →
+        (x : T I) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I →
+        ∀ (g : (α : I) → Γ α) (hg : 𝒜.boundaryAct I g x = x) (n : ℕ),
+          (n : ℤ) = d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) →
+          localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) (𝒜.boundaryAct I g).toContinuousMap
+              (Homeomorph.preimage_singleton_subset_of_apply_eq hg) n =
+            (SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) :
+              ℤ) • 𝟙 _ := by
+  simp only [ImplicitAtlas.isLocallyOrientable_iff, regLocus_boundaryAtlas, mem_preimage,
+    mem_kuranishiZeroSet_boundaryAtlas, boundaryAct_def]
+
 /-- An atlas with boundary whose stabilizers at regular zeros are trivial is locally orientable:
 the identity acts trivially on every orientation line. -/
 theorem isLocallyOrientable_of_forall_eq_one {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
@@ -206,8 +226,8 @@ theorem IsLocallyOrientable.stalkMap_eq_sign_smul
     have hn := 𝒜.boundaryAtlas.nonneg_of_mem_regLocus hxreg
     exact 𝒜.regLocusStalkMap_eq_intCast_smul_of_mem_boundary k x hxb g hg
       (n := (d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat) (by omega)
-      (h.boundaryAtlas.localHomologyMap_eq hxreg (𝒜.mem_kuranishiZeroSet_boundaryAtlas.2 hx₀)
-        (ImplicitAtlas.restrictAct_apply_eq_self_iff.2 hg) (by omega))
+      (isLocallyOrientable_boundaryAtlas_iff.1 h.boundaryAtlas I _ x.property hx₀ g
+        (𝒜.boundaryAct_apply_eq_self_iff.2 hg) _ (by omega))
   · -- off the boundary
     have hn := 𝒜.nonneg_of_mem_regLocus x.property
     exact 𝒜.regLocusStalkMap_eq_intCast_smul k x hxb g hg
@@ -336,7 +356,7 @@ theorem isLocallyOrientable_iff_stalk {𝒜 : ImplicitAtlasWithBoundary Γ E ρ 
     have hreg : (x : T I) ∈ 𝒜.regLocus I := by rw [regLocus_boundaryAtlas] at hx; exact hx
     let x' : 𝒜.regLocus I := ⟨x, hreg⟩
     have hg' : act I g x' = x' :=
-      (ImplicitAtlas.restrictAct_apply_eq_self_iff (hC := 𝒜.act_mem_boundary)).1 hg
+      (ImplicitAtlas.restrictAct_apply_eq_self_iff.1 hg :)
     obtain ⟨n', hn', e, hxe⟩ := 𝒜.boundaryAtlas.exists_openPartialHomeomorph_of_mem_regLocus hx
     have hdim : n = Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n'))) := by
       rw [Module.finrank_ulift_euclideanSpace_fin]; omega
@@ -347,6 +367,7 @@ theorem isLocallyOrientable_iff_stalk {𝒜 : ImplicitAtlasWithBoundary Γ E ρ 
     refine ImplicitAtlas.orientationTransport_eq_id_of_isUnit_orderOf ρ hg i (hord g)
       fun t ht ↦ key x' (𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 hx₀) g hg' t ?_
     refine 𝒜.regLocusStalkMap_eq_intCast_smul_of_mem_boundary k x' x.property g hg' hn ?_
+    simp only [boundaryAct_def]
     rw [mul_smul, ← ht, ImplicitAtlas.orientationTransport_def, smul_smul,
       Representation.sign_det_mul_self, one_smul]
 
