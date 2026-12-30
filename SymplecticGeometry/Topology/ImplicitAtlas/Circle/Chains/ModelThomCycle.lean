@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle
 public import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
 public import TauCeti.Topology.Algebra.MulAction.ULift
 public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.Topology.Homotopy.Affine
 
 /-!
 # The model relative cycle of $(\mathbb C, \mathbb C \setminus 0)$ over the unit circle
@@ -26,7 +27,8 @@ where
 * $a$ is the orbit cycle `SymplecticGeometry.orbitCycle _ R 1 w` of the point `1` of $S$, read in
   the relative chains of $(S, \emptyset)$;
 * $H$ is the chain homotopy (`TopPair.Homotopy.singularChainComplexMap`) of the straight-line
-  homotopy $(t, z) \mapsto t z$ (`circleChains.unitCircleHomotopy`), a homotopy of maps of pairs
+  homotopy $(t, z) \mapsto t z$ (`circleChains.unitCircleHomotopy`, built from Mathlib's
+  `ContinuousMap.Homotopy.affine`), a homotopy of maps of pairs
   $(S, \emptyset) \to (\mathbb C, \mathbb C \setminus 0)$ from the constant map at `0`, which
   factors through the point (`circleChains.unitCircleToPoint`, then
   `circleChains.pointToZero`), to the inclusion `circleChains.unitCircleIncl`;
@@ -34,10 +36,10 @@ where
   relative chains of $(\mathrm{pt}, \emptyset)$, and $c$ is `circleChains.pointToZero`.
 
 It is additive in `w` (`circleChains.modelThomCycle`). It is a relative cycle
-(`circleChains.d_modelThomCycle`): this is Hatcher's homotopy formula, in the form
-`TopPair.Homotopy.d_singularChainComplexMap_f_neg_hom_add` that also gives
-`circleChains.d_thomFibreCycle`, since the inclusion of $S$ lands in $\mathbb C \setminus 0$ and so
-induces zero on relative chains (`circleChains.singularChainComplexMap_unitCircleIncl`). It
+(`circleChains.d_modelThomCycle`): by Hatcher's homotopy formula, in the form
+`TopPair.Homotopy.d_neg_hom_add_singularChainComplexMap_f`, its boundary is the image of the
+orbit cycle under the inclusion of $S$, which lands in $\mathbb C \setminus 0$ and so induces zero
+on relative chains (`circleChains.singularChainComplexMap_unitCircleIncl`). It
 commutes with a change of coefficients along a ring homomorphism
 (`circleChains.restrictScalarsChainMap_f_modelThomCycle`), term by term as
 `circleChains.restrictScalarsChainMap_f_thomFibreCycle` does.
@@ -83,31 +85,73 @@ def unitCircleIncl :
 def unitCircleToPoint :
     TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle))) ⟶
       TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1})) :=
-  TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.const _ PUnit.unit)) (Set.mapsTo_empty _ _)
+  TopPair.ofSubsetMap (TopCat.ofHom ⟨fun _ ↦ PUnit.unit, continuous_const⟩) (Set.mapsTo_empty _ _)
 
 /-- The point `0` of `ULift ℂ`, as a map of pairs from the point with empty subspace to
 $(\mathbb C, \mathbb C \setminus 0)$. -/
 def pointToZero :
     TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1})) ⟶
       TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))) :=
-  TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.const _ 0)) (Set.mapsTo_empty _ _)
+  TopPair.ofSubsetMap (TopCat.ofHom ⟨fun _ ↦ 0, continuous_const⟩) (Set.mapsTo_empty _ _)
+
+/-- On ambient spaces, the inclusion of the unit circle is `z ↦ z`. -/
+@[simp]
+theorem unitCircleIncl_fst :
+    TopPair.Hom.fst unitCircleIncl.{u} = TopCat.ofHom ⟨fun z ↦ ⟨(z.down : ℂ)⟩, by fun_prop⟩ := by
+  rw [unitCircleIncl, TopPair.ofSubsetMap_fst]
+
+/-- On ambient spaces, the map to the point is constant. -/
+@[simp]
+theorem unitCircleToPoint_fst :
+    TopPair.Hom.fst unitCircleToPoint.{u} =
+      TopCat.ofHom ⟨fun _ ↦ PUnit.unit, continuous_const⟩ := by
+  rw [unitCircleToPoint, TopPair.ofSubsetMap_fst]
+
+/-- On ambient spaces, the map from the point is constant at `0`. -/
+@[simp]
+theorem pointToZero_fst :
+    TopPair.Hom.fst pointToZero.{u} = TopCat.ofHom ⟨fun _ ↦ 0, continuous_const⟩ := by
+  rw [pointToZero, TopPair.ofSubsetMap_fst]
+
+/-- On ambient spaces, the inclusion of the unit circle sends `z` to `z`. -/
+theorem unitCircleIncl_fst_apply
+    (z : (TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).fst) :
+    TopPair.Hom.fst unitCircleIncl.{u} z = (⟨(z.down : ℂ)⟩ : ULift.{u} ℂ) := by
+  rw [unitCircleIncl_fst]
+  exact TopCat.ofHom_apply _ _
+
+/-- On ambient spaces, the map to the point sends every point to the point. -/
+theorem unitCircleToPoint_fst_apply
+    (z : (TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).fst) :
+    TopPair.Hom.fst unitCircleToPoint.{u} z = PUnit.unit := by
+  rw [unitCircleToPoint_fst]
+  exact TopCat.ofHom_apply _ _
+
+/-- On ambient spaces, the map from the point sends it to `0`. -/
+theorem pointToZero_fst_apply (x : (TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1}))).fst) :
+    TopPair.Hom.fst pointToZero.{u} x = (0 : ULift.{u} ℂ) := by
+  rw [pointToZero_fst]
+  exact TopCat.ofHom_apply _ _
 
 /-- **The straight-line homotopy from `0` to the unit circle**, $(t, z) \mapsto t z$, as a
 homotopy of maps of pairs $(S, \emptyset) \to (\mathbb C, \mathbb C \setminus 0)$ from the
-constant map at `0`, through the point, to the inclusion `unitCircleIncl`. -/
+constant map at `0`, through the point, to the inclusion `unitCircleIncl`. It is Mathlib's
+`ContinuousMap.Homotopy.affine`. -/
 def unitCircleHomotopy :
     TopPair.Homotopy (unitCircleToPoint.{u} ≫ pointToZero) unitCircleIncl :=
-  TopPair.Homotopy.ofHomotopyFst
-    { toFun := fun p ↦ (⟨(p.1 : ℝ) * ((p.2 : ULift.{u} Circle).down : ℂ)⟩ : ULift.{u} ℂ)
-      continuous_toFun := by fun_prop
-      map_zero_left := fun x ↦ by simp [pointToZero, unitCircleToPoint, TopPair.Hom.fst_comp]
-      map_one_left := fun x ↦ by simp [unitCircleIncl] }
+  TopPair.Homotopy.ofHomotopyFst (ContinuousMap.Homotopy.affine (E := ULift.{u} ℂ) _ _)
     fun _ s ↦ s.property.elim
 
 /-- On ambient spaces, the straight-line homotopy sends `(t, z)` to `t * z`. -/
+@[simp]
 theorem unitCircleHomotopy_fst_apply (p : unitInterval × ULift.{u} Circle) :
-    unitCircleHomotopy.{u}.fst p = ⟨(p.1 : ℝ) * (p.2.down : ℂ)⟩ :=
-  by rw [unitCircleHomotopy, TopPair.Homotopy.ofHomotopyFst_fst_apply]; rfl
+    unitCircleHomotopy.{u}.fst p = ⟨(p.1 : ℝ) * (p.2.down : ℂ)⟩ := by
+  rw [unitCircleHomotopy, TopPair.Homotopy.ofHomotopyFst_fst_apply,
+    ContinuousMap.Homotopy.affine_apply, AffineMap.lineMap_apply]
+  rw [TopPair.Hom.fst_comp, TopCat.hom_comp, ContinuousMap.comp_apply, unitCircleIncl_fst_apply,
+    unitCircleToPoint_fst_apply, pointToZero_fst_apply]
+  refine ULift.ext ?_
+  simp [Complex.real_smul]
 
 /-- The inclusion of the unit circle induces zero on relative singular chains, since it lands
 in $\mathbb C \setminus 0$. -/
@@ -115,7 +159,8 @@ theorem singularChainComplexMap_unitCircleIncl {C : Type*} [Category C] [Preaddi
     [Limits.HasCoproducts.{u} C] (M : C) :
     TopPair.singularChainComplexMap unitCircleIncl.{u} M = 0 :=
   TopPair.singularChainComplexMap_eq_zero_of_fac _ M
-    (TopCat.ofHom ⟨fun z ↦ ⟨⟨(z.down : ℂ)⟩, by simp⟩, by fun_prop⟩) (by ext; simp [unitCircleIncl])
+    (TopCat.ofHom ⟨fun z ↦ ⟨⟨(z.down : ℂ)⟩, by simp⟩, by fun_prop⟩)
+    (by ext z; exact (unitCircleIncl_fst_apply z).symm)
 
 variable (R : Type u) [Ring R]
 
@@ -168,9 +213,8 @@ theorem d_modelThomCycle (w : circle.orientation ⊤) :
           (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w)) :=
     ConcreteCategory.congr_hom (HomologicalComplex.congr_hom
       (TopPair.singularChainComplexπ_pair_naturality unitCircleToPoint (ModuleCat.of R R)) 1) _
-  have h := TopPair.Homotopy.d_singularChainComplexMap_f_neg_hom_add (ModuleCat.of R R)
-    unitCircleHomotopy (𝟙 _) (by rw [Category.comp_id, singularChainComplexMap_unitCircleIncl])
-    (n := 1)
+  refine (TopPair.Homotopy.d_neg_hom_add_singularChainComplexMap_f (ModuleCat.of R R)
+    unitCircleHomotopy (n := 1)
     (((TopPair.ofSubset (∅ : Set (TopCat.of (ULift.{u} Circle)))).singularChainComplexπ
       (ModuleCat.of R R)).f 1 (orbitCycle (TopCat.of (ULift.{u} Circle)) R ⟨1⟩ w))
     (((TopPair.ofSubset (∅ : Set (TopCat.of PUnit.{u + 1}))).singularChainComplexπ
@@ -181,8 +225,9 @@ theorem d_modelThomCycle (w : circle.orientation ⊤) :
     ((Hom.comm_apply _ 2 1 _).trans ((congrArg _
       (singularChains_d_orbitCyclePointChain (Y := TopCat.of (ULift.{u} Circle)) (R := R)
         (P := TopCat.of PUnit.{u + 1})
-        (TopPair.Hom.fst unitCircleToPoint.{u}) (⟨1⟩ : ULift.{u} Circle) w)).trans hn))
-  rwa [TopPair.singularChainComplexMap_id, id_f, ModuleCat.id_apply] at h
+        (TopPair.Hom.fst unitCircleToPoint.{u}) (⟨1⟩ : ULift.{u} Circle) w)).trans hn))).trans ?_
+  rw [singularChainComplexMap_unitCircleIncl, zero_f]
+  simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
 
 /-- **The model cycle commutes with a change of coefficients**: the change of coefficients along a
 ring homomorphism `f : R →+* S` (`SSetPair.restrictScalarsChainMap` along

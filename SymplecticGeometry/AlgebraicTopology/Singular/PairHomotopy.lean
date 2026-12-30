@@ -31,9 +31,10 @@ with the quotient maps written as `TopPair.singularChainComplexπFst`).
 This is the naturality of the prism operator, in its relative form.
 
 The homotopy formula of a chain homotopy at a cycle (Tau Ceti's `Homotopy.d_hom_apply_of_d_eq_zero`)
-gives relative cycles: if `H` is a homotopy of maps of pairs from `p ≫ s` to `g`, and `g ≫ k`
-induces zero on relative chains, then for a relative cycle `x` and a relative chain `y` with
-$dy = p_* x$, the chain $k_*(-H(x) + s_* y)$ is a relative cycle
+gives relative cycles: if `H` is a homotopy of maps of pairs from `p ≫ s` to `g`, then for a
+relative cycle `x` and a relative chain `y` with $dy = p_* x$, the boundary of $-H(x) + s_* y$ is
+$g_* x$ (`TopPair.Homotopy.d_neg_hom_add_singularChainComplexMap_f`). So if `g ≫ k` induces zero
+on relative chains, the chain $k_*(-H(x) + s_* y)$ is a relative cycle
 (`TopPair.Homotopy.d_singularChainComplexMap_f_neg_hom_add`).
 
 These chain homotopies also commute with a change of coefficients along a ring homomorphism
@@ -122,12 +123,32 @@ namespace TopPair.Homotopy
 variable {R : Type*} [Ring R] (M : ModuleCat.{w} R) {P Q P' P'' : TopPair.{w}}
   {p : P ⟶ Q} {s : Q ⟶ P'} {g : P ⟶ P'}
 
+/-- **The boundary of a chain built from a homotopy through `Q`.** Let `H` be a homotopy of maps of
+pairs from `p ≫ s`, for maps of pairs `p : P ⟶ Q` and `s : Q ⟶ P'`, to `g : P ⟶ P'`. If `x` is a
+relative `n`-cycle of `P` and `y` a relative `(n + 1)`-chain of `Q` with $dy = p_* x$, then
+$d(-H(x) + s_* y) = g_* x$, since the homotopy formula gives $d H(x) = s_* p_* x - g_* x$. -/
+theorem d_neg_hom_add_singularChainComplexMap_f (H : Homotopy (p ≫ s) g) {n : ℕ}
+    (x : (P.singularChainComplex M).X n) (y : (Q.singularChainComplex M).X (n + 1))
+    (hx : (P.singularChainComplex M).d n (n - 1) x = 0)
+    (hy : (Q.singularChainComplex M).d (n + 1) n y = (TopPair.singularChainComplexMap p M).f n x) :
+    (P'.singularChainComplex M).d (n + 1) n
+      (-(H.singularChainComplexMap M).hom n (n + 1) x +
+        (TopPair.singularChainComplexMap s M).f (n + 1) y) =
+      (TopPair.singularChainComplexMap g M).f n x := by
+  -- The homotopy formula at the cycle `x`: `(p ≫ s) x = d (H x) + g x`.
+  have hH := (H.singularChainComplexMap M).d_hom_apply_of_d_eq_zero x hx
+  have hf : (TopPair.singularChainComplexMap (p ≫ s) M).f n x =
+      (TopPair.singularChainComplexMap s M).f n ((TopPair.singularChainComplexMap p M).f n x) := by
+    rw [TopPair.singularChainComplexMap_comp, HomologicalComplex.comp_f, ModuleCat.comp_apply]
+  rw [hf] at hH
+  rw [map_add, map_neg, HomologicalComplex.Hom.comm_apply, hy, hH, neg_sub, sub_add_cancel]
+
 /-- **The relative cycle of a homotopy from a map through `Q`.** Let `H` be a homotopy of maps of
 pairs from `p ≫ s`, for maps of pairs `p : P ⟶ Q` and `s : Q ⟶ P'`, to `g : P ⟶ P'`, and let
 `k : P' ⟶ P''` be a map of pairs such that `g ≫ k` induces zero on relative singular chains. If
 `x` is a relative `n`-cycle of `P` and `y` a relative `(n + 1)`-chain of `Q` with
-$dy = p_* x$, then $k_*(-H(x) + s_* y)$ is a relative cycle of `P''`. Indeed the homotopy
-formula $d H(x) = s_* p_* x - g_* x$ gives $d(-H(x) + s_* y) = g_* x$, which `k` kills. -/
+$dy = p_* x$, then $k_*(-H(x) + s_* y)$ is a relative cycle of `P''`: its boundary is
+$k_* g_* x$ by `d_neg_hom_add_singularChainComplexMap_f`, which is zero. -/
 theorem d_singularChainComplexMap_f_neg_hom_add (H : Homotopy (p ≫ s) g) (k : P' ⟶ P'')
     (hk : TopPair.singularChainComplexMap (g ≫ k) M = 0) {n : ℕ}
     (x : (P.singularChainComplex M).X n) (y : (Q.singularChainComplex M).X (n + 1))
@@ -136,15 +157,9 @@ theorem d_singularChainComplexMap_f_neg_hom_add (H : Homotopy (p ≫ s) g) (k : 
     (P''.singularChainComplex M).d (n + 1) n ((TopPair.singularChainComplexMap k M).f (n + 1)
       (-(H.singularChainComplexMap M).hom n (n + 1) x +
         (TopPair.singularChainComplexMap s M).f (n + 1) y)) = 0 := by
-  -- The homotopy formula at the cycle `x`: `(p ≫ s) x = d (H x) + g x`.
-  have hH := (H.singularChainComplexMap M).d_hom_apply_of_d_eq_zero x hx
-  have hf : (TopPair.singularChainComplexMap (p ≫ s) M).f n x =
-      (TopPair.singularChainComplexMap s M).f n ((TopPair.singularChainComplexMap p M).f n x) := by
-    rw [TopPair.singularChainComplexMap_comp, HomologicalComplex.comp_f, ModuleCat.comp_apply]
-  rw [hf] at hH
-  rw [HomologicalComplex.Hom.comm_apply, map_add, map_neg, HomologicalComplex.Hom.comm_apply, hy,
-    hH, neg_sub, sub_add_cancel, ← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
-    ← TopPair.singularChainComplexMap_comp, hk, HomologicalComplex.zero_f]
+  rw [HomologicalComplex.Hom.comm_apply, d_neg_hom_add_singularChainComplexMap_f M H x y hx hy,
+    ← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, ← TopPair.singularChainComplexMap_comp,
+    hk, HomologicalComplex.zero_f]
   simp only [ModuleCat.hom_zero, LinearMap.zero_apply]
 
 end TopPair.Homotopy
