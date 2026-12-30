@@ -15,8 +15,8 @@ import SymplecticGeometry.CategoryTheory.Endomorphism
 
 This file defines the action of the groups of the thickening data on the thickened maps
 (`SymplecticGeometry.StableMap.ThickenedMap`) and on the thickened spaces
-(`SymplecticGeometry.StableMap.thickened`) of `StableMap/Thickening.lean`
-([Pardon2016], Definition 9.2.4).
+(`SymplecticGeometry.StableMap.thickened`, [Pardon2016], Definition 9.2.4) of
+`StableMap/Thickening.lean`.
 
 A family `γ` of elements of the groups of the data acts on the thickened maps (an `SMul`
 instance): `γ α` acts on the presentation at each datum `α` (`ThickenedMap.smul_presentation`),
@@ -37,8 +37,8 @@ keeps the curve (`ThickenedMap.KeepsCurve`; the builder takes its source to be a
 a functor to thickened maps, here the identity), fully faithful as the action reflects arrows
 (`ThickenedMap.KeepsCurve.ReflectsArrows`), so the action keeps the finiteness of the automorphism
 group (`ThickenedMap.finite_aut_smul_iff`) and descends to a `MulAction` on the thickened space
-(`thickened.smul_mk`), for which the
-Kuranishi maps are equivariant (`SymplecticGeometry.StableMap.kuranishi_act`).
+(`thickened.smul_mk`), for which the Kuranishi maps are equivariant
+(`SymplecticGeometry.StableMap.kuranishi_act`).
 
 The action of the groups of the data moves the image in the charts by the homeomorphism
 `SymplecticGeometry.StableMap.chartSMulHomeomorph`, made of their actions on the total spaces of
