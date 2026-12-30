@@ -146,6 +146,12 @@ theorem reglueVector_inr_inr (j : Fin r) :
     ζ.reglueVector φ σ x (.inr (.inr j)) = toHomogeneous (φ.toIso (x j)).2 := by
   rw [reglueVector_def, Sum.elim_inr, StableCurve.TreeCurve.reglueMarks_inr]
 
+/-- With node positions `0`, the vector of the flag point of a branch is its vector
+`ζ.specialVector φ`: the flag points do not move. -/
+theorem reglueVector_zero_inl (e : T.Flag × Bool) :
+    ζ.reglueVector φ 0 x (.inl e) = ζ.specialVector φ (.inl e) := by
+  rw [reglueVector_inl, specialVector_inl, Pi.zero_apply]
+
 /-- The vectors of the special points at a regluing parameter are nonzero. -/
 theorem reglueVector_ne_zero (p : T.Flag × Bool ⊕ (Fin n ⊕ Fin r)) :
     ζ.reglueVector φ σ x p ≠ 0 := by
@@ -365,7 +371,9 @@ theorem isStable_plumbedTree (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingPar
 
 /-- **The plumbed curve of a regluing parameter**: the plumbed tree `ζ.plumbedTree p hp` as a
 marked nodal curve with `n` ordered and `r` auxiliary marks, of the same type as the curves
-`c.fibre b` of the chart. -/
+`c.fibre b` of the chart. Its body is exposed, so that the glued curve of the plumbed curve is
+that of the plumbed tree, into which `CurveChart.BranchCoordinates.plumbedProj` maps. -/
+@[expose]
 def plumbedCurve (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters) :
     AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r) :=
   (ζ.plumbedTree p hp).toAuxiliaryMarkedCurve

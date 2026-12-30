@@ -87,10 +87,9 @@ theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj (F : X.Sheaf A) :
   refine (cancel_epi (stalkPullbackIso B H.inv ((sheafCompose _ G).obj F) (H.hom x)).hom).1 ?_
   -- the left side is `G` applied to the identification of the stalks of `F` at `H.inv (H.hom x)`
   -- and at `x`
-  refine (whisker_eq _ (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans
-    ((eq_whisker (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app
-      B H ((sheafCompose _ G).obj F) x) _).trans
-    ((Presheaf.stalkSpecializes_comp_stalkCompIso_hom G x F.presheaf _).trans ?_)))
+  refine (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_assoc
+    B H ((sheafCompose _ G).obj F) x _).trans
+    ((Presheaf.stalkSpecializes_comp_stalkCompIso_hom G x F.presheaf _).trans ?_)
   -- and so is the right side
   refine Eq.symm ((whisker_eq _ (eq_whisker hm _)).trans ?_)
   refine (whisker_eq _ ((Category.assoc _ _ _).trans
