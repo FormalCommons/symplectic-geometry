@@ -415,6 +415,90 @@ theorem restrictLineBaseChangeIso_hom_tmul (t : Iic s) (a b : k) (y : o.line s) 
       (Module.Invertible.leftCancelRightDualEquiv_tmul_tmul y x f).trans
         (int_smul_eq_zsmul (o.line t).isModule _ _)
 
+/-- `restrictLineBaseChangeIso` intertwines the coboundaries: followed by the inverse of the
+coboundary `o_t ≅ o_t'` of `o`, it is the inverse of the coboundary of the restricted data on the
+second factor followed by `restrictLineBaseChangeIso`. -/
+theorem restrictLineBaseChangeIso_hom_comp_ofHom_baseChange_coboundary_inv {t t' : Iic s}
+    (htt' : t < t') (hdim : dim t' = dim t + 1) :
+    (o.restrictLineBaseChangeIso s t').hom ≫
+      ModuleCat.ofHom ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).inv.hom.baseChange k) =
+    ModuleCat.of k (k ⊗[ℤ] o.line s) ◁
+        ModuleCat.ofHom ((o.restrictCoboundary s htt' hdim).inv.hom.baseChange k) ≫
+      (o.restrictLineBaseChangeIso s t).hom := by
+  refine ModuleCat.MonoidalCategory.tensor_ext fun x z ↦ ?_
+  induction x using TensorProduct.induction_on with
+  | zero => simp
+  | add x x' hx hx' => simp only [add_tmul, map_add, hx, hx']
+  | tmul a y =>
+  induction z using TensorProduct.induction_on with
+  | zero => simp
+  | add z z' hz hz' => simp only [tmul_add, map_add, hz, hz']
+  | tmul b l =>
+  induction l using TensorProduct.induction_on with
+  | zero =>
+    -- `erw`: the zero of `o_t' ⊗ o_s^∨` given by the induction is that of `o.restrictLine s t'`
+    -- only up to unfolding `restrictLine`.
+    erw [tmul_zero, tmul_zero]; simp
+  | add l l' hl hl' =>
+    -- `erw`: as for the zero.
+    erw [tmul_add, tmul_add, map_add, map_add, hl, hl']
+  | tmul x f =>
+  rw [← o.restrictLineTmul_def s x f, ModuleCat.hom_comp, ModuleCat.hom_comp,
+    LinearMap.comp_apply, LinearMap.comp_apply, ModuleCat.hom_whiskerLeft, ModuleCat.hom_ofHom,
+    ModuleCat.hom_ofHom, LinearMap.lTensor_tmul, LinearMap.baseChange_tmul,
+    o.restrictCoboundary_inv_tmul, o.restrictLineBaseChangeIso_hom_tmul,
+    o.restrictLineBaseChangeIso_hom_tmul, LinearMap.baseChange_tmul, map_zsmul]
+
+/-- The currying of the twists by `k ⊗ o_s` and `k ⊗ (o_t ⊗ o_s^∨)`, followed by the twist by
+`restrictLineBaseChangeIso`, commutes with the coboundaries: precomposing with the coboundary of
+`o` after it agrees with precomposing with the coboundary of the restricted data before it. -/
+@[reassoc]
+theorem sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv_comp_pre
+    {Z : TopCat.{u}} (G : TopCat.Sheaf (ModuleCat.{u} k) Z) {t t' : Iic s} (htt' : t < t')
+    (hdim : dim t' = dim t + 1) :
+    (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+        (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app G ≫
+      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app G ≫
+      (sheafCompose_map _ (pre (ModuleCat.ofHom
+        ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).inv.hom.baseChange k)))).app G =
+    (sheafCompose_map _ (pre (ModuleCat.ofHom
+        ((o.restrictCoboundary s htt' hdim).inv.hom.baseChange k)))).app
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).obj G) ≫
+      (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+        (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t'))).inv.app G ≫
+      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t').inv)).app G := by
+  have h : 𝟙 (ModuleCat.of k (k ⊗[ℤ] o.line s)) ▷ ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t') ≫
+      (o.restrictLineBaseChangeIso s t').hom ≫ ModuleCat.ofHom
+        ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).inv.hom.baseChange k) =
+      ModuleCat.of k (k ⊗[ℤ] o.line s) ◁ ModuleCat.ofHom
+        ((o.restrictCoboundary s htt' hdim).inv.hom.baseChange k) ≫
+        (o.restrictLineBaseChangeIso s t).hom := by
+    rw [id_whiskerRight, Category.id_comp]
+    exact o.restrictLineBaseChangeIso_hom_comp_ofHom_baseChange_coboundary_inv s htt' hdim
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  have H := pre_app_comp_pre_app_comp_ihomCurry_comp_ihom_map_pre_app_eq _ _ _ _ _ h
+    (G.obj.obj U)
+  simp only [pre_id, NatTrans.id_app, CategoryTheory.Functor.map_id, Category.comp_id] at H
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    Sheaf.sheafComposeIhomTensorIso_inv_app_hom_app, sheafCompose_map_app_hom,
+    Functor.whiskerLeft_app]
+  have : IsIso ((pre (o.restrictLineBaseChangeIso s t).hom).app (G.obj.obj U)) :=
+    ⟨(pre (o.restrictLineBaseChangeIso s t).inv).app (G.obj.obj U), by
+      simp only [← NatTrans.comp_app, ← pre_map, Iso.hom_inv_id, Iso.inv_hom_id, pre_id,
+        NatTrans.id_app, and_self]⟩
+  have : IsIso (ihomCurry (ModuleCat.of k (k ⊗[ℤ] o.line s))
+      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)) (G.obj.obj U)) :=
+    (ihomCurryIso _ _ _).isIso_hom
+  rw [← cancel_epi ((pre (o.restrictLineBaseChangeIso s t).hom).app (G.obj.obj U) ≫
+    ihomCurry _ _ (G.obj.obj U))]
+  simp only [Category.assoc, ihomCurry_ihomUncurry_assoc]
+  rw [← NatTrans.comp_app_assoc, ← pre_map, Iso.inv_hom_id, pre_id, NatTrans.id_app,
+    Category.id_comp]
+  erw [reassoc_of% H.symm]
+  rw [ihomCurry_ihomUncurry_assoc, ← NatTrans.comp_app (pre _), ← pre_map, Iso.inv_hom_id,
+    pre_id, NatTrans.id_app, Category.comp_id]
+
+
 variable [Finite S] (I : Finset A) (t : Iic s)
 
 /-- The isomorphism of condition 3 of the restricted orientation data at `I` and `t ≤ s`, pushed
@@ -554,8 +638,7 @@ theorem restrictNormalPushforwardIso_hom :
   by
   rw [restrictNormalPushforwardIso_def]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_inv,
-    Iso.symm_inv, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv, Category.assoc,
-    Functor.map_comp]
+    Category.assoc, Functor.map_comp]
   erw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom]
   erw [Iso.app_hom, Iso.symm_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv]
   rfl
@@ -599,34 +682,6 @@ theorem pushforward_mapIso_restrictNormalIso :
   Iso.ext <| by
     simp [restrictNormalIso_def]
 
-theorem whiskerLeft_restrictCoboundary_hom_comp_restrictLineBaseChangeIso_hom {t t' : Iic s}
-    (htt' : t < t') (hdim : dim t' = dim t + 1) :
-    ModuleCat.of k (k ⊗[ℤ] o.line s) ◁
-        ModuleCat.ofHom ((o.restrictCoboundary s htt' hdim).hom.hom.baseChange k) ≫
-      (o.restrictLineBaseChangeIso s t').hom =
-    (o.restrictLineBaseChangeIso s t).hom ≫
-      ModuleCat.ofHom ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).hom.hom.baseChange k) := by
-  refine ModuleCat.MonoidalCategory.tensor_ext fun x z ↦ ?_
-  induction x using TensorProduct.induction_on with
-  | zero => simp
-  | add x x' hx hx' => simp only [add_tmul, map_add, hx, hx']
-  | tmul a y =>
-  induction z using TensorProduct.induction_on with
-  | zero => simp
-  | add z z' hz hz' => simp only [tmul_add, map_add, hz, hz']
-  | tmul b l =>
-  induction l using TensorProduct.induction_on with
-  | zero =>
-    erw [tmul_zero, tmul_zero]; simp
-  | add l l' hl hl' =>
-    erw [tmul_add, tmul_add, map_add, map_add, hl, hl']
-  | tmul x f =>
-  rw [← o.restrictLineTmul_def s x f, ModuleCat.hom_comp, ModuleCat.hom_comp,
-    LinearMap.comp_apply, LinearMap.comp_apply, ModuleCat.hom_whiskerLeft, ModuleCat.hom_ofHom,
-    ModuleCat.hom_ofHom,
-    LinearMap.lTensor_tmul, LinearMap.baseChange_tmul, o.restrictCoboundary_hom_tmul,
-    o.restrictLineBaseChangeIso_hom_tmul, o.restrictLineBaseChangeIso_hom_tmul,
-    LinearMap.baseChange_tmul, map_zsmul]
 
 
 
@@ -679,18 +734,18 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
     restrictNormalPushforwardIso_hom]
   simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [o.normalIso_coboundary I (Subtype.coe_lt_coe.2 htt') hdim]
-  simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp]
+  simp only [Preadditive.comp_zsmul]
   congr 1
   rw [← Functor.map_comp_assoc (Sheaf.pullback _ _)
-    (σ.restrictRegStratumIicOrientationSheafIso k I s t').inv, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
-    Category.id_comp]
+    (σ.restrictRegStratumIicOrientationSheafIso k I s t').inv, Iso.inv_hom_id,
+    CategoryTheory.Functor.map_id, Category.id_comp]
   simp only [← Category.assoc]
   congr 2
   simp only [Category.assoc]
+  rw [o.sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv_comp_pre_assoc s
+    _ htt' hdim]
   trace_state
   sorry
-
-
 
 end Restrict
 
