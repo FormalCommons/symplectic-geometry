@@ -426,21 +426,16 @@ theorem restrictLineBaseChangeIso_hom_comp_ofHom_baseChange_coboundary_inv {t t'
         ModuleCat.ofHom ((o.restrictCoboundary s htt' hdim).inv.hom.baseChange k) ≫
       (o.restrictLineBaseChangeIso s t).hom := by
   refine ModuleCat.MonoidalCategory.tensor_ext fun x z ↦ ?_
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | add x x' hx hx' => simp only [add_tmul, map_add, hx, hx']
   | tmul a y =>
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | add z z' hz hz' => simp only [tmul_add, map_add, hz, hz']
   | tmul b l =>
-  induction l using TensorProduct.induction_on with
-  | zero =>
-    -- `erw`: the zero of `o_t' ⊗ o_s^∨` given by the induction is that of `o.restrictLine s t'`
-    -- only up to unfolding `restrictLine`.
-    erw [tmul_zero, tmul_zero]; simp
+  induction l using TensorProduct.inductionOn with
   | add l l' hl hl' =>
-    -- `erw`: as for the zero.
+    -- `erw`: the sum in `o_t' ⊗ o_s^∨` given by the induction is that of `o.restrictLine s t'`
+    -- only up to unfolding `restrictLine`.
     erw [tmul_add, tmul_add, map_add, map_add, hl, hl']
   | tmul x f =>
   rw [← o.restrictLineTmul_def s x f, ModuleCat.hom_comp, ModuleCat.hom_comp,
@@ -685,6 +680,11 @@ theorem pushforward_mapIso_restrictNormalIso :
 
 
 
+/-- **Compatibility of the restricted condition 3 with the coboundaries.** For `t < t'` in `Iic s`
+with `dim t' = dim t + 1`, `restrictNormalIso s I t` is `(-1)^(∑ α ∈ I, dim E_α)` times the
+precomposition with the inverse of `restrictCoboundary s htt' hdim`, followed by the pullback of
+`restrictNormalIso s I t'` to the closed stratum of `t` and the boundary map of the restricted
+stratification: the field `normalIso_coboundary` for the restricted data. -/
 theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
     (hdim : dim t' = dim t + 1) :
     letI := (σ.restrictAtlas s).regLocusChartedSpace I
@@ -710,8 +710,8 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
                 (σ := σ.restrictCellLikeStratification s) (I := I) htt'.le)))).map
             (o.restrictNormalIso s I t').hom ≫
           (σ.restrictCellLikeStratification s).regStratumBoundaryMap I k htt' hdim) := by
-  letI := (σ.restrictAtlas s).regLocusChartedSpace I
-  letI := 𝒜.regLocusChartedSpace I
+  let := (σ.restrictAtlas s).regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace I
   apply (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
     (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
       (σ.restrictRegStratumIicHomeomorph I s t)).hom).map_injective
@@ -744,7 +744,7 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
   simp only [Category.assoc]
   rw [o.sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv_comp_pre_assoc s
     _ htt' hdim]
-  trace_state
+  -- The rest is a coherence of the transports; see the pull request's *Progress*.
   sorry
 
 end Restrict
