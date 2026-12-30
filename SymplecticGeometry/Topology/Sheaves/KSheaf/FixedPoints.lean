@@ -31,9 +31,11 @@ neighbourhood `U` of `K`, and `φ i` fixes that section on a smaller open neighb
 
 ## Main declarations
 
-* `TopCat.Sheaf.kFixedPointsSubmodule F φ K`: the germs along `K` that every `φ i` fixes, as a
-  submodule of the value on `K` of the K-presheaf of `F`; as a functor of `K`,
-  `TopCat.Sheaf.kFixedPointsFunctor F φ`.
+* `TopCat.Sheaf.kFixedPointsFunctor F φ`: the germs along compact sets that every `φ i` fixes,
+  as a subfunctor of the K-presheaf of `F`. It is the general construction
+  `CategoryTheory.Functor.fixedSubfunctor` for the K-presheaf of `F` and the endomorphisms
+  `Presheaf.toKPresheafFunctorMap (φ i)`, so its value on `K` is the submodule
+  `CategoryTheory.Functor.fixedSubmodule` of the germs along `K` that every `φ i` fixes.
 * `TopCat.Sheaf.toKPresheafFixedPointsIso F φ`: for finite `ι`, the natural isomorphism from the
   K-presheaf of `TopCat.Sheaf.fixedPoints F φ` to `TopCat.Sheaf.kFixedPointsFunctor F φ`, and
   `TopCat.Sheaf.coe_toKPresheafFixedPointsIso_hom_app_kGerm_apply`: it sends the germ along `K` of
@@ -59,57 +61,21 @@ namespace TopCat.Sheaf
 variable {k : Type u} [Ring k] {X : TopCat.{u}} (F : X.Sheaf (ModuleCat.{u} k)) {ι : Type*}
   (φ : ι → (F.obj ⟶ F.obj))
 
-/-- The germs along a compact set `K` that every endomorphism `φ i` fixes, as a submodule of the
-value on `K` of the K-presheaf of `F`, on which `φ i` acts by `Presheaf.toKPresheafFunctorMap`. -/
-noncomputable def kFixedPointsSubmodule (K : Compacts X) :
-    _root_.Submodule k ((Presheaf.toKPresheaf F.obj).obj (op K)) :=
-  ⨅ i, LinearMap.eqLocus ((Presheaf.toKPresheafFunctorMap (φ i)).app (op K)).hom LinearMap.id
-
-variable {F φ} in
-theorem mem_kFixedPointsSubmodule_iff {K : Compacts X}
-    {x : (Presheaf.toKPresheaf F.obj).obj (op K)} :
-    x ∈ kFixedPointsSubmodule F φ K ↔
-      ∀ i, (Presheaf.toKPresheafFunctorMap (φ i)).app (op K) x = x := by
-  simp [kFixedPointsSubmodule]
-
-variable {F φ} in
-/-- The restriction maps of the K-presheaf of `F` send germs that every `φ i` fixes to germs that
-every `φ i` fixes. -/
-theorem map_mem_kFixedPointsSubmodule {K L : Compacts X} (f : op K ⟶ op L)
-    {x : (Presheaf.toKPresheaf F.obj).obj (op K)} (hx : x ∈ kFixedPointsSubmodule F φ K) :
-    (Presheaf.toKPresheaf F.obj).map f x ∈ kFixedPointsSubmodule F φ L := by
-  rw [mem_kFixedPointsSubmodule_iff] at hx ⊢
-  intro i
-  rw [NatTrans.naturality_apply, hx i]
-
 /-- The germs along compact sets that every `φ i` fixes, as a functor of the compact set: the
-subfunctor of the K-presheaf of `F` cut out by `TopCat.Sheaf.kFixedPointsSubmodule`. -/
-@[expose, simps obj]
-noncomputable def kFixedPointsFunctor : (Compacts X)ᵒᵖ ⥤ ModuleCat.{u} k where
-  obj K := ModuleCat.of k (kFixedPointsSubmodule F φ K.unop)
-  map f := ModuleCat.ofHom (((Presheaf.toKPresheaf F.obj).map f).hom.restrict
-      fun _ hx ↦ map_mem_kFixedPointsSubmodule f hx)
-  map_id K := by
-    ext x
-    exact congrArg (fun g ↦ g.hom x.val) ((Presheaf.toKPresheaf F.obj).map_id K)
-  map_comp f g := by
-    ext x
-    exact congrArg (fun g ↦ g.hom x.val) ((Presheaf.toKPresheaf F.obj).map_comp f g)
-
-variable {F φ} in
-@[simp]
-theorem coe_kFixedPointsFunctor_map_apply {K L : Compacts X} (f : op K ⟶ op L)
-    (x : (kFixedPointsFunctor F φ).obj (op K)) :
-    (((kFixedPointsFunctor F φ).map f).hom x).val = (Presheaf.toKPresheaf F.obj).map f x.val :=
-  (rfl)
+subfunctor of the K-presheaf of `F` of the germs that every `Presheaf.toKPresheafFunctorMap (φ i)`
+fixes. -/
+noncomputable abbrev kFixedPointsFunctor : (Compacts X)ᵒᵖ ⥤ ModuleCat.{u} k :=
+  (Presheaf.toKPresheaf F.obj).fixedSubfunctor fun i ↦ Presheaf.toKPresheafFunctorMap (φ i)
 
 variable {F φ} in
 /-- The germ along `K` of a section that every `φ i` fixes is a germ that every `φ i` fixes. -/
-theorem kGerm_mem_kFixedPointsSubmodule (K : Compacts X) (U : Opens X) (hU : (K : Set X) ⊆ U)
-    {s : F.obj.obj (op U)} (hs : s ∈ fixedPointsSubmodule F φ U) :
-    Presheaf.kGerm F.obj K U hU s ∈ kFixedPointsSubmodule F φ K := by
-  rw [mem_fixedPointsSubmodule_iff] at hs
-  rw [mem_kFixedPointsSubmodule_iff]
+theorem kGerm_mem_fixedSubmodule (K : Compacts X) (U : Opens X) (hU : (K : Set X) ⊆ U)
+    {s : F.obj.obj (op U)} (hs : s ∈ F.obj.fixedSubmodule φ (op U)) :
+    Presheaf.kGerm F.obj K U hU s ∈
+      (Presheaf.toKPresheaf F.obj).fixedSubmodule (fun i ↦ Presheaf.toKPresheafFunctorMap (φ i))
+        (op K) := by
+  rw [Functor.mem_fixedSubmodule_iff] at hs
+  rw [Functor.mem_fixedSubmodule_iff]
   intro i
   simp only [Presheaf.toKPresheafFunctorMap_app, Presheaf.kGerm_toKPresheafFunctorMapApp_apply,
     hs i]
@@ -119,8 +85,9 @@ every `φ i` fixes. -/
 theorem toKPresheafFunctorMap_fixedPointsι_apply_mem (K : Compacts X)
     (x : (Presheaf.toKPresheaf (fixedPoints F φ).obj).obj (op K)) :
     (Presheaf.toKPresheafFunctorMap (fixedPointsι F φ).hom).app (op K) x ∈
-      kFixedPointsSubmodule F φ K := by
-  rw [mem_kFixedPointsSubmodule_iff]
+      (Presheaf.toKPresheaf F.obj).fixedSubmodule (fun i ↦ Presheaf.toKPresheafFunctorMap (φ i))
+        (op K) := by
+  rw [Functor.mem_fixedSubmodule_iff]
   intro i
   rw [← NatTrans.comp_app_apply, ← Presheaf.toKPresheafFunctor_map,
     ← Presheaf.toKPresheafFunctor_map, ← Functor.map_comp, fixedPointsι_hom_comp]
@@ -166,7 +133,7 @@ theorem toKPresheafFixedPointsHom_surjective [Finite ι] (K : Compacts X) :
     Function.Surjective (toKPresheafFixedPointsHom F φ K) := by
   rintro ⟨y, hy⟩
   obtain ⟨U, hU, s, rfl⟩ := Presheaf.exists_kGerm_apply_eq_of_concreteCategory F.obj y
-  rw [mem_kFixedPointsSubmodule_iff] at hy
+  rw [Functor.mem_fixedSubmodule_iff] at hy
   simp only [Presheaf.toKPresheafFunctorMap_app, Presheaf.kGerm_toKPresheafFunctorMapApp_apply,
     Presheaf.kGerm_apply_eq_kGerm_apply_iff_of_concreteCategory] at hy
   choose W hW iU iV h using hy
@@ -176,8 +143,8 @@ theorem toKPresheafFixedPointsHom_surjective [Finite ι] (K : Compacts X) :
     exact Set.subset_inter hU (Set.subset_iInter hW)
   let j : W' ⟶ U := homOfLE inf_le_left
   have jW (i : ι) : W' ⟶ W i := homOfLE (inf_le_right.trans (iInf_le _ i))
-  have hs : F.obj.map j.op s ∈ fixedPointsSubmodule F φ W' := by
-    rw [mem_fixedPointsSubmodule_iff]
+  have hs : F.obj.map j.op s ∈ F.obj.fixedSubmodule φ (op W') := by
+    rw [Functor.mem_fixedSubmodule_iff]
     intro i
     have e₁ : j = jW i ≫ iU i := Subsingleton.elim _ _
     have e₂ : j = jW i ≫ iV i := Subsingleton.elim _ _
@@ -227,7 +194,7 @@ open neighbourhood `U` of `K` to the germ along `K` of that section of `F`. -/
 theorem coe_toKPresheafFixedPointsIso_hom_app_kGerm_apply [Finite ι] (K : Compacts X)
     (U : Opens X) (hU : (K : Set X) ⊆ U) (s : (fixedPoints F φ).obj.obj (op U)) :
     ((toKPresheafFixedPointsIso F φ).hom.app (op K)
-        (Presheaf.kGerm (fixedPoints F φ).obj K U hU s) : kFixedPointsSubmodule F φ K).val =
+        (Presheaf.kGerm (fixedPoints F φ).obj K U hU s)).val =
       Presheaf.kGerm F.obj K U hU ((fixedPointsι F φ).hom.app (op U) s) := by
   simp only [toKPresheafFixedPointsIso_hom_app, coe_toKPresheafFixedPointsHom_apply,
     Presheaf.toKPresheafFunctorMap_app, Presheaf.kGerm_toKPresheafFunctorMapApp_apply]
@@ -237,9 +204,9 @@ theorem coe_toKPresheafFixedPointsIso_hom_app_kGerm_apply [Finite ι] (K : Compa
 `s`, read as a section of `TopCat.Sheaf.fixedPoints F φ`. -/
 theorem toKPresheafFixedPointsIso_inv_app_kGerm_apply [Finite ι] (K : Compacts X)
     (U : Opens X) (hU : (K : Set X) ⊆ U) (s : F.obj.obj (op U))
-    (hs : s ∈ fixedPointsSubmodule F φ U) :
+    (hs : s ∈ F.obj.fixedSubmodule φ (op U)) :
     (toKPresheafFixedPointsIso F φ).inv.app (op K)
-        (⟨Presheaf.kGerm F.obj K U hU s, kGerm_mem_kFixedPointsSubmodule K U hU hs⟩ :
+        (⟨Presheaf.kGerm F.obj K U hU s, kGerm_mem_fixedSubmodule K U hU hs⟩ :
           (kFixedPointsFunctor F φ).obj (op K)) =
       Presheaf.kGerm (fixedPoints F φ).obj K U hU ((fixedPointsObjEquiv F φ U).symm ⟨s, hs⟩) := by
   have h := coe_toKPresheafFixedPointsIso_hom_app_kGerm_apply F φ K U hU
@@ -247,7 +214,7 @@ theorem toKPresheafFixedPointsIso_inv_app_kGerm_apply [Finite ι] (K : Compacts 
   rw [fixedPointsι_hom_app_fixedPointsObjEquiv_symm_apply] at h
   have h' : (toKPresheafFixedPointsIso F φ).hom.app (op K)
       (Presheaf.kGerm (fixedPoints F φ).obj K U hU ((fixedPointsObjEquiv F φ U).symm ⟨s, hs⟩)) =
-      ⟨Presheaf.kGerm F.obj K U hU s, kGerm_mem_kFixedPointsSubmodule K U hU hs⟩ :=
+      ⟨Presheaf.kGerm F.obj K U hU s, kGerm_mem_fixedSubmodule K U hU hs⟩ :=
     Subtype.ext h
   rw [← h']
   exact Iso.hom_inv_id_app_apply _ _ _
