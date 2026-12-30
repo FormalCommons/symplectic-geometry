@@ -15,9 +15,10 @@ public import Mathlib.Topology.Sets.Opens
 Facts about Tau Ceti's zero sets `TauCeti.kuranishiZeroSet` of a family of Kuranishi maps,
 the domains of the footprint maps of an implicit atlas, and about the restriction
 `TauCeti.ImplicitAtlas.restrictAct` of the action of `Γ_I` on `X_I` to an invariant subset,
-the action of `Γ_I` on the regular locus `X_I^reg` obtained this way, extensionality lemmas for
-Tau Ceti's implicit atlases and their cores, and the regular footprints of an atlas core as opens
-of `X`, which cover `X`.
+the action `TauCeti.ImplicitAtlas.Core.regLocusAct` of `Γ_I` on the regular locus `X_I^reg`
+obtained this way, as Tau Ceti builds `TauCeti.ImplicitAtlas.Core.zeroSetAct`, extensionality
+lemmas for Tau Ceti's implicit atlases and their cores, and the regular footprints of an atlas core
+as opens of `X`, which cover `X`.
 
 ## Main results
 
