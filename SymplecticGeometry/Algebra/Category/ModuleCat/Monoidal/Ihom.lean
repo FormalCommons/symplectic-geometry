@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+public import TauCeti.CategoryTheory.Monoidal.Closed.Swap
+
+import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 /-!
 # The internal hom of modules on elements
@@ -19,11 +22,13 @@ For a commutative ring `R` and `R`-modules `M`, `N`, `P`, the internal hom funct
 evaluates sums, negations, differences and scalar multiples of elements of `(ihom M).obj N`, and
 the zero element, at a point, and says what the currying isomorphism
 `MonoidalClosed.ihomCurryIso M N P : (ihom (M ⊗ N)).obj P ≅ (ihom N).obj ((ihom M).obj P)` does
-on elements. Every `@[simp]` lemma of the file is stated on elements. The equalities of linear
-maps `ModuleCat.ihom_map_hom` and `ModuleCat.pre_app_hom` are not `@[simp]`. A bare
-`rw [ihom_map_hom]` or `rw [pre_app_hom]` finds only an element `g` typed as a term of an internal
-hom such as `(ihom M).obj N`. For a morphism `g`, give `g` explicitly, as in
-`rw [ihom_map_hom f g]` or `rw [pre_app_hom f N g]`, or use `ext` and `simp`.
+on elements, as well as Tau Ceti's exchange of internal homs
+`MonoidalClosed.ihomCompIhomIso M N : ihom M ⋙ ihom N ≅ ihom N ⋙ ihom M`. Every `@[simp]` lemma
+of the file is stated on elements. The equalities of linear maps `ModuleCat.ihom_map_hom` and
+`ModuleCat.pre_app_hom` are not `@[simp]`. A bare `rw [ihom_map_hom]` or `rw [pre_app_hom]` finds
+only an element `g` typed as a term of an internal hom such as `(ihom M).obj N`. For a morphism
+`g`, give `g` explicitly, as in `rw [ihom_map_hom f g]` or `rw [pre_app_hom f N g]`, or use `ext`
+and `simp`.
 
 The statements fix the domain of each linear map, such as `M` for `g : (ihom M).obj N`. Elaborated
 without it, that domain is `Opposite.unop (Opposite.op M)`, which `simp` reduces to `M` in the
@@ -37,9 +42,9 @@ there. These lemmas therefore mark the types of each coercion `DFunLike.coe` and
 `no_index`, so that `simp` looks them up by the maps alone and uses them on `ModuleCat.of` objects
 too. An element of `(ihom M).obj N` and a morphism `M ⟶ N` are the same term with two types, and a
 lemma stated for one does not match the other, so the `@[simp]` lemmas for `ihom M`,
-`MonoidalClosed.pre`, `ihomCurry` and `ihomUncurry` have primed forms for an element typed as a
-morphism. For a morphism, Mathlib's `ModuleCat.hom_add`, `ModuleCat.hom_smul` and their
-neighbours already evaluate sums and scalar multiples.
+`MonoidalClosed.pre`, `ihomCurry`, `ihomUncurry` and `MonoidalClosed.ihomCompIhomIso` have
+primed forms for an element typed as a morphism. For a morphism, Mathlib's `ModuleCat.hom_add`,
+`ModuleCat.hom_smul` and their neighbours already evaluate sums and scalar multiples.
 
 It needs only Mathlib's closed monoidal structure on `ModuleCat R`, and not the filtered colimits
 of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
@@ -57,12 +62,15 @@ of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
   `MonoidalClosed.ihomCurry M N P` sends `f : M ⊗ N ⟶ P` to `n ↦ (m ↦ f (m ⊗ₜ n))`.
 * `ModuleCat.ihomUncurry_hom_tmul`, `ModuleCat.ihomUncurry_hom_tmul'`:
   `MonoidalClosed.ihomUncurry M N P` sends `g : N ⟶ (M ⟶ P)` to the map `m ⊗ₜ n ↦ g n m`.
+* `ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply`,
+  `ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply'`: Tau Ceti's exchange of internal homs
+  `MonoidalClosed.ihomCompIhomIso M N` sends `g : N ⟶ (M ⟶ P)` to `m ↦ (n ↦ g n m)`.
 
 In every item but the third, the primed lemma is the form for an element typed as a morphism.
 
-The last two items are stated for `ihomCurry` and `ihomUncurry`, which Mathlib's `@[simps]`
-lemmas put in place of `(MonoidalClosed.ihomCurryIso M N P).hom` and `.inv`, so that `simp`
-evaluates either direction of the isomorphism on elements.
+The items for `ihomCurry` and `ihomUncurry` are stated for these two maps, which Mathlib's
+`@[simps]` lemmas put in place of `(MonoidalClosed.ihomCurryIso M N P).hom` and `.inv`, so that
+`simp` evaluates either direction of the isomorphism on elements.
 -/
 
 public section
@@ -206,6 +214,36 @@ theorem ihomUncurry_hom_tmul' {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj 
       Hom.hom (A := M) (g.hom n) m :=
   (rfl)
 
+/-- Tau Ceti's exchange of internal homs `MonoidalClosed.ihomCompIhomIso M N`, at `P`, sends
+`g : N ⟶ (M ⟶ P)` to the map that takes `m : M` to the linear map `n ↦ g n m`. -/
+@[simp]
+theorem ihomCompIhomIso_hom_app_hom_apply_hom_apply {M N P : ModuleCat.{u} R}
+    (g : (ihom N).obj ((ihom M).obj P)) (m : M) (n : N) :
+    DFunLike.coe (F := no_index _) (α := no_index _) (Hom.hom (A := N)
+      (DFunLike.coe (F := no_index _) (α := no_index _)
+        (Hom.hom (A := M) (DFunLike.coe (F := no_index _) (α := no_index _)
+          (ConcreteCategory.hom ((MonoidalClosed.ihomCompIhomIso M N).hom.app P)) g)) m)) n =
+      Hom.hom (A := M) (Hom.hom (A := N) g n) m := by
+  rw [← MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry]
+  simp
+
+/-- Tau Ceti's exchange of internal homs `MonoidalClosed.ihomCompIhomIso M N`, at `P`, sends a
+morphism `g : N ⟶ (M ⟶ P)` to the map that takes `m : M` to the linear map `n ↦ g n m`. This is
+`ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply` for `g` typed as a morphism rather than as
+an element of `(ihom N).obj ((ihom M).obj P)`. -/
+@[simp]
+theorem ihomCompIhomIso_hom_app_hom_apply_hom_apply' {M N P : ModuleCat.{u} R}
+    (g : N ⟶ (ihom M).obj P) (m : M) (n : N) :
+    DFunLike.coe (F := no_index _) (α := no_index _) (Hom.hom (A := N)
+      (DFunLike.coe (F := no_index _) (α := no_index _)
+        -- `α` is the source of the map: left to elaboration, it would be the type of `g`, which
+        -- `simp` cannot match with the source of the map in a goal.
+        (Hom.hom (A := M)
+          (DFunLike.coe (F := no_index _) (α := no_index ((ihom M ⋙ ihom N).obj P).carrier)
+            (ConcreteCategory.hom ((MonoidalClosed.ihomCompIhomIso M N).hom.app P)) g)) m)) n =
+      Hom.hom (A := M) (g.hom n) m :=
+  ihomCompIhomIso_hom_app_hom_apply_hom_apply g m n
+
 section Tests
 
 variable {X Y Z : Type u} [AddCommGroup X] [Module R X] [AddCommGroup Y] [Module R Y]
@@ -302,6 +340,14 @@ example (c : R) (g h : (ihom (of R X)).obj (of R Y)) (x : X) :
 
 example (f : of R Y ⟶ of R Z) (c : R) (g : (ihom (of R X)).obj (of R Y)) (x : X) :
     ((ihom (of R X)).map f (c • g)).hom x = c • f (g.hom x) := by
+  simp
+
+example {M N P : ModuleCat.{u} R} (g : (ihom N).obj ((ihom M).obj P)) (m : M) (n : N) :
+    (((MonoidalClosed.ihomCompIhomIso M N).hom.app P g).hom m).hom n = (g.hom n).hom m := by
+  simp
+
+example {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj P) (m : M) (n : N) :
+    (((MonoidalClosed.ihomCompIhomIso M N).hom.app P g).hom m).hom n = (g n).hom m := by
   simp
 
 end Tests
