@@ -37,9 +37,10 @@ The point with coordinate `w` at the image of a branch `e` of `C` is then the im
 the point `ofHomogeneous (Z e *ᵥ ![w, 1])` of the component of `e`
 (`CurveChart.BranchCoordinates.pt_ofMobiusMatrix_branchEquiv`).
 
-This is the converse of `StableCurve.genusZeroMobiusMatrix` (`GenusZeroChart/MobiusMatrix.lean`),
-which reads branch coordinates of the genus-zero chart as matrices; the proofs of the fields of
-the branch coordinates follow `StableCurve.radiusTwoDiscs_genusZeroMobiusMatrix` read backwards.
+This is the converse of `CurveChart.BranchCoordinates.mobiusMatrix` (`BranchCoordinateTree.lean`),
+which reads branch coordinates as matrices through an arrow to a tree of spheres; the proofs of
+the fields of the branch coordinates follow
+`CurveChart.BranchCoordinates.radiusTwoDiscs_mobiusMatrix` read backwards.
 The rescaled centred coordinates of a tree of spheres are such matrices
 (`TreeCurve.eventually_radiusTwoDiscs_centeredCoord_mul_dilation`).
 
@@ -76,9 +77,6 @@ namespace CurveChart
 variable {g n r : ℕ} {c : CurveChart g n r} {b₀ : c.B}
   {C : StableCurve.TreeCurve (Fin n ⊕ Fin r)}
 
--- The restriction `Iso.componentDiffeomorph` asks for connected components; those of the curve
--- over `b₀` are connected since it is a prestable domain, which the `letI` below records.
-
 /-- **The coordinate at a branch given by a Möbius matrix on a tree of spheres.** For an
 isomorphism `φ` from the tree of spheres `C` onto the curve over `b₀` and a matrix `Z e'` at each
 branch `e'` of `C`, the coordinate at the branch `e` of the curve over `b₀` is the Möbius
@@ -87,7 +85,6 @@ of `C` that `φ` sends to `e`. -/
 def mobiusCoord (φ : AuxiliaryIso 𝓘(ℂ) ∞ C.marking (c.fibre b₀).marking)
     (Z : C.Flag × Bool → GL (Fin 2) ℂ) (e : (c.fibre b₀).Flag × Bool) :
     OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ (c.fibre b₀).X (flagPoint (c.fibre b₀).data e).1 :=
-  letI := fun i ↦ (c.isStableDomainCurve_fibre b₀).isPrestableDomain.connectedSpace i
   (Diffeomorph.constSmul 𝓘(ℂ) ∞ (Z (φ.toIso.branchEquiv.symm e))).trans
     (φ.toIso.symm.componentDiffeomorph _).symm
 
@@ -96,7 +93,6 @@ variable (φ : AuxiliaryIso 𝓘(ℂ) ∞ C.marking (c.fibre b₀).marking)
 
 theorem mobiusCoord_def (e : (c.fibre b₀).Flag × Bool) :
     mobiusCoord φ Z e =
-      letI := fun i ↦ (c.isStableDomainCurve_fibre b₀).isPrestableDomain.connectedSpace i
       (Diffeomorph.constSmul 𝓘(ℂ) ∞ (Z (φ.toIso.branchEquiv.symm e))).trans
       (φ.toIso.symm.componentDiffeomorph _).symm :=
   (rfl)
@@ -107,7 +103,6 @@ theorem mk_mobiusCoord (e : (c.fibre b₀).Flag × Bool) (w : OnePoint ℂ) :
     (⟨_, mobiusCoord φ Z e w⟩ : Σ i, (c.fibre b₀).X i) =
       φ ⟨(flagPoint C.data (φ.toIso.branchEquiv.symm e)).1,
         Z (φ.toIso.branchEquiv.symm e) • w⟩ := by
-  let := fun i ↦ (c.isStableDomainCurve_fibre b₀).isPrestableDomain.connectedSpace i
   rw [mobiusCoord_def, Diffeomorph.coe_trans, Function.comp_apply,
     Diffeomorph.constSmul_apply, Iso.mk_componentDiffeomorph_symm_apply, Iso.symm_symm,
     AuxiliaryIso.coe_toIso, ← Iso.branchEquiv_symm, Iso.fst_flagPoint_branchEquiv]
