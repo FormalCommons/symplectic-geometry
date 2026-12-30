@@ -279,17 +279,6 @@ variable {G : Type*} [Group G] {X Y : TopCat.{u}} {σ : G →* (X ≃ₜ X)} {ρ
   [(CategoryTheory.forget A).ReflectsIsomorphisms]
   {F : Y.Sheaf A} (e : EquivariantStructure ρ F)
 
-/-- Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` commutes with the identifications of stalks
-along an equality `x = x'` of points: that of the stalks of `F` at `f x` and `f x'`, and that of
-the stalks of `f^* F` at `x` and `x'`. -/
-@[reassoc]
-theorem _root_.TopCat.Sheaf.eqToHom_comp_stalkPullbackIso_hom (f : X ⟶ Y) {x x' : X} (h : x = x') :
-    eqToHom (congrArg F.presheaf.stalk (congrArg f h)) ≫ (Sheaf.stalkPullbackIso A f F x').hom =
-      (Sheaf.stalkPullbackIso A f F x).hom ≫
-        eqToHom (congrArg ((Sheaf.pullback A f).obj F).presheaf.stalk h) := by
-  subst h
-  simp
-
 /-- On stalks, the isomorphism of `g` of the pullback `f^* F` is that of `F`: at a point `x`,
 Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` carries the isomorphism from the stalk of `F` at `f x`
 to that at `ρ g (f x) = f (σ g x)`, induced by the isomorphism of `g` of `e`
@@ -343,7 +332,8 @@ theorem stalkPullbackIso_hom_comp_pullback_stalkAction (f : X ⟶ Y)
     _).trans ((Category.assoc _ _ _).trans
       (Eq.trans (whisker_eq _ ?_) (Category.assoc _ _ _).symm))
   exact (Category.assoc _ _ _).trans ((whisker_eq _
-    (Sheaf.eqToHom_comp_stalkPullbackIso_hom f hx).symm).trans (eqToHom_trans_assoc _ _ _))
+    (eqToHom_iso_hom_naturality (fun x ↦ Sheaf.stalkPullbackIso A f F x) hx)).trans
+      (eqToHom_trans_assoc _ _ _))
 
 /-- For `g` that fixes `x`, `g` acts on the stalk of the pullback `f^* F` at `x` by the identity
 exactly when it acts on the stalk of `F` at `f x` by the identity. -/
