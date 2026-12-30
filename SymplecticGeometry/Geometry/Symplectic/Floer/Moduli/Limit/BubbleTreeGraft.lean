@@ -64,10 +64,6 @@ the stability of the constant levels pass to the grafted tree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq`: a level `x` of
   the grafted tree with a constant sphere has at least two children when this holds on every
   `S k` and at the level of `T` that is `x`, if there is one.
-* `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_single_parent_eq_some`,
-  `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_graft_single_of_graftSphere_eq`: when
-  at least two trees are grafted onto a single level at distinct points, that level has at least
-  two children, whatever its sphere, and the previous result holds without a hypothesis on it.
 
 ## References
 
@@ -541,39 +537,6 @@ theorem isFullSubtreeEmbedding_graftInr (u : T.ι → OnePoint ℂ → M)
   sphere_eq := graftSphere_graftInr u v k
 
 end Sphere
-
-/-- **The junction of several trees under one level**: when at least two trees are grafted, at
-distinct points, onto the tree with a single level, that level has at least two children. With a
-constant sphere at a point `m` on that level, the spheres of the grafted tree are attached
-(`isAttached_graftSphere`, `isAttached_const`) when those of the grafted trees are and their roots
-all take the value `m` at `∞`. -/
-theorem two_le_natCard_graft_single_parent_eq_some {pt : κ → ℝ × ℝ}
-    {S : (k : κ) → BubbleLevelTree (pt k)} (hκ : 2 ≤ Nat.card κ) (hpt : pt.Injective) :
-    2 ≤ Nat.card {b // ((single w₀).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
-      (fun _ _ h ↦ nomatch h)).parent b = some ((single w₀).graftInl (fun _ ↦ ()) pt S
-        (fun _ _ _ h ↦ hpt h) (fun _ _ h ↦ nomatch h) ())} :=
-  hκ.trans <| (Nat.card_congr (Equiv.subtypeUnivEquiv
-    (p := fun k : κ ↦ (fun _ ↦ ()) k = ()) fun _ ↦ rfl)).ge.trans <|
-    natCard_le_natCard_graft_parent_eq_some_inl (single w₀) (fun _ ↦ ()) pt S _ _ ()
-
-/-- **Grafting several trees onto a single level keeps constant levels stable**: when at least
-two trees are grafted, at distinct points, onto the tree with a single level, every level of the
-grafted tree with a constant sphere has at least two children, provided that this holds on every
-grafted tree. -/
-theorem two_le_natCard_graft_single_of_graftSphere_eq {M : Type*} {pt : κ → ℝ × ℝ}
-    {S : (k : κ) → BubbleLevelTree (pt k)} (hκ : 2 ≤ Nat.card κ) (hpt : pt.Injective)
-    {u : (single w₀).ι → OnePoint ℂ → M} {v : (k : κ) → (S k).ι → OnePoint ℂ → M}
-    (hS : ∀ k, (S k).IsStable (v k))
-    (x : ((single w₀).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
-      (fun _ _ h ↦ nomatch h)).ι)
-    (hx : ∀ z z', graftSphere u v x z = graftSphere u v x z') :
-    2 ≤ Nat.card {b // ((single w₀).graft (fun _ ↦ ()) pt S (fun _ _ _ h ↦ hpt h)
-      (fun _ _ h ↦ nomatch h)).parent b = some x} := by
-  induction x using graft_induction with
-  | inl a => exact two_le_natCard_graft_single_parent_eq_some hκ hpt
-  | inr k j =>
-    exact ((hS k).two_le_natCard j (by simpa using hx)).trans
-      (natCard_parent_eq_some_le_natCard_graft_inr _ _ _ _ _ _ k j)
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
