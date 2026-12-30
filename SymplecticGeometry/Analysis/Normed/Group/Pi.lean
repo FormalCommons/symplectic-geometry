@@ -19,9 +19,11 @@ Mathlib bounds the sup norm of a finite product from above by its coordinates
 (`pi_norm_le_iff_of_nonneg`). This file adds a lower bound in the same spirit: if each coordinate
 of `b` has norm at least `min ‖a i‖ c`, then `‖b‖ ≥ min ‖a‖ c`
 (`min_norm_le_pi_norm_of_forall`). It also computes the sup norm over an index type with one
-element (`Pi.norm_eq_norm_default`), shows that near `0` every coordinate has norm below a given
-`r > 0` over a finite index type (`Pi.eventually_forall_norm_lt`), and computes the sup norm of
-the concatenation of two tuples (`Fin.norm_append`) and the sup distance of two concatenations
+element (`Pi.norm_eq_norm_default`), shows that over a finite index type, near a point whose
+coordinates all have norm below `r`, every coordinate has norm below `r`
+(`Pi.eventually_nhds_forall_norm_lt`; near `0`, for any `r > 0`: `Pi.eventually_forall_norm_lt`),
+and computes the sup norm of the concatenation of two tuples (`Fin.norm_append`) and the sup
+distance of two concatenations
 (`Fin.dist_append`), as rewrite lemmas read off Mathlib's isometry `Fin.appendIsometry`. Last, on
 a set of pairs `(τ, w)` with `τ` in a finite product of copies of `ℝ` and every `τ l ≥ 0`, a
 property that holds near a point `(0, w₀)` holds for every `τ l ≤ a₁` and `w` near `w₀`, for
@@ -61,13 +63,20 @@ theorem Pi.norm_eq_norm_default {ι : Type*} [Fintype ι] [Unique ι] {E : ι �
   simp [Pi.norm_def, Finset.univ_unique]
 
 open scoped Topology in
+/-- In a product over a finite type, if every coordinate of `x₀` has norm less than `r`, then so
+does every coordinate of each point near `x₀`. -/
+theorem Pi.eventually_nhds_forall_norm_lt {ι : Type*} [Finite ι] {E : ι → Type*}
+    [∀ i, SeminormedAddGroup (E i)] {r : ℝ} {x₀ : ∀ i, E i} (h : ∀ i, ‖x₀ i‖ < r) :
+    ∀ᶠ x in 𝓝 x₀, ∀ i, ‖x i‖ < r :=
+  Filter.eventually_all.2 fun i ↦ ((continuous_apply i).norm.tendsto x₀).eventually_lt_const (h i)
+
+open scoped Topology in
 /-- Near `0` in a product over a finite type, every coordinate has norm less than a given
 `r > 0`. -/
 theorem Pi.eventually_forall_norm_lt {ι : Type*} [Finite ι] {E : ι → Type*}
     [∀ i, SeminormedAddGroup (E i)] {r : ℝ} (hr : 0 < r) :
     ∀ᶠ x in 𝓝 (0 : ∀ i, E i), ∀ i, ‖x i‖ < r :=
-  Filter.eventually_all.2 fun i ↦
-    ((continuous_apply i).norm.tendsto 0).eventually_lt_const (by simpa using hr)
+  Pi.eventually_nhds_forall_norm_lt fun i ↦ by simpa using hr
 
 /-- The sup distance of the concatenations of two pairs of tuples is the larger of the sup
 distances of their parts. -/
