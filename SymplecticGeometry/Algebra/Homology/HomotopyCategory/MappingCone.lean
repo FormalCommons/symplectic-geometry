@@ -18,7 +18,7 @@ import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
 /-!
-# Mapping cones: coproducts, and maps of mapping cone functors
+# Mapping cones: coproducts, limits, and maps of mapping cone functors
 
 Let `C` be a preadditive category with binary biproducts, `φ j : X j ⟶ Y j` a family of maps of
 cochain complexes indexed by `J`, `cX` and `cY` colimit cofans of the families `X` and `Y`, and
@@ -39,6 +39,17 @@ The proof is degreewise: in each degree, the mapping cone is a binary biproduct 
 source and a term of the target, and evaluation in a degree preserves coproducts
 (`HomologicalComplex.isColimitOfEval`). The components of `mappingCone.map` on the two
 summands are Tau Ceti's `CochainComplex.mappingCone.inl_v_map_f` and `inr_f_map_f`.
+
+Mapping cones also commute with limits, of any shape that `C` has: for a natural transformation
+`φ : F ⟶ G` of functors with values in cochain complexes, limit cones `cF` and `cG` over `F` and
+`G`, and a map `g : cF.pt ⟶ cG.pt` compatible with `φ` and the projections, the mapping cone of
+`g`, with the maps `mappingCone g ⟶ mappingCone (φ.app X)` that the commutative squares induce
+(`CochainComplex.mappingCone.cone`), is a limit of the mapping cone functor of `φ`
+(`CochainComplex.mappingCone.isLimitCone`). The proof is the dual of the one for coproducts,
+degree by degree (`CochainComplex.mappingCone.isLimitMapConeEvalConeOfIsLimit`). For the limits
+themselves this gives `CochainComplex.mappingCone.limMapIso φ`, from the mapping cone of
+`limMap φ` to the limit of the mapping cone functor of `φ`, natural in commutative squares
+(`CochainComplex.mappingCone.map_limMap_limMapIso_hom`).
 
 The map of mapping cones induced by a commutative square is a monomorphism in a degree when
 its two vertical maps are monomorphisms in the relevant degrees
@@ -73,7 +84,15 @@ with the map of mapping cone functors is a simp lemma
 `τ = τ'`, the inclusions of the targets agree through the identification of the mapping cone
 functors (`CategoryTheory.NatTrans.mappingConeInr_comp_eqToHom`).
 
-Its values are strictly supported in degrees `≤ N` when those of `F` and `G` are
+An isomorphism of arrows of functors induces an isomorphism of their mapping cone functors
+(`CategoryTheory.NatTrans.mappingConeFunctorMapIso`). For a natural transformation `τ : A ⟶ B` of
+functors `D' ⥤ D ⥤ CochainComplex C ℤ`, the mapping cone functors of its components form a
+functor on `D'` (`CategoryTheory.NatTrans.mappingConeFunctorFunctor`), and the mapping cones of
+the maps of limits `limMap (τ.app K)` are the limits of these mapping cone functors, naturally in
+`K` (`CategoryTheory.NatTrans.mappingConeFunctorWhiskerRightLimIso`).
+
+The values of the mapping cone functor of `τ : F ⟶ G` are strictly supported in degrees `≤ N`
+when those of `F` and `G` are
 (`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`), by Tau Ceti's
 `CochainComplex.isStrictlyLE_mappingCone`.
 
@@ -723,6 +742,9 @@ variable [HasLimitsOfShape D C]
 `τ : A ⟶ B` of functors `D' ⥤ D ⥤ CochainComplex C ℤ`, the mapping cones of the maps of limits
 `limMap (τ.app K)` are the limits of the mapping cone functors of the `τ.app K`, naturally
 in `K` (`CochainComplex.mappingCone.limMapIso`). -/
+-- The body is exposed so that its components are definitionally `limMapIso`, which lets a composite
+-- of natural isomorphisms through it be computed at an object by unfolding.
+@[expose]
 noncomputable def mappingConeFunctorWhiskerRightLimIso :
     mappingConeFunctor (Functor.whiskerRight τ lim) ≅ mappingConeFunctorFunctor τ ⋙ lim :=
   NatIso.ofComponents (fun K ↦ mappingCone.limMapIso (τ.app K))
