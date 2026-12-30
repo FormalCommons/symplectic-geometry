@@ -69,7 +69,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **Chart readings near a once-broken trajectory.** Take the setting and the hypotheses of
 `NegGradientBoxChart.eventually_orientation_map_mfderiv_negGradientFlow_of_broken`, with all `yₙ`
 in `W^s(q)`, and let `e'` be a chart of the maximal `C¹` atlas at `z₀` that is a slice chart of
-`W^s(q)` onto a closed subspace `L`. Write `xₙ c` for the reading in `e` of `Dₙ (ιₙ c)`, where
+`W^s(q)` onto a subspace `L`. Write `xₙ c` for the reading in `e` of `Dₙ (ιₙ c)`, where
 `Dₙ` is the derivative of `φ_{Tₙ}` at `yₙ`, `P` for the projection onto `V` along `H`, and
 `G x = de'_x ∘ (de_x)⁻¹`. Then there are maps `ψₙ : V →L[ℝ] H` such that
 
@@ -107,7 +107,7 @@ theorem exists_tendsto_mkQL_graph_of_broken (B : NegGradientBoxChart g hf r)
     (D : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀)
       ≃ₗ[ℝ] V)
     (hD : ∀ v, (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ (v : E)) (hH : V.IsTopCompl H)
-    {L : Submodule ℝ E} (hLc : IsClosed (L : Set E)) {e' : OpenPartialHomeomorph M E}
+    {L : Submodule ℝ E} {e' : OpenPartialHomeomorph M E}
     (he' : e' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (hz₀e' : z₀ ∈ e'.source)
     (hslice : IsSliceChart e' (L : Set E) ((negGradientFlow g hf).stableSet q)) :
     ∃ ψ : ℕ → V →L[ℝ] H,
@@ -130,7 +130,7 @@ theorem exists_tendsto_mkQL_graph_of_broken (B : NegGradientBoxChart g hf r)
             E →L[ℝ] E) ∘L (V.subtypeL + H.subtypeL ∘L ψ n)) (V.projectionOntoL H hH
             (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
               (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c)))) =
-        hslice.mfderivQuotientEquiv one_ne_zero he' hLc hn'
+        hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hn'
           (Flow.isInvariant_stableSet (negGradientFlow g hf) q (T n) (hyq n))
           (Submodule.Quotient.mk
             (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c)))) ∧
@@ -161,7 +161,8 @@ theorem exists_tendsto_mkQL_graph_of_broken (B : NegGradientBoxChart g hf r)
     hx, ?_, ?_⟩
   · filter_upwards [hx, hyz.eventually (e.open_source.mem_nhds hz₀e)] with n hxn hne hn' c
     simp only [ContinuousLinearMap.comp_apply, hxn c]
-    exact hslice.mkQ_mfderiv_comp_inverse_mfderiv_apply one_ne_zero he he' hLc hne hn'
+    exact hslice.mkQ_mfderiv_comp_inverse_mfderiv_apply one_ne_zero he he'
+      L.isClosed_of_finiteDimensional hne hn'
       (Flow.isInvariant_stableSet (negGradientFlow g hf) q (T n) (hyq n)) _
   · filter_upwards [h3] with n ⟨_, F, hF, hoF⟩
     refine ⟨F, fun c ↦ ?_, hoF⟩

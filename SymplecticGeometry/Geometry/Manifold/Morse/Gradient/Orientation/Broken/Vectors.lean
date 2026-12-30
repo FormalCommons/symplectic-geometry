@@ -165,11 +165,12 @@ private theorem eventually_surjective_and_exists_tendsto_of_broken
   -- A slice chart of `W^s(q)` at `z₀`.
   obtain ⟨L, -, hL⟩ := exists_submodule_forall_isSliceChart_stableSet_negGradientFlow (g := g) hf hq
   obtain ⟨e', hz₀e', he', hslice⟩ := hL 1 hf z₀ hz₀.2
+  -- An instance: the quotient norm on `E ⧸ L` used below needs `L` closed.
   have : IsClosed (L : Set E) := L.isClosed_of_finiteDimensional
   -- The passage past `r`, read in `e` and `e'`: the readings `Lₙ` of the graphs, projected to
   -- `E ⧸ L`, tend to `L₀`.
   obtain ⟨ψ, hgraph, hLn, hgr, hread, hF⟩ := B.exists_tendsto_mkQL_graph_of_broken hr hind hind'
-    or hρ hB hy₀ hz₀.1 hyq hy hT hyz ι₀ hι₀ oC hoC he₀ hy₀e hι he hz₀e D hD hH' this he' hz₀e'
+    or hρ hB hy₀ hz₀.1 hyq hy hT hyz ι₀ hι₀ oC hoC he₀ hy₀e hι he hz₀e D hD hH' he' hz₀e'
     hslice
   let L₀ : V →L[ℝ] E ⧸ L := L.mkQL ∘L
     (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e' z₀ ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀).inverse : E →L[ℝ] E) ∘L
