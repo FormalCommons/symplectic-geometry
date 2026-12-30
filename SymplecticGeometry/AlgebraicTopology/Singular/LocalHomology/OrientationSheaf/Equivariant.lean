@@ -317,6 +317,7 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid
       (orientationSheafPushforwardIsoOfHomeomorph_hom_trans k I I' I' φ (ρ g))
     have e₂ := congrArg (fun f ↦ f.hom.app (Opposite.op V))
       (orientationSheafPushforwardIsoOfHomeomorph_hom_trans k I I I' (σ g) φ)
+    rw [TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app] at e₁ e₂
     have e₃ := orientationSheafPushforwardIsoOfHomeomorph_hom_app_congr k I I'
       (Homeomorph.ext fun x ↦ (hφ g x).symm : φ.trans (ρ g) = (σ g).trans φ) V
     -- `@`: given by name, the action `ρ` is not known when `hφ` is checked against the
@@ -328,12 +329,15 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid
       orientationSheafEquivariantStructure_iso]
     refine Eq.trans ?_ (e₁.symm.trans (e₃.trans ?_))
     -- `rfl`: the component over `V` of a composite of morphisms of sheaves, and of the pushforward
-    -- of a morphism of sheaves, are those of the underlying morphisms of presheaves by definition
+    -- of a morphism of sheaves, are those of the underlying morphisms of presheaves by definition;
+    -- the `eqToHom` of `TopCat.Sheaf.pushforward_obj_of_eq_comp` in front is an identity, between
+    -- the pushforward along `(TopCat.isoOfHomeo (φ.trans (ρ g))).hom` and the iterated one
     · rfl
     · rw [e₂, TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom,
         TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom]
-      -- `rfl`: as above; the `eqToHom`s of `TopCat.Sheaf.pushforward_obj_obj_obj` are identities,
-      -- and the two restrictions go between the same two opens
+      -- `rfl`: as above; the `eqToHom`s of `TopCat.Sheaf.pushforward_obj_obj_obj` and
+      -- `TopCat.Sheaf.pushforward_obj_of_eq_comp` are identities, and the two restrictions go
+      -- between the same two opens
       rfl
 
 /-! ### Local homeomorphisms between spaces charted on `HalfSpaceOrSelf` of equal dimensions
