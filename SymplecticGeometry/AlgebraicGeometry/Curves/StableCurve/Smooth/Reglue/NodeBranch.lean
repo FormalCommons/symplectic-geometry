@@ -32,10 +32,9 @@ The argument is topological, and its core is a statement about node charts alone
 a continuous map `g` from a closed disc around `0 ∈ ℂ` into the fibre through the node, which sends
 only `0` to the node and maps the punctured open disc onto a set open in the fibre, fills a branch.
 Here `g s = reglueMove v (w₀ + s • u)` for a direction `u` not proportional to `w₀`. It is
-continuous near `0` by `TreeCurve.eventually_continuousAt_reglueMove_extraPoint_of_flagPoint`,
-whose neighbourhood of the flag point is uniform in `((σ, τ), x)`, and `w₀ + s • u` lies in the
-thick domain there (`TreeCurve.eventually_mem_reglueThickDomain_of_flagPoint`), hence in the
-plumbed domain. For `s ≠ 0` small, `w₀ + s • u` is at no node that stays
+continuous near `0`, and `w₀ + s • u` lies in the thick domain there, hence in the plumbed
+domain (`TreeCurve.eventually_forall_eventually_continuousAt_and_mem_reglueThickDomain`). For
+`s ≠ 0` small, `w₀ + s • u` is at no node that stays
 (`TreeCurve.eventually_not_isAtStayingNode_add_smul`), so `g s` lies over `reglueBase`, off the
 node locus, and the regluing is open onto the fibre along the line there
 (`TreeCurve.eventually_reglueMove_line_image_mem_nhdsWithin`). The point `g 0 = P` lies over
@@ -74,48 +73,6 @@ variable [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
   (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
     (Matrix.of ![y p, y q]).det = 0 → p = q)
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
-
-include hy hZ in
-/-- Step of `TreeCurve.eventually_nodeBranch_subset_image_reglueMove`: for `((σ, τ), x)` near
-`((0, 0), x₀)`, at every branch `e` on `v` whose node stays, the regluing with an extra point is
-continuous at the points near the moved flag point `Z e *ᵥ ![σ e, 1]`, which lie in the thick
-domain. -/
-private theorem eventually_continuousAt_and_mem_reglueThickDomain (hC : C.IsStable)
-    (hdet : ∀ e, (Z e).det ≠ 0) :
-    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      ∀ (v : C.V) (e : (serreGraph C.data).E), (flagPoint C.data e).1 = v → p.1.2 e.1 = 0 →
-        ∀ᶠ w in 𝓝 (Z e *ᵥ ![p.1.1 e, 1]),
-          ContinuousAt (C.reglueMove hC y Z p.1.1 p.1.2 p.2 v) w ∧
-            w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v := by
-  refine eventually_all.2 fun v ↦ eventually_all.2 fun e ↦ ?_
-  by_cases hv : (flagPoint C.data e).1 = v
-  swap
-  · exact Eventually.of_forall fun p h ↦ absurd h hv
-  obtain ⟨f, s⟩ := e
-  have hy0 : y (.inl (f, s)) ≠ 0 := by
-    rw [hZ]
-    exact fun h0 ↦ one_ne_zero (congrFun (eq_zero_of_mulVec_eq_zero (hdet _) h0) 1)
-  have hd0 : (Matrix.of ![y (.inl (f, s)), y (.inl (f, s))]).det = 0 := by
-    simp [det_fin_two, mul_comm]
-  -- Along `p ↦ (p, Z e *ᵥ ![σ e, 1])`, the base point goes to `(((0, 0), x₀), y (inl e))`.
-  have hT : Tendsto
-      (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
-        (p, Z (f, s) *ᵥ ![p.1.1 (f, s), 1]))
-      (𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))))
-      (𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-        y (.inl (f, s)))) := by
-    have hc : Continuous fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-        (M → Fin 2 → ℂ) ↦ (p, Z (f, s) *ᵥ ![p.1.1 (f, s), 1]) :=
-      continuous_id.prodMk (continuous_const.matrix_mulVec
-        (((continuous_apply _).comp continuous_fst.fst).matrixVecCons continuous_const))
-    convert hc.tendsto _ using 2
-    rw [hZ]
-    rfl
-  filter_upwards [hT.eventually ((C.eventually_continuousAt_reglueMove_extraPoint_of_flagPoint y hy
-      hZ hC hv hdet hy0 hd0).and (C.eventually_mem_reglueThickDomain_of_flagPoint y hy hZ hv hy0
-      hd0)).eventually_nhds] with p hp _ hτ
-  exact ((Continuous.prodMk_right p).tendsto _).eventually hp |>.mono fun w hw ↦
-    ⟨hw.1 hτ, hw.2 hτ⟩
 
 open scoped Moduli in
 include hy hZ in
@@ -158,7 +115,7 @@ theorem eventually_nodeBranch_subset_image_reglueMove [hL : Fact (3 ≤ Fintype.
     (continuous_snd.tendsto (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ))).eventually
       (Pi.eventually_forall_norm_lt one_pos)
   filter_upwards [(continuous_fst.tendsto _).eventually hτ1,
-    C.eventually_continuousAt_and_mem_reglueThickDomain y hy hZ hC hdet,
+    C.eventually_forall_eventually_continuousAt_and_mem_reglueThickDomain y hy hZ hC hdet,
     C.eventually_forall_proj_reglueMove_of_mem_regluePlumbedDomain y hy hZ hL.out hC hdet hyC hsep,
     C.eventually_forall_proj_reglueMove_of_isAtStayingNode y hy hZ hL.out hC hdet hyC hsep,
     C.eventually_forall_reglueMove_notMem_nodeLocus_of_mem_regluePlumbedDomain y hy hZ hC hdet
