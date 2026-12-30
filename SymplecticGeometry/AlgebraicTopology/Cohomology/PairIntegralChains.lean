@@ -343,14 +343,11 @@ theorem singularKronecker_singularCohomologyIntChainsIso_hom (p : ℕ)
           (SSetPair.intCastChainMap k (toSSetPair.obj P)).f p ≫
             (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map φ ≫
               (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom =
-        HomologicalComplex.cyclesMap (SSetPair.intCastChainMap k (toSSetPair.obj P)) p ≫
-          (((P.singularChainComplex (ModuleCat.of k k)).sc p).mapCyclesIso
-            (ModuleCat.restrictScalars.{w} (algebraMap ℤ k))).hom ≫
-            (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
-              ((P.singularChainComplex (ModuleCat.of k k)).iCycles p ≫ φ) ≫
-                (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
-    rw [Functor.map_comp_assoc,
-      HomologicalComplex.cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles_assoc]
+        SSetPair.intCastCyclesMap k (toSSetPair.obj P) p ≫
+          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
+            ((P.singularChainComplex (ModuleCat.of k k)).iCycles p ≫ φ) ≫
+              (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
+    rw [Functor.map_comp_assoc, SSetPair.intCastCyclesMap_iCycles_assoc]
   exact key _
 
 /-- **Integral and `k`-linear pairings, on elements.** For a class `c ∈ Hᵖ(X, A; k)` and an
