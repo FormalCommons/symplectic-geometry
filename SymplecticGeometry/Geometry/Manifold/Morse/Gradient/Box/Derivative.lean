@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Passage
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
@@ -322,13 +323,12 @@ theorem mapsConeGraphs_of_flowBoxEstimates
       ∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         B.addL (Φ s y) = B.q (negGradientFlow g hf s (B.read y))) →
     FlowBoxEstimates Φ δ L →
-    (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-      B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-        ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+    B.MapsToBox δ (Icc 0 t) x →
     ContinuousLinearMap.MapsConeGraphs (B.readFDeriv t x) L L := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hΦ hΦs hxt
-  refine B.mapsConeGraphs_of_forall_hasFDerivAt ht hxq subset_rfl hΦ (fun s hs y hy D hD ↦ ?_) hxt
+  refine B.mapsConeGraphs_of_forall_hasFDerivAt ht hxq subset_rfl hΦ (fun s hs y hy D hD ↦ ?_)
+    (mapsToBox_iff.1 hxt)
   obtain ⟨_, _, _, _, -, hm, hmS, hS, hest⟩ := hΦs.exists_boxEstimates s hs
   exact hest.mapsConeGraphs_of_hasFDerivAt hy hD (zero_lt_one.trans hm) hmS hS
 
@@ -350,17 +350,15 @@ theorem mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero
       ∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         B.addL (Φ s y) = B.q (negGradientFlow g hf s (B.read y))) →
     FlowBoxEstimates Φ δ L →
-    (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-      B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-        ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-      B.readUnstable (negGradientFlow g hf u (B.read x)) = 0) →
+    (B.MapsToBox δ (Icc 0 t) x ∧
+        ∀ u ∈ Icc 0 t, B.readUnstable (negGradientFlow g hf u (B.read x)) = 0) →
     ContinuousLinearMap.MapsConeGraphs (B.readFDeriv t x) R R := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hΦ hΦs hxt
   refine B.mapsConeGraphs_of_forall_hasFDerivAt (U := ball (0 : B.stable) δ ×ˢ
       ball (0 : B.unstable) δ ∩ {y | y.2 = 0}) ht hxq inter_subset_left hΦ
-    (fun s hs y hy D hD ↦ ?_) fun u hu ↦ ⟨(hxt u hu).1, (hxt u hu).2.1,
-      (congrArg Prod.snd (B.addLEquiv_symm_q _)).trans (hxt u hu).2.2⟩
+    (fun s hs y hy D hD ↦ ?_) fun u hu ↦ ⟨hxt.1.mem_source hu, hxt.1.mem_box hu,
+      (congrArg Prod.snd (B.addLEquiv_symm_q _)).trans (hxt.2 u hu)⟩
   obtain ⟨k, m, ε, _, hk, hm, hmS, hS, hest⟩ := hΦs.exists_boxEstimates s hs
   -- From `k ≤ m` and `k L + ε ≤ m L` follows `k R + ε ≤ m R`.
   have hR : k * R + ε ≤ m * R := by
@@ -389,10 +387,8 @@ theorem exists_forall_mapsConeGraphs_of_readUnstable_eq_zero
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ R ≥ L, ∀ t ≥ (0 : ℝ),
       ∀ x : B.stable × B.unstable, B.addL x ∈ B.q.target →
-      (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read x)) = 0) →
+      (B.MapsToBox δ (Icc 0 t) x ∧
+        ∀ u ∈ Icc 0 t, B.readUnstable (negGradientFlow g hf u (B.read x)) = 0) →
       ContinuousLinearMap.MapsConeGraphs (B.readFDeriv t x) R R := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro σ hσ
@@ -418,9 +414,7 @@ theorem eventually_forall_mapsConeGraphs
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) {S : ℝ≥0} (hS : 0 < S) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ᶠ δ in 𝓝[>] 0, ∀ t ≥ (0 : ℝ), ∀ x : B.stable × B.unstable, B.addL x ∈ B.q.target →
-      (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      B.MapsToBox δ (Icc 0 t) x →
       ContinuousLinearMap.MapsConeGraphs (B.readFDeriv t x) S S := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The flow read in the box, and the box estimates of its time-`s` maps with slope bound `S`.
@@ -442,9 +436,7 @@ theorem exists_list_forall_hasFDerivAt_and_eq_list_prod_comp
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     (∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         B.addL (F y) = B.q (negGradientFlow g hf 1 (B.read y))) →
-    (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-      B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-        ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+    B.MapsToBox δ (Icc 0 t) x →
     ∀ (n : ℕ) (s : ℝ), 0 ≤ s → s + n ≤ t →
       ∃ l : List (B.stable × B.unstable →L[ℝ] B.stable × B.unstable), l.length = n ∧
         (∀ D ∈ l, ∃ u ∈ Icc s (s + n),
@@ -452,6 +444,7 @@ theorem exists_list_forall_hasFDerivAt_and_eq_list_prod_comp
         B.readFDeriv (s + n) x = l.prod ∘L B.readFDeriv s x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hF hxt n
+  rw [mapsToBox_iff] at hxt
   induction n with
   | zero => exact fun s _ _ ↦ ⟨[], rfl, by simp, by simp [ContinuousLinearMap.one_def]⟩
   | succ n ih =>
@@ -492,10 +485,8 @@ theorem exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ η : ℝ≥0, 0 < η → ∃ N : ℝ≥0 → ℕ, ∀ᶠ δ in 𝓝[>] 0, ∀ S₀ : ℝ≥0, ∀ t ≥ (N S₀ : ℝ),
       ∀ x : B.stable × B.unstable, B.addL x ∈ B.q.target →
-      (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read x)) = 0) →
+      (B.MapsToBox δ (Icc 0 t) x ∧
+        ∀ u ∈ Icc 0 t, B.readUnstable (negGradientFlow g hf u (B.read x)) = 0) →
       ContinuousLinearMap.MapsConeGraphs (B.readFDeriv t x) S₀ η := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro η hη
@@ -514,7 +505,7 @@ theorem exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero
   -- Write `t = s + n` with `n = ⌊t⌋₊ ≥ N S₀` unit steps after a first piece of length `s ∈ [0, 1)`.
   have hs0 : 0 ≤ t - ⌊t⌋₊ := sub_nonneg.2 (Nat.floor_le ((Nat.cast_nonneg (N S₀)).trans ht))
   obtain ⟨l, hl, hlD, hD⟩ := B.exists_list_forall_hasFDerivAt_and_eq_list_prod_comp hxq
-    (hδ 1 ⟨by norm_num, le_rfl⟩) (fun u hu ↦ ⟨(hxt u hu).1, (hxt u hu).2.1⟩) ⌊t⌋₊ (t - ⌊t⌋₊) hs0
+    (hδ 1 ⟨by norm_num, le_rfl⟩) hxt.1 ⌊t⌋₊ (t - ⌊t⌋₊) hs0
     (by simp)
   rw [sub_add_cancel] at hD
   rw [hD]
@@ -522,15 +513,16 @@ theorem exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero
   have hlD' : ∀ D ∈ l, ∀ R, D.MapsConeGraphs R ((k * R + ε) / m) := fun D hD' R ↦ by
     obtain ⟨u, hu, h⟩ := hlD D hD'
     rw [sub_add_cancel] at hu
-    obtain ⟨-, hyU, hy0⟩ := hxt u ⟨hs0.trans hu.1, hu.2⟩
-    exact hslab.boxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt_of_snd_eq_zero hyU
-      ((congrArg Prod.snd (B.addLEquiv_symm_q _)).trans hy0) h
+    have hu' : u ∈ Icc 0 t := ⟨hs0.trans hu.1, hu.2⟩
+    exact hslab.boxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt_of_snd_eq_zero
+      (hxt.1.mem_box hu') ((congrArg Prod.snd (B.addLEquiv_symm_q _)).trans (hxt.2 u hu')) h
       (zero_lt_one.trans hslab.one_lt_θ) hslab.add_le R
   -- The first piece keeps slope `max S₀ L`, and the unit steps bring it below `η`.
   refine (hN S₀ l (hl ▸ Nat.le_floor ht) hlD').comp
     ((B.mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero (le_max_right S₀ L) hs0 hxq
-      (fun r hr ↦ hδ r ⟨by linarith [hr.1], hr.2⟩) hslab.flowBoxEstimates fun u hu ↦
-        hxt u ⟨hu.1, hu.2.trans (by linarith)⟩).mono (le_max_left _ _) le_rfl)
+      (fun r hr ↦ hδ r ⟨by linarith [hr.1], hr.2⟩) hslab.flowBoxEstimates
+      ⟨hxt.1.mono_set (Icc_subset_Icc le_rfl (by linarith)),
+        fun u hu ↦ hxt.2 u ⟨hu.1, hu.2.trans (by linarith)⟩⟩).mono (le_max_left _ _) le_rfl)
 
 end NegGradientBoxChart
 
