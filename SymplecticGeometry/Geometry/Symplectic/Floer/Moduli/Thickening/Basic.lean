@@ -942,7 +942,7 @@ theorem coe_markingIso (e : x.Iso y) (α : A) :
 /-- The restriction of an isomorphism to the segment of a datum keeps the label of every mark. -/
 @[simp]
 theorem perm_markingIso (e : x.Iso y) (α : A) : (e.markingIso α).perm = 1 :=
-  (AuxiliaryIso.perm_ofApplyEq ..).trans Equiv.Perm.one_def.symm
+  AuxiliaryIso.perm_ofApplyEq ..
 
 /-- The restriction of an isomorphism to the segment of a datum carries the mark of each label
 of `marking α` of `x` to the mark of the same label of `y`. -/

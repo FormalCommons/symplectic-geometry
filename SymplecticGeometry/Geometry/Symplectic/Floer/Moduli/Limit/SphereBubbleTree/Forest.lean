@@ -108,6 +108,8 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
 * `Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`: the energies of the spheres of the
   fixed trees of `a` and its descendants add up to the energies of their limit spheres plus their
   masses.
+* `Trajectory.IsMergedTreePoint.compStrictMono`: a point of the merged tree of a component,
+  read along a subsequence, is one for the data and the limits read along it.
 
 ## References
 
@@ -238,6 +240,25 @@ theorem IsMergedTreePoint.of_isAncestor {b : Fin k} {s : Σ d, Option (T d).ι}
     (h : IsMergedTreePoint x p f g L T u b s w) (hab : IsAncestor p a b) :
     IsMergedTreePoint x p f g L T u a s w :=
   ⟨hab.trans h.1, h.2⟩
+
+/-- **A point of the merged tree along a subsequence.** If `w` is a point of the merged tree of
+`a` from the source `s`, then, for a strictly increasing `χ`, the sequence `w (χ ν)` is one from
+the same source for the trajectories, components, maps and limits taken along `χ`
+(`SphereBubbleTreeLimit.compStrictMono`), with the readings and centres read along `χ`
+(`SphereBubbleTreeLimit.IsLevelReadings.compStrictMono`). -/
+theorem IsMergedTreePoint.compStrictMono {s : Σ d, Option (T d).ι}
+    (h : IsMergedTreePoint x p f g L T u a s w) {χ : ℕ → ℕ} (hχ : StrictMono χ) :
+    IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
+      (fun a ↦ (L a).compStrictMono hχ) T u a s (fun ν ↦ w (χ ν)) := by
+  obtain ⟨d, _ | c⟩ := s
+  · obtain ⟨had, rfl | ⟨b, hb, rfl⟩⟩ := isMergedTreePoint_mk_none_iff.1 h
+    · exact isMergedTreePoint_mk_none_iff.2 ⟨had, .inl rfl⟩
+    · exact isMergedTreePoint_mk_none_iff.2 ⟨had, .inr ⟨b, hb, rfl⟩⟩
+  · obtain ⟨had, Rd, q, hRd, ⟨b, hb, rfl⟩ | ⟨c', hc', rfl⟩⟩ := isMergedTreePoint_mk_some_iff.1 h
+    · exact isMergedTreePoint_mk_some_iff.2
+        ⟨had, _, _, hRd.compStrictMono hχ, .inl ⟨b, hb, rfl⟩⟩
+    · exact isMergedTreePoint_mk_some_iff.2
+        ⟨had, _, _, hRd.compStrictMono hχ, .inr ⟨c', hc', rfl⟩⟩
 
 /-- Let `d` be `a` or a descendant of it, let `Rd` and `q` be readings and centres of the levels of
 `T d`, and let `j i` be children of `d`. A point of the merged tree of the single component `d`
