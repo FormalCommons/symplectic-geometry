@@ -78,6 +78,9 @@ The construction has two steps.
   `SymplecticGeometry.NegGradientBoxChart.nontrivial_stable`: at a nondegenerate critical point,
   the unstable space of a box chart is nontrivial when the Morse index is positive, and the
   stable space when it is less than the dimension.
+* `SymplecticGeometry.NegGradientBoxChart.readFDeriv`: the derivative at `B.addL w` of the
+  time-`t` map of the negative gradient flow in the chart `B.q`, read as a linear map of
+  `B.stable × B.unstable` through `B.addLEquiv`.
 * `SymplecticGeometry.NegGradientBoxChart.tangentChart`: the chart `B.q` followed by the inverse
   of Mathlib's `tangentSpaceCastModel` at `c`, a partial homeomorphism from `M` to the tangent
   space at `c` whose inverse sends `x.1 + x.2` to `B.read x`
@@ -521,6 +524,21 @@ noncomputable def read (y : B.stable × B.unstable) : M :=
   B.q.symm (B.addL y)
 
 theorem read_def (y : B.stable × B.unstable) : B.read y = B.q.symm (B.addL y) := (rfl)
+
+/-- **The derivative of a time map read in the box chart.** The derivative at `B.addL w` of the
+time-`t` map `q ∘ φ t ∘ q.symm` of the negative gradient flow `φ` in the chart `q = B.q`,
+conjugated by `B.addLEquiv` to a linear map of `B.stable × B.unstable`. -/
+noncomputable def readFDeriv (t : ℝ) (w : B.stable × B.unstable) :
+    B.stable × B.unstable →L[ℝ] B.stable × B.unstable :=
+  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+    (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL w))).comp B.addL
+
+theorem readFDeriv_def (t : ℝ) (w : B.stable × B.unstable) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    B.readFDeriv t w = ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL w))).comp B.addL :=
+  (rfl)
 
 /-- **The chart of a box chart read in the tangent space.** The chart `B.q` of a box chart `B`
 at `c`, followed by the inverse `ι` of Mathlib's `tangentSpaceCastModel` at `c`, which reads a
