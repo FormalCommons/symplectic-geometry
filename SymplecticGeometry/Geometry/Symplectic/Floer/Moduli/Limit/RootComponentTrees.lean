@@ -104,7 +104,7 @@ is no stable tree at that point: the theorem says so as a second alternative.
 
 The coordinate `t` of an attachment point lies on the circle; the shifted attachment points are
 lifted to the plane with `TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`
-(`Trajectory/Coordinates.lean`); `TrajectoryDomain.IsAttachmentLift`, defined here, says that
+and `TrajectoryDomain.IsAttachmentLift`, both in `Trajectory/Coordinates.lean`, says that
 points of the plane are such lifts. The root components at a point `z` of a level `j` form the
 finset `rootComponentsAt` (`RootComponentsAt.lean`). The trees of the components are
 pseudoholomorphic for the structure of `σ` at the limit point of the simplex of the component,
@@ -152,40 +152,6 @@ open Filter Function OnePoint Set Topology
 open SymplecticGeometry (complexCurveOrientation IsConvergentRoot)
 open Complex (equivRealProdCLM)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure IsAncestor)
-
-namespace SymplecticGeometry.Floer.TrajectoryDomain
-
-/-- `IsAttachmentLift D w c z y`: the points `y ν` of the plane lift the attachment points of the
-vertices `w ν` of the domains `D ν`, shifted by `c ν`: in cylinder coordinates, the attachment
-point of `w ν` is `(c ν + (y ν).1, (y ν).2)`, the second coordinate read on the circle; and the
-lifts `y ν` tend to `z`. -/
-structure IsAttachmentLift (D : ℕ → TrajectoryDomain) (w : ∀ ν, {v // v ∉ range (D ν).cylinders})
-    (c : ℕ → ℝ) (z : ℝ × ℝ) (y : ℕ → ℝ × ℝ) : Prop where
-  /-- The lifts tend to `z`. -/
-  tendsto : Tendsto y atTop (𝓝 z)
-  /-- The lifts give the shifted attachment points in cylinder coordinates. -/
-  cylinderCoord_eq (ν : ℕ) : OnePoint.cylinderCoord ((D ν).attachmentPoint (w ν)) =
-    (c ν + (y ν).1, ((y ν).2 : AddCircle (1 : ℝ)))
-
-variable {D : ℕ → TrajectoryDomain} {w : ∀ ν, {v // v ∉ range (D ν).cylinders}} {c : ℕ → ℝ}
-  {z : ℝ × ℝ} {y : ℕ → ℝ × ℝ}
-
-/-- Lifts of attachment points restrict to lifts along a subsequence. -/
-theorem IsAttachmentLift.comp_strictMono (h : IsAttachmentLift D w c z y) {χ : ℕ → ℕ}
-    (hχ : StrictMono χ) :
-    IsAttachmentLift (fun ν ↦ D (χ ν)) (fun ν ↦ w (χ ν)) (fun ν ↦ c (χ ν)) z (fun ν ↦ y (χ ν)) :=
-  ⟨h.tendsto.comp hχ.tendsto_atTop, fun ν ↦ h.cylinderCoord_eq (χ ν)⟩
-
-/-- Lifts of attachment points tending to `z`, translated by `z' - z`, are lifts of the same
-attachment points tending to `z'`, when `z'` has the first coordinate of `z` and a second
-coordinate with the same class on the circle. -/
-theorem IsAttachmentLift.add_sub {z' : ℝ × ℝ} (h : IsAttachmentLift D w c z y) (h₁ : z'.1 = z.1)
-    (h₂ : (z'.2 : AddCircle (1 : ℝ)) = z.2) :
-    IsAttachmentLift D w c z' (fun ν ↦ y ν + (z' - z)) where
-  tendsto := by simpa using h.tendsto.add_const (z' - z)
-  cylinderCoord_eq ν := by simp [h.cylinderCoord_eq ν, h₁, h₂]
-
-end SymplecticGeometry.Floer.TrajectoryDomain
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -460,7 +426,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
   swap
   · exact ⟨id, strictMono_id, fun z hs' ht' hZ ↦ (h₀ ⟨z, hs'.symm, ht'.symm, hZ⟩).elim⟩
   obtain ⟨z₀, hzs, hzt, hZ₀⟩ := h₀
-  obtain ⟨y, hy, -, hyz⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
+  obtain ⟨y, hy, -⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
     (v := fun (a : B j z₀) ν ↦ f ν a)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun a ↦ hroot j z₀ a)
     (fun a ↦ hidx j z₀ a) (fun a ↦ hs j z₀ a) (fun a ↦ ht j z₀ a) rfl
@@ -493,7 +459,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
       (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a) (fun a ν ↦ hg ν a)
       (fun ν ↦ (f (χ ν)).injective.comp Subtype.val_injective)
       (fun a ν ↦ hroot j z₀ a (χ ν)) (fun a ν ↦ hidx j z₀ a (χ ν))
-      (y := fun a ν ↦ y a (χ ν)) (fun a ν ↦ hy a (χ ν)) (fun a ↦ (hyz a).comp hχ')
+      (y := fun a ν ↦ y a (χ ν)) (fun a ν ↦ (hy a).cylinderCoord_eq (χ ν))
+      (fun a ↦ (hy a).tendsto.comp hχ')
       he.continuous he_inj ((hw j).comp_tendsto hχ') hZ₀ (hvper j) (Q := Q) hQ hP (S := K)
       (V := V) (hφF.comp hψ) (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)
       (Q' := fun a X ↦ ∃ d, IsAncestor p a.val.val d ∧ ∃ c, ι a d c = X)
@@ -509,8 +476,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
   rw [← rootComponentsAt_congr hzs hzt]
   refine .inl ⟨R, U, ⟨hR, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW,
     fun a ν ↦ y a ν + (z - (z₀.1, z₀.2)),
-    fun a ↦ (⟨hyz a, hy a⟩ : TrajectoryDomain.IsAttachmentLift _ _ _ (z₀.1, z₀.2) _).add_sub
-      hzs.symm hzt.symm, P, K, V, Dl, ι, ιS,
+    fun a ↦ (hy a).add_sub hzs.symm hzt.symm, P, K, V, Dl, ι, ιS,
     fun a ↦ ⟨hK a, hfull a⟩, fun a ha ↦ (not_not.1 ha).1,
     fun a d hd c ↦ by rw [(hfull a).sphere_eq, (hK a).sphere_eq d hd c],
     fun X ↦ (hcov X).imp (fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩) id⟩
@@ -758,12 +724,12 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   · rintro (⟨j, z, hz⟩ | a) ψ hψ
     · -- At one bubbling point: hang the merged trees on the tree of the limit cylinder at `z`,
       -- along the refinement `φF ∘ ψ`.
-      obtain ⟨y, hy, -, hyz⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
+      obtain ⟨y, hy, -⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
         (v := fun (a : B j z) ν ↦ f ν a) (fun ν ↦ (f ν).injective.comp Subtype.val_injective)
         (hroot j z) (hidx j z) (hs j z) (ht j z) rfl
       obtain ⟨R, U, hU, hUsum, hUW, φ, hφ, ιT, ιS, hιT, hιS, hcov⟩ := HB j (hη j) hχ hz
         (T j z hz) (hT j z hz) (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (hroot j z)
-        (hidx j z) (fun a ↦ ⟨hyz a, hy a⟩) (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P j z)
+        (hidx j z) hy (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P j z)
         (S := K j z)
         (V := V j z) (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
         (Q := fun a X ↦ ∃ d, IsAncestor p a.val.val d ∧ ∃ c, ι j z a d c = X)
@@ -771,7 +737,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           (hK j z a).hasSameSpheres.hasSphereSum_sigma_subtype,
           fun X ↦ (hKcov j z a X).imp_right (·.comp_strictMono hψ)⟩)
         fun a ha ↦ ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ (not_not.1 ha).1 d hd c, (not_not.1 ha).2⟩
-      refine ⟨φ, hφ, R, U, hU, ?_, hUW, y, fun a ↦ ⟨hyz a, hy a⟩, ιT, hιT, P j z, K j z, V j z,
+      refine ⟨φ, hφ, R, U, hU, ?_, hUW, y, hy, ιT, hιT, P j z, K j z, V j z,
         Dl j z, ι j z, ιS, fun a ↦ ⟨hK j z a, hιS a⟩, fun a ha ↦ (not_not.1 ha).1,
         fun a d hd c ↦ by rw [(hιS a).sphere_eq, (hK j z a).sphere_eq d hd c],
         fun X ↦ (hcov X).imp id
