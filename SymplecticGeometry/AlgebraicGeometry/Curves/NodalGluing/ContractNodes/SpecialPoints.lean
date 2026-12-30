@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNo
 import Mathlib.Data.Set.Card
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Restrict
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
+import TauCeti.Data.Set.Card
 
 /-!
 # Special points that survive a contraction of nodes
@@ -22,11 +23,10 @@ themselves enters: this is a count on the tree.
 
 The count has two steps. The components of a finite set `T` carry at least `3 * #T` special
 points when each carries at least three
-(`TauCeti.NodalGluing.Marking.three_mul_card_le_encard_setOf_specialPoint_fst_mem`), since the
-special points of a component are counted by the indices of special points lying on it
-(`TauCeti.NodalGluing.Marking.encard_specialPoints`). When no node of `S` has exactly one end in
-`T`, the flag points of the nodes of `S` on `T` number at most twice the nodes with both ends in
-`T` (`TauCeti.NodalGluing.FlagPairData.encard_setOf_flagPoint_fst_mem_le`).
+(`TauCeti.NodalGluing.Marking.three_mul_card_le_encard_setOf_specialPoint_fst_mem`). When no
+node of `S` has exactly one end in `T`, the flag points of the nodes of `S` on `T` number at most
+twice the nodes with both ends in `T`
+(`TauCeti.NodalGluing.FlagPairData.encard_setOf_flagPoint_fst_mem_le`).
 
 A class is a convex set of `k` components
 (`TauCeti.NodalGluing.FlagPairData.isConvex_setOf_contractClass_eq`), so the components and the
@@ -57,23 +57,6 @@ variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {L : 
 
 namespace Marking
 
-/-- The special points of the component `i` are as many as the indices, branches and labels,
-whose special point lies on `i`. -/
-theorem encard_specialPoints (m : Marking d L) (i : ι) :
-    (m.specialPoints i).encard = {p | (m.specialPoint p).1 = i}.encard := by
-  rw [← sigma_mk_injective.encard_image, ← m.specialPoint_injective.encard_image]
-  congr 1
-  ext z
-  simp only [mem_image, specialPoints_eq_preimage_range, mem_preimage, mem_ofPred_eq]
-  constructor
-  · rintro ⟨y, ⟨p, hp⟩, rfl⟩
-    exact ⟨p, by rw [hp], hp⟩
-  · rintro ⟨p, h, rfl⟩
-    rcases hsp : m.specialPoint p with ⟨j, x⟩
-    rw [hsp] at h
-    subst h
-    exact ⟨x, ⟨p, hsp⟩, rfl⟩
-
 open Finset in
 /-- **Each component carries three special points, so a set of `k` carries `3k`.** If each
 component of a finite set `T` carries at least three special points, then the indices, branches
@@ -81,22 +64,14 @@ and labels, whose special point lies on a component of `T` number at least `3 * 
 theorem three_mul_card_le_encard_setOf_specialPoint_fst_mem (m : Marking d L) (T : Finset ι)
     (h : ∀ i ∈ T, 2 < (m.specialPoints i).encard) :
     3 * (#T : ℕ∞) ≤ {p | (m.specialPoint p).1 ∈ T}.encard := by
-  classical
-  induction T using Finset.induction_on with
-  | empty => simp
-  | insert i T hi ih =>
-    have hset : {p | (m.specialPoint p).1 ∈ insert i T} =
-        {p | (m.specialPoint p).1 = i} ∪ {p | (m.specialPoint p).1 ∈ T} := by
-      ext
-      simp
-    have hdisj : Disjoint {p | (m.specialPoint p).1 = i} {p | (m.specialPoint p).1 ∈ T} :=
-      Set.disjoint_left.2 fun p hp hpT ↦ hi (hp ▸ hpT)
-    have h3 : 3 ≤ {p | (m.specialPoint p).1 = i}.encard := by
-      rw [← encard_specialPoints]
-      exact Order.add_one_le_of_lt (h i (mem_insert_self i T))
-    rw [hset, encard_union_eq hdisj, card_insert_of_notMem hi, Nat.cast_add, Nat.cast_one,
-      mul_add, mul_one, add_comm]
-    exact add_le_add h3 (ih fun j hj ↦ h j (mem_insert_of_mem hj))
+  have hT : {p | (m.specialPoint p).1 ∈ T} = ⋃ i ∈ T, {p | (m.specialPoint p).1 = i} := by
+    ext
+    simp
+  rw [hT, Finset.set_encard_biUnion (s := fun i ↦ {p | (m.specialPoint p).1 = i}) _
+    fun i _ j _ hij ↦ Set.disjoint_left.2 fun p (hi : _ = i) (hj : _ = j) ↦ hij (hi.symm.trans hj),
+    mul_comm, ← nsmul_eq_mul]
+  exact Finset.card_nsmul_le_sum _ _ 3 fun i hi ↦
+    (m.encard_specialPoints i) ▸ Order.add_one_le_of_lt (h i hi)
 
 end Marking
 
@@ -128,11 +103,11 @@ namespace Marking
 variable {S : Set Flag}
 
 /-- **Each class keeps three special points.** Let `m` be a marking of flag-pair data `d` whose
-Serre graph is a tree, with finitely many components and labels, and `S` a set of nodes. If
+Serre graph is a tree, with finitely many components, and `S` a set of nodes. If
 every component of a class `c` of components joined by nodes of `S` carries at least three special
 points, then the marks and the flag points of nodes outside `S` on the components of `c` number
 at least three. -/
-theorem two_lt_encard_contractClass [Finite ι] [Finite L] (m : Marking d L)
+theorem two_lt_encard_contractClass [Finite ι] (m : Marking d L)
     (hT : (serreGraph d).IsTree) {c : d.ContractClass S}
     (hstab : ∀ i, d.contractClass S i = c → 2 < (m.specialPoints i).encard) :
     2 < {p : Flag × Bool ⊕ L | d.contractClass S (m.specialPoint p).1 = c ∧
@@ -167,7 +142,10 @@ theorem two_lt_encard_contractClass [Finite ι] [Finite L] (m : Marking d L)
   rw [Sum.inl_injective.encard_image] at hle
   set G := {p : Flag × Bool ⊕ L | d.contractClass S (m.specialPoint p).1 = c ∧
     ∀ e, p = .inl e → e.1 ∉ S}
-  obtain ⟨g, hg⟩ : ∃ g : ℕ, G.encard = g := ⟨_, (toFinite G).cast_ncard_eq.symm⟩
+  obtain hG | ⟨g, hg⟩ : G.encard = ⊤ ∨ ∃ g : ℕ, G.encard = g := by
+    cases h : G.encard <;> simp
+  · rw [hG]
+    exact ENat.natCast_lt_top 2
   have hN : {f | d.fst f ∈ T ∧ d.snd f ∈ T}.encard =
       Nat.card {f // d.fst f ∈ T ∧ d.snd f ∈ T} := by
     rw [← (toFinite _).cast_ncard_eq, ← Nat.card_coe_set_eq]
