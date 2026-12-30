@@ -47,6 +47,7 @@ variable {X : Type*} [TopologicalSpace X] {A : Set X} {Y : Type*} [TopologicalSp
 theorem exists_extension_of_nullhomotopic (hA : IsClosed A) (h : HasHomotopyExtensionProperty A)
     {g : C(A, Y)} (hg : g.Nullhomotopic) : ∃ G : C(X, Y), ∀ a : A, G a = g a := by
   obtain ⟨y, ⟨H⟩⟩ := hg
+  -- `H.symm` starts at `const A y`, which is the restriction of `const X y` by definition.
   obtain ⟨G, K, hK⟩ := h.exists_homotopy_of_restrict hA (const X y) (g := g) H.symm
   exact ⟨G, fun a => (K.apply_one a).symm.trans ((hK 1 a).trans (H.symm.apply_one a))⟩
 
