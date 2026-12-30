@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+public import TauCeti.CategoryTheory.Monoidal.Closed.Swap
+
+import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 /-!
 # The internal hom of modules on elements
@@ -57,8 +60,11 @@ of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
   `MonoidalClosed.ihomCurry M N P` sends `f : M ⊗ N ⟶ P` to `n ↦ (m ↦ f (m ⊗ₜ n))`.
 * `ModuleCat.ihomUncurry_hom_tmul`, `ModuleCat.ihomUncurry_hom_tmul'`:
   `MonoidalClosed.ihomUncurry M N P` sends `g : N ⟶ (M ⟶ P)` to the map `m ⊗ₜ n ↦ g n m`.
+* `ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply`: Tau Ceti's exchange of internal homs
+  `MonoidalClosed.ihomCompIhomIso M N` sends `g : N ⟶ (M ⟶ P)` to `m ↦ (n ↦ g n m)`.
 
-In every item but the third, the primed lemma is the form for an element typed as a morphism.
+In every item but the third and the last, the primed lemma is the form for an element typed as
+a morphism.
 
 The last two items are stated for `ihomCurry` and `ihomUncurry`, which Mathlib's `@[simps]`
 lemmas put in place of `(MonoidalClosed.ihomCurryIso M N P).hom` and `.inv`, so that `simp`
@@ -205,6 +211,17 @@ theorem ihomUncurry_hom_tmul' {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj 
       (TensorProduct.tmul R (M := no_index _) (N := no_index _) m n) =
       Hom.hom (A := M) (g.hom n) m :=
   (rfl)
+
+/-- Tau Ceti's exchange of internal homs `MonoidalClosed.ihomCompIhomIso M N`, at `P`, sends
+`g : N ⟶ (M ⟶ P)` to the map that takes `m : M` to the linear map `n ↦ g n m`. -/
+theorem ihomCompIhomIso_hom_app_hom_apply_hom_apply {M N P : ModuleCat.{u} R}
+    (g : (ihom N).obj ((ihom M).obj P)) (m : M) (n : N) :
+    DFunLike.coe (F := no_index _) (α := no_index _) (Hom.hom (A := N)
+      (DFunLike.coe (F := no_index _) (α := no_index _)
+        (Hom.hom (A := M) ((MonoidalClosed.ihomCompIhomIso M N).hom.app P g)) m)) n =
+      Hom.hom (A := M) (Hom.hom (A := N) g n) m := by
+  rw [← MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry]
+  simp
 
 section Tests
 

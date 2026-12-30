@@ -43,7 +43,8 @@ the two ways of currying agree up to the associator of `A`.
   (`CategoryTheory.Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply`).
 * `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit`: for `e : L ≅ 𝟙_ A`, the isomorphism
   `(sheafCompose J (ihom L)).obj F ≅ F`, which evaluates sections of a sheaf of modules at `e⁻¹ 1`
-  (`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_hom_app_apply`).
+  (`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_hom_app_apply`), natural in `F`
+  (`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_naturality`).
 * `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`: the isomorphism of functors
   `sheafCompose J (ihom (x ⊗ y)) ≅ sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y)`, whose
   component at a sheaf `F` and an object `U` is `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`,
@@ -71,6 +72,9 @@ the two ways of currying agree up to the associator of `A`.
   `Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app`:
   `sheafComposeIhomCompIhomIso x y` is natural in `x` and in `y`, as the exchange of internal homs
   is on sections.
+* `Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit`: for sheaves of
+  modules, swapping two twists and then removing the inner one, isomorphic to the unit, removes it
+  directly.
 -/
 
 public section
@@ -183,6 +187,17 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_hom_app (e : L ≅ 𝟙_ A) [J.HasSheaf
       (MonoidalClosed.pre e.inv).app (F.obj.obj U) ≫
         MonoidalClosed.unitNatIso.inv.app (F.obj.obj U) :=
   (rfl)
+
+
+/-- The isomorphism `sheafComposeIhomIsoOfIsoUnit e F : Hom(L, F) ≅ F` is natural in the
+sheaf `F`. -/
+@[reassoc]
+theorem sheafComposeIhomIsoOfIsoUnit_hom_naturality (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)]
+    {F F' : Sheaf J A} (φ : F ⟶ F') :
+    (sheafCompose J (ihom L)).map φ ≫ (sheafComposeIhomIsoOfIsoUnit e F').hom =
+      (sheafComposeIhomIsoOfIsoUnit e F).hom ≫ φ := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  simp
 
 end IsoUnit
 
@@ -459,6 +474,28 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_hom_app_apply {L : ModuleCat.{w} R}
       (φ : L ⟶ F.obj.obj U).hom (e.inv.hom (1 : R)) := by
   rw [sheafComposeIhomIsoOfIsoUnit_hom_hom_app, ConcreteCategory.comp_apply]
   exact ModuleCat.pre_app_hom_apply e.inv _ φ 1
+
+
+/-- For sheaves of `R`-modules, an `R`-module `L` and an isomorphism `e : L' ≅ R`, the exchange
+`sheafComposeIhomCompIhomIso L L' : Hom(L', Hom(L, F)) ≅ Hom(L, Hom(L', F))` followed by
+`Hom(L, -)` of the identification `sheafComposeIhomIsoOfIsoUnit e F : Hom(L', F) ≅ F` is the
+identification `sheafComposeIhomIsoOfIsoUnit e` at `Hom(L, F)`: on sections, both evaluate a map
+`L' ⟶ Hom(L, F(U))` at `e⁻¹ 1`. -/
+@[reassoc]
+theorem sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit
+    (L : ModuleCat.{w} R) {L' : ModuleCat.{w} R} (e : L' ≅ 𝟙_ (ModuleCat.{w} R))
+    [J.HasSheafCompose (ihom L)] [J.HasSheafCompose (ihom L')] (F : Sheaf J (ModuleCat.{w} R)) :
+    (sheafComposeIhomCompIhomIso L L').hom.app F ≫
+        (sheafCompose J (ihom L)).map (sheafComposeIhomIsoOfIsoUnit e F).hom =
+      (sheafComposeIhomIsoOfIsoUnit e ((sheafCompose J (ihom L)).obj F)).hom := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  refine ModuleCat.hom_ext (LinearMap.ext fun φ ↦ ?_)
+  refine ModuleCat.hom_ext (LinearMap.ext fun a ↦ ?_)
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ModuleCat.hom_comp,
+    LinearMap.comp_apply, sheafComposeIhomIsoOfIsoUnit_hom_hom_app_apply, sheafCompose_map_hom,
+    Functor.whiskerRight_app, ModuleCat.ihom_map_hom_apply,
+    sheafComposeIhomIsoOfIsoUnit_hom_hom_app_apply, sheafComposeIhomCompIhomIso_hom_app_hom_app]
+  exact ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply φ a _
 
 end ModuleCat
 
