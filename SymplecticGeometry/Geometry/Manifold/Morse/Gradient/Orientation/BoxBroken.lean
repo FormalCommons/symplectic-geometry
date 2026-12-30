@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Reading
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxCrossing
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxEntrance
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BrokenPassage
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxUnstable
 import TauCeti.Dynamics.Flow.MFDeriv
@@ -330,9 +331,7 @@ theorem exists_tendsto_zero_eventually_norm_le_mul_norm_projectionOntoL_comp_of_
 subspace `V` or complement `H` is needed. Let `cₙ : C` be vectors such that the readings through
 the differential of `e` of the images of `ιₙ cₙ` under the derivative of `φ_{Tₙ}` at `yₙ` are
 bounded, for instance convergent. Then `cₙ → 0`, and the readings of `ιₙ cₙ` through the
-differential of `e₀` at `yₙ` tend to `0`. The proof applies
-`NegGradientBoxChart.exists_tendsto_zero_eventually_norm_le_mul_norm_projectionOntoL_comp_of_broken`
-to the reading of the tangent space of the unstable set at `z₀` and a complement of it. -/
+differential of `e₀` at `yₙ` tend to `0`. -/
 theorem tendsto_zero_of_isBoundedUnder_norm_mfderiv_negGradientFlow_of_broken
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r)
@@ -360,18 +359,11 @@ theorem tendsto_zero_of_isBoundedUnder_norm_mfderiv_negGradientFlow_of_broken
       Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E) (c n)) atTop
         (𝓝 0) := by
   -- The reading of the tangent space of the unstable set at `z₀`, and a complement of it.
-  set W := Submodule.span ℝ
-    (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀)
-  set L : E →L[ℝ] E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀
-  set V := W.map (L : E →ₗ[ℝ] E)
-  obtain ⟨H, hVH⟩ := V.exists_isCompl
-  have hH : V.IsTopCompl H :=
-    Submodule.IsCompl.isTopCompl_of_isClosed_of_finiteDimensional hVH
-      (Submodule.isClosed_of_finiteDimensional V)
+  obtain ⟨V, H, D, hD, hH⟩ := exists_linearEquiv_mfderiv_chart_apply_and_isTopCompl he hz₀e
+    (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀))
   obtain ⟨K, hK0, hK⟩ :=
     B.exists_tendsto_zero_eventually_norm_le_mul_norm_projectionOntoL_comp_of_broken hr hind hind'
-      hρ hB hy₀ hz₀ hy hT hyz ι₀ hι₀ he₀ hy₀e hι he hz₀e
-      (W.equivMapOfInjective _ (isInvertible_mfderiv_chart he hz₀e).injective) (fun _ ↦ rfl) hH
+      hρ hB hy₀ hz₀ hy hT hyz ι₀ hι₀ he₀ hy₀e hι he hz₀e D hD hH
   set P := V.projectionOntoL H hH
   set X : ℕ → C →L[ℝ] E := fun n ↦
     (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n)) ∘L
