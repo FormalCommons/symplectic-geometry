@@ -323,6 +323,29 @@ def universalChainsHomologyIso :
       ((TauCeti.singularChains k).obj (baseSpace (ofSpace (TopCat.of X)))).homology n :=
   universalHomologyIso X E (ModuleCat.of k k) n hE
 
+/-- `universalChainsHomologyIso` is `universalHomologyIso` with coefficients `ModuleCat.of k k`,
+read between the same modules written in another form. -/
+lemma universalChainsHomologyIso_hom_eq :
+    (universalChainsHomologyIso X E n hE k).hom =
+      (universalHomologyIso X E (ModuleCat.of k k) n hE).hom :=
+  (rfl)
+
+/-- The inverse of `universalChainsHomologyIso` is that of `universalHomologyIso` with
+coefficients `ModuleCat.of k k`. -/
+lemma universalChainsHomologyIso_inv_eq :
+    (universalChainsHomologyIso X E n hE k).inv =
+      (universalHomologyIso X E (ModuleCat.of k k) n hE).inv :=
+  (rfl)
+
+/-- The map on the homology of singular chains induced by `universalFst`, followed by
+`universalChainsHomologyIso`, is the map induced by `universalSnd`. -/
+@[reassoc]
+lemma homologyMap_universalFst_comp_universalChainsHomologyIso_hom :
+    HomologicalComplex.homologyMap ((TauCeti.singularChains k).map (universalFst X E)) n ≫
+        (universalChainsHomologyIso X E n hE k).hom =
+      HomologicalComplex.homologyMap ((TauCeti.singularChains k).map (universalSnd X E)) n :=
+  singularHomologyMap_universalFst_comp_universalHomologyIso_hom X E (ModuleCat.of k k) n hE
+
 variable {X E} {X' : Type u} [TopologicalSpace X'] [MulAction Circle X']
   [ContinuousSMul Circle X']
   (f : C(X, X')) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
