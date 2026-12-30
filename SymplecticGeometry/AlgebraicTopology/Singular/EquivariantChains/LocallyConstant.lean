@@ -39,6 +39,10 @@ Main results:
   naturality in equivariant maps of pairs `τ : P ⟶ P'`, for functions `d` on `P` and `d'` on `P'`
   with `d` the pullback of `d'` along `τ`; when `τ` is the identity on the ambient spaces, this
   says that `d` and `d'` are the same function.
+
+The proof of `TopPair.limMap_diagonalChainActionLocallyConstantSmul_π_comp_eqToHom` follows that of
+Tau Ceti's `TopPair.limMap_diagonalChainActionMap_π_comp_eqToHom`, for an endomorphism of the
+action in place of the chain map of an equivariant map of pairs.
 -/
 
 public section
