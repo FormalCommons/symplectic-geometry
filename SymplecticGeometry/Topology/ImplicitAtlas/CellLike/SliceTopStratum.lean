@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
+import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 
 /-!
 # The slice comparisons and the orientation sheaves of closed strata of full dimension
@@ -116,7 +119,56 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).map
         (regStratumIicOrientationIso (σ := σ) I k hdim).hom := by
-  sorry
+  have hM := σ.isManifoldBoundaryPair_regStratumIic
+  have hN := σ.isNormalCoordinate_regStratumSlice h t
+  have hfp := σ.regLocusSliceFootprint_mem_regStratumIic_iff h t
+  have : ∀ (Z : TopCat.{u}) (z : Z), Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds z)ᵒᵖ
+      (𝕆 I J) := fun _ _ ↦ inferInstance
+  let D := σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h
+  let EsI := 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)))
+  let HsI := modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+  let HsJ := modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat
+  let := 𝒜.regLocusChartedSpace J
+  let := 𝒜.regLocusChartedSpace I
+  let := (hM J t).chartedSpace
+  let := (hM I t).chartedSpace
+  let := hN.chartedSpace
+  let ι := σ.regStratumIicSliceInclusion h t
+  let ψ := 𝒜.regLocusSliceInterFootprint h hfp
+  let jD := ContinuousMap.subtypeVal (HsI.interior D)
+  let jY := ContinuousMap.subtypeVal (HsJ.interior (σ.regStratumIic J t))
+  let jI := ContinuousMap.subtypeVal (HsI.interior (σ.regStratumIic I t))
+  have hψ := 𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h hfp
+  let ψo := hψ.restrictModelWithCornersInterior HsI HsI rfl
+  rw [← Iso.cancel_iso_hom_right _ _ ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ψ)).mapIso
+      (eqToIso ((hM I t).orientationSheaf_def k)) ≪≫
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k HsI HsI ψ hψ)),
+    Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
+  refine orientationSheaf_hom_ext_of_pullback_map k _ _ (ofHom jD) (fun y hy ↦ ⟨⟨y, hy⟩, rfl⟩) ?_
+  rw [regStratumSliceNormalOrientationIso_hom]
+  simp only [Category.assoc]
+  rw [← Functor.map_comp_assoc (Sheaf.pullback (ModuleCat.{u} k) _), eqToHom_trans, eqToHom_refl,
+    CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id, Category.comp_id]
+  have hj : IsLocalHomeomorph jD := (HsI.isOpenEmbedding_subtypeVal_interior D).isLocalHomeomorph
+  rw [← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k EsI _ _ hj).hom]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k _ _ EsI EsI (ContinuousMap.subtypeVal _)
+    _ ψo jI hj hψ (hψ.isLocalHomeomorph_restrictModelWithCornersInterior _ _ rfl)
+    (HsI.isOpenEmbedding_subtypeVal_interior _).isLocalHomeomorph (fun _ ↦ rfl)]
+  have hnat := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) (f := ofHom jD) (g := ofHom ψ)
+    (f' := ofHom ψo) (g' := ofHom jI) (by ext; rfl)).hom.naturality
+  simp only [Functor.comp_map] at hnat
+  rw [reassoc_of% hnat, reassoc_of% hnat]
+  have hdI : Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I)))) =
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat := by
+    rw [Module.finrank_ulift_euclideanSpace_fin, regLocusDim_def, hdim]
+  have hres := congrArg (Sheaf.pullback (ModuleCat.{u} k) (ofHom ψo)).map
+    (IsManifoldBoundaryPair.pullback_map_pullbackOrientationSheafIso_hom_comp_pullbackIsoOfIsLocalHomeomorph
+      k (modelWithCornersHalfSpaceOrSelf.{u} (𝒜.regLocusDim I)) (hM I t)
+      (isOpen_regStratumIic_diff_regStratumIio_of_dim_eq I hdim) hdI)
+  simp only [Functor.map_comp, Category.assoc] at hres
+  rw [regStratumIicOrientationIso_def I, reassoc_of% hres]
+  done
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
