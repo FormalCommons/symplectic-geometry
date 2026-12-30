@@ -1,0 +1,299 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Comparison
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.SingularHomology
+public import TauCeti.AlgebraicTopology.Singular.Reduced
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
+import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Homology
+import TauCeti.Algebra.Homology.HomologicalComplex.Basic
+import TauCeti.Algebra.Homology.ModuleCat.Basic
+
+/-!
+# The augmentation of the chains of the orbit pair in degree `-1`
+
+For a commutative ring `R` and a circle pair `P` with pair $(Y, Y')$, the complex
+`(circleChains.baseChains R).obj P` holds the relative singular chains $C_j(B(Y), B(Y'); R)$ of
+the Borel pair in cochain degree $-(j+1)$. So in degree $-1$ it holds the `0`-chains, and nothing
+sits in degree $0$ (`circleChains.isZero_baseChains_obj_X`): every element of degree $-1$ is a
+cycle.
+
+When the subspace $Y'$ is empty, this file reads such an element in the singular homology
+$H_0(B(Y); R)$ (`circleChains.baseChainsToHomology₀`): its class in the cohomology of degree $-1$,
+then the homology isomorphisms of the two extensions by zero (Mathlib's
+`HomologicalComplex.extendHomologyIso`), then the inverse of
+`circleBorel.singularChainsHomologyIsoOfIsEmpty`. Followed by Mathlib's augmentation
+`TopCat.singularHomology₀ε`, it gives the augmentation `circleChains.baseChainsAugmentation`, the
+`R`-linear map to `R` that sends each `0`-simplex to `1`. The `0`-simplex at a point $b$ of $B(Y)$
+is `circleChains.baseChainsPointClass R P b`; its class in $H_0(B(Y); R)$ is Tau Ceti's
+`TauCeti.singularHomology₀Section` (`circleChains.baseChainsPointClass_comp_baseChainsToHomology₀`).
+
+Two elements of degree $-1$ with the same image in $H_0(B(Y); R)$ differ by a boundary, the
+image of the differential from degree $-2$. When $B(Y)$ is path connected, Tau Ceti's
+`TauCeti.singularHomology₀_eq_smul_singularHomology₀Section` then shows that every element `x` of
+degree $-1$ differs by a boundary from its augmentation times the class of any point.
+
+## Main definitions
+
+* `SymplecticGeometry.circleChains.baseChainsToHomology₀`: the map from degree $-1$ to
+  $H_0(B(Y); R)$, for `P` with empty subspace.
+* `SymplecticGeometry.circleChains.baseChainsAugmentation`: the augmentation.
+* `SymplecticGeometry.circleChains.baseChainsPointClass`: the `0`-simplex at a point of $B(Y)$.
+
+## Main results
+
+* `SymplecticGeometry.circleChains.d_comp_baseChainsAugmentation`: the augmentation vanishes on
+  the image of the differential from degree $-2$.
+* `SymplecticGeometry.circleChains.baseChainsAugmentation_baseChainsPointClass_apply`: it sends
+  `r` times the class of a point to `r`.
+* `SymplecticGeometry.circleChains.exists_d_eq_sub_smul_baseChainsPointClass`: when $B(Y)$ is path
+  connected, `x - ε(x) • [b]` is a boundary for every `x` of degree $-1$ and every point `b`.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1 (the augmentation
+  of singular chains, and Proposition 2.7 on $H_0$ of a path-connected space).
+-/
+
+public section
+
+noncomputable section
+
+universe u
+
+open CategoryTheory Limits HomologicalComplex TauCeti AlgebraicTopology
+
+namespace SymplecticGeometry.circleChains
+
+open CirclePair circleBorel
+
+variable (R : Type u) [CommRing R] (P : CirclePair.{u})
+
+/-- The differential of `baseChains R` from cochain degree `-1` vanishes: its target, in degree
+`0`, is zero. -/
+theorem baseChains_obj_d_neg_one_zero : ((baseChains R).obj P).d (-1) 0 = 0 :=
+  (isZero_baseChains_obj_X R P le_rfl).eq_of_tgt _ _
+
+/-- The relative singular chains of the Borel pair, as `baseChains` writes them. -/
+private abbrev relChains : ChainComplex (ModuleCat.{u} R) ℕ :=
+  ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj (base.obj P)
+
+/-- `(baseChains R).obj P`, written as the two extensions of `relChains R P`, so that `rw` and
+`simp` see the lemmas on extensions apply. -/
+private abbrev extChains : CochainComplex (ModuleCat.{u} R) ℤ :=
+  ((relChains R P).extend (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))).extend
+    (ComplexShape.embeddingUpIntLE 1)
+
+private lemma extChains_d_neg_one_zero : (extChains R P).d (-1) 0 = 0 :=
+  baseChains_obj_d_neg_one_zero R P
+
+private lemma embeddingUpIntLE_f_finrank :
+    (ComplexShape.embeddingUpIntLE 1).f (0 + Module.finrank ℝ (ULift.{u} ℂ)) = -1 := by
+  simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk']
+
+/-- The cohomology of `extChains R P` in degree `-1` is $H_0(B(Y); R)$, when the subspace is
+empty. -/
+private def extChainsHomologyIso [IsEmpty (forget.obj P).snd] :
+    (extChains R P).homology (-1) ≅ ((singularChains R).obj (baseSpace P)).homology 0 :=
+  ((relChains R P).extend (ComplexShape.embeddingDownAdd
+      (Module.finrank ℝ (ULift.{u} ℂ)))).extendHomologyIso
+        (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u}) ≪≫
+    (relChains R P).extendHomologyIso
+      (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+      (ComplexShape.embeddingDownAdd_f _ 0) ≪≫
+    TopPair.singularChainComplexFunctorHomologyIso (base.obj P) (ModuleCat.of R R) 0 ≪≫
+    (singularChainsHomologyIsoOfIsEmpty R P 0).symm
+
+/-- `baseChainsToHomology₀`, on `extChains R P`. -/
+private def toHomology₀' [IsEmpty (forget.obj P).snd] :
+    (extChains R P).X (-1) ⟶ ((singularChains R).obj (baseSpace P)).homology 0 :=
+  ((extChains R P).iCyclesIso (-1) 0 (by simp) (extChains_d_neg_one_zero R P)).inv ≫
+    (extChains R P).homologyπ (-1) ≫ (extChainsHomologyIso R P).hom
+
+/-- `baseChainsPointClass`, into `extChains R P`. -/
+private def pointClass' (b : baseSpace P) : ModuleCat.of R R ⟶ (extChains R P).X (-1) :=
+  SSet.ιChainComplex (X := (TopPair.toSSetPair.obj (base.obj P)).right)
+      (TopCat.toSSetObj₀Equiv.symm b) ≫
+    ((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
+    (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj P)
+      (ModuleCat.of R R)).symm).f 0 ≫
+    ((relChains R P).extendXIso
+        (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+        (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
+    (((relChains R P).extend (ComplexShape.embeddingDownAdd
+        (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
+          (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv
+
+/-- Transporting a degree-zero chain along an equation of chain complexes does not change its
+homology class. -/
+private lemma eqToHom_f_zero_cycles₀Iso_inv_homologyπ {A B : ChainComplex (ModuleCat.{u} R) ℕ}
+    (h : A = B) (h' : B.homology 0 = A.homology 0) :
+    (eqToHom h).f 0 ≫ B.cycles₀Iso.inv ≫ B.homologyπ 0 ≫ eqToHom h' =
+      A.cycles₀Iso.inv ≫ A.homologyπ 0 := by
+  subst h
+  simp
+
+private lemma pointClass'_comp_toHomology₀' [IsEmpty (forget.obj P).snd] (b : baseSpace P) :
+    pointClass' R P b ≫ toHomology₀' R P = singularHomology₀Section (ModuleCat.of R R) b := by
+  -- The point class, as a cycle of `extChains R P`: the vertex, sent to the degree-zero cycles of
+  -- the relative chains and then along the cycle isomorphisms of the two extensions.
+  have hA : pointClass' R P b ≫ ((extChains R P).iCyclesIso (-1) 0 (by simp)
+      (extChains_d_neg_one_zero R P)).inv =
+    SSet.ιChainComplex (X := (TopPair.toSSetPair.obj (base.obj P)).right)
+      (TopCat.toSSetObj₀Equiv.symm b) ≫
+    ((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
+    (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj P)
+      (ModuleCat.of R R)).symm).f 0 ≫
+    (relChains R P).cycles₀Iso.inv ≫
+    ((relChains R P).extendCyclesIso
+        (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+        (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
+    (((relChains R P).extend (ComplexShape.embeddingDownAdd
+        (Module.finrank ℝ (ULift.{u} ℂ)))).extendCyclesIso
+          (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv := by
+    refine (cancel_mono ((extChains R P).iCycles (-1))).1 ?_
+    rw [Category.assoc, iCyclesIso_inv_hom_id]
+    simp [pointClass']
+  have key : homologyMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) 0 ≫
+      (singularChainsHomologyIsoOfIsEmpty R P 0).inv = 𝟙 _ :=
+    singularChainsHomologyπ_comp_singularChainsHomologyIsoOfIsEmpty_inv R P 0
+  rw [toHomology₀', ← Category.assoc, hA, extChainsHomologyIso]
+  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, homologyπ_extendHomologyIso_hom_assoc,
+    Iso.inv_hom_id_assoc]
+  rw [TopPair.singularChainComplexFunctorHomologyIso_hom,
+    reassoc_of% eqToHom_f_zero_cycles₀Iso_inv_homologyπ,
+    ← ChainComplex.cycles₀Iso_inv_naturality_assoc, ← homologyπ_naturality_assoc, key]
+  -- The vertex lies in the singular simplicial set of `(base.obj P).fst`, which is that of
+  -- `baseSpace P` only after unfolding, so Tau Ceti's lemma is applied by `exact`.
+  exact (congrArg _ (congrArg _ (Category.comp_id _))).trans
+    ((SSet.ιChainComplex_cycles₀Iso_inv_homologyπ _ _).trans
+      (singularHomology₀Section_def _ b).symm)
+
+/-- Two elements of `extChains R P` in degree `-1` with the same image in $H_0(B(Y); R)$ differ
+by a boundary. -/
+private lemma exists_d_eq_sub_of_toHomology₀'_eq [IsEmpty (forget.obj P).snd]
+    (x x' : (extChains R P).X (-1)) (h : toHomology₀' R P x = toHomology₀' R P x') :
+    ∃ y : (extChains R P).X (-2), (extChains R P).d (-2) (-1) y = x - x' := by
+  have hπ := (extChainsHomologyIso R P).toLinearEquiv.injective h
+  obtain ⟨y, hy⟩ := ((extChains R P).moduleCat_homologyπ_eq_iff (m := -2) (by simp) _ _).1 hπ
+  have e (z : (extChains R P).X (-1)) : (extChains R P).iCycles (-1)
+      (((extChains R P).iCyclesIso (-1) 0 (by simp) (extChains_d_neg_one_zero R P)).inv z) = z :=
+    ConcreteCategory.congr_hom ((extChains R P).iCyclesIso_inv_hom_id _ _ _ _) z
+  exact ⟨y, hy.trans (congrArg₂ (· - ·) (e x) (e x'))⟩
+
+section IsEmpty
+
+variable [IsEmpty (forget.obj P).snd]
+
+/-- **The homology class of a `0`-chain of the orbit pair.** For a circle pair `P` with empty
+subspace, every element of `(baseChains R).obj P` in cochain degree `-1`, a singular `0`-chain of
+$B(Y)$, is a cycle; this is its class in the singular homology $H_0(B(Y); R)$: its class in the
+cohomology of degree `-1`, read in $H_0(B(Y), \emptyset; R)$ through the extensions by zero and
+then in $H_0(B(Y); R)$ through `circleBorel.singularChainsHomologyIsoOfIsEmpty`. -/
+def baseChainsToHomology₀ :
+    ((baseChains R).obj P).X (-1) ⟶
+      ((singularHomologyFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)).obj (baseSpace P) :=
+  toHomology₀' R P
+
+/-- **The augmentation of the `0`-chains of the orbit pair.** For a circle pair `P` with empty
+subspace, the `R`-linear map from `(baseChains R).obj P` in cochain degree `-1`, the singular
+`0`-chains of $B(Y)$, to `R` that sends each `0`-simplex to `1`
+(`baseChainsAugmentation_baseChainsPointClass_apply`): `baseChainsToHomology₀` followed by
+Mathlib's augmentation `TopCat.singularHomology₀ε`. -/
+def baseChainsAugmentation : ((baseChains R).obj P).X (-1) ⟶ ModuleCat.of R R :=
+  baseChainsToHomology₀ R P ≫ (baseSpace P).singularHomology₀ε (ModuleCat.of R R)
+
+lemma baseChainsAugmentation_def :
+    baseChainsAugmentation R P =
+      baseChainsToHomology₀ R P ≫ (baseSpace P).singularHomology₀ε (ModuleCat.of R R) :=
+  (rfl)
+
+end IsEmpty
+
+/-- **The class of a point in the `0`-chains of the orbit pair.** For a point `b` of $B(Y)$, the
+map `R ⟶ ((baseChains R).obj P).X (-1)` sending `r` to `r` times the singular `0`-simplex at `b`,
+read in the relative chains of the Borel pair. -/
+def baseChainsPointClass (b : baseSpace P) : ModuleCat.of R R ⟶ ((baseChains R).obj P).X (-1) :=
+  pointClass' R P b
+
+variable {R P}
+
+/-- `baseChainsToHomology₀` vanishes on the image of the differential from degree `-2`: every
+element of degree `-1` is a cycle, and a boundary has zero homology class. -/
+@[reassoc (attr := simp)]
+theorem d_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P).snd] :
+    ((baseChains R).obj P).d (-2) (-1) ≫ baseChainsToHomology₀ R P = 0 := by
+  change (extChains R P).d (-2) (-1) ≫ toHomology₀' R P = 0
+  rw [toHomology₀', ← (extChains R P).toCycles_i (-2) (-1), Category.assoc,
+    iCyclesIso_hom_inv_id_assoc, toCycles_comp_homologyπ_assoc, zero_comp]
+
+/-- **The augmentation vanishes on boundaries**: `baseChainsAugmentation` vanishes on the image of
+the differential from degree `-2`. -/
+@[reassoc (attr := simp)]
+theorem d_comp_baseChainsAugmentation [IsEmpty (forget.obj P).snd] :
+    ((baseChains R).obj P).d (-2) (-1) ≫ baseChainsAugmentation R P = 0 := by
+  rw [baseChainsAugmentation_def, d_comp_baseChainsToHomology₀_assoc, zero_comp]
+
+/-- The augmentation vanishes on the differential of every element of degree `-2`. -/
+@[simp]
+theorem baseChainsAugmentation_d_apply [IsEmpty (forget.obj P).snd]
+    (y : ((baseChains R).obj P).X (-2)) :
+    baseChainsAugmentation R P (((baseChains R).obj P).d (-2) (-1) y) = 0 := by
+  rw [← ModuleCat.comp_apply, d_comp_baseChainsAugmentation]
+  rfl
+
+/-- The class in $H_0(B(Y); R)$ of the `0`-simplex at a point `b` is Tau Ceti's class of the
+point, `TauCeti.singularHomology₀Section`. -/
+@[reassoc (attr := simp)]
+theorem baseChainsPointClass_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P).snd]
+    (b : baseSpace P) :
+    baseChainsPointClass R P b ≫ baseChainsToHomology₀ R P =
+      singularHomology₀Section (ModuleCat.of R R) b :=
+  pointClass'_comp_toHomology₀' R P b
+
+/-- The augmentation sends the class of a point to `1`: `baseChainsPointClass R P b` followed by
+`baseChainsAugmentation R P` is the identity of `R`. -/
+@[reassoc (attr := simp)]
+theorem baseChainsPointClass_comp_baseChainsAugmentation [IsEmpty (forget.obj P).snd]
+    (b : baseSpace P) :
+    baseChainsPointClass R P b ≫ baseChainsAugmentation R P = 𝟙 _ := by
+  rw [baseChainsAugmentation_def, baseChainsPointClass_comp_baseChainsToHomology₀_assoc,
+    singularHomology₀Section_singularHomology₀ε]
+
+/-- The augmentation sends `r` times the `0`-simplex at a point to `r`. -/
+@[simp]
+theorem baseChainsAugmentation_baseChainsPointClass_apply [IsEmpty (forget.obj P).snd]
+    (b : baseSpace P) (r : R) :
+    baseChainsAugmentation R P (baseChainsPointClass R P b r) = r := by
+  rw [← ModuleCat.comp_apply, baseChainsPointClass_comp_baseChainsAugmentation]
+  rfl
+
+/-- Two elements of degree `-1` with the same class in $H_0(B(Y); R)$ differ by a boundary, the
+differential of an element of degree `-2`. -/
+theorem exists_d_eq_sub_of_baseChainsToHomology₀_eq [IsEmpty (forget.obj P).snd]
+    (x x' : ((baseChains R).obj P).X (-1))
+    (h : baseChainsToHomology₀ R P x = baseChainsToHomology₀ R P x') :
+    ∃ y : ((baseChains R).obj P).X (-2), ((baseChains R).obj P).d (-2) (-1) y = x - x' :=
+  exists_d_eq_sub_of_toHomology₀'_eq R P x x' h
+
+/-- **A `0`-chain of a path-connected orbit space is homologous to a multiple of a point.** For
+a circle pair `P` with empty subspace whose Borel construction $B(Y)$ is path connected, every
+element `x` of `(baseChains R).obj P` in degree `-1` differs from its augmentation times the class
+of any point `b` by the differential of an element of degree `-2`. -/
+theorem exists_d_eq_sub_smul_baseChainsPointClass [IsEmpty (forget.obj P).snd]
+    [PathConnectedSpace (baseSpace P)] (x : ((baseChains R).obj P).X (-1)) (b : baseSpace P) :
+    ∃ y : ((baseChains R).obj P).X (-2), ((baseChains R).obj P).d (-2) (-1) y =
+      x - baseChainsAugmentation R P x • baseChainsPointClass R P b 1 := by
+  refine exists_d_eq_sub_of_baseChainsToHomology₀_eq _ _ ?_
+  rw [map_smul, ← ModuleCat.comp_apply (baseChainsPointClass R P b),
+    baseChainsPointClass_comp_baseChainsToHomology₀, baseChainsAugmentation_def,
+    ModuleCat.comp_apply]
+  exact singularHomology₀_eq_smul_singularHomology₀Section b _
+
+end SymplecticGeometry.circleChains
