@@ -68,7 +68,7 @@ lift by `exists_plShiftFace_stdSimplexFacet_eq` with these facets, chosen by str
 `prismSimplex` one dimension down, by `plShiftFace_plShiftFace`, and by the simplicial identities
 between `Fin.predAbove` and `Fin.succAbove`.
 
-This is the circle MF-set of step 7 of the route to `CircleMFSet.homologyIso` in
+This is the circle MF-set of step 7 of the route to `CircleMFSet.IsSaturated.homologyIso` in
 `design/circle-implicit-atlases.md`, following the proof of [Pardon2016, Lemma 8.7.10].
 
 ## Main definitions
