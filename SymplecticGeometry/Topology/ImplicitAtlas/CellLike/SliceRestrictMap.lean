@@ -192,30 +192,14 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
             (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf_def
               k).symm)) ≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).hom.app _ ≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-          (f := ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))
-          (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))
-          (by ext; rfl)).inv.app
-          ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf k)) ≫
+        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (by ext; rfl)).inv.app _) ≫
       (Sheaf.pullbackSheafComposeIso (𝕆 I J)
-        (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))).inv.app
-        ((Sheaf.pullback (ModuleCat.{u} k)
-          (ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))).obj
-          ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf k)) ≫
+        (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))).map
         (σ.regStratumIioSliceNormalOrientationIso k h t).hom ≫
-      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-        (f := ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))
-        (g := ofHom (𝒜.regLocusSliceInterFootprint h
-          (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)))
-        (h := ofHom (𝒜.regLocusSliceInterFootprint h
-            (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) ≫
-          ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)))
-        (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-          regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice])).hom.app
-        ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k) ≫
-      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).inv.app
-        ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k) ≫
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+          regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice])).hom.app _ ≫
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
         ((Sheaf.pullback (ModuleCat.{u} k)
