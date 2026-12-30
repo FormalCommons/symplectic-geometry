@@ -35,6 +35,8 @@ trajectories come together (McDuff–Salamon, proof of Theorem 5.3.1).
 
 ## Main results
 
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.parent_ne_none`: below a
+  level, the images of the constant levels have parents.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.exists_map_equiv`: an embedding
   of constant levels carried along a subtree embedding and a relabelling of the leaves, with its
   image.
@@ -89,6 +91,21 @@ structure IsConstLevelsEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoi
   a child of the image of `x`, with the bubbling point of `e b`. -/
   leaf : ∀ b x, P.parent (e b) = some x.val →
     R.parent (ρ b) = some (ιP x) ∧ R.w (ρ b) = P.w (e b)
+
+/-- **The constant levels below a level have parents.** When an embedding of constant levels sits
+below a level `a` of `R` (`A = some a`) and the leaves of `P` have no children, the image of
+each constant level of `P` has a parent in `R`, so it is not the root of `R`. -/
+theorem IsConstLevelsEmbedding.parent_ne_none {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M}
+    {p : ℝ × ℝ} {P : BubbleLevelTree p} {t : Type*} {e : t ↪ P.ι} {a : R.ι} {m : M}
+    {ρ : t → R.ι} {ιP : {x // x ∉ range e} → R.ι}
+    (h : R.IsConstLevelsEmbedding U P e (some a) m ρ ιP)
+    (hleaf : ∀ b i, P.parent i ≠ some (e b)) (x : {x // x ∉ range e}) :
+    R.parent (ιP x) ≠ none := by
+  cases hx : P.parent x.val with
+  | none => simp [h.parent_eq_of_parent_eq_none x hx]
+  | some x' =>
+    have hx' : x' ∉ range e := fun ⟨b, hb⟩ ↦ hleaf b x.val (hb ▸ hx)
+    simp [h.parent_eq_of_parent_eq_some x ⟨x', hx'⟩ hx]
 
 /-- An embedding of constant levels into `R₁`, moved along an embedding `ι` of `R₁` into `R` that
 keeps parents, bubbling points and spheres (`IsSubtreeEmbedding`), and along an equivalence `σ`

@@ -8,7 +8,7 @@ module
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair
 public import TauCeti.Topology.Category.TopCat.Subspace
-public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
+public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 
 /-!
 # The closed strata of the regular loci of a cell-like stratified atlas

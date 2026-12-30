@@ -9,7 +9,7 @@ public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
-import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
+import SymplecticGeometry.Topology.Sheaves.LocallyConstant.SectionExt
 import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 
 /-!
@@ -21,10 +21,9 @@ over an open `U` freely generates the stalks over `U` when, at every point `y` o
 constant with value `k` exactly when every point has an open neighbourhood with such a section.
 
 One direction trivializes the restriction of `F` to `U` by the section
-(`TopCat.Sheaf.constantSheafIsoOfBijective`). The other carries the constant function `1` of
-the sheaf of locally constant functions on `U` to `F`, through a trivialization of `F` on `U`.
-In both, the stalks of the restriction of `F` to `U` are those of `F`
-(`TopologicalSpace.Opens.sheafRestrictStalkIso`).
+(`TopCat.Sheaf.constantSheafIsoOfBijective`); there the stalks of the restriction of `F` to `U`
+are those of `F` (`TopologicalSpace.Opens.sheafRestrictStalkIso`). The other takes the image of
+`1` under the local linear map that `TopCat.Sheaf.exists_linearMap_bijective_germ` gives.
 
 When such local generators are given on the members of an open cover and agree on the overlaps,
 they glue, by the sheaf condition (Mathlib's `TopCat.Sheaf.existsUnique_gluing'`), to a global
@@ -91,27 +90,18 @@ theorem isLocallyConstantIn_iff_forall_exists_bijective_smul_germ
         (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure ↔
       ∀ x : X, ∃ (U : Opens X) (_ : x ∈ U) (s : F.presheaf.obj (op U)),
         ∀ y (hy : y ∈ U), Function.Bijective fun c : k ↦ c • F.presheaf.germ U y hy s := by
-  rw [Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff']
-  refine forall_congr' fun x ↦ ⟨fun ⟨U, hx, M, ⟨N, hN, ⟨j⟩⟩, ⟨i⟩⟩ ↦ ?_, fun ⟨U, hx, s, hs⟩ ↦ ?_⟩
-  · obtain rfl := (ObjectProperty.singleton_iff _ _).1 hN
-    -- `F|_U` is the sheaf of locally constant `k`-valued functions on `U`
-    let i' := i ≪≫ (constantSheaf _ _).mapIso j ≪≫
-      constantSheafIsoLocallyConstantModuleCat (TopCat.of U) k k
-    let s₀ := locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k k (op ⊤)
-      (LocallyConstant.const _ 1)
-    refine ⟨U.isOpenEmbedding_ofHomVal.functor.obj ⊤, ⟨⟨x, hx⟩, _root_.trivial, rfl⟩,
-      i'.inv.hom.app (op ⊤) s₀, fun y hy ↦ ?_⟩
-    obtain ⟨z, -, rfl⟩ := hy
-    refine (bijective_smul_germ_sheafRestrict_iff F U _ z).1 ?_
-    -- the germ of the image of `s₀` is the image of the germ of `s₀`, which is `1` in `k`
-    rw [← Presheaf.stalkFunctor_map_germ_apply,
-      (ConcreteCategory.bijective_of_isIso _).bijective_smul_map_iff,
-      ← (locallyConstantModuleCatSheafStalkEquiv _ k k z).bijective.bijective_smul_map_iff]
-    rw [locallyConstantModuleCatSheafStalkEquiv_germ]
-    simp only [s₀, LinearEquiv.symm_apply_apply, LocallyConstant.coe_const, Function.const_apply,
-      smul_eq_mul, mul_one]
-    exact Function.bijective_id
-  · refine ⟨U, hx, _, ObjectProperty.le_isoClosure _ _ (ObjectProperty.ofObj_apply _ ()),
+  refine ⟨fun hF x ↦ ?_, fun h ↦ ?_⟩
+  · obtain ⟨W, hx, M, ⟨N, hN, ⟨j⟩⟩, φ, hφ⟩ := exists_linearMap_bijective_germ hF x
+    obtain rfl := (ObjectProperty.singleton_iff _ _).1 hN
+    -- `c • (φ (j⁻¹ 1))_y` is `(φ (j⁻¹ c))_y`, a composite of two bijections of `c`
+    refine ⟨W, hx, φ (j.inv 1), fun y hy ↦ ?_⟩
+    convert (hφ y hy).comp (ConcreteCategory.bijective_of_isIso j.inv) using 1
+    funext c
+    rw [Function.comp_apply, ← map_smul, ← map_smul, ← map_smul, smul_eq_mul, mul_one]
+  · rw [Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff']
+    intro x
+    obtain ⟨U, hx, s, hs⟩ := h x
+    refine ⟨U, hx, _, ObjectProperty.le_isoClosure _ _ (ObjectProperty.ofObj_apply _ ()),
       ⟨(constantSheafIsoOfBijective (s := F.presheaf.map (homOfLE <| SetLike.coe_subset_coe.1 <|
         U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset ⊤).op s)
         fun z ↦ (bijective_smul_germ_sheafRestrict_iff F U _ z).2 ?_).symm⟩⟩

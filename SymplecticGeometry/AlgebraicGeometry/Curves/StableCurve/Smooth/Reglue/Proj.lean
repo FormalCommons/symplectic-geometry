@@ -36,11 +36,14 @@ ratios of the regluing near `((0, 0), x₀)` (`TreeCurve.eventually_coe_reglueBa
 The same holds at the points at a node that stays, with one neighbourhood of `((0, 0), x₀)` for
 all of them (`TreeCurve.eventually_forall_proj_reglueMove_of_isAtStayingNode`). Such a point is a
 nonzero multiple of the moved flag point `a = Z e *ᵥ ![σ e, 1]` of a branch `e` whose node stays,
-and rescaling does not change the regluing (`TreeCurve.reglueMove_smul`). Near `a`, the regluing
-is continuous in the extra point
-(`TreeCurve.eventually_continuousAt_reglueMove_extraPoint_of_flagPoint`, `Smooth/Reglue/Thick.lean`)
-and the plumbed domain contains a neighbourhood of `a`. Along a line `t ↦ a + t • k` through `a`
-with `k` independent of `a`, the points with `t ≠ 0` near `0` are at no node that stays
+and rescaling does not change the regluing (`TreeCurve.reglueMove_smul`). At `a`, the regluing
+is continuous in the extra point and `a` lies in the thick domain
+(`TreeCurve.eventually_forall_eventually_continuousAt_and_mem_reglueThickDomain`,
+`Smooth/Reglue/Thick.lean`). So `a`, being nonzero, lies in the plumbed domain
+(`TreeCurve.mem_regluePlumbedDomain_of_mem_reglueThickDomain_of_ne_zero`), which is open
+(`TreeCurve.isOpen_regluePlumbedDomain`) and so contains a neighbourhood of `a`.
+Along a line `t ↦ a + t • k` through `a` with `k` independent of `a`, the points with `t ≠ 0`
+near `0` are at no node that stays
 (`TreeCurve.eventually_not_isAtStayingNode_add_smul`, `Smooth/Reglue/Basic.lean`), so the
 first result applies to them; since `Moduli (K ⊕ M)` is Hausdorff and `proj h` continuous, the
 limit at `t = 0` gives the claim at `a`.
@@ -117,47 +120,16 @@ theorem eventually_forall_proj_reglueMove_of_isAtStayingNode
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ∀ (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 → C.IsAtStayingNode Z p.1.1 p.1.2 v w →
         proj h (C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w) = C.reglueBase hC y Z p.1.1 p.1.2 p.2 := by
-  -- The moved flag point `Z e *ᵥ ![σ e, 1]` of a branch is nonzero.
-  have hne (e : (serreGraph C.data).E) (c : ℂ) : Z e *ᵥ ![c, 1] ≠ 0 :=
-    mulVec_vecCons_one_ne_zero (hdet e) c
-  -- Along `p ↦ (p, Z e *ᵥ ![σ e, 1])`, the base point goes to `(((0, 0), x₀), y (inl e))`.
-  have hT (e : (serreGraph C.data).E) : Tendsto
-      (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
-        (p, Z e *ᵥ ![p.1.1 e, 1]))
-      (𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))))
-      (𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-        y (.inl e))) := by
-    have hc : Continuous fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-        (M → Fin 2 → ℂ) ↦ (p, Z e *ᵥ ![p.1.1 e, 1]) :=
-      continuous_id.prodMk (continuous_const.matrix_mulVec
-        (((continuous_apply e).comp continuous_fst.fst).matrixVecCons continuous_const))
-    convert hc.tendsto _ using 2
-    rw [hZ e]
-    simp only [Prod.fst_zero, Pi.zero_apply]
-  -- At the moved flag point of a branch whose node stays, the regluing with an extra point is
-  -- continuous in the extra point, and the extra point lies in the thick domain.
-  have hA (e : (serreGraph C.data).E) : ∀ᶠ p in
-      𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      p.1.2 e.1 = 0 →
-        ContinuousAt (fun w ↦ C.reglueMove hC y Z p.1.1 p.1.2 p.2 (flagPoint C.data e).1 w)
-          (Z e *ᵥ ![p.1.1 e, 1]) ∧
-        Z e *ᵥ ![p.1.1 e, 1] ∈ C.reglueThickDomain Z p.1.1 p.1.2 (flagPoint C.data e).1 := by
-    obtain ⟨f, s⟩ := e
-    have hw₀ : y (.inl (f, s)) ≠ 0 := by rw [hZ]; exact hne _ 0
-    have hd₀ : (Matrix.of ![y (.inl (f, s)), y (.inl (f, s))]).det = 0 := by
-      simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one]; ring
-    filter_upwards [(hT (f, s)).eventually
-      (C.eventually_continuousAt_reglueMove_extraPoint_of_flagPoint y hy hZ hC rfl hdet hw₀ hd₀),
-      (hT (f, s)).eventually (C.eventually_mem_reglueThickDomain_of_flagPoint y hy hZ rfl hw₀ hd₀)]
-      with p hc hm hτ
-    exact ⟨hc hτ, hm hτ⟩
   filter_upwards [C.eventually_forall_proj_reglueMove_of_mem_regluePlumbedDomain y hy hZ h hC
-    hdet hyC hsep, eventually_all.2 hA, ((continuous_snd.comp continuous_fst).tendsto _).eventually
+    hdet hyC hsep, C.eventually_forall_eventually_continuousAt_and_mem_reglueThickDomain y hy hZ hC
+      hdet, ((continuous_snd.comp continuous_fst).tendsto _).eventually
       (Pi.eventually_forall_norm_lt one_pos)] with p hP hA hτ v w hw hst
   obtain ⟨e, rfl, hτe, hd⟩ := (C.isAtStayingNode_def Z p.1.1 p.1.2 v w).1 hst
-  obtain ⟨hc, hm⟩ := hA e hτe
+  -- At the moved flag point of `e`, the regluing is continuous and the point is thick.
+  obtain ⟨hc, hm⟩ := (hA _ e rfl hτe).self_of_nhds
   set a := Z e *ᵥ ![p.1.1 e, 1]
-  have ha : a ≠ 0 := hne e _
+  -- The moved flag point `a` of `e` is nonzero.
+  have ha : a ≠ 0 := mulVec_vecCons_one_ne_zero (hdet e) _
   -- The point `w` is a nonzero multiple of `a`, and rescaling does not change the regluing.
   obtain ⟨k, hk⟩ := exists_det_ne_zero_of_ne_zero ha
   have hka : (Matrix.of ![k, a]).det ≠ 0 := by rwa [det_of_swap, neg_ne_zero]
