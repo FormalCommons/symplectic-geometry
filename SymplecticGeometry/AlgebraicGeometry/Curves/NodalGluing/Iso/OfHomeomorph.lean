@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.HolomorphicLift
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.TopologicalNodes
 import TauCeti.Geometry.Manifold.Connected
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.LinearAlgebra.Complex.Finrank
 
 /-!
 # Isomorphisms of nodal curves from homeomorphisms holomorphic on the components
@@ -16,8 +16,9 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 Let `h : GluedCurve d ≃ₜ GluedCurve d'` be a homeomorphism of glued complex curves, with Hausdorff
 components and finitely many flag pairs, that is holomorphic on the components away from a closed
 discrete set `S` of the normalization: near every point `x ∉ S`, `h` is covered by a map of the
-normalizations that is holomorphic at `x`. Then `h` is induced by a unique analytic isomorphism of
-nodal curves (`TauCeti.NodalGluing.existsUnique_iso_gluedCurveHomeomorph_eq_of_eventually`).
+normalizations that is holomorphic at `x`. Then, for every smoothness level `n` (such as `∞` or
+`ω`), `h` is induced by a unique `C^n` isomorphism of nodal curves
+(`TauCeti.NodalGluing.existsUnique_iso_gluedCurveHomeomorph_eq_of_eventually`).
 
 No assumption that `h` preserves the nodes is needed: that holds for every homeomorphism by
 `TauCeti.NodalGluing.mem_nodeSet_iff_of_homeomorph_complex`. Off `S` and off the flag points the
@@ -26,8 +27,13 @@ because the quotient map is injective at points that are not flag points, so the
 holomorphic off a closed discrete set
 (`TauCeti.NodalGluing.mdifferentiable_liftHomeomorph_of_eventually`). Tau Ceti's removable
 singularity theorem `Set.Finite.mdifferentiable_of_continuous_of_compl`, in its codiscrete form
-`TauCeti.mdifferentiable_of_continuous_of_mdifferentiableOn_compl`, and
-`TauCeti.NodalGluing.existsUnique_iso_gluedCurveHomeomorph_eq_iff` then give the isomorphism.
+`TauCeti.mdifferentiable_of_continuous_of_mdifferentiableOn_compl`. A holomorphic map is `C^n`
+for every `n`, and so is the inverse of the lift by `Homeomorph.mdifferentiable_symm`, so
+`TauCeti.NodalGluing.Iso.ofGluedCurveHomeomorph` gives the isomorphism; uniqueness holds because
+an isomorphism is the lift of the homeomorphism it induces
+(`TauCeti.NodalGluing.Iso.liftHomeomorph_gluedCurveHomeomorph`). This construction adapts Tau
+Ceti's `TauCeti.NodalGluing.Iso.ofHolomorphicLift` and
+`TauCeti.NodalGluing.existsUnique_iso_gluedCurveHomeomorph_eq_iff` from `ω` to any `n`.
 
 ## References
 
@@ -85,21 +91,29 @@ theorem mdifferentiable_liftHomeomorph_of_eventually {h : GluedCurve d ≃ₜ Gl
 a unique isomorphism of nodal curves.** Let the components be Hausdorff, the flag pairs finitely
 many, and let `h : GluedCurve d ≃ₜ GluedCurve d'` be covered, near each point `x` of the
 normalization off a closed discrete set `S`, by a map of the normalizations that is holomorphic at
-`x`. Then there is a unique analytic isomorphism `e` of nodal curves with
-`e.gluedCurveHomeomorph = h`. Nothing is assumed of the nodes: `h` maps them to nodes by
-`mem_nodeSet_iff_of_homeomorph_complex`. -/
-theorem existsUnique_iso_gluedCurveHomeomorph_eq_of_eventually (h : GluedCurve d ≃ₜ GluedCurve d')
-    {S : Set (Σ i, X i)} (hS : Sᶜ ∈ codiscrete (Σ i, X i))
+`x`. Then, for every smoothness level `n` (such as `∞` or `ω`), there is a unique isomorphism
+`e : Iso 𝓘(ℂ) n d d'` of nodal curves with `e.gluedCurveHomeomorph = h`. Nothing is assumed of the
+nodes: `h` maps them to nodes by `mem_nodeSet_iff_of_homeomorph_complex`. -/
+theorem existsUnique_iso_gluedCurveHomeomorph_eq_of_eventually (n : WithTop ℕ∞)
+    (h : GluedCurve d ≃ₜ GluedCurve d') {S : Set (Σ i, X i)} (hS : Sᶜ ∈ codiscrete (Σ i, X i))
     (hh : ∀ x ∉ S, ∃ g : (Σ i, X i) → Σ i, X' i, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g x ∧
       ∀ᶠ y in 𝓝 x, Quotient.mk (gluedRelSetoid d') (g y) = h (Quotient.mk (gluedRelSetoid d) y)) :
-    ∃! e : Iso 𝓘(ℂ) ω d d', e.gluedCurveHomeomorph = h := by
-  have hE : 1 < Module.rank ℝ ℂ := by
-    rw [Complex.rank_real_complex]; exact Cardinal.one_lt_two
-  exact (existsUnique_iso_gluedCurveHomeomorph_eq_iff
-    (hN := mem_nodeSet_iff_of_homeomorph_complex h)
-    (hX := fun x _ _ ↦ exists_mem_nhds_subset_isConnected_sdiff_singleton hE x)
-    (hX' := fun x _ _ ↦ exists_mem_nhds_subset_isConnected_sdiff_singleton hE x)).2
-    (mdifferentiable_liftHomeomorph_of_eventually hS hh).mdifferentiableOn
+    ∃! e : Iso 𝓘(ℂ) n d d', e.gluedCurveHomeomorph = h := by
+  have hN := mem_nodeSet_iff_of_homeomorph_complex h
+  have hX : ∀ x ∈ flagPointSet d, ∀ U ∈ 𝓝 x, ∃ V ∈ 𝓝 x, V ⊆ U ∧ IsConnected (V \ {x}) :=
+    fun x _ _ ↦ exists_mem_nhds_subset_isConnected_sdiff_singleton
+      Complex.one_lt_rank_real_complex x
+  have hX' : ∀ x ∈ flagPointSet d', ∀ U ∈ 𝓝 x, ∃ V ∈ 𝓝 x, V ⊆ U ∧ IsConnected (V \ {x}) :=
+    fun x _ _ ↦ exists_mem_nhds_subset_isConnected_sdiff_singleton
+      Complex.one_lt_rank_real_complex x
+  have hL : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (liftHomeomorph h hN hX hX') :=
+    mdifferentiable_liftHomeomorph_of_eventually hS hh
+  refine ⟨Iso.ofGluedCurveHomeomorph 𝓘(ℂ) n h hN hX hX' hL.contMDiff
+    ((liftHomeomorph h hN hX hX').mdifferentiable_symm hL).contMDiff,
+    Iso.gluedCurveHomeomorph_ofGluedCurveHomeomorph, ?_⟩
+  rintro e rfl
+  exact Iso.ext fun x ↦ by
+    rw [Iso.coe_ofGluedCurveHomeomorph, Iso.liftHomeomorph_gluedCurveHomeomorph]
 
 end NodalGluing
 
