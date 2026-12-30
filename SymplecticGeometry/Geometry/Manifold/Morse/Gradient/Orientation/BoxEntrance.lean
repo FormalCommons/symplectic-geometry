@@ -7,10 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Stable
+import SymplecticGeometry.Analysis.Normed.Module.Orientation
 import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
-import TauCeti.Analysis.Normed.Module.Orientation
 
 /-!
 # The stable coorientation read in a box chart
@@ -60,7 +60,8 @@ the one at `y₀`
 (`ContMDiffAt.tendsto_mfderiv_comp_mfderiv_comp_of_tendsto_mfderiv_chart_comp`), as in
 `SymplecticGeometry.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`.
 The graphs then come from `ContinuousLinearMap.exists_eventually_range_eq_range_prod_and_tendsto`,
-and the orientation from Tau Ceti's `Orientation.eventually_map_eq_map_of_continuousAt`.
+and the orientation from
+`Orientation.eventually_exists_continuousLinearEquiv_and_map_eq_of_tendsto`.
 
 ## References
 
@@ -284,13 +285,12 @@ theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
     exact (isBoundedBilinearMap_comp.continuous.tendsto _).comp
       (tendsto_const_nhds.prodMk_nhds hA)
   refine ⟨τ, _, hlim, ?_⟩
-  filter_upwards [hτ, hsndA.eventually (ContinuousLinearEquiv.isOpen.mem_nhds ⟨F₀, rfl⟩),
-    hsndA.eventually (Orientation.eventually_map_eq_map_of_continuousAt hι' oC (L := id)
-      (fun _ ↦ continuousAt_id) rfl)] with n hn ⟨F, hF⟩ hFo
+  filter_upwards [hτ, Orientation.eventually_exists_continuousLinearEquiv_and_map_eq_of_tendsto
+    hsndA hι'] with n hn ⟨F, hF, hFo⟩
   refine ⟨?_, F, hF, ?_⟩
   · rw [← LinearMap.range_comp]
     exact hn
-  · rw [hFo F hF, hoF₀]
+  · rw [hFo oC, hoF₀]
 
 end NegGradientBoxChart
 
