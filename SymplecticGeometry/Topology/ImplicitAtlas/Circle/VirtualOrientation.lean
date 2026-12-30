@@ -49,7 +49,8 @@ stalk; the circle is commutative, so the order of the factors does not matter.
   an action, at `1` and at `z * w`.
 * `SymplecticGeometry.CircleEquivariantAtlas.orientationStalkAction`: the automorphism of the stalk
   of `𝔬_X` at `p` by which an element that fixes `p` acts, with its laws
-  `orientationStalkAction_one` and `orientationStalkAction_mul`.
+  `orientationStalkAction_one` and `orientationStalkAction_mul`, and its value on germs
+  `germ_orientationStalkAction_hom`.
 * `SymplecticGeometry.CircleEquivariantAtlas.orientationStalkActionHom`: the action of the
   stabilizer of `p` on the stalk at `p`, as a group hom to its automorphisms.
 
@@ -251,31 +252,36 @@ theorem orientationStalkAction_hom (h : 𝒜.IsLocallyOrientable) {z : Circle} {
           (𝒮.orientationSheafAction k h z).hom.hom :=
   (rfl)
 
+/-- **The action on germs.** For `z : Circle` with `z • p = p` and an open set `V` of `X` that
+contains `p`, the automorphism `orientationStalkAction` maps the germ at `p` of a section of `𝔬_X`
+over `V` to the germ at `p` of its image over `(z • ·)⁻¹ V` under the unit of the adjunction
+between pullback and pushforward along `z • ·`, followed by `orientationSheafAction` at `z`. -/
+@[reassoc (attr := simp)]
+theorem germ_orientationStalkAction_hom (h : 𝒜.IsLocallyOrientable) {z : Circle} {p : X}
+    (hz : z • p = p) (V : TopologicalSpace.Opens X) (hp : p ∈ V) :
+    (𝒜.virtualOrientationSheaf k).presheaf.germ V p hp ≫ (𝒮.orientationStalkAction k h hz).hom =
+      (Sheaf.pullbackPushforwardUnit (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)
+          (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) ≫
+        (𝒮.orientationSheafAction k h z).hom.hom.app _ ≫
+        (𝒜.virtualOrientationSheaf k).presheaf.germ _ p
+          (TopologicalSpace.Opens.mem_map.2 (by simpa [hz] using hp)) := by
+  rw [orientationStalkAction_hom, Presheaf.germ_comp_eqToHom_stalk_assoc _ (by simp [hz]),
+    Sheaf.germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ]
+  -- the two sides differ only in how they are written, which agrees by definition: the open set
+  -- `(z • ·)⁻¹ V` as `Functor.op` of the preimage functor at `op V` or as `op` of the preimage, and
+  -- the presheaf of `𝔬_X` as `Sheaf.obj` or as `TopCat.Sheaf.presheaf`
+  rfl
+
 /-- The neutral element of the circle acts by the identity on every stalk of `𝔬_X`. -/
 @[simp]
 theorem orientationStalkAction_one (h : 𝒜.IsLocallyOrientable) {p : X}
     (h1 : (1 : Circle) • p = p) : 𝒮.orientationStalkAction k h h1 = Iso.refl _ := by
-  -- the statement for any map `f` equal to the identity of `X`, in place of `(1 : Circle) • ·`
-  have key : ∀ (f : TopCat.of X ⟶ TopCat.of X) (_ : f = 𝟙 _)
-      (e₁ : (𝒜.virtualOrientationSheaf k).presheaf.stalk p =
-        (𝒜.virtualOrientationSheaf k).presheaf.stalk (f p))
-      (e₂ : (Sheaf.pullback (ModuleCat.{w} k) f).obj (𝒜.virtualOrientationSheaf k) =
-        (Sheaf.pullback (ModuleCat.{w} k) (𝟙 _)).obj (𝒜.virtualOrientationSheaf k)),
-      eqToHom e₁ ≫ (Sheaf.stalkPullbackIso _ f (𝒜.virtualOrientationSheaf k) p).hom ≫
-        (Presheaf.stalkFunctor _ p).map ((eqToHom e₂).hom ≫
-          ((Sheaf.pullbackIdIso _ _).hom.app (𝒜.virtualOrientationSheaf k)).hom) = 𝟙 _ := by
-    rintro f rfl e₁ e₂
-    -- the point `𝟙 X p` is `p` only by unfolding, so `e₁` equates a stalk with itself
-    have he₁ : eqToHom e₁ = 𝟙 _ := eqToHom_refl _ _
-    rw [he₁, eqToHom_refl]
-    refine (Category.id_comp _).trans ?_
-    simp only [ObjectProperty.FullSubcategory.id_hom, Category.id_comp]
-    exact Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app _ _
   ext1
   rw [orientationStalkAction_hom, orientationSheafAction_one]
   simp only [Iso.trans_hom, eqToIso.hom, Iso.app_hom, ObjectProperty.FullSubcategory.comp_hom,
     Iso.refl_hom]
-  exact key _ (by ext x; simp) _ _
+  exact Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app_of_eq
+    (f := ofHom (Homeomorph.smul (1 : Circle) : X ≃ₜ X).toContinuousMap) (by ext x; simp) _ _
 
 /-- The action on the stalk of `𝔬_X` at `p` of a product `z * w` of two elements that fix `p` is
 that of `z` followed by that of `w`. -/
