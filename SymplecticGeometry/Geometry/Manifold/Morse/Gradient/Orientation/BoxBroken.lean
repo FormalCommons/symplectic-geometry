@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Reading
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxCrossing
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxEntrance
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.BrokenPassage
