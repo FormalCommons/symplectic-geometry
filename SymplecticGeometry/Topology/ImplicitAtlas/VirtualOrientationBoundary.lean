@@ -145,6 +145,14 @@ instance isIso_sheafRestrict_map_virtualOrientationRelBoundaryι :
   -- applied by name, as in `mono_virtualOrientationRelBoundaryι`
   exact Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app_self _ _
 
+/-- On an open `V` of the interior `X ∖ ∂X`, the restriction of `virtualOrientationRelBoundaryι`
+to `V` is an isomorphism. -/
+theorem isIso_sheafRestrict_map_virtualOrientationRelBoundaryι_of_le {V : Opens (TopCat.of X)}
+    (hV : V ≤ 𝒜.baseInteriorOpens) :
+    IsIso (V.sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k)) := by
+  rw [virtualOrientationRelBoundaryι_def]
+  exact Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app hV _
+
 /-- At a point off the boundary, `virtualOrientationRelBoundaryι` is an isomorphism on stalks. -/
 theorem isIso_stalkFunctor_map_virtualOrientationRelBoundaryι {x : X} (hx : x ∉ bd) :
     IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
