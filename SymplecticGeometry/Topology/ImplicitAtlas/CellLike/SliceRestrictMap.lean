@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumBoundarySlice
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 
 /-!
@@ -64,12 +65,14 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
 
 /-- For `s < t`, the inclusion of the slice `C_IJ ∩ Y_J^s` in the closed stratum of `s` into the
-slice `C_IJ ∩ ∂Y_J^t` in the boundary of the closed stratum of `t`. -/
-def regStratumSliceToRegStratumIioSlice {I J : Finset A} (h : I ⊆ J) {s t : S} (hst : s < t) :
-    C(σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h, σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h) where
-  toFun y := ⟨⟨y.val.val, regStratumIic_subset_regStratumIio hst y.val.property⟩, y.property⟩
-  continuous_toFun :=
-    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
+slice `C_IJ ∩ ∂Y_J^t` in the boundary of the closed stratum of `t`: the restriction of the
+inclusion `Y_J^s → ∂Y_J^t` to the preimage of `C_IJ ∩ ∂Y_J^t`. That preimage equals
+`C_IJ ∩ Y_J^s` only by unfolding, and the source is stated as the slice `C_IJ ∩ Y_J^s` because
+`regStratumSliceNormalOrientationIso` lives on that set. -/
+abbrev regStratumSliceToRegStratumIioSlice {I J : Finset A} (h : I ⊆ J) {s t : S} (hst : s < t) :
+    C(σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h, σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h) :=
+  (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).restrictPreimage
+    (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)
 
 @[simp]
 theorem coe_coe_regStratumSliceToRegStratumIioSlice_apply {I J : Finset A} (h : I ⊆ J) {s t : S}
@@ -461,11 +464,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) _ φ)
   simp only [Iso.app_inv] at hsplit
   rw [← hsplit]
-  -- `hslice` is stated with the linear equivalence of `ContinuousLinearEquiv.refl`, which is
-  -- `LinearEquiv.refl` by definition; Mathlib has no lemma for this, and the rewrite lets the
-  -- `simp only` below use `LinearEquiv.orientationModuleEquiv_refl`
-  rw [show (ContinuousLinearEquiv.refl ℝ ((α : (J \ I : Finset A)) → E α)).toLinearEquiv =
-    LinearEquiv.refl ℝ _ from rfl] at hslice
+  rw [ContinuousLinearEquiv.toLinearEquiv_refl] at hslice
   rw [(Iso.eq_comp_inv _).2 hslice]
   -- the twist by the identity of `E_(J∖I)` is the identity
   have hbc : ((LinearEquiv.refl ℤ (orientationModule ((α : (J \ I : Finset A)) → E α))).baseChange
