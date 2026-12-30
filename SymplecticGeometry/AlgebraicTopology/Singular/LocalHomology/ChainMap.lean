@@ -26,8 +26,10 @@ So for monotone maps `Z` and `Z'` from the compact subsets of a space `X` to the
 and of `N`, with `j ⁻¹' Z' K ⊆ Z K` for every `K`, these chain maps form a morphism
 `C_(p - •)(M, M ∖ Z K) ⟶ C_(p - •)(N, N ∖ Z' K)` of the K-presheaves of relative chains of Tau
 Ceti's `TauCeti.localChainKPresheaf` (`TauCeti.localChainKPresheafMap`), which compose as the maps
-do (`TauCeti.localChainKPresheafMap_comp`). The pullback of that
-K-presheaf by a continuous map `f` is the one along `K ↦ Z (f K)`
+do (`TauCeti.localChainKPresheafMap_comp`), and whose cohomology, read in local homology through
+`HomologicalComplex.extendHomologyIso`, is the map of local homology induced by `j`
+(`TauCeti.homologyMap_localChainKPresheafMap_app_comp_extendHomologyIso_hom`). The pullback of
+that K-presheaf by a continuous map `f` is the one along `K ↦ Z (f K)`
 (`TauCeti.pullback_obj_localChainKPresheaf`), and its cohomology in degree `p - k` is the
 K-presheaf `K ↦ H_k(M, M ∖ Z K)` of local homology (`TauCeti.localChainKPresheafHomologyIsoOf`).
 This extends Tau Ceti's `TauCeti.localChainKPresheafHomologyIso` from `Compacts.coeOrderHom` to
@@ -202,6 +204,22 @@ lemma localChainKPresheafMap_app (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (p : ℤ) (
         (localChainComplex R (Z' K.unop)).extend (ComplexShape.embeddingUpIntLE p))
       ((localChainKPresheafMap R j hZ p).app K) (extendMap (localChainMap R j (hZ K.unop)) _) :=
   (rfl)
+
+/-- On cohomology in degree `i = p - k`, the morphism of K-presheaves of relative chains induced by
+`j`, at a compact set `K` and read in local homology through `extendHomologyIso`, is the map
+`H_k(M, M ∖ Z K) ⟶ H_k(N, N ∖ Z' K)` of local homology induced by `j`. -/
+@[reassoc]
+lemma homologyMap_localChainKPresheafMap_app_comp_extendHomologyIso_hom
+    (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (p : ℤ) (k : ℕ) {i : ℤ} (hi : p - k = i) (K : (Compacts X)ᵒᵖ) :
+    homologyMap ((localChainKPresheafMap R j hZ p).app K) i ≫
+        ((localChainComplex R (Z' K.unop)).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE p) hi).hom =
+      ((localChainComplex R (Z K.unop)).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE p) hi).hom ≫
+        localHomologyMap R j (hZ K.unop) k := by
+  rw [localChainKPresheafMap_app]
+  exact (extendHomologyIso_hom_naturality _ _ hi).trans
+    (congrArg (_ ≫ ·) (homologyMap_localChainMap R j _ k))
 
 /-- The morphisms of K-presheaves of relative chains induced by `j` and `j'` compose to the one
 induced by `j' ∘ j`. -/
