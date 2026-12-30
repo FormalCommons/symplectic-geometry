@@ -73,6 +73,10 @@ of its ancestors (`SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq
   maps of a family of such trees, whose roots go to pairwise distinct children of one level,
   together map the levels of all of them injectively into those of `T`, and maps of trees whose
   roots go to levels with a parent send none of their levels to its root.
+* `SymplecticGeometry.Floer.BubbleLevelTree.injective_sumElim_sigma`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sumElim_sigma`: the same for two
+  families of such trees taken together, as the trees at the bubbling points of the two charts
+  of a limit are.
 * `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fst_eq_iff`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_fstPt`,
   `SymplecticGeometry.Floer.BubbleLevelTree.nodeData_snd`,
@@ -272,6 +276,40 @@ theorem root_notMem_range_sigma
   rintro ⟨x, hx⟩
   obtain ⟨j, hj⟩ := hr x.1
   exact T.apply_ne_root (S x.1) (hp x.1) hj x.2 hx
+
+variable {K' : Type*} {w' : K' → ℝ × ℝ} {S' : (k : K') → BubbleLevelTree (w' k)}
+  {f' : ∀ k, (S' k).ι → T.ι}
+
+/-- **Two families of trees hanging from distinct children map jointly injectively into `T`.**
+Let `f k` and `f' k` be injective maps from the levels of trees `S k` and `S' k` to those of `T`,
+each sending the parent of a level to the parent of its image, and the root of each tree to a
+child of one level `a` of `T`, the roots of distinct trees of both families having distinct
+images. Then the map from the levels of all these trees to those of `T` is injective. -/
+theorem injective_sumElim_sigma (hf : ∀ k, Injective (f k)) (hf' : ∀ k, Injective (f' k))
+    (hp : ∀ k j i, (S k).parent j = some i → T.parent (f k j) = some (f k i))
+    (hp' : ∀ k j i, (S' k).parent j = some i → T.parent (f' k j) = some (f' k i))
+    (hr : ∀ k, T.parent (f k (S k).root) = some a)
+    (hr' : ∀ k, T.parent (f' k (S' k).root) = some a)
+    (hinj : Injective (Sum.elim (fun k ↦ f k (S k).root) fun k ↦ f' k (S' k).root)) :
+    Injective (Sum.elim (fun x : Σ k, (S k).ι ↦ f x.1 x.2)
+      fun x : Σ k, (S' k).ι ↦ f' x.1 x.2) := by
+  refine (T.injective_sigma hf hp hr (hinj.comp Sum.inl_injective)).sumElim
+    (T.injective_sigma hf' hp' hr' (hinj.comp Sum.inr_injective)) fun ⟨k, i⟩ ⟨k', i'⟩ h ↦ ?_
+  exact Sum.inl_ne_inr (hinj (T.apply_root_eq_of_apply_eq (hp k) (hp' k') (hr k) (hr' k') h))
+
+/-- **Two families of trees hanging in `T` avoid its root.** If maps `f k` and `f' k` from the
+levels of trees `S k` and `S' k` to those of `T` send the parent of each level to the parent of
+its image, and each root to a level with a parent, then the root of `T` is the image of no level
+of these trees. -/
+theorem root_notMem_range_sumElim_sigma
+    (hp : ∀ k j i, (S k).parent j = some i → T.parent (f k j) = some (f k i))
+    (hp' : ∀ k j i, (S' k).parent j = some i → T.parent (f' k j) = some (f' k i))
+    (hr : ∀ k, ∃ j, T.parent (f k (S k).root) = some j)
+    (hr' : ∀ k, ∃ j, T.parent (f' k (S' k).root) = some j) :
+    T.root ∉ range (Sum.elim (fun x : Σ k, (S k).ι ↦ f x.1 x.2)
+      fun x : Σ k, (S' k).ι ↦ f' x.1 x.2) := by
+  rintro ⟨x | x, hx⟩
+  exacts [T.root_notMem_range_sigma hp hr ⟨x, hx⟩, T.root_notMem_range_sigma hp' hr' ⟨x, hx⟩]
 
 end Disjoint
 

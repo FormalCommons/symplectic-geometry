@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceL
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RescalingTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
+import TauCeti.Logic.Function.Extend
 
 /-!
 # One sphere component's limit, merged with the trees of all its children
@@ -68,7 +69,11 @@ proved by applying the step of `Merge.lean` to the sequences read along `Ψ`
 bubbling points read along `Ψ` (`SphereBubbleTreeLimit.IsTreeAt.compStrictMono`). Its readings
 at the levels of these trees are those of `L` at the steps of `Ψ`
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono`), and they are extended to
-every step by those that the step of `Merge.lean` gives for `L` itself (`Function.extend`).
+every step (`Function.extend`, `Function.extend_mem`) by readings and centres for `L`
+itself, which `SymplecticGeometry.Floer.BubbleLevelTree.exists_readingsAndCentres` gives for the
+trees of `L` at its bubbling points, since these map jointly injectively into `T` and miss its
+root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
+`SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sumElim_sigma`).
 
 ## Main definitions
 
@@ -304,48 +309,42 @@ private theorem exists_readings_extend {e : M → F} {x : ℕ → Trajectory σ 
   set p : T.ι → ℕ → ℝ × ℝ := fun c ↦ extend Ψ (p' c) (p₀ c)
   have hRdΨ (c : T.ι) (m : ℕ) : Rd c (Ψ m) = Rd' c m := hΨ.injective.extend_apply _ _ m
   have hpΨ (c : T.ι) (m : ℕ) : p c (Ψ m) = p' c m := hΨ.injective.extend_apply _ _ m
-  -- A property of the values at every step holds for these when it holds at the steps of `Ψ`
-  -- for the values along `Ψ` and at every step for those of `L` itself.
-  have hext {α : Type} (F' F₀ : ℕ → α) (Q : ℕ → α → Prop) (h' : ∀ m, Q (Ψ m) (F' m))
-      (h₀ : ∀ n, Q n (F₀ n)) (n : ℕ) : Q n (extend Ψ F' F₀ n) := by
-    by_cases h : ∃ m, Ψ m = n
-    · obtain ⟨m, rfl⟩ := h
-      rw [hΨ.injective.extend_apply]
-      exact h' m
-    · rw [extend_apply' _ _ _ h]
-      exact h₀ n
   have hR (n : ℕ) (w : OnePoint ℂ) : Rd T.root n w = equivRealProdCLM (affineChart w) :=
-    hext (Rd' T.root) (Rd₀ T.root) (fun _ f ↦ ∀ w, f w = equivRealProdCLM (affineChart w))
+    extend_mem Ψ (u := Rd' T.root) (v := Rd₀ T.root)
+      (S := fun _ ↦ {f | ∀ w, f w = equivRealProdCLM (affineChart w)})
       hR' hR₀ n w
   have hRA (z : L.affine.bubblingZ) (i : (SA z).ι) (n : ℕ) (w : OnePoint ℂ) :
       Rd (fA z i) n w = (SA z).levelCoord i n (equivRealProdCLM (affineChart w)) :=
-    hext (Rd' (fA z i)) (Rd₀ (fA z i))
-      (fun n f ↦ ∀ w, f w = (SA z).levelCoord i n (equivRealProdCLM (affineChart w)))
+    extend_mem Ψ (u := Rd' (fA z i)) (v := Rd₀ (fA z i))
+      (S := fun n ↦ {f | ∀ w, f w = (SA z).levelCoord i n (equivRealProdCLM (affineChart w))})
       (hRdA z i) (hRA₀ z i) n w
   have hRB (z : L.atInfty.bubblingZ) (i : (SB z).ι) (n : ℕ) (w : OnePoint ℂ) :
       Rd (fB z i) n w = (SB z).levelCoord i n (equivRealProdCLM (invChart w)) :=
-    hext (Rd' (fB z i)) (Rd₀ (fB z i))
-      (fun n f ↦ ∀ w, f w = (SB z).levelCoord i n (equivRealProdCLM (invChart w)))
+    extend_mem Ψ (u := Rd' (fB z i)) (v := Rd₀ (fB z i))
+      (S := fun n ↦ {f | ∀ w, f w = (SB z).levelCoord i n (equivRealProdCLM (invChart w))})
       (hRdB z i) (hRB₀ z i) n w
   have hpA (z : L.affine.bubblingZ) (j : (SA z).ι) (hj : j ≠ (SA z).root) :
       p (fA z j) = (SA z).s' j :=
-    funext <| hext (p' (fA z j)) (p₀ (fA z j)) (fun n w ↦ w = (SA z).s' j n)
+    funext <| extend_mem Ψ (u := p' (fA z j)) (v := p₀ (fA z j))
+      (S := fun n ↦ {w | w = (SA z).s' j n})
       (hpA'' z j hj) (congrFun (hpA₀ z j hj))
   have hpA₀ (z : L.affine.bubblingZ) (ν : ℕ) : p (fA z (SA z).root) ν =
       (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν :=
-    hext (p' (fA z (SA z).root)) (p₀ (fA z (SA z).root))
-      (fun n w ↦ w = (SA z).s (SA z).root n + (SA z).ε (SA z).root n • (SA z).s' (SA z).root n)
+    extend_mem Ψ (u := p' (fA z (SA z).root)) (v := p₀ (fA z (SA z).root))
+      (S := fun n ↦ {w |
+        w = (SA z).s (SA z).root n + (SA z).ε (SA z).root n • (SA z).s' (SA z).root n})
       (hpA₀'' z) (hpA₀₀ z) ν
   have hpB (z : L.atInfty.bubblingZ) (j : (SB z).ι) (hj : j ≠ (SB z).root) :
       p (fB z j) = (SB z).s' j :=
-    funext <| hext (p' (fB z j)) (p₀ (fB z j)) (fun n w ↦ w = (SB z).s' j n)
+    funext <| extend_mem Ψ (u := p' (fB z j)) (v := p₀ (fB z j))
+      (S := fun n ↦ {w | w = (SB z).s' j n})
       (hpB'' z j hj) (congrFun (hpB₀ z j hj))
   have hpB₀ (z : L.atInfty.bubblingZ) (ν : ℕ) : p (fB z (SB z).root) ν =
       equivRealProdCLM (equivRealProdCLM.symm
         ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹ :=
-    hext (p' (fB z (SB z).root)) (p₀ (fB z (SB z).root))
-      (fun n w ↦ w = equivRealProdCLM (equivRealProdCLM.symm
-        ((SB z).s (SB z).root n + (SB z).ε (SB z).root n • (SB z).s' (SB z).root n))⁻¹)
+    extend_mem Ψ (u := p' (fB z (SB z).root)) (v := p₀ (fB z (SB z).root))
+      (S := fun n ↦ {w | w = equivRealProdCLM (equivRealProdCLM.symm
+        ((SB z).s (SB z).root n + (SB z).ε (SB z).root n • (SB z).s' (SB z).root n))⁻¹})
       (hpB₀'' z) (hpB₀₀ z) ν
   exact ⟨⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀⟩, hRdΨ, hpΨ⟩
 
@@ -556,8 +555,20 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
   choose SA fA hTA using fun z : L.affine.bubblingZ ↦ hT.exists_affine z.val z.property
   choose SB fB hTB using fun z : L.atInfty.bubblingZ ↦ hT.exists_atInfty z.val z.property
   -- Readings and centres of the levels of `T` for `L` itself, at every step.
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, Rd₀, -⟩ :=
-    H hb hab hg hg' hv L hη hL0 hy hV hT hTA hTB
+  obtain ⟨Rd₀, -⟩ := T.exists_readingsAndCentres (zA := Subtype.val) (zB := Subtype.val)
+    (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels)
+    (L.injective_sumElim_sigma hL0 (SA := fun z ↦ (SA z).toBubbleLevelTree)
+      (SB := fun z ↦ (SB z).toBubbleLevelTree) (fun z ↦ (fA z).injective)
+      (fun z ↦ (fB z).injective) (fun z ↦ (hTA z).isFullSubtreeEmbedding.parent_eq)
+      (fun z ↦ (hTB z).isFullSubtreeEmbedding.parent_eq) (fun z ↦ (hTA z).parent_root)
+      (fun z ↦ (hTB z).parent_root) (fun z ↦ (hTA z).w_root) fun z ↦ (hTB z).w_root)
+    (T.root_notMem_range_sumElim_sigma (S := fun z ↦ (SA z).toBubbleLevelTree)
+      (S' := fun z ↦ (SB z).toBubbleLevelTree)
+      (fun z ↦ (hTA z).isFullSubtreeEmbedding.parent_eq)
+      (fun z ↦ (hTB z).isFullSubtreeEmbedding.parent_eq) (fun z ↦ ⟨_, (hTA z).parent_root⟩)
+      fun z ↦ ⟨_, (hTB z).parent_root⟩)
+    (fun z ↦ (hTA z).w_root) (fun z ↦ (hTA z).isFullSubtreeEmbedding.w_eq)
+    fun z ↦ (hTB z).isFullSubtreeEmbedding.w_eq
   -- The limit along `Ψ` has the same bubbling points, and its trees are those of `L` read along
   -- `Ψ`.
   have hA' (z : (L.compStrictMono hΨ).affine.bubblingZ) : z.val ∈ L.affine.bubblingZ :=
