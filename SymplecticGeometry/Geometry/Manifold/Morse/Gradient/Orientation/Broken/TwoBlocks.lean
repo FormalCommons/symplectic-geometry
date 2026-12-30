@@ -43,7 +43,7 @@ two blocks of vectors:
 * `eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken` (namespace
   `SymplecticGeometry.IsMorseSmaleGradient`): eventually the two blocks form a basis of the
   tangent space of `W^u(p) ∩ W^s(q)` at `yₙ` that is positive for
-  when its coordinates in `b₀` have the orientation of the standard basis.
+  `unstableSetInterStableSetOrientation`. No sign appears.
 
 The proof: the second block followed by lifts in `C` of a positive basis of the normal space of
 `W^s(q)` at `zₙ` is eventually a basis of `C` positive for the orientation that matches `C` with
@@ -408,12 +408,8 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
     change Function.Bijective (π₀ ∘ₗ jC)
     -- Through `jC`, it is the isomorphism of the complement `range jC` of `ker π₀` with the
     -- range of `π₀`, which is everything.
-    have hcomp : π₀ ∘ₗ jC = (LinearMap.range π₀).subtype ∘ₗ
-        ((LinearEquiv.ofInjective jC hjC).trans (π₀.kerComplementEquivRange hC.symm)).toLinearMap :=
-      LinearMap.ext fun c ↦ by simp
-    rw [hcomp, LinearMap.coe_comp]
-    exact Function.Bijective.comp ⟨Subtype.val_injective, fun x ↦
-      ⟨⟨x, LinearMap.range_eq_top.2 hπ₀s ▸ Submodule.mem_top⟩, rfl⟩⟩ (LinearEquiv.bijective _)
+    exact ((LinearEquiv.ofInjective jC hjC).trans ((π₀.kerComplementEquivRange hC.symm).trans
+      (LinearEquiv.ofTop _ (LinearMap.range_eq_top.2 hπ₀s)))).bijective
   let oC : Orientation ℝ C (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)) :=
     (Orientation.map _ (LinearEquiv.ofBijective _ hι₀)).symm (stableCoorientation g hf hr or hy₀.2)
   have hoC : oC.map _ (LinearEquiv.ofBijective _ hι₀) = stableCoorientation g hf hr or hy₀.2 :=
@@ -471,23 +467,14 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
   have hcard : Fintype.card (Fin (m₁ + 1)) = Module.finrank ℝ K' := by simp [hfinK']
   let bH₀ : Module.Basis (Fin (m₁ + 1)) ℝ K' := basisOfLinearIndependentOfCardEqFinrank
     (b := fun i ↦ (⟨κ₀ i, hκ₀K i⟩ : K')) (LinearIndependent.of_comp K'.subtype hκ₀li) hcard
-  -- Eventually the `κ n` are linearly independent, read in `E`.
-  let κE : ℕ → Fin (m₁ + 1) → E := fun n i ↦ (κ n i : TangentSpace 𝓘(ℝ, E) p)
-  let κ₀E : Fin (m₁ + 1) → E := fun i ↦ (κ₀ i : TangentSpace 𝓘(ℝ, E) p)
-  have hκE : Tendsto κE atTop (𝓝 κ₀E) :=
-    tendsto_pi_nhds.2 fun i ↦ ((unstableTangent g hf p).subtypeL.continuous.tendsto _).comp
-      (tendsto_pi_nhds.1 hκ i)
-  have hκ₀E : LinearIndependent ℝ κ₀E :=
-    hκ₀li.map' (unstableTangent g hf p).subtype (Submodule.ker_subtype _)
-  have hκli : ∀ᶠ n in atTop, LinearIndependent ℝ (κ n) :=
-    (hκE.eventually hκ₀E.eventually).mono fun n hn ↦
-      LinearIndependent.of_comp (unstableTangent g hf p).subtype hn
   -- The tangent space at `p` has no norm instance: give it the norm of `E`, whose topology is
   -- its own, so that `unstableTangent g hf p` and `K'` carry the restricted norms.
   let _ : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedAddCommGroup E)
   let _ : NormedSpace ℝ (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedSpace ℝ E)
   let _ : NormedAddCommGroup (unstableTangent g hf p) := Submodule.normedAddCommGroup _
   let _ : NormedSpace ℝ (unstableTangent g hf p) := Submodule.normedSpace _
+  -- Eventually the `κ n` are linearly independent.
+  have hκli : ∀ᶠ n in atTop, LinearIndependent ℝ (κ n) := hκ.eventually hκ₀li.eventually
   have hκK' : Tendsto (fun n i ↦ (⟨κ n i, hκK n i⟩ : K')) atTop (𝓝 ⇑bH₀) :=
     tendsto_pi_nhds.2 fun i ↦ tendsto_subtype_rng.2 <| by
       rw [coe_basisOfLinearIndependentOfCardEqFinrank]
