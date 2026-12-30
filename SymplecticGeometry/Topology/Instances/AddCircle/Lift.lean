@@ -18,6 +18,9 @@ its images under `AddCircle.equivIco p (t₀ - p / 2)`, which is continuous off 
 ## Main results
 
 * `AddCircle.exists_coe_eq_tendsto_of_tendsto`: such lifts exist, along any filter.
+* `AddCircle.exists_eq_add_coe_tendsto_of_tendsto`: the same in a product `G × AddCircle p`, for
+  points `q i` whose first coordinates converge after a shift by `c i`: there are `Y i ∈ G × 𝕜`
+  with `q i = (c i + (Y i).1, (Y i).2)` that converge.
 * `AddCircle.eventuallyEq_of_coe_eq_of_tendsto`: two such lifts eventually agree.
 -/
 
@@ -49,6 +52,20 @@ theorem exists_coe_eq_tendsto_of_tendsto {α : Type*} {l : Filter α} {t : α �
   have h :=
     (continuous_subtypeVal.continuousAt.comp (continuousAt_equivIco p a hne)).tendsto.comp ht
   rwa [Function.comp_apply, equivIco_coe_of_mem hmem] at h
+
+/-- **Lifting converging shifted points from `G × AddCircle p`.** Let `q i ∈ G × AddCircle p` and
+`c i ∈ G` be such that `(q i).1 - c i` tends to `s₀` and `(q i).2` tends to the class of `t₀`
+along a filter `l`. Then there are `Y i ∈ G × 𝕜` with `q i = (c i + (Y i).1, (Y i).2)` for every
+`i`, that tend to `(s₀, t₀)` along `l`. -/
+theorem exists_eq_add_coe_tendsto_of_tendsto {α G : Type*} [AddCommGroup G] [TopologicalSpace G]
+    {l : Filter α} {q : α → G × AddCircle p} {c : α → G} {s₀ : G} {t₀ : 𝕜}
+    (hs : Tendsto (fun i ↦ (q i).1 - c i) l (𝓝 s₀))
+    (ht : Tendsto (fun i ↦ (q i).2) l (𝓝 (t₀ : AddCircle p))) :
+    ∃ Y : α → G × 𝕜, (∀ i, q i = (c i + (Y i).1, ((Y i).2 : AddCircle p))) ∧
+      Tendsto Y l (𝓝 (s₀, t₀)) := by
+  obtain ⟨t', ht', htt⟩ := exists_coe_eq_tendsto_of_tendsto ht
+  exact ⟨fun i ↦ ((q i).1 - c i, t' i), fun i ↦ Prod.ext (add_sub_cancel _ _).symm (ht' i).symm,
+    hs.prodMk_nhds htt⟩
 
 /-- **Lifts that tend to the same point eventually agree.** Two families `t`, `t'` in `𝕜` that
 eventually have the same classes in `AddCircle p`, and that tend to the same `t₀` along `l`, are
