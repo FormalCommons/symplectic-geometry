@@ -193,7 +193,6 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_hom_app (e : L ≅ 𝟙_ A) [J.HasSheaf
         MonoidalClosed.unitNatIso.inv.app (F.obj.obj U) :=
   (rfl)
 
-
 /-- The isomorphism `sheafComposeIhomIsoOfIsoUnit e F : Hom(L, F) ≅ F` is natural in the
 sheaf `F`. -/
 @[reassoc]
@@ -521,7 +520,6 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_hom_app_apply {L : ModuleCat.{w} R}
       (φ : L ⟶ F.obj.obj U).hom (e.inv.hom (1 : R)) := by
   rw [sheafComposeIhomIsoOfIsoUnit_hom_hom_app, ConcreteCategory.comp_apply]
   exact ModuleCat.pre_app_hom_apply e.inv _ φ 1
-
 
 /-- For sheaves of `R`-modules, an `R`-module `L` and an isomorphism `e : L' ≅ R`, the exchange
 `sheafComposeIhomCompIhomIso L L' : Hom(L', Hom(L, F)) ≅ Hom(L, Hom(L', F))` followed by

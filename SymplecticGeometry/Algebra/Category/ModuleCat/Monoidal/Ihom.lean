@@ -60,15 +60,15 @@ of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
   `MonoidalClosed.ihomCurry M N P` sends `f : M ⊗ N ⟶ P` to `n ↦ (m ↦ f (m ⊗ₜ n))`.
 * `ModuleCat.ihomUncurry_hom_tmul`, `ModuleCat.ihomUncurry_hom_tmul'`:
   `MonoidalClosed.ihomUncurry M N P` sends `g : N ⟶ (M ⟶ P)` to the map `m ⊗ₜ n ↦ g n m`.
-* `ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply`: Tau Ceti's exchange of internal homs
+* `ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply`,
+  `ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply'`: Tau Ceti's exchange of internal homs
   `MonoidalClosed.ihomCompIhomIso M N` sends `g : N ⟶ (M ⟶ P)` to `m ↦ (n ↦ g n m)`.
 
-In every item but the third and the last, the primed lemma is the form for an element typed as
-a morphism.
+In every item but the third, the primed lemma is the form for an element typed as a morphism.
 
-The last two items are stated for `ihomCurry` and `ihomUncurry`, which Mathlib's `@[simps]`
-lemmas put in place of `(MonoidalClosed.ihomCurryIso M N P).hom` and `.inv`, so that `simp`
-evaluates either direction of the isomorphism on elements.
+The items for `ihomCurry` and `ihomUncurry` are stated for these two maps, which Mathlib's
+`@[simps]` lemmas put in place of `(MonoidalClosed.ihomCurryIso M N P).hom` and `.inv`, so that
+`simp` evaluates either direction of the isomorphism on elements.
 -/
 
 public section
@@ -214,14 +214,32 @@ theorem ihomUncurry_hom_tmul' {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj 
 
 /-- Tau Ceti's exchange of internal homs `MonoidalClosed.ihomCompIhomIso M N`, at `P`, sends
 `g : N ⟶ (M ⟶ P)` to the map that takes `m : M` to the linear map `n ↦ g n m`. -/
+@[simp]
 theorem ihomCompIhomIso_hom_app_hom_apply_hom_apply {M N P : ModuleCat.{u} R}
     (g : (ihom N).obj ((ihom M).obj P)) (m : M) (n : N) :
-    DFunLike.coe (F := no_index _) (α := no_index _) (Hom.hom (A := N)
+    DFunLike.coe (F := no_index _) (α := no_index _) (Hom.hom
       (DFunLike.coe (F := no_index _) (α := no_index _)
-        (Hom.hom (A := M) ((MonoidalClosed.ihomCompIhomIso M N).hom.app P g)) m)) n =
+        (Hom.hom (DFunLike.coe (F := no_index _) (α := no_index _)
+          (ConcreteCategory.hom ((MonoidalClosed.ihomCompIhomIso M N).hom.app P)) g)) m)) n =
       Hom.hom (A := M) (Hom.hom (A := N) g n) m := by
   rw [← MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry]
   simp
+
+/-- Tau Ceti's exchange of internal homs `MonoidalClosed.ihomCompIhomIso M N`, at `P`, sends a
+morphism `g : N ⟶ (M ⟶ P)` to the map that takes `m : M` to the linear map `n ↦ g n m`. This is
+`ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply` for `g` typed as a morphism rather than as
+an element of `(ihom N).obj ((ihom M).obj P)`. -/
+@[simp]
+theorem ihomCompIhomIso_hom_app_hom_apply_hom_apply' {M N P : ModuleCat.{u} R}
+    (g : N ⟶ (ihom M).obj P) (m : M) (n : N) :
+    DFunLike.coe (F := no_index _) (α := no_index _) (Hom.hom
+      (DFunLike.coe (F := no_index _) (α := no_index _)
+        -- `α` is the source of the map: left to elaboration, it would be the type of `g`, which
+        -- `simp` cannot match with the source of the map in a goal.
+        (Hom.hom (DFunLike.coe (F := no_index _) (α := no_index ((ihom M ⋙ ihom N).obj P).carrier)
+          (ConcreteCategory.hom ((MonoidalClosed.ihomCompIhomIso M N).hom.app P)) g)) m)) n =
+      Hom.hom (A := M) (g.hom n) m :=
+  ihomCompIhomIso_hom_app_hom_apply_hom_apply g m n
 
 section Tests
 
@@ -319,6 +337,14 @@ example (c : R) (g h : (ihom (of R X)).obj (of R Y)) (x : X) :
 
 example (f : of R Y ⟶ of R Z) (c : R) (g : (ihom (of R X)).obj (of R Y)) (x : X) :
     ((ihom (of R X)).map f (c • g)).hom x = c • f (g.hom x) := by
+  simp
+
+example {M N P : ModuleCat.{u} R} (g : (ihom N).obj ((ihom M).obj P)) (m : M) (n : N) :
+    (((MonoidalClosed.ihomCompIhomIso M N).hom.app P g).hom m).hom n = (g.hom n).hom m := by
+  simp
+
+example {M N P : ModuleCat.{u} R} (g : N ⟶ (ihom M).obj P) (m : M) (n : N) :
+    (((MonoidalClosed.ihomCompIhomIso M N).hom.app P g).hom m).hom n = (g n).hom m := by
   simp
 
 end Tests
