@@ -160,6 +160,7 @@ theorem pointSingularChainsEquiv_d {n : ℕ} (x : ((singularChains R).obj P).X (
 /-- The differential of the singular chains of a one-point space from degree `n + 1` to degree
 `n` sends the constant `(n + 1)`-simplex to the constant `n`-simplex when `n + 1` is even, and to
 `0` when `n + 1` is odd: it is the alternating sum of `n + 2` equal faces. -/
+@[simp]
 theorem pointSingularChains_d_pointSingularChain (n : ℕ) :
     ((singularChains R).obj P).d (n + 1) n (pointSingularChain R P (n + 1)) =
       if Even (n + 1) then pointSingularChain R P n else 0 := by
@@ -172,7 +173,7 @@ sends `r • pointSingularChain R P 2` to `r • pointSingularChain R P 1`. -/
 theorem pointSingularChains_d_two_one_smul (r : R) :
     ((singularChains R).obj P).d 2 1 (r • pointSingularChain R P 2) =
       r • pointSingularChain R P 1 := by
-  simp [pointSingularChains_d_pointSingularChain 1]
+  simp
 
 /-- The differential of the singular chains of a one-point space out of a positive even degree
 `n + 1` is bijective. In particular every `1`-chain of a point is the boundary of a unique
