@@ -125,6 +125,31 @@ theorem coe_coe_regStratumIioSliceInclusion_apply {I J : Finset A} (h : I ⊆ J)
     ((σ.regStratumIioSliceInclusion h t x : σ.regStratumIic J t) : 𝒜.regLocus J) = x :=
   (rfl)
 
+/-- A step of the proof below: two identifications of iterated pullbacks along the two sides of
+a diagram of continuous maps, one through `f^* g₂^* h₂^*` and `f'^* g₃^* h₂^*`, the other through
+`β^* j^* h₁^*` and `β^* d^* k₃^*`, agree. -/
+private theorem pullbackCompIsoOfComm_coherence {S D C B Y P N : TopCat.{u}} (f : S ⟶ D)
+    (g₁ : D ⟶ C) (h₁ : C ⟶ Y) (g₂ : D ⟶ B) (h₂ : B ⟶ Y) (f' : S ⟶ P) (g₃ : P ⟶ B) (k₃ : P ⟶ Y)
+    (β : S ⟶ N) (j : N ⟶ C) (d : N ⟶ P) (w₁ : g₁ ≫ h₁ = g₂ ≫ h₂) (wm : f ≫ g₂ = f' ≫ g₃)
+    (w₃ : g₃ ≫ h₂ = k₃) (w₀ : f ≫ g₁ = β ≫ j) (w₄ : j ≫ h₁ = d ≫ k₃) (w₅ : β ≫ d = f')
+    (F : Y.Sheaf (ModuleCat.{u} k)) :
+    (Sheaf.pullback (ModuleCat.{u} k) f).map
+        ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) w₁).hom.app F) ≫
+      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) wm).hom.app
+        ((Sheaf.pullback (ModuleCat.{u} k) h₂).obj F) ≫
+      (Sheaf.pullback (ModuleCat.{u} k) f').map
+        ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₃).hom.app F) =
+    (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) w₀).hom.app
+        ((Sheaf.pullback (ModuleCat.{u} k) h₁).obj F) ≫
+      (Sheaf.pullback (ModuleCat.{u} k) β).map
+        ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) w₄).hom.app F) ≫
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₅).hom.app
+        ((Sheaf.pullback (ModuleCat.{u} k) k₃).obj F) := by
+  subst w₃ w₅
+  rw [← cancel_mono ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := β ≫ d)
+    (g := g₃ ≫ h₂) rfl).hom.app F)]
+  simp [Sheaf.pullbackCompIsoOfComm_hom_app]
+
 /-- **The footprint side of the sign of the slice comparison on the boundary slice.** Let
 `I ⊆ J` with `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat ≠ 0`, and let `C'`, `∂C'`,
 `j`, `S`, `β`, `D`, `φ_C` and `ψ'` be as in the module docstring; write `ι : D → C'` for the
@@ -368,24 +393,38 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
     reassoc_of% hβ, Iso.hom_inv_id, Category.comp_id, Sheaf.pullbackCompIsoOfEq_hom_naturality]
   simp only [← Category.assoc]
   congr 1
-  -- what is left are two identifications of the pullbacks along equal composites: compose them
-  -- with that of `ψ'^* s_I^*`, `s_I` the inclusion of the manifold boundary of `Y_I^t`, and
-  -- write all as identifications of triple pullbacks
-  rw [← cancel_mono
-    (letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
-    (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := ofHom (σ.regStratumSliceFootprintBoundary h t hf))
-      (g := ofHom (ContinuousMap.subtypeVal
+  -- what is left are two identifications of the pullbacks along equal composites
+  exact
+    letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    pullbackCompIsoOfComm_coherence k
+      (ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
+        (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
+        (𝒜.regLocusSlice h)).toContinuousMap)
+      (ofHom (σ.regStratumIioSliceInclusion h t))
+      (ofHom (𝒜.regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
+      (ofHom (𝒜.regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)))
+      (ofHom (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic I t).subset))
+      (ofHom (σ.regStratumSliceFootprintBoundary h t hf))
+      (ofHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf).toContinuousMap)
+      (ofHom (ContinuousMap.subtypeVal
         (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
-          ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic I t)))) rfl).hom.app
-      (orientationSheaf k (σ.regStratumIic I t)
+          ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic I t))))
+      (ofHom (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+        hf).boundarySliceHomeomorph.toContinuousMap)
+      (ofHom (ContinuousMap.subtypeVal
+        (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+          ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))))
+      (ofHom ((𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)).restrictModelWithCornersBoundary
         ((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
-          ).halfSpaceModelWithCorners hf)))]
-  simp only [Sheaf.pullbackCompIsoOfComm_hom_app, Functor.map_comp, Category.assoc]
-  simp
-  -- TODO: the right side is now one `pullbackCompCompIsoOfEq`; the left side should reduce to the
-  -- same by the `@[simp]` lemmas of `Topology/Sheaves/Pullback/Comp.lean`, but they do not fire
-  -- on it (see the pull request)
-  sorry
+          ).halfSpaceModelWithCorners hf)
+        ((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+          ).halfSpaceModelWithCorners hf) rfl))
+      _ _ _ _ _ _ _
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
