@@ -27,6 +27,8 @@ the arrow is the identity, so that the point with coordinate `u` at the branch `
 ## Main results
 
 * `SymplecticGeometry.StableCurve.genusZeroChart_pt_eq`: the point dictionary.
+* `SymplecticGeometry.StableCurve.genusZeroChart_toIso_id_apply`: the identity arrow, read as an
+  arrow to the curve of `genusZeroTree b₀`, fixes every point.
 
 ## References
 
@@ -49,6 +51,14 @@ namespace StableCurve
 
 variable {r : ℕ} [Fact (1 ≤ r)] {b₀ : (genusZeroChart r).B}
   (ζ : (genusZeroChart r).BranchCoordinates b₀)
+
+/-- The identity arrow of the curve over `b₀`, read as an arrow to the curve of
+`genusZeroTree b₀`, carries each point to itself. -/
+theorem genusZeroChart_toIso_id_apply (z : Σ i, ((genusZeroChart r).fibre b₀).X i) :
+    (𝟙 ((genusZeroChart r).fibre b₀) :
+      _ ⟶ (genusZeroTree b₀).toAuxiliaryMarkedCurve).toIso z = z := by
+  rw [AuxiliaryMarkedCurve.toIso_id]
+  exact Iso.refl_apply _
 
 /-- **The point dictionary.** The point with coordinate `u` at the branch `e` is the point
 `ofHomogeneous (Z e *ᵥ ![u, 1])` of the component of `e`, where `Z = ζ.mobiusMatrix (𝟙 _)`. This
