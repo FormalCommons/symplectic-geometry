@@ -76,7 +76,12 @@ of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict.lean`):
   `restrictNormalIso s J t` to the slice followed by the slice comparison of the restricted
   stratification, pushed forward to `Y_J^t ↓∩ C_IJ` along `restrictRegStratumSliceHomeomorph`, is
   written with `restrictNormalPushforwardIso s J t` and the slice comparison
-  `regStratumSliceNormalOrientationIso` of `σ`.
+  `regStratumSliceNormalOrientationIso` of `σ`;
+* `restrictNormalIso_coboundary`: the compatibility of `restrictNormalIso` with the coboundaries
+  `restrictCoboundary`, the field `normalIso_coboundary` for the restricted data, with the same
+  sign `(-1)^(m_I)`. Its proof pushes both sides forward to `Y_I^t`, uses `normalIso_coboundary`
+  of `o`, and reduces what is left to the pasting of base change squares
+  `TopCat.Sheaf.pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`.
 
 ## Conventions
 
@@ -759,7 +764,7 @@ restricted coboundary, the uncurrying at `t'` and the transports of `ι^*` for t
 `ι : Y_I^t → Y_I^t'`. On the right, the precomposition with the restricted coboundary and the
 transports of the restricted stratification, pushed forward to `Y_I^t`, and the pullback along `ι`
 of the same steps at `t'`. -/
-theorem restrictNormalIso_coboundary_aux {t t' : Iic s} (htt' : t < t')
+private theorem restrictNormalIso_coboundary_aux {t t' : Iic s} (htt' : t < t')
     (hdim : dim t' = dim t + 1)
     (G : TopCat.Sheaf (ModuleCat.{u} k) (TopCat.of ((σ.restrictAtlas s).regLocus I)))
     (F : TopCat.Sheaf (ModuleCat.{u} k) (TopCat.of (𝒜.regLocus I)))

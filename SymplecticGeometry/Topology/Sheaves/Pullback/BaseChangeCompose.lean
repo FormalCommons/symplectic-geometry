@@ -46,6 +46,10 @@ the same description of the comparison morphism
   in `TopCat.Sheaf`: the same with the isomorphism `TopCat.Sheaf.pullbackSheafComposeIso`.
 * `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app`:
   the same, solved for the base change morphism for `B`.
+* `TopCat.Sheaf.pullback_map_comp_pullbackSheafComposeIso_hom_app_comp_of_comp_eq`: pulling
+  back a morphism into `G ∘ j^* F` along a composite `a ≫ b` in two steps.
+* `TopCat.Sheaf.pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`:
+  the base change isomorphisms of three squares of homeomorphisms, pasted through `G`.
 
 ## References
 
@@ -216,6 +220,8 @@ theorem pullback_map_comp_pullbackSheafComposeIso_hom_app_comp_of_comp_eq (F : Z
   simp only [Category.assoc, Iso.inv_hom_id_app]
   rw [pullbackSheafComposeIso_hom_naturality]
   congr 1
+  -- `erw`: the identities sit at objects written through composite functors, `(F ⋙ G).obj X`,
+  -- which `rw` does not unfold
   erw [Category.comp_id]
   simp only [← Functor.map_comp]
   rw [← pullbackCompIsoOfEq_hom_app_comp_assoc hV hW' e hW, Iso.hom_inv_id_app]
@@ -282,6 +288,8 @@ theorem pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIs
       pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app_assoc]
     rw [← Functor.map_comp,
       pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app]
+    -- `erw`: the identities sit at objects written through composite functors, `(F ⋙ G).obj X`,
+    -- which `rw` does not unfold
     erw [CategoryTheory.Functor.map_id]
     exact (Category.comp_id _).symm
   have hS' :
@@ -295,6 +303,8 @@ theorem pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIs
     rw [Iso.eq_inv_comp, ← cancel_mono ((pullback B a).map
       (pushforwardSheafComposeIso G Φ'.hom ((pullback A jV').obj F)).hom)]
     rw [Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id_map]
+    -- `erw`: the identities sit at objects written through composite functors, `(F ⋙ G).obj X`,
+    -- which `rw` does not unfold
     erw [Category.comp_id]
     rw [← cancel_mono ((pullbackPushforwardBaseChangeIsoOfIso B Φ' Φ ha).hom.app _), Category.assoc,
       Category.assoc, Iso.inv_hom_id_app]
@@ -307,6 +317,7 @@ theorem pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIs
   simp only [Functor.map_comp, Category.assoc]
   have hN := pullbackSheafComposeIso_inv_naturality G (f := a)
     ((pullbackPushforwardBaseChangeIsoOfIso A Ψ Φ' hb).inv.app F)
+  -- `erw`: the goal writes `Φ'_* jV'^* F` as `(jV'^* ⋙ Φ'_*).obj F`
   erw [← hN]
   have hP : (pushforwardSheafComposeIso G Φ.hom ((pullback A jW').obj F)).inv ≫
       (sheafCompose _ G).map ((pushforward A Φ.hom).map ((pullbackCompIsoOfEq A e').inv.app F)) =
@@ -316,6 +327,7 @@ theorem pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIs
       Category.assoc, Iso.hom_inv_id, Category.comp_id]
   rw [reassoc_of% hP]
   erw [reassoc_of% hS']
+  -- the two sides differ only in objects written through composite functors
   rfl
 
 end PasteIso
