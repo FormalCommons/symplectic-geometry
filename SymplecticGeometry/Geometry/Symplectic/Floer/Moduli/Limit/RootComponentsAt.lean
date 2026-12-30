@@ -16,8 +16,8 @@ Let the sphere components of a sequence of Floer trajectories form a forest on a
 with parent map `p : κ → Option κ`, each component `a` on the level `i a`, with shifted
 attachment coordinates tending to `(s₀ a, t₀ a) ∈ ℝ × ℝ/ℤ`. This file names the finset
 `rootComponentsAt p i s₀ t₀ j z` of the root components of the forest (those with `p a = none`)
-on the level `j` whose attachment coordinates tend to the point `z : ℝ × ℝ`, the second
-coordinate read on the circle. The limit theorems of `RootComponentTrees.lean` and the files that
+on the level `j` with `(s₀ a, t₀ a)` equal to the point `z : ℝ × ℝ`, the second coordinate read
+on the circle. The limit theorems of `RootComponentTrees.lean` and the files that
 build on it sum over this finset and index families by it.
 
 ## Main definitions
@@ -59,25 +59,6 @@ theorem rootComponentsAt_def :
     rootComponentsAt p i s₀ t₀ j z =
       ({a | p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} : Finset κ) :=
   (rfl)
-
-/-- A component in `rootComponentsAt p i s₀ t₀ j z` is a root. -/
-theorem parent_eq_none_of_mem_rootComponentsAt (h : a ∈ rootComponentsAt p i s₀ t₀ j z) :
-    p a = none :=
-  (mem_rootComponentsAt.1 h).1
-
-/-- A component in `rootComponentsAt p i s₀ t₀ j z` lies on the level `j`. -/
-theorem level_eq_of_mem_rootComponentsAt (h : a ∈ rootComponentsAt p i s₀ t₀ j z) : i a = j :=
-  (mem_rootComponentsAt.1 h).2.1
-
-/-- A component `a` in `rootComponentsAt p i s₀ t₀ j z` has `s₀ a = z.1`. -/
-theorem fst_eq_of_mem_rootComponentsAt (h : a ∈ rootComponentsAt p i s₀ t₀ j z) : s₀ a = z.1 :=
-  (mem_rootComponentsAt.1 h).2.2.1
-
-/-- A component `a` in `rootComponentsAt p i s₀ t₀ j z` has `t₀ a` equal to the class of
-`z.2`. -/
-theorem snd_eq_of_mem_rootComponentsAt (h : a ∈ rootComponentsAt p i s₀ t₀ j z) :
-    t₀ a = z.2 :=
-  (mem_rootComponentsAt.1 h).2.2.2
 
 /-- The root components at two points with the same first coordinate and second coordinates
 with the same class on the circle are the same. -/

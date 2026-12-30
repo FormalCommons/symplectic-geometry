@@ -104,9 +104,12 @@ is no stable tree at that point: the theorem says so as a second alternative.
 
 The coordinate `t` of an attachment point lies on the circle; the shifted attachment points are
 lifted to the plane with `TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`
-(`Trajectory/Coordinates.lean`). The trees of the components are pseudoholomorphic for the
-structure of `σ` at the limit point of the simplex of the component, which is that of the limit
-cylinder at `z` (`Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_tendsto_sub`).
+(`Trajectory/Coordinates.lean`); `TrajectoryDomain.IsAttachmentLift`, defined here, says that
+points of the plane are such lifts. The root components at a point `z` of a level `j` form the
+finset `rootComponentsAt` (`RootComponentsAt.lean`). The trees of the components are
+pseudoholomorphic for the structure of `σ` at the limit point of the simplex of the component,
+which is that of the limit cylinder at `z`
+(`Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_tendsto_sub`).
 
 The identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameSpheres`
 (`SphereSum.lean`). The proof reads the energies off the sums that it implies
@@ -457,8 +460,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     refine ⟨id, strictMono_id, fun z hs' ht' _ ↦ ?_⟩
     subst hs' ht'
     refine .inr fun a ha ↦ ?_
-    have h0 := not_not.1 fun h ↦
-      hP ⟨⟨a, by rwa [rootComponentsAt_congr hzs hzt]⟩, h⟩
+    have h0 := not_not.1 fun h ↦ hP ⟨⟨a, by rwa [rootComponentsAt_congr hzs hzt]⟩, h⟩
     exact ⟨(hD z ⟨a, ha⟩).symm.trans
       (h0.2.eq_zero_of_isEmpty _ SmoothTwoForm.energy_const), h0.1⟩
   -- Smoothness and pseudoholomorphy for the structure of the level at the lifts of `(s, t)`.
@@ -522,8 +524,8 @@ tend to `(L a).w₀ ∞` along the whole sequence. Let the component `a` be atta
 to the cylinder `c ν (i a)` at points whose coordinates `(s, t)` satisfy `s - τ ν (i a) → s₀ a`
 and `t → t₀ a`. Write `D a` for the sum, over `a` and its descendants `d`, of the energy of the
 limit sphere `(L d).w₀` plus the masses of the bubbling points of `L d`; and, for a level `j` and
-a point `z`, write `A` for the set of root components `a` of the forest with `i a = j`,
-`s₀ a = z.1` and `t₀ a` the class of `z.2`.
+a point `z`, write `A` for the set `rootComponentsAt p i s₀ t₀ j z` of root components `a` of the
+forest with `i a = j`, `s₀ a = z.1` and `t₀ a` the class of `z.2`.
 
 Then there are, for every component `d`, a tree `S d` of `L d` with spheres `u d`, with its
 trees at the bubbling points (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), and one strictly
@@ -539,7 +541,8 @@ and point `z`:
   whose energies add up to `m j z + ∑ a ∈ A, D a`, whose non-constant spheres correspond one to
   one, maps included, to those of `T j z` together with those of the `u d`, for `a ∈ A` and its
   descendants `d` (`HasSameSpheres`); and there are lifts `y a` of the attachment points of the
-  `a ∈ A`, shifted by `τ ν j`, tending to `z`, such that the following holds. The root components
+  `a ∈ A`, shifted by `τ ν j`, tending to `z` (`TrajectoryDomain.IsAttachmentLift`), such that the
+  following holds. The root components
   `a ∈ A` with `P a` have merged trees `K a` with embeddings `ι a d` of the levels of a set
   `E a d` of levels of `S d`, for `d` equal to `a` or a descendant of it
   (`BubbleLevelTree.IsMergedTree`), and the trees `K a` are full subtrees of the tree at `z`
