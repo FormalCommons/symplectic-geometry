@@ -35,6 +35,11 @@ parameters, after Pardon's Appendix C [Pardon2016], form the structure
   that the line can be moved into (`Floer.SimplexFlowLine.moveOff`).
 
 Smallness of the parameters is not part of the structure; the results that need it ask for it.
+The structure carries no topology: "small" is measured by the filter
+`Floer.ThickenedTrajectory.GluingParam.nearZero`, pulled back from the neighbourhoods of `0`
+along the break parameters, the node parameters and the positions `y`, with the face coordinates
+left free; `Floer.ThickenedTrajectory.GluingParam.eventually_nearZero_iff` reads it as an
+explicit bound `δ`.
 The parameter `0` is the base point `x` itself.
 
 A gluing parameter `g` gives the parameters of `Floer.TrajectoryDomain.glue`: the break
@@ -56,6 +61,8 @@ isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zer
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.nodeParam` and
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.faceCoord`: the parameters at all
   breaks, all nodes and all vertices, extended by `0`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.nearZero`: the filter of small gluing
+  parameters.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueDomain`: the glued domain.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueDomainZeroIso`: at `0`, the
   glued domain is isomorphic to the domain of `x`.
@@ -68,7 +75,7 @@ isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zer
 
 public noncomputable section
 
-open Set TauCeti
+open Set Filter Topology TauCeti
 
 namespace SymplecticGeometry
 
@@ -234,6 +241,72 @@ theorem nodeParam_zero : (0 : x.GluingParam).nodeParam = 0 := by
   · obtain ⟨j, rfl⟩ := hf
     rw [nodeParam_breakNode, Pi.zero_apply]
   · rw [nodeParam_of_notMem_range _ hf, τ_zero, Pi.zero_apply, Pi.zero_apply]
+
+/-! ### Small gluing parameters -/
+
+section NearZero
+
+variable (x)
+
+/-- **The small gluing parameters**: the filter on gluing parameters pulled back from the
+neighbourhoods of `0` along `g ↦ ((g.breakParam, g.nodeParam), g.y)`. A property holds eventually
+along it when it holds for every gluing parameter whose break parameters, node parameters and
+special point positions are close enough to `0` (`GluingParam.eventually_nearZero_iff`); the face
+coordinates `g.c` are left free, since they do not enter the gluing of the domain or the
+regluing parameter of a datum. Being a filter, it lets the later steps of the gluing intersect
+finitely many conditions on small gluing parameters, such as one for each datum, with
+`Filter.Eventually.and`, and read off a common bound by `eventually_nearZero_iff`. -/
+def nearZero : Filter x.GluingParam :=
+  comap (fun g ↦ ((g.breakParam, g.nodeParam), g.y)) (𝓝 0)
+
+theorem nearZero_def :
+    nearZero x = comap (fun g ↦ ((g.breakParam, g.nodeParam), g.y)) (𝓝 0) :=
+  (rfl)
+
+/-- A property holds for small gluing parameters if and only if there is a `δ > 0` such that it
+holds at each gluing parameter whose break parameters, node parameters and special point
+positions all have norm less than `δ`. -/
+theorem eventually_nearZero_iff {P : x.GluingParam → Prop} :
+    (∀ᶠ g in nearZero x, P g) ↔ ∃ δ > 0, ∀ g : x.GluingParam,
+      ‖g.breakParam‖ < δ → ‖g.nodeParam‖ < δ → ‖g.y‖ < δ → P g := by
+  rw [nearZero_def, eventually_comap, Metric.eventually_nhds_iff]
+  simp only [dist_zero_right, Prod.norm_def, max_lt_iff]
+  exact ⟨fun ⟨δ, hδ, h⟩ ↦ ⟨δ, hδ, fun g ha ht hy ↦
+      @h ((g.breakParam, g.nodeParam), g.y) ⟨⟨ha, ht⟩, hy⟩ g rfl⟩,
+    fun ⟨δ, hδ, h⟩ ↦ ⟨δ, hδ, fun p hp g hg ↦ by subst hg; exact h g hp.1.1 hp.1.2 hp.2⟩⟩
+
+/-- The gluing parameter `0` is small. -/
+theorem pure_le_nearZero : pure 0 ≤ nearZero x := by
+  rw [nearZero_def, ← tendsto_iff_comap, tendsto_pure_left]
+  intro s hs
+  rw [breakParam_zero, nodeParam_zero, y_zero]
+  exact mem_of_mem_nhds hs
+
+instance : (nearZero x).NeBot :=
+  neBot_of_le (pure_le_nearZero x)
+
+/-- Along small gluing parameters, the break parameters, node parameters and special point
+positions tend to `0`. -/
+theorem tendsto_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ ((g.breakParam, g.nodeParam), g.y)) (nearZero x) (𝓝 0) :=
+  tendsto_comap
+
+/-- Along small gluing parameters, the break parameters tend to `0`. -/
+theorem tendsto_breakParam_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ g.breakParam) (nearZero x) (𝓝 0) :=
+  (continuous_fst.comp continuous_fst).continuousAt.tendsto.comp (tendsto_nearZero x)
+
+/-- Along small gluing parameters, the node parameters tend to `0`. -/
+theorem tendsto_nodeParam_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ g.nodeParam) (nearZero x) (𝓝 0) :=
+  (continuous_snd.comp continuous_fst).continuousAt.tendsto.comp (tendsto_nearZero x)
+
+/-- Along small gluing parameters, the positions of the special points tend to `0`. -/
+theorem tendsto_y_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ g.y) (nearZero x) (𝓝 0) :=
+  continuous_snd.continuousAt.tendsto.comp (tendsto_nearZero x)
+
+end NearZero
 
 open scoped Classical in
 /-- **The face coordinates of a flow line at all vertices**: `c i v` at a vertex of
