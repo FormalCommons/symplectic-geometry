@@ -27,8 +27,11 @@ homogeneous coordinates `w` on `v` and `w'` on `v'` are related by the plumbing 
 (`TreeCurve.regluePlumbingRel_rev_iff`). At a node that stays, with `Z e` and `Z e.rev`
 invertible, two nonzero points are related exactly when they are proportional to the moved flag
 points `Z e *ᵥ ![σ e, 1]` and `Z e.rev *ᵥ ![σ e.rev, 1]`
-(`TreeCurve.regluePlumbingRel_iff_of_eq_zero`). A point `w` in the neck of a glued branch, with
-`‖τ e.1‖ < ‖u‖` and `‖u‖ ^ 2 < ‖τ e.1‖`, is related to the point of `v'` with `u' = τ e.1 / u`
+(`TreeCurve.regluePlumbingRel_iff_of_eq_zero`). At a glued node, for points of the plumbed
+domains `TreeCurve.regluePlumbedDomain`, the relation is the equation
+`a 0 * a' 0 = τ e.1 * a 1 * a' 1` (`TreeCurve.regluePlumbingRel_iff_mul_eq`). A point `w` in
+the neck of a glued branch, with `‖τ e.1‖ < ‖u‖` and `‖u‖ ^ 2 < ‖τ e.1‖`, is related to the
+point of `v'` with `u' = τ e.1 / u`
 (`TreeCurve.regluePlumbingRel_mulVec_vecCons_div`). So a point of the plumbed domain
 `TreeCurve.regluePlumbedDomain` outside the thick domain `TreeCurve.reglueThickDomain` is related
 to a point of a neighbouring component at a glued node
@@ -66,6 +69,9 @@ hold near `((0, 0), x₀)`, and `TreeCurve.eventually_reglueMove_eq_of_regluePlu
 
 ## Main results
 
+* `TreeCurve.regluePlumbingRel_iff_mul_eq`: at a glued node, two points of the plumbed domains
+  are related by the plumbing exactly when their coordinates satisfy
+  `a 0 * a' 0 = τ e.1 * a 1 * a' 1`.
 * `TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`: a point of the plumbed domain
   outside the thick domain is related to a point of a neighbouring component at a glued node.
 * `TreeCurve.reglueMove_eq_of_regluePlumbingRel_of_ne_zero`: points related at a glued node have
@@ -243,6 +249,47 @@ theorem regluePlumbingRel_iff_of_eq_zero
   · rw [hu', norm_zero]
     exact one_pos
   · rw [hu, zero_mul, hτ]
+
+/-- **The plumbing relation across a glued node.** Let `e` be a branch over a node with
+`τ e.1 ≠ 0`, and `w`, `w'` points of the plumbed domains of its source and of its target.
+Then `w` and `w'` are related by the plumbing at `e` exactly when their coordinates `a` at `e`
+and `a'` at its reverse satisfy `a 0 * a' 0 = τ e.1 * a 1 * a' 1`: the plumbed domains make
+`a 0` and `a' 0` nonzero, and the affine coordinates `a 0 / a 1` and `a' 0 / a' 1`, of norms
+greater than `‖τ e.1‖` and with product `τ e.1`, both have norm less than `1`. -/
+theorem regluePlumbingRel_iff_mul_eq {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    {σ : (serreGraph C.data).E → ℂ} {τ : C.Flag → ℂ} {e : (serreGraph C.data).E} (hτ : τ e.1 ≠ 0)
+    {w w' : Fin 2 → ℂ} (hw : w ∈ C.regluePlumbedDomain Z σ τ ((serreGraph C.data).src e))
+    (hw' : w' ∈ C.regluePlumbedDomain Z σ τ ((serreGraph C.data).tgt e)) :
+    C.RegluePlumbingRel Z σ τ e w w' ↔
+      C.branchCoord Z σ e w 0 * C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 =
+        τ e.1 * C.branchCoord Z σ e w 1 * C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 := by
+  have hev : (flagPoint C.data e).1 = (serreGraph C.data).src e := (serreGraph_src e).symm
+  have hev' : (flagPoint C.data ((serreGraph C.data).rev e)).1 = (serreGraph C.data).tgt e :=
+    (serreGraph_src _).symm.trans (SerreGraph.src_rev _ e)
+  have hτ' : τ ((serreGraph C.data).rev e).1 ≠ 0 := by rwa [serreGraph_rev_fst]
+  have ha0 := C.ne_zero_of_mem_regluePlumbedDomain hw hev hτ
+  have ha0' := C.ne_zero_of_mem_regluePlumbedDomain hw' hev' hτ'
+  have hu := fun h₁ ↦ C.lt_norm_branchAffineCoord_of_mem_regluePlumbedDomain hw hev hτ h₁
+  have hu' := fun h₁ ↦ C.lt_norm_branchAffineCoord_of_mem_regluePlumbedDomain hw' hev' hτ' h₁
+  rw [serreGraph_rev_fst] at hu'
+  simp only [regluePlumbingRel_iff, branchAffineCoord_def] at hu hu' ⊢
+  -- Write `a`, `a'` for the coordinates of `w`, `w'` at `e` and at its reverse.
+  generalize C.branchCoord Z σ e w = a at *
+  generalize C.branchCoord Z σ ((serreGraph C.data).rev e) w' = a' at *
+  refine ⟨fun ⟨ha1, ha1', _, _, hmul, _⟩ ↦ ?_, fun hrel ↦ ?_⟩
+  · field_simp at hmul
+    linear_combination hmul
+  have hprod : τ e.1 * a 1 * a' 1 ≠ 0 := hrel ▸ mul_ne_zero ha0 ha0'
+  have ha1 : a 1 ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hprod)
+  have ha1' : a' 1 ≠ 0 := right_ne_zero_of_mul hprod
+  have hmul : a 0 / a 1 * (a' 0 / a' 1) = τ e.1 := by
+    field_simp
+    linear_combination hrel
+  have hn : ‖a 0 / a 1‖ * ‖a' 0 / a' 1‖ = ‖τ e.1‖ := by rw [← norm_mul, hmul]
+  have ht0 : 0 < ‖τ e.1‖ := norm_pos_iff.2 hτ
+  have h₀ := hu ha1
+  have h₀' := hu' ha1'
+  refine ⟨ha1, ha1', ?_, ?_, hmul, fun h0 ↦ (hτ h0).elim⟩ <;> nlinarith
 
 /-- If `w` and `w'` are related by the plumbing at the node of a branch, then `w'` is nonzero. -/
 theorem right_ne_zero_of_regluePlumbingRel

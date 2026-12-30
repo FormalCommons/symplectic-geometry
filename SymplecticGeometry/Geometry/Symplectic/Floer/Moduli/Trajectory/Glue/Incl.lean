@@ -147,6 +147,14 @@ theorem branchEquiv_glueSmoothingIso
     (glueSmoothingIso h ha).toIso.branchEquiv fb = (fb : (D.glue a t h ha).Flag × Bool) :=
   TreeCurve.branchEquiv_moveSpecialPointsIsoOfSmul _ _ fb
 
+/-- The isomorphism `TrajectoryDomain.glueSmoothingIso` sends each class of the smoothed tree to
+the same component of the glued domain, whose components are those of the smoothed tree. -/
+@[simp]
+theorem vertexEquiv_glueSmoothingIso
+    (c : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).V) :
+    (glueSmoothingIso h ha).toIso.vertexEquiv c = (c : (D.glue a t h ha).V) :=
+  TreeCurve.vertexEquiv_moveSpecialPointsIsoOfSmul _ _ c
+
 /-- The homeomorphism of glued curves of `TrajectoryDomain.glueSmoothingIso` sends the point `z`
 of a class `c` to the point `glueCoord c • z` of `c`. -/
 theorem gluedCurveHomeomorph_glueSmoothingIso_mk

@@ -127,6 +127,25 @@ theorem fst_mem_segmentSet_iff_of_glueParam_ne_zero {a : Fin D.length → ℝ} {
 
 /-! ### The necks of the segment -/
 
+/-- The homogeneous coordinates of the flag point of a branch of the segment are those of the
+flag point of its branch of `D`. -/
+theorem specialVector_segment_inl (hk : k < k') (e : (D.segment k k' hk).Flag × Bool) :
+    (D.segment k k' hk).specialVector (.inl e) =
+      D.specialVector (.inl ((serreGraphRestrictHom D.data (D.segmentSet k k')).mapE e)) :=
+  TreeCurve.specialVector_restrict_inl _ (D.isConvex_segmentSet hk)
+    ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩ (D.segmentMarking hk) e
+
+/-- Each mark of the segment sits at a special point `q` of `D`, and its homogeneous coordinates
+are those of `q`. -/
+theorem exists_restrictIncl_segmentMarking_point_eq_specialPoint (hk : k < k') (l : Fin 2) :
+    ∃ q, D.restrictIncl (D.segmentSet k k') ((D.segmentMarking hk).point l) =
+        D.marking.specialPoint q ∧
+      (D.segment k k' hk).specialVector (.inr l) = D.specialVector q := by
+  obtain ⟨q, hq⟩ := exists_segmentIncl_marking_point_eq_specialPoint hk l
+  rw [segmentIncl_def] at hq
+  exact ⟨q, hq, TreeCurve.specialVector_restrict_inr_of_restrictIncl_eq _
+    (D.isConvex_segmentSet hk) ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩ _ hq⟩
+
 /-- **Radii for the necks of the segment.** If some radii fit the necks of `D` at the gluing
 parameters of `a` and `t`, in the coordinates centred at the flag points, then some radii fit the
 necks of the segment between `k` and `k'` at its gluing parameters, of the parameters
@@ -136,14 +155,9 @@ theorem exists_neckDiscs_segment (hk : k < k') {a : Fin D.length → ℝ} {t : D
     ∃ r, (D.segment k k' hk).NeckDiscs (D.segment k k' hk).centeredCoord
       (D.segment k k' hk).specialVector
       ((D.segment k k' hk).glueParam (D.segmentParam k k' hk a) (t ∘ Subtype.val)) r := by
-  have hne : (D.segmentSet k k').Nonempty := ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩
-  have hS := D.isConvex_segmentSet hk
-  have hr := TreeCurve.exists_neckDiscs_restrict (hS := hS) (hne := hne)
-    (m := D.segmentMarking hk) (y' := (D.segment k k' hk).specialVector) h
-    (TreeCurve.specialVector_restrict_inl _ hS hne _) fun l ↦ by
-      obtain ⟨q, hq⟩ := exists_segmentIncl_marking_point_eq_specialPoint hk l
-      rw [segmentIncl_def] at hq
-      exact ⟨q, hq, TreeCurve.specialVector_restrict_inr_of_restrictIncl_eq _ hS hne _ hq⟩
+  have hr := TreeCurve.exists_neckDiscs_restrict (hS := D.isConvex_segmentSet hk)
+    (hne := ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩) h (specialVector_segment_inl hk)
+    (exists_restrictIncl_segmentMarking_point_eq_specialPoint hk)
   rw [← TreeCurve.centeredCoord_restrict, ← glueParam_segment hk] at hr
   -- The tree of the segment is the restriction of `D` (`toTreeCurve_segment`, which holds by
   -- `rfl`); the parameters are typed by its nodes, so no rewrite along it is type-correct.

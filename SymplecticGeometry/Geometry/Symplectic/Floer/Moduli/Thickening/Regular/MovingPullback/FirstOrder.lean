@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MarkTerm
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Basic
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import SymplecticGeometry.Algebra.Group.End
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.MovingPullback.Cylinder
@@ -391,7 +392,7 @@ theorem exists_hasMFDerivAt_mapPosition_followedMarks :
   · obtain ⟨ζ, hζ0, hζs, hζf, hζd⟩ := v.exists_contMDiffAt_followedMarks_eq_markCorrection w α k
     exact ⟨ζ, hζ0, hζs.self_of_nhds.mdifferentiableAt (by simp), hζf, hζd⟩
   · have hp : (x.φ α).perm.symm j = j := by
-      rw [x.perm_φ_eq_one, Equiv.Perm.one_def, Equiv.refl_symm, Equiv.refl_apply]
+      rw [x.perm_φ_eq_one, Equiv.Perm.one_symm, Equiv.Perm.one_apply]
     have hb (a : ℝ) : mfderiv 𝓘(ℝ) 𝓘(ℝ, Fin α.val.2.r → ℂ)
         (fun τ ↦ x.markDirection α (v.u τ) (x.domain.simplexCoord (v.flowLine τ))) 0 a j =
           x.markDirectionL α j (fderiv ℝ (v.displacement (x.extraMarkPoint α j)) 0 a) := by
