@@ -221,16 +221,14 @@ private lemma thomComparisonInr_f_fibrePointChain (w : circle.orientation ⊤) :
         ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap K P).f 2
           ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of K K)).f 2
             (((base.obj P).singularChainComplexπ (ModuleCat.of K K)).f 2
-              (((singularChains K).map (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
-                (TopPair.Hom.fst (circleBorel.app P) v)))).f 2
-                (orbitCyclePointChain K (TopCat.of PUnit.{u + 1}) w))))) := by
+              (singularFibrePointChain K P v w)))) := by
   rw [thomComparisonInr_def, fibrePointChain_apply,
     extendMap_f _ _ (show (ComplexShape.embeddingUpIntLE 1).f 2 = -1 from rfl)]
   erw [ModuleCat.comp_apply, ModuleCat.comp_apply, extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
   rw [TopPair.singularChainComplexFunctor_obj_map]
   congr 1
-  simp only [Functor.comp_obj, comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  simp only [comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_refl, Category.id_comp]
 
 /-- **The augmentation of the comparison map on the cycle of a fibre circle is the Thom cocycle**:
 for a circle pair `P` with empty subspace, a point `v` of $E(Y)$ and `w` in the orientation module
