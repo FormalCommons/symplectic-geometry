@@ -175,6 +175,7 @@ theorem relChainsπ_tensorHom_relChainsπ_relChainsProd_assoc
   (Category.assoc _ _ _).symm.trans <|
     (eq_whisker (relChainsπ_tensorHom_relChainsπ_relChainsProd Y Y' P P' R) h).trans
       (Category.assoc _ _ _)
+
 variable {Y Y' P P'}
 
 /-- **Naturality of the relative cross product in maps of pairs**: for maps of pairs

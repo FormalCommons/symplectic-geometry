@@ -483,13 +483,10 @@ lemma homologyπ_comp_filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorse
           (hf.setOfPred_le_neg_one_add_half_eq_empty_of_apply_eq_manifoldMorseIndex hself)
           (Set.eq_univ_of_univ_subset
             (setOfPred_le_ceil_iSup_add_half_eq_univ hf.contMDiff.continuous ▸
-              monotone_setOfPred_le_intCast_add_half f (le_max_left _ ((n : ℤ) + 1)))))) ≫ h :=
-  (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _).symm)).trans <|
-    (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
-      (eq_whisker
-        (hf.homologyπ_comp_filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex_hom
-          hself R n) h).trans <|
-        (Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))
+              monotone_setOfPred_le_intCast_add_half f (le_max_left _ ((n : ℤ) + 1)))))) ≫
+        h := by
+  rw [IsMorse.filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex]
+  exact homologyπ_comp_filteredSpaceChainComplexHomologyIsoSingularHomology_hom_assoc _ _ _ n h
 
 end IsMorse
 
