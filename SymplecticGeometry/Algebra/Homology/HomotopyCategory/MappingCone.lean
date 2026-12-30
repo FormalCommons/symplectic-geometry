@@ -529,4 +529,211 @@ instance isStrictlyLE_mappingConeFunctor_obj (N : ℤ) [∀ X, (F.obj X).IsStric
 
 end CategoryTheory.NatTrans
 
+/-! ### Limits -/
+
+namespace CochainComplex.mappingCone
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
+  {D : Type*} [Category* D] {F G : D ⥤ CochainComplex C ℤ} (φ : F ⟶ G)
+  {cF : Cone F} {cG : Cone G} (g : cF.pt ⟶ cG.pt)
+  (hg : ∀ X, g ≫ cG.π.app X = cF.π.app X ≫ φ.app X)
+
+/-- The cone over the mapping cone functor of a natural transformation `φ : F ⟶ G` with point the
+mapping cone of a map `g : cF.pt ⟶ cG.pt` between the points of cones over `F` and `G` that is
+compatible with `φ`; its projections are the maps of mapping cones `mappingCone.map` induced by
+the commutative squares. -/
+@[expose] noncomputable def cone : Cone (NatTrans.mappingConeFunctor φ) where
+  pt := mappingCone g
+  π :=
+    { app X := map g (φ.app X) (cF.π.app X) (cG.π.app X) (hg X)
+      naturality X Y f := by
+        refine (Category.id_comp _).trans
+          (Eq.trans ?_ (map_comp (comm' := (φ.naturality f).symm) ..))
+        congr 1 <;> simp }
+
+@[simp]
+lemma cone_pt : (cone φ g hg).pt = mappingCone g := rfl
+
+@[simp]
+lemma cone_π_app (X : D) :
+    (cone φ g hg).π.app X = map g (φ.app X) (cF.π.app X) (cG.π.app X) (hg X) := rfl
+
+variable {φ g hg} in
+/-- In each degree `n`, the cone of the terms of degree `n` of the mapping cones of the `φ.app X`
+with point the term of degree `n` of `mappingCone g` is a limit cone, when the cones of the terms
+of degree `n + 1` of `F` and of degree `n` of `G` are. -/
+noncomputable def isLimitMapConeEvalConeOfIsLimit (n m : ℤ) (hnm : n + 1 = m)
+    (hF : IsLimit ((HomologicalComplex.eval C _ m).mapCone cF))
+    (hG : IsLimit ((HomologicalComplex.eval C _ n).mapCone cG)) :
+    IsLimit ((HomologicalComplex.eval C _ n).mapCone (cone φ g hg)) := by
+  -- The projections of a cone `s` over the terms of degree `n`, and their compatibility with the
+  -- maps of the diagram, stated with the mapping cones as types: in `s`, the terms are those of
+  -- the values of `NatTrans.mappingConeFunctor φ`, which are mapping cones only after unfolding.
+  let p (s : Cone (NatTrans.mappingConeFunctor φ ⋙ HomologicalComplex.eval C _ n)) (X : D) :
+      s.pt ⟶ (mappingCone (φ.app X)).X n := s.π.app X
+  have hp (s : Cone (NatTrans.mappingConeFunctor φ ⋙ HomologicalComplex.eval C _ n)) {X Y : D}
+      (f : X ⟶ Y) :
+      p s X ≫ (map (φ.app X) (φ.app Y) (F.map f) (G.map f) (φ.naturality f).symm).f n = p s Y :=
+    s.w f
+  -- the first and the second components of a cone over the terms of degree `n`
+  let sF (s : Cone (NatTrans.mappingConeFunctor φ ⋙ HomologicalComplex.eval C _ n)) :
+      Cone (F ⋙ HomologicalComplex.eval C _ m) :=
+    { pt := s.pt
+      π :=
+        { app X := p s X ≫ (fst (φ.app X)).val.v n m hnm
+          naturality X Y f := by simp [← hp s f] } }
+  let sG (s : Cone (NatTrans.mappingConeFunctor φ ⋙ HomologicalComplex.eval C _ n)) :
+      Cone (G ⋙ HomologicalComplex.eval C _ n) :=
+    { pt := s.pt
+      π :=
+        { app X := p s X ≫ (snd (φ.app X)).v n n (add_zero n)
+          naturality X Y f := by simp [← hp s f] } }
+  have hF' (s) (X : D) :
+      hF.lift (sF s) ≫ (cF.π.app X).f m = p s X ≫ (fst (φ.app X)).val.v n m hnm :=
+    hF.fac (sF s) X
+  have hG' (s) (X : D) :
+      hG.lift (sG s) ≫ (cG.π.app X).f n = p s X ≫ (snd (φ.app X)).v n n (add_zero n) :=
+    hG.fac (sG s) X
+  exact
+    { lift s := hF.lift (sF s) ≫ (inl g).v m n (by lia) + hG.lift (sG s) ≫ (inr g).f n
+      fac s X := by
+        -- the projection of the cone is the map of mapping cones in degree `n`
+        change _ ≫ (map g (φ.app X) (cF.π.app X) (cG.π.app X) (hg X)).f n = p s X
+        refine ext_to (φ.app X) n m hnm ?_ ?_
+        · simp [hF']
+        · simp [hG']
+      uniq s f hf := by
+        -- the projections of the cone are the maps of mapping cones in degree `n`, and `f` is
+        -- stated as a map to the term of the mapping cone of `g`
+        suffices h : ∀ f' : s.pt ⟶ (mappingCone g).X n,
+            (∀ X, f' ≫ (map g (φ.app X) (cF.π.app X) (cG.π.app X) (hg X)).f n = p s X) →
+              f' = hF.lift (sF s) ≫ (inl g).v m n (by lia) + hG.lift (sG s) ≫ (inr g).f n from
+          h f hf
+        intro f' hf'
+        refine ext_to g n m hnm ?_ ?_
+        · refine hF.hom_ext fun X ↦ ?_
+          change _ ≫ (cF.π.app X).f m = _ ≫ (cF.π.app X).f m
+          rw [Category.assoc, Category.assoc, ← map_f_fst_v g (φ.app X) _ _ (hg X),
+            reassoc_of% (hf' X)]
+          simp [hF']
+        · refine hG.hom_ext fun X ↦ ?_
+          change _ ≫ (cG.π.app X).f n = _ ≫ (cG.π.app X).f n
+          rw [Category.assoc, Category.assoc, ← map_f_snd_v g (φ.app X) _ _ (hg X),
+            reassoc_of% (hf' X)]
+          simp [hG'] }
+
+variable [HasLimitsOfShape D C]
+
+variable {g} in
+/-- **Mapping cones commute with limits**: for limit cones `cF` and `cG` over functors `F` and `G`
+with values in cochain complexes, a natural transformation `φ : F ⟶ G` and a map
+`g : cF.pt ⟶ cG.pt` with `g ≫ cG.π.app X = cF.π.app X ≫ φ.app X` for every `X`, the mapping cone
+of `g`, with the maps `mappingCone.map g (φ.app X) (cF.π.app X) (cG.π.app X)`, is a limit of the
+mapping cone functor of `φ`. -/
+noncomputable def isLimitCone (hF : IsLimit cF) (hG : IsLimit cG) : IsLimit (cone φ g hg) :=
+  HomologicalComplex.isLimitOfEval _ _ fun n ↦
+    isLimitMapConeEvalConeOfIsLimit n (n + 1) rfl
+      (isLimitOfPreserves (HomologicalComplex.eval C _ (n + 1)) hF)
+      (isLimitOfPreserves (HomologicalComplex.eval C _ n) hG)
+
+/-- The isomorphism from the mapping cone of the map of limits `limMap φ` induced by a natural
+transformation `φ : F ⟶ G` to the limit of the mapping cone functor of `φ`. -/
+noncomputable def limMapIso : mappingCone (limMap φ) ≅ limit (NatTrans.mappingConeFunctor φ) :=
+  (isLimitCone φ (limMap_π φ) (limit.isLimit F) (limit.isLimit G)).conePointUniqueUpToIso
+    (limit.isLimit _)
+
+/-- Followed by the projection to the mapping cone of `φ.app X`, `limMapIso φ` is the map of
+mapping cones induced by the projections of the limits of `F` and `G` to their values at `X`. -/
+@[reassoc (attr := simp)]
+lemma limMapIso_hom_π (X : D) :
+    (limMapIso φ).hom ≫ limit.π (NatTrans.mappingConeFunctor φ) X =
+      map (limMap φ) (φ.app X) (limit.π F X) (limit.π G X) (limMap_π φ X) :=
+  (isLimitCone φ (limMap_π φ) (limit.isLimit F) (limit.isLimit G)).conePointUniqueUpToIso_hom_comp
+    (limit.isLimit _) X
+
+/-- `limMapIso` is natural in commutative squares `φ ≫ β = α ≫ φ'`: it takes the map of mapping
+cones induced by `limMap α` and `limMap β` to the map of limits of the map of mapping cone
+functors `NatTrans.mappingConeFunctorMap α β comm`. -/
+@[reassoc]
+lemma map_limMap_limMapIso_hom {F' G' : D ⥤ CochainComplex C ℤ} {φ' : F' ⟶ G'} (α : F ⟶ F')
+    (β : G ⟶ G') (comm : φ ≫ β = α ≫ φ') :
+    map (limMap φ) (limMap φ') (limMap α) (limMap β)
+        (limit.hom_ext fun X ↦ by
+          simp only [Category.assoc, limMap_π, limMap_π_assoc, ← NatTrans.comp_app, comm]) ≫
+        (limMapIso φ').hom =
+      (limMapIso φ).hom ≫ limMap (NatTrans.mappingConeFunctorMap α β comm) := by
+  refine limit.hom_ext fun X ↦ ?_
+  rw [Category.assoc, limMapIso_hom_π, Category.assoc, limMap_π, limMapIso_hom_π_assoc,
+    NatTrans.mappingConeFunctorMap_app]
+  refine (map_comp ..).symm.trans (Eq.trans ?_ (map_comp ..))
+  congr 1 <;> simp
+
+end CochainComplex.mappingCone
+
+
+namespace CategoryTheory.NatTrans
+
+open CochainComplex
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
+  {D D' : Type*} [Category* D] [Category* D']
+
+section MapIso
+
+variable {F G F' G' : D' ⥤ CochainComplex C ℤ} {τ : F ⟶ G} {τ' : F' ⟶ G'} (eF : F ≅ F')
+  (eG : G ≅ G') (comm : τ ≫ eG.hom = eF.hom ≫ τ')
+
+/-- The isomorphism of mapping cone functors induced by an isomorphism of arrows of functors
+`τ ≅ τ'`, given by isomorphisms `eF : F ≅ F'` and `eG : G ≅ G'` with
+`τ ≫ eG.hom = eF.hom ≫ τ'`: the maps of mapping cone functors of the two squares. -/
+@[expose, simps]
+noncomputable def mappingConeFunctorMapIso :
+    mappingConeFunctor τ ≅ mappingConeFunctor τ' where
+  hom := mappingConeFunctorMap eF.hom eG.hom comm
+  inv := mappingConeFunctorMap eF.inv eG.inv (by
+    rw [← cancel_epi eF.hom, eF.hom_inv_id_assoc, ← reassoc_of% comm, eG.hom_inv_id,
+      Category.comp_id])
+  hom_inv_id := by
+    rw [← mappingConeFunctorMap_comp]
+    simp only [Iso.hom_inv_id, mappingConeFunctorMap_id]
+  inv_hom_id := by
+    rw [← mappingConeFunctorMap_comp]
+    simp only [Iso.inv_hom_id, mappingConeFunctorMap_id]
+
+end MapIso
+
+variable {A B : D' ⥤ D ⥤ CochainComplex C ℤ} (τ : A ⟶ B)
+
+/-- The mapping cone functors of the components of a natural transformation `τ : A ⟶ B` of
+functors `D' ⥤ D ⥤ CochainComplex C ℤ`, as a functor on `D'`: its value at `K` is the mapping
+cone functor of `τ.app K`, and its maps are the maps of mapping cone functors induced by the
+naturality squares of `τ`. -/
+@[expose, simps]
+noncomputable def mappingConeFunctorFunctor : D' ⥤ D ⥤ CochainComplex C ℤ where
+  obj K := mappingConeFunctor (τ.app K)
+  map h := mappingConeFunctorMap (A.map h) (B.map h) (τ.naturality h).symm
+  map_id K := by simp only [Functor.map_id, mappingConeFunctorMap_id]
+  map_comp f g := by
+    simp only [Functor.map_comp]
+    exact mappingConeFunctorMap_comp ..
+
+variable [HasLimitsOfShape D C]
+
+/-- **Mapping cones commute with limits, naturally**: for a natural transformation
+`τ : A ⟶ B` of functors `D' ⥤ D ⥤ CochainComplex C ℤ`, the mapping cones of the maps of limits
+`limMap (τ.app K)` are the limits of the mapping cone functors of the `τ.app K`, naturally
+in `K` (`CochainComplex.mappingCone.limMapIso`). -/
+noncomputable def mappingConeFunctorWhiskerRightLimIso :
+    mappingConeFunctor (Functor.whiskerRight τ lim) ≅ mappingConeFunctorFunctor τ ⋙ lim :=
+  NatIso.ofComponents (fun K ↦ mappingCone.limMapIso (τ.app K))
+    (fun h ↦ mappingCone.map_limMap_limMapIso_hom _ (A.map h) (B.map h) (τ.naturality h).symm)
+
+/-- The component of `mappingConeFunctorWhiskerRightLimIso τ` at `K` is
+`CochainComplex.mappingCone.limMapIso (τ.app K)`. -/
+lemma mappingConeFunctorWhiskerRightLimIso_hom_app (K : D') :
+    (mappingConeFunctorWhiskerRightLimIso τ).hom.app K = (mappingCone.limMapIso (τ.app K)).hom :=
+  (rfl)
+
+end CategoryTheory.NatTrans
+
 end
