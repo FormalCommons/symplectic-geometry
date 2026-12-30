@@ -71,7 +71,9 @@ both subspaces are empty, it commutes with the maps to $H_0$, by the naturality 
   the class of a point to `1`, with its element form
   `baseChainsPointClass_comp_baseChainsAugmentation_apply`.
 * `singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation`:
-  the augmentation of a `0`-chain of $B(Y)$ is that of its homology class.
+  the augmentation of a `0`-chain of $B(Y)$ is that of its homology class; and
+  `SymplecticGeometry.circleChains.baseChainsAugmentation_extendXIso_inv_extendMap_f`, the same
+  for a `0`-chain read in a degree of an extension of the singular chains.
 * `SymplecticGeometry.circleChains.exists_d_eq_sub_smul_baseChainsPointClass`: when $B(Y)$ is path
   connected, `x - ε(x) • [b]` is a boundary for every `x` of degree $-1$ and every point `b`.
 * `SymplecticGeometry.circleChains.baseChainsPointClass_comp_baseChains_map_f`: point classes are
@@ -387,6 +389,40 @@ theorem singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_base
   -- Mathlib's `TopCat.singularHomology₀ε` is by definition `SSet.homology₀ε` of the singular
   -- simplicial set, and there is no lemma that says so.
   rfl
+
+/-- The augmentation of a singular `0`-chain `y` of $B(Y)$, read in degree `m = 0 + 2` of the
+extension of the singular chains along `ComplexShape.embeddingDownAdd 2` (the shift of
+`baseChains`, written `Module.finrank ℝ (ULift ℂ)`), sent to the relative chains of the Borel pair
+and then to `(baseChains R).obj P` in degree `-1`, is the augmentation of the homology class of
+`y`. -/
+theorem baseChainsAugmentation_extendXIso_inv_extendMap_f [IsEmpty (forget.obj P).snd]
+    (m : ℕ) (hm : 0 + Module.finrank ℝ (ULift.{u} ℂ) = m)
+    (h : (ComplexShape.embeddingUpIntLE 1).f m = -1)
+    (y : (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).extend
+      (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))).X m) :
+    baseChainsAugmentation R P
+      (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+        (base.obj P)).extend (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+          |>.extendXIso (ComplexShape.embeddingUpIntLE 1) h).inv
+        ((extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) _ ≫
+          extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _).f m y)) =
+      (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).cycles₀Iso.inv ≫
+        ((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).homologyπ 0 ≫
+          (TopCat.toSSet.obj (base.obj P).fst).homology₀ε (ModuleCat.of R R))
+        ((((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of R R)).extendXIso
+          _ ((ComplexShape.embeddingDownAdd_f _ 0).trans hm)).hom y) := by
+  subst hm
+  rw [comp_f, extendMap_f _ _ (ComplexShape.embeddingDownAdd_f _ 0),
+    extendMap_f _ _ (ComplexShape.embeddingDownAdd_f _ 0)]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  have := ConcreteCategory.congr_hom
+    (singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation
+      (R := R) (P := P)) ((((TopCat.toSSet.obj (base.obj P).fst).chainComplex
+        (ModuleCat.of R R)).extendXIso _ (ComplexShape.embeddingDownAdd_f _ 0)).hom y)
+  rw [relChainsXZeroIsoBaseChainsX_hom] at this
+  -- The two sides differ in how they write the singular chains of $B(Y)$ and its homology, which
+  -- agree by definition, and in a cast along `baseChains_obj`, which holds by `rfl`.
+  exact this
 
 /-- The class in $H_0(B(Y); R)$ of the `0`-simplex at a point `b` is Tau Ceti's class of the
 point, `TauCeti.singularHomology₀Section`. -/

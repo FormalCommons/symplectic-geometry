@@ -53,7 +53,9 @@ p_*(s_* b ⌢ \tau)$ (`circleChains.inl_v_thomComparison_app_f`,
 relative cocycle $\tau$, a `0`-chain of $B(Y)$, whose augmentation is $\tau(z)$
 (`TopPair.pushforwardCapChainMap_f_comp_homology₀ε_of_eq`). The augmentation of a `0`-chain of
 $B(Y)$ read in degree `-1` of `circleChains.baseChains K` is that of its homology class, by
-`singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation`.
+`circleChains.baseChainsAugmentation_extendXIso_inv_extendMap_f`. The images of the orbit chain
+and of `circleChains.fibrePointChain` in the relative chains are read off with
+`circleChains.extendXIso_hom_chainsFunctorπ_f_extendXIso_inv`.
 
 ## Main definitions
 
@@ -191,51 +193,6 @@ section Augmentation
 variable {K : Type u} [CommRing K]
 
 omit [IsEmpty (forget.obj P).snd] in
-/-- The orbit chain of `v`, read in the relative chains of the total pair in chain degree `1`, is
-the image of the orbit cycle under the quotient map to relative chains. -/
-private lemma extendXIso_hom_orbitChain (w : circle.orientation ⊤) :
-    (((TopPair.singularChainComplexFunctor (ModuleCat.{u} K)).obj (ModuleCat.of K K)).obj
-      (forget.obj (total.obj P)) |>.extendXIso (ComplexShape.embeddingUpIntLE 1) (i := 1) (i' := 0)
-        rfl).hom (orbitChain K (total.obj P) v w) =
-      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} K)
-        (forget.obj (total.obj P)) (ModuleCat.of K K)).symm).f 1
-        (((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of K K)).f 1
-          (orbitCycle (forget.obj (total.obj P)).fst K v w)) := by
-  rw [orbitChain_apply, chainsFunctorπ_def,
-    extendMap_f _ _ (show (ComplexShape.embeddingUpIntLE 1).f 1 = 0 from rfl)]
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, Iso.inv_hom_id_apply]
-  -- The remaining inverse and forward maps are those of the extensions of two complexes that agree
-  -- by definition (the singular chains of the ambient space, and the ambient chains of the pair),
-  -- so they are cancelled by a term.
-  exact congrArg (fun x ↦ (((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of K K) ≫
-    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm).f 1) x)
-    (Iso.inv_hom_id_apply (((singularChains K).obj (forget.obj (total.obj P)).fst).extendXIso
-      (ComplexShape.embeddingUpIntLE 1) (i := 1) (i' := 0) rfl) _)
-
-omit [IsEmpty (forget.obj P).snd] in
-/-- The chain `fibrePointChain K P v w`, read in the relative chains of the Borel pair in chain
-degree `2`, is the image of the pushed-forward `2`-chain under the quotient map to relative
-chains. -/
-private lemma extendXIso_hom_fibrePointChain (w : circle.orientation ⊤) :
-    (((TopPair.singularChainComplexFunctor (ModuleCat.{u} K)).obj (ModuleCat.of K K)).obj
-      (base.obj P) |>.extendXIso (ComplexShape.embeddingUpIntLE 1) (i := 2) (i' := -1) rfl).hom
-        (fibrePointChain K P v w) =
-      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} K)
-        (base.obj P) (ModuleCat.of K K)).symm).f 2
-        (((base.obj P).singularChainComplexπ (ModuleCat.of K K)).f 2
-          (((singularChains K).map (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
-            (TopPair.Hom.fst (circleBorel.app P) v)))).f 2
-            (orbitCyclePointChain K (TopCat.of PUnit.{u + 1}) w))) := by
-  rw [fibrePointChain_apply, chainsFunctorπ_def,
-    extendMap_f _ _ (show (ComplexShape.embeddingUpIntLE 1).f 2 = -1 from rfl)]
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, Iso.inv_hom_id_apply]
-  -- As in `extendXIso_hom_orbitChain`.
-  exact congrArg (fun x ↦ (((base.obj P).singularChainComplexπ (ModuleCat.of K K) ≫
-    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm).f 2) x)
-    (Iso.inv_hom_id_apply (((singularChains K).obj (base.obj P).fst).extendXIso
-      (ComplexShape.embeddingUpIntLE 1) (i := 2) (i' := -1) rfl) _)
-
-omit [IsEmpty (forget.obj P).snd] in
 /-- The extended homotopy of `thomComparisonHomotopy` sends the negative of the orbit chain of `v`
 to the image under `thomCapMap` of $-H_1(a_v)$. -/
 private lemma thomComparisonHomotopy_extend_hom_neg_orbitChain (w : circle.orientation ⊤) :
@@ -248,23 +205,15 @@ private lemma thomComparisonHomotopy_extend_hom_neg_orbitChain (w : circle.orien
           (-((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of K K)).hom 1 2
             (((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of K K)).f 1
               (orbitCycle (forget.obj (total.obj P)).fst K v w)))) := by
-  -- The casts between the two forms of the relative chains of the total pair cancel.
-  have hc (y) : (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} K)
-      ((total ⋙ forget).obj P) (ModuleCat.of K K))).f 1
-        ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} K)
-          ((total ⋙ forget).obj P) (ModuleCat.of K K)).symm).f 1 y) = y := by
-    rw [← ModuleCat.comp_apply, ← comp_f, eqToHom_trans, eqToHom_refl, id_f, ModuleCat.id_apply]
   rw [Homotopy.extend_hom_eq _ _ (show (ComplexShape.embeddingUpIntLE 1).f 1 = 0 from rfl)
     (show (ComplexShape.embeddingUpIntLE 1).f 2 = -1 from rfl), thomComparisonHomotopy_def,
-    Homotopy.compRight_hom, Homotopy.compLeft_hom, map_neg, map_neg, map_neg]
+    Homotopy.compRight_hom, Homotopy.compLeft_hom, map_neg, map_neg, map_neg, orbitChain_apply]
   congr 1
   erw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
-    extendXIso_hom_orbitChain]
+    extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
   congr 1
-  rw [Category.assoc, ModuleCat.comp_apply, ModuleCat.comp_apply]
-  exact congrArg (fun y ↦ (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫
-    thomCapMap K P).f 2 (((sphereBundleHomotopy P).singularChainComplexMap
-      (ModuleCat.of K K)).hom 1 2 y)) (hc _)
+  simp only [Functor.comp_obj, comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
 omit [IsEmpty (forget.obj P).snd] in
 /-- `thomComparisonInr` sends `fibrePointChain K P v w` to the image under `thomCapMap` of $s_* b$.
@@ -280,55 +229,13 @@ private lemma thomComparisonInr_f_fibrePointChain (w : circle.orientation ⊤) :
               (((singularChains K).map (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
                 (TopPair.Hom.fst (circleBorel.app P) v)))).f 2
                 (orbitCyclePointChain K (TopCat.of PUnit.{u + 1}) w))))) := by
-  -- The casts between the two forms of the relative chains of the Borel pair cancel.
-  have hc (y) : (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} K)
-      (base.obj P) (ModuleCat.of K K))).f 2
-        ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} K)
-          (base.obj P) (ModuleCat.of K K)).symm).f 2 y) = y := by
-    rw [← ModuleCat.comp_apply, ← comp_f, eqToHom_trans, eqToHom_refl, id_f, ModuleCat.id_apply]
-  rw [thomComparisonInr_def,
+  rw [thomComparisonInr_def, fibrePointChain_apply,
     extendMap_f _ _ (show (ComplexShape.embeddingUpIntLE 1).f 2 = -1 from rfl)]
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, extendXIso_hom_fibrePointChain]
+  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, extendXIso_hom_chainsFunctorπ_f_extendXIso_inv]
   rw [TopPair.singularChainComplexFunctor_obj_map]
-  exact congrArg (fun y ↦ ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} K)).obj
-    (ModuleCat.of K K)).obj (base.obj P)).extend (ComplexShape.embeddingDownAdd
-      (Module.finrank ℝ (ULift.{u} ℂ))) |>.extendXIso (ComplexShape.embeddingUpIntLE 1) (i := 2)
-        (i' := -1) rfl).inv
-    ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap K P).f 2
-      ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of K K)).f 2 y)))
-    (hc _)
-
-variable {v} in
-/-- The augmentation of a singular `0`-chain `y` of $B(Y)$, read in a degree `m = 0 + 2` of its
-extension along `ComplexShape.embeddingDownAdd 2` and sent to `(baseChains K).obj P` in degree
-`-1`, is the augmentation of the homology class of `y`. -/
-private lemma baseChainsAugmentation_extendXIso_inv_extendMap_f (m : ℕ)
-    (hm : 0 + Module.finrank ℝ (ULift.{u} ℂ) = m) (h : (ComplexShape.embeddingUpIntLE 1).f m = -1)
-    (y : (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).extend
-      (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))).X m) :
-    baseChainsAugmentation K P
-      (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} K)).obj (ModuleCat.of K K)).obj
-        (base.obj P)).extend (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
-          |>.extendXIso (ComplexShape.embeddingUpIntLE 1) h).inv
-        ((extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of K K)) _ ≫
-          extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _).f m y)) =
-      (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).cycles₀Iso.inv ≫
-        ((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).homologyπ 0 ≫
-          (TopCat.toSSet.obj (base.obj P).fst).homology₀ε (ModuleCat.of K K))
-        ((((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).extendXIso
-          _ ((ComplexShape.embeddingDownAdd_f _ 0).trans hm)).hom y) := by
-  subst hm
-  rw [comp_f, extendMap_f _ _ (ComplexShape.embeddingDownAdd_f _ 0),
-    extendMap_f _ _ (ComplexShape.embeddingDownAdd_f _ 0)]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  have := ConcreteCategory.congr_hom
-    (singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation
-      (R := K) (P := P)) ((((TopCat.toSSet.obj (base.obj P).fst).chainComplex
-        (ModuleCat.of K K)).extendXIso _ (ComplexShape.embeddingDownAdd_f _ 0)).hom y)
-  rw [relChainsXZeroIsoBaseChainsX_hom] at this
-  -- The two sides differ in how they write the singular chains of $B(Y)$ and its homology, which
-  -- agree by definition, and in a cast along `baseChains_obj`, which holds by `rfl`.
-  exact this
+  congr 1
+  simp only [Functor.comp_obj, comp_f, eqToHom_f, ← ConcreteCategory.comp_apply, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
 /-- **The augmentation of the comparison map on the cycle of a fibre circle is the Thom cocycle**:
 for a circle pair `P` with empty subspace, a point `v` of $E(Y)$ and `w` in the orientation module
@@ -361,7 +268,7 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
     rw [thomCapMap_eq_pushforwardCapChainMap_thomPair, eqToHom_trans_assoc, eqToHom_refl,
       Category.id_comp]
   -- The augmentation of the image of a relative `2`-chain `z` of the Thom pair is `τ z`.
-  have key (z) := (baseChainsAugmentation_extendXIso_inv_extendMap_f (K := K) (P := P) 2 (by simp)
+  have key (z) := (baseChainsAugmentation_extendXIso_inv_extendMap_f (R := K) (P := P) 2 (by simp)
     rfl _).trans (ConcreteCategory.congr_hom
       ((thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap_f_comp_homology₀ε_of_eq
         (Y := (base.obj P).fst) (thomPairProj (ULift.{u} ℂ) (lineBundle P)) _
