@@ -598,8 +598,9 @@ inclusions of `Y_I^s`, `Y_I^t` in `X_I^reg`. It is the composite of
   `restrictRegLocusOrientationSheafIso` of orientation sheaves, the inverse of `ι^*` of
   `o.normalIso I s`, the twist by `k ⊗ o_s` moved past `ι^*`
   (`TopCat.Sheaf.pullbackSheafComposeIso`) and `ι^* j_s^* ≅ j_t^*`;
-* the currying `Sheaf.sheafComposeIhomTensorIso` of the two twists, and the twist by
-  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`;
+* the uncurrying of the two twists along the inverse of
+  `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t`, the inverse of
+  `Sheaf.sheafComposeIhomIsoOfIsoTensor`;
 * `o.normalIso I t` and the inverse of the transport `restrictRegStratumIicOrientationSheafIso`. -/
 def restrictNormalPushforwardIso :
     letI := (σ.restrictAtlas s).regLocusChartedSpace I
@@ -643,9 +644,7 @@ def restrictNormalPushforwardIso :
             (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
             -- Both sides are `x ↦ x.1` on `Y_I^t`.
             rfl).app _)) ≪≫
-    (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
-    (sheafComposeMapIso _ (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+    (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).symm.app _ ≪≫
     o.normalIso I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm
 
 theorem restrictNormalPushforwardIso_def :
@@ -677,10 +676,7 @@ theorem restrictNormalPushforwardIso_def :
                 (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
             -- Both sides are `x ↦ x.1` on `Y_I^t`.
             rfl).app _)) ≪≫
-        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
-        (sheafComposeMapIso _ (G := ihom _) (G' := ihom _)
-          (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
+        (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).symm.app _ ≪≫
         o.normalIso I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm :=
   (rfl)
 
@@ -722,7 +718,8 @@ theorem restrictNormalPushforwardIso_hom :
   by
   rw [restrictNormalPushforwardIso_def]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_inv,
-    Category.assoc, Functor.map_comp, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv]
+    Category.assoc, Functor.map_comp, Sheaf.sheafComposeIhomIsoOfIsoTensor_inv,
+    NatTrans.comp_app]
 
 /-- **Condition 3 of the restricted orientation data.** For `t ≤ s`, the isomorphism of sheaves of
 `k`-modules on the closed stratum `Y'` of `t` of the restricted stratification
