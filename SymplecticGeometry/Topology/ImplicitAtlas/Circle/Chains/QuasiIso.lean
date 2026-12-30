@@ -283,7 +283,11 @@ private theorem thomComparison_app_eq :
   refine HomologicalComplex.hom_ext _ _ fun p ↦ ?_
   refine CochainComplex.mappingCone.ext_from
     ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (p + 1) p rfl ?_ ?_
-  · rw [thomComparison_app, inl_v_thomComparisonApp_f]
+  · -- `ext_from` writes the composite through the cone, which is `(circleChains R).obj P` only by
+    -- definition, so `rw` cannot use `inl_v_thomComparison_app_f` here.
+    rw [← inl_v]
+    refine (inl_v_thomComparison_app_f R P p).trans ?_
+    rw [inl_v]
     -- `simp only` rather than `rw`: the left side depends on the morphisms being rewritten.
     simp only [HomologicalComplex.comp_f, CochainComplex.mappingCone.inl_v_mapOfHomotopy_f_assoc,
       Preadditive.add_comp, Category.assoc, inl_v_complConeDesc_f, inr_f_complConeDesc_f,
