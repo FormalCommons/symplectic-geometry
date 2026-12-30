@@ -43,8 +43,8 @@ its naturality and the isomorphism with their source written as the homology of
   `circleBorel.singularChainsHomologyIsoOfIsEmpty_inv_comp_singularChainsHomologyπ`: the quotient
   map and the inverse of the isomorphism compose to identities in both orders, as in Tau Ceti's
   `TopPair.singularHomologyπ_comp_singularHomologyIsoOfIsEmpty_inv` and
-  `TopPair.singularHomologyIsoOfIsEmpty_inv_comp_singularHomologyπ`. Unlike those, they are
-  `@[simp]`.
+  `TopPair.singularHomologyIsoOfIsEmpty_inv_comp_singularHomologyπ`. Unlike those, they and
+  their `_assoc` forms are `@[simp]`.
 
 ## References
 
@@ -110,6 +110,8 @@ def singularChainsHomologyIsoOfIsEmpty [IsEmpty (forget.obj P).snd] (n : ℕ) :
       (base.obj P).singularHomology (ModuleCat.of k k) n :=
   (base.obj P).singularHomologyIsoOfIsEmpty (ModuleCat.of k k) n
 
+/-- `circleBorel.singularChainsHomologyIsoOfIsEmpty` is Tau Ceti's
+`TopPair.singularHomologyIsoOfIsEmpty` of the Borel pair `circleBorel.base.obj P`. -/
 lemma singularChainsHomologyIsoOfIsEmpty_def [IsEmpty (forget.obj P).snd] (n : ℕ) :
     singularChainsHomologyIsoOfIsEmpty k P n =
       (base.obj P).singularHomologyIsoOfIsEmpty (ModuleCat.of k k) n :=
@@ -123,7 +125,7 @@ lemma singularChainsHomologyIsoOfIsEmpty_hom [IsEmpty (forget.obj P).snd] (n : �
 
 /-- The quotient map `circleBorel.singularChainsHomologyπ` followed by the inverse of
 `circleBorel.singularChainsHomologyIsoOfIsEmpty` is the identity. -/
-@[simp, reassoc]
+@[reassoc (attr := simp)]
 lemma singularChainsHomologyπ_comp_singularChainsHomologyIsoOfIsEmpty_inv
     [IsEmpty (forget.obj P).snd] (n : ℕ) :
     singularChainsHomologyπ k P n ≫ (singularChainsHomologyIsoOfIsEmpty k P n).inv = 𝟙 _ := by
@@ -131,7 +133,7 @@ lemma singularChainsHomologyπ_comp_singularChainsHomologyIsoOfIsEmpty_inv
 
 /-- The inverse of `circleBorel.singularChainsHomologyIsoOfIsEmpty` followed by the quotient map
 `circleBorel.singularChainsHomologyπ` is the identity. -/
-@[simp, reassoc]
+@[reassoc (attr := simp)]
 lemma singularChainsHomologyIsoOfIsEmpty_inv_comp_singularChainsHomologyπ
     [IsEmpty (forget.obj P).snd] (n : ℕ) :
     (singularChainsHomologyIsoOfIsEmpty k P n).inv ≫ singularChainsHomologyπ k P n = 𝟙 _ := by
