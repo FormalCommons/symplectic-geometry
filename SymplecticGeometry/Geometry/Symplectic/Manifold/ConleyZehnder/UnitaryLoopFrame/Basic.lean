@@ -26,6 +26,8 @@ as the limits at the ends of frames along Floer cylinders.
 
 ## Main results
 
+* `SymplecticGeometry.IsUnitaryLoopFrame.finrank_eq`: the space `F` of a loop of unitary frames
+  has the real dimension of the model space `E`.
 * `SymplecticGeometry.IsUnitaryLoopFrame.transport_symm_apply_eq_I_smul`: the structure `J (γ t)`,
   carried to `F` by `ψ t`, is multiplication by `Complex.I`.
 * `SymplecticGeometry.IsUnitaryLoopFrame.comp_neg`: a loop of unitary frames reflected in time is
@@ -83,6 +85,11 @@ theorem continuous (h : IsUnitaryLoopFrame ω J γ ψ) (v : F) :
 /-- A loop of unitary frames has period one at every time. -/
 theorem apply_add_one (h : IsUnitaryLoopFrame ω J γ ψ) (t : ℝ) : ψ (t + 1) = ψ t :=
   h.periodic t
+
+/-- The space `F` of a loop of unitary frames has the real dimension of the model space `E`:
+`ψ 0` is a real-linear isomorphism between them. -/
+theorem finrank_eq (h : IsUnitaryLoopFrame ω J γ ψ) : Module.finrank ℝ F = Module.finrank ℝ E :=
+  (h.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq
 
 /-- A loop of unitary frames carries `Im ⟪·, ·⟫` to `ω`, read through `ψ t` itself:
 `ω (γ t) (ψ t v) (ψ t w) = Im ⟪v, w⟫`. -/
