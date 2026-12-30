@@ -106,8 +106,9 @@ end Inclusion
 equality `eqToHom e` under `a^* b^*`, followed by the two identifications of iterated pullbacks with
 `h^*`, by a map `χ G : r^* G ⟶ T G` under `c^*` and by `eqToHom` back along `e`, is the same chain
 for `F` without the `eqToHom`s. The factors `φ₀` and `φ₂` and the target `R` are left free, with
-their values as hypotheses, so that the lemma rewrites a chain whose sites and objects agree with
-these only by unfolding. -/
+their values as hypotheses: at the use, `r` is `ofHom (Homeomorph.refl _).toContinuousMap` and
+`χ` is `TopCat.Sheaf.pullbackIdIso`, stated for the identity, and the goal holds `φ₂` as one
+inverse image of a composite. -/
 @[reassoc]
 private theorem eqToHom_cancel_aux (k : Type u) [CommRing k] {W Y Y' Z : TopCat.{u}}
     {C D : Type*} [Category C] [Category D]
@@ -448,14 +449,14 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     ((𝔓 _).map ((𝔓 _).map (eqToHom _)))]
   -- on the left, the equality of the two orientation sheaves of `Y_J^s°` meets its inverse past
   -- the identifications of iterated pullbacks along `φC ≫ val` and `val' ≫ refl`, and cancels;
-  -- the factors around it are left open (`?_`), as their sites differ from the lemma's only by
-  -- unfolding, and are closed below once unification has fixed them
-  rw [eqToHom_cancel_aux_assoc k _ _ _ _ _ _ _ _ _ ?_ ?_ _ _ ?_ ?_ ?_]
-  on_goal 6 => exact rfl
-  on_goal 2 => exact fun X ↦ X
-  on_goal 2 => exact fun X ↦ (Sheaf.pullbackIdIso (ModuleCat.{u} k) _).hom.app X
-  on_goal 2 => exact rfl
-  on_goal 2 =>
+  -- the lemma's free factors are named holes, filled once the rewrite has fixed the sites: `χ` is
+  -- the identity pullback, for the map `refl`, which is the identity of the site by definition
+  rw [eqToHom_cancel_aux_assoc k _ _ _ _ _ _ _ _ _ ?gT ?gχ _ _ ?gR ?g0 ?g2]
+  case gT => exact fun X ↦ X
+  case gχ => exact fun X ↦ (Sheaf.pullbackIdIso (ModuleCat.{u} k) _).hom.app X
+  case gR => exact rfl
+  case g0 => exact rfl
+  case g2 =>
     simp only [eqToHom_refl, Category.comp_id, ← Functor.map_comp]
     exact congrArg (fun z ↦ (𝔓 (ofHom φ')).map ((sheafCompose _ (𝕆 I J)).map z))
       (Functor.map_comp _ _ _)
