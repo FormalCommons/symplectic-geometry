@@ -545,28 +545,29 @@ theorem sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv
         (o.restrictLineBaseChangeIso s t).hom := by
     rw [id_whiskerRight, Category.id_comp]
     exact o.restrictLineBaseChangeIso_hom_comp_ofHom_baseChange_coboundary_inv s htt' hdim
-  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
-  have H := pre_app_comp_pre_app_comp_ihomCurry_comp_ihom_map_pre_app_eq _ _ _ _ _ h
-    (G.obj.obj U)
-  simp only [pre_id, NatTrans.id_app, CategoryTheory.Functor.map_id, Category.comp_id] at H
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    Sheaf.sheafComposeIhomTensorIso_inv_app_hom_app, sheafCompose_map_app_hom,
-    Functor.whiskerLeft_app]
-  have : IsIso ((pre (o.restrictLineBaseChangeIso s t).hom).app (G.obj.obj U)) :=
-    ⟨(pre (o.restrictLineBaseChangeIso s t).inv).app (G.obj.obj U), by
-      simp only [← NatTrans.comp_app, ← pre_map, Iso.hom_inv_id, Iso.inv_hom_id, pre_id,
-        NatTrans.id_app, and_self]⟩
-  have : IsIso (ihomCurry (ModuleCat.of k (k ⊗[ℤ] o.line s))
-      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)) (G.obj.obj U)) :=
-    (ihomCurryIso _ _ _).isIso_hom
-  rw [← cancel_epi ((pre (o.restrictLineBaseChangeIso s t).hom).app (G.obj.obj U) ≫
-    ihomCurry _ _ (G.obj.obj U))]
-  simp only [Category.assoc, ihomCurry_ihomUncurry_assoc]
-  rw [← NatTrans.comp_app_assoc, ← pre_map, Iso.inv_hom_id, pre_id, NatTrans.id_app,
-    Category.id_comp]
-  erw [reassoc_of% H.symm]
-  rw [ihomCurry_ihomUncurry_assoc, ← NatTrans.comp_app (pre _), ← pre_map, Iso.inv_hom_id,
-    pre_id, NatTrans.id_app, Category.comp_id]
+  have H := Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomTensorIso_hom_app_comp_eq _ _ _ _ _
+    h G
+  simp only [pre_id, sheafCompose_id, NatTrans.id_app, CategoryTheory.Functor.map_id] at H
+  -- The identity left by `pre (𝟙 _)` sits at an object written through a composite functor, so
+  -- `Category.comp_id` matches only after unfolding `Functor.comp_obj`.
+  dsimp only [Functor.comp_obj] at H
+  rw [Category.comp_id] at H
+  -- Precomposing with `e.hom` and with `e.inv` are inverse to each other.
+  have hinv (u : Iic s) :
+      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).inv)).app G ≫
+        (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).hom)).app G = 𝟙 _ := by
+    rw [← NatTrans.comp_app, ← sheafCompose_comp, ← pre_map, Iso.hom_inv_id, pre_id,
+      sheafCompose_id, NatTrans.id_app]
+  have hhom (u : Iic s) :
+      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).hom)).app G ≫
+        (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).inv)).app G = 𝟙 _ := by
+    rw [← NatTrans.comp_app, ← sheafCompose_comp, ← pre_map, Iso.inv_hom_id, pre_id,
+      sheafCompose_id, NatTrans.id_app]
+  have H' := congrArg (· ≫ (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+    (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t'))).inv.app G ≫
+      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t').inv)).app G) H
+  simp only [Category.assoc, Iso.hom_inv_id_app_assoc, hhom, Category.comp_id] at H'
+  rw [H', reassoc_of% hinv, Iso.inv_hom_id_app_assoc]
 
 
 variable [Finite S] (I : Finset A) (t : Iic s)
