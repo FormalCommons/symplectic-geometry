@@ -16,12 +16,11 @@ Let `A ⊆ X` be a closed subset with the homotopy extension property
 space that is star-convex about a point `c ∈ C`. Every map `f` that is continuous on `A` and
 sends it into `C` agrees on `A` with a continuous map `X → V` with values in `C`.
 
-Since `C` is star-convex and nonempty, it is contractible (`StarConvex.contractibleSpace`). The
-corestriction `A → C` of `f` therefore extends to a continuous map `X → C`
-(`TauCeti.HasHomotopyExtensionProperty.exists_extension_of_contractibleSpace`), and composing
-with the inclusion of `C` into `V` gives the extension. Mathlib states the contractibility for
-an additive group; a real module is one (`Module.addCommMonoidToAddCommGroup`), so the lemma
-keeps the hypothesis `AddCommMonoid V`.
+Since `C` is star-convex and nonempty, it is contractible (`StarConvex.contractibleSpace`), so
+the lemma is the case of a contractible subset
+(`TauCeti.HasHomotopyExtensionProperty.exists_continuousMap_eqOn_mapsTo_of_contractibleSpace`).
+Mathlib states the contractibility for an additive group; a real module is one
+(`Module.addCommMonoidToAddCommGroup`), so the lemma keeps the hypothesis `AddCommMonoid V`.
 
 ## Main results
 
@@ -56,10 +55,7 @@ theorem exists_continuousMap_eqOn_of_hasHomotopyExtensionProperty (hC : StarConv
   -- Mathlib's contractibility of star-convex sets asks for a group; a real module is one.
   let := Module.addCommMonoidToAddCommGroup ℝ (M := V)
   have := hC.contractibleSpace ⟨c, hc⟩
-  obtain ⟨G, hG⟩ := hAX.exists_extension_of_contractibleSpace hA ⟨_, hf.mapsToRestrict hfC⟩
-  refine ⟨(ContinuousMap.subtypeVal C).comp G, fun x hx ↦ ?_,
-    range_subset_iff.2 fun x ↦ (G x).property⟩
-  exact (congrArg Subtype.val (hG ⟨x, hx⟩)).trans (hfC.val_restrict_apply _)
+  exact hAX.exists_continuousMap_eqOn_mapsTo_of_contractibleSpace hA hf hfC
 
 end StarConvex
 
