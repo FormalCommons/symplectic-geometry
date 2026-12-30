@@ -566,6 +566,30 @@ theorem ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph (t : Iic s) 
   exact Subtype.ext ((σ.coe_restrictRegLocusSliceHomeomorph_apply h s _).trans
     (σ.inclusion_restrictRegStratumIicHomeomorph J s t y).symm)
 
+omit [Finite S] in
+/-- The footprint maps of `σ` at `t ≤ s` and at `s` commute with the inclusions of the closed
+strata, as a commutative square in `TopCat`: the footprint map `Y_J^t ↓∩ C_IJ → Y_I^t` followed
+by the inclusion `Y_I^t ⊆ Y_I^s` is the inclusion `Y_J^t ↓∩ C_IJ ⊆ Y_J^s ↓∩ C_IJ` followed by
+the footprint map `Y_J^s ↓∩ C_IJ → Y_I^s`. -/
+theorem ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion (t : Iic s) :
+    TopCat.ofHom (𝒜.regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)) ≫
+        TopCat.ofHom (ContinuousMap.inclusion
+          (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)) =
+      TopCat.ofHom ((ContinuousMap.inclusion
+          (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
+          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) ≫
+        TopCat.ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
+  ext x : 1
+  apply Subtype.ext
+  exact (𝒜.coe_regLocusSliceInterFootprint_apply h
+    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x).trans
+    (𝒜.coe_regLocusSliceInterFootprint_apply h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) ((ContinuousMap.inclusion
+        (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) x)).symm
+
 end StratumSlice
 
 section OrientationSheaf
