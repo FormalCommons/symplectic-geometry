@@ -186,10 +186,6 @@ theorem keepsCurve_smul_reflectsArrows (γ : (α : A) → α.val.Γ) :
     ThickenedMap Jfam β A ⥤ ThickenedMap Jfam β A :=
   keepCurveFunctor (keepsCurve_smul γ)
 
-theorem smulFunctor_obj (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
-    (smulFunctor γ).obj x = γ • x :=
-  (rfl)
-
 /-- The functor `ThickenedMap.smulFunctor γ` is fully faithful. -/
 noncomputable def fullyFaithfulSmulFunctor (γ : (α : A) → α.val.Γ) :
     (smulFunctor (Jfam := Jfam) (β := β) γ).FullyFaithful :=

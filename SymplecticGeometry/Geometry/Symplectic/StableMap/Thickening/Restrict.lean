@@ -343,6 +343,7 @@ variable {h : A ⊆ B} {x y z : ThickenedMap Jfam β B} {hx : VanishesOff A x}
 /-- Read through the restriction, which keeps the curve, the isomorphism of curves of an arrow
 `f : X ⟶ Y` between `B`-thickened maps whose vectors vanish at the data of `B \ A` is that
 of `f`. -/
+@[simp]
 theorem keepCurveHom_restrict
     (hG : ∀ X : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory,
       (X.obj.restrict h (X.property)).toElements =
