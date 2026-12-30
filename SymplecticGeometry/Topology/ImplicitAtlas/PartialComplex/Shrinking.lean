@@ -138,16 +138,17 @@ def deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set 
 `D_(I,J,B)`. The points are those of the deformation space, not of the ambient space of the pair,
 which is `D_(I,J,B)` only by unfolding the deformation pair functor, so that `simp` lemmas about
 points of `D_(I,J,B)` apply to them. -/
-theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_hom_ext (I : Finset A)
-    {J B : Finset A} (hJB : J ⊆ B) (K : Set X) (y : SingleObj ((α : B) → Γ α)) {Q : TopPair.{u}}
+@[ext]
+theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_hom_ext {I : Finset A}
+    {J B : Finset A} {hJB : J ⊆ B} {K : Set X} {y : SingleObj ((α : B) → Γ α)} {Q : TopPair.{u}}
     {f g : (𝒜.deformationPairFunctor I hJB K).obj y ⟶ Q}
     (h : ∀ p : 𝒜.deformationSpace I hJB, TopPair.Hom.fst f p = TopPair.Hom.fst g p) : f = g :=
   TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ h)
 
 /-- The identity of a deformation pair is the identity at each point of `D_(I,J,B)`. It is not a
 `simp` lemma, since `simp` first rewrites its left side by `TopPair.Hom.fst_id`; it is meant for
-`simp [-TopPair.Hom.fst_id, deformationPairFunctor_obj_id_fst_apply]` after
-`TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_hom_ext`, where the point does not have
+`simp [-TopPair.Hom.fst_id, deformationPairFunctor_obj_id_fst_apply]` after `ext`
+(`TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_hom_ext`), where the point does not have
 the type that `ConcreteCategory.id_apply` asks for. -/
 theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_id_fst_apply (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (K : Set X) (y : SingleObj ((α : B) → Γ α))
@@ -156,16 +157,17 @@ theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_id_fst_appl
       (TopPair.Hom.fst (𝟙 ((𝒜.deformationPairFunctor I hJB K).obj y)) p) p :=
   rfl
 
-/-- A composite of maps of pairs out of a deformation pair through another deformation pair,
-at a point of `D^{𝒜'}_(I,J,B)`, with the intermediate point read in `D^𝒜_(I,J,B)`. It is not a
-`simp` lemma, since `simp` first rewrites its left side by `TopPair.Hom.fst_comp`; it is meant for
-`simp [-TopPair.Hom.fst_comp, deformationPairFunctor_obj_comp_fst_apply]`, where the points do not
-have the types that `ConcreteCategory.comp_apply` asks for. -/
+/-- A composite of maps of pairs, from the deformation pair of `D^{𝒜'}_(I',J',B)` and `K'`
+through that of `D^𝒜_(I,J,B)` and `K`, at a point of `D^{𝒜'}_(I',J',B)`, with the intermediate
+point read in `D^𝒜_(I,J,B)`. The two pairs may differ in their atlases, index sets and supports.
+It is not a `simp` lemma, since `simp` first rewrites its left side by `TopPair.Hom.fst_comp`; it
+is meant for `simp [-TopPair.Hom.fst_comp, deformationPairFunctor_obj_comp_fst_apply]`, where the
+points do not have the types that `ConcreteCategory.comp_apply` asks for. -/
 theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_comp_fst_apply
-    (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set X) (y : SingleObj ((α : B) → Γ α))
-    {Q : TopPair.{u}}
-    (f : (𝒜'.deformationPairFunctor I hJB K).obj y ⟶ (𝒜.deformationPairFunctor I hJB K).obj y)
-    (g : (𝒜.deformationPairFunctor I hJB K).obj y ⟶ Q) (p : 𝒜'.deformationSpace I hJB) :
+    {I I' J J' B : Finset A} {hJB : J ⊆ B} {hJ'B : J' ⊆ B} {K K' : Set X}
+    {y : SingleObj ((α : B) → Γ α)} {Q : TopPair.{u}}
+    (f : (𝒜'.deformationPairFunctor I' hJ'B K').obj y ⟶ (𝒜.deformationPairFunctor I hJB K).obj y)
+    (g : (𝒜.deformationPairFunctor I hJB K).obj y ⟶ Q) (p : 𝒜'.deformationSpace I' hJ'B) :
     TopPair.Hom.fst (f ≫ g) p =
       TopPair.Hom.fst g (TopPair.Hom.fst f p : 𝒜.deformationSpace I hJB) :=
   rfl
@@ -183,7 +185,7 @@ variable (𝒜) in
 @[simp]
 theorem refl_deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
     (refl 𝒜).deformationPairHom I hJB K = 𝟙 _ := by
-  refine NatTrans.ext (funext fun y ↦ deformationPairFunctor_obj_hom_ext I hJB K y fun p ↦ ?_)
+  ext y p
   simp [-TopPair.Hom.fst_id, deformationPairFunctor_obj_id_fst_apply]
 
 /-- The map of deformation pairs of a composite of shrinkings is the composite of their maps. -/
@@ -194,7 +196,7 @@ theorem trans_deformationPairHom {T'' : Finset A → Type u} [∀ I, Topological
     {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
     (S'.trans S).deformationPairHom I hJB K =
       S'.deformationPairHom I hJB K ≫ S.deformationPairHom I hJB K := by
-  refine NatTrans.ext (funext fun y ↦ deformationPairFunctor_obj_hom_ext I hJB K y fun p ↦ ?_)
+  ext y p
   simp [-TopPair.Hom.fst_comp, deformationPairFunctor_obj_comp_fst_apply]
 
 /-- **The map of deformation pairs commutes with the restrictions** of the deformation pairs along
