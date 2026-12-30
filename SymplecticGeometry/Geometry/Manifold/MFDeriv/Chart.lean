@@ -103,8 +103,8 @@ and `TangentBundle.mem_chart_source_iff`.
   same finite-dimensional space, a map whose reading in the charts at `x` and at its image has a
   derivative of nonzero determinant has injective differential at `x`.
 * `SymplecticGeometry.exists_linearEquiv_mfderiv_chart_apply_and_isTopCompl`: a subspace `U` of
-  the tangent space at `z`, read in a chart `e` of the maximal `C¹` atlas of a manifold modelled
-  on a finite-dimensional real space: its image `V` under the differential of `e`, the linear
+  the tangent space at `z`, read in a chart `e` of the maximal `C¹` atlas, when the model space
+  `E` is real and finite-dimensional: its image `V` under the differential of `e`, the linear
   equivalence `D : U ≃ V` that this differential gives, and a topological complement `H` of `V`.
   `D` is Mathlib's `Submodule.equivMapOfInjective`, and `H` comes from
   `Submodule.ClosedComplemented.of_finiteDimensional`.
