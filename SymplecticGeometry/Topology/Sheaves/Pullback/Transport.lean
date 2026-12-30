@@ -156,6 +156,37 @@ theorem pullback_map_sheafCompose_map_app_comp_sheafComposeIhomTensorIso_hom_app
   rw [← cancel_epi ((pullbackSheafComposeIso G f).inv.app _), Iso.inv_hom_id_app_assoc,
     pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app]
 
+/-- The pullback by `f` of the uncurrying `Hom(L₂, Hom(L₁, F)) ≅ Hom(L₁ ⊗ L₂, F)`, the inverse of
+`CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, is the twist by `L₂` moved past `f^*`, then
+`Hom(L₂, -)` of the twist by `L₁` moved past `f^*`, then the uncurrying at `f^* F`, then the twist
+by `L₁ ⊗ L₂` moved back past `f^*`. -/
+@[reassoc]
+theorem pullback_map_sheafComposeIhomTensorIso_inv_app
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L₁)]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L₁)]
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L₂)]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L₂)]
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom (L₁ ⊗ L₂))]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom (L₁ ⊗ L₂))] (F : Y.Sheaf A) :
+    (pullback A f).map ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).inv.app F) =
+      (pullbackSheafComposeIso (ihom L₂) f).hom.app ((sheafCompose _ (ihom L₁)).obj F) ≫
+        (sheafCompose _ (ihom L₂)).map ((pullbackSheafComposeIso (ihom L₁) f).hom.app F) ≫
+        (CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).inv.app ((pullback A f).obj F) ≫
+        (pullbackSheafComposeIso (ihom (L₁ ⊗ L₂)) f).inv.app F := by
+  have h := pullback_map_sheafCompose_map_app_comp_sheafComposeIhomTensorIso_hom_app f L₁ L₂
+    (𝟙 _) F
+  simp only [sheafCompose_id, NatTrans.id_app, CategoryTheory.Functor.map_id,
+    Category.id_comp] at h
+  rw [← cancel_epi ((pullback A f).map
+    ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app F)), ← Functor.map_comp,
+    Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]
+  erw [h]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+  rw [← Functor.map_comp_assoc, Iso.inv_hom_id_app]
+  -- The identity left sits at an object written through a composite functor.
+  dsimp only [Functor.comp_obj]
+  simp [-pullbackSheafComposeIso_hom]
+
 end IhomTensor
 
 section Transport

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Footprint
+import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
 /-!
 # The footprint compatibility of the restricted orientation data, moved to `σ`
@@ -44,6 +45,18 @@ and rewrites it with
   homeomorphism is faithful, and the two lemmas compose the pushed-forward sides with the same
   isomorphism, so the restricted equation is equivalent to an equation on `Y_J^t ↓∩ C_IJ` in
   which the restricted orientation data no longer appear.
+
+On the left side of that equation, `o.normalIso J t` follows the uncurrying of the twists by
+`k ⊗ o_s` and `L = k ⊗ (o_t ⊗ o_s^∨)` and the precomposition with the inverse of
+`restrictLineBaseChangeIso`, inside the twist by `Λ = k ⊗ o(E_(J∖I))`:
+
+* `normalIso_footprintMap_restrictLine`: the field `o.normalIso_footprintMap h t`, with the twist
+  by `k ⊗ o_t` replaced by the twists by `L` and `k ⊗ o_s` through those two steps. The swap of
+  `Λ` past `k ⊗ o_t` becomes the swap past `L` followed by the swap past `k ⊗ o_s`
+  (`Sheaf.map_sheafComposeIhomTensorIso_hom_app_comp_sheafComposeIhomCompIhomIso`), and the moves
+  of the twists past the pullbacks along the inclusion and the footprint map of
+  `Y_J^t ↓∩ C_IJ` go through the uncurrying
+  (`TopCat.Sheaf.pullback_map_sheafComposeIhomTensorIso_inv_app`).
 
 ## References
 
@@ -522,6 +535,164 @@ theorem restrictNormalIso_footprintMap_iff :
   rw [← (Iso.eq_inv_comp _).1 hL, ← (Iso.eq_inv_comp _).1 hR]
   -- `exact`, as the two copies of that move write its source sheaf differently
   exact ((Functor.map_injective _).eq_iff.symm.trans (cancel_mono _).symm).trans (cancel_epi _).symm
+
+omit [Finite S] in
+/-- **The footprint compatibility of `o` at `t`, through the restricted line.** For `I ⊆ J` and
+`t ≤ s`, write `C = Y_J^t ↓∩ C_IJ`, `ι : C → Y_J^t` and `ψ : C → Y_I^t` for its inclusion and its
+footprint map, `L_s = k ⊗ o_s`, `L = k ⊗ (o_t ⊗ o_s^∨)`, `Λ = k ⊗ o(E_(J∖I))` and, for `K = I, J`,
+`N_K : Hom(L, Hom(L_s, j_t^* o_(X_K^reg))) ⟶ o_(Y_K^t)` for the uncurrying
+`Sheaf.sheafComposeIhomTensorIso L_s L`, the precomposition with the inverse of
+`o.restrictLineBaseChangeIso s t : L_s ⊗ L ≅ k ⊗ o_t` and `o.normalIso K t`. Then the twist by
+`Λ` of `ι^* N_J`, followed by `σ.regStratumSliceNormalOrientationIso k h t`, is the composite of
+
+* the twists by `L` and, inside it, by `L_s` moved past `ι^*`;
+* the swap of `Λ` past `L`, and then, inside the twist by `L`, past `L_s`;
+* inside the twists by `L` and `L_s`, the slice comparison `𝒜.regLocusSliceNormalOrientationIso
+  k h` restricted to `C`, with the identifications of iterated pullbacks, as in
+  `normalIso_footprintMap`;
+* the twists by `L_s` and by `L` moved back past `ψ^*`, and `ψ^* N_I`.
+
+This is `o.normalIso_footprintMap h t`, in which the twist by `k ⊗ o_t` is replaced by the twists
+by `L` and `L_s` along the currying and `restrictLineBaseChangeIso`. -/
+theorem normalIso_footprintMap_restrictLine :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := 𝒜.regLocusChartedSpace I
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).map
+          ((Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+              (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
+            (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
+            (o.normalIso J t).hom)) ≫
+      (σ.regStratumSliceNormalOrientationIso k h t).hom =
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
+            (ofHom (ContinuousMap.subtypeVal
+              (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.app _ ≫
+          (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
+            ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+              (ofHom (ContinuousMap.subtypeVal
+                (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.app _)) ≫
+      (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
+        (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
+        ((Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.line s)) (ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
+          (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
+            ((sheafCompose _ (ihom (ModuleCat.of k
+                (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+                (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
+                  ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+                    (f := ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic J t)).restrictPreimage
+                      (𝒜.regLocusSlice h)))
+                    (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
+                    (by rfl)).app _).inv) ≫
+              (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+                  (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+                  (ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic J t)).restrictPreimage
+                    (𝒜.regLocusSlice h)))).inv.app _ ≫
+              (Sheaf.pullback (ModuleCat.{u} k) (ofHom
+                  ((ContinuousMap.subtypeVal (σ.regStratumIic J t)).restrictPreimage
+                    (𝒜.regLocusSlice h)))).map
+                (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
+              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+                  (f := ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic J t)).restrictPreimage
+                    (𝒜.regLocusSlice h)))
+                  (g := ofHom (𝒜.regLocusSliceFootprint h)) rfl).app _).hom ≫
+              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+                  (f := ofHom (𝒜.regLocusSliceInterFootprint h
+                      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
+                  (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
+                  (by
+                    ext x
+                    exact congrArg Subtype.val
+                      (𝒜.coe_regLocusSliceInterFootprint_apply h
+                        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x))).app _).inv) ≫
+          (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+            (ofHom (𝒜.regLocusSliceInterFootprint h
+              (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).inv.app _) ≫
+      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
+        (ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).inv.app _ ≫
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).map
+        ((Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+            (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
+          (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
+          (o.normalIso I t).hom) := by
+  let := 𝒜.regLocusChartedSpace J
+  let := 𝒜.regLocusChartedSpace I
+  -- The swap of `Λ` past the uncurrying, as `Λ` swapped past `L` and then, inside, past `L_s`.
+  have hsw (F : Sheaf (ModuleCat.{u} k) (of (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))) :
+      (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+          ((Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+            (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app F) ≫
+        (Sheaf.sheafComposeIhomCompIhomIso
+          (ModuleCat.of k (k ⊗[ℤ] o.line s) ⊗ ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
+          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app F =
+      (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
+          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app
+          _ ≫
+        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
+          ((Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app
+            F) ≫
+        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ := by
+    rw [← cancel_epi ((sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).hom.app F)),
+      ← Functor.map_comp_assoc, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id,
+      Category.id_comp,
+      Sheaf.map_sheafComposeIhomTensorIso_hom_app_comp_sheafComposeIhomCompIhomIso_assoc,
+      Iso.hom_inv_id_app, Category.comp_id]
+  -- The swap of `Λ` past `k ⊗ o_t`, moved along the precomposition with `β⁻¹`.
+  have hp :=
+    Sheaf.sheafCompose_map_sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app
+    (o.restrictLineBaseChangeIso s t).inv
+    (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
+    ((Sheaf.pullback (ModuleCat.{u} k)
+      (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).obj
+      ((Sheaf.pullback (ModuleCat.{u} k)
+        (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t)))).obj
+        (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))))
+  have hE := o.normalIso_footprintMap h t
+  simp only [Functor.map_comp (sheafCompose _ (ihom (ModuleCat.of k
+    (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))), Category.assoc] at hE
+  -- `ι^*` and `ψ^*` of the uncurrying and of `pre β⁻¹`, with the twists moved past them
+  simp only [Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k) _)]
+  rw [TopCat.Sheaf.pullback_map_sheafComposeIhomTensorIso_inv_app,
+    TopCat.Sheaf.pullback_map_sheafComposeIhomTensorIso_inv_app]
+  simp only [Category.assoc]
+  rw [TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app_assoc]
+  -- the field at `t`, and the moves of the twists past `ψ^*` that cancel
+  simp only [Functor.map_comp (sheafCompose _ (ihom (ModuleCat.of k
+    (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))), Category.assoc]
+  rw [hE, TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullback_map_sheafCompose_map_app_assoc]
+  simp only [Iso.inv_hom_id_app_assoc]
+  dsimp only [Functor.comp_obj]
+  -- The swap in the field lives on the slice written as the preimage
+  -- `⇑(ContinuousMap.subtypeVal _) ⁻¹' C_IJ`, `hp` on the same space written as `Y_J^t ↓∩ C_IJ`,
+  -- so `rw` does not match them.
+  erw [reassoc_of% hp]
+  rw [reassoc_of% hsw]
+  conv_rhs => rw [← Functor.map_comp_assoc
+    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))))]
+  simp only [Category.assoc, Iso.inv_hom_id_app]
+  -- The identity left sits at an object written through a composite functor.
+  dsimp only [Functor.comp_obj]
+  simp only [Category.comp_id, Category.assoc,
+    Functor.map_comp (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))))]
+  -- the slice comparison moved past the uncurrying and `pre β⁻¹`
+  rw [Sheaf.sheafComposeIhomTensorIso_inv_naturality_assoc,
+    NatTrans.naturality_assoc (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv))]
+  -- The two sides differ only in how the slice `Y_J^t ↓∩ C_IJ` is written.
+  rfl
 
 end Orientation
 
