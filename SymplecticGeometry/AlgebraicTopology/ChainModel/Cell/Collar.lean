@@ -107,6 +107,8 @@ uses it to extend triangulations from the boundary of a cell over the cell. Here
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.isClosed_boundary`: the boundary of a cell is closed.
+* `SymplecticGeometry.PLCell.compactSpace_boundary`: the boundary of a cell is a compact space.
 * `SymplecticGeometry.PLCell.Iso.image_boundary`: an isomorphism of cells maps the boundary onto
   the boundary.
 * `SymplecticGeometry.PLCell.Iso.boundaryPLHomeomorph_id`,
@@ -181,6 +183,15 @@ def boundary : Set X :=
 /-- The boundary of a cell is the union of its closed strata below the greatest one. -/
 theorem boundary_def : X.boundary = X.stratum ⁻¹' Iio ⊤ :=
   (rfl)
+
+/-- The boundary of a cell is closed, as the union of finitely many closed strata. -/
+theorem isClosed_boundary : IsClosed X.boundary := by
+  rw [boundary_def]
+  exact X.isStratification.isClosed_preimage_Iio ⊤
+
+/-- The boundary of a cell is compact, as a closed subset of a compact space. -/
+instance compactSpace_boundary : CompactSpace X.boundary :=
+  isCompact_iff_compactSpace.mp X.isClosed_boundary.isCompact
 
 /-- The boundary of a cell is the union of its closed strata over the lower set of the strata
 below the greatest one. -/

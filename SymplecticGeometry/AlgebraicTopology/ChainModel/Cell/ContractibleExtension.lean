@@ -15,10 +15,9 @@ import SymplecticGeometry.Topology.Homotopy.Extension.Nullhomotopic
 /-!
 # Extending maps into a contractible space over a collared cell
 
-The boundary `∂X` of a cell `X` is closed, so compact
-(`SymplecticGeometry.PLCell.isClosed_boundary`). A collar `c` of `∂X`
-(`SymplecticGeometry.PLCell.BoundaryCollar`) is a topological collar on `∂X × [0, 1)`, so `∂X`
-has the homotopy extension property in `X`
+The boundary `∂X` of a cell `X` is closed (`SymplecticGeometry.PLCell.isClosed_boundary`). A
+collar `c` of `∂X` (`SymplecticGeometry.PLCell.BoundaryCollar`) is a topological collar on
+`∂X × [0, 1)`, so `∂X` has the homotopy extension property in `X`
 (`SymplecticGeometry.PLCell.BoundaryCollar.hasHomotopyExtensionProperty_boundary`, by
 `TauCeti.IsCollar.hasHomotopyExtensionProperty_range`). Hence every continuous map from `∂X` to a
 contractible space `F` extends over `X`
@@ -35,8 +34,6 @@ setting `g (x, a) = a • h x` extends `f` equivariantly over `X × S¹`
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.isClosed_boundary`: the boundary of a cell is closed, and it is a
-  compact space.
 * `SymplecticGeometry.PLCell.BoundaryCollar.hasHomotopyExtensionProperty_boundary`: the boundary
   of a cell with a collar has the homotopy extension property.
 * `SymplecticGeometry.PLCell.BoundaryCollar.exists_extension_of_contractibleSpace`,
@@ -66,15 +63,6 @@ namespace PLCell
 universe u
 
 variable (X : PLCell.{u})
-
-/-- The boundary of a cell is closed, as the union of finitely many closed strata. -/
-theorem isClosed_boundary : IsClosed X.boundary := by
-  rw [boundary_def]
-  exact X.isStratification.isClosed_preimage_Iio ⊤
-
-/-- The boundary of a cell is compact, as a closed subset of a compact space. -/
-instance compactSpace_boundary : CompactSpace X.boundary :=
-  isCompact_iff_compactSpace.mp X.isClosed_boundary.isCompact
 
 namespace BoundaryCollar
 
