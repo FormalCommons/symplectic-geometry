@@ -77,8 +77,8 @@ transport along `f` followed by the transport along `g`, once the pushforward al
 identified with the iterated one by `TopCat.Sheaf.pushforwardCompIsoOfEq`
 (`orientationSheafPushforwardIsoOfHomeomorph_hom_trans`, from
 `orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp`). Along equal homeomorphisms, the
-transports differ on sections over `V` by the restriction between the two equal preimages of `V`
-(`orientationSheafPushforwardIsoOfHomeomorph_hom_app_congr`).
+transports differ on sections over `V` by the identification `TopCat.Sheaf.pushforwardEq` of the
+two pushforwards (`orientationSheafPushforwardIsoOfHomeomorph_hom_app_congr`).
 The identification
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` of the pullback along `φ⁻¹` with the pushforward
 along `φ`, followed by the transport, acts on the stalk at `y`, read through
@@ -609,15 +609,18 @@ theorem orientationSheafPushforwardIsoOfHomeomorph_hom_trans {P : Type w} [Topol
   rfl
 
 /-- For equal homeomorphisms `ψ = χ : M ≃ₜ N`, the transport along `ψ` over an open `V` of `N` is
-the restriction of sections of the orientation sheaf of `M` from `ψ⁻¹ V` to the equal open
-`χ⁻¹ V`, followed by the transport along `χ` over `V`. -/
+the identification `TopCat.Sheaf.pushforwardEq` of the pushforwards along `ψ` and `χ` over `V`,
+followed by the transport along `χ` over `V`. -/
 theorem orientationSheafPushforwardIsoOfHomeomorph_hom_app_congr {ψ χ : M ≃ₜ N} (h : ψ = χ)
     (V : Opens N) :
     (orientationSheafPushforwardIsoOfHomeomorph k I I' ψ).hom.hom.app (Opposite.op V) =
-      (orientationSheaf k M I).obj.map (eqToHom (by rw [h])) ≫
+      ((TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
+            (congrArg (fun φ : M ≃ₜ N ↦
+              (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom) h)).hom.app
+          (orientationSheaf k M I)).hom.app (Opposite.op V) ≫
         (orientationSheafPushforwardIsoOfHomeomorph k I I' χ).hom.hom.app (Opposite.op V) := by
   subst h
-  simp
+  simp [TopCat.Sheaf.pushforwardEq_hom_app]
 
 /-- For a homeomorphism `φ : M ≃ₜ N` and a point `x` of `M`, the stalk at `x` of the orientation
 sheaf of `M` is isomorphic to the stalk at `φ x` of the orientation sheaf of `N`: this is

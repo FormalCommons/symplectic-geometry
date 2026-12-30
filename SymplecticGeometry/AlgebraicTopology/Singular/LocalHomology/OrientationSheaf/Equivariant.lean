@@ -341,19 +341,9 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid
     rw [← Category.assoc, ← Iso.eq_comp_inv, ← Iso.eq_comp_inv] at c₂
     rw [← Iso.eq_comp_inv] at c₁
     have hφg : φ.trans (ρ g) = (σ g).trans φ := Homeomorph.ext fun x ↦ (hφ g x).symm
-    have hk : (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) (φ.trans (ρ g))).hom =
-        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) ((σ g).trans φ)).hom := by
-      rw [hφg]
     -- along the equal homeomorphisms `φ.trans (ρ g) = (σ g).trans φ`, the transports differ by
     -- the identification `TopCat.Sheaf.pushforwardEq` of the two pushforwards
-    have e₃ : (orientationSheafPushforwardIsoOfHomeomorph k I I' (φ.trans (ρ g))).hom.hom.app
-          (Opposite.op V) =
-        ((TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k) hk).hom.app
-              (orientationSheaf k M I)).hom.app (Opposite.op V) ≫
-          (orientationSheafPushforwardIsoOfHomeomorph k I I' ((σ g).trans φ)).hom.hom.app
-            (Opposite.op V) := by
-      clear e₁ c₁; revert hk; rw [hφg]; intro hk
-      simp [TopCat.Sheaf.pushforwardEq_hom_app]
+    have e₃ := orientationSheafPushforwardIsoOfHomeomorph_hom_app_congr k I I' hφg V
     -- `@`: given by name, the action `ρ` is not known when `hφ` is checked against the
     -- equation for `(TopCat.isoOfHomeo φ).hom`
     have e₄ := @EquivariantStructure.pushforward_iso_hom_app G _ (TopCat.of M) (TopCat.of N) σ ρ
@@ -392,12 +382,8 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid
     simp only [Functor.mapIso_hom, TopCat.Sheaf.forget, ObjectProperty.ι_map,
       TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom,
       TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom, eqToHom_map, eqToHom_trans_assoc]
-    -- `rfl`: both sides are now the same chain of `eqToHom`s and transports. They differ only in
-    -- the implicit objects of the composites, which on the right come from `e₄`
-    -- (`EquivariantStructure.pushforward_iso_hom_app`) and from
-    -- `orientationSheafEquivariantStructure_iso` and are spelled differently; these agree by
-    -- unfolding, though not reducibly
-    rfl
+    simp only [Functor.comp_obj, TopCat.Sheaf.pushforward_obj_val,
+      TopCat.Presheaf.pushforward_obj_obj, eqToHom_naturality_assoc, eqToHom_refl, Category.id_comp]
 
 /-! ### Local homeomorphisms between spaces charted on `HalfSpaceOrSelf` of equal dimensions
 
