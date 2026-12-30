@@ -12,8 +12,8 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 
 For a stable map `x` and a finite set `A` of thickening data whose divisors `x` meets
 transversally, `SymplecticGeometry.StableMap.ThickenedMap.ofStableMap` (in
-`StableMap/Thickening.lean`) is the `A`-thickened map with the parameter, the curve and the map
-of `x`, the vector `0` at each datum, and given markings, points of the bases of the charts and
+`StableMap/Thickening/Basic.lean`) is the `A`-thickened map with the parameter, the curve and the
+map of `x`, the vector `0` at each datum, and given markings, points of the bases of the charts and
 isomorphisms to their fibres. For `A = {α}`, this is the thickened map that Pardon builds from a
 stable map and a datum to show that the footprints of the thickened spaces cover the moduli space
 ([Pardon2016], Lemma 9.2.9).
@@ -28,15 +28,15 @@ by the markings, points and isomorphisms of the other data of `A`
 (`extend_ofStableMap`); for the empty subset, `ofStableMap x A …` is the extension of
 `x.toThickenedMap` (`extend_toThickenedMap`). The two constructions stay separate:
 `toThickenedMap` and the finiteness of the automorphism groups need `ofStableMap` in
-`StableMap/Thickening.lean`, which `ThickenedMap.extend` builds on.
+`StableMap/Thickening/Basic.lean`, which `ThickenedMap.extend` builds on.
 
-Its vectors vanish, so its class lies in the zero set of every `A' ⊆ A`
-(`ofStableMap_mem_kuranishiZeroSet`), and the footprint map of `∅ ⊆ A` sends its class to the
-class of `x` in the moduli set, read through `SymplecticGeometry.StableMap.thickenedEmptyEquiv`
-(`thickenedEmptyEquiv_footprintMap_ofStableMap`).
+Its vectors vanish, so it vanishes off every set of data (`vanishesOff_ofStableMap`), its class
+lies in the zero set of every `A' ⊆ A` (`ofStableMap_mem_kuranishiZeroSet`), and the footprint
+map of `∅ ⊆ A` sends its class to the class of `x` in the moduli set, read through
+`SymplecticGeometry.StableMap.thickenedEmptyEquiv` (`thickenedEmptyEquiv_footprintMap_ofStableMap`).
 
 Its class in the thickened space uses the finiteness of its automorphism group,
-`ThickenedMap.finite_aut_ofStableMap` of `StableMap/Thickening.lean`.
+`ThickenedMap.finite_aut_ofStableMap` of `StableMap/Thickening/Basic.lean`.
 
 ## References
 
@@ -68,11 +68,16 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
   (b : ∀ α : A, α.val.chart.B)
   (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking)
 
+/-- **The thickened map of a stable map vanishes off every set of data** `A'`: all of its vectors
+are `0`, as for every thickened map with vector `0` (`vanishesOff_ofDelbarEqZero`). -/
+theorem vanishesOff_ofStableMap (A' : Finset (Datum I M g n)) :
+    VanishesOff A' (ofStableMap x A hT m' hm₁ hm₂ b φ) :=
+  vanishesOff_ofDelbarEqZero x.toSmoothNodalMap x.p _ A hT m' hm₁ hm₂ b φ A'
+
 /-- **The restriction of the thickened map of a stable map** `x` to a subset `A'` of `A` is the
 thickened map of `x` for `A'`, with the markings, points and isomorphisms of the data of `A'`. -/
 theorem restrict_ofStableMap {A' : Finset (Datum I M g n)} (h : A' ⊆ A) :
-    (ofStableMap x A hT m' hm₁ hm₂ b φ).restrict h
-        (vanishesOff_iff.mpr fun α _ ↦ by simp) =
+    (ofStableMap x A hT m' hm₁ hm₂ b φ).restrict h (vanishesOff_ofStableMap ..) =
       ofStableMap x A' (fun α ↦ hT ⟨α, h α.property⟩) (fun α ↦ m' ⟨α, h α.property⟩)
         (fun α ↦ hm₁ ⟨α, h α.property⟩) (fun α ↦ hm₂ ⟨α, h α.property⟩)
         (fun α ↦ b ⟨α, h α.property⟩) (fun α ↦ φ ⟨α, h α.property⟩) :=
@@ -122,14 +127,14 @@ thickened map of `x` for no data. -/
 @[simp]
 theorem restrict_empty_ofStableMap :
     (ofStableMap x A hT m' hm₁ hm₂ b φ).restrict (Finset.empty_subset _)
-        (vanishesOff_iff.mpr fun α _ ↦ by simp) = x.toThickenedMap := by
+        (vanishesOff_ofStableMap ..) = x.toThickenedMap := by
   rw [restrict_ofStableMap, ofStableMap_empty]
 
 /-- **The stable map of the thickened map of a stable map** is that stable map: the restriction of
 `ofStableMap x …` to the empty set of data, at which its vectors vanish, has the stable map `x`. -/
 theorem ofStableMap_toStableMap :
     ((ofStableMap x A hT m' hm₁ hm₂ b φ).restrict (Finset.empty_subset _)
-      (vanishesOff_iff.mpr fun α _ ↦ by simp)).toStableMap
+      (vanishesOff_ofStableMap ..)).toStableMap
         (finite_aut_restrict _ _ (finite_aut_ofStableMap x A hT m' hm₁ hm₂ b φ)) = x := by
   simp only [restrict_empty_ofStableMap, toThickenedMap_toStableMap]
 
@@ -139,7 +144,7 @@ theorem ofStableMap_mem_kuranishiZeroSet (A' : Finset (Datum I M g n)) :
     ObjectProperty.IsoClasses.mk (ofStableMap x A hT m' hm₁ hm₂ b φ)
         (finite_aut_ofStableMap x A hT m' hm₁ hm₂ b φ) ∈
       kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A' A :=
-  mk_mem_kuranishiZeroSet_iff.mpr (vanishesOff_iff.mpr fun α _ ↦ by simp)
+  mk_mem_kuranishiZeroSet_iff.mpr (vanishesOff_ofStableMap ..)
 
 /-- **The footprint of the thickened map of a stable map** `x` is the class of `x`: the footprint
 map of `∅ ⊆ A` sends the class of `ofStableMap x …` to the point of the thickened space of no

@@ -127,9 +127,7 @@ theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
   -- the manifold boundary of `X_I^reg` is an open invariant subset of `∂X_I`
   exact (localHomologyMap_eq_zsmul_id_iff_of_isOpenEmbedding (ModuleCat.of k k)
     (𝒜.isOpenEmbedding_regLocusBoundaryInclusion I) y
-    (fun z ↦ by
-      simp only [e, ImplicitAtlas.Core.regLocusAct_def]
-      exact (𝒜.regLocusBoundaryInclusion_act I g z).symm) _
+    (fun z ↦ (𝒜.regLocusBoundaryInclusion_act I g z).symm) _
     (Homeomorph.preimage_singleton_subset_of_apply_eq hFy) n u).1
     (hk' _ hjy _)
 
