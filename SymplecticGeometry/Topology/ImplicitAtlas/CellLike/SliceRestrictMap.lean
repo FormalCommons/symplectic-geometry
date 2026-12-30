@@ -176,6 +176,10 @@ local macro:max "𝔇'" : term =>
   `(($(Lean.mkIdent `σ)).regStratumIio $(Lean.mkIdent `J) $(Lean.mkIdent `t) ↓∩
     ($(Lean.mkIdent `𝒜)).regLocusSlice $(Lean.mkIdent `h))
 
+/-- Proves `finrank ℝ ℝ^m = finrank ℝ ℝ^n` for two of the dimensions above, using `hdim`. -/
+local macro "finrank_tac" : tactic =>
+  `(tactic| (simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega))
+
 open IsManifoldBoundaryPair IsNormalCoordinate in
 /-- **The slice comparisons of the closed strata commute with the restriction maps.** For
 `I ⊆ J` and `s < t` with `dim t = dim s + 1`, write `D = C_IJ ∩ Y_J^s`, `D' = C_IJ ∩ ∂Y_J^t`,
@@ -201,8 +205,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
         ((𝔓 (ofHom (ContinuousMap.subtypeVal 𝔇))).map
           ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheafRestrictMap k (𝓗 (𝔡' t J))
             (regStratumIic_subset_regStratumIio hst)
-            (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-            (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega))) ≫
+            (isOpen_regStratumIic_diff_regStratumIio hst hdim) (by finrank_tac))) ≫
       (σ.regStratumSliceNormalOrientationIso k h s).hom =
     (sheafCompose _ (𝕆 I J)).map
         ((𝔓 (ofHom (ContinuousMap.subtypeVal 𝔇))).map ((𝔓
@@ -237,8 +240,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
             (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def
               k)) ≫ (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheafRestrictMap k
             (𝓗 (𝔡' t I)) (regStratumIic_subset_regStratumIio hst)
-            (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-            (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)) := by
+            (isOpen_regStratumIic_diff_regStratumIio hst hdim) (by finrank_tac)) := by
   -- each move of the twist past an inverse image needs this instance on another space; stated once
   -- for all spaces, it is not searched for again (it is a `Prop`, so the terms do not change)
   have : ∀ (Z : TopCat.{u}) (z : Z), Limits.PreservesColimitsOfShape (TopologicalSpace.OpenNhds z)ᵒᵖ
@@ -295,8 +297,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
       k (𝓗 (𝔡' t I))
       (σ.isManifoldBoundaryPair_regStratumIic I s) (regStratumIic_subset_regStratumIio hst)
-      (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-      (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega))
+      (isOpen_regStratumIic_diff_regStratumIio hst hdim) (by finrank_tac))
   simp only [Functor.map_comp, Category.assoc] at hres
   rw [reassoc_of% hres]
   -- on the left, read the slice comparison of `D` on `D°` through the interior `Y_J^s°` of `Y_J^s`
@@ -368,11 +369,11 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   let : ChartedSpace (𝔼 (𝔡' t J))
       ((𝓗 (𝔡 s J)).interior (σ.regStratumIic J s)) :=
     (σ.isManifoldBoundaryPair_regStratumIic J s).interiorChartedSpace
-      (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
+      (by finrank_tac)
   let : ChartedSpace (𝔼 (𝔡' t I))
       ((𝓗 (𝔡 s I)).interior 𝔇) :=
     ChartedSpace.ofFinrankEq (𝕜 := ℝ) _
-      (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega :
+      (by finrank_tac :
       Module.finrank ℝ (𝔼 (𝔡 s I)) =
         Module.finrank ℝ (𝔼 (𝔡' t I)))
   have hf' : IsLocalHomeomorph
@@ -410,8 +411,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   -- `D` and of `D'` in `Y_J^s°` agree by unfolding, and so do the normal coordinates
   have hslice :=
     hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq k hν'
-      (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
-      (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
+      (by finrank_tac)
+      (by finrank_tac)
       (Homeomorph.refl _) φC (fun _ ↦ rfl) (ContinuousLinearEquiv.refl ℝ _) rfl
   -- on the left, split `φJ^*` as `φ'^* φC^*`, `φC` the identity of the preimage of `D'` in `Y°`,
   -- and rewrite `φC^*` of the slice isomorphism of `Y°` by `hslice`
@@ -444,7 +445,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       𝓔 (𝔡 s I)
       (𝓗 (𝔡' t I))
       (𝓗 (𝔡 s I))
-      (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
+      (by finrank_tac)
       (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)
       φC φJ φ' hφJ hφ' (by ext; rfl)
   rw [hcmp]
@@ -483,10 +484,9 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   let : ChartedSpace (𝔼 (𝔡' t I))
       ((𝓗 (𝔡 s I)).interior (σ.regStratumIic I s)) :=
     (σ.isManifoldBoundaryPair_regStratumIic I s).interiorChartedSpace
-      (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
+      (by finrank_tac)
   rw [pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq k
-    𝓔 (𝔡' t I) 𝓔 (𝔡 s I) 𝓔 (𝔡' t I) 𝓔 (𝔡 s I)
-    (by simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
+    𝓔 (𝔡' t I) 𝓔 (𝔡 s I) 𝓔 (𝔡' t I) 𝓔 (𝔡 s I) (by finrank_tac)
     (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)
     (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)]
   -- on the right, the identifications of iterated pullbacks between the comparison along `ψ'` and
