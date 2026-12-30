@@ -108,13 +108,15 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
         t).boundaryPreimageHomeomorph
           (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
           (𝒜.regLocusSlice h)).toContinuousMap)).map
-        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.inclusion
-            (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
+        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (X := ↥(σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h))
+            ((ContinuousMap.inclusion
+              (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
               (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).map
             (σ.regStratumSliceNormalOrientationIso k h t).hom ≫
           (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
-              (f := ofHom ((ContinuousMap.inclusion
-                (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
+              (f := ofHom (X := ↥(σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h))
+                ((ContinuousMap.inclusion
+                  (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
                   (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
               (g := ofHom (𝒜.regLocusSliceInterFootprint h
                 (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
@@ -127,8 +129,7 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
                 apply Subtype.ext
                 simp only [hom_comp, hom_ofHom, ContinuousMap.comp_apply,
                   coe_regLocusSliceInterFootprint_apply, ContinuousMap.coe_inclusion]
-                exact (congrArg (𝒜.regLocusSliceFootprint h) (Subtype.ext rfl)).trans
-                  (𝒜.coe_regLocusSliceInterFootprint_apply h _ x).symm)).hom.app
+                exact congrArg (𝒜.regLocusSliceFootprint h) (Subtype.ext rfl))).hom.app
             ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k) ≫
           (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
               (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)))).map
@@ -160,8 +161,9 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
         (f := ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
           (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
           (𝒜.regLocusSlice h)).toContinuousMap)
-        (g := ofHom ((ContinuousMap.inclusion
-          (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
+        (g := ofHom (X := ↥(σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h))
+          ((ContinuousMap.inclusion
+            (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
             (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
         (f' := ofHom (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
           hf).boundarySliceHomeomorph.toContinuousMap)
@@ -200,6 +202,17 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
           (orientationSheafBoundaryIso k (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) hf
             (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)).hom) ≫
       (σ.regStratumBoundarySliceOrientationSheafIso k h t hf).hom := by
+  let := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+  let := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+  let := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
+  let := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+  let := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+    hf).boundary.chartedSpace
+  have hB := IsManifoldBoundaryPair.pullback_map_orientationSheafBoundaryIso_hom_comp k
+    (σ.isManifoldBoundaryPair_regStratumIic I t) hf
+  simp only [Functor.map_comp, Category.assoc] at hB
+  rw [Functor.map_comp, Functor.map_comp]
+  trace_state
   sorry
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
