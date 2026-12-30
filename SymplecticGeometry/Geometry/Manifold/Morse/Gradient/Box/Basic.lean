@@ -95,6 +95,8 @@ The construction has two steps.
   `range P × ker P` is the same point of `M` (`NegGradientBoxChart.read_eq_symm_add`).
 * `SymplecticGeometry.NegGradientBoxChart.addLEquiv_symm_apply`: the inverse of
   `B.addLEquiv` sends `v` to `P v` and `v - P v`, read in the stable and unstable subspaces.
+* `SymplecticGeometry.NegGradientBoxChart.quotientRangeEquivUnstable`: the quotient
+  `E ⧸ range P` identified with `B.unstable` by the unstable component of `B.addLEquiv.symm`.
 * `SymplecticGeometry.NegGradientBoxChart.rangeProdKerEquiv`: the model space `E` split as
   `range P × ker P`, a continuous linear equivalence built from
   `Submodule.prodEquivOfIsTopCompl`; its inverse sends the sum `B.addL x` to the images of `x.1`
@@ -911,6 +913,36 @@ theorem coe_addLEquiv_symm_apply_snd (v : E) :
     ((B.addLEquiv.symm v).2 : TangentSpace 𝓘(ℝ, E) c) =
       (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v - B.P v) := by
   simp [addLEquiv_symm_apply]
+
+/-- **The quotient by the stable factor of a box chart is its unstable factor.** The linear
+equivalence from `E ⧸ range B.P` onto the unstable subspace `B.unstable` that sends the class of
+`v` to the unstable component of `B.addLEquiv.symm v`, the reading of `v - B.P v`
+(`NegGradientBoxChart.quotientRangeEquivUnstable_mk`). -/
+noncomputable def quotientRangeEquivUnstable :
+    (E ⧸ LinearMap.range (B.P : E →ₗ[ℝ] E)) ≃ₗ[ℝ] B.unstable :=
+  (Submodule.quotientEquivOfIsCompl _ _
+    (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)).trans
+      B.unstableEquivKer.symm.toLinearEquiv
+
+theorem quotientRangeEquivUnstable_def :
+    B.quotientRangeEquivUnstable = (Submodule.quotientEquivOfIsCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)).trans
+        B.unstableEquivKer.symm.toLinearEquiv :=
+  (rfl)
+
+/-- `NegGradientBoxChart.quotientRangeEquivUnstable` sends the class of `v` to the unstable
+component of `B.addLEquiv.symm v`. -/
+@[simp]
+theorem quotientRangeEquivUnstable_mk (v : E) :
+    B.quotientRangeEquivUnstable (Submodule.Quotient.mk v) = (B.addLEquiv.symm v).2 := by
+  have hv : (Submodule.Quotient.mk v : E ⧸ LinearMap.range (B.P : E →ₗ[ℝ] E)) =
+      Submodule.Quotient.mk (v - B.P v) := by
+    rw [eq_comm, Submodule.Quotient.eq, sub_sub_cancel_left, neg_mem_iff]
+    exact LinearMap.mem_range_self _ v
+  rw [quotientRangeEquivUnstable_def, LinearEquiv.trans_apply, hv, addLEquiv_symm_apply]
+  exact congrArg B.unstableEquivKer.symm
+    (Submodule.quotientEquivOfIsCompl_apply_mk_right _
+      ⟨v - B.P v, ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker B.isIdempotentElem_P v⟩)
 
 /-- The model space `E` of a box chart, split as the product of the range and the kernel of the
 projection `P`: the continuous linear equivalence that sends `(x, y)` to `x + y`, whose inverse

@@ -32,9 +32,10 @@ Under the same hypotheses, following the parent map from a vertex, as the iterat
 `fun o ↦ o.bind parent` on `some v`, reaches `none` within `Nat.card V` steps: this is Tau Ceti's
 `TauCeti.IsArborescence.iterate_card_sub_one` for the arborescence on `Option V`.
 
-The file also compares numbers of children, `Nat.card {b // parent b = some j}`, in two cases:
-along one injective map that sends the children of `i` to those of `i'`, and along a map given by
-cases on a predicate, made of two injective maps with disjoint ranges.
+The file also compares numbers of children, `Nat.card {b // parent b = some j}`, along one
+injective map that sends the children of `i` to those of `i'`. A map given by cases on a
+predicate, made of two injective maps with disjoint ranges, is again injective (Mathlib's
+`Function.Injective.dite`), so the comparison along such a map is a case of the first one.
 
 Two children of one vertex are never both ancestors of a third vertex: of two ancestors of a
 vertex one is an ancestor of the other, and a child that is an ancestor of its sibling would be
@@ -264,11 +265,9 @@ theorem natCard_parent_eq_some_le_of_injective_of_ne {V' : Type*} [Finite V']
     (hpg : ∀ b, parent b.val = some i → parent' (g b) = some i') :
     Nat.card {b // parent b = some i} ≤ Nat.card {x // parent' x = some i'} := by
   classical
-  refine Nat.card_le_card_of_injective
-    (fun b ↦ ⟨if h : p b.val then f ⟨b.val, h⟩ else g ⟨b.val, h⟩, ?_⟩) fun _ _ e ↦
-      Subtype.ext (hf.dite p hg (hfg _ _) (congrArg Subtype.val e))
+  refine natCard_parent_eq_some_le_of_injective (hf.dite p hg (hfg _ _)) fun b hb ↦ ?_
   split_ifs
-  exacts [hpf _ b.property, hpg _ b.property]
+  exacts [hpf _ hb, hpg _ hb]
 
 /-- **A vertex is not a descendant of its child.** If the relation "`i` is a child of `j`" given
 by `parent` is well founded and `b` is a child of `a`, then `b` is not an ancestor of `a`: that

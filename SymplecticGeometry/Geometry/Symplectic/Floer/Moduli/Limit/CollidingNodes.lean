@@ -46,6 +46,9 @@ rescaled differences needs.
 
 * `SymplecticGeometry.Floer.Trajectory.exists_strictMono_bubbleLevelTree_of_parent_eq_some`:
   children of one sphere component whose points on it tend to a point that does not bubble.
+* `SymplecticGeometry.Floer.Trajectory.exists_injective_tendsto_lift_of_parent_eq_none`: lifts to
+  `ℝ × ℝ` of the shifted attachment points of distinct roots on one cylinder, pairwise distinct and
+  convergent; this needs no second root.
 * `SymplecticGeometry.Floer.Trajectory.exists_strictMono_bubbleLevelTree_of_parent_eq_none`:
   roots attached to one cylinder whose shifted attachment points tend to a point that does not
   bubble.
@@ -124,6 +127,36 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_some
     · exact .inl ⟨q, rfl, hq, hZ⟩
     · exact .inr ⟨q, rfl, hq, hZ⟩
 
+omit [Finite s] [Nontrivial s] in
+/-- **Lifts of the shifted attachment points of distinct roots.** Let `v a k`, for `a` in a type
+`s`, be distinct components of `x k` without parent, all attached to the cylinder `j k`, at points
+whose coordinates `(s_{a,k}, t_{a,k})` satisfy `s_{a,k} - τ k → s₀` and `t_{a,k} → t₀`, and let
+`t₁ ∈ ℝ` be a lift of `t₀`. Then there are lifts `y a k ∈ ℝ × ℝ` of the shifted coordinates
+`(s_{a,k} - τ k, t_{a,k})` that are pairwise distinct for every `k` and tend to `(s₀, t₁)`. -/
+theorem exists_injective_tendsto_lift_of_parent_eq_none
+    (hv : ∀ k, Injective (v · k)) (hroot : ∀ a k, (x k).domain.parent (v a k) = none)
+    {j : ∀ k, Fin ((x k).domain.length + 1)} (hj : ∀ a k, (x k).domain.attachedIndex (v a k) = j k)
+    {τ : ℕ → ℝ} {s₀ : ℝ} {t₀ : AddCircle (1 : ℝ)}
+    (hs₀ : ∀ a, Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k)
+      atTop (𝓝 s₀))
+    (ht₀ : ∀ a, Tendsto (fun k ↦ (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2) atTop
+      (𝓝 t₀))
+    {t₁ : ℝ} (ht₁ : (t₁ : AddCircle (1 : ℝ)) = t₀) :
+    ∃ y : s → ℕ → ℝ × ℝ,
+      (∀ a k, (y a k).1 = (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k ∧
+        ((y a k).2 : AddCircle (1 : ℝ)) =
+          (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2) ∧
+      (∀ k, Injective (y · k)) ∧ ∀ a, Tendsto (y a) atTop (𝓝 (s₀, t₁)) := by
+  -- Lift the coordinates `t` to `ℝ` so that the lifts converge to `t₁`.
+  choose t' hcoe ht' using fun a ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht₁ ▸ ht₀ a)
+  set y : s → ℕ → ℝ × ℝ := fun a k ↦
+    ((cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k, t' a k) with hy
+  -- The points `y · k` are distinct, as distinct roots are attached at distinct points.
+  have hinj (k : ℕ) : Injective (y · k) :=
+    (x k).domain.injective_of_cylinderCoord_attachmentPoint_eq (hv k) (hroot · k) (hj · k)
+      (c := τ k) fun a ↦ Prod.ext (by simp [hy]) (hcoe a k).symm
+  exact ⟨y, fun a k ↦ ⟨rfl, hcoe a k⟩, hinj, fun a ↦ (hs₀ a).prodMk_nhds (ht' a)⟩
+
 /-- **Roots attached near one point that does not bubble, under constant levels.** Let `v a k`,
 for `a` in a finite type `s` with at least two elements, be distinct components of `x k` without
 parent, all attached to the cylinder `j k`, at points whose coordinates `(s_{a,k}, t_{a,k})`
@@ -162,18 +195,10 @@ theorem exists_strictMono_bubbleLevelTree_of_parent_eq_none
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (T : BubbleLevelTree (s₀, t₁)) (ι : s ↪ T.ι)
       (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ),
       T.IsRescalingTree y (s₀, t₁) φ ι c ε ∧ ∀ a, (L a).w₀ ∞ = w (s₀, t₁) := by
-  -- Lift the coordinates `t` to `ℝ` so that the lifts converge to `t₁`.
-  choose t' hcoe ht' using fun a ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht₁ ▸ ht₀ a)
-  set y : s → ℕ → ℝ × ℝ := fun a k ↦
-    ((cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k, t' a k) with hy
-  -- The points `y · k` are distinct, as distinct roots are attached at distinct points.
-  have hinj (k : ℕ) : Injective (y · k) :=
-    (x k).domain.injective_of_cylinderCoord_attachmentPoint_eq (hv k) (hroot · k) (hj · k)
-      (c := τ k) fun a ↦ Prod.ext (by simp [hy]) (hcoe a k).symm
-  obtain ⟨φ, hφ, T, ι, c, ε, hT⟩ :=
-    exists_strictMono_bubbleLevelTree_of_tendsto hinj
-      (fun a ↦ (hs₀ a).prodMk_nhds (ht' a)) (s₀, t₁)
-  exact ⟨y, fun a k ↦ ⟨rfl, hcoe a k⟩, φ, hφ, T, ι, c, ε, hT,
+  obtain ⟨y, hy, hinj, hlim⟩ :=
+    exists_injective_tendsto_lift_of_parent_eq_none hv hroot hj hs₀ ht₀ ht₁
+  obtain ⟨φ, hφ, T, ι, c, ε, hT⟩ := exists_strictMono_bubbleLevelTree_of_tendsto hinj hlim (s₀, t₁)
+  exact ⟨y, hy, φ, hφ, T, ι, c, ε, hT,
     fun a ↦ (L a).w₀_infty_eq_of_parent_eq_none (hL a) (hg a) (hroot a) (hj a) (hs₀ a) (ht₀ a) he
       he_inj hw ht₁ hZ⟩
 
