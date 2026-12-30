@@ -182,18 +182,12 @@ theorem IsLevelOrNeckPoint.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono �
     (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
     {y : κ → ℕ → ℝ × ℝ} {s : T.ι ⊕ T.ι} {w : ℕ → ℝ × ℝ} (h : T.IsLevelOrNeckPoint y s w) :
     (T.compStrictMono hχ hP).IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) s fun ν ↦ w (χ ν) := by
-  have hlc (c : (T.compStrictMono hχ hP).ι) (ν : ℕ) (z : ℝ × ℝ) :
-      (T.compStrictMono hχ hP).levelCoord c ν z = T.levelCoord c (χ ν) z :=
-    levelCoord_compStrictMono T hχ hP c ν z
   rcases s with c | n
-  · obtain ⟨l, rfl⟩ := isLevelOrNeckPoint_inl_iff.1 h
-    exact isLevelOrNeckPoint_inl_iff.2 ⟨l, funext fun ν ↦ (hlc c ν _).symm⟩
-  · rcases isLevelOrNeckPoint_inr_iff.1 h with rfl | ⟨l, rfl⟩
-    · exact isLevelOrNeckPoint_inr_iff.2 (.inl (T.compStrictMono_s' hχ hP n).symm)
-    · refine isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l, ?_⟩)
-      -- As in `IsLevelOrNeckPoint.of_compStrictMono`: the parents of `T` read along `χ` are
-      -- those of `T` by definition, which `simp` cannot rewrite.
-      simp only [hlc]; rfl
+  · obtain ⟨l, rfl⟩ := h
+    exact ⟨l, by simp⟩
+  · rcases h with rfl | ⟨l, rfl⟩
+    · exact .inl (T.compStrictMono_s' hχ hP n).symm
+    · exact .inr ⟨l, by simp⟩
 
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
 

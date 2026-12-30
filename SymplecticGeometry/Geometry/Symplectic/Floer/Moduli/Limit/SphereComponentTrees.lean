@@ -52,8 +52,9 @@ depends neither on the sequence nor on `θ` and `θ'`:
   constant spheres;
 * in both cases, lifts `y a` to the plane of the attachment points of the root components `a`
   at `z`, and an account of every level `X` of the `BubbleLevelTree 0`: it is the image of a
-  level of `T` with the same sphere (at a bubbling point only), or it carries the sphere `u d c`
-  of a level `c` of the tree `S d` of a root component at `z` or of a descendant `d` of one, or
+  level of `T` with the same sphere (at a bubbling point only), or it is the image, with the
+  sphere `u d c`, of a level `c` of the tree `S d` of a root component at `z` or of a
+  descendant `d` of one, under an embedding that keeps the spheres of `S d`, or
   it is a constant level of a tree of rescaled differences
   (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel`), read in the indexing of
   `x ∘ ψ`, whose points are readings of the `y a` at a level, or in a neck, of `T`
@@ -441,13 +442,14 @@ and `D a` for the sum, over `a` and its descendants `d`, of the total energies o
   `a` and its descendants `d` is constant (`of_notMem`).
 
 In both cases, the tree `R` comes with points `y a` of the plane, for `a ∈ A`, that tend to `z`
-and give the attachment point of `f ν a` in cylinder coordinates, shifted by `τ (ψ ν) j`; and
-every level `X` of `R` is
+and give the attachment point of `f ν a` in cylinder coordinates, shifted by `τ (ψ ν) j`; with
+sets `E a d` of levels of `S d` and embeddings `ιE a d : E a d ↪ R.ι` that keep the spheres
+`u d` for `d` an `a ∈ A` or a descendant of one; and every level `X` of `R` is
 
 * the image `ιT c` of a level `c` of `T`, under an embedding `ιT` that keeps the spheres
   (only if `z ∈ Z j`), or
-* a level whose sphere is `u d c`, for a level `c` of `S d`, with `d` an `a ∈ A` or a
-  descendant of one, or
+* the image `ιE a d c` of a level `c` of `S d`, with `d` an `a ∈ A` or a descendant of one,
+  or
 * a constant level of a tree of rescaled differences along `id`
   (`BubbleLevelTree.IsConstRescaledLevel`), whose points all come from one source: for
   `z ∈ Z j`, the readings of the `y a` at a level, or in a neck, of `T`
@@ -507,10 +509,13 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
           ((x (ψ ν)).domain.attachmentPoint (toLimits.f ν a)) =
             (τ (ψ ν) j + (y a ν).1, ((y a ν).2 : AddCircle (1 : ℝ)))) ∧
       ∃ ιT : T.ι ↪ R.ι, (∀ c, U (ιT c) = T.sphere c) ∧
+      ∃ (E : {a // toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
+          toLimits.t₀ a = z.2} → ∀ d, Set (toLimits.S d).ι) (ιE : ∀ a d, E a d ↪ R.ι),
+        (∀ a d, IsAncestor toLimits.p a.val d → ∀ c, U (ιE a d c) = toLimits.u d c) ∧
       ∀ X, (∃ c, ιT c = X) ∨
         (∃ (a : {a // toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
             toLimits.t₀ a = z.2}) (d : Fin toLimits.k), IsAncestor toLimits.p a.val d ∧
-          ∃ c, U X = toLimits.u d c) ∨
+          ∃ c, ιE a d c = X) ∨
         R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint y)
           fun s : Σ _ : {a // toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
               toLimits.t₀ a = z.2}, Σ d, Option (toLimits.S d).ι ↦
@@ -535,9 +540,12 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
         (∀ a, Tendsto (y a) atTop (𝓝 z) ∧ ∀ ν, OnePoint.cylinderCoord
           ((x (ψ ν)).domain.attachmentPoint (toLimits.f ν a)) =
             (τ (ψ ν) j + (y a ν).1, ((y a ν).2 : AddCircle (1 : ℝ)))) ∧
+      ∃ (E : {a // toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
+          toLimits.t₀ a = z.2} → ∀ d, Set (toLimits.S d).ι) (ιE : ∀ a d, E a d ↪ R.ι),
+        (∀ a d, IsAncestor toLimits.p a.val d → ∀ c, U (ιE a d c) = toLimits.u d c) ∧
       ∀ X, (∃ (a : {a // toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
             toLimits.t₀ a = z.2}) (d : Fin toLimits.k), IsAncestor toLimits.p a.val d ∧
-          ∃ c, U X = toLimits.u d c) ∨
+          ∃ c, ιE a d c = X) ∨
         R.IsConstRescaledLevel U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = y a)
           fun s : Σ _ : {a // toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
               toLimits.t₀ a = z.2}, Σ d, Option (toLimits.S d).ι ↦
@@ -689,6 +697,21 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
   have hχ₂ : StrictMono χ₂ := hφR.comp hχ₂'
   have hχχ₂ : Tendsto (fun ν ↦ χ (χ₂ ν)) atTop atTop := (hχ.comp hχ₂).tendsto_atTop
   have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hχ₂
+  -- The levels of the trees `S d` in a tree into which the merged trees `K a` of the root
+  -- components `a` with `P a` embed, by `ιS a`: the images by `ιS a ∘ ι a d` of the levels in
+  -- `E a d`, and none for the root components without `P a`.
+  have hιE {B : Type} {P : B → Prop} {K : {a // P a} → Type} {Rι : Type}
+      (E : {a // P a} → ∀ d, Set (S d).ι) (ι : ∀ a d, E a d ↪ K a) (ιS : ∀ a, K a ↪ Rι) :
+      ∃ (E' : B → ∀ d, Set (S d).ι) (ιE : ∀ a d, E' a d ↪ Rι),
+        (∀ a d (c : E' a d), ∃ (h : P a) (hc : c.val ∈ E ⟨a, h⟩ d),
+          ιE a d c = ιS ⟨a, h⟩ (ι ⟨a, h⟩ d ⟨c, hc⟩)) ∧
+        ∀ (a : {a // P a}) d (c : E a d), ∃ c' : E' a.val d, ιE a.val d c' = ιS a (ι a d c) :=
+    ⟨fun a d ↦ {c | ∃ h : P a, c ∈ E ⟨a, h⟩ d},
+      fun a d ↦ ⟨fun c ↦ ιS ⟨a, c.property.fst⟩ (ι ⟨a, c.property.fst⟩ d
+        ⟨c.val, c.property.snd⟩), fun c c' hcc ↦
+          Subtype.ext (Subtype.mk.inj ((ι _ d).injective ((ιS _).injective hcc)))⟩,
+      fun _ _ c ↦ ⟨c.property.fst, c.property.snd, rfl⟩,
+      fun a _ c ↦ ⟨⟨c.val, a.property, c.property⟩, rfl⟩⟩
   -- Everything is read along `χ₂`; the trees are pinned at `0`, which changes neither their
   -- levels nor their attachment.
   exact ⟨{
@@ -736,8 +759,9 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
     -- sources read along `χ₂` (`IsLevelOrNeckPoint.compStrictMono`,
     -- `IsMergedTreePoint.compStrictMono`).
     exists_of_mem := fun j z hz ↦ by
-      obtain ⟨R, U, hU, hUE, hUW, y, hy, ιT, hιT, _, _, _, _, ι, ιS, -, -, hι, hX⟩ :=
+      obtain ⟨R, U, hU, hUE, hUW, y, hy, ιT, hιT, _, _, _, E, ι, ιS, -, -, hι, hX⟩ :=
         (H j z).2.1 hz
+      obtain ⟨E', ιE, hιE₁, hιE₂⟩ := hιE E ι ιS
       refine ⟨(T j z hz).compStrictMono hχ₂ (hP z),
         ((T j z hz).isBubblingTree_compStrictMono_iff hχ₂ (hP z)).2 (hT j z hz), R.recenter 0, U,
         by simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere,
@@ -746,10 +770,14 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
           using (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
         by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using hUE,
         hUW, fun a ν ↦ y a (χ (χ₂ ν)), fun a ↦ ⟨(hy a).1.comp hχχ₂, fun ν ↦ (hy a).2 _⟩, ιT,
-        hιT, fun X ↦ ?_⟩
+        hιT, E', ιE, fun a d had c ↦ ?_, fun X ↦ ?_⟩
+      · obtain ⟨h, hc, hcE⟩ := hιE₁ a d c
+        rw [hcE]
+        exact hι ⟨a, h⟩ d had ⟨c, hc⟩
       rcases hX X with h | ⟨a, d, had, c, rfl⟩ | h
       · exact .inl h
-      · exact .inr (.inl ⟨a.val, d, had, _, hι a d had c⟩)
+      · obtain ⟨c', hc'⟩ := hιE₂ a d c
+        exact .inr (.inl ⟨a.val, d, had, c', hc'⟩)
       · refine .inr (.inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff 0).2
           ((h.comp_strictMono hχ₂').reindex (χ := χ₂) (φ := id)
             (Sum.map id fun s ↦ ⟨s.1.val, s.2⟩) fun s w hw ↦ ?_)))
@@ -757,13 +785,20 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
         · exact hw.compStrictMono hχ₂ (hP z)
         · exact hw.compStrictMono hχ₂
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp
-      (fun ⟨R, U, hU, hUE, hUW, y, hy, _, _, _, _, ι, ιS, _, _, hι, hX⟩ ↦ ⟨R.recenter 0, U,
+      (fun ⟨R, U, hU, hUE, hUW, y, hy, _, _, _, E, ι, ιS, _, _, hι, hX⟩ ↦
+        let ⟨E', ιE, hιE₁, hιE₂⟩ := hιE E ι ιS
+        ⟨R.recenter 0, U,
         (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
         by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using hUE, hUW,
-        fun a ν ↦ y a (χ (χ₂ ν)), fun a ↦ ⟨(hy a).1.comp hχχ₂, fun ν ↦ (hy a).2 _⟩,
+        fun a ν ↦ y a (χ (χ₂ ν)), fun a ↦ ⟨(hy a).1.comp hχχ₂, fun ν ↦ (hy a).2 _⟩, E', ιE,
+        fun a d had c ↦ by
+          obtain ⟨h, hc, hcE⟩ := hιE₁ a d c
+          rw [hcE]
+          exact hι ⟨a, h⟩ d had ⟨c, hc⟩,
         fun X ↦ by
           rcases hX X with ⟨a, d, had, c, rfl⟩ | h
-          · exact .inl ⟨a.val, d, had, _, hι a d had c⟩
+          · obtain ⟨c', hc'⟩ := hιE₂ a d c
+            exact .inl ⟨a.val, d, had, c', hc'⟩
           · refine .inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff 0).2
               ((h.comp_strictMono hχ₂').reindex (χ := χ₂) (φ := id)
                 (Sum.map id fun s ↦ ⟨s.1.val, s.2⟩) fun s w hw ↦ ?_))
