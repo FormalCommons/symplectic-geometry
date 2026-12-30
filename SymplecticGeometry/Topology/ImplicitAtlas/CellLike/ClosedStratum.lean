@@ -148,9 +148,8 @@ theorem isEmpty_regStratumIic_of_lt_of_eq_zero (I : Finset A) (hst : s < t)
     (hf : SymplecticGeometry.halfSpaceFunctionalOrZero
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat = 0) :
     IsEmpty (σ.regStratumIic I s) := by
-  have hB := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary_eq_empty_of_nonpos
-    (by have := SymplecticGeometry.halfSpaceFunctionalOrZero_ne_zero_iff.not.1 (not_not.2 hf)
-        omega)
+  have hB := IsManifoldBoundaryPair.boundary_eq_empty_of_halfSpaceFunctionalOrZero_eq_zero
+    (σ.isManifoldBoundaryPair_regStratumIic I t) hf
   exact ⟨fun y ↦ by simpa [hB] using regStratumIic_subset_regStratumIio hst y.property⟩
 
 /-- **The interior of a closed stratum is open in the boundary of the next one.** For `s < t`

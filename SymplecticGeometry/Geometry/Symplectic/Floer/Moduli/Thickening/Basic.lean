@@ -16,6 +16,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Str
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Transverse
 public import TauCeti.CategoryTheory.Functor.LiftFaithful
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann
+import SymplecticGeometry.Algebra.Group.End
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.CategoryTheory.Conj
@@ -1112,7 +1113,7 @@ theorem sigma_mk_b_trans_φ (e : x.Iso y) (α : A) :
   CurveChart.sigma_mk_eq_of_perm_eq α.val.2.permEquiv.toMonoidHom α.val.2.permEquiv.injective
     α.val.2.perm_fibreIso (by
       rw [AuxiliaryIso.perm_trans, perm_markingIso, y.perm_φ_eq_one, x.perm_φ_eq_one,
-        Equiv.Perm.one_def, Equiv.refl_trans])
+        Equiv.one_trans])
 
 /-- **An isomorphism keeps the point of the chart** of each datum. -/
 theorem b_eq (e : x.Iso y) (α : A) : y.b α = x.b α :=
