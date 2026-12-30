@@ -60,10 +60,11 @@ it is the cross product along `{0}` and `Z K`, with values in the local homology
 The morphism `SymplecticGeometry.orientationLineCrossKPresheafHom` is defined as its case
 `Z = Compacts.coeOrderHom`, with the pullback along `z` read as local homology along
 `K ↦ {0} × K` (`SymplecticGeometry.pullback_obj_localHomologyKPresheaf_zeroSectionProd`,
-`SymplecticGeometry.orientationLineCrossKPresheafHom_comp_eqToHom`); its component at `K` is that
+`SymplecticGeometry.orientationLineCrossKPresheafHom_def`); its component at `K` is that
 of `SymplecticGeometry.orientationLineCrossKPresheafHomOf` followed by the restriction from
 `{0} × K` to `z(K)` (`SymplecticGeometry.orientationLineCrossKPresheafHom_app_eq_comp`).
-Where `Z K` is closed, its component at `K` is an isomorphism
+Where `Z K` is closed, the component of `SymplecticGeometry.orientationLineCrossKPresheafHomOf`
+at `K` is an isomorphism
 (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed`): the uncurried
 cross product along `{0}` and a closed set is bijective
 (`SymplecticGeometry.bijective_localHomologyLinearCrossProd`), and `L` is invertible, so its
@@ -155,8 +156,8 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
   the cross product along support maps is natural for `L × g`, with `L` a linear equivalence.
 * `SymplecticGeometry.localHomologyMap_comp_orientationLineCrossKPresheafHomOf_app`: the same for
   a linear automorphism `L`, as an equality of morphisms.
-* `SymplecticGeometry.orientationLineCrossKPresheafHom_comp_eqToHom`: along
-  `Compacts.coeOrderHom`, it is `SymplecticGeometry.orientationLineCrossKPresheafHom`.
+* `SymplecticGeometry.orientationLineCrossKPresheafHom_def`: along `Compacts.coeOrderHom`,
+  followed by an `eqToHom`, it is `SymplecticGeometry.orientationLineCrossKPresheafHom`.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_app_singleton_apply`: at a singleton, it
   is `SymplecticGeometry.orientationLineCross`.
 * `SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed`: the cross
@@ -267,7 +268,7 @@ map `L → H_(b+a)(F × Y, F × Y ∖ {0} × Z K; k)`, `L = k ⊗ o_F`, taking `
 `l` with `u` (`SymplecticGeometry.orientationLineCrossKPresheafHomOf_app_apply`). For
 `Z = Compacts.coeOrderHom` it is `SymplecticGeometry.orientationLineCrossKPresheafHom`, up to the
 equality `{0} × K = z(K)`
-(`SymplecticGeometry.orientationLineCrossKPresheafHom_comp_eqToHom`). -/
+(`SymplecticGeometry.orientationLineCrossKPresheafHom_def`). -/
 def orientationLineCrossKPresheafHomOf :
     Z.monotone.functor.op ⋙ localHomologyFunctor (ModuleCat.of k k) Y a ⟶
       ((prodSupportOf {(0 : F)} Z).monotone.functor.op ⋙
@@ -385,6 +386,10 @@ def orientationLineCrossKPresheafHom :
       (pullback_obj_localHomologyKPresheaf_zeroSectionProd Y (ModuleCat.of k k) F
         (finrank ℝ F + a))).symm
 
+/-- **`orientationLineCrossKPresheafHom` is `orientationLineCrossKPresheafHomOf` along
+`Compacts.coeOrderHom`**, followed by the identification of local homology along `K ↦ {0} × K`
+with the pullback along the zero section `z`
+(`pullback_obj_localHomologyKPresheaf_zeroSectionProd`). -/
 theorem orientationLineCrossKPresheafHom_def :
     orientationLineCrossKPresheafHom k F Y a =
       orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y)) ≫
@@ -392,23 +397,6 @@ theorem orientationLineCrossKPresheafHom_def :
           (pullback_obj_localHomologyKPresheaf_zeroSectionProd Y (ModuleCat.of k k) F
             (finrank ℝ F + a))).symm :=
   (rfl)
-
-/-- **`orientationLineCrossKPresheafHom` is `orientationLineCrossKPresheafHomOf` along
-`Compacts.coeOrderHom`**, once its target, the pullback along the zero section `z`, is read as the
-local homology along the support map `K ↦ {0} × K`, which is `K ↦ z(K)`
-(`pullback_obj_localHomologyKPresheaf_zeroSectionProd`). -/
-theorem orientationLineCrossKPresheafHom_comp_eqToHom :
-    orientationLineCrossKPresheafHom k F Y a ≫
-        eqToHom (congrArg (· ⋙ ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-          (pullback_obj_localHomologyKPresheaf_zeroSectionProd Y (ModuleCat.of k k) F
-            (finrank ℝ F + a))) =
-      orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y)) := by
-  rw [orientationLineCrossKPresheafHom_def]
-  -- A term: `rw [Category.assoc]` does not match, since the source of
-  -- `orientationLineCrossKPresheafHom` agrees with that of `orientationLineCrossKPresheafHomOf`
-  -- only by unfolding.
-  exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (eqToHom_trans _ _)).trans
-    ((congrArg (_ ≫ ·) (eqToHom_refl _ _)).trans (Category.comp_id _)))
 
 /-- **The components of `orientationLineCrossKPresheafHom` through those of
 `orientationLineCrossKPresheafHomOf`**: at a compact set `K`, the cross product along `{0}` and
@@ -465,9 +453,7 @@ theorem orientationLineCrossKPresheafHom_app_apply (K : Compacts (TopCat.of Y))
         (localHomologyLinearCrossProd k {(0 : F)} (K : Set Y) (finrank ℝ F) a
           (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ u)) := by
   rw [orientationLineCrossKPresheafHom_app]
-  -- `curry f` sends `u` to `l ↦ f (l ⊗ₜ u)`; neither Mathlib nor this library states this for
-  -- `MonoidalClosed.curry` in `ModuleCat` on elements.
-  rfl
+  exact ModuleCat.monoidalClosed_curry _ _ _
 
 /-- **At a singleton `{y}`, `orientationLineCrossKPresheafHom` is the cross product
 `SymplecticGeometry.orientationLineCross` at `y`**: it sends `u ∈ Hₐ(Y, Y ∖ {y}; k)` to the map
@@ -533,8 +519,8 @@ theorem isIso_orientationLineCrossKPresheafHom_app_singleton [T1Space Y] (y : Y)
     IsIso ((orientationLineCrossKPresheafHom k F Y a).app (op {y})) := by
   have h := isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton k F Y a
     (Compacts.coeOrderHom (TopCat.of Y)) {y} (Compacts.coeOrderHom_singleton y)
-  rw [← orientationLineCrossKPresheafHom_comp_eqToHom, NatTrans.comp_app] at h
-  exact (isIso_comp_right_iff _ _).mp h
+  rw [orientationLineCrossKPresheafHom_def, NatTrans.comp_app]
+  exact IsIso.comp_isIso' h inferInstance
 
 /-- **The cross product with the orientation line of `F` along the zero section is an
 isomorphism of K-presheaves** over a Hausdorff space `Y`, in every degree `a`: from
@@ -545,8 +531,8 @@ instance isIso_orientationLineCrossKPresheafHom [T2Space Y] :
   -- `Compacts.coeOrderHom` is an isomorphism; it is the given one followed by an `eqToHom`.
   have h := isIso_orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y))
     fun K ↦ by rw [Compacts.coeOrderHom_apply]; exact K.isCompact.isClosed
-  rw [← orientationLineCrossKPresheafHom_comp_eqToHom] at h
-  exact (isIso_comp_right_iff _ _).mp h
+  rw [orientationLineCrossKPresheafHom_def]
+  exact IsIso.comp_isIso' h inferInstance
 
 section FlatCoefficients
 
