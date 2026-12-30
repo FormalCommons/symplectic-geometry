@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Endomorphism
+public import SymplecticGeometry.LinearAlgebra.TensorProduct.Basis
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 import SymplecticGeometry.Topology.LocallyConstant.Units
 import SymplecticGeometry.LinearAlgebra.Basis.Int
@@ -76,14 +77,14 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {k : Type u} [CommRing k] (o : σ.Orientation k) {t : S}
 
 /-- The isomorphism `k ⊗ o_t ≅ k` of `k`-modules given by a generator `b ()` of the line `o_t`:
-the coordinate in the basis `1 ⊗ b ()` of the scalar extension. -/
+the coordinate in the basis `1 ⊗ b ()` of the scalar extension
+(`Module.Basis.baseChangeEquivSelf`). -/
 def topLineIsoUnit (b : Module.Basis Unit ℤ (o.line t)) :
     ModuleCat.of k (k ⊗[ℤ] o.line t) ≅ 𝟙_ (ModuleCat.{u} k) :=
-  ((b.baseChange k).equivFun.trans (LinearEquiv.funUnique Unit k k)).toModuleIso
+  (b.baseChangeEquivSelf k).toModuleIso
 
 theorem topLineIsoUnit_def (b : Module.Basis Unit ℤ (o.line t)) :
-    o.topLineIsoUnit (k := k) b =
-      ((b.baseChange k).equivFun.trans (LinearEquiv.funUnique Unit k k)).toModuleIso :=
+    o.topLineIsoUnit (k := k) b = (b.baseChangeEquivSelf k).toModuleIso :=
   (rfl)
 
 /-- The inverse of `topLineIsoUnit` sends `c` to `c ⊗ b ()`. -/
@@ -91,8 +92,17 @@ theorem topLineIsoUnit_def (b : Module.Basis Unit ℤ (o.line t)) :
 theorem topLineIsoUnit_inv_apply (b : Module.Basis Unit ℤ (o.line t)) (c : k) :
     (o.topLineIsoUnit b).inv.hom c = c ⊗ₜ b () := by
   rw [topLineIsoUnit_def, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_eq]
-  simp
+    LinearEquiv.coe_toLinearMap]
+  -- `exact`: `ModuleCat.of k (k ⊗[ℤ] o.line t)` takes the `ℤ`-module structure of `k` from its
+  -- additive group, `Module.Basis.baseChange` from `Algebra ℤ k`; they agree only up to defeq.
+  exact b.baseChangeEquivSelf_symm_apply k c
+
+/-- The other generator `-b ()` of `o_t` gives the opposite inverse of `topLineIsoUnit`. -/
+theorem topLineIsoUnit_inv_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)}
+    (h : b' () = -b ()) : (o.topLineIsoUnit (k := k) b').inv = -(o.topLineIsoUnit b).inv := by
+  refine ModuleCat.hom_ext (LinearMap.ext fun c ↦ ?_)
+  rw [ModuleCat.hom_neg, LinearMap.neg_apply, topLineIsoUnit_inv_apply, topLineIsoUnit_inv_apply, h,
+    TensorProduct.tmul_neg]
 
 variable (I : Finset A) (hdim : dim t = d)
 
@@ -180,39 +190,14 @@ theorem isUnit_topLineSign (b : Module.Basis Unit ℤ (o.line t)) :
     IsUnit (o.topLineSign I hdim b) :=
   LocallyConstant.isUnit_iff.2 (o.isUnit_topLineSign_apply I hdim b)
 
-/-- The evaluation `Hom(k ⊗ o_t, F) ≅ F` at `1 ⊗ b' ()` is minus the evaluation at `1 ⊗ b ()`
-when `b' () = -b ()`. -/
-private theorem sheafComposeIhomIsoOfIsoUnit_hom_app_of_apply_eq_neg
-    {b b' : Module.Basis Unit ℤ (o.line t)} (h : b' () = -b ())
-    (F : Sheaf (Opens.grothendieckTopology (of (σ.regStratumIic I t))) (ModuleCat.{u} k)) :
-    (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b')).hom.app F =
-      -(Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).hom.app F := by
-  refine eq_neg_of_add_eq_zero_left (ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_)))
-  refine ModuleCat.hom_ext (LinearMap.ext fun φ ↦ ?_)
-  rw [Sheaf.Hom.add_app, ModuleCat.hom_add, LinearMap.add_apply,
-    Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply,
-    Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply, topLineIsoUnit_inv_apply,
-    topLineIsoUnit_inv_apply, h, TensorProduct.tmul_neg, map_neg, neg_add_cancel]
-  simp
-
-/-- The inverse of the evaluation `Hom(k ⊗ o_t, F) ≅ F` at `1 ⊗ b' ()` is minus the inverse of the
-evaluation at `1 ⊗ b ()` when `b' () = -b ()`. -/
-private theorem sheafComposeIhomIsoOfIsoUnit_inv_app_of_apply_eq_neg
-    {b b' : Module.Basis Unit ℤ (o.line t)} (h : b' () = -b ())
-    (F : Sheaf (Opens.grothendieckTopology (of (σ.regStratumIic I t))) (ModuleCat.{u} k)) :
-    (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b')).inv.app F =
-      -(Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).inv.app F := by
-  refine ((Iso.hom_comp_eq_id ((Sheaf.sheafComposeIhomIsoOfIsoUnit _).app F)).1 ?_).symm
-  rw [Iso.app_hom, sheafComposeIhomIsoOfIsoUnit_hom_app_of_apply_eq_neg o I h,
-    Preadditive.neg_comp_neg, Iso.hom_inv_id_app]
-
 /-- **The change of generator.** The other generator `-b ()` of `o_t` changes `topLineSign` by
 the sign `-1`. -/
 theorem topLineSign_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)} (h : b' () = -b ()) :
     o.topLineSign I hdim b' = -o.topLineSign I hdim b := by
   rw [topLineSign_def, topLineSign_def, topLineEnd_def, topLineEnd_def, Iso.app_inv,
-    sheafComposeIhomIsoOfIsoUnit_inv_app_of_apply_eq_neg o I h, Preadditive.neg_comp,
-    Preadditive.comp_neg, Sheaf.IsLocallyConstantIn.coeff_neg, Iso.app_inv]
+    Sheaf.sheafComposeIhomIsoOfIsoUnit_inv_app_of_inv_eq_neg
+      (o.topLineIsoUnit_inv_of_apply_eq_neg h), Preadditive.neg_comp, Preadditive.comp_neg,
+    Sheaf.IsLocallyConstantIn.coeff_neg, Iso.app_inv]
 
 /-- **Any two generators give the same sign up to a global sign.** For two generators of `o_t`,
 the functions `topLineSign` are equal or opposite. -/

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Basis.Basic
+import Mathlib.LinearAlgebra.Determinant
 
 /-!
 # Generators of a free `ℤ`-module of rank one
@@ -24,16 +25,10 @@ indexed by `Unit` of a `ℤ`-module, `b' ()` is `b ()` or `-b ()`. -/
 theorem apply_unit_eq_or_eq_neg {L : Type*} [AddCommGroup L] [Module ℤ L]
     (b b' : Basis Unit ℤ L) : b' () = b () ∨ b' () = -b () := by
   obtain rfl : ‹Module ℤ L› = AddCommGroup.toIntModule L := Subsingleton.elim _ _
-  have h₁ : b' () = b.repr (b' ()) () • b () := by
-    simpa using (b.sum_repr (b' ())).symm
-  have h₂ : b () = b'.repr (b ()) () • b' () := by
-    simpa using (b'.sum_repr (b ())).symm
-  have hmul : b'.repr (b ()) () * b.repr (b' ()) () = 1 := by
-    have h := congrArg (fun x ↦ b.repr x ()) (h₂.trans (congrArg _ h₁))
-    simpa [smul_smul] using h.symm
-  rcases Int.eq_one_or_neg_one_of_mul_eq_one' hmul with ⟨-, h⟩ | ⟨-, h⟩
-  · exact .inl (by rw [h₁, h, one_smul])
-  · exact .inr (by rw [h₁, h, neg_one_smul])
+  have hu : IsUnit (b.repr (b' ()) ()) := by
+    simpa [det_apply, Matrix.det_unique, toMatrix_apply] using b.isUnit_det b'
+  rw [← b.sum_repr (b' ())]
+  rcases Int.isUnit_iff.1 hu with h | h <;> simp [h]
 
 end Module.Basis
 
