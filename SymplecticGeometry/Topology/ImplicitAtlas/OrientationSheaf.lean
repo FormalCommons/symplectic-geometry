@@ -428,14 +428,15 @@ its restriction `g|_I ∈ Γ_I` on `Z_I`. -/
 theorem regZeroSetSliceFootprint_restrictAction {I J : Finset A} (h : I ⊆ J) (g : (α : J) → Γ α)
     (x : 𝒜.regZeroSetSlice h) :
     𝒜.regZeroSetSliceFootprint h
-        ⟨_, 𝒜.mapsTo_restrictAction_regZeroSetSlice h g x.property⟩ =
+        ((𝒜.regZeroSetAct J).restrictHomeomorph _ (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g
+          x) =
       𝒜.regZeroSetAct I (Finset.restrict₂ (π := Γ) h g) (𝒜.regZeroSetSliceFootprint h x) := by
   refine Subtype.ext ?_
   rw [TopCat.restrictAction_apply_coe, coe_regZeroSetSliceFootprint_apply,
     coe_regZeroSetSliceFootprint_apply, ← regLocusSliceFootprint_regLocusAct]
   refine congrArg _ (Subtype.ext ?_)
   rw [coe_regZeroSetSliceInclusion_apply, MonoidHom.restrictHomeomorph_apply_coe,
-    coe_regZeroSetSliceInclusion_apply]
+    MonoidHom.restrictHomeomorph_apply_coe, coe_regZeroSetSliceInclusion_apply]
   exact TopCat.restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)) _ _ _ g x.val
 
 /-- For `I ⊆ J ⊆ K`, the part `W_IK` of `Z_K` over `X_I^reg` lies in the part `W_JK` over
