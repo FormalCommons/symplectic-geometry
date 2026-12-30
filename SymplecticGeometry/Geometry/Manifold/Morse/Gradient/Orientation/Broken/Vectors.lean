@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Tr
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Transversality
-import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Analysis.Normed.Operator.Surjective
 
 /-!
@@ -145,22 +144,11 @@ private theorem eventually_surjective_and_exists_tendsto_of_broken
   -- passage past `r` needs them, though the statement does not.
   let or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)) :=
     (Module.finBasisOfFinrankEq ℝ _ (finrank_unstableTangent (g := g) (hf := hf) hr)).orientation
-  let oC : Orientation ℝ C (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)) :=
-    (Orientation.map _ (LinearEquiv.ofBijective _ hι₀)).symm (stableCoorientation g hf hr or hy₀)
-  have hoC : oC.map _ (LinearEquiv.ofBijective _ hι₀) = stableCoorientation g hf hr or hy₀ :=
-    Equiv.apply_symm_apply _ _
+  obtain ⟨oC, hoC⟩ := (Orientation.map _ (LinearEquiv.ofBijective _ hι₀)).surjective
+    (stableCoorientation g hf hr or hy₀)
   -- The reading `V` in `e` of the tangent space of `W^u(r)` at `z₀`, and a complement `H` of it.
-  set U := Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀)
-  set de : TangentSpace 𝓘(ℝ, E) z₀ →L[ℝ] E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀
-  have hinj : Function.Injective ((de : TangentSpace 𝓘(ℝ, E) z₀ →ₗ[ℝ] E) ∘ₗ U.subtype) :=
-    (isInvertible_mfderiv_chart he hz₀e).injective.comp Subtype.val_injective
-  set V := LinearMap.range ((de : TangentSpace 𝓘(ℝ, E) z₀ →ₗ[ℝ] E) ∘ₗ U.subtype)
-  set D : U ≃ₗ[ℝ] V := LinearEquiv.ofInjective _ hinj
-  -- `LinearEquiv.ofInjective_apply` followed by `LinearMap.comp_apply`, which `rw` cannot use since
-  -- the composite is stated on the tangent space at `z₀`, which is `E` only by definition.
-  have hD (v : U) : (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ (v : E) := rfl
-  obtain ⟨H, hH⟩ := V.exists_isCompl
-  have hH' := Submodule.IsCompl.isTopCompl_of_finiteDimensional hH
+  obtain ⟨V, H, D, hD, hH'⟩ := exists_linearEquiv_mfderiv_chart_apply_and_isTopCompl he hz₀e
+    (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀))
   set P := V.projectionOntoL H hH'
   -- A slice chart of `W^s(q)` at `z₀`.
   obtain ⟨L, -, hL⟩ := exists_submodule_forall_isSliceChart_stableSet_negGradientFlow (g := g) hf hq
@@ -194,7 +182,7 @@ private theorem eventually_surjective_and_exists_tendsto_of_broken
       rw [hFn, hFn, hc]
   · -- The image of `v` in `V` lies in the kernel of `L₀`, so it is a limit of kernel vectors of
     -- the `Lₙ`.
-    set v' : U := Submodule.inclusion
+    set v' := Submodule.inclusion
       (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf (q := q) (z := z₀)) v
     have hker : L₀ (D v') = 0 := by
       have hmem : D v' ∈ LinearMap.ker (L₀ : V →ₗ[ℝ] E ⧸ L) := by

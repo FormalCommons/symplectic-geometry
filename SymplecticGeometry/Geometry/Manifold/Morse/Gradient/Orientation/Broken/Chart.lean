@@ -10,6 +10,8 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Quotient
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.Normed.Operator.GraphLimit
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
 # Chart readings near a once-broken trajectory
@@ -35,6 +37,9 @@ off these maps.
 
 ## Main results
 
+* `SymplecticGeometry.exists_linearEquiv_mfderiv_chart_apply_and_isTopCompl`: the reading `V` in a
+  chart `e` at `z` of a subspace `U` of the tangent space at `z`, the isomorphism `D : U ≃ V` that
+  the differential of `e` gives, and a topological complement `H` of `V`;
 * `SymplecticGeometry.NegGradientBoxChart.exists_tendsto_mkQL_graph_of_broken`: the graphs tend
   to `V`, the maps `Lₙ` tend to `L₀ = L.mkQL ∘L G ∘L V.subtypeL`, where `G` is the change of charts
   on tangent vectors at `z₀`, and eventually: the reading in `e` of `Dₙ (ιₙ c)` lies on the graph
@@ -58,11 +63,31 @@ open scoped ContDiff Manifold Topology
 
 namespace SymplecticGeometry
 
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+
+/-- **A subspace of a tangent space, read in a chart.** For a chart `e` of the maximal `C¹` atlas
+at `z`, the differential of `e` at `z` carries a subspace `U` of the tangent space `E` at `z` onto
+a subspace `V` of `E`, through a linear equivalence `D : U ≃ V`, and `V` has a topological
+complement `H`. -/
+theorem exists_linearEquiv_mfderiv_chart_apply_and_isTopCompl {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {z : M} (hz : z ∈ e.source)
+    (U : Submodule ℝ E) :
+    ∃ (V H : Submodule ℝ E) (D : U ≃ₗ[ℝ] V),
+      (∀ v, (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z (v : E)) ∧ V.IsTopCompl H := by
+  set de : TangentSpace 𝓘(ℝ, E) z →L[ℝ] E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z
+  have hinj : Function.Injective ((de : TangentSpace 𝓘(ℝ, E) z →ₗ[ℝ] E) ∘ₗ U.subtype) :=
+    (isInvertible_mfderiv_chart he hz).injective.comp Subtype.val_injective
+  obtain ⟨H, hH⟩ :=
+    (LinearMap.range ((de : TangentSpace 𝓘(ℝ, E) z →ₗ[ℝ] E) ∘ₗ U.subtype)).exists_isCompl
+  -- `LinearEquiv.ofInjective_apply` followed by `LinearMap.comp_apply`, which `rw` cannot use since
+  -- the composite is stated on the tangent space at `z`, which is `E` only by definition.
+  exact ⟨_, H, LinearEquiv.ofInjective _ hinj, fun _ ↦ rfl,
+    Submodule.IsCompl.isTopCompl_of_finiteDimensional hH⟩
+
 namespace NegGradientBoxChart
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-  [CompactSpace M] [T2Space M]
+variable [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {r q : M}
 
