@@ -16,7 +16,7 @@ import SymplecticGeometry.CategoryTheory.Endomorphism
 This file defines the action of the groups of the thickening data on the thickened maps
 (`SymplecticGeometry.StableMap.ThickenedMap`) and on the thickened spaces
 (`SymplecticGeometry.StableMap.thickened`, [Pardon2016], Definition 9.2.4) of
-`StableMap/Thickening.lean`.
+`StableMap/Thickening/Basic.lean`.
 
 A family `γ` of elements of the groups of the data acts on the thickened maps (an `SMul`
 instance): `γ α` acts on the presentation at each datum `α` (`ThickenedMap.smul_presentation`),

@@ -67,7 +67,7 @@ any `TauCeti.NodalGluing.AuxiliaryMarkedCurve` with `n` ordered marks, such as t
 
 `SymplecticGeometry.StableMap.GraphDatum x c` (`StableMap/GraphNeighbourhood.lean`) is
 `c.Presentation x.curve`, and a `SymplecticGeometry.StableMap.PresentedMap`
-(`StableMap/Thickening.lean`) holds one presentation of its curve in the chart of each of its
+(`StableMap/Thickening/Basic.lean`) holds one presentation of its curve in the chart of each of its
 data.
 
 ## References
