@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.BranchCoordinatePlumbing
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Cover
 
 /-!
 # The map from the normalization onto the plumbed curve
@@ -33,6 +34,11 @@ diffeomorphism of the normalizations as complex manifolds, so on each component 
 holomorphic in this sense: a holomorphic map to a component of the tree, followed by a Möbius
 transformation and the projection.
 
+Every point of the glued curve of the plumbed tree is the image of a point of the plumbed domain:
+the points of the tree off the necks of radius `1` cover the smoothed tree
+(`TreeCurve.NeckDiscs.smoothingIncl_image_offNecks`, `Smoothing/Cover.lean`), and the arrow
+reads these points as the plumbed domain (`CurveChart.BranchCoordinates.apply_mem_offNecks_iff`).
+
 ## Main definitions
 
 * `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedProj`: the map from the normalization
@@ -43,6 +49,9 @@ transformation and the projection.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedProj_point_inl`,
   `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedProj_auxiliary`: the marks.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.continuous_plumbedProj`: continuity.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedProj_image_plumbedDomain`,
+  `SymplecticGeometry.CurveChart.BranchCoordinates.surjective_domRestrict_plumbedProj`: the
+  plumbed domain covers the plumbed curve.
 * `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedProj_mk`: the Möbius form on a
   component.
 * `CurveChart.BranchCoordinates.isOpen_preimage_sigmaMk_plumbedDomain_diff_remainingNodes`:
@@ -129,6 +138,30 @@ diffeomorphism of the normalizations and `TreeCurve.smoothingIncl` is continuous
 it is continuous on the thick domain `ζ.thickDomain σ τ`. -/
 theorem continuous_plumbedProj : Continuous (ζ.plumbedProj p hp) :=
   (StableCurve.TreeCurve.continuous_smoothingIncl _ _ _ _).comp (c.fibreTreeIso b₀).toIso.continuous
+
+/-- **The plumbed domain covers the plumbed curve.** For a parameter `p = (σ, τ, x)` of the
+plumbed curve, every point of the glued curve of the plumbed tree is the image under
+`ζ.plumbedProj p hp` of a point of the plumbed domain `ζ.plumbedDomain σ τ`. -/
+theorem plumbedProj_image_plumbedDomain :
+    ζ.plumbedProj p hp '' ζ.plumbedDomain p.1 p.2.1 = Set.univ := by
+  refine Set.eq_univ_of_forall fun x ↦ ?_
+  have hN := neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
+    (ζ.mem_plumbingParameters_iff.1 hp).2
+  obtain ⟨⟨q, hq⟩, rfl⟩ := hN.surjective_domRestrict_smoothingIncl (h := ⟨_, hN⟩)
+    (hy := eq_of_det_reglueVector_fibreTree_eq_zero (ζ.mem_plumbingParameters_iff.1 hp).1
+      (ζ.mem_plumbingParameters_iff.1 hp).2) x
+  refine ⟨(c.fibreTreeIso b₀).toIso.symm q, ?_, ?_⟩
+  · rw [← ζ.apply_mem_offNecks_iff (c.fibreTreeIso b₀) p.1 p.2.1, Iso.apply_symm_apply]
+    exact hq
+  · rw [plumbedProj_def, Iso.apply_symm_apply, Set.domRestrict_apply]
+
+/-- **The map from the plumbed domain onto the plumbed curve.** For a parameter `p = (σ, τ, x)`
+of the plumbed curve, the restriction of `ζ.plumbedProj p hp` to the plumbed domain
+`ζ.plumbedDomain σ τ` is surjective onto the glued curve of the plumbed tree. -/
+theorem surjective_domRestrict_plumbedProj :
+    Function.Surjective ((ζ.plumbedDomain p.1 p.2.1).domRestrict (ζ.plumbedProj p hp)) := by
+  rw [← Set.range_eq_univ, Set.range_domRestrict]
+  exact ζ.plumbedProj_image_plumbedDomain p hp
 
 /-- **The Möbius form of the map onto the plumbed curve on a component.** On the component `i`
 of the normalization of the curve over `b₀`, the map onto the plumbed curve is the arrow
