@@ -77,10 +77,8 @@ lemma invariantChainsLocallyConstantSmul_one (P : SingleObj ((α : B) → Γ α)
       (1 : LocallyConstant (P.obj (SingleObj.star _)).fst k).comap
         (TopPair.Hom.fst (P.map (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom = 1) :
     invariantChainsLocallyConstantSmul ρ k B n P 1 hd = 𝟙 _ := by
-  rw [invariantChainsLocallyConstantSmul_def, TopPair.diagonalChainActionLocallyConstantSmul_one]
-  have h : limMap (𝟙 (TopPair.diagonalChainAction (partialVirtualCoefficients ρ k B) P)) = 𝟙 _ :=
-    limit.hom_ext fun j ↦ by simp
-  rw [h]
+  rw [invariantChainsLocallyConstantSmul_def, TopPair.diagonalChainActionLocallyConstantSmul_one,
+    limMap_eq, lim.map_id]
   exact HomologicalComplex.extendMap_id ..
 
 /-- The product `d * e` of invariant functions gives the endomorphism of the invariant chains for
@@ -101,16 +99,7 @@ lemma invariantChainsLocallyConstantSmul_mul (P : SingleObj ((α : B) → Γ α)
         invariantChainsLocallyConstantSmul ρ k B n P e he := by
   rw [invariantChainsLocallyConstantSmul_def, invariantChainsLocallyConstantSmul_def,
     invariantChainsLocallyConstantSmul_def,
-    TopPair.diagonalChainActionLocallyConstantSmul_mul _ _ d e hd he hde]
-  have h : limMap (TopPair.diagonalChainActionLocallyConstantSmul
-      (partialVirtualCoefficients ρ k B) P d hd ≫ TopPair.diagonalChainActionLocallyConstantSmul
-        (partialVirtualCoefficients ρ k B) P e he) =
-      limMap (TopPair.diagonalChainActionLocallyConstantSmul
-        (partialVirtualCoefficients ρ k B) P d hd) ≫
-        limMap (TopPair.diagonalChainActionLocallyConstantSmul
-          (partialVirtualCoefficients ρ k B) P e he) :=
-    limit.hom_ext fun j ↦ by simp
-  rw [h]
+    TopPair.diagonalChainActionLocallyConstantSmul_mul _ _ d e hd he hde, limMap_eq, lim.map_comp]
   exact HomologicalComplex.extendMap_comp ..
 
 /-- **Naturality of the multiplication of invariant chains.** For an equivariant map of pairs
