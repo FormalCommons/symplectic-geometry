@@ -31,9 +31,12 @@ The action of a single `z` is a map of thickenings of `𝒜` to itself over `z �
 (`regLocusMap_toThickeningMap`, `regZeroSetMap_toThickeningMap`,
 `regLocusSliceMap_toThickeningMap`, `regZeroSetSliceMap_toThickeningMap`), and the
 equivariance, membership, footprint and inclusion statements below are read off from those of
-`TauCeti.ImplicitAtlas.Core.ThickeningMap` through these four equalities. They are kept, stated
-for the homeomorphisms, because the orientation comparisons along the circle are built from the
-homeomorphisms.
+`TauCeti.ImplicitAtlas.Core.ThickeningMap` through these four equalities. The maps of
+thickenings of `z` are local homeomorphisms (`isLocalHomeomorph_toThickeningMap_thickeningMap`),
+so the orientation comparisons along a map of thickenings
+(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Orientation`) apply to
+`toThickeningMap z`; they are stated along its maps, which equal the homeomorphisms below only
+through the four equalities above.
 
 * `SymplecticGeometry.CircleEquivariantAtlas.regLocusCircleAct`: the action on `X_I^reg`, which
   commutes with the action of `Γ_I` (`regLocusCircleAct_regLocusAct`).
@@ -111,6 +114,13 @@ noncomputable def toThickeningMap (z : Circle) :
 theorem toThickeningMap_thickeningMap (z : Circle) (I : Finset A) :
     (𝒮.toThickeningMap z).thickeningMap I = 𝒮.circleAct I z :=
   (rfl)
+
+/-- The maps of thickenings of `z` are local homeomorphisms, since `z` acts on each thickening by
+a homeomorphism. -/
+theorem isLocalHomeomorph_toThickeningMap_thickeningMap (z : Circle) (I : Finset A) :
+    IsLocalHomeomorph ((𝒮.toThickeningMap z).thickeningMap I) := by
+  rw [toThickeningMap_thickeningMap]
+  exact (𝒮.circleAct I z).isLocalHomeomorph
 
 /-- The action of the circle on the regular locus `X_I^reg`: the restriction of its action
 `circleAct I` on the thickening `X_I`, which preserves `X_I^reg`. -/

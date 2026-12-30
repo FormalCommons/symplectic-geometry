@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
+import SymplecticGeometry.CategoryTheory.Preadditive.ZSMul
 import SymplecticGeometry.Topology.Sheaves.Abelian
 import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantPushforwardStalk
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
@@ -891,11 +892,10 @@ theorem isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap (I : Finset A)
   let G := sheafToPresheaf (Opens.grothendieckTopology (TopCat.of (𝒜.footprint I)))
       (ModuleCat.{w} k) ⋙ Presheaf.stalkFunctor (ModuleCat.{w} k)
     (ofHom (𝒜.regZeroSetFootprint I) (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z))
-  -- the unit `(-1)^(e_I)` times the identity is its own inverse
+  -- a unit multiple of the identity is an isomorphism
   have : IsIso (((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
       𝟙 (𝒜.chartOrientationSheaf k I)) :=
-    Linear.isIso_of_smul_eq_id (c := (-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α))
-      (by rw [smul_smul, ← mul_pow]; simp)
+    IsIso.zsmul_of_isUnit ((isUnit_neg_one (α := ℤ)).pow _) _
   have hG : IsIso (G.map (𝒜.chartOrientationSheafBoundaryMap k I)) := by
     rw [chartOrientationSheafBoundaryMap_def, ← Preadditive.zsmul_comp,
       ← Category.id_comp (eqToHom _), ← Preadditive.zsmul_comp]
