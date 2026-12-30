@@ -142,6 +142,17 @@ def moveSpecialPoints
     convert C.isTree using 1
     exact FlagPairData.serreGraph_congr (fun _ ↦ rfl) (fun _ ↦ rfl)
 
+/-- The components of the moved tree are those of `C`. `TreeCurve.moveSpecialPoints` is not
+reducible, so without this hint `(C.moveSpecialPoints x hx).V` and `C.V` do not unify at reducible
+transparency: instance search would not see decidability of membership in a set of components of
+`C` as decidability in the moved tree, which `TreeCurve.restrict` of the moved tree needs, and
+`simp` would not rewrite with a lemma about points of such a restriction at a point over a set of
+components of `C`. -/
+unif_hint moveSpecialPoints_V (C : TreeCurve L) (x : C.Flag × Bool ⊕ L → OnePoint ℂ)
+    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
+    where
+  ⊢ (C.moveSpecialPoints x hx).V =?= C.V
+
 variable (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
   x p = x q → p = q)
 
@@ -259,14 +270,6 @@ theorem isConvex_serreGraph_moveSpecialPoints_iff {S : Set C.V} :
     (forall₄_congr fun _ _ _ _ ↦ forall_congr' fun _ ↦
       imp_congr_left (isBetween_serreGraph_moveSpecialPoints_iff hx)).trans
       C.isTree.isAcyclic.isConvex_iff_forall_isBetween.symm
-
-/-- Membership in a set `S` of components of `C` is decidable as membership in `S` as a set of
-components of the moved tree, whose components are those of `C`. Instance search does not unfold
-`TreeCurve.moveSpecialPoints` to see this, and `TreeCurve.restrict` of the moved tree needs it. -/
-instance decidablePred_mem_moveSpecialPoints (S : Set C.V) [h : DecidablePred (· ∈ S)] :
-    DecidablePred fun v : (C.moveSpecialPoints x hx).V ↦
-      @Membership.mem _ (Set (C.moveSpecialPoints x hx).V) _ S v :=
-  h
 
 /-- **The special point at the projection of a mark.** If the special point `q` sits at the
 projection of the mark of `i` onto `v`, then either the mark lies on `v` and `q` is the mark, or

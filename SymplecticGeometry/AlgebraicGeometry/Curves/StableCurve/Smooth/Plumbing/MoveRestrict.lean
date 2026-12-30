@@ -154,8 +154,8 @@ theorem moveSpecialPointsRestrictIso_apply
 /-- The isomorphism `TreeCurve.moveSpecialPointsRestrictIso` commutes with the maps of
 normalizations into `C`: a point and its image have the same image in `C`. -/
 theorem restrictIncl_moveSpecialPointsRestrictIso (p : Σ _ : S, OnePoint ℂ) :
-    C.restrictIncl S (moveSpecialPointsRestrictIso hx hx' hinl hinr p) = C.restrictIncl S p :=
-  congrArg (C.restrictIncl S) (moveSpecialPointsRestrictIso_apply hx hx' hinl hinr p)
+    C.restrictIncl S (moveSpecialPointsRestrictIso hx hx' hinl hinr p) = C.restrictIncl S p := by
+  simp
 
 /-- The isomorphism `TreeCurve.moveSpecialPointsRestrictIso` is the identity on components. -/
 @[simp]
