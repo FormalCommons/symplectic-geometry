@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ChildTrees
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeContraction
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Contract
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.LevelSources
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.AllNeckTreeSpheres
 
 /-!
@@ -49,7 +49,7 @@ records this account as `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources`,
 level of `T` at which each of these trees sits, which its points are read at, and the embeddings
 of its constant levels, whose parents and bubbling points it keeps. This account is
 `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.IsSplice.levelSources`
-(`BubbleTreeHang/Contract.lean`), whose hypothesis that the constant levels of a tree hung at a
+(`BubbleTreeHang/LevelSources.lean`), whose hypothesis that the constant levels of a tree hung at a
 point of a level of `T` are not levels of `T` is
 `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.ιP_ne_ιT`, passed by
 `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.mono` to the trees `S k` indexed by the
@@ -143,13 +143,11 @@ theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p 
   · -- The tree of a child of `C.s` or `C.t` has the same embedding in both accounts.
     rintro (b | a) j
     · exact ⟨⟨b, Finset.mem_union_left _ b.property⟩, j,
-        (spliceAllNeckTreesEmbedding_apply_of_mem C.hang.ιS ⟨b, .inl b.property⟩ b.property
-          j).trans (spliceAllNeckTreesInlEmbedding_apply ..).symm⟩
-    · have ha : (a : κ) ∉ C.s :=
-        Finset.disjoint_right.1 (Finset.disjoint_coe.1 C.isLevelsAndNecks.disjoint) a.property
-      exact ⟨⟨a, Finset.mem_union_right _ a.property⟩, j,
-        (spliceAllNeckTreesEmbedding_apply_of_notMem C.hang.ιS ⟨a, .inr a.property⟩ ha
-          j).trans (spliceAllNeckTreesInrEmbedding_apply ..).symm⟩
+        (C.spliceAllNeckTreesEmbedding_apply_of_mem_s b j).trans
+          (spliceAllNeckTreesInlEmbedding_apply ..).symm⟩
+    · exact ⟨⟨a, Finset.mem_union_right _ a.property⟩, j,
+        (C.spliceAllNeckTreesEmbedding_apply_of_mem_t a j).trans
+          (spliceAllNeckTreesInrEmbedding_apply ..).symm⟩
   · -- The points of the children of `C.s` and `C.t` are read at their levels.
     rintro c z (⟨b, rfl, rfl⟩ | ⟨a, rfl, rfl⟩ | ⟨c', hc', rfl⟩)
     · exact Or.inl ⟨b, Finset.mem_union_left _ b.property, rfl⟩
