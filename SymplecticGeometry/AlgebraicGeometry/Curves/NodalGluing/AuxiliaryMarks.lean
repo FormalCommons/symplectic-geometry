@@ -310,7 +310,7 @@ arrow from `m` to `m'`, with the identity permutation. -/
 def ofApplyEq (f : Iso I n d d') (hf : ∀ l, f (m.point l) = m'.point l) :
     AuxiliaryIso I n m m' where
   toIso := f
-  perm := Equiv.refl R
+  perm := 1
   apply_inl' a := hf (.inl a)
   apply_inr' j := hf (.inr j)
 
@@ -328,7 +328,7 @@ theorem coe_ofApplyEq : ⇑(ofApplyEq f hf) = f :=
 
 /-- The permutation of `AuxiliaryIso.ofApplyEq f hf` is the identity. -/
 @[simp]
-theorem perm_ofApplyEq : (ofApplyEq f hf).perm = Equiv.refl R :=
+theorem perm_ofApplyEq : (ofApplyEq f hf).perm = 1 :=
   (rfl)
 
 end AuxiliaryIso
@@ -361,7 +361,7 @@ theorem coe_ofIsEmpty : ⇑(ofIsEmpty f hf) = f :=
 
 /-- The permutation of `AuxiliaryIso.ofIsEmpty f hf` is the identity. -/
 @[simp]
-theorem perm_ofIsEmpty : (ofIsEmpty f hf).perm = Equiv.refl R :=
+theorem perm_ofIsEmpty : (ofIsEmpty f hf).perm = 1 :=
   perm_ofApplyEq ..
 
 variable {R₁ : Type*} {m₁ : Marking d (N ⊕ R₁)} {m₁' : Marking d' (N ⊕ R₁)}
@@ -391,7 +391,7 @@ theorem coe_forgetAuxiliary : ⇑(forgetAuxiliary (m := m) (m' := m') e hm hm') 
 /-- The arrow with the auxiliary marks forgotten has the identity permutation. -/
 @[simp]
 theorem perm_forgetAuxiliary :
-    (forgetAuxiliary (m := m) (m' := m') e hm hm').perm = Equiv.refl R :=
+    (forgetAuxiliary (m := m) (m' := m') e hm hm').perm = 1 :=
   perm_ofIsEmpty ..
 
 end AuxiliaryIso
@@ -474,7 +474,7 @@ theorem coe_ofMap : ⇑(ofMap f m) = f :=
 
 /-- The arrow `AuxiliaryIso.ofMap f m` permutes no auxiliary label. -/
 @[simp]
-theorem perm_ofMap : (ofMap f m).perm = Equiv.refl R :=
+theorem perm_ofMap : (ofMap f m).perm = 1 :=
   perm_ofApplyEq ..
 
 end AuxiliaryIso
@@ -653,16 +653,15 @@ theorem toIso_id :
 open CategoryTheory in
 /-- The identity arrow of a curve permutes no auxiliary label. -/
 @[simp]
-theorem perm_id : AuxiliaryIso.perm (m := C.marking) (m' := C.marking) (𝟙 C) = Equiv.refl R := by
-  rw [id_def, AuxiliaryIso.perm_refl]
+theorem perm_id : AuxiliaryIso.perm (m := C.marking) (m' := C.marking) (𝟙 C) = 1 := by
+  rw [id_def, AuxiliaryIso.perm_refl, Equiv.Perm.one_def]
 
 /-- **The arrow given by an equality of curves has the identity permutation.** -/
 @[simp]
 theorem perm_eqToHom {C C' : AuxiliaryMarkedCurve I n N R} (h : C = C') :
-    AuxiliaryIso.perm (m := C.marking) (m' := C'.marking) (CategoryTheory.eqToHom h) =
-      Equiv.refl R := by
+    AuxiliaryIso.perm (m := C.marking) (m' := C'.marking) (CategoryTheory.eqToHom h) = 1 := by
   subst h
-  rw [CategoryTheory.eqToHom_refl, id_def, AuxiliaryIso.perm_refl]
+  rw [CategoryTheory.eqToHom_refl, perm_id]
 
 /-- **Two equal pairs of a point and an arrow to a curve of a family**: for a family `F` of curves
 over `B`, if the pairs `⟨b, φ⟩` and `⟨b', φ'⟩` of a point of `B` and an arrow from a marking `m`
