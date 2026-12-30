@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.RegZeroSet.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.VirtualOrientation
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFamily
+import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
 
 /-!
 # The circle acting on the virtual orientation sheaf
@@ -43,6 +45,18 @@ stalk; the circle is commutative, so the order of the factors does not matter.
 * `SymplecticGeometry.CircleEquivariantAtlas.orientationSheafAction_one`,
   `SymplecticGeometry.CircleEquivariantAtlas.orientationSheafAction_mul`: these isomorphisms are
   an action, at `1` and at `z * w`.
+* `CircleEquivariantAtlas.eventually_germ_regZeroSetTwistedOrientationIso_toThickeningMap_eq`:
+  the germ at a point of `Z_I` of the image of a section of `o_(X_I^reg) ⊗ o_(E_I)^∨` under the
+  comparison `regZeroSetTwistedOrientationIso` of `toThickeningMap z` does not change for `z`
+  near `z₀`, and its case for the orientation sheaf of the regular locus,
+  `eventually_germ_regLocusOrientationPullbackIso_toThickeningMap_eq`. On the regular locus the
+  action of `z` is the homeomorphism `regLocusCircleAct I z`, jointly continuous in `z`, so the
+  family lemma
+  `eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_germ_eq`
+  applies; the restriction to `Z_I` and the twist keep this property, by
+  `TauCeti.ImplicitAtlasWithBoundary.eventually_germ_regZeroSetOrientationPullbackIsoOfIso_eq`
+  and
+  `TauCeti.ImplicitAtlasWithBoundary.eventually_regZeroSetTwistedOrientationPullbackIso_germ_eq`.
 * `SymplecticGeometry.CircleEquivariantAtlas.orientationStalkAction`: the automorphism of the stalk
   of `𝔬_X` at `p` by which an element that fixes `p` acts, with its laws
   `orientationStalkAction_one` and `orientationStalkAction_mul`, and its value on germs
@@ -157,6 +171,101 @@ theorem orientationSheafAction_mul (h : 𝒜.IsLocallyOrientable) (z w : Circle)
   -- whose composition law closes the goal
   exact VirtualOrientationPullbackData.ofIsLocalHomeomorph_virtualOrientationSheafIso_comp
     (eφ := fun I ↦ by ext x; simp) (eψ := fun I ↦ by ext x; simp) ..
+
+open scoped Topology in
+/-- **The germs of the comparisons of the action on the regular locus are locally constant in
+`z`.** Let `V` be an open set of the regular locus `X_I^reg`, `r` a section over `V` of its
+orientation sheaf, `x` a point of `X_I^reg` and `z₀ : Circle` with `z₀ • x ∈ V`. Then for `z` near
+`z₀` we have `z • x ∈ V`, and the germ at `x` of the image of `r` under the unit of the adjunction
+between pullback and pushforward along the action `regLocusMap I` of `z` on `X_I^reg`, followed by
+the comparison `regLocusOrientationPullbackIso` along it, is the one at `z₀`. -/
+theorem eventually_germ_regLocusOrientationPullbackIso_toThickeningMap_eq (I : Finset A)
+    (h : 𝒜.regLocusDim I = 𝒜.regLocusDim I) (V : TopologicalSpace.Opens (𝒜.regLocus I))
+    (x : 𝒜.regLocus I) (z₀ : Circle) (hx : (𝒮.toThickeningMap z₀).regLocusMap I x ∈ V)
+    (r : letI := 𝒜.regLocusChartedSpace I
+      ToType ((orientationSheaf k (𝒜.regLocus I)
+        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).obj.obj (Opposite.op V))) :
+    letI := 𝒜.regLocusChartedSpace I
+    ∀ᶠ z in 𝓝 z₀, ∃ hxz : (𝒮.toThickeningMap z).regLocusMap I x ∈ V,
+      (orientationSheaf k (𝒜.regLocus I)
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.germ _ x
+          (TopologicalSpace.Opens.mem_map.2 hxz)
+          ((𝒜.regLocusOrientationPullbackIso 𝒜 k h
+              ((𝒮.toThickeningMap z).isLocalHomeomorph_regLocusMap
+                (𝒮.isLocalHomeomorph_toThickeningMap_thickeningMap z I))).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom ((𝒮.toThickeningMap z).regLocusMap I))
+              (orientationSheaf k (𝒜.regLocus I)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).app (Opposite.op V) r)) =
+        (orientationSheaf k (𝒜.regLocus I)
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.germ _ x
+          (TopologicalSpace.Opens.mem_map.2 hx)
+          ((𝒜.regLocusOrientationPullbackIso 𝒜 k h
+              ((𝒮.toThickeningMap z₀).isLocalHomeomorph_regLocusMap
+                (𝒮.isLocalHomeomorph_toThickeningMap_thickeningMap z₀ I))).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom ((𝒮.toThickeningMap z₀).regLocusMap I))
+              (orientationSheaf k (𝒜.regLocus I)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).app (Opposite.op V) r)) := by
+  let := 𝒜.regLocusChartedSpace I
+  -- replace the maps `regLocusMap I` by the homeomorphisms `regLocusCircleAct I z` they are equal
+  -- to, so that the family lemma for homeomorphisms applies
+  suffices key : ∀ (φ : Circle → C(𝒜.regLocus I, 𝒜.regLocus I))
+      (_ : φ = fun z ↦ (𝒮.regLocusCircleAct I z).toContinuousMap)
+      (hφ : ∀ z, IsLocalHomeomorph (φ z)) (hx : φ z₀ x ∈ V),
+      ∀ᶠ z in 𝓝 z₀, ∃ hxz : φ z x ∈ V,
+        (orientationSheaf k (𝒜.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.germ _ x
+            (TopologicalSpace.Opens.mem_map.2 hxz)
+            ((𝒜.regLocusOrientationPullbackIso 𝒜 k h (hφ z)).hom.hom.app _
+              ((Sheaf.pullbackPushforwardUnit (ofHom (φ z)) (orientationSheaf k (𝒜.regLocus I)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).app (Opposite.op V) r)) =
+          (orientationSheaf k (𝒜.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.germ _ x
+            (TopologicalSpace.Opens.mem_map.2 hx)
+            ((𝒜.regLocusOrientationPullbackIso 𝒜 k h (hφ z₀)).hom.hom.app _
+              ((Sheaf.pullbackPushforwardUnit (ofHom (φ z₀)) (orientationSheaf k (𝒜.regLocus I)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).app (Opposite.op V) r)) from
+    key _ (funext fun z ↦ 𝒮.regLocusMap_toThickeningMap I z) _ hx
+  rintro φ rfl hφ hx
+  filter_upwards [eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_germ_eq
+    k h (𝒮.regLocusCircleAct I) (𝒮.continuous_regLocusCircleAct I) V x z₀ hx] with z hz
+  obtain ⟨hxz, hz⟩ := hz
+  refine ⟨hxz, ?_⟩
+  simpa only [regLocusOrientationPullbackIso_def, ConcreteCategory.comp_apply, Functor.op_obj]
+    using ConcreteCategory.congr_hom hz r
+
+open scoped Topology in
+/-- **The germs of the twisted comparisons of the action are locally constant in `z`.** Let `V`
+be an open set of the regular zero set `Z_I`, `s` a section over `V` of the sheaf
+`o_(X_I^reg) ⊗ o_(E_I)^∨`, `x` a point of `Z_I` and `z₀ : Circle` with `z₀ • x ∈ V`. Then for `z`
+near `z₀` we have `z • x ∈ V`, and the germ at `x` of the image of `s` under the unit of the
+adjunction between pullback and pushforward along the action `regZeroSetMap I` of `z` on `Z_I`,
+followed by the comparison `regZeroSetTwistedOrientationIso` of `toThickeningMap z`, is the one at
+`z₀`. -/
+theorem eventually_germ_regZeroSetTwistedOrientationIso_toThickeningMap_eq (I : Finset A)
+    (V : TopologicalSpace.Opens (𝒜.regZeroSet I)) (x : 𝒜.regZeroSet I) (z₀ : Circle)
+    (hx : (𝒮.toThickeningMap z₀).regZeroSetMap I x ∈ V)
+    (s : ToType ((𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj (Opposite.op V))) :
+    ∀ᶠ z in 𝓝 z₀, ∃ hxz : (𝒮.toThickeningMap z).regZeroSetMap I x ∈ V,
+      (𝒜.regZeroSetTwistedOrientationSheaf k I).presheaf.germ _ x
+          (TopologicalSpace.Opens.mem_map.2 hxz)
+          (((𝒮.toThickeningMap z).regZeroSetTwistedOrientationIso k
+              (𝒮.isLocalHomeomorph_toThickeningMap_thickeningMap z I)).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom ((𝒮.toThickeningMap z).regZeroSetMap I))
+              (𝒜.regZeroSetTwistedOrientationSheaf k I)).app (Opposite.op V) s)) =
+        (𝒜.regZeroSetTwistedOrientationSheaf k I).presheaf.germ _ x
+          (TopologicalSpace.Opens.mem_map.2 hx)
+          (((𝒮.toThickeningMap z₀).regZeroSetTwistedOrientationIso k
+              (𝒮.isLocalHomeomorph_toThickeningMap_thickeningMap z₀ I)).hom.hom.app _
+            ((Sheaf.pullbackPushforwardUnit (ofHom ((𝒮.toThickeningMap z₀).regZeroSetMap I))
+              (𝒜.regZeroSetTwistedOrientationSheaf k I)).app (Opposite.op V) s)) := by
+  simp only [ImplicitAtlas.Core.ThickeningMap.regZeroSetTwistedOrientationIso_def]
+  refine eventually_regZeroSetTwistedOrientationPullbackIso_germ_eq 𝒜 𝒜 k _
+    (fun z ↦ (𝒮.toThickeningMap z).ofHom_subtypeVal_comp_regLocusMap I) _ V x z₀ hx s
+    (fun l ↦ ?_)
+  simp only [regZeroSetOrientationPullbackIso_def, ← regZeroSetOrientationPullbackIsoOfIso_def]
+  exact eventually_germ_regZeroSetOrientationPullbackIsoOfIso_eq 𝒜 𝒜 k _ _
+    (fun V' x' z₀' hx' r ↦ 𝒮.eventually_germ_regLocusOrientationPullbackIso_toThickeningMap_eq k I
+      _ V' x' z₀' hx' r) V x z₀ hx _
 
 /-- **An element of the circle on the stalk at a point that it fixes.** For `z : Circle` with
 `z • p = p`, the automorphism of the stalk of `𝔬_X` at `p` by which `z` acts: the stalk at `p` is
