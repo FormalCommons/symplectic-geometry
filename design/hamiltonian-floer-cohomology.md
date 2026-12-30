@@ -2528,22 +2528,69 @@ other, as Pardon's weights on the necks), so that on each cylinder the
 weighted coefficient field is Tau Ceti's `TauCeti.gluedCoeff` of the two
 weighted coefficient fields `CylinderFrame.weightedCoeff`.
 
-The moving marks: in `W^{1,r}` the map is continuous, not `C¹`, so the
-points where it meets the divisors are not differentiable functions of
-`ξ`, which Pardon's `x^i(ξ)` needs (his `k ≥ 6`). The section therefore
-takes the displacements `μ` of the marks as finitely many unknowns and
-moves them by a family `ψ_μ` of diffeomorphisms of the glued domain,
-supported in small discs around the marks off the necks and smooth in
-`μ`: the unknown is `v = exp_{u_g} ξ`, the equation is that of
-`v ∘ ψ_μ⁻¹`, read on `v` with the complex structure and the Floer data
-pulled back by `ψ_μ` (coefficients smooth in `μ`), and the transversality
-is the equation `v (x_k) ∈` divisor at the fixed points `x_k`, a
-continuous function of `ξ` by point evaluation (`2 < r`). This is
-Pardon's device of the family `j_y` applied to the marks. The derivative
-in `μ`, solved with the derivative of the divisor equation by
-`Floer.IsTransverseAt.normalEquiv`, is `markCorrection`; so the derivative
-of the augmented section at `g = 0` is onto exactly when `sobolevL` is,
-with kernels identified (`Floer.ThickenedTrajectory.surjective_gluingSectionDeriv_iff`).
+The moving marks. Each datum keeps its own marks, label by label, and
+marks of different data may coincide (the implementation notes of
+`Floer/Moduli/Thickening/Basic.lean`). Nearby
+solutions can pull two coinciding marks apart: for `u z = (z, 0)` in
+`ℂ²` and the divisors `{x = 0}` and `{x = y}`, both met transversally at
+`z = 0`, the map `z ↦ (z, ε)` meets them at `0` and at `ε`. So no single
+diffeomorphism of the glued domain can follow the marks of all data,
+and a family of diffeomorphisms for each datum would need either one map
+read at moving points or one pulled-back map for each datum, tied by
+transition equations that lose a derivative in `W^{1,r}`. The section
+therefore keeps one fixed domain for each `g` and takes one displacement
+`μ α k` for each extra mark `k` of each datum `α` as a finite unknown,
+two displacements being allowed to start at the same point. The
+unknown is `ζ = (ξ, ċ, ė, μ)`, with `v = exp_{u_g} ξ`. The equation rows
+`F_g ζ` are the thickened equation of `v` on the fixed domain, with the
+perturbation terms of `Gluing/ChartPoint.lean` at the moved marks
+(smooth in `μ`, since the chart points are smooth in the marks off the
+nodes). The incidence rows `H_g ζ` ask, for each `(α, k)`, that `v`,
+the time `t` and the moved flow line, read through the face map of `α`,
+meet the divisor of `α` at the moved mark `a α k + μ α k`, in the normal
+coordinates of a divisor chart.
+
+In `W^{1,r}` the evaluation at a moving point is differentiable at the
+smooth map `u_g` (point evaluation is continuous for `2 < r`, and
+`|ξ (a + h) - ξ a| ≤ C |h|^{1 - 2/r} ‖ξ‖_{W^{1,r}}` on a fixed patch, by
+Morrey), but it has no quadratic estimate on a ball: the bump
+`ξ = h^{2 - 2/r} f ((z - a) / h)` has `W^{1,r}` norm of order `h`, and
+for `f` with `f 1 ≠ f 0` the remainder `ξ (a + h) - ξ a` is a nonzero
+multiple of `h^{2 - 2/r}`, which is not `O(h²)` for any `r > 2`. Pardon's
+`x^i(ξ)`, differentiable for his `k ≥ 6`, is not available. So the
+section is solved in two steps (`Gluing/Newton.lean`), and the file
+gives what they use:
+
+- the affine incidence rows `A_g ζ = H_g 0 + dH_g(0) ζ`, and the
+  augmented map `Ŝ_g ζ = (F_g ζ, A_g ζ)`, whose derivative at `0` is
+  `D_g = (dF_g(0), dH_g(0))`, the derivative of the true section
+  `S_g = (F_g, H_g)` at `0`;
+- the two-point bound for the remainder `H_g - A_g`:
+  `|(H_g - A_g) ζ₁ - (H_g - A_g) ζ₂|` is at most a constant times
+  `‖dξ₁‖_∞ |μ₁ - μ₂| + |μ₂|^{1 - 2/r} ‖ζ₁ - ζ₂‖ + (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖`,
+  `‖dξ₁‖_∞` taken on fixed compact patches off the necks around the
+  marks, for `ζ₁`, `ζ₂` in a ball and a constant both independent of
+  `g` (off the necks `u_g` is `x.u`). With `ζ₁ = 0` it bounds
+  `(H_g - A_g) ζ` by `(|μ|^{1 - 2/r} + ‖ζ‖) ‖ζ‖`, with no derivative
+  of `ξ`;
+- `Floer.ThickenedTrajectory.surjective_gluingSectionDeriv_iff`: `D_g` at
+  `g = 0` is onto exactly when `sobolevL` is, with kernels identified.
+  At `g = 0` it is a block matrix `(A B; C M)`: `M` maps the
+  displacements to the incidence rows, is block diagonal over the pairs
+  `(α, k)`, and each block is invertible by the transversality of the
+  face map of `α` at its mark (`Floer.IsTransverseAt.normalEquiv`); `C`
+  may read one value of `ξ` in several rows. Eliminating `μ` gives
+  `A - B M⁻¹ C`, which is `sobolevL` with the terms of `markVelocity`, so
+  that `-M⁻¹ C` is `markCorrection`; the kernels correspond by
+  `ξ ↦ (ξ, -M⁻¹ C ξ)`, and a right side `y` of the incidence rows is met
+  by `μ = M⁻¹ (y - C ξ)` after `B M⁻¹ y` is taken from the right side of
+  the equation.
+
+Pardon's family `j_y` is kept for what it moves: the positions `y` of
+the nodes and of the attachment points, special points of the domain
+that never coincide. Tau Ceti's
+`Geometry/Manifold/Diffeomorph/PointMotion.lean` is not used on this
+route.
 
 **The uniform right inverse** (`Gluing/RightInverse.lean`).
 `Floer.ThickenedTrajectory.exists_rightInverse_gluingSectionDeriv`: for
@@ -2561,8 +2608,10 @@ coefficient fields of the frames, whose ends agree, both being the
 limit operator of the common orbit in the unitary loop frame. It takes
 the stabilizers `ι₁`, `ι₂` as given, so the sphere components, the node
 conditions, the finite-rank terms and the directions `ċ`, `ė`, `μ`
-enter as stabilizers. The weighted fields differ from the unweighted
-ones by `κ' • I` with `|κ'| ≤ δ`, and
+(one displacement for each mark of each datum) enter as stabilizers,
+and `L_g` identifies the kernel of `D_g` with `K` through the
+elimination of `μ` of the based section. The weighted fields differ
+from the unweighted ones by `κ' • I` with `|κ'| ≤ δ`, and
 `TauCeti.CylinderSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff_of_ae_norm_sub_le`
 (`Analysis/Sobolev/Cylinder/Glued/Family.lean`), whose perturbed fields
 need not have matching ends, gives one neck length for every pair of
@@ -2599,10 +2648,16 @@ which the file credits by name.
 
 **The quadratic estimate** (`Gluing/Quadratic.lean`).
 `Floer.ThickenedTrajectory.exists_norm_gluingRemainder_sub_le`: the
-remainder `N_g ζ = S_g ζ - S_g 0 - D_g ζ` satisfies
+remainder `N_g ζ = Ŝ_g ζ - Ŝ_g 0 - D_g ζ` of the map with the affine
+incidence rows satisfies
 `‖N_g ζ₁ - N_g ζ₂‖ ≤ (L / 2) (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖` on a ball of radius
 independent of `g`, the hypothesis of Tau Ceti's
-`TauCeti.exists_mem_range_norm_le_add_add_eq_zero`. On the cylinders, in
+`TauCeti.exists_mem_range_norm_le_add_add_eq_zero`. Its incidence part
+vanishes, so the estimate is one for the equation rows `F_g`, which
+depend on `μ` only through the perturbation terms, smooth in the marks,
+the point and the value of the map, and of order zero in `ξ`. The true
+incidence rows `H_g` have no such estimate (see the based section). On
+the cylinders, in
 the frames, it is Tau Ceti's
 `TauCeti.SymplecticForm.exists_pos_forall_norm_floerRemainder_sub_le`
 (`Floer/QuadraticEstimate.lean`) for the data read in the charts, with the
@@ -2621,15 +2676,36 @@ spaces:
 neighbourhood `𝒰` of `0` in the gluing parameters, a neighbourhood `𝒱`
 of `0` in `K` and `c > 0` such that for `g ∈ 𝒰` and `κ ∈ 𝒱` there is
 exactly one `ζ ∈ κ_g + LinearMap.range Q_g` with `‖ζ‖ ≤ c` and
-`S_g ζ = 0`.
+`S_g ζ = 0`, that is, `F_g ζ = 0` and `H_g ζ = 0` with the true
+incidence rows.
 
-It is Tau Ceti's `TauCeti.exists_norm_sub_le_add_add_eq_zero_and_sub_apply_eq`
-and `TauCeti.eq_of_add_add_eq_zero` (`Analysis/Normed/Operator/QuadraticCorrection/Basic.lean`)
-for the residual `S_g κ_g`, which tends to `0` by the error estimate and
-the quadratic estimate; continuity of `ζ` in `(g, κ)` is
-`TauCeti.exists_continuous_forall_add_add_eq_zero` of the same file, given
-the continuity of `S_g` and `Q_g` in `g` after the identification of the
-spaces for nearby `g` (Pardon's maps $f_i$, §C.10). Tau Ceti's
+It is proved in two steps, since only `Ŝ_g` has the quadratic estimate.
+First, for each small `b` in the finite-dimensional space of the
+incidence rows, Tau Ceti's
+`TauCeti.exists_norm_sub_le_add_add_eq_zero_and_sub_apply_eq` and
+`TauCeti.eq_of_add_add_eq_zero` (`Analysis/Normed/Operator/QuadraticCorrection/Basic.lean`),
+applied to `Ŝ_g - (0, b)`, which has the same derivative, right inverse
+and remainder as `Ŝ_g`, give exactly one `ζ_b ∈ κ_g + LinearMap.range Q_g`
+with `‖ζ_b‖ ≤ c` and `Ŝ_g ζ_b = (0, b)`; its residual is at most `|b|`
+plus a term that tends to `0` with `(g, κ)` by the error estimate,
+and `‖ζ_b - ζ_{b'}‖ ≤ C |b - b'|`, since `b` only shifts the right
+side. Second, `ζ_b` is a zero of `S_g` exactly when
+`b` is a fixed point of `T b = -(H_g - A_g) ζ_b`. By the two-point bound
+of the based section, `T` maps a small ball to itself and is a
+contraction there, for `c` small and then `(g, κ)` near `0`: `|μ_b|` and
+`‖ζ_b‖` are small, and `‖dξ_b‖_∞` on the patches tends to `0` with
+`(g, κ, b)` by interior elliptic regularity of `F_g ζ_b = 0` on the
+patches, where the data are smooth. Uniqueness: a zero `ζ` of `S_g`
+with `‖ζ‖ ≤ c` satisfies `Ŝ_g ζ = (0, A_g ζ)`, and `|A_g ζ|` is small by
+the bound with `ζ₁ = 0`, so `ζ = ζ_b` for `b = A_g ζ`, and `T b = b`.
+Continuity of `ζ` in `(g, κ)`: `ζ_b` is continuous in `(g, κ, b)` by
+`TauCeti.exists_continuous_forall_add_add_eq_zero` of the same file,
+given the continuity of `Ŝ_g` and `Q_g` in `g` after the identification
+of the spaces for nearby `g` (Pardon's maps $f_i$, §C.10), and the fixed
+point of a contraction that depends continuously on a parameter, with a
+uniform constant, depends continuously on it. Neither step needs a
+derivative in a parameter or a `C¹` estimate on differences of
+solutions. Tau Ceti's
 `TauCeti.SymplecticForm.exists_eventually_exists_mem_range_ae_floer_preglue_add`
 is the case of two cylinders in a vector space; it is not applied, since
 it is stated for one cylinder of maps into `V` with an unweighted
@@ -2645,9 +2721,11 @@ smooth: Tau Ceti's `Floer/Sobolev/Regularity.lean` read in the charts).
 
 **The gluing map and its converse.** `Gluing/Map.lean`: the class of
 `x.glue g κ` lies in `regLocus` of `A'` (as in §C.10:
-`Q_g` is an approximate right inverse there), `x.glue 0 0` is isomorphic
-to `x`, and `(g, κ) ↦ ⟦x.glue g κ⟧` is continuous into `thickenedModuli`
-with its Gromov topology (`Thickening/GromovTopology.lean`; as Pardon's
+`Q_g` is an approximate right inverse there; the linearization there
+has the true linearized incidence rows at the smooth solution, which
+differ from `dH_g(0)` by little in operator norm), `x.glue 0 0` is
+isomorphic to `x`, and `(g, κ) ↦ ⟦x.glue g κ⟧` is continuous into
+`thickenedModuli` with its Gromov topology (`Thickening/GromovTopology.lean`; as Pardon's
 continuity of gluing in §C.10). `Gluing/Surjectivity.lean`:
 `Floer.ThickenedTrajectory.eventually_exists_glue_iso`: every class near
 `⟦x⟧` is the class of some `x.glue g κ` (Pardon's §C.11), from the neck
@@ -2655,7 +2733,9 @@ estimate of `Floer.IsLoopChartAtTop` and Tau Ceti's
 `Floer/Pregluing/APriori.lean` and `Floer/Pregluing/Surjectivity.lean`
 (`exists_pos_eventually_norm_sub_add_norm_fderiv_sub_smulRight_le_of_neck`,
 `exists_pos_forall_eventually_exists_rightInverse_ae_eq_jet_sub_preglue`),
-read in the charts, and the uniqueness of `existsUnique_gluingCorrection`.
+read in the charts, and the uniqueness of `existsUnique_gluingCorrection`,
+for the `ζ` of the nearby trajectory, which has one displacement for
+each mark of each datum, coinciding marks included.
 Injectivity is not stated here: `K` contains the translations of the
 cylinders and the reparametrizations of the unstable spheres, which give
 isomorphic trajectories, and `LocalModel.lean` restricts `κ` to a slice
