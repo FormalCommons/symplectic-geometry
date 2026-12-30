@@ -81,12 +81,13 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (hU : ∀ w ∈ Metric.closedBall (0 : E) ρ,
     (q.symm w ∈ (negGradientFlow g hf).unstableSet r ↔ P w = 0))
 
-/-- **The derivative of a time map, read from a box chart, carries `ker P` onto the tangent space
-of the unstable set.** Let `q` be a box chart at `r` that reads the unstable set `W^u(r)` as
-`ker P` on the closed ball of radius `ρ`, `x₀` a point of the source of `q` read in the open
-ball with `P (q x₀) = 0`, `e` a chart at `φ_s x₀`, and `D` the linear equivalence, given by the
-differential of `e` at `φ_s x₀`, from the tangent space of the unstable set at `φ_s x₀` onto a
-subspace `V` of `E`. Then `SymplecticGeometry.unstableSetChartKerEquiv` inverted, followed by
+/-- **On `ker P`, the derivative of a time map read from a box chart is the transport of the
+tangent spaces of the unstable set.** Let `q` be a box chart at `r` that reads the unstable set
+`W^u(r)` as `ker P` on the closed ball of radius `ρ`, `x₀` a point of the source of `q` read in
+the open ball with `P (q x₀) = 0`, `e` a partial homeomorphism from `M` to `E`, and `D` a linear
+equivalence, given by the differential of `e` at `φ_s x₀`, from the tangent space of the unstable
+set at `φ_s x₀` onto a subspace `V` of `E`. Then `SymplecticGeometry.unstableSetChartKerEquiv`
+inverted, followed by
 `SymplecticGeometry.unstableSetTangentEquiv` and `D`, sends `v ∈ ker P` to the derivative of the
 time-`s` map at `x₀`, read through the differentials of `q` at `x₀` and of `e` at `φ_s x₀`,
 applied to `v`. -/
