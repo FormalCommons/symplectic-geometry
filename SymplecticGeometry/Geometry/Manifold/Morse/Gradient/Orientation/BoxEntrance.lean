@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Stable
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
+import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
@@ -288,10 +289,7 @@ theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
         (B.q.open_source.mem_nhds hx₁q)
     have hM := hq.tendsto_mfderiv_comp_mfderiv_comp_of_tendsto_mfderiv_chart_comp
       (k := negGradientFlow g hf s₁) hφs.contMDiffAt he hy₀e hy hι
-    exact (isBoundedBilinearMap_comp (𝕜 := ℝ) (E := C) (F := E)
-      (G := B.stable × B.unstable)).continuous.tendsto _ |>.comp
-        ((tendsto_const_nhds (x := (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable))).prodMk_nhds
-          hM)
+    exact tendsto_const_nhds.clm_comp hM
   have hsnd : ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L A₀ = F₀ := hF₀.symm
   obtain ⟨τ, hτ, hlim⟩ :=
     ContinuousLinearMap.exists_eventually_range_eq_range_prod_and_tendsto hA hsnd
@@ -303,8 +301,7 @@ theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
   have hsndA : Tendsto (fun n ↦ ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L A n) atTop
       (𝓝 (F₀ : C →L[ℝ] B.unstable)) := by
     rw [← hsnd]
-    exact (isBoundedBilinearMap_comp.continuous.tendsto _).comp
-      (tendsto_const_nhds.prodMk_nhds hA)
+    exact tendsto_const_nhds.clm_comp hA
   refine ⟨τ, _, hlim, ?_⟩
   filter_upwards [hτ, Orientation.eventually_exists_continuousLinearEquiv_and_map_eq_of_tendsto
     hsndA hι'] with n hn ⟨F, hF, hFo⟩
