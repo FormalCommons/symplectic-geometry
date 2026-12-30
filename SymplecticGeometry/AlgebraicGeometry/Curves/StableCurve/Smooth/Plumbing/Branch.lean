@@ -294,7 +294,7 @@ theorem ofHomogeneous_eq_ofHomogeneous_mulVec_iff {w : Fin 2 → K} (hZ : (Z e).
     OnePoint.ofHomogeneous w = OnePoint.ofHomogeneous (Z e *ᵥ ![σ e + u, 1]) ↔
       C.branchCoord Z σ e w 1 ≠ 0 ∧ C.branchAffineCoord Z σ e w = u := by
   rw [eq_comm, OnePoint.ofHomogeneous_eq_ofHomogeneous_iff
-    (fun h ↦ one_ne_zero (congrFun (Matrix.eq_zero_of_mulVec_eq_zero hZ h) 1)) hw,
+    (Matrix.mulVec_vecCons_one_ne_zero hZ _) hw,
     Matrix.det_of_mulVec_eq_zero_iff hZ (σ e) (σ e + u) hw, ← branchCoord_def,
     branchAffineCoord_def, add_right_inj, eq_comm]
 
