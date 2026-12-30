@@ -12,13 +12,13 @@ import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 
 /-!
-# Twists of sheaves of modules: stalks, pushforwards and pullbacks
+# Twists of sheaves of modules: stalks and pushforwards
 
 For a commutative ring `k`, a sheaf `F` of `k`-modules on a space `X` and a `k`-module `L`, the
 twist `Hom(L, F)` is the sheaf `(sheafCompose _ (ihom L)).obj F`, whose sections over `U` are the
 linear maps `L ⟶ F(U)`. This file reads, for these twists, the general isomorphisms of
-`SymplecticGeometry.Topology.Sheaves.Compose.Basic`, which move a functor `G` past stalks,
-pushforwards and pullbacks, on elements. When `L` is finitely presented, for instance finite and
+`SymplecticGeometry.Topology.Sheaves.Compose.Basic`, which move a functor `G` past stalks and
+pushforwards, on elements. When `L` is finitely presented, for instance finite and
 free, `ihom L` preserves filtered colimits (`ModuleCat.preservesFilteredColimits_ihom`), so the
 hypotheses of those isomorphisms hold for `G = ihom L`, and the stalk of `Hom(L, F)` at `x` is
 `Hom(L, F_x)`.
@@ -40,9 +40,6 @@ hypotheses of those isomorphisms hold for `G = ihom L`, and the stalk of `Hom(L,
 * `TopCat.Sheaf.stalkCompIso_ihom_stalkPushforward_pushforwardSheafComposeIso_hom_apply`: the
   form on germs, for `Hom(L, -)`, of
   `TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom`.
-* `TopCat.Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_trans`: composites that move a
-  twist past a pullback, curry, apply a morphism under the twist and move the twist back compose
-  along two steps, given that the precompositions and the morphisms do.
 -/
 
 public section
@@ -187,121 +184,6 @@ theorem stalkCompIso_ihom_stalkPushforward_pushforwardSheafComposeIso_hom_apply
     ((congrArg (· ≫ _) (ModuleCat.ihom_map_apply _ _)).trans (Category.assoc _ _ _))
 
 end PushforwardIhom
-
-section PullbackIhomTensorTrans
-
-variable {k : Type u} [CommRing k]
-
-open MonoidalCategory
-
-/-- **Moving twists past pullbacks is compatible with composing the comparisons of two steps.**
-For sheaves `FK`, `FJ`, `FI` of `k`-modules on spaces `ZK`, `ZJ`, `ZI`, maps `ιK : W ⟶ ZK`,
-`ιK' : W' ⟶ ZK`, `ιJ : W'' ⟶ ZJ`, `ψ' : W' ⟶ ZJ`, `ψ'' : W'' ⟶ ZI`, `ψ : W ⟶ ZI`,
-`j : W ⟶ W'` and `q : W ⟶ W''` with `j ≫ ιK' = ιK`, `q ≫ ιJ = j ≫ ψ'` and `q ≫ ψ'' = ψ`,
-consider composites `ιK^* Hom(LK, FK) ⟶ Hom(LI, ψ^* FI)` of four steps: the twist moved past
-`ιK^*` (`pullbackSheafComposeIso`), a natural transformation `σIK : ihom LK ⟶ ihom (Λ ⊗ LI)`
-followed by the currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, `Hom(LI, ΦIK)` for a
-morphism `ΦIK : Hom(Λ, ιK^* FK) ⟶ ψ^* FI`, and the twist moved back past `ψ^*`. Suppose that
-`ΦIK` is assembled from `ΦJK` and `ΦIJ` through `κ : ihom Λ ⟶ ihom (Λ₁ ⊗ Λ₂)` and the
-identifications of iterated pullbacks (`hΦ`), and that `σIK` and `κ` followed by the curryings
-agree with `σJK` and `σIJ` followed by the curryings (`hσ`). Then the composite along `ιK`
-and `ψ` is the composite of the same shape along `ιK'` and `ψ'`, pulled back by `j`, followed
-by the one along `ιJ` and `ψ''`, pulled back by `q`, up to those identifications. -/
-theorem pullbackSheafComposeIso_sheafComposeIhomTensorIso_trans
-    {LK LJ LI Λ Λ₁ Λ₂ : ModuleCat.{u} k} [Limits.PreservesFilteredColimits (ihom LK)]
-    [Limits.PreservesFilteredColimits (ihom LJ)] [Limits.PreservesFilteredColimits (ihom LI)]
-    [Limits.PreservesFilteredColimits (ihom Λ₁)] [Limits.PreservesFilteredColimits (ihom Λ₂)]
-    {W W' W'' ZK ZJ ZI : TopCat.{u}} {ιK : W ⟶ ZK} {ιK' : W' ⟶ ZK} {ιJ : W'' ⟶ ZJ}
-    {ψ' : W' ⟶ ZJ} {ψ'' : W'' ⟶ ZI} {ψ : W ⟶ ZI} {j : W ⟶ W'} {q : W ⟶ W''}
-    (ej : j ≫ ιK' = ιK) (eq : q ≫ ιJ = j ≫ ψ') (eψ : q ≫ ψ'' = ψ)
-    (FK : ZK.Sheaf (ModuleCat.{u} k)) (FJ : ZJ.Sheaf (ModuleCat.{u} k))
-    (FI : ZI.Sheaf (ModuleCat.{u} k))
-    (σIK : ihom LK ⟶ ihom (Λ ⊗ LI)) (σJK : ihom LK ⟶ ihom (Λ₁ ⊗ LJ))
-    (σIJ : ihom LJ ⟶ ihom (Λ₂ ⊗ LI)) (κ : ihom Λ ⟶ ihom (Λ₁ ⊗ Λ₂))
-    (ΦIK : (sheafCompose _ (ihom Λ)).obj ((Sheaf.pullback (ModuleCat.{u} k) ιK).obj FK) ⟶
-      (Sheaf.pullback (ModuleCat.{u} k) ψ).obj FI)
-    (ΦJK : (sheafCompose _ (ihom Λ₁)).obj ((Sheaf.pullback (ModuleCat.{u} k) ιK').obj FK) ⟶
-      (Sheaf.pullback (ModuleCat.{u} k) ψ').obj FJ)
-    (ΦIJ : (sheafCompose _ (ihom Λ₂)).obj ((Sheaf.pullback (ModuleCat.{u} k) ιJ).obj FJ) ⟶
-      (Sheaf.pullback (ModuleCat.{u} k) ψ'').obj FI)
-    (hΦ : ΦIK = (sheafCompose_map _ κ).app _ ≫
-      (CategoryTheory.Sheaf.sheafComposeIhomTensorIso Λ₁ Λ₂).hom.app _ ≫
-      (sheafCompose _ (ihom Λ₂)).map
-        ((sheafCompose _ (ihom Λ₁)).map
-            ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) ej).inv.app FK) ≫
-          (Sheaf.pullbackSheafComposeIso (ihom Λ₁) j).inv.app
-            ((Sheaf.pullback (ModuleCat.{u} k) ιK').obj FK) ≫
-          (Sheaf.pullback (ModuleCat.{u} k) j).map ΦJK ≫
-          (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := j) (g := ψ') rfl).hom.app FJ ≫
-          (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) eq).inv.app FJ) ≫
-      (Sheaf.pullbackSheafComposeIso (ihom Λ₂) q).inv.app
-        ((Sheaf.pullback (ModuleCat.{u} k) ιJ).obj FJ) ≫
-      (Sheaf.pullback (ModuleCat.{u} k) q).map ΦIJ ≫
-      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) eψ).hom.app FI)
-    (hσ : (sheafCompose_map _ σIK).app ((Sheaf.pullback (ModuleCat.{u} k) ιK).obj FK) ≫
-        (CategoryTheory.Sheaf.sheafComposeIhomTensorIso Λ LI).hom.app
-          ((Sheaf.pullback (ModuleCat.{u} k) ιK).obj FK) ≫
-        (sheafCompose _ (ihom LI)).map
-          ((sheafCompose_map _ κ).app ((Sheaf.pullback (ModuleCat.{u} k) ιK).obj FK) ≫
-            (CategoryTheory.Sheaf.sheafComposeIhomTensorIso Λ₁ Λ₂).hom.app
-              ((Sheaf.pullback (ModuleCat.{u} k) ιK).obj FK)) =
-      (sheafCompose_map _ σJK).app ((Sheaf.pullback (ModuleCat.{u} k) ιK).obj FK) ≫
-        (CategoryTheory.Sheaf.sheafComposeIhomTensorIso Λ₁ LJ).hom.app
-          ((Sheaf.pullback (ModuleCat.{u} k) ιK).obj FK) ≫
-        (sheafCompose_map _ σIJ).app
-          ((sheafCompose _ (ihom Λ₁)).obj ((Sheaf.pullback (ModuleCat.{u} k) ιK).obj FK)) ≫
-        (CategoryTheory.Sheaf.sheafComposeIhomTensorIso Λ₂ LI).hom.app
-          ((sheafCompose _ (ihom Λ₁)).obj ((Sheaf.pullback (ModuleCat.{u} k) ιK).obj FK))) :
-    (Sheaf.pullbackSheafComposeIso (ihom LK) ιK).hom.app FK ≫
-        (sheafCompose_map _ σIK).app _ ≫
-        (CategoryTheory.Sheaf.sheafComposeIhomTensorIso Λ LI).hom.app _ ≫
-        (sheafCompose _ (ihom LI)).map ΦIK ≫
-        (Sheaf.pullbackSheafComposeIso (ihom LI) ψ).inv.app FI =
-      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) ej).inv.app
-          ((sheafCompose _ (ihom LK)).obj FK) ≫
-        (Sheaf.pullback (ModuleCat.{u} k) j).map
-          ((Sheaf.pullbackSheafComposeIso (ihom LK) ιK').hom.app FK ≫
-            (sheafCompose_map _ σJK).app _ ≫
-            (CategoryTheory.Sheaf.sheafComposeIhomTensorIso Λ₁ LJ).hom.app _ ≫
-            (sheafCompose _ (ihom LJ)).map ΦJK ≫
-            (Sheaf.pullbackSheafComposeIso (ihom LJ) ψ').inv.app FJ) ≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := j) (g := ψ') rfl).hom.app
-          ((sheafCompose _ (ihom LJ)).obj FJ) ≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) eq).inv.app
-          ((sheafCompose _ (ihom LJ)).obj FJ) ≫
-        (Sheaf.pullback (ModuleCat.{u} k) q).map
-          ((Sheaf.pullbackSheafComposeIso (ihom LJ) ιJ).hom.app FJ ≫
-            (sheafCompose_map _ σIJ).app _ ≫
-            (CategoryTheory.Sheaf.sheafComposeIhomTensorIso Λ₂ LI).hom.app _ ≫
-            (sheafCompose _ (ihom LI)).map ΦIJ ≫
-            (Sheaf.pullbackSheafComposeIso (ihom LI) ψ'').inv.app FI) ≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) eψ).hom.app
-          ((sheafCompose _ (ihom LI)).obj FI) := by
-  subst hΦ
-  simp only [Functor.map_comp] at hσ
-  rw [← cancel_epi ((Sheaf.pullbackSheafComposeIso (ihom LK) ιK).inv.app FK),
-    Iso.inv_hom_id_app_assoc]
-  simp only [Functor.map_comp, Category.assoc]
-  rw [reassoc_of% hσ,
-    Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
-    Iso.inv_hom_id_app_assoc,
-    Sheaf.pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app_assoc]
-  conv_rhs => rw [NatTrans.naturality_assoc, NatTrans.naturality_assoc]
-  simp only [Functor.comp_map]
-  refine whisker_eq _ (whisker_eq _ ?_)
-  conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
-    Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app_assoc,
-    Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
-    Iso.inv_hom_id_app_assoc,
-    Sheaf.pullbackSheafComposeIso_inv_app_comp_sheafComposeIhomTensorIso_hom_app_assoc]
-  simp only [← Functor.map_comp_assoc]
-  conv_rhs => rw [NatTrans.naturality_assoc, NatTrans.naturality_assoc]
-  simp only [Functor.comp_map, Functor.map_comp, Category.assoc]
-  refine whisker_eq _ (whisker_eq _ ?_)
-  conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
-    Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app]
-
-end PullbackIhomTensorTrans
 
 end Sheaf
 
