@@ -61,7 +61,10 @@ along it (`TreeCurve.Iso.restrictMarking`) are such marks `m`.
   of the restriction onto its components;
   `SymplecticGeometry.StableCurve.TreeCurve.pointToward_restrict_of_restrictIncl_eq`: a mark of the
   restriction at a mark of `C` has the projections of that mark.
-* `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrictIncl_restrict_apply`,
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrictIncl_toIso_restrict_apply`: the
+  restriction of an isomorphism of nodal curves acts as the isomorphism, through the maps of
+  normalizations;
+  `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrictIncl_restrict_apply`,
   `SymplecticGeometry.StableCurve.TreeCurve.Iso.coe_vertexEquiv_restrict_apply`: the restriction
   of an isomorphism acts as the isomorphism on points and on components;
   `SymplecticGeometry.StableCurve.TreeCurve.Iso.apply_restrictIncl_restrictMarking_point`: the
@@ -225,6 +228,16 @@ namespace Iso
 
 variable {C C' : TreeCurve L} {S : Set C.V} {S' : Set C'.V}
 
+/-- **The restriction of an isomorphism of nodal curves acts as the isomorphism**, through the
+maps of normalizations of the two restrictions: for an isomorphism `e : C ≅ C'` whose component
+map carries `S` onto `S'`, the restriction of `e.toIso` to `S` and `S'` agrees with `e`. -/
+@[simp]
+theorem restrictIncl_toIso_restrict_apply (e : C.Iso C')
+    (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S') (x : Σ _ : S, OnePoint ℂ) :
+    C'.restrictIncl S' (e.toIso.restrict S S' hv x) = e (C.restrictIncl S x) := by
+  rw [restrictIncl_def, restrictIncl_def, ← AuxiliaryIso.coe_toIso]
+  exact NodalGluing.Iso.sigmaMap_restrict_apply _ S S' hv x
+
 /-- **Marks carried back along a restricted isomorphism.** For an isomorphism `e : C ≅ C'` whose
 component map carries `S` onto `S'`, the marks `m'` on the restriction of the gluing data of `C'`
 to `S'`, carried back to the restriction of that of `C` to `S` along the inverse of the restricted
@@ -232,6 +245,19 @@ isomorphism of nodal curves. -/
 def restrictMarking (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
     (m' : Marking (C'.data.restrict S') L') : Marking (C.data.restrict S) L' :=
   m'.map (e.toIso.restrict S S' hv).symm
+
+theorem restrictMarking_def (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (m' : Marking (C'.data.restrict S') L') :
+    e.restrictMarking hv m' = m'.map (e.toIso.restrict S S' hv).symm :=
+  (rfl)
+
+/-- The mark of `l` of `e.restrictMarking hv m'` is the image of the mark of `l` of `m'` under
+the inverse of the restricted isomorphism of nodal curves. -/
+@[simp]
+theorem point_restrictMarking (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (m' : Marking (C'.data.restrict S') L') (l : L') :
+    (e.restrictMarking hv m').point l = (e.toIso.restrict S S' hv).symm (m'.point l) := by
+  rw [restrictMarking_def, Marking.point_map]
 
 /-- The isomorphism `e` sends each mark of `e.restrictMarking hv m'`, read through the map of
 normalizations of the restriction to `S`, to the mark of the same label of `m'`, read through the
@@ -241,8 +267,7 @@ theorem apply_restrictIncl_restrictMarking_point (e : C.Iso C')
     (l : L') :
     e (C.restrictIncl S ((e.restrictMarking hv m').point l)) =
       C'.restrictIncl S' (m'.point l) := by
-  rw [restrictIncl_def, restrictIncl_def, ← AuxiliaryIso.coe_toIso,
-    ← NodalGluing.Iso.sigmaMap_restrict_apply _ S S' hv, restrictMarking, Marking.point_map,
+  rw [point_restrictMarking, ← restrictIncl_toIso_restrict_apply e hv,
     NodalGluing.Iso.apply_symm_apply]
 
 variable [DecidablePred (· ∈ S)] [DecidablePred (· ∈ S')]
@@ -259,42 +284,46 @@ def restrict (e : C.Iso C') (hS : (serreGraph C.data).IsConvex S)
     (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
     (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l)) :
     (C.restrict S hS hne m).Iso (C'.restrict S' hS' hne' m') :=
-  Iso.mk' (e.toIso.restrict S S' hv) fun l ↦ C'.injective_restrictIncl S' <| by
-    rw [← hm l, restrictIncl_def, restrictIncl_def, ← AuxiliaryIso.coe_toIso]
-    exact NodalGluing.Iso.sigmaMap_restrict_apply _ S S' hv _
+  Iso.mk' (e.toIso.restrict S S' hv) fun l ↦ C'.injective_restrictIncl S' <|
+    (restrictIncl_toIso_restrict_apply e hv _).trans (hm l)
 
 variable (hS : (serreGraph C.data).IsConvex S) (hS' : (serreGraph C'.data).IsConvex S')
   (hne : S.Nonempty) (hne' : S'.Nonempty) (m : Marking (C.data.restrict S) L')
   (m' : Marking (C'.data.restrict S') L')
 
+theorem restrict_def (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l)) :
+    e.restrict hS hS' hne hne' m m' hv hm =
+      Iso.mk' (e.toIso.restrict S S' hv) fun l ↦ C'.injective_restrictIncl S' <|
+        (restrictIncl_toIso_restrict_apply e hv _).trans (hm l) :=
+  (rfl)
+
 /-- The underlying isomorphism of nodal curves of the restriction of `e` is the restriction of
 that of `e`. -/
+@[simp]
 theorem toIso_restrict (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
     (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l)) :
-    (e.restrict hS hS' hne hne' m m' hv hm).toIso = e.toIso.restrict S S' hv :=
-  toIso_mk' ..
+    (e.restrict hS hS' hne hne' m m' hv hm).toIso = e.toIso.restrict S S' hv := by
+  rw [restrict_def, toIso_mk']
 
 /-- **The restriction of an isomorphism acts as the isomorphism**, through the maps of
 normalizations of the two restrictions. -/
-@[simp]
 theorem restrictIncl_restrict_apply (e : C.Iso C')
     (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
     (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l))
     (x : Σ _ : S, OnePoint ℂ) :
     C'.restrictIncl S' (e.restrict hS hS' hne hne' m m' hv hm x) = e (C.restrictIncl S x) := by
-  rw [restrict, coe_mk', restrictIncl_def, restrictIncl_def, ← AuxiliaryIso.coe_toIso]
-  exact NodalGluing.Iso.sigmaMap_restrict_apply _ S S' hv x
+  rw [← AuxiliaryIso.coe_toIso, toIso_restrict]
+  exact restrictIncl_toIso_restrict_apply e hv x
 
 /-- The restriction of an isomorphism carries a component of `S` to its image under the
 isomorphism. -/
-@[simp]
 theorem coe_vertexEquiv_restrict_apply (e : C.Iso C')
     (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
     (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l)) (v : S) :
     ((e.restrict hS hS' hne hne' m m' hv hm).toIso.vertexEquiv v : C'.V) =
       e.toIso.vertexEquiv v := by
-  rw [toIso_restrict]
-  exact NodalGluing.Iso.coe_vertexEquiv_restrict_apply _ S S' hv v
+  simp
 
 end Iso
 
