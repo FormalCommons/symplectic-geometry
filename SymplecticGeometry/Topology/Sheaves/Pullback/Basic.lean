@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
+import TauCeti.Topology.Sheaves.Stalks.Pullback
 
 /-!
 # Instances for the pullback of sheaves on topological spaces
@@ -25,11 +26,17 @@ and `TopCat.Sheaf.isRightAdjoint_pushforward`: `TopCat.Sheaf.isLeftAdjoint_pullb
 shows that the pullback is additive when the category of values is preadditive
 (`TopCat.Sheaf.additive_pullback`), by Mathlib's `CategoryTheory.Adjunction.left_adjoint_additive`
 applied to the additive pushforward `TopCat.Sheaf.additive_pushforward`.
+
+Finally, Tau Ceti's `TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom` writes the unit
+`F ⟶ f_* f^* F` as the presheaf unit followed by sheafification and the inverse of Mathlib's
+`TopCat.Sheaf.pullbackIso`. Following the unit by the pushforward of `pullbackIso` cancels that
+inverse
+(`TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_comp_map_pullbackIso_hom_app_hom`).
 -/
 
 public section
 
-open CategoryTheory Limits
+open CategoryTheory Limits TopologicalSpace
 
 universe w
 
@@ -54,6 +61,28 @@ instance additive_pullback [Preadditive A] (f : TopCat.of X ⟶ TopCat.of Y) :
     (pullback A f).Additive :=
   (pullbackPushforwardAdjunction A f).left_adjoint_additive
 
+
+/-- The unit `F ⟶ f_* f^* F` of the adjunction between the sheaf pullback and the pushforward,
+followed by the pushforward of Mathlib's identification `TopCat.Sheaf.pullbackIso` of `f^* F` with
+the sheafified presheaf pullback, is, as a morphism of presheaves, the unit of the presheaf
+pullback followed by the pushforward of the sheafification map. -/
+theorem pullbackPushforwardAdjunction_unit_app_comp_map_pullbackIso_hom_app_hom
+    {X Y : TopCat.{w}} (f : X ⟶ Y) (F : Y.Sheaf A) :
+    ((pullbackPushforwardAdjunction A f).unit.app F ≫
+        (pushforward A f).map ((pullbackIso A f).hom.app F)).hom =
+      (Presheaf.pullbackPushforwardAdjunction A f).unit.app F.presheaf ≫
+        (Presheaf.pushforward A f).map (toSheafify (Opens.grothendieckTopology X)
+          ((Presheaf.pullback A f).obj F.presheaf)) := by
+  have hc : (Presheaf.pushforward A f).map ((pullbackIso A f).inv.app F).hom ≫
+      (Presheaf.pushforward A f).map ((pullbackIso A f).hom.app F).hom = 𝟙 _ := by
+    rw [← Functor.map_comp, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id_app]
+    exact CategoryTheory.Functor.map_id _ _
+  rw [ObjectProperty.FullSubcategory.comp_hom, pullbackPushforwardAdjunction_unit_app_hom,
+    pushforward_map]
+  -- `rw [Category.assoc]` does not apply: the middle objects of the composites in
+  -- `pullbackPushforwardAdjunction_unit_app_hom` agree only after unfolding
+  refine ((Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))).trans ?_
+  exact congrArg _ ((congrArg _ hc).trans (Category.comp_id _))
 end TopCat.Sheaf
 
 end

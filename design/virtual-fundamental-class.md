@@ -960,9 +960,8 @@ them fails.
      condition, by the first point through
      `quasiIso_partialVirtualSliceComplexHom_app`.
      Local orientability is not used.
-5. `PartialComplex/HomologyZero.lean` (about 600 lines; its issue may
-   split the boundary forms of the cross product and the boundary square
-   off). For a locally orientable `𝒜` with `hΓ`:
+5. `PartialComplex/HomologyZero.lean` (its issue may split the boundary
+   square off). For a locally orientable `𝒜` with `hΓ`:
    - `partialVirtualComplexHomologyZeroIso 𝒜 k hΓ h𝒜 hIJ hJB :
      𝓗⁰(𝒜.partialVirtualComplex k d I hJB) ≅
      ((W.extendByZero _).obj (W.sheafRestrict.obj
@@ -972,24 +971,46 @@ them fails.
      `virtualOrientationSheaf 𝒜 k`. These are isomorphisms of K-presheaves
      on `X` from $\mathcal H^0$ to the germs of $j_!j^*\mathfrak
      o_{X\,\mathrm{rel}\,\partial}$ and $j_!j^*\mathfrak o_X$, for $j$ the
-     inclusion of $V_I\cap V_J$. They are built on the slice complexes, as
-     the composite of:
-     - the cross product with the orientation line of $F=E_{B\setminus I}$,
-       written first, over the base $Y_{IJ}$, which has boundary. The
-       library's `orientationLineCrossKSheafIso` assumes a base without
-       boundary, so this file adds its boundary forms, with
-       `orientationLineCrossKPresheafHom` as the map in both. In the
-       relative case the source is `orientationRelBoundaryKSheaf` of
-       $Y_{IJ}$ and the target the pullback along the zero section of that
-       of $F\times Y_{IJ}$, charted on the half-space of $f\circ{\rm snd}$
-       for the functional `f` of the half-space of $Y_{IJ}$ (these product
-       charts are new, a few dozen lines). Both are K-sheaves by Tau Ceti's
-       `isKSheaf_localHomologyKPresheaf_halfSpace`, and the map is an
-       isomorphism over any Hausdorff base
-       (`isIso_orientationLineCrossKPresheafHom`).
-       In the absolute case both sides are $\mathcal H^0$ of
+     inclusion of $V_I\cap V_J$. Let $a=d+e_I$ and $n=d+m_B$. If $a<0$,
+     $Y_{IJ}$ is empty (`isEmpty_regLocusSlice_of_neg`), hence so is
+     $W_{IJ}$, the image of the zeros above it, and both sides vanish.
+     This case is taken apart because the slice isomorphisms below take
+     $a$ and $n$ as natural numbers. If $a\ge0$, the isomorphisms are built
+     on the slice complexes, as the composite of:
+     - in the relative case, `partialVirtualSliceComplexHomologyZeroIso`
+       (`PartialComplex/SliceHomologyZero.lean`), which identifies
+       $\mathcal H^0$ of `partialVirtualSliceComplex` with the K-presheaf
+       $K\mapsto(H_a(Y_{IJ},Y_{IJ}\setminus L_K;k)\otimes\mathfrak
+       o_{E_I}^\vee)^{\Gamma_J}$ (`regLocusSliceTwistedLocalHomology`). It
+       passes from invariant chains to invariant homology, applies the
+       slice isomorphism `deformationSliceLocalHomologyIso`
+       (`PartialComplex/SliceTwist.lean`) as an isomorphism of
+       representations of $\Gamma_B$, and compares the invariants of
+       $\Gamma_B$ with those of $\Gamma_J$. The slice isomorphism,
+       $H_n(F\times Y_{IJ},F\times Y_{IJ}\setminus\{0\}\times L_K;
+       \mathfrak o_{E_B}^\vee)\cong H_a(Y_{IJ},Y_{IJ}\setminus
+       L_K;k)\otimes\mathfrak o_{E_I}^\vee$ for $F=E_{B\setminus I}$
+       written first, is the cross product with the orientation line of
+       $F$ along the closed sets $L_K$ (`orientationLineCrossTensorIso`),
+       which neither looks at the boundary of $Y_{IJ}$ nor needs $L_K$ to
+       be compact, composed with the splitting $k\otimes\mathfrak
+       o(E_B)\cong(k\otimes\mathfrak o(E_{B\setminus
+       I}))\otimes(k\otimes\mathfrak o(E_I))$ of
+       `Representation.orientationSplittingKoszul`. That splitting is the
+       orientation of $E_B\cong E_{B\setminus I}\times E_I$, with no
+       further sign, since exchanging the factors gives the Koszul sign
+       (`baseChangeOrientationModuleCrossEquiv_symm_comm`); it cancels
+       $\mathfrak o_{E_{B\setminus I}}$ and leaves $\mathfrak
+       o_{E_I}^\vee$. The relative boundary form of the cross product on
+       the compacts of $Y_{IJ}$, `orientationLineCrossRelBoundaryKSheafIso`,
+       is not used on this route; it is kept, as the relative counterpart
+       of the absolute form below;
+     - in the absolute case, the cross product with the orientation line
+       of $F$, written first, over the base $Y_{IJ}$, which has boundary,
+       with the same splitting. Both sides are $\mathcal H^0$ of
        `relativeConeKPresheafOf`, K-sheaves by purity (step 4 and Tau
-       Ceti's `IsPure.isKSheaf_homology_zero`). The map is new: the
+       Ceti's `IsPure.isKSheaf_homology_zero`), and the isomorphism is
+       `relativeConeOrientationLineCrossBoundaryKSheafIso`: the
        chain-level cross product of pairs (`shufflePair`, which underlies
        `singularHomologyCrossRelPair`) with a cycle of $(F,F\setminus0)$
        that represents the generator commutes with the inclusion of
@@ -1000,36 +1021,53 @@ them fails.
        case and the cross product over $\partial Y_{IJ}$, which has no
        boundary; the squares with the connecting maps commute by
        `singularHomologyCrossRelPair_comp_singularHomologyδOfSubset`.
-       These boundary forms count for about 150 of the step's lines;
-     - the splitting $k\otimes\mathfrak o(E_B)\cong(k\otimes\mathfrak
-       o(E_{B\setminus I}))\otimes(k\otimes\mathfrak o(E_I))$ of
-       `Representation.orientationSplittingKoszul`. It is the orientation
-       of $E_B\cong E_{B\setminus I}\times E_I$, with no further sign, since
-       exchanging the factors gives the Koszul sign
-       (`baseChangeOrientationModuleCrossEquiv_symm_comm`), and it cancels
-       $\mathfrak o_{E_{B\setminus I}}$ and leaves $\mathfrak o_{E_I}^\vee$;
-     - the local homology of $Y_{IJ}$ along $L_K$ in degree $d+e_I$. In
-       the relative case it is `orientationRelBoundaryKSheaf` of $Y_{IJ}$,
-       whose sheaf `orientationRelBoundarySheafIso` identifies with
-       $j_!j^*\mathfrak o_{Y_{IJ}}$ for the interior of $Y_{IJ}$; Tau
+       For $a=0$, $Y_{IJ}$ has no boundary and
+       `orientationLineCrossKSheafIso` applies;
+     - the local homology of $Y_{IJ}$ along $L_K$ in degree $a$, read only
+       at the compacts $K\subseteq W_{IJ}$, since the gluing below compares
+       the two sides on $W_{IJ}$. For such `K`, $L_K$ is the image, under
+       the inclusion `regZeroSetOverlapSliceMap` in $Y_{IJ}$, of the
+       preimage of `K` under the footprint map `regZeroSetOverlapFootprint`
+       from the zeros $L$ of $Z_J$ above $W_{IJ}$. That map is closed
+       (`isClosedMap_regZeroSetOverlapFootprint`) and has finite fibres,
+       the orbits of $\Gamma_J$, so it is proper and $L_K$ is compact. For
+       a compact `K` that leaves $W_{IJ}$, $L_K$ is closed but in general
+       not compact, and $H_a(Y_{IJ},Y_{IJ}\setminus L_K;k)$ is then the
+       compactly supported sections over $L_K$ rather than all of them; the
+       route never reads it there. In the relative case, for $a>0$, the local
+       homology at a compact $L_K$ is `orientationRelBoundaryKSheaf` of
+       $Y_{IJ}$, whose sheaf `orientationRelBoundarySheafIso` identifies
+       with $j_!j^*\mathfrak o_{Y_{IJ}}$ for the interior of $Y_{IJ}$; Tau
        Ceti's `localChainKPresheafHomologyIso` gives only this relative
-       form. In the absolute case it is $\mathcal H^0$ of the cone
-       `relativeConeKPresheafOf` along $\partial Y_{IJ}$, whose sheaf
-       `orientationSheafRelativeConeIso` identifies with $\mathfrak
+       form. For $a=0$, $Y_{IJ}$ has no boundary and it is Tau Ceti's
+       `orientationKSheaf`. In the absolute case it is $\mathcal H^0$ of
+       the cone `relativeConeKPresheafOf` along $\partial Y_{IJ}$, whose
+       sheaf `orientationSheafRelativeConeIso` identifies with $\mathfrak
        o_{Y_{IJ}}$ (`relativeConeHomologyZeroSheafIso` for its form as an
        extension by zero);
-     - $\mathfrak o_{Y_{IJ}}\cong\psi_{IJ}^*\mathfrak o_{X_I^{\rm reg}}$
-       (`orientationSheafPullbackIsoOfIsLocalHomeomorph`), and pullback of
-       sections along the quotient $\psi_{IJ}\colon L_K\to Z_I$ by
-       $\Gamma_{J\setminus I}$, as `chartOrientationSheafOverlapIso` does.
-       This gives the sections of `chartOrientationSheaf 𝒜 k I` over $K\cap
-       W_{IJ}$;
-     - `virtualOrientationSheafFootprintIso` at `I`.
+     - the passage from these sections over $L_K$, twisted by $\mathfrak
+       o_{E_I}^\vee$ and invariant under $\Gamma_J$, to the sections over
+       `K` of the restriction to $W_{IJ}$ of the virtual orientation
+       sheaf. In the absolute case it is
+       `regZeroSetOverlapSliceVirtualOrientationIso`
+       (`PartialComplex/OverlapSliceOrientation.lean`), which composes
+       $\mathfrak o_{Y_{IJ}}\cong\psi_{IJ}^*\mathfrak o_{X_I^{\rm reg}}$
+       (`orientationSheafPullbackIsoOfIsLocalHomeomorph`), the quotient by
+       $\Gamma_{J\setminus I}$ as `chartOrientationSheafOverlapIso` takes
+       it, and `virtualOrientationSheafFootprintIso` at `I`. In the
+       relative case it is `regZeroSetOverlapSliceRelBoundaryIso`, which
+       carries the pullback of $j_!j^*\mathfrak o_{Y_{IJ}}$ to $L$ to the
+       extension by zero from the points of $L$ off $\partial X$, followed
+       by `regZeroSetOverlapSliceVirtualRelBoundaryIso`, with
+       `regZeroSetOverlapSliceVirtualRelBoundaryIso_eq_of_regLocusDim_eq_zero`
+       for $a=0$ (`PartialComplex/OverlapSliceRelBoundary.lean`).
 
      Both sides are K-sheaves with zero stalks off $W_{IJ}$, so the
      isomorphism is `homologyZeroIsoOfSheafIso` applied to the sheaf
      isomorphism on $W_{IJ}$ given by `IsPure.homologyZeroSheaf` and
-     `Opens.isoExtendByZeroObj`.
+     `Opens.isoExtendByZeroObj`. That sheaf isomorphism is determined by
+     the K-presheaves at the compacts of $W_{IJ}$, where the composite
+     above is defined.
    - `partialVirtualComplexHomologyZeroIso_arrow` and
      `absolutePartialVirtualComplexHomologyZeroIso_arrow`: for
      $I\subseteq I'\subseteq J'\subseteq J\subseteq B$, the isomorphisms
