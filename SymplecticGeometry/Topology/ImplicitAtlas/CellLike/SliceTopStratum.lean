@@ -77,6 +77,16 @@ variable (k : Type u) [CommRing k]
 local notation3:max "𝕆 " I:max J:max =>
   ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
 
+/-- Proves `finrank ℝ ℝ^m = finrank ℝ ℝ^n` for two of the dimensions of the proof below, using
+`dim t = d`. -/
+local macro "finrank_tac" : tactic =>
+  `(tactic| (simp only [finrank_ulift, finrank_euclideanSpace_fin, regLocusDim_def]; congr 1; omega))
+
+/-- Proves `I.interior M = I'.interior M` for two models of a manifold without boundary: both
+interiors are all of `M`. -/
+local macro "interior_tac" : tactic =>
+  `(tactic| exact ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)
+
 open IsManifoldBoundaryPair IsNormalCoordinate in
 /-- **The slice comparisons commute with the orientation sheaves of closed strata of full
 dimension.** For `I ⊆ J` and a stratum `t` with `dim t = d`, write `D = Y_J^t ↓∩ C_IJ`,
@@ -226,6 +236,26 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
     (pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
       hN' k hf' hν' EtI hφ' hg' (by ext; rfl) rfl)
   conv_rhs => rw [hs]; simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+  have hslice :=
+    hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq k hν'
+      (by finrank_tac) (by finrank_tac) (Homeomorph.refl _) φC (fun _ ↦ rfl)
+      (ContinuousLinearEquiv.refl ℝ _) rfl
+  rw [ContinuousLinearEquiv.toLinearEquiv_refl] at hslice
+  rw [Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map (A := ModuleCat.{u} k)
+    (Z := TopCat.of (jY ⁻¹' D)) (f := ofHom φ') (g := ofHom φC.toContinuousMap) (h := ofHom φJ)
+    (by ext; rfl), (Iso.eq_comp_inv _).2 hslice]
+  have hbc : ((LinearEquiv.refl ℤ (orientationModule ((α : (J \ I : Finset A)) → E α))).baseChange
+      ℤ k _ _).symm.toLinearMap = LinearMap.id := by ext x; simp
+  simp only [LinearEquiv.orientationModuleEquiv_refl, hbc, ModuleCat.ofHom_id,
+    MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
+    Iso.inv_hom_id_app_assoc]
+  let := hνJ.chartedSpace
+  let := hν'.chartedSpace
+  rw [pullback_map_orientationSheafPullbackIsoOfFinrankEq_inv_comp_pullbackIsoOfIsLocalHomeomorph k
+    EtI EsI HtI HsI (by finrank_tac) (by interior_tac) φC φJ φ' hφJ hφ' (by ext; rfl)]
+  rw [orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _ (by interior_tac)]
   done
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
