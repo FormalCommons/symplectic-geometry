@@ -202,7 +202,7 @@ theorem singularKronecker_uliftIntegralCohomologyIso_hom (n : ℕ)
 
 /-- The Kronecker pairing of the unit class `TopCat.integralCohomologyOne` with zeroth homology is
 the augmentation followed by `ULift ℤ ≃ ℤ`. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem singularKronecker_integralCohomologyOne :
     X.singularKronecker ℤ 0 X.integralCohomologyOne =
       X.singularHomology₀ε _ ≫ ModuleCat.ofHom ULift.moduleEquiv.toLinearMap :=

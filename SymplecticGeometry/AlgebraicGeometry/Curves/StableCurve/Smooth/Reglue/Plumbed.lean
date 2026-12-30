@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # The plumbed domain of the regluing parameters, in tree coordinates
@@ -200,6 +201,48 @@ theorem isOpen_regluePlumbedDomain : IsOpen (C.regluePlumbedDomain Z σ τ v) :=
   refine isOpen_iInter_of_finite fun e ↦ isOpen_iInter_of_finite fun _ ↦
     isOpen_iInter_of_finite fun _ ↦ isOpen_lt ?_ ?_ <;>
   fun_prop
+
+open Filter Topology in
+/-- **The coordinates of a point that is not special lie in the plumbed domain.** Let every
+`Z e` be invertible, and let `y` be homogeneous coordinates of the actual special points of `C`
+(`hyC`) with `y (inl e) = Z e *ᵥ ![0, 1]`. For a point `z` of the component `v` that is not
+special, the homogeneous coordinates of `z` lie in the plumbed domain of `(σ, τ)` on `v` for all
+`(σ, τ)` near `(0, 0)`. -/
+theorem eventually_toHomogeneous_mem_regluePlumbedDomain
+    (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) (hdet : ∀ e, (Z e).det ≠ 0)
+    (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2) {v : C.V}
+    {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v) :
+    ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+      OnePoint.toHomogeneous z ∈ C.regluePlumbedDomain Z p.1 p.2 v := by
+  set w₀ := OnePoint.toHomogeneous z
+  have hev (e : (serreGraph C.data).E) : ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) ×
+      (C.Flag → ℂ)), (flagPoint C.data e).1 = v →
+        ‖p.2 e.1‖ * ‖C.branchCoord Z p.1 e w₀ 1‖ < ‖C.branchCoord Z p.1 e w₀ 0‖ := by
+    by_cases he : (flagPoint C.data e).1 = v
+    · -- At `σ = 0`, the coordinates of `z` are independent of those of the flag point of `e`.
+      have h0 : C.branchCoord Z 0 e w₀ 0 ≠ 0 := fun h ↦ hz <| by
+        have hd := (C.branchCoord_apply_zero_eq_zero_iff Z 0 e w₀).1 h
+        rw [Pi.zero_apply, ← hZ] at hd
+        have hy0 : y (.inl e) ≠ 0 := by
+          rw [hZ]; exact mulVec_vecCons_one_ne_zero (hdet e) 0
+        have hzy := (OnePoint.ofHomogeneous_eq_ofHomogeneous_iff hy0
+          (OnePoint.toHomogeneous_ne_zero z)).2 hd
+        rw [OnePoint.ofHomogeneous_toHomogeneous, hyC] at hzy
+        exact C.marking.mem_specialPoints_iff_exists_specialPoint.2
+          ⟨.inl e, by rw [C.marking.specialPoint_inl, he], hzy⟩
+      have hc₁ : Continuous fun p : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) ↦
+          ‖p.2 e.1‖ * ‖C.branchCoord Z p.1 e w₀ 1‖ := by
+        fun_prop
+      have hc₀ : Continuous fun p : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ) ↦
+          ‖C.branchCoord Z p.1 e w₀ 0‖ := by
+        fun_prop
+      refine (hc₁.continuousAt.eventually_lt hc₀.continuousAt ?_).mono fun _ h _ ↦ h
+      simpa only [Prod.snd_zero, Prod.fst_zero, Pi.zero_apply, norm_zero, zero_mul] using
+        norm_pos_iff.2 h0
+    · exact Eventually.of_forall fun _ h ↦ absurd h he
+  filter_upwards [eventually_all.2 hev] with p hp
+  exact C.mem_regluePlumbedDomain_iff.2 fun e he _ ↦ hp e he
 
 end TreeCurve
 

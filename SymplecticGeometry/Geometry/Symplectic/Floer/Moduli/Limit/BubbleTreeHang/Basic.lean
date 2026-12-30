@@ -129,6 +129,16 @@ variable {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {T : Bubbl
   {u : T.ι → OnePoint ℂ → M} {L : Set T.ι} {s : Type*} {S : s → BubbleLevelTree 0}
   {V : ∀ b, (S b).ι → OnePoint ℂ → M} {ιT : T.ι ↪ R.ι} {ιS : ∀ b, (S b).ι ↪ R.ι}
 
+/-- **A level of `T` outside `L` has as many children in `R` as in `T`.** -/
+theorem natCard_parent_eq_some_eq (h : R.IsHangEmbedding U T u L V ιT ιS) {a : T.ι}
+    (ha : a ∉ L) :
+    Nat.card {r // R.parent r = some (ιT a)} = Nat.card {j // T.parent j = some a} := by
+  refine le_antisymm (Nat.card_le_card_of_surjective
+    (Subtype.map ιT fun _ ↦ h.inl.parent_apply_of_parent_eq_some) fun r ↦ ?_)
+    (h.inl.natCard_parent_eq_some_le a)
+  obtain ⟨j, hj, hp⟩ := h.exists_eq_inl_of_parent_eq_some r a r.property ha
+  exact ⟨⟨j, hp⟩, Subtype.ext hj.symm⟩
+
 /-- The root of `R` is that of `T`. -/
 theorem root_eq (h : R.IsHangEmbedding U T u L V ιT ιS) : R.root = ιT T.root :=
   h.inl.apply_root.symm
@@ -560,8 +570,11 @@ theorem isConstLevelsEmbedding_hangConst (u : T.ι → OnePoint ℂ → M)
   rw [funext fun b ↦ hangInr_apply_of_eq T i q hqw S P e hl hleaf p b (S b).root]
   -- `hang`, `hangSphere`, `hangInl` and `hangConst` are, by definition, the graft of the trees
   -- with replaced leaves onto `hangSingles`, its spheres and its embeddings
-  exact (isReplaceLeavesEmbedding_replaceLeaves (P p) (e p) (hl p) (hleaf p) (fun b ↦ S b.val)
-    (fun b ↦ V b.val) _ h2).toIsConstLevelsEmbedding.map_isLevelMap
+  have h := (isReplaceLeavesEmbedding_replaceLeaves (P p) (e p) (hl p) (hleaf p)
+    (fun b ↦ S b.val) (fun b ↦ V b.val) (u i (equivRealProdCLM.symm p.val : ℂ))
+    h2).toIsConstLevelsEmbedding
+  simp only [replaceLeavesInrEmbedding_apply] at h
+  exact h.map_isLevelMap
     (isFullSubtreeEmbedding_graftInr (T := T.hangSingles i q hqw S) _ _ p).toIsLevelMap
     (graft_parent_graftInr_root ..) ((graft_w_graftInr ..).trans (w_root _))
 

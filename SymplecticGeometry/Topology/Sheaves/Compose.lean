@@ -51,7 +51,9 @@ Both `G ∘ f_* F` and `f_* (G ∘ F)` have the sections `G(F(f⁻¹ U))` over `
 `TopCat.Sheaf.pushforwardSheafComposeIso` at a sheaf `F`, is the identity on them. So it is
 natural in `G` (`TopCat.Sheaf.sheafCompose_map_app_comp_pushforwardSheafComposeIso_hom`) and
 compatible with the currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`
-(`TopCat.Sheaf.sheafComposeIhomTensorIso_hom_app_comp_pushforwardSheafComposeIso_hom`). The
+(`TopCat.Sheaf.sheafComposeIhomTensorIso_hom_app_comp_pushforwardSheafComposeIso_hom`) and with
+the swap of twists `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso`
+(`TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_pushforwardSheafComposeIso_hom`). The
 isomorphism for a restriction is read on stalks in
 `SymplecticGeometry.Topology.Sheaves.Restrict.Compose`.
 
@@ -128,7 +130,7 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   and the isomorphism itself on stalks
   `TopCat.Sheaf.stalkFunctor_map_pullbackSheafComposeIso_hom_app_hom_comp_stalkCompIso_hom`.
   Their forms on germs for the twist by a module are in
-  `SymplecticGeometry.Topology.Sheaves.Pullback.Ihom`.
+  `SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic`.
 * `TopCat.Sheaf.pullbackSheafComposeIso_hom_naturality`: the isomorphism is natural in the sheaf,
   with the composite functors unfolded.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_naturality`: the comparison is natural in `G`,
@@ -148,6 +150,8 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app`, and solved for
   the pullback by `f` of the isomorphism along `g`,
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app`.
+* `TopCat.Sheaf.pullback_map_comp_pullbackSheafComposeIso_hom_app_comp_of_comp_eq`: pulling
+  back a morphism into `G ∘ j^* F` along a composite `a ≫ b` in two steps.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_app_id`: the comparison along `𝟙 X`, read through
   `TopCat.Sheaf.pullbackIdIso`, with its form for the isomorphism,
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id`.
@@ -569,6 +573,36 @@ theorem sheafComposeIhomTensorIso_hom_app_comp_pushforwardSheafComposeIso_hom (F
   simp
 
 end PushforwardIhomTensor
+
+section PushforwardIhomSwap
+
+variable {A : Type v} [Category* A] [MonoidalCategory A] [MonoidalClosed A] [BraidedCategory A]
+  {X Y : TopCat.{u}} (f : X ⟶ Y) (x y : A)
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom x)]
+  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom x)]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom y)]
+  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom y)]
+
+/-- The isomorphism `pushforwardSheafComposeIso` is compatible with the swap of twists
+`CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y`: at `f_* F`, the swap
+`Hom(y, Hom(x, f_* F)) ≅ Hom(x, Hom(y, f_* F))`, followed by moving `Hom(y, -)` and then
+`Hom(x, -)` past `f_*`, is moving `Hom(x, -)` and then `Hom(y, -)` past `f_*`, followed by the
+pushforward of the swap at `F`. -/
+@[reassoc]
+theorem sheafComposeIhomCompIhomIso_hom_app_comp_pushforwardSheafComposeIso_hom (F : X.Sheaf A) :
+    (CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y).hom.app ((pushforward A f).obj F) ≫
+        (sheafCompose _ (ihom x)).map (pushforwardSheafComposeIso (ihom y) f F).hom ≫
+          (pushforwardSheafComposeIso (ihom x) f ((sheafCompose _ (ihom y)).obj F)).hom =
+      (sheafCompose _ (ihom y)).map (pushforwardSheafComposeIso (ihom x) f F).hom ≫
+        (pushforwardSheafComposeIso (ihom y) f ((sheafCompose _ (ihom x)).obj F)).hom ≫
+          (pushforward A f).map
+            ((CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y).hom.app F) := by
+  ext ⟨U⟩ : 3
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_hom,
+    Functor.whiskerRight_app, pushforwardSheafComposeIso_hom_hom_app]
+  simp
+
+end PushforwardIhomSwap
 
 section PushforwardComp
 
@@ -1200,6 +1234,58 @@ theorem pullbackSheafComposeIso_app_trans_sheafCompose_mapIso_comp
     Iso.inv_hom_id_app_assoc]
 
 end PullbackComp
+
+section Paste
+
+variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
+  {FA : A → A → Type*} {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)]
+  [ConcreteCategory.{u} A FA] [HasColimits A] [HasLimits A]
+  [PreservesLimits (CategoryTheory.forget A)] [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  {FB : B → B → Type*} {CB : B → Type u} [∀ X Y, FunLike (FB X Y) (CB X) (CB Y)]
+  [ConcreteCategory.{u} B FB] [HasColimits B] [HasLimits B]
+  [PreservesLimits (CategoryTheory.forget B)] [PreservesFilteredColimits (CategoryTheory.forget B)]
+  [(CategoryTheory.forget B).ReflectsIsomorphisms]
+  (G : A ⥤ B) {W V U Z : TopCat.{u}} {a : W ⟶ V} {b : V ⟶ U} {c : W ⟶ U} (e : a ≫ b = c)
+  {j : U ⟶ Z} {jV : V ⟶ Z} {jW : W ⟶ Z} (hV : b ≫ j = jV) (hW : c ≫ j = jW) (hW' : a ≫ jV = jW)
+  [(Opens.grothendieckTopology W).HasSheafCompose G]
+  [(Opens.grothendieckTopology V).HasSheafCompose G]
+  [(Opens.grothendieckTopology U).HasSheafCompose G]
+  [∀ x : W, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+  [∀ y : V, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+  [∀ z : U, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G]
+
+/-- Pulling back a morphism `θ : H ⟶ G ∘ j^* F` along a composite `c = a ≫ b` and transporting it
+to `G ∘ a^* jV^* F`, for factorizations `b ≫ j = jV`, `c ≫ j = jW` and `a ≫ jV = jW`, is the
+identification `c^* H ≅ a^* b^* H` followed by the pullback along `a` of `b^* θ` transported to
+`G ∘ jV^* F`. -/
+theorem pullback_map_comp_pullbackSheafComposeIso_hom_app_comp_of_comp_eq (F : Z.Sheaf A)
+    {H : U.Sheaf B} (θ : H ⟶ (sheafCompose _ G).obj ((pullback A j).obj F)) :
+    (pullback B c).map θ ≫ (pullbackSheafComposeIso G c).hom.app ((pullback A j).obj F) ≫
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A hW).hom.app F) ≫
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A hW').inv.app F) ≫
+      (pullbackSheafComposeIso G a).inv.app ((pullback A jV).obj F) =
+    (pullbackCompIsoOfEq B e).inv.app H ≫ (pullback B a).map ((pullback B b).map θ ≫
+      (pullbackSheafComposeIso G b).hom.app ((pullback A j).obj F) ≫
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A hV).hom.app F)) := by
+  rw [← cancel_epi ((pullbackCompIsoOfEq B e).hom.app H), Iso.hom_inv_id_app_assoc,
+    ← pullbackCompIsoOfEq_hom_naturality_assoc]
+  simp only [Functor.map_comp]
+  congr 1
+  rw [pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app_assoc G e]
+  congr 1
+  rw [← cancel_mono ((pullbackSheafComposeIso G a).hom.app _)]
+  simp only [Category.assoc, Iso.inv_hom_id_app]
+  rw [pullbackSheafComposeIso_hom_naturality]
+  congr 1
+  -- `erw`: the identities sit at objects written through composite functors, `(F ⋙ G).obj X`,
+  -- which `rw` does not unfold
+  erw [Category.comp_id]
+  simp only [← Functor.map_comp]
+  rw [← pullbackCompIsoOfEq_hom_app_comp_assoc hV hW' e hW, Iso.hom_inv_id_app]
+  erw [Category.comp_id]
+
+end Paste
 
 section PullbackIhomTensor
 
