@@ -205,7 +205,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b hb hPb ↦
       ((ih b hb).resolve_left hPb).1)
   rcases hres with ⟨-, -, -, -, -, -, -, -, -, -, -, R, U, -, hRU, hUsame, -, -, -, -, -, -, -,
-    -, -, -, -, -, -, -, -, -, -, D, ιT, ιK, hιT, hD, hK, -⟩ | hsame0
+    -, -, D, ιT, ιK, hιT, hD, hK, -⟩ | hsame0
   · refine .inl ⟨R, U, hRU, hUsame.trans hsame, fun d hd ↦ ?_⟩
     rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hd with rfl | ⟨b, hb, hbd⟩
     · -- The levels of the fixed tree of `a` itself go into `R` through `ιT`.
