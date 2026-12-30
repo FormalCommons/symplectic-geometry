@@ -278,6 +278,17 @@ private theorem exists_forall_isFullSubtreeEmbedding_of_disjoint {κ : Type} {r 
   choose ι hι h1 h2 using H
   exact ⟨ι, hι, fun b ↦ h1 _ b rfl, fun a ↦ h2 _ a rfl⟩
 
+/-- A step of `exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`: the data `b` of a
+cluster, all on images `T.addRootEmb w₁ (j b)` of levels of `T` that equal `k.1`, lie on one
+level of `T`, whose image is `k.1`, since `T.addRootEmb w₁` is injective. -/
+private theorem exists_addRootEmb_eq_forall_eq {w w₁ : ℝ × ℝ} {T : BubbleLevelTree w}
+    {B X : Type*} {j : B → T.ι} {q : B → X} (k : (T.addRoot w₁).ι × X)
+    (hk : Nonempty {b // T.addRootEmb w₁ (j b) = k.1 ∧ q b = k.2}) :
+    ∃ a, T.addRootEmb w₁ a = k.1 ∧
+      ∀ b : {b // T.addRootEmb w₁ (j b) = k.1 ∧ q b = k.2}, j b.val = a := by
+  obtain ⟨⟨b, hb, -⟩⟩ := hk
+  exact ⟨j b, hb, fun b' ↦ (T.addRootEmb w₁).injective (b'.property.1.trans hb.symm)⟩
+
 /-- **The tree of a bubbling point of the limit cylinder, with the trees of the root components
 that fall at it.** Take the setting of
 `exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot`: shifted cylinder maps
@@ -479,16 +490,16 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       fun _ ↦ BubbleLevelTree.addRootEmb_ne_root _ z _
   have hDT (j₀ : T.ι) : T.addRootEmb z j₀ ∈ D :=
     by_contra fun h ↦ BubbleLevelTree.addRootEmb_ne_root _ z j₀ (hD _ h).1
-  let ιT' : T.ι ↪ R.ι := ⟨fun j₀ ↦ ιT ⟨_, hDT j₀⟩, fun a b h ↦
-    (T.addRootEmb z).injective (congrArg Subtype.val (ιT.injective h))⟩
+  let ιT' : T.ι ↪ R.ι := ((T.addRootEmb z).codRestrict D hDT).trans ιT
   -- Each tree of a component is a full subtree of `R`, whether its component lies on a level
   -- (`s`), in a neck above a level of `T` (`t`) or in the neck above the old root (`r`).
   obtain ⟨ιS', hιS', hcovS, hcovN⟩ :=
     exists_forall_isFullSubtreeEmbedding_of_disjoint hdisj hst ιS hιS ιN hιN
-  -- The level of `T` at which the components of a cluster of level data meet.
+  -- The level of `T` at which the components of a cluster of level data meet: the level of any
+  -- one of them, since `T.addRootEmb z` is injective.
   choose j₁ hj₁ hj₁' using fun k : {k : (T.addRoot z).ι × (ℝ × ℝ) // 1 < Nat.card
       {b : {b : ↑s // P b.val.val} // T.addRootEmb z (j b.val) = k.1 ∧ q' b.val = k.2}} ↦
-    BubbleLevelTree.exists_addRootEmb_eq_forall_eq _ z _ (Nat.card_pos_iff.1 k.prop.le).1
+    exists_addRootEmb_eq_forall_eq _ (Nat.card_pos_iff.1 k.prop.le).1
   -- The levels of `T` above which the neck data sit, and the parents of those of `t`.
   let n₂ (a : ↑t ⊕ ↑r) : T.ι := Sum.elim n' (fun _ ↦ T.root) a
   have hn₂ (a : ↑t ⊕ ↑r) : Sum.elim (fun a ↦ T.addRootEmb z (n' a))
