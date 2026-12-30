@@ -8,9 +8,12 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.OverlapSliceOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationBoundary
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ExtensionByZero
+public import SymplecticGeometry.Topology.Sheaves.Pullback.ExtensionByZero
+import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 
 /-!
-# The zeros above `V_I ∩ V_J` off the boundary
+# The zeros above `V_I ∩ V_J` off the boundary, and the relative orientation sheaf of `Y_IJ`
 
 Let `𝒜` be an implicit atlas with boundary `∂X = bd` on `X`, and `I ⊆ J`. As in
 `PartialComplex/OverlapSliceOrientation.lean`, write `L` for the preimage in `Z_J` of the open
@@ -31,18 +34,31 @@ inclusion, and `φ = regZeroSetOverlapFootprint h : L → W` for the footprint m
   the preimage under `φ` of the trace on `W` of the interior `X ∖ ∂X` (`baseInteriorOpens`).
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapInteriorOpens_eq_top`: where
   `dim X_I^reg = regLocusDim I` is `0`, `L° = L`, as `Y_IJ` then has no boundary.
+* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelBoundaryIso k h hf`: where
+  `f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the isomorphism from the twisted
+  pullback `Hom(k ⊗ o(E_I), c^* o_(Y_IJ rel ∂Y_IJ))` of the orientation sheaf of `Y_IJ` relative to
+  its boundary (`SymplecticGeometry.orientationRelBoundarySheaf`) to the extension by zero from
+  `L°` of the restriction of `𝓞_IJ = regZeroSetOverlapSliceOrientationSheaf k h`. It composes
+  `SymplecticGeometry.orientationRelBoundarySheafIso`, the commutation of extension by zero with
+  the pullback along `c` (`TopCat.Sheaf.pullbackExtendByZeroRestrictIso`) and with the twist
+  (`TopologicalSpace.Opens.sheafComposeExtendByZeroRestrictIso`), and the equality of
+  `c⁻¹(interior Y_IJ)` with `L°`. Its composite with the counit of `L°`
+  (`regZeroSetOverlapSliceRelBoundaryIso_hom_comp_counit`) and its value on stalks
+  (`stalkPullbackIso_inv_extendByZeroRestrictStalkIso_regZeroSetOverlapSliceRelBoundaryIso_apply`)
+  are the twisted pullback of `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf`.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 3.2.1
-  (implicit atlases with boundary) and Section 4.3 (the local computation of the partial
-  virtual complexes), as context.
+  (implicit atlases with boundary), Definition A.6.2 (the orientation sheaf relative to the
+  boundary) and Section 4.3 (the local computation of the partial virtual complexes), as context.
 -/
 
 public section
 
 open CategoryTheory TopCat TopologicalSpace SymplecticGeometry
+open scoped TensorProduct
 
 universe w
 
@@ -124,6 +140,205 @@ theorem regZeroSetOverlapInteriorOpens_eq_top {I J : Finset A} (h : I ⊆ J)
   have := 𝒜.one_le_of_mem_boundary h ⟨_, hz⟩ hreg hb
   rw [regLocusDim_def] at hI
   omega
+
+section RelBoundarySheaf
+
+variable (k : Type w) [CommRing k]
+
+/-- **The twisted relative orientation sheaf of `Y_IJ` on `L` as an extension by zero of
+`𝓞_IJ`**, for `I ⊆ J` with `f = halfSpaceFunctionalOrZero (regLocusDim I)` nonzero. With
+`c = regZeroSetOverlapSliceMap h : L → Y_IJ` and `E_I = ∏_(α ∈ I) E_α`, this is the isomorphism
+from `Hom(k ⊗ o(E_I), c^* o_(Y_IJ rel ∂Y_IJ))`, where `o_(Y_IJ rel ∂Y_IJ)` is the orientation sheaf
+`orientationRelBoundarySheaf` of `Y_IJ` relative to its boundary, for the charts
+`isNormalCoordinate_regLocusSlice` of `Y_IJ` on the half-space of `f`, to the extension by zero
+`j_! j^* 𝓞_IJ` of the restriction of `𝓞_IJ = regZeroSetOverlapSliceOrientationSheaf k h` to the
+open `L° = regZeroSetOverlapInteriorOpens I J` of `L`.
+
+It is made of `SymplecticGeometry.orientationRelBoundarySheafIso` for `Y_IJ`, read for the model
+`modelWithCornersHalfSpaceOrSelf (regLocusDim I)` of `𝓞_IJ` through
+`halfSpaceModelWithCorners_halfSpaceFunctionalOrZero`, of
+`TopCat.Sheaf.pullbackExtendByZeroRestrictIso` along `c`, of the equality of `c⁻¹(interior Y_IJ)`
+with `L°` (`map_regZeroSetOverlapSliceMap_interiorOpens`), and of
+`TopologicalSpace.Opens.sheafComposeExtendByZeroRestrictIso` for the twist. It is characterized
+by its composite with the counit of `L°`
+(`regZeroSetOverlapSliceRelBoundaryIso_hom_comp_counit`).
+
+Where `regLocusDim I = 0` the functional `f` is zero and the relative sheaf is not defined; there
+`Y_IJ` has no boundary and `L° = L` (`regZeroSetOverlapInteriorOpens_eq_top`), so that `𝓞_IJ`
+itself takes the place of the relative sheaf. -/
+noncomputable def regZeroSetOverlapSliceRelBoundaryIso {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+        ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
+          (orientationRelBoundarySheaf k (𝒜.regLocusSlice h) hf)) ≅
+      (Sheaf.extendByZeroRestrictFunctor (𝒜.regZeroSetOverlapSliceOrientationSheaf k h)).obj
+        (𝒜.regZeroSetOverlapInteriorOpens I J) :=
+  letI := 𝒜.regLocusChartedSpace J
+  letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+      ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).mapIso
+          (orientationRelBoundarySheafIso k (𝒜.regLocusSlice h) hf ≪≫
+            eqToIso (by rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf])) ≪≫
+        Sheaf.pullbackExtendByZeroRestrictIso (𝒜.regZeroSetOverlapSliceMap h)
+          (orientationSheaf k (𝒜.regLocusSlice h)
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+          ((modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)).interiorOpens
+            (𝒜.regLocusSlice h)) ≪≫
+        (Sheaf.extendByZeroRestrictFunctor ((Sheaf.pullback (ModuleCat.{w} k)
+            (𝒜.regZeroSetOverlapSliceMap h)).obj (orientationSheaf k (𝒜.regLocusSlice h)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))).mapIso
+          (eqToIso (𝒜.map_regZeroSetOverlapSliceMap_interiorOpens h))) ≪≫
+    (𝒜.regZeroSetOverlapInteriorOpens I J).sheafComposeExtendByZeroRestrictIso
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+      ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
+        (orientationSheaf k (𝒜.regLocusSlice h)
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))
+
+theorem regZeroSetOverlapSliceRelBoundaryIso_def {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
+          ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).mapIso
+              (orientationRelBoundarySheafIso k (𝒜.regLocusSlice h) hf ≪≫
+                eqToIso (by rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf])) ≪≫
+            Sheaf.pullbackExtendByZeroRestrictIso (𝒜.regZeroSetOverlapSliceMap h)
+              (orientationSheaf k (𝒜.regLocusSlice h)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+              ((modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)).interiorOpens
+                (𝒜.regLocusSlice h)) ≪≫
+            (Sheaf.extendByZeroRestrictFunctor ((Sheaf.pullback (ModuleCat.{w} k)
+                (𝒜.regZeroSetOverlapSliceMap h)).obj (orientationSheaf k (𝒜.regLocusSlice h)
+                  (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))).mapIso
+              (eqToIso (𝒜.map_regZeroSetOverlapSliceMap_interiorOpens h))) ≪≫
+        (𝒜.regZeroSetOverlapInteriorOpens I J).sheafComposeExtendByZeroRestrictIso
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+          ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
+            (orientationSheaf k (𝒜.regLocusSlice h)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) :=
+  (rfl)
+
+/-- **The isomorphism `regZeroSetOverlapSliceRelBoundaryIso`, followed by the counit of `L°`**:
+for `I ⊆ J` with `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, the isomorphism followed by the
+counit `j_! j^* 𝓞_IJ → 𝓞_IJ` of extension by zero from `L° = regZeroSetOverlapInteriorOpens I J`
+is `Hom(k ⊗ o(E_I), c^* -)` applied to the morphism
+`SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf` from the relative orientation
+sheaf of `Y_IJ` to its orientation sheaf, read for the model
+`modelWithCornersHalfSpaceOrSelf (regLocusDim I)`. Since the counit is a monomorphism, this
+characterizes the isomorphism. -/
+theorem regZeroSetOverlapSliceRelBoundaryIso_hom_comp_counit {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).hom ≫
+        ((𝒜.regZeroSetOverlapInteriorOpens I J).extendByZeroAdjunction
+          (ModuleCat.{w} k)).counit.app (𝒜.regZeroSetOverlapSliceOrientationSheaf k h) =
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
+        ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).map
+          (orientationRelBoundarySheafToOrientationSheaf k (𝒜.regLocusSlice h) hf ≫
+            eqToHom (congrArg (fun I' ↦ orientationSheaf k (𝒜.regLocusSlice h) I')
+              (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf)))) := by
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  -- the change of model commutes with the counits, as seen for models that are variables
+  have key : ∀ (I₁ I₂ : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))
+      (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))) (hI : I₁ = I₂)
+      (e : (Sheaf.extendByZeroRestrictFunctor (orientationSheaf k (𝒜.regLocusSlice h) I₁)).obj
+          (I₁.interiorOpens (𝒜.regLocusSlice h)) =
+        (Sheaf.extendByZeroRestrictFunctor (orientationSheaf k (𝒜.regLocusSlice h) I₂)).obj
+          (I₂.interiorOpens (𝒜.regLocusSlice h))),
+      eqToHom e ≫ (Opens.extendByZeroAdjunction
+          (I₂.interiorOpens (𝒜.regLocusSlice h) : Opens (TopCat.of (𝒜.regLocusSlice h)))
+          (ModuleCat.{w} k)).counit.app (orientationSheaf k (𝒜.regLocusSlice h) I₂) =
+        (Opens.extendByZeroAdjunction
+          (I₁.interiorOpens (𝒜.regLocusSlice h) : Opens (TopCat.of (𝒜.regLocusSlice h)))
+          (ModuleCat.{w} k)).counit.app (orientationSheaf k (𝒜.regLocusSlice h) I₁) ≫
+          eqToHom (congrArg (fun I' ↦ orientationSheaf k (𝒜.regLocusSlice h) I') hI) := by
+    rintro _ _ rfl _
+    simp
+  simp only [regZeroSetOverlapSliceRelBoundaryIso_def, Iso.trans_hom, Functor.mapIso_hom,
+    eqToIso.hom, Category.assoc]
+  rw [Opens.sheafComposeExtendByZeroRestrictIso_hom_comp_counit, ← Functor.map_comp]
+  simp only [Category.assoc]
+  rw [Opens.extendByZeroRestrictMap_comp_counit,
+    Sheaf.pullbackExtendByZeroRestrictIso_hom_comp_counit, ← Functor.map_comp, Category.assoc,
+    key _ _ (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf),
+    orientationRelBoundarySheafToOrientationSheaf_def, Category.assoc]
+
+/-- **The isomorphism `regZeroSetOverlapSliceRelBoundaryIso` on stalks**, for `I ⊆ J` with
+`halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, at a point `z` of
+`L° = regZeroSetOverlapInteriorOpens I J`. Read a germ `t` at `z` of
+`Hom(k ⊗ o(E_I), c^* o_(Y_IJ rel ∂Y_IJ))` as a linear map from `k ⊗ o(E_I)` to the stalk of the
+relative orientation sheaf of `Y_IJ` at `c z`, through `TopCat.Presheaf.stalkCompIso` and the
+inverse of Tau Ceti's `TopCat.Sheaf.stalkPullbackIso`; read the image of `t` under the stalk map at
+`z` of the isomorphism, taken to the stalk of `𝓞_IJ` at `z` by
+`TopologicalSpace.Opens.extendByZeroRestrictStalkIso`, in the same way, as a linear map to the
+stalk of the orientation sheaf `o_(Y_IJ)` at `c z`. Then the second is the first followed by the
+stalk map at `c z` of `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf`, read
+for the model `modelWithCornersHalfSpaceOrSelf (regLocusDim I)`. -/
+theorem stalkPullbackIso_inv_extendByZeroRestrictStalkIso_regZeroSetOverlapSliceRelBoundaryIso_apply
+    {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0)
+    {z : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))}
+    (hz : z ∈ 𝒜.regZeroSetOverlapInteriorOpens I J)
+    (t : letI := 𝒜.regLocusChartedSpace J
+      letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+      ↑(Presheaf.stalk (Sheaf.presheaf ((sheafCompose _
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
+            (orientationRelBoundarySheaf k (𝒜.regLocusSlice h) hf)))) z))
+    (l : k ⊗[ℤ] orientationModule ((α : I) → E α)) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    (Sheaf.stalkPullbackIso (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)
+        (orientationSheaf k (𝒜.regLocusSlice h)
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) z).inv
+      (((Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
+          z ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
+            (orientationSheaf k (𝒜.regLocusSlice h)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).presheaf).hom
+        (((𝒜.regZeroSetOverlapInteriorOpens I J).extendByZeroRestrictStalkIso
+            (𝒜.regZeroSetOverlapSliceOrientationSheaf k h) hz).hom
+          ((Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
+            (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).hom.hom t))).hom l) =
+      (Presheaf.stalkFunctor (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h z)).map
+        (orientationRelBoundarySheafToOrientationSheaf k (𝒜.regLocusSlice h) hf ≫
+          eqToHom (congrArg (fun I' ↦ orientationSheaf k (𝒜.regLocusSlice h) I')
+            (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf))).hom
+        ((Sheaf.stalkPullbackIso (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)
+            (orientationRelBoundarySheaf k (𝒜.regLocusSlice h) hf) z).inv
+          (((Presheaf.stalkCompIso
+              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) z
+              ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).obj
+                (orientationRelBoundarySheaf k (𝒜.regLocusSlice h) hf)).presheaf).hom t).hom
+            l)) := by
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  -- the stalk map of the isomorphism followed by the stalk isomorphism of the extension by zero is
+  -- the stalk map of the twisted pullback of the morphism to the orientation sheaf
+  have hs : (Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
+        (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).hom.hom ≫
+      ((𝒜.regZeroSetOverlapInteriorOpens I J).extendByZeroRestrictStalkIso
+        (𝒜.regZeroSetOverlapSliceOrientationSheaf k h) hz).hom =
+      (Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
+          ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).map
+            (orientationRelBoundarySheafToOrientationSheaf k (𝒜.regLocusSlice h) hf ≫
+              eqToHom (congrArg (fun I' ↦ orientationSheaf k (𝒜.regLocusSlice h) I')
+                (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf))))).hom := by
+    rw [Opens.extendByZeroRestrictStalkIso_hom, ← Functor.map_comp,
+      ← ObjectProperty.FullSubcategory.comp_hom,
+      𝒜.regZeroSetOverlapSliceRelBoundaryIso_hom_comp_counit k h hf]
+  have ht := ConcreteCategory.congr_hom hs t
+  rw [ConcreteCategory.comp_apply] at ht
+  rw [ht]
+  exact LinearMap.congr_fun
+    (Sheaf.stalkCompIso_ihom_sheafCompose_pullback_map_comp_stalkPullbackIso_inv
+      _ (𝒜.regZeroSetOverlapSliceMap h) _ z t) l
+
+end RelBoundarySheaf
 
 end TauCeti.ImplicitAtlasWithBoundary
 
