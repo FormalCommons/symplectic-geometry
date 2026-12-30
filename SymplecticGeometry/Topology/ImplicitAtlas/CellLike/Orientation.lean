@@ -101,13 +101,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
   (k : Type u) [CommRing k]
 
-/-- The action of `Γ_I` on the regular locus `X_I^reg` maps each closed stratum `Y_I^s` to itself,
-as the stratification of `X_I` is invariant under `Γ_I`. -/
-theorem mapsTo_regLocusAct_regStratumIic (I : Finset A) (s : S) (g : (α : I) → Γ α) :
-    MapsTo (𝒜.regLocusAct I g) (σ.regStratumIic I s) (σ.regStratumIic I s) := fun x hx ↦ by
-  rw [mem_regStratumIic_iff, ImplicitAtlas.Core.coe_regLocusAct_apply, σ.stratum_act]
-  exact mem_regStratumIic_iff.1 hx
-
 /-- **Orientation data of a cell-like stratified implicit atlas**, over a commutative ring `k`.
 For each stratum `s` a line `line s`, an invertible, so free rank-one, `ℤ`-module; for `s < t`
 with `dim t = dim s + 1` a coboundary isomorphism `line s ≅ line t`; and for each `I` and `s` an
