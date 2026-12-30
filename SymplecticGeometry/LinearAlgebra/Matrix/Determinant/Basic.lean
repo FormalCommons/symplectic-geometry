@@ -25,9 +25,12 @@ case of Tau Ceti's `Matrix.det_of_smul_smul` that leaves the first row as it is)
 Over a ring without zero divisors, a vector `w` that is dependent on each of two independent vectors
 `u` and `v` is zero (`Matrix.eq_zero_of_det_ne_zero_of_det_eq_zero`). In the plane,
 `det (w, u) • v = det (w, v) • u - det (u, v) • w` (`Matrix.det_of_smul_eq_det_of_smul_sub`), so
-over a ring without zero divisors a matrix that kills a nonzero `u` kills every `v` dependent on
-`u` (`Matrix.mulVec_eq_zero_of_det_eq_zero`), and two vectors dependent on one nonzero `u` are
-dependent (`Matrix.det_of_eq_zero_of_det_eq_zero`).
+over a field a vector `w` dependent on `u` is `(det (k, w) / det (k, u)) • u` for every `k`
+independent of `u` (`Matrix.eq_det_div_det_smul_of_det_eq_zero`), over a ring without zero
+divisors a matrix that kills a nonzero `u` kills every `v` dependent on `u`
+(`Matrix.mulVec_eq_zero_of_det_eq_zero`), and two vectors dependent on one nonzero `u` are
+dependent (`Matrix.det_of_eq_zero_of_det_eq_zero`). Along a line `t ↦ a + t • k` the
+determinant `det (b, a + t • k)` is affine in `t` (`Matrix.det_of_add_smul_right`).
 -/
 
 public section
@@ -89,6 +92,23 @@ theorem det_of_smul_eq_det_of_smul_sub (w : Fin 2 → R) :
     (of ![w, u]).det • v = (of ![w, v]).det • u - (of ![u, v]).det • w := by
   ext i
   fin_cases i <;> simp [det_fin_two] <;> ring
+
+/-- Along a line, the determinant of a `2 × 2` matrix is affine in its second row:
+`det (b, a + t • k) = det (b, a) + t * det (b, k)`. -/
+theorem det_of_add_smul_right (b a k : Fin 2 → R) (t : R) :
+    (of ![b, a + t • k]).det = (of ![b, a]).det + t * (of ![b, k]).det := by
+  simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one, Pi.add_apply, Pi.smul_apply,
+    smul_eq_mul]
+  ring
+
+/-- Over a field, if `k` and `u` are independent and `w` depends on `u`, then `w` is the multiple
+`(det (k, w) / det (k, u)) • u` of `u`. -/
+theorem eq_det_div_det_smul_of_det_eq_zero {F : Type*} [Field F] {k u w : Fin 2 → F}
+    (hk : (of ![k, u]).det ≠ 0) (hw : (of ![u, w]).det = 0) :
+    w = ((of ![k, w]).det / (of ![k, u]).det) • u := by
+  have := det_of_smul_eq_det_of_smul_sub (u := u) (v := w) k
+  rw [hw, zero_smul, sub_zero] at this
+  rw [div_eq_inv_mul, mul_smul, ← this, inv_smul_smul₀ hk]
 
 /-- Over a ring without zero divisors, if `u` is nonzero and `v` depends on `u`, a matrix `A`
 that sends `u` to `0` sends `v` to `0`. -/

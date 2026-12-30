@@ -20,7 +20,8 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Triangulation
 Let `Y : CircleMFSet.{0}` be saturated, with space `E = Y.space`, and `τ` an ordered triangulation
 of its base MF-set `Y.base`. The chain map `CircleMFSet.chainsToSingular τ hτ X R`, from the
 equivariant chains of `Y` on `X` to the singular chains of `(X × E)/S¹`, is a homotopy
-equivalence (`SymplecticGeometry.CircleMFSet.IsSaturated.chainsToSingularHomotopyEquiv`). For
+equivalence (`SymplecticGeometry.CircleMFSet.IsSaturated.chainsToSingularHomotopyEquiv`), hence a
+quasi-isomorphism (`SymplecticGeometry.CircleMFSet.IsSaturated.quasiIso_chainsToSingular`). For
 `F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` with the identity of `E` as map of spaces, the
 map `Ψ_F`, the inverse of `CircleMFSet.simplicialChainsIso` followed by the map of chains of `F`,
 is a homotopy inverse of it
@@ -55,6 +56,8 @@ library, which is not Pardon's.
 
 * `SymplecticGeometry.CircleMFSet.IsSaturated.chainsToSingularHomotopyEquiv`: `chainsToSingular`
   of an ordered triangulation of the base of a saturated circle MF-set is a homotopy equivalence.
+* `SymplecticGeometry.CircleMFSet.IsSaturated.quasiIso_chainsToSingular`: it is a
+  quasi-isomorphism.
 * `SymplecticGeometry.CircleMFSet.IsSaturated.chainsPushforwardHomotopyEquiv`: the homotopy
   equivalence from the singular chains of `(X × E)/S¹` to the equivariant chains of `Y` given by
   the pushforward along `F`, with inverse `chainsToSingular τ hτ X R`.
@@ -118,6 +121,13 @@ def IsSaturated.chainsToSingularHomotopyEquiv :
 theorem IsSaturated.chainsToSingularHomotopyEquiv_hom :
     (hY.chainsToSingularHomotopyEquiv τ hτ X R).hom = chainsToSingular τ hτ X R :=
   (rfl)
+
+include hY in
+/-- **`chainsToSingular` of a saturated circle MF-set is a quasi-isomorphism.** For a saturated
+circle MF-set `Y` and an ordered triangulation `τ` of `Y.base`, the chain map
+`CircleMFSet.chainsToSingular τ hτ X R` induces isomorphisms on homology. -/
+theorem IsSaturated.quasiIso_chainsToSingular : QuasiIso (chainsToSingular τ hτ X R) := by
+  simpa using (hY.chainsToSingularHomotopyEquiv τ hτ X R).quasiIso_hom
 
 include hY in
 /-- **The pushforward from the simplicial circle MF-set into a saturated one is a homotopy
