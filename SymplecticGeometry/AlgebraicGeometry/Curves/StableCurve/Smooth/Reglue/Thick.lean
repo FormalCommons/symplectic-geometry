@@ -87,6 +87,10 @@ parameters with `τ f = 0`, it is continuous in `w` alone
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousWithinAt_reglueMove_of_stays`:
   near the same point, the regluing with an extra point is continuous within the set where the
   node of the branch stays.
+* `TreeCurve.eventually_forall_eventually_continuousAt_and_mem_reglueThickDomain`:
+  for parameters near `((0, 0), x₀)`, the regluing with an extra point is continuous on a
+  neighbourhood of the moved flag point of each branch whose node stays, which lies in the thick
+  domain.
 
 ## References
 
@@ -526,6 +530,50 @@ theorem eventually_continuousAt_reglueMove_extraPoint_of_flagPoint (hC : C.IsSta
   -- The slice `w' ↦ (q, w')` stays in the set where `f` stays, since `τ` is fixed along it.
   exact (continuousWithinAt_univ _ _).1
     (hc.comp (Continuous.prodMk_right q).continuousWithinAt fun _ _ ↦ hτ)
+
+include hy hZ in
+/-- **Near the moved flag point of a branch whose node stays, the regluing with an extra point is
+continuous, uniformly in the parameters.** Under the hypotheses of
+`TreeCurve.eventually_continuousAt_reglueMove_extraPoint_of_flagPoint`, for `((σ, τ), x)` near
+`((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, for every branch `e` on a component `v` whose node
+stays (`τ e.1 = 0`), every `w` near the moved flag point `Z e *ᵥ ![σ e, 1]` lies in the thick
+domain of `(σ, τ)` on `v`, and `C.reglueMove hC y Z σ τ x v` is continuous at `w`. -/
+theorem eventually_forall_eventually_continuousAt_and_mem_reglueThickDomain (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      ∀ (v : C.V) (e : (serreGraph C.data).E), (flagPoint C.data e).1 = v → p.1.2 e.1 = 0 →
+        ∀ᶠ w in 𝓝 (Z e *ᵥ ![p.1.1 e, 1]),
+          ContinuousAt (C.reglueMove hC y Z p.1.1 p.1.2 p.2 v) w ∧
+            w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v := by
+  refine eventually_all.2 fun v ↦ eventually_all.2 fun e ↦ ?_
+  by_cases hv : (flagPoint C.data e).1 = v
+  swap
+  · exact Eventually.of_forall fun p h ↦ absurd h hv
+  obtain ⟨f, s⟩ := e
+  have hy0 : y (.inl (f, s)) ≠ 0 := by
+    rw [hZ]
+    exact fun h0 ↦ one_ne_zero (congrFun (eq_zero_of_mulVec_eq_zero (hdet _) h0) 1)
+  have hd0 : (Matrix.of ![y (.inl (f, s)), y (.inl (f, s))]).det = 0 := by
+    simp [det_fin_two, mul_comm]
+  -- Along `p ↦ (p, Z e *ᵥ ![σ e, 1])`, the base point goes to `(((0, 0), x₀), y (inl e))`.
+  have hT : Tendsto
+      (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
+        (p, Z (f, s) *ᵥ ![p.1.1 (f, s), 1]))
+      (𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))))
+      (𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        y (.inl (f, s)))) := by
+    have hc : Continuous fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+        (M → Fin 2 → ℂ) ↦ (p, Z (f, s) *ᵥ ![p.1.1 (f, s), 1]) :=
+      continuous_id.prodMk (continuous_const.matrix_mulVec
+        (((continuous_apply _).comp continuous_fst.fst).matrixVecCons continuous_const))
+    convert hc.tendsto _ using 2
+    rw [hZ]
+    rfl
+  filter_upwards [hT.eventually ((C.eventually_continuousAt_reglueMove_extraPoint_of_flagPoint y hy
+      hZ hC hv hdet hy0 hd0).and (C.eventually_mem_reglueThickDomain_of_flagPoint y hy hZ hv hy0
+      hd0)).eventually_nhds] with p hp _ hτ
+  exact ((Continuous.prodMk_right p).tendsto _).eventually hp |>.mono fun w hw ↦
+    ⟨hw.1 hτ, hw.2 hτ⟩
 
 end Near
 
