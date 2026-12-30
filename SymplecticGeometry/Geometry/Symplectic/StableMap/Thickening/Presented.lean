@@ -13,14 +13,14 @@ import SymplecticGeometry.Topology.Sets.VietorisTopology
 # Presented maps and their graph topology
 
 The presented maps `SymplecticGeometry.StableMap.PresentedMap Jfam β A`, defined in
-`StableMap/Thickening.lean` with the points in the charts of the data of their presentations
+`StableMap/Thickening/Basic.lean` with the points in the charts of the data of their presentations
 (`SymplecticGeometry.CurveChart.Presentation.chartPoint`) and their compact images in `M` times
 the total spaces of the charts (`SymplecticGeometry.StableMap.PresentedMap.chartImage`), are
 the thickened maps without the transversality to the divisors of the data and without the
 condition that the extra marks of each datum are the points sent into its divisor; a thickened
 map extends its presented map. This file gives the presented maps the topology induced by their
 graph (`SymplecticGeometry.StableMap.PresentedMap.graph`, defined in
-`StableMap/Thickening.lean`), with values in
+`StableMap/Thickening/Basic.lean`), with values in
 `P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, without a
 quotient by isomorphisms.
 In it, the parameter, the vectors, the image in the charts and the point `b α` of the base of
