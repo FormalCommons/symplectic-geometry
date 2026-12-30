@@ -287,8 +287,8 @@ variable {A : Type v} [Category.{u} A] [MonoidalCategory A] [MonoidalClosed A]
 theorem pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom
     (F : Y.Sheaf A) :
     (pullbackSheafComposeComparison (ihom L) f).app F ≫
-        (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e ((pullback A f).obj F)).hom =
-      (pullback A f).map (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e F).hom := by
+        (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app ((pullback A f).obj F) =
+      (pullback A f).map ((CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app F) := by
   refine pullback_hom_ext' (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
   simp [← pullbackPushforwardUnit_naturality_app,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
@@ -302,8 +302,8 @@ theorem pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_ho
     [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L)]
     [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L)] (F : Y.Sheaf A) :
     (pullbackSheafComposeIso (ihom L) f).inv.app F ≫
-        (pullback A f).map (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e F).hom =
-      (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e ((pullback A f).obj F)).hom := by
+        (pullback A f).map ((CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app F) =
+      (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app ((pullback A f).obj F) := by
   rw [← cancel_epi ((pullbackSheafComposeIso (ihom L) f).hom.app F), Iso.hom_inv_id_app_assoc,
     pullbackSheafComposeIso_hom,
     pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom]

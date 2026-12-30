@@ -73,8 +73,8 @@ variable (k : Type w) [CommRing k]
 theorem regLocusSliceNormalOrientationIso_self (I : Finset A) :
     letI := 𝒜.regLocusChartedSpace I
     𝒜.regLocusSliceNormalOrientationIso k (subset_refl I) =
-      Sheaf.sheafComposeIhomIsoOfIsoUnit
-          (baseChangeOrientationModuleIsoUnit ((α : (I \ I : Finset A)) → E α) k) _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit
+          (baseChangeOrientationModuleIsoUnit ((α : (I \ I : Finset A)) → E α) k)).app _ ≪≫
         (Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))))).mapIso
           ((Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regLocus I))).symm.app
@@ -101,7 +101,7 @@ theorem regLocusSliceNormalOrientationIso_self_hom (I : Finset A) :
     letI := 𝒜.regLocusChartedSpace I
     (𝒜.regLocusSliceNormalOrientationIso k (subset_refl I)).hom =
       (Sheaf.sheafComposeIhomIsoOfIsoUnit
-          (baseChangeOrientationModuleIsoUnit ((α : (I \ I : Finset A)) → E α) k) _).hom ≫
+          (baseChangeOrientationModuleIsoUnit ((α : (I \ I : Finset A)) → E α) k)).hom.app _ ≫
         (Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))))).map
           ((Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regLocus I))).inv.app
