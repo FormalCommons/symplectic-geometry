@@ -48,7 +48,7 @@ in those of `𝒜`), apply to it through `TauCeti.ImplicitAtlas.Core.Shrinking.t
 * `TauCeti.ImplicitAtlas.Core.Shrinking.ofIso`: an isomorphism of atlases
   (`TauCeti.ImplicitAtlas.Core.Iso`) with identity maps of isotropy groups and obstruction spaces,
   as a shrinking, through its homeomorphisms of thickenings; it carries `Iso.refl` and `Iso.trans`
-  to `refl` and `trans`.
+  to `refl` and `trans`, and followed by the shrinking of the inverse it is `refl`.
 * `TauCeti.ImplicitAtlas.Core.Shrinking.restrictRegLocus`: Tau Ceti's shrinking of the regular
   loci, with the identity maps.
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking 𝒜' 𝒜`: a shrinking of atlases with boundary on
@@ -98,6 +98,43 @@ structure Shrinking (𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X)
   continuous_thickeningMap I := (isOpenEmbedding_thickeningMap I).continuous
   /-- Each map `ι_I : X'_I → X_I` of the thickenings is an open embedding. -/
   isOpenEmbedding_thickeningMap (I : Finset A) : IsOpenEmbedding (thickeningMap I)
+
+namespace Iso
+
+variable {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X}
+  {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X}
+
+/-- The isomorphisms of isotropy groups of the inverse of an isomorphism of atlases are
+identities when those of the isomorphism are. -/
+theorem symm_groupEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'} (hg : ∀ α, Φ.groupEquiv α = MulEquiv.refl _)
+    (α : A) : Φ.symm.groupEquiv α = MulEquiv.refl _ := by
+  rw [symm_groupEquiv, hg, MulEquiv.refl_symm]
+
+/-- The isomorphisms of obstruction spaces of the inverse of an isomorphism of atlases are
+identities when those of the isomorphism are. -/
+theorem symm_obstructionEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'}
+    (hE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _) (α : A) :
+    Φ.symm.obstructionEquiv α = LinearEquiv.refl ℝ _ := by
+  rw [symm_obstructionEquiv, hE, LinearEquiv.refl_symm]
+
+/-- The isomorphisms of isotropy groups of a composite of isomorphisms of atlases are identities
+when those of both factors are. -/
+theorem trans_groupEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'} {Ψ : 𝒜'.Iso 𝒜''}
+    (hΦ : ∀ α, Φ.groupEquiv α = MulEquiv.refl _) (hΨ : ∀ α, Ψ.groupEquiv α = MulEquiv.refl _)
+    (α : A) : (Φ.trans Ψ).groupEquiv α = MulEquiv.refl _ := by
+  rw [trans_groupEquiv, hΦ, hΨ]
+  ext
+  simp
+
+/-- The isomorphisms of obstruction spaces of a composite of isomorphisms of atlases are
+identities when those of both factors are. -/
+theorem trans_obstructionEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'} {Ψ : 𝒜'.Iso 𝒜''}
+    (hΦ : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _)
+    (hΨ : ∀ α, Ψ.obstructionEquiv α = LinearEquiv.refl ℝ _) (α : A) :
+    (Φ.trans Ψ).obstructionEquiv α = LinearEquiv.refl ℝ _ := by
+  rw [trans_obstructionEquiv, hΦ, hΨ, LinearEquiv.refl_trans]
+
+end Iso
 
 namespace Shrinking
 
@@ -206,11 +243,26 @@ theorem ofIso_trans (Φ : 𝒜''.Iso 𝒜') (Ψ : 𝒜'.Iso 𝒜)
     (hΦE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _)
     (hΨg : ∀ α, Ψ.groupEquiv α = MulEquiv.refl _)
     (hΨE : ∀ α, Ψ.obstructionEquiv α = LinearEquiv.refl ℝ _) :
-    ofIso (Φ.trans Ψ) (fun α ↦ by rw [Iso.trans_groupEquiv, hΦg, hΨg]; rfl)
-        (fun α ↦ by rw [Iso.trans_obstructionEquiv, hΦE, hΨE]; rfl) =
+    ofIso (Φ.trans Ψ) (Iso.trans_groupEquiv_eq_refl hΦg hΨg)
+        (Iso.trans_obstructionEquiv_eq_refl hΦE hΨE) =
       (ofIso Φ hΦg hΦE).trans (ofIso Ψ hΨg hΨE) := by
   ext I x
   simp
+
+/-- The shrinking of an isomorphism of atlases followed by that of its inverse is the identity
+shrinking. -/
+theorem ofIso_trans_ofIso_symm (Φ : 𝒜.Iso 𝒜')
+    (hg : ∀ α, Φ.groupEquiv α = MulEquiv.refl _)
+    (hE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _) :
+    (ofIso Φ hg hE).trans (ofIso Φ.symm (Iso.symm_groupEquiv_eq_refl hg)
+      (Iso.symm_obstructionEquiv_eq_refl hE)) = refl 𝒜 := by
+  rw [← ofIso_trans]
+  -- `ofIso` carries proofs about `Φ.trans Φ.symm`, so `Iso.self_trans_symm` cannot be used by
+  -- `rw`: the statement is proved for every isomorphism equal to `Iso.refl 𝒜` instead.
+  have key : ∀ (Ψ : 𝒜.Iso 𝒜) hg hE, Ψ = Iso.refl 𝒜 → ofIso Ψ hg hE = refl 𝒜 := by
+    rintro _ _ _ rfl
+    exact ofIso_refl 𝒜
+  exact key _ _ _ (Iso.self_trans_symm Φ)
 
 /-- A shrinking `𝒜' → 𝒜`, as a shrinking between atlases equal to `𝒜'` and `𝒜`, with the same
 maps of thickenings. Tau Ceti's equalities such as
