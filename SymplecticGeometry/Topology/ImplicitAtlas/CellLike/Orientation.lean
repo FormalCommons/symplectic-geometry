@@ -16,6 +16,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 import TauCeti.LinearAlgebra.TensorProduct.ZSMul
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
+import SymplecticGeometry.RepresentationTheory.Trivial
 
 /-!
 # Orientation data of a cell-like stratified implicit atlas
@@ -526,6 +527,44 @@ theorem restrictNormalPushforwardIso_def :
         o.normalIso I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm :=
   (rfl)
 
+/-- The morphism of `restrictNormalPushforwardIso`, as the composite of the morphisms of its
+steps. -/
+theorem restrictNormalPushforwardIso_hom :
+    letI := (σ.restrictAtlas s).regLocusChartedSpace I
+    letI := 𝒜.regLocusChartedSpace I
+    (o.restrictNormalPushforwardIso s I t).hom =
+      (TopCat.Sheaf.pushforwardSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
+          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            (σ.restrictRegStratumIicHomeomorph I s t)).hom _).inv ≫
+        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
+          ((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+              (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+                (σ.restrictRegLocusHomeomorph I s))
+              (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+                (σ.restrictRegStratumIicHomeomorph I s t))
+              (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t)).inv.app
+              _ ≫
+            (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
+              (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))).map
+              ((σ.restrictRegLocusOrientationSheafIso k I s).hom ≫ (o.normalIso I s).inv) ≫
+            (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+              (ofHom (ContinuousMap.inclusion
+                (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))).hom.app _ ≫
+            (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
+              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+                (f := ofHom (ContinuousMap.inclusion
+                  (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))
+                (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
+                (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
+                -- Both sides are `x ↦ x.1` on `Y_I^t`.
+                rfl).hom.app _)) ≫
+        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
+        (sheafComposeMapIso _
+          (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).inv.app _ ≫
+        (o.normalIso I t).hom ≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).inv :=
+  (rfl)
+
 /-- **Condition 3 of the restricted orientation data.** For `t ≤ s`, the isomorphism of sheaves of
 `k`-modules on the closed stratum `Y'` of `t` of the restricted stratification
 `σ.restrictCellLikeStratification s`, from `Hom(k ⊗ (o_t ⊗ o_s^∨), j'^* o_(R'))`, for the
@@ -606,13 +645,11 @@ theorem isHom_restrictNormalIso_hom :
           (σ.mapsTo_regLocusAct_regStratumIic I s) g
         (ofHom (ContinuousMap.inclusion
           (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)) y) :=
-    fun g y ↦ Subtype.ext
-      ((_root_.TopCat.restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _ _
-        (σ.mapsTo_regLocusAct_regStratumIic I t) g y).trans
-      (_root_.TopCat.restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _
-        (σ.regStratumIic I s) (σ.mapsTo_regLocusAct_regStratumIic I s) g
-        (ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property) y)).symm)
+    fun g y ↦ by
+      simpa only [MonoidHom.comp_id] using
+        _root_.TopCat.restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (p := 𝟙 _)
+          (fun _ _ ↦ rfl) (σ.mapsTo_regLocusAct_regStratumIic I t)
+          (σ.mapsTo_regLocusAct_regStratumIic I s) rfl g y
   refine IsHom.of_pushforward (H := TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
     (σ.restrictRegStratumIicHomeomorph I s t))
     (σ.restrictRegStratumIicHomeomorph_restrictAction I s t) ?_
@@ -691,8 +728,8 @@ theorem isHom_restrictNormalIso_hom :
     exact isHom_twist_sheafCompose_map_pre_app (eX.restrict _ hYt)
       ((o.restrictLineBaseChangeIso s t).inv.hom.intertwiningMap_of_isIntertwiningMap _ _
         fun g v ↦ by
-          erw [Representation.tprod_apply]
-          exact (DFunLike.congr_fun TensorProduct.map_id _).symm)
+          rw [Representation.trivial_tprod_trivial, Representation.trivial_apply]
+          exact (Representation.trivial_apply ..).symm)
   have h8 := o.normalIso_isHom I t
   have h9 := IsHom.inv (φ := (TopCat.Sheaf.pushforward _ (TopCat.isoOfHomeo
           (X := TopCat.of ((σ.restrictCellLikeStratification s).regStratumIic I t))
@@ -709,12 +746,15 @@ theorem isHom_restrictNormalIso_hom :
     (h6.comp (h7.comp (h8.comp h9)))))
   convert key using 1
   rw [Functor.map_comp, ← Functor.mapIso_hom, pushforward_mapIso_restrictNormalIso,
-    restrictNormalPushforwardIso_def]
-  simp only [Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Functor.mapIso_hom, Functor.mapIso_inv,
-    eqToIso.inv, Iso.app_hom, Iso.app_inv, Category.assoc, Functor.map_comp, eqToHom_trans_assoc,
-    eqToHom_refl, Category.id_comp]
-  -- the composite `a ≪≫ o.normalIso I t ≪≫ _` of the definition is taken in the category of
-  -- sheaves on `Y_I^t` written with `{ x // x ∈ Y_I^t }`, so `Iso.trans_hom` does not match it
+    restrictNormalPushforwardIso_hom]
+  simp only [Iso.trans_inv, Iso.symm_hom, Functor.mapIso_inv, eqToIso.inv, Iso.app_hom,
+    Iso.app_inv, Category.assoc, Functor.map_comp, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
+  -- The two sides now differ only in how `sheafComposeMapIso … ≫ o.normalIso I t ≫ _` is
+  -- bracketed against the final `eqToHom`. That `eqToHom` is composed in the category of sheaves
+  -- on `TopCat.of {x // x ∈ Y_I^t}`, the codomain of `restrictRegStratumIicHomeomorph`, while
+  -- `o.normalIso I t` is a morphism of sheaves on `TopCat.of ↑Y_I^t`. The two categories are equal
+  -- definitionally but not syntactically, so `Category.assoc` does not rewrite across them.
   rfl
 
 end Restrict
