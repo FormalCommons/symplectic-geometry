@@ -73,8 +73,7 @@ theorem plumbedProj_eq_plumbedProj_iff {z z' : Σ i, (c.fibre b₀).X i}
     (toHomogeneous_ne_zero _) hw hw', plumbedProj_def, plumbedProj_def]
   rw [hw, hw'] at hne'
   conv_lhs => rw [hw, hw']
-  exact (neckDiscs_fibreTree (ζ.mem_plumbingParameters_iff.1 hp).1
-    (ζ.mem_plumbingParameters_iff.1 hp).2).smoothingIncl_mk_eq_smoothingIncl_mk_iff
+  exact (neckDiscs_of_mem_plumbingParameters hp).smoothingIncl_mk_eq_smoothingIncl_mk_iff
       (ζ.reglueVector_ne_zero φ p.1 p.2.2)
       (ζ.reglueVector_inl φ p.1 p.2.2)
       ((ζ.mem_plumbedDomain_iff_mem_regluePlumbedDomain φ p.1 p.2.1
