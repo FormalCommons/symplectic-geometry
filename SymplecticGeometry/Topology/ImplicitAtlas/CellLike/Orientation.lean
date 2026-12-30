@@ -159,7 +159,8 @@ variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
 /-- `pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app` followed by
 `G` applied to the pullback along `a` of a composite of four morphisms, in the form in which it
 occurs in `restrictNormalIso_coboundary_aux`. -/
-private theorem pushforwardSheafComposeIso_inv_comp_sheafCompose_map_comp_pullback_map_comp (F : R'.Sheaf A) {T₁ T₂ T₃ T₄ : V.Sheaf A}
+private theorem pushforwardSheafComposeIso_inv_comp_sheafCompose_map_comp_pullback_map_comp
+    (F : R'.Sheaf A) {T₁ T₂ T₃ T₄ : V.Sheaf A}
     (y₁ : (pullback A b).obj ((pushforward A Ψ.hom).obj F) ⟶ T₁) (y₂ : T₁ ⟶ T₂) (y₃ : T₂ ⟶ T₃)
     (y₄ : T₃ ⟶ T₄) :
     (pushforwardSheafComposeIso G Φ.hom ((pullback A jW').obj F)).inv ≫
@@ -179,7 +180,9 @@ private theorem pushforwardSheafComposeIso_inv_comp_sheafCompose_map_comp_pullba
       (pullback B a).map ((sheafCompose _ G).map y₃) ≫
       (pullback B a).map ((sheafCompose _ G).map y₄) := by
   rw [← Functor.map_comp (pullback A a) y₁, Functor.map_comp, Functor.map_comp, Category.assoc,
-    Category.assoc, ← pullbackSheafComposeIso_inv_naturality, reassoc_of% (pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app G Ψ Φ Φ' hc hb ha e e' F)]
+    Category.assoc, ← pullbackSheafComposeIso_inv_naturality,
+    reassoc_of% (pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
+      G Ψ Φ Φ' hc hb ha e e' F)]
   simp only [Functor.map_comp]
 
 end RestrictCoboundary
@@ -943,7 +946,7 @@ theorem restrictNormalIso_coboundary_aux {t t' : Iic s} (htt' : t < t')
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
-  -- Pull back `θ₂` and the transports for the inner twist along `ι_ts = ι_tt' ≫ ι_t's` in two steps.
+  -- Pull back `θ₂` and the inner transports along `ι_ts = ι_tt' ≫ ι_t's` in two steps.
   have hM := TopCat.Sheaf.pullback_map_comp_pullbackSheafComposeIso_hom_app_comp_of_comp_eq
     (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
     (a := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ) (I := I)
@@ -959,31 +962,9 @@ theorem restrictNormalIso_coboundary_aux {t t' : Iic s} (htt' : t < t')
   simp only [Iso.app_inv]
   simp only [← (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t')))).map_comp_assoc]
   rw [hM, TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
+  -- What is left is the pasting of the base change squares of the closed strata of `t` and `t'`.
   exact TopCat.Sheaf.pushforwardSheafComposeIso_inv_comp_sheafCompose_map_comp_pullback_map_comp
-    (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t')))
-    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _) (σ.restrictRegLocusHomeomorph I s))
-    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-      (σ.restrictRegStratumIicHomeomorph I s t))
-    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-      (σ.restrictRegStratumIicHomeomorph I s t'))
-    (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t)
-    (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t')
-    (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le) (by ext; simp)
-    (by ext; simp) G
-    ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
-      (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t'.property)))).map θ₁)
-    ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
-      (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t'.property)))).map θ₂)
-    ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
-      (ofHom (ContinuousMap.inclusion
-        (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t'.property)))).hom.app _)
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
-      ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-        (f := ofHom (ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t'.property)))
-        (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-        (h := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t')))
-        (by ext; rfl)).hom.app F))
+    _ _ _ _ _ _ _ _ _ G _ _ _ _
 
 /-- **Compatibility of the restricted condition 3 with the coboundaries.** For `t < t'` in `Iic s`
 with `dim t' = dim t + 1`, `restrictNormalIso s I t` is `(-1)^(∑ α ∈ I, dim E_α)` times the
