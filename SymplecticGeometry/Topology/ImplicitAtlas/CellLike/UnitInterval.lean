@@ -25,6 +25,18 @@ structure.
 * `TauCeti.ImplicitAtlasWithBoundary.unitIntervalOrientation`: the orientation data of the
   interval atlas over a commutative ring `k`, with every line `ℤ` and every coboundary the
   identity.
+* `TauCeti.ImplicitAtlasWithBoundary.unitIntervalTopNormalIso`: its condition 3 on the top
+  stratum `univ`.
+
+## Main results
+
+* `regStratumIic_unitIntervalCellLikeStratification_univ`,
+  `regStratumIio_unitIntervalCellLikeStratification_singleton`,
+  `regStratumIic_unitIntervalCellLikeStratification_empty`: in the regular locus, the closed
+  stratum of `univ` is everything, an endpoint has empty boundary, and the closed stratum of `∅`
+  is empty.
+* `unitIntervalOrientation_line`, `unitIntervalOrientation_coboundary`,
+  `unitIntervalOrientation_normalIso_univ`: the fields of `unitIntervalOrientation`.
 
 ## Implementation notes
 
@@ -36,7 +48,8 @@ stratum `univ`. On an endpoint it is read off the top stratum through the bounda
 construction. On `∅` it is the unique isomorphism of sheaves on the empty space. As the index
 type is empty, the only index set is `∅`, the group `Γ_∅` is trivial, and the compatibility with
 the footprint maps is the one at `∅ ⊆ ∅`, which holds for any morphism
-(`regStratumSliceNormalOrientationIso_self_comm`).
+(`regStratumSliceNormalOrientationIso_self_comm`). The case split on the four subsets of `Bool`
+follows Tau Ceti's `TauCeti.isCellLike_unitIntervalStratum`.
 
 ## References
 
@@ -54,38 +67,63 @@ open CategoryTheory MonoidalCategory MonoidalClosed Set Topology TopCat Symplect
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
-variable {A : Type} [IsEmpty A] [DecidableEq A] (Γ : A → Type) [∀ α, Group (Γ α)]
+variable {A : Type} [IsEmpty A] [DecidableEq A] (Γ : A → Type*) [∀ α, Group (Γ α)]
   [∀ α, Finite (Γ α)] (E : A → Type) [∀ α, NormedAddCommGroup (E α)]
   [∀ α, NormedSpace ℝ (E α)] [∀ α, FiniteDimensional ℝ (E α)]
   (ρ : ∀ α, Representation ℝ (Γ α) (E α)) (k : Type) [CommRing k]
 
 local notation "σI" => unitIntervalCellLikeStratification Γ E ρ
 
+/-! ### The closed strata of the interval -/
+
+/-- The closed stratum of the top stratum `univ` of the interval is the whole regular locus. -/
+theorem regStratumIic_unitIntervalCellLikeStratification_univ (I : Finset A) :
+    (σI).regStratumIic I univ = univ := by
+  rw [CellLikeStratification.regStratumIic_eq_preimage,
+    stratum_unitIntervalCellLikeStratification, preimage_unitIntervalStratum_Iic_univ,
+    preimage_univ]
+
+/-- The boundary of the closed stratum of an endpoint `{b}` of the interval is empty. -/
+@[simp]
+theorem regStratumIio_unitIntervalCellLikeStratification_singleton (I : Finset A) (b : Bool) :
+    (σI).regStratumIio I {b} = ∅ := by
+  rw [CellLikeStratification.regStratumIio_eq_preimage,
+    stratum_unitIntervalCellLikeStratification]
+  cases b
+  · rw [preimage_unitIntervalStratum_Iio_false, preimage_empty]
+  · rw [preimage_unitIntervalStratum_Iio_true, preimage_empty]
+
+/-- The closed stratum of the stratum `∅` of the interval is empty. -/
+@[simp]
+theorem regStratumIic_unitIntervalCellLikeStratification_empty (I : Finset A) :
+    (σI).regStratumIic I ∅ = ∅ := by
+  rw [CellLikeStratification.regStratumIic_eq_preimage,
+    stratum_unitIntervalCellLikeStratification, preimage_unitIntervalStratum_Iic_empty,
+    preimage_empty]
+
+/-! ### Condition 3 on each stratum -/
+
 /-- Condition 3 of the interval atlas on its top stratum `univ`, with the line `ℤ`: the closed
 stratum is the whole regular locus `[0, 1]`, so `Hom(k ⊗ ℤ, j^* o_[0,1])` is identified with
 `j^* o_[0,1]` (`AlgebraTensorModule.rid`), and with the orientation sheaf of the closed stratum
 along the open embedding `j`. -/
-private noncomputable def unitIntervalTopNormalIso (I : Finset A) (s : Set Bool)
-    (hs : s = univ) :
+noncomputable def unitIntervalTopNormalIso (I : Finset A) :
     letI := (unitIntervalAtlas Γ E ρ).regLocusChartedSpace I
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] ModuleCat.of ℤ ℤ)))).obj
         ((Sheaf.pullback (ModuleCat.{0} k)
-          (ofHom (ContinuousMap.subtypeVal ((σI).regStratumIic I s)))).obj
+          (ofHom (ContinuousMap.subtypeVal ((σI).regStratumIic I univ)))).obj
           (orientationSheaf k ((unitIntervalAtlas Γ E ρ).regLocus I)
             (modelWithCornersHalfSpaceOrSelf ((unitIntervalAtlas Γ E ρ).regLocusDim I)))) ≅
-      ((σI).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k :=
+      ((σI).isManifoldBoundaryPair_regStratumIic I univ).orientationSheaf k :=
   letI := (unitIntervalAtlas Γ E ρ).regLocusChartedSpace I
-  letI := ((σI).isManifoldBoundaryPair_regStratumIic I s).chartedSpace
+  letI := ((σI).isManifoldBoundaryPair_regStratumIic I univ).chartedSpace
   Sheaf.sheafComposeIhomIsoOfIsoUnit (AlgebraTensorModule.rid ℤ k k).toModuleIso _ ≪≫
     orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (by
-      subst hs
       rw [regLocusDim_def]
-      simp [Finset.eq_empty_of_isEmpty I]) _ (by
-      subst hs
-      have : (σI).regStratumIic I univ = univ := eq_univ_of_forall fun _ ↦
-        CellLikeStratification.mem_regStratumIic_iff.2 (subset_univ _)
-      exact (this ▸ isOpen_univ : IsOpen _).isOpenEmbedding_subtypeVal.isLocalHomeomorph) ≪≫
-    eqToIso (((σI).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k).symm
+      simp [Finset.eq_empty_of_isEmpty I]) _
+      ((regStratumIic_unitIntervalCellLikeStratification_univ Γ E ρ I ▸ isOpen_univ :
+        IsOpen _).isOpenEmbedding_subtypeVal.isLocalHomeomorph) ≪≫
+    eqToIso (((σI).isManifoldBoundaryPair_regStratumIic I univ).orientationSheaf_def k).symm
 
 /-- Condition 3 of the interval atlas on an endpoint stratum `s < univ` of dimension `0`, read
 off the top stratum: the precomposition with the identity coboundary of `ℤ`, the pullback of
@@ -114,7 +152,7 @@ private noncomputable def unitIntervalBoundaryNormalMap (I : Finset A) {s : Set 
     (Sheaf.pullback (ModuleCat.{0} k) (ofHom (ContinuousMap.inclusion
         (CellLikeStratification.regStratumIic_subset_regStratumIic (σ := σI) (I := I)
           hst.le)))).map
-      (unitIntervalTopNormalIso Γ E ρ k I univ rfl).hom ≫
+      (unitIntervalTopNormalIso Γ E ρ k I).hom ≫
     (σI).regStratumBoundaryMap I k hst hdim
 
 /-- The map `unitIntervalBoundaryNormalMap` is an isomorphism: the closed stratum of an endpoint
@@ -124,15 +162,8 @@ private theorem isIso_unitIntervalBoundaryNormalMap (I : Finset A) {s : Set Bool
     IsIso (unitIntervalBoundaryNormalMap Γ E ρ k I hst hdim) := by
   have : IsIso ((σI).regStratumBoundaryMap I k hst hdim) := by
     apply CellLikeStratification.isIso_regStratumBoundaryMap
-    have hs : s.ncard = 1 := by simp at hdim; omega
-    obtain ⟨b, rfl⟩ := Set.ncard_eq_one.1 hs
-    refine eq_empty_of_forall_notMem fun x hx ↦ ?_
-    rw [CellLikeStratification.mem_regStratumIio_iff, stratum_unitIntervalCellLikeStratification]
-      at hx
-    exact (Set.ext_iff.1 (show unitIntervalStratum ⁻¹' Iio {b} = ∅ by
-      cases b
-      exacts [preimage_unitIntervalStratum_Iio_false, preimage_unitIntervalStratum_Iio_true])
-      x.val).1 hx
+    obtain ⟨b, rfl⟩ := Set.ncard_eq_one.1 (by simp at hdim; omega : s.ncard = 1)
+    exact regStratumIio_unitIntervalCellLikeStratification_singleton Γ E ρ I b
   rw [unitIntervalBoundaryNormalMap]
   infer_instance
 
@@ -141,37 +172,33 @@ closed stratum is empty. -/
 private theorem isEmpty_unitInterval_regStratumIic (I : Finset A) {s : Set Bool} (hs : s ≠ univ)
     (hdim : ¬ ((univ : Set Bool).ncard : ℤ) - 1 = (s.ncard : ℤ) - 1 + 1) :
     IsEmpty ((σI).regStratumIic I s) := by
-  have h2 : s.ncard ≤ 2 := by
-    simpa using Set.ncard_le_ncard (subset_univ s)
-  have h1 : s.ncard ≠ 1 := by simp at hdim; omega
-  have h0 : s.ncard ≠ 2 := fun h ↦ hs (Set.eq_of_subset_of_ncard_le (subset_univ s) (by simp [h]))
-  obtain rfl : s = ∅ := (Set.ncard_eq_zero (s := s)).1 (by omega)
-  refine ⟨fun x ↦ ?_⟩
-  have := x.property
-  rw [CellLikeStratification.mem_regStratumIic_iff, stratum_unitIntervalCellLikeStratification]
-    at this
-  exact (Set.ext_iff.1 preimage_unitIntervalStratum_Iic_empty x.val.val).1 this
+  rcases subset_pair_iff_eq.mp (Bool.univ_eq ▸ subset_univ s) with rfl | rfl | rfl | rfl
+  · rw [regStratumIic_unitIntervalCellLikeStratification_empty]
+    infer_instance
+  · simp at hdim
+  · simp at hdim
+  · exact absurd Bool.univ_eq.symm hs
+
+/-! ### The orientation data -/
 
 /-- **The orientation data of the interval atlas** `unitIntervalCellLikeStratification`, over a
 commutative ring `k`: every line is `ℤ` and every coboundary the identity. Condition 3 on the top
-stratum identifies `Hom(k ⊗ ℤ, j^* o_[0,1])` with the orientation sheaf of `[0, 1]`; on the two
-endpoints it is read off the top stratum through the boundary maps, so that `normalIso_coboundary`
-holds by construction (the sign is `1`, as the index set is empty); on the empty stratum it is the
-unique isomorphism of sheaves on the empty space. -/
+stratum is `unitIntervalTopNormalIso`; on the two endpoints it is read off the top stratum
+through the boundary maps, so that `normalIso_coboundary` holds by construction (the sign is `1`,
+as the index set is empty); on the empty stratum it is the unique isomorphism of sheaves on the
+empty space. -/
 noncomputable def unitIntervalOrientation : (σI).Orientation k where
   line _ := ModuleCat.of ℤ ℤ
   coboundary _ _ := Iso.refl _
   normalIso I s :=
-    if hs : s = univ then unitIntervalTopNormalIso Γ E ρ k I s hs
+    if hs : s = univ then hs ▸ unitIntervalTopNormalIso Γ E ρ k I
     else if hdim : ((univ : Set Bool).ncard : ℤ) - 1 = (s.ncard : ℤ) - 1 + 1 then
       haveI := isIso_unitIntervalBoundaryNormalMap Γ E ρ k I (ssubset_univ_iff.2 hs) hdim
       asIso (unitIntervalBoundaryNormalMap Γ E ρ k I (ssubset_univ_iff.2 hs) hdim)
     else
       haveI := isEmpty_unitInterval_regStratumIic Γ E ρ I hs hdim
       (TopCat.Sheaf.isTerminalOfIsEmpty _).uniqueUpToIso (TopCat.Sheaf.isTerminalOfIsEmpty _)
-  normalIso_isHom I s := by
-    have : IsEmpty I := ⟨fun α ↦ isEmptyElim α.val⟩
-    exact EquivariantStructure.isHom_of_subsingleton _ _ _
+  normalIso_isHom I s := EquivariantStructure.isHom_of_subsingleton _ _ _
   normalIso_footprintMap {I J} h s := by
     obtain rfl := Finset.eq_empty_of_isEmpty I
     obtain rfl := Finset.eq_empty_of_isEmpty J
@@ -188,11 +215,33 @@ noncomputable def unitIntervalOrientation : (σI).Orientation k where
       refine Set.eq_of_subset_of_ncard_le (subset_univ t) ?_
       omega
     simp only [hs, hsd, ↓reduceDIte, asIso_hom]
-    have : IsEmpty I := ⟨fun α ↦ isEmptyElim α.val⟩
     rw [Module.finrank_zero_of_subsingleton, pow_zero, one_smul, unitIntervalBoundaryNormalMap]
     simp only [Iso.refl_inv, ModuleCat.hom_id, LinearMap.baseChange_id, ModuleCat.ofHom_id,
       pre_id]
     simp
+
+/-- Every line of `unitIntervalOrientation` is `ℤ`. -/
+@[simp]
+theorem unitIntervalOrientation_line (s : Set Bool) :
+    (unitIntervalOrientation Γ E ρ k).line s = ModuleCat.of ℤ ℤ :=
+  (rfl)
+
+/-- Every coboundary of `unitIntervalOrientation` is the identity of `ℤ`. -/
+@[simp]
+theorem unitIntervalOrientation_coboundary {s t : Set Bool} (hst : s < t)
+    (hdim : (t.ncard : ℤ) - 1 = (s.ncard : ℤ) - 1 + 1) :
+    (unitIntervalOrientation Γ E ρ k).coboundary hst hdim =
+      eqToIso (by rw [unitIntervalOrientation_line, unitIntervalOrientation_line]) :=
+  (rfl)
+
+/-- Condition 3 of `unitIntervalOrientation` on the top stratum `univ` is
+`unitIntervalTopNormalIso`, once its line is identified with `ℤ`. -/
+theorem unitIntervalOrientation_normalIso_univ (I : Finset A) :
+    (unitIntervalOrientation Γ E ρ k).normalIso I univ =
+      eqToIso (by rw [unitIntervalOrientation_line]) ≪≫ unitIntervalTopNormalIso Γ E ρ k I := by
+  simp only [unitIntervalOrientation, dite_true]
+  -- Here `line univ` unfolds to `ℤ`, so the `eqToIso` is the identity.
+  exact (Iso.refl_trans _).symm
 
 end TauCeti.ImplicitAtlasWithBoundary
 
