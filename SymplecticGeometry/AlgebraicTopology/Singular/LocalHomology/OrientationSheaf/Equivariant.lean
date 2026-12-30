@@ -25,7 +25,9 @@ structure on `orientationSheaf k M I`, in the sense of `SymplecticGeometry.Equiv
 `SymplecticGeometry.orientationSheafEquivariantStructure`. At a point `x` fixed by `ρ g`, the
 action of `g` on the stalk at `x` (`SymplecticGeometry.EquivariantStructure.stalkAction`) is the
 stalk endomorphism of the homeomorphism `ρ g`
-(`SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`).
+(`SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`). More generally, at any
+point the stalk isomorphism of `g` is that of the transport along `ρ g`
+(`SymplecticGeometry.stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom`).
 
 Nothing more is asked of the action: every homeomorphism of `M` maps the manifold interior onto
 itself (`IsLocalHomeomorph.preimage_modelWithCorners_interior`), and the transport is
@@ -122,6 +124,8 @@ of the square of pullback isomorphisms.
   (`SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_germ`).
 * `SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`: its action on the stalk
   at a fixed point is `SymplecticGeometry.orientationSheafStalkEndOfHomeomorph`.
+* `SymplecticGeometry.stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom`: its
+  stalk isomorphisms are those of the transports along the homeomorphisms `ρ g`.
 * `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: the isomorphism
   of orientation sheaves along an equivariant local homeomorphism is equivariant.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` and

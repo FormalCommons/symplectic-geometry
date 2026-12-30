@@ -33,7 +33,9 @@ For a group `G`, the action on stalks survives pullback: if `f : X → Y` intert
 stalk of `F` at `f x` and that of `f^* F` at `x` carries the action of `g` for `e` to its
 action for the pulled-back structure. Both sides are computed on germs of sections of `F`, whose
 images under the unit `F ⟶ f_* f^* F` the pulled-back structure moves as `e` moves them. The
-restriction to an invariant subset is the case of an inclusion.
+restriction to an invariant subset is the case of an inclusion. The same computation, at a point
+that `g` need not fix, shows that this isomorphism carries the stalk isomorphism of `g` for `e`,
+from the stalk at `f x` to that at `ρ g (f x) = f (σ g x)`, to that for the pulled-back structure.
 
 For an equivariant sheaf to be pulled back from the quotient, every stabilizer must act trivially
 on its stalk. For a finite group acting on a Hausdorff space, this condition is also sufficient.
@@ -62,6 +64,8 @@ Pardon works with equivariant sheaves on spaces with finite group actions in App
   sheaf, through `TopCat.Sheaf.stalkPullbackIso`; so one acts by the identity exactly when the
   other does (`EquivariantStructure.pullback_stalkAction_eq_id_iff`,
   `EquivariantStructure.restrict_stalkAction_eq_id_iff`).
+* `EquivariantStructure.stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom`:
+  the stalk isomorphisms of `g` of a pulled-back structure are those of the original structure.
 
 ## References
 
