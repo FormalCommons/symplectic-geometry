@@ -585,6 +585,49 @@ theorem ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph (
   exact Subtype.ext ((σ.coe_restrictRegLocusSliceHomeomorph_apply h s _).trans
     (σ.inclusion_restrictRegStratumIicHomeomorph J s t y).symm)
 
+/-- `restrictRegStratumSliceHomeomorph` is compatible with `restrictRegStratumIicHomeomorph`, as a
+commutative square in `TopCat`: the inclusion of the slice of the closed stratum of `t` of the
+restricted stratification in that closed stratum, followed by
+`restrictRegStratumIicHomeomorph J s t`, is `restrictRegStratumSliceHomeomorph h s t` followed by
+the inclusion of `Y_J^t ↓∩ C_IJ` in `Y_J^t`. -/
+theorem ofHom_subtypeVal_comp_restrictRegStratumIicHomeomorph (t : Iic s) :
+    TopCat.ofHom (ContinuousMap.subtypeVal
+        ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+          (σ.restrictAtlas s).regLocusSlice h)) ≫
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumIicHomeomorph J s t)).hom =
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumSliceHomeomorph h s t)).hom ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) := by
+  ext x : 1
+  exact DFunLike.congr_fun (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm x
+
+variable {s} in
+omit [Finite S] in
+/-- `regStratumIicSliceInclusionOfLE` commutes with the inclusions of the slices in the closed
+strata, as a commutative square in `TopCat`: for `t ≤ s`, the inclusion
+`Y_J^t ↓∩ C_IJ ⊆ Y_J^s ↓∩ C_IJ` followed by the inclusion in `Y_J^s` is the inclusion in `Y_J^t`
+followed by the inclusion `Y_J^t ⊆ Y_J^s`. -/
+theorem ofHom_regStratumIicSliceInclusionOfLE_comp_subtypeVal {t : S} (hts : t ≤ s) :
+    TopCat.ofHom (σ.regStratumIicSliceInclusionOfLE h hts) ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) =
+      TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) ≫
+        TopCat.ofHom (ContinuousMap.inclusion
+          (regStratumIic_subset_regStratumIic (σ := σ) (I := J) hts)) :=
+  rfl
+
+variable {s} in
+omit [Finite S] in
+/-- `regStratumIicSliceInclusionOfLE` commutes with the inclusions of the slices in the slice
+`C_IJ`: for `t ≤ s`, the inclusion `Y_J^t ↓∩ C_IJ ⊆ Y_J^s ↓∩ C_IJ` followed by the inclusion of
+`Y_J^s ↓∩ C_IJ` in `C_IJ` is the inclusion of `Y_J^t ↓∩ C_IJ` in `C_IJ`. -/
+theorem ofHom_regStratumIicSliceInclusionOfLE_comp_regStratumIicSliceInclusion {t : S}
+    (hts : t ≤ s) :
+    TopCat.ofHom (σ.regStratumIicSliceInclusionOfLE h hts) ≫
+        TopCat.ofHom (σ.regStratumIicSliceInclusion h s) =
+      TopCat.ofHom (σ.regStratumIicSliceInclusion h t) :=
+  rfl
+
 omit [Finite S] in
 /-- The footprint maps of `σ` at `t ≤ s` and at `s` commute with the inclusions of the closed
 strata, as a commutative square in `TopCat`: the footprint map `Y_J^t ↓∩ C_IJ → Y_I^t` followed
