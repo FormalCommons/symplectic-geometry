@@ -50,6 +50,9 @@ of an unstable root.
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.ιT_notMem_range_of_notMem_comap_D`:
   only the levels of `D` sent to a level outside the range of `f` are lost along `comap`.
+* `BubbleLevelTree.IsReplaceLeavesEmbedding.exists_eq_or_isConstRescaledLevel`:
+  in a tree of rescaled differences with its leaves replaced by trees `S a`, every level is a level
+  of some `S a` or a constant level of a tree of rescaled differences.
 * `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.isConstRescaledLevel_ιP`: each level of
   `R` that an account gives as a level of a tree of rescaled differences satisfies
   `IsConstRescaledLevel`, with its points in `Z c` for one level `c` of `T`. Such a level stays
@@ -377,6 +380,25 @@ theorem IsConstLevelsMap.isConstRescaledLevel {wQ : ℝ × ℝ} {Q : BubbleLevel
     (hY : ∀ i, Y s (zQ i)) (x : {x // x ∉ range eQ}) :
     R.IsConstRescaledLevel U φ Y (ιQ x) :=
   (isConstRescaledLevel_def ..).2 ⟨s, wQ, Q, τ, eQ, zQ, cQ, εQ, ιQ, B, m, hQ, hY, h, x, rfl⟩
+
+/-- **The levels of a tree with the leaves of a tree of rescaled differences replaced.** If `R`
+is a tree `P` of rescaled differences along `φ` with each leaf `e a` replaced by a tree `S a`
+(`IsReplaceLeavesEmbedding`), and all the points of `P` satisfy `Y s` for one source `s`, then
+every level of `R` is the image of a level of some `S a` or a constant level of a tree of
+rescaled differences along `φ` whose points come from `Y`. The root of `P` need not be pinned
+at the limit `q` of its points. -/
+theorem IsReplaceLeavesEmbedding.exists_eq_or_isConstRescaledLevel {p : ℝ × ℝ}
+    {P : BubbleLevelTree p} {t : Type} {e : t ↪ P.ι} {m : M} {w₁ : ℝ × ℝ}
+    {S : t → BubbleLevelTree w₁} {V : ∀ a, (S a).ι → OnePoint ℂ → M} {ιS : ∀ a, (S a).ι ↪ R.ι}
+    {ιP : {x // x ∉ range e} → R.ι} (hR : R.IsReplaceLeavesEmbedding U P e m V ιS ιP)
+    {z : t → ℕ → ℝ × ℝ} {c : P.ι → ℕ → ℝ × ℝ} {ε : P.ι → ℕ → ℝ}
+    {q : ℝ × ℝ} (hP : P.IsRescalingTree z q φ e c ε) {s : σ} (hY : ∀ a, Y s (z a))
+    (X : R.ι) : (∃ a j, ιS a j = X) ∨ R.IsConstRescaledLevel U φ Y X := by
+  rcases hR.exists_eq X with ⟨a, j, rfl⟩ | ⟨x, rfl⟩
+  · exact .inl ⟨a, j, rfl⟩
+  · -- `P` with its root pinned at the limit `q` of its points.
+    exact .inr (((isConstLevelsMap_recenter_source_iff q).2 hR.toIsConstLevelsMap
+      ).isConstRescaledLevel ((isRescalingTree_recenter_iff q).2 hP) hY x)
 
 /-- Each image `C.ιP k x` of a level of a tree of rescaled differences of an account `C` of the
 levels of `R` is a constant level of a tree of rescaled differences along `φ`, whose points lie

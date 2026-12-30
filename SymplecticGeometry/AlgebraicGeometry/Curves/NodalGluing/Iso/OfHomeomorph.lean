@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.HolomorphicLift
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.TopologicalNodes
 import TauCeti.Geometry.Manifold.Connected
 import TauCeti.LinearAlgebra.Complex.Finrank
@@ -148,8 +149,8 @@ theorem AuxiliaryIso.existsUnique_gluedCurveHomeomorph_eq_of_eventually (n : Wit
   obtain ⟨f, hf, hu⟩ := existsUnique_iso_gluedCurveHomeomorph_eq_of_eventually n h hS hh
   have hp (l : N ⊕ R) : f (m.point l) = m'.point l :=
     (m'.mk_eq_mk_point_iff l _).1 (by rw [← Iso.gluedCurveHomeomorph_mk, hf, hm])
-  exact ⟨⟨f, 1, fun a ↦ hp (.inl a), fun j ↦ hp (.inr j)⟩, hf,
-    fun e he ↦ AuxiliaryIso.toIso_injective (hu e.toIso he)⟩
+  exact ⟨AuxiliaryIso.ofApplyEq f hp, by simpa using hf,
+    fun e he ↦ AuxiliaryIso.toIso_injective (by simpa using hu e.toIso he)⟩
 
 end NodalGluing
 
