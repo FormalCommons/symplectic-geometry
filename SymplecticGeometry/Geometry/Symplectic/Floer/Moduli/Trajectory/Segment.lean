@@ -571,11 +571,10 @@ theorem mk_segmentIncl_eq_mk_segmentIncl_iff (h : a < b)
     Quotient.mk (gluedRelSetoid D.data) (D.segmentIncl a b h z) =
         Quotient.mk _ (D.segmentIncl a b h z') ↔
       Quotient.mk (gluedRelSetoid (D.segment a b h).data) z = Quotient.mk _ z' := by
-  rw [segmentIncl_def]
+  rw [segmentIncl_def, D.restrictIncl_def]
   -- the tree of the segment is the restriction of `D` (`toTreeCurve_segment`, which holds by
   -- `rfl`); `z` and `z'` are typed by its components, so no rewrite along it is type-correct
-  exact D.mk_restrictIncl_eq_mk_restrictIncl_iff (D.isConvex_segmentSet h)
-    ⟨_, D.cylinders_castPred_mem_segmentSet h⟩ (D.segmentMarking h)
+  exact FlagPairData.mk_sigmaMap_eq_mk_sigmaMap_restrict_iff
 
 /-- The map of normalizations of a segment is continuous. -/
 theorem continuous_segmentIncl (h : a < b) : Continuous (D.segmentIncl a b h) := by
