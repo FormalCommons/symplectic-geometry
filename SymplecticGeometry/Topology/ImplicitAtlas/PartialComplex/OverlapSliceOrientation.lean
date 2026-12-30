@@ -89,6 +89,16 @@ theorem regZeroSetOverlapSliceMap_def {I J : Finset A} (h : I ⊆ J) :
       𝒜.regZeroSetOverlapInclusion h ≫ ofHom (𝒜.regZeroSetSliceInclusion h) :=
   (rfl)
 
+-- Not `@[simp]`: the types in this left-hand side contain `(TopCat.of S).carrier` for subtypes
+-- `S`, which simp reduces to `S` in the goal but not when it indexes a lemma, so it never matches.
+/-- The map `regZeroSetOverlapSliceMap h` keeps each point: as a point of `X_J^reg`, the image of
+`x ∈ L` is the point of `Z_J` underlying `x`. -/
+theorem coe_regZeroSetOverlapSliceMap_apply {I J : Finset A} (h : I ⊆ J)
+    (x : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))) :
+    (𝒜.regZeroSetOverlapSliceMap h x : 𝒜.regLocus J) = x.val := by
+  rw [regZeroSetOverlapSliceMap_def, ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
+    coe_regZeroSetSliceInclusion_apply, coe_regZeroSetOverlapInclusion_apply]
+
 /-- The map `regZeroSetOverlapSliceMap h : L → regLocusSlice h` intertwines the actions of `Γ_J`
 on both, restricted from its actions on `Z_J` and on `X_J^reg`. -/
 theorem regZeroSetOverlapSliceMap_restrictAction {I J : Finset A} (h : I ⊆ J)
@@ -309,14 +319,7 @@ theorem isHom_regZeroSetOverlapSliceOrientationIso_hom {I J : Finset A} (h : I �
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
   have hc := 𝒜.regZeroSetOverlapSliceMap_restrictAction h
   have hp := 𝒜.regZeroSetOverlapHom_restrictAction h
-  have hψC : ∀ g x, 𝒜.regLocusSliceFootprint h
-      (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
-        (𝒜.mapsTo_regLocusAct_regLocusSlice h) g x) =
-      𝒜.regLocusAct I (Finset.restrict₂MonoidHom Γ h g) (𝒜.regLocusSliceFootprint h x) :=
-    fun g x ↦ by
-      rw [Finset.coe_restrict₂MonoidHom, ← regLocusSliceFootprint_regLocusAct]
-      exact congrArg _ (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)) _ _ _
-        g x))
+  have hψC := 𝒜.regLocusSliceFootprint_restrictAction h
   have hP := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regZeroSet I))
     (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
       (𝒜.mapsTo_regLocusAct_regZeroSet I)) _
