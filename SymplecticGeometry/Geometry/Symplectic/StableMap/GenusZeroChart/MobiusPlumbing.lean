@@ -40,7 +40,9 @@ exactly when its affine coordinate `TreeCurve.branchAffineCoord` at `e` is defin
 * `SymplecticGeometry.StableCurve.genusZeroChart_plumbingRel_mk_ofHomogeneous_iff`: the plumbing
   relation of `ζ` is `TreeCurve.RegluePlumbingRel` in the matrices `genusZeroMobiusMatrix ζ`.
 * `SymplecticGeometry.StableCurve.genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff`: the
-  nodes that stay are the points with `TreeCurve.IsAtStayingNode`.
+  nodes that stay are the points with `TreeCurve.IsAtStayingNode`;
+  `StableCurve.mem_remainingNodes_iff_isAtStayingNode` is the same for any point `z` and any
+  `w ≠ 0` with `ofHomogeneous w = z.2`.
 * `SymplecticGeometry.StableCurve.genusZeroChart_pt_add_eq_mk_ofHomogeneous_iff`: the point with
   coordinate `σ e + u` at a branch, read through the affine coordinate at the branch.
 
@@ -148,6 +150,19 @@ theorem genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff
   -- `rw` cannot rewrite it here.
   exact ⟨fun ⟨hτ, hz⟩ ↦ ⟨(hpt.1 hz.symm).1, hτ, hdet.1 (hpt.1 hz.symm).2⟩,
     fun ⟨hv, hτ, h⟩ ↦ ⟨hτ, (hpt.2 ⟨hv, hdet.2 h⟩).symm⟩⟩
+
+/-- **The nodes that stay in homogeneous coordinates.** For homogeneous coordinates `w ≠ 0` of a
+point `z` of the normalization, `z` is one of the nodes that stay `ζ.remainingNodes σ τ` exactly
+when `(genusZeroTree b₀).IsAtStayingNode Z σ τ z.1 w`, for the matrices
+`Z e = genusZeroMobiusMatrix ζ e`. -/
+theorem mem_remainingNodes_iff_isAtStayingNode (σ : (genusZeroTree b₀).Flag × Bool → ℂ)
+    (τ : (genusZeroTree b₀).Flag → ℂ) {z : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ}
+    {w : Fin 2 → ℂ} (hw : w ≠ 0) (hwz : ofHomogeneous w = z.2) :
+    z ∈ ζ.remainingNodes σ τ ↔ (genusZeroTree b₀).IsAtStayingNode
+      (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ z.1 w := by
+  obtain ⟨v, b⟩ := z
+  subst hwz
+  exact genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff ζ σ τ hw
 
 end StableCurve
 
