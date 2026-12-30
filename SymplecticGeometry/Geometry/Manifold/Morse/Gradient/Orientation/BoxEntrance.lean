@@ -53,6 +53,12 @@ follows through it.
   the normal space of `W^s(c)` at `y₀` onto `B.unstable`, through the derivative of the time-`s₁`
   map and the restricted chart; `NegGradientBoxChart.stableNormalEquivUnstable_mk` gives its
   values.
+* `SymplecticGeometry.NegGradientBoxChart.stableNormalEquivUnstableOfBijective`: the same
+  equivalence precomposed with the bijection that `ι₀` gives onto the normal space, as a continuous
+  linear equivalence from `C`; `NegGradientBoxChart.coe_stableNormalEquivUnstableOfBijective` says
+  that it is the projected composite at `y₀`.
+* `NegGradientBoxChart.tendsto_snd_comp_addLEquiv_symm_comp_mfderiv_comp`: near `y₀`, the
+  projected composites tend to it.
 * `SymplecticGeometry.NegGradientBoxChart.exists_continuousLinearEquiv_eq_and_orientation_map_eq`:
   the reading of the stable coorientation in the box chart, as above.
 * `NegGradientBoxChart.exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq`:
@@ -75,7 +81,7 @@ The graphs then come from `ContinuousLinearMap.exists_eventually_range_eq_range_
 and the orientation from
 `Orientation.eventually_exists_continuousLinearEquiv_and_map_eq_of_tendsto`. Since their limit is
 invertible, the projected composites are bounded below by one constant for large `n`
-(`Filter.Tendsto.eventually_norm_le_mul_norm_apply`).
+(`Filter.Tendsto.eventually_norm_le_mul_norm_apply_of_continuousLinearEquiv`).
 
 ## References
 
@@ -222,10 +228,16 @@ theorem stableNormalEquivUnstable_mk {ρ : ℝ}
         congrArg _ h₂
     _ = _ := (B.quotientRangeEquivUnstable_mk _).trans (by rw [OpenPartialHomeomorph.restr_apply])
 
-/-- On the class of `ι₀ v`, `NegGradientBoxChart.stableNormalEquivUnstable` is the composite of
-`ι₀`, the derivative of `φ s₁` at `y₀`, the derivative of `B.q` at `φ s₁ y₀`,
-`B.addLEquiv.symm` and the projection onto `B.unstable`. -/
-theorem coe_ofBijective_trans_stableNormalEquivUnstable {ρ : ℝ}
+/-- **A complement of the stable set at a point, read at the entrance of a box chart.** Let `ρ`,
+`y₀ ∈ W^s(c)` and `s₁` be as in `NegGradientBoxChart.stableNormalEquivUnstable`, and
+`ι₀ : C →L[ℝ] T_{y₀}M` such that `ι₀` followed by the quotient map is a bijection onto the normal
+space of `W^s(c)` at `y₀`. This is that bijection followed by
+`NegGradientBoxChart.stableNormalEquivUnstable`, as a continuous linear equivalence from `C` onto
+`B.unstable`; `C` is finite-dimensional, being isomorphic to `B.unstable`. As a map, it is the
+composite of `ι₀`, the derivative of `φ s₁` at `y₀`, the derivative of `B.q` at `φ s₁ y₀`,
+`B.addLEquiv.symm` and the projection onto `B.unstable`
+(`NegGradientBoxChart.coe_stableNormalEquivUnstableOfBijective`). -/
+noncomputable def stableNormalEquivUnstableOfBijective {ρ : ℝ}
     (hS : ∀ w ∈ closedBall (0 : E) ρ,
       (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range B.P))
     {y₀ : M} (hy₀ : y₀ ∈ Flow.stableSet (negGradientFlow g hf) c) {s₁ : ℝ}
@@ -236,13 +248,51 @@ theorem coe_ofBijective_trans_stableNormalEquivUnstable {ρ : ℝ}
     (hι₀ : Function.Bijective ((Submodule.span ℝ
       (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) c) y₀)).mkQ ∘ₗ
         (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀))) :
-    ⇑((LinearEquiv.ofBijective _ hι₀).trans (B.stableNormalEquivUnstable hS hy₀ hx₁ hx₁ρ)) =
-      ⇑(ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L
+    C ≃L[ℝ] B.unstable :=
+  haveI : FiniteDimensional ℝ C := ((LinearEquiv.ofBijective _ hι₀).trans
+    (B.stableNormalEquivUnstable hS hy₀ hx₁ hx₁ρ)).symm.finiteDimensional
+  ((LinearEquiv.ofBijective _ hι₀).trans
+    (B.stableNormalEquivUnstable hS hy₀ hx₁ hx₁ρ)).toContinuousLinearEquiv
+
+theorem toLinearEquiv_stableNormalEquivUnstableOfBijective {ρ : ℝ}
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range B.P))
+    {y₀ : M} (hy₀ : y₀ ∈ Flow.stableSet (negGradientFlow g hf) c) {s₁ : ℝ}
+    (hx₁ : negGradientFlow g hf s₁ y₀ ∈ B.q.source)
+    (hx₁ρ : ‖B.q (negGradientFlow g hf s₁ y₀)‖ < ρ)
+    {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C]
+    (ι₀ : C →L[ℝ] TangentSpace 𝓘(ℝ, E) y₀)
+    (hι₀ : Function.Bijective ((Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) c) y₀)).mkQ ∘ₗ
+        (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀))) :
+    (B.stableNormalEquivUnstableOfBijective hS hy₀ hx₁ hx₁ρ ι₀ hι₀).toLinearEquiv =
+      (LinearEquiv.ofBijective _ hι₀).trans (B.stableNormalEquivUnstable hS hy₀ hx₁ hx₁ρ) :=
+  (rfl)
+
+/-- `NegGradientBoxChart.stableNormalEquivUnstableOfBijective` is the composite of `ι₀`, the
+derivative of `φ s₁` at `y₀`, the derivative of `B.q` at `φ s₁ y₀`, `B.addLEquiv.symm` and the
+projection onto `B.unstable`. -/
+theorem coe_stableNormalEquivUnstableOfBijective {ρ : ℝ}
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range B.P))
+    {y₀ : M} (hy₀ : y₀ ∈ Flow.stableSet (negGradientFlow g hf) c) {s₁ : ℝ}
+    (hx₁ : negGradientFlow g hf s₁ y₀ ∈ B.q.source)
+    (hx₁ρ : ‖B.q (negGradientFlow g hf s₁ y₀)‖ < ρ)
+    {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C]
+    (ι₀ : C →L[ℝ] TangentSpace 𝓘(ℝ, E) y₀)
+    (hι₀ : Function.Bijective ((Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) c) y₀)).mkQ ∘ₗ
+        (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀))) :
+    (B.stableNormalEquivUnstableOfBijective hS hy₀ hx₁ hx₁ρ ι₀ hι₀ : C →L[ℝ] B.unstable) =
+      ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L
         (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
           mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ y₀) ∘L
-            mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) y₀ ∘L ι₀) := by
-  funext v
-  rw [LinearEquiv.trans_apply, LinearEquiv.ofBijective_apply]
+            mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) y₀ ∘L ι₀ := by
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  rw [ContinuousLinearEquiv.coe_coe,
+    ← ContinuousLinearEquiv.coe_toLinearEquiv (B.stableNormalEquivUnstableOfBijective hS hy₀ hx₁
+      hx₁ρ ι₀ hι₀), toLinearEquiv_stableNormalEquivUnstableOfBijective, LinearEquiv.trans_apply,
+    LinearEquiv.ofBijective_apply]
   -- `LinearMap.comp_apply` and `ContinuousLinearMap.comp_apply` are stated on tangent spaces,
   -- which `rw` and `simp` do not see as `E`; the two sides agree by unfolding the compositions.
   exact B.stableNormalEquivUnstable_mk hS hy₀ hx₁ hx₁ρ (ι₀ v)
@@ -277,6 +327,38 @@ theorem tendsto_addLEquiv_symm_comp_mfderiv_comp {y₀ : M} {s₁ : ℝ}
   have hM := hq.tendsto_mfderiv_comp_mfderiv_comp_of_tendsto_mfderiv_chart_comp
     (k := negGradientFlow g hf s₁) hφs.contMDiffAt he hy₀e hy hι
   exact tendsto_const_nhds.clm_comp hM
+
+/-- Near `y₀`, the composites `d(B.q) ∘ dφ_{s₁} ∘ ιₙ` at points `yₙ → y₀`, followed by
+`B.addLEquiv.symm` and the projection onto `B.unstable`, tend to the continuous linear equivalence
+`NegGradientBoxChart.stableNormalEquivUnstableOfBijective`, when the readings of `ιₙ` through the
+differential of a chart `e` of the maximal `C¹` atlas at `y₀` tend to the reading of `ι₀`. -/
+theorem tendsto_snd_comp_addLEquiv_symm_comp_mfderiv_comp {ρ : ℝ}
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      (B.q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range B.P))
+    {y₀ : M} (hy₀ : y₀ ∈ Flow.stableSet (negGradientFlow g hf) c) {s₁ : ℝ}
+    (hx₁ : negGradientFlow g hf s₁ y₀ ∈ B.q.source)
+    (hx₁ρ : ‖B.q (negGradientFlow g hf s₁ y₀)‖ < ρ)
+    {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C]
+    (ι₀ : C →L[ℝ] TangentSpace 𝓘(ℝ, E) y₀)
+    (hι₀ : Function.Bijective ((Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) c) y₀)).mkQ ∘ₗ
+        (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀)))
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hy₀e : y₀ ∈ e.source) {y : ℕ → M} (hy : Tendsto y atTop (𝓝 y₀))
+    {ι : ∀ n, C →L[ℝ] TangentSpace 𝓘(ℝ, E) (y n)}
+    (hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (y n) ∘L ι n : C →L[ℝ] E)) atTop
+      (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y₀ ∘L ι₀ : C →L[ℝ] E))) :
+    Tendsto (fun n ↦ ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L
+      (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ (y n)) ∘L
+          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) (y n) ∘L ι n) atTop
+      (𝓝 (B.stableNormalEquivUnstableOfBijective hS hy₀ hx₁ hx₁ρ ι₀ hι₀ :
+        C →L[ℝ] B.unstable)) := by
+  -- As in `NegGradientBoxChart.tendsto_addLEquiv_symm_comp_mfderiv_comp`, the metric gives the
+  -- tangent space at `c` the norm that `Filter.Tendsto.clm_comp` needs.
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  rw [B.coe_stableNormalEquivUnstableOfBijective hS hy₀ hx₁ hx₁ρ ι₀ hι₀]
+  exact tendsto_const_nhds.clm_comp (B.tendsto_addLEquiv_symm_comp_mfderiv_comp hx₁ he hy₀e hy hι)
 
 /-- **A box chart reads the stable coorientation carried to the local stable disc as the given
 orientation.** Let `B` be a box chart at a nondegenerate critical point `c`, `or` an orientation of
@@ -318,21 +400,14 @@ theorem exists_continuousLinearEquiv_eq_and_orientation_map_eq
     simpa only [Flow.map_zero_apply] using (hs₁ 0 le_rfl).1
   have hx₁ρ : ‖B.q (negGradientFlow g hf s₁ y₀)‖ < ρ := by
     simpa only [Flow.map_zero_apply] using (hs₁ 0 le_rfl).2
-  let T : C ≃ₗ[ℝ] B.unstable :=
-    (LinearEquiv.ofBijective _ hι₀).trans (B.stableNormalEquivUnstable hS hy₀ hx₁ hx₁ρ)
-  have : FiniteDimensional ℝ C := T.symm.finiteDimensional
-  refine ⟨T.toContinuousLinearEquiv, ?_, ?_⟩
-  · refine ContinuousLinearMap.ext fun v ↦ ?_
-    rw [ContinuousLinearEquiv.coe_coe, LinearEquiv.coe_toContinuousLinearEquiv']
-    exact congrFun (B.coe_ofBijective_trans_stableNormalEquivUnstable hS hy₀ hx₁ hx₁ρ ι₀ hι₀) v
-  · rw [LinearEquiv.toLinearEquiv_toContinuousLinearEquiv]
-    simp only [T]
-    rw [stableNormalEquivUnstable_def]
-    simp only [Orientation.map_trans]
-    rw [hoC, stableCoorientation_negGradientFlow g hf hc or hy₀ s₁,
-      map_stableCoorientation_eq_of_forall_norm_lt hc or B.mem_maximalAtlas_one hS B.mem_source
-        B.apply_self (Flow.isInvariant_stableSet _ c s₁ hy₀) hs₁, unstableTangentEquivUnstable_def,
-      Orientation.map_trans]
+  refine ⟨B.stableNormalEquivUnstableOfBijective hS hy₀ hx₁ hx₁ρ ι₀ hι₀,
+    B.coe_stableNormalEquivUnstableOfBijective hS hy₀ hx₁ hx₁ρ ι₀ hι₀, ?_⟩
+  rw [toLinearEquiv_stableNormalEquivUnstableOfBijective, stableNormalEquivUnstable_def]
+  simp only [Orientation.map_trans]
+  rw [hoC, stableCoorientation_negGradientFlow g hf hc or hy₀ s₁,
+    map_stableCoorientation_eq_of_forall_norm_lt hc or B.mem_maximalAtlas_one hS B.mem_source
+      B.apply_self (Flow.isInvariant_stableSet _ c s₁ hy₀) hs₁, unstableTangentEquivUnstable_def,
+    Orientation.map_trans]
 
 /-- **Near a point of the stable set, the bounded flow into a box chart carries complements of the
 stable set to graphs over the unstable factor, with the unstable orientation.** Let `B`, `or`,
@@ -389,11 +464,13 @@ theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
   -- The linear algebra below needs a norm on the tangent space at `c`, which has none by default;
   -- the metric gives one. The statement uses only the topology, which does not depend on it.
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hx₁q : negGradientFlow g hf s₁ y₀ ∈ B.q.source := by
+    simpa only [Flow.map_zero_apply] using (hs₁ 0 le_rfl).1
+  have hx₁ρ : ‖B.q (negGradientFlow g hf s₁ y₀)‖ < ρ := by
+    simpa only [Flow.map_zero_apply] using (hs₁ 0 le_rfl).2
   obtain ⟨F₀, hF₀, hoF₀⟩ :=
     B.exists_continuousLinearEquiv_eq_and_orientation_map_eq hc or hS hy₀ hs₁ ι₀ hι₀ oC hoC
   have : FiniteDimensional ℝ C := F₀.symm.toLinearEquiv.finiteDimensional
-  have hx₁q : negGradientFlow g hf s₁ y₀ ∈ B.q.source := by
-    simpa only [Flow.map_zero_apply] using (hs₁ 0 le_rfl).1
   set A : ℕ → C →L[ℝ] B.stable × B.unstable := fun n ↦
     (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ (y n)) ∘L
@@ -414,8 +491,8 @@ theorem exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq
     exact (LinearEquiv.ofBijective _ hι₀).finrank_eq.symm
   have hsndA : Tendsto (fun n ↦ ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L A n) atTop
       (𝓝 (F₀ : C →L[ℝ] B.unstable)) := by
-    rw [← hsnd]
-    exact tendsto_const_nhds.clm_comp hA
+    rw [hF₀, ← B.coe_stableNormalEquivUnstableOfBijective hS hy₀ hx₁q hx₁ρ ι₀ hι₀]
+    exact B.tendsto_snd_comp_addLEquiv_symm_comp_mfderiv_comp hS hy₀ hx₁q hx₁ρ ι₀ hι₀ he hy₀e hy hι
   refine ⟨τ, _, hlim, ?_⟩
   filter_upwards [hτ, Orientation.eventually_exists_continuousLinearEquiv_and_map_eq_of_tendsto
     hsndA hι'] with n hn ⟨F, hF, hFo⟩
@@ -460,29 +537,8 @@ theorem exists_eventually_norm_le_mul_norm_snd_comp {ρ : ℝ}
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ (y n)) ∘L
           mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) (y n) ∘L ι n) v‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  let T : C ≃ₗ[ℝ] B.unstable :=
-    (LinearEquiv.ofBijective _ hι₀).trans (B.stableNormalEquivUnstable hS hy₀ hx₁ hx₁ρ)
-  have : FiniteDimensional ℝ C := T.symm.finiteDimensional
-  set F₀ : C ≃L[ℝ] B.unstable := T.toContinuousLinearEquiv
-  -- In the limit, the projected derivative is the reading `F₀` of the normal space.
-  have hF₀ : ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L
-      (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ y₀) ∘L
-          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) y₀ ∘L ι₀ = F₀ := by
-    refine ContinuousLinearMap.ext fun v ↦ ?_
-    rw [ContinuousLinearEquiv.coe_coe, LinearEquiv.coe_toContinuousLinearEquiv']
-    exact (congrFun (B.coe_ofBijective_trans_stableNormalEquivUnstable hS hy₀ hx₁ hx₁ρ ι₀ hι₀)
-      v).symm
-  have hlim : Tendsto (fun n ↦ ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L
-      (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ (y n)) ∘L
-          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) (y n) ∘L ι n) atTop
-      (𝓝 (F₀ : C →L[ℝ] B.unstable)) := by
-    rw [← hF₀]
-    exact tendsto_const_nhds.clm_comp
-      (B.tendsto_addLEquiv_symm_comp_mfderiv_comp hx₁ he hy₀e hy hι)
-  exact ⟨_, hlim.eventually_norm_le_mul_norm_apply fun v ↦ by
-    simpa using (F₀.symm : B.unstable →L[ℝ] C).le_opNorm (F₀ v)⟩
+  exact ⟨_, (B.tendsto_snd_comp_addLEquiv_symm_comp_mfderiv_comp hS hy₀ hx₁ hx₁ρ ι₀ hι₀ he hy₀e hy
+    hι).eventually_norm_le_mul_norm_apply_of_continuousLinearEquiv⟩
 
 end NegGradientBoxChart
 
