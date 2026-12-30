@@ -69,10 +69,10 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
   (φ : ∀ α : A, AuxiliaryIso 𝓘(ℂ) ∞ (m' α) (α.val.chart.fibre (b α)).marking)
 
 /-- **The thickened map of a stable map vanishes off every set of data** `A'`: all of its vectors
-are `0`. -/
+are `0`, as for every thickened map with vector `0` (`vanishesOff_ofDelbarEqZero`). -/
 theorem vanishesOff_ofStableMap (A' : Finset (Datum I M g n)) :
     VanishesOff A' (ofStableMap x A hT m' hm₁ hm₂ b φ) :=
-  vanishesOff_iff.mpr fun α _ ↦ by simp
+  vanishesOff_ofDelbarEqZero x.toSmoothNodalMap x.p _ A hT m' hm₁ hm₂ b φ A'
 
 /-- **The restriction of the thickened map of a stable map** `x` to a subset `A'` of `A` is the
 thickened map of `x` for `A'`, with the markings, points and isomorphisms of the data of `A'`. -/

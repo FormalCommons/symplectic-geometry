@@ -270,19 +270,13 @@ theorem chartPoint_toThickenedMap_mk (z : Σ i, y.curve.X i) :
   -- definition, so `chartPoint_def` applies to it up to unfolding.
   exact congrFun (CurveChart.Presentation.chartPoint_def (C := y.curve) _) z
 
-/-- **The thickened map for one datum of a presented map vanishes off every set of data** `A'`:
-its vector is `0`. -/
-theorem vanishesOff_toThickenedMap (A' : Finset (Datum I M g n)) :
-    ThickenedMap.VanishesOff A' (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ) :=
-  ThickenedMap.vanishesOff_iff.mpr fun α _ ↦ by simp
-
 /-- **The class of the thickened map for one datum of a presented map is in the zero set** of
 every `A'`: its vector vanishes. -/
 theorem toThickenedMap_mem_kuranishiZeroSet (A' : Finset (Datum I M g n)) :
     ObjectProperty.IsoClasses.mk (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ)
         (ThickenedMap.finite_aut _ (Finset.singleton_nonempty δ)) ∈
       kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A' {δ} :=
-  mk_mem_kuranishiZeroSet_iff.mpr (y.vanishesOff_toThickenedMap hy δ hT m' hm₁ hm₂ b φ A')
+  mk_mem_kuranishiZeroSet_iff.mpr (ThickenedMap.vanishesOff_ofDelbarEqZero _ _ _ {δ} _ _ _ _ _ _ A')
 
 
 /-- **The footprint of the thickened map for one datum of a presented map** `y` is the class of
