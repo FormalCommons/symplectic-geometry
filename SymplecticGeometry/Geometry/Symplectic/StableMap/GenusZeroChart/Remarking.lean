@@ -281,7 +281,7 @@ theorem perm_genusZeroRemarkIso
     (hC' : (remarkTree (isStable_genusZeroTree b) (genusZeroRemarkPair_mem_remarkPositions hx)
       (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).IsStable) :
     (genusZeroRemarkIso hx hC').perm = 1 :=
-  (AuxiliaryIso.perm_ofApplyEq ..).trans Equiv.Perm.one_def.symm
+  AuxiliaryIso.perm_ofApplyEq ..
 
 /-- **The arrow that moves the marks, on the glued curves.** The image in
 `Moduli (Option (Fin 2 ⊕ Fin r))` of the point that `genusZeroRemarkIso` sends a point `z` to is
