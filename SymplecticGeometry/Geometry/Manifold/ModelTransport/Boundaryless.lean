@@ -26,6 +26,9 @@ the copy's atlas on `M` itself.
   atlas of `TauCeti.BoundarylessModel I M` read on `M`. It is a `def`, to be used as a local
   instance, so that `M` keeps its charts on `H`. `ModelWithCorners.boundarylessChartedSpace_atlas`
   and `ModelWithCorners.chartAt_boundarylessChartedSpace_toPartialEquiv` describe its charts.
+
+Tau Ceti builds the same structure inside its proofs, as a `let`, for instance in
+`TauCeti.IsRegularValue.singularHomologyMap_eq_ncard_smul`; here it is a named `def` with lemmas.
 -/
 
 public section
