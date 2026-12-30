@@ -748,11 +748,6 @@ theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
   let := h.chartedSpace
   have := ChartedSpace.locallyCompactSpace E (I.interior T)
   have := ChartedSpace.locallyCompactSpace E' (I'.interior C)
-  have h1 := Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (h.interiorSliceSource e) y
-    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
-      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
-        (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))
   have h4 := Opens.sheafRestrictStalkIso_hom_naturality (X := TopCat.of (I'.interior C))
     (h.interiorSliceSource e) (orientationLineCrossSheafIso k F (I'.interior C) E').hom y
   -- `erw`, here and below: the steps of `twistedSliceIso_def` are stated on `C°` and on
@@ -784,8 +779,11 @@ theorem stalkFunctor_map_twistedSliceIso_hom_comp_sheafRestrictStalkIso_hom
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
       (X := TopCat.of (h.interiorSliceSource e)) y (sliceRestrictPullbackIso h he k).hom
       _)).trans ?_
-  exact (Category.assoc _ _ _).symm.trans ((h1 =≫ _).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))))
+  exact Opens.stalkFunctor_map_sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom_assoc
+    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) (h.interiorSliceSource e) y
+    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
+      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
+        (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))) _
 
 /-- A step of `twistedSliceIso_stalk_apply`:
 `localHomologyMap_comp_stalkFunctor_map_sliceRestrictPullbackIso_hom`

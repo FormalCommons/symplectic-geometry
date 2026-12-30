@@ -325,8 +325,7 @@ private theorem orientationSheafStalkIso_hom_naturality_of_isOpenEmbedding
       (orientationSheafStalkIso k M hf hn z).hom := by
   refine TopCat.Presheaf.stalk_hom_ext
     (orientationSheaf k M' (f.halfSpaceModelWithCorners hf)).presheaf fun V hz ↦ ?_
-  refine ((Category.assoc _ _ _).symm.trans ((eq_whisker
-    (germ_orientationSheafStalkIso_hom k M' hf hn V _ hz) _).trans (Category.assoc _ _ _))).trans ?_
+  refine (germ_orientationSheafStalkIso_hom_assoc k M' hf hn V _ hz _).trans ?_
   refine (orientationSheafBoundaryMap_germ_isOpenEmbedding k hf hn φ hφ V z hz).symm.trans ?_
   refine Eq.trans ?_ (TopCat.Sheaf.germ_stalkPullbackIso_hom_assoc (TopCat.ofHom φ)
     (orientationSheaf k M' (f.halfSpaceModelWithCorners hf)) (z : M) V hz _).symm
