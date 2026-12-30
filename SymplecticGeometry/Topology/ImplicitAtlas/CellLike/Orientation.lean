@@ -301,7 +301,7 @@ structure Orientation where
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
                 (f := ofHom (σ.regStratumIicSliceInclusion h s))
                 (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
-                (σ.ofHom_regStratumIicSliceInclusion_comp_ofHom_subtypeVal h s)).app _).inv) ≫
+                (σ.ofHom_regStratumIicSliceInclusion_comp_subtypeVal h s)).app _).inv) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
               (ofHom (σ.regStratumIicSliceInclusion h s))).inv.app _ ≫

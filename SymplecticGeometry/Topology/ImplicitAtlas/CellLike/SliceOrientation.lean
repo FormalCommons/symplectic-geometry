@@ -143,7 +143,7 @@ theorem coe_regStratumIicSliceInclusion_apply {I J : Finset A} (h : I ⊆ J) (s 
 
 /-- The square of inclusions of `Y_J^s ↓∩ C_IJ` into `X_J^reg`, in `TopCat`: through `C_IJ`
 and through `Y_J^s`. -/
-theorem ofHom_regStratumIicSliceInclusion_comp_ofHom_subtypeVal {I J : Finset A} (h : I ⊆ J)
+theorem ofHom_regStratumIicSliceInclusion_comp_subtypeVal {I J : Finset A} (h : I ⊆ J)
     (s : S) :
     ofHom (σ.regStratumIicSliceInclusion h s) ≫
         ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) =
@@ -541,7 +541,7 @@ theorem regStratumSliceNormalOrientationIso_self_comm (I : Finset A) (s : S) (L 
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
                 (f := ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))
                 (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))))
-                (σ.ofHom_regStratumIicSliceInclusion_comp_ofHom_subtypeVal (subset_refl I) s)).app
+                (σ.ofHom_regStratumIicSliceInclusion_comp_subtypeVal (subset_refl I) s)).app
                   _).inv) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))

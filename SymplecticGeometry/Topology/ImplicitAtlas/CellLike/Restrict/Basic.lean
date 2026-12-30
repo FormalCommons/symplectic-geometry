@@ -62,7 +62,7 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
   (`regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph`), it commutes with
   `restrictRegLocusSliceHomeomorph h s` through the inclusions of `Y ↓∩ C` in the slice of the
   restricted atlas and of `Y_J^t ↓∩ C_IJ` in `Y_J^s ↓∩ C_IJ`
-  (`ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph`), and the normal
+  (`ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph`), and the normal
   coordinates `s_(J ∖ I)` of the two atlases agree under it
   (`kuranishiSdiff_restrictRegStratumIicHomeomorph`, from `kuranishiSdiff_restrictAtlas`).
 * `restrictRegLocusOrientationSheafIso k I s`: the pushforward along `restrictRegLocusHomeomorph`
@@ -551,7 +551,7 @@ a commutative square in `TopCat`: for `t ≤ s`, the inclusion of the slice of t
 of `t` of the restricted stratification in the slice of the restricted atlas, followed by
 `restrictRegLocusSliceHomeomorph h s`, is `restrictRegStratumSliceHomeomorph h s t` followed by
 the inclusion `Y_J^t ↓∩ C_IJ ⊆ Y_J^s ↓∩ C_IJ`. -/
-theorem ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph (t : Iic s) :
+theorem ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph (t : Iic s) :
     TopCat.ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t) ≫
         (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
           (σ.restrictRegLocusSliceHomeomorph h s)).hom =
@@ -1095,8 +1095,8 @@ the restricted atlas, `ι` for the inclusion `Y_J^t ↓∩ C_IJ ⊆ Y_J^s ↓∩
 Then the pushforward along `φ_t` of the pullback along `ι'` of the slice comparison
 `(σ.restrictAtlas s).regLocusSliceNormalOrientationIso k h`, followed by the inverse base change
 isomorphism `(φ_t)_* ι'^* ≅ ι^* (φ_s)_*` of the square of the inclusions
-(`ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph`) and by `ι^*` of the inverse
-base change isomorphism of the footprint maps and of `ψ^*` of
+(`ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph`) and by `ι^*` of the
+inverse base change isomorphism of the footprint maps and of `ψ^*` of
 `restrictRegLocusOrientationSheafIso k I s`, is the inverse base change isomorphism of the square
 of the inclusions, followed by `ι^*` of: the move of the twist `Hom(Λ, -)` past `(φ_s)_*`, the
 twist of the inverse base change isomorphism of the square of `i` followed by `i^*` of
@@ -1114,7 +1114,8 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
       (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
-        (σ.ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph h s t)).inv.app _ ≫
+        (σ.ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph
+          h s t)).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.inclusion
           (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
           (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
@@ -1133,7 +1134,8 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
     (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
-        (σ.ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph h s t)).inv.app _ ≫
+        (σ.ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph
+          h s t)).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.inclusion
           (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
           (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
@@ -1162,7 +1164,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
   have hn := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
     (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
     (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
-    (σ.ofHom_restrictPreimage_comp_restrictRegLocusSliceHomeomorph h s t)).inv.naturality
+    (σ.ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph h s t)).inv.naturality
     ((σ.restrictAtlas s).regLocusSliceNormalOrientationIso k h).hom
   simp only [Functor.comp_map] at hn
   -- and apply the comparison on the closed stratum of `s`, pulled back along `ι`
