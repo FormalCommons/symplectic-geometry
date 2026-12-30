@@ -136,11 +136,16 @@ theorem contractClass_contractBase (c : d.ContractClass S) :
 
 variable {d S}
 
+/-- The two ends of a branch of the Serre graph over a node of `S` lie in the same class. -/
+theorem contractClass_src_eq_tgt {e : (serreGraph d).E} (he : e.1 ∈ S) :
+    d.contractClass S ((serreGraph d).src e) = d.contractClass S ((serreGraph d).tgt e) :=
+  collapseVertex_src_eq_tgt _ he
+
 /-- The two ends of a node of `S` lie in the same class. -/
 theorem contractClass_fst_eq_snd {f : Flag} (hf : f ∈ S) :
     d.contractClass S (d.fst f) = d.contractClass S (d.snd f) := by
   rw [← serreGraph_src_false, ← serreGraph_tgt_false]
-  exact collapseVertex_src_eq_tgt (rev_mem_setOf_fst_mem d S) (e := (f, false)) hf
+  exact contractClass_src_eq_tgt (e := (f, false)) hf
 
 /-! ### The remaining nodes -/
 

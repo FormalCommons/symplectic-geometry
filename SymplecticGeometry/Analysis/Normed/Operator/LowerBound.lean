@@ -31,6 +31,8 @@ finite-dimensionality is assumed.
   `‖v‖ ≤ C * ‖T v‖` and `C * ‖S - T‖ ≤ 1 / 2`, `‖v‖ ≤ 2 * C * ‖S v‖`.
 * `Filter.Tendsto.eventually_norm_le_mul_norm_apply`: if `L` tends to `T` along a filter `l`, a
   bound `‖v‖ ≤ C * ‖T v‖` gives `‖v‖ ≤ 2 * C * ‖L x v‖` eventually along `l`.
+* `Filter.Tendsto.eventually_norm_le_mul_norm_apply_of_continuousLinearEquiv`: if `L` tends to
+  a continuous linear equivalence `e₀`, then `‖v‖ ≤ 2 * ‖e₀⁻¹‖ * ‖L x v‖` eventually along `l`.
 * `ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp`: if `L` is continuous at `x₀`
   and `L x₀` is onto, between Banach spaces, then for some `C > 0`,
   `‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖` for every linear form `ℓ` and every `x` near `x₀`.
@@ -120,6 +122,16 @@ theorem Filter.Tendsto.eventually_norm_le_mul_norm_apply {L : X → E →L[𝕜]
     simpa using (tendsto_iff_norm_sub_tendsto_zero.1 hL).const_mul C
   filter_upwards [hlim.eventually (ge_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2))] with x hx
   exact ContinuousLinearMap.norm_le_two_mul_mul_norm_apply_of_mul_norm_sub_le hC hx
+
+/-- **Maps tending to an invertible map are eventually bounded below.** If `L : X → E →L[𝕜] F`
+tends along `l` to a continuous linear equivalence `e₀`, then, eventually along `l`,
+`‖v‖ ≤ 2 * ‖e₀⁻¹‖ * ‖L x v‖` for every `v`. -/
+theorem Filter.Tendsto.eventually_norm_le_mul_norm_apply_of_continuousLinearEquiv
+    {L : X → E →L[𝕜] F} {l : Filter X} {e₀ : E ≃L[𝕜] F}
+    (hL : Filter.Tendsto L l (𝓝 (e₀ : E →L[𝕜] F))) :
+    ∀ᶠ x in l, ∀ v, ‖v‖ ≤ 2 * ‖(e₀.symm : F →L[𝕜] E)‖ * ‖L x v‖ :=
+  hL.eventually_norm_le_mul_norm_apply fun v ↦ by
+    simpa using (e₀.symm : F →L[𝕜] E).le_opNorm (e₀ v)
 
 /-- **A small perturbation of an invertible map is bounded below.** An invertible continuous
 linear map `B` multiplies norms by at least `‖B⁻¹‖⁻¹`, so a vector `w` within `δ ‖y‖` of `B y` has

@@ -464,9 +464,8 @@ theorem regZeroSetOverlapHom_restrictAction {I J : Finset A} (h : I ⊆ J) (g : 
   refine Subtype.ext ?_
   rw [MonoidHom.comp_apply, restrictAction_apply_coe, coe_regZeroSetOverlapHom_apply,
     coe_regZeroSetOverlapHom_apply, Finset.coe_restrict₂MonoidHom,
-    ← regZeroSetSliceFootprint_restrictAction]
-  refine congrArg _ (Subtype.ext ?_)
-  exact restrictAction_apply_coe (Y := TopCat.of (𝒜.regZeroSet J)) _ _ _ g x
+    ← regZeroSetSliceFootprint_restrictAction, regZeroSetOverlapInclusion_restrictAction,
+    restrictAction_def]
 
 /-- For `I ⊆ J`, the footprint map `ψ_IJ` from the preimage of `U_J` in `Z_J`, followed by the
 restriction of `φ_I` onto `U_I`, is invariant under the action of `Γ_J`. -/
