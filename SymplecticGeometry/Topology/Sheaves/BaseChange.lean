@@ -762,10 +762,9 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_
   refine (whisker_eq _ (whisker_eq _ ((whisker_eq _ (whisker_eq _ h2)).trans h1))).trans ?_
   refine (stalkPullbackIso_hom_naturality_assoc H.inv ((pushforwardId A).inv.app F) (H.hom x)
     _).symm.trans ((whisker_eq _ (Iso.hom_inv_id_assoc _ _)).trans ?_)
-  refine (Category.assoc _ _ _).symm.trans
-    ((eq_whisker (Presheaf.stalkSpecializes_stalkFunctor_map _ _).symm _).trans ?_)
-  exact (Category.assoc _ _ _).trans ((whisker_eq _
-    (stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward F x)).trans (Category.comp_id _))
+  refine (Presheaf.stalkSpecializes_stalkFunctor_map_assoc _ _ _).symm.trans ?_
+  exact (whisker_eq _ (stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward F x)).trans
+    (Category.comp_id _)
 
 /-- `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app` followed by
 a further morphism `h`. -/
@@ -975,19 +974,15 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
   refine (pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app_assoc A h₂ G
     W _).trans (congrArg (_ ≫ ·) ?_)
   -- what is left is the unit for `f' ≫ g'` through those for `g'` and `f'`, and restrictions
-  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker
-    ((pullbackPushforwardUnit f' ((pullback A g').obj G)).naturality _) _).trans
-      (Category.assoc _ _ _)))).trans ?_
-  refine (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-    (eq_whisker (((pullback A f').obj ((pullback A g').obj G)).presheaf.map_comp _ _).symm
-      _)))).trans ?_
+  refine (whisker_eq _
+    ((pullbackPushforwardUnit f' ((pullback A g').obj G)).naturality_assoc _ _)).trans ?_
+  refine (whisker_eq _ (whisker_eq _
+    (((pullback A f').obj ((pullback A g').obj G)).presheaf.map_comp_assoc _ _ _).symm)).trans ?_
   refine (whisker_eq _ (whisker_eq _
     (((pullbackCompIsoOfEq A (f := f') (g := g') rfl).hom.app G).hom.naturality _))).trans ?_
-  have e3 := pullbackPushforwardUnit_comp_app f' g' G ((Opens.map k).obj W)
-  refine ((Category.assoc _ _ _).symm.trans ((Category.assoc _ _ _).symm.trans
-    (eq_whisker ((Category.assoc _ _ _).trans e3.symm) _))).trans ?_
+  refine (pullbackPushforwardUnit_comp_app_assoc f' g' G ((Opens.map k).obj W) _).symm.trans ?_
   -- two restrictions of `(f' ≫ g')^* G` with the same source and target agree
-  exact (Category.assoc _ _ _).trans (whisker_eq _
+  exact (whisker_eq _
     ((((pullback A (f' ≫ g')).obj G).presheaf.map_comp _ _).symm.trans
       (congrArg ((pullback A (f' ≫ g')).obj G).presheaf.map
         (Quiver.Hom.unop_inj (Subsingleton.elim _ _)))))

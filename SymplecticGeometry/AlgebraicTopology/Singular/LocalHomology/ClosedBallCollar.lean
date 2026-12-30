@@ -214,9 +214,8 @@ theorem localHomologyMap_subtypeVal_collarCrossDepthClass_closedBallComplCollar
     simp
   -- Term-mode steps: `rw` does not find these maps of local homology in the goal, whose
   -- preimage proofs agree with the lemma's only up to unfolding.
-  refine ConcreteCategory.congr_hom ((Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ _) (localHomologyMap_comp _ _ _ _ _ _)).trans
-      ((localHomologyMap_comp _ _ _ _ _ _).trans (localHomologyMap_congr _ hcomp _ _)))) _
+  refine ConcreteCategory.congr_hom ((localHomologyMap_comp_assoc _ _ _ _ _ _ _).trans
+    ((localHomologyMap_comp _ _ _ _ _ _).trans (localHomologyMap_congr _ hcomp _ _))) _
 
 end RadialCollar
 

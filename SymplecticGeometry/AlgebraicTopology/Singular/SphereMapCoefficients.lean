@@ -114,9 +114,6 @@ lemma reducedSingularHomologySphereSuccIso_hom_functor_naturality (p : sphere (0
         (F.reducedSingularHomologyFunctorCompIso R k).hom.app
           (TopCat.of (sphere (0 : (ℝ ∙ (p : E))ᗮ) 1)) := by
   have : HasUniqueDiv E := .of_isTorsionFree ℝ E
-  have hδ := TopCat.reducedMayerVietorisδ_functor_naturality F R
-    (X := TopCat.of (sphere (0 : E) 1)) isOpen_compl_singleton isOpen_compl_singleton
-    (compl_singleton_union_compl_singleton_neg one_ne_zero p) k
   have hm := (F.reducedSingularHomologyFunctorCompIso R k).hom.naturality
     (TopCat.ofHom (equatorHomotopyEquiv p).toFun)
   rw [reducedSingularHomologySphereSuccIso_hom, reducedSingularHomologySphereSuccIso_hom,
@@ -126,7 +123,9 @@ lemma reducedSingularHomologySphereSuccIso_hom_functor_naturality (p : sphere (0
   -- of the connecting morphism and of the equator map are composed as terms.
   exact congrArg (_ ≫ ·)
     (((F.map_comp_assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) hm).trans (((reassoc_of% hδ) _).trans (Category.assoc _ _ _)))).symm)
+      ((congrArg (_ ≫ ·) hm).trans (TopCat.reducedMayerVietorisδ_functor_naturality_assoc F R
+        (X := TopCat.of (sphere (0 : E) 1)) isOpen_compl_singleton isOpen_compl_singleton
+        (compl_singleton_union_compl_singleton_neg one_ne_zero p) k _))).symm)
 
 /-- **The generator of the homology of a sphere selected by an orthonormal basis commutes with an
 exact functor of coefficients.** For an orthonormal basis `b` of `E`, indexed by `Fin (n + 1)`,

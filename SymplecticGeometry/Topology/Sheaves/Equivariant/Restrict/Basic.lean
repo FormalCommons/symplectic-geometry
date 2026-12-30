@@ -449,9 +449,8 @@ theorem sheafRestrictInvariantPushforwardToPushforward_comp_pushforward_map {φ 
   refine Eq.trans ?_ (U.sheafRestrict.map_comp_assoc _ _ _).symm
   refine whisker_eq _ ?_
   -- the naturality of `pushforwardCompSheafRestrictIsoRestrictPreimage`
-  refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans ((eq_whisker
-    ((Opens.pushforwardCompSheafRestrictIsoRestrictPreimage q U
-      (ModuleCat.{u} k)).hom.naturality φ) _).trans (Category.assoc _ _ _))).symm
+  refine Eq.trans ?_ ((Opens.pushforwardCompSheafRestrictIsoRestrictPreimage q U
+    (ModuleCat.{u} k)).hom.naturality_assoc φ _).symm
   refine whisker_eq _ ?_
   refine ((Functor.map_comp _ _ _).symm.trans ?_).trans (Functor.map_comp _ _ _)
   refine congrArg _ ?_
