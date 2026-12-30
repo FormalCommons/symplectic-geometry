@@ -350,7 +350,7 @@ lemma totalObjMap_id (s : Stratum t) : totalObjMap (𝟙 W) s = 𝟙 _ := by
 
 /-- The map along a stratum of a composite of maps of flow modules is the composite of their
 maps along the stratum. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma totalObjMap_comp (g : W' ⟶ W'') (s : Stratum t) :
     totalObjMap (f ≫ g) s = totalObjMap f s ≫ totalObjMap g s := by
   rw [totalObjMap_eq, totalObjFamilyMap_def,

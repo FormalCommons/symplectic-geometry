@@ -182,14 +182,14 @@ def pushoutProductEvalSplitting :
 
 -- Only the lemmas themselves are `simp`: their `_assoc` forms have a morphism out of an object of
 -- `(ShortComplex.pushoutProduct sq).map (eval C c n)`, which `simp` first rewrites.
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma ι_pushoutProductEvalSplitting_r (p q : I) (h : p + q = n) :
     ιTensorObj S₁.X₂ S₂.X₂ p q n h ≫ (pushoutProductEvalSplitting s₁ s₂ sq n).r =
       (s₁ p).pushoutProductRetraction (s₂ q) (ιTensorObj S₁.X₂ S₂.X₁ p q n h ≫ sq.inl.f n)
         (ιTensorObj S₁.X₁ S₂.X₂ p q n h ≫ sq.inr.f n) :=
   ι_pushoutProductEvalR s₁ s₂ sq n p q h
 
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma ι_pushoutProductEvalSplitting_s (p q : I) (h : p + q = n) :
     ιTensorObj S₁.X₃ S₂.X₃ p q n h ≫ (pushoutProductEvalSplitting s₁ s₂ sq n).s =
       ((s₁ p).s ⊗ₘ (s₂ q).s) ≫ ιTensorObj S₁.X₂ S₂.X₂ p q n h :=

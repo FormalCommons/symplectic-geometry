@@ -499,7 +499,7 @@ lemma cechSingularBicomplexRowIso_inv_f (q p : ℕ) :
 /-- The component of `cechSingularBicomplexRowIso` in Čech degree `p` keeps the factor at each
 tuple `a`: followed by the projection of the product to the factor at `a`, it is the component
 `(cechSingularBicomplexπ L U p a).f q`. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 lemma cechSingularBicomplexRowIso_hom_f_pi_π_f (q p : ℕ) (a : Fin (p + 1) → ι) :
     (cechSingularBicomplexRowIso L U q).hom.f p ≫
         (Pi.π (fun a : Fin (p + 1) → ι ↦

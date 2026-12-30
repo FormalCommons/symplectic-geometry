@@ -191,7 +191,7 @@ lemma relativeConeKPresheafOfCycleCross_def :
 
 /-- On the term of `M`, the cross product on relative cones is the cross product of the relative
 chains of `M`: it commutes with the inclusions of the targets in the cones. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem mappingConeInr_comp_relativeConeKPresheafOfCycleCross :
     NatTrans.mappingConeInr (relativeConeInclusion R N Z p) ≫
         relativeConeKPresheafOfCycleCross μ c hc N Z p =
@@ -206,7 +206,7 @@ relative chains of `N`: in cochain degrees `k` and `k + 1`, it commutes with the
 cones to the terms of `N` (`CochainComplex.mappingCone.fst`). In cochain degree `k + 1`, the term
 of `N` holds the chains of degree `p - 1 - k`, where the cross product carries the sign
 `(-1)^(b (p - 1 - k))` (`SymplecticGeometry.localChainKPresheafCycleCross_app_f`). -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem relativeConeKPresheafOfCycleCross_app_f_fst_v (K : (Compacts W)ᵒᵖ) (k l : ℤ)
     (hkl : k + 1 = l) :
     ((relativeConeKPresheafOfCycleCross μ c hc N Z p).app K).f k ≫
