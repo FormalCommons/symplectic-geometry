@@ -201,7 +201,7 @@ theorem IsCompact.exists_pos_eventually_forall_norm_le_mul_norm_apply {X Y V : T
     ∃ C > 0, ∀ᶠ x in 𝓝 x₀, ∀ y ∈ K, ∀ v, ‖v‖ ≤ C * ‖A (x, y) v‖ := by
   have hunit (y : Y) (hy : y ∈ K) : IsUnit (A (x₀, y)) := by
     obtain ⟨e, he⟩ := hinv y hy
-    exact he ▸ ⟨ContinuousLinearEquiv.toUnit e, rfl⟩
+    exact he ▸ ⟨⟨e, e.symm, by ext; simp, by ext; simp⟩, rfl⟩
   -- The norm of the inverse is continuous along `{x₀} × K`, hence bounded there.
   have hcont (y : Y) (hy : y ∈ K) :
       ContinuousAt (fun z ↦ ‖Ring.inverse (A z)‖) (x₀, y) := by
