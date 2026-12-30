@@ -309,11 +309,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
     Category.id_comp]
   -- on the right, read `j^* ι^*` of the slice comparison of `D'` as its inverse image along `ι ∘ j`
-  have hι := fun {F₁ F₂} (φ : F₁ ⟶ F₂) ↦ ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-    (f := ofHom jD) (g := ofHom ι) (h := ofHom (ι.comp jD)) rfl).app F₂).eq_comp_inv.2
-    (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) _ φ)
-  simp only [Iso.app_inv] at hι
-  conv_rhs => rw [hι, hι, hι]
+  conv_rhs => simp only [Sheaf.pullback_map_pullback_map_eq_hom_app_comp (A := ModuleCat.{u} k)
+    (f := ofHom jD) (g := ofHom ι) (h := ofHom (ι.comp jD)) rfl]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
   -- move the twist past `j^*` and `ι^*` at once, as a twist moved past `(ι ∘ j)^*`
   rw [← cancel_epi ((Sheaf.pullbackSheafComposeIso (𝕆 I J) (ofHom jD)).inv.app _),
@@ -353,12 +350,9 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   rw [ContinuousLinearEquiv.toLinearEquiv_refl] at hslice
   -- on the left, split `φJ^*` as `φ'^* φC^*`, `φC` the identification of the two preimages,
   -- and rewrite `φC^*` of the slice isomorphism of `Y°` by `hslice`
-  have hsplit := fun {F₁ F₂} (φ : F₁ ⟶ F₂) ↦ (Iso.inv_comp_eq ((Sheaf.pullbackCompIsoOfEq
-    (ModuleCat.{u} k) (Z := TopCat.of (jY ⁻¹' D)) (f := ofHom φ') (g := ofHom φC.toContinuousMap)
-    (h := ofHom φJ) (by ext; rfl)).app F₁)).2
-    (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) _ φ)
-  simp only [Iso.app_inv] at hsplit
-  rw [← hsplit, (Iso.eq_comp_inv _).2 hslice]
+  rw [Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map (A := ModuleCat.{u} k)
+    (Z := TopCat.of (jY ⁻¹' D)) (f := ofHom φ') (g := ofHom φC.toContinuousMap) (h := ofHom φJ)
+    (by ext; rfl), (Iso.eq_comp_inv _).2 hslice]
   -- the twist by the identity of `E_(J∖I)` is the identity
   have hbc : ((LinearEquiv.refl ℤ (orientationModule ((α : (J \ I : Finset A)) → E α))).baseChange
       ℤ k _ _).symm.toLinearMap = LinearMap.id := by ext x; simp

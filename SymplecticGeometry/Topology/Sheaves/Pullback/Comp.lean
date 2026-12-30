@@ -638,6 +638,24 @@ theorem pullbackCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X �
       (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
   (pullbackCompIsoOfEq A e).inv.naturality φ
 
+/-- For `f ≫ g = h`, the inverse image `f^* g^* φ` of a morphism of sheaves `φ` is its inverse
+image `h^* φ`, conjugated by the identification `f^* g^* ≅ h^*` of
+`TopCat.Sheaf.pullbackCompIsoOfEq`. -/
+theorem pullback_map_pullback_map_eq_hom_app_comp {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z}
+    (e : f ≫ g = h) {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    (pullback A f).map ((pullback A g).map φ) = (pullbackCompIsoOfEq A e).hom.app F ≫
+      (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' :=
+  (NatIso.naturality_2 (pullbackCompIsoOfEq A e) φ).symm
+
+/-- For `f ≫ g = h`, the inverse image `h^* φ` of a morphism of sheaves `φ` is its inverse image
+`f^* g^* φ`, conjugated by the identification `f^* g^* ≅ h^*` of
+`TopCat.Sheaf.pullbackCompIsoOfEq`. -/
+theorem pullback_map_eq_inv_app_comp_pullback_map_pullback_map {f : X ⟶ Y} {g : Y ⟶ Z}
+    {h : X ⟶ Z} (e : f ≫ g = h) {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    (pullback A h).map φ = (pullbackCompIsoOfEq A e).inv.app F ≫
+      (pullback A f).map ((pullback A g).map φ) ≫ (pullbackCompIsoOfEq A e).hom.app F' :=
+  (NatIso.naturality_1 (pullbackCompIsoOfEq A e) φ).symm
+
 /-- The identification `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` respects a change
 of the second map along an equality `g = g'`: its inverse followed by `f^*` of the equality
 `g^* F = g'^* F` is the inverse of the identification for `f ≫ g' = h`. -/
