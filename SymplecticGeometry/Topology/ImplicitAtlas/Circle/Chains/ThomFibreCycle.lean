@@ -71,6 +71,17 @@ $B(Y)$ read in degree `-1` of `circleChains.baseChains K` is that of its homolog
 and of `circleChains.fibrePointChain` in the relative chains are read off with
 `circleChains.extendXIso_hom_chainsFunctorπ_f_extendXIso_inv`.
 
+The Thom cocycles over different rings are chosen separately, but the augmentation on the cycle of
+the fibre circle does not see the choice: it is the image of the same number computed over
+`ULift ℤ` (`circleChains.map_baseChainsAugmentation_thomComparison_app_f_fibreCycle`), hence the
+cast of an integer
+(`circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle_eq_intCast`). Indeed, both
+augmentations are values of Thom cocycles on the cycles $z$ over `K` and over `ULift ℤ`, the
+first is the change of coefficients of the second, and the Thom cocycles over `K` and over
+`ULift ℤ` agree on such cycles up to that change
+(`TopPair.XIsoOfEq_hom_comp_iCycles_apply_restrictScalarsChainMap_f`, the chain-level form of
+`circleBorel.iCycles_thomCocycle_restrictScalarsChainMap_f_iCycles`).
+
 ## Main definitions
 
 * `SymplecticGeometry.circleChains.thomFibreCycle R P v`: the relative `2`-chain $z_R(P, v, w)$
@@ -83,6 +94,9 @@ and of `circleChains.fibrePointChain` in the relative chains are read off with
   change of coefficients.
 * `SymplecticGeometry.circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle`: the
   Thom cocycle on it is the augmentation of the comparison map on the cycle of the fibre circle.
+* `SymplecticGeometry.circleChains.map_baseChainsAugmentation_thomComparison_app_f_fibreCycle`:
+  that augmentation is the image of the one over `ULift ℤ`, so it is the cast of an integer
+  (`circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle_eq_intCast`).
 
 ## References
 
@@ -306,6 +320,38 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
     thomComparisonInr_f_fibrePointChain, eqToHom_comp_thomCapMap, thomFibreCycle_apply, map_add,
     map_add]
   exact congrArg₂ (· + ·) (key _) (key _)
+
+/-- **The augmentation of the comparison map on the cycle of a fibre circle comes from
+`ULift ℤ`**: for a circle pair `P` with empty subspace, a point `v` of $E(Y)$, `w` in the
+orientation module of the model circle and a ring homomorphism `f : ULift ℤ →+* K` (necessarily
+the cast), the augmentation `baseChainsAugmentation K P` of the image under `thomComparison K` of
+`fibreCycle K P v w` is the image under `f` of the same number computed over `ULift ℤ`. -/
+theorem map_baseChainsAugmentation_thomComparison_app_f_fibreCycle (f : ULift.{u} ℤ →+* K)
+    (w : circle.orientation ⊤) :
+    f (baseChainsAugmentation (ULift.{u} ℤ) P
+        (((thomComparison (ULift.{u} ℤ)).app P).f (-1) (fibreCycle (ULift.{u} ℤ) P v w))) =
+      baseChainsAugmentation K P (((thomComparison K).app P).f (-1) (fibreCycle K P v w)) := by
+  rw [baseChainsAugmentation_thomComparison_app_f_fibreCycle,
+    baseChainsAugmentation_thomComparison_app_f_fibreCycle,
+    ← restrictScalarsChainMap_f_thomFibreCycle v f]
+  exact (TopPair.XIsoOfEq_hom_comp_iCycles_apply_restrictScalarsChainMap_f K f _ _
+    ((homologyπ_thomCocycle K P).trans (VectorBundleOrientation.canonicalThomClassIntCast_def ..))
+    _ ((homologyπ_thomCocycle (ULift.{u} ℤ) P).trans
+      (VectorBundleOrientation.canonicalThomClassIntCast_def ..))
+    _ (ChainComplex.next_nat_succ 1) _ (d_thomFibreCycle v w)).symm
+
+/-- **The augmentation of the comparison map on the cycle of a fibre circle is an integer**: the
+augmentation `baseChainsAugmentation K P` of the image under `thomComparison K` of
+`fibreCycle K P v w` is the cast to `K` of the integer that the same construction gives over
+`ULift ℤ`. -/
+theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle_eq_intCast
+    (w : circle.orientation ⊤) :
+    baseChainsAugmentation K P (((thomComparison K).app P).f (-1) (fibreCycle K P v w)) =
+      ((baseChainsAugmentation (ULift.{u} ℤ) P
+        (((thomComparison (ULift.{u} ℤ)).app P).f (-1) (fibreCycle (ULift.{u} ℤ) P v w))).down :
+          K) := by
+  rw [← map_baseChainsAugmentation_thomComparison_app_f_fibreCycle v (ULift.intCastRingHom K) w,
+    ULift.intCastRingHom_apply]
 
 end Augmentation
 
