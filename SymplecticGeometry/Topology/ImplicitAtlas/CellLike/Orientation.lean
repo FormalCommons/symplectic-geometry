@@ -832,6 +832,18 @@ theorem restrictNormalIso_coboundary_aux {t t' : Iic s} (htt' : t < t')
           (regStratumIic_subset_regStratumIic (σ := σ) (I := I)
             (Subtype.coe_le_coe.2 htt'.le))))).map
         ((sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t').inv)).app _) := by
+  -- Move the precomposition with the restricted coboundary to the front on the left.
+  have hpf := (TopCat.Sheaf.sheafCompose_map_app_comp_pushforwardSheafComposeIso_hom
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+      (σ.restrictRegStratumIicHomeomorph I s t)).hom
+    (pre (ModuleCat.ofHom ((o.restrictCoboundary s htt' hdim).inv.hom.baseChange k)))
+    ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+      ((σ.restrictCellLikeStratification s).regStratumIic I t)))).obj G))
+  rw [← Iso.eq_comp_inv, Category.assoc, ← Iso.inv_comp_eq] at hpf
+  simp only [NatTrans.naturality_assoc (sheafCompose_map _
+    (pre (ModuleCat.ofHom ((o.restrictCoboundary s htt' hdim).inv.hom.baseChange k))))]
+  rw [reassoc_of% hpf]
+  congr 1
   sorry
 
 /-- **Compatibility of the restricted condition 3 with the coboundaries.** For `t < t'` in `Iic s`
