@@ -33,7 +33,7 @@ lines and the curryings by
 `Representation.orientationSplittingKoszul_sheafCompose_comp_sheafComposeIhomTensorIso_hom_eq`.
 What remains is moving the twists past the pullbacks along `j` and `q`, which is
 `TopCat.Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_trans` from
-`SymplecticGeometry.Topology.Sheaves.Compose.ModuleCat`.
+`SymplecticGeometry.Topology.Sheaves.Compose.Basic`.
 
 On stalks, the same law is
 `TauCeti.ImplicitAtlasWithBoundary.stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom`:

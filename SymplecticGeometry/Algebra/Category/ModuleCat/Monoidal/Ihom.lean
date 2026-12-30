@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 public import TauCeti.CategoryTheory.Monoidal.Closed.Swap
 
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
+import TauCeti.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 /-!
 # The internal hom of modules on elements
@@ -23,7 +24,8 @@ evaluates sums, negations, differences and scalar multiples of elements of `(iho
 the zero element, at a point, and says what the currying isomorphism
 `MonoidalClosed.ihomCurryIso M N P : (ihom (M ⊗ N)).obj P ≅ (ihom N).obj ((ihom M).obj P)` does
 on elements, as well as Tau Ceti's exchange of internal homs
-`MonoidalClosed.ihomCompIhomIso M N : ihom M ⋙ ihom N ≅ ihom N ⋙ ihom M`. Every `@[simp]` lemma
+`MonoidalClosed.ihomCompIhomIso M N : ihom M ⋙ ihom N ≅ ihom N ⋙ ihom M`, and that the inverse of
+`MonoidalClosed.unitNatIso` evaluates at `1`. Every `@[simp]` lemma
 of the file is stated on elements. The equalities of linear maps `ModuleCat.ihom_map_hom` and
 `ModuleCat.pre_app_hom` are not `@[simp]`. A bare `rw [ihom_map_hom]` or `rw [pre_app_hom]` finds
 only an element `g` typed as a term of an internal hom such as `(ihom M).obj N`. For a morphism
@@ -65,8 +67,11 @@ of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
 * `ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply`,
   `ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply'`: Tau Ceti's exchange of internal homs
   `MonoidalClosed.ihomCompIhomIso M N` sends `g : N ⟶ (M ⟶ P)` to `m ↦ (n ↦ g n m)`.
+* `ModuleCat.unitNatIso_inv_app_hom_apply`: the inverse of `MonoidalClosed.unitNatIso`
+  evaluates a linear map `R ⟶ M` at `1`.
 
-In every item but the third, the primed lemma is the form for an element typed as a morphism.
+In every item but the third and the last, the primed lemma is the form for an element typed as a
+morphism.
 
 The items for `ihomCurry` and `ihomUncurry` are stated for these two maps, which Mathlib's
 `@[simps]` lemmas put in place of `(MonoidalClosed.ihomCurryIso M N P).hom` and `.inv`, so that
@@ -243,6 +248,15 @@ theorem ihomCompIhomIso_hom_app_hom_apply_hom_apply' {M N P : ModuleCat.{u} R}
             (ConcreteCategory.hom ((MonoidalClosed.ihomCompIhomIso M N).hom.app P)) g)) m)) n =
       Hom.hom (A := M) (g.hom n) m :=
   ihomCompIhomIso_hom_app_hom_apply_hom_apply g m n
+
+/-- The inverse of Mathlib's `MonoidalClosed.unitNatIso : 𝟭 _ ≅ ihom (𝟙_ _)`, at `M`, evaluates a
+linear map `φ : R ⟶ M` at `1`. -/
+theorem unitNatIso_inv_app_hom_apply (M : ModuleCat.{u} R)
+    (φ : (ihom (𝟙_ (ModuleCat.{u} R))).obj M) :
+    (MonoidalClosed.unitNatIso.inv.app M).hom φ =
+      Hom.hom (A := 𝟙_ (ModuleCat.{u} R)) φ (1 : R) := by
+  rw [MonoidalClosed.unitNatIso_inv_app, ← MonoidalClosed.uncurry_id_eq_ev, hom_comp,
+    LinearMap.comp_apply, MonoidalCategory.leftUnitor_inv_apply, monoidalClosed_uncurry, id_apply]
 
 section Tests
 

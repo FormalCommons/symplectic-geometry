@@ -46,8 +46,7 @@ theorem sheafComposeIhomUnitIso_hom_app_hom_app_apply (F : Sheaf J (ModuleCat.{w
     (sheafComposeIhomUnitIso.hom.app F).hom.app U φ =
       (φ : ModuleCat.of R R ⟶ F.obj.obj U).hom 1 := by
   rw [sheafComposeIhomUnitIso_hom_app_hom_app]
-  -- `MonoidalClosed.unitNatIso.inv` evaluates at `1` in `ModuleCat` by definition
-  rfl
+  exact ModuleCat.unitNatIso_inv_app_hom_apply _ φ
 
 /-- For a sheaf of `R`-modules and an isomorphism `e : L ≅ R`, the identification
 `(sheafComposeIhomIsoOfIsoUnit e).app F` of `Hom(L, F)` with `F` maps a section `φ : L ⟶ F(U)` to
