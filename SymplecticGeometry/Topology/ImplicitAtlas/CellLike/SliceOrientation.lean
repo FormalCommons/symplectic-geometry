@@ -74,8 +74,8 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   once both slice comparisons are written with the identifications above, both sides are the
   same identification followed by the pullback of that morphism along the footprint map. This
   uses that removing a unit twist commutes with the pullback
-  (`TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom`) and
-  with the exchange of two twists
+  (`TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app`)
+  and with the exchange of two twists
   (`CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit`).
 
 ## References
@@ -458,7 +458,7 @@ private theorem regStratumSliceNormalOrientationIso_self_comm_aux
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := r) (g := foot) rfl).hom.app o ≫
         (Sheaf.pullbackCompIsoOfEq _ h₂).inv.app o := by
     simp only [Functor.map_comp, Category.assoc]
-    rw [Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_assoc]
+    rw [Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app_assoc]
     rw [← Functor.map_comp_assoc]
     exact ((CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.naturality_assoc _ _).trans
       (by simp only [Functor.id_map, Functor.comp_obj, Category.assoc])

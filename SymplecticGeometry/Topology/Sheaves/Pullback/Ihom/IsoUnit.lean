@@ -24,11 +24,11 @@ The swap of two twists past a pullback is in
 
 In the namespace `TopCat.Sheaf`:
 
-* `pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom`: the comparison for
-  the twist `Hom(L, -)`, followed by removing the twist at `f^* F`, is the pullback of removing
+* `pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom_app`: the comparison
+  for the twist `Hom(L, -)`, followed by removing the twist at `f^* F`, is the pullback of removing
   the twist at `F`;
-* `pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom`: its form for the
-  inverse of `pullbackSheafComposeIso`.
+* `pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app`: its form for
+  the inverse of `pullbackSheafComposeIso`.
 -/
 
 public section
@@ -56,7 +56,7 @@ variable {A : Type v} [Category.{u} A] [MonoidalCategory A] [MonoidalClosed A]
 `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e` of `Hom(L, f^* F)` with `f^* F`, for
 `e : L ≅ 𝟙_ A`, is the pullback of that identification at `F`. -/
 @[reassoc]
-theorem pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom
+theorem pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom_app
     (F : Y.Sheaf A) :
     (pullbackSheafComposeComparison (ihom L) f).app F ≫
         (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app ((pullback A f).obj F) =
@@ -65,12 +65,12 @@ theorem pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom
   simp [← pullbackPushforwardUnit_naturality_app,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
 
-/-- The form of `pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom` for
-the inverse `Hom(L, f^* F) ≅ f^* Hom(L, F)` of `pullbackSheafComposeIso`: followed by the pullback
-of `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e` at `F`, it is that identification at
-`f^* F`. -/
+/-- The form of `pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom_app`
+for the inverse `Hom(L, f^* F) ≅ f^* Hom(L, F)` of `pullbackSheafComposeIso`: followed by the
+pullback of `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e` at `F`, it is that
+identification at `f^* F`. -/
 @[reassoc]
-theorem pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom
+theorem pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app
     [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ (ihom L)]
     [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ (ihom L)] (F : Y.Sheaf A) :
     (pullbackSheafComposeIso (ihom L) f).inv.app F ≫
@@ -78,7 +78,7 @@ theorem pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_ho
       (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app ((pullback A f).obj F) := by
   rw [← cancel_epi ((pullbackSheafComposeIso (ihom L) f).hom.app F), Iso.hom_inv_id_app_assoc,
     pullbackSheafComposeIso_hom,
-    pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom]
+    pullbackSheafComposeComparison_app_comp_sheafComposeIhomIsoOfIsoUnit_hom_app]
 
 end PullbackIhomIsoUnit
 
