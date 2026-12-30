@@ -325,15 +325,14 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hVr' : (fun b : (↑s : Set κ) ↦ v b) = fun b : (↑s : Set κ) ↦ V b (S b).root ∞ :=
     funext fun b ↦ (hVr b).symm
   rw [hVr'] at hl
-  obtain ⟨ψ, hψ, R, U, ιT, ιS, hH, h9, P, eP, cP, εP, ιP, hP, Rn, en, cn, εn, hleaf, hRn,
-    hneck⟩ :=
+  obtain ⟨G, hG⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T huA l
       (fun b ↦ hV b) hl nt hn
-  obtain ⟨k1, -, k3, -, kS, kT, kSs, kSt, kP, kn, kcov⟩ := hneck (fun a : t ↦ S a)
-    (fun a ↦ hV a) fun a ↦ by rw [hVr, hvn]
-  -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
+  have K := hG (fun a : t ↦ S a) (fun a ↦ hV a) fun a ↦ by rw [hVr, hvn]
+  have hH := G.isHangEmbedding
+  -- No level of a neck is the root of `T`, so the root of the new tree is that of `G.R`.
   have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne (n := nt) (fun a ha ↦ by
-    simpa [ha] using hnm a) hleaf fun a : t ↦ S a
+    simpa [ha] using hnm a) G.hleaf fun a : t ↦ S a
   have hD' : Disjoint s t := Finset.disjoint_coe.1 hD.disjoint
   refine ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, ⟨{
     φ := φ, strictMono_φ := hφ, s := s, t := t, disjoint := hD'
@@ -341,33 +340,37 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
       hD.tendsto_infty k (Finset.mem_coe.not.2 hs) (Finset.mem_coe.not.2 ht)
     l := l, q := q, isLevelData := hVr' ▸ hl
     nt := nt, mt := mt, parent_nt := hnm, apply_nt := hvn, isNeckData := hn
-    ψ := ψ, strictMono_ψ := hψ, R := R, U := U, ιT := ιT, ιS := ιS, isHangEmbedding := hH
-    parent_ιS_root := h9, P := P, eP := eP, cP := cP, εP := εP, ιP := ιP
-    isRescalingTree_P := hP
-    Rn := Rn, en := en, cn := cn, εn := εn, hleaf := hleaf, isRescalingTree_Rn := hRn
-    root_eq := hroot, isAttached := k1
-    two_le_natCard := fun X hX ↦ k3 (fun b ↦ ⟨hVS b⟩) (fun a ↦ ⟨hVS a⟩) X fun c hc ↦ huS c (by
-      rintro rfl
-      exact hX (hroot.trans hc).symm)
-    isFullSubtreeEmbedding := isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding kSs kSt
+    ψ := G.φ, strictMono_ψ := G.strictMono_φ, R := G.R, U := G.U, ιT := G.ιT, ιS := G.ιS
+    isHangEmbedding := hH, parent_ιS_root := G.parent_ιS_root
+    P := G.P, eP := G.eP, cP := G.cP, εP := G.εP, ιP := G.ιP
+    isRescalingTree_P := fun k ↦ ⟨G.isRescalingTree_P k, G.isConstLevelsEmbedding_P k⟩
+    Rn := G.Rn, en := G.en, cn := G.cn, εn := G.εn, hleaf := G.hleaf
+    isRescalingTree_Rn := G.isRescalingTree_Rn
+    root_eq := hroot, isAttached := K.isAttached
+    two_le_natCard := fun X hX ↦ K.two_le_natCard (fun b ↦ ⟨hVS b⟩) (fun a ↦ ⟨hVS a⟩) X
+      fun c hc ↦ huS c (by
+        rintro rfl
+        exact hX (hroot.trans hc).symm)
+    isFullSubtreeEmbedding := isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding
+      K.isFullSubtreeEmbedding_S K.isFullSubtreeEmbedding_N
     root_ne := spliceAllNeckTreesEmbedding_root_ne fun b ↦ by
       rw [hH.root_eq]
       exact hH.inr_ne_inl b _ _
     exists_eq := fun X ↦ ?_
-    hasSameSpheres := kS }⟩⟩
+    hasSameSpheres := K.hasSameSpheres }⟩⟩
   -- Every level of the new tree is the image of a level of `T`, of a tree `S k`, or of a level
   -- of a tree of rescaled differences, hung on a level or in a neck, with a constant sphere.
-  obtain ⟨c, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k, x, rfl⟩ | ⟨a, x, hx, rfl⟩ | ⟨a, j, rfl⟩ := kcov X
-  · exact .inl ⟨c, rfl, kT c⟩
+  obtain ⟨c, rfl⟩ | ⟨b, j, rfl⟩ | ⟨k, x, rfl⟩ | ⟨a, x, hx, rfl⟩ | ⟨a, j, rfl⟩ := K.exists_eq X
+  · exact .inl ⟨c, rfl, K.sphere_inl_ιT c⟩
   · refine .inr (.inl ⟨⟨b, .inl b.property⟩, j, ?_, ?_⟩)
-    · exact spliceAllNeckTreesEmbedding_apply_of_mem ιS ⟨b, .inl b.property⟩ b.property j
-    · exact (kSs b).sphere_eq j
-  · exact .inr (.inr (.inl ⟨k, x, rfl, kP k x⟩))
-  · exact .inr (.inr (.inr ⟨a, x, hx, rfl, kn a x hx⟩))
+    · exact spliceAllNeckTreesEmbedding_apply_of_mem G.ιS ⟨b, .inl b.property⟩ b.property j
+    · exact (K.isFullSubtreeEmbedding_S b).sphere_eq j
+  · exact .inr (.inr (.inl ⟨k, x, rfl, K.sphere_inl_ιP k x⟩))
+  · exact .inr (.inr (.inr ⟨a, x, hx, rfl, K.sphere_neck a x hx⟩))
   · have ha : (a : κ) ∉ s := Finset.disjoint_right.1 hD' a.property
     refine .inr (.inl ⟨⟨a, .inr a.property⟩, j, ?_, ?_⟩)
-    · exact spliceAllNeckTreesEmbedding_apply_of_notMem ιS ⟨a, .inr a.property⟩ ha j
-    · exact (kSt a).sphere_eq j
+    · exact spliceAllNeckTreesEmbedding_apply_of_notMem G.ιS ⟨a, .inr a.property⟩ ha j
+    · exact (K.isFullSubtreeEmbedding_N a).sphere_eq j
 
 end SymplecticGeometry.Floer.Trajectory
 

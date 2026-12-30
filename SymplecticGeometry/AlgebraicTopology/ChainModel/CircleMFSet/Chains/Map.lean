@@ -48,6 +48,8 @@ equivariant maps. This follows the functoriality of the chains of an MF-set in c
 
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt_postcomp`: the restriction to a face
   commutes with composition.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.pair_postcomp_fst`: pairing an equivariant
+  map with another and composing with the projection `X × F → X` gives the first one back.
 * `SymplecticGeometry.CircleMFSet.equivariantFamilyMap_id`,
   `SymplecticGeometry.CircleMFSet.equivariantFamilyMap_comp_equivariantFamilyMap`: the identity
   and composition laws of the induced morphisms of families.
@@ -120,6 +122,15 @@ theorem faceAt_postcomp (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • 
     (σ.postcomp f hf).faceAt t = (σ.faceAt t).postcomp f hf :=
   EquivariantCellMap.ext fun x => by
     rw [faceAt_map_apply, postcomp_map_apply, postcomp_map_apply, faceAt_map_apply]
+
+/-- Pairing `σ` with any `τ` and then composing with the projection `X × F → X` gives `σ`. -/
+@[simp]
+theorem pair_postcomp_fst {F : Type w} [TopologicalSpace F] [MulAction Circle F] {i : Y.base.ι}
+    (σ : Y.EquivariantCellMap X i) (τ : Y.EquivariantCellMap F i)
+    (hfst : ∀ (c : Circle) (x : X × F), ContinuousMap.fst (c • x) = c • ContinuousMap.fst x) :
+    (σ.pair τ).postcomp ContinuousMap.fst hfst = σ :=
+  EquivariantCellMap.ext fun p => by
+    rw [postcomp_map_apply, pair_map_apply, ContinuousMap.fst_apply]
 
 end EquivariantCellMap
 
