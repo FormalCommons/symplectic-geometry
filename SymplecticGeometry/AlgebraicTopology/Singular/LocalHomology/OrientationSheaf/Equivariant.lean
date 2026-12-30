@@ -94,11 +94,13 @@ The same square holds with the pushforward isomorphisms
 by the base change morphism `ψ^* χ_* ⟶ φ_* ψ'^*` of the square
 (`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph`).
 Under the adjunction `φ^* ⊣ φ_*`, the morphism of `orientationSheafPullbackIsoOfFinrankEq` along
-`φ` corresponds to the inverse of the pushforward isomorphism along `φ`
-(`SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom`); read with both sides
+`φ` corresponds to the inverse of the pushforward isomorphism along `φ`. Read with both sides
 as morphisms into the pushforward along `TopCat.ofHom φ.toContinuousMap`, the inverse is followed
 by `TopCat.Sheaf.pushforwardEq` for `TopCat.isoOfHomeo_hom`
-(`homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq`). This second
+(`homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq`); read with both
+sides along `(TopCat.isoOfHomeo φ).hom`, the morphism being put after the `eqToHom` for
+`TopCat.isoOfHomeo_hom`, the transpose is the inverse itself
+(`SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom`). The first
 form is proved first, through
 `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp`;
 the proofs below use it, `TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_eqToHom_comp` and
@@ -522,9 +524,8 @@ theorem orientationSheafPullbackIsoOfFinrankEq_def (hE : finrank ℝ E₁ = finr
   (rfl)
 
 /-- **The pullback across models of the same dimension is the adjoint transpose of the
-pushforward, with the map named once.** As
-`homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom`, for a homeomorphism `φ : M ≃ₜ N` with `M`
-charted on `E₁` and `N` on `E₂` of the same finite dimension, but with both sides read as
+pushforward, along `TopCat.ofHom`.** For a homeomorphism `φ : M ≃ₜ N` with `M`
+charted on `E₁` and `N` on `E₂` of the same finite dimension, with both sides read as
 morphisms into the pushforward along `TopCat.ofHom φ.toContinuousMap`, the map along which
 `orientationSheafPullbackIsoOfFinrankEq` pulls back: the transpose of `φ^* 𝔬_N ⟶ 𝔬_M` is the
 inverse `𝔬_N ⟶ φ_* 𝔬_M` of `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, whose target
@@ -560,22 +561,23 @@ theorem homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforw
 
 /-- **The pullback across models of the same dimension is the adjoint transpose of the
 pushforward.** For a homeomorphism `φ : M ≃ₜ N`, with `M` charted on `E₁` and `N` on `E₂` of the
-same finite dimension, the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` along `φ` sends
-the morphism `φ^* 𝔬_N ⟶ 𝔬_M` of `orientationSheafPullbackIsoOfFinrankEq` to the inverse
-`𝔬_N ⟶ φ_* 𝔬_M` of `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`. -/
+same finite dimension, the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` along
+`(TopCat.isoOfHomeo φ).hom` sends the morphism `φ^* 𝔬_N ⟶ 𝔬_M` of
+`orientationSheafPullbackIsoOfFinrankEq`, read on the pullback along `(TopCat.isoOfHomeo φ).hom`
+through the equality `TopCat.isoOfHomeo_hom`, to the inverse `𝔬_N ⟶ φ_* 𝔬_M` of
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`. -/
 theorem homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom (hE : finrank ℝ E₁ = finrank ℝ E₂)
     (φ : M ≃ₜ N) :
     (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
-        (TopCat.ofHom φ.toContinuousMap)).homEquiv _ _
-        (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE φ).hom =
+        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).homEquiv _ _
+        (eqToHom (congrArg (fun f ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) f).obj
+            (orientationSheaf k N I₂))
+            (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of N) φ)) ≫
+          (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE φ).hom) =
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).inv := by
-  rw [homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq,
-    TopCat.Sheaf.pushforwardEq_hom_app]
-  -- `exact`: the statement itself compares a morphism into the pushforward along
-  -- `TopCat.ofHom φ.toContinuousMap` with one into the pushforward along
-  -- `(TopCat.isoOfHomeo φ).hom`, so it typechecks only because the two agree by unfolding; for
-  -- the same reason, and only here, the `eqToHom` between them is an identity
-  exact Category.comp_id _
+  rw [TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_eqToHom_comp (TopCat.isoOfHomeo_hom _),
+    homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq, Category.assoc,
+    Iso.hom_inv_id_app, Category.comp_id]
 
 /-- **The pullback across models of the same dimension is equivariant.** Let groups `G` and `G'`
 act on `M` and `N` by homeomorphisms through `σ` and `ρ`, let `π : G →* G'`, and let `φ : M ≃ₜ N`
@@ -900,13 +902,8 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOf
             (TopCat.isoOfHomeo_hom (X := TopCat.of M') (Y := TopCat.of M) φ)) ≫
           (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE φ).hom) =
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).inv := by
-    refine (Adjunction.homEquiv_unit _ _ _ _).symm.trans ?_
-    rw [TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_eqToHom_comp
-      (TopCat.isoOfHomeo_hom _)]
-    refine (eq_whisker
-      (homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq k I₁ I₂ hE φ)
-      _).trans ?_
-    rw [Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
+    exact (Adjunction.homEquiv_unit _ _ _ _).symm.trans
+      (homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom k I₁ I₂ hE φ)
   have hχ : (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
         (TopCat.isoOfHomeo (X := TopCat.of N') (Y := TopCat.of N) χ).hom).unit.app
           (orientationSheaf k N J₂) ≫
@@ -917,13 +914,8 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOf
             (TopCat.isoOfHomeo_hom (X := TopCat.of N') (Y := TopCat.of N) χ)) ≫
           (orientationSheafPullbackIsoOfFinrankEq k J₁ J₂ hE χ).hom) =
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k J₁ J₂ hE χ).inv := by
-    refine (Adjunction.homEquiv_unit _ _ _ _).symm.trans ?_
-    rw [TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_eqToHom_comp
-      (TopCat.isoOfHomeo_hom _)]
-    refine (eq_whisker
-      (homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom_eq_inv_comp_pushforwardEq k J₁ J₂ hE χ)
-      _).trans ?_
-    rw [Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
+    exact (Adjunction.homEquiv_unit _ _ _ _).symm.trans
+      (homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom k J₁ J₂ hE χ)
   have hbc := (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k) hsq).naturality
     (eqToHom (congrArg (fun f ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) f).obj
       (orientationSheaf k N J₂)) (TopCat.isoOfHomeo_hom (X := TopCat.of N') (Y := TopCat.of N) χ)) ≫
