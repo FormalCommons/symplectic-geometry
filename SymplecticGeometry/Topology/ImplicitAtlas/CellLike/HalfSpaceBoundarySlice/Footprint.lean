@@ -40,6 +40,8 @@ of the half-space normal coordinate of `C'`, followed by the boundary isomorphis
 * `ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint`,
   `ofHom_regStratumIioSliceInclusion_comp_subtypeVal`: the squares of footprint maps and of
   inclusions that `D → C'` makes with the boundaries `∂Y_I^t → Y_I^t` and `∂Y_J^t → Y_J^t`.
+* `ofHom_boundaryPreimageHomeomorph_comp_regStratumIioSliceInclusion`: the square
+  `φ_C ≫ ι = β ≫ j` of inclusions and homeomorphisms on `S`.
 * `regStratumIioSliceFootprintOrientationSheafMap`: the morphism of sheaves on `D` made of the
   slice comparison of `C'` restricted to `D` and the boundary isomorphism of `Y_I^t`.
 * `pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationSheafBoundaryIso_hom`:
@@ -130,6 +132,31 @@ theorem ofHom_regStratumIioSliceInclusion_comp_subtypeVal {I J : Finset A} (h : 
         ofHom (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset) := by
   ext x : 1
   exact Subtype.ext (by simp)
+
+/-- The square that the boundary slice makes with the slice of the boundary of a closed stratum,
+in `TopCat`: for `I ⊆ J` with `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat ≠ 0`, the
+homeomorphism `φ_C : S ≃ₜ D` of `TauCeti.IsManifoldBoundaryPair.boundaryPreimageHomeomorph`
+followed by the inclusion `ι : D → C'` is the homeomorphism `β : S ≃ₜ ∂C'` of
+`SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph` followed by the inclusion
+`j : ∂C' → C'` of the manifold boundary of `C'` for the half-space model of `f_I`. -/
+theorem ofHom_boundaryPreimageHomeomorph_comp_regStratumIioSliceInclusion {I J : Finset A}
+    (h : I ⊆ J) (t : S) (hf : halfSpaceFunctionalOrZero.{u}
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0) :
+    letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
+          (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
+          (𝒜.regLocusSlice h)).toContinuousMap ≫
+        ofHom (σ.regStratumIioSliceInclusion h t) =
+      ofHom (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+          hf).boundarySliceHomeomorph.toContinuousMap ≫
+        ofHom (ContinuousMap.subtypeVal
+          (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+            ).halfSpaceModelWithCorners hf).boundary
+              (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))) := by
+  ext x : 1
+  refine Subtype.ext (Subtype.ext ?_)
+  simp
 
 /-- **The slice comparison of a closed stratum, followed by the boundary isomorphism at `I`, on
 the slice of its boundary.** Let `I ⊆ J`, `C' = Y_J^t ↓∩ C_IJ` and `D = ∂Y_J^t ↓∩ C_IJ`, write
@@ -239,8 +266,11 @@ coordinate of `C'`. Then two morphisms of sheaves of `k`-modules on `S`, from
   `ι^* ψ_C^* ≅ ψ_D^* i_I^*` and `ψ_D^*` of the boundary isomorphism
   `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso` of `Y_I^t`; then the
   identification `φ_C^* ψ_D^* ≅ ψ'^* φ_I^*` and `ψ'^*` of the transport
-  `orientationSheafPullbackIsoOfFinrankEq` along `φ_I`;
-* the identification `φ_C^* ι^* ≅ β^* j^*`, then `β^*` of `j^*` of the slice isomorphism
+  `orientationSheafPullbackIsoOfFinrankEq` along `φ_I`, which make up
+  `regStratumBoundarySliceFootprintOrientationSheafIso`;
+* the identification `φ_C^* ι^* ≅ β^* j^*` of the square
+  `ofHom_boundaryPreimageHomeomorph_comp_regStratumIioSliceInclusion`, then `β^*` of `j^*` of
+  the slice isomorphism
   `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` of `h'` (after the reading
   `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners` of the
   orientation sheaf of `Y_J^t`) followed by the boundary isomorphism
@@ -262,43 +292,9 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
           (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
           (𝒜.regLocusSlice h)).toContinuousMap)).map
         (σ.regStratumIioSliceFootprintOrientationSheafMap k h t) ≫
-      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
-          (f := ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
-            (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
-            (𝒜.regLocusSlice h)).toContinuousMap)
-          (g := ofHom (𝒜.regLocusSliceInterFootprint h
-            (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)))
-          (f' := ofHom (σ.regStratumSliceFootprintBoundary h t hf))
-          (g' := ofHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph
-            hf).toContinuousMap)
-          (by ext x : 1; exact (σ.boundaryHomeomorph_regStratumSliceFootprintBoundary_apply h t hf
-            x).symm)).hom.app
-          ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k) ≫
-      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
-        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((σ.isManifoldBoundaryPair_regStratumIic I
-            t).boundaryHomeomorph hf).toContinuousMap)).map
-            (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def
-              k)) ≫
-          (orientationSheafPullbackIsoOfFinrankEq k _
-            (modelWithCornersHalfSpaceOrSelf.{u}
-              (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-            (finrank_ker_halfSpaceFunctionalOrZero_toNat
-              (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)))
-            ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf)).hom) =
+      (σ.regStratumBoundarySliceFootprintOrientationSheafIso k h t hf).hom =
     (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
-        (f := ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
-          (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
-          (𝒜.regLocusSlice h)).toContinuousMap)
-        (g := ofHom (σ.regStratumIioSliceInclusion h t))
-        (f' := ofHom (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
-          hf).boundarySliceHomeomorph.toContinuousMap)
-        (g' := ofHom (ContinuousMap.subtypeVal
-          (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
-            ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))))
-        (by
-          ext x : 1
-          refine Subtype.ext (Subtype.ext ?_)
-          simp)).hom.app
+        (σ.ofHom_boundaryPreimageHomeomorph_comp_regStratumIioSliceInclusion h t hf)).hom.app
         ((sheafCompose _ (ihom (ModuleCat.of k
           (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
           ((Sheaf.pullback (ModuleCat.{u} k)
@@ -328,7 +324,8 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
   -- local definition to match them
   -- the boundary isomorphism of `Y_I^t`, read back on its manifold boundary
   have hB := σ.pullback_map_orientationSheafBoundaryIso_hom_comp_regStratumIic k h t hf
-  rw [regStratumIioSliceFootprintOrientationSheafMap_def]
+  rw [regStratumIioSliceFootprintOrientationSheafMap_def,
+    regStratumBoundarySliceFootprintOrientationSheafIso_hom]
   simp only [Functor.map_comp, Category.assoc]
   -- move the boundary isomorphism of `Y_I^t` past the identification `φ_C^* ψ_D^* ≅ ψ'^* φ_I^*`
   rw [← Functor.comp_map (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
