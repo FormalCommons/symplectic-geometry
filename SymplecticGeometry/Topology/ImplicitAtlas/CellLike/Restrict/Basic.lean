@@ -414,8 +414,8 @@ in `TopCat`: the inclusion of the slice of the restricted atlas followed by
 of `Y_J^s ∩ C_IJ` in `Y_J^s`. -/
 theorem ofHom_subtypeVal_comp_restrictRegLocusHomeomorph :
     ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)) ≫
-        ofHom (σ.restrictRegLocusHomeomorph J s).toContinuousMap =
-      ofHom (σ.restrictRegLocusSliceHomeomorph h s).toContinuousMap ≫
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusHomeomorph J s)).hom =
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)).hom ≫
         ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) := by
   ext x : 1
   exact (σ.coe_restrictRegLocusSliceHomeomorph_apply h s x).symm
@@ -440,8 +440,8 @@ square in `TopCat`: the footprint map of the restricted atlas followed by
 map `Y_J^s ∩ C_IJ → Y_I^s`. -/
 theorem ofHom_regLocusSliceFootprint_comp_restrictRegLocusHomeomorph :
     ofHom ((σ.restrictAtlas s).regLocusSliceFootprint h) ≫
-        ofHom (σ.restrictRegLocusHomeomorph I s).toContinuousMap =
-      ofHom (σ.restrictRegLocusSliceHomeomorph h s).toContinuousMap ≫
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusHomeomorph I s)).hom =
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)).hom ≫
         ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
   ext x : 1

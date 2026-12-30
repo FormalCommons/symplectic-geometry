@@ -197,6 +197,29 @@ theorem restrictNormalIso_footprintMap :
   simp only [Functor.comp_map, ← Functor.map_comp]
   refine congrArg _ ?_
   simp only [Category.assoc]
+  -- the right side: the base change of the slices of `s` and `t`, moved past the twist by `Λ`
+  conv_rhs => simp only [Functor.map_comp, Category.assoc]
+  open TopCat.Sheaf in conv_rhs => rw [reassoc_of%
+    (
+  pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
+      (f' := ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
+      (f := ofHom (σ.regStratumSliceInclusion h s t))
+      (σ.ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph h s t) _)]
+  -- `Λ` moved back out of the pushforward along the slice homeomorphism of `t`
+  conv_rhs => rw [← Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc,
+    ← Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc]
+  -- `erw`: the two objects of this cancelling pair are written through `Functor.comp`
+  conv_rhs => erw [Iso.hom_inv_id_assoc]
+  -- the moves of `Λ` past the pushforward along the slice homeomorphism of `s` and past `ι^*`
+  -- cancel
+  conv_rhs => rw [← Functor.map_comp_assoc (Sheaf.pullback (ModuleCat.{u} k)
+    (ofHom (σ.regStratumSliceInclusion h s t))), Iso.hom_inv_id,
+    CategoryTheory.Functor.map_id, Category.id_comp,
+    Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+    Sheaf.pullbackSheafComposeIso_inv_naturality_assoc, Iso.inv_hom_id_app_assoc]
   sorry
 
 end Orientation
