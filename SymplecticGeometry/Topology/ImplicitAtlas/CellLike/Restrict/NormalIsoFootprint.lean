@@ -154,6 +154,16 @@ theorem restrictNormalIso_footprintMap :
   -- on the left, the moves of the twist by `L` past the pullbacks to the slices and past the base
   -- change of their square become the move past the pushforward to `Y_J^t ↓∩ C_IJ`
   simp only [Category.assoc, ← Functor.map_comp_assoc]
+  -- the square of the base change, stated as the base change lemma expects it: a proof term of
+  -- another but defeq type would make the goal ill-typed at `.implicit` transparency
+  have hc : ofHom (ContinuousMap.subtypeVal
+        ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+          (σ.restrictAtlas s).regLocusSlice h)) ≫
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph J s t)).hom =
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom ≫
+        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) := by
+    ext x : 1
+    exact DFunLike.congr_fun (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm x
   open TopCat.Sheaf in rw [reassoc_of%
     (
   pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
@@ -164,7 +174,7 @@ theorem restrictNormalIso_footprintMap :
         ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
           (σ.restrictAtlas s).regLocusSlice h)))
       (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
-      (congrArg ofHom (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm) _)]
+      hc _)]
   simp only [← Functor.map_comp_assoc, Iso.hom_inv_id,
     CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app_assoc]
   -- both sides now start with that move, inside the twist by `Λ`
