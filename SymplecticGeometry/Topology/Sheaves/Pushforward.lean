@@ -80,7 +80,10 @@ identifications of pushforwards along equal maps, along the identity, and along 
   `TopCat.Sheaf.pushforwardEq`; its components, read through
   `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions. At a sheaf, its components are
   `eqToHom`s (`TopCat.Sheaf.pushforwardCompIsoOfEq_hom_app` and
-  `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app`), by those of its two pieces.
+  `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app`), by those of its two pieces. For
+  `f' ≫ g = f ≫ g` with `f = f'`, its inverse is `TopCat.Sheaf.pushforwardComp` followed by
+  `g_*` of `TopCat.Sheaf.pushforwardEq`
+  (`TopCat.Sheaf.pushforwardComp_hom_app_comp_map_pushforwardEq_hom_app`).
 * `TopCat.Sheaf.pushforwardCompPushforwardIso`: for a commutative square
   `f₁ ≫ g₁ = f₂ ≫ g₂` of continuous maps, the natural isomorphism between the composites
   `g₁_* ∘ f₁_*` and `g₂_* ∘ f₂_*` of pushforward functors, built from
@@ -675,6 +678,17 @@ theorem pushforwardCompIsoOfEq_inv_app {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z}
     (pushforwardCompIsoOfEq C h).inv.app F = eqToHom (pushforward_obj_of_eq_comp h.symm F) :=
   Iso.inv_ext (f := (pushforwardCompIsoOfEq C h).app F)
     (by rw [Iso.app_hom, pushforwardCompIsoOfEq_hom_app, eqToHom_trans, eqToHom_refl])
+
+/-- For equal maps `f = f'` and a map `g`, the identification `(f ≫ g)_* F ≅ g_* f_* F` of
+`TopCat.Sheaf.pushforwardComp`, followed by `g_*` of the identification `f_* F ≅ f'_* F` of
+`TopCat.Sheaf.pushforwardEq`, is the inverse of the identification `g_* f'_* F ≅ (f ≫ g)_* F` of
+`TopCat.Sheaf.pushforwardCompIsoOfEq` for `f' ≫ g = f ≫ g`. -/
+theorem pushforwardComp_hom_app_comp_map_pushforwardEq_hom_app {f f' : X ⟶ Y} (e : f = f')
+    (g : Y ⟶ Z) (F : X.Sheaf C) :
+    (pushforwardComp C f g).hom.app F ≫ (pushforward C g).map ((pushforwardEq C e).hom.app F) =
+      (pushforwardCompIsoOfEq C (congrArg (· ≫ g) e.symm)).inv.app F := by
+  subst e
+  simp [pushforwardEq_hom_app, pushforwardComp_hom_app, pushforwardCompIsoOfEq_inv_app]
 
 variable {Y' : TopCat.{u}}
 
