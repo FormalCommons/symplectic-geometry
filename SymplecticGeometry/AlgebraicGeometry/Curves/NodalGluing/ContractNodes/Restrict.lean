@@ -117,8 +117,8 @@ private theorem contractClass_src_eq_tgt_restrict (e : (serreGraph (d.restrict T
     d.contractClass N ((serreGraph (d.restrict T)).src e).val =
       d.contractClass N ((serreGraph (d.restrict T)).tgt e).val := by
   rw [← serreGraphRestrictHom_mapV d T, ← Hom.map_src, ← serreGraphRestrictHom_mapV d T,
-    ← Hom.map_tgt, contractClass_def, contractClass_def]
-  exact collapseVertex_src_eq_tgt _ (by simpa using he)
+    ← Hom.map_tgt]
+  exact contractClass_src_eq_tgt (by simpa using he)
 
 variable (d N T) in
 /-- The map from the classes of the restriction to the classes of `d`, sending the class of a

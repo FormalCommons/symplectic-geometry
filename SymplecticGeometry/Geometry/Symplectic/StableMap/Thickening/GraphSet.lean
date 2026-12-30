@@ -170,16 +170,14 @@ private theorem exists_graphDatum_of_mem_nhds {𝒰 : ∀ r, Set (CurveChart g n
     · rw [PresentedMap.newMarking_point_inr]
       exact ((x₀.eq_newMarkPoint_iff α' h₀).mpr (hy₀ k)).symm
   let ι : AuxiliaryIso 𝓘(ℂ) ∞ (x₀.newMarking α' h₀) d₀.marking :=
-    { toIso := Iso.refl 𝓘(ℂ) ∞ _
-      perm := Equiv.refl _
-      apply_inl' := fun a ↦ by rw [hm]; exact Iso.refl_apply _
-      apply_inr' := fun j ↦ by rw [hm, Equiv.refl_apply]; exact Iso.refl_apply _ }
+    AuxiliaryIso.ofApplyEq (Iso.refl 𝓘(ℂ) ∞ _) fun _ ↦ by rw [hm]; exact Iso.refl_apply _
   -- The transition from the chart of `α` to `c` through the arrow of `d₀`.
   set e := (x₀.newMarkingIso α' h₀).symm.trans (ι.trans d₀.φ)
   have he (w : Σ i, x₀.curve.X i) :
       c.pointOf e (x₀.newMarkingIso α' h₀ w) = c.pointOf d₀.φ w := by
     rw [CurveChart.pointOf_trans, AuxiliaryIso.symm_apply_apply, CurveChart.pointOf_trans]
-    exact congrArg (c.pointOf d₀.φ) (Iso.refl_apply w)
+    exact congrArg (c.pointOf d₀.φ)
+      ((congrFun (AuxiliaryIso.coe_ofApplyEq _ _) w).trans (Iso.refl_apply w))
   set t := h𝒰.transition hc e
   -- The continued position of new marks, and the neighbourhood where it lies in `t.O`.
   obtain ⟨V, hV, hb₀V, σ, hσ₀, hσ, hσV⟩ :=

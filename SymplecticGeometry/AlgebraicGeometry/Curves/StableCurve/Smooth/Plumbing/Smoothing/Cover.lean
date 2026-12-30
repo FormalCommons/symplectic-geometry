@@ -6,18 +6,20 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Incl
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
+import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 
 /-!
-# Carrying a point across a smoothed node
+# The points off the necks cover the smoothed tree
 
 Let `C : TreeCurve L` be a tree of spheres with invertible coordinate matrices `Z e` at its
 branches and gluing parameters `τ f`. The map `TreeCurve.smoothingIncl C τ h hy` of
 `Smoothing/Incl.lean` sends a point `⟨u, z⟩` of the normalization to the class of `u` in the
-smoothed tree, at `C.smoothingMoebius Z τ u • z`. This file shows how a point in the core of a
-smoothed node is seen from the other end of the node, the step of the argument that the points off
-the necks cover the glued curve of the smoothed tree, as in McDuff–Salamon's Appendix D and
-Pardon's §C.1.
+smoothed tree, at `C.smoothingMoebius Z τ u • z`. This file shows that, when the radii fit the
+necks, the points off the necks already cover the glued curve of the smoothed tree, as in
+McDuff–Salamon's Appendix D and Pardon's §C.1, by first seeing how a point in the core of a
+smoothed node looks from the other end of the node.
 
 Within one class the Möbius transformations of two components `u` and `w` differ by the
 transition matrix between them; across a single branch `e` with `τ e.1 ≠ 0` this is its branch
@@ -37,12 +39,25 @@ nonzero multiple of `![τ e.1 * b', a']`.
 On the boundary circle of the core, `r e.1 * ‖a‖ = ‖τ e.1‖ * ‖b‖`, the point lands on the circle
 `r e.1 * ‖b'‖ = ‖a'‖`, so the first bound cannot be made strict.
 
+Every point of the glued curve of the smoothed tree is the image of a point off the necks
+(`TreeCurve.NeckDiscs.smoothingIncl_image_offNecks`). It is the class of `⟨c, w⟩` for a class `c`
+with base component `b`, and each component `u` of `c` has a point
+`(C.smoothingMoebius Z τ u)⁻¹ • w` with that image. Take, among the components at which this point
+lies outside the core of the first branch of the path toward `b`, one farthest from `b` in the
+tree (`TauCeti.SerreGraph.dist`); the base component itself qualifies. Its point is off the necks:
+a smoothed node away from `b` (`TauCeti.SerreGraph.IsTree.crosses_src_or_crosses_tgt`) whose core
+held the point would, by the step above, give a component one step farther from `b` that
+qualifies too.
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingIncl_mk_inv_smul_smul`: moving a point to
   another component of its class by the Möbius transformations keeps its image.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.mul_norm_le_and_norm_mul_lt_of_mul_norm_le`:
   a point in the core at a smoothed node, moved to the other end, lies off the neck there.
+* `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.smoothingIncl_image_offNecks`,
+  `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.surjective_domRestrict_smoothingIncl`: the
+  points off the necks cover the glued curve of the smoothed tree.
 
 ## References
 
@@ -124,6 +139,79 @@ theorem NeckDiscs.mul_norm_le_and_norm_mul_lt_of_mul_norm_le {r : C.Flag → ℝ
   have hb := norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right hle (hr.pos e.1))
   exact Matrix.adjugate_mulVec_ne_zero (hr.det_ne_zero _) (OnePoint.toHomogeneous_ne_zero z')
     (funext (Fin.forall_fin_two.2 ⟨h0, hb⟩))
+
+/-- **The points off the necks cover the glued curve of the smoothed tree.** If the radii `r` fit
+the necks, every point of the glued curve of `C.smoothing τ h hy` is the image under
+`TreeCurve.smoothingIncl` of a point off the necks.
+
+A point of the glued curve is the class of `⟨c, w⟩`, `c` a class of components of `C`; each
+component `u` of `c` carries the point `(C.smoothingMoebius Z τ u)⁻¹ • w` over it. Among the
+components of `c` at which this point lies off the core of the branch toward the base component
+`b` of `c`, one at the greatest distance from `b` will do: at a branch `e` out of it away from
+`b`, with `τ e.1 ≠ 0`, a point in the core would put the point of the target of `e` off the core
+of the reverse of `e`, the branch toward `b` there
+(`TreeCurve.NeckDiscs.mul_norm_le_and_norm_mul_lt_of_mul_norm_le`), at a component of `c` one step
+farther from `b`. -/
+theorem NeckDiscs.smoothingIncl_image_offNecks {h : ∃ r, C.NeckDiscs Z y τ r}
+    {hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q} {r : C.Flag → ℝ} (hr : C.NeckDiscs Z y τ r) :
+    C.smoothingIncl τ h hy '' C.offNecks Z τ r = Set.univ := by
+  refine Set.eq_univ_of_forall fun x ↦ ?_
+  induction x using Quotient.inductionOn with | h q => ?_
+  obtain ⟨c, w⟩ := q
+  set c' := C.smoothingComponentEquiv τ h hy c
+  set b := C.data.contractBase {f | τ f ≠ 0} c'
+  set pt : C.V → OnePoint ℂ := fun u ↦ (C.smoothingMoebius Z τ u)⁻¹ • w with hpt
+  -- The components of `c` at which the point over `w` lies off the core of the branch toward `b`.
+  set K := {u | C.data.contractClass {f | τ f ≠ 0} u = c' ∧ ∀ e, (serreGraph C.data).src e = u →
+    (serreGraph C.data).Crosses u b e →
+      ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous (pt u)) 1‖ <
+        r e.1 * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous (pt u)) 0‖}
+  have hb : b ∈ K := ⟨FlagPairData.contractClass_contractBase _ _ _,
+    fun e _ he ↦ (SerreGraph.not_crosses_self _ e he).elim⟩
+  obtain ⟨u, ⟨hu, huK⟩, hmax⟩ :=
+    Set.exists_max_image K (fun u ↦ (serreGraph C.data).dist u b) (Set.toFinite K)
+      ⟨b, hb⟩
+  refine ⟨⟨u, pt u⟩, mem_offNecks_iff.2 fun e he hs ↦ ?_, ?_⟩
+  · have hs' : (serreGraph C.data).src e = u := by
+      rw [serreGraph_src, ← Marking.specialPoint_inl]
+      exact hs
+    subst hs'
+    rcases C.isTree.crosses_src_or_crosses_tgt e b with hc | hc
+    · exact huK e rfl hc
+    -- Otherwise `e` leads away from `b`, and its target would be a farther component of `K`.
+    by_contra hlt
+    have hrc : (serreGraph C.data).Crosses ((serreGraph C.data).tgt e) b
+        ((serreGraph C.data).rev e) :=
+      SerreGraph.crosses_rev.2 hc
+    have ht : C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).tgt e) = c' := by
+      rw [← hu, FlagPairData.contractClass_def, FlagPairData.contractClass_def]
+      exact (SerreGraph.collapseVertex_src_eq_tgt _ (e := e) he).symm
+    have hcore := (hr.mul_norm_le_and_norm_mul_lt_of_mul_norm_le he (not_lt.1 hlt)).2
+    rw [hpt] at hcore
+    dsimp only at hcore
+    rw [smul_inv_smul] at hcore
+    have htK : (serreGraph C.data).tgt e ∈ K := ⟨ht, fun e' hs'' hc' ↦ by
+      obtain rfl := C.isTree.isAcyclic.eq_of_crosses_of_src_eq hc' hrc
+        (hs''.trans (SerreGraph.src_rev _ e).symm)
+      exact hcore⟩
+    have hd := hrc.dist_src_eq
+    rw [SerreGraph.src_rev, SerreGraph.tgt_rev] at hd
+    have := hmax _ htK
+    omega
+  · rw [smoothingIncl_def]
+    dsimp only [pt]
+    rw [smul_inv_smul, hu, Equiv.symm_apply_apply]
+
+/-- **The map off the necks onto the glued curve of the smoothed tree.** If the radii `r` fit the
+necks, the restriction of `TreeCurve.smoothingIncl` to the points off the necks is surjective
+(`TreeCurve.NeckDiscs.smoothingIncl_image_offNecks`). -/
+theorem NeckDiscs.surjective_domRestrict_smoothingIncl {h : ∃ r, C.NeckDiscs Z y τ r}
+    {hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q} {r : C.Flag → ℝ} (hr : C.NeckDiscs Z y τ r) :
+    Function.Surjective ((C.offNecks Z τ r).domRestrict (C.smoothingIncl τ h hy)) := by
+  rw [← Set.range_eq_univ, Set.range_domRestrict]
+  exact hr.smoothingIncl_image_offNecks
 
 end TreeCurve
 
