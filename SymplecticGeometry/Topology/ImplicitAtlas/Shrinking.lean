@@ -48,7 +48,8 @@ in those of `𝒜`), apply to it through `TauCeti.ImplicitAtlas.Core.Shrinking.t
 * `TauCeti.ImplicitAtlas.Core.Shrinking.ofIso`: an isomorphism of atlases
   (`TauCeti.ImplicitAtlas.Core.Iso`) with identity maps of isotropy groups and obstruction spaces,
   as a shrinking, through its homeomorphisms of thickenings; it carries `Iso.refl` and `Iso.trans`
-  to `refl` and `trans`, and followed by the shrinking of the inverse it is `refl`.
+  to `refl` and `trans`, and composed with the shrinking of the inverse, in either order, it is
+  `refl`.
 * `TauCeti.ImplicitAtlas.Core.Shrinking.restrictRegLocus`: Tau Ceti's shrinking of the regular
   loci, with the identity maps.
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking 𝒜' 𝒜`: a shrinking of atlases with boundary on
@@ -256,13 +257,18 @@ theorem ofIso_trans_ofIso_symm (Φ : 𝒜.Iso 𝒜')
     (hE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _) :
     (ofIso Φ hg hE).trans (ofIso Φ.symm (Iso.symm_groupEquiv_eq_refl hg)
       (Iso.symm_obstructionEquiv_eq_refl hE)) = refl 𝒜 := by
-  rw [← ofIso_trans]
-  -- `ofIso` carries proofs about `Φ.trans Φ.symm`, so `Iso.self_trans_symm` cannot be used by
-  -- `rw`: the statement is proved for every isomorphism equal to `Iso.refl 𝒜` instead.
-  have key : ∀ (Ψ : 𝒜.Iso 𝒜) hg hE, Ψ = Iso.refl 𝒜 → ofIso Ψ hg hE = refl 𝒜 := by
-    rintro _ _ _ rfl
-    exact ofIso_refl 𝒜
-  exact key _ _ _ (Iso.self_trans_symm Φ)
+  ext I x
+  simp
+
+/-- The shrinking of the inverse of an isomorphism of atlases followed by that of the
+isomorphism is the identity shrinking. -/
+theorem ofIso_symm_trans_ofIso (Φ : 𝒜.Iso 𝒜')
+    (hg : ∀ α, Φ.groupEquiv α = MulEquiv.refl _)
+    (hE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _) :
+    (ofIso Φ.symm (Iso.symm_groupEquiv_eq_refl hg) (Iso.symm_obstructionEquiv_eq_refl hE)).trans
+      (ofIso Φ hg hE) = refl 𝒜' := by
+  ext I x
+  simp
 
 /-- A shrinking `𝒜' → 𝒜`, as a shrinking between atlases equal to `𝒜'` and `𝒜`, with the same
 maps of thickenings. Tau Ceti's equalities such as

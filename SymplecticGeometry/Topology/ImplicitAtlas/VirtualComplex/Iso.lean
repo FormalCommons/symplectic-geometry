@@ -78,12 +78,8 @@ def virtualComplexIso (B : Finset A) :
     rw [← virtualComplexShrinking_trans, Shrinking.ofIso_trans_ofIso_symm,
       virtualComplexShrinking_refl]
   inv_hom_id := by
-    rw [← virtualComplexShrinking_trans]
-    have h := Shrinking.ofIso_trans_ofIso_symm Φ.symm (Iso.symm_groupEquiv_eq_refl hg)
-      (Iso.symm_obstructionEquiv_eq_refl hE)
-    -- `Φ.symm.symm` is `Φ` up to the proofs carried by `ofIso`.
-    simp only [Iso.symm_symm] at h
-    rw [h, virtualComplexShrinking_refl]
+    rw [← virtualComplexShrinking_trans, Shrinking.ofIso_symm_trans_ofIso,
+      virtualComplexShrinking_refl]
 
 variable {Φ hg hE k hΓ d}
 
