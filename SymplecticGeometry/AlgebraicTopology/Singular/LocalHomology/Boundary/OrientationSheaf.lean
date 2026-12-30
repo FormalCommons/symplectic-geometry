@@ -762,9 +762,8 @@ theorem stalkFunctor_map_orientationSheafBoundaryIso_hom_assoc (hn : Module.finr
             (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
           Topology.IsInducing.subtypeVal
           (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
-            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf z).hom ≫ h :=
-  (eq_whisker (stalkFunctor_map_orientationSheafBoundaryIso_hom k M hf hn z) h).trans <|
-    (Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf z).hom ≫ h := by
+  apply reassoc_of% @stalkFunctor_map_orientationSheafBoundaryIso_hom
 
 /-- **The stalk of the orientation sheaf at a boundary point.** At a boundary point `z` of `M`,
 the stalk of the orientation sheaf of `M` is isomorphic to the stalk at `z` of the orientation
@@ -820,8 +819,8 @@ theorem orientationSheafStalkIso_hom_assoc (hn : Module.finrank ℝ E = n + 1)
             (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
           Topology.IsInducing.subtypeVal
           (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
-            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf z).hom ≫ h :=
-  (eq_whisker (orientationSheafStalkIso_hom k M hf hn z) h).trans (Category.assoc _ _ _)
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf z).hom ≫ h := by
+  apply reassoc_of% @orientationSheafStalkIso_hom
 
 /-- The stalk isomorphism of the inverse image along `∂M → M` (`TopCat.Sheaf.stalkPullbackIso`) at
 a boundary point `z`, followed by the map on stalks at `z` of `orientationSheafBoundaryIso`, is the
@@ -874,10 +873,8 @@ theorem germ_orientationSheafStalkIso_hom_assoc (hn : Module.finrank ℝ E = n +
           𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
           ((Opens.map (TopCat.ofHom
             (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj U)
-          z hz ≫ h :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (germ_orientationSheafStalkIso_hom k M hf hn U z hz) h).trans
-      (Category.assoc _ _ _)
+          z hz ≫ h := by
+  apply reassoc_of% @germ_orientationSheafStalkIso_hom
 
 /-- **`orientationSheafStalkIso` in local homology, through a collar.** With `D`, `c`, `z`, `p`
 and `U ⊇ σ` as in `orientationSheafBoundaryMap_germ`, send the germ at `z` of a section of
@@ -965,10 +962,8 @@ theorem stalkFunctor_map_orientationSheafBoundaryMap_comp_stalkSpecializes_assoc
         (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M))) z ≫
         h =
       (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.stalkSpecializes hzy ≫
-        (orientationSheafStalkIso k M hf hn z).hom ≫ h :=
-  (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (stalkFunctor_map_orientationSheafBoundaryMap_comp_stalkSpecializes k M hf hn z y
-      hzy) h).trans (Category.assoc _ _ _)
+        (orientationSheafStalkIso k M hf hn z).hom ≫ h := by
+  apply reassoc_of% @stalkFunctor_map_orientationSheafBoundaryMap_comp_stalkSpecializes
 
 /-- **The composite of the two maps of the short exact sequence of orientation sheaves is zero.**
 The morphism `orientationRelBoundarySheafToOrientationSheaf : 𝔬_rel ⟶ 𝔬_M` followed by the

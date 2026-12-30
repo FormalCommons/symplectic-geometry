@@ -9,7 +9,10 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.RegZeroSet.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.VirtualOrientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFamily
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
+import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationSheaf
+import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Generator
 import SymplecticGeometry.Topology.Sheaves.Pullback.GermFamily
+import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
 /-!
 # The circle acting on the virtual orientation sheaf
@@ -80,7 +83,11 @@ stalk; the circle is commutative, so the order of the factors does not matter.
   orientable and the stabilizer of each point acts trivially on the stalk of `𝔬_X` there, with
   `isLocallyCircleOrientable_iff`. By the result above, a global section of `𝔬_X` whose germs
   span the stalks makes the atlas locally circle-orientable
-  (`isLocallyCircleOrientable_of_section`).
+  (`isLocallyCircleOrientable_of_section`). When `k` is a domain, nonzero germs are enough
+  (`isLocallyCircleOrientable_of_germ_ne_zero`): `𝔬_X` is locally constant with value `k`
+  (`IsLocallyOrientable.virtualOrientationSheaf_isLocallyConstant`),
+  and Tau Ceti's `LinearMap.eq_id_of_apply_eq_self` says that an endomorphism of a module
+  isomorphic to `k` fixing a nonzero element is the identity.
 
 The file follows `SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationUnion`, which
 does the same for the maps of thickenings of the summands of a union of atlases.
@@ -332,21 +339,19 @@ theorem orientationStalkAction_hom (h : 𝒜.IsLocallyOrientable) {z : Circle} {
 contains `p`, the automorphism `orientationStalkAction` maps the germ at `p` of a section of `𝔬_X`
 over `V` to the germ at `p` of its image over `(z • ·)⁻¹ V` under the unit of the adjunction
 between pullback and pushforward along `z • ·`, followed by `orientationSheafAction` at `z`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 theorem germ_orientationStalkAction_hom (h : 𝒜.IsLocallyOrientable) {z : Circle} {p : X}
     (hz : z • p = p) (V : TopologicalSpace.Opens X) (hp : p ∈ V) :
     (𝒜.virtualOrientationSheaf k).presheaf.germ V p hp ≫ (𝒮.orientationStalkAction k h hz).hom =
       (Sheaf.pullbackPushforwardUnit (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)
           (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) ≫
-        (𝒮.orientationSheafAction k h z).hom.hom.app _ ≫
+        (𝒮.orientationSheafAction k h z).hom.hom.app
+          (Opposite.op ((TopologicalSpace.Opens.map
+            (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)).obj V)) ≫
         (𝒜.virtualOrientationSheaf k).presheaf.germ _ p
           (TopologicalSpace.Opens.mem_map.2 (by simpa [hz] using hp)) := by
   rw [orientationStalkAction_hom, Presheaf.germ_comp_eqToHom_stalk_assoc _ (by simp [hz]),
     Sheaf.germ_stalkPullbackIso_hom_assoc, Presheaf.stalkFunctor_map_germ]
-  -- the two sides differ only in how they are written, which agrees by definition: the open set
-  -- `(z • ·)⁻¹ V` as `Functor.op` of the preimage functor at `op V` or as `op` of the preimage, and
-  -- the presheaf of `𝔬_X` as `Sheaf.obj` or as `TopCat.Sheaf.presheaf`
-  rfl
 
 /-- The neutral element of the circle acts by the identity on every stalk of `𝔬_X`. -/
 @[simp]
@@ -619,18 +624,10 @@ theorem orientationStalkAction_hom_germ_top (h : 𝒜.IsLocallyOrientable) {z : 
     (𝒮.orientationStalkAction k h hz).hom
         ((𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s) =
       (𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s := by
-  -- the image of the germ of `s` under the action of an element that fixes `p`
-  have hgerm : ∀ {u : Circle} (hu : u • p = p),
-      (𝒮.orientationStalkAction k h hu).hom
-          ((𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s) =
-        (𝒜.virtualOrientationSheaf k).presheaf.germ _ p (Opens.mem_map.2 (Opens.mem_top _))
-          ((𝒮.orientationSheafAction k h u).hom.hom.app _
-            ((Sheaf.pullbackPushforwardUnit (ofHom (Homeomorph.smul u : X ≃ₜ X).toContinuousMap)
-              (𝒜.virtualOrientationSheaf k)).app (Opposite.op ⊤) s)) := fun hu ↦
-    ConcreteCategory.congr_hom (𝒮.germ_orientationStalkAction_hom k h hu ⊤ (Opens.mem_top _)) s
   -- the circle being connected, `z` moves the germ of `s` as `1` does, and `1` acts trivially
-  rw [hgerm, 𝒮.germ_orientationSheafAction_app_top_eq k h s p z 1, ← hgerm (one_smul _ p),
-    orientationStalkAction_one, Iso.refl_hom, ConcreteCategory.id_apply]
+  rw [germ_orientationStalkAction_hom_apply, 𝒮.germ_orientationSheafAction_app_top_eq k h s p z 1,
+    ← germ_orientationStalkAction_hom_apply _ _ _ (one_smul _ p), orientationStalkAction_one,
+    Iso.refl_hom, ConcreteCategory.id_apply]
 
 open TopologicalSpace in
 /-- **A global section that generates every stalk makes the atlas locally circle-orientable.**
@@ -648,6 +645,28 @@ theorem isLocallyCircleOrientable_of_section (h : 𝒜.IsLocallyOrientable)
   -- spanning element is the identity
   (𝒮.isLocallyCircleOrientable_iff k).2 ⟨h, fun {_ p} hz ↦ Iso.ext <| ModuleCat.hom_ext <|
     LinearMap.ext_on (hs p) (Set.eqOn_singleton.2 (𝒮.orientationStalkAction_hom_germ_top k h hz s))⟩
+
+open TopologicalSpace in
+/-- **Over a domain, a nowhere vanishing global section makes the atlas locally
+circle-orientable.** Let `k` be a domain, `𝒜` locally orientable, and `s` a section of `𝔬_X`
+over all of `X` whose germ at every point is nonzero. Then `𝒜` is locally circle-orientable.
+
+This is the statement of [Pardon2016] for a global section of `𝔬_X`, read with nonzero germs, for
+coefficients in a domain. Without that, a nonzero germ need not be enough: over `ℤ/4` the unit
+`3` fixes the nonzero element `2`. -/
+theorem isLocallyCircleOrientable_of_germ_ne_zero [IsDomain k] (h : 𝒜.IsLocallyOrientable)
+    (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (Opposite.op ⊤)))
+    (hs : ∀ p : X, (𝒜.virtualOrientationSheaf k).presheaf.germ ⊤ p (Opens.mem_top _) s ≠ 0) :
+    𝒮.IsLocallyCircleOrientable k :=
+  (𝒮.isLocallyCircleOrientable_iff k).2 ⟨h, fun {_ p} hz ↦ by
+    -- `𝔬_X` is locally constant with value `k`, so its stalk at `p` is isomorphic to `k`; an
+    -- element that fixes `p` fixes the nonzero germ of `s` at `p`, and over a domain an
+    -- endomorphism of `k` that fixes a nonzero element is the identity
+    obtain ⟨U, hpU, u, hu⟩ := (Sheaf.isLocallyConstantIn_iff_forall_exists_bijective_smul_germ _).1
+      (h.virtualOrientationSheaf_isLocallyConstant k) p
+    exact Iso.ext <| ModuleCat.hom_ext <| LinearMap.eq_id_of_apply_eq_self _
+      (LinearEquiv.ofBijective (LinearMap.toSpanSingleton k _ _) (hu p hpU)).symm (hs p)
+      (𝒮.orientationStalkAction_hom_germ_top k h hz s)⟩
 
 end SymplecticGeometry.CircleEquivariantAtlas
 

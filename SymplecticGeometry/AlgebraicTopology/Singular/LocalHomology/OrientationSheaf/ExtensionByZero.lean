@@ -298,9 +298,9 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict_assoc
         (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).kRestrict
           (U.isOpenEmbedding_ofHomVal.functor.obj V) (L.map _ continuous_subtypeVal)
           (Set.image_mono hL) ≫
-        (orientationRelBoundaryKSheafPullbackIso k M hf).hom.hom.app (Opposite.op L) ≫ h :=
-  ((reassoc_of% orientationRelBoundarySheafRestrictIso_hom_app_kRestrict k M hf V L hL) h).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _)))
+        (orientationRelBoundaryKSheafPullbackIso k M hf).hom.hom.app (Opposite.op L) ≫ h := by
+  apply reassoc_of% @orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
+  exact hL
 
 /-- For `M` charted on the half-space `{x | 0 ≤ f x}`, `f ≠ 0`, the orientation sheaf of `M`
 relative to its boundary is the extension by zero

@@ -246,9 +246,7 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom_assoc {I J K : 
         (ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) z)).inv ≫
       eqToHom (congrArg (Presheaf.stalk (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)))
         (𝒜.regZeroSetSliceFootprint_regZeroSetSliceFootprintRestrict hIJ hJK z)) ≫ h := by
-  have e := eq_whisker (𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom k hIJ hJK z) h
-  simp only [Category.assoc] at e
-  exact e
+  apply reassoc_of% @stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom
 
 /-- `stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom` applied to an element `x` of the
 stalk of `𝓖_K` at `z`. -/

@@ -41,8 +41,8 @@ homogeneous coordinates `w ≠ 0` of `z.2`: the plumbed domain by
 and the nodes that stay by `StableCurve.mem_remainingNodes_iff_isAtStayingNode`
 (`GenusZeroChart/MobiusPlumbing.lean`). The first two results take `w` to be
 `toHomogeneous z.2`, as the definition of the lift does. The holomorphy is carried to the models
-of the chart by `mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp`
-(`GenusZeroChart/Model.lean`). For the smoothness, near a point `⟨v, a⟩` of the normalization `w` is
+of the chart by `isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp` (`GenusZeroChart/Model.lean`).
+For the smoothness, near a point `⟨v, a⟩` of the normalization `w` is
 `OnePoint.chartHomogeneous a z.2`, which is smooth in `z`, as `StableCurve.genusZeroMarkCoords`
 does for the marks: there every point `z` is `⟨v, ofHomogeneous w⟩`
 (`OnePoint.eventually_eq_mk_ofHomogeneous_chartHomogeneous`), and there the lift is read by
@@ -168,8 +168,9 @@ theorem eventually_holomorphic_genusZeroReglueGlueLift :
   -- search finds the charts of the normalization only on the first.
   let z₁ : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ := z
   rw [hf]
-  exact mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp (z := z₁) hd
-    hv' hl
+  exact (genusZeroNodalCurveFamily r).isHolomorphicAt_iff.1
+    (isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp (z := z₁)
+      ((nodalCurveFamily (Fin 2 ⊕ Fin r)).isHolomorphicAt_iff.2 ⟨hd, hv', hl⟩))
 
 /-- **The lift is smooth in the marks and the point for fixed `(σ, τ)`.** There is an open set `U`
 of chart parameters that contains the center such that for all `(σ, τ)` the map

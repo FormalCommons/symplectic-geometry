@@ -226,10 +226,8 @@ theorem stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_h
     G.presheaf.stalkPushforward (ModuleCat.{w} k)
         (TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M))) x ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map φ.hom ≫
-      (orientationKSheafStalkIso k (I.interior M) x).hom ≫ h :=
-  ((reassoc_of% stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom
-    k M I x φ) h).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _)))
+      (orientationKSheafStalkIso k (I.interior M) x).hom ≫ h := by
+  apply reassoc_of% @stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom
 
 section RelBoundary
 

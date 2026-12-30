@@ -216,10 +216,8 @@ theorem germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_assoc
         (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ x).hom ≫ h =
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom.hom.app
           (Opposite.op V) ≫
-        (orientationSheaf k N I₂).presheaf.germ V (φ x) hx ≫ h :=
-  ((reassoc_of% germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom
-    k I₁ I₂ hE φ V x hx) h).trans
-    (Category.assoc _ _ _)
+        (orientationSheaf k N I₂).presheaf.germ V (φ x) hx ≫ h := by
+  apply reassoc_of% @germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom
 
 /-- For a homeomorphism `φ : M ≃ₜ N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
 dimension, and a morphism of sheaves `S : G ⟶ orientationSheaf k M I₁` on `M`, the stalk map at
@@ -557,10 +555,9 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans_assoc
       (TopCat.Sheaf.pushforward _
           (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) g).hom).map
           (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE₁₂ f).hom ≫
-        (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₂ I₃ hE₂₃ g).hom ≫ h :=
-  ((reassoc_of% orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans
-    k I₁ I₂ I₃ hE₁₂ hE₂₃ f g) h).trans
-    (Category.assoc _ _ _)
+        (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₂ I₃ hE₂₃ g).hom ≫ h := by
+  apply reassoc_of% @orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans
+  exact hE₂₃
 
 /-- **The transport across models respects composition**, for homeomorphisms `f : M ≃ₜ N`,
 `g : N ≃ₜ P` and `φ : M ≃ₜ P` with `f ≫ g = φ` in `TopCat`: the transport
