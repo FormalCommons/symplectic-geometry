@@ -115,7 +115,7 @@ variable {M : Type} [TopologicalSpace M] {T : BubbleLevelTree 0} {u : T.ι → O
   {V : ∀ k, (S k).ι → OnePoint ℂ → M}
 
 /-- **Where each level of the tree with the children put in comes from.** The tree
-`C.hang.R.spliceAllNeckTrees (C.hang.ιT ∘ C.nt) C.hang.hleaf (S ·)` of `C`, with its spheres, has
+`C.hang.splicedTree (S ·)` of `C`, with its spheres `C.hang.splicedSphere (V ·)`, has
 an account of its levels (`LevelSources`) along `C.hang.φ` with every level of `T`, sent to the
 image of its image in `C.hang.R`; with the trees `S k` of the children of `C.s` and `C.t`, by
 their embeddings `spliceAllNeckTreesEmbedding`; and with the trees of rescaled differences
@@ -124,11 +124,8 @@ their embeddings `spliceAllNeckTreesEmbedding`; and with the trees of rescaled d
 `p c' (C.φ ν)` of children `c'` of `c` in `T`. The account is
 `HangAndSplice.IsSplice.levelSources` of `C.hang`, with every level of `T`. -/
 theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p y v S V) :
-    ∃ C' : (C.hang.R.spliceAllNeckTrees (C.hang.ιT ∘ C.nt) C.hang.hleaf
-          fun a : C.t ↦ S a).LevelSources
-        (replaceLeavesSphere
-          (spliceNecksSphere C.hang.U fun (r : range (C.hang.ιT ∘ C.nt)) _ _ ↦ C.hang.U r ∞)
-          fun a : C.t ↦ V a)
+    ∃ C' : (C.hang.splicedTree fun a : C.t ↦ S a).LevelSources
+        (C.hang.splicedSphere fun a : C.t ↦ V a)
         T u (fun k : {k // k ∈ C.s ∪ C.t} ↦ S k)
         (fun k ↦ C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS
           ⟨k, Finset.mem_union.1 k.property⟩) C.hang.φ
@@ -303,13 +300,11 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   -- Every tree of rescaled differences hangs below a level of `T`, so its levels have parents.
   have hP₀ := C₀.parent_ιP_ne_none fun k ↦ (hD₀ (C₀.level k)).1
   -- The root sphere of the tree with the children placed is `L.w₀`.
-  have hW0 : replaceLeavesSphere
-      (spliceNecksSphere C.hang.U fun (r : range (C.hang.ιT ∘ C.nt)) _ _ ↦ C.hang.U r ∞)
-      (fun a : C.t ↦ V a)
-      (C.hang.R.spliceAllNeckTrees (C.hang.ιT ∘ C.nt) C.hang.hleaf (fun a : C.t ↦ S a)).root =
+  have hW0 :
+      C.hang.splicedSphere (fun a : C.t ↦ V a) (C.hang.splicedTree (fun a : C.t ↦ S a)).root =
         L.w₀ := by
-    rw [C.root_eq, replaceLeavesSphere_spliceAllNeckTreesInl, C.hang.isHangEmbedding.inl.sphere_eq,
-      hTu.sphere_root]
+    rw [C.root_eq, HangAndSplice.splicedSphere_def, replaceLeavesSphere_spliceAllNeckTreesInl,
+      C.hang.isHangEmbedding.inl.sphere_eq, hTu.sphere_root]
   -- The non-constant spheres, with the children of `s ∪ t`.
   have hsameF := C.isSplice.hasSameSpheres.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
     (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_union V
@@ -322,8 +317,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   let mem (k : {k // k ∈ C.s ∪ C.t}) : {k // k ∈ C.s ∨ k ∈ C.t} :=
     ⟨k, Finset.mem_union.1 k.property⟩
   by_cases hne :
-      (∃ X, X ≠ (C.hang.R.spliceAllNeckTrees (C.hang.ιT ∘ C.nt) C.hang.hleaf
-        (fun a : C.t ↦ S a)).root) ∨
+      (∃ X, X ≠ (C.hang.splicedTree (fun a : C.t ↦ S a)).root) ∨
         ¬ ∀ z z', L.w₀ z = L.w₀ z'
   · -- Erase the root if it is constant with fewer than two children.
     obtain ⟨T', f, hf, hrange, hrange', hpar, hroot', hw', hatt', hinfty, hstab', hsame'⟩ :=
