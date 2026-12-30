@@ -225,7 +225,7 @@ theorem keepPreTrajectoryHom_restrict
         ((VanishesOff A).ι.obj W).toPreTrajectory)
     (f : X ⟶ Y) :
     keepPreTrajectoryHom (Φ := (VanishesOff A).ι) hG f = (f.hom : X.obj.Iso Y.obj).val.hom := by
-  rw [keepPreTrajectoryHom_eq, ObjectProperty.ι_map]
+  rw [keepPreTrajectoryHom_def, ObjectProperty.ι_map]
   -- `eqToHom_refl` applies only up to unfolding `restrict`, whose pre-trajectory is that of
   -- `X.obj`.
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]

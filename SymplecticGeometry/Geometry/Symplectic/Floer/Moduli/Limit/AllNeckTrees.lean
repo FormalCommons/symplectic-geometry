@@ -195,11 +195,6 @@ theorem spliceAllNeckTreesNeck_inj {j j' : range n} {r : (R j).ι} {r' : (R j').
     obtain rfl := eq_of_heq h
     exact ⟨rfl, HEq.rfl⟩
 
-/-- **The levels of each `S a` embed** in the new tree. -/
-theorem spliceAllNeckTreesInr_injective (a : s) :
-    Injective (T.spliceAllNeckTreesInr n hleaf S a) :=
-  replaceLeavesInr_injective ..
-
 /-- `spliceAllNeckTreesInl`, the levels of `T` in the new tree, as an embedding. -/
 def spliceAllNeckTreesInlEmbedding : T.ι ↪ (T.spliceAllNeckTrees n hleaf S).ι :=
   ⟨_, T.spliceAllNeckTreesInl_injective n hleaf S⟩

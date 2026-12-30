@@ -274,7 +274,7 @@ theorem keepPreTrajectoryHom_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)
     (hG : ∀ x : ThickenedTrajectory σ p q β h 𝔰 A,
       (γ • x).toPreTrajectory = ((𝟭 _).obj x).toPreTrajectory) (f : x ⟶ y) :
     keepPreTrajectoryHom (Φ := 𝟭 _) hG f = (f : x.Iso y).val.hom := by
-  rw [keepPreTrajectoryHom_eq, Functor.id_map]
+  rw [keepPreTrajectoryHom_def, Functor.id_map]
   -- `eqToHom_refl` applies only up to unfolding `smul`, whose pre-trajectory is that of `x`.
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 

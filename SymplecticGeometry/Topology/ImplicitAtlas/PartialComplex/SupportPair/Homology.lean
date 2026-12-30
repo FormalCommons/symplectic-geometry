@@ -8,7 +8,7 @@ module
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Basic
 import TauCeti.CategoryTheory.Limits.Preserves.Shapes.SingleObj
-import TauCeti.SetTheory.Cardinal.Finite
+import SymplecticGeometry.SetTheory.Cardinal.Finite
 
 /-!
 # Cohomology of invariant chains as invariants of homology
@@ -83,9 +83,8 @@ def invariantChainsFunctorHomologyIso (n : ℤ) {i : ℕ} {q : ℤ}
         lim :=
   letI := Fintype.ofFinite ((α : B) → Γ α)
   -- the order of `Γ_B = ∏_(α ∈ B) Γ_α` is a unit, as the orders of the `Γ_α` are
-  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) := by
-    rw [← Nat.card_eq_fintype_card]
-    exact isUnit_natCard_pi_iff.2 fun α ↦ hΓ α
+  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) :=
+    Fintype.isUnit_card_pi_iff.2 fun α ↦ hΓ α
   -- the homology functor is `k`-linear, so it commutes with the invariants
   haveI := SingleObj.preservesLimitsOfShape_of_isUnit hB
     (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i)

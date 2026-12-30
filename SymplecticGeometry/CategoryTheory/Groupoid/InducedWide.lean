@@ -103,6 +103,12 @@ instance faithful_inclusion : letI := groupoid S hS; (inclusion S hS).Faithful :
   letI := groupoid S hS
   { map_injective h := hom_ext (congrArg (·.hom) h) }
 
+/-- The inclusion followed by `inducedFunctor F` sends an arrow of
+`InducedWideGroupoid.groupoid S hS` to its arrow of `D`. -/
+theorem inclusion_comp_inducedFunctor_map (e : letI := groupoid S hS; x ⟶ y) :
+    letI := groupoid S hS; (inclusion S hS ⋙ inducedFunctor F).map e = e.val.hom :=
+  (rfl)
+
 end InducedWideGroupoid
 
 end CategoryTheory
