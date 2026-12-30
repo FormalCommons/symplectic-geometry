@@ -37,7 +37,9 @@ For every sheaf `F`, the counit is a monomorphism, since it is an isomorphism on
 points of `U` and its source has zero stalks elsewhere
 (`TopologicalSpace.Opens.mono_extendByZeroAdjunction_counit_app`). The proof adapts Tau Ceti's
 `AlgebraicGeometry.Scheme.Modules.mono_extendByZeroAdjunction_counit_app`, which proves this for
-sheaves of modules on a scheme.
+sheaves of modules on a scheme. For a homeomorphism `f` of `X` that maps `U` into `U`, the
+pushforward along `f` of an extension by zero from `U` still has zero stalks outside `U`
+(`TopologicalSpace.Opens.isZero_stalk_pushforward_extendByZero_obj`).
 
 For an `F` whose stalks vanish outside `U` and an isomorphism `e : j^* F ≅ G` with a sheaf `G`
 on `U`, the inverse of the counit followed by `j_! e` is an isomorphism `F ≅ j_! G`
@@ -329,6 +331,16 @@ instance mono_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C
   · have := U.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app F hx
     infer_instance
   · exact (U.isZero_stalk_extendByZero_obj _ hx).mono _
+
+/-- For a homeomorphism `f` of `X` that maps `U` into `U`, the pushforward along `f` of the
+extension by zero `j_! G` of a sheaf `G` on `U` has zero stalks at the points outside `U`. -/
+theorem isZero_stalk_pushforward_extendByZero_obj (f : X ≃ₜ X) (hU : Set.MapsTo f U U)
+    (G : Sheaf (Opens.grothendieckTopology U) C) {y : X} (hy : y ∉ U) :
+    IsZero (((TopCat.Sheaf.pushforward C (TopCat.isoOfHomeo f).hom).obj
+      ((U.extendByZero C).obj G)).presheaf.stalk y) := by
+  obtain ⟨x, rfl⟩ := f.surjective y
+  exact (U.isZero_stalk_extendByZero_obj _ fun hx ↦ hy (hU hx)).of_iso
+    (TopCat.Presheaf.stalkPushforwardIso (f := (TopCat.isoOfHomeo f).hom) f.isInducing _ x)
 
 section IsoExtendByZeroObj
 
