@@ -452,7 +452,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (fun _ ↦ T.isStable_sphere hT.isStable)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
   obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW, φ₂, hφ₂, D, ιT, ιS, ιN, Pc, eP, cP, εP, ιP, wn, Rn,
-      en, cn, εn, ιR, hD, hDr, hιT, hιS, hιN, hP, hwn, hRn, hcov⟩ :=
+      en, cn, εn, ιR, hD, hDr, hιT, hιS, hιN, hP, hwn, hRn, hcov, -⟩ :=
     BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hT.isAttached) hstabT
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
