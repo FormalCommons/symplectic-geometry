@@ -25,7 +25,8 @@ component (`TauCeti.NodalGluing.Marking.specialPoints_reindex_of_forall_notMem_r
 The special points are indexed by the branches of the nodes and the labels
 (`TauCeti.NodalGluing.Marking.specialPoint`): distinct indices name distinct points
 (`TauCeti.NodalGluing.Marking.specialPoint_injective`), and the special points of a component are
-those named by some index (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`); the
+those named by some index (`TauCeti.NodalGluing.Marking.specialPoints_eq_preimage_range`), as
+many as the indices lying on it (`TauCeti.NodalGluing.Marking.encard_specialPoints`); the
 indices on a component form a finite set (`TauCeti.NodalGluing.Marking.componentIndices`).
 When every component has the same type, each component carries as special points the positions
 of the indices that lie on it (`TauCeti.NodalGluing.Marking.specialPoints_eq_image`), and two
@@ -399,6 +400,23 @@ label. -/
 theorem specialPoints_eq_preimage_range (m : Marking d L) (i : ι) :
     m.specialPoints i = Sigma.mk i ⁻¹' range m.specialPoint := by
   rw [specialPoints_def, specialPoint_def, Sum.elim_range, flagPointSet_eq_range]
+
+/-- The special points of the component `i` are as many as the indices, branches and labels,
+whose special point lies on `i`. -/
+theorem encard_specialPoints (m : Marking d L) (i : ι) :
+    (m.specialPoints i).encard = {p | (m.specialPoint p).1 = i}.encard := by
+  rw [← sigma_mk_injective.encard_image, ← m.specialPoint_injective.encard_image]
+  congr 1
+  ext z
+  simp only [mem_image, specialPoints_eq_preimage_range, mem_preimage, mem_ofPred_eq]
+  constructor
+  · rintro ⟨y, ⟨p, hp⟩, rfl⟩
+    exact ⟨p, by rw [hp], hp⟩
+  · rintro ⟨p, h, rfl⟩
+    rcases hsp : m.specialPoint p with ⟨j, x⟩
+    rw [hsp] at h
+    subst h
+    exact ⟨x, ⟨p, hsp⟩, rfl⟩
 
 /-- The special point that a branch or a label names lies among the special points of its
 component. -/
