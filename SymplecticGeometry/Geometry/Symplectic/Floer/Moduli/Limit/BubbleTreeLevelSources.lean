@@ -55,8 +55,10 @@ of an unstable root.
   `IsConstRescaledLevel`, with its points in `Z c` for one level `c` of `T`. Such a level stays
   one along a further
   subsequence (`IsConstRescaledLevel.comp_strictMono`), with its points read along a subsequence
-  (`IsConstRescaledLevel.of_comp`), with weaker sources (`IsConstRescaledLevel.mono`), and along
-  an embedding that keeps parents and spheres (`IsConstRescaledLevel.map_isLevelMap`).
+  (`IsConstRescaledLevel.of_comp`), with weaker sources (`IsConstRescaledLevel.mono`), along
+  an embedding that keeps parents and spheres (`IsConstRescaledLevel.map_isLevelMap`), with its
+  points translated by one vector (`IsConstRescaledLevel.add_const`), and in `R` with its root
+  pinned at another point (`isConstRescaledLevel_recenter_iff`).
 
 ## References
 
@@ -430,7 +432,28 @@ theorem map_isLevelMap {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁} {U₁ :
   obtain ⟨B, hB⟩ := hc.exists_map_isLevelMap hι
   exact hB.isConstRescaledLevel hQ hY x
 
+/-- **Translated points.** A constant level of a tree of rescaled differences whose points come
+from the sources `Y` is one whose points come from the sources `Y'`, if for every point `z` that
+`Y s` allows, `Y' (f s)` allows the translated point `z + v`. The tree of the translated points is
+the same tree with its root pinned at the translated base point
+(`IsRescalingTree.add_const`). -/
+theorem add_const (h : R.IsConstRescaledLevel U φ Y X) {σ' : Type*}
+    {Y' : σ' → (ℕ → ℝ × ℝ) → Prop} (f : σ → σ') (v : ℝ × ℝ)
+    (hY : ∀ s z, Y s z → Y' (f s) fun ν ↦ z ν + v) : R.IsConstRescaledLevel U φ Y' X := by
+  obtain ⟨s, wQ, Q, _, _, _, _, _, _, _, _, hQ, hz, hι, x, rfl⟩ :=
+    (isConstRescaledLevel_def ..).1 h
+  exact ((isConstLevelsMap_recenter_source_iff (wQ + v)).2 hι).isConstRescaledLevel
+    ((isRescalingTree_recenter_iff _).2 (hQ.add_const v)) (fun i ↦ hY s _ (hz i)) x
+
 end IsConstRescaledLevel
+
+/-- **Pinning the root elsewhere.** A level is a constant level of a tree of rescaled differences
+in `R.recenter w₁` exactly when it is one in `R`: the two trees have the same levels and
+parents (`isConstLevelsMap_recenter_iff`). -/
+@[simp]
+theorem isConstRescaledLevel_recenter_iff (w₁ : ℝ × ℝ) {X : R.ι} :
+    (R.recenter w₁).IsConstRescaledLevel U φ Y X ↔ R.IsConstRescaledLevel U φ Y X := by
+  simp only [isConstRescaledLevel_def, isConstLevelsMap_recenter_iff]
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 

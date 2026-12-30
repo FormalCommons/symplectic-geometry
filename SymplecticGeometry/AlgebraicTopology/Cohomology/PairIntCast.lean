@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairChangeOfCoeffi
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairIntegralChains
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 import SymplecticGeometry.Algebra.Homology.Additive
+import Mathlib.Algebra.Homology.ConcreteCategory
 
 /-!
 # The image of an integral cohomology class of a pair over a commutative ring
@@ -41,7 +42,9 @@ At `K = ℝ` it is the real image of an integral class of a pair.
   the image of an integral class takes on an integral relative cycle, cast to `K`, the cast of the
   integral value, and `TopPair.iCycles_apply_restrictScalarsChainMap_f_iCycles`: two cocycles,
   over `K` and over `ULift ℤ`, representing the images of one integral class agree on relative
-  cycles over `ULift ℤ`, up to the change of coefficients along `ULift ℤ →+* K`.
+  cycles over `ULift ℤ`, up to the change of coefficients along `ULift ℤ →+* K`, and
+  `TopPair.XIsoOfEq_hom_comp_iCycles_apply_restrictScalarsChainMap_f`: the same on a relative
+  chain `z` with `d z = 0`, in a degree equal to that of the cocycles.
 * `TopPair.singularCohomologyIntCast_naturality`: the map commutes with the maps induced by maps
   of pairs.
 * `TopPair.singularCohomologyπ_singularCohomologyIntCast`: the map commutes with the map
@@ -191,6 +194,41 @@ theorem iCycles_apply_restrictScalarsChainMap_f_iCycles (f : ULift.{w} ℤ →+*
   rw [← hz', SSetPair.restrictScalarsChainMap_f_intCastChainMap_f,
     iCycles_apply_intCastChainMap_f_iCycles K x φ hφ,
     iCycles_apply_intCastChainMap_f_iCycles (ULift.{w} ℤ) x ψ hψ, map_intCast]
+
+variable {P n} in
+/-- The form of `TopPair.iCycles_apply_restrictScalarsChainMap_f_iCycles` for a relative chain
+`z` over `ULift ℤ` in degree `m` with `d z = 0`, the cocycles being read in a degree `n` equal to
+`m`. If the cocycles `φ` over `K` and `ψ` over `ULift ℤ` represent the images of one integral
+class `x`, then `φ` takes on `z`, with its coefficients changed along `f`, the image under `f` of
+the value of `ψ` on `z`. -/
+theorem XIsoOfEq_hom_comp_iCycles_apply_restrictScalarsChainMap_f (f : ULift.{w} ℤ →+* K)
+    (x : P.singularCohomology (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{w} ℤ)) n)
+    (φ : (P.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).cycles n)
+    (hφ : (P.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ n φ =
+      P.singularCohomologyIntCast K n x)
+    (ψ : (P.singularCochainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ)) (ULift.{w} ℤ)
+      (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).cycles n)
+    (hψ : (P.singularCochainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ)) (ULift.{w} ℤ)
+      (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).homologyπ n ψ =
+        P.singularCohomologyIntCast (ULift.{w} ℤ) n x)
+    {m j : ℕ} (h : m = n) (hj : (ComplexShape.down ℕ).next m = j)
+    (z : (P.singularChainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).X m)
+    (hz : (P.singularChainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).d m j z = 0) :
+    (((P.singularChainComplex (ModuleCat.of K K)).XIsoOfEq h).hom ≫
+        (P.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles n φ)
+      ((SSetPair.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
+        (toSSetPair.obj P)).f m z) =
+      f ((((P.singularChainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).XIsoOfEq h).hom ≫
+        (P.singularCochainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ)) (ULift.{w} ℤ)
+          (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).iCycles n ψ) z) := by
+  subst h
+  have hc := HomologicalComplex.i_cyclesMk
+    (P.singularChainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))) z j hj hz
+  rw [HomologicalComplex.XIsoOfEq_rfl, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
+    Iso.refl_hom, Category.id_comp, Category.id_comp]
+  exact (congrArg _ (congrArg _ hc)).symm.trans
+    ((iCycles_apply_restrictScalarsChainMap_f_iCycles K f x φ hφ ψ hψ _).trans
+      (congrArg _ (congrArg _ hc)))
 
 variable {P} in
 /-- **Naturality of the image over `K` of a pair**: for a map of pairs `f : P ⟶ P'`, the image of
