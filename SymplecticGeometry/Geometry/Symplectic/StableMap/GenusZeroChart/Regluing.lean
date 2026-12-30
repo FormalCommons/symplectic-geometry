@@ -11,7 +11,6 @@ import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.ReglueFib
 import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.ReglueContinuous
 import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.ReglueLift
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Mark
-import SymplecticGeometry.Topology.Constructions.Sigma
 
 /-!
 # A regluing of the genus-zero chart at every point
@@ -209,10 +208,8 @@ private theorem eventually_genusZeroReglueGood :
     eventually_incl_genusZeroReglueGlueLift ζ, eventually_holomorphic_genusZeroReglueGlueLift ζ,
     hx.continuousAt.eventually (eventually_all.2 fun j ↦
       (continuous_apply j).continuousAt.eventually
-        (((Filter.Eventually.of_forall (f := 𝓝 ((genusZeroTree b₀).marking.point (.inr j)).2)
-          (p := fun _ ↦ True) fun _ ↦ trivial).sigma_nhds_mk
-          (ι := (genusZeroTree b₀).V) ((genusZeroTree b₀).marking.point (.inr j)).1).mono
-          fun _ h ↦ h.1)),
+        ((isOpen_sigma_fst_preimage (σ := ((genusZeroChart r).fibre b₀).X)
+          {((genusZeroTree b₀).marking.point (.inr j)).1}).mem_nhds rfl)),
     hx.continuousAt.eventually (eventually_genusZeroReglueBase_zero_zero ζ),
     hx.continuousAt.eventually (eventually_genusZeroReglueGlue_zero_zero ζ)]
     with p h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁ h₁₂ h₁₃ h₁₄ h₁₅
