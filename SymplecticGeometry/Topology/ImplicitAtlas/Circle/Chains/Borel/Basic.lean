@@ -533,6 +533,13 @@ lemma total_act_fst_apply (g : Circle) (x : (forget.obj (total.obj P)).fst) :
   (of_act_fst_apply (totalSpace P) (totalSubset P) (mapsTo_smul_totalSubset P) g x).trans
     (Prod.ext (smul_fst P g x) (Prod.smul_snd g x))
 
+/-- The action `mulAction (total.obj P)` of `Circle` on the ambient space of the circle pair
+`total.obj P` is the action on $E(Y)$: `g • x`, read in that ambient space, is `g • x` in
+`totalSpace P`. -/
+lemma total_smul_eq (g : Circle) (x : (forget.obj (total.obj P)).fst) :
+    g • x = HSMul.hSMul (β := totalSpace P) g x :=
+  (smul_def _ g x).trans (of_act_fst_apply _ _ (mapsTo_smul_totalSubset P) g x)
+
 lemma total_map_fst (f : P ⟶ Q) :
     TopPair.Hom.fst (forget.map (total.map f)) = totalSpaceMap f := by
   rw [forget_map_total]
@@ -622,8 +629,8 @@ lemma app_fst_apply (x : ((total ⋙ forget).obj P).fst) :
 /-- The Borel projection $E(Y) \to B(Y)$ is constant on the orbits of `Circle` in $E(Y)$. -/
 lemma app_fst_smul (g : Circle) (x : (forget.obj (total.obj P)).fst) :
     TopPair.Hom.fst (circleBorel.app P) (g • x) = TopPair.Hom.fst (circleBorel.app P) x := by
-  rw [app_fst_apply, app_fst_apply, smul_def, ← quotientMap_smul P g x]
-  exact congrArg _ ((total_act_fst_apply g x).trans (totalSpace.ext (smul_fst P g x).symm rfl))
+  rw [app_fst_apply, app_fst_apply, ← quotientMap_smul P g x]
+  exact congrArg _ (total_smul_eq g x)
 
 variable (P) in
 private lemma mapsTo_fst_totalSubset :
