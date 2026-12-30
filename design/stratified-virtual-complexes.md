@@ -367,8 +367,8 @@ Under `Topology/ImplicitAtlas/`:
   `regStratumSliceNormalOrientationIso`) and
   `normalIso_coboundary` (the square with `regStratumBoundaryMap`); `@[ext]`;
   its restriction to a closed stratum, `Orientation.restrict s`, with lines
-  `line t ⊗ (line s)^∨` for `σ.restrictCellLikeStratification s`; and the
-  orientation data of Tau Ceti's interval atlas
+  `line t ⊗ (line s)^∨` for `σ.restrictCellLikeStratification s`.
+- `CellLike/UnitInterval.lean`. The orientation data of Tau Ceti's interval atlas
   `TauCeti.ImplicitAtlasWithBoundary.unitIntervalCellLikeStratification`, as
   the example of the structure.
 - `Geometry/Manifold/Instances/ManifoldBoundaryPair.lean`, outside this
