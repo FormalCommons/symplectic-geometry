@@ -175,7 +175,8 @@ theorem perm_markingIso_trans_perm_φ (f : x ⟶ y) (α : A) :
   have h := congrArg (AuxiliaryIso.perm (m := (α.val.chart.fibre (x.presentation α).b).marking)
     (m' := (α.val.chart.fibre (y.presentation α).b).marking)) (symm_trans_markingIso_trans_φ f α)
   rw [AuxiliaryMarkedCurve.perm_eqToHom, AuxiliaryIso.perm_trans, AuxiliaryIso.perm_trans,
-    AuxiliaryIso.perm_symm, Equiv.trans_eq_refl_iff_symm_eq, Equiv.symm_symm] at h
+    AuxiliaryIso.perm_symm, Equiv.Perm.one_def, Equiv.trans_eq_refl_iff_symm_eq,
+    Equiv.symm_symm] at h
   exact h.symm
 
 end ThickenedMap
