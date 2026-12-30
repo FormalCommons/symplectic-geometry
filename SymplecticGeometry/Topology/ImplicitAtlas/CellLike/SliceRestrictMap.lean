@@ -214,6 +214,13 @@ local macro:max "𝔣ᵒ" : term => `(($(Lean.mkIdent `hψ)).restrictModelWithCo
 local macro:max "𝔎" : term =>
   `(𝔦 (𝔡 $(Lean.mkIdent `s) $(Lean.mkIdent `I))
     (($(Lean.mkIdent `σ)).regStratumIic $(Lean.mkIdent `I) $(Lean.mkIdent `s)))
+/-- The normal coordinate `s_(J∖I)` of the slice `D` in `Y_J^s`. -/
+local macro:max "𝔫" : term =>
+  `(($(Lean.mkIdent `σ)).isNormalCoordinate_regStratumSlice $(Lean.mkIdent `h) $(Lean.mkIdent `s))
+/-- The normal coordinate `s_(J∖I)` of the slice `D'` in `∂Y_J^t`. -/
+local macro:max "𝔫'" : term =>
+  `(($(Lean.mkIdent `σ)).isNormalCoordinate_regStratumIioSlice $(Lean.mkIdent `h)
+    $(Lean.mkIdent `t))
 /-- Proves `finrank ℝ ℝ^m = finrank ℝ ℝ^n` for two of the dimensions above, using `hdim`. -/
 local macro "finrank_tac" : tactic =>
   `(tactic| (simp only [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega))
@@ -271,7 +278,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       (𝕆 I J) := fun _ _ ↦ inferInstance
   let := (𝔐 J s).chartedSpace
   let := (𝔐 I s).chartedSpace
-  let := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
+  let := (𝔫).chartedSpace
   let := (𝔐 J t).boundary.chartedSpace
   let := (𝔐 I t).boundary.chartedSpace
   -- read the common target `ψ^* o_(Y_I^s)` as the orientation sheaf of the slice `D`, and pass to
@@ -314,17 +321,15 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   -- on the left, read the slice comparison of `D` on `D°` through the interior `Y_J^s°` of `Y_J^s`
   have hfJ : IsLocalHomeomorph 𝔧 :=
     ((𝓗 (𝔡 s J)).isOpenEmbedding_subtypeVal_interior (σ.regStratumIic J s)).isLocalHomeomorph
-  have hνJ := (σ.isNormalCoordinate_regStratumSlice h s).comp_of_finrank_eq
-    (I₀ := 𝓔 (𝔡 s J)) hfJ rfl
-  let φJ : C((𝓗 (𝔡 s I)).interior 𝔇, 𝔧 ⁻¹' 𝔇) :=
-    ⟨fun y ↦ ⟨⟨y.val.val, Set.ext_iff.1 (σ.isNormalCoordinate_regStratumSlice h s).interior_eq
+  have hνJ := (𝔫).comp_of_finrank_eq (I₀ := 𝓔 (𝔡 s J)) hfJ rfl
+  let φJ : C((𝓗 (𝔡 s I)).interior 𝔇, 𝔧 ⁻¹' 𝔇) := ⟨fun y ↦ ⟨⟨y.val.val, Set.ext_iff.1 (𝔫).interior_eq
       y.val |>.1 y.property⟩, y.val.property⟩, by fun_prop⟩
   have hφJ : IsLocalHomeomorph φJ :=
     IsLocalHomeomorph.of_comp (g := (ContinuousMap.subtypeVal _).restrictPreimage _) hj
       (hfJ.restrictPreimage _) φJ.continuous
   have hgφJ : ((ContinuousMap.subtypeVal _).restrictPreimage _).comp φJ = 𝔍 := by ext; rfl
   rw [pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
-    (σ.isNormalCoordinate_regStratumSlice h s) k hfJ hνJ _ hφJ hj hgφJ rfl]
+    𝔫 k hfJ hνJ _ hφJ hj hgφJ rfl]
   -- move the restriction map of `Y_J^s` on the left past the twist and the identifications of
   -- inverse images, next to the comparison along `Y_J^s° → Y_J^s`
   conv_lhs => rw [← Functor.map_comp_assoc, ← Functor.map_comp,
@@ -372,18 +377,17 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (by finrank_tac : Module.finrank ℝ (𝔼 (𝔡 s I)) = Module.finrank ℝ (𝔼 (𝔡' t I)))
   have hf' : IsLocalHomeomorph 𝔧' := (isOpenEmbedding_inclusion_comp_subtypeVal (𝔐 J s) 𝔰
       (isOpen_regStratumIic_diff_regStratumIio hst hdim)).isLocalHomeomorph
-  have hν' := (σ.isNormalCoordinate_regStratumIioSlice h t).comp_of_finrank_eq
-    (I₀ := 𝓔 (𝔡' t J)) hf' rfl
+  have hν' := (𝔫').comp_of_finrank_eq (I₀ := 𝓔 (𝔡' t J)) hf' rfl
   let φ' : C((𝓗 (𝔡 s I)).interior 𝔇, 𝔧' ⁻¹' 𝔇') := φJ
   -- `φ'` is `φJ`, with the preimage of `D'` in `Y_J^s°` for that of `D`: the two sets agree by
   -- unfolding
   have hφ' : IsLocalHomeomorph φ' := hφJ
   have hg' : IsLocalHomeomorph ((𝔵).comp 𝔍) := (hf'.restrictPreimage _).comp hφ'
-  let := (σ.isNormalCoordinate_regStratumIioSlice h t).chartedSpace
+  let := (𝔫').chartedSpace
   have hs := (Iso.eq_comp_inv (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓔 (𝔡' t I)
     (𝓗 (𝔡' t I)) _ hg')).2
     (pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
-      (σ.isNormalCoordinate_regStratumIioSlice h t) k hf' hν' 𝓔 (𝔡' t I) hφ' hg' (by ext; rfl) rfl)
+      𝔫' k hf' hν' 𝓔 (𝔡' t I) hφ' hg' (by ext; rfl) rfl)
   conv_rhs => rw [hs]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
   -- the identity of the preimage of `D'` in `Y_J^s°`, as a map to the preimage of `D`
@@ -476,8 +480,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (𝕆 I J) (f := ofHom φ'),
     Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (𝕆 I J) (f := ofHom φ')]
   simp only [← Functor.map_comp_assoc (sheafCompose _ (𝕆 I J))]
-  congr 1
-  congr 1
+  congr 2
   simp only [ofHom_comp, NatTrans.naturality_assoc, Functor.comp_map, NatTrans.naturality]
   -- the comparison along `φ'` is the last factor of both sides; call it `ψ`
   generalize (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓔 (𝔡' t J) (𝓗 (𝔡' t J)) _
