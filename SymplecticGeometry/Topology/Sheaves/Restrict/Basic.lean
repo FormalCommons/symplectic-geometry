@@ -48,6 +48,9 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
 * `Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso`: for an open embedding `f`, Mathlib's
   naive pullback `IsOpenEmbedding.sheafPullback` followed by the pushforward along the
   homeomorphism `X ≅ f(X)` is isomorphic to restriction to `f(X)`, with its components on opens.
+* `Topology.IsOpenEmbedding.pullbackIsoSheafPullback`: for an open embedding `f`, the sheaf
+  pullback `f^*` is isomorphic to the naive pullback, the two being left adjoints of `f_*`. It is
+  Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for `IsOpenMap.adjunction`.
 * `TopologicalSpace.Opens.pushforwardCompSheafRestrictIso`: its case of the inclusion
   `Opens.ofHomVal : TopCat.of U ⟶ X`, written as `TopCat.ofHom` of `Subtype.val` as in
   `Opens.sheafRestrict`: the composite of the pushforward of sheaves along it with
@@ -94,8 +97,8 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
   isomorphic to restriction to `V` followed by the pullback along `f⁻¹(V) → V`.
 * `TopologicalSpace.Opens.pullbackIsoSheafRestrict`: for the inclusion `ι : U → X`, the sheaf
   pullback `ι^*` is isomorphic to restriction to `U`, the two being left adjoints of `ι_*`. It is
-  Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for `IsOpenMap.adjunction`, typed
-  through `TopCat.Sheaf.pullback` and `Opens.sheafRestrict`.
+  `pullbackIsoSheafPullback` for `ι`, typed through `TopCat.Sheaf.pullback` and
+  `Opens.sheafRestrict`.
 * `TopologicalSpace.Opens.pullbackIsoSheafRestrict_inv_app_eq_sheafRestrict_map_unit_comp`: the
   component at `F` of its inverse is the restriction to `U` of the unit `F ⟶ ι_* ι^* F` of the
   pullback, followed by `sheafRestrictPushforwardIso`; so that composite is natural in `F`
@@ -148,10 +151,8 @@ The proof of `IsLocallyConstantIn.pullback` adapts that of Tau Ceti's
 open `V` of `Y` in place of the fibre product of an étale `V ⟶ Y` with `f`. On `f⁻¹(V)`, the
 restriction of `f^* F` is the pullback along `f⁻¹(V) → V` of the restriction of `F` to `V`, by
 `pullbackCompSheafRestrictIsoRestrictPreimage`, which is built from `pullbackCompSheafRestrictIso`,
-`TopCat.Sheaf.pullbackCompIsoOfEq` and Mathlib's
-`Topology.IsOpenEmbedding.sheafPullbackIso`, and
-the pullback of a constant sheaf is constant by Tau Ceti's
-`CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
+`TopCat.Sheaf.pullbackCompIsoOfEq` and `pullbackIsoSheafRestrict`, and the pullback of a
+constant sheaf is constant by Tau Ceti's `CategoryTheory.Functor.sheafPullbackConstantSheafIso`.
 
 -/
 
@@ -256,6 +257,27 @@ lemma sheafPullbackCompPushforwardIso_inv_app_hom_app (G : Y.Sheaf C)
   exact Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _
 
 end SheafPullback
+
+section Pullback
+
+variable (C : Type v) [Category.{u} C] {FC : C → C → Type*} {CC : C → Type u}
+  [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{u} C FC] [Limits.HasColimits C]
+  [Limits.HasLimits C] [Limits.PreservesLimits (forget C)]
+  [Limits.PreservesFilteredColimits (forget C)] [(forget C).ReflectsIsomorphisms]
+
+/-- For an open embedding `f : X ⟶ Y`, the sheaf pullback `f^*` is isomorphic to the naive pullback
+`IsOpenEmbedding.sheafPullback`, the two being left adjoints of `f_*`: Tau Ceti's
+`CategoryTheory.Adjunction.sheafPullbackIso` for `IsOpenMap.adjunction`, stated between
+`TopCat.Sheaf.pullback` and `IsOpenEmbedding.sheafPullback`. -/
+noncomputable def pullbackIsoSheafPullback : TopCat.Sheaf.pullback C f ≅ hf.sheafPullback C :=
+  hf.isOpenMap.adjunction.sheafPullbackIso C _ _ (hF := hf.functor_isContinuous)
+
+theorem pullbackIsoSheafPullback_def :
+    hf.pullbackIsoSheafPullback C =
+      hf.isOpenMap.adjunction.sheafPullbackIso C _ _ (hF := hf.functor_isContinuous) :=
+  (rfl)
+
+end Pullback
 
 end Topology.IsOpenEmbedding
 
@@ -831,6 +853,19 @@ theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app
   exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) hu.symm)
 
 variable (C) in
+/-- For the inclusion `ι : U → X` of an open subset, the sheaf pullback `ι^* F` of a sheaf `F` is
+its restriction `F|_U` to `U`, naturally in `F`: `IsOpenEmbedding.pullbackIsoSheafPullback` for
+the inclusion, stated between `TopCat.Sheaf.pullback` and `Opens.sheafRestrict`. -/
+noncomputable def pullbackIsoSheafRestrict :
+    TopCat.Sheaf.pullback C U.ofHomVal ≅ U.sheafRestrict :=
+  U.isOpenEmbedding_ofHomVal.pullbackIsoSheafPullback C
+
+variable (C) in
+theorem pullbackIsoSheafRestrict_def :
+    U.pullbackIsoSheafRestrict C = U.isOpenEmbedding_ofHomVal.pullbackIsoSheafPullback C :=
+  (rfl)
+
+variable (C) in
 /-- For a continuous map `f : X ⟶ Y` and an open `V ⊆ Y`, pulling a sheaf back along `f` and
 restricting it to `f⁻¹(V)` is the same as restricting it to `V` and pulling it back along the
 restriction `f⁻¹(V) → V` of `f`, naturally in the sheaf. This is the counterpart for pullbacks of
@@ -843,7 +878,7 @@ noncomputable def pullbackCompSheafRestrictIsoRestrictPreimage (V : Opens Y) :
       (g := V.ofHomRestrictPreimage f ≫ V.ofHomVal) rfl ≪≫
     (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _)
       (g := V.ofHomVal) rfl).symm ≪≫
-    Functor.isoWhiskerRight (V.isOpenEmbedding_ofHomVal.sheafPullbackIso C) _
+    Functor.isoWhiskerRight (V.pullbackIsoSheafRestrict C) _
 
 variable (C) in
 theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
@@ -852,22 +887,7 @@ theorem pullbackCompSheafRestrictIsoRestrictPreimage_def (V : Opens Y) :
           (g := V.ofHomRestrictPreimage f ≫ V.ofHomVal) rfl ≪≫
         (TopCat.Sheaf.pullbackCompIsoOfEq C (f := _)
       (g := V.ofHomVal) rfl).symm ≪≫
-        Functor.isoWhiskerRight (V.isOpenEmbedding_ofHomVal.sheafPullbackIso C) _ :=
-  (rfl)
-
-variable (C) in
-/-- For the inclusion `ι : U → X` of an open subset, the sheaf pullback `ι^* F` of a sheaf `F` is
-its restriction `F|_U` to `U`, naturally in `F`: Tau Ceti's
-`CategoryTheory.Adjunction.sheafPullbackIso` for `IsOpenMap.adjunction`, stated between
-`TopCat.Sheaf.pullback` and `Opens.sheafRestrict`. -/
-noncomputable def pullbackIsoSheafRestrict :
-    TopCat.Sheaf.pullback C U.ofHomVal ≅ U.sheafRestrict :=
-  U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso C _ _
-
-variable (C) in
-theorem pullbackIsoSheafRestrict_def :
-    U.pullbackIsoSheafRestrict C =
-      U.isOpenEmbedding_ofHomVal.isOpenMap.adjunction.sheafPullbackIso C _ _ :=
+        Functor.isoWhiskerRight (V.pullbackIsoSheafRestrict C) _ :=
   (rfl)
 
 /-- For the inclusion `ι : U → X` of an open subset, the component at `F` of the inverse of
@@ -878,7 +898,8 @@ theorem pullbackIsoSheafRestrict_inv_app_eq_sheafRestrict_map_unit_comp (F : X.S
     (U.pullbackIsoSheafRestrict C).inv.app F =
       U.sheafRestrict.map ((TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).unit.app F) ≫
         (U.sheafRestrictPushforwardIso ((TopCat.Sheaf.pullback C U.ofHomVal).obj F)).hom := by
-  rw [pullbackIsoSheafRestrict_def, Adjunction.sheafPullbackIso_eq_leftAdjointUniq,
+  rw [pullbackIsoSheafRestrict_def, IsOpenEmbedding.pullbackIsoSheafPullback_def,
+    Adjunction.sheafPullbackIso_eq_leftAdjointUniq,
     Adjunction.leftAdjointUniq_inv_app,
     ← sheafRestrictPushforwardAdjunction_counit_app]
   exact (Adjunction.map_unit_app_comp_counit_app_eq_leftAdjointUniq_hom_app
@@ -893,7 +914,8 @@ theorem pullbackIsoSheafRestrict_inv_app_comp_counit_app (G : (TopCat.of U).Shea
         ((TopCat.Sheaf.pushforward C U.ofHomVal).obj G) ≫
         (TopCat.Sheaf.pullbackPushforwardAdjunction C U.ofHomVal).counit.app G =
       (U.sheafRestrictPushforwardIso G).hom := by
-  rw [pullbackIsoSheafRestrict_def, Adjunction.sheafPullbackIso_eq_leftAdjointUniq,
+  rw [pullbackIsoSheafRestrict_def, IsOpenEmbedding.pullbackIsoSheafPullback_def,
+    Adjunction.sheafPullbackIso_eq_leftAdjointUniq,
     Adjunction.leftAdjointUniq_inv_app,
     ← sheafRestrictPushforwardAdjunction_counit_app]
   exact Adjunction.leftAdjointUniq_hom_app_counit (U.sheafRestrictPushforwardAdjunction C)
