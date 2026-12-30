@@ -296,7 +296,7 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
   -- the two composites agree by `hfσ`
   exact
     pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr
-      k I I' (ContinuousMap.ext (hfσ g)) _ _ U
+      k I I' (ContinuousMap.ext (hfσ g)) _ _ U |>.trans (Category.assoc _ _ _)
 
 /-- **The transport along an equivariant homeomorphism is equivariant.** Let a monoid `G` act on
 `M` and `N` by homeomorphisms through `σ` and `ρ`, and let `φ : M ≃ₜ N` satisfy
