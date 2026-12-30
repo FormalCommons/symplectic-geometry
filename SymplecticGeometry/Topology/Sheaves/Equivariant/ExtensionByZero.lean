@@ -221,6 +221,22 @@ noncomputable def invariantPushforwardExtendByZeroRestrictIsoOfEq (hpc : IsClose
       (Sheaf.extendByZeroRestrictFunctor (e.invariantPushforward p hp)).obj U :=
   eqToIso (by subst hU'; rfl) ≪≫ e.invariantPushforwardExtendByZeroRestrictIso p hp U hpc
 
+theorem invariantPushforwardExtendByZeroRestrictIsoOfEq_def (hpc : IsClosedMap p)
+    {U' : Opens Y} (hU' : (Opens.map p).obj U = U') (hU : ∀ g, Set.MapsTo (ρ g) U' U') :
+    e.invariantPushforwardExtendByZeroRestrictIsoOfEq p hp U hpc hU' hU =
+      eqToIso (by subst hU'; rfl) ≪≫ e.invariantPushforwardExtendByZeroRestrictIso p hp U hpc :=
+  (rfl)
+
+/-- For `U' = p⁻¹ U`, the isomorphism
+`EquivariantStructure.invariantPushforwardExtendByZeroRestrictIsoOfEq` is
+`EquivariantStructure.invariantPushforwardExtendByZeroRestrictIso`. -/
+@[simp]
+theorem invariantPushforwardExtendByZeroRestrictIsoOfEq_rfl (hpc : IsClosedMap p)
+    (hU : ∀ g, Set.MapsTo (ρ g) ((Opens.map p).obj U) ((Opens.map p).obj U)) :
+    e.invariantPushforwardExtendByZeroRestrictIsoOfEq p hp U hpc rfl hU =
+      e.invariantPushforwardExtendByZeroRestrictIso p hp U hpc := by
+  rw [invariantPushforwardExtendByZeroRestrictIsoOfEq_def, eqToIso_refl, Iso.refl_trans]
+
 /-- The isomorphism `EquivariantStructure.invariantPushforwardExtendByZeroRestrictIsoOfEq`,
 followed by the counit `j_! j^* (p_* F)^G ⟶ (p_* F)^G`, is the morphism of sheaves of invariant
 sections induced by the counit `j'_! j'^* F ⟶ F`. -/
@@ -231,8 +247,8 @@ theorem invariantPushforwardExtendByZeroRestrictIsoOfEq_hom_comp_counit (hpc : I
         (U.extendByZeroAdjunction _).counit.app (e.invariantPushforward p hp) =
       invariantPushforwardMap p hp _ (e.isHom_extendByZeroRestrict_counit U' hU) := by
   subst hU'
-  rw [invariantPushforwardExtendByZeroRestrictIsoOfEq, Iso.trans_hom, eqToIso_refl, Iso.refl_hom,
-    Category.id_comp, invariantPushforwardExtendByZeroRestrictIso_hom_comp_counit]
+  rw [invariantPushforwardExtendByZeroRestrictIsoOfEq_rfl,
+    invariantPushforwardExtendByZeroRestrictIso_hom_comp_counit]
 
 end InvariantPushforward
 

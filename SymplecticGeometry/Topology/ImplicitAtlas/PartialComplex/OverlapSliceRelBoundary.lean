@@ -60,7 +60,7 @@ inclusion, and `φ = regZeroSetOverlapFootprint h : L → W` for the footprint m
   `TopologicalSpace.Opens.sheafRestrictExtendByZeroRestrictIso`. Followed by the inclusion
   `virtualOrientationRelBoundaryι`, it is the map induced by the counit of `L°` followed by
   `regZeroSetOverlapSliceVirtualOrientationIso`
-  (`regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp`).
+  (`regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientationRelBoundaryι`).
 
 ## References
 
@@ -385,7 +385,7 @@ on `W` of `Γ_J`-invariant sections of `φ_* (j_! j^* 𝓞_IJ)`, for the extensi
   restriction to `W` past the extension by zero that defines `virtualOrientationRelBoundary`.
 
 It is characterized by its composite with the counits of the two extensions by zero
-(`regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp`). -/
+(`regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientationRelBoundaryι`). -/
 noncomputable def regZeroSetOverlapSliceVirtualRelBoundaryIso {I J : Finset A} (h : I ⊆ J) :
     ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).extendByZeroRestrict
         (𝒜.regZeroSetOverlapInteriorOpens I J)
@@ -431,7 +431,9 @@ into the virtual orientation sheaf**: for `I ⊆ J`, the isomorphism followed by
 `regZeroSetOverlapSliceVirtualOrientationIso k h`. Since `virtualOrientationRelBoundaryι` is a
 monomorphism (`mono_virtualOrientationRelBoundaryι`), and so is its restriction to `W`, this
 characterizes the isomorphism. -/
-theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp {I J : Finset A} (h : I ⊆ J) :
+@[reassoc]
+theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientationRelBoundaryι
+    {I J : Finset A} (h : I ⊆ J) :
     (𝒜.regZeroSetOverlapSliceVirtualRelBoundaryIso k h).hom ≫
         (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.map
           (𝒜.virtualOrientationRelBoundaryι k) =
