@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Complement
-import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.LinearAlgebra.LinearMap.Surjective
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 import TauCeti.Analysis.Normed.Module.Orientation
 import TauCeti.LinearAlgebra.Orientation.Basic
@@ -43,10 +43,6 @@ two blocks of vectors:
 * `eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken` (namespace
   `SymplecticGeometry.IsMorseSmaleGradient`): eventually the two blocks form a basis of the
   tangent space of `W^u(p) ∩ W^s(q)` at `yₙ` that is positive for
-  `unstableSetInterStableSetOrientation`. No sign appears.
-* `LinearMap.surjective_comp_of_isCompl_range`: along `V = H ⊕ range j`, if the vectors
-  `bH i - j (γ i)` lie in the kernel of a surjection `φ`, then `φ ∘ j` is onto;
-* `Module.Basis.orientation_eq_of_orientation_map_equivFun`: a basis has the orientation of `b₀`
   when its coordinates in `b₀` have the orientation of the standard basis.
 
 The proof: the second block followed by lifts in `C` of a positive basis of the normal space of
@@ -54,11 +50,12 @@ The proof: the second block followed by lifts in `C` of a positive basis of the 
 the normal space of `W^s(r)` at `y₀`
 (`SymplecticGeometry.IsMorseSmaleGradient.eventually_exists_basis_append_orientation_eq_of_broken`).
 The lifts exist since the first block shows that `K'` and `C` have the same image in that normal
-space. Along `K' ⊕ C`, subtracting the `γₙ,ᵢ` is unitriangular, so the basis of the kernel at `yₙ`
-made of the two blocks has the orientation induced by the product of the orientations of the
-`κₙ,ᵢ` and of `C`
+space (`LinearMap.surjective_comp_of_codisjoint_range`). Along `K' ⊕ C`, subtracting the
+`γₙ,ᵢ` is unitriangular, so the basis of the kernel at `yₙ` made of the two blocks has the
+orientation induced by the product of the orientations of the `κₙ,ᵢ` and of `C`
 (`Orientation.exists_basis_orientation_eq_shortExactLeft_reindex_map_prodEquivOfIsCompl_prod`).
-The `κₙ,ᵢ` tend to a basis of `K'`, so their orientation is eventually the limit's
+The `κₙ,ᵢ` tend to a basis of `K'`, normed by the norm of `E` on the tangent space at `p`, so
+their orientation is eventually the limit's
 (`Module.Basis.eventually_orientation_eq_of_tendsto`); at `y₀`, that product orientation is `op`,
 by the definition of `unstableSetInterStableSetOrientation` of `p` and `r`. Then `τₙ` carries the
 short exact sequence of the kernel to that of `W^u(p) ∩ W^s(q)` at `yₙ`
@@ -95,18 +92,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p r q : M}
-
-/-- In dimension zero the coorientation of `W^s(q)` defined by the positive orientation of
-`unstableTangent g hf q` is the positive orientation. -/
-private theorem stableCoorientation_positiveOrientation_of_isEmpty
-    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
-    [IsEmpty (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))] {z : M}
-    (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) :
-    stableCoorientation g hf hq positiveOrientation hz = positiveOrientation := by
-  obtain ⟨T, hT⟩ := exists_forall_le_negGradientFlow_mem_stableSliceChart_source hq hz
-  rw [stableCoorientation_eq g hf hq _ hz rfl hT, stableCoorientationAt_def,
-    stableSliceOrientation_def, Orientation.map_positiveOrientation_of_isEmpty,
-    Orientation.map_positiveOrientation_of_isEmpty]
 
 /-- **The two blocks at one point.** At a point `y` of `W^u(p) ∩ W^s(q)`, let `τ` identify
 `unstableTangent g hf p` with the tangent space of `W^u(p)` at `y`, carrying `op` to
@@ -224,42 +209,6 @@ private theorem exists_basis_orientation_eq_of_isCompl (h : IsMorseSmaleGradient
       Orientation.map_refl, Equiv.refl_apply, hβ] at hmain
     rw [eq_comm, unstableSetInterStableSetOrientation_eq_iff, Module.Basis.orientation_map]
     exact hmain.symm
-
-/-- Let `V = H ⊕ range j` and let `φ` be a linear map onto `W`. If, for a basis `bH` of `H`, every
-vector `bH i - j (γ i)` lies in the kernel of `φ`, then `φ ∘ j` is onto `W`. -/
-theorem _root_.LinearMap.surjective_comp_of_isCompl_range {K V W C ι : Type*} [Field K]
-    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] [AddCommGroup C] [Module K C]
-    [Finite ι] {H : Submodule K V} {j : C →ₗ[K] V} (hc : IsCompl H (LinearMap.range j))
-    {φ : V →ₗ[K] W} (hφ : Function.Surjective φ) (bH : Module.Basis ι K H) (γ : ι → C)
-    (h0 : ∀ i, φ (bH i - j (γ i)) = 0) : Function.Surjective (φ ∘ₗ j) := by
-  have := Fintype.ofFinite ι
-  intro x
-  obtain ⟨v, rfl⟩ := hφ x
-  obtain ⟨k, hk, c, ⟨c', rfl⟩, rfl⟩ :=
-    Submodule.mem_sup.1 (hc.sup_eq_top ▸ Submodule.mem_top (x := v))
-  have hk' : φ k = ∑ i, bH.repr ⟨k, hk⟩ i • φ (j (γ i)) := by
-    have h1 := congrArg (fun u : H ↦ φ u) (bH.sum_repr ⟨k, hk⟩)
-    simp only [Submodule.coe_sum, Submodule.coe_smul, map_sum, map_smul] at h1
-    rw [← h1]
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [← sub_eq_zero, ← smul_sub, ← map_sub, h0 i,
-      smul_zero]
-  refine ⟨c' + ∑ i, bH.repr ⟨k, hk⟩ i • γ i, ?_⟩
-  simp only [LinearMap.comp_apply, map_add, map_sum, map_smul, hk']
-  exact add_comm _ _
-
-/-- A basis `b` whose coordinates in a basis `b₀` form a basis of `ι → ℝ` with the orientation of
-the standard basis has the orientation of `b₀`. -/
-theorem _root_.Module.Basis.orientation_eq_of_orientation_map_equivFun {ι V : Type*} [Fintype ι]
-    [DecidableEq ι] [AddCommGroup V] [Module ℝ V] (b₀ b : Module.Basis ι ℝ V)
-    (h : (b.map b₀.equivFun).orientation = (Pi.basisFun ℝ ι).orientation) :
-    b.orientation = b₀.orientation := by
-  have hstd : b₀.map b₀.equivFun = Pi.basisFun ℝ ι := Module.Basis.eq_of_apply_eq fun i ↦ by
-    rw [Module.Basis.map_apply]
-    funext j
-    rw [Module.Basis.equivFun_self, Pi.basisFun_apply]
-    simp [Pi.single_apply, eq_comm]
-  rw [Module.Basis.orientation_map, ← hstd, Module.Basis.orientation_map] at h
-  exact (Orientation.map _ b₀.equivFun).injective h
 
 /-- **The product orientation at the limit point.** At `y₀ ∈ W^u(p) ∩ W^s(r)`, let `τ₀` carry `op`
 to `unstableSetOrientation`, let `jC` be injective with range a complement of the kernel `K'` of
@@ -457,14 +406,14 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
         (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀)) := by
     -- The composite is `π₀ ∘ jC`, by unfolding `ι₀`.
     change Function.Bijective (π₀ ∘ₗ jC)
-    refine ⟨(injective_iff_map_eq_zero _).2 fun c hc ↦ hjC ?_, fun x ↦ ?_⟩
-    · rw [map_zero]
-      exact (Submodule.disjoint_def.1 hC.disjoint) _ (LinearMap.mem_ker.2 hc)
-        (LinearMap.mem_range_self _ _)
-    · obtain ⟨v, rfl⟩ := hπ₀s x
-      obtain ⟨k, hk, c, ⟨c', rfl⟩, rfl⟩ :=
-        Submodule.mem_sup.1 (hC.sup_eq_top ▸ Submodule.mem_top (x := v))
-      exact ⟨c', by simp [LinearMap.mem_ker.1 hk]⟩
+    -- Through `jC`, it is the isomorphism of the complement `range jC` of `ker π₀` with the
+    -- range of `π₀`, which is everything.
+    have hcomp : π₀ ∘ₗ jC = (LinearMap.range π₀).subtype ∘ₗ
+        ((LinearEquiv.ofInjective jC hjC).trans (π₀.kerComplementEquivRange hC.symm)).toLinearMap :=
+      LinearMap.ext fun c ↦ by simp
+    rw [hcomp, LinearMap.coe_comp]
+    exact Function.Bijective.comp ⟨Subtype.val_injective, fun x ↦
+      ⟨⟨x, LinearMap.range_eq_top.2 hπ₀s ▸ Submodule.mem_top⟩, rfl⟩⟩ (LinearEquiv.bijective _)
   let oC : Orientation ℝ C (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)) :=
     (Orientation.map _ (LinearEquiv.ofBijective _ hι₀)).symm (stableCoorientation g hf hr or hy₀.2)
   have hoC : oC.map _ (LinearEquiv.ofBijective _ hι₀) = stableCoorientation g hf hr or hy₀.2 :=
@@ -522,8 +471,7 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
   have hcard : Fintype.card (Fin (m₁ + 1)) = Module.finrank ℝ K' := by simp [hfinK']
   let bH₀ : Module.Basis (Fin (m₁ + 1)) ℝ K' := basisOfLinearIndependentOfCardEqFinrank
     (b := fun i ↦ (⟨κ₀ i, hκ₀K i⟩ : K')) (LinearIndependent.of_comp K'.subtype hκ₀li) hcard
-  -- Neither `unstableTangent g hf p` nor `K'` carries a norm: read the limits in `E` and in
-  -- the coordinates of `bH₀`.
+  -- Eventually the `κ n` are linearly independent, read in `E`.
   let κE : ℕ → Fin (m₁ + 1) → E := fun n i ↦ (κ n i : TangentSpace 𝓘(ℝ, E) p)
   let κ₀E : Fin (m₁ + 1) → E := fun i ↦ (κ₀ i : TangentSpace 𝓘(ℝ, E) p)
   have hκE : Tendsto κE atTop (𝓝 κ₀E) :=
@@ -534,24 +482,21 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
   have hκli : ∀ᶠ n in atTop, LinearIndependent ℝ (κ n) :=
     (hκE.eventually hκ₀E.eventually).mono fun n hn ↦
       LinearIndependent.of_comp (unstableTangent g hf p).subtype hn
-  let φ := (bH₀.equivFun : K' →ₗ[ℝ] Fin (m₁ + 1) → ℝ)
-  have hκK' : Tendsto (fun n i ↦ bH₀.equivFun (⟨κ n i, hκK n i⟩ : K')) atTop
-      (𝓝 ⇑((Pi.basisFun ℝ (Fin (m₁ + 1))))) := by
-    have hφ : Continuous φ := LinearMap.continuous_of_finiteDimensional φ
-    refine tendsto_pi_nhds.2 fun i ↦ ?_
-    have h1 : bH₀.equivFun (bH₀ i) = Pi.basisFun ℝ (Fin (m₁ + 1)) i := by
-      funext j
-      rw [Module.Basis.equivFun_self, Pi.basisFun_apply]
-      simp [Pi.single_apply, eq_comm]
-    rw [← h1]
-    refine (hφ.tendsto _).comp (tendsto_subtype_rng.2 ?_)
-    rw [coe_basisOfLinearIndependentOfCardEqFinrank]
-    exact tendsto_pi_nhds.1 hκ i
-  have hbHo := (Pi.basisFun ℝ (Fin (m₁ + 1))).eventually_orientation_eq_of_tendsto hκK'
+  -- The tangent space at `p` has no norm instance: give it the norm of `E`, whose topology is
+  -- its own, so that `unstableTangent g hf p` and `K'` carry the restricted norms.
+  let _ : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedAddCommGroup E)
+  let _ : NormedSpace ℝ (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedSpace ℝ E)
+  let _ : NormedAddCommGroup (unstableTangent g hf p) := Submodule.normedAddCommGroup _
+  let _ : NormedSpace ℝ (unstableTangent g hf p) := Submodule.normedSpace _
+  have hκK' : Tendsto (fun n i ↦ (⟨κ n i, hκK n i⟩ : K')) atTop (𝓝 ⇑bH₀) :=
+    tendsto_pi_nhds.2 fun i ↦ tendsto_subtype_rng.2 <| by
+      rw [coe_basisOfLinearIndependentOfCardEqFinrank]
+      exact tendsto_pi_nhds.1 hκ i
+  have hbHo := bH₀.eventually_orientation_eq_of_tendsto hκK'
   -- Eventually `K'` and `C` have the same image in the normal space of `W^s(q)` at `yₙ`.
   have hsurjC : ∀ᶠ n in atTop, Function.Surjective (πq n ∘ₗ jC) := by
     filter_upwards [hκli, hπa] with n hli ha
-    exact LinearMap.surjective_comp_of_isCompl_range hC (hπqs n)
+    exact LinearMap.surjective_comp_of_codisjoint_range hC.codisjoint (hπqs n)
       (basisOfLinearIndependentOfCardEqFinrank (b := fun i ↦ (⟨κ n i, hκK n i⟩ : K'))
         (LinearIndependent.of_comp K'.subtype hli) hcard) (γ n) (fun i ↦ by simpa using ha i)
   -- Lifts in `C` of positive bases of the normal spaces of `W^s(q)` at `zₙ`.
@@ -588,8 +533,7 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
   let bH : Module.Basis (Fin (m₁ + 1)) ℝ K' := basisOfLinearIndependentOfCardEqFinrank
     (b := fun i ↦ (⟨κ n i, hκK n i⟩ : K')) (LinearIndependent.of_comp K'.subtype hli) hcard
   have hbH : bH.orientation = bH₀.orientation :=
-    bH₀.orientation_eq_of_orientation_map_equivFun bH (hon (bH.map bH₀.equivFun) (by
-      rw [Module.Basis.coe_map, coe_basisOfLinearIndependentOfCardEqFinrank]; rfl))
+    hon bH (coe_basisOfLinearIndependentOfCardEqFinrank _ _)
   have hbW : ((β n).map (eW n).symm).orientation = stableCoorientation g hf hq oq (hyn n).2 := by
     rw [Module.Basis.orientation_map, hβo n,
       ← stableCoorientation_negGradientFlow g hf hq oq (hyn n).2 (T n), ← Orientation.map_symm,
@@ -670,7 +614,8 @@ theorem eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_
           β.orientation = stableCoorientation g hf hq o (hzq n) := by
       obtain ⟨β, hβo⟩ := hpos n
       subst ho
-      exact ⟨β, hβo.trans (stableCoorientation_positiveOrientation_of_isEmpty hq (hzq n)).symm⟩
+      exact ⟨β, hβo.trans
+        (stableCoorientation_positiveOrientation_of_isEmpty g hf hq (hzq n)).symm⟩
     rcases oq.eq_or_eq_neg_of_isEmpty with rfl | rfl
     · exact absurd (hpos' _ rfl) hβ
     · have hop : Orientation.map _ τ₀ (-op) = unstableSetOrientation g hf hp (-op) hy₀.1 := by
