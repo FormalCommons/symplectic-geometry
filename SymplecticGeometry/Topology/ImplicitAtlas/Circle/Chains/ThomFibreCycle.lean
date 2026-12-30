@@ -8,8 +8,10 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Augmentation
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PushforwardAugmentation
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
+import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
 
 /-!
 # A relative cycle of the Thom pair over a fibre circle
@@ -41,6 +43,18 @@ Ceti's `TopPair.singularChainComplexMap_eq_zero_of_fac`), as in
 `circleBorel.chainComplexMap_sphereBundleIncl_comp_thomCochain`. The homotopy formula is that of
 Mathlib's `Homotopy`, `f = d h + h d + g`, so `H` enters with a minus sign.
 
+The cycle commutes with a change of coefficients along a ring homomorphism `f : R →+* S`
+(`circleChains.restrictScalarsChainMap_f_thomFibreCycle`): the change of coefficients
+`SSetPair.restrictScalarsChainMap` sends $z_R(P, v, w)$ to $z_S(P, v, w)$. Term by term, it
+commutes with the chain maps of maps of pairs and of spaces
+(`SSetPair.chainComplexMap_f_restrictScalarsChainMap`,
+`SSet.chainComplexMap_f_restrictScalarsChainMap`), with the quotient maps onto relative chains
+(`SSetPair.chainComplexπ_f_restrictScalarsChainMap_f`), with the chain homotopy of a homotopy of
+pairs (`TopPair.Homotopy.restrictScalarsChainMap_f_comp_singularChainComplexMap_hom`), and it
+sends the orbit cycle and `SymplecticGeometry.orbitCyclePointChain` over `R` to those over `S`
+(`SymplecticGeometry.restrictScalarsChainMap_f_orbitCycle`,
+`SymplecticGeometry.restrictScalarsChainMap_f_orbitCyclePointChain`).
+
 For a commutative ring `K`, this cycle computes the augmentation of the comparison map on the cycle
 of the fibre circle (`circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle`): the
 augmentation `circleChains.baseChainsAugmentation K P` of the image of
@@ -65,6 +79,8 @@ and of `circleChains.fibrePointChain` in the relative chains are read off with
 ## Main results
 
 * `SymplecticGeometry.circleChains.d_thomFibreCycle`: it is a relative cycle.
+* `SymplecticGeometry.circleChains.restrictScalarsChainMap_f_thomFibreCycle`: it commutes with a
+  change of coefficients.
 * `SymplecticGeometry.circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle`: the
   Thom cocycle on it is the augmentation of the comparison map on the cycle of the fibre circle.
 
@@ -182,6 +198,62 @@ theorem d_thomFibreCycle (w : circle.orientation ⊤) :
   · exact (Hom.comm_apply _ 2 1 _).trans ((congrArg _
       (singularChains_d_singularFibrePointChain v w)).trans hn)
 
+section RestrictScalars
+
+variable {S : Type u} [Ring S]
+
+/-- **The relative cycle over a fibre circle commutes with a change of coefficients**: the change
+of coefficients along a ring homomorphism `f : R →+* S` (`SSetPair.restrictScalarsChainMap` along
+`ModuleCat.unitToRestrictScalars f`) on the relative chains of the Thom pair sends
+`thomFibreCycle R P v w` to `thomFibreCycle S P v w`. -/
+theorem restrictScalarsChainMap_f_thomFibreCycle (f : R →+* S) (w : circle.orientation ⊤) :
+    (SSetPair.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
+      (TopPair.toSSetPair.obj (thomPair (ULift.{u} ℂ) (lineBundle P)))).f 2
+      (thomFibreCycle R P v w) = thomFibreCycle S P v w := by
+  let g := ModuleCat.unitToRestrictScalars f
+  -- Elementwise forms of the naturality of the change of coefficients: for the chain maps of maps
+  -- of pairs, for the quotient maps onto relative chains, for the chain homotopy of
+  -- `sphereBundleHomotopy P`, and for the chain maps of continuous maps.
+  have hmap {Q Q' : TopPair.{u}} (h : Q ⟶ Q') (n : ℕ) (x) :
+      (SSetPair.restrictScalarsChainMap f g (TopPair.toSSetPair.obj Q')).f n
+        ((TopPair.singularChainComplexMap h (ModuleCat.of R R)).f n x) =
+      (TopPair.singularChainComplexMap h (ModuleCat.of S S)).f n
+        ((SSetPair.restrictScalarsChainMap f g (TopPair.toSSetPair.obj Q)).f n x) :=
+    congrArg (fun φ ↦ φ.hom x)
+      (SSetPair.chainComplexMap_f_restrictScalarsChainMap f g (TopPair.toSSetPair.map h) n)
+  have hπ (Q : TopPair.{u}) (n : ℕ) (x) :
+      (SSetPair.restrictScalarsChainMap f g (TopPair.toSSetPair.obj Q)).f n
+        ((Q.singularChainComplexπ (ModuleCat.of R R)).f n x) =
+      (Q.singularChainComplexπ (ModuleCat.of S S)).f n
+        ((SSet.restrictScalarsChainMap f g (TopCat.toSSet.obj Q.fst)).f n x) :=
+    congrArg (fun φ ↦ φ.hom x)
+      (SSetPair.chainComplexπ_f_restrictScalarsChainMap_f f g (TopPair.toSSetPair.obj Q) n)
+  have hH (x) :
+      (SSetPair.restrictScalarsChainMap f g (TopPair.toSSetPair.obj _)).f 2
+        (((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of R R)).hom 1 2 x) =
+      ((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of S S)).hom 1 2
+        ((SSetPair.restrictScalarsChainMap f g (TopPair.toSSetPair.obj _)).f 1 x) :=
+    (congrArg (fun φ ↦ φ.hom x)
+      (TopPair.Homotopy.restrictScalarsChainMap_f_comp_singularChainComplexMap_hom f g
+        (sphereBundleHomotopy P) 1 2)).symm
+  have hc {X Y : TopCat.{u}} (h : X ⟶ Y) (n : ℕ) (x) :
+      (SSet.restrictScalarsChainMap f g (TopCat.toSSet.obj Y)).f n
+        (((singularChains R).map h).f n x) =
+      ((singularChains S).map h).f n
+        ((SSet.restrictScalarsChainMap f g (TopCat.toSSet.obj X)).f n x) :=
+    congrArg (fun φ ↦ φ.hom x)
+      (SSet.chainComplexMap_f_restrictScalarsChainMap f g (TopCat.toSSet.map h) n)
+  rw [thomFibreCycle_apply, thomFibreCycle_apply, hmap, map_add, map_neg, hH,
+    singularFibrePointChain_apply, singularFibrePointChain_apply]
+  -- The source pair of `sphereBundleHomotopy P` is `(total ⋙ forget).obj P`, which `rw` does not
+  -- match with `forget.obj (total.obj P)`, so the two summands are closed as terms.
+  refine congrArg _ (congrArg₂ (· + ·) (congrArg _ (congrArg _ ?_)) ?_)
+  · exact (hπ (forget.obj (total.obj P)) 1 _).trans
+      (congrArg _ (restrictScalarsChainMap_f_orbitCycle f v w))
+  · exact (hmap _ 2 _).trans (congrArg _ ((hπ _ 2 _).trans (congrArg _ ((hc _ 2 _).trans
+      (congrArg _ (restrictScalarsChainMap_f_orbitCyclePointChain f w))))))
+
+end RestrictScalars
 
 section Augmentation
 
