@@ -117,8 +117,8 @@ theorem eventually_forall_proj_reglueMove_of_isAtStayingNode
       ∀ (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 → C.IsAtStayingNode Z p.1.1 p.1.2 v w →
         proj h (C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w) = C.reglueBase hC y Z p.1.1 p.1.2 p.2 := by
   -- The moved flag point `Z e *ᵥ ![σ e, 1]` of a branch is nonzero.
-  have hne (e : (serreGraph C.data).E) (c : ℂ) : Z e *ᵥ ![c, 1] ≠ 0 := fun h0 ↦
-    one_ne_zero (congrFun (eq_zero_of_mulVec_eq_zero (hdet e) h0) 1)
+  have hne (e : (serreGraph C.data).E) (c : ℂ) : Z e *ᵥ ![c, 1] ≠ 0 :=
+    mulVec_vecCons_one_ne_zero (hdet e) c
   -- Along `p ↦ (p, Z e *ᵥ ![σ e, 1])`, the base point goes to `(((0, 0), x₀), y (inl e))`.
   have hT (e : (serreGraph C.data).E) : Tendsto
       (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦

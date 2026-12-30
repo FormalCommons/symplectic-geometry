@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import Mathlib.Tactic.LinearCombination
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
@@ -19,7 +20,8 @@ and `v` it gives both `u ≠ 0` and `v ≠ 0` (`Matrix.left_ne_zero_of_det_ne_ze
 `Matrix.right_ne_zero_of_det_ne_zero`), which `simp` does not reach from the general statement.
 Every nonzero `u` is the first row of such a matrix with nonzero determinant
 (`Matrix.exists_det_ne_zero_of_ne_zero`).
-Swapping the two rows of such a matrix negates its determinant (`Matrix.det_of_swap`), and
+Swapping the two rows of such a matrix negates its determinant (`Matrix.det_of_swap`), two equal
+rows give determinant zero (`Matrix.det_of_self`), and
 scaling its second row by `c` multiplies its determinant by `c` (`Matrix.det_of_smul_right`, the
 case of Tau Ceti's `Matrix.det_of_smul_smul` that leaves the first row as it is).
 Over a ring without zero divisors, a vector `w` that is dependent on each of two independent vectors
@@ -30,7 +32,9 @@ independent of `u` (`Matrix.eq_det_div_det_smul_of_det_eq_zero`), over a ring wi
 divisors a matrix that kills a nonzero `u` kills every `v` dependent on `u`
 (`Matrix.mulVec_eq_zero_of_det_eq_zero`), and two vectors dependent on one nonzero `u` are
 dependent (`Matrix.det_of_eq_zero_of_det_eq_zero`). Along a line `t ↦ a + t • k` the
-determinant `det (b, a + t • k)` is affine in `t` (`Matrix.det_of_add_smul_right`).
+determinant `det (b, a + t • k)` is affine in `t` (`Matrix.det_of_add_smul_right`). Over a ring
+without zero divisors, a `2 × 2` matrix with nonzero determinant sends no vector `![c, 1]` to `0`
+(`Matrix.mulVec_vecCons_one_ne_zero`, from Mathlib's `Matrix.eq_zero_of_mulVec_eq_zero`).
 -/
 
 public section
@@ -67,6 +71,11 @@ theorem exists_det_ne_zero_of_ne_zero (hu : u ≠ 0) : ∃ w : Fin 2 → R, (of 
 theorem det_of_swap : (of ![u, v]).det = -(of ![v, u]).det := by
   simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one]
   ring
+
+/-- The `2 × 2` matrix with two equal rows `u` has determinant zero. -/
+@[simp]
+theorem det_of_self : (of ![u, u]).det = 0 := by
+  simp [det_fin_two, mul_comm]
 
 /-- Scaling the second row `v` of a `2 × 2` matrix by `c` multiplies its determinant by `c`. -/
 theorem det_of_smul_right (c : R) : (of ![u, c • v]).det = c * (of ![u, v]).det := by
@@ -129,6 +138,13 @@ theorem det_of_eq_zero_of_det_eq_zero [NoZeroDivisors R] {w : Fin 2 → R}
   have h := det_of_smul_eq_det_of_smul_sub (u := v) (v := w) u
   rw [huv, huw, zero_smul, zero_smul, zero_sub, eq_comm, neg_eq_zero] at h
   exact (smul_eq_zero.1 h).resolve_right hu
+
+/-- Over a ring without zero divisors, a `2 × 2` matrix `A` with nonzero determinant sends no
+vector `![c, 1]` to `0`. -/
+theorem mulVec_vecCons_one_ne_zero [NoZeroDivisors R] {A : Matrix (Fin 2) (Fin 2) R}
+    (hA : A.det ≠ 0) (c : R) : A *ᵥ ![c, 1] ≠ 0 := by
+  have : Nontrivial R := nontrivial_of_ne _ _ hA
+  exact fun h ↦ one_ne_zero <| congrFun (eq_zero_of_mulVec_eq_zero hA h) 1
 
 end Matrix
 
