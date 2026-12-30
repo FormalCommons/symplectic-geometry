@@ -10,9 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
 public import TauCeti.Topology.Algebra.MulAction.ULift
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Topology.Homotopy.Affine
-public import Mathlib.Algebra.Homology.ConcreteCategory
 public import SymplecticGeometry.Analysis.Complex.RadialProjection
-import SymplecticGeometry.Algebra.Homology.ModuleCat.CyclesMk
 
 /-!
 # The model relative cycle of $(\mathbb C, \mathbb C \setminus 0)$ over the unit circle
@@ -52,11 +50,11 @@ $H_2(\mathbb C, \mathbb C \setminus 0; R)$ to the class of the orbit cycle $a$, 
 $\mathbb C \setminus 0$ along the inclusion `circleChains.unitCircleToCompl`, with sign `+1`
 (`circleChains.singularHomologyδ_modelThomCycle`). The chain $-H(a) + c_* \beta$ on the ambient
 space lifts $z^{\mathbb C}_R(w)$, and by the homotopy formula its boundary is the image of $a$;
-Mathlib's description of the connecting map of a short exact sequence of complexes
-(`CategoryTheory.ShortComplex.ShortExact.δ_apply`) takes the class of the boundary of a lift, with
-no sign. Radial projection onto the unit circle (`circleChains.complRadialProjection`, which is
-`Circle.radialProjection` read through `ULift`) is the identity on the unit circle, so after it
-the class is that of $a$ in $H_1(S; R)$
+Tau Ceti's description of the connecting map of a short exact sequence of complexes of modules
+(`CategoryTheory.ShortComplex.ShortExact.moduleCat_δ_homologyπ`) takes the class of the boundary
+of a lift, with no sign. Radial projection onto the unit circle
+(`circleChains.complRadialProjection`, which is `Circle.radialProjection` read through `ULift`)
+is the identity on the unit circle, so after it the class is that of $a$ in $H_1(S; R)$
 (`circleChains.complRadialProjection_singularHomologyδ_modelThomCycle`).
 The sign is fixed over every ring `R`, `ULift ℤ` included.
 
@@ -321,7 +319,8 @@ The chain $-H(a) + c_* \beta$, with $H$ the absolute chain homotopy of the strai
 lifts `modelThomCycle R w` to the chains of `ULift ℂ`, and by the homotopy formula its boundary is
 the image $\iota_* a$ of the orbit cycle under the inclusion of the unit circle; the connecting map
 of a short exact sequence of complexes sends the class of a relative cycle to the class of the
-boundary of any lift (Mathlib's `CategoryTheory.ShortComplex.ShortExact.δ_apply`), with no sign. -/
+boundary of any lift (Tau Ceti's `CategoryTheory.ShortComplex.ShortExact.moduleCat_δ_homologyπ`),
+with no sign. -/
 theorem singularHomologyδ_modelThomCycle (w : circle.orientation ⊤) :
     (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ
         (ModuleCat.of R R) 2 1 rfl
@@ -375,14 +374,16 @@ theorem singularHomologyδ_modelThomCycle (w : circle.orientation ⊤) :
       (((singularChains R).map unitCircleToCompl.{u}).f 1 a) =
       ((singularChains R).obj P.fst).d 2 1 z := by
     rw [map_add, map_neg, Hom.comm_apply]
+    -- `erw`: `singularChains_d_orbitCyclePointChain` is stated over `(TopPair.ofSubset ∅).fst`,
+    -- which matches the goal only after unfolding.
     erw [hH, singularChains_d_orbitCyclePointChain (Y := TopCat.of (ULift.{u} Circle)) (R := R)
       (P := TopCat.of PUnit.{u + 1}) (TopPair.Hom.fst unitCircleToPoint.{u}) ⟨1⟩ w]
     rw [← ModuleCat.comp_apply, ← comp_f, ← Functor.map_comp, unitCircleToCompl_comp_map, neg_sub]
     exact (sub_add_cancel _ _).symm
-  -- `δ_apply` states its classes with Mathlib's `cyclesMk`.
-  rw [← cyclesMk_eq_moduleCatCyclesMk, ← cyclesMk_eq_moduleCatCyclesMk]
-  exact ((TopPair.toSSetPair.obj P).shortExact_chainComplexShortComplex (ModuleCat.of R R)).δ_apply
-    2 1 rfl _ _ z hz _ hd 0 (ChainComplex.next_nat_succ 0)
+  exact ((TopPair.toSSetPair.obj P).shortExact_chainComplexShortComplex
+    (ModuleCat.of R R)).moduleCat_δ_homologyπ 2 1 rfl _ z
+    (hz.trans (iCycles_moduleCatCyclesMk _ _ _ _ _ _).symm) _
+    ((congrArg _ (iCycles_moduleCatCyclesMk _ _ _ _ _ _)).trans hd)
 
 /-- Radial projection $z \mapsto z / |z|$ of $\mathbb C \setminus 0$, the subspace of the pair
 `TopPair.ofSubset ({0}ᶜ)` on `ULift ℂ`, onto the unit circle `ULift Circle`: the map
