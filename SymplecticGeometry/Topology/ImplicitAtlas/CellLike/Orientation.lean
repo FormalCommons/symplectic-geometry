@@ -589,7 +589,7 @@ from `Hom(L, Hom(L_s, j_t^* o_(X_K^reg)))`, for `L_s = k ⊗ o_s`, `L = k ⊗ (o
 inclusion `j_t : Y_K^t → X_K^reg`, to the orientation sheaf of `Y_K^t`. It is the inverse of the
 currying `Sheaf.sheafComposeIhomTensorIso L_s L`, the twist along
 `o.restrictLineBaseChangeIso s t : L_s ⊗ L ≅ k ⊗ o_t`, and `o.normalIso K t`. -/
-noncomputable def restrictLineNormalIso (K : Finset A) (t : Iic s) :
+def restrictLineNormalIso (K : Finset A) (t : Iic s) :
     letI := 𝒜.regLocusChartedSpace K
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).obj
         ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).obj
