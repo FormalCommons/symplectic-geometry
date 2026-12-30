@@ -789,10 +789,9 @@ theorem stalkFunctor_map_orientationSheafRestrictMap_comp_orientationSheafStalkI
       (hs.stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom_assoc
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
           (SymplecticGeometry.orientationSheaf k N I)) y _)
-    refine whisker_eq _ (Eq.trans ?_ ((Category.assoc _ _ _).trans
-      (whisker_eq _ (Iso.hom_inv_id_assoc _ _))).symm)
-    -- `rfl`: the two sides differ in how the composite is bracketed and in how the stalk of the
-    -- restriction is written, as `.obj` of a sheaf of the slice site or as `.presheaf`
+    refine whisker_eq _ (Eq.trans ?_ (whisker_eq _ (Iso.hom_inv_id_assoc _ _)).symm)
+    -- `rfl`: the two sides differ only in how the stalk of the restriction is written, as `.obj`
+    -- of a sheaf of the slice site or as `.presheaf`
     rfl
 
 /-- **The restriction map of orientation sheaves on the stalk at an interior point, in local
