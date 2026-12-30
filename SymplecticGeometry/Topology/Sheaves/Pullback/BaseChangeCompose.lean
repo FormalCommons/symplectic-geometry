@@ -46,6 +46,9 @@ the same description of the comparison morphism
   in `TopCat.Sheaf`: the same with the isomorphism `TopCat.Sheaf.pullbackSheafComposeIso`.
 * `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app`:
   the same, solved for the base change morphism for `B`.
+* `pushforward_pullbackSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv`, in
+  `TopCat.Sheaf`: `G` moved past the inverse base change isomorphism of a square of
+  homeomorphisms.
 * `TopCat.Sheaf.pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`:
   the base change isomorphisms of three squares of homeomorphisms, pasted through `G`.
 
@@ -175,6 +178,56 @@ theorem pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app
 
 end Compose
 
+section ComposeIso
+
+variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
+  {FA : A → A → Type*} {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)]
+  [ConcreteCategory.{u} A FA] [HasColimits A] [HasLimits A]
+  [PreservesLimits (CategoryTheory.forget A)] [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  {FB : B → B → Type*} {CB : B → Type u} [∀ X Y, FunLike (FB X Y) (CB X) (CB Y)]
+  [ConcreteCategory.{u} B FB] [HasColimits B] [HasLimits B]
+  [PreservesLimits (CategoryTheory.forget B)] [PreservesFilteredColimits (CategoryTheory.forget B)]
+  [(CategoryTheory.forget B).ReflectsIsomorphisms]
+  (G : A ⥤ B) {X X' Y Y' : TopCat.{u}} (H : Y' ≅ Y) (H' : X' ≅ X) {f' : X' ⟶ Y'} {f : X ⟶ Y}
+  [(Opens.grothendieckTopology X).HasSheafCompose G]
+  [(Opens.grothendieckTopology X').HasSheafCompose G]
+  [(Opens.grothendieckTopology Y).HasSheafCompose G]
+  [(Opens.grothendieckTopology Y').HasSheafCompose G]
+  [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+  [∀ x' : X', PreservesColimitsOfShape (OpenNhds x')ᵒᵖ G]
+  [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+  [∀ y' : Y', PreservesColimitsOfShape (OpenNhds y')ᵒᵖ G]
+
+/-- **`G` moved past the inverse base change isomorphism of a square of homeomorphisms.** For
+homeomorphisms `H : Y' ≅ Y` and `H' : X' ≅ X` and maps `f' : X' ⟶ Y'`, `f : X ⟶ Y` with
+`f' ≫ H = H' ≫ f`, a functor `G : A ⥤ B` that preserves the colimits that define the stalks at
+every point of the four spaces, and a sheaf `F` on `Y'`: the pushforward along `H'` of the
+isomorphism `G ∘ f'^* F ≅ f'^* (G ∘ F)`, followed by the inverse base change isomorphism
+`H'_* f'^* (G ∘ F) ≅ f^* H_* (G ∘ F)`, is the move of `G` past `H'_*`, then `G` applied to the
+inverse base change isomorphism at `F`, the isomorphism `G ∘ f^* H_* F ≅ f^* (G ∘ H_* F)`, and
+the pullback along `f` of `G ∘ H_* F ≅ H_* (G ∘ F)`. -/
+@[reassoc]
+theorem pushforward_pullbackSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv
+    (h : f' ≫ H.hom = H'.hom ≫ f) (F : Y'.Sheaf A) :
+    (pushforward B H'.hom).map ((pullbackSheafComposeIso G f').inv.app F) ≫
+        (pullbackPushforwardBaseChangeIsoOfIso B H H' h).inv.app ((sheafCompose _ G).obj F) =
+      (pushforwardSheafComposeIso G H'.hom ((pullback A f').obj F)).inv ≫
+        (sheafCompose _ G).map ((pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.app F) ≫
+        (pullbackSheafComposeIso G f).inv.app ((pushforward A H.hom).obj F) ≫
+        (pullback B f).map (pushforwardSheafComposeIso G H.hom F).hom := by
+  rw [Iso.eq_inv_comp, ← cancel_mono ((pullbackPushforwardBaseChangeIsoOfIso B H H' h).hom.app _)]
+  simp only [Category.assoc, Iso.inv_hom_id_app]
+  -- `erw`: the identity sits at an object written through a composite functor
+  erw [Category.comp_id]
+  rw [pullbackPushforwardBaseChangeIsoOfIso_hom,
+    pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app,
+    ← Functor.map_comp_assoc, ← pullbackPushforwardBaseChangeIsoOfIso_hom A H H' h,
+    Iso.inv_hom_id_app]
+  erw [CategoryTheory.Functor.map_id, Category.id_comp]
+
+end ComposeIso
+
 section PasteIso
 
 variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
@@ -221,8 +274,6 @@ theorem pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIs
       (pullback B a).map ((sheafCompose _ G).map
         ((pullbackPushforwardBaseChangeIsoOfIso A Ψ Φ' hb).inv.app F)) := by
   have hBC := pullbackPushforwardBaseChange_app_of_comp_eq A ha hb e e' hc F
-  have hS := pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app G ha
-    ((pullback A jV').obj F)
   have key : (pullbackPushforwardBaseChangeIsoOfIso A Ψ Φ hc).inv.app F ≫
       (pullbackCompIsoOfEq A e).inv.app ((pushforward A Ψ.hom).obj F) =
       (pushforward A Φ.hom).map ((pullbackCompIsoOfEq A e').inv.app F) ≫
@@ -246,19 +297,10 @@ theorem pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIs
       (pushforwardSheafComposeIso G Φ.hom _).inv ≫
         (sheafCompose _ G).map ((pullbackPushforwardBaseChangeIsoOfIso A Φ' Φ ha).inv.app _) ≫
         (pullbackSheafComposeIso G a).inv.app _ := by
-    rw [Iso.eq_inv_comp, ← cancel_mono ((pullback B a).map
-      (pushforwardSheafComposeIso G Φ'.hom ((pullback A jV').obj F)).hom)]
-    rw [Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id_map]
-    -- `erw`: the identities sit at objects written through composite functors, `(F ⋙ G).obj X`,
-    -- which `rw` does not unfold
-    erw [Category.comp_id]
-    rw [← cancel_mono ((pullbackPushforwardBaseChangeIsoOfIso B Φ' Φ ha).hom.app _), Category.assoc,
-      Category.assoc, Iso.inv_hom_id_app]
-    erw [Category.comp_id]
-    rw [Category.assoc, Category.assoc, pullbackPushforwardBaseChangeIsoOfIso_hom, hS,
-      ← Functor.map_comp_assoc, ← pullbackPushforwardBaseChangeIsoOfIso_hom A Φ' Φ ha,
-      Iso.inv_hom_id_app]
-    erw [CategoryTheory.Functor.map_id, Category.id_comp]
+    rw [pushforward_pullbackSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_assoc
+      G Φ' Φ ha, ← Functor.map_comp, Iso.hom_inv_id]
+    -- `erw`: the identity sits at an object written through a composite functor
+    erw [CategoryTheory.Functor.map_id, Category.comp_id]
   rw [← Functor.map_comp_assoc, key]
   simp only [Functor.map_comp, Category.assoc]
   have hN := pullbackSheafComposeIso_inv_naturality G (f := a)
