@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Homeomorph.Defs
 public import Mathlib.Topology.Maps.Basic
+public import Mathlib.Topology.Maps.Proper.Basic
 public import Mathlib.Topology.Separation.Hausdorff
 import Mathlib.Topology.NhdsWithin
 
@@ -44,7 +45,8 @@ is closed (`IsOpenMap.isClosedMap_of_fiber_eq_orbit`). The preimage of the image
 the union of its finitely many translates, so it is closed, and the image of its complement, which
 is open, is the complement of the image. This follows the proof of Mathlib's
 `MulAction.isClosedMap_quotient`, for maps that are not given as a quotient, and need not be
-continuous.
+continuous. The fibres of such a map are finite (`finite_preimage_singleton_of_fiber_eq_orbit`),
+so when it is also continuous it is proper (`IsOpenMap.isProperMap_of_fiber_eq_orbit`).
 -/
 
 public section
@@ -124,3 +126,27 @@ theorem IsOpenMap.isClosedMap_of_fiber_eq_orbit {G : Type*} [Finite G] {f : X �
     h ▸ isClosed_iUnion_of_finite fun g ↦ (ρ g).isClosedMap C hC
   rw [← isOpen_compl_iff, ← hs.image_preimage (f '' C)ᶜ, preimage_compl]
   exact hf _ hc.isOpen_compl
+
+/-- **Fibres that are orbits of a finite family are finite.** If any two points of the same fibre
+of `f` are related by some `ρ g`, for `g` in a finite type `G`, then every fibre of `f` is
+finite. -/
+theorem finite_preimage_singleton_of_fiber_eq_orbit {G : Type*} [Finite G] {α β : Type*}
+    {f : α → β} (ρ : G → α → α) (hfib : ∀ x y, f x = f y → ∃ g, ρ g x = y) (y : β) :
+    (f ⁻¹' {y}).Finite := by
+  obtain h | ⟨x, hx⟩ := (f ⁻¹' {y}).eq_empty_or_nonempty
+  · exact h ▸ finite_empty
+  exact (finite_range fun g ↦ ρ g x).subset fun z hz ↦ hfib x z (hx.trans hz.symm)
+
+/-- **An open surjection whose fibres are orbits of finitely many homeomorphisms is proper**, if
+it is continuous. Let `f` be a continuous open surjective map and `ρ` a finite family of
+homeomorphisms of its source such that `f ∘ ρ g = f` for every `g`, and any two points of the
+same fibre of `f` are related by some `ρ g`. Then `f` is proper: it is closed
+(`IsOpenMap.isClosedMap_of_fiber_eq_orbit`) and its fibres are finite
+(`finite_preimage_singleton_of_fiber_eq_orbit`). -/
+theorem IsOpenMap.isProperMap_of_fiber_eq_orbit {G : Type*} [Finite G] {f : X → Y}
+    (ρ : G → X ≃ₜ X) (hc : Continuous f) (hf : IsOpenMap f) (hs : Function.Surjective f)
+    (hρ : ∀ g x, f (ρ g x) = f x) (hfib : ∀ x y, f x = f y → ∃ g, ρ g x = y) :
+    IsProperMap f :=
+  isProperMap_iff_isClosedMap_and_compact_fibers.2
+    ⟨hc, hf.isClosedMap_of_fiber_eq_orbit ρ hs hρ hfib,
+      fun y ↦ (finite_preimage_singleton_of_fiber_eq_orbit (fun g ↦ ρ g) hfib y).isCompact⟩
