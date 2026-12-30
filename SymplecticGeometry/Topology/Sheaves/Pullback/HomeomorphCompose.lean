@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 
 /-!
 # The pullback along the inverse of a homeomorphism and composing a sheaf with a functor

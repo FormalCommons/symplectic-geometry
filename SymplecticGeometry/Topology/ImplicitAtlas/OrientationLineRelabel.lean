@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import TauCeti.Algebra.Group.Pi.Finset
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 import SymplecticGeometry.RepresentationTheory.Pi.External

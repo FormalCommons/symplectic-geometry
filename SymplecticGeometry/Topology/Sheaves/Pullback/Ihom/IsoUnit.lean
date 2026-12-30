@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 
 /-!
 # Removing a twist by the unit commutes with pullback
@@ -15,7 +15,8 @@ isomorphism `e : L ≅ 𝟙_ A`, the twist `Hom(L, -) = ihom L` of a sheaf with 
 removed through `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e`. This file shows that this
 identification commutes with moving the twist past the pullback `f^*`: with the comparison
 morphism `TopCat.Sheaf.pullbackSheafComposeComparison`, and with the inverse of the isomorphism
-`TopCat.Sheaf.pullbackSheafComposeIso`, both from `SymplecticGeometry.Topology.Sheaves.Compose`.
+`TopCat.Sheaf.pullbackSheafComposeIso`, both from
+`SymplecticGeometry.Topology.Sheaves.Compose.Basic`.
 The swap of two twists past a pullback is in
 `SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Swap`.
 

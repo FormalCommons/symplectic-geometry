@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.ModuleCat
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!
@@ -15,8 +15,8 @@ Let `f : X ⟶ Y` be a continuous map, `k` a commutative ring and `L` a `k`-modu
 twist `Hom(L, -) = ihom L` preserves the colimits that define stalks, for instance a finitely
 presented one. The first part of this file reads, on germs, the isomorphism
 `Hom(L, f^* F) ≅ f^* Hom(L, F)` of `TopCat.Sheaf.pullbackSheafComposeIso` from
-`SymplecticGeometry.Topology.Sheaves.Compose`, and the twist of a pulled back morphism. A germ of
-`Hom(L, f^* F)` at `x` is read as a linear map `L → F_(f x)` through
+`SymplecticGeometry.Topology.Sheaves.Compose.Basic`, and the twist of a pulled back morphism.
+A germ of `Hom(L, f^* F)` at `x` is read as a linear map `L → F_(f x)` through
 `TopCat.Presheaf.stalkCompIso` and Tau Ceti's `TopCat.Sheaf.stalkPullbackIso`, and a germ of
 `Hom(L, F)` at `f x` as a linear map `L → F_(f x)` through `stalkCompIso` alone. In these
 readings the isomorphism is the identity, and the stalk map of `Hom(L, f^* α)` for a morphism `α`

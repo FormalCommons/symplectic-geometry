@@ -16,6 +16,7 @@ public import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Compose
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
+public import SymplecticGeometry.AlgebraicTopology.Singular.FlatCoefficients
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
@@ -74,6 +75,15 @@ every compact set is closed, so there `SymplecticGeometry.orientationLineCrossKP
 isomorphism of K-presheaves in every degree
 (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`).
 
+With flat coefficients, the inverse of this isomorphism gives
+`SymplecticGeometry.orientationLineCrossTensorIso`: for a monotone map `Z` with closed values, a
+flat `k`-module `M`, a `k`-module `N` and a natural isomorphism `e : H ⊗ M ≅ Hom(L, H) ⊗ N` of
+functors of a `k`-module `H`, an isomorphism of K-presheaves on `W`
+`H_(b+a)(F × Y, F × Y ∖ {0} × Z K; M) ≅ Hₐ(Y, Y ∖ Z K; k) ⊗ N`. It is the inverse of the change
+of coefficients `SymplecticGeometry.localHomologyTensorNatIso`, then `e`, then the inverse of
+`SymplecticGeometry.orientationLineCrossKPresheafHomOf` tensored with `N`
+(`SymplecticGeometry.orientationLineCrossTensorIso_hom_app_comp`).
+
 For a Hausdorff space `Y` modelled on a real normed space `E'` of dimension `a`, both K-presheaves
 are K-sheaves: the source is the orientation K-sheaf of `Y` (`TauCeti.orientationKSheaf`), and the
 target is a K-sheaf because the local homology K-presheaf of the manifold `F × Y` is one in its
@@ -107,6 +117,9 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
 * `SymplecticGeometry.orientationLineCrossKPresheafHomOf`: the cross product with the orientation
   line of `F` along a monotone support map `Z`, as a morphism of K-presheaves on the source of
   `Z`.
+* `SymplecticGeometry.orientationLineCrossTensorIso`: local homology of `F × Y` along
+  `{0} × Z K` with flat coefficients, through the orientation line of `F`, as local homology of
+  `Y` along `Z K` tensored with a module.
 * `SymplecticGeometry.orientationLineCrossKSheafIsoOf`: the cross product as an isomorphism
   from any K-sheaf on `Y` given by local homology to the twisted pullback of any K-sheaf on
   `F × Y` given by local homology.
@@ -137,6 +150,8 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
 * `SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton`: the cross
   product along a support map is an isomorphism at a compact set whose support is a point of a
   `T₁` space.
+* `SymplecticGeometry.orientationLineCrossTensorIso_hom_app_comp`: that isomorphism followed by
+  the cross product is the change of coefficients followed by `e`.
 * `SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`: for a Hausdorff space, it is an
   isomorphism of K-presheaves in every degree.
 * `SymplecticGeometry.orientationLineCrossSheafIso_stalk_apply` and
@@ -146,8 +161,8 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
-  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.B (the relative cross
-  product).
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.A (homology with flat
+  coefficients) and Section 3.B (the relative cross product).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], Appendix A.1 (K-sheaves) and
   Definition A.6.2 (the orientation sheaf).
@@ -479,6 +494,71 @@ instance isIso_orientationLineCrossKPresheafHom [T2Space Y] :
     fun K ↦ by rw [Compacts.coeOrderHom_apply]; exact K.isCompact.isClosed
   rw [← orientationLineCrossKPresheafHom_comp_eqToHom] at h
   exact (isIso_comp_right_iff _ _).mp h
+
+section FlatCoefficients
+
+variable {W : TopCat.{w}} (Z : Compacts W →o Set Y) {M N : ModuleCat.{w} k} [Module.Flat k M]
+
+/-- **Local homology along `{0} × Z K` with flat coefficients, through the orientation line of
+`F`.** Let `L = k ⊗ o_F` and `b = dim F`. For a monotone map `Z` from the compact sets of `W` to
+the closed sets of `Y`, a flat `k`-module `M` and a natural isomorphism
+`e : H ⊗ M ≅ Hom(L, H) ⊗ N` of functors of a `k`-module `H`, the isomorphism of K-presheaves on
+`W`, `H_(b+a)(F × Y, F × Y ∖ {0} × Z K; M) ≅ Hₐ(Y, Y ∖ Z K; k) ⊗ N`: the inverse of the change of
+coefficients `localHomologyTensorNatIso`, then `e`, then the inverse of the cross product with
+the orientation line, `orientationLineCrossKPresheafHomOf`, tensored with `N`. -/
+def orientationLineCrossTensorIso
+    (e : tensorRight M ≅
+      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
+    (hZ : ∀ K, IsClosed (Z K)) :
+    (prodSupportOf {(0 : F)} Z).monotone.functor.op ⋙
+        localHomologyFunctor M (F × Y) (finrank ℝ F + a) ≅
+      Z.monotone.functor.op ⋙ localHomologyFunctor (𝟙_ (ModuleCat.{w} k)) Y a ⋙
+        tensorRight N :=
+  haveI := isIso_orientationLineCrossKPresheafHomOf k F Y a Z hZ
+  Functor.isoWhiskerLeft _ (localHomologyTensorNatIso M (F × Y) (finrank ℝ F + a)).symm ≪≫
+    Functor.isoWhiskerLeft ((prodSupportOf {(0 : F)} Z).monotone.functor.op ⋙
+      localHomologyFunctor (𝟙_ (ModuleCat.{w} k)) (F × Y) (finrank ℝ F + a)) e ≪≫
+    Functor.isoWhiskerRight (asIso (orientationLineCrossKPresheafHomOf k F Y a Z)).symm
+      (tensorRight N)
+
+theorem orientationLineCrossTensorIso_def
+    (e : tensorRight M ≅
+      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
+    (hZ : ∀ K, IsClosed (Z K)) :
+    orientationLineCrossTensorIso k F Y a Z e hZ =
+      haveI := isIso_orientationLineCrossKPresheafHomOf k F Y a Z hZ
+      Functor.isoWhiskerLeft _ (localHomologyTensorNatIso M (F × Y) (finrank ℝ F + a)).symm ≪≫
+        Functor.isoWhiskerLeft ((prodSupportOf {(0 : F)} Z).monotone.functor.op ⋙
+          localHomologyFunctor (𝟙_ (ModuleCat.{w} k)) (F × Y) (finrank ℝ F + a)) e ≪≫
+        Functor.isoWhiskerRight (asIso (orientationLineCrossKPresheafHomOf k F Y a Z)).symm
+          (tensorRight N) :=
+  (rfl)
+
+/-- **`orientationLineCrossTensorIso` followed by the cross product.** At a compact set `K`, the
+isomorphism followed by the cross product with the orientation line of `F`, tensored with `N`,
+is the inverse of the change of coefficients `Hₙ(F × Y, F × Y ∖ {0} × Z K; k) ⊗ M ≅
+Hₙ(F × Y, F × Y ∖ {0} × Z K; M)` followed by `e`. -/
+theorem orientationLineCrossTensorIso_hom_app_comp
+    (e : tensorRight M ≅
+      ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) ⋙ tensorRight N)
+    (hZ : ∀ K, IsClosed (Z K)) (K : (Compacts W)ᵒᵖ) :
+    (orientationLineCrossTensorIso k F Y a Z e hZ).hom.app K ≫
+        ((orientationLineCrossKPresheafHomOf k F Y a Z).app K ▷ N) =
+      (localHomologyTensorNatIso M (F × Y) (finrank ℝ F + a)).inv.app
+          ((prodSupportOf {(0 : F)} Z).monotone.functor.op.obj K) ≫
+        e.hom.app _ := by
+  have := isIso_orientationLineCrossKPresheafHomOf k F Y a Z hZ
+  rw [orientationLineCrossTensorIso_def]
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
+    asIso_inv, NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
+    NatIso.isIso_inv_app, Category.assoc]
+  simp only [Functor.comp_obj, Functor.op_obj, Monotone.functor_obj, Functor.flip_obj_obj,
+    curriedTensor_obj_obj, localHomologyTensorNatIso_inv_app, Functor.flip_obj_map, Functor.map_inv,
+    NatIso.isIso_inv_app, curriedTensor_map_app, inv_whiskerRight, inv_hom_whiskerRight']
+  -- The identity is that of an object written with `ModuleCat.of k k` in place of `𝟙_`.
+  exact congrArg (_ ≫ ·) (Category.comp_id _)
+
+end FlatCoefficients
 
 section KSheaf
 
