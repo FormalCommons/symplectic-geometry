@@ -35,7 +35,8 @@ the atlas is locally orientable:
   (`isLocallyConstantIn_sheafCompose_ihom_regZeroSetOrientationSheaf`);
 * the footprint map is open (`TauCeti.ImplicitAtlas.Core.isOpenMap_regZeroSetFootprint`) and onto
   (`TauCeti.ImplicitAtlas.Core.surjective_regZeroSetFootprint`), its fibres are `Γ_I`-orbits
-  (`exists_restrictAction_eq_of_regZeroSetFootprint_eq`), `Z_I` is Hausdorff and `Γ_I` finite,
+  (`TauCeti.ImplicitAtlas.Core.exists_restrictAction_eq_of_regZeroSetFootprint_eq`), `Z_I` is
+  Hausdorff and `Γ_I` finite,
   and for a locally orientable atlas the stabilizers act on the stalks of `𝓕_I` by the identity
   (`IsLocallyOrientable.stalkAction_regZeroSetOrientationEquivariantStructure`). So the sheaf of
   invariant sections is locally constant
