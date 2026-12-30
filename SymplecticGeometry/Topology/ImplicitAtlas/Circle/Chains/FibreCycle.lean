@@ -38,7 +38,8 @@ $db = \pi_* a_v$, because $\pi$ is constant on the orbit of $v$
 (`circleChains.d_fibreCycle`). All three chains are additive in `w`, so `-w` gives their negatives
 (`map_neg`), and they are natural in equivariant maps of circle pairs
 (`circleChains.chainsFunctor_map_orbitChain`, `circleChains.chainsFunctor_map_fibrePointChain`,
-`circleChains.circleChains_map_fibreCycle`). Nothing here needs the subspace $Y'$ to be empty.
+the latter through `circleChains.singularChains_map_singularFibrePointChain`,
+and `circleChains.circleChains_map_fibreCycle`). Nothing here needs the subspace $Y'$ to be empty.
 
 The cycles of two points $v$, $v'$ joined by a path $\gamma$ in $E(Y)$ are homologous
 (`circleChains.exists_d_eq_fibreCycle_sub`): their difference is the differential of
@@ -183,6 +184,25 @@ theorem singularChains_d_singularFibrePointChain (w : circle.orientation ⊤) :
         (orbitCycle (forget.obj (total.obj P)).fst R v w) :=
   singularChains_d_map_const_orbitCyclePointChain _ v (fun g ↦ app_fst_smul g v) w
 
+/-- **Naturality of the singular chain over a fibre circle**: for a morphism of circle pairs
+`f : P ⟶ Q`, the map of singular chains induced by `base.map f` sends
+`singularFibrePointChain R P v w` to the chain of the image of `v` in $E$ of `Q`, since the
+Borel projection is natural. -/
+theorem singularChains_map_singularFibrePointChain {Q : CirclePair.{u}} (f : P ⟶ Q)
+    (w : circle.orientation ⊤) :
+    ((singularChains R).map (TopPair.Hom.fst (base.map f))).f 2
+        (singularFibrePointChain R P v w) =
+      singularFibrePointChain R Q (TopPair.Hom.fst (forget.map (total.map f)) v) w := by
+  have hc : TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
+        (TopPair.Hom.fst (circleBorel.app P) v)) ≫ TopPair.Hom.fst (base.map f) =
+      TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
+        (TopPair.Hom.fst (circleBorel.app Q) (TopPair.Hom.fst (forget.map (total.map f)) v))) := by
+    ext
+    exact ConcreteCategory.congr_hom (congrArg TopPair.Hom.fst (circleBorel.naturality f)).symm v
+  rw [singularFibrePointChain_apply, singularFibrePointChain_apply,
+    ← ModuleCat.comp_apply (((singularChains R).map _).f 2) (((singularChains R).map _).f 2),
+    ← comp_f, ← Functor.map_comp, hc]
+
 lemma fibrePointChain_apply (w : circle.orientation ⊤) :
     fibrePointChain R P v w = (chainsFunctorπ R 1 (base.obj P)).f (-1)
       ((((singularChains R).obj (base.obj P).fst).extendXIso (ComplexShape.embeddingUpIntLE 1)
@@ -244,17 +264,8 @@ theorem chainsFunctor_map_fibrePointChain {Q : CirclePair.{u}} (f : P ⟶ Q)
     ((chainsFunctor (ModuleCat.{u} R) 1).map
         (𝟙 (ModuleCat.of R R) ×ₘ base.map f)).f (-1) (fibrePointChain R P v w) =
       fibrePointChain R Q (TopPair.Hom.fst (forget.map (total.map f)) v) w := by
-  have hc : TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
-        (TopPair.Hom.fst (circleBorel.app P) v)) ≫ TopPair.Hom.fst (base.map f) =
-      TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
-        (TopPair.Hom.fst (circleBorel.app Q) (TopPair.Hom.fst (forget.map (total.map f)) v))) := by
-    ext
-    exact ConcreteCategory.congr_hom (congrArg TopPair.Hom.fst (circleBorel.naturality f)).symm v
-  rw [fibrePointChain_apply, fibrePointChain_apply, singularFibrePointChain_apply,
-    singularFibrePointChain_apply,
-    chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv,
-    ← ModuleCat.comp_apply (((singularChains R).map _).f 2) (((singularChains R).map _).f 2),
-    ← comp_f, ← Functor.map_comp, hc]
+  rw [fibrePointChain_apply, fibrePointChain_apply,
+    chainsFunctor_map_chainsFunctorπ_f_extendXIso_inv, singularChains_map_singularFibrePointChain]
 
 /-- **Naturality of the cycle of a fibre circle**: a morphism of circle pairs `f : P ⟶ Q` sends
 `fibreCycle R P v w` to the cycle of the image of `v` in $E$ of `Q`. -/
