@@ -78,7 +78,8 @@ equivariant:
   (`isHom_regZeroSetTwistedOrientationPullbackIsoOfIso_hom`).
 
 The open embeddings of the regular loci of a summand into those of a union of atlases
-(`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation`) and of a shrinking into
+(through the maps of thickenings of
+`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Orientation`) and of a shrinking into
 the atlas it shrinks (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation`)
 are cases of the comparisons along a local homeomorphism that the library uses. The relabelling of
 an atlas (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation`) is a case of

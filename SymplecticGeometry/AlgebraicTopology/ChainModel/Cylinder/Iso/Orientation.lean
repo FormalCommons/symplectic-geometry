@@ -151,7 +151,7 @@ theorem orientationEquiv_cylinder_orientationCylinderInterval {s : X.Idx} {t : Y
     orientationCylinderProd_orientationCylinderInterval,
     orientationCylinderProd_orientationCylinderInterval,
     Iso.orientationEquiv_prod_orientationProd_tmul f (𝟙 (simplex.{u} 1)) h (OrderIso.map_top _),
-    orientationEquiv_id, LinearEquiv.refl_apply]
+    orientationEquiv_id_apply]
 
 /-- **The orientation module of `s × Δ¹` is natural in isomorphisms of cells.** For an isomorphism
 of cells `f : X ⟶ Y` realized by an equivalence `e` of vertices, with `f.idxIso s = t`, the

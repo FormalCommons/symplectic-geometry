@@ -115,7 +115,7 @@ theorem faceOrientationEquiv_circleShear_orientationProd_tmul (i : B.ι) (s : (B
   refine (congrArg (PLCell.Iso.orientationEquiv _ h₂)
     (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
       (Subsingleton.elim _ _) _ _)).trans ?_
-  rw [PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply,
+  rw [PLCell.Iso.orientationEquiv_id_apply,
     PLCell.orientationEquiv_faceTopIso, LinearEquiv.apply_symm_apply,
     PLCell.orientationEquiv_circleShearProd_orientationProd_tmul _ _ _ (OrderIso.map_top _),
     faceOrientationEquiv_apply]
@@ -187,7 +187,7 @@ theorem orientationEquiv_prodTotalIso_orientationProd_tmul (X : CircleCell Y) (X
     LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     PLCell.orientationEquiv_prodAssoc_orientationProd_tmul,
     PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (by simp) hsh,
-    PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply,
+    PLCell.Iso.orientationEquiv_id_apply,
     PLCell.orientationEquiv_circleProdShear_orientationProd_tmul,
     PLCell.orientationEquiv_prodProdProdComm_orientationProd_tmul,
     show X'.base.dim s' * PLCell.circle.dim ⊤ = X'.base.dim s' by rw [PLCell.circle_dim, mul_one]]

@@ -112,19 +112,13 @@ lemma subtypeVal_comp_prodSubtypeToSubtypeProd :
       (ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal N) :=
   ContinuousMap.subtypeVal_comp_codRestrict ..
 
-/-- The map `X × N → univ ×ˢ N` is surjective. -/
-lemma surjective_prodSubtypeToSubtypeProd :
-    Function.Surjective (prodSubtypeToSubtypeProd (X := X) N) :=
-  fun ⟨⟨v, y⟩, hy⟩ ↦ ⟨(v, ⟨y, hy.2⟩), Subtype.ext (coe_prodSubtypeToSubtypeProd_apply _)⟩
-
-/-- The map `X × N → univ ×ˢ N` is a homeomorphism. -/
+/-- The map `X × N → univ ×ˢ N` is a homeomorphism: it is Mathlib's
+`Homeomorph.Set.prod univ N`, inverted and preceded by `X ≃ₜ univ`. -/
 lemma isHomeomorph_prodSubtypeToSubtypeProd :
     IsHomeomorph (prodSubtypeToSubtypeProd (X := X) N) := by
-  refine isHomeomorph_iff_isEmbedding_surjective.2 ⟨?_, surjective_prodSubtypeToSubtypeProd N⟩
-  rw [← Topology.IsEmbedding.subtypeVal.of_comp_iff,
-    show Subtype.val ∘ prodSubtypeToSubtypeProd (X := X) N = Prod.map id Subtype.val from
-      funext coe_prodSubtypeToSubtypeProd_apply]
-  exact Topology.IsEmbedding.id.prodMap Topology.IsEmbedding.subtypeVal
+  convert (((Homeomorph.Set.univ X).symm.prodCongr (Homeomorph.refl N)).trans
+    (Homeomorph.Set.prod Set.univ N).symm).isHomeomorph
+  ext x <;> simp
 
 /-- The preimage of the support `T × Z K` of the cone of `univ ×ˢ N` under `X × N → univ ×ˢ N`
 is `T × (N ∩ Z K)`. -/
