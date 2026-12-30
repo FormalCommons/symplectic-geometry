@@ -65,7 +65,7 @@ coordinates, and `SymplecticGeometry`'s lemma
 `orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`
 to the square of the footprint maps. It follows the comparison
 `TauCeti.ImplicitAtlasWithBoundary.pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary`
-of `ImplicitAtlas/Boundary/SliceOrientationSheaf.lean` for the slices of the regular loci.
+of `ImplicitAtlas/Boundary/Slice/OrientationSheaf.lean` for the slices of the regular loci.
 
 ## References
 

@@ -30,6 +30,9 @@ of twisted sheaves on two spaces passes to subspaces:
 * `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm_of_eq`: a chain of identifications of
   iterated pullbacks around two commutative squares, with an equality of sheaves and its inverse
   inside, is the identification of `TopCat.Sheaf.pullbackCompIsoOfComm` for the outer square;
+  `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm` is the same without the equality;
+* `TopCat.Sheaf.map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq`: under two functors, an
+  equality of sheaves carried through identifications of iterated pullbacks meets its inverse;
 * `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hexagon`: for a diagram of continuous maps whose
   two outer paths agree, two chains of identifications of iterated pullbacks along it agree;
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_chain_eq`: two longer such chains, one of them
@@ -200,6 +203,22 @@ theorem pullbackCompIsoOfComm_hom_app_of_comm_of_eq {W Y Z P Q R : TopCat.{w}}
   rw [← cancel_mono ((pullbackCompIsoOfEq A (f := f) (g := v ≫ i) rfl).hom.app F)]
   simp
 
+/-- `pullbackCompIsoOfComm_hom_app_of_comm_of_eq` without the equality of sheaves: a chain of
+identifications of iterated pullbacks around two commutative squares is the identification of
+`TopCat.Sheaf.pullbackCompIsoOfComm` for the outer square. -/
+@[reassoc]
+theorem pullbackCompIsoOfComm_hom_app_of_comm {W Y Z P Q R : TopCat.{w}}
+    {a : W ⟶ Y} {b : Y ⟶ Z} {c : Z ⟶ P} {d : Y ⟶ Q} {i : Q ⟶ P} {f : W ⟶ R} {v : R ⟶ Q}
+    {g : W ⟶ Z} {m : R ⟶ P} {h : Y ⟶ P} (hg : a ≫ b = g) (w : b ≫ c = h) (w' : d ≫ i = h)
+    (sq : a ≫ d = f ≫ v) (hm : v ≫ i = m) (H : g ≫ c = f ≫ m) (F : P.Sheaf A) :
+    (pullbackCompIsoOfEq A hg).inv.app ((pullback A c).obj F) ≫
+      (pullback A a).map ((pullbackCompIsoOfEq A w).hom.app F) ≫
+      (pullback A a).map ((pullbackCompIsoOfEq A w').inv.app F) ≫
+      (pullbackCompIsoOfComm A sq).hom.app ((pullback A i).obj F) ≫
+      (pullback A f).map ((pullbackCompIsoOfEq A hm).hom.app F) =
+    (pullbackCompIsoOfComm A H).hom.app F := by
+  simpa using pullbackCompIsoOfComm_hom_app_of_comm_of_eq hg w w' sq hm H (rfl : F = F)
+
 /-- **Two chains of identifications of iterated pullbacks agree.** Let `f : S ⟶ D`,
 `g₁ : D ⟶ C`, `h₁ : C ⟶ Y`, `g₂ : D ⟶ B`, `h₂ : B ⟶ Y`, `f' : S ⟶ P`, `g₃ : P ⟶ B`, `k₃ : P ⟶ Y`,
 `β : S ⟶ N`, `j : N ⟶ C` and `d : N ⟶ P` be continuous maps with `g₁ ≫ h₁ = g₂ ≫ h₂`,
@@ -352,6 +371,29 @@ theorem pullback_map_comp_pullbackCompIsoOfEq_of_comm {S D C Y B N P : TopCat.{w
   subst w₄
   rw [← cancel_mono ((pullbackCompIsoOfEq A (f := i') (g := φ ≫ iB) rfl).hom.app O)]
   simp
+
+/-- Under two functors `G₁` and `G₂`, for `a ≫ b = h₀`, `c ≫ r = h₀` and `r = 𝟙 Z`, an equality
+`e : F = G` of sheaves on `Z`, carried through the identifications of iterated pullbacks
+`a^* b^* ≅ h₀^* ≅ c^* r^*` and `r^* ≅ 𝟙` (`TopCat.Sheaf.pullbackIdIso`), meets its inverse and
+cancels. -/
+@[reassoc]
+theorem map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq {C D : Type*} [Category C]
+    [Category D] {V B Z : TopCat.{w}} (G₁ : V.Sheaf A ⥤ C) (G₂ : C ⥤ D)
+    (a : V ⟶ B) (b : B ⟶ Z) (c : V ⟶ Z) {r : Z ⟶ Z} {h₀ : V ⟶ Z} (hab : a ≫ b = h₀)
+    (hcr : c ≫ r = h₀) (hr : r = 𝟙 Z) {F G : Z.Sheaf A} (e : F = G) :
+    G₂.map (G₁.map ((pullback _ a).map ((pullback _ b).map (eqToHom e)))) ≫
+      G₂.map (G₁.map ((pullbackCompIsoOfEq _ hab).hom.app G)) ≫
+      G₂.map (G₁.map ((pullbackCompIsoOfEq _ hcr).inv.app G)) ≫
+      G₂.map (G₁.map ((pullback _ c).map
+        (eqToHom (congrArg (fun g ↦ (pullback _ g).obj G) hr) ≫
+          (pullbackIdIso _ Z).hom.app G ≫ eqToHom e.symm))) =
+    G₂.map (G₁.map ((pullbackCompIsoOfEq _ hab).hom.app F)) ≫
+      G₂.map (G₁.map ((pullbackCompIsoOfEq _ (hr ▸ hcr : c ≫ 𝟙 Z = h₀)).inv.app F)) ≫
+      G₂.map (G₁.map ((pullback _ c).map ((pullbackIdIso _ Z).hom.app F))) := by
+  subst e
+  simp only [← Functor.map_comp]
+  congr 2
+  simp [pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom_assoc hcr hr]
 
 end Prism
 

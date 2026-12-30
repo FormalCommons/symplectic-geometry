@@ -58,6 +58,10 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
   unitary frames, and `u (s, t) = κ (t, v (s, t))` past `a` with `v` decaying exponentially; with
   `isInvertible_mfderiv`, the charts have invertible derivatives on the ball, and
   `eventually_norm_lt`, `v → 0` uniformly in `t` along the end.
+* `exists_isLoopChartAtTop_of_isDarbouxLoopChart` and
+  `exists_isLoopChartAtBot_of_isDarbouxLoopChart`, in the namespace `SymplecticGeometry.Floer`:
+  for a given loop of unitary frames `ψ` and a given periodic family `κ` of Darboux charts with
+  `d κ_t (0) = ψ t`, chart data `IsLoopChartAtTop` and `IsLoopChartAtBot` in `ψ` and `κ`.
 * `exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`,
   in the namespace `SymplecticGeometry.Floer`: for `J₀` compatible with `ω`, the same decay
   with `ψ` and `κ` constructed rather than given, as chart data `IsLoopChartAtTop`. The loop of
@@ -68,6 +72,11 @@ exponential decay of `u` towards `γ` (see [Salamon1999], Lecture 2).
 * `exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot`,
   in the namespace `SymplecticGeometry.Floer`: the same at `-∞`, for `s < a`, with the bound
   `C e^{κ' s}`.
+* `exists_isLoopChartAtTop_isLoopChartAtBot`, in the namespace `SymplecticGeometry.Floer`: for
+  two half-cylinders, one converging to `γ` at `+∞` and one at `-∞`, the same `ρ`, `ψ` and `κ`
+  are chart data for both, the first through `IsLoopChartAtTop` and the second through
+  `IsLoopChartAtBot`: the charts are chosen once, and the two theorems above with given charts
+  apply at each end.
 * `exists_pos_eventually_loopC1Dist_add_norm_fderiv_fderiv_sub_le_exp_atTop`, in the namespace
   `SymplecticGeometry.Floer`: the same decay read in the extended chart `φ` at a point `γ t₀` of
   the orbit. Near `t₀` and for `s` large, `u (s, t)` lies in the source of `φ`, and
@@ -511,8 +520,35 @@ theorem IsLoopChartAtBot.eventually_norm_lt (h : IsLoopChartAtBot ω J₀ γ u �
 
 end IsLoopChart
 
+/-- **Chart data at `+∞` in a given periodic family of Darboux charts.** Let `ω`, `H`, `J₀`, `u`
+and `γ` be as in `exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`,
+with `γ 0` a nondegenerate fixed point of the time-one map of `X_H`. Let `ψ` be a loop of unitary
+frames along `γ` for `ω` and `J₀`, and `κ` a periodic family of Darboux charts along `γ` on the
+ball of radius `ρ`, from `Im ⟪·, ·⟫` to `ω`, with `d κ_t (0) = ψ t`
+(`SymplecticGeometry.IsDarbouxLoopChart`). Then there are `a` and `v` such that
+`(ρ, ψ, κ, a, v)` is chart data for `u` at `+∞` in the sense of `IsLoopChartAtTop`. -/
+theorem exists_isLoopChartAtTop_of_isDarbouxLoopChart
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Tames J₀)
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u) (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (hfl : ∀ᶠ s in atTop, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    (hnd : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0))
+    {ψ : ℝ → F →L[ℝ] E} (hψ : IsUnitaryLoopFrame ω J₀ γ.val ψ) {ρ : ℝ} {κ : ℝ × F → M}
+    (hκ : IsDarbouxLoopChart (imInnerSymplecticForm F) ω γ.val ψ ρ κ) :
+    ∃ a v, IsLoopChartAtTop ω J₀ γ.val u ρ ψ κ a v := by
+  obtain ⟨a, v, hvs, hvp, hvκ, hdec⟩ :=
+    exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop hω hH hHper
+      hJ₀ hu hu1 hfl γ hlim hnd hψ hκ.contMDiffOn hκ.periodic hκ.apply_zero hκ.mfderiv_zero
+      hκ.injOn hκ.isSymplecticMapOn hκ.pos le_rfl
+  exact ⟨a, v, hκ, hψ, hvs, hvp, fun s hs t ↦ (hvκ s hs t).1, fun s hs t ↦ (hvκ s hs t).2, hdec⟩
+
 /-- **Exponential `C²` decay of a Floer half-cylinder in a periodic family of Darboux charts.**
-Let `ω`, `H`, `u` and `γ` be as in the theorem above,
+Let `ω`, `H`, `u` and `γ` be as in
 `exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`, with `γ 0` a
 nondegenerate fixed point of the time-one map of `X_H`, but with `J₀` compatible with `ω`
 rather than only tamed, and without `ψ`, `κ` and `r`. Let `F` be a finite-dimensional complex
@@ -540,12 +576,9 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
   -- a loop of unitary frames `ψ` along `γ` and Darboux charts `κ` with derivative `ψ` along `γ`
   obtain ⟨ψ, ρ, κ, hψ, hκ⟩ :=
     SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart hω hH hHper hJ₀ γ hF
-  obtain ⟨a, v, hvs, hvp, hvκ, hdec⟩ :=
-    exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop hω hH hHper
-      hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ.contMDiffOn hκ.periodic hκ.apply_zero hκ.mfderiv_zero
-      hκ.injOn hκ.isSymplecticMapOn hκ.pos le_rfl
-  exact ⟨ρ, ψ, κ, a, v, hκ, hψ, hvs, hvp, fun s hs t ↦ (hvκ s hs t).1,
-    fun s hs t ↦ (hvκ s hs t).2, hdec⟩
+  obtain ⟨a, v, h⟩ := exists_isLoopChartAtTop_of_isDarbouxLoopChart hω hH hHper hJ₀.tames hu
+    hu1 hfl γ hlim hnd hψ hκ
+  exact ⟨ρ, ψ, κ, a, v, h⟩
 
 /-- **A Floer half-cylinder at `-∞`, reflected.** Let `ω` be a symplectic form on a closed
 manifold `M`, `H` a smooth Hamiltonian of period one, `J₀` an almost complex structure, and `u` a
@@ -728,6 +761,33 @@ theorem exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBo
   · rw [TauCeti.fderiv_comp_neg, norm_neg, fderiv_fderiv_comp_neg]
     simpa only [Prod.neg_mk, mul_neg, neg_neg] using hdec (-s) (lt_neg.2 hs) (-t)
 
+/-- **Chart data at `-∞` in a given periodic family of Darboux charts.** The statement of
+`exists_isLoopChartAtTop_of_isDarbouxLoopChart` at `-∞`: let `ω`, `H`, `J₀`, `u` and `γ` be as in
+`exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot`, with `γ 0` a
+nondegenerate fixed point of the time-one map of `X_H`, `ψ` a loop of unitary frames along `γ`
+for `ω` and `J₀`, and `κ` a periodic family of Darboux charts along `γ` on the ball of radius
+`ρ`, from `Im ⟪·, ·⟫` to `ω`, with `d κ_t (0) = ψ t`. Then there are `a` and `v` such that
+`(ρ, ψ, κ, a, v)` is chart data for `u` at `-∞` in the sense of `IsLoopChartAtBot`. -/
+theorem exists_isLoopChartAtBot_of_isDarbouxLoopChart
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Tames J₀)
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u) (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (hfl : ∀ᶠ s in atBot, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    (hnd : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0))
+    {ψ : ℝ → F →L[ℝ] E} (hψ : IsUnitaryLoopFrame ω J₀ γ.val ψ) {ρ : ℝ} {κ : ℝ × F → M}
+    (hκ : IsDarbouxLoopChart (imInnerSymplecticForm F) ω γ.val ψ ρ κ) :
+    ∃ a v, IsLoopChartAtBot ω J₀ γ.val u ρ ψ κ a v := by
+  obtain ⟨a, v, hvs, hvp, hvκ, hdec⟩ :=
+    exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot hω hH hHper
+      hJ₀ hu hu1 hfl γ hlim hnd hψ hκ.contMDiffOn hκ.periodic hκ.apply_zero hκ.mfderiv_zero
+      hκ.injOn hκ.isSymplecticMapOn hκ.pos le_rfl
+  exact ⟨a, v, hκ, hψ, hvs, hvp, fun s hs t ↦ (hvκ s hs t).1, fun s hs t ↦ (hvκ s hs t).2, hdec⟩
+
 /-- **Exponential `C²` decay of a Floer half-cylinder at `-∞` in a periodic family of Darboux
 charts.** The statement of
 `exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop` at
@@ -759,12 +819,49 @@ theorem exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_f
   -- a loop of unitary frames `ψ` along `γ` and Darboux charts `κ` with derivative `ψ` along `γ`
   obtain ⟨ψ, ρ, κ, hψ, hκ⟩ :=
     SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart hω hH hHper hJ₀ γ hF
-  obtain ⟨a, v, hvs, hvp, hvκ, hdec⟩ :=
-    exists_loopChart_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atBot hω hH hHper
-      hJ₀.tames hu hu1 hfl γ hlim hnd hψ hκ.contMDiffOn hκ.periodic hκ.apply_zero hκ.mfderiv_zero
-      hκ.injOn hκ.isSymplecticMapOn hκ.pos le_rfl
-  exact ⟨ρ, ψ, κ, a, v, hκ, hψ, hvs, hvp, fun s hs t ↦ (hvκ s hs t).1,
-    fun s hs t ↦ (hvκ s hs t).2, hdec⟩
+  obtain ⟨a, v, h⟩ := exists_isLoopChartAtBot_of_isDarbouxLoopChart hω hH hHper hJ₀.tames hu
+    hu1 hfl γ hlim hnd hψ hκ
+  exact ⟨ρ, ψ, κ, a, v, h⟩
+
+/-- **One periodic family of Darboux charts for two half-cylinders along the same orbit.** Let
+`ω`, `H`, `J₀`, `γ` and `F` be as in
+`exists_periodic_isSymplecticMapOn_norm_add_norm_fderiv_add_norm_fderiv_fderiv_le_exp_atTop`,
+with `J₀` compatible with `ω` and `γ 0` a nondegenerate fixed point of the time-one map of
+`X_H`. Let `u₁` be a smooth map of period one in `t` solving Floer's equation for `s` large and
+converging to `γ` at `+∞`, and `u₂` one solving it for `s` near `-∞` and converging to `γ` at
+`-∞`. Then there are `ρ`, one loop of unitary frames `ψ` along `γ` and one periodic family `κ`
+of Darboux charts along `γ`, together with `a₁`, `v₁`, `a₂`, `v₂`, such that `(ρ, ψ, κ, a₁, v₁)`
+is chart data for `u₁` at `+∞` (`IsLoopChartAtTop`) and `(ρ, ψ, κ, a₂, v₂)` is chart data for
+`u₂` at `-∞` (`IsLoopChartAtBot`). -/
+theorem exists_isLoopChartAtTop_isLoopChartAtBot
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Compatible J₀)
+    (γ : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hnd : IsNondegenerateFixedPt I
+      (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (H t)) 0 1) (γ.val 0))
+    {u₁ : ℝ × ℝ → M} (hu₁ : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u₁)
+    (hu₁1 : ∀ z : ℝ × ℝ, u₁ (z.1, z.2 + 1) = u₁ z)
+    (hfl₁ : ∀ᶠ s in atTop, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u₁ (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u₁ (s, t)).toLinearMap)
+    (hlim₁ : ∀ t, Tendsto u₁ (atTop ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    {u₂ : ℝ × ℝ → M} (hu₂ : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u₂)
+    (hu₂1 : ∀ z : ℝ × ℝ, u₂ (z.1, z.2 + 1) = u₂ z)
+    (hfl₂ : ∀ᶠ s in atBot, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u₂ (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u₂ (s, t)).toLinearMap)
+    (hlim₂ : ∀ t, Tendsto u₂ (atBot ×ˢ 𝓝 t) (𝓝 (γ.val t)))
+    (hF : Module.finrank ℝ F = Module.finrank ℝ E) :
+    ∃ ρ, ∃ ψ : ℝ → F →L[ℝ] E, ∃ κ a₁ v₁ a₂ v₂, IsLoopChartAtTop ω J₀ γ.val u₁ ρ ψ κ a₁ v₁ ∧
+      IsLoopChartAtBot ω J₀ γ.val u₂ ρ ψ κ a₂ v₂ := by
+  -- one loop of unitary frames `ψ` and one Darboux family `κ` along `γ`, for both ends
+  obtain ⟨ψ, ρ, κ, hψ, hκ⟩ :=
+    SymplecticGeometry.exists_isUnitaryLoopFrame_isDarbouxLoopChart hω hH hHper hJ₀ γ hF
+  obtain ⟨a₁, v₁, h₁⟩ := exists_isLoopChartAtTop_of_isDarbouxLoopChart hω hH hHper hJ₀.tames
+    hu₁ hu₁1 hfl₁ γ hlim₁ hnd hψ hκ
+  obtain ⟨a₂, v₂, h₂⟩ := exists_isLoopChartAtBot_of_isDarbouxLoopChart hω hH hHper hJ₀.tames
+    hu₂ hu₂1 hfl₂ γ hlim₂ hnd hψ hκ
+  exact ⟨ρ, ψ, κ, a₁, v₁, a₂, v₂, h₁, h₂⟩
 
 /-- **Exponential `C²` convergence of a Floer half-cylinder at `+∞`, in the charts along the
 orbit.** Let `ω` be a symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of
