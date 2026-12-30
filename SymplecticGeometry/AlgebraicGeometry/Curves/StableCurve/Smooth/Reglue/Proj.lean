@@ -39,7 +39,8 @@ and rescaling does not change the regluing (`TreeCurve.reglueMove_smul`). Near `
 is continuous in the extra point
 (`TreeCurve.eventually_continuousAt_reglueMove_extraPoint_of_flagPoint`, `Smooth/Reglue/Thick.lean`)
 and the plumbed domain contains a neighbourhood of `a`. Along a line `t ↦ a + t • k` through `a`
-with `k` independent of `a`, the points with `t ≠ 0` near `0` are at no node that stays, so the
+with `k` independent of `a`, the points with `t ≠ 0` near `0` are at no node that stays
+(`TreeCurve.eventually_not_isAtStayingNode_add_smul`, `Smooth/Reglue/Basic.lean`), so the
 first result applies to them; since `Moduli (K ⊕ M)` is Hausdorff and `proj h` continuous, the
 limit at `t = 0` gives the claim at `a`.
 
@@ -117,8 +118,7 @@ theorem eventually_forall_proj_reglueMove_of_isAtStayingNode
         proj h (C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w) = C.reglueBase hC y Z p.1.1 p.1.2 p.2 := by
   -- The moved flag point `Z e *ᵥ ![σ e, 1]` of a branch is nonzero.
   have hne (e : (serreGraph C.data).E) (c : ℂ) : Z e *ᵥ ![c, 1] ≠ 0 := fun h0 ↦
-    hdet e (Matrix.exists_mulVec_eq_zero_iff.1
-      ⟨![c, 1], fun h1 ↦ one_ne_zero (congrFun h1 1), h0⟩)
+    one_ne_zero (congrFun (eq_zero_of_mulVec_eq_zero (hdet e) h0) 1)
   -- Along `p ↦ (p, Z e *ᵥ ![σ e, 1])`, the base point goes to `(((0, 0), x₀), y (inl e))`.
   have hT (e : (serreGraph C.data).E) : Tendsto
       (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
@@ -166,45 +166,21 @@ theorem eventually_forall_proj_reglueMove_of_isAtStayingNode
   -- The point `w` is a nonzero multiple of `a`, and rescaling does not change the regluing.
   obtain ⟨k, hk⟩ := exists_det_ne_zero_of_ne_zero ha
   have hka : (Matrix.of ![k, a]).det ≠ 0 := by rwa [det_of_swap, neg_ne_zero]
-  have hw' : w = ((Matrix.of ![k, w]).det / (Matrix.of ![k, a]).det) • a := by
-    have := det_of_smul_eq_det_of_smul_sub (u := a) (v := w) k
-    rw [hd, zero_smul, sub_zero] at this
-    rw [div_eq_inv_mul, mul_smul, ← this, inv_smul_smul₀ hka]
+  have hw' := eq_det_div_det_smul_of_det_eq_zero hka hd
   have hc0 : (Matrix.of ![k, w]).det / (Matrix.of ![k, a]).det ≠ 0 := fun h0 ↦
     hw (by rw [hw', h0, zero_smul])
   rw [hw', C.reglueMove_smul hC y Z _ _ _ _ _ hc0]
   -- Approach `a` along the line `t ↦ a + t • k`, which leaves the nodes that stay at once.
-  let γ : ℂ → Fin 2 → ℂ := fun t ↦ a + t • k
-  have hγc : Continuous γ := by fun_prop
-  have hγ : Tendsto γ (𝓝[≠] 0) (𝓝 a) := by
-    have := (hγc.tendsto 0).mono_left (nhdsWithin_le_nhds (s := {0}ᶜ))
-    simpa [γ] using this
-  have hdγ (b : Fin 2 → ℂ) (t : ℂ) :
-      (Matrix.of ![b, γ t]).det = (Matrix.of ![b, a]).det + t * (Matrix.of ![b, k]).det := by
-    simp only [γ, det_fin_two, of_apply, cons_val_zero, cons_val_one, Pi.add_apply, Pi.smul_apply,
-      smul_eq_mul]
-    ring
-  have hns : ∀ᶠ t in 𝓝[≠] (0 : ℂ), ¬ C.IsAtStayingNode Z p.1.1 p.1.2 (flagPoint C.data e).1
-      (γ t) := by
-    simp_rw [not_isAtStayingNode_iff]
-    refine eventually_all.2 fun e' ↦ ?_
-    by_cases h0 : (Matrix.of ![Z e' *ᵥ ![p.1.1 e', 1], a]).det = 0
-    · -- Then `k` is independent of the moved flag point of `e'`, which is nonzero.
-      have h1 : (Matrix.of ![Z e' *ᵥ ![p.1.1 e', 1], k]).det ≠ 0 := fun h1 ↦
-        hne e' (p.1.1 e') (eq_zero_of_det_ne_zero_of_det_eq_zero hk
-          (by rw [det_of_swap, h0, neg_zero]) (by rw [det_of_swap, h1, neg_zero]))
-      filter_upwards [self_mem_nhdsWithin] with t ht _ _
-      rw [hdγ, h0, zero_add]
-      exact mul_ne_zero ht h1
-    · have hc' : Continuous fun t ↦ (Matrix.of ![Z e' *ᵥ ![p.1.1 e', 1], γ t]).det := by
-        simp_rw [hdγ]; fun_prop
-      have := hc'.continuousAt.eventually_ne (x := 0) (by rwa [hdγ, zero_mul, add_zero])
-      exact (eventually_nhdsWithin_of_eventually_nhds this).mono fun _ ht _ _ ↦ ht
+  have hγ : Tendsto (fun t : ℂ ↦ a + t • k) (𝓝[≠] 0) (𝓝 a) := by
+    have := ((by fun_prop : Continuous fun t : ℂ ↦ a + t • k).tendsto 0).mono_left
+      (nhdsWithin_le_nhds (s := {0}ᶜ))
+    simpa using this
+  have hns := C.eventually_not_isAtStayingNode_add_smul hdet p.1.1 p.1.2 (flagPoint C.data e).1 hk
   -- Near `a`, points are nonzero and in the plumbed domain, which is open and contains `a`.
   have haP : a ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 (flagPoint C.data e).1 :=
     C.mem_regluePlumbedDomain_of_mem_reglueThickDomain_of_ne_zero hτ (fun e _ _ ↦ hdet e) hm ha
-  have hP' : ∀ᶠ t in 𝓝[≠] (0 : ℂ), γ t ≠ 0 ∧
-      γ t ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 (flagPoint C.data e).1 :=
+  have hP' : ∀ᶠ t in 𝓝[≠] (0 : ℂ), a + t • k ≠ 0 ∧
+      a + t • k ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 (flagPoint C.data e).1 :=
     hγ.eventually ((eventually_ne_nhds ha).and
       ((C.isOpen_regluePlumbedDomain _ _ _ _).eventually_mem haP))
   -- The projection of the regluing is constant along the line and continuous at `a`.
