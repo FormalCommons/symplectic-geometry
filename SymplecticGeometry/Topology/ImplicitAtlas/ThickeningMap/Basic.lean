@@ -45,10 +45,10 @@ atlases (`SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`) are compa
 * When the maps `f_I` are open embeddings, or local homeomorphisms, so are all the derived maps
   (`isOpenEmbedding_regLocusMap`, `isLocalHomeomorph_regLocusMap` and their analogues).
 
-The maps and their proofs follow those first written for shrinkings in
-`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic`, with `g` in place of the
-identity of the base and without asking the maps of thickenings to be open embeddings; the
-shrinking file now takes them from here.
+The maps and their proofs generalize those first written in this library for shrinkings, with
+`g` in place of the identity of the base and without asking the maps of thickenings to be open
+embeddings. A shrinking `S` uses them through `S.toThickeningMap`, with the open embeddings
+`S.isOpenEmbedding_thickeningMap`.
 
 ## References
 

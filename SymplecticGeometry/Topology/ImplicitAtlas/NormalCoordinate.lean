@@ -96,8 +96,9 @@ the slice in `Y` to `Y'`
 `ContinuousMap.restrictPreimage` of the inclusion of `Y`. It is a local homeomorphism
 (`TauCeti.ImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceInterFootprint`), as the
 restriction of `ψ_IJ` to the whole preimage of `Y'` (Tau Ceti's
-`IsLocalHomeomorph.of_isEmbedding_of_range_eq`). The closed strata of a cell-like stratification
-and their boundaries are such sets.
+`IsLocalHomeomorph.of_isEmbedding_of_range_eq`). At `I ⊆ I` it is the inclusion of `Y ↓∩ C_II`
+into `Y` (`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint_self`). The closed strata
+of a cell-like stratification and their boundaries are such sets.
 
 ## References
 
@@ -560,6 +561,16 @@ theorem isLocalHomeomorph_regLocusSliceInterFootprint {I J : Finset A} (h : I �
   refine ⟨?_, fun hy ↦ ⟨⟨⟨y, hy⟩, y.property⟩, rfl⟩⟩
   rintro ⟨z, rfl⟩
   exact z.val.property
+
+/-- On the part `Y ↓∩ C_II` of the slice of `X_I^reg` over itself in a set `Y` of `X_I^reg`, the
+footprint map into `Y` is the inclusion of `Y ↓∩ C_II` into `Y`, since `ψ_II` is the identity
+(`footprintMap_self`). -/
+theorem regLocusSliceInterFootprint_self (I : Finset A) {Y : Set (𝒜.regLocus I)}
+    (hY : ∀ y : 𝒜.regLocusSlice (subset_refl I),
+      𝒜.regLocusSliceFootprint (subset_refl I) y ∈ Y ↔ (y : 𝒜.regLocus I) ∈ Y) :
+    𝒜.regLocusSliceInterFootprint (subset_refl I) hY =
+      ContinuousMap.subtypeVal (Y ↓∩ 𝒜.regLocusSlice (subset_refl I)) :=
+  ContinuousMap.ext fun _ ↦ Subtype.ext (Subtype.ext (𝒜.footprintMap_self I _))
 
 end SliceInter
 

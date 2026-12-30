@@ -168,7 +168,7 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
       γ.val.chart.fibre (b'₀ γ hγ)}
     (t : ∀ γ hγ, α.val.chart.Transition γ.val.chart _ _ (h₀ γ hγ) (b'₀ γ hγ) (e γ hγ))
     (hO : ∀ γ hγ, ⟨_, hp γ hγ⟩ ∈ (t γ hγ).O) :
-    ∃ (y : ThickenedMap Jfam β B) (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0), y.restrict h hz = x ∧
+    ∃ (y : ThickenedMap Jfam β B) (hz : ThickenedMap.VanishesOff A y), y.restrict h hz = x ∧
       y.FollowsTransitions h α ζ t := by
   have hm₂ (γ : B) (hγ : γ.val ∉ A) :=
     x.range_newMarking_point_inr α (hp γ hγ) (hiff γ hγ)
@@ -187,7 +187,7 @@ theorem ThickenedMap.exists_restrict_eq_transition {B : Finset (Datum I M g n)} 
             γ.val.chart.pointOf ((t γ hγ).iso ⟨⟨(d'.b, ζ γ hγ), hp'⟩, hO'⟩) (d'.φ z) := by
     subst hd
     exact ⟨hp γ hγ, hO γ hγ, rfl, fun z ↦ by rw [PresentedMap.coe_newMarkingIso]⟩
-  refine ⟨y, extend_e_of_notMem h x hT _ _ hm₂ _ _, restrict_extend ..,
+  refine ⟨y, vanishesOff_extend .., restrict_extend ..,
     followsTransitions_def.mpr fun γ hγ ↦ ?_⟩
   obtain ⟨hp', hO', hb', hc'⟩ := key γ hγ _
     (extend_presentation_of_mem h x hT _ _ hm₂ _ _ ⟨α, h α.property⟩ α.property)
@@ -211,7 +211,7 @@ at each `γ ∈ B \ A` takes the value of the continuous map `CurveChart.Transit
 at the position `((y.presentation α).b, ζ γ)`, wherever that lies in the open set of `t γ`, and the
 point `v α`, which lies over `(y.presentation α).b`. -/
 theorem ThickenedMap.coe_chartImage_eq_image_restrict {B : Finset (Datum I M g n)} (h : A ⊆ B)
-    (y : ThickenedMap Jfam β B) (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0) (α : A)
+    (y : ThickenedMap Jfam β B) (hz : ThickenedMap.VanishesOff A y) (α : A)
     {ζ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y}
     {b₀ : ∀ γ : B, γ.val ∉ A → α.val.chart.B}
     {y₀ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → α.val.chart.Y}
@@ -276,7 +276,7 @@ theorem thickened.exists_restrict_eq_transition {B : Finset (Datum I M g n)} (h 
       ∃ (hp : ((x.presentation α).b, ζ γ hγ) ∈ α.val.chart.newMarkPositions γ.val.r)
         (hO : ⟨_, hp⟩ ∈ (t γ hγ).O), (t γ hγ).base ⟨_, hO⟩ = b γ hγ) :
     ∃ (y : ThickenedMap Jfam β B) (hy : Finite (CategoryTheory.Aut y))
-      (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0),
+      (hz : ThickenedMap.VanishesOff A y),
       CategoryTheory.ObjectProperty.IsoClasses.mk (y.restrict h hz)
         (ThickenedMap.finite_aut_restrict h hz hy) = c ∧
       y.FollowsTransitions h α ζ t ∧ ∀ γ hγ, (y.presentation γ).b = b γ hγ := by
@@ -329,7 +329,7 @@ theorem thickened.exists_extend
           kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B,
         s (footprintMap h d) = d ∧ (∀ c ∈ O, footprintMap h (s c) = c) ∧
       ∃ (y₀ : ThickenedMap Jfam β B) (hy₀ : Finite (CategoryTheory.Aut y₀))
-        (_ : ∀ γ : B, γ.val ∉ A → y₀.e γ = 0),
+        (_ : ThickenedMap.VanishesOff A y₀),
         CategoryTheory.ObjectProperty.IsoClasses.mk y₀ hy₀ = d.val ∧
       ∃ ζ : ∀ γ : B, γ.val ∉ A → Fin γ.val.r → thickened Jfam g n β A → α.val.chart.Y,
         (∀ γ hγ k, ContinuousOn (ζ γ hγ k) O) ∧
@@ -349,7 +349,7 @@ theorem thickened.exists_extend
             z) ∧
         (∀ γ hγ, ContinuousOn (b γ hγ) O ∧ b γ hγ (footprintMap h d) = (y₀.presentation γ).b) ∧
         ∀ c ∈ O, ∃ (y : ThickenedMap Jfam β B) (hy : Finite (CategoryTheory.Aut y))
-          (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0),
+          (hz : ThickenedMap.VanishesOff A y),
           CategoryTheory.ObjectProperty.IsoClasses.mk (y.restrict h hz)
               (ThickenedMap.finite_aut_restrict h hz hy) = c ∧
           CategoryTheory.ObjectProperty.IsoClasses.mk y hy = (s c).val ∧
@@ -447,7 +447,7 @@ theorem thickened.exists_extend
   classical
   have hext' (c : thickened Jfam g n β A) :
       ∃ (y : ThickenedMap Jfam β B) (hy : Finite (CategoryTheory.Aut y))
-        (hz : ∀ γ : B, γ.val ∉ A → y.e γ = 0),
+        (hz : ThickenedMap.VanishesOff A y),
         (c ∈ O' → CategoryTheory.ObjectProperty.IsoClasses.mk (y.restrict h hz)
           (ThickenedMap.finite_aut_restrict h hz hy) = c ∧ Q c y) ∧ (c = c₀ → y = y₀) := by
     by_cases hcc : c = c₀
