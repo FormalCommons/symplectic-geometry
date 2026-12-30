@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.RingTheory.Finiteness.Defs
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!

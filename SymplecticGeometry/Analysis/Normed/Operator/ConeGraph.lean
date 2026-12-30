@@ -11,6 +11,7 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.Analysis.SpecificLimits.Basic
+import TauCeti.Analysis.Normed.Operator.BoundedLinearMaps
 import TauCeti.Dynamics.HadamardPerron.SlopeTransform
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 
@@ -379,14 +380,10 @@ theorem exists_eventually_map_range_prod_eq_and_tendsto [FiniteDimensional ℝ E
     rw [map_range_prod_eq_range_prod_iff,
       TauCeti.HadamardPerron.eq_slopeTransform_iff (by rwa [hfst])]
     simp [c, hA]
-  have hA : Continuous fun p : (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) × (Eᵤ →L[ℝ] Eₛ) ↦
-      snd ℝ Eₛ Eᵤ ∘L p.1 ∘L p.2.prod (.id ℝ Eᵤ) :=
-    continuous_const.clm_comp (continuous_fst.clm_comp
-      ((prodₗᵢ ℝ).continuous.comp (continuous_snd.prodMk continuous_const)))
   obtain ⟨hA₀, -⟩ := map_range_prod_eq_range_prod_iff.1 h₀
   refine ⟨fun a ↦ TauCeti.HadamardPerron.slopeTransform (c (D a)) (τ a), ?_, ?_⟩
-  · filter_upwards [((hA.tendsto (D₀, τ₀)).comp (hD.prodMk_nhds hτ)).eventually
-      hA₀.eventually_nhds] with a ha
+  · filter_upwards [(tendsto_const_nhds.clm_comp
+      (hD.clm_comp (hτ.clm_prod tendsto_const_nhds))).eventually hA₀.eventually_nhds] with a ha
     exact (key _ _ _ ha).2 rfl
   · rw [(key _ _ _ hA₀).1 h₀]
     exact (TauCeti.HadamardPerron.continuousAt_slopeTransform (by rwa [hfst])).tendsto.comp

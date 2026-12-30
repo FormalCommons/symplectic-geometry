@@ -1,0 +1,86 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+
+/-!
+# Twists of sheaves of modules by a module isomorphic to the ring
+
+For a commutative ring `R` and a sheaf `F` of `R`-modules on a site, this file reads on sections
+the isomorphisms of `SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic` that remove a twist
+`Hom(L, -)` by a module `L` isomorphic to `R`.
+
+## Main declarations
+
+* `CategoryTheory.Sheaf.sheafComposeIhomUnitIso_hom_app_hom_app_apply`: the identification of
+  `Hom(R, F)` with `F` sends a section `φ : R ⟶ F(U)` to `φ 1`.
+* `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply`: for `e : L ≅ R`, the
+  identification of `Hom(L, F)` with `F` evaluates a section at `e⁻¹ 1`.
+* `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit`:
+  swapping two twists and then removing the inner one, by a module isomorphic to `R`, removes it
+  directly.
+-/
+
+public section
+
+universe v u w
+
+namespace CategoryTheory.Sheaf
+
+open MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
+
+variable {R : Type w} [CommRing R]
+
+/-- For a sheaf of `R`-modules, the identification of `Hom(R, F)` with `F` maps a section
+`φ : R ⟶ F(U)` to `φ 1`. -/
+theorem sheafComposeIhomUnitIso_hom_app_hom_app_apply (F : Sheaf J (ModuleCat.{w} R)) (U : Cᵒᵖ)
+    (φ : ((sheafCompose J (ihom (𝟙_ (ModuleCat.{w} R)))).obj F).obj.obj U) :
+    (sheafComposeIhomUnitIso.hom.app F).hom.app U φ =
+      (φ : ModuleCat.of R R ⟶ F.obj.obj U).hom 1 := by
+  rw [sheafComposeIhomUnitIso_hom_app_hom_app]
+  -- `MonoidalClosed.unitNatIso.inv` evaluates at `1` in `ModuleCat` by definition
+  rfl
+
+/-- For a sheaf of `R`-modules and an isomorphism `e : L ≅ R`, the identification
+`(sheafComposeIhomIsoOfIsoUnit e).app F` of `Hom(L, F)` with `F` maps a section `φ : L ⟶ F(U)` to
+`φ (e⁻¹ 1)`. -/
+theorem sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply {L : ModuleCat.{w} R}
+    (e : L ≅ 𝟙_ (ModuleCat.{w} R)) [J.HasSheafCompose (ihom L)] (F : Sheaf J (ModuleCat.{w} R))
+    (U : Cᵒᵖ) (φ : ((sheafCompose J (ihom L)).obj F).obj.obj U) :
+    ((sheafComposeIhomIsoOfIsoUnit e).hom.app F).hom.app U φ =
+      (φ : L ⟶ F.obj.obj U).hom (e.inv.hom (1 : R)) := by
+  rw [sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app, ConcreteCategory.comp_apply]
+  exact ModuleCat.pre_app_hom_apply e.inv _ φ 1
+
+/-- For sheaves of `R`-modules, an `R`-module `L` and an isomorphism `e : L' ≅ R`, the exchange
+`sheafComposeIhomCompIhomIso L L' : Hom(L', Hom(L, F)) ≅ Hom(L, Hom(L', F))` followed by
+`Hom(L, -)` of the identification `(sheafComposeIhomIsoOfIsoUnit e).app F : Hom(L', F) ≅ F` is the
+identification `sheafComposeIhomIsoOfIsoUnit e` at `Hom(L, F)`: on sections, both evaluate a map
+`L' ⟶ Hom(L, F(U))` at `e⁻¹ 1`. -/
+@[reassoc]
+theorem sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit
+    (L : ModuleCat.{w} R) {L' : ModuleCat.{w} R} (e : L' ≅ 𝟙_ (ModuleCat.{w} R))
+    [J.HasSheafCompose (ihom L)] [J.HasSheafCompose (ihom L')] (F : Sheaf J (ModuleCat.{w} R)) :
+    (sheafComposeIhomCompIhomIso L L').hom.app F ≫
+        (sheafCompose J (ihom L)).map ((sheafComposeIhomIsoOfIsoUnit e).hom.app F) =
+      (sheafComposeIhomIsoOfIsoUnit e).hom.app ((sheafCompose J (ihom L)).obj F) := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  refine ModuleCat.hom_ext (LinearMap.ext fun φ ↦ ?_)
+  refine ModuleCat.hom_ext (LinearMap.ext fun a ↦ ?_)
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ModuleCat.hom_comp,
+    LinearMap.comp_apply, sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply, sheafCompose_map_hom,
+    Functor.whiskerRight_app, ModuleCat.ihom_map_hom_apply,
+    sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply, sheafComposeIhomCompIhomIso_hom_app_hom_app]
+  exact ModuleCat.ihomCompIhomIso_hom_app_hom_apply_hom_apply φ a _
+
+end CategoryTheory.Sheaf
+
+end

@@ -161,10 +161,8 @@ theorem singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map_assoc
       P.fst.singularCochainComplexIntChainsHom k ≫ h =
     P.singularCochainComplexIntChainsHom k ≫
       (ChainComplex.linearYonedaFunctor ℤ (ModuleCat.of ℤ k)).map
-        (P.singularChainComplexπ (ModuleCat.of ℤ (ULift.{w} ℤ))).op ≫ h :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map
-      k P) h).trans (Category.assoc _ _ _)
+        (P.singularChainComplexπ (ModuleCat.of ℤ (ULift.{w} ℤ))).op ≫ h := by
+  apply reassoc_of% @singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map
 
 /-- The comparison of relative cochains is an isomorphism, by the four lemma applied to the
 morphism of cochain sequences of the pair given by the comparisons of relative, ambient and
@@ -345,14 +343,11 @@ theorem singularKronecker_singularCohomologyIntChainsIso_hom (p : ℕ)
           (SSetPair.intCastChainMap k (toSSetPair.obj P)).f p ≫
             (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map φ ≫
               (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom =
-        HomologicalComplex.cyclesMap (SSetPair.intCastChainMap k (toSSetPair.obj P)) p ≫
-          (((P.singularChainComplex (ModuleCat.of k k)).sc p).mapCyclesIso
-            (ModuleCat.restrictScalars.{w} (algebraMap ℤ k))).hom ≫
-            (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
-              ((P.singularChainComplex (ModuleCat.of k k)).iCycles p ≫ φ) ≫
-                (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
-    rw [Functor.map_comp_assoc,
-      HomologicalComplex.cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles_assoc]
+        SSetPair.intCastCyclesMap k (toSSetPair.obj P) p ≫
+          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
+            ((P.singularChainComplex (ModuleCat.of k k)).iCycles p ≫ φ) ≫
+              (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
+    rw [Functor.map_comp_assoc, SSetPair.intCastCyclesMap_iCycles_assoc]
   exact key _
 
 /-- **Integral and `k`-linear pairings, on elements.** For a class `c ∈ Hᵖ(X, A; k)` and an

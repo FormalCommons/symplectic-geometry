@@ -35,8 +35,9 @@ The open set of the remarking is the preimage of the open set of
 `genusZeroTree b` with its auxiliary marks moved (`TreeCurve.remarkTree`), which is stable
 there, followed by an isomorphism onto `genusZeroTree` of the new base point, since both trees have
 the point `remarkBase` of `Moduli (Fin 2 ⊕ Fin r)` (`TreeCurve.nonempty_iso_iff_toModuli_eq`).
-On the glued curves it is `remarkMove`, by `StableCurve.remarkMove_eq_fiberHomeomorph`. At `b₀`
-with its marks, `remarkMove` is the identity (`StableCurve.remarkMove_markSection`).
+On the glued curves it is `remarkMove`, by `StableCurve.remarkMove_eq_fiberHomeomorph`
+(`StableCurve.coe_fibreHomeomorph_genusZeroRemarkIso_eq_remarkMove`). At `b₀` with its marks,
+`remarkMove` is the identity (`StableCurve.remarkMove_markSection`).
 
 ## Main definitions
 
@@ -171,6 +172,21 @@ theorem toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst
     (genusZeroTree b).toModuli (isStable_genusZeroTree b) = (genusZeroRemarkPair r (b, y)).1 :=
   (toModuli_genusZeroTree b).trans (genusZeroRemarkPair_fst (b, y)).symm
 
+/-- **The auxiliary marks lifted, on the glued curve.** For a position `x` of the auxiliary marks
+of the curve over `b`, the point of the glued curve of `genusZeroTree b` that `fiberHomeomorph`
+sends to the lift of `x j` is the class of `x j`. -/
+theorem fiberPoints_genusZeroRemarkPair
+    (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxiliaryPositions) (j : Fin r) :
+    fiberPoints (isStable_genusZeroTree b) (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)
+      (proj_eq_of_mem_remarkPositions (genusZeroRemarkPair_mem_remarkPositions hx)) j =
+        Quotient.mk _ (x j) := by
+  refine (fiberHomeomorph (isStable_genusZeroTree b)).injective (Subtype.ext ?_)
+  rw [coe_fiberHomeomorph_fiberPoints, genusZeroRemarkPair_snd]
+  have h := (genusZeroChart r).incl_normalizationLift b
+    ((Marking.mem_auxiliaryPositions_iff.1 hx).2 j).1
+  rw [genusZeroChart_incl_apply, genusZeroChart_fibreHomeomorph] at h
+  exact h.trans (coe_genusZeroFibreHomeomorph b _)
+
 /-- **The auxiliary marks lifted and brought back.** For a position `x` of the auxiliary marks of
 the curve over `b`, the point of the glued curve of `genusZeroTree b` that `fiberHomeomorph` sends
 to the lift of `x j` lifts back to `x j`. -/
@@ -178,14 +194,37 @@ theorem out_fiberPoints_genusZeroRemarkPair
     (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxiliaryPositions) (j : Fin r) :
     (fiberPoints (isStable_genusZeroTree b) (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)
       (proj_eq_of_mem_remarkPositions (genusZeroRemarkPair_mem_remarkPositions hx)) j).out =
-        x j := by
-  have hz := (Marking.mem_auxiliaryPositions_iff.1 hx).2 j |>.1
-  refine (congrArg Quotient.out ?_).trans (out_mk_of_notMem_flagPointSet hz)
-  refine (fiberHomeomorph (isStable_genusZeroTree b)).injective (Subtype.ext ?_)
-  rw [coe_fiberHomeomorph_fiberPoints, genusZeroRemarkPair_snd]
-  have h := (genusZeroChart r).incl_normalizationLift b hz
-  rw [genusZeroChart_incl_apply, genusZeroChart_fibreHomeomorph] at h
-  exact h.trans (coe_genusZeroFibreHomeomorph b _)
+        x j :=
+  (congrArg Quotient.out (fiberPoints_genusZeroRemarkPair hx j)).trans
+    (out_mk_of_notMem_flagPointSet ((Marking.mem_auxiliaryPositions_iff.1 hx).2 j).1)
+
+/-- **The lifted marks are the points `fiberSmoothPoints`.** For a position `x` of the auxiliary
+marks of the curve over `b` and points `y j` of the glued curve of `genusZeroTree b`, off its
+nodes, that are the classes of the points `x j`, the pair of `b` and the lift of `x` is the point
+of `genusZeroTree b` together with the points `fiberSmoothPoints` of `y`. -/
+theorem genusZeroRemarkPair_eq_fiberSmoothPoints {y : Fin r → GluedCurve (genusZeroTree b).data}
+    (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxiliaryPositions)
+    (hgn : ∀ j, y j ∉ nodeSet (genusZeroTree b).data) (hm : ∀ j, y j = Quotient.mk _ (x j)) :
+    genusZeroRemarkPair r (b, (genusZeroChart r).normalizationLift b ∘ x) =
+      ((genusZeroTree b).toModuli (isStable_genusZeroTree b),
+        fiberSmoothPoints (isStable_genusZeroTree b) hgn) := by
+  refine Prod.ext (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _).symm
+    (funext fun j ↦ Subtype.ext ?_)
+  rw [coe_fiberSmoothPoints, hm j, ← fiberPoints_genusZeroRemarkPair hx j,
+    coe_fiberHomeomorph_fiberPoints]
+
+/-- **The tree with moved marks stays stable while each mark stays on its component.** For a
+position `x` of the auxiliary marks of the curve over `b` with each point `x j` on the component
+of the mark `inr j`, the tree `genusZeroTree b` with its marks moved to the lift of `x` is
+stable. -/
+theorem isStable_remarkTree_genusZeroRemarkPair
+    (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxiliaryPositions)
+    (hc : ∀ j, (x j).1 = ((genusZeroTree b).marking.point (.inr j)).1) :
+    (remarkTree (isStable_genusZeroTree b) (genusZeroRemarkPair_mem_remarkPositions hx)
+      (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).IsStable :=
+  (isStable_moveMarks_iff fun j ↦
+    (congrArg Sigma.fst (out_fiberPoints_genusZeroRemarkPair hx j)).trans (hc j)).2
+      (isStable_genusZeroTree b)
 
 /-- **The tree with moved marks is the tree over the new point.** For a position `x` of the
 auxiliary marks of the curve over `b` at which the tree `genusZeroTree b` with its marks moved
@@ -264,6 +303,33 @@ theorem coe_fibreHomeomorph_genusZeroRemarkIso
     (NodalGluing.Iso.gluedCurveHomeomorph_mk (genusZeroRemarkTreeIso hx hC').toIso z)).symm.trans
     (coe_fiberHomeomorph_gluedCurveHomeomorph (genusZeroRemarkTreeIso hx hC') hC'
       (isStable_genusZeroTree _) _)
+
+/-- **The arrow that moves the marks is `remarkMove`.** The image in
+`Moduli (Option (Fin 2 ⊕ Fin r))` of the point that `genusZeroRemarkIso` sends a point `z` to is
+the image under `remarkMove`, at the pair of `b` and the lift of `x`, of the point of the fibre
+over `b` that `fiberHomeomorph` of `genusZeroTree b` gives for `z`. -/
+theorem coe_fibreHomeomorph_genusZeroRemarkIso_eq_remarkMove
+    (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxiliaryPositions)
+    (hC' : (remarkTree (isStable_genusZeroTree b) (genusZeroRemarkPair_mem_remarkPositions hx)
+      (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).IsStable)
+    (z : Σ i, ((genusZeroChart r).fibre b).X i) :
+    ((genusZeroChart r).fibreHomeomorph _
+        (Quotient.mk _ ((genusZeroRemarkIso hx hC').toIso z)) : (genusZeroChart r).X) =
+      remarkMove Fact.out (genusZeroRemarkPair r (b, (genusZeroChart r).normalizationLift b ∘ x))
+        (fiberHomeomorph (isStable_genusZeroTree b) (Quotient.mk _ z)) := by
+  have hb := toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst (b := b)
+    ((genusZeroChart r).normalizationLift b ∘ x)
+  have hw : proj Fact.out (fiberHomeomorph (isStable_genusZeroTree b) (Quotient.mk _ z) :
+      Moduli (Option (Fin 2 ⊕ Fin r))) = (genusZeroRemarkPair r
+        (b, (genusZeroChart r).normalizationLift b ∘ x)).1 :=
+    (fiberHomeomorph _ (Quotient.mk _ z)).property.trans hb
+  refine (coe_fibreHomeomorph_genusZeroRemarkIso hx hC' z).trans ?_
+  refine Eq.trans ?_ (remarkMove_eq_fiberHomeomorph
+    (genusZeroRemarkPair_mem_remarkPositions hx) _ hb hC' hw).symm
+  -- The point `⟨↑w, _⟩` of the fibre is `w` by eta for structures.
+  exact congrArg (fun w ↦ (fiberHomeomorph hC' w : Moduli (Option (Fin 2 ⊕ Fin r))))
+    ((fiberHomeomorph (isStable_genusZeroTree b)).symm_apply_apply _).symm
+
 end RemarkIso
 
 
@@ -306,23 +372,11 @@ def genusZeroRemarking (b₀ : (genusZeroChart r).B) : (genusZeroChart r).Remark
         fun q hq ↦ ⟨hmem q.1 hq.1, genusZeroChart_proj_incl_eq_iff.1 hq.2⟩)
     iso := fun {b} x hx hU' ↦ genusZeroRemarkIso hx (hU.choose_spec.2.2.1 _
       ⟨hU', genusZeroRemarkPair_mem_remarkPositions hx⟩ _ _)
-    fibreHomeomorph_iso := fun {b} x hx hU' z ↦ by
-      have hp := genusZeroRemarkPair_mem_remarkPositions hx
-      have hb := toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst (b := b)
-        ((genusZeroChart r).normalizationLift b ∘ x)
-      have hC' := hU.choose_spec.2.2.1 _ ⟨hU', hp⟩ (isStable_genusZeroTree b) hb
-      have hw : proj Fact.out (fiberHomeomorph (isStable_genusZeroTree b) (Quotient.mk _ z) :
-          Moduli (Option (Fin 2 ⊕ Fin r))) = (genusZeroRemarkPair r
-            (b, (genusZeroChart r).normalizationLift b ∘ x)).1 :=
-        (fiberHomeomorph _ (Quotient.mk _ z)).property.trans hb
-      refine (coe_fibreHomeomorph_genusZeroRemarkIso hx hC' z).trans ?_
-      refine Eq.trans ?_ (congrArg (remarkMove Fact.out (genusZeroRemarkPair r
-        (b, (genusZeroChart r).normalizationLift b ∘ x)))
-          (coe_genusZeroFibreHomeomorph b (Quotient.mk _ z))).symm
-      refine Eq.trans ?_ (remarkMove_eq_fiberHomeomorph hp _ hb hC' hw).symm
-      -- The point `⟨↑w, _⟩` of the fibre is `w` by eta for structures.
-      exact congrArg (fun w ↦ (fiberHomeomorph hC' w : Moduli (Option (Fin 2 ⊕ Fin r))))
-        ((fiberHomeomorph (isStable_genusZeroTree b)).symm_apply_apply _).symm
+    fibreHomeomorph_iso := fun {b} x hx _ z ↦
+      (coe_fibreHomeomorph_genusZeroRemarkIso_eq_remarkMove hx _ z).trans
+        (congrArg (remarkMove Fact.out (genusZeroRemarkPair r
+          (b, (genusZeroChart r).normalizationLift b ∘ x)))
+            (coe_genusZeroFibreHomeomorph b (Quotient.mk _ z))).symm
     move_center x _ := (congrArg (fun p ↦ remarkMove Fact.out p x)
       (genusZeroRemarkPair_markSection b₀)).trans (remarkMove_markSection _ x) }
 

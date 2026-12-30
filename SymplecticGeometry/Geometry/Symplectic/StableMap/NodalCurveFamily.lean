@@ -58,6 +58,9 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
   complex structure.
 * `SymplecticGeometry.NodalCurveFamily.antilinearForms`: the relative antilinear forms at a smooth
   point, as a real vector space.
+* `SymplecticGeometry.NodalCurveFamily.IsHolomorphicAt`: holomorphy at a point of a map from a
+  Riemann surface into the smooth locus: real differentiable there, with a differential that takes
+  vertical values and is complex linear for the complex structure of the fibre.
 * `SymplecticGeometry.NodalCurveFamily.RelativeForms`: the families of real linear maps from the
   vertical tangent spaces to the tangent spaces of a manifold `M`, over `Y × M`;
   `NodalCurveFamily.smoothRelativeForms` are those that are locally restrictions of smooth
@@ -81,6 +84,8 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
   open neighbourhood.
 * `SymplecticGeometry.NodalCurveFamily.finrank_verticalSpace`: the vertical tangent spaces have
   real dimension two.
+* `SymplecticGeometry.NodalCurveFamily.IsHolomorphicAt.comp`: precomposition with a map of
+  Riemann surfaces whose differential is complex linear keeps holomorphy.
 
 ## References
 
@@ -332,6 +337,114 @@ theorem mem_antilinearForms_iff {y : Y} {W : Type*} [AddCommGroup W] [Module ℝ
     L ∈ F.antilinearForms y J' ↔ ∀ v, L (F.verticalStructure y v) = -J' (L v) := by
   rw [antilinearForms_def, mem_complexAntilinearMaps]
   exact ⟨fun h v ↦ h.apply v, isComplexAntilinear_of_apply⟩
+
+section Holomorphic
+
+variable {N : Type*} [TopologicalSpace N] [ChartedSpace ℂ N]
+
+/-- **Holomorphy at a point of a map from a Riemann surface into the smooth locus.** A map
+`f : N → Y` from a complex curve `N` into the smooth locus of the family is holomorphic at `z`
+when it is real differentiable at `z`, its differential at `z` takes values in the vertical
+tangent space at `f z`, and this differential, as a map into the vertical tangent space, is
+complex linear from multiplication by `i` to the complex structure `F.verticalStructure (f z)` of
+the fibre. -/
+def IsHolomorphicAt (f : N → Y) (z : N) : Prop :=
+  MDifferentiableAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z ∧
+    ∃ hv : ∀ w : ℂ, mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z w ∈ F.verticalSpace (f z),
+      IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+        (F.verticalStructure (f z)).toLinearMap
+        (LinearMap.codRestrict _
+          (mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)
+
+theorem isHolomorphicAt_iff {f : N → Y} {z : N} :
+    F.IsHolomorphicAt f z ↔
+      MDifferentiableAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z ∧
+        ∃ hv : ∀ w : ℂ, mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z w ∈ F.verticalSpace (f z),
+          IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+            (F.verticalStructure (f z)).toLinearMap
+            (LinearMap.codRestrict _
+              (mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) :=
+  Iff.rfl
+
+/-- A map is holomorphic at `z` exactly when it is real differentiable there, its differential
+takes vertical values, and its differential sends `i • w` to the complex structure of the fibre
+applied to the image of `w`. -/
+theorem isHolomorphicAt_iff_mfderiv_I_smul {f : N → Y} {z : N} :
+    F.IsHolomorphicAt f z ↔
+      MDifferentiableAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z ∧
+        ∃ hv : ∀ w : ℂ, mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z w ∈ F.verticalSpace (f z),
+          ∀ w : ℂ, mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z (Complex.I • w) =
+            F.verticalStructure (f z) ⟨_, hv w⟩ := by
+  refine F.isHolomorphicAt_iff.trans (and_congr_right fun _ ↦ exists_congr fun hv ↦ ?_)
+  refine ⟨fun h w ↦ congrArg Subtype.val (h.apply w), fun h ↦ isComplexLinear_of_apply fun w ↦ ?_⟩
+  exact Subtype.ext (h w)
+
+namespace IsHolomorphicAt
+
+variable {F} {f : N → Y} {z : N}
+
+/-- A map holomorphic at a point is real differentiable there. -/
+theorem mdifferentiableAt (h : F.IsHolomorphicAt f z) :
+    MDifferentiableAt 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z :=
+  (F.isHolomorphicAt_iff.1 h).1
+
+/-- The differential at `z` of a map holomorphic at `z` takes vertical values. -/
+theorem mfderiv_mem_verticalSpace (h : F.IsHolomorphicAt f z) (w : ℂ) :
+    mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z w ∈ F.verticalSpace (f z) :=
+  (F.isHolomorphicAt_iff.1 h).2.1 w
+
+/-- The differential at `z` of a map holomorphic at `z`, as a map into the vertical tangent
+space, is complex linear from multiplication by `i` to the complex structure of the fibre. -/
+theorem isComplexLinear (h : F.IsHolomorphicAt f z) :
+    IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      (F.verticalStructure (f z)).toLinearMap
+      (LinearMap.codRestrict _
+        (mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _)
+        h.mfderiv_mem_verticalSpace) :=
+  (F.isHolomorphicAt_iff.1 h).2.2
+
+/-- The differential at `z` of a map holomorphic at `z` sends `i • w` to the complex structure of
+the fibre applied to the image of `w`. -/
+theorem mfderiv_I_smul (h : F.IsHolomorphicAt f z) (w : ℂ) :
+    mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f z (Complex.I • w) =
+      F.verticalStructure (f z) ⟨_, h.mfderiv_mem_verticalSpace w⟩ :=
+  (F.isHolomorphicAt_iff_mfderiv_I_smul.1 h).2.2 w
+
+variable {N' : Type*} [TopologicalSpace N'] [ChartedSpace ℂ N']
+
+/-- **Precomposition keeps holomorphy.** If `f` is holomorphic at `g z'`, and `g : N' → N` is
+real differentiable at `z'` with a differential that commutes with multiplication by `i`, then
+`f ∘ g` is holomorphic at `z'`. -/
+theorem comp {g : N' → N} {z' : N'} (hf : F.IsHolomorphicAt f (g z'))
+    (hg : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) g z')
+    (hl : IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) g z').toLinearMap) :
+    F.IsHolomorphicAt (f ∘ g) z' := by
+  have hD := mfderiv_comp z' hf.mdifferentiableAt hg
+  have hD' (w : ℂ) : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (f ∘ g) z' w =
+      mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) f (g z') (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) g z' w) :=
+    DFunLike.congr_fun hD w
+  have hv (w : ℂ) :
+      mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (f ∘ g) z' w ∈ F.verticalSpace ((f ∘ g) z') := by
+    rw [hD']
+    exact hf.mfderiv_mem_verticalSpace _
+  refine F.isHolomorphicAt_iff_mfderiv_I_smul.2 ⟨hf.mdifferentiableAt.comp z' hg, hv, fun w ↦ ?_⟩
+  have hw : mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) g z' (Complex.I • w) =
+      DistribSMul.toLinearMap ℝ ℂ Complex.I (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) g z' w) :=
+    hl.apply w
+  rw [hD', hw]
+  refine (hf.mfderiv_I_smul _).trans ?_
+  have he : (⟨_, hf.mfderiv_mem_verticalSpace _⟩ : F.verticalSpace (f (g z'))) = ⟨_, hv w⟩ :=
+    Subtype.ext (hD' w).symm
+  rw [he]
+  -- The base points `f (g z')` and `(f ∘ g) z'` agree by `Function.comp_apply`, but the
+  -- vertical spaces at them are dependent types, which `rw` cannot change.
+  rfl
+
+end IsHolomorphicAt
+
+end Holomorphic
 
 section RelativeForms
 

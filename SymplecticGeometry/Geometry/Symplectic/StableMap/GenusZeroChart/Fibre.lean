@@ -31,7 +31,7 @@ nodes into the node locus (`coe_fiberHomeomorph_mem_nodeLocus_iff`). The lift of
 normalization is `StableCurve.normalizationLift` read in `GenusZeroSmoothLocus r`, and its
 differentiability, verticality and complex linearity carry over to the new model through the
 change of coordinates `genusZeroModelEquiv r` on the base factor
-(`mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp`). The
+(`isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp`). The
 mark sections are `markSectionSmoothLocus` read on the new models; they pass through the marks
 of the tree by `TreeCurve.fiberHomeomorph_mark`.
 
@@ -187,10 +187,9 @@ theorem exists_genusZeroNormalizationLift (b : GenusZeroBase r) :
   refine ⟨genusZeroSmoothLocusHomeomorph r ∘ normalizationLift hC, fun z hz ↦ ⟨?_, ?_⟩⟩
   · rw [genusZeroNodalCurveFamily_incl_apply, Function.comp_apply, Homeomorph.symm_apply_apply,
       coe_genusZeroFibreHomeomorph, coe_normalizationLift hC hz]
-  · exact mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp
-      ((contMDiffAt_normalizationLift hC hz).mdifferentiableAt (by simp))
-      (mfderiv_normalizationLift_mem_verticalSpace hC hz)
-      (isComplexLinear_mfderiv_normalizationLift hC hz)
+  · exact (genusZeroNodalCurveFamily r).isHolomorphicAt_iff.1
+      (isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp
+        (isHolomorphicAt_normalizationLift hC hz))
 
 /-- **The sections of the marks are smooth.** -/
 theorem contMDiff_genusZeroMarkSection (k : Fin 2 ⊕ Fin r) :

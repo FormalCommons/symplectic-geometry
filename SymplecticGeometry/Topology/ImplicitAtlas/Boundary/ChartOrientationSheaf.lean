@@ -84,6 +84,8 @@ sign implicit. Where `regLocusDim I = 0` the raw map on `X_I^reg` is zero, and s
 * `TauCeti.ImplicitAtlasWithBoundary.footprintInteriorOpens I`: the open subset `V_I ∖ ∂X` of
   `V_I`, the complement of the range of `i_I` (`range_footprintBoundaryInclusion`); write `u_I`
   for its inclusion.
+* `TauCeti.ImplicitAtlasWithBoundary.coe_regZeroSetFootprint_mem_iff`: a point of the regular zero
+  set `Z_I` has its footprint on `∂X` exactly when it lies on the boundary `∂X_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheaf_shortExact`: the sequence
   `0 ⟶ (u_I)_! u_I^* 𝓛_I ⟶ 𝓛_I ⟶ (i_I)_* 𝓛^∂_I ⟶ 0`, whose first map is the counit of
   extension by zero and whose second is `δ'_I`, is short exact. It is checked on stalks, as
@@ -290,6 +292,13 @@ theorem mem_footprintInteriorOpens {I : Finset A} {x : 𝒜.footprint I} :
     x ∈ 𝒜.footprintInteriorOpens I ↔ (x : X) ∉ bd :=
   Iff.rfl
 
+/-- A point of the regular zero set `Z_I` has its footprint on the boundary `∂X` exactly when it
+lies on the boundary `∂X_I` of the thickening. -/
+theorem coe_regZeroSetFootprint_mem_iff (I : Finset A) (x : 𝒜.regZeroSet I) :
+    (𝒜.regZeroSetFootprint I x : X) ∈ bd ↔ ((x : 𝒜.regLocus I) : T I) ∈ 𝒜.boundary I := by
+  rw [ImplicitAtlas.Core.coe_regZeroSetFootprint_apply, ← Set.mem_preimage, ← 𝒜.boundary_empty,
+    𝒜.footprintMap_mem_boundary_iff]
+
 /-- The range of the inclusion `i_I : ∂V_I → V_I` is the set of points of `V_I` on the boundary
 `∂X`. -/
 theorem range_footprintBoundaryInclusion (I : Finset A) :
@@ -441,13 +450,7 @@ theorem stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap_assoc
         Presheaf.stalkSpecializes _ (specializes_of_eq
           (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion_apply I z)) ≫
         Presheaf.stalkPushforward _ _ _ _ ≫ h := by
-  refine (congrArg (CategoryStruct.comp _) (Category.assoc _ _ _).symm).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  refine (eq_whisker (𝒜.stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap k I z)
-    h).trans ?_
-  refine (Category.assoc _ _ _).trans ?_
-  refine congrArg (CategoryStruct.comp _) ((Category.assoc _ _ _).trans ?_)
-  exact congrArg (CategoryStruct.comp _) (Category.assoc _ _ _)
+  apply reassoc_of% @stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap
 
 /-- **The untwisted raw boundary map is an isomorphism on stalks** at the points `j'_I z` of
 `Z^∂_I`. Of its two factors (`regZeroSetOrientationSheafUntwistedBoundaryMap_def`), the
