@@ -107,24 +107,13 @@ theorem eventually_incl_genusZeroReglueGlueLift :
   exact hp _ z.1 _ hw hz hn
 
 /-- **The lift is holomorphic off the nodes that stay.** Near the center, at every point `z` of
-the plumbed domain that is not a node that stays, `genusZeroReglueGlueLift ζ p` is real
-differentiable, and its differential takes values in the vertical space of the family of the chart
-and is complex linear from multiplication by `i` to the complex structure of the fibre. -/
+the plumbed domain that is not a node that stays, `genusZeroReglueGlueLift ζ p` is holomorphic at
+`z` into the smooth locus of the family of the chart. -/
 theorem eventually_holomorphic_genusZeroReglueGlueLift :
     ∀ᶠ p in 𝓝 ((0, 0, ((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr) :
         (genusZeroChart r).ReglueParam b₀),
       ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
-        MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-            (genusZeroReglueGlueLift ζ p) z ∧
-          ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-              (genusZeroReglueGlueLift ζ p) z v ∈
-                (genusZeroChart r).family.verticalSpace (genusZeroReglueGlueLift ζ p z),
-            IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-              ((genusZeroChart r).family.verticalStructure
-                (genusZeroReglueGlueLift ζ p z)).toLinearMap
-              (LinearMap.codRestrict _
-                (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-                  (genusZeroReglueGlueLift ζ p) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) := by
+        (genusZeroChart r).family.IsHolomorphicAt (genusZeroReglueGlueLift ζ p) z := by
   have hy := eq_of_det_genusZeroSpecialVector_eq_zero ζ
   have hZ := genusZeroSpecialVector_inl ζ
   have hdet : ∀ e, (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ).det ≠ 0 :=
@@ -168,9 +157,8 @@ theorem eventually_holomorphic_genusZeroReglueGlueLift :
   -- search finds the charts of the normalization only on the first.
   let z₁ : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ := z
   rw [hf]
-  exact (genusZeroNodalCurveFamily r).isHolomorphicAt_iff.1
-    (isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp (z := z₁)
-      ((nodalCurveFamily (Fin 2 ⊕ Fin r)).isHolomorphicAt_iff.2 ⟨hd, hv', hl⟩))
+  exact isHolomorphicAt_genusZeroSmoothLocusHomeomorph_comp (z := z₁)
+    ((nodalCurveFamily (Fin 2 ⊕ Fin r)).isHolomorphicAt_iff.2 ⟨hd, hv', hl⟩)
 
 /-- **The lift is smooth in the marks and the point for fixed `(σ, τ)`.** There is an open set `U`
 of chart parameters that contains the center such that for all `(σ, τ)` the map

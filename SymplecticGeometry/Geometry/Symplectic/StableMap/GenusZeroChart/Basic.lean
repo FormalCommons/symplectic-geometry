@@ -91,7 +91,8 @@ with its base, family and fibres as those of the universal curve. -/
   isStableDomainCurve_fibre b := (isStable_genusZeroTree b).isStableDomainCurve
   fibreHomeomorph := genusZeroFibreHomeomorph
   fibreHomeomorph_mem_nodes_iff := genusZeroFibreHomeomorph_mem_nodes_iff
-  exists_normalizationLift := exists_genusZeroNormalizationLift
+  exists_normalizationLift b := (exists_genusZeroNormalizationLift b).imp fun _ hf z hz ↦
+    ⟨(hf z hz).1, (genusZeroNodalCurveFamily r).isHolomorphicAt_iff.1 (hf z hz).2⟩
   markSection := genusZeroMarkSection r
   contMDiff_markSection := contMDiff_genusZeroMarkSection
   incl_markSection := incl_genusZeroMarkSection

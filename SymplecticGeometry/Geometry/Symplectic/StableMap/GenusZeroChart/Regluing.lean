@@ -168,16 +168,7 @@ private structure GenusZeroReglueGood (V : Set ((genusZeroChart r).ReglueParam b
   incl_glueLift : ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
     (genusZeroChart r).family.incl (genusZeroReglueGlueLift ζ p z) = genusZeroReglueGlue ζ p z
   holomorphic_glueLift : ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
-    MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-        (genusZeroReglueGlueLift ζ p) z ∧
-      ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-          (genusZeroReglueGlueLift ζ p) z v ∈
-            (genusZeroChart r).family.verticalSpace (genusZeroReglueGlueLift ζ p z),
-        IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-          ((genusZeroChart r).family.verticalStructure (genusZeroReglueGlueLift ζ p z)).toLinearMap
-          (LinearMap.codRestrict _
-            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-              (genusZeroReglueGlueLift ζ p) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)
+    (genusZeroChart r).family.IsHolomorphicAt (genusZeroReglueGlueLift ζ p) z
   fst_eq : ∀ j : Fin r, (p.2.2 j).1 = ((genusZeroTree b₀).marking.point (.inr j)).1
   base_zero_zero : p.2.2 ∈ ((genusZeroChart r).fibre b₀).marking.auxiliaryPositions →
     genusZeroReglueBase ζ ((0, 0, p.2.2) : (genusZeroChart r).ReglueParam b₀) =
