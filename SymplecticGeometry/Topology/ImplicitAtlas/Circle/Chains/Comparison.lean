@@ -258,6 +258,24 @@ theorem thomCapMap_eq_pushforwardCapChainMap_thomPair (P : CirclePair.{u})
   exact congrArg (_ ≫ ·) ((congrArg (· ≫ _) h').trans
     ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))))
 
+/-- **`thomCapMap` through the Thom pair, on the absolute chains**, when the subspace $Y'$ of `P`
+is empty: `thomCapMap_eq_pushforwardCapChainMap_thomPair` with its first `eqToHom` moved to the
+left side, so that `thomCapMap`, read on the singular chains of $L_Y$, is the identity of $L_Y$
+into the Thom pair, then Tau Ceti's `TopPair.pushforwardCapChainMap` for `thomCocycle R P`, then
+the quotient map to the relative chains of $(B(Y), B(Y'))$. -/
+theorem eqToHom_comp_thomCapMap (P : CirclePair.{u}) [IsEmpty (CirclePair.forget.obj P).snd] :
+    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap R P =
+      TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R) ≫
+        (thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap
+          (Y := (base.obj P).fst) (thomPairProj (ULift.{u} ℂ) (lineBundle P)) (ModuleCat.of R R) _
+          (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+            (ModuleCat.of R R) R (ModuleCat.of R R)).iCycles _ (thomCocycle R P))
+          (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P)) ≫
+        extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) _ ≫
+        extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ := by
+  rw [thomCapMap_eq_pushforwardCapChainMap_thomPair, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
+
 /-- **The chains of the orbit pair, shifted against the cone.** The relative singular chains of the
 Borel pair $(B(Y), B(Y'))$ with coefficients in `R`, with chain degree $j$ read in cochain degree
 $-(j+1)$: extended first along `ComplexShape.embeddingDownAdd 2` (`2 = finrank ℝ (ULift ℂ)`)

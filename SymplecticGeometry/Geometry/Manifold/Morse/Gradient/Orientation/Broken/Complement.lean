@@ -8,9 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxBroken
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
-import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
-import SymplecticGeometry.Analysis.Normed.Operator.GraphLimit
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Transversality
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 
@@ -44,7 +42,9 @@ The proof reads everything in the subspace `V` of `E` that represents the tangen
 gives graphs `v + ψₙ v`, `ψₙ → 0`, carrying the image of `C`, and linear equivalences `Fₙ : C ≃ V`
 that carry `oC` to the unstable orientation at `z₀`. A slice chart `e'` of `W^s(q)` at `z₀` gives
 maps `Lₙ : V → E ⧸ L`, the readings of the graphs projected to the normal directions of `W^s(q)`;
-they tend to a surjection `L₀`. A positive basis of the tangent space of `W^u(r) ∩ W^s(q)` at `z₀`,
+they tend to a surjection `L₀`. These readings are those of
+`SymplecticGeometry.NegGradientBoxChart.exists_tendsto_mkQL_graph_of_broken`. A positive basis
+of the tangent space of `W^u(r) ∩ W^s(q)` at `z₀`,
 read in `e`, is a basis of the kernel of `L₀` that, with the coorientation of `W^s(q)` read in
 `e'`, induces on `V` the image of the unstable orientation (in the namespace
 `SymplecticGeometry.IsMorseSmaleGradient`,
@@ -172,31 +172,21 @@ theorem eventually_exists_basis_append_orientation_eq_of_broken (h : IsMorseSmal
   obtain ⟨H, hH⟩ := V.exists_isCompl
   have hH' := Submodule.IsCompl.isTopCompl_of_finiteDimensional hH
   set P := V.projectionOntoL H hH'
-  -- The passage past `r`.
-  obtain ⟨ψ, hψ, h3⟩ := B.eventually_orientation_map_mfderiv_negGradientFlow_of_broken hr hind
-    hind' or hρ hB hy₀ hz₀.1 hy hT hyz ι₀ hι₀ oC hoC he₀ hy₀e hι he hz₀e D hD hH'
   -- A slice chart of `W^s(q)` at `z₀`.
   obtain ⟨L, -, hL⟩ := exists_submodule_forall_isSliceChart_stableSet_negGradientFlow (g := g) hf hq
   obtain ⟨e', hz₀e', he', hslice⟩ := hL 1 hf z₀ hz₀.2
+  -- An instance: the quotient norm on `E ⧸ L` used below needs `L` closed.
   have : IsClosed (L : Set E) := L.isClosed_of_finiteDimensional
-  -- The readings `Lₙ` of the graphs, projected to `E ⧸ L`, and their limit `L₀`.
-  let G : M → E →L[ℝ] E := fun x ↦
-    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e' x ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x).inverse
-  let Ln : ℕ → V →L[ℝ] E ⧸ L := fun n ↦
-    L.mkQL ∘L G (negGradientFlow g hf (T n) (y n)) ∘L (V.subtypeL + H.subtypeL ∘L ψ n)
-  let L₀ : V →L[ℝ] E ⧸ L := L.mkQL ∘L G z₀ ∘L V.subtypeL
-  have hLn : Tendsto Ln atTop (𝓝 L₀) := by
-    have hlim := (((continuousAt_const (y := L.mkQL)).clm_comp
-        (ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart
-          (contMDiffAt_of_mem_maximalAtlas he' hz₀e')
-          he hz₀e)).tendsto.comp hyz).clm_comp
-      ((tendsto_const_nhds (x := V.subtypeL)).add
-        ((tendsto_const_nhds (x := H.subtypeL)).clm_comp hψ))
-    rw [ContinuousLinearMap.comp_zero, add_zero] at hlim
-    exact hlim
-  have hL₀ : Function.Surjective L₀ :=
-    h.surjective_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL hr0 hq0 hz₀ he hz₀e he'
-      hz₀e' hslice D hD
+  -- The passage past `r`, read in `e` and `e'`: the readings `Lₙ` of the graphs, projected to
+  -- `E ⧸ L`, tend to `L₀`.
+  obtain ⟨ψ, -, hLn, -, hread, hF⟩ := B.exists_tendsto_mkQL_graph_of_broken hr hind hind' or hρ hB
+    hy₀ hz₀.1 hyq hy hT hyz ι₀ hι₀ oC hoC he₀ hy₀e hι he hz₀e D hD hH' he' hz₀e' hslice
+  let Ln : ℕ → V →L[ℝ] E ⧸ L := fun n ↦ L.mkQL ∘L
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e' (negGradientFlow g hf (T n) (y n)) ∘L
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))).inverse :
+      E →L[ℝ] E) ∘L (V.subtypeL + H.subtypeL ∘L ψ n)
+  have hL₀ := h.surjective_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL hr0 hq0 hz₀ he hz₀e
+    he' hz₀e' hslice D hD
   -- The images of `b` in `V` form a basis of the kernel of `L₀`, oriented as the unstable set.
   obtain ⟨b₀, hb₀, hseq⟩ :=
     h.exists_basis_ker_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL_and_shortExact_eq hr hq
@@ -208,27 +198,11 @@ theorem eventually_exists_basis_append_orientation_eq_of_broken (h : IsMorseSmal
   let w' : ℕ → Fin (manifoldMorseIndex 𝓘(ℝ, E) f q) → V := fun n l ↦ P (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e
     (negGradientFlow g hf (T n) (y n))
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n (w n l))))
-  -- `Lₙ` reads the image of a vector of `C` as its class in the normal space of `W^s(q)` at `zₙ`.
-  have hread : ∀ᶠ n in atTop, ∀ (hn' : negGradientFlow g hf (T n) (y n) ∈ e'.source) (c : C),
-      Ln n (P (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c)))) =
-      hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hn' (hzq n)
-        (Submodule.Quotient.mk
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c))) := by
-    filter_upwards [h3, hyz.eventually (e.open_source.mem_nhds hz₀e)] with n ⟨hrange, _⟩ hne hn' c
-    set x : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c))
-    -- `x` lies on the graph of `ψ n`, so it is recovered from its projection to `V`.
-    have hx : (V.subtypeL + H.subtypeL ∘L ψ n) (P x) = x :=
-      Submodule.subtypeL_add_subtypeL_comp_apply_projectionOntoL_of_mem_range hH'
-        (hrange ▸ Submodule.mem_map_of_mem ⟨c, rfl⟩)
-    simp only [Ln, G, ContinuousLinearMap.comp_apply, hx]
-    exact hslice.mkQ_mfderiv_comp_inverse_mfderiv_apply one_ne_zero he he'
-      L.isClosed_of_finiteDimensional hne hn' (hzq n) _
   have hvL : ∀ᶠ n in atTop, ∀ j, Ln n (v n j) = 0 := by
     filter_upwards [hread, hc'S, hyz.eventually (e'.open_source.mem_nhds hz₀e')]
       with n hn hS hn' j
-    rw [hn hn', (Submodule.Quotient.mk_eq_zero _).2 (hS j)]
+    -- `hn` is stated on the composite that `Ln n` names, so it is matched up to unfolding `Ln`.
+    rw [show Ln n (v n j) = _ from hn hn' (c' n j), (Submodule.Quotient.mk_eq_zero _).2 (hS j)]
     exact LinearEquiv.map_zero _
   have hv : Tendsto v atTop (𝓝 fun j ↦ (b₀ j : V)) := by
     refine tendsto_pi_nhds.2 fun j ↦ ?_
@@ -246,22 +220,19 @@ theorem eventually_exists_basis_append_orientation_eq_of_broken (h : IsMorseSmal
       with n ⟨β, hβ, hβo⟩ hn hn' hst
     refine ⟨β.map (hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hn'
       (hzq n)), funext fun l ↦ ?_, ?_⟩
-    · simp only [Module.Basis.map_apply, Function.comp_apply, w', hn hn', hβ]
+    · simp only [Module.Basis.map_apply, Function.comp_apply, hβ]
+      exact (hn hn' (w n l)).symm
     · rw [Module.Basis.orientation_map, hβo]
       exact hst (hzq n) hn'
   have key := Orientation.eventually_exists_basis_append_orientation_eq_shortExact_of_tendsto hLn
     hL₀ hcq b₀ hv hvL _ hw'
-  filter_upwards [key, h3] with n ⟨Bv, hBv, hBo⟩ ⟨_, F, hF, hoF⟩
-  have hFc (c : C) : F c = P (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c))) := by
-    rw [← ContinuousLinearEquiv.coe_coe, hF]
-    -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as
-    -- `E`; the two sides agree by unfolding the composition.
-    rfl
+  filter_upwards [key, hF] with n ⟨Bv, hBv, hBo⟩ ⟨F, hFc, hoF⟩
   refine ⟨Bv.map F.symm.toLinearEquiv, ?_, ?_⟩
   · ext i
     refine Fin.addCases (fun j ↦ ?_) (fun l ↦ ?_) i <;>
-      simp [hBv, v, w', ← hFc]
+      simp only [Module.Basis.map_apply, hBv, Fin.append_left, Fin.append_right, v, w',
+        ContinuousLinearEquiv.coe_toLinearEquiv] <;>
+      exact F.symm_apply_eq.2 (hFc _).symm
   · rw [Module.Basis.orientation_map, hBo, hseq, Orientation.map_reindex, ← hoF,
       ← Orientation.map_reindex, ContinuousLinearEquiv.toLinearEquiv_symm, Orientation.map_symm_map]
 
