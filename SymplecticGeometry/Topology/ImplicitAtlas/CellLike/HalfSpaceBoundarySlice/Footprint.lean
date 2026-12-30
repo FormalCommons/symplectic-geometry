@@ -276,6 +276,28 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
         ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))))), ← NatTrans.naturality_assoc]
   simp only [Functor.comp_map]
   refine whisker_eq _ (whisker_eq _ ?_)
+  -- the naturality of the boundary isomorphism under the footprint map `ψ_C : C' → Y_I^t`, solved
+  -- for the boundary isomorphism of `C'`
+  have hN :=
+    letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    orientationSheafBoundaryIso_hom_naturality k hf
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
+      (M := ↥(σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)) (M' := ↥(σ.regStratumIic I t))
+      (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t))
+      (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t))
+  rw [← Functor.mapIso_hom, ← Iso.eq_inv_comp, Functor.mapIso_inv] at hN
+  rw [hN]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← Functor.comp_map (letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+      (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+        ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))))), ← NatTrans.naturality_assoc]
+  simp only [Functor.comp_map]
+  refine whisker_eq _ ?_
   trace_state
   sorry
 
