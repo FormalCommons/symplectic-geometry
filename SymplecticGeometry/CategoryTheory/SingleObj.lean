@@ -28,6 +28,8 @@ by `f.toFunctor` is one (Mathlib's `CategoryTheory.Functor.Initial.isLimitWhiske
 
 ## Main results
 
+* `CategoryTheory.SingleObj.essSurj_of_nonempty`: every functor from a nonempty category to a
+  single-object category is essentially surjective.
 * `MonoidHom.full_toFunctor_iff`: `f.toFunctor` is full if and only if `f` is surjective.
 * `MonoidHom.initial_toFunctor`, `MonoidHom.final_toFunctor`: for surjective `f`, the functor
   `f.toFunctor` is initial and final.
@@ -41,12 +43,18 @@ universe u v
 
 open CategoryTheory
 
+namespace CategoryTheory.SingleObj
+
+/-- A functor from a nonempty category to a single-object category is essentially surjective. -/
+instance essSurj_of_nonempty {C : Type*} [Category* C] [Nonempty C] {N : Type v} [Monoid N]
+    (F : C ⥤ SingleObj N) : F.EssSurj where
+  mem_essImage _ := ⟨Classical.arbitrary C, ⟨Iso.refl _⟩⟩
+
+end CategoryTheory.SingleObj
+
 namespace MonoidHom
 
 variable {M : Type u} {N : Type v} [Monoid M] [Monoid N] (f : M →* N)
-
-instance essSurj_toFunctor : f.toFunctor.EssSurj where
-  mem_essImage Y := ⟨Y, ⟨Iso.refl _⟩⟩
 
 /-- The functor of single-object categories induced by a monoid hom is full if and only if the
 hom is surjective. -/
