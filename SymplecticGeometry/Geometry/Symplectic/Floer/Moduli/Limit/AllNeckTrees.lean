@@ -38,6 +38,9 @@ tree are hung below the constant levels of those necks.
   `SymplecticGeometry.Floer.BubbleLevelTree.spliceAllNeckTreesNeck`,
   `SymplecticGeometry.Floer.BubbleLevelTree.spliceAllNeckTreesInr`: its levels coming from `T`,
   from the levels of the `R j` outside the range of `e j`, and from the trees `S a`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.spliceAllNeckTreesInlEmbedding`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.spliceAllNeckTreesInrEmbedding`: the first and the
+  last of these as embeddings.
 
 ## Main results
 
@@ -196,6 +199,24 @@ theorem spliceAllNeckTreesNeck_inj {j j' : range n} {r : (R j).ι} {r' : (R j').
 theorem spliceAllNeckTreesInr_injective (a : s) :
     Injective (T.spliceAllNeckTreesInr n hleaf S a) :=
   replaceLeavesInr_injective ..
+
+/-- `spliceAllNeckTreesInl`, the levels of `T` in the new tree, as an embedding. -/
+def spliceAllNeckTreesInlEmbedding : T.ι ↪ (T.spliceAllNeckTrees n hleaf S).ι :=
+  ⟨_, T.spliceAllNeckTreesInl_injective n hleaf S⟩
+
+@[simp]
+theorem spliceAllNeckTreesInlEmbedding_apply (i : T.ι) :
+    T.spliceAllNeckTreesInlEmbedding n hleaf S i = T.spliceAllNeckTreesInl n hleaf S i :=
+  rfl
+
+/-- `spliceAllNeckTreesInr`, the levels of the tree `S a` in the new tree, as an embedding. -/
+def spliceAllNeckTreesInrEmbedding (a : s) : (S a).ι ↪ (T.spliceAllNeckTrees n hleaf S).ι :=
+  ⟨_, T.spliceAllNeckTreesInr_injective n hleaf S a⟩
+
+@[simp]
+theorem spliceAllNeckTreesInrEmbedding_apply (a : s) (k : (S a).ι) :
+    T.spliceAllNeckTreesInrEmbedding n hleaf S a k = T.spliceAllNeckTreesInr n hleaf S a k :=
+  rfl
 
 /-- Levels of the trees `S a` and `S a'` that are equal in the new tree are levels of the same
 tree, equal there. -/

@@ -217,11 +217,11 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
               W (R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιT a)) = u a) ∧
             (∀ b, (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).IsFullSubtreeEmbedding
               (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W)
-              (S b) (V b) ((ιS b).trans ⟨_, spliceAllNeckTreesInl_injective R (ιT ∘ n) hleaf N⟩))
+              (S b) (V b) ((ιS b).trans (R.spliceAllNeckTreesInlEmbedding (ιT ∘ n) hleaf N)))
               ∧
             (∀ a, (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).IsFullSubtreeEmbedding
               (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W)
-              (N a) (W a) ⟨_, spliceAllNeckTreesInr_injective R (ιT ∘ n) hleaf N a⟩) ∧
+              (N a) (W a) (R.spliceAllNeckTreesInrEmbedding (ιT ∘ n) hleaf N a)) ∧
             (∀ k x, replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞)
               W (R.spliceAllNeckTreesInl (ιT ∘ n) hleaf N (ιP k x)) =
                 fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) ∧
