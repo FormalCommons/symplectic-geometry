@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
-import SymplecticGeometry.LinearAlgebra.Span.Subtype
 
 /-!
 # The orientation module of a stratum of a cell
@@ -223,7 +222,7 @@ spans the module. -/
 theorem exists_zsmul_eq_of_span_val (hz : Submodule.span ℤ {z.val} = X.orientation s)
     (w : X.orientation s) : ∃ k : ℤ, k • z = w :=
   Submodule.mem_span_singleton.mp
-    (((Submodule.span_singleton_eq_top_iff_span_coe z).mpr hz).ge trivial)
+    (((Submodule.span_val_image_eq_iff _ {z}).mp (by rwa [Set.image_singleton])).ge trivial)
 
 /-- An element of the orientation module whose chain spans the module is not zero: the module
 has rank one. -/
@@ -247,7 +246,8 @@ to `k • z`. -/
 def orientationEquivOfSpanVal (hz : Submodule.span ℤ {z.val} = X.orientation s) :
     ℤ ≃ₗ[ℤ] X.orientation s :=
   LinearEquiv.toSpanNonzeroSingleton ℤ _ z (ne_zero_of_span_val hz) ≪≫ₗ
-    LinearEquiv.ofTop _ ((Submodule.span_singleton_eq_top_iff_span_coe z).mpr hz)
+    LinearEquiv.ofTop _
+      ((Submodule.span_val_image_eq_iff _ {z}).mp (by rwa [Set.image_singleton]))
 
 /-- The isomorphism `PLCell.orientationEquivOfSpanVal z hz` sends `k` to `k • z`. -/
 @[simp]
@@ -372,7 +372,8 @@ theorem exists_zsmul_stdSimplexOrientation_eq {V : (stdSimplex ι).Idx}
 simplex. -/
 theorem span_stdSimplexOrientation (V : (stdSimplex ι).Idx) :
     Submodule.span ℤ {stdSimplexOrientation V} = ⊤ :=
-  (Submodule.span_singleton_eq_top_iff_span_coe _).mpr (span_val_stdSimplexOrientation V)
+  (Submodule.span_val_image_eq_iff _ {stdSimplexOrientation V}).mp
+    (by rw [Set.image_singleton]; exact span_val_stdSimplexOrientation V)
 
 /-- An integral multiple of the standard generator vanishes only for the coefficient `0`. -/
 theorem zsmul_stdSimplexOrientation_eq_zero_iff {V : (stdSimplex ι).Idx} {k : ℤ} :
@@ -579,7 +580,8 @@ theorem exists_zsmul_circleOrientation_eq (z : circle.orientation ⊤) :
 
 /-- The standard generator spans the orientation module of the model circle. -/
 theorem span_circleOrientation : Submodule.span ℤ {circleOrientation} = ⊤ :=
-  (Submodule.span_singleton_eq_top_iff_span_coe _).mpr span_val_circleOrientation
+  (Submodule.span_val_image_eq_iff _ {circleOrientation}).mp
+    (by rw [Set.image_singleton]; exact span_val_circleOrientation)
 
 /-- An integral multiple of the standard generator of the orientation module of the model circle
 vanishes only for the coefficient `0`. -/
