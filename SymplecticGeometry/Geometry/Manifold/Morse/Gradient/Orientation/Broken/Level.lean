@@ -109,7 +109,7 @@ theorem exists_basis_coe_eq_snoc_and_orientation_eq_of_level (h : IsMorseSmaleGr
       f ⁻¹' {f z} := ⟨hz, rfl⟩
   have hker : ∀ i, mvfderiv 𝓘(ℝ, E) f z (u i).val = 0 := fun i ↦ by
     have hmem := (h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf ha hb
-      (ne_of_manifoldMorseIndex_eq_add_one_add hk) hz').le (u i).2
+      (ne_of_manifoldMorseIndex_eq_add_one_add hk) hz').le (u i).property
     exact LinearMap.mem_ker.1 (Submodule.mem_inf.1 hmem).2
   have hli : LinearIndependent ℝ (Fin.snoc (fun i ↦ Submodule.inclusion
       (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (u i)) w :
@@ -140,6 +140,91 @@ theorem exists_basis_coe_eq_snoc_and_orientation_eq_of_level (h : IsMorseSmaleGr
   refine ((h.unstableSetInterStableSetOrientation_eq_orientation_iff_level hf ha hb oa ob hk hz'
     u B (fun i ↦ by rw [hB, Fin.snoc_castSucc]) (by rwa [hB, Fin.snoc_last])).2 hu.symm).symm
 
+variable (h : IsMorseSmaleGradient g f) {p r q : M} (B : NegGradientBoxChart g hf r)
+  (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+  (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
+  (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+  (op : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+  (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
+  (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+  {m₁ m₂ : ℕ}
+  (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = m₁ + 1 + manifoldMorseIndex 𝓘(ℝ, E) f r)
+  (hk₂ : manifoldMorseIndex 𝓘(ℝ, E) f r = m₂ + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
+  {ρ : ℝ} (hρ : 0 < ρ) (hB : B.ReadsInvariantSets B ρ ρ) {y₀ z₀ : M}
+  (hy₀ : y₀ ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r)
+  (hz₀ : z₀ ∈ (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q)
+  {y : ℕ → M} {T : ℕ → ℝ}
+  (hyn : ∀ n, y n ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+  (hy : Tendsto y atTop (𝓝 y₀)) (hT : Tendsto T atTop atTop)
+  (hyz : Tendsto (fun n ↦ negGradientFlow g hf (T n) (y n)) atTop (𝓝 z₀))
+  (τ₀ : unstableTangent g hf p ≃ₗ[ℝ]
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀))
+  (hτ₀ : Orientation.map _ τ₀ op = unstableSetOrientation g hf hp op hy₀.1)
+  (τ : ∀ n, unstableTangent g hf p ≃ₗ[ℝ]
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n)))
+  (hτ : ∀ᶠ n in atTop, Orientation.map _ (τ n) op = unstableSetOrientation g hf hp op (hyn n).1)
+  {e₀ : OpenPartialHomeomorph M E} (he₀ : e₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+  (hy₀e : y₀ ∈ e₀.source) {F : M → (unstableTangent g hf p →L[ℝ] E)} (hF : ContinuousAt F y₀)
+  (hFτ₀ : ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ (τ₀ v : E) = F y₀ v)
+  (hFτ : ∀ᶠ n in atTop, ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) (τ n v : E) = F (y n) v)
+  {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C] (jC : C →ₗ[ℝ] unstableTangent g hf p)
+  (hjC : Function.Injective jC)
+  (hC : IsCompl (LinearMap.ker
+    (((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
+      (Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype) ∘ₗ
+      τ₀.toLinearMap)) (LinearMap.range jC))
+  (u : Module.Basis (Fin m₁) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+    ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
+      f ⁻¹' {f y₀}) y₀)))
+  (hu : u.orientation =
+    h.unstableSetInterStableSetLevelOrientation hf hp hr op or hk₁ ⟨hy₀, rfl⟩)
+  {κ : ℕ → Fin m₁ → unstableTangent g hf p}
+  (hκK : ∀ n i, κ n i ∈ LinearMap.ker
+    (((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
+      (Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype) ∘ₗ
+      τ₀.toLinearMap))
+  (hκ : Tendsto κ atTop (𝓝 fun i ↦ τ₀.symm (Submodule.inclusion
+    (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf) (u i))))
+  {γ : ℕ → Fin m₁ → C}
+  (hγS : ∀ᶠ n in atTop, ∀ i,
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n)
+      (τ n (κ n i - jC (γ n i)) : E) ∈
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
+      (negGradientFlow g hf (T n) (y n))))
+  {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+  (hz₀e : z₀ ∈ e.source)
+  (v : Module.Basis (Fin m₂) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+    ((negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {f z₀}) z₀)))
+  (hv : v.orientation =
+    h.unstableSetInterStableSetLevelOrientation hf hr hq or oq hk₂ ⟨hz₀, rfl⟩)
+  {γ' : ℕ → Fin m₂ → C}
+  (hγ'S : ∀ᶠ n in atTop, ∀ j,
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n)
+      (τ n (jC (γ' n j)) : E) ∈
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
+      (negGradientFlow g hf (T n) (y n))))
+  (hγ' : Tendsto (fun n j ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n)
+        (τ n (jC (γ' n j)) : E))) atTop
+    (𝓝 fun j ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ (v j : E)))
+  {w : TangentSpace 𝓘(ℝ, E) z₀}
+  (hw : w ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+    ((negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q) z₀))
+  (hwf : mvfderiv 𝓘(ℝ, E) f z₀ w < 0) {γg : ℕ → C}
+  (hγgS : ∀ᶠ n in atTop,
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (τ n (jC (γg n)) : E) ∈
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
+      (negGradientFlow g hf (T n) (y n))))
+  (hγg : Tendsto (fun n ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (τ n (jC (γg n)) : E)))
+    atTop (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ w)))
+
+include h B hp hr hq hk₁ hk₂ hρ hB hy₀ hz₀ hyn hy hT hyz hτ₀ hτ he₀ hy₀e hF hFτ₀ hFτ hjC hC hu hκK
+  hκ hγS he hz₀e hv hγ'S hγ' hw hwf hγgS hγg
+
 /-- **Near a once-broken trajectory, the projected level bases have the sign `(-1) ^ (m₁ + 1)`.**
 In the setting of
 `eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken`, let
@@ -158,88 +243,7 @@ of `df_{yₙ}` along `-∇f(yₙ)`. Then eventually `πₙ (τ n (jC (γg n)))`,
 `πₙ (τ n (κ n i - jC (γ n i)))` and the `πₙ (τ n (jC (γ' n j)))`, in this order, form a basis of
 the tangent space at `yₙ` of the level slice of `W^u(p) ∩ W^s(q)` through `yₙ`, whose orientation
 is `(-1) ^ (m₁ + 1)` times `unstableSetInterStableSetLevelOrientation`. -/
-theorem eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken
-    (h : IsMorseSmaleGradient g f) {p r q : M} (B : NegGradientBoxChart g hf r)
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
-    (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
-    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
-    (op : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
-    (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
-    (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
-    {m₁ m₂ : ℕ}
-    (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = m₁ + 1 + manifoldMorseIndex 𝓘(ℝ, E) f r)
-    (hk₂ : manifoldMorseIndex 𝓘(ℝ, E) f r = m₂ + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
-    {ρ : ℝ} (hρ : 0 < ρ) (hB : B.ReadsInvariantSets B ρ ρ) {y₀ z₀ : M}
-    (hy₀ : y₀ ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r)
-    (hz₀ : z₀ ∈ (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q)
-    {y : ℕ → M} {T : ℕ → ℝ}
-    (hyn : ∀ n, y n ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
-    (hy : Tendsto y atTop (𝓝 y₀)) (hT : Tendsto T atTop atTop)
-    (hyz : Tendsto (fun n ↦ negGradientFlow g hf (T n) (y n)) atTop (𝓝 z₀))
-    (τ₀ : unstableTangent g hf p ≃ₗ[ℝ]
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀))
-    (hτ₀ : Orientation.map _ τ₀ op = unstableSetOrientation g hf hp op hy₀.1)
-    (τ : ∀ n, unstableTangent g hf p ≃ₗ[ℝ]
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n)))
-    (hτ : ∀ᶠ n in atTop, Orientation.map _ (τ n) op = unstableSetOrientation g hf hp op (hyn n).1)
-    {e₀ : OpenPartialHomeomorph M E} (he₀ : e₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
-    (hy₀e : y₀ ∈ e₀.source) {F : M → (unstableTangent g hf p →L[ℝ] E)} (hF : ContinuousAt F y₀)
-    (hFτ₀ : ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ (τ₀ v : E) = F y₀ v)
-    (hFτ : ∀ᶠ n in atTop, ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) (τ n v : E) = F (y n) v)
-    {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C] (jC : C →ₗ[ℝ] unstableTangent g hf p)
-    (hjC : Function.Injective jC)
-    (hC : IsCompl (LinearMap.ker
-      (((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
-        (Submodule.span ℝ
-          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype) ∘ₗ
-        τ₀.toLinearMap)) (LinearMap.range jC))
-    (u : Module.Basis (Fin m₁) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
-        f ⁻¹' {f y₀}) y₀)))
-    (hu : u.orientation =
-      h.unstableSetInterStableSetLevelOrientation hf hp hr op or hk₁ ⟨hy₀, rfl⟩)
-    {κ : ℕ → Fin m₁ → unstableTangent g hf p}
-    (hκK : ∀ n i, κ n i ∈ LinearMap.ker
-      (((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
-        (Submodule.span ℝ
-          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype) ∘ₗ
-        τ₀.toLinearMap))
-    (hκ : Tendsto κ atTop (𝓝 fun i ↦ τ₀.symm (Submodule.inclusion
-      (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf) (u i))))
-    {γ : ℕ → Fin m₁ → C}
-    (hγS : ∀ᶠ n in atTop, ∀ i,
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n)
-        (τ n (κ n i - jC (γ n i)) : E) ∈
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
-        (negGradientFlow g hf (T n) (y n))))
-    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
-    (hz₀e : z₀ ∈ e.source)
-    (v : Module.Basis (Fin m₂) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-      ((negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q ∩
-        f ⁻¹' {f z₀}) z₀)))
-    (hv : v.orientation =
-      h.unstableSetInterStableSetLevelOrientation hf hr hq or oq hk₂ ⟨hz₀, rfl⟩)
-    {γ' : ℕ → Fin m₂ → C}
-    (hγ'S : ∀ᶠ n in atTop, ∀ j,
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n)
-        (τ n (jC (γ' n j)) : E) ∈
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
-        (negGradientFlow g hf (T n) (y n))))
-    (hγ' : Tendsto (fun n j ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n)
-          (τ n (jC (γ' n j)) : E))) atTop
-      (𝓝 fun j ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ (v j : E)))
-    {w : TangentSpace 𝓘(ℝ, E) z₀}
-    (hw : w ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-      ((negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q) z₀))
-    (hwf : mvfderiv 𝓘(ℝ, E) f z₀ w < 0) {γg : ℕ → C}
-    (hγgS : ∀ᶠ n in atTop,
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (τ n (jC (γg n)) : E) ∈
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
-        (negGradientFlow g hf (T n) (y n))))
-    (hγg : Tendsto (fun n ↦ mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (τ n (jC (γg n)) : E)))
-      atTop (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ w))) :
+theorem eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ᶠ n in atTop, ∃ bn : Module.Basis (Fin (m₁ + m₂ + 1)) ℝ
         (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
