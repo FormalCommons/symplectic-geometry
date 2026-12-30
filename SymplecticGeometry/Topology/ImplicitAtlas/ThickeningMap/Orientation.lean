@@ -52,7 +52,10 @@ coordinates agree, `s_(J∖I) ∘ f_J = s'_(J∖I)`, by the field `kuranishi_thi
 
 The summands of a union of atlases (`TauCeti.ImplicitAtlasWithBoundary.thickeningMapInl` and
 `TauCeti.ImplicitAtlasWithBoundary.thickeningMapInr`, whose maps are open embeddings) are the cases
-used in `SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationUnion`.
+used in `SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationUnion`, and the maps of a
+shrinking (`TauCeti.ImplicitAtlasWithBoundary.Shrinking`, open embeddings by
+`isOpenEmbedding_thickeningMap`) those used in
+`SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationShrinking`.
 
 ## References
 
