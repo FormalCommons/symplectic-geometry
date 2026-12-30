@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Un
 public import Mathlib.Topology.Algebra.Module.Complement
 import SymplecticGeometry.Analysis.Normed.Operator.GraphLimit
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
-import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
 # From the local unstable disc of a box chart, graphs of small slope carry the unstable orientation
@@ -37,7 +36,7 @@ orientation of `Gₙ` to the orientation of `W^u(r)` at `φ_s x₀`, read throug
   the graphs at the time `s` and the orientation they carry, as above.
 
 The derivatives of `e ∘ φ_s ∘ q.symm` at `q xₙ` tend to the one at `q x₀`, since the map is `C¹`
-(`ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart`), and the limit maps
+(`ContMDiffAt.continuousAt_mfderiv_comp_mfderiv_comp_inverse_mfderiv_chart`), and the limit maps
 `ker P` onto `V`. The statement on graphs and the orientation of the projection then follow from
 the linear algebra of `Analysis/Normed/Operator/GraphLimit.lean`
 (`ContinuousLinearMap.exists_tendsto_zero_eventually_map_range_graph_eq`,
@@ -134,28 +133,15 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
   have hφs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (negGradientFlow g hf s) :=
     contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf s
   -- The derivatives of `e ∘ φ_s ∘ q.symm` at `q xₙ` tend to the one at `q x₀`.
-  have hh : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (e ∘ negGradientFlow g hf s) x₀ :=
-    ((contMDiffOn_of_mem_maximalAtlas he).contMDiffAt (e.open_source.mem_nhds hse)).comp x₀
-      hφs.contMDiffAt
-  have hcomp : ∀ᶠ z in 𝓝 x₀, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (e ∘ negGradientFlow g hf s) z =
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s z) ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) z := by
-    filter_upwards [hφs.continuous.continuousAt.preimage_mem_nhds (e.open_source.mem_nhds hse)]
-      with z hz
-    exact mfderiv_comp z (((contMDiffOn_of_mem_maximalAtlas he).contMDiffAt
-      (e.open_source.mem_nhds hz)).mdifferentiableAt one_ne_zero)
-      (hφs.mdifferentiableAt one_ne_zero)
   have hA : Tendsto (fun k ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s (x k)) ∘L
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) (x k) ∘L
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (x k)).inverse : E →L[ℝ] E)) atTop
       (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x₀) ∘L
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) x₀ ∘L
           (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q x₀).inverse : E →L[ℝ] E)) := by
-    have hc := (hh.continuousAt_mfderiv_comp_inverse_mfderiv_chart hq₁ hx₀q).tendsto.comp hx
-    rw [hcomp.self_of_nhds] at hc
-    refine hc.congr' ((hx.eventually hcomp).mono fun k hk ↦ ?_)
-    simp only [Function.comp_apply, hk]
-    exact ContinuousLinearMap.comp_assoc _ _ _
+    exact (((contMDiffOn_of_mem_maximalAtlas he).contMDiffAt (e.open_source.mem_nhds hse)
+      ).continuousAt_mfderiv_comp_mfderiv_comp_inverse_mfderiv_chart hφs.contMDiffAt hq₁
+        hx₀q).tendsto.comp hx
   -- In the limit, `ker P` is carried onto `V` by the transport, read at both ends.
   set K₀ := unstableSetChartKerEquiv g hf hn hq hρq hU hx₀q hx₀ρ hPx₀
   let e₀ : LinearMap.ker (P : E →ₗ[ℝ] E) ≃L[ℝ] V :=
