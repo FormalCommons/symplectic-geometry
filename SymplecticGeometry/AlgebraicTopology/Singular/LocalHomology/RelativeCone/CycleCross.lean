@@ -48,15 +48,13 @@ For `X = F` with `T = {0}` and `Z = Compacts.coeOrderHom`, the target is the pul
 zero section `TopCat.zeroSectionProd F M` of the relative cone K-presheaf of `univ ×ˢ N ⊆ F × M`
 along `Compacts.coeOrderHom`
 (`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_zeroSectionProd`, from
-`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf`), and the map is
-`SymplecticGeometry.relativeConeKPresheafZeroSectionCross`.
+`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf`); the last section of the file proves
+this, and compares the supports of the two cones at `K` and at its image under the zero section.
 
 ## Main definitions
 
 * `SymplecticGeometry.relativeConeKPresheafOfCycleCross`: the cross product with `c` as a morphism
   of relative cone K-presheaves.
-* `SymplecticGeometry.relativeConeKPresheafZeroSectionCross`: the case of a relative cycle of
-  `(F, F ∖ {0})`, into the pullback along the zero section.
 
 ## Main results
 
@@ -293,35 +291,6 @@ lemma preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset
         K := by
   rw [relativeConeSupportOf_coeOrderHom_map_zeroSectionProd]
   exact preimage_relativeConeSupportOf_prodSupportOf_subset N _ K
-
-variable [MonoidalCategory A] [MonoidalPreadditive A]
-  [∀ (T : A) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
-  [∀ (T : A) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorRight T)]
-  {S₀ : A} (ν : S₀ ⊗ R' ⟶ R') {d : ℕ}
-  (e : 𝟙_ A ⟶ (localChainComplex S₀ ({0} : Set F)).X d)
-  (he : ∀ j, e ≫ (localChainComplex S₀ ({0} : Set F)).d d j = 0)
-
-/-- **The cross product with a relative cycle of `(F, F ∖ {0})`, on relative cones.** For a
-relative cycle `e` of degree `d` of `(F, F ∖ {0})` and `N ⊆ M`, the morphism from the relative
-cone K-presheaf of `N ⊆ M` (along `Compacts.coeOrderHom`) in degree `q` to the pullback along the
-zero section `TopCat.zeroSectionProd F M` of the relative cone K-presheaf of `univ ×ˢ N ⊆ F × M`
-in degree `d + q`: `SymplecticGeometry.relativeConeKPresheafOfCycleCross`, read through
-`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_zeroSectionProd`. -/
-def relativeConeKPresheafZeroSectionCross :
-    relativeConeKPresheafOf R' N (Compacts.coeOrderHom (TopCat.of M)) q ⟶
-      (TopCat.KPresheaf.pullback (TopCat.zeroSectionProd F M)).obj
-        (relativeConeKPresheafOf R' (Set.univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
-          (d + q)) :=
-  relativeConeKPresheafOfCycleCross ν e he N _ q ≫
-    eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd R' F (d + q)
-      (Set.univ ×ˢ N)).symm
-
-lemma relativeConeKPresheafZeroSectionCross_def :
-    relativeConeKPresheafZeroSectionCross N R' F q ν e he =
-      relativeConeKPresheafOfCycleCross ν e he N _ q ≫
-        eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd R' F (d + q)
-          (Set.univ ×ˢ N)).symm :=
-  (rfl)
 
 end ZeroSection
 

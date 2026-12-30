@@ -7,8 +7,8 @@ module
 
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Basic
-import TauCeti.CategoryTheory.Limits.Preserves.Shapes.SingleObj
-import SymplecticGeometry.SetTheory.Cardinal.Finite
+import SymplecticGeometry.CategoryTheory.Limits.Preserves.Shapes.SingleObj
+import TauCeti.SetTheory.Cardinal.Finite
 
 /-!
 # Cohomology of invariant chains as invariants of homology
@@ -28,7 +28,8 @@ to `ℤ` is the homology in the degree `i`, naturally (Tau Ceti's
 `ComplexShape.Embedding.extendFunctorCompHomologyFunctorIso`, whose components are Mathlib's
 `HomologicalComplex.extendHomologyIso`), and the homology functor, which is `k`-linear, commutes
 with invariants of a finite group whose order is a unit of `k`
-(`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), so that
+(`CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit_natCard`, the `Nat.card` form
+of Tau Ceti's `CategoryTheory.Limits.SingleObj.preservesLimitsOfShape_of_isUnit`), so that
 Mathlib's comparison map `CategoryTheory.Limits.limit.post` from the homology of the invariants to
 the invariants of the homology is a natural isomorphism
 (`CategoryTheory.Limits.preservesLimitNatIso`;
@@ -81,13 +82,11 @@ def invariantChainsFunctorHomologyIso (n : ℤ) {i : ℕ} {q : ℤ}
         (Functor.whiskeringRight _ _ _).obj
           (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i) ⋙
         lim :=
-  letI := Fintype.ofFinite ((α : B) → Γ α)
-  -- the order of `Γ_B = ∏_(α ∈ B) Γ_α` is a unit, as the orders of the `Γ_α` are
-  have hB : IsUnit (Fintype.card ((α : B) → Γ α) : k) :=
-    Fintype.isUnit_card_pi_iff.2 fun α ↦ hΓ α
   -- the homology functor is `k`-linear, so it commutes with the invariants
-  haveI := SingleObj.preservesLimitsOfShape_of_isUnit hB
-    (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i)
+  -- (the order of `Γ_B = ∏_(α ∈ B) Γ_α` is a unit, as the orders of the `Γ_α` are)
+  haveI := SingleObj.preservesLimitsOfShape_of_isUnit_natCard
+      (isUnit_natCard_pi_iff.2 fun (α : B) ↦ hΓ α)
+      (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.down ℕ) i)
   Functor.isoWhiskerLeft (TopPair.diagonalChainActionFunctor (partialVirtualCoefficients ρ k B))
     -- the cohomology of the extension to `ℤ` is the homology in degree `i`, naturally, and the
     -- homology of the invariants is the invariants of the homology, naturally

@@ -150,6 +150,21 @@ lemma cast_vadd {H : Type*} [∀ z, VAdd H (P.P z)] {z z' : Z.obj (op ⦋0⦌ₛ
     (x : P.P z) : P.cast e (h +ᵥ x) = h +ᵥ P.cast e x := by
   subst e; rfl
 
+/-- Maps `h +ᵥ ·` given over every vertex commute with carrying vertices with generators over
+them along maps `f` and `g` that agree, transporting each generator. -/
+lemma image_sigma_map_vadd_image_sigma_map_cast {H : Type*} [∀ z, VAdd H (P.P z)] (h : H)
+    {α β : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)} {v : β → Z.obj (op ⦋0⦌ₛ)} {f g : α → β}
+    (hfg : ∀ x, f x = g x) (hf : ∀ x, u x = v (f x)) (hg : ∀ x, u x = v (g x))
+    (S : Set (Σ x, P.P (u x))) :
+    Sigma.map (β₂ := fun y ↦ P.P (v y)) id (fun _ ↦ (h +ᵥ ·)) ''
+        (Sigma.map (β₂ := fun y ↦ P.P (v y)) f (fun x ↦ P.cast (hf x)) '' S) =
+      Sigma.map (β₂ := fun y ↦ P.P (v y)) g (fun x ↦ P.cast (hg x)) ''
+        (Sigma.map (β₂ := fun x ↦ P.P (u x)) id (fun _ ↦ (h +ᵥ ·)) '' S) := by
+  rw [Set.image_image, Set.image_image]
+  exact Set.image_congr fun x _ ↦ Sigma.ext (hfg x.1)
+    ((heq_of_eq (cast_vadd (hf x.1) h x.2).symm).trans
+      ((cast_heq (hf x.1) _).trans (cast_heq (hg x.1) _).symm))
+
 /-- Carrying vertices with generators over them along an injective map `f`, transporting each
 generator, is injective. -/
 lemma sigma_map_cast_injective {α β : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)}

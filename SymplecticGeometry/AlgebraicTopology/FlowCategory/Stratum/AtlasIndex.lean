@@ -99,6 +99,12 @@ structure Place (t : Triple P) where
 
 namespace Place
 
+/-- Places of equal triples agree when their dimensions, faces and generators do. -/
+lemma heq_of_triple_eq {t t' : Triple P} (ht : t = t') {x : t.Place} {y : t'.Place}
+    (hk : x.k = y.k) (he : x.e ≍ y.e) (hp : x.p ≍ y.p) (hq : x.q ≍ y.q) : x ≍ y := by
+  subst ht
+  exact heq_of_eq (Place.ext hk he hp hq)
+
 variable {t : Triple P}
 
 /-- The triple at a place: the face of `t.σ` along `x.e`, with the generators of `x`. -/
@@ -610,6 +616,15 @@ lemma place_mem_placesAbove (a : atlasIndex Abar s) : a.place ∈ s.placesAbove 
 protected lemma ext {a b : atlasIndex Abar s} (h : a.place = b.place) (h' : a.snd ≍ b.snd) :
     a = b :=
   Sigma.ext (Subtype.ext h) h'
+
+/-- Indices over strata of equal triples agree when the strata do and the indices have the same
+places and the same indices of `Abar`. -/
+lemma heq_of_stratum_heq {t t' : Triple P} (ht : t = t') {s : Stratum t} {s' : Stratum t'}
+    (hs : s ≍ s') {x : atlasIndex Abar s} {y : atlasIndex Abar s'} (hp : x.place ≍ y.place)
+    (hsnd : x.snd ≍ y.snd) : x ≍ y := by
+  subst ht
+  obtain rfl := eq_of_heq hs
+  exact heq_of_eq (atlasIndex.ext (eq_of_heq hp) hsnd)
 
 /-! #### The inclusion for a larger stratum -/
 

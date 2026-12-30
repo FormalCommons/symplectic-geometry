@@ -17,6 +17,7 @@ public import SymplecticGeometry.Topology.Sheaves.Compose.ModuleCat
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.Topology.Maps.Closed
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 
 /-!
@@ -58,7 +59,8 @@ the obstruction spaces in one universe `Type w` (the sheaves of
 `SymplecticGeometry.EquivariantStructure` live over spaces of the universe of `k`):
 
 * `TauCeti.ImplicitAtlas.Core.regZeroSet`: the regular zero set
-  `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, which `Γ_I` maps to itself
+  `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, closed in `X_I^reg`
+  (`TauCeti.ImplicitAtlas.Core.isClosed_regZeroSet`), which `Γ_I` maps to itself
   (`TauCeti.ImplicitAtlas.Core.mapsTo_regLocusAct_regZeroSet`), so that `Γ_I` acts on it
   (`TauCeti.ImplicitAtlas.Core.regZeroSetAct`);
 * `TauCeti.ImplicitAtlas.Core.regZeroSetFootprint`: the footprint map `Z_I → V_I`, onto, open
@@ -180,6 +182,11 @@ theorem mem_regZeroSet {I : Finset A} {x : 𝒜.regLocus I} :
     x ∈ 𝒜.regZeroSet I ↔ (x : T I) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I :=
   Iff.rfl
 
+/-- The regular zero set `Z_I` is closed in `X_I^reg`: it is the preimage of the zero set of the
+continuous Kuranishi maps `s_α`, `α ∈ I`. -/
+theorem isClosed_regZeroSet (I : Finset A) : IsClosed (𝒜.regZeroSet I) :=
+  (isClosed_kuranishiZeroSet (𝒜.continuous_kuranishi I)).preimage continuous_subtypeVal
+
 /-- The action of `Γ_I` on `X_I^reg` maps the regular zero set `Z_I` to itself. -/
 theorem mapsTo_regLocusAct_regZeroSet (I : Finset A) (g : (α : I) → Γ α) :
     Set.MapsTo (𝒜.regLocusAct I g) (𝒜.regZeroSet I) (𝒜.regZeroSet I) := fun x hx ↦ by
@@ -293,15 +300,12 @@ theorem exists_restrictAction_eq_of_regZeroSetFootprint_eq {I : Finset A}
 
 /-- **The fibres of the footprint map are finite.** The points of the regular zero set `Z_J` with
 a given footprint `p ∈ X` form a finite set: they lie in one orbit of the finite group `Γ_J`
-(`exists_restrictAction_eq_of_regZeroSetFootprint_eq`). -/
+(`exists_restrictAction_eq_of_regZeroSetFootprint_eq`), and the fibres of a map that are orbits
+of a finite family are finite (`finite_preimage_singleton_of_fiber_eq_orbit`). -/
 theorem finite_setOf_regZeroSetFootprint_eq (J : Finset A) (p : X) :
     {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}.Finite := by
-  obtain h | ⟨z₀, hz₀⟩ := Set.eq_empty_or_nonempty
-    {z : 𝒜.regZeroSet J | (𝒜.regZeroSetFootprint J z : X) = p}
-  · exact h ▸ Set.finite_empty
-  refine (Set.finite_range fun g ↦ 𝒜.regZeroSetAct J g z₀).subset fun z hz ↦ ?_
-  exact 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq
-    (Subtype.ext (hz₀.trans hz.symm))
+  exact finite_preimage_singleton_of_fiber_eq_orbit (fun g ↦ 𝒜.regZeroSetAct J g)
+    (fun _ _ hxy ↦ 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq (Subtype.ext hxy)) p
 
 end TauCeti.ImplicitAtlas.Core
 

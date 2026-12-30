@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Restrict
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Restrict
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.PointToward
 import SymplecticGeometry.Data.Sigma.Basic
@@ -31,12 +32,22 @@ Betweenness and distances of components of `S` are those of `C`
 (`TauCeti.NodalGluing.isBetween_serreGraph_restrict_iff`,
 `TauCeti.NodalGluing.dist_serreGraph_restrict`).
 
+An isomorphism `e : C ≅ C'` whose component map carries `S` onto a convex nonempty set `S'` of
+components of `C'` restricts to an isomorphism `e.restrict` of the restrictions, for marks `m` and
+`m'` that `e` matches label by label through the maps of normalizations: it is the restriction of
+the isomorphism of nodal curves (`TauCeti.NodalGluing.Iso.restrict`). The marks `m'` carried back
+along it (`TreeCurve.Iso.restrictMarking`) are such marks `m`.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.restrict`: the tree of spheres on a convex nonempty
   set of components, with new marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.restrictIncl`: the map of its normalization into that
   of `C`.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrict`: the restriction of an isomorphism of
+  trees of spheres to convex sets of components that it matches.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrictMarking`: marks carried back along the
+  restricted isomorphism of nodal curves.
 
 ## Main results
 
@@ -50,10 +61,20 @@ Betweenness and distances of components of `S` are those of `C`
   of the restriction onto its components;
   `SymplecticGeometry.StableCurve.TreeCurve.pointToward_restrict_of_restrictIncl_eq`: a mark of the
   restriction at a mark of `C` has the projections of that mark.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrictIncl_toIso_restrict_apply`: the
+  restriction of an isomorphism of nodal curves acts as the isomorphism, through the maps of
+  normalizations;
+  `SymplecticGeometry.StableCurve.TreeCurve.Iso.restrictIncl_restrict_apply`,
+  `SymplecticGeometry.StableCurve.TreeCurve.Iso.coe_vertexEquiv_restrict_apply`: the restriction
+  of an isomorphism acts as the isomorphism on points and on components;
+  `SymplecticGeometry.StableCurve.TreeCurve.Iso.apply_restrictIncl_restrictMarking_point`: the
+  carried-back marks are matched with `m'`.
 
 ## References
 
 * J.-P. Serre, *Trees*, Chapter I, §2.2, for subtrees.
+* Joel W. Robbin and Dietmar A. Salamon, *A construction of the Deligne–Mumford orbifold*,
+  J. Eur. Math. Soc. 8 (2006), 611–699, §3, for isomorphisms of nodal curves.
 -/
 
 public noncomputable section
@@ -200,6 +221,111 @@ theorem pointToward_restrict_of_restrictIncl_eq {l : L'} {i : L}
   generalize m.point l = q
   obtain ⟨a, z⟩ := q
   simp only [restrictIncl_mk, Subtype.ext_iff]
+
+/-! ### The restriction of an isomorphism -/
+
+namespace Iso
+
+variable {C C' : TreeCurve L} {S : Set C.V} {S' : Set C'.V}
+
+/-- **The restriction of an isomorphism of nodal curves acts as the isomorphism**, through the
+maps of normalizations of the two restrictions: for an isomorphism `e : C ≅ C'` whose component
+map carries `S` onto `S'`, the restriction of `e.toIso` to `S` and `S'` agrees with `e`. -/
+@[simp]
+theorem restrictIncl_toIso_restrict_apply (e : C.Iso C')
+    (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S') (x : Σ _ : S, OnePoint ℂ) :
+    C'.restrictIncl S' (e.toIso.restrict S S' hv x) = e (C.restrictIncl S x) := by
+  rw [restrictIncl_def, restrictIncl_def, ← AuxiliaryIso.coe_toIso]
+  exact NodalGluing.Iso.sigmaMap_restrict_apply _ S S' hv x
+
+/-- **Marks carried back along a restricted isomorphism.** For an isomorphism `e : C ≅ C'` whose
+component map carries `S` onto `S'`, the marks `m'` on the restriction of the gluing data of `C'`
+to `S'`, carried back to the restriction of that of `C` to `S` along the inverse of the restricted
+isomorphism of nodal curves. -/
+def restrictMarking (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (m' : Marking (C'.data.restrict S') L') : Marking (C.data.restrict S) L' :=
+  m'.map (e.toIso.restrict S S' hv).symm
+
+theorem restrictMarking_def (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (m' : Marking (C'.data.restrict S') L') :
+    e.restrictMarking hv m' = m'.map (e.toIso.restrict S S' hv).symm :=
+  (rfl)
+
+/-- The mark of `l` of `e.restrictMarking hv m'` is the image of the mark of `l` of `m'` under
+the inverse of the restricted isomorphism of nodal curves. -/
+@[simp]
+theorem point_restrictMarking (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (m' : Marking (C'.data.restrict S') L') (l : L') :
+    (e.restrictMarking hv m').point l = (e.toIso.restrict S S' hv).symm (m'.point l) := by
+  rw [restrictMarking_def, Marking.point_map]
+
+/-- The isomorphism `e` sends each mark of `e.restrictMarking hv m'`, read through the map of
+normalizations of the restriction to `S`, to the mark of the same label of `m'`, read through the
+map of normalizations of the restriction to `S'`. -/
+theorem apply_restrictIncl_restrictMarking_point (e : C.Iso C')
+    (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S') (m' : Marking (C'.data.restrict S') L')
+    (l : L') :
+    e (C.restrictIncl S ((e.restrictMarking hv m').point l)) =
+      C'.restrictIncl S' (m'.point l) := by
+  rw [point_restrictMarking, ← restrictIncl_toIso_restrict_apply e hv,
+    NodalGluing.Iso.apply_symm_apply]
+
+variable [DecidablePred (· ∈ S)] [DecidablePred (· ∈ S')]
+
+/-- **The restriction of an isomorphism of trees of spheres to convex sets of components.** Let
+`e : C ≅ C'` be an isomorphism whose component map carries the convex nonempty set `S` of
+components of `C` onto the convex nonempty set `S'` of components of `C'`, and let `m` and `m'`
+be marks on the restrictions such that `e` sends the mark of each label of `m` to the mark of the
+same label of `m'`, through the maps of normalizations. Then `e` restricts to an isomorphism of
+the trees of spheres `C.restrict S hS hne m` and `C'.restrict S' hS' hne' m'`. -/
+def restrict (e : C.Iso C') (hS : (serreGraph C.data).IsConvex S)
+    (hS' : (serreGraph C'.data).IsConvex S') (hne : S.Nonempty) (hne' : S'.Nonempty)
+    (m : Marking (C.data.restrict S) L') (m' : Marking (C'.data.restrict S') L')
+    (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l)) :
+    (C.restrict S hS hne m).Iso (C'.restrict S' hS' hne' m') :=
+  Iso.mk' (e.toIso.restrict S S' hv) fun l ↦ C'.injective_restrictIncl S' <|
+    (restrictIncl_toIso_restrict_apply e hv _).trans (hm l)
+
+variable (hS : (serreGraph C.data).IsConvex S) (hS' : (serreGraph C'.data).IsConvex S')
+  (hne : S.Nonempty) (hne' : S'.Nonempty) (m : Marking (C.data.restrict S) L')
+  (m' : Marking (C'.data.restrict S') L')
+
+theorem restrict_def (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l)) :
+    e.restrict hS hS' hne hne' m m' hv hm =
+      Iso.mk' (e.toIso.restrict S S' hv) fun l ↦ C'.injective_restrictIncl S' <|
+        (restrictIncl_toIso_restrict_apply e hv _).trans (hm l) :=
+  (rfl)
+
+/-- The underlying isomorphism of nodal curves of the restriction of `e` is the restriction of
+that of `e`. -/
+@[simp]
+theorem toIso_restrict (e : C.Iso C') (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l)) :
+    (e.restrict hS hS' hne hne' m m' hv hm).toIso = e.toIso.restrict S S' hv := by
+  rw [restrict_def, toIso_mk']
+
+/-- **The restriction of an isomorphism acts as the isomorphism**, through the maps of
+normalizations of the two restrictions. -/
+theorem restrictIncl_restrict_apply (e : C.Iso C')
+    (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l))
+    (x : Σ _ : S, OnePoint ℂ) :
+    C'.restrictIncl S' (e.restrict hS hS' hne hne' m m' hv hm x) = e (C.restrictIncl S x) := by
+  rw [← AuxiliaryIso.coe_toIso, toIso_restrict]
+  exact restrictIncl_toIso_restrict_apply e hv x
+
+/-- The restriction of an isomorphism carries a component of `S` to its image under the
+isomorphism. -/
+theorem coe_vertexEquiv_restrict_apply (e : C.Iso C')
+    (hv : ∀ v, v ∈ S ↔ e.toIso.vertexEquiv v ∈ S')
+    (hm : ∀ l, e (C.restrictIncl S (m.point l)) = C'.restrictIncl S' (m'.point l)) (v : S) :
+    ((e.restrict hS hS' hne hne' m m' hv hm).toIso.vertexEquiv v : C'.V) =
+      e.toIso.vertexEquiv v := by
+  simp
+
+end Iso
 
 end TreeCurve
 

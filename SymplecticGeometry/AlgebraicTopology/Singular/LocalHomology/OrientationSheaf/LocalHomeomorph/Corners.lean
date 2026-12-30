@@ -787,15 +787,14 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app
         (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I'' (g.comp f)
           (hg.comp hf)).hom.hom.app
           (Opposite.op ((Opens.map (TopCat.ofHom (g.comp f))).obj U)) := by
-  have h1 := TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app
-    (TopCat.ofHom f) (TopCat.ofHom g) (orientationSheaf k P I'') U
-  have h2 := TopCat.Sheaf.pullbackPushforwardUnit_naturality_app (TopCat.ofHom f)
-    (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I'' g hg).hom
-    ((Opens.map (TopCat.ofHom g)).obj U)
   rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k I I' I'' f g hf hg]
   simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     Functor.mapIso_hom]
-  rw [reassoc_of% h2, ← reassoc_of% h1]
+  rw [TopCat.Sheaf.pullbackPushforwardUnit_naturality_app_assoc (TopCat.ofHom f)
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I'' g hg).hom
+      ((Opens.map (TopCat.ofHom g)).obj U),
+    ← TopCat.Sheaf.pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app_assoc
+      (TopCat.ofHom f) (TopCat.ofHom g) (orientationSheaf k P I'') U]
   -- the two sides differ only in writing `g ∘ f` as `TopCat.ofHom (g.comp f)` or as a composite
   -- in `TopCat`, and `(g ∘ f)⁻¹ U` as `f⁻¹ (g⁻¹ U)`, which agree by definition
   rfl

@@ -126,7 +126,8 @@ identification (`cancel_mono`).
   `TopCat.Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map`: the same, solved for
   `f^* g^* φ` and for `h^* φ`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom`: it respects a change of
-  the second map along an equality.
+  the second map along an equality, and
+  `TopCat.Sheaf.eqToHom_comp_pullbackCompIsoOfEq_hom_app` the same for the first map.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq`: for maps `h₁` and `h₂` that are
   equal, the inverse of the identification `f^* g^* F ≅ h₁^* F` followed by the identification
   `f^* g^* F ≅ h₂^* F` is the same for every factorization `f ≫ g` of them.
@@ -711,6 +712,18 @@ theorem pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom {f : X ⟶ Y} {g g
         (pullback A f).map (eqToHom (congrArg (fun g ↦ (pullback A g).obj F) hg)) =
       (pullbackCompIsoOfEq A (hg ▸ e)).inv.app F := by
   subst hg
+  simp
+
+/-- The identification `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` respects a change
+of the first map along an equality `f = f'`: the equality `f^* g^* F = f'^* g^* F` followed by the
+identification for `f' ≫ g = h` is the identification for `f ≫ g = h`. -/
+@[reassoc]
+theorem eqToHom_comp_pullbackCompIsoOfEq_hom_app {f f' : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z}
+    (hf : f = f') (e : f' ≫ g = h) (F : Z.Sheaf A) :
+    eqToHom (congrArg (fun f ↦ (pullback A f).obj ((pullback A g).obj F)) hf) ≫
+        (pullbackCompIsoOfEq A e).hom.app F =
+      (pullbackCompIsoOfEq A (hf ▸ e)).hom.app F := by
+  subst hf
   simp
 
 /-- For two factorizations `f ≫ g` and `f' ≫ g'` of the same map, written once as `h₁` and once

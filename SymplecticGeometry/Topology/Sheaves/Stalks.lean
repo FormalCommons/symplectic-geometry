@@ -139,9 +139,11 @@ restriction to `U ⊓ V`, the proof follows.
   `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom` and
   `TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom`, which reads the pushforward
   of an equality `F₁ = F₂` followed by `α` as the identification of the stalks of `F₁` and `F₂`
-  followed by the stalk isomorphism of `α`; and
+  followed by the stalk isomorphism of `α`;
   `TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_eqToHom_of_eq`, which compares the stalk
-  isomorphisms along two equal maps.
+  isomorphisms along two equal maps; and
+  `TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_of_eq`, the composition law for a map `k` with
+  `f ≫ g = k`, through `TopCat.Sheaf.pushforwardCompIsoOfEq`.
 * `TopCat.Sheaf.stalkIsoOfHomeomorph`: for a homeomorphism `φ : X ≃ₜ Y` and an isomorphism
   `α : φ_* F ≅ G` of sheaves, the pushforward taken along `(TopCat.isoOfHomeo φ).hom`, the
   isomorphism `F_x ≅ G_{φ x}`, the stalk isomorphism of `α` followed by an explicit `eqToIso` from
@@ -451,6 +453,37 @@ theorem stalkIsoOfPushforwardIso_hom_comp_eqToHom_of_eq {f g : X ⟶ Y} (hf : Is
   -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
   -- cannot abstract the stalk over the point
   exact Category.comp_id _
+
+/-- For inducing maps `f : X ⟶ Y`, `g : Y ⟶ Z` and `k : X ⟶ Z` with `f ≫ g = k`, and
+isomorphisms `α : f_* F ≅ G`, `β : g_* G ≅ H` and `γ : k_* F ≅ H` with `γ` the identification
+`pushforwardCompIsoOfEq` of `k_* F` with `g_* f_* F`, followed by `g_* α` and `β`, the stalk
+isomorphism of `γ` at `x` is that of `α` at `x` followed by that of `β` at `f x` and the
+identification of the stalks of `H` at the equal points `g (f x)` and `k x`. This is
+`TopCat.Presheaf.stalkIsoOfPushforwardIso_hom_comp` for sheaves, with `k` in place of `f ≫ g`. -/
+theorem stalkIsoOfPushforwardIso_hom_comp_of_eq {Z : TopCat.{v}} {f : X ⟶ Y} {g : Y ⟶ Z}
+    {k : X ⟶ Z} (hf : IsInducing f) (hg : IsInducing g) (hk : IsInducing k) (h : f ≫ g = k)
+    {F : Sheaf C X} {G : Sheaf C Y} {H : Sheaf C Z} (α : (pushforward C f).obj F ≅ G)
+    (β : (pushforward C g).obj G ≅ H) (γ : (pushforward C k).obj F ≅ H)
+    (hγ : γ.hom = (pushforwardCompIsoOfEq C h).inv.app F ≫ (pushforward C g).map α.hom ≫ β.hom)
+    (x : X) :
+    (Presheaf.stalkIsoOfPushforwardIso hk ((forget C Z).mapIso γ) x).hom =
+      (Presheaf.stalkIsoOfPushforwardIso hf ((forget C Y).mapIso α) x).hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso hg ((forget C Z).mapIso β) (f x)).hom ≫
+          eqToHom (congrArg H.presheaf.stalk (by rw [← h, ConcreteCategory.comp_apply])) := by
+  subst h
+  rw [pushforwardCompIsoOfEq_def, Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app,
+    pushforwardEq_inv_app, eqToHom_refl, Category.id_comp] at hγ
+  refine (Presheaf.stalkIsoOfPushforwardIso_hom_comp hf hg hk ((forget C Y).mapIso α)
+    ((forget C Z).mapIso β) _ ?_ x).trans ?_
+  · rw [Functor.mapIso_hom, hγ, Functor.map_comp]
+    -- `exact`: the presheaf of `(f ≫ g)_* F` is that of `g_* (f_* F)`, and the presheaf of the
+    -- sheaf pushforward of a morphism is the presheaf pushforward of its presheaf, both only by
+    -- unfolding
+    exact (eq_whisker (pushforwardComp_hom_app_hom_eq_id f g F) _).trans
+      ((Category.id_comp _).trans ((forget C Z).map_comp _ _))
+  · -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
+    -- cannot abstract the stalk over the point
+    exact (whisker_eq _ (Category.comp_id _)).symm
 
 /-- On germs, the inverse of the identification `pushforwardCompIsoOfEq C h : g_* ∘ f_* ≅ k_*`
 at a sheaf `F` does nothing: for `h : f ≫ g = k` and a point `x` with `k x ∈ W`, a section of

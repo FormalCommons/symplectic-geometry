@@ -215,13 +215,12 @@ def orientationSheafEquivariantStructure {G : Type*} [Monoid G] (ρ : G →* (M 
             (TopCat.Sheaf.forget _ _).map
               (orientationSheafPushforwardIsoOfIsHomeomorph k I I f₂ hf₂).hom := by
       intro f₁ f₂ f₁₂ hf₁ hf₂ hf₁₂ h
-      obtain rfl : f₁₂ = f₂.comp f₁ := congrArg TopCat.Hom.hom h
-      refine ((congrArg (TopCat.Sheaf.forget _ _).map
-        (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I I f₁ hf₁ f₂ hf₂)).trans
-          ((TopCat.Sheaf.forget _ _).map_comp _ _)).trans ?_
+      rw [orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I I f₁ hf₁ f₂ hf₂ f₁₂ hf₁₂
+        h.symm, Functor.map_comp, Functor.map_comp]
       ext U : 2
-      simp only [NatTrans.comp_app, TopCat.Presheaf.pushforwardEq_hom_app, eqToHom_refl,
-        CategoryTheory.Functor.map_id, TopCat.Presheaf.Pushforward.comp_hom_app]
+      simp only [NatTrans.comp_app, TopCat.Presheaf.pushforwardEq_hom_app,
+        TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app, eqToHom_map, eqToHom_app,
+        TopCat.Presheaf.Pushforward.comp_hom_app]
       -- the underlying morphism of presheaves of the pushforward of a morphism of sheaves is the
       -- pushforward of its underlying morphism (`TopCat.Sheaf.pushforward_map`), by definition
       rfl
