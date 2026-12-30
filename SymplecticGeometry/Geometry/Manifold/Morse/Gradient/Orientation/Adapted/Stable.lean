@@ -32,19 +32,19 @@ the orientation of the unstable tangent space at `q` is the one that
   a linear isomorphism from the normal space of `W^s(q)` at `z` onto `V⁻`;
 * `SymplecticGeometry.mfderivQuotientEquiv_trans_stableSetNormalEquiv`: the map that the flow
   induces on the normal spaces multiplies the normal coordinates by `e^t`, and
-  `SymplecticGeometry.orientationMap_mfderivQuotientEquiv_stableSetNormalEquiv_symm`, its form for
+  `SymplecticGeometry.orientation_map_mfderivQuotientEquiv_stableSetNormalEquiv_symm`, its form for
   orientations;
 * `SymplecticGeometry.unstableTangentEquivQuotientStable_trans_stableSetNormalEquiv`: at `q`, the
   normal coordinates restrict to `SymplecticGeometry.unstableTangentChartEquiv` on the unstable
   tangent space;
-* `SymplecticGeometry.orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv`:
+* `SymplecticGeometry.orientation_map_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv`:
   read in `SymplecticGeometry.stableSliceChart`, the normal coordinates at a point of the local
   stable disc and at `q` induce the same map on orientations;
-* `SymplecticGeometry.orientationMap_stableSetNormalEquiv_stableCoorientation`: the comparison,
+* `SymplecticGeometry.orientation_map_stableSetNormalEquiv_stableCoorientation`: the comparison,
   for any adapted pseudo-gradient whose flow is the negative gradient flow;
-* `TauCeti.IsAdaptedPseudoGradient.orientationMap_stableSetNormalEquiv_stableCoorientation`: the
+* `TauCeti.IsAdaptedPseudoGradient.orientation_map_stableSetNormalEquiv_stableCoorientation`: the
   comparison for any proof that `-∇f` is adapted and any `TauCeti.MorseOrientation`;
-* `SymplecticGeometry.orientationMap_stableSetNormalEquiv_stableCoorientation_of_isEuclidean`: the
+* `SymplecticGeometry.orientation_map_stableSetNormalEquiv_stableCoorientation_of_isEuclidean`: the
   case of a metric that is Euclidean in a Morse chart at each critical point.
 
 ## Implementation notes
@@ -165,7 +165,7 @@ orientation that the inverse of the normal coordinates at `y` carries from an or
 the coordinates of negative weight to the one that the inverse of the normal coordinates at the
 image of `y` carries from `o`. -/
 @[simp]
-theorem orientationMap_mfderivQuotientEquiv_stableSetNormalEquiv_symm {y : M}
+theorem orientation_map_mfderivQuotientEquiv_stableSetNormalEquiv_symm {y : M}
     (hy : y ∈ (negGradientFlow g hf).stableSet q) (t : ℝ) {ι : Type*} [Finite ι]
     (o : Orientation ℝ ({i // φ.weight i < 0} → ℝ) ι) :
     Orientation.map ι (Flow.mfderivQuotientEquiv _ (contMDiff_negGradientFlow_apply g hf le_rfl hf)
@@ -240,7 +240,7 @@ private theorem stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv_mk
   exact congrArg (fun u ↦ φ.negativeCoord (fderiv ℝ (e.symm.trans φ.toChart) (e y) u)) hv
 
 /-- A point of the slice of `SymplecticGeometry.stableSliceChart g hf hq` in a ball as in
-`SymplecticGeometry.orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv` lies
+`SymplecticGeometry.orientation_map_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv` lies
 in the target of the chart, reads a point of the stable set that has `0` as a time of linear
 forward flow, and lies in the source of the transition map to the Morse chart. -/
 private theorem mem_stableSlice_ball_aux (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
@@ -270,7 +270,7 @@ that chart, and that `0` is a time of linear forward flow of each point of the s
 it reads there. Then at each point `w` of the stable set read in that ball, the normal
 coordinates, composed with the inverse of the reading of the normal space in the chart, carry
 each orientation of `E ⧸ stableSlice g hf hq` to the same orientation as at `q`. -/
-theorem orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv
+theorem orientation_map_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q) {ρ : ℝ}
     (hρ : ∀ v ∈ Metric.ball (stableSliceChart g hf hq q) ρ,
       v ∈ (stableSliceChart g hf hq).target ∧
@@ -348,7 +348,7 @@ coordinates of negative weight of `φ`. Orient `unstableTangent g hf q` by the i
 the inverse of `SymplecticGeometry.unstableTangentChartEquiv`. Then at every point `z` of the
 stable set of `q`, the normal coordinates `hX.stableNormal φ z`, read on the normal space of the
 stable set, carry the coorientation `SymplecticGeometry.stableCoorientation` to `o`. -/
-theorem orientationMap_stableSetNormalEquiv_stableCoorientation
+theorem orientation_map_stableSetNormalEquiv_stableCoorientation
     (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
     (o : Orientation ℝ ({i // φ.weight i < 0} → ℝ) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
     {z : M} (hz : z ∈ (negGradientFlow g hf).stableSet q) :
@@ -380,11 +380,11 @@ theorem orientationMap_stableSetNormalEquiv_stableCoorientation
   rw [← Equiv.eq_symm_apply, Orientation.map_symm]
   apply (Orientation.map _ (F.trans Qw)).injective
   rw [stableCoorientation_eq g hf hq _ hz rfl fun u hu ↦ (hT u hu).1, map_stableCoorientationAt,
-    Orientation.map_trans, orientationMap_mfderivQuotientEquiv_stableSetNormalEquiv_symm,
+    Orientation.map_trans, orientation_map_mfderivQuotientEquiv_stableSetNormalEquiv_symm,
     stableSliceOrientation_eq_map_map]
   -- Compare in the chart at `Φ_T z` and at `q`.
-  have hC := orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv g hf hXg hφ hq
-    hρS (hT T le_rfl).1 hwT (hT T le_rfl).2
+  have hC := orientation_map_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv g hf hXg hφ
+    hq hρS (hT T le_rfl).1 hwT (hT T le_rfl).2
     (by rw [Fintype.card_fin, finrank_quotient_stableSlice])
     (Orientation.map _ (stableSliceQuotientEquiv g hf hq (mem_stableSliceChart_source g hf hq) hqq)
       (Orientation.map _ (stableSetNormalEquiv g hf hXg hφ hqq).symm o))
@@ -423,7 +423,7 @@ set of `q`, the normal coordinates `hX.stableNormal (𝔬.chart q) z`, read on t
 the stable set, carry the coorientation `SymplecticGeometry.stableCoorientation`, for the
 orientation of `unstableTangent g hf q` that `SymplecticGeometry.unstableTangentChartEquiv`
 matches with `𝔬.orientation q`, to `𝔬.orientation q`. -/
-theorem orientationMap_stableSetNormalEquiv_stableCoorientation
+theorem orientation_map_stableSetNormalEquiv_stableCoorientation
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hfM : IsMorse 𝓘(ℝ, E) f) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (hX : IsAdaptedPseudoGradient f (fun y ↦ -mgradient 𝓘(ℝ, E) f y))
@@ -439,7 +439,7 @@ theorem orientationMap_stableSetNormalEquiv_stableCoorientation
           hz) =
         𝔬.orientation q := by
   intro hX 𝔬 q z hz
-  exact SymplecticGeometry.orientationMap_stableSetNormalEquiv_stableCoorientation g hf
+  exact SymplecticGeometry.orientation_map_stableSetNormalEquiv_stableCoorientation g hf
     (hX.flow_eq_negGradientFlow hf) (𝔬.coord_mfderiv_chart q) _ (𝔬.orientation q) hz
 
 end TauCeti.IsAdaptedPseudoGradient
@@ -460,7 +460,7 @@ of `q`, the normal coordinates in the Morse chart `𝔬.chart q`, read on the no
 stable set, carry the coorientation `SymplecticGeometry.stableCoorientation`, for the orientation
 of `unstableTangent g hf₂ q` that `SymplecticGeometry.unstableTangentChartEquiv` matches with
 `𝔬.orientation q`, to `𝔬.orientation q`. -/
-theorem orientationMap_stableSetNormalEquiv_stableCoorientation_of_isEuclidean
+theorem orientation_map_stableSetNormalEquiv_stableCoorientation_of_isEuclidean
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) (hf₂ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hfM : IsMorse 𝓘(ℝ, E) f)
     (hφ : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -479,7 +479,7 @@ theorem orientationMap_stableSetNormalEquiv_stableCoorientation_of_isEuclidean
           hz) =
         𝔬.orientation q :=
   letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  TauCeti.IsAdaptedPseudoGradient.orientationMap_stableSetNormalEquiv_stableCoorientation hf₂ hfM
+  TauCeti.IsAdaptedPseudoGradient.orientation_map_stableSetNormalEquiv_stableCoorientation hf₂ hfM
     (isAdaptedPseudoGradient_neg_mgradient hf hφ)
 
 end SymplecticGeometry
