@@ -381,6 +381,15 @@ theorem breakBranch_injective : Function.Injective D.breakBranch :=
   Function.Injective.of_comp (f := Prod.fst) fun _ _ hj ↦ D.breakNode_injective <| by
     rwa [breakNode_def, breakNode_def]
 
+/-- **A break has only one branch from the component of `x⁻` to that of `x⁺`.** A branch crossed
+from the component of `x⁻` to that of `x⁺` whose source is the cylinder `j` is the branch of the
+break `j`. -/
+theorem eq_breakBranch_of_crosses {j : Fin D.length} {e : (serreGraph D.data).E}
+    (he : (serreGraph D.data).Crosses (D.marking.point 0).1 (D.marking.point 1).1 e)
+    (hs : (serreGraph D.data).src e = D.cylinders j.castSucc) : e = D.breakBranch j :=
+  D.isTree.isAcyclic.eq_of_crosses_of_src_eq he (D.breakBranch_spec j).1
+    (hs.trans (D.src_breakBranch j).symm)
+
 /-- **The branches between two cylinders.** For `i ≤ i'`, the branches crossed from the cylinder
 `i` to the cylinder `i'` are the branches of the breaks `l` with `i ≤ l < i'`. -/
 theorem crosses_cylinders_iff {i i' : Fin (D.length + 1)} (hii' : i ≤ i')
