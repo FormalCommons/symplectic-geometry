@@ -181,18 +181,32 @@ noncomputable def invariantPushforwardExtendByZeroRestrictIso (hpc : IsClosedMap
     (asIso (U.sheafRestrict.map (invariantPushforwardMap p hp _
       (e.isHom_extendByZeroRestrict_counit _ (mapsTo_map_obj_of_apply_eq p hp U)))))
 
+/-- The inverse of the isomorphism
+`EquivariantStructure.invariantPushforwardExtendByZeroRestrictIso`, followed by the morphism of
+sheaves of invariant sections induced by the counit `j'_! j'^* F ⟶ F`, is the counit
+`j_! j^* (p_* F)^G ⟶ (p_* F)^G`. -/
+@[reassoc (attr := simp)]
+theorem invariantPushforwardExtendByZeroRestrictIso_inv_comp_invariantPushforwardMap_counit
+    (hpc : IsClosedMap p) :
+    (e.invariantPushforwardExtendByZeroRestrictIso p hp U hpc).inv ≫
+        invariantPushforwardMap p hp _
+          (e.isHom_extendByZeroRestrict_counit _ (mapsTo_map_obj_of_apply_eq p hp U)) =
+      (U.extendByZeroAdjunction _).counit.app (e.invariantPushforward p hp) := by
+  have := e.isIso_sheafRestrict_map_invariantPushforwardMap_extendByZeroAdjunction_counit_app p hp U
+  rw [invariantPushforwardExtendByZeroRestrictIso]
+  exact U.isoExtendByZeroObj_inv_comp_eq_counit _ _ _ (asIso_hom _).symm
+
 /-- The isomorphism `EquivariantStructure.invariantPushforwardExtendByZeroRestrictIso`, followed by
 the counit `j_! j^* (p_* F)^G ⟶ (p_* F)^G`, is the morphism of sheaves of invariant sections
 induced by the counit `j'_! j'^* F ⟶ F`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem invariantPushforwardExtendByZeroRestrictIso_hom_comp_counit (hpc : IsClosedMap p) :
     (e.invariantPushforwardExtendByZeroRestrictIso p hp U hpc).hom ≫
         (U.extendByZeroAdjunction _).counit.app (e.invariantPushforward p hp) =
       invariantPushforwardMap p hp _
         (e.isHom_extendByZeroRestrict_counit _ (mapsTo_map_obj_of_apply_eq p hp U)) := by
-  have := e.isIso_sheafRestrict_map_invariantPushforwardMap_extendByZeroAdjunction_counit_app p hp U
-  rw [← Iso.eq_inv_comp, invariantPushforwardExtendByZeroRestrictIso]
-  exact (U.isoExtendByZeroObj_inv_comp_eq_counit _ _ _ (asIso_hom _).symm).symm
+  rw [← e.invariantPushforwardExtendByZeroRestrictIso_inv_comp_invariantPushforwardMap_counit
+    p hp U hpc, Iso.hom_inv_id_assoc]
 
 end InvariantPushforward
 

@@ -16,6 +16,7 @@ public import TauCeti.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.CategoryTheory.Filtered.Final
+import TauCeti.Topology.Sheaves.FiberStalk
 import SymplecticGeometry.CategoryTheory.Limits.Final
 
 /-!
@@ -1044,42 +1045,19 @@ section ModuleCat
 variable {R : Type v} [Ring R] {X Y : TopCat.{v}}
 
 /-- For a closed map `f`, the stalk of a pushforward `f_* F` of a sheaf of modules at `y`
-vanishes once the stalks of `F` vanish at every point of the fibre `f⁻¹ y`. A section `s` of `F`
-over the preimage of a neighbourhood `V` of `y` has zero germs on an open set `N` that contains
-the fibre; since `f` is closed, `V` minus the image of the complement of `N` is an open
-neighbourhood of `y` over whose preimage `s` vanishes. -/
+vanishes once the stalks of `F` vanish at every point of the fibre `f⁻¹ y`: by Tau Ceti's
+`TopCat.Presheaf.exists_pushforward_map_eq_of_forall_germ_eq`, a section of `f_* F` near `y` then
+restricts to zero on a smaller neighbourhood of `y`. -/
 theorem isZero_stalk_pushforward_of_isClosedMap (f : X ⟶ Y) (hf : IsClosedMap f)
     (F : X.Sheaf (ModuleCat.{v} R)) {y : Y}
     (hF : ∀ x, f x = y → IsZero (F.presheaf.stalk x)) :
     IsZero (((pushforward _ f).obj F).presheaf.stalk y) := by
-  have : Subsingleton (((pushforward _ f).obj F).presheaf.stalk y) := by
-    refine subsingleton_of_forall_eq 0 fun t ↦ ?_
-    obtain ⟨V, hyV, s, rfl⟩ := Presheaf.exists_germ_eq _ t
-    set s' := (pushforwardObjObjIso f F V).hom s
-    -- the open set of the points of `f⁻¹ V` at which the germ of `s'` vanishes
-    let N : Opens X := ⟨{x | ∃ hx : f x ∈ V, F.presheaf.germ ((Opens.map f).obj V) x hx s' = 0},
-      isOpen_iff_forall_mem_open.2 fun x ⟨hx, h0⟩ ↦ by
-        obtain ⟨W, hxW, iU, iV, hW⟩ := Presheaf.germ_eq F.presheaf x
-          (U := (Opens.map f).obj V) (V := (Opens.map f).obj V) hx hx s' 0
-          (h0.trans (map_zero _).symm)
-        refine ⟨W, fun z hz ↦ ⟨iU.le hz, ?_⟩, W.isOpen, hxW⟩
-        rw [← Presheaf.germ_res_apply F.presheaf iU z hz, hW, map_zero, map_zero]⟩
-    let V' : Opens Y := V ⊓ ⟨(f '' (N : Set X)ᶜ)ᶜ, (hf _ N.isOpen.isClosed_compl).isOpen_compl⟩
-    have hyV' : y ∈ V' := ⟨hyV, fun ⟨x, hxN, hxy⟩ ↦ hxN ⟨hxy ▸ hyV,
-      (ModuleCat.subsingleton_of_isZero (hF x hxy)).elim _ _⟩⟩
-    have hle : (Opens.map f).obj V' ≤ (Opens.map f).obj V := fun z hz ↦ hz.1
-    have h0 : F.presheaf.map (homOfLE hle).op s' = 0 := by
-      refine Presheaf.section_ext F _ _ _ fun z hz ↦ ?_
-      rw [Presheaf.germ_res_apply, map_zero]
-      by_contra h
-      exact hz.2 ⟨z, fun ⟨_, hzN⟩ ↦ h hzN, rfl⟩
-    have hr : ((pushforward _ f).obj F).presheaf.map (homOfLE inf_le_left : V' ⟶ V).op s = 0 := by
-      apply (pushforwardObjObjIso f F V').toLinearEquiv.injective
-      rw [map_zero, Iso.toLinearEquiv_apply, ← ConcreteCategory.comp_apply,
-        pushforwardObjObjIso_hom_naturality, ConcreteCategory.comp_apply]
-      exact h0
-    rw [← Presheaf.germ_res_apply _ (homOfLE inf_le_left : V' ⟶ V) y hyV', hr, map_zero]
-  exact ModuleCat.isZero_of_subsingleton _
+  rw [Presheaf.isZero_stalk_iff]
+  intro V s hyV
+  obtain ⟨W, hyW, hWV, hW⟩ :=
+    Presheaf.exists_pushforward_map_eq_of_forall_germ_eq F.property hf s 0 hyV
+      fun x _ hxy ↦ (ModuleCat.subsingleton_of_isZero (hF x hxy)).elim _ _
+  exact ⟨W, hWV, hyW, hW.trans (map_zero _)⟩
 
 end ModuleCat
 
