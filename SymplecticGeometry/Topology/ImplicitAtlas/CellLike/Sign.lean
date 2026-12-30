@@ -97,6 +97,12 @@ theorem topLineIsoUnit_inv_apply (b : Module.Basis Unit ℤ (o.line t)) (c : k) 
   -- additive group, `Module.Basis.baseChange` from `Algebra ℤ k`; they agree only up to defeq.
   exact b.baseChangeEquivSelf_symm_apply k c
 
+/-- `topLineIsoUnit` sends `c ⊗ b ()` to `c`. -/
+@[simp]
+theorem topLineIsoUnit_hom_apply_tmul (b : Module.Basis Unit ℤ (o.line t)) (c : k) :
+    (o.topLineIsoUnit b).hom.hom (c ⊗ₜ b ()) = c := by
+  simp [topLineIsoUnit_def]
+
 /-- The other generator `-b ()` of `o_t` gives the opposite inverse of `topLineIsoUnit`. -/
 theorem topLineIsoUnit_inv_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)}
     (h : b' () = -b ()) : (o.topLineIsoUnit (k := k) b').inv = -(o.topLineIsoUnit b).inv := by
