@@ -625,32 +625,6 @@ theorem normalIso_footprintMap_restrictLine :
           (o.normalIso I t).hom) := by
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
-  -- The swap of `Λ` past the uncurrying, as `Λ` swapped past `L` and then, inside, past `L_s`.
-  have hsw (F : Sheaf (ModuleCat.{u} k) (of (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))) :
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-          ((Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-            (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app F) ≫
-        (Sheaf.sheafComposeIhomCompIhomIso
-          (ModuleCat.of k (k ⊗[ℤ] o.line s) ⊗ ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
-          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app F =
-      (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
-          (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app
-          _ ≫
-        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
-          ((Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app
-            F) ≫
-        (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ := by
-    rw [← cancel_epi ((sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-        ((Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-          (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).hom.app F)),
-      ← Functor.map_comp_assoc, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id,
-      Category.id_comp,
-      Sheaf.map_sheafComposeIhomTensorIso_hom_app_comp_sheafComposeIhomCompIhomIso_assoc,
-      Iso.hom_inv_id_app, Category.comp_id]
   -- The swap of `Λ` past `k ⊗ o_t`, moved along the precomposition with `β⁻¹`.
   have hp :=
     Sheaf.sheafCompose_map_sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app
@@ -680,7 +654,7 @@ theorem normalIso_footprintMap_restrictLine :
   -- `⇑(ContinuousMap.subtypeVal _) ⁻¹' C_IJ`, `hp` on the same space written as `Y_J^t ↓∩ C_IJ`,
   -- so `rw` does not match them.
   erw [reassoc_of% hp]
-  rw [reassoc_of% hsw]
+  rw [Sheaf.map_sheafComposeIhomTensorIso_inv_app_comp_sheafComposeIhomCompIhomIso_hom_app_assoc]
   conv_rhs => rw [← Functor.map_comp_assoc
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))))]
   simp only [Category.assoc, Iso.inv_hom_id_app]

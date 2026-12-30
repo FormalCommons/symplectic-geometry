@@ -79,7 +79,9 @@ the two ways of currying agree up to the associator of `A`.
   directly.
 * `CategoryTheory.Sheaf.map_sheafComposeIhomTensorIso_hom_app_comp_sheafComposeIhomCompIhomIso`:
   exchanging the twist by `y` past the twist by `x₁ ⊗ x₂` is exchanging it past `x₂` and then,
-  inside the twist by `x₂`, past `x₁`, through `sheafComposeIhomTensorIso x₁ x₂`.
+  inside the twist by `x₂`, past `x₁`, through `sheafComposeIhomTensorIso x₁ x₂`;
+  `Sheaf.map_sheafComposeIhomTensorIso_inv_app_comp_sheafComposeIhomCompIhomIso_hom_app`
+  is the same with the uncurrying in place of the currying.
 * `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_map_sheafComposeIhomTensorIso`:
   likewise, exchanging the twist by `x₁ ⊗ x₂` past the twist by `y`.
 -/
@@ -433,6 +435,23 @@ theorem sheafComposeIhomCompIhomIso_hom_app_comp_map_sheafComposeIhomTensorIso
   refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
   simpa using
     MonoidalClosed.ihomCompIhomIso_hom_app_comp_ihom_map_ihomCurry x₁ x₂ y (F.obj.obj U)
+
+/-- The inverse form of `map_sheafComposeIhomTensorIso_hom_app_comp_sheafComposeIhomCompIhomIso`:
+for a sheaf `F`, uncurrying `x₁ ⊗ x₂` inside the twist by `y` and then exchanging `y` with
+`x₁ ⊗ x₂` agrees with exchanging `y` with `x₂`, then, inside the twist by `x₂`, `y` with `x₁`,
+and then uncurrying. -/
+@[reassoc]
+theorem map_sheafComposeIhomTensorIso_inv_app_comp_sheafComposeIhomCompIhomIso_hom_app
+    (F : Sheaf J A) :
+    (sheafCompose J (ihom y)).map ((sheafComposeIhomTensorIso x₁ x₂).inv.app F) ≫
+        (sheafComposeIhomCompIhomIso (x₁ ⊗ x₂) y).hom.app F =
+      (sheafComposeIhomCompIhomIso x₂ y).hom.app ((sheafCompose J (ihom x₁)).obj F) ≫
+        (sheafCompose J (ihom x₂)).map ((sheafComposeIhomCompIhomIso x₁ y).hom.app F) ≫
+        (sheafComposeIhomTensorIso x₁ x₂).inv.app ((sheafCompose J (ihom y)).obj F) := by
+  rw [← cancel_epi ((sheafCompose J (ihom y)).map ((sheafComposeIhomTensorIso x₁ x₂).hom.app F)),
+    ← Functor.map_comp_assoc, Iso.hom_inv_id_app, Functor.map_id, Category.id_comp,
+    map_sheafComposeIhomTensorIso_hom_app_comp_sheafComposeIhomCompIhomIso_assoc,
+    Iso.hom_inv_id_app, Category.comp_id]
 
 end SwapTensor
 

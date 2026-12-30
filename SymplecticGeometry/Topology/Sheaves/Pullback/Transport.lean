@@ -17,7 +17,9 @@ identification `f^* g^* ≅ f'^* g'^*` of `TopCat.Sheaf.pullbackCompIsoOfComm` c
 (`TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app` and its
 inverse form). For a natural transformation `η : G ⟶ Hom(L₁ ⊗ L₂, -)`,
 `TopCat.Sheaf.pullback_map_sheafCompose_map_app_comp_sheafComposeIhomTensorIso_hom_app` writes the
-pullback of `η` followed by the currying as moving the twists past the pullback.
+pullback of `η` followed by the currying as moving the twists past the pullback, and
+`TopCat.Sheaf.pullback_map_sheafComposeIhomTensorIso_inv_app` does the same for the pullback of
+the uncurrying.
 
 For sheaves of modules over a commutative ring `k`, this is used to transport composites of the
 following shape along commutative squares. For maps `ι : W ⟶ Z`, `ψ : W ⟶ Y`, sheaves `F` on `Z`
@@ -173,18 +175,11 @@ theorem pullback_map_sheafComposeIhomTensorIso_inv_app
         (sheafCompose _ (ihom L₂)).map ((pullbackSheafComposeIso (ihom L₁) f).hom.app F) ≫
         (CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).inv.app ((pullback A f).obj F) ≫
         (pullbackSheafComposeIso (ihom (L₁ ⊗ L₂)) f).inv.app F := by
-  have h := pullback_map_sheafCompose_map_app_comp_sheafComposeIhomTensorIso_hom_app f L₁ L₂
-    (𝟙 _) F
-  simp only [sheafCompose_id, NatTrans.id_app, CategoryTheory.Functor.map_id,
-    Category.id_comp] at h
+  have h := pullbackSheafComposeComparison_ihom_tensor_app f L₁ L₂ F
+  simp only [← pullbackSheafComposeIso_hom] at h
   rw [← cancel_epi ((pullback A f).map
     ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app F)), ← Functor.map_comp,
-    Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]
-  erw [h]
-  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
-  rw [← Functor.map_comp_assoc, Iso.inv_hom_id_app]
-  -- The identity left sits at an object written through a composite functor.
-  dsimp only [Functor.comp_obj]
+    Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, ← reassoc_of% h]
   simp [-pullbackSheafComposeIso_hom]
 
 end IhomTensor
