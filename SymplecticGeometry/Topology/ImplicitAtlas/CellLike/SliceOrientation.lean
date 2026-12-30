@@ -120,6 +120,34 @@ theorem regLocusSliceFootprint_mem_regStratumIic_iff {I J : Finset A} (h : I ⊆
       (y : 𝒜.regLocus J) ∈ σ.regStratumIic J s := by
   rw [mem_regStratumIic_iff, mem_regStratumIic_iff, stratum_regLocusSliceFootprint]
 
+/-- The inclusion `Y_J^s ↓∩ C_IJ → C_IJ` of the part of the slice `C_IJ` in the closed stratum
+`Y_J^s`: `ContinuousMap.restrictPreimage` of the inclusion `Y_J^s → X_J^reg` to `C_IJ`. Its
+source is written `Y_J^s ↓∩ C_IJ`, as for the inclusion into `Y_J^s` and the footprint map
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint`, and not as the preimage under
+`⇑(ContinuousMap.subtypeVal _)` that `ContinuousMap.restrictPreimage` gives it. The two types
+agree only once that coercion is unfolded, so morphisms of sheaves written over the preimage
+could not be rewritten together with those over `Y_J^s ↓∩ C_IJ`. -/
+abbrev regStratumIicSliceInclusion {I J : Finset A} (h : I ⊆ J) (s : S) :
+    C(σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h, 𝒜.regLocusSlice h) :=
+  (ContinuousMap.subtypeVal (σ.regStratumIic J s)).restrictPreimage (𝒜.regLocusSlice h)
+
+/-- `regStratumIicSliceInclusion` keeps the underlying point of the regular locus. -/
+@[simp]
+theorem coe_regStratumIicSliceInclusion_apply {I J : Finset A} (h : I ⊆ J) (s : S)
+    (x : σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :
+    (σ.regStratumIicSliceInclusion h s x : 𝒜.regLocus J) = x :=
+  (rfl)
+
+/-- The square of inclusions of `Y_J^s ↓∩ C_IJ` into `X_J^reg`, in `TopCat`: through `C_IJ`
+and through `Y_J^s`. -/
+theorem ofHom_regStratumIicSliceInclusion_comp_ofHom_subtypeVal {I J : Finset A} (h : I ⊆ J)
+    (s : S) :
+    ofHom (σ.regStratumIicSliceInclusion h s) ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) =
+      ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) ≫
+        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)) :=
+  (rfl)
+
 /-- **Product charts on a union of strata.** Let `I ⊆ J`, let `P` and `Q` be sets of strata, and
 let `n` be an integer such that for every cell-like stratification `τ` of a space by `S`, for the
 dimensions `dim s + m_I`, the pair `(τ⁻¹(P), τ⁻¹(Q))` is a manifold with boundary of dimension `n`.
@@ -508,21 +536,18 @@ theorem regStratumSliceNormalOrientationIso_self_comm (I : Finset A) (s : S) (L 
             (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))).map
             (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                (f := ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic I s)).restrictPreimage
-                  (𝒜.regLocusSlice (subset_refl I))))
+                (f := ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))
                 (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))))
-                (by rfl)).app _).inv) ≫
+                (σ.ofHom_regStratumIicSliceInclusion_comp_ofHom_subtypeVal (subset_refl I) s)).app
+                  _).inv) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))
-              (ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic I s)).restrictPreimage
-                (𝒜.regLocusSlice (subset_refl I))))).inv.app _ ≫
-          (Sheaf.pullback (ModuleCat.{u} k) (ofHom
-              ((ContinuousMap.subtypeVal (σ.regStratumIic I s)).restrictPreimage
-                (𝒜.regLocusSlice (subset_refl I))))).map
+              (ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))).inv.app _ ≫
+          (Sheaf.pullback (ModuleCat.{u} k)
+              (ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))).map
             (𝒜.regLocusSliceNormalOrientationIso k (subset_refl I)).hom ≫
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic I s)).restrictPreimage
-                (𝒜.regLocusSlice (subset_refl I))))
+              (f := ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))
               (g := ofHom (𝒜.regLocusSliceFootprint (subset_refl I))) rfl).app _).hom ≫
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
               (f := ofHom (𝒜.regLocusSliceInterFootprint (subset_refl I)

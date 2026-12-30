@@ -299,24 +299,16 @@ structure Orientation where
             (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
             (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                (f := ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic J s)).restrictPreimage
-                  (𝒜.regLocusSlice h)))
+                (f := ofHom (σ.regStratumIicSliceInclusion h s))
                 (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
-                -- Both sides are `x ↦ x.1.1`. The domain of `restrictPreimage` is written with
-                -- `⇑(ContinuousMap.subtypeVal _)` and not `Subtype.val`, so `simp` cannot match
-                -- `TopCat.hom_comp` on the right side.
-                (by rfl)).app _).inv) ≫
+                (σ.ofHom_regStratumIicSliceInclusion_comp_ofHom_subtypeVal h s)).app _).inv) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-              (ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic J s)).restrictPreimage
-                (𝒜.regLocusSlice h)))).inv.app _ ≫
-          (Sheaf.pullback (ModuleCat.{u} k) (ofHom
-              ((ContinuousMap.subtypeVal (σ.regStratumIic J s)).restrictPreimage
-                (𝒜.regLocusSlice h)))).map
+              (ofHom (σ.regStratumIicSliceInclusion h s))).inv.app _ ≫
+          (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumIicSliceInclusion h s))).map
             (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic J s)).restrictPreimage
-                (𝒜.regLocusSlice h)))
+              (f := ofHom (σ.regStratumIicSliceInclusion h s))
               (g := ofHom (𝒜.regLocusSliceFootprint h)) rfl).app _).hom ≫
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
               (f := ofHom (𝒜.regLocusSliceInterFootprint h
