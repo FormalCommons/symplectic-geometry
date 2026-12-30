@@ -37,7 +37,8 @@ A point of the glued curve is a node, a mark, or the image of a point that is no
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`). The chosen lift of the class
 of a point that is not a flag point is that point
-(`TauCeti.NodalGluing.out_mk_of_notMem_flagPointSet`).
+(`TauCeti.NodalGluing.out_mk_of_notMem_flagPointSet`), and at such a point the quotient map sends
+neighbourhoods onto neighbourhoods (`TauCeti.NodalGluing.map_mk_nhds_of_notMem_flagPointSet`).
 Flag-pair data can be carried along bijections `e i : X i ≃ Y i` of the components, keeping the
 components and the flag pairs and moving each flag point by `e i`
 (`TauCeti.NodalGluing.FlagPairData.mapComponents`, with its flag points
@@ -220,6 +221,16 @@ point. -/
 theorem out_mk_of_notMem_flagPointSet {x : Σ i, X i} (hx : x ∉ flagPointSet d) :
     (Quotient.mk (gluedRelSetoid d) x).out = x :=
   (eq_of_mk_eq_of_notMem_flagPointSet hx (Quotient.out_eq _).symm).symm
+
+open Filter Topology in
+/-- At a point of the normalization that is not a flag point, the quotient map to the glued curve
+sends the neighbourhoods of the point onto those of its class. -/
+theorem map_mk_nhds_of_notMem_flagPointSet [∀ i, TopologicalSpace (X i)] [∀ i, T1Space (X i)]
+    [Finite Flag] {x : Σ i, X i} (hx : x ∉ flagPointSet d) :
+    map (Quotient.mk (gluedRelSetoid d)) (𝓝 x) = 𝓝 (Quotient.mk (gluedRelSetoid d) x) := by
+  have hF : (flagPointSet d)ᶜ ∈ 𝓝 x := (flagPointSet_finite d).isClosed.isOpen_compl.mem_nhds hx
+  rw [← map_nhds_subtypeVal_eq_nhds (p := (· ∈ (flagPointSet d)ᶜ)) hx hF, map_map]
+  exact (isOpenEmbedding_domRestrict_quotient_mk d).map_nhds_eq ⟨x, hx⟩
 
 /-- **The points glued to a flag point.** A point of the normalization has the same class in the
 glued curve as the flag point selected by `p` exactly when it is that flag point or the other point
