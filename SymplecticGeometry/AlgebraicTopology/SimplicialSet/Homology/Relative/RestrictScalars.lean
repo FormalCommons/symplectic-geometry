@@ -214,11 +214,11 @@ the restriction of the class of the relative cycle obtained by changing the coef
 @[reassoc]
 theorem homologyπ_restrictScalarsHomologyMap (P : SSetPair.{u}) (n : ℕ) :
     (P.chainComplex M).homologyπ n ≫ restrictScalarsHomologyMap f g P n =
-      HomologicalComplex.cyclesMap (restrictScalarsChainMap f g P) n ≫
-        (((P.chainComplex N).sc n).mapCyclesIso (ModuleCat.restrictScalars f)).hom ≫
-          (ModuleCat.restrictScalars f).map ((P.chainComplex N).homologyπ n) := by
+      restrictScalarsCyclesMap f g P n ≫
+        (ModuleCat.restrictScalars f).map ((P.chainComplex N).homologyπ n) := by
   rw [restrictScalarsHomologyMap_def,
-    homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app]
+    homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app,
+    restrictScalarsCyclesMap_def, Category.assoc]
 
 /-- The change of coefficients on relative homology sends the relative class of an
 `(n + 1)`-simplex `s` whose faces lie in the subcomplex, with coefficients in `M`, to the relative
@@ -230,12 +230,11 @@ theorem relClass_restrictScalarsHomologyMap {P : SSetPair.{u}} {n : ℕ} (s : P.
       g ≫ (ModuleCat.restrictScalars f).map (SSetPair.relClass N s t ht) := by
   rw [SSetPair.relClass_def, SSetPair.relClass_def, Category.assoc,
     homologyπ_restrictScalarsHomologyMap, Functor.map_comp, ← Category.assoc,
-    ← Category.assoc, ← Category.assoc]
+    ← Category.assoc]
   congr 1
   -- Both sides are maps into the restricted cycles, which `F.map iCycles` detects.
   rw [← cancel_mono ((ModuleCat.restrictScalars f).map ((P.chainComplex N).iCycles (n + 1))),
-    Category.assoc, Category.assoc,
-    HomologicalComplex.cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles,
+    Category.assoc, restrictScalarsCyclesMap_iCycles,
     HomologicalComplex.liftCycles_i_assoc, Category.assoc,
     chainComplexπ_f_restrictScalarsChainMap_f, SSet.ιChainComplex_restrictScalarsChainMap_f_assoc,
     Category.assoc g, ← Functor.map_comp, ← Functor.map_comp, HomologicalComplex.liftCycles_i]
@@ -481,12 +480,10 @@ cycle `z` to the restriction of the class of `z` with its coefficients cast to `
 @[reassoc]
 theorem homologyπ_intCastHomologyMap (P : SSetPair.{w}) (n : ℕ) :
     (P.chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ n ≫ intCastHomologyMap k P n =
-      HomologicalComplex.cyclesMap (intCastChainMap k P) n ≫
-        (((P.chainComplex (ModuleCat.of k k)).sc n).mapCyclesIso
-          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k))).hom ≫
-          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
-            ((P.chainComplex (ModuleCat.of k k)).homologyπ n) := by
-  rw [intCastHomologyMap_def, homologyπ_restrictScalarsHomologyMap, intCastChainMap_def]
+      intCastCyclesMap k P n ≫
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
+          ((P.chainComplex (ModuleCat.of k k)).homologyπ n) := by
+  rw [intCastHomologyMap_def, homologyπ_restrictScalarsHomologyMap, intCastCyclesMap_def]
 
 /-- The map casting integral relative homology to `k` sends the integral relative class of an
 `(n + 1)`-simplex `s` whose faces lie in the subcomplex to the relative class of `s` over `k`,

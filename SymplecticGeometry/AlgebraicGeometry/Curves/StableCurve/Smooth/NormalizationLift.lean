@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.NodeChart.Family
-public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.FibreHolomorphic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.AffineChart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
@@ -53,10 +52,9 @@ from `Smooth/Moduli.lean`.
   quotient map followed by `fiberHomeomorph`.
 * `SymplecticGeometry.StableCurve.contMDiffAt_normalizationLift`: the lift is smooth at every
   point that is not a flag point.
-* `SymplecticGeometry.StableCurve.mfderiv_normalizationLift_mem_verticalSpace` and
-  `SymplecticGeometry.StableCurve.isComplexLinear_mfderiv_normalizationLift`: its differential
-  there takes values in the vertical space of `nodalCurveFamily L` and is complex linear from
-  multiplication by `i` to the complex structure of the fibre.
+* `SymplecticGeometry.StableCurve.isHolomorphicAt_normalizationLift`: the lift is holomorphic
+  there for `nodalCurveFamily L`: its differential takes vertical values and is complex linear
+  from multiplication by `i` to the complex structure of the fibre.
 
 ## References
 
@@ -247,30 +245,19 @@ theorem mfderiv_normalizationLift_eq (hC : C.IsStable) {v : C.V} {x₀ : OnePoin
     ((continuousAt_normalizationLift hC hz).comp continuous_sigmaMk.continuousAt) hp
     ((contMDiffAt_normalizationLiftFibreCoord hC hz).mdifferentiableAt (by simp))
 
-/-- **The differential of the lift of the normalization is vertical.** At a point that is not a
-flag point, the differential of `normalizationLift hC` takes values in the vertical space of the
-universal curve, the kernel of the differential of the projection. -/
-theorem mfderiv_normalizationLift_mem_verticalSpace (hC : C.IsStable)
-    {z : Σ _ : C.V, OnePoint ℂ} (hz : z ∉ flagPointSet C.data) (w : ℂ) :
-    mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
-      (normalizationLift hC) z w ∈ (nodalCurveFamily L).verticalSpace (normalizationLift hC z) := by
+/-- **The lift of the normalization is holomorphic off the flag points.** At a point `z` that is
+not a flag point, `normalizationLift hC` is holomorphic for the universal curve: it is real
+differentiable at `z`, its differential takes values in the vertical space, the kernel of the
+differential of the projection, and as a map to that space it is complex linear from
+multiplication by `i` on the tangent space `ℂ` of the normalization to the complex structure of
+the fibre (`curveSmoothLocusVerticalStructure`). -/
+theorem isHolomorphicAt_normalizationLift (hC : C.IsStable) {z : Σ _ : C.V, OnePoint ℂ}
+    (hz : z ∉ flagPointSet C.data) :
+    (nodalCurveFamily L).IsHolomorphicAt (normalizationLift hC) z := by
   obtain ⟨v, x₀⟩ := z
-  exact mfderiv_mem_verticalSpace_of_mfderiv_eq_prod (mfderiv_normalizationLift_eq hC hz) w
-
-/-- **The differential of the lift of the normalization is complex linear.** At a point `z` that
-is not a flag point, the differential of `normalizationLift hC`, as a map to the vertical space of
-the universal curve, is complex linear from multiplication by `i` on the tangent space `ℂ` of the
-normalization to the complex structure of the fibre (`curveSmoothLocusVerticalStructure`). -/
-theorem isComplexLinear_mfderiv_normalizationLift (hC : C.IsStable)
-    {z : Σ _ : C.V, OnePoint ℂ} (hz : z ∉ flagPointSet C.data) :
-    IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-      ((nodalCurveFamily L).verticalStructure (normalizationLift hC z)).toLinearMap
-      (LinearMap.codRestrict _
-        (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
-          (normalizationLift hC) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _)
-        (mfderiv_normalizationLift_mem_verticalSpace hC hz)) := by
-  obtain ⟨v, x₀⟩ := z
-  exact isComplexLinear_mfderiv_of_mfderiv_eq_prod (mfderiv_normalizationLift_eq hC hz)
+  exact isHolomorphicAt_of_mfderiv_eq_prod
+    ((contMDiffAt_normalizationLift hC hz).mdifferentiableAt (by simp))
+    (mfderiv_normalizationLift_eq hC hz)
     ((mdifferentiableAt_normalizationLiftFibreCoord hC hz).mfderiv_modelWithCornersSelf_smul ℝ
       Complex.I)
 
