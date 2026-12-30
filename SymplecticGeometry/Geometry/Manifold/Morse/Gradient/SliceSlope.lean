@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.CornerStep
 public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Passage
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Analysis.Normed.Module.BoundedComplement
 import SymplecticGeometry.Analysis.Normed.Operator.ArrowCongr
@@ -117,33 +118,33 @@ structure IsSaddlePair (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChar
 end NegGradientBoxChart
 
 /-- **Graphs of bounded slope propagate along the orbit into the next box.** Let `z₁` lie in the
-target of the chart of the box chart `B` and let `W` be a subspace of the model space. Let `R` be
-a slope that the derivatives of the box time maps of `B'` keep along every piece of orbit that
-reads in the open `δ`-box of `B'` on its stable axis, and let the orbit of `B.q.symm z₁` read in
-that box at every time `t ≥ T₀`: in the source of `B'.q`, in `range B'.P`, and with stable
-coordinate of norm less than `δ`. If the image `V_{T₀}` of `W` under the derivative at `z₁` of
+target of the chart of the box chart `B` and let `W` be a subspace of the model space. Norm
+`B'.stable` and `B'.unstable` by the metric `g` at `c'`. Let `R` be a slope that the derivatives of
+the box time maps of `B'` keep along every piece of orbit that reads in the open `δ`-box of `B'`
+on its stable axis, and let the orbit of `B.q.symm z₁` read in that box at every time `t ≥ T₀`:
+in the source of `B'.q`, in `range B'.P`, and with stable coordinate of norm less than `δ`. If
+the image `V_{T₀}` of `W` under the derivative at `z₁` of
 `B'.q ∘ φ T₀ ∘ B.q.symm` contains the graph, read through `B'.addL`, of a map
 `τ : B'.unstable →L[ℝ] B'.stable` of norm at most `R`, then for every `T ≥ T₀` the image `V_T`
 for time `T`, read in `range B'.P × ker B'.P`, contains the graph of a map
 `σ : ker B'.P →L[ℝ] range B'.P` of norm at most
 `‖B'.stableEquivRange‖₊ * R * ‖B'.unstableEquivKer.symm‖₊`. -/
 theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
-    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {c c' : M} (B : NegGradientBoxChart g hf c) (B' : NegGradientBoxChart g hf c') {z₁ : E}
-    (hz₁ : z₁ ∈ B.q.target) {δ : ℝ} (hδ : 0 < δ) {R : ℝ≥0}
-    (hR : ∀ t ≥ (0 : ℝ), ∀ y : B'.stable × B'.unstable, B'.addL y ∈ B'.q.target →
-      (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B'.read y) ∈ B'.q.source ∧
-        B'.addLEquiv.symm (B'.q (negGradientFlow g hf u (B'.read y))) ∈
-          ball (0 : B'.stable) δ ×ˢ ball (0 : B'.unstable) δ ∧
-        B'.readUnstable (negGradientFlow g hf u (B'.read y)) = 0) →
-      ContinuousLinearMap.MapsConeGraphs (B'.readFDeriv t y) R R)
-    {T₀ : ℝ} (hT₀ : ∀ t ≥ T₀, negGradientFlow g hf t (B.q.symm z₁) ∈ B'.q.source ∧
+    (hz₁ : z₁ ∈ B.q.target) {δ : ℝ} (hδ : 0 < δ) {R : ℝ≥0} {T₀ : ℝ} :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (∀ t ≥ (0 : ℝ), ∀ y : B'.stable × B'.unstable, B'.addL y ∈ B'.q.target →
+      (B'.MapsToBox δ (Icc 0 t) y ∧
+        ∀ u ∈ Icc 0 t, B'.readUnstable (negGradientFlow g hf u (B'.read y)) = 0) →
+      ContinuousLinearMap.MapsConeGraphs (B'.readFDeriv t y) R R) →
+    (∀ t ≥ T₀, negGradientFlow g hf t (B.q.symm z₁) ∈ B'.q.source ∧
       B'.q (negGradientFlow g hf t (B.q.symm z₁)) ∈ range B'.P ∧
-      ‖B'.readStable (negGradientFlow g hf t (B.q.symm z₁))‖ < δ)
-    (W : Submodule ℝ E) {τ : B'.unstable →L[ℝ] B'.stable} (hτR : ‖τ‖₊ ≤ R)
-    (hτ : ∀ u, B'.addL (τ u, u) ∈
-      W.map (fderiv ℝ (B'.q ∘ negGradientFlow g hf T₀ ∘ B.q.symm) z₁ : E →ₗ[ℝ] E))
-    {T : ℝ} (hT : T₀ ≤ T) :
+      ‖B'.readStable (negGradientFlow g hf t (B.q.symm z₁))‖ < δ) →
+    ∀ (W : Submodule ℝ E) {τ : B'.unstable →L[ℝ] B'.stable}, ‖τ‖₊ ≤ R →
+    (∀ u, B'.addL (τ u, u) ∈
+      W.map (fderiv ℝ (B'.q ∘ negGradientFlow g hf T₀ ∘ B.q.symm) z₁ : E →ₗ[ℝ] E)) →
+    ∀ {T : ℝ}, T₀ ≤ T →
     ∃ σ : LinearMap.ker (B'.P : E →ₗ[ℝ] E) →L[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E),
       (∀ w, (σ w, w) ∈
         (W.map (fderiv ℝ (B'.q ∘ negGradientFlow g hf T ∘ B.q.symm) z₁ : E →ₗ[ℝ] E)).comap
@@ -151,6 +152,8 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
       ‖σ‖₊ ≤ ‖(B'.stableEquivRange : B'.stable →L[ℝ] LinearMap.range (B'.P : E →ₗ[ℝ] E))‖₊ *
         R * ‖(B'.unstableEquivKer.symm :
           LinearMap.ker (B'.P : E →ₗ[ℝ] E) →L[ℝ] B'.unstable)‖₊ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  intro hR hT₀ W τ hτR hτ T hT
   set φ := negGradientFlow g hf
   set x₀ := B.q.symm z₁
   have hq := B.mem_maximalAtlas_one
@@ -168,15 +171,21 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
   -- The box derivative keeps graphs of slope at most `R`.
   have hcone : ContinuousLinearMap.MapsConeGraphs
       (B'.readFDeriv (T - T₀) y₀) R R := by
-    refine hR (T - T₀) (sub_nonneg.2 hT) y₀ (hy₀ ▸ B'.q.map_source hs₀) fun u hu ↦ ?_
-    have hut : T₀ ≤ u + T₀ := by linarith [hu.1]
-    have hflow : φ u (B'.read y₀) = φ (u + T₀) x₀ := by
-      rw [B'.read_def, hy₀, B'.q.left_inv hs₀, ← Flow.map_add]
-    obtain ⟨hsu, hPu, hru⟩ := hT₀ (u + T₀) hut
-    have hν : B'.readUnstable (φ (u + T₀) x₀) = 0 :=
-      (B'.q_mem_range_P_iff_readUnstable_eq_zero _).1 hPu
-    rw [hflow, ← haddL _ hut, B'.addLEquiv_symm_addL]
-    exact ⟨hsu, ⟨mem_ball_zero_iff.2 hru, mem_ball_zero_iff.2 (by simpa using hδ)⟩, hν⟩
+    have hbox : ∀ u ∈ Icc 0 (T - T₀), φ u (B'.read y₀) ∈ B'.q.source ∧
+        B'.addLEquiv.symm (B'.q (φ u (B'.read y₀))) ∈
+          ball (0 : B'.stable) δ ×ˢ ball (0 : B'.unstable) δ ∧
+        B'.readUnstable (φ u (B'.read y₀)) = 0 := fun u hu ↦ by
+      have hut : T₀ ≤ u + T₀ := by linarith [hu.1]
+      have hflow : φ u (B'.read y₀) = φ (u + T₀) x₀ := by
+        rw [B'.read_def, hy₀, B'.q.left_inv hs₀, ← Flow.map_add]
+      obtain ⟨hsu, hPu, hru⟩ := hT₀ (u + T₀) hut
+      have hν : B'.readUnstable (φ (u + T₀) x₀) = 0 :=
+        (B'.q_mem_range_P_iff_readUnstable_eq_zero _).1 hPu
+      rw [hflow, ← haddL _ hut, B'.addLEquiv_symm_addL]
+      exact ⟨hsu, ⟨mem_ball_zero_iff.2 hru, mem_ball_zero_iff.2 (by simpa using hδ)⟩, hν⟩
+    exact hR (T - T₀) (sub_nonneg.2 hT) y₀ (hy₀ ▸ B'.q.map_source hs₀)
+      ⟨NegGradientBoxChart.mapsToBox_iff.2 fun u hu ↦ ⟨(hbox u hu).1, (hbox u hu).2.1⟩,
+        fun u hu ↦ (hbox u hu).2.2⟩
   -- The chain rule: the derivative at time `T` is `G` after the derivative at time `T₀`.
   have hchain : fderiv ℝ (B'.q ∘ φ T ∘ B.q.symm) z₁ =
       G.comp (fderiv ℝ (B'.q ∘ φ T₀ ∘ B.q.symm) z₁) := by
@@ -277,9 +286,7 @@ theorem exists_forall_ge_exists_isCompl_nnnorm_le_comp_negGradientFlow
   obtain ⟨hsT, hbT, hPT, -⟩ := hT₀ T hT
   refine ⟨hsT, hbT.trans_le (min_le_right _ _), hPT, ?_⟩
   obtain ⟨σ', hσ', hσ'n⟩ := exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow g hf
-    B B' hz₁t hδ (fun t ht y hy h ↦ hδL R (le_max_right _ _) t ht y hy
-      ⟨NegGradientBoxChart.mapsToBox_iff.2 fun u hu ↦ ⟨(h u hu).1, (h u hu).2.1⟩,
-        fun u hu ↦ (h u hu).2.2⟩)
+    B B' hz₁t hδ (fun t ht y hy h ↦ hδL R (le_max_right _ _) t ht y hy h)
     (fun t ht ↦ ⟨(hT₀ t ht).1, (hT₀ t ht).2.2.1, (hT₀ t ht).2.2.2.1⟩) W (le_max_left _ _) hτ₀ hT
   have hσ'T : ∀ w, (σ' w, w) ∈ B.transportedTangent B' T z₁ := by
     rw [B.transportedTangent_def]
