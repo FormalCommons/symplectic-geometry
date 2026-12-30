@@ -198,8 +198,8 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq :
           exact (ofSubsetMap_fst_apply _ _ x).trans <|
             (D.preimageStableDiscNeighborhoodOpensPairMap_comp_excisionMap_fst_apply q g x).symm
         ))))) _) ?_
-  refine (eq_whisker (TopPair.singularHomologyMap_comp _ _ _ _) _).trans <|
-    (Category.assoc _ _ _).trans <| (whisker_eq _ ((eq_whisker
+  refine (TopPair.singularHomologyMap_comp_assoc _ _ _ _ _).trans <|
+    (whisker_eq _ ((eq_whisker
       (D.preimageStableDiscExcisionIso_hom q R g m).symm _).trans
         (Iso.hom_inv_id_assoc _ _))).trans <|
     (TopPair.singularHomologyMap_comp _ _ _ _).symm.trans <|

@@ -539,8 +539,8 @@ Imports `Basic.lean` and `Stratum/AtlasIndex.lean`.
 - `ImplicitAtlas.EquivariantStructure`, a structure: a lift of the action of
   `H` to the index sets and atlases, compatible with the identifications.
   On the index sets the lift goes through `Triple.Place.translate` and
-  `Stratum.atlasIndex.translate`, defined here from `Triple.translate` and
-  `Stratum.translate` of `Basic.lean` and from equivalences
+  `Stratum.atlasIndex.translate`, defined in `Translate.lean` from
+  `Triple.translate` and `Stratum.translate` of `Basic.lean` and from equivalences
   `Abar t ≃ Abar (t.translate a a_vadd h)`: a place keeps its face and
   translates its generators (`Stratum.place_translate`), and the
   translation commutes with the three inclusions.

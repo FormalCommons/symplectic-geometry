@@ -52,7 +52,9 @@ projection of a mark onto a component is the moved special point at its projecti
 (`TreeCurve.pointToward_moveSpecialPoints`, `TreeCurve.pointToward_stratumDeform`), so two marks
 share a projection there exactly when they do in `C`
 (`TreeCurve.pointToward_moveSpecialPoints_eq_iff`). Where the
-flag points stay, a mark projects onto every component other than its own at the same flag point
+flag points stay, the gluing data is that of `C`
+(`TreeCurve.data_moveSpecialPoints_of_flagPoint`), a mark projects onto every component other
+than its own at the same flag point
 as in `C` (`TreeCurve.pointToward_moveSpecialPoints_of_flagPoint`), and the moved marks are not
 flag points of `C` (`TreeCurve.notMem_flagPointSet_of_moveSpecialPoints`). Taking `s p = 0` for
 some special points keeps them in place, so a chart can fix three special points on each
@@ -187,16 +189,19 @@ theorem specialPoint_inl_moveSpecialPoints (e : C.Flag × Bool) :
       ⟨(flagPoint C.data e).1, x (.inl e)⟩ :=
   (specialPoint_moveSpecialPoints hx (.inl e)).trans (by rw [Marking.specialPoint_inl])
 
+/-- **Keeping the flag points keeps the gluing data.** If every flag point stays where it is in
+`C`, the tree with moved special points has the gluing data of `C`: only its marks have moved. -/
+theorem data_moveSpecialPoints_of_flagPoint (hf : ∀ e, x (.inl e) = (flagPoint C.data e).2) :
+    (C.moveSpecialPoints x hx).data = C.data :=
+  FlagPairData.ext fun e ↦
+    (flagPoint_data_moveSpecialPoints hx e).trans (congrArg (Sigma.mk _) (hf e))
+
 /-- Leaving every special point in place gives the tree back. -/
 theorem moveSpecialPoints_self :
     C.moveSpecialPoints (fun p ↦ (C.marking.specialPoint p).2)
       (fun _ _ ↦ C.marking.eq_of_specialPoint_snd_eq) = C := by
-  have hd : (C.moveSpecialPoints _ fun _ _ ↦ C.marking.eq_of_specialPoint_snd_eq).data = C.data :=
-    FlagPairData.ext fun e ↦
-      (flagPoint_data_moveSpecialPoints (C := C)
-        (fun _ _ ↦ C.marking.eq_of_specialPoint_snd_eq) e).trans
-        (congrArg (Sigma.mk _) (congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦ z.2)
-          (C.marking.specialPoint_inl e)))
+  have hd := data_moveSpecialPoints_of_flagPoint (fun _ _ ↦ C.marking.eq_of_specialPoint_snd_eq)
+    fun e ↦ congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦ z.2) (C.marking.specialPoint_inl e)
   have hm {d d' : FlagPairData C.V C.Flag fun _ ↦ OnePoint ℂ} (hd : d = d') (m : Marking d L)
       (m' : Marking d' L) (h : ∀ l, m.point l = m'.point l) : m ≍ m' := by
     subst hd
