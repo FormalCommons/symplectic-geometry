@@ -59,6 +59,7 @@ public section
 noncomputable section
 
 open Filter Topology TauCeti TauCeti.NodalGluing
+open scoped CategoryTheory
 open OnePoint (ofHomogeneous chartHomogeneous)
 open scoped Manifold ContDiff
 
@@ -78,9 +79,9 @@ theorem eventually_continuousAt_genusZeroReglueBase :
         (genusZeroChart r).ReglueParam b₀),
       ContinuousAt (genusZeroReglueBase ζ) p := by
   filter_upwards [(tendsto_genusZeroReglueParam ζ).eventually
-      ((genusZeroTree b₀).eventually_continuousAt_reglueBase (genusZeroSpecialVector ζ)
-        (eq_of_det_genusZeroSpecialVector_eq_zero ζ) (genusZeroSpecialVector_inl ζ)
-        (isStable_genusZeroTree b₀) fun e ↦ (genusZeroMobiusMatrix ζ e).det_ne_zero),
+      ((genusZeroTree b₀).eventually_continuousAt_reglueBase (ζ.specialVector (𝟙 _))
+        (ζ.eq_of_det_specialVector_eq_zero (𝟙 _)) (ζ.specialVector_inl (𝟙 _))
+        (isStable_genusZeroTree b₀) fun e ↦ (ζ.mobiusMatrix (𝟙 _) e).det_ne_zero),
     eventually_continuousAt_genusZeroReglueParam] with p hp hq
   have h := (genusZeroBaseHomeomorph r).continuous.continuousAt.comp (hp.comp hq)
   exact h.congr (Eventually.of_forall fun p ↦ (genusZeroReglueBase_def ζ p).symm)
@@ -96,9 +97,9 @@ theorem eventually_contMDiffAt_genusZeroReglueBase :
   have hx : Continuous fun p : (genusZeroChart r).ReglueParam b₀ ↦ p.2.2 :=
     continuous_snd.snd
   filter_upwards [(tendsto_genusZeroReglueParam ζ).eventually
-      ((genusZeroTree b₀).eventually_contMDiffAt_reglueBase (genusZeroSpecialVector ζ)
-        (eq_of_det_genusZeroSpecialVector_eq_zero ζ) (genusZeroSpecialVector_inl ζ)
-        (isStable_genusZeroTree b₀) fun e ↦ (genusZeroMobiusMatrix ζ e).det_ne_zero),
+      ((genusZeroTree b₀).eventually_contMDiffAt_reglueBase (ζ.specialVector (𝟙 _))
+        (ζ.eq_of_det_specialVector_eq_zero (𝟙 _)) (ζ.specialVector_inl (𝟙 _))
+        (isStable_genusZeroTree b₀) fun e ↦ (ζ.mobiusMatrix (𝟙 _) e).det_ne_zero),
     hx.continuousAt.eventually eventually_contMDiffAt_genusZeroMarkCoords] with p hp hc
   simp only [genusZeroReglueParam_def] at hp
   have h := (contMDiff_genusZeroBaseHomeomorph (r := r)).contMDiffAt.comp _ (hp.comp _ hc)
@@ -121,10 +122,10 @@ theorem eventually_forall_continuousWithinAt_genusZeroReglueGlue :
         {q | q.2 ∈ ζ.thickDomain q.1.1 q.1.2.1} (p, z) := by
   filter_upwards [(tendsto_genusZeroReglueParam ζ).eventually
       ((genusZeroTree b₀).eventually_forall_continuousWithinAt_reglueMove
-        (genusZeroSpecialVector ζ) (eq_of_det_genusZeroSpecialVector_eq_zero ζ)
-        (genusZeroSpecialVector_inl ζ) (isStable_genusZeroTree b₀)
-        (fun e ↦ (genusZeroMobiusMatrix ζ e).det_ne_zero)
-        (ofHomogeneous_genusZeroSpecialVector ζ)),
+        (ζ.specialVector (𝟙 _)) (ζ.eq_of_det_specialVector_eq_zero (𝟙 _))
+        (ζ.specialVector_inl (𝟙 _)) (isStable_genusZeroTree b₀)
+        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e).det_ne_zero)
+        (ζ.ofHomogeneous_specialVector (𝟙 _))),
     eventually_continuousAt_genusZeroReglueParam] with p hp hq z
   obtain ⟨v, a⟩ := z
   -- Near `⟨v, a⟩`, a point of the normalization is given by its homogeneous coordinates in the
@@ -137,8 +138,8 @@ theorem eventually_forall_continuousWithinAt_genusZeroReglueGlue :
   -- The map of `Smooth/Reglue/` on `v` and the coordinates of the parameters and of the point.
   let H : ((((serreGraph (genusZeroTree b₀).data).E → ℂ) × ((genusZeroTree b₀).Flag → ℂ)) ×
       (Fin r → Fin 2 → ℂ)) × (Fin 2 → ℂ) → (genusZeroChart r).X := fun q ↦
-    (genusZeroTree b₀).reglueMove (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
-      (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) q.1.1.1 q.1.1.2 q.1.2 v q.2
+    (genusZeroTree b₀).reglueMove (isStable_genusZeroTree b₀) (ζ.specialVector (𝟙 _))
+      (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) q.1.1.1 q.1.1.2 q.1.2 v q.2
   let Ψ : (genusZeroChart r).ReglueParam b₀ × (Σ i, ((genusZeroChart r).fibre b₀).X i) →
       ((((serreGraph (genusZeroTree b₀).data).E → ℂ) × ((genusZeroTree b₀).Flag → ℂ)) ×
         (Fin r → Fin 2 → ℂ)) × (Fin 2 → ℂ) :=
@@ -149,7 +150,7 @@ theorem eventually_forall_continuousWithinAt_genusZeroReglueGlue :
         (mem_chart_source ℂ a)).continuousAt.comp continuous_snd.continuousAt)
   have h : ContinuousWithinAt (H ∘ Ψ)
       (Ψ ⁻¹' {q | q.2 ∈ (genusZeroTree b₀).reglueThickDomain
-        (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) q.1.1.1 q.1.1.2 v})
+        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) q.1.1.1 q.1.1.2 v})
       (p, ⟨v, a⟩) :=
     ContinuousWithinAt.comp (hp v (chartHomogeneous a a) (OnePoint.chartHomogeneous_ne_zero a a))
       hΨ.continuousWithinAt (Set.mapsTo_preimage _ _)

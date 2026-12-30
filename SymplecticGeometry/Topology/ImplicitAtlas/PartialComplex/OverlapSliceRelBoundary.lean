@@ -61,6 +61,12 @@ inclusion, and `φ = regZeroSetOverlapFootprint h : L → W` for the footprint m
   `virtualOrientationRelBoundaryι`, it is the map induced by the counit of `L°` followed by
   `regZeroSetOverlapSliceVirtualOrientationIso`
   (`regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientationRelBoundaryι`).
+* `regZeroSetOverlapSliceVirtualRelBoundaryIso_eq_of_regLocusDim_eq_zero`, in the same namespace:
+  where `regLocusDim I = 0`, so that `L° = L` and the relative sheaf of `Y_IJ` is `𝓞_IJ` itself
+  (`isIso_extendByZeroAdjunction_counit_app_regZeroSetOverlapSliceOrientationSheaf`), and `W`
+  misses `∂X` (`footprintOpens_inf_footprintOpens_le_baseInteriorOpens`), the isomorphism above is
+  `regZeroSetOverlapSliceVirtualOrientationIso` between the two counits, which are then
+  isomorphisms.
 
 ## References
 
@@ -356,11 +362,7 @@ the `Γ_J`-invariant footprint map (`map_regZeroSetOverlapFootprint_baseInterior
 theorem mapsTo_restrictAction_regZeroSetOverlapInteriorOpens {I J : Finset A} (h : I ⊆ J)
     (g : (α : J) → Γ α) :
     Set.MapsTo
-      (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
-        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
-          (𝒜.mapsTo_regLocusAct_regZeroSet J)) _
-        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
-          (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)) g)
+      (𝒜.regZeroSetOverlapAct I J g)
       (𝒜.regZeroSetOverlapInteriorOpens I J : Set _) (𝒜.regZeroSetOverlapInteriorOpens I J) := by
   rw [← 𝒜.map_regZeroSetOverlapFootprint_baseInteriorOpens h]
   exact mapsTo_map_obj_of_apply_eq _ (𝒜.regZeroSetOverlapFootprint_restrictAction h) _ g
@@ -453,6 +455,76 @@ theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientat
     invariantPushforwardExtendByZeroRestrictIsoOfEq_hom_comp_counit]
 
 end VirtualRelBoundary
+
+section DimensionZero
+
+open EquivariantStructure
+
+variable (k : Type w) [CommRing k]
+
+/-- **`V_I ∩ V_J` misses the boundary in dimension `0`**: for `I ⊆ J` with `regLocusDim I = 0`, the
+open `W = V_I ⊓ V_J` of `X` lies in the interior `X ∖ ∂X`, as every point of `W` is the footprint
+of a point of `L` (`surjective_regZeroSetOverlapFootprint`) and `L° = L`
+(`regZeroSetOverlapInteriorOpens_eq_top`). -/
+theorem footprintOpens_inf_footprintOpens_le_baseInteriorOpens {I J : Finset A} (h : I ⊆ J)
+    (hI : 𝒜.regLocusDim I = 0) :
+    (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)) ≤ 𝒜.baseInteriorOpens := by
+  intro x hx
+  obtain ⟨y, hy⟩ := 𝒜.surjective_regZeroSetOverlapFootprint h ⟨x, hx⟩
+  have hy' : y ∈ 𝒜.regZeroSetOverlapInteriorOpens I J := by
+    rw [𝒜.regZeroSetOverlapInteriorOpens_eq_top h hI]
+    trivial
+  rw [mem_regZeroSetOverlapInteriorOpens, ← 𝒜.coe_regZeroSetOverlapFootprint_apply h, hy] at hy'
+  exact 𝒜.mem_baseInteriorOpens.2 hy'
+
+/-- **`j_! j^* 𝓞_IJ = 𝓞_IJ` in dimension `0`**: for `I ⊆ J` with `regLocusDim I = 0`, the counit
+`j_! j^* 𝓞_IJ → 𝓞_IJ` of the extension by zero from `L° = regZeroSetOverlapInteriorOpens I J` is
+an isomorphism, as `L° = L` (`regZeroSetOverlapInteriorOpens_eq_top`). In this dimension the
+relative orientation sheaf of `Y_IJ` in `regZeroSetOverlapSliceRelBoundaryIso` is not defined, and
+`𝓞_IJ` takes its place. -/
+theorem isIso_extendByZeroAdjunction_counit_app_regZeroSetOverlapSliceOrientationSheaf
+    {I J : Finset A} (h : I ⊆ J) (hI : 𝒜.regLocusDim I = 0) :
+    IsIso (((𝒜.regZeroSetOverlapInteriorOpens I J).extendByZeroAdjunction
+      (ModuleCat.{w} k)).counit.app (𝒜.regZeroSetOverlapSliceOrientationSheaf k h)) :=
+  Opens.isIso_extendByZeroAdjunction_counit_app _ fun _ hx ↦
+    (hx (by rw [𝒜.regZeroSetOverlapInteriorOpens_eq_top h hI]; trivial)).elim
+
+/-- **`regZeroSetOverlapSliceVirtualRelBoundaryIso` in dimension `0`**: for `I ⊆ J` with
+`regLocusDim I = 0`, where `L° = L` and `W = V_I ⊓ V_J` misses `∂X`, the isomorphism
+`regZeroSetOverlapSliceVirtualRelBoundaryIso k h` is the composite of
+
+* the isomorphism of sheaves of `Γ_J`-invariant sections induced by the counit
+  `j_! j^* 𝓞_IJ ≅ 𝓞_IJ` of the extension by zero from `L°`
+  (`isIso_extendByZeroAdjunction_counit_app_regZeroSetOverlapSliceOrientationSheaf`);
+* the absolute isomorphism `regZeroSetOverlapSliceVirtualOrientationIso k h`;
+* the inverse of the restriction to `W` of `virtualOrientationRelBoundaryι`, an isomorphism since
+  `W ≤ X ∖ ∂X` (`footprintOpens_inf_footprintOpens_le_baseInteriorOpens`). -/
+theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_eq_of_regLocusDim_eq_zero {I J : Finset A}
+    (h : I ⊆ J) (hI : 𝒜.regLocusDim I = 0) :
+    haveI := 𝒜.isIso_extendByZeroAdjunction_counit_app_regZeroSetOverlapSliceOrientationSheaf k h hI
+    haveI := 𝒜.isIso_sheafRestrict_map_virtualOrientationRelBoundaryι_of_le k
+      (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens h hI)
+    𝒜.regZeroSetOverlapSliceVirtualRelBoundaryIso k h =
+      invariantPushforwardMapIso (𝒜.regZeroSetOverlapFootprint h)
+          (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+          (asIso (((𝒜.regZeroSetOverlapInteriorOpens I J).extendByZeroAdjunction
+            (ModuleCat.{w} k)).counit.app (𝒜.regZeroSetOverlapSliceOrientationSheaf k h)))
+          ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k
+            h).isHom_extendByZeroRestrict_counit (𝒜.regZeroSetOverlapInteriorOpens I J)
+            (𝒜.mapsTo_restrictAction_regZeroSetOverlapInteriorOpens h)) ≪≫
+        𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h ≪≫
+        (asIso ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.map
+          (𝒜.virtualOrientationRelBoundaryι k))).symm := by
+  have := 𝒜.isIso_sheafRestrict_map_virtualOrientationRelBoundaryι_of_le k
+    (𝒜.footprintOpens_inf_footprintOpens_le_baseInteriorOpens h hI)
+  ext1
+  rw [← cancel_mono ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+      Opens (TopCat.of X)).sheafRestrict.map (𝒜.virtualOrientationRelBoundaryι k)),
+    regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientationRelBoundaryι]
+  simp only [Iso.trans_hom, Iso.symm_hom, asIso_inv, invariantPushforwardMapIso_hom, asIso_hom,
+    Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+
+end DimensionZero
 
 end TauCeti.ImplicitAtlasWithBoundary
 
