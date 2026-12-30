@@ -198,7 +198,8 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
       (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
       (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
         ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
-      ∃ N : ℕ, ∃ s t : Set κ, T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t := by
+      ∃ (N : ℕ) (s t : Set κ) (l : s → T.ι) (q : s → ℝ × ℝ) (n m : t → T.ι),
+        T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t l q n m := by
   classical
   obtain ⟨p, hpA, hpA₀, hpB, hpB₀, -, -, htA₀⟩ := T.exists_centre_sumElim_sigma SA SB hinj hwA
     (fun z ↦ (hfA z).w_eq) (fun z ↦ (hfB z).w_eq)
@@ -304,7 +305,9 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
         (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
         (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
           ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
-        ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s t : Set κ, T.IsLevelsAndNecks u R p y v φ s t := by
+        ∃ φ : ℕ → ℕ, StrictMono φ ∧
+          ∃ (s t : Set κ) (l : s → T.ι) (q : s → ℝ × ℝ) (nt mt : t → T.ι),
+            T.IsLevelsAndNecks u R p y v φ s t l q nt mt := by
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_isChildPlace σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 T u hu SA hSAb hSAa fA hfA
@@ -350,7 +353,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
       (fun x : Σ k, (S k).ι ↦ f x.1 x.2) ∘ (Equiv.sumSigmaDistrib fun k ↦ (S k).ι).symm := by
     -- `S` and `f` are defined by cases on the chart, so each side reduces to `fA` or `fB`.
     ext (⟨z, i⟩ | ⟨z, i⟩) <;> rfl
-  obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hD⟩ :=
+  obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, l, q, nt, mt, hD⟩ :=
     T.exists_isLevelsAndNecks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
       (hsplit ▸ (T.injective_sigma hf hp hr fun k k' h ↦ L.injective_sumElim_bubblingZ hL0
@@ -361,7 +364,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
       htB₀
       hyinj (strictMono_id.comp hφ) hφk
   exact ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, fun ν ↦ φ (ν + N),
-    hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, hD⟩
+    hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, l, q, nt, mt, hD⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
