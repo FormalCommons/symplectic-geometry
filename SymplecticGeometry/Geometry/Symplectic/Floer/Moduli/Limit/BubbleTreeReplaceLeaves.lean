@@ -37,6 +37,8 @@ tree, since no level loses children.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeaves`: the tree with the leaves `l a`
   replaced by the trees `S a`; its levels are `replaceLeavesInl i hi` for the levels `i` of `T`
   that are not leaves `l a`, and `replaceLeavesInr a j` for the levels `j` of `S a`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesInrEmbedding`: `replaceLeavesInr a`, as
+  an embedding of the levels of `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesEquiv`: its levels are matched with the
   sum of the levels of `T` other than the `l a` and of the levels of all the `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeavesSphere`: the maps on the spheres of its
@@ -243,6 +245,19 @@ theorem replaceLeavesInr_injective (a : s) :
     Function.Injective (T.replaceLeavesInr l hl hleaf S a) :=
   graftInr_injective (S := fun a ↦ (S a).recenter (T.w (l a))) ..
 
+/-- `replaceLeavesInr a`, the levels of the tree `S a` in the new tree, as an embedding. -/
+def replaceLeavesInrEmbedding (a : s) : (S a).ι ↪ (T.replaceLeaves l hl hleaf S).ι :=
+  ⟨_, T.replaceLeavesInr_injective l hl hleaf S a⟩
+
+theorem replaceLeavesInrEmbedding_def (a : s) :
+    T.replaceLeavesInrEmbedding l hl hleaf S a = ⟨_, T.replaceLeavesInr_injective l hl hleaf S a⟩ :=
+  (rfl)
+
+@[simp]
+theorem replaceLeavesInrEmbedding_apply (a : s) (j : (S a).ι) :
+    T.replaceLeavesInrEmbedding l hl hleaf S a j = T.replaceLeavesInr l hl hleaf S a j :=
+  (rfl)
+
 @[simp]
 theorem replaceLeavesInl_ne_replaceLeavesInr (i : T.ι) (hi : i ∉ range l) (a : s)
     (j : (S a).ι) : T.replaceLeavesInl l hl hleaf S i hi ≠ T.replaceLeavesInr l hl hleaf S a j :=
@@ -416,7 +431,7 @@ place of `l a` (`replaceLeaves_parent_replaceLeavesInr_root`,
 theorem isFullSubtreeEmbedding_replaceLeavesInr (u : T.ι → OnePoint ℂ → M)
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) (a : s) :
     (T.replaceLeaves l hl hleaf S).IsFullSubtreeEmbedding (replaceLeavesSphere u V) (S a) (V a)
-      ⟨T.replaceLeavesInr l hl hleaf S a, T.replaceLeavesInr_injective l hl hleaf S a⟩ where
+      (T.replaceLeavesInrEmbedding l hl hleaf S a) where
   w_eq j hj := by
     obtain ⟨j', hj'⟩ := Option.isSome_iff_exists.1 ((S a).isSome_parent hj)
     exact replaceLeaves_w_replaceLeavesInr_of_parent_eq_some hj'
