@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.ZeroDim
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
+public import SymplecticGeometry.Topology.ContinuousMap.RestrictPreimage
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Self
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
@@ -124,32 +125,12 @@ theorem regLocusSliceFootprint_mem_regStratumIic_iff {I J : Finset A} (h : I ⊆
   rw [mem_regStratumIic_iff, mem_regStratumIic_iff, stratum_regLocusSliceFootprint]
 
 /-- The inclusion `Y_J^s ↓∩ C_IJ → C_IJ` of the part of the slice `C_IJ` in the closed stratum
-`Y_J^s`: `ContinuousMap.restrictPreimage` of the inclusion `Y_J^s → X_J^reg` to `C_IJ`. Its
-source is written `Y_J^s ↓∩ C_IJ`, as for the inclusion into `Y_J^s` and the footprint map
-`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint`, and not as the preimage under
-`⇑(ContinuousMap.subtypeVal _)` that `ContinuousMap.restrictPreimage` gives it. The two types
-agree only once that coercion is unfolded, so morphisms of sheaves written over the preimage
-could not be rewritten together with those over `Y_J^s ↓∩ C_IJ`. -/
+`Y_J^s`: the inclusion `ContinuousMap.preimageValInclusion` of `Y_J^s ↓∩ C_IJ` into `C_IJ`, with
+its source written `Y_J^s ↓∩ C_IJ` as for the inclusion into `Y_J^s` and the footprint map
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint`. -/
 abbrev regStratumIicSliceInclusion {I J : Finset A} (h : I ⊆ J) (s : S) :
     C(σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h, 𝒜.regLocusSlice h) :=
-  (ContinuousMap.subtypeVal (σ.regStratumIic J s)).restrictPreimage (𝒜.regLocusSlice h)
-
-/-- `regStratumIicSliceInclusion` keeps the underlying point of the regular locus. -/
-@[simp]
-theorem coe_regStratumIicSliceInclusion_apply {I J : Finset A} (h : I ⊆ J) (s : S)
-    (x : σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :
-    (σ.regStratumIicSliceInclusion h s x : 𝒜.regLocus J) = x :=
-  (rfl)
-
-/-- The square of inclusions of `Y_J^s ↓∩ C_IJ` into `X_J^reg`, in `TopCat`: through `C_IJ`
-and through `Y_J^s`. -/
-theorem ofHom_regStratumIicSliceInclusion_comp_subtypeVal {I J : Finset A} (h : I ⊆ J)
-    (s : S) :
-    ofHom (σ.regStratumIicSliceInclusion h s) ≫
-        ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) =
-      ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) ≫
-        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s)) :=
-  (rfl)
+  ContinuousMap.preimageValInclusion (σ.regStratumIic J s) (𝒜.regLocusSlice h)
 
 /-- **Product charts on a union of strata.** Let `I ⊆ J`, let `P` and `Q` be sets of strata, and
 let `n` be an integer such that for every cell-like stratification `τ` of a space by `S`, for the
@@ -541,7 +522,7 @@ theorem regStratumSliceNormalOrientationIso_self_comm (I : Finset A) (s : S) (L 
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
                 (f := ofHom (σ.regStratumIicSliceInclusion (subset_refl I) s))
                 (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I))))
-                (σ.ofHom_regStratumIicSliceInclusion_comp_subtypeVal (subset_refl I) s)).app
+                (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app
                   _).inv) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (I \ I : Finset A)) → E α))))
