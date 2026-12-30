@@ -22,7 +22,11 @@ root is not, it is erased by `BubbleLevelTree.exists_root_contraction`
 non-constant spheres. Every level of the spliced tree other than its root survives the
 contraction, so the account of where each level comes from that
 `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` gives passes
-to the result; the full subtrees pass by `BubbleLevelTree.exists_embedding_comp_eq`.
+to the result; the full subtrees pass by `BubbleLevelTree.exists_embedding_comp_eq`. The root
+of the spliced tree has no more children than the root of `T` when no tree hangs on the latter
+(`BubbleLevelTree.IsHangEmbedding.natCard_parent_eq_some_eq` and
+`BubbleLevelTree.natCard_spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_le`), so it is
+erased when its sphere is constant and the root of `T` has at most one child.
 
 This is the step of the proof of
 `Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`
@@ -74,7 +78,8 @@ Moreover, along a subsequence `φ`, each level of `R` comes from one of the give
 tree of rescaled differences:
 
 * the levels of a set `D` of levels of `T` embed into `R` by `ιT` with their spheres, and a
-  level outside `D` is the root of `T`, whose sphere is then constant;
+  level outside `D` is the root of `T`, whose sphere is then constant; and the root of `T` is
+  outside `D` when its sphere is constant, it has at most one child, and no `l b` is the root;
 * each `S b` and each `N a` is a full subtree of `R` with its spheres
   (`IsFullSubtreeEmbedding`);
 * for each level and point `k` at which several `y b` meet, there is a tree `P k` of rescaled
@@ -114,6 +119,8 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
         (cn : ∀ a, (Rn a).ι → ℕ → ℝ × ℝ) (εn : ∀ a, (Rn a).ι → ℕ → ℝ)
         (ιR : ∀ a, {x // x ∉ range (en a)} → R.ι),
         (∀ a, a ∉ D → a = T.root ∧ ∀ z z', u a z = u a z') ∧
+        ((∀ z z', u T.root z = u T.root z') → Nat.card {c // T.parent c = some T.root} ≤ 1 →
+          (∀ b, l b ≠ T.root) → T.root ∉ D) ∧
         (∀ a, U (ιT a) = u a) ∧
         (∀ b, R.IsFullSubtreeEmbedding U (S b) (V b) (ιS b)) ∧
         (∀ a, R.IsFullSubtreeEmbedding U (N a) (W a) (ιN a)) ∧
@@ -161,10 +168,17 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     (spliceAllNeckTreesInl_injective _ _ _ _ (by rw [← hfT, ← hfT, h])))
   -- The full subtrees `S b` and `N a` pass to the contraction.
   choose ιS' hιS' hS' using fun b ↦ exists_embedding_comp_eq hg hA hpar hw
-    (K.isFullSubtreeEmbedding_S b) (hinl _ (hH.inr_ne_inl b _ T.root))
+    (K.isFullSubtreeEmbedding_S b)
+    (by
+      rw [Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply]
+      exact hinl _ (hH.inr_ne_inl b _ T.root))
   choose ιN' hιN' hN' using fun a ↦ exists_embedding_comp_eq hg hA hpar hw
     (K.isFullSubtreeEmbedding_N a)
-    (by rw [hroot]; exact ne_comm.1 (spliceAllNeckTreesInl_ne_spliceAllNeckTreesInr _ _ _ _ _ _ _))
+    (by
+      rw [hroot, spliceAllNeckTreesInrEmbedding_apply]
+      exact ne_comm.1 (spliceAllNeckTreesInl_ne_spliceAllNeckTreesInr _ _ _ _ _ _ _))
+  simp only [Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply,
+    spliceAllNeckTreesInrEmbedding_apply] at hιS' hιN'
   -- The constant levels of the trees `C.P k` have a parent in `C.R`, so they are not its root.
   have hPr (k) (x : {x // x ∉ range (C.eP k)}) : C.ιP k x ≠ C.ιT T.root := fun h ↦
     (C.isConstLevelsEmbedding_P k).parent_ne_none (C.isRescalingTree_P k).parent_ne_some_apply x
@@ -189,7 +203,8 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     ⟨fT, hfT'⟩, ιS', ιN', C.P, C.eP, C.cP, C.εP, ιP', _, fun a ↦ C.Rn ⟨C.ιT (n a), a, rfl⟩,
     fun a ↦ (σ a).toEmbedding.trans
       (C.en ⟨C.ιT (n a), a, rfl⟩), fun a ↦ C.cn ⟨C.ιT (n a), a, rfl⟩,
-    fun a ↦ C.εn ⟨C.ιT (n a), a, rfl⟩, ιR', fun a ha ↦ ?_, fun a ↦ ?_, hS', hN',
+    fun a ↦ C.εn ⟨C.ιT (n a), a, rfl⟩, ιR', fun a ha ↦ ?_, fun hc hle hlr hD ↦ ?_, fun a ↦ ?_,
+    hS', hN',
     fun k ↦ ⟨C.isRescalingTree_P k, fun x ↦ by simp only [hιP', K.sphere_inl_ιP]⟩,
     fun a ↦ hH.inl.w_eq (n a), fun a ↦ ⟨?_, fun x ↦ ?_⟩, fun X ↦ ?_⟩
   · -- A level of `T` whose image is lost is the root, which was contracted with its constant
@@ -198,8 +213,18 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     subst ha'
     refine ⟨rfl, fun z z' ↦ by_contra fun hc ↦ ha ?_⟩
     rw [mem_ofPred_eq, ← hroot]
-    refine hA' fun hc' ↦ (hc ?_).elim
+    refine hA'.2 fun hc' ↦ (hc ?_).elim
     simpa only [hroot, K.sphere_inl_ιT] using hc' z z'
+  · -- The root of the new tree has at most one child, like the root of `T`, so a constant sphere
+    -- on it is contracted.
+    have h2 := hA'.1 (by rw [hroot]; exact hD) fun z z' ↦ by
+      rw [hroot, K.sphere_inl_ιT]; exact hc z z'
+    rw [hroot] at h2
+    have : Nat.card {x // (C.R.spliceAllNeckTrees (C.ιT ∘ n) C.hleaf N).parent x =
+        some (C.R.spliceAllNeckTreesInl (C.ιT ∘ n) C.hleaf N (C.ιT T.root))} ≤ 1 :=
+      ((natCard_spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_le _).trans
+        (hH.natCard_parent_eq_some_eq fun ⟨b, hb⟩ ↦ hlr b hb).le).trans hle
+    omega
   · simp only [Embedding.coeFn_mk, hfT, K.sphere_inl_ιT]
   · have := (C.isRescalingTree_Rn a).comp_equiv (σ a)
     convert this using 2 with x

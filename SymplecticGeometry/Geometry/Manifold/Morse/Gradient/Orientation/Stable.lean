@@ -45,7 +45,11 @@ at each of its points. No assumption is made on `g` near `q`.
   space at the image in `stableSliceChart g hf hq`; that map carries it to
   `stableSliceOrientation g hf hq o` (`SymplecticGeometry.map_stableCoorientationAt`);
 * `SymplecticGeometry.stableCoorientation g hf hq o hz`: the coorientation of the stable set at
-  `z`, the reading at a time from which the orbit of `z` stays in the source of the chart.
+  `z`, the reading at a time from which the orbit of `z` stays in the source of the chart;
+* `SymplecticGeometry.unstableTangentEquivQuotientRange hq he hρ hS hqe hq0`: for a chart `e` at
+  `q` that reads the stable set as `range P` on a ball, the linear equivalence from the unstable
+  tangent space at `q` onto `E ⧸ range P` through the normal space of the stable set at `q`, read
+  in `e` restricted to the ball.
 
 ## Main results
 
@@ -610,6 +614,78 @@ theorem map_stableCoorientation_eq_of_forall_mem_source
   rw [← hconst t ht, htq (hS t hz) (hze t ht), stableCoorientation_self]
 
 variable {g hf} in
+/-- **The reading of the unstable tangent space in a chart that flattens the stable set on a
+ball.** Let `e` be a chart of the maximal `C¹` atlas at `q` with `e q = 0`, and `P`, `ρ > 0` such
+that a point `w` of the closed ball of radius `ρ` is read from `W^s(q)` exactly when
+`w ∈ range P`. This is the linear equivalence from `unstableTangent g hf q` onto `E ⧸ range P`
+through the normal space of `W^s(q)` at `q` (`unstableTangentEquivQuotientStable`), read in `e`
+restricted to the open ball of radius `ρ`, a slice chart of `W^s(q)` onto `range P`
+(`TauCeti.isSliceChart_restr_ball_range`, `TauCeti.IsSliceChart.mfderivQuotientEquiv`). It sends
+`v` to the class of the differential of `e` at `q` on `v`
+(`unstableTangentEquivQuotientRange_apply`). -/
+noncomputable def unstableTangentEquivQuotientRange
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    {P : E →L[ℝ] E} {ρ : ℝ} (hρ : 0 < ρ)
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      (e.symm w ∈ Flow.stableSet (negGradientFlow g hf) q ↔ w ∈ range P))
+    (hqe : q ∈ e.source) (hq0 : e q = 0) :
+    unstableTangent g hf q ≃ₗ[ℝ] E ⧸ LinearMap.range (P : E →ₗ[ℝ] E) :=
+  (unstableTangentEquivQuotientStable g hf hq).trans
+    ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
+      ).mfderivQuotientEquiv one_ne_zero
+      (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
+      (Submodule.isClosed_of_finiteDimensional _)
+      ((e.mem_restr_inter_preimage_source isOpen_ball).2
+        ⟨hqe, by rw [hq0]; exact mem_ball_self hρ⟩)
+      (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints))
+
+variable {g hf} in
+/-- `unstableTangentEquivQuotientRange` is `unstableTangentEquivQuotientStable` followed by the
+reading of the normal space at `q` in the restricted slice chart. -/
+theorem unstableTangentEquivQuotientRange_def
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    {P : E →L[ℝ] E} {ρ : ℝ} (hρ : 0 < ρ)
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      (e.symm w ∈ Flow.stableSet (negGradientFlow g hf) q ↔ w ∈ range P))
+    (hqe : q ∈ e.source) (hq0 : e q = 0) :
+    unstableTangentEquivQuotientRange hq he hρ hS hqe hq0 =
+      (unstableTangentEquivQuotientStable g hf hq).trans
+        ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
+          ).mfderivQuotientEquiv one_ne_zero
+          (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
+          (Submodule.isClosed_of_finiteDimensional _)
+          ((e.mem_restr_inter_preimage_source isOpen_ball).2
+            ⟨hqe, by rw [hq0]; exact mem_ball_self hρ⟩)
+          (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)) :=
+  (rfl)
+
+variable {g hf} in
+/-- `unstableTangentEquivQuotientRange` sends a vector `v` of the unstable tangent space at `q` to
+the class in `E ⧸ range P` of the differential of `e` at `q` on `v`. -/
+@[simp]
+theorem unstableTangentEquivQuotientRange_apply
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    {P : E →L[ℝ] E} {ρ : ℝ} (hρ : 0 < ρ)
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      (e.symm w ∈ Flow.stableSet (negGradientFlow g hf) q ↔ w ∈ range P))
+    (hqe : q ∈ e.source) (hq0 : e q = 0) (v : unstableTangent g hf q) :
+    unstableTangentEquivQuotientRange hq he hρ hS hqe hq0 v =
+      Submodule.Quotient.mk (M := E)
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e q (v : TangentSpace 𝓘(ℝ, E) q)) := by
+  have h := (isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
+    ).mfderivQuotientEquiv_mk one_ne_zero
+    (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
+    (Submodule.isClosed_of_finiteDimensional _)
+    ((e.mem_restr_inter_preimage_source isOpen_ball).2
+      ⟨hqe, by rw [hq0]; exact mem_ball_self hρ⟩)
+    (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints) (v : TangentSpace 𝓘(ℝ, E) q)
+  rw [OpenPartialHomeomorph.restr_apply] at h
+  rw [unstableTangentEquivQuotientRange_def]
+  -- The class that `unstableTangentEquivQuotientStable_apply` gives is one of the tangent space at
+  -- `q`, the same type as `E` by definition; `rw` cannot see through this, `congrArg` can.
+  exact (congrArg _ (unstableTangentEquivQuotientStable_apply g hf hq v)).trans h
+
+variable {g hf} in
 /-- **The reading of the coorientation in a chart that flattens the stable set on a ball.** Let
 `e` be a chart of the maximal `C¹` atlas at `q` with `e q = 0`, and `P`, `ρ` such that a point
 `w` of the closed ball of radius `ρ` is read from `W^s(q)` exactly when `w ∈ range P`, as for a box
@@ -617,9 +693,9 @@ chart (`NegGradientBoxChart.ReadsInvariantSets`). Restricted to the open ball, `
 chart of `W^s(q)` onto `range P` (`TauCeti.isSliceChart_restr_ball_range`). Let `z` be
 a point of `W^s(q)` whose forward orbit stays in the source of `e`, with readings in the open
 ball. Then the coorientation `stableCoorientation g hf hq o` at `z`, read in this slice chart in
-`E ⧸ range P`, is the image of `o` under `unstableTangentEquivQuotientStable` read there at `q`:
-the image of `o` under the differential of `e` at `q`, restricted to the unstable tangent space and
-followed by the quotient map. -/
+`E ⧸ range P`, is the image of `o` under the reading `unstableTangentEquivQuotientRange` of the
+unstable tangent space in that chart at `q`: the image of `o` under the differential of `e` at `q`,
+restricted to the unstable tangent space and followed by the quotient map. -/
 theorem map_stableCoorientation_eq_of_forall_norm_lt
     (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
     {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
@@ -637,19 +713,16 @@ theorem map_stableCoorientation_eq_of_forall_norm_lt
           (Submodule.isClosed_of_finiteDimensional _)
           ((e.mem_restr_inter_preimage_source isOpen_ball).2 <| by
             simpa only [Flow.map_zero_apply, mem_ball_zero_iff] using hze 0 le_rfl) hz) =
-      (o.map _ (unstableTangentEquivQuotientStable g hf hq)).map _
-        ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
-          ).mfderivQuotientEquiv one_ne_zero
-          (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
-          (Submodule.isClosed_of_finiteDimensional _)
-          ((e.mem_restr_inter_preimage_source isOpen_ball).2
-            ⟨hqe, by rw [hq0]; exact mem_ball_self ((norm_nonneg _).trans_lt (hze 0 le_rfl).2)⟩)
-          (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)) :=
-  map_stableCoorientation_eq_of_forall_mem_source hq o
+      o.map _ (unstableTangentEquivQuotientRange hq he
+        ((norm_nonneg _).trans_lt (hze 0 le_rfl).2) hS hqe hq0) := by
+  rw [unstableTangentEquivQuotientRange_def]
+  -- The two maps of quotients have the tangent space at `q` and `E` as domains, the same type by
+  -- definition; `rw [Orientation.map_trans]` cannot see through this, `Eq.trans` can.
+  exact (map_stableCoorientation_eq_of_forall_mem_source hq o
     (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
     (isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)) _ hz
     fun t ht ↦ (e.mem_restr_inter_preimage_source isOpen_ball).2
-      ⟨(hze t ht).1, mem_ball_zero_iff.2 (hze t ht).2⟩
+      ⟨(hze t ht).1, mem_ball_zero_iff.2 (hze t ht).2⟩).trans (Orientation.map_trans _ _ o).symm
 
 end Coorientation
 
