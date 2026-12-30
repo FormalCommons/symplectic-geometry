@@ -39,7 +39,9 @@ At `K = ℝ` it is the real image of an integral class of a pair.
   the integral value.
 * `TopPair.iCycles_apply_intCastChainMap_f_iCycles`: on cochains, a cocycle over `K` whose class is
   the image of an integral class takes on an integral relative cycle, cast to `K`, the cast of the
-  integral value.
+  integral value, and `TopPair.iCycles_apply_restrictScalarsChainMap_f_iCycles`: two cocycles,
+  over `K` and over `ULift ℤ`, representing the images of one integral class agree on relative
+  cycles over `ULift ℤ`, up to the change of coefficients along `ULift ℤ →+* K`.
 * `TopPair.singularCohomologyIntCast_naturality`: the map commutes with the maps induced by maps
   of pairs.
 * `TopPair.singularCohomologyπ_singularCohomologyIntCast`: the map commutes with the map
@@ -162,6 +164,36 @@ theorem iCycles_apply_intCastChainMap_f_iCycles
   erw [h₁, ConcreteCategory.congr_hom (singularKronecker_homologyπ P K n φ)]
   exact (congrArg
     ((P.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles n φ).hom h₂).symm
+
+variable {P n} in
+/-- **Two cocycles representing images of one integral class agree on cycles over `ULift ℤ`.**
+Let `f : ULift ℤ →+* K` be a ring homomorphism (necessarily the cast), `x` an integral class, `φ`
+a relative cocycle over `K` whose class is the image of `x` over `K`, and `ψ` a relative cocycle
+over the ring `ULift ℤ` whose class is the image of `x` over `ULift ℤ`. Then on a relative cycle
+`z` over `ULift ℤ`, with its coefficients changed along `f`, `φ` takes the image under `f` of the
+value of `ψ` on `z`. -/
+theorem iCycles_apply_restrictScalarsChainMap_f_iCycles (f : ULift.{w} ℤ →+* K)
+    (x : P.singularCohomology (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{w} ℤ)) n)
+    (φ : (P.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).cycles n)
+    (hφ : (P.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ n φ =
+      P.singularCohomologyIntCast K n x)
+    (ψ : (P.singularCochainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ)) (ULift.{w} ℤ)
+      (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).cycles n)
+    (hψ : (P.singularCochainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ)) (ULift.{w} ℤ)
+      (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).homologyπ n ψ =
+        P.singularCohomologyIntCast (ULift.{w} ℤ) n x)
+    (z : (P.singularChainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).cycles n) :
+    ((P.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles n φ).hom
+        ((SSetPair.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
+          (toSSetPair.obj P)).f n
+          ((P.singularChainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).iCycles n z)) =
+      f (((P.singularCochainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ)) (ULift.{w} ℤ)
+          (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).iCycles n ψ).hom
+        ((P.singularChainComplex (ModuleCat.of (ULift.{w} ℤ) (ULift.{w} ℤ))).iCycles n z)) := by
+  obtain ⟨z', hz'⟩ := SSetPair.exists_intCastChainMap_f_iCycles_eq _ _ z
+  rw [← hz', SSetPair.restrictScalarsChainMap_f_intCastChainMap_f,
+    iCycles_apply_intCastChainMap_f_iCycles K x φ hφ,
+    iCycles_apply_intCastChainMap_f_iCycles (ULift.{w} ℤ) x ψ hψ, map_intCast]
 
 variable {P} in
 /-- **Naturality of the image over `K` of a pair**: for a map of pairs `f : P ⟶ P'`, the image of

@@ -58,7 +58,11 @@ it is the first Chern class.
 The cocycles `thomCocycle K P` for different rings `K` are chosen separately, but their values on
 relative cycles that come from integral ones are determined by their common class: on the cast of
 an integral relative cycle they take the cast of the value of the integral canonical Thom class, by
-the Kronecker pairing (`TopPair.iCycles_apply_intCastChainMap_f_iCycles`).
+the Kronecker pairing (`TopPair.iCycles_apply_intCastChainMap_f_iCycles`). So the Thom cocycles
+over `K` and over `ULift ℤ` agree on relative cycles over `ULift ℤ`, up to the change of
+coefficients along `ULift ℤ →+* K`
+(`TopPair.iCycles_apply_restrictScalarsChainMap_f_iCycles`, which holds for any two cocycles
+representing the images of one integral class).
 
 ## Main definitions
 
@@ -397,7 +401,8 @@ theorem iCycles_thomCocycle_intCastChainMap_f_iCycles (P : CirclePair.{u})
 the Thom pair of the Borel line bundle with coefficients in the ring `ULift ℤ`, with its
 coefficients changed along `f`, the Thom cocycle over `K` takes the image under `f` of the value
 of the Thom cocycle over `ULift ℤ` on `z`. Both values are casts of the value of the integral
-canonical Thom class on the class of `z` (`iCycles_thomCocycle_intCastChainMap_f_iCycles`). -/
+canonical Thom class on the class of `z`; this is
+`TopPair.iCycles_apply_restrictScalarsChainMap_f_iCycles` for the two Thom cocycles. -/
 theorem iCycles_thomCocycle_restrictScalarsChainMap_f_iCycles (f : ULift.{u} ℤ →+* K)
     (P : CirclePair.{u})
     (z : ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
@@ -412,11 +417,11 @@ theorem iCycles_thomCocycle_restrictScalarsChainMap_f_iCycles (f : ULift.{u} ℤ
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ULift.{u} ℤ)
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ (thomCocycle (ULift.{u} ℤ) P)).hom
         (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ z)) := by
-  obtain ⟨z', hz'⟩ := SSetPair.exists_intCastChainMap_f_iCycles_eq _ _ z
-  rw [← hz', SSetPair.restrictScalarsChainMap_f_intCastChainMap_f,
-    iCycles_thomCocycle_intCastChainMap_f_iCycles, iCycles_thomCocycle_intCastChainMap_f_iCycles,
-    map_intCast]
+          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ z)) :=
+  TopPair.iCycles_apply_restrictScalarsChainMap_f_iCycles K f _ _
+    ((homologyπ_thomCocycle K P).trans (VectorBundleOrientation.canonicalThomClassIntCast_def ..))
+    _ ((homologyπ_thomCocycle (ULift.{u} ℤ) P).trans
+      (VectorBundleOrientation.canonicalThomClassIntCast_def ..)) z
 
 /-- The degree `finrank ℝ (ULift ℂ)` of the Thom cocycle is `2`. -/
 example : finrank ℝ (ULift.{u} ℂ) = 2 := by simp
