@@ -36,7 +36,9 @@ of the half-space normal coordinate of `C'`, followed by the boundary isomorphis
 
 ## Main definitions and results
 
-* `regStratumIioSliceInclusion`: the inclusion `D → C'`, as `ContinuousMap.restrictPreimage`.
+* `regStratumIioSliceInclusion`: the inclusion `D → C'`, as `ContinuousMap.restrictPreimage`;
+  `coe_regStratumIioSliceInclusion` writes its function as `Set.restrictPreimage`, the form in
+  which Mathlib's lemmas about `restrictPreimage` apply to it.
 * `ofHom_regStratumIioSliceInclusion_comp_regLocusSliceInterFootprint`,
   `ofHom_regStratumIioSliceInclusion_comp_subtypeVal`: the squares of footprint maps and of
   inclusions that `D → C'` makes with the boundaries `∂Y_I^t → Y_I^t` and `∂Y_J^t → Y_J^t`.
@@ -89,14 +91,23 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 
 /-- The inclusion `∂Y_J^t ↓∩ C_IJ → Y_J^t ↓∩ C_IJ` of the slice of the boundary of a closed
 stratum into the slice of the closed stratum: `ContinuousMap.restrictPreimage` of the inclusion
-`∂Y_J^t → Y_J^t` to `Y_J^t ↓∩ C_IJ`. It is an abbreviation, so that the API of
-`ContinuousMap.restrictPreimage` applies to it; it is stated with source `∂Y_J^t ↓∩ C_IJ`, the
-source of the footprint map `regLocusSliceInterFootprint` of the boundary, rather than the
-preimage `ContinuousMap.restrictPreimage` has. -/
+`∂Y_J^t → Y_J^t` to `Y_J^t ↓∩ C_IJ`. It is stated with source `∂Y_J^t ↓∩ C_IJ`, the source of
+the footprint map `regLocusSliceInterFootprint` of the boundary, rather than the preimage that
+`ContinuousMap.restrictPreimage` has. That source equals the preimage only by unfolding, so
+Mathlib's lemmas about `Set.restrictPreimage` reach this map through
+`coe_regStratumIioSliceInclusion`. -/
 abbrev regStratumIioSliceInclusion {I J : Finset A} (h : I ⊆ J) (t : S) :
     C(σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h, σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) :=
   (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset).restrictPreimage
     (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)
+
+/-- The function underlying `regStratumIioSliceInclusion` is `Set.restrictPreimage` of the
+inclusion `∂Y_J^t → Y_J^t` to `Y_J^t ↓∩ C_IJ`. -/
+theorem coe_regStratumIioSliceInclusion {I J : Finset A} (h : I ⊆ J) (t : S) :
+    ⇑(σ.regStratumIioSliceInclusion h t) =
+      (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h).restrictPreimage
+        (Set.inclusion (σ.isManifoldBoundaryPair_regStratumIic J t).subset) :=
+  (rfl)
 
 /-- `regStratumIioSliceInclusion` keeps the underlying point of the regular locus. -/
 @[simp]
