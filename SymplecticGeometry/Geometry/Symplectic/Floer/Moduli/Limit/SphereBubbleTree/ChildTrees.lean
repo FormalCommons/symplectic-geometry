@@ -361,13 +361,19 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   · exact .inl ⟨c, rfl, kT c⟩
   · refine .inr (.inl ⟨⟨b, .inl b.property⟩, j, ?_, ?_⟩)
     · exact spliceAllNeckTreesEmbedding_apply_of_mem ιS ⟨b, .inl b.property⟩ b.property j
-    · exact (kSs b).sphere_eq j
+    · -- `simpa` does not close this: `this` matches the goal only up to unfolding its implicit
+      -- arguments, which `exact` does.
+      have := (kSs b).sphere_eq j
+      rw [Embedding.trans_apply, BubbleLevelTree.spliceAllNeckTreesInlEmbedding_apply] at this
+      exact this
   · exact .inr (.inr (.inl ⟨k, x, rfl, kP k x⟩))
   · exact .inr (.inr (.inr ⟨a, x, hx, rfl, kn a x hx⟩))
   · have ha : (a : κ) ∉ s := Finset.disjoint_right.1 hD' a.property
     refine .inr (.inl ⟨⟨a, .inr a.property⟩, j, ?_, ?_⟩)
     · exact spliceAllNeckTreesEmbedding_apply_of_notMem ιS ⟨a, .inr a.property⟩ ha j
-    · exact (kSt a).sphere_eq j
+    · have := (kSt a).sphere_eq j
+      rw [BubbleLevelTree.spliceAllNeckTreesInrEmbedding_apply] at this
+      exact this
 
 end SymplecticGeometry.Floer.Trajectory
 

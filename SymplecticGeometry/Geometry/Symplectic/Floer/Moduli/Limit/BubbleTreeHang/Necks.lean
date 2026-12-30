@@ -264,7 +264,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
       k3 hN x fun r hr ↦ hstab hS r fun a ha ↦ hT a (by rw [ha, hr]), fun x ↦ ?_,
       (hasSameSpheres_spliceAllNeckTrees U W).trans (hsame.sumElim .rfl), fun a ↦ ?_,
       fun b ↦ (H.inr b).spliceAllNeckTrees fun j ⟨a, ha⟩ ↦ H.inr_ne_inl b j (n a) ha.symm,
-      fun a ↦ isFullSubtreeEmbedding_replaceLeavesInr _ W a, fun k x ↦ ?_, fun a x hx ↦ ?_,
+      fun a ↦ spliceAllNeckTreesInrEmbedding_def R (ιT ∘ n) hleaf N a ▸
+        isFullSubtreeEmbedding_replaceLeavesInr _ W a, fun k x ↦ ?_, fun a x hx ↦ ?_,
       fun X ↦ ?_⟩
     · -- A sphere of the new tree is constant, one of `R` or one of an `N a`; and a sphere of `R`
       -- is constant, one of `T` or one of an `S b`.

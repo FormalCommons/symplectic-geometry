@@ -157,9 +157,15 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     (spliceAllNeckTreesInl_injective _ _ _ _ (by rw [← hfT, ← hfT, h])))
   -- The full subtrees `S b` and `N a` pass to the contraction.
   choose ιS' hιS' hS' using fun b ↦ exists_embedding_comp_eq hg hA hpar hw (kS b)
-    (hinl _ (hH.inr_ne_inl b _ T.root))
+    (by
+      rw [Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply]
+      exact hinl _ (hH.inr_ne_inl b _ T.root))
   choose ιN' hιN' hN' using fun a ↦ exists_embedding_comp_eq hg hA hpar hw (kN a)
-    (by rw [hroot]; exact ne_comm.1 (spliceAllNeckTreesInl_ne_spliceAllNeckTreesInr _ _ _ _ _ _ _))
+    (by
+      rw [hroot, spliceAllNeckTreesInrEmbedding_apply]
+      exact ne_comm.1 (spliceAllNeckTreesInl_ne_spliceAllNeckTreesInr _ _ _ _ _ _ _))
+  simp only [Embedding.trans_apply, spliceAllNeckTreesInlEmbedding_apply,
+    spliceAllNeckTreesInrEmbedding_apply] at hιS' hιN'
   -- The constant levels of the trees `P k` have a parent in `R`, so they are not its root.
   have hPr (k) (x : {x // x ∉ range (eP k)}) : ιP k x ≠ ιT T.root := fun h ↦
     (hP k).2.parent_ne_none (hP k).1.parent_ne_some_apply x (by rw [h, ← hH.root_eq, parent_root])
