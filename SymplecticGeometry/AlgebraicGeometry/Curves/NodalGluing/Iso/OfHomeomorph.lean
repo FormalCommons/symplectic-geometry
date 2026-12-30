@@ -27,12 +27,13 @@ because the quotient map is injective at points that are not flag points, so the
 holomorphic off a closed discrete set
 (`TauCeti.NodalGluing.mdifferentiable_liftHomeomorph_of_eventually`). Tau Ceti's removable
 singularity theorem `Set.Finite.mdifferentiable_of_continuous_of_compl`, in its codiscrete form
-`TauCeti.mdifferentiable_of_continuous_of_mdifferentiableOn_compl`. A holomorphic map is `C^n`
-for every `n`, and so is the inverse of the lift by `Homeomorph.mdifferentiable_symm`, so
+`TauCeti.mdifferentiable_of_continuous_of_mdifferentiableOn_compl`, removes these points, so the
+lift is holomorphic everywhere. A holomorphic map is `C^n` for every `n`, and so is the inverse
+of the lift by `Homeomorph.mdifferentiable_symm`, so
 `TauCeti.NodalGluing.Iso.ofGluedCurveHomeomorph` gives the isomorphism; uniqueness holds because
-an isomorphism is the lift of the homeomorphism it induces
-(`TauCeti.NodalGluing.Iso.liftHomeomorph_gluedCurveHomeomorph`). This construction adapts Tau
-Ceti's `TauCeti.NodalGluing.Iso.ofHolomorphicLift` and
+an isomorphism is the one this construction gives for the homeomorphism it induces
+(`TauCeti.NodalGluing.Iso.ofGluedCurveHomeomorph_gluedCurveHomeomorph`). This construction adapts
+Tau Ceti's `TauCeti.NodalGluing.Iso.ofHolomorphicLift` and
 `TauCeti.NodalGluing.existsUnique_iso_gluedCurveHomeomorph_eq_iff` from `ω` to any `n`.
 
 ## References
@@ -112,8 +113,7 @@ theorem existsUnique_iso_gluedCurveHomeomorph_eq_of_eventually (n : WithTop ℕ�
     ((liftHomeomorph h hN hX hX').mdifferentiable_symm hL).contMDiff,
     Iso.gluedCurveHomeomorph_ofGluedCurveHomeomorph, ?_⟩
   rintro e rfl
-  exact Iso.ext fun x ↦ by
-    rw [Iso.coe_ofGluedCurveHomeomorph, Iso.liftHomeomorph_gluedCurveHomeomorph]
+  exact (Iso.ofGluedCurveHomeomorph_gluedCurveHomeomorph e).symm
 
 end NodalGluing
 
