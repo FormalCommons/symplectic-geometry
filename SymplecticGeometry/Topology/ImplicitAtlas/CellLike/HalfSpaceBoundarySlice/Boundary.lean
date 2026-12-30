@@ -38,7 +38,7 @@ side of `Footprint.lean`, which uses the boundary isomorphism of `Y_I^t`.
 
 The proof follows
 `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundarySliceOrientationSheafMap_eq` of
-`ImplicitAtlas/Boundary/SliceOrientationSheaf.lean`, which does the same for the slices of the
+`ImplicitAtlas/Boundary/Slice/OrientationSheaf.lean`, which does the same for the slices of the
 regular loci. It reads the slice comparison of `D` in the charts of the boundary slice
 (`pullback_map_regStratumIioSliceNormalOrientationIso_hom`), reads the adjoint transpose of
 `boundarySliceOrientationSheafMap` in inverse-image form (`SymplecticGeometry.IsNormalCoordinate`'s

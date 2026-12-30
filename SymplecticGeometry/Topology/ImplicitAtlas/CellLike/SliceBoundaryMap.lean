@@ -38,7 +38,7 @@ morphisms of sheaves of `k`-modules on `D` from `Hom(Λ, i^* incl^* o_(Y_J^t))` 
   then the slice comparison of `D`.
 
 They play the part that `regLocusFootprintBoundarySliceOrientationSheafMap` and
-`regLocusBoundarySliceOrientationSheafMap` (`ImplicitAtlas/Boundary/SliceSign.lean`) play for the
+`regLocusBoundarySliceOrientationSheafMap` (`ImplicitAtlas/Boundary/Slice/Sign.lean`) play for the
 slices of the regular loci.
 
 Where `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat` vanishes, with
