@@ -37,11 +37,9 @@ and the matrices `genusZeroMobiusMatrix ζ`, which meet their hypotheses by
 `GenusZeroChart/MobiusMatrix.lean`. They pull back to the chart parameters along
 `StableCurve.tendsto_genusZeroReglueParam`. A point `z` of the normalization is read in any
 homogeneous coordinates `w ≠ 0` of `z.2`: the plumbed domain by
-`StableCurve.mk_ofHomogeneous_mem_plumbedDomain_iff` (`GenusZeroChart/ReglueDomain.lean`) and the
-nodes that stay by `StableCurve.genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff`
-(`GenusZeroChart/MobiusPlumbing.lean`), which give
-`StableCurve.mem_plumbedDomain_iff_mem_regluePlumbedDomain` and
-`StableCurve.mem_remainingNodes_iff_isAtStayingNode`. The first two results take `w` to be
+`StableCurve.mem_plumbedDomain_iff_mem_regluePlumbedDomain` (`GenusZeroChart/ReglueDomain.lean`)
+and the nodes that stay by `StableCurve.mem_remainingNodes_iff_isAtStayingNode`
+(`GenusZeroChart/MobiusPlumbing.lean`). The first two results take `w` to be
 `toHomogeneous z.2`, as the definition of the lift does. The holomorphy is carried to the models
 of the chart by `mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp`
 (`GenusZeroChart/Model.lean`). For the smoothness, near a point `⟨v, a⟩` of the normalization `w` is
@@ -52,9 +50,6 @@ does for the marks: there the lift is read by
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.mem_plumbedDomain_iff_mem_regluePlumbedDomain`,
-  `SymplecticGeometry.StableCurve.mem_remainingNodes_iff_isAtStayingNode`: the plumbed domain and
-  the nodes that stay, in homogeneous coordinates.
 * `SymplecticGeometry.StableCurve.genusZeroReglueGlueLift_mk_eq_chartHomogeneous`: the lift in the
   coordinates `OnePoint.chartHomogeneous a` near `a`.
 * `SymplecticGeometry.StableCurve.eventually_incl_genusZeroReglueGlueLift`,
@@ -87,32 +82,6 @@ open scoped Moduli
 
 variable {r : ℕ} [Fact (1 ≤ r)] {b₀ : (genusZeroChart r).B}
   (ζ : (genusZeroChart r).BranchCoordinates b₀)
-
-/-- **The plumbed domain in homogeneous coordinates.** For homogeneous coordinates `w ≠ 0` of a
-point `z` of the normalization, `z` lies in the plumbed domain `ζ.plumbedDomain σ τ` exactly when
-`w` lies in `(genusZeroTree b₀).regluePlumbedDomain Z σ τ z.1`, for the matrices
-`Z e = genusZeroMobiusMatrix ζ e`. -/
-theorem mem_plumbedDomain_iff_mem_regluePlumbedDomain (σ : (genusZeroTree b₀).Flag × Bool → ℂ)
-    (τ : (genusZeroTree b₀).Flag → ℂ) {z : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ}
-    {w : Fin 2 → ℂ} (hw : w ≠ 0) (hwz : ofHomogeneous w = z.2) :
-    z ∈ ζ.plumbedDomain σ τ ↔ w ∈ (genusZeroTree b₀).regluePlumbedDomain
-      (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ z.1 := by
-  obtain ⟨v, b⟩ := z
-  subst hwz
-  exact mk_ofHomogeneous_mem_plumbedDomain_iff ζ σ τ v hw
-
-/-- **The nodes that stay in homogeneous coordinates.** For homogeneous coordinates `w ≠ 0` of a
-point `z` of the normalization, `z` is one of the nodes that stay `ζ.remainingNodes σ τ` exactly
-when `(genusZeroTree b₀).IsAtStayingNode Z σ τ z.1 w`, for the matrices
-`Z e = genusZeroMobiusMatrix ζ e`. -/
-theorem mem_remainingNodes_iff_isAtStayingNode (σ : (genusZeroTree b₀).Flag × Bool → ℂ)
-    (τ : (genusZeroTree b₀).Flag → ℂ) {z : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ}
-    {w : Fin 2 → ℂ} (hw : w ≠ 0) (hwz : ofHomogeneous w = z.2) :
-    z ∈ ζ.remainingNodes σ τ ↔ (genusZeroTree b₀).IsAtStayingNode
-      (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ z.1 w := by
-  obtain ⟨v, b⟩ := z
-  subst hwz
-  exact genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff ζ σ τ hw
 
 /-- **The lift in the coordinates `chartHomogeneous a`.** At a point `⟨v, b⟩` of the
 normalization with `b` in the source of the chart at `a`, the lift
