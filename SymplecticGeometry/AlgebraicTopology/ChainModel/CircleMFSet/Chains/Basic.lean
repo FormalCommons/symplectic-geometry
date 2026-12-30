@@ -138,6 +138,7 @@ theorem ofFst_map_apply {i : Y.base.ι} (g : C((Y.circleCell i).total, X))
 
 /-- Every equivariant map `σ` arises from `ofFst`: it is the equivariant map whose first component
 is the first component of the map of `σ`. -/
+@[simp]
 theorem ofFst_fst_comp_map {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
     (hg : ∀ (p : Y.base.cell i) (a b : AddCircle (1 : ℝ)),
       (ContinuousMap.fst.comp σ.map) ((p, a + b) : (Y.circleCell i).total) =

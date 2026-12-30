@@ -80,19 +80,6 @@ namespace CircleMFSet
 variable {Y : CircleMFSet.{v}} {X F : Type w} [TopologicalSpace X] [TopologicalSpace F]
   [MulAction Circle X] [MulAction Circle F]
 
-namespace EquivariantCellMap
-
-/-- Pairing `σ` with any `τ` and then composing with the projection `X × F → X` gives `σ`. -/
-@[simp]
-theorem pair_postcomp_fst {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
-    (τ : Y.EquivariantCellMap F i)
-    (hfst : ∀ (c : Circle) (x : X × F), ContinuousMap.fst (c • x) = c • ContinuousMap.fst x) :
-    (σ.pair τ).postcomp ContinuousMap.fst hfst = σ :=
-  EquivariantCellMap.ext fun p => by
-    rw [postcomp_map_apply, pair_map_apply, ContinuousMap.fst_apply]
-
-end EquivariantCellMap
-
 variable (X) in
 /-- The **pairing with a section** `e` of the family of equivariant maps to `F`: the morphism of
 families from the equivariant maps to `X` to the equivariant maps to `X × F` that pairs an

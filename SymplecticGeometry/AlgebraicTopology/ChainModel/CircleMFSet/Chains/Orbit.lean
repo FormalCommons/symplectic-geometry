@@ -207,7 +207,7 @@ def ofMap {i : Y.base.ι} (x : C(Y.base.cell i, X)) : Y.EquivariantCellMap X i :
 
 /-- The equivariant map with first component `x` is `ofFst` of the map of the circle cell
 `(base, x)`. -/
-theorem ofMap_eq_ofFst {i : Y.base.ι} (x : C(Y.base.cell i, X)) :
+theorem ofMap_def {i : Y.base.ι} (x : C(Y.base.cell i, X)) :
     ofMap x =
       ofFst (CircleCell.totalMap ⟨Y.base.cell i, x⟩) (CircleCell.totalMap_add ⟨Y.base.cell i, x⟩) :=
   (rfl)
@@ -217,13 +217,13 @@ cells `(base, x)` and `Y.circleCell i`. -/
 theorem ofMap_map {i : Y.base.ι} (x : C(Y.base.cell i, X)) :
     (ofMap x).map = (CircleCell.totalMap ⟨Y.base.cell i, x⟩).prodMk (Y.circleCell i).totalMap :=
   ContinuousMap.ext fun p => by
-    rw [ofMap_eq_ofFst, ofFst_map_apply, ContinuousMap.prod_eval]
+    rw [ofMap_def, ofFst_map_apply, ContinuousMap.prod_eval]
 
 /-- The equivariant map with first component `x` sends `(n, a)` to `(a • x n, a • Y.map i n)`. -/
 @[simp]
 theorem ofMap_map_apply {i : Y.base.ι} (x : C(Y.base.cell i, X)) (p : (Y.circleCell i).total) :
     (ofMap x).map p = ((AddCircle.toCircle p.2) • x p.1, (Y.circleCell i).totalMap p) := by
-  rw [ofMap_eq_ofFst, ofFst_map_apply, CircleCell.totalMap_apply]
+  rw [ofMap_def, ofFst_map_apply, CircleCell.totalMap_apply]
 
 /-- The orbit map of the equivariant map with first component `x` sends `n` to the orbit of
 `(x n, Y.map i n)`. -/
