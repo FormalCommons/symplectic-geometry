@@ -204,16 +204,13 @@ theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
   set G : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] E :=
     (LinearMap.ker (B.P : E →ₗ[ℝ] E)).subtypeL +
       (LinearMap.range (B.P : E →ₗ[ℝ] E)).subtypeL ∘L φ' n with hG
-  -- The derivative read in the box chart is `T` conjugated by `B.addLEquiv`.
-  have hT (v : B.stable × B.unstable) :
-      B.readFDeriv (t n) (w n) v = B.addLEquiv.symm (T (B.addL v)) := by
-    simp [readFDeriv_def, T]
   have hTu (u : B.unstable) :
       T (B.addL (τ n u, u)) = G (B.unstableEquivKer (L u)) := by
     have h := hfst u
     rw [← B.addL_addLEquiv_symm (T (B.addL (τ n u, u)))]
     have hR : B.addLEquiv.symm (T (B.addL (τ n u, u))) = (τ' n (L u), L u) :=
-      (hT _).symm.trans <| Prod.ext (by simpa [hL] using h.symm) (by simp [hL])
+      (B.readFDeriv_apply _ _ _).symm.trans <|
+        Prod.ext (by simpa [hL] using h.symm) (by simp [hL])
     rw [hR, addL_apply_eq_add, hG, hφ']
     simp [add_comm]
   set S := (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x) ∘L

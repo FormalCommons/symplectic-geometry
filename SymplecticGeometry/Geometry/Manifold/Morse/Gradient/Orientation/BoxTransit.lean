@@ -140,7 +140,7 @@ theorem eventually_exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_
     have hid : A ⟨0, le_rfl, ht0⟩ = ContinuousLinearMap.id ℝ B.unstable := by
       rw [hA]
       dsimp only
-      rw [readFDeriv_def, (negGradientFlow g hf).fderiv_comp_zero_comp_symm hwq]
+      rw [B.readFDeriv_zero hwq]
       ext u
       simp
     rw [hid, ContinuousLinearMap.det_id]

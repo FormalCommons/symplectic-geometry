@@ -56,11 +56,13 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
 * `SymplecticGeometry.NegGradientBoxChart.readFDeriv_add`: the derivative of the time-`(v + u)`
   map, read in the box chart, is that of the time-`v` map at the reading of the image at time `u`
   composed with that of the time-`u` map, both so read.
-* `SymplecticGeometry.NegGradientBoxChart.addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add`: the
-  derivative of the time-`(v + u)` map, read in `B.stable × B.unstable`, is the derivative of such
-  a map for the time `v` at the reading of the image at time `u`, composed with the derivative of
-  the time-`u` map read in `B.stable × B.unstable`.
-* `NegGradientBoxChart.differentiableAt_and_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add`:
+* `SymplecticGeometry.NegGradientBoxChart.readFDeriv_zero`: at time zero, the derivative read in
+  the box chart is the identity.
+* `SymplecticGeometry.NegGradientBoxChart.readFDeriv_add_eq_fderiv_comp`: the derivative of the
+  time-`(v + u)` map, read in the box chart, is the derivative of a map that agrees near the
+  reading of the image at time `u` with the time-`v` map, composed with the derivative of the
+  time-`u` map so read.
+* `NegGradientBoxChart.differentiableAt_and_readFDeriv_add_eq_fderiv_comp`:
   the same split, for a map that agrees with the time-`v` map on a closed box and the reading of
   the image at time `u` in the open box, with the differentiability of that map there.
 * `NegGradientBoxChart.exists_list_forall_hasFDerivAt_and_eq_list_prod_comp`: along an orbit
@@ -163,80 +165,6 @@ theorem continuousAt_readFDeriv {t₀ : ℝ}
     (Eventually.of_forall fun p ↦ ContinuousLinearMap.ext fun v ↦ ?_)
   simp [readFDeriv_def]
 
-/-- **A step of the derivative of a time map along the orbit, in the box chart.** Let `φ` be the
-negative gradient flow and `q = B.q`, and read the derivative at `B.addL x` of the time-`t` map
-`q ∘ φ t ∘ q.symm` in `B.stable × B.unstable`, by composing it with `B.addLEquiv.symm`. Let
-`B.addL x` lie in the target of `q`, `φ u (B.read x)` and `φ (v + u) (B.read x)` in its source,
-and let `y` read as `φ u (B.read x)`: `B.addL y = q (φ u (B.read x))`. Let
-`F : B.stable × B.unstable → B.stable × B.unstable` agree near `y` with the time-`v` map read
-through `B.addL`, as in `hasFDerivAt_of_addL_eq_comp_negGradientFlow`. Then the derivative of
-the time-`(v + u)` map, so read, is the derivative of `F` at `y` composed with the derivative of
-the time-`u` map, so read.
-
-For a semiflow `Φ` of the box chart, `F = Φ v` and `y = Φ u x`, a point of the open box. -/
-theorem addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add
-    {F : B.stable × B.unstable → B.stable × B.unstable} {u v : ℝ}
-    {x y : B.stable × B.unstable} (hxq : B.addL x ∈ B.q.target)
-    (hux : negGradientFlow g hf u (B.read x) ∈ B.q.source)
-    (hvux : negGradientFlow g hf (v + u) (B.read x) ∈ B.q.source)
-    (hyx : B.addL y = B.q (negGradientFlow g hf u (B.read x))) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    (∀ᶠ z in 𝓝 y, B.addL (F z) = B.q (negGradientFlow g hf v (B.read z))) →
-    (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf (v + u) ∘ B.q.symm) (B.addL x)) =
-      (fderiv ℝ F y).comp ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf u ∘ B.q.symm) (B.addL x))) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  intro hF
-  have hq := B.mem_maximalAtlas_one
-  have hyq : B.addL y ∈ B.q.target := hyx ▸ B.q.map_source hux
-  have hready : B.read y = negGradientFlow g hf u (B.read x) :=
-    B.read_eq_of_addL_eq_apply hux hyx
-  have hvy : negGradientFlow g hf v (B.read y) ∈ B.q.source := by
-    rwa [hready, ← Flow.map_add]
-  have hchain := fderiv_comp_negGradientFlow_add_comp_symm g hf hq hq hq v u
-    (B.read_mem_source hxq) hux hvux
-  rw [B.apply_read hxq, ← hyx] at hchain
-  rw [(B.hasFDerivAt_of_addL_eq_comp_negGradientFlow hyq hvy hF).fderiv, hchain]
-  refine ContinuousLinearMap.ext fun w ↦ ?_
-  simp [readFDeriv_def]
-
-/-- **A step of the derivative along an orbit in the open box.** Let `B.addL x` lie in the target
-of the chart `q = B.q`, `φ u (B.read x)` and `φ (v + u) (B.read x)` in its source, and let the
-reading `y = B.addLEquiv.symm (q (φ u (B.read x)))` lie in the open box of radius `δ`. Let
-`F : B.stable × B.unstable → B.stable × B.unstable` agree on the closed box of radius `δ` with the
-time-`v` map read through `B.addL`. Then `F` is differentiable at `y`, and the derivative of the
-time-`(v + u)` map, read in `B.stable × B.unstable`, is the derivative of `F` at `y` composed with
-the derivative of the time-`u` map, so read. -/
-theorem differentiableAt_and_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add
-    {F : B.stable × B.unstable → B.stable × B.unstable} {δ u v : ℝ}
-    {x : B.stable × B.unstable} (hxq : B.addL x ∈ B.q.target)
-    (hux : negGradientFlow g hf u (B.read x) ∈ B.q.source)
-    (hvux : negGradientFlow g hf (v + u) (B.read x) ∈ B.q.source) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-      ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ →
-    (∀ z ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-      B.addL (F z) = B.q (negGradientFlow g hf v (B.read z))) →
-    DifferentiableAt ℝ F (B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x)))) ∧
-      (B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-          (fderiv ℝ (B.q ∘ negGradientFlow g hf (v + u) ∘ B.q.symm) (B.addL x)) =
-        (fderiv ℝ F (B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))))).comp
-          ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-            (fderiv ℝ (B.q ∘ negGradientFlow g hf u ∘ B.q.symm) (B.addL x))) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  intro hy hΦ
-  set y := B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x)))
-  have hyx : B.addL y = B.q (negGradientFlow g hf u (B.read x)) := B.addL_addLEquiv_symm _
-  have hyq : B.addL y ∈ B.q.target := hyx ▸ B.q.map_source hux
-  have hvy : negGradientFlow g hf v (B.read y) ∈ B.q.source := by
-    rwa [read_def, hyx, B.q.left_inv hux, ← Flow.map_add]
-  have hF : ∀ᶠ z in 𝓝 y, B.addL (F z) = B.q (negGradientFlow g hf v (B.read z)) := by
-    filter_upwards [(isOpen_ball.prod isOpen_ball).mem_nhds hy] with z hz
-    exact hΦ z ⟨ball_subset_closedBall hz.1, ball_subset_closedBall hz.2⟩
-  exact ⟨(B.hasFDerivAt_of_addL_eq_comp_negGradientFlow hyq hvy hF).differentiableAt,
-    B.addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add hxq hux hvux hyx hF⟩
-
 /-- **The derivative of the time maps along an orbit, read in the box chart.** Let `φ` be the
 negative gradient flow and `q = B.q`, and read the derivative at `B.addL x` of the time-`t` map
 `q ∘ φ t ∘ q.symm` as a linear map of `B.stable × B.unstable`, by conjugating it by
@@ -261,6 +189,80 @@ theorem readFDeriv_add {u v : ℝ}
   simp only [readFDeriv_def]
   rw [hchain, addL_addLEquiv_symm]
   ext w <;> simp
+
+/-- **At time zero the derivative read in the box chart is the identity.** If `B.addL x` lies in
+the target of the chart `B.q`, then `B.readFDeriv 0 x` is the identity of
+`B.stable × B.unstable`. -/
+theorem readFDeriv_zero {x : B.stable × B.unstable} (hxq : B.addL x ∈ B.q.target) :
+    B.readFDeriv 0 x = ContinuousLinearMap.id ℝ (B.stable × B.unstable) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  rw [readFDeriv_def, (negGradientFlow g hf).fderiv_comp_zero_comp_symm hxq]
+  ext w <;> simp
+
+/-- **A step of the derivative of a time map along the orbit, in the box chart.** Let `φ` be the
+negative gradient flow and `q = B.q`. Let `B.addL x` lie in the target of `q`, `φ u (B.read x)`
+and `φ (v + u) (B.read x)` in its source, and let `y` read as `φ u (B.read x)`:
+`B.addL y = q (φ u (B.read x))`. Let `F : B.stable × B.unstable → B.stable × B.unstable` agree
+near `y` with the time-`v` map read through `B.addL`, as in
+`hasFDerivAt_of_addL_eq_comp_negGradientFlow`. Then the derivative `B.readFDeriv (v + u) x` of
+the time-`(v + u)` map read in the box chart is the derivative of `F` at `y` composed with
+`B.readFDeriv u x`.
+
+For a semiflow `Φ` of the box chart, `F = Φ v` and `y = Φ u x`, a point of the open box. -/
+theorem readFDeriv_add_eq_fderiv_comp
+    {F : B.stable × B.unstable → B.stable × B.unstable} {u v : ℝ}
+    {x y : B.stable × B.unstable} (hxq : B.addL x ∈ B.q.target)
+    (hux : negGradientFlow g hf u (B.read x) ∈ B.q.source)
+    (hvux : negGradientFlow g hf (v + u) (B.read x) ∈ B.q.source)
+    (hyx : B.addL y = B.q (negGradientFlow g hf u (B.read x))) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (∀ᶠ z in 𝓝 y, B.addL (F z) = B.q (negGradientFlow g hf v (B.read z))) →
+    B.readFDeriv (v + u) x = (fderiv ℝ F y).comp (B.readFDeriv u x) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  intro hF
+  have hyq : B.addL y ∈ B.q.target := hyx ▸ B.q.map_source hux
+  have hready : B.read y = negGradientFlow g hf u (B.read x) :=
+    B.read_eq_of_addL_eq_apply hux hyx
+  have hvy : negGradientFlow g hf v (B.read y) ∈ B.q.source := by
+    rwa [hready, ← Flow.map_add]
+  have hy : B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) = y := by
+    rw [← hyx, addLEquiv_symm_addL]
+  rw [(B.hasFDerivAt_of_addL_eq_comp_negGradientFlow hyq hvy hF).fderiv,
+    B.readFDeriv_add hxq hux hvux, hy]
+
+/-- **A step of the derivative along an orbit in the open box.** Let `B.addL x` lie in the target
+of the chart `q = B.q`, `φ u (B.read x)` and `φ (v + u) (B.read x)` in its source, and let the
+reading `y = B.addLEquiv.symm (q (φ u (B.read x)))` lie in the open box of radius `δ`. Let
+`F : B.stable × B.unstable → B.stable × B.unstable` agree on the closed box of radius `δ` with the
+time-`v` map read through `B.addL`. Then `F` is differentiable at `y`, and the derivative
+`B.readFDeriv (v + u) x` of the time-`(v + u)` map read in the box chart is the derivative of `F`
+at `y` composed with `B.readFDeriv u x`. -/
+theorem differentiableAt_and_readFDeriv_add_eq_fderiv_comp
+    {F : B.stable × B.unstable → B.stable × B.unstable} {δ u v : ℝ}
+    {x : B.stable × B.unstable} (hxq : B.addL x ∈ B.q.target)
+    (hux : negGradientFlow g hf u (B.read x) ∈ B.q.source)
+    (hvux : negGradientFlow g hf (v + u) (B.read x) ∈ B.q.source) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
+      ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ →
+    (∀ z ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+      B.addL (F z) = B.q (negGradientFlow g hf v (B.read z))) →
+    DifferentiableAt ℝ F (B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x)))) ∧
+      B.readFDeriv (v + u) x =
+        (fderiv ℝ F (B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))))).comp
+          (B.readFDeriv u x) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  intro hy hΦ
+  set y := B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x)))
+  have hyx : B.addL y = B.q (negGradientFlow g hf u (B.read x)) := B.addL_addLEquiv_symm _
+  have hyq : B.addL y ∈ B.q.target := hyx ▸ B.q.map_source hux
+  have hvy : negGradientFlow g hf v (B.read y) ∈ B.q.source := by
+    rwa [read_def, hyx, B.q.left_inv hux, ← Flow.map_add]
+  have hF : ∀ᶠ z in 𝓝 y, B.addL (F z) = B.q (negGradientFlow g hf v (B.read z)) := by
+    filter_upwards [(isOpen_ball.prod isOpen_ball).mem_nhds hy] with z hz
+    exact hΦ z ⟨ball_subset_closedBall hz.1, ball_subset_closedBall hz.2⟩
+  exact ⟨(B.hasFDerivAt_of_addL_eq_comp_negGradientFlow hyq hvy hF).differentiableAt,
+    B.readFDeriv_add_eq_fderiv_comp hxq hux hvux hyx hF⟩
 
 /-- **The derivative of a long time map keeps graphs of slope at most `S`, step by step.** Let
 `Φ` agree on the closed box of radius `δ` with the time-`s` maps of the negative gradient flow `φ`
@@ -290,10 +292,7 @@ theorem mapsConeGraphs_of_forall_hasFDerivAt
   refine forall_mem_Icc_of_step (P := fun u ↦ (B.readFDeriv u x).MapsConeGraphs S S)
     one_pos ?_ (fun u hu v hv huv hP ↦ ?_) t ⟨ht, le_rfl⟩
   · -- At time zero the derivative, read in `B.stable × B.unstable`, is the identity.
-    have hid : B.readFDeriv 0 x = ContinuousLinearMap.id ℝ (B.stable × B.unstable) := by
-      rw [readFDeriv_def, (negGradientFlow g hf).fderiv_comp_zero_comp_symm hxq]
-      ext w <;> simp
-    rw [hid]
+    rw [B.readFDeriv_zero hxq]
     exact ContinuousLinearMap.mapsConeGraphs_id S
   · -- The reading `y` of the orbit at time `u` lies in the open box, where `Φ v` agrees with the
     -- time-`v` map; split the derivative at time `v + u` there.
@@ -302,9 +301,8 @@ theorem mapsConeGraphs_of_forall_hasFDerivAt
     have hy := hU hyU
     obtain ⟨hvux, -⟩ := hxt (v + u) ⟨by linarith [hv.1], by linarith⟩
     obtain ⟨hD, hsplit⟩ :=
-      B.differentiableAt_and_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add hxq hux hvux hy
-        (hΦ v hv)
-    rw [readFDeriv_def, hsplit, ContinuousLinearMap.comp_assoc, ← readFDeriv_def]
+      B.differentiableAt_and_readFDeriv_add_eq_fderiv_comp hxq hux hvux hy (hΦ v hv)
+    rw [hsplit]
     exact (hΦU v hv _ hyU _ hD.hasFDerivAt).comp hP
 
 /-- **The derivative of a long time map keeps graphs of slope at most `L`, for one radius.** Let
@@ -465,7 +463,7 @@ theorem exists_list_forall_hasFDerivAt_and_eq_list_prod_comp
     obtain ⟨hux, hyU⟩ := hxt (s + n) ⟨by positivity, by linarith⟩
     obtain ⟨hvux, -⟩ := hxt (1 + (s + n)) ⟨by positivity, by linarith⟩
     obtain ⟨hDy, hsplit⟩ :=
-      B.differentiableAt_and_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add hxq hux hvux hyU hF
+      B.differentiableAt_and_readFDeriv_add_eq_fderiv_comp hxq hux hvux hyU hF
     refine ⟨fderiv ℝ F (B.addLEquiv.symm (B.q (negGradientFlow g hf (s + n) (B.read x)))) :: l,
       by simp [hl], fun D hD' ↦ ?_, ?_⟩
     · obtain rfl | hD' := List.mem_cons.1 hD'
@@ -473,8 +471,7 @@ theorem exists_list_forall_hasFDerivAt_and_eq_list_prod_comp
       · obtain ⟨u, hu, h⟩ := hlD D hD'
         exact ⟨u, ⟨hu.1, by push_cast; linarith [hu.2]⟩, h⟩
     · rw [show s + ((n + 1 : ℕ) : ℝ) = 1 + (s + n) by push_cast; ring,
-        B.readFDeriv_def (1 + (s + n)), hsplit, ContinuousLinearMap.comp_assoc, ← readFDeriv_def,
-        hD, List.prod_cons, ContinuousLinearMap.mul_def]
+        hsplit, hD, List.prod_cons, ContinuousLinearMap.mul_def]
       exact (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 /-- **Along the stable axis, the derivative of a long time map drives slopes below any bound.**

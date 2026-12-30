@@ -540,6 +540,12 @@ theorem readFDeriv_def (t : ℝ) (w : B.stable × B.unstable) :
       (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL w))).comp B.addL :=
   (rfl)
 
+theorem readFDeriv_apply (t : ℝ) (w v : B.stable × B.unstable) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    B.readFDeriv t w v = B.addLEquiv.symm
+      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL w) (B.addL v)) :=
+  (rfl)
+
 /-- **The chart of a box chart read in the tangent space.** The chart `B.q` of a box chart `B`
 at `c`, followed by the inverse `ι` of Mathlib's `tangentSpaceCastModel` at `c`, which reads a
 vector of the model space `E` in the tangent space at `c`. It is a partial homeomorphism from `M`

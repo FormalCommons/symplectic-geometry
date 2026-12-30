@@ -197,7 +197,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
     obtain ⟨_, ⟨v, rfl⟩, hv⟩ := hmem
     obtain ⟨x, hx, hxe⟩ := hτ v
     have hpt : B'.addL (τ' u, u) = G (B'.addL (τ v, v)) := by
-      rw [← hv, B'.readFDeriv_def]
+      rw [← hv, ContinuousLinearMap.coe_coe, B'.readFDeriv_apply]
       simp [B'.addL_addLEquiv_symm, G, φ]
     rw [hchain, hpt]
     exact ⟨x, hx, by simp [← hxe]⟩
