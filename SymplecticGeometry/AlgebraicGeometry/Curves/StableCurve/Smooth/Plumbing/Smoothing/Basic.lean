@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.SpecialPoints
 
 /-!
 # The tree of spheres smoothed at the nodes with nonzero gluing parameter
@@ -47,7 +48,7 @@ since a Serre graph depends only on the ends of the nodes,
 `TauCeti.NodalGluing.FlagPairData.serreGraph_congr`), a tree by
 `TauCeti.NodalGluing.isTree_serreGraph_contractNodes`. If `C` is stable, so is the smoothed tree
 (`TreeCurve.isStable_smoothing`): each class keeps at least three special points of `C`
-(`TreeCurve.IsStable.two_lt_encard_contractClass` of `Smoothing/Classes.lean`), at distinct
+(`TauCeti.NodalGluing.Marking.two_lt_encard_contractClass`), at distinct
 positions.
 
 The choice of the base component matters only up to a Möbius transformation. If `u` and `v` lie
@@ -492,8 +493,8 @@ theorem specialPoints_smoothing (c : (C.smoothing τ h hy).V) :
 /-- **Smoothing a stable tree gives a stable tree.** If the tree of spheres `C` is stable, so is
 the tree `C.smoothing τ h hy` smoothed at the nodes with nonzero gluing parameter: each class
 keeps at least three special points of `C`, marks or flag points of nodes with `τ f = 0`
-(`TreeCurve.IsStable.two_lt_encard_contractClass`), and these have distinct positions on it
-(`TreeCurve.smoothingPoint_ne`). -/
+(`TauCeti.NodalGluing.Marking.two_lt_encard_contractClass`), and these have distinct positions
+on it (`TreeCurve.smoothingPoint_ne`). -/
 theorem isStable_smoothing [Fintype L] (hC : C.IsStable) : (C.smoothing τ h hy).IsStable := by
   refine (isStable_iff_forall_two_lt_encard _).2 fun c ↦ ?_
   have hinj : Set.InjOn (C.smoothingPoint Z y τ)
@@ -503,7 +504,8 @@ theorem isStable_smoothing [Fintype L] (hC : C.IsStable) : (C.smoothing τ h hy)
       not_not.1 fun hne ↦ smoothingPoint_ne h hy (hp.1.trans hq.1.symm) hp.2 hq.2 hne hpq
   rw [specialPoints_smoothing, hinj.encard_image]
   simpa only [Set.mem_ofPred_eq, not_not] using
-    hC.two_lt_encard_contractClass (C.smoothingComponentEquiv τ h hy c)
+    C.marking.two_lt_encard_contractClass C.isTree (c := C.smoothingComponentEquiv τ h hy c)
+      fun i _ ↦ C.isStable_iff_forall_two_lt_encard.1 hC i
 
 end Smoothing
 

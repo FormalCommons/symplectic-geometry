@@ -33,11 +33,18 @@ The proof takes radii `r` that fit the centred coordinates at the gluing paramet
 `ε` (`TreeCurve.NeckDiscs.mul_dilation`), so radii `2` fit once `2 * ε ≤ r f` for every node `f`,
 and these are `TreeCurve.RadiusTwoDiscs` (`TreeCurve.NeckDiscs.radiusTwoDiscs`).
 
+The moved special points `TreeCurve.stratumPoint s p` depend continuously on `s`
+(`TreeCurve.continuous_stratumPoint`). As the flag point of a branch is not the pole of the
+centred coordinate there, the affine coordinate of the moved flag point tends to `0` with `s`
+(`TreeCurve.tendsto_branchAffineCoord_centeredCoord_stratumPoint_inl`).
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_radiusTwoDiscs_centeredCoord_mul_dilation`:
   for small `ε > 0`, the rescaled centred coordinates have disjoint discs of radius `2` free of
   marks.
+* `TreeCurve.tendsto_branchAffineCoord_centeredCoord_stratumPoint_inl`: the moved flag point of
+  a branch has centred affine coordinate tending to `0`.
 
 ## References
 
@@ -87,6 +94,29 @@ theorem branchAffineCoord_centeredCoord_specialVector_inl {L : Type*} (C : TreeC
   ((C.ofHomogeneous_eq_ofHomogeneous_mulVec_iff C.centeredCoord 0 e
     (C.det_centeredCoord_ne_zero e) (C.specialVector_ne_zero _) 0).1
     (by rw [Pi.zero_apply, add_zero, C.specialVector_inl])).2
+
+/-- Each moved special point depends continuously on the parameters. -/
+theorem continuous_stratumPoint {L : Type*} [Finite L] (C : TreeCurve L)
+    (p : C.Flag × Bool ⊕ L) :
+    Continuous fun s : C.Flag × Bool ⊕ L → ℂ ↦ C.stratumPoint s p := by
+  simp only [stratumPoint_def]
+  exact (continuous_const_smul _).comp
+    (OnePoint.continuous_coe.comp (continuous_const.add (continuous_apply _)))
+
+/-- As the special points move to their present positions, the affine coordinate of the moved
+flag point of a branch `e`, in the centred coordinate at `e` with node positions `0`, tends
+to `0`. -/
+theorem tendsto_branchAffineCoord_centeredCoord_stratumPoint_inl {L : Type*} [Finite L]
+    (C : TreeCurve L) (e : C.Flag × Bool) :
+    Tendsto (fun s ↦ C.branchAffineCoord C.centeredCoord 0 e
+      (OnePoint.toHomogeneous (C.stratumPoint s (.inl e)))) (𝓝 0) (𝓝 0) := by
+  have h₁ := C.branchCoord_centeredCoord_specialVector_inl_apply_one_ne_zero e
+  rw [specialVector_def, ← stratumPoint_zero] at h₁
+  have hc := (C.continuousAt_branchAffineCoord_toHomogeneous C.centeredCoord 0 e h₁).comp_of_eq
+    ((C.continuous_stratumPoint (.inl e)).continuousAt (x := 0)) rfl
+  have h₀ := C.branchAffineCoord_centeredCoord_specialVector_inl e
+  rw [specialVector_def, ← stratumPoint_zero] at h₀
+  exact h₀ ▸ hc.tendsto
 
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 

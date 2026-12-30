@@ -40,6 +40,9 @@ trajectories come together (McDuff–Salamon, proof of Theorem 5.3.1).
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsMap.parent_ne_none`: below a
   level, the images of the constant levels have parents.
+* `SymplecticGeometry.Floer.BubbleLevelTree.isConstLevelsMap_recenter_iff`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.isConstLevelsMap_recenter_source_iff`: such a map
+  stays one when the root of either tree is pinned at another point.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.apply_ne_apply`: below a level
   of a subtree, at a point where that level has no child, the images of the constant levels miss
   the subtree.
@@ -121,6 +124,32 @@ theorem IsConstLevelsMap.parent_ne_none {R : BubbleLevelTree w₀} {U : R.ι →
   | some x' =>
     have hx' : x' ∉ range e := fun ⟨b, hb⟩ ↦ hleaf b x.val (hb ▸ hx)
     simp [h.parent_eq_of_parent_eq_some x ⟨x', hx'⟩ hx]
+
+/-- **Pinning the root of the target tree elsewhere.** The constant levels of `P` go into
+`R.recenter w₁` as `IsConstLevelsMap` says exactly when they go into `R` in that way: the two
+trees have the same levels and parents, and the map says nothing of bubbling points. -/
+@[simp]
+theorem isConstLevelsMap_recenter_iff {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M}
+    {p : ℝ × ℝ} {P : BubbleLevelTree p} {t : Type*} {e : t ↪ P.ι} {A : Option R.ι} {m : M}
+    {ιP : {x // x ∉ range e} → R.ι} (w₁ : ℝ × ℝ) :
+    (R.recenter w₁).IsConstLevelsMap U P e A m ιP ↔ R.IsConstLevelsMap U P e A m ιP :=
+  ⟨fun h ↦ ⟨h.injective, h.parent_eq_of_parent_eq_none, h.parent_eq_of_parent_eq_some,
+      h.sphere_eq⟩,
+    fun h ↦ ⟨h.injective, h.parent_eq_of_parent_eq_none, h.parent_eq_of_parent_eq_some,
+      h.sphere_eq⟩⟩
+
+/-- **Pinning the root of the source tree elsewhere.** The constant levels of `P.recenter p₁` go
+into `R` as `IsConstLevelsMap` says exactly when those of `P` do: the two trees have the same
+levels and parents. -/
+@[simp]
+theorem isConstLevelsMap_recenter_source_iff {R : BubbleLevelTree w₀}
+    {U : R.ι → OnePoint ℂ → M} {p : ℝ × ℝ} {P : BubbleLevelTree p} {t : Type*} {e : t ↪ P.ι}
+    {A : Option R.ι} {m : M} {ιP : {x // x ∉ range e} → R.ι} (p₁ : ℝ × ℝ) :
+    R.IsConstLevelsMap U (P.recenter p₁) e A m ιP ↔ R.IsConstLevelsMap U P e A m ιP :=
+  ⟨fun h ↦ ⟨h.injective, h.parent_eq_of_parent_eq_none, h.parent_eq_of_parent_eq_some,
+      h.sphere_eq⟩,
+    fun h ↦ ⟨h.injective, h.parent_eq_of_parent_eq_none, h.parent_eq_of_parent_eq_some,
+      h.sphere_eq⟩⟩
 
 /-- **Constant levels hung at a free point miss a subtree.** Let `ιT` embed `T` in `R` with its
 parents (`IsSubtreeEmbedding`), and let the constant levels of a tree `P` with base point `p`,

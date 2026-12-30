@@ -27,14 +27,13 @@ The isomorphism is a composite of four:
 
 * `ψ_I^* 𝔬_X ≅ p^* ι_I^* 𝔬_X`, Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`;
 * `ι_I^* 𝔬_X ≅ 𝓛_I`, with `𝓛_I = chartOrientationSheaf 𝒜 k I`
-  (`virtualOrientationSheafFootprintPullbackIso`): Tau Ceti's
-  `CategoryTheory.Adjunction.sheafPullbackIso` for the adjunction `IsOpenMap.adjunction` of the
-  open inclusion takes the pullback along it to the restriction to `V_I`,
-  `virtualOrientationSheafFootprintIso` compares the restrictions of `𝔬_X` and of `ι_I_* 𝓛_I`, and
-  `IsOpen.sheafRestrictPushforwardIso` the latter with `𝓛_I`. Built so, its forward map is the
-  adjoint of the projection `virtualOrientationSheafπ 𝒜 k I`
+  (`virtualOrientationSheafFootprintPullbackIso`):
+  `TopologicalSpace.Opens.pullbackIsoSheafRestrict` takes the pullback along the open inclusion to
+  the restriction to `V_I`, `virtualOrientationSheafFootprintIso` compares the restrictions of
+  `𝔬_X` and of `ι_I_* 𝓛_I`, and `IsOpen.sheafRestrictPushforwardIso` the latter with `𝓛_I`. Built
+  so, its forward map is the adjoint of the projection `virtualOrientationSheafπ 𝒜 k I`
   (`virtualOrientationSheafFootprintPullbackIso_hom`), by the lemma
-  `pullbackPushforwardAdjunction_homEquiv_symm_eq_sheafPullbackIso_hom_app_comp` of
+  `pullbackPushforwardAdjunction_homEquiv_symm_eq_pullbackIsoSheafRestrict_hom_app_comp` of
   `TopologicalSpace.Opens`;
 * its pullback along `p`;
 * `p^* 𝓛_I ≅ 𝓕_I`, `chartOrientationSheafPullbackIso`, the one step that uses local
@@ -172,31 +171,23 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 /-- **The virtual orientation sheaf on a regular footprint.** The pullback of the virtual
 orientation sheaf `virtualOrientationSheaf 𝒜 k` along the inclusion of the regular footprint `V_I`
 into `X` is the chart orientation sheaf `chartOrientationSheaf 𝒜 k I`: the pullback along the open
-inclusion is the restriction to `V_I` (Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for
-the adjunction `IsOpenMap.adjunction` of the inclusion), which
+inclusion is the restriction to `V_I` (`Opens.pullbackIsoSheafRestrict`), which
 `virtualOrientationSheafFootprintIso` identifies with the restriction of the pushforward of
 `chartOrientationSheaf 𝒜 k I` to `X`, that is with `chartOrientationSheaf 𝒜 k I`
 (`IsOpen.sheafRestrictPushforwardIso`). -/
 noncomputable def virtualOrientationSheafFootprintPullbackIso (I : Finset A) :
     (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
         (𝒜.virtualOrientationSheaf k) ≅ 𝒜.chartOrientationSheaf k I :=
-  ((Opens.isOpenEmbedding_ofHomVal (X := TopCat.of X) (𝒜.footprintOpens I))
-      |>.isOpenMap.adjunction.sheafPullbackIso (ModuleCat.{w} k)
-        (Opens.grothendieckTopology (TopCat.of (𝒜.footprintOpens I :
-          Opens (TopCat.of X)))) (Opens.grothendieckTopology (TopCat.of X))).app
+  ((𝒜.footprintOpens I).pullbackIsoSheafRestrict (ModuleCat.{w} k)).app
       (𝒜.virtualOrientationSheaf k) ≪≫
     𝒜.virtualOrientationSheafFootprintIso k I (𝒜.footprintOpens I) subset_rfl ≪≫
     (𝒜.isOpen_footprint I).sheafRestrictPushforwardIso _
 
-/-- `virtualOrientationSheafFootprintPullbackIso` is `CategoryTheory.Adjunction.sheafPullbackIso`
-for `IsOpenMap.adjunction`, followed by `virtualOrientationSheafFootprintIso` and
-`IsOpen.sheafRestrictPushforwardIso`. -/
+/-- `virtualOrientationSheafFootprintPullbackIso` is `Opens.pullbackIsoSheafRestrict`, followed by
+`virtualOrientationSheafFootprintIso` and `IsOpen.sheafRestrictPushforwardIso`. -/
 theorem virtualOrientationSheafFootprintPullbackIso_def (I : Finset A) :
     𝒜.virtualOrientationSheafFootprintPullbackIso k I =
-      ((Opens.isOpenEmbedding_ofHomVal (X := TopCat.of X) (𝒜.footprintOpens I))
-          |>.isOpenMap.adjunction.sheafPullbackIso (ModuleCat.{w} k)
-        (Opens.grothendieckTopology (TopCat.of (𝒜.footprintOpens I :
-          Opens (TopCat.of X)))) (Opens.grothendieckTopology (TopCat.of X))).app
+      ((𝒜.footprintOpens I).pullbackIsoSheafRestrict (ModuleCat.{w} k)).app
           (𝒜.virtualOrientationSheaf k) ≪≫
         𝒜.virtualOrientationSheafFootprintIso k I (𝒜.footprintOpens I)
           subset_rfl ≪≫
@@ -218,7 +209,7 @@ theorem virtualOrientationSheafFootprintPullbackIso_hom (I : Finset A) :
   -- `Opens.sheafRestrict` and its first through the pullback along the open inclusion
   exact ((Iso.trans_hom _ _).trans <| congrArg (_ ≫ ·) <| (Iso.trans_hom _ _).trans <|
     congrArg (· ≫ _) (𝒜.virtualOrientationSheafFootprintIso_hom k I V subset_rfl)).trans
-      (V.pullbackPushforwardAdjunction_homEquiv_symm_eq_sheafPullbackIso_hom_app_comp
+      (V.pullbackPushforwardAdjunction_homEquiv_symm_eq_pullbackIsoSheafRestrict_hom_app_comp
         (𝒜.virtualOrientationSheafπ k I)).symm
 
 /-- **The virtual orientation sheaf on a regular footprint, on germs.** Through

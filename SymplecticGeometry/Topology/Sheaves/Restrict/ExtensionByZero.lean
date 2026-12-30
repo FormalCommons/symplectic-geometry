@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
+public import SymplecticGeometry.Topology.Sheaves.Pullback.ExtensionByZero
 
 /-!
 # Restriction to an open subset and extension by zero
@@ -17,14 +18,17 @@ an open subset (`TopCat.Sheaf.extendByZeroRestrictFunctor`). The restriction to 
 `V ∩ U` of `U` on `V`: this file builds the isomorphism
 (`TopologicalSpace.Opens.sheafRestrictExtendByZeroRestrictIso`).
 
-As for the sheaf pullback (`TopCat.Sheaf.pullbackExtendByZeroRestrictIso`, whose proof this one
-follows), the proof goes through stalks. The stalks of the restriction are those of
-`j_{U!} j_U^* F` (`TopologicalSpace.Opens.sheafRestrictStalkIso`), so they vanish off `U`, and the
-restriction to `V` of the counit `j_{U!} j_U^* F → F` is an isomorphism on the stalks at the
-points of `V ∩ U`. `TopologicalSpace.Opens.isoExtendByZeroObj` then gives the isomorphism, which
-the counits determine
+The restriction to `V` is the sheaf pullback along the inclusion `V.ofHomVal` (Tau Ceti's
+`CategoryTheory.Adjunction.sheafPullbackIso`, for `IsOpenMap.adjunction`), so the isomorphism is
+`TopCat.Sheaf.pullbackExtendByZeroRestrictIso` for that inclusion, read through this
+identification. The counits determine it
 (`TopologicalSpace.Opens.sheafRestrictExtendByZeroRestrictIso_inv_comp_sheafRestrict_map_counit`
 and `TopologicalSpace.Opens.sheafRestrictExtendByZeroRestrictIso_hom_comp_counit`).
+
+The file also records the stalk facts behind such an isomorphism, read directly on the
+restriction: the stalks of the restriction to `V` of `j_{U!} j_U^* F` are those of
+`j_{U!} j_U^* F` (`TopologicalSpace.Opens.sheafRestrictStalkIso`), so they vanish off `U`, and the
+restriction to `V` of the counit `j_{U!} j_U^* F → F` is an isomorphism over `V ∩ U`.
 
 ## References
 
@@ -69,33 +73,35 @@ theorem isIso_sheafRestrict_map_sheafRestrict_map_extendByZeroAdjunction_counit_
       have : IsIso ((Presheaf.stalkFunctor C x).map
           (V.sheafRestrict.map ((U.extendByZeroAdjunction C).counit.app F)).hom ≫
             (V.sheafRestrictStalkIso F x).hom) := by
-        -- `erw`: the stalk functor here is that of the space `↥V`, the lemma's that of
-        -- `TopCat.of ↥V`, which agree only up to unfolding `TopCat.of`
-        erw [sheafRestrictStalkIso_hom_naturality]
+        -- `(G := F)`: the counit lands in `(𝟭 _).obj F`, which `rw` does not match with `F`
+        rw [sheafRestrictStalkIso_hom_naturality (G := F)]
         infer_instance
       exact IsIso.of_isIso_comp_right _ (V.sheafRestrictStalkIso F x).hom
 
 include FC CC in
 /-- **Restriction to an open subset commutes with extension by zero**: for a sheaf `F` on `X` and
 open subsets `U` and `V` of `X`, the isomorphism from the restriction to `V` of `j_{U!} j_U^* F`
-to `j_! j^*` of the restriction of `F` to `V`, from the trace `V ∩ U` of `U` on `V`. -/
+to `j_! j^*` of the restriction of `F` to `V`, from the trace `V ∩ U` of `U` on `V`. It is
+`TopCat.Sheaf.pullbackExtendByZeroRestrictIso` for the inclusion `V.ofHomVal`, read through the
+identification `pullbackIsoSheafRestrict` of the sheaf pullback along the inclusion with the
+restriction to `V`. -/
 noncomputable def sheafRestrictExtendByZeroRestrictIso :
     V.sheafRestrict.obj ((Sheaf.extendByZeroRestrictFunctor F).obj U) ≅
       (Sheaf.extendByZeroRestrictFunctor (V.sheafRestrict.obj F)).obj
         ((Opens.map V.ofHomVal).obj U) :=
-  have := V.isIso_sheafRestrict_map_sheafRestrict_map_extendByZeroAdjunction_counit_app F U
-  ((Opens.map V.ofHomVal).obj U).isoExtendByZeroObj
-    (fun _ hx ↦ V.isZero_stalk_sheafRestrict_obj_extendByZeroRestrictFunctor_obj F U hx)
-    (asIso (((Opens.map V.ofHomVal).obj U).sheafRestrict.map
-      (V.sheafRestrict.map ((U.extendByZeroAdjunction C).counit.app F))))
+  ((V.pullbackIsoSheafRestrict C).app ((Sheaf.extendByZeroRestrictFunctor F).obj U)).symm ≪≫
+    Sheaf.pullbackExtendByZeroRestrictIso V.ofHomVal F U ≪≫
+    (((Opens.map V.ofHomVal).obj U).extendByZero C).mapIso
+      (((Opens.map V.ofHomVal).obj U).sheafRestrict.mapIso
+        ((V.pullbackIsoSheafRestrict C).app F))
 
 theorem sheafRestrictExtendByZeroRestrictIso_def :
-    haveI := V.isIso_sheafRestrict_map_sheafRestrict_map_extendByZeroAdjunction_counit_app F U
     V.sheafRestrictExtendByZeroRestrictIso F U =
-      ((Opens.map V.ofHomVal).obj U).isoExtendByZeroObj
-        (fun _ hx ↦ V.isZero_stalk_sheafRestrict_obj_extendByZeroRestrictFunctor_obj F U hx)
-        (asIso (((Opens.map V.ofHomVal).obj U).sheafRestrict.map
-          (V.sheafRestrict.map ((U.extendByZeroAdjunction C).counit.app F)))) :=
+      ((V.pullbackIsoSheafRestrict C).app ((Sheaf.extendByZeroRestrictFunctor F).obj U)).symm ≪≫
+        Sheaf.pullbackExtendByZeroRestrictIso V.ofHomVal F U ≪≫
+        (((Opens.map V.ofHomVal).obj U).extendByZero C).mapIso
+          (((Opens.map V.ofHomVal).obj U).sheafRestrict.mapIso
+            ((V.pullbackIsoSheafRestrict C).app F)) :=
   (rfl)
 
 /-- The inverse of the isomorphism `sheafRestrictExtendByZeroRestrictIso`, followed by the
@@ -106,9 +112,21 @@ theorem sheafRestrictExtendByZeroRestrictIso_inv_comp_sheafRestrict_map_counit :
     (V.sheafRestrictExtendByZeroRestrictIso F U).inv ≫
         V.sheafRestrict.map ((U.extendByZeroAdjunction C).counit.app F) =
       (((Opens.map V.ofHomVal).obj U).extendByZeroAdjunction C).counit.app
-        (V.sheafRestrict.obj F) :=
-  have := V.isIso_sheafRestrict_map_sheafRestrict_map_extendByZeroAdjunction_counit_app F U
-  ((Opens.map V.ofHomVal).obj U).isoExtendByZeroObj_inv_comp_eq_counit _ _ _ (asIso_hom _).symm
+        (V.sheafRestrict.obj F) := by
+  rw [sheafRestrictExtendByZeroRestrictIso_def]
+  simp only [Iso.trans_inv, Iso.app_inv, Iso.symm_inv, Iso.app_hom, Functor.mapIso_inv,
+    Category.assoc]
+  rw [← NatTrans.naturality]
+  -- the counit lands in `(𝟭 _).obj F`, which `Functor.id_obj` rewrites to `F`
+  dsimp only [Functor.id_obj]
+  -- regrouped by hand: the composites mix the sheaves on `↥V` and on `TopCat.of ↥V`, so the
+  -- `_assoc` form of the next lemma does not match
+  simp only [← Category.assoc]
+  rw [Category.assoc _ (Sheaf.pullbackExtendByZeroRestrictIso _ _ _).inv,
+    Sheaf.pullbackExtendByZeroRestrictIso_inv_comp_pullback_map_counit, Category.assoc,
+    ← Adjunction.counit_naturality, ← Functor.map_comp_assoc, ← Functor.map_comp,
+    Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
+    Category.id_comp]
 
 /-- The isomorphism `sheafRestrictExtendByZeroRestrictIso`, followed by the counit of extension by
 zero from `V ∩ U` at the restriction of `F` to `V`, is the restriction to `V` of the counit of
