@@ -445,7 +445,7 @@ lemma map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom_assoc (X 
       TauCeti.singularHomology₀Section ((ModuleCat.uliftFunctor.{u} k).obj M)
         (X.uliftFunctorObjHomeo.{u} x) ≫ h :=
   (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom X M x) h)
+    eq_whisker (map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom X M x) h
 
 end TopCat
 
