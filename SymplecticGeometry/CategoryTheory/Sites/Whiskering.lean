@@ -67,6 +67,10 @@ the two ways of currying agree up to the associator of `A`.
   `MonoidalClosed.ihomCompIhomIso`. By
   `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_eq`, it is uncurrying, precomposing
   with the braiding and currying again.
+* `Sheaf.sheafCompose_map_sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app`,
+  `Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app`:
+  `sheafComposeIhomCompIhomIso x y` is natural in `x` and in `y`, as the exchange of internal homs
+  is on sections.
 -/
 
 public section
@@ -291,6 +295,46 @@ theorem sheafComposeIhomCompIhomIso_hom_app_eq
   simp [sheafCompose_map_app_hom, MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry]
 
 end Swap
+
+section SwapNaturality
+
+open MonoidalClosed
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] [BraidedCategory A]
+
+/-- The exchange of sheaves of internal homs `sheafComposeIhomCompIhomIso x y` is natural in `x`:
+for `f : x' ⟶ x` and a sheaf `F`, precomposition with `f` in the inner internal hom of
+`Hom(y, Hom(x, F))` corresponds to precomposition with `f` in the outer internal hom of
+`Hom(x, Hom(y, F))`, as `MonoidalClosed.ihom_map_pre_app_comp_ihomCompIhomIso_hom_app` says on
+sections. -/
+@[reassoc]
+theorem sheafCompose_map_sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app
+    {x x' : A} (f : x' ⟶ x) (y : A) [J.HasSheafCompose (ihom x)] [J.HasSheafCompose (ihom x')]
+    [J.HasSheafCompose (ihom y)] (F : Sheaf J A) :
+    (sheafCompose J (ihom y)).map ((sheafCompose_map J (pre f)).app F) ≫
+        (sheafComposeIhomCompIhomIso x' y).hom.app F =
+      (sheafComposeIhomCompIhomIso x y).hom.app F ≫
+        (sheafCompose_map J (pre f)).app ((sheafCompose J (ihom y)).obj F) := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  simpa using ihom_map_pre_app_comp_ihomCompIhomIso_hom_app f y (F.obj.obj U)
+
+/-- The exchange of sheaves of internal homs `sheafComposeIhomCompIhomIso x y` is natural in `y`:
+for `g : y' ⟶ y` and a sheaf `F`, precomposition with `g` in the outer internal hom of
+`Hom(y, Hom(x, F))` corresponds to precomposition with `g` in the inner internal hom of
+`Hom(x, Hom(y, F))`, as `MonoidalClosed.pre_app_comp_ihomCompIhomIso_hom_app` says on
+sections. -/
+@[reassoc]
+theorem sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app (x : A) {y y' : A}
+    (g : y' ⟶ y) [J.HasSheafCompose (ihom x)] [J.HasSheafCompose (ihom y)]
+    [J.HasSheafCompose (ihom y')] (F : Sheaf J A) :
+    (sheafCompose_map J (pre g)).app ((sheafCompose J (ihom x)).obj F) ≫
+        (sheafComposeIhomCompIhomIso x y').hom.app F =
+      (sheafComposeIhomCompIhomIso x y).hom.app F ≫
+        (sheafCompose J (ihom x)).map ((sheafCompose_map J (pre g)).app F) := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  simpa using pre_app_comp_ihomCompIhomIso_hom_app x g (F.obj.obj U)
+
+end SwapNaturality
 
 section Assoc
 

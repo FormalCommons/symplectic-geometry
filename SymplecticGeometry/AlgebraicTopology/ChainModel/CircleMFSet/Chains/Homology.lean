@@ -6,10 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.QuasiIso
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.SingularHomology
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Universal
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Homology
 import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Extension
-import TauCeti.AlgebraicTopology.Singular.Empty
 
 /-!
 # The homology of a saturated circle MF-set is equivariant homology
@@ -26,9 +26,10 @@ singular homology of $(X \times E)/S^1$ with $E$ = `Y.space`, which is an isomor
 chain map is a homotopy equivalence
 (`SymplecticGeometry.CircleMFSet.IsSaturated.chainsToSingularHomotopyEquiv`), followed by the
 comparison `circleBorel.universalChainsHomologyIso` of the two Borel constructions, which applies
-since `E` is contractible. The second follows it by Tau Ceti's identification
-`TopPair.singularHomologyIsoOfIsEmpty` of the homology of $B(X)$ with that of the pair
-$(B(X), B(\emptyset))$ and by the inverse of `circleChains.homologyIso`.
+since `E` is contractible. The second follows it by the identification
+`circleBorel.singularChainsHomologyIsoOfIsEmpty` of the homology of $B(X)$ with that of the pair
+$(B(X), B(\emptyset))$, Tau Ceti's `TopPair.singularHomologyIsoOfIsEmpty` with its source
+written as the homology of `singularChains R`, and by the inverse of `circleChains.homologyIso`.
 
 Neither depends on the choices made: the map on homology of `chainsToSingular τ hτ X R` is the
 same for every ordered triangulation `τ` of `Y.base`
@@ -190,8 +191,8 @@ the isomorphism from the homology in degree `n` of the equivariant chains `Y.cha
 cohomology in cochain degree $-(n+1)$ of the equivariant chains
 `(circleChains R).obj (CirclePair.ofSpace X)` of the circle pair $(X, \emptyset)$:
 `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIsoBorel`, followed by the identification
-`TopPair.singularHomologyIsoOfIsEmpty` of the homology of $B(X)$ with the relative homology of
-the pair $(B(X), \emptyset)$ and by the inverse of `circleChains.homologyIso`. Like
+`circleBorel.singularChainsHomologyIsoOfIsEmpty` of the homology of $B(X)$ with the relative
+homology of the pair $(B(X), \emptyset)$ and by the inverse of `circleChains.homologyIso`. Like
 `homologyIsoBorel`, it does not depend on the ordered triangulation of `Y.base`: it is
 `homologyIsoBorel` followed by isomorphisms that involve no triangulation
 (`SymplecticGeometry.CircleMFSet.IsSaturated.homologyIso_hom`), and `homologyIsoBorel` is the same
@@ -210,30 +211,24 @@ def IsSaturated.homologyIso (n : ℕ) :
     (Y.chains X R).homology n ≅
       ((circleChains R).obj (ofSpace (TopCat.of X))).homology (-((n : ℤ) + 1)) :=
   hY.homologyIsoBorel X R n ≪≫
-    (circleBorel.base.obj (ofSpace (TopCat.of X))).singularHomologyIsoOfIsEmpty
-      (ModuleCat.of R R) n ≪≫
+    singularChainsHomologyIsoOfIsEmpty R (ofSpace (TopCat.of X)) n ≪≫
     eqToIso (TopPair.singularHomologyFunctor_obj (circleBorel.base.obj (ofSpace (TopCat.of X)))
       (ModuleCat.of R R) n).symm ≪≫
     ((circleChains.homologyIso R n).app (ofSpace (TopCat.of X))).symm
 
 /-- `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIso` is
 `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIsoBorel`, followed by
-`TopPair.singularHomologyIsoOfIsEmpty` for the Borel pair of $(X, \emptyset)$, the identification
-of its relative homology with the value of `TopPair.singularHomologyFunctor`
+`circleBorel.singularChainsHomologyIsoOfIsEmpty` for the Borel pair of $(X, \emptyset)$, the
+identification of its relative homology with the value of `TopPair.singularHomologyFunctor`
 (`TopPair.singularHomologyFunctor_obj`), and the inverse of `circleChains.homologyIso`. -/
 theorem IsSaturated.homologyIso_hom (n : ℕ) :
     (hY.homologyIso X R n).hom =
       (hY.homologyIsoBorel X R n).hom ≫
-        ((circleBorel.base.obj (ofSpace (TopCat.of X))).singularHomologyIsoOfIsEmpty
-          (ModuleCat.of R R) n).hom ≫
+        (singularChainsHomologyIsoOfIsEmpty R (ofSpace (TopCat.of X)) n).hom ≫
           eqToHom (TopPair.singularHomologyFunctor_obj
             (circleBorel.base.obj (ofSpace (TopCat.of X))) (ModuleCat.of R R) n).symm ≫
-            (circleChains.homologyIso R n).inv.app (ofSpace (TopCat.of X)) :=
-  -- `(rfl)` rather than `simp only [Iso.trans_hom]`: the target of `homologyIsoBorel`, the
-  -- homology of `singularChains R`, is the source of `TopPair.singularHomologyIsoOfIsEmpty`, a
-  -- value of `AlgebraicTopology.singularHomologyFunctor`, only after unfolding that functor, so the
-  -- composite is not type-correct at the transparency at which `simp` and `rw` check rewrites.
-  (rfl)
+            (circleChains.homologyIso R n).inv.app (ofSpace (TopCat.of X)) := by
+  simp [homologyIso]
 
 /-- **`homologyIso` does not depend on the morphism from the simplicial circle MF-set.** For
 every `F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` with the identity of `Y.space` as map of
@@ -251,19 +246,12 @@ theorem IsSaturated.homologyIso_inv (F : simplicial Y.hasPrincipalOrbitBundle �
       (circleChains.homologyIso R n).hom.app (ofSpace (TopCat.of X)) ≫
         eqToHom (TopPair.singularHomologyFunctor_obj
           (circleBorel.base.obj (ofSpace (TopCat.of X))) (ModuleCat.of R R) n) ≫
-        ((circleBorel.base.obj (ofSpace (TopCat.of X))).singularHomologyIsoOfIsEmpty
-          (ModuleCat.of R R) n).inv ≫
+        (singularChainsHomologyIsoOfIsEmpty R (ofSpace (TopCat.of X)) n).inv ≫
         (universalChainsHomologyIso X Y.space n Y.hasPrincipalOrbitBundle R).inv ≫
         HomologicalComplex.homologyMap
           ((simplicialChainsIso Y.hasPrincipalOrbitBundle X R).inv ≫ chainsPushforward X R F)
-          n :=
-  -- The inverse of the composite `homologyIso` is the composite of the inverses by definition;
-  -- the last of them is rewritten by `homologyIsoBorel_inv`.
-  congrArg (fun φ ↦ (circleChains.homologyIso R n).hom.app (ofSpace (TopCat.of X)) ≫
-    eqToHom (TopPair.singularHomologyFunctor_obj
-      (circleBorel.base.obj (ofSpace (TopCat.of X))) (ModuleCat.of R R) n) ≫
-    ((circleBorel.base.obj (ofSpace (TopCat.of X))).singularHomologyIsoOfIsEmpty
-      (ModuleCat.of R R) n).inv ≫ φ) (hY.homologyIsoBorel_inv F hF n)
+          n := by
+  simp [homologyIso, hY.homologyIsoBorel_inv F hF n]
 
 /-- **Naturality of `homologyIso` in the space.** For a continuous equivariant map `f : X → X'`,
 the isomorphisms `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIso` of `X` and `X'` commute
@@ -278,25 +266,15 @@ theorem IsSaturated.homologyIso_hom_naturality (f : C(X, X'))
       (hY.homologyIso X R n).hom ≫
         HomologicalComplex.homologyMap ((circleChains R).map (ofSpaceHom (TopCat.ofHom f) hf))
           (-((n : ℤ) + 1)) := by
-  rw [homologyIso_hom, homologyIso_hom, hY.homologyIsoBorel_hom_naturality_assoc, Category.assoc]
-  congr 1
-  -- One rebracketing by a term, at the seam named at `homologyIso_hom` between the homology of
-  -- `singularChains R` and the source of `TopPair.singularHomologyIsoOfIsEmpty`.
-  refine Eq.trans ?_ (Category.assoc _ _ _).symm
-  simp only [Category.assoc]
   -- The quotient maps to relative homology commute with the maps of Borel constructions
-  -- (`TopPair.singularHomologyπ_naturality`), and `circleChains.homologyIso` is natural.
-  have hπ := TopPair.singularHomologyπ_naturality
-    (circleBorel.base.map (ofSpaceHom (TopCat.ofHom f) hf)) (ModuleCat.of R R) n
-  rw [base_map_fst] at hπ
+  -- (`circleBorel.singularChainsHomologyπ_naturality`), and `circleChains.homologyIso` is natural.
   have hH := (circleChains.homologyIso R n).inv.naturality (ofSpaceHom (TopCat.ofHom f) hf)
   simp only [Functor.comp_map, TopPair.singularHomologyFunctor_map,
     HomologicalComplex.homologyFunctor_map, Category.assoc] at hH
-  rw [← hH, TopPair.singularHomologyIsoOfIsEmpty_hom, TopPair.singularHomologyIsoOfIsEmpty_hom]
-  simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  -- `hπ` is about the map of `SSet.homologyMap`, which is that on the homology of
-  -- `singularChains R` in the goal only after unfolding, so it closes the goal by `exact`.
-  exact (Category.assoc _ _ _).symm.trans ((hπ =≫ _).trans (Category.assoc _ _ _))
+  rw [homologyIso_hom, homologyIso_hom, hY.homologyIsoBorel_hom_naturality_assoc,
+    singularChainsHomologyIsoOfIsEmpty_hom, singularChainsHomologyIsoOfIsEmpty_hom,
+    singularChainsHomologyπ_naturality_assoc]
+  simp [← hH]
 
 end SymplecticGeometry.CircleMFSet
 
