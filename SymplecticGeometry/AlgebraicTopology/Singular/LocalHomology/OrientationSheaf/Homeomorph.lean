@@ -107,7 +107,10 @@ stalk isomorphism is that map of local homology
 (`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`).
 For `φ : M ≃ₜ N`, the first of these readings holds for `orientationSheafStalkIsoOfHomeomorph`
 with the restriction `Homeomorph.restrictModelWithCornersInterior` of `φ` itself
-(`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom`).
+(`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom`). In the
+other direction, the germ at `φ x` of a section over `V` is then the germ at `x` of the section
+that the inverse of the transport gives over `φ⁻¹ V`, followed by that map
+(`germ_orientationSheafInteriorStalkIso_hom_eq_inv_app_germ_comp`).
 
 For a homeomorphism `f : M → M` fixing a point `x` of `M°`, the stalk endomorphism
 `orientationSheafStalkEndOfIsHomeomorph` at `x` is carried by `orientationSheafInteriorStalkIso`
@@ -721,6 +724,43 @@ theorem orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorSt
   -- composite on the left is well typed only because the image of `x` in `N°` is `φ x` by
   -- unfolding; both restrictions have the values of `φ` by definition
   exact h
+
+/-- **The germ of a transported section at an interior point.** For a homeomorphism
+`φ : M ≃ₜ N`, an open set `V` of `N` and a point `x` of the interior `M°` with `φ x ∈ V`, the germ
+at `φ x` of a section over `V`, read in `Hₙ(N°, N° ∖ {φ x})` through
+`orientationSheafInteriorStalkIso`, is the germ at `x` of the section transported along `φ` to
+`φ⁻¹ V` (the inverse of `orientationSheafPushforwardIsoOfHomeomorph`), read in
+`Hₙ(M°, M° ∖ {x})`, followed by the map of local homology of the restriction
+`Homeomorph.restrictModelWithCornersInterior` of `φ`, `n = dim E`. -/
+@[reassoc]
+theorem germ_orientationSheafInteriorStalkIso_hom_eq_inv_app_germ_comp (φ : M ≃ₜ N)
+    (V : Opens N) (x : I.interior M) (hx : φ x.val ∈ V) :
+    (orientationSheaf k N I').presheaf.germ V (φ.restrictModelWithCornersInterior I I' rfl x).val
+          hx ≫
+        (orientationSheafInteriorStalkIso k N I'
+          (φ.restrictModelWithCornersInterior I I' rfl x)).hom =
+      (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).inv.hom.app (Opposite.op V) ≫
+        (orientationSheaf k M I).presheaf.germ _ x.val hx ≫
+        (orientationSheafInteriorStalkIso k M I x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k)
+          (φ.restrictModelWithCornersInterior I I' rfl).toContinuousMap
+          (S := {x}) (T := {φ.restrictModelWithCornersInterior I I' rfl x})
+          (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
+          (Module.finrank ℝ E) := by
+  rw [← orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom]
+  have hg := germ_orientationSheafStalkIsoOfHomeomorph_hom_assoc k I I' φ V x hx
+    (orientationSheafInteriorStalkIso k N I' (φ.restrictModelWithCornersInterior I I' rfl x)).hom
+  -- the transport and its inverse cancel over `V`
+  have hinv :
+      (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).inv.hom.app (Opposite.op V) ≫
+        (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom.hom.app (Opposite.op V) =
+      𝟙 _ :=
+    Iso.inv_hom_id_app ((sheafToPresheaf _ _).mapIso
+      (orientationSheafPushforwardIsoOfHomeomorph k I I' φ)) _
+  -- a term: the composites are well typed only up to unfolding, since the image of `x` in `N°`
+  -- is `φ x` by definition, so `rw` cannot reassociate them
+  exact ((whisker_eq _ hg).trans ((whisker_eq _ (Category.assoc _ _ _)).trans
+      ((Category.assoc _ _ _).symm.trans ((eq_whisker hinv _).trans (Category.id_comp _))))).symm
 
 /-- At a point `x` of the interior `M°` fixed by a homeomorphism `f : M → M`, the stalk
 endomorphism `orientationSheafStalkEndOfIsHomeomorph` of `f` at `x` is read through

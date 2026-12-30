@@ -102,7 +102,9 @@ identification (`cancel_mono`).
 * `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom_app`: the unit for
   `𝟙 Y` followed by the isomorphism `(𝟙 Y)^* F ≅ F` on sections over `U`, a restriction of `F`.
 * `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app`: the
-  isomorphism `(𝟙 Y)^* F ≅ F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`.
+  isomorphism `(𝟙 Y)^* F ≅ F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`; its form
+  for a map equal to `𝟙 Y` is
+  `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app_of_eq`.
 * `TopCat.Sheaf.stalkFunctor_map_pushforwardId_inv_app_comp_stalkPushforward`: likewise, the
   inverse of `TopCat.Sheaf.pushforwardId` at `F` on stalks, read through
   `TopCat.Presheaf.stalkPushforward` for `𝟙 Y`, is the identity.
@@ -559,6 +561,23 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app (F : Y.
     (pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom_app F U)).trans ?_)
   exact (F.presheaf.germ_res (eqToHom (Opens.map_id_obj U).symm) y hU).trans
     (Category.comp_id _).symm
+
+/-- The form of `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app` for a map
+`f : Y ⟶ Y` equal to `𝟙 Y`: the identification of the stalks of `F` at `y` and at `f y`, then
+`TopCat.Sheaf.stalkPullbackIso` for `f`, then the map on stalks at `y` of the identification of
+`f^* F` with `(𝟙 Y)^* F` followed by the isomorphism `(𝟙 Y)^* F ≅ F`, is the identity. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app_of_eq {f : Y ⟶ Y}
+    (hf : f = 𝟙 Y) (F : Y.Sheaf A) (y : Y) :
+    eqToHom (congrArg F.presheaf.stalk (ConcreteCategory.congr_hom hf y).symm) ≫
+        (stalkPullbackIso _ f F y).hom ≫
+        (Presheaf.stalkFunctor A y).map
+          ((eqToHom (congrArg (fun g ↦ (pullback A g).obj F) hf)).hom ≫
+            ((pullbackIdIso A Y).hom.app F).hom) = 𝟙 _ := by
+  subst hf
+  rw [eqToHom_refl, eqToHom_refl, Category.id_comp, ObjectProperty.FullSubcategory.id_hom,
+    Category.id_comp]
+  exact stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app F y
 
 omit [HasLimits A] in
 /-- On stalks, the inverse `F ≅ (𝟙 Y)_* F` of `TopCat.Sheaf.pushforwardId` at `F` is the identity:
