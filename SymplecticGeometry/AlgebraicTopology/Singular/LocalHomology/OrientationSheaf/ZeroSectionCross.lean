@@ -57,8 +57,14 @@ it is the cross product along `{0}` and `Z K`, with values in the local homology
 For `Z = Compacts.coeOrderHom` it is `SymplecticGeometry.orientationLineCrossKPresheafHom`, once
 the pullback along `z` is read as local homology along `K ↦ {0} × K`
 (`SymplecticGeometry.pullback_obj_localHomologyKPresheaf_zeroSectionProd`,
-`SymplecticGeometry.orientationLineCrossKPresheafHom_comp_eqToHom`). Where `Z K` is a point of a
-`T₁` space, its component at `K` is an isomorphism
+`SymplecticGeometry.orientationLineCrossKPresheafHom_comp_eqToHom`). Where `Z K` is closed, its
+component at `K` is an isomorphism
+(`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed`): the uncurried
+cross product along `{0}` and a closed set is bijective
+(`SymplecticGeometry.bijective_localHomologyLinearCrossProd`), and `L` is invertible. No
+structure of a manifold on `Y` is needed. So the morphism is an isomorphism of functors when every
+`Z K` is closed (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf`), and its component
+is an isomorphism where `Z K` is a point of a `T₁` space
 (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton`); the case of
 a singleton `{y} ⊆ Y` and `Z = Compacts.coeOrderHom` gives the same for
 `SymplecticGeometry.orientationLineCrossKPresheafHom`
@@ -113,8 +119,13 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
   `Compacts.coeOrderHom`, it is `SymplecticGeometry.orientationLineCrossKPresheafHom`.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_app_singleton_apply`: at a singleton, it
   is `SymplecticGeometry.orientationLineCross`.
+* `SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed`: the cross
+  product along a support map is an isomorphism at a compact set whose support is closed.
+* `SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf`: the cross product along a support
+  map with closed values is an isomorphism of functors.
 * `SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton`: the cross
-  product along a support map is an isomorphism at a compact set whose support is a point.
+  product along a support map is an isomorphism at a compact set whose support is a point of a
+  `T₁` space.
 * `SymplecticGeometry.isIso_orientationLineCrossKPresheafHom`: for a Hausdorff space modelled on a
   finite-dimensional real normed space, it is an isomorphism of K-presheaves.
 * `SymplecticGeometry.orientationLineCrossSheafIso_stalk_apply` and
@@ -399,44 +410,61 @@ theorem orientationLineCrossKPresheafHom_app_singleton_apply (y : Y)
     (image_zeroSectionProd F {y}).subset (finrank ℝ F + a)).hom h.symm).trans
       (localHomologyRestriction_comp_apply _ _ _ _ _)
 
-/-- The curried cross product with the orientation line of `F` along `{0}` and a singleton
-`S = {y}` of a `T₁` space is an isomorphism: it sends `u` to `l ↦ g (l ⊗ u)`, where `g` is the
-pointwise cross product `orientationLineCrossEquiv` followed by the restriction from `(0, y)` to
-`{0} × {y}`, and `L` is invertible. -/
-private theorem isIso_curry_orientationLineCrossProd_of_eq_singleton [T1Space Y] {S : Set Y}
-    {y : Y} (hS : S = {y}) :
+/-- The curried cross product with the orientation line of `F` along `{0}` and a closed set
+`S ⊆ Y` is an isomorphism: it sends `u` to `l ↦ g (l ⊗ u)`, where `g` is the uncurried cross
+product, which is bijective (`bijective_localHomologyLinearCrossProd`), and `L` is invertible. -/
+private theorem isIso_curry_orientationLineCrossProd_of_isClosed {S : Set Y} (hS : IsClosed S) :
     IsIso (curry ((ModuleCat.ofHom (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷
         localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S a) ≫
       localHomologyLinearCrossProd k {(0 : F)} S (finrank ℝ F) a)) := by
-  subst hS
-  let r := localHomologyRestrictionIso (ModuleCat.of k k)
-    (singleton_prod_singleton (a := (0 : F)) (b := y)) (finrank ℝ F + a)
-  let g := orientationLineCrossEquiv k F y a ≪≫ₗ r.toLinearEquiv
-  have hv (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a)
+  have hg : Function.Bijective ((ModuleCat.ofHom
+      (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷
+        localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S a) ≫
+      localHomologyLinearCrossProd k {(0 : F)} S (finrank ℝ F) a).hom := by
+    rw [ModuleCat.hom_comp, LinearMap.coe_comp, ModuleCat.hom_whiskerRight,
+      ModuleCat.hom_ofHom, ← LinearEquiv.coe_rTensor, LinearEquiv.coe_toLinearMap]
+    exact (bijective_localHomologyLinearCrossProd k (OpenPartialHomeomorph.refl F) (mem_univ 0)
+      hS a).comp ((baseChangeOrientationModuleLocalHomologyEquiv k F).rTensor _).bijective
+  let g := LinearEquiv.ofBijective _ hg
+  have hv (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S a)
       (l : k ⊗[ℤ] orientationModule F) :
       ((curry ((ModuleCat.ofHom
         (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷
-          localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) ≫
-        localHomologyLinearCrossProd k {(0 : F)} {y} (finrank ℝ F) a)).hom u).hom l =
+          localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S a) ≫
+        localHomologyLinearCrossProd k {(0 : F)} S (finrank ℝ F) a)).hom u).hom l =
         (Module.Invertible.linearMapEquivOfEquivTensor g.symm).symm u l := by
-    rw [ModuleCat.monoidalClosed_curry, ModuleCat.comp_apply,
-      ModuleCat.MonoidalCategory.whiskerRight_apply, ModuleCat.ofHom_apply,
-      LinearEquiv.coe_toLinearMap, ← localHomologyLinearCross_comp_localHomologyRestriction,
-      ModuleCat.comp_apply, Module.Invertible.linearMapEquivOfEquivTensor_symm_apply,
-      LinearEquiv.symm_symm, LinearEquiv.trans_apply, coe_orientationLineCrossEquiv,
-      Iso.toLinearEquiv_apply, localHomologyRestrictionIso_hom, orientationLineCross_tmul]
-  rw [ConcreteCategory.isIso_iff_bijective]
+    rw [ModuleCat.monoidalClosed_curry, Module.Invertible.linearMapEquivOfEquivTensor_symm_apply,
+      LinearEquiv.symm_symm, LinearEquiv.ofBijective_apply]
   have he : ⇑((curry ((ModuleCat.ofHom
         (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷
-          localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) ≫
-        localHomologyLinearCrossProd k {(0 : F)} {y} (finrank ℝ F) a)).hom) =
+          localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S a) ≫
+        localHomologyLinearCrossProd k {(0 : F)} S (finrank ℝ F) a)).hom) =
       (ModuleCat.homLinearEquiv (S := k)).symm ∘
         (Module.Invertible.linearMapEquivOfEquivTensor g.symm).symm := by
     funext u
     -- The value of `ModuleCat.homLinearEquiv.symm` at a linear map is that map.
     exact ModuleCat.hom_ext (LinearMap.ext (hv u))
-  rw [he]
+  rw [ConcreteCategory.isIso_iff_bijective, he]
   exact (ModuleCat.homLinearEquiv (S := k)).symm.bijective.comp (LinearEquiv.bijective _)
+
+/-- **The cross product with the orientation line along a support map is an isomorphism where the
+support is closed.** For a monotone map `Z` from the compact subsets of `W` to the subsets of a
+space `Y`, and a compact set `K` with `Z K` closed, the component at `K` of
+`orientationLineCrossKPresheafHomOf` is an isomorphism. -/
+theorem isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed {W : TopCat.{w}}
+    (Z : Compacts W →o Set Y) (K : Compacts W) (hK : IsClosed (Z K)) :
+    IsIso ((orientationLineCrossKPresheafHomOf k F Y a Z).app (op K)) := by
+  rw [orientationLineCrossKPresheafHomOf_app]
+  exact isIso_curry_orientationLineCrossProd_of_isClosed k F Y a hK
+
+/-- **The cross product with the orientation line along a support map with closed values is an
+isomorphism.** For a monotone map `Z` from the compact subsets of `W` to the closed subsets of a
+space `Y`, `orientationLineCrossKPresheafHomOf` is an isomorphism of functors. -/
+theorem isIso_orientationLineCrossKPresheafHomOf {W : TopCat.{w}} (Z : Compacts W →o Set Y)
+    (hZ : ∀ K, IsClosed (Z K)) : IsIso (orientationLineCrossKPresheafHomOf k F Y a Z) :=
+  have := fun K : (Compacts W)ᵒᵖ ↦
+    isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F Y a Z K.unop (hZ K.unop)
+  NatIso.isIso_of_isIso_app _
 
 /-- **The cross product with the orientation line along a support map is an isomorphism where the
 support is a point.** For a monotone map `Z` from the compact subsets of `W` to the subsets of a
@@ -444,9 +472,8 @@ support is a point.** For a monotone map `Z` from the compact subsets of `W` to 
 `orientationLineCrossKPresheafHomOf` is an isomorphism. -/
 theorem isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton [T1Space Y] {W : TopCat.{w}}
     (Z : Compacts W →o Set Y) (K : Compacts W) {y : Y} (hK : Z K = {y}) :
-    IsIso ((orientationLineCrossKPresheafHomOf k F Y a Z).app (op K)) := by
-  rw [orientationLineCrossKPresheafHomOf_app]
-  exact isIso_curry_orientationLineCrossProd_of_eq_singleton k F Y a hK
+    IsIso ((orientationLineCrossKPresheafHomOf k F Y a Z).app (op K)) :=
+  isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F Y a Z K (hK ▸ isClosed_singleton)
 
 /-- At a singleton `{y}` of a `T₁` space, the component of `orientationLineCrossKPresheafHom` is
 an isomorphism. -/
