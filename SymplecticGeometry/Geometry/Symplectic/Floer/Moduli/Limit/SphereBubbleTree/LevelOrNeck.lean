@@ -61,6 +61,7 @@ finite. In the fourth they tend to the image of `zB z` under the chart at `∞`:
 
 In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 
+* `ReadingsAndCentres`: readings of points and centres at the levels of `T`;
 * `IsChildPlace`: where points fall in `T` along a subsequence;
 * `IsChildPlace.comp`: the place persists along further subsequences;
 * `IsChildPlace.compStrictMono`: the place carries over to the points and the trees read along a
@@ -126,6 +127,48 @@ def IsChildPlace
       (SB z).IsLevelOrNeckLimit T U (fB z) φ (fun n ↦ equivRealProdCLM (invChart (y n))) v ∧
       Tendsto (fun n ↦ equivRealProdCLM (affineChart (y (φ n)))) atTop
         (𝓝 (T.w (fB z (SB z).root)))
+
+/-- **Readings and centres at the levels of `T`.** Let trees of levels `SA z` and `SB z` map to
+the levels of `T` by `fA z` and `fB z`. Readings `R l n y` of the points `y` of the Riemann
+sphere at the levels `l` of `T` and the steps `n`, with centres `p l n`, are:
+
+* at the root of `T`, the reading of `y` in the affine chart;
+* at `fA z i`, the level coordinates of `i` of the reading of `y` in the affine chart, and at
+  `fB z i`, those of its reading in the chart at `∞`;
+* for centres at the image of a level `j` other than a root, the centres `s' j` of `j`;
+* for centres at the image of the root of `SA z`, its composed centres `s + ε • s'`, and at the
+  image of the root of `SB z`, the image of its composed centres under `1 / ·`, read in `ℝ × ℝ`
+  through `Complex.equivRealProdCLM`.
+
+Nothing is said of the other levels. `BubbleLevelTree.exists_isLevelsAndNecks` (`Children.lean`)
+gives such readings when the map from the levels of all the trees to those of `T` is injective
+and misses its root. -/
+structure ReadingsAndCentres
+    {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
+    {mA : A → ℝ} {mB : B → ℝ} (T : BubbleLevelTree w₀)
+    (SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (PA z) (s₀A z) (ε₀A z) (zA z)
+      (mA z))
+    (fA : ∀ z, (SA z).ι → T.ι)
+    (SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
+      (mB z))
+    (fB : ∀ z, (SB z).ι → T.ι) where
+  /-- The reading `R l n y` of a point `y` of the Riemann sphere at the level `l` and the step
+  `n`. -/
+  R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ
+  /-- The centre `p l n` of the level `l` at the step `n`. -/
+  p : T.ι → ℕ → ℝ × ℝ
+  R_root (n : ℕ) (y : OnePoint ℂ) : R T.root n y = equivRealProdCLM (affineChart y)
+  R_fA (z : A) (i : (SA z).ι) (n : ℕ) (y : OnePoint ℂ) :
+    R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))
+  R_fB (z : B) (i : (SB z).ι) (n : ℕ) (y : OnePoint ℂ) :
+    R (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y))
+  p_fA (z : A) (j : (SA z).ι) (hj : j ≠ (SA z).root) : p (fA z j) = (SA z).s' j
+  p_fA_root (z : A) (ν : ℕ) : p (fA z (SA z).root) ν =
+    (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν
+  p_fB (z : B) (j : (SB z).ι) (hj : j ≠ (SB z).root) : p (fB z j) = (SB z).s' j
+  p_fB_root (z : B) (ν : ℕ) : p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
+    ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹
 
 section IsChildPlace
 
@@ -207,22 +250,19 @@ trees of levels `SA z` and `SB z`, based at `zA z` and at the points `zB z`, map
 levels of `T` by `fA z` and `fB z`, sending their roots to children of the root of `T`, the root
 of `SA z` to a level at `zA z`, keeping the points `T.w` of the other levels, and such that every
 child in `T` of an image level `fA z i` (or `fB z i`) is the image of a child of `i`
-(`BubbleLevelTree.IsChildCovering`). Let `p` take, at the images of the levels other than the
-roots, their centres `s'`, and at the images of the roots their composed centres `s + ε • s'`,
-inverted by `1 / ·` for `SB z`, these last tending to the points `T.w` of their images. Let
-`R l n y` read a point `y` of the Riemann sphere at the level `l` of `T`: in the affine chart at
-the root of `T`, and at `fA z i` and `fB z i` by the level coordinates of `i` of the reading of
-`y` in the affine chart and in the chart at `∞` respectively.
+(`BubbleLevelTree.IsChildCovering`). Let `D` be readings `D.R` of the points of the Riemann
+sphere at the levels of `T`, with centres `D.p` (`BubbleLevelTree.ReadingsAndCentres`), the
+centres at the images of the roots tending to the points `T.w` of these images.
 
 Let points `y`, with a limit `v`, fall in `T` along a subsequence `φ` that tends to `∞`
 (`IsChildPlace`). Then either `y ∘ φ` tends to `∞`, or `y ∘ φ` is eventually finite and the points
 have level or neck data (`BubbleLevelTree.IsLevelOrNeck`):
 
-* level data: there is a level `l` of `T` at which the readings `R l` tend to a point `q` at
+* level data: there is a level `l` of `T` at which the readings `D.R l` tend to a point `q` at
   which no child of `l` is found, and `v` is the value of the sphere of `l` at `q`;
 * neck data: there is a level `m` of `T` with a parent `l` (so `m` is not the root), such that
-  the readings `R l` tend to `T.w m` while eventually differing from `p m`, `p m` tends to `T.w m`
-  along `φ`, and `v` is the value of the sphere of `m` at `∞`. -/
+  the readings `D.R l` tend to `T.w m` while eventually differing from `D.p m`, `D.p m` tends to
+  `T.w m` along `φ`, and `v` is the value of the sphere of `m` at `∞`. -/
 theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
     (h : IsChildPlace T U SA fA SB fB φ y v)
     (hrA : ∀ z, T.parent (fA z (SA z).root) = Option.some T.root)
@@ -230,26 +270,16 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
     (hwA : ∀ z, T.w (fA z (SA z).root) = zA z)
     (hfA : ∀ z, T.IsChildCovering (SA z).toBubbleLevelTree (fA z))
     (hfB : ∀ z, T.IsChildCovering (SB z).toBubbleLevelTree (fB z))
-    {p : T.ι → ℕ → ℝ × ℝ}
-    (hpA : ∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j)
-    (hpA₀ : ∀ z ν, p (fA z (SA z).root) ν =
-      (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν)
-    (hpB : ∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j)
-    (hpB₀ : ∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
-      ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹)
-    (htA₀ : ∀ z, Tendsto (p (fA z (SA z).root)) atTop (𝓝 (T.w (fA z (SA z).root))))
-    (htB₀ : ∀ z, Tendsto (p (fB z (SB z).root)) atTop (𝓝 (T.w (fB z (SB z).root))))
-    {R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ}
-    (hR : ∀ n y, R T.root n y = equivRealProdCLM (affineChart y))
-    (hRA : ∀ z i n y, R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y)))
-    (hRB : ∀ z i n y, R (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y)))
+    (D : T.ReadingsAndCentres SA fA SB fB)
+    (htA₀ : ∀ z, Tendsto (D.p (fA z (SA z).root)) atTop (𝓝 (T.w (fA z (SA z).root))))
+    (htB₀ : ∀ z, Tendsto (D.p (fB z (SB z).root)) atTop (𝓝 (T.w (fB z (SB z).root))))
     (hφ : Tendsto φ atTop atTop) :
     Tendsto (fun n ↦ y (φ n)) atTop (𝓝 ∞) ∨
-      ((∀ᶠ n in atTop, y (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U R p y v φ) := by
+      ((∀ᶠ n in atTop, y (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U D.R D.p y v φ) := by
   -- Points tending to a point of `ℂ` have affine readings tending to it.
   have haff {q : ℂ} (hq : Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (q : OnePoint ℂ))) :
-      Tendsto (fun n ↦ R T.root (φ n) (y (φ n))) atTop (𝓝 (equivRealProdCLM q)) := by
-    simp only [hR]
+      Tendsto (fun n ↦ D.R T.root (φ n) (y (φ n))) atTop (𝓝 (equivRealProdCLM q)) := by
+    simp only [D.R_root]
     refine (equivRealProdCLM.continuous.tendsto q).comp ?_
     have := (affineChart.continuousAt (by simp [affineChart_source])).tendsto.comp hq
     rwa [affineChart_coe] at this
@@ -260,15 +290,15 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
   · refine .inr ⟨hz.eventually_ne (coe_ne_infty _), ?_⟩
     rcases hL.exists_level_or_neck hφ (hfA z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
-    · exact .level (fA z i) q (by simpa only [hRA] using hq) hqc hv
+    · exact .level (fA z i) q (by simpa only [D.R_fA] using hq) hqc hv
     · refine .neck (fA z (SA z).root) T.root (hrA z) ?_ ?_ ((htA₀ z).comp hφ) hv
       · simpa [hwA] using haff hz
-      · simpa only [hR, hpA₀] using hne
+      · simpa only [D.R_root, D.p_fA_root] using hne
     · have hj₀ : j ≠ (SA z).root := fun h ↦ by simp [h] at hij
       refine .neck (fA z j) (fA z i) hp ?_ ?_ ?_ hv
-      · simpa only [hRA, hw] using hi
-      · simpa only [hRA, hpA z j hj₀] using hne
-      · simpa only [hpA z j hj₀, hw] using hj
+      · simpa only [D.R_fA, hw] using hi
+      · simpa only [D.R_fA, D.p_fA z j hj₀] using hne
+      · simpa only [D.p_fA z j hj₀, hw] using hj
   · -- At `zB z = 0` the points tend to `∞`; otherwise they tend to a point of `ℂ`.
     by_cases h0 : equivRealProdCLM.symm (zB z) = 0
     · rw [h0, invChart_symm_zero] at hz
@@ -278,20 +308,20 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
       exact coe_ne_infty _
     rcases hL.exists_level_or_neck hφ (hfB z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
-    · exact .level (fB z i) q (by simpa only [hRB] using hq) hqc hv
-    · refine .neck (fB z (SB z).root) T.root (hrB z) (by simpa only [hR] using hc) ?_
+    · exact .level (fB z i) q (by simpa only [D.R_fB] using hq) hqc hv
+    · refine .neck (fB z (SB z).root) T.root (hrB z) (by simpa only [D.R_root] using hc) ?_
         ((htB₀ z).comp hφ) hv
       -- The affine reading of a point is the inverse of its reading in the chart at `∞`.
       refine hne.mono fun n hn heq ↦ hn ?_
-      rw [hR, hpB₀, ← inv_invChart] at heq
+      rw [D.R_root, D.p_fB_root, ← inv_invChart] at heq
       have := congrArg (fun x ↦ (equivRealProdCLM.symm x)⁻¹) heq
       simp only [ContinuousLinearEquiv.symm_apply_apply, inv_inv] at this
       rw [this, ContinuousLinearEquiv.apply_symm_apply]
     · have hj₀ : j ≠ (SB z).root := fun h ↦ by simp [h] at hij
       refine .neck (fB z j) (fB z i) hp ?_ ?_ ?_ hv
-      · simpa only [hRB, hw] using hi
-      · simpa only [hRB, hpB z j hj₀] using hne
-      · simpa only [hpB z j hj₀, hw] using hj
+      · simpa only [D.R_fB, hw] using hi
+      · simpa only [D.R_fB, D.p_fB z j hj₀] using hne
+      · simpa only [D.p_fB z j hj₀, hw] using hj
 
 end IsChildPlace
 

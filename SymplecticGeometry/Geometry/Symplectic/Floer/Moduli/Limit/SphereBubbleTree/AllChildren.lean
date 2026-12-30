@@ -250,17 +250,17 @@ Then, along a subsequence `φ`, one of the following holds:
     its tree and the constant sphere `L.w₀ ∞` on the other levels of `P`
     (`BubbleLevelTree.IsReplaceLeavesEmbedding`);
   * with the trees `SA z`, `SB z` of `L` at its bubbling points in the two charts, their
-    embeddings `fA z`, `fB z` into `T` (`SphereBubbleTreeLimit.IsTreeAt`), and readings `Rd`
-    and centres `p` of the levels of `T`, given as in `Merge.lean`: the levels of a set `D` of
-    levels of `T` go into `R` through `ιT` with their spheres, a level of `T` outside `D` is its
-    root, and `L.w₀` is then constant; every tree `S k` is a full subtree of `R` with its
-    spheres, through `ιK k`; and every level of `R` is `ιT c`, `ιK k j`, or the image of a
-    level other than a leaf of a tree `Q` of rescaled differences along `φ`, whose levels other
-    than its leaves go into `R` with their parents and a constant sphere
-    (`BubbleLevelTree.IsConstRescaledLevel`), and whose points come from one source: either
-    each of them is `0` or one of the points `invChart (y k ν)` in the coordinates
+    embeddings `fA z`, `fB z` into `T` (`SphereBubbleTreeLimit.IsTreeAt`), and readings `Rd.R`
+    and centres `Rd.p` of the levels of `T` (`BubbleLevelTree.ReadingsAndCentres`), as in
+    `Merge.lean`: the levels of a set `D` of levels of `T` go into `R` through `ιT` with their
+    spheres, a level of `T` outside `D` is its root, and `L.w₀` is then constant; every tree
+    `S k` is a full subtree of `R` with its spheres, through `ιK k`; and every level of `R` is
+    `ιT c`, `ιK k j`, or the image of a level other than a leaf of a tree `Q` of rescaled
+    differences along `φ`, whose levels other than its leaves go into `R` with their parents and
+    a constant sphere (`BubbleLevelTree.IsConstRescaledLevel`), and whose points come from one
+    source: either each of them is `0` or one of the points `invChart (y k ν)` in the coordinates
     `Complex.equivRealProdCLM`, as for the tree `P`; or, for one level `c` of `T`, each of them
-    is one of the readings `Rd c ν (y k ν)` or one of the centres `p c'` of the children `c'`
+    is one of the readings `Rd.R c ν (y k ν)` or one of the centres `Rd.p c'` of the children `c'`
     of `c`, as for the trees of `Merge.lean` at `c`;
 * every sphere `u c` and every sphere of every tree `S k` is constant, and so, for every such
   `f`, its sum over the spheres `u` plus its sum over the spheres of all the trees `S k` is
@@ -333,26 +333,16 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
             (fB : ∀ z, (SB z).ι ↪ T.ι),
             (∀ z, L.IsTreeAt T u invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹)
               (SB z) (fB z)) ∧
-          ∃ (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ),
-            (∀ n y, Rd T.root n y = equivRealProdCLM (affineChart y)) ∧
-            (∀ z i n y, Rd (fA z i) n y =
-              (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
-            (∀ z i n y, Rd (fB z i) n y =
-              (SB z).levelCoord i n (equivRealProdCLM (invChart y))) ∧
-            (∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j) ∧
-            (∀ z ν, p (fA z (SA z).root) ν =
-              (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν) ∧
-            (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
-            (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
-              ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
+          ∃ Rd : T.ReadingsAndCentres (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
+              (fun z ↦ (SB z).toBubbleTreeLevels) (fun z ↦ fB z),
           ∃ (D : Set T.ι) (ιT : D ↪ R.ι) (ιK : ∀ k, (S k).ι ↪ R.ι),
             (∀ c, U (ιT c) = u c) ∧ (∀ c ∉ D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
             (∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ιK k)) ∧
             ∀ X, (∃ c, ιT c = X) ∨ (∃ k j, ιK k j = X) ∨
               R.IsConstRescaledLevel U φ (fun (src : Option T.ι) z ↦ src.elim
                 (z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)))
-                fun c ↦ (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨
-                  ∃ c', T.parent c' = Option.some c ∧ z = p c') X) ∨
+                fun c ↦ (∃ k, z = fun ν ↦ Rd.R c ν (y k ν)) ∨
+                  ∃ c', T.parent c' = Option.some c ∧ z = Rd.p c') X) ∨
           HasSameSpheres (Empty.elim : Empty → OnePoint ℂ → M) (Sum.elim u (Sigma.uncurry V))) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_children σ
@@ -360,7 +350,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg hginf g' hg' v hv δ η L hη hL0 y hy S V hV
     T u hT ↦ ?_⟩
   obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, ι, hι, hsame, SA, fA, hSA, SB, fB,
-    hSB, Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, φ₁, ψ₁, hφ₁, -, hφeq, C, hCD⟩ :=
+    hSB, Rd, φ₁, ψ₁, hφ₁, -, hφeq, C, hCD⟩ :=
     H hb hab hg hg' hv L hη hL0 hy hV hT
   -- The root sphere of the merged tree takes the value `L.w₀ ∞` at `∞`.
   have hUinf : U R.root ∞ = L.w₀ ∞ := by
@@ -455,7 +445,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
     -- join (`none`), or the trees of `C` at a level `c` of `T`.
     let Y : Option T.ι → (ℕ → ℝ × ℝ) → Prop := fun src z ↦ src.elim
       (z = (fun _ ↦ 0) ∨ ∃ k, z = fun ν ↦ equivRealProdCLM (invChart (y k ν)))
-      fun c ↦ (∃ k, z = fun ν ↦ Rd c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = p c'
+      fun c ↦ (∃ k, z = fun ν ↦ Rd.R c ν (y k ν)) ∨ ∃ c', T.parent c' = Option.some c ∧ z = Rd.p c'
     obtain ⟨D, ιT, ιK, hιT, hD, hK, hcov⟩ := exists_levels_of_join hT.two_le_natCard
       (fun k ↦ (hV k).isStable) hι hφ₁ hφeq C (fun c hc ↦ (hCD c hc).1) (Y := Y)
       (fun c z hz ↦ hz.elim (fun ⟨j, _, h⟩ ↦ ⟨_, h, Or.inl ⟨j, rfl⟩⟩)
@@ -474,7 +464,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
     refine ⟨φ ∘ φ', hφ.comp hφ', .inl ⟨s, R, U,
       fun k hk ↦ (hinf k hk).comp hφ'.tendsto_atTop, hroot, hUA, ⟨ι, hι⟩, hsame, A, hsomeA, hnoneA,
       R', U', ιS, isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩, hsame'.trans hsameA, hfull, ?_,
-      SA, fA, hSA, SB, fB, hSB, Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, D, ιT, ιK, hιT,
+      SA, fA, hSA, SB, fB, hSB, Rd, D, ιT, ιK, hιT,
       fun c hc ↦ ⟨(hD c hc).1, (hD c hc).2.elim (fun h ↦ (hCD c h).2) fun h ↦ (hnoneA h).2.2⟩,
       hK, hcov⟩⟩
     rcases halt with h | ⟨hA2, P, eP, c, ε, hP, ιP, hRP⟩
