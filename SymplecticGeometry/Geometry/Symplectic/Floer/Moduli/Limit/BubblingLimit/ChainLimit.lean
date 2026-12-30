@@ -194,8 +194,7 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   hasSameSpheres_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
     (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     HasSameSpheres (B.sphere q) (Sum.elim (T q.1 ⟨z, hz⟩).sphere (Sigma.uncurry
-      fun a : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-        spheres.t₀ a = z.2} ↦
+      fun a : rootComponentsAt spheres.p spheres.i spheres.s₀ spheres.t₀ q.1 z ↦
         Sigma.uncurry fun d : {d // IsAncestor spheres.p a.val d} ↦ spheres.u d))
   /-- At a point `q` of attachment of `B` over a point `z ∈ P i`, the non-constant spheres of the
   tree of `B` at `q` are, with the same maps, those of the trees of the root components attached
@@ -203,8 +202,7 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   hasSameSpheres_of_mem_P (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ P q.1)
     (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     HasSameSpheres (B.sphere q) (Sigma.uncurry
-      fun a : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-        spheres.t₀ a = z.2} ↦
+      fun a : rootComponentsAt spheres.p spheres.i spheres.s₀ spheres.t₀ q.1 z ↦
         Sigma.uncurry fun d : {d // IsAncestor spheres.p a.val d} ↦ spheres.u d)
   /-- A root component attached at no point of attachment of `B` carries no energy: the total
   energies of the limits of its descendants add up to `0`. -/
@@ -244,9 +242,11 @@ the trees of the root components attached at `z`, with their descendants. -/
 theorem hasSphereSum_of_mem_Z (h : B.ChainLimit e E₀ y hL c) (q : Σ i, B.Z i) (z : ℝ × ℝ)
     (hz : z ∈ h.Z q.1) (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     HasSphereSum.{0} (B.sphere q) fun φ ↦ ∑ X, φ ((h.T q.1 ⟨z, hz⟩).sphere X) +
-      ∑ a with h.spheres.p a = none ∧ h.spheres.i a = q.1 ∧ h.spheres.s₀ a = z.1 ∧
-        h.spheres.t₀ a = z.2, ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
-  (h.hasSameSpheres_of_mem_Z q z hz hq).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
+      ∑ a ∈ rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ q.1 z,
+        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) := by
+  simpa only [Finset.filter_univ_mem] using
+    (h.hasSameSpheres_of_mem_Z q z hz hq).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
+      (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
 
 open Classical in
 /-- At a point `q` of attachment of `B` over a point `z ∈ P i`, the sums over the spheres of the
@@ -255,9 +255,11 @@ tree of `B` at `q` are those over the spheres of the trees of the root component
 theorem hasSphereSum_of_mem_P (h : B.ChainLimit e E₀ y hL c) (q : Σ i, B.Z i) (z : ℝ × ℝ)
     (hz : z ∈ h.P q.1) (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     HasSphereSum.{0} (B.sphere q) fun φ ↦
-      ∑ a with h.spheres.p a = none ∧ h.spheres.i a = q.1 ∧ h.spheres.s₀ a = z.1 ∧
-        h.spheres.t₀ a = z.2, ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
-  (h.hasSameSpheres_of_mem_P q z hz hq).hasSphereSum_sigma_subtype_sigma_subtype
+      ∑ a ∈ rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ q.1 z,
+        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) := by
+  simpa only [Finset.filter_univ_mem] using
+    (h.hasSameSpheres_of_mem_P q z hz hq).hasSphereSum_sigma_subtype_sigma_subtype
+      (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
 
 open Classical in
 /-- A root component attached at no point of attachment of `B` leaves no spheres: the sums over
