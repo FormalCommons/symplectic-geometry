@@ -79,8 +79,8 @@ cast of an integer
 augmentations are values of Thom cocycles on the cycles $z$ over `K` and over `ULift ℤ`, the
 first is the change of coefficients of the second, and the Thom cocycles over `K` and over
 `ULift ℤ` agree on such cycles up to that change
-(`TopPair.XIsoOfEq_hom_comp_iCycles_apply_restrictScalarsChainMap_f`, the chain-level form of
-`circleBorel.iCycles_thomCocycle_restrictScalarsChainMap_f_iCycles`).
+(`TopPair.XIsoOfEq_hom_comp_iCycles_apply_restrictScalarsChainMap_f`, applied to the classes of
+both Thom cocycles, `circleBorel.homologyπ_thomCocycle_eq_singularCohomologyIntCast`).
 
 ## Main definitions
 
@@ -335,9 +335,8 @@ theorem map_baseChainsAugmentation_thomComparison_app_f_fibreCycle (f : ULift.{u
     baseChainsAugmentation_thomComparison_app_f_fibreCycle,
     ← restrictScalarsChainMap_f_thomFibreCycle v f]
   exact (TopPair.XIsoOfEq_hom_comp_iCycles_apply_restrictScalarsChainMap_f K f _ _
-    ((homologyπ_thomCocycle K P).trans (VectorBundleOrientation.canonicalThomClassIntCast_def ..))
-    _ ((homologyπ_thomCocycle (ULift.{u} ℤ) P).trans
-      (VectorBundleOrientation.canonicalThomClassIntCast_def ..))
+    (homologyπ_thomCocycle_eq_singularCohomologyIntCast K P) _
+    (homologyπ_thomCocycle_eq_singularCohomologyIntCast (ULift.{u} ℤ) P)
     _ (ChainComplex.next_nat_succ 1) _ (d_thomFibreCycle v w)).symm
 
 /-- **The augmentation of the comparison map on the cycle of a fibre circle is an integer**: the

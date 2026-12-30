@@ -95,8 +95,6 @@ theorem gluedCurveHomeomorph_moveSpecialPointsIsoOfSmul_mk (v : C.V) (z : OnePoi
       Quotient.mk _ (⟨v, g v • z⟩ : Σ _ : C.V, OnePoint ℂ) := by
   rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso,
     moveSpecialPointsIsoOfSmul_mk]
-  -- The two sides differ only by unfolding the components of the moved tree to those of `C`.
-  rfl
 
 end TreeCurve
 

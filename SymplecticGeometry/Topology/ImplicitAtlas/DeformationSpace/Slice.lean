@@ -330,8 +330,7 @@ theorem deformationSpacePosHomeomorph_smul {I J B : Finset A} {hIJ : I ⊆ J} {h
     (g : (α : B) → Γ α) (p : 𝒜.deformationSpacePos hIJ hJB) :
     𝒜.deformationSpacePosHomeomorph hIJ hJB ⟨g • p.val, smul_mem_deformationSpacePos g p.property⟩ =
       ((𝒜.deformationSpacePosHomeomorph hIJ hJB p).1,
-        ((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
-          (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g
+        Representation.externalPi (fun α : ↥(B \ I) ↦ ρ α) (Finset.restrict₂ Finset.sdiff_subset g)
           (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.1,
         (𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
           (Finset.restrict₂ hJB g) (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.2) := by
@@ -399,19 +398,23 @@ theorem deformationSliceMulAction_smul_def {I J B : Finset A} {hIJ : I ⊆ J} {h
     (g : (α : B) → Γ α) (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
     letI := 𝒜.deformationSliceMulAction hIJ hJB
     g • q =
-      (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
-          (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g q.1,
+      (Representation.externalPi (fun α : ↥(B \ I) ↦ ρ α) (Finset.restrict₂ Finset.sdiff_subset g)
+          q.1,
         (𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
           (Finset.restrict₂ hJB g) q.2) :=
-  -- The second factor acts through `Finset.restrict₂MonoidHom`, which is not exposed, so its
-  -- value is rewritten to `Finset.restrict₂`; the rest is the definition of the action.
-  Prod.ext (rfl) (congrArg (fun g' ↦ (𝒜.regLocusAct J).restrictHomeomorph _
-    (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) g' q.2)
-    (congrFun (Finset.coe_restrict₂MonoidHom Γ hJB) g))
+  -- Both factors act through `Finset.restrict₂MonoidHom`, which is not exposed, so its value is
+  -- rewritten to `Finset.restrict₂`; the rest is the definition of the action.
+  Prod.ext
+    (congrArg (fun g' ↦ Representation.externalPi (fun α : ↥(B \ I) ↦ ρ α) g' q.1)
+      (congrFun (Finset.coe_restrict₂MonoidHom Γ Finset.sdiff_subset) g))
+    (congrArg (fun g' ↦ (𝒜.regLocusAct J).restrictHomeomorph _
+      (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ) g' q.2)
+      (congrFun (Finset.coe_restrict₂MonoidHom Γ hJB) g))
 
 variable (𝒜) in
 /-- Each element of `Γ_B` acts continuously on `E_(B ∖ I) × Y_IJ`: by a linear map of the
-finite-dimensional space `E_(B ∖ I)` and by a homeomorphism of `X_J^reg`. -/
+finite-dimensional space `E_(B ∖ I)` and by a homeomorphism of `Y_IJ`, the restriction of a
+homeomorphism of `X_J^reg`. -/
 theorem continuousConstSMul_deformationSliceMulAction {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) :
     letI := 𝒜.deformationSliceMulAction hIJ hJB

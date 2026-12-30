@@ -94,13 +94,11 @@ the same nodes. -/
 theorem glueParam_segment (hk : k < k') (a : Fin D.length → ℝ) (t : D.Flag → ℂ) :
     (D.segment k k' hk).glueParam (D.segmentParam k k' hk a) (t ∘ Subtype.val) =
       D.glueParam a t ∘ Subtype.val := by
-  funext f
-  by_cases hf : f ∈ range (D.segment k k' hk).breakNode
-  · obtain ⟨j, rfl⟩ := hf
-    rw [glueParam_breakNode, segmentParam_apply]
-    exact ((congrArg _ (val_breakNode_segment hk j)).trans (D.glueParam_breakNode a t _)).symm
-  · rw [glueParam_of_notMem_range _ _ _ hf]
-    exact (D.glueParam_of_notMem_range a t (mt (mem_range_breakNode_segment_iff hk).2 hf)).symm
+  rw [show D.segmentParam k k' hk a = a ∘ fun j : Fin (D.segment k k' hk).length ↦
+      ⟨k + j, D.val_add_lt_length_of_lt_length_segment hk j.isLt⟩ from
+    funext (segmentParam_apply hk a)]
+  exact D.glueParam_comp Subtype.val _ (fun j ↦ (val_breakNode_segment hk j).symm)
+    (fun _ hf ↦ mt (mem_range_breakNode_segment_iff hk).2 hf) a t
 
 /-! ### The segment is a union of classes -/
 
