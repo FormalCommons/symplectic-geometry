@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Fin.Tuple.Take
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Reading
 public import TauCeti.Dynamics.Flow.Stable
 import SymplecticGeometry.Analysis.SpecialFunctions.Exp
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn

@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Reading
 public import TauCeti.Geometry.Manifold.Flow.HittingTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.NearFactor
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Orbit

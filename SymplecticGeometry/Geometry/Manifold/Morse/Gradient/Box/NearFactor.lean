@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Reading
 
 /-!
 # The stable and unstable sets near the factors of a box chart

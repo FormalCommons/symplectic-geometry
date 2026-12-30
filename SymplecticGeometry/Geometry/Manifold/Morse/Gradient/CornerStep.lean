@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BoxTransition
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Reading
 public import SymplecticGeometry.Analysis.Normed.Operator.LipschitzFamily
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Analysis.Normed.Group.Prod
