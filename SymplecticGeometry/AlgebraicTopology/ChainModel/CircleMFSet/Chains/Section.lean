@@ -30,6 +30,17 @@ of equivariant maps to `X × F`, which pairs an equivariant map over an index wi
 (`SymplecticGeometry.CircleMFSet.equivariantFamilyMap` of `ContinuousMap.fst`), it is the
 identity.
 
+Such a section exists when the base cells of `Y` are collared and `F` is contractible, with a
+continuous action of `Circle` (`SymplecticGeometry.CircleMFSet.exists_equivariantFamily_section`).
+By `SymplecticGeometry.MFSet.Family.nonempty_section_of_forall_exists` it is enough to extend
+equivariant maps given over the proper faces of a base cell, compatible on the boundary, over the
+cell (`SymplecticGeometry.CircleMFSet.exists_faceAt_eq_of_boundaryCompatible`). Their first
+components glue to a map on `∂X × S¹`, for `X` the base cell, which is continuous since the faces
+are finitely many closed sets on each of which it is the map over that face, and equivariant since
+the face identifications of total cells commute with the translations of the circle factor. The
+collar of `∂X` extends it equivariantly over `X × S¹`
+(`SymplecticGeometry.PLCell.BoundaryCollar.exists_equivariant_extension`).
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.pair`: the pair of two equivariant maps over
@@ -43,6 +54,11 @@ identity.
   restriction to faces.
 * `SymplecticGeometry.CircleMFSet.pairSection_comp_equivariantFamilyMap_fst`: pairing with a
   section and then projecting to `X` is the identity.
+* `SymplecticGeometry.CircleMFSet.exists_faceAt_eq_of_boundaryCompatible`: into a contractible
+  space, compatible equivariant maps over the proper faces of a collared base cell are the
+  restrictions of an equivariant map over the cell.
+* `SymplecticGeometry.CircleMFSet.exists_equivariantFamily_section`: for collared base cells, the
+  family of equivariant maps to a contractible space has a section.
 
 ## References
 
@@ -220,7 +236,6 @@ theorem exists_faceAt_eq_of_boundaryCompatible [ContinuousSMul Circle F] [Contra
     (hb : MFSet.Family.BoundaryCompatible (F := Y.equivariantFamily F) b) :
     ∃ σ : Y.EquivariantCellMap F k, ∀ t (ht : t < ⊤), σ.faceAt t = b t ht := by
   classical
-  have : Nonempty F := (ContractibleSpace.hequiv_unit F).map fun e => e.invFun ()
   obtain ⟨c⟩ : Nonempty (Y.base.cell k).BoundaryCollar :=
     (PLCell.Iso.nonempty_boundaryCollar_iff (Y.base.cell k).faceTopIso).mp
       (PLCell.isCollared_iff.mp hk ⊤)
@@ -241,8 +256,7 @@ theorem exists_faceAt_eq_of_boundaryCompatible [ContinuousSMul Circle F] [Contra
         ⋃ t : {t : (Y.base.cell k).Idx // t < ⊤},
           {p : (Y.circleCell k).total | (Y.base.cell k).stratum p.1 ≤ t.val} := by
       ext p
-      simp only [Set.mem_iUnion, PLCell.boundary_def, Set.mem_preimage,
-        Set.mem_Iio]
+      simp only [Set.mem_iUnion, PLCell.boundary_def, Set.mem_preimage, Set.mem_Iio]
       exact ⟨fun h => ⟨⟨_, h⟩, le_rfl⟩, fun ⟨t, ht⟩ => ht.trans_lt t.property⟩
     rw [hU]
     refine (locallyFinite_of_finite _).continuousOn_iUnion
@@ -251,8 +265,8 @@ theorem exists_faceAt_eq_of_boundaryCompatible [ContinuousSMul Circle F] [Contra
     rw [continuousOn_iff_continuous_domRestrict]
     have : Set.domRestrict {p : (Y.circleCell k).total | (Y.base.cell k).stratum p.1 ≤ t.val} f =
         fun y => ((b t.val t.property).map
-        (Y.toMFSet.faceIso k ((t.val, ⊤) : _ × PLCell.circle.Idx)
-          (toFace t.val y.val y.property))).1 :=
+          (Y.toMFSet.faceIso k ((t.val, ⊤) : _ × PLCell.circle.Idx)
+            (toFace t.val y.val y.property))).1 :=
       funext fun y => hf t.val t.property y.val y.property
     rw [this]
     exact continuous_fst.comp ((b t.val t.property).map.continuous.comp

@@ -19,6 +19,14 @@ to the face at a stratum `t` of the cell of `i` gives the element over the index
 no cast is needed. A morphism of families carries sections to sections
 (`SymplecticGeometry.MFSet.Family.Section.map`).
 
+A family has a section as soon as elements given over the faces of a cell at its strata below the
+greatest one, compatible with one another (`SymplecticGeometry.MFSet.Family.BoundaryCompatible`),
+are always the restrictions of an element over the cell
+(`SymplecticGeometry.MFSet.Family.nonempty_section_of_forall_exists`): the section is then chosen
+by induction on the dimension of the cells, since the proper faces of a cell have smaller
+dimension. This is the induction of the proof of
+`SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`, for families.
+
 A section of the family of equivariant maps of a circle MF-set to a space `F` lets one pair the
 equivariant maps to a space `X` with it, giving equivariant maps to `X × F`; this is
 `SymplecticGeometry.CircleMFSet.pairSection`, in
@@ -29,6 +37,8 @@ equivariant maps to a space `X` with it, giving equivariant maps to `X × F`; th
 * `SymplecticGeometry.MFSet.Family.Section`: a section of a family over an MF-set.
 * `SymplecticGeometry.MFSet.Family.Section.map`: the image of a section under a morphism of
   families.
+* `SymplecticGeometry.MFSet.Family.BoundaryCompatible`: elements over the proper faces of a
+  cell that are compatible with the restrictions.
 
 ## Main results
 
@@ -38,6 +48,8 @@ equivariant maps to a space `X` with it, giving equivariant maps to `X × F`; th
 * `SymplecticGeometry.MFSet.Family.Section.map_id`,
   `SymplecticGeometry.MFSet.Family.Section.map_map`: the image under the identity is the section,
   and the image of the image is the image under the composite.
+* `SymplecticGeometry.MFSet.Family.nonempty_section_of_forall_exists`: a family has a section when
+  compatible elements over the proper faces of each cell extend over the cell.
 
 ## References
 
