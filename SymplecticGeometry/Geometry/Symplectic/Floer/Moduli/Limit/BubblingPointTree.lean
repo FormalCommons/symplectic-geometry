@@ -174,6 +174,27 @@ theorem IsLevelOrNeckPoint.of_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMon
       -- the type of the levels depends on the tree.
       simp only [hlc]; rfl
 
+/-- **Read along a subsequence.** A point `w` of the moving points `y l` at a level or in a neck
+of `T` gives, read along a strictly increasing `χ`, a point of the moving points `y l ∘ χ` at that
+level or in that neck of `T` read along `χ`; `IsLevelOrNeckPoint.of_compStrictMono` goes the other
+way. -/
+theorem IsLevelOrNeckPoint.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    {y : κ → ℕ → ℝ × ℝ} {s : T.ι ⊕ T.ι} {w : ℕ → ℝ × ℝ} (h : T.IsLevelOrNeckPoint y s w) :
+    (T.compStrictMono hχ hP).IsLevelOrNeckPoint (fun l ν ↦ y l (χ ν)) s fun ν ↦ w (χ ν) := by
+  have hlc (c : (T.compStrictMono hχ hP).ι) (ν : ℕ) (z : ℝ × ℝ) :
+      (T.compStrictMono hχ hP).levelCoord c ν z = T.levelCoord c (χ ν) z :=
+    levelCoord_compStrictMono T hχ hP c ν z
+  rcases s with c | n
+  · obtain ⟨l, rfl⟩ := isLevelOrNeckPoint_inl_iff.1 h
+    exact isLevelOrNeckPoint_inl_iff.2 ⟨l, funext fun ν ↦ (hlc c ν _).symm⟩
+  · rcases isLevelOrNeckPoint_inr_iff.1 h with rfl | ⟨l, rfl⟩
+    · exact isLevelOrNeckPoint_inr_iff.2 (.inl (T.compStrictMono_s' hχ hP n).symm)
+    · refine isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l, ?_⟩)
+      -- As in `IsLevelOrNeckPoint.of_compStrictMono`: the parents of `T` read along `χ` are
+      -- those of `T` by definition, which `simp` cannot rewrite.
+      simp only [hlc]; rfl
+
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
 namespace SymplecticGeometry.Floer
