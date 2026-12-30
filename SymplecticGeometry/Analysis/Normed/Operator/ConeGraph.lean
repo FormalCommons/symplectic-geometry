@@ -35,6 +35,9 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
 ## Main results
 
 * `ContinuousLinearMap.range_prod_id_injective`: the graph `{(τ u, u)}` determines `τ`.
+* `ContinuousLinearMap.prod_id_comp_snd_comp_of_range_le`,
+  `ContinuousLinearMap.comp_eq_coe_trans_of_range_le_range_prod`: a map into the graph of `τ`
+  factors through its second component, so composites through graphs compose their projections.
 * `ContinuousLinearMap.mapsConeGraphs_def`,
   `ContinuousLinearMap.MapsConeGraphs.exists_map_range_prod_eq`: the predicate unfolded, and
   applied to one `τ`.
@@ -109,6 +112,31 @@ theorem range_prod_id_injective :
     simpa only [← h] using hu
   obtain ⟨hb, rfl⟩ := Prod.mk.inj hv
   exact hb.symm
+
+/-- A map `L` whose range lies in the graph `{(τ u, u)}` of `τ` is `u ↦ (τ u, u)` applied to its
+second component. -/
+theorem prod_id_comp_snd_comp_of_range_le {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {L : G →L[ℝ] Eₛ × Eᵤ} {τ : Eᵤ →L[ℝ] Eₛ}
+    (h : LinearMap.range (L : G →ₗ[ℝ] Eₛ × Eᵤ) ≤
+      LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) :
+    τ.prod (.id ℝ Eᵤ) ∘L snd ℝ Eₛ Eᵤ ∘L L = L := by
+  ext1 x
+  obtain ⟨u, hu⟩ := h (LinearMap.mem_range_self (L : G →ₗ[ℝ] Eₛ × Eᵤ) x)
+  rw [comp_apply, comp_apply, ← coe_coe L, ← hu]
+  simp
+
+/-- If the range of `L` lies in the graph of `τ` and its second component is `F₁`, and `A`
+composed with `u ↦ (τ u, u)` is `F₂`, then `A ∘ L` is `F₂ ∘ F₁`. -/
+theorem comp_eq_coe_trans_of_range_le_range_prod {G V : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] [NormedAddCommGroup V] [NormedSpace ℝ V] {L : G →L[ℝ] Eₛ × Eᵤ}
+    {τ : Eᵤ →L[ℝ] Eₛ}
+    (h : LinearMap.range (L : G →ₗ[ℝ] Eₛ × Eᵤ) ≤
+      LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ))
+    {A : Eₛ × Eᵤ →L[ℝ] V} {F₁ : G ≃L[ℝ] Eᵤ} (hF₁ : (F₁ : G →L[ℝ] Eᵤ) = snd ℝ Eₛ Eᵤ ∘L L)
+    {F₂ : Eᵤ ≃L[ℝ] V} (hF₂ : (F₂ : Eᵤ →L[ℝ] V) = A ∘L τ.prod (.id ℝ Eᵤ)) :
+    A ∘L L = (F₁.trans F₂ : G ≃L[ℝ] V) := by
+  rw [← ContinuousLinearEquiv.comp_coe, hF₁, hF₂, comp_assoc,
+    prod_id_comp_snd_comp_of_range_le h]
 
 theorem mapsConeGraphs_def {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {S S' : ℝ≥0} :
     D.MapsConeGraphs S S' ↔ ∀ τ : Eᵤ →L[ℝ] Eₛ, ‖τ‖₊ ≤ S → ∃ τ' : Eᵤ →L[ℝ] Eₛ, ‖τ'‖₊ ≤ S' ∧
