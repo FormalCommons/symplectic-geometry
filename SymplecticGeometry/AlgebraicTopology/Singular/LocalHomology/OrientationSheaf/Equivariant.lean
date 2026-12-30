@@ -253,8 +253,9 @@ theorem stalkAction_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
       orientationSheafStalkEndOfHomeomorph k I (ρ g) x hg := by
   rw [EquivariantStructure.stalkAction_def, orientationSheafEquivariantStructure_iso,
     orientationSheafStalkEndOfHomeomorph_def, orientationSheafStalkIsoOfHomeomorph_def]
-  -- `rfl`: the two sides differ only in the point of the stalk in the source of `eqToHom`,
-  -- `(TopCat.isoOfHomeo (ρ g)).hom x` on one side and `ρ g x` on the other, equal by unfolding
+  -- `rfl`: the two sides differ only in the identifications `eqToHom` of stalks that follow the
+  -- stalk isomorphism: one goes from the stalk at `(TopCat.isoOfHomeo (ρ g)).hom x` to that at
+  -- `x`, the other passes through the stalk at `ρ g x`, a point equal to the first by unfolding
   rfl
 
 section LocalHomeomorph

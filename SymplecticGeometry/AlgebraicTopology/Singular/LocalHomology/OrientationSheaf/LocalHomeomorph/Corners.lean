@@ -674,9 +674,11 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOf
     homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I I' φ.toContinuousMap
       φ.isHomeomorph,
     TopCat.Sheaf.stalkFunctor_map_homEquiv_symm φ.isInducing, Iso.hom_inv_id_assoc]
-  rw [orientationSheafStalkIsoOfHomeomorph_def, orientationSheafPushforwardIsoOfHomeomorph_def]
-  refine Eq.trans ?_ (congrArg Iso.inv (TopCat.Presheaf.stalkIsoOfPushforwardIso_def
-    (C := ModuleCat.{w} k) (f := TopCat.ofHom φ.toContinuousMap) φ.isInducing _ x)).symm
+  rw [orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph]
+  refine Eq.trans ?_ (congrArg Iso.inv
+    ((orientationSheafStalkIsoOfIsHomeomorph_def k I I' _ φ.isHomeomorph x).trans
+      (TopCat.Presheaf.stalkIsoOfPushforwardIso_def (C := ModuleCat.{w} k)
+        (f := TopCat.ofHom φ.toContinuousMap) φ.isInducing _ x))).symm
   rfl
 
 /-- `homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` on sections: for a
