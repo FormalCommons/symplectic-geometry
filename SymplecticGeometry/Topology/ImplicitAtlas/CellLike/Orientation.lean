@@ -571,17 +571,18 @@ theorem sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv
   -- `Category.comp_id` matches only after unfolding `Functor.comp_obj`.
   dsimp only [Functor.comp_obj] at H
   rw [Category.comp_id] at H
-  -- Precomposing with `e.hom` and with `e.inv` are inverse to each other.
+  -- Precomposing with `e.inv` and with `e.hom` are the inverse and the morphism of the twist
+  -- along `internalHom.mapIso e.op`, so they are inverse to each other.
   have hinv (u : Iic s) :
       (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).inv)).app G ≫
         (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).hom)).app G = 𝟙 _ := by
-    rw [← NatTrans.comp_app, ← sheafCompose_comp, ← pre_map, Iso.hom_inv_id, pre_id,
-      sheafCompose_id, NatTrans.id_app]
+    rw [← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv,
+      ← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, Iso.inv_hom_id_app]
   have hhom (u : Iic s) :
       (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).hom)).app G ≫
         (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).inv)).app G = 𝟙 _ := by
-    rw [← NatTrans.comp_app, ← sheafCompose_comp, ← pre_map, Iso.inv_hom_id, pre_id,
-      sheafCompose_id, NatTrans.id_app]
+    rw [← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv,
+      ← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, Iso.hom_inv_id_app]
   have H' := congrArg (· ≫ (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
     (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t'))).inv.app G ≫
       (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t').inv)).app G) H
@@ -685,7 +686,7 @@ theorem restrictNormalPushforwardIso_def :
             rfl).app _)) ≪≫
         (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
           (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).symm.app _ ≪≫
-        (sheafComposeMapIso _
+        (sheafComposeMapIso _ (G := ihom _) (G' := ihom _)
           (internalHom.mapIso (o.restrictLineBaseChangeIso s t).op)).symm.app _ ≪≫
         o.normalIso I t ≪≫ (σ.restrictRegStratumIicOrientationSheafIso k I s t).symm :=
   (rfl)
@@ -728,10 +729,7 @@ theorem restrictNormalPushforwardIso_hom :
   by
   rw [restrictNormalPushforwardIso_def]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_inv,
-    Category.assoc, Functor.map_comp]
-  erw [Iso.trans_hom, Iso.trans_hom, Iso.symm_hom]
-  erw [Iso.app_hom, Iso.symm_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv]
-  rfl
+    Category.assoc, Functor.map_comp, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv]
 
 /-- **Condition 3 of the restricted orientation data.** For `t ≤ s`, the isomorphism of sheaves of
 `k`-modules on the closed stratum `Y'` of `t` of the restricted stratification
@@ -1285,8 +1283,7 @@ theorem pushforward_map_restrictNormalIso_comp_regStratumSliceNormalOrientationI
   -- the slice comparison of the restricted stratification, moved to `σ`
   rw [Functor.map_comp, Category.assoc,
     pushforward_map_regStratumSliceNormalOrientationIso_restrictCellLikeStratification_hom,
-    Iso.eq_inv_comp, ← Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc,
-    Iso.hom_inv_id_assoc]
+    ← Sheaf.pushforwardSheafComposeIso_inv_naturality_assoc, Iso.cancel_iso_inv_left]
   -- move `i'^*` of `o.restrictNormalIso s J t` past the base change isomorphism of the square of
   -- the inclusions, where its pushforward along `φ_J` is `o.restrictNormalPushforwardIso s J t`
   have hBC := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
