@@ -35,6 +35,8 @@ An equivalence also carries finite sets to finite sets as an order isomorphism f
   `Finset.image_ofLex_map_toLex`, `Finset.image_toLex_map_ofLex`: the same for the equivalences
   `toLex` and `ofLex` with the lexicographic type synonym, which `simp` does not see as an
   equivalence and its inverse.
+* `Finset.sdiffMapEquiv`: an embedding `f` identifies `t \ s` with `t.map f \ s.map f`. It is
+  Mathlib's `Finset.equivMap` on `t \ s`, read through `Finset.map_sdiff`.
 -/
 
 public section
@@ -144,6 +146,21 @@ gives the set back. -/
 theorem image_toLex_map_ofLex [DecidableEq α] (s : Finset (Lex α)) :
     (s.map ofLex.toEmbedding).image toLex = s := by
   rw [map_eq_image, Equiv.coe_toEmbedding, image_toLex_image_ofLex]
+
+/-- For an embedding `f : α ↪ β` and finite sets `s, t` of `α`, the bijection `a ↦ f a` from
+`t \ s` onto `t.map f \ s.map f`: `Finset.equivMap` on `t \ s`, followed by the equality
+`(t \ s).map f = t.map f \ s.map f` (`Finset.map_sdiff`).
+
+Its body is exposed: a family over `t \ s` read through it lives at `f a` by definition. -/
+@[expose] noncomputable def sdiffMapEquiv [DecidableEq α] [DecidableEq β] (f : α ↪ β)
+    (s t : Finset α) : ↥(t \ s) ≃ ↥(t.map f \ s.map f) :=
+  ((t \ s).equivMap f).trans (Equiv.subtypeEquivRight fun _ ↦ by rw [map_sdiff])
+
+/-- The bijection `Finset.sdiffMapEquiv f s t` sends `a` to `f a`. -/
+@[simp]
+theorem coe_sdiffMapEquiv_apply [DecidableEq α] [DecidableEq β] (f : α ↪ β) (s t : Finset α)
+    (a : ↥(t \ s)) : (sdiffMapEquiv f s t a : β) = f a :=
+  (rfl)
 
 end Finset
 

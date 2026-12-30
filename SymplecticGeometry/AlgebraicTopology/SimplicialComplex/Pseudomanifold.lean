@@ -134,7 +134,8 @@ dimension this adds no simplex of the dimension of the orientation.
   (`span_single_topCell_eq_relativeTopCycles`), which identifies them with `ℤ`
   (`relativeTopCyclesTopEquiv`).
 * `TauCeti.OrderedSimplicialChain.boundary_single_of_val_eq_pair`: the boundary of an edge
-  `[a, b]` with `a < b` is `[b] - [a]`.
+  `[a, b]` with `a < b` is `[b] - [a]`; so the triangle cycle `[a, b] + [b, c] - [a, c]` with
+  `a < b < c` has boundary zero (`boundary_single_add_single_sub_single_of_val_eq_pair`).
 
 ## References
 
@@ -167,6 +168,16 @@ theorem boundary_single_of_val_eq_pair {c : RealizationCell K 1}
   rw [boundary_single, Fin.sum_univ_two]
   have := RealizationCell.face_cone_last _ b hlt hK
   simp_all [sub_eq_add_neg]
+
+/-- The ordered boundary of the triangle cycle `[a, b] + [b, c] - [a, c]` with `a < b < c`
+vanishes. -/
+theorem boundary_single_add_single_sub_single_of_val_eq_pair {σ τ ρ : RealizationCell K 1}
+    {a b c : ι} (hσ : σ.val.val = {a, b}) (hτ : τ.val.val = {b, c}) (hρ : ρ.val.val = {a, c})
+    (hab : a < b) (hbc : b < c) :
+    boundary R 0 (single σ 1 + single τ 1 - single ρ 1) = 0 := by
+  rw [map_sub, map_add, boundary_single_of_val_eq_pair R hσ hab,
+    boundary_single_of_val_eq_pair R hτ hbc, boundary_single_of_val_eq_pair R hρ (hab.trans hbc)]
+  abel
 
 /-- The coefficient of a cell `τ` in the boundary of a chain `z` is the sum, over the cells `ρ`,
 of `z ρ` times the coefficient of `τ` in the boundary of `ρ`. -/
@@ -1109,11 +1120,6 @@ open TauCeti PreAbstractSimplicialComplex
 private abbrev circle : PreAbstractSimplicialComplex (Fin 3) :=
   simplexBoundary Finset.univ
 
-/-- An edge of `circle`, as a `1`-cell of the complex that carries its ordered chains. -/
-private abbrev circleEdge (s : Finset (Fin 3)) (hs : s ∈ circle) (h : s.card = 2) :
-    RealizationCell (addSingletons (Fin 3) circle) 1 :=
-  addSingletonsCell hs h
-
 private theorem circle_cofacets (τ : Finset (Fin 3)) :
     circle.cofacets 1 τ =
       ↑(Finset.univ.filter fun σ : Finset (Fin 3) =>
@@ -1146,9 +1152,12 @@ private theorem isPseudomanifold_circle : circle.IsPseudomanifold 1 where
     have h01 : ({0, 1} : Finset (Fin 3)) ∈ circle := by rw [mem_simplexBoundary]; decide
     have h12 : ({1, 2} : Finset (Fin 3)) ∈ circle := by rw [mem_simplexBoundary]; decide
     have h02 : ({0, 2} : Finset (Fin 3)) ∈ circle := by rw [mem_simplexBoundary]; decide
-    let e01 := circleEdge {0, 1} h01 (by decide)
-    let e12 := circleEdge {1, 2} h12 (by decide)
-    let e02 := circleEdge {0, 2} h02 (by decide)
+    let e01 : RealizationCell (addSingletons (Fin 3) circle) 1 :=
+      addSingletonsCell h01 (by decide)
+    let e12 : RealizationCell (addSingletons (Fin 3) circle) 1 :=
+      addSingletonsCell h12 (by decide)
+    let e02 : RealizationCell (addSingletons (Fin 3) circle) 1 :=
+      addSingletonsCell h02 (by decide)
     refine ⟨single e01 1 + single e12 1 - single e02 1, fun σ => ?_, fun τ hτ => ?_⟩
     · have key : ∀ s : Finset (Fin 3), s.card = 2 → s = {0, 1} ∨ s = {1, 2} ∨ s = {0, 2} := by
         decide
@@ -1163,15 +1172,10 @@ private theorem isPseudomanifold_circle : circle.IsPseudomanifold 1 where
           RealizationCell.ext (h.trans (addSingletonsCell_val_val _ _).symm)
         simp +decide [e01, e12, e02, Subtype.ext_iff]
     · have hzero : OrderedSimplicialChain.boundary ℤ 0
-          (single e01 1 + single e12 1 - single e02 1) = 0 := by
-        rw [map_sub, map_add,
-          OrderedSimplicialChain.boundary_single_of_val_eq_pair ℤ (a := 0) (b := 1)
-            (addSingletonsCell_val_val _ _) (by decide),
-          OrderedSimplicialChain.boundary_single_of_val_eq_pair ℤ (a := 1) (b := 2)
-            (addSingletonsCell_val_val _ _) (by decide),
-          OrderedSimplicialChain.boundary_single_of_val_eq_pair ℤ (a := 0) (b := 2)
-            (addSingletonsCell_val_val _ _) (by decide)]
-        abel
+          (single e01 1 + single e12 1 - single e02 1) = 0 :=
+        OrderedSimplicialChain.boundary_single_add_single_sub_single_of_val_eq_pair ℤ
+          (addSingletonsCell_val_val _ _) (addSingletonsCell_val_val _ _)
+          (addSingletonsCell_val_val _ _) (by decide) (by decide)
       simp [hzero] at hτ
 
 private theorem pseudomanifoldBoundary_circle : circle.pseudomanifoldBoundary 1 = ⊥ := by

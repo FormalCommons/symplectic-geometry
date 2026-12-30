@@ -1030,12 +1030,11 @@ theorem orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafInteriorStal
   have hr : r x = x := Subtype.ext hfx
   have hnat := eqToHom_naturality
     (fun y : I.interior M ↦ (orientationSheafInteriorStalkIso k M I y).hom) hr
-  have key := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
-    k I I f hf x
   -- moving the target point `r x` of the map of local homology to `x`
   rw [orientationSheafStalkEndOfIsHomeomorph_def, Category.assoc,
     ← TauCeti.localHomologyMap_comp_eqToHom _ (f := r.toContinuousMap) (T := {r x})
-    (fun _ h ↦ r.injective h) (congrArg ({·}) hr), ← reassoc_of% key]
+    (fun _ h ↦ r.injective h) (congrArg ({·}) hr),
+    ← orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom_assoc]
   -- `exact`: the stalk at `f x` is the stalk at the point `r x` of `M°` only by unfolding `r`
   exact (congrArg ((orientationSheafStalkIsoOfIsHomeomorph k I I f hf x).hom ≫ ·)
     hnat.symm).trans (Category.assoc _ _ _).symm
