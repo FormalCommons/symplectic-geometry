@@ -59,6 +59,9 @@ translations stay, it does not remove every symmetry. Its parameters can be give
 * `SymplecticGeometry.Floer.TrajectoryDomain.length_moveSpecialPoints` and
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_moveSpecialPoints`: the moved domain has
   the cylinders of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.breakNode_moveSpecialPoints` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.breakNode_stratumDeform`: it has the break nodes of
+  `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_moveSpecialPoints` and
   `SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex_moveSpecialPoints`: each component is
   attached to the same cylinder as in `D`.
@@ -169,6 +172,30 @@ theorem cylinders_moveSpecialPoints (i : Fin ((D.moveSpecialPoints x hx hfix).le
   · exact (TreeCurve.dist_serreGraph_moveSpecialPoints hx _ _).trans
       ((D.dist_cylinders _).trans (Fin.val_cast _ i))
 
+/-- **The moved trajectory domain has the breaks of `D`**: the branch of its break `j` is the
+branch of the break of `D` of the same index. -/
+@[simp]
+theorem breakBranch_moveSpecialPoints (j : Fin (D.moveSpecialPoints x hx hfix).length) :
+    (D.moveSpecialPoints x hx hfix).breakBranch j =
+      D.breakBranch (Fin.cast (length_moveSpecialPoints hx hfix) j) := by
+  refine D.isTree.isAcyclic.eq_of_crosses_of_src_eq
+    ((TreeCurve.crosses_serreGraph_moveSpecialPoints_iff hx).1
+      ((D.moveSpecialPoints x hx hfix).breakBranch_spec j).1)
+    (D.breakBranch_spec _).1 ?_
+  refine (TreeCurve.src_serreGraph_moveSpecialPoints hx _).symm.trans <|
+    ((D.moveSpecialPoints x hx hfix).src_breakBranch j).trans <|
+      (cylinders_moveSpecialPoints hx hfix _).trans ?_
+  rw [src_breakBranch]
+  exact congrArg D.cylinders (Fin.ext rfl)
+
+/-- **The moved trajectory domain has the break nodes of `D`**: its node between the cylinders
+`j` and `j + 1` is the node of `D` between the cylinders of the same indices. -/
+@[simp]
+theorem breakNode_moveSpecialPoints (j : Fin (D.moveSpecialPoints x hx hfix).length) :
+    (D.moveSpecialPoints x hx hfix).breakNode j =
+      D.breakNode (Fin.cast (length_moveSpecialPoints hx hfix) j) := by
+  rw [breakNode_def, breakBranch_moveSpecialPoints, breakNode_def]
+
 /-- **Each component of the moved trajectory domain is attached to the same cylinder as in
 `D`.** -/
 @[simp]
@@ -274,6 +301,23 @@ theorem cylinders_stratumDeform (i : Fin ((D.stratumDeform s hs hs₀).length + 
     (D.stratumDeform s hs hs₀).cylinders i =
       D.cylinders (Fin.cast (congrArg (· + 1) (length_stratumDeform hs hs₀)) i) :=
   cylinders_moveSpecialPoints _ _ i
+
+/-- The deformation of a trajectory domain along its stratum has the breaks of `D`: the branch
+of its break `j` is the branch of the break of `D` of the same index. -/
+@[simp]
+theorem breakBranch_stratumDeform (j : Fin (D.stratumDeform s hs hs₀).length) :
+    (D.stratumDeform s hs hs₀).breakBranch j =
+      D.breakBranch (Fin.cast (length_stratumDeform hs hs₀) j) :=
+  breakBranch_moveSpecialPoints _ _ j
+
+/-- **The deformation of a trajectory domain along its stratum has the break nodes of `D`**: its
+node between the cylinders `j` and `j + 1` is the node of `D` between the cylinders of the same
+indices. -/
+@[simp]
+theorem breakNode_stratumDeform (j : Fin (D.stratumDeform s hs hs₀).length) :
+    (D.stratumDeform s hs hs₀).breakNode j =
+      D.breakNode (Fin.cast (length_stratumDeform hs hs₀) j) :=
+  breakNode_moveSpecialPoints _ _ j
 
 /-- Each component of the deformation of a trajectory domain along its stratum is attached to
 the same cylinder as in `D`. -/
