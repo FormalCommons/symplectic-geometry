@@ -329,16 +329,16 @@ theorem unstableSetBoxChartEquiv_def (hp : p ∈ q.source) (hp0 : q p = 0)
   (rfl)
 
 /-- The value of `SymplecticGeometry.unstableSetBoxChartEquiv`, as a vector: the image under the
-inverse of `SymplecticGeometry.unstableSetChartKerEquiv` at `p` of the image of `v` under
+inverse of `SymplecticGeometry.unstableTangentChartKerEquiv` of the image of `v` under
 `SymplecticGeometry.unstableSetChartKerEquiv` at `z`. -/
 theorem coe_unstableSetBoxChartEquiv_apply (hp : p ∈ q.source) (hp0 : q p = 0)
     {z : M} (hz : z ∈ q.source) (hzρ : ‖q z‖ < ρ) (hPz : P (q z) = 0)
     (v : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)) :
     (unstableSetBoxChartEquiv g hf hn hq hρq hU hp hp0 hz hzρ hPz v :
         TangentSpace 𝓘(ℝ, E) p) =
-      ((unstableSetChartKerEquiv g hf hn hq hρq hU hp
-          (by simpa [hp0] using (norm_nonneg _).trans_lt hzρ) (by simp [hp0])).symm
-        (unstableSetChartKerEquiv g hf hn hq hρq hU hz hzρ hPz v) : E) :=
+      ((unstableTangentChartKerEquiv g hf hn hq hρq hU ((norm_nonneg _).trans_lt hzρ) hp
+          hp0).symm (unstableSetChartKerEquiv g hf hn hq hρq hU hz hzρ hPz v) :
+        TangentSpace 𝓘(ℝ, E) p) :=
   (rfl)
 
 /-- **The formula of the box-chart isomorphism.** The differential of `q` at `p` sends the image
@@ -351,8 +351,8 @@ theorem mfderiv_unstableSetBoxChartEquiv_apply (hp : p ∈ q.source) (hp0 : q p 
         TangentSpace 𝓘(ℝ, E) p) =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q z (v : E) := by
   rw [coe_unstableSetBoxChartEquiv_apply,
-    ← coe_unstableSetChartKerEquiv_apply g hf hn hq hρq hU hp
-      (by simpa [hp0] using (norm_nonneg _).trans_lt hzρ) (by simp [hp0]),
+    ← coe_unstableTangentChartKerEquiv_apply g hf hn hq hρq hU ((norm_nonneg _).trans_lt hzρ)
+      hp hp0,
     LinearEquiv.apply_symm_apply, coe_unstableSetChartKerEquiv_apply]
 
 /-- **The box-chart isomorphism at the critical point is the identity**, on the underlying

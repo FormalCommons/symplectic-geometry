@@ -25,16 +25,22 @@ homeomorphisms `regLocusCircleAct I z`; its slice hypothesis is
 
 For a locally orientable `𝒜`, the isomorphism
 `VirtualOrientationPullbackData.virtualOrientationSheafIso` of this map then identifies the
-pullback of the virtual orientation sheaf `𝔬_X` along `z • ·` with `𝔬_X`.
+pullback of the virtual orientation sheaf `𝔬_X` along `z • ·` with `𝔬_X`. The identity and
+composition laws of these isomorphisms
+(`VirtualOrientationPullbackData.ofIsLocalHomeomorph_virtualOrientationSheafIso_id` and `_comp`)
+make them an action of the circle on `𝔬_X` over its action on `X`.
 
 ## Main definitions and results
 
 * `SymplecticGeometry.CircleEquivariantAtlas.virtualOrientationPullbackData`: the action of `z` as
   a map of atlases from `𝒜` to itself over `z • ·`.
-* `SymplecticGeometry.CircleEquivariantAtlas.virtualOrientationSheafIso`: the pullback of `𝔬_X`
+* `SymplecticGeometry.CircleEquivariantAtlas.orientationSheafAction`: the pullback of `𝔬_X`
   along `z • ·` is isomorphic to `𝔬_X`, by an isomorphism that the chart isomorphisms of `𝒜`
   determine
-  (`pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso`).
+  (`pullback_mapIso_orientationSheafAction_trans_virtualOrientationSheafChartIso`).
+* `SymplecticGeometry.CircleEquivariantAtlas.orientationSheafAction_one`,
+  `SymplecticGeometry.CircleEquivariantAtlas.orientationSheafAction_mul`: these isomorphisms are
+  an action, at `1` and at `z * w`.
 
 The file follows `SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationShrinking`, which
 does the same for the open embeddings of a shrinking over the identity of `X`.
@@ -123,28 +129,32 @@ theorem virtualOrientationPullbackData_chartIso (h : 𝒜.IsLocallyOrientable) (
 `𝒜` with an action `𝒮` of the circle and `z : Circle`, the pullback of the virtual orientation
 sheaf `𝔬_X` of `𝒜` along the homeomorphism `z • ·` of `X` is isomorphic to `𝔬_X`: the
 isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIso` of
-`𝒮.virtualOrientationPullbackData k z`. -/
-def virtualOrientationSheafIso (h : 𝒜.IsLocallyOrientable) (z : Circle) :
+`𝒮.virtualOrientationPullbackData k z`. These isomorphisms are an action of the circle on `𝔬_X`
+over its action on `X` (`orientationSheafAction_one`, `orientationSheafAction_mul`).
+
+Milestone: *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`), the lift of the action to
+the virtual orientation sheaf. -/
+def orientationSheafAction (h : 𝒜.IsLocallyOrientable) (z : Circle) :
     (Sheaf.pullback _ (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)).obj
         (𝒜.virtualOrientationSheaf k) ≅
       𝒜.virtualOrientationSheaf k :=
   (𝒮.virtualOrientationPullbackData k z).virtualOrientationSheafIso h h
 
-theorem virtualOrientationSheafIso_def (h : 𝒜.IsLocallyOrientable) (z : Circle) :
-    𝒮.virtualOrientationSheafIso k h z =
+theorem orientationSheafAction_def (h : 𝒜.IsLocallyOrientable) (z : Circle) :
+    𝒮.orientationSheafAction k h z =
       (𝒮.virtualOrientationPullbackData k z).virtualOrientationSheafIso h h :=
   (rfl)
 
 /-- **The circle on the virtual orientation sheaf, on the charts.** The pullback of
-`virtualOrientationSheafIso` at `z` along the map `ψ_I : Z_I → X`, followed by the chart
+`orientationSheafAction` at `z` along the map `ψ_I : Z_I → X`, followed by the chart
 isomorphism `virtualOrientationSheafChartIso` of `𝒜` at `I`, is the identification of the two
 pullbacks of `𝔬_X` along the square `ofHom_regZeroSetCircleAct_comp_regZeroSetToBase`, then the
 pullback along the action of `z` on `Z_I` of the chart isomorphism at `I`, then
 `regZeroSetTwistedOrientationIso`. By `existsUnique_virtualOrientationSheafIso`, no other
 isomorphism has this property. -/
-theorem pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso
+theorem pullback_mapIso_orientationSheafAction_trans_virtualOrientationSheafChartIso
     (h : 𝒜.IsLocallyOrientable) (z : Circle) (I : Finset A) :
-    (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).mapIso (𝒮.virtualOrientationSheafIso k h z) ≪≫
+    (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).mapIso (𝒮.orientationSheafAction k h z) ≪≫
       𝒜.virtualOrientationSheafChartIso k h I =
     (Sheaf.pullbackCompIsoOfComm _
         (𝒮.ofHom_regZeroSetCircleAct_comp_regZeroSetToBase I z)).symm.app
@@ -152,9 +162,42 @@ theorem pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheaf
       (Sheaf.pullback _ (ofHom (𝒮.regZeroSetCircleAct I z).toContinuousMap)).mapIso
         (𝒜.virtualOrientationSheafChartIso k h I) ≪≫
       𝒮.regZeroSetTwistedOrientationIso k I z := by
-  rw [virtualOrientationSheafIso_def, ← virtualOrientationPullbackData_chartIso]
+  rw [orientationSheafAction_def, ← virtualOrientationPullbackData_chartIso]
   exact (𝒮.virtualOrientationPullbackData k z)
     |>.pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso h h I
+
+/-- **The action of the circle on the virtual orientation sheaf at `1`.** The isomorphism
+`orientationSheafAction` at `1` is the identification of the pullbacks of `𝔬_X` along
+`(1 : Circle) • ·` and along the identity of `X`, followed by the isomorphism `(𝟙 X)^* 𝔬_X ≅ 𝔬_X`
+of `TopCat.Sheaf.pullbackIdIso`. -/
+theorem orientationSheafAction_one (h : 𝒜.IsLocallyOrientable) :
+    𝒮.orientationSheafAction k h 1 =
+      eqToIso (by congr 2; ext x; simp) ≪≫
+        (Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k) := by
+  rw [orientationSheafAction_def]
+  -- `virtualOrientationPullbackData` is an application of `ofIsLocalHomeomorph`, whose identity
+  -- law closes the goal
+  exact VirtualOrientationPullbackData.ofIsLocalHomeomorph_virtualOrientationSheafIso_id
+    (eg := by ext x; simp) (eφ := fun I ↦ by ext x; simp)
+    (eψ := fun I ↦ by ext x; simp) ..
+
+/-- **The action of the circle on the virtual orientation sheaf at `z * w`.** Since
+`(z * w) • x = z • w • x`, the isomorphism `orientationSheafAction` at `z * w` is the
+identification of the pullback of `𝔬_X` along `(z * w) • ·` with the pullback along `w • ·` of
+its pullback along `z • ·` (`TopCat.Sheaf.pullbackCompIsoOfEq`), followed by the pullback along
+`w • ·` of `orientationSheafAction` at `z`, and then by `orientationSheafAction` at `w`. -/
+theorem orientationSheafAction_mul (h : 𝒜.IsLocallyOrientable) (z w : Circle) :
+    𝒮.orientationSheafAction k h (z * w) =
+      (Sheaf.pullbackCompIsoOfEq _ (by ext x; simp [mul_smul])).symm.app
+          (𝒜.virtualOrientationSheaf k) ≪≫
+        (Sheaf.pullback _ (ofHom (Homeomorph.smul w : X ≃ₜ X).toContinuousMap)).mapIso
+          (𝒮.orientationSheafAction k h z) ≪≫
+        𝒮.orientationSheafAction k h w := by
+  simp only [orientationSheafAction_def]
+  -- `virtualOrientationPullbackData` is an application of `ofIsLocalHomeomorph`, whose
+  -- composition law closes the goal
+  exact VirtualOrientationPullbackData.ofIsLocalHomeomorph_virtualOrientationSheafIso_comp
+    (eφ := fun I ↦ by ext x; simp) (eψ := fun I ↦ by ext x; simp) ..
 
 end SymplecticGeometry.CircleEquivariantAtlas
 
