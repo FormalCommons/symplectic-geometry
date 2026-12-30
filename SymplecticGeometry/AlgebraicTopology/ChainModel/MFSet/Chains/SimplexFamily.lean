@@ -567,12 +567,9 @@ theorem simplexFamilyHomotopy_hom_simplexChain {n : ℕ} (σ : (TopCat.toSSet.ob
 theorem d_simplexHomotopyGen_zero (f : C(PLCell.simplex.{u} 0, B)) :
     ((singularChains R).obj (TopCat.of (PLCell.simplex.{u} 0))).d 1 0
         (simplexHomotopyGen c hc hc₀ f) = 0 := by
-  have h := LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp
-    ((simplexFamilyHomotopy c f hc hc₀).comm 0)) (simplexChain (identitySimplex 0) 1)
-  rw [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex, zero_add,
-    simplexFamilyChainMap_f_zero (Z := TopCat.of (PLCell.simplex.{u} 0)) c f hc hc₀,
-    HomologicalComplex.id_f, ModuleCat.hom_add, LinearMap.add_apply, ModuleCat.hom_comp,
-    LinearMap.comp_apply, right_eq_add] at h
+  have h := (simplexFamilyHomotopy c f hc hc₀).comm_zero_apply (simplexChain (identitySimplex 0) 1)
+  rw [simplexFamilyChainMap_f_zero (Z := TopCat.of (PLCell.simplex.{u} 0)) c f hc hc₀,
+    HomologicalComplex.id_f, right_eq_add] at h
   rw [simplexHomotopyGen_def]
   exact h
 
@@ -585,12 +582,9 @@ theorem d_simplexHomotopyGen_succ {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B
       c f - simplexChain (identitySimplex (n + 1)) 1 - ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
         ((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{u} i))).f (n + 1)
           (simplexHomotopyGen c hc hc₀ (f.comp (PLCell.simplexFacetIncl i))) := by
-  have h := LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp
-    ((simplexFamilyHomotopy c f hc hc₀).comm (n + 1))) (simplexChain (identitySimplex (n + 1)) 1)
-  rw [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex, ModuleCat.hom_add,
-    ModuleCat.hom_add, LinearMap.add_apply, LinearMap.add_apply, ModuleCat.hom_comp,
-    ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply, HomologicalComplex.id_f,
-    ModuleCat.hom_id, LinearMap.id_apply, simplexFamilyChainMap_f_identitySimplex,
+  have h := (simplexFamilyHomotopy c f hc hc₀).comm_succ_apply n
+    (simplexChain (identitySimplex (n + 1)) 1)
+  rw [HomologicalComplex.id_f, ModuleCat.id_apply, simplexFamilyChainMap_f_identitySimplex,
     singularChains_d_simplexChain, map_sum, ← simplexHomotopyGen_def] at h
   have hS : ∑ i : Fin (n + 2), (simplexFamilyHomotopy c f hc hc₀).hom n (n + 1)
       ((-1 : ℤ) ^ (i : ℕ) • simplexChain ((TopCat.toSSet.obj (TopCat.of

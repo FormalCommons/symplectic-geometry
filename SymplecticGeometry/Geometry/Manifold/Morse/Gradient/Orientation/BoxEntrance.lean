@@ -38,7 +38,7 @@ whose readings in a `C¹` chart tend to that of `ι₀`, the same composites map
 for large `n`, onto graphs `{(τₙ u, u)}` over `B.unstable` of linear maps `τₙ` with a limit, and
 still carry the orientation of `C` to the one given by `or`. These are the graphs at the entrance
 of the box that
-`NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`
+`eventually_exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`
 follows through it.
 
 ## Main results
