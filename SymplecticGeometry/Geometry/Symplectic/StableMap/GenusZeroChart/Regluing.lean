@@ -167,17 +167,8 @@ private structure GenusZeroReglueGood (V : Set ((genusZeroChart r).ReglueParam b
     ((genusZeroChart r).markSection (.inr j) (genusZeroReglueBase ζ p))
   incl_glueLift : ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
     (genusZeroChart r).family.incl (genusZeroReglueGlueLift ζ p z) = genusZeroReglueGlue ζ p z
-  holomorphic_glueLift : ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
-    MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-        (genusZeroReglueGlueLift ζ p) z ∧
-      ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-          (genusZeroReglueGlueLift ζ p) z v ∈
-            (genusZeroChart r).family.verticalSpace (genusZeroReglueGlueLift ζ p z),
-        IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
-          ((genusZeroChart r).family.verticalStructure (genusZeroReglueGlueLift ζ p z)).toLinearMap
-          (LinearMap.codRestrict _
-            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 2 r).prod 𝓘(ℝ, ℂ))
-              (genusZeroReglueGlueLift ζ p) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)
+  isHolomorphicAt_glueLift : ∀ z ∈ ζ.plumbedDomain p.1 p.2.1, z ∉ ζ.remainingNodes p.1 p.2.1 →
+    (genusZeroChart r).family.IsHolomorphicAt (genusZeroReglueGlueLift ζ p) z
   fst_eq : ∀ j : Fin r, (p.2.2 j).1 = ((genusZeroTree b₀).marking.point (.inr j)).1
   base_zero_zero : p.2.2 ∈ ((genusZeroChart r).fibre b₀).marking.auxiliaryPositions →
     genusZeroReglueBase ζ ((0, 0, p.2.2) : (genusZeroChart r).ReglueParam b₀) =
@@ -205,7 +196,7 @@ private theorem eventually_genusZeroReglueGood :
     eventually_proj_genusZeroReglueGlue ζ, eventually_exists_genusZeroReglueGlue_eq ζ,
     eventually_genusZeroReglueGlue_eq_genusZeroReglueGlue_iff ζ,
     eventually_genusZeroReglueGlue_point_inl ζ, eventually_genusZeroReglueGlue_inr ζ,
-    eventually_incl_genusZeroReglueGlueLift ζ, eventually_holomorphic_genusZeroReglueGlueLift ζ,
+    eventually_incl_genusZeroReglueGlueLift ζ, eventually_isHolomorphicAt_genusZeroReglueGlueLift ζ,
     hx.continuousAt.eventually (eventually_all.2 fun j ↦
       (continuous_apply j).continuousAt.eventually
         ((isOpen_sigma_fst_preimage (σ := ((genusZeroChart r).fibre b₀).X)
@@ -241,7 +232,7 @@ def genusZeroRegluing : (genusZeroChart r).Regluing ζ :=
       ((hU.choose_spec.1 _ hq.1).continuousWithinAt_glue q.2).mono fun _ hq' ↦ hq'.2
     glueLift := genusZeroReglueGlueLift ζ
     incl_glueLift := fun _ hp ↦ (hU.choose_spec.1 _ hp).incl_glueLift
-    holomorphic_glueLift := fun _ hp ↦ (hU.choose_spec.1 _ hp).holomorphic_glueLift
+    isHolomorphicAt_glueLift := fun _ hp ↦ (hU.choose_spec.1 _ hp).isHolomorphicAt_glueLift
     contMDiffOn_glueLift := fun σ τ ↦
       (hV.choose_spec.2.2 σ τ).mono fun _ hq ↦ ⟨(hU.choose_spec.1 _ hq.1).mem_V, hq.2⟩
     iso := fun x hx hp ↦
