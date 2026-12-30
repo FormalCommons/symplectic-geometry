@@ -167,8 +167,9 @@ theorem genusZeroFibreHomeomorph_mem_nodes_iff (b : GenusZeroBase r)
 /-- **The normalization of the tree lifts into the smooth locus.** For `b : GenusZeroBase r`,
 there is a map `f` from the normalization of `genusZeroTree b` to `GenusZeroSmoothLocus r` such
 that, at every point `z` that is not a flag point, `f z` is the image of the class of `z` under
-`genusZeroFibreHomeomorph b` and `f` is holomorphic at `z` into the smooth locus of
-`genusZeroNodalCurveFamily r`. The map is `normalizationLift` read in `GenusZeroSmoothLocus r`. -/
+`genusZeroFibreHomeomorph b`, and `f` is holomorphic at `z` as a map into the smooth locus of the
+family (`NodalCurveFamily.IsHolomorphicAt`). The map is `normalizationLift` read in
+`GenusZeroSmoothLocus r`. -/
 theorem exists_genusZeroNormalizationLift (b : GenusZeroBase r) :
     ∃ f : (Σ i, (genusZeroTree b).toAuxiliaryMarkedCurve.X i) → GenusZeroSmoothLocus r,
       ∀ z ∉ flagPointSet (genusZeroTree b).toAuxiliaryMarkedCurve.data,

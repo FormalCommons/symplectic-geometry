@@ -32,7 +32,9 @@ nodes are the nodes outside `S`, and whose flag points are those of `d`, seen as
 classes of their components. Its Serre graph is the collapse
 (`TauCeti.NodalGluing.serreGraphContractNodesIso`), so it is a tree when the Serre graph of `d` is
 one, by Tau Ceti's `TauCeti.SerreGraph.IsTree.collapse`
-(`TauCeti.NodalGluing.isTree_serreGraph_contractNodes`). This follows the way
+(`TauCeti.NodalGluing.isTree_serreGraph_contractNodes`), and a forest when that of `d` is one, by
+`TauCeti.SerreGraph.IsAcyclic.collapse` (`TauCeti.NodalGluing.isAcyclic_serreGraph_contractNodes`).
+This follows the way
 `TauCeti.NodalGluing.serreGraphContractBridgeIso` treats the contraction of one bridge.
 
 When the Serre graph of `d` is a tree, two components lie in the same class exactly when every
@@ -64,6 +66,8 @@ in a class of its own
 ## Main results
 
 * `TauCeti.NodalGluing.isTree_serreGraph_contractNodes`: contracting nodes of a tree leaves a tree.
+* `TauCeti.NodalGluing.isAcyclic_serreGraph_contractNodes`: contracting nodes of a forest leaves a
+  forest.
 * `TauCeti.NodalGluing.FlagPairData.contractClass_eq_iff`: in a tree, two components lie in the
   same class exactly when every node crossed between them is in `S`.
 * `TauCeti.NodalGluing.crosses_serreGraph_contractNodes_iff`: in a forest, the crossings of the
@@ -244,6 +248,12 @@ Serre graph of the classes and the remaining nodes. -/
 theorem isTree_serreGraph_contractNodes (hT : (serreGraph d).IsTree) :
     (serreGraph (d.contractNodes S)).IsTree :=
   (serreGraphContractNodesIso d S).isTree_iff.1 (hT.collapse _ _)
+
+/-- **Contracting nodes of a forest leaves a forest.** If the Serre graph of `d` is acyclic, so is
+the Serre graph of the classes and the remaining nodes. -/
+theorem isAcyclic_serreGraph_contractNodes (hT : (serreGraph d).IsAcyclic) :
+    (serreGraph (d.contractNodes S)).IsAcyclic :=
+  (serreGraphContractNodesIso d S).isAcyclic_iff.1 (hT.collapse _ _)
 
 /-- **The crossings of the remaining nodes.** If the Serre graph of `d` is a forest, the path in
 the graph of classes from the class of `i` to the class of `j` crosses the branch `(f, b)` of a
