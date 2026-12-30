@@ -828,6 +828,12 @@ theorem val_hom_keepPreTrajectoryFunctor_map (hG : KeepsPreTrajectory Φ G) (f :
   -- As in `keepPreTrajectoryFunctor`.
   exact (keepPreTrajectoryHom_def _ f).symm
 
+/-- The functor of a map that keeps the pre-trajectory of a faithful functor `Φ` is faithful. -/
+instance faithful_keepPreTrajectoryFunctor [Φ.Faithful] (hG : KeepsPreTrajectory Φ G) :
+    (keepPreTrajectoryFunctor hG).Faithful := by
+  unfold keepPreTrajectoryFunctor
+  infer_instance
+
 /-- A map that keeps the pre-trajectory of `Φ` **reflects arrows** when, conversely, the
 isomorphism of pre-trajectories of each arrow `G c ⟶ G c'`, read between the pre-trajectories of
 `Φ.obj c` and `Φ.obj c'`, keeps their thickening data. -/
@@ -861,9 +867,6 @@ def KeepsPreTrajectory.ReflectsArrows.fullyFaithful {hG : KeepsPreTrajectory Φ 
   have := hΦ.full
   have := hΦ.faithful
   have := h.full
-  have : (keepPreTrajectoryFunctor hG).Faithful := by
-    unfold keepPreTrajectoryFunctor
-    infer_instance
   .ofFullyFaithful _
 
 end KeepPreTrajectory

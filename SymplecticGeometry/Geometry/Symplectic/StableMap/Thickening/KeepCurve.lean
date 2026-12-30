@@ -120,6 +120,12 @@ theorem homToElements_keepCurveFunctor_map (hG : KeepsCurve Φ G) (f : c ⟶ c')
   rw [Functor.map_liftOfFaithful_map, Functor.comp_map, toElementsFunctor_map, eqToIso.hom,
     eqToIso.inv, keepCurveHom_def]
 
+/-- The functor of a map that keeps the curve of a faithful functor `Φ` is faithful. -/
+instance faithful_keepCurveFunctor [Φ.Faithful] (hG : KeepsCurve Φ G) :
+    (keepCurveFunctor hG).Faithful := by
+  unfold keepCurveFunctor
+  infer_instance
+
 variable {G : ThickenedMap Jfam β A → ThickenedMap Jfam' β' A'}
 
 /-- A map that keeps the curve **reflects arrows** when, conversely, the isomorphism of curves of
@@ -148,9 +154,6 @@ theorem KeepsCurve.ReflectsArrows.full {hG : KeepsCurve (𝟭 _) G} (h : hG.Refl
 def KeepsCurve.ReflectsArrows.fullyFaithful {hG : KeepsCurve (𝟭 _) G} (h : hG.ReflectsArrows) :
     (keepCurveFunctor hG).FullyFaithful :=
   have := h.full
-  have : (keepCurveFunctor hG).Faithful := by
-    unfold keepCurveFunctor
-    infer_instance
   .ofFullyFaithful _
 
 end ThickenedMap
