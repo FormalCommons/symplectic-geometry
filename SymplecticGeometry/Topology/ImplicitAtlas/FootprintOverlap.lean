@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import TauCeti.Data.Finset.Pi
 import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
 import SymplecticGeometry.Topology.Homeomorph.Subtype.Inter
+import SymplecticGeometry.Topology.Maps.Closed
 
 /-!
 # The footprint map over the overlap of two regular footprints
@@ -75,7 +76,10 @@ Tau Ceti's `TauCeti.ImplicitAtlas.Core.baseHomeomorph_footprintMap_mem_footprint
   and `footprintInterIsoInf I J`
   (`regZeroSetOverlapHom_comp_ofHomRestrictPreimage_comp_footprintInterIsoInf_hom`).
   It sends a point to its footprint (`coe_regZeroSetOverlapFootprint_apply`) and is
-  `Γ_J`-invariant (`regZeroSetOverlapFootprint_restrictAction`).
+  `Γ_J`-invariant (`regZeroSetOverlapFootprint_restrictAction`). It is open
+  (`isOpenMap_regZeroSetOverlapFootprint`) and onto (`surjective_regZeroSetOverlapFootprint`),
+  and its fibres are `Γ_J`-orbits (`exists_restrictAction_eq_of_regZeroSetOverlapFootprint_eq`),
+  so it is a closed map (`isClosedMap_regZeroSetOverlapFootprint`).
 
 ## References
 
@@ -587,6 +591,49 @@ theorem regZeroSetOverlapFootprint_restrictAction {I J : Finset A} (h : I ⊆ J)
   exact comp_apply_eq_of_apply_eq
     (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage_restrictAction h)
     (𝒜.footprintInterIsoInf I J).hom g x
+
+/-- For `I ⊆ J`, the footprint map `regZeroSetOverlapFootprint h : L → V_I ⊓ V_J` is an open
+map. -/
+theorem isOpenMap_regZeroSetOverlapFootprint {I J : Finset A} (h : I ⊆ J) :
+    IsOpenMap (𝒜.regZeroSetOverlapFootprint h) := by
+  rw [regZeroSetOverlapFootprint_def, ConcreteCategory.coe_comp, ConcreteCategory.coe_comp]
+  exact (homeoOfIso (𝒜.footprintInterIsoInf I J)).isOpenMap.comp
+    (((𝒜.isOpenMap_regZeroSetFootprint I).restrictPreimage _).comp
+      (𝒜.isOpenMap_regZeroSetOverlapHom h))
+
+/-- For `I ⊆ J`, the footprint map `regZeroSetOverlapFootprint h : L → V_I ⊓ V_J` is onto. -/
+theorem surjective_regZeroSetOverlapFootprint {I J : Finset A} (h : I ⊆ J) :
+    Function.Surjective (𝒜.regZeroSetOverlapFootprint h) := by
+  rw [regZeroSetOverlapFootprint_def, ConcreteCategory.coe_comp, ConcreteCategory.coe_comp]
+  exact (homeoOfIso (𝒜.footprintInterIsoInf I J)).surjective.comp
+    ((Set.restrictPreimage_surjective _ (𝒜.surjective_regZeroSetFootprint I)).comp
+      (𝒜.surjective_regZeroSetOverlapHom h))
+
+/-- For `I ⊆ J`, two points of `L` with the same image under the footprint map
+`regZeroSetOverlapFootprint h` differ by an element of `Γ_J`, acting by the action restricted to
+`L`. -/
+theorem exists_restrictAction_eq_of_regZeroSetOverlapFootprint_eq {I J : Finset A} (h : I ⊆ J)
+    (x y : TopCat.of ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I)))
+    (hxy : 𝒜.regZeroSetOverlapFootprint h x = 𝒜.regZeroSetOverlapFootprint h y) :
+    ∃ g : (α : J) → Γ α,
+      restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
+        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
+          (𝒜.mapsTo_regLocusAct_regZeroSet J)) _
+        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
+          (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)) g x = y := by
+  have hxy' := congrArg Subtype.val hxy
+  rw [coe_regZeroSetOverlapFootprint_apply, coe_regZeroSetOverlapFootprint_apply] at hxy'
+  obtain ⟨g, hg⟩ := 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq (Subtype.ext hxy')
+  exact ⟨g, Subtype.ext ((restrictAction_apply_coe _ _ _ g x).trans hg)⟩
+
+/-- **The footprint map `L → V_I ⊓ V_J` is closed**, for `I ⊆ J`: it is an open map onto
+`V_I ⊓ V_J` whose fibres are orbits of the finite group `Γ_J`
+(`IsOpenMap.isClosedMap_of_fiber_eq_orbit`). -/
+theorem isClosedMap_regZeroSetOverlapFootprint {I J : Finset A} (h : I ⊆ J) :
+    IsClosedMap (𝒜.regZeroSetOverlapFootprint h) :=
+  (𝒜.isOpenMap_regZeroSetOverlapFootprint h).isClosedMap_of_fiber_eq_orbit _
+    (𝒜.surjective_regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+    (𝒜.exists_restrictAction_eq_of_regZeroSetOverlapFootprint_eq h)
 
 end TauCeti.ImplicitAtlasWithBoundary
 

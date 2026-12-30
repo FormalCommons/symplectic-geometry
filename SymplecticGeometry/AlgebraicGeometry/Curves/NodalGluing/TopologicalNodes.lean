@@ -13,7 +13,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.Topology.Connected.PuncturedNhds
 import TauCeti.Geometry.Manifold.Connected
 import TauCeti.Topology.Constructions.Basic
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TauCeti.LinearAlgebra.Complex.Finrank
 
 /-!
 # The nodes of a glued curve are determined by its topology
@@ -195,7 +195,7 @@ theorem mem_nodeSet_iff_of_homeomorph_complex [∀ i, ChartedSpace ℂ (X i)]
     [Finite Flag'] (h : GluedCurve d ≃ₜ GluedCurve d') (z : GluedCurve d) :
     h z ∈ nodeSet d' ↔ z ∈ nodeSet d :=
   mem_nodeSet_iff_of_homeomorph_of_one_lt_rank
-    (by rw [Complex.rank_real_complex]; exact Cardinal.one_lt_two) h z
+    Complex.one_lt_rank_real_complex h z
 
 end NodalGluing
 
