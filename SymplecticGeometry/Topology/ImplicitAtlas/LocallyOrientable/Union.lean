@@ -96,24 +96,27 @@ theorem IsLocallyOrientable.union (h₁ : 𝒜₁.IsLocallyOrientable) (h₂ : �
           (isLocallyOrientable_iff.1 h₂).1 I y ((inr_mem_regLocus_union 𝒜₁ 𝒜₂).1 hz)
             ((inr_mem_boundary_union 𝒜₁ 𝒜₂).not.1 hzb)
             ((inr_mem_kuranishiZeroSet_union 𝒜₁ 𝒜₂).1 hz₀)
-  · -- On the boundary atlas: a point of `∂X₁_I ⊕ ∂X₂_I` lies in one of the two summands.
+  · -- On the boundary atlas: a point of `∂X₁_I ⊕ ∂X₂_I` lies in one of the two summands. The
+    -- boundary atlases act through `ImplicitAtlas.restrictAct`, which `boundaryAct` names.
     rw [regLocus_boundaryAtlas, mem_preimage] at hz
     rw [mem_kuranishiZeroSet_boundaryAtlas] at hz₀
     obtain ⟨x | y, hzb⟩ := z
-    · exact (forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding (𝒜₁.union 𝒜₂)
-        𝒜₁ .inl (ImplicitAtlas.unionAct_inl I) (fun _ ↦ inl_mem_boundary_union 𝒜₁ 𝒜₂)
-        ⟨x, (inl_mem_boundary_union 𝒜₁ 𝒜₂).1 hzb⟩).2 <|
-          ImplicitAtlas.isLocallyOrientable_iff.1 h₁.boundaryAtlas I _
-            (by rw [regLocus_boundaryAtlas]; exact (inl_mem_regLocus_union 𝒜₁ 𝒜₂).1 hz)
-            ((mem_kuranishiZeroSet_boundaryAtlas _).2
-              ((inl_mem_kuranishiZeroSet_union 𝒜₁ 𝒜₂).1 hz₀))
-    · exact (forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding (𝒜₁.union 𝒜₂)
-        𝒜₂ .inr (ImplicitAtlas.unionAct_inr I) (fun _ ↦ inr_mem_boundary_union 𝒜₁ 𝒜₂)
-        ⟨y, (inr_mem_boundary_union 𝒜₁ 𝒜₂).1 hzb⟩).2 <|
-          ImplicitAtlas.isLocallyOrientable_iff.1 h₂.boundaryAtlas I _
-            (by rw [regLocus_boundaryAtlas]; exact (inr_mem_regLocus_union 𝒜₁ 𝒜₂).1 hz)
-            ((mem_kuranishiZeroSet_boundaryAtlas _).2
-              ((inr_mem_kuranishiZeroSet_union 𝒜₁ 𝒜₂).1 hz₀))
+    · have key := ImplicitAtlas.isLocallyOrientable_iff.1 h₁.boundaryAtlas I
+        ⟨x, (inl_mem_boundary_union 𝒜₁ 𝒜₂).1 hzb⟩
+        (by rw [regLocus_boundaryAtlas]; exact (inl_mem_regLocus_union 𝒜₁ 𝒜₂).1 hz)
+        ((mem_kuranishiZeroSet_boundaryAtlas _).2 ((inl_mem_kuranishiZeroSet_union 𝒜₁ 𝒜₂).1 hz₀))
+      simpa only [boundaryAct_def] using
+        (forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding (𝒜₁.union 𝒜₂) 𝒜₁
+          .inl (ImplicitAtlas.unionAct_inl I) (fun _ ↦ inl_mem_boundary_union 𝒜₁ 𝒜₂)
+          ⟨x, (inl_mem_boundary_union 𝒜₁ 𝒜₂).1 hzb⟩).2 (by simpa only [boundaryAct_def] using key)
+    · have key := ImplicitAtlas.isLocallyOrientable_iff.1 h₂.boundaryAtlas I
+        ⟨y, (inr_mem_boundary_union 𝒜₁ 𝒜₂).1 hzb⟩
+        (by rw [regLocus_boundaryAtlas]; exact (inr_mem_regLocus_union 𝒜₁ 𝒜₂).1 hz)
+        ((mem_kuranishiZeroSet_boundaryAtlas _).2 ((inr_mem_kuranishiZeroSet_union 𝒜₁ 𝒜₂).1 hz₀))
+      simpa only [boundaryAct_def] using
+        (forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding (𝒜₁.union 𝒜₂) 𝒜₂
+          .inr (ImplicitAtlas.unionAct_inr I) (fun _ ↦ inr_mem_boundary_union 𝒜₁ 𝒜₂)
+          ⟨y, (inr_mem_boundary_union 𝒜₁ 𝒜₂).1 hzb⟩).2 (by simpa only [boundaryAct_def] using key)
 
 /-- If the union `𝒜₁.union 𝒜₂` of two atlases with boundary is locally orientable, then so is the
 first atlas `𝒜₁`. -/
