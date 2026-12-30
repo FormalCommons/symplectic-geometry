@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Trans
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSetSliceTrans
-import SymplecticGeometry.Topology.Sheaves.Compose
+import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 
 /-!
 # The composition law of the slice comparison on `W_IK`, for `I ⊆ J ⊆ K`
@@ -32,9 +32,9 @@ The proof is at the level of sheaves: it pulls that law back along the inclusion
 and matches the identifications of iterated pullbacks by `simp`, with the lemmas about
 `TopCat.Sheaf.pullbackCompCompIsoOfEq` and the twists moved past pullbacks with the
 coherence lemmas of `TopCat.Sheaf.pullbackSheafComposeIso` in
-`SymplecticGeometry.Topology.Sheaves.Compose`. The precomposition with the splitting and the twist
-by the cross identification `TauCeti.baseChangeOrientationModuleCrossIso` are first combined into
-one precomposition, which commutes with the pullback as a natural transformation.
+`SymplecticGeometry.Topology.Sheaves.Compose.Basic`. The precomposition with the splitting and the
+twist by the cross identification `TauCeti.baseChangeOrientationModuleCrossIso` are first combined
+into one precomposition, which commutes with the pullback as a natural transformation.
 
 ## References
 

@@ -3772,8 +3772,11 @@ Palais1960.
   automorphism of the stalk fixing the germ is the identity, which needs a
   generator: over $\mathbb Z/4$ the unit $3$ fixes the nonzero element $2$
   of $\mathbb Z/4$. Over a domain, or when $2$ is a unit and the action on
-  the stalk is by a sign as Pardon notes, a nonzero germ is enough; the
-  library does not prove these cases.
+  the stalk is by a sign as Pardon notes, a nonzero germ is enough. The
+  library proves the first of these cases, as
+  `SymplecticGeometry.CircleEquivariantAtlas.isLocallyCircleOrientable_of_germ_ne_zero`
+  (#31284), which asks for a domain `k` and germs that are nonzero; it does
+  not prove the case where `2` is a unit and `k` is not a domain.
 - **Compared with:** the plan and [Pardon2016], arXiv:1309.2370v6, the
   LaTeX source of the e-print, Definition 8.3.1 and the remark after it.
 - **Issue:** #30387.
