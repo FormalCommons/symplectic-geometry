@@ -33,7 +33,7 @@ followed by the projection onto `V` along `H`, carries the orientation of `B.uns
 
 ## Main results
 
-* `NegGradientBoxChart.eventually_map_range_prod_eq_graph_and_orientation_map_eq`:
+* `NegGradientBoxChart.eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq`:
   the graphs at the end and the orientation that they carry, as above.
 
 The chain rule splits the time-`(tₙ + s)` map at `φ_{tₙ} (B.read wₙ)`. The passage through the box
@@ -91,7 +91,7 @@ the graph `{v + ψₙ v}` of `ψₙ` over `V`, and `Aₙ` on the graph of `τₙ
 onto `V` along `H`, as a map from `B.unstable` to `V`, is a continuous linear equivalence carrying
 the orientation of `B.unstable` given by `or` to the image under `D` of
 `SymplecticGeometry.unstableSetOrientation g hf hr or` at `φ_s x₀`. -/
-theorem eventually_map_range_prod_eq_graph_and_orientation_map_eq
+theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r)
     (hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E)

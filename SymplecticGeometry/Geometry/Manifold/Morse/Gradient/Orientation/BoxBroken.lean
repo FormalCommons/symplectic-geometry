@@ -50,7 +50,7 @@ stays in the box until time `Tₙ - s₁ - s`. The bounded flow into the box car
 (`NegGradientBoxChart.exists_tendsto_eventually_map_range_eq_range_prod_and_orientation_map_eq`);
 the passage through the box and the bounded flow out of it carry those graphs to graphs over `V`,
 with the orientation given by `or` sent to the unstable orientation
-(`NegGradientBoxChart.eventually_map_range_prod_eq_graph_and_orientation_map_eq`);
+(`NegGradientBoxChart.eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq`);
 the two readings of `or` on `B.unstable` agree
 (`NegGradientBoxChart.map_unstableTangentEquivUnstable_eq_map_unstableEquivKer`). The chain rule at
 `φ_{s₁} yₙ` joins the two legs, the derivative of `B.q` cancelling against its inverse
@@ -181,7 +181,7 @@ theorem eventually_orientation_map_mfderiv_negGradientFlow_of_broken
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- A radius `δ` for the crossing of the box, and the times into and out of the box for it.
   obtain ⟨δ, hcross, hpass⟩ :=
-    ((B.eventually_map_range_prod_eq_graph_and_orientation_map_eq hr hind hind' or
+    ((B.eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq hr hind hind' or
       hρq hU).and (B.eventually_exists_passage_of_tendsto hr hρ (fun w hw h ↦ (hS w hw).1 h) hy₀
         hz₀ hy hT hyz)).exists
   obtain ⟨s₁, s, w, w₀, t, -, -, ht_eq, hs₁, hw₀, hs, hw, hread, -, hw₀q, ht, hwn, hx⟩ := hpass

@@ -23,7 +23,7 @@ pieces of the orbits of the `yₙ` from time `s₁` to time `Tₙ - s` then stay
 `ball 0 δ ×ˢ ball 0 δ` of `B.stable × B.unstable`. Read in `B`, this gives the hypotheses on the
 entrance and the passage of
 `NegGradientBoxChart.exists_continuousLinearEquiv_eq_and_orientation_map_eq` and of
-`NegGradientBoxChart.eventually_map_range_prod_eq_graph_and_orientation_map_eq`.
+`NegGradientBoxChart.eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq`.
 
 ## Main results
 
