@@ -73,7 +73,7 @@ manifold with boundary `(Y, B)` of dimension `n` has empty boundary `B`. -/
 theorem boundary_eq_empty_of_halfSpaceFunctionalOrZero_eq_zero (h : IsManifoldBoundaryPair Y B n)
     (hf : halfSpaceFunctionalOrZero.{u} n.toNat = 0) : B = ∅ :=
   h.boundary_eq_empty_of_nonpos <| by
-    have := halfSpaceFunctionalOrZero_ne_zero_iff.not.1 (not_not.2 hf)
+    have := halfSpaceFunctionalOrZero_eq_zero_iff.1 hf
     omega
 
 /-- **Charts of a manifold with boundary on the model space.** If `(Y, B)` is a manifold with
