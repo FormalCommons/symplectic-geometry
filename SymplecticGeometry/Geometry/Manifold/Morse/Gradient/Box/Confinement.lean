@@ -421,19 +421,6 @@ theorem exists_pos_forall_negGradientFlow_mem_box
   rw [hvx, B.addLEquiv_symm_q_read hvq]
   exact ⟨B.read_mem_source hvq, hv⟩
 
-/-- For `r > 0`, the points near the critical point of a box chart lie in the source of `B.q`
-and are read by `B.addLEquiv.symm ∘ B.q` in the open box `ball 0 r ×ˢ ball 0 r`. -/
-theorem eventually_mem_source_and_mem_ball_prod
-    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (B : NegGradientBoxChart g hf c)
-    {r : ℝ} (hr : 0 < r) :
-    ∀ᶠ x in 𝓝 c, x ∈ B.q.source ∧
-      B.addLEquiv.symm (B.q x) ∈ ball (0 : B.stable) r ×ˢ ball (0 : B.unstable) r := by
-  have h0 : B.addL 0 ∈ B.q.target := by
-    rw [map_zero, ← B.apply_self]
-    exact B.q.map_source B.mem_source
-  simpa only [read_zero, addLEquiv_symm_q] using
-    B.eventually_mem_source_and_mem h0 (prod_mem_nhds (ball_mem_nhds _ hr) (ball_mem_nhds _ hr))
-
 /-- **Forward orbits in the stable set stay in a box chart.** Let `B` be a box chart at a
 nondegenerate critical point `c`, and give `B.stable` and `B.unstable` the norms of the metric `g`
 at `c`. Then there is `r₀ > 0` such that for every `0 < r ≤ r₀`, a point `x` of the stable set of
@@ -454,7 +441,8 @@ theorem exists_pos_forall_nonneg_negGradientFlow_mem_box_of_mem_stableSet
   refine ⟨r₀, hr₀, fun r hr hrr₀ x hx hxr hxs u hu ↦ ?_⟩
   -- The forward orbit of `x` is back in the open box at some time `t ≥ u`.
   obtain ⟨t, ⟨hts, htr⟩, hut⟩ :=
-    (((Flow.mem_stableSet.1 hxs).eventually (B.eventually_mem_source_and_mem_ball_prod hr)).and
+    (((Flow.mem_stableSet.1 hxs).eventually (B.eventually_mem_source_and_addLEquiv_symm_q_mem
+      (prod_mem_nhds (ball_mem_nhds _ hr) (ball_mem_nhds _ hr)))).and
       (eventually_ge_atTop u)).exists
   exact hpass r hrr₀ x hx hxr t hts (prod_mono ball_subset_closedBall ball_subset_closedBall htr)
     u ⟨hu, hut⟩
@@ -481,7 +469,8 @@ theorem exists_pos_forall_nonpos_negGradientFlow_mem_box_of_mem_unstableSet
   -- The backward orbit of `x` is in the open box at some time `t ≤ u`, and the passage from
   -- there to `x` goes through the image of `x` at time `u`.
   obtain ⟨t, ⟨hts, htr⟩, htu⟩ :=
-    (((Flow.mem_unstableSet.1 hxu).eventually (B.eventually_mem_source_and_mem_ball_prod hr)).and
+    (((Flow.mem_unstableSet.1 hxu).eventually (B.eventually_mem_source_and_addLEquiv_symm_q_mem
+      (prod_mem_nhds (ball_mem_nhds _ hr) (ball_mem_nhds _ hr)))).and
       (eventually_le_atBot u)).exists
   have hx' : φ (-t) (φ t x) = x := by rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
   have h := hpass r hrr₀ (φ t x) hts
