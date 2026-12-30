@@ -24,9 +24,8 @@ This bijection is a homeomorphism. The thick domain is compact and covers the pl
 (`CurveChart.BranchCoordinates.plumbedProj_image_thickDomain`), so the restriction of
 `ζ.plumbedProj p hp` to it is a quotient map onto the Hausdorff glued curve. On the thick domain
 `R.glue p` is continuous (the field `continuousOn_glue`), so it descends along this quotient map
-to a continuous map (`Topology.IsQuotientMap.lift`), which is the bijection. A continuous
-bijection from a compact space to a Hausdorff space is a homeomorphism
-(`Continuous.homeoOfEquivCompactToT2`).
+to a continuous map (`Topology.IsQuotientMap.lift`), which is the bijection. Its source is compact
+and its target Hausdorff, so its inverse is continuous too (`Continuous.homeoOfEquivCompactToT2`).
 No derivative in `(σ, τ)` is used: a regluing gives `glue` only continuously in them.
 
 ## Main definitions
