@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
+public import Mathlib.Topology.Sheaves.Functors
+public import Mathlib.Topology.Sheaves.SheafCondition.Sites
+public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!
 # Restricting a pushforward to an open, through an open of the source over it
@@ -16,8 +18,10 @@ preimage `f⁻¹(U)`, and let `e : U' → U` be a continuous map that agrees wit
 of `U`.
 So restricting `f_* G` to `U` is pushing the restriction of `G` to `U'` forward along `e`,
 naturally in `G`. For `U' = f⁻¹(U)` and `e` the restriction of `f`, this is
-`TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`; the generality lets
-`U'` be an open of `X` that is equal to `f⁻¹(U)` as a set but not as a term.
+`TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage` in
+`SymplecticGeometry.Topology.Sheaves.Restrict.Basic`, which is defined as that case of the
+isomorphism here; the generality lets `U'` be an open of `X` that is equal to `f⁻¹(U)` as a set but
+not as a term.
 
 ## Main declarations
 
@@ -27,8 +31,8 @@ naturally in `G`. For `U' = f⁻¹(U)` and `e` the restriction of `f`, this is
   `U` it is the restriction map of `G` along the equality
   `functor_obj_map_obj_eq_map_obj_functor_obj` of the image in `X` of `e⁻¹(V)` with `f⁻¹(V)`.
 
-Its construction follows that of
-`TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`.
+It is built, like Tau Ceti's `TopologicalSpace.Opens.sheafRestrictionCompositionIso`, from
+Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousComp'`.
 -/
 
 public section
