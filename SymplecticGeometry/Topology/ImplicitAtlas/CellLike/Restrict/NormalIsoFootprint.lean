@@ -323,7 +323,14 @@ theorem restrictNormalIso_footprintMap :
     sorry
   · -- the identifications of iterated pullbacks of the orientation sheaf of `Y_I`
     refine whisker_eq _ (whisker_eq _ ?_)
-    sorry
+    rw [Iso.comp_inv_eq]
+    simp only [Functor.map_comp, Category.assoc, Iso.app_hom]
+    rw [Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+      Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+      Sheaf.pullbackCompIsoOfEq_hom_app_comp_hom_app,
+      Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app,
+      Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app,
+      Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app]
 
 end Orientation
 
