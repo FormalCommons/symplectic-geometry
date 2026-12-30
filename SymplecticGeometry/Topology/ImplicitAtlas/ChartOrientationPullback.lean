@@ -25,7 +25,7 @@ action of `Γ_I` on `Z_I` and the map `p`, whose hypotheses the atlas gives:
 
 * `p` is open (`TauCeti.ImplicitAtlas.Core.isOpenMap_regZeroSetFootprint`), constant on orbits
   (`regZeroSetFootprint_restrictAction`), and its fibres are orbits
-  (`exists_restrictAction_eq_of_regZeroSetFootprint_eq`);
+  (`TauCeti.ImplicitAtlas.Core.exists_restrictAction_eq_of_regZeroSetFootprint_eq`);
 * a stabilizer acts on the stalks of `𝓕_I` by the identity
   (`IsLocallyOrientable.stalkAction_regZeroSetOrientationEquivariantStructure`, in
   `SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary` with the rest of the

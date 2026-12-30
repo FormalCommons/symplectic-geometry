@@ -395,7 +395,7 @@ constant. Then there are a rooted tree `T'` and an injective map `f` from its le
 `T` such that:
 
 * every level of `T` other than its root is `f b` for a level `b` of `T'`, and so is the root
-  when its sphere is not constant or it has at least two children;
+  exactly when its sphere is not constant or it has at least two children;
 * `f` reads the parents of `T'` off `T`: `b'` is the parent of `b` in `T'` exactly when `f b'` is
   the parent of `f b` in `T`;
 * the root of `T'` goes to the root of `T`, or to a child of it, and then the sphere of the root
@@ -418,8 +418,8 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
     (hne : (∃ a, a ≠ T.root) ∨ ¬ ∀ z z', u T.root z = u T.root z') :
     ∃ (T' : BubbleLevelTree w₀) (f : T'.ι → T.ι), Function.Injective f ∧
       (∀ a, a ≠ T.root → a ∈ Set.range f) ∧
-      (((∀ z z', u T.root z = u T.root z') → 2 ≤ Nat.card {c // T.parent c = some T.root}) →
-        T.root ∈ Set.range f) ∧
+      (T.root ∈ Set.range f ↔
+        ((∀ z z', u T.root z = u T.root z') → 2 ≤ Nat.card {c // T.parent c = some T.root})) ∧
       (∀ b b', T'.parent b = some b' ↔ T.parent (f b) = some (f b')) ∧
       (f T'.root = T.root ∨
         T.parent (f T'.root) = some T.root ∧ ∀ z z', u T.root z = u T.root z') ∧
@@ -439,7 +439,8 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       hasSameSpheres_erase hc
     refine ⟨T.erase T.root hsub hroot, fun b ↦ (eraseEquiv b).val,
       Subtype.val_injective.comp eraseEquiv.injective,
-      fun a ha ↦ ⟨eraseEquiv.symm ⟨a, ha⟩, by simp⟩, fun h ↦ absurd (h hc) (by omega),
+      fun a ha ↦ ⟨eraseEquiv.symm ⟨a, ha⟩, by simp⟩,
+      ⟨fun ⟨b, hb⟩ ↦ absurd hb (eraseEquiv b).property, fun h ↦ absurd (h hc) (by omega)⟩,
       fun _ _ ↦ erase_root_parent_eq_some_iff rfl,
       .inr ⟨by simp only [erase_root]; exact T.parent_eraseRoot_val_of_eq rfl, hc⟩, fun b hb ↦ ?_,
       hu.erase hc, hu.erase_root_infty hc, ⟨fun b hb ↦ ?_⟩, hss⟩
@@ -453,7 +454,8 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       have hc' : c.val ≠ T.root := fun e ↦ by simpa [e, parent_root] using c.property
       exact ⟨⟨eraseEquiv.symm ⟨c.val, hc'⟩,
         (erase_root_parent_eq_some_iff rfl).2 (by simpa using c.property)⟩, by simp⟩
-  · refine ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩, fun _ ↦ ⟨_, rfl⟩,
+  · refine ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩,
+      iff_of_true ⟨_, rfl⟩ fun hc ↦ not_lt.1 fun h ↦ hs ⟨hc, h⟩,
       fun _ _ ↦ Iff.rfl, .inl rfl, fun _ _ ↦ rfl, hu, rfl, ⟨fun b hb ↦ ?_⟩,
       .rfl⟩
     by_cases hb' : b = T.root
