@@ -200,8 +200,7 @@ theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
   -- The passage carries `(τₙ u, u)` to `(τₙ' (L u), L u)`, where `L` is invertible.
   obtain ⟨hLinv, hfst⟩ := ContinuousLinearMap.map_range_prod_eq_range_prod_iff.1 hgraph
   set L := ContinuousLinearMap.snd ℝ B.stable B.unstable ∘L
-    (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp T).comp B.addL) ∘L
-      (τ n).prod (.id ℝ B.unstable) with hL
+    B.readFDeriv (t n) (w n) ∘L (τ n).prod (.id ℝ B.unstable) with hL
   set G : LinearMap.ker (B.P : E →ₗ[ℝ] E) →L[ℝ] E :=
     (LinearMap.ker (B.P : E →ₗ[ℝ] E)).subtypeL +
       (LinearMap.range (B.P : E →ₗ[ℝ] E)).subtypeL ∘L φ' n with hG
@@ -210,7 +209,8 @@ theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
     have h := hfst u
     rw [← B.addL_addLEquiv_symm (T (B.addL (τ n u, u)))]
     have hR : B.addLEquiv.symm (T (B.addL (τ n u, u))) = (τ' n (L u), L u) :=
-      Prod.ext (by simpa [hL] using h.symm) (by simp [hL])
+      (B.readFDeriv_apply _ _ _).symm.trans <|
+        Prod.ext (by simpa [hL] using h.symm) (by simp [hL])
     rw [hR, addL_apply_eq_add, hG, hφ']
     simp [add_comm]
   set S := (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x) ∘L

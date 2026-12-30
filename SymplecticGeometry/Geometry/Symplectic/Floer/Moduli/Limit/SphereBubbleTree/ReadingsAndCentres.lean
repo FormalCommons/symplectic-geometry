@@ -56,7 +56,9 @@ In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 * `exists_readingsAndCentres`: readings and centres at the levels of `T`, the readings being
   eventually injective on the finite points, and the centres tending to the point `T.w` of each
   image level, except possibly at the roots of the trees `SB z`, where the theorem says nothing
-  of convergence.
+  of convergence;
+* `ReadingsAndCentres.compStrictMono`: readings and centres read along a subsequence, for the
+  trees of levels read along it.
 
 ## References
 
@@ -232,6 +234,61 @@ theorem exists_readingsAndCentres {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A
     rw [hpA, hwA]
     simpa [cA] using h
   exact ⟨⟨R, p, hR, hRA, hRB, hA, hA₀, hB, hB₀⟩, hRinj, htA, htB, htA₀⟩
+
+section compStrictMono
+
+variable {T}
+
+variable {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+  {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+  {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
+  {mA : A → ℝ} {mB : B → ℝ}
+  {SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (PA z) (s₀A z) (ε₀A z) (zA z)
+    (mA z)}
+  {fA : ∀ z, (SA z).ι → T.ι}
+  {SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
+    (mB z)}
+  {fB : ∀ z, (SB z).ι → T.ι} {χ : ℕ → ℕ}
+
+/-- **Readings and centres along a subsequence.** For a strictly increasing `χ`, readings and
+centres `D` at the levels of `T` for the trees of levels `SA z` and `SB z` give readings and
+centres for these trees read along `χ` (`TauCeti.SmoothTwoForm.BubbleTreeLevels.compStrictMono`),
+with the same maps of their levels into `T`: the reading and the centre at step `n` are those of
+`D` at step `χ n`. -/
+def ReadingsAndCentres.compStrictMono (D : T.ReadingsAndCentres SA fA SB fB) (hχ : StrictMono χ)
+    (hPA : ∀ z ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, PA z s ε w → PA z (s ∘ χ) (ε ∘ χ) w)
+    (hPB : ∀ z ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, PB z s ε w → PB z (s ∘ χ) (ε ∘ χ) w) :
+    T.ReadingsAndCentres (fun z ↦ (SA z).compStrictMono hχ (hPA z)) fA
+      (fun z ↦ (SB z).compStrictMono hχ (hPB z)) fB where
+  R c n := D.R c (χ n)
+  p c n := D.p c (χ n)
+  R_root n := D.R_root (χ n)
+  R_fA z i n y := (D.R_fA z i (χ n) y).trans
+    (SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono (SA z) hχ (hPA z) i n _).symm
+  R_fB z i n y := (D.R_fB z i (χ n) y).trans
+    (SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono (SB z) hχ (hPB z) i n _).symm
+  p_fA z j hj := funext fun n ↦ (congrFun (D.p_fA z j hj) (χ n)).trans
+    (congrFun (SmoothTwoForm.BubbleTreeLevels.compStrictMono_s' (SA z) hχ (hPA z) j) n).symm
+  p_fA_root z n := D.p_fA_root z (χ n)
+  p_fB z j hj := funext fun n ↦ (congrFun (D.p_fB z j hj) (χ n)).trans
+    (congrFun (SmoothTwoForm.BubbleTreeLevels.compStrictMono_s' (SB z) hχ (hPB z) j) n).symm
+  p_fB_root z n := D.p_fB_root z (χ n)
+
+variable (D : T.ReadingsAndCentres SA fA SB fB) (hχ : StrictMono χ)
+  (hPA : ∀ z ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, PA z s ε w → PA z (s ∘ χ) (ε ∘ χ) w)
+  (hPB : ∀ z ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, PB z s ε w → PB z (s ∘ χ) (ε ∘ χ) w)
+
+@[simp]
+theorem ReadingsAndCentres.compStrictMono_R :
+    (D.compStrictMono hχ hPA hPB).R = fun c n ↦ D.R c (χ n) :=
+  (rfl)
+
+@[simp]
+theorem ReadingsAndCentres.compStrictMono_p :
+    (D.compStrictMono hχ hPA hPB).p = fun c n ↦ D.p c (χ n) :=
+  (rfl)
+
+end compStrictMono
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
