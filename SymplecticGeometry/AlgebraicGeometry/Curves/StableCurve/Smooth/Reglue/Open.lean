@@ -194,9 +194,7 @@ private theorem reglueMove_line_image_mem_nhdsWithin_of_forall (h : 3 ≤ Fintyp
   have hγ0 : γ 0 = w := by simp [γ]
   have hγ : Tendsto γ (𝓝 0) (𝓝 w) := hγ0 ▸ (by fun_prop : Continuous γ).tendsto 0
   have hdet (s : ℂ) : (of ![w, γ s]).det = s * (of ![w, u]).det := by
-    simp only [γ, det_fin_two, of_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-      Matrix.cons_val_zero, Matrix.cons_val_one]
-    ring
+    rw [det_of_add_smul_right, det_of_self, zero_add]
   -- Near `0`, `s` is in `N`, and the line stays in the plumbed domain, off `0` and off the nodes
   -- that stay.
   have hgood : ∀ᶠ s in 𝓝 (0 : ℂ), s ∈ N ∧ γ s ∈ C.regluePlumbedDomain Z σ τ v ∧ γ s ≠ 0 ∧
