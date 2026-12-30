@@ -66,10 +66,12 @@ Nothing is attached to the limit cylinder, or to a limit sphere, at a point wher
 components or bubbles meet: the trees meeting there are merged, as in the proof of Theorem 5.3.1
 of McDuff and Salamon. A child whose attachment point tends to a bubbling point of its parent
 becomes a level, or lies in a neck, of the tree at that bubbling point; several children whose
-attachment points tend to one point that does not bubble hang under a new constant level. At a
-bubbling point of a limit cylinder, the trees of the root components that fall there are hung on
-the levels and in the necks of the tree of the cylinder there; at a point that does not bubble
-they are joined under one root, a new constant level if there are several of them. A component
+attachment points tend to one point that does not bubble hang under a tree of constant levels,
+the tree of rescaled differences of their attachment points. At a bubbling point of a limit
+cylinder, the trees of the root components that fall there are hung on the levels and in the
+necks of the tree of the cylinder there; at a point that does not bubble, if there are several of
+them, they are put in place of the leaves of the tree of rescaled differences of their attachment
+points (`Limit/RootTreeJoin.lean`). A component
 whose limit energy, with that of its descendants, is `0` leaves no tree. All this is done in
 `Limit/RootComponentTrees.lean`
 (`Trajectory.exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_eq_zero`)

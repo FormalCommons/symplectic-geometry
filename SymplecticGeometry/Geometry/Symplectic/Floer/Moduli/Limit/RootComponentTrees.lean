@@ -59,8 +59,9 @@ there.
   (`Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`,
   `SphereBubbleTree/Forest.lean`). A child whose attachment point tends to a bubbling point of its
   parent becomes a level, or lies in a neck, of the tree of that bubbling point; children whose
-  attachment points tend to one point that does not bubble hang under a new constant level, which
-  has at least two children. A tree with a constant level of fewer than two children is
+  attachment points tend to one point that does not bubble hang under a tree of constant levels,
+  the tree of rescaled differences of their attachment points, in which every constant level has
+  at least two children. A tree with a constant level of fewer than two children is
   contracted, so a component whose limit is constant does not break the stability of the tree.
 * At a bubbling point `z` of the limit cylinder, the trees of the root components that fall at `z`
   are hung on the levels and in the necks of the tree of the cylinder at `z`
@@ -327,7 +328,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     refine ⟨R, U, hU, ?_, hUW.trans (HasSameSpheres.rfl.sumElim hAW.symm)⟩
     rw [hUsum, ← Finset.sum_coe_sort A D]
     exact congrArg _ (Finset.sum_congr rfl fun a _ ↦ hD a)
-  · -- At a point that does not bubble: join the trees under one root.
+  · -- At a point that does not bubble: join the trees through the tree of rescaled differences.
     -- Smoothness and pseudoholomorphy for the structure of the level at `z`.
     set Q : (OnePoint ℂ → M) → Prop := fun u ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u ∧
       IsPseudoholomorphic OnePoint.almostComplexStructure (σ.J ((ℓ j).curve z.1)) u
