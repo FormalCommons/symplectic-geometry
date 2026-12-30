@@ -434,8 +434,7 @@ theorem stalkFunctor_map_virtualOrientationSheafChartIso_germ_orientationSheafAc
         ((Sheaf.stalkPullbackIso _ (𝒜.regZeroSetToBase I) (𝒜.virtualOrientationSheaf k) x).hom
           ((𝒜.virtualOrientationSheaf k).presheaf.germ _ _
             (Opens.mem_map.2 (show z • 𝒜.regZeroSetToBase I x ∈ V from
-              (show _ = z • 𝒜.regZeroSetToBase I x from
-                (𝒮.toThickeningMap z).regZeroSetToBase_regZeroSetMap I x) ▸ hxz))
+              𝒮.regZeroSetToBase_toThickeningMap_regZeroSetMap z I x ▸ hxz))
             ((𝒮.orientationSheafAction k h z).hom.hom.app _
               ((Sheaf.pullbackPushforwardUnit
                 (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)
@@ -525,8 +524,7 @@ theorem eventually_germ_orientationSheafAction_eq (h : 𝒜.IsLocallyOrientable)
   have hx0 : x ∈ (Opens.map (ofHom ((𝒮.toThickeningMap z₀).regZeroSetMap I))).obj
       ((Opens.map (𝒜.regZeroSetToBase I)).obj V) :=
     Opens.mem_map.2 (Opens.mem_map.2
-      (((𝒮.toThickeningMap z₀).regZeroSetToBase_regZeroSetMap I x :
-        _ = z₀ • 𝒜.regZeroSetToBase I x) ▸ hp))
+      (𝒮.regZeroSetToBase_toThickeningMap_regZeroSetMap z₀ I x ▸ hp))
   -- `stalkPullbackIso` and the chart are isomorphisms, so it suffices to compare the images
   have hinj : Function.Injective fun g ↦
       (Presheaf.stalkFunctor _ x).map (𝒜.virtualOrientationSheafChartIso k h I).hom.hom
@@ -538,8 +536,7 @@ theorem eventually_germ_orientationSheafAction_eq (h : 𝒜.IsLocallyOrientable)
     z₀ hx0 ((𝒜.virtualOrientationSheafChartIso k h I).hom.hom.app _
       ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I)
         (𝒜.virtualOrientationSheaf k)).app (Opposite.op V) s))] with z ⟨hxz, hz⟩
-  refine ⟨(show _ = z • 𝒜.regZeroSetToBase I x from
-    (𝒮.toThickeningMap z).regZeroSetToBase_regZeroSetMap I x) ▸ hxz, hinj
+  refine ⟨𝒮.regZeroSetToBase_toThickeningMap_regZeroSetMap z I x ▸ hxz, hinj
     ((𝒮.stalkFunctor_map_virtualOrientationSheafChartIso_germ_orientationSheafAction k h V s
         z I x hxz).trans
       (hz.trans (𝒮.stalkFunctor_map_virtualOrientationSheafChartIso_germ_orientationSheafAction

@@ -20,8 +20,8 @@ for families indexed by the compact sets of a space `X`. This file compares the 
 the circle pairs of `Z`, read as pairs, are Tau Ceti's pairs of `Z'` composed with `f`.
 
 The equality `Z'_(f K) = Z_K` is a hypothesis, which need not hold by definition, so the
-components are the isomorphisms of pairs `TopPair.ofSubsetIso` of the identity of `Y`, not
-identities.
+components are the isomorphisms of pairs `TopPair.ofSubsetIsoOfEq` of that equality, which are
+the identity of `Y` on ambient spaces, not identities.
 
 ## Main definitions and results
 
@@ -52,19 +52,6 @@ namespace SymplecticGeometry
 
 namespace CirclePair
 
-section
-
-variable {Y : Type*} [TopologicalSpace Y] {ι κ : Type*} {Z : ι → Set Y} {Z' : κ → Set Y} {f : ι → κ}
-
-/-- When `Z'_(f K) = Z_K`, a point lies outside `Z_K` if and only if it lies outside `Z'_(f K)`:
-the condition under which the identity of `Y` is an isomorphism of pairs
-`(Y, Y ∖ Z_K) ≅ (Y, Y ∖ Z'_(f K))`. -/
-lemma supportPairPresheafObjForgetIso_mem_compl_iff (h : ∀ K, Z' (f K) = Z K) (K : ι) (p : Y) :
-    p ∈ (Z K)ᶜ ↔ Homeomorph.refl Y p ∈ (Z' (f K))ᶜ := by
-  rw [Homeomorph.refl_apply, id_eq, h]
-
-end
-
 variable {A : Type u} {Γ : A → Type u} [∀ α, Group (Γ α)] {B : Finset A}
   (Y : TopCat.{u}) [MulAction Circle Y] [ContinuousSMul Circle Y] [MulAction ((α : B) → Γ α) Y]
   [ContinuousConstSMul ((α : B) → Γ α) Y] [SMulCommClass ((α : B) → Γ α) Circle Y]
@@ -85,12 +72,11 @@ def supportPairPresheafObjForgetIso (K : ι) :
     (supportPairPresheaf Y Z hZ hGZ).obj (Opposite.op K) ⋙ forget.{u} ≅
       (TauCeti.ImplicitAtlas.supportPairPresheaf Y Z' hZ').obj (Opposite.op (f K)) :=
   NatIso.ofComponents
-    (fun _ ↦ TopPair.ofSubsetIso (Homeomorph.refl Y)
-      (supportPairPresheafObjForgetIso_mem_compl_iff h K))
+    (fun _ ↦ TopPair.ofSubsetIsoOfEq (congrArg compl (h K).symm))
     fun {x y} g ↦ by
       obtain rfl : x = SingleObj.star _ := rfl
       obtain rfl : y = SingleObj.star _ := rfl
-      rw [TopPair.ofSubsetIso_hom]
+      rw [TopPair.ofSubsetIsoOfEq_hom]
       -- Both composites are induced by `g • ·` on `Y`; the action of `g` on the circle pairs is
       -- `TopPair.ofSubsetMap` by `forget_map_ofActionFunctor_map`, and on Tau Ceti's pairs by
       -- definition.
@@ -103,16 +89,14 @@ def supportPairPresheafObjForgetIso (K : ι) :
 `(Y, Y ∖ Z_K) ≅ (Y, Y ∖ Z'_(f K))` induced by the identity of `Y`. -/
 lemma supportPairPresheafObjForgetIso_hom_app (K : ι) (P : SingleObj ((α : B) → Γ α)) :
     (supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).hom.app P =
-      (TopPair.ofSubsetIso (Homeomorph.refl Y)
-        (supportPairPresheafObjForgetIso_mem_compl_iff h K)).hom :=
+      (TopPair.ofSubsetIsoOfEq (congrArg compl (h K).symm)).hom :=
   (rfl)
 
 /-- The inverses of the components of `supportPairPresheafObjForgetIso` are the isomorphisms of
 pairs `(Y, Y ∖ Z'_(f K)) ≅ (Y, Y ∖ Z_K)` induced by the identity of `Y`. -/
 lemma supportPairPresheafObjForgetIso_inv_app (K : ι) (P : SingleObj ((α : B) → Γ α)) :
     (supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).inv.app P =
-      (TopPair.ofSubsetIso (Homeomorph.refl Y)
-        (supportPairPresheafObjForgetIso_mem_compl_iff h K)).inv :=
+      (TopPair.ofSubsetIsoOfEq (congrArg compl (h K).symm)).inv :=
   (rfl)
 
 -- Not `@[simp]`: rewriting the map of ambient spaces to `𝟙 (TopCat.of Y)` inside a composite
@@ -127,8 +111,9 @@ lemma supportPairPresheafObjForgetIso_hom_app_fst (K : ι) (P : SingleObj ((α :
     Eq (α := TopCat.of Y ⟶ TopCat.of Y)
       (TopPair.Hom.fst ((supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).hom.app P))
       (𝟙 (TopCat.of Y)) := by
-  rw [supportPairPresheafObjForgetIso_hom_app, TopPair.ofSubsetIso_hom_fst]
-  -- `Homeomorph.refl Y`, as a morphism of `TopCat`, is `𝟙 Y` by definition.
+  rw [supportPairPresheafObjForgetIso_hom_app, TopPair.ofSubsetIsoOfEq_hom_fst]
+  -- The identity is that of the ambient space of the pair, which is `TopCat.of Y` only after
+  -- unfolding the pair.
   rfl
 
 -- Not `@[simp]`, for the reason given at `supportPairPresheafObjForgetIso_hom_app_fst`.
@@ -138,7 +123,7 @@ lemma supportPairPresheafObjForgetIso_inv_app_fst (K : ι) (P : SingleObj ((α :
     Eq (α := TopCat.of Y ⟶ TopCat.of Y)
       (TopPair.Hom.fst ((supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).inv.app P))
       (𝟙 (TopCat.of Y)) := by
-  rw [supportPairPresheafObjForgetIso_inv_app, TopPair.ofSubsetIso_inv_fst]
+  rw [supportPairPresheafObjForgetIso_inv_app, TopPair.ofSubsetIsoOfEq_inv_fst]
   -- As in `supportPairPresheafObjForgetIso_hom_app_fst`.
   rfl
 
@@ -155,7 +140,8 @@ def supportPairPresheafForgetIso :
     fun {K L} k ↦ by
       ext P : 2
       rw [NatTrans.comp_app, NatTrans.comp_app, supportPairPresheafObjForgetIso_hom_app,
-        supportPairPresheafObjForgetIso_hom_app, TopPair.ofSubsetIso_hom, TopPair.ofSubsetIso_hom]
+        supportPairPresheafObjForgetIso_hom_app, TopPair.ofSubsetIsoOfEq_hom,
+        TopPair.ofSubsetIsoOfEq_hom]
       -- Both composites are induced by the identity of `Y`: the restrictions are
       -- `TopPair.ofSubsetMap (𝟙 Y)`, by `forget_map_ofActionFunctorMap_app` for the circle pairs
       -- and by definition for Tau Ceti's pairs.
