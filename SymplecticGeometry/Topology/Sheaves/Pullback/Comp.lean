@@ -131,7 +131,9 @@ identification (`cancel_mono`).
   `TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_inv_app_comp_pullbackCompCompIsoOfEq_hom_app`
   that fold chains of identifications into it.
 * `TopCat.Sheaf.pullbackCompIsoOfComm`: for a commutative square `f ≫ g = f' ≫ g'`, the
-  identification `g^* ⋙ f^* ≅ g'^* ⋙ f'^*` through the pullback along the composite. On
+  identification `g^* ⋙ f^* ≅ g'^* ⋙ f'^*` through the pullback along the composite. Its
+  inverse is the identification for the square read the other way
+  (`TopCat.Sheaf.pullbackCompIsoOfComm_symm_app`). On
   sections, it sends the image of a section under the units for `g` and `f` to its image under
   the units for `g'` and `f'`
   (`TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply`).
@@ -717,6 +719,18 @@ theorem pullbackCompIsoOfComm_inv_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) 
       (pullbackCompIsoOfEq A rfl).hom.app F ≫ (pullbackCompIsoOfEq A w).inv.app F :=
   (rfl)
 
+/-- The inverse of the identification `f^* g^* F ≅ f'^* g'^* F` of
+`TopCat.Sheaf.pullbackCompIsoOfComm` for the square `f ≫ g = f' ≫ g'` is the identification
+`f'^* g'^* F ≅ f^* g^* F` for the same square read the other way, `f' ≫ g' = f ≫ g`. -/
+theorem pullbackCompIsoOfComm_symm_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) :
+    (pullbackCompIsoOfComm A w).symm.app F = (pullbackCompIsoOfComm A w.symm).app F := by
+  ext : 1
+  rw [Iso.app_hom, Iso.symm_hom, Iso.app_hom, pullbackCompIsoOfComm_inv_app,
+    pullbackCompIsoOfComm_hom_app, ← cancel_epi ((pullbackCompIsoOfEq A w.symm).inv.app F),
+    ← cancel_mono ((pullbackCompIsoOfEq A (f := f) (g := g) rfl).hom.app F),
+    reassoc_of% pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq w.symm rfl rfl w F]
+  simp
+
 /-- On sections over the preimage of an open set `U` of `Z`, the identification
 `f^* g^* F ≅ f'^* g'^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm` sends the image of a section
 `t` of `F` over `U` under the unit for `g` and then under the unit for `f` to the image of `t`
@@ -751,7 +765,8 @@ preimage of an open set `U` of `Z`, the inverse of the identification `f^* g^* F
 `TopCat.Sheaf.pullbackCompIsoOfComm` sends the image of a section `t` of `F` over `U` under the
 unit for `g'` and then under the unit for `f'` to the image of `t` under the unit for `g` and then
 under the unit for `f`, restricted along `f⁻¹ (g⁻¹ U) = f'⁻¹ (g'⁻¹ U)`. It is not the forward
-lemma for `w.symm`, whose identification is not the inverse of the one for `w`. -/
+lemma for `w.symm` by definition: the two identifications agree only through
+`TopCat.Sheaf.pullbackCompIsoOfComm_symm_app`. -/
 theorem pullbackCompIsoOfComm_inv_app_hom_app_pullbackPushforwardUnit_app_apply
     (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) (U : Opens Z) (t : ToType (F.obj.obj (op U))) :
     ((pullbackCompIsoOfComm A w).inv.app F).hom.app

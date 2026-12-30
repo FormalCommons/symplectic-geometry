@@ -28,8 +28,9 @@ under `g` and the comparisons `regLocusOrientationPullbackIso` along `φ_I` and 
 embeddings of a shrinking into the atlas it shrinks
 (`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Shrinking`) and of the
 summands of a union of atlases into the union
-(`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Union`, where `C'` is the
-whole preimage `φ_J⁻¹(C)`) are the cases that the library uses.
+(through the maps of thickenings of
+`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Orientation`; there `C'` is the whole
+preimage `φ_J⁻¹(C)`) are the cases that the library uses.
 
 The proof chains three results: the slice isomorphism of `s_(J∖I)` under `φ_J`, read on `C'`
 through the inclusion `C' → φ_J⁻¹(C)`

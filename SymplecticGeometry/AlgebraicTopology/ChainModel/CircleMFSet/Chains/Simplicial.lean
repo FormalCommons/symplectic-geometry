@@ -356,8 +356,7 @@ theorem simplicialChainsIso_hom_f_chainsLof_of_pushforward_eq {n : ℕ}
   -- The isomorphism of cells of `MFSet.singularToSimplicial` is the identity
   -- (`MFSet.singularToSimplicial_iso`), but its orientation map is stated with the cell of the
   -- singular simplex, which `rw` does not identify with the standard simplex.
-  erw [PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply (R := ℤ)
-    (M := ((MFSet.singular (orbitRel.Quotient Circle E)).cell _).orientation ⊤)]
+  erw [PLCell.Iso.orientationEquiv_id_apply]
   exact key _ ((simplicialOrbitFamilyHom_app hE X _ x).trans hx)
 
 /-- The isomorphism of the equivariant chains of the standard simplicial circle MF-set with the
