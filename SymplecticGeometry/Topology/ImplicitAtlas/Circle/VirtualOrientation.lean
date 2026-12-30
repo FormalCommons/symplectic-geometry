@@ -30,6 +30,12 @@ composition laws of these isomorphisms
 (`VirtualOrientationPullbackData.ofIsLocalHomeomorph_virtualOrientationSheafIso_id` and `_comp`)
 make them an action of the circle on `𝔬_X` over its action on `X`.
 
+An element `z` that fixes a point `p` then acts on the stalk of `𝔬_X` at `p`: through Tau Ceti's
+`TopCat.Sheaf.stalkPullbackIso`, the stalk of the pullback of `𝔬_X` along `z • ·` at `p` is the
+stalk of `𝔬_X` at `z • p = p`, and the isomorphism of `z` maps it to the stalk at `p`. The laws of
+the action on `𝔬_X` make this a group hom from the stabilizer of `p` to the automorphisms of the
+stalk; the circle is commutative, so the order of the factors does not matter.
+
 ## Main definitions and results
 
 * `SymplecticGeometry.CircleEquivariantAtlas.virtualOrientationPullbackData`: the action of `z` as
@@ -41,6 +47,11 @@ make them an action of the circle on `𝔬_X` over its action on `X`.
 * `SymplecticGeometry.CircleEquivariantAtlas.orientationSheafAction_one`,
   `SymplecticGeometry.CircleEquivariantAtlas.orientationSheafAction_mul`: these isomorphisms are
   an action, at `1` and at `z * w`.
+* `SymplecticGeometry.CircleEquivariantAtlas.orientationStalkAction`: the automorphism of the stalk
+  of `𝔬_X` at `p` by which an element that fixes `p` acts, with its laws
+  `orientationStalkAction_one` and `orientationStalkAction_mul`.
+* `SymplecticGeometry.CircleEquivariantAtlas.orientationStalkActionHom`: the action of the
+  stabilizer of `p` on the stalk at `p`, as a group hom to its automorphisms.
 
 The file follows `SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationShrinking`, which
 does the same for the open embeddings of a shrinking over the identity of `X`.
@@ -198,6 +209,134 @@ theorem orientationSheafAction_mul (h : 𝒜.IsLocallyOrientable) (z w : Circle)
   -- composition law closes the goal
   exact VirtualOrientationPullbackData.ofIsLocalHomeomorph_virtualOrientationSheafIso_comp
     (eφ := fun I ↦ by ext x; simp) (eψ := fun I ↦ by ext x; simp) ..
+
+/-- **An element of the circle on the stalk at a point that it fixes.** For `z : Circle` with
+`z • p = p`, the automorphism of the stalk of `𝔬_X` at `p` by which `z` acts: the stalk at `p` is
+that at `z • p`, which Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` identifies with the stalk at `p`
+of the pullback of `𝔬_X` along `z • ·`, and `orientationSheafAction` at `z` maps this to the
+stalk of `𝔬_X` at `p`. -/
+def orientationStalkAction (h : 𝒜.IsLocallyOrientable) {z : Circle} {p : X} (hz : z • p = p) :
+    (𝒜.virtualOrientationSheaf k).presheaf.stalk p ≅
+      (𝒜.virtualOrientationSheaf k).presheaf.stalk p :=
+  eqToIso (congrArg (𝒜.virtualOrientationSheaf k).presheaf.stalk
+      (a₂ := ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap p) (by simp [hz])) ≪≫
+    Sheaf.stalkPullbackIso (ModuleCat.{w} k) (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap)
+      (𝒜.virtualOrientationSheaf k) p ≪≫
+    (Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of X) p).mapIso
+      ((sheafToPresheaf _ _).mapIso (𝒮.orientationSheafAction k h z))
+
+theorem orientationStalkAction_def (h : 𝒜.IsLocallyOrientable) {z : Circle} {p : X}
+    (hz : z • p = p) :
+    𝒮.orientationStalkAction k h hz =
+      eqToIso (congrArg (𝒜.virtualOrientationSheaf k).presheaf.stalk
+          (a₂ := ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap p) (by simp [hz])) ≪≫
+        Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap) (𝒜.virtualOrientationSheaf k) p ≪≫
+        (Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of X) p).mapIso
+          ((sheafToPresheaf _ _).mapIso (𝒮.orientationSheafAction k h z)) :=
+  (rfl)
+
+/-- The automorphism `orientationStalkAction` of the stalk of `𝔬_X` at `p`, as a morphism: the
+identification of the stalks at `p` and at `z • p`, then `TopCat.Sheaf.stalkPullbackIso`, then the
+map on stalks at `p` of `orientationSheafAction` at `z`. -/
+theorem orientationStalkAction_hom (h : 𝒜.IsLocallyOrientable) {z : Circle} {p : X}
+    (hz : z • p = p) :
+    (𝒮.orientationStalkAction k h hz).hom =
+      eqToHom (congrArg (𝒜.virtualOrientationSheaf k).presheaf.stalk
+          (a₂ := ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap p) (by simp [hz])) ≫
+        (Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap) (𝒜.virtualOrientationSheaf k)
+            p).hom ≫
+        (Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of X) p).map
+          (𝒮.orientationSheafAction k h z).hom.hom :=
+  (rfl)
+
+/-- The neutral element of the circle acts by the identity on every stalk of `𝔬_X`. -/
+@[simp]
+theorem orientationStalkAction_one (h : 𝒜.IsLocallyOrientable) {p : X}
+    (h1 : (1 : Circle) • p = p) : 𝒮.orientationStalkAction k h h1 = Iso.refl _ := by
+  -- the statement for any map `f` equal to the identity of `X`, in place of `(1 : Circle) • ·`
+  have key : ∀ (f : TopCat.of X ⟶ TopCat.of X) (_ : f = 𝟙 _)
+      (e₁ : (𝒜.virtualOrientationSheaf k).presheaf.stalk p =
+        (𝒜.virtualOrientationSheaf k).presheaf.stalk (f p))
+      (e₂ : (Sheaf.pullback (ModuleCat.{w} k) f).obj (𝒜.virtualOrientationSheaf k) =
+        (Sheaf.pullback (ModuleCat.{w} k) (𝟙 _)).obj (𝒜.virtualOrientationSheaf k)),
+      eqToHom e₁ ≫ (Sheaf.stalkPullbackIso _ f (𝒜.virtualOrientationSheaf k) p).hom ≫
+        (Presheaf.stalkFunctor _ p).map ((eqToHom e₂).hom ≫
+          ((Sheaf.pullbackIdIso _ _).hom.app (𝒜.virtualOrientationSheaf k)).hom) = 𝟙 _ := by
+    rintro f rfl e₁ e₂
+    -- the point `𝟙 X p` is `p` only by unfolding, so `e₁` equates a stalk with itself
+    have he₁ : eqToHom e₁ = 𝟙 _ := eqToHom_refl _ _
+    rw [he₁, eqToHom_refl]
+    refine (Category.id_comp _).trans ?_
+    simp only [ObjectProperty.FullSubcategory.id_hom, Category.id_comp]
+    exact Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app _ _
+  ext1
+  rw [orientationStalkAction_hom, orientationSheafAction_one]
+  simp only [Iso.trans_hom, eqToIso.hom, Iso.app_hom, ObjectProperty.FullSubcategory.comp_hom,
+    Iso.refl_hom]
+  exact key _ (by ext x; simp) _ _
+
+/-- The action on the stalk of `𝔬_X` at `p` of a product `z * w` of two elements that fix `p` is
+that of `z` followed by that of `w`. -/
+theorem orientationStalkAction_mul (h : 𝒜.IsLocallyOrientable) {z w : Circle} {p : X}
+    (hz : z • p = p) (hw : w • p = p) (hzw : (z * w) • p = p) :
+    𝒮.orientationStalkAction k h hzw =
+      𝒮.orientationStalkAction k h hz ≪≫ 𝒮.orientationStalkAction k h hw := by
+  -- the action of `z` read at any point `q` equal to `p`
+  have key : ∀ (q : X) (hq : q = p)
+      (e : (𝒜.virtualOrientationSheaf k).presheaf.stalk p =
+        (𝒜.virtualOrientationSheaf k).presheaf.stalk
+          (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap q)),
+      eqToHom e ≫ (Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+          (ofHom (Homeomorph.smul z : X ≃ₜ X).toContinuousMap) (𝒜.virtualOrientationSheaf k)
+            q).hom ≫
+        (Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of X) q).map
+          (𝒮.orientationSheafAction k h z).hom.hom =
+      (𝒮.orientationStalkAction k h hz).hom ≫
+        eqToHom (congrArg (𝒜.virtualOrientationSheaf k).presheaf.stalk hq.symm) := by
+    rintro q rfl e
+    rw [orientationStalkAction_hom, eqToHom_refl, Category.comp_id]
+  ext1
+  rw [Iso.trans_hom, 𝒮.orientationStalkAction_hom k h hzw, orientationSheafAction_mul]
+  simp only [Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Functor.mapIso_hom,
+    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  rw [Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc,
+    ← Sheaf.stalkPullbackIso_hom_naturality_assoc, eqToHom_trans_assoc,
+    reassoc_of% (key _ (by simpa using hw)), 𝒮.orientationStalkAction_hom k h hw]
+
+/-- **The stabilizer of a point on the stalk of the virtual orientation sheaf.** For a locally
+orientable `𝒜` and `p : X`, the group hom from the stabilizer of `p` in the circle to the
+automorphisms of the stalk of `𝔬_X` at `p` that sends `z` to `orientationStalkAction` at `z`.
+
+Milestone: *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`), the action of the
+stabilizers on the stalks of the virtual orientation sheaf. -/
+def orientationStalkActionHom (h : 𝒜.IsLocallyOrientable) (p : X) :
+    MulAction.stabilizer Circle p →* Aut ((𝒜.virtualOrientationSheaf k).presheaf.stalk p) where
+  toFun z := .of (𝒮.orientationStalkAction k h (MulAction.mem_stabilizer_iff.1 z.prop))
+  map_one' := by
+    ext1
+    exact 𝒮.orientationStalkAction_one k h (one_smul Circle p)
+  map_mul' z w := by
+    have e : ((z * w : MulAction.stabilizer Circle p) : Circle) = w * z := by
+      rw [Subgroup.coe_mul, mul_comm]
+    have hzw := MulAction.mem_stabilizer_iff.1 (z * w).prop
+    ext1
+    rw [Aut.mul_asIso, ← 𝒮.orientationStalkAction_mul k h (MulAction.mem_stabilizer_iff.1 w.prop)
+      (MulAction.mem_stabilizer_iff.1 z.prop) (e ▸ hzw)]
+    -- the two elements are equal, so they act alike
+    have key : ∀ (u v : Circle) (_ : u = v) (hu : u • p = p) (hv : v • p = p),
+        𝒮.orientationStalkAction k h hu = 𝒮.orientationStalkAction k h hv := by
+      rintro u v rfl hu _
+      rfl
+    exact key _ _ e hzw _
+
+@[simp]
+theorem orientationStalkActionHom_apply_asIso (h : 𝒜.IsLocallyOrientable) (p : X)
+    (z : MulAction.stabilizer Circle p) :
+    (𝒮.orientationStalkActionHom k h p z).asIso =
+      𝒮.orientationStalkAction k h (MulAction.mem_stabilizer_iff.1 z.prop) :=
+  (rfl)
 
 end SymplecticGeometry.CircleEquivariantAtlas
 
