@@ -248,10 +248,11 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hVr' : (fun b : (↑s : Set κ) ↦ v b) = fun b : (↑s : Set κ) ↦ V b (S b).root ∞ :=
     funext fun b ↦ (hVr b).symm
   rw [hVr'] at hl
-  obtain ⟨ψ, hψ, R, U, ιT, ιS, hH, h9, h10, Rn, en, cn, εn, hleaf, hRn, hneck⟩ :=
+  obtain ⟨ψ, hψ, R, U, ιT, ιS, hH, h9, P, eP, cP, εP, ιP, hP, Rn, en, cn, εn, hleaf, hRn,
+    hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T huA l
       (fun b ↦ hV b) hl nt hn
-  obtain ⟨k1, -, k3, kU, kS⟩ := hneck (fun a : t ↦ S a) (fun a ↦ hV a)
+  obtain ⟨k1, -, k3, kU, kS, -⟩ := hneck (fun a : t ↦ S a) (fun a ↦ hV a)
     fun a ↦ by rw [hVr, hvn]
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
   have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne (n := nt) (fun a ha ↦ by
@@ -260,7 +261,8 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     Finset.disjoint_coe.1 hD.disjoint,
     fun k hs ht ↦ hD.tendsto_infty k (Finset.mem_coe.not.2 hs) (Finset.mem_coe.not.2 ht),
     l, q, hVr' ▸ hl, nt, mt, hnm, hvn, hn, ψ, hψ, R, U, ιT, ιS, hH, h9,
-    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, kS,
+    fun c p hp ↦ ⟨_, _, _, _, (hP ⟨(c, p), hp⟩).1, _, (hP ⟨(c, p), hp⟩).2⟩, Rn, en, cn, εn, hleaf,
+    hRn, hroot, k1, fun X hX ↦ ?_, ?_, kS,
     fun P hPc hPu hPV X ↦ ?_⟩
   · refine k3 (fun b ↦ ⟨hVS b⟩) (fun a ↦ ⟨hVS a⟩) X fun c hc ↦ huS c ?_
     rintro rfl

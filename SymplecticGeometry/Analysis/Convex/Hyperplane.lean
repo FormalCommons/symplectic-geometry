@@ -129,7 +129,7 @@ private theorem exists_ne_zero_forall_prod_zero :
     ∃ g : StrongDual ℝ (E × F), g ≠ 0 ∧ ∀ c : E, g (c, 0) = 0 := by
   obtain ⟨ℓ, hℓ⟩ := exists_ne (0 : StrongDual ℝ F)
   exact ⟨ℓ.comp (ContinuousLinearMap.snd ℝ E F),
-    ContinuousLinearMap.comp_snd_eq_zero_iff.not.2 hℓ, fun c => by simp⟩
+    ContinuousLinearMap.comp_snd_ne_zero E hℓ, fun c => by simp⟩
 
 omit [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [IsTopologicalAddGroup F]
   [ContinuousSMul ℝ F] [SeparatingDual ℝ F] [Nontrivial F] in
