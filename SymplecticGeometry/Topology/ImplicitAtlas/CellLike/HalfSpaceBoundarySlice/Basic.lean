@@ -208,23 +208,21 @@ theorem isLocalHomeomorph_regStratumSliceFootprintBoundary {I J : Finset A} (h :
 /-- The square of the footprint maps on the boundaries, in `TopCat`:
 `regStratumSliceFootprintBoundary` followed by `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph`
 of `Y_I^t` is `TauCeti.IsManifoldBoundaryPair.boundaryPreimageHomeomorph` of `Y_J^t` followed by
-the footprint map of `∂Y_J^t ↓∩ C_IJ`; both homeomorphisms as the isomorphisms
-`TopCat.isoOfHomeo`. -/
+the footprint map of `∂Y_J^t ↓∩ C_IJ`. -/
 theorem ofHom_regStratumSliceFootprintBoundary_comp_boundaryHomeomorph {I J : Finset A}
     (h : I ⊆ J) (t : S)
     (hf : halfSpaceFunctionalOrZero.{u}
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0) :
     TopCat.ofHom (σ.regStratumSliceFootprintBoundary h t hf) ≫
-        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-          ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf)).hom =
-      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-          ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
-            (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
-            (𝒜.regLocusSlice h))).hom ≫
+        TopCat.ofHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph
+          hf).toContinuousMap =
+      TopCat.ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
+          (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
+          (𝒜.regLocusSlice h)).toContinuousMap ≫
         TopCat.ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)) := by
-  ext x
-  simp
+  ext x : 1
+  exact σ.boundaryHomeomorph_regStratumSliceFootprintBoundary_apply h t hf x
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
