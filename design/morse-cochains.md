@@ -284,7 +284,7 @@ chooses, and its issue fixes this list when it does:
   carried to itself by the derivative of the flow (point 1 of #17663):
   `unstableSetOrientation`, with `unstableSetOrientation_neg`,
   `unstableSetOrientation_self` and
-  `orientationMap_unstableSetTangentEquiv_unstableSetOrientation`, in
+  `orientation_map_unstableSetTangentEquiv_unstableSetOrientation`, in
   `Gradient/Orientation/Unstable.lean`;
 - (b) for an orientation of `unstableTangent g hf q` and a point $z$ of
   $W^s(q)$, an orientation of the quotient of `TangentSpace 𝓘(ℝ, E) z` by

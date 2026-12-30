@@ -31,7 +31,7 @@ an open condition on `y`, the orbit of `y` stays in the ball at every time `u �
 inverse of the transport `SymplecticGeometry.unstableSetTangentEquiv g hf p s y` followed by the
 box-chart isomorphism `SymplecticGeometry.unstableSetBoxChartEquiv` at `φ s y`, and it carries `o`
 to the orientation of the unstable manifold by
-`SymplecticGeometry.orientationMap_unstableSetOrientation`. Read through `e`, the vector `τ_y v`
+`SymplecticGeometry.orientation_map_unstableSetOrientation`. Read through `e`, the vector `τ_y v`
 is the derivative of `e ∘ φ (-s)` at `z = φ s y`, applied to `dq_z⁻¹ (dq_p v)`
 (`SymplecticGeometry.coe_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_symm_apply`), and
 this depends continuously on `z`, by
@@ -162,7 +162,7 @@ theorem exists_trivialization_span_mtangentConeAt_unstableSet
         hc.mem_unstableSet_iff hc.mem_source hc.apply_self (hball hy s le_rfl).1
         (hball hy s le_rfl).2 (hPz hy))).symm, fun y hy ↦ ?_, fun e he hy₀e ↦ ?_⟩
   · rw [← Orientation.map_symm, Equiv.symm_apply_eq]
-    exact (orientationMap_unstableSetOrientation g hf hp o hy.2 le_rfl hc.mem_maximalAtlas
+    exact (orientation_map_unstableSetOrientation g hf hp o hy.2 le_rfl hc.mem_maximalAtlas
       hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self
       (hball hy)).symm
   · -- Read through `e`, the trivialization at `y` is a continuous function of `φ s y`.

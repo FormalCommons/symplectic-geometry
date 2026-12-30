@@ -59,7 +59,7 @@ The orientation of `W^u(p) ∩ W^s(q)` splits into that of the slice and the sta
 `ℝ` read through `-df`
 (`SymplecticGeometry.IsMorseSmaleGradient.shortExact_unstableSetInterStableSetLevelOrientation_eq`),
 and `Dφ_T` carries it along the orbit
-(`SymplecticGeometry.IsMorseSmaleGradient.orientationMap_unstableSetInterStableSetOrientation`),
+(`SymplecticGeometry.IsMorseSmaleGradient.orientation_map_unstableSetInterStableSetOrientation`),
 so Tau Ceti's `Orientation.map_shortExact` gives the claim.
 
 Finally, give the two slices `C^n` manifold structures without boundary for which their
@@ -88,8 +88,8 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   tangent spaces of `W^u(p) ∩ W^s(q)` at two points of level slices, which sends the velocity to
   the velocity and the tangent space of one slice into that of the other, multiplies `-df` by
   the ratio of the squared norms of the gradient;
-* `orientationMap_levelSliceTangentEquiv`: it carries the orientations of the level slices;
-* `orientationMap_mfderiv_negGradientFlowLevelSliceDiffeomorph`: so does the derivative of the
+* `orientation_map_levelSliceTangentEquiv`: it carries the orientations of the level slices;
+* `orientation_map_mfderiv_negGradientFlowLevelSliceDiffeomorph`: so does the derivative of the
   diffeomorphism between two level slices, read in `M` through their inclusions.
 
 ## References
@@ -376,7 +376,7 @@ private theorem exists_linearEquiv_extend_levelSliceTangentEquiv (hc' : f q < c'
   · rw [Orientation.map_trans, Orientation.map_transvection (by
       rw [Fintype.card_fin,
         h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet hf hp hq hk₁ hz.1])]
-    exact h.orientationMap_unstableSetInterStableSetOrientation hf hp hq op oq hk₁ hz.1 T
+    exact h.orientation_map_unstableSetInterStableSetOrientation hf hp hq op oq hk₁ hz.1 T
   · rw [show x = xz from Subtype.ext hx, he, hν, zero_smul, add_zero, hxz,
       mfderiv_negGradientFlow_apply_neg_mgradient]
 
@@ -389,7 +389,7 @@ the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`. Then the derivative at `z`
 `levelSliceTangentEquiv` of the tangent spaces of the two slices, carries the orientation
 `unstableSetInterStableSetLevelOrientation` of the slice at `z` to that of the slice
 `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c'}` at the image of `z`. -/
-theorem orientationMap_levelSliceTangentEquiv (hc' : f q < c' ∧ c' < f p)
+theorem orientation_map_levelSliceTangentEquiv (hc' : f q < c' ∧ c' < f p)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
     Orientation.map (Fin k)
@@ -453,7 +453,7 @@ derivative of `Ψ` at `y` in `M`, from the tangent space of the slice at `c` at 
 slice at `c'` at `Ψ y`, the spans of the tangent cones, through the differentials of `ι` and `ι'`
 (`Manifold.IsSmoothEmbedding.mfderivEquivSpanMTangentConeAt`). It carries the orientation
 `unstableSetInterStableSetLevelOrientation` at `y` to the same orientation at `Ψ y`. -/
-theorem orientationMap_mfderiv_negGradientFlowLevelSliceDiffeomorph (hn : 1 ≤ n)
+theorem orientation_map_mfderiv_negGradientFlowLevelSliceDiffeomorph (hn : 1 ≤ n)
     (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) (hc : f q < c ∧ c < f p)
     (hc' : f q < c' ∧ c' < f p)
     [ChartedSpace H ↥((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
@@ -525,7 +525,7 @@ theorem orientationMap_mfderiv_negGradientFlowLevelSliceDiffeomorph (hn : 1 ≤ 
     rw [show B = h.levelSliceTangentEquiv hf hp hq hpq hc' y.property from
       LinearEquiv.ext fun u ↦ Subtype.ext ((hB u).trans
         (h.coe_levelSliceTangentEquiv_apply hf hp hq hpq hc' y.property u).symm)]
-    exact h.orientationMap_levelSliceTangentEquiv hf hp hq op oq hk₁ hc' y.property
+    exact h.orientation_map_levelSliceTangentEquiv hf hp hq op oq hk₁ hc' y.property
   refine key _ (coe_negGradientFlowLevelSliceDiffeomorph_apply g hf hn hfn hpq hc hc' hι hι' y).symm
     _ _ fun u ↦ ?_
   set v := (hι.mfderivEquivSpanMTangentConeAt hn0 y).symm
