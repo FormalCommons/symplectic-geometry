@@ -124,7 +124,7 @@ theorem eventually_exists_genusZeroReglueGlue_eq :
   obtain ⟨v, w, ⟨hw, hwP⟩, rfl⟩ :=
     Set.mem_iUnion.1 ((Set.ext_iff.1 hp y).2 ((genusZeroBaseHomeomorph r).injective hy))
   rw [genusZeroReglueParam_def] at hwP
-  exact ⟨⟨v, ofHomogeneous w⟩, (mk_ofHomogeneous_mem_plumbedDomain_iff ζ _ _ v hw).2 hwP,
+  exact ⟨⟨v, ofHomogeneous w⟩, (mem_plumbedDomain_iff_mem_regluePlumbedDomain ζ _ _ hw rfl).2 hwP,
     genusZeroReglueGlue_mk_ofHomogeneous ζ p v hw⟩
 
 /-- **On the plumbed domain, `glue` identifies exactly the points of the plumbing relation.** For

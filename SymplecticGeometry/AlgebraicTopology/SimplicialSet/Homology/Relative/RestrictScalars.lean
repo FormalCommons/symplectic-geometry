@@ -124,7 +124,7 @@ theorem chainComplexπ_restrictScalarsChainMap (P : SSetPair.{u}) :
     Iso.inv_hom_id_app_assoc]
 
 /-- `SSetPair.chainComplexπ_restrictScalarsChainMap` in degree `n`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise nosimp]
 theorem chainComplexπ_f_restrictScalarsChainMap_f (P : SSetPair.{u}) (n : ℕ) :
     (P.chainComplexπ M).f n ≫ (restrictScalarsChainMap f g P).f n =
       (SSet.restrictScalarsChainMap f g P.right).f n ≫
@@ -134,7 +134,7 @@ theorem chainComplexπ_f_restrictScalarsChainMap_f (P : SSetPair.{u}) (n : ℕ) 
 
 /-- The change of coefficients on relative chains commutes with the chain maps induced by maps
 of pairs of simplicial sets. -/
-@[reassoc]
+@[reassoc, elementwise]
 theorem chainComplexMap_f_restrictScalarsChainMap {P Q : SSetPair.{u}} (h : P ⟶ Q) (n : ℕ) :
     (SSetPair.chainComplexMap h M).f n ≫ (restrictScalarsChainMap f g Q).f n =
       (restrictScalarsChainMap f g P).f n ≫
