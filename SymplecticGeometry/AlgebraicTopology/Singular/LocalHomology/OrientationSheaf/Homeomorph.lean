@@ -67,7 +67,10 @@ composite. `SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph` is its stal
 which lands in the stalk at `φ x`, with its germ lemma
 `germ_orientationSheafStalkIsoOfHomeomorph_hom`. They agree with the transports of `φ` as a
 continuous map (`orientationSheafPushforwardIsoOfHomeomorph_def`,
-`orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph`). For
+`orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph`); with the
+identification `TopCat.Sheaf.pushforwardEq` of the pushforwards along `(TopCat.isoOfHomeo φ).hom`
+and `TopCat.ofHom φ.toContinuousMap` in front, the first holds without unfolding
+(`orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp`). For
 `f : M ≃ₜ N` and `g : N ≃ₜ P`, the transport along `f.trans g` is the pushforward along `g` of the
 transport along `f` followed by the transport along `g`
 (`orientationSheafPushforwardIsoOfHomeomorph_hom_trans`, from
@@ -443,6 +446,25 @@ theorem orientationSheafPushforwardIsoOfHomeomorph_def (φ : M ≃ₜ N) :
     orientationSheafPushforwardIsoOfHomeomorph k I I' φ =
       orientationSheafPushforwardIsoOfIsHomeomorph k I I' φ.toContinuousMap φ.isHomeomorph :=
   (rfl)
+
+/-- `orientationSheafPushforwardIsoOfHomeomorph` is `orientationSheafPushforwardIsoOfIsHomeomorph`
+for the underlying continuous map, preceded by the identification `TopCat.Sheaf.pushforwardEq` of
+the pushforwards along `(TopCat.isoOfHomeo φ).hom` and `TopCat.ofHom φ.toContinuousMap`
+(`TopCat.isoOfHomeo_hom`). Unlike `orientationSheafPushforwardIsoOfHomeomorph_def`, both sides
+are morphisms between the same sheaves without unfolding `TopCat.isoOfHomeo`. -/
+theorem orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp
+    (φ : M ≃ₜ N) :
+    (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom =
+      (TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationSheaf k M I) ≫
+        (orientationSheafPushforwardIsoOfIsHomeomorph k I I' φ.toContinuousMap
+          φ.isHomeomorph).hom := by
+  rw [TopCat.Sheaf.pushforwardEq_hom_app, orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `exact`: the `eqToHom` is between the pushforwards along `(TopCat.isoOfHomeo φ).hom` and
+  -- `TopCat.ofHom φ.toContinuousMap`, which are equal by unfolding, so it is an identity; this
+  -- lemma states that equality once, so that its uses need no unfolding
+  exact (Category.id_comp _).symm
 
 /-- **The transport commutes with a change of models.** For equal models `I₁ = I₂` of `M` and
 `I₁' = I₂'` of `N` and a homeomorphism `φ : M ≃ₜ N`, the transport along `φ` for the models `I₁`,
