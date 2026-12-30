@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalCoordinate
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.Basic
 public import SymplecticGeometry.LinearAlgebra.Pi
 public import SymplecticGeometry.Topology.ContinuousMap.RestrictPreimage
 public import Mathlib.Topology.Category.TopCat.Basic

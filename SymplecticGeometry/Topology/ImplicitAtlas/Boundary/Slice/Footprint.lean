@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceSign
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 import SymplecticGeometry.Topology.Category.TopCat.IsIso
 
@@ -36,7 +36,7 @@ Read for the half-space models of the functionals at `J` and `I`, the normal coo
   `∂X_I^reg`, the base change isomorphism of the square of `∂ψ`, `ψ'` and the two homeomorphisms,
   and `regLocusBoundaryOrientationSheafIso`;
 * `regLocusFootprintBoundarySliceOrientationSheafMap_eq`: the morphism
-  `regLocusFootprintBoundarySliceOrientationSheafMap` of `Boundary/SliceSign.lean`, the side of
+  `regLocusFootprintBoundarySliceOrientationSheafMap` of `Boundary/Slice/Sign.lean`, the side of
   the slice square through the boundary map `δ_I`, is the slice isomorphism of `C`, followed by
   the boundary map `orientationSheafBoundaryMap` of `C` and by
   `regLocusSliceBoundaryOrientationSheafMap`. There is no sign in this step;

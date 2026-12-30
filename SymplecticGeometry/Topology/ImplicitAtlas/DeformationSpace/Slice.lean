@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.DeformationSpace
 import TauCeti.Topology.Constructions.Pi
 
