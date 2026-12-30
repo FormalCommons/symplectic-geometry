@@ -9,6 +9,8 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.FiniteProjective.Dua
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
+import TauCeti.CategoryTheory.Monoidal.Closed.Preadditive
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 
 /-!
 # Splittings of orientation lines: currying of internal homs and twists by dual lines
@@ -50,6 +52,11 @@ For `I ⊆ B`, the file also trades a twist by the dual line `L_B^∨` for an in
   `H ⊗ L_B^∨ ≅ Hom(L_(B∖I), H) ⊗ L_I^∨` of functors of the `k`-module `H`, the case of
   `ModuleCat.tensorDualNatIsoOfTensorIso` for the inverse of the Koszul-signed splitting;
   `orientationSplittingKoszulTensorDualNatIso_hom_app_tmul` describes it on elements.
+* `Representation.whiskerLeft_map_comp_orientationSplittingKoszulTensorDualNatIso_hom_app`: it is
+  equivariant for `Γ_B`, acting on `L_B^∨` and on `L_I^∨` by the dual actions and on
+  `Hom(L_(B∖I), H)` by precomposition with the inverse of the action on `L_(B∖I)`. Each action
+  is multiplication by the sign of a determinant, and these signs multiply along
+  `B = (B∖I) ⊔ I`.
 
 ## References
 
@@ -213,5 +220,54 @@ theorem orientationSplittingKoszulTensorDualNatIso_hom_app_tmul (h : I ⊆ B) (H
   rw [orientationSplittingKoszulTensorDualNatIso_def]
   exact ModuleCat.tensorDualNatIsoOfTensorIso_hom_app_tmul (orientationSplittingKoszulIso ρ k h) H v
     φ x y
+
+/-- **`orientationSplittingKoszulTensorDualNatIso` is equivariant for `Γ_B`.** Let `I ⊆ B`,
+`g ∈ Γ_B`, and let `λ` be the base change to `L_(B∖I) = k ⊗ o(E_(B∖I))` of the automorphism of
+`o(E_(B∖I))` induced by the action of the restriction of `g` to `Γ_(B∖I)`. For every `k`-module
+`H`, the action of `g` on `L_B^∨` (`dualOrientationLine`), followed by the isomorphism
+`H ⊗ L_B^∨ ≅ Hom(L_(B∖I), H) ⊗ L_I^∨`, is the isomorphism followed by precomposition with `λ⁻¹`
+tensored with the action of the restriction of `g` to `Γ_I` on `L_I^∨`. Each of these actions is
+multiplication by the sign of a determinant, and the determinants multiply along
+`B = (B ∖ I) ⊔ I` (`Representation.det_externalPi_sdiff_mul`). -/
+theorem whiskerLeft_map_comp_orientationSplittingKoszulTensorDualNatIso_hom_app
+    (h : I ⊆ B) (g : (α : B) → Γ α) (H : ModuleCat.{w} k) :
+    H ◁ (dualOrientationLine k (externalPi fun α : B ↦ ρ α)).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g ≫
+      (orientationSplittingKoszulTensorDualNatIso ρ k h).hom.app H =
+    (orientationSplittingKoszulTensorDualNatIso ρ k h).hom.app H ≫
+      ((pre (ModuleCat.ofHom
+          (((externalPi fun α : (B \ I : Finset A) ↦ ρ α).toContinuousLinearEquiv
+            (Finset.restrict₂ Finset.sdiff_subset g)).toLinearEquiv.orientationModuleEquiv
+              |>.baseChange ℤ k _ _).symm.toLinearMap)).app H ⊗ₘ
+        (dualOrientationLine k (externalPi fun α : I ↦ ρ α)).map
+          (X := SingleObj.star _) (Y := SingleObj.star _) (Finset.restrict₂ h g)) := by
+  set L := (externalPi fun α : (B \ I : Finset A) ↦ ρ α).toContinuousLinearEquiv
+    (Finset.restrict₂ Finset.sdiff_subset g)
+  have hL : (L.toLinearEquiv : _ →ₗ[ℝ] _) =
+      externalPi (fun α : (B \ I : Finset A) ↦ ρ α) (Finset.restrict₂ Finset.sdiff_subset g) :=
+    LinearMap.ext fun x ↦ toContinuousLinearEquiv_apply _ _ x
+  -- `λ⁻¹` is multiplication by the sign of the determinant on `E_(B∖I)`.
+  have hF : ModuleCat.ofHom
+      (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap =
+      (SignType.sign (LinearMap.det (externalPi (fun α : (B \ I : Finset A) ↦ ρ α)
+        (Finset.restrict₂ Finset.sdiff_subset g))) : ℤ) •
+        𝟙 (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (B \ I : Finset A), E α))) := by
+    refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
+    rw [ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.baseChange_orientationModuleEquiv_symm_apply_eq_sign_det_smul, hL,
+      ModuleCat.hom_zsmul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
+  have hdet := congrArg SignType.sign (det_externalPi_sdiff_mul ρ h g)
+  rw [sign_mul] at hdet
+  let := MonoidalPreadditive.monoidalLinearInt (C := ModuleCat.{w} k)
+  rw [dualOrientationLine_map_eq_sign_det_smul, dualOrientationLine_map_eq_sign_det_smul, hF,
+    MonoidalClosed.pre_app_smul, pre_id, NatTrans.id_app]
+  -- The objects of the components of the natural isomorphism are values of functors, which are
+  -- monoidal products only by unfolding.
+  erw [zsmul_tensorHom, tensorHom_zsmul, id_tensorHom_id, smul_smul]
+  rw [whiskerLeft_zsmul, whiskerLeft_id, ← hdet, SignType.coe_mul]
+  erw [Preadditive.comp_zsmul, Category.comp_id, Preadditive.zsmul_comp, Category.id_comp]
+  -- The two sides write the hom-set of the multiples differently: as values of functors or as
+  -- monoidal products, which agree only by unfolding.
+  rfl
 
 end Representation
