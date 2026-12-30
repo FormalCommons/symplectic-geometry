@@ -271,9 +271,68 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
       ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap K P).f 2
         ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of K K)).f 2 y)))
       (hc₂ _)
-  rw [fibreCycle_apply, map_add, map_add, hl, hr, hA, hB, ← map_add, ← map_add]
-  trace_state
-  sorry
+  -- The cap map through the Thom pair.
+  have hT : eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap K P =
+      TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of K K) ≫
+        (thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap
+          (Y := (base.obj P).fst) (thomPairProj (ULift.{u} ℂ) (lineBundle P)) (ModuleCat.of K K) _
+          (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+            (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ (thomCocycle K P))
+          (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle K P)) ≫
+        extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of K K)) _ ≫
+        extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ := by
+    rw [thomCapMap_eq_pushforwardCapChainMap_thomPair, eqToHom_trans_assoc, eqToHom_refl,
+      Category.id_comp]
+  -- The augmentation of the image of a `0`-chain of `B(Y)`, read in degree `m` of the extension.
+  have hC (m : ℕ) (hm : 0 + Module.finrank ℝ (ULift.{u} ℂ) = m)
+      (h : (ComplexShape.embeddingUpIntLE 1).f m = -1)
+      (y : (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).extend
+        (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))).X m) :
+      baseChainsAugmentation K P
+        (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} K)).obj (ModuleCat.of K K)).obj
+          (base.obj P)).extend (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+            |>.extendXIso (ComplexShape.embeddingUpIntLE 1) h).inv
+          ((extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of K K)) _ ≫
+            extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _).f m y)) =
+        (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).cycles₀Iso.inv ≫
+          ((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).homologyπ 0 ≫
+            (TopCat.toSSet.obj (base.obj P).fst).homology₀ε (ModuleCat.of K K))
+          ((((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).extendXIso
+            _ ((ComplexShape.embeddingDownAdd_f _ 0).trans hm)).hom y) := by
+    subst hm
+    rw [comp_f, extendMap_f _ _ (ComplexShape.embeddingDownAdd_f _ 0),
+      extendMap_f _ _ (ComplexShape.embeddingDownAdd_f _ 0)]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    have := ConcreteCategory.congr_hom
+      (singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation
+        (R := K) (P := P)) ((((TopCat.toSSet.obj (base.obj P).fst).chainComplex
+          (ModuleCat.of K K)).extendXIso _ (ComplexShape.embeddingDownAdd_f _ 0)).hom y)
+    rw [relChainsXZeroIsoBaseChainsX_hom] at this
+    exact this
+  -- The augmentation of the cap with the Thom cocycle, in degree `m`.
+  have hD (m : ℕ) (hm : m = Module.finrank ℝ (ULift.{u} ℂ))
+      (z : ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex (ModuleCat.of K K)).X m) :
+      (((thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap
+          (Y := (base.obj P).fst) (thomPairProj (ULift.{u} ℂ) (lineBundle P)) (ModuleCat.of K K) _
+          (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+            (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ (thomCocycle K P))
+          (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle K P))).f m ≫
+        (((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).extendXIso
+          (ComplexShape.embeddingDownAdd _) (by rw [ComplexShape.embeddingDownAdd_f]; omega)).hom ≫
+        ((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).cycles₀Iso.inv ≫
+        ((TopCat.toSSet.obj (base.obj P).fst).chainComplex (ModuleCat.of K K)).homologyπ 0 ≫
+        (TopCat.toSSet.obj (base.obj P).fst).homology₀ε (ModuleCat.of K K)) z =
+      ((((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex (ModuleCat.of K K)).XIsoOfEq
+          hm).hom ≫
+        ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex (ModuleCat.of K K) K
+          (ModuleCat.of K K)).iCycles _ (thomCocycle K P)) z := by
+    subst hm
+    rw [XIsoOfEq_rfl, Iso.refl_hom, Category.id_comp]
+    exact ConcreteCategory.congr_hom (TopPair.pushforwardCapChainMap_f_comp_homology₀ε _ _ _ _ _) z
+  rw [fibreCycle_apply, map_add, map_add, hl, hr, hA, hB, hT, thomFibreCycle_apply, map_add,
+    map_add]
+  exact congrArg₂ (· + ·) ((hC 2 (by simp) h2 _).trans (hD 2 (by simp) _))
+    ((hC 2 (by simp) h2 _).trans (hD 2 (by simp) _))
 
 end Augmentation
 
