@@ -11,7 +11,7 @@ import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantPushforwardStalk
 
 /-!
-# The equivariant structure on extension by zero from an invariant open subset
+# Extension by zero from an invariant open subset: equivariant structure and invariant sections
 
 Let a group `G` act on a space `Y` by homeomorphisms, through `ρ : G →* (Y ≃ₜ Y)`, let `U` be an
 open subset of `Y` with `ρ g` mapping `U` into `U` for every `g`, and let `F` be a sheaf of
