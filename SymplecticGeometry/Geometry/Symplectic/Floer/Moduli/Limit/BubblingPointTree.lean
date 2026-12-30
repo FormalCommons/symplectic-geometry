@@ -41,10 +41,14 @@ data (`BubbleLevelTree.IsLevelData.comp_injective`, `BubbleLevelTree.IsNeckData.
 necks of `T.addRoot z`, as
 `Trajectory.exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees`
 (`SphereBubbleTree/ChildTrees.lean`) does for the children of a sphere component. Every level of
-the result but its root is stable, since `T` is stable; the new root, whose sphere is constant, is
-stable when it has at least two children, and is otherwise erased by a contraction, as in the
-proof of `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`
-(`SphereBubbleTree/Merge.lean`).
+the result but its root is stable, since `T` is stable. The new root has a constant sphere and one
+child, and no level data sit on it, so it still has at most one child after the hanging and is
+erased by a contraction, as in the proof of
+`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`
+(`SphereBubbleTree/Merge.lean`). Every level of `T` thus survives, and the account of where each
+level comes from that the hanging gives is restated in terms of `T`, the trees of the components
+and the points of the components read at the levels of `T`, along the composite subsequence
+(`BubbleLevelTree.IsRescalingTree.of_comp`).
 
 ## The almost complex structures and the energies
 
@@ -82,7 +86,9 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   non-constant spheres are those of the tree of the bubbling point and of the given families of
   the components, and over whose spheres a function that vanishes on constant maps sums to its
   sum over the spheres of the tree of the bubbling point plus its sums over the trees of the
-  components.
+  components; along a subsequence, each of its levels is a level of the tree of the bubbling
+  point, a level of the tree of a component, or a constant level of a tree of rescaled differences
+  of the points of the components at a level or in a neck of the tree of the bubbling point.
 
 ## References
 
@@ -177,6 +183,112 @@ private theorem hasSameSpheres_sumElim_sigma_subtype_sum {κ : Type} {r : Set κ
     (((hasSameSpheres_sumElim_sigma_equiv (fun l : {l // l ∉ r} ↦ W l.val) e₁).sumElim .rfl).trans
       (hasSameSpheres_sumElim_sigma_equiv W ((Equiv.sumComm _ _).trans (Equiv.sumCompl (· ∈ r))))))
 
+omit [TopologicalSpace M] [CompactSpace M] in
+open Classical in
+/-- The non-constant spheres and the sums of spheres `U` whose non-constant spheres are those of
+`u₀` and of trees `V l`, for the `l` with `P l` in a type split into a set `r` and the sets
+`s` and `t` that cover its complement disjointly, given through `s` and through `t ⊕ r`: when
+the non-constant spheres of `u₀` are those of `u`, those of each `V l` are those of `W l`, and
+the sums over `V l` are `Φ l`, while for the `l` without `P l` the spheres `W l` are
+constant and `Φ l` is `0`, the non-constant spheres of `U` are those of `u` and of the
+families `W l`, and a function that vanishes on constant maps sums over `U` to its sum over `u`
+plus `∑ l, Φ l f`. -/
+private theorem hasSameSpheres_hasSphereSum_of_disjoint {κ : Type} [Fintype κ] {r : Set κ}
+    {s t : Set {l // l ∉ r}} (hdisj : Disjoint s t) (hst : ∀ l, l ∈ s ∨ l ∈ t) {P : κ → Prop}
+    {α : κ → Type*} {W : (l : κ) → α l → OnePoint ℂ → M}
+    {Φ : κ → ∀ {γ : Type} [AddCommMonoid γ], ((OnePoint ℂ → M) → γ) → γ}
+    {S : {l // P l} → BubbleLevelTree 0} {V : ∀ l, (S l).ι → OnePoint ℂ → M}
+    (hVW : ∀ l, HasSameSpheres (V l) (W l)) (hVΦ : ∀ l, HasSphereSum (V l) (Φ l))
+    (hS0 : ∀ l, ¬P l → (∀ y, ∃ m, W l y = fun _ ↦ m) ∧
+      HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (Φ l))
+    {ι₀ ι : Type} [Finite ι₀] [Fintype ι] {u₀ : ι₀ → OnePoint ℂ → M} {u : ι → OnePoint ℂ → M}
+    (h₀ : HasSameSpheres u₀ u) {ιU : Type} [Fintype ιU] {U : ιU → OnePoint ℂ → M}
+    (hU : HasSameSpheres U (Sum.elim (Sum.elim u₀
+      (Sigma.uncurry fun b : {b : ↑s // P b.val.val} ↦ V ⟨_, b.property⟩))
+      (Sigma.uncurry fun a : {a : ↑t ⊕ ↑r // P (Sum.elim (fun a ↦ a.val.val) (fun a ↦ a.val) a)} ↦
+        V ⟨_, a.property⟩))) :
+    HasSameSpheres U (Sum.elim u (Sigma.uncurry W)) ∧
+      HasSphereSum U fun f ↦ ∑ X, f (u X) + ∑ l, Φ l f := by
+  have := Fintype.ofFinite ι₀
+  refine ⟨hU.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans (h₀.sumElim
+    (((HasSameSpheres.sigma fun b ↦ hVW ⟨_, b.property⟩).sumElim
+      (HasSameSpheres.sigma fun a ↦ hVW ⟨_, a.property⟩)).trans
+      (hasSameSpheres_sumElim_sigma_subtype_sum hdisj hst fun l hl ↦ (hS0 l hl).1)))),
+    hasSphereSum_iff.2 fun f hf ↦ ?_⟩
+  rw [hU.hasSphereSum.sum_eq f hf]
+  simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_sigma, Sigma.uncurry]
+  rw [h₀.hasSphereSum.sum_eq f hf, add_assoc]
+  simp only [fun l ↦ (hVΦ l).sum_eq f hf]
+  exact congrArg (_ + ·) (sum_subtype_add_sum_subtype_eq_sum hdisj hst
+    fun l hl ↦ (hS0 l hl).2.eq_zero_of_isEmpty f hf)
+
+omit [TopologicalSpace M] [CompactSpace M] in
+/-- Full subtree embeddings of trees `S l`, for `l` in a type split into a set `r` and the
+sets `s` and `t` that cover its complement disjointly, given through `s` and through
+`t ⊕ r`: the same embeddings, indexed by the `l` themselves. -/
+private theorem exists_forall_isFullSubtreeEmbedding_of_disjoint {κ : Type} {r : Set κ}
+    {s t : Set {l // l ∉ r}} (hdisj : Disjoint s t) (hst : ∀ l, l ∈ s ∨ l ∈ t) {P : κ → Prop}
+    {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M}
+    {S : {l // P l} → BubbleLevelTree 0} {V : ∀ l, (S l).ι → OnePoint ℂ → M}
+    (ιS : ∀ b : {b : ↑s // P b.val.val}, (S ⟨_, b.property⟩).ι ↪ R.ι)
+    (hιS : ∀ b, R.IsFullSubtreeEmbedding U (S ⟨_, b.property⟩) (V ⟨_, b.property⟩) (ιS b))
+    (ιN : ∀ a : {a : ↑t ⊕ ↑r // P (Sum.elim (fun a ↦ a.val.val) (fun a ↦ a.val) a)},
+      (S ⟨_, a.property⟩).ι ↪ R.ι)
+    (hιN : ∀ a, R.IsFullSubtreeEmbedding U (S ⟨_, a.property⟩) (V ⟨_, a.property⟩) (ιN a)) :
+    ∃ ι : ∀ l, (S l).ι ↪ R.ι, (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ι l)) ∧
+      (∀ b j, ∃ j', ι ⟨_, b.property⟩ j' = ιS b j) ∧
+      ∀ a j, ∃ j', ι ⟨_, a.property⟩ j' = ιN a j := by
+  let ιn : ↑t ⊕ ↑r → κ := Sum.elim (fun a ↦ a.val.val) fun a ↦ a.val
+  have H (l : {l // P l}) : ∃ ι : (S l).ι ↪ R.ι, R.IsFullSubtreeEmbedding U (S l) (V l) ι ∧
+      (∀ b : {b : ↑s // P b.val.val}, b.val.val.val = l.val → ∀ j₀, ∃ j', ι j' = ιS b j₀) ∧
+      ∀ a : {a : ↑t ⊕ ↑r // P (ιn a)}, ιn a.val = l.val → ∀ j₀, ∃ j', ι j' = ιN a j₀ := by
+    obtain ⟨l, hl⟩ := l
+    by_cases hr : l ∈ r
+    · refine ⟨ιN ⟨.inr ⟨l, hr⟩, hl⟩, hιN ⟨.inr ⟨l, hr⟩, hl⟩,
+        fun b hb ↦ (b.val.val.property (hb ▸ hr)).elim, fun a ha j₀ ↦ ?_⟩
+      obtain rfl : a = ⟨.inr ⟨l, hr⟩, hl⟩ := by
+        obtain ⟨a | a, ha'⟩ := a
+        · simp only [ιn, Sum.elim_inl] at ha
+          exact (a.val.property (ha ▸ hr)).elim
+        · simp only [ιn, Sum.elim_inr] at ha
+          exact Subtype.ext (congrArg Sum.inr (Subtype.ext ha))
+      exact ⟨j₀, rfl⟩
+    rcases hst ⟨l, hr⟩ with hs | ht
+    · refine ⟨ιS ⟨⟨⟨l, hr⟩, hs⟩, hl⟩, hιS ⟨⟨⟨l, hr⟩, hs⟩, hl⟩, fun b hb j₀ ↦ ?_,
+        fun a ha ↦ ?_⟩
+      · obtain rfl : b = ⟨⟨⟨l, hr⟩, hs⟩, hl⟩ := Subtype.ext (Subtype.ext (Subtype.ext hb))
+        exact ⟨j₀, rfl⟩
+      · obtain ⟨a | a, ha'⟩ := a
+        · simp only [ιn, Sum.elim_inl] at ha
+          exact (Set.disjoint_left.1 hdisj hs ((Subtype.ext ha : a.val = ⟨l, hr⟩) ▸
+            a.property)).elim
+        · simp only [ιn, Sum.elim_inr] at ha
+          exact (hr (ha ▸ a.property)).elim
+    · refine ⟨ιN ⟨.inl ⟨⟨l, hr⟩, ht⟩, hl⟩, hιN ⟨.inl ⟨⟨l, hr⟩, ht⟩, hl⟩, fun b hb ↦ ?_,
+        fun a ha j₀ ↦ ?_⟩
+      · exact (Set.disjoint_left.1 hdisj ((Subtype.ext hb : b.val.val = ⟨l, hr⟩) ▸
+          b.val.property) ht).elim
+      · obtain rfl : a = ⟨.inl ⟨⟨l, hr⟩, ht⟩, hl⟩ := by
+          obtain ⟨a | a, ha'⟩ := a
+          · simp only [ιn, Sum.elim_inl] at ha
+            exact Subtype.ext (congrArg Sum.inl (Subtype.ext (Subtype.ext ha)))
+          · simp only [ιn, Sum.elim_inr] at ha
+            exact (hr (ha ▸ a.property)).elim
+        exact ⟨j₀, rfl⟩
+  choose ι hι h1 h2 using H
+  exact ⟨ι, hι, fun b ↦ h1 _ b rfl, fun a ↦ h2 _ a rfl⟩
+
+/-- A step of `exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`: the data `b` of a
+cluster, all on images `T.addRootEmb w₁ (j b)` of levels of `T` that equal `k.1`, lie on one
+level of `T`, whose image is `k.1`, since `T.addRootEmb w₁` is injective. -/
+private theorem exists_addRootEmb_eq_forall_eq {w w₁ : ℝ × ℝ} {T : BubbleLevelTree w}
+    {B X : Type*} {j : B → T.ι} {q : B → X} (k : (T.addRoot w₁).ι × X)
+    (hk : Nonempty {b // T.addRootEmb w₁ (j b) = k.1 ∧ q b = k.2}) :
+    ∃ a, T.addRootEmb w₁ a = k.1 ∧
+      ∀ b : {b // T.addRootEmb w₁ (j b) = k.1 ∧ q b = k.2}, j b.val = a := by
+  obtain ⟨⟨b, hb, -⟩⟩ := hk
+  exact ⟨j b, hb, fun b' ↦ (T.addRootEmb w₁).injective (b'.property.1.trans hb.symm)⟩
+
 /-- **The tree of a bubbling point of the limit cylinder, with the trees of the root components
 that fall at it.** Take the setting of
 `exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot`: shifted cylinder maps
@@ -189,13 +301,14 @@ Let `η < η₁`, `χ` a subsequence, `z ∈ Z` and `T` a tree of spheres of the
 finite type, be sphere components of `x k` with no parent, pairwise distinct for each `k`,
 attached to the cylinder `i k` at points with the coordinates `(c_k + s, t)` for some
 `y l k = (s, t')` with `t` the class of `t'`, where `y l k → z`, and whose values at their node
-toward the cylinder tend to `q l`. Let `L l` be a limit of the components `a l (χ k)`, and let each
-component either have a tree of attached, smooth, `σ.J (L l).b₀`-holomorphic spheres whose root
-sphere takes the value `q l` at `∞`, on which every level with a constant sphere has at least two
-children, whose non-constant spheres correspond one to one, maps included, to those of a given
-family `W l` (`HasSameSpheres`), and over whose spheres every function `f` that vanishes on
-constant maps sums to `Φ l f`; or have only constant spheres in `W l` and `Φ l f = 0` for every
-such `f`.
+toward the cylinder tend to `q l`. Let `L l` be a limit of the components `a l (χ k)`, and let
+`P` be a predicate on the components. Let each component `l` with `P l` have a tree `S l` of
+attached, smooth, `σ.J (L l).b₀`-holomorphic spheres `V l` whose root sphere takes the value
+`q l` at `∞`, on which every level with a constant sphere has at least two children, whose
+non-constant spheres correspond one to one, maps included, to those of a given family `W l`
+(`HasSameSpheres`), and over whose spheres every function `f` that vanishes on constant maps sums
+to `Φ l f`; and let each other component have only constant spheres in `W l` and `Φ l f = 0` for
+every such `f`.
 
 Then there is a tree rooted at `z` of attached, smooth, `σ.J (ℓ.curve z.1)`-holomorphic spheres,
 whose root sphere takes at `∞` the value of the root sphere of `T`, that is, the limit of `v` at
@@ -205,7 +318,27 @@ whose root sphere takes at `∞` the value of the root sphere of `T`, that is, t
 maps included, to those of `T` together with those of all the families `W l`. Moreover, for every
 function `f` on maps `OnePoint ℂ → M`, with values in an additive commutative monoid, that
 vanishes on constant maps, the sum of `f` over its spheres is the sum of `f` over the spheres of
-`T` plus `∑ l, Φ l f`. -/
+`T` plus `∑ l, Φ l f`.
+
+Finally, along a subsequence `φ`, every level of this tree comes from `T`, from a tree `S l`, or
+from a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`) along `φ`, which stays one
+along every further subsequence (`BubbleLevelTree.IsRescalingTree.comp_strictMono`):
+
+* the new root of `T.addRoot z` is contracted, since its sphere is constant, it has one child and
+  no level data sit on it; so every level `j` of `T` is a level `ιT j`, with the sphere
+  `T.sphere j`;
+* each `S l` is a full subtree with its spheres `V l`, through `ιS l`
+  (`BubbleLevelTree.IsFullSubtreeEmbedding`);
+* for each `k` of `K₁`, the non-leaf levels of a tree `P₁ k`, pinned at a point `w₁ k`, of
+  rescaled differences of the readings `T.levelCoord (j₁ k) ν (y l (χ ν))` at a level `j₁ k` of
+  `T` of the points of the components `l = l₁ k b`, go in by `ι₁ k`, with the constant sphere at
+  the value of `T.sphere (j₁ k)` at `w₁ k`;
+* for each `k` of `K₂`, the non-leaf levels of a tree `P₂ k`, pinned at `T.w (n₂ k)`, of rescaled
+  differences of the centre `T.s' (n₂ k) ν` of a level `n₂ k` of `T` and of the points
+  `y l (χ ν)` of the components `l = l₂ k b`, read at the parent of `n₂ k` or, if `n₂ k` is the
+  root of `T`, on the cylinder itself, go in by `ι₂ k`, with the constant sphere at the value of
+  `T.sphere (n₂ k)` at `∞`;
+* every level is in the image of `ιT`, of some `ιS l`, of some `ι₁ k` or of some `ι₂ k`. -/
 theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -246,11 +379,12 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
         (L : ∀ l, SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun k ↦ γy (χ k))
           (β := fun k ↦ β (χ k)) e δ (η' l) (fun k ↦ x (χ k)) (fun k ↦ a l (χ k)) (g l))
         ⦃Φ : κ → ∀ {γ : Type} [AddCommMonoid γ], ((OnePoint ℂ → M) → γ) → γ⦄
-        ⦃α : κ → Type*⦄ ⦃W : (l : κ) → α l → OnePoint ℂ → M⦄,
-      (∀ l, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-          R.IsStablePseudoholomorphic (σ.J (L l).b₀) U (q l) ∧ HasSameSpheres U (W l) ∧
-            HasSphereSum U (Φ l)) ∨
-        (∀ y, ∃ m, W l y = fun _ ↦ m) ∧ HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (Φ l)) →
+        ⦃α : κ → Type*⦄ ⦃W : (l : κ) → α l → OnePoint ℂ → M⦄ ⦃P : κ → Prop⦄
+        ⦃S : {l // P l} → BubbleLevelTree 0⦄ ⦃V : ∀ l, (S l).ι → OnePoint ℂ → M⦄,
+      (∀ l, (S l).IsStablePseudoholomorphic (σ.J (L l).b₀) (V l) (q l) ∧
+        HasSameSpheres (V l) (W l) ∧ HasSphereSum (V l) (Φ l)) →
+      (∀ l, ¬P l → (∀ y, ∃ m, W l y = fun _ ↦ m) ∧
+        HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (Φ l)) →
       ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
         R.IsStablePseudoholomorphic (σ.J (ℓ.curve z.1)) U (T.sphere T.root ∞) ∧
         ∑ X, ω.energy (σ.J (ℓ.curve z.1))
@@ -260,16 +394,39 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
             OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ))) ∧
         HasSameSpheres U (Sum.elim T.sphere (Sigma.uncurry W)) ∧
-        HasSphereSum U fun f ↦ ∑ X, f (T.sphere X) + ∑ l, Φ l f := by
+        (HasSphereSum U fun f ↦ ∑ X, f (T.sphere X) + ∑ l, Φ l f) ∧
+        ∃ φ : ℕ → ℕ, StrictMono φ ∧
+        ∃ (ιT : T.ι ↪ R.ι) (ιS : ∀ l, (S l).ι ↪ R.ι)
+          (K₁ : Type) (j₁ : K₁ → T.ι) (w₁ : K₁ → ℝ × ℝ) (A₁ : K₁ → Type) (l₁ : ∀ k, A₁ k → κ)
+          (P₁ : ∀ k, BubbleLevelTree (w₁ k)) (e₁ : ∀ k, A₁ k ↪ (P₁ k).ι)
+          (c₁ : ∀ k, (P₁ k).ι → ℕ → ℝ × ℝ) (ε₁ : ∀ k, (P₁ k).ι → ℕ → ℝ)
+          (ι₁ : ∀ k, {x // x ∉ range (e₁ k)} → R.ι)
+          (K₂ : Type) (n₂ : K₂ → T.ι) (w₂ : K₂ → ℝ × ℝ) (A₂ : K₂ → Type) (l₂ : ∀ k, A₂ k → κ)
+          (P₂ : ∀ k, BubbleLevelTree (w₂ k)) (e₂ : ∀ k, Option (A₂ k) ↪ (P₂ k).ι)
+          (c₂ : ∀ k, (P₂ k).ι → ℕ → ℝ × ℝ) (ε₂ : ∀ k, (P₂ k).ι → ℕ → ℝ)
+          (ι₂ : ∀ k, {x // x ∉ range (e₂ k)} → R.ι),
+          (∀ j, U (ιT j) = T.sphere j) ∧
+          (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
+          (∀ k, (P₁ k).IsRescalingTree (fun b ν ↦ T.levelCoord (j₁ k) ν (y (l₁ k b) (χ ν)))
+              (w₁ k) φ (e₁ k) (c₁ k) (ε₁ k) ∧
+            ∀ x, U (ι₁ k x) = fun _ ↦ T.sphere (j₁ k) (equivRealProdCLM.symm (w₁ k) : ℂ)) ∧
+          (∀ k, w₂ k = T.w (n₂ k)) ∧
+          (∀ k, (P₂ k).IsRescalingTree (fun x ν ↦ x.elim (T.s' (n₂ k) ν) fun b ↦
+                (T.parent (n₂ k)).elim (y (l₂ k b) (χ ν)) fun j ↦
+                  T.levelCoord j ν (y (l₂ k b) (χ ν)))
+              (T.w (n₂ k)) φ (e₂ k) (c₂ k) (ε₂ k) ∧
+            ∀ x, U (ι₂ k x) = fun _ ↦ T.sphere (n₂ k) ∞) ∧
+          ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨ (∃ k x, ι₁ k x = X) ∨
+            ∃ k x, ι₂ k x = X := by
   classical
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot he he_inj hZ hvper hvint
       hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy hyz q hq δ η' g L Φ
-    α W hS ↦ ?_⟩
+    α W P S V hS hS0 ↦ ?_⟩
   -- The components, given for every `k`, are taken along `χ`.
   have H' := (H hη hχ hz T hT.isBalanced hT.isAttached).2
-  obtain ⟨φ, -, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', -, hpar', hval, hneck⟩ :=
+  obtain ⟨φ₁, hφ₁, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', hp', hpar', hval, hneck⟩ :=
     H' (a := fun l k ↦ a l (χ k)) (fun k ↦ ha (χ k))
       (fun l k ↦ hpar l (χ k)) (fun l k ↦ hidx l (χ k)) (y := fun l k ↦ y l (χ k))
       (fun l k ↦ hy l (χ k)) (fun l ↦ (hyz l).comp hχ.tendsto_atTop)
@@ -277,11 +434,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   -- The trees of the components are for the structure of the limit cylinder at `z`.
   have hb₀ (l : κ) : (L l).b₀ = ℓ.curve z.1 :=
     (L l).b₀_eq_curve_of_cylinderCoord_eq hχ.tendsto_atTop (hidx l) (hy l) (hyz l) hℓ
-  -- The components that have a tree; the others add `0` to the sum.
-  set P : κ → Prop := fun l ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
-    R.IsStablePseudoholomorphic (σ.J (L l).b₀) U (q l) ∧ HasSameSpheres U (W l) ∧
-      HasSphereSum U (Φ l)
-  choose S V hV hVW hVΦ using fun l : {l // P l} ↦ l.property
+  choose hV hVW hVΦ using hS
   let ιn : ↑t ⊕ ↑r → κ := Sum.elim (fun a ↦ a.val.val) fun a ↦ a.val
   -- The level data and the neck data of the components that have a tree.
   have hl := hj.comp_injective (f := fun b : {b : ↑s // P b.val.val} ↦ b.val)
@@ -298,7 +451,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (fun _ hi _ ↦ absurd (hi ▸ BubbleLevelTree.graft_root ..).symm ha)
       (fun _ ↦ T.isStable_sphere hT.isStable)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
-  obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW, -⟩ :=
+  obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW, φ₂, hφ₂, D, ιT, ιS, ιN, Pc, eP, cP, εP, ιP, wn, Rn,
+      en, cn, εn, ιR, hD, hDr, hιT, hιS, hιN, hP, hwn, hRn, hcov⟩ :=
     BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hT.isAttached) hstabT
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
@@ -323,29 +477,82 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
         exact ⟨contMDiff_const, isPseudoholomorphic_const _ _ _⟩
       · rw [BubbleLevelTree.addRootSphere_addRootEmb]
         exact ⟨T.contMDiff_sphere b, T.isPseudoholomorphic_sphere b⟩
-    · exact ⟨(hV _).contMDiff k, hb₀ _ ▸ (hV _).isPseudoholomorphic k⟩
-    · exact ⟨(hV _).contMDiff k, hb₀ _ ▸ (hV _).isPseudoholomorphic k⟩
-  -- A sum over the new tree of a function that vanishes on constant maps splits over the pieces.
-  have hsum : HasSphereSum U fun f ↦ ∑ X, f (T.sphere X) + ∑ l, Φ l f := by
-    refine hasSphereSum_iff.2 fun f hf ↦ ?_
-    rw [hUW.hasSphereSum.sum_eq f hf]
-    simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_sigma, Sigma.uncurry]
-    rw [(BubbleLevelTree.hasSphereSum_addRootSphere _ _ _).sum_eq f hf, add_assoc]
-    simp only [fun l ↦ (hVΦ l).sum_eq f hf]
-    exact congrArg (_ + ·) (sum_subtype_add_sum_subtype_eq_sum hdisj hst
-      fun l hl ↦ ((hS l).resolve_left hl).2.eq_zero_of_isEmpty f hf)
-  -- The non-constant spheres of the new tree are those of `T` and of the trees of the
-  -- components, so those of `T` and of the families `W l`; the other families are constant.
-  have hsame : HasSameSpheres U (Sum.elim T.sphere (Sigma.uncurry W)) :=
-    hUW.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
-      ((T.hasSameSpheres_addRootSphere z T.sphere).sumElim
-        (((HasSameSpheres.sigma fun b ↦ hVW ⟨_, b.property⟩).sumElim
-          (HasSameSpheres.sigma fun a ↦ hVW ⟨_, a.property⟩)).trans
-          (hasSameSpheres_sumElim_sigma_subtype_sum hdisj hst
-            fun l hl ↦ ((hS l).resolve_left hl).1))))
+    all_goals exact ⟨(hV _).contMDiff k, hb₀ _ ▸ (hV _).isPseudoholomorphic k⟩
+  -- The non-constant spheres of the new tree are those of `T` and of the families `W l`, and a
+  -- sum over it of a function that vanishes on constant maps splits over the pieces.
+  obtain ⟨hsame, hsum⟩ := hasSameSpheres_hasSphereSum_of_disjoint hdisj hst hVW hVΦ hS0
+    (T.hasSameSpheres_addRootSphere z T.sphere) hUW
+  -- The new root of `T.addRoot z` is contracted: its sphere is constant, it has one child, and
+  -- no level data sit on it. So every level of `T` embeds into `R`.
+  have hrD : (T.addRoot z).root ∉ D :=
+    hDr (fun _ _ ↦ by rw [BubbleLevelTree.addRootSphere_root])
+      (BubbleLevelTree.natCard_addRoot_parent_eq_some_root _ z).le
+      fun _ ↦ BubbleLevelTree.addRootEmb_ne_root _ z _
+  have hDT (j₀ : T.ι) : T.addRootEmb z j₀ ∈ D :=
+    by_contra fun h ↦ BubbleLevelTree.addRootEmb_ne_root _ z j₀ (hD _ h).1
+  let ιT' : T.ι ↪ R.ι := ((T.addRootEmb z).codRestrict D hDT).trans ιT
+  -- Each tree of a component is a full subtree of `R`, whether its component lies on a level
+  -- (`s`), in a neck above a level of `T` (`t`) or in the neck above the old root (`r`).
+  obtain ⟨ιS', hιS', hcovS, hcovN⟩ :=
+    exists_forall_isFullSubtreeEmbedding_of_disjoint hdisj hst ιS hιS ιN hιN
+  -- The level of `T` at which the components of a cluster of level data meet: the level of any
+  -- one of them, since `T.addRootEmb z` is injective.
+  choose j₁ hj₁ hj₁' using fun k : {k : (T.addRoot z).ι × (ℝ × ℝ) // 1 < Nat.card
+      {b : {b : ↑s // P b.val.val} // T.addRootEmb z (j b.val) = k.1 ∧ q' b.val = k.2}} ↦
+    exists_addRootEmb_eq_forall_eq _ (Nat.card_pos_iff.1 k.prop.le).1
+  -- The levels of `T` above which the neck data sit, and the parents of those of `t`.
+  let n₂ (a : ↑t ⊕ ↑r) : T.ι := Sum.elim n' (fun _ ↦ T.root) a
+  have hn₂ (a : ↑t ⊕ ↑r) : Sum.elim (fun a ↦ T.addRootEmb z (n' a))
+      (fun _ : r ↦ T.addRootEmb z T.root) a = T.addRootEmb z (n₂ a) := by
+    rcases a with a | a <;> rfl
+  have hm' (a : t) : T.parent (n' a) = Option.some (m' a) :=
+    (BubbleLevelTree.addRoot_parent_addRootEmb_eq_some_addRootEmb_iff _ z).1 (hpar' (.inl a))
+  -- The points of a neck, read at the parent of its level, or on the cylinder at the old root.
+  have hzn (a : ↑t ⊕ ↑r) (ν : ℕ) :
+      Sum.elim (fun (a : t) ν ↦ T.levelCoord (m' a) (φ₁ ν) (y a.val.val (χ (φ₁ ν))))
+        (fun (l : r) ν ↦ y l.val (χ (φ₁ ν))) a ν =
+      (T.parent (n₂ a)).elim (y (ιn a) (χ (φ₁ ν))) fun j₀ ↦
+        T.levelCoord j₀ (φ₁ ν) (y (ιn a) (χ (φ₁ ν))) := by
+    rcases a with a | a
+    · simp only [Sum.elim_inl, n₂, hm' a, Option.elim_some, ιn]
+    · simp only [Sum.elim_inr, n₂, BubbleLevelTree.parent_root, Option.elim_none, ιn]
   refine ⟨R, U, ⟨⟨hUA, by rw [hUr, BubbleLevelTree.addRootSphere_root], hUS⟩,
-    fun X ↦ (hreg X).1, fun X ↦ (hreg X).2⟩, ?_, hsame, hsum⟩
-  rw [hsum.sum_energy, ← T.eq_sum_energy]
+    fun X ↦ (hreg X).1, fun X ↦ (hreg X).2⟩, ?_, hsame, hsum, φ₁ ∘ φ₂, hφ₁.comp hφ₂, ιT', ιS',
+    _, j₁, _, _, fun k b ↦ b.val.val.val.val, Pc, eP, fun k i ν ↦ cP k i (invFun φ₁ ν),
+    fun k i ν ↦ εP k i (invFun φ₁ ν), ιP, _, fun a ↦ n₂ a.val, wn, _,
+    fun k a ↦ ιn a.val.val, Rn, en, fun k i ν ↦ cn k i (invFun φ₁ ν),
+    fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, fun j₀ ↦ ?_, hιS', fun k ↦ ⟨?_, fun x ↦ ?_⟩,
+    fun k ↦ ?_, fun k ↦ ⟨?_, fun x ↦ ?_⟩, fun X ↦ ?_⟩
+  · rw [hsum.sum_energy, ← T.eq_sum_energy]
+  · exact (hιT _).trans (BubbleLevelTree.addRootSphere_addRootEmb _ _ _ _)
+  · refine BubbleLevelTree.IsRescalingTree.of_comp hφ₁.injective ?_
+    convert (hP k).1 using 2 with b ν
+    rw [hj₁' k b]
+  · rw [(hP k).2 x, ← hj₁ k, BubbleLevelTree.addRootSphere_addRootEmb]
+  · rw [hwn, hn₂, BubbleLevelTree.addRoot_w_addRootEmb]
+  · refine BubbleLevelTree.IsRescalingTree.of_comp hφ₁.injective ?_
+    have h := (hRn k).1
+    rw [show (T.addRoot z).w (Sum.elim (fun a ↦ T.addRootEmb z (n' a)) (fun _ : r ↦
+      T.addRootEmb z T.root) k.val) = T.w (n₂ k.val) by rw [hn₂, T.addRoot_w_addRootEmb]] at h
+    convert h using 2 with x ν
+    rcases x with _ | ⟨a', ha'⟩
+    · simp only [Option.elim_none, hn₂, hp']
+    · have h : n₂ a'.val = n₂ k.val :=
+        (T.addRootEmb z).injective (by rw [← hn₂, ← hn₂]; exact ha')
+      simp only [Option.elim_some]
+      funext ν
+      rw [hzn, h]
+  · rw [(hRn k).2 x, hn₂, BubbleLevelTree.addRootSphere_addRootEmb]
+  · rcases hcov X with ⟨a, rfl⟩ | ⟨b, j₀, rfl⟩ | ⟨a, j₀, rfl⟩ | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
+    · obtain h | ⟨j₀, hj₀⟩ := BubbleLevelTree.eq_root_or_exists_addRootEmb_eq _ z a.val
+      · exact (hrD (h ▸ a.property)).elim
+      · exact .inl ⟨j₀, congrArg ιT (Subtype.ext hj₀)⟩
+    · obtain ⟨j', hj'⟩ := hcovS b j₀
+      exact .inr (.inl ⟨_, j', hj'⟩)
+    · obtain ⟨j', hj'⟩ := hcovN a j₀
+      exact .inr (.inl ⟨_, j', hj'⟩)
+    · exact .inr (.inr (.inl ⟨k, x, rfl⟩))
+    · exact .inr (.inr (.inr ⟨k, x, rfl⟩))
 
 end Trajectory
 
