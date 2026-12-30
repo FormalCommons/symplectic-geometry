@@ -108,12 +108,12 @@ theorem mk_ofHomogeneous_mem_offNecks_iff {v : C.V} {w : Fin 2 → ℂ} (hw₀ :
   simpa only [smul_smul, inv_mul_cancel₀ hc, one_smul] using
     C.smul_mem_regluePlumbedDomain (inv_ne_zero hc) hcw'
 
-/-- **The plumbing relation across a glued node.** Let `e` be a branch from `v` to `v'` over a
-node with `τ e.1 ≠ 0`, and `w`, `w'` points of the plumbed domains of `v` and of `v'`. Then `w` and
-`w'` are related by the plumbing at `e` exactly when their coordinates `a` at `e` and `a'` at its
-reverse satisfy `a 0 * a' 0 = τ e.1 * a 1 * a' 1`: the plumbed domains make `a 0` and `a' 0`
-nonzero, and the affine coordinates `a 0 / a 1` and `a' 0 / a' 1`, of norms greater than
-`‖τ e.1‖` and with product `τ e.1`, both have norm less than `1`. -/
+/-- **The plumbing relation across a glued node.** Let `e` be a branch over a node with
+`τ e.1 ≠ 0`, and `w`, `w'` points of the plumbed domains of its source and of its target.
+Then `w` and `w'` are related by the plumbing at `e` exactly when their coordinates `a` at `e`
+and `a'` at its reverse satisfy `a 0 * a' 0 = τ e.1 * a 1 * a' 1`: the plumbed domains make
+`a 0` and `a' 0` nonzero, and the affine coordinates `a 0 / a 1` and `a' 0 / a' 1`, of norms
+greater than `‖τ e.1‖` and with product `τ e.1`, both have norm less than `1`. -/
 theorem regluePlumbingRel_iff_mul_eq {e : (serreGraph C.data).E} (hτ : τ e.1 ≠ 0)
     {w w' : Fin 2 → ℂ} (hw : w ∈ C.regluePlumbedDomain Z σ τ ((serreGraph C.data).src e))
     (hw' : w' ∈ C.regluePlumbedDomain Z σ τ ((serreGraph C.data).tgt e)) :
@@ -223,8 +223,8 @@ theorem NeckDiscs.smoothingIncl_mk_eq_smoothingIncl_mk_iff
           C.RegluePlumbingRel Z σ τ e w w' := by
   have hZ (e : (serreGraph C.data).E) : (Z e).det ≠ 0 := by
     simpa [Matrix.det_mul, Matrix.det_fin_two_of] using hr.det_ne_zero e
-  -- A flag point of `e` at its vector is a point `ofHomogeneous w` of the source of `e` exactly
-  -- when `w` is a nonzero multiple of `Z e *ᵥ ![σ e, 1]`.
+  -- The flag point of `e` at its vector is the point `⟨u, ofHomogeneous x⟩` exactly when `u` is
+  -- the source of `e` and `x` is proportional to `Z e *ᵥ ![σ e, 1]`.
   have hflag (e : (serreGraph C.data).E) {u : C.V} {x : Fin 2 → ℂ} (hx : x ≠ 0) :
       (⟨u, OnePoint.ofHomogeneous x⟩ : Σ _ : C.V, OnePoint ℂ) =
           ⟨(C.marking.specialPoint (.inl e)).1, OnePoint.ofHomogeneous (y (.inl e))⟩ ↔
