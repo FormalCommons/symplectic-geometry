@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoe
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import SymplecticGeometry.Algebra.Homology.HomologySequence
+import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.Pairing
 import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Basic
 
 /-!
@@ -33,6 +34,10 @@ simplicial sets.
   the pair: with the map from the homology of the ambient simplicial set
   (`SSetPair.map_homologyπ_comp_homologyMapCoefficientsIso_hom`) and with the connecting morphism
   (`SSetPair.map_homologyδ_comp_homologyMapCoefficientsIso_hom`).
+* Both identifications are natural in the functor: for a natural transformation `τ : F ⟶ G`, the
+  component of `τ` corresponds to the map induced by the coefficient morphism `τ R : F R ⟶ G R`
+  (`SSetPair.app_chainComplex_comp_mapChainComplexIso_hom`,
+  `SSetPair.app_homology_comp_homologyMapCoefficientsIso_hom`).
 
 The last statement applies
 `HomologySequence.map_δ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_comp_homologyMap`
@@ -105,6 +110,27 @@ lemma map_chainComplexMap_comp_mapChainComplexIso_hom {P Q : SSetPair.{w}} (f : 
     map_chainComplexπ_comp_mapChainComplexIso_hom_assoc, ← chainComplexπ_naturality]
   exact (SSet.chainComplexFunctorObjCompMapIso F R).hom.naturality_assoc f.right _
 
+variable {F} in
+/-- The identification `F (C(P; R)) ≅ C(P; F R)` is natural in the functor: for a natural
+transformation `τ : F ⟶ G`, applying `τ` termwise and then identifying with `C(P; G R)` is the
+same as identifying with `C(P; F R)` and then applying the chain map induced by the coefficient
+morphism `τ R : F R ⟶ G R`. -/
+@[reassoc]
+lemma app_chainComplex_comp_mapChainComplexIso_hom {G : C ⥤ D} [G.Additive]
+    [∀ T : Type w, PreservesColimitsOfShape (Discrete T) G] [PreservesFiniteColimits G]
+    (τ : F ⟶ G) (P : SSetPair.{w}) :
+    (NatTrans.mapHomologicalComplex τ _).app (P.chainComplex R) ≫ (P.mapChainComplexIso G R).hom =
+      (P.mapChainComplexIso F R).hom ≫ ((chainComplexFunctor D).map (τ.app R)).app P := by
+  have : Epi ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map (P.chainComplexπ R)) :=
+    HomologicalComplex.epi_of_epi_f _ fun n ↦ by
+      rw [Functor.mapHomologicalComplex_map_f]
+      infer_instance
+  rw [← cancel_epi ((F.mapHomologicalComplex _).map (P.chainComplexπ R)),
+    NatTrans.naturality_assoc, map_chainComplexπ_comp_mapChainComplexIso_hom,
+    map_chainComplexπ_comp_mapChainComplexIso_hom_assoc,
+    SSet.app_chainComplex_comp_chainComplexFunctorObjCompMapIso_hom_app_assoc,
+    chainComplexπ_coefficient_naturality]
+
 /-- The short exact sequence `0 → C(A; R) → C(X; R) → C(P; R) → 0` of a pair `P`, mapped along
 `F`, is the one with coefficients `F R`: Mathlib's `SSet.chainComplexFunctorObjCompMapIso` on the
 first two terms and `SSetPair.mapChainComplexIso` on the last. -/
@@ -176,6 +202,24 @@ lemma homologyMapCoefficientsIso_hom_naturality {P Q : SSetPair.{w}} (f : P ⟶ 
     HomologicalComplex.homologyMap_comp]
   exact (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.naturality_assoc
     (chainComplexMap f R) _
+
+variable {F} in
+/-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` is natural in the functor: for a natural
+transformation `τ : F ⟶ G`, the component of `τ` at `Hₙ(P; R)` followed by the identification
+with `Hₙ(P; G R)` is the identification with `Hₙ(P; F R)` followed by the map induced by the
+coefficient morphism `τ R : F R ⟶ G R`. -/
+@[reassoc]
+lemma app_homology_comp_homologyMapCoefficientsIso_hom {G : C ⥤ D} [G.Additive]
+    [∀ T : Type w, PreservesColimitsOfShape (Discrete T) G] [G.PreservesHomology] (τ : F ⟶ G)
+    (P : SSetPair.{w}) (n : ℕ) :
+    τ.app (P.homology R n) ≫ (P.homologyMapCoefficientsIso G R n).hom =
+      (P.homologyMapCoefficientsIso F R n).hom ≫
+        HomologicalComplex.homologyMap (((chainComplexFunctor D).map (τ.app R)).app P) n := by
+  have := G.preservesFiniteColimits_of_preservesHomology
+  rw [homologyMapCoefficientsIso_hom, homologyMapCoefficientsIso_hom,
+    NatTrans.app_homology_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_assoc,
+    Category.assoc, ← HomologicalComplex.homologyMap_comp, ← HomologicalComplex.homologyMap_comp,
+    app_chainComplex_comp_mapChainComplexIso_hom]
 
 /-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` as an isomorphism of functors on pairs of
 simplicial sets. -/
