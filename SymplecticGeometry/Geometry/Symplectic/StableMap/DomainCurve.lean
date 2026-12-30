@@ -323,9 +323,9 @@ theorem IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered
     simpa only [← hm'', Marking.point_reindex, Function.Embedding.inl_apply,
       AuxiliaryIso.coe_toIso] using hfix (.inl l)
   let e₀ : AuxiliaryAut 𝓘(ℂ) ∞ C.marking :=
-    ⟨e.toIso, .refl _, fun a ↦ hold (.inl a), fun j ↦ hold (.inr j)⟩
+    ⟨e.toIso, 1, fun a ↦ hold (.inl a), fun j ↦ hold (.inr j)⟩
   have he₀ : e₀ ∈ AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking := by
-    simp [AuxiliaryAut.mem_ordered_iff, e₀, Equiv.Perm.one_def]
+    simp [AuxiliaryAut.mem_ordered_iff, e₀]
   have h₀ := hG _ ⟨⟨e₀, he₀⟩, rfl⟩ fun k ↦ hfix (.inr k)
   refine Subtype.ext (AuxiliaryIso.ext fun x ↦ ?_)
   simpa [e₀] using DFunLike.congr_fun h₀ x
