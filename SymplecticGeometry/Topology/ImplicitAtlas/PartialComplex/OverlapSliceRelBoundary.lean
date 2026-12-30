@@ -444,9 +444,14 @@ theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientat
             h).isHom_extendByZeroRestrict_counit (𝒜.regZeroSetOverlapInteriorOpens I J)
             (𝒜.mapsTo_restrictAction_regZeroSetOverlapInteriorOpens h)) ≫
         (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).hom := by
-  rw [regZeroSetOverlapSliceVirtualRelBoundaryIso_def]
+  rw [regZeroSetOverlapSliceVirtualRelBoundaryIso_def, virtualOrientationRelBoundaryι_def]
+  -- the composite is typed through `virtualOrientationRelBoundary 𝒜 k`, its first factor through
+  -- the body of that definition, so `rw` sees an ill-typed goal. Its `_def` lemma cannot be used:
+  -- `rw` would abstract it in the types of the factors too, and `dsimp` does not reach the
+  -- implicit objects of the composite. `delta` unfolds it everywhere at once
+  delta virtualOrientationRelBoundary
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  rw [virtualOrientationRelBoundaryι_def, Category.assoc, Category.assoc,
+  rw [Category.assoc, Category.assoc,
     Opens.sheafRestrictExtendByZeroRestrictIso_inv_comp_sheafRestrict_map_counit,
     Adjunction.counit_naturality,
     -- regrouped: the composites are taken in the sheaves on `↥W` and on `TopCat.of ↥W`, so the
