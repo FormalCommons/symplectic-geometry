@@ -49,7 +49,8 @@ contains `T` and every `S b` as subtrees with their spheres, the images of the `
 subtrees that meet neither the image of `T` nor each other; a level of `T` other than `i` gets
 no new children; its spheres are attached; the constant levels of each tree of rescaled
 differences embed in it (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding`), each
-with at least two children; a level with a constant sphere has at least two children when this
+with at least two children; every level of it is a level of `T`, of some `S b` or a constant level
+of one of these trees; a level with a constant sphere has at least two children when this
 holds in every `S b` and at the level of `T` that it is, if any; each of its spheres is constant
 or a sphere of `T` or of some `S b`; its non-constant spheres are those of `T` and of the `S b`,
 with the same maps (`SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_hangSphere`). So a
@@ -660,12 +661,14 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   new children (`IsHangEmbedding`);
 * when `y b` is the only point tending to `q b`, the root of `S b` is a child of `i` found at
   `q b`;
-* at a point `p` that is the limit of several `y b`, there is a tree `P` of rescaled differences
-  of these points along `φ` (`IsRescalingTree`) whose constant levels embed in `R` through `ιP`
-  (`IsConstLevelsEmbedding`): its root as a child of `i`, found at `p`, with its parents and
-  bubbling points, each with the constant sphere at the value of `u i` at `p` and with at least
-  two children; and the root of each `S b` with `q b = p` takes the place of the leaf of `b` in
-  `P`;
+* at each point `p` that is the limit of several `y b`, there is a tree `P p` of rescaled
+  differences of these points along `φ` (`IsRescalingTree`) whose constant levels embed in `R`
+  through `ιP p` (`IsConstLevelsEmbedding`): its root as a child of `i`, found at `p`, with its
+  parents and bubbling points, each with the constant sphere at the value of `u i` at `p` and
+  with at least two children; and the root of each `S b` with `q b = p` takes the place of the
+  leaf of `b` in `P p`;
+* every level of `R` is the image of a level of `T` under `ιT`, of a level of some `S b` under
+  `ιS b`, or of a constant level of some `P p` under `ιP p`;
 * a level `x` of `R` with a constant sphere has at least two children when this holds in every
   `S b` and, if `x` is the image of a level of `T`, at that level of `T`; so every level of `R`
   other than its root has this property when every level of `T` other than its root has it;
@@ -682,11 +685,14 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Finite s] (T : Bubbl
       (ιT : T.ι ↪ R.ι) (ιS : ∀ b, (S b).ι ↪ R.ι), R.IsHangEmbedding U T u {i} V ιT ιS ∧
       (∀ b, (∀ b', q b' = q b → b' = b) →
         R.parent (ιS b (S b).root) = some (ιT i) ∧ R.w (ιS b (S b).root) = q b) ∧
-      (∀ p, 1 < Nat.card {b // q b = p} →
-        ∃ (P : BubbleLevelTree p) (e : {b // q b = p} ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)
-          (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (fun (b : {b // q b = p}) ν ↦ y b ν) p φ e c ε ∧
-          ∃ ιP, R.IsConstLevelsEmbedding U P e (some (ιT i))
-            (u i (equivRealProdCLM.symm p : ℂ)) (fun b ↦ ιS b (S b).root) ιP) ∧
+      (∃ (P : ∀ p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}, BubbleLevelTree p.val)
+        (e : ∀ p, {b // q b = p.val} ↪ (P p).ι) (c : ∀ p, (P p).ι → ℕ → ℝ × ℝ)
+        (ε : ∀ p, (P p).ι → ℕ → ℝ) (ιP : ∀ p, {x // x ∉ range (e p)} → R.ι),
+        (∀ p, (P p).IsRescalingTree (fun (b : {b // q b = p.val}) ν ↦ y b ν) p.val φ (e p) (c p)
+            (ε p) ∧
+          R.IsConstLevelsEmbedding U (P p) (e p) (some (ιT i))
+            (u i (equivRealProdCLM.symm p.val : ℂ)) (fun b ↦ ιS b (S b).root) (ιP p)) ∧
+        ∀ x, (∃ a, ιT a = x) ∨ (∃ b j, ιS b j = x) ∨ ∃ p z, ιP p z = x) ∧
       ((∀ b, (S b).IsStable (V b)) →
         ∀ x, (∀ a, ιT a = x → (∀ z z', u a z = u a z') →
           2 ≤ Nat.card {r // T.parent r = some a}) →
@@ -711,19 +717,22 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Finite s] (T : Bubbl
     isHangEmbedding_hang hu hV hVq,
     fun _ hb ↦ ⟨hang_parent_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb,
       hang_w_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb⟩,
-    fun p hp ↦ ?_, fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
+    ⟨P, e, c, ε, fun p ↦ T.hangConst i q hqw S P e hroot hleaf p, fun p ↦ ⟨hR p,
+      isConstLevelsEmbedding_hangConst T i q hqw S P e hroot hleaf u V p fun _ hx ↦
+        (hR p).two_le_natCard hx⟩, fun x ↦ ?_⟩,
+    fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
       (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun x ↦ ?_,
     hasSameSpheres_hangSphere u V⟩
-  swap
   · -- A level of `R` is a level of `T`, a level of some `S b`, or a constant level.
+    induction x using hang_induction with
+    | inl a => exact .inl ⟨a, rfl⟩
+    | inr b j => exact .inr (.inl ⟨b, j, rfl⟩)
+    | const p x => exact .inr (.inr ⟨p, x, rfl⟩)
+  · -- So its sphere is one of `T`, one of some `S b`, or constant.
     induction x using hang_induction with
     | inl a => exact .inr (.inl ⟨a, hangSphere_hangInl ..⟩)
     | inr b j => exact .inr (.inr ⟨b, j, hangSphere_hangInr ..⟩)
     | const p x => exact .inl ⟨_, hangSphere_hangConst ..⟩
-  let p' : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}} := ⟨p, hp⟩
-  exact ⟨P p', e p', c p', ε p', hR p', T.hangConst i q hqw S P e hroot hleaf p',
-    isConstLevelsEmbedding_hangConst T i q hqw S P e hroot hleaf u V p' fun _ hx ↦
-      (hR p').two_le_natCard hx⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
