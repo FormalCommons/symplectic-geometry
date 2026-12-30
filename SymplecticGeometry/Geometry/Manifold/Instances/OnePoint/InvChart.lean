@@ -17,7 +17,8 @@ embedding of `𝕜`; for `0 < r` the closed ball of radius `r` in the affine cha
 ball of radius `r⁻¹` in the chart at `∞` cover `OnePoint 𝕜`; and the closed ball of radius `r`
 in the affine chart meets no image of the open ball of radius `r⁻¹` in the chart at `∞`, so
 that injective families of points of these two balls are jointly injective. It also records
-the formula `invChart.symm w⁻¹ = w` for `w ≠ 0`, which these facts use.
+the formula `invChart.symm w⁻¹ = w` for `w ≠ 0`, which these facts use, and that the chart at `∞`
+takes points that tend to `∞` to points that tend to `0`.
 
 ## Main results
 
@@ -30,13 +31,15 @@ the formula `invChart.symm w⁻¹ = w` for `w ≠ 0`, which these facts use.
   at `∞`.
 * `OnePoint.injective_sumElim_coe_invChart_symm`: so injective families of points of these two
   balls give together an injective family of points of `OnePoint 𝕜`.
+* `OnePoint.tendsto_invChart_of_tendsto_infty`: points that tend to `∞`, read in the chart at
+  `∞`, tend to `0`.
 -/
 
 public section
 
 namespace OnePoint
 
-open Metric Set Topology TauCeti
+open Filter Metric Set Topology TauCeti
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜]
 
@@ -94,6 +97,13 @@ theorem injective_sumElim_coe_invChart_symm {α β : Type*} {c : α → 𝕜} {w
     Function.Injective (Sum.elim (fun a ↦ (c a : OnePoint 𝕜)) fun b ↦ invChart.symm (w b)) :=
   (coe_injective.comp hc).sumElim (isOpenEmbedding_invChart_symm.injective.comp hw)
     fun a b ↦ coe_ne_invChart_symm_of_norm_le_of_norm_lt (hcr a) (hwr b)
+
+/-- **The chart at `∞` near `∞`.** If the points `y ν` of `OnePoint 𝕜` tend to `∞` along `l`,
+then the points `OnePoint.invChart (y ν)` of the chart at `∞` tend to `0`. -/
+theorem tendsto_invChart_of_tendsto_infty {α : Type*} {l : Filter α} {y : α → OnePoint 𝕜}
+    (hy : Tendsto y l (𝓝 ∞)) : Tendsto (fun ν ↦ invChart (y ν)) l (𝓝 0) := by
+  have h := (invChart.continuousAt (by simp : (∞ : OnePoint 𝕜) ∈ invChart.source)).tendsto.comp hy
+  rwa [invChart_infty] at h
 
 end OnePoint
 

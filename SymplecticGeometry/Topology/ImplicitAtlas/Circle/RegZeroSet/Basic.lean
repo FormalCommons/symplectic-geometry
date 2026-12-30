@@ -31,9 +31,12 @@ The action of a single `z` is a map of thickenings of `𝒜` to itself over `z �
 (`regLocusMap_toThickeningMap`, `regZeroSetMap_toThickeningMap`,
 `regLocusSliceMap_toThickeningMap`, `regZeroSetSliceMap_toThickeningMap`), and the
 equivariance, membership, footprint and inclusion statements below are read off from those of
-`TauCeti.ImplicitAtlas.Core.ThickeningMap` through these four equalities. They are kept, stated
-for the homeomorphisms, because the orientation comparisons along the circle are built from the
-homeomorphisms.
+`TauCeti.ImplicitAtlas.Core.ThickeningMap` through these four equalities. The maps of
+thickenings of `z` are local homeomorphisms (`isLocalHomeomorph_toThickeningMap_thickeningMap`),
+so the orientation comparisons along a map of thickenings
+(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Orientation`) apply to
+`toThickeningMap z`; they are stated along its maps, which equal the homeomorphisms below only
+through the four equalities above.
 
 * `SymplecticGeometry.CircleEquivariantAtlas.regLocusCircleAct`: the action on `X_I^reg`, which
   commutes with the action of `Γ_I` (`regLocusCircleAct_regLocusAct`).
@@ -111,6 +114,13 @@ noncomputable def toThickeningMap (z : Circle) :
 theorem toThickeningMap_thickeningMap (z : Circle) (I : Finset A) :
     (𝒮.toThickeningMap z).thickeningMap I = 𝒮.circleAct I z :=
   (rfl)
+
+/-- The maps of thickenings of `z` are local homeomorphisms, since `z` acts on each thickening by
+a homeomorphism. -/
+theorem isLocalHomeomorph_toThickeningMap_thickeningMap (z : Circle) (I : Finset A) :
+    IsLocalHomeomorph ((𝒮.toThickeningMap z).thickeningMap I) := by
+  rw [toThickeningMap_thickeningMap]
+  exact (𝒮.circleAct I z).isLocalHomeomorph
 
 /-- The action of the circle on the regular locus `X_I^reg`: the restriction of its action
 `circleAct I` on the thickening `X_I`, which preserves `X_I^reg`. -/
@@ -256,9 +266,9 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 the circle. -/
 theorem kuranishiSdiff_regLocusCircleAct (I J : Finset A) (z : Circle) (y : 𝒜.regLocus J) :
     kuranishiSdiff 𝒜.kuranishi I J (𝒮.regLocusCircleAct J z y : T J) =
-      kuranishiSdiff 𝒜.kuranishi I J (y : T J) :=
-  funext fun _ ↦ by simp only [kuranishiSdiff_apply, coe_regLocusCircleAct_apply,
-    𝒮.kuranishi_circleAct]
+      kuranishiSdiff 𝒜.kuranishi I J (y : T J) := by
+  rw [coe_regLocusCircleAct_apply, ← toThickeningMap_thickeningMap]
+  exact (𝒮.toThickeningMap z).kuranishiSdiff_thickeningMap I (y : T J)
 
 /-- For `I ⊆ J`, the slice of `X_J^reg` over `X_I^reg` is invariant under the circle. -/
 theorem regLocusCircleAct_mem_regLocusSlice_iff {I J : Finset A} (h : I ⊆ J) (z : Circle)
