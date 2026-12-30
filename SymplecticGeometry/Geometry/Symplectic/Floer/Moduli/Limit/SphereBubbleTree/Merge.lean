@@ -372,12 +372,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   -- Where each level of the tree with the children placed comes from.
   obtain ⟨C₀, hD₀⟩ := C.exists_levelSources
   -- Every tree of rescaled differences hangs below a level of `T`, so its levels have parents.
-  have hP₀ (k) (x : {x // x ∉ range (C₀.eP k)}) :
-      (C.R.spliceAllNeckTrees (C.ιT ∘ C.nt) C.hleaf fun a : C.t ↦ S a).parent (C₀.ιP k x) ≠
-        none := by
-    have h := C₀.isConstLevelsMap k
-    rw [dite_eq_left (hD₀ (C₀.level k)).1] at h
-    exact h.parent_ne_none (C₀.isRescalingTree k).parent_ne_some_apply x
+  have hP₀ := C₀.parent_ιP_ne_none fun k ↦ (hD₀ (C₀.level k)).1
   -- The root sphere of the tree with the children placed is `L.w₀`.
   have hW0 : replaceLeavesSphere
       (spliceNecksSphere C.U fun (r : range (C.ιT ∘ C.nt)) _ _ ↦ C.U r ∞) (fun a : C.t ↦ V a)
