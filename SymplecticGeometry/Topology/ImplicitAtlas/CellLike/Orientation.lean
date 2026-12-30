@@ -681,6 +681,12 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
   rw [o.normalIso_coboundary I (Subtype.coe_lt_coe.2 htt') hdim]
   simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp]
   congr 1
+  rw [← Functor.map_comp_assoc (Sheaf.pullback _ _)
+    (σ.restrictRegStratumIicOrientationSheafIso k I s t').inv, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
+    Category.id_comp]
+  simp only [← Category.assoc]
+  congr 2
+  simp only [Category.assoc]
   trace_state
   sorry
 
