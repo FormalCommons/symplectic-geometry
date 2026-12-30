@@ -394,23 +394,14 @@ with `t = nodeParam`, the glued domain `glueDomain` is glued at the parameters
 `x.domain.glueParam g.breakParam g.nodeParam`. -/
 theorem glueParam_deformDomain (t : x.domain.Flag → ℂ) :
     g.deformDomain.glueParam g.glueBreakParam t = x.domain.glueParam g.breakParam t := by
-  funext f
-  by_cases hf : f ∈ range x.domain.breakNode
-  · obtain ⟨j, rfl⟩ := hf
-    have hj : x.domain.breakNode j =
-        g.deformDomain.breakNode (Fin.cast g.length_deformDomain.symm j) := by
-      rw [breakNode_deformDomain, Fin.cast_cast, Fin.cast_eq_self]
-    -- The flags of the moved domain are those of `x.domain`, but `rw` does not see through
-    -- `deformDomain`, so the rewriting at the moved domain goes through `congrArg`.
-    refine (congrArg (g.deformDomain.glueParam g.glueBreakParam t) hj).trans <|
-      (TrajectoryDomain.glueParam_breakNode _ _ _ _).trans ?_
-    rw [TrajectoryDomain.glueParam_breakNode, glueBreakParam_def, Fin.cast_cast,
-      Fin.cast_eq_self]
-  · have hf' : f ∉ range g.deformDomain.breakNode := by
-      rintro ⟨j, rfl⟩
-      exact hf ⟨_, (breakNode_deformDomain g j).symm⟩
-    exact (TrajectoryDomain.glueParam_of_notMem_range _ _ _ hf').trans
-      (TrajectoryDomain.glueParam_of_notMem_range _ _ _ hf).symm
+  rw [show g.glueBreakParam = g.breakParam ∘ Fin.cast g.length_deformDomain from
+    funext g.glueBreakParam_def]
+  -- The flags of the moved domain are those of `x.domain`, so the map of flags is `id`.
+  exact x.domain.glueParam_comp (D' := g.deformDomain) id (Fin.cast g.length_deformDomain)
+    (fun j ↦ (breakNode_deformDomain g j).symm)
+    (fun f hf ⟨j, hj⟩ ↦ hf ⟨Fin.cast g.length_deformDomain.symm j, by
+      rw [breakNode_deformDomain, Fin.cast_cast, Fin.cast_eq_self, hj, id_eq]⟩)
+    g.breakParam t
 
 /-- **The glued domain of a gluing parameter**: the domain of `x` with its special points moved
 to the positions `y` (`deformDomain`), glued by `TrajectoryDomain.glue` at the break parameters

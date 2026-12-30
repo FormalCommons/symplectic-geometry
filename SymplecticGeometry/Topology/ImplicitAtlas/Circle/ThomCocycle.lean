@@ -75,7 +75,9 @@ representing the images of one integral class).
 ## Main results
 
 * `SymplecticGeometry.circleBorel.homologyπ_thomCocycle`: its class is the canonical Thom class
-  over `K` of the complex orientation; so it is a Thom class
+  over `K` of the complex orientation, that is, the image over `K` of the integral canonical Thom
+  class (`SymplecticGeometry.circleBorel.homologyπ_thomCocycle_eq_singularCohomologyIntCast`); so
+  it is a Thom class
   (`SymplecticGeometry.circleBorel.isThomClass_thomCocycle`).
 * `SymplecticGeometry.circleBorel.cyclesMap_thomCocycle`: it is natural in equivariant maps, and
   `SymplecticGeometry.circleBorel.singularCochainComplexMap_f_iCycles_thomCocycle` says the same
@@ -88,9 +90,6 @@ representing the images of one integral class).
 * `SymplecticGeometry.circleBorel.iCycles_thomCocycle_intCastChainMap_f_iCycles`: on an integral
   relative cycle cast to `K`, the Thom cocycle takes the cast of the value of the integral canonical
   Thom class.
-* `SymplecticGeometry.circleBorel.iCycles_thomCocycle_restrictScalarsChainMap_f_iCycles`: hence
-  the Thom cocycle over `K` takes on a relative cycle over `ULift ℤ`, with its coefficients changed
-  along `ULift ℤ →+* K`, the image of the value of the Thom cocycle over `ULift ℤ`.
 
 ## References
 
@@ -290,6 +289,17 @@ theorem homologyπ_thomCocycle (P : CirclePair.{u}) :
     VectorBundleOrientation.singularCohomologyMap_thomPairMapOfFiberwise_canonicalThomClassIntCast
     K _ rfl _ rfl _ fun b ↦ map_lineBundleMapEquiv_lineBundleOrientation _ b
 
+/-- The class of the Thom cocycle over `K` is the image over `K`, under
+`TopPair.singularCohomologyIntCast`, of the integral canonical Thom class of the complex
+orientation. -/
+theorem homologyπ_thomCocycle_eq_singularCohomologyIntCast (P : CirclePair.{u}) :
+    ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+        (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ (finrank ℝ (ULift.{u} ℂ))
+        (thomCocycle K P) =
+      (thomPair (ULift.{u} ℂ) (lineBundle P)).singularCohomologyIntCast K _
+        ((lineBundleOrientation P).canonicalThomClass rfl) :=
+  (homologyπ_thomCocycle K P).trans (VectorBundleOrientation.canonicalThomClassIntCast_def ..)
+
 /-- **The class of the Thom cocycle is a Thom class** of the Borel line bundle. -/
 theorem isThomClass_thomCocycle (P : CirclePair.{u}) :
     IsThomClass (ULift.{u} ℂ) (lineBundle P)
@@ -393,35 +403,7 @@ theorem iCycles_thomCocycle_intCastChainMap_f_iCycles (P : CirclePair.{u})
         (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
           (ModuleCat.of ℤ (ULift.{u} ℤ))).homologyπ _ z)).down : K) :=
   TopPair.iCycles_apply_intCastChainMap_f_iCycles K _ _
-    ((homologyπ_thomCocycle K P).trans (VectorBundleOrientation.canonicalThomClassIntCast_def ..))
-    z
-
-/-- **The Thom cocycles over `ULift ℤ` and over `K` agree on cycles from `ULift ℤ`.** Let
-`f : ULift ℤ →+* K` be a ring homomorphism (necessarily the cast). On a relative `2`-cycle `z` of
-the Thom pair of the Borel line bundle with coefficients in the ring `ULift ℤ`, with its
-coefficients changed along `f`, the Thom cocycle over `K` takes the image under `f` of the value
-of the Thom cocycle over `ULift ℤ` on `z`. Both values are casts of the value of the integral
-canonical Thom class on the class of `z`; this is
-`TopPair.iCycles_apply_restrictScalarsChainMap_f_iCycles` for the two Thom cocycles. -/
-theorem iCycles_thomCocycle_restrictScalarsChainMap_f_iCycles (f : ULift.{u} ℤ →+* K)
-    (P : CirclePair.{u})
-    (z : ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
-      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).cycles (finrank ℝ (ULift.{u} ℂ))) :
-    (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
-        (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ (thomCocycle K P)).hom
-        ((SSetPair.restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
-          (TopPair.toSSetPair.obj (thomPair (ULift.{u} ℂ) (lineBundle P)))).f _
-          (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
-            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ z)) =
-      f ((((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ULift.{u} ℤ)
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ (thomCocycle (ULift.{u} ℤ) P)).hom
-        (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).iCycles _ z)) :=
-  TopPair.iCycles_apply_restrictScalarsChainMap_f_iCycles K f _ _
-    ((homologyπ_thomCocycle K P).trans (VectorBundleOrientation.canonicalThomClassIntCast_def ..))
-    _ ((homologyπ_thomCocycle (ULift.{u} ℤ) P).trans
-      (VectorBundleOrientation.canonicalThomClassIntCast_def ..)) z
+    (homologyπ_thomCocycle_eq_singularCohomologyIntCast K P) z
 
 /-- The degree `finrank ℝ (ULift ℂ)` of the Thom cocycle is `2`. -/
 example : finrank ℝ (ULift.{u} ℂ) = 2 := by simp
