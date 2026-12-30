@@ -773,8 +773,8 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
           using (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
         by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy, rootComponentsAt_def]
           using hUE, hUW, fun a ν ↦ y a (χ (χ₂ ν)),
-        fun a ↦ ⟨(hy a).tendsto.comp hχχ₂, fun _ ↦ (hy a).cylinderCoord_eq _⟩, ιT, hιT,
-        E', ιE, fun a d had c ↦ ?_, fun X ↦ ?_⟩
+        fun a ↦ let h := (hy a).comp_strictMono (hχ.comp hχ₂); ⟨h.tendsto, h.cylinderCoord_eq⟩,
+        ιT, hιT, E', ιE, fun a d had c ↦ ?_, fun X ↦ ?_⟩
       · obtain ⟨h, hc, hcE⟩ := hιE₁ a d c
         rw [hcE]
         exact hι ⟨a, h⟩ d had ⟨c, hc⟩
@@ -795,8 +795,8 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
         (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
         by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy, rootComponentsAt_def]
           using hUE, hUW, fun a ν ↦ y a (χ (χ₂ ν)),
-        fun a ↦ ⟨(hy a).tendsto.comp hχχ₂, fun _ ↦ (hy a).cylinderCoord_eq _⟩, E', ιE,
-        fun a d had c ↦ by
+        fun a ↦ let h := (hy a).comp_strictMono (hχ.comp hχ₂); ⟨h.tendsto, h.cylinderCoord_eq⟩,
+        E', ιE, fun a d had c ↦ by
           obtain ⟨h, hc, hcE⟩ := hιE₁ a d c
           rw [hcE]
           exact hι ⟨a, h⟩ d had ⟨c, hc⟩,

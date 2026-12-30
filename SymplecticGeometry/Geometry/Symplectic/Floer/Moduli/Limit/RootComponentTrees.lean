@@ -167,6 +167,26 @@ structure IsAttachmentLift (D : ℕ → TrajectoryDomain) (w : ∀ ν, {v // v �
   cylinderCoord_eq (ν : ℕ) : OnePoint.cylinderCoord ((D ν).attachmentPoint (w ν)) =
     (c ν + (y ν).1, ((y ν).2 : AddCircle (1 : ℝ)))
 
+variable {D : ℕ → TrajectoryDomain} {w : ∀ ν, {v // v ∉ range (D ν).cylinders}} {c : ℕ → ℝ}
+  {z : ℝ × ℝ} {y : ℕ → ℝ × ℝ}
+
+/-- Lifts of attachment points restrict to lifts along a subsequence. -/
+theorem IsAttachmentLift.comp_strictMono (h : IsAttachmentLift D w c z y) {χ : ℕ → ℕ}
+    (hχ : StrictMono χ) :
+    IsAttachmentLift (fun ν ↦ D (χ ν)) (fun ν ↦ w (χ ν)) (fun ν ↦ c (χ ν)) z (fun ν ↦ y (χ ν)) :=
+  ⟨h.tendsto.comp hχ.tendsto_atTop, fun ν ↦ h.cylinderCoord_eq (χ ν)⟩
+
+/-- Lifts of attachment points tending to `z`, translated by `z' - z`, are lifts of the same
+attachment points tending to `z'`, when `z'` has the first coordinate of `z` and a second
+coordinate with the same class on the circle. -/
+theorem IsAttachmentLift.add_sub {z' : ℝ × ℝ} (h : IsAttachmentLift D w c z y) (h₁ : z'.1 = z.1)
+    (h₂ : (z'.2 : AddCircle (1 : ℝ)) = z.2) :
+    IsAttachmentLift D w c z' (fun ν ↦ y ν + (z' - z)) where
+  tendsto := by simpa only [add_sub_cancel] using h.tendsto.add_const (z' - z)
+  cylinderCoord_eq ν := by
+    rw [h.cylinderCoord_eq ν, Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub, h₁,
+      sub_self, add_zero, AddCircle.coe_add, AddCircle.coe_sub, h₂, sub_self, add_zero]
+
 end SymplecticGeometry.Floer.TrajectoryDomain
 
 namespace SymplecticGeometry.Floer.Trajectory
@@ -235,10 +255,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
       (∀ k, Injective (a · k)) →
       (∀ l k, (x k).domain.parent (a l k) = none) →
       (∀ l k, (x k).domain.attachedIndex (a l k) = i k) →
-      ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ l k, OnePoint.cylinderCoord
-        ((x k).domain.attachmentPoint (a l k)) =
-          (c k + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
-      (∀ l, Tendsto (y l) atTop (𝓝 z)) →
+      ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄,
+      (∀ l, TrajectoryDomain.IsAttachmentLift (fun k ↦ (x k).domain) (a l) c z (y l)) →
       ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x k).sphereMap (a l k).property
         (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2) atTop (𝓝 (q l))) →
       ∀ ⦃Ψ : ℕ → ℕ⦄, StrictMono Ψ →
@@ -273,13 +291,14 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
       (γy := fun _ ↦ γy) (β := fun _ ↦ β) he he_inj hℓ hZ hvper hvint hm hv
-  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy hyz q hq Ψ hΨ δ η' g L Φ
+  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq Ψ hΨ δ η' g L Φ
     α W P S V Q τ Y hS hS0 ↦ ?_⟩
   -- The tree `T` and the limits read along `Ψ`.
   have hPΨ (w : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := w) hΨ
   obtain ⟨R, U, hU, hUsum, hUW, -, φ, hφ, ιT, ιS, hιT, hιS, hcov⟩ :=
     H hη (hχ.comp hΨ) hz (T.compStrictMono hΨ (hPΨ z))
-      ((T.isBalancedStableAttached_compStrictMono_iff hΨ (hPΨ z)).2 hT) ha hpar hidx hy hyz hq
+      ((T.isBalancedStableAttached_compStrictMono_iff hΨ (hPΨ z)).2 hT) ha hpar hidx
+      (fun l k ↦ (hy l).cylinderCoord_eq k) (fun l ↦ (hy l).tendsto) hq
       (g := fun l ν ↦ g l (Ψ ν)) (fun l ↦ (L l).compStrictMono hΨ) (Φ := Φ) (W := W) (P := P)
       (S := S) (V := V) (fun l ↦ ⟨(hS l).1, (hS l).2.1, (hS l).2.2.1⟩) hS0
   refine ⟨R, U, hU, hUsum, hUW, φ, hφ, ιT, ιS, hιT, hιS, fun X ↦ ?_⟩
@@ -491,7 +510,9 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
   -- The root components at `z` are those at `z₀`.
   rw [← rootComponentsAt_congr hzs hzt]
   refine .inl ⟨R, U, ⟨hR, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW,
-    fun a ν ↦ y a ν + (z - (z₀.1, z₀.2)), fun a ↦ ⟨?_, fun ν ↦ ?_⟩, P, K, V, Dl, ι, ιS,
+    fun a ν ↦ y a ν + (z - (z₀.1, z₀.2)),
+    fun a ↦ (⟨hyz a, hy a⟩ : TrajectoryDomain.IsAttachmentLift _ _ _ (z₀.1, z₀.2) _).add_sub
+      hzs.symm hzt.symm, P, K, V, Dl, ι, ιS,
     fun a ↦ ⟨hK a, hfull a⟩, fun a ha ↦ (not_not.1 ha).1,
     fun a d hd c ↦ by rw [(hfull a).sphere_eq, (hK a).sphere_eq d hd c],
     fun X ↦ (hcov X).imp (fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩) id⟩
@@ -499,9 +520,6 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     rw [(hUW.hasSphereSum_sigma_subtype_sigma_subtype (V := fun _ d ↦ u d)).sum_energy]
     refine Finset.sum_congr (by ext; simp) fun a ha ↦ hD z ⟨a, ?_⟩
     simpa [rootComponentsAt_congr hzs hzt] using ha
-  · simpa only [Prod.mk.eta, add_sub_cancel] using (hyz a).add_const (z - (z₀.1, z₀.2))
-  · rw [hy a ν, Prod.fst_add, Prod.snd_add, Prod.fst_sub, Prod.snd_sub, hzs, sub_self,
-      add_zero, AddCircle.coe_add, AddCircle.coe_sub, hzt, sub_self, add_zero]
 
 open Classical in
 /-- **The energies of the sphere components and a tree of spheres at every point of every
@@ -747,7 +765,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (hroot j z) (hidx j z) (hs j z) (ht j z) rfl
       obtain ⟨R, U, hU, hUsum, hUW, φ, hφ, ιT, ιS, hιT, hιS, hcov⟩ := HB j (hη j) hχ hz
         (T j z hz) (hT j z hz) (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (hroot j z)
-        (hidx j z) hy hyz (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P j z) (S := K j z)
+        (hidx j z) (fun a ↦ ⟨hyz a, hy a⟩) (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P j z)
+        (S := K j z)
         (V := V j z) (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
         (Q := fun a X ↦ ∃ d, IsAncestor p a.val.val d ∧ ∃ c, ι j z a d c = X)
         (fun a ↦ ⟨(hK j z a).toIsStablePseudoholomorphic, (hK j z a).hasSameSpheres,
