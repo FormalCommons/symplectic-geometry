@@ -176,7 +176,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     (v := fun b ↦ (L b.val).w₀ ∞) (fun b ↦ hL b.val) (L a) (hη a) (hL0 a)
     (y := fun b ν ↦ (g ν a).symm ((x ν).domain.flagPointToward (f ν a) (f ν b.val)))
     (fun b ↦ .of_forall fun ν ↦ (g ν a).apply_symm_apply _)
-    (S := S) (V := V) (fun b ↦ hb₀ b.property.1 ▸ hV b) (hTu a)
+    (S := S) (V := V) (fun b ↦ hb₀ b.property.1 ▸ hV b) (hTu a) strictMono_id
   -- The non-constant spheres of the fixed trees of `a` and of its descendants are those of the
   -- fixed tree of `a` and of the fixed trees of the descendants of the children with a tree: the
   -- descendants of a child without a tree have only constant spheres.

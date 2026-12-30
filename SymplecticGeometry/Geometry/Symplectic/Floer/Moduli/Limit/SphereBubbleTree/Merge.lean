@@ -250,7 +250,10 @@ children tend to `v k` at these nodes, and `L` a limit of the reparametrized com
 sphere has at least two children, and whose spheres are smooth and `σ.J L.b₀`-holomorphic. Let
 `T`, with spheres `u`, be a tree of `L` with its trees at the bubbling points
 (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), such as
-`SphereBubbleTreeLimit.exists_bubbleLevelTree` gives.
+`SphereBubbleTreeLimit.exists_bubbleLevelTree` gives, and let `SA z` and `SB z` be trees of `L` at
+its bubbling points in the two charts, embedded in `T` by `fA z` and `fB z`
+(`SphereBubbleTreeLimit.IsTreeAt`), such as `IsBubbleLevelTreeOf.exists_affine` and
+`IsBubbleLevelTreeOf.exists_atInfty` give.
 
 Then there are a subsequence `φ` and a finite set `s` of children, such that the point of every
 child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` such that:
@@ -264,8 +267,7 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
   than the root of `S k`, and the spheres;
 * the non-constant spheres of `R` are those of `T` and of the trees `S k` for `k` in `s`,
   with the same maps (`HasSameSpheres`);
-* there are trees `SA z` and `SB z` of `L` at its bubbling points, embedded in `T` by `fA z` and
-  `fB z` (`SphereBubbleTreeLimit.IsTreeAt`), and readings `Rd c ν` of the points of the sphere
+* there are readings `Rd c ν` of the points of the sphere
   in the coordinates of each level `c` of `T`, with centres `p c ν`: the affine chart at the
   root, and the level coordinates of `SA z` and `SB z` on their levels;
 * `φ` is `φ₁ ∘ ψ₁` for strictly increasing `φ₁` and `ψ₁`;
@@ -311,6 +313,19 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       ∀ ⦃S : κ → BubbleLevelTree 0⦄ ⦃V : ∀ k, (S k).ι → OnePoint ℂ → M⦄,
       (∀ k, (S k).IsStablePseudoholomorphic (σ.J L.b₀) (V k) (v k)) →
       ∀ ⦃T : BubbleLevelTree 0⦄ ⦃u : T.ι → OnePoint ℂ → M⦄, L.IsBubbleLevelTreeOf T u →
+      ∀ ⦃SA : (z : L.affine.bubblingZ) →
+          SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+            (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm y)))
+            (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val)⦄
+        ⦃fA : ∀ z, (SA z).ι ↪ T.ι⦄, (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) →
+      ∀ ⦃SB : (z : L.atInfty.bubblingZ) →
+          SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+            (fun ν y ↦ (x ν).sphereMap (a ν).property
+              (g ν (invChart.symm (equivRealProdCLM.symm y))))
+            (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val)⦄
+        ⦃fB : ∀ z, (SB z).ι ↪ T.ι⦄,
+      (∀ z, L.IsTreeAt T u invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹)
+        (SB z) (fB z)) →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s : Finset κ,
         (∀ k ∉ s, Tendsto (fun ν ↦ y k (φ ν)) atTop (𝓝 ∞)) ∧
         ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
@@ -324,19 +339,6 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
           ∃ ι : ∀ k : {k // k ∈ s}, (S k).ι ↪ R.ι,
           (∀ k : {k // k ∈ s}, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
           HasSameSpheres U (Sum.elim u (Sigma.uncurry fun k : {k // k ∈ s} ↦ V k)) ∧
-          ∃ (SA : (z : L.affine.bubblingZ) →
-              SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
-                (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm y)))
-                (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val))
-            (fA : ∀ z, (SA z).ι ↪ T.ι), (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) ∧
-          ∃ (SB : (z : L.atInfty.bubblingZ) →
-              SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
-                (fun ν y ↦ (x ν).sphereMap (a ν).property
-                  (g ν (invChart.symm (equivRealProdCLM.symm y))))
-                (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val))
-            (fB : ∀ z, (SB z).ι ↪ T.ι),
-            (∀ z, L.IsTreeAt T u invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹)
-              (SB z) (fB z)) ∧
           ∃ (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ),
             (∀ n y, Rd T.root n y = equivRealProdCLM (affineChart y)) ∧
             (∀ z i n y, Rd (fA z i) n y =
@@ -358,9 +360,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV
-    T u hTu ↦ ?_⟩
-  choose SA fA hA using fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
-  choose SB fB hB using fun z : L.atInfty.bubblingZ ↦ hTu.exists_atInfty z.val z.property
+    T u hTu SA fA hA SB fB hB ↦ ?_⟩
   obtain ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, ⟨C⟩⟩ :=
     H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA
       (fun z ↦ (hA z).isBalanced) (fun z ↦ (hA z).isAttached) fA
@@ -418,7 +418,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     let C' := C₀.comap hf hrange hpar hw' hP₀ (ι' := fun k ↦ ι' (mem k)) fun k j ↦ hfι (mem k) j
     refine ⟨C.φ ∘ C.hang.φ, C.strictMono_φ.comp C.hang.strictMono_φ, C.s ∪ C.t, hinf', T', _, ?_,
       fun X ↦ (hQ (f X)).1, fun X ↦ (hQ (f X)).2, hatt', .inl hstab'.two_le_natCard,
-      fun k ↦ ι' (mem k), fun k ↦ hι' (mem k), hsame'.trans hsameF, SA, fA, hA, SB, fB, hB, Rd, p,
+      fun k ↦ ι' (mem k), fun k ↦ hι' (mem k), hsame'.trans hsameF, Rd, p,
       hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, C.φ, C.hang.φ, C.strictMono_φ, C.hang.strictMono_φ, rfl,
       C', fun c hc ↦ ?_⟩
     · -- If the root was erased, its sphere `L.w₀` is constant.
@@ -438,7 +438,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       fun X ↦ (hQ X).1, fun X ↦ (hQ X).2, C.isAttached, .inr ⟨hne.1, hW0, hne.2⟩,
       fun k ↦ C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS
         (mem k),
-      fun k ↦ C.isFullSubtreeEmbedding (mem k), hsameF, SA, fA, hA, SB, fB, hB, Rd, p, hR, hRA,
+      fun k ↦ C.isFullSubtreeEmbedding (mem k), hsameF, Rd, p, hR, hRA,
       hRB, hpA, hpA₀, hpB, hpB₀, C.φ, C.hang.φ, C.strictMono_φ, C.hang.strictMono_φ, rfl, C₀,
       fun c hc ↦ (hc (hD₀ c).1).elim⟩
 
