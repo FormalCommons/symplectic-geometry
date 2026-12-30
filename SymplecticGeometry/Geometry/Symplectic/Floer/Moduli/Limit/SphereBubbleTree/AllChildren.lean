@@ -178,11 +178,8 @@ private theorem exists_levels_of_join {T : BubbleLevelTree 0} {u : T.ι → OneP
       refine ⟨by_contra fun hcr ↦ ?_, .inr hA⟩
       have h2 := hT c hcr fun z z' ↦ by
         rw [← C.sphere_ιT ⟨c, hcD⟩, hone (C.ιT _)]; exact hc' z z'
-      have hd (d : {d // T.parent d = Option.some c}) : d.val ∈ C.D := by
-        by_contra h'
-        have hd := d.property
-        rw [hCD d.val h', parent_root] at hd
-        cases hd
+      have hd (d : {d // T.parent d = Option.some c}) : d.val ∈ C.D :=
+        by_contra fun h' ↦ T.ne_root_of_parent_eq_some d.property (hCD d.val h')
       have : Subsingleton {d // T.parent d = Option.some c} :=
         ⟨fun d d' ↦ Subtype.ext (Subtype.mk.inj (C.ιT.injective
           ((hone (C.ιT ⟨d, hd d⟩)).trans (hone (C.ιT ⟨d', hd d'⟩)).symm)))⟩

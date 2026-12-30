@@ -165,6 +165,11 @@ theorem isSome_parent {i : T.ι} (h : i ≠ T.root) : (T.parent i).isSome :=
 theorem exists_parent_eq_some {i : T.ι} (h : i ≠ T.root) : ∃ j, T.parent i = some j :=
   Option.isSome_iff_exists.1 (T.isSome_parent h)
 
+/-- A level with a parent is not `root`. -/
+theorem ne_root_of_parent_eq_some {i j : T.ι} (h : T.parent i = some j) : i ≠ T.root := by
+  rintro rfl
+  simp at h
+
 /-- No level is its own parent. -/
 @[simp]
 theorem parent_ne_some_self (i : T.ι) : T.parent i ≠ some i :=

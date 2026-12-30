@@ -142,10 +142,7 @@ open Classical in
 `a` when it is. `eraseRoot_val_of_ne` and `parent_eraseRoot_val_of_eq` compute it. -/
 def eraseRoot (a : T.ι) (hroot : a = T.root → ∃ b, T.parent b = some a) : {i : T.ι // i ≠ a} :=
   if h : a = T.root then
-    ⟨(hroot h).choose, fun e ↦ by
-      have := (hroot h).choose_spec
-      rw [e, h, parent_root] at this
-      exact Option.some_ne_none _ this.symm⟩
+    ⟨(hroot h).choose, fun e ↦ T.ne_root_of_parent_eq_some (hroot h).choose_spec (e.trans h)⟩
   else ⟨T.root, Ne.symm h⟩
 
 /-- When `a` is not the root of `T`, the root stays the same once `a` is removed. -/
@@ -451,7 +448,7 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
         (Nat.card_le_card_of_surjective
           (fun c ↦ ⟨(eraseEquiv c.val).val, (erase_root_parent_eq_some_iff rfl).1 c.property⟩)
           fun c ↦ ?_)
-      have hc' : c.val ≠ T.root := fun e ↦ by simpa [e, parent_root] using c.property
+      have hc' : c.val ≠ T.root := T.ne_root_of_parent_eq_some c.property
       exact ⟨⟨eraseEquiv.symm ⟨c.val, hc'⟩,
         (erase_root_parent_eq_some_iff rfl).2 (by simpa using c.property)⟩, by simp⟩
   · refine ⟨T, id, Function.injective_id, fun a _ ↦ ⟨a, rfl⟩,
