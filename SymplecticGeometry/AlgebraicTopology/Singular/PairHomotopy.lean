@@ -17,7 +17,9 @@ A homotopy `H` between maps of topological pairs induces a chain homotopy
 complexes. This file shows that these chain homotopies are natural: if two homotopies of maps of
 pairs form a commutative square with maps of pairs `u` and `v`, on the ambient spaces, then their
 chain homotopies commute with the relative chain maps of `u` and `v`
-(`TopPair.Homotopy.singularChainComplexMap_hom_comm`).
+(`TopPair.Homotopy.singularChainComplexMap_hom_comm`). The same holds when the square closes only
+after the second homotopy is followed by a map of pairs `k`
+(`TopPair.Homotopy.singularChainComplexMap_hom_comm_comp`).
 
 The proof reduces to the absolute case, Tau Ceti's
 `TopCat.Homotopy.singularChainComplexFunctorObjMap_hom_comm`, which it applies to the ambient
@@ -115,6 +117,32 @@ lemma singularChainComplexMap_hom_comm (H : Homotopy f g) (H' : Homotopy f' g') 
   simp only [TauCeti.singularChainComplexFunctor_obj_map,
     TopCat.Homotopy.singularChainComplexFunctorObjMap] at h
   exact h
+
+/-- The chain homotopies of homotopies `H` and `H'` of maps of pairs commute with relative singular
+chain maps as in `singularChainComplexMap_hom_comm`, when the square closes only after `H'` is
+followed by a map of pairs `k : Q' ⟶ Q''`: if `k (H' (u x, t)) = v (H (x, t))` on the ambient
+spaces, then $k_* \circ H' \circ u_* = v_* \circ H$. This is `singularChainComplexMap_hom_comm`
+for the homotopy `H'` followed by `k` (Mathlib's `TopPair.Homotopy.comp` with the constant
+homotopy of `k`), whose chain homotopy is that of `H'` followed by $k_*$. -/
+@[reassoc]
+lemma singularChainComplexMap_hom_comm_comp (H : Homotopy f g) (H' : Homotopy f' g')
+    {Q'' : TopPair.{w}} {u : P ⟶ Q} {v : P' ⟶ Q''} (k : Q' ⟶ Q'')
+    (huv : Hom.fst u ▷ TopCat.I ≫ H'.fst.h ≫ Hom.fst k = H.fst.h ≫ Hom.fst v) (R : C)
+    (p q : ℕ) :
+    (P.singularChainComplexMap u R).f p ≫ (H'.singularChainComplexMap R).hom p q ≫
+        (Q'.singularChainComplexMap k R).f q =
+      (H.singularChainComplexMap R).hom p q ≫ (P'.singularChainComplexMap v R).f q := by
+  -- On the ambient spaces, `H'` followed by `k` is `H'` followed by the map of `k`.
+  have hk : ((Homotopy.refl k).comp H').fst.h = H'.fst.h ≫ Hom.fst k := by
+    ext p
+    rw [TopCat.Homotopy.h_hom_apply, TopCat.comp_app, TopCat.Homotopy.h_hom_apply]
+    exact (ContinuousMap.Homotopy.comp_apply (TopCat.Homotopy.refl (Hom.fst k)) H'.fst _).trans
+      (ContinuousMap.Homotopy.refl_apply _ _)
+  have h := singularChainComplexMap_hom_comm H' ((Homotopy.refl k).comp H') (u := 𝟙 Q) (v := k)
+    (by rw [hk, Hom.fst_id, id_whiskerRight, Category.id_comp]) R p q
+  rw [singularChainComplexMap_id, HomologicalComplex.id_f, Category.id_comp] at h
+  rw [← h]
+  exact singularChainComplexMap_hom_comm H ((Homotopy.refl k).comp H') (by rw [hk]; exact huv) R p q
 
 end TopPair.Homotopy
 

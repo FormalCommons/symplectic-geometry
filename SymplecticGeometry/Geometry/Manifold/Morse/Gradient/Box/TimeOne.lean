@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Passage
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
@@ -415,9 +416,8 @@ theorem norm_fst_addLEquiv_symm_q_negGradientFlow_add_le
     (∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         B.addL (F y) = B.q (negGradientFlow g hf 1 (B.read y))) →
     BoxEstimates F δ k ε T → ∀ n : ℕ,
-    (∀ u ∈ Icc s (s + n), negGradientFlow g hf u x ∈ B.q.source ∧
-      B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
-        closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
+    B.MapsToReading (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ)
+      (Icc s (s + n)) x →
     ‖(B.addLEquiv.symm (B.q (negGradientFlow g hf (s + n) x))).1‖ ≤
       k ^ n * ‖(B.addLEquiv.symm (B.q (negGradientFlow g hf s x))).1‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -426,7 +426,7 @@ theorem norm_fst_addLEquiv_symm_q_negGradientFlow_add_le
     (u := fun j : ℕ ↦ ‖(B.addLEquiv.symm (B.q (negGradientFlow g hf (s + j) x))).1‖)
     k.coe_nonneg n fun j hj ↦ by
       have hj' : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
-      obtain ⟨hsrc, hy⟩ := hx (s + j) ⟨by simp, by linarith⟩
+      obtain ⟨hsrc, hy⟩ := mapsToReading_iff.1 hx (s + j) ⟨by simp, by linarith⟩
       -- The reading at the time `s + (j + 1)` is `F` of that at the time `s + j`.
       have hFy : B.addLEquiv.symm (B.q (negGradientFlow g hf (s + (j + 1 : ℕ)) x)) =
           F (B.addLEquiv.symm (B.q (negGradientFlow g hf (s + j) x))) := by
@@ -446,13 +446,12 @@ theorem norm_fst_addLEquiv_symm_q_negGradientFlow_add_le_pow_mul
     (∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         B.addL (F y) = B.q (negGradientFlow g hf 1 (B.read y))) →
     BoxEstimates F δ k ε T → ∀ n : ℕ,
-    (∀ u ∈ Icc s (s + n), negGradientFlow g hf u x ∈ B.q.source ∧
-      B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
-        closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
+    B.MapsToReading (closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ)
+      (Icc s (s + n)) x →
     ‖(B.addLEquiv.symm (B.q (negGradientFlow g hf (s + n) x))).1‖ ≤ k ^ n * δ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hF hbox n hx
-  have hs := (hx s ⟨le_rfl, le_add_of_nonneg_right n.cast_nonneg⟩).2.1
+  have hs := (hx.mem ⟨le_rfl, le_add_of_nonneg_right n.cast_nonneg⟩).1
   exact (B.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le hF hbox n hx).trans
     (mul_le_mul_of_nonneg_left (mem_closedBall_zero_iff.1 hs) (by positivity))
 

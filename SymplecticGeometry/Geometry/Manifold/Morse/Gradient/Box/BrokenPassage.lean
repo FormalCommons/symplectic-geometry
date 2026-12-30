@@ -169,20 +169,20 @@ theorem eventually_exists_passage_of_tendsto
     B.addLEquiv.symm (B.q (φ s₁ y₀)), fun n ↦ T n - s₁ - s, fun _ ↦ rfl, rfl, fun _ ↦ rfl,
     fun u hu ↦ ?_, ⟨mapsToBox_iff.2 fun u hu ↦ ?_, fun u hu ↦ ?_⟩, fun u hu ↦ ?_, ?_,
     hreadn, hread₀, ?_, ht, ?_, ?_⟩
-  · obtain ⟨hsrc, hv⟩ := hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁ u hu
+  · obtain ⟨hsrc, hv⟩ := mapsToReading_iff.1 (hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁) u hu
     exact ⟨hsrc, by simpa using (hεδ _ hv).2⟩
   · rw [hread₀]
-    obtain ⟨hsrc, hv⟩ := hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁ u hu
+    obtain ⟨hsrc, hv⟩ := mapsToReading_iff.1 (hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁) u hu
     exact ⟨hsrc, (hεδ _ hv).1⟩
   · rw [hread₀]
-    obtain ⟨hsrc, hv⟩ := hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁ u hu
+    obtain ⟨hsrc, hv⟩ := mapsToReading_iff.1 (hfwd ε hε hεr₁ _ hs₁O.1 (hOc hs₁O) hy₁) u hu
     have hρv := (hεδ _ hv).2
     refine (B.q_mem_range_P_iff_readUnstable_eq_zero _).1 ?_
     -- The point lies in the stable set and is read in the ball of radius `ρ`, so on `range B.P`.
     refine hS _ (mem_closedBall_zero_iff.2 (by simpa using hρv.le)) ?_
     rw [B.q.left_inv hsrc]
     exact (Flow.apply_mem_stableSet_iff φ u).2 hy₁
-  · obtain ⟨hsrc, hv⟩ := hbwd ε hε hεr₂ _ hsO.1 (hOc hsO) hx₀ u hu
+  · obtain ⟨hsrc, hv⟩ := mapsToReading_iff.1 (hbwd ε hε hεr₂ _ hsO.1 (hOc hsO) hx₀) u hu
     exact ⟨hsrc, by simpa using (hεδ _ hv).2⟩
   · exact (B.addLEquiv.symm.continuous.tendsto _).comp
       (((B.q.continuousAt hs₁O.1).tendsto).comp (((hφc s₁).tendsto y₀).comp hy))
@@ -191,8 +191,8 @@ theorem eventually_exists_passage_of_tendsto
   · filter_upwards [hyO, hxO, hreadn] with n hn hxn hrn
     refine mapsToBox_iff.2 fun u hu ↦ ?_
     rw [hrn]
-    obtain ⟨hsrc, hv⟩ := hpass ε hεr₀ _ hn.1 (hOc hn) _ (by rw [hTs]; exact hxn.1)
-      (by rw [hTs]; exact hOc hxn) u hu
+    obtain ⟨hsrc, hv⟩ := mapsToReading_iff.1 (hpass ε hεr₀ _ hn.1 (hOc hn) _
+      (by rw [hTs]; exact hxn.1) (by rw [hTs]; exact hOc hxn)) u hu
     exact ⟨hsrc, (hεδ _ hv).1⟩
   · refine hxT.congr' ?_
     filter_upwards [hreadn] with n hrn
