@@ -69,6 +69,12 @@ isomorphisms of nodal curves to a set of components
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment`: its cylinder `j` is the cylinder
   `a + j` of `D`, and `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_segment_sub`: its
   cylinder `i - a` is the cylinder `i` of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.val_breakNode_segment`: the node of its break `j` is
+  the node of the break `a + j` of `D`, and
+  `SymplecticGeometry.Floer.TrajectoryDomain.mem_range_breakNode_segment_iff`: its breaks are the
+  breaks of `D` among its nodes.
+* `SymplecticGeometry.Floer.TrajectoryDomain.exists_segmentIncl_marking_point_eq_specialPoint`:
+  its marks sit at special points of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_mem_punctured`: the map of
   normalizations sends the punctured domain of the segment into that of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_eq_mk_segmentIncl_iff`: two points
@@ -405,6 +411,22 @@ theorem segmentIncl_marking_point_one (h : a < b) :
       ⟨D.cylinders (b.pred (Fin.ne_zero_of_lt h)), ∞⟩ := by
   rw [marking_point_segment_one, segmentIncl_mk]
 
+/-- **The marks of the segment sit at special points of `D`.** The mark `x⁻` of the segment is the
+point `0` of the cylinder `a` and the mark `x⁺` the point `∞` of the cylinder `b - 1`, both
+special points of `D`. -/
+theorem exists_segmentIncl_marking_point_eq_specialPoint (h : a < b) (l : Fin 2) :
+    ∃ q, D.segmentIncl a b h ((D.segment a b h).marking.point l) =
+      D.marking.specialPoint q := by
+  fin_cases l
+  · have h0 := D.zero_mem_specialPoints_cylinders (a.castPred (Fin.ne_last_of_lt h))
+    rw [Marking.specialPoints_eq_preimage_range] at h0
+    obtain ⟨q, hq⟩ := h0
+    exact ⟨q, (segmentIncl_marking_point_zero h).trans hq.symm⟩
+  · have h1 := D.infty_mem_specialPoints_cylinders (b.pred (Fin.ne_zero_of_lt h))
+    rw [Marking.specialPoints_eq_preimage_range] at h1
+    obtain ⟨q, hq⟩ := h1
+    exact ⟨q, (segmentIncl_marking_point_one h).trans hq.symm⟩
+
 /-! ### Maps on the normalization of the segment -/
 
 section segmentMap
@@ -516,6 +538,65 @@ theorem cylinders_segment_sub (h : a < b) {i : Fin (D.length + 1)}
   simp only
   lia
 
+/-- The break `j` of the segment between `a` and `b` has index `a + j < D.length`. -/
+theorem val_add_lt_length_of_lt_length_segment (h : a < b) {j : ℕ}
+    (hj : j < (D.segment a b h).length) : (a : ℕ) + j < D.length := by
+  have := b.isLt
+  rw [length_segment] at hj
+  lia
+
+/-- **The breaks of the segment.** The node of the break `j` of the segment between `a` and `b`
+is, in `D`, the node of the break `a + j`. -/
+@[simp]
+theorem val_breakNode_segment (h : a < b) (j : Fin (D.segment a b h).length) :
+    ((D.segment a b h).breakNode j).val =
+      D.breakNode ⟨a + j, D.val_add_lt_length_of_lt_length_segment h j.isLt⟩ := by
+  -- The branch of the break `j` of the segment, read in `D` (`serreGraphRestrictHom`); the
+  -- Serre graph of the segment is that of the restriction (`toTreeCurve_segment`, by `rfl`).
+  set e := (serreGraphRestrictHom D.data (D.segmentSet a b)).mapE
+    ((D.segment a b h).breakBranch j) with he
+  have hs : (serreGraph D.data).src e =
+      D.cylinders (⟨a + j, D.val_add_lt_length_of_lt_length_segment h j.isLt⟩ : Fin _).castSucc :=
+    ((serreGraphRestrictHom D.data _).map_src _).trans <|
+      (serreGraphRestrictHom_mapV _ _ _).trans <|
+      (congrArg Subtype.val ((D.segment a b h).src_breakBranch j)).trans
+        (cylinders_segment h _)
+  have ht : (serreGraph D.data).tgt e =
+      D.cylinders (⟨a + j, D.val_add_lt_length_of_lt_length_segment h j.isLt⟩ : Fin _).succ := by
+    refine ((serreGraphRestrictHom D.data _).map_tgt (e := _)).trans <|
+      (serreGraphRestrictHom_mapV _ _ _).trans <|
+      (congrArg Subtype.val ((D.segment a b h).tgt_breakBranch j)).trans
+        ((cylinders_segment h _).trans (congrArg D.cylinders (Fin.ext ?_)))
+    simp only [Fin.val_succ]
+    lia
+  rw [breakNode_def, breakNode_def, ← D.eq_breakBranch_of_src_tgt hs ht, he]
+  exact congrArg Prod.fst (serreGraphRestrictHom_mapE _ _ _).symm
+
+/-- A node of the segment between `a` and `b` is the node of a break of the segment exactly when
+it is, in `D`, the node of a break of `D`. -/
+theorem mem_range_breakNode_segment_iff (h : a < b) {f : (D.segment a b h).Flag} :
+    f ∈ range (D.segment a b h).breakNode ↔ f.val ∈ range D.breakNode := by
+  refine ⟨fun ⟨j, hj⟩ ↦ ⟨_, (val_breakNode_segment h j).symm.trans (congrArg _ hj)⟩, ?_⟩
+  rintro ⟨l, hl⟩
+  have hS (c : Bool) : (flagPoint D.data (f.val, c)).1 ∈ D.segmentSet a b :=
+    forall_fst_flagPoint_mem_iff.2 f.property c
+  -- The ends of the break `l` are the cylinders `l` and `l + 1`, both in the segment.
+  have h1 := hS (D.breakBranch l).2
+  have h2 := hS (!(D.breakBranch l).2)
+  rw [← hl, breakNode_def, ← serreGraph_src, src_breakBranch, cylinders_mem_segmentSet_iff,
+    Fin.val_castSucc] at h1
+  rw [← hl, breakNode_def, ← serreGraph_tgt, tgt_breakBranch, cylinders_mem_segmentSet_iff,
+    Fin.val_succ] at h2
+  have hj : (l : ℕ) - a < (D.segment a b h).length := by
+    rw [length_segment]
+    lia
+  refine ⟨⟨l - a, hj⟩, Subtype.ext ?_⟩
+  rw [val_breakNode_segment, ← hl]
+  congr 1
+  ext
+  simp only
+  lia
+
 /-- A point of the normalization of the segment whose class lies in the punctured domain of the
 segment is sent by `segmentIncl` to a point whose class lies in the punctured domain of `D`. -/
 theorem mk_segmentIncl_mem_punctured (h : a < b) {z : Σ _ : (D.segment a b h).V, OnePoint ℂ}
@@ -571,11 +652,10 @@ theorem mk_segmentIncl_eq_mk_segmentIncl_iff (h : a < b)
     Quotient.mk (gluedRelSetoid D.data) (D.segmentIncl a b h z) =
         Quotient.mk _ (D.segmentIncl a b h z') ↔
       Quotient.mk (gluedRelSetoid (D.segment a b h).data) z = Quotient.mk _ z' := by
-  rw [segmentIncl_def]
+  rw [segmentIncl_def, D.restrictIncl_def]
   -- the tree of the segment is the restriction of `D` (`toTreeCurve_segment`, which holds by
   -- `rfl`); `z` and `z'` are typed by its components, so no rewrite along it is type-correct
-  exact D.mk_restrictIncl_eq_mk_restrictIncl_iff (D.isConvex_segmentSet h)
-    ⟨_, D.cylinders_castPred_mem_segmentSet h⟩ (D.segmentMarking h)
+  exact FlagPairData.mk_sigmaMap_eq_mk_sigmaMap_restrict_iff
 
 /-- The map of normalizations of a segment is continuous. -/
 theorem continuous_segmentIncl (h : a < b) : Continuous (D.segmentIncl a b h) := by

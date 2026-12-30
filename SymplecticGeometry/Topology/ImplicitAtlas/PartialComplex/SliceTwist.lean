@@ -309,10 +309,9 @@ theorem deformationSliceMulAction_smul_eq_prodMap {I J B : Finset A} (hIJ : I �
         ((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).toContinuousLinearEquiv
           (Finset.restrict₂ Finset.sdiff_subset g) : _ →L[ℝ] _)).prodMap
         ((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
-          (Finset.restrict₂ hJB g)).toContinuousMap := by
-  ext q
-  · simp [deformationSliceMulAction_smul_def, Representation.toContinuousLinearEquiv_apply]
-  · simp [deformationSliceMulAction_smul_def]
+          (Finset.restrict₂ hJB g)).toContinuousMap :=
+  ContinuousMap.ext fun q ↦ (𝒜.deformationSliceMulAction_smul_def g q).trans <|
+    Prod.ext (by simp [Representation.toContinuousLinearEquiv_apply]) (by simp)
 
 /-- The action of `g ∈ Γ_B` on `Y_IJ` keeps the complement of each `L_K` in itself, as the action
 on `E_(B ∖ I) × Y_IJ` keeps the complement of `{0} × L_K` and fixes `0 ∈ E_(B ∖ I)`. -/

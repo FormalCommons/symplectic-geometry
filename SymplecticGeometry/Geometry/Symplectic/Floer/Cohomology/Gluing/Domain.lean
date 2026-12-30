@@ -35,13 +35,21 @@ parameters, after Pardon's Appendix C [Pardon2016], form the structure
   that the line can be moved into (`Floer.SimplexFlowLine.moveOff`).
 
 Smallness of the parameters is not part of the structure; the results that need it ask for it.
+The structure carries no topology: "small" is measured by the filter
+`Floer.ThickenedTrajectory.GluingParam.nearZero`, pulled back from the neighbourhoods of `0`
+along the break parameters, the node parameters and the positions `y`, with the face coordinates
+left free; `Floer.ThickenedTrajectory.GluingParam.eventually_nearZero_iff` reads it as an
+explicit bound `δ`.
 The parameter `0` is the base point `x` itself.
 
 A gluing parameter `g` gives the parameters of `Floer.TrajectoryDomain.glue`: the break
 parameters `g.breakParam`, which are `0` at the cut pairs, and the node parameters
 `g.nodeParam`, which are `0` at the breaks. The glued domain `g.glueDomain hr` first moves the
 special points of `x.domain` to the positions `y` (`Floer.TrajectoryDomain.stratumDeform`), then
-glues it at these parameters, for radii `hr` that fit the necks. At the parameter `0` it is
+glues it at these parameters, for radii `hr` that fit the necks. The moved domain has the break
+nodes of `x.domain` (`Floer.ThickenedTrajectory.GluingParam.breakNode_deformDomain`), so these
+parameters are `x.domain.glueParam g.breakParam g.nodeParam`
+(`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). At the parameter `0` it is
 isomorphic to `x.domain` (`Floer.ThickenedTrajectory.GluingParam.glueDomainZeroIso`), by the
 isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zero`
 (`Floer.TrajectoryDomain.glueIsoOfEqZero`).
@@ -56,6 +64,8 @@ isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zer
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.nodeParam` and
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.faceCoord`: the parameters at all
   breaks, all nodes and all vertices, extended by `0`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.nearZero`: the filter of small gluing
+  parameters.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueDomain`: the glued domain.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueDomainZeroIso`: at `0`, the
   glued domain is isomorphic to the domain of `x`.
@@ -68,7 +78,7 @@ isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zer
 
 public noncomputable section
 
-open Set TauCeti
+open Set Filter Topology TauCeti
 
 namespace SymplecticGeometry
 
@@ -235,6 +245,72 @@ theorem nodeParam_zero : (0 : x.GluingParam).nodeParam = 0 := by
     rw [nodeParam_breakNode, Pi.zero_apply]
   · rw [nodeParam_of_notMem_range _ hf, τ_zero, Pi.zero_apply, Pi.zero_apply]
 
+/-! ### Small gluing parameters -/
+
+section NearZero
+
+variable (x)
+
+/-- **The small gluing parameters**: the filter on gluing parameters pulled back from the
+neighbourhoods of `0` along `g ↦ ((g.breakParam, g.nodeParam), g.y)`. A property holds eventually
+along it when it holds for every gluing parameter whose break parameters, node parameters and
+special point positions are close enough to `0` (`GluingParam.eventually_nearZero_iff`); the face
+coordinates `g.c` are left free, since they do not enter the gluing of the domain or the
+regluing parameter of a datum. Being a filter, it lets the later steps of the gluing intersect
+finitely many conditions on small gluing parameters, such as one for each datum, with
+`Filter.Eventually.and`, and read off a common bound by `eventually_nearZero_iff`. -/
+def nearZero : Filter x.GluingParam :=
+  comap (fun g ↦ ((g.breakParam, g.nodeParam), g.y)) (𝓝 0)
+
+theorem nearZero_def :
+    nearZero x = comap (fun g ↦ ((g.breakParam, g.nodeParam), g.y)) (𝓝 0) :=
+  (rfl)
+
+/-- A property holds for small gluing parameters if and only if there is a `δ > 0` such that it
+holds at each gluing parameter whose break parameters, node parameters and special point
+positions all have norm less than `δ`. -/
+theorem eventually_nearZero_iff {P : x.GluingParam → Prop} :
+    (∀ᶠ g in nearZero x, P g) ↔ ∃ δ > 0, ∀ g : x.GluingParam,
+      ‖g.breakParam‖ < δ → ‖g.nodeParam‖ < δ → ‖g.y‖ < δ → P g := by
+  rw [nearZero_def, eventually_comap, Metric.eventually_nhds_iff]
+  simp only [dist_zero_right, Prod.norm_def, max_lt_iff]
+  exact ⟨fun ⟨δ, hδ, h⟩ ↦ ⟨δ, hδ, fun g ha ht hy ↦
+      @h ((g.breakParam, g.nodeParam), g.y) ⟨⟨ha, ht⟩, hy⟩ g rfl⟩,
+    fun ⟨δ, hδ, h⟩ ↦ ⟨δ, hδ, fun p hp g hg ↦ by subst hg; exact h g hp.1.1 hp.1.2 hp.2⟩⟩
+
+/-- The gluing parameter `0` is small. -/
+theorem pure_le_nearZero : pure 0 ≤ nearZero x := by
+  rw [nearZero_def, ← tendsto_iff_comap, tendsto_pure_left]
+  intro s hs
+  rw [breakParam_zero, nodeParam_zero, y_zero]
+  exact mem_of_mem_nhds hs
+
+instance : (nearZero x).NeBot :=
+  neBot_of_le (pure_le_nearZero x)
+
+/-- Along small gluing parameters, the break parameters, node parameters and special point
+positions tend to `0`. -/
+theorem tendsto_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ ((g.breakParam, g.nodeParam), g.y)) (nearZero x) (𝓝 0) :=
+  tendsto_comap
+
+/-- Along small gluing parameters, the break parameters tend to `0`. -/
+theorem tendsto_breakParam_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ g.breakParam) (nearZero x) (𝓝 0) :=
+  (continuous_fst.comp continuous_fst).continuousAt.tendsto.comp (tendsto_nearZero x)
+
+/-- Along small gluing parameters, the node parameters tend to `0`. -/
+theorem tendsto_nodeParam_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ g.nodeParam) (nearZero x) (𝓝 0) :=
+  (continuous_snd.comp continuous_fst).continuousAt.tendsto.comp (tendsto_nearZero x)
+
+/-- Along small gluing parameters, the positions of the special points tend to `0`. -/
+theorem tendsto_y_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ g.y) (nearZero x) (𝓝 0) :=
+  continuous_snd.continuousAt.tendsto.comp (tendsto_nearZero x)
+
+end NearZero
+
 open scoped Classical in
 /-- **The face coordinates of a flow line at all vertices**: `c i v` at a vertex of
 `faceVertices x i`, and `0` elsewhere. These are the barycentric weights by which
@@ -303,6 +379,38 @@ theorem glueBreakParam_def (j : Fin g.deformDomain.length) :
   (rfl)
 
 theorem glueBreakParam_nonneg : 0 ≤ g.glueBreakParam := fun _ ↦ g.breakParam_nonneg _
+
+/-- **The moved domain has the break nodes of `x.domain`**: its node between the cylinders `j`
+and `j + 1` is the node of `x.domain` between the cylinders of the same indices. -/
+@[simp]
+theorem breakNode_deformDomain (j : Fin g.deformDomain.length) :
+    g.deformDomain.breakNode j = x.domain.breakNode (Fin.cast g.length_deformDomain j) :=
+  TrajectoryDomain.breakNode_stratumDeform _ _ j
+
+/-- **The gluing parameters of the moved domain are those of `x.domain`**: the parameter
+`TrajectoryDomain.glueParam` of the moved domain at the break parameters `glueBreakParam` is that
+of `x.domain` at the break parameters `breakParam`, for any node parameters `t`. In particular,
+with `t = nodeParam`, the glued domain `glueDomain` is glued at the parameters
+`x.domain.glueParam g.breakParam g.nodeParam`. -/
+theorem glueParam_deformDomain (t : x.domain.Flag → ℂ) :
+    g.deformDomain.glueParam g.glueBreakParam t = x.domain.glueParam g.breakParam t := by
+  funext f
+  by_cases hf : f ∈ range x.domain.breakNode
+  · obtain ⟨j, rfl⟩ := hf
+    have hj : x.domain.breakNode j =
+        g.deformDomain.breakNode (Fin.cast g.length_deformDomain.symm j) := by
+      rw [breakNode_deformDomain, Fin.cast_cast, Fin.cast_eq_self]
+    -- The flags of the moved domain are those of `x.domain`, but `rw` does not see through
+    -- `deformDomain`, so the rewriting at the moved domain goes through `congrArg`.
+    refine (congrArg (g.deformDomain.glueParam g.glueBreakParam t) hj).trans <|
+      (TrajectoryDomain.glueParam_breakNode _ _ _ _).trans ?_
+    rw [TrajectoryDomain.glueParam_breakNode, glueBreakParam_def, Fin.cast_cast,
+      Fin.cast_eq_self]
+  · have hf' : f ∉ range g.deformDomain.breakNode := by
+      rintro ⟨j, rfl⟩
+      exact hf ⟨_, (breakNode_deformDomain g j).symm⟩
+    exact (TrajectoryDomain.glueParam_of_notMem_range _ _ _ hf').trans
+      (TrajectoryDomain.glueParam_of_notMem_range _ _ _ hf).symm
 
 /-- **The glued domain of a gluing parameter**: the domain of `x` with its special points moved
 to the positions `y` (`deformDomain`), glued by `TrajectoryDomain.glue` at the break parameters

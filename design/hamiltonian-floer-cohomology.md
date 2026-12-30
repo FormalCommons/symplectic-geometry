@@ -1804,8 +1804,8 @@ This is the route to the third point of #29329: near a trajectory broken
 once, the orientations `unstableSetInterStableSetLevelOrientation` of the
 nearby unbroken trajectories compare with the two pieces by the sign
 $(-1)^{m_1+1}$ of
-`SymplecticGeometry.IsMorseSmaleGradient.basis_orientation_eq_shortExactLeft_ker_of_broken`
-(`Orientation/Broken/Limit.lean`). It replaces the convergence of
+`SymplecticGeometry.IsMorseSmaleGradient.eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken`
+(`Orientation/Broken/Level.lean`). It replaces the convergence of
 comparison maps that #29783 asked for, which fails for a general metric
 (#29998 explains why: read through a fixed isomorphism, the maps
 `negGradientTrajectoryComparison p q yₙ` grow without bound, and after
@@ -2004,9 +2004,7 @@ namespace `SymplecticGeometry.IsMorseSmaleGradient`, for every `m₁ m₂ : ℕ`
   moving the flow direction of the first piece to the end and the gluing
   vector to the front is the permutation sign
   $(-1)^{m_2+1}(-1)^{m_1+m_2}=(-1)^{m_1+1}$, and $\pi_n$ changes nothing
-  once $-\nabla f(y_n)$ is last. This is the sign, and the order of the
-  basis, of `basis_orientation_eq_shortExactLeft_ker_of_broken`, which the
-  proof does not use.
+  once $-\nabla f(y_n)$ is last.
 
 **How this replaces #29783 and feeds #29784.** Steps 1, 2 and 3 take the
 place of #29783, and step 4 is #29784 with the statements above in place
@@ -2441,6 +2439,30 @@ terms `ThickeningDatum.cylinderPerturbation` and
 `ThickeningDatum.spherePerturbation` on the glued domain, as functions of
 the gluing parameters and of the positions of the marks.
 
+The glued domain `GluingParam.glueDomain` and the curve of the regluing
+clause at `Floer.ThickenedTrajectory.reglueParam x α g` are glued at the
+same parameters (`GluingParam.glueParam_deformDomain`), but not in the
+same coordinates at every node. The glued domain smooths a node in the
+coordinate `TreeCurve.centeredCoord` of the moved domain, centred at the
+moved flag point; the regluing smooths it in the centred coordinate of
+`x.domain`, rescaled by `ε` and translated by `σ`. At a finite flag point
+`a` moved to `a'` these are `z - a'` and `(z - a') / ε`, at a flag point
+`∞` that stays they are `1/z` and `1 / (ε z)`, and in both cases the two
+curves agree. A flag point `∞` of a sphere component that is not a point
+of `TrajectoryDomain.sliceIndices` is moved by a nonzero position to a
+finite `a'`; then the two coordinates are `u = z - a'` and
+`(1/z - 1/a') / ε = -u / (ε a' (a' + u))`, which differ by a Möbius map
+whose derivative at `0` is `-1 / (ε a'²)` and not `1 / ε`, so the two
+curves differ already to first order in the plumbing parameter. As the
+positions `y` tend to `0`, `a'` tends to `∞`, and at a fixed nonzero
+plumbing parameter `t` the glued domain is smoothed at that node by about
+`-t / a'²` in the coordinate `1/z` of `x.domain`, which tends to `0`: it
+is not continuous in `y` at `y = 0` there. So `Gluing/ChartPoint.lean`
+cannot read `φ α` off the regluing clause at `reglueParam` at such nodes
+as the glued domain stands; the glued domain, or the slice, needs a
+change first, which #31497 chooses; the issue of `Gluing/ChartPoint.lean`
+waits for it.
+
 **The preglued map** (`Gluing/Pregluing.lean`).
 `Floer.ThickenedTrajectory.pregluedMap x g`, on the punctured glued
 domain, agrees with `x.u` off the necks.
@@ -2644,8 +2666,8 @@ The building issues of issue 7, in order; each waits for building issue
 2. `Gluing/FlowLine.lean`: the glued flow lines and the vertex data on
    the necks. Waits for nothing more.
 3. `Gluing/ChartPoint.lean`: the chart points, isomorphisms and
-   perturbation terms of the glued segments. Waits for 1 and for
-   #28410.
+   perturbation terms of the glued segments. Waits for 1, for #28410
+   and for #31497.
 4. `Gluing/Pregluing.lean`: the preglued map and
    `tendsto_norm_pregluingError`. Waits for 1, 2 and 3.
 5. `Gluing/Section.lean`: the based section, the mark displacements and
