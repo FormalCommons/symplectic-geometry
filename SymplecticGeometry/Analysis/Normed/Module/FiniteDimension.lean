@@ -33,6 +33,11 @@ compact set `K` and each `L x`, `x ∈ K`, is injective, then one constant works
 `c ↦ ∑ l, c l • b l x` of a family of vectors that depend continuously on `x` and are linearly
 independent at every point of `K`, this bounds the coordinates in the frame uniformly on `K`.
 
+Two facts about limits use these bounds or the continuity of linear maps: vectors whose images
+under maps tending to an injective one converge, converge themselves; and a family that tends to
+a point of a submodule `K` splits, along a complement of `K`, into a part in `K` with the same
+limit and a part in the complement.
+
 ## Main results
 
 * `ContinuousAt.linearMap_apply`: `t ↦ L t (e t)` is continuous at `x` if each `t ↦ L t f` and
@@ -41,6 +46,9 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
   finite-dimensional space satisfies `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
 * `Filter.Tendsto.tendsto_of_clm_apply_of_injective`: if `A i → T` with `T` injective and
   `A i (v i) → T v₀`, then `v i → v₀`.
+* `Submodule.exists_tendsto_and_sub_eq_of_isCompl_range`: a family tending to a point of `K` is
+  `κ i - j (γ i)` with `κ i ∈ K` tending to the same point, where `K` and the range of `j` are
+  complements.
 * `LinearMap.exists_mul_norm_le_of_ker_inf_eq_bot`: a linear map whose kernel meets a submodule
   `T` only in `0` satisfies `C * ‖u‖ ≤ ‖f u‖` for some `C > 0` and every `u ∈ T`.
 * `LinearMap.exists_mul_norm_le_of_forall_ker_inf_eq_bot`: one such `C` serves a finite family
@@ -134,6 +142,24 @@ theorem Filter.Tendsto.tendsto_of_clm_apply_of_injective {ι : Type*} {l : Filte
   refine squeeze_zero' (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
     ((hA.eventually_norm_le_mul_norm_apply hC).mono fun i hi ↦ ?_) h0
   simpa using hi (v i - v₀)
+
+/-- **Splitting a convergent family along a complement.** Let `K` and the range of a linear map
+`j : C → E` be complements in a finite-dimensional space `E`, and let `N i` tend to a point `N₀`
+of `K` along `l`. Then `N i = κ i - j (γ i)` with `κ i ∈ K` and `κ i → N₀`. -/
+theorem Submodule.exists_tendsto_and_sub_eq_of_isCompl_range {C : Type*} [AddCommGroup C]
+    [Module 𝕜 C] {K : Submodule 𝕜 E} {j : C →ₗ[𝕜] E} (hK : IsCompl K (LinearMap.range j))
+    {ι : Type*} {l : Filter ι} {N : ι → E} {N₀ : E} (hN₀ : N₀ ∈ K)
+    (hN : Filter.Tendsto N l (𝓝 N₀)) :
+    ∃ κ : ι → E, ∃ γ : ι → C, (∀ i, κ i ∈ K) ∧ Filter.Tendsto κ l (𝓝 N₀) ∧
+      ∀ i, κ i - j (γ i) = N i := by
+  choose γ hγ using fun i ↦ LinearMap.mem_range.1 (projection_apply_mem hK.symm (N i))
+  refine ⟨fun i ↦ K.projection (LinearMap.range j) hK (N i), fun i ↦ -γ i,
+    fun i ↦ projection_apply_mem hK (N i), ?_, fun i ↦ ?_⟩
+  · have hc : Continuous (K.projection (LinearMap.range j) hK) :=
+      LinearMap.continuous_of_finiteDimensional _
+    simpa only [projection_apply_left hK ⟨N₀, hN₀⟩, Function.comp_def] using
+      (hc.tendsto N₀).comp hN
+  · rw [map_neg, sub_neg_eq_add, hγ, projection_add_projection_eq_self]
 
 namespace IsCompact
 

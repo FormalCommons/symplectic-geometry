@@ -7,11 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.TwoBlocks
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Tendsto
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.LevelProjection
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
-import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
 # Level bases near a once-broken trajectory
@@ -31,10 +30,6 @@ and the names are those of
 
 In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 
-* `exists_basis_coe_eq_snoc_and_orientation_eq_of_level`: a basis of the level slice of
-  `W^u(a) ∩ W^s(b)` positive for `unstableSetInterStableSetLevelOrientation`, followed by a
-  tangent vector along which `f` decreases, is a basis positive for
-  `unstableSetInterStableSetOrientation`;
 * `eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken`:
   eventually the projections onto the kernel of `df_{yₙ}` along `-∇f(yₙ)` of the gluing vector,
   of the first block and of the second block form a basis of the tangent space of the level
@@ -42,14 +37,15 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   `unstableSetInterStableSetLevelOrientation`.
 
 The proof applies the two-block theorem with `m₁ + 1` and `m₂ + 1` vectors. The last vector of
-the first block is `-∇f(yₙ)` itself, split along the complement `K' ⊕ range jC`: read in the
-chart `e₀`, its preimages under `τ n` tend to that of `-∇f(y₀)` under `τ₀`, since the gradient is
-continuous and the reading `F y₀` of `τ₀` is injective
-(`Filter.Tendsto.tendsto_of_clm_apply_of_injective`), and the flow carries it to `-∇f(zₙ)`,
-tangent to `W^s(q)` (`mfderiv_negGradientFlow_apply_neg_mgradient`). The last vector of the
-second block is the gluing vector. The limit bases are positive by
-`unstableSetInterStableSetOrientation_eq_orientation_iff_level`. At each `yₙ`,
-`exists_unstableSetInterStableSetOrientation_eq_orientation_iff_neg_one_pow_level`
+the first block is `-∇f(yₙ)` itself: its preimages under `τ n` tend to that of `-∇f(y₀)` under
+`τ₀`, since the gradient is continuous in the chart `e₀`
+(`Filter.Tendsto.tendsto_symm_apply_of_continuousAt_mvfderiv_chart`), so they split along the
+complement `K' ⊕ range jC` as the theorem asks
+(`Submodule.exists_tendsto_and_sub_eq_of_isCompl_range`), and the flow carries `-∇f(yₙ)` to
+`-∇f(zₙ)`, tangent to `W^s(q)` (`mfderiv_negGradientFlow_apply_neg_mgradient`). The last vector
+of the second block is the gluing vector. The limit bases are positive by
+`exists_basis_coe_eq_snoc_and_orientation_eq_of_level` (`Orientation/Trajectory.lean`). At each
+`yₙ`, `exists_unstableSetInterStableSetOrientation_eq_orientation_iff_neg_one_pow_level`
 (`Orientation/Broken/LevelProjection.lean`) then projects the positive basis onto the level
 slice, with the sign `(-1) ^ (m₁ + 1)`.
 
@@ -81,64 +77,76 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
 
-/-- **A level basis followed by a descending vector.** Let `a`, `b` be nondegenerate critical
-points with `ind a = k + 1 + ind b` and `z ∈ W^u(a) ∩ W^s(b)`. A basis `u` of the tangent space of
-the level slice through `z`, positive for `unstableSetInterStableSetLevelOrientation`, followed
-by a tangent vector `w` of `W^u(a) ∩ W^s(b)` at `z` with `df_z w < 0`, is a basis of that tangent
-space positive for `unstableSetInterStableSetOrientation`. -/
-theorem exists_basis_coe_eq_snoc_and_orientation_eq_of_level (h : IsMorseSmaleGradient g f)
-    {a b : M} (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
-    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b)
-    (oa : Orientation ℝ (unstableTangent g hf a) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f a)))
-    (ob : Orientation ℝ (unstableTangent g hf b) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f b)))
-    {k : ℕ} (hk : manifoldMorseIndex 𝓘(ℝ, E) f a = k + 1 + manifoldMorseIndex 𝓘(ℝ, E) f b)
-    {z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
-    (u : Module.Basis (Fin k) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-      ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-        f ⁻¹' {f z}) z)))
-    (hu : u.orientation = h.unstableSetInterStableSetLevelOrientation hf ha hb oa ob hk ⟨hz, rfl⟩)
-    (w : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-      ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z))
-    (hw : mvfderiv 𝓘(ℝ, E) f z w.val < 0) :
-    ∃ B : Module.Basis (Fin (k + 1)) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-        ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z)),
-      ⇑B = Fin.snoc (fun i ↦ Submodule.inclusion
-        (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (u i)) w ∧
-      B.orientation = h.unstableSetInterStableSetOrientation hf ha hb oa ob hk hz := by
-  have hz' : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-      f ⁻¹' {f z} := ⟨hz, rfl⟩
-  have hker : ∀ i, mvfderiv 𝓘(ℝ, E) f z (u i).val = 0 := fun i ↦ by
-    have hmem := (h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf ha hb
-      (ne_of_manifoldMorseIndex_eq_add_one_add hk) hz').le (u i).property
-    exact LinearMap.mem_ker.1 (Submodule.mem_inf.1 hmem).2
-  have hli : LinearIndependent ℝ (Fin.snoc (fun i ↦ Submodule.inclusion
-      (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (u i)) w :
-        Fin (k + 1) → _) := by
-    refine (u.linearIndependent.map' _ (LinearMap.ker_eq_bot.2
-      (Submodule.inclusion_injective _))).finSnoc fun hmem ↦ hw.ne ?_
-    -- The differential of `f` vanishes on the span of the level vectors.
-    let φ : Module.Dual ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-        ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z)) :=
-      (mvfderiv 𝓘(ℝ, E) f z : E →L[ℝ] ℝ).toLinearMap ∘ₗ Submodule.subtype _
-    have hle : Submodule.span ℝ (range fun i ↦ Submodule.inclusion
-        (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (u i)) ≤
-        LinearMap.ker φ :=
-      Submodule.span_le.2 (by rintro _ ⟨i, rfl⟩; exact hker i)
-    exact hle hmem
-  have hcard : Fintype.card (Fin (k + 1)) = Module.finrank ℝ (Submodule.span ℝ
-      (mtangentConeAt 𝓘(ℝ, E)
-        ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z)) := by
-    have := h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_add_manifoldMorseIndex hf
-      ha hb hz
-    rw [Fintype.card_fin]
-    omega
-  set B := basisOfLinearIndependentOfCardEqFinrank hli hcard
-  have hB : ⇑B = Fin.snoc (fun i ↦ Submodule.inclusion
-      (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (u i)) w :=
-    coe_basisOfLinearIndependentOfCardEqFinrank _ _
-  refine ⟨B, hB, ?_⟩
-  refine ((h.unstableSetInterStableSetOrientation_eq_orientation_iff_level hf ha hb oa ob hk hz'
-    u B (fun i ↦ by rw [hB, Fin.snoc_castSucc]) (by rwa [hB, Fin.snoc_last])).2 hu.symm).symm
+/-- The step at one point of
+`eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken`: a basis
+`bn` of `W^u(p) ∩ W^s(q)` at `y`, positive for `unstableSetInterStableSetOrientation`, whose
+vectors are, in `T_y W^u(p)`, the vectors `a i`, a vector `v` with `df_y v < 0`, the vectors
+`c' j` and a vector `γ`, projects along `v` onto a basis of the level slice through `y` of
+orientation `(-1) ^ (m₁ + 1)` times `unstableSetInterStableSetLevelOrientation`. -/
+private theorem exists_basis_level_of_coe_eq_append_snoc (h : IsMorseSmaleGradient g f)
+    {p q y : M} (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (op : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+    (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    {m₁ m₂ : ℕ}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = m₁ + 1 + (m₂ + 1) + manifoldMorseIndex 𝓘(ℝ, E) f q)
+    (hy : y ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (bn : Module.Basis (Fin (m₁ + 1 + (m₂ + 1))) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) y)))
+    (hbno : bn.orientation = h.unstableSetInterStableSetOrientation hf hp hq op oq hk hy)
+    {a : Fin m₁ → Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y)}
+    {v γ : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y)}
+    {c' : Fin m₂ → Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y)}
+    (hbn : ∀ i, (bn i).val = (Fin.append (Fin.snoc a v) (Fin.snoc c' γ) :
+      Fin (m₁ + 1 + (m₂ + 1)) → _) i)
+    (hv : mvfderiv 𝓘(ℝ, E) f y v.val < 0) :
+    ∃ b : Module.Basis (Fin (m₁ + m₂ + 1)) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+          f ⁻¹' {f y}) y)),
+      (∀ i, (b i).val = ((Fin.cons γ (Fin.append a c') : Fin (m₁ + m₂ + 1) → _) i).val -
+        (mvfderiv 𝓘(ℝ, E) f y ((Fin.cons γ (Fin.append a c') : Fin (m₁ + m₂ + 1) → _) i).val /
+          mvfderiv 𝓘(ℝ, E) f y v.val) • v.val) ∧
+      b.orientation = (-1 : ℝˣ) ^ (m₁ + 1) •
+        h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := m₁ + m₂ + 1)
+          (by omega) ⟨hy, rfl⟩ := by
+  have hvn : (bn (Fin.castAdd (m₂ + 1) (Fin.last m₁))).val = v.val := by
+    rw [hbn, Fin.append_left, Fin.snoc_last]
+  obtain ⟨b, hb, hiff⟩ :=
+    h.exists_unstableSetInterStableSetOrientation_eq_orientation_iff_neg_one_pow_level hp hq op oq
+      hk (⟨hy, rfl⟩ : y ∈ (negGradientFlow g hf).unstableSet p ∩
+        (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {f y}) bn
+      (a := fun i ↦ bn (Fin.castAdd (m₂ + 1) (Fin.castSucc i)))
+      (v := bn (Fin.castAdd (m₂ + 1) (Fin.last m₁)))
+      (c' := fun j ↦ bn (Fin.natAdd (m₁ + 1) (Fin.castSucc j)))
+      (γ := bn (Fin.natAdd (m₁ + 1) (Fin.last m₂)))
+      (by
+        funext i
+        induction i using Fin.addCases with
+        | left i =>
+          induction i using Fin.lastCases <;>
+            simp only [Fin.append_left, Fin.snoc_last, Fin.snoc_castSucc]
+        | right i =>
+          induction i using Fin.lastCases <;>
+            simp only [Fin.append_right, Fin.snoc_last, Fin.snoc_castSucc])
+      (by rwa [hvn])
+  -- The vectors of `b` before projection, read in `T_y W^u(p)`.
+  have hval (i : Fin (m₁ + m₂ + 1)) : ((Fin.cons (bn (Fin.natAdd (m₁ + 1) (Fin.last m₂)))
+      (Fin.append (fun i ↦ bn (Fin.castAdd (m₂ + 1) (Fin.castSucc i)))
+        (fun j ↦ bn (Fin.natAdd (m₁ + 1) (Fin.castSucc j)))) : Fin (m₁ + m₂ + 1) → _) i).val =
+      ((Fin.cons γ (Fin.append a c') : Fin (m₁ + m₂ + 1) → _) i).val := by
+    induction i using Fin.cases with
+    | zero => rw [Fin.cons_zero, Fin.cons_zero, hbn, Fin.append_right, Fin.snoc_last]
+    | succ i =>
+      rw [Fin.cons_succ, Fin.cons_succ]
+      induction i using Fin.addCases with
+      | left i => rw [Fin.append_left, Fin.append_left, hbn, Fin.append_left, Fin.snoc_castSucc]
+      | right i =>
+        rw [Fin.append_right, Fin.append_right, hbn, Fin.append_right, Fin.snoc_castSucc]
+  refine ⟨b, fun i ↦ ?_, hiff.1 hbno.symm⟩
+  have h1 := congrArg Subtype.val (hb i)
+  rwa [Submodule.coe_inclusion, Submodule.coe_sub, Submodule.coe_smul, hval i, hvn] at h1
 
 variable (h : IsMorseSmaleGradient g f) {p r q : M} (B : NegGradientBoxChart g hf r)
   (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
@@ -225,6 +233,75 @@ variable (h : IsMorseSmaleGradient g f) {p r q : M} (B : NegGradientBoxChart g h
 include h B hp hr hq hk₁ hk₂ hρ hB hy₀ hz₀ hyn hy hT hyz hτ₀ hτ he₀ hy₀e hF hFτ₀ hFτ hjC hC hu hκK
   hκ hγS he hz₀e hv hγ'S hγ' hw hwf hγgS hγg
 
+/-- The two-block theorem with one more vector at the end of each block: `κm n - jC (γm n)`, with
+`κm n ∈ K'` tending to `τ₀⁻¹ x₀` for a tangent vector `x₀` of `W^u(p) ∩ W^s(r)` at `y₀` along
+which `f` decreases, at the end of the first block, and the gluing vector at the end of the
+second. -/
+private theorem eventually_basis_coe_eq_append_snoc_of_broken
+    {x₀ : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r) y₀)}
+    (hx₀ : mvfderiv 𝓘(ℝ, E) f y₀ x₀.val < 0) {κm : ℕ → unstableTangent g hf p} {γm : ℕ → C}
+    (hκmK : ∀ n, κm n ∈ LinearMap.ker
+      (((Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
+          (Submodule.span ℝ
+            (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype) ∘ₗ
+        τ₀.toLinearMap))
+    (hκmt : Tendsto κm atTop (𝓝 (τ₀.symm (Submodule.inclusion
+      (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf) x₀))))
+    (hγmS : ∀ᶠ n in atTop, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n)
+      (τ n (κm n - jC (γm n)) : E) ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).stableSet q) (negGradientFlow g hf (T n) (y n)))) :
+    ∀ᶠ n in atTop, ∃ bn : Module.Basis (Fin (m₁ + 1 + (m₂ + 1))) ℝ
+        (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) (y n))),
+      (∀ i, (bn i).val = (Fin.append (Fin.snoc (fun i ↦ τ n (κ n i - jC (γ n i)))
+          (τ n (κm n - jC (γm n)))) (Fin.snoc (fun j ↦ τ n (jC (γ' n j))) (τ n (jC (γg n)))) :
+            Fin (m₁ + 1 + (m₂ + 1)) → Submodule.span ℝ
+              (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n))) i) ∧
+      bn.orientation = h.unstableSetInterStableSetOrientation hf hp hq op oq
+        (k := m₁ + 1 + (m₂ + 1)) (by omega) (hyn n) := by
+  -- The limit bases: `u` followed by `x₀`, and `v` followed by `w`.
+  obtain ⟨b, hb, hbo⟩ := h.exists_basis_coe_eq_snoc_and_orientation_eq_of_level hf hp hr op or hk₁
+    ⟨hy₀, rfl⟩ u hu x₀ hx₀
+  obtain ⟨b', hb', hb'o⟩ := h.exists_basis_coe_eq_snoc_and_orientation_eq_of_level hf hr hq or oq
+    hk₂ ⟨hz₀, rfl⟩ v hv ⟨w, hw⟩ hwf
+  have hT2 := h.eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken B hp
+    hr hq op or oq hk₁ hk₂ hρ hB hy₀ hz₀ hyn hy hT hyz τ₀ hτ₀ τ hτ he₀ hy₀e hF hFτ₀ hFτ jC hjC hC b
+    hbo (κ := fun n ↦ Fin.snoc (κ n) (κm n))
+    (fun n i ↦ by
+      induction i using Fin.lastCases with
+      | last => rw [Fin.snoc_last]; exact hκmK n
+      | cast i => rw [Fin.snoc_castSucc]; exact hκK n i)
+    (tendsto_pi_nhds.2 fun i ↦ by
+      induction i using Fin.lastCases with
+      | last => simp only [hb, Fin.snoc_last]; exact hκmt
+      | cast i => simp only [hb, Fin.snoc_castSucc]; exact tendsto_pi_nhds.1 hκ i)
+    (γ := fun n ↦ Fin.snoc (γ n) (γm n))
+    ((hγS.and hγmS).mono fun n hn i ↦ by
+      induction i using Fin.lastCases with
+      | last => simpa using hn.2
+      | cast i => simpa using hn.1 i)
+    he hz₀e b' hb'o (γ' := fun n ↦ Fin.snoc (γ' n) (γg n))
+    ((hγ'S.and hγgS).mono fun n hn j ↦ by
+      induction j using Fin.lastCases with
+      | last => simpa using hn.2
+      | cast j => simpa using hn.1 j)
+    (tendsto_pi_nhds.2 fun j ↦ by
+      induction j using Fin.lastCases with
+      | last => simp only [hb', Fin.snoc_last]; exact hγg
+      | cast j => simpa [hb'] using tendsto_pi_nhds.1 hγ' j)
+  filter_upwards [hT2] with n ⟨bn, hbn, hbno⟩
+  refine ⟨bn, fun i ↦ ?_, hbno⟩
+  rw [hbn]
+  induction i using Fin.addCases with
+  | left i =>
+    induction i using Fin.lastCases <;>
+      simp only [Fin.append_left, Fin.snoc_last, Fin.snoc_castSucc]
+  | right j =>
+    induction j using Fin.lastCases <;>
+      simp only [Fin.append_right, Fin.snoc_last, Fin.snoc_castSucc]
+
 /-- **Near a once-broken trajectory, the projected level bases have the sign `(-1) ^ (m₁ + 1)`.**
 In the setting of
 `eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken`, let
@@ -277,147 +354,49 @@ theorem eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientatio
   set w₀ : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
       ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r) y₀) :=
     ⟨_, neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hy₀⟩
+  have hg₀ := span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf w₀.property
+  have hw₀ : Submodule.inclusion
+      (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf) w₀ = ⟨_, hg₀⟩ :=
+    Subtype.ext (Submodule.coe_inclusion _ _)
   set N : ℕ → unstableTangent g hf p := fun n ↦ (τ n).symm ⟨_, hgn n⟩ with hN
-  set N₀ := τ₀.symm (Submodule.inclusion
-    (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf) w₀) with hN₀
   -- `N₀` lies in `K'`, since `-∇f(y₀)` is tangent to `W^s(r)`.
-  have hN₀K : N₀ ∈ K' := by
+  have hN₀K : τ₀.symm ⟨_, hg₀⟩ ∈ K' := by
     rw [hK', LinearMap.mem_ker, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.apply_symm_apply, LinearMap.comp_apply, Submodule.mkQ_apply,
       Submodule.Quotient.mk_eq_zero]
-    exact Submodule.span_mono (mtangentConeAt_mono inter_subset_right y₀)
-      (neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hy₀)
-  -- `Nₙ` tends to `N₀`: read in `e₀`, `-∇f` is continuous and `F y₀` is injective.
-  have hNt : Tendsto N atTop (𝓝 N₀) := by
-    have hinj : Function.Injective (F y₀) := by
-      intro a b hab
-      rw [← hFτ₀, ← hFτ₀] at hab
-      exact τ₀.injective (Subtype.ext
-        ((isInvertible_mfderiv_chart he₀ hy₀e).injective hab))
-    have hcont : ContinuousAt (fun x ↦ mvfderiv 𝓘(ℝ, E) e₀ x (-mgradient 𝓘(ℝ, E) f x)) y₀ :=
-      (contMDiffAt_of_mem_maximalAtlas he₀ hy₀e).continuousAt_mvfderiv_apply (g := id)
+    exact Submodule.span_mono (mtangentConeAt_mono inter_subset_right y₀) w₀.property
+  -- `Nₙ` tends to `N₀`, and splits along `K' ⊕ range jC`.
+  have hNt : Tendsto N atTop (𝓝 (τ₀.symm ⟨_, hg₀⟩)) :=
+    hy.tendsto_symm_apply_of_continuousAt_mvfderiv_chart he₀ hy₀e τ₀ τ hF hFτ₀ hFτ
+      ((contMDiffAt_of_mem_maximalAtlas he₀ hy₀e).continuousAt_mvfderiv_apply (g := id)
         (V := fun x ↦ -mgradient 𝓘(ℝ, E) f x)
-        (((contMDiff_neg_mgradient_one hf) y₀).of_le zero_le_one) le_rfl
-    refine (hF.tendsto.comp hy).tendsto_of_clm_apply_of_injective hinj ?_
-    rw [← hFτ₀, hN₀, LinearEquiv.apply_symm_apply]
-    refine (hcont.tendsto.comp hy).congr' (hFτ.mono fun n hn ↦ ?_)
-    simp only [Function.comp_apply]
-    rw [← hn, hN, LinearEquiv.apply_symm_apply, mvfderiv_eq_mfderiv_apply]
-  -- Split `Nₙ` along `K' ⊕ range jC`.
-  set κm : ℕ → unstableTangent g hf p :=
-    fun n ↦ K'.projection (LinearMap.range jC) hC (N n) with hκm
-  set γm : ℕ → C := fun n ↦ -(LinearEquiv.ofInjective jC hjC).symm
-    ⟨(LinearMap.range jC).projection K' hC.symm (N n),
-      Submodule.projection_apply_mem hC.symm (N n)⟩ with hγm
-  have hsplit (n : ℕ) : κm n - jC (γm n) = N n := by
-    have hj : jC ((LinearEquiv.ofInjective jC hjC).symm
-        ⟨(LinearMap.range jC).projection K' hC.symm (N n),
-          Submodule.projection_apply_mem hC.symm (N n)⟩) =
-        (LinearMap.range jC).projection K' hC.symm (N n) := by
-      rw [← LinearEquiv.ofInjective_apply jC (h := hjC), LinearEquiv.apply_symm_apply]
-    rw [hγm, hκm, map_neg, sub_neg_eq_add, hj, Submodule.projection_add_projection_eq_self]
-  have hκmt : Tendsto κm atTop (𝓝 N₀) := by
-    have hc : Continuous (K'.projection (LinearMap.range jC) hC) :=
-      LinearMap.continuous_of_finiteDimensional _
-    have := (hc.tendsto N₀).comp hNt
-    rwa [show K'.projection (LinearMap.range jC) hC N₀ = N₀ from
-      Submodule.projection_apply_left hC ⟨N₀, hN₀K⟩] at this
-  have hstab (n : ℕ) : -mgradient 𝓘(ℝ, E) f (negGradientFlow g hf (T n) (y n)) ∈
-      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
-        (negGradientFlow g hf (T n) (y n))) :=
-    Submodule.subset_span (Flow.mem_mtangentConeAt_of_isInvariant
-      (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_stableSet _ q)
-      (Flow.isInvariant_stableSet _ q (T n) (hyn n).2))
-  -- The limit bases: `u` followed by `-∇f(y₀)`, and `v` followed by `w`.
-  obtain ⟨b, hb, hbo⟩ := h.exists_basis_coe_eq_snoc_and_orientation_eq_of_level hp hr op or hk₁
-    hy₀ u hu w₀
-      (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+        (((contMDiff_neg_mgradient_one hf) y₀).of_le zero_le_one) le_rfl) hg₀ hgn
+  obtain ⟨κm, γm, hκmK, hκmt, hsplit⟩ :=
+    Submodule.exists_tendsto_and_sub_eq_of_isCompl_range hC hN₀K hNt
+  have hvn (n : ℕ) : τ n (κm n - jC (γm n)) = ⟨_, hgn n⟩ := by
+    rw [hsplit, hN, LinearEquiv.apply_symm_apply]
+  -- The flow carries `-∇f(yₙ)` to `-∇f(zₙ)`, which is tangent to `W^s(q)`.
+  have hγmS (n : ℕ) : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n)
+      (τ n (κm n - jC (γm n)) : E) ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).stableSet q) (negGradientFlow g hf (T n) (y n))) := by
+    rw [hvn]
+    exact (mfderiv_negGradientFlow_apply_neg_mgradient g hf (T n) (y n)).symm ▸
+      Submodule.subset_span (Flow.mem_mtangentConeAt_of_isInvariant
+        (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_stableSet _ q)
+        (Flow.isInvariant_stableSet _ q (T n) (hyn n).2))
+  filter_upwards [eventually_basis_coe_eq_append_snoc_of_broken h B hp hr hq op or oq hk₁ hk₂ hρ hB
+    hy₀ hz₀ hyn hy hT hyz τ₀ hτ₀ τ hτ he₀ hy₀e hF hFτ₀ hFτ jC hjC hC u hu hκK hκ hγS he hz₀e v hv
+    hγ'S hγ' hw hwf hγgS hγg
+    (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
       g hf (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hy₀)
-  obtain ⟨b', hb', hb'o⟩ := h.exists_basis_coe_eq_snoc_and_orientation_eq_of_level hr hq or oq hk₂
-    hz₀ v hv ⟨w, hw⟩ hwf
-  -- The two-block theorem, with `Nₙ` last in the first block and `γg n` last in the second.
-  have hT2 := h.eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken B hp
-    hr hq op or oq hk₁ hk₂ hρ hB hy₀ hz₀ hyn hy hT hyz τ₀ hτ₀ τ hτ he₀ hy₀e hF hFτ₀ hFτ jC hjC hC b
-    hbo (κ := fun n ↦ Fin.snoc (κ n) (κm n))
-    (fun n i ↦ by
-      induction i using Fin.lastCases with
-      | last => rw [Fin.snoc_last]; exact Submodule.projection_apply_mem hC (N n)
-      | cast i => rw [Fin.snoc_castSucc]; exact hκK n i)
-    (tendsto_pi_nhds.2 fun i ↦ by
-      induction i using Fin.lastCases with
-      | last => simpa [hb] using hκmt
-      | cast i => simp only [hb, Fin.snoc_castSucc]; exact tendsto_pi_nhds.1 hκ i)
-    (γ := fun n ↦ Fin.snoc (γ n) (γm n))
-    (hγS.mono fun n hn i ↦ by
-      induction i using Fin.lastCases with
-      | last =>
-        simp only [Fin.snoc_last]
-        rw [hsplit n, hN, LinearEquiv.apply_symm_apply]
-        exact (mfderiv_negGradientFlow_apply_neg_mgradient g hf (T n) (y n)).symm ▸ hstab n
-      | cast i => simpa using hn i)
-    he hz₀e b' hb'o (γ' := fun n ↦ Fin.snoc (γ' n) (γg n))
-    ((hγ'S.and hγgS).mono fun n hn j ↦ by
-      induction j using Fin.lastCases with
-      | last => simpa using hn.2
-      | cast j => simpa using hn.1 j)
-    (tendsto_pi_nhds.2 fun j ↦ by
-      induction j using Fin.lastCases with
-      | last => simp only [hb', Fin.snoc_last]; exact hγg
-      | cast j => simpa [hb'] using tendsto_pi_nhds.1 hγ' j)
-  filter_upwards [hT2] with n ⟨bn, hbn, hbno⟩
-  -- Project the basis `bn` of `W^u(p) ∩ W^s(q)` at `yₙ` onto the level slice.
-  have hvn : (bn (Fin.castAdd (m₂ + 1) (Fin.last m₁))).val = -mgradient 𝓘(ℝ, E) f (y n) := by
-    have := hbn (Fin.castAdd (m₂ + 1) (Fin.last m₁))
-    simp only [Fin.append_left, Fin.snoc_last] at this
-    rw [this, hsplit, hN, LinearEquiv.apply_symm_apply]
-  obtain ⟨b₁, hb₁, hiff⟩ :=
-    h.exists_unstableSetInterStableSetOrientation_eq_orientation_iff_neg_one_pow_level hp hq op oq
-      (by omega) (⟨hyn n, rfl⟩ : y n ∈ (negGradientFlow g hf).unstableSet p ∩
-        (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {f (y n)}) bn
-      (a := fun i ↦ bn (Fin.castAdd (m₂ + 1) (Fin.castSucc i)))
-      (v := bn (Fin.castAdd (m₂ + 1) (Fin.last m₁)))
-      (c' := fun j ↦ bn (Fin.natAdd (m₁ + 1) (Fin.castSucc j)))
-      (γ := bn (Fin.natAdd (m₁ + 1) (Fin.last m₂)))
-      (by
-        funext i
-        induction i using Fin.addCases with
-        | left i =>
-          induction i using Fin.lastCases <;>
-            simp only [Fin.append_left, Fin.snoc_last, Fin.snoc_castSucc]
-        | right i =>
-          induction i using Fin.lastCases <;>
-            simp only [Fin.append_right, Fin.snoc_last, Fin.snoc_castSucc])
-      (by
-        rw [hvn]
-        exact
-          mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
-          g hf (ne_of_manifoldMorseIndex_eq_add_one_add (E := E) (f := f) (p := p) (q := q)
-            (k := m₁ + m₂ + 1) (by omega)) (hyn n))
-  have hval : ∀ i, ((Fin.cons (bn (Fin.natAdd (m₁ + 1) (Fin.last m₂)))
-      (Fin.append (fun i ↦ bn (Fin.castAdd (m₂ + 1) (Fin.castSucc i)))
-        (fun j ↦ bn (Fin.natAdd (m₁ + 1) (Fin.castSucc j)))) : Fin (m₁ + m₂ + 1) → _) i).val =
-      ((Fin.cons (τ n (jC (γg n))) (Fin.append (fun i ↦ τ n (κ n i - jC (γ n i)))
-        (fun j ↦ τ n (jC (γ' n j)))) : Fin (m₁ + m₂ + 1) → Submodule.span ℝ
-          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n))) i).val := by
-    intro i
-    induction i using Fin.cases with
-    | zero =>
-      simp only [Fin.cons_zero]
-      rw [hbn]
-      simp only [Fin.append_right, Fin.snoc_last]
-    | succ i =>
-      rw [Fin.cons_succ, Fin.cons_succ]
-      induction i using Fin.addCases with
-      | left i =>
-        rw [Fin.append_left, Fin.append_left, hbn]
-        simp only [Fin.append_left, Fin.snoc_castSucc]
-      | right i =>
-        rw [Fin.append_right, Fin.append_right, hbn]
-        simp only [Fin.append_right, Fin.snoc_castSucc]
-  refine ⟨b₁, fun i ↦ ?_, hiff.1 hbno.symm⟩
-  have h1 := congrArg Subtype.val (hb₁ i)
-  rw [Submodule.coe_inclusion, Submodule.coe_sub, Submodule.coe_smul, hval i, hvn] at h1
-  exact h1
+    hκmK (by rwa [hw₀]) (Eventually.of_forall hγmS)] with n ⟨bn, hbn, hbno⟩
+  -- Project the basis of `W^u(p) ∩ W^s(q)` at `yₙ` onto the level slice.
+  simp only [hvn] at hbn
+  exact exists_basis_level_of_coe_eq_append_snoc h hp hq op oq (by omega) (hyn n) bn hbno hbn
+    (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf
+      (ne_of_manifoldMorseIndex_eq_add_one_add (E := E) (f := f) (p := p) (q := q)
+        (k := m₁ + m₂ + 1) (by omega)) (hyn n))
+
 end IsMorseSmaleGradient
 
 end SymplecticGeometry
