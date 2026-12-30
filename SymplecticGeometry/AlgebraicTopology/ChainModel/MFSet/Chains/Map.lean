@@ -316,7 +316,7 @@ theorem intChainComplexMap_id : Y.intChainComplexMap (ContinuousMap.id X) = 𝟙
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by a composite is the composite of the maps of
 complexes. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem intChainComplexMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     Y.intChainComplexMap (f'.comp f) = Y.intChainComplexMap f ≫ Y.intChainComplexMap f' := by
   rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexMap_def,
@@ -418,7 +418,7 @@ theorem chainsMap_id : chainsMap (Y := Y) R (ContinuousMap.id X) = 𝟙 _ := by
 
 variable (R) in
 /-- The map of chains over `R` induced by a composite is the composite of the maps of chains. -/
-@[simp, reassoc]
+@[simp, reassoc] -- not `attr := simp`: simp already rewrites the `_assoc` form's left side
 theorem chainsMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     chainsMap (Y := Y) R (f'.comp f) = chainsMap R f ≫ chainsMap R f' := by
   rw [chainsMap_def, chainsMap_def, chainsMap_def, ← cellMapFamilyMap_comp_cellMapFamilyMap,
