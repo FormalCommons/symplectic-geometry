@@ -187,6 +187,19 @@ theorem out_fiberPoints_genusZeroRemarkPair
   rw [genusZeroChart_incl_apply, genusZeroChart_fibreHomeomorph] at h
   exact h.trans (coe_genusZeroFibreHomeomorph b _)
 
+/-- **The tree with moved marks stays stable while each mark stays on its component.** For a
+position `x` of the auxiliary marks of the curve over `b` with each point `x j` on the component
+of the mark `inr j`, the tree `genusZeroTree b` with its marks moved to the lift of `x` is
+stable. -/
+theorem isStable_remarkTree_genusZeroRemarkPair
+    (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxiliaryPositions)
+    (hc : ∀ j, (x j).1 = ((genusZeroTree b).marking.point (.inr j)).1) :
+    (remarkTree (isStable_genusZeroTree b) (genusZeroRemarkPair_mem_remarkPositions hx)
+      (toModuli_genusZeroTree_eq_genusZeroRemarkPair_fst _)).IsStable :=
+  (isStable_moveMarks_iff fun j ↦
+    (congrArg Sigma.fst (out_fiberPoints_genusZeroRemarkPair hx j)).trans (hc j)).2
+      (isStable_genusZeroTree b)
+
 /-- **The tree with moved marks is the tree over the new point.** For a position `x` of the
 auxiliary marks of the curve over `b` at which the tree `genusZeroTree b` with its marks moved
 (`TreeCurve.remarkTree`) is stable, an isomorphism from that tree onto the tree `genusZeroTree`
