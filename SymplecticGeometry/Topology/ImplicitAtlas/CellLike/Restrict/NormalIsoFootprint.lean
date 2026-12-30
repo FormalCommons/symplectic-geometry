@@ -28,6 +28,14 @@ field `o.normalIso_footprintMap h t`) and its right side by
 coherence of the moves of the twists past pullbacks and pushforwards with the swaps of the twists
 (`Sheaf.sheafComposeIhomCompIhomIso`).
 
+Two pieces of that coherence are stated over arbitrary spaces and maps: the moves of a twist past
+the pullbacks to two nested closed strata and to their slices
+(`pullbackSheafComposeIso_slice_coherence`), and the identifications of the iterated pullbacks
+along the footprint maps of the two slices (`pullbackCompIsoOfEq_footprint_coherence`). The
+common last factors of the two sides are cancelled through `comp4_comp_eq_comp5_comp` and
+`comp3_comp_eq_comp4_comp` rather than by reassociating the whole goal, which is slow on terms
+of this size.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of

@@ -57,13 +57,17 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
   stratification is homeomorphic to the slice `Y_J^t ↓∩ C_IJ` of `σ`
   (`CellLike/SliceOrientation.lean`), by the restriction of `restrictRegStratumIicHomeomorph J s t`
   (membership by `mem_regLocusSlice_restrictAtlas_iff`). It is compatible with the inclusions of
-  the slices in the closed strata (`subtypeVal_comp_restrictRegStratumSliceHomeomorph`) and with
+  the slices in the closed strata (`subtypeVal_comp_restrictRegStratumSliceHomeomorph`, and as a
+  square in `TopCat`, `ofHom_subtypeVal_comp_restrictRegStratumIicHomeomorph`) and with
   the footprint maps `regLocusSliceInterFootprint`
   (`regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph`), it commutes with
   `restrictRegLocusSliceHomeomorph h s` through the inclusions of `Y ↓∩ C` in the slice of the
   restricted atlas and of `Y_J^t ↓∩ C_IJ` in `Y_J^s ↓∩ C_IJ`
   (`ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph`; the latter inclusion
-  is `regStratumIicSliceInclusionOfLE`, whose source is written `Y_J^t ↓∩ C_IJ`), and the normal
+  is `regStratumIicSliceInclusionOfLE`, whose source is written `Y_J^t ↓∩ C_IJ`, and which commutes
+  with the inclusions in `Y_J^t ⊆ Y_J^s` and in `C_IJ`:
+  `ofHom_regStratumIicSliceInclusionOfLE_comp_subtypeVal`,
+  `ofHom_regStratumIicSliceInclusionOfLE_comp_regStratumIicSliceInclusion`), and the normal
   coordinates `s_(J ∖ I)` of the two atlases agree under it
   (`kuranishiSdiff_restrictRegStratumIicHomeomorph`, from `kuranishiSdiff_restrictAtlas`).
 * `restrictRegLocusOrientationSheafIso k I s`: the pushforward along `restrictRegLocusHomeomorph`
