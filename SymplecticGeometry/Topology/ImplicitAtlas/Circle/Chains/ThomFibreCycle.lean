@@ -41,6 +41,20 @@ Ceti's `TopPair.singularChainComplexMap_eq_zero_of_fac`), as in
 `circleBorel.chainComplexMap_sphereBundleIncl_comp_thomCochain`. The homotopy formula is that of
 Mathlib's `Homotopy`, `f = d h + h d + g`, so `H` enters with a minus sign.
 
+For a commutative ring `K`, this cycle computes the augmentation of the comparison map on the cycle
+of the fibre circle (`circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle`): the
+augmentation `circleChains.baseChainsAugmentation K P` of the image of
+`circleChains.fibreCycle K P v w` under `circleChains.thomComparison K` is the value of the Thom
+cocycle `circleBorel.thomCocycle K P` on $z_K(P, v, w)$. The cycle of the fibre circle is
+$(-a_v, b)$ in the cone, and the comparison map sends it to $p_*(-H_1(a_v) ⌢ \tau) +
+p_*(s_* b ⌢ \tau)$ (`circleChains.inl_v_thomComparison_app_f`,
+`circleChains.inr_thomComparison_app`); read through the Thom pair
+(`circleChains.thomCapMap_eq_pushforwardCapChainMap_thomPair`) this is $p_*(z ⌢ \tau)$ for the
+relative cocycle $\tau$, a `0`-chain of $B(Y)$, whose augmentation is $\tau(z)$
+(`TopPair.pushforwardCapChainMap_f_comp_homology₀ε_of_eq`). The augmentation of a `0`-chain of
+$B(Y)$ read in degree `-1` of `circleChains.baseChains K` is that of its homology class, by
+`singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation`.
+
 ## Main definitions
 
 * `SymplecticGeometry.circleChains.thomFibreCycle R P v`: the relative `2`-chain $z_R(P, v, w)$
@@ -49,6 +63,8 @@ Mathlib's `Homotopy`, `f = d h + h d + g`, so `H` enters with a minus sign.
 ## Main results
 
 * `SymplecticGeometry.circleChains.d_thomFibreCycle`: it is a relative cycle.
+* `SymplecticGeometry.circleChains.baseChainsAugmentation_thomComparison_app_f_fibreCycle`: the
+  Thom cocycle on it is the augmentation of the comparison map on the cycle of the fibre circle.
 
 ## References
 
@@ -57,7 +73,7 @@ Mathlib's `Homotopy`, `f = d h + h d + g`, so `H` enters with a minus sign.
   through the Borel construction).
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1 (relative chains and
-  the chain homotopy of a homotopy).
+  the chain homotopy of a homotopy, and the augmentation).
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton (1974), §9 (the Thom pair of a vector bundle).
 -/
@@ -347,7 +363,7 @@ theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orien
   -- The augmentation of the image of a relative `2`-chain `z` of the Thom pair is `τ z`.
   have key (z) := (baseChainsAugmentation_extendXIso_inv_extendMap_f (K := K) (P := P) 2 (by simp)
     rfl _).trans (ConcreteCategory.congr_hom
-      (TopPair.pushforwardCapChainMap_f_comp_homology₀ε_of_eq (thomPair (ULift.{u} ℂ) (lineBundle P))
+      ((thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap_f_comp_homology₀ε_of_eq
         (Y := (base.obj P).fst) (thomPairProj (ULift.{u} ℂ) (lineBundle P)) _
         (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
           (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ (thomCocycle K P))
