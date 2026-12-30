@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootNodeValue
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceLeavesEmbedding
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CollidingNodes
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RescalingTreeJoin
 
 /-!
@@ -27,9 +26,9 @@ This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`, b
 
 The root sphere of each of these trees takes at `∞` the value `w (s₀, t₁)`
 (`Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). Lifted to `ℝ × ℝ`
-(`Trajectory.exists_injective_tendsto_lift_of_parent_eq_none`, `CollidingNodes.lean`), the
-shifted attachment points of their components are pairwise distinct and come together at
-`(s₀, t₁)`, and
+(`TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`,
+`Trajectory/Coordinates.lean`), the shifted attachment points of their components are pairwise
+distinct and come together at `(s₀, t₁)`, and
 `SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_isFullSubtreeEmbedding`
 (`RescalingTreeJoin.lean`) joins the trees. A single tree is pinned at `(s₀, t₁)`
 (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`). When there are several, the speeds at
@@ -161,9 +160,8 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
       (∀ a, R.IsFullSubtreeEmbedding U (S a) (V a) (ιS a)) ∧
       ((Subsingleton κ ∧ ∃ a, ∀ X, ∃ i, X = ιS a i) ∨
         Nontrivial κ ∧ ∃ y : κ → ℕ → ℝ × ℝ,
-          (∀ a k, (y a k).1 = (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k ∧
-            ((y a k).2 : AddCircle (1 : ℝ)) =
-              (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2) ∧
+          (∀ (a : κ) k, cylinderCoord ((x k).domain.attachmentPoint (v a k)) =
+            (τ k + (y a k).1, ((y a k).2 : AddCircle (1 : ℝ)))) ∧
           ∃ φ : ℕ → ℕ, StrictMono φ ∧
           ∃ (P : BubbleLevelTree (s₀, t₁)) (ι : κ ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)
             (ε : P.ι → ℕ → ℝ), P.IsRescalingTree y (s₀, t₁) φ ι c ε ∧
@@ -188,8 +186,8 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
     ⟨(hV a).isAttached, (hV a).apply_root_infty.trans (hw₀ a.val), (hV a).isStable⟩
   -- Lifts of the shifted attachment points of the components with a tree, pairwise distinct and
   -- tending to `(s₀, t₁)`.
-  obtain ⟨y, hy, hinj, hlim⟩ := exists_injective_tendsto_lift_of_parent_eq_none (s := κ)
-    (v := fun a ↦ v a) (fun k ↦ (hv k).comp Subtype.val_injective) (fun a ↦ hroot a)
+  obtain ⟨y, hy, hinj, hlim⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
+    (s := κ) (v := fun a ↦ v a) (fun k ↦ (hv k).comp Subtype.val_injective) (fun a ↦ hroot a)
     (fun a ↦ hj a) (fun a ↦ hs₀ a) (fun a ↦ ht₀ a) ht₁
   -- A single tree is pinned at `(s₀, t₁)`; several trees replace the leaves of the tree of
   -- rescaled differences of their points.
