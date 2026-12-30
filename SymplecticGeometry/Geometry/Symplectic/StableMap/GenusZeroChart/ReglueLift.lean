@@ -44,7 +44,7 @@ and the nodes that stay by `StableCurve.mem_remainingNodes_iff_isAtStayingNode`
 of the chart by `mdifferentiableAt_and_isComplexLinear_genusZeroSmoothLocusHomeomorph_comp`
 (`GenusZeroChart/Model.lean`). For the smoothness, near a point `⟨v, a⟩` of the normalization `w` is
 `OnePoint.chartHomogeneous a z.2`, which is smooth in `z`, as `StableCurve.genusZeroMarkCoords`
-does for the marks: near `⟨v, a⟩` every point `z` is `⟨v, ofHomogeneous w⟩`
+does for the marks: there every point `z` is `⟨v, ofHomogeneous w⟩`
 (`OnePoint.eventually_eq_mk_ofHomogeneous_chartHomogeneous`), and there the lift is read by
 `StableCurve.genusZeroReglueGlueLift_mk_ofHomogeneous`.
 
