@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Augmentation
+import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PushforwardAugmentation
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
 
 /-!
@@ -166,6 +168,85 @@ theorem d_thomFibreCycle (w : circle.orientation ⊤) :
   · exact (Hom.comm_apply _ 2 1 _).trans ((congrArg _
       (singularChains_d_map_const_orbitCyclePointChain _ v (fun g ↦ app_fst_smul g v) w)).trans
         hn)
+
+
+section Augmentation
+
+variable {K : Type u} [CommRing K]
+
+theorem baseChainsAugmentation_thomComparison_app_f_fibreCycle (w : circle.orientation ⊤) :
+    baseChainsAugmentation K P (((thomComparison K).app P).f (-1) (fibreCycle K P v w)) =
+      ((((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex (ModuleCat.of K K)).XIsoOfEq
+          (by simp : 2 = Module.finrank ℝ (ULift.{u} ℂ))).hom ≫
+        ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex (ModuleCat.of K K) K
+          (ModuleCat.of K K)).iCycles _ (thomCocycle K P)) (thomFibreCycle K P v w) := by
+  have hl (x) : ((thomComparison K).app P).f (-1) ((inl K P).v 0 (-1) (by norm_num) x) =
+      ((thomComparisonHomotopy K P).extend (ComplexShape.embeddingUpIntLE 1)).hom 0 (-1) x :=
+    ConcreteCategory.congr_hom (inl_v_thomComparison_app_f K P (-1)) x
+  have hr (x) : ((thomComparison K).app P).f (-1) ((inr K P).f (-1) x) =
+      (thomComparisonInr K P).f (-1) x := by
+    rw [← ModuleCat.comp_apply, ← comp_f, inr_thomComparison_app]
+  have h1 : (ComplexShape.embeddingUpIntLE 1).f 1 = 0 := rfl
+  have h2 : (ComplexShape.embeddingUpIntLE 1).f 2 = -1 := rfl
+  have he1 : (((TopPair.singularChainComplexFunctor (ModuleCat.{u} K)).obj (ModuleCat.of K K)).obj
+      (forget.obj (total.obj P)) |>.extendXIso (ComplexShape.embeddingUpIntLE 1) h1).hom
+        (orbitChain K (total.obj P) v w) =
+      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} K)
+        (forget.obj (total.obj P)) (ModuleCat.of K K)).symm).f 1
+        (((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of K K)).f 1
+          (orbitCycle (forget.obj (total.obj P)).fst K v w)) := by
+    rw [orbitChain_apply, chainsFunctorπ_def, extendMap_f _ _ h1]
+    erw [ModuleCat.comp_apply, ModuleCat.comp_apply, Iso.inv_hom_id_apply]
+    -- The remaining inverse and forward maps are those of the extensions of two complexes that
+    -- agree by definition (the singular chains of the ambient space, and the ambient chains of the
+    -- pair), so they are cancelled by a term.
+    exact congrArg (fun x ↦ (((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of K K) ≫
+      eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm).f 1) x)
+      (Iso.inv_hom_id_apply (((singularChains K).obj (forget.obj (total.obj P)).fst).extendXIso
+        (ComplexShape.embeddingUpIntLE 1) h1) _)
+  have hc (y) : (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} K)
+      ((total ⋙ forget).obj P) (ModuleCat.of K K))).f 1
+        ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} K)
+          ((total ⋙ forget).obj P) (ModuleCat.of K K)).symm).f 1 y) = y := by
+    rw [← ModuleCat.comp_apply, ← comp_f, eqToHom_trans, eqToHom_refl, id_f, ModuleCat.id_apply]
+  -- The two summands, as values of the cap map `thomCapMap K P` in degree `2`.
+  have hA : ((thomComparisonHomotopy K P).extend (ComplexShape.embeddingUpIntLE 1)).hom 0 (-1)
+      (-orbitChain K (total.obj P) v w) =
+      ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} K)).obj (ModuleCat.of K K)).obj
+        (base.obj P)).extend (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+          |>.extendXIso (ComplexShape.embeddingUpIntLE 1) h2).inv
+        ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap K P).f 2
+          (-((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of K K)).hom 1 2
+            (((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of K K)).f 1
+              (orbitCycle (forget.obj (total.obj P)).fst K v w)))) := by
+    rw [Homotopy.extend_hom_eq _ _ h1 h2, thomComparisonHomotopy_def, Homotopy.compRight_hom,
+      Homotopy.compLeft_hom, map_neg, map_neg, map_neg]
+    congr 1
+    erw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
+      he1]
+    congr 1
+    rw [Category.assoc, ModuleCat.comp_apply, ModuleCat.comp_apply]
+    -- The casts between the two forms of the relative chains of the total pair cancel.
+    exact congrArg (fun y ↦ (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫
+      thomCapMap K P).f 2 (((sphereBundleHomotopy P).singularChainComplexMap
+        (ModuleCat.of K K)).hom 1 2 y)) (hc _)
+  have hB : (thomComparisonInr K P).f (-1) (fibrePointChain K P v w) =
+      ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} K)).obj (ModuleCat.of K K)).obj
+        (base.obj P)).extend (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+          |>.extendXIso (ComplexShape.embeddingUpIntLE 1) h2).inv
+        ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap K P).f 2
+          ((TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of K K)).f 2
+            (((base.obj P).singularChainComplexπ (ModuleCat.of K K)).f 2
+              (((singularChains K).map (TopCat.ofHom (ContinuousMap.const (TopCat.of PUnit.{u + 1})
+                (TopPair.Hom.fst (circleBorel.app P) v)))).f 2
+                (orbitCyclePointChain K (TopCat.of PUnit.{u + 1}) w))))) := by
+    rw [thomComparisonInr_def, extendMap_f _ _ h2]
+    rfl
+  rw [fibreCycle_apply, map_add, map_add, hl, hr, hA, hB, ← map_add, ← map_add]
+  trace_state
+  sorry
+
+end Augmentation
 
 end SymplecticGeometry.circleChains
 
