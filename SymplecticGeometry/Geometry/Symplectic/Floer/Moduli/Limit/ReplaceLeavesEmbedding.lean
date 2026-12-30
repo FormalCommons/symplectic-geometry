@@ -49,6 +49,8 @@ trajectories come together (McDuff–Salamon, proof of Theorem 5.3.1).
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.map_isLevelMap`: an embedding
   of constant levels at the root of a tree, carried along a map of levels that sends this root
   to a child of a level `a`, becomes one below `a`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsMap.exists_map_isLevelMap`: a map of
+  constant levels, followed by an embedding that keeps parents and spheres, is one too.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isReplaceLeavesEmbedding_replaceLeaves`:
   `P.replaceLeaves e hl hleaf S` has this property, through `replaceLeavesInr` and
   `replaceLeavesInl`, when every level of `P` other than its leaves has at least two children.

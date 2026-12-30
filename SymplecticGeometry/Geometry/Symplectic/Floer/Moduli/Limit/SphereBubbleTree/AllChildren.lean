@@ -69,7 +69,9 @@ energy is one (`SmoothTwoForm.energy_const`), and its sum over the tree of spher
   the tree of `Merge.lean`, unless it is a single constant level, and the trees of the children
   whose points tend to `∞` are full subtrees, and which, when there are several of these, is the
   tree of rescaled differences of their points in the chart at `∞` with its leaves replaced by
-  them; or every sphere of these trees is constant.
+  them, and each level of which is a level of the tree of `L`, a level of the tree of a child, or
+  a constant level of a tree of rescaled differences of the points of the children on `a ν`; or
+  every sphere of these trees is constant.
 
 ## References
 
@@ -287,6 +289,18 @@ Then, along a subsequence `φ`, one of the following holds:
     `invChart (y k ν)` for `some k`), such that `R` is `P` with the leaf of each index replaced by
     its tree and the constant sphere `L.w₀ ∞` on the other levels of `P`
     (`BubbleLevelTree.IsReplaceLeavesEmbedding`);
+  * with the trees `SA z`, `SB z` of `L` at its bubbling points in the two charts, their
+    embeddings `fA z`, `fB z` into `T` (`SphereBubbleTreeLimit.IsTreeAt`), and readings `Rd`
+    and centres `p` of the levels of `T`, given as in `Merge.lean`: the levels of a set `D` of
+    levels of `T` go into `R` through `ιT` with their spheres, a level of `T` outside `D` is its
+    root, and `L.w₀` is then constant; every tree `S k` is a full subtree of `R` with its
+    spheres, through `ιK k`; and every level of `R` is `ιT c`, `ιK k j`, or the image of a
+    level other than a leaf of a tree `Q` of rescaled differences along `φ`, whose levels other
+    than its leaves go into `R` with their parents and a constant sphere
+    (`BubbleLevelTree.IsConstLevelsMap`), and whose points are `0`, the points
+    `invChart (y k ν)` in the coordinates `Complex.equivRealProdCLM`, the readings
+    `Rd c ν (y k ν)` at a level `c` of `T`, or the centres `p c'` of the children `c'` of a level
+    of `T`: the trees of `Merge.lean` at the levels of `T`, and the tree `P`;
 * every sphere `u c` and every sphere of every tree `S k` is constant, and so, for every such
   `f`, its sum over the spheres `u` plus its sum over the spheres of all the trees `S k` is
   `0`.

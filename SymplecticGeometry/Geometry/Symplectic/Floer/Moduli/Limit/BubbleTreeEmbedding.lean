@@ -29,7 +29,8 @@ these constructions:
 
 Both are kept by composition with an embedding of the first kind
 (`IsSubtreeEmbedding.trans`, `IsFullSubtreeEmbedding.trans_isSubtreeEmbedding`), the second
-when no new child is given to the image of a level.
+when no new child is given to the image of a level. A full subtree of a full subtree is one too
+(`IsFullSubtreeEmbedding.trans`).
 
 When several trees `S a` are put into `R`, each as a full subtree, beside levels of `R` that
 come from elsewhere, the images of the trees meet neither each other nor those other levels
