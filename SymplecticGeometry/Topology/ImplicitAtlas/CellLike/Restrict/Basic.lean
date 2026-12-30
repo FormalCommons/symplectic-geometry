@@ -549,25 +549,13 @@ theorem regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph (t : 
 
 variable {s} in
 /-- The inclusion `Y_J^t ↓∩ C_IJ → Y_J^s ↓∩ C_IJ` of the slices of two closed strata, for
-`t ≤ s`: `ContinuousMap.restrictPreimage` of the inclusion `Y_J^t → Y_J^s` to `Y_J^s ↓∩ C_IJ`.
-Its source is written `Y_J^t ↓∩ C_IJ`, the source of the footprint map and of the inclusion into
-`Y_J^t`, and not as the preimage that `ContinuousMap.restrictPreimage` gives it, which agrees
-with it only once definitions are unfolded; so morphisms of sheaves pulled back along this map
-can be composed and rewritten together with those over `Y_J^t ↓∩ C_IJ`. -/
+`t ≤ s`: the inclusion `ContinuousMap.preimageValInclusionOfSubset` given by `Y_J^t ⊆ Y_J^s`,
+with its source written `Y_J^t ↓∩ C_IJ` as for the footprint map and the inclusion into
+`Y_J^t`. -/
 abbrev regStratumIicSliceInclusionOfLE {t : S} (hts : t ≤ s) :
     C(σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h, σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :=
-  ContinuousMap.restrictPreimage
-    (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ) (I := J) hts))
-    (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)
-
-variable {s} in
-omit [Finite S] in
-/-- `regStratumIicSliceInclusionOfLE` keeps the underlying point of the regular locus. -/
-@[simp]
-theorem coe_coe_regStratumIicSliceInclusionOfLE_apply {t : S} (hts : t ≤ s)
-    (x : σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) :
-    ((σ.regStratumIicSliceInclusionOfLE h hts x : σ.regStratumIic J s) : 𝒜.regLocus J) = x :=
-  (rfl)
+  ContinuousMap.preimageValInclusionOfSubset
+    (regStratumIic_subset_regStratumIic (σ := σ) (I := J) hts) (𝒜.regLocusSlice h)
 
 /-- `restrictRegStratumSliceHomeomorph` is compatible with `restrictRegLocusSliceHomeomorph`, as
 a commutative square in `TopCat`: for `t ≤ s`, the inclusion of the slice of the closed stratum
