@@ -514,7 +514,7 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
       (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm
       (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm (𝒜.regLocusAct I g)]
   erw [Category.assoc (TopCat.Presheaf.germ _ _ _ _)]
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  refine whisker_eq _ ?_
   have hG := orientationSheafBoundaryMap_germ_homeomorph k hf
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusAct I g) V x hV
   exact ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
