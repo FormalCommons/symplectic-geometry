@@ -9,6 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.HalfSpaceBoundarySlice.Orientation
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryIsoPullback
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.PullbackFinrankEq
+import SymplecticGeometry.Topology.Sheaves.Pullback.Hexagon
 
 /-!
 # The footprint side of the sign of the slice comparison on the boundary slice
@@ -31,8 +33,9 @@ of the half-space normal coordinate of `C'`, followed by the boundary isomorphis
 `SymplecticGeometry.orientationSheafBoundaryIso` of `C'` and by the comparison
 `regStratumBoundarySliceOrientationSheafIso` of the boundary slice.
 
-## Main results
+## Main definitions and results
 
+* `regStratumIioSliceInclusion`: the inclusion `D → C'`.
 * `pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationSheafBoundaryIso_hom`:
   the statement above, as an equation of morphisms of sheaves of `k`-modules on `S`.
 
@@ -44,7 +47,10 @@ regular loci: it reads the slice comparison in half-space models
 isomorphism of `Y_I^t` to the manifold boundary
 (`TauCeti.IsManifoldBoundaryPair.pullback_map_orientationSheafBoundaryIso_hom_comp`), and applies
 the naturality of the boundary isomorphism under the local homeomorphism `C' → Y_I^t`
-(`SymplecticGeometry.orientationSheafBoundaryIso_hom_naturality`).
+(`SymplecticGeometry.orientationSheafBoundaryIso_hom_naturality`). The transport along `β` is
+then compared with the footprint maps by
+`SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq_comp_of_eq`, and the identifications of
+iterated pullbacks that are left by `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hexagon`.
 
 ## References
 
@@ -60,41 +66,6 @@ noncomputable section
 open CategoryTheory Set Topology TopCat SymplecticGeometry TensorProduct Set.Notation
 
 universe u
-
-namespace SymplecticGeometry
-
-/-- **The transport along a homeomorphism after the isomorphism of a local homeomorphism.** Let
-`φ : M ≃ₜ N` be a homeomorphism and `ψ : N → P`, `ψ' : M → P` local homeomorphisms with
-`ψ ∘ φ = ψ'`, the spaces charted with corners on the same `E`, with models `I₁`, `I₂` and `I'`.
-Then `φ^*` of the isomorphism `ψ^* 𝔬_P ≅ 𝔬_N` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`,
-followed by the transport `φ^* 𝔬_N ≅ 𝔬_M` of `orientationSheafPullbackIsoOfFinrankEq`, is the
-identification `φ^* ψ^* ≅ ψ'^*` of `TopCat.Sheaf.pullbackCompIsoOfEq` followed by the isomorphism
-`ψ'^* 𝔬_P ≅ 𝔬_M`. -/
-theorem orientationSheafPullbackIsoOfFinrankEq_comp_of_eq (k : Type u) [Ring k] {M N P : Type u}
-    [TopologicalSpace M] [TopologicalSpace N] [TopologicalSpace P] [T2Space M] [T2Space N]
-    [T2Space P] {E : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    {H₁ H₂ H' : Type*} [TopologicalSpace H₁] [TopologicalSpace H₂] [TopologicalSpace H']
-    (I₁ : ModelWithCorners ℝ E H₁) (I₂ : ModelWithCorners ℝ E H₂)
-    (I' : ModelWithCorners ℝ E H') [ChartedSpace H₁ M] [ChartedSpace H₂ N] [ChartedSpace H' P]
-    (φ : M ≃ₜ N) (ψ : C(N, P)) (ψ' : C(M, P)) (hψ : IsLocalHomeomorph ψ)
-    (hψ' : IsLocalHomeomorph ψ') (hw : ∀ x, ψ (φ x) = ψ' x) :
-    (Sheaf.pullback (ModuleCat.{u} k) (ofHom φ.toContinuousMap)).map
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I' ψ hψ).hom ≫
-      (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ rfl φ).hom =
-    (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := ofHom φ.toContinuousMap) (g := ofHom ψ)
-        (h := ofHom ψ') (by ext x; exact hw x)).hom.app (orientationSheaf k P I') ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁ I' ψ' hψ').hom := by
-  -- the charts of `N` pulled back to `M`
-  let c : ChartedSpace H₂ M := φ.symm.chartedSpace
-  have hc := orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₂ I₂ I'
-    φ.toContinuousMap ψ ψ' φ.isLocalHomeomorph hψ hψ' (ContinuousMap.ext hw)
-  rw [Iso.comp_inv_eq, Category.assoc] at hc
-  rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, eqToIso.hom, reassoc_of% hc,
-    ← Functor.map_comp_assoc, Iso.hom_inv_id, CategoryTheory.Functor.map_id, Category.id_comp,
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_eqToHom]
-  exact (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ rfl).symm
-
-end SymplecticGeometry
 
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
@@ -124,31 +95,6 @@ theorem coe_coe_regStratumIioSliceInclusion_apply {I J : Finset A} (h : I ⊆ J)
     (x : σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h) :
     ((σ.regStratumIioSliceInclusion h t x : σ.regStratumIic J t) : 𝒜.regLocus J) = x :=
   (rfl)
-
-/-- A step of the proof below: two identifications of iterated pullbacks along the two sides of
-a diagram of continuous maps, one through `f^* g₂^* h₂^*` and `f'^* g₃^* h₂^*`, the other through
-`β^* j^* h₁^*` and `β^* d^* k₃^*`, agree. -/
-private theorem pullbackCompIsoOfComm_coherence {S D C B Y P N : TopCat.{u}} (f : S ⟶ D)
-    (g₁ : D ⟶ C) (h₁ : C ⟶ Y) (g₂ : D ⟶ B) (h₂ : B ⟶ Y) (f' : S ⟶ P) (g₃ : P ⟶ B) (k₃ : P ⟶ Y)
-    (β : S ⟶ N) (j : N ⟶ C) (d : N ⟶ P) (w₁ : g₁ ≫ h₁ = g₂ ≫ h₂) (wm : f ≫ g₂ = f' ≫ g₃)
-    (w₃ : g₃ ≫ h₂ = k₃) (w₀ : f ≫ g₁ = β ≫ j) (w₄ : j ≫ h₁ = d ≫ k₃) (w₅ : β ≫ d = f')
-    (F : Y.Sheaf (ModuleCat.{u} k)) :
-    (Sheaf.pullback (ModuleCat.{u} k) f).map
-        ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) w₁).hom.app F) ≫
-      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) wm).hom.app
-        ((Sheaf.pullback (ModuleCat.{u} k) h₂).obj F) ≫
-      (Sheaf.pullback (ModuleCat.{u} k) f').map
-        ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₃).hom.app F) =
-    (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) w₀).hom.app
-        ((Sheaf.pullback (ModuleCat.{u} k) h₁).obj F) ≫
-      (Sheaf.pullback (ModuleCat.{u} k) β).map
-        ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) w₄).hom.app F) ≫
-      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₅).hom.app
-        ((Sheaf.pullback (ModuleCat.{u} k) k₃).obj F) := by
-  subst w₃ w₅
-  rw [← cancel_mono ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) (f := β ≫ d)
-    (g := g₃ ≫ h₂) rfl).hom.app F)]
-  simp [Sheaf.pullbackCompIsoOfComm_hom_app]
 
 /-- A step of the proof below: `ψ'^*` of
 `TauCeti.IsManifoldBoundaryPair.pullback_map_orientationSheafBoundaryIso_hom_comp` for `Y_I^t`,
@@ -391,7 +337,7 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_hom_comp_orientationShe
     letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
     letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
     letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
-    pullbackCompIsoOfComm_coherence k
+    Sheaf.pullbackCompIsoOfComm_hom_app_hexagon
       (ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
         (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
         (𝒜.regLocusSlice h)).toContinuousMap)
