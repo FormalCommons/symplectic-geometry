@@ -30,7 +30,9 @@ fix a complement `H` of the reading `V` of the tangent space of `W^u(r)` at `z�
 that, for large `n`, the derivative of `φ_{Tₙ}` at `yₙ` maps the range of `ιₙ` onto a subspace
 whose reading is the graph over `V` of a linear map into `H`, these maps tending to `0`, and that
 this derivative followed by the projection onto `V` along `H` carries the orientation of `C` to
-`unstableSetOrientation g hf hr or` at `z₀`.
+`unstableSetOrientation g hf hr or` at `z₀`. It also shows that these maps from `C` to `V` have
+inverses whose norms tend to `0`, so that vectors `cₙ` of `C` whose images at `zₙ` stay bounded
+tend to `0`.
 
 In the setting of step 3 of the orientations near a broken trajectory in the design, `ιₙ` is the
 inclusion of the complement `Cₙ`, transported by the trivialization of the unstable tangent
@@ -43,6 +45,10 @@ at the far end of the broken trajectory.
   the graphs at `zₙ` and the orientation that they carry, as above.
 * `NegGradientBoxChart.mfderiv_comp_mfderiv_negGradientFlow_add_eq_comp`: the derivative of the
   flow, read in a chart, factors through the box chart at an intermediate point.
+* `exists_tendsto_zero_eventually_norm_le_mul_norm_projectionOntoL_comp_of_broken`:
+  constants `Kₙ → 0` with `‖c‖ ≤ Kₙ ‖Fₙ c‖` for the projected derivatives `Fₙ` above.
+* `tendsto_zero_of_isBoundedUnder_norm_mfderiv_negGradientFlow_of_broken`:
+  vectors `cₙ` with bounded images at `zₙ` tend to `0`, and so do the readings of `ιₙ cₙ` at `yₙ`.
 
 The proof chooses times `s₁` into the box chart and `s` out of it
 (`NegGradientBoxChart.eventually_exists_passage_of_tendsto`), so that the orbit of `φ_{s₁} yₙ`
@@ -56,7 +62,11 @@ the two readings of `or` on `B.unstable` agree
 (`NegGradientBoxChart.map_unstableTangentEquivUnstable_eq_map_unstableEquivKer`). The chain rule at
 `φ_{s₁} yₙ` joins the two legs, the derivative of `B.q` cancelling against its inverse
 (`NegGradientBoxChart.mfderiv_comp_mfderiv_negGradientFlow_add_eq_comp`), and the projections of
-the two legs compose (`ContinuousLinearMap.comp_eq_coe_trans_of_range_le_range_prod`).
+the two legs compose (`ContinuousLinearMap.comp_eq_coe_trans_of_range_le_range_prod`). For the
+bound, the entrance leg has uniformly bounded inverses
+(`NegGradientBoxChart.exists_eventually_norm_le_mul_norm_snd_comp`) and the crossing leg inverses
+of norm tending to `0`
+(`eventually_exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_projectionOntoL_comp`).
 
 This follows Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.tendsto_stableNormal_comp_of_broken`,
 the dual λ-lemma for an adapted pseudo-gradient: it follows frames at `yₙ`, read through a chart
@@ -222,6 +232,163 @@ theorem eventually_orientation_map_mfderiv_negGradientFlow_of_broken
   · rw [ContinuousLinearEquiv.trans_toLinearEquiv, Orientation.map_trans, hoF₁,
       B.map_unstableTangentEquivUnstable_eq_map_unstableEquivKer hr or hρ hS hρ hρq hU]
     exact hoF₂
+
+/-- **Past a once-broken trajectory, the projected derivatives have inverses tending to `0`.**
+Let `B`, `ρ`, `y₀`, `z₀`, `yₙ`, `Tₙ`, `ι₀`, `ιₙ`, `e₀`, `e`, `D`, `V` and `H` be as in
+`NegGradientBoxChart.eventually_orientation_map_mfderiv_negGradientFlow_of_broken`; no orientation
+is needed. Then there are constants `Kₙ → 0` such that, for large `n`, `‖c‖ ≤ Kₙ ‖Fₙ c‖` for every
+`c : C`, where `Fₙ` is `ιₙ` followed by the derivative of `φ_{Tₙ}` at `yₙ`, the differential of
+`e` and the projection onto `V` along `H`. The equivalences `Fₙ` of that theorem thus have inverses
+of norm at most `Kₙ`. -/
+theorem exists_tendsto_zero_eventually_norm_le_mul_norm_projectionOntoL_comp_of_broken
+    (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r)
+    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E)
+    {ρ : ℝ} (hρ : 0 < ρ) (hB : B.ReadsInvariantSets B ρ ρ)
+    {y₀ z₀ : M} (hy₀ : y₀ ∈ Flow.stableSet (negGradientFlow g hf) r)
+    (hz₀ : z₀ ∈ (negGradientFlow g hf).unstableSet r) {y : ℕ → M} {T : ℕ → ℝ}
+    (hy : Tendsto y atTop (𝓝 y₀)) (hT : Tendsto T atTop atTop)
+    (hyz : Tendsto (fun n ↦ negGradientFlow g hf (T n) (y n)) atTop (𝓝 z₀))
+    {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C]
+    (ι₀ : C →L[ℝ] TangentSpace 𝓘(ℝ, E) y₀)
+    (hι₀ : Function.Bijective ((Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) r) y₀)).mkQ ∘ₗ
+        (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀)))
+    {e₀ : OpenPartialHomeomorph M E} (he₀ : e₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hy₀e : y₀ ∈ e₀.source) {ι : ∀ n, C →L[ℝ] TangentSpace 𝓘(ℝ, E) (y n)}
+    (hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E)) atTop
+      (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E)))
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hz₀e : z₀ ∈ e.source) {V H : Submodule ℝ E}
+    (D : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀)
+      ≃ₗ[ℝ] V)
+    (hD : ∀ v, (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀ (v : E)) (hH : V.IsTopCompl H) :
+    ∃ K : ℕ → ℝ, Tendsto K atTop (𝓝 0) ∧ ∀ᶠ n in atTop, ∀ c : C,
+      ‖c‖ ≤ K n * ‖(V.projectionOntoL H hH ∘L
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n)) ∘L
+          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) ∘L ι n) c‖ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hρq, hU, -, hS⟩ := hB
+  -- A radius `δ` for the crossing of the box, and the times into and out of the box for it.
+  obtain ⟨δ, hcross, hpass⟩ :=
+    ((B.eventually_exists_tendsto_zero_and_eventually_forall_norm_le_mul_norm_projectionOntoL_comp
+      hr hind hind' hρq hU).and (B.eventually_exists_passage_of_tendsto hr hρ
+        (fun w hw h ↦ (hS w hw).1 h) hy₀ hz₀ hy hT hyz)).exists
+  obtain ⟨s₁, s, w, w₀, t, -, -, ht_eq, hs₁, hw₀, hs, hw, hread, -, hw₀q, ht, hwn, hx⟩ := hpass
+  -- The entrance leg: graphs over `B.unstable`, and a uniform bound on the inverses.
+  have hx₁q : negGradientFlow g hf s₁ y₀ ∈ B.q.source := by
+    simpa only [Flow.map_zero_apply] using (hs₁ 0 le_rfl).1
+  have hx₁ρ : ‖B.q (negGradientFlow g hf s₁ y₀)‖ < ρ := by
+    simpa only [Flow.map_zero_apply] using (hs₁ 0 le_rfl).2
+  obtain ⟨τ, hτ, hτlim⟩ := ContinuousLinearMap.exists_eventually_range_eq_range_prod_and_tendsto
+    (B.tendsto_addLEquiv_symm_comp_mfderiv_comp hx₁q he₀ hy₀e hy hι)
+    (B.coe_stableNormalEquivUnstableOfBijective hS hy₀ hx₁q hx₁ρ ι₀ hι₀).symm
+  obtain ⟨K₁, hK₁⟩ :=
+    B.exists_eventually_norm_le_mul_norm_snd_comp hS hy₀ hx₁q hx₁ρ ι₀ hι₀ he₀ hy₀e hy hι
+  -- Write `z₀` as the image at time `s` of the point `x₀` where the crossing ends.
+  obtain ⟨x₀, rfl⟩ : ∃ x₀, negGradientFlow g hf s x₀ = z₀ := ⟨_, Flow.map_apply_map_neg _ s z₀⟩
+  rw [Flow.map_neg_apply_map] at hs hx
+  have hx₀ : x₀ ∈ (negGradientFlow g hf).unstableSet r :=
+    (Flow.apply_mem_unstableSet_iff _ s).1 hz₀
+  have hx₀q : x₀ ∈ B.q.source := by simpa only [Flow.map_zero_apply] using (hs 0 le_rfl).1
+  have hx₀ρ : ‖B.q x₀‖ < ρ := by simpa only [Flow.map_zero_apply] using (hs 0 le_rfl).2
+  -- The crossing leg: inverses of norm at most `K₂ₙ → 0`.
+  obtain ⟨K₂, hK₂0, hK₂⟩ :=
+    hcross hx₀ hx₀q hx₀ρ s he hz₀e D hD hH w w₀ t τ _ hw hτlim ht hw₀q hw₀ hwn hx
+  refine ⟨fun n ↦ |K₁| * |K₂ n|, by simpa using hK₂0.abs.const_mul |K₁|, ?_⟩
+  filter_upwards [hτ, hK₁, hK₂, hread, hwn, ht.eventually_ge_atTop 0]
+    with n hτn hK₁n hK₂n hrn hwn ht0 c
+  rw [hrn] at hK₂n
+  have hxq : negGradientFlow g hf s₁ (y n) ∈ B.q.source := by
+    simpa only [Flow.map_zero_apply, hrn] using hwn.mem_source ⟨le_rfl, ht0⟩
+  -- The chain rule at `φ_{s₁} yₙ` joins the two legs.
+  have hAP := B.mfderiv_comp_mfderiv_negGradientFlow_add_eq_comp hxq (t n + s) e
+  rw [show t n + s + s₁ = T n by linarith [ht_eq n]] at hAP
+  -- The entrance leg maps `ιₙ c` to a point `(τₙ u, u)` of the graph of `τₙ`.
+  set p := ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable) ∘L
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q (negGradientFlow g hf s₁ (y n)) ∘L
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s₁) (y n) ∘L ι n) c
+  obtain ⟨u, hu⟩ : p ∈ LinearMap.range ((τ n).prod (.id ℝ B.unstable) :
+      B.unstable →ₗ[ℝ] B.stable × B.unstable) := hτn ▸ ⟨c, rfl⟩
+  have hu2 : u = p.2 := by rw [← hu]; rfl
+  have h1 : ‖c‖ ≤ |K₁| * ‖u‖ := by
+    rw [hu2]
+    exact (hK₁n c).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _))
+  have h2 := (hK₂n u).trans (mul_le_mul_of_nonneg_right (le_abs_self (K₂ n)) (norm_nonneg _))
+  refine h1.trans ((mul_le_mul_of_nonneg_left h2 (abs_nonneg _)).trans_eq ?_)
+  rw [← mul_assoc]
+  congr 2
+  have hprod : (τ n).prod (.id ℝ B.unstable) u = p := hu
+  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply, hprod]
+  -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as
+  -- `E`; the two sides agree by unfolding the compositions in `hAP` and in `p`.
+  exact congrArg (V.projectionOntoL H hH) (DFunLike.congr_fun hAP (ι n c)).symm
+
+/-- **Past a once-broken trajectory, vectors with bounded image tend to `0`.** Let `B`, `ρ`,
+`y₀`, `z₀`, `yₙ`, `Tₙ`, `ι₀`, `ιₙ`, `e₀` and `e` be as in
+`NegGradientBoxChart.eventually_orientation_map_mfderiv_negGradientFlow_of_broken`; no orientation,
+subspace `V` or complement `H` is needed. Let `cₙ : C` be vectors such that the readings through
+the differential of `e` of the images of `ιₙ cₙ` under the derivative of `φ_{Tₙ}` at `yₙ` are
+bounded, for instance convergent. Then `cₙ → 0`, and the readings of `ιₙ cₙ` through the
+differential of `e₀` at `yₙ` tend to `0`. The proof applies
+`NegGradientBoxChart.exists_tendsto_zero_eventually_norm_le_mul_norm_projectionOntoL_comp_of_broken`
+to the reading of the tangent space of the unstable set at `z₀` and a complement of it. -/
+theorem tendsto_zero_of_isBoundedUnder_norm_mfderiv_negGradientFlow_of_broken
+    (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r)
+    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E)
+    {ρ : ℝ} (hρ : 0 < ρ) (hB : B.ReadsInvariantSets B ρ ρ)
+    {y₀ z₀ : M} (hy₀ : y₀ ∈ Flow.stableSet (negGradientFlow g hf) r)
+    (hz₀ : z₀ ∈ (negGradientFlow g hf).unstableSet r) {y : ℕ → M} {T : ℕ → ℝ}
+    (hy : Tendsto y atTop (𝓝 y₀)) (hT : Tendsto T atTop atTop)
+    (hyz : Tendsto (fun n ↦ negGradientFlow g hf (T n) (y n)) atTop (𝓝 z₀))
+    {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C]
+    (ι₀ : C →L[ℝ] TangentSpace 𝓘(ℝ, E) y₀)
+    (hι₀ : Function.Bijective ((Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) r) y₀)).mkQ ∘ₗ
+        (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀)))
+    {e₀ : OpenPartialHomeomorph M E} (he₀ : e₀ ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hy₀e : y₀ ∈ e₀.source) {ι : ∀ n, C →L[ℝ] TangentSpace 𝓘(ℝ, E) (y n)}
+    (hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E)) atTop
+      (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E)))
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hz₀e : z₀ ∈ e.source) {c : ℕ → C}
+    (hc : IsBoundedUnder (· ≤ ·) atTop fun n ↦
+      ‖(mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n)) ∘L
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) ∘L ι n : C →L[ℝ] E) (c n)‖) :
+    Tendsto c atTop (𝓝 0) ∧
+      Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E) (c n)) atTop
+        (𝓝 0) := by
+  -- The reading of the tangent space of the unstable set at `z₀`, and a complement of it.
+  set W := Submodule.span ℝ
+    (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r) z₀)
+  set L : E →L[ℝ] E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀
+  set V := W.map (L : E →ₗ[ℝ] E)
+  obtain ⟨H, hVH⟩ := V.exists_isCompl
+  have hH : V.IsTopCompl H :=
+    Submodule.IsCompl.isTopCompl_of_isClosed_of_finiteDimensional hVH
+      (Submodule.isClosed_of_finiteDimensional V)
+  obtain ⟨K, hK0, hK⟩ :=
+    B.exists_tendsto_zero_eventually_norm_le_mul_norm_projectionOntoL_comp_of_broken hr hind hind'
+      hρ hB hy₀ hz₀ hy hT hyz ι₀ hι₀ he₀ hy₀e hι he hz₀e
+      (W.equivMapOfInjective _ (isInvertible_mfderiv_chart he hz₀e).injective) (fun _ ↦ rfl) hH
+  set P := V.projectionOntoL H hH
+  set X : ℕ → C →L[ℝ] E := fun n ↦
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n)) ∘L
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) ∘L ι n : C →L[ℝ] E)
+  have hc0 : Tendsto c atTop (𝓝 0) := by
+    have hKP : Tendsto (fun n ↦ |K n| * ‖P‖) atTop (𝓝 0) := by
+      simpa using hK0.abs.mul_const ‖P‖
+    refine squeeze_zero_norm' ?_ (hKP.zero_mul_isBoundedUnder_le
+      (g := fun n ↦ ‖X n (c n)‖) (by simpa only [Function.comp_def, norm_norm] using hc))
+    filter_upwards [hK] with n hn
+    refine (hn (c n)).trans ((mul_le_mul_of_nonneg_right (le_abs_self _) (norm_nonneg _)).trans ?_)
+    rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left (P.le_opNorm _) (abs_nonneg _)
+  refine ⟨hc0, squeeze_zero_norm (fun n ↦ ContinuousLinearMap.le_opNorm _ (c n)) ?_⟩
+  exact isBoundedUnder_le_mul_tendsto_zero
+    (by simpa only [Function.comp_def, norm_norm] using hι.norm.isBoundedUnder_le)
+    (tendsto_norm_zero.comp hc0)
 
 end NegGradientBoxChart
 
