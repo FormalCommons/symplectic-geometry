@@ -41,6 +41,9 @@ those of
 * `SymplecticGeometry.pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp`: the
   boundary isomorphism carried to `B`, read back on `∂M` along `e`, is
   `orientationSheafBoundaryIso`.
+* `TauCeti.IsManifoldBoundaryPair.boundaryOrientationSheafPullbackIso`: for a manifold with
+  boundary `(Y, B)`, the transport `φ^* 𝔬_B ≅ 𝔬_∂Y` of the orientation sheaf of `B` along
+  `φ = boundaryHomeomorph`, read in the charts of `B`.
 * `TauCeti.IsManifoldBoundaryPair.pullback_map_orientationSheafBoundaryIso_hom_comp`: the same for
   a manifold with boundary `(Y, B)` and `boundaryHomeomorph`.
 
@@ -127,13 +130,76 @@ namespace TauCeti.IsManifoldBoundaryPair
 variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {Y B : Set X} [T2Space Y]
   {n : ℤ}
 
+/-- **The orientation sheaf of `B`, transported to the manifold boundary.** Let `(Y, B)` be a
+Hausdorff manifold with boundary of dimension `n`, with `f = halfSpaceFunctionalOrZero n.toNat`
+nonzero, that is `n ≥ 1`, let `∂Y` be the manifold boundary of `Y` for the charts
+`h.chartedSpace`, charted on `ker f`, and let `φ = boundaryHomeomorph : ∂Y ≃ₜ B`. This is the
+isomorphism `φ^* 𝔬_B ≅ 𝔬_∂Y` of sheaves of `k`-modules on `∂Y`, `𝔬_B` being
+`h.boundary.orientationSheaf k`: `φ^*` of the reading of `𝔬_B` in the charts
+`h.boundary.chartedSpace` (`orientationSheaf_def`), followed by the transport
+`SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `φ`. -/
+def boundaryOrientationSheafPullbackIso (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) :
+    haveI := h.t2Space_boundary
+    letI := h.chartedSpace
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (h.boundaryHomeomorph hf).toContinuousMap)).obj
+        (h.boundary.orientationSheaf k) ≅
+      SymplecticGeometry.orientationSheaf k
+        (((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y)
+        𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} n.toNat :
+          ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)) →ₗ[ℝ] ℝ)) :=
+  haveI := h.t2Space_boundary
+  letI := h.chartedSpace
+  letI := h.boundary.chartedSpace
+  (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+      (TopCat.ofHom (h.boundaryHomeomorph hf).toContinuousMap)).mapIso
+      (eqToIso (h.boundary.orientationSheaf_def k)) ≪≫
+    orientationSheafPullbackIsoOfFinrankEq k _
+      (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
+      (finrank_ker_halfSpaceFunctionalOrZero_toNat n) (h.boundaryHomeomorph hf)
+
+/-- `boundaryOrientationSheafPullbackIso` is `φ^*` of the reading `orientationSheaf_def` of the
+orientation sheaf of `B` in its charts, followed by the transport
+`orientationSheafPullbackIsoOfFinrankEq` along `φ = boundaryHomeomorph`. -/
+theorem boundaryOrientationSheafPullbackIso_def (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) :
+    h.boundaryOrientationSheafPullbackIso k hf =
+      haveI := h.t2Space_boundary
+      letI := h.chartedSpace
+      letI := h.boundary.chartedSpace
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (h.boundaryHomeomorph hf).toContinuousMap)).mapIso
+          (eqToIso (h.boundary.orientationSheaf_def k)) ≪≫
+        orientationSheafPullbackIsoOfFinrankEq k _
+          (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
+          (finrank_ker_halfSpaceFunctionalOrZero_toNat n) (h.boundaryHomeomorph hf) :=
+  (rfl)
+
+/-- The forward map of `boundaryOrientationSheafPullbackIso`: `φ^*` of `eqToHom` of
+`orientationSheaf_def` for `B`, followed by the forward map of the transport
+`orientationSheafPullbackIsoOfFinrankEq` along `φ = boundaryHomeomorph`. -/
+theorem boundaryOrientationSheafPullbackIso_hom (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) :
+    (h.boundaryOrientationSheafPullbackIso k hf).hom =
+      haveI := h.t2Space_boundary
+      letI := h.chartedSpace
+      letI := h.boundary.chartedSpace
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (h.boundaryHomeomorph hf).toContinuousMap)).map
+          (eqToHom (h.boundary.orientationSheaf_def k)) ≫
+        (orientationSheafPullbackIsoOfFinrankEq k _
+          (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
+          (finrank_ker_halfSpaceFunctionalOrZero_toNat n) (h.boundaryHomeomorph hf)).hom :=
+  (rfl)
+
 /-- **The boundary isomorphism of a manifold with boundary, read back on the manifold boundary.**
 Let `(Y, B)` be a Hausdorff manifold with boundary of dimension `n`, with
 `f = halfSpaceFunctionalOrZero n.toNat` nonzero, that is `n ≥ 1`, let `∂Y` be the manifold boundary
 of `Y` for the charts `h.chartedSpace`, charted on `ker f`, with inclusion `s : ∂Y → Y`, and let
 `φ = boundaryHomeomorph : ∂Y ≃ₜ B`. Then the inverse image along `φ` of
-`orientationSheafBoundaryIso`, its target read in the charts of `B` (`orientationSheaf_def`),
-followed by the transport `φ^* 𝔬_B ≅ 𝔬_∂Y` of `orientationSheafPullbackIsoOfFinrankEq`, is the
+`orientationSheafBoundaryIso`, followed by the transport `φ^* 𝔬_B ≅ 𝔬_∂Y` of
+`boundaryOrientationSheafPullbackIso`, is the
 identification `φ^* i^* ≅ s^*` of `TopCat.Sheaf.pullbackCompIsoOfEq`, `i` the inclusion `B → Y`,
 then `s^*` of the reading of `h.orientationSheaf k` in the half-space model of `f`
 (`orientationSheaf_eq_halfSpaceModelWithCorners`), then the library's
@@ -142,13 +208,10 @@ theorem pullback_map_orientationSheafBoundaryIso_hom_comp (h : IsManifoldBoundar
     (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) :
     haveI := h.t2Space_boundary
     letI := h.chartedSpace
-    letI := h.boundary.chartedSpace
     (TopCat.Sheaf.pullback (ModuleCat.{w} k)
         (TopCat.ofHom (h.boundaryHomeomorph hf).toContinuousMap)).map
-        ((h.orientationSheafBoundaryIso k).hom ≫ eqToHom (h.boundary.orientationSheaf_def k)) ≫
-      (orientationSheafPullbackIsoOfFinrankEq k _
-        (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
-        (finrank_ker_halfSpaceFunctionalOrZero_toNat n) (h.boundaryHomeomorph hf)).hom =
+        (h.orientationSheafBoundaryIso k).hom ≫
+      (h.boundaryOrientationSheafPullbackIso k hf).hom =
     (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
         (f := TopCat.ofHom (h.boundaryHomeomorph hf).toContinuousMap)
         (g := TopCat.ofHom (ContinuousMap.inclusion h.subset))
@@ -163,7 +226,8 @@ theorem pullback_map_orientationSheafBoundaryIso_hom_comp (h : IsManifoldBoundar
   have := h.t2Space_boundary
   let := h.chartedSpace
   let := h.boundary.chartedSpace
-  rw [orientationSheafBoundaryIso_of_ne_zero k h hf]
+  rw [boundaryOrientationSheafPullbackIso_hom, ← Functor.map_comp_assoc,
+    orientationSheafBoundaryIso_of_ne_zero k h hf]
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc, eqToHom_trans,
     eqToHom_refl, Category.comp_id, Functor.map_comp]
   rw [pullback_map_orientationSheafBoundaryIsoOfHomeomorph_hom_comp]

@@ -252,7 +252,6 @@ theorem pullback_map_regStratumIioSliceNormalOrientationIso_hom_comp_eq
     IsManifoldBoundaryPair.pullback_map_orientationSheafBoundaryIso_hom_comp k
       (σ.isManifoldBoundaryPair_regStratumIic J t)
       (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
-  rw [Functor.map_comp, Category.assoc] at hJ
   exact Sheaf.pullback_map_comp_pullbackCompIsoOfEq_of_comm _ _ _ _ _ _ _ _ hJ
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification

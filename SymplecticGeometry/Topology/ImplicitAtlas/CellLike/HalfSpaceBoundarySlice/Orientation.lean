@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryIsoPullback
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.HalfSpaceBoundarySlice.Basic
@@ -105,7 +106,8 @@ of the manifold boundary of `Y_I^t` for the half-space model of `f_I`, charted o
 identification `φ_C^* ψ^* ≅ ψ'^* φ_I^*` of that square (`TopCat.Sheaf.pullbackCompIsoOfComm`),
 followed by `ψ'^*` of the reading `TauCeti.IsManifoldBoundaryPair.orientationSheaf_def` of
 `o_(∂Y_I^t)` in its charts and of the transport `orientationSheafPullbackIsoOfFinrankEq` along
-`φ_I` (`regStratumBoundarySliceFootprintOrientationSheafIso_def`). -/
+`φ_I`, which together are `TauCeti.IsManifoldBoundaryPair.boundaryOrientationSheafPullbackIso`
+(`regStratumBoundarySliceFootprintOrientationSheafIso_def`). -/
 def regStratumBoundarySliceFootprintOrientationSheafIso {I J : Finset A} (h : I ⊆ J) (t : S)
     (hf : halfSpaceFunctionalOrZero.{u}
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0) :
@@ -134,16 +136,7 @@ def regStratumBoundarySliceFootprintOrientationSheafIso {I J : Finset A} (h : I 
       (σ.ofHom_regStratumSliceFootprintBoundary_comp_boundaryHomeomorph h t hf).symm).app
       ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k) ≪≫
     (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).mapIso
-      ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((σ.isManifoldBoundaryPair_regStratumIic I
-          t).boundaryHomeomorph hf).toContinuousMap)).mapIso
-          (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def
-            k)) ≪≫
-        orientationSheafPullbackIsoOfFinrankEq k _
-          (modelWithCornersHalfSpaceOrSelf.{u}
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-          (finrank_ker_halfSpaceFunctionalOrZero_toNat
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)))
-          ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf))
+      ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryOrientationSheafPullbackIso k hf)
 
 /-- `regStratumBoundarySliceFootprintOrientationSheafIso` is the identification of the square
 `ofHom_regStratumSliceFootprintBoundary_comp_boundaryHomeomorph`, followed by `ψ'^*` of the
@@ -161,16 +154,7 @@ theorem regStratumBoundarySliceFootprintOrientationSheafIso_def {I J : Finset A}
           ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k) ≪≫
         (Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).mapIso
-          ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((σ.isManifoldBoundaryPair_regStratumIic I
-              t).boundaryHomeomorph hf).toContinuousMap)).mapIso
-              (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def
-                k)) ≪≫
-            orientationSheafPullbackIsoOfFinrankEq k _
-              (modelWithCornersHalfSpaceOrSelf.{u}
-                (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-              (finrank_ker_halfSpaceFunctionalOrZero_toNat
-                (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)))
-              ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf)) :=
+          ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryOrientationSheafPullbackIso k hf) :=
   (rfl)
 
 /-- The forward map of `regStratumBoundarySliceFootprintOrientationSheafIso`: the identification
@@ -189,16 +173,8 @@ theorem regStratumBoundarySliceFootprintOrientationSheafIso_hom {I J : Finset A}
           ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k) ≫
         (Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).map
-          ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((σ.isManifoldBoundaryPair_regStratumIic I
-              t).boundaryHomeomorph hf).toContinuousMap)).map
-              (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def
-                k)) ≫
-            (orientationSheafPullbackIsoOfFinrankEq k _
-              (modelWithCornersHalfSpaceOrSelf.{u}
-                (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-              (finrank_ker_halfSpaceFunctionalOrZero_toNat
-                (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)))
-              ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf)).hom) :=
+          ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryOrientationSheafPullbackIso k
+            hf).hom :=
   (rfl)
 
 /-- **The slice comparison on `∂Y_J^t ↓∩ C_IJ` is the slice comparison of the boundary slice.**
@@ -268,20 +244,9 @@ theorem pullback_map_regStratumIioSliceNormalOrientationIso_hom {I J : Finset A}
                   (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t)
                     hf)).boundary (σ.regStratumIic J t) |
                 (x : σ.regStratumIic J t) ∈ σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h}))).map
-            ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((σ.isManifoldBoundaryPair_regStratumIic J
-                t).boundaryHomeomorph
-                (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t)
-                  hf)).toContinuousMap)).map
-                (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic J
-                  t).boundary.orientationSheaf_def k)) ≫
-              (orientationSheafPullbackIsoOfFinrankEq k _
-                (modelWithCornersHalfSpaceOrSelf.{u}
-                  (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-                (finrank_ker_halfSpaceFunctionalOrZero_toNat
-                  (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)))
-                ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryHomeomorph
-                  (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t)
-                    hf))).hom)) ≫
+            ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryOrientationSheafPullbackIso k
+              (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t)
+                hf)).hom) ≫
       ((σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
         hf).boundary.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k
@@ -346,7 +311,9 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankE
       (σ.isLocalHomeomorph_regStratumSliceFootprintBoundary h t hf)
       (fun x ↦ (σ.boundaryHomeomorph_regStratumSliceFootprintBoundary_apply h t hf x).symm)
   rw [regStratumIioSliceNormalOrientationIso_hom,
-    regStratumBoundarySliceFootprintOrientationSheafIso_hom]
+    regStratumBoundarySliceFootprintOrientationSheafIso_hom,
+    TauCeti.IsManifoldBoundaryPair.boundaryOrientationSheafPullbackIso_hom,
+    TauCeti.IsManifoldBoundaryPair.boundaryOrientationSheafPullbackIso_hom]
   -- unfold the names of the sheaves, so that `generalize` below finds the orientation sheaves:
   -- `dsimp only` with their `_def` lemmas leaves occurrences that `generalize` then misses
   unfold regStratumIioSliceTwistedOrientationSheaf regStratumIioSliceOrientationSheaf
