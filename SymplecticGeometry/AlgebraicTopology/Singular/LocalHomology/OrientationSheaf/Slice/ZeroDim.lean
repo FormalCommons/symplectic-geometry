@@ -200,7 +200,7 @@ by `TauCeti.baseChangeOrientationModuleIsoUnit : k ⊗ o_F ≅ k`, followed by
 theorem sliceOrientationSheafIso_eq_of_finrank_eq_zero (hF : finrank ℝ F = 0) :
     letI := h.chartedSpace
     h.sliceOrientationSheafIso k =
-      Sheaf.sheafComposeIhomIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k) _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).app _ ≪≫
         orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I (ContinuousMap.subtypeVal C)
           (h.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero hF) := by
   let := h.chartedSpace
@@ -209,10 +209,10 @@ theorem sliceOrientationSheafIso_eq_of_finrank_eq_zero (hF : finrank ℝ F = 0) 
     ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_))
   -- the right side on stalks evaluates the linear map `k ⊗ o_F → (orientationSheaf k T I)_y` read
   -- from `s` at the generator `u` of coordinate `1`
-  rw [stalkFunctor_map_sliceOrientationSheafIso_hom, Iso.trans_hom,
+  rw [stalkFunctor_map_sliceOrientationSheafIso_hom, Iso.trans_hom, Iso.app_hom,
     ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, ModuleCat.hom_comp,
     LinearMap.comp_apply,
-    TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomIsoOfIsoUnit_hom_hom_apply,
+    TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomIsoOfIsoUnit_hom_app_hom_apply,
     baseChangeOrientationModuleIsoUnit_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap]
   -- the left side is the `n` with `Φ (f u) = u ⊗ n`, and in dimension zero `Φ m = u ⊗ ψ m`
   have key := Invertible.apply_linearMapEquivOfEquivTensor
@@ -259,7 +259,7 @@ theorem sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal [Subsingleton F] (�
     letI := h.chartedSpace
     h.sliceOrientationSheafIso k ≪≫
         (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I ψ hψ).symm =
-      Sheaf.sheafComposeIhomIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k) _ ≪≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).app _ ≪≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k)
           (TopCat.ofHom (ContinuousMap.subtypeVal C))).mapIso
           ((TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of T)).symm.app
