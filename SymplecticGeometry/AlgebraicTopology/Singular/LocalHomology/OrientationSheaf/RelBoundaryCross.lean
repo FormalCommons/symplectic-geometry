@@ -100,8 +100,9 @@ def orientationLineCrossRelBoundaryKSheafIso :
         ((TopCat.KSheaf.pullback (zeroSectionProd F M) (injective_zeroSectionProd F M)).obj
           (prodOrientationRelBoundaryKSheaf k F M hf)) :=
   ObjectProperty.isoMk _ (eqToIso (orientationRelBoundaryKSheaf_obj k M hf) ≪≫
-    @asIso _ _ _ _ (orientationLineCrossKPresheafHom k F M (finrank ℝ E))
-      (isIso_orientationLineCrossKPresheafHom k F M _))
+    -- `(… :)` elaborates `asIso` before unifying with the K-sheaf objects, whose unfolded form
+    -- hides `isIso_orientationLineCrossKPresheafHom` from instance search.
+    (asIso (orientationLineCrossKPresheafHom k F M (finrank ℝ E)) :))
 
 theorem orientationLineCrossRelBoundaryKSheafIso_hom_hom :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M

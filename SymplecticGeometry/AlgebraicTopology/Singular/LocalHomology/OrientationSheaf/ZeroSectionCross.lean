@@ -461,7 +461,7 @@ theorem isIso_orientationLineCrossKPresheafHom_app_singleton [T1Space Y] (y : Y)
 /-- **The cross product with the orientation line of `F` along the zero section is an
 isomorphism of K-presheaves** over a Hausdorff space `Y`, in every degree `a`: from
 `K ↦ Hₐ(Y, Y ∖ K; k)` to `K ↦ Hom_k(k ⊗ o_F, H_(dim F + a)(F × Y, F × Y ∖ z(K); k))`. -/
-theorem isIso_orientationLineCrossKPresheafHom [T2Space Y] :
+instance isIso_orientationLineCrossKPresheafHom [T2Space Y] :
     IsIso (orientationLineCrossKPresheafHom k F Y a) := by
   -- Compact sets of a Hausdorff space are closed, so the cross product along
   -- `Compacts.coeOrderHom` is an isomorphism; it is the given one followed by an `eqToHom`.
@@ -502,8 +502,9 @@ def orientationLineCrossKSheafIso :
         ((TopCat.KSheaf.pullback (zeroSectionProd F Y) (injective_zeroSectionProd F Y)).obj
           (prodOrientationKSheaf k F Y E')) :=
   ObjectProperty.isoMk _ (eqToIso (orientationKSheaf_obj (ModuleCat.of k k) Y E') ≪≫
-    @asIso _ _ _ _ (orientationLineCrossKPresheafHom k F Y (finrank ℝ E'))
-      (isIso_orientationLineCrossKPresheafHom k F Y _))
+    -- `(… :)` elaborates `asIso` before unifying with the K-sheaf objects, whose unfolded form
+    -- hides `isIso_orientationLineCrossKPresheafHom` from instance search.
+    (asIso (orientationLineCrossKPresheafHom k F Y (finrank ℝ E')) :))
 
 theorem orientationLineCrossKSheafIso_hom_hom :
     haveI := ChartedSpace.locallyCompactSpace E' Y
