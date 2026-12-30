@@ -131,8 +131,8 @@ theorem singularHomologyδ_reducedMayerVietorisδ_complRayInterHomotopyEquiv :
   rw [(reducedSingularHomologyι R (m + 1)).naturality_assoc
       (TopCat.ofHom (complSingletonHomotopyEquivSphere (0 : E)).toFun),
     TopPair.reducedSingularHomologyδ_ofSubset_comp_ι_comp_map_assoc]
-  -- The two sides differ only in how the composite is bracketed.
-  exact Category.assoc _ _ _ |>.symm
+  -- The two sides differ only in the spelling of the degree `m + 2` and of the point `p`.
+  rfl
 
 /-- The local homology generator of `(ℝ ∙ p)ᗮ` at `0` selected by the orientation of
 `b.orthogonalLast`, `p` the last vector of `b`, read through the connecting morphism of

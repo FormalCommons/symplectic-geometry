@@ -241,10 +241,9 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
   have hsame := (HasSameSpheres.sumElim_sigma .rfl hVsame).trans
     (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b _ hPb ↦ not_not.1 hPb)
   rcases hres with ⟨-, -, -, -, -, -, -, -, -, -, -, R, U, -, hRU, hUsame, -, -, SA, fA, hTA, SB,
-    fB, hTB, Rd, q, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, D, ιT, ιK, hιT, hD, hK, hcov⟩ | hsame0
-  · have hRd : (L a).IsLevelReadings (T a) (u a) Rd q :=
-      (SphereBubbleTreeLimit.isLevelReadings_def ..).2
-        ⟨SA, fA, hTA, SB, fB, hTB, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀⟩
+    fB, hTB, Rd, D, ιT, ιK, hιT, hD, hK, hcov⟩ | hsame0
+  · have hRd : (L a).IsLevelReadings (T a) (u a) Rd.R Rd.p :=
+      (SphereBubbleTreeLimit.isLevelReadings_def ..).2 ⟨SA, fA, hTA, SB, fB, hTB, Rd, rfl, rfl⟩
     -- One embedding of the levels of each fixed tree into `R`: that of the merge step for `a`,
     -- that of the tree of the child above it, composed with the embedding of that child's tree,
     -- for a descendant of a child with a tree, and the empty one otherwise. Each contains the
@@ -294,7 +293,7 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       refine .inr (hX.mono (fun s ↦ ⟨a, s⟩) fun s z hz ↦ ⟨.rfl, ?_⟩)
       rcases s with _ | c
       · exact hz.imp id fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩
-      · exact ⟨Rd, q, hRd, hz.imp (fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩) id⟩
+      · exact ⟨Rd.R, Rd.p, hRd, hz.imp (fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩) id⟩
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
       hU.hasSphereSum_sigma_subtype⟩

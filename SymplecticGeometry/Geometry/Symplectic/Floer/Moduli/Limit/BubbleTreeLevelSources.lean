@@ -37,6 +37,9 @@ of an unstable root.
   construction is the contraction step of
   `BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData`
   (`BubbleTreeHang/Contract.lean`), with the parents of the trees of rescaled differences kept.
+* `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.mono`: the same account, for other
+  trees `S' k'` into whose embeddings those of the trees `S k` fall, and for larger sets of
+  points `Z' c`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel`: a level of a tree `R` that is
   the image of a level other than a leaf of a tree of rescaled differences, mapped into `R` as
   `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsMap` says, whose points all come from
@@ -282,6 +285,55 @@ theorem apply_comap_ιP (k : C.κP) (x : {x // x ∉ range (C.eP k)}) :
   Classical.choose_spec (hrange _ (C.ιP_ne_root hP k x))
 
 end comap
+
+/-- **Where the levels come from, with other trees and larger sets of points.** An account `C` of
+the levels of `R` is also one with trees `S' k'` embedded in `R` by `ι' k'` in place of the trees
+`S k` and their embeddings `ι k`, when each `ι k j` is some `ι' k' j'`, and with sets `Z' c` in
+place of the `Z c`, when these contain them. It keeps all the data of `C`. -/
+@[expose] def mono (C : R.LevelSources U T u S ι φ Z) {κ' : Type*} {wS' : κ' → ℝ × ℝ}
+    {S' : ∀ k, BubbleLevelTree (wS' k)} {ι' : ∀ k, (S' k).ι ↪ R.ι}
+    (hι : ∀ k j, ∃ k' j', ι' k' j' = ι k j) {Z' : T.ι → Set (ℕ → ℝ × ℝ)}
+    (hZ : ∀ c, Z c ⊆ Z' c) :
+    R.LevelSources U T u S' ι' φ Z' :=
+  { C with
+    zP_mem := fun k i ↦ hZ _ (C.zP_mem k i)
+    exists_eq := fun X ↦ (C.exists_eq X).imp_right (Or.imp_left fun ⟨k, j, h⟩ ↦
+      let ⟨k', j', h'⟩ := hι k j
+      ⟨k', j', h'.trans h⟩) }
+
+section mono
+
+variable (C : R.LevelSources U T u S ι φ Z) {κ' : Type*} {wS' : κ' → ℝ × ℝ}
+  {S' : ∀ k, BubbleLevelTree (wS' k)} {ι' : ∀ k, (S' k).ι ↪ R.ι}
+  (hι : ∀ k j, ∃ k' j', ι' k' j' = ι k j) {Z' : T.ι → Set (ℕ → ℝ × ℝ)} (hZ : ∀ c, Z c ⊆ Z' c)
+
+@[simp] theorem mono_D : (C.mono hι hZ).D = C.D := rfl
+
+@[simp] theorem mono_ιT : (C.mono hι hZ).ιT = C.ιT := rfl
+
+@[simp] theorem mono_κP : (C.mono hι hZ).κP = C.κP := rfl
+
+@[simp] theorem mono_wP : (C.mono hι hZ).wP = C.wP := rfl
+
+@[simp] theorem mono_P : (C.mono hι hZ).P = C.P := rfl
+
+@[simp] theorem mono_level : (C.mono hι hZ).level = C.level := rfl
+
+@[simp] theorem mono_mP : (C.mono hι hZ).mP = C.mP := rfl
+
+@[simp] theorem mono_eP : (C.mono hι hZ).eP = C.eP := rfl
+
+@[simp] theorem mono_zP : (C.mono hι hZ).zP = C.zP := rfl
+
+@[simp] theorem mono_cP : (C.mono hι hZ).cP = C.cP := rfl
+
+@[simp] theorem mono_εP : (C.mono hι hZ).εP = C.εP := rfl
+
+@[simp] theorem mono_ιP : (C.mono hι hZ).ιP = C.ιP := rfl
+
+@[simp] theorem mono_m : (C.mono hι hZ).m = C.m := rfl
+
+end mono
 
 end LevelSources
 
