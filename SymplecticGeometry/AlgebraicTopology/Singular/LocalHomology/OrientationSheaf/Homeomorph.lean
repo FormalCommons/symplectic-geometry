@@ -1341,13 +1341,12 @@ theorem orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkLocalHomo
           (Homeomorph.preimage_singleton_subset_of_apply_eq hφx) (Module.finrank ℝ E) := by
   have hnat := eqToHom_naturality
     (fun y : M ↦ (orientationSheafStalkLocalHomologyIso k M (E := E) y).hom) hφx
-  have key :=
-    orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
-      (E := E) k φ x
   -- moving the target point `φ x` of the map of local homology to `x`
   rw [orientationSheafStalkEndOfHomeomorph_def, Category.assoc,
     ← TauCeti.localHomologyMap_comp_eqToHom _ (f := φ.toContinuousMap) (T := {φ x})
-    (fun _ hy ↦ φ.injective hy) (congrArg ({·}) hφx), ← reassoc_of% key, hnat]
+    (fun _ hy ↦ φ.injective hy) (congrArg ({·}) hφx),
+    ← orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom_assoc,
+    hnat]
 
 end Boundaryless
 
