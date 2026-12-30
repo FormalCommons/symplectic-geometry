@@ -35,6 +35,8 @@ of twisted sheaves on two spaces passes to subspaces:
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_chain_eq`: two longer such chains, one of them
   passing through `TopCat.Sheaf.pullbackIdIso`, agree; they are compared on stalks;
   `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_chain_comp_eq` is the same followed by a morphism;
+* `TopCat.Sheaf.pullback_map_eqToHom_comp_pullbackCompIsoOfEq_comp_pullbackIdIso`: an equality
+  of sheaves and its inverse cancel around a factorization through the identity;
 * `TopCat.Sheaf.pullback_map_comp_pullbackCompIsoOfEq_of_comm`: a morphism `ψ` of pullbacks,
   given with a reading of `φ^* ψ` in terms of a morphism `ω`, carried around a diagram of
   identifications of iterated pullbacks, where it becomes `ω`;
@@ -310,6 +312,26 @@ theorem pullbackCompIsoOfEq_hom_app_chain_comp_eq {W D Y Z P P' Q D' : TopCat.{w
   simp only [← Functor.map_comp]
   rw [pullbackCompIsoOfEq_hom_naturality_assoc, pullbackCompIsoOfEq_inv_naturality_assoc,
     ← Functor.map_comp, (pullbackIdIso A Q).hom.naturality ψ, Functor.id_map]
+
+/-- **An equality of sheaves cancels around a factorization through the identity.** Let
+`a ≫ b = h` and `c ≫ r = h` be continuous maps with `r = 𝟙 Z`. For an equality `e : F = G` of
+sheaves on `Z`, the morphism `a^* b^* F ⟶ c^* F` made of `a^* b^* (eqToHom e)`, the
+identifications `a^* b^* G ≅ h^* G ≅ c^* r^* G`, and `c^*` of the identification of `r^*` with
+`(𝟙 Z)^*`, of `TopCat.Sheaf.pullbackIdIso` and of `eqToHom e.symm`, is the same chain for `F`
+without `e`, through the factorization `c ≫ 𝟙 Z = h`. -/
+@[reassoc]
+theorem pullback_map_eqToHom_comp_pullbackCompIsoOfEq_comp_pullbackIdIso {V B Z : TopCat.{w}}
+    (a : V ⟶ B) (b : B ⟶ Z) (c : V ⟶ Z) {r : Z ⟶ Z} {h : V ⟶ Z} (hab : a ≫ b = h)
+    (hcr : c ≫ r = h) (hr : r = 𝟙 Z) {F G : Z.Sheaf A} (e : F = G) :
+    (pullback A a).map ((pullback A b).map (eqToHom e)) ≫
+      (pullbackCompIsoOfEq A hab).hom.app G ≫ (pullbackCompIsoOfEq A hcr).inv.app G ≫
+      (pullback A c).map (eqToHom (congrArg (fun g ↦ (pullback A g).obj G) hr) ≫
+        (pullbackIdIso A Z).hom.app G ≫ eqToHom e.symm) =
+    (pullbackCompIsoOfEq A hab).hom.app F ≫
+      (pullbackCompIsoOfEq A (hr ▸ hcr : c ≫ 𝟙 Z = h)).inv.app F ≫
+      (pullback A c).map ((pullbackIdIso A Z).hom.app F) := by
+  subst e hr
+  simp
 
 /-- **Moving a morphism of pullbacks around a diagram of identifications.** Let
 `φC : S ⟶ D`, `ι : D ⟶ C`, `iC : C ⟶ Y`, `iD : D ⟶ B`, `iB : B ⟶ Y`, `β : S ⟶ N`, `j : N ⟶ C`,

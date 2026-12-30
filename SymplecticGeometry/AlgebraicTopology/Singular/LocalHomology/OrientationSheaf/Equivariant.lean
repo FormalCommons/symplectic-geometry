@@ -704,16 +704,20 @@ variable [ChartedSpace H₁ M] [ChartedSpace H₂ M]
 
 /-- **The pullback across models of the same dimension along the identity.** For `M` charted
 with `I₁` and with `I₂`, on spaces of the same finite dimension, with the same manifold interior
-for both, the morphism `(𝟙 M)^* 𝔬_M(I₂) ⟶ 𝔬_M(I₁)` of `orientationSheafPullbackIsoOfFinrankEq`
-along the identity of `M` is `TopCat.Sheaf.pullbackIdIso` followed by the equality of the two
-orientation sheaves. -/
+for both, the morphism `refl^* 𝔬_M(I₂) ⟶ 𝔬_M(I₁)` of `orientationSheafPullbackIsoOfFinrankEq`
+along `Homeomorph.refl M` is the identification of `refl^*` with `(𝟙 M)^*`, followed by
+`TopCat.Sheaf.pullbackIdIso` and the equality of the two orientation sheaves. The first factor
+is written out, so that `pullbackIdIso` is used only at the identity of `M`. -/
 theorem orientationSheafPullbackIsoOfFinrankEq_refl_hom (hE : finrank ℝ E₁ = finrank ℝ E₂)
     (hM : I₁.interior M = I₂.interior M) :
     (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE (Homeomorph.refl M)).hom =
-      (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).hom.app
+      eqToHom (congrArg (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj
+          (orientationSheaf k M I₂))
+          (by rw [Homeomorph.toContinuousMap_refl, TopCat.ofHom_id] :
+            TopCat.ofHom (Homeomorph.refl M).toContinuousMap = 𝟙 (TopCat.of M))) ≫
+        (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).hom.app
           (orientationSheaf k M I₂) ≫
         eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM).symm := by
-  rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, eqToIso.hom]
   have hE₂ : finrank ℝ E₂ = finrank ℝ E₂ := rfl
   have hI₂ : I₂.interior M = I₂.interior M := rfl
   -- `@`: the charts of `M` pulled back along the identity are a second instance on `H₂`
@@ -730,8 +734,15 @@ theorem orientationSheafPullbackIsoOfFinrankEq_refl_hom (hE : finrank ℝ E₁ =
       (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).app (orientationSheaf k M I₂) :=
     orientationSheafPullbackIsoOfIsLocalHomeomorph_id k I₂ _
   rw [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp, hid, Iso.app_hom] at h
-  rw [h]
-  simp
+  -- the statement with `pullbackIdIso` at the site of `refl`, which is `𝟙 M` by definition
+  have h₁ : (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE (Homeomorph.refl M)).hom =
+      (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).hom.app
+          (orientationSheaf k M I₂) ≫
+        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM).symm := by
+    rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, eqToIso.hom, h]
+    simp
+  -- the first factor on the right is `eqToHom` between objects equal by definition
+  exact h₁.trans (Category.id_comp _).symm
 
 end PullbackRefl
 

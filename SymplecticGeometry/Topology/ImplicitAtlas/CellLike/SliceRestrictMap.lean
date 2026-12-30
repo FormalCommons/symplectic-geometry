@@ -102,44 +102,6 @@ theorem preimage_inclusion_comp_regStratumIio_inter_regLocusSlice {I J : Finset 
 
 end Inclusion
 
-/-- A step of `sliceNormalOrientationIso_restrictMap`. For `a ≫ b = h = c ≫ r` and `e : F = G`, an
-equality `eqToHom e` under `a^* b^*`, followed by the two identifications of iterated pullbacks with
-`h^*`, by a map `χ G : r^* G ⟶ T G` under `c^*` and by `eqToHom` back along `e`, is the same chain
-for `F` without the `eqToHom`s. The factors `φ₀` and `φ₂` and the target `R` are left free, with
-their values as hypotheses: at the use, `r` is `ofHom (Homeomorph.refl _).toContinuousMap` and
-`χ` is `TopCat.Sheaf.pullbackIdIso`, stated for the identity, and the goal holds `φ₂` as one
-inverse image of a composite. -/
-@[reassoc]
-private theorem eqToHom_cancel_aux (k : Type u) [CommRing k] {W Y Y' Z : TopCat.{u}}
-    {C D : Type*} [Category C] [Category D]
-    (a : W ⟶ Y) (b : Y ⟶ Z) (c : W ⟶ Y') (r : Y' ⟶ Z) {h : W ⟶ Z}
-    (w₁ : a ≫ b = h) (w₂ : c ≫ r = h)
-    (Φ : Sheaf (Opens.grothendieckTopology W) (ModuleCat.{u} k) ⥤ C) (Ψ : C ⥤ D)
-    {F G : Sheaf (Opens.grothendieckTopology Z) (ModuleCat.{u} k)} (e : F = G)
-    (T : Sheaf (Opens.grothendieckTopology Z) (ModuleCat.{u} k) →
-      Sheaf (Opens.grothendieckTopology Y') (ModuleCat.{u} k))
-    (χ : ∀ X, (Sheaf.pullback (ModuleCat.{u} k) r).obj X ⟶ T X)
-    {R : D} (φ₀ : Ψ.obj (Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) a).obj
-      ((Sheaf.pullback (ModuleCat.{u} k) b).obj F))) ⟶
-        Ψ.obj (Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) a).obj
-          ((Sheaf.pullback (ModuleCat.{u} k) b).obj G))))
-    (φ₂ : Ψ.obj (Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) c).obj
-      ((Sheaf.pullback (ModuleCat.{u} k) r).obj G))) ⟶ R)
-    (hR : R = Ψ.obj (Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) c).obj (T F))))
-    (hφ₀ : φ₀ = Ψ.map (Φ.map ((Sheaf.pullback (ModuleCat.{u} k) a).map
-        ((Sheaf.pullback (ModuleCat.{u} k) b).map (eqToHom e)))))
-    (hφ₂ : φ₂ = Ψ.map (Φ.map ((Sheaf.pullback (ModuleCat.{u} k) c).map (χ G))) ≫
-      Ψ.map (Φ.map ((Sheaf.pullback (ModuleCat.{u} k) c).map (eqToHom (congrArg T e.symm)))) ≫
-      eqToHom hR.symm) :
-    φ₀ ≫
-      Ψ.map (Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₁).hom.app G)) ≫
-      Ψ.map (Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₂).inv.app G)) ≫ φ₂ =
-    Ψ.map (Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₁).hom.app F)) ≫
-      Ψ.map (Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) w₂).inv.app F)) ≫
-      Ψ.map (Φ.map ((Sheaf.pullback (ModuleCat.{u} k) c).map (χ F))) ≫ eqToHom hR.symm := by
-  subst e hφ₀ hφ₂
-  simp
-
 section RestrictMap
 
 variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
@@ -455,20 +417,16 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   rw [← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (𝕆 I J) (f := ofHom φ')
     ((𝔓 _).map ((𝔓 _).map (eqToHom _)))]
   -- on the left, the equality of the two orientation sheaves of `Y_J^s°` meets its inverse past
-  -- the identifications of iterated pullbacks along `φC ≫ val` and `val' ≫ refl`, and cancels;
-  -- the lemma's free factors are named holes, filled once the rewrite has fixed the sites: `χ` is
-  -- the identity pullback, for the map `refl`, which is the identity of the site by definition
-  rw [eqToHom_cancel_aux_assoc k _ _ _ _ _ _ _ _ _ ?gT ?gχ _ _ ?gR ?g0 ?g2]
-  case gT => exact fun X ↦ X
-  case gχ => exact fun X ↦ (Sheaf.pullbackIdIso (ModuleCat.{u} k) _).hom.app X
-  case gR => exact rfl
-  case g0 => exact rfl
-  case g2 =>
-    simp only [eqToHom_refl, Category.comp_id, ← Functor.map_comp]
-    exact congrArg (fun z ↦ (𝔓 (ofHom φ')).map ((sheafCompose _ (𝕆 I J)).map z))
-      (Functor.map_comp _ _ _)
-  -- the `eqToHom` of the target of `eqToHom_cancel_aux` is that of a `rfl` proof
-  simp only [eqToHom_refl, Category.id_comp]
+  -- the identifications of iterated pullbacks along `φC ≫ val` and `val' ≫ refl`, and cancels
+  have hc := fun {B Z : TopCat.{u}} (a : _ ⟶ B) (b : B ⟶ Z) (c : _ ⟶ Z) {r : Z ⟶ Z} {h₀}
+      (hab : a ≫ b = h₀) (hcr : c ≫ r = h₀) (hr : r = 𝟙 Z) {F G : Z.Sheaf (ModuleCat.{u} k)}
+      (e : F = G) ↦ ((sheafCompose _ (𝕆 I J)) ⋙ 𝔓 (ofHom φ')).congr_map
+    (Sheaf.pullback_map_eqToHom_comp_pullbackCompIsoOfEq_comp_pullbackIdIso a b c hab hcr hr e)
+  simp only [Functor.comp_map, Functor.map_comp (𝔓 (ofHom φ')),
+    Functor.map_comp (sheafCompose _ (𝕆 I J))] at hc
+  rw [reassoc_of% hc (ofHom φC.toContinuousMap) (ofHom (ContinuousMap.subtypeVal (𝔧 ⁻¹' 𝔇)))
+    (ofHom (ContinuousMap.subtypeVal (𝔧' ⁻¹' 𝔇')))]
+  case hr => rw [Homeomorph.toContinuousMap_refl, TopCat.ofHom_id]
   -- on the right, move the last equality of orientation sheaves, between the two charted
   -- structures of `Y_I^s°`, past the comparison along `ψ°`, where it becomes the equality of the
   -- two orientation sheaves of `D°`
@@ -498,15 +456,13 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   simp only [← Functor.map_comp_assoc (sheafCompose _ (𝕆 I J))]
   congr 2
   simp only [ofHom_comp, NatTrans.naturality_assoc, Functor.comp_map, NatTrans.naturality]
-  -- the comparison along `φ'` is the last factor of both sides; call it `ψ`
-  generalize (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓔 (𝔡' t J) (𝓗 (𝔡' t J)) _
-    hf').hom = ψ
-  -- what is left is a coherence of identifications of iterated pullbacks, followed by `ψ`
+  -- what is left is a coherence of identifications of iterated pullbacks, followed by the
+  -- comparison along `Y_J^s° → ∂Y_J^t`, the last factor of both sides
   exact Sheaf.pullbackCompIsoOfEq_hom_app_chain_comp_eq (ofHom 𝔍)
     (ofHom (ContinuousMap.subtypeVal 𝔇)) (ofHom (ContinuousMap.inclusion 𝔰)) (ofHom φJ)
     (ofHom (ContinuousMap.subtypeVal (𝔧 ⁻¹' 𝔇))) (ofHom 𝔧) (ofHom φ') (ofHom φC.toContinuousMap)
     (ofHom (ContinuousMap.subtypeVal (𝔧' ⁻¹' 𝔇'))) (ofHom 𝔵) (ofHom (ContinuousMap.subtypeVal 𝔇'))
-    (ofHom 𝔧') (by ext; rfl) (by ext; rfl) rfl rfl (by ext; rfl) _ ψ
+    (ofHom 𝔧') (by ext; rfl) (by ext; rfl) rfl rfl (by ext; rfl) _ _
 
 end RestrictMap
 
