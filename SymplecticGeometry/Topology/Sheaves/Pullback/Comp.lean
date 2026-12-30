@@ -122,6 +122,9 @@ identification (`cancel_mono`).
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
   composite functors unfolded.
+* `TopCat.Sheaf.pullback_map_pullback_map_eq_hom_app_comp` and
+  `TopCat.Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map`: the same, solved for
+  `f^* g^* φ` and for `h^* φ`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom`: it respects a change of
   the second map along an equality.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq`: for maps `h₁` and `h₂` that are
