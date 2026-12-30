@@ -307,18 +307,24 @@ example [IsEmpty (forget.obj P).snd] (y : ((baseChains R).obj P).X (-2)) :
     baseChainsAugmentation R P (((baseChains R).obj P).d (-2) (-1) y) = 0 := by
   simp
 
-/-- The class in $H_0(B(Y); R)$ of the `0`-simplex at a point `b` is Tau Ceti's class of the
-point, `TauCeti.singularHomology₀Section`. -/
-@[reassoc (attr := simp)]
-theorem baseChainsPointClass_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P).snd]
-    (b : baseSpace P) :
-    baseChainsPointClass R P b ≫ baseChainsToHomology₀ R P =
-      singularHomology₀Section (ModuleCat.of R R) b := by
+/-- The class in $H_0(B(Y); R)$ of a singular `0`-chain of $B(Y)$, sent to the relative chains of
+the Borel pair and then to degree `-1` by `relChainsXZeroIsoBaseChainsX`, is its homology class. -/
+@[reassoc]
+theorem singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsToHomology₀
+    [IsEmpty (forget.obj P).snd] :
+    ((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
+      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj P)
+        (ModuleCat.of R R)).symm).f 0 ≫
+      (relChainsXZeroIsoBaseChainsX R P).hom ≫ baseChainsToHomology₀ R P =
+    ((TopPair.toSSetPair.obj (base.obj P)).right.chainComplex
+      (ModuleCat.of R R)).cycles₀Iso.inv ≫
+      ((TopPair.toSSetPair.obj (base.obj P)).right.chainComplex
+        (ModuleCat.of R R)).homologyπ 0 := by
   have hd : (extChains R P).d (-1) 0 = 0 := by
     have := baseChains_obj_d_neg_one_zero R P
     rwa [baseChains_obj] at this
-  -- The point class, as a cycle of `extChains R P`: the vertex, sent to the degree-zero cycles of
-  -- the relative chains and then along the cycle isomorphisms of the two extensions.
+  -- A `0`-chain, as a cycle of `extChains R P`: the chain, sent to the degree-zero cycles of the
+  -- relative chains and then along the cycle isomorphisms of the two extensions.
   have hA : ((relChains R P).extendXIso
           (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
           (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
@@ -339,7 +345,7 @@ theorem baseChainsPointClass_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P
   have key : homologyMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) 0 ≫
       (singularChainsHomologyIsoOfIsEmpty R P 0).inv = 𝟙 _ :=
     singularChainsHomologyπ_comp_singularChainsHomologyIsoOfIsEmpty_inv R P 0
-  rw [baseChainsPointClass_def, relChainsXZeroIsoBaseChainsX_hom, baseChainsToHomology₀_def]
+  rw [relChainsXZeroIsoBaseChainsX_hom, baseChainsToHomology₀_def]
   simp only [Iso.trans_hom, Iso.symm_hom, eqToIso.hom, Iso.app_hom, Category.assoc]
   -- `(baseChains R).obj P` is `extChains R P` by definition, so the cast between their homologies
   -- is the identity, and `baseChainsHomologyIso_hom_app` unfolds what follows it.
@@ -350,13 +356,43 @@ theorem baseChainsPointClass_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P
     eqToHom_trans_assoc]
   rw [reassoc_of% eqToHom_f_zero_cycles₀Iso_inv_homologyπ,
     ← ChainComplex.cycles₀Iso_inv_naturality_assoc, ← homologyπ_naturality_assoc, reassoc_of% key]
-  -- The vertex lies in the singular simplicial set of `(base.obj P).fst`, which is that of
-  -- `baseSpace P` only after unfolding, and the last cast is between two forms of its homology
-  -- that agree by definition, so Tau Ceti's lemma is applied by `exact`.
-  exact (congrArg _ (congrArg _ ((congrArg _ ((Category.id_comp _).trans (eqToHom_refl _ _))).trans
-    (Category.comp_id _)))).trans
-    ((SSet.ιChainComplex_cycles₀Iso_inv_homologyπ _ _).trans
-      (singularHomology₀Section_def _ b).symm)
+  -- The last cast is between two forms of the homology of $B(Y)$ that agree by definition, so
+  -- the identities are removed by terms.
+  exact congrArg _ ((congrArg _ ((Category.id_comp _).trans (eqToHom_refl _ _))).trans
+    (Category.comp_id _))
+
+/-- The augmentation of a singular `0`-chain of $B(Y)$, sent to the relative chains of the Borel
+pair and then to degree `-1` by `relChainsXZeroIsoBaseChainsX`, is the augmentation of its homology
+class. -/
+@[reassoc]
+theorem singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsAugmentation
+    [IsEmpty (forget.obj P).snd] :
+    ((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
+      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj P)
+        (ModuleCat.of R R)).symm).f 0 ≫
+      (relChainsXZeroIsoBaseChainsX R P).hom ≫ baseChainsAugmentation R P =
+    ((TopPair.toSSetPair.obj (base.obj P)).right.chainComplex
+      (ModuleCat.of R R)).cycles₀Iso.inv ≫
+      ((TopPair.toSSetPair.obj (base.obj P)).right.chainComplex
+        (ModuleCat.of R R)).homologyπ 0 ≫
+        (TopPair.toSSetPair.obj (base.obj P)).right.homology₀ε (ModuleCat.of R R) := by
+  rw [baseChainsAugmentation_def,
+    singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsToHomology₀_assoc]
+  -- Mathlib's `TopCat.singularHomology₀ε` is by definition `SSet.homology₀ε` of the singular
+  -- simplicial set, and there is no lemma that says so.
+  rfl
+
+/-- The class in $H_0(B(Y); R)$ of the `0`-simplex at a point `b` is Tau Ceti's class of the
+point, `TauCeti.singularHomology₀Section`. -/
+@[reassoc (attr := simp)]
+theorem baseChainsPointClass_comp_baseChainsToHomology₀ [IsEmpty (forget.obj P).snd]
+    (b : baseSpace P) :
+    baseChainsPointClass R P b ≫ baseChainsToHomology₀ R P =
+      singularHomology₀Section (ModuleCat.of R R) b := by
+  rw [baseChainsPointClass_def, Category.assoc, Category.assoc, Category.assoc,
+    singularChainComplexπ_f_comp_relChainsXZeroIsoBaseChainsX_hom_comp_baseChainsToHomology₀]
+  exact (SSet.ιChainComplex_cycles₀Iso_inv_homologyπ _ _).trans
+    (singularHomology₀Section_def _ b).symm
 
 /-- The augmentation sends the class of a point to `1`: `baseChainsPointClass R P b` followed by
 `baseChainsAugmentation R P` is the identity of `R`. -/
