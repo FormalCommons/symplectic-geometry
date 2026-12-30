@@ -22,6 +22,8 @@ passes along a map `f` that is continuous and injective near `x` and sends the n
   a map.
 * `Homeomorph.exists_mem_nhds_subset_isConnected_sdiff_singleton_iff`: a homeomorphism keeps the
   property in both directions.
+* `nhdsNE_neBot_of_exists_isConnected_sdiff_singleton`: a point with the property is not
+  isolated.
 -/
 
 public section
@@ -29,6 +31,15 @@ public section
 open Set Filter Topology
 
 variable {α β : Type*} [TopologicalSpace α] [TopologicalSpace β]
+
+/-- A point `x` with arbitrarily small neighbourhoods `V` such that `V \ {x}` is connected is not
+isolated: its punctured neighbourhood filter is nontrivial. -/
+theorem nhdsNE_neBot_of_exists_isConnected_sdiff_singleton {x : α}
+    (hx : ∀ U ∈ 𝓝 x, ∃ V ∈ 𝓝 x, V ⊆ U ∧ IsConnected (V \ {x})) : (𝓝[≠] x).NeBot := by
+  refine mem_closure_iff_nhdsWithin_neBot.1 (mem_closure_iff_nhds.2 fun U hU ↦ ?_)
+  obtain ⟨V, -, hVU, hVc⟩ := hx U hU
+  obtain ⟨y, hyV, hyx⟩ := hVc.nonempty
+  exact ⟨y, hVU hyV, hyx⟩
 
 /-- Let `f` be continuous and injective on a neighbourhood `s` of `x`, with `map f (𝓝 x) = 𝓝 (f x)`.
 If `x` has arbitrarily small neighbourhoods `V` with `V \ {x}` connected, then so has `f x`. -/

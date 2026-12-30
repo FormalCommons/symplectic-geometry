@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.Dimension.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.Topology.Connected.PuncturedNhds
 import TauCeti.Geometry.Manifold.Connected
+import TauCeti.Topology.Constructions.Basic
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
@@ -54,15 +55,6 @@ namespace NodalGluing
 variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
   {d : FlagPairData ι Flag X}
 
-/-- At a point of the normalization that is not a flag point, the quotient map to the glued curve
-sends the neighbourhoods of the point onto those of its class. -/
-theorem map_mk_nhds_of_notMem_flagPointSet [∀ i, T1Space (X i)] [Finite Flag] {x : Σ i, X i}
-    (hx : x ∉ flagPointSet d) :
-    map (Quotient.mk (gluedRelSetoid d)) (𝓝 x) = 𝓝 (Quotient.mk (gluedRelSetoid d) x) := by
-  have hF : (flagPointSet d)ᶜ ∈ 𝓝 x := (flagPointSet_finite d).isClosed.isOpen_compl.mem_nhds hx
-  rw [← map_nhds_subtypeVal_eq_nhds (p := (· ∈ (flagPointSet d)ᶜ)) hx hF, map_map]
-  exact (isOpenEmbedding_domRestrict_quotient_mk d).map_nhds_eq ⟨x, hx⟩
-
 /-- A point of the normalization that is not a flag point, and has arbitrarily small
 neighbourhoods with connected punctures, gives a point of the glued curve with the same
 property. -/
@@ -77,15 +69,6 @@ theorem exists_mem_nhds_subset_isConnected_sdiff_singleton_mk [∀ i, T1Space (X
     (fun _ hy _ _ h ↦ eq_of_mk_eq_of_notMem_flagPointSet hy h)
     (map_mk_nhds_of_notMem_flagPointSet hx) hX
 
-omit [∀ i, TopologicalSpace (X i)] in
-/-- The class of a set of points that are not flag points is saturated: its preimage in the
-normalization is the set itself. -/
-theorem preimage_image_mk_of_subset_compl {s : Set (Σ i, X i)} (hs : s ⊆ (flagPointSet d)ᶜ) :
-    Quotient.mk (gluedRelSetoid d) ⁻¹' (Quotient.mk (gluedRelSetoid d) '' s) = s := by
-  refine Subset.antisymm ?_ (subset_preimage_image _ _)
-  rintro y ⟨w, hw, hwy⟩
-  rwa [← eq_of_mk_eq_of_notMem_flagPointSet (hs hw) hwy]
-
 /-- **A node cuts its small neighbourhoods.** If no flag point is isolated in its component, a
 node `z` of the glued curve has a neighbourhood `W` such that for every neighbourhood `V ⊆ W` of
 `z`, the punctured set `V \ {z}` is not connected: near `z` it falls into the two disjoint open
@@ -95,8 +78,6 @@ theorem exists_mem_nhds_forall_not_isConnected_sdiff_singleton [∀ i, T2Space (
     ∃ W ∈ 𝓝 z, ∀ V ∈ 𝓝 z, V ⊆ W → ¬IsConnected (V \ {z}) := by
   set mk := Quotient.mk (gluedRelSetoid d)
   have hmk : Continuous mk := continuous_quotient_mk'
-  have hopen {S : Set (GluedCurve d)} (hS : IsOpen (mk ⁻¹' S)) : IsOpen S :=
-    isQuotientMap_quotient_mk'.isOpen_preimage.1 hS
   have hflag (q : Flag × Bool) : flagPoint d q ∈ flagPointSet d := by
     rw [flagPointSet_eq_range]; exact mem_range_self q
   rw [← image_flagPointSet, flagPointSet_eq_range] at hz
@@ -120,31 +101,25 @@ theorem exists_mem_nhds_forall_not_isConnected_sdiff_singleton [∀ i, T2Space (
   have hv' : v \ {b} ⊆ (flagPointSet d)ᶜ := fun y hy hyF ↦ hy.1.2 ⟨hyF, hy.2⟩
   have hmkab : mk b = mk a := (mk_eq_mk_flagPoint_iff (d := d)).2 (.inr rfl)
   -- The image of `u ∪ v` is an open neighbourhood of the node.
-  have hsat : mk ⁻¹' (mk '' (u ∪ v)) = u ∪ v := by
-    refine Subset.antisymm ?_ (subset_preimage_image _ _)
-    rintro y ⟨w, hw, hwy⟩
+  have hW : IsOpen (mk '' (u ∪ v)) := by
+    refine Setoid.isOpen_image_quotient_mk _ (hu.union hv) fun w y hw hwy ↦ ?_
+    have hwy : mk w = mk y := Quotient.sound hwy
     by_cases hwF : w ∈ flagPointSet d
-    · have hwab : w = a ∨ w = b := by
+    · have hy : mk y = mk a := by
         rcases hw with hw | hw
-        · exact .inl (by_contra fun h ↦ hw.2 ⟨hwF, h⟩)
-        · exact .inr (by_contra fun h ↦ hw.2 ⟨hwF, h⟩)
-      have hy : mk y = mk a := by
-        rcases hwab with rfl | rfl
-        · exact hwy.symm
-        · exact hwy.symm.trans hmkab
+        · rw [← hwy, by_contra fun h ↦ hw.2 ⟨hwF, h⟩]
+        · rw [← hwy, by_contra fun h ↦ hw.2 ⟨hwF, h⟩, hmkab]
       rcases (mk_eq_mk_flagPoint_iff (d := d)).1 hy with rfl | rfl
       exacts [.inl hau, .inr hbv]
     · rwa [← eq_of_mk_eq_of_notMem_flagPointSet hwF hwy]
-  have hW : IsOpen (mk '' (u ∪ v)) := by
-    exact hopen (by rw [hsat]; exact hu.union hv)
   refine ⟨mk '' (u ∪ v), hW.mem_nhds ⟨a, .inl hau, rfl⟩, fun V hV hVW hVc ↦ ?_⟩
   -- The punctured neighbourhood lies in the images `A` and `B` of the punctured branches.
   set A := mk '' (u \ {a})
   set B := mk '' (v \ {b})
-  have hA : IsOpen A := by
-    exact hopen (by rw [preimage_image_mk_of_subset_compl hu']; exact hu.sdiff isClosed_singleton)
-  have hB : IsOpen B := by
-    exact hopen (by rw [preimage_image_mk_of_subset_compl hv']; exact hv.sdiff isClosed_singleton)
+  have hA : IsOpen A := Setoid.isOpen_image_quotient_mk _ (hu.sdiff isClosed_singleton)
+    fun _ _ hw hwy ↦ eq_of_mk_eq_of_notMem_flagPointSet (hu' hw) (Quotient.sound hwy) ▸ hw
+  have hB : IsOpen B := Setoid.isOpen_image_quotient_mk _ (hv.sdiff isClosed_singleton)
+    fun _ _ hw hwy ↦ eq_of_mk_eq_of_notMem_flagPointSet (hv' hw) (Quotient.sound hwy) ▸ hw
   have hVAB : V \ {mk a} ⊆ A ∪ B := by
     rintro x ⟨hxV, hxa⟩
     obtain ⟨w, hw | hw, rfl⟩ := hVW hxV
@@ -182,12 +157,8 @@ theorem notMem_nodeSet_iff [∀ i, T2Space (X i)] [Finite Flag]
   · obtain ⟨x, rfl⟩ := Quotient.mk_surjective z
     exact exists_mem_nhds_subset_isConnected_sdiff_singleton_mk
       (mk_mem_nodeSet_iff.not.1 hz) (hX x)
-  · have hne (x : Σ i, X i) (_ : x ∈ flagPointSet d) : (𝓝[≠] x).NeBot := by
-      refine mem_closure_iff_nhdsWithin_neBot.1 (mem_closure_iff_nhds.2 fun U hU ↦ ?_)
-      obtain ⟨V, -, hVU, hVc⟩ := hX x U hU
-      obtain ⟨y, hyV, hyx⟩ := hVc.nonempty
-      exact ⟨y, hVU hyV, hyx⟩
-    obtain ⟨W, hW, hWc⟩ := exists_mem_nhds_forall_not_isConnected_sdiff_singleton hne hzN
+  · obtain ⟨W, hW, hWc⟩ := exists_mem_nhds_forall_not_isConnected_sdiff_singleton
+      (fun x _ ↦ nhdsNE_neBot_of_exists_isConnected_sdiff_singleton (hX x)) hzN
     obtain ⟨V, hV, hVW, hVc⟩ := hz W hW
     exact hWc V hV hVW hVc
 
