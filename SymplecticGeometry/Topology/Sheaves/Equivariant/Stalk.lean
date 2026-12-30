@@ -205,9 +205,8 @@ theorem stalkAction_mul {g h : G} {y : Y} (hg : ρ g y = y) (hh : ρ h y = y)
     fun V hV ↦ ?_
   have hy : y ∈ (Opens.map (actionHom ρ g)).obj V := by simpa [hh] using hV
   rw [germ_stalkAction e hgh V hV, iso_mul_hom_app, Category.assoc, Category.assoc,
-    ← germ_stalkAction e hg V hy, ← germ_stalkAction_assoc e hh _ (by simpa [hh] using hy),
-    ← Category.assoc]
-  exact congrArg (· ≫ _) (F.presheaf.germ_res' _ _ _)
+    ← germ_stalkAction e hg V hy, ← germ_stalkAction_assoc e hh _ (by simpa [hh] using hy)]
+  exact F.presheaf.germ_res'_assoc _ _ _ _
 
 /-- For the trivial action, the trivial equivariant structure acts by the identity on every
 stalk. -/

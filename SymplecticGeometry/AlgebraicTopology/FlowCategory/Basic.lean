@@ -40,8 +40,11 @@ hold for the action of the generators.
   stratum `s` is homeomorphic to the closed stratum `X t ^≤ s`.
 * `Triple.translate`, `Stratum.translate`: the triple `(σ, h +ᵥ p, h +ᵥ q)`, and the stratum with
   translated generators, for maps `h +ᵥ ·` of the generators that add `a h` to their action.
+  Translating strata is monotone (`Stratum.translate_mono`) and commutes with the strata of
+  face and product maps (`Stratum.translate_face`, `Stratum.translate_prod`).
   For an action, translating by `0` and by a sum obeys the laws of an action
-  (`Triple.translate_zero`, `Triple.translate_translate`).
+  (`Triple.translate_zero`, `Triple.translate_translate`, `Stratum.translate_zero`,
+  `Stratum.translate_translate`).
 * `FlowCategoryDiagram.EquivariantStructure D H`: the data that make `D` equivariant under a
   free action of an additive group `H` on the generators (`AddAction`, `IsCancelVAdd`): its
   compatibility with the grading and the action through homomorphisms `gr : H →+ ℤ` and
@@ -281,6 +284,30 @@ lemma IsFace.translate {t' : Triple P} {k : ℕ} (hf : t.IsFace k t') :
   obtain ⟨h₀, h₁, rfl⟩ := (isFace_iff ..).1 hf
   exact (isFace_iff ..).2 ⟨h₀, h₁, translate_restrict ..⟩
 
+section Emb
+
+variable {t t' t₁ t₂ : Triple P} {k : ℕ}
+
+/-- The face map of the translates takes the same vertices as the face map. -/
+@[simp]
+lemma IsFace.emb_translate (hf : t.IsFace k t') :
+    (hf.translate a a_vadd h).emb = hf.emb := by
+  ext i; exact (IsFace.val_emb _ i).trans (IsFace.val_emb hf i).symm
+
+/-- The product map of the translates takes the same vertices for its first source. -/
+@[simp]
+lemma IsProd.embLeft_translate (hp : t.IsProd t₁ t₂) :
+    (hp.translate a a_vadd h).embLeft = hp.embLeft := by
+  ext i; exact (IsProd.val_embLeft _ i).trans (IsProd.val_embLeft hp i).symm
+
+/-- The product map of the translates takes the same vertices for its second source. -/
+@[simp]
+lemma IsProd.embRight_translate (hp : t.IsProd t₁ t₂) :
+    (hp.translate a a_vadd h).embRight = hp.embRight := by
+  ext i; exact (IsProd.val_embRight _ i).trans (IsProd.val_embRight hp i).symm
+
+end Emb
+
 end VAdd
 
 section AddAction
@@ -351,6 +378,77 @@ lemma a_translate : (s.translate a a_vadd h).a = s.a := (rfl)
 
 @[simp]
 lemma p_translate (i : Fin (s.m + 1)) : (s.translate a a_vadd h).p i = h +ᵥ s.p i := (rfl)
+
+/-- The translate of a stratum keeps its vertices. -/
+@[simp]
+lemma vertices_translate (s : Stratum t) : (s.translate a a_vadd h).vertices = s.vertices := by
+  rw [vertices_def, vertices_def]
+  -- `Stratum.translate` keeps `j`, and `vertices` is not exposed
+  rfl
+
+/-- The cut pairs of the translate of a stratum are its cut pairs with translated generators. -/
+lemma cuts_translate (s : Stratum t) :
+    (s.translate a a_vadd h).cuts =
+      Sigma.map (β₂ := fun v ↦ P.P (vertex t.σ v)) id (fun _ ↦ (h +ᵥ ·)) '' s.cuts := by
+  rw [cuts_def, cuts_def, ← Set.range_comp]
+  refine congrArg Set.range (funext fun i ↦ ?_)
+  exact (cut_def (s.translate a a_vadd h) i).trans
+    (congrArg (Sigma.map id fun _ ↦ (h +ᵥ ·)) (cut_def s i)).symm
+
+/-- Translating strata is monotone. -/
+lemma translate_mono {s s' : Stratum t} (hss' : s ≤ s') :
+    s.translate a a_vadd h ≤ s'.translate a a_vadd h := by
+  rw [le_iff] at hss' ⊢
+  rw [vertices_translate, vertices_translate, cuts_translate, cuts_translate]
+  exact ⟨hss'.1, Set.image_mono hss'.2⟩
+
+variable {t' t₁ t₂ : Triple P} {k : ℕ}
+
+/-- Translating commutes with the stratum given by a face map. -/
+lemma translate_face (hf : t.IsFace k t') (s : Stratum t') :
+    (s.face hf).translate a a_vadd h = (s.translate a a_vadd h).face (hf.translate a a_vadd h) := by
+  refine ext_of_vertices_cuts ?_ ?_
+  · rw [vertices_translate, vertices_face, vertices_face, vertices_translate]
+    exact congrArg (fun f : Fin (t'.n + 1) ↪o Fin (t.n + 1) ↦ ⇑f '' s.vertices)
+      (Triple.IsFace.emb_translate a a_vadd h hf).symm
+  · rw [cuts_translate, cuts_face, cuts_face, cuts_translate]
+    exact Generators.image_sigma_map_vadd_image_sigma_map_cast h
+      (DFunLike.congr_fun (Triple.IsFace.emb_translate a a_vadd h hf).symm) _ _ _
+
+/-- Translating commutes with the stratum given by a product map. -/
+lemma translate_prod (hp : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    (prod hp s₁ s₂).translate a a_vadd h =
+      prod (hp.translate a a_vadd h) (s₁.translate a a_vadd h) (s₂.translate a a_vadd h) := by
+  refine ext_of_vertices_cuts ?_ ?_
+  · rw [vertices_translate, vertices_prod, vertices_prod, vertices_translate, vertices_translate]
+    exact congrArg₂ (fun (f : Fin (t₁.n + 1) ↪o Fin (t.n + 1)) (g : Fin (t₂.n + 1) ↪o _) ↦
+      ⇑f '' s₁.vertices ∪ ⇑g '' s₂.vertices) (Triple.IsProd.embLeft_translate a a_vadd h hp).symm
+      (Triple.IsProd.embRight_translate a a_vadd h hp).symm
+  · rw [cuts_translate, cuts_prod, cuts_prod, cuts_translate, cuts_translate]
+    exact (Set.image_union _ _ _).trans (congrArg₂ (α := Set _) (β := Set _) (· ∪ ·)
+      (Generators.image_sigma_map_vadd_image_sigma_map_cast h
+        (DFunLike.congr_fun (Triple.IsProd.embLeft_translate a a_vadd h hp).symm) _ _ _)
+      (Generators.image_sigma_map_vadd_image_sigma_map_cast h
+        (DFunLike.congr_fun (Triple.IsProd.embRight_translate a a_vadd h hp).symm) _ _ _))
+
+end Stratum
+
+namespace Stratum
+
+variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {H : Type*} [AddMonoid H]
+  [∀ z, AddAction H (P.P z)] (a : H → ℝ)
+  (a_vadd : ∀ z h (p : P.P z), P.a (h +ᵥ p) = a h + P.a p) {t : Triple P}
+
+/-- Translating a stratum by `0` gives the stratum back, over `t.translate a a_vadd 0 = t`. -/
+lemma translate_zero (s : Stratum t) : s.translate a a_vadd 0 ≍ s :=
+  heq_of_triple_eq (Triple.translate_zero ..) rfl HEq.rfl rfl HEq.rfl
+    (heq_of_eq (funext fun _ ↦ zero_vadd ..))
+
+/-- Translating a stratum by `h₂` and then by `h₁` is translating it by `h₁ + h₂`. -/
+lemma translate_translate (h₁ h₂ : H) (s : Stratum t) :
+    (s.translate a a_vadd h₂).translate a a_vadd h₁ ≍ s.translate a a_vadd (h₁ + h₂) :=
+  heq_of_triple_eq (Triple.translate_translate ..) rfl HEq.rfl rfl HEq.rfl
+    (heq_of_eq (funext fun _ ↦ (add_vadd ..).symm))
 
 end Stratum
 

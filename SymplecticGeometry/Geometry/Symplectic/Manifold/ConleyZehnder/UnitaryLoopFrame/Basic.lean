@@ -28,6 +28,8 @@ as the limits at the ends of frames along Floer cylinders.
 
 * `SymplecticGeometry.IsUnitaryLoopFrame.finrank_eq`: the space `F` of a loop of unitary frames
   has the real dimension of the model space `E`.
+* `SymplecticGeometry.IsUnitaryLoopFrame.finiteDimensional`: the space `F` of a loop of unitary
+  frames is finite-dimensional over `ℝ` when the model space `E` is.
 * `SymplecticGeometry.IsUnitaryLoopFrame.transport_symm_apply_eq_I_smul`: the structure `J (γ t)`,
   carried to `F` by `ψ t`, is multiplication by `Complex.I`.
 * `SymplecticGeometry.IsUnitaryLoopFrame.comp_neg`: a loop of unitary frames reflected in time is
@@ -90,6 +92,12 @@ theorem apply_add_one (h : IsUnitaryLoopFrame ω J γ ψ) (t : ℝ) : ψ (t + 1)
 `ψ 0` is a real-linear isomorphism between them. -/
 theorem finrank_eq (h : IsUnitaryLoopFrame ω J γ ψ) : Module.finrank ℝ F = Module.finrank ℝ E :=
   (h.isInvertible 0).toContinuousLinearEquiv.toLinearEquiv.finrank_eq
+
+/-- The space `F` of a loop of unitary frames is finite-dimensional over `ℝ` when the model
+space `E` is: `ψ 0` is a real-linear isomorphism between them. -/
+theorem finiteDimensional [FiniteDimensional ℝ E] (h : IsUnitaryLoopFrame ω J γ ψ) :
+    FiniteDimensional ℝ F :=
+  (h.isInvertible 0).toContinuousLinearEquiv.symm.toLinearEquiv.finiteDimensional
 
 /-- A loop of unitary frames carries `Im ⟪·, ·⟫` to `ω`, read through `ψ t` itself:
 `ω (γ t) (ψ t v) (ψ t w) = Im ⟪v, w⟫`. -/

@@ -567,6 +567,12 @@ theorem halfSpaceFunctionalOrZero_ne_zero_iff {n : ℕ} :
   | zero => simp
   | succ m => simpa using halfSpaceFunctionalOrZero_succ_ne_zero m
 
+/-- The functional vanishes exactly in dimension zero. -/
+@[simp]
+theorem halfSpaceFunctionalOrZero_eq_zero_iff {n : ℕ} :
+    halfSpaceFunctionalOrZero.{w} n = 0 ↔ n = 0 :=
+  not_iff_not.1 halfSpaceFunctionalOrZero_ne_zero_iff
+
 /-- If the functional is nonzero in dimension `m`, it is nonzero in every dimension `n ≥ m`. -/
 theorem halfSpaceFunctionalOrZero_ne_zero_of_le {m n : ℕ} (hmn : m ≤ n)
     (hf : halfSpaceFunctionalOrZero.{w} m ≠ 0) : halfSpaceFunctionalOrZero.{w} n ≠ 0 := by

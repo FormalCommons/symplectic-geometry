@@ -72,9 +72,6 @@ Nothing here uses a manifold structure.
 * `SymplecticGeometry.mappingConeInr_comp_relativeConeOrientationLineCrossOf` and
   `SymplecticGeometry.relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app`: its
   squares with the relative term and, up to the sign `(-1)^b`, with the connecting morphisms.
-* `SymplecticGeometry.relativeConeOrientationLineCross_app`: the components of the version along
-  the zero section.
-* `SymplecticGeometry.relativeConeOrientationLineCross_app_apply`: its value on a class.
 * `SymplecticGeometry.mappingConeInr_comp_relativeConeOrientationLineCross`: its square with the
   relative term, whose other side is `SymplecticGeometry.orientationLineCrossKPresheafHom`.
 * `SymplecticGeometry.relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app`: for
@@ -506,8 +503,9 @@ the relative cone along `K ↦ {0} ×ˢ K`, is read as the pullback along `z`
 (`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_zeroSectionProd`). It sends `u` to
 `l ↦ c(l) • (-1)^(dim F · p) • H⁰(e × -)(u)`, for the relative cycle
 `e = SymplecticGeometry.orientationCycle` of the generator `g` selected by the identity chart and
-the coordinate `c` of `L` along `1 ⊗ g`
-(`SymplecticGeometry.relativeConeOrientationLineCross_app_apply`). -/
+the coordinate `c` of `L` along `1 ⊗ g`, followed by the identification of the targets
+(`SymplecticGeometry.relativeConeOrientationLineCross_def` and
+`SymplecticGeometry.relativeConeOrientationLineCrossOf_app_apply`). -/
 def relativeConeOrientationLineCross :
     relativeConeKPresheafOf (ModuleCat.of k k) N (Compacts.coeOrderHom (TopCat.of M)) p ⋙
         homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0 ⟶
@@ -535,49 +533,6 @@ lemma relativeConeOrientationLineCross_def :
             (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0))
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) :=
   (rfl)
-
-/-- **The components of `SymplecticGeometry.relativeConeOrientationLineCross`**: at `K`, the sign
-`(-1)^(dim F · p)` times `H⁰` of the cross product with the relative cycle
-`SymplecticGeometry.orientationCycle` on relative cones, followed by the map `X ⟶ Hom_k(L, X)`
-that `MonoidalClosed.unitNatIso` and precomposition with the coordinate
-`TauCeti.baseChangeOrientationModuleIsoUnit : L ≅ k` give. -/
-theorem relativeConeOrientationLineCross_app (K : (Compacts (TopCat.of M))ᵒᵖ) :
-    (relativeConeOrientationLineCross k F N p).app K = ((-1 : ℤ) ^ (finrank ℝ F * p)) •
-      (homologyMap ((relativeConeKPresheafZeroSectionCross N (ModuleCat.of k k) F p
-          (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
-          (orientationCycle_comp_d k F)).app K) 0 ≫
-        (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app
-          (HomologicalComplex.homology (((TopCat.KPresheaf.pullback (zeroSectionProd F M)).obj
-            (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
-              (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p))).obj K) 0)) := by
-  rw [relativeConeOrientationLineCross_def, NatTrans.comp_app,
-    relativeConeOrientationLineCrossOf_app, Preadditive.zsmul_comp, Category.assoc,
-    relativeConeKPresheafZeroSectionCross_def,
-    NatTrans.comp_app (relativeConeKPresheafOfCycleCross _ _ _ _ _ _), homologyMap_comp,
-    Category.assoc]
-  exact congrArg (fun h ↦ _ • (_ ≫ h))
-    ((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality _).symm
-
-/-- **The value of `SymplecticGeometry.relativeConeOrientationLineCross`**: it sends a class `u`
-to the map `l ↦ c(l) • (-1)^(dim F · p) • H⁰(e × -)(u)`, for the cross product with the relative
-cycle `e = SymplecticGeometry.orientationCycle` on relative cones and the coordinate `c` of
-`k ⊗ o_F` (`TauCeti.baseChangeOrientationModuleEquivSelf`). -/
-theorem relativeConeOrientationLineCross_app_apply (K : (Compacts (TopCat.of M))ᵒᵖ)
-    (u : ((relativeConeKPresheafOf (ModuleCat.of k k) N (Compacts.coeOrderHom (TopCat.of M))
-      p).obj K).homology 0)
-    (l : k ⊗[ℤ] orientationModule F) :
-    (((relativeConeOrientationLineCross k F N p).app K).hom u).hom l =
-      (baseChangeOrientationModuleEquivSelf F k l * (-1 : ℤ) ^ (finrank ℝ F * p) : k) •
-        (homologyMap ((relativeConeKPresheafZeroSectionCross N (ModuleCat.of k k) F p
-          (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
-          (orientationCycle_comp_d k F)).app K) 0).hom u := by
-  rw [relativeConeOrientationLineCross_def, NatTrans.comp_app, ModuleCat.hom_comp,
-    LinearMap.comp_apply, Functor.whiskerRight_app, Functor.whiskerRight_app,
-    ModuleCat.ihom_map_hom_apply, relativeConeOrientationLineCrossOf_app_apply, map_smul,
-    relativeConeKPresheafZeroSectionCross_def,
-    NatTrans.comp_app (relativeConeKPresheafOfCycleCross _ _ _ _ _ _), homologyMap_comp,
-    ModuleCat.hom_comp, LinearMap.comp_apply]
-  rfl
 
 omit [NormedSpace ℝ F] [FiniteDimensional ℝ F] in
 /-- On the relative term, read through local homology, the identification of the cone of
