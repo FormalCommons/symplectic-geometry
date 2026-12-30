@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Orientation
+import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
+import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Swap
 
 /-!
 # The restricted orientation data are compatible with the footprint maps
@@ -129,10 +131,45 @@ theorem restrictNormalIso_footprintMap :
   let := (σ.restrictAtlas s).regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
+  -- the equation of `σ`, with the fields at `t` and at `s` put into its two sides
   rw [o.restrictNormalIso_footprintMap_iff s h t,
     o.pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormalOrientationIso_hom s
       h t]
   conv_rhs => rw [o.sheafCompose_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv s h t]
+  -- both sides end with `ψ^* N_I`, for the footprint map `ψ : Y_J^t ↓∩ C_IJ → Y_I^t`
+  set NI := (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
+      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
+    (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
+    (o.normalIso I t).hom
+  simp only [Functor.map_comp, Category.assoc]
+  simp only [← Category.assoc]
+  congr 1
+  -- then with the move of the twist by `L` past `ψ^*`, once the rest of the right side is moved
+  -- inside that twist
+  simp only [Category.assoc]
+  conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+    Sheaf.pullbackSheafComposeIso_inv_naturality]
+  simp only [← Category.assoc]
+  congr 1
+  -- on the left, the moves of the twist by `L` past the pullbacks to the slices and past the base
+  -- change of their square become the move past the pushforward to `Y_J^t ↓∩ C_IJ`
+  simp only [Category.assoc, ← Functor.map_comp_assoc]
+  open TopCat.Sheaf in rw [reassoc_of%
+    (
+  pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
+      (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph J s t))
+      (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
+      (f' := ofHom (ContinuousMap.subtypeVal
+        ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+          (σ.restrictAtlas s).regLocusSlice h)))
+      (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
+      (congrArg ofHom (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm) _)]
+  simp only [← Functor.map_comp_assoc, Iso.hom_inv_id,
+    CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app_assoc]
+  -- both sides now start with that move, inside the twist by `Λ`
+  rw [Functor.map_comp_assoc]
+  refine whisker_eq _ ?_
   sorry
 
 end Orientation
