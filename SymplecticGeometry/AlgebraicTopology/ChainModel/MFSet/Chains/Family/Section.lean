@@ -34,8 +34,8 @@ equivariant maps to a space `X` with it, giving equivariant maps to `X × F`; th
 * `SymplecticGeometry.MFSet.Family.Section.res_val`: the elements of a section are compatible with
   the restrictions to faces.
 * `SymplecticGeometry.MFSet.Family.Section.map_id`,
-  `SymplecticGeometry.MFSet.Family.Section.map_comp`: the image under the identity is the section,
-  and the image under a composite is the image of the image.
+  `SymplecticGeometry.MFSet.Family.Section.map_map`: the image under the identity is the section,
+  and the image of the image is the image under the composite.
 
 ## References
 
@@ -98,13 +98,37 @@ theorem map_val (e : F.Section) (φ : F.Hom G) (i : Y.ι) : (e.map φ).val i = �
 theorem map_id (e : F.Section) : e.map (Hom.id F) = e :=
   Section.ext fun i => by rw [map_val, Hom.id_app]
 
-/-- The image of a section under a composite of morphisms of families is the image of its image. -/
+/-- The image under `ψ` of the image under `φ` of a section is its image under `φ.comp ψ`. -/
 @[simp]
-theorem map_comp (e : F.Section) (φ : F.Hom G) (ψ : G.Hom H) :
-    e.map (φ.comp ψ) = (e.map φ).map ψ :=
+theorem map_map (e : F.Section) (φ : F.Hom G) (ψ : G.Hom H) :
+    (e.map φ).map ψ = e.map (φ.comp ψ) :=
   Section.ext fun i => by rw [map_val, map_val, map_val, Hom.comp_app]
 
 end Section
+
+section Morphisms
+
+variable {F G H : Family.{u, v} Y}
+
+namespace Section
+
+/-- The image of a section under the identity morphism of the category of families is the
+section: `SymplecticGeometry.MFSet.Family.Section.map_id` for `𝟙 F`. -/
+@[simp]
+theorem map_categoryId (e : F.Section) : e.map (𝟙 F) = e := by
+  rw [id_eq_homId, map_id]
+
+/-- The image of a section under a composite `φ ≫ ψ` in the category of families is its image
+under `φ.comp ψ`, the form to which `SymplecticGeometry.MFSet.Family.Section.map_map` rewrites
+`(e.map φ).map ψ`. -/
+@[simp]
+theorem map_categoryComp (e : F.Section) (φ : F ⟶ G) (ψ : G ⟶ H) :
+    e.map (φ ≫ ψ) = e.map (φ.comp ψ) := by
+  rw [comp_eq_homComp]
+
+end Section
+
+end Morphisms
 
 end Family
 
