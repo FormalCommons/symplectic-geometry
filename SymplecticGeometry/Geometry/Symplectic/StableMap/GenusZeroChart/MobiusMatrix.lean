@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.GluingChart
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Neck
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
@@ -106,10 +107,8 @@ theorem genusZeroChart_pt_eq (e : (genusZeroTree b₀).Flag × Bool) (u : ℂ) :
 
 /-- The vector `Z e *ᵥ ![u, 1]` of a point with coordinate `u` at a branch is nonzero. -/
 theorem genusZeroMobiusMatrix_mulVec_ne_zero (e : (genusZeroTree b₀).Flag × Bool) (u : ℂ) :
-    (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![u, 1] ≠ 0 := by
-  have h := (smul_ne_zero_iff_ne (genusZeroMobiusMatrix ζ e)).2
-    (toHomogeneous_ne_zero (u : OnePoint ℂ))
-  rwa [Units.smul_def, Matrix.smul_eq_mulVec, toHomogeneous_coe] at h
+    (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![u, 1] ≠ 0 :=
+  Matrix.mulVec_vecCons_one_ne_zero (genusZeroMobiusMatrix ζ e).det_ne_zero u
 
 /-- **Homogeneous coordinates of the special points** of `genusZeroTree b₀`: at the flag point of
 a branch `e`, the vector `Z e *ᵥ ![0, 1]` of the point with coordinate `0`, where

@@ -73,13 +73,15 @@ orientation of `unstableTangent g hf r`, which the differential of `B.q` at `r`
 (`SymplecticGeometry.unstableTangentChartKerEquiv`) followed by `B.unstableEquivKer.symm` carries
 to an orientation of `B.unstable`. Suppose that the closed ball of radius `ρ` lies in the target
 of `B.q` and that `B.q.symm w`, for `w` in it, lies in the unstable set of `r` exactly when
-`B.P w = 0`. Let `x₀` be a point of the unstable set of `r` whose orbit lies in the source of
-`B.q`, with readings in the open ball of radius `ρ`, at every time `u ≤ 0`; let `s` be a time,
-`e` a chart of the maximal `C¹` atlas at `φ_s x₀`, `D` the linear equivalence given by the
-differential of `e` from the tangent space of the unstable set at `φ_s x₀` onto a subspace `V`
-of `E`, and `H` a topological complement of `V`.
+`B.P w = 0`.
 
-Then for every small `δ > 0` the following holds. Let `wₙ`, `w₀`, `tₙ`, `τₙ`, `τ₀` be as in
+Then for every small `δ > 0` the following holds; the set of such `δ` depends only on `B`, `r`,
+`or`, `ρ` and the hypotheses above, so that `δ` may be chosen before the point `x₀` below. Let
+`x₀` be a point of the unstable set of `r` whose orbit lies in the source of `B.q`, with readings
+in the open ball of radius `ρ`, at every time `u ≤ 0`; let `s` be a time, `e` a chart of the
+maximal `C¹` atlas at `φ_s x₀`, `D` the linear equivalence given by the differential of `e` from
+the tangent space of the unstable set at `φ_s x₀` onto a subspace `V` of `E`, and `H` a
+topological complement of `V`. Let `wₙ`, `w₀`, `tₙ`, `τₙ`, `τ₀` be as in
 `NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto`
 for `δ`, and suppose that `φ_{tₙ} (B.read wₙ)` tends to `x₀`. Write `Aₙ` for the derivative of the
 time-`(tₙ + s)` map at `B.read wₙ`, read through `B.addL` and the differential of `B.q` at the
@@ -96,18 +98,18 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
     (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
     {ρ : ℝ} (hρq : closedBall (0 : E) ρ ⊆ B.q.target)
     (hU : ∀ w ∈ closedBall (0 : E) ρ,
-      (B.q.symm w ∈ (negGradientFlow g hf).unstableSet r ↔ B.P w = 0))
-    {x₀ : M} (hx₀ : x₀ ∈ (negGradientFlow g hf).unstableSet r)
-    (hs : ∀ u ≤ 0, negGradientFlow g hf u x₀ ∈ B.q.source ∧
-      ‖B.q (negGradientFlow g hf u x₀)‖ < ρ)
-    (s : ℝ) {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
-    (hse : negGradientFlow g hf s x₀ ∈ e.source) {V H : Submodule ℝ E}
-    (D : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r)
-      (negGradientFlow g hf s x₀)) ≃ₗ[ℝ] V)
-    (hD : ∀ v, (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x₀) (v : E))
-    (hH : V.IsTopCompl H) :
+      (B.q.symm w ∈ (negGradientFlow g hf).unstableSet r ↔ B.P w = 0)) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ᶠ δ in 𝓝[>] 0,
+      ∀ {x₀ : M} (hx₀ : x₀ ∈ (negGradientFlow g hf).unstableSet r)
+        (hs : ∀ u ≤ 0, negGradientFlow g hf u x₀ ∈ B.q.source ∧
+          ‖B.q (negGradientFlow g hf u x₀)‖ < ρ)
+        (s : ℝ) {e : OpenPartialHomeomorph M E}, e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M →
+        negGradientFlow g hf s x₀ ∈ e.source → ∀ {V H : Submodule ℝ E}
+        (D : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet r)
+          (negGradientFlow g hf s x₀)) ≃ₗ[ℝ] V),
+        (∀ v, (D v : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x₀) (v : E)) →
+        ∀ hH : V.IsTopCompl H,
       ∀ (w : ℕ → B.stable × B.unstable) (w₀ : B.stable × B.unstable) (t : ℕ → ℝ)
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
@@ -144,7 +146,7 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
               (unstableSetOrientation g hf hr or (Flow.isInvariant_unstableSet _ r s hx₀)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   filter_upwards [B.exists_tendsto_zero_and_eventually_map_range_prod_eq_and_det_pos_of_tendsto hr
-    hind hind'] with δ hδ w w₀ t τ τ₀ hw hτ ht hw₀q hw₀ hwn hx
+    hind hind'] with δ hδ x₀ hx₀ hs s e he hse V H D hD hH w w₀ t τ τ₀ hw hτ ht hw₀q hw₀ hwn hx
   obtain ⟨τ', hτ'0, hτ'⟩ := hδ w w₀ t τ τ₀ hw hτ ht hw₀q hw₀ hwn
   have hq₁ := B.mem_maximalAtlas_one
   -- The slopes at the end of the passage, read as linear maps from `ker B.P` to `range B.P`.
