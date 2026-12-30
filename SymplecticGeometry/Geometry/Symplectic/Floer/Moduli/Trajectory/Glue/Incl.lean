@@ -146,11 +146,8 @@ theorem glueSmoothingIso_symm_mk
     (glueSmoothingIso h ha).symm (⟨c, z⟩ : Σ _ : (D.glue a t h ha).V, OnePoint ℂ) =
       ⟨c, (D.glueCoord a t
         (D.toTreeCurve.smoothingComponentEquiv _ h D.eq_of_det_specialVector_eq_zero c))⁻¹ •
-          z⟩ := by
-  conv_lhs => rw [← smul_inv_smul (D.glueCoord a t
-    (D.toTreeCurve.smoothingComponentEquiv _ h D.eq_of_det_specialVector_eq_zero c)) z,
-    ← glueSmoothingIso_mk h ha]
-  exact AuxiliaryIso.symm_apply_apply _ _
+          z⟩ :=
+  TreeCurve.moveSpecialPointsIsoOfSmul_symm_mk _ _ c z
 
 /-- The isomorphism `TrajectoryDomain.glueSmoothingIso` sends each branch of a node of the
 smoothed tree to the same branch of the glued domain, whose nodes are those of the smoothed

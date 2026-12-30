@@ -31,6 +31,8 @@ and on the branches.
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPointsIsoOfSmul_mk` and
   `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_moveSpecialPointsIsoOfSmul_mk`:
   the isomorphism and its map of glued curves act on the component `v` by `z ↦ g v • z`.
+* `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPointsIsoOfSmul_symm_mk`: the inverse of
+  the isomorphism acts on the component `v` by `z ↦ (g v)⁻¹ • z`.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchEquiv_moveSpecialPointsIsoOfSmul`: the
   isomorphism is the identity on the branches.
 -/
@@ -77,6 +79,15 @@ theorem moveSpecialPointsIsoOfSmul_mk (v : C.V) (z : OnePoint ℂ) :
   -- The moved tree has the branches of `C` only up to unfolding, so `rw` cannot use the lemma.
   exact (TreeCurve.Iso.ofBranchEquiv_apply ..).trans
     (Sigma.ext rfl (heq_of_eq (Diffeomorph.constSmul_apply _ _)))
+
+/-- The inverse of `TreeCurve.moveSpecialPointsIsoOfSmul` sends the point `z` of a component `v`
+to the point `(g v)⁻¹ • z` of `v`. -/
+@[simp]
+theorem moveSpecialPointsIsoOfSmul_symm_mk (v : C.V) (z : OnePoint ℂ) :
+    (moveSpecialPointsIsoOfSmul hx hg).symm (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) =
+      ⟨v, (g v)⁻¹ • z⟩ := by
+  conv_lhs => rw [← smul_inv_smul (g v) z, ← moveSpecialPointsIsoOfSmul_mk hx hg]
+  exact AuxiliaryIso.symm_apply_apply _ _
 
 /-- The isomorphism `TreeCurve.moveSpecialPointsIsoOfSmul` sends each branch of a node of `C` to
 the same branch of the moved tree, whose nodes are those of `C`. -/
