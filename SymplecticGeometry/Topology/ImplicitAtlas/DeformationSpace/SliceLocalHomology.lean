@@ -80,8 +80,8 @@ theorem isManifoldBoundaryPair_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
         𝒜.footprintMap_mem_boundary_iff, mem_preimage]
 
 /-- **The domain of the slice is a manifold with boundary.** For `I ⊆ J ⊆ B`, the product
-`E_(B ∖ I) × Y_IJ` satisfies `IsManifoldBoundaryPair` in dimension `d + dim E_B`, with the
-boundary slice `deformationSliceBoundary hIJ hJB` of the points over `∂X_J`. -/
+`E_(B ∖ I) × Y_IJ` satisfies `IsManifoldBoundaryPair` in dimension `d + dim E_B`, with
+boundary the boundary slice `deformationSliceBoundary hIJ hJB` of the points over `∂X_J`. -/
 theorem isManifoldBoundaryPair_univ_deformationSlice {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) :
     IsManifoldBoundaryPair (univ : Set (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ))
