@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import SymplecticGeometry.Algebra.Ring.ULift
 public import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
 
 /-!
@@ -73,10 +74,6 @@ lemma hom_semilinearMapAddEquiv_apply {R : Type u} {S : Type v} [Ring R] [Ring S
     {M : ModuleCat.{w} R} {N : ModuleCat.{w} S} (g : M →ₛₗ[f] N) (x : M) :
     (semilinearMapAddEquiv f M N g).hom x = g x :=
   (rfl)
-
-/-- The cast `ULift ℤ →+* R` of integers into a ring `R`, through `ULift.down`. -/
-abbrev _root_.ULift.intCastRingHom (R : Type*) [Ring R] : ULift.{u} ℤ →+* R :=
-  (Int.castRingHom R).comp ULift.ringEquiv.toRingHom
 
 /-- The cast `x ↦ (x.down.down : R)` from the universe lift of the `ULift ℤ`-module `ULift ℤ` to
 a ring `R` of the larger universe, with scalars restricted along the cast `ULift ℤ →+* R`. -/

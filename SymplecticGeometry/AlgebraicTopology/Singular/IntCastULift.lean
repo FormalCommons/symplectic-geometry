@@ -216,6 +216,7 @@ theorem uliftIntCastChainsHom_apply (X : TopCat.{v}) (n : ℕ)
 
 /-- The change of universe and of coefficients sends a singular simplex `σ` of `X` with
 coefficient `m` to the lifted simplex with coefficient `(m.down : R)`. -/
+@[simp]
 theorem uliftIntCastChainsHom_simplexChain (X : TopCat.{v}) {n : ℕ} (σ : (toSSet.obj X) _⦋n⦌)
     (m : ULift.{v} ℤ) :
     uliftIntCastChainsHom R X n (simplexChain σ m) =
