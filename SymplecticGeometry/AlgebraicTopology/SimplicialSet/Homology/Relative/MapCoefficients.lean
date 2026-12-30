@@ -82,14 +82,6 @@ def mapChainComplexIso (P : SSetPair.{w}) :
       ((SSet.chainComplexFunctorObjCompMapIso F R).app P.right)
       ((SSet.chainComplexFunctorObjCompMapIso F R).hom.naturality P.hom) (by simp))
 
-/-- The quotient map `C(X; R) ⟶ C(P; R)` of a pair stays an epimorphism after `F` is applied
-termwise, since `F`, being right exact, preserves epimorphisms. -/
-instance epi_map_chainComplexπ (P : SSetPair.{w}) :
-    Epi ((F.mapHomologicalComplex (ComplexShape.down ℕ)).map (P.chainComplexπ R)) :=
-  HomologicalComplex.epi_of_epi_f _ fun n ↦ by
-    rw [Functor.mapHomologicalComplex_map_f]
-    infer_instance
-
 /-- The comparison `SSetPair.mapChainComplexIso` is compatible with the quotient maps from the
 chains of the larger simplicial set. -/
 @[reassoc]
