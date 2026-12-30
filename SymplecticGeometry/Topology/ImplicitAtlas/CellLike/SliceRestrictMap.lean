@@ -26,10 +26,6 @@ the closed stratum of `t`, so that `Y_I^s ⊆ ∂Y_I^t`. Write `C_IJ = regLocusS
   two slices commute with these inclusions and the inclusion `Y_I^s → ∂Y_I^t`.
 * `preimage_inclusion_comp_regStratumIio_inter_regLocusSlice`: under a map to `Y_J^s`, the
   preimages of `C_IJ ∩ ∂Y_J^t` and of `C_IJ ∩ Y_J^s` agree.
-* `regStratumSliceInteriorToPreimage h s`: the map from the manifold interior of `C_IJ ∩ Y_J^s`
-  to the preimage of that slice in the manifold interior of `Y_J^s`, with
-  `isLocalHomeomorph_regStratumSliceInteriorToPreimage` and
-  `restrictPreimage_comp_regStratumSliceInteriorToPreimage`.
 * `sliceNormalOrientationIso_restrictMap`: the slice comparisons
   `regStratumSliceNormalOrientationIso` of `C_IJ ∩ Y_J^s` and
   `regStratumIioSliceNormalOrientationIso` of `C_IJ ∩ ∂Y_J^t` commute with the restriction maps
@@ -154,51 +150,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
   (k : Type u) [CommRing k]
-
-/-- The manifold interior `D°` of the slice `D = C_IJ ∩ Y_J^s` maps into the preimage of `D` in
-the manifold interior `Y_J^s°` of the closed stratum: by
-`SymplecticGeometry.IsNormalCoordinate.interior_eq`, a point of `D°` lies in `Y_J^s°`. -/
-def regStratumSliceInteriorToPreimage {I J : Finset A} (h : I ⊆ J) (s : S) :
-    letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-    letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-    C((modelWithCornersHalfSpaceOrSelf.{u}
-        (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
-          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h),
-      ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
-        (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)) ⁻¹'
-          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) :=
-  letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-  letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-  ⟨fun y ↦ ⟨⟨y.val.val, Set.ext_iff.1 (σ.isNormalCoordinate_regStratumSlice h s).interior_eq
-    y.val |>.1 y.property⟩, y.val.property⟩, by fun_prop⟩
-
-/-- `regStratumSliceInteriorToPreimage`, followed by the map from the preimage of `D` in `Y_J^s°`
-to `D`, is the inclusion `D° → D`. -/
-theorem restrictPreimage_comp_regStratumSliceInteriorToPreimage {I J : Finset A} (h : I ⊆ J)
-    (s : S) :
-    letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-    letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-    ((ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
-        (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
-          (σ.regStratumIic J s))).restrictPreimage (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)).comp
-        (σ.regStratumSliceInteriorToPreimage h s) =
-      ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
-        (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
-          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) :=
-  (rfl)
-
-/-- `regStratumSliceInteriorToPreimage` is a local homeomorphism. -/
-theorem isLocalHomeomorph_regStratumSliceInteriorToPreimage {I J : Finset A} (h : I ⊆ J)
-    (s : S) : IsLocalHomeomorph (σ.regStratumSliceInteriorToPreimage h s) := by
-  let := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-  let := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
-  refine IsLocalHomeomorph.of_comp (g := (ContinuousMap.subtypeVal _).restrictPreimage _) ?_
-    (((modelWithCornersHalfSpaceOrSelf _).isOpenEmbedding_subtypeVal_interior
-      (σ.regStratumIic J s)).isLocalHomeomorph.restrictPreimage _)
-    (σ.regStratumSliceInteriorToPreimage h s).continuous
-  rw [← ContinuousMap.coe_comp, restrictPreimage_comp_regStratumSliceInteriorToPreimage]
-  exact ((modelWithCornersHalfSpaceOrSelf _).isOpenEmbedding_subtypeVal_interior
-    _).isLocalHomeomorph
 
 /-! The proof of `sliceNormalOrientationIso_restrictMap` names the same dimensions and twist many
 times; these local notations abbreviate them. -/
@@ -384,10 +335,10 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   have hfJ : IsLocalHomeomorph 𝔧 :=
     ((𝓗 (𝔡 s J)).isOpenEmbedding_subtypeVal_interior (σ.regStratumIic J s)).isLocalHomeomorph
   have hνJ := (𝔫).comp_of_finrank_eq (I₀ := 𝓔 (𝔡 s J)) hfJ rfl
-  let φJ := σ.regStratumSliceInteriorToPreimage h s
-  have hφJ : IsLocalHomeomorph φJ := σ.isLocalHomeomorph_regStratumSliceInteriorToPreimage h s
+  let φJ := (𝔫).interiorToPreimage
+  have hφJ : IsLocalHomeomorph φJ := (𝔫).isLocalHomeomorph_interiorToPreimage
   rw [pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
-    𝔫 k hfJ hνJ _ hφJ hj (σ.restrictPreimage_comp_regStratumSliceInteriorToPreimage h s) rfl]
+    𝔫 k hfJ hνJ _ hφJ hj (𝔫).restrictPreimage_comp_interiorToPreimage rfl]
   -- move the restriction map of `Y_J^s` on the left past the twist and the identifications of
   -- inverse images, next to the comparison along `Y_J^s° → Y_J^s`
   conv_lhs => rw [← Functor.map_comp_assoc, ← Functor.map_comp,
