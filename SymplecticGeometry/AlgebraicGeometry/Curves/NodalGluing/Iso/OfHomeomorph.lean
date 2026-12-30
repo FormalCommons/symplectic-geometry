@@ -40,7 +40,9 @@ Tau Ceti's `TauCeti.NodalGluing.Iso.ofHolomorphicLift` and
 For marked curves, if moreover `h` carries the image in the glued curve of each mark to the image
 of the mark with the same label, the isomorphism is an arrow `TauCeti.NodalGluing.AuxiliaryIso`
 with the identity permutation, and it is the only arrow inducing `h`
-(`TauCeti.NodalGluing.AuxiliaryIso.existsUnique_gluedCurveHomeomorph_eq_of_eventually`). Marks
+(`TauCeti.NodalGluing.AuxiliaryIso.existsUnique_gluedCurveHomeomorph_eq_of_eventually`; that
+every arrow inducing such an `h` has the identity permutation needs no holomorphy, and is
+`TauCeti.NodalGluing.AuxiliaryIso.perm_eq_one_iff_forall_gluedCurveHomeomorph_mk_point`). Marks
 are not flag points, so a mark is the only point of the normalization with its image in the
 glued curve (`TauCeti.NodalGluing.Marking.mk_eq_mk_point_iff`). For trees of spheres this gives
 an arrow `C.toAuxiliaryMarkedCurve ⟶ C'.toAuxiliaryMarkedCurve`.
@@ -130,8 +132,10 @@ pairs finitely many, and let `h : GluedCurve d ≃ₜ GluedCurve d'` carry the i
 each label `l` of `m` to the image of the mark of `l` of `m'`, and be covered, near each point `x`
 of the normalization off a closed discrete set `S`, by a map of the normalizations that is
 holomorphic at `x`. Then, for every smoothness level `n`, there is a unique arrow
-`e : AuxiliaryIso 𝓘(ℂ) n m m'` with `e.toIso.gluedCurveHomeomorph = h`, and every arrow that
-induces `h` has the identity as its permutation of the auxiliary labels. -/
+`e : AuxiliaryIso 𝓘(ℂ) n m m'` with `e.toIso.gluedCurveHomeomorph = h`. Its permutation of the
+auxiliary labels is the identity, by
+`AuxiliaryIso.perm_eq_one_iff_forall_gluedCurveHomeomorph_mk_point`, which needs none of these
+hypotheses. -/
 theorem AuxiliaryIso.existsUnique_gluedCurveHomeomorph_eq_of_eventually (n : WithTop ℕ∞)
     {N R : Type*} {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
     (h : GluedCurve d ≃ₜ GluedCurve d')
@@ -140,16 +144,12 @@ theorem AuxiliaryIso.existsUnique_gluedCurveHomeomorph_eq_of_eventually (n : Wit
     {S : Set (Σ i, X i)} (hS : Sᶜ ∈ codiscrete (Σ i, X i))
     (hh : ∀ x ∉ S, ∃ g : (Σ i, X i) → Σ i, X' i, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g x ∧
       ∀ᶠ y in 𝓝 x, Quotient.mk (gluedRelSetoid d') (g y) = h (Quotient.mk (gluedRelSetoid d) y)) :
-    (∃! e : AuxiliaryIso 𝓘(ℂ) n m m', e.toIso.gluedCurveHomeomorph = h) ∧
-      ∀ e : AuxiliaryIso 𝓘(ℂ) n m m', e.toIso.gluedCurveHomeomorph = h → e.perm = 1 := by
+    ∃! e : AuxiliaryIso 𝓘(ℂ) n m m', e.toIso.gluedCurveHomeomorph = h := by
   obtain ⟨f, hf, hu⟩ := existsUnique_iso_gluedCurveHomeomorph_eq_of_eventually n h hS hh
   have hp (l : N ⊕ R) : f (m.point l) = m'.point l :=
     (m'.mk_eq_mk_point_iff l _).1 (by rw [← Iso.gluedCurveHomeomorph_mk, hf, hm])
-  let e₀ : AuxiliaryIso 𝓘(ℂ) n m m' := ⟨f, 1, fun a ↦ hp (.inl a), fun j ↦ hp (.inr j)⟩
-  have he₀ (e : AuxiliaryIso 𝓘(ℂ) n m m') (he : e.toIso.gluedCurveHomeomorph = h) : e = e₀ :=
-    AuxiliaryIso.toIso_injective (hu e.toIso he)
-  refine ⟨⟨e₀, hf, he₀⟩, fun e he ↦ ?_⟩
-  rw [he₀ e he]
+  exact ⟨⟨f, 1, fun a ↦ hp (.inl a), fun j ↦ hp (.inr j)⟩, hf,
+    fun e he ↦ AuxiliaryIso.toIso_injective (hu e.toIso he)⟩
 
 end NodalGluing
 

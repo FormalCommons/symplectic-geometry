@@ -51,10 +51,10 @@ restriction to `q⁻¹ U` of the unit of `i^* ⊣ i_*` followed by `IsOpen.sheaf
 (`IsOpen.sheafRestrict_map_unit_comp_sheafRestrictPushforwardIso_hom_naturality`), the isomorphism
 `TopologicalSpace.Opens.sheafRestrictPushforwardIso` for `i` written as `ContinuousMap.subtypeVal`
 as in the rest of this file; that composite is the component at `F` of the inverse
-of Tau Ceti's isomorphism `CategoryTheory.Adjunction.sheafPullbackIso` between the two left
+of `TopologicalSpace.Opens.pullbackIsoSheafRestrict`, the isomorphism between the two left
 adjoints of `i_*`
-(`TopologicalSpace.Opens.sheafPullbackIso_inv_app_eq_sheafRestrict_map_unit_comp`); the lift
-then follows since the inclusion of the invariant sections is a monomorphism.
+(`TopologicalSpace.Opens.pullbackIsoSheafRestrict_inv_app_eq_sheafRestrict_map_unit_comp`); the
+lift then follows since the inclusion of the invariant sections is a monomorphism.
 
 The construction and the proofs follow those of
 `SymplecticGeometry.EquivariantStructure.invariantPushforwardPullbackCompIso`, and the proofs of
