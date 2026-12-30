@@ -27,7 +27,7 @@ spheres `T`, such as `c.fibreTreeIso b₀ : c.fibre b₀ ⟶ c.fibreTree b₀` f
 * for `‖σ e‖ < 1`, `‖τ f‖ < 1` and points `x j` off the discs of radius `2` of `ζ`, the closed
   discs of radius `1` in the moved coordinates `Z e * !![1, σ e; 0, 1]` fit the necks
   (`CurveChart.BranchCoordinates.neckDiscs_reglueVector`), by
-  `TreeCurve.RadiusTwoDiscs.neckDiscs_mul`;
+  `TreeCurve.RadiusTwoDiscs.neckDiscs_reglue`;
 * if moreover `x` is a position of the auxiliary marks, two special points of one component of
   `T` with dependent vectors are equal
   (`CurveChart.BranchCoordinates.eq_of_det_reglueVector_eq_zero`).
@@ -42,8 +42,9 @@ for a parameter of `ζ.parameters` with that restriction, which holds at `(0, 0,
 Both results come from one fact: through `φ`, the vector of each special point of `T` gives the
 image of a point of the curve over `b₀` (the moved node, the mark or the point `x j`), and these
 points are pairwise distinct and lie off the discs of `ζ` at the other branches. The step from
-the discs of radius `2` to the discs of radius `1` follows the proof of
-`StableCurve.TreeCurve.eventually_neckDiscs_reglue`, with the marks `inr j` at the points of `x`.
+the discs of radius `2` to the discs of radius `1` is
+`StableCurve.TreeCurve.RadiusTwoDiscs.neckDiscs_reglue`, the step that
+`StableCurve.TreeCurve.eventually_neckDiscs_reglue` takes at each nearby parameter.
 
 ## Main definitions
 
@@ -211,21 +212,17 @@ theorem neckDiscs_reglueVector (hσ : ∀ e, ‖σ e‖ < 1) {τ : (c.fibre b₀
     T.NeckDiscs (fun e ↦ (ζ.mobiusMatrix φ e : Matrix (Fin 2) (Fin 2) ℂ) *
         !![1, σ (φ.toIso.branchEquiv.symm e); 0, 1])
       (ζ.reglueVector φ σ x) (τ ∘ φ.toIso.edgeEquiv.symm) fun _ ↦ 1 := by
-  have hZ : T.RadiusTwoDiscs (fun e ↦ (ζ.mobiusMatrix φ e : Matrix (Fin 2) (Fin 2) ℂ))
-      (Sum.elim (fun e ↦ ζ.specialVector φ (.inl e)) fun k ↦ ζ.reglueVector φ σ x (.inr k)) :=
-    ⟨(ζ.radiusTwoDiscs_mobiusMatrix φ).pairwise_disjoint, fun e k hk u hu h ↦ by
-      obtain ⟨e, rfl⟩ := φ.toIso.branchEquiv.surjective e
-      refine movedPoint_inr_notMem_disc φ (σ := σ) hxd k e ?_
-      rw [← eq_of_apply_eq_of_det_eq_zero φ (ζ.mobiusMatrix_mulVec_ne_zero φ _ u)
-        (ζ.reglueVector_ne_zero φ σ x (.inr k)) (ζ.apply_pt φ e u)
-        ((apply_movedPoint ζ φ σ x hx (.inr k)).trans (by rw [hk, Marking.specialPoint_inl]))
-        h]
-      exact ζ.pt_mem_disc hu⟩
-  have h := hZ.neckDiscs_mul (fun e ↦ (ζ.mobiusMatrix φ e).det_ne_zero)
-    (σ := fun e ↦ σ (φ.toIso.branchEquiv.symm e)) (τ := τ ∘ φ.toIso.edgeEquiv.symm) one_pos
-    (fun e ↦ by linarith [hσ (φ.toIso.branchEquiv.symm e)]) (fun f ↦ by simpa using hτ _)
-  convert h using 1
-  ext (e | k) <;> rfl
+  rw [reglueVector_def]
+  refine (ζ.radiusTwoDiscs_mobiusMatrix φ).neckDiscs_reglue
+    (fun e ↦ (ζ.mobiusMatrix φ e).det_ne_zero) (fun _ ↦ hσ _) (fun _ ↦ hτ _)
+    fun e j hj u hu h ↦ ?_
+  obtain ⟨e, rfl⟩ := φ.toIso.branchEquiv.surjective e
+  refine movedPoint_inr_notMem_disc φ (σ := σ) hxd (.inr j) e ?_
+  rw [← eq_of_apply_eq_of_det_eq_zero φ (ζ.mobiusMatrix_mulVec_ne_zero φ _ u)
+    (ζ.reglueVector_ne_zero φ σ x (.inr (.inr j))) (ζ.apply_pt φ e u)
+    ((apply_movedPoint ζ φ σ x hx (.inr (.inr j))).trans (by rw [hj, Marking.specialPoint_inl]))
+    (by rwa [reglueVector_inr_inr])]
+  exact ζ.pt_mem_disc hu
 
 /-- **Special points with dependent vectors at a regluing parameter are equal**: the hypothesis
 `hy` of `TreeCurve.smoothing` for the vectors `ζ.reglueVector φ σ x`. For positions `σ` of the
