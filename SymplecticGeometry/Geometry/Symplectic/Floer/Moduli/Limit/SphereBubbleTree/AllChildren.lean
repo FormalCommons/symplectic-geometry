@@ -311,9 +311,9 @@ omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 /-- **Readings along a subsequence, extended to every step.** Let `SA z` and `SB z` be trees of
 `L` at its bubbling points in the two charts, embedded in `T` by `fA z` and `fB z`, and let `D₀`
 be readings and centres of the levels of `T` for them (`BubbleLevelTree.ReadingsAndCentres`). Let
-`D'` be readings and centres for the same trees read along a strictly increasing `Ψ`, as trees of
-`L.compStrictMono hΨ`. Then there are readings and centres `D` for the trees `SA z` and `SB z`
-that are those of `D'` at the steps of `Ψ`. -/
+`D'` be readings and centres for the same trees read along a strictly increasing `Ψ`. Then there
+are readings and centres `D` for the trees `SA z` and `SB z` that are those of `D'` at the steps
+of `Ψ`. -/
 private theorem exists_readings_extend {e : M → F} {x : ℕ → Trajectory σ γx γy β}
     {a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}}
     {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ} {δ η : ℝ}
@@ -332,55 +332,44 @@ private theorem exists_readings_extend {e : M → F} {x : ℕ → Trajectory σ 
     (D₀ : T.ReadingsAndCentres (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
       (fun z ↦ (SB z).toBubbleTreeLevels) (fun z ↦ fB z))
     {Ψ : ℕ → ℕ} (hΨ : StrictMono Ψ)
-    (hA' : ∀ z : (L.compStrictMono hΨ).affine.bubblingZ, z.val ∈ L.affine.bubblingZ)
-    (hB' : ∀ z : (L.compStrictMono hΨ).atInfty.bubblingZ, z.val ∈ L.atInfty.bubblingZ)
     (D' : T.ReadingsAndCentres
-      (fun z ↦ ((SA ⟨z.val, hA' z⟩).compStrictMono hΨ
-        (IsConvergentRoot.comp_strictMono hΨ)).toBubbleTreeLevels)
-      (fun z ↦ fA ⟨z.val, hA' z⟩)
-      (fun z ↦ ((SB ⟨z.val, hB' z⟩).compStrictMono hΨ
-        (IsConvergentRoot.comp_strictMono hΨ)).toBubbleTreeLevels)
-      (fun z ↦ fB ⟨z.val, hB' z⟩)) :
+      (fun z ↦ ((SA z).compStrictMono hΨ (IsConvergentRoot.comp_strictMono hΨ)).toBubbleTreeLevels)
+      (fun z ↦ fA z)
+      (fun z ↦ ((SB z).compStrictMono hΨ (IsConvergentRoot.comp_strictMono hΨ)).toBubbleTreeLevels)
+      (fun z ↦ fB z)) :
     ∃ D : T.ReadingsAndCentres (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
         (fun z ↦ (SB z).toBubbleTreeLevels) (fun z ↦ fB z),
       (∀ c m, D.R c (Ψ m) = D'.R c m) ∧ ∀ c m, D.p c (Ψ m) = D'.p c m := by
   classical
   obtain ⟨Rd₀, p₀, hR₀, hRA₀, hRB₀, hpA₀, hpA₀₀, hpB₀, hpB₀₀⟩ := D₀
   obtain ⟨Rd', p', hR', hRA', hRB', hpA', hpA₀', hpB', hpB₀'⟩ := D'
-  let eA (z : L.affine.bubblingZ) : (L.compStrictMono hΨ).affine.bubblingZ :=
-    ⟨z.val, (L.affine.compStrictMono_bubblingZ hΨ).symm ▸ z.property⟩
-  let eB (z : L.atInfty.bubblingZ) : (L.compStrictMono hΨ).atInfty.bubblingZ :=
-    ⟨z.val, (L.atInfty.compStrictMono_bubblingZ hΨ).symm ▸ z.property⟩
   have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hΨ
   -- The equations of the readings and centres along `Ψ`, for the trees of `L` read along `Ψ`.
-  -- These trees are indexed by the bubbling points of the limit along `Ψ`, which are those of `L`
-  -- (`eA`, `eB`), and their levels are those of the trees of `L`; a rewrite cannot change the
-  -- index, since the types of the levels depend on it, so the steps are given as terms.
   have hRdA (z : L.affine.bubblingZ) (i : (SA z).ι) (m : ℕ) (w : OnePoint ℂ) :
       Rd' (fA z i) m w = (SA z).levelCoord i (Ψ m) (equivRealProdCLM (affineChart w)) :=
-    (hRA' (eA z) i m w).trans (SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono
+    (hRA' z i m w).trans (SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono
       (SA z).toBubbleTreeLevels hΨ (hP z.val) i m _)
   have hRdB (z : L.atInfty.bubblingZ) (i : (SB z).ι) (m : ℕ) (w : OnePoint ℂ) :
       Rd' (fB z i) m w = (SB z).levelCoord i (Ψ m) (equivRealProdCLM (invChart w)) :=
-    (hRB' (eB z) i m w).trans (SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono
+    (hRB' z i m w).trans (SmoothTwoForm.BubbleTreeLevels.levelCoord_compStrictMono
       (SB z).toBubbleTreeLevels hΨ (hP z.val) i m _)
   have hpA'' (z : L.affine.bubblingZ) (j : (SA z).ι) (hj : j ≠ (SA z).root) (m : ℕ) :
       p' (fA z j) m = (SA z).s' j (Ψ m) :=
-    (congrFun (hpA' (eA z) j hj) m).trans (congrFun
+    (congrFun (hpA' z j hj) m).trans (congrFun
       (SmoothTwoForm.BubbleTreeLevels.compStrictMono_s' (SA z).toBubbleTreeLevels hΨ (hP z.val) j)
       m)
   have hpB'' (z : L.atInfty.bubblingZ) (j : (SB z).ι) (hj : j ≠ (SB z).root) (m : ℕ) :
       p' (fB z j) m = (SB z).s' j (Ψ m) :=
-    (congrFun (hpB' (eB z) j hj) m).trans (congrFun
+    (congrFun (hpB' z j hj) m).trans (congrFun
       (SmoothTwoForm.BubbleTreeLevels.compStrictMono_s' (SB z).toBubbleTreeLevels hΨ (hP z.val) j)
       m)
   have hpA₀'' (z : L.affine.bubblingZ) (m : ℕ) : p' (fA z (SA z).root) m =
       (SA z).s (SA z).root (Ψ m) + (SA z).ε (SA z).root (Ψ m) • (SA z).s' (SA z).root (Ψ m) :=
-    hpA₀' (eA z) m
+    hpA₀' z m
   have hpB₀'' (z : L.atInfty.bubblingZ) (m : ℕ) : p' (fB z (SB z).root) m =
       equivRealProdCLM (equivRealProdCLM.symm ((SB z).s (SB z).root (Ψ m) +
         (SB z).ε (SB z).root (Ψ m) • (SB z).s' (SB z).root (Ψ m)))⁻¹ :=
-    hpB₀' (eB z) m
+    hpB₀' z m
   -- The readings and centres of `L`: those along `Ψ` at the steps of `Ψ`, and those for `L`
   -- itself at the other steps.
   set Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ := fun c ↦ extend Ψ (Rd' c) (Rd₀ c)
@@ -567,21 +556,17 @@ theorem IsLevelReadings.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g}
     (L.compStrictMono hχ).IsLevelReadings T u (fun c ν ↦ Rd c (χ ν)) (fun c ν ↦ q c (χ ν)) := by
   obtain ⟨SA, fA, hA, SB, fB, hB, D, rfl, rfl⟩ := h
   -- The limit along `χ` has the bubbling points of `L`; the trees at them are indexed by these
-  -- points, so the index is carried over by a term rather than by a rewrite.
-  have hA' (z : (L.compStrictMono hχ).affine.bubblingZ) : z.val ∈ L.affine.bubblingZ :=
-    L.affine.compStrictMono_bubblingZ hχ ▸ z.property
-  have hB' (z : (L.compStrictMono hχ).atInfty.bubblingZ) : z.val ∈ L.atInfty.bubblingZ :=
-    L.atInfty.compStrictMono_bubblingZ hχ ▸ z.property
+  -- points, so the index is carried over by an equivalence rather than by a rewrite.
+  let eA := Finset.equivOfEq (L.affine.compStrictMono_bubblingZ hχ)
+  let eB := Finset.equivOfEq (L.atInfty.compStrictMono_bubblingZ hχ)
   have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
-  set D' := D.compStrictMono hχ (fun z ↦ hP z.val) fun z ↦ hP z.val
-  refine ⟨fun z ↦ (SA ⟨z.val, hA' z⟩).compStrictMono hχ (hP z.val), fun z ↦ fA ⟨z.val, hA' z⟩,
-    fun z ↦ (hA ⟨z.val, hA' z⟩).compStrictMono hχ,
-    fun z ↦ (SB ⟨z.val, hB' z⟩).compStrictMono hχ (hP z.val), fun z ↦ fB ⟨z.val, hB' z⟩,
-    fun z ↦ (hB ⟨z.val, hB' z⟩).compStrictMono hχ,
-    ⟨D'.R, D'.p, D'.R_root, fun z ↦ D'.R_fA ⟨z.val, hA' z⟩, fun z ↦ D'.R_fB ⟨z.val, hB' z⟩,
-      fun z ↦ D'.p_fA ⟨z.val, hA' z⟩, fun z ↦ D'.p_fA_root ⟨z.val, hA' z⟩,
-      fun z ↦ D'.p_fB ⟨z.val, hB' z⟩, fun z ↦ D'.p_fB_root ⟨z.val, hB' z⟩⟩,
-    D.compStrictMono_R hχ _ _, D.compStrictMono_p hχ _ _⟩
+  exact ⟨fun z ↦ (SA (eA z)).compStrictMono hχ (hP z.val), fun z ↦ fA (eA z),
+    fun z ↦ (hA (eA z)).compStrictMono hχ,
+    fun z ↦ (SB (eB z)).compStrictMono hχ (hP z.val), fun z ↦ fB (eB z),
+    fun z ↦ (hB (eB z)).compStrictMono hχ,
+    (D.compStrictMono hχ (fun z ↦ hP z.val) fun z ↦ hP z.val).comp eA eB,
+    (ReadingsAndCentres.comp_R _ _ _).trans (D.compStrictMono_R hχ _ _),
+    (ReadingsAndCentres.comp_p _ _ _).trans (D.compStrictMono_p hχ _ _)⟩
 
 /-- **The merge step at a sphere component, with all its children.** Let `L` be a limit of the
 components `v ν`, let the children `k` of `v ν` have points `y k ν` on `v ν`, read through `g ν`,
@@ -789,10 +774,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
     fun z ↦ (hTB z).isFullSubtreeEmbedding.w_eq
   -- The limit along `Ψ` has the same bubbling points, and its trees are those of `L` read along
   -- `Ψ`.
-  have hA' (z : (L.compStrictMono hΨ).affine.bubblingZ) : z.val ∈ L.affine.bubblingZ :=
-    L.affine.compStrictMono_bubblingZ hΨ ▸ z.property
-  have hB' (z : (L.compStrictMono hΨ).atInfty.bubblingZ) : z.val ∈ L.atInfty.bubblingZ :=
-    L.atInfty.compStrictMono_bubblingZ hΨ ▸ z.property
+  let eA := Finset.equivOfEq (L.affine.compStrictMono_bubblingZ hΨ)
+  let eB := Finset.equivOfEq (L.atInfty.compStrictMono_bubblingZ hΨ)
   have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hΨ
   -- The merge of `T` and the trees of the children for the sequences read along `Ψ`, with the
   -- trees of `L` read along `Ψ`. The types of these trees depend on the limit along `Ψ`, whose
@@ -809,15 +792,19 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
         ChartBubbleTreeLimit.compStrictMono_Z])
       (y := fun k ν ↦ y k (Ψ ν)) (fun k ↦ hΨ.tendsto_atTop.eventually (hy k))
       (by rwa [SphereBubbleTreeLimit.compStrictMono_b₀]) (hT.compStrictMono hΨ)
-      (SA := fun z ↦ (SA ⟨z.val, hA' z⟩).compStrictMono hΨ (hP z.val))
-      (fA := fun z ↦ fA ⟨z.val, hA' z⟩) (fun z ↦ (hTA ⟨z.val, hA' z⟩).compStrictMono hΨ)
-      (SB := fun z ↦ (SB ⟨z.val, hB' z⟩).compStrictMono hΨ (hP z.val))
-      (fB := fun z ↦ fB ⟨z.val, hB' z⟩) (fun z ↦ (hTB ⟨z.val, hB' z⟩).compStrictMono hΨ)
+      (SA := fun z ↦ (SA (eA z)).compStrictMono hΨ (hP z.val))
+      (fA := fun z ↦ fA (eA z)) (fun z ↦ (hTA (eA z)).compStrictMono hΨ)
+      (SB := fun z ↦ (SB (eB z)).compStrictMono hΨ (hP z.val))
+      (fB := fun z ↦ fB (eB z)) (fun z ↦ (hTB (eB z)).compStrictMono hΨ)
   simp only [SphereBubbleTreeLimit.compStrictMono_w₀, SphereBubbleTreeLimit.compStrictMono_b₀]
     at hroot hUJ hstab hCD
   -- The readings and centres of `L`: those along `Ψ` at the steps of `Ψ`, and those for `L`
   -- itself at the other steps.
-  obtain ⟨Rd, hRdΨ, hpΨ⟩ := exists_readings_extend σ Rd₀ hΨ hA' hB' Rd'
+  obtain ⟨Rd, hRdΨ, hpΨ⟩ := exists_readings_extend σ Rd₀ hΨ (Rd'.comp eA.symm eB.symm)
+  replace hRdΨ (c : T.ι) (m : ℕ) : Rd.R c (Ψ m) = Rd'.R c m :=
+    (hRdΨ c m).trans (congrFun₂ (Rd'.comp_R _ _) c m)
+  replace hpΨ (c : T.ι) (m : ℕ) : Rd.p c (Ψ m) = Rd'.p c m :=
+    (hpΨ c m).trans (congrFun₂ (Rd'.comp_p _ _) c m)
   -- The root sphere of the merged tree takes the value `L.w₀ ∞` at `∞`.
   have hUinf : U R.root ∞ = L.w₀ ∞ := hroot.elim (fun h ↦ by rw [h]) And.right
   -- The root spheres of the trees of the children whose points tend to `∞` take that value too,

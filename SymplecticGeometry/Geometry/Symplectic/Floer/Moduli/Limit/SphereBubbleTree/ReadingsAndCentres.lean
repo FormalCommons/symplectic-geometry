@@ -57,6 +57,8 @@ In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
   eventually injective on the finite points, and the centres tending to the point `T.w` of each
   image level, except possibly at the roots of the trees `SB z`, where the theorem says nothing
   of convergence;
+* `ReadingsAndCentres.comp`: the same readings and centres for the trees reindexed by maps of
+  their index types;
 * `ReadingsAndCentres.compStrictMono`: readings and centres read along a subsequence, for the
   trees of levels read along it.
 
@@ -249,6 +251,34 @@ variable {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → P
   {SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
     (mB z)}
   {fB : ∀ z, (SB z).ι → T.ι} {χ : ℕ → ℕ}
+
+/-- **Readings and centres for reindexed trees.** Readings and centres `D` at the levels of `T`
+for the trees of levels `SA z` and `SB z` are, unchanged, readings and centres for the trees
+`SA (a z)` and `SB (b z)`, for any maps `a : A' → A` and `b : B' → B`, with the same maps of their
+levels into `T`. -/
+def ReadingsAndCentres.comp {A' B' : Type*} (D : T.ReadingsAndCentres SA fA SB fB) (a : A' → A)
+    (b : B' → B) :
+    T.ReadingsAndCentres (fun z ↦ SA (a z)) (fun z ↦ fA (a z)) (fun z ↦ SB (b z))
+      (fun z ↦ fB (b z)) where
+  R := D.R
+  p := D.p
+  R_root := D.R_root
+  R_fA z := D.R_fA (a z)
+  R_fB z := D.R_fB (b z)
+  p_fA z := D.p_fA (a z)
+  p_fA_root z := D.p_fA_root (a z)
+  p_fB z := D.p_fB (b z)
+  p_fB_root z := D.p_fB_root (b z)
+
+@[simp]
+theorem ReadingsAndCentres.comp_R {A' B' : Type*} (D : T.ReadingsAndCentres SA fA SB fB)
+    (a : A' → A) (b : B' → B) : (D.comp a b).R = D.R :=
+  (rfl)
+
+@[simp]
+theorem ReadingsAndCentres.comp_p {A' B' : Type*} (D : T.ReadingsAndCentres SA fA SB fB)
+    (a : A' → A) (b : B' → B) : (D.comp a b).p = D.p :=
+  (rfl)
 
 /-- **Readings and centres along a subsequence.** For a strictly increasing `χ`, readings and
 centres `D` at the levels of `T` for the trees of levels `SA z` and `SB z` give readings and
