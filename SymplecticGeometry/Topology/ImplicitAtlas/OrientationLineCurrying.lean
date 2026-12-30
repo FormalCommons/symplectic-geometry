@@ -9,7 +9,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.FiniteProjective.Dua
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
-import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import TauCeti.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 
 /-!
@@ -246,44 +246,28 @@ theorem whiskerLeft_map_comp_orientationSplittingKoszulTensorDualNatIso_hom_app
   have hL : (L.toLinearEquiv : _ →ₗ[ℝ] _) =
       externalPi (fun α : (B \ I : Finset A) ↦ ρ α) (Finset.restrict₂ Finset.sdiff_subset g) :=
     LinearMap.ext fun x ↦ toContinuousLinearEquiv_apply _ _ x
-  set sF := SignType.sign (LinearMap.det (externalPi (fun α : (B \ I : Finset A) ↦ ρ α)
-    (Finset.restrict₂ Finset.sdiff_subset g)))
-  have hsF : (sF : ℤ) * sF = 1 := by
-    have := (LinearEquiv.isUnit_det' L.toLinearEquiv).ne_zero
-    rw [hL] at this
-    rcases this.lt_or_gt with h' | h' <;> simp [sF, sign_neg, sign_pos, h']
-  -- `λ⁻¹` is multiplication by the sign `sF`, as `λ` is and `sF² = 1`.
+  -- `λ⁻¹` is multiplication by the sign of the determinant on `E_(B∖I)`.
   have hF : ModuleCat.ofHom
       (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap =
-      (sF : ℤ) • 𝟙 (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (B \ I : Finset A), E α))) := by
+      (SignType.sign (LinearMap.det (externalPi (fun α : (B \ I : Finset A) ↦ ρ α)
+        (Finset.restrict₂ Finset.sdiff_subset g))) : ℤ) •
+        𝟙 (ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : (B \ I : Finset A), E α))) := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-    rw [ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_eq,
-      LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul, hL, ModuleCat.hom_zsmul,
-      ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply, smul_smul, hsF, one_smul]
+    rw [ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.baseChange_orientationModuleEquiv_symm_apply_eq_sign_det_smul, hL,
+      ModuleCat.hom_zsmul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
   have hdet := congrArg SignType.sign (det_externalPi_sdiff_mul ρ h g)
   rw [sign_mul] at hdet
-  have hl : ∀ {X Y : ModuleCat.{w} k} (a : ℤ),
-      X ◁ (a • 𝟙 Y) = a • 𝟙 (MonoidalCategoryStruct.tensorObj X Y) :=
-      fun {X Y} a ↦
-    ((tensorLeft X).map_zsmul (f := 𝟙 Y) (r := a)).trans
-      (congrArg (a • ·) ((tensorLeft X).map_id Y))
-  have hr : ∀ {X Y : ModuleCat.{w} k} (a : ℤ),
-      (a • 𝟙 X) ▷ Y = a • 𝟙 (MonoidalCategoryStruct.tensorObj X Y) :=
-      fun {X Y} a ↦
-    ((tensorRight Y).map_zsmul (f := 𝟙 X) (r := a)).trans
-      (congrArg (a • ·) ((tensorRight Y).map_id X))
-  have ht : ∀ {X Y : ModuleCat.{w} k} (a b : ℤ),
-      (a • 𝟙 X) ⊗ₘ (b • 𝟙 Y) = (a * b) • 𝟙 (MonoidalCategoryStruct.tensorObj X Y) :=
-    fun a b ↦ by
-      rw [tensorHom_def, hl, hr, Preadditive.zsmul_comp, Category.id_comp, smul_smul]
+  let := MonoidalPreadditive.monoidalLinearInt (C := ModuleCat.{w} k)
   rw [dualOrientationLine_map_eq_sign_det_smul, dualOrientationLine_map_eq_sign_det_smul, hF,
-    ModuleCat.pre_zsmul_app, pre_id, NatTrans.id_app]
+    MonoidalClosed.pre_app_smul, pre_id, NatTrans.id_app]
   -- The objects of the components of the natural isomorphism are values of functors, which are
   -- monoidal products only by unfolding.
-  erw [ht]
-  rw [hl, ← hdet, SignType.coe_mul]
+  erw [zsmul_tensorHom, tensorHom_zsmul, id_tensorHom_id, smul_smul]
+  rw [whiskerLeft_zsmul, whiskerLeft_id, ← hdet, SignType.coe_mul]
   erw [Preadditive.comp_zsmul, Category.comp_id, Preadditive.zsmul_comp, Category.id_comp]
-  -- The two sides differ only in the name `sF` for the sign of the determinant on `E_(B∖I)`.
+  -- The two sides write the hom-set of the multiples differently: as values of functors or as
+  -- monoidal products, which agree only by unfolding.
   rfl
 
 end Representation

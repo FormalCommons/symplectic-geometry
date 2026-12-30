@@ -58,7 +58,6 @@ of `SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed`.
   `(ihom M).map f` sends `g : M ⟶ N` to `f ∘ₗ g`, that is, to `x ↦ f (g x)`.
 * `ModuleCat.pre_app_hom`, `ModuleCat.pre_app_hom_apply`, `ModuleCat.pre_app_hom_apply'`:
   `(MonoidalClosed.pre f).app N` sends `g : M' ⟶ N` to `g ∘ₗ f`, that is, to `x ↦ g (f x)`.
-* `ModuleCat.pre_zsmul_app`: precomposition with `n • f` is `n` times precomposition with `f`.
 * `ModuleCat.ihom_hom_add_apply`, `ModuleCat.ihom_hom_zero_apply`, `ModuleCat.ihom_hom_neg_apply`,
   `ModuleCat.ihom_hom_sub_apply`, `ModuleCat.ihom_hom_smul_apply`: the module operations of
   `(ihom M).obj N` are pointwise.
@@ -139,15 +138,6 @@ theorem pre_app_hom_apply' {M M' : ModuleCat.{u} R} (f : M ⟶ M') (N : ModuleCa
     DFunLike.coe (F := no_index _) (α := no_index _)
       (Hom.hom (A := M) ((MonoidalClosed.pre f).app N g)) x = g (f x) :=
   (rfl)
-
-/-- Precomposition with an integer multiple `n • f` is `n` times precomposition with `f`. -/
-theorem pre_zsmul_app {M M' : ModuleCat.{u} R} (n : ℤ) (f : M ⟶ M') (N : ModuleCat.{u} R) :
-    (MonoidalClosed.pre (n • f)).app N = n • (MonoidalClosed.pre f).app N := by
-  ext g
-  refine hom_ext (LinearMap.ext fun x ↦ ?_)
-  simp only [pre_app_hom_apply, hom_zsmul, LinearMap.smul_apply, map_zsmul]
-  -- `n • g` in `(ihom M).obj N` is the multiple of `g` as a morphism, whose maps are pointwise.
-  rfl
 
 /-- Sums in `(ihom M).obj N` are pointwise: `(g + h) x = g x + h x`. -/
 @[simp]
