@@ -37,6 +37,14 @@ image of the differential from degree $-2$. When $B(Y)$ is path connected, Tau C
 `TauCeti.singularHomology₀_eq_smul_singularHomology₀Section` then shows that every element `x` of
 degree $-1$ differs by a boundary from its augmentation times the class of any point.
 
+Point classes and the augmentation are natural in morphisms of circle pairs `f : P ⟶ Q`. The map
+of `baseChains R` in degree $-1$ sends the class of a point $b$ to that of its image under the map
+of orbit spaces `circleBorel.baseSpaceMap f`, by Tau Ceti's naturality of the quotient map to
+relative chains (`TopPair.ιChainComplex_singularChainComplexπ_f_singularChainComplexMap_f`). When
+both subspaces are empty, it commutes with the maps to $H_0$, by the naturality of
+`baseChainsHomologyIso` and of `circleBorel.singularChainsHomologyπ`; so, by Tau Ceti's
+`TauCeti.singularHomologyMap_singularHomology₀ε`, it commutes with the augmentations.
+
 ## Main definitions
 
 * `SymplecticGeometry.circleChains.baseChainsToHomology₀`: the map from degree $-1$ to
@@ -52,6 +60,11 @@ degree $-1$ differs by a boundary from its augmentation times the class of any p
   `r` times the class of a point to `r`.
 * `SymplecticGeometry.circleChains.exists_d_eq_sub_smul_baseChainsPointClass`: when $B(Y)$ is path
   connected, `x - ε(x) • [b]` is a boundary for every `x` of degree $-1$ and every point `b`.
+* `SymplecticGeometry.circleChains.baseChainsPointClass_comp_baseChains_map_f`: point classes are
+  natural.
+* `SymplecticGeometry.circleChains.baseChains_map_f_comp_baseChainsToHomology₀` and
+  `SymplecticGeometry.circleChains.baseChains_map_f_comp_baseChainsAugmentation`: the map to
+  $H_0(B(Y); R)$ and the augmentation are natural, for circle pairs with empty subspaces.
 
 ## References
 
@@ -332,5 +345,148 @@ theorem exists_d_eq_sub_smul_baseChainsPointClass [IsEmpty (forget.obj P).snd]
     baseChainsPointClass_comp_baseChainsToHomology₀, baseChainsAugmentation_def,
     ModuleCat.comp_apply]
   exact singularHomology₀_eq_smul_singularHomology₀Section b _
+
+/-- In degree `-1`, the map of `baseChains R` along `f : P ⟶ Q` is the map of relative chains of
+the Borel pairs in degree `0`, read through the isomorphisms of the two extensions. -/
+private lemma extendXIso_inv_comp_baseChains_map_f {Q : CirclePair.{u}} (f : P ⟶ Q) :
+    ((relChains R P).extendXIso
+        (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+        (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
+    (((relChains R P).extend (ComplexShape.embeddingDownAdd
+        (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
+          (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv ≫
+      (extendMap (extendMap (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+        (ModuleCat.of R R)).map (base.map f)) _) _).f (-1) =
+    (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+        (ModuleCat.of R R)).map (base.map f)).f 0 ≫
+      ((relChains R Q).extendXIso
+        (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+        (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
+      (((relChains R Q).extend (ComplexShape.embeddingDownAdd
+        (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
+          (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv := by
+  rw [extendMap_f _ _ embeddingUpIntLE_f_finrank.{u}, Iso.inv_hom_id_assoc,
+    extendMap_f _ _ (ComplexShape.embeddingDownAdd_f _ 0)]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+
+/-- **Point classes are natural**: for a morphism of circle pairs `f : P ⟶ Q`, the map of
+`baseChains R` in degree `-1` sends the class of a point `b` of $B(Y)$ to the class of its image
+under the map of orbit spaces `circleBorel.baseSpaceMap f`. -/
+@[reassoc]
+theorem baseChainsPointClass_comp_baseChains_map_f {Q : CirclePair.{u}} (f : P ⟶ Q)
+    (b : baseSpace P) :
+    baseChainsPointClass R P b ≫ ((baseChains R).map f).f (-1) =
+      baseChainsPointClass R Q (baseSpaceMap f b) := by
+  -- Read in Tau Ceti's relative chain complexes, the map is `TopPair.singularChainComplexMap`.
+  have h₂ := congrArg (·.f 0) (TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom
+    (base.map f) (ModuleCat.of R R))
+  simp only [comp_f] at h₂
+  have h₃ : (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj P)
+        (ModuleCat.of R R)).symm).f 0 ≫
+      (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+          (ModuleCat.of R R)).map (base.map f)).f 0 =
+      (TopPair.singularChainComplexMap (base.map f) (ModuleCat.of R R)).f 0 ≫
+        (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj Q)
+          (ModuleCat.of R R)).symm).f 0 := by
+    rw [← cancel_mono ((eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj Q)
+      (ModuleCat.of R R))).f 0), Category.assoc, h₂]
+    simp
+  have h₄ := TopPair.ιChainComplex_singularChainComplexπ_f_singularChainComplexMap_f
+    (base.map f) (ModuleCat.of R R) (TopCat.toSSetObj₀Equiv.symm b)
+  have key : (TopPair.toSSetPair.obj (base.obj P)).right.ιChainComplex
+        (TopCat.toSSetObj₀Equiv.symm b) ≫
+      ((base.obj P).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
+      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj P)
+        (ModuleCat.of R R)).symm).f 0 ≫
+      ((relChains R P).extendXIso
+          (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+          (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
+        (((relChains R P).extend (ComplexShape.embeddingDownAdd
+          (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
+            (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv ≫
+        (extendMap (extendMap (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+          (ModuleCat.of R R)).map (base.map f)) _) _).f (-1) =
+      (TopPair.toSSetPair.obj (base.obj Q)).right.ιChainComplex
+        (TopCat.toSSetObj₀Equiv.symm (baseSpaceMap f b)) ≫
+      ((base.obj Q).singularChainComplexπ (ModuleCat.of R R)).f 0 ≫
+      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (base.obj Q)
+        (ModuleCat.of R R)).symm).f 0 ≫
+      ((relChains R Q).extendXIso
+          (ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ)))
+          (ComplexShape.embeddingDownAdd_f _ 0)).inv ≫
+        (((relChains R Q).extend (ComplexShape.embeddingDownAdd
+          (Module.finrank ℝ (ULift.{u} ℂ)))).extendXIso
+            (ComplexShape.embeddingUpIntLE 1) (embeddingUpIntLE_f_finrank.{u})).inv := by
+    rw [extendXIso_inv_comp_baseChains_map_f, reassoc_of% h₃, reassoc_of% h₄]
+    congr 2
+    exact (TopCat.toSSet_map_app_toSSetObj₀Equiv_symm _ b).trans
+      (congrArg TopCat.toSSetObj₀Equiv.symm (base_map_fst_apply f b))
+  -- The two sides differ from `key` by the casts along `baseChains_obj`, identities of
+  -- `(baseChains R).obj P` in degree `-1`, which is the extended relative chain complex only by
+  -- unfolding `baseChains`, and by how the composite is bracketed around that object: `rw` and
+  -- `simp` do not see through either, so `key` is applied by `exact`.
+  rw [baseChainsPointClass_def, baseChainsPointClass_def, baseChains_map]
+  exact key
+
+section IsEmpty
+
+variable [IsEmpty (forget.obj P).snd]
+
+/-- **The map to $H_0$ is natural**: for a morphism of circle pairs `f : P ⟶ Q` with empty
+subspaces, the map of `baseChains R` in degree `-1` followed by `baseChainsToHomology₀` at `Q` is
+`baseChainsToHomology₀` at `P` followed by the map of singular homology induced by the map of orbit
+spaces `circleBorel.baseSpaceMap f`. -/
+@[reassoc]
+theorem baseChains_map_f_comp_baseChainsToHomology₀ {Q : CirclePair.{u}}
+    [IsEmpty (forget.obj Q).snd] (f : P ⟶ Q) :
+    ((baseChains R).map f).f (-1) ≫ baseChainsToHomology₀ R Q =
+      baseChainsToHomology₀ R P ≫
+        ((singularHomologyFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)).map
+          (baseSpaceMap f) := by
+  have h₁ : ((baseChains R).map f).f (-1) ≫ (((baseChains R).obj Q).iCyclesIso (-1) 0
+      (by simp) (baseChains_obj_d_neg_one_zero R Q)).inv =
+      (((baseChains R).obj P).iCyclesIso (-1) 0 (by simp)
+        (baseChains_obj_d_neg_one_zero R P)).inv ≫ cyclesMap ((baseChains R).map f) (-1) := by
+    rw [← cancel_mono (iCycles _ _)]
+    simp
+  have h₂ : homologyMap ((baseChains R).map f) (-1) ≫ (baseChainsHomologyIso R 0).hom.app Q =
+      (baseChainsHomologyIso R 0).hom.app P ≫
+        (TopPair.singularHomologyFunctor (ModuleCat.of R R) 0).map (base.map f) :=
+    (baseChainsHomologyIso R 0).hom.naturality f
+  have h₃ : TopPair.singularHomologyMap (base.map f) (ModuleCat.of R R) 0 ≫
+      (singularChainsHomologyIsoOfIsEmpty R Q 0).inv =
+      (singularChainsHomologyIsoOfIsEmpty R P 0).inv ≫
+        homologyMap ((singularChains R).map (baseSpaceMap f)) 0 := by
+    rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq,
+      singularChainsHomologyIsoOfIsEmpty_hom, singularChainsHomologyIsoOfIsEmpty_hom,
+      singularChainsHomologyπ_naturality]
+  rw [baseChainsToHomology₀_def, baseChainsToHomology₀_def, reassoc_of% h₁]
+  simp only [Iso.trans_hom, Iso.symm_hom, eqToIso.hom, Iso.app_hom, Category.assoc]
+  rw [← homologyπ_naturality_assoc, reassoc_of% h₂, TopPair.singularHomologyFunctor_map]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, reassoc_of% h₃]
+  -- Mathlib's `singularHomologyFunctor` is by definition the homology of `singularChains R`, so
+  -- the map it gives and the cast to it agree with `homologyMap` and the cast only by unfolding it.
+  rfl
+
+/-- **The augmentation is natural**: for a morphism of circle pairs `f : P ⟶ Q` with empty
+subspaces, the map of `baseChains R` in degree `-1` followed by the augmentation at `Q` is the
+augmentation at `P`. -/
+@[reassoc (attr := simp)]
+theorem baseChains_map_f_comp_baseChainsAugmentation {Q : CirclePair.{u}}
+    [IsEmpty (forget.obj Q).snd] (f : P ⟶ Q) :
+    ((baseChains R).map f).f (-1) ≫ baseChainsAugmentation R Q = baseChainsAugmentation R P := by
+  rw [baseChainsAugmentation_def, baseChainsAugmentation_def,
+    baseChains_map_f_comp_baseChainsToHomology₀_assoc, singularHomologyMap_singularHomology₀ε]
+
+/-- The augmentation at `Q` of the image of an element of degree `-1` under a morphism of circle
+pairs `f : P ⟶ Q` with empty subspaces is its augmentation at `P`. -/
+@[simp]
+theorem baseChainsAugmentation_baseChains_map_f_apply {Q : CirclePair.{u}}
+    [IsEmpty (forget.obj Q).snd] (f : P ⟶ Q) (x : ((baseChains R).obj P).X (-1)) :
+    baseChainsAugmentation R Q (((baseChains R).map f).f (-1) x) =
+      baseChainsAugmentation R P x := by
+  rw [← ModuleCat.comp_apply, baseChains_map_f_comp_baseChainsAugmentation]
+
+end IsEmpty
 
 end SymplecticGeometry.circleChains
