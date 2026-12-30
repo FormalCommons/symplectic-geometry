@@ -140,8 +140,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
         (∀ b, R.IsFullSubtreeEmbedding U (S b) (V b) (ιS b)) ∧
         (∀ a, R.IsFullSubtreeEmbedding U (N a) (W a) (ιN a)) ∧
         (∀ k, (P k).IsRescalingTree (fun (b : {b // l b = k.val.1 ∧ q b = k.val.2}) ν ↦ y b ν)
-            k.val.2 φ (eP k) (cP k) (εP k) ∧
-          ∀ x, U (ιP k x) = fun _ ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) ∧
+            k.val.2 φ (eP k) (cP k) (εP k)) ∧
         (∀ a, wn a = T.w (n a)) ∧
         (∀ a, (Rn a).IsRescalingTree (fun x ν ↦ x.elim (p (n a) ν) (z ·.val ν)) (T.w (n a)) φ
             (en a) (cn a) (εn a) ∧
@@ -200,7 +199,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     fun a ↦ C.Rn ⟨C.ιT (n a), a, rfl⟩, C.neckLeaves, fun a ↦ C.cn ⟨C.ιT (n a), a, rfl⟩,
     fun a ↦ C.εn ⟨C.ιT (n a), a, rfl⟩, fun a ↦ C'.ιP (.inr a), fun a ha ↦ ?_,
     fun hc hle hlr hD ↦ ?_, C'.sphere_ιT, hS', hN',
-    fun k ↦ ⟨C.isRescalingTree_P k, (C'.isConstLevelsMap (.inl k)).sphere_eq⟩,
+    C.isRescalingTree_P,
     fun a ↦ hH.inl.w_eq (n a),
     fun a ↦ ⟨C.isRescalingTree_neckLeaves a, (C'.isConstLevelsMap (.inr a)).sphere_eq⟩,
     fun X ↦ ?_, fun k ↦ C'.isConstLevelsMap (.inl k), fun k ↦ C'.w_eq (.inl k),
