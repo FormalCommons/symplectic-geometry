@@ -138,6 +138,16 @@ def BoundaryCompatible {k : Y.ι} (b : ∀ t : (Y.cell k).Idx, t < ⊤ → F.obj
     cast (congrArg F.obj (Y.faceIdx_faceIdx k s u))
       (F.res _ ((Y.faceIso k s).idxIso u) (b s hs)) = b u.val (lt_of_le_of_lt u.property hs)
 
+/-- Elements compatible on the boundary: restricting the element over the face at `s` to the face
+at the image of a stratum `u` of that face gives the element over the face at `u`, up to the cast
+along `SymplecticGeometry.MFSet.faceIdx_faceIdx`. -/
+theorem BoundaryCompatible.cast_res {k : Y.ι}
+    {b : ∀ t : (Y.cell k).Idx, t < ⊤ → F.obj (Y.faceIdx k t)} (hb : BoundaryCompatible b)
+    (s : (Y.cell k).Idx) (hs : s < ⊤) (u : ((Y.cell k).face s).Idx) :
+    cast (congrArg F.obj (Y.faceIdx_faceIdx k s u))
+      (F.res _ ((Y.faceIso k s).idxIso u) (b s hs)) = b u.val (lt_of_le_of_lt u.property hs) :=
+  hb s hs u
+
 /-- The restrictions of an element over `k` to the faces at the strata below the greatest one
 are compatible on the boundary. -/
 theorem boundaryCompatible_res {k : Y.ι} (x : F.obj k) :

@@ -5,8 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Homotopy.Contractible
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Collar
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Map
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Section
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.ContractibleExtension
 
 /-!
 # Pairing equivariant maps with a section
@@ -134,6 +138,162 @@ theorem pairSection_comp_equivariantFamilyMap_fst (e : (Y.equivariantFamily F).S
   ext i σ
   rw [MFSet.Family.comp_app, pairSection_app, equivariantFamilyMap_app,
     EquivariantCellMap.pair_postcomp_fst, MFSet.Family.id_app]
+
+
+/-! ### Existence of a section into a contractible space -/
+
+section Exists
+
+variable {F : Type w} [TopologicalSpace F] [MulAction Circle F]
+
+/-- A point of the total cell of `k` whose base coordinate lies in the closed stratum of `t`, as a
+point of the face of the total cell at `(t, ⊤)`. -/
+private def toFace {k : Y.base.ι} (t : (Y.base.cell k).Idx) (y : (Y.circleCell k).total)
+    (hy : (Y.base.cell k).stratum y.1 ≤ t) :
+    (Y.circleCell k).total.face ((t, ⊤) : (Y.base.cell k).Idx × PLCell.circle.Idx) :=
+  ⟨y, PLCell.prod_stratum_le_iff.2 ⟨hy, le_top⟩⟩
+
+/-- Equivariant maps over the faces of the base cell of `k` at the strata below the greatest one,
+compatible on the boundary, agree where those faces meet: at a point `y` of the total cell of `k`
+over the closed stratum of `s ≤ t`, the map over the face at `s`, at the image of `y` under the
+face identification of total cells at `(s, ⊤)`, is the map over the face at `t` at its image under
+the identification at `(t, ⊤)`. -/
+private theorem map_toMFSet_faceIso_toFace_eq {k : Y.base.ι}
+    {b : ∀ t : (Y.base.cell k).Idx, t < ⊤ → Y.EquivariantCellMap F (Y.base.faceIdx k t)}
+    (hb : MFSet.Family.BoundaryCompatible (F := Y.equivariantFamily F) b)
+    {s t : (Y.base.cell k).Idx} (hst : s ≤ t) (ht : t < ⊤) (y : (Y.circleCell k).total)
+    (hy : (Y.base.cell k).stratum y.1 ≤ s) :
+    (b s (hst.trans_lt ht)).map (Y.toMFSet.faceIso k ((s, ⊤) : _ × PLCell.circle.Idx)
+      (toFace s y hy)) =
+      (b t ht).map (Y.toMFSet.faceIso k ((t, ⊤) : _ × PLCell.circle.Idx)
+        (toFace t y (hy.trans hst))) := by
+  let u : ((Y.base.cell k).face t).Idx := ⟨s, hst⟩
+  have h := (EquivariantCellMap.cast_eq_iff (Y.base.faceIdx_faceIdx k t u)
+    ((b t ht).faceAt ((Y.base.faceIso k t).idxIso u)) (b s (hst.trans_lt ht))).mp
+    (hb.cast_res t ht u)
+  -- The stratum `(s, ⊤)` of the face at `(t, ⊤)` of the total cell.
+  let t' : ((Y.toMFSet.cell k).face ((t, ⊤) : _ × PLCell.circle.Idx)).Idx :=
+    ⟨((s, ⊤) : _ × PLCell.circle.Idx), ⟨hst, le_rfl⟩⟩
+  have hu : (Y.toMFSet.faceIso k ((t, ⊤) : _ × PLCell.circle.Idx)).idxIso t' =
+      (((Y.base.faceIso k t).idxIso u, ⊤) : _ × PLCell.circle.Idx) :=
+    Prod.ext (by rw [toMFSet_faceIso]; exact MFSet.circleShearFaceIso_idxIso_apply_fst k _ t')
+      (Subsingleton.elim _ _)
+  let x : ((Y.toMFSet.cell k).face ((t, ⊤) : _ × PLCell.circle.Idx)).face t' :=
+    ⟨toFace t y (hy.trans hst), PLCell.prod_stratum_le_iff.2 ⟨hy, le_top⟩⟩
+  let y' : (Y.toMFSet.cell _).face (((Y.base.faceIso k t).idxIso u, ⊤) : _ × PLCell.circle.Idx) :=
+    ⟨Y.toMFSet.faceIso k ((t, ⊤) : _ × PLCell.circle.Idx) x.val, by
+      -- Membership in a closed stratum, as an inequality of strata.
+      change (Y.toMFSet.cell _).stratum _ ≤ _
+      rw [PLCell.Iso.stratum_apply, ← hu]
+      exact (PLCell.Iso.idxIso _).monotone x.property⟩
+  have key := MFSet.faceIso_faceIso_apply_of_eq (Y := Y.toMFSet) x hu rfl
+    (Y.base.faceIdx_faceIdx k t u) y' rfl (toFace s y hy) rfl
+  have h' := h (Y.toMFSet.faceIso _ _ y')
+  rw [EquivariantCellMap.faceAt_map_apply, IsIso.hom_inv_id_apply] at h'
+  refine (h'.trans (congrArg (b s (hst.trans_lt ht)).map ?_)).symm
+  rw [← key]
+  exact (Y.base.eqToHom_cell_prod_circle_apply (Y.base.faceIdx_faceIdx k t u) _ _).symm
+
+/-- The face identification of total cells at `(t, ⊤)` commutes with the translations of the
+circle factor. -/
+private theorem toMFSet_faceIso_toFace_add {k : Y.base.ι} (t : (Y.base.cell k).Idx)
+    (p : Y.base.cell k) (hp : (Y.base.cell k).stratum p ≤ t) (a c : AddCircle (1 : ℝ)) :
+    Y.toMFSet.faceIso k ((t, ⊤) : _ × PLCell.circle.Idx)
+        (toFace t ((p, a + c) : (Y.circleCell k).total) hp) =
+      (((Y.toMFSet.faceIso k ((t, ⊤) : _ × PLCell.circle.Idx)
+          (toFace t ((p, a) : (Y.circleCell k).total) hp)).1,
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+          (Y.toMFSet.faceIso k ((t, ⊤) : _ × PLCell.circle.Idx)
+            (toFace t ((p, a) : (Y.circleCell k).total) hp)).2 c) :
+        (Y.circleCell (Y.base.faceIdx k t)).total) := by
+  rw [toMFSet_faceIso_apply, toMFSet_faceIso_apply]
+  exact Prod.ext rfl (add_assoc (G := AddCircle (1 : ℝ)) _ _ _).symm
+
+/-- **Compatible equivariant maps over the boundary of a collared base cell extend over the
+cell.** Let `F` be contractible, with a continuous action of `Circle`, and let the base cell of
+`k` be collared. Equivariant maps to `F` over the faces of the base cell of `k` at the strata
+below the greatest one that are compatible on the boundary are the restrictions of one
+equivariant map over `k`. -/
+theorem exists_faceAt_eq_of_boundaryCompatible [ContinuousSMul Circle F] [ContractibleSpace F]
+    {k : Y.base.ι} (hk : (Y.base.cell k).IsCollared)
+    (b : ∀ t : (Y.base.cell k).Idx, t < ⊤ → Y.EquivariantCellMap F (Y.base.faceIdx k t))
+    (hb : MFSet.Family.BoundaryCompatible (F := Y.equivariantFamily F) b) :
+    ∃ σ : Y.EquivariantCellMap F k, ∀ t (ht : t < ⊤), σ.faceAt t = b t ht := by
+  classical
+  have : Nonempty F := (ContractibleSpace.hequiv_unit F).map fun e => e.invFun ()
+  obtain ⟨c⟩ : Nonempty (Y.base.cell k).BoundaryCollar :=
+    (PLCell.Iso.nonempty_boundaryCollar_iff (Y.base.cell k).faceTopIso).mp
+      (PLCell.isCollared_iff.mp hk ⊤)
+  -- The map over the boundary, given at a point by the map over the face of its stratum.
+  let f : (Y.circleCell k).total → F := fun y =>
+    if hy : (Y.base.cell k).stratum y.1 < ⊤ then
+      ((b _ hy).map (Y.toMFSet.faceIso k ((_, ⊤) : _ × PLCell.circle.Idx)
+        (toFace _ y le_rfl))).1
+    else Classical.arbitrary F
+  have hf : ∀ (t : (Y.base.cell k).Idx) (ht : t < ⊤) (y : (Y.circleCell k).total)
+      (hy : (Y.base.cell k).stratum y.1 ≤ t), f y =
+        ((b t ht).map (Y.toMFSet.faceIso k ((t, ⊤) : _ × PLCell.circle.Idx)
+          (toFace t y hy))).1 := fun t ht y hy => by
+    simp only [f, hy.trans_lt ht, ↓reduceDIte]
+    rw [map_toMFSet_faceIso_toFace_eq hb hy ht y le_rfl]
+  have hcont : ContinuousOn f {p | p.1 ∈ (Y.base.cell k).boundary} := by
+    have hU : {p : (Y.circleCell k).total | p.1 ∈ (Y.base.cell k).boundary} =
+        ⋃ t : {t : (Y.base.cell k).Idx // t < ⊤},
+          {p : (Y.circleCell k).total | (Y.base.cell k).stratum p.1 ≤ t.val} := by
+      ext p
+      simp only [Set.mem_iUnion, PLCell.boundary_def, Set.mem_preimage,
+        Set.mem_Iio]
+      exact ⟨fun h => ⟨⟨_, h⟩, le_rfl⟩, fun ⟨t, ht⟩ => ht.trans_lt t.property⟩
+    rw [hU]
+    refine (locallyFinite_of_finite _).continuousOn_iUnion
+      (fun t => ((Y.base.cell k).isClosed_preimage_Iic t.val).preimage continuous_fst)
+      fun t => ?_
+    rw [continuousOn_iff_continuous_domRestrict]
+    have : Set.domRestrict {p : (Y.circleCell k).total | (Y.base.cell k).stratum p.1 ≤ t.val} f =
+        fun y => ((b t.val t.property).map
+        (Y.toMFSet.faceIso k ((t.val, ⊤) : _ × PLCell.circle.Idx)
+          (toFace t.val y.val y.property))).1 :=
+      funext fun y => hf t.val t.property y.val y.property
+    rw [this]
+    exact continuous_fst.comp ((b t.val t.property).map.continuous.comp
+      ((ContinuousMap.ofClass (ConcreteCategory.hom (Y.toMFSet.faceIso k
+        ((t.val, ⊤) : _ × PLCell.circle.Idx)))).continuous.comp
+        (continuous_subtypeVal.subtype_mk _)))
+  have hequiv : ∀ x ∈ (Y.base.cell k).boundary, ∀ a c : AddCircle (1 : ℝ),
+      f (x, a + c) = AddCircle.toCircle c • f (x, a) := fun x hx a c => by
+    rw [PLCell.boundary_def] at hx
+    rw [hf _ hx (x, a + c) le_rfl, hf _ hx (x, a) le_rfl, toMFSet_faceIso_toFace_add,
+      EquivariantCellMap.map_add, Prod.smul_fst]
+    rfl
+  obtain ⟨g, hg, hgf⟩ := c.exists_equivariant_extension hcont hequiv
+  let σ : Y.EquivariantCellMap F k :=
+    { map := g.prodMk (Y.circleCell k).totalMap
+      map_add := fun p a c => Prod.ext (hg p a c) (by exact (Y.circleCell k).totalMap_add p a c)
+      snd_map := fun _ => rfl }
+  refine ⟨σ, fun t ht => EquivariantCellMap.ext fun x => Prod.ext ?_ ?_⟩
+  · set z := inv (Y.toMFSet.faceIso k ((t, ⊤) : _ × PLCell.circle.Idx)) x
+    have hz : (Y.base.cell k).stratum z.val.1 ≤ t := (PLCell.prod_stratum_le_iff.1 z.property).1
+    rw [EquivariantCellMap.faceAt_map_apply]
+    change g z.val = _
+    have hzb : z.val.1 ∈ (Y.base.cell k).boundary := by
+      rw [PLCell.boundary_def]
+      exact hz.trans_lt ht
+    rw [hgf (by exact hzb), hf t ht z.val hz]
+    exact congrArg (fun q => ((b t ht).map q).1) (IsIso.inv_hom_id_apply _ x)
+  · rw [EquivariantCellMap.snd_map, EquivariantCellMap.snd_map]
+
+/-- **An equivariant family into a contractible space has a section.** If the base cells of a
+circle MF-set `Y` are collared and `F` is a contractible space with a continuous action of
+`Circle`, the family of equivariant maps of `Y` to `F` has a section: an equivariant map to `F`
+over every index, compatible with the restrictions to faces. It is chosen by induction on the
+dimension of the base cells, extending over each cell the maps over its proper faces
+(`SymplecticGeometry.CircleMFSet.exists_faceAt_eq_of_boundaryCompatible`). -/
+theorem exists_equivariantFamily_section [ContinuousSMul Circle F] [ContractibleSpace F]
+    (hY : Y.base.HasCollaredCells) : Nonempty (Y.equivariantFamily F).Section :=
+  MFSet.Family.nonempty_section_of_forall_exists fun k b hb =>
+    exists_faceAt_eq_of_boundaryCompatible (hY.isCollared_cell k) b hb
+
+end Exists
 
 end CircleMFSet
 
