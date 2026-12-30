@@ -302,7 +302,28 @@ theorem restrictNormalIso_footprintMap :
   conv_rhs => rw [reassoc_of% key]
   -- the identification `ι^* (sl_s)^* ≅ (sl_t)^*` moved past the pullback of the slice comparison
   conv_rhs => rw [Iso.app_inv, ← Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
-  sorry
+  -- the end of both sides: the moves of `L` past `ι^*` and past the pullbacks of the footprint maps
+  -- as the move past the footprint map of the slice of `t`
+  conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app_assoc]
+  conv_rhs => rw [
+    Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
+    Iso.inv_hom_id_app_assoc, Sheaf.pullbackSheafComposeIso_inv_naturality]
+  -- the identification `ι^* (sl_s)^* ≅ (sl_t)^*` of the right side moved before its swap
+  conv_rhs => rw [Functor.map_comp (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))),
+    Category.assoc, ← reassoc_of% nat]
+  simp only [Functor.map_comp, Category.assoc]
+  simp only [← Category.assoc]
+  refine eq_whisker ?_ _
+  simp only [Category.assoc, ← Functor.map_comp]
+  -- both sides are now a map twisted by `Λ`, the swap at the slice of `t`, and a map twisted by
+  -- `L`; the twisted maps are compared one by one
+  dsimp only [Functor.comp_obj]
+  refine congrArg₂ (· ≫ ·) (congrArg _ ?_) (whisker_eq _ (congrArg _ ?_))
+  · -- the moves of `L` past the pullbacks of the closed strata `Y_J^t`, `Y_J^s` and of the slices
+    sorry
+  · -- the identifications of iterated pullbacks of the orientation sheaf of `Y_I`
+    refine whisker_eq _ (whisker_eq _ ?_)
+    sorry
 
 end Orientation
 
