@@ -230,33 +230,27 @@ component `v`. Then the map that sends the point `z` of each component `v` of `C
 point `z` of `σ v` is an isomorphism `C ≅ C'`. -/
 def Iso.ofComponentEquiv : C.Iso C' :=
   TreeCurve.Iso.ofBranchEquiv σ (fun _ ↦ Diffeomorph.refl _ _ _) (φ.prodCongr (Equiv.refl Bool))
-    (fun _ ↦ rfl) fun p ↦ by simpa only [Diffeomorph.coe_refl, id_eq] using h p
+    (fun _ ↦ Prod.ext rfl rfl) fun p ↦ by simpa only [Diffeomorph.coe_refl, id_eq] using h p
 
 /-- The isomorphism `TreeCurve.Iso.ofComponentEquiv σ φ h` sends the point `z` of a component `v`
 to the point `z` of `σ v`. -/
 @[simp]
 theorem Iso.ofComponentEquiv_apply (p : Σ _ : C.V, OnePoint ℂ) :
     Iso.ofComponentEquiv σ φ h p = ⟨σ p.1, p.2⟩ := by
-  rw [Iso.ofComponentEquiv]
-  exact (TreeCurve.Iso.ofBranchEquiv_apply ..).trans
-    (Sigma.ext rfl (heq_of_eq (congrFun (Diffeomorph.coe_refl _ _ _) p.2)))
+  simp [Iso.ofComponentEquiv]
 
 /-- The isomorphism `TreeCurve.Iso.ofComponentEquiv σ φ h` sends each branch `(f, b)` of a node of
 `C` to the branch `(φ f, b)`. -/
 @[simp]
 theorem Iso.branchEquiv_ofComponentEquiv :
     (Iso.ofComponentEquiv σ φ h).toIso.branchEquiv = φ.prodCongr (Equiv.refl Bool) := by
-  rw [Iso.ofComponentEquiv]
-  -- `rw` cannot use the lemma: the proof that `φ.prodCongr (Equiv.refl Bool)` commutes with
-  -- exchanging the branches has its type only up to unfolding.
-  exact TreeCurve.Iso.branchEquiv_ofBranchEquiv ..
+  rw [Iso.ofComponentEquiv, TreeCurve.Iso.branchEquiv_ofBranchEquiv]
 
 /-- The isomorphism `TreeCurve.Iso.ofComponentEquiv σ φ h` acts on the components by `σ`. -/
 @[simp]
 theorem Iso.vertexEquiv_ofComponentEquiv :
     (Iso.ofComponentEquiv σ φ h).toIso.vertexEquiv = σ := by
-  rw [Iso.ofComponentEquiv]
-  exact TreeCurve.Iso.vertexEquiv_ofBranchEquiv ..
+  rw [Iso.ofComponentEquiv, TreeCurve.Iso.vertexEquiv_ofBranchEquiv]
 
 end OfComponentEquiv
 

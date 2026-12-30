@@ -381,7 +381,7 @@ def smoothingRestrictIso :
     (fun c ↦ Diffeomorph.constSmul 𝓘(ℂ) ∞ (smoothingRestrictMoebius Z τ
       ((C.restrict S hS hne m).smoothingComponentEquiv _ _ _ c)))
     ((smoothingRestrictNodeEquiv hS hne h hy hN hinl hinr).prodCongr (Equiv.refl Bool))
-    (fun _ ↦ rfl) fun p ↦ by
+    (fun _ ↦ Prod.ext rfl rfl) fun p ↦ by
       rcases p with e | l
       · rw [Marking.specialPoint_inl, Sum.map_inl, Marking.specialPoint_inl]
         exact (Diffeomorph.sigmaCongr_apply _ _ _).symm.trans
@@ -400,12 +400,8 @@ theorem restrictIncl_smoothingRestrictIso_mk (u : S) (z : OnePoint ℂ) :
           ((C.data.restrict S).contractClass _ u), z⟩) =
       ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ u.val),
         smoothingRestrictMoebius Z τ ((C.data.restrict S).contractClass _ u) • z⟩ := by
-  rw [smoothingRestrictIso]
-  -- `rw` cannot use `TreeCurve.Iso.ofBranchEquiv_apply` here: the proof that the bijection of
-  -- branches commutes with exchanging the branches has its type only up to unfolding.
-  refine (congrArg _ (TreeCurve.Iso.ofBranchEquiv_apply ..)).trans ?_
-  rw [Diffeomorph.constSmul_apply, restrictIncl_mk, coe_smoothingRestrictComponentEquiv_symm,
-    Equiv.apply_symm_apply]
+  rw [smoothingRestrictIso, TreeCurve.Iso.ofBranchEquiv_apply, Diffeomorph.constSmul_apply,
+    restrictIncl_mk, coe_smoothingRestrictComponentEquiv_symm, Equiv.apply_symm_apply]
 
 /-- **`TreeCurve.smoothingIncl` of the restriction and of `C`.** On the normalization, the
 isomorphism `TreeCurve.smoothingRestrictIso` carries the point by which
