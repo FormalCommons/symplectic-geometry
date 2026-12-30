@@ -45,7 +45,8 @@ restriction of `e`.
   `p : Y ⟶ X`, the action of `g` on `p_* j_* F` for this structure is that of `g` on
   `(j ≫ p)_* F` for `e`.
 * `SymplecticGeometry.EquivariantStructure.IsHom.pushforward`: the pushforward along `j` of an
-  equivariant morphism is equivariant.
+  equivariant morphism is equivariant; for an isomorphism `j`, a morphism whose pushforward is
+  equivariant is equivariant (`EquivariantStructure.IsHom.of_pushforward`).
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardCompIso`: for a `G`-invariant map
   `p : Y ⟶ X`, the invariant sections of `(j ≫ p)_* F` for `e` are those of `p_* j_* F` for the
   pushforward structure, naturally in equivariant morphisms
@@ -195,6 +196,31 @@ theorem IsHom.pushforward (hφ : IsHom e₁ e₂ φ) (hj : ∀ g y, j (σ g y) =
       Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
       Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc]
     rw [← φ.hom.naturality_assoc, hφ.comm_app]
+
+/-- A morphism of sheaves on `Y₁` is equivariant if its pushforward along an isomorphism
+`H : Y₁ ≅ Y` with `H ∘ σ(g) = ρ(g) ∘ H` is equivariant for the pushforward structures: the
+converse of `IsHom.pushforward` for an isomorphism. -/
+theorem IsHom.of_pushforward {H : Y₁ ≅ Y} (hH : ∀ g y, H.hom (σ g y) = ρ g (H.hom y))
+    (h : IsHom (e₁.pushforward H.hom hH) (e₂.pushforward H.hom hH)
+      ((Sheaf.pushforward C H.hom).map φ)) :
+    IsHom e₁ e₂ φ where
+  comm g := by
+    refine NatTrans.ext (funext fun ⟨W⟩ ↦ ?_)
+    -- every open of `Y₁` is the preimage of an open of `Y` under `H`
+    obtain ⟨V, rfl⟩ : ∃ V, (Opens.map H.hom).obj V = W :=
+      ⟨(Opens.map H.inv).obj W, by ext x; simp⟩
+    have := NatTrans.congr_app (h.comm g) (op V)
+    rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app',
+      pushforward_iso_hom_app, pushforward_iso_hom_app, ← cancel_mono
+        (Sheaf.pushforwardObjObjIso H.hom F₂ V).hom] at this
+    simp only [Category.assoc, Iso.inv_hom_id, Iso.inv_hom_id_assoc, Category.comp_id,
+      Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
+      Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc] at this
+    rw [← φ.hom.naturality_assoc] at this
+    rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app']
+    -- both sides of `this` begin with the same isomorphisms
+    simp only [eqToHom_map, cancel_epi] at this
+    exact this
 
 end General
 
