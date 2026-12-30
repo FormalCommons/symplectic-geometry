@@ -76,6 +76,11 @@ On the left side of that equation, `o.normalIso J t` follows the uncurrying of t
 `k ⊗ o_s` and `L = k ⊗ (o_t ⊗ o_s^∨)` and the precomposition with the inverse of
 `restrictLineBaseChangeIso`, inside the twist by `Λ = k ⊗ o(E_(J∖I))`:
 
+* `restrictLineSliceNormalOrientationHom`: the common end of the right sides of the next two
+  lemmas, from the swaps of `Λ` past `L` and past `k ⊗ o_s` on, through the slice comparison
+  of the atlas restricted to `Y_J^t ↓∩ C_IJ`, to the pullback of `o.restrictLineNormalIso s I t`
+  along the footprint map.
+
 * `normalIso_footprintMap_restrictLine`: the field `o.normalIso_footprintMap h t`, with the twist
   by `k ⊗ o_t` replaced by the twists by `L` and `k ⊗ o_s` through those two steps. The swap of
   `Λ` past `k ⊗ o_t` becomes the swap past `L` followed by the swap past `k ⊗ o_s`
@@ -808,40 +813,86 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv :
       _)
 
 omit [Finite S] in
-/-- **The footprint compatibility of `o` at `t`, through the restricted line.** For `I ⊆ J` and
-`t ≤ s`, write `C = Y_J^t ↓∩ C_IJ`, `ι : C → Y_J^t` and `ψ : C → Y_I^t` for its inclusion and its
-footprint map, `L_s = k ⊗ o_s`, `L = k ⊗ (o_t ⊗ o_s^∨)`, `Λ = k ⊗ o(E_(J∖I))` and, for `K = I, J`,
-`N_K = o.restrictLineNormalIso s K t : Hom(L, Hom(L_s, j_t^* o_(X_K^reg))) ≅ o_(Y_K^t)`. Then
-the twist by `Λ` of `ι^* N_J`, followed by `σ.regStratumSliceNormalOrientationIso k h t`, is the
-composite of
+/-- The slice comparison of `σ` at `t` through the restricted line. For `I ⊆ J` and `t ≤ s`, write
+`C = Y_J^t ↓∩ C_IJ`, `ι : C → Y_J^t` and `ψ : C → Y_I^t` for its inclusion and its footprint map,
+`j_t : Y_K^t → X_K^reg` for the inclusions, `L_s = k ⊗ o_s`, `L = k ⊗ (o_t ⊗ o_s^∨)` and
+`Λ = k ⊗ o(E_(J∖I))`. This is the morphism from `Hom(Λ, Hom(L, Hom(L_s, ι^* j_t^* o_(X_J^reg))))`
+to `ψ^*` of the orientation sheaf of `Y_I^t` that is the composite of
 
-* the twists by `L` and, inside it, by `L_s` moved past `ι^*`;
 * the swap of `Λ` past `L`, and then, inside the twist by `L`, past `L_s`;
 * inside the twists by `L` and `L_s`, the slice comparison `𝒜.regLocusSliceNormalOrientationIso
   k h` restricted to `C`, with the identifications of iterated pullbacks, as in
   `normalIso_footprintMap`;
-* the twists by `L_s` and by `L` moved back past `ψ^*`, and `ψ^* N_I`.
+* the twists by `L_s` and by `L` moved back past `ψ^*`, and `ψ^*` of
+  `o.restrictLineNormalIso s I t`.
 
-This is `o.normalIso_footprintMap h t`, in which the twist by `k ⊗ o_t` is replaced by the twists
-by `L` and `L_s` along the currying and `restrictLineBaseChangeIso`. -/
-theorem normalIso_footprintMap_restrictLine :
+Both `normalIso_footprintMap_restrictLine` and
+`pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormalOrientationIso_hom` end
+with it. -/
+noncomputable def restrictLineSliceNormalOrientationHom :
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.regLocusChartedSpace I
     (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-        ((Sheaf.pullback (ModuleCat.{u} k)
-            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).map
-          (o.restrictLineNormalIso s J t).hom) ≫
-      (σ.regStratumSliceNormalOrientationIso k h t).hom =
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-        ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
-            (ofHom (ContinuousMap.subtypeVal
-              (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.app _ ≫
-          (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
-            ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
-              (ofHom (ContinuousMap.subtypeVal
-                (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.app _)) ≫
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).obj
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).obj
+            ((Sheaf.pullback (ModuleCat.{u} k)
+                (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).obj
+              ((Sheaf.pullback (ModuleCat.{u} k)
+                  (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t)))).obj
+                (orientationSheaf k (𝒜.regLocus J)
+                  (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))))) ⟶
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).obj
+        ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k) :=
+  letI := 𝒜.regLocusChartedSpace J
+  letI := 𝒜.regLocusChartedSpace I
+  (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
+    (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
+  (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
+    ((Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.line s)) (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
+        ((sheafCompose _ (ihom (ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+            (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
+              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+                (f := ofHom (σ.regStratumIicSliceInclusion h t))
+                (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
+                (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
+          (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+              (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+              (ofHom (σ.regStratumIicSliceInclusion h t))).inv.app _ ≫
+          (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumIicSliceInclusion h t))).map
+            (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+              (f := ofHom (σ.regStratumIicSliceInclusion h t))
+              (g := ofHom (𝒜.regLocusSliceFootprint h)) rfl).app _).hom ≫
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+              (f := ofHom (𝒜.regLocusSliceInterFootprint h
+                  (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
+              (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
+              (by
+                ext x
+                exact congrArg Subtype.val
+                  (𝒜.coe_regLocusSliceInterFootprint_apply h
+                    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x))).app _).inv) ≫
+      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+        (ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).inv.app _) ≫
+  (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
+    (ofHom (𝒜.regLocusSliceInterFootprint h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).inv.app _ ≫
+  (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).map
+    (o.restrictLineNormalIso s I t).hom
+
+omit [Finite S] in
+theorem restrictLineSliceNormalOrientationHom_def :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := 𝒜.regLocusChartedSpace I
+    o.restrictLineSliceNormalOrientationHom s h t =
       (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
         (ModuleCat.of k
           (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
@@ -881,9 +932,44 @@ theorem normalIso_footprintMap_restrictLine :
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).map
-        (o.restrictLineNormalIso s I t).hom := by
+        (o.restrictLineNormalIso s I t).hom :=
+  (rfl)
+
+omit [Finite S] in
+/-- **The footprint compatibility of `o` at `t`, through the restricted line.** For `I ⊆ J` and
+`t ≤ s`, write `C = Y_J^t ↓∩ C_IJ`, `ι : C → Y_J^t` and `ψ : C → Y_I^t` for its inclusion and its
+footprint map, `L_s = k ⊗ o_s`, `L = k ⊗ (o_t ⊗ o_s^∨)`, `Λ = k ⊗ o(E_(J∖I))` and, for `K = I, J`,
+`N_K = o.restrictLineNormalIso s K t : Hom(L, Hom(L_s, j_t^* o_(X_K^reg))) ≅ o_(Y_K^t)`. Then
+the twist by `Λ` of `ι^* N_J`, followed by `σ.regStratumSliceNormalOrientationIso k h t`, is the
+twist by `Λ` of the moves of the twists by `L` and, inside it, by `L_s` past `ι^*`, followed by
+`o.restrictLineSliceNormalOrientationHom s h t`: the swaps of `Λ` past `L` and `L_s`, the slice
+comparison `𝒜.regLocusSliceNormalOrientationIso k h` restricted to `C`, the moves of the twists
+back past `ψ^*`, and `ψ^* N_I`.
+
+This is `o.normalIso_footprintMap h t`, in which the twist by `k ⊗ o_t` is replaced by the twists
+by `L` and `L_s` along the currying and `restrictLineBaseChangeIso`. -/
+theorem normalIso_footprintMap_restrictLine :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := 𝒜.regLocusChartedSpace I
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).map
+          (o.restrictLineNormalIso s J t).hom) ≫
+      (σ.regStratumSliceNormalOrientationIso k h t).hom =
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
+            (ofHom (ContinuousMap.subtypeVal
+              (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.app _ ≫
+          (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
+            ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+              (ofHom (ContinuousMap.subtypeVal
+                (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.app _)) ≫
+      o.restrictLineSliceNormalOrientationHom s h t := by
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
+  rw [restrictLineSliceNormalOrientationHom_def]
   simp only [restrictLineNormalIso_hom]
   -- The swap of `Λ` past `k ⊗ o_t`, moved along the precomposition with `β⁻¹`.
   have hp :=
@@ -1132,9 +1218,10 @@ as in `normalIso_footprintMap_restrictLine`. The left side of the equation of `�
   `ι_s^*` of `restrictRegLocusOrientationSheafIso k J s` and of the inverse of `o.normalIso J s`,
   and of the move of `Hom(L_s, -)` past `ι_s^*` with `ι_s^* j_s^* ≅ j_t^*`, followed by the move
   of `Hom(L_s, -)` past `ι^*`;
-* the swaps of `Λ` past `L` and past `L_s`, the restriction to `C` of the slice comparison
-  `𝒜.regLocusSliceNormalOrientationIso k h`, the moves of the twists back past `ψ^*`, and
-  `ψ^* N_I`, as in the right side of `normalIso_footprintMap_restrictLine`.
+* `o.restrictLineSliceNormalOrientationHom s h t`, as in the right side of
+  `normalIso_footprintMap_restrictLine`: the swaps of `Λ` past `L` and past `L_s`, the
+  restriction to `C` of the slice comparison `𝒜.regLocusSliceNormalOrientationIso k h`, the
+  moves of the twists back past `ψ^*`, and `ψ^* N_I`.
 
 That is, the inverse of `restrictRegStratumIicOrientationSheafIso k J s t` at the end of
 `o.restrictNormalPushforwardIso s J t` cancels against its morphism, and the steps of the twist
@@ -1217,46 +1304,7 @@ theorem pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormal
               (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
                 (ofHom (ContinuousMap.subtypeVal
                   (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).hom.app _)) ≫
-      (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))
-        (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
-        ((Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.line s)) (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
-          (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
-            ((sheafCompose _ (ihom (ModuleCat.of k
-                (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-                (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
-                  ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                    (f := ofHom (σ.regStratumIicSliceInclusion h t))
-                    (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
-                    (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
-              (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-                  (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-                  (ofHom (σ.regStratumIicSliceInclusion h t))).inv.app _ ≫
-              (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumIicSliceInclusion h t))).map
-                (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
-              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                  (f := ofHom (σ.regStratumIicSliceInclusion h t))
-                  (g := ofHom (𝒜.regLocusSliceFootprint h)) rfl).app _).hom ≫
-              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                  (f := ofHom (𝒜.regLocusSliceInterFootprint h
-                      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
-                  (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
-                  (by
-                    ext x
-                    exact congrArg Subtype.val
-                      (𝒜.coe_regLocusSliceInterFootprint_apply h
-                        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x))).app _).inv) ≫
-          (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
-            (ofHom (𝒜.regLocusSliceInterFootprint h
-              (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).inv.app _) ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
-        (ofHom (𝒜.regLocusSliceInterFootprint h
-          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).inv.app _ ≫
-      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
-          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).map
-        (o.restrictLineNormalIso s I t).hom := by
+      o.restrictLineSliceNormalOrientationHom s h t := by
   let := (σ.restrictAtlas s).regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
