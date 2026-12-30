@@ -19,7 +19,8 @@ coordinates `C.centeredCoord e * !![ε, 0; 0, 1]`: these send `![w, 1]` to
 `C.centeredCoord e *ᵥ ![ε * w, 1]` (`Matrix.mul_dilation_mulVec_vecCons_one`), the point whose
 centred coordinate at `e` is `ε * w`, and have determinant `ε * (C.centeredCoord e).det`
 (`Matrix.det_mul_fin_two_of_zero_zero_one`), so they are invertible for `ε ≠ 0`
-(`TreeCurve.det_centeredCoord_mul_dilation_ne_zero`).
+(`TreeCurve.det_centeredCoord_mul_dilation_ne_zero`). They send the coordinate `0` at `e` to the
+flag point of `e` (`TreeCurve.ofHomogeneous_centeredCoord_mul_dilation_mulVec_zero_one`).
 
 For every small enough `ε > 0`, the closed discs of radius `2` in these coordinates are pairwise
 disjoint on each component and contain no mark (`TreeCurve.RadiusTwoDiscs`), with the special
@@ -58,6 +59,15 @@ theorem det_centeredCoord_mul_dilation_ne_zero {L : Type*} (C : TreeCurve L) {c 
     (e : (serreGraph C.data).E) : (C.centeredCoord e * !![c, 0; 0, 1]).det ≠ 0 := by
   rw [Matrix.det_mul_fin_two_of_zero_zero_one]
   exact mul_ne_zero hc (C.det_centeredCoord_ne_zero e)
+
+/-- The rescaled centred coordinate at a branch `e` sends the coordinate `0` to the flag point of
+`e`. -/
+theorem ofHomogeneous_centeredCoord_mul_dilation_mulVec_zero_one {L : Type*} (C : TreeCurve L)
+    (c : ℂ) (e : (serreGraph C.data).E) :
+    OnePoint.ofHomogeneous ((C.centeredCoord e * !![c, 0; 0, 1]) *ᵥ ![0, 1]) =
+      (flagPoint C.data e).2 := by
+  rw [Matrix.mul_dilation_mulVec_vecCons_one, mul_zero, ← C.specialVector_inl,
+    C.ofHomogeneous_specialVector, Marking.specialPoint_inl]
 
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
