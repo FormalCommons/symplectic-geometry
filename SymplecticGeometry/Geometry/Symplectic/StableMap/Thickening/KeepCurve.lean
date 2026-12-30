@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Basic
-public import SymplecticGeometry.CategoryTheory.FaithfulDiv
+public import TauCeti.CategoryTheory.Functor.LiftFaithful
 
 /-!
 # Functors to thickened maps that keep the curve
@@ -18,22 +18,22 @@ maps and a map `G` from the objects of `C` to thickened maps, possibly of anothe
 or set of data:
 
 * `ThickenedMap.keepCurveHom`: when `G c` has the smooth nodal map of `Φ.obj c` for every `c`,
-  the isomorphism of curves of `Φ.map f`, as an arrow of the map groupoid between `G c` and
-  `G c'`. It is `CategoryTheory.Functor.Faithful.divHom` for the functor `toElementsFunctor`,
-  so it keeps identities and composites (`keepCurveHom_id`, `keepCurveHom_comp`), and it is
-  `homToElements (Φ.map f)` transported along the equalities of curves (`keepCurveHom_eq`).
+  the isomorphism of curves of `Φ.map f`, transported along these equalities to an arrow of the
+  map groupoid between `G c` and `G c'`. It keeps identities and composites (`keepCurveHom_id`,
+  `keepCurveHom_comp`).
 * `ThickenedMap.KeepsCurve Φ G`: `G` keeps the curve of `Φ` when, moreover, each of these
   arrows of the map groupoid is an arrow of thickened maps.
 * `ThickenedMap.keepCurveFunctor`: the functor `C ⥤ ThickenedMap` that it gives, sending `c` to
-  `G c`: Mathlib's `CategoryTheory.Functor.Faithful.div` of `Φ ⋙ toElementsFunctor` by the
-  faithful functor `toElementsFunctor`.
+  `G c`. It is Tau Ceti's `CategoryTheory.Functor.liftOfFaithful` of `Φ ⋙ toElementsFunctor`
+  along the faithful functor `toElementsFunctor` (`ThickenedMap.faithful_toElementsFunctor`), so
+  its functor laws come from those of `Φ`.
 * `ThickenedMap.KeepsCurve.ReflectsArrows.fullyFaithful`: for `Φ` the identity, this functor is
-  fully faithful when `G` also reflects arrows (`CategoryTheory.Functor.Faithful.fullyFaithfulDiv`).
+  fully faithful when `G` also reflects arrows.
 
 The action of the groups of the data (`StableMap/Thickening/Action.lean`) and the restriction to a
 subset of the data (`StableMap/Thickening/Restrict.lean`) are built this way. The functor
 `SymplecticGeometry.Floer.ThickenedTrajectory.keepPreTrajectoryFunctor` of thickened Floer
-trajectories is built from the same lemmas of `SymplecticGeometry/CategoryTheory/FaithfulDiv.lean`.
+trajectories is built in the same way.
 -/
 
 public noncomputable section
@@ -57,31 +57,28 @@ variable {P' : Type} {Jfam' : P' → SmoothAlmostComplexStructure I M} {β' : se
   {G : C → ThickenedMap Jfam' β' A'} {c c' : C}
 
 /-- The isomorphism of curves of `Φ.map f`, for `f : c ⟶ c'`, as an arrow of the map groupoid
-between `G c` and `G c'`, when `G` keeps the smooth nodal map of `Φ` (`hG`): the arrow of `f`
-under `Φ ⋙ toElementsFunctor`, read between the equal objects `(G c).toElements`
-(`CategoryTheory.Functor.Faithful.divHom`), which is `homToElements (Φ.map f)` transported
-along `hG` (`keepCurveHom_eq`). -/
-@[expose] def keepCurveHom (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (f : c ⟶ c') :
+between `G c` and `G c'`, when `G` keeps the smooth nodal map of `Φ` (`hG`): `homToElements
+(Φ.map f)` transported along `hG`. -/
+def keepCurveHom (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (f : c ⟶ c') :
     (G c).toElements ⟶ (G c').toElements :=
-  Functor.Faithful.divHom (Φ ⋙ toElementsFunctor Jfam β A) (toElementsFunctor Jfam' β' A') G hG f
+  eqToHom (hG c) ≫ homToElements (Φ.map f) ≫ eqToHom (hG c').symm
 
-/-- `keepCurveHom hG f` is `homToElements (Φ.map f)` transported along `hG`. -/
-theorem keepCurveHom_eq (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (f : c ⟶ c') :
-    keepCurveHom hG f = eqToHom (hG c) ≫ homToElements (Φ.map f) ≫ eqToHom (hG c').symm := by
-  rw [keepCurveHom, Functor.Faithful.divHom_eq, Functor.comp_map, toElementsFunctor_map]
+theorem keepCurveHom_def (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (f : c ⟶ c') :
+    keepCurveHom hG f = eqToHom (hG c) ≫ homToElements (Φ.map f) ≫ eqToHom (hG c').symm :=
+  (rfl)
 
 /-- `keepCurveHom hG` keeps identities. -/
 @[simp]
 theorem keepCurveHom_id (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (c : C) :
-    keepCurveHom hG (𝟙 c) = 𝟙 _ :=
-  Functor.Faithful.divHom_id _ _ _ hG c
+    keepCurveHom hG (𝟙 c) = 𝟙 _ := by
+  simp [keepCurveHom_def]
 
 /-- `keepCurveHom hG` keeps composites. -/
 @[simp]
 theorem keepCurveHom_comp (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) {c'' : C}
     (f : c ⟶ c') (f' : c' ⟶ c'') :
-    keepCurveHom hG (f ≫ f') = keepCurveHom hG f ≫ keepCurveHom hG f' :=
-  Functor.Faithful.divHom_comp _ _ _ hG f f'
+    keepCurveHom hG (f ≫ f') = keepCurveHom hG f ≫ keepCurveHom hG f' := by
+  simp [keepCurveHom_def]
 
 variable (Φ G) in
 /-- A map `G` from the objects of a category `C` to thickened maps, possibly of another family,
@@ -99,17 +96,15 @@ structure KeepsCurve : Prop where
         (keepCurveHom toElements_eq f).hom w) = ((G c).presentation α).chartPoint w
 
 /-- **The functor of a map that keeps the curve**: it sends `c` to `G c` and an arrow `f` to the
-arrow with the isomorphism of curves of `Φ.map f`; the functor `Φ ⋙ toElementsFunctor` divided by
-the faithful functor `toElementsFunctor` (`CategoryTheory.Functor.Faithful.div`). -/
+arrow with the isomorphism of curves of `Φ.map f`; the lift of `Φ ⋙ toElementsFunctor` along the
+faithful functor `toElementsFunctor` (`CategoryTheory.Functor.liftOfFaithful`). -/
 @[expose] def keepCurveFunctor (hG : KeepsCurve Φ G) :
     C ⥤ ThickenedMap Jfam' β' A' :=
-  Functor.Faithful.div (Φ ⋙ toElementsFunctor Jfam β A) (toElementsFunctor Jfam' β' A') G
-    hG.toElements_eq
-    (fun f ↦ homMk (keepCurveHom hG.toElements_eq f) (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f))
-    -- `(toElementsFunctor _).map` is `homToElements` (`toElementsFunctor_map`) and `keepCurveHom`
-    -- is `divHom`, both by definition.
-    fun {_ _ f} ↦ Functor.Faithful.heq_of_map_eq_divHom
-      (homToElements_homMk _ (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f))
+  Functor.liftOfFaithful (Φ ⋙ toElementsFunctor Jfam β A) (toElementsFunctor Jfam' β' A') G
+    (fun c ↦ eqToIso (hG.toElements_eq c)) fun _ _ f ↦
+      ⟨homMk (keepCurveHom hG.toElements_eq f) (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f), by
+        rw [toElementsFunctor_map, homToElements_homMk, keepCurveHom_def, Functor.comp_map,
+          toElementsFunctor_map, eqToIso.hom, eqToIso.inv]⟩
 
 @[simp]
 theorem keepCurveFunctor_obj (hG : KeepsCurve Φ G) (c : C) : (keepCurveFunctor hG).obj c = G c :=
@@ -119,8 +114,11 @@ theorem keepCurveFunctor_obj (hG : KeepsCurve Φ G) (c : C) : (keepCurveFunctor 
 read through the equalities `hG.toElements_eq` (`keepCurveHom`). -/
 @[simp]
 theorem homToElements_keepCurveFunctor_map (hG : KeepsCurve Φ G) (f : c ⟶ c') :
-    homToElements ((keepCurveFunctor hG).map f) = keepCurveHom hG.toElements_eq f :=
-  homToElements_homMk _ (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
+    homToElements ((keepCurveFunctor hG).map f) = keepCurveHom hG.toElements_eq f := by
+  rw [← toElementsFunctor_map]
+  unfold keepCurveFunctor
+  rw [Functor.map_liftOfFaithful_map, Functor.comp_map, toElementsFunctor_map, eqToIso.hom,
+    eqToIso.inv, keepCurveHom_def]
 
 variable {G : ThickenedMap Jfam β A → ThickenedMap Jfam' β' A'}
 
@@ -137,16 +135,28 @@ structure KeepsCurve.ReflectsArrows (hG : KeepsCurve (𝟭 _) G) : Prop where
 
 /-- **The functor of a map that keeps the curve and reflects arrows is fully faithful**: the
 preimage of an arrow `G x ⟶ G y` is the arrow `x ⟶ y` with the same isomorphism of curves. -/
-@[expose, simps! preimage]
+@[expose, simps preimage]
 def KeepsCurve.ReflectsArrows.fullyFaithful {hG : KeepsCurve (𝟭 _) G} (h : hG.ReflectsArrows) :
-    (keepCurveFunctor hG).FullyFaithful :=
-  Functor.Faithful.fullyFaithfulDiv (fun f ↦ homMk (eqToHom (hG.toElements_eq _).symm ≫
-    homToElements f ≫ eqToHom (hG.toElements_eq _)) (h.p_eq f) (h.e_eq f) (h.chartPoint_eq f))
-    fun f ↦ by
-      rw [Functor.comp_map, Functor.id_map, toElementsFunctor_map, toElementsFunctor_map,
-        homToElements_homMk]
-      exact (conj_eqToHom_iff_heq' _ _ _ _).1 rfl
-
+    (keepCurveFunctor hG).FullyFaithful where
+  -- The arrow is read as an arrow `G x ⟶ G y`, and not `(keepCurveFunctor hG).obj x ⟶ _`, so that
+  -- the objects of its isomorphism of curves are those of the `eqToHom`s.
+  preimage {x y} (f : G x ⟶ G y) := homMk (eqToHom (hG.toElements_eq _).symm ≫ homToElements f ≫
+    eqToHom (hG.toElements_eq _)) (h.p_eq f) (h.e_eq f) (h.chartPoint_eq f)
+  map_preimage f := by
+    -- As in the preimage.
+    change G _ ⟶ G _ at f
+    refine Functor.liftOfFaithful_map_eq _ _ _ _ _ ?_
+    rw [toElementsFunctor_map, Functor.comp_map, Functor.id_map, toElementsFunctor_map,
+      homToElements_homMk]
+    simp
+  preimage_map f := hom_ext (by
+    -- `homToElements_keepCurveFunctor_map`, with `f` read as an arrow `G x ⟶ G y`, as in the
+    -- preimage.
+    have h : homToElements (x := G _) (y := G _) ((keepCurveFunctor hG).map f) =
+        keepCurveHom hG.toElements_eq f :=
+      homToElements_keepCurveFunctor_map hG f
+    rw [homToElements_homMk, h, keepCurveHom_def]
+    simp)
 
 end ThickenedMap
 
