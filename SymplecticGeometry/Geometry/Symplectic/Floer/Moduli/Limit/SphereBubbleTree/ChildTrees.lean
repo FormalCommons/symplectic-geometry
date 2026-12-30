@@ -173,15 +173,15 @@ structure LevelsAndNecksSplice {M : Type} [TopologicalSpace M] (T : BubbleLevelT
     (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).IsFullSubtreeEmbedding
       (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
         (fun a : t ↦ V a))
-      (S k) (V k) (spliceAllNeckTreesEmbedding (hleaf := hleaf) ιS k)
+      (S k) (V k) (R.spliceAllNeckTreesEmbedding (ιT ∘ nt) hleaf S ιS k)
   root_ne : ∀ k : {k // k ∈ s ∨ k ∈ t},
-    spliceAllNeckTreesEmbedding (hleaf := hleaf) ιS k (S k).root ≠
+    R.spliceAllNeckTreesEmbedding (ιT ∘ nt) hleaf S ιS k (S k).root ≠
       (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root
   exists_eq : ∀ X : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι,
     (∃ c, R.spliceAllNeckTreesInl (ιT ∘ nt) hleaf (fun a : t ↦ S a) (ιT c) = X ∧
       replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
         (fun a : t ↦ V a) X = u c) ∨
-    (∃ k j, spliceAllNeckTreesEmbedding (hleaf := hleaf) ιS k j = X ∧
+    (∃ k j, R.spliceAllNeckTreesEmbedding (ιT ∘ nt) hleaf S ιS k j = X ∧
       replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
         (fun a : t ↦ V a) X = V k j) ∨
     (∃ k x, R.spliceAllNeckTreesInl (ιT ∘ nt) hleaf (fun a : t ↦ S a) (ιP k x) = X ∧

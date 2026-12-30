@@ -45,10 +45,12 @@ The spheres `spliceNecksSphere` of `spliceNecks` and their lemmas are in
   subtree of `T` that misses the range of `n` is a full subtree of the new tree, with its
   spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.spliceAllNeckTreesEmbedding`: for trees `S k`
-  indexed by `κ`, the embedding in the new tree of those hung in the necks and of those that
-  already sit in `T` away from the range of `n`;
-  `SymplecticGeometry.Floer.BubbleLevelTree.isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding`
-  makes them full subtrees (`IsFullSubtreeEmbedding`).
+  indexed by `κ` and embeddings `ιS b` in `T` of those with `b` in `s`, the embedding of `S k`
+  in the new tree: `ιS k` followed by `spliceAllNeckTreesInl` for `k` in `s`, and
+  `spliceAllNeckTreesInr` otherwise;
+  `SymplecticGeometry.Floer.BubbleLevelTree.isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding`:
+  it is a full subtree embedding (`IsFullSubtreeEmbedding`) whenever both of these kinds of
+  embedding are.
 * `BubbleLevelTree.IsSubtreeEmbedding.spliceAllNeckTrees_root_of_forall_ne`:
   for a subtree `T` of `R` by `ι` and levels `n a` of `T`, none of them the root of `T`, the root
   of `R.spliceAllNeckTrees (ι ∘ n) hleaf N` is the image of the root of `T`.
@@ -208,6 +210,7 @@ variable {T : BubbleLevelTree w₀} {κ : Type} {s t : Finset κ} {n : t → T.�
   {hleaf : ∀ j x r, (R j).parent r ≠ some (e j x)}
   {w₁ : ℝ × ℝ} {S : κ → BubbleLevelTree w₁}
 
+variable (T n hleaf S) in
 open scoped Classical in
 /-- The embedding of the tree `S k`, for `k` in `s` or in `t`, in the tree with the trees `S a`,
 for `a : t`, hung in the necks above the levels `n a`: for `k` in `s` it is `ιS k` followed by
@@ -219,19 +222,34 @@ def spliceAllNeckTreesEmbedding (ιS : ∀ b : s, (S b).ι ↪ T.ι) (k : {k // 
   else ⟨_, spliceAllNeckTreesInr_injective T n hleaf (fun a : t ↦ S a)
     ⟨k, k.property.resolve_left h⟩⟩
 
+theorem spliceAllNeckTreesEmbedding_of_mem (ιS : ∀ b : s, (S b).ι ↪ T.ι)
+    (k : {k // k ∈ s ∨ k ∈ t}) (h : (k : κ) ∈ s) :
+    T.spliceAllNeckTreesEmbedding n hleaf S ιS k =
+      (ιS ⟨k, h⟩).trans ⟨_, spliceAllNeckTreesInl_injective T n hleaf fun a : t ↦ S a⟩ := by
+  ext
+  simp [spliceAllNeckTreesEmbedding, h]
+
+theorem spliceAllNeckTreesEmbedding_of_notMem (ιS : ∀ b : s, (S b).ι ↪ T.ι)
+    (k : {k // k ∈ s ∨ k ∈ t}) (h : (k : κ) ∉ s) :
+    T.spliceAllNeckTreesEmbedding n hleaf S ιS k =
+      ⟨_, spliceAllNeckTreesInr_injective T n hleaf (fun a : t ↦ S a)
+        ⟨k, k.property.resolve_left h⟩⟩ := by
+  ext
+  simp [spliceAllNeckTreesEmbedding, h]
+
 @[simp]
 theorem spliceAllNeckTreesEmbedding_apply_of_mem (ιS : ∀ b : s, (S b).ι ↪ T.ι)
     (k : {k // k ∈ s ∨ k ∈ t}) (h : (k : κ) ∈ s) (j : (S k).ι) :
-    spliceAllNeckTreesEmbedding (hleaf := hleaf) ιS k j =
+    T.spliceAllNeckTreesEmbedding n hleaf S ιS k j =
       T.spliceAllNeckTreesInl n hleaf (fun a : t ↦ S a) (ιS ⟨k, h⟩ j) := by
-  simp [spliceAllNeckTreesEmbedding, h]
+  simp [spliceAllNeckTreesEmbedding_of_mem ιS k h]
 
 @[simp]
 theorem spliceAllNeckTreesEmbedding_apply_of_notMem (ιS : ∀ b : s, (S b).ι ↪ T.ι)
     (k : {k // k ∈ s ∨ k ∈ t}) (h : (k : κ) ∉ s) (j : (S k).ι) :
-    spliceAllNeckTreesEmbedding (hleaf := hleaf) ιS k j =
+    T.spliceAllNeckTreesEmbedding n hleaf S ιS k j =
       T.spliceAllNeckTreesInr n hleaf (fun a : t ↦ S a) ⟨k, k.property.resolve_left h⟩ j := by
-  simp [spliceAllNeckTreesEmbedding, h]
+  simp [spliceAllNeckTreesEmbedding_of_notMem ιS k h]
 
 /-- **Every tree `S k`, for `k` in `s` or in `t`, is a full subtree of the tree with the trees
 `S a`, for `a : t`, hung in the necks above the levels `n a`**, by
@@ -247,17 +265,18 @@ theorem isFullSubtreeEmbedding_spliceAllNeckTreesEmbedding
       (S a) (V a) ⟨_, spliceAllNeckTreesInr_injective T n hleaf (fun a : t ↦ S a) a⟩)
     (k : {k // k ∈ s ∨ k ∈ t}) :
     (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).IsFullSubtreeEmbedding W (S k) (V k)
-      (spliceAllNeckTreesEmbedding ιS k) := by
+      (T.spliceAllNeckTreesEmbedding n hleaf S ιS k) := by
   by_cases h : (k : κ) ∈ s
-  · simpa only [spliceAllNeckTreesEmbedding, h, dite_true] using hs ⟨k, h⟩
-  · simpa only [spliceAllNeckTreesEmbedding, h, dite_false] using
-      ht ⟨k, k.property.resolve_left h⟩
+  · rw [spliceAllNeckTreesEmbedding_of_mem ιS k h]
+    exact hs ⟨k, h⟩
+  · rw [spliceAllNeckTreesEmbedding_of_notMem ιS k h]
+    exact ht ⟨k, k.property.resolve_left h⟩
 
 /-- **No tree `S k` has its root at the root of the tree with the trees `S a`, for `a : t`, hung
 in the necks**, when no `ιS b` sends the root of `S b` to the root of `T`. -/
 theorem spliceAllNeckTreesEmbedding_root_ne {ιS : ∀ b : s, (S b).ι ↪ T.ι}
     (hr : ∀ b : s, ιS b (S b).root ≠ T.root) (k : {k // k ∈ s ∨ k ∈ t}) :
-    spliceAllNeckTreesEmbedding (hleaf := hleaf) ιS k (S k).root ≠
+    T.spliceAllNeckTreesEmbedding n hleaf S ιS k (S k).root ≠
       (T.spliceAllNeckTrees n hleaf fun a : t ↦ S a).root := by
   by_cases h : (k : κ) ∈ s
   · rw [spliceAllNeckTreesEmbedding_apply_of_mem ιS k h]

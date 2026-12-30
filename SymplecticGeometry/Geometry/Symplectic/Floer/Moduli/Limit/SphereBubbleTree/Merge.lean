@@ -218,7 +218,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     obtain ⟨hone, hconst⟩ := hne
     refine ⟨C.φ ∘ C.ψ, C.strictMono_φ.comp C.strictMono_ψ, C.s ∪ C.t, hinf', _, _, .inl hW0,
       fun X ↦ (hP X).1, fun X ↦ (hP X).2, C.isAttached, .inr ⟨hone, hW0, hconst⟩,
-      ⟨fun k ↦ spliceAllNeckTreesEmbedding C.ιS (mem k),
+      ⟨fun k ↦ C.R.spliceAllNeckTreesEmbedding (C.ιT ∘ C.nt) C.hleaf S C.ιS (mem k),
         fun k ↦ C.isFullSubtreeEmbedding (mem k)⟩, hsameF⟩
 
 end SymplecticGeometry.Floer.Trajectory
