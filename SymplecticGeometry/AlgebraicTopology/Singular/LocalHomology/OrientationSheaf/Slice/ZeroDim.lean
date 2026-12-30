@@ -52,6 +52,15 @@ are compared on stalks at interior points (`SymplecticGeometry.orientationSheaf_
 `SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads the
 left side through the stalk isomorphism computed above.
 
+Followed by the inverse of the pullback isomorphism for a local homeomorphism `ψ : C → T` equal
+to the inclusion `i`, such as the footprint map of a slice over itself, the slice isomorphism is
+then the removal of the unit `k ⊗ o_F ≅ k`, the pullback along `i` of
+`TopCat.Sheaf.pullbackIdIso`, and `TopCat.Sheaf.pullbackCompIsoOfEq` for `i ≫ 𝟙 = ψ`
+(`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal`), by
+the composition and identity laws
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq` and
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_id`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -230,6 +239,47 @@ theorem sliceOrientationSheafIso_eq_of_finrank_eq_zero (hF : finrank ℝ F = 0) 
           hC).hom.hom))
     (Iso.inv_hom_id_apply (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
       (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) (y : C)) _)
+
+/-- **The slice isomorphism against a footprint that is the inclusion, in dimension zero.** Let
+`C` be the slice of a normal coordinate `ν : T → F` with `F` a single point, with `T` and `C`
+charted on the same space `E` and `C` charted by `IsNormalCoordinate.chartedSpace`, and let
+`ψ : C → T` be a local homeomorphism equal to the inclusion `i` of `C`. Then
+`IsNormalCoordinate.sliceOrientationSheafIso` followed by the inverse of
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ` is
+
+* the identification `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit` of
+  `Hom_k(k ⊗ o_F, i^* o_T)` with `i^* o_T`, given by
+  `TauCeti.baseChangeOrientationModuleIsoUnit : k ⊗ o_F ≅ k`,
+* followed by the pullback along `i` of the inverse of `TopCat.Sheaf.pullbackIdIso` at `o_T`,
+* followed by `TopCat.Sheaf.pullbackCompIsoOfEq` at `o_T`, for `i ≫ 𝟙 = ψ`.
+
+No sign appears. -/
+theorem sliceOrientationSheafIso_trans_symm_of_eq_subtypeVal [Subsingleton F] (ψ : C(C, T))
+    (hψ : IsLocalHomeomorph ψ) (hψC : ψ = ContinuousMap.subtypeVal C) :
+    letI := h.chartedSpace
+    h.sliceOrientationSheafIso k ≪≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I ψ hψ).symm =
+      Sheaf.sheafComposeIhomIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k) _ ≪≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal C))).mapIso
+          ((TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of T)).symm.app
+            (orientationSheaf k T I)) ≪≫
+        (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+          (f := TopCat.ofHom (ContinuousMap.subtypeVal C)) (g := 𝟙 (TopCat.of T))
+          (h := TopCat.ofHom ψ) (by rw [hψC, Category.comp_id])).app
+          (orientationSheaf k T I) := by
+  let := h.chartedSpace
+  have hF : finrank ℝ F = 0 := finrank_zero_of_subsingleton
+  have hC := h.isLocalHomeomorph_subtypeVal_of_finrank_eq_zero hF
+  have hid : IsLocalHomeomorph (ContinuousMap.id T) := (Homeomorph.refl _).isLocalHomeomorph
+  refine Iso.ext ?_
+  rw [Iso.trans_hom, Iso.symm_hom, h.sliceOrientationSheafIso_eq_of_finrank_eq_zero k hF,
+    Iso.trans_hom, Category.assoc,
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k _ _ _ _ (ContinuousMap.id _) _ hC
+      hid hψ (by rw [hψC, ContinuousMap.id_comp]),
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_id]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_inv, Iso.symm_hom,
+    Functor.id_obj]
 
 end IsNormalCoordinate
 

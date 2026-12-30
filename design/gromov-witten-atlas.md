@@ -840,7 +840,8 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   (`kuranishi_act`, `kuranishi_footprintMap`, `footprintMap_self`,
   `footprintMap_footprintMap`, `range_footprintMap`), named as Tau Ceti's
   fields so that `ImplicitAtlas.lean` fills them directly. `footprintMap`
-  and its lemmas are in `Thickening/FootprintMap.lean`; the topologies,
+  and its lemmas are in `Thickening/FootprintMap.lean`, and `kuranishi_act`
+  is in `Thickening/Action.lean`; the topologies,
   `isEmbedding_graph`, `t2Space_thickened`, `act` and the continuity of
   `kuranishi` are in `Thickening/Topology.lean`.
 - `thickened.param I : thickened Jfam g n β I → P`, the parameter of a

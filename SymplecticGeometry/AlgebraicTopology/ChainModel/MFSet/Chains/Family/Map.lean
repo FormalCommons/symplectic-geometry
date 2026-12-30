@@ -65,7 +65,7 @@ open CategoryTheory
 
 namespace SymplecticGeometry
 
-universe u v v' v''
+universe u v v' v'' v'''
 
 namespace MFSet
 
@@ -128,6 +128,25 @@ theorem comp_app (φ : F.Hom G) (ψ : G.Hom H) (i : Y.ι) (x : F.obj i) :
     (φ.comp ψ).app i x = ψ.app i (φ.app i x) :=
   (rfl)
 
+/-- Composing a morphism of families with the identity morphism of its source gives the
+morphism. -/
+@[simp]
+theorem id_comp (φ : F.Hom G) : (Hom.id F).comp φ = φ :=
+  Hom.ext fun i x => by rw [comp_app, id_app]
+
+/-- Composing a morphism of families with the identity morphism of its target gives the
+morphism. -/
+@[simp]
+theorem comp_id (φ : F.Hom G) : φ.comp (Hom.id G) = φ :=
+  Hom.ext fun i x => by rw [comp_app, id_app]
+
+/-- The composite of morphisms of families is associative. The four families may have types in
+four universes. -/
+@[simp]
+theorem comp_assoc {K : Family.{u, v'''} Y} (φ : F.Hom G) (ψ : G.Hom H) (χ : H.Hom K) :
+    (φ.comp ψ).comp χ = φ.comp (ψ.comp χ) :=
+  Hom.ext fun i x => by rw [comp_app, comp_app, comp_app, comp_app]
+
 end Hom
 
 end Morphisms
@@ -140,6 +159,9 @@ instance : Category (Family.{u, v} Y) where
   Hom F G := F.Hom G
   id F := Hom.id F
   comp φ ψ := φ.comp ψ
+  id_comp := Hom.id_comp
+  comp_id := Hom.comp_id
+  assoc := Hom.comp_assoc
 
 section Morphisms
 

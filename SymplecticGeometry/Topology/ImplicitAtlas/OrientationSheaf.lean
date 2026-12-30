@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
+public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineSplitting
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
@@ -16,7 +17,6 @@ public import SymplecticGeometry.Topology.Sheaves.Compose
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.RepresentationTheory.Pi.External
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
-import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom
 
 /-!
@@ -26,9 +26,8 @@ Let `𝒜` be an implicit atlas with boundary (`TauCeti.ImplicitAtlasWithBoundar
 thickenings `X_I` live in a universe `Type w`. The group `Γ_I = ∏_(α ∈ I) Γ_α` acts on `X_I` by
 homeomorphisms and maps the regular locus `X_I^reg` to itself, so it acts on `X_I^reg`:
 `TauCeti.ImplicitAtlas.Core.regLocusAct`, the restriction `TauCeti.ImplicitAtlas.restrictAct` of
-that action to the regular loci, as Tau Ceti builds `TauCeti.ImplicitAtlas.Core.zeroSetAct`. It is
-stated for the data `TauCeti.ImplicitAtlas.Core` that
-implicit atlases with and without boundary share.
+that action to the regular loci, defined in `SymplecticGeometry.Topology.ImplicitAtlas.Basic`
+for the data `TauCeti.ImplicitAtlas.Core` that implicit atlases with and without boundary share.
 
 With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` of `X_I^reg`, the
 transport of the orientation sheaf along these homeomorphisms is a `Γ_I`-equivariant structure,
@@ -169,30 +168,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type*} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
-
-/-- The action of `Γ_I` on the regular locus `X_I^reg` by homeomorphisms: the restriction
-`TauCeti.ImplicitAtlas.restrictAct` of its action on `X_I`, which maps `X_I^reg` to itself
-(`TauCeti.ImplicitAtlas.Core.act_mem_regLocus`). -/
-def regLocusAct (I : Finset A) : ((α : I) → Γ α) →* (𝒜.regLocus I ≃ₜ 𝒜.regLocus I) :=
-  restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I
-
-/-- The action of `Γ_I` on `X_I^reg` is the restriction of its action on `X_I`. -/
-theorem regLocusAct_def (I : Finset A) :
-    𝒜.regLocusAct I = restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I :=
-  (rfl)
-
-/-- An element `g` of `Γ_I` acts on `X_I^reg` as it acts on `X_I`. -/
-@[simp]
-theorem coe_regLocusAct_apply (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜.regLocus I) :
-    (𝒜.regLocusAct I g x : T I) = act I g x := by
-  rw [regLocusAct_def, coe_restrictAct_apply]
-
-/-- A point of `X_I^reg` is fixed by `g ∈ Γ_I` acting on `X_I^reg` if and only if it is fixed
-by `g` acting on `X_I`. -/
-@[simp]
-theorem regLocusAct_apply_eq_self_iff {I : Finset A} {g : (α : I) → Γ α} {x : 𝒜.regLocus I} :
-    𝒜.regLocusAct I g x = x ↔ act I g x = x := by
-  rw [regLocusAct_def, restrictAct_apply_eq_self_iff]
 
 /-- The regular zero set `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, as a subset of the regular locus:
 the points of `X_I^reg` in the zero set `Z_∅I` of all the Kuranishi maps `s_α`, `α ∈ I`. -/

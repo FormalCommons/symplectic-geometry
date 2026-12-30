@@ -66,7 +66,7 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
 
 namespace ThickenedMap
 
-variable (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0)
+variable (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : VanishesOff A x)
 
 omit [FiniteDimensional ℝ F] [T2Space M] in
 /-- The mark corrections of the restriction of `x` to `A` are those of `x`: they depend only on
@@ -178,7 +178,7 @@ theorem mem_regLocus_of_footprintMap_mem (h : A ⊆ B)
     have hxL : L (x.restrict h hxe).e = x.e := by
       have hr : (x.restrict h hxe).e = Finset.restrict₂ h x.e := funext fun α ↦ by
         rw [ThickenedMap.restrict_e, Finset.restrict₂_def]
-      rw [hr, hLe, Finset.extendByZero₂_restrict₂ h hxe]
+      rw [hr, hLe, Finset.extendByZero₂_restrict₂ h (ThickenedMap.vanishesOff_iff.mp hxe)]
     -- The curve, the map and the parameter of the restriction are those of `x` by definition
     -- (`restrict_curve`, `restrict_u`, `restrict_p`); the curve occurs in the types of the other
     -- arguments, so it is matched by unfolding `restrict`.
