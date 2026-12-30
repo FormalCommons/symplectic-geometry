@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Basic
 public import TauCeti.Topology.VectorBundle.EulerClass
-public import TauCeti.Topology.FiberBundle.MapFiber
 import SymplecticGeometry.Topology.FiberBundle.Associated.MapFiber
 public import TauCeti.Topology.Category.TopPair.ContinuousLinearEquiv
 
@@ -86,6 +85,15 @@ theorem fiberEquiv_apply (v : totalSpace P) (c : ULift.{u} ℂ) :
       AssociatedBundle.mk Circle (P := fiber P) (⟨v, rfl⟩ : fiber P (Quotient.mk _ v)) c := by
   rw [fiberEquiv_def, AssociatedBundle.mkContinuousLinearEquiv_apply]
 
+/-- The inverse of the fibre map through `v` sends the class `[v, c]` back to `c`. -/
+@[simp]
+theorem fiberEquiv_symm_mk (v : totalSpace P) (c : ULift.{u} ℂ) :
+    (fiberEquiv P v).symm
+        (AssociatedBundle.mk Circle (P := fiber P) (⟨v, rfl⟩ : fiber P (Quotient.mk _ v)) c) =
+      c := by
+  rw [← fiberEquiv_apply]
+  exact (fiberEquiv P v).symm_apply_apply c
+
 /-- **The circle bundle in the fibre through `v`.** For `u : Circle`, the point
 `sphereBundleHomeomorph P (u • v)`, the class `[u • v, 1]`, is the class `[v, u]` over the orbit
 of `v`. -/
@@ -95,7 +103,7 @@ theorem coe_sphereBundleHomeomorph_smul (v : totalSpace P) (u : Circle) :
   rw [coe_sphereBundleHomeomorph_apply, fiberEquiv_apply]
   have h : (ULift.up (u : ℂ) : ULift.{u} ℂ) = u • (1 : ULift.{u} ℂ) := by
     refine ULift.ext ?_
-    rw [Circle.smul_def, ULift.smul_down, smul_eq_mul, ULift.one_down, mul_one]
+    simp [Circle.smul_def]
   rw [h, ← AssociatedBundle.mk_smul]
   exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq (by rw [OrbitFiber.coe_op_smul]) _
 
@@ -125,8 +133,7 @@ theorem fiberEquivThomPairMap_def (v : totalSpace P) :
 theorem fiberEquivThomPairMap_fst_apply (v : totalSpace P) (c : ULift.{u} ℂ) :
     TopPair.Hom.fst (fiberEquivThomPairMap P v) c =
       (⟨Quotient.mk _ v, fiberEquiv P v c⟩ : TotalSpace (ULift.{u} ℂ) (lineBundle P)) := by
-  rw [fiberEquivThomPairMap_def, TopPair.Hom.fst_comp, TopCat.comp_app,
-    ContinuousLinearEquiv.complZeroPairIso_hom_fst_apply, fiberThomPairMap_fst_apply]
+  simp [fiberEquivThomPairMap_def, -fiberEquiv_apply]
 
 /-- The map of pairs `fiberEquivThomPairMap P v` sends `0` to the zero section over the orbit of
 `v`. -/
