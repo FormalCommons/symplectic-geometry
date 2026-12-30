@@ -69,6 +69,10 @@ its limit configuration has two points at distance one.
   along a further subsequence, and one for a subsequence of the points is one for the points.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_equiv`: such a tree, reindexed
   by an equivalence of the index type of the points.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.add_const`: such a tree stays one
+  when the points, their limit and the centres are all translated by one vector.
+* `SymplecticGeometry.Floer.BubbleLevelTree.isRescalingTree_recenter_iff`: such a tree stays one
+  with its root pinned at another point.
 
 ## References
 
@@ -506,7 +510,53 @@ theorem comp_equiv (h : T.IsRescalingTree z q φ e c ε) {s' : Type*} (σ : s' �
     tendsto_point := fun hj ↦ h.tendsto_point hj
     two_le_natCard := fun hj ↦ h.two_le_natCard (hr ▸ hj) }
 
+/-- **A tree of rescaled differences of translated points.** If `T` is a tree of rescaled
+differences of the points `z a` tending to `q`, it is one of the points `z a + v` tending to
+`q + v`, with the centres `c j + v` and the same scales: the rescaled differences do not change. -/
+theorem add_const (h : T.IsRescalingTree z q φ e c ε) (v : ℝ × ℝ) :
+    T.IsRescalingTree (fun a ν ↦ z a ν + v) (q + v) φ e (fun j ν ↦ c j ν + v) ε where
+  root_notMem_range := h.root_notMem_range
+  parent_ne_some_apply := h.parent_ne_some_apply
+  notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
+  scale_pos := h.scale_pos
+  tendsto_scale := h.tendsto_scale
+  tendsto_center_root := h.tendsto_center_root.add_const v
+  tendsto_center {_} hi {_} hij := by
+    simpa only [add_sub_add_right_eq_sub] using h.tendsto_center hi hij
+  tendsto_scale_div := h.tendsto_scale_div
+  tendsto_point hj := by simpa only [add_sub_add_right_eq_sub] using h.tendsto_point hj
+  two_le_natCard := h.two_le_natCard
+
+/-- **A tree of rescaled differences with its root pinned elsewhere.** If `T` is a tree of
+rescaled differences, so is `T.recenter w₁`: the bubbling point of the root plays no role. -/
+theorem recenter (h : T.IsRescalingTree z q φ e c ε) (w₁ : ℝ × ℝ) :
+    (T.recenter w₁).IsRescalingTree z q φ e c ε where
+  root_notMem_range := h.root_notMem_range
+  parent_ne_some_apply := h.parent_ne_some_apply
+  notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
+  scale_pos := h.scale_pos
+  tendsto_scale := h.tendsto_scale
+  tendsto_center_root := h.tendsto_center_root
+  tendsto_center {_} hi {_} hij := by
+    rw [T.recenter_w_of_parent_eq_some w₁ hij]
+    exact h.tendsto_center hi hij
+  tendsto_scale_div := h.tendsto_scale_div
+  tendsto_point hj := by
+    rw [T.recenter_w_of_parent_eq_some w₁ hj]
+    exact h.tendsto_point hj
+  two_le_natCard := h.two_le_natCard
+
 end IsRescalingTree
+
+/-- **Pinning the root of a tree of rescaled differences elsewhere.** `T.recenter w₁` is a tree
+of rescaled differences exactly when `T` is one, with the same points, centres and scales. -/
+@[simp]
+theorem isRescalingTree_recenter_iff {T : BubbleLevelTree w₀} {z : s → ℕ → ℝ × ℝ}
+    {q : ℝ × ℝ} {φ : ℕ → ℕ} {e : s ↪ T.ι} {c : T.ι → ℕ → ℝ × ℝ} {ε : T.ι → ℕ → ℝ}
+    (w₁ : ℝ × ℝ) :
+    (T.recenter w₁).IsRescalingTree z q φ e c ε ↔ T.IsRescalingTree z q φ e c ε :=
+  ⟨fun h ↦ by convert h.recenter w₀; simp, fun h ↦ h.recenter w₁⟩
+
 end BubbleLevelTree
 
 /-- **The tree of rescaled differences.** Let `z a ν`, for `a` in a finite type `s` with at least

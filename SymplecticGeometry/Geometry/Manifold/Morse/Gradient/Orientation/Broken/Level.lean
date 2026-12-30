@@ -53,8 +53,7 @@ This is the counterpart, for any metric, of Tau Ceti's
 `IsAdaptedPseudoGradient.eventually_basis_orientation_eq_trajectorySpaceOrientation_of_broken`
 (namespace `TauCeti`, in `TauCeti/Geometry/Manifold/Morse/Boundary/Broken/Orientation.lean`), for
 an adapted pseudo-gradient, where the orientation is read on the trajectory spaces through a
-convergence of comparison maps; the proof here does not follow it. It does not use
-`basis_orientation_eq_shortExactLeft_ker_of_broken` (`Orientation/Broken/Limit.lean`) either.
+convergence of comparison maps; the proof here does not follow it.
 
 ## References
 

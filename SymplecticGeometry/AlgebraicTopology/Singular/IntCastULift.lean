@@ -305,11 +305,7 @@ theorem restrictScalarsChainMap_f_singularChains_map_f_uliftIntCastChainsHom (f 
         (((singularChains R).map g).f n (uliftIntCastChainsHom R X n c)) =
       ((singularChains S).map g).f n (uliftIntCastChainsHom S X n c) := by
   rw [← restrictScalarsChainMap_f_uliftIntCastChainsHom f]
-  -- The naturality square of the change of coefficients, in degree `n`; the chain map of `g` on
-  -- `TauCeti.singularChains` is that of `TopCat.toSSet.map g` by definition.
-  exact congrArg (fun φ ↦ φ.hom (uliftIntCastChainsHom R X n c))
-    (SSet.chainComplexMap_f_restrictScalarsChainMap f (ModuleCat.unitToRestrictScalars f)
-      (toSSet.map g) n)
+  exact restrictScalarsChainMap_f_singularChains_map_f f g n _
 
 end RestrictScalars
 

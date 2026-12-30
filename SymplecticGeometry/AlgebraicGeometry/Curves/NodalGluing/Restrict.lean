@@ -55,7 +55,9 @@ place of the complement of one component.
 ## Main results
 
 * `TauCeti.NodalGluing.flagRel_restrict_iff`, `TauCeti.NodalGluing.gluedRel_restrict_iff`: the
-  restriction glues two points of its components exactly when `d` does.
+  restriction glues two points of its components exactly when `d` does;
+  `TauCeti.NodalGluing.FlagPairData.mk_sigmaMap_eq_mk_sigmaMap_restrict_iff`: the same for their
+  classes in the glued curves.
 * `TauCeti.NodalGluing.isTree_serreGraph_restrict`: the restriction of a tree of components to a
   convex nonempty set is a tree.
 * `TauCeti.NodalGluing.crosses_serreGraph_restrict_iff`: on a convex set, the paths of the
@@ -222,6 +224,15 @@ theorem FlagPairData.injective_restrictGluedIncl : Function.Injective (d.restric
   rintro ⟨x⟩ ⟨y⟩ hxy
   exact Quotient.sound ((gluedRelSetoid_r _ _ _).2
     ((gluedRel_restrict_iff x y).2 ((gluedRelSetoid_r _ _ _).1 (Quotient.exact hxy))))
+
+/-- **The gluing of the restriction is that of `d`.** Two points of components of `S` have the
+same class in the glued curve of `d` exactly when they have the same class in the glued curve of
+`d.restrict S`. -/
+theorem FlagPairData.mk_sigmaMap_eq_mk_sigmaMap_restrict_iff {x y : Σ i : S, X i} :
+    Quotient.mk (gluedRelSetoid d) (Sigma.map Subtype.val (fun _ ↦ id) x) =
+        Quotient.mk _ (Sigma.map Subtype.val (fun _ ↦ id) y) ↔
+      Quotient.mk (gluedRelSetoid (d.restrict S)) x = Quotient.mk _ y := by
+  rw [← restrictGluedIncl_mk, ← restrictGluedIncl_mk, (injective_restrictGluedIncl d S).eq_iff]
 
 variable (d S) in
 /-- The map of glued curves of the restriction is continuous. -/
