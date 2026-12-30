@@ -331,7 +331,19 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid
     rw [← Category.assoc, ← Iso.eq_comp_inv, ← Iso.eq_comp_inv] at c₂
     rw [← Iso.eq_comp_inv] at c₁
     have hφg : φ.trans (ρ g) = (σ g).trans φ := Homeomorph.ext fun x ↦ (hφ g x).symm
-    have e₃ := orientationSheafPushforwardIsoOfHomeomorph_hom_app_congr k I I' hφg V
+    have hk : (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) (φ.trans (ρ g))).hom =
+        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) ((σ g).trans φ)).hom := by
+      rw [hφg]
+    -- along the equal homeomorphisms `φ.trans (ρ g) = (σ g).trans φ`, the transports differ by
+    -- the identification `TopCat.Sheaf.pushforwardEq` of the two pushforwards
+    have e₃ : (orientationSheafPushforwardIsoOfHomeomorph k I I' (φ.trans (ρ g))).hom.hom.app
+          (Opposite.op V) =
+        ((TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k) hk).hom.app
+              (orientationSheaf k M I)).hom.app (Opposite.op V) ≫
+          (orientationSheafPushforwardIsoOfHomeomorph k I I' ((σ g).trans φ)).hom.hom.app
+            (Opposite.op V) := by
+      clear e₁ c₁; revert hk; rw [hφg]; intro hk
+      simp [TopCat.Sheaf.pushforwardEq_hom_app]
     -- `@`: given by name, the action `ρ` is not known when `hφ` is checked against the
     -- equation for `(TopCat.isoOfHomeo φ).hom`
     have e₄ := @EquivariantStructure.pushforward_iso_hom_app G _ (TopCat.of M) (TopCat.of N) σ ρ
@@ -355,24 +367,26 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid
       orientationSheafEquivariantStructure_iso]
     refine Eq.trans ?_ (e₁'.symm.trans ?_)
     -- `rfl`: the component over `V` of the pushforward of a morphism of sheaves is that of the
-    -- underlying morphism of presheaves by definition, and the pushforward along `actionHom ρ g`
-    -- is the one along `(TopCat.isoOfHomeo (ρ g)).hom` by unfolding
+    -- underlying morphism of presheaves by definition, and `actionHom ρ g` is an `abbrev` for
+    -- `(TopCat.isoOfHomeo (ρ g)).hom`, so the two pushforwards agree reducibly
     · rfl
     rw [c₂, Category.assoc, Category.assoc,
       TopCat.Sheaf.pushforwardObjObjIso_inv_comp_pushforward_map_hom_app_assoc] at e₂
     rw [e₃, e₂, c₁]
-    -- `TopCat.Sheaf.forget` is the inclusion `ObjectProperty.ι` of sheaves into presheaves
-    simp only [TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom,
-      TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom, eqToHom_map, Category.assoc,
-      eqToHom_trans, eqToHom_trans_assoc, Functor.mapIso_hom, TopCat.Sheaf.forget,
-      ObjectProperty.ι_map]
-    -- `rfl`: both sides are now the two transports between `eqToHom`s of sections of `𝔬_M`; on
-    -- the left, these include the restrictions that the two identifications and `e₃` became.
-    -- Both chains go between the same opens, but the left one passes through opens spelled
-    -- differently from those on the right: as preimages under a composite or as iterated
-    -- preimages, and under `actionHom ρ g` or `(TopCat.isoOfHomeo (ρ g)).hom`. These agree only
-    -- by unfolding, and after `c₁` the composites are well typed only up to it, so neither
-    -- `Category.assoc`, `Functor.map_comp` nor `eqToHom_trans` can merge the `eqToHom`s
+    simp only [Category.assoc]
+    rw [TopCat.Sheaf.pushforwardEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
+      Iso.inv_hom_id_assoc]
+    -- `TopCat.Sheaf.forget` is the inclusion `ObjectProperty.ι` of sheaves into presheaves; the
+    -- identifications `TopCat.Sheaf.pushforwardObjObjIso` become `eqToHom`s, which merge with the
+    -- restrictions from `c₁`, `e₃` and `c₂`
+    simp only [Functor.mapIso_hom, TopCat.Sheaf.forget, ObjectProperty.ι_map,
+      TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom,
+      TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom, eqToHom_map, eqToHom_trans_assoc]
+    -- `rfl`: both sides are now the same chain of `eqToHom`s and transports. They differ only in
+    -- the implicit objects of the composites, which on the right come from `e₄`
+    -- (`EquivariantStructure.pushforward_iso_hom_app`) and from
+    -- `orientationSheafEquivariantStructure_iso` and are spelled differently; these agree by
+    -- unfolding, though not reducibly
     rfl
 
 /-! ### Local homeomorphisms between spaces charted on `HalfSpaceOrSelf` of equal dimensions
