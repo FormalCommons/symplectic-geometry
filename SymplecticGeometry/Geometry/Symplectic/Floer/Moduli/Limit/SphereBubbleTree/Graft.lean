@@ -325,16 +325,16 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     · exact .inr ⟨z.val, z.property, (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
   · intro z hzA
     have h := (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (hsub (.inl ⟨z, hzA⟩))
-    exact ⟨SA ⟨z, hzA⟩, _, hSA _, h,
-      (BubbleLevelTree.graft_parent_graftInr_root ..).trans
+    refine ⟨SA ⟨z, hzA⟩, _, hSA _, h, ?_, ?_⟩ <;> rw [BubbleLevelTree.graftInrEmbedding_apply]
+    exacts [(BubbleLevelTree.graft_parent_graftInr_root ..).trans
         (congrArg some (BubbleLevelTree.graft_root ..).symm),
-      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
+      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root]
   · intro z hzB
     have h := (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (hsub (.inr ⟨z, hzB⟩))
-    exact ⟨SB ⟨z, hzB⟩, _, hSB _, h,
-      (BubbleLevelTree.graft_parent_graftInr_root ..).trans
+    refine ⟨SB ⟨z, hzB⟩, _, hSB _, h, ?_, ?_⟩ <;> rw [BubbleLevelTree.graftInrEmbedding_apply]
+    exacts [(BubbleLevelTree.graft_parent_graftInr_root ..).trans
         (congrArg some (BubbleLevelTree.graft_root ..).symm),
-      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
+      (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root]
 
 /-- **The levels of the tree of `L` are its root and the trees at the bubbling points.** Let `T`,
 with spheres `u`, be a tree of spheres of a `SphereBubbleTreeLimit` `L` that does not bubble at
