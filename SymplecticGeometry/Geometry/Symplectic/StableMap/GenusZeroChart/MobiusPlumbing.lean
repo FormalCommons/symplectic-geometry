@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.MobiusMatrix
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Basic
+import SymplecticGeometry.Geometry.Symplectic.StableMap.BranchCoordinatePlumbing
 
 /-!
 # The plumbing relation and the nodes that stay of the genus-zero chart, in tree coordinates
@@ -20,31 +21,23 @@ of `e` (`StableCurve.genusZeroChart_pt_eq`). This file reads two of the sets of
 
 * the plumbing relation `ζ.PlumbingRel σ τ` relates two such points exactly when, at some branch
   `e` from the first component to the second, `TreeCurve.RegluePlumbingRel` relates their
-  coordinates (`StableCurve.genusZeroChart_plumbingRel_mk_ofHomogeneous_iff`). The other branch
-  `(e.1, !e.2)` of the node of `e` that `ζ.PlumbingRel` uses is the reverse half-edge
-  `(serreGraph _).rev e`;
+  coordinates (`StableCurve.genusZeroChart_plumbingRel_mk_ofHomogeneous_iff`);
 * a point is one of the nodes that stay, `ζ.remainingNodes σ τ`, exactly when its coordinates
-  satisfy `TreeCurve.IsAtStayingNode`
-  (`StableCurve.genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff`).
+  satisfy `TreeCurve.IsAtStayingNode` (`StableCurve.mem_remainingNodes_iff_isAtStayingNode`).
 
-Both sets of `Smooth/Reglue/` take the matrices `Z` unmoved and apply the node positions `σ`
-themselves, through the moved matrices `Z e * !![1, σ e; 0, 1]` of `TreeCurve.branchCoord`. The
-step that links the two readings is `TreeCurve.ofHomogeneous_eq_ofHomogeneous_mulVec_iff`
-(`Smooth/Plumbing/Branch.lean`): where
-`Z e` is invertible, a nonzero vector `w` gives the point `σ e + u` of the coordinate of `e`
-exactly when its affine coordinate `TreeCurve.branchAffineCoord` at `e` is defined and equal to
-`u`.
+Since the curve over `b₀` is the curve of `genusZeroTree b₀`, these are the case `φ := 𝟙 _` of
+`CurveChart.BranchCoordinates.plumbingRel_iff_regluePlumbingRel` and
+`CurveChart.BranchCoordinates.mem_remainingNodes_iff_isAtStayingNode`
+(`StableMap/BranchCoordinatePlumbing.lean`), for any chart and any arrow to a tree: the identity
+arrow carries each point to itself and the parameters `σ` and `τ` to themselves.
 
 ## Main results
 
 * `SymplecticGeometry.StableCurve.genusZeroChart_plumbingRel_mk_ofHomogeneous_iff`: the plumbing
   relation of `ζ` is `TreeCurve.RegluePlumbingRel` in the matrices `ζ.mobiusMatrix (𝟙 _)`.
-* `SymplecticGeometry.StableCurve.genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff`: the
-  nodes that stay are the points with `TreeCurve.IsAtStayingNode`;
-  `StableCurve.mem_remainingNodes_iff_isAtStayingNode` is the same for any point `z` and any
-  `w ≠ 0` with `ofHomogeneous w = z.2`.
-* `SymplecticGeometry.StableCurve.genusZeroChart_pt_add_eq_mk_ofHomogeneous_iff`: the point with
-  coordinate `σ e + u` at a branch, read through the affine coordinate at the branch.
+* `SymplecticGeometry.StableCurve.mem_remainingNodes_iff_isAtStayingNode`: for homogeneous
+  coordinates `w ≠ 0` of a point `z`, the point is one of the nodes that stay exactly when
+  `TreeCurve.IsAtStayingNode` holds of `w`.
 
 ## References
 
@@ -67,40 +60,12 @@ namespace StableCurve
 variable {r : ℕ} [Fact (1 ≤ r)] {b₀ : (genusZeroChart r).B}
   (ζ : (genusZeroChart r).BranchCoordinates b₀)
 
-/-- The point with coordinate `u` at the branch `e` is the point `y` of the component `v` exactly
-when `v` is the component of `e` and `y = ofHomogeneous (Z e *ᵥ ![u, 1])`, where
-`Z e = ζ.mobiusMatrix (𝟙 _) e`. -/
-theorem genusZeroChart_pt_eq_mk_iff (e : (genusZeroTree b₀).Flag × Bool) (u : ℂ)
-    (v : (genusZeroTree b₀).V) (y : OnePoint ℂ) :
-    ζ.pt e u = ⟨v, y⟩ ↔ (serreGraph (genusZeroTree b₀).data).src e = v ∧
-      ofHomogeneous ((ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![u, 1]) = y := by
-  rw [genusZeroChart_pt_eq]
-  -- `exact`, not `rw`: the components of `(genusZeroChart r).fibre b₀` are those of
-  -- `genusZeroTree b₀` only up to unfolding, which `rw` does not do inside types.
-  exact Sigma.mk.inj_iff.trans (and_congr (by rw [serreGraph_src]; exact Iff.rfl) heq_iff_eq)
-
-/-- The point with coordinate `σ e + u` at the branch `e` is the point of the nonzero vector `w`
-on the component `v` exactly when `v` is the source of `e` and, in the matrices
-`Z = ζ.mobiusMatrix (𝟙 _)`, the affine coordinate of `w` at `e`
-(`TreeCurve.branchAffineCoord`) is defined and equal to `u`. -/
-theorem genusZeroChart_pt_add_eq_mk_ofHomogeneous_iff (σ : (genusZeroTree b₀).Flag × Bool → ℂ)
-    (e : (genusZeroTree b₀).Flag × Bool) (u : ℂ) (v : (genusZeroTree b₀).V) {w : Fin 2 → ℂ}
-    (hw : w ≠ 0) :
-    ζ.pt e (σ e + u) = ⟨v, ofHomogeneous w⟩ ↔ (serreGraph (genusZeroTree b₀).data).src e = v ∧
-      (genusZeroTree b₀).branchCoord
-        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) σ e w 1 ≠ 0 ∧
-      (genusZeroTree b₀).branchAffineCoord
-        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) σ e w = u := by
-  rw [genusZeroChart_pt_eq_mk_iff, eq_comm (b := ofHomogeneous w)]
-  exact and_congr_right' (TreeCurve.ofHomogeneous_eq_ofHomogeneous_mulVec_iff (genusZeroTree b₀)
-    (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) σ e
-    (ζ.mobiusMatrix (𝟙 _) e).det_ne_zero hw u)
-
 /-- **The plumbing relation in tree coordinates.** In the matrices `Z = ζ.mobiusMatrix (𝟙 _)`,
 the plumbing relation `ζ.PlumbingRel σ τ` relates the points of nonzero vectors `w` on the
 component `v` and `w'` on the component `v'` exactly when, at some branch `e` from `v` to `v'`
 (whose reverse `(serreGraph _).rev e` starts at `v'`), `TreeCurve.RegluePlumbingRel` relates
-`w` and `w'`. -/
+`w` and `w'`. This is `CurveChart.BranchCoordinates.plumbingRel_iff_regluePlumbingRel` for the
+identity arrow. -/
 theorem genusZeroChart_plumbingRel_mk_ofHomogeneous_iff (σ : (genusZeroTree b₀).Flag × Bool → ℂ)
     (τ : (genusZeroTree b₀).Flag → ℂ) {v v' : (genusZeroTree b₀).V} {w w' : Fin 2 → ℂ}
     (hw : w ≠ 0) (hw' : w' ≠ 0) :
@@ -111,51 +76,20 @@ theorem genusZeroChart_plumbingRel_mk_ofHomogeneous_iff (σ : (genusZeroTree b�
           v' ∧
         (genusZeroTree b₀).RegluePlumbingRel
           (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ e w w' := by
-  refine (ζ.plumbingRel_def σ τ _ _).trans ?_
-  refine exists_congr fun (e : (serreGraph (genusZeroTree b₀).data).E) ↦ ?_
-  -- The far point of `ζ.PlumbingRel` sits at `(e.1, !e.2)`, which is the reverse half-edge
-  -- `(serreGraph _).rev e` by `serreGraph_rev`; `rw` cannot apply it, since the flags of
-  -- `(genusZeroChart r).fibre b₀` are those of `genusZeroTree b₀` only up to unfolding, so the
-  -- point lemma is used at `(serreGraph _).rev e` and matched by `exact`.
-  have hpt (u : ℂ) := genusZeroChart_pt_add_eq_mk_ofHomogeneous_iff ζ σ e u v hw
-  have hpt' (u' : ℂ) := genusZeroChart_pt_add_eq_mk_ofHomogeneous_iff ζ σ
-    ((serreGraph (genusZeroTree b₀).data).rev e) u' v' hw'
-  constructor
-  · rintro ⟨u, u', hu, hu', huu', h0, hz, hz'⟩
-    obtain ⟨hv, h1, rfl⟩ := (hpt u).1 hz.symm
-    obtain ⟨hv', h1', rfl⟩ := (hpt' u').1 hz'.symm
-    exact ⟨hv, hv', (genusZeroTree b₀).regluePlumbingRel_iff.2 ⟨h1, h1', hu, hu', huu', h0⟩⟩
-  · rintro ⟨hv, hv', hr⟩
-    obtain ⟨h1, h1', hu, hu', huu', h0⟩ := (genusZeroTree b₀).regluePlumbingRel_iff.1 hr
-    exact ⟨_, _, hu, hu', huu', h0, ((hpt _).2 ⟨hv, h1, rfl⟩).symm,
-      ((hpt' _).2 ⟨hv', h1', rfl⟩).symm⟩
-
-/-- **The nodes that stay, in tree coordinates.** In the matrices `Z = ζ.mobiusMatrix (𝟙 _)`,
-the point of a nonzero vector `w` on the component `v` is one of the nodes that stay,
-`ζ.remainingNodes σ τ`, exactly when `TreeCurve.IsAtStayingNode` holds of `w`: at some branch `e`
-on `v` whose node is not glued, `w` is proportional to `Z e *ᵥ ![σ e, 1]`. -/
-theorem genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff
-    (σ : (genusZeroTree b₀).Flag × Bool → ℂ) (τ : (genusZeroTree b₀).Flag → ℂ)
-    {v : (genusZeroTree b₀).V} {w : Fin 2 → ℂ} (hw : w ≠ 0) :
-    (⟨v, ofHomogeneous w⟩ : Σ i, ((genusZeroChart r).fibre b₀).X i) ∈ ζ.remainingNodes σ τ ↔
-      (genusZeroTree b₀).IsAtStayingNode
-        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ v w := by
-  refine ζ.mem_remainingNodes_iff.trans ?_
-  rw [TreeCurve.isAtStayingNode_def]
-  refine exists_congr fun (e : (serreGraph (genusZeroTree b₀).data).E) ↦ ?_
-  have hpt := genusZeroChart_pt_eq_mk_iff ζ e (σ e) v (ofHomogeneous w)
-  have hdet := OnePoint.ofHomogeneous_eq_ofHomogeneous_iff
-    (ζ.mobiusMatrix_mulVec_ne_zero (𝟙 _) e (σ e)) hw
-  -- `exact` matches the source `(serreGraph _).src e` of `hpt` with the component
-  -- `(flagPoint _ e).1` of `IsAtStayingNode`, which `serreGraph_src` equates by `rfl`; as above,
-  -- `rw` cannot rewrite it here.
-  exact ⟨fun ⟨hτ, hz⟩ ↦ ⟨(hpt.1 hz.symm).1, hτ, hdet.1 (hpt.1 hz.symm).2⟩,
-    fun ⟨hv, hτ, h⟩ ↦ ⟨hτ, (hpt.2 ⟨hv, hdet.2 h⟩).symm⟩⟩
+  have h := ζ.plumbingRel_iff_regluePlumbingRel (T := genusZeroTree b₀) (𝟙 _) σ τ
+    (v := v) (v' := v') hw hw' (genusZeroChart_toIso_id_apply _) (genusZeroChart_toIso_id_apply _)
+  rw [AuxiliaryMarkedCurve.toIso_id] at h
+  -- `erw`: as in `genusZeroChart_pt_eq`, the identity isomorphism in `h` goes from the curve over
+  -- `b₀` to the curve of `genusZeroTree b₀`, which agree only up to unfolding.
+  erw [Iso.branchEquiv_refl, Iso.edgeEquiv_refl] at h
+  exact h
 
 /-- **The nodes that stay in homogeneous coordinates.** For homogeneous coordinates `w ≠ 0` of a
 point `z` of the normalization, `z` is one of the nodes that stay `ζ.remainingNodes σ τ` exactly
 when `(genusZeroTree b₀).IsAtStayingNode Z σ τ z.1 w`, for the matrices
-`Z e = ζ.mobiusMatrix (𝟙 _) e`. -/
+`Z e = ζ.mobiusMatrix (𝟙 _) e`: at some branch `e` on `z.1` whose node is not glued, `w` is
+proportional to `Z e *ᵥ ![σ e, 1]`. This is
+`CurveChart.BranchCoordinates.mem_remainingNodes_iff_isAtStayingNode` for the identity arrow. -/
 theorem mem_remainingNodes_iff_isAtStayingNode (σ : (genusZeroTree b₀).Flag × Bool → ℂ)
     (τ : (genusZeroTree b₀).Flag → ℂ) {z : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ}
     {w : Fin 2 → ℂ} (hw : w ≠ 0) (hwz : ofHomogeneous w = z.2) :
@@ -163,7 +97,12 @@ theorem mem_remainingNodes_iff_isAtStayingNode (σ : (genusZeroTree b₀).Flag �
       (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ)) σ τ z.1 w := by
   obtain ⟨v, b⟩ := z
   subst hwz
-  exact genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff ζ σ τ hw
+  have h := ζ.mem_remainingNodes_iff_isAtStayingNode (T := genusZeroTree b₀) (𝟙 _) σ τ
+    (v := v) hw (genusZeroChart_toIso_id_apply _)
+  rw [AuxiliaryMarkedCurve.toIso_id] at h
+  -- `erw`, for the reason given in `genusZeroChart_plumbingRel_mk_ofHomogeneous_iff`.
+  erw [Iso.branchEquiv_refl, Iso.edgeEquiv_refl] at h
+  exact h
 
 end StableCurve
 

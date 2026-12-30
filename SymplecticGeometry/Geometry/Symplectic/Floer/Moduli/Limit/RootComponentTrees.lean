@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Forest
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointTree
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointTree
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
@@ -230,9 +230,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           ∀ X, (∃ c, ιT c = X) ∨ (∃ l c, Q l c ∧ ιS l c = X) ∨
             R.IsConstRescaledLevel U (Ψ ∘ φ)
-              (Sum.elim (Sum.elim (fun c z ↦ ∃ l, z = fun ν ↦ T.levelCoord c ν (y l (χ ν)))
-                fun n z ↦ z = T.s' n ∨ ∃ l, z = fun ν ↦
-                  (T.parent n).elim (y l (χ ν)) fun c ↦ T.levelCoord c ν (y l (χ ν)))
+              (Sum.elim (T.IsLevelOrNeckPoint fun l ν ↦ y l (χ ν))
                 fun s : Σ l, τ l ↦ Y s.1 s.2) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
@@ -258,21 +256,9 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
   · -- A constant level of a tree of rescaled differences at `z`, its points read along `x ∘ χ`:
     -- the readings and centres of `T` read along `Ψ` are those of `T` along `Ψ`, and its parents
     -- are those of `T`.
-    have hlc (c : (T.compStrictMono hΨ (hPΨ z)).ι) (ν : ℕ) (w : ℝ × ℝ) :
-        (T.compStrictMono hΨ (hPΨ z)).levelCoord c ν w = T.levelCoord c (Ψ ν) w :=
-      T.toBubbleTreeLevels.levelCoord_compStrictMono hΨ (hPΨ z) c ν w
-    refine .inr (.inr (hX.of_comp hΨ.injective Sum.inl fun s w hw ↦ ?_))
-    rcases s with c | n
-    · obtain ⟨l, rfl⟩ := hw
-      exact ⟨fun ν ↦ T.levelCoord c ν (y l (χ ν)), by simp only [hlc, comp_apply], l, rfl⟩
-    · rcases hw with rfl | ⟨l, rfl⟩
-      · exact ⟨T.s' n, T.toBubbleTreeLevels.compStrictMono_s' hΨ (hPΨ z) n, .inl rfl⟩
-      · refine ⟨fun ν ↦ (T.parent n).elim (y l (χ ν)) fun c ↦ T.levelCoord c ν (y l (χ ν)), ?_,
-          .inr ⟨l, rfl⟩⟩
-        -- The parents of `T` read along `Ψ` are those of `T` by definition
-        -- (`BubbleTreeLevels.compStrictMono_toBubbleLevelTree`), which `simp` cannot rewrite, as
-        -- the type of the levels depends on the tree.
-        simp only [hlc, comp_apply]; rfl
+    exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl fun _ _ hw ↦
+      SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.of_compStrictMono
+        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw))
 
 open Classical in
 /-- **The energies of the sphere components and a tree of spheres at every point of every
@@ -321,9 +307,11 @@ level `j` and point `z`:
   `u d c`, for a level `c` of `S d`, `a ∈ A` with `P a` and `d` equal to `a` or a descendant of
   it, or is a constant level of a tree of rescaled differences along `φ`
   (`BubbleLevelTree.IsConstRescaledLevel`), in the indexing of `x ∘ χ`, whose points are readings
-  of the `y a` at a level or in a neck of `T j z`, or centres of `T j z`, as in
+  of the `y a` at a level or in a neck of `T j z`, or centres of `T j z`
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), as in
   `exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`, or points
-  of the children of some `a ∈ A` with `P a` or of a descendant, as in
+  of the children of some `a ∈ A` with `P a` or of a descendant (`Trajectory.IsMergedTreePoint`),
+  as in
   `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`;
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a tree whose root sphere takes the value
   `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and whose non-constant spheres
@@ -415,17 +403,10 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           ∀ X, (∃ c, ιT c = X) ∨
           (∃ (a : {a // P a}) (d : Fin k), IsAncestor p a.val.val d ∧ ∃ c, ιS a (ι a d c) = X) ∨
           R.IsConstRescaledLevel U φ (Sum.elim
-            (Sum.elim (fun c w ↦ ∃ a, w = fun ν ↦ (T j z hz).levelCoord c ν (y a (χ ν)))
-              fun n w ↦ w = (T j z hz).s' n ∨ ∃ a, w = fun ν ↦ ((T j z hz).parent n).elim
-                (y a (χ ν)) fun c ↦ (T j z hz).levelCoord c ν (y a (χ ν)))
-            fun (s : Σ _ : {a // P a}, Σ d, Option (S d).ι) w ↦ IsAncestor p s.1.val.val s.2.1 ∧
-              s.2.2.elim (w = (fun _ ↦ 0) ∨ ∃ b, p b = Option.some s.2.1 ∧ w = fun ν ↦
-                equivRealProdCLM (invChart ((g ν s.2.1).symm
-                  ((x (χ ν)).domain.flagPointToward (f (χ ν) s.2.1) (f (χ ν) b)))))
-                fun c ↦ ∃ Rd q, (L s.2.1).IsLevelReadings (S s.2.1) (u s.2.1) Rd q ∧
-                  ((∃ b, p b = Option.some s.2.1 ∧ w = fun ν ↦ Rd c ν ((g ν s.2.1).symm
-                    ((x (χ ν)).domain.flagPointToward (f (χ ν) s.2.1) (f (χ ν) b)))) ∨
-                  ∃ c', (S s.2.1).parent c' = Option.some c ∧ w = q c')) X) ∧
+            ((T j z hz).IsLevelOrNeckPoint fun a ν ↦ y a (χ ν))
+            fun s : Σ _ : {a // P a}, Σ d, Option (S d).ι ↦
+              IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val s.2)
+            X) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
         (∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧

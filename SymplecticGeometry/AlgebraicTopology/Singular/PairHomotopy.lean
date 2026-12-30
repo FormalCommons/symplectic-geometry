@@ -152,6 +152,7 @@ coefficients `SSetPair.restrictScalarsChainMap` along `g : M ⟶ f^* N` on relat
 chains: in each pair of degrees `p` and `q`, the component of the chain homotopy with coefficients
 in `M` followed by the change of coefficients is the change of coefficients followed by the
 component with coefficients in `N`. -/
+@[elementwise]
 theorem restrictScalarsChainMap_f_comp_singularChainComplexMap_hom (H : Homotopy f₀ f₁)
     (p q : ℕ) :
     (SSetPair.restrictScalarsChainMap f g (TopPair.toSSetPair.obj P)).f p ≫
