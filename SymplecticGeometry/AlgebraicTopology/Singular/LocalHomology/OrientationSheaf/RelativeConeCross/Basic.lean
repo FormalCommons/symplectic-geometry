@@ -856,46 +856,29 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
               (preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset (F := F) N
                 K.unop)
               (finrank ℝ F + q))) := by
-  rw [relativeConeOrientationLineCross_app]
-  rw [Preadditive.zsmul_comp, Category.assoc]
-  -- `erw`: the naturality square is stated for the identity functor, whose `map` is unfolded here
-  erw [← (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality]
-  simp only [Functor.id_map]
-  rw [relativeConeKPresheafZeroSectionCross_def, NatTrans.comp_app, homologyMap_comp]
-  have hsq := relativeConeKPresheafOfCycleCross_comp_relativeConeHomologyZeroδ_app
-    (R := ModuleCat.of k k) (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
-    (orientationCycle_comp_d k F) N (Compacts.coeOrderHom (TopCat.of M)) q (finrank ℝ F + q) rfl K
+  -- the identification of the pullback along `z` and the connecting morphism at `z(K)` are those
+  -- of the cone along `K ↦ {0} ×ˢ K`, followed by the identification of local homology groups
+  have hz := congrArg (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+    ((homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app_zeroSectionProd k F N q K).trans
+      (Category.assoc _ _ _).symm)
+  have hOf := relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app k F N
+    (Compacts.coeOrderHom (TopCat.of M)) q K
   -- the objects between the maps agree only by unfolding the K-presheaves, so the steps are
-  -- combined by two general identities in `ModuleCat k`, applied by `exact`
-  have G₁ : ∀ {X₀ X₁ X₂ X₃ X₄ X₅ Y₂ Y₄ : ModuleCat.{w} k} {s : ℤ} {a : X₀ ⟶ X₁} {b : X₁ ⟶ X₂}
-      {c : X₂ ⟶ X₃} {d : X₃ ⟶ X₄} {φ : X₄ ⟶ X₅} {b' : X₁ ⟶ Y₂} {δ' : Y₂ ⟶ Y₄} {g : Y₄ ⟶ X₄}
-      {r : X₀ ⟶ Y₄}, b ≫ c ≫ d = b' ≫ δ' ≫ g → a ≫ b' ≫ δ' = r →
-      s • ((a ≫ b) ≫ (c ≫ d) ≫ φ) = s • (r ≫ g ≫ φ) := by
-    intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h₁ h₂
-    subst h₂
-    simp only [Category.assoc, reassoc_of% h₁]
-  have G₂ : ∀ {X₀ X₁ X₂ X₃ X₄ X₅ X₆ X₇ X₈ : ModuleCat.{w} k} {s₁ s₂ s : ℤ} {δ : X₀ ⟶ X₁}
-      {x₁ : X₁ ⟶ X₂} {x₂ : X₂ ⟶ X₃} {x₃ : X₃ ⟶ X₄} {m : X₄ ⟶ X₅} {e : X₅ ⟶ X₆} {φ : X₆ ⟶ X₇}
-      {m' : X₄ ⟶ X₆} {φ' : X₄ ⟶ X₈} {o : X₁ ⟶ X₈} {ψ : X₈ ⟶ X₇}, s₁ * s₂ = s → m ≫ e = m' →
-      m' ≫ φ = φ' ≫ ψ → x₁ ≫ x₂ ≫ x₃ ≫ φ' = o →
-      s₁ • ((s₂ • (δ ≫ x₁ ≫ x₂ ≫ x₃ ≫ m)) ≫ e ≫ φ) = s • (δ ≫ o ≫ ψ) := by
-    intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hs hm hn ho
-    subst hs ho
-    rw [Preadditive.zsmul_comp, smul_smul]
-    simp only [Category.assoc, reassoc_of% hm, hn]
-  -- the signs: `(-1)^(b (q + 1)) (-1)^(b q) = (-1)^b`
-  have hs : (-1 : ℤ) ^ (finrank ℝ F * (q + 1)) * (-1) ^ (finrank ℝ F * q) = (-1) ^ finrank ℝ F := by
-    rw [← pow_add, show finrank ℝ F * (q + 1) + finrank ℝ F * q =
-      finrank ℝ F + 2 * (finrank ℝ F * q) by ring, pow_add, pow_mul]
-    simp
-  refine (G₁ (homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app_zeroSectionProd k F N q K)
-    hsq).trans ?_
-  exact G₂ hs
-    (localHomologyMap_comp_eqToHom (ModuleCat.of k k) _
-      (relativeConeSupportOf_coeOrderHom_map_zeroSectionProd (F := F) N K.unop).symm _)
-    ((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality _)
-    (localHomologyMulCross_orientationCycle_comp_unitNatIso_hom_comp_pre_app k F
-      (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))) q K)
+  -- combined by a general identity in `ModuleCat k`, applied by `exact`
+  have G : ∀ {H : ModuleCat.{w} k ⥤ ModuleCat.{w} k} {X₀ X₂ Y₁ Y₂ Y₄ : ModuleCat.{w} k}
+      {o : X₀ ⟶ H.obj Y₁} {a : H.obj Y₁ ⟶ X₂} {x : X₂ ⟶ H.obj Y₄} {y : Y₁ ⟶ Y₂} {e : Y₂ ⟶ Y₄}
+      {r : X₀ ⟶ H.obj Y₂}, a ≫ x = H.map (y ≫ e) → o ≫ H.map y = r → o ≫ a ≫ x = r ≫ H.map e := by
+    intro _ _ _ _ _ _ _ _ _ _ _ _ h₁ h₂
+    rw [h₁, Functor.map_comp, reassoc_of% h₂]
+  rw [relativeConeOrientationLineCross_def, NatTrans.comp_app, Category.assoc]
+  refine (G hz hOf).trans ?_
+  -- a term rather than `rw`: the source of the map on local homology is written as a value of a
+  -- functor on one side and as a local homology group on the other
+  exact (Preadditive.zsmul_comp _ _ _).trans (congrArg (_ • ·) ((Category.assoc _ _ _).trans
+    (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
+      (((ihom _).map_comp _ _).symm.trans (congrArg (ihom _).map
+        (localHomologyMap_comp_eqToHom (ModuleCat.of k k) _
+          (relativeConeSupportOf_coeOrderHom_map_zeroSectionProd (F := F) N K.unop).symm _))))))))
 
 /-- **Off `N`, the cross product with the orientation line on `𝓗⁰` of relative cones is an
 isomorphism at points.** For a subset `N` of a `T₁` space `M`, `p : ℕ` and a point `x ∉ N`, the
