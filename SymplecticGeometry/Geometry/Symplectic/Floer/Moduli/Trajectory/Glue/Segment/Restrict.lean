@@ -59,8 +59,8 @@ nodal curves (`TauCeti.NodalGluing.Marking.map`) are such marks
 
 public noncomputable section
 
-open Set TauCeti NodalGluing SymplecticGeometry.StableCurve
-open scoped OnePoint Manifold
+open TauCeti NodalGluing SymplecticGeometry.StableCurve
+open scoped Manifold
 
 namespace SymplecticGeometry.Floer
 
