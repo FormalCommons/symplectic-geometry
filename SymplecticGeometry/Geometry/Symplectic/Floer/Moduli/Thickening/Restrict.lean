@@ -22,6 +22,10 @@ perturbation terms of the indices of `B \ A` vanish (`ThickeningDatum.cylinderPe
 `ThickeningDatum.spherePerturbation_zero`). This is the map of thickened trajectories under
 Pardon's footprint maps ([Pardon2016], Definitions 9.2.4 and 10.3.2).
 
+* `ThickenedTrajectory.VanishesOff A x`: the vectors of `x` vanish at the indices of `B \ A`. It
+  holds for larger sets of indices (`VanishesOff.mono`), is kept by the action of the symmetric
+  groups (`VanishesOff.smul`), and passes from a restriction to `x` (`VanishesOff.of_restrict`).
+
 * `ThickenedTrajectory.restrict_self` and `ThickenedTrajectory.restrict_restrict`: restricting to
   all the data is the identity, and restricting twice is restricting once; both are equalities.
 * `ThickenedTrajectory.restrict_smul`: restriction commutes with the action of the symmetric
@@ -46,8 +50,10 @@ Pardon's footprint maps ([Pardon2016], Definitions 9.2.4 and 10.3.2).
 
 The construction follows `SymplecticGeometry.StableMap.ThickenedMap.restrict` and
 `SymplecticGeometry.StableMap.ThickenedMap.restrictHom`, its counterpart for thickened stable
-maps, and `ThickenedTrajectory.restrict_smul` follows
-`SymplecticGeometry.StableMap.ThickenedMap.restrict_smul`.
+maps, `ThickenedTrajectory.restrict_smul` follows
+`SymplecticGeometry.StableMap.ThickenedMap.restrict_smul`, and the lemmas on
+`ThickenedTrajectory.VanishesOff` follow those on
+`SymplecticGeometry.StableMap.ThickenedMap.VanishesOff`.
 
 ## References
 
@@ -85,6 +91,18 @@ def VanishesOff : ObjectProperty (ThickenedTrajectory σ p q β h 𝔰 B) :=
 theorem vanishesOff_iff {x : ThickenedTrajectory σ p q β h 𝔰 B} :
     VanishesOff A x ↔ ∀ α : B, α.val ∉ A → x.e α = 0 :=
   Iff.rfl
+
+/-- Vanishing off `A` implies vanishing off any larger set of indices. -/
+theorem VanishesOff.mono {A' : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)}
+    (hAA' : A ⊆ A') {x : ThickenedTrajectory σ p q β h 𝔰 B} (hx : VanishesOff A x) :
+    VanishesOff A' x :=
+  vanishesOff_iff.mpr fun α hα ↦ vanishesOff_iff.mp hx α fun hαA ↦ hα (hAA' hαA)
+
+/-- The action of the symmetric groups keeps the vectors that vanish off `A`, since the
+representations are linear. -/
+theorem VanishesOff.smul (γ : (α : B) → Equiv.Perm (Fin α.val.2.r))
+    {x : ThickenedTrajectory σ p q β h 𝔰 B} (hx : VanishesOff A x) : VanishesOff A (γ • x) :=
+  vanishesOff_iff.mpr fun α hα ↦ by rw [smul_e, vanishesOff_iff.mp hx α hα, map_zero]
 
 /-- **The restriction of a thickened trajectory** to a subset `A` of its indices `B`, when its
 vectors vanish at the indices of `B \ A`: the `A`-thickened trajectory with the pre-trajectory of
@@ -158,6 +176,15 @@ theorem restrict_φ (α : A) : (x.restrict hAB hx).φ α = x.φ ⟨α, hAB α.pr
 
 end Fields
 
+/-- If `x` vanishes off `B` and its restriction to `B` vanishes off `A`, then `x` vanishes off
+`A`. -/
+theorem VanishesOff.of_restrict {hBC : B ⊆ C} {x : ThickenedTrajectory σ p q β h 𝔰 C}
+    (hx : VanishesOff B x) (hx' : VanishesOff A (x.restrict hBC hx)) : VanishesOff A x :=
+  vanishesOff_iff.mpr fun α hα ↦ by
+    by_cases hαB : α.val ∈ B
+    · exact vanishesOff_iff.mp hx' ⟨α, hαB⟩ hα
+    · exact vanishesOff_iff.mp hx α hαB
+
 /-- Restricting to all the data is the identity. -/
 @[simp]
 theorem restrict_self (x : ThickenedTrajectory σ p q β h 𝔰 A)
@@ -170,18 +197,14 @@ theorem restrict_self (x : ThickenedTrajectory σ p q β h 𝔰 A)
 theorem restrict_restrict (hAB : A ⊆ B) (hBC : B ⊆ C) (x : ThickenedTrajectory σ p q β h 𝔰 C)
     (hx : VanishesOff B x) (hx' : VanishesOff A (x.restrict hBC hx)) :
     (x.restrict hBC hx).restrict hAB hx' =
-      x.restrict (hAB.trans hBC) (vanishesOff_iff.mpr fun α hα ↦ by
-        by_cases hαB : α.val ∈ B
-        · exact vanishesOff_iff.mp hx' ⟨α, hαB⟩ hα
-        · exact vanishesOff_iff.mp hx α hαB) :=
+      x.restrict (hAB.trans hBC) (hx.of_restrict hx') :=
   (rfl)
 
 /-- **Restriction commutes with the action**: the restriction to `A` of `γ • x` is the
 restriction of `γ` to `A` acting on the restriction of `x`. -/
 theorem restrict_smul (hAB : A ⊆ B) (γ : (α : B) → Equiv.Perm (Fin α.val.2.r))
     (x : ThickenedTrajectory σ p q β h 𝔰 B) (hx : VanishesOff A x) :
-    (γ • x).restrict hAB (vanishesOff_iff.mpr fun α hα ↦ by
-        rw [smul_e, vanishesOff_iff.mp hx α hα, map_zero]) =
+    (γ • x).restrict hAB (hx.smul γ) =
       Finset.restrict₂ (π := fun α ↦ Equiv.Perm (Fin α.2.r)) hAB γ • x.restrict hAB hx :=
   (rfl)
 
