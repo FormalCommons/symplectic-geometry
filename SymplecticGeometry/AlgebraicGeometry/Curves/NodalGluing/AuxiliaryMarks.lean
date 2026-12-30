@@ -77,7 +77,10 @@ merge.
   (`TauCeti.NodalGluing.AuxiliaryIso.comp_mem_auxiliaryPositions_iff`,
   `TauCeti.NodalGluing.AuxiliaryIso.mem_auxiliaryPositions_of_apply_eq`).
 
-The arrow `CategoryTheory.eqToHom` given by an equality of curves has the identity permutation
+The identity arrow of a curve has the identity isomorphism of nodal curves and the identity
+permutation (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.toIso_id`,
+`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_id`). The arrow `CategoryTheory.eqToHom` given by
+an equality of curves has the identity permutation
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.perm_eqToHom`), and following an arrow by it leaves
 the arrow's real derivative unchanged
 (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.mfderiv_trans_eqToHom`). Two equal pairs of a point
@@ -573,6 +576,19 @@ theorem withAuxiliary_point_comp_inr
     (h : C.marking.point ∘ Sum.inr ∈ C.marking.auxiliaryPositions) :
     C.withAuxiliary (C.marking.point ∘ Sum.inr) h = C := by
   simp [withAuxiliary]
+
+open CategoryTheory in
+/-- The isomorphism of nodal curves underlying the identity arrow of a curve is the identity. -/
+@[simp]
+theorem toIso_id :
+    AuxiliaryIso.toIso (m := C.marking) (m' := C.marking) (𝟙 C) = Iso.refl I n C.data := by
+  rw [id_def, AuxiliaryIso.toIso_refl]
+
+open CategoryTheory in
+/-- The identity arrow of a curve permutes no auxiliary label. -/
+@[simp]
+theorem perm_id : AuxiliaryIso.perm (m := C.marking) (m' := C.marking) (𝟙 C) = Equiv.refl R := by
+  rw [id_def, AuxiliaryIso.perm_refl]
 
 /-- **The arrow given by an equality of curves has the identity permutation.** -/
 @[simp]
