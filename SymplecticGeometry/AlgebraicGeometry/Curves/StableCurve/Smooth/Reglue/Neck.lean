@@ -53,6 +53,9 @@ radius is `1`, the radius of the plumbed domain, and the coordinates and the mar
 * `SymplecticGeometry.StableCurve.TreeCurve.RadiusTwoDiscs.neckDiscs`,
   `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.radiusTwoDiscs`: for invertible `Z e`,
   `TreeCurve.RadiusTwoDiscs` is `TreeCurve.NeckDiscs` at `τ = 0` and radii `2`.
+* `SymplecticGeometry.StableCurve.TreeCurve.RadiusTwoDiscs.neckDiscs_reglue`: for `‖σ e‖ < 1`,
+  `‖τ f‖ < 1` and marks `x j` off the discs of radius `2`, the discs of radius `1` in the moved
+  coordinates fit the necks.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_neckDiscs_reglue`: near `((0, 0), x₀)`,
   the discs of radius `1` in the moved coordinates fit the necks.
 
@@ -181,6 +184,29 @@ theorem NeckDiscs.radiusTwoDiscs {Z : (serreGraph C.data).E → Matrix (Fin 2) (
       (by rw [adjugate_mulVec_mulVec]; simpa using hd)
     rwa [det_of_swap, neg_ne_zero] at h'
 
+variable {C} in
+/-- **Discs of radius `1` around the moved nodes, at one regluing parameter.** Let the matrices
+`Z e` be invertible and satisfy `TreeCurve.RadiusTwoDiscs` with the coordinates `y`, let
+`‖σ e‖ < 1` and `‖τ f‖ < 1`, and let the closed disc of radius `2` at each branch miss the point
+`x j` of each mark `inr j` of its component. Then the closed discs of radius `1` in the moved
+coordinates `Z e * !![1, σ e; 0, 1]` fit the necks with the gluing parameters `τ`, the flag
+points at `Z e *ᵥ ![σ e, 1]` and the marks at `TreeCurve.reglueMarks y x`. -/
+theorem RadiusTwoDiscs.neckDiscs_reglue {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    {y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ} (hZ : C.RadiusTwoDiscs Z y)
+    (hdet : ∀ e, (Z e).det ≠ 0) {σ : (serreGraph C.data).E → ℂ} {τ : C.Flag → ℂ}
+    {x : M → Fin 2 → ℂ} (hσ : ∀ e, ‖σ e‖ < 1) (hτ : ∀ f, ‖τ f‖ < 1)
+    (hx : ∀ (e : (serreGraph C.data).E) (j : M),
+      (C.marking.specialPoint (.inr (.inr j))).1 = (C.marking.specialPoint (.inl e)).1 →
+        ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], x j]).det ≠ 0) :
+    C.NeckDiscs (fun e ↦ Z e * !![1, σ e; 0, 1])
+      (Sum.elim (fun e ↦ Z e *ᵥ ![σ e, 1]) (C.reglueMarks y x)) τ fun _ ↦ 1 := by
+  have hZ' : C.RadiusTwoDiscs Z (Sum.elim (fun f ↦ y (.inl f)) (C.reglueMarks y x)) :=
+    ⟨hZ.pairwise_disjoint, fun e k hk u hu ↦ by
+      rcases k with k | j
+      · simpa using hZ.mark_notMem e (.inl k) hk u hu
+      · simpa using hx e j hk u hu⟩
+  exact hZ'.neckDiscs_mul hdet one_pos (fun e ↦ by linarith [hσ e]) (by simpa using hτ)
+
 /-- The condition on the marks `inr j`: the closed disc of radius `2` at each branch misses the
 mark `inr j` of its component. It holds near `x₀` if it holds at `x₀`. -/
 private theorem eventually_det_ne_zero_marks [Finite M]
@@ -235,12 +261,7 @@ theorem eventually_neckDiscs_reglue [Finite M]
     (continuous_snd.tendsto' p₀ _ rfl).eventually
       (C.eventually_det_ne_zero_marks (Z := Z) _ fun e j ↦ hZ.mark_notMem e (.inr j))
   filter_upwards [hσ, hτ, hx] with p hσ hτ hx
-  have hZ' : C.RadiusTwoDiscs Z (Sum.elim (fun f ↦ y (.inl f)) (C.reglueMarks y p.2)) :=
-    ⟨hZ.pairwise_disjoint, fun e k hk u hu ↦ by
-      rcases k with k | j
-      · simpa using hZ.mark_notMem e (.inl k) hk u hu
-      · simpa using hx e j hk u hu⟩
-  exact hZ'.neckDiscs_mul hdet one_pos (fun e ↦ by linarith [hσ e]) (by simpa using hτ)
+  exact hZ.neckDiscs_reglue hdet hσ hτ hx
 
 end TreeCurve
 
