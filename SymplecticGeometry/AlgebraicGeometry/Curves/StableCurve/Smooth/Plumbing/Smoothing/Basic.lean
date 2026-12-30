@@ -45,7 +45,10 @@ the classes (`TreeCurve.smoothingComponentEquiv`), its nodes are the nodes with 
 the collapse of that of `C` along the nodes with `τ f ≠ 0` (`TreeCurve.serreGraph_smoothing`,
 since a Serre graph depends only on the ends of the nodes,
 `TauCeti.NodalGluing.FlagPairData.serreGraph_congr`), a tree by
-`TauCeti.NodalGluing.isTree_serreGraph_contractNodes`.
+`TauCeti.NodalGluing.isTree_serreGraph_contractNodes`. If `C` is stable, so is the smoothed tree
+(`TreeCurve.isStable_smoothing`): each class keeps at least three special points of `C`
+(`TreeCurve.IsStable.two_lt_encard_contractClass` of `Smoothing/Classes.lean`), at distinct
+positions.
 
 The choice of the base component matters only up to a Möbius transformation. If `u` and `v` lie
 in one class, the transition matrix from `u` to `v` times that from `v` to any component `w` is
@@ -79,6 +82,8 @@ matrices of a branch and of its reverse multiply to a nonzero multiple of `1`
   smoothed tree, and those of each of its components.
 * `SymplecticGeometry.StableCurve.TreeCurve.serreGraph_smoothing`: the Serre graph of the
   smoothed tree is that of the contraction of `C` at the nodes with nonzero gluing parameter.
+* `SymplecticGeometry.StableCurve.TreeCurve.isStable_smoothing`: smoothing a stable tree gives
+  a stable tree.
 * `TreeCurve.exists_transitionMatrix_mul_transitionMatrix_of_contractClass_eq`,
   `TreeCurve.ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq`: within a class,
   the transition matrices of the branch matrices compose up to a nonzero scalar.
@@ -483,6 +488,22 @@ theorem specialPoints_smoothing (c : (C.smoothing τ h hy).V) :
   · rintro ⟨p, ⟨hc, hp⟩, rfl⟩
     obtain ⟨q, rfl⟩ := (C.mem_range_smoothingSpecialPointIndex_iff τ h hy).2 hp
     exact ⟨q, hc, rfl⟩
+
+/-- **Smoothing a stable tree gives a stable tree.** If the tree of spheres `C` is stable, so is
+the tree `C.smoothing τ h hy` smoothed at the nodes with nonzero gluing parameter: each class
+keeps at least three special points of `C`, marks or flag points of nodes with `τ f = 0`
+(`TreeCurve.IsStable.two_lt_encard_contractClass`), and these have distinct positions on it
+(`TreeCurve.smoothingPoint_ne`). -/
+theorem isStable_smoothing [Fintype L] (hC : C.IsStable) : (C.smoothing τ h hy).IsStable := by
+  refine (isStable_iff_forall_two_lt_encard _).2 fun c ↦ ?_
+  have hinj : Set.InjOn (C.smoothingPoint Z y τ)
+      {p | C.data.contractClass _ (C.marking.specialPoint p).1 =
+        C.smoothingComponentEquiv τ h hy c ∧ ∀ e, p = .inl e → τ e.1 = 0} :=
+    fun p hp q hq hpq ↦
+      not_not.1 fun hne ↦ smoothingPoint_ne h hy (hp.1.trans hq.1.symm) hp.2 hq.2 hne hpq
+  rw [specialPoints_smoothing, hinj.encard_image]
+  simpa only [Set.mem_ofPred_eq, not_not] using
+    hC.two_lt_encard_contractClass (C.smoothingComponentEquiv τ h hy c)
 
 end Smoothing
 
