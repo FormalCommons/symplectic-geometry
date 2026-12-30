@@ -386,9 +386,8 @@ theorem germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc (f : C(M, N)) (hf 
     (orientationSheaf k M I).presheaf.germ ((Opens.map (TopCat.ofHom f)).obj V) x hx ≫
         (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom ≫ h =
       (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom.hom.app (Opposite.op V) ≫
-        (orientationSheaf k N I').presheaf.germ V (f x) hx ≫ h :=
-  ((reassoc_of% germ_orientationSheafStalkIsoOfIsHomeomorph_hom k I I' f hf V x hx) h).trans
-    (Category.assoc _ _ _)
+        (orientationSheaf k N I').presheaf.germ V (f x) hx ≫ h := by
+  apply reassoc_of% @germ_orientationSheafStalkIsoOfIsHomeomorph_hom
 
 /-- **The stalk isomorphism respects the identity.** The stalk isomorphism of the identity of `M`
 is the identity. -/
@@ -647,9 +646,8 @@ theorem germ_orientationSheafStalkIsoOfHomeomorph_hom_assoc (φ : M ≃ₜ N) (V
           hx ≫
         (orientationSheafStalkIsoOfHomeomorph k I I' φ x).hom ≫ h =
       (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom.hom.app (Opposite.op V) ≫
-        (orientationSheaf k N I').presheaf.germ V (φ x) hx ≫ h :=
-  ((reassoc_of% germ_orientationSheafStalkIsoOfHomeomorph_hom k I I' φ V x hx) h).trans
-    (Category.assoc _ _ _)
+        (orientationSheaf k N I').presheaf.germ V (φ x) hx ≫ h := by
+  apply reassoc_of% @germ_orientationSheafStalkIsoOfHomeomorph_hom
 
 /-- For a homeomorphism `φ : M ≃ₜ N` and a morphism of sheaves `S : G ⟶ orientationSheaf k M I` on
 `M`, the stalk map at `φ x` of the pushforward of `S` along `(TopCat.isoOfHomeo φ).hom` followed
@@ -943,10 +941,8 @@ theorem germ_orientationSheafInteriorStalkIso_hom_eq_inv_app_germ_comp_assoc (φ
           (φ.restrictModelWithCornersInterior I I' rfl).toContinuousMap
           (S := {x}) (T := {φ.restrictModelWithCornersInterior I I' rfl x})
           (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
-          (Module.finrank ℝ E) ≫ h :=
-  ((reassoc_of% germ_orientationSheafInteriorStalkIso_hom_eq_inv_app_germ_comp
-    k I I' φ V x hx) h).trans
-    (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))))
+          (Module.finrank ℝ E) ≫ h := by
+  apply reassoc_of% @germ_orientationSheafInteriorStalkIso_hom_eq_inv_app_germ_comp
 
 /-- At a point `x` of the interior `M°` fixed by a homeomorphism `f : M → M`, the stalk
 endomorphism `orientationSheafStalkEndOfIsHomeomorph` of `f` at `x` is read through
@@ -1130,10 +1126,9 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomo
         (orientationSheafStalkIsoOfMemInterior k M I p).hom ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {p.val}) (T := {q})
           (fun _ hx ↦ hf.injective ((Set.mem_singleton_iff.1 hx).trans hq.symm))
-          (Module.finrank ℝ E) ≫ h :=
-  ((reassoc_of% orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap
-    k I I' f hf V p hpV q hq hqV hqI) h).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _)))
+          (Module.finrank ℝ E) ≫ h := by
+  apply reassoc_of% @orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap
+  exact hq
 
 /-- At a point `p` of the interior `M°`, and a point `q` of the interior `N°` equal to `f p`, the
 stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of a homeomorphism `f : M → N` at `p`,

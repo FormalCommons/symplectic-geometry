@@ -55,8 +55,8 @@ of an unstable root.
   `IsConstRescaledLevel`, with its points in `Z c` for one level `c` of `T`. Such a level stays
   one along a further
   subsequence (`IsConstRescaledLevel.comp_strictMono`), with its points read along a subsequence
-  (`IsConstRescaledLevel.of_comp`), and along an embedding that keeps parents and spheres
-  (`IsConstRescaledLevel.map_isLevelMap`).
+  (`IsConstRescaledLevel.of_comp`), with weaker sources (`IsConstRescaledLevel.mono`), and along
+  an embedding that keeps parents and spheres (`IsConstRescaledLevel.map_isLevelMap`).
 
 ## References
 
@@ -412,6 +412,13 @@ theorem of_comp (h : R.IsConstRescaledLevel U φ Y X) {φ₀ : ℕ → ℕ} (hφ
   choose z' hz' hY' using fun i ↦ hY s _ (hz i)
   obtain rfl : zQ = fun i ν ↦ z' i (φ₀ ν) := funext hz'
   exact hι.isConstRescaledLevel (hQ.of_comp hφ₀) hY' x
+
+/-- **Weaker sources.** A constant level of a tree of rescaled differences whose points come from
+the sources `Y` is one whose points come from the sources `Y'`, if every point that `Y s` allows
+is allowed by `Y' (f s)`. -/
+theorem mono (h : R.IsConstRescaledLevel U φ Y X) {σ' : Type*} {Y' : σ' → (ℕ → ℝ × ℝ) → Prop}
+    (f : σ → σ') (hY : ∀ s z, Y s z → Y' (f s) z) : R.IsConstRescaledLevel U φ Y' X :=
+  h.of_comp injective_id f fun s z hz ↦ ⟨z, rfl, hY s z hz⟩
 
 /-- **Along a map of levels.** A constant level of a tree of rescaled differences in `R₁` goes to
 one in `R` under an embedding of `R₁` into `R` that keeps parents and spheres (`IsLevelMap`). -/

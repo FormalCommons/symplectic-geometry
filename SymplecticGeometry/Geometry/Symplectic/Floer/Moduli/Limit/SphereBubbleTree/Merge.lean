@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ChildTrees
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeContraction
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Contract
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.LevelSources
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.AllNeckTreeSpheres
 
 /-!
@@ -49,7 +49,7 @@ records this account as `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources`,
 level of `T` at which each of these trees sits, which its points are read at, and the embeddings
 of its constant levels, whose parents and bubbling points it keeps. This account is
 `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.IsSplice.levelSources`
-(`BubbleTreeHang/Contract.lean`), whose hypothesis that the constant levels of a tree hung at a
+(`BubbleTreeHang/LevelSources.lean`), whose hypothesis that the constant levels of a tree hung at a
 point of a level of `T` are not levels of `T` is
 `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.ιP_ne_ιT`, passed by
 `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.mono` to the trees `S k` indexed by the
@@ -143,13 +143,11 @@ theorem exists_levelSources [DecidableEq κ] (C : T.LevelsAndNecksSplice u Rd p 
   · -- The tree of a child of `C.s` or `C.t` has the same embedding in both accounts.
     rintro (b | a) j
     · exact ⟨⟨b, Finset.mem_union_left _ b.property⟩, j,
-        (spliceAllNeckTreesEmbedding_apply_of_mem C.hang.ιS ⟨b, .inl b.property⟩ b.property
-          j).trans (spliceAllNeckTreesInlEmbedding_apply ..).symm⟩
-    · have ha : (a : κ) ∉ C.s :=
-        Finset.disjoint_right.1 (Finset.disjoint_coe.1 C.isLevelsAndNecks.disjoint) a.property
-      exact ⟨⟨a, Finset.mem_union_right _ a.property⟩, j,
-        (spliceAllNeckTreesEmbedding_apply_of_notMem C.hang.ιS ⟨a, .inr a.property⟩ ha
-          j).trans (spliceAllNeckTreesInrEmbedding_apply ..).symm⟩
+        (C.spliceAllNeckTreesEmbedding_apply_of_mem_s b j).trans
+          (spliceAllNeckTreesInlEmbedding_apply ..).symm⟩
+    · exact ⟨⟨a, Finset.mem_union_right _ a.property⟩, j,
+        (C.spliceAllNeckTreesEmbedding_apply_of_mem_t a j).trans
+          (spliceAllNeckTreesInrEmbedding_apply ..).symm⟩
   · -- The points of the children of `C.s` and `C.t` are read at their levels.
     rintro c z (⟨b, rfl, rfl⟩ | ⟨a, rfl, rfl⟩ | ⟨c', hc', rfl⟩)
     · exact Or.inl ⟨b, Finset.mem_union_left _ b.property, rfl⟩
@@ -200,8 +198,8 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
   than the root of `S k`, and the spheres;
 * the non-constant spheres of `R` are those of `T` and of the trees `S k` for `k` in `s`,
   with the same maps (`HasSameSpheres`);
-* there are readings `Rd c ν` of the points of the sphere
-  in the coordinates of each level `c` of `T`, with centres `p c ν`: the affine chart at the
+* there are readings `D.R c ν` of the points of the sphere in the coordinates of each level `c`
+  of `T`, with centres `D.p c ν` (`BubbleLevelTree.ReadingsAndCentres`): the affine chart at the
   root, and the level coordinates of `SA z` and `SB z` on their levels;
 * `φ` is `φ₁ ∘ ψ₁` for strictly increasing `φ₁` and `ψ₁`;
 * there is an account `C` of where the levels of `R` come from (`LevelSources`): the levels of
@@ -210,8 +208,8 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
   `C.P k` of rescaled differences along `ψ₁` (`IsRescalingTree`), each at a level
   `c = C.level k` of `T`, whose root has centres tending to its base point `C.wP k`, of points
   `C.zP k i`, each of which is the reading
-  `Rd c (φ₁ ν) (y j (φ₁ ν))` at `c` of the point of a child `j` of `s`, or the centre
-  `p c' (φ₁ ν)` of a child `c'` of `c` in `T`; the levels of `C.P k` other than its leaves go
+  `D.R c (φ₁ ν) (y j (φ₁ ν))` at `c` of the point of a child `j` of `s`, or the centre
+  `D.p c' (φ₁ ν)` of a child `c'` of `c` in `T`; the levels of `C.P k` other than its leaves go
   injectively into `R` by `C.ιP k` (`IsConstLevelsMap`), a child to a child of the image of its
   parent and the root below the image of `c` when `c` is in `C.D` and to the root of `R`
   otherwise, with one constant sphere for each tree and, away from the root of `R`, the bubbling
@@ -272,29 +270,19 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
           ∃ ι : ∀ k : {k // k ∈ s}, (S k).ι ↪ R.ι,
           (∀ k : {k // k ∈ s}, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
           HasSameSpheres U (Sum.elim u (Sigma.uncurry fun k : {k // k ∈ s} ↦ V k)) ∧
-          ∃ (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ),
-            (∀ n y, Rd T.root n y = equivRealProdCLM (affineChart y)) ∧
-            (∀ z i n y, Rd (fA z i) n y =
-              (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
-            (∀ z i n y, Rd (fB z i) n y =
-              (SB z).levelCoord i n (equivRealProdCLM (invChart y))) ∧
-            (∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j) ∧
-            (∀ z ν, p (fA z (SA z).root) ν =
-              (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν) ∧
-            (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
-            (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
-              ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
+          ∃ D : T.ReadingsAndCentres (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
+              (fun z ↦ (SB z).toBubbleTreeLevels) (fun z ↦ fB z),
           ∃ φ₁ ψ₁ : ℕ → ℕ, StrictMono φ₁ ∧ StrictMono ψ₁ ∧ φ = φ₁ ∘ ψ₁ ∧
           ∃ C : R.LevelSources U T u (fun k : {k // k ∈ s} ↦ S k) ι ψ₁
-            (fun c ↦ {z | (∃ j ∈ s, z = fun ν ↦ Rd c (φ₁ ν) (y j (φ₁ ν))) ∨
-              ∃ c', T.parent c' = Option.some c ∧ z = fun ν ↦ p c' (φ₁ ν)}),
+            (fun c ↦ {z | (∃ j ∈ s, z = fun ν ↦ D.R c (φ₁ ν) (y j (φ₁ ν))) ∨
+              ∃ c', T.parent c' = Option.some c ∧ z = fun ν ↦ D.p c' (φ₁ ν)}),
             ∀ c ∉ C.D, c = T.root ∧ ∀ z z', L.w₀ z = L.w₀ z' := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV
     T u hTu SA fA hA SB fB hB ↦ ?_⟩
-  obtain ⟨Rd, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, ⟨C⟩⟩ :=
+  obtain ⟨D, ⟨C⟩⟩ :=
     H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA
       (fun z ↦ (hA z).isBalanced) (fun z ↦ (hA z).isAttached) fA
       (fun z ↦ (hA z).isFullSubtreeEmbedding) (fun z ↦ (hA z).parent_root)
@@ -346,8 +334,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     let C' := C₀.comap hf hrange hpar hw' hP₀ (ι' := fun k ↦ ι' (mem k)) fun k j ↦ hfι (mem k) j
     refine ⟨C.φ ∘ C.hang.φ, C.strictMono_φ.comp C.hang.strictMono_φ, C.s ∪ C.t, hinf', T', _, ?_,
       fun X ↦ (hQ (f X)).1, fun X ↦ (hQ (f X)).2, hatt', .inl hstab'.two_le_natCard,
-      fun k ↦ ι' (mem k), fun k ↦ hι' (mem k), hsame'.trans hsameF, Rd, p,
-      hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, C.φ, C.hang.φ, C.strictMono_φ, C.hang.strictMono_φ, rfl,
+      fun k ↦ ι' (mem k), fun k ↦ hι' (mem k), hsame'.trans hsameF, D, C.φ, C.hang.φ,
+      C.strictMono_φ, C.hang.strictMono_φ, rfl,
       C', fun c hc ↦ ?_⟩
     · -- If the root was erased, its sphere `L.w₀` is constant.
       exact hroot'.imp (fun h ↦ by rw [h, hW0]) fun h ↦ ⟨hW0 ▸ h.2, by rw [hinfty, hW0]⟩
@@ -366,8 +354,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
       fun X ↦ (hQ X).1, fun X ↦ (hQ X).2, C.isSplice.isAttached, .inr ⟨hne.1, hW0, hne.2⟩,
       fun k ↦ C.hang.R.spliceAllNeckTreesEmbedding (C.hang.ιT ∘ C.nt) C.hang.hleaf S C.hang.ιS
         (mem k),
-      fun k ↦ C.isFullSubtreeEmbedding (mem k), hsameF, Rd, p, hR, hRA,
-      hRB, hpA, hpA₀, hpB, hpB₀, C.φ, C.hang.φ, C.strictMono_φ, C.hang.strictMono_φ, rfl, C₀,
+      fun k ↦ C.isFullSubtreeEmbedding (mem k), hsameF, D, C.φ, C.hang.φ, C.strictMono_φ,
+      C.hang.strictMono_φ, rfl, C₀,
       fun c hc ↦ (hc (hD₀ c).1).elim⟩
 
 end SymplecticGeometry.Floer.Trajectory

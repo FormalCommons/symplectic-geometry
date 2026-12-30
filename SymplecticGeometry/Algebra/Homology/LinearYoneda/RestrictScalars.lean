@@ -121,9 +121,9 @@ theorem linearYonedaObjMap_naturality_assoc
     {Z : CochainComplex (ModuleCat.{v} R) α} (h : P.linearYonedaObj R B ⟶ Z) :
     ((ModuleCat.restrictScalars.{v} f).mapHomologicalComplex _).map
         ((TauCeti.ChainComplex.linearYonedaFunctor S A).map γ.op) ≫ f.linearYonedaObjMap θ e ≫ h =
-      f.linearYonedaObjMap θ' e ≫ (TauCeti.ChainComplex.linearYonedaFunctor R B).map β.op ≫ h :=
-  (Category.assoc _ _ _).symm.trans <|
-    (eq_whisker (linearYonedaObjMap_naturality f hθ e) h).trans (Category.assoc _ _ _)
+      f.linearYonedaObjMap θ' e ≫ (TauCeti.ChainComplex.linearYonedaFunctor R B).map β.op ≫ h := by
+  apply reassoc_of% @linearYonedaObjMap_naturality
+  exact hθ
 
 end RingHom
 
