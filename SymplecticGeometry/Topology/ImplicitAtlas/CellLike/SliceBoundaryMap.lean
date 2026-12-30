@@ -225,20 +225,6 @@ theorem ofHom_regStratumSliceToRegStratumIioSlice_comp_regStratumIioSliceInclusi
       ofHom (σ.regStratumIicSliceInclusionOfLE h hst.le) :=
   (rfl)
 
-/-- `regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice` as a commutative square
-of `TopCat`: the inclusion `D → ∂Y_J^t ↓∩ C_IJ` followed by the footprint map to `∂Y_I^t` is the
-footprint map `ψ : D → Y_I^s` followed by the inclusion `Y_I^s → ∂Y_I^t`. -/
-theorem ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint
-    {I J : Finset A} (h : I ⊆ J) {s t : S} (hst : s < t) :
-    ofHom (σ.regStratumSliceToRegStratumIioSlice h hst) ≫
-        ofHom (𝒜.regLocusSliceInterFootprint h
-          (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)) =
-      ofHom (𝒜.regLocusSliceInterFootprint h
-          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) ≫
-        ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)) := by
-  rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
-    regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice]
-
 /-- A step of the proof of `regStratumSliceFootprintOrientationSheafMap_eq_zsmul_of_ne_zero`: the
 footprint side is the inverse image along `D → ∂Y_J^t ↓∩ C_IJ` of
 `regStratumIioSliceFootprintOrientationSheafMap`, between identifications of inverse images,
