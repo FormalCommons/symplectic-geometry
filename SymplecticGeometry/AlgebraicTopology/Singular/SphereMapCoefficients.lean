@@ -125,7 +125,7 @@ lemma reducedSingularHomologySphereSuccIso_hom_functor_naturality (p : sphere (0
   -- target of the comparison of ordinary homology only up to unfolding, so the naturality squares
   -- of the connecting morphism and of the equator map are composed as terms.
   exact congrArg (_ ≫ ·)
-    ((((congrArg (· ≫ _) (F.map_comp _ _)).trans (Category.assoc _ _ _)).trans
+    (((F.map_comp_assoc _ _ _).trans
       ((congrArg (_ ≫ ·) hm).trans (((reassoc_of% hδ) _).trans (Category.assoc _ _ _)))).symm)
 
 /-- **The generator of the homology of a sphere selected by an orthonormal basis commutes with an

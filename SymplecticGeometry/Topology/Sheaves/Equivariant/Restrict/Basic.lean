@@ -443,12 +443,10 @@ theorem sheafRestrictInvariantPushforwardToPushforward_comp_pushforward_map {φ 
   -- `q⁻¹ U` as a set, which is the open `q⁻¹ U` only up to unfolding `Opens.map`, so each step
   -- is an explicit equation
   refine ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).trans ?_
-  refine Eq.trans ?_ ((eq_whisker (U.sheafRestrict.map_comp _ _) _).trans
-    (Category.assoc _ _ _))
+  refine Eq.trans ?_ (U.sheafRestrict.map_comp_assoc _ _ _)
   refine Eq.trans ?_ (eq_whisker (congrArg U.sheafRestrict.map
     (invariantPushforwardMap_comp_invariantPushforwardι q hq hφ)).symm _)
-  refine Eq.trans ?_ ((eq_whisker (U.sheafRestrict.map_comp _ _) _).trans
-    (Category.assoc _ _ _)).symm
+  refine Eq.trans ?_ (U.sheafRestrict.map_comp_assoc _ _ _).symm
   refine whisker_eq _ ?_
   -- the naturality of `pushforwardCompSheafRestrictIsoRestrictPreimage`
   refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans ((eq_whisker

@@ -832,7 +832,7 @@ lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardIncl
             TopCat.of U ⟶ TopCat.of V)).map g := by
   refine (congrArg (fun f ↦ V.sheafRestrict.map f ≫ _)
     ((U.sheafRestrictPushforwardAdjunction A).homEquiv_unit F G g)).trans ?_
-  refine (congrArg (· ≫ _) (V.sheafRestrict.map_comp _ _)).trans ((Category.assoc _ _ _).trans ?_)
+  refine (V.sheafRestrict.map_comp_assoc _ _ _).trans ?_
   exact congrArg (_ ≫ ·) (sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality h g)
 
 end Adjunction

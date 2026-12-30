@@ -472,9 +472,8 @@ theorem stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIs
   have hS := stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom
     k I I' f hf S x
   refine (whisker_eq _ (whisker_eq _ hS)).trans ?_
-  exact ((whisker_eq _ (Category.assoc _ _ _)).symm.trans (Category.assoc _ _ _).symm).trans
-    (eq_whisker (TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward
-      (TopCat.ofHom f) j G x) _)
+  exact TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward_assoc
+    (TopCat.ofHom f) j G x _
 
 /-- For a homeomorphism `φ : M ≃ₜ N`, the transport `orientationSheafPushforwardIsoOfIsHomeomorph`
 of `φ`, with its source written as the pushforward along `(TopCat.isoOfHomeo φ).hom`. In this form
@@ -732,9 +731,8 @@ theorem stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIs
   have hS := stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom
     k I I' φ S x
   refine (whisker_eq _ (whisker_eq _ hS)).trans ?_
-  exact ((whisker_eq _ (Category.assoc _ _ _)).symm.trans (Category.assoc _ _ _).symm).trans
-    (eq_whisker (TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward
-      (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom j G x) _)
+  exact TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward_assoc
+    (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom j G x _
 
 /-- For a homeomorphism `f : M ≃ₜ N`, the identification
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` of the pullback along `f⁻¹` of the orientation sheaf
