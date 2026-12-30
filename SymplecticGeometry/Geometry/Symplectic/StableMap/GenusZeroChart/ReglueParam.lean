@@ -43,7 +43,8 @@ point of `Moduli (Option (Fin 2 ⊕ Fin r))`, and a point of the smooth locus th
 `genusZeroSpecialVector ζ` of `GenusZeroChart/MobiusMatrix.lean`. A point `z` of the
 normalization is read as its component and the homogeneous coordinates `toHomogeneous z.2`; any
 other nonzero coordinates of that point give the same value, since `TreeCurve.reglueMove` does
-not change when its coordinates are rescaled (`TreeCurve.reglueMove_smul`;
+not change when its coordinates are rescaled (`TreeCurve.reglueMove_smul`,
+`TreeCurve.reglueMoveLift_smul`;
 `StableCurve.genusZeroReglueGlue_mk_ofHomogeneous`,
 `StableCurve.genusZeroReglueGlueLift_mk_ofHomogeneous`).
 
@@ -59,7 +60,7 @@ not change when its coordinates are rescaled (`TreeCurve.reglueMove_smul`;
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.tendsto_genusZeroReglueParam`: the parameters of the center
+* `SymplecticGeometry.StableCurve.tendsto_genusZeroReglueParam`: the parameters near the center
   tend to `((0, 0), x₀)`.
 * `SymplecticGeometry.StableCurve.eventually_contMDiffAt_genusZeroMarkCoords`: the coordinates
   of the marks are smooth near the present marks.
@@ -208,7 +209,7 @@ theorem eventually_continuousAt_genusZeroReglueParam :
     (ContinuousAt.comp (g := genusZeroMarkCoords b₀)
       (f := fun p : (genusZeroChart r).ReglueParam b₀ ↦ p.2.2) hp hx.continuousAt)
 
-/-- **The parameters of the center tend to `((0, 0), x₀)`**, so every statement of
+/-- **The parameters near the center tend to `((0, 0), x₀)`**, so every statement of
 `Smooth/Reglue/` that holds eventually near `((0, 0), x₀)` holds for the parameters of the chart
 parameters near the center. -/
 theorem tendsto_genusZeroReglueParam (ζ : (genusZeroChart r).BranchCoordinates b₀) :
@@ -287,16 +288,18 @@ theorem genusZeroReglueGlue_mk_ofHomogeneous (p : (genusZeroChart r).ReglueParam
         (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2 (genusZeroReglueParam p).2 v
         w := by
   obtain ⟨c, hc, hcw⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hw
-  rw [genusZeroReglueGlue_def]
-  -- The point `⟨v, ofHomogeneous w⟩` has the component `v` and the second coordinate
-  -- `ofHomogeneous w` by definition.
-  change (genusZeroTree b₀).reglueMove _ _ _ _ _ _ v (toHomogeneous (ofHomogeneous w)) = _
-  rw [hcw, TreeCurve.reglueMove_smul _ _ _ _ _ _ _ _ _ hc]
+  rw [genusZeroReglueGlue_def, hcw, TreeCurve.reglueMove_smul _ _ _ _ _ _ _ _ _ hc]
 
 /-- The default point of `genusZeroReglueGlueLift`, where the regluing with an extra point lies on
 the node locus: the section of the mark `inl 0` at `b₀`. -/
 def genusZeroReglueLiftDefault (b₀ : (genusZeroChart r).B) : curveSmoothLocus (Fin 2 ⊕ Fin r) :=
   markSectionSmoothLocus (.inl 0) ((genusZeroBaseHomeomorph r).symm b₀)
+
+/-- The definition of `genusZeroReglueLiftDefault`. -/
+theorem genusZeroReglueLiftDefault_def (b₀ : (genusZeroChart r).B) :
+    genusZeroReglueLiftDefault b₀ =
+      markSectionSmoothLocus (.inl 0) ((genusZeroBaseHomeomorph r).symm b₀) :=
+  (rfl)
 
 /-- **The map `glueLift` of the regluing of the genus-zero chart**: the regluing with an extra
 point read on the smooth locus, `TreeCurve.reglueMoveLift` of `genusZeroTree b₀`, with the vectors
@@ -333,13 +336,7 @@ theorem genusZeroReglueGlueLift_mk_ofHomogeneous (p : (genusZeroChart r).ReglueP
         (genusZeroReglueLiftDefault b₀) (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2
         (genusZeroReglueParam p).2 v w) := by
   obtain ⟨c, hc, hcw⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hw
-  rw [genusZeroReglueGlueLift_def]
-  -- The point `⟨v, ofHomogeneous w⟩` has the component `v` and the second coordinate
-  -- `ofHomogeneous w` by definition.
-  change genusZeroSmoothLocusHomeomorph r ((genusZeroTree b₀).reglueMoveLift _ _ _ _ _ _ _ v
-    (toHomogeneous (ofHomogeneous w))) = _
-  rw [hcw, TreeCurve.reglueMoveLift_def, TreeCurve.reglueMoveLift_def,
-    TreeCurve.reglueMove_smul _ _ _ _ _ _ _ _ _ hc]
+  rw [genusZeroReglueGlueLift_def, hcw, TreeCurve.reglueMoveLift_smul _ _ _ _ _ _ _ _ _ _ hc]
 
 end StableCurve
 
