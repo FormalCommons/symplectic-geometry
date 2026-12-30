@@ -581,8 +581,8 @@ namespace is named.
   (`CircleEquivariantAtlas.subatlas`, for atlases with boundary, and
   `.shrink`), along this library's `Topology/ImplicitAtlas/Subatlas.lean` and
   Tau Ceti's `Shrinking.lean`, which the independence argument needs.
-- `CircleEquivariantAtlas.orientationSheafAction`: the lift of the action
-  to part 68's virtual orientation sheaf of a locally orientable atlas,
+- `CircleEquivariantAtlas.orientationSheafAction` (in `Circle/VirtualOrientation.lean`): the
+  lift of the action to part 68's virtual orientation sheaf of a locally orientable atlas,
   through its characterizing isomorphisms on the charts.
 - `CircleEquivariantAtlas.IsLocallyCircleOrientable : Prop`: locally
   orientable, and the stalk of $\mathfrak o_X$ at each point is fixed by
