@@ -57,12 +57,34 @@ The energies are this identity at the energy for `σ.J (L a).b₀`, which vanish
 tree of `d` into `(L d).totalEnergy`.
 
 The trees and the energies are data of the limits, which do not change along a subsequence, so
-no further subsequence is needed.
+no further subsequence is needed for them.
+
+Where the levels of the merged tree of `a` come from needs one. Every level of the merged tree is
+then the image of a level of the fixed tree of `a` or of one of its descendants, or a constant
+level of a tree of rescaled differences along a subsequence
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel`), whose points are those of the
+children of a component `d` below `a` on `d`, read in the chart at `∞` of `d` or at one level
+of the fixed tree of `d`. The merge step at `a` refines a given subsequence, so the subsequence is
+threaded through the induction: at `a`, it is first refined for the children of `a` in turn, and
+then by the merge step at `a`, and in the end for all the components
+(`WellFounded.exists_strictMono_forall_of_forall_exists_comp`). This works since a constant level
+of a tree of rescaled differences stays one along a further subsequence
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`). The levels of
+the tree of a child are carried into the merged tree by its embedding
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.map_isLevelMap`). The readings
+and centres of the levels of the fixed tree of `d` come from the merge step at `d`, so the
+source of such a level says only that there are some
+(`Trajectory.SphereBubbleTreeLimit.IsLevelReadings`).
 
 The identification is stated through `SymplecticGeometry.Floer.HasSameSpheres`, and the sums
 follow from it by `SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum_sigma_subtype`
 (`SphereSum.lean`). The statement that all the sums over the descendants of a component are `0`
 is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
+
+## Main definitions
+
+* `Trajectory.SphereBubbleTreeLimit.IsLevelReadings`: readings and centres of the levels of a tree
+  of a limit, given by its trees at the bubbling points.
 
 ## Main results
 
@@ -74,6 +96,10 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   which the levels of the fixed tree of each of them go with their spheres, except perhaps a root
   whose limit sphere is constant, unless all the spheres of that fixed tree are constant; or all the
   spheres of those fixed trees are constant, and the latter sums are all `0`.
+* `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero_of_strictMono`: the
+  same, with one subsequence for the whole forest, along which every level of the merged tree of
+  `a` is the image of a level of the fixed tree of `a` or of a descendant, or a constant level of
+  a tree of rescaled differences of the points of the children of `a` or of a descendant.
 * `Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`: the energies of the spheres of the
   fixed trees of `a` and its descendants add up to the energies of their limit spheres plus their
   masses.
@@ -145,6 +171,33 @@ def IsLevelReadings (L : SphereBubbleTreeLimit e δ η x v g) (T : BubbleLevelTr
     (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
     (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
       ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹)
+
+theorem isLevelReadings_def (L : SphereBubbleTreeLimit e δ η x v g) (T : BubbleLevelTree 0)
+    (u : T.ι → OnePoint ℂ → M) (Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ) :
+    L.IsLevelReadings T u Rd p ↔
+    ∃ (SA : (z : L.affine.bubblingZ) →
+        SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+          (fun ν y ↦ (x ν).sphereMap (v ν).property (g ν (equivRealProdCLM.symm y)))
+          (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val))
+      (fA : ∀ z, (SA z).ι ↪ T.ι), (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) ∧
+    ∃ (SB : (z : L.atInfty.bubblingZ) →
+        SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+          (fun ν y ↦ (x ν).sphereMap (v ν).property
+            (g ν (invChart.symm (equivRealProdCLM.symm y))))
+          (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val))
+      (fB : ∀ z, (SB z).ι ↪ T.ι),
+      (∀ z, L.IsTreeAt T u invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹)
+        (SB z) (fB z)) ∧
+      (∀ n y, Rd T.root n y = equivRealProdCLM (affineChart y)) ∧
+      (∀ z i n y, Rd (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
+      (∀ z i n y, Rd (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y))) ∧
+      (∀ z, ∀ j ≠ (SA z).root, p (fA z j) = (SA z).s' j) ∧
+      (∀ z ν, p (fA z (SA z).root) ν =
+        (SA z).s (SA z).root ν + (SA z).ε (SA z).root ν • (SA z).s' (SA z).root ν) ∧
+      (∀ z, ∀ j ≠ (SB z).root, p (fB z j) = (SB z).s' j) ∧
+      (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
+        ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) :=
+  Iff.rfl
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
@@ -275,7 +328,8 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero_of_strictMon
   rcases hres with ⟨-, -, -, -, -, -, -, -, -, -, -, R, U, -, hRU, hUsame, -, -, SA, fA, hTA, SB,
     fB, hTB, Rd, q, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, D, ιT, ιK, hιT, hD, hK, hcov⟩ | hsame0
   · have hRd : (L a).IsLevelReadings (T a) (u a) Rd q :=
-      ⟨SA, fA, hTA, SB, fB, hTB, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀⟩
+      (SphereBubbleTreeLimit.isLevelReadings_def ..).2
+        ⟨SA, fA, hTA, SB, fB, hTB, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀⟩
     refine .inl ⟨R, U, hRU, hUsame.trans hsame, fun d hd ↦ ?_, fun X ↦ ?_⟩
     · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hd with rfl | ⟨b, hb, hbd⟩
       · -- The levels of the fixed tree of `a` itself go into `R` through `ιT`.
