@@ -54,6 +54,16 @@ node parameters and the positions `y` (`Floer.ThickenedTrajectory.reglueGlue`,
 parameter is the centre `(0, 0, x₀)` of every regluing
 (`Floer.ThickenedTrajectory.reglueParam_zero`).
 
+The gluing parameters carry no topology; "small" is measured by the filter
+`Floer.ThickenedTrajectory.GluingParam.nearZero`, pulled back from the neighbourhoods of `0`
+along the break parameters, the node parameters and the positions `y`, with the face coordinates
+left free. The parameter depends continuously on these at `0`: `τ` through
+`Floer.TrajectoryDomain.tendsto_glueParam`, and `σ` since the affine coordinate is continuous at
+the unmoved node (`TreeCurve.continuousAt_branchAffineCoord_toHomogeneous`), which is not the
+pole of the centred coordinate. As the open set of a regluing contains the centre, small gluing
+parameters and auxiliary marks near the present ones give parameters of every regluing
+(`Floer.ThickenedTrajectory.eventually_reglueParam_mem`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.branchScale`: the rescaling factor `ε > 0`.
@@ -65,6 +75,8 @@ parameter is the centre `(0, 0, x₀)` of every regluing
   positions of a datum, from plain data.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.reglueParam`: the regluing parameter of a gluing
   parameter.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.nearZero`: the filter of small gluing
+  parameters.
 
 ## Main results
 
@@ -76,6 +88,12 @@ parameter is the centre `(0, 0, x₀)` of every regluing
 * `SymplecticGeometry.Floer.ThickenedTrajectory.reglueParam_zero`,
   `SymplecticGeometry.Floer.ThickenedTrajectory.reglueParam_zero_mem`: at `g = 0` the parameter is
   the centre of every regluing.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.eventually_nearZero_iff`: small
+  gluing parameters as an explicit bound `δ`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.tendsto_reglueParam`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.eventually_reglueParam_mem`: for small gluing
+  parameters and nearby auxiliary marks the parameter is near the centre, and lies in the open set
+  of every regluing.
 
 ## References
 
@@ -192,6 +210,69 @@ theorem pt_branchCoord (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) (w : �
         ofHomogeneous ((x.domain.segment (x.start α) (x.stop α) _).centeredCoord
           ((x.φ α).toIso.branchEquiv.symm e) *ᵥ ![(x.branchScale α : ℂ) * w, 1])⟩ := by
   rw [← pt_branchCoord_branchEquiv, Equiv.apply_symm_apply]
+
+/-! ### Small gluing parameters -/
+
+namespace GluingParam
+
+/-- **The small gluing parameters**: the filter on gluing parameters pulled back from the
+neighbourhoods of `0` along `g ↦ ((g.breakParam, g.nodeParam), g.y)`. A property holds eventually
+along it when it holds for every gluing parameter whose break parameters, node parameters and
+special point positions are close enough to `0` (`GluingParam.eventually_nearZero_iff`); the face
+coordinates `g.c` are left free, since they do not enter the gluing of the domain or the
+regluing parameter of a datum. Being a filter, it lets the later steps of the gluing intersect
+finitely many conditions on small gluing parameters, such as one for each datum, with
+`Filter.Eventually.and`, and read off a common bound by `eventually_nearZero_iff`. -/
+def nearZero : Filter x.GluingParam :=
+  comap (fun g ↦ ((g.breakParam, g.nodeParam), g.y)) (𝓝 0)
+
+theorem nearZero_def :
+    nearZero x = comap (fun g ↦ ((g.breakParam, g.nodeParam), g.y)) (𝓝 0) :=
+  (rfl)
+
+/-- A property holds for small gluing parameters if and only if there is a `δ > 0` such that it
+holds at each gluing parameter whose break parameters, node parameters and special point
+positions all have norm less than `δ`. -/
+theorem eventually_nearZero_iff {P : x.GluingParam → Prop} :
+    (∀ᶠ g in nearZero x, P g) ↔ ∃ δ > 0, ∀ g : x.GluingParam,
+      ‖g.breakParam‖ < δ → ‖g.nodeParam‖ < δ → ‖g.y‖ < δ → P g := by
+  rw [nearZero_def, eventually_comap, Metric.eventually_nhds_iff]
+  simp only [dist_zero_right, Prod.norm_def, max_lt_iff]
+  exact ⟨fun ⟨δ, hδ, h⟩ ↦ ⟨δ, hδ, fun g ha ht hy ↦ h ⟨⟨ha, ht⟩, hy⟩ g rfl⟩,
+    fun ⟨δ, hδ, h⟩ ↦ ⟨δ, hδ, fun p hp g hg ↦ by subst hg; exact h g hp.1.1 hp.1.2 hp.2⟩⟩
+
+/-- The gluing parameter `0` is small. -/
+theorem pure_le_nearZero : pure 0 ≤ nearZero x := by
+  rw [nearZero_def, ← tendsto_iff_comap, tendsto_pure_left]
+  intro s hs
+  rw [breakParam_zero, nodeParam_zero, y_zero]
+  exact mem_of_mem_nhds hs
+
+instance : (nearZero x).NeBot :=
+  neBot_of_le (pure_le_nearZero x)
+
+/-- Along small gluing parameters, the break parameters, node parameters and special point
+positions tend to `0`. -/
+theorem tendsto_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ ((g.breakParam, g.nodeParam), g.y)) (nearZero x) (𝓝 0) :=
+  tendsto_comap
+
+/-- Along small gluing parameters, the break parameters tend to `0`. -/
+theorem tendsto_breakParam_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ g.breakParam) (nearZero x) (𝓝 0) :=
+  (continuous_fst.comp continuous_fst).continuousAt.tendsto.comp (tendsto_nearZero x)
+
+/-- Along small gluing parameters, the node parameters tend to `0`. -/
+theorem tendsto_nodeParam_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ g.nodeParam) (nearZero x) (𝓝 0) :=
+  (continuous_snd.comp continuous_fst).continuousAt.tendsto.comp (tendsto_nearZero x)
+
+/-- Along small gluing parameters, the positions of the special points tend to `0`. -/
+theorem tendsto_y_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ g.y) (nearZero x) (𝓝 0) :=
+  continuous_snd.continuousAt.tendsto.comp (tendsto_nearZero x)
+
+end GluingParam
 
 /-! ### The regluing parameter of a datum -/
 
@@ -325,6 +406,59 @@ theorem reglueParam_zero_mem (R : α.val.2.chart.Regluing (x.branchCoord α)) :
     x.reglueParam α 0 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr) ∈ R.U := by
   rw [reglueParam_zero]
   exact R.center_mem
+
+/-- The node positions of a datum tend to `0` as the positions of the special points do. -/
+theorem tendsto_reglueNodePos : Tendsto (x.reglueNodePos α) (𝓝 0) (𝓝 0) := by
+  refine tendsto_pi_nhds.2 fun e ↦ ?_
+  have hp : Continuous fun y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ ↦
+      x.domain.stratumPoint y (.inl (x.domainBranch α e)) := by
+    simp only [StableCurve.TreeCurve.stratumPoint_def]
+    exact (continuous_const_smul _).comp
+      (OnePoint.continuous_coe.comp (continuous_const.add (continuous_apply _)))
+  have h₁ := x.domain.branchCoord_centeredCoord_specialVector_inl_apply_one_ne_zero
+    (x.domainBranch α e)
+  rw [StableCurve.TreeCurve.specialVector_def, ← StableCurve.TreeCurve.stratumPoint_zero] at h₁
+  have hc : ContinuousAt (fun y ↦ x.reglueNodePos α y e) 0 := by
+    simp only [reglueNodePos_def]
+    exact ((x.domain.continuousAt_branchAffineCoord_toHomogeneous x.domain.centeredCoord 0
+      (x.domainBranch α e) h₁).comp_of_eq (hp.continuousAt (x := 0)) rfl).const_mul _
+  simpa only [reglueNodePos_zero] using hc.tendsto
+
+/-- The gluing parameters of a datum tend to `0` as the break parameters and the node parameters
+do. -/
+theorem tendsto_reglueGlue :
+    Tendsto (fun p : (Fin x.domain.length → ℝ) × (x.domain.Flag → ℂ) ↦ x.reglueGlue α p.1 p.2)
+      (𝓝 0) (𝓝 0) := by
+  refine tendsto_pi_nhds.2 fun f ↦ ?_
+  have h := (tendsto_pi_nhds.1 x.domain.tendsto_glueParam (x.domainBranch α (f, false)).1).const_mul
+    ((x.branchScale α : ℂ) ^ 2)⁻¹
+  simpa only [reglueGlue_def, Pi.zero_apply, mul_zero] using h
+
+/-- **The regluing parameter of a datum tends to the centre**: along small gluing parameters `g`
+(`GluingParam.nearZero`) and auxiliary marks `x'` tending to the present ones `x₀`, the regluing
+parameter `x.reglueParam α g x'` tends to `(0, 0, x₀)`. -/
+theorem tendsto_reglueParam :
+    Tendsto (fun p ↦ x.reglueParam α p.1 p.2)
+      (GluingParam.nearZero x ×ˢ 𝓝 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr))
+      (𝓝 (0, 0, (α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr)) := by
+  have hσ := (x.tendsto_reglueNodePos α).comp ((GluingParam.tendsto_y_nearZero x).comp
+    (tendsto_fst (g := 𝓝 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr))))
+  have hτ := (x.tendsto_reglueGlue α).comp
+    (((GluingParam.tendsto_breakParam_nearZero x).prodMk_nhds
+      (GluingParam.tendsto_nodeParam_nearZero x)).comp
+      (tendsto_fst (g := 𝓝 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr))))
+  simp only [reglueParam_def]
+  exact hσ.prodMk_nhds (hτ.prodMk_nhds tendsto_snd)
+
+/-- **Small gluing parameters give parameters of every regluing** ([Pardon2016], §C.1): for any
+regluing `R` in the branch coordinates of the datum `α`, the regluing parameter
+`x.reglueParam α g x'` lies in the open set `R.U` for all small gluing parameters `g`
+(`GluingParam.nearZero`) and all auxiliary marks `x'` near the present ones. -/
+theorem eventually_reglueParam_mem (R : α.val.2.chart.Regluing (x.branchCoord α)) :
+    ∀ᶠ p in GluingParam.nearZero x ×ˢ
+        𝓝 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr),
+      x.reglueParam α p.1 p.2 ∈ R.U :=
+  x.tendsto_reglueParam α (R.U.isOpen.mem_nhds R.center_mem)
 
 end ThickenedTrajectory
 
