@@ -198,8 +198,9 @@ theorem iCycles_apply_restrictScalarsChainMap_f_iCycles (f : ULift.{w} ℤ →+*
 variable {P n} in
 /-- The form of `TopPair.iCycles_apply_restrictScalarsChainMap_f_iCycles` for a relative chain
 `z` over `ULift ℤ` in degree `m` with `d z = 0`, the cocycles being read in a degree `n` equal to
-`m`: the cocycle `φ` over `K` takes on `z`, with its coefficients changed along `f`, the image
-under `f` of the value of `ψ` on `z`. -/
+`m`. If the cocycles `φ` over `K` and `ψ` over `ULift ℤ` represent the images of one integral
+class `x`, then `φ` takes on `z`, with its coefficients changed along `f`, the image under `f` of
+the value of `ψ` on `z`. -/
 theorem XIsoOfEq_hom_comp_iCycles_apply_restrictScalarsChainMap_f (f : ULift.{w} ℤ →+* K)
     (x : P.singularCohomology (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{w} ℤ)) n)
     (φ : (P.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).cycles n)
