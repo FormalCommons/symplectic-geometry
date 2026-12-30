@@ -179,9 +179,6 @@ theorem chartOrientationSheafRestrictIso_trans {I J K : Finset A} (hIJ : I ⊆ J
   -- `Z_K` through `W_IK` or through `W_JK`, and `ψ_JK (j z)` against `q z`), so the rewrites
   -- are `erw`; the comparisons of the three pairs are rewritten by their germ formula.
   erw [𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom_apply k hIJ hJK z]
-  erw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    ConcreteCategory.comp_apply]
   erw [𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso k
     hJK U hUJ hUK D _ (ofHom (ContinuousMap.inclusion
       (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) z) hy]
@@ -193,9 +190,8 @@ theorem chartOrientationSheafRestrictIso_trans {I J K : Finset A} (hIJ : I ⊆ J
     (ConcreteCategory.congr_hom (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp hIJ hJK) z)]
   erw [𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso k
     (hIJ.trans hJK) U hUI hUK D s z hy]
+  -- the two germs left differ only in their proofs of membership, which `erw` closes by `rfl`
   erw [Iso.hom_inv_id_apply]
-  -- the two germs differ only in their proofs of membership
-  rfl
 
 /-- **The comparison for `I ⊆ I` is the identity.** For an open `U` of `X` inside `V_I`, the
 comparison `chartOrientationSheafRestrictIso` of the restriction of `ι_I_* 𝓛_I` to `U` with
