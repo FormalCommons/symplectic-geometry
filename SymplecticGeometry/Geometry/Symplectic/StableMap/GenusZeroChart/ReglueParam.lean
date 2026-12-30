@@ -26,7 +26,7 @@ as maps of the chart.
 The branches `(genusZeroTree b₀).Flag × Bool` are the edges of `serreGraph`, so `σ` and `τ` are
 kept. The homogeneous coordinates of `x j` are those of the chart of `OnePoint ℂ` at the present
 mark `inr j` (`OnePoint.chartHomogeneous`): `StableCurve.genusZeroMarkCoords b₀ x`. At the present
-marks they are the vectors `genusZeroSpecialVector ζ (inr (inr j))`, so the map
+marks they are the vectors `ζ.specialVector (𝟙 _) (inr (inr j))`, so the map
 `StableCurve.genusZeroReglueParam` sends the center `(0, 0, point ∘ inr)` to the point
 `((0, 0), x₀)` at which the statements of `Smooth/Reglue/` hold eventually
 (`StableCurve.genusZeroReglueParam_center`), and it is continuous near the center
@@ -40,8 +40,8 @@ coordinates are smooth in `x` near the present marks
 The maps of the chart are read as `GenusZeroChart/Remarking.lean` reads `remarkBase` and
 `remarkMove`: the base point through `genusZeroBaseHomeomorph r`, a point of the total space as a
 point of `Moduli (Option (Fin 2 ⊕ Fin r))`, and a point of the smooth locus through
-`genusZeroSmoothLocusHomeomorph r`, with the matrices `genusZeroMobiusMatrix ζ` and the vectors
-`genusZeroSpecialVector ζ` of `GenusZeroChart/MobiusMatrix.lean`. A point `z` of the
+`genusZeroSmoothLocusHomeomorph r`, with the matrices `ζ.mobiusMatrix (𝟙 _)` and the vectors
+`ζ.specialVector (𝟙 _)` of `BranchCoordinateTree.lean`. A point `z` of the
 normalization is read as its component and the homogeneous coordinates `toHomogeneous z.2`; any
 other nonzero coordinates of that point give the same value, since `TreeCurve.reglueMove` does
 not change when its coordinates are rescaled (`TreeCurve.reglueMove_smul`,
@@ -81,6 +81,7 @@ public section
 noncomputable section
 
 open Filter Topology TauCeti TauCeti.NodalGluing
+open scoped CategoryTheory
 open OnePoint (ofHomogeneous toHomogeneous chartHomogeneous)
 open scoped Manifold ContDiff
 
@@ -110,11 +111,11 @@ theorem genusZeroMarkCoords_def (x : Fin r → Σ i, ((genusZeroChart r).fibre b
   (rfl)
 
 /-- At the present marks, the coordinates of the marks are their vectors
-`genusZeroSpecialVector ζ (inr (inr j))`. -/
+`ζ.specialVector (𝟙 _) (inr (inr j))`. -/
 theorem genusZeroMarkCoords_point (ζ : (genusZeroChart r).BranchCoordinates b₀) :
     genusZeroMarkCoords b₀ (((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr) =
-      fun j ↦ genusZeroSpecialVector ζ (.inr (.inr j)) :=
-  funext fun _ ↦ (OnePoint.chartHomogeneous_self _).trans (genusZeroSpecialVector_inr ζ _).symm
+      fun j ↦ ζ.specialVector (𝟙 _) (.inr (.inr j)) :=
+  funext fun _ ↦ (OnePoint.chartHomogeneous_self _).trans (ζ.specialVector_inr (𝟙 _) _).symm
 
 /-- **The coordinates of the marks are smooth** near the present marks, for the real models. -/
 theorem eventually_contMDiffAt_genusZeroMarkCoords :
@@ -140,7 +141,7 @@ theorem eventually_continuousAt_genusZeroMarkCoords :
 /-- The coordinates of the marks tend to the vectors of the marks at the present marks. -/
 theorem tendsto_genusZeroMarkCoords (ζ : (genusZeroChart r).BranchCoordinates b₀) :
     Tendsto (genusZeroMarkCoords b₀) (𝓝 (((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr))
-      (𝓝 fun j ↦ genusZeroSpecialVector ζ (.inr (.inr j))) := by
+      (𝓝 fun j ↦ ζ.specialVector (𝟙 _) (.inr (.inr j))) := by
   rw [← genusZeroMarkCoords_point ζ]
   exact eventually_continuousAt_genusZeroMarkCoords.self_of_nhds
 
@@ -174,14 +175,14 @@ theorem genusZeroReglueParam_def (p : (genusZeroChart r).ReglueParam b₀) :
   (rfl)
 
 /-- **The center goes to `((0, 0), x₀)`.** The chart parameter without moves and gluing at the
-present marks gives the parameters `((0, 0), x₀)` with `x₀ j = genusZeroSpecialVector ζ
+present marks gives the parameters `((0, 0), x₀)` with `x₀ j = ζ.specialVector (𝟙 _)
 (inr (inr j))`, at which the statements of `Smooth/Reglue/` hold eventually. -/
 theorem genusZeroReglueParam_center (ζ : (genusZeroChart r).BranchCoordinates b₀) :
     genusZeroReglueParam
         ((0, 0, ((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr) :
           (genusZeroChart r).ReglueParam b₀) =
       ((0 : ((serreGraph (genusZeroTree b₀).data).E → ℂ) × ((genusZeroTree b₀).Flag → ℂ)),
-        fun j ↦ genusZeroSpecialVector ζ (.inr (.inr j))) :=
+        fun j ↦ ζ.specialVector (𝟙 _) (.inr (.inr j))) :=
   Prod.ext rfl (genusZeroMarkCoords_point ζ)
 
 /-- The parameters of `Smooth/Reglue/` depend continuously on the chart parameters near the
@@ -206,7 +207,7 @@ theorem tendsto_genusZeroReglueParam (ζ : (genusZeroChart r).BranchCoordinates 
       (𝓝 ((0, 0, ((genusZeroChart r).fibre b₀).marking.point ∘ Sum.inr) :
         (genusZeroChart r).ReglueParam b₀))
       (𝓝 ((0 : ((serreGraph (genusZeroTree b₀).data).E → ℂ) × ((genusZeroTree b₀).Flag → ℂ)),
-        fun j ↦ genusZeroSpecialVector ζ (.inr (.inr j)))) := by
+        fun j ↦ ζ.specialVector (𝟙 _) (.inr (.inr j)))) := by
   have h := eventually_continuousAt_genusZeroReglueParam (b₀ := b₀)
   rw [← genusZeroReglueParam_center ζ]
   exact h.self_of_nhds
@@ -231,37 +232,37 @@ theorem eventually_reglueMovedPoints_genusZeroReglueParam :
 variable (ζ : (genusZeroChart r).BranchCoordinates b₀)
 
 /-- **The base point of the regluing of the genus-zero chart**: the regluing
-`TreeCurve.reglueBase` of `genusZeroTree b₀`, with the vectors `genusZeroSpecialVector ζ`, the
-matrices `genusZeroMobiusMatrix ζ` and the parameters `genusZeroReglueParam p`, read in the base
+`TreeCurve.reglueBase` of `genusZeroTree b₀`, with the vectors `ζ.specialVector (𝟙 _)`, the
+matrices `ζ.mobiusMatrix (𝟙 _)` and the parameters `genusZeroReglueParam p`, read in the base
 of the chart through `genusZeroBaseHomeomorph r`. -/
 def genusZeroReglueBase (p : (genusZeroChart r).ReglueParam b₀) : (genusZeroChart r).B :=
   genusZeroBaseHomeomorph r ((genusZeroTree b₀).reglueBase (isStable_genusZeroTree b₀)
-    (genusZeroSpecialVector ζ) (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+    (ζ.specialVector (𝟙 _)) (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
     (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2 (genusZeroReglueParam p).2)
 
 theorem genusZeroReglueBase_def (p : (genusZeroChart r).ReglueParam b₀) :
     genusZeroReglueBase ζ p =
       genusZeroBaseHomeomorph r ((genusZeroTree b₀).reglueBase (isStable_genusZeroTree b₀)
-        (genusZeroSpecialVector ζ) (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+        (ζ.specialVector (𝟙 _)) (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
         (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2 (genusZeroReglueParam p).2) :=
   (rfl)
 
 /-- **The map `glue` of the regluing of the genus-zero chart**: the regluing with an extra point
-`TreeCurve.reglueMove` of `genusZeroTree b₀`, with the vectors `genusZeroSpecialVector ζ`, the
-matrices `genusZeroMobiusMatrix ζ` and the parameters `genusZeroReglueParam p`, at the component
+`TreeCurve.reglueMove` of `genusZeroTree b₀`, with the vectors `ζ.specialVector (𝟙 _)`, the
+matrices `ζ.mobiusMatrix (𝟙 _)` and the parameters `genusZeroReglueParam p`, at the component
 `z.1` of the point `z` and its homogeneous coordinates `toHomogeneous z.2`. -/
 def genusZeroReglueGlue (p : (genusZeroChart r).ReglueParam b₀)
     (z : Σ i, ((genusZeroChart r).fibre b₀).X i) : (genusZeroChart r).X :=
-  (genusZeroTree b₀).reglueMove (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
-    (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+  (genusZeroTree b₀).reglueMove (isStable_genusZeroTree b₀) (ζ.specialVector (𝟙 _))
+    (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
     (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2 (genusZeroReglueParam p).2 z.1
     (toHomogeneous z.2)
 
 theorem genusZeroReglueGlue_def (p : (genusZeroChart r).ReglueParam b₀)
     (z : Σ i, ((genusZeroChart r).fibre b₀).X i) :
     genusZeroReglueGlue ζ p z =
-      (genusZeroTree b₀).reglueMove (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
-        (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+      (genusZeroTree b₀).reglueMove (isStable_genusZeroTree b₀) (ζ.specialVector (𝟙 _))
+        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
         (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2 (genusZeroReglueParam p).2 z.1
         (toHomogeneous z.2) :=
   (rfl)
@@ -272,8 +273,8 @@ coordinates `w` on the component `v`, the map `glue` is the regluing with an ext
 theorem genusZeroReglueGlue_mk_ofHomogeneous (p : (genusZeroChart r).ReglueParam b₀)
     (v : (genusZeroTree b₀).V) {w : Fin 2 → ℂ} (hw : w ≠ 0) :
     genusZeroReglueGlue ζ p ⟨v, ofHomogeneous w⟩ =
-      (genusZeroTree b₀).reglueMove (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
-        (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+      (genusZeroTree b₀).reglueMove (isStable_genusZeroTree b₀) (ζ.specialVector (𝟙 _))
+        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
         (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2 (genusZeroReglueParam p).2 v
         w := by
   obtain ⟨c, hc, hcw⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hw
@@ -292,14 +293,14 @@ theorem genusZeroReglueLiftDefault_def (b₀ : (genusZeroChart r).B) :
 
 /-- **The map `glueLift` of the regluing of the genus-zero chart**: the regluing with an extra
 point read on the smooth locus, `TreeCurve.reglueMoveLift` of `genusZeroTree b₀`, with the vectors
-`genusZeroSpecialVector ζ`, the matrices `genusZeroMobiusMatrix ζ`, the default point
+`ζ.specialVector (𝟙 _)`, the matrices `ζ.mobiusMatrix (𝟙 _)`, the default point
 `genusZeroReglueLiftDefault b₀` and the parameters `genusZeroReglueParam p`, at the component
 `z.1` of the point `z` and its homogeneous coordinates `toHomogeneous z.2`, read in the smooth
 locus of the chart through `genusZeroSmoothLocusHomeomorph r`. -/
 def genusZeroReglueGlueLift (p : (genusZeroChart r).ReglueParam b₀)
     (z : Σ i, ((genusZeroChart r).fibre b₀).X i) : (genusZeroChart r).Y :=
   genusZeroSmoothLocusHomeomorph r ((genusZeroTree b₀).reglueMoveLift (isStable_genusZeroTree b₀)
-    (genusZeroSpecialVector ζ) (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+    (ζ.specialVector (𝟙 _)) (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
     (genusZeroReglueLiftDefault b₀) (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2
     (genusZeroReglueParam p).2 z.1 (toHomogeneous z.2))
 
@@ -307,8 +308,8 @@ theorem genusZeroReglueGlueLift_def (p : (genusZeroChart r).ReglueParam b₀)
     (z : Σ i, ((genusZeroChart r).fibre b₀).X i) :
     genusZeroReglueGlueLift ζ p z =
       genusZeroSmoothLocusHomeomorph r ((genusZeroTree b₀).reglueMoveLift
-        (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
-        (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+        (isStable_genusZeroTree b₀) (ζ.specialVector (𝟙 _))
+        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
         (genusZeroReglueLiftDefault b₀) (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2
         (genusZeroReglueParam p).2 z.1 (toHomogeneous z.2)) :=
   (rfl)
@@ -320,8 +321,8 @@ theorem genusZeroReglueGlueLift_mk_ofHomogeneous (p : (genusZeroChart r).ReglueP
     (v : (genusZeroTree b₀).V) {w : Fin 2 → ℂ} (hw : w ≠ 0) :
     genusZeroReglueGlueLift ζ p ⟨v, ofHomogeneous w⟩ =
       genusZeroSmoothLocusHomeomorph r ((genusZeroTree b₀).reglueMoveLift
-        (isStable_genusZeroTree b₀) (genusZeroSpecialVector ζ)
-        (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
+        (isStable_genusZeroTree b₀) (ζ.specialVector (𝟙 _))
+        (fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
         (genusZeroReglueLiftDefault b₀) (genusZeroReglueParam p).1.1 (genusZeroReglueParam p).1.2
         (genusZeroReglueParam p).2 v w) := by
   obtain ⟨c, hc, hcw⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hw

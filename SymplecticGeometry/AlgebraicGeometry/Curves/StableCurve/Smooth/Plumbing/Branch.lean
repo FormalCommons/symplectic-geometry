@@ -37,7 +37,10 @@ This file goes on from there:
   homogeneity in `w` and their first entry as a determinant (`TreeCurve.branchCoord_apply_zero`);
 * the affine coordinate `TreeCurve.branchAffineCoord C Z σ e w`, the quotient of the two
   coordinates at `e`, with its continuity where the second coordinate is nonzero
-  (`TreeCurve.continuousAt_branchAffineCoord`) and the coordinates at `e` in terms of it
+  (`TreeCurve.continuousAt_branchAffineCoord`), also as a function of a point `z` of the
+  projective line, `∞` included (`TreeCurve.continuousAt_branchAffineCoord_toHomogeneous`), its
+  division by `ε` when `Z e` is rescaled to `Z e * !![ε, 0; 0, 1]`
+  (`TreeCurve.branchAffineCoord_mul_dilation`), and the coordinates at `e` in terms of it
   (`TreeCurve.branchCoord_eq_smul_branchAffineCoord`), and, where `Z e` is invertible, the point
   `σ e + u` of the coordinate of `e` as the vectors with affine coordinate `u`
   (`TreeCurve.ofHomogeneous_eq_ofHomogeneous_mulVec_iff`);
@@ -308,6 +311,44 @@ theorem continuousAt_branchAffineCoord [TopologicalSpace K] [IsTopologicalRing K
   simp only [branchAffineCoord_def]
   have ha (i : Fin 2) : Continuous fun x ↦ C.branchCoord Z (σ x) e (w x) i := by fun_prop
   exact (ha 0).continuousAt.div (ha 1).continuousAt h₁
+
+/-- **The affine coordinate in a rescaled coordinate.** Replacing the coordinate `Z e` by
+`Z e * !![ε, 0; 0, 1]`, which gives the point of coordinate `ε * u` in `Z e` the coordinate `u`,
+divides the affine coordinate by `ε`, the node position `σ e` becoming `ε * σ e` in `Z e`. For
+`ε = 0` both sides are `0`. -/
+theorem branchAffineCoord_mul_dilation (ε : K) (w : Fin 2 → K) :
+    C.branchAffineCoord (fun e ↦ Z e * !![ε, 0; 0, 1]) σ e w =
+      ε⁻¹ * C.branchAffineCoord Z (ε • σ) e w := by
+  have hm : !![ε, 0; 0, 1] * !![1, σ e; 0, 1] = !![1, (ε • σ) e; 0, 1] * !![ε, 0; 0, 1] := by
+    simp
+  have hc : C.branchCoord (fun e ↦ Z e * !![ε, 0; 0, 1]) σ e w =
+      ![C.branchCoord Z (ε • σ) e w 0, ε * C.branchCoord Z (ε • σ) e w 1] := by
+    rw [branchCoord_def, branchCoord_def, Matrix.mul_assoc, hm, ← Matrix.mul_assoc,
+      Matrix.adjugate_mul_dilation_mulVec]
+  simp only [branchAffineCoord_def, hc, Matrix.cons_val_zero, Matrix.cons_val_one]
+  ring
+
+/-- **The affine coordinate of a point of the projective line is continuous** in the point `z`,
+at each `z` whose coordinates `OnePoint.toHomogeneous z` have nonzero second coordinate at the
+branch (for invertible `Z e`, each `z` other than the pole `ofHomogeneous (Z e *ᵥ ![1, 0])` of
+the coordinate at the branch); `z = ∞` included, although `OnePoint.toHomogeneous` is not
+continuous there. -/
+theorem continuousAt_branchAffineCoord_toHomogeneous {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [ProperSpace 𝕜] (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) 𝕜)
+    (σ : (serreGraph C.data).E → 𝕜) (e : (serreGraph C.data).E) {z : OnePoint 𝕜}
+    (h₁ : C.branchCoord Z σ e (OnePoint.toHomogeneous z) 1 ≠ 0) :
+    ContinuousAt (fun z ↦ C.branchAffineCoord Z σ e (OnePoint.toHomogeneous z)) z := by
+  obtain ⟨u, hu, hev⟩ := OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul 0 z
+  refine ContinuousAt.congr (f := fun b ↦ C.branchAffineCoord Z σ e (u b)) ?_
+    (hev.mono fun b ⟨c, hc, hb⟩ ↦ ?_)
+  · obtain ⟨c, -, hz⟩ := hev.self_of_nhds
+    rw [hz, branchCoord_smul, Pi.smul_apply, smul_eq_mul] at h₁
+    have ha (i : Fin 2) : ContinuousAt (fun b ↦ C.branchCoord Z σ e (u b) i) z :=
+      ((continuous_apply i).comp (C.continuous_branchCoord Z e continuous_const
+        continuous_id)).continuousAt.comp hu.continuousAt
+    simp only [branchAffineCoord_def]
+    exact (ha 0).div (ha 1) (right_ne_zero_of_mul h₁)
+  · exact ((congrArg _ hb).trans (C.branchAffineCoord_smul Z σ e hc _)).symm
 
 /-- The norm of the affine coordinate at a branch is the quotient of the norms of the two
 coordinates at the branch. -/
