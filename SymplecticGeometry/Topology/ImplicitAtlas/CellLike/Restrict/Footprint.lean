@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Basic
 
 /-!
 # The slice comparison of the restricted atlas in the footprint compatibility
@@ -207,16 +207,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
             (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
           (g := ofHom (ContinuousMap.inclusion
             (regStratumIic_subset_regStratumIic (σ := σ) (I := I) t.property)))
-          (by
-            ext x : 1
-            apply Subtype.ext
-            simp only [hom_comp, hom_ofHom, ContinuousMap.comp_apply,
-              coe_regLocusSliceInterFootprint_apply, ContinuousMap.coe_inclusion,
-              Set.coe_inclusion]
-            exact (𝒜.coe_regLocusSliceInterFootprint_apply h
-              (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) ((ContinuousMap.inclusion
-                (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-                (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) x)).symm)).app _).inv := by
+          (σ.ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion h s t)).app _).inv := by
   let := (σ.restrictAtlas s).regLocusChartedSpace J
   let := (σ.restrictAtlas s).regLocusChartedSpace I
   -- the footprint side: the two ways round the cube of base change squares from `C'` to `R'_I`
@@ -234,15 +225,10 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
     (congrArg ofHom
       (σ.regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph h s t).symm)
     (σ.ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph I s t)
-    (by
-      ext x : 1
-      apply Subtype.ext
-      exact (𝒜.coe_regLocusSliceInterFootprint_apply h
-        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x).trans
-        (𝒜.coe_regLocusSliceInterFootprint_apply h
-          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) ((ContinuousMap.inclusion
-            (regStratumIic_subset_regStratumIic (σ := σ) (I := J) t.property)).restrictPreimage
-            (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) x)).symm)
+    -- the square writes the source of its right side as the domain of `restrictPreimage`; `trans
+    -- rfl` gives the proof the type that the cube expects, with the source `Y_J^t ↓∩ C_IJ`, so that
+    -- the rewrites below match it
+    ((σ.ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion h s t).trans rfl)
     (by
       ext x : 1
       exact (σ.restrictAtlas s).coe_regLocusSliceInterFootprint_apply h _ x)
