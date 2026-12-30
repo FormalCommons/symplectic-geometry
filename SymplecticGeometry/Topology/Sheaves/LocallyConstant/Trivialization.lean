@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
 public import TauCeti.Topology.Sheaves.LocallyConstant.Basic
 import SymplecticGeometry.CategoryTheory.Sites.Sheaf
+import TauCeti.Topology.Sheaves.Stalks
 
 /-!
 # Trivializing a sheaf of modules by a global section
@@ -39,8 +40,8 @@ functions on sections requires.
 ## Main results
 
 * `TopCat.Presheaf.isLocallyConstant_of_germ_eq_smul_germ`: on an open `U`, the coefficient
-  function `a` of a section `t` against a section `s` whose germs are torsion-free, that is with
-  `tₓ = a x • sₓ` at every point of `U`, is locally constant.
+  function `a` of a section `t` against a section `s`, that is with `tₓ = a x • sₓ` at every
+  point of `U`, is locally constant when `c ↦ c • sₓ` is injective at every point of `U`.
 * `TopCat.Sheaf.isIso_locallyConstantSMulHom`: the morphism is an isomorphism when `s` freely
   generates every stalk.
 * `TopCat.Sheaf.bijective_locallyConstantSMulHom_hom_app`: under the same hypothesis, it is a
@@ -49,6 +50,10 @@ functions on sections requires.
   `x` is its coefficient at `x` times `sₓ`.
 * `TopCat.Sheaf.locallyConstantSMulIso_inv_hom_app_apply`: on sections, the inverse of the
   isomorphism is the inverse of `locallyConstantSMulEquiv`.
+
+## References
+
+* [R. Hartshorne, *Algebraic Geometry*, Section II.1][Hartshorne1977]
 -/
 
 public section
@@ -72,14 +77,10 @@ theorem isLocallyConstant_of_germ_eq_smul_germ (F : X.Presheaf (ModuleCat.{u} k)
     (hs : ∀ x (hx : x ∈ U), Function.Injective fun c : k ↦ c • F.germ U x hx s)
     {a : U → k} (ha : ∀ x : U, F.germ U x x.property t = a x • F.germ U x x.property s) :
     IsLocallyConstant a := by
-  refine (IsLocallyConstant.iff_exists_open a).2 fun x ↦ ?_
-  have h : F.germ U x x.property t = F.germ U x x.property (a x • s) := by
-    rw [map_smul, ha]
-  obtain ⟨W, hxW, iW, jW, hW⟩ := germ_eq F x x.property x.property _ _ h
-  refine ⟨Subtype.val ⁻¹' W, W.isOpen.preimage continuous_subtypeVal, hxW, fun y hy ↦
-    hs y y.property ?_⟩
-  have hy := congrArg (F.germ W y hy) hW
-  rwa [germ_res_apply, germ_res_apply, ha, map_smul] at hy
+  refine (IsLocallyConstant.iff_exists_open a).2 fun x ↦
+    ⟨_, (isOpen_setOf_germ_eq F t (a x • s)).preimage continuous_subtypeVal,
+      ⟨x.property, by rw [map_smul, ha]⟩, fun y ⟨_, hy⟩ ↦ hs y y.property ?_⟩
+  simpa only [map_smul, ha] using hy
 
 end TopCat.Presheaf
 
