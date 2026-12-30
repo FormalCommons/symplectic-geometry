@@ -22,6 +22,9 @@ compatible with the long exact sequence of the pair.
 
 ## Main declarations
 
+* `TopPair.singularHomologyCoefficientIso e P n : Hₙ(P; R) ≅ Hₙ(P; R')`: the change of
+  coefficients along an isomorphism `e : R ≅ R'` of coefficients in one category, with inverse
+  the change of coefficients along `e.inv`.
 * `TopPair.singularHomologyMapCoefficientsIso F R P n : F (Hₙ(P; R)) ≅ Hₙ(P; F R)`, natural in
   the pair (`TopPair.singularHomologyMapCoefficientsIso_hom_naturality`), and
   `TopPair.singularHomologyFunctorCompIso F R n`, the same as an isomorphism of functors on
@@ -56,6 +59,33 @@ open CategoryTheory Limits AlgebraicTopology TauCeti
 universe w v v' u u'
 
 namespace TopPair
+
+section CoefficientIso
+
+variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Preadditive C]
+  [CategoryWithHomology C] {R R' : C}
+
+/-- The isomorphism `Hₙ(P; R) ≅ Hₙ(P; R')` of relative singular homology induced by an
+isomorphism of coefficients `e : R ≅ R'`: the change of coefficients along `e.hom`, with inverse
+the change of coefficients along `e.inv`. -/
+def singularHomologyCoefficientIso (e : R ≅ R') (P : TopPair.{w}) (n : ℕ) :
+    P.singularHomology R n ≅ P.singularHomology R' n where
+  hom := P.singularHomologyCoefficientMap e.hom n
+  inv := P.singularHomologyCoefficientMap e.inv n
+  hom_inv_id := singularHomologyCoefficientMap_hom_inv_id e P n
+  inv_hom_id := singularHomologyCoefficientMap_inv_hom_id e P n
+
+@[simp]
+lemma singularHomologyCoefficientIso_hom (e : R ≅ R') (P : TopPair.{w}) (n : ℕ) :
+    (singularHomologyCoefficientIso e P n).hom = P.singularHomologyCoefficientMap e.hom n :=
+  (rfl)
+
+@[simp]
+lemma singularHomologyCoefficientIso_inv (e : R ≅ R') (P : TopPair.{w}) (n : ℕ) :
+    (singularHomologyCoefficientIso e P n).inv = P.singularHomologyCoefficientMap e.inv n :=
+  (rfl)
+
+end CoefficientIso
 
 variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian C] [Abelian D]
   [HasCoproducts.{w} C] [HasCoproducts.{w} D] (F : C ⥤ D) [F.Additive]
