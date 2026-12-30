@@ -832,6 +832,16 @@ theorem coe_fibreHomeomorph_eqToHom {b₁ b₂ : c.B} (h : b₁ = b₂)
   subst h
   simp [AuxiliaryMarkedCurve.id_def]
 
+/-- Composing an arrow into `fibre b₁` with the transport along an equality `b₁ = b₂` does not
+move the image in the total space of a point of the normalization. -/
+theorem coe_fibreHomeomorph_comp_eqToHom
+    {X : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)} {b₁ b₂ : c.B}
+    (f : X ⟶ c.fibre b₁) (h : b₁ = b₂) (z : Σ i, X.X i) :
+    (c.fibreHomeomorph b₂ (Quotient.mk _ ((f ≫ eqToHom (congrArg c.fibre h)).toIso z)) : c.X) =
+      c.fibreHomeomorph b₁ (Quotient.mk _ (f.toIso z)) := by
+  subst h
+  rw [eqToHom_refl, Category.comp_id]
+
 /-- The arrow `fibreIso γ b`, for `γ` in the stabilizer of `b`, read as an automorphism of
 `fibre b`, acts on the fibre over `b` as `γ` does. -/
 private theorem smul_fibreHomeomorph_of_mem_stabilizer' (b : c.B)
