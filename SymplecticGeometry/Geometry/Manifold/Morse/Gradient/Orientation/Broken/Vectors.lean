@@ -7,10 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxBroken
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
-import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
-import SymplecticGeometry.Analysis.Normed.Operator.GraphLimit
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Transversality
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Analysis.Normed.Operator.Surjective
@@ -53,7 +51,9 @@ namespace. The passage past `r` (in the namespace `SymplecticGeometry`,
 reading of `Gₙ` in `e` the graph of a map `ψₙ → 0` over the reading `V` of the tangent space of
 `W^u(r)` at `z₀`, through an isomorphism `Fₙ : C ≃ V`. Projected to the normal directions of
 `W^s(q)` in `e'`, these graphs give maps `Lₙ : V → E ⧸ L` that tend to the reading `L₀` of the map
-from the tangent space of `W^u(r)` to the normal space of `W^s(q)` at `z₀`; `L₀` is onto, with
+from the tangent space of `W^u(r)` to the normal space of `W^s(q)` at `z₀`
+(`SymplecticGeometry.NegGradientBoxChart.exists_tendsto_mkQL_graph_of_broken` gives these
+readings); `L₀` is onto, with
 kernel the reading of the tangent space of `W^u(r) ∩ W^s(q)`, by transversality at `z₀`
 (`surjective_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL` and
 `ker_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL`, in the namespace
@@ -162,73 +162,35 @@ private theorem eventually_surjective_and_exists_tendsto_of_broken
   obtain ⟨H, hH⟩ := V.exists_isCompl
   have hH' := Submodule.IsCompl.isTopCompl_of_finiteDimensional hH
   set P := V.projectionOntoL H hH'
-  -- The passage past `r`.
-  obtain ⟨ψ, hψ, h3⟩ := B.eventually_orientation_map_mfderiv_negGradientFlow_of_broken hr hind
-    hind' or hρ hB hy₀ hz₀.1 hy hT hyz ι₀ hι₀ oC hoC he₀ hy₀e hι he hz₀e D hD hH'
   -- A slice chart of `W^s(q)` at `z₀`.
   obtain ⟨L, -, hL⟩ := exists_submodule_forall_isSliceChart_stableSet_negGradientFlow (g := g) hf hq
   obtain ⟨e', hz₀e', he', hslice⟩ := hL 1 hf z₀ hz₀.2
   have : IsClosed (L : Set E) := L.isClosed_of_finiteDimensional
-  -- The readings `Lₙ` of the graphs, projected to `E ⧸ L`, and their limit `L₀`.
-  let G : M → E →L[ℝ] E := fun x ↦
-    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e' x ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e x).inverse
-  let Ln : ℕ → V →L[ℝ] E ⧸ L := fun n ↦
-    L.mkQL ∘L G (negGradientFlow g hf (T n) (y n)) ∘L (V.subtypeL + H.subtypeL ∘L ψ n)
-  let L₀ : V →L[ℝ] E ⧸ L := L.mkQL ∘L G z₀ ∘L V.subtypeL
-  have hgraph : Tendsto (fun n ↦ V.subtypeL + H.subtypeL ∘L ψ n) atTop (𝓝 V.subtypeL) := by
-    have hlim := (tendsto_const_nhds (x := V.subtypeL)).add
-      ((tendsto_const_nhds (x := H.subtypeL)).clm_comp hψ)
-    rwa [ContinuousLinearMap.comp_zero, add_zero] at hlim
-  have hLn : Tendsto Ln atTop (𝓝 L₀) :=
-    (((continuousAt_const (y := L.mkQL)).clm_comp
-        (ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart
-          (contMDiffAt_of_mem_maximalAtlas he' hz₀e')
-          he hz₀e)).tendsto.comp hyz).clm_comp hgraph
+  -- The passage past `r`, read in `e` and `e'`: the readings `Lₙ` of the graphs, projected to
+  -- `E ⧸ L`, tend to `L₀`.
+  obtain ⟨ψ, hgraph, hLn, hgr, hread, hF⟩ := B.exists_tendsto_mkQL_graph_of_broken hr hind hind'
+    or hρ hB hy₀ hz₀.1 hyq hy hT hyz ι₀ hι₀ oC hoC he₀ hy₀e hι he hz₀e D hD hH' this he' hz₀e'
+    hslice
+  let L₀ : V →L[ℝ] E ⧸ L := L.mkQL ∘L
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e' z₀ ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z₀).inverse : E →L[ℝ] E) ∘L
+      V.subtypeL
   have hL₀ : Function.Surjective L₀ :=
     h.surjective_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL hr0 hq0 hz₀ he hz₀e he'
       hz₀e' hslice D hD
-  -- `Lₙ` reads the image of a vector of `C` as its class in the normal space of `W^s(q)` at `zₙ`.
-  have hread : ∀ᶠ n in atTop, ∀ (hn' : negGradientFlow g hf (T n) (y n) ∈ e'.source) (c : C),
-      Ln n (P (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c)))) =
-      hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hn' (hzq n)
-        (Submodule.Quotient.mk
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c))) := by
-    filter_upwards [h3, hyz.eventually (e.open_source.mem_nhds hz₀e)] with n ⟨hrange, _⟩ hne hn' c
-    set x : E := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c))
-    -- `x` lies on the graph of `ψ n`, so it is recovered from its projection to `V`.
-    have hx : (V.subtypeL + H.subtypeL ∘L ψ n) (P x) = x :=
-      Submodule.subtypeL_add_subtypeL_comp_apply_projectionOntoL_of_mem_range hH'
-        (hrange ▸ Submodule.mem_map_of_mem ⟨c, rfl⟩)
-    simp only [Ln, G, ContinuousLinearMap.comp_apply, hx]
-    exact hslice.mkQ_mfderiv_comp_inverse_mfderiv_apply one_ne_zero he he'
-      L.isClosed_of_finiteDimensional hne hn' (hzq n) _
-  -- At each `n` where the passage gives an isomorphism `F : C ≃ V`, it is the projection to `V`
-  -- of the reading in `e`.
-  have hFc : ∀ᶠ n in atTop, ∀ F : C ≃L[ℝ] V, (F : C →L[ℝ] V) = P ∘L
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n)) ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) ∘L ι n → ∀ c,
-      F c = P (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c))) :=
-    Eventually.of_forall fun n F hF c ↦ by
-      rw [← ContinuousLinearEquiv.coe_coe, hF]
-      -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as
-      -- `E`; the two sides agree by unfolding the composition.
-      rfl
   refine ⟨?_, fun v ↦ ?_⟩
-  · filter_upwards [h3, hread, hFc, hyz.eventually (e'.open_source.mem_nhds hz₀e'),
+  · filter_upwards [hF, hread, hyz.eventually (e'.open_source.mem_nhds hz₀e'),
       hLn.eventually (isOpen_setOf_surjective.mem_nhds hL₀)]
-      with n ⟨_, F, hF, _⟩ hn hFn hn' hs
+      with n ⟨F, hFn, _⟩ hn hn' hs
     refine ⟨fun w ↦ ?_, fun c₁ c₂ hc ↦ F.injective ?_⟩
     · set Φ := hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hn'
         (hzq n)
       obtain ⟨u, hu⟩ := hs (Φ w)
       refine ⟨F.symm u, Φ.injective ?_⟩
       simp only
-      rw [← hn hn', ← hFn F hF, ContinuousLinearEquiv.apply_symm_apply, hu]
+      rw [← hn hn', ← hFn, ContinuousLinearEquiv.apply_symm_apply]
+      exact hu
     · simp only at hc
-      rw [hFn F hF, hFn F hF, hc]
+      rw [hFn, hFn, hc]
   · -- The image of `v` in `V` lies in the kernel of `L₀`, so it is a limit of kernel vectors of
     -- the `Lₙ`.
     set v' : U := Submodule.inclusion
@@ -241,15 +203,17 @@ private theorem eventually_surjective_and_exists_tendsto_of_broken
       exact LinearMap.mem_ker.1 hmem
     obtain ⟨u, hu, huL⟩ := ContinuousLinearMap.exists_tendsto_mem_ker_of_surjective hLn hL₀ hker
     -- Pull the kernel vectors back to `C` through the isomorphisms of the passage.
-    have hc0 (n : ℕ) : ∃ c : C, ∀ F : C ≃L[ℝ] V, (F : C →L[ℝ] V) = P ∘L
-        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n)) ∘L
-          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) ∘L ι n → F c = u n := by
-      by_cases hex : ∃ F : C ≃L[ℝ] V, (F : C →L[ℝ] V) = P ∘L
-          mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n)) ∘L
-            mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) ∘L ι n
+    have hc0 (n : ℕ) : ∃ c : C, ∀ F : C ≃L[ℝ] V, (∀ c', F c' = P
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c')))) →
+        F c = u n := by
+      by_cases hex : ∃ F : C ≃L[ℝ] V, ∀ c', F c' = P
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
+            (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n c')))
       · obtain ⟨F, hF⟩ := hex
         refine ⟨F.symm (u n), fun F' hF' ↦ ?_⟩
-        rw [ContinuousLinearEquiv.coe_inj.1 (hF'.trans hF.symm),
+        rw [show F' = F from
+          ContinuousLinearEquiv.ext <| funext fun c' ↦ (hF' c').trans (hF c').symm,
           ContinuousLinearEquiv.apply_symm_apply]
       · exact ⟨0, fun F hF ↦ absurd ⟨F, hF⟩ hex⟩
     choose c hc using hc0
@@ -259,19 +223,19 @@ private theorem eventually_surjective_and_exists_tendsto_of_broken
         (V.subtypeL + H.subtypeL ∘L ψ n) (u n) ∧
         P (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf (T n) (y n))
           (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (ι n (c n)))) = u n := by
-      filter_upwards [h3, hFc] with n ⟨hrange, F, hF, _⟩ hFn
-      have hP := (hFn F hF (c n)).symm.trans (hc n F hF)
+      filter_upwards [hF, hgr] with n ⟨F, hFn, _⟩ hgn
+      have hP := (hFn (c n)).symm.trans (hc n F hFn)
       refine ⟨?_, hP⟩
       rw [← hP]
-      exact (Submodule.subtypeL_add_subtypeL_comp_apply_projectionOntoL_of_mem_range hH'
-        (hrange ▸ Submodule.mem_map_of_mem ⟨c n, rfl⟩)).symm
+      exact (hgn (c n)).symm
     refine ⟨c, ?_, ?_⟩
     · filter_upwards [hx, hread, huL, hyz.eventually (e'.open_source.mem_nhds hz₀e')]
         with n ⟨_, hP⟩ hn hu0 hn'
       refine (Submodule.Quotient.mk_eq_zero _).1 <| (LinearEquiv.map_eq_zero_iff
         (hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hn'
           (hzq n))).1 ?_
-      rw [← hn hn', hP, hu0]
+      rw [← hn hn', hP]
+      exact hu0
     · have hlim : Tendsto (fun n ↦ (V.subtypeL + H.subtypeL ∘L ψ n) (u n)) atTop
           (𝓝 (V.subtypeL (D v'))) :=
         (isBoundedBilinearMap_apply.continuous.tendsto _).comp (hgraph.prodMk_nhds hu)
