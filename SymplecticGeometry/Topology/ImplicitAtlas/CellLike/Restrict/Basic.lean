@@ -66,6 +66,9 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
   is `regStratumIicSliceInclusionOfLE`, whose source is written `Y_J^t ↓∩ C_IJ`), and the normal
   coordinates `s_(J ∖ I)` of the two atlases agree under it
   (`kuranishiSdiff_restrictRegStratumIicHomeomorph`, from `kuranishiSdiff_restrictAtlas`).
+* `isEmpty_regStratumIic_inter_regLocusSlice_of_eq_zero`: for `s < t`, where
+  `halfSpaceFunctionalOrZero (dim t + m_I).toNat = 0`, the slice `Y_J^s ↓∩ C_IJ` is empty, since
+  its footprint map lands in `Y_I^s`, which is (`isEmpty_regStratumIic_of_lt_of_eq_zero`).
 * `restrictRegLocusOrientationSheafIso k I s`: the pushforward along `restrictRegLocusHomeomorph`
   of the orientation sheaf of the regular locus of `σ.restrictAtlas s`, for its charts
   `regLocusChartedSpace`, is the orientation sheaf of the manifold with boundary `Y_I^s`
@@ -593,6 +596,19 @@ theorem ofHom_regLocusSliceInterFootprint_comp_ofHom_inclusion (t : Iic s) :
     (𝒜.coe_regLocusSliceInterFootprint_apply h
       (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)
       (σ.regStratumIicSliceInclusionOfLE h t.property x)).symm
+
+omit [Finite S] in
+variable {s} in
+/-- For `s < t`, where `halfSpaceFunctionalOrZero (dim t + m_I).toNat = 0`, the slice
+`Y_J^s ↓∩ C_IJ` of the closed stratum of `s` is empty, as its footprint map lands in `Y_I^s`,
+which is empty (`isEmpty_regStratumIic_of_lt_of_eq_zero`). -/
+theorem isEmpty_regStratumIic_inter_regLocusSlice_of_eq_zero {t : S} (hst : s < t)
+    (hf : halfSpaceFunctionalOrZero
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat = 0) :
+    IsEmpty (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :=
+  have := isEmpty_regStratumIic_of_lt_of_eq_zero (σ := σ) I hst hf
+  Function.isEmpty
+    (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))
 
 end StratumSlice
 

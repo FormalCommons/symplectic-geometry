@@ -38,8 +38,10 @@ They play the part that `regLocusFootprintBoundarySliceOrientationSheafMap` and
 slices of the regular loci.
 
 Where `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat` vanishes, with
-`m_I = ∑ α ∈ I, dim E_α`, the boundary `∂Y_I^t` is empty, hence so are `Y_I^s ⊆ ∂Y_I^t` and `D`,
-and the square holds because any two morphisms of sheaves on `D` agree
+`m_I = ∑ α ∈ I, dim E_α`, the boundary `∂Y_I^t` is empty, hence so are `Y_I^s ⊆ ∂Y_I^t`
+(`isEmpty_regStratumIic_of_lt_of_eq_zero`) and `D`
+(`isEmpty_regStratumIic_inter_regLocusSlice_of_eq_zero`, `CellLike/Restrict/Basic.lean`), and the
+square holds because any two morphisms of sheaves on `D` agree
 (`regStratumSliceFootprintOrientationSheafMap_eq_zsmul_of_eq_zero`). This is the argument of
 `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero` for the
 regular loci.
@@ -174,22 +176,6 @@ theorem regStratumSliceBoundaryOrientationSheafMap_def {I J : Finset A} (h : I �
             (σ.regStratumBoundaryMap J k hst hdim)) ≫
         (σ.regStratumSliceNormalOrientationIso k h s).hom :=
   (rfl)
-
-/-- Where `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat` vanishes, the slice
-`Y_J^s ↓∩ C_IJ` of the closed stratum of `s < t` is empty: its footprints lie in `Y_I^s`, which is
-contained in the boundary `∂Y_I^t` of the closed stratum of `t`, and that boundary is empty since
-`Y_I^t` has dimension `dim t + m_I ≤ 0`. -/
-theorem isEmpty_regStratumIic_inter_regLocusSlice_of_eq_zero {I J : Finset A} (h : I ⊆ J)
-    {s t : S} (hst : s < t) (hf : halfSpaceFunctionalOrZero.{u}
-      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat = 0) :
-    IsEmpty (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) := by
-  have hB := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary_eq_empty_of_nonpos
-    (by have := halfSpaceFunctionalOrZero_ne_zero_iff.not.1 (not_not.2 hf); omega)
-  refine ⟨fun y ↦ ?_⟩
-  have hy := regStratumIic_subset_regStratumIio hst (𝒜.regLocusSliceInterFootprint h
-    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) y).property
-  rw [hB] at hy
-  exact hy
 
 /-- **The slice comparisons of the closed strata and the boundary maps, where `f_I = 0`.** Let
 `I ⊆ J`, `s < t` with `dim t = dim s + 1`, and `r = dim E_(J∖I)`. Where
