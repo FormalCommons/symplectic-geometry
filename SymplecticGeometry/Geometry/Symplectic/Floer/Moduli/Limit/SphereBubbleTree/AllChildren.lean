@@ -830,7 +830,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
   by_cases hA : Nonempty A
   · -- Join the trees of `A`, through the tree of rescaled differences of their points in the
     -- chart at `∞`, with `0` for the merged tree.
-    obtain ⟨φ', hφ', R', U', ιS, hR', hsame', hlev, hfull, halt⟩ :=
+    obtain ⟨φ', hφ', R', U', ιS, hR', hsame', hlev, hfull, halt, hcov⟩ :=
       exists_isStableAttached_isFullSubtreeEmbedding (s := A)
         (z := fun i ν ↦ i.val.elim (0 : ℝ × ℝ) fun k ↦ w k (Ψ (φ ν)))
         (hz.mono fun _ h ↦ h.comp Subtype.val_injective) (q := 0)
@@ -863,19 +863,13 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
           isMergedLevelPoint_some_iff.2 (.inl ⟨j, rfl⟩)⟩)
         fun ⟨c', hc', h⟩ ↦ ⟨Rd.p c', h.trans (funext fun ν ↦ (hpΨ c' (φ₁ ν)).symm),
           isMergedLevelPoint_some_iff.2 (.inr ⟨c', hc', rfl⟩)⟩)
-      hsomeA (fun h ↦ ⟨(hnoneA h).1, (hnoneA h).2.1 ▸ (hnoneA h).2.2⟩) hfull hφ' fun X ↦ by
-        rcases halt with ⟨-, i, hi⟩ | ⟨-, P, eP, c, ε, hP, ιP, hRP⟩
-        · obtain ⟨j, rfl⟩ := hi X
-          exact .inl ⟨i, j, rfl⟩
-        · rcases hRP.exists_eq X with ⟨i, j, rfl⟩ | ⟨x, rfl⟩
-          · exact .inl ⟨i, j, rfl⟩
-          · refine .inr (hRP.toIsConstLevelsMap.isConstRescaledLevel (IsRescalingTree.of_comp
-              (z := fun (i : A) ν ↦ i.val.elim (0 : ℝ × ℝ) fun k ↦ w k ν) (hΨ.comp hφ).injective
-              hP)
-              (s := none) (fun i ↦ ?_) x)
-            obtain ⟨_ | k, -⟩ := i
-            exacts [isMergedLevelPoint_none_iff.2 (.inl rfl),
-              isMergedLevelPoint_none_iff.2 (.inr ⟨k.val, rfl⟩)]
+      hsomeA (fun h ↦ ⟨(hnoneA h).1, (hnoneA h).2.1 ▸ (hnoneA h).2.2⟩) hfull hφ' fun X ↦
+        (hcov X).imp_right fun h ↦ h.of_comp (hΨ.comp hφ).injective (fun _ ↦ none)
+          fun _ _ ⟨⟨i, _⟩, h⟩ ↦ by
+            subst h
+            cases i with
+            | none => exact ⟨fun _ ↦ 0, rfl, isMergedLevelPoint_none_iff.2 (.inl rfl)⟩
+            | some k => exact ⟨w k, rfl, isMergedLevelPoint_none_iff.2 (.inr ⟨k.val, rfl⟩)⟩
     refine ⟨φ ∘ φ', hφ.comp hφ', .inl ⟨{
       t := s
       R₀ := R
