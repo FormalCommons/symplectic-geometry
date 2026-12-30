@@ -85,7 +85,7 @@ there.
 * At a point `z` where the limit cylinder does not bubble, the trees of the root components that
   fall at `z` are joined, if there are several of them, by putting them in place of the leaves of
   the tree of rescaled differences of their attachment points
-  (`Trajectory.exists_bubbleLevelTree_or_forall_const_of_parent_eq_none`,
+  (`Trajectory.exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`,
   `RootTreeJoin.lean`).
 
 A component whose energy, with that of all its descendants, is `0` in the limit leaves no tree and
@@ -544,32 +544,38 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   set Q : (OnePoint ℂ → M) → Prop := fun u ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u ∧
     IsPseudoholomorphic OnePoint.almostComplexStructure (σ.J ((ℓ j).curve z.1)) u
   have hQ (w : M) : Q fun _ ↦ w := ⟨contMDiff_const, isPseudoholomorphic_const _ _ w⟩
-  have hS (a : B j z) := hb₀ j z a ▸ hF a
-  rcases exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
-      (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := fun ν ↦ x (χ ν))
+  -- The root components at `z` with a merged tree, and their trees, as at a bubbling point.
+  set P : B j z → Prop := fun a ↦ ¬ ((∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+    HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+      fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
+  choose K V Dl ι hK _ using fun a : {a // P a} ↦ (hF a.val.val).resolve_right a.property
+  -- Lifts of the shifted attachment points of the root components at `z`, tending to `z`.
+  obtain ⟨y, hy, -, hyz⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
+    (v := fun (a : B j z) ν ↦ f (χ ν) a) (fun ν ↦ (f (χ ν)).injective.comp Subtype.val_injective)
+    (fun a ν ↦ hroot j z a (χ ν)) (fun a ν ↦ hidx j z a (χ ν)) (fun a ↦ (hs j z a).comp hχ')
+    (fun a ↦ (ht j z a).comp hχ') rfl
+  by_cases hP : ∃ a, P a
+  · obtain ⟨-, -, R, U, -, hU, hUQ, hUW, -⟩ :=
+      exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none (γx := fun _ ↦ γx)
+      (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := fun ν ↦ x (χ ν))
       (s := B j z) (v := fun a ν ↦ f (χ ν) a) (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a)
       (fun a ν ↦ (hg ν a).1) (fun ν ↦ (f (χ ν)).injective.comp Subtype.val_injective)
-      (fun a ν ↦ hroot j z a (χ ν)) (fun a ν ↦ hidx j z a (χ ν))
-      (fun a ↦ (hs j z a).comp hχ') (fun a ↦ (ht j z a).comp hχ') he.continuous he_inj
-      ((hw j).comp_tendsto hχ') rfl hz (Q := Q) hQ
+      (fun a ν ↦ hroot j z a (χ ν)) (fun a ν ↦ hidx j z a (χ ν)) hy hyz he.continuous he_inj
+      ((hw j).comp_tendsto hχ') hz (Q := Q) hQ hP (S := K) (V := V)
       (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)
-      (fun a ↦ (hS a).imp (fun ⟨R, U, _, _, h, _⟩ ↦ ⟨R, U, h.toIsStableAttached,
-        fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h.hasSameSpheres⟩)
-        fun h ⟨⟨d, hd⟩, c⟩ ↦ h.1 d hd c) with
-    ⟨-, -, -, -, -, R, U, -, hU, hUQ, hUW, -⟩ | h0
-  · refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW⟩
+      (fun a ↦ ⟨(hK a).toIsStableAttached, fun X ↦ ⟨(hK a).contMDiff X,
+        hb₀ j z a.val ▸ (hK a).isPseudoholomorphic X⟩, (hK a).hasSameSpheres⟩)
+      fun a ha ⟨⟨d, hd⟩, c⟩ ↦ (not_not.1 ha).1 d hd c
+    refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW⟩
     -- The energies over the joined tree, regrouped over the components and their descendants.
     rw [(hUW.hasSphereSum_sigma_subtype_sigma_subtype (V := fun _ d ↦ u d)).sum_energy]
     exact Finset.sum_congr rfl fun a ha ↦ hD j z ⟨a, (Finset.mem_filter_univ a).1 ha⟩
-  · refine .inr fun a ha hi hs₀ ht₀ ↦ ?_
-    -- Every sphere of the fixed trees of `a` and its descendants is constant.
-    have h0' : HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-        fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) :=
-      (hasSameSpheres_of_forall_const isEmptyElim (h0 ⟨a, ha, hi, hs₀, ht₀⟩)
-        (V := Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)).hasSphereSum_sigma_subtype
+  · -- No root component at `z` has a merged tree: every sphere of their fixed trees is constant,
+    -- and their energies add up to `0`.
+    refine .inr fun a ha hi hs₀ ht₀ ↦ ?_
+    have h0 := not_not.1 fun h ↦ hP ⟨⟨a, ha, hi, hs₀, ht₀⟩, h⟩
     exact ⟨(hD j z ⟨a, ha, hi, hs₀, ht₀⟩).symm.trans
-      (h0'.eq_zero_of_isEmpty _ SmoothTwoForm.energy_const),
-      fun d hd c ↦ h0 ⟨a, ha, hi, hs₀, ht₀⟩ ⟨⟨d, hd⟩, c⟩⟩
+      (h0.2.eq_zero_of_isEmpty _ SmoothTwoForm.energy_const), h0.1⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
