@@ -17,8 +17,10 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Compose
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.AlgebraicTopology.Singular.FlatCoefficients
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Topology.Sets.Compacts
@@ -139,6 +141,8 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
   product along a support map, as a composite of morphisms.
 * `SymplecticGeometry.orientationLineCrossKPresheafHomOf_app_apply`: the value of the cross
   product along a support map on a compact set.
+* `eqToHom_localHomologyMap_prodMap_orientationLineCrossKPresheafHomOf_app_apply`:
+  the cross product along support maps is natural for `L × g`, with `L` a linear equivalence.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_comp_eqToHom`: along
   `Compacts.coeOrderHom`, it is `SymplecticGeometry.orientationLineCrossKPresheafHom`.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_app_singleton_apply`: at a singleton, it
@@ -368,6 +372,33 @@ theorem orientationLineCrossKPresheafHomOf_app_apply (K : Compacts W)
       localHomologyLinearCrossProd k {(0 : F)} (Z K) (finrank ℝ F) a
         (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ u) :=
   (rfl)
+
+/-- **Naturality of `orientationLineCrossKPresheafHomOf` under `L × g`.** Let `L : F ≃L[ℝ] F'` be
+a continuous linear equivalence, `g : Y → Y'` a continuous map, and `Z`, `Z'` monotone support
+maps on the compact sets of `W` with `g⁻¹ (Z' K) ⊆ Z K` for every `K`. At a compact set `K`, the
+map of local homology of `L × g`, read in degree `dim F' + a`, sends the cross product of
+`l ∈ k ⊗ o_F` with `u ∈ Hₐ(Y, Y ∖ Z K; k)` along `Z` to the cross product of `M l` with `g_* u`
+along `Z'`, where `M : k ⊗ o_F ≃ k ⊗ o_F'` is the base change of the identification of the
+orientation lines along `L`. -/
+theorem eqToHom_localHomologyMap_prodMap_orientationLineCrossKPresheafHomOf_app_apply
+    {F' Y' : Type w} [NormedAddCommGroup F'] [NormedSpace ℝ F'] [FiniteDimensional ℝ F']
+    [TopologicalSpace Y'] (Z' : Compacts W →o Set Y') (L : F ≃L[ℝ] F') (g : C(Y, Y'))
+    (hZ : ∀ K, g ⁻¹' Z' K ⊆ Z K) (K : Compacts W)
+    (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (Z K) a)
+    (l : k ⊗[ℤ] orientationModule F) :
+    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({(0 : F')} ×ˢ Z' K)) (congrArg (· + a) L.toLinearEquiv.finrank_eq))).hom
+      ((localHomologyMap (ModuleCat.of k k) ((ContinuousMap.ofClass (L : F →L[ℝ] F')).prodMap g)
+          (Set.preimage_prodMap_prod_subset
+            (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) (hZ K))
+          (finrank ℝ F + a)).hom
+        ((((orientationLineCrossKPresheafHomOf k F Y a Z).app (op K)).hom u).hom l)) =
+      (((orientationLineCrossKPresheafHomOf k F' Y' a Z').app (op K)).hom
+          ((localHomologyMap (ModuleCat.of k k) g (hZ K) a).hom u)).hom
+        (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _ l) := by
+  rw [orientationLineCrossKPresheafHomOf_app_apply, orientationLineCrossKPresheafHomOf_app_apply]
+  exact eqToHom_localHomologyMap_prodMap_localHomologyLinearCrossProd_orientationLine k L g
+    (hZ K) a l u
 
 end SupportMap
 
