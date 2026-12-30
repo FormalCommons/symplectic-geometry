@@ -100,8 +100,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
                 (f := ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
                 (g := ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)))
-                (ofHom_regStratumIicSliceInclusion_comp_subtypeVal
-                  (σ.restrictCellLikeStratification s) h t)).app _).inv) ≫
+                (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
           (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
               (ofHom
@@ -158,8 +157,7 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
                 (f := ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
                 (g := ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)))
-                (ofHom_regStratumIicSliceInclusion_comp_subtypeVal
-                  (σ.restrictCellLikeStratification s) h t)).app _).inv) ≫
+                (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
           (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
               (ofHom

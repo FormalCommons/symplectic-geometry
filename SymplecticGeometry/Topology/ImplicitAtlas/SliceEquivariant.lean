@@ -88,9 +88,8 @@ theorem ofHom_regZeroSetSliceFootprint_restrictAction {I J : Finset A} (h : I �
       ((𝒜.regZeroSetAct I).comp (Finset.restrict₂MonoidHom Γ h)) g
         (ofHom (𝒜.regZeroSetSliceFootprint h) x) := by
   rw [ConcreteCategory.hom_ofHom, MonoidHom.comp_apply, Finset.coe_restrict₂MonoidHom,
-    ← 𝒜.regZeroSetSliceFootprint_restrictAction h g x]
-  exact congrArg _ (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regZeroSet J)) _ _ _
-    g x))
+    restrictAction_def]
+  exact 𝒜.regZeroSetSliceFootprint_restrictAction h g x
 
 /-- The inclusion `W_IJ → regLocusSlice h` intertwines the actions of `Γ_J` on `W_IJ` and on the
 slice of `X_J^reg` over `X_I^reg`, both restricted from its action on `X_J^reg`, as maps of
