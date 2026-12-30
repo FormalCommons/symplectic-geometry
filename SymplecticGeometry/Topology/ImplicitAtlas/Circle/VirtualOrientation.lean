@@ -623,7 +623,7 @@ so an element that fixes `p` fixes the germ of `s` at `p`, and a linear map that
 element is the identity.
 
 [Pardon2016] states this for a global section of `𝔬_X`; here the germs are asked to span the
-stalks, which over a ring that is not a domain says more than that they are nonzero. -/
+stalks, which says more than that they are nonzero. -/
 theorem isLocallyCircleOrientable_of_section (h : 𝒜.IsLocallyOrientable)
     (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj (Opposite.op ⊤)))
     (hs : ∀ p : X, Submodule.span k
