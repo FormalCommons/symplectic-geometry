@@ -204,11 +204,11 @@ theorem exists_isLevelsAndNecks_of_isLevelOrNeckLimit
       (∀ l ∈ r, Tendsto (fun ν ↦ ‖S.levelCoord S.root (φ (ν + N)) (Y l (φ (ν + N)))‖) atTop
         atTop ∧ v l = U S.root ∞) ∧
       ∃ (s t : Set {l // l ∉ r}) (l : s → S.ι) (q : s → ℝ × ℝ) (n m : t → S.ι),
-        (∀ l, l ∈ s ∨ l ∈ t) ∧
+        (∀ k, k ∈ s ∨ k ∈ t) ∧
         S.toBubbleLevelTree.IsLevelsAndNecks U
-          (fun i n y ↦ S.levelCoord i n (equivRealProdCLM (affineChart y))) S.s'
-          (fun (l : {l // l ∉ r}) n ↦ (equivRealProdCLM.symm (Y l n) : OnePoint ℂ))
-          (fun l : {l // l ∉ r} ↦ v l)
+          (fun i ν y ↦ S.levelCoord i ν (equivRealProdCLM (affineChart y))) S.s'
+          (fun (k : {l // l ∉ r}) ν ↦ (equivRealProdCLM.symm (Y k ν) : OnePoint ℂ))
+          (fun k : {l // l ∉ r} ↦ v k)
           (fun ν ↦ φ (ν + N)) s t l q n m := by
   classical
   -- The points in the neck above the root.
