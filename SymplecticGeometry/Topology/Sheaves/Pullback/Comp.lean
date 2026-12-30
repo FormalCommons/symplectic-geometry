@@ -429,6 +429,30 @@ theorem stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_o
       f g hfg F x)]
   simp
 
+/-- On stalks, the isomorphism `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` at `F`,
+for a map `h` equal to `f ≫ g`, read through `TopCat.Sheaf.stalkPullbackIso` on both sides: the
+stalk of `f^* g^* F` at a point `x` of `X` is the stalk of `F` at `g (f x)`, that of `h^* F` is the
+stalk of `F` at `h x`, and the map between them is the identification of the stalks of `F` at
+these equal points. This is
+`stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq` for the
+inverse isomorphism, with the identifications of stalks on the source side. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_hom_app
+    (f : X ⟶ Y) (g : Y ⟶ Z) {h : X ⟶ Z} (hfg : f ≫ g = h) (F : Z.Sheaf A) (x : X) :
+    (stalkPullbackIso _ g F (f x)).hom ≫ (stalkPullbackIso _ f ((pullback A g).obj F) x).hom ≫
+        (Presheaf.stalkFunctor A x).map ((pullbackCompIsoOfEq A hfg).hom.app F).hom =
+      eqToHom (congrArg F.presheaf.stalk
+          ((TopCat.comp_app f g x).symm.trans (ConcreteCategory.congr_hom hfg x))) ≫
+        (stalkPullbackIso _ h F x).hom := by
+  rw [← cancel_mono ((Presheaf.stalkFunctor A x).map ((pullbackCompIsoOfEq A hfg).inv.app F).hom)]
+  simp only [Category.assoc,
+    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, Iso.cancel_iso_hom_left]
+  rw [← Functor.map_comp, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_app]
+  -- the identity is that of `(pullback A g ⋙ pullback A f).obj F`, which `Functor.map_id` matches
+  -- only up to unfolding `Functor.comp_obj`
+  exact (whisker_eq _ ((Presheaf.stalkFunctor A x).map_id _)).trans (Category.comp_id _)
+
 /-- On stalks, two factorizations of one map. For `f₁ ≫ g₁ = h` and `f₂ ≫ g₂ = h`, the
 isomorphism `f₁^* g₁^* F ≅ h^* F ≅ f₂^* g₂^* F` made of `TopCat.Sheaf.pullbackCompIsoOfEq` for the
 first equality and the inverse of that for the second, read through
