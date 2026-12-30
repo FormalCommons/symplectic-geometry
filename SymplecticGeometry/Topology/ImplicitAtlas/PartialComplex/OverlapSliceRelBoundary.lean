@@ -10,6 +10,8 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationBounda
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ExtensionByZero
 public import SymplecticGeometry.Topology.Sheaves.Pullback.ExtensionByZero
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.ExtensionByZero
+public import SymplecticGeometry.Topology.Sheaves.Restrict.ExtensionByZero
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 
 /-!
@@ -46,6 +48,19 @@ inclusion, and `φ = regZeroSetOverlapFootprint h : L → W` for the footprint m
   (`regZeroSetOverlapSliceRelBoundaryIso_hom_comp_counit`) and its value on stalks
   (`stalkPullbackIso_inv_extendByZeroRestrictStalkIso_regZeroSetOverlapSliceRelBoundaryIso_apply`)
   are the twisted pullback of `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf`.
+* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceVirtualRelBoundaryIso k h`: the
+  isomorphism from the sheaf on `W` of `Γ_J`-invariant sections of `φ_* (j_! j^* 𝓞_IJ)`, for the
+  extension by zero from `L°` with the equivariant structure
+  `SymplecticGeometry.EquivariantStructure.extendByZeroRestrict`, to the restriction to `W` of
+  the virtual orientation sheaf relative to the boundary, `virtualOrientationRelBoundary 𝒜 k`. It
+  is the extension by zero from `W ∩ (X ∖ ∂X)` of `regZeroSetOverlapSliceVirtualOrientationIso`,
+  read through
+  `SymplecticGeometry.EquivariantStructure.invariantPushforwardExtendByZeroRestrictIsoOfEq` (for
+  the closed map `φ`, `isClosedMap_regZeroSetOverlapFootprint`) and
+  `TopologicalSpace.Opens.sheafRestrictExtendByZeroRestrictIso`. Followed by the inclusion
+  `virtualOrientationRelBoundaryι`, it is the map induced by the counit of `L°` followed by
+  `regZeroSetOverlapSliceVirtualOrientationIso`
+  (`regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientationRelBoundaryι`).
 
 ## References
 
@@ -329,6 +344,117 @@ theorem stalkPullbackIso_inv_extendByZeroRestrictStalkIso_regZeroSetOverlapSlice
       _ (𝒜.regZeroSetOverlapSliceMap h) _ z t) l
 
 end RelBoundarySheaf
+
+section VirtualRelBoundary
+
+open EquivariantStructure
+
+variable (k : Type w) [CommRing k]
+
+/-- For `I ⊆ J`, the action of `Γ_J` on the zeros `L` above `V_I ∩ V_J` maps the open `L°` of the
+points off the boundary into itself, as `L°` is the preimage of an open of `W = V_I ⊓ V_J` under
+the `Γ_J`-invariant footprint map (`map_regZeroSetOverlapFootprint_baseInteriorOpens`). -/
+theorem mapsTo_restrictAction_regZeroSetOverlapInteriorOpens {I J : Finset A} (h : I ⊆ J)
+    (g : (α : J) → Γ α) :
+    Set.MapsTo
+      (restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
+        (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
+          (𝒜.mapsTo_regLocusAct_regZeroSet J)) _
+        (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
+          (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I)) g)
+      (𝒜.regZeroSetOverlapInteriorOpens I J : Set _) (𝒜.regZeroSetOverlapInteriorOpens I J) := by
+  rw [← 𝒜.map_regZeroSetOverlapFootprint_baseInteriorOpens h]
+  exact mapsTo_map_obj_of_apply_eq _ (𝒜.regZeroSetOverlapFootprint_restrictAction h) _ g
+
+/-- **The extension by zero of `𝓞_IJ` from `L°` as the virtual orientation sheaf relative to the
+boundary on `V_I ∩ V_J`**, for `I ⊆ J`. With `W = V_I ⊓ V_J` the open
+`footprintOpens I ⊓ footprintOpens J` of `X`, `φ = regZeroSetOverlapFootprint h : L → W` the
+footprint map and `L° = regZeroSetOverlapInteriorOpens I J`, this is the isomorphism from the sheaf
+on `W` of `Γ_J`-invariant sections of `φ_* (j_! j^* 𝓞_IJ)`, for the extension by zero from `L°` of
+`𝓞_IJ = regZeroSetOverlapSliceOrientationSheaf k h` with its equivariant structure
+`SymplecticGeometry.EquivariantStructure.extendByZeroRestrict`, to the restriction to `W` of
+`virtualOrientationRelBoundary 𝒜 k`. It is the composite of
+
+* `SymplecticGeometry.EquivariantStructure.invariantPushforwardExtendByZeroRestrictIso`, at the
+  trace `W ∩ (X ∖ ∂X)` of `baseInteriorOpens` on `W`, whose preimage under `φ` is `L°`
+  (`map_regZeroSetOverlapFootprint_baseInteriorOpens`), as `φ` is closed
+  (`isClosedMap_regZeroSetOverlapFootprint`);
+* the extension by zero from `W ∩ (X ∖ ∂X)` of the restriction of
+  `regZeroSetOverlapSliceVirtualOrientationIso k h`;
+* the inverse of `TopologicalSpace.Opens.sheafRestrictExtendByZeroRestrictIso`, which moves the
+  restriction to `W` past the extension by zero that defines `virtualOrientationRelBoundary`.
+
+It is characterized by its composite with the counits of the two extensions by zero
+(`regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientationRelBoundaryι`). -/
+noncomputable def regZeroSetOverlapSliceVirtualRelBoundaryIso {I J : Finset A} (h : I ⊆ J) :
+    ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).extendByZeroRestrict
+        (𝒜.regZeroSetOverlapInteriorOpens I J)
+        (𝒜.mapsTo_restrictAction_regZeroSetOverlapInteriorOpens h)).invariantPushforward
+        (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h) ≅
+      (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.obj
+        (𝒜.virtualOrientationRelBoundary k) :=
+  (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k
+      h).invariantPushforwardExtendByZeroRestrictIsoOfEq (𝒜.regZeroSetOverlapFootprint h)
+      (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+      ((Opens.map (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).ofHomVal).obj
+        𝒜.baseInteriorOpens) (𝒜.isClosedMap_regZeroSetOverlapFootprint h)
+      (𝒜.map_regZeroSetOverlapFootprint_baseInteriorOpens h)
+      (𝒜.mapsTo_restrictAction_regZeroSetOverlapInteriorOpens h) ≪≫
+    (Opens.extendByZero _ _).mapIso
+      ((Opens.sheafRestrict _).mapIso (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h)) ≪≫
+    ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+      Opens (TopCat.of X)).sheafRestrictExtendByZeroRestrictIso (𝒜.virtualOrientationSheaf k)
+        𝒜.baseInteriorOpens).symm
+
+theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetOverlapSliceVirtualRelBoundaryIso k h =
+      (𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k
+          h).invariantPushforwardExtendByZeroRestrictIsoOfEq (𝒜.regZeroSetOverlapFootprint h)
+          (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+          ((Opens.map (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+            Opens (TopCat.of X)).ofHomVal).obj 𝒜.baseInteriorOpens)
+          (𝒜.isClosedMap_regZeroSetOverlapFootprint h)
+          (𝒜.map_regZeroSetOverlapFootprint_baseInteriorOpens h)
+          (𝒜.mapsTo_restrictAction_regZeroSetOverlapInteriorOpens h) ≪≫
+        (Opens.extendByZero _ _).mapIso
+          ((Opens.sheafRestrict _).mapIso (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h)) ≪≫
+        ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J :
+          Opens (TopCat.of X)).sheafRestrictExtendByZeroRestrictIso (𝒜.virtualOrientationSheaf k)
+            𝒜.baseInteriorOpens).symm :=
+  (rfl)
+
+/-- **The isomorphism `regZeroSetOverlapSliceVirtualRelBoundaryIso`, followed by the inclusion
+into the virtual orientation sheaf**: for `I ⊆ J`, the isomorphism followed by the restriction to
+`W = V_I ⊓ V_J` of `virtualOrientationRelBoundaryι`, the counit of the extension by zero from
+`X ∖ ∂X`, is the morphism of sheaves of `Γ_J`-invariant sections induced by the counit
+`j_! j^* 𝓞_IJ → 𝓞_IJ` of the extension by zero from `L°`, followed by
+`regZeroSetOverlapSliceVirtualOrientationIso k h`. Since `virtualOrientationRelBoundaryι` is a
+monomorphism (`mono_virtualOrientationRelBoundaryι`), and so is its restriction to `W`, this
+characterizes the isomorphism. -/
+@[reassoc]
+theorem regZeroSetOverlapSliceVirtualRelBoundaryIso_hom_comp_map_virtualOrientationRelBoundaryι
+    {I J : Finset A} (h : I ⊆ J) :
+    (𝒜.regZeroSetOverlapSliceVirtualRelBoundaryIso k h).hom ≫
+        (𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X)).sheafRestrict.map
+          (𝒜.virtualOrientationRelBoundaryι k) =
+      invariantPushforwardMap (𝒜.regZeroSetOverlapFootprint h)
+          (𝒜.regZeroSetOverlapFootprint_restrictAction h) _
+          ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k
+            h).isHom_extendByZeroRestrict_counit (𝒜.regZeroSetOverlapInteriorOpens I J)
+            (𝒜.mapsTo_restrictAction_regZeroSetOverlapInteriorOpens h)) ≫
+        (𝒜.regZeroSetOverlapSliceVirtualOrientationIso k h).hom := by
+  rw [regZeroSetOverlapSliceVirtualRelBoundaryIso_def, virtualOrientationRelBoundaryι_def]
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
+  -- `erw`: the composites are taken in the sheaves on `↥W` and on `TopCat.of ↥W`, whose category
+  -- instances agree only up to unfolding `TopCat.of`
+  erw [Category.assoc, Category.assoc,
+    Opens.sheafRestrictExtendByZeroRestrictIso_inv_comp_sheafRestrict_map_counit,
+    Adjunction.counit_naturality,
+    invariantPushforwardExtendByZeroRestrictIsoOfEq_hom_comp_counit_assoc]
+  -- `rfl`: the two sides differ only in the category instance of the composite, as above
+  rfl
+
+end VirtualRelBoundary
 
 end TauCeti.ImplicitAtlasWithBoundary
 

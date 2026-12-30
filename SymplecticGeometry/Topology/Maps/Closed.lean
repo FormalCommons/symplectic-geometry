@@ -5,12 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Homeomorph.Defs
 public import Mathlib.Topology.Maps.Basic
 public import Mathlib.Topology.Separation.Hausdorff
 import Mathlib.Topology.NhdsWithin
 
 /-!
-# Closed maps that are open at a point, and punctured neighbourhoods under closed maps
+# Closed maps: openness at a point, punctured neighbourhoods, and quotients by finite groups
 
 Let `f : X → Y` be a closed map and `S` a closed subset of `X` that meets every fibre of `f`, and
 meets the fibre of `f` through a point `x₀` only at `x₀`. Then `f` sends every neighbourhood of
@@ -37,6 +38,13 @@ whole fibre lies in one of them form a neighbourhood of the corresponding point,
 makes these two neighbourhoods disjoint. Continuity is not used. This gives, for instance, that
 the base of a family of nodal curves with Hausdorff total space and proper projection is
 Hausdorff.
+
+An open surjection whose fibres are the orbits of a finite family of homeomorphisms of its source
+is closed (`IsOpenMap.isClosedMap_of_fiber_eq_orbit`). The preimage of the image of a closed set is
+the union of its finitely many translates, so it is closed, and the image of its complement, which
+is open, is the complement of the image. This follows the proof of Mathlib's
+`MulAction.isClosedMap_quotient`, for maps that are not given as a quotient, and need not be
+continuous.
 -/
 
 public section
@@ -93,3 +101,26 @@ theorem IsClosedMap.t2Space [T2Space X] {f : X → Y} (hf : IsClosedMap f)
   refine disjoint_left.2 fun y hy₁ hy₂ ↦ ?_
   obtain ⟨x, rfl⟩ := hs y
   exact disjoint_left.1 hU (hy₁ x rfl) (hy₂ x rfl)
+
+/-- **An open surjection whose fibres are orbits of finitely many homeomorphisms is closed.** Let
+`f` be an open surjective map and `ρ` a finite family of homeomorphisms of its source such that
+`f ∘ ρ g = f` for every `g`, and any two points of the same fibre of `f` are related by some
+`ρ g`. Then `f` is a closed map. The map `f` need not be continuous. -/
+theorem IsOpenMap.isClosedMap_of_fiber_eq_orbit {G : Type*} [Finite G] {f : X → Y}
+    (ρ : G → X ≃ₜ X) (hf : IsOpenMap f) (hs : Function.Surjective f)
+    (hρ : ∀ g x, f (ρ g x) = f x) (hfib : ∀ x y, f x = f y → ∃ g, ρ g x = y) :
+    IsClosedMap f := by
+  intro C hC
+  have h : f ⁻¹' (f '' C) = ⋃ g, ρ g '' C := by
+    ext y
+    simp only [mem_preimage, mem_image, mem_iUnion]
+    constructor
+    · rintro ⟨x, hx, hxy⟩
+      obtain ⟨g, rfl⟩ := hfib x y hxy
+      exact ⟨g, x, hx, rfl⟩
+    · rintro ⟨g, x, hx, rfl⟩
+      exact ⟨x, hx, (hρ g x).symm⟩
+  have hc : IsClosed (f ⁻¹' (f '' C)) :=
+    h ▸ isClosed_iUnion_of_finite fun g ↦ (ρ g).isClosedMap C hC
+  rw [← isOpen_compl_iff, ← hs.image_preimage (f '' C)ᶜ, preimage_compl]
+  exact hf _ hc.isOpen_compl
