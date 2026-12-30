@@ -119,25 +119,15 @@ theorem addRoot_parent_addRootEmb_of_parent_eq_some {a b : T.ι} (h : T.parent a
     (T.addRoot w₁).parent (T.addRootEmb w₁ a) = some (T.addRootEmb w₁ b) := by
   rw [addRoot_parent_addRootEmb, h, Option.elim_some]
 
-/-- **The parents in `addRoot T w₁` of the levels of `T` that are levels of `T`** are their
-parents in `T`. -/
-theorem addRoot_parent_addRootEmb_eq_some_addRootEmb_iff {a b : T.ι} :
-    (T.addRoot w₁).parent (T.addRootEmb w₁ a) = some (T.addRootEmb w₁ b) ↔
-      T.parent a = some b := by
-  rw [addRoot_parent_addRootEmb, Option.some_inj]
-  cases T.parent a with
-  | none => simpa [eq_comm] using T.addRootEmb_ne_root w₁ b
-  | some c => simp
-
-/-- **The level of `T` of a point of `addRoot T w₁` at which several level data meet**: for
-data `b` on the images `T.addRootEmb w₁ (j b)` of levels of `T`, with values `q b`, the level
-`k.1` at which at least two of them have the value `k.2` is the image of a level of `T`, which is
-`j b` for each of them. -/
+/-- **The level of `T` of a point of `addRoot T w₁` at which level data meet**: for data `b` on
+the images `T.addRootEmb w₁ (j b)` of levels of `T`, with values `q b`, a level `k.1` at which
+some of them have the value `k.2` is the image of a level of `T`, which is `j b` for each of
+them. -/
 theorem exists_addRootEmb_eq_forall_eq {B X : Type*} {j : B → T.ι} {q : B → X}
-    (k : (T.addRoot w₁).ι × X) (hk : 1 < Nat.card {b // T.addRootEmb w₁ (j b) = k.1 ∧ q b = k.2}) :
+    (k : (T.addRoot w₁).ι × X) (hk : Nonempty {b // T.addRootEmb w₁ (j b) = k.1 ∧ q b = k.2}) :
     ∃ a, T.addRootEmb w₁ a = k.1 ∧
       ∀ b : {b // T.addRootEmb w₁ (j b) = k.1 ∧ q b = k.2}, j b.val = a := by
-  obtain ⟨⟨b, hb, -⟩⟩ := (Nat.card_pos_iff.1 (Nat.zero_lt_one.trans hk)).1
+  obtain ⟨⟨b, hb, -⟩⟩ := hk
   exact ⟨j b, hb, fun b' ↦ (T.addRootEmb w₁).injective (b'.property.1.trans hb.symm)⟩
 
 /-- **Every level of `T` keeps its bubbling point** in `addRoot T w₁`, its root included, since
@@ -177,6 +167,15 @@ theorem exists_eq_addRootEmb_of_parent_eq_some {a : T.ι} {r : (T.addRoot w₁).
     ∃ j, r = T.addRootEmb w₁ j ∧ T.parent j = some a := by
   rw [addRootEmb_apply] at h
   exact graft_parent_eq_some_graftInr_iff.1 h
+
+/-- **A level of `T` has the image of a level `b` of `T` as parent** in `addRoot T w₁` exactly
+when it has `b` as parent in `T`. -/
+theorem addRoot_parent_addRootEmb_eq_some_addRootEmb_iff {a b : T.ι} :
+    (T.addRoot w₁).parent (T.addRootEmb w₁ a) = some (T.addRootEmb w₁ b) ↔
+      T.parent a = some b := by
+  refine ⟨fun h ↦ ?_, T.addRoot_parent_addRootEmb_of_parent_eq_some w₁⟩
+  obtain ⟨j, hj, h'⟩ := T.exists_eq_addRootEmb_of_parent_eq_some w₁ h
+  rwa [(T.addRootEmb w₁).injective hj]
 
 section Sphere
 

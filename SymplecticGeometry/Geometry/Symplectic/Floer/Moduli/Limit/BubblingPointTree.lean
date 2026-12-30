@@ -41,10 +41,14 @@ data (`BubbleLevelTree.IsLevelData.comp_injective`, `BubbleLevelTree.IsNeckData.
 necks of `T.addRoot z`, as
 `Trajectory.exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees`
 (`SphereBubbleTree/ChildTrees.lean`) does for the children of a sphere component. Every level of
-the result but its root is stable, since `T` is stable; the new root, whose sphere is constant, is
-stable when it has at least two children, and is otherwise erased by a contraction, as in the
-proof of `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`
-(`SphereBubbleTree/Merge.lean`).
+the result but its root is stable, since `T` is stable. The new root has a constant sphere and one
+child, and no level data sit on it, so it still has at most one child after the hanging and is
+erased by a contraction, as in the proof of
+`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`
+(`SphereBubbleTree/Merge.lean`). Every level of `T` thus survives, and the account of where each
+level comes from that the hanging gives is restated in terms of `T`, the trees of the components
+and the points of the components read at the levels of `T`, along the composite subsequence
+(`BubbleLevelTree.IsRescalingTree.of_comp`).
 
 ## The almost complex structures and the energies
 
@@ -82,7 +86,9 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   non-constant spheres are those of the tree of the bubbling point and of the given families of
   the components, and over whose spheres a function that vanishes on constant maps sums to its
   sum over the spheres of the tree of the bubbling point plus its sums over the trees of the
-  components.
+  components; along a subsequence, each of its levels is a level of the tree of the bubbling
+  point, a level of the tree of a component, or a constant level of a tree of rescaled differences
+  of the points of the components at a level or in a neck of the tree of the bubbling point.
 
 ## References
 
@@ -284,13 +290,14 @@ Let `η < η₁`, `χ` a subsequence, `z ∈ Z` and `T` a tree of spheres of the
 finite type, be sphere components of `x k` with no parent, pairwise distinct for each `k`,
 attached to the cylinder `i k` at points with the coordinates `(c_k + s, t)` for some
 `y l k = (s, t')` with `t` the class of `t'`, where `y l k → z`, and whose values at their node
-toward the cylinder tend to `q l`. Let `L l` be a limit of the components `a l (χ k)`, and let each
-component either have a tree of attached, smooth, `σ.J (L l).b₀`-holomorphic spheres whose root
-sphere takes the value `q l` at `∞`, on which every level with a constant sphere has at least two
-children, whose non-constant spheres correspond one to one, maps included, to those of a given
-family `W l` (`HasSameSpheres`), and over whose spheres every function `f` that vanishes on
-constant maps sums to `Φ l f`; or have only constant spheres in `W l` and `Φ l f = 0` for every
-such `f`.
+toward the cylinder tend to `q l`. Let `L l` be a limit of the components `a l (χ k)`, and let
+`P` be a predicate on the components. Let each component `l` with `P l` have a tree `S l` of
+attached, smooth, `σ.J (L l).b₀`-holomorphic spheres `V l` whose root sphere takes the value
+`q l` at `∞`, on which every level with a constant sphere has at least two children, whose
+non-constant spheres correspond one to one, maps included, to those of a given family `W l`
+(`HasSameSpheres`), and over whose spheres every function `f` that vanishes on constant maps sums
+to `Φ l f`; and let each other component have only constant spheres in `W l` and `Φ l f = 0` for
+every such `f`.
 
 Then there is a tree rooted at `z` of attached, smooth, `σ.J (ℓ.curve z.1)`-holomorphic spheres,
 whose root sphere takes at `∞` the value of the root sphere of `T`, that is, the limit of `v` at
@@ -300,7 +307,27 @@ whose root sphere takes at `∞` the value of the root sphere of `T`, that is, t
 maps included, to those of `T` together with those of all the families `W l`. Moreover, for every
 function `f` on maps `OnePoint ℂ → M`, with values in an additive commutative monoid, that
 vanishes on constant maps, the sum of `f` over its spheres is the sum of `f` over the spheres of
-`T` plus `∑ l, Φ l f`. -/
+`T` plus `∑ l, Φ l f`.
+
+Finally, along a subsequence `φ`, every level of this tree comes from `T`, from a tree `S l`, or
+from a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`) along `φ`, which stays one
+along every further subsequence (`BubbleLevelTree.IsRescalingTree.comp_strictMono`):
+
+* the new root of `T.addRoot z` is contracted, since its sphere is constant, it has one child and
+  no level data sit on it; so every level `j` of `T` is a level `ιT j`, with the sphere
+  `T.sphere j`;
+* each `S l` is a full subtree with its spheres `V l`, through `ιS l`
+  (`BubbleLevelTree.IsFullSubtreeEmbedding`);
+* for each `k` of `K₁`, the non-leaf levels of a tree `P₁ k`, pinned at a point `w₁ k`, of
+  rescaled differences of the readings `T.levelCoord (j₁ k) ν (y l (χ ν))` at a level `j₁ k` of
+  `T` of the points of the components `l = l₁ k b`, go in by `ι₁ k`, with the constant sphere at
+  the value of `T.sphere (j₁ k)` at `w₁ k`;
+* for each `k` of `K₂`, the non-leaf levels of a tree `P₂ k`, pinned at `T.w (n₂ k)`, of rescaled
+  differences of the centre `T.s' (n₂ k) ν` of a level `n₂ k` of `T` and of the points
+  `y l (χ ν)` of the components `l = l₂ k b`, read at the parent of `n₂ k` or, if `n₂ k` is the
+  root of `T`, on the cylinder itself, go in by `ι₂ k`, with the constant sphere at the value of
+  `T.sphere (n₂ k)` at `∞`;
+* every level is in the image of `ιT`, of some `ιS l`, of some `ι₁ k` or of some `ι₂ k`. -/
 theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -461,7 +488,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   -- The level of `T` at which the components of a cluster of level data meet.
   choose j₁ hj₁ hj₁' using fun k : {k : (T.addRoot z).ι × (ℝ × ℝ) // 1 < Nat.card
       {b : {b : ↑s // P b.val.val} // T.addRootEmb z (j b.val) = k.1 ∧ q' b.val = k.2}} ↦
-    BubbleLevelTree.exists_addRootEmb_eq_forall_eq _ z k.val k.property
+    BubbleLevelTree.exists_addRootEmb_eq_forall_eq _ z _ (Nat.card_pos_iff.1 k.prop.le).1
   -- The levels of `T` above which the neck data sit, and the parents of those of `t`.
   let n₂ (a : ↑t ⊕ ↑r) : T.ι := Sum.elim n' (fun _ ↦ T.root) a
   have hn₂ (a : ↑t ⊕ ↑r) : Sum.elim (fun a ↦ T.addRootEmb z (n' a))
