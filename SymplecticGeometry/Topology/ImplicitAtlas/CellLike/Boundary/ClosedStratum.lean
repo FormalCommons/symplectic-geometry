@@ -86,53 +86,49 @@ theorem mem_regStratumIio_boundaryStratification_iff {s : bdS}
   simp [← Subtype.coe_lt_coe]
 
 variable {σ I} in
-/-- A point of `X_I^reg` whose stratum lies below a boundary face lies in the regular locus of
-the boundary atlas, since the boundary faces `∂S` form a lower set. -/
-theorem mem_regLocus_boundaryAtlas_of_mem_regStratumIic {s : bdS} {z : 𝒜.regLocus I}
-    (hz : z ∈ σ.regStratumIic I s) :
-    (⟨z, σ.mem_boundary_iff.2 (bdS.lower (mem_regStratumIic_iff.1 hz) s.property)⟩ : 𝒜.boundary I) ∈
-      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I := by
-  rw [regLocus_toImplicitAtlasWithBoundary_boundaryAtlas]
-  exact z.property
+/-- A point of `X_I^reg` whose stratum lies below a boundary face lies in the image of the regular
+locus of the boundary atlas, since the boundary faces `∂S` form a lower set. -/
+theorem mem_range_regLocusBoundaryAtlasInclusion_of_mem_regStratumIic {s : bdS}
+    {z : 𝒜.regLocus I} (hz : z ∈ σ.regStratumIic I s) :
+    z ∈ range (𝒜.regLocusBoundaryAtlasInclusion I) := by
+  rw [range_regLocusBoundaryAtlasInclusion]
+  exact σ.mem_boundary_iff.2 (bdS.lower (mem_regStratumIic_iff.1 hz) s.property)
 
-/-- The point of the regular locus of the boundary atlas given by a point of the closed stratum
-`Y_I^s` of `σ`, for a boundary face `s`. -/
-private def regLocusBoundaryAtlasOfRegStratumIic {s : bdS} (z : σ.regStratumIic I s) :
-    𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I :=
-  ⟨_, mem_regLocus_boundaryAtlas_of_mem_regStratumIic z.property⟩
+/-- The image of the closed stratum of a boundary face `s` for the boundary stratification under
+the inclusion `regLocusBoundaryAtlasInclusion I` is the closed stratum `Y_I^s` of `σ`. -/
+theorem image_regLocusBoundaryAtlasInclusion_regStratumIic (s : bdS) :
+    𝒜.regLocusBoundaryAtlasInclusion I '' σ.boundaryStratification.regStratumIic I s =
+      σ.regStratumIic I s := by
+  ext z
+  refine ⟨?_, fun hz ↦ ?_⟩
+  · rintro ⟨y, hy, rfl⟩
+    exact mem_regStratumIic_boundaryStratification_iff.1 hy
+  · obtain ⟨y, rfl⟩ := mem_range_regLocusBoundaryAtlasInclusion_of_mem_regStratumIic hz
+    exact ⟨y, mem_regStratumIic_boundaryStratification_iff.2 hz, rfl⟩
 
-private theorem regLocusBoundaryAtlasInclusion_regLocusBoundaryAtlasOfRegStratumIic {s : bdS}
-    (z : σ.regStratumIic I s) :
-    𝒜.regLocusBoundaryAtlasInclusion I (σ.regLocusBoundaryAtlasOfRegStratumIic I z) = z := by
-  ext
-  simp [regLocusBoundaryAtlasOfRegStratumIic]
-
-private theorem continuous_regLocusBoundaryAtlasOfRegStratumIic (s : bdS) :
-    Continuous (σ.regLocusBoundaryAtlasOfRegStratumIic I (s := s)) := by
-  unfold regLocusBoundaryAtlasOfRegStratumIic
-  fun_prop
+/-- The image of the boundary of the closed stratum of a boundary face `s` for the boundary
+stratification under the inclusion `regLocusBoundaryAtlasInclusion I` is the boundary `∂Y_I^s` of
+the closed stratum of `σ`. -/
+theorem image_regLocusBoundaryAtlasInclusion_regStratumIio (s : bdS) :
+    𝒜.regLocusBoundaryAtlasInclusion I '' σ.boundaryStratification.regStratumIio I s =
+      σ.regStratumIio I s := by
+  ext z
+  refine ⟨?_, fun hz ↦ ?_⟩
+  · rintro ⟨y, hy, rfl⟩
+    exact mem_regStratumIio_boundaryStratification_iff.1 hy
+  · obtain ⟨y, rfl⟩ := mem_range_regLocusBoundaryAtlasInclusion_of_mem_regStratumIic
+      (regStratumIio_subset_regStratumIic hz)
+    exact ⟨y, mem_regStratumIio_boundaryStratification_iff.2 hz, rfl⟩
 
 /-- **The closed strata of the boundary stratification.** For a boundary face `s ∈ ∂S`, the closed
 stratum of `s` of the regular locus at `I` of the boundary stratification `σ.boundaryStratification`
 is homeomorphic to the closed stratum `Y_I^s` of the regular locus of `σ`: both consist of the
 points of `𝒜.regLocus I` whose stratum is at most `s`, and the homeomorphism is the identity on
-them. -/
+them. It is the embedding `regLocusBoundaryAtlasInclusion I` onto its image. -/
 def boundaryRegStratumIicHomeomorph (s : bdS) :
-    σ.boundaryStratification.regStratumIic I s ≃ₜ σ.regStratumIic I s where
-  toFun y := ⟨𝒜.regLocusBoundaryAtlasInclusion I y,
-    mem_regStratumIic_boundaryStratification_iff.1 y.property⟩
-  invFun z := ⟨σ.regLocusBoundaryAtlasOfRegStratumIic I z,
-    mem_regStratumIic_boundaryStratification_iff.2 <| by
-      rw [regLocusBoundaryAtlasInclusion_regLocusBoundaryAtlasOfRegStratumIic]
-      exact z.property⟩
-  left_inv y := Subtype.ext <| Subtype.ext <| Subtype.ext <| by
-    simp [regLocusBoundaryAtlasOfRegStratumIic]
-  right_inv z :=
-    Subtype.ext <| σ.regLocusBoundaryAtlasInclusion_regLocusBoundaryAtlasOfRegStratumIic I z
-  continuous_toFun :=
-    ((𝒜.regLocusBoundaryAtlasInclusion I).continuous.comp continuous_subtypeVal).subtype_mk _
-  continuous_invFun :=
-    (σ.continuous_regLocusBoundaryAtlasOfRegStratumIic I s).subtype_mk _
+    σ.boundaryStratification.regStratumIic I s ≃ₜ σ.regStratumIic I s :=
+  ((𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).homeomorphImage _).trans
+    (Homeomorph.setCongr (σ.image_regLocusBoundaryAtlasInclusion_regStratumIic I s))
 
 /-- `boundaryRegStratumIicHomeomorph` commutes with the inclusions into `X_I^reg`: followed by the
 inclusion of `Y_I^s`, it is the inclusion `regLocusBoundaryAtlasInclusion I` of the regular locus
@@ -150,7 +146,7 @@ theorem coe_boundaryRegStratumIicHomeomorph_apply (s : bdS)
 theorem regLocusBoundaryAtlasInclusion_boundaryRegStratumIicHomeomorph_symm_apply (s : bdS)
     (z : σ.regStratumIic I s) :
     𝒜.regLocusBoundaryAtlasInclusion I ((σ.boundaryRegStratumIicHomeomorph I s).symm z) = z :=
-  σ.regLocusBoundaryAtlasInclusion_regLocusBoundaryAtlasOfRegStratumIic I z
+  congrArg Subtype.val ((σ.boundaryRegStratumIicHomeomorph I s).apply_symm_apply z)
 
 /-- The inverse of `boundaryRegStratumIicHomeomorph` is the identity on the points of `X_I`. -/
 @[simp]
@@ -178,25 +174,9 @@ stratification is homeomorphic to the boundary `∂Y_I^s` of the closed stratum 
 consist of the points of `𝒜.regLocus I` whose stratum lies strictly below `s`, and the
 homeomorphism is the identity on them. -/
 def boundaryRegStratumIioHomeomorph (s : bdS) :
-    σ.boundaryStratification.regStratumIio I s ≃ₜ σ.regStratumIio I s where
-  toFun y := ⟨𝒜.regLocusBoundaryAtlasInclusion I y,
-    mem_regStratumIio_boundaryStratification_iff.1 y.property⟩
-  invFun z := ⟨(σ.boundaryRegStratumIicHomeomorph I s).symm
-      (inclusion regStratumIio_subset_regStratumIic z),
-    mem_regStratumIio_boundaryStratification_iff.2 <| by
-      rw [regLocusBoundaryAtlasInclusion_boundaryRegStratumIicHomeomorph_symm_apply]
-      exact z.property⟩
-  left_inv y := Subtype.ext <| by
-    have := congrArg Subtype.val <| (σ.boundaryRegStratumIicHomeomorph I s).symm_apply_apply
-      (inclusion regStratumIio_subset_regStratumIic y)
-    exact this
-  right_inv z := Subtype.ext <|
-    σ.regLocusBoundaryAtlasInclusion_boundaryRegStratumIicHomeomorph_symm_apply I s _
-  continuous_toFun :=
-    ((𝒜.regLocusBoundaryAtlasInclusion I).continuous.comp continuous_subtypeVal).subtype_mk _
-  continuous_invFun :=
-    (continuous_subtypeVal.comp ((σ.boundaryRegStratumIicHomeomorph I s).symm.continuous.comp
-      (continuous_inclusion regStratumIio_subset_regStratumIic))).subtype_mk _
+    σ.boundaryStratification.regStratumIio I s ≃ₜ σ.regStratumIio I s :=
+  ((𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).homeomorphImage _).trans
+    (Homeomorph.setCongr (σ.image_regLocusBoundaryAtlasInclusion_regStratumIio I s))
 
 /-- `boundaryRegStratumIioHomeomorph` commutes with the inclusions into `X_I^reg`: followed by the
 inclusion of `∂Y_I^s`, it is the inclusion `regLocusBoundaryAtlasInclusion I`, restricted to the
@@ -214,7 +194,16 @@ theorem coe_boundaryRegStratumIioHomeomorph_apply (s : bdS)
 theorem regLocusBoundaryAtlasInclusion_boundaryRegStratumIioHomeomorph_symm_apply (s : bdS)
     (z : σ.regStratumIio I s) :
     𝒜.regLocusBoundaryAtlasInclusion I ((σ.boundaryRegStratumIioHomeomorph I s).symm z) = z :=
-  σ.regLocusBoundaryAtlasInclusion_boundaryRegStratumIicHomeomorph_symm_apply I s _
+  congrArg Subtype.val ((σ.boundaryRegStratumIioHomeomorph I s).apply_symm_apply z)
+
+/-- The inverse of `boundaryRegStratumIioHomeomorph` is the identity on the points of `X_I`. -/
+@[simp]
+theorem coe_coe_coe_boundaryRegStratumIioHomeomorph_symm_apply (s : bdS)
+    (z : σ.regStratumIio I s) :
+    ((((σ.boundaryRegStratumIioHomeomorph I s).symm z :
+        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) : 𝒜.boundary I) : T I) = z := by
+  rw [← coe_regLocusBoundaryAtlasInclusion_apply,
+    regLocusBoundaryAtlasInclusion_boundaryRegStratumIioHomeomorph_symm_apply]
 
 /-- `boundaryRegStratumIicHomeomorph` carries the boundary of the closed stratum of `s` of the
 boundary stratification onto `∂Y_I^s`: on it, it is `boundaryRegStratumIioHomeomorph`. -/
