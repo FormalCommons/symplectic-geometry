@@ -60,27 +60,14 @@ theorem deformationSliceZeroSupportHom_eq_image_preimage {I J B : Finset A} (hIJ
     𝒜.deformationSliceZeroSupportHom hIJ hJB K =
       𝒜.regZeroSetOverlapSliceMap hIJ ''
         (𝒜.regZeroSetOverlapFootprint hIJ ⁻¹' (Subtype.val ⁻¹' (K : Set X))) := by
-  ext y
   rw [deformationSliceZeroSupportHom_apply, deformationSliceSupportHom_apply,
-    preimage_deformationSlice_deformationSupport, mk_preimage_prod_right (mem_singleton 0)]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    have hzL : (z.val : 𝒜.regZeroSet J) ∈
-        (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I) := by
-      rw [← SetLike.mem_coe, 𝒜.coe_map_footprintInter_eq_regZeroSetSlice hIJ]
-      exact z.property
-    refine ⟨⟨z.val, hzL⟩, ?_, Subtype.ext ?_⟩
-    · rw [mem_preimage, mem_preimage, coe_regZeroSetOverlapFootprint_apply]
-      exact hz
-    · rw [coe_regZeroSetOverlapSliceMap_apply, coe_regZeroSetSliceInclusion_apply]
-  · rintro ⟨x, hx, rfl⟩
-    have hxW : (x.val : 𝒜.regZeroSet J) ∈ 𝒜.regZeroSetSlice hIJ := by
-      rw [← 𝒜.coe_map_footprintInter_eq_regZeroSetSlice hIJ]
-      exact x.property
-    refine ⟨⟨x.val, hxW⟩, ?_, Subtype.ext ?_⟩
-    · rw [mem_preimage, mem_preimage, coe_regZeroSetOverlapFootprint_apply] at hx
-      exact hx
-    · rw [coe_regZeroSetOverlapSliceMap_apply, coe_regZeroSetSliceInclusion_apply]
+    preimage_deformationSlice_deformationSupport, mk_preimage_prod_right (mem_singleton 0),
+    regZeroSetOverlapSliceMap_def, ConcreteCategory.coe_comp, image_comp,
+    ← (𝒜.surjective_regZeroSetOverlapInclusion hIJ).image_preimage (_ ⁻¹' _), ← preimage_comp]
+  congr 2
+  ext x
+  rw [mem_preimage, mem_preimage, mem_preimage, Function.comp_apply,
+    coe_regZeroSetOverlapFootprint_apply, coe_regZeroSetOverlapInclusion_apply]
 
 /-- **The support `L_K ⊆ Y_IJ` is compact** for a compact set `K ⊆ X` contained in
 `V_I ∩ V_J`: it is the image under the continuous inclusion `L → Y_IJ` of the preimage of `K`
