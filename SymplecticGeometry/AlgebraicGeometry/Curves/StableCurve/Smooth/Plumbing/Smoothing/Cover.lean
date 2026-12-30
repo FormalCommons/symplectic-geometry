@@ -185,8 +185,8 @@ theorem NeckDiscs.smoothingIncl_image_offNecks {h : ∃ r, C.NeckDiscs Z y τ r}
         ((serreGraph C.data).rev e) :=
       SerreGraph.crosses_rev.2 hc
     have ht : C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).tgt e) = c' := by
-      rw [← hu, FlagPairData.contractClass_def, FlagPairData.contractClass_def]
-      exact (SerreGraph.collapseVertex_src_eq_tgt _ (e := e) he).symm
+      rw [← hu]
+      exact (FlagPairData.contractClass_src_eq_tgt he).symm
     have hcore := (hr.mul_norm_le_and_norm_mul_lt_of_mul_norm_le he (not_lt.1 hlt)).2
     rw [hpt] at hcore
     dsimp only at hcore

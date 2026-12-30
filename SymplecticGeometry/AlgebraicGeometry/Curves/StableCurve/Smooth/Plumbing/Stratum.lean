@@ -264,12 +264,7 @@ it was before. -/
 @[simp]
 theorem isConvex_serreGraph_moveSpecialPoints_iff {S : Set C.V} :
     (serreGraph (C.moveSpecialPoints x hx).data).IsConvex S ↔ (serreGraph C.data).IsConvex S :=
-  -- Stated as terms: `S` is a set of components of `C`, so `rw` cannot rewrite the convexity
-  -- in the moved tree, whose components are those of `C` only up to unfolding.
-  ((C.moveSpecialPoints x hx).isTree.isAcyclic.isConvex_iff_forall_isBetween (C := S)).trans <|
-    (forall₄_congr fun _ _ _ _ ↦ forall_congr' fun _ ↦
-      imp_congr_left (isBetween_serreGraph_moveSpecialPoints_iff hx)).trans
-      C.isTree.isAcyclic.isConvex_iff_forall_isBetween.symm
+  (serreGraphMoveSpecialPointsIso hx).isConvex_preimage_equivV_iff.symm
 
 /-- **The special point at the projection of a mark.** If the special point `q` sits at the
 projection of the mark of `i` onto `v`, then either the mark lies on `v` and `q` is the mark, or
