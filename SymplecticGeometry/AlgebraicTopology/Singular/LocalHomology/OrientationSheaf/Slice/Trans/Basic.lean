@@ -16,7 +16,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linea
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Trans.Stalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LinearEquiv
-import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom
+import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 
 /-!
 # The slice isomorphism of sheaves through a slice of a slice
