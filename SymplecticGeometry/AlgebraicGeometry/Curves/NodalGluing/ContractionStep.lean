@@ -321,7 +321,7 @@ def contractBridgeCongr :
         fin_cases k
         · exact ⟨false, by simpa using hk⟩
         · exact ⟨true, by simpa using hk⟩)
-    (Equiv.refl R) (fun _ ↦ by simp [Marking.point_contractBridge])
+    1 (fun _ ↦ by simp [Marking.point_contractBridge])
     (fun _ ↦ by simp [Marking.point_contractBridge])
 
 /-- The arrow between two bridge contractions of the same component is the identity on the
@@ -335,7 +335,7 @@ theorem contractBridgeCongr_apply (x : Σ i : {i // i ≠ v}, C.X i) :
 auxiliary labels. -/
 @[simp]
 theorem perm_contractBridgeCongr :
-    (C.contractBridgeCongr hbridge hp hbridge' hp' hm).perm = Equiv.refl R :=
+    (C.contractBridgeCongr hbridge hp hbridge' hp' hm).perm = 1 :=
   AuxiliaryIso.perm_ofMatching ..
 
 end SameComponent
@@ -395,7 +395,7 @@ example (e : C ⟶ C') (x : Σ i, C.X i) :
 /-- The arrow after forgetting the auxiliary marks does not permute the auxiliary labels. -/
 @[simp]
 theorem perm_forgetAuxiliaryHom (e : C ⟶ C') :
-    (forgetAuxiliaryHom (R' := R') e).perm = Equiv.refl R' :=
+    (forgetAuxiliaryHom (R' := R') e).perm = 1 :=
   AuxiliaryIso.perm_forgetAuxiliary ..
 
 end Forget

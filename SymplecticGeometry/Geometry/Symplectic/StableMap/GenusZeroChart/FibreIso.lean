@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.Fibre
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.Relabel
+import SymplecticGeometry.Algebra.Group.End
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 
 /-!

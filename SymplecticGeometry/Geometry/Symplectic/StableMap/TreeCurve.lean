@@ -145,7 +145,7 @@ theorem exists_treeCurve_iso_of_isStableDomainCurve {n r : ℕ}
       marking := C.marking.map f
       isTree := (FlagPairData.serreGraph_mapComponents _ _).symm ▸ hP.isTree_serreGraph }
   refine ⟨T, ?_, AuxiliaryIso.ofMap f C.marking,
-    (AuxiliaryIso.perm_ofMap f C.marking).trans Equiv.Perm.one_def.symm⟩
+    AuxiliaryIso.perm_ofMap f C.marking⟩
   -- The instance of `TreeCurve` is not found through the `let`.
   have : ConnectedSpace (GluedCurve T.data) :=
     connectedSpace_gluedCurve_of_connected T.isTree.connected
