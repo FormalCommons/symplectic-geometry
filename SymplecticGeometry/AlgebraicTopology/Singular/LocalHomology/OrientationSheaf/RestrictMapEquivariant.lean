@@ -23,8 +23,10 @@ of the orientation sheaf of `N` for `ρ`, to that of the orientation sheaf of `Y
 
 Both sides of the square of an element `g` are morphisms into the orientation sheaf of `Y`, so
 they agree once they agree on the stalks at the points of the manifold interior
-(`SymplecticGeometry.orientationSheaf_hom_ext`). On the stalk at `σ g x`, the isomorphisms of `g`
-of both structures are the stalk isomorphisms along `σ g` and `ρ g`
+(`SymplecticGeometry.orientationSheaf_hom_ext`). On the stalk at `σ g x`, the square commutes once
+the restriction map commutes with the stalk isomorphisms of `g`
+(`EquivariantStructure.stalkFunctor_map_pushforward_map_comp_iso_hom_eq_iff`). Those of both
+structures are the stalk isomorphisms along `σ g` and `ρ g`
 (`SymplecticGeometry.stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom`),
 after `TopCat.Sheaf.stalkPullbackIso` for the pulled-back structure
 (`EquivariantStructure.stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom`),
@@ -90,17 +92,7 @@ theorem isHom_orientationSheafRestrictMap {G : Type*} [Group G]
   refine SymplecticGeometry.orientationSheaf_hom_ext k Y _ fun ⟨y, hy⟩ ↦ ?_
   obtain ⟨x, rfl⟩ := (σ g).surjective y
   simp only [ObjectProperty.homMk_hom]
-  have hR := TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom
-    (f := TopCat.actionHom (Y := TopCat.of Y) σ g) (σ g).isInducing
-    (((orientationSheafEquivariantStructure k I ρ).pullback f hρσ).iso g) (𝟙 _) x
-  simp only [CategoryTheory.Functor.map_id, Category.id_comp] at hR
-  refine (TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom
-    (f := TopCat.actionHom (Y := TopCat.of Y) σ g) (σ g).isInducing _ ψ.hom
-    x).trans ?_
-  refine Eq.trans ?_ (CategoryTheory.Functor.map_comp _ _ _).symm
-  refine Eq.trans ?_ (eq_whisker hR _).symm
-  simp only [Category.assoc]
-  refine whisker_eq _ (Eq.trans ?_ (Category.id_comp _).symm)
+  refine (EquivariantStructure.stalkFunctor_map_pushforward_map_comp_iso_hom_eq_iff ψ g x).2 ?_
   refine (cancel_epi (TopCat.Sheaf.stalkPullbackIso _ f
     (SymplecticGeometry.orientationSheaf k N I) x).hom).1 ?_
   refine Eq.trans ?_
