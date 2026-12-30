@@ -315,9 +315,7 @@ structure Orientation where
               (f := ofHom (𝒜.regLocusSliceInterFootprint h
                   (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))
               (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-              (by
-                ext x
-                exact congrArg Subtype.val (𝒜.coe_regLocusSliceInterFootprint_apply h _ x))).app
+              (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h s).symm).app
                 _).inv) ≫
       (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] line s)))
           (ofHom (𝒜.regLocusSliceInterFootprint h
