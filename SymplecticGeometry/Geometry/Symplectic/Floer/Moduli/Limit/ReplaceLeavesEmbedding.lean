@@ -37,6 +37,9 @@ trajectories come together (McDuff–Salamon, proof of Theorem 5.3.1).
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.parent_ne_none`: below a
   level, the images of the constant levels have parents.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.apply_ne_apply`: below a level
+  of a subtree, at a point where that level has no child, the images of the constant levels miss
+  the subtree.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.exists_map_equiv`: an embedding
   of constant levels carried along a subtree embedding and a relabelling of the leaves, with its
   image.
@@ -106,6 +109,39 @@ theorem IsConstLevelsEmbedding.parent_ne_none {R : BubbleLevelTree w₀} {U : R.
   | some x' =>
     have hx' : x' ∉ range e := fun ⟨b, hb⟩ ↦ hleaf b x.val (hb ▸ hx)
     simp [h.parent_eq_of_parent_eq_some x ⟨x', hx'⟩ hx]
+
+/-- **Constant levels hung at a free point miss a subtree.** Let `ιT` embed `T` in `R` with its
+parents (`IsSubtreeEmbedding`), and let the constant levels of a tree `P` with base point `p`,
+whose leaves have no children, sit below the image of a level `c` of `T` at which no child of `c`
+is found at `p`. Then no image of a constant level of `P` is the image of a level of `T`. -/
+theorem IsConstLevelsEmbedding.apply_ne_apply {R : BubbleLevelTree w₀}
+    {U : R.ι → OnePoint ℂ → M} {T : BubbleLevelTree w₀} {u : T.ι → OnePoint ℂ → M}
+    {ιT : T.ι ↪ R.ι} (hT : R.IsSubtreeEmbedding U T u ιT) {p : ℝ × ℝ} {P : BubbleLevelTree p}
+    {t : Type*} {e : t ↪ P.ι} {c : T.ι} {m : M} {ρ : t → R.ι} {ιP : {x // x ∉ range e} → R.ι}
+    (h : R.IsConstLevelsEmbedding U P e (some (ιT c)) m ρ ιP)
+    (hleaf : ∀ b i, P.parent i ≠ some (e b)) (hw : ∀ j, T.parent j = some c → T.w j ≠ p)
+    (x : {x // x ∉ range e}) (a : T.ι) : ιP x ≠ ιT a := by
+  suffices H : ∀ x (hx : x ∉ range e) a, ιP ⟨x, hx⟩ ≠ ιT a from H x.val x.property a
+  intro x
+  induction P.isAncestor_root x using TauCeti.IsAncestor.tail_induction_on with
+  | refl =>
+    intro hx a ha
+    have h₁ := h.parent_eq_of_parent_eq_none ⟨_, hx⟩ P.parent_root
+    rw [ha, hT.parent_eq] at h₁
+    obtain ⟨j, hj, hja⟩ := Option.map_eq_some_iff.1 h₁
+    obtain rfl := ιT.injective hja
+    have h₂ := h.w_eq ⟨_, hx⟩
+    rw [ha, hT.w_eq, P.w_root] at h₂
+    exact hw a hj h₂
+  | @tail b c _ hb ih =>
+    intro hx a ha
+    have hb' : b ∉ range e := by
+      rintro ⟨b', rfl⟩
+      exact hleaf b' c hb
+    have h₁ := h.parent_eq_of_parent_eq_some ⟨_, hx⟩ ⟨_, hb'⟩ hb
+    rw [ha, hT.parent_eq] at h₁
+    obtain ⟨j, -, hj⟩ := Option.map_eq_some_iff.1 h₁
+    exact ih hb' j hj.symm
 
 /-- An embedding of constant levels into `R₁`, moved along an embedding `ι` of `R₁` into `R` that
 keeps parents, bubbling points and spheres (`IsSubtreeEmbedding`), and along an equivalence `σ`
