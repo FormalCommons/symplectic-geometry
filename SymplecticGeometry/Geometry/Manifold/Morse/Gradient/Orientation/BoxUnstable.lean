@@ -88,7 +88,7 @@ orientation `or` of `unstableTangent g hf r` gives the same orientation of `B.un
 carried through the entrance reading `B.unstableTangentEquivUnstable`, as in
 `NegGradientBoxChart.exists_continuousLinearEquiv_eq_and_orientation_map_eq`, and when carried
 through the differential of `B.q` onto `ker B.P` and `B.unstableEquivKer.symm`, as in
-`NegGradientBoxChart.exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq`. -/
+`NegGradientBoxChart.eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq`. -/
 theorem map_unstableTangentEquivUnstable_eq_map_unstableEquivKer
     (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
     (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
