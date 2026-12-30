@@ -92,6 +92,8 @@ Nothing here is specific to circle actions; it is part of the general chain-mode
   `SymplecticGeometry.PLCell.d_fundamentalSingularChain`: the boundary of the fundamental chain,
   simplicial or singular, of `z` is the sum of the fundamental chains of the images of `z` under
   the incidence maps to the strata of codimension one.
+* `SymplecticGeometry.PLCell.d_circle_fundamentalSingularChain`: the fundamental singular chain
+  of the model circle is a cycle.
 * `SymplecticGeometry.PLCell.map_fundamentalSingularChainOn`: the fundamental singular chain comes
   from a singular chain of the closed stratum.
 * `SymplecticGeometry.PLCell.d_singularChainComplexπ_fundamentalSingularChainOn`,
@@ -323,6 +325,17 @@ theorem d_fundamentalSingularChain {s : X.Idx} {n : ℕ} (hn : X.dim s = n + 1)
   -- Moving to an equal degree after the triangulation homeomorphism is moving the ordered
   -- chain.
   exact (XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap _ t.prop.2 _).symm
+
+/-- The fundamental singular chain of the model circle is a cycle: its single stratum has no
+stratum below it, so the boundary formula `PLCell.d_fundamentalSingularChain` has no terms. -/
+theorem d_circle_fundamentalSingularChain (w : circle.orientation ⊤) :
+    ((singularChains (ULift.{0} ℤ)).obj (TopCat.of circle)).d 1 0
+      (circle.fundamentalSingularChain ⊤ w) = 0 := by
+  have : IsEmpty {t : circle.Idx // t < ⊤ ∧ circle.dim t = 0} :=
+    ⟨fun t ↦ t.prop.1.ne (Subsingleton.elim _ _)⟩
+  -- The degree `circle.dim ⊤` of the boundary formula is `1` by `circle_dim`, a `rfl` lemma.
+  exact (d_fundamentalSingularChain (X := circle) (s := ⊤) (n := 0) rfl w).trans
+    (finsum_of_isEmpty _)
 
 /-! ### The fundamental singular chain as a relative cycle of the closed stratum -/
 
