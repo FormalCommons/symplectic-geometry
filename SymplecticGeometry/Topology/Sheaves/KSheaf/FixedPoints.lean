@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
-public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import SymplecticGeometry.Topology.Sheaves.FixedPoints
 public import TauCeti.Topology.Sheaves.KSheaf.OfPresheaf
+import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 
 /-!
 # The K-sheaf of the subsheaf of fixed sections
@@ -30,13 +31,6 @@ neighbourhood `U` of `K`, and `φ i` fixes that section on a smaller open neighb
 
 ## Main declarations
 
-* `TopCat.Presheaf.exists_kGerm_apply_eq_of_concreteCategory`,
-  `TopCat.Presheaf.kGerm_apply_eq_kGerm_apply_iff_of_concreteCategory`: every element of the value
-  on `K` of the K-presheaf of a presheaf with values in a concrete category whose forgetful functor
-  preserves filtered colimits is a germ along `K`, and two germs agree exactly when the sections
-  agree on an open neighbourhood of `K`. These extend Tau Ceti's
-  `TopCat.Presheaf.exists_kGerm_apply_eq` and `TopCat.Presheaf.kGerm_apply_eq_kGerm_apply_iff`
-  from presheaves of types, with the same proofs.
 * `TopCat.Sheaf.kFixedPointsSubmodule F φ K`: the germs along `K` that every `φ i` fixes, as a
   submodule of the value on `K` of the K-presheaf of `F`; as a functor of `K`,
   `TopCat.Sheaf.kFixedPointsFunctor F φ`.
@@ -55,47 +49,7 @@ public section
 
 open CategoryTheory Limits TopologicalSpace Opposite
 
-universe u v w
-
-namespace TopCat.Presheaf
-
-section ConcreteCategory
-
-variable {C : Type v} [Category.{w} C] {FC : C → C → Type*} {CC : C → Type w}
-  [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory C FC]
-  [HasColimitsOfSize.{w, w} C] [PreservesFilteredColimitsOfSize.{w, w} (forget C)]
-  {X : TopCat.{w}} (P : Presheaf C X)
-
-/-- Every element of the value on `K` of the K-presheaf of a presheaf with values in a concrete
-category whose forgetful functor preserves filtered colimits is the germ of a section over an
-open neighbourhood of `K`. -/
-theorem exists_kGerm_apply_eq_of_concreteCategory {K : Compacts X}
-    (x : ToType (P.toKPresheaf.obj (op K))) :
-    ∃ (U : Opens X) (hU : (K : Set X) ⊆ U) (s : ToType (P.obj (op U))),
-      P.kGerm K U hU s = x := by
-  obtain ⟨⟨U⟩, s, rfl⟩ := Concrete.isColimit_exists_rep _ (P.isColimitToKPresheafObjCocone K) x
-  -- `kGerm` is the colimit insertion `ιToKPresheafObj`, with the neighbourhood unbundled
-  exact ⟨U.val, U.property, s, rfl⟩
-
-/-- Two sections of a presheaf with values in a concrete category whose forgetful functor
-preserves filtered colimits have the same germ along `K` exactly when they agree on an open
-neighbourhood of `K`. -/
-theorem kGerm_apply_eq_kGerm_apply_iff_of_concreteCategory {K : Compacts X} {U V : Opens X}
-    (hU : (K : Set X) ⊆ U) (hV : (K : Set X) ⊆ V) (s : ToType (P.obj (op U)))
-    (t : ToType (P.obj (op V))) :
-    P.kGerm K U hU s = P.kGerm K V hV t ↔
-      ∃ (W : Opens X) (_ : (K : Set X) ⊆ W) (iU : W ⟶ U) (iV : W ⟶ V),
-        P.map iU.op s = P.map iV.op t := by
-  refine (Concrete.isColimit_rep_eq_iff_exists _ (P.isColimitToKPresheafObjCocone K)
-    (i := op ⟨U, hU⟩) (j := op ⟨V, hV⟩) s t).trans ⟨?_, ?_⟩
-  · rintro ⟨⟨W⟩, iU, iV, h⟩
-    exact ⟨W.val, W.property, homOfLE iU.unop.le, homOfLE iV.unop.le, h⟩
-  · rintro ⟨W, hW, iU, iV, h⟩
-    exact ⟨op ⟨W, hW⟩, (homOfLE iU.le).op, (homOfLE iV.le).op, h⟩
-
-end ConcreteCategory
-
-end TopCat.Presheaf
+universe u
 
 namespace TopCat.Sheaf
 
