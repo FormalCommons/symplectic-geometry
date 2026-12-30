@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.OfMono
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
 
