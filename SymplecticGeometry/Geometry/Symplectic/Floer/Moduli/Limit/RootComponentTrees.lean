@@ -496,6 +496,14 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (u d c) = D a := by
     rw [← hb₀ j z a]
     exact sum_isAncestor_sum_energy_eq_sum_totalEnergy σ (fun ν ↦ hp (χ ν)) L hSu a
+  -- The root components at a point `z` of a level `j` with a merged tree, with their trees and
+  -- embeddings: the same at a bubbling point and at a point that does not bubble.
+  set P : ∀ j z, B j z → Prop := fun j z a ↦
+    ¬ ((∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
+      HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+        fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
+  choose K V Dl ι hK hKcov using fun j z (a : {a // P j z a}) ↦
+    (hF a.val.val).resolve_right a.property
   -- At the bubbling points: the tree at each of them along a refinement of `φF`, and one
   -- refinement `ψ₀` for the finitely many of them. Along further refinements the tree, its spheres
   -- and its embeddings stay the same; only the subsequence of the account of its levels moves.
@@ -512,23 +520,20 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     obtain ⟨y, hy, -, hyz⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
       (v := fun (a : B j z) ν ↦ f ν a) (fun ν ↦ (f ν).injective.comp Subtype.val_injective)
       (hroot j z) (hidx j z) (hs j z) (ht j z) rfl
-    -- The root components at `z` with a merged tree, with their trees and embeddings.
-    set P : B j z → Prop := fun a ↦ ¬ ((∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
-      HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-        fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-    choose K V Dl ι hK hKcov using fun a : {a // P a} ↦ (hF a.val.val).resolve_right a.property
     obtain ⟨R, U, hU, hUsum, hUW, φ, hφ, ιT, ιS, hιT, hιS, hcov⟩ := HB j (hη j) hχ hz
       (T j z hz) (hT j z hz) (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (hroot j z)
-      (hidx j z) hy hyz (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P) (S := K) (V := V)
+      (hidx j z) hy hyz (fun a ↦ hL a) (hφF.comp hψ) (fun a ↦ L a) (P := P j z) (S := K j z)
+      (V := V j z)
       (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)
-      (Q := fun a X ↦ ∃ d, IsAncestor p a.val.val d ∧ ∃ c, ι a d c = X)
-      (fun a ↦ ⟨(hK a).toIsStablePseudoholomorphic, (hK a).hasSameSpheres,
-        (hK a).hasSameSpheres.hasSphereSum_sigma_subtype,
-        fun X ↦ (hKcov a X).imp_right (·.comp_strictMono hψ)⟩)
+      (Q := fun a X ↦ ∃ d, IsAncestor p a.val.val d ∧ ∃ c, ι j z a d c = X)
+      (fun a ↦ ⟨(hK j z a).toIsStablePseudoholomorphic, (hK j z a).hasSameSpheres,
+        (hK j z a).hasSameSpheres.hasSphereSum_sigma_subtype,
+        fun X ↦ (hKcov j z a X).imp_right (·.comp_strictMono hψ)⟩)
       fun a ha ↦ ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ (not_not.1 ha).1 d hd c, (not_not.1 ha).2⟩
-    refine ⟨φ, hφ, R, U, hU, ?_, hUW, y, fun a ↦ ⟨hyz a, hy a⟩, ιT, hιT, P, K, V, Dl, ι, ιS,
-      fun a ↦ ⟨hK a, hιS a⟩, fun a ha ↦ (not_not.1 ha).1,
-      fun a d hd c ↦ by rw [(hιS a).sphere_eq, (hK a).sphere_eq d hd c],
+    refine ⟨φ, hφ, R, U, hU, ?_, hUW, y, fun a ↦ ⟨hyz a, hy a⟩, ιT, hιT, P j z, K j z, V j z,
+      Dl j z, ι j z, ιS,
+      fun a ↦ ⟨hK j z a, hιS a⟩, fun a ha ↦ (not_not.1 ha).1,
+      fun a d hd c ↦ by rw [(hιS a).sphere_eq, (hK j z a).sphere_eq d hd c],
       fun X ↦ (hcov X).imp id
         (Or.imp_left fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩)⟩
     simp only [hUsum, hD]
@@ -544,27 +549,22 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
   set Q : (OnePoint ℂ → M) → Prop := fun u ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) u ∧
     IsPseudoholomorphic OnePoint.almostComplexStructure (σ.J ((ℓ j).curve z.1)) u
   have hQ (w : M) : Q fun _ ↦ w := ⟨contMDiff_const, isPseudoholomorphic_const _ _ w⟩
-  -- The root components at `z` with a merged tree, and their trees, as at a bubbling point.
-  set P : B j z → Prop := fun a ↦ ¬ ((∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
-    HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-      fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-  choose K V Dl ι hK _ using fun a : {a // P a} ↦ (hF a.val.val).resolve_right a.property
   -- Lifts of the shifted attachment points of the root components at `z`, tending to `z`.
   obtain ⟨y, hy, -, hyz⟩ := TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none
     (v := fun (a : B j z) ν ↦ f (χ ν) a) (fun ν ↦ (f (χ ν)).injective.comp Subtype.val_injective)
     (fun a ν ↦ hroot j z a (χ ν)) (fun a ν ↦ hidx j z a (χ ν)) (fun a ↦ (hs j z a).comp hχ')
     (fun a ↦ (ht j z a).comp hχ') rfl
-  by_cases hP : ∃ a, P a
+  by_cases hP : ∃ a, P j z a
   · obtain ⟨-, -, R, U, -, hU, hUQ, hUW, -⟩ :=
       exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none (γx := fun _ ↦ γx)
       (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := fun ν ↦ x (χ ν))
       (s := B j z) (v := fun a ν ↦ f (χ ν) a) (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a)
       (fun a ν ↦ (hg ν a).1) (fun ν ↦ (f (χ ν)).injective.comp Subtype.val_injective)
       (fun a ν ↦ hroot j z a (χ ν)) (fun a ν ↦ hidx j z a (χ ν)) hy hyz he.continuous he_inj
-      ((hw j).comp_tendsto hχ') hz (Q := Q) hQ hP (S := K) (V := V)
+      ((hw j).comp_tendsto hχ') hz (Q := Q) hQ hP (S := K j z) (V := V j z)
       (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)
-      (fun a ↦ ⟨(hK a).toIsStableAttached, fun X ↦ ⟨(hK a).contMDiff X,
-        hb₀ j z a.val ▸ (hK a).isPseudoholomorphic X⟩, (hK a).hasSameSpheres⟩)
+      (fun a ↦ ⟨(hK j z a).toIsStableAttached, fun X ↦ ⟨(hK j z a).contMDiff X,
+        hb₀ j z a.val ▸ (hK j z a).isPseudoholomorphic X⟩, (hK j z a).hasSameSpheres⟩)
       fun a ha ⟨⟨d, hd⟩, c⟩ ↦ (not_not.1 ha).1 d hd c
     refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW⟩
     -- The energies over the joined tree, regrouped over the components and their descendants.
