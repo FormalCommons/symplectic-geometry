@@ -58,7 +58,8 @@ the obstruction spaces in one universe `Type w` (the sheaves of
 `SymplecticGeometry.EquivariantStructure` live over spaces of the universe of `k`):
 
 * `TauCeti.ImplicitAtlas.Core.regZeroSet`: the regular zero set
-  `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, which `Γ_I` maps to itself
+  `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, closed in `X_I^reg`
+  (`TauCeti.ImplicitAtlas.Core.isClosed_regZeroSet`), which `Γ_I` maps to itself
   (`TauCeti.ImplicitAtlas.Core.mapsTo_regLocusAct_regZeroSet`), so that `Γ_I` acts on it
   (`TauCeti.ImplicitAtlas.Core.regZeroSetAct`);
 * `TauCeti.ImplicitAtlas.Core.regZeroSetFootprint`: the footprint map `Z_I → V_I`, onto, open
@@ -179,6 +180,11 @@ def regZeroSet (I : Finset A) : Set (𝒜.regLocus I) :=
 theorem mem_regZeroSet {I : Finset A} {x : 𝒜.regLocus I} :
     x ∈ 𝒜.regZeroSet I ↔ (x : T I) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I :=
   Iff.rfl
+
+/-- The regular zero set `Z_I` is closed in `X_I^reg`: it is the preimage of the zero set of the
+continuous Kuranishi maps `s_α`, `α ∈ I`. -/
+theorem isClosed_regZeroSet (I : Finset A) : IsClosed (𝒜.regZeroSet I) :=
+  (isClosed_kuranishiZeroSet (𝒜.continuous_kuranishi I)).preimage continuous_subtypeVal
 
 /-- The action of `Γ_I` on `X_I^reg` maps the regular zero set `Z_I` to itself. -/
 theorem mapsTo_regLocusAct_regZeroSet (I : Finset A) (g : (α : I) → Γ α) :

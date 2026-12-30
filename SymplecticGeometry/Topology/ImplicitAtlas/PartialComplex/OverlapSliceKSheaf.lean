@@ -23,14 +23,14 @@ orientation K-sheaf relative to its boundary, `K ↦ Hₙ(Y_IJ, Y_IJ ∖ K; k)`
 (`SymplecticGeometry.orientationRelBoundaryKSheaf`).
 
 This file reads the extension by zero `j_! j^* 𝓞_IJ` from `L°` as a K-sheaf on `L`: its value on a
-compact `L' ⊆ L` is `Hom(o, Hₙ(Y_IJ, Y_IJ ∖ c(L'); k))`, naturally in `L'`.
+compact `L' ⊆ L` is `Hom(o, Hₙ(Y_IJ, Y_IJ ∖ c(L'); k))`, naturally in `L'`. It uses that `L` is
+locally compact (`TauCeti.ImplicitAtlasWithBoundary.locallyCompactSpace_regZeroSetOverlap`), so
+that sheaves on `L` are K-sheaves (`TopCat.sheafEquivKSheaf`), and that `c` is injective
+(`TauCeti.ImplicitAtlasWithBoundary.injective_regZeroSetOverlapSliceMap`), both in
+`PartialComplex/OverlapSliceOrientation.lean`.
 
 ## Main definitions and results
 
-* `TauCeti.ImplicitAtlasWithBoundary.locallyCompactSpace_regZeroSetOverlap`: `L` is locally
-  compact, as an open subset of the closed subset `Z_J` of the manifold `X_J^reg`; so sheaves on
-  `L` are K-sheaves (`TopCat.sheafEquivKSheaf`).
-* `TauCeti.ImplicitAtlasWithBoundary.injective_regZeroSetOverlapSliceMap`: `c` is injective.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceRelBoundaryKSheafIso k h hf`: for
   `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, the isomorphism from the K-sheaf of
   `j_! j^* 𝓞_IJ` to the twist `Hom(o, c^* -)` (`TopCat.KSheaf.compose` of `ihom o` and
@@ -70,32 +70,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-
-/-- **The zeros above `V_I ∩ V_J` are locally compact**: the preimage `L` in the regular zero set
-`Z_J` of the open `footprintInter J I` of `V_J` is locally compact, as an open subset of `Z_J`,
-which is closed in the manifold `X_J^reg` as the zero set of the continuous Kuranishi maps. -/
-instance locallyCompactSpace_regZeroSetOverlap (I J : Finset A) :
-    LocallyCompactSpace ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
-      (𝒜.footprintInter J I)) := by
-  let := 𝒜.regLocusChartedSpace J
-  have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim J))
-    (𝒜.regLocus J)
-  -- `Z_J` is closed in `X_J^reg`, as the zero set of the continuous Kuranishi maps
-  have hZ : IsClosed (𝒜.regZeroSet J) := by
-    rw [show 𝒜.regZeroSet J = Subtype.val ⁻¹' kuranishiZeroSet 𝒜.kuranishi ∅ J from
-      Set.ext fun _ ↦ 𝒜.mem_regZeroSet]
-    exact (isClosed_kuranishiZeroSet (𝒜.continuous_kuranishi J)).preimage continuous_subtypeVal
-  have := hZ.isClosedEmbedding_subtypeVal.locallyCompactSpace
-  exact ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
-    (𝒜.footprintInter J I)).isOpen.isOpenEmbedding_subtypeVal.locallyCompactSpace
-
-/-- For `I ⊆ J`, the inclusion `c = regZeroSetOverlapSliceMap h` of the zeros `L` above
-`V_I ∩ V_J` into the slice `Y_IJ = regLocusSlice h` is injective. -/
-theorem injective_regZeroSetOverlapSliceMap {I J : Finset A} (h : I ⊆ J) :
-    Function.Injective (𝒜.regZeroSetOverlapSliceMap h) := fun x y hxy ↦ by
-  have := congrArg (fun z : 𝒜.regLocusSlice h ↦ (z : 𝒜.regLocus J)) hxy
-  exact Subtype.ext (Subtype.ext ((𝒜.coe_regZeroSetOverlapSliceMap_apply h x).symm.trans
-    (this.trans (𝒜.coe_regZeroSetOverlapSliceMap_apply h y))))
 
 variable (k : Type w) [CommRing k]
 
