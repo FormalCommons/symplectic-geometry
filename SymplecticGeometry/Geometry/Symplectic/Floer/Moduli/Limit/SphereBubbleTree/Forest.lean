@@ -239,6 +239,25 @@ theorem IsMergedTreePoint.of_isAncestor {b : Fin k} {s : Σ d, Option (T d).ι}
     IsMergedTreePoint x p f g L T u a s w :=
   ⟨hab.trans h.1, h.2⟩
 
+/-- Let `d` be `a` or a descendant of it, let `Rd` and `q` be readings and centres of the levels of
+`T d`, and let `j i` be children of `d`. A point of the merged tree of the single component `d`
+from the source `s`, for these readings and centres and for the points of the children `j i` on
+`d` (`BubbleLevelTree.IsMergedLevelPoint`), is a point of the merged tree of `a` from `⟨d, s⟩`. -/
+theorem isMergedTreePoint_of_isMergedLevelPoint {κ : Type*} {j : κ → Fin k}
+    (hj : ∀ i, p (j i) = Option.some d) (had : IsAncestor p a d)
+    {Rd : (T d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} {q : (T d).ι → ℕ → ℝ × ℝ}
+    (hRd : (L d).IsLevelReadings (T d) (u d) Rd q) {s : Option (T d).ι}
+    (h : (T d).IsMergedLevelPoint (fun i ν ↦ (g ν d).symm
+      ((x ν).domain.flagPointToward (f ν d) (f ν (j i)))) Rd q s w) :
+    IsMergedTreePoint x p f g L T u a ⟨d, s⟩ w := by
+  cases s with
+  | none =>
+    exact isMergedTreePoint_mk_none_iff.2
+      ⟨had, (isMergedLevelPoint_none_iff.1 h).imp id fun ⟨i, h⟩ ↦ ⟨j i, hj i, h⟩⟩
+  | some c =>
+    exact isMergedTreePoint_mk_some_iff.2
+      ⟨had, Rd, q, hRd, (isMergedLevelPoint_some_iff.1 h).imp (fun ⟨i, h⟩ ↦ ⟨j i, hj i, h⟩) id⟩
+
 end IsMergedTreePoint
 
 open Classical in
@@ -408,12 +427,9 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
           (m.isFullSubtreeEmbedding_ιK ⟨b, hb, hPb⟩).toIsLevelMap).mono id
           fun _ _ h ↦ h.of_isAncestor hab)
     · -- A constant level of a tree of rescaled differences at `a`.
-      refine .inr (hX.mono (fun s ↦ ⟨a, s⟩) fun s z hz ↦ ?_)
-      rcases s with _ | c
-      · exact isMergedTreePoint_mk_none_iff.2
-          ⟨.rfl, hz.imp id fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩⟩
-      · exact isMergedTreePoint_mk_some_iff.2 ⟨.rfl, m.Rd, m.q, m.isLevelReadings,
-          hz.imp (fun ⟨b, h⟩ ↦ ⟨b.val, b.property.1, h⟩) id⟩
+      exact .inr (hX.mono (fun s ↦ ⟨a, s⟩) fun _ _ hz ↦
+        isMergedTreePoint_of_isMergedLevelPoint (j := Subtype.val) (fun b ↦ b.property.1) .rfl
+          m.isLevelReadings hz)
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
       hU.hasSphereSum_sigma_subtype⟩
