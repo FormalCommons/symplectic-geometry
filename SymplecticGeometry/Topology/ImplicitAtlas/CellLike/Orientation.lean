@@ -71,8 +71,8 @@ of `σ.restrictAtlas s` by `Iic s` (`CellLike/Restrict/Basic.lean`):
   `restrictNormalPushforwardIso s I t` (`pushforward_mapIso_restrictNormalIso`), which is built
   from the transports `restrictRegLocusOrientationSheafIso` and
   `restrictRegStratumIicOrientationSheafIso`, the inverse of `normalIso I s` pulled back to
-  `Y_I^t`, and `restrictLineNormalIso s I t`, which is the currying
-  `Sheaf.sheafComposeIhomTensorIso`, the base change
+  `Y_I^t`, and `restrictLineNormalIso s I t`, which is the composite of the inverse of
+  the currying `Sheaf.sheafComposeIhomTensorIso`, the twist along the base change
   `restrictLineBaseChangeIso : (k ⊗ o_s) ⊗ (k ⊗ (o_t ⊗ o_s^∨)) ≅ k ⊗ o_t` of the contraction
   `Module.Invertible.leftCancelRightDualEquiv`, and `normalIso I t`
   (`restrictNormalPushforwardIso_def`, `restrictLineNormalIso_def`);
@@ -723,8 +723,8 @@ theorem restrictNormalPushforwardIso_def :
   (rfl)
 
 /-- The morphism of `restrictNormalPushforwardIso`, as the composite of the morphisms of its
-steps, with the twist by `restrictLineBaseChangeIso` written as the precomposition with its
-inverse. -/
+steps, in which the restricted-line steps appear as `(o.restrictLineNormalIso s I t).hom`;
+`restrictLineNormalIso_hom` unfolds them. -/
 theorem restrictNormalPushforwardIso_hom :
     letI := (σ.restrictAtlas s).regLocusChartedSpace I
     letI := 𝒜.regLocusChartedSpace I
