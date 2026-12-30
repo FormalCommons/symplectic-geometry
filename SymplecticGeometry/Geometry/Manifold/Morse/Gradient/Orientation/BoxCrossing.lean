@@ -114,13 +114,9 @@ theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
       B.addL w₀ ∈ B.q.target →
-      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
-      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      (B.MapsToBox δ (Ici 0) w₀ ∧
+        ∀ u, 0 ≤ u → B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, B.MapsToBox δ (Icc 0 (t n)) (w n)) →
       Tendsto (fun n ↦ negGradientFlow g hf (t n) (B.read (w n))) atTop (𝓝 x₀) →
       ∃ ψ : ℕ → V →L[ℝ] H, Tendsto ψ atTop (𝓝 0) ∧ ∀ᶠ n in atTop,
         Submodule.map (((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e
@@ -175,7 +171,7 @@ theorem eventually_exists_tendsto_zero_map_range_prod_eq_and_orientation_map_eq
   set y := B.read (w n)
   set x := negGradientFlow g hf (t n) y
   have hy : y ∈ B.q.source := B.read_mem_source hwq
-  have hxq : x ∈ B.q.source := (hwn (t n) ⟨ht0, le_rfl⟩).1
+  have hxq : x ∈ B.q.source := hwn.mem_source ⟨ht0, le_rfl⟩
   have hφd (u : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (negGradientFlow g hf u) :=
     contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf u
   -- The derivative of the passage, read in the chart `B.q` at both ends.
