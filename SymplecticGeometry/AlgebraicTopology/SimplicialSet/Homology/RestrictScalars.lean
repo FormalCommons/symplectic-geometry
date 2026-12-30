@@ -111,7 +111,7 @@ theorem restrictScalarsChainMap_f_ιChainComplex (X : SSet.{u}) {n : ℕ} (x : X
 
 /-- The change of coefficients along `g` commutes with the chain maps induced by maps of
 simplicial sets. -/
-@[reassoc]
+@[reassoc, elementwise]
 theorem chainComplexMap_f_restrictScalarsChainMap {X Y : SSet.{u}} (h : X ⟶ Y) (n : ℕ) :
     (chainComplexMap h M).f n ≫ (restrictScalarsChainMap f g Y).f n =
       (restrictScalarsChainMap f g X).f n ≫
