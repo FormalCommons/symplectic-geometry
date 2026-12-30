@@ -291,9 +291,9 @@ def IsSaturated.homologyIso (n : ℕ) :
 
 /-- `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIso` is
 `SymplecticGeometry.CircleMFSet.IsSaturated.homologyIsoBorel`, followed by
-`TopPair.singularHomologyIsoOfIsEmpty`, the identification of the relative singular homology
-of the pair $(B(X), \emptyset)$ with the value of `TopPair.singularHomologyFunctor`, and the
-inverse of `circleChains.homologyIso`. -/
+`TopPair.singularHomologyIsoOfIsEmpty` for the Borel pair of $(X, \emptyset)$, the identification
+of its relative homology with the value of `TopPair.singularHomologyFunctor`
+(`TopPair.singularHomologyFunctor_obj`), and the inverse of `circleChains.homologyIso`. -/
 theorem IsSaturated.homologyIso_hom (n : ℕ) :
     (hY.homologyIso X R n).hom =
       (hY.homologyIsoBorel X R n).hom ≫
