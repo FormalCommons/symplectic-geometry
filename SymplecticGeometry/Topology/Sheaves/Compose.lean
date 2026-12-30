@@ -150,6 +150,8 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
   `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app`, and solved for
   the pullback by `f` of the isomorphism along `g`,
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app`.
+* `TopCat.Sheaf.pullback_map_comp_pullbackSheafComposeIso_hom_app_comp_of_comp_eq`: pulling
+  back a morphism into `G ∘ j^* F` along a composite `a ≫ b` in two steps.
 * `TopCat.Sheaf.pullbackSheafComposeComparison_app_id`: the comparison along `𝟙 X`, read through
   `TopCat.Sheaf.pullbackIdIso`, with its form for the isomorphism,
   `TopCat.Sheaf.pullbackSheafComposeIso_hom_app_id`.
@@ -1232,6 +1234,58 @@ theorem pullbackSheafComposeIso_app_trans_sheafCompose_mapIso_comp
     Iso.inv_hom_id_app_assoc]
 
 end PullbackComp
+
+section Paste
+
+variable {A : Type v} {B : Type w} [Category.{u} A] [Category.{u} B]
+  {FA : A → A → Type*} {CA : A → Type u} [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)]
+  [ConcreteCategory.{u} A FA] [HasColimits A] [HasLimits A]
+  [PreservesLimits (CategoryTheory.forget A)] [PreservesFilteredColimits (CategoryTheory.forget A)]
+  [(CategoryTheory.forget A).ReflectsIsomorphisms]
+  {FB : B → B → Type*} {CB : B → Type u} [∀ X Y, FunLike (FB X Y) (CB X) (CB Y)]
+  [ConcreteCategory.{u} B FB] [HasColimits B] [HasLimits B]
+  [PreservesLimits (CategoryTheory.forget B)] [PreservesFilteredColimits (CategoryTheory.forget B)]
+  [(CategoryTheory.forget B).ReflectsIsomorphisms]
+  (G : A ⥤ B) {W V U Z : TopCat.{u}} {a : W ⟶ V} {b : V ⟶ U} {c : W ⟶ U} (e : a ≫ b = c)
+  {j : U ⟶ Z} {jV : V ⟶ Z} {jW : W ⟶ Z} (hV : b ≫ j = jV) (hW : c ≫ j = jW) (hW' : a ≫ jV = jW)
+  [(Opens.grothendieckTopology W).HasSheafCompose G]
+  [(Opens.grothendieckTopology V).HasSheafCompose G]
+  [(Opens.grothendieckTopology U).HasSheafCompose G]
+  [∀ x : W, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+  [∀ y : V, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+  [∀ z : U, PreservesColimitsOfShape (OpenNhds z)ᵒᵖ G]
+
+/-- Pulling back a morphism `θ : H ⟶ G ∘ j^* F` along a composite `c = a ≫ b` and transporting it
+to `G ∘ a^* jV^* F`, for factorizations `b ≫ j = jV`, `c ≫ j = jW` and `a ≫ jV = jW`, is the
+identification `c^* H ≅ a^* b^* H` followed by the pullback along `a` of `b^* θ` transported to
+`G ∘ jV^* F`. -/
+theorem pullback_map_comp_pullbackSheafComposeIso_hom_app_comp_of_comp_eq (F : Z.Sheaf A)
+    {H : U.Sheaf B} (θ : H ⟶ (sheafCompose _ G).obj ((pullback A j).obj F)) :
+    (pullback B c).map θ ≫ (pullbackSheafComposeIso G c).hom.app ((pullback A j).obj F) ≫
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A hW).hom.app F) ≫
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A hW').inv.app F) ≫
+      (pullbackSheafComposeIso G a).inv.app ((pullback A jV).obj F) =
+    (pullbackCompIsoOfEq B e).inv.app H ≫ (pullback B a).map ((pullback B b).map θ ≫
+      (pullbackSheafComposeIso G b).hom.app ((pullback A j).obj F) ≫
+      (sheafCompose _ G).map ((pullbackCompIsoOfEq A hV).hom.app F)) := by
+  rw [← cancel_epi ((pullbackCompIsoOfEq B e).hom.app H), Iso.hom_inv_id_app_assoc,
+    ← pullbackCompIsoOfEq_hom_naturality_assoc]
+  simp only [Functor.map_comp]
+  congr 1
+  rw [pullbackCompIsoOfEq_hom_app_comp_pullbackSheafComposeIso_hom_app_assoc G e]
+  congr 1
+  rw [← cancel_mono ((pullbackSheafComposeIso G a).hom.app _)]
+  simp only [Category.assoc, Iso.inv_hom_id_app]
+  rw [pullbackSheafComposeIso_hom_naturality]
+  congr 1
+  -- `erw`: the identities sit at objects written through composite functors, `(F ⋙ G).obj X`,
+  -- which `rw` does not unfold
+  erw [Category.comp_id]
+  simp only [← Functor.map_comp]
+  rw [← pullbackCompIsoOfEq_hom_app_comp_assoc hV hW' e hW, Iso.hom_inv_id_app]
+  erw [Category.comp_id]
+
+end Paste
 
 section PullbackIhomTensor
 
