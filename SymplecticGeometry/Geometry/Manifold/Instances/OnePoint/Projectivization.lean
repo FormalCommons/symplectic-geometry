@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import Mathlib.Geometry.Manifold.ContMDiff.Constructions
 
 /-!
 # Homogeneous coordinates on the projective line
@@ -16,6 +17,14 @@ Mathlib identifies the projective line `OnePoint K` with `ℙ K (Fin 2 → K)` b
 by its affine coordinate `OnePoint.affineChart` and its inverted coordinate `OnePoint.invChart`.
 This file relates homogeneous coordinates to these two charts, with few imports, so that files
 that only need these facts do not pull in the geometry of the Riemann sphere.
+
+## Main definitions
+
+* `OnePoint.chartHomogeneous a b`: homogeneous coordinates of `b` read in the chart at `a`,
+  `![affineChart b, 1]` for finite `a` and `![1, invChart b]` for `a = ∞`. They are nonzero
+  (`OnePoint.chartHomogeneous_ne_zero`), are coordinates of `b` on the source of the chart at `a`
+  (`OnePoint.equivProjectivization_eq_mk_chartHomogeneous`), and are `C^n` in `b` wherever the
+  chart at `a` is (`OnePoint.contMDiffWithinAt_chartHomogeneous_comp`).
 
 ## Main results
 
@@ -35,8 +44,8 @@ that only need these facts do not pull in the geometry of the Riemann sphere.
   of `OnePoint 𝕜'` that moves `C^n` over a manifold over a field `𝕜`, over which `𝕜'` is a
   normed space, has, near each parameter, homogeneous coordinates that are `C^n` there. This is
   the analogue of Tau Ceti's `OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk`,
-  whose parameter space is a manifold over `𝕜'` itself; the proof reads the map in the affine
-  chart or the inverted chart.
+  whose parameter space is a manifold over `𝕜'` itself; its coordinates are those of the point in
+  the chart at its value at the given parameter.
 -/
 
 public section
@@ -75,6 +84,56 @@ theorem equivProjectivization_eq_mk_invChart {x : OnePoint 𝕜'}
   rw [← Equiv.eq_symm_apply, equivProjectivization_symm_mk_eq_invChart_symm _ one_ne_zero, div_one,
     invChart.left_inv (by simpa using hx)]
 
+section ChartHomogeneous
+
+omit [DecidableEq 𝕜']
+
+open scoped Classical in
+/-- **Homogeneous coordinates in the chart at `a`.** For a point `b` of `OnePoint 𝕜'`, the vector
+`![affineChart b, 1]` if `a` is finite, and `![1, invChart b]` if `a = ∞`. On the source of the
+chart at `a` these are homogeneous coordinates of `b`
+(`OnePoint.equivProjectivization_eq_mk_chartHomogeneous`), smooth in `b`
+(`OnePoint.contMDiffWithinAt_chartHomogeneous_comp`). -/
+noncomputable def chartHomogeneous (a b : OnePoint 𝕜') : Fin 2 → 𝕜' :=
+  if a = ∞ then ![1, invChart b] else ![affineChart b, 1]
+
+/-- In the chart at `∞`, the homogeneous coordinates of `b` are `![1, invChart b]`. -/
+@[simp]
+theorem chartHomogeneous_infty (b : OnePoint 𝕜') : chartHomogeneous ∞ b = ![1, invChart b] := by
+  simp [chartHomogeneous]
+
+/-- In the chart at a finite point, the homogeneous coordinates of `b` are
+`![affineChart b, 1]`. -/
+@[simp]
+theorem chartHomogeneous_coe (a : 𝕜') (b : OnePoint 𝕜') :
+    chartHomogeneous (a : OnePoint 𝕜') b = ![affineChart b, 1] := by
+  simp [chartHomogeneous]
+
+/-- The homogeneous coordinates in a chart are nonzero. -/
+theorem chartHomogeneous_ne_zero (a b : OnePoint 𝕜') : chartHomogeneous a b ≠ 0 := by
+  induction a using OnePoint.rec with
+  | infty => simp
+  | coe a => simp
+
+end ChartHomogeneous
+
+/-- **The coordinates in the chart at `a` are homogeneous coordinates** of every point `b` of the
+source of the chart at `a`, under Mathlib's identification of `OnePoint 𝕜'` with
+`ℙ 𝕜' (Fin 2 → 𝕜')`. -/
+theorem equivProjectivization_eq_mk_chartHomogeneous {a b : OnePoint 𝕜'}
+    (hb : b ∈ (chartAt 𝕜' a).source) :
+    equivProjectivization 𝕜' b =
+      Projectivization.mk 𝕜' (chartHomogeneous a b) (chartHomogeneous_ne_zero a b) := by
+  induction a using OnePoint.rec with
+  | infty =>
+    rw [chartAt_infty, invChart_source] at hb
+    simp only [chartHomogeneous_infty]
+    exact equivProjectivization_eq_mk_invChart hb
+  | coe a =>
+    rw [chartAt_coe, affineChart_source] at hb
+    simp only [chartHomogeneous_coe]
+    rw [← equivProjectivization_apply_coe, coe_affineChart_of_ne_infty hb]
+
 variable [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
   {I : ModelWithCorners 𝕜 E H} [TopologicalSpace M] [ChartedSpace H M] {n : WithTop ℕ∞}
 
@@ -106,33 +165,53 @@ theorem contMDiffAt_iff_of_eq_infty {f : M → OnePoint 𝕜'} {x : M} (hx : f x
   rw [contMDiffAt_iff_target, hx]
   simp only [mfld_simps, chartAt_infty]
 
+omit [DecidableEq 𝕜'] in
+/-- **Smoothness of homogeneous coordinates in a chart.** If `f : M → OnePoint 𝕜'`, read in the
+chart at `a`, is `C^n` within `s` at `x`, then so are its homogeneous coordinates
+`chartHomogeneous a (f y)` in that chart. Here `OnePoint 𝕜'` is modelled on `𝓘(𝕜, 𝕜')`, over a
+field `𝕜` over which `𝕜'` is a normed space. -/
+theorem contMDiffWithinAt_chartHomogeneous_comp {a : OnePoint 𝕜'} {f : M → OnePoint 𝕜'}
+    {s : Set M} {x : M} (hf : ContMDiffWithinAt I 𝓘(𝕜, 𝕜') n (fun y ↦ chartAt 𝕜' a (f y)) s x) :
+    ContMDiffWithinAt I 𝓘(𝕜, Fin 2 → 𝕜') n (fun y ↦ chartHomogeneous a (f y)) s x := by
+  refine contMDiffWithinAt_pi_module_iff.2 fun i ↦ ?_
+  induction a using OnePoint.rec with
+  | infty =>
+    rw [chartAt_infty] at hf
+    fin_cases i
+    · simpa using contMDiffWithinAt_const
+    · simpa using hf
+  | coe a =>
+    rw [chartAt_coe] at hf
+    fin_cases i
+    · simpa using hf
+    · simpa using contMDiffWithinAt_const
+
+omit [DecidableEq 𝕜'] in
+/-- **Smoothness of homogeneous coordinates in a chart.** If `f : M → OnePoint 𝕜'`, read in the
+chart at `a`, is `C^n` at `x`, then so are its homogeneous coordinates `chartHomogeneous a (f y)`
+in that chart. Here `OnePoint 𝕜'` is modelled on `𝓘(𝕜, 𝕜')`, over a field `𝕜` over which `𝕜'`
+is a normed space. -/
+theorem contMDiffAt_chartHomogeneous_comp {a : OnePoint 𝕜'} {f : M → OnePoint 𝕜'} {x : M}
+    (hf : ContMDiffAt I 𝓘(𝕜, 𝕜') n (fun y ↦ chartAt 𝕜' a (f y)) x) :
+    ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n (fun y ↦ chartHomogeneous a (f y)) x :=
+  contMDiffWithinAt_chartHomogeneous_comp hf
+
 /-- **Local homogeneous coordinates of a moving point of the projective line.** If
 `f : M → OnePoint 𝕜'` is `C^n` at `x₀`, with `OnePoint 𝕜'` modelled on `𝓘(𝕜, 𝕜')`, then near `x₀`
-the point `f x` has nonzero homogeneous coordinates that are `C^n` at `x₀`. The parameter space is
-a manifold over a field `𝕜` over which `𝕜'` is a normed space. -/
+the point `f x` has nonzero homogeneous coordinates that are `C^n` at `x₀`; they are its
+coordinates `chartHomogeneous (f x₀) (f x)` in the chart at `f x₀`. The parameter space is a
+manifold over a field `𝕜` over which `𝕜'` is a normed space. -/
 theorem exists_contMDiffAt_eventually_equivProjectivization_eq_mk_of_normedSpace
     {f : M → OnePoint 𝕜'} {x₀ : M} (hf : ContMDiffAt I 𝓘(𝕜, 𝕜') n f x₀) :
     ∃ v : M → Fin 2 → 𝕜', ContMDiffAt I 𝓘(𝕜, Fin 2 → 𝕜') n v x₀ ∧
       ∀ᶠ x in 𝓝 x₀, ∃ h : v x ≠ 0,
         equivProjectivization 𝕜' (f x) = Projectivization.mk 𝕜' (v x) h := by
-  rcases eq_or_ne (f x₀) ∞ with h | h
-  · obtain ⟨hf, hf'⟩ := (contMDiffAt_iff_of_eq_infty h).1 hf
-    refine ⟨fun x ↦ ![1, invChart (f x)], ?_, ?_⟩
-    · refine contMDiffAt_pi_module_iff.2 fun i ↦ ?_
-      fin_cases i
-      · exact contMDiffAt_const
-      · exact hf'
-    · filter_upwards [hf.eventually_ne (by simp [h] : f x₀ ≠ ((0 : 𝕜') : OnePoint 𝕜'))]
-        with x hx
-      exact ⟨by simp, equivProjectivization_eq_mk_invChart hx⟩
-  · obtain ⟨hf, hf'⟩ := (contMDiffAt_iff_of_ne_infty h).1 hf
-    refine ⟨fun x ↦ ![affineChart (f x), 1], ?_, ?_⟩
-    · refine contMDiffAt_pi_module_iff.2 fun i ↦ ?_
-      fin_cases i
-      · exact hf'
-      · exact contMDiffAt_const
-    · filter_upwards [hf.eventually_ne h] with x hx
-      exact ⟨by simp, by rw [← equivProjectivization_apply_coe, coe_affineChart_of_ne_infty hx]⟩
+  have hc : ContMDiffAt I 𝓘(𝕜, 𝕜') n (chartAt 𝕜' (f x₀) ∘ f) x₀ := by
+    simpa only [mfld_simps] using (contMDiffAt_iff_target.1 hf).2
+  refine ⟨fun x ↦ chartHomogeneous (f x₀) (f x), contMDiffAt_chartHomogeneous_comp hc, ?_⟩
+  filter_upwards [hf.continuousAt.preimage_mem_nhds
+    ((chartAt 𝕜' (f x₀)).open_source.mem_nhds (mem_chart_source 𝕜' (f x₀)))] with x hx
+  exact ⟨chartHomogeneous_ne_zero _ _, equivProjectivization_eq_mk_chartHomogeneous hx⟩
 
 end NormedSpace
 
