@@ -279,6 +279,9 @@ theorem stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMa
     rw [boundarySliceOrientationSheafMap_def]
     simp only [Φ₁, Category.assoc]
     rfl
+  -- `hT` is stated at the point `(TopCat.isoOfHomeo φ).hom x`, which is `φ x` only by unfolding,
+  -- and the identification of the stalks at the two points that ends it is the identity by
+  -- unfolding
   have hT := ConcreteCategory.congr_hom
     (stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom k
       𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) φ jC
