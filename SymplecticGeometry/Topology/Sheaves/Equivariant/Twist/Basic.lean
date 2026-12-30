@@ -172,16 +172,16 @@ theorem comap_twist {H : Type*} [Group H] (e : EquivariantStructure ρ F)
 structure with that of `e`: twisting by `k` with the trivial action changes nothing. -/
 theorem twist_trivial_iso_hom_app_comp (e : EquivariantStructure ρ F) (g : G) (V : Opens Y) :
     ((e.twist (Representation.trivial k G k)).iso g).hom.app (op V) ≫
-        (Sheaf.sheafComposeIhomUnitIso F).hom.hom.app (op V) =
-      (Sheaf.sheafComposeIhomUnitIso F).hom.hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
+        (Sheaf.sheafComposeIhomUnitIso.hom.app F).hom.app (op V) =
+      (Sheaf.sheafComposeIhomUnitIso.hom.app F).hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
         (e.iso g).hom.app (op V) := by
   ext φ
   -- a term: a section of `Hom(k, F)` is a linear map out of `k` only after unfolding, so the
   -- goals that `rw` would produce do not typecheck without it
-  exact (Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply _ _ _).trans
+  exact (Sheaf.sheafComposeIhomUnitIso_hom_app_hom_app_apply _ _ _).trans
     ((congrArg (fun f ↦ f 1) (e.twist_iso_hom_app_apply _ g V φ)).trans
       (congrArg ((e.iso g).hom.app (op V))
-        (Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply _ _ _).symm))
+        (Sheaf.sheafComposeIhomUnitIso_hom_app_hom_app_apply _ _ _).symm))
 
 end Twist
 

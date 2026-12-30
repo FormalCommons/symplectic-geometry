@@ -242,6 +242,9 @@ map. Read through Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` for the inclusions
 `regZeroSetSliceOrientationIso h` on the stalks at `j z`, read through `stalkPullbackIso` for `w`
 and `ψ`, between the identifications of the stalks of `𝓕_J` at the equal points `z` and `w (j z)`
 of `Z_J`, and of `𝓕_I` at the equal points `ψ (j z)` and `p z` of `Z_I`. -/
+-- The equations of points under `eqToHom` are the pointwise lemmas, ascribed to the points as
+-- the neighbouring stalks spell them: a proof through `ConcreteCategory.congr_hom` of an
+-- equation of composites would leave a map of a composite in the generated `_apply`.
 @[reassoc, elementwise]
 theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationIso_hom
     {I J : Finset A} (h : I ⊆ J)
@@ -261,8 +264,12 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationI
             Set (𝒜.regZeroSet I))))
           (𝒜.regZeroSetTwistedOrientationSheaf k I) (𝒜.regZeroSetOverlapHom h z)).inv =
       eqToHom (congrArg (Presheaf.stalk (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k J)))
-          ((ConcreteCategory.congr_hom (𝒜.regZeroSetOverlapInclusion_comp_ofHom_subtypeVal h)
-            z).symm.trans (TopCat.comp_app _ _ z))) ≫
+          (Eq.symm (𝒜.coe_regZeroSetOverlapInclusion_apply h z) :
+            ofHom (ContinuousMap.subtypeVal
+                ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I) :
+                  Set (𝒜.regZeroSet J))) z =
+              ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h))
+                (𝒜.regZeroSetOverlapInclusion h z))) ≫
         (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
           (𝒜.regZeroSetTwistedOrientationSheaf k J) (𝒜.regZeroSetOverlapInclusion h z)).hom ≫
         (Presheaf.stalkFunctor _ (𝒜.regZeroSetOverlapInclusion h z)).map
@@ -271,8 +278,11 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationI
           (𝒜.regZeroSetTwistedOrientationSheaf k I) (𝒜.regZeroSetOverlapInclusion h z)).inv ≫
         eqToHom (congrArg
           (Presheaf.stalk (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)))
-          ((TopCat.comp_app _ _ z).symm.trans (ConcreteCategory.congr_hom
-            (𝒜.regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint h) z))) := by
+          (Eq.symm (𝒜.coe_regZeroSetOverlapHom_apply h z) :
+            ofHom (𝒜.regZeroSetSliceFootprint h) (𝒜.regZeroSetOverlapInclusion h z) =
+              ofHom (ContinuousMap.subtypeVal
+                ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.footprintInter I J) :
+                  Set (𝒜.regZeroSet I))) (𝒜.regZeroSetOverlapHom h z))) := by
   have h3 := (Iso.eq_inv_comp _).2
     (Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfComm_hom_app
       (𝒜.regZeroSetOverlapInclusion_comp_ofHom_regZeroSetSliceFootprint h)
