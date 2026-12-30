@@ -25,13 +25,15 @@ cohomology in degree `q` is the module of invariants of the action of `Γ_B` on 
 degree `q` of the mapping cone of the map of all relative chains, with coefficients in
 `o_(E_B)^∨` and extended to `ℤ` in the cochain degrees `n - •`, naturally in `K`.
 
-* `TauCeti.ImplicitAtlasWithBoundary.absolutePartialSliceConeAction`: the K-presheaf, with values
-  in actions of `Γ_B` on cochain complexes, of these mapping cones of relative chains;
+* `TauCeti.ImplicitAtlasWithBoundary.absolutePartialSliceChainActionInclusion`: the map, natural
+  in `K`, of the extended actions of `Γ_B` on relative chains whose mapping cones are taken; their
+  mapping cone functors form `CategoryTheory.NatTrans.mappingConeFunctorFunctor` of this map;
 * `TauCeti.ImplicitAtlasWithBoundary.absolutePartialSliceInvariantHomology`: the K-presheaf of the
   invariants of the action on their cohomology in degree `q`;
 * `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexHomologyIso`: the
-  isomorphism from the cohomology of the absolute partial slice complex to it, and
-  `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexHomologyIso_hom_app_π`,
+  isomorphism from the cohomology of the absolute partial slice complex to it, its component at
+  `K`, `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexHomologyIso_hom_app`,
+  and `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexHomologyIso_hom_app_π`,
   which describes it on sections: followed by the projection from the invariants, it is the map
   induced on cohomology by the map of mapping cones whose components are the inclusions of the
   invariant chains.
@@ -101,6 +103,29 @@ theorem absolutePartialSliceChainActionInclusion_app {I J B : Finset A} (hIJ : I
           (ModuleCat.{u} k)) :=
   (rfl)
 
+/-- The inclusion of the boundary slice chains commutes with the identifications of the extended
+invariant chains with the invariants of the extended chain actions (extension to `ℤ` preserves
+limits), and the map of limits of the map of chain actions of the boundary slice. -/
+theorem boundaryPartialSliceComplexInclusion_app_comp_preservesLimitIso_hom {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB).app K ≫
+        (preservesLimitIso ((ComplexShape.embeddingUpIntLE
+          (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k)) _).hom =
+      (preservesLimitIso ((ComplexShape.embeddingUpIntLE
+          (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k)) _).hom ≫
+        limMap ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K) := by
+  have h := (preservesLimitNatIso ((ComplexShape.embeddingUpIntLE
+    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k))).hom.naturality
+      (TopPair.diagonalChainActionMap (partialVirtualCoefficients ρ k B)
+        ((𝒜.deformationSliceBoundaryPairInclusion hIJ hJB).app K))
+  rw [Functor.comp_map, Functor.comp_map, lim_map, lim_map, preservesLimitNatIso_hom_app,
+    preservesLimitNatIso_hom_app, Functor.whiskeringRight_obj_map] at h
+  rw [boundaryPartialSliceComplexInclusion_app, invariantChainsFunctor_map,
+    ← ComplexShape.Embedding.extendFunctor_map, absolutePartialSliceChainActionInclusion_app]
+  -- `h` is the goal once the values of the invariant chains are unfolded to extended limits
+  -- (`invariantChainsFunctor_obj`), which `rw` cannot do inside the goal
+  exact h
+
 /-- The inclusion of the boundary slice chains commutes with the inclusions of the invariant
 chains, extended to `ℤ`, of the pairs on the boundary slice and on the slice into their relative
 chains, and the map of chain actions of the boundary slice. -/
@@ -113,13 +138,12 @@ theorem boundaryPartialSliceComplexInclusion_app_comp_extendFunctor_map_π {I J 
       ((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
           (ModuleCat.{u} k)).map (limit.π _ (SingleObj.star _)) ≫
         ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K).app (SingleObj.star _) := by
-  rw [boundaryPartialSliceComplexInclusion_app]
-  -- Tau Ceti exposes `invariantChainsFunctor`, so its maps are those of the extension to `ℤ` of
-  -- the maps of limits, and `limMap_π` applies under the extension.
-  exact (((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
-    (ModuleCat.{u} k)).map_comp _ _).symm.trans
-      ((congrArg ((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor
-        (ModuleCat.{u} k)).map (limMap_π _ _)).trans (CategoryTheory.Functor.map_comp _ _ _))
+  rw [← preservesLimitIso_hom_π, ← preservesLimitIso_hom_π]
+  -- The target of the inclusion is the extension of the invariant chains only after unfolding
+  -- `invariantChainsFunctor_obj`, so `Category.assoc` is applied by unification, not by `rw`.
+  exact (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ _)
+    (𝒜.boundaryPartialSliceComplexInclusion_app_comp_preservesLimitIso_hom k hIJ hJB K)).trans <|
+      (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (limMap_π _ _))
 
 /-- **The invariant cohomology of the cones of the boundary slice**, a K-presheaf on `X`: its
 value on a compact set `K` is the limit of the action of `Γ_B` on the cohomology in degree `q` of
@@ -190,19 +214,46 @@ def absolutePartialVirtualSliceComplexHomologyIso (hΓ : ∀ α, IsUnit (Nat.car
             (preservesLimitNatIso ((ComplexShape.embeddingUpIntLE
               (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k))))
           (by
+            -- at `K`, the components of the whiskered isomorphisms are `preservesLimitIso`
+            -- (`Functor.isoWhiskerLeft_hom`, `preservesLimitNatIso_hom_app`), which `simp` cannot
+            -- rewrite here as the composite is type-correct only up to `invariantChainsFunctor_obj`
             refine NatTrans.ext (funext fun K ↦ ?_)
-            refine (congrArg (· ≫ _)
-              (𝒜.boundaryPartialSliceComplexInclusion_app k hIJ hJB K)).trans ?_
-            -- `invariantChainsFunctor` is exposed: its maps are extensions of maps of limits
-            exact (preservesLimitNatIso ((ComplexShape.embeddingUpIntLE
-              (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k))).hom.naturality
-                _) ≪≫
+            exact 𝒜.boundaryPartialSliceComplexInclusion_app_comp_preservesLimitIso_hom k hIJ hJB
+              K) ≪≫
         -- mapping cones commute with the invariants
         NatTrans.mappingConeFunctorWhiskerRightLimIso
           (𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB)) _ ≪≫
     Functor.associator _ _ _ ≪≫
     -- and so does cohomology
     Functor.isoWhiskerLeft _ (preservesLimitNatIso _)
+
+/-- **The component of the isomorphism at a compact set `K`**: the map induced on cohomology by the
+map of mapping cones whose components identify the extended invariant chains with the invariants
+of the extended chain actions, followed by the identification of the mapping cone of the map of
+invariants with the invariants of the mapping cones (`CochainComplex.mappingCone.limMapIso`) and
+by the comparison map `limit.post` from the cohomology of the invariants to the invariants of the
+cohomology. -/
+theorem absolutePartialVirtualSliceComplexHomologyIso_hom_app
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (q : ℤ) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.absolutePartialVirtualSliceComplexHomologyIso k hΓ hIJ hJB q).hom.app K =
+      (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q).map
+        (CochainComplex.mappingCone.map ((𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB).app K)
+          (limMap ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K))
+          (preservesLimitIso ((ComplexShape.embeddingUpIntLE
+            (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k)) _).hom
+          (preservesLimitIso ((ComplexShape.embeddingUpIntLE
+            (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k)) _).hom
+          (𝒜.boundaryPartialSliceComplexInclusion_app_comp_preservesLimitIso_hom k hIJ hJB K) ≫
+          (CochainComplex.mappingCone.limMapIso
+            ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K)).hom) ≫
+        limit.post _
+          (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q) := by
+  -- The composite defining the isomorphism is type-correct only once `invariantChainsFunctor` is
+  -- unfolded, so `simp` and `rw` cannot rewrite inside it; its component is computed instead:
+  -- that of `NatTrans.mappingConeFunctorWhiskerRightLimIso` is `limMapIso` (exposed for this), the
+  -- associator's is the identity, and the hom of `preservesLimitIso` is `limit.post`.
+  rfl
 
 /-- **The isomorphism on sections.** Through `absolutePartialVirtualSliceComplexHomologyIso`, on a
 compact set `K`, the projection from the invariants to the cohomology of the mapping cone of
@@ -227,45 +278,16 @@ theorem absolutePartialVirtualSliceComplexHomologyIso_hom_app_π
             (ModuleCat.{u} k)).map (limit.π _ (SingleObj.star _)))
           (𝒜.boundaryPartialSliceComplexInclusion_app_comp_extendFunctor_map_π k hIJ hJB K))
         q := by
-  let := Fintype.ofFinite ((α : B) → Γ α)
-  have := SingleObj.preservesLimitsOfShape_of_isUnit
-    (Fintype.isUnit_card_pi_iff.2 fun α ↦ hΓ α : IsUnit (Fintype.card ((α : B) → Γ α) : k))
-    (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q)
-  -- the component at `K`, by the definition of the composite
-  have h : (𝒜.absolutePartialVirtualSliceComplexHomologyIso k hΓ hIJ hJB q).hom.app K ≫
-        limit.π (NatTrans.mappingConeFunctor
-            ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K) ⋙
-          HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q)
-          (SingleObj.star _) =
-      (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q).map
-        (CochainComplex.mappingCone.map ((𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB).app K)
-          (limMap ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K))
-          (preservesLimitIso ((ComplexShape.embeddingUpIntLE
-            (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k)) _).hom
-          (preservesLimitIso ((ComplexShape.embeddingUpIntLE
-            (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k)) _).hom
-          (by
-            rw [boundaryPartialSliceComplexInclusion_app]
-            -- `invariantChainsFunctor` is exposed: its maps are extensions of maps of limits
-            exact (preservesLimitNatIso ((ComplexShape.embeddingUpIntLE
-              (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).extendFunctor (ModuleCat.{u} k))).hom.naturality
-                _) ≫
-          (CochainComplex.mappingCone.limMapIso
-            ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K)).hom) ≫
-        (preservesLimitIso (HomologicalComplex.homologyFunctor (ModuleCat.{u} k)
-          (ComplexShape.up ℤ) q) _).hom ≫ limit.π (NatTrans.mappingConeFunctor
-            ((𝒜.absolutePartialSliceChainActionInclusion k hIJ hJB).app K) ⋙
-          HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q)
-          (SingleObj.star _) :=
-    -- the components of `Functor.isoWhiskerRight` and `Functor.isoWhiskerLeft` are those of the
-    -- isomorphisms they whisker, that of `Functor.associator` is the identity, and
-    -- `NatTrans.mappingConeFunctorWhiskerRightLimIso` is exposed for this unfolding
-    rfl
-  rw [h]
-  simp only [preservesLimitIso_hom_π, ← CategoryTheory.Functor.map_comp, Category.assoc,
-    CochainComplex.mappingCone.limMapIso_hom_π]
-  refine (congrArg (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q).map
-    ((CochainComplex.mappingCone.map_comp ..).symm.trans ?_))
+  rw [absolutePartialVirtualSliceComplexHomologyIso_hom_app]
+  -- The cohomology of the source of the mapping cones is that of the extended invariant chains
+  -- only after unfolding `invariantChainsFunctor_obj`, so `Category.assoc` and `Functor.map_comp`
+  -- are applied by unification, not by `rw` or `simp`.
+  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (limit.post_π _ _ _)).trans ?_)
+  refine (Functor.map_comp _ _ _).symm.trans (congrArg
+    (HomologicalComplex.homologyFunctor (ModuleCat.{u} k) (ComplexShape.up ℤ) q).map ?_)
+  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
+    (CochainComplex.mappingCone.limMapIso_hom_π _ _)).trans ?_)
+  refine (CochainComplex.mappingCone.map_comp ..).symm.trans ?_
   -- the projections of the limits of the extended chain actions are stated through the
   -- functors of `K` whose values they are, and `exact` unfolds them
   congr 1 <;> exact preservesLimitIso_hom_π _ _ _
