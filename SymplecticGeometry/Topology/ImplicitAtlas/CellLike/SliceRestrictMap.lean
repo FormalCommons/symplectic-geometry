@@ -184,6 +184,46 @@ private theorem pullbackCompIsoOfEq_hom_app_comp_pullbackIdIso_aux (k : Type u)
   simp
 
 
+/-- A step of `sliceNormalOrientationIso_restrictMap`. On stalks, the inverse of the
+identification `f^* g^* F ≅ h^* F` of iterated pullbacks, read through `stalkPullbackIso` along a
+map `m = h`, is `stalkPullbackIso` along `g` and then along `f`. The factor `φ` and its target are
+left free, with their values as hypotheses, so that the lemma rewrites a chain in which `m` and
+`h` agree only by unfolding. -/
+private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_aux
+    (k : Type u) [CommRing k] {X Y Z : TopCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) {h m : X ⟶ Z}
+    (hfg : f ≫ g = h) (hm : m = h) (F : Z.Sheaf (ModuleCat.{u} k)) (x : X) {C : ModuleCat.{u} k}
+    (φ : ((Sheaf.pullback (ModuleCat.{u} k) m).obj F).presheaf.stalk x ⟶ C)
+    (hC : C = ((Sheaf.pullback (ModuleCat.{u} k) f).obj
+      ((Sheaf.pullback (ModuleCat.{u} k) g).obj F)).presheaf.stalk x)
+    (hφ : φ = eqToHom (by subst hm; rfl) ≫ (Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
+      ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) hfg).inv.app F).hom ≫ eqToHom hC.symm) :
+    (Sheaf.stalkPullbackIso _ m F x).hom ≫ φ =
+      eqToHom (congrArg F.presheaf.stalk ((ConcreteCategory.congr_hom (hm.trans hfg.symm) x).trans
+          (TopCat.comp_app f g x))) ≫
+        (Sheaf.stalkPullbackIso _ g F (f x)).hom ≫
+          (Sheaf.stalkPullbackIso _ f ((Sheaf.pullback _ g).obj F) x).hom ≫ eqToHom hC.symm := by
+  subst hφ hm hC
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+  exact Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq
+    _ _ _ _ _
+
+/-- A step of `sliceNormalOrientationIso_restrictMap`. An identification of stalks after
+`stalkPullbackIso` at `x`, into the stalk of a sheaf `G` at a point `x' = x`, moves in front of
+it, where it becomes the identification of the stalks of `F` at `f x` and `f x'`; what is left
+behind identifies the stalk of `f^* F` at `x'` with that of `G`. -/
+@[reassoc]
+private theorem stalkPullbackIso_hom_comp_eqToHom_aux (k : Type u) [CommRing k]
+    {X Y : TopCat.{u}} (f : X ⟶ Y) (F : Y.Sheaf (ModuleCat.{u} k)) (G : X.Sheaf (ModuleCat.{u} k))
+    {x x' : X} (e : x = x')
+    (h : ((Sheaf.pullback (ModuleCat.{u} k) f).obj F).presheaf.stalk x = G.presheaf.stalk x') :
+    (Sheaf.stalkPullbackIso _ f F x).hom ≫ eqToHom h =
+      eqToHom (congrArg (fun y ↦ F.presheaf.stalk (f y)) e) ≫
+        (Sheaf.stalkPullbackIso _ f F x').hom ≫
+          eqToHom ((congrArg (fun y ↦ ((Sheaf.pullback (ModuleCat.{u} k) f).obj F).presheaf.stalk y)
+            e.symm).trans h) := by
+  subst e
+  simp
+
 section RestrictMap
 
 variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
@@ -665,7 +705,141 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)) _ _ (fun x ↦ DFunLike.congr_fun
       (σ.regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice h hst) x.val))]
   rw [Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc]
-  sorry
+  -- move the twist past `φ'^*` on both sides and cancel the common factors
+  rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (ihom (ModuleCat.of k (k ⊗[ℤ]
+      orientationModule ((α : (J \ I : Finset A)) → E α)))) (f := ofHom φ'),
+    Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (ihom (ModuleCat.of k (k ⊗[ℤ]
+        orientationModule ((α : (J \ I : Finset A)) → E α)))) (f := ofHom φ'),
+    Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (ihom (ModuleCat.of k (k ⊗[ℤ]
+        orientationModule ((α : (J \ I : Finset A)) → E α)))) (f := ofHom φ')]
+  simp only [← Functor.map_comp_assoc (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ]
+      orientationModule ((α : (J \ I : Finset A)) → E α)))))]
+  congr 1
+  congr 1
+  simp
+  -- move the comparison along `φ'` past the identifications of iterated pullbacks and the
+  -- identity pullback, and cancel it
+  generalize (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+      (Fin (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) -
+      1).toNat) _ hf').hom = ψ
+  rw [pullback_map_pullbackIdIso_aux k _ _ _ ?_ (ofHom (Homeomorph.refl _).toContinuousMap) ?_ rfl
+      (fun X ↦ (Sheaf.pullbackIdIso (ModuleCat.{u} k) _).hom.app X) ψ ?_ _ _ _ ?_ ?_]
+  on_goal 2 => exact ofHom (ContinuousMap.subtypeVal (((ContinuousMap.inclusion
+      (regStratumIic_subset_regStratumIio hst)).comp (ContinuousMap.subtypeVal
+      ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) :
+      ℤ)).toNat).interior (σ.regStratumIic J s)))) ⁻¹' (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))
+  on_goal 2 => exact rfl
+  on_goal 2 => exact (Sheaf.pullbackIdIso (ModuleCat.{u} k) _).hom.naturality ψ
+  on_goal 2 => exact rfl
+  on_goal 2 => exact rfl
+  simp only [eqToHom_refl, Category.comp_id]
+  simp only [← Category.assoc]
+  congr 1
+  simp only [Category.assoc]
+  -- what is left is coherence of the identifications of iterated pullbacks of the orientation
+  -- sheaf of `∂Y_J^t`; fold the last three factors of the left side, then compare on stalks
+  conv_lhs => enter [2, 2, 2, 2, 2]; rw [pullbackCompIsoOfEq_hom_app_comp_pullbackIdIso_aux k _ _ _
+      _ (by ext; rfl) (by ext; rfl) _ _ _ _ ?_ ?_]
+  refine TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  rw [← cancel_epi ((Sheaf.stalkPullbackIso _ _ _ _).hom), ← cancel_epi ((Sheaf.stalkPullbackIso _ _
+      _ _).hom), ← cancel_epi ((Sheaf.stalkPullbackIso _ _ _ _).hom)]
+  rw [Sheaf.stalkPullbackIso_hom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_hom_app_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc]
+  rw [← Sheaf.stalkPullbackIso_hom_naturality_assoc, ← Sheaf.stalkPullbackIso_hom_naturality_assoc]
+  simp only [TopCat.Presheaf.eqToHom_congrArg_stalk _ rfl, TopCat.Presheaf.stalkSpecializes_refl,
+      Category.id_comp]
+  rw [Sheaf.stalkPullbackIso_hom_comp_eqToHom_assoc _ _ ?_]
+  rw [Sheaf.stalkPullbackIso_hom_comp_eqToHom_assoc _ _ ?_]
+  rw [Sheaf.stalkPullbackIso_hom_comp_eqToHom_assoc _ _ ?_]
+  rw [Sheaf.stalkPullbackIso_hom_comp_eqToHom_assoc _ _ ?_]
+  rw [eqToHom_trans_assoc]
+  rw [← Sheaf.stalkPullbackIso_hom_naturality_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_hom_app_assoc]
+  rw [← Sheaf.stalkPullbackIso_hom_naturality_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_eq_of_eq (ofHom (ContinuousMap.subtypeVal
+      (⇑(ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J,
+      (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s))) ⁻¹' (σ.regStratumIic J s
+      ↓∩ 𝒜.regLocusSlice h)))) (F' := (Sheaf.pullback (ModuleCat.{u} k) (ofHom
+      ((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J,
+      (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)))))).obj (orientationSheaf
+      k (σ.regStratumIio J t) (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ J, (Module.finrank
+      ℝ (E α) : ℤ) - 1).toNat))) ?_]
+  rw [Sheaf.stalkPullbackIso_hom_eq_of_eq (ofHom φC.toContinuousMap) (F' := (Sheaf.pullback
+      (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (⇑(ContinuousMap.subtypeVal
+      ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) :
+      ℤ)).toNat).interior (σ.regStratumIic J s))) ⁻¹' (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice
+      h))))).obj ((Sheaf.pullback (ModuleCat.{u} k) (ofHom ((ContinuousMap.inclusion
+      (regStratumIic_subset_regStratumIio hst)).comp (ContinuousMap.subtypeVal
+      ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) :
+      ℤ)).toNat).interior (σ.regStratumIic J s)))))).obj (orientationSheaf k (σ.regStratumIio J t)
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) -
+      1).toNat)))) ?_]
+  simp only [Category.assoc, eqToHom_refl, Category.id_comp]
+  rw [Sheaf.stalkPullbackIso_hom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_hom_app_assoc]
+  rw [Sheaf.stalkFunctor_map_eqToHom_hom]
+  rw [← Sheaf.stalkPullbackIso_hom_naturality_assoc, ← Sheaf.stalkPullbackIso_hom_naturality_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_hom_app_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_hom_app_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_comp_eqToHom_assoc _ _ ?_]
+  rw [Sheaf.stalkPullbackIso_hom_comp_eqToHom_assoc _ _ ?_]
+  rw [Sheaf.stalkPullbackIso_hom_comp_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_hom_app_assoc]
+  rw [Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc]
+  -- the last factor of the right side, whose map agrees with the lemma's only by unfolding
+  rw [stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_aux k (ofHom φ') (ofHom
+      (ContinuousMap.subtypeVal (((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio
+      hst)).comp (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J,
+      (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)))) ⁻¹' (σ.regStratumIio J
+      t ↓∩ 𝒜.regLocusSlice h)))) (h := ofHom ((ContinuousMap.subtypeVal (((ContinuousMap.inclusion
+      (regStratumIic_subset_regStratumIio hst)).comp (ContinuousMap.subtypeVal
+      ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) :
+      ℤ)).toNat).interior (σ.regStratumIic J s)))) ⁻¹' (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice
+      h))).comp φ')) rfl ?_ _ x _ ?_ ?_]
+  -- give the stalk isomorphisms of the right side the maps and sheaves of the left side
+  conv_rhs => rw [Sheaf.stalkPullbackIso_hom_eq_of_eq (ofHom φ') (F' := ((Sheaf.pullback
+      (ModuleCat.{u} k) (ofHom φC.toContinuousMap ≫ (ofHom (ContinuousMap.subtypeVal
+      (⇑(ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J,
+      (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s))) ⁻¹' (σ.regStratumIic J s
+      ↓∩ 𝒜.regLocusSlice h)))))).obj ((Sheaf.pullback (ModuleCat.{u} k) (ofHom
+      ((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J,
+      (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)))))).obj (orientationSheaf
+      k (σ.regStratumIio J t) (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ J, (Module.finrank
+      ℝ (E α) : ℤ) - 1).toNat))))) ?_ x]
+  conv_rhs => rw [Sheaf.stalkPullbackIso_hom_eq_of_eq (ofHom (ContinuousMap.subtypeVal
+      (⇑((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J,
+      (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)))) ⁻¹' (σ.regStratumIio J
+      t ↓∩ 𝒜.regLocusSlice h)))) (F' := ((Sheaf.pullback (ModuleCat.{u} k) (ofHom
+      ((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J,
+      (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)))))).obj (orientationSheaf
+      k (σ.regStratumIio J t) (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ J, (Module.finrank
+      ℝ (E α) : ℤ) - 1).toNat)))) ?_]
+  conv_rhs => rw [Sheaf.stalkPullbackIso_hom_eq_of_map_eq (f := (ofHom (ContinuousMap.subtypeVal
+      (⇑((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J,
+      (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)))) ⁻¹' (σ.regStratumIio J
+      t ↓∩ 𝒜.regLocusSlice h))))) (f' := ofHom φC.toContinuousMap ≫ (ofHom
+      (ContinuousMap.subtypeVal (⇑(ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s))) ⁻¹'
+      (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h))))) ?_ ((Sheaf.pullback (ModuleCat.{u} k) (ofHom
+      ((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J,
+      (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)))))).obj (orientationSheaf
+      k (σ.regStratumIio J t) (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ J, (Module.finrank
+      ℝ (E α) : ℤ) - 1).toNat)))]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  conv_rhs => rw [stalkPullbackIso_hom_comp_eqToHom_aux_assoc k _ _ _ ?_]
+  simp only [eqToHom_trans_assoc]
+  -- both sides are now the same chain between `eqToHom`s; the side goals hold by `rfl`
+  congr 1
+  all_goals rfl
 
 end RestrictMap
 
