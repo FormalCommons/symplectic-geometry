@@ -23,6 +23,9 @@ pushforward `f_*` along a continuous map `f`.
   factorization `TopCat.Sheaf.pullbackPushforwardAdjunction_comp_unit_app` of the unit for
   `f ≫ g`. `TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_homEquiv_of_eq` is the same for a
   map `h` with `f ≫ g = h`, through `TopCat.Sheaf.pushforwardCompIsoOfEq`.
+* `TopCat.Sheaf.pullbackPushforwardAdjunction_homEquiv_eqToHom_comp`: for equal maps `f = g`,
+  the transpose along `f` of a morphism out of `g^* F`, read through the equality
+  `f^* F = g^* F`, is its transpose along `g` followed by `TopCat.Sheaf.pushforwardEq`.
 * `TopCat.Sheaf.homEquiv_symm_sheafCompose_map_comp_pushforwardSheafComposeIso_hom`: for a
   functor `G` and a morphism `a : F ⟶ f_* F'`, the transpose `f^* (G ∘ F) ⟶ G ∘ F'` of
   `G ∘ a` followed by the identification `G ∘ f_* F' ≅ f_* (G ∘ F')` of
@@ -83,6 +86,17 @@ theorem pullbackPushforwardAdjunction_homEquiv_homEquiv_of_eq {f : X ⟶ Y} {g :
   subst w
   rw [pullbackPushforwardAdjunction_homEquiv_homEquiv, pushforwardComp_hom_app,
     pushforwardCompIsoOfEq_inv_app]
+
+/-- For equal maps `f = g : X ⟶ Y`, the adjoint transpose along `f` of a morphism
+`φ : g^* F ⟶ H`, read on `f^* F` through the equality `f^* F = g^* F`, is the transpose of `φ`
+along `g` followed by the identification `g_* H ≅ f_* H` (`TopCat.Sheaf.pushforwardEq`). -/
+theorem pullbackPushforwardAdjunction_homEquiv_eqToHom_comp {f g : X ⟶ Y} (e : f = g)
+    {F : Y.Sheaf A} {H : X.Sheaf A} (φ : (pullback A g).obj F ⟶ H) :
+    (pullbackPushforwardAdjunction A f).homEquiv _ _
+        (eqToHom (congrArg (fun f ↦ (pullback A f).obj F) e) ≫ φ) =
+      (pullbackPushforwardAdjunction A g).homEquiv _ _ φ ≫ (pushforwardEq A e).inv.app H := by
+  subst e
+  simp [pushforwardEq_inv_app]
 
 end Comp
 
