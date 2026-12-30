@@ -74,8 +74,10 @@ Tau Ceti's `TauCeti.ImplicitAtlas.Core.baseHomeomorph_footprintMap_mem_footprint
   `V_I ⊓ V_J` of `X`, the composite of `regZeroSetOverlapHom h`, the restriction of `φ_I` onto `U_I`
   and `footprintInterIsoInf I J`
   (`regZeroSetOverlapHom_comp_ofHomRestrictPreimage_comp_footprintInterIsoInf_hom`).
-  It sends a point to its footprint (`coe_regZeroSetOverlapFootprint_apply`) and is
-  `Γ_J`-invariant (`regZeroSetOverlapFootprint_restrictAction`).
+  It sends a point to its footprint (`coe_regZeroSetOverlapFootprint_apply`), is
+  `Γ_J`-invariant (`regZeroSetOverlapFootprint_restrictAction`), and is a closed map
+  (`isClosedMap_regZeroSetOverlapFootprint`), as an open map onto `V_I ⊓ V_J` whose fibres are
+  orbits of the finite group `Γ_J`.
 
 ## References
 
@@ -587,6 +589,51 @@ theorem regZeroSetOverlapFootprint_restrictAction {I J : Finset A} (h : I ⊆ J)
   exact comp_apply_eq_of_apply_eq
     (𝒜.regZeroSetOverlapHom_comp_ofHomRestrictPreimage_restrictAction h)
     (𝒜.footprintInterIsoInf I J).hom g x
+
+/-- **The footprint map `L → V_I ⊓ V_J` is closed**, for `I ⊆ J`. The map
+`regZeroSetOverlapFootprint h` is open, onto, and invariant under the finite group `Γ_J`, and its
+fibres are `Γ_J`-orbits (`exists_restrictAction_eq_of_regZeroSetFootprint_eq`). So the union of
+the translates of a closed set `C` is closed, the image of its complement is open, and that image
+is the complement of the image of `C`. -/
+theorem isClosedMap_regZeroSetOverlapFootprint {I J : Finset A} (h : I ⊆ J) :
+    IsClosedMap (𝒜.regZeroSetOverlapFootprint h) := by
+  let a := restrictAction (Y := TopCat.of (𝒜.regZeroSet J))
+    (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
+      (𝒜.mapsTo_regLocusAct_regZeroSet J)) _
+    (mapsTo_map_obj_of_apply_eq (ofHom (𝒜.regZeroSetFootprint J))
+      (𝒜.regZeroSetFootprint_restrictAction J) (𝒜.footprintInter J I))
+  have hopen : IsOpenMap (𝒜.regZeroSetOverlapFootprint h) := by
+    rw [regZeroSetOverlapFootprint_def, ConcreteCategory.coe_comp, ConcreteCategory.coe_comp]
+    exact (homeoOfIso (𝒜.footprintInterIsoInf I J)).isOpenMap.comp
+      (((𝒜.isOpenMap_regZeroSetFootprint I).restrictPreimage _).comp
+        (𝒜.isOpenMap_regZeroSetOverlapHom h))
+  have hsurj : Function.Surjective (𝒜.regZeroSetOverlapFootprint h) := by
+    rw [regZeroSetOverlapFootprint_def, ConcreteCategory.coe_comp, ConcreteCategory.coe_comp]
+    exact (homeoOfIso (𝒜.footprintInterIsoInf I J)).surjective.comp
+      ((Set.restrictPreimage_surjective _ (𝒜.surjective_regZeroSetFootprint I)).comp
+        (𝒜.surjective_regZeroSetOverlapHom h))
+  have hfib : ∀ x y, 𝒜.regZeroSetOverlapFootprint h x = 𝒜.regZeroSetOverlapFootprint h y →
+      ∃ g, a g x = y := by
+    intro x y hxy
+    have hxy' := congrArg Subtype.val hxy
+    rw [coe_regZeroSetOverlapFootprint_apply, coe_regZeroSetOverlapFootprint_apply] at hxy'
+    obtain ⟨g, hg⟩ := 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq (Subtype.ext hxy')
+    exact ⟨g, Subtype.ext ((restrictAction_apply_coe _ _ _ g x).trans hg)⟩
+  intro C hC
+  have hS : IsClosed (⋃ g, a g '' C) :=
+    isClosed_iUnion_of_finite fun g ↦ (a g).isClosedMap C hC
+  rw [← isOpen_compl_iff]
+  convert hopen _ hS.isOpen_compl using 1
+  ext y
+  obtain ⟨x, rfl⟩ := hsurj y
+  constructor
+  · intro hx
+    refine ⟨x, fun hxS ↦ ?_, rfl⟩
+    obtain ⟨g, c, hc, rfl⟩ := Set.mem_iUnion.1 hxS
+    exact hx ⟨c, hc, (𝒜.regZeroSetOverlapFootprint_restrictAction h g c).symm⟩
+  · rintro ⟨x', hx', hxx'⟩ ⟨c, hc, hcx⟩
+    obtain ⟨g, hg⟩ := hfib c x' (hcx.trans hxx'.symm)
+    exact hx' (Set.mem_iUnion.2 ⟨g, c, hc, hg⟩)
 
 end TauCeti.ImplicitAtlasWithBoundary
 
