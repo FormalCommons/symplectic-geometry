@@ -646,6 +646,12 @@ theorem hom_ext {f f' : x ⟶ y} (h : homToElements f = homToElements f') : f = 
     exact Functor.Elements.Hom.ext (by
       simpa only [homToElements_hom] using congrArg Functor.Elements.Hom.hom h)))
 
+variable (Jfam β A) in
+/-- The functor to the map groupoid is faithful: an arrow of thickened maps is determined by its
+isomorphism of curves (`hom_ext`). -/
+instance faithful_toElementsFunctor : (toElementsFunctor Jfam β A).Faithful where
+  map_injective h := hom_ext (by rwa [toElementsFunctor_map, toElementsFunctor_map] at h)
+
 /-- An arrow of thickened maps preserves the parameter. -/
 theorem p_eq_of_hom (f : x ⟶ y) : x.p = y.p :=
   congrArg Prod.fst (Discrete.eq_of_hom (InducedCategory.Hom.hom f).1)
