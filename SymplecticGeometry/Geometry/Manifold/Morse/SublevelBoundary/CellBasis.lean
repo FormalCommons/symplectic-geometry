@@ -227,7 +227,7 @@ theorem mem_chart_source (p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c}) :
     (p : M) ∈ (D.chart p).source := by
   have h0 := (D.closedBall_subset p (mem_closedBall_self (Real.sqrt_nonneg _))).2
   rw [mem_preimage, MorseChart.normalizedChart_symm_apply, map_zero,
-    ← (𝔬.chart p).apply_self, (𝔬.chart p).toChart.left_inv (𝔬.chart p).mem_source] at h0
+    (𝔬.chart p).toChart_symm_zero] at h0
   rw [chart_source]
   exact ⟨(𝔬.chart p).mem_source, h0⟩
 
@@ -262,7 +262,7 @@ theorem BandCellChoice.nonempty (hf : IsMorse 𝓘(ℝ, E) f) (hcompact : IsComp
     have h0 : (0 : EuclideanSpace ℝ (Fin (finrank ℝ E))) ∈
         (𝔬.chart p).normalizedChart.toPartialEquiv.symm ⁻¹' V p := by
       rw [mem_preimage, MorseChart.normalizedChart_symm_apply, map_zero,
-        ← (𝔬.chart p).apply_self, (𝔬.chart p).toChart.left_inv (𝔬.chart p).mem_source]
+        (𝔬.chart p).toChart_symm_zero]
       exact (hV p).1
     exact ((𝔬.chart p).normalizedChart.toOpenPartialHomeomorph.isOpen_inter_preimage_symm
       (hV p).2).mem_nhds ⟨hp, h0⟩
