@@ -118,9 +118,10 @@ Extension by zero along `f` is fully faithful
 (`Topology.IsOpenEmbedding.fullyFaithfulExtendByZero`), so the unit is an isomorphism and
 `f^* f_! F ≅ F` (`Topology.IsOpenEmbedding.extendByZeroCompSheafPullbackIso`); these follow Tau
 Ceti's `TopologicalSpace.Opens.isIso_extendByZeroAdjunction_unit` and
-`TopologicalSpace.Opens.extendByZeroCompSheafRestrictIso` for open subsets. Through Mathlib's
-`Topology.IsOpenEmbedding.sheafPullbackIso`, the counit gives a morphism `f_! f^* G ⟶ G` for the
-sheaf pullback `f^*` (`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`). When the
+`TopologicalSpace.Opens.extendByZeroCompSheafRestrictIso` for open subsets. Through
+`Topology.IsOpenEmbedding.pullbackIsoSheafPullback`, the counit gives a morphism
+`f_! f^* G ⟶ G` for the sheaf pullback `f^*`
+(`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`). When the
 stalks of `G` vanish off the range of `f`, `TopologicalSpace.Opens.isoExtendByZeroObj` for the
 range, applied to the identification of `f^* G` with the restriction of `G`, gives an isomorphism
 `f_! f^* G ≅ G` (`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`) whose morphism is this
@@ -704,18 +705,19 @@ variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) {C : Type*} [
 
 variable (C) in
 /-- For an open embedding `f`, the natural morphism `f_! f^* G ⟶ G` from the extension by zero
-along `f` of the sheaf pullback `TopCat.Sheaf.pullback` of `G`: Mathlib's
-`IsOpenEmbedding.sheafPullbackIso` identifies this pullback with the naive one
+along `f` of the sheaf pullback `TopCat.Sheaf.pullback` of `G`:
+`Topology.IsOpenEmbedding.pullbackIsoSheafPullback` identifies this pullback with the naive one
 `IsOpenEmbedding.sheafPullback`, and then the counit of the adjunction
 `Topology.IsOpenEmbedding.extendByZeroAdjunction` applies. -/
 noncomputable def pullbackCompExtendByZeroCounit :
     TopCat.Sheaf.pullback C f ⋙ hf.extendByZero C ⟶ 𝟭 _ :=
-  Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫ (hf.extendByZeroAdjunction C).counit
+  Functor.whiskerRight (hf.pullbackIsoSheafPullback C).hom _ ≫ (hf.extendByZeroAdjunction C).counit
 
 variable (C) in
 theorem pullbackCompExtendByZeroCounit_def :
     hf.pullbackCompExtendByZeroCounit C =
-      Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫ (hf.extendByZeroAdjunction C).counit :=
+      Functor.whiskerRight (hf.pullbackIsoSheafPullback C).hom _ ≫
+        (hf.extendByZeroAdjunction C).counit :=
   (rfl)
 
 /-- **A sheaf supported on the range of an open embedding is the extension by zero of its
@@ -732,7 +734,7 @@ noncomputable def extendByZeroObjPullbackObjIso {G : Y.Sheaf C}
     (fun y hy ↦ hG y fun ⟨x, hx⟩ ↦ hy ⟨x, trivial, hx⟩)
     (((hf.sheafPullbackCompPushforwardIso C).app G).symm ≪≫
       (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom).mapIso
-        ((sheafPullbackIso C hf).app G).symm)).symm
+        ((hf.pullbackIsoSheafPullback C).app G).symm)).symm
 
 theorem extendByZeroObjPullbackObjIso_hom {G : Y.Sheaf C}
     (hG : ∀ y ∉ Set.range f, IsZero (G.presheaf.stalk y)) :

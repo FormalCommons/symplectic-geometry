@@ -240,7 +240,6 @@ theorem gluedCurveHomeomorph_smoothingIncl_zero (p : Σ _ : C.V, OnePoint ℂ) :
   rw [smoothingIncl_def, ← smoothingZeroComponentEquiv_symm_apply,
     NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso, smoothingMoebius_zero,
     one_smul, smoothingZeroIso_mk]
-  rfl
 
 /-- **At zero gluing parameters the map into the smoothed tree is injective off the flag
 points**: distinct points of the normalization of `C`, neither of them a flag point

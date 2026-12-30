@@ -26,11 +26,13 @@ component `u` in `c` is carried there by the transition matrix of the branch mat
 to `b`, which is invertible: this is the Möbius transformation `TreeCurve.smoothingMoebius C Z τ u`
 in `GL (Fin 2) ℂ`, which sends `z` to the point with homogeneous coordinates
 `C.transitionMatrix (C.branchMatrix Z τ) b u *ᵥ OnePoint.toHomogeneous z`
-(`TreeCurve.smoothingMoebius_smul`). A special point `p` of `u` sits at
-`TreeCurve.smoothingPoint C Z y τ p`, the point of the transition matrix times `y p`, which may be
-`∞`. When radii fit the necks (`TreeCurve.NeckDiscs`), the special points of one class that
-survive the smoothing, the marks and the flag points of the nodes with `τ f = 0`, go to pairwise
-distinct points (`TreeCurve.smoothingPoint_ne`); this is
+(`TreeCurve.smoothingMoebius_smul`). Across a branch `e` with `τ e.1 ≠ 0` the transition matrix
+between its two ends is its branch matrix, so the Möbius transformation of the target of `e` is
+that of its source after the branch matrix of `e` (`TreeCurve.smoothingMoebius_tgt_smul`).
+A special point `p` of `u` sits at `TreeCurve.smoothingPoint C Z y τ p`, the point of the
+transition matrix times `y p`, which may be `∞`. When radii fit the necks (`TreeCurve.NeckDiscs`),
+the special points of one class that survive the smoothing, the marks and the flag points of the
+nodes with `τ f = 0`, go to pairwise distinct points (`TreeCurve.smoothingPoint_ne`); this is
 `TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne` of `Smoothing/Neck.lean`.
 
 The affine smoothing, with special points at finite positions `x p`, is the case of the affine
@@ -76,6 +78,8 @@ matrices of a branch and of its reverse multiply to a nonzero multiple of `1`
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingMoebius_tgt_smul`: across a smoothed node,
+  the Möbius transformations of its two ends differ by its branch matrix.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingPoint_ne`: the surviving special points of
   one class have distinct positions.
 * `SymplecticGeometry.StableCurve.TreeCurve.specialPoint_smoothing`,
@@ -231,6 +235,28 @@ theorem smoothingMoebius_smul_ofHomogeneous (hZ : ∀ e, (Z e).det ≠ 0) (u : C
         (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u *ᵥ v) := by
   rw [← OnePoint.ofHomogeneous_gl_smul _ hv, Units.smul_def, Matrix.smul_eq_mulVec,
     C.coe_smoothingMoebius τ hZ]
+
+variable {C Z τ} in
+/-- **The Möbius transformations across a smoothed node.** For invertible coordinate matrices and
+a branch `e` with `τ e.1 ≠ 0`, the Möbius transformation of the target of `e` onto its class sends
+`z` where that of the source of `e` sends the point of the branch matrix of `e` applied to the
+homogeneous coordinates of `z`. -/
+theorem smoothingMoebius_tgt_smul (hZ : ∀ e, (Z e).det ≠ 0) {e : (serreGraph C.data).E}
+    (he : τ e.1 ≠ 0) (z : OnePoint ℂ) :
+    C.smoothingMoebius Z τ ((serreGraph C.data).tgt e) • z =
+      C.smoothingMoebius Z τ ((serreGraph C.data).src e) •
+        OnePoint.ofHomogeneous (C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z) := by
+  have hc : C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).src e) =
+      C.data.contractClass {f | τ f ≠ 0} ((serreGraph C.data).tgt e) := by
+    rw [FlagPairData.contractClass_def, FlagPairData.contractClass_def]
+    exact SerreGraph.collapseVertex_src_eq_tgt _ (e := e) he
+  have hv : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z ≠ 0 := fun h0 ↦
+    OnePoint.toHomogeneous_ne_zero z
+      (Matrix.eq_zero_of_mulVec_eq_zero (C.det_branchMatrix_ne_zero he (hZ _) (hZ _)) h0)
+  rw [C.smoothingMoebius_smul_ofHomogeneous τ hZ _ hv, C.smoothingMoebius_smul τ hZ, ← hc,
+    ← C.transitionMatrix_src_tgt (C.branchMatrix Z τ) e]
+  exact (ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq hZ (fun _ hf ↦ hf)
+    (FlagPairData.contractClass_contractBase _ _ _) _ _).symm
 
 /-- **The position of a special point on its class.** For the special point `p` of the component
 `u` of `C`, with homogeneous coordinates `y p` in the coordinate of `u`: the point of the
