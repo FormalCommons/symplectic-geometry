@@ -32,8 +32,8 @@ Moving every special point within its component to new positions that stay pairw
 each component gives a tree of spheres `TreeCurve.moveSpecialPoints C x hx` with the same
 components, nodes, and incidences of marks and nodes. It is stable exactly when `C` is
 (`TreeCurve.isStable_moveSpecialPoints_iff`), since each component carries as many special points
-as before. Its dual tree is that of `C`: sources of branches, distances, betweenness and
-crossings are unchanged (`TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff` and its
+as before. Its dual tree is that of `C`: sources of branches, distances, betweenness, crossings
+and convex sets are unchanged (`TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff` and its
 neighbours).
 
 For each component `v`, `TreeCurve.stratumChart C v` is a Möbius transformation that sends no
@@ -241,6 +241,32 @@ theorem crosses_serreGraph_moveSpecialPoints_iff {u w : C.V} {e : C.Flag × Bool
     (serreGraph (C.moveSpecialPoints x hx).data).Crosses u w e ↔
       (serreGraph C.data).Crosses u w e :=
   (serreGraphMoveSpecialPointsIso hx).crosses_equivV_iff
+
+/-- **Moving the special points keeps the Serre graph**: it depends only on the ends of the
+nodes, which do not move. -/
+theorem serreGraph_moveSpecialPoints :
+    serreGraph (C.moveSpecialPoints x hx).data = serreGraph C.data :=
+  FlagPairData.serreGraph_congr (fun _ ↦ rfl) fun _ ↦ rfl
+
+/-- A set of components is convex in the dual tree after moving the special points exactly when
+it was before. -/
+@[simp]
+theorem isConvex_serreGraph_moveSpecialPoints_iff {S : Set C.V} :
+    (serreGraph (C.moveSpecialPoints x hx).data).IsConvex S ↔ (serreGraph C.data).IsConvex S :=
+  -- Stated as terms: `S` is a set of components of `C`, so `rw` cannot rewrite the convexity
+  -- in the moved tree, whose components are those of `C` only up to unfolding.
+  ((C.moveSpecialPoints x hx).isTree.isAcyclic.isConvex_iff_forall_isBetween (C := S)).trans <|
+    (forall₄_congr fun _ _ _ _ ↦ forall_congr' fun _ ↦
+      imp_congr_left (isBetween_serreGraph_moveSpecialPoints_iff hx)).trans
+      C.isTree.isAcyclic.isConvex_iff_forall_isBetween.symm
+
+/-- Membership in a set `S` of components of `C` is decidable as membership in `S` as a set of
+components of the moved tree, whose components are those of `C`. Instance search does not unfold
+`TreeCurve.moveSpecialPoints` to see this, and `TreeCurve.restrict` of the moved tree needs it. -/
+instance decidablePred_mem_moveSpecialPoints (S : Set C.V) [h : DecidablePred (· ∈ S)] :
+    DecidablePred fun v : (C.moveSpecialPoints x hx).V ↦
+      @Membership.mem _ (Set (C.moveSpecialPoints x hx).V) _ S v :=
+  h
 
 /-- **The special point at the projection of a mark.** If the special point `q` sits at the
 projection of the mark of `i` onto `v`, then either the mark lies on `v` and `q` is the mark, or

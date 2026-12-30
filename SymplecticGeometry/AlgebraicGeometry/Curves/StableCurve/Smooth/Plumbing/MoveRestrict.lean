@@ -27,8 +27,8 @@ only look at those:
   and every node (`TreeCurve.moveSpecialPointsRestrictIso`). It is built with
   `TreeCurve.Iso.ofComponentEquiv`, from the flag points of the restricted moved tree
   (`TreeCurve.flagPoint_restrict_moveSpecialPoints`). In applications `x'` is `x` read on the
-  special points of `C` at which the marks of `m` sit. The moved tree has the Serre graph of `C`
-  (`TreeCurve.serreGraph_moveSpecialPoints`), so `S` is convex in it too.
+  special points of `C` at which the marks of `m` sit. The set `S` is convex in the moved tree
+  too (`TreeCurve.isConvex_serreGraph_moveSpecialPoints_iff`, in `Smooth/Plumbing/Stratum.lean`).
 * **Isomorphisms.** An isomorphism `e : C.Iso C'` acts on each component `v` by the
   biholomorphism `e.toIso.componentDiffeomorph v`. If the new positions `x'` of the special points
   of `C'` are the images under these maps of the new positions `x` of the special points of `C`,
@@ -46,8 +46,6 @@ only look at those:
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.serreGraph_moveSpecialPoints`: moving the special
-  points does not change the Serre graph.
 * `SymplecticGeometry.StableCurve.TreeCurve.flagPoint_restrict_moveSpecialPoints`: the flag
   points of the moved tree restricted to `S`.
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPointsRestrictIso_apply` and
@@ -78,20 +76,6 @@ section Restrict
 variable {L' : Type*} {C : TreeCurve L} {x : C.Flag × Bool ⊕ L → OnePoint ℂ}
   (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
 
-/-- **Moving the special points keeps the Serre graph**: it depends only on the ends of the
-nodes, which do not move. -/
-theorem serreGraph_moveSpecialPoints :
-    serreGraph (C.moveSpecialPoints x hx).data = serreGraph C.data :=
-  FlagPairData.serreGraph_congr (fun _ ↦ rfl) fun _ ↦ rfl
-
-/-- Membership in a set `S` of components of `C` is decidable as membership in `S` as a set of
-components of the moved tree, whose components are those of `C`. Instance search does not unfold
-`TreeCurve.moveSpecialPoints` to see this, and `TreeCurve.restrict` of the moved tree needs it. -/
-instance decidablePred_mem_moveSpecialPoints (S : Set C.V) [h : DecidablePred (· ∈ S)] :
-    DecidablePred fun v : (C.moveSpecialPoints x hx).V ↦
-      @Membership.mem _ (Set (C.moveSpecialPoints x hx).V) _ S v :=
-  h
-
 /-- The flag points of the moved tree, restricted to `S`, are those of the restriction of `C` to
 `S`, at their new positions. -/
 theorem flagPoint_restrict_moveSpecialPoints (S : Set C.V)
@@ -112,7 +96,7 @@ theorem flagPoint_restrict_moveSpecialPoints (S : Set C.V)
         (sndPoint_restrict f))).symm HEq.rfl)
 
 variable {S : Set C.V} [DecidablePred (· ∈ S)] {hS : (serreGraph C.data).IsConvex S}
-  (hS' : (serreGraph (C.moveSpecialPoints x hx).data).IsConvex S) {hne : S.Nonempty}
+  {hne : S.Nonempty}
   {m : Marking (C.data.restrict S) L'}
   {m' : Marking ((C.moveSpecialPoints x hx).data.restrict S) L'}
   {x' : (C.restrict S hS hne m).Flag × Bool ⊕ L' → OnePoint ℂ}
@@ -128,12 +112,15 @@ special points of `C.restrict S hS hne m` that agree with `x` at the flag points
 both ends in `S`, if each mark of `m'` lies on the component of the mark of `m` with the same
 label, at its new position `x'`, then the restriction of the moved tree with marks `m'` is
 isomorphic to the restriction with marks `m`, moved by `x'`, by the identity of each component and
-of each node. The convexity `hS'` of `S` in the moved tree follows from `hS` by
-`TreeCurve.serreGraph_moveSpecialPoints`. -/
+of each node. The set `S` is convex in the moved tree by
+`TreeCurve.isConvex_serreGraph_moveSpecialPoints_iff`. -/
 def moveSpecialPointsRestrictIso :
-    ((C.moveSpecialPoints x hx).restrict S hS' hne m').Iso
+    ((C.moveSpecialPoints x hx).restrict S
+        ((isConvex_serreGraph_moveSpecialPoints_iff hx).2 hS) hne m').Iso
       ((C.restrict S hS hne m).moveSpecialPoints x' hx') :=
-  Iso.ofComponentEquiv (C := (C.moveSpecialPoints x hx).restrict S hS' hne m')
+  Iso.ofComponentEquiv
+      (C := (C.moveSpecialPoints x hx).restrict S
+        ((isConvex_serreGraph_moveSpecialPoints_iff hx).2 hS) hne m')
       (C' := (C.restrict S hS hne m).moveSpecialPoints x' hx') (Equiv.refl _) (Equiv.refl _)
     fun p ↦ Eq.trans (by
       -- The two restrictions have the same components, nodes and marks only up to unfolding
@@ -152,28 +139,34 @@ def moveSpecialPointsRestrictIso :
       (specialPoint_moveSpecialPoints hx' _).symm
 
 /-- The isomorphism `TreeCurve.moveSpecialPointsRestrictIso` is the identity on points: it sends
-the point `z` of a component `v` of `S` to the point `z` of `v`. -/
+each point of a component of `S` to the same point of the same component. -/
 @[simp]
-theorem moveSpecialPointsRestrictIso_apply (v : S) (z : OnePoint ℂ) :
-    moveSpecialPointsRestrictIso hx hS' hx' hinl hinr ⟨v, z⟩ = (⟨v, z⟩ : Σ _ : S, OnePoint ℂ) :=
+theorem moveSpecialPointsRestrictIso_apply
+    (p : Σ _ : ((C.moveSpecialPoints x hx).restrict S
+      ((isConvex_serreGraph_moveSpecialPoints_iff hx).2 hS) hne m').V, OnePoint ℂ) :
+    -- The domain of the coercion is written as `simp` reduces it, `Σ _ : ↥S, OnePoint ℂ` with `S`
+    -- a set of components of the moved tree: `TreeCurve.restrict` is reducible, and `simp` would
+    -- not match the unreduced domain against its reduced form in a goal.
+    @DFunLike.coe _ (Σ _ : @Set.Elem (C.moveSpecialPoints x hx).V S, OnePoint ℂ) _ _
+      (moveSpecialPointsRestrictIso hx hx' hinl hinr) p = p :=
   Iso.ofComponentEquiv_apply _ _ _ _
 
 /-- The isomorphism `TreeCurve.moveSpecialPointsRestrictIso` commutes with the maps of
 normalizations into `C`: a point and its image have the same image in `C`. -/
 theorem restrictIncl_moveSpecialPointsRestrictIso (p : Σ _ : S, OnePoint ℂ) :
-    C.restrictIncl S (moveSpecialPointsRestrictIso hx hS' hx' hinl hinr p) = C.restrictIncl S p :=
-  congrArg (C.restrictIncl S) (moveSpecialPointsRestrictIso_apply hx hS' hx' hinl hinr p.1 p.2)
+    C.restrictIncl S (moveSpecialPointsRestrictIso hx hx' hinl hinr p) = C.restrictIncl S p :=
+  congrArg (C.restrictIncl S) (moveSpecialPointsRestrictIso_apply hx hx' hinl hinr p)
 
 /-- The isomorphism `TreeCurve.moveSpecialPointsRestrictIso` is the identity on components. -/
 @[simp]
 theorem vertexEquiv_moveSpecialPointsRestrictIso :
-    (moveSpecialPointsRestrictIso hx hS' hx' hinl hinr).toIso.vertexEquiv = Equiv.refl S :=
+    (moveSpecialPointsRestrictIso hx hx' hinl hinr).toIso.vertexEquiv = Equiv.refl S :=
   Iso.vertexEquiv_ofComponentEquiv _ _ _
 
 /-- The isomorphism `TreeCurve.moveSpecialPointsRestrictIso` is the identity on branches. -/
 @[simp]
 theorem branchEquiv_moveSpecialPointsRestrictIso :
-    (moveSpecialPointsRestrictIso hx hS' hx' hinl hinr).toIso.branchEquiv =
+    (moveSpecialPointsRestrictIso hx hx' hinl hinr).toIso.branchEquiv =
       Equiv.refl ({f : C.Flag // C.data.fst f ∈ S ∧ C.data.snd f ∈ S} × Bool) :=
   (Iso.branchEquiv_ofComponentEquiv _ _ _).trans (Equiv.prodCongr_refl_refl)
 
