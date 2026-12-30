@@ -137,6 +137,20 @@ theorem mem_regLocusSlice {I J : Finset A} {h : I ⊆ J} {y : 𝒜.regLocus J} :
       𝒜.footprintMap h ⟨y, hy⟩ ∈ 𝒜.regLocus I :=
   Iff.rfl
 
+/-- When `d + dim E_I < 0`, the slice over `X_I^reg` is empty, since `X_I^reg` is
+(`regLocus_eq_empty_of_neg`). -/
+theorem regLocusSlice_eq_empty_of_neg {I J : Finset A} (h : I ⊆ J)
+    (hI : d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) < 0) : 𝒜.regLocusSlice h = ∅ :=
+  eq_empty_of_forall_notMem fun _ ⟨_, hy⟩ ↦ by
+    simp [𝒜.regLocus_eq_empty_of_neg hI] at hy
+
+/-- When `d + dim E_I < 0`, the slice over `X_I^reg` is empty (`regLocusSlice_eq_empty_of_neg`). -/
+theorem isEmpty_regLocusSlice_of_neg {I J : Finset A} (hIJ : I ⊆ J)
+    (hI : d + Module.finrank ℝ ((α : I) → E α) < 0) : IsEmpty (𝒜.regLocusSlice hIJ) := by
+  rw [Module.finrank_pi_fintype, Nat.cast_sum,
+    Finset.sum_coe_sort I fun α ↦ (Module.finrank ℝ (E α) : ℤ)] at hI
+  exact isEmpty_coe_sort.mpr (𝒜.regLocusSlice_eq_empty_of_neg hIJ hI)
+
 /-- For `I ⊆ J ⊆ K`, the slice of `X_K^reg` over `X_I^reg` lies in the slice over `X_J^reg`: a
 point of `Z_IK` whose footprint `ψ_IK` is regular lies in `Z_JK` and has a regular footprint
 `ψ_JK`. -/

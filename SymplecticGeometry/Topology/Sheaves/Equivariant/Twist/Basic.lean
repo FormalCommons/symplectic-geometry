@@ -8,8 +8,8 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.RepresentationTheory.Basic
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
-public import SymplecticGeometry.Topology.Sheaves.Compose
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Basic
 
 /-!

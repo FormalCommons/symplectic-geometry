@@ -22,6 +22,8 @@ strong rank condition, the product of the `M i` over `t \ s` has dimension
   dim X + dim (Π i : t \ s, M i) + ∑ i ∈ s, dim M i`.
 * `Module.finrank_pi_finset_eq_add_sdiff`: `dim (Π i : t, M i) =
   dim (Π i : s, M i) + dim (Π i : t \ s, M i)`.
+* `Module.finrank_pi_sdiff_add_eq_of_intCast_eq`: for `a = d + dim (Π i : s, M i)` and
+  `n = d + dim (Π i : t, M i)` in the integers, `dim (Π i : t \ s, M i) + a = n`.
 
 The first two are the count of dimensions in the proof of Tau Ceti's `private` lemma
 `TauCeti.ImplicitAtlas.ThickeningData.finrank_ker_eq`, stated on its own: the first combines
@@ -62,6 +64,16 @@ theorem finrank_pi_finset_eq_add_sdiff {s t : Finset ι} (h : s ⊆ t) :
   rw [add_comm, finrank_pi_fintype R (ι := s), Finset.sum_coe_sort s fun i ↦ finrank R (M i),
     finrank_pi_sdiff_add_sum h, finrank_pi_fintype R,
     Finset.sum_coe_sort t fun i ↦ finrank R (M i)]
+
+/-- **Degrees shifted by the dimensions of products.** For finite sets `s ⊆ t`, an integer `d`
+and natural numbers `a = d + dim (Π i : s, M i)` and `n = d + dim (Π i : t, M i)`, the degree
+`n` is `a` shifted by the dimension of the product of the `M i` over `t \ s`. -/
+theorem finrank_pi_sdiff_add_eq_of_intCast_eq {s t : Finset ι} (h : s ⊆ t) {d : ℤ} {a n : ℕ}
+    (ha : (a : ℤ) = d + finrank R ((i : ↥s) → M i))
+    (hn : (n : ℤ) = d + finrank R ((i : ↥t) → M i)) :
+    finrank R ((i : ↥(t \ s)) → M i) + a = n := by
+  have := finrank_pi_finset_eq_add_sdiff (R := R) (M := M) h
+  omega
 
 end Module
 
