@@ -525,6 +525,7 @@ type of the model circle is `Fin (1 + 2)` by definition, and the sets are writte
 
 /-- As a function on finite sets of vertices, the standard generator of the orientation module of
 the model circle is `1` on the edge `{0, 1}`. -/
+@[simp]
 theorem toFinsetFinsupp_circleOrientation_apply_zero_one :
     toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val ({0, 1} : Finset (Fin (1 + 2))) =
       1 := by
@@ -532,6 +533,7 @@ theorem toFinsetFinsupp_circleOrientation_apply_zero_one :
 
 /-- As a function on finite sets of vertices, the standard generator of the orientation module of
 the model circle is `1` on the edge `{1, 2}`. -/
+@[simp]
 theorem toFinsetFinsupp_circleOrientation_apply_one_two :
     toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val ({1, 2} : Finset (Fin (1 + 2))) =
       1 := by
@@ -539,6 +541,7 @@ theorem toFinsetFinsupp_circleOrientation_apply_one_two :
 
 /-- As a function on finite sets of vertices, the standard generator of the orientation module of
 the model circle is `-1` on the edge `{0, 2}`. -/
+@[simp]
 theorem toFinsetFinsupp_circleOrientation_apply_zero_two :
     toFinsetFinsupp ℤ (circle.dim ⊤) circleOrientation.val ({0, 2} : Finset (Fin (1 + 2))) =
       -1 := by
@@ -599,6 +602,7 @@ theorem circleOrientationEquiv_apply (k : ℤ) :
   orientationEquivOfSpanVal_apply _ k
 
 /-- The inverse of `PLCell.circleOrientationEquiv` sends the standard generator to `1`. -/
+@[simp]
 theorem circleOrientationEquiv_symm_circleOrientation :
     circleOrientationEquiv.symm circleOrientation = 1 :=
   orientationEquivOfSpanVal_symm_self _

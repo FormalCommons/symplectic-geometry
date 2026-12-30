@@ -167,14 +167,10 @@ theorem restrictNormalIso_footprintMap :
     o.pullback_map_restrictNormalPushforwardIso_hom_comp_regStratumSliceNormalOrientationIso_hom s
       h t]
   conv_rhs => rw [o.sheafCompose_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv s h t]
-  set NI := (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-      (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app _ ≫
-    (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app _ ≫
-    (o.normalIso I t).hom
   -- both sides end with `ψ^* N_I`, for the footprint map `ψ : Y_J^t ↓∩ C_IJ → Y_I^t`; the
   -- cancellations go through `comp4_comp_eq_comp5_comp` and `comp3_comp_eq_comp4_comp`, as a
   -- reassociation of the whole goal is slow
-  rw [Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k) _) _ NI]
+  rw [Functor.map_comp (Sheaf.pullback (ModuleCat.{u} k) _) _ (o.restrictLineNormalIso s I t).hom]
   refine comp4_comp_eq_comp5_comp _ ?_
   -- then with the move of the twist by `L` past `ψ^*`, once the rest of the right side is moved
   -- inside that twist

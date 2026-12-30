@@ -261,10 +261,12 @@ theorem stalkAction_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
       orientationSheafStalkEndOfHomeomorph k I (ρ g) x hg := by
   rw [EquivariantStructure.stalkAction_def, orientationSheafEquivariantStructure_iso,
     orientationSheafStalkEndOfHomeomorph_def, orientationSheafStalkIsoOfHomeomorph_def]
-  -- `rfl`: the two sides differ only in the point of the stalk in the source of `eqToHom`,
-  -- `TopCat.actionHom ρ g x` on one side and `ρ g x` on the other, equal by unfolding. This stays:
-  -- the point is also in the type of the stalk isomorphism before the `eqToHom`, so rewriting it
-  -- (`TopCat.isoOfHomeo_hom`) gives a motive that is not type correct
+  -- `rfl`: the two sides differ only in the identifications `eqToHom` of stalks that follow the
+  -- stalk isomorphism: one goes from the stalk at `TopCat.actionHom ρ g x` to that at `x`, the
+  -- other from the stalk at `(TopCat.isoOfHomeo (ρ g)).hom x` through that at `ρ g x`, points all
+  -- equal to `ρ g x` by unfolding. This stays: the point is also in the type of the stalk
+  -- isomorphism before the `eqToHom`, so rewriting it (`TopCat.isoOfHomeo_hom`) gives a motive
+  -- that is not type correct
   rfl
 
 section LocalHomeomorph
