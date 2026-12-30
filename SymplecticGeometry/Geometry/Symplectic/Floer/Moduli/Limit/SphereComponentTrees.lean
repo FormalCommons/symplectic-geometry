@@ -661,7 +661,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
     -- The tree read along `χ₂` has the same levels and spheres, by definition: its type of levels
     -- is that of `T j z hz`, which no rewriting can change, so `hUW` is used as it is.
     exists_of_mem := fun j z hz ↦
-      let ⟨R, U, hU, hUE, hUW⟩ := (H j z).2.1 hz
+      let ⟨R, U, hU, hUE, hUW, _⟩ := (H j z).2.1 hz
       ⟨(T j z hz).compStrictMono hχ₂ (hP z),
         ((T j z hz).isBubblingTree_compStrictMono_iff hχ₂ (hP z)).2 (hT j z hz), R.recenter 0, U,
         by simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere,

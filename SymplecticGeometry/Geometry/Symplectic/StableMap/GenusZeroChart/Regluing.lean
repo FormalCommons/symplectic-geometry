@@ -95,10 +95,10 @@ theorem eventually_genusZeroReglueBase_zero_zero :
             (genusZeroRemarkPair r (b₀, (genusZeroChart r).normalizationLift b₀ ∘ x))) := by
   filter_upwards [(tendsto_genusZeroMarkCoords ζ).eventually
       ((genusZeroTree b₀).eventually_reglueBase_zero_eq_remarkBase
-        (Z := fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
-        (genusZeroSpecialVector ζ) (eq_of_det_genusZeroSpecialVector_eq_zero ζ)
-        (genusZeroSpecialVector_inl ζ) (isStable_genusZeroTree b₀)
-        (ofHomogeneous_genusZeroSpecialVector ζ)),
+        (Z := fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
+        (ζ.specialVector (𝟙 _)) (ζ.eq_of_det_specialVector_eq_zero (𝟙 _))
+        (ζ.specialVector_inl (𝟙 _)) (isStable_genusZeroTree b₀)
+        (ζ.ofHomogeneous_specialVector (𝟙 _))),
     eventually_mk_ofHomogeneous_genusZeroMarkCoords] with x hb hm hx
   obtain ⟨-, hgn, -, hb⟩ := hb
   rw [genusZeroReglueBase_def, genusZeroReglueParam_def,
@@ -120,10 +120,10 @@ theorem eventually_genusZeroReglueGlue_zero_zero :
               (fiberHomeomorph (isStable_genusZeroTree b₀) (Quotient.mk _ z)) := by
   filter_upwards [(tendsto_genusZeroMarkCoords ζ).eventually
       ((genusZeroTree b₀).eventually_reglueMove_zero_eq_remarkMove
-        (Z := fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ))
-        (genusZeroSpecialVector ζ) (eq_of_det_genusZeroSpecialVector_eq_zero ζ)
-        (genusZeroSpecialVector_inl ζ) (isStable_genusZeroTree b₀)
-        (ofHomogeneous_genusZeroSpecialVector ζ)),
+        (Z := fun e ↦ (ζ.mobiusMatrix (𝟙 _) e : Matrix (Fin 2) (Fin 2) ℂ))
+        (ζ.specialVector (𝟙 _)) (ζ.eq_of_det_specialVector_eq_zero (𝟙 _))
+        (ζ.specialVector_inl (𝟙 _)) (isStable_genusZeroTree b₀)
+        (ζ.ofHomogeneous_specialVector (𝟙 _))),
     eventually_mk_ofHomogeneous_genusZeroMarkCoords] with x hb hm hx z
   obtain ⟨-, hgn, -, hb⟩ := hb
   obtain ⟨v, a⟩ := z
