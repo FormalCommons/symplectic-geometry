@@ -15,7 +15,7 @@ public import SymplecticGeometry.CategoryTheory.SingleObj
 # `H⁰` of the partial slice complex
 
 Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on a Hausdorff space `X`,
-`k` a commutative ring in which the orders of the isotropy groups are units, and `I ⊆ J ⊆ B`
+`k` a commutative ring where each isotropy group `Γ_α` has invertible order, and `I ⊆ J ⊆ B`
 finite sets of indices. Write `Y_IJ = regLocusSlice hIJ`, `L_K ⊆ Y_IJ` for the points over a
 compact set `K ⊆ X` (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceZeroSupportHom`),
 `o_I = k ⊗ o(E_I)`, `a = d + dim E_I` and `n = d + dim E_B`. This file identifies the cohomology
@@ -130,6 +130,36 @@ def regLocusSliceLocalHomology {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B
       ((𝒜.deformationSliceZeroSupportHom hIJ hJB).monotone (leOfHom g.unop))
       ((𝒜.deformationSliceZeroSupportHom hIJ hJB).monotone (leOfHom f.unop)) a).symm
 
+/-- The value of `regLocusSliceLocalHomology` at a compact set `K` is the local homology
+`Hₐ(Y_IJ, Y_IJ ∖ L_K; k)`. -/
+@[simp]
+theorem regLocusSliceLocalHomology_obj_obj {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (a : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : J) → Γ α)) :
+    ((𝒜.regLocusSliceLocalHomology k hIJ hJB a).obj K).obj Y =
+      localHomology (𝟙_ (ModuleCat.{w} k)) (𝒜.deformationSliceZeroSupportHom hIJ hJB K.unop) a :=
+  (rfl)
+
+/-- An element `h ∈ Γ_J` acts on `Hₐ(Y_IJ, Y_IJ ∖ L_K; k)` by the map induced by its action on
+`Y_IJ`. -/
+theorem regLocusSliceLocalHomology_obj_map {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (a : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) (h : (α : J) → Γ α) :
+    ((𝒜.regLocusSliceLocalHomology k hIJ hJB a).obj K).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h =
+      localHomologyMap (𝟙_ (ModuleCat.{w} k))
+        ((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+          h).toContinuousMap
+        (𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB h K.unop) a :=
+  (rfl)
+
+/-- The restrictions of `regLocusSliceLocalHomology` are the restrictions of local homology
+along `L_L ⊆ L_K`. -/
+theorem regLocusSliceLocalHomology_map_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (a : ℕ) {K L : (Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ L) (Y : SingleObj ((α : J) → Γ α)) :
+    ((𝒜.regLocusSliceLocalHomology k hIJ hJB a).map f).app Y =
+      localHomologyRestriction (𝟙_ (ModuleCat.{w} k))
+        ((𝒜.deformationSliceZeroSupportHom hIJ hJB).monotone (leOfHom f.unop)) a :=
+  (rfl)
+
 /-- **The twisted local homology of the slice as representations of `Γ_J`**: the K-presheaf
 `K ↦ Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨`, the tensor product of `regLocusSliceLocalHomology` with
 the dual orientation line `o_I^∨ = (k ⊗ o(E_I))^∨`, on which `Γ_J` acts through `Γ_J → Γ_I`. -/
@@ -216,8 +246,8 @@ theorem deformationSliceTwistedLocalHomologyIso_hom_app_app {I J B : Finset A} (
   (rfl)
 
 /-- **`H⁰` of the partial slice complex.** Let `𝒜` be an implicit atlas with boundary of virtual
-dimension `d` on a Hausdorff space `X`, `k` a commutative ring in which the orders of the
-isotropy groups `Γ_α` are units, and `I ⊆ J ⊆ B`. For natural numbers `a = d + dim E_I` and
+dimension `d` on a Hausdorff space `X`, `k` a commutative ring where each isotropy group `Γ_α`
+has invertible order, and `I ⊆ J ⊆ B`. For natural numbers `a = d + dim E_I` and
 `n = d + dim E_B`, the cohomology in degree `0` of the partial slice complex
 `partialVirtualSliceComplex` is isomorphic, as a K-presheaf on `X`, to
 `K ↦ (Hₐ(Y_IJ, Y_IJ ∖ L_K; k) ⊗ o_I^∨)^(Γ_J)`, the limit of the action of `Γ_J` of
