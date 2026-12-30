@@ -169,14 +169,10 @@ theorem cast_faceAt_faceAt {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
   refine (cast_eq_iff (Y.base.faceIdx_faceIdx i s u) _ _).mpr fun x => ?_
   rw [faceAt_map_apply, faceAt_map_apply, faceAt_map_apply]
   refine congrArg σ.map ?_
-  -- The stratum `(u, ⊤)` of the face at `(s, ⊤)` of the total cell.
-  let t : ((Y.toMFSet.cell i).face ((s, ⊤) : _ × PLCell.circle.Idx)).Idx :=
-    ⟨((u.val, ⊤) : _ × PLCell.circle.Idx), ⟨u.property, le_rfl⟩⟩
-  have hu' : (Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx)).idxIso t =
-      (((Y.base.faceIso i s).idxIso u, ⊤) : _ × PLCell.circle.Idx) :=
-    Prod.ext (by rw [toMFSet_faceIso]; exact MFSet.circleShearFaceIso_idxIso_apply_fst i _ t)
-      (Subsingleton.elim _ _)
-  exact (MFSet.inv_faceIso_inv_faceIso_apply_coe_of_eq (Y := Y.toMFSet) hu' rfl
+  -- The stratum `(u, ⊤)` of the face at `(s, ⊤)` of the total cell is sent to
+  -- `(faceIso i s u, ⊤)`.
+  exact (MFSet.inv_faceIso_inv_faceIso_apply_coe_of_eq (Y := Y.toMFSet)
+    (toMFSet_faceIso_idxIso_mk_top i s u) rfl
     (Y.base.faceIdx_faceIdx i s u) x).trans
     (congrArg (fun y => (inv (Y.toMFSet.faceIso i ((u.val, ⊤) : _ × PLCell.circle.Idx)) y).val)
       (Y.base.eqToHom_cell_prod_circle_apply (Y.base.faceIdx_faceIdx i s u) _ x))

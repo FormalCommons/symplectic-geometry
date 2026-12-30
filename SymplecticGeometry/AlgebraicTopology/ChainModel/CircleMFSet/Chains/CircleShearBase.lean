@@ -142,11 +142,8 @@ def circleShearBase : Family.{0, v} B where
     let t' : (((B.cell i).prod PLCell.circle).face
         ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx)).Idx :=
       ⟨((t.val, ⊤) : (B.cell i).Idx × PLCell.circle.Idx), ⟨t.property, le_rfl⟩⟩
-    have ht : ((B.circleShearFaceIso c hc i ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx)).idxIso
-        t' : (B.cell (B.faceIdx i s)).Idx × PLCell.circle.Idx) =
-        ((B.faceIso i s).idxIso t, ⊤) :=
-      Prod.ext (circleShearFaceIso_idxIso_apply_fst i _ t') (Subsingleton.elim _ _)
-    exact eq_of_heq ((cast_heq _ _).trans ((G.res_hcongr rfl (heq_of_eq ht.symm) HEq.rfl).trans
+    exact eq_of_heq ((cast_heq _ _).trans ((G.res_hcongr rfl
+      (heq_of_eq (circleShearFaceIso_idxIso_mk_top i s t).symm) HEq.rfl).trans
       ((cast_heq _ _).symm.trans (heq_of_eq (G.cast_res_res i _ t' x)))))
 
 /-- The type over an index of `G.circleShearBase` is that of `G`. -/

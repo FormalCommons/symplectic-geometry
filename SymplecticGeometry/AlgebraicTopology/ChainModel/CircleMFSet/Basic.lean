@@ -179,6 +179,34 @@ theorem circleShearFaceIso_idxIso_apply_fst (i : B.ι) (s : ((B.cell i).prod PLC
     (congrArg Prod.fst (PLCell.eqToHom_face_idxIso_apply_coe
       (PLCell.prod_circle_idx_eq_mk s) t))))
 
+/-- The face identification `MFSet.circleShearFaceIso` at the stratum `(s, ⊤)` sends the stratum
+`(t, ⊤)` of its face to `(faceIso i s t, ⊤)`, as the circle has a single stratum. -/
+theorem circleShearFaceIso_idxIso_mk_top (i : B.ι) (s : (B.cell i).Idx)
+    (t : ((B.cell i).face s).Idx) :
+    ((B.circleShearFaceIso c hc i ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx)).idxIso
+        ⟨((t.val, ⊤) : (B.cell i).Idx × PLCell.circle.Idx), ⟨t.property, le_rfl⟩⟩ :
+        (B.cell (B.faceIdx i s)).Idx × PLCell.circle.Idx) =
+      ((B.faceIso i s).idxIso t, ⊤) :=
+  Prod.ext (circleShearFaceIso_idxIso_apply_fst i _ _) (Subsingleton.elim _ _)
+
+-- The sum is written as in `PLCell.circleShear_apply`.
+/-- The face identification `MFSet.circleShearFaceIso` commutes with the translations of the circle
+factor: it sends `(x.1, x.2 + b)` to the image of `x` with `b` added to its second coordinate. -/
+theorem circleShearFaceIso_apply_add (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
+    (x : ((B.cell i).prod PLCell.circle).face s) (b : AddCircle (1 : ℝ))
+    (hx : ((B.cell i).prod PLCell.circle).stratum
+      ((x.val.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.val.2 b) :
+        (B.cell i).prod PLCell.circle) ≤ s) :
+    B.circleShearFaceIso c hc i s ⟨(x.val.1,
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.val.2 b), hx⟩ =
+      (((B.circleShearFaceIso c hc i s x).1,
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+          (B.circleShearFaceIso c hc i s x).2 b) :
+        (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle) := by
+  rw [circleShearFaceIso_apply i s x]
+  exact (circleShearFaceIso_apply i s _).trans
+    (Prod.ext rfl (add_assoc (G := AddCircle (1 : ℝ)) _ _ _).symm)
+
 /-- The first coordinate of the inverse of `MFSet.circleShearFaceIso` at a stratum `s` is the
 inverse of the face identification of `B` at `s.1`, applied to the first coordinate. -/
 theorem inv_circleShearFaceIso_apply_fst (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
@@ -205,18 +233,14 @@ theorem inv_circleShearFaceIso_apply_add (i : B.ι) (s : ((B.cell i).prod PLCell
   set z := inv (B.circleShearFaceIso c hc i s) ((m, a) : (B.cell _).prod PLCell.circle)
   have hz : B.circleShearFaceIso c hc i s z = ((m, a) : (B.cell _).prod PLCell.circle) :=
     IsIso.inv_hom_id_apply _ _
-  rw [circleShearFaceIso_apply] at hz
-  -- The translate of `z`, which lies in the same face since the strata come from the base.
-  let z' : ((B.cell i).prod PLCell.circle).face s :=
-    ⟨((z.val.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) z.val.2 b) :
-      (B.cell i).prod PLCell.circle), PLCell.prod_stratum_le_iff.2
-      ⟨(PLCell.prod_stratum_le_iff.1 z.property).1, (Subsingleton.elim _ _).le⟩⟩
-  have hz' : B.circleShearFaceIso c hc i s z' = ((m, a + b) : (B.cell _).prod PLCell.circle) := by
-    rw [circleShearFaceIso_apply]
-    refine Prod.ext (congrArg Prod.fst hz :) ?_
-    exact (add_assoc (_ : AddCircle (1 : ℝ)) _ _).symm.trans
-      (congrArg (· + b) (congrArg Prod.snd hz))
-  rw [← hz', IsIso.hom_inv_id_apply]
+  -- The translate of `z` lies in the same face, since the strata come from the base, and is sent
+  -- to `(m, a + b)`.
+  have hz' := circleShearFaceIso_apply_add (c := c) (hc := hc) i s z b
+    (PLCell.prod_stratum_le_iff.2
+      ⟨(PLCell.prod_stratum_le_iff.1 z.property).1, (Subsingleton.elim _ _).le⟩)
+  rw [hz] at hz'
+  exact congrArg Subtype.val ((congrArg (inv (B.circleShearFaceIso c hc i s)) hz').symm.trans
+    (IsIso.hom_inv_id_apply _ _))
 
 /-- The second coordinate of the inverse of `MFSet.circleShearFaceIso` at a stratum `s` is the
 second coordinate of the point minus the shift `c i s.1` at the first coordinate of the
@@ -992,6 +1016,16 @@ theorem toMFSet_faceIso_apply (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
         (Y.circleCell
           (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1)).total) := by
   rw [toMFSet_faceIso, MFSet.circleShearFaceIso_apply]
+
+/-- The face identification of total cells at the stratum `(s, ⊤)` sends the stratum `(u, ⊤)` of
+its face to `(Y.base.faceIso i s u, ⊤)`. -/
+theorem toMFSet_faceIso_idxIso_mk_top (i : Y.base.ι) (s : (Y.base.cell i).Idx)
+    (u : ((Y.base.cell i).face s).Idx) :
+    (Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx)).idxIso
+        ⟨((u.val, ⊤) : _ × PLCell.circle.Idx), ⟨u.property, le_rfl⟩⟩ =
+      (((Y.base.faceIso i s).idxIso u, ⊤) : _ × PLCell.circle.Idx) := by
+  rw [toMFSet_faceIso]
+  exact MFSet.circleShearFaceIso_idxIso_mk_top i s u
 
 /-- The face identification of total cells of a circle MF-set commutes with the equivariant maps
 of the circle cells. -/
