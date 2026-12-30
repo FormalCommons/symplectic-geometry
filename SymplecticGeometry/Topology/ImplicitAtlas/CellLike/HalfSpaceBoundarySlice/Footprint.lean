@@ -51,7 +51,7 @@ of the half-space normal coordinate of `C'`, followed by the boundary isomorphis
 
 The proof follows
 `TauCeti.ImplicitAtlasWithBoundary.regLocusFootprintBoundarySliceOrientationSheafMap_eq` of
-`ImplicitAtlas/Boundary/SliceFootprint.lean`, which does the same for the slices of the
+`ImplicitAtlas/Boundary/Slice/Footprint.lean`, which does the same for the slices of the
 regular loci: it reads the slice comparison in half-space models
 (`regStratumSliceNormalOrientationIso_hom_eq_halfSpaceModelWithCorners`), moves the boundary
 isomorphism of `Y_I^t` to the manifold boundary

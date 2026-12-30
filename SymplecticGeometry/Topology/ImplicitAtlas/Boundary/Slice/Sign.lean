@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Basic
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 
@@ -44,7 +44,7 @@ then `C'` is empty (`isEmpty_regLocusSlice_boundaryAtlas_of_eq_zero`), so `ι_*`
 zero object (`TopCat.Sheaf.isZero_pushforward_obj_of_isEmpty`), and both sides vanish. The square
 for every `I ⊆ J`,
 `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`, is in
-`Boundary/SliceOrientationSheaf.lean`.
+`Boundary/Slice/OrientationSheaf.lean`.
 
 ## References
 

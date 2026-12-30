@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.ChartOrientationSheaf
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.OrientationSheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.OverlapOrientation
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegZeroSetSliceSign

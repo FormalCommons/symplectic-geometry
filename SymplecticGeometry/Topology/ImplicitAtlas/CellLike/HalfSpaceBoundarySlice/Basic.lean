@@ -41,11 +41,11 @@ compares the two.
   homeomorphism above (`boundaryHomeomorph_regStratumSliceFootprintBoundary_apply`, and in
   `TopCat` `ofHom_regStratumSliceFootprintBoundary_comp_boundaryHomeomorph`).
 
-These follow the comparison of `ImplicitAtlas/Boundary/SliceFootprint.lean` for the slices of the
+These follow the comparison of `ImplicitAtlas/Boundary/Slice/Footprint.lean` for the slices of the
 regular loci (`regLocusSliceBoundaryHomeomorph`,
 `ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph`) and
 `kuranishiSdiff_boundaryAtlas_comp_regLocusBoundaryHomeomorph` of
-`ImplicitAtlas/Boundary/SliceOrientationSheaf.lean`.
+`ImplicitAtlas/Boundary/Slice/OrientationSheaf.lean`.
 
 ## References
 

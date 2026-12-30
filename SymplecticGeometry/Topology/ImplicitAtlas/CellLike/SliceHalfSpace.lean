@@ -21,7 +21,7 @@ which the slice sign theorem of `OrientationSheaf/Slice/Boundary/Sign.lean`,
 `IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryIso_hom`,
 applies. This file restates the slice `C_IJ ∩ Y_J^s = σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h`
 and its slice comparison of orientation sheaves in those models, as
-`Boundary/SliceFootprint.lean` does for the slice of the regular loci
+`Boundary/Slice/Footprint.lean` does for the slice of the regular loci
 (`isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners`).
 
 * `SymplecticGeometry.halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset`: the
@@ -38,7 +38,7 @@ and its slice comparison of orientation sheaves in those models, as
   footprint map; `regStratumSliceNormalOrientationIso_eq_halfSpaceModelWithCorners` is the same
   equation of isomorphisms. The change of models is the lemma
   `sliceOrientationSheafIso_hom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv_congr`
-  of the namespace `SymplecticGeometry.IsNormalCoordinate`, as in `Boundary/SliceFootprint.lean`.
+  of the namespace `SymplecticGeometry.IsNormalCoordinate`, as in `Boundary/Slice/Footprint.lean`.
 
 ## References
 
