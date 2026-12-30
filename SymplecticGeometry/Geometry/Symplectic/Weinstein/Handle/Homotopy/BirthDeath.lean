@@ -123,7 +123,7 @@ theorem BirthDeathChart.exists_isGradientLike_add_smul_hamiltonianVectorField_ad
   have he₁ : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M := φ.toMorseBottChart.mem_maximalAtlas_one
   have hpe : p ∈ e.source := φ.toMorseBottChart.mem_source
   have hep : e p = 0 := φ.toMorseBottChart.apply_self
-  have hsymm0 : e.symm 0 = p := by rw [← hep, e.left_inv hpe]
+  have hsymm0 : e.symm 0 = p := φ.toMorseBottChart.toChart_symm_zero
   have h0t : (0 : E) ∈ e.target := φ.toMorseBottChart.zero_mem_toChart_target
   set v₀ := φ.toMorseBottChart.coord.symm (Pi.single φ.cubicIndex 1)
   obtain ⟨μ, hμ, hμY⟩ := φ.exists_mul_le_fderiv_normalForm_add_smul_apply_mvfderiv_add_smul
