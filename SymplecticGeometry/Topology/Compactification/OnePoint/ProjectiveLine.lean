@@ -44,7 +44,9 @@ and near each point the points have homogeneous coordinates that are `C^n` in th
 proportional to `OnePoint.toHomogeneous` (`OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul`).
 Over a normed field, the point of `u ≠ 0` lies in the closed disc of radius `a / b` around `0`,
 for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
-(`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`).
+(`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`), and the point of any `u` lies in the open
+disc of radius `ρ` around `0` exactly when `‖u 0‖ < ρ * ‖u 1‖`
+(`OnePoint.ofHomogeneous_mem_image_coe_ball_iff`).
 
 A quotient `projDiv a b` of finite points is `∞` exactly when `b = 0`
 (`OnePoint.coe_projDiv_coe_eq_infty_iff`), so a finite one has `b ≠ 0`
@@ -301,6 +303,20 @@ theorem ofHomogeneous_mem_image_coe_closedBall_iff {𝕜 : Type*} [NormedField �
     simp only [Set.mem_image, coe_eq_coe, exists_eq_right, Metric.mem_closedBall,
       dist_zero_right, norm_div]
     rw [div_le_div_iff₀ (norm_pos_iff.2 h) hb, mul_comm]
+
+/-- **The point of a vector in an open disc.** The point with homogeneous coordinates `u` lies in
+the open disc of radius `ρ` around `0` exactly when `‖u 0‖ < ρ * ‖u 1‖`. For `u = 0`, whose point
+is `∞`, both sides are false. -/
+theorem ofHomogeneous_mem_image_coe_ball_iff {𝕜 : Type*} [NormedField 𝕜] {u : Fin 2 → 𝕜}
+    {ρ : ℝ} :
+    ofHomogeneous u ∈ ((↑) : 𝕜 → OnePoint 𝕜) '' Metric.ball 0 ρ ↔ ‖u 0‖ < ρ * ‖u 1‖ := by
+  by_cases h : u 1 = 0
+  · rw [ofHomogeneous_def, h, coe_projDiv_coe_zero, norm_zero, mul_zero]
+    simp
+  · rw [ofHomogeneous_eq_coe_div h]
+    simp only [Set.mem_image, coe_eq_coe, exists_eq_right, Metric.mem_ball, dist_zero_right,
+      norm_div]
+    rw [div_lt_iff₀ (norm_pos_iff.2 h)]
 
 /-- The point with homogeneous coordinates `u` depends continuously on `u ≠ 0`. -/
 theorem continuousAt_ofHomogeneous {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜]

@@ -15,7 +15,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Rela
 import SymplecticGeometry.Algebra.Category.ModuleCat.Stalk
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
 
 /-!
@@ -230,7 +230,7 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
         (orientationSheaf k ((f'.halfSpaceModelWithCorners hf').boundary C)
           𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))).presheaf (h.boundarySliceHomeomorph x)).hom ≫
       (orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
-        (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) (h.boundarySliceHomeomorph x)).hom)).1 ?_
+        (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) (h.boundarySliceHomeomorph x)).hom)).1 ?_
   simp only [eqToHom_refl, Category.comp_id] at hL hR
   refine ((ConcreteCategory.comp_apply _ _ _).trans hL).trans ?_
   refine Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _).symm

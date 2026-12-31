@@ -481,7 +481,9 @@ the same dimension `n` and a homeomorphism `φ : Y' ≃ₜ Y`, the inverse image
 `h.orientationSheaf k` is isomorphic to `h'.orientationSheaf k`. Both are charted on the model
 `modelWithCornersHalfSpaceOrSelf n.toNat`, so it is
 `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` for the charts `h'.chartedSpace` and
-`h.chartedSpace`, with both orientation sheaves read through `orientationSheaf_def`. -/
+`h.chartedSpace`, with both orientation sheaves read through `orientationSheaf_def` and the
+pullback along `(TopCat.isoOfHomeo φ).hom` read as the pullback along
+`TopCat.ofHom φ.toContinuousMap` through `TopCat.isoOfHomeo_hom`. -/
 noncomputable def orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair
     (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y) :
     (TopCat.Sheaf.pullback (ModuleCat.{w} k)
@@ -493,6 +495,9 @@ noncomputable def orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPai
   (TopCat.Sheaf.pullback _
       (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).mapIso
       (eqToIso (h.orientationSheaf_def k)) ≪≫
+    eqToIso (congrArg (fun f ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) f).obj
+      (SymplecticGeometry.orientationSheaf k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)))
+      (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ)) ≪≫
     SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq k
       (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
       rfl φ ≪≫
@@ -500,7 +505,8 @@ noncomputable def orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPai
 
 /-- `orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair` is the transport
 `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` for the charts `h'.chartedSpace` and
-`h.chartedSpace`, with both orientation sheaves read through `orientationSheaf_def`. -/
+`h.chartedSpace`, with both orientation sheaves read through `orientationSheaf_def` and the two
+spellings of the pullback along `φ` joined by `TopCat.isoOfHomeo_hom`. -/
 theorem orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def
     (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y) :
     h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ =
@@ -509,6 +515,9 @@ theorem orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def
       (TopCat.Sheaf.pullback _
           (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).mapIso
           (eqToIso (h.orientationSheaf_def k)) ≪≫
+        eqToIso (congrArg (fun f ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) f).obj
+          (SymplecticGeometry.orientationSheaf k Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)))
+          (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ)) ≪≫
         SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq k
           (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
           (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) rfl φ ≪≫
@@ -991,11 +1000,12 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_h
       𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) hfr.symm hint y hyE hyU
     rw [orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf] at this
     rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
-    -- `rfl`: `orientationSheafStalkLocalHomologyIso` is the stalk map of `orientationSheafIso`
-    -- followed by `orientationKSheafStalkIso`
-    calc _ = (eqToHom _ ≫ (orientationSheafStalkLocalHomologyIso k _ y).hom) ≫
+    -- `rfl`: `orientationSheafStalkLocalHomologyIso` is the stalk map of
+    -- `orientationSheafIsoOfBoundarylessManifold` followed by `orientationKSheafStalkIso`
+    calc _ = (eqToHom _ ≫ (orientationSheafStalkLocalHomologyIso k _
+          𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) y).hom) ≫
           eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _)) hfr) := by
-          rw [orientationSheafStalkLocalHomologyIso_def]
+          rw [orientationSheafStalkLocalHomologyIso_def, orientationSheafIso_def]
           rfl
       _ = _ := by rw [this]; simp
   have hpull :=
@@ -1358,9 +1368,8 @@ theorem isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_ho
     (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
     rfl σ ρ (MonoidHom.id G) φ hφ
   rw [EquivariantStructure.comap_id] at key
-  -- `exact`: `key` pulls back along `TopCat.ofHom φ.toContinuousMap`, the goal along
-  -- `(TopCat.isoOfHomeo φ).hom`, which is that morphism by definition
-  exact key
+  exact (EquivariantStructure.isHom_eqToHom_pullback_of_eq _
+    (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ) hφ hφ).comp key
 
 end Equivariant
 

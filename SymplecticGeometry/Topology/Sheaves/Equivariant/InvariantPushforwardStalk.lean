@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantGerm
 import SymplecticGeometry.Topology.Sheaves.Equivariant.PullbackInvariantPushforward
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 /-!
 # Stalks of the sheaf of invariant sections
