@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairIntCast
-public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycleDegree
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle.Degree
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.ModelThomCycle
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass.Complex
 
@@ -19,7 +19,7 @@ orientation selects (`Orientation.modelThomGenerator`). For `w` in the orientati
 model circle, let $k(w) \in \mathbb Z$ be the degree of the orbit cycle
 `orbitCycle _ (ULift ℤ) 1 w` of the unit circle $S$ (the space `ULift Circle`) with coefficients
 in the ring `ULift ℤ`, defined as `SymplecticGeometry.orbitCycleDegree` in
-`AlgebraicTopology/Singular/Circle/OrbitCycleDegree.lean`: the integral value of
+`AlgebraicTopology/Singular/Circle/OrbitCycle/Degree.lean`: the integral value of
 `Circle.uliftSingularHomologyOneIso` on its class in $H_1(S; ULift ℤ)$. This file
 proves that $\tau$ takes the value $+k(w)$ on the class of the model relative cycle
 `circleChains.modelThomCycle` of `Circle/Chains/ModelThomCycle.lean`, and so does its image over

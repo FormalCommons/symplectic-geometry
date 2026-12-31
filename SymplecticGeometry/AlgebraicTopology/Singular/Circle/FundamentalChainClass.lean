@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
-public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle.Basic
 public import TauCeti.AlgebraicTopology.Singular.Circle
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Basic
 
