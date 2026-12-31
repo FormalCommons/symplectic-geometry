@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Order.Antisymmetrization
 public import TauCeti.Topology.Stratification.CellLike
+import SymplecticGeometry.Order.Antisymmetrization
 import SymplecticGeometry.Topology.Stratification.CellLike
 import TauCeti.Topology.Stratification.Dimension
 
@@ -17,10 +18,10 @@ Tau Ceti stratifies by a preorder `S` (`TauCeti.IsStratification`, `TauCeti.IsCe
 Pardon (Definitions 6.1.1 and 6.1.2) stratifies by a poset. This file passes from the first to the
 second: composing `σ : X → S` with the quotient map `toAntisymmetrization` to the partial order
 `Antisymmetrization S (· ≤ ·)` keeps every closed stratum `σ⁻¹(Iic s)` and every boundary
-`σ⁻¹(Iio s)`, so the lemmas that Tau Ceti and this library prove for posets apply to it.
+`σ⁻¹(Iio s)` (`preimage_toAntisymmetrization_Iic` and `preimage_toAntisymmetrization_Iio`, in
+`SymplecticGeometry/Order/Antisymmetrization.lean`), so the lemmas that Tau Ceti and this library
+prove for posets apply to it.
 
-* `preimage_toAntisymmetrization_Iic`, `preimage_toAntisymmetrization_Iio`: the preimages of the
-  intervals `Iic a` and `Iio a` of the antisymmetrization are those of a representative of `a`.
 * `TauCeti.IsStratification.toAntisymmetrization`,
   `TauCeti.IsCellLikeOn.toAntisymmetrization`: the composite with `toAntisymmetrization` is a
   stratification, and is cell-like on `U` for the dimension `dim ∘ ofAntisymmetrization`.
@@ -50,20 +51,6 @@ public section
 open Set Topology
 
 variable {S : Type*} [Preorder S]
-
-/-- The preimage of `Iic a` in the antisymmetrization is `Iic` of any representative of `a`. -/
-theorem preimage_toAntisymmetrization_Iic (a : Antisymmetrization S (· ≤ ·)) :
-    toAntisymmetrization (· ≤ ·) ⁻¹' Iic a = Iic (ofAntisymmetrization (· ≤ ·) a) := by
-  ext r
-  simpa using toAntisymmetrization_le_toAntisymmetrization_iff (a := r)
-    (b := ofAntisymmetrization (· ≤ ·) a)
-
-/-- The preimage of `Iio a` in the antisymmetrization is `Iio` of any representative of `a`. -/
-theorem preimage_toAntisymmetrization_Iio (a : Antisymmetrization S (· ≤ ·)) :
-    toAntisymmetrization (· ≤ ·) ⁻¹' Iio a = Iio (ofAntisymmetrization (· ≤ ·) a) := by
-  ext r
-  simpa using toAntisymmetrization_lt_toAntisymmetrization_iff (a := r)
-    (b := ofAntisymmetrization (· ≤ ·) a)
 
 namespace TauCeti
 
@@ -125,8 +112,6 @@ theorem antisymmRel_or_antisymmRel_of_mem_Ioo (h : IsCellLikeOn σ U dim)
     AntisymmRel (· ≤ ·) r t ∨ AntisymmRel (· ≤ ·) r t' := by
   let q : S → Antisymmetrization S (· ≤ ·) := _root_.toAntisymmetrization (· ≤ ·)
   have h' : IsCellLikeOn (q ∘ σ) U (dim ∘ ofAntisymmetrization (· ≤ ·)) := h.toAntisymmetrization
-  have : Finite (Antisymmetrization S (· ≤ ·)) :=
-    Finite.of_surjective q fun a ↦ ⟨_, toAntisymmetrization_ofAntisymmetrization _ a⟩
   have hq {r : S} (hr : r ∈ Ioo (σ x) u) : q r ∈ Ioo ((q ∘ σ) x) (q u) :=
     ⟨toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.1,
       toAntisymmetrization_lt_toAntisymmetrization_iff.2 hr.2⟩
