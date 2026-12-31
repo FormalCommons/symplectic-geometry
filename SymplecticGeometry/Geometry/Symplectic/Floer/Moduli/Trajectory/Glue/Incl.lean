@@ -54,7 +54,11 @@ the class of `u`, at the point `(glueCoord c * smoothingMoebius u) • z`
   which the path from the cylinder of a component `v` to `v` leaves that cylinder has `τ f = 0`,
   the point of attachment of `v` goes to the point of attachment of its class
   (`TrajectoryDomain.glueIncl_attachmentPoint`), using that the class of `v` is attached to the
-  class of the cylinder of `v` (`TrajectoryDomain.attachedCylinder_glue` of `Glue/Basic.lean`);
+  class of the cylinder of `v` (`TrajectoryDomain.attachedCylinder_glue` of `Glue/Basic.lean`).
+  A point off the necks with the same image as such a special point is that point, or the two are
+  the flag points of one such node (`TrajectoryDomain.glueIncl_eq_glueIncl_specialPoint_iff`), so
+  a point off the necks that is no special point misses their images
+  (`TrajectoryDomain.glueIncl_ne_glueIncl_specialPoint_of_forall_ne`);
 * it sends the points off the necks whose class lies in the punctured domain of `D` into the
   punctured domain of the glued domain (`TrajectoryDomain.glueIncl_mem_punctured`). Each puncture
   of the glued domain, the point `0` or `∞` of one of its cylinders, is the image of the point
@@ -365,6 +369,44 @@ theorem glueIncl_attachmentPoint {v : D.V} (hv : v ∉ range D.cylinders)
 /-! ### The punctured domains -/
 
 variable {h} in
+/-- **The points off the necks sent to a surviving special point.** Let the radii `r` fit the
+necks, and let `σ` be a mark or a flag point of a node with vanishing gluing parameter. A point
+`p` off the necks has the same image in the glued domain as the special point `σ` exactly when
+`p` is that special point, or `p` and `σ` are the two flag points of a node with vanishing gluing
+parameter. -/
+theorem glueIncl_eq_glueIncl_specialPoint_iff {r : D.Flag → ℝ}
+    (hr : D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r)
+    {p : Σ _ : D.V, OnePoint ℂ} (hp : p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
+    {σ : D.Flag × Bool ⊕ Fin 2} (hσ : ∀ e, σ = .inl e → D.glueParam a t e.1 = 0) :
+    glueIncl h ha p = glueIncl h ha (D.marking.specialPoint σ) ↔
+      p = D.marking.specialPoint σ ∨ ∃ (f : D.Flag) (s : Bool), D.glueParam a t f = 0 ∧
+        p = D.marking.specialPoint (.inl (f, s)) ∧
+        D.marking.specialPoint σ = D.marking.specialPoint (.inl (f, !s)) := by
+  -- A special point is the point of its homogeneous coordinates `TreeCurve.specialVector`.
+  have hv (q : D.Flag × Bool ⊕ Fin 2) : (⟨(D.marking.specialPoint q).1,
+      OnePoint.ofHomogeneous (D.specialVector q)⟩ : Σ _ : D.V, OnePoint ℂ) =
+        D.marking.specialPoint q := by
+    rw [TreeCurve.ofHomogeneous_specialVector]
+  rw [glueIncl_def, glueIncl_def,
+    (glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.injective.eq_iff, ← hv,
+    hr.smoothingIncl_eq_smoothingIncl_specialPoint_iff D.specialVector_ne_zero hp hσ]
+  simp only [hv]
+
+variable {h} in
+/-- **A point off the necks that is not special misses the surviving special points.** If the
+radii `r` fit the necks, a point off the necks that is no special point of `D` does not have the
+same image in the glued domain as a mark or a flag point of a node with vanishing gluing
+parameter. -/
+theorem glueIncl_ne_glueIncl_specialPoint_of_forall_ne {r : D.Flag → ℝ}
+    (hr : D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r)
+    {p : Σ _ : D.V, OnePoint ℂ} (hp : p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
+    (hps : ∀ s, p ≠ D.marking.specialPoint s) {σ : D.Flag × Bool ⊕ Fin 2}
+    (hσ : ∀ e, σ = .inl e → D.glueParam a t e.1 = 0) :
+    glueIncl h ha p ≠ glueIncl h ha (D.marking.specialPoint σ) := fun heq ↦
+  ((glueIncl_eq_glueIncl_specialPoint_iff ha hr hp hσ).1 heq).elim (hps σ)
+    fun ⟨_, _, _, hpf, _⟩ ↦ hps _ hpf
+
+variable {h} in
 /-- A point off the necks whose class lies in the punctured domain of `D` does not have the same
 image as a mark or a flag point of a node with vanishing gluing parameter whose class is a
 puncture of `D`. -/
@@ -375,22 +417,14 @@ private theorem glueIncl_ne_glueIncl_specialPoint {r : D.Flag → ℝ}
     (hσ : ∀ e, σ = .inl e → D.glueParam a t e.1 = 0)
     (hσD : Quotient.mk _ (D.marking.specialPoint σ) ∉ D.punctured) :
     glueIncl h ha p ≠ glueIncl h ha (D.marking.specialPoint σ) := by
-  -- A special point is the point of its homogeneous coordinates `TreeCurve.specialVector`.
-  have hv (q : D.Flag × Bool ⊕ Fin 2) : (⟨(D.marking.specialPoint q).1,
-      OnePoint.ofHomogeneous (D.specialVector q)⟩ : Σ _ : D.V, OnePoint ℂ) =
-        D.marking.specialPoint q := by
-    rw [TreeCurve.ofHomogeneous_specialVector]
   intro heq
-  rw [glueIncl_def, glueIncl_def, ← hv] at heq
-  rcases (hr.smoothingIncl_eq_smoothingIncl_specialPoint_iff
-      D.specialVector_ne_zero hp
-      hσ).1 ((glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.injective heq) with
+  rcases (glueIncl_eq_glueIncl_specialPoint_iff ha hr hp hσ).1 heq with
     hpσ | ⟨f, s, -, hpf, hσf⟩
-  · rw [hpσ, hv] at hpD
+  · rw [hpσ] at hpD
     exact hσD hpD
   · -- The two flag points of the node `f` have the same class.
-    rw [← hv, hσf, hv, Marking.specialPoint_inl, mk_flagPoint] at hσD
-    rw [hpf, hv, Marking.specialPoint_inl, mk_flagPoint] at hpD
+    rw [hσf, Marking.specialPoint_inl, mk_flagPoint] at hσD
+    rw [hpf, Marking.specialPoint_inl, mk_flagPoint] at hpD
     exact hσD hpD
 
 variable {h} in
