@@ -191,15 +191,17 @@ theorem cellGenerator_idx (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
 /-- The map of the generator of a cell `c` along `ρ` sends a point `x` of the standard
 `n`-simplex to `ρ (e y)`, where `y` is the point of the closed simplex of `c` whose barycentric
 coordinates at the vertices of `c`, in increasing order, are those of `x`, and `e` is the
-triangulation homeomorphism of `P`.
-
-It is a pre-lemma, applied by `simp only [↓cellGenerator_val_apply]`, as the value lemmas of
-generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
-@[simp↓]
+triangulation homeomorphism of `P`. -/
+-- The coercion is stated at `C(simplicial.cell (cellGenerator P ρ c).idx, X)`, the form to which
+-- `simp` puts its type (see `SymplecticGeometry.MFSet.cellMapFamily`), and the point is typed
+-- there too. So `simp only [cellGenerator_val_apply]` closes its own statement and also fires on
+-- `(cellGenerator P ρ c).val x` as written, also for `x : PLCell.simplex n`.
+@[simp]
 theorem cellGenerator_val_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
-    (x : PLCell.simplex.{u} n) :
-    (cellGenerator P ρ c).val x =
+    (x : simplicial.cell (cellGenerator P ρ c).idx) :
+    DFunLike.coe (F := C(simplicial.cell (cellGenerator P ρ c).idx, X))
+        (cellGenerator P ρ c).val x =
       ρ (P.triangulation.e (c.affineSimplexMap (PLCell.simplexHomeomorphToTop n x).down)) := by
   -- The left side is, by the definitions of `cellGenerator`, `CellMapFamily.postcomp` and
   -- `simplicialGenerator`, `ρ` and `e` applied to the singular simplex of `c`.
@@ -212,7 +214,7 @@ example (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (x : PLCell.simplex.{u} n) :
     (cellGenerator P ρ c).val x =
       ρ (P.triangulation.e (c.affineSimplexMap (PLCell.simplexHomeomorphToTop n x).down)) := by
-  simp only [↓cellGenerator_val_apply]
+  simp only [cellGenerator_val_apply]
 
 /-- The map of the generator of a cell `c` along `ρ`, as a continuous map from the standard
 `n`-simplex: the affine map of `c`, read through the homeomorphism

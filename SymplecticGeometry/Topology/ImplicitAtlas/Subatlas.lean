@@ -62,16 +62,20 @@ without boundary, as `TauCeti.ImplicitAtlas.Core.Iso.relabel`; the definition he
 lemmas and its laws for `refl`, `symm` and `trans` adapt those of
 `TauCeti.ImplicitAtlas.Core.Iso.relabel` to cores, with the same proofs.
 
+The thickenings of a core at equal finite sets of indices are identified by `Homeomorph.cast`,
+which carries its Kuranishi maps, regular loci and footprint maps at one set to those at the
+other (`TauCeti.ImplicitAtlas.Core.kuranishi_cast`,
+`TauCeti.ImplicitAtlas.Core.cast_mem_regLocus_iff`, `TauCeti.ImplicitAtlas.Core.footprintMap_cast`).
+These adapt to cores the `private` lemmas `kuranishi_cast`, `cast_mem_regLocus_iff` and
+`footprintMap_cast` of Tau Ceti's `TauCeti/Topology/ImplicitAtlas/Subatlas.lean`, with the same
+proofs.
+
 Relabelling a core along the identity, and along `f` and then `g`, gives a core isomorphic to
 `𝒜` and to the relabelling along `g.trans f` (`TauCeti.ImplicitAtlas.Core.relabelReflIso`,
 `TauCeti.ImplicitAtlas.Core.relabelRelabelIso`), the thickenings at equal sets of indices being
 identified by `Homeomorph.cast`. Tau Ceti states these only for implicit atlases, as
 `TauCeti.ImplicitAtlas.relabelReflIso` and `TauCeti.ImplicitAtlas.relabelRelabelIso`; the
-definitions here adapt those to cores with the same proofs, and the lemmas on casts that they use,
-`TauCeti.ImplicitAtlas.Core.kuranishi_cast`, `TauCeti.ImplicitAtlas.Core.cast_mem_regLocus_iff`
-and `TauCeti.ImplicitAtlas.Core.footprintMap_cast`, adapt to cores the `private` lemmas
-`kuranishi_cast`, `cast_mem_regLocus_iff` and `footprintMap_cast` of Tau Ceti's
-`TauCeti/Topology/ImplicitAtlas/Subatlas.lean`. Its `private` lemma
+definitions here adapt those to cores with the same proofs. Tau Ceti's `private` lemma
 `TauCeti.ImplicitAtlas.cast_act`, which does not involve the atlas, is copied in
 `SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti`.
 
@@ -344,14 +348,14 @@ theorem Iso.relabelCore_trans (Φ : 𝒜.Iso 𝒜') (Ψ : 𝒜'.Iso 𝒜'') :
 
 end Iso
 
-section RelabelIso
+section Cast
 
-/-! ### Relabelling along the identity and along a composite
+/-! ### Thickenings at equal sets of indices
 
-The thickenings `X_(I.map (.refl A))` and `X_I`, and `X_((I.map g).map f)` and
-`X_(I.map (g.trans f))`, are thickenings at equal, but not definitionally equal, finite sets of
-indices; they are identified by `Homeomorph.cast`, which carries the data of `𝒜` at one to its
-data at the other. -/
+A relabelled core has thickenings at finite sets of indices such as `I.map (.refl A)` or
+`(I.map g).map f`, which are equal to others, but not by definition; `Homeomorph.cast` identifies
+the thickenings at equal finite sets of indices, and carries the data of `𝒜` at one to its data
+at the other. -/
 
 /-- `X_I ≃ₜ X_I'` carries the Kuranishi maps of `𝒜` at `I` to those at `I'`. -/
 theorem kuranishi_cast {I I' : Finset A} (h : I = I') (a : A) (ha : a ∈ I) (ha' : a ∈ I')
@@ -372,6 +376,12 @@ theorem footprintMap_cast {I I' J J' : Finset A} (hI : I = I') (hJ : J = J') (h 
     𝒜.footprintMap h' ⟨Homeomorph.cast T hJ x, hx⟩ = Homeomorph.cast T hI (𝒜.footprintMap h x) := by
   subst hI hJ
   simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
+
+end Cast
+
+section RelabelIso
+
+/-! ### Relabelling along the identity and along a composite -/
 
 /-- **Relabelling along the identity** changes a core only up to isomorphism: the thickening
 `X_(I.map (.refl A))` is identified with `X_I` by `Homeomorph.cast`, and the groups and

@@ -37,15 +37,17 @@ and the transport of isomorphisms of atlases (`TauCeti.ImplicitAtlas.Core.Iso.re
 `TauCeti.ImplicitAtlas.Core.Iso.refl`, `TauCeti.ImplicitAtlas.Core.Iso.symm` and
 `TauCeti.ImplicitAtlas.Core.Iso.trans`.
 
+At equal finite sets of indices `I = I'`, which need not be equal by definition, the strata maps
+agree along the identification of the thickenings by `Homeomorph.cast`
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.stratum_cast`), as isomorphisms built
+from such casts need.
+
 Relabelling along the identity gives back `σ`, and relabelling along `f` and then along `g` gives
 the relabelling along `g.trans f`, up to isomorphism
 (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelReflIso`,
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelIso`). Their isomorphisms
 of cores are `TauCeti.ImplicitAtlas.Core.relabelReflIso` and
-`TauCeti.ImplicitAtlas.Core.relabelRelabelIso`, which identify the thickenings at equal sets of
-indices by `Homeomorph.cast`, and their order isomorphism is the identity of `S`; the strata
-maps agree along these casts
-(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.stratum_cast`).
+`TauCeti.ImplicitAtlas.Core.relabelRelabelIso`, and their order isomorphism is the identity of `S`.
 
 ## References
 
@@ -319,7 +321,7 @@ end Transport
 
 end Iso
 
-section RelabelReflTrans
+section Cast
 
 variable (σ : 𝒜.CellLikeStratification S dim bdS)
 
@@ -329,6 +331,12 @@ theorem stratum_cast {I I' : Finset A} (h : I = I') (x : T I) :
     σ.stratum I' (Homeomorph.cast T h x) = σ.stratum I x := by
   subst h
   simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
+
+end Cast
+
+section RelabelReflTrans
+
+variable (σ : 𝒜.CellLikeStratification S dim bdS)
 
 /-- **Relabelling along the identity** gives back `σ` up to isomorphism: the isomorphism of cores
 `TauCeti.ImplicitAtlas.Core.relabelReflIso`, which identifies `X_(I.map (.refl A))` with `X_I`
