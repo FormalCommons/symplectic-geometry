@@ -31,7 +31,8 @@ stratification of their first factor, as Tau Ceti's
 them to the preimage of `S^≤s`; the construction follows that one, with the lower set `∂S` in place
 of `S^≤s`.
 
-The orientation data of the boundary stratification are not part of this file yet.
+The orientation data of the boundary stratification are `Orientation.boundary`, in
+`CellLike/Boundary/Orientation.lean`.
 
 ## Main definitions
 

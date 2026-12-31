@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Relabel
-import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
+import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.InterRelabel
 
 /-!
 # The slice comparison over the regular zeros under relabelling
@@ -26,16 +26,16 @@ at `J` inside the twist and by the identification
 `k ⊗ o(∏_(α ∈ J∖I) E_(f α)) ≅ k ⊗ o(E_(f J ∖ f I))` of the twisting lines along
 `LinearEquiv.piFinsetMap` and `LinearEquiv.piFinsetCongr`.
 
-The comparison over the regular zeros is the restriction of the one on the slices of the regular
-loci (`regZeroSetSliceNormalOrientationIso_eq`), and the comparison of the regular zero sets is
-the restriction of the one of the regular loci (`regZeroSetRelabelOrientationIso_def`). So the
-statement is the restriction to the regular zeros of the same compatibility on the slices of the
-regular loci,
-`pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso`
-(`SliceNormalOrientation/Relabel.lean`), and the proof restricts it with the general
-`TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`
-(`SymplecticGeometry.Topology.Sheaves.Pullback.Prism`), along the commutative squares of
-`RegZeroSetRelabel/Basic.lean` and `OrientationSheaf.lean`.
+The comparison over the regular zeros is the restricted slice comparison
+`regLocusSliceInterNormalOrientationIso` for the regular zero sets
+(`regZeroSetSliceNormalOrientationIso_def`), the comparison of the regular zero sets is the
+restriction of the one of the regular loci (`regZeroSetRelabelOrientationIso_def`), and `e_W`
+and `e_J` are `regLocusSliceInterRelabelHomeomorph` and `regLocusSubtypeRelabelHomeomorph` for
+the regular zero sets (`regZeroSetSliceRelabelHomeomorph_def`,
+`regZeroSetRelabelHomeomorph_def`). So the statement is the case `Y = Z_J`, `Y' = Z_I` of the
+compatibility of the restricted slice comparisons,
+`pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso`
+(`SliceNormalOrientation/InterRelabel.lean`).
 
 ## References
 
@@ -120,22 +120,12 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRela
           (ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSetSlice h)))).obj
           ((𝒜.relabel f hf).regZeroSetOrientationSheaf k J)) ≫
       ((𝒜.relabel f hf).regZeroSetSliceNormalOrientationIso k h).hom := by
-  have hC := 𝒜.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso
-    f hf k h
-  rw [regZeroSetSliceNormalOrientationIso_eq, regZeroSetSliceNormalOrientationIso_eq,
+  rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
     regZeroSetRelabelOrientationIso_def, regZeroSetRelabelOrientationIso_def]
-  have key := TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm
-    (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp (Finset.map_subset_map.2 h))
-    ((𝒜.relabel f hf).ofHom_subtypeVal_regZeroSetSlice_comp h)
-    (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf J)
-    (𝒜.ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph f hf h).symm
-    (𝒜.ofHom_regZeroSetSliceInclusion_comp_regLocusSliceRelabelHomeomorph f hf h).symm _
-    (𝒜.ofHom_regZeroSetSliceFootprint_comp (Finset.map_subset_map.2 h))
-    ((𝒜.relabel f hf).ofHom_regZeroSetSliceFootprint_comp h)
-    (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)
-    (𝒜.ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint f hf h) _
-    _ _ _ _ _ _ _ _ _ _ _ 1 (by rw [one_zsmul]; exact hC)
-  rwa [one_zsmul] at key
+  exact 𝒜.pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso
+    f hf k h ((𝒜.relabel f hf).regLocusSliceFootprint_mem_regZeroSet_iff h)
+    (fun y ↦ (𝒜.mem_regZeroSet_relabel_iff f hf J y).symm)
+    (fun y ↦ (𝒜.mem_regZeroSet_relabel_iff f hf I y).symm)
 
 end TauCeti.ImplicitAtlasWithBoundary
 

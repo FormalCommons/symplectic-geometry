@@ -21,7 +21,8 @@ condition for `g * g⁻¹ = 1` splits it. This gives a `G`-equivariant structure
 (`SymplecticGeometry.EquivariantStructure.isHom_ofMono`,
 `SymplecticGeometry.EquivariantStructure.eq_ofMono_of_isHom`). Along an isomorphism `φ : F₁ ≅ F₂`
 this transports `e` to `F₁` (`SymplecticGeometry.EquivariantStructure.ofIso`,
-`SymplecticGeometry.EquivariantStructure.isHom_ofIso`).
+`SymplecticGeometry.EquivariantStructure.isHom_ofIso`), the only structure for which `φ` is
+equivariant (`SymplecticGeometry.EquivariantStructure.eq_ofIso_of_isHom`).
 
 For an action of a monoid, a morphism whose composite with an equivariant monomorphism is
 equivariant is itself equivariant
@@ -162,6 +163,13 @@ theorem ofIso_iso_hom_app (g : G) (V : Opens Y) :
 /-- The isomorphism `φ` is equivariant from the transported structure to `e`. -/
 theorem isHom_ofIso : IsHom (ofIso e φ) e φ.hom :=
   isHom_ofMono e φ.hom (hc := fun _ ↦ inferInstance) _ _
+
+/-- A `G`-equivariant structure on `F₁` for which `φ` is equivariant is the transported
+structure. -/
+theorem eq_ofIso_of_isHom {e₁ : EquivariantStructure ρ F₁} (h : IsHom e₁ e φ.hom) :
+    e₁ = ofIso e φ := by
+  rw [ofIso]
+  exact eq_ofMono_of_isHom e φ.hom (hc := fun _ ↦ inferInstance) _ _ h
 
 end OfIso
 

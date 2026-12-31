@@ -17,13 +17,16 @@ embedding of `𝕜`; for `0 < r` the closed ball of radius `r` in the affine cha
 ball of radius `r⁻¹` in the chart at `∞` cover `OnePoint 𝕜`; and the closed ball of radius `r`
 in the affine chart meets no image of the open ball of radius `r⁻¹` in the chart at `∞`, so
 that injective families of points of these two balls are jointly injective. It also records
-the formula `invChart.symm w⁻¹ = w` for `w ≠ 0`, which these facts use, and that the chart at `∞`
-takes points that tend to `∞` to points that tend to `0`.
+that the chart at `∞` undoes its inverse everywhere, the formula `invChart.symm w⁻¹ = w` for
+`w ≠ 0`, which these facts use, and that the chart at `∞` takes points that tend to `∞` to points
+that tend to `0`.
 
 ## Main results
 
 * `OnePoint.invChart_symm_inv`: for `w ≠ 0`, the inverse of the chart at `∞` maps `w⁻¹` to `w`.
-* `OnePoint.isOpenEmbedding_invChart_symm`: the inverse of the chart at `∞` is an open embedding.
+* `OnePoint.isOpenEmbedding_invChart_symm`: the inverse of the chart at `∞` is an open embedding,
+  so it is continuous (`OnePoint.continuous_invChart_symm`).
+* `OnePoint.invChart_invChart_symm`: the chart at `∞` undoes its inverse at every point of `𝕜`.
 * `OnePoint.image_coe_closedBall_union_image_invChart_symm_closedBall`: the two closed balls of
   reciprocal radii, one in each chart, cover `OnePoint 𝕜`.
 * `OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`: no point of the closed ball of radius
@@ -53,6 +56,17 @@ theorem invChart_symm_inv {w : 𝕜} (hw : w ≠ 0) : invChart.symm w⁻¹ = (w 
 theorem isOpenEmbedding_invChart_symm :
     IsOpenEmbedding (invChart.symm : 𝕜 → OnePoint 𝕜) :=
   invChart.symm.isOpenEmbedding (by rw [OpenPartialHomeomorph.symm_source, invChart_target])
+
+/-- The inverse of the chart `OnePoint.invChart` at `∞` is continuous on all of `𝕜`. -/
+@[fun_prop]
+theorem continuous_invChart_symm : Continuous (invChart.symm : 𝕜 → OnePoint 𝕜) :=
+  isOpenEmbedding_invChart_symm.continuous
+
+/-- The chart `OnePoint.invChart` at `∞` undoes its inverse at every point of `𝕜`, since its
+target is all of `𝕜`. (`simp` proves it from `OpenPartialHomeomorph.right_inv` and
+`OnePoint.invChart_target`.) -/
+theorem invChart_invChart_symm (w : 𝕜) : invChart (invChart.symm w) = w :=
+  invChart.right_inv (by rw [invChart_target]; exact mem_univ w)
 
 /-- **The two charts cover the projective line by closed balls.** For `0 < r`, every point of
 `OnePoint 𝕜` is a point `c` of the affine chart with `‖c‖ ≤ r`, or the image under
