@@ -42,10 +42,10 @@ on the cylinder of the level are attached near points of attachment of `B` or ne
   points of convergent points, or of fixed points, on distinct levels are eventually distinct,
   when the shifts of the levels of each cylinder drift apart (as
   `SymplecticGeometry.Floer.IsLevelChain.tendsto_sub_of_lt` gives them).
-* `ChainLimit.tendsto_u_levelPoint`: off the points of attachment of the level, the maps of the
+* `ChainLimit.tendsto_u_levelPoint`: off the bubbling points `h.Z i` of the level, the maps of the
   `y ν` at the points of `p` tend to the map of `B` at `p`.
 * `ChainLimit.tendstoLocallyUniformlyOn_u_levelPoint`: and they do so locally uniformly in `p`,
-  after `e`, off the points of attachment.
+  after `e`, off the bubbling points.
 * `ChainLimit.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto`: the point of attachment of
   a sphere component on the cylinder of a level eventually differs from the points of moving
   points `q ν → q₀` on that level, unless the component lies on the level with limit point `q₀`.
@@ -214,28 +214,29 @@ theorem eventually_levelPoint_ne
     ∀ᶠ ν in atTop, h.levelPoint i p ν ≠ h.levelPoint i' p' ν :=
   h.eventually_levelPoint_ne_of_tendsto hc hii' tendsto_const_nhds tendsto_const_nhds
 
-/-- **The maps converge at the points of a level.** If the image of `p` in `ℝ × ℝ/ℤ` is not a
-point of attachment of the level `i` of `B`, then the maps of the `y ν` at the points of `p` on
-the level `i` tend to the map of `B` at the point `p` of its cylinder `i`, which is
-`B.cylinderMap i p` (`BubblingLimit.map_cylinderPoint`). -/
+/-- **The maps converge at the points of a level.** If `p` does not lie over a bubbling point of
+the level `i` of `B`, that is `(p.1, Int.fract p.2) ∉ h.Z i`, then the maps of the `y ν` at the
+points of `p` on the level `i` tend to the map of `B` at the point `p` of its cylinder `i`, which
+is `B.cylinderMap i p` (`BubblingLimit.map_cylinderPoint`). The hypothesis holds when the image of
+`p` in `ℝ × ℝ/ℤ` is not a point of attachment of the level (`ChainLimit.setOf_notMem_Z_subset`). -/
 theorem tendsto_u_levelPoint {i : Fin (B.k + 1)} {p : ℝ × ℝ}
-    (hp : (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i) :
+    (hp : (p.1, Int.fract p.2) ∉ h.Z i) :
     Tendsto (fun ν ↦ (y ν).u (h.levelPoint i p ν)) atTop
       (𝓝 (B.map (B.domain.cylinderPoint (Fin.cast (by rw [length_domain]) i) p))) := by
   rw [map_cylinderPoint]
   simp only [u_levelPoint]
-  exact (h.isCylinderLevelLimit i).tendstoLocallyC1On.tendsto_apply p (h.setOf_notMem_Z_subset i hp)
+  exact (h.isCylinderLevelLimit i).tendstoLocallyC1On.tendsto_apply p hp
 
 /-- **The maps converge locally uniformly on a level.** After `e`, the maps
 `p ↦ (y ν).u (h.levelPoint i p ν)` converge to `B.cylinderMap i` locally uniformly on the set of
-`p` whose image in `ℝ × ℝ/ℤ` is not a point of attachment of the level `i` of `B`. -/
+`p` that do not lie over a bubbling point of the level `i` of `B`, that is
+`(p.1, Int.fract p.2) ∉ h.Z i`. This set contains every `p` whose image in `ℝ × ℝ/ℤ` is not a
+point of attachment of the level (`ChainLimit.setOf_notMem_Z_subset`). -/
 theorem tendstoLocallyUniformlyOn_u_levelPoint (i : Fin (B.k + 1)) :
     TendstoLocallyUniformlyOn (fun ν p ↦ e ((y ν).u (h.levelPoint i p ν)))
-      (fun p ↦ e (B.cylinderMap i p)) atTop
-      {p : ℝ × ℝ | (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i} := by
+      (fun p ↦ e (B.cylinderMap i p)) atTop {p : ℝ × ℝ | (p.1, Int.fract p.2) ∉ h.Z i} := by
   simp only [u_levelPoint]
-  exact ((h.isCylinderLevelLimit i).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp.mono
-    (h.setOf_notMem_Z_subset i))
+  exact (h.isCylinderLevelLimit i).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp
 
 /-- **The point of attachment of a sphere component eventually differs from moving points.** Let
 the shifts of the levels drift apart on each cylinder, and let `a` be a sphere component whose
