@@ -48,8 +48,9 @@ compatible with the long exact sequence of the pair.
   on the pair and `SSet.restrictScalarsHomologyMap` on the subspace; this is
   `SSetPair.restrictScalarsHomologyMap_comp_map_homologyδ` for the singular simplicial pair.
 
-The last proof follows that of Tau Ceti's `TopPair.reducedSingularHomologyδ_coefficient_naturality`,
-which compares two coefficient objects of one category.
+The proof of `TopPair.map_reducedSingularHomologyδ_comp_reducedSingularHomologyFunctorCompIso_hom`
+follows that of Tau Ceti's `TopPair.reducedSingularHomologyδ_coefficient_naturality`, which
+compares two coefficient objects of one category.
 
 ## References
 
