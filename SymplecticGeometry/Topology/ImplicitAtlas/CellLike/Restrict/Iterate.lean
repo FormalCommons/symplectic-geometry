@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Order.Interval.Set.IicSubtype
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+import SymplecticGeometry.Logic.Equiv.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -63,8 +64,8 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 inverse of the base homeomorphism of `𝒜` at `y`, as points of `T ∅`. -/
 @[simp]
 theorem coe_baseHomeomorph_symm_restrictAtlas (t : S) (y : σ.baseStratum ⁻¹' Iic t) :
-    ((σ.restrictAtlas t).baseHomeomorph.symm y : T ∅) = 𝒜.baseHomeomorph.symm y := by
-  rw [Homeomorph.eq_symm_apply, ← coe_baseHomeomorph_restrictAtlas, Homeomorph.apply_symm_apply]
+    ((σ.restrictAtlas t).baseHomeomorph.symm y : T ∅) = 𝒜.baseHomeomorph.symm y :=
+  Equiv.symm_apply_comm_of_apply_comm _ _ (coe_baseHomeomorph_restrictAtlas σ t) y
 
 /-- The base stratification of the restriction to the closed stratum of `t` is that of `σ`. -/
 @[simp]
