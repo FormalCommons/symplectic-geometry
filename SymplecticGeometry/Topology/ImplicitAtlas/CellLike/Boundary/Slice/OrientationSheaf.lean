@@ -40,7 +40,9 @@ relates the two.
   `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_setCongr`
   for these data: the case of
   `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq` for the
-  identity of `Y'_J` and of the normal space.
+  identity of `Y'_J` and of the normal space, as
+  `pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary` (in the namespace
+  `TauCeti.ImplicitAtlasWithBoundary`) applies the pushforward form to the regular loci.
 
 ## References
 
