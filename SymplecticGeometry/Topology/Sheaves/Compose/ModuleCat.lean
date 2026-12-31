@@ -91,8 +91,7 @@ isomorphism `e : L ≅ k`, the stalk map at `x` of
 `(CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).app F : Hom(L, F) ≅ F` evaluates at
 `e⁻¹ 1`. -/
 theorem stalkFunctor_map_sheafComposeIhomIsoOfIsoUnit_hom_app_hom_apply
-    (e : L ≅ 𝟙_ (ModuleCat.{u} k))
-    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)] (F : X.Sheaf (ModuleCat.{u} k))
+    (e : L ≅ 𝟙_ (ModuleCat.{u} k)) (F : X.Sheaf (ModuleCat.{u} k))
     (s : ↑(stalk (F.presheaf ⋙ ihom L) x)) :
     (stalkFunctor _ x).map
         ((CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e).hom.app F).hom s =
