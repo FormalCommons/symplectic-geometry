@@ -13,19 +13,20 @@ import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 /-!
 # Möbius images of discs in homogeneous coordinates
 
-Let `M` be an invertible `2 × 2` matrix over a normed field `𝕜`, and write
-`![a, b] = M *ᵥ OnePoint.toHomogeneous z` for the coordinates of a point `z` of `OnePoint 𝕜`
-moved by `M`. These are homogeneous coordinates of the image `g • z` of `z` under the Möbius
-transformation `g = GeneralLinearGroup.mkOfDetNeZero M hM`, so inequalities between `‖a‖` and
-`‖b‖` say where `g • z` lies with respect to a disc around `0`:
+Let `g : GL (Fin 2) 𝕜` be an invertible `2 × 2` matrix over a normed field `𝕜`, and write
+`![a, b] = g *ᵥ OnePoint.toHomogeneous z` for the coordinates of a point `z` of `OnePoint 𝕜`
+moved by `g`. These are homogeneous coordinates of the image `g • z` of `z` under the Möbius
+transformation `g`, so inequalities between `‖a‖` and `‖b‖` say where `g • z` lies with respect
+to a disc around `0`:
 
 * `g • z` lies in the open disc of radius `ρ` exactly when `‖a‖ < ρ * ‖b‖`
-  (`OnePoint.mkOfDetNeZero_smul_mem_image_coe_ball_iff`);
+  (`OnePoint.smul_mem_image_coe_ball_iff`);
 * for `0 < s`, `g • z` lies in the closed disc of radius `t / s` exactly when `s * ‖a‖ ≤ t * ‖b‖`
-  (`OnePoint.mkOfDetNeZero_smul_mem_image_coe_closedBall_iff`).
+  (`OnePoint.smul_mem_image_coe_closedBall_iff`).
 
 Over a proper nontrivially normed field, Möbius transformations are homeomorphisms of
-`OnePoint 𝕜` (Tau Ceti's `OnePoint.instContinuousConstSMulGL`). So the points with
+`OnePoint 𝕜` (Tau Ceti's `OnePoint.instContinuousConstSMulGL`). So for a matrix `M` with
+`M.det ≠ 0` and `![a, b] = M *ᵥ OnePoint.toHomogeneous z`, the points with
 `ρ * ‖b‖ ≤ ‖a‖`, those whose image avoids an open disc, form a closed set
 (`OnePoint.isClosed_setOf_mul_norm_mulVec_toHomogeneous_le`), and for `0 < s` the points with
 `t * ‖b‖ < s * ‖a‖`, those whose image avoids a closed disc, form an open set
@@ -42,29 +43,28 @@ namespace OnePoint
 
 section NormedField
 
-variable {𝕜 : Type*} [NormedField 𝕜] [DecidableEq 𝕜] {M : Matrix (Fin 2) (Fin 2) 𝕜}
+variable {𝕜 : Type*} [NormedField 𝕜] [DecidableEq 𝕜]
 
-/-- **A Möbius image in an open disc, in homogeneous coordinates.** For an invertible matrix `M`,
-the image of `z` under `M` lies in the open disc of radius `ρ` around `0` exactly when the
-coordinates `![a, b] = M *ᵥ toHomogeneous z` satisfy `‖a‖ < ρ * ‖b‖`. -/
-theorem mkOfDetNeZero_smul_mem_image_coe_ball_iff (hM : M.det ≠ 0) (z : OnePoint 𝕜) {ρ : ℝ} :
-    Matrix.GeneralLinearGroup.mkOfDetNeZero M hM • z ∈ ((↑) : 𝕜 → OnePoint 𝕜) '' ball 0 ρ ↔
-      ‖(M *ᵥ toHomogeneous z) 0‖ < ρ * ‖(M *ᵥ toHomogeneous z) 1‖ := by
-  rw [← ofHomogeneous_mulVec_toHomogeneous, Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
-    ofHomogeneous_mem_image_coe_ball_iff]
+/-- **A Möbius image in an open disc, in homogeneous coordinates.** For `g : GL (Fin 2) 𝕜`, the
+image `g • z` lies in the open disc of radius `ρ` around `0` exactly when the coordinates
+`![a, b] = g *ᵥ toHomogeneous z` satisfy `‖a‖ < ρ * ‖b‖`. -/
+theorem smul_mem_image_coe_ball_iff (g : GL (Fin 2) 𝕜) (z : OnePoint 𝕜) {ρ : ℝ} :
+    g • z ∈ ((↑) : 𝕜 → OnePoint 𝕜) '' ball 0 ρ ↔
+      ‖((g : Matrix (Fin 2) (Fin 2) 𝕜) *ᵥ toHomogeneous z) 0‖ <
+        ρ * ‖((g : Matrix (Fin 2) (Fin 2) 𝕜) *ᵥ toHomogeneous z) 1‖ := by
+  rw [← ofHomogeneous_mulVec_toHomogeneous, ofHomogeneous_mem_image_coe_ball_iff]
 
-/-- **A Möbius image in a closed disc, in homogeneous coordinates.** For an invertible matrix `M`
-and `0 < s`, the image of `z` under `M` lies in the closed disc of radius `t / s` around `0`
-exactly when the coordinates `![a, b] = M *ᵥ toHomogeneous z` satisfy `s * ‖a‖ ≤ t * ‖b‖`. -/
-theorem mkOfDetNeZero_smul_mem_image_coe_closedBall_iff (hM : M.det ≠ 0) (z : OnePoint 𝕜)
-    {s t : ℝ} (hs : 0 < s) :
-    Matrix.GeneralLinearGroup.mkOfDetNeZero M hM • z ∈
-        ((↑) : 𝕜 → OnePoint 𝕜) '' closedBall 0 (t / s) ↔
-      s * ‖(M *ᵥ toHomogeneous z) 0‖ ≤ t * ‖(M *ᵥ toHomogeneous z) 1‖ := by
-  have hne : M *ᵥ toHomogeneous z ≠ 0 := fun h ↦
-    toHomogeneous_ne_zero z (Matrix.eq_zero_of_mulVec_eq_zero hM h)
-  rw [← ofHomogeneous_mulVec_toHomogeneous, Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
-    ofHomogeneous_mem_image_coe_closedBall_iff hne hs]
+/-- **A Möbius image in a closed disc, in homogeneous coordinates.** For `g : GL (Fin 2) 𝕜` and
+`0 < s`, the image `g • z` lies in the closed disc of radius `t / s` around `0` exactly when the
+coordinates `![a, b] = g *ᵥ toHomogeneous z` satisfy `s * ‖a‖ ≤ t * ‖b‖`. -/
+theorem smul_mem_image_coe_closedBall_iff (g : GL (Fin 2) 𝕜) (z : OnePoint 𝕜) {s t : ℝ}
+    (hs : 0 < s) :
+    g • z ∈ ((↑) : 𝕜 → OnePoint 𝕜) '' closedBall 0 (t / s) ↔
+      s * ‖((g : Matrix (Fin 2) (Fin 2) 𝕜) *ᵥ toHomogeneous z) 0‖ ≤
+        t * ‖((g : Matrix (Fin 2) (Fin 2) 𝕜) *ᵥ toHomogeneous z) 1‖ := by
+  have hne : (g : Matrix (Fin 2) (Fin 2) 𝕜) *ᵥ toHomogeneous z ≠ 0 := fun h ↦
+    toHomogeneous_ne_zero z (Matrix.eq_zero_of_mulVec_eq_zero g.det_ne_zero h)
+  rw [← ofHomogeneous_mulVec_toHomogeneous, ofHomogeneous_mem_image_coe_closedBall_iff hne hs]
 
 end NormedField
 
@@ -85,7 +85,7 @@ theorem isClosed_setOf_mul_norm_mulVec_toHomogeneous_le (hM : M.det ≠ 0) (ρ :
         (((↑) : 𝕜 → OnePoint 𝕜) '' ball 0 ρ)ᶜ := by
     ext z
     simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_compl_iff,
-      mkOfDetNeZero_smul_mem_image_coe_ball_iff, not_lt]
+      smul_mem_image_coe_ball_iff, Matrix.GeneralLinearGroup.val_mkOfDetNeZero, not_lt]
   rw [this]
   exact (isOpenMap_coe _ isOpen_ball).isClosed_compl.preimage (continuous_const_smul _)
 
@@ -102,7 +102,8 @@ theorem isOpen_setOf_mul_norm_mulVec_toHomogeneous_lt (hM : M.det ≠ 0) (t : �
         (((↑) : 𝕜 → OnePoint 𝕜) '' closedBall 0 (t / s))ᶜ := by
     ext z
     simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_compl_iff,
-      mkOfDetNeZero_smul_mem_image_coe_closedBall_iff hM z hs, not_le]
+      smul_mem_image_coe_closedBall_iff _ z hs, Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
+      not_le]
   rw [this]
   exact ((isCompact_closedBall _ _).image continuous_coe).isClosed.isOpen_compl.preimage
     (continuous_const_smul _)
