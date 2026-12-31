@@ -726,23 +726,41 @@ theorem trajectoryLineMap_apply
     (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent hq) with h' | h' <;>
     simp [h']
 
-include hp hq hpq in
+/-- **Outside its hypotheses, the trajectory map is `0`**: unless `p` and `q` are nondegenerate
+critical points with `ind p = ind q + 1` and `z` lies in `W^u(p) ∩ W^s(q)`. -/
+theorem trajectoryLineMap_of_not
+    (h : ¬(IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p ∧
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1 ∧
+      z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)) :
+    trajectoryLineMap (R := R) g hf p q z = 0 := by
+  simp only [trajectoryLineMap, h, ↓reduceDIte]
+
 /-- **The trajectory map is constant along a trajectory**: it is the same at `z` and at the image
-of `z` under the negative gradient flow at any time `t`. -/
-theorem trajectoryLineMap_negGradientFlow
-    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
-    (t : ℝ) :
+of `z` under the negative gradient flow at any time `t`. This needs no hypothesis: where those of
+the map fail at `z`, they fail at the image too, and both sides are `0`. -/
+theorem trajectoryLineMap_negGradientFlow (t : ℝ) :
     trajectoryLineMap (R := R) g hf p q (negGradientFlow g hf t z) =
       trajectoryLineMap g hf p q z := by
-  obtain ⟨op⟩ := Orientation.nonempty_of_card_eq_finrank
-    (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent (g := g) (hf := hf) hp)
-  obtain ⟨oq⟩ := Orientation.nonempty_of_card_eq_finrank
-    (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent (g := g) (hf := hf) hq)
-  refine LinearMap.ext fun a ↦ orientationLine_ext
-    (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent hp) op ?_
-  rw [trajectoryLineMap_apply hf hp hq op oq hpq
-      (Flow.isInvariant_unstableSet_inter_stableSet _ p q t hz),
-    trajectoryLineMap_apply hf hp hq op oq hpq hz, mescherSign_negGradientFlow]
+  by_cases h : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p ∧
+      IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q ∧
+      manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1 ∧
+      z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q
+  · obtain ⟨hp, hq, hpq, hz⟩ := h
+    obtain ⟨op⟩ := Orientation.nonempty_of_card_eq_finrank
+      (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent (g := g) (hf := hf) hp)
+    obtain ⟨oq⟩ := Orientation.nonempty_of_card_eq_finrank
+      (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent (g := g) (hf := hf) hq)
+    refine LinearMap.ext fun a ↦ orientationLine_ext
+      (card_fin_manifoldMorseIndex_eq_finrank_unstableTangent hp) op ?_
+    rw [trajectoryLineMap_apply hf hp hq op oq hpq
+        (Flow.isInvariant_unstableSet_inter_stableSet _ p q t hz),
+      trajectoryLineMap_apply hf hp hq op oq hpq hz, mescherSign_negGradientFlow]
+  · refine (trajectoryLineMap_of_not hf ?_).trans (trajectoryLineMap_of_not hf h).symm
+    rintro ⟨hp, hq, hpq, hz⟩
+    refine h ⟨hp, hq, hpq, ?_⟩
+    have := Flow.isInvariant_unstableSet_inter_stableSet _ p q (-t) hz
+    rwa [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at this
 
 end TrajectoryLineMap
 
