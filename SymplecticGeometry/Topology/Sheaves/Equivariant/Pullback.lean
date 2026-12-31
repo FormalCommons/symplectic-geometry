@@ -263,7 +263,7 @@ theorem pullbackAction_hom_app_germ_stalkPullbackIso_inv (hf : ∀ g x, f (σ g 
         (Sheaf.pushforwardObjObjIso (actionHom σ g) _ _).hom ≫
         ((Sheaf.pullback A f).obj F).presheaf.germ _ x hx ≫ (Sheaf.stalkPullbackIso _ f F x).inv =
       (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U) (f x)
-        (by simpa [actionHom, ← hf] using hx) := by
+        (by simpa [← hf] using hx) := by
   rw [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc]
   -- the restriction followed by the germ is a germ, and its image in the stalk of `F` is a germ
   refine whisker_eq _ (Eq.trans ?_ (Sheaf.germ_stalkPullbackIso_inv f F x _
