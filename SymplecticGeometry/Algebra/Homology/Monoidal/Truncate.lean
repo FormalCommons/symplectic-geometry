@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.Augment
 public import SymplecticGeometry.Algebra.Homology.Monoidal.TensorDesc
 import Mathlib.Tactic.Ring
 import TauCeti.Algebra.Homology.Monoidal.Summand
+import SymplecticGeometry.Algebra.Homology.ComplexShapeSigns
 
 /-!
 # Morphisms into the truncation of a tensor product of chain complexes
@@ -79,9 +80,8 @@ def tensorTruncateDescLeft (f : M ⟶ truncate.obj K) (hf : f.f 0 ≫ K.d 1 0 = 
       have hc := f.comm (p + 1) p
       rw [truncate_obj_d] at hc
       rw [truncate_obj_d, Preadditive.zsmul_comp, Category.assoc,
-        ιTensorObj_d_of_rel K L _ rfl rfl (by omega), ComplexShape.ε_down_ℕ, Units.smul_def,
-        Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Preadditive.comp_add,
-        ← comp_whiskerRight_assoc, hc, comp_whiskerRight_assoc]
+        ιTensorObj_d_of_rel K L _ rfl rfl (by omega), ComplexShape.ε_down_ℕ_smul,
+        Preadditive.comp_add, ← comp_whiskerRight_assoc, hc, comp_whiskerRight_assoc]
       simp only [Preadditive.comp_zsmul, smul_add, smul_smul, whisker_exchange_assoc]
       rw [show (-1 : ℤ) ^ (p + 1) * (-1) ^ q = (-1) ^ (q + 1) * (-1) ^ (p + 1 + 1) by ring]
       -- The two sides differ only in writing `K.X (p + 1 + 1)` as `(truncate.obj K).X (p + 1)`.
@@ -93,10 +93,9 @@ def tensorTruncateDescLeft (f : M ⟶ truncate.obj K) (hf : f.f 0 ≫ K.d 1 0 = 
         NatTrans.congr_app ((curriedTensor C).map_zero _ _) _
       -- The formula for the differential writes `K.d 1 0` as `K.d (0 + 1) 0`, hence the `show`.
       rw [truncate_obj_d, Preadditive.zsmul_comp, Category.assoc,
-        ιTensorObj_d_of_rel K L _ rfl rfl (by omega), ComplexShape.ε_down_ℕ, Units.smul_def,
-        Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Preadditive.comp_add,
-        ← comp_whiskerRight_assoc, show f.f 0 ≫ K.d (0 + 1) 0 = 0 from hf, h0, zero_comp, zero_add,
-        Preadditive.comp_zsmul]
+        ιTensorObj_d_of_rel K L _ rfl rfl (by omega), ComplexShape.ε_down_ℕ_smul,
+        Preadditive.comp_add, ← comp_whiskerRight_assoc, show f.f 0 ≫ K.d (0 + 1) 0 = 0 from hf,
+        h0, zero_comp, zero_add, Preadditive.comp_zsmul]
       simp only [Preadditive.comp_zsmul, smul_smul, whisker_exchange_assoc]
       rw [show (-1 : ℤ) ^ q = (-1) ^ (q + 1) * (-1) ^ (0 + 1) by ring]
       -- The two sides differ only in writing `K.X (0 + 1)` as `(truncate.obj K).X 0`.
@@ -181,8 +180,7 @@ def tensorTruncateDescRight (g : M ⟶ truncate.obj L) (hg : g.f 0 ≫ L.d 1 0 =
       have hc := g.comm (q + 1) q
       rw [truncate_obj_d] at hc
       rw [truncate_obj_d, Category.assoc, ιTensorObj_d_of_rel K L _ rfl rfl (by omega),
-        ComplexShape.ε_down_ℕ, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
-        Units.val_one, Preadditive.comp_add, ← whisker_exchange_assoc,
+        ComplexShape.ε_down_ℕ_smul, Preadditive.comp_add, ← whisker_exchange_assoc,
         Preadditive.comp_zsmul, ← whiskerLeft_comp_assoc, hc, whiskerLeft_comp_assoc]
       -- The two sides differ only in writing `L.X (q + 1 + 1)` as `(truncate.obj L).X (q + 1)`.
       rfl)
@@ -191,9 +189,8 @@ def tensorTruncateDescRight (g : M ⟶ truncate.obj L) (hg : g.f 0 ≫ L.d 1 0 =
       have hc := g.comm (q + 1) q
       rw [truncate_obj_d] at hc
       rw [truncate_obj_d, Category.assoc,
-        ιTensorObj_d_of_not_rel_left K L _ (by simp) rfl (by omega), ComplexShape.ε_down_ℕ,
-        pow_zero, one_smul,
-        ← whiskerLeft_comp_assoc, hc, whiskerLeft_comp_assoc])
+        ιTensorObj_d_of_not_rel_left K L _ (by simp) rfl (by omega), ComplexShape.ε_zero,
+        one_smul, ← whiskerLeft_comp_assoc, hc, whiskerLeft_comp_assoc])
     (fun p n h => by
       -- Left whiskering by `K.X (p + 1)` is the image under `(curriedTensor C).obj (K.X (p + 1))`,
       -- which is additive.
@@ -201,10 +198,9 @@ def tensorTruncateDescRight (g : M ⟶ truncate.obj L) (hg : g.f 0 ≫ L.d 1 0 =
         ((curriedTensor C).obj (K.X (p + 1))).map_zero _ _
       -- The formula for the differential writes `L.d 1 0` as `L.d (0 + 1) 0`, hence the `show`.
       rw [truncate_obj_d, Category.assoc, ιTensorObj_d_of_rel K L _ rfl rfl (by omega),
-        ComplexShape.ε_down_ℕ, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
-        Units.val_one, Preadditive.comp_add, ← whisker_exchange_assoc, Preadditive.comp_zsmul,
-        ← whiskerLeft_comp_assoc, show g.f 0 ≫ L.d (0 + 1) 0 = 0 from hg, h0, zero_comp,
-        smul_zero, add_zero]
+        ComplexShape.ε_down_ℕ_smul, Preadditive.comp_add, ← whisker_exchange_assoc,
+        Preadditive.comp_zsmul, ← whiskerLeft_comp_assoc,
+        show g.f 0 ≫ L.d (0 + 1) 0 = 0 from hg, h0, zero_comp, smul_zero, add_zero]
       -- The two sides differ only in writing `L.X (0 + 1)` as `(truncate.obj L).X 0`.
       rfl)
 
