@@ -97,8 +97,10 @@ the Möbius map that identifies the points of coordinates `u` and `u'` with `u *
 determinant is `-τ f * (det (Z e) * det (Z e.rev))` (`TreeCurve.det_branchMatrix`), its product
 with the matrix of the reverse branch is `τ f * (det (Z e) * det (Z e.rev))` times the identity
 (`TreeCurve.branchMatrix_mul_branchMatrix_rev`), a scalar that depends only on the node
-(`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node`). It does not change when every
-`Z e` is composed with the dilation `!![c, 0; 0, 1]` and every `τ f` divided by `c ^ 2`
+(`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node`). For invertible `Z`, the branch
+matrices thus tell which gluing parameters vanish
+(`TreeCurve.setOf_ne_zero_eq_of_branchMatrix_eq`). The branch matrix does not change when
+every `Z e` is composed with the dilation `!![c, 0; 0, 1]` and every `τ f` divided by `c ^ 2`
 (`TreeCurve.branchMatrix_mul_dilation`). At `τ f = 0` it has rank one,
 with image the line of `Z e *ᵥ ![0, 1]` (`TreeCurve.branchMatrix_mulVec_of_eq_zero`), so that the
 rank-one induction above applies (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`); it
@@ -776,6 +778,22 @@ theorem det_branchMatrix_ne_zero [NoZeroDivisors R]
     (C.branchMatrix Z τ e).det ≠ 0 := by
   rw [det_branchMatrix]
   exact mul_ne_zero (neg_ne_zero.2 hτ) (mul_ne_zero he he')
+
+/-- If the coordinate matrices `Z` and `Z'` are invertible, equal branch matrices of `(Z, τ)` and
+`(Z', τ')` have the same nodes with nonzero gluing parameter, since the determinant of a branch
+matrix vanishes exactly when the gluing parameter of its node does. -/
+theorem setOf_ne_zero_eq_of_branchMatrix_eq [NoZeroDivisors R]
+    {Z Z' : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R} {τ τ' : C.Flag → R}
+    (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ') (hZ : ∀ e, (Z e).det ≠ 0)
+    (hZ' : ∀ e, (Z' e).det ≠ 0) :
+    {f | τ f ≠ 0} = {f | τ' f ≠ 0} := by
+  ext f
+  have := congrArg Matrix.det (congrFun hB (f, false))
+  rw [det_branchMatrix, det_branchMatrix, neg_mul, neg_mul, neg_inj] at this
+  simp only [Set.mem_ofPred_eq, not_iff_not]
+  constructor <;> intro h0
+  · simpa [h0, hZ'] using this.symm
+  · simpa [h0, hZ] using this
 
 /-- **The branch matrix in the coordinates at the two ends of its branch.** If a vector `v` has
 the coordinates `adjugate (Z e') *ᵥ v = ![a, b]` at the reverse `e'` of the branch `e` over the
