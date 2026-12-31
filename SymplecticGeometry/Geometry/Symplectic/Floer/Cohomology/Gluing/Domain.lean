@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.MoveSpecialPoints
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Deform
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 
@@ -639,19 +640,17 @@ theorem disjoint_closedBall_invChart_motionRadius {v : x.domain.V} {a : ℂ}
         OnePoint.invChart ⁻¹' Metric.closedBall 0 (2 * x.motionRadius)) := by
   have hρ := x.motionRadius_pos
   have hlt := norm_add_two_mul_motionRadius_lt hinf ha
+  rw [← OnePoint.invChart.symm_image_eq_source_inter_preimage
+    (by simp [OnePoint.invChart_target])]
   refine Set.disjoint_left.2 ?_
-  rintro _ ⟨w, hw, rfl⟩ ⟨hs, hb⟩
-  rw [OnePoint.invChart_source, Set.mem_compl_singleton_iff] at hs
-  have hw0 : w ≠ 0 := fun h ↦ hs (by rw [h])
-  rw [Set.mem_preimage, OnePoint.invChart_coe, Metric.mem_closedBall, dist_zero_right,
-    norm_inv] at hb
-  rw [Metric.mem_closedBall, dist_eq_norm] at hw
-  have hwa : ‖w‖ < 1 / (2 * x.motionRadius) := by
-    linarith [norm_le_norm_add_norm_sub' w a, norm_sub_rev w a]
-  have hnw := norm_pos_iff.2 hw0
-  rw [inv_le_iff_one_le_mul₀ hnw] at hb
-  rw [lt_div_iff₀ (by positivity)] at hwa
-  linarith
+  rintro _ ⟨w, hw, rfl⟩ ⟨u, hu, hwu⟩
+  refine OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt (r := ‖a‖ + 2 * x.motionRadius)
+    ?_ ?_ hwu.symm
+  · rw [Metric.mem_closedBall, dist_eq_norm] at hw
+    linarith [norm_le_norm_add_norm_sub' w a]
+  · rw [mem_closedBall_zero_iff] at hu
+    rw [← one_div]
+    exact hu.trans_lt ((lt_one_div (by positivity) (by positivity)).1 hlt)
 
 /-- **An extra mark lies outside the discs about the finite special points.** If the extra
 mark `k` of a datum `α` lies at a point `m ∈ ℂ` of a component `v` of `x.domain`, it is at
