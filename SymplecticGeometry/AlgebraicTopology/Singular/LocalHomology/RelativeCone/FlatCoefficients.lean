@@ -30,8 +30,10 @@ coefficients, from the identifications `TauCeti.localChainKPresheafMapCoefficien
 `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso` and
 `SymplecticGeometry.relativeConeKPresheafOfCoefficientIso` are the same for relative cones, through
 Tau Ceti's `NatTrans.mappingConeFunctorCompMapHomologicalComplexIso` and the maps of mapping cone
-functors `NatTrans.mappingConeFunctorMapIso`. Both commute with the inclusions `inr` of the
-relative chains of `M` into the cones.
+functors `NatTrans.mappingConeFunctorMapIso`. A morphism of coefficients induces a morphism of
+relative cones in the same way (`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap`, from
+`TauCeti.localChainKPresheafCoefficientMap`). All of these commute with the inclusions `inr` of
+the relative chains of `M` into the cones.
 
 For `F = - ⊗ V`, which is exact since `V` is flat (Tau Ceti's
 `TauCeti.ModuleCat.preservesHomology_tensorRight`), the functor commutes with cohomology
@@ -169,6 +171,49 @@ lemma mappingConeInr_comp_relativeConeKPresheafOfCoefficientIso_hom :
   exact NatTrans.mappingConeInr_comp_mappingConeFunctorMap _ _ _
 
 end CoefficientIso
+
+section CoefficientMap
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' : A} (f : R ⟶ R')
+
+/-- The morphism `TauCeti.localChainKPresheafCoefficientMap` induced by a morphism of coefficients
+commutes with the inclusion of `N` in `M`, the morphism
+`SymplecticGeometry.relativeConeInclusion` of the relative cone. -/
+@[reassoc]
+lemma relativeConeInclusion_comp_localChainKPresheafCoefficientMap :
+    relativeConeInclusion R N Z p ≫ localChainKPresheafCoefficientMap f Z p =
+      localChainKPresheafCoefficientMap f _ p ≫ relativeConeInclusion R' N Z p := by
+  rw [relativeConeInclusion_def, relativeConeInclusion_def]
+  exact localChainKPresheafMap_comp_localChainKPresheafCoefficientMap f _ p _ _
+
+/-- The morphism of relative cone K-presheaves induced by a morphism of coefficients
+`f : R ⟶ R'`: the map of mapping cones that `TauCeti.localChainKPresheafCoefficientMap` induces
+on both terms. -/
+def relativeConeKPresheafOfCoefficientMap :
+    relativeConeKPresheafOf R N Z p ⟶ relativeConeKPresheafOf R' N Z p :=
+  NatTrans.mappingConeFunctorMap (localChainKPresheafCoefficientMap f _ p)
+    (localChainKPresheafCoefficientMap f Z p)
+    (relativeConeInclusion_comp_localChainKPresheafCoefficientMap N Z p f)
+
+lemma relativeConeKPresheafOfCoefficientMap_def :
+    relativeConeKPresheafOfCoefficientMap N Z p f =
+      NatTrans.mappingConeFunctorMap (localChainKPresheafCoefficientMap f _ p)
+        (localChainKPresheafCoefficientMap f Z p)
+        (relativeConeInclusion_comp_localChainKPresheafCoefficientMap N Z p f) :=
+  (rfl)
+
+/-- The morphism `SymplecticGeometry.relativeConeKPresheafOfCoefficientMap` restricts, along the
+inclusions `inr` of the second terms into the relative cones, to the morphism
+`TauCeti.localChainKPresheafCoefficientMap` of the relative chains along `Z`. -/
+@[simp, reassoc]
+lemma mappingConeInr_comp_relativeConeKPresheafOfCoefficientMap :
+    NatTrans.mappingConeInr (relativeConeInclusion R N Z p) ≫
+        relativeConeKPresheafOfCoefficientMap N Z p f =
+      localChainKPresheafCoefficientMap f Z p ≫
+        NatTrans.mappingConeInr (relativeConeInclusion R' N Z p) :=
+  NatTrans.mappingConeInr_comp_mappingConeFunctorMap _ _ _
+
+end CoefficientMap
 
 section Flat
 

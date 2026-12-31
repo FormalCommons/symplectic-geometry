@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.FlatCoefficients
-import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Maps of relative cones induced by continuous maps
@@ -115,7 +114,7 @@ lemma relativeConeKPresheafOfMap_app (K : (Compacts Y)ᵒᵖ) :
 /-- The morphism of relative cones induced by `g` commutes with the inclusions `inr` of the
 relative chains of `M` and `M'` into the cones: after `inr`, it is the morphism of relative
 chains induced by `g`. -/
-@[reassoc (attr := simp)]
+@[simp, reassoc]
 lemma mappingConeInr_comp_relativeConeKPresheafOfMap :
     NatTrans.mappingConeInr (relativeConeInclusion R N Z p) ≫
         relativeConeKPresheafOfMap g hN hZ p R =
@@ -212,6 +211,27 @@ lemma relativeConeKPresheafOfCoefficientIso_hom_naturality :
   · exact localChainKPresheafMap_comp_localChainKPresheafCoefficientIso_hom ..
 
 end CoefficientIso
+
+section CoefficientMap
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' : A} (f : R ⟶ R')
+
+/-- The morphisms of relative cones induced by `g` commute with the morphisms
+`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap` induced by a morphism of coefficients
+`f : R ⟶ R'`. -/
+@[reassoc]
+lemma relativeConeKPresheafOfCoefficientMap_naturality :
+    relativeConeKPresheafOfMap g hN hZ p R ≫ relativeConeKPresheafOfCoefficientMap N' Z' p f =
+      relativeConeKPresheafOfCoefficientMap N Z p f ≫ relativeConeKPresheafOfMap g hN hZ p R' := by
+  rw [relativeConeKPresheafOfCoefficientMap_def, relativeConeKPresheafOfCoefficientMap_def,
+    relativeConeKPresheafOfMap_def, relativeConeKPresheafOfMap_def]
+  refine (NatTrans.mappingConeFunctorMap_comp ..).symm.trans
+    (Eq.trans ?_ (NatTrans.mappingConeFunctorMap_comp ..))
+  congr 1
+  · exact localChainKPresheafMap_comp_localChainKPresheafCoefficientMap ..
+  · exact localChainKPresheafMap_comp_localChainKPresheafCoefficientMap ..
+
+end CoefficientMap
 
 section Flat
 
