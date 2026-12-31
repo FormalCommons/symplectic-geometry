@@ -80,6 +80,8 @@ matrices of a branch and of its reverse multiply to a nonzero multiple of `1`
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingComponentEquiv`,
   `SymplecticGeometry.StableCurve.TreeCurve.smoothingNodeEquiv`: its components are the classes,
   and its nodes are the nodes with vanishing gluing parameter.
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingNormalizationMap`: the map from the
+  normalization of `C` to that of the smoothed tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingIsoOfEq`: the isomorphism between smoothings
   of `C` at equal coordinate matrices and equal gluing parameters.
 
@@ -538,6 +540,35 @@ theorem isStable_smoothing [Fintype L] (hC : C.IsStable) : (C.smoothing τ h hy)
   simpa only [Set.mem_ofPred_eq, not_not] using
     C.marking.two_lt_encard_contractClass C.isTree (c := C.smoothingComponentEquiv τ h hy c)
       fun i _ ↦ C.isStable_iff_forall_two_lt_encard.1 hC i
+
+/-- **The map between the normalizations.** It sends a point `⟨u, z⟩` of the normalization of
+`C` to the point of the normalization of the smoothed tree `C.smoothing τ h hy` on the class of
+`u`, at the image of `z` under the Möbius transformation `C.smoothingMoebius Z τ u`. -/
+noncomputable def smoothingNormalizationMap (p : Σ _ : C.V, OnePoint ℂ) :
+    Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ :=
+  ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ p.1),
+    C.smoothingMoebius Z τ p.1 • p.2⟩
+
+theorem smoothingNormalizationMap_def (p : Σ _ : C.V, OnePoint ℂ) :
+    C.smoothingNormalizationMap τ h hy p =
+      ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ p.1),
+        C.smoothingMoebius Z τ p.1 • p.2⟩ :=
+  (rfl)
+
+/-- The image of a point `⟨u, z⟩` under `TreeCurve.smoothingNormalizationMap` lies on the class
+of `u`. -/
+@[simp]
+theorem fst_smoothingNormalizationMap (p : Σ _ : C.V, OnePoint ℂ) :
+    (C.smoothingNormalizationMap τ h hy p).1 =
+      (C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ p.1) :=
+  (rfl)
+
+/-- The image of a point `⟨u, z⟩` under `TreeCurve.smoothingNormalizationMap` sits at
+`C.smoothingMoebius Z τ u • z`. -/
+@[simp]
+theorem snd_smoothingNormalizationMap (p : Σ _ : C.V, OnePoint ℂ) :
+    (C.smoothingNormalizationMap τ h hy p).2 = C.smoothingMoebius Z τ p.1 • p.2 :=
+  (rfl)
 
 end Smoothing
 
