@@ -30,12 +30,10 @@ linear equivalence `LinearEquiv.piFinsetMap` followed by `LinearEquiv.piFinsetCo
 `(J ∖ I).map f = f J ∖ f I`, which relates the two normal coordinates
 (`piFinsetCongr_piFinsetMap_kuranishiSdiff_relabel`).
 
-The proof combines the naturality of the slice isomorphism under a homeomorphism across models
-(`SymplecticGeometry.IsNormalCoordinate`
-`.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq`), for the
-identity `X_J^reg → X_(f J)^reg`, with the compatibility (`SymplecticGeometry`
-`.orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`)
-of the comparisons along homeomorphisms and along local homeomorphisms, for the square of the
+The proof applies the naturality of the slice isomorphism followed by the inverse comparison
+along a footprint map, under homeomorphisms across models (`SymplecticGeometry.IsNormalCoordinate`
+`.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv`),
+to the identities `X_J^reg → X_(f J)^reg` and `X_I^reg → X_(f I)^reg` and the square of the
 footprint maps of the slices.
 
 ## References
@@ -150,24 +148,18 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelO
   have hC' := (𝒜.relabel f hf).isNormalCoordinate_regLocusSlice h
   let := hC.chartedSpace
   let := hC'.chartedSpace
-  -- the comparisons along the footprint maps of the slices and along `φ_C`
-  have hfp :=
-    orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph
-    k (modelWithCornersHalfSpaceOrSelf ((𝒜.relabel f hf).regLocusDim I))
+  -- the naturality of the slice comparisons followed by the inverse comparisons along the
+  -- footprint maps of the slices, for `φ_C`, the identities of the regular loci and the
+  -- identification of the normal factors
+  open IsNormalCoordinate in
+  have key :=
+pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv k
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))
-    (modelWithCornersHalfSpaceOrSelf ((𝒜.relabel f hf).regLocusDim I))
-    (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))
-    (𝒜.finrank_ulift_euclideanSpace_regLocusDim_relabel f hf I)
-    (𝒜.regLocusSliceRelabelHomeomorph f hf h)
-    (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)) (𝒜.regLocusSliceFootprint h')
-    ((𝒜.relabel f hf).regLocusSliceFootprint h) (𝒜.isLocalHomeomorph_regLocusSliceFootprint h')
-    ((𝒜.relabel f hf).isLocalHomeomorph_regLocusSliceFootprint h)
-    (𝒜.regLocusSliceFootprint_regLocusSliceRelabelHomeomorph f hf h)
-  -- the slice isomorphisms
-  have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq
-    k hC' (𝒜.finrank_ulift_euclideanSpace_regLocusDim_relabel f hf J)
+    (modelWithCornersHalfSpaceOrSelf ((𝒜.relabel f hf).regLocusDim I)) hC hC'
+    (𝒜.finrank_ulift_euclideanSpace_regLocusDim_relabel f hf J)
     (𝒜.finrank_ulift_euclideanSpace_regLocusDim_relabel f hf I)
     (Homeomorph.setCongr (𝒜.regLocus_relabel f hf J)) (𝒜.regLocusSliceRelabelHomeomorph f hf h)
+    (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I))
     (𝒜.coe_regLocusSliceRelabelHomeomorph_apply_eq_setCongr f hf h)
     (LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
       LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).symm.toContinuousLinearEquiv
@@ -176,17 +168,16 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelO
         LinearEquiv.coe_toContinuousLinearEquiv', LinearEquiv.eq_symm_apply,
         LinearEquiv.trans_apply]
       exact 𝒜.piFinsetCongr_piFinsetMap_kuranishiSdiff_relabel f hf I J y)
+    (𝒜.regLocusSliceFootprint h') ((𝒜.relabel f hf).regLocusSliceFootprint h)
+    (𝒜.isLocalHomeomorph_regLocusSliceFootprint h')
+    ((𝒜.relabel f hf).isLocalHomeomorph_regLocusSliceFootprint h)
+    (𝒜.regLocusSliceFootprint_regLocusSliceRelabelHomeomorph f hf h)
   simp only [LinearEquiv.toLinearEquiv_toContinuousLinearEquiv,
     LinearEquiv.orientationModuleEquiv_symm, LinearEquiv.baseChange_symm,
-    LinearEquiv.symm_symm] at hsl
+    LinearEquiv.symm_symm] at key
   rw [regLocusSliceNormalOrientationIso_hom, regLocusSliceNormalOrientationIso_hom,
     regLocusRelabelOrientationIso_def, regLocusRelabelOrientationIso_def]
-  -- the comparison along the footprint maps, through the one along `φ_C`; the comparisons
-  -- along `ψ_C` then cancel, and the slice isomorphisms are related by `hsl`
-  simp only [← Category.assoc] at hfp
-  rw [← Iso.comp_inv_eq] at hfp
-  simp only [Category.assoc] at hfp
-  rw [Functor.map_comp, Category.assoc, ← hfp, Iso.inv_hom_id_map_assoc, reassoc_of% hsl]
+  exact key
 
 end TauCeti.ImplicitAtlasWithBoundary
 
