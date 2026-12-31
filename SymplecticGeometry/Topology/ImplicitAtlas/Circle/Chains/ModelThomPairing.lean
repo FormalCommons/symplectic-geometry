@@ -29,10 +29,10 @@ over `K`, as the cast of $k(w)$ to `K`. The sign is $\varepsilon = +1$, fixed ov
 The model cycle has coefficients in a ring, while $\tau$ pairs with homology computed with
 coefficients in the `ℤ`-module `ULift ℤ`. Every relative cycle over the ring `ULift ℤ` is the cast
 of an integral one (`SSetPair.exists_intCastChainMap_f_iCycles_eq`); let $x$ be the class of such
-an integral cycle for the model cycle. Its degree (connecting morphism, radial projection onto $S$,
-then `Circle.uliftSingularHomologyOneIso`), cast to `ULift ℤ`, is the degree of the model cycle
-over the ring `ULift ℤ`
-(`singularHomologyδ_ulift_uliftRadialProjection_intCastHomologyMap`), which is $k(w)$ since the
+an integral cycle for the model cycle. Its degree `uliftComplexLocalDegree` (connecting morphism,
+radial projection onto $S$, then `Circle.uliftSingularHomologyOneIso`), cast to `ULift ℤ`, is the
+degree of the model cycle over the ring `ULift ℤ`
+(`uliftComplexLocalDegree_intCastHomologyMap`), which is $k(w)$ since the
 connecting morphism followed by radial projection sends the class of the model cycle to that of
 the orbit cycle (`circleChains.uliftRadialProjection_singularHomologyδ_modelThomCycle`). So
 $\tau$ pairs with $x$ to $k(w)$
@@ -92,9 +92,10 @@ theorem singularKronecker_modelThomGenerator_modelThomCycle (w : circle.orientat
           (finrank_ulift.trans Complex.finrank_real_complex))).hom x).down =
       orbitCycleDegree.{u} w := by
   refine singularKronecker_modelThomGenerator_ulift_complexOrientation x _ ?_
-  have h := singularHomologyδ_ulift_uliftRadialProjection_intCastHomologyMap (ULift.{u} ℤ) x
-  rw [hx, uliftRadialProjection_singularHomologyδ_modelThomCycle] at h
-  rw [orbitCycleDegree_apply, h, ULift.down_intCast, Int.cast_id]
+  have h := congrArg ULift.down (uliftComplexLocalDegree_intCastHomologyMap (ULift.{u} ℤ) x)
+  rw [ULift.down_intCast, Int.cast_id, hx, uliftComplexLocalDegree_apply,
+    uliftRadialProjection_singularHomologyδ_modelThomCycle] at h
+  rw [orbitCycleDegree_apply, h]
 
 variable (K : Type u) [CommRing K]
 
