@@ -2491,8 +2491,9 @@ component at its own scale.
 
 - *Cores.* Fix `ρ₀ ≤ x.motionRadius`, by `x`. The core of a component
   `v` of `x.domain` is `v` minus the open discs of radius `ρ₀` about
-  its special points, in their circular coordinates (for a cylinder,
-  also minus its ends, as now). Through `glueIncl` and the composite of
+  its special points, in their circular coordinates, centred at the
+  moved positions of `g.deformDomain` (for a cylinder, also minus its
+  ends, as now). Through `glueIncl` and the composite of
   the plumbings it lies in the glued domain for small `τ`; there a
   section and a one-form are read back in the coordinate of `v`, by the
   plumbing maps, which are holomorphic and so carry `(0,1)`-forms to
