@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel
 public import TauCeti.Topology.ImplicitAtlas.Iso
+import SymplecticGeometry.Logic.Equiv.Basic
 
 /-!
 # Isomorphisms of cell-like stratified atlases
@@ -123,7 +124,8 @@ theorem ext {Φ Ψ : σ.Iso σ'} (h : Φ.toIso = Ψ.toIso) (h' : Φ.orderIso = �
 @[simp]
 theorem stratum_thickeningHomeomorph_symm (Φ : σ.Iso σ') (I : Finset A) (x' : T' I) :
     σ.stratum I ((Φ.toIso.thickeningHomeomorph I).symm x') = Φ.orderIso.symm (σ'.stratum I x') := by
-  rw [OrderIso.eq_symm_apply, ← Φ.stratum_thickeningHomeomorph, Homeomorph.apply_symm_apply]
+  simpa using Equiv.symm_apply_comm_of_apply_comm (Φ.toIso.thickeningHomeomorph I).toEquiv
+    Φ.orderIso.toEquiv (Φ.stratum_thickeningHomeomorph I) x'
 
 /-- `e` carries the boundary faces onto the boundary faces: `e s ∈ ∂S' ↔ s ∈ ∂S`. -/
 @[simp]

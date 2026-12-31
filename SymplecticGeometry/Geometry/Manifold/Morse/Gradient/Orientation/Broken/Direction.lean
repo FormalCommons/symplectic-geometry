@@ -7,10 +7,11 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxBroken
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.TwoBlocks
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.TwoBlocks
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 
 /-!
 # The gluing vector shortens the time to the level
@@ -194,18 +195,13 @@ theorem eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken (h : IsMorseSmal
   have hB₀ := (hcont z₀).tendsto.comp hyz
   have hD₀ := (hcont y₀).tendsto.comp hy
   -- The gluing vectors tend to `0` in the chart `e₀`, so `df_{yₙ}` of them tends to `0`.
-  have hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r := by omega
-  have hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E := by
-    have := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, E)) (f := f) (x := p)
-    omega
-  have hι₀ := h.bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl
+  have hι₀ :=
+    h.bijective_mkQ_comp_toContinuousLinearMap_subtype_unstableSet_comp_of_isCompl
     (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
     (mem_criticalPoints_iff_mfderiv_eq_zero.1 hr.mem_criticalPoints) hy₀ τ₀ jC hjC hC
-  rw [← LinearMap.coe_toContinuousLinearMap ((Submodule.span ℝ
-    (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype ∘ₗ
-      τ₀.toLinearMap ∘ₗ jC)] at hι₀
   obtain ⟨-, hdec⟩ := B.tendsto_zero_of_isBoundedUnder_norm_mfderiv_negGradientFlow_of_broken hr
-    hind hind' hρ hB hy₀.2 hz₀.1 hy hT hyz _ hι₀ he₀ hy₀e
+    (by omega) (manifoldMorseIndex_lt_finrank_of_lt (p := p) (by omega)) hρ hB hy₀.2 hz₀.1 hy hT hyz
+    _ hι₀ he₀ hy₀e
     (tendsto_mfderiv_chart_comp_unstableSet_comp hy hF hFτ₀ hFτ jC) he hz₀e (c := γg)
     hγg.norm.isBoundedUnder_le
   have hC₀ : Tendsto (fun n ↦ mvfderiv 𝓘(ℝ, E) f (y n) (X n)) atTop

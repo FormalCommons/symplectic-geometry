@@ -34,8 +34,8 @@ Tau Ceti's `TauCeti.ImplicitAtlas.Core.baseHomeomorph_footprintMap_mem_footprint
 * `TauCeti.ImplicitAtlasWithBoundary.mem_regZeroSetSlice_iff_footprint_mem`: a point of `Z_J`
   lies in `W_IJ` if and only if its footprint lies in `V_I`.
 * `coe_regZeroSetFootprint_regZeroSetSliceFootprint`: `φ_I ∘ ψ_IJ = φ_J` on `W_IJ`.
-* `isOpenMap_regZeroSetSliceFootprint`: `ψ_IJ` is an open map, as the footprint map of the
-  slice is a local homeomorphism (`isLocalHomeomorph_regLocusSliceFootprint`).
+* `isOpenMap_regZeroSetSliceFootprint`: `ψ_IJ` is an open map, as the restricted slice
+  footprint map is a local homeomorphism (`isLocalHomeomorph_regZeroSetSliceFootprint`).
 * `exists_regZeroSetSliceFootprint_eq`: every point of `Z_I` with footprint in `V_J` is a value
   of `ψ_IJ`.
 * `exists_restrictAction_eq_of_regZeroSetSliceFootprint_eq`: two points of `W_IJ` with the same
@@ -131,37 +131,11 @@ theorem coe_regZeroSetFootprint_regZeroSetSliceFootprint {I J : Finset A} (h : I
     (𝒜.mem_regZeroSet.1 x.val.property)))
   simp
 
-/-- For `I ⊆ J`, the footprint map `ψ_IJ : W_IJ → Z_I` is an open map. The part `W_IJ` of `Z_J`
-is the preimage of `Z_I` under the footprint map of the slice of `X_J^reg` over `X_I^reg`, which
-is a local homeomorphism (`isLocalHomeomorph_regLocusSliceFootprint`), so the image of an open
-set of `W_IJ` is the trace on `Z_I` of an open set of `X_I^reg`. -/
+/-- For `I ⊆ J`, the footprint map `ψ_IJ : W_IJ → Z_I` is an open map, since it is a local
+homeomorphism (`isLocalHomeomorph_regZeroSetSliceFootprint`). -/
 theorem isOpenMap_regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
-    IsOpenMap (𝒜.regZeroSetSliceFootprint h) := by
-  intro U hU
-  have hind : Topology.IsInducing (𝒜.regZeroSetSliceInclusion h) :=
-    have hcomp : Subtype.val ∘ 𝒜.regZeroSetSliceInclusion h = Subtype.val ∘ Subtype.val :=
-      funext (𝒜.coe_regZeroSetSliceInclusion_apply h)
-    .of_comp (𝒜.regZeroSetSliceInclusion h).continuous continuous_subtypeVal
-      (hcomp ▸ Topology.IsInducing.subtypeVal.comp Topology.IsInducing.subtypeVal)
-  obtain ⟨O, hO, rfl⟩ := hind.isOpen_iff.1 hU
-  convert ((𝒜.isLocalHomeomorph_regLocusSliceFootprint h).isOpenMap O hO).preimage
-    continuous_subtypeVal using 1
-  ext y
-  refine ⟨?_, fun ⟨c, hc, hcy⟩ ↦ ?_⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨_, hx, (𝒜.coe_regZeroSetSliceFootprint_apply h x).symm⟩
-  obtain ⟨hcIJ, -⟩ := 𝒜.mem_regLocusSlice.1 c.property
-  have hcJ : (c.val : T J) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ J := by
-    refine (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem h ⟨_, hcIJ⟩).2 ?_
-    rw [← coe_regLocusSliceFootprint_apply, hcy]
-    exact 𝒜.mem_regZeroSet.1 y.property
-  set x : 𝒜.regZeroSetSlice h :=
-    ⟨⟨c.val, 𝒜.mem_regZeroSet.2 hcJ⟩, 𝒜.mem_regZeroSetSlice.2 c.property⟩
-  have hxc : 𝒜.regZeroSetSliceInclusion h x = c :=
-    Subtype.ext (𝒜.coe_regZeroSetSliceInclusion_apply h x)
-  refine ⟨x, by rw [Set.mem_preimage, hxc]; exact hc, Subtype.ext ?_⟩
-  rw [coe_regZeroSetSliceFootprint_apply, hxc]
-  exact hcy
+    IsOpenMap (𝒜.regZeroSetSliceFootprint h) :=
+  (𝒜.isLocalHomeomorph_regZeroSetSliceFootprint h).isOpenMap
 
 /-- For `I ⊆ J`, every point of `Z_I` whose footprint lies in `V_J` is a value of the footprint
 map `ψ_IJ : W_IJ → Z_I`. -/

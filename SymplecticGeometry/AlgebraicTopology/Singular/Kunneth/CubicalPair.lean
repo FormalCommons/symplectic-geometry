@@ -119,11 +119,18 @@ pairs are the absolute ones, `TauCeti.singularCrossProductOfCubicalApp`, followe
 projection to the chains of the pair `(X × Y, A × Y ∪ X × B)`. -/
 @[reassoc (attr := simp)]
 theorem π_tensorHom_π_singularCrossProductPairOfCubical :
-    (cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset A).map) ⊗ₘ
-        cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset B).map)) ≫
+    (cokernel.π ((normalizedCubicalChainComplex k).map
+          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal (p := (· ∈ A))⟩)) ⊗ₘ
+        cokernel.π ((normalizedCubicalChainComplex k).map
+          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal (p := (· ∈ B))⟩))) ≫
       singularCrossProductPairOfCubical k A B =
       singularCrossProductOfCubicalApp k X Y ≫
         singularRelπ k (ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)) := by
+  -- `simp` unfolds the embeddings `(ofSubset A).map` and `(ofSubset B).map` of the pairs to the
+  -- inclusions of `A` and `B`, so the statement is written with these. The `change` folds them
+  -- back, which they are by definition, for the lemmas about `TopPair.ofSubset` used below.
+  change (cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset A).map) ⊗ₘ
+    cokernel.π ((normalizedCubicalChainComplex k).map (ofSubset B).map)) ≫ _ = _
   rw [singularCrossProductPairOfCubical_def, tensorHom_comp_tensorHom_assoc,
     π_cubicalToSingularRel, π_cubicalToSingularRel, ← tensorHom_comp_tensorHom_assoc,
     TopCat.singularRelπ_tensorHom_singularRelπ_shufflePair_leftUnitor,

@@ -280,12 +280,20 @@ def newMarkingIso :
 /-- The isomorphism of nodal curves underlying `x.newMarkingIso α hy` is that of
 `(x.presentation α).φ`. -/
 @[simp]
-theorem toIso_newMarkingIso : (x.newMarkingIso α hy).toIso = (x.presentation α).φ.toIso :=
+theorem toIso_newMarkingIso :
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `fibreWithMarks`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq (Iso 𝓘(ℂ) ∞ x.curve.data (α.val.chart.fibre (x.presentation α).b).data)
+      (x.newMarkingIso α hy).toIso (x.presentation α).φ.toIso :=
   AuxiliaryIso.toIso_withAuxiliaryOfApplyEq ..
 
 /-- The isomorphism `x.newMarkingIso α hy` acts as `(x.presentation α).φ`. -/
 @[simp]
-theorem coe_newMarkingIso : ⇑(x.newMarkingIso α hy) = (x.presentation α).φ :=
+theorem coe_newMarkingIso :
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `fibreWithMarks`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq ((Σ i, x.curve.X i) → Σ i, (α.val.chart.fibre (x.presentation α).b).X i)
+      ⇑(x.newMarkingIso α hy) ⇑(x.presentation α).φ :=
   AuxiliaryIso.coe_withAuxiliaryOfApplyEq ..
 
 /-- **The point in the chart through the curve with new marks is the point in the chart**: the image

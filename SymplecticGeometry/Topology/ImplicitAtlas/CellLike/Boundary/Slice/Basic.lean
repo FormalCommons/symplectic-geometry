@@ -33,6 +33,14 @@ compares the parts of the slices in the closed strata of `s`, `Y'_J ↓∩ C'` f
     maps `regLocusSliceInterFootprint` of `𝒜'` and of `𝒜` into the closed strata at `I` and
     `boundaryRegStratumIicHomeomorph I s`.
 
+* `boundaryRegStratumIic_preimage_regLocusSlice`: `Y'_J ↓∩ C'` is the preimage of `Y_J^s ↓∩ C`
+  under `boundaryRegStratumIicHomeomorph J s`; the homeomorphism above is its restriction.
+* `isNormalCoordinate_boundaryRegStratumIicHomeomorph_preimage_regStratumSlice`: the normal
+  coordinate `ν` of `isNormalCoordinate_regStratumSlice h s`, composed with
+  `boundaryRegStratumIicHomeomorph J s`, is a normal coordinate of that preimage; by
+  `kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp`, this composite is the normal coordinate
+  of the boundary stratification.
+
 These follow `restrictRegStratumSliceHomeomorph` and its squares
 (`CellLike/Restrict/Basic.lean`), which do the same for the restricted stratification.
 
@@ -47,7 +55,7 @@ public section
 
 noncomputable section
 
-open Set Set.Notation
+open Set Set.Notation SymplecticGeometry
 
 universe u
 
@@ -63,20 +71,30 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
   {I J : Finset A} (h : I ⊆ J) (s : bdS)
 
+/-- The part of the slice of the boundary atlas in the closed stratum of `s` of the boundary
+stratification is the preimage, under `boundaryRegStratumIicHomeomorph J s`, of the part
+`Y_J^s ↓∩ C_IJ` of the slice of `𝒜` in the closed stratum `Y_J^s` of `σ`. -/
+theorem boundaryRegStratumIic_preimage_regLocusSlice :
+    σ.boundaryStratification.regStratumIic J s ↓∩
+        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h =
+      σ.boundaryRegStratumIicHomeomorph J s ⁻¹' (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) := by
+  ext y
+  rw [mem_preimage, mem_preimage, mem_preimage, coe_boundaryRegStratumIicHomeomorph_apply]
+  exact 𝒜.mem_regLocusSlice_boundaryAtlas_iff
+
 /-- **The slices of the closed strata of the boundary stratification.** For `I ⊆ J` and a
 boundary face `s`, the part of the slice of the boundary atlas over its regular locus at `I` in
 the closed stratum of `s` of the boundary stratification is homeomorphic to the part
 `Y_J^s ↓∩ C_IJ` of the slice of `𝒜` in the closed stratum `Y_J^s` of `σ`. It is the restriction
 of `boundaryRegStratumIicHomeomorph J s`, since a point of the regular locus of the boundary atlas
 lies in its slice exactly when its image in `X_J^reg` lies in `C_IJ`
-(`mem_regLocusSlice_boundaryAtlas_iff`). -/
+(`boundaryRegStratumIic_preimage_regLocusSlice`). -/
 def boundaryRegStratumSliceHomeomorph :
     σ.boundaryStratification.regStratumIic J s ↓∩
         𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h ≃ₜ
       σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h :=
-  (σ.boundaryRegStratumIicHomeomorph J s).subtype fun _ ↦ by
-    rw [mem_preimage, mem_preimage, coe_boundaryRegStratumIicHomeomorph_apply]
-    exact 𝒜.mem_regLocusSlice_boundaryAtlas_iff
+  (σ.boundaryRegStratumIicHomeomorph J s).subtype fun _ ↦
+    Set.ext_iff.1 (σ.boundaryRegStratumIic_preimage_regLocusSlice h s) _
 
 /-- `boundaryRegStratumSliceHomeomorph` is compatible with the inclusions of the slices in the
 closed strata: followed by the inclusion of `Y_J^s ↓∩ C_IJ` in `Y_J^s`, it is
@@ -183,6 +201,36 @@ theorem ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph :
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
   ext y : 1
   exact (σ.regLocusSliceInterFootprint_boundaryRegStratumSliceHomeomorph h s y).symm
+
+/-- **The normal coordinate of the slice of `σ`, read in the boundary stratification.** The
+normal coordinate `s_(J∖I)` of the slice `C_IJ ∩ Y_J^s` of `σ`
+(`isNormalCoordinate_regStratumSlice`), composed with `boundaryRegStratumIicHomeomorph J s`, is a
+normal coordinate of the preimage of that slice, for the charts of the closed stratum of `s` of
+the boundary stratification. -/
+theorem isNormalCoordinate_boundaryRegStratumIicHomeomorph_preimage_regStratumSlice :
+    letI := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
+    IsNormalCoordinate
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      ((fun y : σ.regStratumIic J s ↦ kuranishiSdiff 𝒜.kuranishi I J ((y : 𝒜.regLocus J) : T J))
+        ∘ σ.boundaryRegStratumIicHomeomorph J s)
+      (σ.boundaryRegStratumIicHomeomorph J s ⁻¹' (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) :=
+  letI := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
+  letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
+  (σ.isNormalCoordinate_regStratumSlice h s).comp_of_finrank_eq
+    (σ.boundaryRegStratumIicHomeomorph J s).isLocalHomeomorph rfl
+
+/-- The normal coordinate `s_(J∖I)` of the boundary atlas on the closed stratum of `s` of the
+boundary stratification is the normal coordinate `s_(J∖I)` of `𝒜` on `Y_J^s` after
+`boundaryRegStratumIicHomeomorph J s`. -/
+theorem kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp :
+    (fun y : σ.boundaryStratification.regStratumIic J s ↦
+        kuranishiSdiff 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.kuranishi I J
+          ((y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus J) : 𝒜.boundary J)) =
+      (fun y : σ.regStratumIic J s ↦ kuranishiSdiff 𝒜.kuranishi I J ((y : 𝒜.regLocus J) : T J))
+        ∘ σ.boundaryRegStratumIicHomeomorph J s := by
+  funext y α
+  simp
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

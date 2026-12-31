@@ -212,19 +212,26 @@ theorem pushforward_idx {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generat
   rfl
 
 /-- The map of the image of a generator under `f` is the map of the generator after the inverse
-of the isomorphism of cells of `f` at its index.
-
-It is a pre-lemma, applied by `simp only [↓pushforward_val_apply]`, as the value lemmas of
-generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
-@[simp↓]
+of the isomorphism of cells of `f` at its index. -/
+-- The coercion is stated at `C(Z.cell (f.map g.idx), X)`, the form to which `simp` puts the type
+-- `(Z.cellMapFamily X).obj (pushforward f g).idx` before it applies post-lemmas (see
+-- `SymplecticGeometry.MFSet.cellMapFamily`). So `simp only [pushforward_val_apply]` closes its own
+-- statement, but on `(pushforward f g).val x` as written it fires only together with
+-- `pushforward_idx`, which rewrites the index to `f.map g.idx`.
+@[simp]
 theorem pushforward_val_apply {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n)
     (x : Z.cell (f.map g.idx)) :
-    (pushforward f g).val x = g.val (inv (f.iso g.idx) x) :=
+    DFunLike.coe (F := C(Z.cell (f.map g.idx), X)) (pushforward f g).val x =
+      g.val (inv (f.iso g.idx) x) :=
   rfl
 
 example {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n) (x : Z.cell (f.map g.idx)) :
     (pushforward f g).val x = g.val (inv (f.iso g.idx) x) := by
-  simp only [↓pushforward_val_apply]
+  simp only [pushforward_idx, pushforward_val_apply]
+
+example {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n) (x : Z.cell (f.map g.idx))
+    (P : X → Prop) (h : P (g.val (inv (f.iso g.idx) x))) : P ((pushforward f g).val x) := by
+  simpa using h
 
 /-- The map of the image of a generator `g` under `f`, at the image of a point `x` under the
 isomorphism of cells of `f` at the index of `g`, is the map of `g` at `x`. -/

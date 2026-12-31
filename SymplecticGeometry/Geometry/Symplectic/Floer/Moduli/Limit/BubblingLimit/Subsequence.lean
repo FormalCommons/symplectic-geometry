@@ -258,6 +258,139 @@ private theorem exists_strictMono_forall_isLevelOrNeckLimit_compStrictMono
     ((continuous_snd.tendsto _).comp hY'z)] with ν hν
   exact Prod.ext (add_left_cancel (congrArg Prod.fst (hpair ν))) hν
 
+omit [T2Space M] in
+/-- The class identity of `exists_strictMono_bubblingLimit_tendsto_energy`: the class theorem
+`exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass`, read on the trees of the sphere
+components `H` (`SphereComponentTrees`) of the levels numbered by `lev`, and on trees `TF` of the
+shifted cylinders at the points `Z` and trees `R j z` with maps `U j z` at the points `Z ∪ P` of
+the levels, as `exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem` gives them.
+
+There are `η₁ > 0` and positive thresholds `δ₀` on the simplex with the following property. Let
+the gaps of `H` lie below `δ₀` and those of its levels below `θ' ≤ η₁`, let each `TF j z` be a
+bubbling tree with the gap of the level `j`, let the points of `P j` lie in `ℝ × [0, 1)` off
+`Z`, let the non-constant spheres of each `U j z` be those of `TF j z` (for `z ∈ Z`) and of the
+trees of the components attached at `z` (`HasSameSpheres`), and let the components attached at
+no point of `Z ∪ P` have only constant spheres. Then `β` minus the class of the chain of the
+limit cylinders is minus the sum of the classes of the spheres of the maps `U j z`. -/
+private theorem exists_pos_forall_sphereComponentTrees_val_vsub_chain_eq_neg_sum_sphericalClass
+    (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
+    {x : ℕ → Trajectory σ γx γy β} {L : ℕ} (hL : ∀ k, (x k).domain.length = L)
+    {K : Fin (L + 1) → ℕ} {c : ∀ r, Fin (K r + 1) → ℕ → ℝ}
+    {ℓ : ∀ r, Fin (K r + 1) → SimplexFlowLine n} {Z : ∀ r, Fin (K r + 1) → Finset (ℝ × ℝ)}
+    {v : ∀ r, Fin (K r + 1) → ℝ × ℝ → M} {m : ∀ r, Fin (K r + 1) → ℝ × ℝ → ℝ}
+    (hZ : ∀ r j, (Z r j : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1)
+    (hvper : ∀ r j s t, v r j (s, t + 1) = v r j (s, t))
+    (hvint : ∀ r j, IntegrableOn
+      (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ r j)) (v r j))
+        (univ ×ˢ Ico 0 1))
+    (hm : ∀ r j, ∀ z ∈ Z r j, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun k ↦ ∫ y in ball z ε,
+        ω.floerEnergyDensity (fun _ _ ↦ 0)
+          (fun w ↦ σ.flowLineHamiltonian
+            ((x k).flowLine (Fin.cast (congrArg (· + 1) (hL k).symm) r)) (c r j k + w.1, w.2))
+          (fun w ↦ (x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r)
+            (c r j k + w.1, w.2)) y) atTop
+      (𝓝 (m r j z + ∫ y in ball z ε \ {z},
+        ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ r j)) (v r j) y)))
+    (hv : ∀ r j, Continuous (v r j))
+    (hconv : ∀ r j, TendstoLocallyUniformlyOn
+      (fun k y ↦ e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r)
+        (c r j k + y.1, y.2))) (fun y ↦ e (v r j y)) atTop
+      {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z r j})
+    {o : ∀ r, Fin (K r + 2) →
+      Σ w : Fin (n + 1), periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH w t)) 1}
+    {g : Fin (L + 2) →
+      Σ w : Fin (n + 1), periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH w t)) 1}
+    (hchain : ∀ r, IsLevelChain e
+      (fun k ↦ (x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r)) (c r)
+      (fun j ↦ periodicSolutionLoop (o r j).2))
+    (ho₀ : ∀ r, o r 0 = g r.castSucc) (ho₁ : ∀ r, o r (Fin.last _) = g r.succ)
+    (hg₀ : g 0 = ⟨Fin.last n, γy⟩) (hg₁ : g (Fin.last _) = ⟨0, γx⟩)
+    {N : ℕ} (lev : Fin N ≃ Σ r, Fin (K r + 1)) :
+    ∃ η₁ > 0, ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
+      ∀ ⦃δS : ℝ⦄ ⦃θ' : Fin N → ℝ⦄, (∀ j, θ' j ≤ η₁) →
+      ∀ (H : SphereComponentTrees e δS x
+          (fun ν j ↦ Fin.cast (congrArg (· + 1) (hL ν).symm) (lev j).1)
+          (fun ν j ↦ c (lev j).1 (lev j).2 ν) (fun j ↦ ℓ (lev j).1 (lev j).2)
+          (fun j ↦ Z (lev j).1 (lev j).2) (fun j ↦ v (lev j).1 (lev j).2)
+          (fun j ↦ m (lev j).1 (lev j).2) δ₀ θ')
+        (TF : ∀ j (z : Z (lev j).1 (lev j).2), SmoothTwoForm.BubbleTreeSpheres ω
+          (fun _ _ _ ↦ 0)
+          (fun ν w ↦ σ.flowLineHamiltonian ((x (H.ψ ν)).flowLine
+            (Fin.cast (congrArg (· + 1) (hL (H.ψ ν)).symm) (lev j).1))
+            (c (lev j).1 (lev j).2 (H.ψ ν) + w.1, w.2))
+          (σ.J ((ℓ (lev j).1 (lev j).2).curve z.val.1)) e
+          (fun ν w ↦ (x (H.ψ ν)).cylinderMap
+            (Fin.cast (congrArg (· + 1) (hL (H.ψ ν)).symm) (lev j).1)
+            (c (lev j).1 (lev j).2 (H.ψ ν) + w.1, w.2))
+          (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (m (lev j).1 (lev j).2 z.val))
+        (P : Fin N → Finset (ℝ × ℝ)) (R : Fin N → ℝ × ℝ → BubbleLevelTree 0)
+        (U : ∀ j z, (R j z).ι → OnePoint ℂ → M)
+        (hU : ∀ j, ∀ z ∈ Z (lev j).1 (lev j).2 ∪ P j, ∀ X, Continuous (U j z X)),
+      (∀ j z, (TF j z).IsBubblingTree (H.toLimits.η' j) (v (lev j).1 (lev j).2)) →
+      (∀ j (z : Z (lev j).1 (lev j).2), HasSameSpheres (U j z) (Sum.elim (TF j z).sphere
+        (Sigma.uncurry fun a : rootComponentsAt H.toLimits.p H.toLimits.i H.toLimits.s₀
+            H.toLimits.t₀ j z.val ↦
+          Sigma.uncurry fun d : {d // IsAncestor H.toLimits.p a.val d} ↦ H.toLimits.u d))) →
+      (∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z (lev j).1 (lev j).2) →
+      (∀ j, ∀ z ∈ P j, HasSameSpheres (U j z) (Sigma.uncurry
+        fun a : rootComponentsAt H.toLimits.p H.toLimits.i H.toLimits.s₀ H.toLimits.t₀ j z ↦
+          Sigma.uncurry fun d : {d // IsAncestor H.toLimits.p a.val d} ↦ H.toLimits.u d)) →
+      (∀ a, H.toLimits.p a = none →
+        (H.toLimits.s₀ a, (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)) ∉
+          Z (lev (H.toLimits.i a)).1 (lev (H.toLimits.i a)).2 →
+        (H.toLimits.s₀ a, (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)) ∉
+          P (H.toLimits.i a) →
+        ∀ d, IsAncestor H.toLimits.p a d → ∀ X, ∃ m, H.toLimits.u d X = fun _ ↦ m) →
+      (β -ᵥ (CylinderClass.chain (fun r ↦ periodicSolutionLoop (g r).2) fun r ↦
+          (CylinderClass.chain (fun j ↦ periodicSolutionLoop (o r j).2) fun j ↦
+            CylinderClass.ofAsymptotic (hv r j) (fun s ↦ by simpa using (hvper r j s 0).symm)
+              ((hchain r).tendsto_atBot_prod_nhds_toLoop he.continuous he_inj (hconv r) j)
+              ((hchain r).tendsto_atTop_prod_nhds_toLoop he.continuous he_inj (hconv r) j)).cast
+            (congrArg (fun x ↦ periodicSolutionLoop x.2) (ho₀ r))
+            (congrArg (fun x ↦ periodicSolutionLoop x.2) (ho₁ r))).cast
+          (congrArg (fun x ↦ periodicSolutionLoop x.2) hg₀)
+          (congrArg (fun x ↦ periodicSolutionLoop x.2) hg₁)).val =
+        -(∑ j, ∑ z : ↥(Z (lev j).1 (lev j).2 ∪ P j), ∑ X,
+          sphericalClass ⟨U j z X, hU j z z.property X⟩).val := by
+  obtain ⟨η₁, hη₁, δ₀, hδ₀, HC⟩ := exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass
+    he he_inj hL hZ hvper hvint hm hv hconv hchain (g := fun r ↦ periodicSolutionLoop (g r).2)
+    (fun r ↦ by rw [ho₀]) (fun r ↦ by rw [ho₁]) (by rw [hg₀]) (by rw [hg₁])
+  refine ⟨η₁, hη₁, δ₀, hδ₀, fun δS θ' hθ' H TF P R U hU hTF hQZ hP hQP hQroot ↦ ?_⟩
+  classical
+  -- The trees of the shifted cylinders, read on the chains of the cylinders.
+  obtain ⟨Tc, hTc⟩ : ∃ Tc : ∀ a : Σ r, Fin (K r + 1), ∀ z : Z a.1 a.2,
+      SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
+        (fun k w ↦ σ.flowLineHamiltonian ((x (H.ψ k)).flowLine
+          (Fin.cast (congrArg (· + 1) (hL (H.ψ k)).symm) a.1))
+          (c a.1 a.2 (H.ψ k) + w.1, w.2))
+        (σ.J ((ℓ a.1 a.2).curve z.val.1)) e
+        (fun k w ↦ (x (H.ψ k)).cylinderMap
+          (Fin.cast (congrArg (· + 1) (hL (H.ψ k)).symm) a.1)
+          (c a.1 a.2 (H.ψ k) + w.1, w.2))
+        (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (m a.1 a.2 z.val),
+      ∀ j, Tc (lev j) = TF j :=
+    ⟨Equiv.piCongrLeft _ lev TF, fun j ↦ Equiv.piCongrLeft_apply_apply _ _ _ _⟩
+  have hTc' : ∀ a : Σ r, Fin (K r + 1), ∀ z,
+      (Tc a z).IsBubblingTree (H.toLimits.η' (lev.symm a)) (v a.1 a.2) :=
+    lev.surjective.forall.2 fun j z ↦ by rw [hTc, Equiv.symm_apply_apply]; exact hTF j z
+  -- The sums over the spheres of the trees are read off the identification of their spheres.
+  exact HC (η := fun r i ↦ H.toLimits.η' (lev.symm ⟨r, i⟩))
+    (fun r i ↦ (H.η'_lt _).trans_le (hθ' _))
+    H.strictMono (fun r i z ↦ Tc ⟨r, i⟩ z) (fun r i z ↦ (hTc' ⟨r, i⟩ z).isBalanced)
+    (fun r i z ↦ (hTc' ⟨r, i⟩ z).isAttached) (fun r i z ↦ (hTc' ⟨r, i⟩ z).tendsto) H.toLimits.f
+    H.toLimits.parent_eq H.toLimits.g H.toLimits.isPseudoholomorphic_g H.toLimits.η H.toLimits.L
+    H.η_lt H.toLimits.zero_notMem_atInfty_Z H.toLimits.S H.toLimits.u
+    H.toLimits.isBubbleLevelTreeOf lev H.toLimits.i H.toLimits.s₀ H.toLimits.t₀ P R U hU
+    (fun j z ↦ by
+      rw [hTc]
+      exact (hQZ j z).hasSphereSum_sumElim_sigma_finset_sigma_subtype
+        (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d))
+    (fun j z hz ↦ ⟨(hP j z hz).1, (hP j z hz).2,
+      (hQP j z hz).hasSphereSum_sigma_finset_sigma_subtype
+        (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)⟩)
+    fun a ha haZ haP ↦ (hasSameSpheres_of_forall_const isEmptyElim
+      fun ⟨⟨d, hd⟩, c⟩ ↦ hQroot a ha haZ haP d hd c).hasSphereSum_sigma_subtype
+
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] [NormedSpace ℝ F] in
 open Classical in
 /-- The last step of `exists_strictMono_bubblingLimit_tendsto_energy`: the assembly of the bubbling
@@ -494,14 +627,13 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (hcyl' _ _).subset_univ_prod_Ico (hcyl' _ _).periodic (hcyl' _ _).integrableOn
       (hcyl' _ _).tendsto_setIntegral_ball
       fun y hy ↦ hind.tendsto_nhds_iff.2 ((hconv' _ _).tendsto_at hy)
-  -- 3. The thresholds of the class theorem.
-  obtain ⟨η₁, hη₁, δ₀, hδ₀, HC⟩ := exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass
-    he he_inj (x := fun ν ↦ x (ψ₁ ν)) (fun ν ↦ hL (ψ₁ ν)) (c := fun r i ν ↦ c r i (ψ₁ ν))
-    (ℓ := ℓ) (Z := Z) (v := v') (m := m) (fun r j ↦ (hcyl' r j).subset_univ_prod_Ico) hv'per
-    (fun r j ↦ (hcyl' r j).integrableOn) (fun r j ↦ (hcyl' r j).tendsto_setIntegral_ball)
-    (γ := fun r j ↦ periodicSolutionLoop (o r j).2) (fun r j ↦ (hv'smooth r j).continuous)
-    hconv' hchain' (g := fun r ↦ periodicSolutionLoop (g r).2)
-    (fun r ↦ by rw [ho₀]) (fun r ↦ by rw [ho₁]) (by rw [hg₀]) (by rw [hg₁])
+  -- 3. The thresholds of the class identity.
+  obtain ⟨η₁, hη₁, δ₀, hδ₀, HC⟩ :=
+    exists_pos_forall_sphereComponentTrees_val_vsub_chain_eq_neg_sum_sphericalClass
+      he he_inj (x := fun ν ↦ x (ψ₁ ν)) (fun ν ↦ hL (ψ₁ ν)) (c := fun r i ν ↦ c r i (ψ₁ ν))
+      (ℓ := ℓ) (Z := Z) (v := v') (m := m) (fun r j ↦ (hcyl' r j).subset_univ_prod_Ico) hv'per
+      (fun r j ↦ (hcyl' r j).integrableOn) (fun r j ↦ (hcyl' r j).tendsto_setIntegral_ball)
+      (fun r j ↦ (hv'smooth r j).continuous) hconv' hchain' ho₀ ho₁ hg₀ hg₁ lev
   -- The trees of the sphere components with these thresholds.
   obtain ⟨δS, hδS, HS⟩ := exists_pos_forall_nonempty_sphereComponentTrees σ hω he he_inj
   obtain ⟨H⟩ := HS (fun ν ↦ x (ψ₁ ν)) (fun ν ↦ hx _) (fun ν ↦ hE _)
@@ -523,47 +655,15 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (Z := fun j ↦ Z (lev j).1 (lev j).2) (v := fun j ↦ v' (lev j).1 (lev j).2)
       (m := fun j ↦ m (lev j).1 (lev j).2) (D := fun d ↦ (H.toLimits.L d).totalEnergy)
       (fun j ↦ (hcyl' _ _).subset_univ_prod_Ico) H.exists_of_mem H.of_notMem
-  classical
-  -- The trees of the shifted cylinders, read on the chains of the cylinders.
-  obtain ⟨Tc, hTc⟩ : ∃ Tc : ∀ a : Σ r, Fin (K r + 1), ∀ z : Z a.1 a.2,
-      SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
-        (fun k w ↦ σ.flowLineHamiltonian ((x (ψ₁ (H.ψ k))).flowLine
-          (Fin.cast (congrArg (· + 1) (hL (ψ₁ (H.ψ k))).symm) a.1))
-          (c a.1 a.2 (ψ₁ (H.ψ k)) + w.1, w.2))
-        (σ.J ((ℓ a.1 a.2).curve z.val.1)) e
-        (fun k w ↦ (x (ψ₁ (H.ψ k))).cylinderMap
-          (Fin.cast (congrArg (· + 1) (hL (ψ₁ (H.ψ k))).symm) a.1)
-          (c a.1 a.2 (ψ₁ (H.ψ k)) + w.1, w.2))
-        (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (m a.1 a.2 z.val),
-      ∀ j, Tc (lev j) = TF j :=
-    ⟨Equiv.piCongrLeft _ lev TF, fun j ↦ Equiv.piCongrLeft_apply_apply _ _ _ _⟩
-  have hTc' : ∀ a : Σ r, Fin (K r + 1), ∀ z,
-      (Tc a z).IsBubblingTree (H.toLimits.η' (lev.symm a)) (v' a.1 a.2) :=
-    lev.surjective.forall.2 fun j z ↦ by rw [hTc, Equiv.symm_apply_apply]; exact hTF j z
   -- 4. The class identity.
   have hU : ∀ j, ∀ z ∈ Z (lev j).1 (lev j).2 ∪ P j, (R j z).IsStablePseudoholomorphic
       (σ.J ((ℓ (lev j).1 (lev j).2).curve z.1)) (U j z) (v' (lev j).1 (lev j).2 z) := fun j z hz ↦
     (Finset.mem_union.1 hz).elim (fun h ↦ tendsto_nhds_unique (hTF j ⟨z, h⟩).tendsto
       (((hv'smooth _ _).continuous.tendsto z).mono_left nhdsWithin_le_nhds) ▸ hRZ j ⟨z, h⟩)
       (hRP j z)
-  -- The sums over the spheres of the trees are read off the identification of their spheres.
-  have hβ := HC (η := fun r i ↦ H.toLimits.η' (lev.symm ⟨r, i⟩))
-    (fun r i ↦ (H.η'_lt _).trans_le (min_le_left _ _))
-    H.strictMono (fun r i z ↦ Tc ⟨r, i⟩ z) (fun r i z ↦ (hTc' ⟨r, i⟩ z).isBalanced)
-    (fun r i z ↦ (hTc' ⟨r, i⟩ z).isAttached) (fun r i z ↦ (hTc' ⟨r, i⟩ z).tendsto) H.toLimits.f
-    H.toLimits.parent_eq H.toLimits.g H.toLimits.isPseudoholomorphic_g H.toLimits.η H.toLimits.L
-    H.η_lt H.toLimits.zero_notMem_atInfty_Z H.toLimits.S H.toLimits.u
-    H.toLimits.isBubbleLevelTreeOf lev H.toLimits.i H.toLimits.s₀ H.toLimits.t₀ P R U
-    (fun j z hz X ↦ ((hU j z hz).contMDiff X).continuous)
-    (fun j z ↦ by
-      rw [hTc]
-      exact (hQZ j z).hasSphereSum_sumElim_sigma_finset_sigma_subtype
-        (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d))
-    (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1,
-      (hQP j z hz).hasSphereSum_sigma_finset_sigma_subtype
-        (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)⟩)
-    fun a ha haZ haP ↦ (hasSameSpheres_of_forall_const isEmptyElim
-      fun ⟨⟨d, hd⟩, c⟩ ↦ hQroot a ha haZ haP d hd c).hasSphereSum_sigma_subtype
+  have hβ := HC (fun j ↦ min_le_left _ _) H TF P R U
+    (fun j z hz X ↦ ((hU j z hz).contMDiff X).continuous) hTF hQZ
+    (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1⟩) hQP hQroot
   -- 5. The energies.
   have hEn := tendsto_energy_of_chain_of_bubbleLevelTree hω (fun ν ↦ x (ψ₁ ν))
     (fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)

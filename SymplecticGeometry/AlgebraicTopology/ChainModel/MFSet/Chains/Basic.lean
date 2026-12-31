@@ -95,7 +95,10 @@ such a map at a point states the coercion at that type, as in
 the map of a generator `g`, as in `g.val x`, is instead a pre-lemma (`@[simp↓]`), stated as it is
 written: the index of `g` there, such as `(g.faceAt t ht).idx`, is rewritten by `simp`, so a
 post-lemma would have to name its normal form, which other lemmas decide. Such a lemma `foo` is
-used as `simp only [↓foo]`; `simp only [foo]` would add it as a post-lemma, which never fires. -/
+used as `simp only [↓foo]`; `simp only [foo]` would add it as a post-lemma, which never fires.
+`SymplecticGeometry.MFSet.CellMapFamily.pushforward_val_apply` is a post-lemma instead: it states
+the coercion at `C(Z.cell (f.map g.idx), X)`, the form that `simp` reaches with `pushforward_idx`,
+and is used as `simp only [pushforward_idx, pushforward_val_apply]`. -/
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)
@@ -130,11 +133,11 @@ theorem generator_ext {n : ℕ} {g g' : (Y.cellMapFamily X).Generator n} (hidx :
 /-- The map of the face of a generator at `t`, on points: the map of the generator, read through the
 inverse of the face identification at `t`.
 
-It is a `simp` lemma that applies before `simp` visits the face, since
-`SymplecticGeometry.MFSet.Family.Generator.faceAt_val` would otherwise rewrite its element first.
-As for every pre-lemma, `simp only [↓faceAt_val_apply]` applies it, and `simp only
-[faceAt_val_apply]` does not (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
-@[simp↓]
+It is used as a pre-lemma, `simp only [↓faceAt_val_apply]`, which applies before `simp` visits the
+face, since `SymplecticGeometry.MFSet.Family.Generator.faceAt_val` would otherwise rewrite its
+element first; `simp only [faceAt_val_apply]` does not apply it (see
+`SymplecticGeometry.MFSet.cellMapFamily`). It is not a `simp` lemma, since plain `simp` already
+reaches its right side without it. -/
 theorem faceAt_val_apply {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
     (t : (Y.cell g.idx).Idx) (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
     (g.faceAt t ht).val x = g.val (inv (Y.faceIso g.idx t) x).val :=
@@ -147,9 +150,9 @@ example {m n : ℕ} (g : (Y.cellMapFamily X).Generator m) (t : (Y.cell g.idx).Id
 
 /-- The map of the face of a generator at a stratum `s` of codimension one, on points: the map of
 the generator, read through the inverse of the face identification at `s`. Like
-`SymplecticGeometry.MFSet.CellMapFamily.faceAt_val_apply`, it applies before `simp` visits the
-face. -/
-@[simp↓]
+`SymplecticGeometry.MFSet.CellMapFamily.faceAt_val_apply`, it is used as a pre-lemma, applied
+before `simp` visits the face, and is not a `simp` lemma, since plain `simp` already reaches its
+right side without it. -/
 theorem face_val_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 1))
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
     (x : Y.cell (Y.faceIdx g.idx s)) :

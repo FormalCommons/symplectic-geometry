@@ -732,16 +732,14 @@ theorem continuousConstSMul_deformationSliceBoundaryMulAction {I J B : Finset A}
   haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
   SubMulAction.continuousConstSMul (𝒜.deformationSliceBoundarySubMulAction hIJ hJB)
 
-/-- The image of `E_(B ∖ I)` times the slice of the boundary atlas under the product of the
-identity and the inclusion of slices `regLocusSliceBoundaryAtlasInclusion` is the boundary
-slice. -/
-theorem range_prodMap_regLocusSliceBoundaryAtlasInclusion {I J B : Finset A} (hIJ : I ⊆ J)
+/-- The boundary slice is the product of `E_(B ∖ I)` with the range of the inclusion of slices
+`regLocusSliceBoundaryAtlasInclusion` of the slice of the boundary atlas. -/
+theorem univ_prod_range_regLocusSliceBoundaryAtlasInclusion {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) :
-    range (Prod.map (id : ((α : ↥(B \ I)) → E α) → _)
-        (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) =
+    (univ : Set ((α : ↥(B \ I)) → E α)) ×ˢ range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ) =
       𝒜.deformationSliceBoundary hIJ hJB := by
   ext q
-  rw [range_prodMap, range_id, mem_prod, range_regLocusSliceBoundaryAtlasInclusion,
+  rw [mem_prod, range_regLocusSliceBoundaryAtlasInclusion,
     range_regLocusBoundaryAtlasInclusion, mem_deformationSliceBoundary]
   simp
 
@@ -755,7 +753,9 @@ def deformationSliceBoundaryHomeomorph {I J B : Finset A} (hIJ : I ⊆ J) (hJB :
       𝒜.deformationSliceBoundary hIJ hJB :=
   (Topology.IsEmbedding.id.prodMap
       (𝒜.isEmbedding_regLocusSliceBoundaryAtlasInclusion hIJ)).toHomeomorph.trans
-    (Homeomorph.setCongr (𝒜.range_prodMap_regLocusSliceBoundaryAtlasInclusion hIJ hJB))
+    (Homeomorph.setCongr (by
+      rw [range_prodMap, range_id]
+      exact 𝒜.univ_prod_range_regLocusSliceBoundaryAtlasInclusion hIJ hJB))
 
 /-- The homeomorphism onto the boundary slice sends `(e', y)` to
 `(e', regLocusSliceBoundaryAtlasInclusion hIJ y)`. -/

@@ -32,9 +32,9 @@ footprint map `ψ : D → Y'`, and let `f' ∘ ψ = ψ_C ∘ ι` for the restric
 
 For example, among the implicit atlases of `SymplecticGeometry/Topology/ImplicitAtlas/CellLike/`,
 `sliceNormalOrientationIso_regStratumIicOrientationIso` (`CellLike/SliceTopStratum.lean`) is this
-lemma for the inclusion `f` of a closed stratum of full dimension in the regular locus, and the
-inclusion of a closed stratum in the boundary of a closed stratum one dimension up, as in
-`sliceNormalOrientationIso_restrictMap` (`CellLike/SliceRestrictMap.lean`), fits the same setting.
+lemma for the inclusion `f` of a closed stratum of full dimension in the regular locus, and
+`sliceNormalOrientationIso_restrictMap` (`CellLike/SliceRestrictMap.lean`) is this lemma for the
+inclusion of a closed stratum in the boundary of a closed stratum one dimension up.
 
 ## References
 

@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Restrict
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
-import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
 # The plumbing data of a tree of spheres restricted to a convex set of components
@@ -21,9 +20,9 @@ branches `(f, b)` of `C` over the nodes `f` with both ends in `S`; the morphism 
 This file shows that the data that the plumbing construction of `Smoothing/Basic.lean` takes pass
 to the restriction, read through that morphism:
 
-* the transition matrices of the restriction between components of `S` are those of `C`, since
-  `S` is convex and so the paths between its components are those of `C`
-  (`TauCeti.NodalGluing.crosses_serreGraph_restrict_iff`); so are the branch matrices;
+* the transition matrices of the restriction between components of `S` are those of `C`, the
+  case of `TauCeti.NodalGluing.serreGraphRestrictHom`, which is injective on branches, of
+  `TreeCurve.transitionMatrix_mapV`; so are the branch matrices;
 * radii that fit coordinate matrices, vectors of the special points and gluing parameters on `C`
   fit their restrictions, provided that each mark of `m` sits at a special point of `C` and gets
   the vector of that point; the same holds for the hypothesis of `TreeCurve.smoothing` that
@@ -81,21 +80,9 @@ theorem transitionMatrix_restrict (M : (serreGraph C.data).E → Matrix (Fin 2) 
     (u v : S) :
     (C.restrict S hS hne m).transitionMatrix (M ∘ (serreGraphRestrictHom C.data S).mapE) u v =
       C.transitionMatrix M u v := by
-  refine SerreGraph.crosses_induction (motive := fun x : S ↦
-      (C.restrict S hS hne m).transitionMatrix (M ∘ (serreGraphRestrictHom C.data S).mapE) x v =
-        C.transitionMatrix M x v)
-    ((C.restrict S hS hne m).isTree.nonempty_path u v) (by simp) ?_
-  intro e he ih
-  replace he := he.crosses_src
-  have hC : (serreGraph C.data).Crosses
-      ((serreGraph C.data).src ((serreGraphRestrictHom C.data S).mapE e)) v
-      ((serreGraphRestrictHom C.data S).mapE e) := by
-    rw [Hom.map_src, serreGraphRestrictHom_mapV, serreGraphRestrictHom_mapE]
-    exact (crosses_serreGraph_restrict_iff hS).1 he
-  have hT := C.transitionMatrix_eq_mul_of_crosses M hC
-  rw [Hom.map_src, Hom.map_tgt, serreGraphRestrictHom_mapV, serreGraphRestrictHom_mapV] at hT
-  rw [(C.restrict S hS hne m).transitionMatrix_eq_mul_of_crosses _ he, ih, hT,
-    Function.comp_apply]
+  simpa only [serreGraphRestrictHom_mapV] using ((C.restrict S hS hne m).transitionMatrix_mapV
+    (serreGraphRestrictHom C.data S) (fun _ _ _ h ↦ serreGraphRestrictHom_mapE_injective C.data S h)
+    M u v).symm
 
 /-- **The branch matrices of the restriction.** For coordinate matrices `Z` on the branches of
 `C` and gluing parameters `τ` on its nodes, the branch matrices of the restriction for `Z` read

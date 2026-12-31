@@ -120,8 +120,11 @@ theorem supportPairPresheafHom_app_app_fst_apply (f : C(Y, Y'))
     (hf : ∀ (g : (α : B) → Γ α) (y : Y), f (g • y) = g • f y)
     (hfZ : ∀ K, MapsTo f (Z K)ᶜ (Z' K)ᶜ) (K : (Compacts (TopCat.of X))ᵒᵖ)
     (W : SingleObj ((α : B) → Γ α)) (y : Y) :
-    TopPair.Hom.fst (((supportPairPresheafHom (hZ := hZ) (hZ' := hZ') f hf hfZ).app K).app W) y =
-      f y := by
+    -- Stated in the type of the right side: the ambient space of the target pair is that type
+    -- only by definition, so `simp` could not close the `a = a` left after the rewrite.
+    Eq (α := Y')
+      (TopPair.Hom.fst (((supportPairPresheafHom (hZ := hZ) (hZ' := hZ') f hf hfZ).app K).app W) y)
+      (f y) := by
   rw [supportPairPresheafHom_app_app]
   exact TopPair.ofSubsetMap_fst_apply (X := TopCat.of Y) _ _ y
 
