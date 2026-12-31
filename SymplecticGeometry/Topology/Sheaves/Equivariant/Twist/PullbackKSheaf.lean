@@ -108,6 +108,7 @@ private theorem pullback_kPushforwardAction_app_comp_aux (g : G) (K : Compacts W
       rw [← map_actionHom_mul_obj, inv_mul_cancel, map_actionHom_one_obj]⟩
   have hV₀ : (Compacts.properPreimage hpp K : Set X) ⊆ (Opens.map c).obj V₀ := by
     intro x hx
+    -- membership in `p⁻¹(K)` and in `c⁻¹(V₀)` is that of the images of points, by definition
     have hx' : σ g⁻¹ x ∈ (Compacts.properPreimage hpp K : Set X) := by
       change p (σ g⁻¹ x) ∈ (K : Set W)
       rw [hp]; exact hx
@@ -162,6 +163,7 @@ private theorem pullback_kPushforwardAction_app_comp_aux (g : G) (K : Compacts W
     rw [← e.pullbackPushforwardUnit_app_comp_pullback_iso_hom_app_assoc c hcσ g V₀,
       ← ((e.pullback c hcσ).iso g).hom.naturality (homOfLE hUV₀).op, Presheaf.pushforward_obj_map,
       ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
+    -- both sides restrict along maps between the same two opens, and such maps are equal
     rfl
   have hC : (((Compacts.properPreimage hpp K).map c c.hom.continuous : Compacts Y) : Set Y) ⊆
       V₀ := by
@@ -190,10 +192,12 @@ theorem pullback_kPushforwardAction_app_comp (g : G) (K : Compacts W)
           R.obj.kRestrict V _ hV =
         eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj _ Y R _) ≫ R.obj.kRestrict _ _ hV' ≫ a) :
     ((e.pullback c hcσ).kPushforwardAction p hp hpp g).app (op K) ≫
-        ((sheafEquivKSheaf _ X).functor.map ((Sheaf.sheafEquivKSheafInversePullbackIso hc).hom.app R) ≫
+        ((sheafEquivKSheaf _ X).functor.map
+            ((Sheaf.sheafEquivKSheafInversePullbackIso hc).hom.app R) ≫
           (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
         eqToHom (KSheaf.pullback_obj_obj_obj hc R _) =
-      ((sheafEquivKSheaf _ X).functor.map ((Sheaf.sheafEquivKSheafInversePullbackIso hc).hom.app R) ≫
+      ((sheafEquivKSheaf _ X).functor.map
+            ((Sheaf.sheafEquivKSheafInversePullbackIso hc).hom.app R) ≫
           (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
         eqToHom (KSheaf.pullback_obj_obj_obj hc R _) ≫ a :=
   (e.pullback_kPushforwardAction_app_comp_aux hc hcσ p hp hpp g K _
@@ -253,6 +257,8 @@ private theorem twist_pullback_kPushforwardAction_app_comp_aux (g : G) (K : Comp
     Set.preimage_mono hU
   rw [Sheaf.kGerm_toKPresheafPushforwardIso_hom_app_assoc,
     Sheaf.kGerm_toKPresheafPushforwardIso_hom_app_assoc]
+  -- `erw`: the compact set of the goal is the image of `K` under the base change functor of
+  -- `KPresheaf.pushforward`, which is `Compacts.properPreimage hpp K` only after unfolding
   erw [kGerm_kPushforwardAction_app_assoc _ p hp hpp g K U hU]
   have key : (ihom (ModuleCat.of k L)).map
         (((Sheaf.pullback _ c).obj ((sheafEquivKSheaf _ Y).inverse.obj R)).obj.map
@@ -274,6 +280,8 @@ private theorem twist_pullback_kPushforwardAction_app_comp_aux (g : G) (K : Comp
       (MonoidalClosed.pre (ModuleCat.ofHom (τ g⁻¹))).app _ := by
     rw [twist_iso, twistIso_hom_app]
   rw [hiso]
+  -- `erw`: the sheaf `Hom(L, c^* P)` is `sheafCompose` of `c^* P`, whose sections are those of
+  -- `c^* P` under `ihom L` only after unfolding `sheafCompose`
   erw [hΨ _ hKU', reassoc_of% (hΨ _ hKU')]
   exact key
 
