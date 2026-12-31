@@ -1357,14 +1357,13 @@ theorem germ_orientationSheafStalkLocalHomologyIso_hom (x : M) (U : Opens M) (hx
   -- morphism of presheaves by definition
   rfl
 
+omit [ChartedSpace E M] in
 variable [Nontrivial k] {M} in
 /-- Over a nontrivial ring `k`, every stalk of the orientation sheaf of a manifold `M` without
-boundary for a model `I` on `E`, also charted on `E` itself, is nontrivial. -/
+boundary for a model `I` on `E` is nontrivial, since every point of `M` is in `M°`. -/
 theorem nontrivial_stalk_orientationSheaf_of_boundarylessManifold (x : M) :
     Nontrivial ((orientationSheaf k M I).presheaf.stalk x) :=
-  haveI := TauCeti.nontrivial_localHomology_singleton (ModuleCat.of k k) (chartAt E x)
-    (mem_chart_source E x) rfl
-  (orientationSheafStalkLocalHomologyIso k M I x).toLinearEquiv.toEquiv.nontrivial
+  nontrivial_stalk_orientationSheaf_of_mem_interior k I ⟨x, BoundarylessManifold.isInteriorPoint⟩
 
 end Boundaryless
 
