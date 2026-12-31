@@ -38,6 +38,10 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.isCornerChartedOn_ne_zero`: the half-line `ℝ≥0`, stratified in `Prop` by
   whether a point is nonzero, is corner charted in dimension one; at the origin the chart uses
   the cover.
+* `SymplecticGeometry.IsCornerChartedOn.comp_isOpenEmbedding`,
+  `SymplecticGeometry.isCornerChartedOn_comp_homeomorph_iff` and
+  `SymplecticGeometry.IsCornerChartedOn.image_of_isOpenEmbedding`: the predicate pulls back along
+  open embeddings and homeomorphisms, and pushes forward along open embeddings.
 
 ## References
 
@@ -159,6 +163,76 @@ theorem isCornerChartedOn_ne_zero : IsCornerChartedOn (fun y : ℝ≥0 ↦ y ≠
     · rw [hsource] at hy
       exact (mem_Ioi.1 hy).ne'
     exact iff_of_true (fun _ ↦ hu hx) fun g _ ↦ isEmptyElim g
+
+section Transport
+
+variable {Y' : Type*} [TopologicalSpace Y']
+
+/-- **Pull-back along an open embedding.** If `f : Y' → Y` is an open embedding and `τ` is corner
+charted on `U`, then `τ ∘ f` is corner charted on `f ⁻¹' U` in the same dimension: a chart `e` of
+`Y` at `f x` gives the chart of `Y'` at `x` obtained by composing `e` with `f`, read as an open
+partial homeomorphism onto the open set `range f`. -/
+theorem IsCornerChartedOn.comp_isOpenEmbedding {τ : Y → S} {U : Set Y} {n : ℕ}
+    (h : IsCornerChartedOn τ U n) {f : Y' → Y} (hf : Topology.IsOpenEmbedding f) :
+    IsCornerChartedOn (τ ∘ f) (f ⁻¹' U) n := by
+  intro x hx
+  have : Nonempty Y' := ⟨x⟩
+  obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h (f x) hx
+  have hsource : ((hf.toOpenPartialHomeomorph f).trans e).source = f ⁻¹' e.source := by
+    rw [OpenPartialHomeomorph.trans_source, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source,
+      Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply, univ_inter]
+  refine ⟨hfin, N, hN, (hf.toOpenPartialHomeomorph f).trans e, ?_, ?_, fun y hy ↦ ?_⟩
+  · rw [hsource]
+    exact hxe
+  · rw [hsource]
+    exact preimage_mono heU
+  · rw [hsource] at hy
+    rw [OpenPartialHomeomorph.coe_trans, Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply]
+    exact he (f y) hy
+
+/-- **Pull-back along a homeomorphism.** For a homeomorphism `h : Y' ≃ₜ Y`, the map `τ ∘ h` is
+corner charted on `h ⁻¹' U` exactly when `τ` is corner charted on `U`, in the same dimension. -/
+theorem isCornerChartedOn_comp_homeomorph_iff {τ : Y → S} {U : Set Y} {n : ℕ} (h : Y' ≃ₜ Y) :
+    IsCornerChartedOn (τ ∘ h) (h ⁻¹' U) n ↔ IsCornerChartedOn τ U n := by
+  refine ⟨fun hτ ↦ ?_, fun hτ ↦ hτ.comp_isOpenEmbedding h.isOpenEmbedding⟩
+  have := hτ.comp_isOpenEmbedding h.symm.isOpenEmbedding
+  rwa [Function.comp_assoc, h.self_comp_symm, Function.comp_id, ← preimage_comp,
+    h.self_comp_symm, preimage_id] at this
+
+/-- **Push-forward along an open embedding.** If `f : Y' → Y` is an open embedding, `τ` is corner
+charted on `U` and `τ'` agrees with `τ` along `f` on `U`, then `τ'` is corner charted on `f '' U`
+in the same dimension: a chart `e` of `Y'` at `x` gives the chart of `Y` at `f x` obtained by
+composing the inverse of `f` on `range f` with `e`. -/
+theorem IsCornerChartedOn.image_of_isOpenEmbedding {τ : Y' → S} {τ' : Y → S} {U : Set Y'}
+    {n : ℕ} (h : IsCornerChartedOn τ U n) {f : Y' → Y} (hf : Topology.IsOpenEmbedding f)
+    (hτ : EqOn (τ' ∘ f) τ U) : IsCornerChartedOn τ' (f '' U) n := by
+  rintro _ ⟨x, hx, rfl⟩
+  have : Nonempty Y' := ⟨x⟩
+  obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h x hx
+  rw [← Function.comp_apply (f := τ'), hτ hx]
+  have hsource : ((hf.toOpenPartialHomeomorph f).symm.trans e).source = f '' e.source := by
+    ext y
+    simp only [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.symm_source,
+      Topology.IsOpenEmbedding.toOpenPartialHomeomorph_target, mem_inter_iff, mem_preimage,
+      mem_image]
+    constructor
+    · rintro ⟨⟨z, rfl⟩, hz⟩
+      rw [hf.toOpenPartialHomeomorph_left_inv] at hz
+      exact ⟨z, hz, rfl⟩
+    · rintro ⟨z, hz, rfl⟩
+      exact ⟨mem_range_self z, by rwa [hf.toOpenPartialHomeomorph_left_inv]⟩
+  refine ⟨hfin, N, hN, (hf.toOpenPartialHomeomorph f).symm.trans e, ?_, ?_, ?_⟩
+  · rw [hsource]
+    exact mem_image_of_mem f hxe
+  · rw [hsource]
+    exact image_mono heU
+  · rw [hsource]
+    rintro _ ⟨z, hz, rfl⟩
+    rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply, hf.toOpenPartialHomeomorph_left_inv,
+      ← Function.comp_apply (f := τ'), hτ (heU hz)]
+    exact he z hz
+
+end Transport
 
 end SymplecticGeometry
 
