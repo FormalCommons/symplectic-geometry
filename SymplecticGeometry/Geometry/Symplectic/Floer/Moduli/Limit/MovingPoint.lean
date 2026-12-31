@@ -32,6 +32,8 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelRescale`: the rescaling `y ↦ cₙ + κₙ • y` of a
   level, and `TauCeti.SmoothTwoForm.BubbleTreeLevels.levelAffineEquiv`: the same as an affine
   automorphism of the plane, at a step with `κₙ ≠ 0`.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.sourceRescale`: the rescaling of a source of the tree,
+  a level or the neck above a level, at the level where the source is read.
 
 ## Main results
 
@@ -216,6 +218,36 @@ theorem levelRescale_compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
     (i : T.ι) (n : ℕ) (y : ℝ × ℝ) :
     (T.compStrictMono hχ hP).levelRescale i n y = T.levelRescale i (χ n) y :=
   (rfl)
+
+/-- **The rescaling of a source.** A source `s : T.ι ⊕ T.ι` of `T` is a level `Sum.inl j` or the
+neck `Sum.inr k` above a level `k`, and a point of a neck is read at the parent of `k`. The point
+`y` in the coordinates of `s` is taken at step `n` to the rescaling `T.levelRescale j n y` of the
+level `j` at which `s` is read, and to `y` itself when `s` is the neck above the root. -/
+noncomputable def sourceRescale (s : T.ι ⊕ T.ι) (n : ℕ) (y : ℝ × ℝ) : ℝ × ℝ :=
+  (s.elim Option.some T.parent).elim y fun j ↦ T.levelRescale j n y
+
+theorem sourceRescale_def (s : T.ι ⊕ T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    T.sourceRescale s n y = (s.elim Option.some T.parent).elim y fun j ↦ T.levelRescale j n y :=
+  (rfl)
+
+/-- At a level `j`, the rescaling of the source is the rescaling of the level. -/
+@[simp]
+theorem sourceRescale_inl (j : T.ι) (n : ℕ) (y : ℝ × ℝ) :
+    T.sourceRescale (.inl j) n y = T.levelRescale j n y := by
+  rw [sourceRescale_def, Sum.elim_inl, Option.elim_some]
+
+/-- In the neck above a level `k` whose parent is `j`, the rescaling of the source is the
+rescaling of the level `j`. -/
+@[simp]
+theorem sourceRescale_inr_of_parent_eq_some {k j : T.ι} (hk : T.parent k = Option.some j)
+    (n : ℕ) (y : ℝ × ℝ) : T.sourceRescale (.inr k) n y = T.levelRescale j n y := by
+  rw [sourceRescale_def, Sum.elim_inr, hk, Option.elim_some]
+
+/-- In the neck above the root, the rescaling of the source leaves the point unchanged. -/
+@[simp]
+theorem sourceRescale_inr_root (n : ℕ) (y : ℝ × ℝ) : T.sourceRescale (.inr T.root) n y = y := by
+  rw [sourceRescale_def, Sum.elim_inr, SymplecticGeometry.Floer.BubbleLevelTree.parent_root,
+    Option.elim_none]
 
 /-- **The rescaling of a level as an affine equivalence.** At a step where the composed scale
 `κₙ = T.ε i n * T.ε' i n` of a level is not zero, the rescaling `y ↦ cₙ + κₙ • y` of the level

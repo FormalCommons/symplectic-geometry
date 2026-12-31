@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.StalkMap
 import TauCeti.Algebra.Category.FGModuleCat.Basic
 import SymplecticGeometry.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms

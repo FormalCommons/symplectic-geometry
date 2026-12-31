@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorLocalHomeomorph
 
