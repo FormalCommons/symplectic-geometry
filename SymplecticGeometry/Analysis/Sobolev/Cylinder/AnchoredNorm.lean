@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
 public import TauCeti.Analysis.Sobolev.Strip.SliceAverage
 public import SymplecticGeometry.Analysis.Calculus.FDeriv.Submodule
 public import SymplecticGeometry.Analysis.Normed.Module.Seminorm.OfENNReal
@@ -337,6 +338,12 @@ def cylinderEndMeasure : Measure (ℝ × ℝ) :=
 
 theorem cylinderEndMeasure_def : cylinderEndMeasure = volume.restrict (Ici 0 ×ˢ Icc 0 1) :=
   (rfl)
+
+/-- The measure of the end is the product of Lebesgue measure on `[0, ∞)` and on `[0, 1]`. -/
+theorem cylinderEndMeasure_eq_prod :
+    cylinderEndMeasure =
+      (volume.restrict (Ici (0 : ℝ))).prod (volume.restrict (Icc (0 : ℝ) 1)) := by
+  rw [cylinderEndMeasure_def, Measure.volume_eq_prod, Measure.prod_restrict]
 
 variable (r δ) in
 /-- The anchored norm on the end `[0, ∞) × S¹` with weight rate `δ` and anchor value `ξ₀`: the
