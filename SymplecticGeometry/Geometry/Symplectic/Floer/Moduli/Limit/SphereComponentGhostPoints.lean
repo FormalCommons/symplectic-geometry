@@ -288,7 +288,7 @@ theorem eventually_ghostLevelPoint_none_notMem_specialPoints {d : Fin S.k} {s : 
       filter_upwards [hsep i] with ν hν e
       refine hν ?_
       simp only [hi, r]
-      rw [e, invChart.right_inv (by rw [OnePoint.invChart_target]; trivial),
+      rw [e, OnePoint.invChart_invChart_symm,
         ContinuousLinearEquiv.apply_symm_apply]
     · -- The node converges (`BubbleLevelTree.IsChildPlace.exists_tendsto`, through
       -- `SphereComponentLimits.isChildPlacement`), and by `hch` its limit is not the limit
@@ -300,7 +300,7 @@ theorem eventually_ghostLevelPoint_none_notMem_specialPoints {d : Fin S.k} {s : 
       have hl' : Tendsto r atTop (𝓝 l) := hl
       have hp : Tendsto (fun ν ↦ invChart.symm (equivRealProdCLM.symm (cQ x ν + εQ x ν • w)))
           atTop (𝓝 (invChart.symm (equivRealProdCLM.symm wQ))) :=
-        (OnePoint.isOpenEmbedding_invChart_symm.continuous.comp
+        (OnePoint.continuous_invChart_symm.comp
           equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp hX
       exact hl'.eventually_ne_of_ne hp fun e ↦ hch b hz (e ▸ hl')
 
