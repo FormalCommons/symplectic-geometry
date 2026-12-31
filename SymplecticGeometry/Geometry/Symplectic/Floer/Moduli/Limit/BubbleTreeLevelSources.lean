@@ -382,9 +382,9 @@ spheres `U` is the image of a level other than a leaf of a tree `Q` of rescaled 
 (`IsRescalingTree`) along `φ`, under a map of these levels into `R` as `IsPlacedConstLevelsMap`
 says, below some level or at the root of `R`, with a constant sphere, and with levels `ρ b` of `R`
 in place of the leaves `eQ b`; and every point of `Q` satisfies `Y s` for one source `s`, the same
-for all the points of `Q`. So the image of each level of `Q` with a parent in `Q` has the bubbling
-point of that level, and its children in `R` are the images of its children in `Q`, each at the
-bubbling point of that child. -/
+for all the points of `Q`. So the image of each constant level of `Q` with a parent in `Q` has
+the bubbling point of that level, and its children in `R` are the images of its constant children
+and the levels `ρ b` of its leaves `eQ b`, each at the bubbling point of that child in `Q`. -/
 def IsConstRescaledLevel (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M) (φ : ℕ → ℕ)
     {σ : Type*} (Y : σ → (ℕ → ℝ × ℝ) → Prop) (X : R.ι) : Prop :=
   ∃ (s : σ) (wQ : ℝ × ℝ) (Q : BubbleLevelTree wQ) (τ : Type) (eQ : τ ↪ Q.ι)
