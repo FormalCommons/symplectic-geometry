@@ -289,6 +289,10 @@ theorem coeff_add (φ ψ : F ⟶ F) : hF.coeff (φ + ψ) = hF.coeff φ + hF.coef
   rw [coeff_eq_iff, locallyConstantSMulEnd_add, locallyConstantSMulEnd_coeff,
     locallyConstantSMulEnd_coeff]
 
+@[simp]
+theorem coeff_neg (φ : F ⟶ F) : hF.coeff (-φ) = -hF.coeff φ :=
+  eq_neg_of_add_eq_zero_left (by rw [← coeff_add, neg_add_cancel, coeff_zero])
+
 /-- The coefficient function of a composite is the product of the coefficient functions. -/
 @[simp]
 theorem coeff_comp (φ ψ : F ⟶ F) : hF.coeff (φ ≫ ψ) = hF.coeff φ * hF.coeff ψ := by
