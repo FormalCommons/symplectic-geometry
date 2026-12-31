@@ -23,7 +23,6 @@ import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Projective
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
-import TauCeti.Algebra.Homology.Monoidal.Homology.Kunneth.Projective
 import TauCeti.AlgebraicTopology.Cohomology.Local.Basic
 
 /-!
@@ -74,11 +73,11 @@ Below the chart dimension the local homology of the product along `{x} × T` van
 `H_j(X × Y, X × Y ∖ {x} × T; k) = 0` for `j < dim E`
 (`SymplecticGeometry.isZero_localHomology_singleton_prod_of_lt_finrank`). The local homology of
 `X` at `x` is projective in every degree (`TauCeti.projective_singularHomology_complSingleton`),
-so by Tau Ceti's `HomologicalComplex.isIso_homologyKunneth_of_projective` and the shuffle
-quasi-isomorphism the Künneth map of the pairs (`TopCat.singularHomologyKunnethRelPair`) is an
-isomorphism; in degree `j` each of its summands has a factor `Hₚ(X, X ∖ {x}; k)` with `p < dim E`,
-which is zero (`TauCeti.isZero_singularHomology_complSingleton_of_ne`). The argument is that of
-`TopCat.isIso_singularHomologyKunnethRelPair_of_projective` with the projective factor first.
+and `{x}ᶜ` and `Tᶜ` are open, so the Künneth map of the pairs
+(`TopCat.singularHomologyKunnethRelPair`) is an isomorphism
+(`TopCat.isIso_singularHomologyKunnethRelPair_of_projective_left`); in degree `j` each of its
+summands has a factor `Hₚ(X, X ∖ {x}; k)` with `p < dim E`, which is zero
+(`TauCeti.isZero_singularHomology_complSingleton_of_ne`).
 
 The map is natural in `Y`: for a continuous map `g : Y → Y'` with `g ⁻¹' {y'} ⊆ {y}`, the map of
 local homology induced by `id × g` after the cross product at `y` is the cross product at `y'`
@@ -451,23 +450,16 @@ theorem isZero_localHomology_singleton_prod_of_lt_finrank {E : Type w} [NormedAd
     (hx : x ∈ φ.source) {T : Set Y} (hT : IsClosed T) {j : ℕ} (hj : j < finrank ℝ E) :
     IsZero (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} ×ˢ T) j) := by
   let R := 𝟙_ (ModuleCat.{w} k)
-  -- The local homology of `X` at `x` is projective, and so are the relative chains.
-  have (p : ℕ) : Module.Projective k
-      ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularChainComplex R |>.homology p) :=
-    have := projective_singularHomology_complSingleton R φ hx p
-    ModuleCat.projective_of_module_projective _
-  have (p : ℕ) : Module.Projective k
-      ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularChainComplex R |>.X p) :=
-    ModuleCat.projective_of_module_projective _
-  have := HomologicalComplex.isIso_homologyKunneth_of_projective
-    ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularChainComplex R)
-    ((TopPair.ofSubset (Tᶜ : Set (TopCat.of Y))).singularChainComplex R) j
-  have := TopCat.quasiIso_shufflePair_of_isOpen (TopCat.of X) (TopCat.of Y) (A := {x}ᶜ)
-    (B := Tᶜ) R R isClosed_singleton.isOpen_compl hT.isOpen_compl
-  have : IsIso
-      (TopCat.singularHomologyKunnethRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ Tᶜ R R j) := by
-    rw [TopCat.singularHomologyKunnethRelPair_def]
-    infer_instance
+  -- The local homology of `X` at `x` is projective in every degree.
+  have (p : ℕ) :
+      Projective ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularHomology R p) :=
+    projective_singularHomology_complSingleton R φ hx p
+  have := TopCat.isIso_singularHomologyKunnethRelPair_of_projective_left (TopCat.of X)
+    (TopCat.of Y) {x}ᶜ Tᶜ R R (by
+      rw [(TopCat.isOpen_subtypeVal_preimage_preimage_fst_union
+          isClosed_singleton.isOpen_compl).interior_eq,
+        (TopCat.isOpen_subtypeVal_preimage_preimage_snd_union hT.isOpen_compl).interior_eq]
+      exact Set.eq_univ_of_forall fun z ↦ z.property) j
   -- Every summand `Hₚ(X, X ∖ {x}; k) ⊗ H_q(Y, Y ∖ T; k)` with `p + q = j` has `p < dim E`.
   have hpair := (GradedObject.Monoidal.isZero_tensorObj_of_isZero_left _ _ fun p q h ↦
     isZero_singularHomology_complSingleton_of_ne R φ hx rfl (by omega)).of_iso
