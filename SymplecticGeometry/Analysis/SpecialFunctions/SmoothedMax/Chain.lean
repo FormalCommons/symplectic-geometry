@@ -195,20 +195,29 @@ theorem smoothedMaxChain_eventuallyEq {l : Filter ℝ} (hδ : 0 < δ)
     smoothedMaxChain δ A i =ᶠ[l] A i :=
   h.mono fun _ ↦ smoothedMaxChain_eq hδ
 
+/-- For `δ > 0`, if at `r` the `k`-th member of the chain of smoothed maxima is `M`, `A k r` is
+at most `M`, and each of `A k, …, A i` lies at least `δ` above the next, then the `i`-th member
+is still `M` at `r`. -/
+theorem smoothedMaxChain_eq_of_le_of_fall {k : ℕ} {M : ℝ} (hδ : 0 < δ) (hki : k ≤ i)
+    (hk : smoothedMaxChain δ A k r = M) (hkM : A k r ≤ M)
+    (h : ∀ j, k ≤ j → j < i → A (j + 1) r + δ ≤ A j r) :
+    smoothedMaxChain δ A i r = M := by
+  suffices smoothedMaxChain δ A i r = M ∧ A i r ≤ M from this.1
+  induction i, hki using Nat.le_induction with
+  | base => exact ⟨hk, hkM⟩
+  | succ i hki ih =>
+    obtain ⟨ih₁, ih₂⟩ := ih fun j hj hji ↦ h j hj (Nat.lt_succ_of_lt hji)
+    have h := h i hki (Nat.lt_succ_self i)
+    rw [smoothedMaxChain_succ_apply, ih₁]
+    exact ⟨smoothedMax_eq_left hδ (by linarith), by linarith⟩
+
 /-- For `δ > 0`, if at `r` each of `A 0, …, A p` lies at least `δ` below the next and each of
 `A p, …, A i` at least `δ` above the next, then the `i`-th member of the chain of smoothed maxima
 is the peak `A p` at `r`. -/
 theorem smoothedMaxChain_eq_of_le {p : ℕ} (hδ : 0 < δ) (hpi : p ≤ i)
     (h₁ : ∀ j < p, A j r + δ ≤ A (j + 1) r) (h₂ : ∀ j, p ≤ j → j < i → A (j + 1) r + δ ≤ A j r) :
-    smoothedMaxChain δ A i r = A p r := by
-  suffices smoothedMaxChain δ A i r = A p r ∧ A i r ≤ A p r from this.1
-  induction i, hpi using Nat.le_induction with
-  | base => exact ⟨smoothedMaxChain_eq hδ h₁, le_rfl⟩
-  | succ i hpi ih =>
-    obtain ⟨ih₁, ih₂⟩ := ih fun j hj hji ↦ h₂ j hj (Nat.lt_succ_of_lt hji)
-    have h := h₂ i hpi (Nat.lt_succ_self i)
-    rw [smoothedMaxChain_succ_apply, ih₁]
-    exact ⟨smoothedMax_eq_left hδ (by linarith), by linarith⟩
+    smoothedMaxChain δ A i r = A p r :=
+  smoothedMaxChain_eq_of_le_of_fall hδ hpi (smoothedMaxChain_eq hδ h₁) le_rfl h₂
 
 /-- For `δ > 0`, if eventually along `l` each of `A 0, …, A p` lies at least `δ` below the next
 and each of `A p, …, A i` at least `δ` above the next, then the `i`-th member of the chain of
@@ -225,17 +234,10 @@ maxima, for `p < i`, is the smoothed maximum of `A p` and `A (p + 1)` at `r`. -/
 theorem smoothedMaxChain_eq_smoothedMax_of_lt {p : ℕ} (hδ : 0 < δ) (hpi : p < i)
     (h₁ : ∀ j < p, A j r + δ ≤ A (j + 1) r)
     (h₂ : ∀ j, p + 1 ≤ j → j < i → A (j + 1) r + δ ≤ A j r) :
-    smoothedMaxChain δ A i r = smoothedMax δ (A p r) (A (p + 1) r) := by
-  suffices smoothedMaxChain δ A i r = smoothedMax δ (A p r) (A (p + 1) r) ∧
-      A i r ≤ A (p + 1) r from this.1
-  induction i, hpi using Nat.le_induction with
-  | base => exact ⟨by rw [smoothedMaxChain_succ_apply, smoothedMaxChain_eq hδ h₁], le_rfl⟩
-  | succ i hpi ih =>
-    obtain ⟨ih₁, ih₂⟩ := ih fun j hj hji ↦ h₂ j hj (Nat.lt_succ_of_lt hji)
-    have h := h₂ i hpi (Nat.lt_succ_self i)
-    have hle := le_smoothedMax_right hδ (A p r) (A (p + 1) r)
-    rw [smoothedMaxChain_succ_apply, ih₁]
-    exact ⟨smoothedMax_eq_left hδ (by linarith), by linarith⟩
+    smoothedMaxChain δ A i r = smoothedMax δ (A p r) (A (p + 1) r) :=
+  smoothedMaxChain_eq_of_le_of_fall hδ hpi
+    (by rw [smoothedMaxChain_succ_apply, smoothedMaxChain_eq hδ h₁])
+    (le_smoothedMax_right hδ _ _) h₂
 
 /-- For `δ > 0`, if eventually along `l` each of `A 0, …, A p` lies at least `δ` below the next
 and each of `A (p + 1), …, A i` at least `δ` above the next, then the `i`-th member of the chain

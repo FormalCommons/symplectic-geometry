@@ -115,12 +115,23 @@ theorem glueRunShift_def (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}
       else 0 :=
   (rfl)
 
-
 /-- A shift of a run, at an offset that stays within `D`, is the shift of that cylinder. -/
 theorem glueRunShift_of_lt (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}) {l : ℕ}
     (h : (D.glueRunStart a t c : ℕ) + l < D.length + 1) :
     D.glueRunShift a t c l = D.glueShift a t c ⟨D.glueRunStart a t c + l, h⟩ := by
   rw [glueRunShift_def, dite_eq_left h]
+
+/-- For a cylinder `i` of `D` from the first cylinder of the run of `c` on, the shift of the run
+at the offset `i - j`, `j` the first index of the run, is the shift of `i`. -/
+theorem glueRunShift_sub_glueRunStart (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0})
+    {i : Fin (D.length + 1)} (hi : D.glueRunStart a t c ≤ i) :
+    D.glueRunShift a t c ((i : ℕ) - D.glueRunStart a t c) = D.glueShift a t c i := by
+  rw [Fin.le_def] at hi
+  rw [D.glueRunShift_of_lt a t c (by omega)]
+  congr 1
+  ext
+  simp only
+  omega
 
 /-- The first shift of a run is that of its first cylinder. -/
 @[simp]
@@ -376,17 +387,6 @@ private theorem eventually_neg_comp_add_glueRunShift_le (hδ : 0 < δ) (hε : 0 
       · exact Eventually.of_forall fun _ h ↦ absurd h hqj
     exact h.mono fun s' hs' j hqj hj ↦ hs' j (Finset.mem_range.2 hj) hqj
 
-/-- A shift of a run, at an offset that stays within the run, is the shift of that cylinder. -/
-private theorem glueRunShift_sub_glueRunStart {i : Fin (D.length + 1)}
-    (hi₁ : D.glueRunStart a t c ≤ i) (hi₂ : i ≤ D.glueRunEnd a t c) :
-    D.glueRunShift a t c ((i : ℕ) - D.glueRunStart a t c) = D.glueShift a t c i := by
-  rw [Fin.le_def] at hi₁ hi₂
-  rw [D.glueRunShift_of_lt a t c (by omega)]
-  congr 1
-  ext
-  simp only
-  omega
-
 /-- **The glued weight is the translate of the weight of each cylinder off the middles of the
 necks.** Let `κ` be differentiable with `|κ'| ≤ δ`, `κ' = -δ` on `(-∞, -R₀]` and `κ' = δ` on
 `[R₀, ∞)`, let `0 < δ`, `0 < ε`, and put `s₀ = (κ (-R₀) - κ R₀) / (2 δ)`. Let every glued break
@@ -410,7 +410,7 @@ theorem glueWeight_eventuallyEq_comp_add_glueShift (hδ : 0 < δ) (hε : 0 < ε)
       s + (D.glueShift a t c l.castSucc + D.glueShift a t c l.succ) / 2 ≤
         (κ (-R₀) - κ R₀) / (2 * δ) - ε / δ) :
     D.glueWeight a t κ ε c =ᶠ[𝓝 s] fun s ↦ κ (s + D.glueShift a t c i) := by
-  have hshift := glueRunShift_sub_glueRunStart hi₁ hi₂
+  have hshift := D.glueRunShift_sub_glueRunStart a t c hi₁
   rw [Fin.le_def] at hi₁ hi₂
   have hev := eventually_neg_comp_add_glueRunShift_le (p := (i : ℕ) - D.glueRunStart a t c)
     (q := (i : ℕ) - D.glueRunStart a t c) hδ hε hκ hκδ hbot htop hR (by omega)
@@ -444,8 +444,8 @@ theorem glueWeight_eventuallyEq_smoothedMin (hδ : 0 < δ) (hε : 0 < ε)
     D.glueWeight a t κ ε c =ᶠ[𝓝 s] fun s ↦
       smoothedMin ε (κ (s + D.glueShift a t c l.castSucc)) (κ (s + D.glueShift a t c l.succ)) := by
   have hl := Fin.castSucc_le_succ l
-  have hshift₀ := glueRunShift_sub_glueRunStart hl₁ (hl.trans hl₂)
-  have hshift₁ := glueRunShift_sub_glueRunStart (hl₁.trans hl) hl₂
+  have hshift₀ := D.glueRunShift_sub_glueRunStart a t c hl₁
+  have hshift₁ := D.glueRunShift_sub_glueRunStart a t c (hl₁.trans hl)
   rw [Fin.le_def, Fin.val_castSucc] at hl₁
   rw [Fin.le_def, Fin.val_succ] at hl₂
   rw [Fin.val_castSucc] at hshift₀
