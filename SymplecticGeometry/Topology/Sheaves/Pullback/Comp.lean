@@ -105,11 +105,6 @@ identification (`cancel_mono`).
   isomorphism `(𝟙 Y)^* F ≅ F` on stalks, read through `TopCat.Sheaf.stalkPullbackIso`; its form
   for a map equal to `𝟙 Y` is
   `TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app_of_eq`.
-* `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph`: the stalk
-  maps of a pushforward along a composite `φ ≫ g`, for a homeomorphism `φ`, through
-  `TopCat.Sheaf.stalkIsoOfHomeomorph`; the form for homeomorphisms of
-  `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom` from
-  `SymplecticGeometry.Topology.Sheaves.Stalks.Pushforward`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_comp`: associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`, as
   an isomorphism of functors, with its component `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_id_comp` and `TopCat.Sheaf.pullbackCompIsoOfEq_comp_id`: its
@@ -565,28 +560,6 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app_of_eq {
   rw [eqToHom_refl, eqToHom_refl, Category.id_comp, ObjectProperty.FullSubcategory.id_hom,
     Category.id_comp]
   exact stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackIdIso_hom_app F y
-
-omit [HasLimits A] in
-/-- The form of `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom` for a
-homeomorphism `φ : X ≃ₜ Y`, through `TopCat.Sheaf.stalkIsoOfHomeomorph`. Write `ψ` for
-`(TopCat.isoOfHomeo φ).hom`. For an isomorphism `α : ψ_* F ≅ G'`, a continuous map `g : Y ⟶ Z` and
-a morphism of sheaves `S : G ⟶ F` on `X`, the stalk map at `g (ψ x)` of `(ψ ≫ g)_* S`, followed by
-`pushforwardComp A ψ g` at `F` and by `g_* α`, then by the comparison map of `g` at `ψ x`, is the
-comparison map of `ψ ≫ g` at `x`, followed by the stalk map of `S` at `x`, `stalkIsoOfHomeomorph`
-of `α` at `x`, and the identification of the stalks of `G'` at `φ x` and at `ψ x`. -/
-theorem stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph (φ : X ≃ₜ Y) (g : Y ⟶ Z)
-    {F G : X.Sheaf A} {G' : Y.Sheaf A} (α : (pushforward A (isoOfHomeo φ).hom).obj F ≅ G')
-    (S : G ⟶ F) (x : X) :
-    (Presheaf.stalkFunctor A (g ((isoOfHomeo φ).hom x))).map
-          ((pushforward A ((isoOfHomeo φ).hom ≫ g)).map S ≫
-            (pushforwardComp A (isoOfHomeo φ).hom g).hom.app F ≫
-            (pushforward A g).map α.hom).hom ≫
-        G'.presheaf.stalkPushforward A g ((isoOfHomeo φ).hom x) =
-      G.presheaf.stalkPushforward A ((isoOfHomeo φ).hom ≫ g) x ≫
-        (Presheaf.stalkFunctor A x).map S.hom ≫ (stalkIsoOfHomeomorph φ α x).hom ≫
-        eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
-  (stalkFunctor_map_pushforward_comp_map_comp_iso_hom (isInducing_of_isIso _) g α S x).trans
-    (whisker_eq _ (whisker_eq _ (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x _).symm))
 
 /-- Associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`. For continuous maps `f : W ⟶ X`,
 `g : X ⟶ Y` and `h : Y ⟶ Z` and factorizations `g ≫ h = k`, `f ≫ k = l`, `f ≫ g = m` and

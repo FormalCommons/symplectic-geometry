@@ -9,7 +9,6 @@ public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Limit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.NotBubbling
-import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
 import TauCeti.MeasureTheory.Measure.BubblingSet
 
@@ -43,8 +42,9 @@ By `SymplecticGeometry.Floer.PreTrajectory.sphereMap_flagPoint_parentDart_of_par
 the node of a root is the point of its cylinder at the attachment coordinates, so the values at the
 node are values of the shifted cylinders at the shifted attachment coordinates. These coordinates
 converge, once they are lifted to `ℝ × ℝ` by lifts that converge to `(s₀, t₁)`
-(`AddCircle.exists_eq_add_coe_tendsto_of_tendsto`); so the values converge to `w (s₀, t₁)` after `e`
-by `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds_of_frequently_continuousOn`, and limits
+(`TrajectoryDomain.exists_isAttachmentLift_of_tendsto`); so the values converge to
+`w (s₀, t₁)` after `e` by
+`TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds_of_frequently_continuousOn`, and limits
 are unique in `F` and `e` is injective.
 
 ## References
@@ -98,7 +98,8 @@ theorem eq_of_tendsto_sphereMap_parentDart_of_parent_eq_none
       (flagPoint (x ν).domain.data ((x ν).domain.parentDart (v ν))).2) atTop (𝓝 q)) :
     q = w (s₀, t₁) := by
   -- Lift the shifted coordinates to `ℝ × ℝ` so that the lifts converge to `(s₀, t₁)`.
-  obtain ⟨Y, hY, hYlim⟩ := AddCircle.exists_eq_add_coe_tendsto_of_tendsto hs (ht₁ ▸ ht)
+  obtain ⟨Y, hYlim, hY⟩ :=
+    TrajectoryDomain.exists_isAttachmentLift_of_tendsto (z := (s₀, t₁)) hs (ht₁ ▸ ht)
   -- The values at the node are those of the shifted cylinders at the shifted coordinates.
   have hval (ν : ℕ) : (x ν).sphereMap (v ν).property
       (flagPoint (x ν).domain.data ((x ν).domain.parentDart (v ν))).2 =

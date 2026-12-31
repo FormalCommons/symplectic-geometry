@@ -610,6 +610,13 @@ theorem manifoldMorseIndex_sub_const (c : ℝ) (x : M) :
     manifoldMorseIndex I (fun y ↦ f y - c) x = manifoldMorseIndex I f x := by
   simp only [sub_eq_add_neg, manifoldMorseIndex_add_const]
 
+omit [I.Boundaryless] in
+/-- A Morse index that is less than another one is less than the dimension of the model space. -/
+theorem manifoldMorseIndex_lt_finrank_of_lt {p q : M}
+    (h : manifoldMorseIndex I f q < manifoldMorseIndex I f p) :
+    manifoldMorseIndex I f q < Module.finrank ℝ E :=
+  h.trans_le manifoldMorseIndex_le_finrank
+
 end TauCeti
 
 end

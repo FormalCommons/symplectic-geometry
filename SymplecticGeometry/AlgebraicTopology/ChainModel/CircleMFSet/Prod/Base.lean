@@ -722,10 +722,12 @@ theorem forgetProdIso_inv_iso (p : Y.base.ι × Y'.base.ι) :
 -- The difference is written as in `CircleCell.inv_prodTotalIso_apply`.
 /-- The isomorphism of cells at `p` of the inverse of the comparison of the forgetful functor with
 the product of two circle MF-sets maps `((n, v), (n', w))` to `(n, n', v - w, w)`. -/
+-- The equation is at the product type that the cell of `p` unfolds to: at the cell of the image
+-- of `p`, `simp` would rewrite the left side but not close `a = a`.
 @[simp]
 theorem forgetProdIso_inv_iso_apply (p : Y.base.ι × Y'.base.ι)
     (x : (forget.obj Y ⊗ forget.obj Y').cell p) :
-    (forgetProdIso Y Y').inv.iso p x =
+    @Eq ((Y.prodBase Y').cell p × AddCircle (1 : ℝ)) ((forgetProdIso Y Y').inv.iso p x)
       ((((((x.1.1, x.2.1) : (Y.base.prod Y'.base).cell p),
         HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.1.2 x.2.2) :
           (Y.prodBase Y').cell p), x.2.2) :

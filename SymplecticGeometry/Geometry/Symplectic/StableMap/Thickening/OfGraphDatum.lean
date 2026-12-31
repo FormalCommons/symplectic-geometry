@@ -174,7 +174,9 @@ theorem toPresentedMap_e : d.toPresentedMap.e = 0 :=
 /-- The presentation of the curve of `d.toPresentedMap` in the chart of its datum is `d`. -/
 @[simp]
 theorem toPresentedMap_presentation_mk :
-    d.toPresentedMap.presentation ⟨_, Finset.mem_singleton_self _⟩ = d :=
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `toPresentedMap`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq (GraphDatum x c) (d.toPresentedMap.presentation ⟨_, Finset.mem_singleton_self _⟩) d :=
   PresentedMap.ofStableMap_presentation ..
 
 /-- **The graph of the presented map of a datum** is the image of the graph of the datum under
@@ -244,7 +246,10 @@ theorem toThickenedMap_toPresentedMap :
       obtain rfl := Subsingleton.elim α ⟨δ, Finset.mem_singleton_self δ⟩; rfl
 
 @[simp]
-theorem toThickenedMap_u : (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).u = y.u :=
+theorem toThickenedMap_u :
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `toThickenedMap`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq ((Σ i, y.curve.X i) → M) (y.toThickenedMap hy δ hT m' hm₁ hm₂ b φ).u y.u :=
   ThickenedMap.ofDelbarEqZero_u ..
 
 -- The family of presentations of `toThickenedMap` is `uniqueElim` of the one given by `m'`, `b`
