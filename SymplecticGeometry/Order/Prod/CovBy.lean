@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Logic.Equiv.Defs
 public import Mathlib.Order.Cover
-import Mathlib.Logic.Equiv.Basic
 
 /-!
 # The covers of a point of a product of partial orders
