@@ -8,8 +8,8 @@ module
 public import Mathlib.Topology.Sheaves.KPresheaf
 public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.ExtendTotal
+public import SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
-public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 
 /-!

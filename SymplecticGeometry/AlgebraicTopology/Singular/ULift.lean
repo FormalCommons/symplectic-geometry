@@ -64,6 +64,7 @@ of `(X, S)` can be written as this isomorphism followed by `TopPair.ofSubsetMap`
 
 ## Main definitions
 
+* `TopCat.uliftFunctorObjULiftIso`: the universe lift of `ULift.{v} X` as `ULift.{max v u} X`.
 * `TopPair.uliftFunctor`: the universe lift of topological pairs.
 * `TopPair.uliftFunctorObjOfSubsetIso`: the lift of the pair of a space and a subset, as the pair
   of the lifted space and a subset.
@@ -138,6 +139,47 @@ lemma uliftFunctor_map_toSSet_map_comp_toSSetUliftIso_inv {X Y : TopCat.{v}} (f 
       (toSSetUliftIso X).inv ≫ toSSet.map (uliftFunctor.{u}.map f) := by
   rw [Iso.comp_inv_eq, Category.assoc, toSSet_map_uliftFunctor_map_comp_toSSetUliftIso_hom,
     Iso.inv_hom_id_assoc]
+
+/-- The universe lift of the space `ULift.{v} X` is the space `ULift.{max v u} X`: the
+homeomorphism that unwraps twice and wraps once. This is the counterpart for spaces of
+`ModuleCat.uliftFunctorObjULiftIso`. -/
+def uliftFunctorObjULiftIso (X : Type w) [TopologicalSpace X] :
+    uliftFunctor.{u}.obj (of (ULift.{v} X)) ≅ of (ULift.{max v u} X) :=
+  isoOfHomeo (((of (ULift.{v} X)).uliftFunctorObjHomeo.{u}.symm.trans Homeomorph.ulift).trans
+    Homeomorph.ulift.symm)
+
+/-- The definition of `TopCat.uliftFunctorObjULiftIso`. -/
+lemma uliftFunctorObjULiftIso_def (X : Type w) [TopologicalSpace X] :
+    uliftFunctorObjULiftIso.{w, v, u} X =
+      isoOfHomeo (((of (ULift.{v} X)).uliftFunctorObjHomeo.{u}.symm.trans
+        Homeomorph.ulift).trans Homeomorph.ulift.symm) :=
+  (rfl)
+
+/-- `TopCat.uliftFunctorObjULiftIso` sends a point of the lift of `ULift.{v} X` to the point of
+`ULift.{max v u} X` over the same point of `X`. -/
+-- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
+-- the types with `TopCat.of` objects that elaboration gives, the lemma would never fire.
+@[simp]
+lemma uliftFunctorObjULiftIso_hom_apply (X : Type w) [TopologicalSpace X]
+    (x : uliftFunctor.{u}.obj (of (ULift.{v} X))) :
+    DFunLike.coe (F := C(uliftFunctor.{u}.obj (of (ULift.{v} X)), ULift.{max v u} X))
+      (β := fun _ ↦ ULift.{max v u} X)
+      (ConcreteCategory.hom (uliftFunctorObjULiftIso.{w, v, u} X).hom) x =
+      ULift.up ((of (ULift.{v} X)).uliftFunctorObjHomeo.symm x).down :=
+  (rfl)
+
+/-- The inverse of `TopCat.uliftFunctorObjULiftIso` sends a point of `ULift.{max v u} X` to the
+point of the lift of `ULift.{v} X` over the same point of `X`. -/
+-- The types of the coercion are given as `simp` reduces them, as for
+-- `TopCat.uliftFunctorObjULiftIso_hom_apply`.
+@[simp]
+lemma uliftFunctorObjULiftIso_inv_apply (X : Type w) [TopologicalSpace X]
+    (y : ULift.{max v u} X) :
+    DFunLike.coe (F := C(ULift.{max v u} X, uliftFunctor.{u}.obj (of (ULift.{v} X))))
+      (α := ULift.{max v u} X)
+      (ConcreteCategory.hom (uliftFunctorObjULiftIso.{w, v, u} X).inv) y =
+      (of (ULift.{v} X)).uliftFunctorObjHomeo (ULift.up y.down) :=
+  (rfl)
 
 section Subtype
 

@@ -88,7 +88,9 @@ def segmentSmoothingIso :
       ((D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).restrict _
         (TreeCurve.isConvex_serreGraph_smoothing_image _ h _ (D.isConvex_segmentSet hk))
         ((Set.Nonempty.image _ ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩).image _) m') :=
-  (TreeCurve.smoothingIsoOfEq (TreeCurve.centeredCoord_restrict ..) (glueParam_segment hk a t) _
+  (TreeCurve.smoothingIsoOfEq
+      (congrArg₂ (TreeCurve.branchMatrix _) (TreeCurve.centeredCoord_restrict ..)
+        (glueParam_segment hk a t)) _
       (TreeCurve.exists_neckDiscs_restrict h (specialVector_segment_inl hk)
         (exists_restrictIncl_segmentMarking_point_eq_specialPoint hk)) _).trans
     (TreeCurve.smoothingRestrictIso (D.isConvex_segmentSet hk)
@@ -116,7 +118,7 @@ theorem restrictIncl_segmentSmoothingIso_mk (u : D.segmentSet k k') (z : OnePoin
   -- `rw` cannot rewrite with `AuxiliaryIso.trans_apply` or `TreeCurve.smoothingIsoOfEq_mk`
   -- here: the class of `u` has its type only up to unfolding the segment into the restriction.
   (congrArg _ ((AuxiliaryIso.trans_apply _ _ _).trans
-    (congrArg _ (TreeCurve.smoothingIsoOfEq_mk _ _ _ _ _ u z)))).trans
+    (congrArg _ (TreeCurve.smoothingIsoOfEq_mk _ _ _ _ u z)))).trans
     (TreeCurve.restrictIncl_smoothingRestrictIso_mk ..)
 
 end TrajectoryDomain

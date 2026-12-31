@@ -8,12 +8,13 @@ module
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Iterate
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Reindex
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Iso
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.RestrictPushforward
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Transport
-public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
+public import SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 import all TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 import all TauCeti.Topology.ImplicitAtlas.CellLike.Basic
@@ -140,6 +141,26 @@ of the closed stratum of `s` in that of `t`:
   the deformation pairs of `K ∩ X^≤s` to those of `K ∩ X^≤t`. Its components at compact sets
   `K ⊆ X` are stated by `partialVirtualComplexIicInclusion_app`, which other files use in place of
   a `_def` lemma.
+* `partialVirtualDiagramIicInclusion h k hΓ n B`: the maps `partialVirtualComplexIicInclusion` on
+  the intervals `I ⊆ J ⊆ B`, as one map of pushed-forward interval diagrams of partial virtual
+  complexes, with components `partialVirtualDiagramIicInclusion_app`. Unlike
+  `partialVirtualDiagramBoundaryIicInclusion`, it is not a composite of maps of diagrams, so its
+  naturality is proved: `deformationIicInclusion h` commutes with Tau Ceti's comparison maps of
+  deformation spaces (`deformationIicInclusion_deformationMap`, following Tau Ceti's
+  `TauCeti.ImplicitAtlas.Core.deformationInclusion_deformationMap`), so the maps of partial
+  complexes commute with the comparisons
+  (`partialVirtualComplexIicInclusion_comp_partialVirtualComplexMap`) and, the weights being the
+  same, with the weighted interval arrows
+  (`partialVirtualComplexIicInclusion_comp_partialVirtualComplexArrow`). These proofs follow
+  those of `TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion_comp_
+  partialVirtualComplexMap` and of its version for the interval arrows
+  (`PartialComplex/RestrictPushforward.lean`).
+* Both maps commute with the reindexing along the virtual dimension
+  (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexReindexIso`,
+  `TauCeti.ImplicitAtlas.Core.partialVirtualDiagramReindexIso`), by the naturality in the pair of
+  Tau Ceti's `TauCeti.ImplicitAtlas.invariantChainsFunctorReindexIso`:
+  `partialVirtualComplexIicInclusion_comp_pushforward_map_partialVirtualComplexReindexIso_hom` and
+  `partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramReindexIso_hom`.
 * For `s ≤ t ≤ w`, the inclusions for `s ≤ t` and for `t ≤ w` compose to the one for `s ≤ w`,
   both for deformation spaces (`deformationIicInclusion_deformationIicInclusion` and
   `deformationIicInclusion_comp_deformationIicInclusion`, since all three are
@@ -837,6 +858,23 @@ theorem mapsTo_deformationIicInclusion_compl_deformationSupport (I : Finset A) {
   · refine (congrArg (· ∈ K) (Subtype.ext ?_)).mp hxK
     simp [coe_footprintMap_restrictAtlas]
 
+/-- The inclusion of deformation spaces of nested closed strata commutes with the comparison maps
+`D_(I,J,B) × E_(B' \ B) → D_(I',J',B')`
+(`TauCeti.ImplicitAtlas.Core.deformationMap`): both composites send `(e, t, x)` and `e'` to
+`(e ⊕ e', t ⊕ 0, ψ_J'J(x))`. -/
+theorem deformationIicInclusion_deformationMap {I I' J J' B B' : Finset A} (hII' : I ⊆ I')
+    (hIJ' : I ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (hBB' : B ⊆ B')
+    (p : (σ.restrictAtlas s).deformationSpace I hJB) (e' : (α : ↥(B' \ B)) → E α) :
+    σ.deformationIicInclusion h I' (hJ'J.trans (hJB.trans hBB'))
+        ((σ.restrictAtlas s).deformationMap hII' hIJ' hJ'J hJB hBB' p e') =
+      (σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB'
+        (σ.deformationIicInclusion h I hJB p) e' := by
+  refine Subtype.ext (Prod.ext (funext fun α ↦ ?_) (Prod.ext (funext fun α ↦ ?_) ?_))
+  · by_cases hα : α.val ∈ B <;> simp [hα]
+  · by_cases hα : α.val ∈ B <;> simp [hα]
+  · ext
+    simp [coe_footprintMap_restrictAtlas]
+
 variable (k : Type u) [CommRing k] (n : ℤ)
 
 /-- **The inclusion of partial virtual complexes of nested closed strata.** For `s ≤ t`, intervals
@@ -902,6 +940,174 @@ theorem partialVirtualComplexIicInclusion_app (I : Finset A) {J B : Finset A} (h
           fun _ ↦ σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB
             fun _ hx ↦ by simpa using hx).app K) :=
   (rfl)
+
+/-- **The inclusion of partial virtual complexes of nested closed strata commutes with their
+comparisons** `R_IJ ⟶ R_I'J'` (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap`), for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`, those of `σ.restrictAtlas s` and of `σ.restrictAtlas t` being pushed
+forward to `X`. -/
+@[reassoc]
+theorem partialVirtualComplexIicInclusion_comp_partialVirtualComplexMap {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
+    σ.partialVirtualComplexIicInclusion h k n I hJB ≫
+        (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+          (isStratification_iff.1 σ.isStratification_baseStratum t
+            |>.isProperMap_ofHom_subtypeVal)).map
+          ((σ.restrictAtlas t).partialVirtualComplexMap k n hII' hI'J' hJ'J hJB) =
+      (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+          (isStratification_iff.1 σ.isStratification_baseStratum s
+            |>.isProperMap_ofHom_subtypeVal)).map
+          ((σ.restrictAtlas s).partialVirtualComplexMap k n hII' hI'J' hJ'J hJB) ≫
+        σ.partialVirtualComplexIicInclusion h k n I' (hJ'J.trans hJB) := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
+    TopCat.KPresheaf.pushforward_map_app, ImplicitAtlas.Core.partialVirtualComplexMap_app,
+    ImplicitAtlas.Core.partialVirtualComplexMap_app, partialVirtualComplexIicInclusion_app,
+    partialVirtualComplexIicInclusion_app]
+  let F := ImplicitAtlas.invariantChainsFunctor ρ k B (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ))
+  refine (F.map_comp _ _).symm.trans (Eq.trans (F.congr_map ?_) (F.map_comp _ _))
+  refine NatTrans.ext (funext fun _ ↦ ?_)
+  refine (NatTrans.comp_app _ _ _).trans (Eq.trans ?_ (NatTrans.comp_app _ _ _).symm)
+  -- the pairs of the supports along `K ∩ X^≤s` and `K ∩ X^≤t` are the deformation pairs only
+  -- after unfolding `supportPairPresheaf`, so `rw` sees an ill-typed motive here
+  erw [ImplicitAtlas.supportPairPresheafHom_app_app, ImplicitAtlas.supportPairPresheafHom_app_app,
+    ImplicitAtlas.Core.deformationPairArrow_app, ImplicitAtlas.Core.deformationPairArrow_app]
+  -- both composites have ambient map `(e, t, x) ↦ (e, t, ψ_J'J(x))` on the deformation spaces
+  refine TopPair.ofSubsetMap_comp_ofSubsetMap_eq (h := ConcreteCategory.hom_ext _ _ fun p ↦ ?_) ..
+  exact (σ.deformationIicInclusion_deformationMap h hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p
+    0).symm
+
+/-- **The inclusion of partial virtual complexes of nested closed strata commutes with the
+interval arrows** (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexArrow`), those of
+`σ.restrictAtlas s` and of `σ.restrictAtlas t` being pushed forward to `X`: the comparisons
+commute with it, and the weights `|Γ_(J ∖ J')|⁻¹` are the same, since both atlases have the
+isotropy groups of `𝒜`. -/
+@[reassoc]
+theorem partialVirtualComplexIicInclusion_comp_partialVirtualComplexArrow
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I I' J J' B : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
+    σ.partialVirtualComplexIicInclusion h k n I hJB ≫
+        (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+          (isStratification_iff.1 σ.isStratification_baseStratum t
+            |>.isProperMap_ofHom_subtypeVal)).map
+          ((σ.restrictAtlas t).partialVirtualComplexArrow k hΓ n hII' hI'J' hJ'J hJB) =
+      (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+          (isStratification_iff.1 σ.isStratification_baseStratum s
+            |>.isProperMap_ofHom_subtypeVal)).map
+          ((σ.restrictAtlas s).partialVirtualComplexArrow k hΓ n hII' hI'J' hJ'J hJB) ≫
+        σ.partialVirtualComplexIicInclusion h k n I' (hJ'J.trans hJB) := by
+  rw [ImplicitAtlas.Core.partialVirtualComplexArrow_def,
+    ImplicitAtlas.Core.partialVirtualComplexArrow_def, TopCat.KPresheaf.pushforward_map_smul,
+    TopCat.KPresheaf.pushforward_map_smul, Linear.comp_smul, Linear.smul_comp,
+    partialVirtualComplexIicInclusion_comp_partialVirtualComplexMap]
+
+/-- **The inclusion of partial virtual complexes of nested closed strata commutes with the
+reindexing along the virtual dimension**: for `d + m = d'`, the reindexings
+`R_IJ^(d') ≅ R_IJ^d[-m]` of `σ.restrictAtlas s` and of `σ.restrictAtlas t`
+(`TauCeti.ImplicitAtlas.Core.partialVirtualComplexReindexIso`), pushed forward to `X`, carry the
+inclusion formed in dimension `d'` to the shift by `-m` of the one formed in dimension `d`. -/
+@[reassoc]
+theorem partialVirtualComplexIicInclusion_comp_pushforward_map_partialVirtualComplexReindexIso_hom
+    (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) {d d' : ℤ} (m : ℤ) (hd : d + m = d') :
+    σ.partialVirtualComplexIicInclusion h k d' I hJB ≫
+        (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+          (isStratification_iff.1 σ.isStratification_baseStratum t
+            |>.isProperMap_ofHom_subtypeVal)).map
+          ((σ.restrictAtlas t).partialVirtualComplexReindexIso k I hJB m hd).hom =
+      (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+          (isStratification_iff.1 σ.isStratification_baseStratum s
+            |>.isProperMap_ofHom_subtypeVal)).map
+          ((σ.restrictAtlas s).partialVirtualComplexReindexIso k I hJB m hd).hom ≫
+        Functor.whiskerRight (σ.partialVirtualComplexIicInclusion h k d I hJB)
+          (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (-m)) := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
+    TopCat.KPresheaf.pushforward_map_app, Functor.whiskerRight_app,
+    ImplicitAtlas.Core.partialVirtualComplexReindexIso_hom_app,
+    ImplicitAtlas.Core.partialVirtualComplexReindexIso_hom_app,
+    partialVirtualComplexIicInclusion_app, partialVirtualComplexIicInclusion_app]
+  -- the reindexing of the invariant chains is natural in the pair
+  exact (ImplicitAtlas.invariantChainsFunctorReindexIso ρ k B m _).hom.naturality _
+
+variable (k) in
+/-- **The map of interval diagrams of partial virtual complexes of nested closed strata.** For
+`s ≤ t`, a finite set `B` of indices and a virtual dimension `n`, the maps
+`partialVirtualComplexIicInclusion h k n I hJB` on the intervals `I ⊆ J ⊆ B`, as one map from the
+pushforward along `X^≤s → X` of the interval diagram of partial virtual complexes of
+`σ.restrictAtlas s` to the pushforward along `X^≤t → X` of that of `σ.restrictAtlas t`. It is
+natural in the interval because these maps commute with the weighted interval arrows
+(`partialVirtualComplexIicInclusion_comp_partialVirtualComplexArrow`). -/
+def partialVirtualDiagramIicInclusion (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (n : ℤ)
+    (B : Finset A) :
+    (σ.restrictAtlas s).partialVirtualDiagram k hΓ n B ⋙
+        TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal ⟶
+      (σ.restrictAtlas t).partialVirtualDiagram k hΓ n B ⋙
+        TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+          (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
+    where
+  app x := σ.partialVirtualComplexIicInclusion h k n x.unop.fst.val x.unop.snd.property
+  naturality _ _ _ :=
+    (σ.partialVirtualComplexIicInclusion_comp_partialVirtualComplexArrow h hΓ _ _ _ _).symm
+
+-- Not `@[simp]`, for the reason given at `TauCeti.ImplicitAtlas.Core.Shrinking.
+-- partialVirtualDiagramHom_app`.
+/-- The component at an interval `I ⊆ J` of the map of interval diagrams of nested closed strata
+is the inclusion of partial virtual complexes `partialVirtualComplexIicInclusion`. -/
+theorem partialVirtualDiagramIicInclusion_app (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
+    (B : Finset A) (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    Eq (α := (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+          (isStratification_iff.1 σ.isStratification_baseStratum s
+            |>.isProperMap_ofHom_subtypeVal)).obj
+        ((σ.restrictAtlas s).partialVirtualComplex k n x.unop.fst.val x.unop.snd.property) ⟶
+      (TopCat.KPresheaf.pushforward
+          (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+          (isStratification_iff.1 σ.isStratification_baseStratum t
+            |>.isProperMap_ofHom_subtypeVal)).obj
+        ((σ.restrictAtlas t).partialVirtualComplex k n x.unop.fst.val x.unop.snd.property))
+      ((σ.partialVirtualDiagramIicInclusion h k hΓ n B).app x)
+      (σ.partialVirtualComplexIicInclusion h k n x.unop.fst.val x.unop.snd.property) :=
+  (rfl)
+
+/-- **The map of interval diagrams of nested closed strata commutes with the reindexing along the
+virtual dimension**: for `d + m = d'`, the reindexings of the interval diagrams of
+`σ.restrictAtlas s` and of `σ.restrictAtlas t`
+(`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramReindexIso`), pushed forward to `X`, carry the
+map formed in dimension `d'` to the shift by `-m` of the one formed in dimension `d`. -/
+@[reassoc]
+theorem partialVirtualDiagramIicInclusion_comp_whiskerRight_partialVirtualDiagramReindexIso_hom
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A) {d d' : ℤ} (m : ℤ)
+    (hd : d + m = d') :
+    σ.partialVirtualDiagramIicInclusion h k hΓ d' B ≫
+        Functor.whiskerRight ((σ.restrictAtlas t).partialVirtualDiagramReindexIso k hΓ B m hd).hom
+          (TopCat.KPresheaf.pushforward
+            (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+            (isStratification_iff.1 σ.isStratification_baseStratum t
+              |>.isProperMap_ofHom_subtypeVal)) =
+      Functor.whiskerRight ((σ.restrictAtlas s).partialVirtualDiagramReindexIso k hΓ B m hd).hom
+          (TopCat.KPresheaf.pushforward
+            (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+            (isStratification_iff.1 σ.isStratification_baseStratum s
+              |>.isProperMap_ofHom_subtypeVal)) ≫
+        Functor.whiskerRight (σ.partialVirtualDiagramIicInclusion h k hΓ d B)
+          ((Functor.whiskeringRight _ _ _).obj
+            (shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (-m))) := by
+  refine NatTrans.ext (funext fun x ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerRight_app,
+    ImplicitAtlas.Core.partialVirtualDiagramReindexIso_hom_app,
+    ImplicitAtlas.Core.partialVirtualDiagramReindexIso_hom_app,
+    partialVirtualDiagramIicInclusion_app]
+  -- the component of the whiskered map is the shift of `partialVirtualComplexIicInclusion`
+  exact σ.partialVirtualComplexIicInclusion_comp_pushforward_map_partialVirtualComplexReindexIso_hom
+    h (k := k) _ _ m hd
 
 variable {w : S} (htw : t ≤ w)
 
