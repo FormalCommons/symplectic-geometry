@@ -55,10 +55,11 @@ is not `0`.
   eventually gives points that are not special points of `S.f ν d`, provided the nodes of
   `S.f ν d` that are not points of the tree, read in the chart at `∞`, do not tend to its limit.
 * `SphereComponentLimits.eventually_ghostLevelPoint_some_notMem_specialPoints`: the same for a
-  source `⟨d, some (c₀, Rd, q)⟩` with readings and centres `Rd`, `q` of `S.S d`, provided the limit
-  of the tree is not a cluster point of the readings `Rd c₀ ν` of the nodes of `S.f ν d` that
-  are not points of the tree. The chosen point is then eventually a point of `ℂ`, and so not the
-  node toward the parent, since the readings at every level of `S.S d` are eventually onto the plane
+  source `⟨d, some (c₀, Rd, q)⟩` with readings and centres `Rd`, `q` of `S.S d`, provided each
+  node of `S.f ν d` toward a child, read by `Rd c₀ ν`, either approaches one of the points of
+  the tree faster than the scales of the level, or has readings of which the limit of the tree is
+  not a cluster point. The chosen point is then eventually a point of `ℂ`, and so not the node
+  toward the parent, since the readings at every level of `S.S d` are eventually onto the plane
   (`SphereBubbleTreeLimit.IsLevelReadings.eventually_surjective`);
   `eventually_ghostLevelPoint_some_notMem_specialPoints_of_surjective` states it for any readings
   that are eventually onto the plane.
@@ -323,13 +324,15 @@ tending to `wQ`, such as the points of the merged tree of a component from the s
 
 * eventually every point of the plane is the reading `Rd c₀ ν` of a point of `ℂ`;
 * for every child `b` of `d` whose node on `S.f ν d`, read through `S.g ν d` and then by
-  `Rd c₀ ν`, is none of the `zQ i`, the limit `wQ` of the cluster is not a cluster point of
-  these readings.
+  `Rd c₀ ν`, is close to none of the `zQ i` at the scale of `x`, that is, its difference with
+  `zQ i ν` divided by `εQ x ν` tends to `0` for no `i`, the limit `wQ` of the cluster is not a
+  cluster point of these readings.
 
-The second hypothesis says that the cluster rescaled by `Q` contains every node of `S.f ν d`
-toward a child whose readings come back near its limit `wQ`, as in the construction of a bubble tree
-in [McDuffSalamon2012], Chapter 5, where a ghost component rescales all the special points that
-come together at a point.
+In the construction of a bubble tree in [McDuffSalamon2012], Chapter 5, a ghost component
+rescales the special points that come together at its point; a node that lies on a finer bubble
+at one of the `zQ i` belongs to that bubble, and it is the first alternative of the second
+hypothesis that covers it: its reading approaches `zQ i` faster than the scale of `x`. The
+second hypothesis is not derived here from the trees that carry `Q`.
 
 Then eventually the point of the ghost level at `w`, for the centres and scales of `x`, is not a
 special point of `S.f ν d`. -/
@@ -340,17 +343,15 @@ theorem eventually_ghostLevelPoint_some_notMem_specialPoints_of_surjective {d : 
     {x : Q.ι} (hx : x ∉ Set.range eQ) {w : ℝ × ℝ} (hw : ∀ b, Q.parent b = some x → Q.w b ≠ w)
     (hsurj : ∀ᶠ ν in atTop, Function.Surjective fun y : ℂ ↦ Rd c₀ ν y)
     (hch : ∀ b : {b // S.p b = some d},
-      (∀ i, zQ i ≠ fun ν ↦
-        Rd c₀ ν ((S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val)))) →
+      (∀ i, ¬Tendsto (fun ν ↦ (εQ x ν)⁻¹ • (Rd c₀ ν ((S.g ν d).symm
+        ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val))) - zQ i ν)) atTop (𝓝 0)) →
       ¬ MapClusterPt wQ atTop fun ν ↦
         Rd c₀ ν ((S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val)))) :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ∉
       (y ν).domain.marking.specialPoints (S.f ν d) := by
-  -- The rescaled points tend to `wQ`, and eventually differ from each `zQ i`.
+  -- The rescaled points tend to `wQ`.
   have hX : Tendsto (fun ν ↦ cQ x ν + εQ x ν • w) atTop (𝓝 wQ) :=
     hQ.tendsto_center_add_smul hx tendsto_const_nhds
-  have hsep (i : s) : ∀ᶠ ν in atTop, cQ x ν + εQ x ν • w ≠ zQ i ν :=
-    hQ.eventually_center_add_smul_ne_apply hx tendsto_const_nhds hw i
   -- Eventually the chosen point is a point of `ℂ` whose reading is the rescaled point.
   have hp : ∀ᶠ ν in atTop,
       Function.invFunOn (Rd c₀ ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) (cQ x ν + εQ x ν • w) ∈
@@ -370,13 +371,18 @@ theorem eventually_ghostLevelPoint_some_notMem_specialPoints_of_surjective {d : 
   · -- The reading of the node toward the child `b` eventually differs from the rescaled point.
     let r ν := Rd c₀ ν ((S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val)))
     have hne : ∀ᶠ ν in atTop, r ν ≠ cQ x ν + εQ x ν • w := by
-      by_cases hz : ∃ i, zQ i = r
-      · -- The reading is one of the `zQ i`, so `hsep` (from
-        -- `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`) separates it.
+      by_cases hz : ∃ i, Tendsto (fun ν ↦ (εQ x ν)⁻¹ • (r ν - zQ i ν)) atTop (𝓝 0)
+      · -- The reading is absorbed by a point `zQ i` at the scale of `x`: were it the rescaled
+        -- point, `zQ i` would be the rescaled point at `w` moved by a vanishing amount, which
+        -- `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply` excludes.
         obtain ⟨i, hi⟩ := hz
-        filter_upwards [hsep i] with ν hν
-        rw [← hi]
-        exact hν.symm
+        have hw' : Tendsto (fun ν ↦ w - (εQ x ν)⁻¹ • (r ν - zQ i ν)) atTop (𝓝 w) := by
+          simpa using tendsto_const_nhds.sub hi
+        filter_upwards [hQ.eventually_center_add_smul_ne_apply hx hw' hw i] with ν hν e
+        refine hν ?_
+        have hε : εQ x ν ≠ 0 := (hQ.scale_pos hx ν).ne'
+        simp only [id, smul_sub, smul_inv_smul₀ hε, e]
+        abel
       · -- Otherwise `wQ`, the limit of the rescaled points, is not a cluster point of it.
         push Not at hz
         have h := hch b hz
@@ -395,10 +401,10 @@ tree of a component from the source `⟨d, some (c₀, Rd, q)⟩` (`Trajectory.I
 where `Rd` and `q` are readings and centres of the levels of `S.S d`
 (`SphereBubbleTreeLimit.IsLevelReadings`). Let `x` be a constant level of `Q`, and `w` a point of
 the plane that is the place `Q.w b` of no child `b` of `x`. Suppose that for every child `b` of
-`d` whose node on `S.f ν d`, read through `S.g ν d` and then by `Rd c₀ ν`, is none of the `zQ i`,
-the limit `wQ` of the cluster is not a cluster point of these readings, as in the construction of
-a bubble tree in [McDuffSalamon2012], Chapter 5, where a ghost component rescales all the special
-points that come together at a point.
+`d` whose node on `S.f ν d`, read through `S.g ν d` and then by `Rd c₀ ν`, is close to none of
+the `zQ i` at the scale of `x` (its difference with `zQ i ν` divided by `εQ x ν` tends to `0`
+for no `i`), the limit `wQ` of the cluster is not a cluster point of these readings, as in
+`eventually_ghostLevelPoint_some_notMem_specialPoints_of_surjective`.
 
 Then eventually the point of the ghost level at `w`, for the centres and scales of `x`, is not a
 special point of `S.f ν d`. No hypothesis on the level `c₀` is needed: every level of `S.S d` is
@@ -411,8 +417,8 @@ theorem eventually_ghostLevelPoint_some_notMem_specialPoints {d : Fin S.k} {c₀
     {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι}
     (hx : x ∉ Set.range eQ) {w : ℝ × ℝ} (hw : ∀ b, Q.parent b = some x → Q.w b ≠ w)
     (hch : ∀ b : {b // S.p b = some d},
-      (∀ i, zQ i ≠ fun ν ↦
-        Rd c₀ ν ((S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val)))) →
+      (∀ i, ¬Tendsto (fun ν ↦ (εQ x ν)⁻¹ • (Rd c₀ ν ((S.g ν d).symm
+        ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val))) - zQ i ν)) atTop (𝓝 0)) →
       ¬ MapClusterPt wQ atTop fun ν ↦
         Rd c₀ ν ((S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val)))) :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ∉
