@@ -15,22 +15,22 @@ finite-dimensional real normed space `E`, with `f ≠ 0` and `n = dim E`, and le
 homeomorphism. This file transports the orientation sheaf relative to the boundary,
 `SymplecticGeometry.orientationRelBoundarySheaf`, along `φ`.
 
-* `SymplecticGeometry.orientationRelBoundaryKSheafPushforwardIso`: the pushforward along `φ` of
-  the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` is the K-sheaf `K ↦ Hₙ(N, N ∖ K; k)`, through the maps of
-  local homology that `φ` induces (`TauCeti.localHomologyKPresheafPushforwardIso`).
 * `SymplecticGeometry.orientationRelBoundarySheafPushforwardIso`: the pushforward along `φ` of the
   relative orientation sheaf of `M` is that of `N`. It is built as
   `SymplecticGeometry.orientationSheafPushforwardIso` is for the orientation sheaf of a manifold
   without boundary: the pushforward of the sheaf of a K-sheaf is the sheaf of the pushforward
   K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`), followed by the sheaf of the
-  isomorphism of K-sheaves above.
+  isomorphism `SymplecticGeometry.orientationRelBoundaryKSheafPushforwardIso` between the
+  pushforward of the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` and the K-sheaf `K ↦ Hₙ(N, N ∖ K; k)`.
 * `SymplecticGeometry.orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict`: on components
   at compact sets, the transported section has at a compact `K ⊆ N` the image under the map
   `Hₙ(M, M ∖ L) → Hₙ(N, N ∖ K)` of `φ` of the component of the section at any compact `L` that
   contains `φ⁻¹(K)`, such as `φ⁻¹(K)` itself.
 
 The proof of the last lemma follows that of
-`SymplecticGeometry.orientationSheafPushforwardIso_hom_app_kRestrict`.
+`SymplecticGeometry.orientationSheafPushforwardIso_hom_app_kRestrict`: both are the case of the
+isomorphism of K-sheaves of
+`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict`.
 
 ## References
 
@@ -54,28 +54,6 @@ variable (k : Type w) [Ring k] {M N : Type w} [TopologicalSpace M] [T2Space M]
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M] [ChartedSpace {x : E | 0 ≤ f x} N]
   (hf : f ≠ 0)
-
-/-- For a homeomorphism `φ : M → N` of Hausdorff spaces charted on the half-space
-`{x | 0 ≤ f x}`, `f ≠ 0`, the pushforward along `φ` of the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)`,
-`n = dim E`, is the K-sheaf `K ↦ Hₙ(N, N ∖ K; k)`: at a compact `K ⊆ N` it is the map
-`Hₙ(M, M ∖ φ⁻¹(K); k) → Hₙ(N, N ∖ K; k)` that `φ` induces. -/
-def orientationRelBoundaryKSheafPushforwardIso (φ : C(M, N)) (hφ : IsHomeomorph φ) :
-    haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
-    (TopCat.KSheaf.pushforward (TopCat.ofHom φ) hφ.isProperMap).obj
-        (orientationRelBoundaryKSheaf k M hf) ≅
-      orientationRelBoundaryKSheaf k N hf :=
-  haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
-  ObjectProperty.isoMk _
-    (TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) φ hφ (Module.finrank ℝ E))
-
-/-- The morphism of K-presheaves underlying `orientationRelBoundaryKSheafPushforwardIso` is
-`TauCeti.localHomologyKPresheafPushforwardIso` in the dimension of `E`. -/
-theorem orientationRelBoundaryKSheafPushforwardIso_hom_hom (φ : C(M, N)) (hφ : IsHomeomorph φ) :
-    haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
-    (orientationRelBoundaryKSheafPushforwardIso k hf φ hφ).hom.hom =
-      (TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) φ hφ
-        (Module.finrank ℝ E)).hom :=
-  (rfl)
 
 /-- For a homeomorphism `φ : M → N` of Hausdorff spaces charted on the half-space
 `{x | 0 ≤ f x}`, `f ≠ 0`, the pushforward along `φ` of the orientation sheaf of `M` relative to
@@ -119,6 +97,7 @@ contains `φ⁻¹(K)`, the isomorphism `orientationRelBoundarySheafPushforwardIs
 component at `K` is the component at `L` followed by the map `Hₙ(M, M ∖ L; k) → Hₙ(N, N ∖ K; k)`
 of `φ`, `n = dim E`. The components are read in `orientationRelBoundaryKSheaf` through
 `orientationRelBoundarySheaf_def`. -/
+@[reassoc]
 theorem orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict (φ : C(M, N))
     (hφ : IsHomeomorph φ) (U : Opens N) (K : Compacts N) (hK : (K : Set N) ⊆ U) (L : Compacts M)
     (hL : (L : Set M) ⊆ (Opens.map (TopCat.ofHom φ)).obj U) (hKL : φ ⁻¹' K ⊆ L) :
@@ -146,14 +125,14 @@ theorem orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict (φ : C(M, N
     ((eqToHom_trans_assoc _ _ _).trans (Category.id_comp _)))) ?_
   rw [← TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
       (orientationRelBoundaryKSheaf k N hf) U
-      ((orientationRelBoundaryKSheaf k N hf).obj.kRestrict U K hK),
-    TopCat.sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict,
-    TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict_assoc,
-    TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp,
+      ((orientationRelBoundaryKSheaf k N hf).obj.kRestrict U K hK)]
+  have h := TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict
+    (TopCat.ofHom φ) hφ.isProperMap (orientationRelBoundaryKSheafPushforwardIso k hf φ hφ).hom U K
+    hK L hL hKL
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc] at h
+  rw [h, TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp,
     TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
-  rw [← TopCat.KPresheaf.kRestrict_map _ _
-    (homOfLE (show Compacts.properPreimage hφ.isProperMap K ≤ L from hKL)).op hL]
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  refine whisker_eq _ ?_
   rw [orientationRelBoundaryKSheafPushforwardIso_hom_hom,
     TauCeti.localHomologyKPresheafPushforwardIso_hom_app]
   -- `erw`: the restriction map is that of `orientationRelBoundaryKSheaf`, whose K-presheaf is the

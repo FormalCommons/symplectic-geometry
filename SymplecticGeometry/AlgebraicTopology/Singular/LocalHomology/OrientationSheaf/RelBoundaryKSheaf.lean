@@ -32,6 +32,14 @@ for open embeddings of manifolds without boundary. Its component at a compact `K
 by the map `Hₙ(M°, M° ∖ K; k) → Hₙ(M, M ∖ K; k)` that the inclusion induces, is the identity
 (`SymplecticGeometry.orientationRelBoundaryKSheafPullbackIso_hom_hom_app_comp_localHomologyMap`).
 
+For a homeomorphism `φ : M → N` onto another such space, the maps of local homology that `φ`
+induces (`TauCeti.localHomologyKPresheafPushforwardIso`) identify the pushforward along `φ` of
+this K-sheaf of `M` with that of `N`: this is
+`SymplecticGeometry.orientationRelBoundaryKSheafPushforwardIso`, as
+`TauCeti.orientationKSheafPushforwardIso` is for manifolds without boundary, and
+`SymplecticGeometry.orientationRelBoundaryKSheafPushforwardIso_hom_hom` gives its underlying
+morphism of K-presheaves.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -138,6 +146,30 @@ theorem orientationRelBoundaryKSheafPullbackIso_hom_hom_app_comp_localHomologyMa
     (Module.finrank ℝ E) (orientationRelBoundaryKSheaf_obj k M hf)
     (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
       ((f.halfSpaceModelWithCorners hf).interior M) E) K hT
+
+variable {M} {N : Type w} [TopologicalSpace N] [T2Space N] [ChartedSpace {x : E | 0 ≤ f x} N]
+
+/-- For a homeomorphism `φ : M → N` of Hausdorff spaces charted on the half-space
+`{x | 0 ≤ f x}`, `f ≠ 0`, the pushforward along `φ` of the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)`,
+`n = dim E`, is the K-sheaf `K ↦ Hₙ(N, N ∖ K; k)`: at a compact `K ⊆ N` it is the map
+`Hₙ(M, M ∖ φ⁻¹(K); k) → Hₙ(N, N ∖ K; k)` that `φ` induces. -/
+def orientationRelBoundaryKSheafPushforwardIso (φ : C(M, N)) (hφ : IsHomeomorph φ) :
+    haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
+    (TopCat.KSheaf.pushforward (TopCat.ofHom φ) hφ.isProperMap).obj
+        (orientationRelBoundaryKSheaf k M hf) ≅
+      orientationRelBoundaryKSheaf k N hf :=
+  haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
+  ObjectProperty.isoMk _
+    (TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) φ hφ (Module.finrank ℝ E))
+
+/-- The morphism of K-presheaves underlying `orientationRelBoundaryKSheafPushforwardIso` is
+`TauCeti.localHomologyKPresheafPushforwardIso` in the dimension of `E`. -/
+theorem orientationRelBoundaryKSheafPushforwardIso_hom_hom (φ : C(M, N)) (hφ : IsHomeomorph φ) :
+    haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
+    (orientationRelBoundaryKSheafPushforwardIso k hf φ hφ).hom.hom =
+      (TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) φ hφ
+        (Module.finrank ℝ E)).hom :=
+  (rfl)
 
 end SymplecticGeometry
 
