@@ -429,8 +429,8 @@ variable {w₀ : ℝ × ℝ} {s : Type*}
 along the subsequence `φ`. The embedding `e` makes the elements of `s` levels of `T`; the other
 levels, the *constant levels*, have centres `c j ν` and scales `ε j ν`, and
 
-* the root is a constant level, an element of `s` has no child, and its parent is a constant
-  level;
+* the root is a constant level, and an element of `s` has no child, so that its parent is a
+  constant level;
 * every constant level has positive scales, which tend to `0` along `φ`, and the root's centres
   tend to `q` along `φ`;
 * a constant level `i` with parent `j` has `(ε j (φ ν))⁻¹ • (c i (φ ν) - c j (φ ν)) → T.w i` and
@@ -445,9 +445,6 @@ structure IsRescalingTree (T : BubbleLevelTree w₀) (z : s → ℕ → ℝ × �
   root_notMem_range : T.root ∉ range e
   /-- An element of `s` has no child. -/
   parent_ne_some_apply (a : s) (i : T.ι) : T.parent i ≠ some (e a)
-  /-- The parent of an element of `s` is a constant level. -/
-  notMem_range_of_parent_apply_eq_some {a : s} {j : T.ι} (h : T.parent (e a) = some j) :
-    j ∉ range e
   /-- The scales of a constant level are positive. -/
   scale_pos {j : T.ι} (hj : j ∉ range e) (ν : ℕ) : 0 < ε j ν
   /-- The scales of a constant level tend to `0` along `φ`. -/
@@ -480,7 +477,6 @@ theorem comp_strictMono (h : T.IsRescalingTree z q φ e c ε) {ψ : ℕ → ℕ}
     T.IsRescalingTree z q (φ ∘ ψ) e c ε where
   root_notMem_range := h.root_notMem_range
   parent_ne_some_apply := h.parent_ne_some_apply
-  notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
   scale_pos := h.scale_pos
   tendsto_scale hj := (h.tendsto_scale hj).comp hψ.tendsto_atTop
   tendsto_center_root := h.tendsto_center_root.comp hψ.tendsto_atTop
@@ -504,7 +500,6 @@ theorem of_comp {φ₀ : ℕ → ℕ} (hφ₀ : Injective φ₀)
   exact
   { root_notMem_range := h.root_notMem_range
     parent_ne_some_apply := h.parent_ne_some_apply
-    notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
     scale_pos := fun hj _ ↦ h.scale_pos hj _
     tendsto_scale := fun hj ↦ by simpa only [comp_apply, hl] using h.tendsto_scale hj
     tendsto_center_root := by simpa only [comp_apply, hl] using h.tendsto_center_root
@@ -524,7 +519,6 @@ theorem reindex {χ : ℕ → ℕ} (h : T.IsRescalingTree z q (χ ∘ φ) e c ε
       (fun j ν ↦ ε j (χ ν)) where
   root_notMem_range := h.root_notMem_range
   parent_ne_some_apply := h.parent_ne_some_apply
-  notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
   scale_pos hj _ := h.scale_pos hj _
   tendsto_scale hj := by simpa only [comp_apply] using h.tendsto_scale hj
   tendsto_center_root := by simpa only [comp_apply] using h.tendsto_center_root
@@ -542,8 +536,6 @@ theorem comp_equiv (h : T.IsRescalingTree z q φ e c ε) {s' : Type*} (σ : s' �
   exact
   { root_notMem_range := hr ▸ h.root_notMem_range
     parent_ne_some_apply := fun a ↦ h.parent_ne_some_apply (σ a)
-    notMem_range_of_parent_apply_eq_some := fun hj ↦
-      hr ▸ h.notMem_range_of_parent_apply_eq_some hj
     scale_pos := fun hj ↦ h.scale_pos (hr ▸ hj)
     tendsto_scale := fun hj ↦ h.tendsto_scale (hr ▸ hj)
     tendsto_center_root := h.tendsto_center_root
@@ -559,7 +551,6 @@ theorem add_const (h : T.IsRescalingTree z q φ e c ε) (v : ℝ × ℝ) :
     T.IsRescalingTree (fun a ν ↦ z a ν + v) (q + v) φ e (fun j ν ↦ c j ν + v) ε where
   root_notMem_range := h.root_notMem_range
   parent_ne_some_apply := h.parent_ne_some_apply
-  notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
   scale_pos := h.scale_pos
   tendsto_scale := h.tendsto_scale
   tendsto_center_root := h.tendsto_center_root.add_const v
@@ -575,7 +566,6 @@ theorem recenter (h : T.IsRescalingTree z q φ e c ε) (w₁ : ℝ × ℝ) :
     (T.recenter w₁).IsRescalingTree z q φ e c ε where
   root_notMem_range := h.root_notMem_range
   parent_ne_some_apply := h.parent_ne_some_apply
-  notMem_range_of_parent_apply_eq_some := h.notMem_range_of_parent_apply_eq_some
   scale_pos := h.scale_pos
   tendsto_scale := h.tendsto_scale
   tendsto_center_root := h.tendsto_center_root
@@ -611,7 +601,7 @@ parent plus the parent's scale times a rescaled difference that converges. -/
 theorem tendsto_apply (h : T.IsRescalingTree z q φ e c ε) (a : s) :
     Tendsto (fun ν ↦ z a (φ ν)) atTop (𝓝 q) := by
   obtain ⟨j, hj⟩ := T.exists_parent_eq_some (h.apply_ne_root a)
-  have hj' := h.notMem_range_of_parent_apply_eq_some hj
+  have hj' := T.notMem_range_of_parent_eq_some e h.parent_ne_some_apply hj
   refine (h.tendsto_center_add_smul hj' (h.tendsto_point hj)).congr fun ν ↦ ?_
   rw [smul_inv_smul₀ (h.scale_pos hj' _).ne', add_sub_cancel]
 
@@ -716,7 +706,7 @@ theorem eventually_center_add_smul_ne_apply (h : T.IsRescalingTree z q φ e c ε
     (hw' : ∀ b, T.parent b = some x → T.w b ≠ w') (a : s) :
     ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ν ≠ z a (φ ν) := by
   obtain ⟨j, hj⟩ := T.exists_parent_eq_some (h.apply_ne_root a)
-  have hj' := h.notMem_range_of_parent_apply_eq_some hj
+  have hj' := T.notMem_range_of_parent_eq_some e h.parent_ne_some_apply hj
   -- A child of `j` above `x` is not `e a`, which has no children, so its place is not that
   -- of `e a`.
   have hv' (b : T.ι) (hb : T.parent b = some j) (hbx : IsAncestor T.parent b x) :
@@ -803,15 +793,12 @@ theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Finite s] [Nont
     exact ⟨hlim h, h𝒞.tendsto_diam_div_diam_of_ssubset P.property C.property
       ((levelParent_eq_some_iff hlam htwo).1 h).1⟩
   refine ⟨φ, hφ, T, e, c, ε, (hrange _).2 ⟨_, clusterTree_root⟩, fun a i h ↦ ?_,
-    fun {a j} h ↦ ?_, fun hj ↦ (hscale hj).1, fun hj ↦ (hscale hj).2,
+    fun hj ↦ (hscale hj).1, fun hj ↦ (hscale hj).2,
     (hq _).comp hφ.tendsto_atTop, fun hi _ h ↦ (hchild hi h).1, fun hi _ h ↦ (hchild hi h).2,
     fun {a j} h ↦ ?_, fun {j} hj ↦ ?_⟩
   · replace h := (clusterTree_parent _).symm.trans h
     obtain ⟨P, hP⟩ := levelParent_eq_some_inl h
     exact Sum.inr_ne_inl hP
-  · replace h := (clusterTree_parent _).symm.trans h
-    obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
-    exact (hrange _).2 ⟨P, rfl⟩
   · replace h := (clusterTree_parent _).symm.trans h
     obtain ⟨P, rfl⟩ := levelParent_eq_some_inl h
     exact hlim h
