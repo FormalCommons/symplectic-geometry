@@ -131,7 +131,7 @@ variable (e : X ≃ₜ X') {bd' : Set X'} (hbd : bd = e ⁻¹' bd')
 cell-like stratification of the transported atlas `𝒜.transport e hbd` with the same strata maps
 `σ_I`, the transport having the same thickenings, Kuranishi maps, regular loci, footprint maps and
 boundaries `∂X_I` as `𝒜`. -/
-def transport : (𝒜.transport e hbd).CellLikeStratification S dim bdS where
+@[expose] def transport : (𝒜.transport e hbd).CellLikeStratification S dim bdS where
   stratum := σ.stratum
   isStratification_stratum := σ.isStratification_stratum
   stratum_act := σ.stratum_act
