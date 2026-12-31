@@ -91,6 +91,10 @@ instance isIso_uliftUnitToRestrictScalarsMax_algebraMap_int :
 It is a simp lemma applied before `simp` visits subterms, since otherwise Mathlib's
 `ModuleCat.semilinearMapAddEquiv_apply` rewrites the morphism first, to an `ofHom` from which
 `simp` cannot go on. -/
+-- On a goal `(semilinearMapAddEquiv f M N g).hom x = g x`, `simp` rewrites with this lemma but
+-- leaves `g x = g x` open: the type of that equation comes from the goal, the carrier of
+-- `(restrictScalars f).obj N`, which `simp` does not identify with `↑N`. Stating the lemma's
+-- equation at `↑N` does not change this. A `rw` with the lemma closes such a goal by `rfl`.
 @[simp↓]
 lemma hom_semilinearMapAddEquiv_apply {R : Type u} {S : Type v} [Ring R] [Ring S] (f : R →+* S)
     {M : ModuleCat.{w} R} {N : ModuleCat.{w} S} (g : M →ₛₗ[f] N) (x : M) :
