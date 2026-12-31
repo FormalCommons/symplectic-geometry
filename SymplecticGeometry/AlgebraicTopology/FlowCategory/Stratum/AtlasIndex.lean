@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Order
 import Mathlib.Basic.Finite.Sigma
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Set.Finite.Range
+import SymplecticGeometry.Logic.Basic
 import SymplecticGeometry.Order.Fin.StrictMono
 
 /-!
@@ -59,6 +60,15 @@ a family `Abar` of types at the triple of that place.
   product map, the `Sum.elim` of `atlasIndex.prodLeft` and `atlasIndex.prodRight`. The face and
   product inclusions commute with `inclusion` (`atlasIndex.faceInclusion_inclusion`,
   `atlasIndex.prodInclusion_inclusion`).
+* `Stratum.atlasIndex.relabel`: the embedding of the index set over `s` for `Abar` into that
+  over a stratum `u` of another triple for `Abar'`, along an injective map `φ` of places that
+  carries the places above `s` to places above `u` and sends a place with triple `T` to one with
+  triple `F T`, and embeddings `Abar T ↪ Abar' (F T)`. It commutes with `inclusion`,
+  `atlasIndex.map`, `faceInclusion` and `prodInclusion` (`atlasIndex.relabel_inclusion`,
+  `atlasIndex.relabel_map`, `atlasIndex.relabel_faceInclusion`,
+  `atlasIndex.relabel_prodInclusion`) when `φ` commutes with the corresponding maps of places.
+  Translating indices and taking their images along a map of semisimplicial sets are its cases
+  (`FlowCategory/Translate.lean`, `FlowCategory/Map.lean`).
 
 ## References
 
@@ -812,6 +822,133 @@ lemma prodInclusion_inclusion (h : t.IsProd t₁ t₂) {s₁ s₁' : Stratum t�
   rcases a with a | a
   · exact map_inclusion ..
   · exact map_inclusion ..
+
+/-! #### Relabelling indices along a map of places -/
+
+section relabel
+
+universe w' v' u'
+
+variable {Z' : SemiSSet.{u'}} {P' : Generators.{v', u'} Z'} {Abar' : Triple P' → Type w'}
+  {F : Triple P → Triple P'}
+
+/-- For a map of triples `F`, an injective map `φ` of the places of `t` to those of `t'` that
+sends each place `x` to one with triple `F x.triple` and carries the places above `s` to places
+above `u`, and embeddings `eA T : Abar T ↪ Abar' (F T)`, the embedding of the index set over `s`
+for `Abar` into that over `u` for `Abar'`: a place `x` goes to `φ x`, and its index of `Abar` is
+mapped by `eA` at the triple of `x`. -/
+def relabel {t' : Triple P'} {s : Stratum t} {u : Stratum t'} (φ : t.Place → t'.Place)
+    (hφ : Function.Injective φ) (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
+    (hF : ∀ x, (φ x).triple = F x.triple) (eA : ∀ T, Abar T ↪ Abar' (F T)) :
+    atlasIndex Abar s ↪ atlasIndex Abar' u :=
+  .sigmaMap (Function.Embedding.subtypeMap ⟨φ, hφ⟩ hs) fun x ↦
+    (eA x.val.triple).trans (Equiv.cast (congrArg Abar' (hF x.val).symm)).toEmbedding
+
+variable {t' : Triple P'} {φ : t.Place → t'.Place} {hφ : Function.Injective φ}
+  {hF : ∀ x, (φ x).triple = F x.triple} {eA : ∀ T, Abar T ↪ Abar' (F T)}
+
+@[simp]
+lemma place_relabel {s : Stratum t} {u : Stratum t'}
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove) (a : atlasIndex Abar s) :
+    (relabel φ hφ hs hF eA a).place = φ a.place := (rfl)
+
+/-- The index of `Abar'` of a relabelled index is the image under `eA` of its index of
+`Abar`. -/
+lemma snd_relabel_heq {s : Stratum t} {u : Stratum t'}
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove) (a : atlasIndex Abar s) :
+    (relabel φ hφ hs hF eA a).snd ≍ eA _ a.snd :=
+  cast_heq _ _
+
+/-- Indices with places of the same triple and the same index of `Abar`, relabelled along two
+maps of places for the same `F` and `eA`, have the same index of `Abar'`. -/
+lemma snd_relabel_heq_snd_relabel {t₀ : Triple P} {t₀' : Triple P'} {φ₀ : t₀.Place → t₀'.Place}
+    {hφ₀ : Function.Injective φ₀} {hF₀ : ∀ x, (φ₀ x).triple = F x.triple} {s : Stratum t}
+    {u : Stratum t'} {s₀ : Stratum t₀} {u₀ : Stratum t₀'}
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
+    (hs₀ : Set.MapsTo φ₀ s₀.placesAbove u₀.placesAbove) {a : atlasIndex Abar s}
+    {b : atlasIndex Abar s₀} (hT : a.place.triple = b.place.triple) (hsnd : a.snd ≍ b.snd) :
+    (relabel φ hφ hs hF eA a).snd ≍ (relabel φ₀ hφ₀ hs₀ hF₀ eA b).snd :=
+  (snd_relabel_heq hs a).trans ((congr_arg₂_heq (fun T (z : Abar T) ↦ eA T z) hT hsnd).trans
+    (snd_relabel_heq hs₀ b).symm)
+
+/-- Relabelling indices commutes with the inclusions for larger strata. -/
+lemma relabel_inclusion {s₀ s : Stratum t} {u₀ u : Stratum t'}
+    (hs₀ : Set.MapsTo φ s₀.placesAbove u₀.placesAbove)
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove) (h : s₀ ≤ s) (h' : u₀ ≤ u)
+    (a : atlasIndex Abar s) :
+    relabel φ hφ hs₀ hF eA (inclusion Abar h a) =
+      inclusion Abar' h' (relabel φ hφ hs hF eA a) :=
+  atlasIndex.ext (by rw [place_relabel, place_inclusion, place_inclusion, place_relabel])
+    ((snd_relabel_heq_snd_relabel hs₀ hs (by rw [place_inclusion])
+      ((heq_of_eq (snd_inclusion ..)).trans (cast_heq _ _))).trans
+      ((heq_of_eq (snd_inclusion ..)).trans (cast_heq _ _)).symm)
+
+variable {t₀ : Triple P} {t₀' : Triple P'} {φ₀ : t₀.Place → t₀'.Place}
+  {hφ₀ : Function.Injective φ₀} {hF₀ : ∀ x, (φ₀ x).triple = F x.triple}
+
+/-- Relabelling indices commutes with the inclusions along embeddings `g` and `g'` of simplices
+when the maps of places do: `φ (Triple.Place.map g hg x) = Triple.Place.map g' hg' (φ₀ x)`. -/
+lemma relabel_map {g : Fin (t₀.n + 1) ↪o Fin (t.n + 1)} {hg : SemiSSet.face t.σ g = t₀.σ}
+    {g' : Fin (t₀'.n + 1) ↪o Fin (t'.n + 1)} {hg' : SemiSSet.face t'.σ g' = t₀'.σ}
+    (hφg : ∀ x, φ (Triple.Place.map g hg x) = Triple.Place.map g' hg' (φ₀ x))
+    {s₀ : Stratum t₀} {u₀ : Stratum t₀'} {s : Stratum t} {u : Stratum t'}
+    (hs₀ : Set.MapsTo φ₀ s₀.placesAbove u₀.placesAbove)
+    (hgs : Set.MapsTo (Triple.Place.map g hg) s₀.placesAbove s.placesAbove)
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
+    (hgu : Set.MapsTo (Triple.Place.map g' hg') u₀.placesAbove u.placesAbove)
+    (a : atlasIndex Abar s₀) :
+    relabel φ hφ hs hF eA (map Abar g hg hgs a) =
+      map Abar' g' hg' hgu (relabel φ₀ hφ₀ hs₀ hF₀ eA a) :=
+  atlasIndex.ext (by rw [place_relabel, place_map, place_map, place_relabel, hφg])
+    ((snd_relabel_heq_snd_relabel hs hs₀ (by rw [place_map, Triple.Place.triple_map])
+      ((heq_of_eq (snd_map ..)).trans (cast_heq _ _))).trans
+      ((heq_of_eq (snd_map ..)).trans (cast_heq _ _)).symm)
+
+variable {k : ℕ}
+
+/-- Relabelling indices commutes with the inclusions along face maps `hf` and `hf'` when the
+maps of places do, the target `u` of the relabelling over `s₀.face hf` being `u₀.face hf'`. -/
+lemma relabel_faceInclusion {hf : t.IsFace k t₀} {hf' : t'.IsFace k t₀'}
+    (hφf : ∀ x, φ (Triple.Place.face hf x) = Triple.Place.face hf' (φ₀ x)) {s₀ : Stratum t₀}
+    {u₀ : Stratum t₀'} {u : Stratum t'} (hs₀ : Set.MapsTo φ₀ s₀.placesAbove u₀.placesAbove)
+    (hs : Set.MapsTo φ (s₀.face hf).placesAbove u.placesAbove) (hu : u = u₀.face hf')
+    (a : atlasIndex Abar s₀) :
+    relabel φ hφ hs hF eA (faceInclusion Abar hf s₀ a) ≍
+      faceInclusion Abar' hf' u₀ (relabel φ₀ hφ₀ hs₀ hF₀ eA a) := by
+  subst hu
+  rw [faceInclusion_def, faceInclusion_def]
+  simp only [Triple.Place.face_def] at hφf
+  exact heq_of_eq (relabel_map hφf ..)
+
+variable {t₁ t₂ : Triple P} {t₁' t₂' : Triple P'} {φ₁ : t₁.Place → t₁'.Place}
+  {hφ₁ : Function.Injective φ₁} {hF₁ : ∀ x, (φ₁ x).triple = F x.triple}
+  {φ₂ : t₂.Place → t₂'.Place} {hφ₂ : Function.Injective φ₂}
+  {hF₂ : ∀ x, (φ₂ x).triple = F x.triple}
+
+/-- Relabelling indices commutes with the inclusions along product maps `hp` and `hp'` when the
+maps of places do, the target `u` of the relabelling over `prod hp s₁ s₂` being
+`prod hp' u₁ u₂`. -/
+lemma relabel_prodInclusion {hp : t.IsProd t₁ t₂} {hp' : t'.IsProd t₁' t₂'}
+    (hφl : ∀ x, φ (Triple.Place.prodLeft hp x) = Triple.Place.prodLeft hp' (φ₁ x))
+    (hφr : ∀ x, φ (Triple.Place.prodRight hp x) = Triple.Place.prodRight hp' (φ₂ x))
+    {s₁ : Stratum t₁} {s₂ : Stratum t₂} {u₁ : Stratum t₁'} {u₂ : Stratum t₂'} {u : Stratum t'}
+    (hs₁ : Set.MapsTo φ₁ s₁.placesAbove u₁.placesAbove)
+    (hs₂ : Set.MapsTo φ₂ s₂.placesAbove u₂.placesAbove)
+    (hs : Set.MapsTo φ (prod hp s₁ s₂).placesAbove u.placesAbove) (hu : u = prod hp' u₁ u₂)
+    (a : atlasIndex Abar s₁ ⊕ atlasIndex Abar s₂) :
+    relabel φ hφ hs hF eA (prodInclusion Abar hp s₁ s₂ a) ≍
+      prodInclusion Abar' hp' u₁ u₂
+        (Sum.map (relabel φ₁ hφ₁ hs₁ hF₁ eA) (relabel φ₂ hφ₂ hs₂ hF₂ eA) a) := by
+  subst hu
+  simp only [Triple.Place.prodLeft_def] at hφl
+  simp only [Triple.Place.prodRight_def] at hφr
+  rcases a with a | a
+  · rw [prodInclusion_inl, Sum.map_inl, prodInclusion_inl, prodLeft_def, prodLeft_def]
+    exact heq_of_eq (relabel_map hφl ..)
+  · rw [prodInclusion_inr, Sum.map_inr, prodInclusion_inr, prodRight_def, prodRight_def]
+    exact heq_of_eq (relabel_map hφr ..)
+
+end relabel
 
 end atlasIndex
 
