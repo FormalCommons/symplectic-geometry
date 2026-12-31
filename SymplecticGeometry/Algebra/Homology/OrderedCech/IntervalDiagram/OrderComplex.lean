@@ -160,12 +160,14 @@ lemma constFlagComplexXInv_def (p : ℕ) :
 /-- The inverse of `constFlagComplexXHom` sends `r • c ⊗ₜ g`, for the cell `c` of a flag `s`, to
 `r • g` in the summand of `s`. Every cell is the cell of its vertex set
 (`TauCeti.IntervalDiagram.flagCell_val_val_eq`). -/
--- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
--- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
-@[simp↓]
+-- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
+-- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
+@[simp]
 lemma constFlagComplexXInv_tmul {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
     (hp : #s = p + 1) (r : R) (g : G) :
-    (constFlagComplexXInv p).hom (Finsupp.single (flagCell hs hp) r ⊗ₜ g) =
+    DFunLike.coe (F := TauCeti.OrderedSimplicialChain (flagOrderComplex S) R p ⊗[R] G →ₗ[R]
+        (flagComplex ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G)).X p)
+        (constFlagComplexXInv p).hom (Finsupp.single (flagCell hs hp) r ⊗ₜ g) =
       (flagComplexι ((Functor.const (NonemptyInterval S)ᵒᵖ).obj G) hs hp).hom (r • g) := by
   rw [constFlagComplexXInv_def, ModuleCat.hom_ofHom, TensorProduct.lift.tmul, Finsupp.lsum_single,
     LinearMap.toSpanSingleton_apply, LinearMap.smul_apply, map_smul]

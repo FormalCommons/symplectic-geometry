@@ -291,12 +291,13 @@ theorem chainsCircleShear_def (w : PLCell.circle.orientation ⊤) (n : ℕ) :
 
 /-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` sends `r ⊗ x` to
 `r ⊗ SymplecticGeometry.MFSet.Family.intChainsCircleShear w n x`. -/
--- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
--- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
-@[simp↓]
+-- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
+-- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
+@[simp]
 theorem chainsCircleShear_tmul (w : PLCell.circle.orientation ⊤) {n : ℕ} (r : R)
     (x : G.circleShearBase.intChains n) :
-    G.chainsCircleShear R w n (r ⊗ₜ x) = r ⊗ₜ G.intChainsCircleShear w n x := by
+    DFunLike.coe (F := R ⊗[ℤ] G.circleShearBase.intChains n →ₗ[R] R ⊗[ℤ] G.intChains (n + 1))
+      (G.chainsCircleShear R w n) (r ⊗ₜ x) = r ⊗ₜ G.intChainsCircleShear w n x := by
   rw [chainsCircleShear_def, LinearMap.baseChange_tmul]
 
 /-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` commutes with the differentials of the
@@ -320,12 +321,13 @@ theorem chainsCircleShear_comp_chainsLof (w : PLCell.circle.orientation ⊤) {n 
 /-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` sends an element `x` of the summand over
 `R` of a generator `g` to the base change of `z ↦ z ⊗ w` at `x`, in the summand over `R` of the
 shift of `g`. -/
--- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
--- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
-@[simp↓]
+-- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
+-- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
+@[simp]
 theorem chainsCircleShear_chainsLof (w : PLCell.circle.orientation ⊤) {n : ℕ}
     (g : G.circleShearBase.Generator n) (x : R ⊗[ℤ] (B.cell g.idx).orientation ⊤) :
-    G.chainsCircleShear R w n (chainsLof R g x) =
+    DFunLike.coe (F := R ⊗[ℤ] G.circleShearBase.intChains n →ₗ[R] R ⊗[ℤ] G.intChains (n + 1))
+        (G.chainsCircleShear R w n) (chainsLof R g x) =
       chainsLof R g.circleShearShift (((B.cell g.idx).orientationProdCircle w).baseChange R x) :=
   LinearMap.congr_fun (chainsCircleShear_comp_chainsLof w g) x
 

@@ -65,20 +65,27 @@ lemma uliftFunctorObjULiftIso_def :
   (rfl)
 
 /-- `ModuleCat.uliftFunctorObjULiftIso` sends `ULift.up (ULift.up r)` to `ULift.up r`. -/
--- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
--- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
-@[simp↓]
+-- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
+-- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
+@[simp]
 lemma uliftFunctorObjULiftIso_hom_apply (r : R) :
-    (uliftFunctorObjULiftIso.{w, v, u} R).hom (ULift.up (ULift.up r)) = ULift.up r :=
+    DFunLike.coe (F := (uliftFunctor.{u} R).obj (of R (ULift.{v} R)) →ₗ[R] ULift.{max v u} R)
+      (α := (uliftFunctor.{u} R).obj (of R (ULift.{v} R)))
+      (uliftFunctorObjULiftIso.{w, v, u} R).hom.hom
+        (ULift.up (ULift.up r) : ULift.{u} (ULift.{v} R)) = ULift.up r :=
   uliftFunctorCompIso_hom_app_apply (of R R) (ULift.up (ULift.up r))
 
 /-- The inverse of `ModuleCat.uliftFunctorObjULiftIso` sends `ULift.up r` to
 `ULift.up (ULift.up r)`. -/
--- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
--- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
-@[simp↓]
+-- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
+-- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire. The
+-- equation is at the reduced type, so that `simp` closes it once both sides agree.
+@[simp]
 lemma uliftFunctorObjULiftIso_inv_apply (r : R) :
-    (uliftFunctorObjULiftIso.{w, v, u} R).inv (ULift.up r) = ULift.up (ULift.up r) :=
+    @Eq (ULift.{u} (ULift.{v} R))
+      (DFunLike.coe (F := ULift.{max v u} R →ₗ[R] (uliftFunctor.{u} R).obj (of R (ULift.{v} R)))
+        (uliftFunctorObjULiftIso.{w, v, u} R).inv.hom (ULift.up r))
+      (ULift.up (ULift.up r)) :=
   uliftFunctorCompIso_inv_app_apply (of R R) (ULift.up r)
 
 variable {R} in

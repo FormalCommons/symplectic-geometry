@@ -67,11 +67,15 @@ theorem dualIsoOfTensorIso_def (e : M ⊗ N ≅ L) :
 
 /-- Read through `TensorProduct.dualDistribEquiv`, `dualIsoOfTensorIso e` sends a functional `φ`
 on `L` to `φ ∘ e`. -/
--- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
--- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
-@[simp↓]
+-- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
+-- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
+@[simp]
 theorem dualDistribEquiv_dualIsoOfTensorIso_hom (e : M ⊗ N ≅ L) (φ : Module.Dual R L) :
-    TensorProduct.dualDistribEquiv R M N ((dualIsoOfTensorIso e).hom φ) = φ ∘ₗ e.hom.hom := by
+    TensorProduct.dualDistribEquiv R M N
+        (DFunLike.coe
+          (F := Module.Dual R L →ₗ[R] ↑(of R (Module.Dual R M) ⊗ of R (Module.Dual R N)))
+          (dualIsoOfTensorIso e).hom.hom φ) =
+      φ ∘ₗ e.hom.hom := by
   refine TensorProduct.ext' fun x y ↦ ?_
   simp only [dualIsoOfTensorIso_def, LinearEquiv.toModuleIso_hom, ConcreteCategory.hom_ofHom,
     LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
@@ -80,12 +84,14 @@ theorem dualDistribEquiv_dualIsoOfTensorIso_hom (e : M ⊗ N ≅ L) (φ : Module
 
 /-- The inverse of `dualIsoOfTensorIso e` sends `a ⊗ b` to the functional on `L` that takes
 `e (x ⊗ y)` to `a x * b y`. -/
--- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
--- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
-@[simp↓]
+-- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
+-- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire.
+@[simp]
 theorem dualIsoOfTensorIso_inv_tmul_apply (e : M ⊗ N ≅ L) (a : Module.Dual R M)
     (b : Module.Dual R N) (x : M) (y : N) :
-    (dualIsoOfTensorIso e).inv (a ⊗ₜ b) (e.hom (x ⊗ₜ y)) = a x * b y := by
+    DFunLike.coe (F := ↑(of R (Module.Dual R M) ⊗ of R (Module.Dual R N)) →ₗ[R] Module.Dual R L)
+      (α := ↑(of R (Module.Dual R M) ⊗ of R (Module.Dual R N))) (dualIsoOfTensorIso e).inv.hom
+      (a ⊗ₜ b : Module.Dual R M ⊗[R] Module.Dual R N) (e.hom (x ⊗ₜ y)) = a x * b y := by
   have h := dualDistribEquiv_dualIsoOfTensorIso_hom e ((dualIsoOfTensorIso e).inv (a ⊗ₜ b))
   rw [Iso.inv_hom_id_apply] at h
   have := LinearMap.congr_fun h (x ⊗ₜ y)
