@@ -40,7 +40,9 @@ along an equivariant morphism; in the module, along an intertwining map of repre
 which acts on `Hom(L, F)` by precomposition; and they are compatible with currying
 `Hom(L₁ ⊗ L₂, F) ≅ Hom(L₂, Hom(L₁, F))` (`CategoryTheory.Sheaf.sheafComposeIhomTensorIso`). Each
 of these maps is equivariant; on sections, the last is the naturality of internal currying along
-`σ₁(g⁻¹) ⊗ σ₂(g⁻¹)`, `CategoryTheory.MonoidalClosed.pre_tensorHom_app_comp_ihomCurry`.
+`σ₁(g⁻¹) ⊗ σ₂(g⁻¹)`, `CategoryTheory.MonoidalClosed.pre_tensorHom_app_comp_ihomCurry`. Twisting
+by a module with the trivial action and an isomorphism to `k` changes nothing: the evaluation at
+the preimage of `1` is equivariant.
 
 For a map `p : Y → X` with `p ∘ ρ g = p`, the pushforward `p_* φ` intertwines the actions of `G`
 on `p_* F₁` and `p_* F₂`, so it maps invariant sections to invariant sections. This is the
@@ -86,6 +88,9 @@ functorial in `φ`.
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app`: the
   maps of twists induced by an equivariant morphism of sheaves and by an intertwining map of
   representations, and currying, are equivariant.
+* `EquivariantStructure.isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app`:
+  for a module `L` with the trivial action and `i : L ≅ k`, the evaluation `Hom(L, F) ≅ F` at
+  `i⁻¹ 1` is equivariant from the twist to the structure of `F`.
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardMap`: the morphism of sheaves of
   invariant sections that an equivariant morphism induces, characterized by its composite with
   the inclusions into the pushforwards
@@ -720,6 +725,26 @@ theorem isHom_twist_sheafComposeIhomTensorIso_hom_app (σ₁ : Representation k 
       MonoidalClosed.ihom_map_comp_ihomCurry_assoc (ModuleCat.of k L₁) (ModuleCat.of k L₂)]
     rw [Functor.map_comp, Category.assoc]
     simp only [Presheaf.pushforward_obj_obj, sheafCompose_obj_obj, Functor.comp_obj])
+
+/-- For a module `L` with the trivial action and an isomorphism `i : L ≅ k`, the identification
+of `Hom(L, F)` with `F` by evaluation at `i⁻¹ 1`, the component at `F` of
+`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit i`, is equivariant from the twist of `e` by
+`L` to `e`. -/
+theorem isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app
+    (i : ModuleCat.of k L ≅ 𝟙_ (ModuleCat.{u} k)) :
+    IsHom (e.twist (Representation.trivial k G L)) e
+      ((Sheaf.sheafComposeIhomIsoOfIsoUnit i).hom.app F) where
+  comm g := NatTrans.ext (funext fun ⟨V⟩ ↦ by
+    ext φ
+    rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
+      ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+      Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply,
+      Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply]
+    -- a term: a section of `Hom(L, F)` is a linear map out of `L` only after unfolding, so the
+    -- goals that `rw` would produce do not typecheck without it; `σ g⁻¹` is the identity
+    refine Eq.trans ?_ (congrArg (fun f ↦ f (i.inv.hom 1))
+      (e.twist_iso_hom_app_apply (Representation.trivial k G L) g V φ)).symm
+    rfl)
 
 end Twist
 

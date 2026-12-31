@@ -12,6 +12,7 @@ public import SymplecticGeometry.LinearAlgebra.TensorProduct.Basis
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 import SymplecticGeometry.Topology.LocallyConstant.Units
 import SymplecticGeometry.LinearAlgebra.Basis.Int
+import SymplecticGeometry.Topology.Sheaves.Equivariant.Endomorphism
 
 /-!
 # The signs of the top strata on the regular loci
@@ -45,6 +46,14 @@ multiplication by a locally constant function on `Y_I^t` with values in the unit
 * `Orientation.topLineSign_of_apply_eq_neg`: the other generator, `-b ()`, gives `-topLineSign`.
 * `Orientation.topLineSign_eq_or_eq_neg`: any two generators give the same function or opposite
   ones, as the generators of `o_t` are `± b ()`.
+* `Orientation.isHom_topLineEnd`: the automorphism `topLineEnd` is `Γ_I`-equivariant, by the
+  equivariance `normalIso_isHom` of condition 3, that of `regStratumIicOrientationIso`
+  (`isHom_regStratumIicOrientationIso_hom`) and that of the evaluation at `1 ⊗ b ()`, as `Γ_I`
+  acts trivially on `k ⊗ o_t`
+  (`EquivariantStructure.isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app`).
+* `Orientation.topLineSign_restrictAction_apply`: `topLineSign` is invariant under the action of
+  `Γ_I` on `Y_I^t`, as the coefficient function of an equivariant endomorphism is
+  (`EquivariantStructure.IsHom.coeff_apply`).
 
 The same construction for a boundary stratum of dimension `d - 1` needs the orientation data of
 the boundary stratification, which is not here.
@@ -213,6 +222,60 @@ theorem topLineSign_eq_or_eq_neg (b b' : Module.Basis Unit ℤ (o.line t)) :
   rcases b.apply_unit_eq_or_eq_neg b' with h | h
   · exact .inl (by rw [show b' = b from Module.Basis.eq_of_apply_eq fun _ ↦ h])
   · exact .inr (o.topLineSign_of_apply_eq_neg I hdim h)
+
+/-- `topLineEnd` is `Γ_I`-equivariant, from the equivariant structure of the orientation sheaf of
+`Y_I^t` for the action of `Γ_I` restricted to `Y_I^t` to itself, once that sheaf is identified
+with `o_(Y_I^t)` through `orientationSheaf_def`. -/
+theorem isHom_topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    EquivariantStructure.IsHom
+      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
+          (σ.mapsTo_regLocusAct_regStratumIic I t)))
+      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
+          (σ.mapsTo_regLocusAct_regStratumIic I t)))
+      (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k).symm ≫
+        o.topLineEnd I hdim b ≫
+        eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k)) := by
+  have h := ((σ.isHom_regStratumIicOrientationIso_hom I k hdim).inv
+    (φ := σ.regStratumIicOrientationIso I k hdim ≪≫
+      eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k))).comp
+    (((EquivariantStructure.isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app
+      _ (o.topLineIsoUnit b)).inv
+      (φ := (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _)).comp
+      (o.normalIso_isHom I t))
+  convert h using 1
+  rw [topLineEnd_def, Iso.trans_inv, eqToIso.inv, Iso.app_inv]
+  simp only [Category.assoc]
+
+/-- **`topLineSign` is `Γ_I`-invariant.** Its value at the image `γ • y` of a point `y` of the
+closed stratum `Y_I^t` under an element `γ` of `Γ_I`, acting through the action of `Γ_I` on
+`X_I^reg` restricted to `Y_I^t`, is its value at `y`. -/
+theorem topLineSign_restrictAction_apply (b : Module.Basis Unit ℤ (o.line t))
+    (γ : (α : I) → Γ α) (y : σ.regStratumIic I t) :
+    o.topLineSign I hdim b
+        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
+          (σ.mapsTo_regLocusAct_regStratumIic I t) γ y) =
+      o.topLineSign I hdim b y := by
+  -- the equivariant structure lives on the orientation sheaf of `Y_I^t` as given by
+  -- `orientationSheaf_def`, so the coefficient function is moved along that equality
+  have key : ∀ (F' : (TopCat.of (σ.regStratumIic I t)).Sheaf (ModuleCat.{u} k))
+      (h : (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k = F')
+      (e : EquivariantStructure
+        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
+          (σ.mapsTo_regLocusAct_regStratumIic I t)) F'),
+      EquivariantStructure.IsHom e e
+        (eqToHom h.symm ≫ o.topLineEnd I hdim b ≫ eqToHom h) →
+      o.topLineSign I hdim b
+          (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
+            (σ.regStratumIic I t) (σ.mapsTo_regLocusAct_regStratumIic I t) γ y) =
+        o.topLineSign I hdim b y := by
+    rintro F' rfl e he
+    rw [eqToHom_refl, Category.id_comp, Category.comp_id] at he
+    rw [topLineSign_def]
+    exact he.coeff_apply _ γ y
+  exact key _ _ _ (o.isHom_topLineEnd I hdim b)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation
 
