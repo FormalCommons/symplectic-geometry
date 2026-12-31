@@ -148,6 +148,13 @@ def uliftFunctorObjULiftIso (X : Type w) [TopologicalSpace X] :
   isoOfHomeo (((of (ULift.{v} X)).uliftFunctorObjHomeo.{u}.symm.trans Homeomorph.ulift).trans
     Homeomorph.ulift.symm)
 
+/-- The definition of `TopCat.uliftFunctorObjULiftIso`. -/
+lemma uliftFunctorObjULiftIso_def (X : Type w) [TopologicalSpace X] :
+    uliftFunctorObjULiftIso.{w, v, u} X =
+      isoOfHomeo (((of (ULift.{v} X)).uliftFunctorObjHomeo.{u}.symm.trans
+        Homeomorph.ulift).trans Homeomorph.ulift.symm) :=
+  (rfl)
+
 /-- `TopCat.uliftFunctorObjULiftIso` sends a point of the lift of `ULift.{v} X` to the point of
 `ULift.{max v u} X` over the same point of `X`. -/
 -- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
