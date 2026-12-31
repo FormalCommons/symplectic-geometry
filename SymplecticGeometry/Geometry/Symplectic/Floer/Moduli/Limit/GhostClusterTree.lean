@@ -75,6 +75,11 @@ its limit configuration has two points at distance one.
   when the points, their limit and the centres are all translated by one vector.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isRescalingTree_recenter_iff`: such a tree stays one
   with its root pinned at another point.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.tendsto_center_of_notMem_range`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.tendsto_center_add_smul`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.tendsto_apply`: in such a tree, the
+  centres of every constant level, the points near them at a convergent rescaled position, and the
+  points `z a` all tend to the limit point.
 
 ## References
 
@@ -566,6 +571,33 @@ theorem recenter (h : T.IsRescalingTree z q φ e c ε) (w₁ : ℝ × ℝ) :
     rw [T.recenter_w_of_parent_eq_some w₁ hj]
     exact h.tendsto_point hj
   two_le_natCard := h.two_le_natCard
+
+/-- **The centres of a constant level tend to the limit point** `q` along `φ`. -/
+theorem tendsto_center_of_notMem_range (h : T.IsRescalingTree z q φ e c ε) {x : T.ι}
+    (hx : x ∉ range e) : Tendsto (fun ν ↦ c x (φ ν)) atTop (𝓝 q) := by
+  induction T.isAncestor_root x using IsAncestor.tail_induction_on with
+  | refl => exact h.tendsto_center_root
+  | @tail j i _ hij ih =>
+    have hj : j ∉ range e := fun ⟨a, ha⟩ ↦ h.parent_ne_some_apply a i (ha ▸ hij)
+    have hc := (ih hj).add ((h.tendsto_scale hj).smul (h.tendsto_center hx hij))
+    rw [zero_smul, add_zero] at hc
+    exact hc.congr fun ν ↦ by rw [smul_inv_smul₀ (h.scale_pos hj _).ne', add_sub_cancel]
+
+/-- **Points near the centres of a constant level tend to the limit point.** For a constant
+level `x` and points `w ν` that converge, the points `c x + ε x • w` tend to `q` along `φ`. -/
+theorem tendsto_center_add_smul (h : T.IsRescalingTree z q φ e c ε) {x : T.ι}
+    (hx : x ∉ range e) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w')) :
+    Tendsto (fun ν ↦ c x (φ ν) + ε x (φ ν) • w ν) atTop (𝓝 q) := by
+  simpa using (h.tendsto_center_of_notMem_range hx).add ((h.tendsto_scale hx).smul hw)
+
+/-- **The points tend to the limit point** `q` along `φ`: each `z a` is the centre of its
+parent plus the parent's scale times a rescaled difference that converges. -/
+theorem tendsto_apply (h : T.IsRescalingTree z q φ e c ε) (a : s) :
+    Tendsto (fun ν ↦ z a (φ ν)) atTop (𝓝 q) := by
+  obtain ⟨j, hj⟩ := T.exists_parent_eq_some (h.apply_ne_root a)
+  have hj' := h.notMem_range_of_parent_apply_eq_some hj
+  refine (h.tendsto_center_add_smul hj' (h.tendsto_point hj)).congr fun ν ↦ ?_
+  rw [smul_inv_smul₀ (h.scale_pos hj' _).ne', add_sub_cancel]
 
 end IsRescalingTree
 
