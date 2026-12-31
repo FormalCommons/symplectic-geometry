@@ -199,7 +199,7 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I ‚ä
   -- Unfold the isomorphism into its steps and compose their equivariance: the identification
   -- `h1`, the move of the twist past the pullback to `W_IJ`, the middle `hM`, then `h4` and `h5`.
   rw [regLocusOrientationSheafEquivariantStructure_def,
-    regLocusOrientationSheafEquivariantStructure_def, regZeroSetSliceNormalOrientationIso_def]
+    regLocusOrientationSheafEquivariantStructure_def, regZeroSetSliceNormalOrientationIso_eq]
   simp only [EquivariantStructure.restrict_def] at hM ‚ä¢
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom,
     regLocusSliceNormalOrientationIso_hom]

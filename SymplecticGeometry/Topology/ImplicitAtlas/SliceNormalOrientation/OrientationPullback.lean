@@ -293,7 +293,7 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrie
     (RI := 𝒜'.regLocusOrientationPullbackIso 𝒜 k hI hφI)
     (Φ := 𝒜.regLocusSliceNormalOrientationIso k h)
     (Φ' := 𝒜'.regLocusSliceNormalOrientationIso k h) (hC := hC)
-  rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
+  rw [regZeroSetSliceNormalOrientationIso_eq, regZeroSetSliceNormalOrientationIso_eq,
     regZeroSetOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_def]
   exact key
 

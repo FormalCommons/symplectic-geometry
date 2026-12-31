@@ -41,8 +41,8 @@ through `Y` to the pullback of that of `X_I^reg` through `Y'` along the footprin
 `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint : Y ↓∩ C → Y'`.
 
 The slice comparison over the regular zeros, `regZeroSetSliceNormalOrientationIso` in
-`SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`, is the pullback of this isomorphism
-to the regular zeros of the slice.
+`SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`, is defined as this isomorphism
+for the regular zero sets, `Y = Z_J` and `Y' = Z_I`.
 
 ## References
 

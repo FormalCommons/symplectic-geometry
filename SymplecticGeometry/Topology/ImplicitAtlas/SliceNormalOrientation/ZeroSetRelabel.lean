@@ -27,7 +27,7 @@ at `J` inside the twist and by the identification
 `LinearEquiv.piFinsetMap` and `LinearEquiv.piFinsetCongr`.
 
 The comparison over the regular zeros is the restriction of the one on the slices of the regular
-loci (`regZeroSetSliceNormalOrientationIso_def`), and the comparison of the regular zero sets is
+loci (`regZeroSetSliceNormalOrientationIso_eq`), and the comparison of the regular zero sets is
 the restriction of the one of the regular loci (`regZeroSetRelabelOrientationIso_def`). So the
 statement is the restriction to the regular zeros of the same compatibility on the slices of the
 regular loci,
@@ -122,7 +122,7 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRela
       ((𝒜.relabel f hf).regZeroSetSliceNormalOrientationIso k h).hom := by
   have hC := 𝒜.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso
     f hf k h
-  rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
+  rw [regZeroSetSliceNormalOrientationIso_eq, regZeroSetSliceNormalOrientationIso_eq,
     regZeroSetRelabelOrientationIso_def, regZeroSetRelabelOrientationIso_def]
   exact TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm
     (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp (Finset.map_subset_map.2 h))
