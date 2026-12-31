@@ -38,9 +38,6 @@ identification, the action `EquivariantStructure.kPushforwardAction` of `g` on t
   statement, for the K-sheaf of `c^* P` with the structure `e.pullback c _`.
 * `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp`: the
   statement for `Hom(L, c^* P)` with the twisted structure, for a finitely presented `L`.
-* `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_eq`: the
-  same for a sheaf `P` that is only equal to the sheaf of `R`, with its own equivariant
-  structure, read in `R` through that equality.
 * `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso`: the
   same for a sheaf `P` with its own equivariant structure and an isomorphism to the sheaf of `R`,
   read in `R` through that isomorphism.
@@ -327,44 +324,6 @@ theorem twist_pullback_kPushforwardAction_app_comp (g : G) (K : Compacts W)
       (ihom (ModuleCat.of k L)) ((KSheaf.pullback c hc).obj R) U _ hU _)).trans ?_
     exact (Functor.map_comp_assoc _ _ _ _).symm
   · exact (Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))
-
-/-- **The action of `g` on the K-sheaf of a twisted pullback, for a sheaf equal to that of `R`.**
-The form of `twist_pullback_kPushforwardAction_app_comp` for a sheaf `P` on `Y` with
-`hP : P = (sheafEquivKSheaf _ Y).inverse.obj R` and an equivariant structure `e'` on `P`. The map
-`Φ` is then preceded by `Hom(L, c^* -)` of `eqToHom hP`, and the hypothesis on `a` reads the
-sections of `P` in `R` through `hP`. -/
-theorem twist_pullback_kPushforwardAction_app_comp_of_eq {P : TopCat.Sheaf (ModuleCat.{u} k) Y}
-    (hP : P = (sheafEquivKSheaf (ModuleCat.{u} k) Y).inverse.obj R)
-    (e' : EquivariantStructure ρ P) (g : G) (K : Compacts W)
-    (a : R.obj.obj (op ((Compacts.properPreimage hpp K).map c c.hom.continuous)) ⟶
-      R.obj.obj (op ((Compacts.properPreimage hpp K).map c c.hom.continuous)))
-    (ha : ∀ (V : Opens Y)
-      (hV : (((Compacts.properPreimage hpp K).map c c.hom.continuous : Compacts Y) : Set Y) ⊆ V)
-      (hV' : (((Compacts.properPreimage hpp K).map c c.hom.continuous : Compacts Y) : Set Y) ⊆
-        (Opens.map (actionHom ρ g)).obj V),
-      (e'.iso g).hom.app (op V) ≫ eqToHom (congrArg (fun F ↦ F.presheaf.obj (op V)) hP) ≫
-          R.obj.kRestrict V _ hV =
-        eqToHom (congrArg (fun F ↦ F.presheaf.obj (op ((Opens.map (actionHom ρ g)).obj V))) hP) ≫
-          R.obj.kRestrict _ _ hV' ≫ a) :
-    (((e'.pullback c hcσ).twist τ).kPushforwardAction p hp hpp g).app (op K) ≫
-        ((sheafEquivKSheaf _ X).functor.map
-            ((sheafCompose _ (ihom (ModuleCat.of k L))).map
-                ((Sheaf.pullback (ModuleCat.{u} k) c).map (eqToHom hP)) ≫
-              (KSheaf.sheafComposePullbackIso (ihom (ModuleCat.of k L)) hc R).hom) ≫
-          (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
-        eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
-        (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)) =
-      ((sheafEquivKSheaf _ X).functor.map
-            ((sheafCompose _ (ihom (ModuleCat.of k L))).map
-                ((Sheaf.pullback (ModuleCat.{u} k) c).map (eqToHom hP)) ≫
-              (KSheaf.sheafComposePullbackIso (ihom (ModuleCat.of k L)) hc R).hom) ≫
-          (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
-        eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
-        (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)) ≫
-        (ihom (ModuleCat.of k L)).map a ≫ (MonoidalClosed.pre (ModuleCat.ofHom (τ g⁻¹))).app _ := by
-  subst hP
-  rw [eqToHom_refl, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
-  exact e'.twist_pullback_kPushforwardAction_app_comp hc hcσ p hp hpp τ g K a ha
 
 /-- **The action of `g` on the K-sheaf of a twisted pullback, for a sheaf isomorphic to that of
 `R`.** The form of `twist_pullback_kPushforwardAction_app_comp` for a sheaf `P` on `Y` with an

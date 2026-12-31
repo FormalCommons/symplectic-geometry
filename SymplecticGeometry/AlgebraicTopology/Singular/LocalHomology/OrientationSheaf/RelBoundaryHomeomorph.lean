@@ -197,7 +197,8 @@ theorem orientationRelBoundarySheafToOrientationSheaf_naturality
   -- the left side is the component at `{y}` of the transported section, that is, the map of
   -- local homology of `φ` applied to the component at `{p}`
   refine (whisker_eq _ ((germ_orientationRelBoundarySheafStalkIso_hom k N hf y.val W hy).trans
-    (eqToHom_orientationRelBoundarySheaf_presheaf_comp_kRestrict k N hf W {y.val} _))).trans
+    (TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
+      (orientationRelBoundaryKSheaf k N hf) _ _))).trans
     ((orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict k hf φ hφ W {y.val}
       (Set.singleton_subset_iff.2 hy) {p.val} (Set.singleton_subset_iff.2 hpW) hKL).trans ?_)
   -- so is the right side, by the stalk map of `𝔬_rel ⟶ 𝔬_M` at `p`
@@ -207,7 +208,8 @@ theorem orientationRelBoundarySheafToOrientationSheaf_naturality
     (stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf_comp_hom_assoc k M hf p
       _)).trans ?_)
   exact (germ_orientationRelBoundarySheafStalkIso_hom_assoc k M hf p.val _ hpW _).trans
-    (eqToHom_orientationRelBoundarySheaf_presheaf_comp_kRestrict_assoc k M hf _ {p.val} _ _)
+    (TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
+      (orientationRelBoundaryKSheaf k M hf) _ _)
 
 /-- For a homeomorphism `φ : M ≃ₜ N` of Hausdorff spaces charted on the half-space
 `{x | 0 ≤ f x}`, `f ≠ 0`, the transport `orientationRelBoundarySheafPushforwardIso` of the relative

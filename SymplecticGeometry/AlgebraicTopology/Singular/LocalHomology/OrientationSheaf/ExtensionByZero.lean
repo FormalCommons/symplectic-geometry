@@ -259,7 +259,8 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
   -- a term, not `rw`: the object between the two components on the right is spelled differently
   -- in the goal and in the lemma, and agrees only by unfolding `orientationRelBoundaryKSheaf`
   exact h.trans
-    (eqToHom_orientationRelBoundarySheaf_presheaf_comp_kRestrict_assoc k M hf _ _ _ _).symm
+    (TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
+      (orientationRelBoundaryKSheaf k M hf) _ _).symm
 
 /-- `orientationRelBoundarySheafRestrictIso_hom_app_kRestrict`
 composed on the right with a morphism `h`. -/
