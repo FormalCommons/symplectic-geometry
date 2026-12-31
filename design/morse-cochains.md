@@ -318,17 +318,17 @@ corrects the lines above. Then, for critical points `p`, `q`, orientations
   `Gradient/Transversality.lean`), `weberSign_neg_left`,
   `weberSign_neg_right`, `weberSign_negGradientFlow` (constant along the
   trajectory).
-- `mescherSign g hf op oq z : ℤ`: orient $T_zW^s(q)$ from (b) and an
+- `mescherSign g hf hp hq op oq hpq hz : ℤ`: orient $T_zW^s(q)$ from (b) and an
   orientation of $T_zM$ by `Orientation.shortExactLeft`, then
   $T_zW^u(p)\cap T_zW^s(q)$ by `Orientation.shortExactLeft` on
   $0\to U\cap S\to U\times S\to T_zM\to0$, $v\mapsto(v,-v)$,
   $(a,b)\mapsto a+b$, with the product orientation of $U\times S$; the
   sign is $+1$ when $-\nabla f(z)$ is a positive basis of that line
-  (`Orientation.signBasis`). The orientation of $T_zM$ is a fixed choice;
+  (`Orientation.linearMapSign` of $t\mapsto t(v,-v)$). The orientation of $T_zM$ is a fixed choice;
   `mescherSign_eq_of_orientation` shows that any other gives the same
   sign. `mescherSign_neg_left`, `mescherSign_neg_right`.
 - `mescherSign_eq_neg_one_pow_mul_weberSign`:
-  `mescherSign g hf op oq z = (-1) ^ (ind q * (n - ind q)) * weberSign g hf op oq z`.
+  `mescherSign g hf hp hq op oq hpq hz = (-1) ^ (ind q * (n - ind q)) * weberSign g hf hp hq op oq hpq hz`.
   The proof moves the lifts of the normal space past the stable space:
   `Orientation.shortExact_shortExact`, `Orientation.map_prodComm_prod`,
   `Orientation.transverse_shortExact_singleton`.
@@ -343,7 +343,7 @@ corrects the lines above. Then, for critical points `p`, `q`, orientations
   cancellation of `Ends.lean`, hold whichever orientation is taken.
 - `trajectoryLineMap g hf p q z : unstableOrientationLine g hf q R →ₗ[R] unstableOrientationLine g hf p R`,
   with `trajectoryLineMap_apply`: for every `op` and `oq`, the image of
-  `a` takes the value `mescherSign g hf op oq z • a oq` at `op`.
+  `a` takes the value `mescherSign g hf hp hq op oq hpq hz • a oq` at `op`.
   `trajectoryLineMap_negGradientFlow`: it is constant along the
   trajectory.
 
@@ -499,7 +499,7 @@ Issues 1 and 2 can start at once.
 
 ## References
 
-* [M. Mescher, *Perturbed gradient flow trees and A∞-algebra structures on
+* [S. Mescher, *Perturbed gradient flow trees and A∞-algebra structures on
   Morse cochain complexes*, arXiv:1611.07916][Mescher2016], Definition 1.2,
   Theorem 5.26 and Appendix A.1.
 * [J. Weber, *The Morse–Witten complex via dynamical systems*, Expo. Math.
