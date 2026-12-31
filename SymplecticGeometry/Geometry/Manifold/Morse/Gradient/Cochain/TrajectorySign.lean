@@ -11,7 +11,7 @@ import SymplecticGeometry.LinearAlgebra.Orientation.LinearMapSign
 import TauCeti.LinearAlgebra.Orientation.Prod
 
 /-!
-# Weber's sign of a trajectory of the negative gradient flow
+# Weber's and Mescher's signs of a trajectory of the negative gradient flow
 
 Let `M` be a compact boundaryless manifold modelled on a finite-dimensional real space `E`, `g` a
 smooth Riemannian metric on `M`, and `f` a `C²` function. Let `p` and `q` be nondegenerate
@@ -36,9 +36,30 @@ This is Weber's characteristic sign [Weber2006, Definition 4.2]. Weber splits th
 manifolds only at critical points of positive index. Here `oq` may be either orientation of the
 zero space at a minimum `q`, and Weber's sign is the one for the positive orientation.
 
+Mescher's sign of `z` (`SymplecticGeometry.mescherSign`) compares the velocity `-∇f z` with an
+orientation of the line `T_z W^u(p) ∩ T_z W^s(q)`. Fix an orientation `oM` of `T_z M`. The tangent
+space `T_z W^s(q)` is oriented (`SymplecticGeometry.stableSetOrientation`) so that, followed by the
+coorientation `stableCoorientation`, it gives `oM` (`Orientation.shortExactLeft`). If the two
+tangent spaces span `T_z M`, the sum map `(a, b) ↦ a + b` from `T_z W^u(p) × T_z W^s(q)` onto
+`T_z M` (`SymplecticGeometry.unstableStableTangentSum`) has as kernel
+the line `T_z W^u(p) ∩ T_z W^s(q)`, embedded by `v ↦ (v, -v)`, and the kernel is oriented
+(`SymplecticGeometry.mescherOrientation`) so that, followed by `oM`, it gives the product
+orientation of `T_z W^u(p) × T_z W^s(q)`. The sign is `1` when `(-∇f z, ∇f z)` is a positive basis
+of the kernel and `-1` when it is a negative one; it is `0` where the sets are not transverse.
+Reversing `oM` reverses both the orientation of `T_z W^s(q)` and that of `T_z M`, so the sign does
+not depend on `oM` (`SymplecticGeometry.mescherSign_eq_of_orientation`). This is the convention
+that [Mescher2016, Appendix A.1] uses for the signs of rigid trajectories, with the orientation of
+`T_z W^s(q)` read from Weber's coorientation and a pointwise orientation of `T_z M` in place of an
+orientation of `M`.
+
 ## Main definitions
 
 * `SymplecticGeometry.weberSign`: Weber's sign of a point of `W^u(p) ∩ W^s(q)`.
+* `SymplecticGeometry.stableSetOrientation`: the orientation of `T_z W^s(q)` induced by the
+  coorientation and an orientation of `T_z M`.
+* `SymplecticGeometry.unstableStableTangentSum`, `SymplecticGeometry.mescherOrientation`: the sum
+  map `T_z W^u(p) × T_z W^s(q) → T_z M` and Mescher's orientation of its kernel.
+* `SymplecticGeometry.mescherSign`: Mescher's sign of a point of `W^u(p) ∩ W^s(q)`.
 
 ## Main results
 
@@ -49,7 +70,15 @@ zero space at a minimum `q`, and Weber's sign is the one for the positive orient
 * `SymplecticGeometry.weberSign_negGradientFlow`: it is constant along each trajectory;
 * `SymplecticGeometry.IsMorseSmaleGradient.weberSign_eq_one_iff`,
   `SymplecticGeometry.IsMorseSmaleGradient.weberSign_eq_neg_one_iff`: in index difference one, the
-  sign is the orientation of the zero-dimensional level slice through `z`.
+  sign is the orientation of the zero-dimensional level slice through `z`;
+* `SymplecticGeometry.IsMorseSmaleGradient.mescherSign_eq_one_or_eq_neg_one`: for a Morse–Smale
+  negative gradient, Mescher's sign is `±1`;
+* `SymplecticGeometry.mescherSign_of_surjective`: where the sets meet transversally, it is `1`
+  exactly when the velocity is a positive basis of the kernel of the sum map;
+* `SymplecticGeometry.mescherSign_eq_of_orientation`: it does not depend on the orientation of
+  `T_z M`;
+* `SymplecticGeometry.mescherSign_neg_left`, `SymplecticGeometry.mescherSign_neg_right`: it
+  reverses with `op` and with `oq`.
 
 ## Implementation notes
 
@@ -73,6 +102,9 @@ sign (`Orientation.linearMapSign_prod_eq_of_mul_pos`).
 * [J. Weber, *The Morse–Witten complex via dynamical systems*, Expo. Math. 24 (2006),
   127–159][Weber2006], §3.4 and Proposition 3.10 (the induced orientations of the connecting
   manifolds), Definition 4.2 (the characteristic sign of a trajectory).
+* [S. Mescher, *Perturbed gradient flow trees and A∞-algebra structures on Morse cochain
+  complexes*, arXiv:1611.07916][Mescher2016], Appendix A.1 (the orientation conventions for
+  Mescher's sign).
 -/
 
 public section
@@ -239,6 +271,323 @@ theorem weberSign_negGradientFlow
       rw [Fintype.card_fin, finrank_prod_quotient_span_mtangentConeAt_stableSet g hf hq hz.2]) hnv
     (by rw [hav, hbv]; exact mul_pos (neg_pos.2 h₂) (neg_pos.2 h₁))
 
+/-! ### Mescher's sign -/
+
+variable (g) in
+/-- **The orientation of the stable set at a point.** For a nondegenerate critical point `q`, an
+orientation `oq` of its unstable tangent space, a point `z` of `W^s(q)` and an orientation `oM`
+of `T_z M`, the orientation of the tangent space `T_z W^s(q)` (the span of the tangent cone of
+`W^s(q)` at `z`) for which `oM` is the subspace-first orientation (`Orientation.shortExact`) of
+`0 → T_z W^s(q) → T_z M → T_z M ⧸ T_z W^s(q) → 0` with the coorientation
+`stableCoorientation g hf hq oq hz` on the quotient. -/
+noncomputable def stableSetOrientation (hz : z ∈ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E))) :
+    Orientation ℝ
+      (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z))
+      (Fin (Module.finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f q)) :=
+  Orientation.shortExactLeft (Submodule.injective_subtype _)
+    (LinearMap.exact_subtype_mkQ _)
+    (Submodule.mkQ_surjective _)
+    (finrank_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz)
+    (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz)
+    (oM.reindex ℝ _ (finCongr (Nat.sub_add_cancel manifoldMorseIndex_le_finrank).symm))
+    (stableCoorientation g hf hq oq hz)
+
+/-- The defining property of `SymplecticGeometry.stableSetOrientation`: with the coorientation
+of `W^s(q)` on the quotient, it induces the given orientation of `T_z M`. -/
+theorem shortExact_stableSetOrientation (hz : z ∈ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E))) :
+    Orientation.shortExact (Submodule.injective_subtype _)
+        (LinearMap.exact_subtype_mkQ _)
+        (Submodule.mkQ_surjective _) (stableSetOrientation g hf hq oq hz oM)
+        (stableCoorientation g hf hq oq hz)
+        (finrank_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz)
+        (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz) =
+      oM.reindex ℝ _ (finCongr (Nat.sub_add_cancel manifoldMorseIndex_le_finrank).symm) :=
+  Orientation.shortExact_shortExactLeft _ _ _ _ _ _ _
+
+/-- Reversing the orientation of `q` reverses the orientation of the stable set. -/
+@[simp]
+theorem stableSetOrientation_neg_left (hz : z ∈ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E))) :
+    stableSetOrientation g hf hq (-oq) hz oM = -stableSetOrientation g hf hq oq hz oM := by
+  rw [stableSetOrientation, stableSetOrientation, stableCoorientation_neg,
+    Orientation.shortExactLeft_neg_right]
+
+/-- Reversing the orientation of `T_z M` reverses the orientation of the stable set. -/
+@[simp]
+theorem stableSetOrientation_neg_right (hz : z ∈ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E))) :
+    stableSetOrientation g hf hq oq hz (-oM) = -stableSetOrientation g hf hq oq hz oM := by
+  rw [stableSetOrientation, stableSetOrientation, Orientation.reindex_neg,
+    Orientation.shortExactLeft_neg_left]
+
+variable (g) in
+/-- The sum map `T_z W^u(p) × T_z W^s(q) → T_z M`, `(a, b) ↦ a + b`, on the tangent spaces (spans
+of the tangent cones) of the unstable set of `p` and of the stable set of `q` at `z`. Its kernel
+is `T_z W^u(p) ∩ T_z W^s(q)`, embedded by `v ↦ (v, -v)`. -/
+noncomputable def unstableStableTangentSum (p q z : M) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z) ×
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z) →ₗ[ℝ]
+      E :=
+  (Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype.coprod
+    (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)).subtype
+
+/-- The sum map adds the two components. -/
+@[simp]
+theorem unstableStableTangentSum_apply (p q z : M)
+    (x : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z) ×
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)) :
+    unstableStableTangentSum g hf p q z x = (x.1 : E) + x.2 :=
+  (rfl)
+
+/-- The sum map is onto exactly when the tangent spaces of `W^u(p)` and `W^s(q)` at `z` span
+`T_z M`, that is, when the two sets meet transversally at `z`. -/
+theorem surjective_unstableStableTangentSum_iff (p q z : M) :
+    Function.Surjective (unstableStableTangentSum g hf p q z) ↔
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z) ⊔
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z) = ⊤ := by
+  rw [← LinearMap.range_eq_top, unstableStableTangentSum, LinearMap.range_coprod,
+    Submodule.range_subtype, Submodule.range_subtype]
+
+include hp hq hpq in
+/-- **The kernel of the sum map is a line.** When the sum map is onto and `ind p = ind q + 1`,
+the kernel of `unstableStableTangentSum g hf p q z` has dimension one. -/
+theorem finrank_ker_unstableStableTangentSum
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (h : Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    Module.finrank ℝ (LinearMap.ker (unstableStableTangentSum g hf p q z)) = 1 := by
+  have h₁ := (LinearMap.exact_subtype_ker_map _).finrank_eq_add (Submodule.injective_subtype _) h
+  have h₂ : manifoldMorseIndex 𝓘(ℝ, E) f q ≤ Module.finrank ℝ E := manifoldMorseIndex_le_finrank
+  rw [Module.finrank_prod, finrank_span_mtangentConeAt_unstableSet_negGradientFlow g hf hp hz.1,
+    finrank_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.2] at h₁
+  omega
+
+variable (g) in
+/-- **Mescher's orientation of `T_z W^u(p) ∩ T_z W^s(q)`.** Given an orientation `oM` of `T_z M`,
+and assuming the sum map `unstableStableTangentSum g hf p q z` is onto, the orientation of its
+kernel for which the subspace-first orientation (`Orientation.shortExact`) of
+`0 → ker → T_z W^u(p) × T_z W^s(q) → T_z M → 0`, with `oM` on `T_z M`, is the product
+orientation of `unstableSetOrientation g hf hp op` and `stableSetOrientation g hf hq oq oM`. It
+does not depend on `oM` (`SymplecticGeometry.mescherOrientation_eq_of_orientation`). -/
+noncomputable def mescherOrientation
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E)))
+    (h : Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    Orientation ℝ (LinearMap.ker (unstableStableTangentSum g hf p q z)) (Fin 1) :=
+  Orientation.shortExactLeft (Submodule.injective_subtype _) (LinearMap.exact_subtype_ker_map _) h
+    (finrank_ker_unstableStableTangentSum hf hp hq hpq hz h) (rfl : _ = Module.finrank ℝ E)
+    (Orientation.reindex ℝ _
+      (finCongr (by have := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, E)) (f := f) (x := q); omega))
+      ((unstableSetOrientation g hf hp op hz.1).prod (stableSetOrientation g hf hq oq hz.2 oM)
+        (finrank_span_mtangentConeAt_unstableSet_negGradientFlow g hf hp hz.1)
+        (finrank_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.2)))
+    oM
+
+/-- The defining property of `SymplecticGeometry.mescherOrientation`: with `oM` on `T_z M`, it
+induces the product orientation of `T_z W^u(p) × T_z W^s(q)`. -/
+theorem shortExact_mescherOrientation
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E)))
+    (h : Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    Orientation.shortExact (Submodule.injective_subtype _) (LinearMap.exact_subtype_ker_map _) h
+        (mescherOrientation g hf hp hq op oq hpq hz oM h) oM
+        (finrank_ker_unstableStableTangentSum hf hp hq hpq hz h) (rfl : _ = Module.finrank ℝ E) =
+      Orientation.reindex ℝ _
+        (finCongr (by
+          have := manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, E)) (f := f) (x := q); omega))
+        ((unstableSetOrientation g hf hp op hz.1).prod (stableSetOrientation g hf hq oq hz.2 oM)
+          (finrank_span_mtangentConeAt_unstableSet_negGradientFlow g hf hp hz.1)
+          (finrank_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.2)) :=
+  Orientation.shortExact_shortExactLeft _ _ _ _ _ _ _
+
+/-- **Mescher's orientation does not depend on the orientation of `T_z M`.** Reversing `oM`
+reverses both the orientation of `T_z W^s(q)` and that of the quotient `T_z M`. -/
+theorem mescherOrientation_eq_of_orientation
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (oM oM' : Orientation ℝ E (Fin (Module.finrank ℝ E)))
+    (h : Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    mescherOrientation g hf hp hq op oq hpq hz oM h =
+      mescherOrientation g hf hp hq op oq hpq hz oM' h := by
+  rcases oM'.eq_or_eq_neg oM (Nat.card_fin _) with rfl | rfl
+  · rfl
+  · rw [mescherOrientation, mescherOrientation, stableSetOrientation_neg_right,
+      Orientation.prod_neg_right, Orientation.reindex_neg, Orientation.shortExactLeft_neg_left,
+      Orientation.shortExactLeft_neg_right]
+    exact (neg_neg (G := Orientation ℝ (LinearMap.ker (unstableStableTangentSum g hf p q z))
+      (Fin 1)) _).symm
+
+/-- Reversing the orientation of `p` reverses Mescher's orientation. -/
+@[simp]
+theorem mescherOrientation_neg_left
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E)))
+    (h : Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    mescherOrientation g hf hp hq (-op) oq hpq hz oM h =
+      -mescherOrientation g hf hp hq op oq hpq hz oM h := by
+  rw [mescherOrientation, mescherOrientation, unstableSetOrientation_neg,
+    Orientation.prod_neg_left, Orientation.reindex_neg, Orientation.shortExactLeft_neg_left]
+
+/-- Reversing the orientation of `q` reverses Mescher's orientation. -/
+@[simp]
+theorem mescherOrientation_neg_right
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E)))
+    (h : Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    mescherOrientation g hf hp hq op (-oq) hpq hz oM h =
+      -mescherOrientation g hf hp hq op oq hpq hz oM h := by
+  rw [mescherOrientation, mescherOrientation, stableSetOrientation_neg_left,
+    Orientation.prod_neg_right, Orientation.reindex_neg, Orientation.shortExactLeft_neg_left]
+
+variable (g) in
+/-- The velocity `-∇f z` of the trajectory through a point `z` of `W^u(p) ∩ W^s(q)`, as the
+element `(-∇f z, ∇f z)` of the kernel of the sum map `unstableStableTangentSum g hf p q z`. -/
+noncomputable def mescherVelocity
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    LinearMap.ker (unstableStableTangentSum g hf p q z) :=
+  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  ⟨(⟨-mgradient 𝓘(ℝ, E) f z, span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf
+      (neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz)⟩,
+    ⟨mgradient 𝓘(ℝ, E) f z, neg_neg (mgradient 𝓘(ℝ, E) f z) ▸ neg_mem
+      (Submodule.span_mono (mtangentConeAt_mono inter_subset_right z)
+        (neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz))⟩),
+    by rw [LinearMap.mem_ker, unstableStableTangentSum_apply]; exact neg_add_cancel _⟩
+
+/-- The first component of `SymplecticGeometry.mescherVelocity` is the velocity `-∇f z`. -/
+@[simp]
+theorem coe_fst_mescherVelocity
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ((mescherVelocity g hf hz).val.1 : E) = -mgradient 𝓘(ℝ, E) f z :=
+  (rfl)
+
+/-- The second component of `SymplecticGeometry.mescherVelocity` is `∇f z`. -/
+@[simp]
+theorem coe_snd_mescherVelocity
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ((mescherVelocity g hf hz).val.2 : E) = mgradient 𝓘(ℝ, E) f z :=
+  (rfl)
+
+/-- The velocity does not vanish on a trajectory between different critical points. -/
+theorem mescherVelocity_ne_zero (hne : p ≠ q)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    mescherVelocity g hf hz ≠ 0 := by
+  intro h0
+  have h := congrArg (fun x : LinearMap.ker (unstableStableTangentSum g hf p q z) ↦
+    (x.val.2 : E)) h0
+  exact mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hne hz h
+
+include hp hq hpq in
+/-- Where the sum map is onto, `t ↦ t • (-∇f z, ∇f z)` is an isomorphism from `ℝ` onto its
+kernel: the velocity is nonzero and the kernel is a line. -/
+theorem bijective_toSpanSingleton_mescherVelocity
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (h : Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    Function.Bijective (LinearMap.toSpanSingleton ℝ _ (mescherVelocity g hf hz)) := by
+  have hne : p ≠ q := by rintro rfl; omega
+  have hi : Function.Injective (LinearMap.toSpanSingleton ℝ _ (mescherVelocity g hf hz)) :=
+    LinearMap.ker_eq_bot.1 (LinearMap.ker_toSpanSingleton ℝ (mescherVelocity_ne_zero hf hne hz))
+  exact ⟨hi, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (by
+    rw [Module.finrank_self, finrank_ker_unstableStableTangentSum hf hp hq hpq hz h])).1 hi⟩
+
+variable (g) in
+open scoped Classical in
+/-- **Mescher's sign of a trajectory.** For nondegenerate critical points `p` and `q` with
+`ind p = ind q + 1`, orientations `op` and `oq` of their unstable tangent spaces, and a point `z`
+of `W^u(p) ∩ W^s(q)` at which the two sets meet transversally, the sign
+(`Orientation.linearMapSign`) of `t ↦ t • (-∇f z, ∇f z)` from `ℝ`, with its standard orientation,
+to the line `T_z W^u(p) ∩ T_z W^s(q)` with Mescher's orientation `mescherOrientation`, for a fixed
+orientation of `T_z M`: `1` when the velocity `-∇f z` is a positive basis of that line, `-1`
+when it is a negative one. It is `0` where the sets do not meet transversally. Any orientation of
+`T_z M` gives the same sign (`SymplecticGeometry.mescherSign_eq_of_orientation`). This is
+Mescher's sign [Mescher2016, Appendix A.1]. -/
+noncomputable def mescherSign
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) : ℤ :=
+  if h : Function.Surjective (unstableStableTangentSum g hf p q z) then
+    Orientation.linearMapSign (Module.Basis.singleton (Fin 1) ℝ).orientation
+      (mescherOrientation g hf hp hq op oq hpq hz
+        (Module.finBasisOfFinrankEq ℝ E rfl).orientation h)
+      (LinearMap.toSpanSingleton ℝ _ (mescherVelocity g hf hz))
+  else 0
+
+open scoped Classical in
+/-- The defining formula of `SymplecticGeometry.mescherSign`. -/
+theorem mescherSign_def
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    mescherSign g hf hp hq op oq hpq hz =
+      if h : Function.Surjective (unstableStableTangentSum g hf p q z) then
+        Orientation.linearMapSign (Module.Basis.singleton (Fin 1) ℝ).orientation
+          (mescherOrientation g hf hp hq op oq hpq hz
+            (Module.finBasisOfFinrankEq ℝ E rfl).orientation h)
+          (LinearMap.toSpanSingleton ℝ _ (mescherVelocity g hf hz))
+      else 0 :=
+  (rfl)
+
+/-- **Mescher's sign does not depend on the orientation of `T_z M`.** Where the sets meet
+transversally, it is the sign of `t ↦ t • (-∇f z, ∇f z)` for Mescher's orientation built from any
+orientation `oM` of `T_z M`. -/
+theorem mescherSign_eq_of_orientation
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E)))
+    (h : Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    mescherSign g hf hp hq op oq hpq hz =
+      Orientation.linearMapSign (Module.Basis.singleton (Fin 1) ℝ).orientation
+        (mescherOrientation g hf hp hq op oq hpq hz oM h)
+        (LinearMap.toSpanSingleton ℝ _ (mescherVelocity g hf hz)) := by
+  simp only [mescherSign_def, h, ↓reduceDIte]
+  rw [mescherOrientation_eq_of_orientation hf hp hq op oq hpq hz _ oM]
+
+open scoped Classical in
+/-- Where the sets meet transversally, Mescher's sign is `1` if the isomorphism
+`t ↦ t • (-∇f z, ∇f z)` carries the standard orientation of `ℝ` to Mescher's orientation built
+from an orientation `oM` of `T_z M`, that is, if the velocity is a positive basis of the kernel
+of the sum map, and `-1` otherwise. -/
+theorem mescherSign_of_surjective
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (oM : Orientation ℝ E (Fin (Module.finrank ℝ E)))
+    (h : Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    mescherSign g hf hp hq op oq hpq hz =
+      if Orientation.map _
+          (LinearEquiv.ofBijective _ (bijective_toSpanSingleton_mescherVelocity hf hp hq hpq hz h))
+          (Module.Basis.singleton (Fin 1) ℝ).orientation =
+        mescherOrientation g hf hp hq op oq hpq hz oM h
+      then 1 else -1 := by
+  rw [mescherSign_eq_of_orientation hf hp hq op oq hpq hz oM h]
+  exact Orientation.linearMapSign_of_bijective _
+
+/-- Where the sets do not meet transversally, Mescher's sign is `0`. -/
+theorem mescherSign_of_not_surjective
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (h : ¬Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    mescherSign g hf hp hq op oq hpq hz = 0 := by
+  simp only [mescherSign_def, h, ↓reduceDIte]
+
+/-- **Reversing the orientation of `p` reverses Mescher's sign.** -/
+@[simp]
+theorem mescherSign_neg_left
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    mescherSign g hf hp hq (-op) oq hpq hz = -mescherSign g hf hp hq op oq hpq hz := by
+  by_cases h : Function.Surjective (unstableStableTangentSum g hf p q z)
+  · simp only [mescherSign_def, h, ↓reduceDIte, mescherOrientation_neg_left]
+    exact Orientation.linearMapSign_neg_right (by
+      rw [Fintype.card_fin, finrank_ker_unstableStableTangentSum hf hp hq hpq hz h])
+  · rw [mescherSign_of_not_surjective hf hp hq _ oq hpq hz h,
+      mescherSign_of_not_surjective hf hp hq _ oq hpq hz h, neg_zero]
+
+/-- **Reversing the orientation of `q` reverses Mescher's sign.** -/
+@[simp]
+theorem mescherSign_neg_right
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    mescherSign g hf hp hq op (-oq) hpq hz = -mescherSign g hf hp hq op oq hpq hz := by
+  by_cases h : Function.Surjective (unstableStableTangentSum g hf p q z)
+  · simp only [mescherSign_def, h, ↓reduceDIte, mescherOrientation_neg_right]
+    exact Orientation.linearMapSign_neg_right (by
+      rw [Fintype.card_fin, finrank_ker_unstableStableTangentSum hf hp hq hpq hz h])
+  · rw [mescherSign_of_not_surjective hf hp hq op _ hpq hz h,
+      mescherSign_of_not_surjective hf hp hq op _ hpq hz h, neg_zero]
+
 namespace IsMorseSmaleGradient
 
 variable (h : IsMorseSmaleGradient g f)
@@ -278,6 +627,19 @@ theorem weberSign_eq_neg_one_iff {c : ℝ}
       h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₀ hz = -positiveOrientation :=
   (h.unstableSetInterStableSetLevelOrientation_eq_neg_positiveOrientation_iff hf hp hq op oq hk₀
     hz).symm
+
+/-- **For a Morse–Smale negative gradient, Mescher's sign is `±1`**: the sum map
+`unstableStableTangentSum g hf p q z` is onto, and the velocity spans its kernel, a line. -/
+theorem mescherSign_eq_one_or_eq_neg_one
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    mescherSign g hf hp hq op oq hpq hz = 1 ∨ mescherSign g hf hp hq op oq hpq hz = -1 := by
+  have hs : Function.Surjective (unstableStableTangentSum g hf p q z) :=
+    (surjective_unstableStableTangentSum_iff hf p q z).2 (h.span_mtangentConeAt_sup_eq_top hf
+      (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
+      (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints) hz)
+  simp only [mescherSign_def, hs, ↓reduceDIte]
+  exact Orientation.linearMapSign_eq_one_or_eq_neg_one_of_bijective
+    (bijective_toSpanSingleton_mescherVelocity hf hp hq hpq hz hs)
 
 end IsMorseSmaleGradient
 

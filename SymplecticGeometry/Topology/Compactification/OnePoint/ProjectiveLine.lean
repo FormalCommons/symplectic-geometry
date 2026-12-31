@@ -36,7 +36,9 @@ is a choice of homogeneous coordinates of `z`: `![a, 1]` for `a ∈ K` and `![1,
 `OnePoint.toHomogeneous (OnePoint.ofHomogeneous u)` are a nonzero multiple of `u`
 (`OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul`). The matrix `OnePoint.centeredMatrix z`
 is the Möbius coordinate centred at `z`, a translation for `z ∈ K` and the inversion for `z = ∞`;
-it sends `![0, 1]` to `OnePoint.toHomogeneous z` (`OnePoint.centeredMatrix_mulVec_zero_one`). The
+it sends `![0, 1]` to `OnePoint.toHomogeneous z` (`OnePoint.centeredMatrix_mulVec_zero_one`), and
+in the coordinate centred at `c` the first homogeneous coordinate of `z` vanishes exactly when
+`z = c` (`OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_zero_eq_zero_iff`). The
 Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneous coordinates
 (`OnePoint.ofHomogeneous_mulVec_toHomogeneous`). Over a proper nontrivially normed field the map
 `OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`),
@@ -206,6 +208,21 @@ theorem centeredMatrix_mulVec_zero_one (z : OnePoint K) :
   induction z using OnePoint.rec with
   | infty => ext i; fin_cases i <;> simp
   | coe a => ext i; fin_cases i <;> simp
+
+open scoped Matrix in
+/-- In the coordinate centred at `c`, the first homogeneous coordinate of a point `z` vanishes
+exactly when `z` is the centre. -/
+theorem adjugate_centeredMatrix_mulVec_toHomogeneous_zero_eq_zero_iff {c z : OnePoint K} :
+    (Matrix.adjugate (centeredMatrix c) *ᵥ toHomogeneous z) 0 = 0 ↔ z = c := by
+  induction c using OnePoint.rec with
+  | infty =>
+    induction z using OnePoint.rec with
+    | infty => simp [Matrix.adjugate_fin_two]
+    | coe b => simp [Matrix.adjugate_fin_two]
+  | coe a =>
+    induction z using OnePoint.rec with
+    | infty => simp [Matrix.adjugate_fin_two]
+    | coe b => simp [Matrix.adjugate_fin_two, ← sub_eq_add_neg, sub_eq_zero]
 
 /-- The centred matrix is invertible. -/
 theorem det_centeredMatrix_ne_zero (z : OnePoint K) : (centeredMatrix z).det ≠ 0 := by

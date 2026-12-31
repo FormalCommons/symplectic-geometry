@@ -13,6 +13,7 @@ public import SymplecticGeometry.CategoryTheory.Monoidal.Closed.IsoUnit
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CycleCrossHomology
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The cross product with the orientation line on `𝓗⁰` of relative cones
@@ -407,7 +408,7 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCrossOf :
     (localChainKPresheafHomologyIsoOf_inv_app_comp_inr_comp_orientationCycleCross k F N p Z K)
   have hs {A B C : ModuleCat.{w} k} (f : A ⟶ B) (g : B ⟶ C) :
       ((-1 : ℤ) ^ (finrank ℝ F * p)) • ((((-1 : ℤ) ^ (finrank ℝ F * p)) • f) ≫ g) = f ≫ g := by
-    rw [Preadditive.zsmul_comp, smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul]
+    rw [Preadditive.zsmul_comp, TauCeti.neg_one_pow_smul_neg_one_pow_smul]
   replace E := E.trans (hs _ _)
   -- Precomposition with `f` of `X ⟶ Hom_k(L, X)` given by the coordinate `L ≅ k`.
   have hU {X Y : ModuleCat.{w} k} (f : X ⟶ Y) :
