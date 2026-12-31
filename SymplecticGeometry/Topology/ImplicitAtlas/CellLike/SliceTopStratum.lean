@@ -19,8 +19,8 @@ regular locus `X_I^reg`, `C_IJ = regLocusSlice h` for the slice of `X_J^reg` ove
 `D = Y_J^t ↓∩ C_IJ` for its part in `Y_J^t`.
 
 * `sliceNormalOrientationIso_regStratumIicOrientationIso`: the slice comparison
-  `regStratumSliceNormalOrientationIso` of `D` and the slice comparison
-  `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso` of `C_IJ` commute with the
+  `regStratumSliceNormalOrientationIso` of `D` and the slice comparison of `C_IJ` restricted to
+  `D`, `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterNormalOrientationIso`, commute with the
   identifications `regStratumIicOrientationIso` of the orientation sheaves of `Y_J^t` and `Y_I^t`
   with the inverse images of those of `X_J^reg` and `X_I^reg`, with no sign. This is the analogue,
   with `X^reg` in place of the boundary of a closed stratum one dimension up, of
@@ -71,19 +71,18 @@ open IsManifoldBoundaryPair in
 /-- **The slice comparisons commute with the orientation sheaves of closed strata of full
 dimension.** For `I ⊆ J` and a stratum `t` with `dim t = d`, write `D = Y_J^t ↓∩ C_IJ`,
 `i : D → Y_J^t` and `ι : D → C_IJ` (`regStratumIicSliceInclusion`) for its inclusions,
-`ψ : D → Y_I^t` for its footprint map and `ψ_IJ : C_IJ → X_I^reg` for that of the slice, and
-`j_I : Y_I^t → X_I^reg`, `j_J : Y_J^t → X_J^reg` for the inclusions. Two morphisms of sheaves of
-`k`-modules on `D`, from `Hom(k ⊗ o(E_(J∖I)), i^* j_J^* o_(X_J^reg))` to `ψ^* o_(Y_I^t)`, agree:
+`ψ : D → Y_I^t` for its footprint map, and `j_I : Y_I^t → X_I^reg`, `j_J : Y_J^t → X_J^reg` for
+the inclusions. Two morphisms of sheaves of `k`-modules on `D`, from
+`Hom(k ⊗ o(E_(J∖I)), i^* j_J^* o_(X_J^reg))` to `ψ^* o_(Y_I^t)`, agree:
 
 * the twist of the inverse image along `i` of the identification `regStratumIicOrientationIso` of
   `j_J^* o_(X_J^reg)` with `o_(Y_J^t)`, followed by the slice comparison
   `regStratumSliceNormalOrientationIso` of `D`;
-* the inverse image along `ι` of the slice comparison
-  `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso` of `C_IJ`, followed by the
-  inverse image along `ψ` of the identification `regStratumIicOrientationIso` of
-  `j_I^* o_(X_I^reg)` with `o_(Y_I^t)`, with the identifications of inverse images along equal
-  composites (`TopCat.Sheaf.pullbackCompIsoOfEq`) and of the twist moved past `ι^*`
-  (`TopCat.Sheaf.pullbackSheafComposeIso`) that make the composites typecheck.
+* the slice comparison of `C_IJ` restricted to `D`,
+  `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterNormalOrientationIso` (the inverse image
+  along `ι` of `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso`, between
+  identifications of iterated inverse images), followed by the inverse image along `ψ` of the
+  identification `regStratumIicOrientationIso` of `j_I^* o_(X_I^reg)` with `o_(Y_I^t)`.
 
 There is no sign. -/
 theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (h : I ⊆ J)
@@ -94,19 +93,8 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).map
           (regStratumIicOrientationIso (σ := σ) J k hdim).hom) ≫
       (σ.regStratumSliceNormalOrientationIso k h t).hom =
-    (sheafCompose _ (𝕆 I J)).map
-        (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
-          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-            (f := ofHom (σ.regStratumIicSliceInclusion h t))
-            (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
-            (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
-      (Sheaf.pullbackSheafComposeIso (𝕆 I J)
-        (ofHom (σ.regStratumIicSliceInclusion h t))).inv.app _ ≫
-      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumIicSliceInclusion h t))).map
-        (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
-      ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-        (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t)).app _).hom ≫
-      ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).inv ≫
+    (𝒜.regLocusSliceInterNormalOrientationIso k h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)).hom ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).map
         (regStratumIicOrientationIso (σ := σ) I k hdim).hom := by
@@ -144,6 +132,16 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
     (𝒜.regLocusSliceInterFootprint h hfp) (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h hfp)
     (fun x ↦ (ConcreteCategory.congr_hom
       (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t) x).symm)
+  -- expand the restricted slice comparison; the two identifications `ι^* ψ_IJ^* ≅ ψ^* j_I^*`, for
+  -- `ψ_IJ` the footprint map of the slice, through the square of footprint maps agree
+  have hU := congrArg Iso.hom (Sheaf.pullbackCompIsoOfComm_symm_app (A := ModuleCat.{u} k)
+    (𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h hfp).symm
+    (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))
+  simp only [Iso.app_hom, Iso.symm_hom, Sheaf.pullbackCompIsoOfComm_inv_app,
+    Sheaf.pullbackCompIsoOfComm_hom_app] at hU
+  rw [regLocusSliceInterNormalOrientationIso_hom]
+  simp only [Iso.app_hom, Iso.app_inv, Category.assoc]
+  rw [reassoc_of% hU]
   -- unfold the slice comparisons and the identifications of the orientation sheaves of the
   -- closed strata, and cancel the identification `orientationSheaf_def` of `Y_I^t` at the end
   rw [regStratumSliceNormalOrientationIso_hom, regLocusSliceNormalOrientationIso_hom,
@@ -151,7 +149,7 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
     ← cancel_mono ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
       hfp))).map (eqToHom ((hM I t).orientationSheaf_def k)))]
   simp only [Category.assoc, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
-    CategoryTheory.Functor.map_id, Category.comp_id, Iso.app_hom, Iso.app_inv] at key ⊢
+    CategoryTheory.Functor.map_id, Category.comp_id] at key ⊢
   rw [← Functor.map_comp_assoc, ← Functor.map_comp]
   exact key
 
