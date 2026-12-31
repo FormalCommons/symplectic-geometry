@@ -42,6 +42,13 @@ of that chain degree (`SymplecticGeometry.relativeConeKPresheafOfCycleCross_app_
 cone's target thus needs no shift and no twist of the inclusion: the sign is carried by the two
 cross products, and `mappingCone.map` of a square of cochain maps is a cochain map.
 
+**Homologous cycles.** For relative cycles `c = c' + ∂h`, the homotopies
+`SymplecticGeometry.localChainKPresheafCycleCrossHomotopy` between the cross products with `c` and
+with `c'` on the terms of `N` and of `M` commute with the inclusions, by their naturality in maps
+of spaces. Tau Ceti's `CochainComplex.mappingCone.mapHomotopy` turns them into a homotopy between
+the two maps of cones at each `K` (`SymplecticGeometry.relativeConeKPresheafOfCycleCrossHomotopy`),
+so the two agree on cohomology in every degree, and in particular on `H⁰`.
+
 Nothing here uses a manifold structure; for a manifold `M` with boundary, the boundary case is
 `N = ∂M`.
 
@@ -56,11 +63,15 @@ this, and compares the supports of the two cones at `K` and at its image under t
 
 * `SymplecticGeometry.relativeConeKPresheafOfCycleCross`: the cross product with `c` as a morphism
   of relative cone K-presheaves.
+* `SymplecticGeometry.relativeConeKPresheafOfCycleCrossHomotopy`: for homologous relative cycles,
+  a homotopy between the components at `K` of the two cross products on relative cones.
 
 ## Main results
 
 * `SymplecticGeometry.relativeConeKPresheafOfCycleCross_add`,
   `SymplecticGeometry.relativeConeKPresheafOfCycleCross_zsmul`: it is additive in the cycle `c`.
+* `SymplecticGeometry.whiskerRight_relativeConeKPresheafOfCycleCross_homologyFunctor_eq`: on
+  cohomology in any degree, `H⁰` included, it depends only on the homology class of `c`.
 * `SymplecticGeometry.mappingConeInr_comp_relativeConeKPresheafOfCycleCross`: on the term of `M`
   it is the cross product of the chains of `M`.
 * `SymplecticGeometry.relativeConeKPresheafOfCycleCross_app_f_fst_v`: on the shifted term of `N`
@@ -312,6 +323,92 @@ theorem relativeConeKPresheafOfCycleCross_app_f_fst_v_assoc (K : (Compacts W)ᵒ
   (Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ g) (relativeConeKPresheafOfCycleCross_app_f_fst_v ..)).trans
       (Category.assoc _ _ _))
+
+section Homotopy
+
+variable {c} {c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b}
+  (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0)
+  (h : 𝟙_ C ⟶ (localChainComplex R₀ T).X (b + 1))
+  (hcc' : c = c' + h ≫ (localChainComplex R₀ T).d (b + 1) b)
+
+/-- For relative cycles `c = c' + ∂h`, the homotopy between the components at `K` of the cross
+products with `c` and with `c'` on the term of `N` of the relative cone:
+`SymplecticGeometry.localChainKPresheafCycleCrossHomotopy` for the relative chains of `N`,
+followed by the map that `X × N → univ ×ˢ N` induces. -/
+def relativeConeSupportOfCycleCrossHomotopy (K : (Compacts W)ᵒᵖ) :
+    Homotopy ((relativeConeSupportOfCycleCross μ c hc N Z p).app K)
+      ((relativeConeSupportOfCycleCross μ c' hc' N Z p).app K) :=
+  (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' (relativeConeSupportOf N Z) p
+    K).compRight ((localChainKPresheafMap R (prodSubtypeToSubtypeProd N)
+      (preimage_relativeConeSupportOf_prodSupportOf_subset N Z) (b + p)).app K)
+
+/-- The components of `SymplecticGeometry.relativeConeSupportOfCycleCrossHomotopy` are those of
+`SymplecticGeometry.localChainKPresheafCycleCrossHomotopy` for the relative chains of `N`,
+followed by the map that `X × N → univ ×ˢ N` induces. -/
+lemma relativeConeSupportOfCycleCrossHomotopy_hom (K : (Compacts W)ᵒᵖ) (q q' : ℤ) :
+    (relativeConeSupportOfCycleCrossHomotopy μ hc N Z p hc' h hcc' K).hom q q' =
+      (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' (relativeConeSupportOf N Z) p
+        K).hom q q' ≫
+        ((localChainKPresheafMap R (prodSubtypeToSubtypeProd N)
+          (preimage_relativeConeSupportOf_prodSupportOf_subset N Z) (b + p)).app K).f q' :=
+  (rfl)
+
+/-- The homotopies between the cross products with homologous relative cycles on the terms of
+`N` and of `M` commute with the inclusions of `N` in `M` and of `univ ×ˢ N` in `X × M`, as
+`SymplecticGeometry.relativeConeInclusion_comp_localChainKPresheafCycleCross` says for the cross
+products. -/
+@[reassoc]
+theorem relativeConeInclusion_app_f_comp_localChainKPresheafCycleCrossHomotopy_hom
+    (K : (Compacts W)ᵒᵖ) (q q' : ℤ) :
+    ((relativeConeInclusion R N Z p).app K).f q ≫
+        (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' Z p K).hom q q' =
+      (relativeConeSupportOfCycleCrossHomotopy μ hc N Z p hc' h hcc' K).hom q q' ≫
+        ((relativeConeInclusion R (Set.univ ×ˢ N) (prodSupportOf T Z) (b + p)).app K).f q' := by
+  rw [relativeConeInclusion_def,
+    localChainKPresheafMap_app_f_comp_localChainKPresheafCycleCrossHomotopy_hom,
+    relativeConeSupportOfCycleCrossHomotopy_hom, Category.assoc, relativeConeInclusion_def,
+    ← HomologicalComplex.comp_f, ← NatTrans.comp_app, localChainKPresheafMap_comp]
+  congr 4
+  exact (subtypeVal_comp_prodSubtypeToSubtypeProd N).symm
+
+/-- **Homologous relative cycles give homotopic cross products on relative cones.** For relative
+cycles `c` and `c'` of degree `b` of `(X, X ∖ T)` and `h : 𝟙_ C ⟶ C_(b+1)(X, X ∖ T; R₀)` with
+`c = c' + ∂h`, and a compact set `K`, a homotopy between the components at `K` of
+`SymplecticGeometry.relativeConeKPresheafOfCycleCross` for `c` and for `c'`. It is Tau Ceti's
+`CochainComplex.mappingCone.mapHomotopy` of the homotopies on the term of `N`
+(`SymplecticGeometry.relativeConeSupportOfCycleCrossHomotopy`) and on the term of `M`
+(`SymplecticGeometry.localChainKPresheafCycleCrossHomotopy`). -/
+def relativeConeKPresheafOfCycleCrossHomotopy (K : (Compacts W)ᵒᵖ) :
+    Homotopy ((relativeConeKPresheafOfCycleCross μ c hc N Z p).app K)
+      ((relativeConeKPresheafOfCycleCross μ c' hc' N Z p).app K) :=
+  CochainComplex.mappingCone.mapHomotopy _ _ _ _
+    (by
+      simpa only [NatTrans.comp_app] using NatTrans.congr_app
+        (relativeConeInclusion_comp_localChainKPresheafCycleCross μ c hc N Z p) K)
+    (by
+      simpa only [NatTrans.comp_app] using NatTrans.congr_app
+        (relativeConeInclusion_comp_localChainKPresheafCycleCross μ c' hc' N Z p) K)
+    (relativeConeSupportOfCycleCrossHomotopy μ hc N Z p hc' h hcc' K)
+    (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' Z p K)
+    (relativeConeInclusion_app_f_comp_localChainKPresheafCycleCrossHomotopy_hom μ hc N Z p hc' h
+      hcc' K)
+
+include h hcc' in
+/-- **The cross product with a relative cycle on the cohomology of relative cones depends only
+on the class of the cycle.** For relative cycles `c` and `c'` of degree `b` of `(X, X ∖ T)` with
+`c = c' + ∂h` for some `h : 𝟙_ C ⟶ C_(b+1)(X, X ∖ T; R₀)`, the morphisms of K-presheaves that
+`SymplecticGeometry.relativeConeKPresheafOfCycleCross` for `c` and for `c'` induce on the
+cohomology in any degree `n` are equal; `n = 0` is the case of `H⁰`. -/
+theorem whiskerRight_relativeConeKPresheafOfCycleCross_homologyFunctor_eq (n : ℤ) :
+    Functor.whiskerRight (relativeConeKPresheafOfCycleCross μ c hc N Z p)
+        (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n) =
+      Functor.whiskerRight (relativeConeKPresheafOfCycleCross μ c' hc' N Z p)
+        (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) n) := by
+  ext K : 2
+  simpa only [Functor.whiskerRight_app, HomologicalComplex.homologyFunctor_map] using
+    (relativeConeKPresheafOfCycleCrossHomotopy μ hc N Z p hc' h hcc' K).homologyMap_eq n
+
+end Homotopy
 
 section ZeroSection
 
