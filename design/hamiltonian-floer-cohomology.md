@@ -1221,7 +1221,7 @@ the transit time between two regular levels on either side of $c_j$
    `chainLevelPoints` and `Flow.brokenTrajectoryTransitTime`, keeps the
    properties that `ParamChainNear/Basic.lean` gives it: $e^{-T_j}$ is
    continuous near `γ`, tends to `0` at `γ`
-   (`IsGluingTower.tendsto_exp_neg_brokenTrajectoryTransitTime_entrance_exit`),
+   (`IsGluingTower.tendsto_expNeg_brokenTrajectoryTransitTime_entrance_exit`),
    and $T_j$ is infinite exactly at the trajectories broken at $c_j$
    (`IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff`).
    The charts do not use it.
