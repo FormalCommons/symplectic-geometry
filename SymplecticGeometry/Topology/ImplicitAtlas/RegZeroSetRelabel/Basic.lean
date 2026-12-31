@@ -40,9 +40,8 @@ the two atlases are built from:
 * `ofHom_subtypeVal_comp_setCongr_regLocus_relabel`: `e_I` and the identity
   `X_I^reg → X_(f I)^reg` commute with the inclusions of the regular zero sets;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetSliceRelabelHomeomorph`: for `I ⊆ J`, `e_J` maps
-  the part `W_IJ` of `Z_J` over `X_I^reg` onto the part `W_(f I)(f J)` of `Z_(f J)`
-  (`image_regZeroSetRelabelHomeomorph_regZeroSetSlice`), and the induced homeomorphism commutes
-  with the footprint maps `W_IJ → Z_I` and `e_I`
+  the part `W_IJ` of `Z_J` over `X_I^reg` onto the part `W_(f I)(f J)` of `Z_(f J)`, and the
+  induced homeomorphism commutes with the footprint maps `W_IJ → Z_I` and `e_I`
   (`regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint`); as squares of morphisms of `TopCat`,
   with `e_J` and the inclusions in the regular zero sets
   (`ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph`) and with the footprint maps
@@ -55,8 +54,9 @@ the two atlases are built from:
   induced homeomorphism commutes with the footprint maps of the slices and the identity
   `X_I^reg → X_(f I)^reg` (`regLocusSliceFootprint_regLocusSliceRelabelHomeomorph`) and, as a
   square of morphisms of `TopCat`, with the inclusions of `W_IJ` and `W_(f I)(f J)` in the slices
-  (`ofHom_regZeroSetSliceInclusion_comp_regLocusSliceRelabelHomeomorph`); it is
-  `regLocusSubtypeRelabelHomeomorph` for the slices (`regLocusSliceRelabelHomeomorph_def`);
+  (`ofHom_regLocusSliceInterRelabelHomeomorph_comp_preimageValInclusion`, for the regular zero
+  sets); it is `regLocusSubtypeRelabelHomeomorph` for the slices
+  (`regLocusSliceRelabelHomeomorph_def`);
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSubtypeRelabelHomeomorph`: for sets `Y` of the
   regular locus of the relabelling at `I` and `Z` of `X_(f I)^reg` that the identity
   `X_I^reg → X_(f I)^reg` matches, its restriction `Y ≃ₜ Z`, and, for `I ⊆ J`,
@@ -286,28 +286,6 @@ theorem coe_coe_coe_regLocusSliceInterRelabelHomeomorph_apply {I J : Finset A'} 
       (((y : Y) : (𝒜.relabel f hf).regLocus J) : T (J.map f)) :=
   (rfl)
 
-/-- For `I ⊆ J`, a regular zero `x` of the relabelled atlas at `J` lies in the part `W_IJ` over
-`X_I^reg` exactly when `e_J x` lies in the part `W_(f I)(f J)` of `Z_(f J)` over
-`X_(f I)^reg`. -/
-theorem regZeroSetRelabelHomeomorph_mem_regZeroSetSlice_iff {I J : Finset A'} (h : I ⊆ J)
-    (x : (𝒜.relabel f hf).regZeroSet J) :
-    𝒜.regZeroSetRelabelHomeomorph f hf J x ∈ 𝒜.regZeroSetSlice (Finset.map_subset_map.2 h) ↔
-      x ∈ (𝒜.relabel f hf).regZeroSetSlice h := by
-  rw [mem_regZeroSetSlice_iff_footprintMap_mem, mem_regZeroSetSlice_iff_footprintMap_mem,
-    footprintMap_relabel]
-  refine Iff.trans ?_ (Set.ext_iff.1 (𝒜.regLocus_relabel f hf I) _).symm
-  simp only [coe_regZeroSetRelabelHomeomorph_apply]
-
-/-- For `I ⊆ J`, the homeomorphism `e_J : Z_J → Z_(f J)` maps the part `W_IJ` of `Z_J` over
-`X_I^reg` onto the part `W_(f I)(f J)` of `Z_(f J)` over `X_(f I)^reg`. -/
-theorem image_regZeroSetRelabelHomeomorph_regZeroSetSlice {I J : Finset A'} (h : I ⊆ J) :
-    𝒜.regZeroSetRelabelHomeomorph f hf J '' (𝒜.relabel f hf).regZeroSetSlice h =
-      𝒜.regZeroSetSlice (Finset.map_subset_map.2 h) := by
-  rw [(𝒜.regZeroSetRelabelHomeomorph f hf J).image_eq_preimage_symm]
-  ext x
-  rw [mem_preimage, ← regZeroSetRelabelHomeomorph_mem_regZeroSetSlice_iff,
-    Homeomorph.apply_symm_apply]
-
 /-- For `I ⊆ J`, the restriction of `e_J : Z_J → Z_(f J)` to a homeomorphism from the part
 `W_IJ` of `Z_J` over `X_I^reg` onto the part `W_(f I)(f J)` of `Z_(f J)` over `X_(f I)^reg`. -/
 -- Exposed, as `regZeroSetRelabelHomeomorph` is.
@@ -419,46 +397,6 @@ theorem regLocusSliceFootprint_regLocusSliceRelabelHomeomorph {I J : Finset A'} 
     coe_regLocusSliceFootprint_apply, footprintMap_relabel]
   simp only [coe_regLocusSliceRelabelHomeomorph_apply]
 
-/-- For `I ⊆ J`, the homeomorphisms `W_IJ → W_(f I)(f J)` and `e_J : Z_J → Z_(f J)` commute with
-the inclusions of `W_IJ` in `Z_J` and of `W_(f I)(f J)` in `Z_(f J)`, as a square of morphisms of
-`TopCat`. -/
-theorem ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph {I J : Finset A'} (h : I ⊆ J) :
-    ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSetSlice h)) ≫
-        ofHom (𝒜.regZeroSetRelabelHomeomorph f hf J).toContinuousMap =
-      ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap ≫
-        ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (Finset.map_subset_map.2 h))) := by
-  ext y
-  -- the homeomorphism `W_IJ → W_(f I)(f J)` is `e_J` on points by definition
-  -- (`coe_regZeroSetSliceRelabelHomeomorph_apply`)
-  rfl
-
-/-- `regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint` as a square of morphisms of `TopCat`:
-the homeomorphism `W_IJ → W_(f I)(f J)` followed by the footprint map of `𝒜` is the footprint map
-of the relabelled atlas followed by `e_I : Z_I → Z_(f I)`. -/
-theorem ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint {I J : Finset A'}
-    (h : I ⊆ J) :
-    ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap ≫
-        ofHom (𝒜.regZeroSetSliceFootprint (Finset.map_subset_map.2 h)) =
-      ofHom ((𝒜.relabel f hf).regZeroSetSliceFootprint h) ≫
-        ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap := by
-  ext y
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
-    𝒜.regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint f hf h y]
-
-/-- For `I ⊆ J`, the square of the inclusions of the parts `W_IJ` and `W_(f I)(f J)` of the
-regular zero sets in the slices of the regular loci, the homeomorphism `W_IJ → W_(f I)(f J)` and
-the homeomorphism of the slices commutes, as a square of morphisms of `TopCat`. -/
-theorem ofHom_regZeroSetSliceInclusion_comp_regLocusSliceRelabelHomeomorph {I J : Finset A'}
-    (h : I ⊆ J) :
-    ofHom ((𝒜.relabel f hf).regZeroSetSliceInclusion h) ≫
-        ofHom (𝒜.regLocusSliceRelabelHomeomorph f hf h).toContinuousMap =
-      ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap ≫
-        ofHom (𝒜.regZeroSetSliceInclusion (Finset.map_subset_map.2 h)) := by
-  ext y
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
-    coe_regLocusSliceRelabelHomeomorph_apply, coe_regZeroSetSliceInclusion_apply,
-    coe_regZeroSetSliceRelabelHomeomorph_apply, coe_regZeroSetRelabelHomeomorph_apply]
-
 /-- For finite `I, J ⊆ A'`, the extra obstruction `s_(J ∖ I)` of the relabelled atlas, with
 values in `∏_(α ∈ J ∖ I) E_(f α)`, is the extra obstruction `s_(f J ∖ f I)` of `𝒜`, read
 through the relabelling of coordinates `LinearEquiv.piFinsetMap` followed by the identification
@@ -558,6 +496,29 @@ theorem ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootpri
     regLocusSliceFootprint_regLocusSliceRelabelHomeomorph, Homeomorph.setCongr_apply]
 
 end SliceInter
+
+/-- For `I ⊆ J`, the homeomorphisms `W_IJ → W_(f I)(f J)` and `e_J : Z_J → Z_(f J)` commute with
+the inclusions of `W_IJ` in `Z_J` and of `W_(f I)(f J)` in `Z_(f J)`, as a square of morphisms of
+`TopCat`. -/
+theorem ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph {I J : Finset A'} (h : I ⊆ J) :
+    ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSetSlice h)) ≫
+        ofHom (𝒜.regZeroSetRelabelHomeomorph f hf J).toContinuousMap =
+      ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (Finset.map_subset_map.2 h))) :=
+  (𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal f hf h _).symm
+
+/-- `regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint` as a square of morphisms of `TopCat`:
+the homeomorphism `W_IJ → W_(f I)(f J)` followed by the footprint map of `𝒜` is the footprint map
+of the relabelled atlas followed by `e_I : Z_I → Z_(f I)`. -/
+theorem ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint {I J : Finset A'}
+    (h : I ⊆ J) :
+    ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap ≫
+        ofHom (𝒜.regZeroSetSliceFootprint (Finset.map_subset_map.2 h)) =
+      ofHom ((𝒜.relabel f hf).regZeroSetSliceFootprint h) ≫
+        ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap := by
+  rw [regZeroSetSliceRelabelHomeomorph_def, regZeroSetSliceFootprint_def,
+    regZeroSetSliceFootprint_def, regZeroSetRelabelHomeomorph_def]
+  exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint f hf h _ _ _
 
 end
 
