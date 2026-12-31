@@ -10,7 +10,6 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapEquivariant
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The orientation sheaf of a closed stratum of full dimension
@@ -131,7 +130,6 @@ theorem isHom_regStratumIicOrientationIso_hom (hdim : dim t = d) :
         (TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
           (σ.regStratumIic I t) (σ.mapsTo_regLocusAct_regStratumIic I t)))
       (regStratumIicOrientationIso I k hdim).hom := by
-  rw [← IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff]
   let := 𝒜.regLocusChartedSpace I
   rw [regLocusOrientationSheafEquivariantStructure_def, EquivariantStructure.restrict_def,
     regStratumIicOrientationIso_def]
