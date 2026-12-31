@@ -130,51 +130,10 @@ lemma whiskerRight_mappingConeInr_comp_relativeConeKPresheafOfMapCoefficientsIso
 
 end MapCoefficients
 
-section CoefficientIso
-
-variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' : A} (e : R ≅ R')
-
-/-- The isomorphism `TauCeti.localChainKPresheafCoefficientIso` commutes with the inclusion of
-`N` in `M`, the morphism `SymplecticGeometry.relativeConeInclusion` of the relative cone. -/
-@[reassoc]
-lemma relativeConeInclusion_comp_localChainKPresheafCoefficientIso_hom :
-    relativeConeInclusion R N Z p ≫ (localChainKPresheafCoefficientIso e Z p).hom =
-      (localChainKPresheafCoefficientIso e _ p).hom ≫ relativeConeInclusion R' N Z p := by
-  rw [relativeConeInclusion_def, relativeConeInclusion_def]
-  exact localChainKPresheafMap_comp_localChainKPresheafCoefficientIso_hom e _ p _ _
-
-/-- The isomorphism of relative cone K-presheaves induced by an isomorphism of coefficients
-`e : R ≅ R'`: the map of mapping cones that `TauCeti.localChainKPresheafCoefficientIso` induces on
-both terms. -/
-def relativeConeKPresheafOfCoefficientIso :
-    relativeConeKPresheafOf R N Z p ≅ relativeConeKPresheafOf R' N Z p :=
-  NatTrans.mappingConeFunctorMapIso (localChainKPresheafCoefficientIso e _ p)
-    (localChainKPresheafCoefficientIso e Z p)
-    (relativeConeInclusion_comp_localChainKPresheafCoefficientIso_hom N Z p e)
-
-lemma relativeConeKPresheafOfCoefficientIso_def :
-    relativeConeKPresheafOfCoefficientIso N Z p e =
-      NatTrans.mappingConeFunctorMapIso (localChainKPresheafCoefficientIso e _ p)
-        (localChainKPresheafCoefficientIso e Z p)
-        (relativeConeInclusion_comp_localChainKPresheafCoefficientIso_hom N Z p e) :=
-  (rfl)
-
-/-- The isomorphism `SymplecticGeometry.relativeConeKPresheafOfCoefficientIso` restricts, along
-the inclusions `inr` of the second terms into the relative cones, to the isomorphism
-`TauCeti.localChainKPresheafCoefficientIso` of the relative chains along `Z`. -/
-lemma mappingConeInr_comp_relativeConeKPresheafOfCoefficientIso_hom :
-    NatTrans.mappingConeInr (relativeConeInclusion R N Z p) ≫
-        (relativeConeKPresheafOfCoefficientIso N Z p e).hom =
-      (localChainKPresheafCoefficientIso e Z p).hom ≫
-        NatTrans.mappingConeInr (relativeConeInclusion R' N Z p) := by
-  rw [relativeConeKPresheafOfCoefficientIso_def, NatTrans.mappingConeFunctorMapIso_hom]
-  exact NatTrans.mappingConeInr_comp_mappingConeFunctorMap _ _ _
-
-end CoefficientIso
-
 section CoefficientMap
 
-variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' : A} (f : R ⟶ R')
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' R'' : A}
+  (f : R ⟶ R')
 
 /-- The morphism `TauCeti.localChainKPresheafCoefficientMap` induced by a morphism of coefficients
 commutes with the inclusion of `N` in `M`, the morphism
@@ -202,6 +161,28 @@ lemma relativeConeKPresheafOfCoefficientMap_def :
         (relativeConeInclusion_comp_localChainKPresheafCoefficientMap N Z p f) :=
   (rfl)
 
+variable (R) in
+/-- The morphism of relative cones induced by the identity of the coefficients is the
+identity. -/
+@[simp]
+lemma relativeConeKPresheafOfCoefficientMap_id :
+    relativeConeKPresheafOfCoefficientMap N Z p (𝟙 R) = 𝟙 _ := by
+  rw [relativeConeKPresheafOfCoefficientMap_def]
+  refine Eq.trans ?_
+    (NatTrans.mappingConeFunctorMap_id (τ := relativeConeInclusion R N Z p) (by simp))
+  congr 1 <;> exact localChainKPresheafCoefficientMap_id R _ p
+
+/-- The morphisms of relative cones induced by morphisms of coefficients `f` and `f'` compose to
+the one induced by `f ≫ f'`. -/
+@[reassoc (attr := simp)]
+lemma relativeConeKPresheafOfCoefficientMap_comp (f' : R' ⟶ R'') :
+    relativeConeKPresheafOfCoefficientMap N Z p f ≫ relativeConeKPresheafOfCoefficientMap N Z p f' =
+      relativeConeKPresheafOfCoefficientMap N Z p (f ≫ f') := by
+  rw [relativeConeKPresheafOfCoefficientMap_def, relativeConeKPresheafOfCoefficientMap_def,
+    relativeConeKPresheafOfCoefficientMap_def]
+  refine (NatTrans.mappingConeFunctorMap_comp _ _ _ _ _ _).symm.trans ?_
+  congr 1 <;> exact localChainKPresheafCoefficientMap_comp f _ p f'
+
 /-- The morphism `SymplecticGeometry.relativeConeKPresheafOfCoefficientMap` restricts, along the
 inclusions `inr` of the second terms into the relative cones, to the morphism
 `TauCeti.localChainKPresheafCoefficientMap` of the relative chains along `Z`. -/
@@ -214,6 +195,40 @@ lemma mappingConeInr_comp_relativeConeKPresheafOfCoefficientMap :
   NatTrans.mappingConeInr_comp_mappingConeFunctorMap _ _ _
 
 end CoefficientMap
+
+section CoefficientIso
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' : A} (e : R ≅ R')
+
+/-- The isomorphism of relative cone K-presheaves induced by an isomorphism of coefficients
+`e : R ≅ R'`: the morphisms `SymplecticGeometry.relativeConeKPresheafOfCoefficientMap` of `e.hom`
+and of `e.inv`. -/
+def relativeConeKPresheafOfCoefficientIso :
+    relativeConeKPresheafOf R N Z p ≅ relativeConeKPresheafOf R' N Z p where
+  hom := relativeConeKPresheafOfCoefficientMap N Z p e.hom
+  inv := relativeConeKPresheafOfCoefficientMap N Z p e.inv
+  hom_inv_id := by
+    rw [relativeConeKPresheafOfCoefficientMap_comp, e.hom_inv_id,
+      relativeConeKPresheafOfCoefficientMap_id]
+  inv_hom_id := by
+    rw [relativeConeKPresheafOfCoefficientMap_comp, e.inv_hom_id,
+      relativeConeKPresheafOfCoefficientMap_id]
+
+/-- The isomorphism of relative cones induced by an isomorphism of coefficients `e` is the
+morphism induced by `e.hom`. -/
+lemma relativeConeKPresheafOfCoefficientIso_hom :
+    (relativeConeKPresheafOfCoefficientIso N Z p e).hom =
+      relativeConeKPresheafOfCoefficientMap N Z p e.hom :=
+  (rfl)
+
+/-- The inverse of the isomorphism of relative cones induced by an isomorphism of coefficients `e`
+is the morphism induced by `e.inv`. -/
+lemma relativeConeKPresheafOfCoefficientIso_inv :
+    (relativeConeKPresheafOfCoefficientIso N Z p e).inv =
+      relativeConeKPresheafOfCoefficientMap N Z p e.inv :=
+  (rfl)
+
+end CoefficientIso
 
 section Flat
 
@@ -308,7 +323,9 @@ theorem whiskerRight_mappingConeInr_comp_relativeConeHomologyZeroTensorIso_hom (
     (whiskerRight_mappingConeInr_comp_relativeConeKPresheafOfMapCoefficientsIso_hom
       N Z p _ _)).trans
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
-      (mappingConeInr_comp_relativeConeKPresheafOfCoefficientIso_hom N Z p _)).trans
+      ((congrArg (_ ≫ ·) (relativeConeKPresheafOfCoefficientIso_hom N Z p _)).trans
+        ((mappingConeInr_comp_relativeConeKPresheafOfCoefficientMap N Z p _).trans
+          (congrArg (· ≫ _) (localChainKPresheafCoefficientIso_hom _ Z p).symm)))).trans
         (Category.assoc _ _ _).symm)))
 
 end Flat

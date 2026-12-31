@@ -138,55 +138,11 @@ end MapCoefficients
 
 namespace TauCeti
 
-section CoefficientIso
-
-variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' : A} (e : R ≅ R')
-  {X : TopCat.{w}} {M : Type w} [TopologicalSpace M] (Z : Compacts X →o Set M) (p : ℤ)
-
-/-- The isomorphism of K-presheaves of relative chains `K ↦ C_(p - •)(M, M ∖ Z K)` induced by an
-isomorphism of coefficients `e : R ≅ R'`. -/
-def localChainKPresheafCoefficientIso :
-    localChainKPresheaf R Z p ≅ localChainKPresheaf R' Z p :=
-  NatIso.ofComponents
-    (fun K ↦ ((ComplexShape.embeddingUpIntLE p).extendFunctor A).mapIso
-      (((SSetPair.chainComplexFunctor A).mapIso e).app _))
-    fun {K L} h ↦ by
-      simp only [localChainKPresheaf_map, localChainRestriction_def]
-      exact (extendMap_comp _ _ _).symm.trans ((congrArg (extendMap · _)
-        (((SSetPair.chainComplexFunctor A).map e.hom).naturality _)).trans (extendMap_comp _ _ _))
-
-lemma localChainKPresheafCoefficientIso_hom_app (K : (Compacts X)ᵒᵖ) :
-    (localChainKPresheafCoefficientIso e Z p).hom.app K =
-      extendMap (((SSetPair.chainComplexFunctor A).map e.hom).app _) _ :=
-  (rfl)
-
-lemma localChainKPresheafCoefficientIso_inv_app (K : (Compacts X)ᵒᵖ) :
-    (localChainKPresheafCoefficientIso e Z p).inv.app K =
-      extendMap (((SSetPair.chainComplexFunctor A).map e.inv).app _) _ :=
-  (rfl)
-
-variable {N : Type w} [TopologicalSpace N] (j : C(M, N)) {Z' : Compacts X →o Set N}
-  (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K)
-
-/-- The isomorphism `localChainKPresheafCoefficientIso` commutes with the morphisms of
-K-presheaves of relative chains induced by a continuous map. -/
-@[reassoc]
-lemma localChainKPresheafMap_comp_localChainKPresheafCoefficientIso_hom :
-    localChainKPresheafMap R j hZ p ≫ (localChainKPresheafCoefficientIso e Z' p).hom =
-      (localChainKPresheafCoefficientIso e Z p).hom ≫ localChainKPresheafMap R' j hZ p := by
-  ext K : 2
-  rw [NatTrans.comp_app, NatTrans.comp_app, localChainKPresheafCoefficientIso_hom_app,
-    localChainKPresheafCoefficientIso_hom_app, localChainKPresheafMap_app,
-    localChainKPresheafMap_app, localChainMap_def, localChainMap_def]
-  exact (extendMap_comp _ _ _).symm.trans ((congrArg (extendMap · _)
-    (((SSetPair.chainComplexFunctor A).map e.hom).naturality _)).trans (extendMap_comp _ _ _))
-
-end CoefficientIso
-
 section CoefficientMap
 
-variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' : A} (f : R ⟶ R')
-  {X : TopCat.{w}} {M : Type w} [TopologicalSpace M] (Z : Compacts X →o Set M) (p : ℤ)
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' R'' : A}
+  (f : R ⟶ R') {X : TopCat.{w}} {M : Type w} [TopologicalSpace M] (Z : Compacts X →o Set M)
+  (p : ℤ)
 
 /-- The morphism of K-presheaves of relative chains `K ↦ C_(p - •)(M, M ∖ Z K)` induced by a
 morphism of coefficients `f : R ⟶ R'`. -/
@@ -202,11 +158,27 @@ lemma localChainKPresheafCoefficientMap_app (K : (Compacts X)ᵒᵖ) :
       extendMap (((SSetPair.chainComplexFunctor A).map f).app _) _ :=
   (rfl)
 
-/-- The isomorphism of K-presheaves of relative chains induced by an isomorphism of coefficients
-`e` is the morphism induced by `e.hom`. -/
-lemma localChainKPresheafCoefficientIso_hom (e : R ≅ R') :
-    (localChainKPresheafCoefficientIso e Z p).hom = localChainKPresheafCoefficientMap e.hom Z p :=
-  (rfl)
+variable (R) in
+/-- The morphism of K-presheaves of relative chains induced by the identity of the coefficients is
+the identity. -/
+@[simp]
+lemma localChainKPresheafCoefficientMap_id :
+    localChainKPresheafCoefficientMap (𝟙 R) Z p = 𝟙 _ := by
+  ext K : 2
+  rw [localChainKPresheafCoefficientMap_app, CategoryTheory.Functor.map_id, NatTrans.id_app]
+  exact extendMap_id _ _
+
+/-- The morphisms of K-presheaves of relative chains induced by morphisms of coefficients `f` and
+`f'` compose to the one induced by `f ≫ f'`. -/
+@[reassoc (attr := simp)]
+lemma localChainKPresheafCoefficientMap_comp (f' : R' ⟶ R'') :
+    localChainKPresheafCoefficientMap f Z p ≫ localChainKPresheafCoefficientMap f' Z p =
+      localChainKPresheafCoefficientMap (f ≫ f') Z p := by
+  ext K : 2
+  rw [NatTrans.comp_app, localChainKPresheafCoefficientMap_app,
+    localChainKPresheafCoefficientMap_app, localChainKPresheafCoefficientMap_app,
+    CategoryTheory.Functor.map_comp, NatTrans.comp_app]
+  exact (extendMap_comp _ _ _).symm
 
 variable {N : Type w} [TopologicalSpace N] (j : C(M, N)) {Z' : Compacts X →o Set N}
   (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K)
@@ -225,6 +197,47 @@ lemma localChainKPresheafMap_comp_localChainKPresheafCoefficientMap :
     (((SSetPair.chainComplexFunctor A).map f).naturality _)).trans (extendMap_comp _ _ _))
 
 end CoefficientMap
+
+section CoefficientIso
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' : A} (e : R ≅ R')
+  {X : TopCat.{w}} {M : Type w} [TopologicalSpace M] (Z : Compacts X →o Set M) (p : ℤ)
+
+/-- The isomorphism of K-presheaves of relative chains `K ↦ C_(p - •)(M, M ∖ Z K)` induced by an
+isomorphism of coefficients `e : R ≅ R'`: the morphisms `localChainKPresheafCoefficientMap` of
+`e.hom` and of `e.inv`. -/
+def localChainKPresheafCoefficientIso :
+    localChainKPresheaf R Z p ≅ localChainKPresheaf R' Z p where
+  hom := localChainKPresheafCoefficientMap e.hom Z p
+  inv := localChainKPresheafCoefficientMap e.inv Z p
+  hom_inv_id := by
+    rw [localChainKPresheafCoefficientMap_comp, e.hom_inv_id, localChainKPresheafCoefficientMap_id]
+  inv_hom_id := by
+    rw [localChainKPresheafCoefficientMap_comp, e.inv_hom_id, localChainKPresheafCoefficientMap_id]
+
+/-- The isomorphism of K-presheaves of relative chains induced by an isomorphism of coefficients
+`e` is the morphism induced by `e.hom`. -/
+lemma localChainKPresheafCoefficientIso_hom :
+    (localChainKPresheafCoefficientIso e Z p).hom = localChainKPresheafCoefficientMap e.hom Z p :=
+  (rfl)
+
+/-- The inverse of the isomorphism of K-presheaves of relative chains induced by an isomorphism of
+coefficients `e` is the morphism induced by `e.inv`. -/
+lemma localChainKPresheafCoefficientIso_inv :
+    (localChainKPresheafCoefficientIso e Z p).inv = localChainKPresheafCoefficientMap e.inv Z p :=
+  (rfl)
+
+lemma localChainKPresheafCoefficientIso_hom_app (K : (Compacts X)ᵒᵖ) :
+    (localChainKPresheafCoefficientIso e Z p).hom.app K =
+      extendMap (((SSetPair.chainComplexFunctor A).map e.hom).app _) _ := by
+  rw [localChainKPresheafCoefficientIso_hom, localChainKPresheafCoefficientMap_app]
+
+lemma localChainKPresheafCoefficientIso_inv_app (K : (Compacts X)ᵒᵖ) :
+    (localChainKPresheafCoefficientIso e Z p).inv.app K =
+      extendMap (((SSetPair.chainComplexFunctor A).map e.inv).app _) _ := by
+  rw [localChainKPresheafCoefficientIso_inv, localChainKPresheafCoefficientMap_app]
+
+end CoefficientIso
 
 end TauCeti
 

@@ -22,9 +22,10 @@ SymplecticGeometry.relativeConeKPresheafOf R N' Z' p`
 
 These morphisms take the identity to the identity and composites to composites, and commute with
 the inclusions `inr` of the relative chains of `M` and `M'` into the cones. They commute with the
-identifications of coefficients `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso` and
-`SymplecticGeometry.relativeConeKPresheafOfCoefficientIso`, with the morphisms induced by a map of
-coefficients (`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap`), and on `H⁰`, for a flat
+identifications of coefficients `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso`,
+with the morphisms induced by a map of coefficients
+(`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap`), hence with the isomorphisms
+`SymplecticGeometry.relativeConeKPresheafOfCoefficientIso`, and on `H⁰`, for a flat
 module `V`, with the identification `SymplecticGeometry.relativeConeHomologyZeroTensorIso`
 (`SymplecticGeometry.relativeConeHomologyZeroTensorIso_hom_naturality`), as
 `TauCeti.localHomologyTensorIso` commutes with `TauCeti.localHomologyMap`
@@ -131,8 +132,7 @@ lemma relativeConeKPresheafOfMap_id (hN : MapsTo (ContinuousMap.id M) N N)
     (NatTrans.mappingConeFunctorMap_id (τ := relativeConeInclusion R N Z p) (by simp))
   congr 1
   · -- the restriction of the identity from `N` to `N` is the identity of `N`
-    have h : (ContinuousMap.id M).restrictMapsTo hN = ContinuousMap.id N :=
-      ContinuousMap.ext fun x ↦ Subtype.ext (ContinuousMap.coe_restrictMapsTo_apply _ hN x)
+    have h : (ContinuousMap.id M).restrictMapsTo hN = ContinuousMap.id N := rfl
     simp only [h, localChainKPresheafMap_id]
   · exact localChainKPresheafMap_id R hZ p
 
@@ -151,9 +151,7 @@ lemma relativeConeKPresheafOfMap_comp {M'' : Type w} [TopologicalSpace M''] (g' 
   congr 1
   · -- the restrictions of `g` and `g'` compose to the restriction of `g' ∘ g`
     have h : (g'.restrictMapsTo hN').comp (g.restrictMapsTo hN) =
-        (g'.comp g).restrictMapsTo (fun _ hx ↦ hN' (hN hx)) :=
-      ContinuousMap.ext fun x ↦
-        Subtype.ext (ContinuousMap.coe_restrictMapsTo_apply (g'.comp g) _ x).symm
+        (g'.comp g).restrictMapsTo (fun _ hx ↦ hN' (hN hx)) := rfl
     simp only [localChainKPresheafMap_comp, h]
   · exact localChainKPresheafMap_comp R g g' hZ hZ' p
 
@@ -188,29 +186,6 @@ lemma relativeConeKPresheafOfMapCoefficientsIso_hom_naturality :
   · exact whiskerRight_localChainKPresheafMap_comp_localChainKPresheafMapCoefficientsIso_hom ..
 
 end MapCoefficients
-
-section CoefficientIso
-
-variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] {R R' : A} (e : R ≅ R')
-
-/-- The isomorphism `SymplecticGeometry.relativeConeKPresheafOfCoefficientIso` of relative cones
-induced by an isomorphism of coefficients commutes with the morphisms of relative cones induced
-by `g`. -/
-@[reassoc]
-lemma relativeConeKPresheafOfCoefficientIso_hom_naturality :
-    relativeConeKPresheafOfMap g hN hZ p R ≫ (relativeConeKPresheafOfCoefficientIso N' Z' p e).hom =
-      (relativeConeKPresheafOfCoefficientIso N Z p e).hom ≫
-        relativeConeKPresheafOfMap g hN hZ p R' := by
-  rw [relativeConeKPresheafOfCoefficientIso_def, relativeConeKPresheafOfCoefficientIso_def,
-    relativeConeKPresheafOfMap_def, relativeConeKPresheafOfMap_def,
-    NatTrans.mappingConeFunctorMapIso_hom, NatTrans.mappingConeFunctorMapIso_hom]
-  refine (NatTrans.mappingConeFunctorMap_comp ..).symm.trans
-    (Eq.trans ?_ (NatTrans.mappingConeFunctorMap_comp ..))
-  congr 1
-  · exact localChainKPresheafMap_comp_localChainKPresheafCoefficientIso_hom ..
-  · exact localChainKPresheafMap_comp_localChainKPresheafCoefficientIso_hom ..
-
-end CoefficientIso
 
 section CoefficientMap
 
@@ -251,9 +226,11 @@ theorem relativeConeHomologyZeroTensorIso_hom_naturality :
   refine (whiskerRight_whiskerRight_comp_relativeConeHomologyZeroTensorIso_hom N' Z' p V _).trans
     ?_
   rw [relativeConeKPresheafOfMapCoefficientsIso_hom_naturality_assoc,
-    relativeConeKPresheafOfCoefficientIso_hom_naturality]
+    relativeConeKPresheafOfCoefficientIso_hom,
+    relativeConeKPresheafOfCoefficientMap_naturality]
   ext K : 2
-  simp [relativeConeHomologyZeroTensorIso_hom_app, homologyMap_comp]
+  simp [relativeConeHomologyZeroTensorIso_hom_app, relativeConeKPresheafOfCoefficientIso_hom,
+    homologyMap_comp]
 
 end Flat
 
