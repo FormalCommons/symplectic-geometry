@@ -18,7 +18,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSh
 Let `o` be orientation data of a cell-like stratification `σ` of an implicit atlas with boundary
 `𝒜` by `(S, ∂S)`, and `σ' = σ.boundaryStratification` the stratification of the boundary atlas
 `𝒜.boundaryAtlas` on `∂X` by the boundary faces `∂S`. This file builds, for each `I` and each
-boundary face `s`, the isomorphism that is to be condition 3 of the orientation data of `σ'`
+boundary face `s`, the isomorphism that is condition 3 of the orientation data of `σ'`
 with lines `o_s` (Pardon, Definition 6.1.6), and proves that it is `Γ_I`-equivariant.
 
 Write `Y'` for the closed stratum of `s` of the regular locus `X'_I^reg` of the boundary atlas,
