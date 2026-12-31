@@ -538,9 +538,12 @@ lemma IsFace.n_eq {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') : t'.n + 1 = t
 lemma n_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) : (t.map f).n = t.n :=
   (rfl)
 
+/- Stated in the type of the right side, the `t.n`-simplices of `Z`: the type of the left side
+has `(t.map f).n`, which is `t.n` only after unfolding `Triple.map`, so `simp` could not close the
+goal `a = a` left after the rewrite, and `simp only [σ_map]` would not prove this statement. -/
 @[simp]
 lemma σ_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
-    (t.map f).σ = f.app _ t.σ := (rfl)
+    Eq (α := Z.obj (op ⦋t.n⦌ₛ)) (t.map f).σ (f.app _ t.σ) := (rfl)
 
 /-- The vertices of `t.σ` read as those of `(t.map f).σ`, which has the same dimension: the
 order isomorphism `Fin.cast` along `n_map`. -/
