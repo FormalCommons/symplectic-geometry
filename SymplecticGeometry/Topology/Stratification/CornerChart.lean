@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
+import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
 import SymplecticGeometry.Topology.Instances.NNReal.Lemmas
 import TauCeti.Topology.Homeomorph.Prod
@@ -41,6 +42,9 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.isCornerChartedOn_ne_zero`: the half-line `ℝ≥0`, stratified in `Prop` by
   whether a point is nonzero, is corner charted in dimension one; at the origin the chart uses
   the cover.
+* `SymplecticGeometry.isCornerChartedOn_support`: the orthant model, the support of the first
+  component on `(ι → ℝ≥0) × ℝᴺ` for finite `ι`, is corner charted in dimension `Nat.card ι + N`;
+  at a point with support `s`, the chart uses all the covers `insert i s`, `i ∉ s`.
 
 ## References
 
@@ -163,6 +167,69 @@ theorem isCornerChartedOn_ne_zero : IsCornerChartedOn (fun y : ℝ≥0 ↦ y ≠
     · rw [hsource] at hy
       exact (mem_Ioi.1 hy).ne'
     exact iff_of_true (fun _ ↦ hu hx) fun g _ ↦ isEmptyElim g
+
+/-- **The orthant model.** For a finite type `ι`, the map that sends a point of
+`(ι → ℝ≥0) × ℝᴺ` to the support of its first component, with values in `Set ι` ordered by
+inclusion, is corner charted on the whole space in dimension `Nat.card ι + N`. At a point whose
+first component has support `s`, the covers of `s` are the sets `insert i s` with `i ∉ s`; the
+chart keeps the coordinates off `s`, indexed by these covers, and sends the coordinates in `s`,
+which are positive near the point, into the Euclidean factor through the coercion `ℝ≥0 → ℝ`,
+which then has dimension `Nat.card s + N`. -/
+theorem isCornerChartedOn_support (ι : Type u) [Finite ι] (N : ℕ) :
+    IsCornerChartedOn (fun y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N) ↦ Function.support y.1)
+      univ (Nat.card ι + N) := by
+  classical
+  intro x _
+  set s := Function.support x.1
+  have hφ : Function.Bijective
+      fun i : {i // i ∉ s} ↦
+        (⟨insert i.val s, covBy_insert i.property⟩ : {t : Set ι // s ⋖ t}) := by
+    refine ⟨fun i j h ↦ Subtype.ext ?_, fun t ↦ ?_⟩
+    · have h' : insert i.val s = insert j.val s := congrArg Subtype.val h
+      have hi : i.val ∈ insert j.val s := h' ▸ mem_insert _ _
+      exact (mem_insert_iff.1 hi).resolve_right i.property
+    · obtain ⟨i, hi, ht⟩ := t.property.exists_set_insert
+      exact ⟨⟨i, hi⟩, Subtype.ext ht⟩
+  set φ := Equiv.ofBijective _ hφ
+  let e₁ := (Homeomorph.piEquivPiSubtypeProd (· ∈ s) fun _ ↦ ℝ≥0).prodCongr
+    (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))
+  let e₂ := ((OpenPartialHomeomorph.pi fun _ : {i // i ∈ s} ↦
+    NNReal.coeOpenPartialHomeomorph).prod
+      (OpenPartialHomeomorph.refl ({i // i ∉ s} → ℝ≥0))).prod
+    (OpenPartialHomeomorph.refl (EuclideanSpace ℝ (Fin N)))
+  let e₃ := ((Homeomorph.prodComm ({i // i ∈ s} → ℝ) ({i // i ∉ s} → ℝ≥0)).prodCongr
+      (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))).trans
+    ((Homeomorph.prodAssoc _ _ _).trans
+      ((Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ≥0) φ).prodCongr
+        (((Homeomorph.refl _).prodCongr (EuclideanSpace.equiv (Fin N) ℝ).toHomeomorph).trans
+          (Homeomorph.sumArrowHomeomorphProdArrow.symm.trans
+            ((Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ) (Finite.equivFin _)).trans
+              (EuclideanSpace.equiv _ ℝ).toHomeomorph.symm)))))
+  let e := e₁.toOpenPartialHomeomorph.trans (e₂.trans e₃.toOpenPartialHomeomorph)
+  have hsource : e.source = {y | ∀ i ∈ s, 0 < y.1 i} := by
+    ext y
+    simp [e, e₁, e₂]
+  have happly (y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N)) (i : {i // i ∉ s}) :
+      (e y).1 (φ i) = y.1 i := by
+    simp [e, e₁, e₂, e₃]
+  have hval (i : {i // i ∉ s}) : (φ i).val = insert i.val s := by
+    simp [φ]
+  refine ⟨Finite.of_equiv _ φ, Nat.card ({i // i ∈ s} ⊕ Fin N), ?_, e, ?_, subset_univ _,
+    fun y hy ↦ ?_⟩
+  · have hc := Nat.card_congr (Equiv.sumCompl (· ∈ s))
+    rw [Nat.card_sum] at hc
+    rw [← Nat.card_congr φ, Nat.card_sum, Nat.card_eq_fintype_card (α := Fin N), Fintype.card_fin]
+    omega
+  · rw [hsource]
+    exact fun i hi ↦ pos_iff_ne_zero.2 hi
+  rw [hsource] at hy
+  refine ⟨fun i hi ↦ (hy i hi).ne', fun u hsu ↦ ?_⟩
+  rw [← φ.forall_congr_right]
+  simp only [Function.mem_support, happly, hval]
+  refine ⟨fun h i hi ↦ insert_subset (h hi) hsu, fun h j hj ↦ ?_⟩
+  by_cases hjs : j ∈ s
+  · exact hsu hjs
+  · exact insert_subset_iff.1 (h ⟨j, hjs⟩ hj) |>.1
 
 end SymplecticGeometry
 
