@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Riemannian.Codifferential.Basic
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The Hodge star against `d^* d` and `d d^*`
@@ -50,7 +51,7 @@ theorem hodgeStar_codifferential_mextDerivₗ (o : Manifold.Orientation I M (Fin
     hodgeStar o hkl' (codifferential o hkl (mextDerivₗ I k β)) =
       mextDerivₗ I l (codifferential o hlk (hodgeStar o hkl' β)) := by
   rw [hodgeStar_codifferential o hkl hkl', hodgeStar_mextDeriv o hkl' hlk hkl, map_smul,
-    smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul]
+    TauCeti.neg_one_pow_smul_neg_one_pow_smul]
 
 /-- The Hodge star carries `dd*` to `d*d`: `⋆ d d*α = d* d ⋆α` for a `(k + 1)`-form `α`. -/
 theorem hodgeStar_mextDerivₗ_codifferential (o : Manifold.Orientation I M (Fin m))
@@ -59,7 +60,7 @@ theorem hodgeStar_mextDerivₗ_codifferential (o : Manifold.Orientation I M (Fin
       codifferential o hlk (mextDerivₗ I l (hodgeStar o hkl α)) := by
   have hkl' : k + (l + 1) = m := by omega
   rw [hodgeStar_mextDeriv o hkl' hlk hkl, hodgeStar_codifferential o hkl hkl', map_smul,
-    smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul]
+    TauCeti.neg_one_pow_smul_neg_one_pow_smul]
 
 end TauCeti.SmoothForm
 

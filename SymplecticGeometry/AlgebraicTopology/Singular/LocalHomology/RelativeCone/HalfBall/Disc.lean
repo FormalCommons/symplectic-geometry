@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary.Basic
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HalfBall
 import SymplecticGeometry.Analysis.Convex.Topology

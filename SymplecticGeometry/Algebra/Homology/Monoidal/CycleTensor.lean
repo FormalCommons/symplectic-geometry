@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Homology.Homotopy
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 import Mathlib.Tactic.Ring
+import TauCeti.CategoryTheory.Monoidal.Preadditive
 public import TauCeti.Algebra.Homology.Embedding.Add
 public import TauCeti.Algebra.Homology.Monoidal.Homology.Cross
 import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
@@ -65,6 +66,8 @@ sign computation in the proof that the components commute with the differentials
 
 ## Main results
 
+* `ChainComplex.cycleTensor_add`, `ChainComplex.cycleTensor_zsmul`: tensoring with a cycle is
+  additive in the cycle.
 * `ChainComplex.homologyMap_cycleTensor_comp_restrictionHomologyIso_hom`: on homology, tensoring
   with a cycle is `(-1)^(b n)` times the homology cross product with its class.
 * `ChainComplex.cycleTensorHomotopy_hom_comp_restrictionXIso_hom`: the components of the homotopy.
@@ -200,6 +203,26 @@ lemma cycleTensor_comp_restrictionMap_tensorHom_id {K' : ChainComplex C ℕ} [K'
   congr 1
   simp only [Category.assoc, ι_mapBifunctorMap, id_f, curriedTensor_map_app, curriedTensor_obj_map,
     MonoidalCategory.whiskerLeft_id, comp_whiskerRight, curriedTensor_obj_obj, Category.id_comp]
+
+/-- **Tensoring with a cycle is additive in the cycle**: tensoring with the sum `c + c'` of two
+cycles of degree `b` is the sum of tensoring with `c` and with `c'`. -/
+lemma cycleTensor_add (c' : 𝟙_ C ⟶ K.X b) (hc' : ∀ j, c' ≫ K.d b j = 0) :
+    cycleTensor K L (c + c') (fun j ↦ by rw [Preadditive.add_comp, hc, hc', add_zero]) =
+      cycleTensor K L c hc + cycleTensor K L c' hc' := by
+  ext n
+  rw [← cancel_mono ((tensorObj K L).restrictionXIso _ (ComplexShape.embeddingDownAdd_f b n)).hom]
+  simp only [add_f_apply, Preadditive.add_comp, cycleTensor_f_comp_restrictionXIso_hom,
+    MonoidalPreadditive.add_whiskerRight, Preadditive.comp_add, smul_add]
+
+/-- **Tensoring with a cycle commutes with integer multiples of the cycle**: tensoring with
+`m • c` is `m` times tensoring with `c`. -/
+lemma cycleTensor_zsmul (m : ℤ) :
+    cycleTensor K L (m • c) (fun j ↦ by rw [Preadditive.zsmul_comp, hc, smul_zero]) =
+      m • cycleTensor K L c hc := by
+  ext n
+  rw [← cancel_mono ((tensorObj K L).restrictionXIso _ (ComplexShape.embeddingDownAdd_f b n)).hom]
+  simp only [zsmul_f_apply, Preadditive.zsmul_comp, cycleTensor_f_comp_restrictionXIso_hom,
+    zsmul_whiskerRight, Preadditive.comp_zsmul, smul_comm m]
 
 section Homotopy
 

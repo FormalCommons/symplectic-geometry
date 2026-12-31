@@ -17,13 +17,14 @@ import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Pairing
 Let `F : C ⥤ D` be an additive functor that preserves coproducts and homology, and let `R : C`.
 For a simplicial set `X`, `F` applied to the homology of `X` with coefficients in `R` is the
 homology of `X` with coefficients in `F R` (`SSet.homologyMapCoefficientsIso`), naturally in `X`
-(`SSet.homologyMapCoefficientsIso_hom_naturality`): first commute `F` with the homology of the
-chain complex (`CategoryTheory.Functor.mapHomologicalComplexCompHomologyFunctorIso`), then apply
-Mathlib's identification of chain complexes `SSet.chainComplexFunctorObjCompMapIso`. This is the
-simplicial counterpart of Tau Ceti's `CategoryTheory.Functor.singularHomologyFunctorObjCompIso`,
-and is built in the same way; it is stated on each simplicial set, as Tau Ceti's
-`SSet.homologyExtendScalarsIso` is, so that it composes with maps into and out of
-`X.homology R n`.
+(`SSet.homologyMapCoefficientsIso_hom_naturality`, and
+`SSet.homologyMapCoefficientsIso_inv_naturality` for its inverse): first commute `F` with the
+homology of the chain complex
+(`CategoryTheory.Functor.mapHomologicalComplexCompHomologyFunctorIso`), then apply Mathlib's
+identification of chain complexes `SSet.chainComplexFunctorObjCompMapIso`. This is the simplicial
+counterpart of Tau Ceti's `CategoryTheory.Functor.singularHomologyFunctorObjCompIso`, and is built
+in the same way; it is stated on each simplicial set, as Tau Ceti's `SSet.homologyExtendScalarsIso`
+is, so that it composes with maps into and out of `X.homology R n`.
 
 In degree zero this identification sends `F` applied to the class of a vertex to the class of that
 vertex (`SSet.map_ιHomology₀_comp_homologyMapCoefficientsIso_hom`), and so carries the
@@ -93,6 +94,15 @@ lemma homologyMapCoefficientsIso_hom_naturality {Y : SSet.{w}} (f : X ⟶ Y) (n 
     HomologicalComplex.homologyMap_comp]
   exact (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.naturality_assoc
     (chainComplexMap f R) _
+
+/-- The inverse identification `Hₙ(X; F R) ≅ F (Hₙ(X; R))` is natural in the simplicial set
+`X`. -/
+@[reassoc]
+lemma homologyMapCoefficientsIso_inv_naturality {Y : SSet.{w}} (f : X ⟶ Y) (n : ℕ) :
+    SSet.homologyMap f (F.obj R) n ≫ (homologyMapCoefficientsIso F R Y n).inv =
+      (homologyMapCoefficientsIso F R X n).inv ≫ F.map (SSet.homologyMap f R n) := by
+  rw [Iso.comp_inv_eq, Category.assoc, homologyMapCoefficientsIso_hom_naturality,
+    Iso.inv_hom_id_assoc]
 
 open HomologicalComplex in
 /-- The identification `F (H₀(X; R)) ≅ H₀(X; F R)` sends `F` applied to the class of a vertex `x`
