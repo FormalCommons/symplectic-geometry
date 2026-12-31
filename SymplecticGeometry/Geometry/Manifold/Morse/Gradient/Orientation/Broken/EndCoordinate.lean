@@ -85,10 +85,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **Near a broken point of a one-dimensional space of broken trajectories, the other points are
 unbroken.** Let the negative gradient of a Morse function `f` for `g` be Morse–Smale, with the
 Riemannian structure of `g`, let `p`, `q` be points with `ind p = ind q + 2`, and let `c` be
-levels dense between `f q` and `f p`, none of those strictly between `f q` and `f p` a critical
-value. If a point `w₀` of the space of broken trajectories from `p` to `q` has a break, then
-every other point of that space near `w₀` is the record of an unbroken trajectory from `p` to
-`q`. -/
+levels dense between `f q` and `f p`, where `f` takes none of the values `c i` that lie in
+`Ioo (f q) (f p)` at a critical point. If a point `w₀` of the space of broken trajectories from
+`p` to `q` has a break, then every other point of that space near `w₀` is the record of an
+unbroken trajectory from `p` to `q`. -/
 theorem eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two
     [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
