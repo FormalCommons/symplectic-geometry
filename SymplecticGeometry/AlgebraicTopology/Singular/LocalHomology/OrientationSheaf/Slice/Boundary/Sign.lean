@@ -17,6 +17,7 @@ import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
 import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The slice isomorphism and the boundary maps, up to the sign `(-1) ^ dim F`
@@ -248,7 +249,7 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
     (f := (boundarySliceOrientationSheafMap k hf hn h).hom) (r := (-1 : ℤ) ^ finrank ℝ F)
   rw [hz, hz2]
   have hR' := congrArg (((-1 : ℤ) ^ finrank ℝ F) • ·) hR
-  rw [smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul] at hR'
+  rw [TauCeti.neg_one_pow_smul_neg_one_pow_smul] at hR'
   rw [← hR', ← map_zsmul]
   exact congrArg _ ((map_zsmul _ _ _).symm.trans
     (congrArg _ (LinearMap.congr_fun (ModuleCat.hom_zsmul _ _) s).symm))

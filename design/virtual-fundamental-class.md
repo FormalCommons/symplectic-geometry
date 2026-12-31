@@ -471,7 +471,7 @@ below serves both.
 $H^0$ for `M` charted on `EuclideanHalfSpace (n + 1)`, in any universe.
 *Homotopy K-sheaves* compared its sheaf with the orientation sheaf only for
 `M : Type` and the model `𝓡∂ (n + 1)`: `relativeConeHomologyZeroSheafRestrictIso`
-over $M^\circ$ (`RelativeCone/Interior.lean`), the morphism over
+over $M^\circ$ (`RelativeCone/Interior/Basic.lean`), the morphism over
 $W=M^\circ\cup\operatorname{int}N$ of #18613 and the isomorphism
 $\mathcal G|_W\cong\mathfrak o|_W$ of #18615. This comparison is built
 once, in the generality of this file. #18613 and #18615 build it in their
@@ -488,7 +488,7 @@ where $W=M$. Nothing forces `Type` there: the K-presheaf comparison
 **Files and steps**, in the order to build them, each a few hundred
 lines; the issues may move a declaration to the file of its topic.
 
-1. `AlgebraicTopology/Singular/LocalHomology/RelativeCone/Boundary.lean`,
+1. `AlgebraicTopology/Singular/LocalHomology/RelativeCone/Boundary/Basic.lean`,
    for any space `M`, any `N ⊆ M` and support map `Z` (no manifold):
    - `relativeConeHomologyZeroδ R N Z k`: for $p=k+1$, the morphism of
      K-presheaves from the $H^0$ of `relativeConeKPresheafOf R N Z (k + 1)` to
@@ -529,7 +529,7 @@ lines; the issues may move a declaration to the file of its topic.
    to a positive multiple of the first coordinate induces), and the equalities of
    `(𝓡∂ (n + 1)).boundary M` and `(𝓡∂ (n + 1)).interiorOpens M` for it with
    `I.boundary M` and `I.interiorOpens M`.
-3. `AlgebraicTopology/Singular/LocalHomology/RelativeCone/BoundaryMap.lean`:
+3. `AlgebraicTopology/Singular/LocalHomology/RelativeCone/Boundary/Map.lean`:
    with $\mathcal G$ = `relativeConeHomologyZeroSheaf (ModuleCat.of k k)`
    for $N=\partial M$ under step 2 (no new definition):
    - `relativeConeHomologyZeroSheafBoundaryMap`: $\mathcal G\to

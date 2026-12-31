@@ -87,8 +87,8 @@ The steps are those of the theorems of the earlier files, put together:
    `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`. The source of each level of the
    trees of the points of the levels, which step 3 gives, is carried to the trees of `ofLevels`
    along the equivalence of `BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image`
-   (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem.map_isLevelMap` and its analogue for
-   `IsLevelSourceOfNotMem`) and read along `χ₂`
+   (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem.map_isFullSubtreeEmbedding` and its
+   analogue for `IsLevelSourceOfNotMem`) and read along `χ₂`
    (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem.compStrictMono` and its analogue).
 
 ## References
@@ -576,13 +576,13 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
         rintro ⟨i, q, _⟩ z hz rfl
         obtain ⟨ε, hε, -⟩ := BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image
           (Finset.mem_union_left _ hz)
-        exact ((hLZ i ⟨z, hz⟩).map_isLevelMap hε.toIsLevelMap ε.symm.bijective).compStrictMono
+        exact ((hLZ i ⟨z, hz⟩).map_isFullSubtreeEmbedding hε ε.symm.surjective).compStrictMono
           hχ₂ _
       isLevelSourceOfNotMem_of_mem_P := by
         rintro ⟨i, q, _⟩ z hz rfl
         obtain ⟨ε, hε, -⟩ := BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image
           (Finset.mem_union_right _ hz)
-        exact ((hLP i z hz).map_isLevelMap hε.toIsLevelMap ε.symm.bijective).compStrictMono hχ₂
+        exact ((hLP i z hz).map_isFullSubtreeEmbedding hε ε.symm.surjective).compStrictMono hχ₂
       sum_totalEnergy_eq_zero := fun a ha hmem ↦ by
         simp only [BubblingLimit.k_ofLevels, SphereComponentLimits.compStrictMono_p,
           SphereComponentLimits.compStrictMono_η, SphereComponentLimits.compStrictMono_f,

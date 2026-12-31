@@ -4018,7 +4018,7 @@ Palais1960.
   inverse boundary map with the coboundary, so the Koszul rule puts a sign
   in it. The library's
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
-  (`Topology/ImplicitAtlas/CellLike/Orientation.lean`) has ungraded lines
+  (`Topology/ImplicitAtlas/CellLike/Orientation/Basic.lean`) has ungraded lines
   and states its two compatibilities with ungraded maps:
   `normalIso_footprintMap` swaps the twists by $k\otimes\mathfrak o_s$ and
   $k\otimes\mathfrak o(E_{J\setminus I})$ with no sign, and
@@ -4084,7 +4084,7 @@ Palais1960.
   condition 3 commute with the action of $\Gamma_I$ on
   $(X_I^{\rm reg})^{\le s}$. The library's
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
-  (`Topology/ImplicitAtlas/CellLike/Orientation.lean`) asks for it, in the
+  (`Topology/ImplicitAtlas/CellLike/Orientation/Basic.lean`) asks for it, in the
   field `normalIso_isHom`: `normalIso I s` is a morphism of
   $\Gamma_I$-equivariant sheaves, with $\Gamma_I$ acting trivially on the
   line. Without this field the structure has data that induce no map of

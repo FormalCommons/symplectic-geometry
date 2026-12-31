@@ -75,8 +75,8 @@ The stalks of a sheaf pullback, and the criteria that read morphisms of sheaves 
   forms `TopCat.Sheaf.stalkIsoOfHomeomorph_mapIso_eqToIso_trans_hom` and
   `TopCat.Sheaf.stalkIsoOfHomeomorph_trans_eqToIso_hom` for `α` composed with an `eqToIso`, and
   `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, which reads
-  `φ_* S ≫ α` on stalks, with its form
-  `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph` for a
+  `φ_* S ≫ α` on stalks, with its form `..._of_homeomorph'` without the trailing `eqToHom`, and
+  its form `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph` for a
   pushforward along a composite `φ ≫ g`, which is also the form for homeomorphisms of
   `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom`, and
   `TopCat.Sheaf.stalkFunctor_map_iso_hom_of_homeomorph`, `α` itself.
@@ -586,6 +586,19 @@ theorem stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph (φ : X ≃�
         eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
   (stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso _) α S x).trans
     (whisker_eq _ (whisker_eq _ (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x _).symm))
+
+/-- `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph` without its
+trailing `eqToHom`, so that the composite ends with `stalkIsoOfHomeomorph` of `α` at `x`. -/
+theorem stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph' (φ : X ≃ₜ Y)
+    {F G : Sheaf C X} {G' : Sheaf C Y} (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G')
+    (S : G ⟶ F) (x : X) :
+    (Presheaf.stalkFunctor C ((isoOfHomeo φ).hom x)).map
+        ((pushforward C (isoOfHomeo φ).hom).map S ≫ α.hom).hom =
+      G.presheaf.stalkPushforward C (isoOfHomeo φ).hom x ≫
+        (Presheaf.stalkFunctor C x).map S.hom ≫ (stalkIsoOfHomeomorph φ α x).hom :=
+  -- the stalks of `G'` at `(TopCat.isoOfHomeo φ).hom x` and at `φ x` agree by unfolding
+  (stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph φ α S x).trans
+    (whisker_eq _ (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _))))
 
 /-- The form of `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom` for a
 homeomorphism `φ : X ≃ₜ Y`, through `TopCat.Sheaf.stalkIsoOfHomeomorph`. Write `ψ` for

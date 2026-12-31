@@ -224,12 +224,12 @@ private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeom
     (i' := (isoOfHomeo (X := of _) (Y := of _) φ).hom) hφ
     ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k) y'
   -- the left side is the stalk map of the boundary map of `σ₁` at `y'`
-  -- `eqToHom_refl`: the stalks at `(isoOfHomeo φ).hom y'` and at `φ y'` agree by unfolding
-  open IsManifoldBoundaryPair in
-  rw [(stalkFunctor_map_comp_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    k _ (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ (σ₁.regStratumBoundaryMap I k htt' hdim)
-    y').trans
-    (whisker_eq _ (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _))))]
+  rw [Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph' (X := of _) (Y := of _) φ
+    ((σ₂.isManifoldBoundaryPair_regStratumIic I
+      (e t)).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
+      (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ)
+    (σ₁.regStratumBoundaryMap I k htt' hdim) y',
+    ← IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   -- cancel the stalk map of the base change isomorphism
   refine (cancel_epi ((Presheaf.stalkFunctor (ModuleCat.{u} k) _).map
     ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
