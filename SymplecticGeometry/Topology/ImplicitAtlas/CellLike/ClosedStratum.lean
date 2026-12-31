@@ -240,6 +240,7 @@ map of `regStratumBoundaryMap` is the identification of the stalks of the orient
 `∂Y_I^t → Y_I^t`, the stalk map of `orientationSheafBoundaryIso`, the reading of the orientation
 sheaf of `∂Y_I^t` in its charts, the stalk of the inverse image along `Y_I^s → ∂Y_I^t`, and the
 stalk map of `orientationSheafRestrictMap` at `y`. -/
+@[reassoc]
 theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap (hst : s < t)
     (hdim : dim t = dim s + 1) (y : σ.regStratumIic I s) :
     letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace

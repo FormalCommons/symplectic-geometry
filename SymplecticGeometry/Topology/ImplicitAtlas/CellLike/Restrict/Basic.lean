@@ -848,9 +848,8 @@ theorem pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification
     ((isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom y') _)
   refine Eq.trans ?_ (whisker_eq _ (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
     I k (Subtype.coe_lt_coe.2 htt') hdim _).symm)
-  refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker
-    (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap I k htt' hdim y') _))) ?_
-  simp only [Category.assoc]
+  refine Eq.trans (whisker_eq _
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap_assoc I k htt' hdim y' _)) ?_
   -- the naturality of `orientationSheafRestrictMap` along `restrictRegStratumIioHomeomorph` and
   -- `φ_t`, and of `orientationSheafBoundaryIso` along `φ_t'`, after comparing the two transports
   -- of the orientation sheaf of the boundary of `Y'_t'`

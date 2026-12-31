@@ -902,13 +902,12 @@ theorem pullbackInvIsoPushforwardHom_hom_app_pullback_obj (h : f' ≫ H.hom = H'
       ((Category.assoc _ _ _).trans (whisker_eq _ e₂)))))))).symm
   rw [stalkSpecializes_comp_stalkPullbackIso_inv]
   refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
-    ((Category.assoc _ _ _).symm.trans (eq_whisker
-      (stalkSpecializes_comp_stalkPullbackIso_inv H.inv G _) _)))))).symm
+    (stalkSpecializes_comp_stalkPullbackIso_inv_assoc H.inv G _ _))))).symm
   have e₃ := stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_inv_app_comp_stalkPullbackIso_inv
     H'.inv f' f H.inv (CommSq.mk h.symm).horiz_inv.w rfl G (H'.hom x')
   rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc] at e₃
   -- what is left are identifications of stalks of `G` at equal points
-  simp only [Category.assoc, reassoc_of% e₃, Iso.hom_inv_id_assoc, Presheaf.stalkSpecializes_comp]
+  simp only [reassoc_of% e₃, Iso.hom_inv_id_assoc, Presheaf.stalkSpecializes_comp]
   rw [Presheaf.eqToHom_congrArg_stalk _
     (ConcreteCategory.congr_hom (CommSq.mk h.symm).horiz_inv.w (H'.hom x')),
     Presheaf.stalkSpecializes_comp]
