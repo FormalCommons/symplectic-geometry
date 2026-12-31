@@ -11,6 +11,8 @@ public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLi
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.BranchCoordinateTree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.ComponentMatrix
 
 /-!
 # Branch coordinates of a curve of a chart from Möbius matrices on a tree of spheres
@@ -35,7 +37,10 @@ nodes of the curve over `b₀` (`CurveChart.BranchCoordinates`):
 
 The point with coordinate `w` at the image of a branch `e` of `C` is then the image under `φ` of
 the point `ofHomogeneous (Z e *ᵥ ![w, 1])` of the component of `e`
-(`CurveChart.BranchCoordinates.pt_ofMobiusMatrix_branchEquiv`).
+(`CurveChart.BranchCoordinates.pt_ofMobiusMatrix_branchEquiv`). Read back through an arrow `ψ`
+from the curve over `b₀` to a tree of spheres, the Möbius matrix of these coordinates at the image
+of `e` is a nonzero multiple of the matrix of `φ` followed by `ψ` on the component of `e`, times
+`Z e` (`CurveChart.BranchCoordinates.exists_mobiusMatrix_ofMobiusMatrix_eq_smul`).
 
 This is the converse of `CurveChart.BranchCoordinates.mobiusMatrix` (`BranchCoordinateTree.lean`),
 which reads branch coordinates as matrices through an arrow to a tree of spheres; the proofs of
@@ -55,6 +60,9 @@ The rescaled centred coordinates of a tree of spheres are such matrices
 
 * `SymplecticGeometry.CurveChart.BranchCoordinates.pt_ofMobiusMatrix_branchEquiv`: the point with
   coordinate `w` at a branch.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.exists_mobiusMatrix_ofMobiusMatrix_eq_smul`:
+  the Möbius matrices of these coordinates through an arrow to a tree of spheres, up to nonzero
+  scalars.
 
 ## References
 
@@ -206,6 +214,38 @@ theorem pt_ofMobiusMatrix (e : (c.fibre b₀).Flag × Bool) (w : ℂ) :
         ofHomogeneous ((Z (φ.toIso.branchEquiv.symm e) : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ
           ![w, 1])⟩ := by
   rw [← pt_ofMobiusMatrix_branchEquiv, Equiv.apply_symm_apply]
+
+/-- **The Möbius matrices of `ofMobiusMatrix φ hZ₀ hZ` through an arrow to a tree of spheres.**
+For an arrow `ψ` from the curve over `b₀` to the curve of a tree of spheres `T` and a branch `e`
+of `C`, the Möbius matrix of `ofMobiusMatrix φ hZ₀ hZ` read through `ψ` at the image of `e` is a
+nonzero multiple of `TreeCurve.componentMatrix (φ.trans ψ).toIso v * Z e`, for `v` the component
+of `e`: both matrices give the same Möbius transformation
+(`Matrix.GeneralLinearGroup.forall_smul_onePoint_eq_iff`). -/
+theorem exists_mobiusMatrix_ofMobiusMatrix_eq_smul {T : StableCurve.TreeCurve (Fin n ⊕ Fin r)}
+    (ψ : c.fibre b₀ ⟶ T.toAuxiliaryMarkedCurve) (e : C.Flag × Bool) :
+    ∃ k : ℂ, k ≠ 0 ∧
+      ((ofMobiusMatrix φ hZ₀ hZ).mobiusMatrix ψ ((φ.trans ψ).toIso.branchEquiv e) :
+          Matrix (Fin 2) (Fin 2) ℂ) =
+        k • ((StableCurve.TreeCurve.componentMatrix (φ.trans ψ).toIso
+            (flagPoint C.data e).1 : Matrix (Fin 2) (Fin 2) ℂ) *
+          (Z e : Matrix (Fin 2) (Fin 2) ℂ)) := by
+  have hact (w : OnePoint ℂ) :
+      (StableCurve.TreeCurve.componentMatrix (φ.trans ψ).toIso (flagPoint C.data e).1 * Z e) •
+          w =
+        (ofMobiusMatrix φ hZ₀ hZ).mobiusMatrix ψ ((φ.trans ψ).toIso.branchEquiv e) • w := by
+    -- Both sides are the coordinate at the image of `e`, read through `ψ`.
+    have h1 := (ofMobiusMatrix φ hZ₀ hZ).mk_treeCoord ψ (φ.toIso.branchEquiv e) w
+    rw [coord_ofMobiusMatrix] at h1
+    have h3 := mk_mobiusCoord_branchEquiv φ Z e w
+    have h5 := StableCurve.TreeCurve.apply_mk_eq_componentMatrix_smul (φ.trans ψ).toIso
+      (flagPoint C.data e).1 (Z e • w)
+    rw [AuxiliaryIso.toIso_trans, Iso.trans_apply, AuxiliaryIso.coe_toIso] at h5
+    have h4 := congrArg Sigma.snd (h1.trans ((congrArg ψ.toIso h3).trans h5))
+    rw [mul_smul, AuxiliaryIso.toIso_trans, Iso.branchEquiv_trans, Equiv.trans_apply,
+      ← treeCoord_apply]
+    exact h4.symm
+  obtain ⟨k, hk, hkeq⟩ := GeneralLinearGroup.forall_smul_onePoint_eq_iff.1 hact
+  exact ⟨k, hk, by rw [hkeq, Units.val_mul]⟩
 
 end BranchCoordinates
 

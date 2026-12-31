@@ -54,9 +54,14 @@ continuous map.
   vertex, is the component at that vertex (`pushforward_map_intervalDiagramTotalVertexι_comp`).
   The map out of the flag total of the pushed-forward diagram induced by a compatible family of
   maps on `K` is that of `D` on `f⁻¹(K)` (`intervalDiagramTotalDesc_pushforward`). These are
-  the statements on precomposition, for the functor `K ↦ f⁻¹(K)`. Through these identifications,
-  the components at a flag total of `TopCat.KPresheaf.pushforwardEq` and of the inverse of
-  `TopCat.KPresheaf.pushforwardComp` are the maps of flag totals of the whiskered transformations
+  the statements on precomposition, for the functor `K ↦ f⁻¹(K)`. For a map into the
+  pushed-forward diagram, the inclusion of a vertex followed by the map of flag totals, a change
+  of truncation degree and this identification is the component at that vertex followed by the
+  pushforward of the inclusion
+  (`intervalDiagramTotalVertexι_comp_totalMap_truncIso_pushforwardIso_hom`). Through the
+  identifications `intervalDiagramTotalPushforwardIso`, the components at a flag total of
+  `TopCat.KPresheaf.pushforwardEq` and of the inverse of `TopCat.KPresheaf.pushforwardComp` are
+  the maps of flag totals of the whiskered transformations
   (`pushforwardEq_hom_app_intervalDiagramTotal`, `pushforwardComp_inv_app_intervalDiagramTotal`).
   A degree bound on the values of a diagram holds for the pushed-forward diagram
   (`TopCat.KPresheaf.isStrictlyLE_pushforward_obj_obj`).
@@ -67,7 +72,10 @@ continuous map.
   (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPullbackIso_hom`) and commutes
   with the inclusions of the vertices
   (`intervalDiagramTotalVertexι_comp_intervalDiagramTotalPullbackIso_hom`). These are the
-  statements on precomposition, for the functor `K ↦ f(K)`. For a homeomorphism `e`, the
+  statements on precomposition, for the functor `K ↦ f(K)`. For a map into the pulled-back
+  diagram, the inclusion of a vertex followed by the map of flag totals and this identification is
+  the component at that vertex followed by the pullback of the inclusion
+  (`intervalDiagramTotalVertexι_comp_totalMap_pullbackIso_hom`). For a homeomorphism `e`, the
   component at a flag total of `TopCat.KPresheaf.pushforwardIsoPullbackSymm e` is, through the
   identifications for the pushforward along `e` and the pullback along `e.symm`, the map of flag
   totals of the whiskered transformation
@@ -394,6 +402,27 @@ theorem pushforward_map_intervalDiagramTotalVertexι_comp
   rw [← intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom, Category.assoc,
     Iso.hom_inv_id_assoc, intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap]
 
+/-- For a map `φ` from an interval diagram `D'` on `Y` to the diagram `D` pushed forward along `f`,
+the inclusion of a vertex `m` into the flag total of `D'` formed at `N`, followed by the map of
+flag totals of `φ`, the change of truncation degree from `N` to `N'` and the identification of the
+flag total of the pushed-forward diagram with the pushforward of the flag total, is the component
+of `φ` at `m` followed by the pushforward of the inclusion of `m` into the flag total of `D`
+formed at `N'`. -/
+@[reassoc]
+theorem intervalDiagramTotalVertexι_comp_totalMap_truncIso_pushforwardIso_hom
+    [Finite S] (N' : ℤ) [∀ I K, (((D ⋙ pushforward f pf).obj I).obj K).IsStrictlyLE N]
+    [∀ I K, (((D ⋙ pushforward f pf).obj I).obj K).IsStrictlyLE N']
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) Y)} (φ : D' ⟶ D ⋙ pushforward f pf)
+    (m : S) :
+    intervalDiagramTotalVertexι D' N m ≫ intervalDiagramTotalMap N φ ≫
+        (intervalDiagramTotalTruncIso (D ⋙ pushforward f pf) N N').hom ≫
+        (intervalDiagramTotalPushforwardIso f pf D N').hom =
+      φ.app (op (NonemptyInterval.pure m)) ≫
+        (pushforward f pf).map (intervalDiagramTotalVertexι D N' m) := by
+  rw [intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap_assoc,
+    intervalDiagramTotalVertexι_comp_intervalDiagramTotalTruncIso_hom_assoc,
+    intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom]
+
 /-- The identification of the flag total of the pushed-forward diagram with the pushforward of the
 flag total is natural in the diagram: for a map `φ : D ⟶ D'` of interval diagrams on `X`, it
 carries the map of flag totals of `φ` pushed forward along `f` to the pushforward of the map of
@@ -517,6 +546,22 @@ theorem intervalDiagramTotalVertexι_comp_intervalDiagramTotalPullbackIso_hom (m
         (intervalDiagramTotalPullbackIso f D N).hom =
       (pullback f).map (intervalDiagramTotalVertexι D N m) :=
   intervalDiagramTotalVertexι_comp_intervalDiagramTotalPrecompIso_hom _ D N m
+
+/-- For a map `φ` from an interval diagram `D'` on `Y` to the diagram `D` pulled back along `f`,
+the inclusion of a vertex `m` into the flag total of `D'`, followed by the map of flag totals of
+`φ` and the identification of the flag total of the pulled-back diagram with the pullback of the
+flag total, is the component of `φ` at `m` followed by the pullback of the inclusion of `m` into
+the flag total of `D`. -/
+@[reassoc]
+theorem intervalDiagramTotalVertexι_comp_totalMap_pullbackIso_hom
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) Y)} (φ : D' ⟶ D ⋙ pullback f)
+    (m : S) :
+    intervalDiagramTotalVertexι D' N m ≫ intervalDiagramTotalMap N φ ≫
+        (intervalDiagramTotalPullbackIso f D N).hom =
+      φ.app (op (NonemptyInterval.pure m)) ≫
+        (pullback f).map (intervalDiagramTotalVertexι D N m) := by
+  rw [intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap_assoc,
+    intervalDiagramTotalVertexι_comp_intervalDiagramTotalPullbackIso_hom]
 
 /-- The identification of the flag total of the pulled-back diagram with the pullback of the flag
 total is natural in the diagram: for a map `φ : D ⟶ D'` of interval diagrams on `X`, it carries
