@@ -786,13 +786,9 @@ theorem pullback_map_restrictNormalIso_hom_comp_pullbackPushforwardBaseChangeIso
               ((σ.restrictCellLikeStratification s).regStratumIic I t)))).obj
             (orientationSheaf k ((σ.restrictAtlas s).regLocus I)
               (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I))))) ≫
-      (Sheaf.pullback (ModuleCat.{u} k) f).map (o.restrictNormalPushforwardIso s I t).hom := by
-  let := (σ.restrictAtlas s).regLocusChartedSpace I
-  have hBC := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)) H'
-    hf).inv.naturality (o.restrictNormalIso s I t).hom
-  simp only [Functor.comp_map] at hBC
-  rw [hBC, ← o.pushforward_mapIso_restrictNormalIso s I t, Functor.mapIso_hom]
+      (Sheaf.pullback (ModuleCat.{u} k) f).map (o.restrictNormalPushforwardIso s I t).hom :=
+  Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_naturality _ _ _ hf _
+    (congrArg Iso.hom (o.pushforward_mapIso_restrictNormalIso s I t))
 
 /-- The coherence of the transports in `restrictNormalIso_coboundary`, for any sheaf `G` on the
 regular locus `R'` of `σ.restrictAtlas s` at `I`, any sheaf `F` on `X_I^reg` and any morphism
