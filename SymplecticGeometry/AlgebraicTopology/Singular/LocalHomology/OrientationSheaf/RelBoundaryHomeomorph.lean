@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
 
 /-!
 # Transport of the relative orientation sheaf along a homeomorphism
@@ -26,11 +26,23 @@ homeomorphism. This file transports the orientation sheaf relative to the bounda
   at compact sets, the transported section has at a compact `K ⊆ N` the image under the map
   `Hₙ(M, M ∖ L) → Hₙ(N, N ∖ K)` of `φ` of the component of the section at any compact `L` that
   contains `φ⁻¹(K)`, such as `φ⁻¹(K)` itself.
+* `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf_naturality`: the morphisms
+  `𝔬_rel ⟶ 𝔬` from the relative orientation sheaf to the orientation sheaf
+  (`SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf`) of `M` and of `N` commute
+  with the transports along `φ`, `SymplecticGeometry.orientationRelBoundarySheafPushforwardIso`
+  and `SymplecticGeometry.orientationSheafPushforwardIsoOfIsHomeomorph`.
+  `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph` is the
+  same for `φ : M ≃ₜ N`, with the pushforwards along `(TopCat.isoOfHomeo φ).hom` of
+  `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph` and of the equivariant
+  structures.
 
-The proof of the last lemma follows that of
+The proof of the components lemma follows that of
 `SymplecticGeometry.orientationSheafPushforwardIso_hom_app_kRestrict`: both are the case of the
 isomorphism of K-sheaves of
-`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict`.
+`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict`. The
+naturality is checked on the stalks at the interior points of `N`
+(`SymplecticGeometry.orientationSheaf_hom_ext`), read in local homology: there both sides send
+the germ at `y` of a section to the image under the map of `φ` of its component at `φ⁻¹(y)`.
 
 ## References
 
@@ -139,6 +151,104 @@ theorem orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict (φ : C(M, N
   -- local homology K-presheaf only by unfolding it
   erw [TauCeti.localHomologyKPresheaf_map]
   exact TauCeti.localHomologyRestriction_comp_localHomologyMap _ φ _ _ _
+
+/-- A section of the relative orientation sheaf over `U`, read as a section of the presheaf of the
+local homology K-presheaf (`orientationRelBoundarySheaf_presheaf`), has the same component at a
+compact `K ⊆ U` as when read as a section of the sheaf of `orientationRelBoundaryKSheaf`
+(`orientationRelBoundarySheaf_def`). -/
+@[reassoc]
+theorem eqToHom_orientationRelBoundarySheaf_presheaf_comp_kRestrict (U : Opens M)
+    (K : Compacts M) (hK : (K : Set M) ⊆ U) :
+    eqToHom (congrArg (fun P ↦ P.obj (Opposite.op U))
+          (orientationRelBoundarySheaf_presheaf k M hf)) ≫
+        (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).kRestrict U K
+          hK =
+      haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+      eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U))
+          (orientationRelBoundarySheaf_def k M hf)) ≫
+        (orientationRelBoundaryKSheaf k M hf).obj.kRestrict U K hK :=
+  -- both `eqToHom`s are identities, and the K-presheaf of `orientationRelBoundaryKSheaf` is the
+  -- local homology K-presheaf by its definition
+  rfl
+
+/-- **Naturality of `orientationRelBoundarySheafToOrientationSheaf` for transport along a
+homeomorphism.** For a homeomorphism `φ : M → N` of Hausdorff spaces charted on the half-space
+`{x | 0 ≤ f x}`, `f ≠ 0`, the transport `orientationRelBoundarySheafPushforwardIso` of the relative
+orientation sheaves followed by the morphism `𝔬_rel ⟶ 𝔬_N` of `N` is the pushforward along `φ` of
+the morphism `𝔬_rel ⟶ 𝔬_M` of `M` followed by the transport
+`orientationSheafPushforwardIsoOfIsHomeomorph` of the orientation sheaves, for the half-space model
+on both sides. -/
+theorem orientationRelBoundarySheafToOrientationSheaf_naturality
+    (φ : C(M, N)) (hφ : IsHomeomorph φ) :
+    (orientationRelBoundarySheafPushforwardIso k hf φ hφ).hom ≫
+        orientationRelBoundarySheafToOrientationSheaf k N hf =
+      (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φ)).map
+          (orientationRelBoundarySheafToOrientationSheaf k M hf) ≫
+        (orientationSheafPushforwardIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) φ hφ).hom := by
+  have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+  have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
+  -- both sides are morphisms into the orientation sheaf of `N`: compare them on the stalks at the
+  -- interior points, read in local homology, on germs
+  refine orientationSheaf_hom_ext k N _ fun y ↦ ?_
+  rw [← cancel_mono (orientationSheafStalkIsoOfMemInterior k N _ y).hom]
+  refine TopCat.Presheaf.stalk_hom_ext _ fun W hy ↦ ?_
+  -- the interior point `p` of `M` that `φ` sends to `y`
+  let p : (f.halfSpaceModelWithCorners hf).interior M :=
+    ⟨(hφ.homeomorph φ).symm y,
+      ((hφ.homeomorph φ).isLocalHomeomorph.mem_modelWithCorners_interior_iff _ _ rfl _).1
+        (by rw [Homeomorph.apply_symm_apply]; exact y.property)⟩
+  have hp : φ p = y := (hφ.homeomorph φ).apply_symm_apply y
+  have hpW : p.val ∈ (Opens.map (TopCat.ofHom φ)).obj W :=
+    Opens.mem_map.2 (by simpa [hp] using hy)
+  have hKL : φ ⁻¹' ({y.val} : Set N) ⊆ ({p.val} : Set M) := fun x hx ↦
+    hφ.injective ((Set.mem_singleton_iff.1 hx).trans hp.symm)
+  rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
+    TopCat.Presheaf.stalkFunctor_map_germ_assoc,
+    stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf_comp_hom,
+    TopCat.Presheaf.stalkFunctor_map_germ_assoc, TopCat.Presheaf.stalkFunctor_map_germ_assoc,
+    orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap k _ _ φ hφ W p
+      hpW y hp hy y.property]
+  -- the left side is the component at `{y}` of the transported section, that is, the map of
+  -- local homology of `φ` applied to the component at `{p}`
+  refine (whisker_eq _ ((germ_orientationRelBoundarySheafStalkIso_hom k N hf y.val W hy).trans
+    (eqToHom_orientationRelBoundarySheaf_presheaf_comp_kRestrict k hf W {y.val} _))).trans
+    ((orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict k hf φ hφ W {y.val}
+      (Set.singleton_subset_iff.2 hy) {p.val} (Set.singleton_subset_iff.2 hpW) hKL).trans ?_)
+  -- so is the right side, by the stalk map of `𝔬_rel ⟶ 𝔬_M` at `p`
+  refine Eq.trans ?_ (TopCat.Presheaf.stalkFunctor_map_germ_assoc _ _ hpW
+      (orientationRelBoundarySheafToOrientationSheaf k M hf).hom _)
+  refine Eq.symm ((whisker_eq _
+    (stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf_comp_hom_assoc k M hf p
+      _)).trans ?_)
+  exact (germ_orientationRelBoundarySheafStalkIso_hom_assoc k M hf p.val _ hpW _).trans
+    (eqToHom_orientationRelBoundarySheaf_presheaf_comp_kRestrict_assoc k hf _ {p.val} _ _)
+
+/-- **Naturality of `orientationRelBoundarySheafToOrientationSheaf` for a `Homeomorph`.** For
+`φ : M ≃ₜ N`, with the pushforwards along `φ` written as the pushforwards along
+`(TopCat.isoOfHomeo φ).hom`, as in `orientationSheafPushforwardIsoOfHomeomorph` and the equivariant
+structures: the identification `TopCat.Sheaf.pushforwardEq` with the pushforward along
+`TopCat.ofHom φ.toContinuousMap`, followed by `orientationRelBoundarySheafPushforwardIso` and the
+morphism `𝔬_rel ⟶ 𝔬_N` of `N`, is the pushforward of the morphism `𝔬_rel ⟶ 𝔬_M` of `M` followed by
+`orientationSheafPushforwardIsoOfHomeomorph`. -/
+theorem orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph
+    (φ : M ≃ₜ N) :
+    (TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationRelBoundarySheaf k M hf) ≫
+        (orientationRelBoundarySheafPushforwardIso k hf φ.toContinuousMap φ.isHomeomorph).hom ≫
+        orientationRelBoundarySheafToOrientationSheaf k N hf =
+      (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).map
+          (orientationRelBoundarySheafToOrientationSheaf k M hf) ≫
+        (orientationSheafPushforwardIsoOfHomeomorph k (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) φ).hom := by
+  refine (whisker_eq _ (orientationRelBoundarySheafToOrientationSheaf_naturality k hf
+    φ.toContinuousMap φ.isHomeomorph)).trans ?_
+  rw [orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp,
+    ← Category.assoc, ← Category.assoc]
+  exact congrArg (· ≫ _) ((TopCat.Sheaf.pushforwardEq _ _).hom.naturality _).symm
 
 end SymplecticGeometry
 
