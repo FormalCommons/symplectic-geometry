@@ -48,9 +48,6 @@ regular locus `X_I^reg` of `𝒜` consist of the same points of `T I`: a point o
   sheaves for the charts of the closed strata, is a morphism of `Γ_I`-equivariant sheaves, by
   `isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom` in the namespace
   `TauCeti.IsManifoldBoundaryPair` and the equivariance of the homeomorphism.
-* `isHom_pullbackCompIsoOfEq_hom_app_comp_inv_app_boundaryRegStratumIicHomeomorph`: for a
-  `Γ_I`-equivariant sheaf on `X_I^reg`, the identification of its pullbacks to the closed stratum
-  of `s` of the boundary stratification along the two sides of that square is equivariant.
 * `pushforward_map_regStratumBoundaryMap_boundaryStratification`: for `t < t'` in `∂S` with
   `dim t' = dim t + 1`, the boundary map `regStratumBoundaryMap` of the boundary stratification,
   pushed forward along `boundaryRegStratumIicHomeomorph I t`, is `σ.regStratumBoundaryMap I k`
@@ -368,68 +365,6 @@ theorem isHom_boundaryRegStratumIicOrientationSheafIso_hom :
     k _ _ _ _ _ (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
 
 end OrientationSheaf
-
-section Equivariant
-
-open _root_.CategoryTheory SymplecticGeometry EquivariantStructure
-
-variable (k : Type u) [Ring k] (s : bdS)
-
-/-- **The square of the closed strata is equivariant.** For a `Γ_I`-equivariant sheaf `F` of
-`k`-modules on `X_I^reg`, the identification `ι'^* j^* F ≅ φ^* ι^* F` given by the square
-`ι' ≫ j = φ ≫ ι` (`ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion`), for the inclusions
-`ι'` and `ι` of the closed strata of `s`, `j = regLocusBoundaryAtlasInclusion I` and
-`φ = boundaryRegStratumIicHomeomorph I s`, is a morphism of equivariant sheaves: from the
-restriction to the closed stratum of `s` of the boundary stratification of the pullback of `F`
-along `j`, to the pullback along `φ` of the restriction of `F` to `Y_I^s`. Both identifications
-pass through the pullback along the common composite. -/
-theorem isHom_pullbackCompIsoOfEq_hom_app_comp_inv_app_boundaryRegStratumIicHomeomorph
-    {F : (TopCat.of (𝒜.regLocus I)).Sheaf (ModuleCat.{u} k)}
-    (e : EquivariantStructure (𝒜.regLocusAct I) F) :
-    IsHom ((e.pullback (TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I))
-        (𝒜.regLocusBoundaryAtlasInclusion_act I)).restrict
-        (σ.boundaryStratification.regStratumIic I s)
-        (σ.boundaryStratification.mapsTo_regLocusAct_regStratumIic I s))
-      ((e.restrict (σ.regStratumIic I s) (σ.mapsTo_regLocusAct_regStratumIic I s)).pullback
-        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-          (σ.boundaryRegStratumIicHomeomorph I s)).hom
-        -- `by exact`: the action on `Y_I^s` is known only once `e.restrict` is elaborated
-        (by exact σ.boundaryRegStratumIicHomeomorph_restrictAction I s))
-      ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-          (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)).hom.app F ≫
-        (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-          (f := (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-            (σ.boundaryRegStratumIicHomeomorph I s)).hom)
-          (g := TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s))) rfl).inv.app
-          F) := by
-  have hY' := σ.boundaryStratification.mapsTo_regLocusAct_regStratumIic I s
-  have hY := σ.mapsTo_regLocusAct_regStratumIic I s
-  have hι' := TopCat.ofHom_subtypeVal_restrictAction
-    (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)) _ _ hY'
-  have hι := TopCat.ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I)) _ _ hY
-  -- the composite `φ ≫ ι` intertwines the actions
-  have hq : ∀ (g : (α : I) → Γ α) y,
-      ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-          (σ.boundaryRegStratumIicHomeomorph I s)).hom ≫
-        TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-        (restrictAction (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I)
-          (σ.boundaryStratification.regStratumIic I s) hY' g y) =
-      𝒜.regLocusAct I g (((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-        (σ.boundaryRegStratumIicHomeomorph I s)).hom ≫
-          TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s))) y) := fun g y ↦
-    (congrArg _ (σ.boundaryRegStratumIicHomeomorph_restrictAction I s g y)).trans (hι g _)
-  have h3 := IsHom.pullbackCompIsoOfEq_hom_app_of_eq (A := ModuleCat.{u} k) (e'' := e)
-    (π := MonoidHom.id _) (π' := MonoidHom.id _) hι' (𝒜.regLocusBoundaryAtlasInclusion_act I) hq
-    (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)
-  have h4 := IsHom.pullbackCompIsoOfEq_inv_app_of_eq (A := ModuleCat.{u} k) (e'' := e)
-    (π := MonoidHom.id _) (π' := MonoidHom.id _)
-    (σ.boundaryRegStratumIicHomeomorph_restrictAction I s) hι hq rfl
-  simp only [MonoidHom.id_comp, comap_id] at h3 h4
-  rw [EquivariantStructure.restrict_def, EquivariantStructure.restrict_def]
-  exact h3.comp h4
-
-end Equivariant
 
 section BoundaryMap
 

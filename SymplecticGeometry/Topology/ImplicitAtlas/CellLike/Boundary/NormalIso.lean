@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.ClosedStratum
-import SymplecticGeometry.Topology.Sheaves.Equivariant.HomEquiv
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 
 /-!
@@ -27,8 +26,8 @@ Write `Y'` for the closed stratum of `s` of the regular locus `X'_I^reg` of the 
 * `Orientation.boundaryNormalIso o I s : Hom(L, ι'^* o_(X'_I^reg)) ≅ o_(Y')`: the sign
   `(-1)^(m_I)`, `m_I = ∑ α ∈ I, dim E_α`, as an automorphism of `L`; then the inverse of the
   comparison `regLocusOrientationSheafBoundaryIso k I : j^* o_(X_I^reg) ≅ o_(X'_I^reg)` and the
-  identification `ι'^* j^* ≅ φ^* ι^*`, inside the twist; the twist moved past `φ^*`; `φ^*` of
-  `o.normalIso I s`; and the inverse-image transport `φ^* o_Y ≅ o_(Y')` of orientation sheaves
+  identification `ι'^* j^* ≅ φ^* ι^*` of the square (`TopCat.Sheaf.pullbackCompIsoOfComm`),
+  inside the twist; the twist moved past `φ^*`; `φ^*` of `o.normalIso I s`; and the inverse-image transport `φ^* o_Y ≅ o_(Y')` of orientation sheaves
   between manifolds with boundary, `orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`
   in the namespace `TauCeti.IsManifoldBoundaryPair`.
 * `Orientation.isHom_sheafComposeMapIso_boundarySignIso_hom_app`: the sign is equivariant for the
@@ -144,7 +143,8 @@ It is `(-1)^(m_I)`, for `m_I = ∑ α ∈ I, dim E_α`, times the composite of
 * inside the twist by `k ⊗ o_s`: the inverse of `ι'^*` of
   `regLocusOrientationSheafBoundaryIso k I : j^* o_(X_I^reg) ≅ o_(X'_I^reg)` and the
   identification `ι'^* j^* ≅ φ^* ι^*` of the square `ι' ≫ j = φ ≫ ι`, for
-  `φ = boundaryRegStratumIicHomeomorph I s` and the inclusion `ι : Y_I^s → X_I^reg`;
+  `φ = boundaryRegStratumIicHomeomorph I s` and the inclusion `ι : Y_I^s → X_I^reg`
+  (`TopCat.Sheaf.pullbackCompIsoOfComm`);
 * the twist moved past `φ^*` (`TopCat.Sheaf.pullbackSheafComposeIso`);
 * `φ^*` of `o.normalIso I s`;
 * the transport `φ^* o_(Y_I^s) ≅ o_(Y')`,
@@ -170,11 +170,8 @@ def boundaryNormalIso :
       ((Sheaf.pullback (ModuleCat.{u} k)
           (ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic I s)))).mapIso
           (𝒜.regLocusOrientationSheafBoundaryIso k I).symm ≪≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-          (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)).app _ ≪≫
-        ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-          (f := (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom)
-          (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s))) rfl).app _).symm) ≪≫
+        (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+          (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)).app _) ≪≫
     ((Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
       (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom).app
         _).symm ≪≫
@@ -197,12 +194,8 @@ theorem boundaryNormalIso_def :
           ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
               (σ.boundaryStratification.regStratumIic I s)))).mapIso
               (𝒜.regLocusOrientationSheafBoundaryIso k I).symm ≪≫
-            (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)).app _ ≪≫
-            ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := (isoOfHomeo (X := of _) (Y := of _)
-                (σ.boundaryRegStratumIicHomeomorph I s)).hom)
-              (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s))) rfl).app _).symm) ≪≫
+            (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+              (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)).app _) ≪≫
         ((Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
           (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom).app
             _).symm ≪≫
@@ -227,12 +220,8 @@ theorem boundaryNormalIso_hom :
           ((Sheaf.pullback (ModuleCat.{u} k)
               (ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic I s)))).map
               (𝒜.regLocusOrientationSheafBoundaryIso k I).inv ≫
-            (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)).hom.app _ ≫
-            (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := (isoOfHomeo (X := of _) (Y := of _)
-                (σ.boundaryRegStratumIicHomeomorph I s)).hom)
-              (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s))) rfl).inv.app _) ≫
+            (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+              (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)).hom.app _) ≫
         (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
           (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom).inv.app
             _ ≫
@@ -287,8 +276,14 @@ theorem isHom_boundaryNormalIso_hom :
     (ofHom_subtypeVal_restrictAction
       (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)) _ _ hY')
   -- `ι'^* j^* ≅ (φ ≫ ι)^* ≅ φ^* ι^*`
-  have h3 := σ.isHom_pullbackCompIsoOfEq_hom_app_comp_inv_app_boundaryRegStratumIicHomeomorph I k
-    s eX
+  have h3 := IsHom.pullbackCompIsoOfComm_hom_app (e'' := eX) (πf := MonoidHom.id _)
+    (πg := MonoidHom.id _) (πf' := MonoidHom.id _) (πg' := MonoidHom.id _)
+    (ofHom_subtypeVal_restrictAction
+      (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)) _ _ hY')
+    (𝒜.regLocusBoundaryAtlasInclusion_act I) hφ
+    (ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I)) _ _ hY)
+    (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s) rfl
+  simp only [comap_id] at h3
   -- the twist moved past `φ^*`
   have h4 := IsHom.pullbackSheafComposeIso_inv_app_twist (eX.restrict _ hY)
     (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))
