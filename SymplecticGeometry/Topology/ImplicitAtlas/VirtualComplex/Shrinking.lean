@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Shrinking
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Diagram
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Cone
@@ -21,7 +22,9 @@ complexes, the flag totals of the partial complexes (`TauCeti.ImplicitAtlas.Core
 
 * **The diagrams.** The maps of partial complexes form a map of interval diagrams from the
   partial virtual complexes of `𝒜'` to those of `𝒜`
-  (`TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualDiagramHom`).
+  (`TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualDiagramHom`), the map of partial virtual
+  diagrams along supports (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramSupportHom`) of the
+  embeddings of deformation spaces.
 * **The virtual complexes.** Its map of flag totals in chain degrees, extended to cochain degrees
   (Tau Ceti's `TopCat.KPresheaf.intervalDiagramTotalMap`), is a map of K-presheaves on `X`
   `C_vir^{𝒜'}(−; B) ⟶ C_vir^𝒜(−; B)` (`TauCeti.ImplicitAtlas.Core.virtualComplexShrinking`). It
@@ -92,13 +95,34 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 
 /-- **The map of interval diagrams of partial virtual complexes** of a shrinking, for a finite set
 `B` of indices: the map of partial virtual complexes `R^{𝒜'}_IJ ⟶ R^𝒜_IJ` on each interval
-`I ⊆ J ⊆ B`, which commutes with the weighted interval arrows. -/
+`I ⊆ J ⊆ B`, which commutes with the weighted interval arrows. It is the map of partial virtual
+diagrams along supports (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagramSupportHom`) of the
+embeddings of deformation spaces, for `φ₁ = φ₂ = id`. -/
 def Shrinking.partialVirtualDiagramHom (B : Finset A) :
-    𝒜'.partialVirtualDiagram k hΓ d B ⟶ 𝒜.partialVirtualDiagram k hΓ d B where
-  app x := S.partialVirtualComplexHom k d x.unop.fst.val x.unop.snd.property
-  naturality _ _ _ := (S.partialVirtualComplexHom_comp_partialVirtualComplexArrow hΓ _ _ _ _).symm
+    𝒜'.partialVirtualDiagram k hΓ d B ⟶ 𝒜.partialVirtualDiagram k hΓ d B :=
+  partialVirtualDiagramSupportHom (φ₁ := OrderHom.id) (φ₂ := OrderHom.id) k
+    (fun I {_} hJB ↦ S.deformationEmbedding I hJB)
+    (fun _ {_} _ ↦ S.deformationEmbedding_deformationAction)
+    (fun I {_} hJB ↦ S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB)
+    (fun hII' hI'J' hJ'J hJB p ↦
+      S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0)
+    hΓ d
 
 variable {k hΓ d}
+
+/-- The map of interval diagrams of partial virtual complexes of a shrinking is the map of
+partial virtual diagrams along supports of the embeddings of deformation spaces, for
+`φ₁ = φ₂ = id`. -/
+theorem Shrinking.partialVirtualDiagramHom_def (B : Finset A) :
+    S.partialVirtualDiagramHom k hΓ d B =
+      partialVirtualDiagramSupportHom (φ₁ := OrderHom.id) (φ₂ := OrderHom.id) k
+        (fun I {_} hJB ↦ S.deformationEmbedding I hJB)
+        (fun _ {_} _ ↦ S.deformationEmbedding_deformationAction)
+        (fun I {_} hJB ↦ S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB)
+        (fun hII' hI'J' hJ'J hJB p ↦
+          S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0)
+        hΓ d :=
+  (rfl)
 
 -- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
 -- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
@@ -111,7 +135,20 @@ theorem Shrinking.partialVirtualDiagramHom_app (B : Finset A)
         𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property)
       ((S.partialVirtualDiagramHom k hΓ d B).app x)
       (S.partialVirtualComplexHom k d x.unop.fst.val x.unop.snd.property) :=
-  (rfl)
+  -- on each compact set, both are the map of invariant chains of the map of pairs along the
+  -- supports `K ↦ Z_K` induced by the embedding of deformation spaces
+  NatTrans.ext (funext fun K ↦ by
+    refine (partialVirtualDiagramSupportHom_app_app (φ₁ := OrderHom.id) (φ₂ := OrderHom.id)
+      (fun I {_} hJB ↦ S.deformationEmbedding I hJB)
+      (fun _ {_} _ ↦ S.deformationEmbedding_deformationAction)
+      (fun I {_} hJB ↦ S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB)
+      (fun hII' hI'J' hJ'J hJB p ↦
+        S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0)
+      hΓ d x K).trans ?_
+    rw [Functor.whiskerRight_app, Shrinking.partialVirtualComplexHom_app]
+    exact congrArg _ (NatTrans.ext (funext fun W ↦
+      (supportPairPresheafHom_deformationSupportHom_app_app (φ₁ := OrderHom.id)
+        (φ₂ := OrderHom.id) _ _ _ _ _ K W).trans (S.deformationPairHom_app_app _ _ K W).symm)))
 
 variable (𝒜 k hΓ d) in
 /-- The map of interval diagrams of the identity shrinking is the identity. -/
@@ -119,7 +156,8 @@ variable (𝒜 k hΓ d) in
 theorem Shrinking.refl_partialVirtualDiagramHom (B : Finset A) :
     (Shrinking.refl 𝒜).partialVirtualDiagramHom k hΓ d B = 𝟙 _ :=
   NatTrans.ext (funext fun x ↦
-    (Shrinking.refl_partialVirtualComplexHom 𝒜 k d x.unop.fst.val x.unop.snd.property))
+    ((Shrinking.refl 𝒜).partialVirtualDiagramHom_app B x).trans
+      (Shrinking.refl_partialVirtualComplexHom 𝒜 k d x.unop.fst.val x.unop.snd.property))
 
 /-- The map of interval diagrams of a composite of shrinkings is the composite of their maps. -/
 @[simp]
@@ -130,7 +168,10 @@ theorem Shrinking.trans_partialVirtualDiagramHom {T'' : Finset A → Type u}
     (S'.trans S).partialVirtualDiagramHom k hΓ d B =
       S'.partialVirtualDiagramHom k hΓ d B ≫ S.partialVirtualDiagramHom k hΓ d B :=
   NatTrans.ext (funext fun x ↦
-    (S.trans_partialVirtualComplexHom S' x.unop.fst.val x.unop.snd.property))
+    ((S'.trans S).partialVirtualDiagramHom_app B x).trans
+      ((S.trans_partialVirtualComplexHom S' x.unop.fst.val x.unop.snd.property).trans
+        (congrArg₂ (· ≫ ·) (S'.partialVirtualDiagramHom_app B x).symm
+          (S.partialVirtualDiagramHom_app B x).symm)))
 
 variable (k hΓ d)
 
@@ -197,10 +238,11 @@ theorem virtualComplexTopι_comp_virtualComplexShrinking (B : Finset A) :
     virtualComplexTopι_eq_intervalDiagramTotalVertexι,
     virtualComplexShrinking_def]
   -- The component at `[⊤, ⊤]` of the map of diagrams is `partialVirtualComplexHom` by
-  -- `Shrinking.partialVirtualDiagramHom_app`, a `rfl` lemma that `rw` cannot use under the
-  -- dependent types of the composites.
-  exact TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap _ ⊤
-    (S.partialVirtualDiagramHom k hΓ d B)
+  -- `Shrinking.partialVirtualDiagramHom_app`, which `rw` cannot use under the dependent types of
+  -- the composites, so it is applied as a term.
+  exact (TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap _ ⊤
+    (S.partialVirtualDiagramHom k hΓ d B)).trans
+    (congrArg (· ≫ _) (S.partialVirtualDiagramHom_app B (.op (NonemptyInterval.pure ⊤))))
 
 end TauCeti.ImplicitAtlas.Core
 
