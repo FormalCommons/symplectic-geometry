@@ -272,6 +272,14 @@ theorem setOf_notMem_Z_subset (h : B.ChainLimit e E₀ y hL c) (i : Fin (B.k + 1
   rw [h.Z_eq i, Finset.mem_image]
   exact ⟨_, Finset.mem_union_left _ hZ, by rw [AddCircle.coe_fract]⟩
 
+/-- **A point of `h.P i` is not over a bubbling point.** It lies in the strip `ℝ × [0, 1)`, so it
+is its own representative there, and `h.P i` and `h.Z i` are disjoint. -/
+theorem fract_notMem_Z_of_mem_P (h : B.ChainLimit e E₀ y hL c) {i : Fin (B.k + 1)} {z : ℝ × ℝ}
+    (hz : z ∈ h.P i) : (z.1, Int.fract z.2) ∉ h.Z i := by
+  have hz' := (h.subset_univ_prod_Ico i (Finset.mem_coe.2 (Finset.mem_union_right _ hz))).2
+  rw [Int.fract_eq_self.2 hz']
+  exact Finset.disjoint_right.1 (h.disjoint_Z_P i) hz
+
 open Classical in
 /-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of
 the tree of `B` at `q` are those over the spheres of the tree `T` at `z` and over the spheres of

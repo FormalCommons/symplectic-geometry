@@ -40,7 +40,7 @@ of a level of a tree of spheres at a bubbling point in place of the points of a 
 The last section reads this limit on the tree of `B` at a point of attachment over `z ∈ h.P i`.
 There the points of `Q` are the lifts, so they tend to `z`, and `wQ = z`
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eq_of_tendsto`); `z` is not over a
-bubbling point (`ChainLimit.fract_notMem_Z_of_mem_P`). The field
+bubbling point (`ChainLimit.fract_notMem_Z_of_mem_P`, in `ChainLimit.lean`). The field
 `ChainLimit.isLevelSourceOfNotMem_of_mem_P` maps the constant levels of `Q` to levels of that tree
 with the constant sphere at `B.cylinderMap i wQ`, so the limit above is the value of the sphere of
 the image level, at every point.
@@ -118,14 +118,6 @@ theorem tendsto_u_levelPoint_center_add_smul (he : IsInducing e) {i : Fin (B.k +
   rw [he.tendsto_nhds_iff]
   exact (h.tendstoLocallyUniformly_u_levelPoint_center_add_smul he.continuous hQ hx
     hwQ).tendsto_comp continuousAt_const hw
-
-/-- **A point of `h.P i` is not over a bubbling point.** It lies in the strip `ℝ × [0, 1)`, so it
-is its own representative there, and `h.P i` and `h.Z i` are disjoint. -/
-theorem fract_notMem_Z_of_mem_P {i : Fin (B.k + 1)} {z : ℝ × ℝ} (hz : z ∈ h.P i) :
-    (z.1, Int.fract z.2) ∉ h.Z i := by
-  have hz' := (h.subset_univ_prod_Ico i (Finset.mem_coe.2 (Finset.mem_union_right _ hz))).2
-  rw [Int.fract_eq_self.2 hz']
-  exact Finset.disjoint_right.1 (h.disjoint_Z_P i) hz
 
 /-! ### Ghost levels over a point of attachment that does not bubble -/
 
