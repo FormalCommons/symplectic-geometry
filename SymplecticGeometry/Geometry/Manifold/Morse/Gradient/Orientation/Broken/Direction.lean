@@ -185,9 +185,7 @@ theorem eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken (h : IsMorseSmal
   -- The limits of the four terms.
   have hcont (x : M) : ContinuousAt
       (fun x ↦ mvfderiv 𝓘(ℝ, E) f x (-mgradient 𝓘(ℝ, E) f x)) x :=
-    ((hf.of_le one_le_two) x).continuousAt_mvfderiv_apply (g := id)
-      (V := fun x ↦ -mgradient 𝓘(ℝ, E) f x)
-      (((contMDiff_neg_mgradient_one hf) x).of_le zero_le_one) le_rfl
+    ((hf.of_le one_le_two) x).continuousAt_mvfderiv_apply_neg_mgradient ((hf.of_le one_le_two) x)
   have hA : Tendsto (fun n ↦ mvfderiv 𝓘(ℝ, E) f (negGradientFlow g hf (T n) (y n))
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf (T n)) (y n) (X n))) atTop
       (𝓝 (mvfderiv 𝓘(ℝ, E) f z₀ w)) :=
