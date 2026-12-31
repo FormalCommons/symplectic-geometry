@@ -39,6 +39,9 @@ modules and of the simplicial sets.
   writes it as the coefficient map of `g` followed by `SSet.homologyMapCoefficientsIso`.
   `SSet.restrictScalarsHomologyMap_naturality` says that it commutes with the maps induced on
   homology by maps of simplicial sets.
+  `SSet.restrictScalarsHomologyMap_comp_map_eq_of_naturality`: maps `Hₙ(X; -) ⟶ -` to the
+  coefficients, at `M`, `N` and `f^* N`, that commute with the map induced by `g` and with
+  `SSet.homologyMapCoefficientsIso` also commute with the change of coefficients along `g`.
 * `SSet.restrictScalarsChainIso f e X`: for an isomorphism `e : M ≅ f^* N`, the isomorphism
   `C(X; M) ≅ f^* C(X; N)` whose forward map is `SSet.restrictScalarsChainMap f e.hom X`, with
   `SSet.ιChainComplex_restrictScalarsChainIso_hom_f` and
@@ -61,6 +64,8 @@ modules and of the simplicial sets.
 * `SSet.intCastHomologyMap k S n : Hₙ(S; ℤ) ⟶ F (Hₙ(S; k))`: the induced map on homology, with
   `SSet.homologyπ_intCastHomologyMap` on classes of cycles and
   `SSet.intCastHomologyMap_naturality` for maps of simplicial sets.
+  `SSet.apply_intCastHomologyMap_eq_intCast` reads it through maps `Hₙ(S; ℤ) ⟶ ULift ℤ` and
+  `Hₙ(S; k) ⟶ k` that commute with it: the class cast to `k` goes to the integer cast to `k`.
 
 ## Implementation notes
 
@@ -225,6 +230,25 @@ theorem restrictScalarsHomologyMap_naturality {X Y : SSet.{u}} (h : X ⟶ Y) (n 
     restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
     Category.assoc, homologyMap_coefficient_naturality_assoc,
     homologyMapCoefficientsIso_inv_naturality]
+
+/-- **A change of rings from the two naturalities of a map to the coefficients.** Let
+`eM : Hₙ(X; M) ⟶ M`, `eN : Hₙ(X; N) ⟶ N` and `e' : Hₙ(X; f^* N) ⟶ f^* N` be maps such that
+`e'` composed after `SSet.homologyMapCoefficientsIso` for the restriction of scalars along `f` is
+the restriction of scalars of `eN`, and such that the map `Hₙ(X; M) ⟶ Hₙ(X; f^* N)` induced by
+`g` followed by `e'` is `eM` followed by `g`. Then the change of coefficients
+`Hₙ(X; M) ⟶ f^* Hₙ(X; N)` along `g`, followed by the restriction of scalars of `eN`, is `eM`
+followed by `g`. -/
+theorem restrictScalarsHomologyMap_comp_map_eq_of_naturality {X : SSet.{u}} {n : ℕ}
+    {eM : X.homology M n ⟶ M} {eN : X.homology N n ⟶ N}
+    {e' : X.homology ((ModuleCat.restrictScalars f).obj N) n ⟶
+      (ModuleCat.restrictScalars f).obj N}
+    (hF : (homologyMapCoefficientsIso (ModuleCat.restrictScalars f) N X n).hom ≫ e' =
+      (ModuleCat.restrictScalars f).map eN)
+    (hg : HomologicalComplex.homologyMap (((chainComplexFunctor _).map g).app X) n ≫ e' =
+      eM ≫ g) :
+    restrictScalarsHomologyMap f g X n ≫ (ModuleCat.restrictScalars f).map eN = eM ≫ g := by
+  rw [restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    Category.assoc, ← hF, Iso.inv_hom_id_assoc, hg]
 
 section Iso
 
@@ -490,6 +514,30 @@ theorem intCastHomologyMap_naturality {S T : SSet.{w}} (j : S ⟶ T) (n : ℕ) :
         (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
           (SSet.homologyMap j (ModuleCat.of k k) n) := by
   rw [intCastHomologyMap_def, intCastHomologyMap_def, restrictScalarsHomologyMap_naturality]
+
+variable {k} in
+/-- **Casting a class to `k`, read through maps to the coefficients.** Let
+`eℤ : Hₙ(S; ℤ) ⟶ ULift ℤ` and `ek : Hₙ(S; k) ⟶ k` be maps whose square with the change of
+coefficients along the cast of integers `ULift ℤ → k` commutes. Then `ek` sends a class `z`
+cast to `k` (`SSet.intCastHomologyMap`) to the integer `eℤ z` cast to `k`. -/
+theorem apply_intCastHomologyMap_eq_intCast {S : SSet.{w}} {n : ℕ}
+    {eℤ : S.homology (ModuleCat.of ℤ (ULift.{w} ℤ)) n ⟶ ModuleCat.of ℤ (ULift.{w} ℤ)}
+    {ek : S.homology (ModuleCat.of k k) n ⟶ ModuleCat.of k k}
+    (h : restrictScalarsHomologyMap (algebraMap ℤ k) (N := ModuleCat.of k k)
+        (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) S n ≫
+          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ek =
+        eℤ ≫ ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k))
+    (z : (S.homology (ModuleCat.of ℤ (ULift.{w} ℤ)) n : ModuleCat.{w} ℤ)) :
+    ek (intCastHomologyMap k S n z) = ((eℤ z).down : k) := by
+  have h' := ConcreteCategory.congr_hom h z
+  rw [← intCastHomologyMap_def] at h'
+  refine ((ConcreteCategory.comp_apply _ _ _).symm.trans h').trans
+    ((ConcreteCategory.comp_apply _ _ _).trans ?_)
+  -- The goal is an equation in the carrier of the restriction of scalars, which has no `Ring`
+  -- instance: elaborate the two lemmas without the goal as expected type, so that the cast in
+  -- `eq_intCast` is the one of `k`.
+  exact ((ModuleCat.uliftUnitToRestrictScalarsMax_apply _ _).trans
+    (eq_intCast (algebraMap ℤ k) _) :)
 
 end IntCast
 
