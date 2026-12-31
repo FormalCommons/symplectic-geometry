@@ -59,11 +59,8 @@ below it.
 * `TauCeti.IsAncestor.eq_of_parent_eq_none`: a vertex without a parent is its only ancestor.
 * `TauCeti.isAncestor_iff_eq_or_exists_parent_eq_some`: the descendants of a vertex are the
   vertex itself and the descendants of its children.
-* `TauCeti.IsAncestor.eq_or_exists_of_isAncestor`: two descendants of one vertex are equal, or
-  one lies below a child of the other, or they lie below two distinct children of one vertex. The
-  descent from the common ancestor follows the proof of the library's
-  `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord` in
-  `Limit/MovingPoint.lean`.
+* `TauCeti.IsAncestor.isAncestor_or_isAncestor_or_exists_parent_eq_some`: two vertices with a
+  common ancestor are comparable, or lie below two distinct children of one vertex.
 * `SymplecticGeometry.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded
   child relation, every vertex has an ancestor without a parent.
 * `SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq`: on a finite type, under a
@@ -162,22 +159,25 @@ theorem isAncestor_iff_eq_or_exists_parent_eq_some :
   rw [isAncestor_def, Relation.ReflTransGen.cases_head_iff, eq_comm]
   simp only [isAncestor_def]
 
-/-- **Two descendants of one vertex.** If `r` is an ancestor of `u` and of `v`, then `u = v`, or
-a child of `u` is an ancestor of `v`, or a child of `v` is an ancestor of `u`, or two distinct
-children of one vertex are ancestors of `u` and of `v` respectively. -/
-theorem IsAncestor.eq_or_exists_of_isAncestor {r : V} (hu : IsAncestor parent r u)
-    (hv : IsAncestor parent r v) :
-    u = v ∨ (∃ c, parent c = some u ∧ IsAncestor parent c v) ∨
-      (∃ c, parent c = some v ∧ IsAncestor parent c u) ∨
-      ∃ a c c', parent c = some a ∧ parent c' = some a ∧ c ≠ c' ∧ IsAncestor parent c u ∧
-        IsAncestor parent c' v := by
-  induction hu using IsAncestor.head_induction_on with
-  | refl => exact (isAncestor_iff_eq_or_exists_parent_eq_some.1 hv).imp_right .inl
-  | @head a c hc hcu ih =>
-    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hv with rfl | ⟨c', hc', hc'v⟩
-    · exact .inr (.inr (.inl ⟨c, hc, hcu⟩))
-    · rcases eq_or_ne c c' with rfl | hcc'
-      exacts [ih hc'v, .inr (.inr (.inr ⟨a, c, c', hc, hc', hcc', hcu, hc'v⟩))]
+/-- **Two vertices with a common ancestor are comparable or branch apart.** If `u` and `v` have a
+common ancestor, then one of them is an ancestor of the other, or two distinct children `b` and
+`b'` of one vertex are ancestors of `u` and of `v`. -/
+theorem IsAncestor.isAncestor_or_isAncestor_or_exists_parent_eq_some {r : V}
+    (hu : IsAncestor parent r u) (hv : IsAncestor parent r v) :
+    IsAncestor parent u v ∨ IsAncestor parent v u ∨
+      ∃ y b b', parent b = some y ∧ parent b' = some y ∧ b ≠ b' ∧ IsAncestor parent b u ∧
+        IsAncestor parent b' v := by
+  induction hv using IsAncestor.tail_induction_on with
+  | refl => exact .inr (.inl hu)
+  | @tail v₀ v _ hv ih =>
+    rcases ih with h | h | ⟨y, b, b', hb, hb', hbb', hbu, hb'v₀⟩
+    · exact .inl (h.tail hv)
+    · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 h with rfl | ⟨b, hb, hbu⟩
+      · exact .inl (isAncestor_of_parent_eq_some hv)
+      · by_cases hbv : b = v
+        · exact .inr (.inl (hbv ▸ hbu))
+        · exact .inr (.inr ⟨v₀, b, v, hb, hv, hbv, hbu, .rfl⟩)
+    · exact .inr (.inr ⟨y, b, b', hb, hb', hbb', hbu, hb'v₀.tail hv⟩)
 
 end TauCeti
 

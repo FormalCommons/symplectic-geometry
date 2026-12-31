@@ -97,6 +97,19 @@ theorem partialVirtualDiagramTransportIso_hom_app (B : Finset A)
       (𝒜.partialVirtualComplexTransportIso e k d x.unop.fst.val x.unop.snd.property).hom :=
   (rfl)
 
+-- Not `@[simp]`, for the reason given at `TauCeti.ImplicitAtlas.Core.Shrinking.
+-- partialVirtualDiagramHom_app`.
+/-- The component at an interval `I ⊆ J` of the inverse of the isomorphism of interval diagrams of
+a transport is the inverse of the isomorphism of partial virtual complexes. -/
+theorem partialVirtualDiagramTransportIso_inv_app (B : Finset A)
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    Eq (α := (TopCat.KPresheaf.pullback (TopCat.ofHom e.symm.toContinuousMap)).obj
+          (𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property) ⟶
+        (𝒜.transport e).partialVirtualComplex k d x.unop.fst.val x.unop.snd.property)
+      ((𝒜.partialVirtualDiagramTransportIso e k hΓ d B).inv.app x)
+      (𝒜.partialVirtualComplexTransportIso e k d x.unop.fst.val x.unop.snd.property).inv :=
+  (rfl)
+
 /-! ### The virtual cochain complexes -/
 
 variable (𝒜 e k hΓ d)
