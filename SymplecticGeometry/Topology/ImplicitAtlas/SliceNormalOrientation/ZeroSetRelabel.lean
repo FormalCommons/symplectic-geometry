@@ -124,7 +124,7 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRela
     f hf k h
   rw [regZeroSetSliceNormalOrientationIso_eq, regZeroSetSliceNormalOrientationIso_eq,
     regZeroSetRelabelOrientationIso_def, regZeroSetRelabelOrientationIso_def]
-  exact TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm
+  have key := TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm
     (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp (Finset.map_subset_map.2 h))
     ((𝒜.relabel f hf).ofHom_subtypeVal_regZeroSetSlice_comp h)
     (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf J)
@@ -134,7 +134,8 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRela
     ((𝒜.relabel f hf).ofHom_regZeroSetSliceFootprint_comp h)
     (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)
     (𝒜.ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint f hf h) _
-    _ _ _ _ _ _ _ _ _ _ _ hC
+    _ _ _ _ _ _ _ _ _ _ _ 1 (by rw [one_zsmul]; exact hC)
+  rwa [one_zsmul] at key
 
 end TauCeti.ImplicitAtlasWithBoundary
 
