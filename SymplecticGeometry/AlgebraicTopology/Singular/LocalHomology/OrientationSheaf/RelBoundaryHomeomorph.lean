@@ -31,10 +31,14 @@ homeomorphism. This file transports the orientation sheaf relative to the bounda
   (`SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf`) of `M` and of `N` commute
   with the transports along `φ`, `SymplecticGeometry.orientationRelBoundarySheafPushforwardIso`
   and `SymplecticGeometry.orientationSheafPushforwardIsoOfIsHomeomorph`.
-  `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph` is the
-  same for `φ : M ≃ₜ N`, with the pushforwards along `(TopCat.isoOfHomeo φ).hom` of
-  `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph` and of the equivariant
-  structures.
+* `SymplecticGeometry.orientationRelBoundarySheafPushforwardIsoOfHomeomorph`: for
+  `φ : M ≃ₜ N`, the same transport with its source written as the pushforward along
+  `(TopCat.isoOfHomeo φ).hom`, as in `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph`
+  and the equivariant structures, with its components lemma
+  `SymplecticGeometry.orientationRelBoundarySheafPushforwardIsoOfHomeomorph_hom_app_kRestrict`
+  and its naturality
+  `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph`, with
+  `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph`.
 
 The proof of the components lemma follows that of
 `SymplecticGeometry.orientationSheafPushforwardIso_hom_app_kRestrict`: both are the case of the
@@ -207,26 +211,95 @@ theorem orientationRelBoundarySheafToOrientationSheaf_naturality
   exact (germ_orientationRelBoundarySheafStalkIso_hom_assoc k M hf p.val _ hpW _).trans
     (eqToHom_orientationRelBoundarySheaf_presheaf_comp_kRestrict_assoc k M hf _ {p.val} _ _)
 
+/-- For a homeomorphism `φ : M ≃ₜ N` of Hausdorff spaces charted on the half-space
+`{x | 0 ≤ f x}`, `f ≠ 0`, the transport `orientationRelBoundarySheafPushforwardIso` of the relative
+orientation sheaf along `φ`, with its source written as the pushforward along
+`(TopCat.isoOfHomeo φ).hom`, as in `orientationSheafPushforwardIsoOfHomeomorph` and the
+equivariant structures. -/
+def orientationRelBoundarySheafPushforwardIsoOfHomeomorph (φ : M ≃ₜ N) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj
+        (orientationRelBoundarySheaf k M hf) ≅
+      orientationRelBoundarySheaf k N hf :=
+  orientationRelBoundarySheafPushforwardIso k hf φ.toContinuousMap φ.isHomeomorph
+
+/-- `orientationRelBoundarySheafPushforwardIsoOfHomeomorph` is
+`orientationRelBoundarySheafPushforwardIso` for the underlying continuous map. -/
+theorem orientationRelBoundarySheafPushforwardIsoOfHomeomorph_def (φ : M ≃ₜ N) :
+    orientationRelBoundarySheafPushforwardIsoOfHomeomorph k hf φ =
+      orientationRelBoundarySheafPushforwardIso k hf φ.toContinuousMap φ.isHomeomorph :=
+  (rfl)
+
+/-- `orientationRelBoundarySheafPushforwardIsoOfHomeomorph` is
+`orientationRelBoundarySheafPushforwardIso` for the underlying continuous map, preceded by the
+identification `TopCat.Sheaf.pushforwardEq` of the pushforwards along `(TopCat.isoOfHomeo φ).hom`
+and `TopCat.ofHom φ.toContinuousMap` (`TopCat.isoOfHomeo_hom`). Unlike
+`orientationRelBoundarySheafPushforwardIsoOfHomeomorph_def`, both sides are morphisms between the
+same sheaves without unfolding `TopCat.isoOfHomeo`. -/
+theorem orientationRelBoundarySheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp
+    (φ : M ≃ₜ N) :
+    (orientationRelBoundarySheafPushforwardIsoOfHomeomorph k hf φ).hom =
+      (TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
+          (orientationRelBoundarySheaf k M hf) ≫
+        (orientationRelBoundarySheafPushforwardIso k hf φ.toContinuousMap φ.isHomeomorph).hom := by
+  rw [TopCat.Sheaf.pushforwardEq_hom_app, orientationRelBoundarySheafPushforwardIsoOfHomeomorph_def]
+  -- `exact`: the `eqToHom` is between the pushforwards along `(TopCat.isoOfHomeo φ).hom` and
+  -- `TopCat.ofHom φ.toContinuousMap`, which are equal by unfolding, so it is an identity; this
+  -- lemma states that equality once, so that its uses need no unfolding
+  exact (Category.id_comp _).symm
+
+/-- For a homeomorphism `φ : M ≃ₜ N` of Hausdorff spaces charted on the half-space
+`{x | 0 ≤ f x}`, `f ≠ 0`, an open `U ⊆ N`, a compact `K ⊆ U` and a compact `L ⊆ φ⁻¹(U)` that
+contains `φ⁻¹(K)`, the isomorphism `orientationRelBoundarySheafPushforwardIsoOfHomeomorph`
+followed by the component at `K` is the component at `L` followed by the map
+`Hₙ(M, M ∖ L; k) → Hₙ(N, N ∖ K; k)` of `φ`, `n = dim E`. The components are read in
+`orientationRelBoundaryKSheaf` through `orientationRelBoundarySheaf_def`. -/
+@[reassoc]
+theorem orientationRelBoundarySheafPushforwardIsoOfHomeomorph_hom_app_kRestrict (φ : M ≃ₜ N)
+    (U : Opens N) (K : Compacts N) (hK : (K : Set N) ⊆ U) (L : Compacts M)
+    (hL : (L : Set M) ⊆
+      (Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj U)
+    (hKL : φ ⁻¹' K ⊆ L) :
+    (orientationRelBoundarySheafPushforwardIsoOfHomeomorph k hf φ).hom.hom.app (Opposite.op U) ≫
+        eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U))
+          (orientationRelBoundarySheaf_def k N hf)) ≫
+        (orientationRelBoundaryKSheaf k N hf).obj.kRestrict U K hK =
+      eqToHom (congrArg
+          (fun F ↦ F.presheaf.obj (Opposite.op
+            ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj U)))
+          (orientationRelBoundarySheaf_def k M hf)) ≫
+        (orientationRelBoundaryKSheaf k M hf).obj.kRestrict
+          ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj U) L
+          hL ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) φ.toContinuousMap hKL
+          (Module.finrank ℝ E) := by
+  rw [orientationRelBoundarySheafPushforwardIsoOfHomeomorph_def]
+  -- `exact`: the preimages of `U` under `(TopCat.isoOfHomeo φ).hom` and
+  -- `TopCat.ofHom φ.toContinuousMap` agree by unfolding `TopCat.isoOfHomeo`, and the proof
+  -- `φ.isHomeomorph` has the type `IsHomeomorph φ.toContinuousMap` by unfolding the coercion; this
+  -- lemma states the components once, so that its uses need no unfolding
+  exact orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict k hf φ.toContinuousMap
+    φ.isHomeomorph U K hK L hL hKL
+
 /-- **Naturality of `orientationRelBoundarySheafToOrientationSheaf` for a `Homeomorph`.** For
-`φ : M ≃ₜ N`, with the pushforwards along `φ` written as the pushforwards along
-`(TopCat.isoOfHomeo φ).hom`, as in `orientationSheafPushforwardIsoOfHomeomorph` and the equivariant
-structures: the identification `TopCat.Sheaf.pushforwardEq` with the pushforward along
-`TopCat.ofHom φ.toContinuousMap`, followed by `orientationRelBoundarySheafPushforwardIso` and the
-morphism `𝔬_rel ⟶ 𝔬_N` of `N`, is the pushforward of the morphism `𝔬_rel ⟶ 𝔬_M` of `M` followed by
-`orientationSheafPushforwardIsoOfHomeomorph`. -/
+`φ : M ≃ₜ N`, the transport `orientationRelBoundarySheafPushforwardIsoOfHomeomorph` of the
+relative orientation sheaves followed by the morphism `𝔬_rel ⟶ 𝔬_N` of `N` is the pushforward
+along `(TopCat.isoOfHomeo φ).hom` of the morphism `𝔬_rel ⟶ 𝔬_M` of `M` followed by the transport
+`orientationSheafPushforwardIsoOfHomeomorph` of the orientation sheaves, for the half-space model
+on both sides. -/
 @[reassoc]
 theorem orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph
     (φ : M ≃ₜ N) :
-    (TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
-          (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
-          (orientationRelBoundarySheaf k M hf) ≫
-        (orientationRelBoundarySheafPushforwardIso k hf φ.toContinuousMap φ.isHomeomorph).hom ≫
+    (orientationRelBoundarySheafPushforwardIsoOfHomeomorph k hf φ).hom ≫
         orientationRelBoundarySheafToOrientationSheaf k N hf =
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).map
           (orientationRelBoundarySheafToOrientationSheaf k M hf) ≫
         (orientationSheafPushforwardIsoOfHomeomorph k (f.halfSpaceModelWithCorners hf)
           (f.halfSpaceModelWithCorners hf) φ).hom := by
+  rw [orientationRelBoundarySheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp,
+    Category.assoc]
   refine (whisker_eq _ (orientationRelBoundarySheafToOrientationSheaf_naturality k hf
     φ.toContinuousMap φ.isHomeomorph)).trans ?_
   rw [orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp,
