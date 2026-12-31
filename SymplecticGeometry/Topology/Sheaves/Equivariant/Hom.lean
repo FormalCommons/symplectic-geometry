@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import TauCeti.Topology.Category.TopCat.Subspace
 public import Mathlib.RepresentationTheory.Intertwining
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
+import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 
 /-!
 # Morphisms of equivariant sheaves and the maps they induce on invariant sections

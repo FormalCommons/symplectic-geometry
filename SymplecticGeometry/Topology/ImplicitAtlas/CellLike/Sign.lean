@@ -258,24 +258,14 @@ theorem topLineSign_restrictAction_apply (b : Module.Basis Unit ℤ (o.line t))
         (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
           (σ.mapsTo_regLocusAct_regStratumIic I t) γ y) =
       o.topLineSign I hdim b y := by
-  -- the equivariant structure lives on the orientation sheaf of `Y_I^t` as given by
-  -- `orientationSheaf_def`, so the coefficient function is moved along that equality
-  have key : ∀ (F' : (TopCat.of (σ.regStratumIic I t)).Sheaf (ModuleCat.{u} k))
-      (h : (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k = F')
-      (e : EquivariantStructure
-        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
-          (σ.mapsTo_regLocusAct_regStratumIic I t)) F'),
-      EquivariantStructure.IsHom e e
-        (eqToHom h.symm ≫ o.topLineEnd I hdim b ≫ eqToHom h) →
-      o.topLineSign I hdim b
-          (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
-            (σ.regStratumIic I t) (σ.mapsTo_regLocusAct_regStratumIic I t) γ y) =
-        o.topLineSign I hdim b y := by
-    rintro F' rfl e he
-    rw [eqToHom_refl, Category.id_comp, Category.comp_id] at he
-    rw [topLineSign_def]
-    exact he.coeff_apply _ γ y
-  exact key _ _ _ (o.isHom_topLineEnd I hdim b)
+  -- `isHom_topLineEnd` is stated on the sheaf of `orientationSheaf_def`, whose body is not
+  -- exposed here, so the coefficient function is moved along that equality
+  obtain ⟨F', h, e, he⟩ : ∃ (F' : _) (h : _ = F') (e : EquivariantStructure _ F'),
+      e.IsHom e (eqToHom h.symm ≫ o.topLineEnd I hdim b ≫ eqToHom h) :=
+    ⟨_, _, _, o.isHom_topLineEnd I hdim b⟩
+  subst h
+  rw [topLineSign_def]
+  simpa using he.coeff_apply _ γ y
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation
 
