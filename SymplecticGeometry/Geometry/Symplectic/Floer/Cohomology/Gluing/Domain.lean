@@ -337,6 +337,14 @@ theorem tendsto_nodeParam_nearZero :
     Tendsto (fun g : x.GluingParam ↦ g.nodeParam) (nearZero x) (𝓝 0) :=
   (continuous_snd.comp continuous_fst).continuousAt.tendsto.comp (tendsto_nearZero x)
 
+/-- Along small gluing parameters, the gluing parameters of `x.domain` at their break parameters
+and node parameters tend to `0`. -/
+theorem tendsto_glueParam_nearZero :
+    Tendsto (fun g : x.GluingParam ↦ x.domain.glueParam g.breakParam g.nodeParam) (nearZero x)
+      (𝓝 0) :=
+  x.domain.tendsto_glueParam.comp
+    ((tendsto_breakParam_nearZero x).prodMk_nhds (tendsto_nodeParam_nearZero x))
+
 /-- Along small gluing parameters, the positions of the special points tend to `0`. -/
 theorem tendsto_y_nearZero :
     Tendsto (fun g : x.GluingParam ↦ g.y) (nearZero x) (𝓝 0) :=
@@ -471,8 +479,7 @@ theorem exists_eventually_neckDiscs_deformDomain :
   have hp : Tendsto (fun g : x.GluingParam ↦ (g.y, x.domain.glueParam g.breakParam g.nodeParam))
       (nearZero x) (𝓝 0) := by
     rw [← Prod.mk_zero_zero]
-    exact (tendsto_y_nearZero x).prodMk_nhds (x.domain.tendsto_glueParam.comp
-      ((tendsto_breakParam_nearZero x).prodMk_nhds (tendsto_nodeParam_nearZero x)))
+    exact (tendsto_y_nearZero x).prodMk_nhds (tendsto_glueParam_nearZero x)
   filter_upwards [hp.eventually hr] with g hg
   rw [glueParam_deformDomain]
   exact hg (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice)

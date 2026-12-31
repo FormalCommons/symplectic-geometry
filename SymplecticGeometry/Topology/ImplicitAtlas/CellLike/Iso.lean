@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel
 public import TauCeti.Topology.ImplicitAtlas.Iso
 import SymplecticGeometry.Logic.Equiv.Basic
+import SymplecticGeometry.Topology.Homeomorph.Cast
 
 /-!
 # Isomorphisms of cell-like stratified atlases
@@ -39,8 +40,7 @@ and the transport of isomorphisms of atlases (`TauCeti.ImplicitAtlas.Core.Iso.re
 
 At equal finite sets of indices `I = I'`, which need not be equal by definition, the strata maps
 agree along the identification of the thickenings by `Homeomorph.cast`
-(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.stratum_cast`), as isomorphisms built
-from such casts need.
+(`Homeomorph.apply_cast`), as isomorphisms built from such casts need.
 
 Relabelling along the identity gives back `σ`, and relabelling along `f` and then along `g` gives
 the relabelling along `g.trans f`, up to isomorphism
@@ -321,19 +321,6 @@ end Transport
 
 end Iso
 
-section Cast
-
-variable (σ : 𝒜.CellLikeStratification S dim bdS)
-
-/-- The strata maps of `σ` at equal finite sets of indices `I = I'` agree along the
-identification `Homeomorph.cast T h : X_I ≃ₜ X_I'`. -/
-theorem stratum_cast {I I' : Finset A} (h : I = I') (x : T I) :
-    σ.stratum I' (Homeomorph.cast T h x) = σ.stratum I x := by
-  subst h
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-end Cast
-
 section RelabelReflTrans
 
 variable (σ : 𝒜.CellLikeStratification S dim bdS)
@@ -349,7 +336,8 @@ noncomputable def relabelReflIso :
   dim_orderIso s := by rw [OrderIso.refl_apply]
   preimage_orderIso_bdS := by rw [OrderIso.coe_refl, preimage_id]
   stratum_thickeningHomeomorph I x := by
-    rw [ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph, stratum_cast, stratum_relabel,
+    rw [ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph, Homeomorph.apply_cast T σ.stratum,
+      stratum_relabel,
       OrderIso.refl_apply]
 
 @[simp]
@@ -379,7 +367,7 @@ noncomputable def relabelRelabelIso :
   preimage_orderIso_bdS := by rw [OrderIso.coe_refl, preimage_id]
   stratum_thickeningHomeomorph I x := by
     rw [ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph f 𝒜.toCore g hf hg I,
-      stratum_relabel, stratum_cast,
+      stratum_relabel, Homeomorph.apply_cast T σ.stratum,
       stratum_relabel, stratum_relabel, OrderIso.refl_apply]
 
 @[simp]
