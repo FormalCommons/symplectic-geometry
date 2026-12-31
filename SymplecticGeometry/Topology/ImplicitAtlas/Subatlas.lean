@@ -115,7 +115,7 @@ and Tau Ceti does not expose them to statements.
 * `TauCeti.ImplicitAtlas.piCongrLeft_symm_kuranishiSdiff_relabelKuranishi`: the same, with the
   coordinates read through `Finset.sdiffMapEquiv`, as the local product models of the relabelling
   read them.
-* `TauCeti.ImplicitAtlas.Core.transport_relabel`,
+* `TauCeti.ImplicitAtlas.Core.transport_relabel`, `TauCeti.ImplicitAtlas.transport_relabel`,
   `TauCeti.ImplicitAtlasWithBoundary.transport_relabel`: relabelling commutes with transport along
   a homeomorphism of the base, by definition. The footprints `V_(f I)` of the transport cover the
   new base (`TauCeti.ImplicitAtlas.Core.iUnion_footprint_transport_map`,
@@ -557,6 +557,16 @@ theorem ImplicitAtlas.toCore_relabel {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T a
     (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
     (𝒜.relabel f hf).toCore = 𝒜.toCore.relabel f hf :=
   (rfl)
+
+/-- **Relabelling commutes with transport.** Relabelling an implicit atlas along `f : A' ↪ A`
+and then transporting it along `e : X ≃ₜ X'` gives the same atlas as transporting it along `e`
+and then relabelling it along `f`. -/
+theorem ImplicitAtlas.transport_relabel {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T act X d)
+    (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) {X' : Type*} [TopologicalSpace X']
+    (e : X ≃ₜ X') :
+    (𝒜.relabel f hf).transport e =
+      (𝒜.transport e).relabel f (𝒜.toCore.iUnion_footprint_transport_map f hf e) :=
+  ImplicitAtlas.toCore_injective (rfl)
 
 namespace ImplicitAtlasWithBoundary
 
