@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.SourcePoint
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.SourcePoint.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
@@ -34,7 +34,7 @@ the constant value of that sphere at `wQ`: along moving points by
 
 * `ChainLimit.tendsto_u_sourcePoint_inl_center_add_smul`: for `w ν → w'`, the maps of `y ν` at the
   points of `x` at `w ν` tend to the sphere of `j` at `wQ`.
-* `ChainLimit.tendstoLocallyUniformlyOn_u_sourcePoint_inl_center_add_smul`: after `e`, they
+* `ChainLimit.tendstoLocallyUniformly_u_sourcePoint_inl_center_add_smul`: after `e`, they
   converge to that constant locally uniformly in `w` on the whole plane.
 
 ## References
@@ -88,19 +88,19 @@ centres `cQ` and scales `εQ`, and let `x` be a constant level of `Q`. If `wQ` i
 point of the level `j` of the tree `h.T i z`, then after `e` the maps
 `w ↦ (y ν).u (h.sourcePoint i z (.inl j) (cQ x ν + εQ x ν • w) ν)` converge to the constant value
 of the sphere of `j` at `wQ`, locally uniformly on the whole plane. -/
-theorem tendstoLocallyUniformlyOn_u_sourcePoint_inl_center_add_smul (he : Continuous e)
+theorem tendstoLocallyUniformly_u_sourcePoint_inl_center_add_smul (he : Continuous e)
     {i : Fin (B.k + 1)} {z : h.Z i} {j : (h.T i z).ι}
     (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι} (hx : x ∉ range eQ)
     (hwQ : wQ ∉ (h.T i z).Z j) :
-    TendstoLocallyUniformlyOn
+    TendstoLocallyUniformly
       (fun ν w ↦ e ((y ν).u (h.sourcePoint i z (.inl j) (cQ x ν + εQ x ν • w) ν)))
-      (fun _ ↦ e ((h.T i z).sphere j (equivRealProdCLM.symm wQ))) atTop univ := by
+      (fun _ ↦ e ((h.T i z).sphere j (equivRealProdCLM.symm wQ))) atTop := by
   have hU : (↑((h.T i z).Z j) : Set (ℝ × ℝ))ᶜ ∈ 𝓝 wQ :=
     ((h.T i z).Z j).finite_toSet.isClosed.isOpen_compl.mem_nhds hwQ
   have hv : ContinuousAt (fun p : ℝ × ℝ ↦ e ((h.T i z).sphere j (equivRealProdCLM.symm p))) wQ :=
     (he.comp (((h.T i z).contMDiff_sphere j).continuous.comp
       (OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous))).continuousAt
-  simp only [sourcePoint_inl, tendstoLocallyUniformlyOn_univ]
+  simp only [sourcePoint_inl]
   exact (h.tendstoLocallyUniformlyOn_u_treePoint i z j).tendstoLocallyUniformly_comp_add_smul hU hv
     (hQ.tendsto_center_of_notMem_range hx) (hQ.tendsto_scale hx)
 
