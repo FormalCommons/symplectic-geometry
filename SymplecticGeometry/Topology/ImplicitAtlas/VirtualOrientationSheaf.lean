@@ -11,7 +11,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Multiequalizer
 public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import TauCeti.Topology.Sheaves.Over
-public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
+public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary.Basic
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 import TauCeti.CategoryTheory.ConcreteCategory.Basic

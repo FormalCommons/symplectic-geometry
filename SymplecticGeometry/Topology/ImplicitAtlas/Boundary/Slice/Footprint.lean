@@ -400,11 +400,9 @@ theorem regLocusFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h
         (𝒜.regLocus I))
       𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
         ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ)))
-  have hn := (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-    (𝒜.ofHom_regLocusSliceFootprint_comp_regLocusBoundaryAtlasInclusion h)).naturality
-    (𝒜.regLocusBoundaryOrientationSheafIso k I hf).hom
-  simp only [Functor.comp_map] at hn
-  rw [hn]
+  rw [TopCat.Sheaf.pullbackPushforwardBaseChange_naturality (ModuleCat.{w} k)
+    (𝒜.ofHom_regLocusSliceFootprint_comp_regLocusBoundaryAtlasInclusion h)
+    (𝒜.regLocusBoundaryOrientationSheafIso k I hf).hom]
   rw [← reassoc_of% hc]
   refine whisker_eq _ (whisker_eq _ ?_)
   rw [← Functor.map_comp_assoc]
@@ -489,9 +487,9 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
     (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)]
   simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id_app_assoc]
   -- the naturality of the identification `j_* ≅ ι_* θ_*`
-  rw [(TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) _).inv.naturality_assoc]
+  rw [TopCat.Sheaf.pushforwardCompIsoOfEq_inv_naturality_assoc]
   congr 1
-  rw [Functor.comp_map, ← Functor.map_comp]
+  rw [← Functor.map_comp]
   congr 1
   rw [← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 

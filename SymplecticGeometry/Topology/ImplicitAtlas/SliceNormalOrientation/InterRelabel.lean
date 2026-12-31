@@ -123,16 +123,14 @@ theorem pullback_map_regLocusSliceInterNormalOrientationIso_hom_comp_regLocusRel
               (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))) ≫
           (Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal Y'))).map
             (𝒜.regLocusRelabelOrientationIso f hf k I).hom) =
-    (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J.map f \ I.map f : Finset A)) → E α))))
+    (Sheaf.pullbackSheafComposeIso 𝕆[k, E] (I.map f) (J.map f)
         (ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h hYZ).toContinuousMap)).hom.app
         ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
             (Z ↓∩ 𝒜.regLocusSlice (Finset.map_subset_map.2 h))))).obj
           ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal Z))).obj
             (orientationSheaf k (𝒜.regLocus (J.map f))
               (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (J.map f)))))) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J.map f \ I.map f : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] (I.map f) (J.map f)).map
         ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
             (𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal f hf h hYZ)).hom.app
             ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal Z))).obj

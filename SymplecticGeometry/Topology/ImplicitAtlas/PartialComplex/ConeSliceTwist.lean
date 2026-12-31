@@ -33,7 +33,7 @@ boundary atlas.
   the isomorphism, for natural numbers `a = d + e_I` and `n = d + m_B`. After the equalities
   `N = univ ×ˢ ∂Y_IJ`
   (`TauCeti.ImplicitAtlasWithBoundary.univ_prod_range_regLocusSliceBoundaryAtlasInclusion`, in
-  `DeformationSpace/Slice.lean`), `deformationSlice⁻¹ Z_K = {0} × L_K` and `dim F + a = n`
+  `DeformationSpace/Slice/Basic.lean`), `deformationSlice⁻¹ Z_K = {0} × L_K` and `dim F + a = n`
   (`Module.finrank_pi_sdiff_add_eq_of_intCast_eq`), it is
   `SymplecticGeometry.relativeConeOrientationLineCrossTensorIso` for the closed supports `L_K`
   and the isomorphism `H ⊗ o_B^∨ ≅ Hom(o_F, H) ⊗ o_I^∨` of the Koszul-signed splitting of `o_B`

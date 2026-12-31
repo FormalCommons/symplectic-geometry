@@ -7,9 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.ReglueParam
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedSegment
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedMarking
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedCurve
-import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedMarking
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Segment.Param
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
 # The glued segment of a datum and the plumbed tree of its regluing parameter
@@ -43,10 +44,9 @@ moved domain has the gluing parameters of `x.domain`
 (`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). Read on the tree
 `c.fibreTree (x.b α)` along `x.φ α` followed by `c.fibreTreeIso (x.b α)`, this gives, for the
 gluing parameters of the segment multiplied by `ε⁻²`, the identity that the hypothesis `hτ` of
-`StableCurve.TreeCurve.Iso.smoothing` asks for at each flag
+`StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso` asks for at each flag
 (`Floer.ThickenedTrajectory.GluingParam.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`). That
-hypothesis is stated along the edge map of a tree isomorphism, so the identity is not `hτ`
-itself: it is the hypothesis on the gluing parameters of the comparison along
+identity is `hτ` for the isomorphism of Serre graphs
 `Floer.ThickenedTrajectory.GluingParam.fibreTreeSerreGraphIso`, below, whose map on nodes is this
 map of flags.
 
@@ -68,6 +68,22 @@ coordinates (`Floer.ThickenedTrajectory.reglueNodePos_def`) and the centred coor
 moved domain, which for small gluing parameters are those of `x.domain` followed by a translation
 (`Floer.ThickenedTrajectory.GluingParam.eventually_centeredCoord_deformDomain`).
 
+The marks enter through the extra marks at `w = (x.φ α)⁻¹ ∘ x'`. For admissible `w`
+(`Floer.ThickenedTrajectory.GluingParam.admissibleMarks`), the segment of the moved domain is
+marked by its two punctures and the points `w j`
+(`Floer.ThickenedTrajectory.GluingParam.deformSegmentMarking`, in `Gluing/GluedMarking.lean`).
+When each `x' j` lies on the component of the auxiliary mark `j`, `fibreTreeSerreGraphIso` sends
+the component of each mark to the component of the mark of `c.fibreTree (x.b α)` with the same
+label
+(`GluingParam.fibreTreeSerreGraphIso_equivV_fst_deformSegmentMarking_point`).
+The vectors of the special points correspond along it
+(`Floer.ThickenedTrajectory.eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec`): the vector
+`ζ.reglueVector` at the image of a special point is a nonzero multiple of `x.fibreTreeMatrix α v`
+applied to its homogeneous coordinates in the marked segment. At a node this is the identity of
+the coordinates applied to `![0, 1]`, since the vector of a flag point is its centred coordinate
+applied to `![0, 1]`; at a mark it is the action of `x.φ α` and `c.fibreTreeIso (x.b α)` on the
+sphere of its component (`Floer.ThickenedTrajectory.apply_mk_eq_fibreTreeMatrix_smul`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformSegmentFlagEquiv`,
@@ -86,6 +102,10 @@ moved domain, which for small gluing parameters are those of `x.domain` followed
   the gluing parameters of the two smoothings correspond, up to the factor `ε ^ 2`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.eventually_mobiusMatrix_mul_reglueParam_eq_smul`:
   the coordinates of the two smoothings correspond along `fibreTreeSerreGraphIso`.
+* `GluingParam.fibreTreeSerreGraphIso_equivV_fst_deformSegmentMarking_point`: the marks go to the
+  components of the marks with the same label.
+* `ThickenedTrajectory.eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec`:
+  the vectors of the special points of the two smoothings correspond.
 
 ## References
 
@@ -294,12 +314,11 @@ the nodes of the segment of the moved domain `g.deformDomain` between `g.deformS
 `deformSegmentFlagEquiv`, `x.φ α` and `c.fibreTreeIso (x.b α)`. The gluing parameters
 `p.2.1 ∘ (c.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm` of the plumbed tree of the regluing
 parameter `p = x.reglueParam α g x'` at the image of a node `f` are those of the segment at `f`
-multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the hypothesis on the gluing parameters
-of the comparison of the two smoothings along `fibreTreeSerreGraphIso`, whose map on nodes is
-this map of flags, for the segment with its gluing parameters multiplied by `ε⁻²`. It is not the
-hypothesis `hτ` of `StableCurve.TreeCurve.Iso.smoothing`, which is stated along a tree
-isomorphism: moving the special points changes their cross ratios, so in general no tree
-isomorphism has this map on flags. -/
+multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the hypothesis `hτ` of
+`StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso` along `fibreTreeSerreGraphIso`, whose map on
+nodes is this map of flags, for the segment with its gluing parameters multiplied by `ε⁻²`.
+Moving the special points changes their cross ratios, so in general no tree isomorphism has this
+map on flags. -/
 theorem reglueGlue_comp_edgeEquiv_symm_fibreTreeIso
     (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
     (f : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
@@ -385,6 +404,114 @@ theorem eventually_mobiusMatrix_mul_reglueParam_eq_smul (α : A) :
   -- The two sides name the flag of `f` as a flag of `x.domain` and of `g.deformDomain`, which
   -- has the flags of `x.domain` by the exposed body of `deformDomain`.
   rfl
+
+/-! ### The marks of the segment of the moved domain -/
+
+namespace GluingParam
+
+variable (g : x.GluingParam) (α : A)
+
+/-- The component of the segment of `x.domain` of a point read in the moved domain is the
+component of the point. -/
+@[simp]
+theorem deformSegmentVertexEquiv_fst_deformSegmentPoint
+    (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
+    g.deformSegmentVertexEquiv α (g.deformSegmentPoint α p).1 = p.1 :=
+  Subtype.ext ((g.val_deformSegmentVertexEquiv α _).trans (g.val_fst_deformSegmentPoint α p))
+
+/-- **The marks go to the components of the marks with the same label** along
+`fibreTreeSerreGraphIso`, for the extra marks at `w = (x.φ α)⁻¹ ∘ x'` where each `x' j` lies on
+the component of the auxiliary mark `j` of the curve over `x.b α`: the component of the mark `l`
+of `deformSegmentMarking` goes to the component of the mark `l` of `c.fibreTree (x.b α)`. This is
+the condition on the marks of a comparison of the smoothings of the two trees along
+`fibreTreeSerreGraphIso`. -/
+theorem fibreTreeSerreGraphIso_equivV_fst_deformSegmentMarking_point
+    (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
+    (hx' : ∀ j, (x' j).1 = ((α.val.2.chart.fibre (x.b α)).marking.point (.inr j)).1)
+    (hw : (fun j ↦ (x.φ α).toIso.symm (x' j)) ∈ g.admissibleMarks α α.val.2.r)
+    (l : Fin 2 ⊕ Fin α.val.2.r) :
+    (g.fibreTreeSerreGraphIso α).equivV ((g.deformSegmentMarking α _ hw).point l).1 =
+      ((α.val.2.chart.fibreTree (x.b α)).marking.point l).1 := by
+  rw [fibreTreeSerreGraphIso_equivV, Equiv.trans_apply, deformSegmentMarking_point,
+    deformSegmentVertexEquiv_fst_deformSegmentPoint, ← Iso.fst_apply]
+  rcases l with l | j
+  · rw [Sum.elim_inl, ← x.marking_point_inl α l, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl]
+  · rw [Sum.elim_inr, AuxiliaryIso.toIso_trans, Iso.trans_apply, Iso.apply_symm_apply]
+    exact α.val.2.chart.fst_fibreTreeIso_apply (x.b α) (hx' j)
+
+end GluingParam
+
+/-! ### The vectors of the special points -/
+
+open GluingParam in
+variable (x) in
+/-- **The vectors of the segment of the moved domain and of the plumbed tree correspond**
+([Pardon2016], §C.1). For all small gluing parameters `g` (`GluingParam.nearZero`), all
+auxiliary marks `x'` such that `w = (x.φ α)⁻¹ ∘ x'` are admissible positions of extra marks
+(`admissibleMarks`), and every special point `q` of the segment of the moved domain marked by
+`deformSegmentMarking` at `w`, the vector `ζ.reglueVector` of the regluing parameter
+`p = x.reglueParam α g x'` at the image of `q` under `fibreTreeSerreGraphIso` is a nonzero
+multiple of `x.fibreTreeMatrix α v *ᵥ` the vector `TreeCurve.specialVector` of `q`, where `v` is
+the component of `x.domain` of `q` and `ζ = x.branchCoord α`. This is the hypothesis `hyM` of a
+comparison of the two smoothings along `fibreTreeSerreGraphIso`; the vectors of the marked segment
+do not vanish (`StableCurve.TreeCurve.specialVector_ne_zero`), which is its hypothesis `hy0`. -/
+theorem eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec (α : A) :
+    ∀ᶠ g in nearZero x, ∀ (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
+      (hw : (fun j ↦ (x.φ α).toIso.symm (x' j)) ∈ g.admissibleMarks α α.val.2.r)
+      (q : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).Flag × Bool ⊕ (Fin 2 ⊕ Fin α.val.2.r)),
+      ∃ a : ℂ, a ≠ 0 ∧
+        (x.branchCoord α).reglueVector (α.val.2.chart.fibreTreeIso (x.b α))
+            (x.reglueParam α g x').1 (x.reglueParam α g x').2.2
+            (Sum.map (g.fibreTreeSerreGraphIso α).equivE id q) =
+          a • ((x.fibreTreeMatrix α (g.deformSegmentVertexEquiv α
+              (((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+                (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+                  (g.deformSegmentMarking α _ hw)).marking.specialPoint q).1) :
+              Matrix (Fin 2) (Fin 2) ℂ) *ᵥ
+            ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+              (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+                (g.deformSegmentMarking α _ hw)).specialVector q) := by
+  filter_upwards [eventually_mobiusMatrix_mul_reglueParam_eq_smul x α] with g hg x' hw q
+  rcases q with e | l
+  · obtain ⟨k, hk, h⟩ := hg x' e
+    refine ⟨k, hk, ?_⟩
+    have h' := congrArg (· *ᵥ ![(0 : ℂ), 1]) h
+    rw [Matrix.mul_affine_mulVec_vecCons_one, add_zero, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
+      Matrix.mul_dilation_mulVec_vecCons_one, mul_zero] at h'
+    rw [Sum.map_inl, CurveChart.BranchCoordinates.reglueVector_inl, h',
+      StableCurve.TreeCurve.specialVector_inl,
+      ← deformSegmentSerreGraphIso_equivV]
+    congr 3
+    · rw [Marking.specialPoint_inl, serreGraph_src]
+    · exact (congrFun (StableCurve.TreeCurve.centeredCoord_withMarking
+        (C := (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+          (g.deformStart_lt_deformStop α)).toTreeCurve) (g.deformSegmentMarking α _ hw)) e).symm
+  · -- The homogeneous coordinates of the image of the point of the segment of `x.domain` that
+    -- the mark `l` stands for.
+    have key : ∀ p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+        OnePoint ℂ, ∃ a : ℂ, a ≠ 0 ∧
+          OnePoint.toHomogeneous
+              (((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso p).2 =
+            a • ((x.fibreTreeMatrix α p.1 : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ
+              OnePoint.toHomogeneous p.2) := by
+      rintro ⟨v, z⟩
+      rw [x.apply_mk_eq_fibreTreeMatrix_smul α v z]
+      exact OnePoint.exists_toHomogeneous_smul_eq_smul_mulVec _ z
+    obtain ⟨a, ha, h⟩ := key (Sum.elim (x.domain.segment (x.start α) (x.stop α)
+      (x.start_lt_stop α)).marking.point (fun j ↦ (x.φ α).toIso.symm (x' j)) l)
+    refine ⟨a, ha, ?_⟩
+    rw [Sum.map_inr, id_eq, StableCurve.TreeCurve.specialVector_def,
+      StableCurve.TreeCurve.marking_withMarking, Marking.specialPoint_inr,
+      g.deformSegmentMarking_point α _ hw l, deformSegmentVertexEquiv_fst_deformSegmentPoint,
+      snd_deformSegmentPoint, ← h, AuxiliaryIso.toIso_trans, Iso.trans_apply]
+    rcases l with l | j
+    · rw [Sum.elim_inl, CurveChart.BranchCoordinates.reglueVector_inr_inl,
+        CurveChart.BranchCoordinates.specialVector_inr, ← x.marking_point_inl α l,
+        (x.φ α).coe_toIso, AuxiliaryIso.apply_inl, AuxiliaryIso.coe_toIso,
+        CurveChart.fibreTreeIso_point]
+    · rw [Sum.elim_inr, CurveChart.BranchCoordinates.reglueVector_inr_inr, reglueParam_def,
+        Iso.apply_symm_apply]
 
 end ThickenedTrajectory
 

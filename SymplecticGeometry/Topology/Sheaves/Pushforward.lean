@@ -646,6 +646,26 @@ theorem pushforwardCompIsoOfEq_def {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z} (h 
     pushforwardCompIsoOfEq C h = (pushforwardComp C f g).symm ≪≫ pushforwardEq C h :=
   (rfl)
 
+variable (C) in
+/-- The identification `g_* f_* F ≅ k_* F` of `TopCat.Sheaf.pushforwardCompIsoOfEq`, for
+`f ≫ g = k`, is natural in the sheaf `F`, written with the composite functors unfolded, the form
+in which `rw` finds it in composites of pushforwards. -/
+@[reassoc]
+theorem pushforwardCompIsoOfEq_hom_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z} (h : f ≫ g = k)
+    {F F' : X.Sheaf C} (φ : F ⟶ F') :
+    (pushforward C g).map ((pushforward C f).map φ) ≫ (pushforwardCompIsoOfEq C h).hom.app F' =
+      (pushforwardCompIsoOfEq C h).hom.app F ≫ (pushforward C k).map φ :=
+  (pushforwardCompIsoOfEq C h).hom.naturality φ
+
+variable (C) in
+/-- The inverse form of `TopCat.Sheaf.pushforwardCompIsoOfEq_hom_naturality`. -/
+@[reassoc]
+theorem pushforwardCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z} (h : f ≫ g = k)
+    {F F' : X.Sheaf C} (φ : F ⟶ F') :
+    (pushforward C k).map φ ≫ (pushforwardCompIsoOfEq C h).inv.app F' =
+      (pushforwardCompIsoOfEq C h).inv.app F ≫ (pushforward C g).map ((pushforward C f).map φ) :=
+  (pushforwardCompIsoOfEq C h).inv.naturality φ
+
 /-- On sections over `W`, read through `TopCat.Sheaf.pushforwardObjObjIso`, the identification
 `pushforwardCompIsoOfEq C h : g_* ∘ f_* ≅ k_*` at a sheaf `F` is the restriction of `F` along
 `k⁻¹ W = f⁻¹ (g⁻¹ W)`. -/

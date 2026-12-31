@@ -110,8 +110,7 @@ theorem
             (σ.boundaryStratification.regStratumIic I s)))).map
           (𝒜.regLocusOrientationSheafBoundaryIso k I).hom) =
     (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
-      ((Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+      ((Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (isoOfHomeo (X := of _) (Y := of _)
             (σ.boundaryRegStratumSliceHomeomorph h s)).hom).hom.app
           ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
@@ -120,8 +119,7 @@ theorem
               (σ.regStratumIic J s)))).obj
               (orientationSheaf k (𝒜.regLocus J)
                 (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))) ≫
-        (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
             (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s)).inv.app
             ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal

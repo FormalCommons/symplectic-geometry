@@ -523,7 +523,8 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
       fun a : rootComponentsAt Hl.p Hl.i Hl.s₀ Hl.t₀ j z ↦
         Sigma.uncurry fun d : {d // IsAncestor Hl.p a.val d} ↦ Hl.u d))
     (hLZ : ∀ j (z : Z (lev j).1 (lev j).2), Hl.IsLevelSourceOfMem j z.val (TF j z) (R j z) (U j z))
-    (hLP : ∀ j, ∀ z ∈ P j, Hl.IsLevelSourceOfNotMem j z (R j z) (U j z))
+    (hLP : ∀ j, ∀ z ∈ P j,
+      Hl.IsLevelSourceOfNotMem j z (v (lev j).1 (lev j).2) (R j z) (U j z))
     (hEroot : ∀ a, Hl.p a = none →
       (Hl.s₀ a, (AddCircle.equivIco 1 0 (Hl.t₀ a) : ℝ)) ∉ Z (lev (Hl.i a)).1 (lev (Hl.i a)).2 →
       (Hl.s₀ a, (AddCircle.equivIco 1 0 (Hl.t₀ a) : ℝ)) ∉ P (Hl.i a) →
@@ -584,6 +585,9 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
         rintro ⟨i, q, _⟩ z hz rfl
         obtain ⟨ε, hε, -⟩ := BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image
           (Finset.mem_union_right _ hz)
+        -- The map of the level is `v (lev i).1 (lev i).2` by `BubblingLimit.cylinderMap_ofLevels`,
+        -- which is `rfl`; it cannot be rewritten, since `lev` there is typed by the number of
+        -- levels of the limit.
         exact ((hLP i z hz).map_isFullSubtreeEmbedding hε ε.symm.surjective).compStrictMono hχ₂
       sum_totalEnergy_eq_zero := fun a ha hmem ↦ by
         simp only [BubblingLimit.k_ofLevels, SphereComponentLimits.compStrictMono_p,
