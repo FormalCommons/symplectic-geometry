@@ -225,6 +225,20 @@ theorem mem_cylinderCore_iff {ρ₀ : ℝ} {i : Fin (x.domain.length + 1)} {q : 
         g.deformDomain.core ρ₀ (x.domain.cylinders i) :=
   Iff.rfl
 
+/-- The core of a cylinder in the coordinates `(s, t)` is closed: it is the preimage of the
+closed core (`StableCurve.TreeCurve.isClosed_core`) under the continuous map
+`(s, t) ↦ e^{2π(s + i t)}`. -/
+theorem isClosed_cylinderCore (ρ₀ : ℝ) (i : Fin (x.domain.length + 1)) :
+    IsClosed (g.cylinderCore ρ₀ i) :=
+  StableCurve.TreeCurve.isClosed_core.preimage (OnePoint.continuous_coe.comp
+    (Complex.continuous_cylinderExp.comp (continuous_fst.prodMk
+      ((AddCircle.continuous_mk' 1).comp continuous_snd))))
+
+/-- The core of a cylinder in the coordinates `(s, t)` is measurable. -/
+theorem measurableSet_cylinderCore (ρ₀ : ℝ) (i : Fin (x.domain.length + 1)) :
+    MeasurableSet (g.cylinderCore ρ₀ i) :=
+  (g.isClosed_cylinderCore ρ₀ i).measurableSet
+
 /-- The point `e^{2π(s + i t)}` of the core of the cylinder `x.domain.cylinders i` at a point
 `(s, t)` of `g.cylinderCore ρ₀ i`. -/
 def cylinderCorePoint {ρ₀ : ℝ} {i : Fin (x.domain.length + 1)} (q : g.cylinderCore ρ₀ i) :
