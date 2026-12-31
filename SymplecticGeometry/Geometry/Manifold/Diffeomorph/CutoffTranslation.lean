@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Analysis.Calculus.BumpFunction.Basic
 public import TauCeti.Geometry.Manifold.Diffeomorph.Perturbation
+import SymplecticGeometry.Analysis.Calculus.BumpFunction.Basic
 import TauCeti.Analysis.Normed.Group.Lipschitz
+import TauCeti.Analysis.Normed.Module.Basic
 
 /-!
 # Translating finitely many points by a cut-off
@@ -64,29 +66,25 @@ noncomputable def cutoffDisplacement (χ : ContDiffBump (0 : E)) (a d : ι → E
 
 variable (χ : ContDiffBump (0 : E)) (a d : ι → E)
 
+theorem cutoffDisplacement_def :
+    cutoffDisplacement χ a d = fun z ↦ ∑ i, χ (z - a i) • d i :=
+  (rfl)
+
 theorem cutoffDisplacement_apply (z : E) :
     cutoffDisplacement χ a d z = ∑ i, χ (z - a i) • d i :=
   (rfl)
 
 theorem contDiff_cutoffDisplacement {n : ℕ∞} : ContDiff ℝ n (cutoffDisplacement χ a d) := by
-  have : cutoffDisplacement χ a d = fun z ↦ ∑ i, χ (z - a i) • d i :=
-    funext (cutoffDisplacement_apply χ a d)
-  rw [this]
+  rw [cutoffDisplacement_def]
   refine ContDiff.sum fun i _ ↦ ContDiff.smul ?_ contDiff_const
   exact χ.contDiff.comp (contDiff_id.sub contDiff_const)
 
 /-- If `χ` is `L`-Lipschitz, the displacement field is `L * Σ i, ‖d i‖`-Lipschitz. -/
 theorem lipschitzWith_cutoffDisplacement {L : ℝ≥0} (hL : LipschitzWith L χ) :
     LipschitzWith (L * ∑ i, ‖d i‖₊) (cutoffDisplacement χ a d) := by
-  have : cutoffDisplacement χ a d = fun z ↦ ∑ i, χ (z - a i) • d i :=
-    funext (cutoffDisplacement_apply χ a d)
-  rw [this, Finset.mul_sum]
+  rw [cutoffDisplacement_def, Finset.mul_sum]
   refine LipschitzWith.fun_sum fun i _ ↦ ?_
-  refine LipschitzWith.of_dist_le_mul fun z w ↦ ?_
-  rw [dist_eq_norm, ← sub_smul, norm_smul, ← dist_eq_norm, NNReal.coe_mul, coe_nnNorm,
-    mul_right_comm]
-  refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
-  simpa using hL.dist_le_mul (z - a i) (w - a i)
+  simpa using (hL.comp (IsometryEquiv.subRight (a i)).isometry.lipschitzWith).smul_const (d i)
 
 /-- Under the smallness condition `L * Σ i, ‖d i‖ < 1 / 2`, the displacement field is
 `2⁻¹`-Lipschitz. -/
@@ -101,22 +99,6 @@ omit [NormedSpace ℝ E] [HasContDiffBump E] in
 theorem isOpen_setOf_mul_sum_norm_lt (L : ℝ) :
     IsOpen {d : ι → E | L * ∑ i, ‖d i‖ < 1 / 2} :=
   isOpen_lt (by fun_prop) continuous_const
-
-omit [Fintype ι] in
-/-- A Lipschitz constant `L` of a bump `χ` is at least `1 / (χ.rOut - χ.rIn)` in a nontrivial
-space: `χ` falls from `1` to `0` over a segment of length `χ.rOut - χ.rIn`. -/
-theorem _root_.ContDiffBump.one_le_mul_sub_of_lipschitzWith [Nontrivial E] {L : ℝ≥0}
-    (hL : LipschitzWith L χ) : 1 ≤ L * (χ.rOut - χ.rIn) := by
-  obtain ⟨v, hv⟩ := exists_norm_eq E zero_le_one
-  have h1 : χ (χ.rIn • v) = 1 :=
-    χ.one_of_mem_closedBall (by simp [norm_smul, hv, abs_of_pos χ.rIn_pos])
-  have h0 : χ (χ.rOut • v) = 0 :=
-    χ.zero_of_le_dist (by simp [norm_smul, hv, abs_of_pos χ.rOut_pos])
-  have := hL.dist_le_mul (χ.rIn • v) (χ.rOut • v)
-  rw [h1, h0, dist_eq_norm, dist_eq_norm, ← sub_smul, norm_smul, hv, mul_one,
-    Real.norm_eq_abs, Real.norm_eq_abs, abs_sub_comm χ.rIn,
-    abs_of_pos (sub_pos.2 χ.rIn_lt_rOut)] at this
-  simpa using this
 
 /-- Under the smallness condition, each displacement is shorter than `(χ.rOut - χ.rIn) / 2`. -/
 theorem norm_lt_of_mul_sum_norm_lt {L : ℝ≥0} (hL : LipschitzWith L χ)
@@ -183,10 +165,16 @@ theorem cutoffTranslation_def (hL : LipschitzWith L χ) (hd : L * ∑ i, ‖d i�
         (contDiff_cutoffDisplacement χ a d) (by exact_mod_cast hn) :=
   (rfl)
 
+@[simp]
+theorem coe_cutoffTranslation (hL : LipschitzWith L χ) (hd : L * ∑ i, ‖d i‖ < 1 / 2)
+    (hn : 1 ≤ n) :
+    ⇑(cutoffTranslation χ a d hL hd hn) = fun z ↦ z + cutoffDisplacement χ a d z := by
+  rw [cutoffTranslation_def, LipschitzWith.coe_idAddDiffeomorph]
+
 theorem cutoffTranslation_apply (hL : LipschitzWith L χ) (hd : L * ∑ i, ‖d i‖ < 1 / 2)
     (hn : 1 ≤ n) (z : E) :
-    cutoffTranslation χ a d hL hd hn z = z + ∑ i, χ (z - a i) • d i := by
-  simp only [cutoffTranslation_def, LipschitzWith.coe_idAddDiffeomorph, cutoffDisplacement_apply]
+    cutoffTranslation χ a d hL hd hn z = z + cutoffDisplacement χ a d z := by
+  rw [coe_cutoffTranslation]
 
 variable (hL : LipschitzWith L χ) (hd : L * ∑ i, ‖d i‖ < 1 / 2) (hn : 1 ≤ n)
 include hL hd hn
@@ -196,8 +184,7 @@ translation by `d i`. -/
 theorem cutoffTranslation_apply_add (ha : Pairwise (Disjoint on fun i ↦ ball (a i) χ.rOut))
     {i : ι} {z : E} (hz : z ∈ closedBall (a i) χ.rIn) :
     cutoffTranslation χ a d hL hd hn z = z + d i := by
-  rw [cutoffTranslation_apply, ← cutoffDisplacement_apply,
-    cutoffDisplacement_eq_of_mem_closedBall ha hz]
+  rw [cutoffTranslation_apply, cutoffDisplacement_eq_of_mem_closedBall ha hz]
 
 /-- The cut-off translation carries each centre `a i` to `a i + d i`. -/
 theorem cutoffTranslation_apply_center (ha : Pairwise (Disjoint on fun i ↦ ball (a i) χ.rOut))
@@ -207,15 +194,14 @@ theorem cutoffTranslation_apply_center (ha : Pairwise (Disjoint on fun i ↦ bal
 /-- The cut-off translation fixes each point outside the open balls of radius `χ.rOut`. -/
 theorem cutoffTranslation_apply_of_notMem {z : E} (hz : z ∉ ⋃ i, ball (a i) χ.rOut) :
     cutoffTranslation χ a d hL hd hn z = z := by
-  rw [cutoffTranslation_apply, ← cutoffDisplacement_apply, cutoffDisplacement_eq_zero hz,
-    add_zero]
+  rw [cutoffTranslation_apply, cutoffDisplacement_eq_zero hz, add_zero]
 
 /-- Near each point outside the closed balls of radius `χ.rOut`, the cut-off translation is the
 identity. -/
 theorem cutoffTranslation_eventuallyEq_id {p : E} (hp : p ∉ ⋃ i, closedBall (a i) χ.rOut) :
     cutoffTranslation χ a d hL hd hn =ᶠ[𝓝 p] id := by
   filter_upwards [cutoffDisplacement_eventuallyEq_zero (d := d) hp] with z hz
-  rw [cutoffTranslation_apply, ← cutoffDisplacement_apply, hz, Pi.zero_apply, add_zero, id]
+  rw [cutoffTranslation_apply, hz, Pi.zero_apply, add_zero, id]
 
 /-- The inverse of the cut-off translation is the translation by `-d i` on the closed ball of
 radius `χ.rIn` about `a i + d i`. -/
