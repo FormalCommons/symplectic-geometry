@@ -157,9 +157,9 @@ theorem tendsto_brokenTrajectoryLevelPoint_negGradientFlow_and_transitTime
       hdense hw₀ hr₀ hrc ha' hb' ⟨hb.2, ha.1⟩ honly).comp hwR', ?_⟩
   filter_upwards [hwR] with n hn
   have hT := brokenTrajectoryTransitTime_negGradientFlow_ne_top_of_mem_trajectoryRecords g hf
-    hdense hxy hn ha' hb' (hb.2.trans ha.1)
-  exact ⟨brokenTrajectoryLevelPoint_negGradientFlow_mem_of_mem_trajectoryRecords g hf hdense hxy
-      hn ha', hT,
+    hdense hn ha' hb' (hb.2.trans ha.1)
+  exact ⟨brokenTrajectoryLevelPoint_negGradientFlow_mem_of_mem_trajectoryRecords g hf hdense hn
+      ha', hT,
     (brokenTrajectoryLevelPoint_negGradientFlow_eq_flow_transitTime g hf hdense
       (trajectoryRecords_negGradientFlow_subset_brokenTrajectorySpace g hf hxy hn)
       (Ioo_subset_Icc_self ha') (hb.2.trans ha.1).le hT).symm⟩

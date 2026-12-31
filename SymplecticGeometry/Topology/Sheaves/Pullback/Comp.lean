@@ -139,7 +139,9 @@ identification (`cancel_mono`).
 * `TopCat.Sheaf.pullbackCompIsoOfComm`: for a commutative square `f ≫ g = f' ≫ g'`, the
   identification `g^* ⋙ f^* ≅ g'^* ⋙ f'^*` through the pullback along the composite. Its
   inverse is the identification for the square read the other way
-  (`TopCat.Sheaf.pullbackCompIsoOfComm_symm_app`). On
+  (`TopCat.Sheaf.pullbackCompIsoOfComm_symm_app`). Its naturality in the sheaf, with the
+  composite functors unfolded, is `TopCat.Sheaf.pullbackCompIsoOfComm_hom_naturality` and
+  `TopCat.Sheaf.pullbackCompIsoOfComm_inv_naturality`. On
   sections, it sends the image of a section under the units for `g` and `f` to its image under
   the units for `g'` and `f'`
   (`TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_hom_app_pullbackPushforwardUnit_app_apply`).
@@ -830,6 +832,24 @@ theorem pullbackCompIsoOfComm_inv_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) 
     (pullbackCompIsoOfComm A w).inv.app F =
       (pullbackCompIsoOfEq A rfl).hom.app F ≫ (pullbackCompIsoOfEq A w).inv.app F :=
   (rfl)
+
+/-- The identification `f^* g^* F ≅ f'^* g'^* F` of `pullbackCompIsoOfComm`, for a commutative
+square `f ≫ g = f' ≫ g'`, is natural in the sheaf `F`, written with the composite functors
+unfolded, the form in which `rw` finds it in composites of pullbacks. -/
+@[reassoc]
+theorem pullbackCompIsoOfComm_hom_naturality (w : f ≫ g = f' ≫ g') {F F' : Z.Sheaf A}
+    (φ : F ⟶ F') :
+    (pullback A f).map ((pullback A g).map φ) ≫ (pullbackCompIsoOfComm A w).hom.app F' =
+      (pullbackCompIsoOfComm A w).hom.app F ≫ (pullback A f').map ((pullback A g').map φ) :=
+  (pullbackCompIsoOfComm A w).hom.naturality φ
+
+/-- The inverse form of `pullbackCompIsoOfComm_hom_naturality`. -/
+@[reassoc]
+theorem pullbackCompIsoOfComm_inv_naturality (w : f ≫ g = f' ≫ g') {F F' : Z.Sheaf A}
+    (φ : F ⟶ F') :
+    (pullback A f').map ((pullback A g').map φ) ≫ (pullbackCompIsoOfComm A w).inv.app F' =
+      (pullbackCompIsoOfComm A w).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
+  (pullbackCompIsoOfComm A w).inv.naturality φ
 
 /-- The inverse of the identification `f^* g^* F ≅ f'^* g'^* F` of
 `TopCat.Sheaf.pullbackCompIsoOfComm` for the square `f ≫ g = f' ≫ g'` is the identification

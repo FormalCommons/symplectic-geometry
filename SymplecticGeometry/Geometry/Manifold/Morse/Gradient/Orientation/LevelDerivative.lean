@@ -196,6 +196,7 @@ theorem exists_linearEquiv_ker_unstableSetInterStableSetLevelOrientation_eq_iff
     Orientation.map_shortExact (eU := eU) (eV := T.symm) (eW := Φ) (h₁ := h₁) (h₂ := hC), hoW,
     ← hoV, Orientation.map_symm_map]
 
+open scoped UnstableTangent in
 /-- **The derivative of a function along the orientation of a one-dimensional level slice.** Let
 the negative gradient of `f` be Morse–Smale, `p`, `q` nondegenerate critical points with
 `ind p = 1 + 1 + ind q`, `op`, `oq` orientations of their unstable tangent spaces, `x` a point of
@@ -240,12 +241,6 @@ theorem eventually_unstableSetInterStableSetLevelOrientation_eq_iff_mvfderiv_pos
   have hA : ContinuousAt A x :=
     (hf.of_le one_le_two).contMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart he hxe
   have hAG : ContinuousAt AG x := hG.continuousAt_mfderiv_comp_inverse_mfderiv_chart he hxe
-  -- The tangent space at `p` has no norm instance: give it the norm of `E`, whose topology is
-  -- its own, so that `unstableTangent g hf p` carries the restricted norm.
-  let _ : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedAddCommGroup E)
-  let _ : NormedSpace ℝ (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedSpace ℝ E)
-  let _ : NormedAddCommGroup (unstableTangent g hf p) := Submodule.normedAddCommGroup _
-  let _ : NormedSpace ℝ (unstableTangent g hf p) := Submodule.normedSpace _
   -- The comparison maps and the derivative of `G`, read through the trivialization and `e`.
   let C : M → unstableTangent g hf p →L[ℝ] ℝ × (E ⧸ L) := fun y ↦
     (-(A y ∘L F y)).prod (L.mkQL ∘L F y)
@@ -257,8 +252,7 @@ theorem eventually_unstableSetInterStableSetLevelOrientation_eq_iff_mvfderiv_pos
   -- The normal spaces of `W^s(q)`, read in `e`, and the fixed orientations of the source and the
   -- target of the comparison maps.
   have hcq : Module.finrank ℝ (E ⧸ L) = manifoldMorseIndex 𝓘(ℝ, E) f q :=
-    (hslice.mfderivQuotientEquiv one_ne_zero he hLc hxe hx.1.2).finrank_eq.symm.trans
-      (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hx.1.2)
+    finrank_quotient_of_isSliceChart_stableSet hq he hslice hxe hx.1.2
   have hc : Module.finrank ℝ (ℝ × (E ⧸ L)) = 1 + manifoldMorseIndex 𝓘(ℝ, E) f q := by
     rw [Module.finrank_prod, Module.finrank_self, hcq]
   let oE : Orientation ℝ (unstableTangent g hf p)

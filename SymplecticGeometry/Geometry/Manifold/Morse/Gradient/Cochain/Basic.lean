@@ -104,6 +104,12 @@ vanish at every critical point whose Morse index is not `k`. -/
 noncomputable def morseCochainsAt (k : ℕ) : Submodule R (morseCochains g hf R) :=
   Submodule.pi {p | manifoldMorseIndex 𝓘(ℝ, E) f p ≠ k} fun _ ↦ ⊥
 
+/-- The additive group of the cochains of degree `k`, which is `Submodule.addCommGroup`. It is
+stated here for instance search, which does not find the negation and the `ℤ`-action on linear
+maps between these submodules without it. -/
+noncomputable instance (k : ℕ) : AddCommGroup (morseCochainsAt g hf R k) :=
+  Submodule.addCommGroup _
+
 variable {g hf R} in
 /-- A family lies in the cochains of degree `k` exactly when it vanishes at the critical points
 whose index is not `k`. -/

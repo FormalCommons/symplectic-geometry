@@ -971,7 +971,7 @@ theorem pushforward_map_invariantPushforwardMap_comp_invariantPushforwardPushfor
   rw [Category.assoc, Category.assoc,
     invariantPushforwardPushforwardIso_hom_comp_invariantPushforwardι, ← Functor.map_comp_assoc,
     invariantPushforwardMap_comp_invariantPushforwardι, Functor.map_comp_assoc,
-    ← Functor.comp_map, (Sheaf.pushforwardCompIsoOfEq _ hpq).hom.naturality φ,
+    Sheaf.pushforwardCompIsoOfEq_hom_naturality _ hpq φ,
     ← invariantPushforwardPushforwardIso_hom_comp_invariantPushforwardι_assoc,
     Iso.inv_hom_id_assoc]
 
