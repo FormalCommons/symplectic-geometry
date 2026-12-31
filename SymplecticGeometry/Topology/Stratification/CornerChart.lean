@@ -8,14 +8,18 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 public import TauCeti.Geometry.Manifold.Corners.CornerBall
+public import TauCeti.Topology.Stratification.CellLike
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
 import SymplecticGeometry.Data.Set.CovBy
+import SymplecticGeometry.Order.Cover
 import SymplecticGeometry.Order.Prod.CovBy
 import SymplecticGeometry.Topology.Instances.NNReal.Lemmas
+import TauCeti.Geometry.Manifold.Boundary.Corner.Basic
 import TauCeti.Topology.Homeomorph.Prod
+import TauCeti.Topology.Stratification.Orthant
 
 /-!
 # Corner charts that read the strata off the positive coordinates
@@ -68,11 +72,18 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.exists_cornerChart_of_homeomorph_cornerBall` and
   `SymplecticGeometry.isCornerChartedOn_of_homeomorph_cornerBall`: such a chart, through which
   `τ` reads the strata off the positive coordinates, is a chart as `IsCornerChartedOn` asks.
+* `SymplecticGeometry.IsCornerChartedOn.isCellLikeOn`: a corner charted map is cell-like
+  (`TauCeti.IsCellLikeOn`), with the dimension of a stratum `n` minus its number of covers, when
+  at each point the elements above its stratum form the boolean lattice of sets of its covers.
+  The charts carry the closed strata to the faces of the orthant, so this follows from
+  `TauCeti.isCellLike_support_pi_nnreal` through Tau Ceti's
+  `TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_prod`. The covers are counted by
+  `OrderIso.natCard_covBy_add_ncard`.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §4.2 and §7
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §4.2, §6.1 and §7
 -/
 
 public section
@@ -506,8 +517,66 @@ theorem isCornerChartedOn_of_homeomorph_cornerBall {τ : L → S} {U : Set L} {n
   obtain ⟨e, he, hτe⟩ := exists_cornerChart_of_homeomorph_cornerBall σ hO hxO χ hτ
   exact ⟨.of_equiv ι σ, N, hN, e, he ▸ hxO, he ▸ hOU, hτe⟩
 
-
 end CornerBall
+
+open TauCeti in
+/-- **Corner charts give a cell-like stratification.** Let `τ` be corner charted on `U` in
+dimension `n`, and suppose that at each `x ∈ U` the elements above `τ x` are the sets of covers
+of `τ x`: sending `u ≥ τ x` to the covers of `τ x` below `u` is an order isomorphism `φ` from
+`Ici (τ x)` onto `Set {u // τ x ⋖ u}`. Then `τ` is cell-like on `U` (`TauCeti.IsCellLikeOn`), the
+stratum `s` having dimension `n` minus the number of covers of `s`. In a chart at a point of the
+closed stratum of `s`, that closed stratum and its boundary are read as the face of the orthant
+whose support lies in `φ s` and the boundary of that face, times `ℝᴺ`, so the claim follows from
+Tau Ceti's `TauCeti.isCellLike_support_pi_nnreal`.
+
+The hypothesis on `φ` is not implied by the corner charts alone: the constant map from `ℝⁿ` to `ℝ`
+with value `0` is corner charted on the whole space, since no real number covers another, but the
+closed stratum of `1` and its boundary are then both the whole space, which is not a manifold with
+boundary. -/
+theorem IsCornerChartedOn.isCellLikeOn {τ : Y → S} {U : Set Y} {n : ℕ}
+    (h : IsCornerChartedOn τ U n)
+    (hτ : ∀ x ∈ U, ∃ φ : Ici (τ x) ≃o Set {u : S // τ x ⋖ u}, ∀ u g, g ∈ φ u ↔ g.val ≤ u.val) :
+    IsCellLikeOn τ U fun s ↦ n - Nat.card {u : S // s ⋖ u} := by
+  refine isCellLikeOn_iff.2 fun s ↦ isManifoldBoundaryPair_iff.2 ?_
+  refine ⟨inter_subset_inter_right _ (preimage_mono Iio_subset_Iic_self), fun x hx ↦ ?_⟩
+  obtain ⟨hxU, hxs⟩ := hx
+  rw [mem_preimage, mem_Iic] at hxs
+  obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h x hxU
+  obtain ⟨φ, hφ⟩ := hτ x hxU
+  set A : Set {u : S // τ x ⋖ u} := {g | g.val ≤ s}
+  have hA : φ ⟨s, hxs⟩ = A := by ext g; simp [hφ, A]
+  -- In the chart, the stratum of `y` is read off the support of `e y`.
+  have hsupp (y) (hy : y ∈ e.source) :
+      φ ⟨τ y, (he y hy).1⟩ = Function.support (e y).1 := by
+    have key (v : Ici (τ x)) :
+        (⟨τ y, (he y hy).1⟩ : Ici (τ x)) ≤ v ↔ Function.support (e y).1 ⊆ φ v := by
+      rw [Subtype.mk_le_mk, (he y hy).2 v v.property]
+      simp only [subset_def, hφ]
+    refine le_antisymm ?_ ((key _).1 le_rfl)
+    have h₁ := (key (φ.symm (Function.support (e y).1))).2 (by simp)
+    simpa using φ.monotone h₁
+  have hP (y) (hy : y ∈ e.source) :
+      y ∈ U ∩ τ ⁻¹' Iic s ↔ (e y).1 ∈ Function.support ⁻¹' Iic A := by
+    simp [heU hy, (he y hy).2 s hxs, subset_def, A]
+  have hQ (y) (hy : y ∈ e.source) :
+      y ∈ U ∩ τ ⁻¹' Iio s ↔ (e y).1 ∈ Function.support ⁻¹' Iio A := by
+    have : τ y < s ↔ (⟨τ y, (he y hy).1⟩ : Ici (τ x)) < ⟨s, hxs⟩ := Subtype.mk_lt_mk.symm
+    simp only [mem_inter_iff, heU hy, mem_preimage, mem_Iio, this, ← φ.lt_iff_lt, hsupp y hy,
+      hA, true_and]
+  have hcard : Nat.card {u : S // s ⋖ u} + A.ncard = Nat.card {u : S // τ x ⋖ u} :=
+    hA ▸ φ.natCard_covBy_add_ncard hxs
+  rcases ((isCellLike_support_pi_nnreal (ι := {u : S // τ x ⋖ u})).isManifoldBoundaryPair
+      A).exists_openPartialHomeomorph_prod e hP hQ hxe ⟨hxU, hxs⟩ with
+    ⟨m, hm, c, hxc, -, hcQ, -⟩ | ⟨m, hm, c, hxc, -, hcQ, -⟩
+  · refine Or.inl ⟨m + N, by push_cast; omega,
+      c.transHomeomorph EuclideanSpace.finAddEquivProd.symm.toHomeomorph, hxc,
+      fun z hz hzQ ↦ disjoint_left.1 hcQ hz hzQ⟩
+  · refine Or.inr ⟨m + N, by push_cast; omega,
+      c.transHomeomorph (euclideanHalfSpaceProdEuclideanSpaceHomeomorph m N), hxc,
+      fun z hz ↦ ?_⟩
+    simp only [OpenPartialHomeomorph.transHomeomorph_apply, Function.comp_apply,
+      euclideanHalfSpaceProdEuclideanSpaceHomeomorph_apply_zero]
+    exact hcQ z hz
 
 end SymplecticGeometry
 
