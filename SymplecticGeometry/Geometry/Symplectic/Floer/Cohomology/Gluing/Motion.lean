@@ -75,8 +75,9 @@ points stay finite (`Floer.ThickenedTrajectory.contDiffOn_motionDisplacement`). 
 `x.motionSymm y v` of the cut-off translation is then jointly smooth in `(y, z)`, as an instance of
 `SymplecticGeometry.contDiffOn_invFun_add_cutoffDisplacement`; for a small motion `g` it is the
 inverse of `g.domainMotion hy v` on `ℂ`. On `OnePoint ℂ` the inverse of the domain motion is
-jointly continuous in `(g.y, p)`, at `∞` because it is the identity off a compact set that does not
-depend on `g`. Along small gluing parameters it tends to the identity in `C¹`, uniformly on `ℂ`
+jointly continuous in `(g.y, p)`; at `∞` because, for every small motion `g`, it fixes each
+point off the closed discs of radius `2 ρ` about the finite special points. Along small gluing
+parameters it tends to the identity in `C¹`, uniformly on `ℂ`
 (`SymplecticGeometry.eventually_forall_norm_cutoffTranslation_symm_sub_lt` and its companion for
 the derivative, with the displacements tending to `0`).
 
@@ -744,7 +745,7 @@ variable (x) in
 /-- **The displacements are smooth in the parameter** on the set of parameters at which every
 finite special point of the component `v` stays finite: there each moved point is a fixed Möbius
 transformation of a point affine in the parameter (`TreeCurve.stratumPoint_def`). They are even
-holomorphic, so `C^n` over `ℂ`. -/
+holomorphic, so `C^m` over `ℂ`. -/
 theorem contDiffOn_motionDisplacement {m : WithTop ℕ∞} (v : x.domain.V) :
     ContDiffOn ℂ m (fun y ↦ x.motionDisplacement y v)
       {y | ∀ i : x.motionIndices v, x.domain.stratumPoint y i ≠ ∞} := by
@@ -817,7 +818,7 @@ by the displacements. -/
 theorem motionSymm_eq_cutoffTranslation_symm {v : x.domain.V}
     {y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ} (hy : y ∈ x.motionParams v) {m : ℕ∞} (hm : 1 ≤ m) :
     x.motionSymm y v = ⇑(cutoffTranslation x.motionBump (x.motionCenter v)
-      (x.motionDisplacement y v) x.lipschitzWith_motionBump 
+      (x.motionDisplacement y v) x.lipschitzWith_motionBump
         (mem_motionParams_iff.1 hy).2 hm).symm := by
   ext z
   rw [motionSymm_def, cutoffTranslation_symm_apply_eq_invFun]
@@ -862,7 +863,7 @@ theorem domainMotion_symm_coe_eq {g : x.GluingParam} (hy : g.IsSmallMotion) (v :
   rw [domainMotion_symm_coe, motionSymm_eq_cutoffTranslation_symm (hy.y_mem_motionParams v) le_rfl]
 
 variable (x) in
-/-- **The inverse of the domain motion is jointly continuous in `(g.y, z)`**, on `OnePoint ℂ`:
+/-- **The inverse of the domain motion is jointly continuous in `(g.y, p)`**, on `OnePoint ℂ`:
 at every small motion `g₀` and point `p₀`, the inverse of the domain motion of the component `v`
 of a small motion `g` at a point `p` tends to its value at `(g₀, p₀)` as `(g.y, p)` tends to
 `(g₀.y, p₀)`. At `∞` it is the identity near `∞` for all small motions together. -/
