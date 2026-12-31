@@ -11,8 +11,8 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relati
 public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift
 public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.Circle.MapCoefficients
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.MapCoefficients
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Plane
 
 /-!
@@ -49,12 +49,12 @@ of a plane through `ULift Circle`
   cycles. The degree of an integral class, computed with coefficients in a ring, is its integral
   degree cast to that ring.
 
-The change of coefficients is handled one factor of the composite at a time: the connecting
-morphism (`TopPair.map_singularHomologyδ_comp_singularHomologyFunctorObjCompIso_hom` and Tau
-Ceti's `TopPair.singularHomologyδ_coefficient_naturality`), the map of radial projection, and
-`Circle.uliftSingularHomologyOneIso` (`Circle.uliftSingularHomologyOneIso_hom_functor_naturality`
-and `Circle.uliftSingularHomologyOneIso_hom_coefficient_naturality`). The case of a change of rings
-follows the proof of `Circle.uliftSingularHomologyOneIso_hom_restrictScalars_naturality`.
+The results on a change of coefficients are those of the oriented local homology isomorphism of
+any oriented chart
+(`TauCeti.singularHomologyComplSingletonIsoOfOrientation_hom_functor_naturality`,
+`TauCeti.singularHomologyComplSingletonIsoOfOrientation_hom_restrictScalars_naturality` and
+`TauCeti.singularHomologyComplSingletonIsoOfOrientation_hom_intCastHomologyMap`), read through
+`SymplecticGeometry.singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom`.
 
 ## References
 
@@ -148,15 +148,13 @@ theorem singularHomologyδ_ulift_uliftRadialProjection_functor_naturality :
         ((singularHomologyFunctor C 1).obj A).map
           (TopCat.ofHom Circle.uliftRadialProjection.{u}) ≫
         (Circle.uliftSingularHomologyOneIso.{u} A).hom) := by
-  -- The source of radial projection is the subspace of the pair, written differently, so `rw`
-  -- cannot rewrite inside these composites; the steps are composed as terms.
-  refine (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ _)
-    (TopPair.map_singularHomologyδ_comp_singularHomologyFunctorObjCompIso_hom F A _ 2 1
-      rfl).symm).trans <| (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·) ?_).trans
-    (F.map_comp _ _).symm
-  exact ((F.singularHomologyFunctorObjCompIso A 1).hom.naturality_assoc _ _).symm.trans
-    ((congrArg (_ ≫ ·) (Circle.uliftSingularHomologyOneIso_hom_functor_naturality F A)).trans
-      (F.map_comp _ _).symm)
+  have h := singularHomologyComplSingletonIsoOfOrientation_hom_functor_naturality F A
+    (OpenPartialHomeomorph.refl (ULift.{u} ℂ)) (OpenPartialHomeomorph.mem_refl_source 0)
+    (n := 1) (Complex.orientation.map (Fin 2)
+      (ContinuousLinearEquiv.ulift : ULift.{u} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv)
+    (finrank_ulift.trans Complex.finrank_real_complex)
+  rwa [singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom,
+    singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom] at h
 
 variable {R : Type*} {S : Type*} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat.{u} R}
   {N : ModuleCat.{u} S} (g : M ⟶ (ModuleCat.restrictScalars f).obj N)
@@ -179,16 +177,15 @@ theorem singularHomologyδ_ulift_uliftRadialProjection_restrictScalars_naturalit
         ((singularHomologyFunctor (ModuleCat.{u} R) 1).obj M).map
           (TopCat.ofHom Circle.uliftRadialProjection.{u}) ≫
         (Circle.uliftSingularHomologyOneIso.{u} M).hom ≫ g := by
-  rw [SSetPair.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
-    ← TopPair.singularHomologyMapCoefficientsIso_def,
-    ← singularHomologyδ_ulift_uliftRadialProjection_functor_naturality, Category.assoc,
-    Iso.inv_hom_id_assoc, ← TopPair.singularHomologyCoefficientMap_def]
-  -- As above, the steps through the source of radial projection are composed as terms.
-  exact (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ _)
-    (TopPair.singularHomologyδ_coefficient_naturality g _ 2 1 rfl).symm).trans <|
-    (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·)
-      ((((singularHomologyFunctor (ModuleCat.{u} R) 1).map g).naturality_assoc _ _).symm.trans
-        (congrArg (_ ≫ ·) (Circle.uliftSingularHomologyOneIso_hom_coefficient_naturality g))))
+  have h := singularHomologyComplSingletonIsoOfOrientation_hom_restrictScalars_naturality f g
+    (OpenPartialHomeomorph.refl (ULift.{u} ℂ)) (OpenPartialHomeomorph.mem_refl_source 0)
+    (n := 1) (Complex.orientation.map (Fin 2)
+      (ContinuousLinearEquiv.ulift : ULift.{u} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv)
+    (finrank_ulift.trans Complex.finrank_real_complex)
+  rw [singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom,
+    singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom, Category.assoc] at h
+  -- `h` is in degree `1 + 1`, the goal in degree `2`.
+  exact h
 
 variable (K : Type u) [Ring K]
 
@@ -214,22 +211,16 @@ theorem singularHomologyδ_ulift_uliftRadialProjection_intCastHomologyMap
           (TopCat.ofHom Circle.uliftRadialProjection.{u})
           ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ
             (ModuleCat.of ℤ (ULift.{u} ℤ)) 2 1 rfl z))).down : K) := by
-  have h := ConcreteCategory.congr_hom
-    (singularHomologyδ_ulift_uliftRadialProjection_restrictScalars_naturality (algebraMap ℤ K)
-      (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ K))) z
-  rw [SSetPair.intCastHomologyMap_def]
-  -- The composites in `h` pass through the subspace of the pair and through `H₁` written in two
-  -- ways, so `rw` cannot apply `ConcreteCategory.comp_apply` to them; applied as terms, the
-  -- lemmas unify up to these definitions.
-  refine Eq.trans ?_ (h.trans ?_)
-  · exact (ConcreteCategory.comp_apply _ _ _).symm
-  · refine (ConcreteCategory.comp_apply _ _ _).trans <| (ConcreteCategory.comp_apply _ _ _).trans <|
-      (ConcreteCategory.comp_apply _ _ _).trans ?_
-    -- The goal is an equation in the carrier of the restriction of scalars, which has no `Ring`
-    -- instance: elaborate the two lemmas without the goal as expected type, so that the cast in
-    -- `eq_intCast` is the one of `K`.
-    exact ((ModuleCat.uliftUnitToRestrictScalarsMax_apply _ _).trans
-      (eq_intCast (algebraMap ℤ K) _) :)
+  have h := singularHomologyComplSingletonIsoOfOrientation_hom_intCastHomologyMap K
+    (OpenPartialHomeomorph.refl (ULift.{u} ℂ)) (OpenPartialHomeomorph.mem_refl_source 0)
+    (n := 1) (Complex.orientation.map (Fin 2)
+      (ContinuousLinearEquiv.ulift : ULift.{u} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv)
+    (finrank_ulift.trans Complex.finrank_real_complex) z
+  rw [singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom,
+    singularHomologyComplSingletonIsoOfOrientation_ulift_refl_zero_hom] at h
+  -- `h` evaluates the composites at once, the goal applies their factors one after the other;
+  -- the two agree by definition of composition in `ModuleCat`.
+  exact h
 
 /-- **The degree of a relative cycle commutes with the cast of integers to a ring.** Let `z` be an
 integral relative `2`-cycle of `(ULift ℂ, ULift ℂ ∖ {0})`, with coefficients in the `ℤ`-module

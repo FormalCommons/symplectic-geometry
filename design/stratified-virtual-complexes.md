@@ -422,7 +422,7 @@ Under `Topology/ImplicitAtlas/`:
   over `s` of the degree-$q$ pieces), and
   `isHomotopyKSheaf_stratifiedVirtualComplex`.
 - `CellLike/Sign.lean`. The locally constant identifications of the top
-  lines on the deformation spaces, `topLineSign`, with its compatibility with
+  lines on the deformation spaces, `deformationTopLineSign`, with its compatibility with
   the comparison maps and the restrictions in `K`; the multiplication of
   invariant chains by a locally constant `k`-valued function, as a chain
   map, at its natural generality in the namespace of Tau Ceti's file.
