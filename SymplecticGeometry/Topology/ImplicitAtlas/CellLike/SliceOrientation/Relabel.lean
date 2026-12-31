@@ -213,7 +213,9 @@ theorem
     LinearEquiv.orientationModuleEquiv_symm, LinearEquiv.baseChange_symm,
     LinearEquiv.symm_symm] at hsl
   rw [regStratumSliceNormalOrientationIso_hom, regStratumSliceNormalOrientationIso_hom,
-    relabelRegStratumIicOrientationSheafIso_def, relabelRegStratumIicOrientationSheafIso_def]
+    relabelRegStratumIicOrientationSheafIso_def, relabelRegStratumIicOrientationSheafIso_def,
+    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
+    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   -- read the orientation sheaves of the four closed strata in their charts
   generalize (σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf_def k = e₁
   generalize (σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf k = F₁ at e₁ ⊢
@@ -233,6 +235,10 @@ theorem
   subst e₄
   simp only [eqToHom_refl, eqToIso_refl, Functor.mapIso_refl, Iso.refl_trans,
     Iso.trans_refl, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+  -- the two spellings `(isoOfHomeo φ).hom` and `ofHom φ.toContinuousMap` of the pullback along
+  -- `φ` are equal by definition, so the `eqToHom` that joins them is the identity
+  simp only [Iso.trans_hom, eqToIso.hom]
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.id_comp]
   -- the comparison along the footprint maps, through the one along `e`; the comparisons along
   -- `ψ` then cancel, and the slice isomorphisms are related by `hsl`
   simp only [← Category.assoc] at hfp
