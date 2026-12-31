@@ -302,23 +302,22 @@ theorem twist_pullback_kPushforwardAction_app_comp (g : G) (K : Compacts W)
         eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
         (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)))
     (fun U hU ↦ ?_)).trans ?_
-  · have h1 := TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app
+  · refine (TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
       (KSheaf.sheafComposePullbackIso (ihom (ModuleCat.of k L)) hc R).hom
-      (Compacts.properPreimage hpp K) U hU
-    have h2 := TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app
-      (F := ((sheafEquivKSheaf _ Y).inverse ⋙ Sheaf.pullback _ c).obj R)
-      ((Sheaf.sheafEquivKSheafInversePullbackIso hc).hom.app R) (Compacts.properPreimage hpp K) U hU
-    refine ((Category.assoc _ _ _).symm.trans (eq_whisker h1 _)).trans ?_
+      (Compacts.properPreimage hpp K) U hU _).trans ?_
     refine Eq.trans ?_ (congrArg (ihom (ModuleCat.of k L)).map
-      ((Category.assoc _ _ _).symm.trans (eq_whisker h2 _))).symm
+      (TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
+        (F := ((sheafEquivKSheaf _ Y).inverse ⋙ Sheaf.pullback _ c).obj R)
+        ((Sheaf.sheafEquivKSheafInversePullbackIso hc).hom.app R) (Compacts.properPreimage hpp K)
+        U hU _)).symm
     rw [KSheaf.sheafComposePullbackIso_def, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
       NatTrans.comp_app, Iso.app_hom, Functor.mapIso_hom, sheafCompose_map_hom,
       Functor.whiskerRight_app]
-    simp only [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, Functor.map_comp]
-    refine ((Category.assoc _ _ _).trans (Category.assoc _ _ _)).trans ?_
+    simp only [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
+    refine (Category.assoc _ _ _).trans ?_
     refine (whisker_eq _ (KSheaf.sheafComposeIso_hom_app_hom_app_kRestrict_assoc
       (ihom (ModuleCat.of k L)) ((KSheaf.pullback c hc).obj R) U _ hU _)).trans ?_
-    exact (Functor.map_comp_assoc _ _ _ _).symm
+    exact (whisker_eq _ (Functor.map_comp _ _ _).symm).trans (Functor.map_comp _ _ _).symm
   · exact (Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))
 
 /-- **The action of `g` on the K-sheaf of a twisted pullback, for a sheaf equal to that of `R`.**
