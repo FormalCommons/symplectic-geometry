@@ -501,7 +501,8 @@ theorem deformationTopLineSign_comap_deformationAction (b : Module.Basis Unit â„
         ((Ïƒ.restrictAtlas t).deformationAction I hJB g).toContinuousMap =
       o.deformationTopLineSign I hdim hJB b := by
   ext p
-  exact o.deformationTopLineSign_deformationAction I hdim hJB b g p
+  rw [LocallyConstant.coe_comap_apply, Homeomorph.coe_toContinuousMap,
+    deformationTopLineSign_deformationAction]
 
 end Deformation
 
