@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Sign
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Footprint.SliceSign
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Footprint.NormalIsoPullback
