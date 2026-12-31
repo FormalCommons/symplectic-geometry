@@ -102,7 +102,7 @@ theorem contDiffOn_invFun_add_cutoffDisplacement :
       ({d : ι → E | L * ∑ i, ‖d i‖ < 1 / 2} ×ˢ univ) :=
   LipschitzWith.contDiffOn_invFun_id_add (contDiff_cutoffDisplacement_uncurry χ a).contDiffOn
     (isOpen_setOf_mul_sum_norm_lt (L : ℝ))
-    (fun d hd ↦ lipschitzWith_inv_two_cutoffDisplacement χ a d hL hd) (by norm_num)
+    (fun d hd ↦ ⟨2⁻¹, by norm_num, lipschitzWith_inv_two_cutoffDisplacement χ a d hL hd⟩)
     (by exact_mod_cast hn)
 
 end SymplecticGeometry
