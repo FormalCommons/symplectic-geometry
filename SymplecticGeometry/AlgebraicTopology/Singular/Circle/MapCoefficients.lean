@@ -169,8 +169,8 @@ theorem uliftSingularHomologyOneIso_hom_homologyπ_intCastCyclesMap
   -- The identification is stated on `H₁` written through the singular homology functor, which
   -- `congrArg` matches with the homology of the singular simplicial set up to its definition.
   refine (congrArg (uliftSingularHomologyOneIso.{w} (ModuleCat.of K K)).hom h).symm.trans ?_
-  exact SSet.apply_intCastHomologyMap_eq_intCast
-    (uliftSingularHomologyOneIso_hom_restrictScalars_naturality _ _) _
+  exact ModuleCat.apply_eq_intCast_of_comp_eq
+    (uliftSingularHomologyOneIso_hom_intCast_naturality K) _
 
 end IntCast
 

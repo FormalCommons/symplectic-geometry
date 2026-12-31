@@ -182,8 +182,9 @@ theorem singularHomologyComplSingletonIsoOfOrientation_hom_intCastHomologyMap
         (SSetPair.intCastHomologyMap K
           (TopPair.toSSetPair.obj (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M)))) (n + 1) z) =
       (((singularHomologyComplSingletonIsoOfOrientation (ModuleCat.of ℤ (ULift.{w} ℤ)) φ hx o
-        hE).hom z).down : K) :=
-  SSetPair.apply_intCastHomologyMap_eq_intCast
+        hE).hom z).down : K) := by
+  rw [SSetPair.intCastHomologyMap_def]
+  exact ModuleCat.apply_eq_intCast_of_comp_eq
     (singularHomologyComplSingletonIsoOfOrientation_hom_restrictScalars_naturality _ _ φ hx o hE) z
 
 end TauCeti

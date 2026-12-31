@@ -74,9 +74,6 @@ sets.
   whose chain is the cast of an integral one),
   `SSetPair.relClass_intCastHomologyMap` on relative classes of simplices and
   `SSetPair.intCastHomologyMap_naturality` for maps of pairs.
-  `SSetPair.apply_intCastHomologyMap_eq_intCast` reads it through maps `Hₙ(P; ℤ) ⟶ ULift ℤ`
-  and `Hₙ(P; k) ⟶ k` that commute with it: the class cast to `k` goes to the integer cast to
-  `k`.
 
 The maps on homology follow Tau Ceti's `TopCat.restrictScalarsHomologyMap`,
 `TopCat.homologyπ_restrictScalarsHomologyMap` and `TopCat.restrictScalarsHomologyMap_naturality`,
@@ -550,29 +547,6 @@ theorem intCastHomologyMap_naturality {P Q : SSetPair.{w}} (h : P ⟶ Q) (n : �
         (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
           (SSetPair.homologyMap h (ModuleCat.of k k) n) := by
   rw [intCastHomologyMap_def, intCastHomologyMap_def, restrictScalarsHomologyMap_naturality]
-
-/-- **Casting a relative class to `k`, read through maps to the coefficients.** Let
-`eℤ : Hₙ(P; ℤ) ⟶ ULift ℤ` and `ek : Hₙ(P; k) ⟶ k` be maps whose square with the change of
-coefficients along the cast of integers `ULift ℤ → k` commutes. Then `ek` sends a class `z`
-cast to `k` (`SSetPair.intCastHomologyMap`) to the integer `eℤ z` cast to `k`. -/
-theorem apply_intCastHomologyMap_eq_intCast {P : SSetPair.{w}} {n : ℕ}
-    {eℤ : P.homology (ModuleCat.of ℤ (ULift.{w} ℤ)) n ⟶ ModuleCat.of ℤ (ULift.{w} ℤ)}
-    {ek : P.homology (ModuleCat.of k k) n ⟶ ModuleCat.of k k}
-    (h : restrictScalarsHomologyMap (algebraMap ℤ k) (N := ModuleCat.of k k)
-        (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) P n ≫
-          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ek =
-        eℤ ≫ ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k))
-    (z : (P.homology (ModuleCat.of ℤ (ULift.{w} ℤ)) n : ModuleCat.{w} ℤ)) :
-    ek (intCastHomologyMap k P n z) = ((eℤ z).down : k) := by
-  have h' := ConcreteCategory.congr_hom h z
-  rw [← intCastHomologyMap_def] at h'
-  refine ((ConcreteCategory.comp_apply _ _ _).symm.trans h').trans
-    ((ConcreteCategory.comp_apply _ _ _).trans ?_)
-  -- The goal is an equation in the carrier of the restriction of scalars, which has no `Ring`
-  -- instance: elaborate the two lemmas without the goal as expected type, so that the cast in
-  -- `eq_intCast` is the one of `k`.
-  exact ((ModuleCat.uliftUnitToRestrictScalarsMax_apply _ _).trans
-    (eq_intCast (algebraMap ℤ k) _) :)
 
 end IntCast
 
