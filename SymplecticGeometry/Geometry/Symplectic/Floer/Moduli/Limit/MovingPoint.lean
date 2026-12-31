@@ -70,6 +70,9 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   roots of the levels converge to `z`, the rescalings of every point at every level tend to `z`;
   the scales of such a tree are eventually nonzero at every level
   (`eventually_ε_ne_zero_of_isConvergentRoot`).
+  `tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder` and
+  `tendsto_levelRescale_of_isConvergentRoot_of_tendsto` do the same for points that move, bounded
+  or converging.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`: if the scales
   of a level are eventually nonzero, its reading of the finite points of the Riemann sphere is
   eventually injective.
@@ -471,6 +474,30 @@ theorem tendsto_levelRescale_of_isConvergentRoot {z : ℝ × ℝ}
     (j : T.ι) (w : ℝ × ℝ) : Tendsto (fun n ↦ T.levelRescale j n w) atTop (𝓝 z) := by
   obtain ⟨-, ⟨_, hε⟩, hsw⟩ := T.prop j
   simpa only [← levelRescale_def] using (T.isBubbleLevel j).tendsto_add_smul hε hsw w
+
+/-- **Bounded moving points of a tree whose roots converge to `z`.** If the root of every level
+of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every level `j` and
+every sequence `y` of points of the plane whose norms are eventually bounded, the rescalings
+`T.levelRescale j n (y n)` tend to `z`: the composed centres of the level tend to `z`, and its
+composed scales tend to `0`. -/
+theorem tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder {z : ℝ × ℝ}
+    (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
+    (j : T.ι) {y : ℕ → ℝ × ℝ} (hy : IsBoundedUnder (· ≤ ·) atTop fun n ↦ ‖y n‖) :
+    Tendsto (fun n ↦ T.levelRescale j n (y n)) atTop (𝓝 z) := by
+  obtain ⟨hκ, hc⟩ := (T.isBubbleLevel j).tendsto_mul_scale_and_tendsto_add_smul (T.prop j)
+  simpa only [levelRescale_def, add_zero] using
+    hc.add ((tendsto_nhds_of_tendsto_nhdsWithin hκ).zero_smul_isBoundedUnder_le hy)
+
+/-- **Converging moving points of a tree whose roots converge to `z`.** If the root of every level
+of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), then for every level `j` and
+every sequence `y` of points of the plane that converges, the rescalings
+`T.levelRescale j n (y n)` tend to `z`. This extends
+`BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot` from a fixed point to moving ones. -/
+theorem tendsto_levelRescale_of_isConvergentRoot_of_tendsto {z : ℝ × ℝ}
+    (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
+    (j : T.ι) {y : ℕ → ℝ × ℝ} {w : ℝ × ℝ} (hy : Tendsto y atTop (𝓝 w)) :
+    Tendsto (fun n ↦ T.levelRescale j n (y n)) atTop (𝓝 z) :=
+  T.tendsto_levelRescale_of_isConvergentRoot_of_isBoundedUnder j hy.norm.isBoundedUnder_le
 
 /-- **The scales of a tree whose roots converge are eventually nonzero.** If the root of every
 level of `T` converges (`SymplecticGeometry.IsConvergentRoot`), then at every level `i` the scales
