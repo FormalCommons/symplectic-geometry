@@ -175,6 +175,22 @@ theorem range_regLocusSliceBoundaryAtlasInclusion {I J : Finset A} (h : I ⊆ J)
       𝒜.mem_regLocusSlice_boundaryAtlas_iff.2 (hy ▸ x.property)
     exact ⟨⟨y, hy'⟩, Subtype.ext hy⟩
 
+/-- The action of `h ∈ Γ_J` on the slice `Y_IJ` maps its boundary `∂Y_IJ`, the range of
+`regLocusSliceBoundaryAtlasInclusion`, into itself, as the action of `Γ_J` on `X_J` keeps
+`∂X_J`. -/
+theorem mapsTo_regLocusAct_range_regLocusSliceBoundaryAtlasInclusion {I J : Finset A}
+    (hIJ : I ⊆ J) (h : (α : J) → Γ α) :
+    MapsTo ((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+        h).toContinuousMap
+      (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+      (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) := by
+  intro y hy
+  rw [range_regLocusSliceBoundaryAtlasInclusion, mem_preimage,
+    range_regLocusBoundaryAtlasInclusion, mem_ofPred_eq] at hy ⊢
+  rw [Homeomorph.coe_toContinuousMap, MonoidHom.restrictHomeomorph_apply_coe,
+    𝒜.coe_regLocusAct_apply]
+  exact 𝒜.act_mem_boundary J h _ hy
+
 /-- Where `halfSpaceFunctionalOrZero (regLocusDim J)` is nonzero, the inclusion of the slices
 sends the point of the slice of the boundary atlas given by `regLocusBoundaryHomeomorph J` at a
 point `x` of the boundary slice to `x` (`regLocusBoundaryHomeomorph_preimage_regLocusSlice`). -/

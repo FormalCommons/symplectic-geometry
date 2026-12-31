@@ -2547,8 +2547,8 @@ bound, in an `Analysis/` file of its own
 `∂_s ξ` from `s` to `∞` against the kernel `e^{-δ_b t}` (smooth maps
 first, then density and the continuity of point evaluation for
 `2 < r`); on a neck, the same towards the middle circle on each half,
-plus a Morrey bound on a unit annulus about that circle for `ξ` there
-minus `m`, with a constant independent of `L`. Second, at `g = 0`, in
+applied to the circle means, plus Poincaré's inequality on each circle
+for `ξ` minus its circle mean, with constants independent of `L`. Second, at `g = 0`, in
 the frames of `x`, no node is smoothed: on a disc about a
 node, `z = ρ₀ e^{-s - i t}` turns the weighted `L^r(ds dt)` norms of the
 derivatives and of the one-forms into the flat `L^r` norms on the disc

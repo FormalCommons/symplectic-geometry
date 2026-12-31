@@ -89,6 +89,11 @@ gives a locally constant function on `D`:
 * `Orientation.isUnit_deformationTopLineSign_apply`, `isUnit_deformationTopLineSign`,
   `deformationTopLineSign_of_apply_eq_neg` and `deformationTopLineSign_eq_or_eq_neg`: its values
   are units, and it changes sign with the generator, from the same facts on the regular loci.
+* `Orientation.deformationTopLineSign_deformationAction` and
+  `deformationTopLineSign_comap_deformationAction`: it is invariant under `Γ_B` acting on `D` by
+  `TauCeti.ImplicitAtlas.Core.deformationAction`, as that action moves `x` by the image of `Γ_B` in
+  `Γ_J`, under which `topLineSign` at `J` is invariant, and `restrictRegLocusHomeomorph` is
+  equivariant (`restrictRegLocusHomeomorph_regLocusAct`).
 * `Orientation.deformationTopLineSign_deformationMap`: the compatibility with the comparison maps
   `deformationMap : D_(I,J,B) × E_(B' \ B) → D_(I',J',B')`. The function on `D_(I',J',B')`, read
   at the image of a point, is the function on `D_(I,J,B)` at that point, as `topLineSign` at `J'`
@@ -482,6 +487,32 @@ theorem deformationTopLineSign_eq_or_eq_neg (b b' : Module.Basis Unit ℤ (o.lin
       o.deformationTopLineSign I hdim hJB b' = -o.deformationTopLineSign I hdim hJB b := by
   rcases o.topLineSign_eq_or_eq_neg J hdim b b' with h | h <;> [left; right] <;> ext p <;>
     simp [deformationTopLineSign_apply, h]
+
+/-- **`deformationTopLineSign` is `Γ_B`-invariant.** Its value at the image of a point `(e, t', x)`
+of `D_(I,J,B)` under `g ∈ Γ_B`, acting by `deformationAction`, is its value at `(e, t', x)`. The
+action moves `x` by the image of `g` in `Γ_J`, under which `topLineSign` at `J` is invariant
+(`topLineSign_restrictAction_apply`). -/
+theorem deformationTopLineSign_deformationAction (b : Module.Basis Unit ℤ (o.line t))
+    (g : (α : B) → Γ α) (p : (σ.restrictAtlas t).deformationSpace I hJB) :
+    o.deformationTopLineSign I hdim hJB b ((σ.restrictAtlas t).deformationAction I hJB g p) =
+      o.deformationTopLineSign I hdim hJB b p := by
+  rw [deformationTopLineSign_apply, deformationTopLineSign_apply,
+    ← o.topLineSign_restrictAction_apply J hdim b (Finset.restrict₂ hJB g)
+      (σ.restrictRegLocusHomeomorph J t ⟨_, mem_regLocus_of_mem_deformationSpace p.property⟩),
+    ← restrictRegLocusHomeomorph_regLocusAct]
+  congr 2
+  exact Subtype.ext (by simp only [coe_regLocusAct_apply, val_deformationAction_apply])
+
+/-- **`deformationTopLineSign` is `Γ_B`-invariant**, as locally constant functions: its pullback
+along `deformationAction g` is itself, for each `g ∈ Γ_B`. -/
+theorem deformationTopLineSign_comap_deformationAction (b : Module.Basis Unit ℤ (o.line t))
+    (g : (α : B) → Γ α) :
+    (o.deformationTopLineSign I hdim hJB b).comap
+        ((σ.restrictAtlas t).deformationAction I hJB g).toContinuousMap =
+      o.deformationTopLineSign I hdim hJB b := by
+  ext p
+  rw [LocallyConstant.coe_comap_apply, Homeomorph.coe_toContinuousMap,
+    deformationTopLineSign_deformationAction]
 
 /-- **`deformationTopLineSign` is compatible with the comparison maps.** For `I ⊆ I'`, `I ⊆ J'`
 and `J' ⊆ J ⊆ B ⊆ B'`, the value of `deformationTopLineSign` on `D_(I',J',B')` at the image
