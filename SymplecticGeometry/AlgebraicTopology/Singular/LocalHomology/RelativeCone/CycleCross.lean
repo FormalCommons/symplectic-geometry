@@ -59,6 +59,8 @@ this, and compares the supports of the two cones at `K` and at its image under t
 
 ## Main results
 
+* `SymplecticGeometry.relativeConeKPresheafOfCycleCross_add`,
+  `SymplecticGeometry.relativeConeKPresheafOfCycleCross_zsmul`: it is additive in the cycle `c`.
 * `SymplecticGeometry.mappingConeInr_comp_relativeConeKPresheafOfCycleCross`: on the term of `M`
   it is the cross product of the chains of `M`.
 * `SymplecticGeometry.relativeConeKPresheafOfCycleCross_app_f_fst_v`: on the shifted term of `N`
@@ -167,6 +169,26 @@ lemma relativeConeSupportOfCycleCross_def :
           (preimage_relativeConeSupportOf_prodSupportOf_subset N Z) (b + p) :=
   (rfl)
 
+/-- The cross product on the term of `N` of the relative cone is additive in the cycle. -/
+lemma relativeConeSupportOfCycleCross_add (c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b)
+    (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0) :
+    relativeConeSupportOfCycleCross μ (c + c')
+        (fun j ↦ by rw [Preadditive.add_comp, hc, hc', add_zero]) N Z p =
+      relativeConeSupportOfCycleCross μ c hc N Z p +
+        relativeConeSupportOfCycleCross μ c' hc' N Z p := by
+  rw [relativeConeSupportOfCycleCross_def, relativeConeSupportOfCycleCross_def,
+    relativeConeSupportOfCycleCross_def, localChainKPresheafCycleCross_add μ c hc c' hc',
+    Preadditive.add_comp]
+
+/-- The cross product on the term of `N` of the relative cone commutes with integer multiples of
+the cycle. -/
+lemma relativeConeSupportOfCycleCross_zsmul (m : ℤ) :
+    relativeConeSupportOfCycleCross μ (m • c)
+        (fun j ↦ by rw [Preadditive.zsmul_comp, hc, smul_zero]) N Z p =
+      m • relativeConeSupportOfCycleCross μ c hc N Z p := by
+  rw [relativeConeSupportOfCycleCross_def, relativeConeSupportOfCycleCross_def,
+    localChainKPresheafCycleCross_zsmul μ c hc m, Preadditive.zsmul_comp]
+
 /-- The cross products with `c` on the terms of `N` and of `M` commute with the inclusions of
 `N` in `M` and of `univ ×ˢ N` in `X × M`. -/
 @[reassoc]
@@ -200,6 +222,31 @@ lemma relativeConeKPresheafOfCycleCross_def :
         (localChainKPresheafCycleCross μ c hc Z p)
         (relativeConeInclusion_comp_localChainKPresheafCycleCross μ c hc N Z p) :=
   (rfl)
+
+/-- **The cross product with a relative cycle on relative cones is additive in the cycle**: for
+the sum `c + c'` of two relative cycles it is the sum of the morphisms for `c` and for `c'`. -/
+theorem relativeConeKPresheafOfCycleCross_add (c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b)
+    (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0) :
+    relativeConeKPresheafOfCycleCross μ (c + c')
+        (fun j ↦ by rw [Preadditive.add_comp, hc, hc', add_zero]) N Z p =
+      relativeConeKPresheafOfCycleCross μ c hc N Z p +
+        relativeConeKPresheafOfCycleCross μ c' hc' N Z p := by
+  rw [relativeConeKPresheafOfCycleCross_def, relativeConeKPresheafOfCycleCross_def,
+    relativeConeKPresheafOfCycleCross_def]
+  simp only [relativeConeSupportOfCycleCross_add μ c hc N Z p c' hc',
+    localChainKPresheafCycleCross_add μ c hc c' hc' Z p]
+  exact NatTrans.mappingConeFunctorMap_add ..
+
+/-- **The cross product with a relative cycle on relative cones commutes with integer multiples
+of the cycle**: for `m • c` it is `m` times the morphism for `c`. -/
+theorem relativeConeKPresheafOfCycleCross_zsmul (m : ℤ) :
+    relativeConeKPresheafOfCycleCross μ (m • c)
+        (fun j ↦ by rw [Preadditive.zsmul_comp, hc, smul_zero]) N Z p =
+      m • relativeConeKPresheafOfCycleCross μ c hc N Z p := by
+  rw [relativeConeKPresheafOfCycleCross_def, relativeConeKPresheafOfCycleCross_def]
+  simp only [relativeConeSupportOfCycleCross_zsmul μ c hc N Z p m,
+    localChainKPresheafCycleCross_zsmul μ c hc m Z p]
+  exact NatTrans.mappingConeFunctorMap_zsmul ..
 
 /-- On the term of `M`, the cross product on relative cones is the cross product of the relative
 chains of `M`: it commutes with the inclusions of the targets in the cones. -/

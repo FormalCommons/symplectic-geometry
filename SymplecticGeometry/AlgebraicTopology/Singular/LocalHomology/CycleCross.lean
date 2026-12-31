@@ -75,9 +75,13 @@ chains of `F × Y` (`SymplecticGeometry.pullback_obj_localChainKPresheaf_zeroSec
 * `SymplecticGeometry.localChainCycleCross_f_comp_restrictionXIso_hom`: its component in each
   degree.
 * `SymplecticGeometry.localChainCycleCross_f_zero_comp_d`: in degree `0` it lands in the cycles.
+* `SymplecticGeometry.localChainCycleCross_add`, `SymplecticGeometry.localChainCycleCross_zsmul`:
+  additivity in the cycle.
 * `SymplecticGeometry.localChainMap_comp_localChainCycleCross`: naturality in maps of pairs.
 * `SymplecticGeometry.localChainKPresheafCycleCross_app_f`: the components of the morphism of
   K-presheaves.
+* `SymplecticGeometry.localChainKPresheafCycleCross_add`,
+  `SymplecticGeometry.localChainKPresheafCycleCross_zsmul`: its additivity in the cycle.
 * `SymplecticGeometry.localChainKPresheafMap_comp_localChainKPresheafCycleCross`: its naturality
   in maps of spaces.
 
@@ -201,6 +205,25 @@ lemma localChainCycleCross_f_zero_comp_d (S : Set Y) {i : ℕ}
     Category.assoc, Iso.inv_hom_id_assoc, Hom.comm]
   exact (ChainComplex.cycleTensor_f_zero_comp_d_assoc _ c hc h j _).trans zero_comp
 
+/-- **The cross product with a relative cycle is additive in the cycle**: the cross product with
+the sum `c + c'` of two relative cycles is the sum of the cross products with `c` and with
+`c'`. -/
+theorem localChainCycleCross_add (c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b)
+    (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0) (S : Set Y) :
+    localChainCycleCross μ (c + c')
+        (fun j ↦ by rw [Preadditive.add_comp, hc, hc', add_zero]) S =
+      localChainCycleCross μ c hc S + localChainCycleCross μ c' hc' S := by
+  rw [localChainCycleCross_def, localChainCycleCross_def, localChainCycleCross_def,
+    ChainComplex.cycleTensor_add _ c hc c' hc', Preadditive.add_comp]
+
+/-- **The cross product with a relative cycle commutes with integer multiples of the cycle**:
+the cross product with `m • c` is `m` times the cross product with `c`. -/
+theorem localChainCycleCross_zsmul (m : ℤ) (S : Set Y) :
+    localChainCycleCross μ (m • c) (fun j ↦ by rw [Preadditive.zsmul_comp, hc, smul_zero]) S =
+      m • localChainCycleCross μ c hc S := by
+  rw [localChainCycleCross_def, localChainCycleCross_def, ChainComplex.cycleTensor_zsmul _ c hc m,
+    Preadditive.zsmul_comp]
+
 /-- **Naturality of the cross product with a relative cycle** in maps of pairs: for a continuous
 map `j : Y → Y'` and sets `S ⊆ Y`, `S' ⊆ Y'` with `j ⁻¹' S' ⊆ S`, the cross product with `c`
 commutes with the chain maps `C(Y, Y ∖ S) ⟶ C(Y', Y' ∖ S')` and
@@ -320,6 +343,26 @@ lemma hasDesc_localChainCycleCrossRestriction (S : Set Y) (p : ℤ) :
     rw [extend_d_eq _ _ (ComplexShape.embeddingUpIntLE_f_embeddingDownAdd_f (m + 1) p 0) hm]
     simp [reassoc_of% h0]
 
+/-- `SymplecticGeometry.localChainCycleCrossRestriction` is additive in the cycle. -/
+lemma localChainCycleCrossRestriction_add (c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b)
+    (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0) (S : Set Y) (p : ℤ) :
+    localChainCycleCrossRestriction μ (c + c')
+        (fun j ↦ by rw [Preadditive.add_comp, hc, hc', add_zero]) S p =
+      localChainCycleCrossRestriction μ c hc S p +
+        localChainCycleCrossRestriction μ c' hc' S p := by
+  rw [localChainCycleCrossRestriction_def, localChainCycleCrossRestriction_def,
+    localChainCycleCrossRestriction_def, localChainCycleCross_add μ c hc c' hc',
+    Preadditive.add_comp]
+
+/-- `SymplecticGeometry.localChainCycleCrossRestriction` commutes with integer multiples of the
+cycle. -/
+lemma localChainCycleCrossRestriction_zsmul (m : ℤ) (S : Set Y) (p : ℤ) :
+    localChainCycleCrossRestriction μ (m • c)
+        (fun j ↦ by rw [Preadditive.zsmul_comp, hc, smul_zero]) S p =
+      m • localChainCycleCrossRestriction μ c hc S p := by
+  rw [localChainCycleCrossRestriction_def, localChainCycleCrossRestriction_def,
+    localChainCycleCross_zsmul μ c hc m, Preadditive.zsmul_comp]
+
 /-- `SymplecticGeometry.localChainCycleCrossRestriction` commutes with the restriction maps. -/
 @[reassoc]
 lemma localChainRestriction_comp_localChainCycleCrossRestriction {S S' : Set Y} (h : S ⊆ S')
@@ -371,6 +414,32 @@ lemma localChainKPresheafCycleCross_app (Z : Compacts W →o Set Y) (p : ℤ) (K
       ((ComplexShape.embeddingUpIntLE p).descExtend _
         (hasDesc_localChainCycleCrossRestriction μ c hc (Z K.unop) p)) :=
   (rfl)
+
+/-- **The cross product with a relative cycle, as a morphism of K-presheaves, is additive in the
+cycle**: for the sum `c + c'` of two relative cycles it is the sum of the morphisms for `c` and
+for `c'`. -/
+theorem localChainKPresheafCycleCross_add (c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b)
+    (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0) (Z : Compacts W →o Set Y)
+    (p : ℤ) :
+    localChainKPresheafCycleCross μ (c + c')
+        (fun j ↦ by rw [Preadditive.add_comp, hc, hc', add_zero]) Z p =
+      localChainKPresheafCycleCross μ c hc Z p + localChainKPresheafCycleCross μ c' hc' Z p := by
+  ext K : 2
+  rw [NatTrans.app_add, localChainKPresheafCycleCross_app, localChainKPresheafCycleCross_app,
+    localChainKPresheafCycleCross_app]
+  simp only [localChainCycleCrossRestriction_add μ c hc c' hc']
+  exact ComplexShape.Embedding.descExtend_add ..
+
+/-- **The cross product with a relative cycle, as a morphism of K-presheaves, commutes with
+integer multiples of the cycle**: for `m • c` it is `m` times the morphism for `c`. -/
+theorem localChainKPresheafCycleCross_zsmul (m : ℤ) (Z : Compacts W →o Set Y) (p : ℤ) :
+    localChainKPresheafCycleCross μ (m • c)
+        (fun j ↦ by rw [Preadditive.zsmul_comp, hc, smul_zero]) Z p =
+      m • localChainKPresheafCycleCross μ c hc Z p := by
+  ext K : 2
+  rw [NatTrans.app_zsmul, localChainKPresheafCycleCross_app, localChainKPresheafCycleCross_app]
+  simp only [localChainCycleCrossRestriction_zsmul μ c hc m]
+  exact ComplexShape.Embedding.descExtend_zsmul ..
 
 /-- A step of `SymplecticGeometry.localChainKPresheafCycleCross_app_f`: the component in cochain
 degree `q = p - n`, through `SymplecticGeometry.localChainCycleCross`. -/
