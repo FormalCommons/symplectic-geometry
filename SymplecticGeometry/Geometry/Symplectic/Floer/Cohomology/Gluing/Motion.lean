@@ -48,8 +48,9 @@ special point of `x.domain` on `v` to its position in `g.deformDomain`, those at
 (`Floer.ThickenedTrajectory.GluingParam.domainMotion_specialPoint`,
 `Floer.ThickenedTrajectory.GluingParam.domainMotion_flagPoint`); it is the translation by `d i`
 on the closed disc of radius `ρ` about `a i`, and its inverse the opposite translation on the
-disc about `a i + d i`; it is the identity off the open discs of radius `2 ρ` and near each extra
-mark of each datum, as its inverse is; and it is the identity when `g.y = 0`. Its inverse maps
+disc about `a i + d i`; it is the identity off the open discs of radius `2 ρ`, near `∞`, near
+each point off the closed discs of radius `2 ρ` and so near each extra mark of each datum, as its
+inverse is; and it is the identity when `g.y = 0`. Its inverse maps
 the punctured moved domain into the punctured domain of `x`
 (`Floer.ThickenedTrajectory.GluingParam.mk_domainMotion_symm_mem_punctured`).
 
@@ -365,6 +366,14 @@ theorem domainMotion_coe (z : ℂ) :
       cutoffDisplacement x.motionBump (x.motionCenter v) (x.motionDisplacement g.y v) z) := by
   rw [domainMotion_def, cutoffTranslationOnePoint_coe]
 
+/-- On `ℂ`, the inverse of the domain motion is the inverse of the cut-off translation by the
+displacements. -/
+theorem domainMotion_symm_coe (z : ℂ) :
+    (g.domainMotion hy v).symm z =
+      ↑((cutoffTranslation x.motionBump (x.motionCenter v) (x.motionDisplacement g.y v)
+        x.lipschitzWith_motionBump (hy.mul_sum_norm_lt v) (n := 1) le_rfl).symm z) := by
+  rw [domainMotion_def, cutoffTranslationOnePoint_symm_coe _ _ le_rfl]
+
 /-- The domain motion fixes `∞`. -/
 @[simp]
 theorem domainMotion_infty : g.domainMotion hy v ∞ = ∞ := by
@@ -438,15 +447,17 @@ theorem domainMotion_specialPoint (p : x.domain.Flag × Bool ⊕ Fin 2) :
     exact congrArg _ (eq_of_heq (Sigma.mk.inj hc).2)
 
 /-- **The domain motion carries each flag point to its moved position**: the point of the flag
-`e` in `x.domain` goes to the point of `e` in `g.deformDomain`, on the same component. -/
+`e` in `g.deformDomain` lies on the same component as the point of `e` in `x.domain`, and is its
+image under the domain motion of that component. -/
 theorem domainMotion_flagPoint (e : x.domain.Flag × Bool) :
-    g.domainMotion hy (NodalGluing.flagPoint x.domain.data e).1
-        (NodalGluing.flagPoint x.domain.data e).2 =
-      (NodalGluing.flagPoint g.deformDomain.data e).2 := by
-  rw [← NodalGluing.Marking.specialPoint_inl x.domain.marking e, domainMotion_specialPoint]
+    NodalGluing.flagPoint g.deformDomain.data e =
+      ⟨(NodalGluing.flagPoint x.domain.data e).1,
+        g.domainMotion hy (NodalGluing.flagPoint x.domain.data e).1
+          (NodalGluing.flagPoint x.domain.data e).2⟩ := by
   have h := StableCurve.TreeCurve.flagPoint_data_stratumDeform (C := x.domain.toTreeCurve) g.y
     (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice) e
-  exact (congrArg Sigma.snd h).symm
+  refine h.trans (congrArg (Sigma.mk _) ?_)
+  rw [← NodalGluing.Marking.specialPoint_inl x.domain.marking e, domainMotion_specialPoint]
 
 /-- The domain motion fixes the point `0` of each cylinder, which the slice keeps in place. -/
 theorem domainMotion_cylinders_zero (i : Fin (x.domain.length + 1)) :
@@ -457,32 +468,51 @@ theorem domainMotion_cylinders_zero (i : Fin (x.domain.length + 1)) :
   rwa [x.domain.stratumPoint_of_eq_zero (TrajectoryDomain.eq_zero_of_mem_stratumSlice
     g.y_mem_stratumSlice p ⟨i, hp.symm⟩ (.inl hp0)), hp, hp0] at h
 
+/-- The domain motion is the identity near `∞`. -/
+theorem domainMotion_eventuallyEq_id_infty : g.domainMotion hy v =ᶠ[𝓝 ∞] id :=
+  cutoffTranslationOnePoint_eventuallyEq_id _ (hy.mul_sum_norm_lt v)
+
+/-- The inverse of the domain motion is the identity near `∞`. -/
+theorem domainMotion_symm_eventuallyEq_id_infty : (g.domainMotion hy v).symm =ᶠ[𝓝 ∞] id :=
+  cutoffTranslationOnePoint_symm_eventuallyEq_id _ (hy.mul_sum_norm_lt v)
+
+/-- The domain motion is the identity near each point of `ℂ` outside the closed discs of
+radius `2 ρ`, `ρ = x.motionRadius`, about the finite special points of `v`. -/
+theorem domainMotion_eventuallyEq_id_coe {z : ℂ}
+    (hz : z ∉ ⋃ i, closedBall (x.motionCenter v i) (2 * x.motionRadius)) :
+    g.domainMotion hy v =ᶠ[𝓝 (z : OnePoint ℂ)] id :=
+  cutoffTranslationOnePoint_eventuallyEq_id_coe _ (hy.mul_sum_norm_lt v)
+    (by rwa [motionBump_rOut])
+
+/-- The inverse of the domain motion is the identity near each point of `ℂ` outside the closed
+discs of radius `2 ρ`, `ρ = x.motionRadius`, about the finite special points of `v`. -/
+theorem domainMotion_symm_eventuallyEq_id_coe {z : ℂ}
+    (hz : z ∉ ⋃ i, closedBall (x.motionCenter v i) (2 * x.motionRadius)) :
+    (g.domainMotion hy v).symm =ᶠ[𝓝 (z : OnePoint ℂ)] id :=
+  cutoffTranslationOnePoint_symm_eventuallyEq_id_coe _ (hy.mul_sum_norm_lt v)
+    (by rwa [motionBump_rOut])
+
 /-- **The domain motion is the identity near each extra mark**: at the point `m` of an extra mark
 `k` of a datum `α`, on the component `v`, the domain motion agrees with the identity on a
-neighbourhood of `m`, since `m` lies outside the closed discs of radius `2 ρ` about the finite
-special points of `v`. -/
+neighbourhood of `m`, since a finite `m` lies outside the closed discs of radius `2 ρ` about the
+finite special points of `v`. -/
 theorem domainMotion_eventuallyEq_id {α : A} {k : Fin α.val.2.r} {m : OnePoint ℂ}
     (hm : x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k)) = ⟨v, m⟩) :
     g.domainMotion hy v =ᶠ[𝓝 m] id := by
-  rw [domainMotion_def]
   induction m using OnePoint.rec with
-  | infty => exact cutoffTranslationOnePoint_eventuallyEq_id _ (hy.mul_sum_norm_lt v)
-  | coe m =>
-    exact cutoffTranslationOnePoint_eventuallyEq_id_coe _ (hy.mul_sum_norm_lt v)
-      (by rw [motionBump_rOut]; exact notMem_iUnion_closedBall_motionCenter hm)
+  | infty => exact g.domainMotion_eventuallyEq_id_infty hy
+  | coe m => exact g.domainMotion_eventuallyEq_id_coe hy (notMem_iUnion_closedBall_motionCenter hm)
 
 /-- The inverse of the domain motion is the identity near each extra mark. -/
 theorem domainMotion_symm_eventuallyEq_id {α : A} {k : Fin α.val.2.r} {m : OnePoint ℂ}
     (hm : x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
       ((x.marking α).point (.inr k)) = ⟨v, m⟩) :
     (g.domainMotion hy v).symm =ᶠ[𝓝 m] id := by
-  rw [domainMotion_def]
   induction m using OnePoint.rec with
-  | infty => exact cutoffTranslationOnePoint_symm_eventuallyEq_id _ (hy.mul_sum_norm_lt v)
+  | infty => exact g.domainMotion_symm_eventuallyEq_id_infty hy
   | coe m =>
-    exact cutoffTranslationOnePoint_symm_eventuallyEq_id_coe _ (hy.mul_sum_norm_lt v)
-      (by rw [motionBump_rOut]; exact notMem_iUnion_closedBall_motionCenter hm)
+    exact g.domainMotion_symm_eventuallyEq_id_coe hy (notMem_iUnion_closedBall_motionCenter hm)
 
 /-- **The domain motion of a parameter that moves no special point is the identity**, for every
 gluing parameter with `g.y = 0`, not only for `g = 0`. -/
