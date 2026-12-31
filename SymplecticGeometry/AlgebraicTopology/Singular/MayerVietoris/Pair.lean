@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.MayerVietoris.Relative
+import SymplecticGeometry.Topology.Constructions.Subtype
 
 /-!
 # The sum map of the Mayer–Vietoris sequence of two pairs
@@ -24,7 +25,8 @@ isomorphism:
   isomorphism.
 
 For open sets `U` and `U'` of `X` and any subset `Z`, the pairs `(U, U ∩ Z)` and `(U', U' ∩ Z)`
-satisfy the openness hypotheses (`IsOpen.preimage_val_inter_of_subset`), which gives
+satisfy the openness hypotheses (`IsOpen.preimage_val_inter_of_subset`, from
+`SymplecticGeometry.Topology.Constructions.Subtype`), which gives
 `TopCat.epi_pairMayerVietorisFromBiprod_of_isOpen` and
 `TopCat.isIso_pairMayerVietorisFromBiprod_of_isOpen`.
 
@@ -42,13 +44,6 @@ does the same for the Thom pairs of a vector bundle over two open sets of the ba
 public section
 
 open CategoryTheory Limits
-
-/-- For a set `T ⊆ Z` and an open set `U` of a topological space, the trace of `U ∩ Z` on `T` is
-open in `T`: it is the trace of `U`. -/
-lemma IsOpen.preimage_val_inter_of_subset {α : Type*} [TopologicalSpace α] {U Z T : Set α}
-    (hU : IsOpen U) (hT : T ⊆ Z) : IsOpen ((↑) ⁻¹' (U ∩ Z) : Set ↥T) := by
-  rw [Set.preimage_inter, Set.preimage_val_eq_univ_of_subset hT, Set.inter_univ]
-  exact hU.preimage_val
 
 universe w v u
 
