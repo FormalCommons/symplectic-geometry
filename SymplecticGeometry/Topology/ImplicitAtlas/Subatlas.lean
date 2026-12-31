@@ -12,6 +12,7 @@ public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
 public import SymplecticGeometry.Algebra.Group.Pi.Finset
+import SymplecticGeometry.Topology.Homeomorph.Cast
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti
 import TauCeti.Topology.Homeomorph.SetCongr
@@ -63,12 +64,10 @@ lemmas and its laws for `refl`, `symm` and `trans` adapt those of
 `TauCeti.ImplicitAtlas.Core.Iso.relabel` to cores, with the same proofs.
 
 The thickenings of a core at equal finite sets of indices are identified by `Homeomorph.cast`,
-which carries its Kuranishi maps, regular loci and footprint maps at one set to those at the
-other (`TauCeti.ImplicitAtlas.Core.kuranishi_cast`,
-`TauCeti.ImplicitAtlas.Core.cast_mem_regLocus_iff`, `TauCeti.ImplicitAtlas.Core.footprintMap_cast`).
-These adapt to cores the `private` lemmas `kuranishi_cast`, `cast_mem_regLocus_iff` and
-`footprintMap_cast` of Tau Ceti's `TauCeti/Topology/ImplicitAtlas/Subatlas.lean`, with the same
-proofs.
+which carries its Kuranishi maps and regular loci at one set to those at the other
+(`Homeomorph.apply_mk_cast`, `Homeomorph.cast_mem_iff`), and its footprint maps too
+(`TauCeti.ImplicitAtlas.Core.footprintMap_cast`). The last adapts to cores the `private` lemma
+`footprintMap_cast` of Tau Ceti's `TauCeti/Topology/ImplicitAtlas/Subatlas.lean`.
 
 Relabelling a core along the identity, and along `f` and then `g`, gives a core isomorphic to
 `𝒜` and to the relabelling along `g.trans f` (`TauCeti.ImplicitAtlas.Core.relabelReflIso`,
@@ -357,18 +356,6 @@ A relabelled core has thickenings at finite sets of indices such as `I.map (.ref
 the thickenings at equal finite sets of indices, and carries the data of `𝒜` at one to its data
 at the other. -/
 
-/-- `X_I ≃ₜ X_I'` carries the Kuranishi maps of `𝒜` at `I` to those at `I'`. -/
-theorem kuranishi_cast {I I' : Finset A} (h : I = I') (a : A) (ha : a ∈ I) (ha' : a ∈ I')
-    (x : T I) : 𝒜.kuranishi I' ⟨a, ha'⟩ (Homeomorph.cast T h x) = 𝒜.kuranishi I ⟨a, ha⟩ x := by
-  subst h
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-/-- `X_I ≃ₜ X_I'` carries the regular locus of `𝒜` at `I` onto that at `I'`. -/
-theorem cast_mem_regLocus_iff {I I' : Finset A} (h : I = I') (x : T I) :
-    Homeomorph.cast T h x ∈ 𝒜.regLocus I' ↔ x ∈ 𝒜.regLocus I := by
-  subst h
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
 /-- The identifications `X_I ≃ₜ X_I'` and `X_J ≃ₜ X_J'` intertwine the footprint maps of `𝒜`. -/
 theorem footprintMap_cast {I I' J J' : Finset A} (hI : I = I') (hJ : J = J') (h : I ⊆ J)
     (h' : I' ⊆ J') (x : kuranishiZeroSet 𝒜.kuranishi I J)
@@ -401,10 +388,10 @@ noncomputable def relabelReflIso :
     exact congrArg (fun e : T ∅ ≃ₜ T ∅ ↦ 𝒜.baseHomeomorph (e x)) (Homeomorph.cast_refl T _)
   kuranishi_thickeningHomeomorph I α x := by
     rw [kuranishi_relabel, relabelKuranishi_apply]
-    exact 𝒜.kuranishi_cast _ α _ _ x
+    exact Homeomorph.apply_mk_cast T 𝒜.kuranishi _ α _ _ x
   thickeningHomeomorph_mem_regLocus_iff I x := by
     rw [regLocus_relabel]
-    exact 𝒜.cast_mem_regLocus_iff _ x
+    exact Homeomorph.cast_mem_iff T 𝒜.regLocus _ x
   footprintMap_thickeningHomeomorph I J h x hx := by
     rw [footprintMap_relabel]
     exact 𝒜.footprintMap_cast _ _ _ h ⟨x.val, _⟩ hx
@@ -452,10 +439,10 @@ noncomputable def relabelRelabelIso (hf : ⋃ I : Finset A', 𝒜.footprint (I.m
   kuranishi_thickeningHomeomorph I α x := by
     rw [kuranishi_relabel, kuranishi_relabel, kuranishi_relabel, relabelKuranishi_apply,
       relabelKuranishi_apply, relabelKuranishi_apply]
-    exact 𝒜.kuranishi_cast _ _ _ _ x
+    exact Homeomorph.apply_mk_cast T 𝒜.kuranishi _ _ _ _ x
   thickeningHomeomorph_mem_regLocus_iff I x := by
     rw [regLocus_relabel, regLocus_relabel, regLocus_relabel]
-    exact 𝒜.cast_mem_regLocus_iff _ x
+    exact Homeomorph.cast_mem_iff T 𝒜.regLocus _ x
   footprintMap_thickeningHomeomorph I J h x hx := by
     rw [footprintMap_relabel, footprintMap_relabel, footprintMap_relabel]
     exact 𝒜.footprintMap_cast _ _ _ _
