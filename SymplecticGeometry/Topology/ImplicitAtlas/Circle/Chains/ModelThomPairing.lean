@@ -132,30 +132,15 @@ theorem singularKronecker_singularCohomologyIntCast_modelThomCycle (w : circle.o
   obtain ⟨z, hz⟩ := SSetPair.exists_intCastChainMap_f_iCycles_eq P 2
     (moduleCatCyclesMk (P.chainComplex (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))) (n := 2)
       (modelThomCycle (ULift.{u} ℤ) w) 1 (ChainComplex.next_nat_succ 1) (d_modelThomCycle w))
-  rw [iCycles_moduleCatCyclesMk] at hz
-  -- Its cast to a ring `L` is, as a class, the model cycle over `L` once it is so as a chain.
-  have hcast (L : Type u) [CommRing L]
-      (hL : (SSetPair.intCastChainMap L P).f 2
-        ((P.chainComplex (ModuleCat.of ℤ (ULift.{u} ℤ))).iCycles 2 z) =
-        modelThomCycle L w) :
-      SSetPair.intCastHomologyMap L P 2
-        ((P.chainComplex (ModuleCat.of ℤ (ULift.{u} ℤ))).homologyπ 2 z) =
-        (P.chainComplex (ModuleCat.of L L)).homologyπ 2
-          (moduleCatCyclesMk (P.chainComplex (ModuleCat.of L L)) (n := 2)
-            (modelThomCycle L w) 1 (ChainComplex.next_nat_succ 1) (d_modelThomCycle w)) := by
-    refine (ConcreteCategory.congr_hom (SSetPair.homologyπ_intCastHomologyMap (k := L) P 2)
-      z).trans ((ConcreteCategory.comp_apply _ _ _).trans ?_)
-    refine (ModuleCat.restrictScalars.map_apply _ _ _).trans (congrArg _ ?_)
-    refine (ModuleCat.mono_iff_injective ((P.chainComplex (ModuleCat.of L L)).iCycles 2)).1
-      inferInstance ?_
-    rw [iCycles_moduleCatCyclesMk, ← hL]
-    exact (ModuleCat.restrictScalars.map_apply _ _ _).symm.trans
-      (SSetPair.intCastCyclesMap_iCycles_apply (k := L) P 2 z)
-  have hK := hcast K <| by
+  -- Its classes over `K` and over `ULift ℤ` are the casts of its integral class.
+  have hK := SSetPair.intCastHomologyMap_homologyπ_of_intCastChainMap_f_iCycles_eq
+    (c := moduleCatCyclesMk (P.chainComplex (ModuleCat.of K K)) (n := 2)
+      (modelThomCycle K w) 1 (ChainComplex.next_nat_succ 1) (d_modelThomCycle w)) <| by
     rw [← SSetPair.restrictScalarsChainMap_f_intCastChainMap_f
       ((Int.castRingHom K).comp (ULift.ringEquiv (R := ℤ)).toRingHom), hz,
+      iCycles_moduleCatCyclesMk, iCycles_moduleCatCyclesMk,
       restrictScalarsChainMap_f_modelThomCycle]
-  have hU := hcast (ULift.{u} ℤ) hz
+  have hU := SSetPair.intCastHomologyMap_homologyπ_of_intCastChainMap_f_iCycles_eq hz
   refine (congrArg _ hK).symm.trans <|
     (TopPair.singularKronecker_singularCohomologyIntCast_intCastHomologyMap K _ 2 _ _).trans ?_
   rw [singularKronecker_modelThomGenerator_modelThomCycle w k hk _ hU]
