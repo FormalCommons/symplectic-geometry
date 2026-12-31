@@ -11,9 +11,9 @@ public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Comparison
 public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Chart
 public import TauCeti.Topology.Circle.Degree
+import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
-import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
