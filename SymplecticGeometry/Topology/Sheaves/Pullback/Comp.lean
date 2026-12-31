@@ -818,7 +818,7 @@ theorem pullbackCompIsoOfComm_def (w : f ≫ g = f' ≫ g') :
 
 /-- The component at a sheaf `F` of `pullbackCompIsoOfComm`: the isomorphism
 `f^* g^* F ≅ (f' ≫ g')^* F`, followed by the inverse of `f'^* g'^* F ≅ (f' ≫ g')^* F`. -/
-@[simp]
+@[simp, reassoc]
 theorem pullbackCompIsoOfComm_hom_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A) :
     (pullbackCompIsoOfComm A w).hom.app F =
       (pullbackCompIsoOfEq A w).hom.app F ≫ (pullbackCompIsoOfEq A rfl).inv.app F :=
@@ -841,6 +841,18 @@ theorem pullbackCompIsoOfComm_symm_app (w : f ≫ g = f' ≫ g') (F : Z.Sheaf A)
     pullbackCompIsoOfComm_hom_app, ← cancel_epi ((pullbackCompIsoOfEq A w.symm).inv.app F),
     ← cancel_mono ((pullbackCompIsoOfEq A (f := f) (g := g) rfl).hom.app F),
     reassoc_of% pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq w.symm rfl rfl w F]
+  simp
+
+/-- The identification `f^* g^* F ≅ f'^* g'^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm` respects
+a change of the map `g'` along an equality `g' = g''`: followed by `f'^*` of the equality
+`g'^* F = g''^* F`, it is the identification for the square `f ≫ g = f' ≫ g''`. -/
+@[reassoc]
+theorem pullbackCompIsoOfComm_hom_app_comp_pullback_map_eqToHom {g'' : Y ⟶ Z}
+    (w : f ≫ g = f' ≫ g') (hg : g' = g'') (F : Z.Sheaf A) :
+    (pullbackCompIsoOfComm A w).hom.app F ≫
+        (pullback A f').map (eqToHom (congrArg (fun g ↦ (pullback A g).obj F) hg)) =
+      (pullbackCompIsoOfComm A (hg ▸ w)).hom.app F := by
+  subst hg
   simp
 
 /-- On sections over the preimage of an open set `U` of `Z`, the identification

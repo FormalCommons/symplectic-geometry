@@ -154,7 +154,7 @@ theorem pullback_map_boundaryNormalIso_hom_comp_regStratumSliceNormalOrientation
           (orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
             (σ.isManifoldBoundaryPair_regStratumIic I s)
             (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
-            (σ.boundaryRegStratumIicHomeomorph I s)).hom) := by
+            rfl (σ.boundaryRegStratumIicHomeomorph I s)).hom) := by
   let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
   let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
   let := 𝒜.regLocusChartedSpace J
