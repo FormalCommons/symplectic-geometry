@@ -239,7 +239,7 @@ private lemma mono_relativeConeOrientationLineCrossOf_app_of_isClosed (q : ℕ) 
     (isIso_orientationLineCrossKPresheafHomOf_app_comp_map_localHomologyMap k F N Z q K hK)
   have E := (ShortComplex.exact_map_ihom_iff_of_iso_unit (baseChangeOrientationModuleIsoUnit F k)
     _).2 (localHomologyMap_homologyMap_mappingConeInr_exact R (univ ×ˢ N)
-      (prodSupportOf {(0 : F)} Z) (finrank ℝ F + q) (op K))
+      (prodSupportOf {(0 : F)} Z) (finrank ℝ F + q + 1) (op K))
   exact Abelian.mono_of_epi_of_mono_of_mono' (R₁ := mk₃ f₀ f₁ f₂) (R₂ := mk₃ g₀ g₁ g₂)
     (homMk₃ φ₀ φ₁ _ φ₃
       (localHomologyMap_comp_orientationLineCrossKPresheafHomOf_app_subtypeVal k F N Z (q + 1) K)
@@ -247,7 +247,7 @@ private lemma mono_relativeConeOrientationLineCrossOf_app_of_isClosed (q : ℕ) 
       ((Preadditive.comp_zsmul _ _ _).trans
         (relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app k F N Z q
           (op K)).symm))
-    (localHomologyMap_comp_homologyMap_mappingConeInr R N Z q (op K))
+    (localHomologyMap_comp_homologyMap_mappingConeInr R N Z (q + 1) (op K))
     (homologyMap_mappingConeInr_relativeConeHomologyZeroδ_app_exact R N Z q
       (op K)).exact_toComposableArrows
     E.exact_toComposableArrows
