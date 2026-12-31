@@ -41,7 +41,9 @@ A point `z` that is `∞` exactly when the flag point of a branch `e` is has non
 coordinate there (`TreeCurve.branchCoord_centeredCoord_toHomogeneous_apply_one_ne_zero`), and its
 centred matrix is the centred coordinate at `e` followed by the translation by its affine
 coordinate `s` (`TreeCurve.centeredMatrix_eq_centeredCoord_mul`): `s = z - a` for a finite flag
-point `a`, and `s = 0` when both are `∞`.
+point `a`, and `s = 0` when both are `∞`. These read at the flag point the facts
+`OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_one_ne_zero` and
+`OnePoint.centeredMatrix_eq_centeredMatrix_mul` about the centred matrices of the projective line.
 
 The deformation `TreeCurve.stratumDeform C s hs` along the stratum has its own centred
 coordinates and special vectors, read off the moved points
@@ -116,23 +118,14 @@ theorem branchAffineCoord_centeredCoord_specialVector_inl {L : Type*} (C : TreeC
     (C.det_centeredCoord_ne_zero e) (C.specialVector_ne_zero _) 0).1
     (by rw [Pi.zero_apply, add_zero, C.specialVector_inl])).2
 
-/-- **A point on the same side of `∞` as a flag point has nonzero second coordinate** at its
-branch `e`, in the centred coordinate at `e` with node positions `0`: a point `z` that is `∞`
-exactly when the flag point of `e` is. -/
+/-- **A point that is `∞` exactly when a flag point is has nonzero second coordinate** at the
+flag point's branch `e`, in the centred coordinate at `e` with node positions `0`. -/
 theorem branchCoord_centeredCoord_toHomogeneous_apply_one_ne_zero {L : Type*} (C : TreeCurve L)
     (e : (serreGraph C.data).E) {z : OnePoint ℂ}
     (hz : z = ∞ ↔ (flagPoint C.data e).2 = ∞) :
     C.branchCoord C.centeredCoord 0 e (OnePoint.toHomogeneous z) 1 ≠ 0 := by
-  rw [branchCoord_def, centeredCoord_def]
-  generalize (flagPoint C.data e).2 = c at hz
-  induction c using OnePoint.rec with
-  | infty =>
-    obtain rfl := hz.2 rfl
-    simp [Matrix.adjugate_fin_two]
-  | coe a =>
-    induction z using OnePoint.rec with
-    | infty => exact absurd (hz.1 rfl) (OnePoint.coe_ne_infty a)
-    | coe b => simp [Matrix.adjugate_fin_two]
+  rw [C.branchCoord_def, C.centeredCoord_def, Pi.zero_apply, ← Matrix.one_fin_two, mul_one]
+  exact OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_one_ne_zero hz
 
 /-- **The centred matrix of a point is the centred coordinate at a branch followed by a
 translation.** For a point `z` that is `∞` exactly when the flag point of `e` is, the matrix
@@ -144,16 +137,9 @@ theorem centeredMatrix_eq_centeredCoord_mul {L : Type*} (C : TreeCurve L)
     (hz : z = ∞ ↔ (flagPoint C.data e).2 = ∞) :
     OnePoint.centeredMatrix z = C.centeredCoord e *
       !![1, C.branchAffineCoord C.centeredCoord 0 e (OnePoint.toHomogeneous z); 0, 1] := by
-  rw [branchAffineCoord_def, branchCoord_def, centeredCoord_def]
-  generalize (flagPoint C.data e).2 = c at hz
-  induction c using OnePoint.rec with
-  | infty =>
-    obtain rfl := hz.2 rfl
-    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.adjugate_fin_two]
-  | coe a =>
-    induction z using OnePoint.rec with
-    | infty => exact absurd (hz.1 rfl) (OnePoint.coe_ne_infty a)
-    | coe b => ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.adjugate_fin_two]
+  rw [C.branchAffineCoord_def, C.branchCoord_def, C.centeredCoord_def, Pi.zero_apply,
+    ← Matrix.one_fin_two, mul_one]
+  exact OnePoint.centeredMatrix_eq_centeredMatrix_mul hz
 
 /-- As the special points move to their present positions, the affine coordinate of the moved
 flag point of a branch `e`, in the centred coordinate at `e` with node positions `0`, tends

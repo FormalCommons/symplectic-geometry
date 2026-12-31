@@ -38,7 +38,11 @@ is a choice of homogeneous coordinates of `z`: `![a, 1]` for `a ∈ K` and `![1,
 is the Möbius coordinate centred at `z`, a translation for `z ∈ K` and the inversion for `z = ∞`;
 it sends `![0, 1]` to `OnePoint.toHomogeneous z` (`OnePoint.centeredMatrix_mulVec_zero_one`), and
 in the coordinate centred at `c` the first homogeneous coordinate of `z` vanishes exactly when
-`z = c` (`OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_zero_eq_zero_iff`). The
+`z = c` (`OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_zero_eq_zero_iff`). A point `z`
+that is `∞` exactly when `c` is has nonzero second coordinate there
+(`OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_one_ne_zero`), and the coordinate centred
+at such a `z` is the one centred at `c` followed by the translation by the affine coordinate of
+`z` (`OnePoint.centeredMatrix_eq_centeredMatrix_mul`). The
 Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneous coordinates
 (`OnePoint.ofHomogeneous_mulVec_toHomogeneous`). Over a proper nontrivially normed field the map
 `OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`),
@@ -223,6 +227,37 @@ theorem adjugate_centeredMatrix_mulVec_toHomogeneous_zero_eq_zero_iff {c z : One
     induction z using OnePoint.rec with
     | infty => simp [Matrix.adjugate_fin_two]
     | coe b => simp [Matrix.adjugate_fin_two, ← sub_eq_add_neg, sub_eq_zero]
+
+open scoped Matrix in
+/-- In the coordinate centred at `c`, a point `z` that is `∞` exactly when `c` is has nonzero
+second homogeneous coordinate. -/
+theorem adjugate_centeredMatrix_mulVec_toHomogeneous_one_ne_zero {c z : OnePoint K}
+    (h : z = ∞ ↔ c = ∞) : (Matrix.adjugate (centeredMatrix c) *ᵥ toHomogeneous z) 1 ≠ 0 := by
+  induction c using OnePoint.rec with
+  | infty =>
+    obtain rfl := h.2 rfl
+    simp [Matrix.adjugate_fin_two]
+  | coe a =>
+    induction z using OnePoint.rec with
+    | infty => exact absurd (h.1 rfl) (coe_ne_infty a)
+    | coe b => simp [Matrix.adjugate_fin_two]
+
+open scoped Matrix in
+/-- For a point `z` that is `∞` exactly when `c` is, the coordinate centred at `z` is the one
+centred at `c` followed by the translation by the affine coordinate `s` of `z` in the coordinate
+centred at `c`: `s = b - a` for finite `z = b` and `c = a`, and `s = 0` when both are `∞`. -/
+theorem centeredMatrix_eq_centeredMatrix_mul {c z : OnePoint K} (h : z = ∞ ↔ c = ∞) :
+    centeredMatrix z = centeredMatrix c *
+      !![1, (Matrix.adjugate (centeredMatrix c) *ᵥ toHomogeneous z) 0 /
+        (Matrix.adjugate (centeredMatrix c) *ᵥ toHomogeneous z) 1; 0, 1] := by
+  induction c using OnePoint.rec with
+  | infty =>
+    obtain rfl := h.2 rfl
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.adjugate_fin_two]
+  | coe a =>
+    induction z using OnePoint.rec with
+    | infty => exact absurd (h.1 rfl) (coe_ne_infty a)
+    | coe b => ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.adjugate_fin_two]
 
 /-- The centred matrix is invertible. -/
 theorem det_centeredMatrix_ne_zero (z : OnePoint K) : (centeredMatrix z).det ≠ 0 := by
