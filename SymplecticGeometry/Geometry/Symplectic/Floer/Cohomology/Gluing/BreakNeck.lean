@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.EndDecay
 public import TauCeti.Geometry.Symplectic.Floer.Pregluing
+import SymplecticGeometry.Geometry.Symplectic.Floer.Pregluing.ContDiff
 
 /-!
 # The preglued map on the neck of a break
@@ -48,8 +49,8 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
   preglued map in the chart stays in the ball of radius `ρ`, where the charts are defined, so
   that the neck map is in the image of the chart (`BreakChart.eventually_neckMap_mem_image`) and
   can be read back in `F`.
-* `BreakChart.contDiffOn_preglue` and `BreakChart.eventually_contMDiffOn_neckMap`: the preglued
-  map in the chart and, for `R` large, the neck map are smooth on the neck.
+* `BreakChart.eventually_contMDiffOn_neckMap`: for `R` large, the neck map is smooth on the neck,
+  from the smoothness of the pregluing on the neck, `TauCeti.Floer.contDiffOn_preglue`.
 
 ## References
 
@@ -59,10 +60,9 @@ In the namespace `SymplecticGeometry.Floer.ThickenedTrajectory`:
   through Tau Ceti's linear pregluing in a Darboux chart, `TauCeti.Floer.preglue`
   (`TauCeti/Geometry/Symplectic/Floer/Pregluing.lean`), whose lemmas
   `TauCeti.Floer.preglue_of_le_neg_one`, `TauCeti.Floer.preglue_of_one_le`,
-  `TauCeti.Floer.periodic_preglue`, `TauCeti.Floer.norm_preglue_sub_le` and
-  `TauCeti.Floer.contDiffAt_preglue` give the pieces, the period, the bound and the smoothness of
-  the neck map. `TauCeti.Floer.preglueEndChart` reads the same pregluing in the chart of a
-  cylindrical end of a Riemann surface.
+  `TauCeti.Floer.periodic_preglue` and `TauCeti.Floer.norm_preglue_sub_le` give the pieces, the
+  period and the bound of the neck map. `TauCeti.Floer.preglueEndChart` reads the same
+  pregluing in the chart of a cylindrical end of a Riemann surface.
 -/
 
 public section
@@ -192,39 +192,17 @@ theorem eventually_neckMap_mem_image :
   filter_upwards [b.eventually_norm_preglue_lt] with R hR s hs t
   exact ⟨_, mem_ball_zero_iff.2 (hR s hs t), (b.neckMap_def R (s, t)).symm⟩
 
-/-- **The preglued map of the break is smooth on the neck.** If `a₁ + 1 < R` and `1 - a₂ < R`,
-the preglued map in the charts is smooth on the neck `a₁ - R < s < a₂ + R`. -/
-theorem contDiffOn_preglue {R : ℝ} (hR₁ : b.a₁ + 1 < R) (hR₂ : 1 - b.a₂ < R) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (Floer.preglue 0 b.v₁ b.v₂ R) (Ioo (b.a₁ - R) (b.a₂ + R) ×ˢ univ) := by
-  have hv₁ : ∀ z : ℝ × ℝ, b.a₁ < z.1 → ContDiffAt ℝ (⊤ : ℕ∞) b.v₁ z := fun z hz ↦
-    b.isLoopChartAtTop.contDiffOn.contDiffAt
-      ((isOpen_Ioi.prod isOpen_univ).mem_nhds ⟨hz, trivial⟩)
-  have hv₂ : ∀ z : ℝ × ℝ, z.1 < b.a₂ → ContDiffAt ℝ (⊤ : ℕ∞) b.v₂ z := fun z hz ↦
-    b.isLoopChartAtBot.contDiffOn.contDiffAt
-      ((isOpen_Iio.prod isOpen_univ).mem_nhds ⟨hz, trivial⟩)
-  intro z hz
-  obtain ⟨⟨hz₁, hz₂⟩, -⟩ := hz
-  refine ContDiffAt.contDiffWithinAt ?_
-  rcases lt_or_ge z.1 (-1) with hs₁ | hs₁
-  · exact ((hv₁ _ (by simp; linarith)).comp z (contDiffAt_id.add contDiffAt_const))
-      |>.congr_of_eventuallyEq (Floer.preglue_eventuallyEq_of_lt_neg_one hs₁)
-  rcases lt_or_ge 1 z.1 with hs₂ | hs₂
-  · exact ((hv₂ _ (by simp; linarith)).comp z (contDiffAt_id.sub contDiffAt_const))
-      |>.congr_of_eventuallyEq (Floer.preglue_eventuallyEq_of_one_lt hs₂)
-  exact Floer.contDiffAt_preglue contDiff_zero_fun.contDiffAt
-    (hv₁ _ (by simp; linarith [hs₁, hR₁])) (hv₂ _ (by simp; linarith [hs₂, hR₂]))
-
-/-- **The neck map is smooth.** For `R` large, the neck map is smooth on the neck
-`a₁ - R < s < a₂ + R`. -/
+/-- **The neck map is smooth.** For `R` large, so that the preglued map stays in the ball of the
+charts, the neck map is smooth on the neck `a₁ - R < s < a₂ + R`. -/
 theorem eventually_contMDiffOn_neckMap :
     ∀ᶠ R in atTop,
       ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) (b.neckMap R) (Ioo (b.a₁ - R) (b.a₂ + R) ×ˢ univ) := by
-  filter_upwards [b.eventually_norm_preglue_lt, eventually_gt_atTop (b.a₁ + 1),
-    eventually_gt_atTop (1 - b.a₂)] with R hR hR₁ hR₂
+  filter_upwards [b.eventually_norm_preglue_lt] with R hR
   have hg : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) (𝓘(ℝ).prod 𝓘(ℝ, F)) (⊤ : ℕ∞)
       (fun z : ℝ × ℝ ↦ (z.2, Floer.preglue 0 b.v₁ b.v₂ R z))
       (Ioo (b.a₁ - R) (b.a₂ + R) ×ˢ univ) :=
-    contDiff_snd.contMDiff.contMDiffOn.prodMk (b.contDiffOn_preglue hR₁ hR₂).contMDiffOn
+    contDiff_snd.contMDiff.contMDiffOn.prodMk (Floer.contDiffOn_preglue contDiff_zero_fun
+      b.isLoopChartAtTop.contDiffOn b.isLoopChartAtBot.contDiffOn).contMDiffOn
   exact b.isLoopChartAtTop.contMDiffOn.comp hg fun z hz ↦
     ⟨trivial, mem_ball_zero_iff.2 (hR z.1 hz.1 z.2)⟩
 
