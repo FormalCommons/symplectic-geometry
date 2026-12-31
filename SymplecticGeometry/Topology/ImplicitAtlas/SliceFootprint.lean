@@ -94,12 +94,10 @@ theorem pullback_regLocusSliceFootprintRestrict_map_sliceOrientationSheafIso_com
         (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
         (𝒜.regLocusSliceFootprintRestrict hIJ hJK)
         (𝒜.isLocalHomeomorph_regLocusSliceFootprintRestrict hIJ hJK)).hom =
-    (Sheaf.pullbackSheafComposeIso
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
         (ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK))).hom.app
         (𝒜.regLocusSliceOrientationSheaf k hIJ) ≫
-      (sheafCompose _
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK))
             (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)))
@@ -127,8 +125,7 @@ theorem pullback_regLocusSliceFootprintRestrict_map_sliceOrientationSheafIso_com
             (𝒜.ofHom_regLocusSlicePreimageHomeomorph_comp_subtypeVal hIJ hJK)).inv.app
             (orientationSheaf k (𝒜.regLocusSlice hJK)
               (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J)))) ≫
-      (Sheaf.pullbackSheafComposeIso
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+      (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
         (ofHom (𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).toContinuousMap)).inv.app
         ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
           (𝒜.regLocusSliceFootprint hJK ⁻¹' 𝒜.regLocusSlice hIJ)))).obj

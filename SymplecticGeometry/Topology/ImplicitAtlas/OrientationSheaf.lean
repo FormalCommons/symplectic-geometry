@@ -919,16 +919,14 @@ twisted by the orientation line of the normal factor. It is the source of the sl
 -- `sheafCompose` of an internal hom of a pullback, as for `regZeroSetTwistedOrientationSheaf`.
 abbrev regZeroSetSliceTwistedOrientationSheaf {I J : Finset A} (h : I ⊆ J) :
     (TopCat.of (𝒜.regZeroSetSlice h)).Sheaf (ModuleCat.{w} k) :=
-  (sheafCompose _ (ihom (ModuleCat.of k
-      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+  (sheafCompose _ 𝕆[k, E] I J).obj
     ((Sheaf.pullback (ModuleCat.{w} k)
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
       (𝒜.regZeroSetOrientationSheaf k J))
 
 theorem regZeroSetSliceTwistedOrientationSheaf_def {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetSliceTwistedOrientationSheaf k h =
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+      (sheafCompose _ 𝕆[k, E] I J).obj
         ((Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
           (𝒜.regZeroSetOrientationSheaf k J)) :=
@@ -980,13 +978,11 @@ theorem regZeroSetSliceNormalOrientationIso_eq {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetSliceNormalOrientationIso k h =
       letI := 𝒜.regLocusChartedSpace J
       letI := 𝒜.regLocusChartedSpace I
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
+      (sheafCompose _ 𝕆[k, E] I J).mapIso
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
               (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).app _ ≪≫
             (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).symm.app _) ≪≫
-        (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (ofHom (𝒜.regZeroSetSliceInclusion h))).symm.app _ ≪≫
         (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceInclusion h))).mapIso
           (𝒜.regLocusSliceNormalOrientationIso k h) ≪≫
@@ -1060,8 +1056,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceNormalOrientationIs
             ((𝒜.isNormalCoordinate_regLocusSlice h).orientationSheafStalkEquiv k
               (𝒜.regZeroSetSliceInclusion h y)
               (((𝒜.isNormalCoordinate_regLocusSlice h).mem_interior_iff _).1 hy) hy)
-            ((Presheaf.stalkCompIso (ihom (ModuleCat.of k
-                (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+            ((Presheaf.stalkCompIso 𝕆[k, E] I J
                 (X := TopCat.of (𝒜.regZeroSetSlice h)) y
                 ((Sheaf.pullback (ModuleCat.{w} k)
                   (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
