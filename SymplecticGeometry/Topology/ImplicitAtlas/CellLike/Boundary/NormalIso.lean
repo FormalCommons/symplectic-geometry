@@ -28,7 +28,11 @@ Write `Y'` for the closed stratum of `s` of the regular locus `X'_I^reg` of the 
   `(-1)^(m_I)`, `m_I = ∑ α ∈ I, dim E_α`, as an automorphism of `L`; then the inverse of the
   comparison `regLocusOrientationSheafBoundaryIso k I : j^* o_(X_I^reg) ≅ o_(X'_I^reg)` and the
   identification `ι'^* j^* ≅ φ^* ι^*`, inside the twist; the twist moved past `φ^*`; `φ^*` of
-  `o.normalIso I s`; and `boundaryOrientationSheafPullbackIso I k s : φ^* o_Y ≅ o_(Y')`.
+  `o.normalIso I s`; and the inverse-image transport `φ^* o_Y ≅ o_(Y')` of orientation sheaves
+  between manifolds with boundary, `orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`
+  in the namespace `TauCeti.IsManifoldBoundaryPair`.
+* `Orientation.isHom_sheafComposeMapIso_boundarySignIso_hom_app`: the sign is equivariant for the
+  twist by `L` with the trivial action of `Γ_I`.
 * `Orientation.isHom_boundaryNormalIso_hom`: it is `Γ_I`-equivariant, in the form that the field
   `normalIso_isHom` of `Orientation` asks of `σ'`.
 
@@ -113,8 +117,8 @@ theorem boundarySignIso_inv :
 
 open EquivariantStructure in
 /-- The sign `boundarySignIso` is equivariant: for a `Γ_I`-equivariant sheaf `F` of `k`-modules,
-precomposition with it is an automorphism of the equivariant sheaf `Hom(k ⊗ o_s, F)`, the twist of
-`F` by `k ⊗ o_s` with the trivial action. -/
+precomposition with it is a morphism of equivariant sheaves from `Hom(k ⊗ o_s, F)`, the twist of
+`F` by `k ⊗ o_s` with the trivial action, to itself. -/
 theorem isHom_sheafComposeMapIso_boundarySignIso_hom_app {Y : TopCat.{u}}
     {ρ : ((α : I) → Γ α) →* (Y ≃ₜ Y)} {F : Y.Sheaf (ModuleCat.{u} k)}
     (e : EquivariantStructure ρ F) :
@@ -143,7 +147,8 @@ It is `(-1)^(m_I)`, for `m_I = ∑ α ∈ I, dim E_α`, times the composite of
   `φ = boundaryRegStratumIicHomeomorph I s` and the inclusion `ι : Y_I^s → X_I^reg`;
 * the twist moved past `φ^*` (`TopCat.Sheaf.pullbackSheafComposeIso`);
 * `φ^*` of `o.normalIso I s`;
-* `boundaryOrientationSheafPullbackIso I k s : φ^* o_(Y_I^s) ≅ o_(Y')`.
+* the transport `φ^* o_(Y_I^s) ≅ o_(Y')`,
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`.
 
 The sign is the precomposition with `boundarySignIso`; see the module docstring for why it is
 needed. -/
@@ -285,18 +290,18 @@ theorem isHom_boundaryNormalIso_hom :
   have h3 := σ.isHom_pullbackCompIsoOfEq_hom_app_comp_inv_app_boundaryRegStratumIicHomeomorph I k
     s eX
   -- the twist moved past `φ^*`
-  have h5 := IsHom.pullbackSheafComposeIso_inv_app_twist (eX.restrict _ hY)
+  have h4 := IsHom.pullbackSheafComposeIso_inv_app_twist (eX.restrict _ hY)
     (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))
     (f := (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom) hφ
-  have h6 := (o.normalIso_isHom I s).pullback
+  have h5 := (o.normalIso_isHom I s).pullback
     (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom hφ
   -- the transport of the orientation sheaves of the closed strata
-  have h7 :=
+  have h6 :=
     IsManifoldBoundaryPair.isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
     k (σ.isManifoldBoundaryPair_regStratumIic I s)
     (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) _ _ _ hφ
-  simp only [EquivariantStructure.restrict_def] at h1 h3 h5 h6
-  have key := h1.comp (((h2.comp h3).twist _).comp (h5.comp (h6.comp h7)))
+  simp only [EquivariantStructure.restrict_def] at h1 h3 h4 h5
+  have key := h1.comp (((h2.comp h3).twist _).comp (h4.comp (h5.comp h6)))
   rw [EquivariantStructure.restrict_def]
   convert key using 1
   rw [boundaryNormalIso_hom]
