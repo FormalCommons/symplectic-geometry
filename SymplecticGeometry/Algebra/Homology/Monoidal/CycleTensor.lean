@@ -240,11 +240,6 @@ private lemma tensorHomotopyX_def (n : ℕ) :
 
 variable {L}
 
-private lemma cycleTensorX_add (c₁ c₂ : 𝟙_ C ⟶ K.X b) (n : ℕ) :
-    cycleTensorX K L (c₁ + c₂) n = cycleTensorX K L c₁ n + cycleTensorX K L c₂ n := by
-  simp only [cycleTensorX_def, MonoidalPreadditive.add_whiskerRight, Preadditive.add_comp,
-    Preadditive.comp_add]
-
 /-- The boundary formula `∂(h ⊗ x) = ∂h ⊗ x` for `x` of degree `0`. -/
 private lemma tensorHomotopyX_zero_comp_d :
     tensorHomotopyX K L h 0 ≫ (tensorObj K L).d (0 + 1 + b) (0 + b) =
@@ -284,7 +279,10 @@ def cycleTensorHomotopy (hcc' : c = c' + h ≫ K.d (b + 1) b) :
     else 0
   zero n m hnm := dite_eq_right_iff.2 fun h ↦ absurd h hnm
   comm n := by
-    rw [← cancel_mono ((tensorObj K L).restrictionXIso _ (ComplexShape.embeddingDownAdd_f b n)).hom]
+    subst hcc'
+    rw [cycleTensor_add (c := c') (hc := hc') (c' := h ≫ K.d (b + 1) b)
+      (hc' := fun j ↦ by rw [Category.assoc, K.d_comp_d, comp_zero]), add_f_apply,
+      ← cancel_mono ((tensorObj K L).restrictionXIso _ (ComplexShape.embeddingDownAdd_f b n)).hom]
     obtain _ | n := n
     · rw [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex, dite_eq_left rfl,
         restriction_d_eq _ _ (ComplexShape.embeddingDownAdd_f b (0 + 1))
@@ -292,7 +290,7 @@ def cycleTensorHomotopy (hcc' : c = c' + h ≫ K.d (b + 1) b) :
       simp only [cycleTensor, Preadditive.add_comp, Category.assoc,
         Iso.inv_hom_id, Iso.inv_hom_id_assoc, Category.comp_id, mul_zero, pow_zero, one_smul,
         zero_add]
-      rw [tensorHomotopyX_zero_comp_d, hcc', cycleTensorX_add]
+      rw [tensorHomotopyX_zero_comp_d]
       exact add_comm _ _
     · rw [Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex, dite_eq_left rfl,
         dite_eq_left rfl,
@@ -304,8 +302,7 @@ def cycleTensorHomotopy (hcc' : c = c' + h ≫ K.d (b + 1) b) :
         rw [← pow_add, show b * (n + 1) + (b + 1) = b * n + 1 + 2 * b by ring, pow_add, pow_add,
           pow_mul]
         simp
-      rw [tensorHomotopyX_succ_comp_d, hcc', cycleTensorX_add, smul_add, smul_add, smul_smul, hs,
-        neg_smul]
+      rw [tensorHomotopyX_succ_comp_d, smul_add, smul_smul, hs, neg_smul]
       abel
 
 /-- The component of `ChainComplex.cycleTensorHomotopy` from the chains of degree `n` of `L`,
