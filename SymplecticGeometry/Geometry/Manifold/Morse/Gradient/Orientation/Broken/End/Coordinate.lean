@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.EndSign
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.End.Sign
 public import TauCeti.Analysis.SpecialFunctions.Exp.Negative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
@@ -19,7 +19,7 @@ points with `ind p = ind q + 2`, so that the space of broken trajectories from `
 dimensional. Let `w₀` be a point of it broken once, at `r`, and `b < f r < a` levels between
 `f q` and `f p`. Let `εᵤ`, `εᵥ` be the signs of the orientations
 `unstableSetInterStableSetLevelOrientation` of the two pieces of `w₀`, as in
-`Orientation/Broken/EndSign.lean`, and `T w` the transit time of `w` from the level `a` to the
+`Orientation/Broken/End/Sign.lean`, and `T w` the transit time of `w` from the level `a` to the
 level `b`. This file studies the function
 
   `s w = εᵤ εᵥ · e^{-T w}`,
