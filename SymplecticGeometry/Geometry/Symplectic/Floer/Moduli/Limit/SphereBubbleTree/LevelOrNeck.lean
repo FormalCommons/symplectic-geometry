@@ -62,6 +62,7 @@ In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 * `IsChildPlace.compStrictMono`: the place carries over to the points and the trees read along a
   subsequence;
 * `IsChildPlace.comp_surjective`: the place persists when the trees are indexed anew;
+* `IsChildPlace.exists_tendsto`: points that have a place converge in the Riemann sphere;
 * `IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`: the level or neck data of one
   child whose points do not tend to `∞`.
 
@@ -197,6 +198,14 @@ theorem IsChildPlace.comp_surjective (h : T.IsChildPlace U SA fA SB fB φ y v) {
     exact .inr (.inr (.inl ⟨z, hz, hp⟩))
   · obtain ⟨z, rfl⟩ := heB z
     exact .inr (.inr (.inr ⟨z, hz, hp, hc⟩))
+
+/-- **Points that have a place converge.** If points `y` fall in `T` along `φ` (`IsChildPlace`),
+then `y ∘ φ` converges in the Riemann sphere: to `∞`, to a point of `ℂ`, or to a point of one of
+the trees. -/
+theorem IsChildPlace.exists_tendsto (h : T.IsChildPlace U SA fA SB fB φ y v) :
+    ∃ l, Tendsto (fun n ↦ y (φ n)) atTop (𝓝 l) := by
+  rcases h with h | ⟨q, -, hq, -⟩ | ⟨z, hz, -⟩ | ⟨z, hz, -⟩
+  exacts [⟨_, h⟩, ⟨_, hq⟩, ⟨_, hz⟩, ⟨_, hz⟩]
 
 /-- **The level or neck data of one child, in the tree of a sphere component's limit.** Let
 trees of levels `SA z` and `SB z`, based at `zA z` and at the points `zB z`, map to the
