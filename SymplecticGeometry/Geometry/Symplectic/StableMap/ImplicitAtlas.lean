@@ -237,14 +237,26 @@ variable (hF : finrank ℝ F = 2 * m)
 @[simp]
 theorem baseHomeomorph_atlasCore :
     haveI := hc.t2Space_thickened
-    (atlasCore hF hJ h𝒰 ht hc hreg).baseHomeomorph = thickenedEmptyHomeomorph Jfam g n β :=
+    -- Stated at the type of the right side: the left side is typed with the thickened space over
+    -- the image of `∅`, which is the one over `∅` only up to unfolding `Finset.map`, so `simp`
+    -- could not close the `a = a` it leaves at that type.
+    @Eq (thickened Jfam g n β ∅ ≃ₜ moduli Jfam g n β)
+      (atlasCore hF hJ h𝒰 ht hc hreg).baseHomeomorph
+      (thickenedEmptyHomeomorph Jfam g n β) :=
   (rfl)
 
 /-- The Kuranishi maps of the core are the relabelled lifted Kuranishi maps. -/
 @[simp]
 theorem kuranishi_atlasCore :
     haveI := hc.t2Space_thickened
-    (atlasCore hF hJ h𝒰 ht hc hreg).kuranishi = 𝒦[Jfam, β] :=
+    -- Stated at the type of the right side: its codomain applies the coercion of
+    -- `Function.Embedding.subtype _` to `α`, which `simp` does not reduce to `Subtype.val`
+    -- (cf. `Function.Embedding.coe_subtype`), so at the left side's type `simp` could not close
+    -- the `a = a` it leaves.
+    @Eq (∀ (J : Finset (UnfoldableDatum I M 𝒰)) (α : J),
+        thickened Jfam g n β (J.map (Function.Embedding.subtype _)) →
+          ULift.{1} (Function.Embedding.subtype _ (α : UnfoldableDatum I M 𝒰)).E)
+      (atlasCore hF hJ h𝒰 ht hc hreg).kuranishi 𝒦[Jfam, β] :=
   (rfl)
 
 /-- The regular locus of the core over `S` is that of the image of `S` in the data. -/
@@ -317,14 +329,26 @@ variable (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
 @[simp]
 theorem baseHomeomorph_atlas :
     haveI := hc.t2Space_thickened
-    (atlas hσ hF hJ h𝒰 ht hc hg).baseHomeomorph = thickenedEmptyHomeomorph Jfam g n β :=
+    -- Stated at the type of the right side: the left side is typed with the thickened space over
+    -- the image of `∅`, which is the one over `∅` only up to unfolding `Finset.map`, so `simp`
+    -- could not close the `a = a` it leaves at that type.
+    @Eq (thickened Jfam g n β ∅ ≃ₜ moduli Jfam g n β)
+      (atlas hσ hF hJ h𝒰 ht hc hg).baseHomeomorph
+      (thickenedEmptyHomeomorph Jfam g n β) :=
   (rfl)
 
 /-- The Kuranishi maps of the atlas are the relabelled lifted Kuranishi maps. -/
 @[simp]
 theorem kuranishi_atlas :
     haveI := hc.t2Space_thickened
-    (atlas hσ hF hJ h𝒰 ht hc hg).kuranishi = 𝒦[Jfam, β] :=
+    -- Stated at the type of the right side: its codomain applies the coercion of
+    -- `Function.Embedding.subtype _` to `α`, which `simp` does not reduce to `Subtype.val`
+    -- (cf. `Function.Embedding.coe_subtype`), so at the left side's type `simp` could not close
+    -- the `a = a` it leaves.
+    @Eq (∀ (J : Finset (UnfoldableDatum I M 𝒰)) (α : J),
+        thickened Jfam g n β (J.map (Function.Embedding.subtype _)) →
+          ULift.{1} (Function.Embedding.subtype _ (α : UnfoldableDatum I M 𝒰)).E)
+      (atlas hσ hF hJ h𝒰 ht hc hg).kuranishi 𝒦[Jfam, β] :=
   (rfl)
 
 /-- The regular locus of the atlas over `S` is that of the image of `S` in the data. -/
@@ -410,15 +434,26 @@ variable (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
 @[simp]
 theorem baseHomeomorph_atlasWithBoundary :
     haveI := hc.t2Space_thickened
-    (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).baseHomeomorph =
-      thickenedEmptyHomeomorph Jfam g n β :=
+    -- Stated at the type of the right side: the left side is typed with the thickened space over
+    -- the image of `∅`, which is the one over `∅` only up to unfolding `Finset.map`, so `simp`
+    -- could not close the `a = a` it leaves at that type.
+    @Eq (thickened Jfam g n β ∅ ≃ₜ moduli Jfam g n β)
+      (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).baseHomeomorph
+      (thickenedEmptyHomeomorph Jfam g n β) :=
   (rfl)
 
 /-- The Kuranishi maps of the atlas over a path are the relabelled lifted Kuranishi maps. -/
 @[simp]
 theorem kuranishi_atlasWithBoundary :
     haveI := hc.t2Space_thickened
-    (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).kuranishi = 𝒦[Jfam, β] :=
+    -- Stated at the type of the right side: its codomain applies the coercion of
+    -- `Function.Embedding.subtype _` to `α`, which `simp` does not reduce to `Subtype.val`
+    -- (cf. `Function.Embedding.coe_subtype`), so at the left side's type `simp` could not close
+    -- the `a = a` it leaves.
+    @Eq (∀ (J : Finset (UnfoldableDatum I M 𝒰)) (α : J),
+        thickened Jfam g n β (J.map (Function.Embedding.subtype _)) →
+          ULift.{1} (Function.Embedding.subtype _ (α : UnfoldableDatum I M 𝒰)).E)
+      (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).kuranishi 𝒦[Jfam, β] :=
   (rfl)
 
 /-- The regular locus of the atlas over a path over `S` is that of the image of `S` in the data.
