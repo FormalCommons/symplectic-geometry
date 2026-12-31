@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 import Mathlib.Topology.MetricSpace.Bounded
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Order.NestedOrDisjoint
-import SymplecticGeometry.Topology.Separation.Hausdorff
 import TauCeti.Order.NestedOrDisjoint
 import TauCeti.Analysis.GhostTree
 import TauCeti.Order.Filter.AtTopBot
@@ -676,8 +675,8 @@ child of `x'` that is an ancestor of `x`. Unless `x = x'` and `w' = v'`, the poi
 Rescaled by the scales of the lowest common ancestor of `x` and `x'`, the two points tend to
 distinct points of its plane: the places of two distinct children, or a place of a child and the
 limit `w'` or `v'`, or the two limits `w'` and `v'`. This is
-`SymplecticGeometry.Floer.BubbleLevelTree.exists_eventually_ne_of_tendsto`, with the step
-`tendsto_smul_sub_center_of_parent_eq_some`, as for the trees of levels of maps in
+`SymplecticGeometry.Floer.BubbleLevelTree.exists_eventually_ne_of_tendsto`, with the descents
+`tendsto_smul_center_add_smul_sub_center_of_isAncestor`, as for the trees of levels of maps in
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`; it separates
 points of distinct levels in the rescaling at colliding points of the proof of Theorem 5.3.1 of
 [McDuffSalamon2012]. -/
@@ -688,17 +687,12 @@ theorem eventually_center_add_smul_ne (h : T.IsRescalingTree z q φ e c ε) {x x
     (hv' : ∀ b, T.parent b = some x' → IsAncestor T.parent b x → v' ≠ T.w b)
     (hne : x ≠ x' ∨ w' ≠ v') :
     ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ν ≠ c x' (φ ν) + ε x' (φ ν) • v ν := by
-  -- The step from a level below `x` (or `x'`) to its parent.
-  have hstep {x : T.ι} (hx : x ∉ range e) {P : ℕ → ℝ × ℝ} (a b : T.ι) (hb : T.parent b = some a)
-      (hbx : IsAncestor T.parent b x) (u : ℝ × ℝ)
-      (hP : Tendsto (fun ν ↦ (ε b (φ ν))⁻¹ • (P ν - c b (φ ν))) atTop (𝓝 u)) :
-      Tendsto (fun ν ↦ (ε a (φ ν))⁻¹ • (P ν - c a (φ ν))) atTop (𝓝 (T.w b)) :=
-    h.tendsto_smul_sub_center_of_parent_eq_some hb
-      (T.notMem_range_of_isAncestor e h.parent_ne_some_apply hbx hx) hP
   obtain ⟨y, hy⟩ := T.exists_eventually_ne_of_tendsto
     (R := fun a ν ↦ (ε a (φ ν))⁻¹ • (c x (φ ν) + ε x (φ ν) • w ν - c a (φ ν)))
     (R' := fun a ν ↦ (ε a (φ ν))⁻¹ • (c x' (φ ν) + ε x' (φ ν) • v ν - c a (φ ν)))
-    (hstep hx) (hstep hx') (h.tendsto_smul_center_add_smul_sub_center hx hw)
+    (fun _ _ hb hbx ↦ h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx hx hw)
+    (fun _ _ hb hbx' ↦ h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx' hx' hv)
+    (h.tendsto_smul_center_add_smul_sub_center hx hw)
     (h.tendsto_smul_center_add_smul_sub_center hx' hv)
     (by rintro rfl; exact hne.resolve_left (not_not.2 rfl))
     (fun b hb hbx' ↦ (hw' b hb hbx').symm) fun b hb hbx ↦ (hv' b hb hbx).symm

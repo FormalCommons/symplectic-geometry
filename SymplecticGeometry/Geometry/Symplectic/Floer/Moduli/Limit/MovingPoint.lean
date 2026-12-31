@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Combinatorics.ParentForest
-import SymplecticGeometry.Topology.Separation.Hausdorff
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -60,7 +59,7 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   the two levels, they tend to distinct points, since the points at which two children of a level
   are found differ. This is
   `SymplecticGeometry.Floer.BubbleLevelTree.exists_eventually_ne_of_tendsto` for the readings of
-  the two points, with the step `tendsto_levelCoord_of_parent_eq_some`.
+  the two points, with the descents `tendsto_levelCoord_of_isAncestor`.
   `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_norm_levelCoord` does the same
   for points that fall in the neck above a level and points seen at or below it.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne`: if the scales of every
@@ -430,8 +429,8 @@ theorem eventually_ne_of_tendsto_levelCoord (hε : ∀ i, ∀ᶠ n in atTop, T.�
     ∀ᶠ n in atTop, y n ≠ y' n := by
   obtain ⟨a, ha⟩ := T.exists_eventually_ne_of_tendsto (R := fun a n ↦ T.levelCoord a n (y n))
     (R' := fun a n ↦ T.levelCoord a n (y' n))
-    (fun a _ hb _ _ hx ↦ T.tendsto_levelCoord_of_parent_eq_some hb (hε a) hx)
-    (fun a _ hb _ _ hx ↦ T.tendsto_levelCoord_of_parent_eq_some hb (hε a) hx) hy hy' hjj hq hq'
+    (fun _ _ hc hcj ↦ T.tendsto_levelCoord_of_isAncestor hc hcj (hε _) hy)
+    (fun _ _ hc hcj' ↦ T.tendsto_levelCoord_of_isAncestor hc hcj' (hε _) hy') hy hy' hjj hq hq'
   exact ha.mono fun n hn e ↦ hn (congrArg (T.levelCoord a n) e)
 
 /-- **A moving point that falls in a neck, and one seen below it.** Let `j` be a descendant of a
