@@ -930,7 +930,8 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
       · obtain ⟨c', hc'⟩ := hιE₂ a d c
         exact .inr (.inl ⟨a.val, d, had, c', hc'⟩)
       · exact .inr (.inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff 0).2
-          (isConstRescaledLevel_reindex_sumElim_isMergedTreePoint h hχ₂' hχ₂ rfl
+          (isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
+            (h.mono id (fun _ _ hw ↦ hw) fun _ _ _ _ ↦ trivial) hχ₂' hχ₂ rfl
             (fun _ _ hw ↦ hw.compStrictMono hχ₂ (hP z)) Subtype.val fun _ ↦ rfl)))
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp
       (fun ⟨R, U, hU, hUE, hUW, y, hy, _, _, _, E, ι, ιS, _, _, hι, hX⟩ ↦

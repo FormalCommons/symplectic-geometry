@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
 import TauCeti.Algebra.Homology.Monoidal.Summand
+import SymplecticGeometry.Algebra.Homology.ComplexShapeSigns
 
 /-!
 # Morphisms out of a tensor product of chain complexes, from the Leibniz rule
@@ -84,14 +85,13 @@ def tensorDesc (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q ⟶ M.X n))
     · omega
     · obtain rfl : q = n := by omega
       rw [ιTensorObj_d_of_not_rel_left_assoc K L _ (by simp) rfl (zero_add q),
-        ComplexShape.ε_down_ℕ, pow_zero, one_smul, Category.assoc, ι_mapBifunctorDesc]
+        ComplexShape.ε_zero, one_smul, Category.assoc, ι_mapBifunctorDesc]
       exact hφ₀ q q h'
     · obtain rfl : p = n := by omega
       rw [ιTensorObj_d_of_not_rel_right_assoc K L _ rfl (by simp) (add_zero p),
         ι_mapBifunctorDesc]
       exact hφ₀' p p h'
-    · rw [ιTensorObj_d_of_rel_assoc K L _ rfl rfl (by omega), ComplexShape.ε_down_ℕ,
-        Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
+    · rw [ιTensorObj_d_of_rel_assoc K L _ rfl rfl (by omega), ComplexShape.ε_down_ℕ_smul,
         Preadditive.add_comp, Preadditive.zsmul_comp, Category.assoc, Category.assoc,
         ι_mapBifunctorDesc, ι_mapBifunctorDesc]
       exact hφ p q n h'

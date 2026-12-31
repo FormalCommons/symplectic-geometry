@@ -737,13 +737,17 @@ theorem kGerm_orientationSheafRestrictIso_hom (K : Compacts U) (V : Opens U)
         (eqToHom (congrArg (fun P ↦ P.obj (Opposite.op (K.map _ continuous_subtypeVal)))
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))) := by
   have := ChartedSpace.locallyCompactSpace E U
-  -- `erw`: the germ is one of `U.sheafRestrict` of the sheaf of `M`, along a compact set of
-  -- `TopCat.of U`; inside Mathlib's `Opens.sheafRestrict` the topology of `U` is still that of
-  -- `(Opens.toTopCat (TopCat.of M)).obj U`, equal to that of `TopCat.of U` only by unfolding
-  erw [TopCat.Presheaf.toKPresheafFunctorMap_app,
-    TopCat.Presheaf.kGerm_toKPresheafFunctorMapApp_assoc,
-    TopCat.sheafEquivKSheaf_counitIso_hom_app_hom,
-    TopCat.KPresheaf.kGerm_toPresheafCounit_app_assoc]
+  -- `erw`: the target of the K-presheaf map of the morphism and the source of the counit's
+  -- component agree only after unfolding `TopCat.sheafEquivKSheaf`, so `rw` cannot join the two
+  -- components into one.
+  -- `refine`, not `rw`: the germ is one of `U.sheafRestrict` of the sheaf of `M`, along a compact
+  -- set of `TopCat.of U`; inside Mathlib's `Opens.sheafRestrict` the topology of `U` is still that
+  -- of `(Opens.toTopCat (TopCat.of M)).obj U`, equal to that of `TopCat.of U` only by unfolding.
+  erw [← NatTrans.comp_app_assoc]
+  refine ((Category.assoc _ _ _).symm.trans
+    (eq_whisker (TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app
+      (orientationSheafRestrictIso k U (E := E)).hom K V h) _)).trans ?_
+  rw [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   exact orientationSheafRestrictIso_hom_app_kRestrict k U V K h
 
 end Restrict

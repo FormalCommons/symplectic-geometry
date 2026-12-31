@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Basic
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
 
 /-!
@@ -23,12 +24,20 @@ comparisons `F (Hₖ(X, A; R)) ≅ Hₖ(X, A; F R)` of `TopPair.singularHomology
 
 ## Main results
 
+* `TauCeti.localHomologyPointClass_functor_naturality`: the class of a point in
+  `H₀(M, M ∖ S; R)` commutes with an exact functor of coefficients.
 * `TauCeti.singularHomologyComplSingletonIsoOfChart_hom_functor_naturality`: the excision onto the
   chart commutes with an exact functor of coefficients.
 * `TauCeti.singularHomologyComplSingletonIso_hom_functor_naturality`: so does the identification
   of local homology with the reduced homology of the unit sphere of `E`.
 
-The proofs follow Tau Ceti's proofs of
+The class of a point is the class of the point in `H₀(M; R)` followed by the quotient map, and
+each of the two commutes with the comparisons, by
+`CategoryTheory.Functor.map_singularHomology₀Section_comp_singularHomologyFunctorObjCompIso_hom`
+and `TopPair.map_singularHomologyπ_comp_singularHomologyMapCoefficientsIso_hom`, as in Tau Ceti's
+proof of `TauCeti.localHomologyPointClass_coefficient_naturality`.
+
+The proofs of the two chart results follow Tau Ceti's proofs of
 `TauCeti.singularHomologyComplSingletonIsoOfChart_hom_coefficient_naturality` and
 `TauCeti.singularHomologyComplSingletonIso_hom_coefficient_naturality`: the excision by
 naturality of the comparison in the pair, and the connecting morphism by
@@ -55,7 +64,32 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian 
   [HasCoproducts.{w} C] [HasCoproducts.{w} D] (F : C ⥤ D) [F.Additive]
   [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] [F.PreservesHomology] (R : C)
 
-variable {M : Type w} [TopologicalSpace M] [T1Space M]
+variable {M : Type w} [TopologicalSpace M]
+
+/-- **The class of a point in local homology commutes with an exact functor of coefficients.**
+`F` applied to the class of `x` in `H₀(M, M ∖ S; R)`, followed by the comparison
+`F (H₀(M, M ∖ S; R)) ≅ H₀(M, M ∖ S; F R)`, is the class of `x` in `H₀(M, M ∖ S; F R)`. -/
+@[reassoc]
+theorem localHomologyPointClass_functor_naturality (S : Set M) (x : M) :
+    F.map (localHomologyPointClass R S x) ≫
+        ((TopPair.ofSubset (Sᶜ : Set (TopCat.of M))).singularHomologyMapCoefficientsIso F R
+          0).hom =
+      localHomologyPointClass (F.obj R) S x := by
+  rw [localHomologyPointClass_def, localHomologyPointClass_def]
+  -- The point section is typed on the homology of the singular simplicial set of `M` and the
+  -- quotient map on that of the pair's ambient space, which agree only up to unfolding, so the
+  -- squares are composed as terms, as in Tau Ceti's
+  -- `TauCeti.localHomologyPointClass_coefficient_naturality`.
+  refine (congrArg (· ≫ _) (F.map_comp _ _)).trans ?_
+  refine (Category.assoc _ _ _).trans ?_
+  refine (congrArg (F.map (singularHomology₀Section R (X := TopCat.of M) x) ≫ ·)
+    (TopPair.map_singularHomologyπ_comp_singularHomologyMapCoefficientsIso_hom F R
+      (TopPair.ofSubset (Sᶜ : Set (TopCat.of M))) 0)).trans ?_
+  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
+    (Functor.map_singularHomology₀Section_comp_singularHomologyFunctorObjCompIso_hom F R
+      (X := TopCat.of M) x))
+
+variable [T1Space M]
 
 /-- **The excision of a chart commutes with an exact functor of coefficients.** For a chart `φ` at
 `x`, the comparison `F (Hₖ(M, M ∖ {x}; R)) ≅ Hₖ(M, M ∖ {x}; F R)` followed by the excision
