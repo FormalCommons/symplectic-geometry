@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Module.Submodule.EqLocus
 public import Mathlib.CategoryTheory.Limits.IsLimit
 public import Mathlib.CategoryTheory.SingleObj
+public import SymplecticGeometry.Algebra.Category.ModuleCat.FixedSubmodule
 public import SymplecticGeometry.Topology.Sheaves.Submodule
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
@@ -26,8 +26,9 @@ a functor `SingleObj G ⥤ X.Sheaf (ModuleCat k)`, the subsheaf of the sections 
 
 * `TopCat.Sheaf.fixedPoints`: the subsheaf of the sections of a sheaf of modules that each of a
   family of endomorphisms fixes, cut out by the local family of submodules
-  `TopCat.Sheaf.fixedPointsSubsheaf`, with its sections `TopCat.Sheaf.mem_fixedPointsSubmodule_iff`
-  (identified with `TopCat.Sheaf.fixedPointsSubmodule` by `TopCat.Sheaf.fixedPointsObjEquiv`),
+  `TopCat.Sheaf.fixedPointsSubsheaf`, whose sections over `U` are identified by
+  `TopCat.Sheaf.fixedPointsObjEquiv` with the submodule `F.obj.fixedSubmodule φ (op U)`
+  (`CategoryTheory.Functor.fixedSubmodule`) of the sections of `F` that every `φ i` fixes,
   its inclusion `TopCat.Sheaf.fixedPointsι`, and the factorization `TopCat.Sheaf.fixedPointsLift`
   through it of a morphism into the sheaf that each endomorphism fixes; for a family of identities
   it is the whole sheaf (`TopCat.Sheaf.fixedPointsIsoSelf`).
@@ -65,67 +66,52 @@ section FixedPoints
 
 variable (F : X.Sheaf (ModuleCat.{u} k)) {ι : Type*} (φ : ι → (F.obj ⟶ F.obj))
 
-/-- The sections of `F` over `U` that every endomorphism `φ i` fixes, as a submodule. -/
-def fixedPointsSubmodule (U : Opens X) : _root_.Submodule k (F.obj.obj (op U)) :=
-  ⨅ i, LinearMap.eqLocus ((φ i).app (op U)).hom LinearMap.id
-
-variable {F φ} in
-theorem mem_fixedPointsSubmodule_iff {U : Opens X} {s : F.obj.obj (op U)} :
-    s ∈ fixedPointsSubmodule F φ U ↔ ∀ i, (φ i).app (op U) s = s := by
-  simp [fixedPointsSubmodule]
-
-variable {F φ} in
-theorem map_mem_fixedPointsSubmodule {U V : Opens X} (f : op U ⟶ op V) {s : F.obj.obj (op U)}
-    (hs : s ∈ fixedPointsSubmodule F φ U) : F.obj.map f s ∈ fixedPointsSubmodule F φ V := by
-  rw [mem_fixedPointsSubmodule_iff] at hs ⊢
-  intro i
-  rw [NatTrans.naturality_apply, hs i]
-
 /-- The sections of `F` that every endomorphism `φ i` fixes, as a family of submodules that is
 stable under restriction and local: a section is fixed if it is fixed near each point. -/
 def fixedPointsSubsheaf : F.Submodule where
-  obj := fixedPointsSubmodule F φ
-  map_mem f _ hs := map_mem_fixedPointsSubmodule f hs
+  obj U := F.obj.fixedSubmodule φ (op U)
+  map_mem f _ hs := Functor.map_mem_fixedSubmodule f hs
   mem_of_locally_mem {U} s h := by
     choose V iV hxV hV using h
-    rw [mem_fixedPointsSubmodule_iff]
+    rw [Functor.mem_fixedSubmodule_iff]
     intro i
     refine eq_of_locally_eq' F (fun x : U ↦ V x.val x.property) _ (fun x ↦ iV x.val x.property)
       (fun x hx ↦ Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hxV x hx⟩) _ _ fun x ↦ ?_
     rw [← NatTrans.naturality_apply]
-    exact (mem_fixedPointsSubmodule_iff.mp (hV x.val x.property)) i
+    exact (Functor.mem_fixedSubmodule_iff.mp (hV x.val x.property)) i
 
 @[simp]
 theorem fixedPointsSubsheaf_obj (U : Opens X) :
-    (fixedPointsSubsheaf F φ).obj U = fixedPointsSubmodule F φ U := (rfl)
+    (fixedPointsSubsheaf F φ).obj U = F.obj.fixedSubmodule φ (op U) := (rfl)
 
 /-- The subsheaf of the sections of a sheaf of modules `F` that every endomorphism `φ i` of `F`
 fixes: its sections over `U` are the sections `s` of `F` over `U` with `φ i s = s` for all `i`
-(`mem_fixedPointsSubmodule_iff`), and its restriction maps are those of `F`. -/
+(`CategoryTheory.Functor.mem_fixedSubmodule_iff`), and its restriction maps are those of `F`. -/
 @[expose] def fixedPoints : X.Sheaf (ModuleCat.{u} k) :=
   (fixedPointsSubsheaf F φ).toSheaf
 
 /-- The sections of the subsheaf of fixed sections over `U` are the elements of
-`fixedPointsSubmodule F φ U`: this is `TopCat.Sheaf.Submodule.objEquiv` for the local family of
+`F.obj.fixedSubmodule φ (op U)`: this is `TopCat.Sheaf.Submodule.objEquiv` for the local family of
 fixed sections, so that statements about the elements of sections typecheck without unfolding
 `TopCat.Sheaf.fixedPoints`. -/
 def fixedPointsObjEquiv (U : Opens X) :
-    (fixedPoints F φ).obj.obj (op U) ≃ₗ[k] fixedPointsSubmodule F φ U :=
+    (fixedPoints F φ).obj.obj (op U) ≃ₗ[k] F.obj.fixedSubmodule φ (op U) :=
   (fixedPointsSubsheaf F φ).objEquiv U
 
 /-- The restriction maps of the subsheaf of fixed sections are those of `F`. -/
 @[simp]
 theorem fixedPoints_map_fixedPointsObjEquiv_symm_apply {U V : Opens X} (f : op U ⟶ op V)
-    (s : fixedPointsSubmodule F φ U) :
+    (s : F.obj.fixedSubmodule φ (op U)) :
     (fixedPoints F φ).obj.map f ((fixedPointsObjEquiv F φ U).symm s) =
-      (fixedPointsObjEquiv F φ V).symm ⟨F.obj.map f s, map_mem_fixedPointsSubmodule f s.property⟩ :=
+      (fixedPointsObjEquiv F φ V).symm
+        ⟨F.obj.map f s, Functor.map_mem_fixedSubmodule f s.property⟩ :=
   (fixedPointsSubsheaf F φ).toSheaf_map_objEquiv_symm_apply f s
 
 /-- The inclusion of the subsheaf of fixed sections into `F`. -/
 def fixedPointsι : fixedPoints F φ ⟶ F :=
   (fixedPointsSubsheaf F φ).ι
 
-/-- Read in `fixedPointsSubmodule F φ U`, a section of the subsheaf of fixed sections is its
+/-- Read in `F.obj.fixedSubmodule φ (op U)`, a section of the subsheaf of fixed sections is its
 image under the inclusion into `F`. -/
 @[simp]
 theorem coe_fixedPointsObjEquiv_apply (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
@@ -133,14 +119,14 @@ theorem coe_fixedPointsObjEquiv_apply (U : Opens X) (s : (fixedPoints F φ).obj.
   (fixedPointsSubsheaf F φ).coe_objEquiv_apply U s
 
 /-- The inclusion into `F` maps the section of the subsheaf of fixed sections that an element of
-`fixedPointsSubmodule F φ U` defines to that element. -/
+`F.obj.fixedSubmodule φ (op U)` defines to that element. -/
 @[simp]
 theorem fixedPointsι_hom_app_fixedPointsObjEquiv_symm_apply (U : Opens X)
-    (s : fixedPointsSubmodule F φ U) :
+    (s : F.obj.fixedSubmodule φ (op U)) :
     (fixedPointsι F φ).hom.app (op U) ((fixedPointsObjEquiv F φ U).symm s) = s :=
   (fixedPointsSubsheaf F φ).ι_hom_app_objEquiv_symm_apply U s
 
-/-- Read in `fixedPointsSubmodule F φ`, the restriction maps of the subsheaf of fixed sections are
+/-- Read in `F.obj.fixedSubmodule φ`, the restriction maps of the subsheaf of fixed sections are
 those of `F`. -/
 theorem coe_fixedPointsObjEquiv_map_apply {U V : Opens X} (f : op U ⟶ op V)
     (s : (fixedPoints F φ).obj.obj (op U)) :
@@ -155,13 +141,13 @@ theorem fixedPointsι_hom_app_injective (U : Opens X) :
 
 /-- The inclusion of the subsheaf of fixed sections takes its values in the fixed sections. -/
 theorem fixedPointsι_hom_app_apply_mem (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
-    (fixedPointsι F φ).hom.app (op U) s ∈ fixedPointsSubmodule F φ U :=
+    (fixedPointsι F φ).hom.app (op U) s ∈ F.obj.fixedSubmodule φ (op U) :=
   Submodule.ι_hom_app_apply_mem _ U s
 
 theorem fixedPointsι_hom_comp (i : ι) : (fixedPointsι F φ).hom ≫ φ i = (fixedPointsι F φ).hom := by
   ext U s
   rw [NatTrans.comp_app_apply]
-  exact mem_fixedPointsSubmodule_iff.mp (fixedPointsι_hom_app_apply_mem F φ U.unop s) i
+  exact Functor.mem_fixedSubmodule_iff.mp (fixedPointsι_hom_app_apply_mem F φ U.unop s) i
 
 /-- The inclusion of the subsheaf of fixed sections is a monomorphism. -/
 instance mono_fixedPointsι : Mono (fixedPointsι F φ) :=
@@ -173,7 +159,7 @@ sections, so it factors through the subsheaf of fixed sections. -/
 def fixedPointsLift {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F) (hf : ∀ i, f.hom ≫ φ i = f.hom) :
     H ⟶ fixedPoints F φ :=
   Submodule.lift (N := fixedPointsSubsheaf F φ) f fun U s ↦
-    mem_fixedPointsSubmodule_iff.mpr fun i ↦ by rw [← NatTrans.comp_app_apply, hf i]
+    Functor.mem_fixedSubmodule_iff.mpr fun i ↦ by rw [← NatTrans.comp_app_apply, hf i]
 
 variable {F φ} in
 @[simp]
@@ -250,21 +236,13 @@ theorem fixedPointsι_hom_app_fixedPointsMap_hom_app (f : F ⟶ F')
       f.hom.app (op U) ((fixedPointsι F φ).hom.app (op U) s) :=
   fixedPointsι_hom_app_fixedPointsLift_hom_app _ _ U s
 
-/-- A morphism that intertwines the two families maps fixed sections to fixed sections. -/
-theorem apply_mem_fixedPointsSubmodule (f : F ⟶ F') (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i)
-    {U : Opens X} {s : F.obj.obj (op U)} (hs : s ∈ fixedPointsSubmodule F φ U) :
-    f.hom.app (op U) s ∈ fixedPointsSubmodule F' φ' U := by
-  rw [mem_fixedPointsSubmodule_iff] at hs ⊢
-  intro i
-  rw [← NatTrans.comp_app_apply, ← hf i, NatTrans.comp_app_apply, hs i]
-
-/-- On sections, read in `fixedPointsSubmodule`, the map of fixed sections is `f`. -/
+/-- On sections, read in `F.obj.fixedSubmodule φ`, the map of fixed sections is `f`. -/
 @[simp]
 theorem fixedPointsMap_hom_app_fixedPointsObjEquiv_symm_apply (f : F ⟶ F')
-    (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) (U : Opens X) (s : fixedPointsSubmodule F φ U) :
+    (hf : ∀ i, φ i ≫ f.hom = f.hom ≫ φ' i) (U : Opens X) (s : F.obj.fixedSubmodule φ (op U)) :
     (fixedPointsMap f hf).hom.app (op U) ((fixedPointsObjEquiv F φ U).symm s) =
       (fixedPointsObjEquiv F' φ' U).symm
-        ⟨f.hom.app (op U) s, apply_mem_fixedPointsSubmodule f hf s.property⟩ := by
+        ⟨f.hom.app (op U) s, Functor.apply_mem_fixedSubmodule f.hom hf s.property⟩ := by
   apply fixedPointsι_hom_app_injective
   simp
 
