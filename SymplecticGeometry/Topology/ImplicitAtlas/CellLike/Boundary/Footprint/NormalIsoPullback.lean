@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
@@ -31,7 +31,7 @@ condition `normalIso_footprintMap` of the boundary orientation data (Pardon, Def
 The twist is moved past the composite pullbacks of the square by
 `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app`, and the sign
 `boundarySignIso` is read as a scalar by `sheafComposeMapIso_boundarySignIso_hom_app`
-(`SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso`).
+(`SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso.Basic`).
 
 ## References
 
