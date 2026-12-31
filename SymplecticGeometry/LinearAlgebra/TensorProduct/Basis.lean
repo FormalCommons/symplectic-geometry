@@ -14,10 +14,13 @@ For a basis `b` of an `R`-module `M` indexed by `Unit`, that is a generator `b (
 module of rank one, and an `R`-algebra `S`, the scalar extension `S ⊗[R] M` is identified with
 `S` by the coordinate in its basis `1 ⊗ b ()`, Mathlib's `Module.Basis.baseChange`.
 
-The equivalence is built as Tau Ceti's `TauCeti.dualOrientationModuleEquiv` is for the scalar
-extension of the dual basis of the orientation module, and its two evaluation lemmas are proved
-as that file's `_apply` and `_symm_apply_tmul` lemmas are; here the construction is stated for
-any basis indexed by `Unit`.
+The construction adapts Tau Ceti's `TauCeti.dualOrientationModuleEquiv`, which applies
+`equivFun.trans (LinearEquiv.funUnique Unit _ _)` to the dual basis of the scalar extension
+`k ⊗[ℤ] o_E` of the orientation module; here the same composite is applied to `b.baseChange S`,
+for any basis `b` indexed by `Unit`. The proofs of `Module.Basis.baseChangeEquivSelf_apply_tmul`
+and `Module.Basis.baseChangeEquivSelf_symm_apply` follow those of
+`TauCeti.dualOrientationModuleEquiv_apply` and
+`TauCeti.dualOrientationModuleEquiv_symm_apply_tmul`.
 
 ## Main declarations
 
