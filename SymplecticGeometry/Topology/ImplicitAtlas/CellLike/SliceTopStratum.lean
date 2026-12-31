@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
-import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceClosedStratum
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorLocalHomeomorph
 
 /-!
 # The slice comparisons and the orientation sheaves of closed strata of full dimension
@@ -27,7 +27,7 @@ regular locus `X_I^reg`, `C_IJ = regLocusSlice h` for the slice of `X_J^reg` ove
   `sliceNormalOrientationIso_restrictMap` (`CellLike/SliceRestrictMap.lean`). It is the case of the
   inclusions `Y_J^t → X_J^reg` and `Y_I^t → X_I^reg` of
   `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_comm_of_isLocalHomeomorph`
-  (`CellLike/SliceClosedStratum.lean`).
+  (`OrientationSheaf/Slice/InteriorLocalHomeomorph.lean`).
 
 ## References
 

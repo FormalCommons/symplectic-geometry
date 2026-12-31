@@ -30,11 +30,11 @@ footprint map `ψ : D → Y'`, and let `f' ∘ ψ = ψ_C ∘ ι` for the restric
   along `ι`, followed by `θ'` pulled back along `ψ`, with the identifications of iterated inverse
   images that make the composites typecheck. There is no sign.
 
+For example, among the implicit atlases of `SymplecticGeometry/Topology/ImplicitAtlas/CellLike/`,
 `sliceNormalOrientationIso_regStratumIicOrientationIso` (`CellLike/SliceTopStratum.lean`) is this
-lemma for the inclusion `f` of a closed stratum of full dimension in the regular locus. The
-statement mentions neither regular loci nor boundaries of closed strata, so that it also applies
-to the inclusion of a closed stratum in the boundary of a closed stratum one dimension up, as in
-`sliceNormalOrientationIso_restrictMap` (`CellLike/SliceRestrictMap.lean`).
+lemma for the inclusion `f` of a closed stratum of full dimension in the regular locus, and the
+inclusion of a closed stratum in the boundary of a closed stratum one dimension up, as in
+`sliceNormalOrientationIso_restrictMap` (`CellLike/SliceRestrictMap.lean`), fits the same setting.
 
 ## References
 
