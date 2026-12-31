@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Generator
 public import TauCeti.Topology.Sheaves.LocallyConstant.Basic
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.LinearAlgebra.LinearMap.RankOne
 import SymplecticGeometry.Topology.LocallyConstant.Units
 
@@ -166,6 +167,22 @@ theorem locallyConstantSMulEnd_comp {G : X.Sheaf (ModuleCat.{u} k)} (φ : F ⟶ 
   ext ⟨U⟩ t
   exact hom_app_smul φ _ t
 
+/-- Multiplication by a locally constant function commutes with twists: for a `k`-module `L`, the
+twist `Hom(L, -)` sends multiplication by `c` on `F` to multiplication by `c` on `Hom(L, F)`. -/
+@[simp]
+theorem sheafCompose_ihom_map_locallyConstantSMulEnd (L : ModuleCat.{u} k)
+    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)] (c : LocallyConstant X k) :
+    (sheafCompose _ (ihom L)).map (F.locallyConstantSMulEnd c) =
+      locallyConstantSMulEnd ((sheafCompose _ (ihom L)).obj F) c := by
+  ext ⟨U⟩ φ
+  rw [locallyConstantSMulEnd_hom_app_apply]
+  refine (eq_smul_iff _ _ _ _).2 fun V i r hr ↦ ?_
+  refine ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_)
+  dsimp
+  simp only [ModuleCat.ihom_map_hom_apply, ModuleCat.ihom_hom_smul_apply]
+  rw [locallyConstantSMulEnd_hom_app_apply]
+  exact (eq_smul_iff F _ _ _).1 rfl V i r hr
+
 /-- Multiplication by locally constant functions, as a ring homomorphism from
 `LocallyConstant X k` to the endomorphism ring of a sheaf of `k`-modules `F`. -/
 def locallyConstantSMulEndRingHom : LocallyConstant X k →+* End F where
@@ -176,25 +193,6 @@ def locallyConstantSMulEndRingHom : LocallyConstant X k →+* End F where
   map_zero' := End.ext F.locallyConstantSMulEnd_zero
   map_add' c d := End.ext <| by
     simp
-
-/-- Multiplication by a locally constant function commutes with twists: for a `k`-module `L`, the
-twist `Hom(L, -)` sends multiplication by `c` on `F` to multiplication by `c` on `Hom(L, F)`. -/
-theorem sheafCompose_ihom_map_locallyConstantSMulEnd (L : ModuleCat.{u} k)
-    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)] (c : LocallyConstant X k) :
-    (sheafCompose _ (ihom L)).map (F.locallyConstantSMulEnd c) =
-      locallyConstantSMulEnd ((sheafCompose _ (ihom L)).obj F) c := by
-  ext ⟨U⟩ φ
-  rw [locallyConstantSMulEnd_hom_app_apply]
-  refine (eq_smul_iff _ _ _ _).2 fun V i r hr ↦ ?_
-  refine ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_)
-  -- the sections of `Hom(L, F)` over `V` are the linear maps `L ⟶ F(V)`, on which restriction
-  -- and multiplication by `r` act through the values; the goal is read at `l`, in `F(V)`
-  change F.presheaf.map i.op ((F.locallyConstantSMulEnd c).hom.app (op U)
-      ((φ : L ⟶ F.presheaf.obj (op U)).hom l)) =
-    r • F.presheaf.map i.op ((φ : L ⟶ F.presheaf.obj (op U)).hom l)
-  rw [locallyConstantSMulEnd_hom_app_apply, map_smul_locallyConstant, ← const_smul]
-  congr 1
-  exact LocallyConstant.ext hr
 
 @[simp]
 theorem locallyConstantSMulEndRingHom_apply_asHom (c : LocallyConstant X k) :

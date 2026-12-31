@@ -167,6 +167,7 @@ variable {k : Type u} [CommRing k] {X Y : TopCat.{u}}
 /-- Multiplication by a locally constant function commutes with inverse images: for a continuous
 map `f : X ⟶ Y`, the pullback along `f` of multiplication by `c` on a sheaf `F` of `k`-modules on
 `Y` is multiplication by `c ∘ f` on `f^* F`. -/
+@[simp]
 theorem Sheaf.pullback_map_locallyConstantSMulEnd (f : X ⟶ Y) (F : Y.Sheaf (ModuleCat.{u} k))
     (c : LocallyConstant Y k) :
     (Sheaf.pullback (ModuleCat.{u} k) f).map (F.locallyConstantSMulEnd c) =
