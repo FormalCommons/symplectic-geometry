@@ -88,23 +88,25 @@ of the face identification `Y.faceIso i t`. Its complex of chains is the complex
 It is reducible, so that an element of the family over an index is a continuous map from its cell
 when instances are found and implicit arguments are unified. The coercion of such an element to a
 function is `DFunLike.coe` at the type `(Y.cellMapFamily X).obj i`. `simp` puts that type in the
-form `C(Y.cell i, X)` before it applies its post-lemmas to the coercion; only its pre-lemmas see
-the type as written. Inside that type, `simp` rewrites `i` only by the simp lemmas that `dsimp`
-can use, those proved by `rfl`; a simp lemma for `i` proved otherwise, even by `(rfl)`, leaves
-`i` there as it is. So a post-lemma for the value of such a map at a point states the coercion at
-that type, as in `DFunLike.coe (F := C(Y.cell i, X)) σ x`, with `i` in the form that `dsimp`
-leaves. A lemma for the value of the map of a generator `g`, as in `g.val x`, is instead a
-pre-lemma (`@[simp↓]`), stated as it is written, where `simp` rewrites `g` itself, or its index
-by a lemma that `dsimp` uses, before a post-lemma could see it: `(g.faceAt t ht).val`, for
-instance, is rewritten by `SymplecticGeometry.MFSet.Family.Generator.faceAt_val`. Such a lemma
-`foo` is used as `simp only [↓foo]`; `simp only [foo]` would add it as a post-lemma, which then
-does not fire.
-`SymplecticGeometry.MFSet.CellMapFamily.pushforward_val_apply` is a post-lemma instead: it states
-the coercion at `C(Z.cell (f.map g.idx), X)`, the form that `dsimp` reaches with
-`pushforward_idx`, and is used as `simp only [pushforward_idx, pushforward_val_apply]`. So is
-`SymplecticGeometry.MFSet.simplicialGenerator_val_apply'`, at
-`C(simplicial.cell (simplicialGenerator σ).idx, X)`: `simplicialGenerator_idx` is proved by
-`(rfl)`, so `dsimp` keeps that index. -/
+form `C(Y.cell i, X)` before it applies its post-lemmas to the coercion, and rewrites `i` there
+only by lemmas proved by `rfl`, which `dsimp` can use; only its pre-lemmas see the type as written.
+So a post-lemma for the value of such a map at a point states the coercion at that type, as in
+`DFunLike.coe (F := C(Y.cell i, X)) σ x`, with `i` as `simp` leaves it, and types the point in
+that cell. These value lemmas of generators are stated this way:
+`SymplecticGeometry.MFSet.CellMapFamily.prod_val_apply`,
+`SymplecticGeometry.MFSet.simplicialGenerator_val_apply` and
+`SymplecticGeometry.MFSet.cellGenerator_val_apply` at the index of the generator as written, and
+`SymplecticGeometry.MFSet.CellMapFamily.pushforward_val_apply` at `C(Z.cell (f.map g.idx), X)`,
+the form that `simp` reaches with `pushforward_idx`, so that it is used as
+`simp only [pushforward_idx, pushforward_val_apply]`. A value lemma `foo` that cannot be stated
+this way is a pre-lemma (`@[simp↓]`), stated as it is written and used as `simp only [↓foo]`;
+`simp only [foo]` would add it as a post-lemma, which does not fire.
+`SymplecticGeometry.MFSet.CellMapFamily.apply_preimage_val_apply` is one.
+`SymplecticGeometry.MFSet.CellMapFamily.faceAt_val_apply` and
+`SymplecticGeometry.MFSet.CellMapFamily.face_val_apply` are pre-lemmas for another reason: under
+plain `simp`, `SymplecticGeometry.MFSet.Family.Generator.faceAt_val` and
+`SymplecticGeometry.MFSet.Family.Generator.face_val` would first rewrite the element of the face
+to a restriction. -/
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)
@@ -141,7 +143,8 @@ inverse of the face identification at `t`.
 
 It is used as a pre-lemma, `simp only [↓faceAt_val_apply]`, which applies before `simp` visits the
 face, since `SymplecticGeometry.MFSet.Family.Generator.faceAt_val` would otherwise rewrite its
-element first; `simp only [faceAt_val_apply]` does not apply it (see
+element first. It is stated with the point in `Y.cell (Y.faceIdx g.idx t)`, not in the cell of
+the face's index as `simp` leaves it, so `simp only [faceAt_val_apply]` does not apply it (see
 `SymplecticGeometry.MFSet.cellMapFamily`). It is not a `simp` lemma, since plain `simp` already
 reaches its right side without it. -/
 theorem faceAt_val_apply {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
