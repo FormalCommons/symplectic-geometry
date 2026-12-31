@@ -8,9 +8,10 @@ module
 public import Mathlib.Topology.Constructions
 public import Mathlib.Topology.ContinuousOn
 public import SymplecticGeometry.Data.Subtype
+import Mathlib.Data.Set.Subset
 
 /-!
-# Maps into a subtype with a default value, and lifts into a neighbourhood
+# Maps into a subtype with a default value, lifts into a neighbourhood, and traces of open sets
 
 `Subtype.mkD a d`, from `SymplecticGeometry.Data.Subtype`, is the point `⟨a, h⟩` of the subtype
 `{x // p x}` when `h : p a`, and the default point `d` otherwise. It turns a map `f : X → Y` whose
@@ -27,6 +28,9 @@ agrees with `f`, read in `Y`, near `x` (`ContinuousAt.exists_subtypeVal_comp_eve
 This is the topological step of the lifts of a `C^n` map, of a local diffeomorphism and of a map
 with a derivative into an open subset of a manifold, which add the regularity of the lift at `x`.
 
+Finally, for an open set `U` and sets `T ⊆ Z`, the trace of `U ∩ Z` on `T` is the trace of `U`,
+hence open in `T` (`IsOpen.preimage_val_inter_of_subset`).
+
 ## Main results
 
 * `ContinuousAt.subtype_mkD`: `fun y ↦ Subtype.mkD (f y) d` is continuous at `x` when `f` is
@@ -34,6 +38,8 @@ with a derivative into an open subset of a manifold, which add the regularity of
 * `ContinuousWithinAt.subtype_mkD`: the same within a set.
 * `ContinuousAt.exists_subtypeVal_comp_eventuallyEq`: a map continuous at `x` lifts, near `x`,
   to a map into a given neighbourhood of `f x`, sending `x` to `f x`.
+* `IsOpen.preimage_val_inter_of_subset`: for `U` open and `T ⊆ Z`, the trace of `U ∩ Z` on `T`
+  is open in `T`.
 -/
 
 public section
@@ -72,5 +78,12 @@ theorem ContinuousAt.exists_subtypeVal_comp_eventuallyEq {f : X → Y} {x : X}
     Subtype.mkD_of_pos (mem_of_mem_nhds hs) _, ?_⟩
   filter_upwards [hf.preimage_mem_nhds hs] with y hy
   exact Subtype.coe_mkD_of_pos (Set.mem_preimage.1 hy) _
+
+/-- For a set `T ⊆ Z` and an open set `U` of a topological space, the trace of `U ∩ Z` on `T` is
+open in `T`: it is the trace of `U`. -/
+theorem IsOpen.preimage_val_inter_of_subset {U Z T : Set X} (hU : IsOpen U) (hT : T ⊆ Z) :
+    IsOpen ((↑) ⁻¹' (U ∩ Z) : Set ↥T) := by
+  rw [Set.preimage_inter, Set.preimage_val_eq_univ_of_subset hT, Set.inter_univ]
+  exact hU.preimage_val
 
 end

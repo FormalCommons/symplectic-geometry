@@ -252,11 +252,9 @@ theorem singularHomologyδ_ulift_uliftRadialProjection_homologyπ_intCastCyclesM
               (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ))))).chainComplex
                 (ModuleCat.of ℤ (ULift.{u} ℤ))).homologyπ 2 z)))).down : K) := by
   convert singularHomologyδ_ulift_uliftRadialProjection_intCastHomologyMap K _ using 4
-  -- The class of the cast cycle is the cast class (`SSetPair.homologyπ_intCastHomologyMap`), read
-  -- in the restriction of scalars; composites are evaluated as terms, as above.
-  exact congrArg _ (congrArg _ (((ConcreteCategory.congr_hom
-    (SSetPair.homologyπ_intCastHomologyMap (k := K) _ 2) z).trans
-      (ConcreteCategory.comp_apply _ _ _)).symm.trans (ConcreteCategory.comp_apply _ _ _)))
+  -- The class of the cast cycle is the cast class, read in the restriction of scalars.
+  exact congrArg _ (congrArg _ ((SSetPair.homologyπ_intCastHomologyMap_apply (k := K) _ 2 z).trans
+    (ModuleCat.restrictScalars.map_apply _ _ _)).symm)
 
 end Coefficients
 

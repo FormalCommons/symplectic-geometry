@@ -29,21 +29,23 @@ an implicit atlas on a flow category diagram needs.
 * `Stratum.place_map`: the places of the factors of `s.map f` are the images of those of `s`.
   Since `Stratum.map f` is an order isomorphism, a place lies above `s` exactly when its image
   lies above `s.map f` (`Stratum.mapEquiv_mem_placesAbove_map_iff`), and the places above `s.map f`
-  are the images of those above `s` (`Stratum.image_mapEquiv_placesAbove`).
+  are the images of those above `s` (`Stratum.image_mapEquiv_placesAbove`,
+  `Stratum.mapsTo_mapEquiv_placesAbove`).
 * `Stratum.atlasIndex.mapEquiv f Abar s`: the equivalence
   `atlasIndex (fun u ↦ Abar (u.map f)) s ≃ atlasIndex Abar (s.map f)`, which maps places by
-  `Triple.Place.mapEquiv` and keeps the index of `Abar`. It commutes with
-  `atlasIndex.inclusion` (`atlasIndex.mapEquiv_inclusion`), `atlasIndex.faceInclusion`
-  (`atlasIndex.mapEquiv_faceInclusion`) and `atlasIndex.prodInclusion`
+  `Triple.Place.mapEquiv` and keeps the index of `Abar`: as a map, the relabelling
+  `Stratum.atlasIndex.relabel` along `Triple.Place.mapEquiv` (`atlasIndex.coe_mapEquiv`). It
+  commutes with `atlasIndex.inclusion` (`atlasIndex.mapEquiv_inclusion`),
+  `atlasIndex.faceInclusion` (`atlasIndex.mapEquiv_faceInclusion`) and `atlasIndex.prodInclusion`
   (`atlasIndex.mapEquiv_prodInclusion`).
 
 ## Implementation notes
 
 The strata `(s.face h).map f` and `(s.map f).face (h.map f)` are equal (`Stratum.map_face`), but
 not definitionally, and so are those of a product map (`Stratum.map_prod`). The commutation with
-the face and product inclusions is therefore stated as a heterogeneous equality, proved from
-`Stratum.atlasIndex.heq_of_stratum_heq`, as the corresponding statements for the translation by a
-group action in `FlowCategory/Translate.lean`, which this file follows.
+the face and product inclusions is therefore stated as a heterogeneous equality. The three
+commutation lemmas are those of `Stratum.atlasIndex.relabel` (`Stratum/AtlasIndex.lean`), which
+the translation by a group action in `FlowCategory/Translate.lean` uses too.
 
 ## References
 
@@ -253,6 +255,11 @@ lemma image_mapEquiv_placesAbove (s : Stratum t) :
   obtain ⟨x, rfl⟩ := (Triple.Place.mapEquiv f t).surjective y
   rw [(Triple.Place.mapEquiv f t).injective.mem_set_image, mapEquiv_mem_placesAbove_map_iff]
 
+/-- The image of a place above `s` lies above `s.map f`. -/
+lemma mapsTo_mapEquiv_placesAbove (s : Stratum t) :
+    Set.MapsTo (Triple.Place.mapEquiv f t) s.placesAbove (s.map f).placesAbove :=
+  fun _ ↦ mapEquiv_mem_placesAbove_map_iff.2
+
 /-! ### The atlas indices along a map -/
 
 namespace atlasIndex
@@ -263,7 +270,8 @@ variable (f) in
 /-- The index set over a stratum `s` of `t` for the index sets `Abar (u.map f)` of the triples
 `u` over `P.pullback f` is that over `s.map f` for `Abar`: a place is mapped by
 `Triple.Place.mapEquiv`, and keeps its index of `Abar`, the triple of the image of a place being
-the image of its triple (`Triple.Place.triple_mapEquiv`). -/
+the image of its triple (`Triple.Place.triple_mapEquiv`). The map is the relabelling
+`Stratum.atlasIndex.relabel` along `Triple.Place.mapEquiv` (`atlasIndex.coe_mapEquiv`). -/
 def mapEquiv (s : Stratum t) : atlasIndex (fun u ↦ Abar (u.map f)) s ≃ atlasIndex Abar (s.map f) :=
   .sigmaCongr ((Triple.Place.mapEquiv f t).subtypeEquiv fun _ ↦
       mapEquiv_mem_placesAbove_map_iff.symm) fun x ↦
@@ -271,17 +279,29 @@ def mapEquiv (s : Stratum t) : atlasIndex (fun u ↦ Abar (u.map f)) s ≃ atlas
 
 variable {Abar}
 
+lemma coe_mapEquiv (s : Stratum t) :
+    ⇑(mapEquiv f Abar s) = relabel (Triple.Place.mapEquiv f t)
+      (Triple.Place.mapEquiv f t).injective (mapsTo_mapEquiv_placesAbove s)
+      Triple.Place.triple_mapEquiv fun _ ↦ .refl _ := by
+  funext x
+  refine atlasIndex.ext ?_ ?_
+  · rw [place_relabel, place_def, place_def]
+    -- the place of `mapEquiv f Abar s x` is the image of that of `x` by definition
+    rfl
+  · exact (cast_heq _ _).trans (snd_relabel_heq (hφ := (Triple.Place.mapEquiv f t).injective)
+      (hF := Triple.Place.triple_mapEquiv) (eA := fun _ ↦ .refl _)
+      (mapsTo_mapEquiv_placesAbove s) x).symm
+
 @[simp]
 lemma place_mapEquiv {s : Stratum t} (x : atlasIndex (fun u ↦ Abar (u.map f)) s) :
     (mapEquiv f Abar s x).place = Triple.Place.mapEquiv f t x.place := by
-  rw [place_def, place_def]
-  -- the place of `mapEquiv f Abar s x` is the image of that of `x` by definition
-  rfl
+  rw [coe_mapEquiv, place_relabel]
 
 /-- The index of `Abar` of the image of an index is that of the index. -/
 lemma snd_mapEquiv_heq {s : Stratum t} (x : atlasIndex (fun u ↦ Abar (u.map f)) s) :
-    (mapEquiv f Abar s x).snd ≍ x.snd :=
-  cast_heq _ _
+    (mapEquiv f Abar s x).snd ≍ x.snd := by
+  rw [coe_mapEquiv]
+  exact (snd_relabel_heq ..).trans (heq_of_eq (Function.Embedding.refl_apply ..))
 
 @[simp]
 lemma place_mapEquiv_symm {s : Stratum t} (x : atlasIndex Abar (s.map f)) :
@@ -301,11 +321,9 @@ lemma snd_mapEquiv_symm_heq {s : Stratum t} (x : atlasIndex Abar (s.map f)) :
 lemma mapEquiv_inclusion {s s' : Stratum t} (hss' : s ≤ s')
     (x : atlasIndex (fun u ↦ Abar (u.map f)) s') :
     mapEquiv f Abar s (inclusion _ hss' x) =
-      inclusion Abar (map_monotone hss') (mapEquiv f Abar s' x) :=
-  atlasIndex.ext (by rw [place_mapEquiv, place_inclusion, place_inclusion, place_mapEquiv])
-    ((snd_mapEquiv_heq _).trans ((heq_of_eq (snd_inclusion ..)).trans ((cast_heq _ _).trans
-      ((snd_mapEquiv_heq x).symm.trans
-        ((heq_of_eq (snd_inclusion ..)).trans (cast_heq _ _)).symm))))
+      inclusion Abar (map_monotone hss') (mapEquiv f Abar s' x) := by
+  rw [coe_mapEquiv, coe_mapEquiv]
+  exact relabel_inclusion ..
 
 variable {t' t₁ t₂ : Triple (P.pullback f)} {k : ℕ}
 
@@ -314,13 +332,9 @@ image is `Stratum.map_face`. -/
 lemma mapEquiv_faceInclusion (hf : t.IsFace k t') (s : Stratum t')
     (x : atlasIndex (fun u ↦ Abar (u.map f)) s) :
     mapEquiv f Abar (s.face hf) (faceInclusion _ hf s x) ≍
-      faceInclusion Abar (hf.map f) (s.map f) (mapEquiv f Abar s x) :=
-  heq_of_stratum_heq rfl (heq_of_eq (map_face hf s))
-    (heq_of_eq (by rw [place_mapEquiv, place_faceInclusion, place_faceInclusion,
-      place_mapEquiv, Triple.Place.mapEquiv_face]))
-    ((snd_mapEquiv_heq _).trans ((heq_of_eq (snd_faceInclusion ..)).trans ((cast_heq _ _).trans
-      ((snd_mapEquiv_heq x).symm.trans
-        ((heq_of_eq (snd_faceInclusion ..)).trans (cast_heq _ _)).symm))))
+      faceInclusion Abar (hf.map f) (s.map f) (mapEquiv f Abar s x) := by
+  rw [coe_mapEquiv, coe_mapEquiv]
+  exact relabel_faceInclusion (Triple.Place.mapEquiv_face hf) _ _ (map_face hf s) x
 
 /-- Taking images of indices commutes with the inclusion along a product map, whose target over
 the image is `Stratum.map_prod`. -/
@@ -329,21 +343,9 @@ lemma mapEquiv_prodInclusion (hp : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s�
     mapEquiv f Abar (prod hp s₁ s₂) (prodInclusion _ hp s₁ s₂ x) ≍
       prodInclusion Abar (hp.map f) (s₁.map f) (s₂.map f)
         (Sum.map (mapEquiv f Abar s₁) (mapEquiv f Abar s₂) x) := by
-  refine heq_of_stratum_heq rfl (heq_of_eq (map_prod hp s₁ s₂)) ?_ ?_
-  · rcases x with x | x
-    · exact heq_of_eq (by rw [prodInclusion_inl, place_mapEquiv, place_prodLeft, Sum.map_inl,
-        prodInclusion_inl, place_prodLeft, place_mapEquiv, Triple.Place.mapEquiv_prodLeft])
-    · exact heq_of_eq (by rw [prodInclusion_inr, place_mapEquiv, place_prodRight, Sum.map_inr,
-        prodInclusion_inr, place_prodRight, place_mapEquiv, Triple.Place.mapEquiv_prodRight])
-  · rcases x with x | x
-    · rw [prodInclusion_inl, Sum.map_inl, prodInclusion_inl]
-      exact (snd_mapEquiv_heq _).trans ((heq_of_eq (snd_prodLeft ..)).trans ((cast_heq _ _).trans
-        ((snd_mapEquiv_heq x).symm.trans
-          ((heq_of_eq (snd_prodLeft ..)).trans (cast_heq _ _)).symm)))
-    · rw [prodInclusion_inr, Sum.map_inr, prodInclusion_inr]
-      exact (snd_mapEquiv_heq _).trans ((heq_of_eq (snd_prodRight ..)).trans
-        ((cast_heq _ _).trans ((snd_mapEquiv_heq x).symm.trans
-          ((heq_of_eq (snd_prodRight ..)).trans (cast_heq _ _)).symm)))
+  rw [coe_mapEquiv, coe_mapEquiv, coe_mapEquiv]
+  exact relabel_prodInclusion (Triple.Place.mapEquiv_prodLeft hp)
+    (Triple.Place.mapEquiv_prodRight hp) _ _ _ (map_prod hp s₁ s₂) x
 
 end atlasIndex
 

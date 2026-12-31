@@ -29,9 +29,10 @@ simplicial sets.
   onto the one for `F R` (`SSetPair.chainComplexShortComplexMapIso`).
 * If `F` also preserves homology, commuting it with homology gives
   `SSetPair.homologyMapCoefficientsIso`, `F (Hₙ(P; R)) ≅ Hₙ(P; F R)`, natural in the pair
-  (`SSetPair.homologyMapCoefficientsIso_hom_naturality`), also as an isomorphism of functors
-  `SSetPair.homologyFunctorCompIso`. It is compatible with the maps of the long exact sequence of
-  the pair: with the map from the homology of the ambient simplicial set
+  (`SSetPair.homologyMapCoefficientsIso_hom_naturality`, and
+  `SSetPair.homologyMapCoefficientsIso_inv_naturality` for its inverse), also as an isomorphism of
+  functors `SSetPair.homologyFunctorCompIso`. It is compatible with the maps of the long exact
+  sequence of the pair: with the map from the homology of the ambient simplicial set
   (`SSetPair.map_homologyπ_comp_homologyMapCoefficientsIso_hom`) and with the connecting morphism
   (`SSetPair.map_homologyδ_comp_homologyMapCoefficientsIso_hom`).
 * Both identifications are natural in the functor: for a natural transformation `τ : F ⟶ G`, the
@@ -213,6 +214,14 @@ lemma homologyMapCoefficientsIso_hom_naturality {P Q : SSetPair.{w}} (f : P ⟶ 
     HomologicalComplex.homologyMap_comp]
   exact (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.naturality_assoc
     (chainComplexMap f R) _
+
+/-- The inverse identification `Hₙ(P; F R) ≅ F (Hₙ(P; R))` is natural in the pair `P`. -/
+@[reassoc]
+lemma homologyMapCoefficientsIso_inv_naturality {P Q : SSetPair.{w}} (f : P ⟶ Q) (n : ℕ) :
+    SSetPair.homologyMap f (F.obj R) n ≫ (Q.homologyMapCoefficientsIso F R n).inv =
+      (P.homologyMapCoefficientsIso F R n).inv ≫ F.map (SSetPair.homologyMap f R n) := by
+  rw [Iso.comp_inv_eq, Category.assoc, homologyMapCoefficientsIso_hom_naturality,
+    Iso.inv_hom_id_assoc]
 
 variable {F} in
 /-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` is natural in the functor: for a natural
