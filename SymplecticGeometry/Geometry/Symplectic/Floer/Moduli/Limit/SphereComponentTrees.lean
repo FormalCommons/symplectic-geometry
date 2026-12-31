@@ -165,12 +165,12 @@ public section
 
 open Filter Function OnePoint Set Topology
 open SymplecticGeometry (complexCurveOrientation IsConvergentRoot)
-open Complex (equivRealProdCLM)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure IsAncestor)
 
 namespace SymplecticGeometry.Floer.Trajectory
 
 open MeasureTheory Metric TauCeti NodalGluing
+open SmoothTwoForm.BubbleTreeSpheres (isLevelOrNeckValue_compStrictMono_iff)
 open scoped Manifold TauCeti.ComplexManifold
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -441,7 +441,8 @@ of one of the `a` (`Trajectory.IsMergedTreePoint`), all read through one pair of
 centres when the source carries a level of a tree `S d` (`Trajectory.MergedTreeSource`). For the
 readings at a level `c` of `T`, the constant sphere takes the value
 `T.sphere c (equivRealProdCLM.symm wQ)` at the base point `wQ` of the tree of rescaled
-differences; for the readings in the neck above a level `n`, the value `T.sphere n ∞`.
+differences; for the readings in the neck above a level `n`, the value `T.sphere n ∞`
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`).
 
 The field `Trajectory.SphereComponentTrees.exists_of_mem` is stated with this predicate. -/
 def IsLevelSourceOfMem (j : Fin N) (z : ℝ × ℝ)
@@ -460,9 +461,7 @@ def IsLevelSourceOfMem (j : Fin N) (z : ℝ × ℝ)
       R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y)
         fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
-          (Sum.elim (fun s wQ m ↦ m = s.elim
-            (fun c ↦ T.sphere c (equivRealProdCLM.symm wQ : ℂ)) fun n ↦ T.sphere n ∞)
-            fun _ _ _ ↦ True) X
+          (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True) X
 
 theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
     (T : SmoothTwoForm.BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (R : BubbleLevelTree 0)
@@ -481,9 +480,7 @@ theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
         R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y)
           fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
             IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
-            (Sum.elim (fun s wQ m ↦ m = s.elim
-              (fun c ↦ T.sphere c (equivRealProdCLM.symm wQ : ℂ)) fun n ↦ T.sphere n ∞)
-              fun _ _ _ ↦ True) X :=
+            (Sum.elim T.IsLevelOrNeckValue fun _ _ _ ↦ True) X :=
   Iff.rfl
 
 /-- **Where the levels of a tree at a point that does not bubble come from.** Let `R` be a tree
@@ -548,7 +545,7 @@ theorem IsLevelSourceOfMem.compStrictMono
   · exact .inr (.inl h₂)
   · exact .inr (.inr (isConstRescaledLevel_reindex_sumElim_isMergedTreePoint h₃ hχ hχ
       (id_comp χ) (fun _ _ hw ↦ hw.compStrictMono hχ hP) id (fun _ ↦ rfl) (Sum.forall.2
-        ⟨fun _ _ _ hV ↦ by rwa [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere],
+        ⟨fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).2,
           fun _ _ _ _ ↦ trivial⟩)))
 
 /-- **Along a subsequence.** Where the levels of a tree at a point that does not bubble come from
@@ -948,7 +945,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
           (isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
             h hχ₂' hχ₂ rfl (fun _ _ hw ↦ hw.compStrictMono hχ₂ (hP z)) Subtype.val
             (fun _ ↦ rfl) (Sum.forall.2
-              ⟨fun _ _ _ hV ↦ by rwa [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere],
+              ⟨fun _ _ _ ↦ (isLevelOrNeckValue_compStrictMono_iff ..).2,
                 fun _ _ _ _ ↦ trivial⟩))))
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp
       (fun ⟨R, U, hU, hUE, hUW, y, hy, _, _, _, E, ι, ιS, _, _, hι, hX⟩ ↦
