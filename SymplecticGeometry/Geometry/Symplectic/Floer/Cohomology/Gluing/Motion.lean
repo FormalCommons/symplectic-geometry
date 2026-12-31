@@ -495,6 +495,19 @@ theorem domainMotion_symm_eq_self {z : ℂ}
     (g.domainMotion hy v).symm z = z := by
   rw [Homeomorph.symm_apply_eq, domainMotion_eq_self hy hz]
 
+/-- On a component with a special point at `∞`, the inverse of the domain motion fixes each
+point `z` of `ℂ` with `1 / (2 ρ) ≤ ‖z‖`, `ρ = x.motionRadius`: such a point lies outside the
+discs of radius `2 ρ` about the finite special points (`norm_add_two_mul_motionRadius_lt`). -/
+theorem domainMotion_symm_eq_self_of_le_norm (hinf : ∞ ∈ x.domain.marking.specialPoints v)
+    {z : ℂ} (hz : 1 / (2 * x.motionRadius) ≤ ‖z‖) :
+    (g.domainMotion hy v).symm z = z := by
+  refine domainMotion_symm_eq_self hy ?_
+  simp only [mem_iUnion, mem_ball, not_exists, not_lt]
+  intro i
+  have hlt := norm_add_two_mul_motionRadius_lt hinf (coe_motionCenter_mem_specialPoints i)
+  rw [dist_eq_norm]
+  linarith [norm_sub_norm_le z (x.motionCenter _ i)]
+
 /-- **The domain motion carries each special point to its moved position**: the special point
 `p` of `x.domain`, on the component `v`, goes to its position
 `TreeCurve.stratumPoint x.domain g.y p` in `g.deformDomain`. The special points at `∞` stay
