@@ -2472,6 +2472,103 @@ points, this cannot happen for `y` in a neighbourhood of `0` in the
 slice. So on that neighbourhood `Gluing/ChartPoint.lean` reads `φ α` off
 the regluing clause at `reglueParam` at every node.
 
+**The norms of the glued domain** (`Gluing/Norm.lean`). The error
+estimate, the based section, the right inverse and the quadratic
+estimate are uniform statements in `g`, so they are made in one family
+of norms, fixed here before the preglued map. These are not the norms
+of `x.sobolevDomain` read in the coordinates of the glued domain. The
+glued domain is again a `Floer.TrajectoryDomain`, and its coordinate
+shrinks the compact part of an absorbed sphere: plumbing a sphere whose
+parent flag is `∞` into a cylinder at `a ≠ 0` gives `z = a + τ w`, and a
+one-form of size `ε` on a fixed annulus of the sphere, such as the
+`∂̄` defect of `x.u ∘ (domainMotion g hy)⁻¹` when a child flag of the
+sphere moves by `d`, has `L^r` norm of order `ε |τ|^{2/r - 1}` in `z`.
+Since `d` and `τ` tend to `0` independently, `d = |τ|^{1 - 2/r}` keeps
+that norm of order one, and the estimate fails in it. As in
+[Pardon2016] §C.4, where the glued curve keeps each old component away
+from its ends with its own metric, the norms below keep each old
+component at its own scale.
+
+The file uses nothing of the later steps: the norms take as parameters
+a radius `ρ₀ > 0` below which the discs about the special points of
+each component are pairwise disjoint, a frame of `TM` at the value of
+`x.u` at each bubble node, and frames along the map on the cores and the
+necks, in which sections and one-forms are read as vector-valued
+functions. `Gluing/Pregluing.lean` takes `ρ₀ = x.motionRadius / 2` and,
+at each node, the frame of the chart of its flattening;
+`Gluing/Section.lean` passes the glued frames of the cylinders and the
+bundle atlases on the spheres.
+
+- *Cores.* At the value `ρ₀ = x.motionRadius / 2` that the later files
+  use, for `y` with `|a'_f - a_f| < ρ₀` the core contains the annuli
+  where the motion acts. The core of a component
+  `v` of `x.domain` is `v` minus the open discs of radius `ρ₀` about
+  its special points, in their circular coordinates, centred at the
+  moved positions of `g.deformDomain` (for a cylinder, also minus its
+  ends, as now). Through `glueIncl` and the composite of
+  the plumbings it lies in the glued domain for small `τ`; there a
+  section and a one-form are read back in the coordinate of `v`, by the
+  plumbing maps, which are holomorphic and so carry `(0,1)`-forms to
+  `(0,1)`-forms, and get, in the given frames, the `W^{1,r}` and `L^r`
+  norms of that core, as `x.sobolevDomain` and its codomain measure
+  them there. The cores of absorbed spheres are among them,
+  at any depth of the tree.
+- *Bubble necks.* On the neck of a bubble node with `τ ≠ 0`, between
+  the two circles of radius `ρ₀`, take `s = -log (|w| / ρ₀)` in the
+  circular coordinate `w` of one side, so that `s ∈ [0, L]` with
+  `L = log (ρ₀² / ‖τ‖)`, and `L - s` is the same function for the other
+  side. Values are read in the given frame at the node, one frame for
+  both sides. With
+  `δ_b = 1 - 2/r`, `m` the mean of `ξ` over the middle circle
+  `s = L/2`, and the weight `e^{δ_b min (s, L - s)}`, the neck
+  contributes `|m|` plus the weighted `L^r(ds dt)` norms of `ξ - m`,
+  `∂_s ξ` and `∂_t ξ`; a one-form `η` contributes the weighted
+  `L^r(ds dt)` norm of `η (∂_s)`. The rate `δ_b` does not depend on the
+  admissible weight `δ` of the main ends.
+- *Unsmoothed bubble nodes* (`τ = 0`): each side is an end
+  `s ∈ [0, ∞)` with the weight `e^{δ_b s}`, the anchor is the value at
+  the node, counted once for the two branches.
+- *Breaks.* The necks and ends of the cylinders carry the glued
+  admissible weight, defined in this file too (see *The based
+  section*); the cores of the glued cylinders are translates, already
+  at their own scale.
+
+The file proves two things about these norms. First, the Hardy
+bound, in an `Analysis/` file of its own
+(`Analysis/Sobolev/Cylinder/Anchored.lean`): on an end,
+`‖e^{δ_b s} (ξ - ξ(∞))‖_r ≤ δ_b⁻¹ ‖e^{δ_b s} ∂_s ξ‖_r`, integrating
+`∂_s ξ` from `s` to `∞` against the kernel `e^{-δ_b t}` (smooth maps
+first, then density and the continuity of point evaluation for
+`2 < r`); on a neck, the same towards the middle circle on each half,
+plus a Morrey bound on a unit annulus about that circle for `ξ` there
+minus `m`, with a constant independent of `L`. Second, at `g = 0`, in
+the frames of `x`, no node is smoothed: on a disc about a
+node, `z = ρ₀ e^{-s - i t}` turns the weighted `L^r(ds dt)` norms of the
+derivatives and of the one-forms into the flat `L^r` norms on the disc
+(this is why `δ_b = 1 - 2/r`), and with the Hardy bound the norm at
+`g = 0` is equivalent to that of `x.sobolevDomain`, with constants that
+depend on `x` and `r` only. So nothing changes at `g = 0`: `sobolevL`,
+its kernel and `surjective_gluingSectionDeriv_iff` are the same in
+either norm. That for each fixed `g` the norms are equivalent to those
+of the glued `sobolevDomain` and of its codomain, so that the spaces,
+their completeness and the Fredholm property are unchanged, is proved in
+`Gluing/Section.lean`, which builds that space from the glued frames;
+its constants may depend on `g`, so the uniform statements below are
+made in these norms and not in the others.
+
+In these norms the test above does not defeat the estimate: the motion
+acts only on fixed annuli of the cores, where its defect is `O(d)`. On a
+bubble neck the error is Pardon's (§C.6), with his `δ < 1` replaced by
+`δ_b < 1`: where the cut-off acts, at distance `S` from the core, `x.u`
+minus its value at the node is `O(e^{-S})` with its derivatives, which
+against the weight gives `O(e^{-2S/r})`; where the map is constant on a
+neck of a sphere absorbed into a cylinder, only the Hamiltonian term is
+left, and the one-form of the cylinder's `t` is `O(e^{-s})` from the
+cylinder's side, which gives the same order; on the core of such a
+sphere that term is `O(‖τ‖)` in the sphere's coordinate. The weighted `Lᵖ` norm of
+`tendsto_norm_pregluingError` below is the norm of the codomain
+defined here.
+
 **The preglued map** (`Gluing/Pregluing.lean`).
 `Floer.ThickenedTrajectory.pregluedMap x g`, on the punctured glued
 domain, agrees with `x.u` off the necks, read through the motion of the
@@ -2488,8 +2585,10 @@ of `OnePoint ℂ` for each component `v`:
 
 - `ρ = x.motionRadius > 0` is fixed by `x`: on each component, the open
   discs of radius `2 ρ` about the finite special points of `x.domain` are
-  pairwise disjoint and contain no extra mark of any datum (the marking
-  of a datum keeps its extra marks off the nodes);
+  pairwise disjoint, and the closed ones contain no extra mark of any
+  datum (the marking of a datum keeps its extra marks off the nodes, and
+  they are finitely many), so that every extra mark lies at distance
+  more than `2 ρ` from each finite special point of its component;
 - the motion is `z ↦ z + Σ_f χ (z - a_f) (a'_f - a_f)`, the sum over the
   finite flag points `a_f` of `v` with moved positions `a'_f` in
   `g.deformDomain`, for one smooth bump `χ` (`ContDiffBump` at `0` of
@@ -2510,9 +2609,10 @@ Its API: it carries each flag point of `x.domain` to its position in
 and descends; it is the translation by `a'_f - a_f` on the disc of radius
 `ρ` about `a_f` (`GluingParam.domainMotion_eq_add`), so its inverse is the
 opposite translation on the disc of radius `ρ` about `a'_f`; it is the
-identity off the discs of radius `2 ρ` (`GluingParam.domainMotion_eq_self`),
-hence near the extra marks of the data and near `0` and `∞` of the
-cylinders; it is the identity at `g.y = 0` (`GluingParam.domainMotion_zero`,
+identity off the open discs of radius `2 ρ` (`GluingParam.domainMotion_eq_self`),
+hence on a neighbourhood of each extra mark of the data, by the
+clearance above, and near `0` and `∞` of the cylinders; it is the
+identity at `g.y = 0` (`GluingParam.domainMotion_zero`,
 along `deformDomain_zero`); and its inverse is jointly continuous in
 `(g.y, z)` (Tau Ceti's `LipschitzWith.continuous_idAddHomeomorph_symm`) and,
 on the open set of small `y`, jointly smooth
@@ -2528,7 +2628,14 @@ discs of the node parameters lie in the discs of radius `ρ`, which holds
 for small `τ`. The extra marks stay where they are, so their descent
 through `glueIncl` is unchanged. `pregluedMap` is stated only for `g` with
 `hy`, as `glueDomain` is for `g` with `hr`; the error estimate below
-holds eventually along `nearZero` for all such `hr` and `hy`.
+holds eventually, for all such `hr` and `hy`, along
+`nearZero x ⊓ Filter.comap (fun g ↦ g.c) (𝓝 0)`, which also takes the
+face coordinates to `0`. Along `nearZero` alone it fails: there `g.c` is
+free, and at `a = 0`, `τ = 0`, `y = 0` with a fixed `c ≠ 0` the preglued
+map is `x.u`, which need not solve the equation of the flow lines moved
+by `c` (`SimplexFlowLine.moveOffGlue`) on the compact pieces. The
+assertions on the motion alone, such as
+`eventually_isSmallMotion_nearZero`, stay along `nearZero`.
 
 - On the neck of a break, it is read in one periodic family `κ` of Darboux
   charts along the orbit of the break, for both cylinders: the data of
@@ -2559,8 +2666,31 @@ and its divisors meet it near, not at, the descended marks. The theorem
 of the file is the error estimate,
 `Floer.ThickenedTrajectory.tendsto_norm_pregluingError`: the weighted
 `Lᵖ` norm of the left sides of `cylinderOperatorOfTerms_eq_zero` and
-`sphereOperatorOfTerms_eq_zero` at the preglued map tends to `0` as the
-gluing parameters tend to `0`.
+`sphereOperatorOfTerms_eq_zero` at the preglued map tends to `0` along
+`nearZero x ⊓ Filter.comap (fun g ↦ g.c) (𝓝 0)`. On the compact pieces
+the moved flow lines tend to those of `x` as `c → 0`
+(`SimplexFlowLine.tendstoUniformlyOn_moveOffGlue_sub` and its `add`
+version). The motion changes the error in two ways. On the annuli
+`ρ ≤ |z - a_f| ≤ 2 ρ`, fixed in the coordinate of each component, the
+motion and its inverse differ from the identity in `C¹` by at most a
+constant fixed by `x` and `χ` times `max_f |a'_f - a_f|`, so the new
+term, with the domain data read at the moved point, is pointwise at
+most such a constant times `max_f |a'_f - a_f| (1 + |d(x.u)|)` in the
+original metric of that component. On the discs of radius `ρ` the
+motion is a translation, hence holomorphic, so the `∂̄_J` part gains no
+derivative term; but `J`, the Hamiltonian term and the thickening terms
+of `cylinderOperatorOfTerms` are read at the translated point, which
+adds a term of order zero, pointwise at most such a constant times
+`max_f |a'_f - a_f|`. Near the breaking punctures the motion is the
+identity. These pointwise bounds make the error small only in a norm
+that keeps each old compact core at its own scale, the cores of bubbles
+absorbed into a cylinder among them: in the plain norm of the glued
+coordinate, the term of a flag moved on a sphere plumbed with parameter
+`τ` need not tend to `0` (#31966). So the norm of this estimate on the
+bubble necks and on absorbed bubbles is to be chosen before it is
+stated, as #31966 asks. The linearization `D_g` below is taken at fixed `g`, and the
+motion is the identity at `g.y = 0`, so the block form of `D_g` at
+`g = 0` does not see it.
 
 **The based section** (`Gluing/Section.lean`). The corrections are
 `exp_{u_g} ξ`, for Tau Ceti's exponential map
@@ -2576,7 +2706,9 @@ and the derivative of the section at `0` is `sobolevL` at `g = 0`. The
 values are carried back to `u_g` by the frames: the glued frames of the
 cylinders, which on a neck are `d κ_t` after the unitary loop frame of the
 chart, the same on both sides, and the bundle atlases on the spheres. The
-domain is the glued `sobolevDomain`, with the glued admissible weight
+domain is the glued `sobolevDomain`, with the norms of
+`Gluing/Norm.lean` in these frames, equivalent to its own for each
+fixed `g` (proved here), whose break necks carry the glued admissible weight
 (on a neck, `κ'` is `δ` on the side of the cylinder `j` and `-δ` on the
 other, as Pardon's weights on the necks), so that on each cylinder the
 weighted coefficient field is Tau Ceti's `TauCeti.gluedCoeff` of the two
@@ -2625,7 +2757,7 @@ gives what they use:
   `‖dξ₁‖_∞` taken on fixed compact patches off the necks around the
   marks, for `ζ₁`, `ζ₂` in a ball and a constant both independent of
   `g` (on those patches `u_g` is `x.u`, since `domainMotion` is the
-  identity near the extra marks). With `ζ₁ = 0` it bounds
+  identity on a neighbourhood of each extra mark). With `ζ₁ = 0` it bounds
   `(H_g - A_g) ζ` by `(|μ|^{1 - 2/r} + ‖ζ‖) ‖ζ‖`, with no derivative
   of `ξ`;
 - `Floer.ThickenedTrajectory.surjective_gluingSectionDeriv_iff`: `D_g` at
@@ -2698,8 +2830,9 @@ has the constants in its kernel, so the weight cannot be taken off as
 on a break, and the weighted ends differ by `2 δ`. Bubble necks
 therefore get their own linear gluing, which Tau Ceti does not state.
 It follows [Pardon2016] §C.7: the domain is cut into compact parts and
-cylindrical ends, the norms of the sphere and of the cylinder are
-compared on the neck, and an approximate right inverse is patched from
+cylindrical ends, the norms are those of `Gluing/Norm.lean` (each core
+at its own scale, the anchored weight `e^{δ_b min (s, L - s)}` on the
+neck), with which the norms of the pieces are compared on the neck, and an approximate right inverse is patched from
 the right inverses of the pieces by cutoffs on the neck. That patching
 follows the proof of
 `TauCeti.StripSobolev.exists_forall_ge_exists_rightInverse_coprod_jetOperator_gluedCoeff`,
@@ -2710,7 +2843,8 @@ which the file credits by name.
 remainder `N_g ζ = Ŝ_g ζ - Ŝ_g 0 - D_g ζ` of the map with the affine
 incidence rows satisfies
 `‖N_g ζ₁ - N_g ζ₂‖ ≤ (L / 2) (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖` on a ball of radius
-independent of `g`, the hypothesis of Tau Ceti's
+independent of `g`, in the norms of `Gluing/Norm.lean`, the hypothesis
+of Tau Ceti's
 `TauCeti.exists_mem_range_norm_le_add_add_eq_zero`. Its incidence part
 vanishes, so the estimate is one for the equation rows `F_g`, which
 depend on `μ` only through the perturbation terms, smooth in the marks,
@@ -2817,8 +2951,10 @@ The building issues of issue 7, in order; each waits for building issue
    perturbation terms of the glued segments. Waits for 1 and for #28410.
 4. `Gluing/Pregluing.lean`: the preglued map and
    `tendsto_norm_pregluingError`, with `GluingParam.domainMotion` added
-   to `Gluing/Domain.lean`. Waits for 1, 2 and 3.
-5. `Gluing/Section.lean`: the based section, the mark displacements and
+   to `Gluing/Domain.lean`. Waits for 1, 2, 3 and 11.
+5. `Gluing/Section.lean`: the based section, the mark displacements,
+   the equivalence for fixed `g` of the norms of `Gluing/Norm.lean` with
+   those of the glued `sobolevDomain`, and
    `surjective_gluingSectionDeriv_iff`. Waits for 4.
 6. `Gluing/RightInverse.lean`: the uniform right inverse. Waits for 5;
    split again: breaks, from Tau Ceti's theorems on the unweighted
@@ -2832,6 +2968,11 @@ The building issues of issue 7, in order; each waits for building issue
    trajectories* (#28427), which turns the surjectivity in `W^{1,r}`
    into membership of `regLocus`.
 10. `Gluing/Surjectivity.lean`: `eventually_exists_glue_iso`. Waits for 8.
+11. `Gluing/Norm.lean`: the norms of the glued domain, with the Hardy
+    bound in `Analysis/Sobolev/Cylinder/Anchored.lean`, with `ρ₀` and
+    the frames as parameters. Waits for 1. It
+    comes before 4 in the order of building; it is numbered last so
+    that the numbers of the issues already opened stay.
 
 ### `Geometry/Symplectic/Floer/Cohomology/Orientation.lean`
 
