@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Chart
 public import TauCeti.Topology.Circle.Degree
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
-import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 import TauCeti.Topology.Homeomorph.ULift
@@ -27,8 +27,8 @@ the generator of the reduced homology of the unit circle of `ℂ` selected by th
 orientation `Complex.orientation` (`TauCeti.reducedSingularHomologySphereIsoOfOrientation`),
 carried to `Circle` (`Circle.singularHomologyOneIso_inv_eq_complexOrientation`). This is the case
 `w = 0` of `Circle.uliftSingularHomologyOneIso_inv_eq_complexOrientation`
-(`SymplecticGeometry/AlgebraicTopology/Singular/Circle/ULift.lean`), whose isomorphism agrees with
-`Circle.singularHomologyOneIso` up to `Homeomorph.ulift`
+(`SymplecticGeometry/AlgebraicTopology/Singular/Circle/ULift/Basic.lean`), whose isomorphism
+agrees with `Circle.singularHomologyOneIso` up to `Homeomorph.ulift`
 (`Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso`). The isometry
 `LinearIsometryEquiv.ulift : ULift ℂ ≃ₗᵢ[ℝ] ℂ` carries the orientation of `ULift ℂ` used there
 back to `Complex.orientation`, and oriented sphere generators are natural under
