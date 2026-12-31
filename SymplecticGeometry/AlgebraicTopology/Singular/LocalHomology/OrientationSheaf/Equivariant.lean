@@ -121,7 +121,8 @@ of the square of pullback isomorphisms.
 * `SymplecticGeometry.orientationSheafEquivariantStructure`: the equivariant structure, whose
   isomorphism of `g` is the transport along `ρ g`
   (`SymplecticGeometry.orientationSheafEquivariantStructure_iso`, and as a morphism of presheaves
-  `SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom`), which on germs is the stalk
+  `SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom` and
+  `SymplecticGeometry.orientationSheafEquivariantStructure_iso_inv`), which on germs is the stalk
   isomorphism of `ρ g`
   (`SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_germ`).
 * `SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`: its action on the stalk
@@ -254,6 +255,18 @@ theorem orientationSheafEquivariantStructure_iso_hom {G : Type*} [Monoid G]
   -- definition; this lemma states that once, so that its uses need no unfolding
   rfl
 
+/-- The inverse of the isomorphism of `g` of the equivariant structure of the orientation sheaf
+is, as a morphism of presheaves, the underlying morphism of presheaves of the inverse of the
+transport `orientationSheafPushforwardIsoOfHomeomorph` of the orientation sheaf along `ρ g`. -/
+theorem orientationSheafEquivariantStructure_iso_inv {G : Type*} [Monoid G]
+    (ρ : G →* (M ≃ₜ M)) (g : G) :
+    ((orientationSheafEquivariantStructure k I ρ).iso g).inv =
+      (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)).inv.hom := by
+  rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_inv]
+  -- `TopCat.Sheaf.forget` maps a morphism of sheaves to its underlying morphism of presheaves by
+  -- definition, as in `orientationSheafEquivariantStructure_iso_hom`
+  rfl
+
 /-- On germs, the isomorphism of `g` of the equivariant structure of the orientation sheaf is the
 stalk isomorphism of `ρ g`: the isomorphism of `g` over `V` followed by the germ at `ρ g y` is
 the germ at `y` over `(ρ g)⁻¹ V` followed by `orientationSheafStalkIsoOfHomeomorph` of `ρ g` at
@@ -327,10 +340,8 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
       (orientationSheafEquivariantStructure k I σ)
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f hf).hom := by
   refine .of_pullbackPushforwardUnit_app _ _ _ fun g U ↦ ?_
-  rw [orientationSheafEquivariantStructure_iso, EquivariantStructure.comap_iso,
-    orientationSheafEquivariantStructure_iso]
-  -- `TopCat.Sheaf.forget` is the inclusion `ObjectProperty.ι` of sheaves into presheaves
-  simp only [Functor.mapIso_inv, TopCat.Sheaf.forget, ObjectProperty.ι_map]
+  rw [orientationSheafEquivariantStructure_iso_inv, EquivariantStructure.comap_iso,
+    orientationSheafEquivariantStructure_iso_inv]
   rw [orientationSheafPushforwardIsoOfHomeomorph_def,
     orientationSheafPushforwardIsoOfHomeomorph_def,
     ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k
@@ -405,8 +416,8 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid
         (TopCat.isoOfHomeo_hom_comp_isoOfHomeo_hom φ (ρ g))).hom.app
           (orientationSheaf k M I)).hom.app (Opposite.op V) ≫ ·) e₁
     rw [← Category.assoc, e₅, Category.id_comp] at e₁'
-    rw [NatTrans.comp_app, NatTrans.comp_app, orientationSheafEquivariantStructure_iso, e₄,
-      orientationSheafEquivariantStructure_iso]
+    rw [NatTrans.comp_app, NatTrans.comp_app, orientationSheafEquivariantStructure_iso_hom, e₄,
+      orientationSheafEquivariantStructure_iso_hom]
     refine Eq.trans ?_ (e₁'.symm.trans ?_)
     -- `rfl`: the component over `V` of the pushforward of a morphism of sheaves is that of the
     -- underlying morphism of presheaves by definition, and `actionHom ρ g` is an `abbrev` for
@@ -418,11 +429,9 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid
     simp only [Category.assoc]
     rw [TopCat.Sheaf.pushforwardEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom_assoc,
       Iso.inv_hom_id_assoc]
-    -- `TopCat.Sheaf.forget` is the inclusion `ObjectProperty.ι` of sheaves into presheaves; the
-    -- identifications `TopCat.Sheaf.pushforwardObjObjIso` become `eqToHom`s, which merge with the
-    -- restrictions from `c₁`, `e₃` and `c₂`
-    simp only [Functor.mapIso_hom, TopCat.Sheaf.forget, ObjectProperty.ι_map,
-      TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom,
+    -- the identifications `TopCat.Sheaf.pushforwardObjObjIso` become `eqToHom`s, which merge with
+    -- the restrictions from `c₁`, `e₃` and `c₂`
+    simp only [TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom,
       TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom, eqToHom_map, eqToHom_trans_assoc]
     simp only [Functor.comp_obj, TopCat.Sheaf.pushforward_obj_val,
       TopCat.Presheaf.pushforward_obj_obj, eqToHom_naturality_assoc, eqToHom_refl, Category.id_comp]
@@ -567,8 +576,8 @@ theorem isHom_eqToHom_orientationSheafEquivariantStructure {G : Type*} [Monoid G
       (orientationSheafEquivariantStructure k I₂ ρ)
       (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM)) where
   comm g := by
-    rw [orientationSheafEquivariantStructure_iso, orientationSheafEquivariantStructure_iso]
-    -- the square is the image under `TopCat.Sheaf.forget` of the square of sheaves
+    rw [orientationSheafEquivariantStructure_iso_hom, orientationSheafEquivariantStructure_iso_hom]
+    -- the square is that of the underlying morphisms of presheaves of the square of sheaves
     exact congrArg (fun φ ↦ φ.hom)
       (pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfHomeomorph_hom k I₁ I₂ I₁ I₂
         hE hM hM (ρ g))
