@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 import Mathlib.Topology.MetricSpace.Bounded
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Order.NestedOrDisjoint
+import SymplecticGeometry.Topology.Separation.Hausdorff
 import TauCeti.Order.NestedOrDisjoint
 import TauCeti.Analysis.GhostTree
 import TauCeti.Order.Filter.AtTopBot
@@ -80,6 +81,16 @@ its limit configuration has two points at distance one.
   `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.tendsto_apply`: in such a tree, the
   centres of every constant level, the points near them at a convergent rescaled position, and the
   points `z a` all tend to the limit point.
+* In the namespace `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`,
+  `tendsto_smul_sub_center_of_isAncestor` and `tendsto_smul_apply_sub_center_of_isAncestor`: in
+  such a tree, points whose rescalings at a constant level below a child `b` of a level `j`
+  converge tend, rescaled at `j`, to the place `T.w b` of `b`; so do the points `z a` of the
+  levels below `b`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`:
+  in such a tree, a point near the centres of a constant level, at a convergent rescaled position
+  that is not the place of a child of the level, is eventually none of the points `z a`. The
+  descent from the root along the common ancestors of two levels follows the proof of
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`.
 
 ## References
 
@@ -598,6 +609,89 @@ theorem tendsto_apply (h : T.IsRescalingTree z q φ e c ε) (a : s) :
   have hj' := h.notMem_range_of_parent_apply_eq_some hj
   refine (h.tendsto_center_add_smul hj' (h.tendsto_point hj)).congr fun ν ↦ ?_
   rw [smul_inv_smul₀ (h.scale_pos hj' _).ne', add_sub_cancel]
+
+/-- **Converging rescaled points at a constant level, read at its parent.** Let `i` be a
+constant level with parent `j`. If the differences of points `p ν` and the centres of `i`,
+rescaled by the scales of `i`, converge along `φ`, then their differences with the centres of `j`,
+rescaled by the scales of `j`, tend to the point `T.w i` at which `i` is found: the centres of `i`
+read at `j` tend to `T.w i`, and the ratio of the scales of `i` and `j` tends to `0`. -/
+theorem tendsto_smul_sub_center_of_parent_eq_some (h : T.IsRescalingTree z q φ e c ε)
+    {i j : T.ι} (hi : i ∉ range e) (hij : T.parent i = some j) {p : ℕ → ℝ × ℝ} {v : ℝ × ℝ}
+    (hp : Tendsto (fun ν ↦ (ε i (φ ν))⁻¹ • (p ν - c i (φ ν))) atTop (𝓝 v)) :
+    Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (p ν - c j (φ ν))) atTop (𝓝 (T.w i)) := by
+  have hlim := (h.tendsto_center hi hij).add ((h.tendsto_scale_div hi hij).smul hp)
+  rw [zero_smul, add_zero] at hlim
+  refine hlim.congr fun ν ↦ ?_
+  rw [smul_smul, div_mul_eq_mul_div, mul_inv_cancel₀ (h.scale_pos hi _).ne', one_div, ← smul_add,
+    sub_add_sub_cancel']
+
+/-- **Converging rescaled points at a constant level below a child, read at the parent.** Let `b`
+be a child of `j` and `k` a constant level below `b`, or `b` itself. If the differences of points
+`p ν` and the centres of `k`, rescaled by the scales of `k`, converge along `φ`, then their
+differences with the centres of `j`, rescaled by the scales of `j`, tend to `T.w b`. -/
+theorem tendsto_smul_sub_center_of_isAncestor (h : T.IsRescalingTree z q φ e c ε)
+    {j b k : T.ι} (hb : T.parent b = some j) (hbk : IsAncestor T.parent b k) (hk : k ∉ range e)
+    {p : ℕ → ℝ × ℝ} {v : ℝ × ℝ}
+    (hp : Tendsto (fun ν ↦ (ε k (φ ν))⁻¹ • (p ν - c k (φ ν))) atTop (𝓝 v)) :
+    Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (p ν - c j (φ ν))) atTop (𝓝 (T.w b)) := by
+  induction hbk using IsAncestor.head_induction_on generalizing j with
+  | refl => exact h.tendsto_smul_sub_center_of_parent_eq_some hk hb hp
+  | @head b d hd _ ih =>
+    -- `b` has the child `d`, so it is a constant level.
+    have hb' : b ∉ range e := fun ⟨a, ha⟩ ↦ h.parent_ne_some_apply a d (ha ▸ hd)
+    exact h.tendsto_smul_sub_center_of_parent_eq_some hb' hb (ih hd)
+
+/-- **The points below a child, rescaled at the parent.** If `b` is a child of `j` and the level
+`e a` of an element `a` of `s` lies below `b`, or is `b`, then the differences of `z a` and the
+centres of `j`, rescaled by the scales of `j`, tend to `T.w b` along `φ`. -/
+theorem tendsto_smul_apply_sub_center_of_isAncestor (h : T.IsRescalingTree z q φ e c ε)
+    {j b : T.ι} (hb : T.parent b = some j) {a : s} (hba : IsAncestor T.parent b (e a)) :
+    Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (z a (φ ν) - c j (φ ν))) atTop (𝓝 (T.w b)) := by
+  rcases isAncestor_iff_eq_or_exists.1 hba with hab | ⟨k, hk, hbk⟩
+  · exact hab ▸ h.tendsto_point (hab ▸ hb)
+  · exact h.tendsto_smul_sub_center_of_isAncestor hb hbk
+      (h.notMem_range_of_parent_apply_eq_some hk) (h.tendsto_point hk)
+
+/-- **Rescaled points off the places of the children are eventually not the points `z a`.** Let
+`x` be a constant level and `w ν → w'` points of the plane, where `w'` is not the point `T.w b` at
+which a child `b` of `x` is found. Then for every `a : s`, eventually along `φ` the point
+`c x + ε x • w` differs from `z a`. Read at the lowest common ancestor of `x` and `e a`, the two
+points tend to distinct limits: `w'` and the place of the child of `x` above `e a` when `x` is an
+ancestor of `e a`, and otherwise the places of two distinct children
+(`SymplecticGeometry.Floer.BubbleLevelTree.injOn_w`). -/
+theorem eventually_center_add_smul_ne_apply (h : T.IsRescalingTree z q φ e c ε) {x : T.ι}
+    (hx : x ∉ range e) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : ∀ b, T.parent b = some x → T.w b ≠ w') (a : s) :
+    ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ν ≠ z a (φ ν) := by
+  have hpx : Tendsto (fun ν ↦ (ε x (φ ν))⁻¹ • (c x (φ ν) + ε x (φ ν) • w ν - c x (φ ν))) atTop
+      (𝓝 w') :=
+    hw.congr fun ν ↦ by rw [add_sub_cancel_left, inv_smul_smul₀ (h.scale_pos hx _).ne']
+  -- Points whose rescalings at one level tend to distinct limits are eventually distinct.
+  have hsep {j : T.ι} {p : ℕ → ℝ × ℝ} {u u' : ℝ × ℝ}
+      (hp : Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (p ν - c j (φ ν))) atTop (𝓝 u))
+      (ha : Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (z a (φ ν) - c j (φ ν))) atTop (𝓝 u'))
+      (hu : u ≠ u') : ∀ᶠ ν in atTop, p ν ≠ z a (φ ν) :=
+    (hp.eventually_ne_of_ne ha hu).mono fun ν hν he ↦ hν (by rw [he])
+  -- Go down from the root along the ancestors `y` of `x`, as long as `y` is one of `e a`.
+  suffices key : ∀ y, IsAncestor T.parent y x → IsAncestor T.parent y (e a) →
+      ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ν ≠ z a (φ ν) from
+    key _ (T.isAncestor_root x) (T.isAncestor_root _)
+  intro y hyx
+  induction hyx using IsAncestor.head_induction_on with
+  | refl =>
+    intro hxa
+    obtain ⟨b, hb, hba⟩ := (isAncestor_iff_eq_or_exists_parent_eq_some.1 hxa).resolve_left
+      fun hxa' ↦ hx ⟨a, hxa'.symm⟩
+    exact hsep hpx (h.tendsto_smul_apply_sub_center_of_isAncestor hb hba) (hw' b hb).symm
+  | @head y b hb hbx ih =>
+    intro hya
+    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hya with hya' | ⟨b', hb', hb'a⟩
+    · exact (h.parent_ne_some_apply a b (hya' ▸ hb)).elim
+    · rcases eq_or_ne b b' with rfl | hbb
+      · exact ih hb'a
+      · exact hsep (h.tendsto_smul_sub_center_of_isAncestor hb hbx hx hpx)
+          (h.tendsto_smul_apply_sub_center_of_isAncestor hb' hb'a)
+          fun hbb' ↦ hbb (T.injOn_w y hb hb' hbb')
 
 end IsRescalingTree
 
