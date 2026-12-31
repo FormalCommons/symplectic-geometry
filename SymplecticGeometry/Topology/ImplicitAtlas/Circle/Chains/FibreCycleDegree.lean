@@ -13,8 +13,9 @@ import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.FiberOrientat
 # The integer of a fibre circle is the degree of its orbit cycle
 
 For `w` in the orientation module of the model circle, let $k(w) \in \mathbb Z$ be the degree
-`circleChains.orbitCycleDegree w` of the orbit cycle `orbitCycle _ (ULift ℤ) 1 w` of the unit
-circle `ULift Circle`, the integral value of `Circle.uliftSingularHomologyOneIso` on its class.
+`SymplecticGeometry.orbitCycleDegree w` of the orbit cycle `orbitCycle _ (ULift ℤ) 1 w` of the
+unit circle `ULift Circle`, the integral value of `Circle.uliftSingularHomologyOneIso` on its class
+(`AlgebraicTopology/Singular/Circle/OrbitCycleDegree.lean`).
 This file proves that the integer
 `circleChains.fibreCycleCoeff w` of `Circle/Chains/FibreCycleClass.lean` is $+k(w)$
 (`circleChains.fibreCycleCoeff_eq`): the sign is $\varepsilon = +1$, fixed over the integers.
