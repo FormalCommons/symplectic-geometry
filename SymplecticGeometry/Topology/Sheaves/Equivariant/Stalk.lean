@@ -23,17 +23,22 @@ over `V` under the isomorphism of `g`. The neutral element acts by the identity,
 a product `g * h` of two elements that fix `y` is that of `h` followed by that of `g`, so that
 the stabilizer of `y` acts on `F_y` on the left. For the trivial action, the trivial equivariant
 structure acts by the identity on every stalk, and an equivariant morphism commutes with the
-actions on the stalks. In a concrete category whose forgetful functor
+actions on the stalks. At any point `x`, fixed or not, the square that makes a morphism
+equivariant commutes on the stalk at `ρ g x` exactly when the morphism commutes with the stalk
+isomorphisms `F_x ≅ F_{ρ g x}` of `g`. In a concrete category whose forgetful functor
 preserves filtered colimits, such as modules over a ring, an element that fixes `y` and fixes the
 germ at `y` of a section fixes that section near `y`, through Mathlib's
 `TopCat.Presheaf.germ_eq`.
 
-For a group `G`, the action on stalks survives pullback: if `f : X → Y` intertwines an action
-`σ` on `X` with `ρ` and `g` fixes `x`, then `g` fixes `f x`, and the isomorphism between the
-stalk of `F` at `f x` and that of `f^* F` at `x` carries the action of `g` for `e` to its
-action for the pulled-back structure. Both sides are computed on germs of sections of `F`, whose
-images under the unit `F ⟶ f_* f^* F` the pulled-back structure moves as `e` moves them. The
-restriction to an invariant subset is the case of an inclusion.
+For a group `G`, the stalk isomorphisms survive pullback: if `f : X → Y` intertwines an action
+`σ` on `X` with `ρ`, the isomorphism between the stalk of `F` at `f x` and that of `f^* F` at
+`x` carries the stalk isomorphism of `g` for `e`, from the stalk at `f x` to that at
+`ρ g (f x) = f (σ g x)`, to that for the pulled-back structure. Both sides are computed on germs
+of sections of `F`, whose images under the unit `F ⟶ f_* f^* F` the pulled-back structure moves
+as `e` moves them. If `g` fixes `x`, then `g` fixes `f x`, and since that isomorphism commutes
+with the identifications of stalks at equal points, it carries the action of `g` for `e` to its
+action for the pulled-back structure. The restriction to an invariant subset is the case of an
+inclusion.
 
 For an equivariant sheaf to be pulled back from the quotient, every stabilizer must act trivially
 on its stalk. For a finite group acting on a Hausdorff space, this condition is also sufficient.
@@ -52,6 +57,9 @@ Pardon works with equivariant sheaves on spaces with finite group actions in App
   identity on stalks.
 * `SymplecticGeometry.EquivariantStructure.IsHom.stalkFunctor_map_comp_stalkAction`: an equivariant
   morphism commutes with the actions on the stalks.
+* `EquivariantStructure.stalkFunctor_map_pushforward_map_comp_iso_hom_eq_iff`: the square of
+  `EquivariantStructure.IsHom` commutes on a stalk exactly when the morphism commutes with the
+  stalk isomorphisms of `g`.
 * `SymplecticGeometry.EquivariantStructure.exists_iso_hom_app_map_eq_map_of_stalkAction_germ_eq`:
   an element that fixes `y` and the germ at `y` of a section fixes that section near `y`; in
   particular (`EquivariantStructure.exists_iso_hom_app_map_eq_map_of_stalkAction_eq_id`), one that
@@ -62,6 +70,8 @@ Pardon works with equivariant sheaves on spaces with finite group actions in App
   sheaf, through `TopCat.Sheaf.stalkPullbackIso`; so one acts by the identity exactly when the
   other does (`EquivariantStructure.pullback_stalkAction_eq_id_iff`,
   `EquivariantStructure.restrict_stalkAction_eq_id_iff`).
+* `EquivariantStructure.stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom`:
+  the stalk isomorphisms of `g` of a pulled-back structure are those of the original structure.
 
 ## References
 
@@ -226,6 +236,35 @@ theorem IsHom.stalkFunctor_map_comp_stalkAction (hφ : IsHom e₁ e₂ φ) {g : 
     ← germ_stalkAction e₂ hg V hV]
   exact Presheaf.stalkFunctor_map_germ_assoc ..
 
+/-- The square of `φ` and the isomorphisms of `g` (`EquivariantStructure.IsHom.comm`) commutes
+on the stalk at `ρ g x` exactly when `φ` commutes on stalks with the stalk isomorphisms
+`F_x ≅ F_{ρ g x}` of `g` (`TopCat.Presheaf.stalkIsoOfPushforwardIso`) of `e₁` and `e₂`. For
+`g` that fixes `x`, the latter is `EquivariantStructure.IsHom.stalkFunctor_map_comp_stalkAction`
+up to the identification of `F_{ρ g x}` with `F_x`. -/
+theorem stalkFunctor_map_pushforward_map_comp_iso_hom_eq_iff (φ : F₁ ⟶ F₂) (g : G) (x : Y) :
+    (Presheaf.stalkFunctor C (actionHom ρ g x)).map
+        ((Presheaf.pushforward C (actionHom ρ g)).map φ.hom ≫ (e₂.iso g).hom) =
+      (Presheaf.stalkFunctor C (actionHom ρ g x)).map ((e₁.iso g).hom ≫ φ.hom) ↔
+    (Presheaf.stalkFunctor C x).map φ.hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e₂.iso g) x).hom =
+      (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e₁.iso g) x).hom ≫
+        (Presheaf.stalkFunctor C (actionHom ρ g x)).map φ.hom := by
+  have hP := Presheaf.stalkPushforwardIso_hom (f := actionHom ρ g) (ρ g).isInducing F₁.obj x
+  -- the stalk map of `e₁.iso g`, for any proof that `actionHom ρ g` is inducing: with
+  -- `(ρ g).isInducing`, whose type is that one only by unfolding, `rw` cannot rewrite
+  have h₁ (hg : Topology.IsInducing (actionHom ρ g)) :
+      (Presheaf.stalkFunctor C (actionHom ρ g x)).map (e₁.iso g).hom =
+        (Presheaf.stalkPushforwardIso hg F₁.obj x).hom ≫
+          (Presheaf.stalkIsoOfPushforwardIso hg (e₁.iso g) x).hom := by
+    rw [Presheaf.stalkIsoOfPushforwardIso_def, Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc,
+      Functor.mapIso_hom]
+  refine Iff.trans (Eq.congr ?_ ?_)
+    (Iso.cancel_iso_hom_left (Presheaf.stalkPushforwardIso (ρ g).isInducing F₁.obj x) _ _)
+  · exact (Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom (ρ g).isInducing _ _ x).trans
+      (eq_whisker hP.symm _)
+  · exact (Functor.map_comp _ _ _).trans ((eq_whisker (h₁ (ρ g).isInducing) _).trans
+      (Category.assoc _ _ _))
+
 end IsHom
 
 end EquivariantStructure
@@ -240,6 +279,43 @@ variable {G : Type*} [Group G] {X Y : TopCat.{u}} {σ : G →* (X ≃ₜ X)} {ρ
   [(CategoryTheory.forget A).ReflectsIsomorphisms]
   {F : Y.Sheaf A} (e : EquivariantStructure ρ F)
 
+/-- On stalks, the isomorphism of `g` of the pullback `f^* F` is that of `F`: at a point `x`,
+Tau Ceti's `TopCat.Sheaf.stalkPullbackIso` carries the isomorphism from the stalk of `F` at `f x`
+to that at `ρ g (f x) = f (σ g x)`, induced by the isomorphism of `g` of `e`
+(`TopCat.Presheaf.stalkIsoOfPushforwardIso`), to the isomorphism from the stalk of `f^* F` at `x`
+to that at `σ g x`, induced by the isomorphism of `g` of `e.pullback f hf`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom (f : X ⟶ Y)
+    (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (x : X) :
+    (Sheaf.stalkPullbackIso A f F x).hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso (σ g).isInducing ((e.pullback f hf).iso g) x).hom =
+      (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e.iso g) (f x)).hom ≫
+        eqToHom (congrArg F.presheaf.stalk (hf g x).symm) ≫
+        (Sheaf.stalkPullbackIso A f F (σ g x)).hom := by
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
+    fun V hV ↦ ?_
+  have hx' : x ∈ (Opens.map (actionHom σ g)).obj ((Opens.map f).obj V) := by
+    rw [← map_map_actionHom_obj f hf]
+    exact hV
+  have hσx : f (σ g x) ∈ V := by
+    rw [hf]
+    exact hV
+  refine Eq.trans ?_ (Presheaf.germ_stalkIsoOfPushforwardIso_hom_assoc (ρ g).isInducing
+    (e.iso g) V (f x) hV _).symm
+  rw [Sheaf.germ_stalkPullbackIso_hom_assoc f F x _ hV, ← Presheaf.germ_res' _
+      (eqToHom (congrArg op (map_map_actionHom_obj f hf g V))) x hx', Category.assoc]
+  -- `refine`: the stalk isomorphism takes `IsInducing` of `σ g`, which is that of
+  -- `actionHom σ g` only by unfolding, so `rw` cannot rewrite it
+  refine Eq.trans (whisker_eq _ (whisker_eq _
+    (Presheaf.germ_stalkIsoOfPushforwardIso_hom (σ g).isInducing _ ((Opens.map f).obj V) x
+      hx'))) ?_
+  rw [pullbackPushforwardUnit_app_comp_pullback_iso_hom_app_assoc]
+  refine whisker_eq _ (Eq.symm ?_)
+  -- `exact`: the germs are at `ρ g (f x)` and `σ g x`, which are the points of the goal,
+  -- `actionHom ρ g (f x)` and `actionHom σ g x`, only by unfolding `actionHom`
+  exact (Presheaf.germ_comp_eqToHom_stalk_assoc F.presheaf (hf g x).symm V hV _).trans
+    (Sheaf.germ_stalkPullbackIso_hom f F (σ g x) V hσx)
+
 /-- On stalks, `g` acts on the pullback `f^* F` as it acts on `F`: for `g` that fixes `x`, and
 so fixes `f x`, Tau Ceti's `TopCat.Sheaf.stalkPullbackIso`, from the stalk of `F` at `f x` to
 that of `f^* F` at `x`, carries the action of `g` for `e` to its action for `e.pullback f hf`. -/
@@ -249,16 +325,15 @@ theorem stalkPullbackIso_hom_comp_pullback_stalkAction (f : X ⟶ Y)
     (Sheaf.stalkPullbackIso A f F x).hom ≫ (e.pullback f hf).stalkAction hx =
       e.stalkAction (show ρ g (f x) = f x by rw [← hf, hx]) ≫
         (Sheaf.stalkPullbackIso A f F x).hom := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
-    fun V hV ↦ ?_
-  have hx' : x ∈ (Opens.map (actionHom σ g)).obj ((Opens.map f).obj V) := by
-    rw [← map_map_actionHom_obj f hf]
-    exact hV
-  rw [Sheaf.germ_stalkPullbackIso_hom_assoc f F x _ hV, germ_stalkAction_assoc e _ V hV,
-    Sheaf.germ_stalkPullbackIso_hom, ← Presheaf.germ_res' _
-      (eqToHom (congrArg op (map_map_actionHom_obj f hf g V))) x hx', Category.assoc,
-    germ_stalkAction (e.pullback f hf) hx _ hx',
-    pullbackPushforwardUnit_app_comp_pullback_iso_hom_app_assoc]
+  rw [stalkAction_def, stalkAction_def]
+  -- `refine`: the stalk isomorphisms take `IsInducing` of `ρ g`, which is that of
+  -- `actionHom ρ g` only by unfolding, so `rw [Category.assoc]` cannot rewrite around them
+  refine (e.stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom_assoc f hf g x
+    _).trans ((Category.assoc _ _ _).trans
+      (Eq.trans (whisker_eq _ ?_) (Category.assoc _ _ _).symm))
+  exact (Category.assoc _ _ _).trans ((whisker_eq _
+    (eqToHom_iso_hom_naturality (fun x ↦ Sheaf.stalkPullbackIso A f F x) hx)).trans
+      (eqToHom_trans_assoc _ _ _))
 
 /-- For `g` that fixes `x`, `g` acts on the stalk of the pullback `f^* F` at `x` by the identity
 exactly when it acts on the stalk of `F` at `f x` by the identity. -/
