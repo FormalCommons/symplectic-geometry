@@ -7,13 +7,53 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.FlatCoefficients
-public import TauCeti.Algebra.Homology.Embedding.MapExtend
 public import SymplecticGeometry.Algebra.Homology.Embedding.MapExtendHomology
 
 /-!
 # Relative cones with coefficients in a flat module
 
-TODO
+Let `k` be a commutative ring and `V` a flat `k`-module. This file identifies the K-presheaf
+`K ↦ H⁰` of the relative cone `SymplecticGeometry.relativeConeKPresheafOf (ModuleCat.of k k) N Z p`,
+tensored on the right with `V`, with `K ↦ H⁰` of the relative cone with coefficients `V`
+(`SymplecticGeometry.relativeConeHomologyZeroTensorIso`). It is the form for relative cones of
+`TauCeti.localHomologyTensorIso`, in
+`SymplecticGeometry/AlgebraicTopology/Singular/FlatCoefficients.lean`,
+and it agrees with it on the relative term: after the maps that the inclusion `inr` of the second
+term `C_(p - •)(M, M ∖ Z K)` into the cone induces on `H⁰`, the identification is
+`TauCeti.localHomologyTensorIso` for `Hₘ(M, M ∖ Z K)`, `p = m`, read through
+`TauCeti.localChainKPresheafHomologyIsoOf`
+(`SymplecticGeometry.whiskerRight_mappingConeInr_comp_relativeConeHomologyZeroTensorIso_hom`).
+
+The identification is built on chains, for any right exact coproduct-preserving functor `F` of
+coefficients:
+
+* `TauCeti.localChainKPresheafMapCoefficientsIso`: the K-presheaf of relative chains
+  `K ↦ C_(p - •)(M, M ∖ Z K; R)`, mapped termwise by `F`, is the one with coefficients `F R`. At
+  each `K` it is Tau Ceti's `HomologicalComplex.mapExtendIso`, which commutes `F` with the
+  extension from `ℕ` to `ℤ`, followed by the identification `SSetPair.mapChainComplexIso` of
+  relative chains;
+* `TauCeti.localChainKPresheafCoefficientIso`: the isomorphism of these K-presheaves induced by an
+  isomorphism of coefficients;
+* `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso` and
+  `SymplecticGeometry.relativeConeKPresheafOfCoefficientIso`: the same for relative cones, through
+  Tau Ceti's `NatTrans.mappingConeFunctorCompMapHomologicalComplexIso` and the maps of mapping cone
+  functors `NatTrans.mappingConeFunctorMapIso`. Both commute with the inclusions `inr` of the
+  relative chains of `M` into the cones.
+
+For `F = - ⊗ V`, which is exact since `V` is flat (Tau Ceti's
+`TauCeti.ModuleCat.preservesHomology_tensorRight`), the functor commutes with cohomology
+(`Functor.mapHomologicalComplexCompHomologyFunctorIso`), and the left unitor `k ⊗ V ≅ V` changes
+the coefficients to `V`, as in `TopPair.singularHomologyTensorIso`. The comparison with local
+homology uses `HomologicalComplex.mapHomologicalComplexCompHomologyFunctorIso_inv_app_extend`, in
+`SymplecticGeometry/Algebra/Homology/Embedding/MapExtendHomology.lean`.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.A.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4), for
+  the relative cones.
 -/
 
 public section
@@ -34,6 +74,21 @@ variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A]
   [PreservesFiniteColimits F] (R : A)
   {X : TopCat.{w}} {M : Type w} [TopologicalSpace M] (Z : Compacts X →o Set M) (p : ℤ)
 
+/-- The extension to `ℤ` of `SSetPair.mapChainComplexIso`, after Tau Ceti's
+`HomologicalComplex.mapExtendIso`, is natural in the pair. -/
+private lemma map_extendMap_chainComplexMap_comp_mapExtendIso_hom {P Q : SSetPair.{w}}
+    (f : P ⟶ Q) :
+    (F.mapHomologicalComplex _).map
+        (extendMap (SSetPair.chainComplexMap f R) (ComplexShape.embeddingUpIntLE p)) ≫
+        (mapExtendIso F _ _).hom ≫ extendMap (SSetPair.mapChainComplexIso F R Q).hom _ =
+      ((mapExtendIso F _ _).hom ≫ extendMap (SSetPair.mapChainComplexIso F R P).hom _) ≫
+        extendMap (SSetPair.chainComplexMap f (F.obj R)) _ :=
+  (mapExtendIso_hom_naturality_assoc F _ _ _).trans
+    (congrArg ((mapExtendIso F _ _).hom ≫ ·) ((extendMap_comp _ _ _).symm.trans
+      ((congrArg (extendMap · _)
+        (SSetPair.map_chainComplexMap_comp_mapChainComplexIso_hom F R f)).trans
+        (extendMap_comp _ _ _)))) |>.trans (Category.assoc _ _ _).symm
+
 /-- The K-presheaf of relative chains `K ↦ C_(p - •)(M, M ∖ Z K; R)`, mapped termwise by a right
 exact coproduct-preserving functor `F`, is the same K-presheaf with coefficients `F R`. At `K` it
 is Tau Ceti's `HomologicalComplex.mapExtendIso`, followed by the extension of the identification
@@ -46,11 +101,7 @@ def localChainKPresheafMapCoefficientsIso :
         (SSetPair.mapChainComplexIso F R _))
     fun {K L} h ↦ by
       simp only [Functor.comp_map, localChainKPresheaf_map, localChainRestriction_def]
-      exact (mapExtendIso_hom_naturality_assoc F _ _ _).trans
-        (congrArg ((mapExtendIso F _ _).hom ≫ ·) ((extendMap_comp _ _ _).symm.trans
-          ((congrArg (extendMap · _)
-            (SSetPair.map_chainComplexMap_comp_mapChainComplexIso_hom F R _)).trans
-            (extendMap_comp _ _ _)))) |>.trans (Category.assoc _ _ _).symm
+      exact map_extendMap_chainComplexMap_comp_mapExtendIso_hom F R p _
 
 lemma localChainKPresheafMapCoefficientsIso_hom_app (K : (Compacts X)ᵒᵖ) :
     (localChainKPresheafMapCoefficientsIso F R Z p).hom.app K =
@@ -72,11 +123,7 @@ lemma whiskerRight_localChainKPresheafMap_comp_localChainKPresheafMapCoefficient
   rw [NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerRight_app,
     localChainKPresheafMapCoefficientsIso_hom_app, localChainKPresheafMapCoefficientsIso_hom_app,
     localChainKPresheafMap_app, localChainKPresheafMap_app, localChainMap_def, localChainMap_def]
-  exact (mapExtendIso_hom_naturality_assoc F _ _ _).trans
-    (congrArg ((mapExtendIso F _ _).hom ≫ ·) ((extendMap_comp _ _ _).symm.trans
-      ((congrArg (extendMap · _)
-        (SSetPair.map_chainComplexMap_comp_mapChainComplexIso_hom F R _)).trans
-        (extendMap_comp _ _ _)))) |>.trans (Category.assoc _ _ _).symm
+  exact map_extendMap_chainComplexMap_comp_mapExtendIso_hom F R p _
 
 end MapCoefficients
 
@@ -243,7 +290,6 @@ def relativeConeHomologyZeroTensorIso :
       (relativeConeKPresheafOfMapCoefficientsIso N Z p (tensorRight V) (ModuleCat.of k k) ≪≫
         relativeConeKPresheafOfCoefficientIso N Z p (λ_ V)) _
 
-
 lemma relativeConeHomologyZeroTensorIso_hom_app (K : (Compacts Y)ᵒᵖ) :
     (relativeConeHomologyZeroTensorIso N Z p V).hom.app K =
       ((tensorRight V).mapHomologicalComplexCompHomologyFunctorIso _ 0).inv.app _ ≫
@@ -252,12 +298,14 @@ lemma relativeConeHomologyZeroTensorIso_hom_app (K : (Compacts Y)ᵒᵖ) :
             (relativeConeKPresheafOfCoefficientIso N Z p (λ_ V)).hom.app K) 0 := by
   simp [relativeConeHomologyZeroTensorIso, homologyMap_comp]
 
-/-- The square of `SymplecticGeometry.whiskerRight_mappingConeInr_comp_relativeConeHomologyZeroTensorIso_hom`
-on the relative chains of a pair, in the degree `0 = p - m`. -/
+/-- The step of
+`SymplecticGeometry.whiskerRight_mappingConeInr_comp_relativeConeHomologyZeroTensorIso_hom` on the
+relative chains of a pair, in the degree `0 = p - m`. -/
 private lemma homologyMap_extend_singularHomologyTensorIso (P : TopPair.{w}) (m : ℕ)
     (hm : p - m = 0) :
     ((tensorRight V).mapHomologicalComplexCompHomologyFunctorIso (.up ℤ) 0).inv.app
-        ((P.singularChainComplex (𝟙_ (ModuleCat.{w} k))).extend (ComplexShape.embeddingUpIntLE p)) ≫
+        ((P.singularChainComplex (𝟙_ (ModuleCat.{w} k))).extend
+          (ComplexShape.embeddingUpIntLE p)) ≫
       homologyMap ((mapExtendIso (tensorRight V) (P.singularChainComplex (𝟙_ (ModuleCat.{w} k)))
           (ComplexShape.embeddingUpIntLE p)).hom ≫
           extendMap (SSetPair.mapChainComplexIso (tensorRight V) _ (TopPair.toSSetPair.obj P)).hom
@@ -267,7 +315,8 @@ private lemma homologyMap_extend_singularHomologyTensorIso (P : TopPair.{w}) (m 
     (tensorRight V).map ((P.singularChainComplex (𝟙_ (ModuleCat.{w} k))).extendHomologyIso
         (ComplexShape.embeddingUpIntLE p) hm).hom ≫
       (P.singularHomologyTensorIso V m).hom ≫
-        ((P.singularChainComplex V).extendHomologyIso (ComplexShape.embeddingUpIntLE p) hm).inv := by
+        ((P.singularChainComplex V).extendHomologyIso (ComplexShape.embeddingUpIntLE p)
+          hm).inv := by
   rw [TopPair.singularHomologyTensorIso_hom, TopPair.singularHomologyMapCoefficientsIso_def,
     SSetPair.homologyMapCoefficientsIso_hom, TopPair.singularHomologyCoefficientMap_def]
   simp only [Category.assoc]
@@ -302,16 +351,21 @@ theorem whiskerRight_mappingConeInr_comp_relativeConeHomologyZeroTensorIso_hom (
         (localChainKPresheafCoefficientIso (λ_ V) Z p).hom ≫
           NatTrans.mappingConeInr (relativeConeInclusion V N Z p) :=
     (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-      (whiskerRight_mappingConeInr_comp_relativeConeKPresheafOfMapCoefficientsIso_hom N Z p _ _)).trans
+      (whiskerRight_mappingConeInr_comp_relativeConeKPresheafOfMapCoefficientsIso_hom
+        N Z p _ _)).trans
         ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
           (mappingConeInr_comp_relativeConeKPresheafOfCoefficientIso_hom N Z p _))))
   ext K : 2
+  -- The objects of the composites are stated through `ModuleCat.of k k` on one side and
+  -- `𝟙_ (ModuleCat k)` on the other, which agree only after unfolding, so `rw` and `simp` do
+  -- not see the composites; `erw` does.
   erw [NatTrans.comp_app]
   rw [Functor.whiskerRight_app, Functor.whiskerRight_app, relativeConeHomologyZeroTensorIso_hom_app]
   erw [((tensorRight V).mapHomologicalComplexCompHomologyFunctorIso _ 0).inv.naturality_assoc]
   have keyK : ((tensorRight V).mapHomologicalComplex _).map
       ((NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) N Z p)).app K) ≫
-        (relativeConeKPresheafOfMapCoefficientsIso N Z p (tensorRight V) (ModuleCat.of k k)).hom.app K ≫
+        (relativeConeKPresheafOfMapCoefficientsIso N Z p (tensorRight V)
+          (ModuleCat.of k k)).hom.app K ≫
           (relativeConeKPresheafOfCoefficientIso N Z p (λ_ V)).hom.app K =
       (localChainKPresheafMapCoefficientsIso (tensorRight V) (ModuleCat.of k k) Z p).hom.app K ≫
         (localChainKPresheafCoefficientIso (λ_ V) Z p).hom.app K ≫
