@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.NodeChart
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.ProdMap
 import TauCeti.Geometry.Manifold.Distribution.Submersion
@@ -86,6 +87,8 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
   real dimension two.
 * `SymplecticGeometry.NodalCurveFamily.IsHolomorphicAt.comp`: precomposition with a map of
   Riemann surfaces whose differential is complex linear keeps holomorphy.
+* `SymplecticGeometry.NodalCurveFamily.IsHolomorphicAt.comp_mdifferentiableAt`: so does
+  precomposition with a holomorphic map of Riemann surfaces.
 * `SymplecticGeometry.NodalCurveFamily.IsHolomorphicAt.congr_of_eventuallyEq`: holomorphy at a
   point depends only on the map near that point.
 
@@ -469,6 +472,16 @@ theorem congr_of_eventuallyEq {f' : N → Y} (hf : F.IsHolomorphicAt f z) (h : f
     ⟨hf.mdifferentiableAt.congr_of_eventuallyEq h, hv, fun w ↦ ?_⟩
   rw [hD]
   exact (hf.mfderiv_I_smul w).trans (key _ h.eq_of_nhds.symm _ _ (hD w).symm).symm
+
+/-- **Precomposition with a holomorphic map keeps holomorphy.** If `f` is holomorphic at `g z'`,
+and `g : N' → N`, a map between spaces charted on `ℂ`, is complex differentiable at `z'`, then
+`f ∘ g` is holomorphic at `z'`. -/
+theorem comp_mdifferentiableAt {g : N' → N} {z' : N'} (hf : F.IsHolomorphicAt f (g z'))
+    (hg : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g z') :
+    F.IsHolomorphicAt (f ∘ g) z' := by
+  refine hf.comp ?_
+    (isComplexLinear_of_apply fun w ↦ hg.mfderiv_modelWithCornersSelf_smul ℝ Complex.I w)
+  simpa only [modelWithCornersSelf_restrictScalars] using hg.restrictScalars ℝ
 
 end IsHolomorphicAt
 
