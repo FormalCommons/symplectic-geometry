@@ -71,10 +71,10 @@ then by the merge step at `a`, and in the end for all the components
 (`WellFounded.exists_strictMono_forall_of_forall_exists_comp`). This works since a constant level
 of a tree of rescaled differences stays one along a further subsequence
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`). The levels of
-the tree of a child are carried into the merged tree by its embedding
-(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.map_isLevelMap`). The readings
-and centres of the levels of the fixed tree of `d` come from the merge step at `d`, so the
-source of such a level says only that there are some
+the tree of a child are carried into the merged tree by its embedding as a full subtree
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsConstRescaledLevel.map_isFullSubtreeEmbedding`).
+The readings and centres of the levels of the fixed tree of `d` come from the merge step at
+`d`, so the source of such a level says only that there are some
 (`Trajectory.SphereBubbleTreeLimit.IsLevelReadings`, `AllChildren.lean`).
 
 The identification is stated through `SymplecticGeometry.Floer.HasSameSpheres`, and the sums
@@ -476,8 +476,8 @@ theorem exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAnce
       rcases hVcov ⟨b, hb, hPb⟩ j with ⟨d, hbd, c, rfl⟩ | hj
       · obtain ⟨c', hc'⟩ := hι'K d b ⟨hb, hPb⟩ hbd c
         exact .inl ⟨d, hab.trans hbd, c', hc'⟩
-      · exact .inr (((hj.comp_strictMono hφ).map_isLevelMap
-          (m.isFullSubtreeEmbedding_ιK ⟨b, hb, hPb⟩).toIsLevelMap).mono id
+      · exact .inr (((hj.comp_strictMono hφ).map_isFullSubtreeEmbedding
+          (m.isFullSubtreeEmbedding_ιK ⟨b, hb, hPb⟩)).mono id
           fun _ _ h ↦ h.of_isAncestor hab)
     · -- A constant level of a tree of rescaled differences at `a`.
       exact .inr (hX.mono (fun s ↦ ⟨a, s⟩) fun _ _ hz ↦

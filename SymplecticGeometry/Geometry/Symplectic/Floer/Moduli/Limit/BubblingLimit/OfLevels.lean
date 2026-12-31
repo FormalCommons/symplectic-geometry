@@ -333,9 +333,9 @@ theorem tree_sphere_ofLevels_image_of {i : Fin (k + 1)} {z : ℝ × ℝ}
 /-- **The levels of the tree of the limit at a point.** The levels of the tree of the limit at
 the image `(z.1, ↑z.2)` of a point `z` of `Z (lev i) ∪ P i` match those of the tree `R i z` along
 an equivalence `ε` that, in each direction, is a full subtree embedding: it keeps bubbling points,
-parents and spheres, and covers children. So `IsFullSubtreeEmbedding.toIsLevelMap` and
-`BubbleLevelTree.IsConstRescaledLevel.map_isLevelMap` carry the source of a level of `R i z` to
-its image in the tree of the limit, and back. -/
+parents and spheres, and covers children. So
+`BubbleLevelTree.IsConstRescaledLevel.map_isFullSubtreeEmbedding` carries the source of a level
+of `R i z` to its image in the tree of the limit, and back. -/
 theorem exists_equiv_isFullSubtreeEmbedding_ofLevels_image {i : Fin (k + 1)} {z : ℝ × ℝ}
     (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i) :
     ∃ ε : ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P
