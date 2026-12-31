@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.PreTrajectory
-import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderLog
+import SymplecticGeometry.Analysis.Matrix.ContDiff
 
 /-!
 # The branch maps of a pre-trajectory at a bubble node
@@ -56,8 +56,7 @@ coordinate stays in the punctured domain.
   `SymplecticGeometry.Floer.PreTrajectory.exists_pos_contDiffOn_branchMap`: the branch maps are
   smooth as real maps where they read `x.u` in the chart, so on such a disc about `0`. On a
   cylinder this reads `x.u` in the coordinates `(s, t)` of `TrajectoryDomain.cylinderPoint`
-  through a smooth local inverse of the cylinder exponential
-  (`Complex.exists_contDiffAt_cylinderExp_mk_eq`).
+  smoothly in `w` (`TrajectoryDomain.exists_contDiffAt_cylinderPoint_eq`).
 
 ## References
 
@@ -201,9 +200,8 @@ point of the centred coordinate lies in the punctured domain and the value of `x
 the source of the extended chart at the value at the node, the branch map is smooth at `w` as a
 real map. This holds for a flag point at `∞` as well as for a finite one. On a sphere, `x.u` is
 smooth through `PreTrajectory.sphereMap`; on a cylinder, the finite nonzero point of the
-coordinate is carried to the coordinates `(s, t)` of `TrajectoryDomain.cylinderPoint` by a
-smooth local inverse of the cylinder exponential (`Complex.exists_contDiffAt_cylinderExp_mk_eq`),
-in which `x.u` is smooth. -/
+coordinate has coordinates `(s, t)` of `TrajectoryDomain.cylinderPoint` that are smooth in it
+(`TrajectoryDomain.exists_contDiffAt_cylinderPoint_eq`), and `x.u` is smooth in those. -/
 theorem contDiffAt_branchMap {w : ℂ}
     (h : Quotient.mk _ (x.domain.centeredPoint (f.val, b) w) ∈ x.domain.punctured)
     (hs : x.u ⟨_, h⟩ ∈ (extChartAt I (x.u (x.domain.nodePoint f))).source) :
@@ -215,10 +213,10 @@ theorem contDiffAt_branchMap {w : ℂ}
   rw [← contMDiffAt_iff_contDiffAt]
   by_cases hv : (flagPoint x.domain.data (f.val, b)).1 ∈ range x.domain.cylinders
   · -- On a cylinder: the point of `w'` is finite and nonzero, so it has coordinates `(s, t)`
-    -- given by a smooth local inverse of the cylinder exponential.
+    -- that depend smoothly on it.
     obtain ⟨i, hi⟩ := hv
     have hq (j : Fin 2) : ContDiff ℂ (⊤ : ℕ∞) fun w' : ℂ ↦ (Z *ᵥ ![w', 1]) j :=
-      x.domain.contDiff_centeredCoord_mulVec_apply (f.val, b) j
+      Matrix.contDiff_mulVec_vecCons_one_apply Z j
     have hpt (w' : ℂ) : x.domain.centeredPoint (f.val, b) w' =
         ⟨x.domain.cylinders i, OnePoint.ofHomogeneous (Z *ᵥ ![w', 1])⟩ := by
       rw [StableCurve.TreeCurve.centeredPoint_def, hi]
@@ -234,13 +232,13 @@ theorem contDiffAt_branchMap {w : ℂ}
         ⟨x.domain.cylinders i, (g w : OnePoint ℂ)⟩ := by
       rw [hpt, OnePoint.ofHomogeneous_eq_coe_div hq₁]
     have hg₀ : g w ≠ 0 := fun h0 ↦ hpunct.1 (by rw [← hpt, hgw, h0])
-    obtain ⟨ψ, hψ, hψeq⟩ := Complex.exists_contDiffAt_cylinderExp_mk_eq hg₀ (n := (⊤ : ℕ∞))
+    obtain ⟨ψ, hψ, hψeq⟩ := x.domain.exists_contDiffAt_cylinderPoint_eq i hg₀ (n := (⊤ : ℕ∞))
     -- Near `w`, the point of `w'` is the point of the cylinder with coordinates `ψ (g w')`.
     have hmk : ∀ᶠ w' in 𝓝 w, (Quotient.mk _ (x.domain.centeredPoint (f.val, b) w') :
         GluedCurve x.domain.data) = x.domain.cylinderPoint i (ψ (g w')) := by
       filter_upwards [((hq 1).continuous.continuousAt (x := w)).eventually_ne hq₁,
         hg.continuousAt.eventually hψeq] with w' h1 h2
-      rw [TrajectoryDomain.coe_cylinderPoint, h2, hpt, OnePoint.ofHomogeneous_eq_coe_div h1]
+      rw [h2, hpt, OnePoint.ofHomogeneous_eq_coe_div h1]
     have heq : ∀ᶠ w' in 𝓝 w, x.branchMap f b w' =
         extChartAt I c (x.u (x.domain.cylinderPoint i (ψ (g w')))) := by
       filter_upwards [hmk] with w' hw'
