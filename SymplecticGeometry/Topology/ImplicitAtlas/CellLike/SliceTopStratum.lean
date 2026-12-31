@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientatio
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 
 /-!
@@ -260,10 +261,9 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
     (Z := TopCat.of (jY ⁻¹' D)) (f := ofHom φ') (g := ofHom φC.toContinuousMap) (h := ofHom φJ)
     (by ext; rfl), (Iso.eq_comp_inv _).2 hslice]
   -- the twist by the identity of `E_(J∖I)` is the identity
-  have hbc : ((LinearEquiv.refl ℤ (orientationModule ((α : (J \ I : Finset A)) → E α))).baseChange
-      ℤ k _ _).symm.toLinearMap = LinearMap.id := by ext x; simp
-  simp only [LinearEquiv.orientationModuleEquiv_refl, hbc, ModuleCat.ofHom_id,
-    MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp]
+  simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
+    LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap, ModuleCat.ofHom_id, MonoidalClosed.pre_id,
+    sheafCompose_id, NatTrans.id_app, Category.id_comp]
   -- on the left, merge the twist moved past `φJ` with the one moved past `φ'` and `φC`
   simp only [Functor.map_comp, Category.assoc]
   rw [Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
@@ -279,10 +279,9 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
   rw [orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _ (by interior_tac)]
   -- on the left, move the equality of the two orientation sheaves of `Y_J^t°` forward, past the
   -- identifications of iterated pullbacks, where it meets its inverse and cancels
-  have hn := fun {X₁ Y₁ Z₁ : TopCat.{u}} {f₁ : X₁ ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁} {h₁} (e : f₁ ≫ g₁ = h₁)
-      {F₁ F₂} (φ : F₁ ⟶ F₂) ↦ ((CommSq.mk (Sheaf.pullbackCompIsoOfEq_inv_naturality
-        (A := ModuleCat.{u} k) e φ)).map (sheafCompose (Opens.grothendieckTopology X₁) (𝕆 I J))).w
-  rw [reassoc_of% hn (φ := eqToHom _), reassoc_of% hn (φ := (Sheaf.pullback _ _).map (eqToHom _)),
+  rw [Sheaf.map_pullbackCompIsoOfEq_inv_naturality_assoc (sheafCompose _ (𝕆 I J)) _ (eqToHom _),
+    Sheaf.map_pullbackCompIsoOfEq_inv_naturality_assoc (sheafCompose _ (𝕆 I J)) _
+      ((Sheaf.pullback _ _).map (eqToHom _)),
     ← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (𝕆 I J) (f := ofHom φ')
     ((Sheaf.pullback _ _).map ((Sheaf.pullback _ _).map (eqToHom _))),
     Sheaf.map_map_pullback_map_eqToHom_comp_pullbackCompIsoOfEq_assoc (sheafCompose _ (𝕆 I J))

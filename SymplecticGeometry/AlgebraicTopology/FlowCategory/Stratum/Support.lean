@@ -28,8 +28,9 @@ the support exactly when one of its strata has factors whose objects are all not
   and `FlowModule.strata_eq_empty_iff`: it has none exactly when `t` is not.
 * `FlowModule.prod_mem_strata`, `FlowModule.face_mem_strata`: the product of strata of `W` along
   a product of triples, and the face of a stratum of `W`, are strata of `W`;
-  `FlowModule.prod_mem_strata_iff`: such a product is a stratum of `W` exactly when both factors
-  are.
+  `FlowModule.prod_mem_strata_iff`, `FlowModule.face_mem_strata_iff`: such a product is a stratum
+  of `W` exactly when both factors are, and such a face exactly when the stratum it comes from
+  is.
 * `FlowModule.strata_subset_of_support_subset`: a flow module with a smaller support has fewer
   strata.
 * `FlowModule.mem_support_iff_exists_stratum`: a triple is in the support of `W` exactly when
@@ -152,6 +153,13 @@ theorem prod_mem_strata_iff (h : t.IsProd t₁ t₂) {s₁ : Stratum t₁} {s₂
 theorem face_mem_strata (h : t.IsFace k t') {s : Stratum t'} (hs : s ∈ W.strata empty t') :
     s.face h ∈ W.strata empty t := by
   rwa [mem_strata_iff, Stratum.factors_face]
+
+/-- The face of a stratum along a face of triples is a stratum of `W` exactly when the stratum is
+one: the two have the same factors. -/
+@[simp]
+theorem face_mem_strata_iff (h : t.IsFace k t') {s : Stratum t'} :
+    s.face h ∈ W.strata empty t ↔ s ∈ W.strata empty t' := by
+  rw [mem_strata_iff, mem_strata_iff, Stratum.factors_face]
 
 /-- A triple is in the support of a flow module exactly when it has a stratum none of whose
 factors has an `empty` object [Pardon2016, §7.1]. -/

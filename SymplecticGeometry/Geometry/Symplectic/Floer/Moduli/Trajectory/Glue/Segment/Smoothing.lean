@@ -67,10 +67,9 @@ variable {D : TrajectoryDomain} {k k' : Fin (D.length + 2)} {a : Fin D.length �
         (D.data.contractClass {f | D.glueParam a t f ≠ 0} '' D.segmentSet k k'))) (Fin 2))
   (hm' : ∀ l, (D.toTreeCurve.smoothing (D.glueParam a t) h
       D.eq_of_det_specialVector_eq_zero).restrictIncl _ (m'.point l) =
-    ⟨(D.toTreeCurve.smoothingComponentEquiv _ h D.eq_of_det_specialVector_eq_zero).symm
-        (D.data.contractClass _ ((D.segmentMarking hk).point l).1.val),
-      D.toTreeCurve.smoothingMoebius D.centeredCoord (D.glueParam a t)
-          ((D.segmentMarking hk).point l).1.val •
+    D.toTreeCurve.smoothingNormalizationMap (D.glueParam a t) h
+      D.eq_of_det_specialVector_eq_zero
+      ⟨((D.segmentMarking hk).point l).1.val,
         OnePoint.ofHomogeneous ((D.segment k k' hk).specialVector (.inr l))⟩)
 
 /-- **The smoothing of the segment is the restriction of the smoothing of `D`.** Let `k < k'` be

@@ -237,7 +237,7 @@ theorem gluedCurveHomeomorph_smoothingIncl_zero (p : Σ _ : C.V, OnePoint ℂ) :
     (C.smoothingZeroIso h hy).toIso.gluedCurveHomeomorph (C.smoothingIncl 0 h hy p) =
       Quotient.mk _ p := by
   obtain ⟨u, z⟩ := p
-  rw [smoothingIncl_def, ← smoothingZeroComponentEquiv_symm_apply,
+  rw [smoothingIncl_def, smoothingNormalizationMap_def, ← smoothingZeroComponentEquiv_symm_apply,
     NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso, smoothingMoebius_zero,
     one_smul, smoothingZeroIso_mk]
 
