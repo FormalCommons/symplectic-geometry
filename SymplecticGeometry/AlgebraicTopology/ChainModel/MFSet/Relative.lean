@@ -202,12 +202,7 @@ theorem intChainsRetraction_intChainsLof {f : C(X, X')} {n : ℕ}
     intChainsRetraction f n (Family.intChainsLof g z) =
       Family.intChainsLof (CellMapFamily.preimage g hg) z := by
   classical
-  rw [intChainsRetraction, Family.intChainsLift_intChainsLof]
-  -- `rw [dite_eq_left hg]` fails: the type of the branch depends on `hg` through the
-  -- non-reducible `CellMapFamily.preimage`, so the motive is not type-correct for `rw`.
-  exact DFunLike.congr_fun
-      (dite_eq_left (α := (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] (Y.cellMapFamily X).intChains n)
-    (t := fun hg => Family.intChainsLof (CellMapFamily.preimage g hg)) hg) z
+  rw [intChainsRetraction, Family.intChainsLift_intChainsLof, dite_eq_left hg]
 
 /-- The retraction vanishes on the summand of a generator whose map does not factor through
 `f`. -/
@@ -217,10 +212,8 @@ theorem intChainsRetraction_intChainsLof_of_notMem {f : C(X, X')} {n : ℕ}
     (hg : g.val ∉ Set.range f.comp) (z : (Y.cell g.idx).orientation ⊤) :
     intChainsRetraction f n (Family.intChainsLof g z) = 0 := by
   classical
-  rw [intChainsRetraction, Family.intChainsLift_intChainsLof]
-  -- `rw [dite_eq_right hg]` fails: the type of the branch depends on `hg` through the
-  -- non-reducible `CellMapFamily.preimage`, so the motive is not type-correct for `rw`.
-  exact (LinearMap.congr_fun (dite_eq_right hg) z).trans (by simp)
+  rw [intChainsRetraction, Family.intChainsLift_intChainsLof, dite_eq_right hg]
+  simp
 
 /-- The retraction is a left inverse of the map of chains induced by an injective map. -/
 theorem intChainsRetraction_comp_intChainsMap {f : C(X, X')} (hf : Function.Injective f)
