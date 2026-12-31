@@ -60,7 +60,7 @@ theorem smoothSingularHomologyIso_hom_comp_homologyMap_coefficients {R R' : C} (
           (((SSet.chainComplexFunctor C).map g).app (smoothSingularSubcomplex I M : SSet)) n ≫
         (smoothSingularHomologyIso I M R' n).hom := by
   rw [smoothSingularHomologyIso_hom, smoothSingularHomologyIso_hom]
-  exact (SSet.homologyMap_coefficient_naturality (smoothSingularSubcomplex I M).ι g n).symm
+  exact SSet.homologyMap_coefficient_naturality (smoothSingularSubcomplex I M).ι g n
 
 /-- The class of a singular cocycle `ψ` evaluates, under the Kronecker map, on the image under the
 smoothing isomorphism of the class of a smooth cycle `z` to `ψ` on `z`. -/

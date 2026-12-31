@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary.Basic
 public import Mathlib.Analysis.Convex.Star
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.System

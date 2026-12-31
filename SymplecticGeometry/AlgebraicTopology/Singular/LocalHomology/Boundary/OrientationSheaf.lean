@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.InteriorUnion
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Interior.Union
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.BoundaryMap
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary.Map
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic

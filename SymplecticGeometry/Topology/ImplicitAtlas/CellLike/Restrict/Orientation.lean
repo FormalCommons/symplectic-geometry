@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Footprint
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Swap
 import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
@@ -34,7 +34,7 @@ field to an equation of `σ`:
 
 The left side of the field, pushed forward and composed in the same way, is written with `σ` and
 `o` by `pushforward_map_restrictNormalIso_comp_regStratumSliceNormalOrientationIso_hom` of
-`CellLike/Orientation.lean`. The proof puts the middle morphism of the field into
+`CellLike/Orientation/Basic.lean`. The proof puts the middle morphism of the field into
 `pushforward_map_sheafComposeIhomCompIhomIso_hom_app_comp_restrictNormalIso_hom` (the outer layers)
 and rewrites it with
 `pushforward_map_regLocusSliceInterNormalOrientationIso_restrictAtlas_hom_comp_footprint`

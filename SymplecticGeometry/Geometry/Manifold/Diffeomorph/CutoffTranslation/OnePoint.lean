@@ -37,6 +37,9 @@ homeomorphism, and no smooth structure on `OnePoint E` is used here.
 * `SymplecticGeometry.cutoffTranslationOnePoint_eventuallyEq_id`,
   `cutoffTranslationOnePoint_symm_eventuallyEq_id`: on a proper space, the extension and its
   inverse are the identity near `∞`.
+* `SymplecticGeometry.cutoffTranslationOnePoint_eventuallyEq_id_coe`,
+  `cutoffTranslationOnePoint_symm_eventuallyEq_id_coe`: the extension and its inverse are the
+  identity near each point of `E` outside the closed balls of radius `χ.rOut`.
 -/
 
 public section
@@ -97,6 +100,24 @@ theorem cutoffTranslationOnePoint_symm_coe {n : ℕ∞} (hn : 1 ≤ n) (z : E) :
 theorem cutoffTranslationOnePoint_symm_infty :
     (cutoffTranslationOnePoint χ a d hL hd).symm ∞ = ∞ := by
   rw [Homeomorph.symm_apply_eq, cutoffTranslationOnePoint_infty]
+
+/-- Near each point of `E` outside the closed balls of radius `χ.rOut`, the extension of the
+cut-off translation to `OnePoint E` is the identity. -/
+theorem cutoffTranslationOnePoint_eventuallyEq_id_coe {p : E}
+    (hp : p ∉ ⋃ i, closedBall (a i) χ.rOut) :
+    cutoffTranslationOnePoint χ a d hL hd =ᶠ[𝓝 (p : OnePoint E)] id := by
+  rw [OnePoint.nhds_coe_eq, EventuallyEq, eventually_map]
+  filter_upwards [cutoffDisplacement_eventuallyEq_zero (d := d) hp] with z hz
+  rw [cutoffTranslationOnePoint_coe, hz, Pi.zero_apply, add_zero, id]
+
+/-- Near each point of `E` outside the closed balls of radius `χ.rOut`, the inverse of the
+extension of the cut-off translation to `OnePoint E` is the identity. -/
+theorem cutoffTranslationOnePoint_symm_eventuallyEq_id_coe {p : E}
+    (hp : p ∉ ⋃ i, closedBall (a i) χ.rOut) :
+    (cutoffTranslationOnePoint χ a d hL hd).symm =ᶠ[𝓝 (p : OnePoint E)] id := by
+  rw [OnePoint.nhds_coe_eq, EventuallyEq, eventually_map]
+  filter_upwards [cutoffTranslation_symm_eventuallyEq_id hL hd (n := 1) le_rfl hp] with z hz
+  rw [cutoffTranslationOnePoint_symm_coe hL hd le_rfl, hz, id, id]
 
 section ProperSpace
 

@@ -229,7 +229,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    `CellLikeStratification` carries no orientation lines, so each atlas
    also carries the orientation data of *Stratified virtual complexes*
    (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`,
-   `Topology/ImplicitAtlas/CellLike/Orientation.lean`), and the field
+   `Topology/ImplicitAtlas/CellLike/Orientation/Basic.lean`), and the field
    `orientation_model` asks that it be the model's at the top stratum
    $\mathfrak s$, where $G$ is empty: its line is $\mathbb Z$, through
    some isomorphism, and under it each `normalIso I ⊤` is the
@@ -863,7 +863,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    Blocked by 1.
 3. **Flow category diagrams.** `Basic.lean`. Blocked by 2.
 4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3,
-   by 13, by 14 and by `CellLike/Orientation.lean` of *Stratified virtual
+   by 13, by 14 and by `CellLike/Orientation/Basic.lean` of *Stratified virtual
    complexes*.
 5. **Coherent orientations.** `Orientation.lean`. Blocked by 4, by
    `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` of *Virtual fundamental

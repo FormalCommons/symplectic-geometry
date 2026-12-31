@@ -90,7 +90,7 @@ theorem restrictScalarsHomologyMap_int_apply (X : TopCat.{0}) (n : ℕ)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h1 h2 h5
   have hw : ((K.sc n).mapCyclesIso (ModuleCat.restrictScalars (Int.castRingHom ℤ))).hom
       (cyclesMap φ n z) = cyclesMap ψ n z :=
-    (ModuleCat.mono_iff_injective (K.iCycles n)).1 inferInstance
+    HomologicalComplex.moduleCat_iCycles_injective K n
       (h3.trans (congr(($hφ).hom _).trans h5.symm))
   exact h1.trans ((congrArg (K.homologyπ n).hom hw).trans h2.symm)
 

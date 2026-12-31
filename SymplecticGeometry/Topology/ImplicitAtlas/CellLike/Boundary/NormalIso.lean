@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.ClosedStratum
+import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
+import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
@@ -32,6 +34,9 @@ Write `Y'` for the closed stratum of `s` of the regular locus `X'_I^reg` of the 
   transport `φ^* o_Y ≅ o_(Y')` of orientation sheaves
   between manifolds with boundary, `orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`
   in the namespace `TauCeti.IsManifoldBoundaryPair`.
+* `Orientation.sheafComposeMapIso_boundarySignIso_hom_app`: the twist by `L` of the sign is the
+  scalar `(-1)^(m_I)`, by `CategoryTheory.MonoidalClosed.pre_zsmul` and
+  `CategoryTheory.sheafCompose_map_zsmul`.
 * `Orientation.isHom_sheafComposeMapIso_boundarySignIso_hom_app`: the sign is equivariant for the
   twist by `L` with the trivial action of `Γ_I`.
 * `Orientation.isHom_boundaryNormalIso_hom`: it is `Γ_I`-equivariant, for the equivariant
@@ -117,6 +122,18 @@ theorem boundarySignIso_inv :
     (o.boundarySignIso I s).inv =
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) :=
   (rfl)
+
+/-- The sign `boundarySignIso`, as the twist of a sheaf by `k ⊗ o_s`, is the scalar
+`(-1)^(m_I)`, for `m_I = ∑ α ∈ I, dim E_α`. -/
+theorem sheafComposeMapIso_boundarySignIso_hom_app {Y : TopCat.{u}}
+    (F : Y.Sheaf (ModuleCat.{u} k)) :
+    (sheafComposeMapIso _ (G := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+        (G' := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+        (internalHom.mapIso (o.boundarySignIso I s).op)).hom.app F =
+      (-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _ := by
+  rw [Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, boundarySignIso_hom,
+    MonoidalClosed.pre_zsmul, sheafCompose_map_zsmul, pre_id, sheafCompose_id, NatTrans.app_zsmul,
+    NatTrans.id_app]
 
 open EquivariantStructure in
 /-- The sign `boundarySignIso` is equivariant: for a `Γ_I`-equivariant sheaf `F` of `k`-modules,
