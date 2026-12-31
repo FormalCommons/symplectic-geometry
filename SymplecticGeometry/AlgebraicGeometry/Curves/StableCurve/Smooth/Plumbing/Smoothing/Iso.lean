@@ -96,19 +96,6 @@ variable {L : Type*} {C C' : TreeCurve L} (φ : (serreGraph C.data).Iso (serreGr
   {Z' : (serreGraph C'.data).E → Matrix (Fin 2) (Fin 2) ℂ} {τ : C.Flag → ℂ} {τ' : C'.Flag → ℂ}
   (M : C.V → GL (Fin 2) ℂ)
 
-/-- An isomorphism of Serre graphs that sends the component of each mark of `C` to the component
-of the mark of `C'` with the same label sends the component of each special point of `C` to the
-component of the special point of `C'` that its branch map gives: the image of the branch `p`
-for the special point of a branch `p`, and the mark of the same label for a mark. -/
-theorem equivV_fst_specialPoint
-    (hL : ∀ l, φ.equivV (C.marking.point l).1 = (C'.marking.point l).1) (q : C.Flag × Bool ⊕ L) :
-    φ.equivV (C.marking.specialPoint q).1 =
-      (C'.marking.specialPoint (Sum.map φ.equivE id q)).1 := by
-  rcases q with p | l
-  · rw [Sum.map_inl, Marking.specialPoint_inl, Marking.specialPoint_inl, ← serreGraph_src,
-      ← serreGraph_src, φ.map_src]
-  · rw [Sum.map_inr, id_eq, Marking.specialPoint_inr, Marking.specialPoint_inr, hL]
-
 /-- If the gluing parameters of `C` and `C'` agree along `φ`, then `φ` sends a branch to a branch
 over a node with nonzero gluing parameter exactly when the branch lies over a node with a nonzero
 one. -/
@@ -208,7 +195,7 @@ private theorem smul_smoothingPoint (hL : ∀ l, φ.equivV (C.marking.point l).1
   rw [← C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ hZ0 (hy0 q),
     smoothingMoebius_mul_smul_smoothingMoebius_smul φ M hZ0 hτ hZ,
     ← OnePoint.ofHomogeneous_gl_smul _ (hy0 q), Units.smul_def, Matrix.smul_eq_mulVec,
-    ← OnePoint.ofHomogeneous_smul_of_ne_zero ha, ← hya, equivV_fst_specialPoint φ hL,
+    ← OnePoint.ofHomogeneous_smul_of_ne_zero ha, ← hya, Marking.equivV_fst_specialPoint _ _ φ hL,
     C'.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ'
       (det_ne_zero_of_equivE_eq_smul φ M hZ0 hZ) hy']
 
@@ -246,7 +233,7 @@ private theorem sigma_mk_specialPoint_smoothing
   rw [specialPoint_smoothing, specialPoint_smoothing, hq]
   refine Sigma.ext ?_ (heq_of_eq ?_)
   · simp only [Equiv.apply_symm_apply, SerreGraph.Iso.contractClassEquiv_contractClass,
-      equivV_fst_specialPoint φ hL]
+      Marking.equivV_fst_specialPoint _ _ φ hL]
   · simp only [Equiv.apply_symm_apply]
     exact smul_smoothingPoint φ M hL h.choose_spec.det_ne_zero hτ hZ hyM hy0 _
 

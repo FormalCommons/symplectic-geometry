@@ -53,6 +53,9 @@ commutes with the reversal (`TauCeti.NodalGluing.fst_equivE_eq_of_fst_eq`). So `
 node map (`TauCeti.NodalGluing.fst_equivE`, `TauCeti.NodalGluing.fst_equivE_symm`), which takes
 identities, inverses and composites to the same. This follows Tau Ceti's construction of
 `TauCeti.NodalGluing.Iso.edgeEquiv` from the branch map of an isomorphism of curves.
+If `φ` sends the component of each mark of a marking to that of the mark of another marking
+with the same label, it does the same for all special points
+(`TauCeti.NodalGluing.Marking.equivV_fst_specialPoint`).
 -/
 
 public section
@@ -328,6 +331,19 @@ theorem edgeEquivOfSerreGraphIso_symm (φ : (serreGraph d).Iso (serreGraph d')) 
 theorem fst_equivE_symm (φ : (serreGraph d).Iso (serreGraph d')) (p : (serreGraph d').E) :
     (φ.equivE.symm p).1 = (edgeEquivOfSerreGraphIso φ).symm p.1 := by
   rw [← edgeEquivOfSerreGraphIso_symm, ← fst_equivE, SerreGraph.Iso.symm_equivE]
+
+/-- An isomorphism `φ` of Serre graphs that sends the component of each mark of `m` to the
+component of the mark of `m'` with the same label sends the component of each special point of
+`m` to the component of the special point of `m'` that `Sum.map φ.equivE id` gives: the image of
+the half-edge `p` for the special point of a branch `p`, and the mark of the same label for a
+mark. -/
+theorem Marking.equivV_fst_specialPoint {L : Type*} (m : Marking d L) (m' : Marking d' L)
+    (φ : (serreGraph d).Iso (serreGraph d'))
+    (hL : ∀ l, φ.equivV (m.point l).1 = (m'.point l).1) (q : Flag × Bool ⊕ L) :
+    φ.equivV (m.specialPoint q).1 = (m'.specialPoint (Sum.map φ.equivE id q)).1 := by
+  rcases q with p | l
+  · rw [Sum.map_inl, Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, φ.map_src]
+  · rw [Sum.map_inr, id_eq, Marking.specialPoint_inr, Marking.specialPoint_inr, hL]
 
 end NodeMap
 

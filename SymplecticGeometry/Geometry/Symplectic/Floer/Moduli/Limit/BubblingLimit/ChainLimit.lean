@@ -120,7 +120,10 @@ the cylinder `r` of `y ν`, read through `hL ν`. The data are:
   whose points are the lifts to the plane of the shifted points of attachment of the roots
   attached at `z`, read at a level or in a neck of `T i z` when `z ∈ Z i`, or the points of the
   merged trees of these roots, read in the coordinates of the sphere components
-  (`Trajectory.IsMergedTreePoint`); `Trajectory.SphereComponentLimits.IsLevelSourceOfMem` and
+  (`Trajectory.IsMergedTreePoint`); for points read at a level `c` of `T i z`, its constant
+  sphere takes the value of `(T i z).sphere c` at the base point of the tree of rescaled
+  differences, and for points read in the neck above a level `n`, that of `(T i z).sphere n` at
+  `∞`; `Trajectory.SphereComponentLimits.IsLevelSourceOfMem` and
   `Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem` say this;
 * the energies of the `y ν` tend to the energy of the trajectory of `B`.
 
@@ -217,7 +220,10 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   `B` at `q` is a level of the tree `T` at `z` or of a tree of a root component attached at `z` or
   of one of its descendants, with its sphere, or a constant level of a tree of rescaled
   differences whose points come from `T` or from the merged tree of such a root component
-  (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem`). -/
+  (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem`). From the readings at a level `c` of
+  `T`, its constant sphere takes the value `T.sphere c (equivRealProdCLM.symm wQ)` at the base
+  point `wQ` of the tree of rescaled differences; from the readings in the neck above a level
+  `n`, the value `T.sphere n ∞`. -/
   isLevelSourceOfMem_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     spheres.IsLevelSourceOfMem q.1 z (T q.1 ⟨z, hz⟩) (B.tree q) (B.sphere q)
