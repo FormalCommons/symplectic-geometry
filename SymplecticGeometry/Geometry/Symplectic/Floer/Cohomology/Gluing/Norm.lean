@@ -34,8 +34,12 @@ For a single glued break `l`, with `a l = e^{-2R}`, the shifts are `R` and `-R`,
 `s ↦ smoothedMin ε (κ (s + R)) (κ (s - R))`, the function that `SmoothedMax/Translates.lean`
 studies. So, if `κ` has slope `-δ` and `δ` off `[-R₀, R₀]` and `|κ'| ≤ δ`, for `R` large the glued
 weight agrees with the weight of the cylinder `l` on the left of the neck and with that of the
-cylinder `l + 1` on its right, away from a window of width `2 ε / δ` that does not depend on `R`;
-there its derivative is `δ` and `-δ`, as the weights on the necks of [Pardon2016], Appendix C.
+cylinder `l + 1` on its right, away from a window of width `2 ε / δ` that does not depend on `R`.
+Between that window and the cores, its derivative is `δ` on the side of the cylinder `l` and `-δ`
+on the other, as the weights on the necks of [Pardon2016], Appendix C.
+
+For a class with several glued breaks this file gives the definition, its smoothness and the bound
+on its derivative; where it agrees with each translate is not proved here.
 
 ## Main definitions
 
