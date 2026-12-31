@@ -55,7 +55,7 @@ not pass lie relative to the levels of the boxes.
 
 * `BoxChainData.IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints`: the points
   of nearby broken trajectories on the level of a point `z` of the broken chain tend to `z`.
-* `BoxChainData.IsGluingTower.tendsto_exp_neg_brokenTrajectoryTransitTime_entrance_exit`: in a box,
+* `BoxChainData.IsGluingTower.tendsto_expNeg_brokenTrajectoryTransitTime_entrance_exit`: in a box,
   `e^{-T}` tends to `0`.
 * `BoxChainData.IsGluingTower.eventually_brokenTrajectoryTransitTime_entrance_exit_eq_top_iff`:
   near `u₀`, the transit time through a box is `∞` exactly when the broken trajectory passes
@@ -143,23 +143,23 @@ theorem IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints {z : M
 Under the hypotheses of
 `BoxChainData.IsGluingTower.tendsto_brokenTrajectoryLevelPoint_chainLevelPoints`, let `e` and `o`
 be the entrance and exit points of `P (0, s, v₀)` for its box `j ≤ n`, with `f e ≤ f p`,
-`f q ≤ f o` and `f o < f e`. Then `EReal.exp (-T u)`, where `T u` is the transit time of a broken
-trajectory `u` from `p` to `q` from the level of `e` to the level of `o`, tends to `0` as `u` tends
-to the broken trajectory recorded by `P (0, s, v₀)`. -/
-theorem IsGluingTower.tendsto_exp_neg_brokenTrajectoryTransitTime_entrance_exit
+`f q ≤ f o` and `f o < f e`. Then `ENNReal.expNeg (T u)`, where `T u` is the transit time of a
+broken trajectory `u` from `p` to `q` from the level of `e` to the level of `o`, tends to `0` as
+`u` tends to the broken trajectory recorded by `P (0, s, v₀)`. -/
+theorem IsGluingTower.tendsto_expNeg_brokenTrajectoryTransitTime_entrance_exit
     (j : Fin (n + 1)) (he : f ((P (0, s, v₀)).2.2 j).1 ≤ f p)
     (ho : f q ≤ f ((P (0, s, v₀)).2.2 j).2)
     (hoe : f ((P (0, s, v₀)).2.2 j).2 < f ((P (0, s, v₀)).2.2 j).1) :
-    Tendsto (fun u ↦ EReal.exp (-((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
+    Tendsto (fun u ↦ ENNReal.expNeg ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
         ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f ((P (0, s, v₀)).2.2 j).1)
-        (f ((P (0, s, v₀)).2.2 j).2) : EReal)))
+        (f ((P (0, s, v₀)).2.2 j).2)))
       (𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv p q]
         D.chainLevelPoints (P (0, s, v₀)) lv (f q) (f p)) (𝓝 0) := by
-  have h := continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hb.dense
+  have h := continuousOn_expNeg_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hb.dense
     ⟨ho.trans hoe.le, he⟩ hoe _ hb.mem_brokenTrajectorySpace
   rwa [ContinuousWithinAt,
     IsGluingTower.brokenTrajectoryTransitTime_chainLevelPoints_entrance_exit_eq_top hb j he ho,
-    EReal.coe_ennreal_top, EReal.neg_top, EReal.exp_bot] at h
+    ENNReal.expNeg_top] at h
 
 /-- **Near the broken chain, a broken trajectory rests in a box exactly when it passes through its
 critical point.** Under the hypotheses of
