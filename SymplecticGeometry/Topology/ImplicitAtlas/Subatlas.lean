@@ -11,7 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
-import SymplecticGeometry.Algebra.Group.Pi.Finset
+public import SymplecticGeometry.Algebra.Group.Pi.Finset
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti
 import TauCeti.Topology.Homeomorph.SetCongr
@@ -84,7 +84,9 @@ and Tau Ceti does not expose them to statements.
 
 ## Main definitions
 
-* `TauCeti.ImplicitAtlas.Core.relabel`: the relabelling of the core of an implicit atlas.
+* `TauCeti.ImplicitAtlas.Core.relabel`: the relabelling of the core of an implicit atlas. Its
+  definition is exposed, so that other files see that relabelling commutes with transport by
+  definition.
 * `TauCeti.ImplicitAtlas.Core.Iso.relabelCore`: the isomorphism of relabelled cores induced by an
   isomorphism of cores.
 * `TauCeti.ImplicitAtlas.Core.relabelReflIso`, `TauCeti.ImplicitAtlas.Core.relabelRelabelIso`:
@@ -138,7 +140,7 @@ variable (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
 types, when the regular footprints `V_(f I)` cover `X`. At `α ∈ A'` and finite `I ⊆ J ⊆ A'` its
 group, obstruction space and Kuranishi map are `Γ_(f α)`, `E_(f α)` and `s_(f α)`, and its
 thickening, regular locus and footprint map are `X_(f I)`, `X_(f I)^reg` and `ψ_(f I)(f J)`. -/
-noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
+@[expose] noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
     ImplicitAtlas.Core (fun α ↦ Γ (f α)) (fun α ↦ E (f α)) (fun α ↦ ρ (f α))
       (fun I ↦ T (I.map f)) (relabelAct f act) X where
   baseHomeomorph := 𝒜.baseHomeomorph
