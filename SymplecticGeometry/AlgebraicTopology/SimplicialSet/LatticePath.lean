@@ -10,6 +10,7 @@ import all TauCeti.AlgebraicTopology.SimplicialSet.Shuffle
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.StdSimplex
 import SymplecticGeometry.Data.Fin.Finset
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The shuffle chain as a signed sum of lattice paths
@@ -197,8 +198,8 @@ private lemma shuffleChain_eq_pathSum :
   | p + 1, q + 1, n + 1, h => by
     rw [shuffleChain_succ_succ, shuffleChain_eq_pathSum p (q + 1) n,
       shuffleChain_eq_pathSum (p + 1) q n, pathSum_whiskerRight_prodConeChain,
-      pathSum_whiskerLeft_prodConeChain, smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow,
-      one_smul, pathSum, ← Finset.sum_add_distrib]
+      pathSum_whiskerLeft_prodConeChain, TauCeti.neg_one_pow_smul_neg_one_pow_smul, pathSum,
+      ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun c _ ↦ ?_
     split_ifs <;> simp
   | 0, 0, _ + 1, h | _ + 1, _, 0, h | 0, _ + 1, 0, h => absurd h (by omega)

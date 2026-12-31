@@ -9,6 +9,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 import Mathlib.Tactic.Abel
 import TauCeti.Algebra.BigOperators.Fin
+import TauCeti.Algebra.Ring.Parity
 
 /-!
 # The alternating sums of the prism operator
@@ -95,8 +96,8 @@ theorem sum_neg_one_pow_smul_sum_prism {n : ℕ} (A : Fin (n + 1) → Fin (n + 2
             (-1 : ℤ) ^ ((j : ℕ) + u) • S u (j.pred (ne_zero_of_lt h)) else 0) -
           ∑ u : Fin (n + 1), (if h : j < u then
             (-1 : ℤ) ^ ((j : ℕ) + u) • S u (j.castPred (ne_last_of_lt h)) else 0) := by
-    have hjj : (-1 : ℤ) ^ (j : ℕ) * (-1 : ℤ) ^ (j : ℕ) = 1 := by
-      rw [← pow_add, Even.neg_one_pow ⟨_, rfl⟩]
+    have hjj : (-1 : ℤ) ^ (j : ℕ) * (-1 : ℤ) ^ (j : ℕ) = 1 :=
+      TauCeti.neg_one_pow_mul_neg_one_pow _
     have e₃ : ∑ u : Fin (n + 1), (-1 : ℤ) ^ (j : ℕ) •
         (if u < j then (-1 : ℤ) ^ (u : ℕ) • A j u.castSucc else 0) =
         ∑ u : Fin (n + 1), (if h : u < j then
