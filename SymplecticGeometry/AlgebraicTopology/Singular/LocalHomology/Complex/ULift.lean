@@ -98,6 +98,20 @@ theorem uliftComplexLocalDegree_def :
         (Circle.uliftSingularHomologyOneIso.{u} A).hom :=
   (rfl)
 
+/-- The degree of a class with coefficients in a module: apply the connecting morphism of the pair,
+then the map of `Circle.uliftRadialProjection` on `H₁`, then `Circle.uliftSingularHomologyOneIso`.
+It is the elementwise form of `uliftComplexLocalDegree_def`. -/
+theorem uliftComplexLocalDegree_apply {R : Type u} [Ring R] (M : ModuleCat.{u} R)
+    (x : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomology M 2 :
+      ModuleCat.{u} R)) :
+    uliftComplexLocalDegree.{u} M x =
+      (Circle.uliftSingularHomologyOneIso.{u} M).hom
+        (((singularHomologyFunctor (ModuleCat.{u} R) 1).obj M).map
+          (TopCat.ofHom Circle.uliftRadialProjection.{u})
+          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ M 2 1 rfl
+            x)) :=
+  (rfl)
+
 /-- **The oriented local homology isomorphism of `ULift ℂ` is the degree.** Orient
 `ULift.{u} ℂ` by `Complex.orientation` carried along `ContinuousLinearEquiv.ulift`. The isomorphism
 `H₂(ULift ℂ, ULift ℂ ∖ {0}; A) ≅ A` of the identity chart is `uliftComplexLocalDegree A`: the

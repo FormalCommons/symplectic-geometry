@@ -96,12 +96,9 @@ theorem singularKronecker_modelThomGenerator_modelThomCycle (w : circle.orientat
           (finrank_ulift.trans Complex.finrank_real_complex))).hom x).down = k := by
   refine singularKronecker_modelThomGenerator_ulift_complexOrientation x k ?_
   have h := congrArg ULift.down (uliftComplexLocalDegree_intCastHomologyMap (ULift.{u} ℤ) x)
-  rw [ULift.down_intCast, Int.cast_id, hx, uliftComplexLocalDegree_def] at h
-  rw [← hk, ← h, ← uliftRadialProjection_singularHomologyδ_modelThomCycle]
-  -- The two sides apply the factors of the degree one after the other and at once. The middle
-  -- space is the subspace of the pair on one side and the source of radial projection on the
-  -- other, so `ConcreteCategory.comp_apply` does not match, and they agree by definition.
-  rfl
+  rw [ULift.down_intCast, Int.cast_id, hx, uliftComplexLocalDegree_apply,
+    uliftRadialProjection_singularHomologyδ_modelThomCycle] at h
+  rw [← hk, ← h]
 
 variable (K : Type u) [CommRing K]
 
