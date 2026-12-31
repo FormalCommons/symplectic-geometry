@@ -332,10 +332,8 @@ theorem w1pRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderSection
     (hd : ∀ᵐ q ∂stripMeasure.restrict (g.glueCylinderEnds ρ₀ i),
       ((ζ : Lp (F × F × F) r stripMeasure) q).2 = ((ζ' : Lp (F × F × F) r stripMeasure) q).2) :
     CylinderSobolev.W1p.restrictSeminorm F r (g.glueCylinderEnds ρ₀ i) ζ =
-      CylinderSobolev.W1p.restrictSeminorm F r (g.glueCylinderEnds ρ₀ i) ζ' := by
-  refine CylinderSobolev.W1p.restrictSeminorm_congr ?_
-  filter_upwards [hζ, hζ', hd] with q h h' hd
-  exact Prod.ext (h.trans h'.symm) hd
+      CylinderSobolev.W1p.restrictSeminorm F r (g.glueCylinderEnds ρ₀ i) ζ' :=
+  CylinderSobolev.W1p.restrictSeminorm_eq_of_ae_eq hζ hζ' hd
 
 /-- **The weighted `L^r` seminorm on the ends measures the read-back of a one-form**: two
 elements `f`, `f'` of `Lp F r stripMeasure` that both agree almost everywhere on the ends of the
@@ -352,10 +350,8 @@ theorem lpRestrictSeminorm_glueCylinderEnds_eq_of_glueCylinderForm
       f' q = Real.exp (g.deformDomain.glueWeight g.glueBreakParam g.nodeParam κ ε
           (g.cylinderClass i) q.1) • (Φ q).symm (g.glueCylinderForm hr i η q (1, 0))) :
     Lp.restrictSeminorm ℝ (g.glueCylinderEnds ρ₀ i) f =
-      Lp.restrictSeminorm ℝ (g.glueCylinderEnds ρ₀ i) f' := by
-  refine Lp.restrictSeminorm_congr ℝ ?_
-  filter_upwards [hf, hf'] with q h h'
-  exact h.trans h'.symm
+      Lp.restrictSeminorm ℝ (g.glueCylinderEnds ρ₀ i) f' :=
+  Lp.restrictSeminorm_eq_of_ae_eq ℝ hf hf'
 
 end GluingParam
 

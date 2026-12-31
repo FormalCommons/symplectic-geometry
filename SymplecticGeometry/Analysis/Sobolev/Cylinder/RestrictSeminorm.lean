@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.MeasureTheory.Function.LpSpace.RestrictSeminorm
 public import TauCeti.Analysis.Sobolev.Cylinder
+import SymplecticGeometry.Analysis.Sobolev.Strip.LevelSet
+import TauCeti.Analysis.Sobolev.Cylinder.W1p
 
 /-!
 # The `W^{1,p}` seminorm of a cylinder section on a set
@@ -15,6 +17,13 @@ For a set `s ⊆ ℝ × ℝ`, `TauCeti.CylinderSobolev.W1p.restrictSeminorm V p 
 Tau Ceti's `W1p V p` that takes `ζ` to the `Lᵖ` norm on `s` of its jet `(ζ, ∂_s ζ, ∂_t ζ)`, for
 `stripMeasure` restricted to `s`: the seminorm `MeasureTheory.Lp.restrictSeminorm` of the jet. It
 depends only on the jet almost everywhere on `s`, and is at most the `W^{1,p}` norm.
+
+Two elements whose values agree almost everywhere on `s` with one function `φ`, and whose
+derivatives agree almost everywhere on `s`, have the same seminorm on `s`
+(`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_ae_eq`). For finite-dimensional `V` the
+second condition follows from the first, by Stampacchia's theorem
+(`TauCeti.StripSobolev.ae_snd_eq_of_fst_eq`), so the seminorm on `s` depends only on the values
+almost everywhere on `s` (`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`).
 -/
 
 public noncomputable section
@@ -61,6 +70,35 @@ theorem W1p.restrictSeminorm_congr {s : Set (ℝ × ℝ)} {ζ ζ' : W1p V p}
       (ζ' : Lp (V × V × V) p stripMeasure)) :
     W1p.restrictSeminorm V p s ζ = W1p.restrictSeminorm V p s ζ' := by
   rw [W1p.restrictSeminorm_apply, W1p.restrictSeminorm_apply, Lp.restrictSeminorm_congr ℝ h]
+
+/-- Two elements of `W1p V p` whose values agree almost everywhere on `s` with one function `φ`,
+and whose derivatives `(∂_s, ∂_t)` agree almost everywhere on `s`, have the same `W^{1,p}`
+seminorm on `s`. -/
+theorem W1p.restrictSeminorm_eq_of_ae_eq {s : Set (ℝ × ℝ)} {ζ ζ' : W1p V p} {φ : ℝ × ℝ → V}
+    (hζ : ∀ᵐ q ∂stripMeasure.restrict s, ((ζ : Lp (V × V × V) p stripMeasure) q).1 = φ q)
+    (hζ' : ∀ᵐ q ∂stripMeasure.restrict s, ((ζ' : Lp (V × V × V) p stripMeasure) q).1 = φ q)
+    (hd : ∀ᵐ q ∂stripMeasure.restrict s,
+      ((ζ : Lp (V × V × V) p stripMeasure) q).2 = ((ζ' : Lp (V × V × V) p stripMeasure) q).2) :
+    W1p.restrictSeminorm V p s ζ = W1p.restrictSeminorm V p s ζ' := by
+  refine W1p.restrictSeminorm_congr ?_
+  filter_upwards [hζ, hζ', hd] with q h h' hd
+  exact Prod.ext (h.trans h'.symm) hd
+
+/-- For finite-dimensional `V`, two elements of `W1p V p` whose values agree almost everywhere
+on `s` with one function `φ` have the same `W^{1,p}` seminorm on `s`: their derivatives then agree
+almost everywhere on `s` too, by Stampacchia's theorem (`TauCeti.StripSobolev.ae_snd_eq_of_fst_eq`).
+-/
+theorem W1p.restrictSeminorm_eq_of_fst_ae_eq [FiniteDimensional ℝ V] {s : Set (ℝ × ℝ)}
+    {ζ ζ' : W1p V p} {φ : ℝ × ℝ → V}
+    (hζ : ∀ᵐ q ∂stripMeasure.restrict s, ((ζ : Lp (V × V × V) p stripMeasure) q).1 = φ q)
+    (hζ' : ∀ᵐ q ∂stripMeasure.restrict s, ((ζ' : Lp (V × V × V) p stripMeasure) q).1 = φ q) :
+    W1p.restrictSeminorm V p s ζ = W1p.restrictSeminorm V p s ζ' := by
+  have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
+  refine W1p.restrictSeminorm_eq_of_ae_eq hζ hζ' ?_
+  filter_upwards [hζ, hζ', ae_restrict_of_ae (StripSobolev.ae_snd_eq_of_fst_eq
+    (W1p_le_stripW1p (V := V) (p := p) ζ.property)
+    (W1p_le_stripW1p (V := V) (p := p) ζ'.property))] with q h h' hd
+  exact hd (h.trans h'.symm)
 
 /-- The `W^{1,p}` seminorm on a set is at most the `W^{1,p}` norm. -/
 theorem W1p.restrictSeminorm_le_norm (s : Set (ℝ × ℝ)) (ζ : W1p V p) :
