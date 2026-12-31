@@ -42,7 +42,8 @@ is the naturality of the transition matrices of the branch matrices along `e`,
 
 Only the combinatorics of `e`, its maps on components, nodes and branches, enter: the matrices
 `M v` need not be those of `e`. With `e` the identity, every `M v` equal to `1` and every scalar
-equal to `1`, the hypotheses say that the data agree, as for `TreeCurve.smoothingIsoOfEq`.
+equal to `1`, the hypotheses say that the data agree, a special case of the
+equal branch matrices of `TreeCurve.smoothingIsoOfEq`.
 
 ## Main definitions
 

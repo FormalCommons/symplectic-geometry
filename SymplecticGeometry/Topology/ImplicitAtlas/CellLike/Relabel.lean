@@ -33,10 +33,11 @@ that keep these data:
 
 Transport along the identity and along a composite gives back the same stratification
 (`transport_refl`, `transport_trans`), as for the atlases, and relabelling commutes with
-transport by definition (`transport_relabel`). For relabelling, the laws for the identity and a
-composite embedding hold only up to isomorphism: the thickenings `T (I.map f)` of a relabelled
-atlas agree with those for the identity or a composite embedding only up to `Finset.map_refl`
-and `Finset.map_map`, not by definition. The isomorphisms are
+transport by definition (`transport_relabel`), as for the atlases
+(`TauCeti.ImplicitAtlasWithBoundary.transport_relabel`). For relabelling, the laws for the
+identity and a composite embedding hold only up to isomorphism: the thickenings `T (I.map f)`
+of a relabelled atlas agree with those for the identity or a composite embedding only up to
+`Finset.map_refl` and `Finset.map_map`, not by definition. The isomorphisms are
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelReflIso` and
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelIso`, in
 `SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso`.
@@ -176,14 +177,13 @@ variable {A' : Type*} [DecidableEq A'] (f : A' ↪ A)
 /-- **Relabelling commutes with transport.** Relabelling `σ` along `f : A' ↪ A` and then
 transporting it along `e : X ≃ₜ X'` gives the same cell-like stratification as transporting it
 along `e` and then relabelling it along `f`. The footprints `V_(f I)` of the transported atlas
-cover `X'`, being the images `e(V_(f I))`. The two atlases agree by definition: both have the
+cover `X'` (`TauCeti.ImplicitAtlasWithBoundary.iUnion_footprint_transport_map`). The two atlases
+agree by definition (`TauCeti.ImplicitAtlasWithBoundary.transport_relabel`): both have the
 thickenings, data and boundaries of `𝒜` at `f I`, and the base identification `X_∅ ≃ₜ X`
 followed by `e`. -/
 theorem transport_relabel :
     (σ.relabel f hf).transport e hbd =
-      (σ.transport e hbd).relabel f (by
-        simp only [toCore_transport, ImplicitAtlas.Core.footprint_transport, ← image_iUnion, hf,
-          image_univ, EquivLike.range_eq_univ]) :=
+      (σ.transport e hbd).relabel f (𝒜.iUnion_footprint_transport_map f hf e hbd) :=
   (rfl)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
