@@ -23,8 +23,9 @@ This file names the point of the punctured domain of `y ν` that a point `p` of 
 coordinates of a source `s`, stands for: `ChainLimit.sourcePoint h i z s p ν`. It is
 `ChainLimit.treePoint h i z j p ν` when `s` is read at the level `j` of the tree, and
 `ChainLimit.levelPoint h i p ν` when `s` is the neck above the root. In every case it is the
-point of the level `i` of `B` at a rescaling of `p` (`ChainLimit.sourcePoint_eq_levelPoint`), so
-its cylindrical coordinates and the maps of `y ν` at it are those of that point.
+point of the level `i` of `B` at the rescaling `(h.T i z).sourceRescale s ν p` of `p`
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.sourceRescale`), so its cylindrical coordinates and the
+maps of `y ν` at it are those of that point.
 
 ## Main definitions
 
@@ -65,30 +66,28 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {B : BubblingLimit σ γx γy β}
 
 /-- The point of the trajectory `y ν` named by the point `p` of the plane in the coordinates of
-the source `s` of the tree `h.T i z` at the bubbling point `z` of the level `i` of `B`. For a
-level `Sum.inl j` it is the point of `p` on the level `j` of the tree (`ChainLimit.treePoint`).
-For the neck `Sum.inr k` above a level `k`, `p` is read at the parent of `k`: it is the point of
-`p` on the level of the tree that is the parent of `k`, and the point of `p` on the level `i` of
-`B` (`ChainLimit.levelPoint`) when `k` is the root. -/
+the source `s` of the tree `h.T i z` at the bubbling point `z` of the level `i` of `B`: the point
+of the level `i` (`ChainLimit.levelPoint`) at the rescaling `(h.T i z).sourceRescale s ν p` of
+`p`. For a level `Sum.inl j` it is the point of `p` on the level `j` of the tree
+(`ChainLimit.treePoint`). For the neck `Sum.inr k` above a level `k`, `p` is read at the parent
+of `k`: it is the point of `p` on the level of the tree that is the parent of `k`, and the point
+of `p` on the level `i` of `B` when `k` is the root. -/
 noncomputable def sourcePoint (h : B.ChainLimit e E₀ y hL c) (i : Fin (B.k + 1)) (z : h.Z i)
     (s : (h.T i z).ι ⊕ (h.T i z).ι) (p : ℝ × ℝ) (ν : ℕ) : (y ν).domain.punctured :=
-  s.elim (fun j ↦ h.treePoint i z j p ν)
-    fun k ↦ ((h.T i z).parent k).elim (h.levelPoint i p ν) fun j ↦ h.treePoint i z j p ν
+  h.levelPoint i ((h.T i z).sourceRescale s ν p) ν
 
 variable (h : B.ChainLimit e E₀ y hL c)
 
 theorem sourcePoint_def (i : Fin (B.k + 1)) (z : h.Z i) (s : (h.T i z).ι ⊕ (h.T i z).ι)
     (p : ℝ × ℝ) (ν : ℕ) :
-    h.sourcePoint i z s p ν =
-      s.elim (fun j ↦ h.treePoint i z j p ν)
-        fun k ↦ ((h.T i z).parent k).elim (h.levelPoint i p ν) fun j ↦ h.treePoint i z j p ν :=
+    h.sourcePoint i z s p ν = h.levelPoint i ((h.T i z).sourceRescale s ν p) ν :=
   (rfl)
 
 /-- At a level `j` of the tree, the point of `p` is its point on the level `j`. -/
 @[simp]
 theorem sourcePoint_inl (i : Fin (B.k + 1)) (z : h.Z i) (j : (h.T i z).ι) (p : ℝ × ℝ) (ν : ℕ) :
     h.sourcePoint i z (.inl j) p ν = h.treePoint i z j p ν := by
-  rw [sourcePoint_def, Sum.elim_inl]
+  rw [sourcePoint_def, SmoothTwoForm.BubbleTreeLevels.sourceRescale_inl, treePoint_def]
 
 /-- In the neck above a level `k` whose parent is `j`, the point of `p` is its point on the
 level `j`. -/
@@ -96,65 +95,49 @@ level `j`. -/
 theorem sourcePoint_inr_of_parent_eq_some (i : Fin (B.k + 1)) (z : h.Z i) {k j : (h.T i z).ι}
     (hk : (h.T i z).parent k = some j) (p : ℝ × ℝ) (ν : ℕ) :
     h.sourcePoint i z (.inr k) p ν = h.treePoint i z j p ν := by
-  rw [sourcePoint_def, Sum.elim_inr, hk, Option.elim_some]
+  rw [sourcePoint_def, SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_of_parent_eq_some _ hk,
+    treePoint_def]
 
 /-- In the neck above the root of the tree, the point of `p` is its point on the level `i` of
 `B`. -/
 @[simp]
 theorem sourcePoint_inr_root (i : Fin (B.k + 1)) (z : h.Z i) (p : ℝ × ℝ) (ν : ℕ) :
     h.sourcePoint i z (.inr (h.T i z).root) p ν = h.levelPoint i p ν := by
-  rw [sourcePoint_def, Sum.elim_inr, BubbleLevelTree.parent_root, Option.elim_none]
-
-/-- The point of `p` in the coordinates of a source `s` is the point of the level `i` of `B` at a
-rescaling of `p`: at `(h.T i z).levelRescale j ν p` when `s` is read at the level `j` of the tree
-(`s = Sum.inl j`, or `s = Sum.inr k` with `j` the parent of `k`), and at `p` itself when `s` is
-the neck above the root. -/
-theorem sourcePoint_eq_levelPoint (i : Fin (B.k + 1)) (z : h.Z i)
-    (s : (h.T i z).ι ⊕ (h.T i z).ι) (p : ℝ × ℝ) (ν : ℕ) :
-    h.sourcePoint i z s p ν = h.levelPoint i
-      ((s.elim some (h.T i z).parent).elim p fun j ↦ (h.T i z).levelRescale j ν p) ν := by
-  rcases s with j | k
-  · rw [sourcePoint_inl, treePoint_def, Sum.elim_inl, Option.elim_some]
-  · rw [sourcePoint_def, Sum.elim_inr, Sum.elim_inr]
-    cases (h.T i z).parent k with
-    | none => rw [Option.elim_none, Option.elim_none]
-    | some j => rw [Option.elim_some, Option.elim_some, treePoint_def]
+  rw [sourcePoint_def, SmoothTwoForm.BubbleTreeLevels.sourceRescale_inr_root]
 
 /-- The cylindrical coordinates of the point of `p` in the coordinates of a source `s` are those
-of its rescaling (`ChainLimit.sourcePoint_eq_levelPoint`), shifted by `c (lev i) ν` in the first
+of the rescaled point `(h.T i z).sourceRescale s ν p`, shifted by `c (lev i) ν` in the first
 coordinate. -/
+@[simp]
 theorem cylinderCoord_sourcePoint (i : Fin (B.k + 1)) (z : h.Z i)
     (s : (h.T i z).ι ⊕ (h.T i z).ι) (p : ℝ × ℝ) (ν : ℕ) :
     (y ν).domain.cylinderCoord (h.sourcePoint i z s p ν) =
-      (c (h.lev i).1 (h.lev i).2 ν +
-          ((s.elim some (h.T i z).parent).elim p fun j ↦ (h.T i z).levelRescale j ν p).1,
-        (((s.elim some (h.T i z).parent).elim p fun j ↦ (h.T i z).levelRescale j ν p).2 :
-          AddCircle (1 : ℝ))) := by
-  rw [sourcePoint_eq_levelPoint, cylinderCoord_levelPoint]
+      (c (h.lev i).1 (h.lev i).2 ν + ((h.T i z).sourceRescale s ν p).1,
+        (((h.T i z).sourceRescale s ν p).2 : AddCircle (1 : ℝ))) := by
+  rw [sourcePoint_def, cylinderCoord_levelPoint]
 
 /-- At the point of `p` in the coordinates of a source `s`, a family of curves read along the
 cylinders of `y ν` takes the value of the curve of the cylinder that carries the level `lev i`,
-at `c (lev i) ν` plus the first coordinate of the rescaling of `p`. -/
+at the shifted coordinate `c (lev i) ν + ((h.T i z).sourceRescale s ν p).1`. -/
+@[simp]
 theorem alongCylinders_sourcePoint {X : Type*} {ν : ℕ}
     (f : Fin ((y ν).domain.length + 1) → ℝ → X) (i : Fin (B.k + 1)) (z : h.Z i)
     (s : (h.T i z).ι ⊕ (h.T i z).ι) (p : ℝ × ℝ) :
     (y ν).domain.alongCylinders f (h.sourcePoint i z s p ν) =
       f (Fin.cast (congrArg (· + 1) (hL ν).symm) (h.lev i).1)
-        (c (h.lev i).1 (h.lev i).2 ν +
-          ((s.elim some (h.T i z).parent).elim p fun j ↦ (h.T i z).levelRescale j ν p).1) := by
-  rw [sourcePoint_eq_levelPoint, alongCylinders_levelPoint]
+        (c (h.lev i).1 (h.lev i).2 ν + ((h.T i z).sourceRescale s ν p).1) := by
+  rw [sourcePoint_def, alongCylinders_levelPoint]
 
 /-- The map of `y ν` at the point of `p` in the coordinates of a source `s` is the map of the
-cylinder of the level `lev i` at the rescaling of `p`, shifted by `c (lev i) ν` in the first
-coordinate. -/
+cylinder of the level `lev i` at the shifted rescaled point. -/
+@[simp]
 theorem u_sourcePoint (i : Fin (B.k + 1)) (z : h.Z i) (s : (h.T i z).ι ⊕ (h.T i z).ι)
     (p : ℝ × ℝ) (ν : ℕ) :
     (y ν).u (h.sourcePoint i z s p ν) =
       (y ν).cylinderMap (Fin.cast (congrArg (· + 1) (hL ν).symm) (h.lev i).1)
-        (c (h.lev i).1 (h.lev i).2 ν +
-            ((s.elim some (h.T i z).parent).elim p fun j ↦ (h.T i z).levelRescale j ν p).1,
-          ((s.elim some (h.T i z).parent).elim p fun j ↦ (h.T i z).levelRescale j ν p).2) := by
-  rw [sourcePoint_eq_levelPoint, u_levelPoint]
+        (c (h.lev i).1 (h.lev i).2 ν + ((h.T i z).sourceRescale s ν p).1,
+          ((h.T i z).sourceRescale s ν p).2) := by
+  rw [sourcePoint_def, u_levelPoint]
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
