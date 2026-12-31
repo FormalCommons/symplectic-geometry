@@ -15,6 +15,7 @@ import TauCeti.LinearAlgebra.Basis.Exact
 import TauCeti.LinearAlgebra.Basis.Fin
 import TauCeti.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Orientation.Basis
+import TauCeti.LinearAlgebra.Submodule.Transversality
 
 /-!
 # The oriented intersection line of two transverse subspaces
@@ -35,9 +36,9 @@ orientations `oU` of `U`, `oQ` of `V ⧸ S` and `oM` of `V`, a linear form `φ` 
 
 The second is `(-1) ^ (k * c)` times the first
 (`Orientation.linearMapSign_toSpanSingleton_shortExactLeft_eq_neg_one_pow_mul`). Where `U` and
-`S` do not span `V`, the map `v ↦ (φ v, [v])` is not onto
-(`Orientation.surjective_coprod_subtype_of_surjective_prod`), so that its sign is `0`
-(`Orientation.linearMapSign_prod_mkQ_comp_subtype_of_not_surjective`).
+`S` do not span `V`, that is `U ⊔ S ≠ ⊤`, the map `v ↦ (φ v, [v])` is not onto, so that its sign
+is `0` (`Orientation.linearMapSign_prod_mkQ_comp_subtype_of_sup_ne_top`). The sum map
+`U × S → V` is onto exactly when `U ⊔ S = ⊤` (`Submodule.surjective_coprod_subtype_iff`).
 
 These are the signs of a rigid trajectory of a negative gradient flow at a point `z`, for
 `U = T_z W^u(p)`, `S = T_z W^s(q)`, `φ = -df_z` and `w = -∇f z`: the first is Weber's
@@ -49,10 +50,8 @@ Appendix A.1] uses. The statement is written so that the definitions
 
 * `Orientation.linearMapSign_toSpanSingleton_shortExactLeft_eq_neg_one_pow_mul`: Mescher's sign
   is `(-1) ^ (k * c)` times Weber's.
-* `Orientation.surjective_coprod_subtype_of_surjective_prod`: if Weber's map is onto, then `U`
-  and `S` span `V`.
-* `Orientation.linearMapSign_prod_mkQ_comp_subtype_of_not_surjective`: where `U` and `S` do not
-  span `V`, Weber's sign is `0`.
+* `Orientation.linearMapSign_prod_mkQ_comp_subtype_of_sup_ne_top`: where `U ⊔ S ≠ ⊤`, Weber's
+  sign is `0`.
 * `Module.Basis.orientation_eq_neg_one_pow_smul_reindex_prod`: the step of the proof that
   compares a basis of `U × S` adapted to the kernel with the product basis.
 
@@ -155,28 +154,17 @@ namespace Orientation
 variable {K V : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
   [AddCommGroup V] [Module K V] [FiniteDimensional K V] {U S : Submodule K V}
 
-omit [LinearOrder K] [IsStrictOrderedRing K] [FiniteDimensional K V] in
-/-- If the map `v ↦ (φ v, [v])` from `U` to `K × V ⧸ S` is onto, then `U` and `S` span `V`:
-the sum map `U × S → V`, `(a, b) ↦ a + b`, is onto. -/
-theorem surjective_coprod_subtype_of_surjective_prod {φ : U →ₗ[K] K}
-    (h : Function.Surjective (φ.prod (S.mkQ ∘ₗ U.subtype))) :
-    Function.Surjective (U.subtype.coprod S.subtype) := by
-  intro v
-  obtain ⟨a, ha⟩ := h (0, S.mkQ v)
-  have hs : S.mkQ (a : V) = S.mkQ v := congrArg Prod.snd ha
-  have hva : v - a ∈ S := by
-    rw [← Submodule.Quotient.mk_eq_zero, Submodule.Quotient.mk_sub]
-    exact sub_eq_zero.2 hs.symm
-  exact ⟨(a, ⟨v - a, hva⟩), by simp⟩
-
 omit [FiniteDimensional K V] in
 /-- Where `U` and `S` do not span `V`, the map `v ↦ (φ v, [v])` from `U` to `K × V ⧸ S` is not
-an isomorphism, so that its sign is `0` for any orientations. -/
-theorem linearMapSign_prod_mkQ_comp_subtype_of_not_surjective {ι : Type*} {φ : U →ₗ[K] K}
-    (o : Orientation K U ι) (o' : Orientation K (K × V ⧸ S) ι)
-    (h : ¬Function.Surjective (U.subtype.coprod S.subtype)) :
-    linearMapSign o o' (φ.prod (S.mkQ ∘ₗ U.subtype)) = 0 :=
-  linearMapSign_of_not_bijective fun hb ↦ h (surjective_coprod_subtype_of_surjective_prod hb.2)
+onto, since its second component `U → V ⧸ S` is not (Tau Ceti's
+`Submodule.surjective_mkQ_comp_subtype_iff`), so that its sign is `0` for any orientations. -/
+theorem linearMapSign_prod_mkQ_comp_subtype_of_sup_ne_top {ι : Type*} {φ : U →ₗ[K] K}
+    (o : Orientation K U ι) (o' : Orientation K (K × V ⧸ S) ι) (h : U ⊔ S ≠ ⊤) :
+    linearMapSign o o' (φ.prod (S.mkQ ∘ₗ U.subtype)) = 0 := by
+  refine linearMapSign_of_not_bijective fun hb ↦ h (codisjoint_iff.1 ?_)
+  refine ((Submodule.surjective_mkQ_comp_subtype_iff S U).1 fun q ↦ ?_).symm
+  obtain ⟨a, ha⟩ := hb.2 (0, q)
+  exact ⟨a, by simpa using congrArg Prod.snd ha⟩
 
 /-- **Mescher's sign through Weber's, for vector spaces.** Let `U` and `S` be subspaces of `V`
 that span it, with `dim U = m = 1 + k`, `dim S = c`, `dim V ⧸ S = k` and `dim V = N = c + k`,
