@@ -242,14 +242,13 @@ constant level of `Q`, and `w` a point of the plane that is the place `Q.w b` of
   is none of the `zQ i`, those nodes, read through `S.g ν d`, do not tend to the point
   `invChart.symm wQ`.
 
+Together, these two hypotheses say that the cluster rescaled by `Q` contains every special point
+of `S.f ν d` whose reading in the chart at `∞` tends to the limit `wQ` of the cluster, as in the
+construction of a bubble tree in [McDuffSalamon2012], Chapter 5, where a ghost component is put in
+at a point where special points come together, and rescales all of them.
+
 Then eventually the point of the ghost level at `w`, for the centres and scales of `x`, is not a
-special point of `S.f ν d`. The node toward the parent reads `0` in the chart at `∞`, and a node
-toward a child is read in that chart as in `Trajectory.IsMergedTreePoint`: a node that is one of
-the `zQ i` eventually differs from our point
-(`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`), and the others converge
-(`BubbleLevelTree.IsChildPlace.exists_tendsto`, through `SphereComponentLimits.isChildPlacement`)
-to a point other than the limit `invChart.symm wQ` of our points
-(`BubbleLevelTree.IsRescalingTree.tendsto_center_add_smul`). -/
+special point of `S.f ν d`. -/
 theorem eventually_ghostLevelPoint_none_notMem_specialPoints {d : Fin S.k} {s : Type*}
     {w₀ wQ : ℝ × ℝ} {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι}
     {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
@@ -269,7 +268,8 @@ theorem eventually_ghostLevelPoint_none_notMem_specialPoints {d : Fin S.k} {s : 
     hQ.eventually_center_add_smul_ne_apply hx tendsto_const_nhds hw i
   simp only [ghostLevelPoint_none]
   refine S.eventually_g_notMem_specialPoints ?_ fun b ↦ ?_
-  · -- The node toward the parent reads `0` in the chart at `∞`.
+  · -- The node toward the parent reads `0` in the chart at `∞`. If `0` is one of the `zQ i`,
+    -- `hsep` separates it from our points; otherwise `h0` gives `wQ ≠ 0`, the limit of our points.
     have hne : ∀ᶠ ν in atTop, cQ x ν + εQ x ν • w ≠ 0 := by
       by_cases hz : ∃ i, zQ i = fun _ ↦ 0
       · obtain ⟨i, hi⟩ := hz
@@ -282,14 +282,17 @@ theorem eventually_ghostLevelPoint_none_notMem_specialPoints {d : Fin S.k} {s : 
   · -- The nodes toward the child `b`, read through `S.g ν d`.
     let r ν := (S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val))
     by_cases hz : ∃ i, zQ i = fun ν ↦ equivRealProdCLM (invChart (r ν))
-    · -- The node is one of the `zQ i`.
+    · -- The node is one of the `zQ i`, so `hsep` (from
+      -- `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`) separates it.
       obtain ⟨i, hi⟩ := hz
       filter_upwards [hsep i] with ν hν e
       refine hν ?_
       simp only [hi, r]
       rw [e, invChart.right_inv (by rw [OnePoint.invChart_target]; trivial),
         ContinuousLinearEquiv.apply_symm_apply]
-    · -- The node converges to another point than our points.
+    · -- The node converges (`BubbleLevelTree.IsChildPlace.exists_tendsto`, through
+      -- `SphereComponentLimits.isChildPlacement`), and by `hch` its limit is not the limit
+      -- `invChart.symm wQ` of our points (`IsRescalingTree.tendsto_center_add_smul`).
       push Not at hz
       obtain ⟨_, _, _, _, -, -, hC⟩ :=
         SphereBubbleTreeLimit.isChildPlacement_iff.1 (S.isChildPlacement d)

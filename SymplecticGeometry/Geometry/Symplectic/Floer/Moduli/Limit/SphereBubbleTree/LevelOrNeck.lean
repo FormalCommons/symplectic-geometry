@@ -200,8 +200,8 @@ theorem IsChildPlace.comp_surjective (h : T.IsChildPlace U SA fA SB fB φ y v) {
     exact .inr (.inr (.inr ⟨z, hz, hp, hc⟩))
 
 /-- **Points that have a place converge.** If points `y` fall in `T` along `φ` (`IsChildPlace`),
-then `y ∘ φ` converges in the Riemann sphere: to `∞`, to a point of `ℂ`, or to a point of one of
-the trees. -/
+then `y ∘ φ` converges in the Riemann sphere: to `∞`, to a point of `ℂ`, or to the point at which
+one of the trees is based. -/
 theorem IsChildPlace.exists_tendsto (h : T.IsChildPlace U SA fA SB fB φ y v) :
     ∃ l, Tendsto (fun n ↦ y (φ n)) atTop (𝓝 l) := by
   rcases h with h | ⟨q, -, hq, -⟩ | ⟨z, hz, -⟩ | ⟨z, hz, -⟩
