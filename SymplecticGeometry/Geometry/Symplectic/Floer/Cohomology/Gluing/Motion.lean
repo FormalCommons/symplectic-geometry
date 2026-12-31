@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.CutoffTranslation.OnePoint
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 
 /-!

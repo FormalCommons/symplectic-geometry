@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Point
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import TauCeti.Geometry.Manifold.Instances.OnePoint.ContinuousSMul
 import TauCeti.Topology.Constructions.Pi
 
 /-!
@@ -40,7 +41,8 @@ For each component `v`, `TreeCurve.stratumChart C v` is a Möbius transformation
 special point of `v` to `∞`, and `TreeCurve.stratumCoord C p` is the position of the special
 point `p` in the coordinate of its component that it defines. For `s : C.Flag × Bool ⊕ L → ℂ`,
 the point `TreeCurve.stratumPoint C s p` is the point at position `stratumCoord C p + s p` in that
-coordinate, affine in `s` (`TreeCurve.stratumChart_smul_stratumPoint`). The parameters `s` for
+coordinate, affine in `s` (`TreeCurve.stratumChart_smul_stratumPoint`), so continuous in `s`
+(`TreeCurve.continuous_stratumPoint`). The parameters `s` for
 which these points stay pairwise distinct on each component form an open neighbourhood
 `TreeCurve.stratumParams C` of `0` (`TreeCurve.stratumParams_mem_nhds`), and on it the moved tree
 is `TreeCurve.stratumDeform C s hs`. At `s = 0` it is `C` (`TreeCurve.stratumDeform_zero`), and
@@ -425,6 +427,13 @@ theorem stratumPoint_of_eq_zero {s : C.Flag × Bool ⊕ L → ℂ} {p : C.Flag �
 theorem stratumPoint_zero (p : C.Flag × Bool ⊕ L) :
     C.stratumPoint 0 p = (C.marking.specialPoint p).2 :=
   C.stratumPoint_of_eq_zero (Pi.zero_apply p)
+
+/-- Each moved special point depends continuously on the parameters. -/
+theorem continuous_stratumPoint (p : C.Flag × Bool ⊕ L) :
+    Continuous fun s : C.Flag × Bool ⊕ L → ℂ ↦ C.stratumPoint s p := by
+  simp only [stratumPoint_def]
+  exact (continuous_const_smul _).comp
+    (OnePoint.continuous_coe.comp (continuous_const.add (continuous_apply _)))
 
 /-- **The parameters along the stratum**: those `s` for which the moved special points
 `stratumCoord C p + s p` of each component are pairwise distinct. -/
