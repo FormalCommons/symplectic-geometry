@@ -46,7 +46,7 @@ on the deformation spaces of the second atlas. This file carries it to the defor
   both of its factors are, and it commutes with the comparison maps
   `TauCeti.ImplicitAtlas.Core.deformationMap`, as both composites send a point to the same
   triple. It follows `deformationIicInclusion` (`CellLike/StratumInclusion.lean`).
-* `Orientation.boundaryDeformationTopLineSign o ht hdim hJB b`: for `dim t = d - 1`, the sign
+* `Orientation.boundaryDeformationTopLineSign o ht I hdim hJB b`: for `dim t = d - 1`, the sign
   `o.boundary.deformationTopLineSign` pulled back along `deformationBoundaryRestrictMap ht`, a
   locally constant function on the deformation spaces of `σ.restrictAtlas t`.
 
@@ -59,8 +59,9 @@ on the deformation spaces of the second atlas. This file carries it to the defor
   comparison maps `deformationMap : D_(I,J,B) × E_(B' \ B) → D_(I',J',B')` of
   `σ.restrictAtlas t`.
 * `Orientation.isUnit_boundaryDeformationTopLineSign_apply`,
-  `isUnit_boundaryDeformationTopLineSign` and `boundaryDeformationTopLineSign_eq_or_eq_neg`: its
-  values are units, and two generators of `o_t` give equal or opposite signs.
+  `isUnit_boundaryDeformationTopLineSign`, `boundaryDeformationTopLineSign_of_apply_eq_neg` and
+  `boundaryDeformationTopLineSign_eq_or_eq_neg`: its values are units, the generator `-b ()` of
+  `o_t` changes it by `-1`, and two generators of `o_t` give equal or opposite signs.
 
 ## References
 
@@ -87,33 +88,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS) {t : S}
   (ht : t ∈ bdS)
-
-/-- The base of `σ.boundaryStratification.restrictAtlas ⟨t, ht⟩`, a set of points of `∂X`,
-consists of the points of `X` of stratum at most `t`. -/
-theorem preimage_baseStratum_boundaryStratification_Iic :
-    σ.boundaryStratification.baseStratum ⁻¹' Iic ⟨t, ht⟩ =
-      Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iic t) := by
-  ext y
-  simp
-
-/-- The thickening at `I` of `σ.boundaryStratification.restrictAtlas ⟨t, ht⟩`, a set of points of
-`∂X_I`, consists of the points of `T I` of stratum at most `t`. -/
-theorem preimage_stratum_boundaryStratification_Iic (I : Finset A) :
-    σ.boundaryStratification.stratum I ⁻¹' Iic ⟨t, ht⟩ =
-      Subtype.val ⁻¹' (σ.stratum I ⁻¹' Iic t) := by
-  ext x
-  simp
-
-include ht in
-/-- The closed stratum `X^≤t` of a boundary face lies in `∂X`. -/
-theorem preimage_baseStratum_Iic_subset_boundary : σ.baseStratum ⁻¹' Iic t ⊆ bd := fun _ hy ↦
-  σ.preimage_baseStratum_boundary ▸ bdS.lower hy ht
-
-include ht in
-/-- The closed stratum `X_I^≤t` of a boundary face lies in `∂X_I`. -/
-theorem preimage_stratum_Iic_subset_boundary (I : Finset A) :
-    σ.stratum I ⁻¹' Iic t ⊆ 𝒜.boundary I := fun _ hx ↦
-  σ.mem_boundary_iff.2 (bdS.lower hx ht)
 
 /-- **The base homeomorphism.** For a boundary face `t`, the closed stratum `X^≤t`, the base of
 `σ.restrictAtlas t`, is homeomorphic to the base of `σ.boundaryStratification.restrictAtlas
@@ -254,12 +228,11 @@ theorem deformationBoundaryRestrictMap_deformationMap {I I' J J' B B' : Finset A
         ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e') =
       (σ.boundaryStratification.restrictAtlas ⟨t, ht⟩).deformationMap hII' hIJ' hJ'J hJB hBB'
         (σ.deformationBoundaryRestrictMap ht I hJB p) e' := by
-  refine Subtype.ext (Prod.ext (funext fun α ↦ ?_) (Prod.ext (funext fun α ↦ ?_) ?_))
-  · by_cases hα : α.val ∈ B <;> simp [hα]
-  · by_cases hα : α.val ∈ B <;> simp [hα]
-  · ext
-    simp [coe_footprintMap_restrictAtlas, ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary,
-      coe_footprintMap_boundaryAtlas]
+  rw [deformationBoundaryRestrictMap, ContinuousMap.comp_apply, deformationBoundaryRestrictMap,
+    ContinuousMap.comp_apply, ← ImplicitAtlas.Core.Shrinking.deformationEmbedding_deformationMap]
+  congr 1
+  apply (ImplicitAtlas.Core.deformationSpaceTransportHomeomorph _ _ _ _).injective
+  simp [ImplicitAtlas.Core.deformationSpaceTransportHomeomorph_deformationMap]
 
 namespace Orientation
 
@@ -297,6 +270,18 @@ theorem isUnit_boundaryDeformationTopLineSign_apply (b : Module.Basis Unit ℤ (
 theorem isUnit_boundaryDeformationTopLineSign (b : Module.Basis Unit ℤ (o.line t)) :
     IsUnit (o.boundaryDeformationTopLineSign ht I hdim hJB b) :=
   LocallyConstant.isUnit_iff.2 (o.isUnit_boundaryDeformationTopLineSign_apply ht I hdim hJB b)
+
+/-- **The change of generator.** The other generator `-b ()` of `o_t` changes
+`boundaryDeformationTopLineSign` by the sign `-1`. -/
+theorem boundaryDeformationTopLineSign_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)}
+    (h : b' () = -b ()) :
+    o.boundaryDeformationTopLineSign ht I hdim hJB b' =
+      -o.boundaryDeformationTopLineSign ht I hdim hJB b := by
+  ext p
+  rw [neg_apply, boundaryDeformationTopLineSign_apply,
+    boundaryDeformationTopLineSign_apply,
+    o.boundary.deformationTopLineSign_of_apply_eq_neg (t := ⟨t, ht⟩) I hdim hJB h,
+    neg_apply]
 
 /-- **Any two generators give the same sign up to a global sign.** For two generators of `o_t`,
 the functions `boundaryDeformationTopLineSign` are equal or opposite. -/
