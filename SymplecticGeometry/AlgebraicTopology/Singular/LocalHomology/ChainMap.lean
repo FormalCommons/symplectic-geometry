@@ -26,7 +26,8 @@ So for monotone maps `Z` and `Z'` from the compact subsets of a space `X` to the
 and of `N`, with `j ⁻¹' Z' K ⊆ Z K` for every `K`, these chain maps form a morphism
 `C_(p - •)(M, M ∖ Z K) ⟶ C_(p - •)(N, N ∖ Z' K)` of the K-presheaves of relative chains of Tau
 Ceti's `TauCeti.localChainKPresheaf` (`TauCeti.localChainKPresheafMap`), which compose as the maps
-do (`TauCeti.localChainKPresheafMap_comp`), and whose cohomology, read in local homology through
+do (`TauCeti.localChainKPresheafMap_comp`, and `TauCeti.localChainKPresheafMap_id` for the
+identity), and whose cohomology, read in local homology through
 `HomologicalComplex.extendHomologyIso`, is the map of local homology induced by `j`
 (`TauCeti.homologyMap_localChainKPresheafMap_app_comp_extendHomologyIso_hom`). The pullback of
 that K-presheaf by a continuous map `f` is the one along `K ↦ Z (f K)`
@@ -220,6 +221,15 @@ lemma homologyMap_localChainKPresheafMap_app_comp_extendHomologyIso_hom
   rw [localChainKPresheafMap_app]
   exact (extendHomologyIso_hom_naturality _ _ hi).trans
     (congrArg (_ ≫ ·) (homologyMap_localChainMap R j _ k))
+
+/-- The morphism of K-presheaves of relative chains induced by the identity of `M`, from the
+K-presheaf along `Z` to itself, is the identity. -/
+@[simp]
+lemma localChainKPresheafMap_id (hZ : ∀ K, ContinuousMap.id M ⁻¹' Z K ⊆ Z K) (p : ℤ) :
+    localChainKPresheafMap R (ContinuousMap.id M) hZ p = 𝟙 _ := by
+  ext K : 2
+  exact ((congrArg (extendMap · _) ((localChainMap_id R _).trans
+    (localChainRestriction_refl R _))).trans (extendMap_id _ _))
 
 /-- The morphisms of K-presheaves of relative chains induced by `j` and `j'` compose to the one
 induced by `j' ∘ j`. -/
