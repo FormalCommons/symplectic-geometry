@@ -194,6 +194,16 @@ theorem glueIncl_def (p : Σ _ : D.V, OnePoint ℂ) :
       (D.toTreeCurve.smoothingIncl (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero p) :=
   (rfl)
 
+/-- A point of the normalization of `D` goes to the class of `x` under `glueIncl` exactly when
+`TreeCurve.smoothingIncl` sends it to the class of the preimage of `x` under
+`TrajectoryDomain.glueSmoothingIso`. -/
+theorem glueIncl_eq_mk_iff {p : Σ _ : D.V, OnePoint ℂ} {x : Σ _ : (D.glue a t h ha).V, OnePoint ℂ} :
+    glueIncl h ha p = Quotient.mk _ x ↔
+      D.toTreeCurve.smoothingIncl (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero p =
+        Quotient.mk _ ((glueSmoothingIso h ha).symm x) := by
+  rw [glueIncl_def, ← Homeomorph.eq_symm_apply, ← Iso.gluedCurveHomeomorph_symm,
+    Iso.gluedCurveHomeomorph_mk, ← AuxiliaryIso.toIso_symm, AuxiliaryIso.coe_toIso]
+
 /-- The map into the glued domain sends the point `z` of a component `u` of `D` to the class of
 `u`, at the image of `z` under the Möbius transformation of `u` onto its class followed by the
 change of coordinate of the class. -/

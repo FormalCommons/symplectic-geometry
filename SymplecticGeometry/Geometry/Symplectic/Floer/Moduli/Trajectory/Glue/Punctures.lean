@@ -327,6 +327,15 @@ theorem mk_mem_punctured_iff_of_glueIncl_eq {r : D.Flag → ℝ}
     fun hqD ↦ mk_mem_punctured_of_glueIncl_mem_punctured ha hr hp
       (e.symm ▸ glueIncl_mem_punctured ha hr hq hqD)⟩
 
+/-- If the radii `r` fit the necks, the points off the necks whose class lies in the punctured
+domain of `D` form an open set of the normalization. -/
+theorem isOpen_offNecks_inter_preimage_punctured {τ : D.Flag → ℂ} {r : D.Flag → ℝ}
+    (hr : D.NeckDiscs D.centeredCoord D.specialVector τ r) :
+    IsOpen (D.offNecks D.centeredCoord τ r ∩
+      Quotient.mk _ ⁻¹' (D.punctured : Set (GluedCurve D.data))) :=
+  (D.isOpen_offNecks _ _ hr.det_ne_zero hr.pos).inter
+    (D.punctured.isOpen.preimage continuous_quot_mk)
+
 end TrajectoryDomain
 
 end SymplecticGeometry.Floer

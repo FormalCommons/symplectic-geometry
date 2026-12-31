@@ -61,6 +61,10 @@ holomorphic ones.
   necks.
 * `TreeCurve.NeckDiscs.contMDiff_smoothingLift_quotient_mk`: on the normalization of the smoothed
   tree it is `C^n` when `Φ` is `C^n` off the necks.
+* `TreeCurve.NeckDiscs.continuousAt_smoothingLift_quotient_mk`,
+  `TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk`: on the normalization of the
+  smoothed tree it is continuous, or `C^n`, at a point where `Φ` is so at each preimage off the
+  necks.
 * `TreeCurve.NeckDiscs.contMDiffAt_smoothingLift_quotient_mk_of_notMem_flagPointSet`: away from
   the flag points of the smoothed tree it is `C^n` when `Φ` is `C^n` off the necks and off the
   flag points of the nodes with `τ f = 0`.
@@ -155,18 +159,27 @@ theorem smoothingLift_quotient_mk_eventuallyEq
   filter_upwards [hg] with x' hx'
   rw [Function.comp_apply, ← hx'.2, smoothingLift_smoothingIncl hΦ hx'.1]
 
+/-- **The lift is continuous at a point where `Φ` is continuous at its preimages.** If `Φ` takes
+the same value at two points off the necks with the same image in the glued curve of the smoothed
+tree, and is continuous at each point off the necks that `TreeCurve.smoothingIncl` sends to the
+class of `x`, the lift composed with the quotient map is continuous at `x`. -/
+theorem continuousAt_smoothingLift_quotient_mk [TopologicalSpace M]
+    {x : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ}
+    (hc : ∀ p ∈ C.offNecks Z τ r, C.smoothingIncl τ h hy p = Quotient.mk _ x → ContinuousAt Φ p) :
+    ContinuousAt (fun x' ↦ hr.smoothingLift h hy Φ (Quotient.mk _ x')) x := by
+  obtain ⟨g, hgc, -, hev⟩ := hr.exists_contMDiff_eventually_mem_offNecks_smoothingIncl_eq x
+  have hgx := hev.self_of_nhds
+  exact ((hc _ hgx.1 hgx.2).comp hgc.continuous.continuousAt).congr
+    (smoothingLift_quotient_mk_eventuallyEq hΦ hev).symm
+
 /-- **The lift is continuous** when `Φ` is continuous on the points off the necks and takes the
 same value at two points off the necks with the same image in the glued curve of the smoothed
 tree. -/
 theorem continuous_smoothingLift [TopologicalSpace M] (hc : ContinuousOn Φ (C.offNecks Z τ r)) :
     Continuous (hr.smoothingLift h hy Φ) := by
   rw [isQuotientMap_quotient_mk'.continuous_iff, continuous_iff_continuousAt]
-  intro x
-  obtain ⟨g, hgc, -, hev⟩ := hr.exists_contMDiff_eventually_mem_offNecks_smoothingIncl_eq x
-  have hgx := hev.self_of_nhds.1
-  exact (((hc _ hgx).continuousAt ((C.isOpen_offNecks τ r hr.det_ne_zero hr.pos).mem_nhds
-    hgx)).comp hgc.continuous.continuousAt).congr
-    (smoothingLift_quotient_mk_eventuallyEq hΦ hev).symm
+  exact fun _ ↦ continuousAt_smoothingLift_quotient_mk hΦ fun p hp _ ↦
+    (hc p hp).continuousAt ((C.isOpen_offNecks τ r hr.det_ne_zero hr.pos).mem_nhds hp)
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ] {E H : Type*}
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
@@ -189,18 +202,27 @@ theorem contMDiffAt_smoothingLift_quotient_mk_of_eventually
       ((hgc.mdifferentiable (by simp)).contMDiff (n := n)).restrictScalars 𝕜
   exact (hs.comp x (hg x)).congr_of_eventuallyEq (smoothingLift_quotient_mk_eventuallyEq hΦ hev)
 
+/-- **The lift is `C^n` at a point where `Φ` is `C^n` at its preimages.** If `Φ` takes the same
+value at two points off the necks with the same image in the glued curve of the smoothed tree, and
+is `C^n` at each point off the necks that `TreeCurve.smoothingIncl` sends to the class of `x`, the
+lift composed with the quotient map is `C^n` at `x`. -/
+theorem contMDiffAt_smoothingLift_quotient_mk {x : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ}
+    (hs : ∀ p ∈ C.offNecks Z τ r, C.smoothingIncl τ h hy p = Quotient.mk _ x →
+      ContMDiffAt 𝓘(𝕜, ℂ) I n Φ p) :
+    ContMDiffAt 𝓘(𝕜, ℂ) I n (fun x' ↦ hr.smoothingLift h hy Φ (Quotient.mk _ x')) x := by
+  obtain ⟨g, hgc, -, hev⟩ := hr.exists_contMDiff_eventually_mem_offNecks_smoothingIncl_eq x
+  have hgx := hev.self_of_nhds
+  exact contMDiffAt_smoothingLift_quotient_mk_of_eventually hΦ hgc hev (hs _ hgx.1 hgx.2)
+
 /-- **The lift is `C^n` on the normalization of the smoothed tree** when `Φ` is `C^n` on the
 points off the necks and takes the same value at two points off the necks with the same image in
 the glued curve: the lift composed with the quotient map from the normalization of the smoothed
 tree is `C^n`. -/
 theorem contMDiff_smoothingLift_quotient_mk
     (hs : ContMDiffOn 𝓘(𝕜, ℂ) I n Φ (C.offNecks Z τ r)) :
-    ContMDiff 𝓘(𝕜, ℂ) I n (fun x' ↦ hr.smoothingLift h hy Φ (Quotient.mk _ x')) := by
-  intro x
-  obtain ⟨g, hgc, -, hev⟩ := hr.exists_contMDiff_eventually_mem_offNecks_smoothingIncl_eq x
-  have hgx := hev.self_of_nhds.1
-  exact contMDiffAt_smoothingLift_quotient_mk_of_eventually hΦ hgc hev
-    ((hs _ hgx).contMDiffAt ((C.isOpen_offNecks τ r hr.det_ne_zero hr.pos).mem_nhds hgx))
+    ContMDiff 𝓘(𝕜, ℂ) I n (fun x' ↦ hr.smoothingLift h hy Φ (Quotient.mk _ x')) :=
+  fun _ ↦ contMDiffAt_smoothingLift_quotient_mk hΦ fun p hp _ ↦
+    (hs p hp).contMDiffAt ((C.isOpen_offNecks τ r hr.det_ne_zero hr.pos).mem_nhds hp)
 
 /-- **Off the flag points, the lift is `C^n` where `Φ` is `C^n` off the necks and off the flag
 points of the nodes with `τ f = 0`.** If no flag vector `y (.inl e)` vanishes, `Φ` takes the same
