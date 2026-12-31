@@ -48,10 +48,10 @@ finitely many points of collision, come along one subsequence from
 contains `T` and every `S b` as subtrees with their spheres, the images of the `S b` being full
 subtrees that meet neither the image of `T` nor each other; a level of `T` other than `i` gets
 no new children; its spheres are attached; the constant levels of each tree of rescaled
-differences embed in it (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding`), each
-with at least two children; every level of it is a level of `T`, of some `S b` or a constant level
-of one of these trees; a level with a constant sphere has at least two children when this
-holds in every `S b` and at the level of `T` that it is, if any; each of its spheres is constant
+differences embed in it (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding`);
+every level of it is a level of `T`, of some `S b` or a constant level of one of these trees; a
+level with a constant sphere has at least two children when this holds in every `S b` and at the
+level of `T` that it is, if any; each of its spheres is constant
 or a sphere of `T` or of some `S b`; its non-constant spheres are those of `T` and of the `S b`,
 with the same maps (`SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_hangSphere`). So a
 sum over its spheres of a function that vanishes on constant maps, such as the energy, is the sum
@@ -560,16 +560,14 @@ theorem hangSphere_hangConst (u : T.ι → OnePoint ℂ → M) (V : ∀ b, (S b)
       fun _ ↦ u i (equivRealProdCLM.symm p.val : ℂ) := by
   rw [hangSphere_def, hangConst_apply, graftSphere_graftInr, replaceLeavesSphere_replaceLeavesInl]
 
-/-- **The constant levels of `P p` in `hang`.** When every constant level of `P p` has at least
-two children in `P p`, the constant levels of `P p` sit in `hang` through `hangConst p` as an
-embedding of constant levels below the level `i` of `T`, with the constant map at the value of
-`u i` at `p`, the root of each tree `S b` with `q b = p` taking the place of the leaf `e p b`.
-This is the embedding of constant levels of `P p` at the root of its tree with replaced leaves
-(`isReplaceLeavesEmbedding_replaceLeaves`), carried along the graft at `p`
+/-- **The constant levels of `P p` in `hang`.** The constant levels of `P p` sit in `hang` through
+`hangConst p` as an embedding of constant levels below the level `i` of `T`, with the constant map
+at the value of `u i` at `p`, the root of each tree `S b` with `q b = p` taking the place of the
+leaf `e p b`. This is the embedding of constant levels of `P p` at the root of its tree with
+replaced leaves (`isReplaceLeavesEmbedding_replaceLeaves`), carried along the graft at `p`
 (`IsConstLevelsEmbedding.map_isLevelMap`). -/
 theorem isConstLevelsEmbedding_hangConst (u : T.ι → OnePoint ℂ → M)
-    (V : ∀ b, (S b).ι → OnePoint ℂ → M) (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}})
-    (h2 : ∀ x, x ∉ range (e p) → 2 ≤ Nat.card {r // (P p).parent r = some x}) :
+    (V : ∀ b, (S b).ι → OnePoint ℂ → M) (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) :
     (T.hang i q hqw S P e hl hleaf).IsConstLevelsEmbedding
       (T.hangSphere i q hqw S P e hl hleaf u V) (P p) (e p)
       (some (T.hangInl i q hqw S P e hl hleaf i)) (u i (equivRealProdCLM.symm p.val : ℂ))
@@ -580,8 +578,8 @@ theorem isConstLevelsEmbedding_hangConst (u : T.ι → OnePoint ℂ → M)
   -- `hang` and `hangSphere` are, by definition, the graft of the trees with replaced leaves onto
   -- `hangSingles` and its spheres
   have h := (isReplaceLeavesEmbedding_replaceLeaves (P p) (e p) (hl p) (hleaf p)
-    (fun b ↦ S b.val) (fun b ↦ V b.val) (u i (equivRealProdCLM.symm p.val : ℂ))
-    h2).toIsConstLevelsEmbedding
+    (fun b ↦ S b.val) (fun b ↦ V b.val)
+    (u i (equivRealProdCLM.symm p.val : ℂ))).toIsConstLevelsEmbedding
   simp only [replaceLeavesInrEmbedding_apply] at h
   -- the levels of `P p` with replaced leaves sit in `hang` through `graftInrEmbedding p`
   simp only [← graftInrEmbedding_apply]
@@ -594,10 +592,11 @@ theorem isConstLevelsEmbedding_hangConst (u : T.ι → OnePoint ℂ → M)
 `P p` go into `hang` through `hangConst p` as `IsPlacedConstLevelsMap` says, below the level `i` of
 `T`, with the constant map at the value of `u i` at `p`: every child in `hang` of the image of a
 constant level `x` is the image of a constant child of `x`, or the root of a tree `S b` whose leaf
-`e p b` is a child of `x`. Unlike `isConstLevelsEmbedding_hangConst`, this asks nothing of the
-number of children of the levels of `P p`. This is the placement of the constant levels of `P p`
-at the root of its tree with replaced leaves (`isPlacedConstLevelsMap_replaceLeaves`), carried
-along the graft at `p` (`IsPlacedConstLevelsMap.map_isFullSubtreeEmbedding`). -/
+`e p b` is a child of `x`. This is the embedding of constant levels of
+`isConstLevelsEmbedding_hangConst` (`IsConstLevelsEmbedding.isPlacedConstLevelsMap`): the children
+of the image of `x` lie in the full subtree that the graft at `p` adds, so they are those that the
+placement of the constant levels in the tree with replaced leaves gives
+(`isPlacedConstLevelsMap_replaceLeaves`). -/
 theorem isPlacedConstLevelsMap_hangConst (u : T.ι → OnePoint ℂ → M)
     (V : ∀ b, (S b).ι → OnePoint ℂ → M) (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) :
     (T.hang i q hqw S P e hl hleaf).IsPlacedConstLevelsMap
@@ -605,17 +604,15 @@ theorem isPlacedConstLevelsMap_hangConst (u : T.ι → OnePoint ℂ → M)
       (some (T.hangInl i q hqw S P e hl hleaf i)) (u i (equivRealProdCLM.symm p.val : ℂ))
       (fun b ↦ T.hangInr i q hqw S P e hl hleaf b (S b).root)
       (T.hangConst i q hqw S P e hl hleaf p) := by
-  rw [funext fun b ↦ hangInr_apply_of_eq T i q hqw S P e hl hleaf p b (S b).root,
-    funext (hangConst_apply T i q hqw S P e hl hleaf p), hangInl_apply]
-  -- `hang` and `hangSphere` are, by definition, the graft of the trees with replaced leaves onto
-  -- `hangSingles` and its spheres
-  have h := isPlacedConstLevelsMap_replaceLeaves (P p) (e p) (hl p) (hleaf p)
-    (fun b ↦ S b.val) (fun b ↦ V b.val) (u i (equivRealProdCLM.symm p.val : ℂ))
-  -- the levels of `P p` with replaced leaves sit in `hang` through `graftInrEmbedding p`
-  simp only [← graftInrEmbedding_apply]
-  exact h.map_isFullSubtreeEmbedding
-    (isFullSubtreeEmbedding_graftInr (T := T.hangSingles i q hqw S) _ _ p)
-    ((congrArg _ (graftInrEmbedding_apply ..)).trans (graft_parent_graftInr_root ..))
+  refine (isConstLevelsEmbedding_hangConst T i q hqw S P e hl hleaf u V p).isPlacedConstLevelsMap
+    fun x r hr ↦ ?_
+  rw [hangConst_apply] at hr
+  obtain ⟨r, rfl, hr'⟩ := graft_parent_eq_some_graftInr_iff.1 hr
+  rcases (isPlacedConstLevelsMap_replaceLeaves (P p) (e p) (hl p) (hleaf p) (fun b ↦ S b.val)
+    (fun b ↦ V b.val) (u i (equivRealProdCLM.symm p.val : ℂ))).child x r hr' with
+    ⟨x', hx', rfl⟩ | ⟨b, hb, rfl⟩
+  · exact .inl ⟨x', hx', (hangConst_apply ..).symm⟩
+  · exact .inr ⟨b, hb, (hangInr_apply_of_eq ..).symm⟩
 
 variable {T i q hqw S P e hl hleaf}
 
@@ -716,11 +713,11 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
 * at each point `p` that is the limit of several `y b`, there is a tree `P p` of rescaled
   differences of these points along `φ` (`IsRescalingTree`) whose constant levels embed in `R`
   through `ιP p` (`IsConstLevelsEmbedding`): its root as a child of `i`, found at `p`, with its
-  parents and bubbling points, each with the constant sphere at the value of `u i` at `p` and
-  with at least two children; and the root of each `S b` with `q b = p` takes the place of the
-  leaf of `b` in `P p`; moreover `ιP p` places these levels as `IsPlacedConstLevelsMap` says,
-  so that the children in `R` of the image of a constant level `x` are the images of the
-  constant children of `x` and the roots of the `S b` whose leaf is a child of `x`;
+  parents and bubbling points, each with the constant sphere at the value of `u i` at `p`; and
+  the root of each `S b` with `q b = p` takes the place of the leaf of `b` in `P p`; moreover
+  `ιP p` places these levels as `IsPlacedConstLevelsMap` says, so that the children in `R` of the
+  image of a constant level `x` are the images of the constant children of `x` and the roots of
+  the `S b` whose leaf is a child of `x`;
 * every level of `R` is the image of a level of `T` under `ιT`, of a level of some `S b` under
   `ιS b`, or of a constant level of some `P p` under `ιP p`;
 * a level `x` of `R` with a constant sphere has at least two children when this holds in every
@@ -774,8 +771,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Finite s] (T : Bubbl
     fun _ hb ↦ ⟨hang_parent_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb,
       hang_w_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb⟩,
     ⟨P, e, c, ε, fun p ↦ T.hangConst i q hqw S P e hroot hleaf p, fun p ↦ ⟨hR p,
-      isConstLevelsEmbedding_hangConst T i q hqw S P e hroot hleaf u V p fun _ hx ↦
-        (hR p).two_le_natCard hx,
+      isConstLevelsEmbedding_hangConst T i q hqw S P e hroot hleaf u V p,
       isPlacedConstLevelsMap_hangConst T i q hqw S P e hroot hleaf u V p⟩, fun x ↦ ?_⟩,
     fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
       (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun x ↦ ?_,
