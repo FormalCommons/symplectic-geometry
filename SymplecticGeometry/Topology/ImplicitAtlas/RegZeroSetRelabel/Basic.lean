@@ -496,9 +496,9 @@ theorem regLocusSliceFootprint_mem_iff_of_relabel {I J : Finset A'} (h : I ⊆ J
   rw [regLocusSliceFootprint_regLocusSliceRelabelHomeomorph,
     coe_regLocusSliceRelabelHomeomorph_apply_eq_setCongr, hYZ', hYZ, hY]
 
-/-- For `I ⊆ J`, sets `Y`, `Z` at `J` and `Y'`, `Z'` at `I` as above, such that the footprint
-map of the part `Y ↓∩ C'` of the slice of the relabelling lands in `Y'` (`hY`), so that that of
-`Z ↓∩ C` lands in `Z'` (`regLocusSliceFootprint_mem_iff_of_relabel`): the homeomorphisms
+/-- For `I ⊆ J`, sets `Y`, `Z` at `J` and `Y'`, `Z'` at `I` as above, such that `Y ↓∩ C'` is
+the preimage of `Y'` under the footprint map of the slice of the relabelling (`hY`), so that
+`Z ↓∩ C` is that of `Z'` (`regLocusSliceFootprint_mem_iff_of_relabel`): the homeomorphisms
 `Y ↓∩ C' ≃ₜ Z ↓∩ C` and `Y' ≃ₜ Z'` commute with the footprint maps `regLocusSliceInterFootprint`,
 of the relabelled atlas to `Y'` and of `𝒜` to `Z'`, as a square of morphisms of `TopCat`. -/
 theorem ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint

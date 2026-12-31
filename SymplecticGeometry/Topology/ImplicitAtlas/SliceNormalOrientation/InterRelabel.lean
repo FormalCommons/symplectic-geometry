@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Relabel
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
-import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The restricted slice comparison under relabelling
