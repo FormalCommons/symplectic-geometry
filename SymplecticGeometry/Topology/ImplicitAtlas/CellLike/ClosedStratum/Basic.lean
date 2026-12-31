@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
-public import TauCeti.Topology.Category.TopCat.Subspace
 public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryMap
 

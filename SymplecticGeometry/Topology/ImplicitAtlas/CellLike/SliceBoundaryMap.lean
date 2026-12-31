@@ -56,7 +56,8 @@ Where `f_I ≠ 0`, the square holds with the sign
 followed by the inclusion `D' → D_t`
 (`ofHom_regStratumSliceToRegStratumIioSlice_comp_regStratumIioSliceInclusion`). Each boundary map
 is the boundary isomorphism of the orientation sheaf followed by the restriction map from the
-boundary of the larger closed stratum (`regStratumBoundaryMap_def`). The commutation of the slice
+boundary of the larger closed stratum (`regStratumBoundaryMap_def`,
+`TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryMap_def`). The commutation of the slice
 comparisons with those restriction maps (`sliceNormalOrientationIso_restrictMap`) turns both
 sides into `ι'^*` of the two sides of the sign on `D'`
 (`pullback_map_regStratumSliceNormalOrientationIso_hom_comp_eq_zsmul`), between the same

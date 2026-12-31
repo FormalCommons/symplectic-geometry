@@ -142,6 +142,7 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
     (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
     ψ φ hφψ y' hy'
   -- read both boundary maps on stalks
+  rw [regStratumBoundaryMap_def, regStratumBoundaryMap_def]
   open IsManifoldBoundaryPair in
   refine Eq.trans ?_ (whisker_eq _
     (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap
