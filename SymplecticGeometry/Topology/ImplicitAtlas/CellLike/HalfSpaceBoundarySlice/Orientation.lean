@@ -213,14 +213,12 @@ theorem pullback_map_regStratumIioSliceNormalOrientationIso_hom {I J : Finset A}
           (𝒜.regLocusSlice h)).toContinuousMap)).map
         (σ.regStratumIioSliceNormalOrientationIso k h t).hom ≫
       (σ.regStratumBoundarySliceFootprintOrientationSheafIso k h t hf).hom =
-    (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
         (ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
           (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
           (𝒜.regLocusSlice h)).toContinuousMap)).hom.app
         (σ.regStratumIioSliceOrientationSheaf k h t) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
             (f := ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
               (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)

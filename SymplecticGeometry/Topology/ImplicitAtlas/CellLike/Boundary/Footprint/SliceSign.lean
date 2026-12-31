@@ -111,8 +111,7 @@ theorem
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceInterNormalOrientationIso k h
           (σ.boundaryStratification.regLocusSliceFootprint_mem_regStratumIic_iff h s)).hom =
     (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
-      ((sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      ((sheafCompose _ 𝕆[k, E] I J).map
           ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
             ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
                 (σ.boundaryStratification.regStratumIic J s ↓∩
@@ -139,8 +138,7 @@ theorem
                 (σ.regStratumIic J s)))).obj
                 (orientationSheaf k (𝒜.regLocus J)
                   (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))))) ≫
-        (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (isoOfHomeo (X := of _) (Y := of _)
             (σ.boundaryRegStratumSliceHomeomorph h s)).hom).inv.app _ ≫
         (Sheaf.pullback (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
