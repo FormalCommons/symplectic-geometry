@@ -101,7 +101,9 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   bubbling point with its sphere, a level of the tree of a component, or a level that
   `BubbleLevelTree.IsConstRescaledLevel` describes (`BubbleTreeLevelSources.lean`), with the
   readings at a level, or the centre and the points in a neck, of the tree of the bubbling point
-  as its sources.
+  as its sources, and the value of its constant sphere: that of the sphere of the level at the
+  base point of the tree of rescaled differences, or, for the neck above the level `n`, that of
+  the sphere of the level `n` at `∞`.
 
 ## References
 
@@ -649,7 +651,10 @@ level: along a strictly increasing `φ`, every level `X` of the tree `R` is
   level `c` of `T` (`Sum.inl c`), the readings `ν ↦ T.levelCoord c ν (y l (χ ν))` at `c` of the
   points of components `l`; for the neck above a level `n` of `T` (`Sum.inr n`), the centres
   `T.s' n` of `n` and the points `y l (χ ν)` of components `l`, read at the parent of `n`, or on
-  the cylinder itself when `n` is the root of `T`.
+  the cylinder itself when `n` is the root of `T`. Its constant sphere takes the value of
+  `T.sphere c` at the base point `wQ` of its tree of rescaled differences, read in `ℂ` through
+  `equivRealProdCLM.symm`, for the source `Sum.inl c`, and the value `T.sphere n ∞` for the
+  source `Sum.inr n`.
 
 A level of the third kind stays one along every further subsequence of `φ`
 (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`). -/
@@ -713,7 +718,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨
             R.IsConstRescaledLevel U φ (T.IsLevelOrNeckPoint fun l ν ↦ y l (χ ν))
-              (fun _ _ _ ↦ True) X := by
+              (fun s wQ m ↦ m = s.elim (fun c ↦ T.sphere c (equivRealProdCLM.symm wQ : ℂ))
+                fun n ↦ T.sphere n ∞) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none he he_inj hℓ hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
@@ -727,10 +733,10 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
   · exact .inr (.inl h)
   · obtain ⟨hQ, B, hB⟩ := h₁ k
     exact .inr (.inr (hB.isConstRescaledLevel hQ (s := .inl (j₁ k))
-      (fun b ↦ isLevelOrNeckPoint_inl_iff.2 ⟨l₁ k b, rfl⟩) trivial x))
+      (fun b ↦ isLevelOrNeckPoint_inl_iff.2 ⟨l₁ k b, rfl⟩) rfl x))
   · obtain ⟨hQ, B, hB⟩ := h₂ k
     rw [← hw₂ k] at hQ
-    refine .inr (.inr (hB.isConstRescaledLevel hQ (s := .inr (n₂ k)) (fun b ↦ ?_) trivial x))
+    refine .inr (.inr (hB.isConstRescaledLevel hQ (s := .inr (n₂ k)) (fun b ↦ ?_) rfl x))
     rcases b with _ | b
     · exact isLevelOrNeckPoint_inr_iff.2 (.inl rfl)
     · exact isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l₂ k b, rfl⟩)

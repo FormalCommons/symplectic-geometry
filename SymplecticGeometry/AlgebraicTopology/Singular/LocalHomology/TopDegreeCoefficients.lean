@@ -13,7 +13,6 @@ import all TauCeti.AlgebraicTopology.Singular.LocalHomology.Basic
 import TauCeti.AlgebraicTopology.Singular.Coefficients.Disk
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.MapCoefficients
-import SymplecticGeometry.AlgebraicTopology.Singular.ReducedMapCoefficients
 import SymplecticGeometry.AlgebraicTopology.Singular.SphereMapCoefficients
 
 /-!
@@ -38,13 +37,18 @@ preserves coproducts and homology, through the comparison of
   form `TauCeti.singularHomologyComplSingletonFinrankIso_inv_coefficient_naturality`.
 * `TauCeti.singularHomologyComplSingletonIsoOfFinrankEq_hom_functor_naturality` and
   `TauCeti.singularHomologyComplSingletonFinrankIso_hom_functor_naturality`: both isomorphisms
-  commute with an exact functor of coefficients; in dimension zero this is
+  commute with an exact functor of coefficients, with inverse forms
+  `TauCeti.singularHomologyComplSingletonIsoOfFinrankEq_inv_functor_naturality` and
+  `TauCeti.singularHomologyComplSingletonFinrankIso_inv_functor_naturality`; in dimension zero
+  this is
   `TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_hom_functor_naturality`, proved
   through its inverse form
   `TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_inv_functor_naturality`.
 * `TauCeti.singularHomologyComplSingletonIsoOfFinrankEq_hom_restrictScalars_naturality` and
   `TauCeti.singularHomologyComplSingletonFinrankIso_hom_restrictScalars_naturality`: both
-  isomorphisms commute with a change of rings.
+  isomorphisms commute with a change of rings, with inverse forms
+  `TauCeti.singularHomologyComplSingletonIsoOfFinrankEq_inv_restrictScalars_naturality` and
+  `TauCeti.singularHomologyComplSingletonFinrankIso_inv_restrictScalars_naturality`.
 * `TauCeti.localHomologySingletonIso_inv_eq_localHomologyPointClass`: in dimension zero, the
   inverse of the chart isomorphism `TauCeti.localHomologySingletonIso` is the class of the point.
 * `TauCeti.localHomologySingletonIso_inv_comp_eqToHom`: a change of degree of that isomorphism.
@@ -64,10 +68,14 @@ the identification selected by an orientation in place of the standard generator
 
 The functor naturality follows the same steps, with
 `TauCeti.singularHomologyComplSingletonIso_hom_functor_naturality` and
-`TauCeti.reducedSingularHomologyTopCatSphereIso_hom_functor_naturality`; in dimension zero it
-follows the description of the inverse by the class of the point `φ x`, through
-`TopPair.map_singularHomologyπ_comp_singularHomologyMapCoefficientsIso_hom` and
-`CategoryTheory.Functor.map_singularHomology₀Section_comp_singularHomologyFunctorObjCompIso_hom`.
+`TauCeti.reducedSingularHomologyTopCatSphereIso_hom_functor_naturality`; in dimension zero the
+inverse is the class of the point `x`, by Tau Ceti's
+`TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass`, and
+it follows from `TauCeti.localHomologyPointClass_functor_naturality`, as Tau Ceti proves
+`TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_inv_coefficient_naturality`.
+Each inverse form follows from its square by cancelling the isomorphism, as in the proofs of
+`TauCeti.singularHomologyComplSingletonIsoOfOrientation_inv_functor_naturality` and
+`TauCeti.singularHomologyComplSingletonIsoOfOrientation_inv_restrictScalars_naturality`.
 The change of rings is the functor naturality for restriction of scalars combined with the
 coefficient naturality, by `SSetPair.restrictScalarsHomologyMap_comp_map_eq_of_naturality`, as in
 the proof of
@@ -162,6 +170,24 @@ theorem singularHomologyComplSingletonIsoOfFinrankEq_hom_functor_naturality
     ← NatTrans.naturality_assoc, Functor.comp_map,
     reducedSingularHomologyTopCatSphereIso_hom_functor_naturality, F.map_comp, F.map_comp]
 
+variable (R) in
+/-- **Inverse form of the functor naturality of the top local homology isomorphism of a chart.**
+For a chart `φ` at `x` into a real normed space of dimension `n + 1`, `F` applied to the inverse
+of the identification `Hₙ₊₁(M, M ∖ {x}; R) ≅ R`, followed by the comparison
+`F (Hₙ₊₁(M, M ∖ {x}; R)) ≅ Hₙ₊₁(M, M ∖ {x}; F R)`, is the inverse of the identification
+`Hₙ₊₁(M, M ∖ {x}; F R) ≅ F R`. -/
+@[reassoc]
+theorem singularHomologyComplSingletonIsoOfFinrankEq_inv_functor_naturality
+    (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ}
+    (h : finrank ℝ E = n + 1) :
+    F.map (singularHomologyComplSingletonIsoOfFinrankEq R φ hx h).inv ≫
+        ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyMapCoefficientsIso F R
+          (n + 1)).hom =
+      (singularHomologyComplSingletonIsoOfFinrankEq (F.obj R) φ hx h).inv := by
+  rw [← cancel_mono (singularHomologyComplSingletonIsoOfFinrankEq (F.obj R) φ hx h).hom,
+    Category.assoc, singularHomologyComplSingletonIsoOfFinrankEq_hom_functor_naturality,
+    ← F.map_comp, Iso.inv_hom_id, F.map_id, Iso.inv_hom_id]
+
 section RestrictScalars
 
 variable {R : Type v} {S : Type w'} [Ring R] [Ring S] (f : R →+* S) {N₁ : ModuleCat.{w} R}
@@ -190,6 +216,27 @@ theorem singularHomologyComplSingletonIsoOfFinrankEq_hom_restrictScalars_natural
   · rw [← TopPair.singularHomologyCoefficientMap_def]
     exact singularHomologyComplSingletonIsoOfFinrankEq_hom_coefficient_naturality g φ hx h
 
+/-- **Inverse form of the change-of-rings naturality of the top local homology isomorphism of a
+chart.** For a ring homomorphism `f : R →+* S`, an `R`-linear map `g : N₁ ⟶ f^* N₂` and a chart `φ`
+at `x` into a real normed space of dimension `n + 1`, the inverse of the identification
+`Hₙ₊₁(M, M ∖ {x}; N₁) ≅ N₁`, followed by the change of coefficients
+`Hₙ₊₁(M, M ∖ {x}; N₁) ⟶ f^* Hₙ₊₁(M, M ∖ {x}; N₂)` along `g`, is `g` followed by the restriction
+of scalars of the inverse of the identification `Hₙ₊₁(M, M ∖ {x}; N₂) ≅ N₂`. -/
+@[reassoc]
+theorem singularHomologyComplSingletonIsoOfFinrankEq_inv_restrictScalars_naturality
+    (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ}
+    (h : finrank ℝ E = n + 1) :
+    (singularHomologyComplSingletonIsoOfFinrankEq N₁ φ hx h).inv ≫
+        SSetPair.restrictScalarsHomologyMap f g
+          (TopPair.toSSetPair.obj (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M)))) (n + 1) =
+      g ≫ (ModuleCat.restrictScalars f).map
+        (singularHomologyComplSingletonIsoOfFinrankEq N₂ φ hx h).inv := by
+  rw [← cancel_mono ((ModuleCat.restrictScalars f).map
+      (singularHomologyComplSingletonIsoOfFinrankEq N₂ φ hx h).hom), Category.assoc,
+    singularHomologyComplSingletonIsoOfFinrankEq_hom_restrictScalars_naturality,
+    Iso.inv_hom_id_assoc, Category.assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    CategoryTheory.Functor.map_id, Category.comp_id]
+
 end RestrictScalars
 
 variable [FiniteDimensional ℝ E]
@@ -207,26 +254,9 @@ theorem singularHomologyComplSingletonIsoOfFinrankEqZero_inv_functor_naturality
         ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyMapCoefficientsIso F R
           0).hom =
       (singularHomologyComplSingletonIsoOfFinrankEqZero (F.obj R) φ hx h).inv := by
-  have hc : F.map (singularHomologyComplSingletonIsoOfChart R φ hx 0).inv ≫
-      ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyMapCoefficientsIso F R
-        0).hom =
-      ((TopPair.ofSubset ({φ x}ᶜ : Set (TopCat.of E))).singularHomologyMapCoefficientsIso F R
-        0).hom ≫ (singularHomologyComplSingletonIsoOfChart (F.obj R) φ hx 0).inv := by
-    rw [Iso.eq_comp_inv, Category.assoc,
-      singularHomologyComplSingletonIsoOfChart_hom_functor_naturality, ← F.map_comp_assoc,
-      Iso.inv_hom_id, F.map_id, Category.id_comp]
-  simp only [singularHomologyComplSingletonIsoOfFinrankEqZero_inv, F.map_comp, Category.assoc]
-  -- The quotient map starts at the homology of the singular simplicial set of `E`, which is the
-  -- target of the class of a point only up to unfolding, so the squares are composed as terms.
-  refine (congrArg (_ ≫ ·) (F.map_comp_assoc _ _ _)).trans ?_
-  refine (congrArg (_ ≫ _ ≫ ·) hc).trans ?_
-  refine (congrArg (F.map (singularHomology₀Section R (φ x)) ≫ ·)
-    (TopPair.map_singularHomologyπ_comp_singularHomologyMapCoefficientsIso_hom_assoc F R
-      (TopPair.ofSubset ({φ x}ᶜ : Set (TopCat.of E))) 0
-      (singularHomologyComplSingletonIsoOfChart (F.obj R) φ hx 0).inv)).trans ?_
-  exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
-    (Functor.map_singularHomology₀Section_comp_singularHomologyFunctorObjCompIso_hom F R
-      (X := (TopPair.ofSubset ({φ x}ᶜ : Set (TopCat.of E))).fst) (φ x)))
+  rw [singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass,
+    singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass,
+    localHomologyPointClass_functor_naturality]
 
 variable (R) in
 /-- **The local homology isomorphism of a zero-dimensional chart commutes with an exact functor of
@@ -329,6 +359,23 @@ theorem singularHomologyComplSingletonFinrankIso_hom_functor_naturality
   unfold singularHomologyComplSingletonFinrankIso
   exact functor_naturality_aux F R φ hx _ rfl
 
+variable (R) in
+/-- **Inverse form of the functor naturality of the local homology isomorphism of a chart in the
+dimension.** For a chart `φ` at `x` into a finite-dimensional real normed space `E` and
+`d = finrank ℝ E`, `F` applied to the inverse of the identification `H_d(M, M ∖ {x}; R) ≅ R`,
+followed by the comparison `F (H_d(M, M ∖ {x}; R)) ≅ H_d(M, M ∖ {x}; F R)`, is the inverse of the
+identification `H_d(M, M ∖ {x}; F R) ≅ F R`, in every dimension, zero included. -/
+@[reassoc]
+theorem singularHomologyComplSingletonFinrankIso_inv_functor_naturality
+    (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) :
+    F.map (singularHomologyComplSingletonFinrankIso R φ hx).inv ≫
+        ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyMapCoefficientsIso F R
+          (finrank ℝ E)).hom =
+      (singularHomologyComplSingletonFinrankIso (F.obj R) φ hx).inv := by
+  rw [← cancel_mono (singularHomologyComplSingletonFinrankIso (F.obj R) φ hx).hom,
+    Category.assoc, singularHomologyComplSingletonFinrankIso_hom_functor_naturality,
+    ← F.map_comp, Iso.inv_hom_id, F.map_id, Iso.inv_hom_id]
+
 section RestrictScalars
 
 variable {R : Type v} {S : Type w'} [Ring R] [Ring S] (f : R →+* S) {N₁ : ModuleCat.{w} R}
@@ -354,6 +401,26 @@ theorem singularHomologyComplSingletonFinrankIso_hom_restrictScalars_naturality
     exact singularHomologyComplSingletonFinrankIso_hom_functor_naturality _ N₂ φ hx
   · rw [← TopPair.singularHomologyCoefficientMap_def]
     exact singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality g φ hx
+
+/-- **Inverse form of the change-of-rings naturality of the local homology isomorphism of a chart
+in the dimension.** For a ring homomorphism `f : R →+* S`, an `R`-linear map `g : N₁ ⟶ f^* N₂`, a
+chart `φ` at `x` into a finite-dimensional real normed space `E` and `d = finrank ℝ E`, the inverse
+of the identification `H_d(M, M ∖ {x}; N₁) ≅ N₁`, followed by the change of coefficients
+`H_d(M, M ∖ {x}; N₁) ⟶ f^* H_d(M, M ∖ {x}; N₂)` along `g`, is `g` followed by the restriction of
+scalars of the inverse of the identification `H_d(M, M ∖ {x}; N₂) ≅ N₂`. -/
+@[reassoc]
+theorem singularHomologyComplSingletonFinrankIso_inv_restrictScalars_naturality
+    (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) :
+    (singularHomologyComplSingletonFinrankIso N₁ φ hx).inv ≫
+        SSetPair.restrictScalarsHomologyMap f g
+          (TopPair.toSSetPair.obj (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M)))) (finrank ℝ E) =
+      g ≫ (ModuleCat.restrictScalars f).map
+        (singularHomologyComplSingletonFinrankIso N₂ φ hx).inv := by
+  rw [← cancel_mono ((ModuleCat.restrictScalars f).map
+      (singularHomologyComplSingletonFinrankIso N₂ φ hx).hom), Category.assoc,
+    singularHomologyComplSingletonFinrankIso_hom_restrictScalars_naturality,
+    Iso.inv_hom_id_assoc, Category.assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    CategoryTheory.Functor.map_id, Category.comp_id]
 
 end RestrictScalars
 
