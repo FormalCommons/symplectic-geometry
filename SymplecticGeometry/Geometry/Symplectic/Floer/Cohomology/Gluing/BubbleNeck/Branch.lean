@@ -16,14 +16,15 @@ Let `x` be a pre-trajectory and `f` a node of its domain that is not the node of
 (`Floer.TrajectoryDomain.nodeOfFlag_mem_punctured`), so `x.u` has a value there. Each side
 `b : Bool` of the node has its flag point `flagPoint x.domain.data (f, b)` on a component of the
 domain, and the Möbius coordinate `TreeCurve.centeredCoord` centred at it: the point of that
-component at the coordinate `w ∈ ℂ` is `x.domain.centeredPoint (f, b) w`, which is the flag point
-for `w = 0` (`Floer.TrajectoryDomain.centeredPoint_zero`) and moves continuously with `w`
-(`Floer.TrajectoryDomain.continuous_mk_centeredPoint`). For a finite flag point `a` it is the
+component at the coordinate `w ∈ ℂ` is `StableCurve.TreeCurve.centeredPoint`, which is the
+flag point for `w = 0` (`StableCurve.TreeCurve.centeredPoint_zero`) and moves continuously with `w`
+(`StableCurve.TreeCurve.continuous_mk_centeredPoint`). For a finite flag point `a` it is the
 point `w + a`; for a flag point at `∞` it is `1 / w`, the inverse of the chart
 `OnePoint.invChart`.
 
 The *branch map* `x.branchMap f b : ℂ → E` reads `x.u` in this coordinate, and its values in the
-extended chart `extChartAt I` of `M` at the value of `x.u` at the node. Following Pardon
+extended chart `extChartAt I` of `M` at the value of `x.u` at the node; it is
+`Floer.TrajectoryDomain.normalizationMap` of that chart image of `x.u`. Following Pardon
 [Pardon2016], §C.1 and §C.6, these two maps are what the pregluing flattens on the neck of the
 node. One side of a bubble node is a sphere, on which every point lies in the punctured domain
 (`Floer.PreTrajectory.branchMap_of_notMem_range`, read through `Floer.PreTrajectory.sphereMap`);
@@ -36,8 +37,6 @@ coordinate stays in the punctured domain.
 
 * `SymplecticGeometry.Floer.TrajectoryDomain.nodePoint`: the class of a bubble node, as a point
   of the punctured domain.
-* `SymplecticGeometry.Floer.TrajectoryDomain.centeredPoint`: the point of the component of a
-  branch at a given value of the coordinate centred at its flag point.
 * `SymplecticGeometry.Floer.PreTrajectory.branchMap`: the branch map of `x.u` at a side of a
   bubble node.
 
@@ -82,41 +81,6 @@ theorem coe_nodePoint (f : {f : D.Flag // f ∉ range D.breakNode}) :
     (D.nodePoint f : GluedCurve D.data) = nodeOfFlag D.data f.val :=
   (rfl)
 
-/-- **The point at a centred coordinate.** The point of the component of the branch `e` whose
-coordinate centred at the flag point of `e`, `TreeCurve.centeredCoord`, is `w`: the point with
-homogeneous coordinates `D.centeredCoord e *ᵥ ![w, 1]`. -/
-def centeredPoint (e : D.Flag × Bool) (w : ℂ) : Σ _ : D.V, OnePoint ℂ :=
-  ⟨(flagPoint D.data e).1, OnePoint.ofHomogeneous (D.centeredCoord e *ᵥ ![w, 1])⟩
-
-theorem centeredPoint_def (e : D.Flag × Bool) (w : ℂ) :
-    D.centeredPoint e w =
-      ⟨(flagPoint D.data e).1, OnePoint.ofHomogeneous (D.centeredCoord e *ᵥ ![w, 1])⟩ :=
-  (rfl)
-
-/-- The point at a centred coordinate lies on the component of the flag point. -/
-@[simp]
-theorem fst_centeredPoint (e : D.Flag × Bool) (w : ℂ) :
-    (D.centeredPoint e w).1 = (flagPoint D.data e).1 :=
-  (rfl)
-
-/-- The point at the centred coordinate `0` is the flag point. -/
-@[simp]
-theorem centeredPoint_zero (e : D.Flag × Bool) : D.centeredPoint e 0 = flagPoint D.data e := by
-  rw [centeredPoint_def, StableCurve.TreeCurve.centeredCoord_def,
-    OnePoint.centeredMatrix_mulVec_zero_one, OnePoint.ofHomogeneous_toHomogeneous]
-
-/-- The class in the glued curve of the point at a centred coordinate moves continuously with
-the coordinate. -/
-theorem continuous_mk_centeredPoint (e : D.Flag × Bool) :
-    Continuous fun w : ℂ ↦ (Quotient.mk _ (D.centeredPoint e w) : GluedCurve D.data) := by
-  refine continuous_quot_mk.comp (continuous_sigmaMk.comp ?_)
-  refine continuous_iff_continuousAt.2 fun w ↦ ?_
-  have hw : D.centeredCoord e *ᵥ ![w, 1] ≠ 0 := fun h ↦ by
-    simpa using congrFun (Matrix.eq_zero_of_mulVec_eq_zero (D.det_centeredCoord_ne_zero e) h) 1
-  exact ContinuousAt.comp (g := OnePoint.ofHomogeneous)
-    (f := fun w : ℂ ↦ D.centeredCoord e *ᵥ ![w, 1]) (OnePoint.continuousAt_ofHomogeneous hw)
-    (by fun_prop)
-
 end TrajectoryDomain
 
 namespace PreTrajectory
@@ -131,23 +95,22 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   (x : PreTrajectory σ γx γy β) (f : {f : x.domain.Flag // f ∉ range x.domain.breakNode})
   (b : Bool)
 
-open Classical in
 /-- **The branch map at a bubble node.** On the side `b` of the bubble node `f`, the map `x.u`
 read in the coordinate centred at the flag point of `(f, b)`
-(`TrajectoryDomain.centeredPoint`), then in the extended chart of `M` at the value of `x.u` at
-the node. Where the point of the coordinate `w` is not in the punctured domain, which happens
-only on a cylinder, its value is the chart image of the value at the node. -/
+(`StableCurve.TreeCurve.centeredPoint`), then in the extended chart of `M` at the value of `x.u`
+at the node: `TrajectoryDomain.normalizationMap` of that chart image of `x.u`. Where the point of
+the coordinate `w` is not in the punctured domain, which happens only on a cylinder, its value is
+the chart image of the value at the node. -/
 def branchMap (w : ℂ) : E :=
-  if h : Quotient.mk _ (x.domain.centeredPoint (f.val, b) w) ∈ x.domain.punctured then
-    extChartAt I (x.u (x.domain.nodePoint f)) (x.u ⟨_, h⟩)
-  else extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f))
+  x.domain.normalizationMap (extChartAt I (x.u (x.domain.nodePoint f)) ∘ x.u)
+    (extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f)))
+    (x.domain.centeredPoint (f.val, b) w)
 
-open Classical in
 theorem branchMap_def (w : ℂ) :
     x.branchMap f b w =
-      if h : Quotient.mk _ (x.domain.centeredPoint (f.val, b) w) ∈ x.domain.punctured then
-        extChartAt I (x.u (x.domain.nodePoint f)) (x.u ⟨_, h⟩)
-      else extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f)) :=
+      x.domain.normalizationMap (extChartAt I (x.u (x.domain.nodePoint f)) ∘ x.u)
+        (extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f)))
+        (x.domain.centeredPoint (f.val, b) w) :=
   (rfl)
 
 /-- **The branch map reads `x.u`.** Where the point of the centred coordinate `w` lies in the
@@ -155,15 +118,7 @@ punctured domain, the branch map at `w` is the chart image of the value of `x.u`
 theorem branchMap_of_mem {w : ℂ}
     (h : Quotient.mk _ (x.domain.centeredPoint (f.val, b) w) ∈ x.domain.punctured) :
     x.branchMap f b w = extChartAt I (x.u (x.domain.nodePoint f)) (x.u ⟨_, h⟩) := by
-  rw [branchMap_def, dite_eq_left h]
-
-/-- Where the point of the centred coordinate `w` is not in the punctured domain, the branch map
-at `w` is the chart image of the value of `x.u` at the node. -/
-theorem branchMap_of_notMem {w : ℂ}
-    (h : Quotient.mk _ (x.domain.centeredPoint (f.val, b) w) ∉ x.domain.punctured) :
-    x.branchMap f b w =
-      extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f)) := by
-  rw [branchMap_def, dite_eq_right h]
+  rw [branchMap_def, TrajectoryDomain.normalizationMap_of_mem _ _ _ h, Function.comp_apply]
 
 /-- **The branch map on a sphere.** If the flag point of `(f, b)` lies on a component that is not
 a cylinder, the branch map at every `w` is the chart image of the map of that sphere,
@@ -172,20 +127,17 @@ theorem branchMap_of_notMem_range (hv : (flagPoint x.domain.data (f.val, b)).1 �
       range x.domain.cylinders) (w : ℂ) :
     x.branchMap f b w = extChartAt I (x.u (x.domain.nodePoint f))
       (x.sphereMap hv (x.domain.centeredPoint (f.val, b) w).2) := by
-  have hp : (x.domain.spherePoint hv (x.domain.centeredPoint (f.val, b) w).2 :
-      GluedCurve x.domain.data) = Quotient.mk _ (x.domain.centeredPoint (f.val, b) w) := by
-    rw [TrajectoryDomain.coe_spherePoint, ← TrajectoryDomain.fst_centeredPoint]
-  rw [x.branchMap_of_mem f b (hp ▸ (x.domain.spherePoint hv _).property), sphereMap_apply]
-  exact congrArg _ (congrArg x.u (Subtype.ext hp.symm))
+  rw [branchMap_def, x.domain.normalizationMap_eq_of_mk_eq _ _
+    (p := x.domain.spherePoint hv (x.domain.centeredPoint (f.val, b) w).2), Function.comp_apply,
+    sphereMap_apply]
+  rw [TrajectoryDomain.coe_spherePoint, ← StableCurve.TreeCurve.fst_centeredPoint]
 
 /-- **The branch map at `0`** is the chart image of the value of `x.u` at the node. -/
 theorem branchMap_zero :
     x.branchMap f b 0 = extChartAt I (x.u (x.domain.nodePoint f)) (x.u (x.domain.nodePoint f)) := by
-  have h : (Quotient.mk _ (x.domain.centeredPoint (f.val, b) 0) : GluedCurve x.domain.data) =
-      x.domain.nodePoint f := by
-    rw [TrajectoryDomain.centeredPoint_zero, mk_flagPoint, TrajectoryDomain.coe_nodePoint]
-  rw [x.branchMap_of_mem f b (h ▸ (x.domain.nodePoint f).property)]
-  exact congrArg _ (congrArg x.u (Subtype.ext h))
+  rw [branchMap_def, x.domain.normalizationMap_eq_of_mk_eq _ _ (p := x.domain.nodePoint f),
+    Function.comp_apply]
+  rw [StableCurve.TreeCurve.mk_centeredPoint_zero, TrajectoryDomain.coe_nodePoint]
 
 /-- **The two branch maps agree at `0`**, where both are the chart image of the value of `x.u` at
 the node. -/
@@ -213,7 +165,7 @@ theorem eventually_branchMap_eq_extChartAt :
   have hc := (x.domain.continuous_mk_centeredPoint (f.val, b)).continuousAt (x := 0)
   have h0 : (Quotient.mk _ (x.domain.centeredPoint (f.val, b) 0) : GluedCurve x.domain.data) =
       x.domain.nodePoint f := by
-    rw [TrajectoryDomain.centeredPoint_zero, mk_flagPoint, TrajectoryDomain.coe_nodePoint]
+    rw [StableCurve.TreeCurve.mk_centeredPoint_zero, TrajectoryDomain.coe_nodePoint]
   filter_upwards [hc.preimage_mem_nhds (hUo.mem_nhds (h0 ▸ hnode))] with w hw
   obtain ⟨z, hz, hzw⟩ := hw
   have hmem : (Quotient.mk _ (x.domain.centeredPoint (f.val, b) w) : GluedCurve x.domain.data) ∈
