@@ -205,10 +205,8 @@ def orientationRelBoundarySheafRestrictIso :
       ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj
         (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-  ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
-      (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
-    orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
-      (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf)
+  orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
+    (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf)
 
 /-- The isomorphism `orientationRelBoundarySheafRestrictIso` is
 `orientationSheafInteriorRestrictIsoOf` for the K-sheaf `orientationRelBoundaryKSheaf`, whose
@@ -217,10 +215,8 @@ sheaf is the relative orientation sheaf, and for the excision isomorphism
 theorem orientationRelBoundarySheafRestrictIso_def :
     orientationRelBoundarySheafRestrictIso k M hf =
       haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
-      ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
-          (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
-        orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
-          (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf) :=
+      orientationSheafInteriorRestrictIsoOf k M (f.halfSpaceModelWithCorners hf)
+        (orientationRelBoundaryKSheaf k M hf) (orientationRelBoundaryKSheafPullbackIso k M hf) :=
   (rfl)
 
 /-- On sections over an open `V` of the interior `M°`: send a section of the relative orientation
@@ -255,19 +251,15 @@ theorem orientationRelBoundarySheafRestrictIso_hom_app_kRestrict
   have h := orientationSheafInteriorRestrictIsoOf_hom_app_kRestrict k M
     (f.halfSpaceModelWithCorners hf) (orientationRelBoundaryKSheaf k M hf)
     (orientationRelBoundaryKSheafPullbackIso k M hf) V L hL
-  rw [orientationRelBoundarySheafRestrictIso_def, Iso.trans_hom]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Functor.mapIso_hom,
-    eqToIso.hom] at h ⊢
+  rw [orientationRelBoundarySheafRestrictIso_def]
   rw [IsOpen.sheafRestrictPushforwardIso_hom_hom_app] at h
   simp only [eqToHom_trans_assoc] at h
   erw [TopCat.KPresheaf.toPresheaf_map_kRestrict] at h
   simp only [eqToHom_map, ObjectProperty.eqToHom_hom, eqToHom_app] at h ⊢
-  rw [Category.assoc]
-  refine (eqToHom_comp_iff _ _ _).2 ?_
-  refine h.trans ?_
-  -- the two `eqToHom`s compose to an identity: their ends agree on unfolding
-  -- `orientationRelBoundaryKSheaf`
-  exact ((eqToHom_trans_assoc _ _ _).trans (Category.id_comp _)).symm
+  -- a term, not `rw`: the object between the two components on the right is spelled differently
+  -- in the goal and in the lemma, and agrees only by unfolding `orientationRelBoundaryKSheaf`
+  exact h.trans
+    (eqToHom_orientationRelBoundarySheaf_presheaf_comp_kRestrict_assoc k M hf _ _ _ _).symm
 
 /-- `orientationRelBoundarySheafRestrictIso_hom_app_kRestrict`
 composed on the right with a morphism `h`. -/

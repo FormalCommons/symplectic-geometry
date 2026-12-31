@@ -260,14 +260,8 @@ theorem orientationRelBoundarySheafPushforwardIsoOfHomeomorph_hom_app_kRestrict 
       (Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj U)
     (hKL : φ ⁻¹' K ⊆ L) :
     (orientationRelBoundarySheafPushforwardIsoOfHomeomorph k hf φ).hom.hom.app (Opposite.op U) ≫
-        eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U))
-          (orientationRelBoundarySheaf_def k N hf)) ≫
         (orientationRelBoundaryKSheaf k N hf).obj.kRestrict U K hK =
-      eqToHom (congrArg
-          (fun F ↦ F.presheaf.obj (Opposite.op
-            ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj U)))
-          (orientationRelBoundarySheaf_def k M hf)) ≫
-        (orientationRelBoundaryKSheaf k M hf).obj.kRestrict
+      (orientationRelBoundaryKSheaf k M hf).obj.kRestrict
           ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj U) L
           hL ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) φ.toContinuousMap hKL
