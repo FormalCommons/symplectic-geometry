@@ -8,7 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Complex.Orientation
 public import SymplecticGeometry.Analysis.Complex.RadialProjection
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
-public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
