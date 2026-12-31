@@ -11,11 +11,10 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnchoredNorm
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.SMul
 import SymplecticGeometry.MeasureTheory.Integral.TranslationKernel
-import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
+import SymplecticGeometry.Analysis.Sobolev.Strip.SliceAverage
 import TauCeti.Analysis.SpecialFunctions.ImproperIntegrals
 import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Basic
 import TauCeti.MeasureTheory.Function.Lp.AverageProduct
@@ -70,7 +69,8 @@ same bound for a `C¹` map `ξ : ℝ × ℝ → E` and its derivative `∂s ξ =
   `e^{δ s} ∂s ξ` is in `Lʳ` of the end, then for almost every `t ∈ [0, 1]` the line
   `s ↦ ξ (s, t)` has the limit `ξ∞ t = ξ (0, t) + ∫_{(0, ∞)} ∂s ξ (s, t) ds` at `∞`.
 * `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_cylinderEnd_le`: on the end,
-  `‖e^{δ s} (ξ - ξ∞)‖_r ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_r`, for every `1 ≤ r ≤ ∞`.
+  `‖e^{δ s} (ξ - ξ∞)‖_r ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_r`, for every `1 ≤ r ≤ ∞`;
+  `…_of_ae_tendsto` gives the same bound for any `c` that is the limit of almost every line.
 
 ## Method
 
@@ -357,16 +357,13 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
         (TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) - neckMean L ξ)) r (neckMeasure L) ≤
       ENNReal.ofReal (2 * δ⁻¹) *
         eLpNorm (fun z ↦ neckWeight δ L z.1 • fderiv ℝ ξ z (1, 0)) r (neckMeasure L) := by
-  set m : ℝ → E := fun s ↦ ∫ t in (0 : ℝ)..1, ξ (s, t)
-  have hm : ∀ s, HasDerivAt m (∫ t in (0 : ℝ)..1, fderiv ℝ ξ (s, t) (1, 0)) s := fun s ↦
-    (TauCeti.hasDerivAt_intervalIntegral_of_contDiffOn isOpen_univ hξ.contDiffOn
-      (subset_univ _)).2
-  have hmc : ContDiff ℝ 1 m := hξ.parametric_intervalIntegral
+  set m : ℝ → E := fun s ↦ TauCeti.StripSobolev.sliceAverage ξ (s, 0)
+  have hm (s : ℝ) := TauCeti.StripSobolev.hasDerivAt_sliceAverage hξ s 0
+  have hmc : ContDiff ℝ 1 m := TauCeti.StripSobolev.contDiff_sliceAverage hξ 0
   have hlhs : (fun z : ℝ × ℝ ↦ neckWeight δ L z.1 •
       (TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) - neckMean L ξ)) =
       fun z ↦ neckWeight δ L z.1 • (m z.1 - m (L / 2)) := by
-    funext z
-    rw [TauCeti.StripSobolev.sliceAverage_apply, neckMean_eq_integral]
+    rw [neckMean_def]
   have hmeas : Continuous fun s ↦ neckWeight δ L s • (m s - m (L / 2)) := by
     have := hmc.continuous
     fun_prop
@@ -381,8 +378,7 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
     refine le_of_eq_of_le ?_ (eLpNorm_integral_prod_left_le hr _)
     congr 1
     funext s
-    rw [(hm s).deriv, intervalIntegral.integral_of_le zero_le_one, integral_Icc_eq_integral_Ioc,
-      ← integral_smul]
+    rw [(hm s).deriv, TauCeti.StripSobolev.sliceAverage_eq_integral, ← integral_smul]
   exact (eLpNorm_neckWeight_smul_sub_le hδ hr
     hmc.contDiffOn.absolutelyContinuousOnInterval).trans (mul_le_mul_right hrhs _)
 
@@ -532,6 +528,33 @@ theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le {δ : ℝ} (hδ : 0 < δ) (hξ :
     exact le_top
   simpa only [hd] using eLpNorm_exp_mul_smul_sub_lim_le hδ hac
     (tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top hδ hac hr (by rwa [hd])) hr
+
+/-- **Weighted Hardy bound on an end of the cylinder, for any line limit.** For `δ > 0`,
+`1 ≤ r ≤ ∞`, a `C¹` map `ξ : ℝ × ℝ → E` and `c : ℝ → E` such that `ξ (s, t) → c t` as `s → ∞`
+for almost every `t ∈ [0, 1]`,
+`‖e^{δ s} (ξ - c)‖_{Lʳ([0, ∞) × [0, 1])} ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_{Lʳ([0, ∞) × [0, 1])}`. -/
+theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le_of_ae_tendsto {δ : ℝ} (hδ : 0 < δ)
+    (hξ : ContDiff ℝ 1 ξ) {c : ℝ → E}
+    (hlim : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), Tendsto (fun s ↦ ξ (s, t)) atTop (𝓝 (c t)))
+    {r : ℝ≥0∞} (hr : 1 ≤ r) :
+    eLpNorm (fun z ↦ rexp (δ * z.1) • (ξ z - c z.2)) r cylinderEndMeasure ≤
+      ENNReal.ofReal δ⁻¹ *
+        eLpNorm (fun z ↦ rexp (δ * z.1) • fderiv ℝ ξ z (1, 0)) r cylinderEndMeasure := by
+  rcases eq_or_ne (eLpNorm (fun z ↦ rexp (δ * z.1) • fderiv ℝ ξ z (1, 0)) r cylinderEndMeasure)
+    ∞ with hB | hB
+  · rw [hB, ENNReal.mul_top (by simpa using hδ)]
+    exact le_top
+  have heq : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)),
+      c t = ξ (0, t) + ∫ s in Ioi 0, fderiv ℝ ξ (s, t) (1, 0) := by
+    filter_upwards [hlim, ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top hδ hξ hr hB]
+      with t h₁ h₂ using tendsto_nhds_unique h₁ h₂
+  have heq' : ∀ᵐ z ∂cylinderEndMeasure,
+      c z.2 = ξ (0, z.2) + ∫ s in Ioi 0, fderiv ℝ ξ (s, z.2) (1, 0) := by
+    rw [cylinderEndMeasure_eq_prod]
+    exact Measure.quasiMeasurePreserving_snd.ae heq
+  refine (eLpNorm_congr_ae ?_).trans_le (eLpNorm_exp_mul_smul_sub_cylinderEnd_le hδ hξ hr)
+  filter_upwards [heq'] with z hz
+  rw [hz]
 
 end CylinderEnd
 
