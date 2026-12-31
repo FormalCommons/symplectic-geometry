@@ -111,13 +111,18 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
     | .inr a => fun x ↦ C.splicedNeck N ⟨C.ιT (n a), a, rfl⟩
         x.val (C.range_neckLeaves a ▸ x.property)
   m := Sum.elim (fun k ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) fun a ↦ u (n a) ∞
-  isConstLevelsMap := fun
+  ρP := fun
+    | .inl k => fun (b : {b // l b = k.val.1 ∧ q b = k.val.2}) ↦
+        C.splicedInl N (C.ιS b (S b).root)
+    | .inr a => fun (x : Option {a' // n a' = n a}) ↦
+        x.elim (C.splicedInl N (C.ιT (n a))) fun a' ↦ C.splicedInr N a'.val (N a'.val).root
+  isPlacedConstLevelsMap := fun
     | .inl k => by
       rw [dite_eq_left (mem_univ _)]
-      exact (C.isPlacedConstLevelsMap_splicedInl_ιP N W k (hdisj k)).toIsConstLevelsMap
+      exact C.isPlacedConstLevelsMap_splicedInl_ιP N W k (hdisj k)
     | .inr a => by
       rw [dite_eq_left (mem_univ _)]
-      exact (C.isPlacedConstLevelsMap_splicedNeck N W a (hm a)).toIsConstLevelsMap
+      exact C.isPlacedConstLevelsMap_splicedNeck N W a (hm a)
   w_eq := fun
     | .inl k, x, _ => (spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem
         fun ⟨a, ha⟩ ↦ hdisj k x (n a) ha.symm).trans ((C.isConstLevelsEmbedding_P k).w_eq x)
@@ -222,6 +227,17 @@ theorem IsSplice.levelSources_D : (K.levelSources hdisj hm).D = univ := rfl
 
 @[simp] theorem IsSplice.levelSources_m_inr (a : t) :
     (K.levelSources hdisj hm).m (.inr a) = u (n a) ∞ :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_ρP_inl
+    (k : {k : T.ι × (ℝ × ℝ) // 1 < Nat.card {b // l b = k.1 ∧ q b = k.2}})
+    (b : {b // l b = k.val.1 ∧ q b = k.val.2}) :
+    (K.levelSources hdisj hm).ρP (.inl k) b = C.splicedInl N (C.ιS b (S b).root) :=
+  rfl
+
+@[simp] theorem IsSplice.levelSources_ρP_inr (a : t) (x : Option {a' // n a' = n a}) :
+    (K.levelSources hdisj hm).ρP (.inr a) x =
+      x.elim (C.splicedInl N (C.ιT (n a))) fun a' ↦ C.splicedInr N a'.val (N a'.val).root :=
   rfl
 
 @[simp] theorem IsSplice.levelSources_ιP_inl (k) (x) :
