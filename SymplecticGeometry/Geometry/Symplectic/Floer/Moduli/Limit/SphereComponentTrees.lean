@@ -143,10 +143,6 @@ The subsequences are taken in this order.
 
 ## Main results
 
-* `Trajectory.isConstRescaledLevel_reindex_sumElim_isMergedTreePoint`: a constant level whose
-  points come from given sources or from merged trees stays one when it is read along a further
-  subsequence, in the indexing of that subsequence; the transport lemmas of the predicates above
-  and the proof of `exists_pos_forall_nonempty_sphereComponentTrees` share it.
 * `Trajectory.SphereComponentLimits.le_sum_totalEnergy`: on stable trajectories, the total
   energies of the limits of the root components at the point of a root, with their descendants,
   add up to at least the energy quantum of spheres.
@@ -178,52 +174,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] [CompactSpace M]
   {ω : SmoothTwoForm I M} {n : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-
-section ReindexMergedTreePoint
-
-omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F]
-
-variable {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
-  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)} {e : M → F} {δ : ℝ}
-  {k : ℕ} {η : Fin k → ℝ} {x : ℕ → Trajectory σ γx γy β} {p : Fin k → Option (Fin k)}
-  {f : ∀ ν, Fin k → {v // v ∉ range (x ν).domain.cylinders}}
-  {g : ℕ → Fin k → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
-  {L : ∀ a, SphereBubbleTreeLimit (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) e δ
-    (η a) x (fun ν ↦ f ν a) (fun ν ↦ g ν a)}
-  {T : Fin k → BubbleLevelTree 0} {u : ∀ d, (T d).ι → OnePoint ℂ → M}
-
-/-- **A constant level with points of merged trees, in the indexing of a subsequence.** Let a
-level `X` of a tree `R` be a constant level of a tree of rescaled differences along `ψ` whose
-points come from sources `A`, or from the merged tree of a component `r a` of the forest. Let
-`χ = ψ ∘ χ'` with `χ'` and `χ` strictly increasing. If the source `A' s` allows the points `w ∘ χ`
-for the points `w` that `A s` allows, and `r' (e a) = r a`, then `X` is such a level along the
-whole sequence for the sources `A'` and the merged trees of the components `r' a` of the data
-read along `χ`. It combines `BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`,
-`BubbleLevelTree.IsConstRescaledLevel.reindex` and `Trajectory.IsMergedTreePoint.compStrictMono`. -/
-theorem isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
-    {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {X : R.ι}
-    {σ' κ κ' : Type*} {A A' : σ' → (ℕ → ℝ × ℝ) → Prop} {r : κ → Fin k} {r' : κ' → Fin k}
-    {ψ χ' χ : ℕ → ℕ}
-    (hX : R.IsConstRescaledLevel U ψ (Sum.elim A fun s : Σ _ : κ, Σ d, Option (T d).ι ↦
-      IsMergedTreePoint x p f g L T u (r s.1) s.2) X)
-    (hχ' : StrictMono χ') (hχ : StrictMono χ) (hψχ : ψ ∘ χ' = χ)
-    (hA : ∀ s w, A s w → A' s fun ν ↦ w (χ ν)) (e : κ → κ') (her : ∀ a, r' (e a) = r a) :
-    R.IsConstRescaledLevel U id (Sum.elim A' fun s : Σ _ : κ', Σ d, Option (T d).ι ↦
-      IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
-        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) s.2) X := by
-  subst hψχ
-  -- The level holds along `ψ ∘ χ'`; it is read in the indexing of `ψ ∘ χ'`, with the sources
-  -- read along `ψ ∘ χ'`.
-  refine (hX.comp_strictMono hχ').reindex (χ := ψ ∘ χ') (φ := id)
-    (Sum.map id fun s ↦ ⟨e s.1, s.2⟩) fun s w hw ↦ ?_
-  rcases s with s | s
-  · exact hA s w hw
-  · rw [Sum.map_inr, Sum.elim_inr, her]
-    exact hw.compStrictMono hχ
-
-end ReindexMergedTreePoint
 
 open Classical in
 /-- **The limits of the sphere components of a sequence of trajectories.** Given trajectories
