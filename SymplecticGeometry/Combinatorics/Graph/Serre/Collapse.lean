@@ -43,6 +43,19 @@ set of classes between them is convex (Tau Ceti's
 Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.natCard_crosses` gives the distance between two classes
 (`TauCeti.SerreGraph.IsAcyclic.dist_collapse`).
 
+An isomorphism `φ : Γ.Iso Δ` that maps the collapsed darts `S` of `Γ` exactly onto the collapsed
+darts `T` of `Δ` induces an isomorphism of the collapses (`TauCeti.SerreGraph.Iso.collapse`). This
+is Tau Ceti's `TauCeti.SerreGraph.Aut.collapse` for two graphs, and its proof follows that one,
+with the descent `TauCeti.SerreGraph.collapseLift` in both directions in place of
+`Quotient.congr`. Likewise `TauCeti.SerreGraph.Iso.collapse_refl` and
+`TauCeti.SerreGraph.Iso.collapse_trans` adapt Tau Ceti's `TauCeti.SerreGraph.Aut.collapse_one`
+and `TauCeti.SerreGraph.Aut.collapse_mul` to two graphs, with the same proofs.
+
+## Main definitions
+
+* `TauCeti.SerreGraph.Iso.collapse`: the isomorphism of collapses induced by an isomorphism of
+  Serre graphs that maps the collapsed darts onto the collapsed darts.
+
 ## Main results
 
 * `TauCeti.SerreGraph.collapseVertex_preimage_image`: a vertex set that the collapsed darts keep is
@@ -209,6 +222,97 @@ theorem IsAcyclic.dist_collapse (h : Γ.IsAcyclic) (a b : Γ.V) :
       invFun e := ⟨⟨e.val, e.property.2⟩, h.crosses_collapse_iff.2 e.property.1⟩
       left_inv _ := rfl
       right_inv _ := rfl }
+
+/-! ### Isomorphisms of collapses -/
+
+namespace Iso
+
+variable {Δ : SerreGraph} {T : Set Δ.E} (hT : ∀ e ∈ T, Δ.rev e ∈ T)
+
+/-- **The isomorphism of collapses induced by an isomorphism of Serre graphs.** An isomorphism
+`φ : Γ.Iso Δ` that maps the darts of `S` exactly onto the darts of `T` induces an isomorphism of
+the collapses, which sends the class of a vertex `a` to the class of `φ.equivV a` and acts on the
+remaining darts as `φ.equivE`. -/
+def collapse (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S) :
+    (Γ.collapse S hS).Iso (Δ.collapse T hT) where
+  equivV :=
+    { toFun := collapseLift hS (fun a ↦ Δ.collapseVertex T hT (φ.equivV a)) fun e he ↦ by
+        rw [← φ.map_src, ← φ.map_tgt]
+        exact collapseVertex_src_eq_tgt hT ((hφ e).2 he)
+      invFun := collapseLift hT (fun b ↦ Γ.collapseVertex S hS (φ.equivV.symm b)) fun e he ↦ by
+        rw [← φ.src_equivE_symm, ← φ.tgt_equivE_symm]
+        exact collapseVertex_src_eq_tgt hS ((hφ _).1 (by rwa [Equiv.apply_symm_apply]))
+      left_inv x := by
+        obtain ⟨a, rfl⟩ := Γ.collapseVertex_surjective S hS x
+        simp only [collapseLift_collapseVertex, Equiv.symm_apply_apply]
+      right_inv y := by
+        obtain ⟨b, rfl⟩ := Δ.collapseVertex_surjective T hT y
+        simp only [collapseLift_collapseVertex, Equiv.apply_symm_apply] }
+  equivE := φ.equivE.subtypeEquiv fun e ↦ not_congr (hφ e).symm
+  map_src e := by
+    simp only [collapse_src, Equiv.coe_fn_mk, collapseLift_collapseVertex]
+    exact congrArg (Δ.collapseVertex T hT) (φ.map_src e.val)
+  map_rev e := Subtype.ext (φ.map_rev e.val)
+
+/-- The induced isomorphism of collapses sends the class of `a` to the class of `φ.equivV a`. -/
+@[simp]
+theorem collapse_equivV_collapseVertex (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S)
+    (a : Γ.V) :
+    (φ.collapse hS hT hφ).equivV (Γ.collapseVertex S hS a) = Δ.collapseVertex T hT (φ.equivV a) :=
+  collapseLift_collapseVertex hS _ _ a
+
+/-- The inverse of the induced isomorphism of collapses sends the class of `b` to the class of
+`φ.equivV.symm b`. -/
+@[simp]
+theorem collapse_equivV_symm_collapseVertex (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S)
+    (b : Δ.V) :
+    (φ.collapse hS hT hφ).equivV.symm (Δ.collapseVertex T hT b) =
+      Γ.collapseVertex S hS (φ.equivV.symm b) := by
+  rw [Equiv.symm_apply_eq, collapse_equivV_collapseVertex, Equiv.apply_symm_apply]
+
+/-- The induced isomorphism of collapses acts on the remaining darts as `φ.equivE`. -/
+@[simp]
+theorem collapse_equivE_val (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S)
+    (e : (Γ.collapse S hS).E) : ((φ.collapse hS hT hφ).equivE e).val = φ.equivE e.val :=
+  (rfl)
+
+/-- The inverse of the induced isomorphism of collapses is induced by the inverse isomorphism. -/
+theorem collapse_symm (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S) :
+    (φ.collapse hS hT hφ).symm =
+      φ.symm.collapse hT hS fun e ↦ by rw [← hφ, symm_equivE, Equiv.apply_symm_apply] := by
+  refine Iso.ext (fun x ↦ ?_) fun e ↦ ?_
+  · obtain ⟨b, rfl⟩ := Δ.collapseVertex_surjective T hT x
+    rw [symm_equivV, collapse_equivV_symm_collapseVertex, collapse_equivV_collapseVertex,
+      symm_equivV]
+  · rw [symm_equivE, Equiv.symm_apply_eq]
+    exact Subtype.ext (by
+      rw [collapse_equivE_val, collapse_equivE_val, symm_equivE, Equiv.apply_symm_apply])
+
+/-- The identity isomorphism induces the identity isomorphism of the collapse. -/
+@[simp]
+theorem collapse_refl (h : ∀ e, (Iso.refl Γ).equivE e ∈ S ↔ e ∈ S) :
+    (Iso.refl Γ).collapse hS hS h = Iso.refl _ := by
+  refine Iso.ext (fun x ↦ ?_) fun e ↦ Subtype.ext ?_
+  · obtain ⟨a, rfl⟩ := Γ.collapseVertex_surjective S hS x
+    rw [collapse_equivV_collapseVertex, refl_equivV, refl_equivV, Equiv.refl_apply,
+      Equiv.refl_apply]
+  · rw [collapse_equivE_val, refl_equivE, refl_equivE, Equiv.refl_apply, Equiv.refl_apply]
+
+/-- The isomorphism of collapses induced by a composite is the composite of the induced
+isomorphisms. -/
+theorem collapse_trans {Θ : SerreGraph} {U : Set Θ.E} (hU : ∀ e ∈ U, Θ.rev e ∈ U) (φ : Γ.Iso Δ)
+    (ψ : Δ.Iso Θ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S) (hψ : ∀ e, ψ.equivE e ∈ U ↔ e ∈ T)
+    (h : ∀ e, (φ.trans ψ).equivE e ∈ U ↔ e ∈ S) :
+    (φ.trans ψ).collapse hS hU h = (φ.collapse hS hT hφ).trans (ψ.collapse hT hU hψ) := by
+  refine Iso.ext (fun x ↦ ?_) fun e ↦ Subtype.ext ?_
+  · obtain ⟨a, rfl⟩ := Γ.collapseVertex_surjective S hS x
+    rw [trans_equivV, Equiv.trans_apply, collapse_equivV_collapseVertex,
+      collapse_equivV_collapseVertex, collapse_equivV_collapseVertex, trans_equivV,
+      Equiv.trans_apply]
+  · rw [trans_equivE, Equiv.trans_apply, collapse_equivE_val, collapse_equivE_val,
+      collapse_equivE_val, trans_equivE, Equiv.trans_apply]
+
+end Iso
 
 end TauCeti.SerreGraph
 
