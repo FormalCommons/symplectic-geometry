@@ -473,6 +473,7 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
     (Z : ∀ r, Fin (K r + 1) → Finset (ℝ × ℝ)) (P : Fin (N + 1) → Finset (ℝ × ℝ))
     (hZP : ∀ i, ((Z (lev i).1 (lev i).2 ∪ P i : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) ⊆
       univ ×ˢ Ico 0 1)
+    (hPZ : ∀ i, Disjoint (Z (lev i).1 (lev i).2) (P i))
     (R : Fin (N + 1) → ℝ × ℝ → BubbleLevelTree 0) (U : ∀ i z, (R i z).ι → OnePoint ℂ → M)
     (hU : ∀ i, ∀ z ∈ Z (lev i).1 (lev i).2 ∪ P i, (R i z).IsStablePseudoholomorphic
       (σ.J ((ℓ (lev i).1 (lev i).2).curve z.1)) (U i z) (v (lev i).1 (lev i).2 z))
@@ -550,6 +551,7 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
   refine ⟨BubblingLimit.ofLevels hN lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend
     hv₀ hv₁ Z P hZP R U hU hβ hne,
     { lev, δ, P, δS, δ_pos := hδ, δS_pos := hδS, subset_univ_prod_Ico := hZP, Z_eq := fun _ ↦ rfl
+      disjoint_Z_P := hPZ
       Z := fun i ↦ Z (lev i).1 (lev i).2
       m := fun i ↦ m (lev i).1 (lev i).2
       isCylinderLevelLimit := fun i ↦ (hcyl i).comp_tendsto hχ₂.tendsto_atTop
@@ -752,7 +754,7 @@ private theorem exists_strictMono_chainLimit_of_isCylinderLevelLimit (hω : ω.I
     hN lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend
     (fun r j t ↦ (hchain r).tendsto_atBot_prod_nhds_toLoop he.continuous he_inj (hconv r) j t)
     (fun r j t ↦ (hchain r).tendsto_atTop_prod_nhds_toLoop he.continuous he_inj (hconv r) j t)
-    Z P hZP R U hU hβ
+    Z P hZP (fun i ↦ Finset.disjoint_right.2 fun _ hz ↦ (hEP i _ hz).2.1) R U hU hβ
     -- The levels whose limits do not depend on `s` have bubbling points.
     (fun i _ hvc ↦ let ⟨_, hS', _, hħ0, hev⟩ := hħ (lev i).1 (lev i).2
       ((hcylF i).nonempty_of_forall_apply_eq hS' hħ0 hev hvc).mono Finset.subset_union_left)

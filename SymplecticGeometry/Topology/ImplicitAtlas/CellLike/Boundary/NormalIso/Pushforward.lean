@@ -192,7 +192,7 @@ theorem pushforward_mapIso_boundaryNormalIso :
   have hT := homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
       k (σ.isManifoldBoundaryPair_regStratumIic I s)
       (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
-      (σ.boundaryRegStratumIicHomeomorph I s)
+      rfl (σ.boundaryRegStratumIicHomeomorph I s)
   ext : 1
   rw [Functor.mapIso_hom, boundaryNormalPushforwardIso_hom, boundaryNormalIso_hom,
     boundaryRegStratumIicOrientationSheafIso_def, ← hT, Adjunction.homEquiv_unit,
