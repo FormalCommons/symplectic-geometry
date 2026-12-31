@@ -24,7 +24,9 @@ that is an arrow of the groupoid `unorderedAuxiliaryIsomorphismGroupoid` of bund
 
 This is the converse of the restriction of an isomorphism to the components,
 `TauCeti.NodalGluing.Iso.componentDiffeomorph`: the isomorphism built here acts on the components
-by `σ` (`Iso.vertexEquiv_ofMatching`) and on the flag pairs by `φ` (`Iso.edgeEquiv_ofMatching`).
+by `σ` (`Iso.vertexEquiv_ofMatching`) and on the flag pairs by `φ` (`Iso.edgeEquiv_ofMatching`),
+sending each branch `p` to the branch of the flag pair `φ p.1` whose flag point is the image of
+that of `p` (`Iso.branchEquiv_ofMatching`).
 
 The flag pairs may also be matched branch by branch: a bijection `ψ : Flag × Bool ≃ Flag' × Bool`
 that commutes with exchanging the two branches of a node, such as the map of darts of an
@@ -227,6 +229,15 @@ theorem edgeEquiv_ofMatching
     (ofMatching σ e φ h).edgeEquiv = φ :=
   Equiv.ext fun f ↦ by
     rw [edgeEquiv_apply _ f false, ofMatching, branchEquiv_ofBranchEquiv, matchBranchEquiv_apply]
+
+/-- The isomorphism from a matching sends the branch `p` to the branch `(φ p.1, b)` of the flag
+pair `φ p.1` onto whose flag point `Diffeomorph.sigmaCongr σ e` carries the flag point of `p`. -/
+theorem branchEquiv_ofMatching
+    (h : ∀ p : Flag × Bool, ∃ b, Diffeomorph.sigmaCongr σ e (flagPoint d p) =
+      flagPoint d' (φ p.1, b)) {p : Flag × Bool} {b : Bool}
+    (hb : Diffeomorph.sigmaCongr σ e (flagPoint d p) = flagPoint d' (φ p.1, b)) :
+    (ofMatching σ e φ h).branchEquiv p = (φ p.1, b) := by
+  rw [branchEquiv_apply_eq_iff, ← hb, ← coe_toDiffeomorph, toDiffeomorph_ofMatching]
 
 /-- When the components are connected, the isomorphism from a matching acts on the components
 by `σ`. -/
