@@ -289,13 +289,14 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrie
     hψJ hw.symm hr.symm hi
     (𝒜.ofHom_regZeroSetSliceFootprint_comp h) (𝒜'.ofHom_regZeroSetSliceFootprint_comp h)
     hψI hfpW hfpC
-    (RJ := 𝒜'.regLocusOrientationPullbackIso 𝒜 k hJ hφJ)
-    (RI := 𝒜'.regLocusOrientationPullbackIso 𝒜 k hI hφI)
-    (Φ := 𝒜.regLocusSliceNormalOrientationIso k h)
-    (Φ' := 𝒜'.regLocusSliceNormalOrientationIso k h) (hC := hC)
+    (RJ := (𝒜'.regLocusOrientationPullbackIso 𝒜 k hJ hφJ).hom)
+    (RI := (𝒜'.regLocusOrientationPullbackIso 𝒜 k hI hφI).hom)
+    (Φ := (𝒜.regLocusSliceNormalOrientationIso k h).hom)
+    (Φ' := (𝒜'.regLocusSliceNormalOrientationIso k h).hom) (n := 1)
+    (hC := by rw [one_zsmul]; exact hC)
   rw [regZeroSetSliceNormalOrientationIso_eq, regZeroSetSliceNormalOrientationIso_eq,
     regZeroSetOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_def]
-  exact key
+  rwa [one_zsmul] at key
 
 end TauCeti.ImplicitAtlasWithBoundary
 
