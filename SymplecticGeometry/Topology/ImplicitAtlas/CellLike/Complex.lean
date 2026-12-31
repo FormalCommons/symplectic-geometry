@@ -55,10 +55,10 @@ complexes and the reindexing. It rests on the statement that, on the top summand
 chain maps on flag totals are the boundary chain map of the top partial complexes
 (`Topology/ImplicitAtlas/Boundary/VirtualComplex.lean`).
 
-A stratum `s` whose closed stratum `X_I^≤s` meets no regular locus `X_I^reg` contributes nothing:
-its closed stratum `X^≤s` in the base is empty (`preimage_baseStratum_Iic_eq_empty`), since every
-point of `X` is the footprint of a regular point, and so its piece vanishes on every compact set
-(`isZero_stratumVirtualComplex_obj`).
+A stratum `s` whose closed stratum `X^≤s` in the base is empty contributes nothing: its piece
+vanishes on every compact set (`isZero_stratumVirtualComplex_obj`). This is the case when no
+regular locus `X_I^reg` meets the closed stratum `X_I^≤s`, by
+`preimage_baseStratum_Iic_eq_empty` (`Topology/ImplicitAtlas/CellLike/ClosedStratum.lean`).
 
 ## Conventions
 
@@ -107,23 +107,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S] [Finite S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
-
-/-! ### Strata without regular points -/
-
-omit [Finite S] in
-/-- **A closed stratum without regular points is empty in the base.** If no regular locus
-`X_I^reg` meets the closed stratum `X_I^≤s`, then the closed stratum `X^≤s` of the base is empty,
-since every point of `X` is the footprint of a regular zero of some `X_I`
-(`exists_footprintMap_eq`) and has the same stratum (`baseStratum_footprintMap`). When `S` is a
-partial order, the hypothesis holds as soon as no regular locus meets the stratum `s` itself, since
-the regular loci are cell-like (`TauCeti.IsCellLikeOn.inter_preimage_singleton_nonempty_iff`). -/
-theorem preimage_baseStratum_Iic_eq_empty {s : S}
-    (hs : ∀ I : Finset A, 𝒜.regLocus I ∩ σ.stratum I ⁻¹' Iic s = ∅) :
-    σ.baseStratum ⁻¹' Iic s = ∅ := by
-  refine eq_empty_of_forall_notMem fun y hy ↦ ?_
-  obtain ⟨I, x, hx, rfl⟩ := 𝒜.exists_footprintMap_eq y
-  rw [mem_preimage, mem_Iic, baseStratum_footprintMap] at hy
-  exact (hs I).subset ⟨hx, hy⟩
 
 /-! ### The untwisted stratum maps -/
 
@@ -283,18 +266,16 @@ theorem stratumVirtualComplex_map (s : S)
             ).functor.op.map f)) :=
   (rfl)
 
-/-- **The piece of a stratum without regular points vanishes.** If no regular locus `X_I^reg`
-meets the closed stratum `X_I^≤s`, then the piece of `s` is zero on every compact set: the closed
-stratum `X^≤s` of the base is empty (`preimage_baseStratum_Iic_eq_empty`), so the virtual complex
-of `σ.restrictAtlas s` vanishes
-(`TauCeti.ImplicitAtlas.Core.isZero_virtualComplex_obj_of_isEmpty`), and so does its tensor
-product with `k ⊗[ℤ] o_s`. -/
-theorem isZero_stratumVirtualComplex_obj {s : S}
-    (hs : ∀ I : Finset A, 𝒜.regLocus I ∩ σ.stratum I ⁻¹' Iic s = ∅)
+/-- **The piece of a stratum with empty closed stratum vanishes.** If the closed stratum `X^≤s`
+of the base is empty, then the piece of `s` is zero on every compact set: the virtual complex of
+`σ.restrictAtlas s` vanishes (`TauCeti.ImplicitAtlas.Core.isZero_virtualComplex_obj_of_isEmpty`),
+and so does its tensor product with `k ⊗[ℤ] o_s`. By `preimage_baseStratum_Iic_eq_empty`, the
+hypothesis holds when no regular locus `X_I^reg` meets the closed stratum `X_I^≤s`. -/
+theorem isZero_stratumVirtualComplex_obj {s : S} (hs : σ.baseStratum ⁻¹' Iic s = ∅)
     (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
     Limits.IsZero ((stratumVirtualComplex o hΓ B s).obj K) := by
   have : IsEmpty (σ.baseStratum ⁻¹' Iic s) := by
-    rw [σ.preimage_baseStratum_Iic_eq_empty hs]
+    rw [hs]
     infer_instance
   rw [stratumVirtualComplex_obj]
   exact Functor.map_isZero _
