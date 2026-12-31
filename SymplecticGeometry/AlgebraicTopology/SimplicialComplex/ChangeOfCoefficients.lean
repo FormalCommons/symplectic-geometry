@@ -198,13 +198,18 @@ theorem eqToHom_comp_orderedSimplicialChainComplexCoeffMap_f_comp (f : R →+* S
 
 /-- Read on ordered chains, the change of coefficients along `f` in degree `n` sends a chain `c`
 to `Finsupp.mapRange f f.map_zero c`, which applies `f` to each coefficient. -/
+-- Stated at the type of the right side, the chains with coefficients in `S`: the left side lies in
+-- their restriction of scalars along `f`, which is that type only up to unfolding, and `simp`
+-- needs the two types to agree reducibly to close the goal.
 @[simp]
 theorem orderedSimplicialChainComplexCoeffMap_f_apply (f : R →+* S) (n : ℕ)
     (c : OrderedSimplicialChain K R n) :
-    dsimp% ((ModuleCat.restrictScalars f).map (eqToHom (orderedSimplicialChainComplex_X S n))).hom
+    Eq (α := OrderedSimplicialChain K S n)
+      (dsimp% ((ModuleCat.restrictScalars f).map
+          (eqToHom (orderedSimplicialChainComplex_X S n))).hom
         (((orderedSimplicialChainComplexCoeffMap K f).f n).hom
-          ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom c)) =
-      Finsupp.mapRange f f.map_zero c := by
+          ((eqToHom (orderedSimplicialChainComplex_X R n).symm).hom c)))
+      (Finsupp.mapRange f f.map_zero c) := by
   have hc := congrArg (fun g ↦ g.hom c)
     (eqToHom_comp_orderedSimplicialChainComplexCoeffMap_f_comp (K := K) f n)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hc
