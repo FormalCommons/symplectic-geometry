@@ -37,6 +37,11 @@ there that is not a special point does not meet the two marks
 (`TrajectoryDomain.glueIncl_ne_glueIncl_specialPoint_of_forall_ne`). The marking itself adds the
 extra marks to those of the glued segment by `TauCeti.NodalGluing.Marking.sumElim`.
 
+Before gluing, the segment of the moved domain carries the same marks (`deformSegmentMarking`):
+its two marks are the punctures of the segment of `x.domain`, which moving the special points
+keeps (`deformSegmentPoint_marking_point`), and its extra marks are the points `w j` read in the
+moved domain.
+
 The positions of the extra marks of `α`, `(x.marking α).point ∘ Sum.inr`, and all positions near
 them are admissible for small gluing parameters (`eventually_marking_mem_admissibleMarks`). More
 generally this holds near any pairwise distinct positions `w₀` that are not special points of
@@ -56,10 +61,14 @@ All in the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
 * `gluedSegmentPoint`: a point of the segment of a datum, sent into the glued segment.
 * `gluedMarking`: the marking of the glued segment by its two marks and the extra marks at
   admissible positions.
+* `deformSegmentMarking`: the marking of the segment of the moved domain by its two marks and the
+  extra marks at admissible positions.
 
 ## Main results
 
 * `gluedMarking_point_inl`, `gluedMarking_point_inr`: the marks.
+* `deformSegmentMarking_point`: the point of the segment of `x.domain` that a mark of
+  `deformSegmentMarking` stands for.
 * `reindex_inl_gluedMarking`, `specialPoints_gluedMarking`: forgetting the extra marks gives back
   the marking of the glued segment, and the special points of a component.
 * `restrictGluedIncl_mk_gluedMarking_point_inr`: the class of an extra mark in the glued domain is
@@ -395,6 +404,94 @@ theorem restrictGluedIncl_mk_gluedMarking_point_inr (α : A) {r : ℕ}
       TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
         (⟨(w j).1.val, (w j).2⟩ : Σ _ : g.deformDomain.V, OnePoint ℂ) := by
   rw [gluedMarking_point_inr, restrictGluedIncl_mk_gluedSegmentPoint]
+
+/-! ### The marking of the segment of the moved domain -/
+
+/-- **The marks of the segment of the moved domain** are those of the segment of `x.domain`,
+read in the moved domain (`deformSegmentPoint`): the punctures `0` and `∞` of the end cylinders,
+which moving the special points keeps. -/
+theorem deformSegmentPoint_marking_point (α : A) (l : Fin 2) :
+    g.deformSegmentPoint α
+        ((x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).marking.point l) =
+      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).marking.point l := by
+  match l with
+  | 0 =>
+    rw [TrajectoryDomain.marking_point_segment_zero, TrajectoryDomain.marking_point_segment_zero]
+    refine Sigma.ext (Subtype.ext ?_) (heq_of_eq (g.snd_deformSegmentPoint α _))
+    simp only [val_fst_deformSegmentPoint, cylinders_deformDomain]
+    exact congrArg _ (Fin.ext (g.val_deformStart α).symm)
+  | 1 =>
+    rw [TrajectoryDomain.marking_point_segment_one, TrajectoryDomain.marking_point_segment_one]
+    refine Sigma.ext (Subtype.ext ?_) (heq_of_eq (g.snd_deformSegmentPoint α _))
+    simp only [val_fst_deformSegmentPoint, cylinders_deformDomain]
+    exact congrArg _ (Fin.ext (congrArg (· - 1) (g.val_deformStop α).symm))
+
+/-- **The marking of the segment of the moved domain by the extra marks**, the counterpart of
+`gluedMarking` before gluing. For admissible positions `w` of `r` extra marks
+(`admissibleMarks`), the marks of the segment of the moved domain `g.deformDomain` between
+`g.deformStart α` and `g.deformStop α` labelled by `Fin 2 ⊕ Fin r`: the label `inl l` marks the
+mark `l` of the segment, and the label `inr j` the point `w j` read in the moved domain
+(`deformSegmentPoint`, `TauCeti.NodalGluing.Marking.sumElim`). -/
+def deformSegmentMarking (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
+    Marking (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).data (Fin 2 ⊕ Fin r) :=
+  (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).marking.sumElim (fun j ↦ g.deformSegmentPoint α (w j))
+    ((g.deformSegmentPoint_injective α).comp (g.mem_admissibleMarks_iff.1 hw).2.2) fun j ↦
+      ⟨fun h ↦ by
+          rw [flagPointSet_eq_range] at h
+          obtain ⟨e, he⟩ := h
+          refine (g.mem_admissibleMarks_iff.1 hw).2.1 j (.inl e) ?_
+          rw [Marking.specialPoint_inl]
+          exact he.symm,
+        fun l hl ↦ (g.mem_admissibleMarks_iff.1 hw).2.1 j (.inr l) <| by
+          rw [Marking.specialPoint_inr]
+          exact hl⟩
+
+/-- The mark `inl l` of `deformSegmentMarking` is the mark `l` of the segment of the moved
+domain. -/
+@[simp]
+theorem deformSegmentMarking_point_inl (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (l : Fin 2) :
+    (g.deformSegmentMarking α w hw).point (.inl l) =
+      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).marking.point l :=
+  Marking.point_sumElim_inl ..
+
+/-- The mark `inr j` of `deformSegmentMarking` is the point `w j` read in the moved domain. -/
+@[simp]
+theorem deformSegmentMarking_point_inr (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
+    (g.deformSegmentMarking α w hw).point (.inr j) = g.deformSegmentPoint α (w j) :=
+  Marking.point_sumElim_inr ..
+
+/-- Forgetting the extra marks of `deformSegmentMarking` gives back the marking of the segment of
+the moved domain. -/
+@[simp]
+theorem reindex_inl_deformSegmentMarking (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
+    (g.deformSegmentMarking α w hw).reindex .inl =
+      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).marking :=
+  Marking.reindex_inl_sumElim ..
+
+/-- The point of the segment of `x.domain` that a mark of `deformSegmentMarking` stands for: the
+mark `l` of the segment for `inl l`, and `w j` for `inr j`. -/
+theorem deformSegmentMarking_point (α : A) {r : ℕ}
+    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (l : Fin 2 ⊕ Fin r) :
+    (g.deformSegmentMarking α w hw).point l = g.deformSegmentPoint α
+      (Sum.elim (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).marking.point w
+        l) := by
+  rcases l with l | j
+  · rw [deformSegmentMarking_point_inl, Sum.elim_inl, deformSegmentPoint_marking_point]
+  · rw [deformSegmentMarking_point_inr, Sum.elim_inr]
 
 /-! ### Small gluing parameters give admissible positions -/
 
