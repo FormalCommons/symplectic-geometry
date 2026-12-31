@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
+import SymplecticGeometry.Algebra.Category.ModuleCat.ULift
 import TauCeti.Algebra.Category.ModuleCat.ChangeOfRings
 import TauCeti.Algebra.Homology.ModuleCat.Basic
 
@@ -55,14 +56,15 @@ theorem uliftFunctor_mapHomologicalComplexCompHomologyFunctorIso_inv_app_up_homo
         (ULift.up (K.homologyπ i z)) =
       (((ModuleCat.uliftFunctor.{u} R).mapHomologicalComplex c).obj K).homologyπ i y := by
   -- Tau Ceti's lemma has `(uliftFunctor R).map (K.homologyπ i) (ULift.up z)` on the left, which
-  -- is `ULift.up (K.homologyπ i z)` by the definition of `ModuleCat.uliftFunctor`.
-  refine (Functor.map_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_apply
-    (ModuleCat.uliftFunctor.{u} R) c i K (ULift.up z)).trans (congrArg _ ?_)
+  -- is `ULift.up (K.homologyπ i z)` by `ModuleCat.uliftFunctor_map_up`.
+  refine ((congrArg _ (ModuleCat.uliftFunctor_map_up (K.homologyπ i) z)).symm.trans
+    (Functor.map_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_apply
+      (ModuleCat.uliftFunctor.{u} R) c i K (ULift.up z))).trans (congrArg _ ?_)
   refine moduleCat_iCycles_injective
     (((ModuleCat.uliftFunctor.{u} R).mapHomologicalComplex c).obj K) i ?_
   -- As above, `(uliftFunctor R).map (K.iCycles i) (ULift.up z)` is `ULift.up (K.iCycles i z)`.
   exact (Functor.mapCyclesIso_inv_comp_iCycles_apply (ModuleCat.uliftFunctor.{u} R) c i K
-    (ULift.up z)).trans h.symm
+    (ULift.up z)).trans ((ModuleCat.uliftFunctor_map_up (K.iCycles i) z).trans h.symm)
 
 /-- The identification of the homology of the restriction of scalars along `f : R →+* T` of a
 complex `K` of `T`-modules with the restriction of scalars of the homology of `K` sends the class
