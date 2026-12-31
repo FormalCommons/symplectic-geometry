@@ -76,7 +76,7 @@ does not depend on them is `morseCochainsAtDualEquiv_apply`, from Tau Ceti's
 
 * [J. Weber, *The Morse–Witten complex via dynamical systems*, Expo. Math. 24 (2006),
   127–159][Weber2006], §3 (orientations of the unstable manifolds).
-* [M. Mescher, *Perturbed gradient flow trees and A∞-algebra structures on Morse cochain
+* [S. Mescher, *Perturbed gradient flow trees and A∞-algebra structures on Morse cochain
   complexes*, arXiv:1611.07916][Mescher2016], Appendix A.1.
 -/
 

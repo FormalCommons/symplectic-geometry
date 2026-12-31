@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary.Basic
 
 /-!
 # The cohomology of the relative cone in degree `0` and the homology of `(M, (M ∖ Z K) ∪ N)`

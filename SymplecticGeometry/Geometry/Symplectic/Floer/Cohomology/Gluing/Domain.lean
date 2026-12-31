@@ -69,8 +69,13 @@ special points of `x.domain` to the positions `y` (`Floer.TrajectoryDomain.strat
 glues it at these parameters, for radii `hr` that fit the necks. The moved domain has the break
 nodes of `x.domain` (`Floer.ThickenedTrajectory.GluingParam.breakNode_deformDomain`), so these
 parameters are `x.domain.glueParam g.breakParam g.nodeParam`
-(`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). Radii that fit the necks exist
-for all small gluing parameters at once
+(`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). Its special points and centred
+coordinates are those of `x.domain` read at the moved positions
+(`Floer.ThickenedTrajectory.GluingParam.specialPoint_deformDomain`,
+`Floer.ThickenedTrajectory.GluingParam.centeredCoord_deformDomain`), and along `nearZero` the moved
+positions tend to the unmoved ones
+(`Floer.ThickenedTrajectory.GluingParam.tendsto_stratumPoint_nearZero`). Radii that fit the necks
+exist for all small gluing parameters at once
 (`Floer.ThickenedTrajectory.GluingParam.exists_eventually_neckDiscs_deformDomain`), by the result
 `StableCurve.TreeCurve.exists_eventually_neckDiscs_stratumDeform` on the tree of spheres of
 `x.domain`, as the positions `y` and the gluing parameters tend to `0` and the positions of the
@@ -337,6 +342,15 @@ theorem tendsto_y_nearZero :
     Tendsto (fun g : x.GluingParam ↦ g.y) (nearZero x) (𝓝 0) :=
   continuous_snd.continuousAt.tendsto.comp (tendsto_nearZero x)
 
+/-- Along small gluing parameters, the moved position `x.domain.stratumPoint g.y q` of a special
+point `q` of `x.domain` tends to its position in `x.domain`. -/
+theorem tendsto_stratumPoint_nearZero (q : x.domain.Flag × Bool ⊕ Fin 2) :
+    Tendsto (fun g : x.GluingParam ↦ x.domain.stratumPoint g.y q) (nearZero x)
+      (𝓝 (x.domain.marking.specialPoint q).2) := by
+  have := ((StableCurve.TreeCurve.continuous_stratumPoint x.domain.toTreeCurve q).tendsto
+    0).comp (tendsto_y_nearZero x)
+  rwa [StableCurve.TreeCurve.stratumPoint_zero] at this
+
 end NearZero
 
 open scoped Classical in
@@ -415,6 +429,14 @@ theorem breakNode_deformDomain (j : Fin g.deformDomain.length) :
     g.deformDomain.breakNode j = x.domain.breakNode (Fin.cast g.length_deformDomain j) :=
   TrajectoryDomain.breakNode_stratumDeform _ _ j
 
+/-- **The moved domain has the cylinders of `x.domain`**: its cylinder `i` is the cylinder of
+`x.domain` of the same index. -/
+@[simp]
+theorem cylinders_deformDomain (i : Fin (g.deformDomain.length + 1)) :
+    g.deformDomain.cylinders i =
+      x.domain.cylinders (Fin.cast (congrArg (· + 1) g.length_deformDomain) i) :=
+  TrajectoryDomain.cylinders_stratumDeform _ _ i
+
 /-- **The gluing parameters of the moved domain are those of `x.domain`**: the parameter
 `TrajectoryDomain.glueParam` of the moved domain at the break parameters `glueBreakParam` is that
 of `x.domain` at the break parameters `breakParam`, for any node parameters `t`. In particular,
@@ -488,6 +510,22 @@ theorem specialPoints_deformDomain (v : x.domain.V) :
       x.domain.stratumPoint g.y '' {p | (x.domain.marking.specialPoint p).1 = v} :=
   StableCurve.TreeCurve.specialPoints_stratumDeform _
     (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice) v
+
+/-- **The special points of the moved domain**: the special point `q` lies on the component of
+`x.domain` that it lies on there, at the moved position `x.domain.stratumPoint g.y q`. -/
+theorem specialPoint_deformDomain (q : x.domain.Flag × Bool ⊕ Fin 2) :
+    g.deformDomain.marking.specialPoint q =
+      ⟨(x.domain.marking.specialPoint q).1, x.domain.stratumPoint g.y q⟩ :=
+  StableCurve.TreeCurve.specialPoint_stratumDeform _
+    (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice) q
+
+/-- **The centred coordinates of the moved domain** are those centred at the moved flag
+points. -/
+theorem centeredCoord_deformDomain (e : x.domain.Flag × Bool) :
+    g.deformDomain.centeredCoord e =
+      OnePoint.centeredMatrix (x.domain.stratumPoint g.y (.inl e)) :=
+  congrFun (StableCurve.TreeCurve.centeredCoord_stratumDeform _
+    (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice)) e
 
 /-- At the parameter `0`, each component of the moved domain has the special points that it has
 in `x.domain`. Unlike `deformDomain_zero`, this is stated for a component of `x.domain`. -/
