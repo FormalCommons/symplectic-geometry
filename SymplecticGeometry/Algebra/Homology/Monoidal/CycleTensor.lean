@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.Monoidal.Preadditive
 import Mathlib.Tactic.Ring
 public import TauCeti.Algebra.Homology.Embedding.Add
 public import TauCeti.Algebra.Homology.Monoidal.Homology.Cross
+import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
 
 /-!
 # Tensoring with a cycle as a chain map
@@ -202,7 +203,7 @@ lemma cycleTensor_comp_restrictionMap_tensorHom_id {K' : ChainComplex C ℕ} [K'
 
 section Homotopy
 
-variable {c} (L) (h : 𝟙_ C ⟶ K.X (b + 1))
+variable {c} (L) {c' : 𝟙_ C ⟶ K.X b} (hc' : ∀ j, c' ≫ K.d b j = 0) (h : 𝟙_ C ⟶ K.X (b + 1))
 
 /-- The tensor product `h ⊗ x` of a morphism `h : 𝟙_ C ⟶ K_(b+1)` with the chains `x` of degree
 `n` of `L`, as a morphism into the chains of degree `(n + 1) + b` of `K ⊗ L`, without sign. -/
@@ -225,13 +226,10 @@ private lemma cycleTensorX_add (c₁ c₂ : 𝟙_ C ⟶ K.X b) (n : ℕ) :
 private lemma tensorHomotopyX_zero_comp_d :
     tensorHomotopyX K L h 0 ≫ (tensorObj K L).d (0 + 1 + b) (0 + b) =
       cycleTensorX K L (h ≫ K.d (b + 1) b) 0 := by
-  rw [tensorHomotopyX_def, cycleTensorX_def, Category.assoc, Category.assoc, mapBifunctor.d_eq,
-    Preadditive.comp_add, mapBifunctor.ι_D₁, mapBifunctor.ι_D₂,
-    mapBifunctor.d₂_eq_zero K L _ _ _ _ _ (by simp), add_zero,
-    mapBifunctor.d₁_eq K L _ _ (show (ComplexShape.down ℕ).Rel (b + 1) b from rfl) _ _
-      (Nat.add_comm b 0)]
-  simp only [ComplexShape.ε₁, TotalComplexShape.ε₁, one_smul, curriedTensor_map_app,
-    comp_whiskerRight, Category.assoc]
+  rw [tensorHomotopyX_def, cycleTensorX_def, Category.assoc, Category.assoc,
+    ιTensorObj_d_of_not_rel_right K L _ (show (ComplexShape.down ℕ).Rel (b + 1) b from rfl)
+      (by simp) (Nat.add_comm b 0)]
+  simp only [comp_whiskerRight, Category.assoc]
 
 /-- The boundary formula `∂(h ⊗ x) = ∂h ⊗ x + (-1)^(b+1) h ⊗ ∂x` for `x` of degree `n + 1`. -/
 private lemma tensorHomotopyX_succ_comp_d (n : ℕ) :
@@ -239,28 +237,22 @@ private lemma tensorHomotopyX_succ_comp_d (n : ℕ) :
       cycleTensorX K L (h ≫ K.d (b + 1) b) (n + 1) +
         ((-1 : ℤ) ^ (b + 1)) • (L.d (n + 1) n ≫ tensorHomotopyX K L h n) := by
   rw [tensorHomotopyX_def, tensorHomotopyX_def, cycleTensorX_def, Category.assoc, Category.assoc,
-    mapBifunctor.d_eq, Preadditive.comp_add, mapBifunctor.ι_D₁, mapBifunctor.ι_D₂,
-    Preadditive.comp_add,
-    mapBifunctor.d₁_eq K L _ _ (show (ComplexShape.down ℕ).Rel (b + 1) b from rfl) _ _
-      (Nat.add_comm b (n + 1)),
-    mapBifunctor.d₂_eq K L _ _ (b + 1) (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl) _
-      (by simp only [ComplexShape.π, TotalComplexShape.π]; omega)]
-  simp only [ComplexShape.ε₁, TotalComplexShape.ε₁, ComplexShape.ε₂, TotalComplexShape.ε₂,
-    ComplexShape.ε_down_ℕ, one_smul, curriedTensor_map_app, curriedTensor_obj_map,
-    comp_whiskerRight, Category.assoc, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
-    Units.val_one, Preadditive.comp_zsmul, Preadditive.comp_add]
+    ιTensorObj_d_of_rel K L _ (show (ComplexShape.down ℕ).Rel (b + 1) b from rfl)
+      (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl) (Nat.add_comm b (n + 1))]
+  simp only [ComplexShape.ε_down_ℕ, comp_whiskerRight, Category.assoc, Units.smul_def,
+    Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, Preadditive.comp_zsmul,
+    Preadditive.comp_add]
   congr 2
   rw [← whisker_exchange_assoc, ← leftUnitor_inv_naturality_assoc]
 
-variable {c' : 𝟙_ C ⟶ K.X b} (hc' : ∀ j, c' ≫ K.d b j = 0)
+variable (L)
 
 /-- **Homologous cycles give homotopic tensor maps.** For cycles `c` and `c'` of degree `b` of
 `K` and `h : 𝟙_ C ⟶ K_(b+1)` with `c = c' + ∂h`, the homotopy between
 `ChainComplex.cycleTensor K L c hc` and `ChainComplex.cycleTensor K L c' hc'` whose component
 on the chains of degree `n` of `L` is `x ↦ (-1)^(b n) h ⊗ x`, into the chains of degree
 `(n + 1) + b` of `K ⊗ L` (`ChainComplex.cycleTensorHomotopy_hom_comp_restrictionXIso_hom`). -/
-def cycleTensorHomotopy (L : ChainComplex C ℕ) [K.HasTensor L] (h : 𝟙_ C ⟶ K.X (b + 1))
-    (hcc' : c = c' + h ≫ K.d (b + 1) b) :
+def cycleTensorHomotopy (hcc' : c = c' + h ≫ K.d (b + 1) b) :
     Homotopy (cycleTensor K L c hc) (cycleTensor K L c' hc') where
   hom n m := if hnm : n + 1 = m then
       ((-1 : ℤ) ^ (b * n)) • tensorHomotopyX K L h n ≫
@@ -298,7 +290,7 @@ read in the chains of degree `(n + 1) + b` of `K ⊗ L`: `(-1)^(b n)` times `h �
 @[reassoc]
 lemma cycleTensorHomotopy_hom_comp_restrictionXIso_hom (hcc' : c = c' + h ≫ K.d (b + 1) b)
     (n : ℕ) :
-    (cycleTensorHomotopy K hc hc' L h hcc').hom n (n + 1) ≫
+    (cycleTensorHomotopy K L hc hc' h hcc').hom n (n + 1) ≫
         ((tensorObj K L).restrictionXIso _ (ComplexShape.embeddingDownAdd_f b (n + 1))).hom =
       ((-1 : ℤ) ^ (b * n)) •
         ((λ_ (L.X n)).inv ≫ (h ▷ L.X n) ≫ ιTensorObj K L (b + 1) n (n + 1 + b) (by omega)) := by
@@ -310,8 +302,8 @@ lemma cycleTensorHomotopy_hom_comp_restrictionXIso_hom (hcc' : c = c' + h ≫ K.
 @[reassoc]
 lemma cycleTensorHomotopy_naturality (hcc' : c = c' + h ≫ K.d (b + 1) b) (g : L ⟶ L')
     (n m : ℕ) :
-    g.f n ≫ (cycleTensorHomotopy K hc hc' L' h hcc').hom n m =
-      (cycleTensorHomotopy K hc hc' L h hcc').hom n m ≫
+    g.f n ≫ (cycleTensorHomotopy K L' hc hc' h hcc').hom n m =
+      (cycleTensorHomotopy K L hc hc' h hcc').hom n m ≫
         (restrictionMap (tensorHom (𝟙 K) g) _).f m := by
   by_cases hnm : n + 1 = m
   · subst hnm

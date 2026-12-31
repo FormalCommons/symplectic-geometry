@@ -244,6 +244,8 @@ theorem localChainRestriction_comp_localChainCycleCross {S S' : Set Y} (h : S �
   -- eta rule for pairs, which `rw` cannot see under the dependent proof of the restriction
   exact localChainMap_comp_localChainCycleCross μ c hc (ContinuousMap.id Y) h
 
+section Homotopy
+
 /-- **Homologous relative cycles give homotopic cross products.** For relative cycles `c` and `c'`
 of degree `b` of `(X, X ∖ T)` and `h : 𝟙_ C ⟶ C_(b+1)(X, X ∖ T; R₀)` with `c = c' + ∂h`, the
 homotopy between the cross products with `c` and with `c'` whose component on the chains of degree
@@ -256,10 +258,10 @@ def localChainCycleCrossHomotopy {c c' : 𝟙_ C ⟶ (localChainComplex R₀ T).
     (h : 𝟙_ C ⟶ (localChainComplex R₀ T).X (b + 1))
     (hcc' : c = c' + h ≫ (localChainComplex R₀ T).d (b + 1) b) (S : Set Y) :
     Homotopy (localChainCycleCross μ c hc S) (localChainCycleCross μ c' hc' S) :=
-  (ChainComplex.cycleTensorHomotopy _ hc hc' _ h hcc').compRight
+  (ChainComplex.cycleTensorHomotopy _ _ hc hc' h hcc').compRight
     (restrictionMap (localChainCross μ T S) _)
 
-variable {c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b}
+variable {c} {c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b}
   (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0)
   (h : 𝟙_ C ⟶ (localChainComplex R₀ T).X (b + 1))
   (hcc' : c = c' + h ≫ (localChainComplex R₀ T).d (b + 1) b)
@@ -268,7 +270,7 @@ variable {c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b}
 `ChainComplex.cycleTensorHomotopy` followed by the cross product of relative chains. -/
 lemma localChainCycleCrossHomotopy_hom (S : Set Y) (n m : ℕ) :
     (localChainCycleCrossHomotopy μ hc hc' h hcc' S).hom n m =
-      (ChainComplex.cycleTensorHomotopy _ hc hc' _ h hcc').hom n m ≫
+      (ChainComplex.cycleTensorHomotopy _ _ hc hc' h hcc').hom n m ≫
         (restrictionMap (localChainCross μ T S) _).f m :=
   (rfl)
 
@@ -284,8 +286,8 @@ lemma localChainCycleCrossHomotopy_hom_comp_restrictionXIso_hom (S : Set Y) (n :
   rw [localChainCycleCrossHomotopy_hom,
     restrictionMap_f' _ _ (ComplexShape.embeddingDownAdd_f b (n + 1))]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  exact (ChainComplex.cycleTensorHomotopy_hom_comp_restrictionXIso_hom_assoc _ (hc := hc)
-    (hc' := hc') (h := h) (hcc' := hcc') (n := n) _).trans
+  exact (ChainComplex.cycleTensorHomotopy_hom_comp_restrictionXIso_hom_assoc _ _ hc hc' h hcc' n
+    _).trans
     (by rw [Preadditive.zsmul_comp]; simp only [Category.assoc])
 
 /-- **Naturality of the homotopy between cross products with homologous relative cycles** in maps
@@ -305,6 +307,8 @@ theorem localChainMap_f_comp_localChainCycleCrossHomotopy_hom (j : C(Y, Y')) {S 
     ← restrictionMap_comp, ← restrictionMap_comp]
   congr 3
   exact id_tensorHom_localChainMap_comp_localChainCross μ j hj
+
+end Homotopy
 
 /-! ### The cross product with a relative cycle as a morphism of K-presheaves -/
 
