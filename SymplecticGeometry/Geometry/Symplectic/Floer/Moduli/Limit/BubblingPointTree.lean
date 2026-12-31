@@ -102,7 +102,8 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   `BubbleLevelTree.IsConstRescaledLevel` describes (`BubbleTreeLevelSources.lean`), with the
   readings at a level, or the centre and the points in a neck, of the tree of the bubbling point
   as its sources, and the value of its constant sphere: that of the sphere of the level at the
-  base point of the tree of rescaled differences, or that of the sphere above the neck at `∞`.
+  base point of the tree of rescaled differences, or, for the neck above the level `n`, that of
+  the sphere of the level `n` at `∞`.
 
 ## References
 

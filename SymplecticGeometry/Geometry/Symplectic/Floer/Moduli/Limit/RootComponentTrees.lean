@@ -282,13 +282,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
         (fun s ↦ Sum.inr ⟨l, s⟩) (fun _ _ h ↦ h) fun _ _ _ _ ↦ trivial))
   · -- A constant level of a tree of rescaled differences at `z`, its points read along `x ∘ χ`:
     -- the readings and centres of `T` read along `Ψ` are those of `T` along `Ψ`, and its parents
-    -- are those of `T`. The relation on the value is used as it is: the levels of
-    -- `T.compStrictMono hΨ _` are those of `T` and its spheres are `T.sphere`
-    -- (`SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere`), both by definition, and the
-    -- sources have the type of those levels, so `compStrictMono_sphere` cannot be rewritten here.
+    -- are those of `T`; the spheres of `T.compStrictMono hΨ _` are those of `T`.
     exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl (fun _ _ hw ↦
       SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.of_compStrictMono
-        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw) fun _ _ _ h ↦ h))
+        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw) fun _ _ _ h ↦ by
+          rw [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere] at h; exact h))
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 /-- **The root components at a point of a level.** In the setting of
