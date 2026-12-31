@@ -285,11 +285,11 @@ private lemma eLpNorm_neckWeight_smul_le_of_eqOn {δ L a b : ℝ} (hab : Icc a b
   exact eLpNorm_congr_ae (heq.mono fun s hs ↦ by simp only [hs])
 
 /-- **Hardy bound towards the middle circle of a neck**: for `δ > 0`, `1 ≤ r ≤ ∞` and a map
-`f : ℝ → E` that is absolutely continuous on every interval,
+`f : ℝ → E` that is absolutely continuous on `[0, L]`,
 `‖w(s) (f s - f (L / 2))‖_{Lʳ[0, L]} ≤ 2 δ⁻¹ ‖w(s) f'(s)‖_{Lʳ[0, L]}` for the weight
 `w = neckWeight δ L`. The constant does not depend on `L`. -/
 theorem eLpNorm_neckWeight_smul_sub_le {δ : ℝ} (hδ : 0 < δ) {r : ℝ≥0∞} (hr : 1 ≤ r) {L : ℝ}
-    {f : ℝ → E} (hf : ∀ a b, AbsolutelyContinuousOnInterval f a b) :
+    {f : ℝ → E} (hf : AbsolutelyContinuousOnInterval f 0 L) :
     eLpNorm (fun s ↦ neckWeight δ L s • (f s - f (L / 2))) r (volume.restrict (Icc 0 L)) ≤
       ENNReal.ofReal (2 * δ⁻¹) *
         eLpNorm (fun s ↦ neckWeight δ L s • deriv f s) r (volume.restrict (Icc 0 L)) := by
@@ -299,10 +299,12 @@ theorem eLpNorm_neckWeight_smul_sub_le {δ : ℝ} (hδ : 0 < δ) {r : ℝ≥0∞
   -- On the left half the weight is `e^{δ s}`, on the right half it is `e^{δ (L - s)}`.
   have h₁ := eLpNorm_neckWeight_smul_le_of_eqOn (Icc_subset_Icc_right (by linarith : L / 2 ≤ L))
     (fun s hs ↦ by rw [neckWeight_def, min_eq_left (by linarith [hs.2])])
-    (eLpNorm_exp_mul_smul_sub_right_le hδ (hf 0 (L / 2)) hr)
+    (eLpNorm_exp_mul_smul_sub_right_le hδ (hf.mono (by
+      rw [uIcc_of_le (by linarith), uIcc_of_le hL]; exact Icc_subset_Icc_right (by linarith))) hr)
   have h₂ := eLpNorm_neckWeight_smul_le_of_eqOn (Icc_subset_Icc_left (by linarith : 0 ≤ L / 2))
     (fun s hs ↦ by rw [neckWeight_def, min_eq_right (by linarith [hs.1])])
-    (eLpNorm_exp_mul_smul_sub_left_le hδ (hf (L / 2) L) hr)
+    (eLpNorm_exp_mul_smul_sub_left_le hδ (hf.mono (by
+      rw [uIcc_of_le (by linarith), uIcc_of_le hL]; exact Icc_subset_Icc_left (by linarith))) hr)
   calc _ ≤ eLpNorm (fun s ↦ neckWeight δ L s • (f s - f (L / 2))) r
         (volume.restrict (Icc 0 (L / 2)) + volume.restrict (Icc (L / 2) L)) := by
         rw [← Icc_union_Icc_eq_Icc (by linarith : (0 : ℝ) ≤ L / 2) (by linarith : L / 2 ≤ L)]
@@ -350,7 +352,7 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
     funext s
     rw [(hm s).deriv, intervalIntegral.integral_of_le zero_le_one, integral_Icc_eq_integral_Ioc,
       ← integral_smul]
-  exact (eLpNorm_neckWeight_smul_sub_le hδ hr fun _ _ ↦
+  exact (eLpNorm_neckWeight_smul_sub_le hδ hr
     hmc.contDiffOn.absolutelyContinuousOnInterval).trans (mul_le_mul_right hrhs _)
 
 end SymplecticGeometry
