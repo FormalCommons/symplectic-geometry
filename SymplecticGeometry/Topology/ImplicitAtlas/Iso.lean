@@ -1,0 +1,105 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Topology.ImplicitAtlas.Iso
+
+/-!
+# Isomorphisms of implicit atlases that are the identity on groups and obstruction spaces
+
+Tau Ceti's isomorphism of implicit atlases (`TauCeti.ImplicitAtlas.Core.Iso`) identifies the
+isotropy groups `Γ_α`, the obstruction spaces `E_α` and the thickenings `X_I` of two atlases on
+the same space `X`. When the two atlases share their isotropy groups and obstruction
+representations, as do an atlas and one built from it by restricting, transporting or
+relabelling, the identifications of groups and obstruction spaces are usually identities. Then
+the data of an isomorphism are the homeomorphisms `Φ_I : X_I ≃ₜ X'_I` of the thickenings alone,
+subject to `Φ_I ∘ g = g ∘ Φ_I`, `s'_α ∘ Φ_I = s_α`, `Φ_I(X_I^reg) = X'_I^reg`, and the
+compatibilities with the base homeomorphisms and the footprint maps.
+
+* `TauCeti.ImplicitAtlas.Core.Iso.ofThickeningHomeomorph`: the isomorphism given by such a family
+  `Φ_I`, whose isomorphisms of groups and of obstruction spaces are `MulEquiv.refl` and
+  `LinearEquiv.refl` by definition (`ofThickeningHomeomorph_groupEquiv`,
+  `ofThickeningHomeomorph_obstructionEquiv`). These are the hypotheses that the virtual complex
+  of an isomorphism and the shrinking of an isomorphism ask for.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 3.1.1
+  and Section 5.2.
+-/
+
+public section
+
+namespace TauCeti.ImplicitAtlas.Core.Iso
+
+variable {A : Type*} [DecidableEq A] {X : Type*} [TopologicalSpace X]
+  {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {T' : Finset A → Type*} [∀ I, TopologicalSpace (T' I)] [∀ I, T2Space (T' I)]
+  {act' : ∀ I : Finset A, ((α : I) → Γ α) →* (T' I ≃ₜ T' I)}
+  {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X}
+
+/-- The **isomorphism of implicit atlases with the same isotropy groups and obstruction
+representations** given by homeomorphisms `Φ_I : X_I ≃ₜ X'_I` of the thickenings that commute with
+the actions of `Γ_I`, lie over the identity of `X` at `I = ∅`, satisfy `s'_α ∘ Φ_I = s_α`, carry
+`X_I^reg` onto `X'_I^reg`, and satisfy `ψ'_IJ ∘ Φ_J = Φ_I ∘ ψ_IJ` on the zero sets. Its
+isomorphisms of isotropy groups and of obstruction spaces are identities. -/
+def ofThickeningHomeomorph (Φ : ∀ I, T I ≃ₜ T' I)
+    (thickeningHomeomorph_act : ∀ I g x, Φ I (act I g x) = act' I g (Φ I x))
+    (baseHomeomorph_thickeningHomeomorph :
+      ∀ x, 𝒜'.baseHomeomorph (Φ ∅ x) = 𝒜.baseHomeomorph x)
+    (kuranishi_thickeningHomeomorph : ∀ I α x, 𝒜'.kuranishi I α (Φ I x) = 𝒜.kuranishi I α x)
+    (thickeningHomeomorph_mem_regLocus_iff :
+      ∀ I x, Φ I x ∈ 𝒜'.regLocus I ↔ x ∈ 𝒜.regLocus I)
+    (footprintMap_thickeningHomeomorph : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J)
+      (x : kuranishiZeroSet 𝒜.kuranishi I J) (hx : Φ J x ∈ kuranishiZeroSet 𝒜'.kuranishi I J),
+      𝒜'.footprintMap h ⟨Φ J x, hx⟩ = Φ I (𝒜.footprintMap h x)) :
+    𝒜.Iso 𝒜' where
+  groupEquiv _ := MulEquiv.refl _
+  obstructionEquiv _ := LinearEquiv.refl ℝ _
+  obstructionEquiv_rep _ _ _ := rfl
+  thickeningHomeomorph := Φ
+  thickeningHomeomorph_act := thickeningHomeomorph_act
+  baseHomeomorph_thickeningHomeomorph := baseHomeomorph_thickeningHomeomorph
+  kuranishi_thickeningHomeomorph := kuranishi_thickeningHomeomorph
+  thickeningHomeomorph_mem_regLocus_iff := thickeningHomeomorph_mem_regLocus_iff
+  footprintMap_thickeningHomeomorph := footprintMap_thickeningHomeomorph
+
+variable (Φ : ∀ I, T I ≃ₜ T' I)
+  (hact : ∀ I g x, Φ I (act I g x) = act' I g (Φ I x))
+  (hbase : ∀ x, 𝒜'.baseHomeomorph (Φ ∅ x) = 𝒜.baseHomeomorph x)
+  (hkur : ∀ I α x, 𝒜'.kuranishi I α (Φ I x) = 𝒜.kuranishi I α x)
+  (hreg : ∀ I x, Φ I x ∈ 𝒜'.regLocus I ↔ x ∈ 𝒜.regLocus I)
+  (hfoot : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J)
+    (x : kuranishiZeroSet 𝒜.kuranishi I J) (hx : Φ J x ∈ kuranishiZeroSet 𝒜'.kuranishi I J),
+    𝒜'.footprintMap h ⟨Φ J x, hx⟩ = Φ I (𝒜.footprintMap h x))
+
+/-- The isomorphisms of isotropy groups of `ofThickeningHomeomorph` are identities. -/
+@[simp]
+theorem ofThickeningHomeomorph_groupEquiv (α : A) :
+    (ofThickeningHomeomorph Φ hact hbase hkur hreg hfoot).groupEquiv α = MulEquiv.refl _ :=
+  (rfl)
+
+/-- The isomorphisms of obstruction spaces of `ofThickeningHomeomorph` are identities. -/
+@[simp]
+theorem ofThickeningHomeomorph_obstructionEquiv (α : A) :
+    (ofThickeningHomeomorph Φ hact hbase hkur hreg hfoot).obstructionEquiv α =
+      LinearEquiv.refl ℝ _ :=
+  (rfl)
+
+/-- The homeomorphisms of the thickenings of `ofThickeningHomeomorph` are the given ones. -/
+@[simp]
+theorem ofThickeningHomeomorph_thickeningHomeomorph (I : Finset A) :
+    (ofThickeningHomeomorph Φ hact hbase hkur hreg hfoot).thickeningHomeomorph I = Φ I :=
+  (rfl)
+
+end TauCeti.ImplicitAtlas.Core.Iso
+
+end
