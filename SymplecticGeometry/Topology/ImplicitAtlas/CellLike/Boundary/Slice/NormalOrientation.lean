@@ -104,7 +104,7 @@ theorem regStratumSliceNormalOrientationIso_boundaryStratification :
           𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h)))).map
         (IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
           (σ.isManifoldBoundaryPair_regStratumIic J s)
-          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic J s)
+          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic J s) rfl
           (σ.boundaryRegStratumIicHomeomorph J s)).hom) ≫
       (σ.boundaryStratification.regStratumSliceNormalOrientationIso k h s).hom =
     (sheafCompose _ (𝕆 I J)).map ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
@@ -121,7 +121,7 @@ theorem regStratumSliceNormalOrientationIso_boundaryStratification :
           (σ.boundaryStratification.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
         (IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
           (σ.isManifoldBoundaryPair_regStratumIic I s)
-          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) rfl
           (σ.boundaryRegStratumIicHomeomorph I s)).hom := by
   have hY := σ.isManifoldBoundaryPair_regStratumIic
   have hY' := σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic
