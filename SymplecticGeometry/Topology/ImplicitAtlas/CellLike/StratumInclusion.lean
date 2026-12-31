@@ -875,14 +875,14 @@ theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
       {D₂ : IntervalDiagram (Iic B) (TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y₂)}
       (ψ₁ : D₀ ⋙ TopCat.KPresheaf.pullback h ⟶ D₁') (ψ₂ : D₁' ⟶ D₁)
       (χ : D₁ ⋙ TopCat.KPresheaf.pushforward c pc ⟶ D₂),
-      (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso b pb
+      ((TopCat.KPresheaf.intervalDiagramTotalPushforwardIso b pb
           (D₀ ⋙ TopCat.KPresheaf.pullback h ⋙ TopCat.KPresheaf.pushforward c pc)
           (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ))).hom ≫
         (TopCat.KPresheaf.pushforward b pb).map
           ((TopCat.KPresheaf.intervalDiagramTotalPushforwardIso c pc
               (D₀ ⋙ TopCat.KPresheaf.pullback h) _).hom ≫
             (TopCat.KPresheaf.pushforward c pc).map
-              (TopCat.KPresheaf.intervalDiagramTotalPullbackIso h D₀ _).hom) ≫
+              (TopCat.KPresheaf.intervalDiagramTotalPullbackIso h D₀ _).hom)) ≫
         (TopCat.KPresheaf.pushforward b pb).map
           ((TopCat.KPresheaf.pushforward c pc).map
               (((TopCat.KPresheaf.intervalDiagramTotalPullbackIso h D₀ _).inv ≫
@@ -894,8 +894,8 @@ theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
       TopCat.KPresheaf.intervalDiagramTotalMap _
         (Functor.whiskerRight (Functor.whiskerRight (ψ₁ ≫ ψ₂) _ ≫ χ) _) := by
     intro _ _ _ _ h c pc b pb _ _ _ _ ψ₁ ψ₂ χ
-    rw [← Functor.map_comp_assoc, Category.assoc, ← Functor.map_comp_assoc, Category.assoc,
-      Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp, key]
+    rw [Category.assoc, ← Functor.map_comp_assoc, Category.assoc, ← Functor.map_comp_assoc,
+      Category.assoc, Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp, key]
     simp only [Category.assoc, Iso.hom_inv_id_assoc]
     rw [← TopCat.KPresheaf.intervalDiagramTotalMap_comp, key]
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
