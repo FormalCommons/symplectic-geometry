@@ -15,8 +15,11 @@ This file is a part of Tau Ceti's file `TauCeti/Geometry/Manifold/LocallyFlat/Tw
 commit `cfcbe3fbcc2f79cbc65825f61a23f7f969c61212`: the step of its proof of M. Brown's
 bicollaring theorem that glues a collar of a map `f : N → M` on a side `A` and a collar on a side
 `B` along `f` into a bicollar of `f` (`TauCeti.exists_isBicollar_of_isCollar`), with the lemmas
-that this step uses. Tau Ceti keeps these declarations `private`; here they are public, and that is
-the only change made to Tau Ceti's code and text, apart from this module docstring.
+that this step uses. Tau Ceti keeps these declarations `private`; here they are public. The only
+other change to Tau Ceti's code and text, apart from this module docstring, is that the proofs of
+`TauCeti.coe_posBall` and `TauCeti.coe_negBall` are written `(rfl)` in place of `rfl`, since a
+public `rfl` lemma may not unfold the definitions `TauCeti.posBall` and `TauCeti.negBall`, whose
+bodies are not exported.
 
 ## References
 
@@ -65,9 +68,9 @@ def posBall (t : Ico (0 : ℝ) 1) : ball (0 : ℝ) 1 :=
 def negBall (t : Ico (0 : ℝ) 1) : ball (0 : ℝ) 1 :=
   ⟨-t, by simpa [abs_of_nonneg t.property.1] using t.property.2⟩
 
-@[simp] theorem coe_posBall (t : Ico (0 : ℝ) 1) : (posBall t : ℝ) = t := rfl
+@[simp] theorem coe_posBall (t : Ico (0 : ℝ) 1) : (posBall t : ℝ) = t := (rfl)
 
-@[simp] theorem coe_negBall (t : Ico (0 : ℝ) 1) : (negBall t : ℝ) = -t := rfl
+@[simp] theorem coe_negBall (t : Ico (0 : ℝ) 1) : (negBall t : ℝ) = -t := (rfl)
 
 theorem depth_of_coe_eq_zero {s : ball (0 : ℝ) 1} (hs : (s : ℝ) = 0) :
     depth s = ⟨0, by norm_num⟩ :=
