@@ -15,10 +15,10 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.ComponentMatrix
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Equiv.Subtype
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 import TauCeti.Logic.Function.Update
 
 /-!
@@ -498,8 +498,9 @@ theorem crossRatios_addMark_gluedCurveHomeomorph {C' : TreeCurve L} (f : C.Iso C
   · obtain ⟨k, hk⟩ := hn
     obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointTowardPoint hk
     specialize hv x
-    -- `f` acts on `v` by a Möbius transformation.
-    obtain ⟨g, hg⟩ := (f.toIso.componentDiffeomorph v).exists_coe_eq_smul (by simp)
+    -- `f` acts on `v` by the Möbius transformation of its matrix there.
+    have hg := componentDiffeomorph_eq_componentMatrix_smul f.toIso v
+    set g := componentMatrix f.toIso v
     have hP : (fun m ↦ (q m).elim
         (C'.pointTowardPoint (f.toIso.vertexEquiv v) (f.toIso.gluedCurveHomeomorph x))
         (C'.pointToward (f.toIso.vertexEquiv v))) =
