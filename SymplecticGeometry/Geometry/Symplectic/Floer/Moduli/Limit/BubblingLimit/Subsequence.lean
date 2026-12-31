@@ -242,15 +242,12 @@ private theorem exists_strictMono_forall_isLevelOrNeckLimit_compStrictMono
   refine ⟨χ₂, hχ₂, fun j z a ha hai Y' hY' hY'z ↦ ?_⟩
   subst hai
   -- The component is attached at `z`, since `Y'` tends to `z`.
-  have hs : Hl.s₀ a = z.val.1 := by
-    refine tendsto_nhds_unique ((Hl.tendsto_attachmentPoint_fst a).comp hχ₂.tendsto_atTop) ?_
-    refine ((continuous_fst.tendsto _).comp hY'z).congr fun ν ↦ ?_
-    simp [hY' ν]
-  have ht : Hl.t₀ a = z.val.2 := by
-    refine tendsto_nhds_unique ((Hl.tendsto_attachmentPoint_snd a).comp hχ₂.tendsto_atTop) ?_
-    refine (((AddCircle.continuous_mk' 1).tendsto _).comp
-      ((continuous_snd.tendsto _).comp hY'z)).congr fun ν ↦ ?_
-    simp [hY' ν]
+  have hY'l : TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y (χ₂ ν)).domain)
+      (fun ν ↦ Hl.f (χ₂ ν) a) (fun ν ↦ τ (χ₂ ν) (Hl.i a)) z.val Y' := ⟨hY'z, hY'⟩
+  have hs : Hl.s₀ a = z.val.1 := tendsto_nhds_unique
+    ((Hl.tendsto_attachmentPoint_fst a).comp hχ₂.tendsto_atTop) hY'l.tendsto_cylinderCoord_fst_sub
+  have ht : Hl.t₀ a = z.val.2 := tendsto_nhds_unique
+    ((Hl.tendsto_attachmentPoint_snd a).comp hχ₂.tendsto_atTop) hY'l.tendsto_cylinderCoord_snd
   set a' : rootComponentsAt Hl.p Hl.i Hl.s₀ Hl.t₀ (Hl.i a) z.val :=
     ⟨a, mem_rootComponentsAt.2 ⟨ha, rfl, hs, ht⟩⟩
   -- `Y'` and the lift chosen above eventually agree.
