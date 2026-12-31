@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumBoundarySlice
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 
 /-!
@@ -351,10 +352,9 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (Z := TopCat.of (jY ⁻¹' D)) (f := ofHom φ') (g := ofHom φC.toContinuousMap) (h := ofHom φJ)
     (by ext; rfl), (Iso.eq_comp_inv _).2 hslice]
   -- the twist by the identity of `E_(J∖I)` is the identity
-  simp only [LinearEquiv.orientationModuleEquiv_refl, ← LinearEquiv.baseChange_symm,
-    LinearEquiv.refl_symm, LinearEquiv.coe_baseChange, LinearEquiv.refl_toLinearMap,
-    LinearMap.baseChange_id, ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id,
-    NatTrans.id_app, Category.id_comp]
+  simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
+    LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap, ModuleCat.ofHom_id, MonoidalClosed.pre_id,
+    sheafCompose_id, NatTrans.id_app, Category.id_comp]
   -- on the left, merge the twist moved past `φJ` with the one moved past `φ'` and `φC`
   simp only [Functor.map_comp, Category.assoc]
   rw [Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
