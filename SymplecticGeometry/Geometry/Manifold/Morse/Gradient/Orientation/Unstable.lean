@@ -43,6 +43,9 @@ is `o` at `p`, changes sign with `o`, and is carried along orbits by the transpo
 
 ## Main declarations
 
+* `SymplecticGeometry.UnstableTangent.normedAddCommGroup`,
+  `SymplecticGeometry.UnstableTangent.normedSpace`: scoped instances that give
+  `unstableTangent g hf p` the norm of the model `E`;
 * `SymplecticGeometry.unstableSetTangentEquiv g hf p t z`: the differential at `z` of the
   negative gradient flow at time `t`, as a linear isomorphism between the tangent spaces of the
   unstable set of `p` at `z` and at its image;
@@ -169,6 +172,30 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ} (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+
+namespace UnstableTangent
+
+/-! ### A norm on the unstable tangent space
+
+The tangent space at `p` is the model `E` as a type, with the topology of `E`, but carries no norm
+instance. These scoped instances give `unstableTangent g hf p` the norm of `E` restricted to it,
+for results that need a normed space, such as convergence of bases. They are scoped, so that they
+do not compete with the norms that a Riemannian metric gives the tangent spaces; open them with
+`open scoped SymplecticGeometry.UnstableTangent`. -/
+
+/-- The norm of the model `E`, restricted to the unstable tangent space at `p`. -/
+noncomputable scoped instance normedAddCommGroup (p : M) :
+    NormedAddCommGroup (unstableTangent g hf p) :=
+  letI : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedAddCommGroup E)
+  Submodule.normedAddCommGroup _
+
+/-- The unstable tangent space at `p`, with the norm of the model `E`, is a normed real space. -/
+noncomputable scoped instance normedSpace (p : M) : NormedSpace ℝ (unstableTangent g hf p) :=
+  letI : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedAddCommGroup E)
+  letI : NormedSpace ℝ (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedSpace ℝ E)
+  Submodule.normedSpace _
+
+end UnstableTangent
 
 /-- The **differential of the negative gradient flow between tangent spaces of an unstable set**:
 for a point `p`, a time `t` and a point `z`, the differential at `z` of the time-`t` map of the
