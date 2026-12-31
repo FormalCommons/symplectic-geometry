@@ -401,25 +401,26 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_id (hid : IsHomeomorph (Conti
   rw [Functor.mapIso_hom, orientationSheafPushforwardIsoOfIsHomeomorph_hom_id]
   exact (TopCat.Sheaf.forget _ _).map_id _
 
-/-- **The stalk isomorphism respects composition.** For homeomorphisms `f : M → N` and
-`g : N → P`, the stalk isomorphism of `g ∘ f` at `x` is that of `f` at `x` followed by that of
-`g` at `f x`. -/
+/-- **The stalk isomorphism respects composition.** For homeomorphisms `f : M → N`, `g : N → P`
+and `a : M → P` with `TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom a`, the stalk isomorphism of
+`a` at `x` is that of `f` at `x`, followed by that of `g` at `f x` and the identification of the
+stalks of the orientation sheaf of `P` at the equal points `g (f x)` and `a x`. -/
 @[reassoc]
 theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp {P : Type w}
     [TopologicalSpace P] [T2Space P] {H'' : Type*} [TopologicalSpace H'']
     (I'' : ModelWithCorners ℝ E H'') [ChartedSpace H'' P] (f : C(M, N)) (hf : IsHomeomorph f)
-    (g : C(N, P)) (hg : IsHomeomorph g) (x : M) :
-    (orientationSheafStalkIsoOfIsHomeomorph k I I'' (g.comp f) (hg.comp hf) x).hom =
+    (g : C(N, P)) (hg : IsHomeomorph g) (a : C(M, P)) (ha : IsHomeomorph a)
+    (e : TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom a) (x : M) :
+    (orientationSheafStalkIsoOfIsHomeomorph k I I'' a ha x).hom =
       (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom ≫
-        (orientationSheafStalkIsoOfIsHomeomorph k I' I'' g hg (f x)).hom := by
+        (orientationSheafStalkIsoOfIsHomeomorph k I' I'' g hg (f x)).hom ≫
+          eqToHom (congrArg (orientationSheaf k P I'').presheaf.stalk
+            (congrArg (fun φ : TopCat.of M ⟶ TopCat.of P ↦ φ x) e)) := by
   rw [orientationSheafStalkIsoOfIsHomeomorph_def, orientationSheafStalkIsoOfIsHomeomorph_def,
     orientationSheafStalkIsoOfIsHomeomorph_def]
-  refine (TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_of_eq hf.isInducing hg.isInducing _
-    (TopCat.ofHom_comp f g).symm _ _ _
-    (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f hf g hg _ _ _) x).trans ?_
-  -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
-  -- cannot abstract the stalk over the point
-  exact whisker_eq _ (Category.comp_id _)
+  exact TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_of_eq hf.isInducing hg.isInducing
+    ha.isInducing e _ _ _
+    (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f hf g hg a ha e) x
 
 /-- For a homeomorphism `f : M → N` and a morphism of sheaves `S : G ⟶ orientationSheaf k M I` on
 `M`, the stalk map at `f x` of the pushforward of `S` along `f` followed by
@@ -770,8 +771,8 @@ theorem orientationSheafStalkEndOfIsHomeomorph_comp (f : C(M, M)) (hf : IsHomeom
         orientationSheafStalkEndOfIsHomeomorph k I g hg x hgx := by
   rw [orientationSheafStalkEndOfIsHomeomorph_def, orientationSheafStalkEndOfIsHomeomorph_def,
     orientationSheafStalkEndOfIsHomeomorph_def,
-    orientationSheafStalkIsoOfIsHomeomorph_hom_comp k I I I f hf g hg x, Category.assoc,
-    Category.assoc]
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp k I I I f hf g hg (g.comp f) (hg.comp hf) rfl
+      x, Category.assoc, Category.assoc, Category.assoc, eqToHom_trans]
   -- move the base point of the stalk isomorphism of `g` from `f x` to `x`
   rw [← eqToHom_naturality_assoc
     (fun y ↦ (orientationSheafStalkIsoOfIsHomeomorph k I I g hg y).hom) hfx, eqToHom_trans]
