@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 
 /-!

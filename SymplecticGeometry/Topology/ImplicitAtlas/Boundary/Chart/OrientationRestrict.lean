@@ -10,7 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.OverlapOrientation
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegZeroSetSliceSign
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
 /-!
