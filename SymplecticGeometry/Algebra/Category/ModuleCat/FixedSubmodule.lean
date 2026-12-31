@@ -28,6 +28,8 @@ the fixed submodules `LinearMap.fixedSubmodule` of the maps `(φ i).app c`. By n
   `CategoryTheory.Functor.fixedSubfunctorι G φ` into `G`, which every `φ i` fixes, and
   `CategoryTheory.Functor.fixedSubfunctorLift`: a natural transformation to `G` that every `φ i`
   fixes factors through it.
+* `CategoryTheory.Functor.fixedSubfunctorIso`: a natural isomorphism `G ≅ G'` that intertwines
+  two families of endomorphisms restricts to their subfunctors of fixed elements.
 -/
 
 public section
@@ -99,6 +101,50 @@ abbrev fixedSubfunctorLift {H : C ⥤ ModuleCat.{v} k} (f : H ⟶ G) (hf : ∀ i
     H ⟶ G.fixedSubfunctor φ :=
   submoduleSubfunctorLift _ f fun _ _ ↦
     mem_fixedSubmodule_iff.mpr fun i ↦ by rw [← NatTrans.comp_app_apply, hf i]
+
+/-- A natural isomorphism `α : G ≅ G'` that intertwines each `φ i` with `φ' i` restricts to a
+natural isomorphism from `G.fixedSubfunctor φ` to `G'.fixedSubfunctor φ'`. -/
+def fixedSubfunctorIso {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')} (α : G ≅ G')
+    (hα : ∀ i, φ i ≫ α.hom = α.hom ≫ φ' i) : G.fixedSubfunctor φ ≅ G'.fixedSubfunctor φ' where
+  hom := fixedSubfunctorLift (G.fixedSubfunctorι φ ≫ α.hom) fun i ↦ by
+    rw [Category.assoc, ← hα, fixedSubfunctorι_comp_assoc]
+  inv := fixedSubfunctorLift (G'.fixedSubfunctorι φ' ≫ α.inv) fun i ↦ by
+    rw [Category.assoc, ← (CommSq.vert_inv ⟨hα i⟩).w, fixedSubfunctorι_comp_assoc]
+  hom_inv_id := by
+    ext c x
+    exact Subtype.ext (by simp)
+  inv_hom_id := by
+    ext c x
+    exact Subtype.ext (by simp)
+
+@[simp]
+theorem coe_fixedSubfunctorIso_hom_app_apply {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')}
+    (α : G ≅ G') (hα : ∀ i, φ i ≫ α.hom = α.hom ≫ φ' i) {c : C} (x : (G.fixedSubfunctor φ).obj c) :
+    (((fixedSubfunctorIso α hα).hom.app c).hom x).val = α.hom.app c x.val := by
+  simp [fixedSubfunctorIso]
+
+@[simp]
+theorem coe_fixedSubfunctorIso_inv_app_apply {G' : C ⥤ ModuleCat.{v} k} {φ' : ι → (G' ⟶ G')}
+    (α : G ≅ G') (hα : ∀ i, φ i ≫ α.hom = α.hom ≫ φ' i) {c : C}
+    (x : (G'.fixedSubfunctor φ').obj c) :
+    (((fixedSubfunctorIso α hα).inv.app c).hom x).val = α.inv.app c x.val := by
+  simp [fixedSubfunctorIso]
+
+/-- The isomorphism `fixedSubfunctorIso α hα` commutes with the inclusions into `G` and `G'`. -/
+@[reassoc (attr := simp)]
+theorem fixedSubfunctorIso_hom_comp_fixedSubfunctorι {G' : C ⥤ ModuleCat.{v} k}
+    {φ' : ι → (G' ⟶ G')} (α : G ≅ G') (hα : ∀ i, φ i ≫ α.hom = α.hom ≫ φ' i) :
+    (fixedSubfunctorIso α hα).hom ≫ G'.fixedSubfunctorι φ' = G.fixedSubfunctorι φ ≫ α.hom := by
+  ext c x
+  simp
+
+/-- The inverse of `fixedSubfunctorIso α hα` commutes with the inclusions into `G'` and `G`. -/
+@[reassoc (attr := simp)]
+theorem fixedSubfunctorIso_inv_comp_fixedSubfunctorι {G' : C ⥤ ModuleCat.{v} k}
+    {φ' : ι → (G' ⟶ G')} (α : G ≅ G') (hα : ∀ i, φ i ≫ α.hom = α.hom ≫ φ' i) :
+    (fixedSubfunctorIso α hα).inv ≫ G.fixedSubfunctorι φ = G'.fixedSubfunctorι φ' ≫ α.inv := by
+  ext c x
+  simp
 
 end CategoryTheory.Functor
 
