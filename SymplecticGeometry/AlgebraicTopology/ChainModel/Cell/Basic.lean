@@ -790,8 +790,11 @@ def faceTopIso (X : PLCell.{u}) : X.face ⊤ ⟶ X where
   stratum_apply' _ := (rfl)
 
 /-- The isomorphism from the face of `X` at `⊤` to `X` maps a point to itself. -/
+-- The equation is at the type of `Subtype.val`: it is the type of the coercion only by unfolding
+-- `PLCell.face`, so at that type `simp` would rewrite the left side but not close `a = a`.
 @[simp]
-theorem coe_faceTopIso (X : PLCell.{u}) : ⇑X.faceTopIso = Subtype.val :=
+theorem coe_faceTopIso (X : PLCell.{u}) :
+    @Eq ((X.stratum ⁻¹' Set.Iic ⊤ : Set X) → X) ⇑X.faceTopIso Subtype.val :=
   (rfl)
 
 /-- The inverse of the isomorphism from the face of `X` at `⊤` to `X` maps a point to

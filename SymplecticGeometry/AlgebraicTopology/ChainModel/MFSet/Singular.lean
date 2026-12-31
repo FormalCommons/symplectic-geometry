@@ -207,9 +207,11 @@ theorem singularToSimplicial_iso (i : (singular B).ι) :
 standard simplicial MF-set fix every point. -/
 -- A pre-lemma, so that `simp` uses it before `singularToSimplicial_iso` rewrites the isomorphism
 -- of cells to an identity, after which `CategoryTheory.id_apply` no longer applies.
+-- The equation is at the type of `n`: at the cell of the image of `i`, which is that type only by
+-- unfolding, `simp` would rewrite the left side but not close `a = a`.
 @[simp↓]
 theorem singularToSimplicial_iso_apply (i : (singular B).ι) (n : (singular B).cell i) :
-    (singularToSimplicial B).iso i n = n :=
+    @Eq ((singular B).cell i) ((singularToSimplicial B).iso i n) n :=
   CategoryTheory.id_apply n
 
 /-- The inverses of the isomorphisms of cells of the morphism from the MF-set of singular
