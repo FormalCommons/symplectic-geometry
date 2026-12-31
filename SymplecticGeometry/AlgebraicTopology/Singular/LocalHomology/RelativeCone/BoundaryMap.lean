@@ -31,19 +31,19 @@ orientation sheaf `orientationSheaf k N 𝓘(ℝ, E)` of `N`.
   morphism of K-sheaves `SymplecticGeometry.relativeConeHomologyZeroKSheafBoundaryMap`.
 * Its sheaf is followed by the comparison of the pushforward of the sheaf of a K-sheaf with the
   sheaf of the pushforward K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`) and by
-  `i_*` of the identification `SymplecticGeometry.orientationSheafIso` of the sheaf of the
-  orientation K-sheaf of `N` with `𝔬_N`.
+  `i_*` of the identification `SymplecticGeometry.orientationSheafIsoOfBoundarylessManifold` of the
+  sheaf of the orientation K-sheaf of `N` with `𝔬_N`.
 
 At a point of `N` the map is an isomorphism on stalks
 (`SymplecticGeometry.isIso_stalkFunctor_map_relativeConeHomologyZeroSheafBoundaryMap`): the
 stalks of a sheaf of a K-sheaf are its values on points (`TopCat.KSheaf.stalkIso`), and the
 connecting morphism is an isomorphism on a boundary point, where the local homology of `M`
-vanishes (`SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app_singleton`). On a section over
-an open set `U`, read through `orientationSheafIso`, the component of its image on `K ∩ N`, for a
-compact `K ⊆ U`, is the boundary map of K-sheaves applied to its component on `K`
-(`SymplecticGeometry.relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict`). On germs at
-`p ∈ N`, read in `H_n(N, N ∖ {p})` through `orientationSheafIso`, the map is the connecting
-morphism on `{p}` applied to the germ read through
+vanishes (`SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app_singleton`). On a section over an
+open set `U`, read through `orientationSheafIsoOfBoundarylessManifold`, the component of its image
+on `K ∩ N`, for a compact `K ⊆ U`, is the boundary map of K-sheaves applied to its component on `K`
+(`SymplecticGeometry.relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict`). On germs at `p ∈ N`,
+read in `H_n(N, N ∖ {p})` through `orientationSheafIsoOfBoundarylessManifold`, the map is the
+connecting morphism on `{p}` applied to the germ read through
 `SymplecticGeometry.relativeConeHomologyZeroSheafStalkBoundaryIso`
 (`SymplecticGeometry.relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton`), or, for
 a compact `K ∋ p` inside the open set, the connecting morphism on `K` followed by the restriction
@@ -173,7 +173,7 @@ dimension `n`, and a ring `k`, the morphism of sheaves on `M` from the sheaf
 relative cone to the pushforward along the inclusion `N → M` of the orientation sheaf of `N`.
 It is the sheaf of `relativeConeHomologyZeroKSheafBoundaryMap`, followed by the comparison
 `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso` of the two ways to push forward and by the
-pushforward of the inverse of `orientationSheafIso`. -/
+pushforward of the inverse of `orientationSheafIsoOfBoundarylessManifold`. -/
 def relativeConeHomologyZeroSheafBoundaryMap (hN : IsTameBoundarySubset n N)
     (hE : Module.finrank ℝ E = n) :
     relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN ⟶
@@ -190,7 +190,8 @@ def relativeConeHomologyZeroSheafBoundaryMap (hN : IsTameBoundarySubset n N)
     ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _
       hN.isClosed.isProperMap_ofHom_subtypeVal).app
         (orientationKSheaf (ModuleCat.of k k) N E)).inv ≫
-    (TopCat.Sheaf.pushforward (ModuleCat.{w} k) _).map (orientationSheafIso k N).inv
+    (TopCat.Sheaf.pushforward (ModuleCat.{w} k) _).map
+      (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).inv
 
 lemma relativeConeHomologyZeroSheafBoundaryMap_def (hN : IsTameBoundarySubset n N)
     (hE : Module.finrank ℝ E = n) :
@@ -206,15 +207,16 @@ lemma relativeConeHomologyZeroSheafBoundaryMap_def (hN : IsTameBoundarySubset n 
         ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _
           hN.isClosed.isProperMap_ofHom_subtypeVal).app
             (orientationKSheaf (ModuleCat.of k k) N E)).inv ≫
-        (TopCat.Sheaf.pushforward (ModuleCat.{w} k) _).map (orientationSheafIso k N).inv :=
+        (TopCat.Sheaf.pushforward (ModuleCat.{w} k) _).map
+          (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).inv :=
   (rfl)
 
 /-- **The boundary map of the relative cone on components.** Let `U` be an open subset of `M` and
 `K ⊆ U` compact. Take a section of `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over `U`
-and its image under `relativeConeHomologyZeroSheafBoundaryMap`, a section of the orientation
-sheaf of `N` over `U ∩ N`. Read through `orientationSheafIso` as a section of the sheaf of the
-orientation K-sheaf of `N`, its component on `K ∩ N` is the image under the boundary map of
-K-sheaves `relativeConeHomologyZeroKSheafBoundaryMap` of the component of the given section
+and its image under `relativeConeHomologyZeroSheafBoundaryMap`, a section of the orientation sheaf
+of `N` over `U ∩ N`. Read through `orientationSheafIsoOfBoundarylessManifold` as a section of the
+sheaf of the orientation K-sheaf of `N`, its component on `K ∩ N` is the image under the boundary
+map of K-sheaves `relativeConeHomologyZeroKSheafBoundaryMap` of the component of the given section
 on `K`. -/
 theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
     (hN : IsTameBoundarySubset n N) (hE : Module.finrank ℝ E = n) (U : Opens M) (K : Compacts M)
@@ -222,7 +224,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
     haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
     haveI := ChartedSpace.locallyCompactSpace E N
     (relativeConeHomologyZeroSheafBoundaryMap k hN hE).hom.app (op U) ≫
-        (orientationSheafIso k N).hom.hom.app
+        (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
         (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _
           (Compacts.properPreimage hN.isClosed.isProperMap_ofHom_subtypeVal K)
@@ -239,11 +241,13 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
   rw [Iso.app_inv]
   -- the composites below are well typed only up to unfolding the pushforward and the sheaf of a
   -- K-sheaf, which `rw` and `simp` do not do, so each step is chained by hand: first `ι⁻¹ ≫ ι`
-  -- cancels, `ι` the isomorphism `orientationSheafIso`
+  -- cancels, `ι` the isomorphism `orientationSheafIsoOfBoundarylessManifold`
   have hι : ((TopCat.Sheaf.pushforward (ModuleCat k) i).map
-      (orientationSheafIso k N (E := E)).inv).hom.app (op U) ≫
-        (orientationSheafIso k N (E := E)).hom.hom.app (op ((Opens.map i).obj U)) = 𝟙 _ :=
-    ((ObjectProperty.ι _).mapIso (orientationSheafIso k N (E := E))).inv_hom_id_app _
+      (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).inv).hom.app (op U) ≫
+        (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).hom.hom.app
+          (op ((Opens.map i).obj U)) = 𝟙 _ :=
+    ((ObjectProperty.ι _).mapIso
+      (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E))).inv_hom_id_app _
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).symm.trans
     ((eq_whisker hι _).trans (Category.id_comp _)))))).trans ?_
   -- the comparison of the two pushforwards matches the components on `K` and on `i⁻¹ K`, both read
@@ -262,18 +266,19 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
 /-- **The boundary map of the relative cone on germs at a point of `N`.** Let `p ∈ N` and let `U`
 be an open neighbourhood of `p` in `M`. Take a section of
 `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over `U` and its image under
-`relativeConeHomologyZeroSheafBoundaryMap`, a section of the orientation sheaf of `N` over
-`U ∩ N`. Read through `orientationSheafIso` as a section of the sheaf of the orientation K-sheaf
-of `N`, its component on `{p}`, which is its germ at `p` (`TopCat.KSheaf.germ_stalkIso_hom`), lies
-in `H_n(N, N ∖ {p}; k)`. It is the germ at `p` of the given section, read in
-`H_n(N, N ∖ {p}; k)` through `relativeConeHomologyZeroSheafStalkBoundaryIso`: the connecting
-morphism `relativeConeHomologyZeroδ` on `{p}` applied to the component of the section on `{p}`. -/
+`relativeConeHomologyZeroSheafBoundaryMap`, a section of the orientation sheaf of `N` over `U ∩ N`.
+Read through `orientationSheafIsoOfBoundarylessManifold` as a section of the sheaf of the
+orientation K-sheaf of `N`, its component on `{p}`, which is its germ at `p`
+(`TopCat.KSheaf.germ_stalkIso_hom`), lies in `H_n(N, N ∖ {p}; k)`. It is the germ at `p` of the
+given section, read in `H_n(N, N ∖ {p}; k)` through `relativeConeHomologyZeroSheafStalkBoundaryIso`:
+the connecting morphism `relativeConeHomologyZeroδ` on `{p}` applied to the component of the section
+on `{p}`. -/
 theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton
     (hN : IsTameBoundarySubset n N) (hE : Module.finrank ℝ E = n) {p : M} (hp : p ∈ N)
     (U : Opens M) (hpU : p ∈ U) :
     haveI := ChartedSpace.locallyCompactSpace E N
     (relativeConeHomologyZeroSheafBoundaryMap k hN hE).hom.app (op U) ≫
-        (orientationSheafIso k N).hom.hom.app
+        (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
         orientationKSheafKRestrictSingleton k N ⟨p, hp⟩ _ (Opens.mem_map.2 hpU) ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k) {(⟨p, hp⟩ : N)}) hE) =
@@ -314,7 +319,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton
 Let `p ∈ N`, let `U` be an open subset of `M`, and let `K ⊆ U` be compact with `p ∈ K`. For a
 section of `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over `U`, the component on `{p}`
 in `H_n(N, N ∖ {p}; k)` of its image under `relativeConeHomologyZeroSheafBoundaryMap`, read
-through `orientationSheafIso` as in
+through `orientationSheafIsoOfBoundarylessManifold` as in
 `relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton`, is obtained from the component
 of the section on `K`: apply the connecting morphism `relativeConeHomologyZeroδ` on `K`, then the
 restriction `H_n(N, N ∖ K; k) → H_n(N, N ∖ {p}; k)`. -/
@@ -323,7 +328,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
     (U : Opens M) (K : Compacts M) (hKU : (K : Set M) ⊆ U) (hpK : p ∈ K) :
     haveI := ChartedSpace.locallyCompactSpace E N
     (relativeConeHomologyZeroSheafBoundaryMap k hN hE).hom.app (op U) ≫
-        (orientationSheafIso k N).hom.hom.app
+        (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
         orientationKSheafKRestrictSingleton k N ⟨p, hp⟩ _ (Opens.mem_map.2 (hKU hpK)) ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k) {(⟨p, hp⟩ : N)}) hE) =
@@ -396,7 +401,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
 with `N ∩ σ ⊆ {z}`, and let `U ⊇ σ` be open. For a section of
 `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over `U`, take the component on `{z}` in
 `H_n(N, N ∖ z; k)` of its image under `relativeConeHomologyZeroSheafBoundaryMap`, read through
-`orientationSheafIso`, and send it to `H_n(M ∖ p, M ∖ σ; k)` by the inclusion
+`orientationSheafIsoOfBoundarylessManifold`, and send it to `H_n(M ∖ p, M ∖ σ; k)` by the inclusion
 `TauCeti.IsCollar.boundaryCollarSegmentMap`. The result is the germ of the section at `p`, read in
 `H_(n+1)(M, M ∖ p; k)` (`relativeConeHomologyZeroSheafStalkIso`, then
 `relativeConeHomologyZeroIsoOfNotMem`, since `p ∉ N`), followed by the connecting morphism of
@@ -408,7 +413,7 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarS
     (hσU : IsCollar.collarSegment c z ⊆ U) :
     haveI := ChartedSpace.locallyCompactSpace E N
     (relativeConeHomologyZeroSheafBoundaryMap k hN hE).hom.app (op U) ≫
-        (orientationSheafIso k N).hom.hom.app
+        (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
         orientationKSheafKRestrictSingleton k N ⟨z, hDN z.property⟩ _
           (Opens.mem_map.2 (hσU (hc.coe_mem_collarSegment z))) ≫

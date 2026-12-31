@@ -30,9 +30,9 @@ extension by zero `f_! f^* 𝒢_X` of its pullback to `X`
 (`OnePoint.extendByZeroObjPullbackObjIso`). That pullback is `i^*` of the sheaf of
 Tau Ceti's orientation K-sheaf `TauCeti.orientationKSheaf` on `M`
 (`SymplecticGeometry.localChainOnePointHomologyZeroSheafPullbackIso`), which is isomorphic to `𝔬`
-(`SymplecticGeometry.orientationSheafIso`). Finally, the equivalence of sheaves and K-sheaves
-(`TopCat.sheafEquivKSheaf`) turns the isomorphism of sheaves into one of K-presheaves
-(`TopCat.KPresheaf.IsPure.homologyZeroIsoOfSheafIso`).
+(`SymplecticGeometry.orientationSheafIsoOfBoundarylessManifold`). Finally, the equivalence of
+sheaves and K-sheaves (`TopCat.sheafEquivKSheaf`) turns the isomorphism of sheaves into one of
+K-presheaves (`TopCat.KPresheaf.IsPure.homologyZeroIsoOfSheafIso`).
 
 This is Pardon's identification, in the proof of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in
 arXiv:1309.2370v4)], of the cohomology in degree `0` of local chains with the orientation sheaf,
@@ -99,7 +99,8 @@ def localChainOnePointHomologyZeroSheafIso (hX : IsClosed X) (hn : finrank ℝ E
     (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
       (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn) ≪≫
     eqToIso (OnePoint.extendByZeroPullbackSubtype_obj X _).symm ≪≫
-    (OnePoint.extendByZeroPullbackSubtype _ X).mapIso (orientationSheafIso k M).symm ≪≫
+    (OnePoint.extendByZeroPullbackSubtype _ X).mapIso
+      (orientationSheafIsoOfBoundarylessManifold k M 𝓘(ℝ, E)).symm ≪≫
     eqToIso (onePointOrientationSheaf_def E X k).symm
 
 lemma localChainOnePointHomologyZeroSheafIso_def (hX : IsClosed X) (hn : finrank ℝ E = n) :
@@ -109,7 +110,8 @@ lemma localChainOnePointHomologyZeroSheafIso_def (hX : IsClosed X) (hn : finrank
         (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
           (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn) ≪≫
         eqToIso (OnePoint.extendByZeroPullbackSubtype_obj X _).symm ≪≫
-        (OnePoint.extendByZeroPullbackSubtype _ X).mapIso (orientationSheafIso k M).symm ≪≫
+        (OnePoint.extendByZeroPullbackSubtype _ X).mapIso
+          (orientationSheafIsoOfBoundarylessManifold k M 𝓘(ℝ, E)).symm ≪≫
         eqToIso (onePointOrientationSheaf_def E X k).symm :=
   (rfl)
 
