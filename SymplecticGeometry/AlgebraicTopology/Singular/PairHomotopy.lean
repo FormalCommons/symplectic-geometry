@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
 public import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
+public import SymplecticGeometry.Algebra.Homology.Homotopy.ModuleCat
 
 /-!
 # Chain homotopies of homotopies of pairs
@@ -32,10 +33,12 @@ with the quotient maps written as `TopPair.singularChainComplexπFst`).
 
 This is the naturality of the prism operator, in its relative form.
 
-The homotopy formula of a chain homotopy at a cycle (Tau Ceti's `Homotopy.d_hom_apply_of_d_eq_zero`)
-gives relative cycles: if `H` is a homotopy of maps of pairs from `p ≫ s` to `g`, then for a
-relative cycle `x` and a relative chain `y` with $dy = p_* x$, the boundary of $-H(x) + s_* y$ is
-$g_* x$ (`TopPair.Homotopy.d_neg_hom_add_singularChainComplexMap_f`). So if `g ≫ k` induces zero
+The homotopy formula of a chain homotopy at a cycle, in the form `Homotopy.d_neg_hom_add_apply`,
+gives explicit bounding chains: if `H` is a homotopy of maps of spaces from `p ≫ s` to `g`, then
+for a singular cycle `x` of the source and a chain `y` with $dy = p_* x$, the boundary of
+$-H(x) + s_* y$ is $g_* x$ (`TopCat.Homotopy.d_neg_hom_add_singularChainComplexFunctor_map_f`).
+The same holds on relative chains, for a homotopy of maps of pairs
+(`TopPair.Homotopy.d_neg_hom_add_singularChainComplexMap_f`). So if `g ≫ k` induces zero
 on relative chains, the chain $k_*(-H(x) + s_* y)$ is a relative cycle
 (`TopPair.Homotopy.d_singularChainComplexMap_f_neg_hom_add`).
 
@@ -146,6 +149,33 @@ lemma singularChainComplexMap_hom_comm_comp (H : Homotopy f g) (H' : Homotopy f'
 
 end TopPair.Homotopy
 
+namespace TopCat.Homotopy
+
+open AlgebraicTopology
+
+variable {R : Type*} [Ring R] (M : ModuleCat.{w} R) {X Y Z : TopCat.{w}} {p : X ⟶ Y} {s : Y ⟶ Z}
+  {g : X ⟶ Z}
+
+/-- **The boundary of a singular chain built from a homotopy through `Y`.** Let `H` be a homotopy
+from `p ≫ s`, for maps `p : X ⟶ Y` and `s : Y ⟶ Z`, to `g : X ⟶ Z`. If `x` is a singular
+`n`-cycle of `X` and `y` a singular `(n + 1)`-chain of `Y` with $dy = p_* x$, then
+$d(-H(x) + s_* y) = g_* x$, since the homotopy formula gives $d H(x) = s_* p_* x - g_* x$. -/
+theorem d_neg_hom_add_singularChainComplexFunctor_map_f (H : TopCat.Homotopy (p ≫ s) g) {n : ℕ}
+    (x : (((singularChainComplexFunctor (ModuleCat.{w} R)).obj M).obj X).X n)
+    (y : (((singularChainComplexFunctor (ModuleCat.{w} R)).obj M).obj Y).X (n + 1))
+    (hx : (((singularChainComplexFunctor (ModuleCat.{w} R)).obj M).obj X).d n (n - 1) x = 0)
+    (hy : (((singularChainComplexFunctor (ModuleCat.{w} R)).obj M).obj Y).d (n + 1) n y =
+      (((singularChainComplexFunctor (ModuleCat.{w} R)).obj M).map p).f n x) :
+    (((singularChainComplexFunctor (ModuleCat.{w} R)).obj M).obj Z).d (n + 1) n
+      (-(H.singularChainComplexFunctorObjMap M).hom n (n + 1) x +
+        (((singularChainComplexFunctor (ModuleCat.{w} R)).obj M).map s).f (n + 1) y) =
+      (((singularChainComplexFunctor (ModuleCat.{w} R)).obj M).map g).f n x := by
+  refine (H.singularChainComplexFunctorObjMap M).d_neg_hom_add_apply x _ hx ?_
+  rw [HomologicalComplex.Hom.comm_apply, hy, Functor.map_comp, HomologicalComplex.comp_f,
+    ModuleCat.comp_apply]
+
+end TopCat.Homotopy
+
 namespace TopPair.Homotopy
 
 variable {R : Type*} [Ring R] (M : ModuleCat.{w} R) {P Q P' P'' : TopPair.{w}}
@@ -163,13 +193,9 @@ theorem d_neg_hom_add_singularChainComplexMap_f (H : Homotopy (p ≫ s) g) {n : 
       (-(H.singularChainComplexMap M).hom n (n + 1) x +
         (TopPair.singularChainComplexMap s M).f (n + 1) y) =
       (TopPair.singularChainComplexMap g M).f n x := by
-  -- The homotopy formula at the cycle `x`: `(p ≫ s) x = d (H x) + g x`.
-  have hH := (H.singularChainComplexMap M).d_hom_apply_of_d_eq_zero x hx
-  have hf : (TopPair.singularChainComplexMap (p ≫ s) M).f n x =
-      (TopPair.singularChainComplexMap s M).f n ((TopPair.singularChainComplexMap p M).f n x) := by
-    rw [TopPair.singularChainComplexMap_comp, HomologicalComplex.comp_f, ModuleCat.comp_apply]
-  rw [hf] at hH
-  rw [map_add, map_neg, HomologicalComplex.Hom.comm_apply, hy, hH, neg_sub, sub_add_cancel]
+  refine (H.singularChainComplexMap M).d_neg_hom_add_apply x _ hx ?_
+  rw [HomologicalComplex.Hom.comm_apply, hy, TopPair.singularChainComplexMap_comp,
+    HomologicalComplex.comp_f, ModuleCat.comp_apply]
 
 /-- **The relative cycle of a homotopy from a map through `Q`.** Let `H` be a homotopy of maps of
 pairs from `p ≫ s`, for maps of pairs `p : P ⟶ Q` and `s : Q ⟶ P'`, to `g : P ⟶ P'`, and let

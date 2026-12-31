@@ -44,6 +44,10 @@ two blocks of vectors:
   `SymplecticGeometry.IsMorseSmaleGradient`): eventually the two blocks form a basis of the
   tangent space of `W^u(p) ∩ W^s(q)` at `yₙ` that is positive for
   `unstableSetInterStableSetOrientation`. No sign appears.
+* `bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl` (same namespace): the complement `C`
+  maps isomorphically onto the normal space of `W^s(r)` at `y₀`.
+* `SymplecticGeometry.tendsto_mfderiv_chart_comp_unstableSet_comp`: the images of `C` in the
+  tangent spaces at `yₙ`, read in the chart at `y₀`, tend to its image at `y₀`.
 
 The proof: the second block followed by lifts in `C` of a positive basis of the normal space of
 `W^s(q)` at `zₙ` is eventually a basis of `C` positive for the orientation that matches `C` with
@@ -85,13 +89,14 @@ open scoped ContDiff Manifold Topology
 
 namespace SymplecticGeometry
 
-namespace IsMorseSmaleGradient
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p r q : M}
+
+namespace IsMorseSmaleGradient
+
 
 /-- **The two blocks at one point.** At a point `y` of `W^u(p) ∩ W^s(q)`, let `τ` identify
 `unstableTangent g hf p` with the tangent space of `W^u(p)` at `y`, carrying `op` to
@@ -273,6 +278,88 @@ private theorem map_prodEquivOfIsCompl_prod_eq_reindex (h : IsMorseSmaleGradient
   rw [Module.Basis.orientation_map, ← hτ₀, ← Orientation.map_reindex] at h2
   exact (Orientation.map _ τ₀).injective h2
 
+end IsMorseSmaleGradient
+
+/-- **The vectors of `C` at `yₙ`, read in a chart, tend to those at `y₀`.** Let `τ₀` and `τ n`
+identify `unstableTangent g hf p` with the tangent spaces of `W^u(p)` at `y₀` and at `yₙ → y₀`,
+read in a chart `e₀` through maps `F (y)` continuous at `y₀`, and let
+`jC : C → unstableTangent g hf p` be linear. Then the readings in `e₀` of the maps
+`c ↦ τ n (jC c)` tend to that of `c ↦ τ₀ (jC c)`. -/
+theorem tendsto_mfderiv_chart_comp_unstableSet_comp {y₀ : M} {y : ℕ → M}
+    (hy : Tendsto y atTop (𝓝 y₀))
+    {τ₀ : unstableTangent g hf p ≃ₗ[ℝ]
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)}
+    {τ : ∀ n, unstableTangent g hf p ≃ₗ[ℝ]
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n))}
+    {e₀ : OpenPartialHomeomorph M E} {F : M → (unstableTangent g hf p →L[ℝ] E)}
+    (hF : ContinuousAt F y₀)
+    (hFτ₀ : ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ (τ₀ v : E) = F y₀ v)
+    (hFτ : ∀ᶠ n in atTop, ∀ v, mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) (τ n v : E) = F (y n) v)
+    {C : Type*} [NormedAddCommGroup C] [NormedSpace ℝ C] [FiniteDimensional ℝ C]
+    (jC : C →ₗ[ℝ] unstableTangent g hf p) :
+    Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L
+        (LinearMap.toContinuousLinearMap ((Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) (y n))).subtype ∘ₗ
+            (τ n).toLinearMap ∘ₗ jC) : C →L[ℝ] TangentSpace 𝓘(ℝ, E) (y n)) : C →L[ℝ] E)) atTop
+      (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L
+        (LinearMap.toContinuousLinearMap ((Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype ∘ₗ
+            τ₀.toLinearMap ∘ₗ jC) : C →L[ℝ] TangentSpace 𝓘(ℝ, E) y₀) : C →L[ℝ] E)) := by
+  -- Both sides are `F` precomposed with `jC`, which is continuous in `F`.
+  let jL : C →L[ℝ] unstableTangent g hf p := LinearMap.toContinuousLinearMap jC
+  have h0 : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L
+      (LinearMap.toContinuousLinearMap ((Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype ∘ₗ
+          τ₀.toLinearMap ∘ₗ jC) : C →L[ℝ] TangentSpace 𝓘(ℝ, E) y₀) : C →L[ℝ] E) =
+      F y₀ ∘L jL :=
+    ContinuousLinearMap.ext fun c ↦ hFτ₀ (jC c)
+  rw [h0]
+  have h3 : Tendsto (fun n ↦ F (y n) ∘L jL) atTop (𝓝 (F y₀ ∘L jL)) :=
+    ((ContinuousLinearMap.precomp E jL).continuous.tendsto _).comp (hF.tendsto.comp hy)
+  refine Tendsto.congr' ?_ h3
+  filter_upwards [hFτ] with n hn
+  exact ContinuousLinearMap.ext fun c ↦ (hn (jC c)).symm
+
+namespace IsMorseSmaleGradient
+
+/-- **The complement `C` maps isomorphically onto the normal space of `W^s(r)`.** Let
+`y₀ ∈ W^u(p) ∩ W^s(r)` for critical points `p` and `r`, let `τ₀` identify
+`unstableTangent g hf p` with the tangent space of `W^u(p)` at `y₀`, and let
+`jC : C → unstableTangent g hf p` be injective with range a complement of the kernel `K'` of the
+map induced by `τ₀` to the normal space of `W^s(r)` at `y₀`. Then `c ↦ τ₀ (jC c)`, followed by
+the quotient map, is a linear isomorphism of `C` onto that normal space. -/
+theorem bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl (h : IsMorseSmaleGradient g f)
+    (hp : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0) (hr : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f r = 0) {y₀ : M}
+    (hy₀ : y₀ ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r)
+    (τ₀ : unstableTangent g hf p ≃ₗ[ℝ]
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀))
+    {C : Type*} [AddCommGroup C] [Module ℝ C]
+    (jC : C →ₗ[ℝ] unstableTangent g hf p) (hjC : Function.Injective jC)
+    (hC : IsCompl (LinearMap.ker
+      (((Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
+        (Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype) ∘ₗ
+        τ₀.toLinearMap)) (LinearMap.range jC)) :
+    Function.Bijective ((Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
+        (Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype ∘ₗ
+        τ₀.toLinearMap ∘ₗ jC) := by
+  set π₀ := ((Submodule.span ℝ
+    (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet r) y₀)).mkQ ∘ₗ
+      (Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) y₀)).subtype) ∘ₗ
+      τ₀.toLinearMap
+  have hπ₀s : Function.Surjective π₀ :=
+    (h.surjective_mkQ_comp_subtype_unstableSet hf hp hr hy₀).comp τ₀.surjective
+  -- The composite is `π₀ ∘ jC`, by associativity of `∘ₗ`.
+  rw [← LinearMap.comp_assoc, ← LinearMap.comp_assoc]
+  -- Through `jC`, it is the isomorphism of the complement `range jC` of `ker π₀` with the
+  -- range of `π₀`, which is everything.
+  exact ((LinearEquiv.ofInjective jC hjC).trans ((π₀.kerComplementEquivRange hC.symm).trans
+    (LinearEquiv.ofTop _ (LinearMap.range_eq_top.2 hπ₀s)))).bijective
+
 variable (h : IsMorseSmaleGradient g f) (B : NegGradientBoxChart g hf r)
   (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
   (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
@@ -404,25 +491,13 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
   have hι₀ : Function.Bijective ((Submodule.span ℝ
       (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) r) y₀)).mkQ ∘ₗ
         (ι₀ : C →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) y₀)) := by
-    -- The composite is `π₀ ∘ jC`, by unfolding `ι₀`.
-    change Function.Bijective (π₀ ∘ₗ jC)
-    -- Through `jC`, it is the isomorphism of the complement `range jC` of `ker π₀` with the
-    -- range of `π₀`, which is everything.
-    exact ((LinearEquiv.ofInjective jC hjC).trans ((π₀.kerComplementEquivRange hC.symm).trans
-      (LinearEquiv.ofTop _ (LinearMap.range_eq_top.2 hπ₀s)))).bijective
+    rw [LinearMap.coe_toContinuousLinearMap]
+    exact h.bijective_mkQ_comp_subtype_unstableSet_comp_of_isCompl hp0 hr0 hy₀ τ₀ jC hjC hC
+  have hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E)) atTop
+      (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E)) :=
+    tendsto_mfderiv_chart_comp_unstableSet_comp hy hF hFτ₀ hFτ jC
   obtain ⟨oC, hoC⟩ := (Orientation.map _ (LinearEquiv.ofBijective _ hι₀)).surjective
     (stableCoorientation g hf hr or hy₀.2)
-  have hι : Tendsto (fun n ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ (y n) ∘L ι n : C →L[ℝ] E)) atTop
-      (𝓝 (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E)) := by
-    let jL : C →L[ℝ] unstableTangent g hf p := LinearMap.toContinuousLinearMap jC
-    have h0 : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e₀ y₀ ∘L ι₀ : C →L[ℝ] E) = F y₀ ∘L jL :=
-      ContinuousLinearMap.ext fun c ↦ hFτ₀ (jC c)
-    rw [h0]
-    have h3 : Tendsto (fun n ↦ F (y n) ∘L jL) atTop (𝓝 (F y₀ ∘L jL)) :=
-      ((ContinuousLinearMap.precomp E jL).continuous.tendsto _).comp (hF.tendsto.comp hy)
-    refine Tendsto.congr' ?_ h3
-    filter_upwards [hFτ] with n hn
-    exact ContinuousLinearMap.ext fun c ↦ (hn (jC c)).symm
   -- The maps `πq n` to the normal spaces of `W^s(q)` at `yₙ`, and the transport `eW n` to `zₙ`.
   let πq : ∀ n, unstableTangent g hf p →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) (y n) ⧸ Submodule.span ℝ
       (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) (y n)) := fun n ↦
