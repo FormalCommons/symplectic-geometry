@@ -78,4 +78,25 @@ theorem sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict {F G : KSheaf C X} (
     (sheafEquivKSheaf_inverse_map_hom C X φ)).trans
     (KPresheaf.toPresheafFunctorMap_app_kRestrict φ.hom U K h)
 
+/-- Let `φ : F ⟶ G` be a morphism from a sheaf `F` to the sheaf of a K-sheaf `G`. The morphism of
+K-sheaves that it gives, from the K-sheaf of `F` to `G` (the K-sheaf of `φ` followed by the counit
+of `TopCat.sheafEquivKSheaf`), sends the germ along a compact `K ⊆ U` of a section of `F` over
+`U` to the component on `K` of the image of that section under `φ`. -/
+@[reassoc]
+theorem kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app {F : Sheaf C X}
+    {G : KSheaf C X} (φ : F ⟶ (sheafEquivKSheaf C X).inverse.obj G) (K : Compacts X)
+    (U : Opens X) (h : (K : Set X) ⊆ U) :
+    Presheaf.kGerm F.obj K U h ≫ ((sheafEquivKSheaf C X).functor.map φ ≫
+        (sheafEquivKSheaf C X).counitIso.hom.app G).hom.app (op K) =
+      φ.hom.app (op U) ≫ eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X G U) ≫
+        G.obj.kRestrict U K h := by
+  -- `erw`: the K-presheaf of `F` is the K-sheaf of `F`, the source of the counit, only after
+  -- unfolding `TopCat.sheafEquivKSheaf`
+  erw [NatTrans.comp_app, sheafEquivKSheaf_functor_map_hom,
+    sheafEquivKSheaf_counitIso_hom_app_hom, Presheaf.toKPresheafFunctorMap_app,
+    Presheaf.kGerm_toKPresheafFunctorMapApp_assoc, KPresheaf.kGerm_toPresheafCounit_app]
+  rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
+  -- the K-presheaf of the K-sheaf `G` is `G.obj`, by definition of the inclusion of K-sheaves
+  rfl
+
 end TopCat
