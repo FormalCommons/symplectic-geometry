@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BubbleNeck.Branch
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.BubbleNeck.Branch.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Motion
 
 /-!
@@ -20,12 +20,13 @@ coordinate centred at `a`, on the disc of radius `ρ` about `0`
 (`GluingParam.domainMotion_symm_centeredPoint_deformDomain`):
 
 * for a finite flag point `a`, the moved one is `a + d`, the centred coordinates are the
-  translations `w ↦ w + a + d` and `w ↦ w + a`, and the inverse of the motion is the translation
-  by `-d` on the closed disc of radius `ρ` about `a + d` (`GluingParam.domainMotion_symm_eq_sub`);
-* for a flag point at `∞`, the slice keeps it at `∞`, both centred coordinates are `w ↦ 1 / w`,
-  and for `‖w‖ ≤ ρ` the point `1 / w` lies outside the discs of radius `2 ρ` about the finite
-  special points of `v`, where the inverse of the motion is the identity
-  (`GluingParam.domainMotion_symm_eq_self`, with the bound `norm_add_two_mul_motionRadius_lt`).
+  translations `w ↦ w + a + d` and `w ↦ w + a` (`TreeCurve.snd_centeredPoint_of_eq_coe`), and
+  the inverse of the motion is the translation by `-d` on the closed disc of radius `ρ` about
+  `a + d` (`GluingParam.domainMotion_symm_eq_sub`);
+* for a flag point at `∞`, the slice keeps it at `∞`, both centred coordinates are `w ↦ 1 / w`
+  (`TreeCurve.snd_centeredPoint_of_eq_infty`), and for `‖w‖ ≤ ρ` the norm of `1 / w` is at least
+  `1 / (2 ρ)`, where the inverse of the motion is the identity
+  (`GluingParam.domainMotion_symm_eq_self_of_le_norm`).
 
 So the branch maps of `x` at a bubble node (`Floer.PreTrajectory.branchMap`) read `x.u` through
 the domain motion in the moved centred coordinate: for `‖w‖ ≤ ρ` the branch map at `w` is the
@@ -90,42 +91,30 @@ theorem domainMotion_symm_centeredPoint_deformDomain (e : x.domain.Flag × Bool)
     (⟨(flagPoint x.domain.data e).1, (g.domainMotion hy (flagPoint x.domain.data e).1).symm
         (g.deformDomain.centeredPoint e w).2⟩ : Σ _ : x.domain.V, OnePoint ℂ) =
       x.domain.centeredPoint e w := by
-  have hm : x.domain.stratumPoint g.y (.inl e) =
-      g.domainMotion hy (flagPoint x.domain.data e).1 (flagPoint x.domain.data e).2 := by
-    have h := g.domainMotion_specialPoint hy (.inl e)
-    rw [Marking.specialPoint_inl] at h
-    exact h.symm
   refine Sigma.ext (StableCurve.TreeCurve.fst_centeredPoint _ e w).symm (heq_of_eq ?_)
-  have h₁ : (g.deformDomain.centeredPoint e w).2 =
-      OnePoint.ofHomogeneous (g.deformDomain.centeredCoord e *ᵥ ![w, 1]) :=
-    congrArg Sigma.snd (StableCurve.TreeCurve.centeredPoint_def g.deformDomain.toTreeCurve e w)
-  have h₂ : (x.domain.centeredPoint e w).2 =
-      OnePoint.ofHomogeneous (x.domain.centeredCoord e *ᵥ ![w, 1]) :=
-    congrArg Sigma.snd (StableCurve.TreeCurve.centeredPoint_def _ e w)
-  rw [h₁, h₂, centeredCoord_deformDomain, hm, StableCurve.TreeCurve.centeredCoord_def]
-  have hρ := x.motionRadius_pos
-  generalize ha : (flagPoint x.domain.data e).2 = a
+  have hm' : (flagPoint g.deformDomain.data e).2 =
+      g.domainMotion hy (flagPoint x.domain.data e).1 (flagPoint x.domain.data e).2 := by
+    rw [g.domainMotion_flagPoint hy e]
+  generalize ha : (flagPoint x.domain.data e).2 = a at hm'
   induction a using OnePoint.rec with
   | infty =>
-    have hv : !![(0 : ℂ), 1; 1, 0] *ᵥ ![w, 1] = ![1, w] := by
-      ext i; fin_cases i <;> simp
-    rw [domainMotion_infty, OnePoint.centeredMatrix_infty, hv]
+    rw [domainMotion_infty] at hm'
     rcases eq_or_ne w 0 with rfl | hw0
-    · rw [OnePoint.ofHomogeneous_one_zero, domainMotion_symm_infty]
-    have hd : ![(1 : ℂ), w] 0 / ![1, w] 1 = 1 / w := by simp
-    rw [OnePoint.ofHomogeneous_eq_coe_div (by simpa using hw0), hd]
-    refine domainMotion_symm_eq_self hy ?_
-    simp only [mem_iUnion, mem_ball, not_exists, not_lt]
-    intro i
+    · have h₀ : (g.deformDomain.centeredPoint e 0).2 = ∞ :=
+        (congrArg Sigma.snd
+          (StableCurve.TreeCurve.centeredPoint_zero g.deformDomain.toTreeCurve e)).trans hm'
+      rw [h₀, domainMotion_symm_infty, StableCurve.TreeCurve.centeredPoint_zero, ha]
     have hinf : ∞ ∈ x.domain.marking.specialPoints (flagPoint x.domain.data e).1 :=
       (Marking.mem_specialPoints_iff_exists_specialPoint _).2
         ⟨.inl e, by rw [Marking.specialPoint_inl], by rw [Marking.specialPoint_inl, ha]⟩
-    have hlt := norm_add_two_mul_motionRadius_lt hinf (coe_motionCenter_mem_specialPoints i)
-    have h1 : 1 / (2 * x.motionRadius) ≤ ‖1 / w‖ := by
-      rw [norm_div, norm_one]
-      exact one_div_le_one_div_of_le (norm_pos_iff.2 hw0) (by linarith)
-    rw [dist_eq_norm]
-    linarith [norm_sub_norm_le (1 / w) (x.motionCenter _ i)]
+    have h₁ : (g.deformDomain.centeredPoint e w).2 = ↑(1 / w) :=
+      StableCurve.TreeCurve.snd_centeredPoint_of_eq_infty _ hm' hw0
+    have h₂ : (x.domain.centeredPoint e w).2 = ↑(1 / w) :=
+      StableCurve.TreeCurve.snd_centeredPoint_of_eq_infty _ ha hw0
+    have hρ := x.motionRadius_pos
+    rw [h₁, h₂, domainMotion_symm_eq_self_of_le_norm hy hinf]
+    rw [norm_div, norm_one]
+    exact one_div_le_one_div_of_le (norm_pos_iff.2 hw0) (by linarith)
   | coe a =>
     have hi : (.inl e : x.domain.Flag × Bool ⊕ Fin 2) ∈
         x.motionIndices (flagPoint x.domain.data e).1 :=
@@ -135,11 +124,13 @@ theorem domainMotion_symm_centeredPoint_deformDomain (e : x.domain.Flag × Bool)
       have h := congrArg Sigma.snd (specialPoint_eq_motionCenter ⟨_, hi⟩)
       rw [Marking.specialPoint_inl, ha] at h
       exact (OnePoint.coe_injective h).symm
-    have hv (b : ℂ) : !![(1 : ℂ), b; 0, 1] *ᵥ ![w, 1] = ![w + b, 1] := by
-      ext i; fin_cases i <;> simp
-    rw [← hc, domainMotion_motionCenter, OnePoint.centeredMatrix_coe, OnePoint.centeredMatrix_coe,
-      hv, hv, OnePoint.ofHomogeneous_vecCons_one, OnePoint.ofHomogeneous_vecCons_one,
-      domainMotion_symm_eq_sub hy (i := ⟨_, hi⟩) (by simpa using hw)]
+    rw [← hc, domainMotion_motionCenter] at hm'
+    have h₁ : (g.deformDomain.centeredPoint e w).2 = ↑(w + (x.motionCenter _ ⟨_, hi⟩ +
+        x.motionDisplacement g.y _ ⟨_, hi⟩)) :=
+      StableCurve.TreeCurve.snd_centeredPoint_of_eq_coe _ hm' w
+    have h₂ : (x.domain.centeredPoint e w).2 = ↑(w + a) :=
+      StableCurve.TreeCurve.snd_centeredPoint_of_eq_coe _ ha w
+    rw [h₁, h₂, domainMotion_symm_eq_sub hy (i := ⟨_, hi⟩) (by simpa using hw), ← hc]
     dsimp only
     congr 1
     ring
