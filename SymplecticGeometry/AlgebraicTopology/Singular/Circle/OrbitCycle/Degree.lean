@@ -44,12 +44,13 @@ moved past them by `Circle.uliftSingularHomologyOneIso_hom_restrictScalars_natur
 
 ## Main results
 
-* `SymplecticGeometry.orbitCycleDegree_circleOrientation`: in universe `0`, the degree of the
-  standard generator `SymplecticGeometry.PLCell.circleOrientation` is `-1`.
 * `SymplecticGeometry.orbitCycle_uliftCircle_one_eq_map`: the orbit cycle of the unit circle in
   universe `u` as the change of universe of that in universe `0`.
 * `SymplecticGeometry.orbitCycleDegree_ulift`: the degree of the orbit cycle is the same in every
   universe.
+* `SymplecticGeometry.orbitCycleDegree_circleOrientation`: in every universe, the degree of the
+  standard generator `SymplecticGeometry.PLCell.circleOrientation` is `-1`, and that of its
+  negative is `1` (`SymplecticGeometry.orbitCycleDegree_neg_circleOrientation`).
 
 ## References
 
@@ -96,56 +97,6 @@ theorem orbitCycleDegree_apply (w : circle.orientation ⊤) :
             (n := 1) (orbitCycle (TopCat.of (ULift.{u} Circle)) (ULift.{u} ℤ) ⟨1⟩ w) 0
             (ChainComplex.next_nat_succ 0) (singularChains_d_orbitCycle _ w)))).down :=
   (rfl)
-
-/-- **The degree of the orbit cycle of the standard generator.** In universe `0`, the orbit
-cycle of the standard generator `PLCell.circleOrientation` of the model circle has degree `-1`:
-its class in `H₁(ULift Circle; ULift ℤ)` is minus the generator that
-`Circle.uliftSingularHomologyOneIso` fixes. This is
-`liftCycles_orbitCycle_one_circleOrientation`, carried from `Circle` to `ULift Circle` along
-`Homeomorph.ulift` (`Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso`). -/
-theorem orbitCycleDegree_circleOrientation : orbitCycleDegree.{0} circleOrientation = -1 := by
-  set e : TopCat.of (ULift.{0} Circle) ≅ TopCat.of Circle := TopCat.isoOfHomeo Homeomorph.ulift
-  have key : (Circle.uliftSingularHomologyOneIso.{0}
-      (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).hom =
-      ((singularHomologyFunctor (ModuleCat (ULift.{0} ℤ)) 1).obj
-        (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).map e.hom ≫
-        (Circle.singularHomologyOneIso (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).hom := by
-    rw [Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso, Iso.trans_hom,
-      Functor.mapIso_hom, Iso.symm_hom, ← Functor.map_comp_assoc, Iso.hom_inv_id,
-      CategoryTheory.Functor.map_id, Category.id_comp]
-  -- `ULift.down` is equivariant, so it carries the orbit cycle of `⟨1⟩` to that of `1`.
-  have hmap := singularChains_map_orbitCycle (R := ULift.{0} ℤ) e.hom (fun _ _ ↦ rfl) ⟨1⟩
-    circleOrientation
-  have hc := ConcreteCategory.congr_hom liftCycles_orbitCycle_one_circleOrientation (1 : ULift ℤ)
-  have h1 : ((singularHomologyFunctor (ModuleCat (ULift.{0} ℤ)) 1).obj
-        (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).map e.hom
-      (((singularChains (ULift.{0} ℤ)).obj (TopCat.of (ULift.{0} Circle))).homologyπ 1
-        (moduleCatCyclesMk ((singularChains (ULift.{0} ℤ)).obj (TopCat.of (ULift.{0} Circle)))
-          (n := 1) (orbitCycle (TopCat.of (ULift.{0} Circle)) (ULift.{0} ℤ) ⟨1⟩ circleOrientation)
-          0 (ChainComplex.next_nat_succ 0) (singularChains_d_orbitCycle _ _))) =
-      ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).homologyπ 1
-        (moduleCatCyclesMk ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle))
-          (n := 1) (orbitCycle (TopCat.of Circle) (ULift.{0} ℤ) 1 circleOrientation)
-          0 (ChainComplex.next_nat_succ 0) (singularChains_d_orbitCycle _ _)) := by
-    rw [singularHomologyFunctor_obj_map_eq_homologyMap]
-    refine (homologyMap_homologyπ_moduleCatCyclesMk _ _ _ _ _).trans ?_
-    -- The two cycles agree by `hmap`, which `congr` uses.
-    congr 2
-  have h2 : ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).homologyπ 1
-        (moduleCatCyclesMk ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle))
-          (n := 1) (orbitCycle (TopCat.of Circle) (ULift.{0} ℤ) 1 circleOrientation)
-          0 (ChainComplex.next_nat_succ 0) (singularChains_d_orbitCycle _ _)) =
-      (-(Circle.singularHomologyOneIso (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).inv) 1 := by
-    refine Eq.trans ?_ hc
-    rw [ConcreteCategory.comp_apply]
-    congr 1
-    apply moduleCat_iCycles_injective
-    rw [iCycles_moduleCatCyclesMk, ← ConcreteCategory.comp_apply, liftCycles_i,
-      ConcreteCategory.hom_ofHom, LinearMap.toSpanSingleton_apply_one]
-  rw [orbitCycleDegree_apply]
-  refine (congrArg ULift.down ((ConcreteCategory.congr_hom key _).trans
-    ((ConcreteCategory.comp_apply _ _ _).trans (congrArg _ (h1.trans h2))))).trans ?_
-  simp
 
 /-- The orbit cycle of the point `1` of the unit circle `ULift.{u} Circle` acting on itself, with
 coefficients in `ULift.{u} ℤ`, is the orbit cycle in universe `0`, with its universe and
@@ -230,6 +181,64 @@ theorem orbitCycleDegree_ulift (w : circle.orientation ⊤) :
   rw [ULift.down_intCast]
   exact congrArg (fun x : ULift.{u} (ULift.{0} ℤ) ↦ x.down.down)
     (ModuleCat.uliftFunctor_map_up (Circle.uliftSingularHomologyOneIso.{0} _).hom z)
+
+/-- **The degree of the orbit cycle of the standard generator.** In every universe, the orbit
+cycle of the standard generator `PLCell.circleOrientation` of the model circle has degree `-1`:
+its class in `H₁(ULift Circle; ULift ℤ)` is minus the generator that
+`Circle.uliftSingularHomologyOneIso` fixes. By `orbitCycleDegree_ulift` it suffices to work in
+universe `0`, where this is `liftCycles_orbitCycle_one_circleOrientation`, carried from `Circle`
+to `ULift Circle` along `Homeomorph.ulift`
+(`Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso`). -/
+theorem orbitCycleDegree_circleOrientation : orbitCycleDegree.{u} circleOrientation = -1 := by
+  rw [orbitCycleDegree_ulift]
+  set e : TopCat.of (ULift.{0} Circle) ≅ TopCat.of Circle := TopCat.isoOfHomeo Homeomorph.ulift
+  have key : (Circle.uliftSingularHomologyOneIso.{0}
+      (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).hom =
+      ((singularHomologyFunctor (ModuleCat (ULift.{0} ℤ)) 1).obj
+        (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).map e.hom ≫
+        (Circle.singularHomologyOneIso (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).hom := by
+    rw [Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso, Iso.trans_hom,
+      Functor.mapIso_hom, Iso.symm_hom, ← Functor.map_comp_assoc, Iso.hom_inv_id,
+      CategoryTheory.Functor.map_id, Category.id_comp]
+  -- `ULift.down` is equivariant, so it carries the orbit cycle of `⟨1⟩` to that of `1`.
+  have hmap := singularChains_map_orbitCycle (R := ULift.{0} ℤ) e.hom (fun _ _ ↦ rfl) ⟨1⟩
+    circleOrientation
+  have hc := ConcreteCategory.congr_hom liftCycles_orbitCycle_one_circleOrientation (1 : ULift ℤ)
+  have h1 : ((singularHomologyFunctor (ModuleCat (ULift.{0} ℤ)) 1).obj
+        (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).map e.hom
+      (((singularChains (ULift.{0} ℤ)).obj (TopCat.of (ULift.{0} Circle))).homologyπ 1
+        (moduleCatCyclesMk ((singularChains (ULift.{0} ℤ)).obj (TopCat.of (ULift.{0} Circle)))
+          (n := 1) (orbitCycle (TopCat.of (ULift.{0} Circle)) (ULift.{0} ℤ) ⟨1⟩ circleOrientation)
+          0 (ChainComplex.next_nat_succ 0) (singularChains_d_orbitCycle _ _))) =
+      ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).homologyπ 1
+        (moduleCatCyclesMk ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle))
+          (n := 1) (orbitCycle (TopCat.of Circle) (ULift.{0} ℤ) 1 circleOrientation)
+          0 (ChainComplex.next_nat_succ 0) (singularChains_d_orbitCycle _ _)) := by
+    rw [singularHomologyFunctor_obj_map_eq_homologyMap]
+    refine (homologyMap_homologyπ_moduleCatCyclesMk _ _ _ _ _).trans ?_
+    -- The two cycles agree by `hmap`, which `congr` uses.
+    congr 2
+  have h2 : ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle)).homologyπ 1
+        (moduleCatCyclesMk ((singularChains (ULift.{0} ℤ)).obj (TopCat.of Circle))
+          (n := 1) (orbitCycle (TopCat.of Circle) (ULift.{0} ℤ) 1 circleOrientation)
+          0 (ChainComplex.next_nat_succ 0) (singularChains_d_orbitCycle _ _)) =
+      (-(Circle.singularHomologyOneIso (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).inv) 1 := by
+    refine Eq.trans ?_ hc
+    rw [ConcreteCategory.comp_apply]
+    congr 1
+    apply moduleCat_iCycles_injective
+    rw [iCycles_moduleCatCyclesMk, ← ConcreteCategory.comp_apply, liftCycles_i,
+      ConcreteCategory.hom_ofHom, LinearMap.toSpanSingleton_apply_one]
+  rw [orbitCycleDegree_apply]
+  refine (congrArg ULift.down ((ConcreteCategory.congr_hom key _).trans
+    ((ConcreteCategory.comp_apply _ _ _).trans (congrArg _ (h1.trans h2))))).trans ?_
+  simp
+
+/-- In every universe, the orbit cycle of the negative of the standard generator
+`PLCell.circleOrientation` of the model circle has degree `1`. -/
+theorem orbitCycleDegree_neg_circleOrientation :
+    orbitCycleDegree.{u} (-circleOrientation) = 1 := by
+  rw [map_neg, orbitCycleDegree_circleOrientation, neg_neg]
 
 end SymplecticGeometry
 
