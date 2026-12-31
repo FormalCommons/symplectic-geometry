@@ -438,8 +438,7 @@ theorem isPlacedConstLevelsMap_splicedNeck (C : T.HangAndSplice u l y q S V n p 
     obtain ⟨x, hx'⟩ := x
     obtain rfl := ((C.Rn _).parent_eq_none_iff x).1 hx
     rw [splicedNeck_def, spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_root,
-      C.isHangEmbedding.inl.parent_eq, hm]
-    rfl
+      C.isHangEmbedding.inl.parent_eq, hm, Option.map_some, Option.map_some]
   parent_eq_of_parent_eq_some _ _ hx :=
     spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_of_parent_eq_some _ hx
   sphere_eq _ := C.splicedSphere_splicedNeck_ιT W a _ _
