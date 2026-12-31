@@ -23,9 +23,11 @@ The isomorphism is the morphism that the adjunction
 `TopCat.Hom.locallyConstantModuleCatComap`. Through the unit `F ⟶ f_* f^* F` it sends the section
 of a locally constant function `g` on an open `V ⊆ Y` to the section of `g ∘ f` on `f⁻¹(V)`. On
 the stalks at `x`, read as `M` on both sides by evaluation at `f x` and at `x`, it is the identity
-of `M`: the germ at `f x` of `g` and the germ at `x` of `g ∘ f` have the same value `g (f x)`. A
-morphism of sheaves that is an isomorphism on every stalk is an isomorphism, by Mathlib's
-`TopCat.Presheaf.isIso_of_stalkFunctor_map_iso`.
+of `M`: the germ at `f x` of `g` and the germ at `x` of `g ∘ f` have the same value `g (f x)`. So
+the morphism is an isomorphism, built by
+`TopCat.Sheaf.pullbackIsoOfIsIsoStalkFunctorMapCompStalkPushforward` from Mathlib's
+`TopCat.Presheaf.isIso_of_stalkFunctor_map_iso`: a morphism of sheaves that is an isomorphism on
+every stalk is an isomorphism.
 
 The spaces, the ring and the module live in one universe, where Mathlib's forgetful functor of
 `k`-modules preserves filtered colimits, as the sheaf pullback and its stalks need.
@@ -65,19 +67,6 @@ namespace TopCat
 variable (k : Type u) [Ring k] (M : Type u) [AddCommGroup M] [Module k M] {X Y : TopCat.{u}}
   (f : X ⟶ Y)
 
-/-- The adjoint of `f.locallyConstantModuleCatComap k M` is an isomorphism, since it is one on
-every stalk. -/
-private theorem isIso_homEquiv_symm_locallyConstantModuleCatComap :
-    IsIso (((Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k) f).homEquiv _ _).symm
-      (f.locallyConstantModuleCatComap k M)) := by
-  have (x : X) : IsIso ((Presheaf.stalkFunctor (ModuleCat.{u} k) x).map
-      (((Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k) f).homEquiv _ _).symm
-        (f.locallyConstantModuleCatComap k M)).hom) := by
-    rw [Sheaf.stalkFunctor_map_homEquiv_symm_eq_stalkPushforward,
-      Hom.stalkFunctor_map_locallyConstantModuleCatComap_comp_stalkPushforward]
-    infer_instance
-  exact Presheaf.isIso_of_stalkFunctor_map_iso _
-
 /-- **The pullback of the sheaf of locally constant functions.** For a continuous map
 `f : X ⟶ Y`, the sheaf pullback along `f` of the sheaf of `k`-modules of locally constant
 `M`-valued functions on `Y` is the sheaf of locally constant `M`-valued functions on `X`. It is
@@ -85,9 +74,10 @@ the adjoint of composition with `f`, `f.locallyConstantModuleCatComap k M`. -/
 def Hom.locallyConstantModuleCatSheafPullbackIso :
     (Sheaf.pullback (ModuleCat.{u} k) f).obj (locallyConstantModuleCatSheaf Y k M) ≅
       locallyConstantModuleCatSheaf X k M :=
-  have := isIso_homEquiv_symm_locallyConstantModuleCatComap k M f
-  asIso (((Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k) f).homEquiv _ _).symm
-    (f.locallyConstantModuleCatComap k M))
+  Sheaf.pullbackIsoOfIsIsoStalkFunctorMapCompStalkPushforward f
+    (f.locallyConstantModuleCatComap k M) fun x ↦ by
+      rw [Hom.stalkFunctor_map_locallyConstantModuleCatComap_comp_stalkPushforward]
+      infer_instance
 
 /-- The isomorphism `f.locallyConstantModuleCatSheafPullbackIso k M` is the adjoint of composition
 with `f`. -/
@@ -95,7 +85,7 @@ theorem Hom.locallyConstantModuleCatSheafPullbackIso_hom :
     (f.locallyConstantModuleCatSheafPullbackIso k M).hom =
       ((Sheaf.pullbackPushforwardAdjunction (ModuleCat.{u} k) f).homEquiv _ _).symm
         (f.locallyConstantModuleCatComap k M) :=
-  (rfl)
+  Sheaf.pullbackIsoOfIsIsoStalkFunctorMapCompStalkPushforward_hom _ _ _
 
 /-- Under the adjunction between sheaf pullback and pushforward along `f`, the isomorphism
 `f.locallyConstantModuleCatSheafPullbackIso k M` corresponds to composition with `f`,
