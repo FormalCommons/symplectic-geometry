@@ -10,6 +10,8 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+import TauCeti.Geometry.Manifold.Complex.Analytic
+import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 
 /-!
 # Isomorphisms of trees of spheres
@@ -65,6 +67,8 @@ with no auxiliary labels of `TauCeti.NodalGluing.AuxiliaryIso.apply_specialPoint
   of glued curves of an isomorphism carries each mark to the mark with the same label.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.isStable_iff`: isomorphic trees of spheres are
   stable together.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.contMDiff_restrictScalars`: an isomorphism is
+  `C^n` over every field `𝕜` over which `ℂ` is a normed algebra, such as `ℝ`.
 
 ## References
 
@@ -153,6 +157,18 @@ theorem Iso.gluedCurveHomeomorph_mk_marking_point (e : C.Iso C') (l : L) :
     e.toIso.gluedCurveHomeomorph (Quotient.mk _ (C.marking.point l)) =
       Quotient.mk _ (C'.marking.point l) := by
   rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso, Iso.apply_point]
+
+/-- **An isomorphism is `C^n` over every subfield.** An isomorphism of trees of spheres, a
+biholomorphism of the normalizations, is `C^n` over every field `𝕜` over which `ℂ` is a normed
+algebra, for every `n`; for `𝕜 = ℝ` it is smooth as a map of real manifolds. Apply it to
+`e.symm` for the inverse. -/
+theorem Iso.contMDiff_restrictScalars {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAlgebra 𝕜 ℂ] {n : WithTop ℕ∞} (e : C.Iso C') :
+    ContMDiff 𝓘(𝕜, ℂ) 𝓘(𝕜, ℂ) n e := by
+  have hc := e.toIso.toDiffeomorph.contMDiff
+  simpa only [modelWithCornersSelf_restrictScalars, NodalGluing.Iso.coe_toDiffeomorph,
+    AuxiliaryIso.coe_toIso] using
+    ((hc.mdifferentiable (by simp)).contMDiff (n := n)).restrictScalars 𝕜
 
 /-- **Isomorphisms of stable trees of spheres are unique.** If `C` is stable, there is at most one
 isomorphism `C ≅ C'`: two of them differ by an automorphism of `C` that fixes every mark, which
