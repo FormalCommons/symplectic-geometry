@@ -141,7 +141,7 @@ of the closed stratum of `s` in that of `t`:
   the deformation pairs of `K ∩ X^≤s` to those of `K ∩ X^≤t`. Its components at compact sets
   `K ⊆ X` are stated by `partialVirtualComplexIicInclusion_app`, which other files use in place of
   a `_def` lemma.
-* `partialVirtualComplexBoundaryIicInclusion_comp_boundaryPartialVirtualComplexι`:
+* `partialVirtualComplexBoundaryIicInclusion_comp_pushforward_map_boundaryPartialVirtualComplexι`:
   for `s < t`, going from `X^≤s` to the boundary of `X^≤t` by
   `partialVirtualComplexBoundaryIicInclusion hst` and then into `X^≤t` by the pushforward of Tau
   Ceti's boundary chain map `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexι` of
@@ -911,7 +911,8 @@ followed by the pushforward along `X^≤t → X` of the boundary chain map of `�
 (`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexι`), is the inclusion
 `partialVirtualComplexIicInclusion` for `s ≤ t` in the same virtual dimension. -/
 @[reassoc]
-theorem partialVirtualComplexBoundaryIicInclusion_comp_boundaryPartialVirtualComplexι
+theorem
+    partialVirtualComplexBoundaryIicInclusion_comp_pushforward_map_boundaryPartialVirtualComplexι
     (hst : s < t) (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     σ.partialVirtualComplexBoundaryIicInclusion hst k (dim t - 1) B I hJB ≫
       (TopCat.KPresheaf.pushforward
