@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Complex.KahlerCoordinates
 import SymplecticGeometry.Geometry.Manifold.DeRham.Hodge.Chart
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Metric
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The Lefschetz operator on smooth forms, the Kähler identity, and `[Δ, 𝒥] = 0`
@@ -176,8 +177,8 @@ theorem hodgeStar_codifferential_realAlternatingDerivation_mextDerivₗ
     hodgeStar o hkl' (codifferential o hkl (A.realAlternatingDerivation (mextDerivₗ I k β))) =
       mextDerivₗ I l (A.realAlternatingDerivation (codifferential o hlk (hodgeStar o hkl' β))) := by
   rw [hodgeStar_codifferential o hkl hkl', hodgeStar_realAlternatingDerivation o hkl hA,
-    hodgeStar_mextDeriv o hkl' hlk hkl, map_smul, map_smul, smul_smul, ← mul_pow, neg_one_mul,
-    neg_neg, one_pow, one_smul]
+    hodgeStar_mextDeriv o hkl' hlk hkl, map_smul, map_smul,
+    TauCeti.neg_one_pow_smul_neg_one_pow_smul]
 
 /-- For the derivation `𝒜` of a skew-adjoint endomorphism field, the Hodge star carries `d 𝒜 d*`
 to `d* 𝒜 d`: `⋆ d 𝒜 d*α = d* 𝒜 d ⋆α` for a `(k + 1)`-form `α`. -/
@@ -190,8 +191,8 @@ theorem hodgeStar_mextDerivₗ_realAlternatingDerivation_codifferential
       codifferential o hlk (A.realAlternatingDerivation (mextDerivₗ I l (hodgeStar o hkl α))) := by
   have hkl' : k + (l + 1) = m := by omega
   rw [hodgeStar_mextDeriv o hkl' hlk hkl, hodgeStar_realAlternatingDerivation o hkl' hA,
-    hodgeStar_codifferential o hkl hkl', map_smul, map_smul, smul_smul, ← mul_pow, neg_one_mul,
-    neg_neg, one_pow, one_smul]
+    hodgeStar_codifferential o hkl hkl', map_smul, map_smul,
+    TauCeti.neg_one_pow_smul_neg_one_pow_smul]
 
 end TauCeti.SmoothForm
 
