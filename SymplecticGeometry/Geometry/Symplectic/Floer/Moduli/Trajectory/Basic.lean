@@ -658,6 +658,34 @@ theorem mk_mem_punctured_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders
   D.mk_mem_punctured_iff.2 fun i ↦
     ⟨fun h ↦ hv ⟨i, (congrArg Sigma.fst h).symm⟩, fun h ↦ hv ⟨i, (congrArg Sigma.fst h).symm⟩⟩
 
+/-- **The nodes off the breaks lie in the punctured domain.** The node of a flag `f` that is not
+the node of a break is neither the point `0` nor the point `∞` of a cylinder: a flag point there
+is a flag point of a break, and the other such points are the marks `x⁻` and `x⁺`. -/
+theorem nodeOfFlag_mem_punctured {f : D.Flag} (hf : f ∉ range D.breakNode) :
+    nodeOfFlag D.data f ∈ D.punctured := by
+  have hb {j : Fin D.length} {e : (serreGraph D.data).E} (he : e.1 = D.breakNode j)
+      (h : flagPoint D.data (f, false) = flagPoint D.data e) : False :=
+    hf ⟨j, he.symm.trans (congrArg Prod.fst (flagPoint_injective _ h)).symm⟩
+  have hrev (j : Fin D.length) : ((serreGraph D.data).rev (D.breakBranch j)).1 = D.breakNode j :=
+    (serreGraph_rev_fst _).trans (D.breakNode_def j).symm
+  have hm (l : Fin 2) (h : flagPoint D.data (f, false) = D.marking.point l) : False :=
+    D.marking.point_ne_flagPoint l _ h.symm
+  have hnode : nodeOfFlag D.data f = Quotient.mk _ (flagPoint D.data (f, false)) :=
+    (mk_flagPoint D.data (f, false)).symm
+  rw [hnode, mem_punctured_iff]
+  intro i
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rcases D.mk_eq_mk_cylinders_zero_iff.1 h with h | ⟨j, -, h⟩
+    · cases i using Fin.cases with
+      | zero => exact hm 0 (h.trans D.marking_point_zero.symm)
+      | succ j => exact hb (hrev j) (h.trans (D.flagPoint_rev_breakBranch j).symm)
+    · exact hb (D.breakNode_def j).symm (h.trans (D.flagPoint_breakBranch j).symm)
+  · rcases D.mk_eq_mk_cylinders_infty_iff.1 h with h | ⟨j, -, h⟩
+    · cases i using Fin.lastCases with
+      | last => exact hm 1 (h.trans D.marking_point_one.symm)
+      | cast j => exact hb (D.breakNode_def j).symm (h.trans (D.flagPoint_breakBranch j).symm)
+    · exact hb (hrev j) (h.trans (D.flagPoint_rev_breakBranch j).symm)
+
 /-- **The cylinders without their ends lie in the punctured domain.** On every component, and so on
 every cylinder, the class of a point `z ∈ ℂ` with `z ≠ 0` lies in the punctured domain. -/
 @[simp]
