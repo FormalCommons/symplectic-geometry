@@ -17,7 +17,10 @@ read through `coeOrderHom` can be rewritten to the set `{x}` in one step.
 
 It also records that the preimage of a compact set under a homeomorphism `e`, taken with
 Mathlib's `TopologicalSpace.Compacts.properPreimage`, is its image under `e.symm`, taken with
-`TopologicalSpace.Compacts.map` (`TopologicalSpace.Compacts.properPreimage_eq_map_symm`).
+`TopologicalSpace.Compacts.map` (`TopologicalSpace.Compacts.properPreimage_eq_map_symm`), and
+gives the resulting isomorphism of the two functors on the opposite category of compact sets
+(`TopologicalSpace.Compacts.properPreimageOpIsoMapSymm`), through which pushforward of
+K-presheaves along `e` is pullback along `e.symm`.
 -/
 
 public section
@@ -42,6 +45,37 @@ theorem properPreimage_eq_map_symm {α β : Type u} [TopologicalSpace α] [Topol
     (e : α ≃ₜ β) (K : Compacts β) :
     properPreimage e.isProperMap K = K.map e.symm e.symm.continuous :=
   Compacts.ext <| by rw [coe_properPreimage, carrier_eq_coe, coe_map, e.image_symm]
+
+open CategoryTheory Opposite in
+/-- For a homeomorphism `e`, the functors on compact sets, in the opposite order, that take `K` to
+its preimage `e⁻¹(K)` and to its image `e.symm(K)` are isomorphic, through the equalities
+`properPreimage_eq_map_symm`. -/
+def properPreimageOpIsoMapSymm {α β : Type u} [TopologicalSpace α] [TopologicalSpace β]
+    (e : α ≃ₜ β) :
+    (properPreimage_mono e.isProperMap).functor.op ≅
+      (map_mono e.symm e.symm.continuous).functor.op :=
+  NatIso.ofComponents (fun K ↦ eqToIso (congrArg op (properPreimage_eq_map_symm e K.unop)))
+    fun _ ↦ Subsingleton.elim _ _
+
+open CategoryTheory Opposite in
+/-- The components of `properPreimageOpIsoMapSymm e` are the equalities
+`properPreimage_eq_map_symm`. -/
+@[simp]
+theorem properPreimageOpIsoMapSymm_hom_app {α β : Type u} [TopologicalSpace α]
+    [TopologicalSpace β] (e : α ≃ₜ β) (K : (Compacts β)ᵒᵖ) :
+    (properPreimageOpIsoMapSymm e).hom.app K =
+      eqToHom (congrArg op (properPreimage_eq_map_symm e K.unop)) :=
+  (rfl)
+
+open CategoryTheory Opposite in
+/-- The components of the inverse of `properPreimageOpIsoMapSymm e` are the equalities
+`properPreimage_eq_map_symm`, read from right to left. -/
+@[simp]
+theorem properPreimageOpIsoMapSymm_inv_app {α β : Type u} [TopologicalSpace α]
+    [TopologicalSpace β] (e : α ≃ₜ β) (K : (Compacts β)ᵒᵖ) :
+    (properPreimageOpIsoMapSymm e).inv.app K =
+      eqToHom (congrArg op (properPreimage_eq_map_symm e K.unop)).symm :=
+  (rfl)
 
 end TopologicalSpace.Compacts
 
