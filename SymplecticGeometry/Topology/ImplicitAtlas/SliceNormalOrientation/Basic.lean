@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
+public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 
 /-!
 # The slice comparison of orientation sheaves on the slice of `X_J^reg` over `X_I^reg`
@@ -33,6 +34,12 @@ point of the manifold interior of `C`, its stalk map is read through the normal 
 on stalks: `stalkFunctor_map_regLocusSliceNormalOrientationIso_hom`, from
 `SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom`.
 
+For sets `Y` of `X_J^reg` and `Y'` of `X_I^reg` such that a point of `C` lies in `Y` exactly when
+its footprint lies in `Y'`, `regLocusSliceInterNormalOrientationIso` restricts `Φ^C_IJ` to the part
+`Y ↓∩ C` of the slice. It goes from the twisted pullback of the orientation sheaf of `X_J^reg`
+through `Y` to the pullback of that of `X_I^reg` through `Y'` along the footprint map
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint : Y ↓∩ C → Y'`.
+
 The slice comparison over the regular zeros, `regZeroSetSliceNormalOrientationIso` in
 `SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`, is the pullback of this isomorphism
 to the regular zeros of the slice.
@@ -52,7 +59,7 @@ public section
 
 noncomputable section
 
-open SymplecticGeometry CategoryTheory TopCat TensorProduct
+open SymplecticGeometry CategoryTheory TopCat TensorProduct Set.Notation
 
 universe w
 
@@ -161,6 +168,114 @@ theorem regLocusSliceNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
           (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusSliceFootprint h)
           (𝒜.isLocalHomeomorph_regLocusSliceFootprint h)).inv := by
   rw [regLocusSliceNormalOrientationIso_def, Iso.trans_hom, Iso.symm_hom]
+
+/-- **The slice comparison restricted to a part of the slice.** Let `I ⊆ J`, let `Y` be a set of
+`X_J^reg` and `Y'` a set of `X_I^reg` such that a point of the slice `C = regLocusSlice h` lies in
+`Y` exactly when its footprint lies in `Y'`. With `ι : Y ↓∩ C → Y`, `j_Y : Y → X_J^reg` and
+`j_(Y') : Y' → X_I^reg` the inclusions, `ψ = regLocusSliceInterFootprint h hY : Y ↓∩ C → Y'` and
+`E_(J∖I) = ∏_(α ∈ J∖I) E_α`, this is the isomorphism
+
+`Hom(k ⊗ o(E_(J∖I)), ι^* j_Y^* o_(X_J^reg)) ≅ ψ^* j_(Y')^* o_(X_I^reg)`
+
+of sheaves of `k`-modules on `Y ↓∩ C`: the pullback of `regLocusSliceNormalOrientationIso` along
+the inclusion `Y ↓∩ C → C`, between the identifications of iterated pullbacks
+`TopCat.Sheaf.pullbackCompIsoOfComm` for the square of inclusions
+(`TopCat.ofHom_preimageValInclusion_comp_subtypeVal`) and the square of footprint maps
+(`ofHom_preimageValInclusion_comp_regLocusSliceFootprint`)
+(`regLocusSliceInterNormalOrientationIso_def`, `regLocusSliceInterNormalOrientationIso_hom`). -/
+def regLocusSliceInterNormalOrientationIso {I J : Finset A} (h : I ⊆ J)
+    {Y : Set (𝒜.regLocus J)} {Y' : Set (𝒜.regLocus I)}
+    (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := 𝒜.regLocusChartedSpace I
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+        ((Sheaf.pullback (ModuleCat.{w} k)
+          (ofHom (ContinuousMap.subtypeVal (Y ↓∩ 𝒜.regLocusSlice h)))).obj
+          ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal Y))).obj
+            (orientationSheaf k (𝒜.regLocus J)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))) ≅
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regLocusSliceInterFootprint h hY))).obj
+        ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal Y'))).obj
+          (orientationSheaf k (𝒜.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) :=
+  letI := 𝒜.regLocusChartedSpace J
+  letI := 𝒜.regLocusChartedSpace I
+  (sheafCompose _ (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
+      ((TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
+        (f := ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))
+        (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
+        (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).symm ≪≫
+    ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).app _).symm ≪≫
+    (Sheaf.pullback (ModuleCat.{w} k)
+        (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).mapIso
+      (𝒜.regLocusSliceNormalOrientationIso k h) ≪≫
+    ((TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
+        (f := ofHom (𝒜.regLocusSliceInterFootprint h hY))
+        (g := ofHom (ContinuousMap.subtypeVal Y'))
+        (𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h hY).symm).app _).symm
+
+theorem regLocusSliceInterNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J)
+    {Y : Set (𝒜.regLocus J)} {Y' : Set (𝒜.regLocus I)}
+    (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y) :
+    𝒜.regLocusSliceInterNormalOrientationIso k h hY =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := 𝒜.regLocusChartedSpace I
+      (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
+          ((TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
+            (f := ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))
+            (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
+            (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).symm ≪≫
+        ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+            (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).app _).symm ≪≫
+        (Sheaf.pullback (ModuleCat.{w} k)
+            (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).mapIso
+          (𝒜.regLocusSliceNormalOrientationIso k h) ≪≫
+        ((TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
+            (f := ofHom (𝒜.regLocusSliceInterFootprint h hY))
+            (g := ofHom (ContinuousMap.subtypeVal Y'))
+            (𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h hY).symm).app _).symm :=
+  (rfl)
+
+/-- The forward map of `regLocusSliceInterNormalOrientationIso`. With the notation there, and
+`κ : Y ↓∩ C → C`, `i : C → X_J^reg` the inclusions and `ψ_C = regLocusSliceFootprint h`, it is:
+inside the twist, the identification of `ι^* j_Y^*` with `κ^* i^*`; the move of the
+twist past `κ^*`; `κ^*` of the forward map of `regLocusSliceNormalOrientationIso`; and the
+identifications of `κ^* ψ_C^*` with `(ψ_C ∘ κ)^*` and of that with `ψ^* j_(Y')^*`. -/
+theorem regLocusSliceInterNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J)
+    {Y : Set (𝒜.regLocus J)} {Y' : Set (𝒜.regLocus I)}
+    (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y) :
+    (𝒜.regLocusSliceInterNormalOrientationIso k h hY).hom =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := 𝒜.regLocusChartedSpace I
+      (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+          (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _).hom ≫
+            ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+              (f := ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))
+              (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
+              (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
+        (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+            (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).inv.app _ ≫
+        (Sheaf.pullback (ModuleCat.{w} k)
+            (ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))).map
+          (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
+        ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)))
+            (g := ofHom (𝒜.regLocusSliceFootprint h)) rfl).app _).hom ≫
+        ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := ofHom (𝒜.regLocusSliceInterFootprint h hY))
+            (g := ofHom (ContinuousMap.subtypeVal Y'))
+            (𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h hY).symm).app _).inv := by
+  rw [regLocusSliceInterNormalOrientationIso_def]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv,
+    TopCat.Sheaf.pullbackCompIsoOfComm_inv_app]
 
 /-- **The stalks of the slice comparison on the slice at interior points.** For `I ⊆ J`, let `x`
 be a point of the slice `C = regLocusSlice h` in its manifold interior, for its charts as the slice

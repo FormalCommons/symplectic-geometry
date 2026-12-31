@@ -344,7 +344,9 @@ noncomputable def restrict : (σ.restrictCellLikeStratification s).Orientation k
   coboundary := o.restrictCoboundary s
   normalIso I t := o.restrictNormalIso s I t
   normalIso_isHom I t := o.isHom_restrictNormalIso_hom s I t
-  normalIso_footprintMap h t := o.restrictNormalIso_footprintMap s h t
+  normalIso_footprintMap h t := by
+    rw [regLocusSliceInterNormalOrientationIso_hom]
+    exact o.restrictNormalIso_footprintMap s h t
   normalIso_coboundary I _ _ htt' hdim := o.restrictNormalIso_coboundary s I htt' hdim
 
 /-- The line of `t ≤ s` in the restriction of `o` to the closed stratum of `s` is

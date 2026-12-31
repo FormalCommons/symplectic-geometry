@@ -561,6 +561,19 @@ theorem coe_coe_regLocusSliceInterFootprint_apply {I J : Finset A} (h : I ⊆ J)
       𝒜.footprintMap h ⟨((y : Y) : 𝒜.regLocus J), (𝒜.mem_regLocusSlice.1 y.property).fst⟩ :=
   (rfl)
 
+/-- The footprint map `ψ_IJ : C_IJ → X_I^reg` after the inclusion `Y ↓∩ C_IJ → C_IJ` is the
+footprint map `Y ↓∩ C_IJ → Y'` after the inclusion `Y' → X_I^reg`, as a commutative square of
+`TopCat`. -/
+theorem ofHom_preimageValInclusion_comp_regLocusSliceFootprint {I J : Finset A} (h : I ⊆ J)
+    {Y : Set (𝒜.regLocus J)} {Y' : Set (𝒜.regLocus I)}
+    (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y) :
+    TopCat.ofHom (ContinuousMap.preimageValInclusion Y (𝒜.regLocusSlice h)) ≫
+        TopCat.ofHom (𝒜.regLocusSliceFootprint h) =
+      TopCat.ofHom (𝒜.regLocusSliceInterFootprint h hY) ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal Y') := by
+  ext x
+  exact (congrArg Subtype.val (𝒜.coe_regLocusSliceInterFootprint_apply h hY x)).symm
+
 /-- **The footprint map of the slice in a set is a local homeomorphism.** For `I ⊆ J` and sets
 `Y` of `X_J^reg` and `Y'` of `X_I^reg` such that a point of `C_IJ` lies in `Y` exactly when `ψ_IJ`
 sends it into `Y'`, the footprint map `Y ↓∩ C_IJ → Y'` is a local homeomorphism: it is the

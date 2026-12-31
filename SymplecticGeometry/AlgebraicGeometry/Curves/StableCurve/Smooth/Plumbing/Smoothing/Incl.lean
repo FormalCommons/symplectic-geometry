@@ -37,18 +37,22 @@ matrices and positive radii it is open (`TreeCurve.isOpen_offNecks`): by
 images of finitely many closed discs under Möbius transformations. When the radii fit the necks
 (`TreeCurve.NeckDiscs`), it contains the special points that survive the smoothing, the marks and
 the flag points of the nodes with `τ f = 0`, at the points of their vectors
-(`TreeCurve.NeckDiscs.mk_specialPoint_mem_offNecks`).
+(`TreeCurve.NeckDiscs.mk_specialPoint_mem_offNecks`). When the vector of each flag point `e` is
+`Z e *ᵥ ![0, 1]`, the flag points of the nodes with `τ f ≠ 0` are not off the necks
+(`TreeCurve.NeckDiscs.mk_specialPoint_inl_notMem_offNecks`).
 
 `TreeCurve.smoothingIncl C τ h hy` sends a point `⟨u, z⟩` of the normalization to the glued curve
 of the smoothed tree `C.smoothing τ h hy` of `Smoothing/Basic.lean`: to the class of `u`, at the
 image of `z` under the Möbius transformation `TreeCurve.smoothingMoebius C Z τ u`, by which
-`TreeCurve.smoothingPoint` places the special points too. It is continuous
+`TreeCurve.smoothingPoint` places the special points too. So it is
+`TreeCurve.smoothingNormalizationMap` followed by the quotient map (`TreeCurve.smoothingIncl_def`).
+It is continuous
 (`TreeCurve.continuous_smoothingIncl`), and sends each surviving special point of `C`, at the
 point of its vector, to the corresponding special point of the smoothed tree
 (`TreeCurve.smoothingIncl_smoothingSpecialPointIndex`): the marks to the marks
 (`TreeCurve.smoothingIncl_mark`), and the flag points of a node with `τ f = 0` to its node
 (`TreeCurve.smoothingIncl_flag_of_eq_zero`). On the normalization of the smoothed tree, these
-flag points already land on flag points (`TreeCurve.mk_smoothingMoebius_smul_mem_flagPointSet`).
+flag points already land on flag points (`TreeCurve.smoothingNormalizationMap_mem_flagPointSet`).
 
 The map identifies the points of the annuli of a smoothed node across it, and on one component it
 is not open at the flag points of a node with `τ f = 0`, since the other branch of the node meets
@@ -94,7 +98,7 @@ relation above.
   `SymplecticGeometry.StableCurve.TreeCurve.smoothingIncl_flag_of_eq_zero`: it sends the marks of
   `C` to those of the smoothed tree, and the flag points of the nodes with vanishing gluing
   parameter to the nodes of the smoothed tree.
-* `SymplecticGeometry.StableCurve.TreeCurve.mk_smoothingMoebius_smul_mem_flagPointSet`: these
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingNormalizationMap_mem_flagPointSet`: these
   flag points go to flag points of the normalization of the smoothed tree.
 * `TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`:
   on each component, away from those flag points, the map is an open embedding.
@@ -197,6 +201,28 @@ theorem NeckDiscs.mk_specialPoint_mem_offNecks (h : C.NeckDiscs Z y τ r)
   rw [hcy, Matrix.mulVec_smul]
   simp only [Pi.smul_apply, smul_eq_mul, norm_mul]
   nlinarith [mul_lt_mul_of_pos_left (h.norm_mul_lt_of_lt e.1 hlt) (norm_pos_iff.2 hc)]
+
+variable {C Z y τ r} in
+/-- **The flag points of a smoothed node lie in the necks.** If the radii fit the necks and the
+vector of the flag point of a branch `e` is `Z e *ᵥ ![0, 1]`, so that its coordinates at `e` are
+`![0, det (Z e)]`, then for `τ e.1 ≠ 0` that flag point, at the point of its vector, is not off the
+necks. -/
+theorem NeckDiscs.mk_specialPoint_inl_notMem_offNecks (h : C.NeckDiscs Z y τ r)
+    {e : (serreGraph C.data).E} (hyZ : y (.inl e) = Z e *ᵥ ![0, 1]) (he : τ e.1 ≠ 0) :
+    (⟨(C.marking.specialPoint (.inl e)).1, OnePoint.ofHomogeneous (y (.inl e))⟩ :
+      Σ _ : C.V, OnePoint ℂ) ∉ C.offNecks Z τ r := by
+  have hadj : (Z e).adjugate *ᵥ y (.inl e) = (Z e).det • ![0, 1] := by
+    rw [hyZ, Matrix.adjugate_mulVec_mulVec]
+  have hyp : y (.inl e) ≠ 0 := fun h0 ↦ h.det_ne_zero e (by
+    simpa [h0] using (congrFun hadj 1).symm)
+  obtain ⟨c, -, hcy⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hyp
+  intro hp
+  have hlt := (mem_offNecks_iff.1 hp) e he rfl
+  dsimp only at hlt
+  rw [hcy, Matrix.mulVec_smul, hadj] at hlt
+  simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, mul_zero, norm_zero, mul_one] at hlt
+  exact hlt.not_ge (by positivity)
 
 /-- **The flag points that survive the smoothing.** The points `⟨u, z⟩` of the normalization of
 `C` at the flag points `e` of the nodes with `τ e.1 = 0`, on their components `u`, at the points
@@ -424,8 +450,7 @@ private theorem eq_flagPoint_of_mk_eq (h : ∃ r, C.NeckDiscs Z y τ r)
       (Matrix.of ![y p, y q]).det = 0 → p = q)
     (hr : C.NeckDiscs Z y τ r) (hy0 : ∀ p, y p ≠ 0) {p : Σ _ : C.V, OnePoint ℂ}
     (hp : p ∈ C.offNecks Z τ r) (g : (C.smoothing τ h hy).Flag × Bool)
-    (hg : (⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ p.1),
-      C.smoothingMoebius Z τ p.1 • p.2⟩ : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ) =
+    (hg : C.smoothingNormalizationMap τ h hy p =
       flagPoint (C.smoothing τ h hy).data g) :
     p = ⟨(C.marking.specialPoint (.inl ((C.smoothingNodeEquiv τ h hy g.1 : C.Flag), g.2))).1,
       OnePoint.ofHomogeneous (y (.inl ((C.smoothingNodeEquiv τ h hy g.1 : C.Flag), g.2)))⟩ := by
@@ -434,7 +459,7 @@ private theorem eq_flagPoint_of_mk_eq (h : ∃ r, C.NeckDiscs Z y τ r)
     (C.mem_range_smoothingSpecialPointIndex_iff τ h hy).1
       ⟨.inl g, C.smoothingSpecialPointIndex_inl τ h hy g⟩
   rw [← Marking.specialPoint_inl, specialPoint_smoothing, smoothingSpecialPointIndex_inl,
-    smoothingPoint_def] at hg
+    smoothingPoint_def, smoothingNormalizationMap_def] at hg
   obtain ⟨hc, h2⟩ := Sigma.mk.inj hg
   replace hc := (C.smoothingComponentEquiv τ h hy).symm.injective hc
   replace h2 := eq_of_heq h2
@@ -466,21 +491,18 @@ branch matrices from `u` to the base component of the class. It is defined on th
 normalization, though the plumbing uses only its restriction to the points off the necks. -/
 noncomputable def smoothingIncl (p : Σ _ : C.V, OnePoint ℂ) :
     GluedCurve (C.smoothing τ h hy).data :=
-  Quotient.mk _ ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ p.1),
-    C.smoothingMoebius Z τ p.1 • p.2⟩
+  Quotient.mk _ (C.smoothingNormalizationMap τ h hy p)
 
 theorem smoothingIncl_def (p : Σ _ : C.V, OnePoint ℂ) :
     C.smoothingIncl τ h hy p =
-      Quotient.mk _ ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ p.1),
-        C.smoothingMoebius Z τ p.1 • p.2⟩ :=
+      Quotient.mk _ (C.smoothingNormalizationMap τ h hy p) :=
   (rfl)
 
 /-- **The map into the smoothed tree is continuous.** On each component it is the Möbius
 transformation `TreeCurve.smoothingMoebius`, followed by the quotient map. -/
 theorem continuous_smoothingIncl : Continuous (C.smoothingIncl τ h hy) := by
-  refine continuous_sigma fun u ↦ ?_
-  simp_rw [smoothingIncl_def]
-  exact continuous_quotient_mk'.comp (continuous_sigmaMk.comp (continuous_const_smul _))
+  rw [funext (C.smoothingIncl_def τ h hy)]
+  exact continuous_quotient_mk'.comp (C.continuous_smoothingNormalizationMap τ h hy)
 
 /-- **The surviving special points go to the special points of the smoothed tree.** The special
 point of `C` that a branch or a label of the smoothed tree names, at the point of its vector
@@ -491,7 +513,7 @@ theorem smoothingIncl_smoothingSpecialPointIndex (q : (C.smoothing τ h hy).Flag
         ⟨(C.marking.specialPoint (C.smoothingSpecialPointIndex τ h hy q)).1,
           OnePoint.ofHomogeneous (y (C.smoothingSpecialPointIndex τ h hy q))⟩ =
       Quotient.mk _ ((C.smoothing τ h hy).marking.specialPoint q) := by
-  rw [smoothingIncl_def, specialPoint_smoothing,
+  rw [smoothingIncl_def, smoothingNormalizationMap_def, specialPoint_smoothing,
     C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ h.choose_spec.det_ne_zero hq]
 
 /-- **The marks go to the marks.** The mark of a label `l` of `C`, at the point of its vector
@@ -522,16 +544,14 @@ variable {C τ h hy} {r : C.Flag → ℝ}
 
 /-- **The flag points of the nodes that stay go to flag points of the smoothed tree.** For a
 point `p` of `C` at a flag point of a node with `τ f = 0`, when no flag vector `y (.inl e)`
-vanishes, the point of the normalization of `C.smoothing τ h hy` that `p` gives, on the
-class of its component at the image of `p` under the Möbius transformation of that component, is
-a flag point of the smoothed tree. -/
-theorem mk_smoothingMoebius_smul_mem_flagPointSet {p : Σ _ : C.V, OnePoint ℂ}
+vanishes, the image of `p` in the normalization of `C.smoothing τ h hy` under
+`TreeCurve.smoothingNormalizationMap` is a flag point of the smoothed tree. -/
+theorem smoothingNormalizationMap_mem_flagPointSet {p : Σ _ : C.V, OnePoint ℂ}
     (hp : p ∈ C.zeroFlagPoints y τ) (hy0 : ∀ e, y (.inl e) ≠ 0) :
-    (⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ p.1),
-      C.smoothingMoebius Z τ p.1 • p.2⟩ : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ) ∈
+    C.smoothingNormalizationMap τ h hy p ∈
       flagPointSet (C.smoothing τ h hy).data := by
   obtain ⟨e, he, rfl⟩ := hp
-  rw [flagPointSet_eq_range]
+  rw [smoothingNormalizationMap_def, flagPointSet_eq_range]
   refine ⟨((C.smoothingNodeEquiv τ h hy).symm ⟨e.1, he⟩, e.2), ?_⟩
   rw [← Marking.specialPoint_inl (C.smoothing τ h hy).marking, specialPoint_smoothing,
     smoothingSpecialPointIndex_inl, Equiv.apply_symm_apply]
@@ -564,7 +584,8 @@ theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs
     rw [flagPointSet_eq_range]
     rintro ⟨g, hg⟩
     exact z.property.2 ⟨_, (C.smoothingNodeEquiv τ h hy g.1).property,
-      eq_flagPoint_of_mk_eq h hy hr hy0 z.property.1 g hg.symm⟩
+      eq_flagPoint_of_mk_eq h hy hr hy0 z.property.1 g
+        (by rw [smoothingNormalizationMap_def]; exact hg.symm)⟩
   let k := (flagPointSet (C.smoothing τ h hy).data)ᶜ.codRestrict
     (fun z : D ↦ (⟨c, g • z.val⟩ : Σ _ : (C.smoothing τ h hy).V, OnePoint ℂ)) hk
   have hkemb : IsOpenEmbedding k := (IsOpenEmbedding.sigmaMk.comp
@@ -573,7 +594,8 @@ theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs
       (flagPointSet (C.smoothing τ h hy).data)ᶜ.domRestrict (Quotient.mk _) ∘ k := by
     funext z
     rw [Function.comp_apply, Set.domRestrict_apply, Set.domRestrict_apply,
-      Set.val_codRestrict_apply, smoothingIncl_def]
+      Set.val_codRestrict_apply, smoothingIncl_def,
+      smoothingNormalizationMap_def]
   rw [hfac]
   exact (isOpenEmbedding_domRestrict_quotient_mk _).comp hkemb
 
@@ -631,6 +653,7 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
     rcases (gluedRel_def _ _ _).1 ((gluedRelSetoid_r _ _ _).1 (Quotient.exact heq)) with
       hrep | hflag
     · -- The images agree on the normalization of the smoothed tree.
+      rw [smoothingNormalizationMap_def, smoothingNormalizationMap_def] at hrep
       obtain ⟨hc, h2⟩ := Sigma.mk.inj hrep
       replace hc := (C.smoothingComponentEquiv τ h hy).symm.injective hc
       replace h2 := eq_of_heq h2
@@ -668,7 +691,8 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
     linear_combination -(Z e).det * hrel
   -- The two ends of `e` lie in one class, where the Möbius transformations differ by the branch
   -- matrix of `e`.
-  rw [smoothingIncl_def, smoothingIncl_def]
+  rw [smoothingIncl_def, smoothingIncl_def, smoothingNormalizationMap_def,
+    smoothingNormalizationMap_def]
   dsimp only
   rw [← hz, ← smoothingMoebius_tgt_smul hr.det_ne_zero ht,
     FlagPairData.contractClass_src_eq_tgt (S := {f | τ f ≠ 0}) ht]
