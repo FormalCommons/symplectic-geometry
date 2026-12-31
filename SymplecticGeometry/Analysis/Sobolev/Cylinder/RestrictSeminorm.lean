@@ -20,8 +20,8 @@ depends only on the jet almost everywhere on `s`, and is at most the `W^{1,p}` n
 
 Two elements whose values agree almost everywhere on `s` with one function `φ`, and whose
 derivatives agree almost everywhere on `s`, have the same seminorm on `s`
-(`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_ae_eq`). For finite-dimensional `V` the
-second condition follows from the first, by Stampacchia's theorem
+(`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_ae_eq`). For complete `V`, such as a
+finite-dimensional one, the second condition follows from the first, by Stampacchia's theorem
 (`TauCeti.StripSobolev.ae_snd_eq_of_fst_eq`), so the seminorm on `s` depends only on the values
 almost everywhere on `s` (`TauCeti.CylinderSobolev.W1p.restrictSeminorm_eq_of_fst_ae_eq`).
 -/
@@ -84,16 +84,15 @@ theorem W1p.restrictSeminorm_eq_of_ae_eq {s : Set (ℝ × ℝ)} {ζ ζ' : W1p V 
   filter_upwards [hζ, hζ', hd] with q h h' hd
   exact Prod.ext (h.trans h'.symm) hd
 
-/-- For finite-dimensional `V`, two elements of `W1p V p` whose values agree almost everywhere
+/-- For complete `V`, two elements of `W1p V p` whose values agree almost everywhere
 on `s` with one function `φ` have the same `W^{1,p}` seminorm on `s`: their derivatives then agree
 almost everywhere on `s` too, by Stampacchia's theorem (`TauCeti.StripSobolev.ae_snd_eq_of_fst_eq`).
 -/
-theorem W1p.restrictSeminorm_eq_of_fst_ae_eq [FiniteDimensional ℝ V] {s : Set (ℝ × ℝ)}
+theorem W1p.restrictSeminorm_eq_of_fst_ae_eq [CompleteSpace V] {s : Set (ℝ × ℝ)}
     {ζ ζ' : W1p V p} {φ : ℝ × ℝ → V}
     (hζ : ∀ᵐ q ∂stripMeasure.restrict s, ((ζ : Lp (V × V × V) p stripMeasure) q).1 = φ q)
     (hζ' : ∀ᵐ q ∂stripMeasure.restrict s, ((ζ' : Lp (V × V × V) p stripMeasure) q).1 = φ q) :
     W1p.restrictSeminorm V p s ζ = W1p.restrictSeminorm V p s ζ' := by
-  have : CompleteSpace V := FiniteDimensional.completeSpace ℝ V
   refine W1p.restrictSeminorm_eq_of_ae_eq hζ hζ' ?_
   filter_upwards [hζ, hζ', ae_restrict_of_ae (StripSobolev.ae_snd_eq_of_fst_eq
     (W1p_le_stripW1p (V := V) (p := p) ζ.property)
