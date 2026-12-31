@@ -79,6 +79,16 @@ def extendByZeroOrientationSheafEquivariantStructure :
     ((f.halfSpaceModelWithCorners hf).interiorOpens M)
     fun g ↦ (ρ g).mapsTo_interiorOpens (f.halfSpaceModelWithCorners hf)
 
+/-- The structure `extendByZeroOrientationSheafEquivariantStructure` is the structure
+`EquivariantStructure.extendByZeroRestrict` induced on `j_! j^* 𝔬_M` by the structure
+`orientationSheafEquivariantStructure` of `𝔬_M`. -/
+theorem extendByZeroOrientationSheafEquivariantStructure_def :
+    extendByZeroOrientationSheafEquivariantStructure k M hf ρ =
+      (orientationSheafEquivariantStructure k (f.halfSpaceModelWithCorners hf)
+        ρ).extendByZeroRestrict ((f.halfSpaceModelWithCorners hf).interiorOpens M)
+        fun g ↦ (ρ g).mapsTo_interiorOpens (f.halfSpaceModelWithCorners hf) :=
+  (rfl)
+
 /-- **The equivariant structure of the relative orientation sheaf.** For `M` charted on the
 half-space `{x | 0 ≤ f x}`, `f ≠ 0`, and an action `ρ` of a group `G` on `M` by homeomorphisms,
 the `G`-equivariant structure on the orientation sheaf of `M` relative to its boundary obtained
