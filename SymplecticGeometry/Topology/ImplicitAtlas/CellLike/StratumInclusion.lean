@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The closed stratum of `s` in the boundary of the closed stratum of `t`
@@ -35,7 +37,12 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   homeomorphic to the base of `restrictAtlasBoundaryIic hst`. Both are the points of `X` of
   stratum at most `s`, seen in two subspaces, and the homeomorphism is the identity on them
   (`coe_coe_coe_boundaryBaseIicHomeomorph_apply`, `coe_boundaryBaseIicHomeomorph_symm_apply`).
-  `boundaryStratumIicHomeomorph hst I` does the same for the thickenings at `I`.
+  `boundaryStratumIicHomeomorph hst I` does the same for the thickenings at `I`. Both are built
+  from Mathlib's `Homeomorph.setCongr` and Tau Ceti's `Homeomorph.Set.preimageVal`, through
+  `preimage_baseStratum_boundaryStratification_restrictCellLikeStratification_Iic` and
+  `preimage_stratum_boundaryStratification_restrictCellLikeStratification_Iic`, which describe
+  the base and the thickenings of `restrictAtlasBoundaryIic hst` as sets of points of stratum
+  at most `s`.
 * `restrictAtlasBoundaryIicIso hst`: the isomorphism of atlases
   (`TauCeti.ImplicitAtlas.Core.Iso`) from the transport of `σ.restrictAtlas s` along
   `boundaryBaseIicHomeomorph hst` (`TauCeti.ImplicitAtlas.Core.transport`) to
@@ -137,6 +144,16 @@ theorem mem_baseStratum_boundaryStratification_restrictCellLikeStratification_if
         Iic ⟨⟨s, hst.le⟩, hst⟩ ↔ σ.baseStratum y.val.val ≤ s := by
   simp
 
+/-- The base of `σ.restrictAtlasBoundaryIic hst`, a subspace of a subspace of `X^≤t`, consists of
+the points of `X` of stratum at most `s`. -/
+theorem preimage_baseStratum_boundaryStratification_restrictCellLikeStratification_Iic
+    (hst : s < t) :
+    (σ.restrictCellLikeStratification t).boundaryStratification.baseStratum ⁻¹'
+        Iic ⟨⟨s, hst.le⟩, hst⟩ =
+      Subtype.val ⁻¹' (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iic s)) := by
+  ext y
+  simp
+
 /-- **The base homeomorphism.** For `s < t`, the closed stratum `X^≤s`, the base of
 `σ.restrictAtlas s`, is homeomorphic to the base of `σ.restrictAtlasBoundaryIic hst`: both
 consist of the points of `X` of stratum at most `s`, and the homeomorphism is the identity on
@@ -144,33 +161,36 @@ them. -/
 def boundaryBaseIicHomeomorph (hst : s < t) :
     (σ.baseStratum ⁻¹' Iic s) ≃ₜ
       ((σ.restrictCellLikeStratification t).boundaryStratification.baseStratum ⁻¹'
-        Iic ⟨⟨s, hst.le⟩, hst⟩) where
-  toFun x := ⟨⟨⟨x.val, le_trans x.property hst.le⟩, lt_of_le_of_lt x.property hst⟩,
-    (σ.mem_baseStratum_boundaryStratification_restrictCellLikeStratification_iff hst).2
-      x.property⟩
-  invFun y := ⟨y.val.val.val,
-    (σ.mem_baseStratum_boundaryStratification_restrictCellLikeStratification_iff hst).1
-      y.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun := ((continuous_subtypeVal.subtype_mk _).subtype_mk _).subtype_mk _
-  continuous_invFun :=
-    ((continuous_subtypeVal.comp continuous_subtypeVal).comp continuous_subtypeVal).subtype_mk _
+        Iic ⟨⟨s, hst.le⟩, hst⟩) :=
+  ((Homeomorph.setCongr
+      (σ.preimage_baseStratum_boundaryStratification_restrictCellLikeStratification_Iic hst)).trans
+    ((Homeomorph.Set.preimageVal (preimage_mono (preimage_mono (Iic_subset_Iio.2 hst)))).trans
+      (Homeomorph.Set.preimageVal (preimage_mono (Iic_subset_Iic.2 hst.le))))).symm
 
 /-- The homeomorphism `boundaryBaseIicHomeomorph` is the identity on the points of `X`. -/
 @[simp]
 theorem coe_coe_coe_boundaryBaseIicHomeomorph_apply (hst : s < t)
     (x : σ.baseStratum ⁻¹' Iic s) :
-    ((σ.boundaryBaseIicHomeomorph hst x).val.val : X) = x :=
-  (rfl)
+    ((σ.boundaryBaseIicHomeomorph hst x).val.val : X) = x := by
+  simp [boundaryBaseIicHomeomorph]
 
 /-- The inverse of `boundaryBaseIicHomeomorph` is the identity on the points of `X`. -/
 @[simp]
 theorem coe_boundaryBaseIicHomeomorph_symm_apply (hst : s < t)
     (y : (σ.restrictCellLikeStratification t).boundaryStratification.baseStratum ⁻¹'
       Iic ⟨⟨s, hst.le⟩, hst⟩) :
-    ((σ.boundaryBaseIicHomeomorph hst).symm y : X) = y.val.val.val :=
-  (rfl)
+    ((σ.boundaryBaseIicHomeomorph hst).symm y : X) = y.val.val.val := by
+  simp [boundaryBaseIicHomeomorph]
+
+/-- The thickening at `I` of `σ.restrictAtlasBoundaryIic hst`, a subspace of a subspace of
+`X_I^≤t`, consists of the points of `T I` of stratum at most `s`. -/
+theorem preimage_stratum_boundaryStratification_restrictCellLikeStratification_Iic
+    (hst : s < t) (I : Finset A) :
+    (σ.restrictCellLikeStratification t).boundaryStratification.stratum I ⁻¹'
+        Iic ⟨⟨s, hst.le⟩, hst⟩ =
+      Subtype.val ⁻¹' (Subtype.val ⁻¹' (σ.stratum I ⁻¹' Iic s)) := by
+  ext x
+  simp
 
 /-- **The thickening homeomorphisms.** For `s < t`, the closed stratum `X_I^≤s`, the thickening of
 `σ.restrictAtlas s` at `I`, is homeomorphic to the thickening of `σ.restrictAtlasBoundaryIic hst`
@@ -179,32 +199,27 @@ identity on them. -/
 def boundaryStratumIicHomeomorph (hst : s < t) (I : Finset A) :
     (σ.stratum I ⁻¹' Iic s) ≃ₜ
       ((σ.restrictCellLikeStratification t).boundaryStratification.stratum I ⁻¹'
-        Iic ⟨⟨s, hst.le⟩, hst⟩) where
-  toFun x := ⟨⟨⟨x.val, le_trans x.property hst.le⟩, 
-      (Set.ext_iff.1 (σ.boundary_restrictAtlas t I) _).2 (lt_of_le_of_lt x.property hst)⟩,
-    (σ.mem_stratum_boundaryStratification_restrictCellLikeStratification_iff hst).2 x.property⟩
-  invFun y := ⟨y.val.val.val,
-    (σ.mem_stratum_boundaryStratification_restrictCellLikeStratification_iff hst).1 y.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun := ((continuous_subtypeVal.subtype_mk _).subtype_mk _).subtype_mk _
-  continuous_invFun :=
-    ((continuous_subtypeVal.comp continuous_subtypeVal).comp continuous_subtypeVal).subtype_mk _
+        Iic ⟨⟨s, hst.le⟩, hst⟩) :=
+  ((Homeomorph.setCongr
+      (σ.preimage_stratum_boundaryStratification_restrictCellLikeStratification_Iic hst I)).trans
+    ((Homeomorph.Set.preimageVal ((preimage_mono (preimage_mono (Iic_subset_Iio.2 hst))).trans
+        (σ.boundary_restrictAtlas t I).superset)).trans
+      (Homeomorph.Set.preimageVal (preimage_mono (Iic_subset_Iic.2 hst.le))))).symm
 
 /-- The homeomorphism `boundaryStratumIicHomeomorph` is the identity on the points of `T I`. -/
 @[simp]
 theorem coe_coe_coe_boundaryStratumIicHomeomorph_apply (hst : s < t) (I : Finset A)
     (x : σ.stratum I ⁻¹' Iic s) :
-    ((σ.boundaryStratumIicHomeomorph hst I x).val.val : T I) = x :=
-  (rfl)
+    ((σ.boundaryStratumIicHomeomorph hst I x).val.val : T I) = x := by
+  simp [boundaryStratumIicHomeomorph]
 
 /-- The inverse of `boundaryStratumIicHomeomorph` is the identity on the points of `T I`. -/
 @[simp]
 theorem coe_boundaryStratumIicHomeomorph_symm_apply (hst : s < t) (I : Finset A)
     (y : (σ.restrictCellLikeStratification t).boundaryStratification.stratum I ⁻¹'
       Iic ⟨⟨s, hst.le⟩, hst⟩) :
-    ((σ.boundaryStratumIicHomeomorph hst I).symm y : T I) = y.val.val.val :=
-  (rfl)
+    ((σ.boundaryStratumIicHomeomorph hst I).symm y : T I) = y.val.val.val := by
+  simp [boundaryStratumIicHomeomorph]
 
 /-- **The closed stratum of `s` as a cut of the boundary atlas of the closed stratum of `t`.**
 For `s < t`, the isomorphism of atlases from the transport of `σ.restrictAtlas s` along
@@ -214,41 +229,30 @@ isotropy groups and obstruction spaces of `𝒜`, and the isomorphism is the ide
 the thickening at `I` it is `boundaryStratumIicHomeomorph hst I`. -/
 def restrictAtlasBoundaryIicIso (hst : s < t) :
     ((σ.restrictAtlas s).toCore.transport (σ.boundaryBaseIicHomeomorph hst)).Iso
-      (σ.restrictAtlasBoundaryIic hst).toCore where
-  groupEquiv _ := MulEquiv.refl _
-  obstructionEquiv _ := LinearEquiv.refl ℝ _
-  obstructionEquiv_rep _ _ _ := rfl
-  thickeningHomeomorph := σ.boundaryStratumIicHomeomorph hst
-  thickeningHomeomorph_act I g x := by
-    ext
-    simp
-  baseHomeomorph_thickeningHomeomorph x := by
-    ext
-    simp
-  kuranishi_thickeningHomeomorph I α x := by
-    simp
-  thickeningHomeomorph_mem_regLocus_iff I x := by
-    simp
-  footprintMap_thickeningHomeomorph I J h x hx := by
-    ext
-    simp only [coe_footprintMap_restrictAtlas,
-      ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary, coe_footprintMap_boundaryAtlas,
-      coe_coe_coe_boundaryStratumIicHomeomorph_apply]
-    -- the zero sets of the transport are those of `σ.restrictAtlas s` by definition
-    -- (`kuranishi_transport` is `rfl`), so `x` is a point of the latter, where `rw` cannot move it
-    exact (σ.coe_footprintMap_restrictAtlas s h x).symm
+      (σ.restrictAtlasBoundaryIic hst).toCore :=
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph (σ.boundaryStratumIicHomeomorph hst)
+    (fun I g x ↦ by ext; simp) (fun x ↦ by ext; simp) (fun I α x ↦ by simp) (fun I x ↦ by simp)
+    fun I J h x hx ↦ by
+      ext
+      simp only [coe_footprintMap_restrictAtlas,
+        ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary, coe_footprintMap_boundaryAtlas,
+        coe_coe_coe_boundaryStratumIicHomeomorph_apply]
+      -- the zero sets of the transport are those of `σ.restrictAtlas s` by definition
+      -- (`kuranishi_transport` is `rfl`), so `x` is a point of the latter, where `rw` cannot
+      -- move it
+      exact (σ.coe_footprintMap_restrictAtlas s h x).symm
 
 /-- The isomorphisms of isotropy groups of `restrictAtlasBoundaryIicIso` are identities. -/
 @[simp]
 theorem restrictAtlasBoundaryIicIso_groupEquiv (hst : s < t) (α : A) :
     (σ.restrictAtlasBoundaryIicIso hst).groupEquiv α = MulEquiv.refl _ :=
-  (rfl)
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_groupEquiv ..
 
 /-- The isomorphisms of obstruction spaces of `restrictAtlasBoundaryIicIso` are identities. -/
 @[simp]
 theorem restrictAtlasBoundaryIicIso_obstructionEquiv (hst : s < t) (α : A) :
     (σ.restrictAtlasBoundaryIicIso hst).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
-  (rfl)
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_obstructionEquiv ..
 
 /-- On the thickening at `I`, `restrictAtlasBoundaryIicIso` is `boundaryStratumIicHomeomorph`, the
 identity on the points of `T I`. -/
@@ -256,7 +260,7 @@ identity on the points of `T I`. -/
 theorem restrictAtlasBoundaryIicIso_thickeningHomeomorph (hst : s < t) (I : Finset A) :
     (σ.restrictAtlasBoundaryIicIso hst).thickeningHomeomorph I =
       σ.boundaryStratumIicHomeomorph hst I :=
-  (rfl)
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_thickeningHomeomorph ..
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
