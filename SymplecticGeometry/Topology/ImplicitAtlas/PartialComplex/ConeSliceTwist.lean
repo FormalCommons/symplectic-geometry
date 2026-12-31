@@ -24,15 +24,15 @@ identifies `H⁰` of that relative cone, as a K-presheaf on `X`, with `H⁰` of 
 relative cones of `TauCeti.ImplicitAtlasWithBoundary.deformationSliceLocalHomologyIso`
 (`PartialComplex/SliceTwist.lean`), and is built in the same way.
 
-* **The boundary of the slice.** The set `∂Y_IJ` of the points of `Y_IJ` over the boundary
-  `∂X_J` is the range of the inclusion
-  `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceBoundaryAtlasInclusion` of the slice of the
-  boundary atlas, and the boundary slice is `univ ×ˢ ∂Y_IJ`
-  (`TauCeti.ImplicitAtlasWithBoundary.univ_prod_range_regLocusSliceBoundaryAtlasInclusion`,
-  from `TauCeti.ImplicitAtlasWithBoundary.range_prodMap_regLocusSliceBoundaryAtlasInclusion`).
+Here `∂Y_IJ` is the range of the inclusion
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceBoundaryAtlasInclusion` of the slice of the
+boundary atlas.
+
 * **The slice.** `TauCeti.ImplicitAtlasWithBoundary.deformationSliceRelativeConeHomologyIso` is
   the isomorphism, for natural numbers `a = d + e_I` and `n = d + m_B`. After the equalities
-  `N = univ ×ˢ ∂Y_IJ`, `deformationSlice⁻¹ Z_K = {0} × L_K` and `dim F + a = n`
+  `N = univ ×ˢ ∂Y_IJ`
+  (`TauCeti.ImplicitAtlasWithBoundary.univ_prod_range_regLocusSliceBoundaryAtlasInclusion`, in
+  `DeformationSpace/Slice.lean`), `deformationSlice⁻¹ Z_K = {0} × L_K` and `dim F + a = n`
   (`Module.finrank_pi_sdiff_add_eq_of_intCast_eq`), it is
   `SymplecticGeometry.relativeConeOrientationLineCrossTensorIso` for the closed supports `L_K`
   and the isomorphism `H ⊗ o_B^∨ ≅ Hom(o_F, H) ⊗ o_I^∨` of the Koszul-signed splitting of `o_B`
@@ -40,10 +40,14 @@ relative cones of `TauCeti.ImplicitAtlasWithBoundary.deformationSliceLocalHomolo
   `(-1)^(dim F · a)` of the cross product on relative cones is part of
   `SymplecticGeometry.relativeConeOrientationLineCrossOf`. The case `d + e_I = 0` needs no separate
   treatment: the construction uses only that each `L_K` is closed.
-  `TauCeti.ImplicitAtlasWithBoundary.deformationSliceRelativeConeHomologyIso_hom_app_comp`
-  gives its components: followed by the cross product with the orientation line of `F`
-  tensored with `o_I^∨`, the component at `K` is the inverse of the change of coefficients
-  `H⁰(cone; k) ⊗ o_B^∨ ≅ H⁰(cone; o_B^∨)` followed by the splitting.
+* **Its components.**
+  `TauCeti.ImplicitAtlasWithBoundary.deformationSliceRelativeConeHomologyIso_hom_app` gives the
+  component at `K`: an `eqToHom` along the equalities above, then the component of
+  `SymplecticGeometry.relativeConeOrientationLineCrossTensorIso`.
+  `TauCeti.ImplicitAtlasWithBoundary.deformationSliceRelativeConeHomologyIso_hom_app_comp` is
+  its composite with the cross product with the orientation line of `F`, tensored with `o_I^∨`:
+  that `eqToHom`, then the inverse of the change of coefficients
+  `H⁰(cone; k) ⊗ o_B^∨ ≅ H⁰(cone; o_B^∨)`, then the splitting.
 
 ## References
 
@@ -74,18 +78,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type w} [∀ α, Group (Γ α)
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-
-/-! ### The boundary of the slice -/
-
-/-- The boundary slice `N ⊆ E_(B ∖ I) × Y_IJ` is the product of `E_(B ∖ I)` with the boundary
-`∂Y_IJ` of the slice, the range of the inclusion `regLocusSliceBoundaryAtlasInclusion` of the
-slice of the boundary atlas. -/
-theorem univ_prod_range_regLocusSliceBoundaryAtlasInclusion {I J B : Finset A} (hIJ : I ⊆ J)
-    (hJB : J ⊆ B) :
-    (univ : Set ((α : ↥(B \ I)) → E α)) ×ˢ range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ) =
-      𝒜.deformationSliceBoundary hIJ hJB := by
-  rw [← range_id, ← range_prodMap]
-  exact 𝒜.range_prodMap_regLocusSliceBoundaryAtlasInclusion hIJ hJB
 
 /-! ### The isomorphism on the slice -/
 
