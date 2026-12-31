@@ -9,8 +9,7 @@ public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Basic
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Adjugate
+import SymplecticGeometry.Topology.Compactification.OnePoint.MoebiusDisc
 
 /-!
 # The cores of the components of a tree of spheres
@@ -101,24 +100,14 @@ theorem infty_mem_core_iff : ∞ ∈ C.core ρ₀ v ↔ (∞ ∈ C.marking.speci
 /-- **The core is closed** in the sphere `OnePoint ℂ`: it is the intersection of finitely many
 complements of Möbius images of open discs. -/
 theorem isClosed_core : IsClosed (C.core ρ₀ v) := by
-  set A : OnePoint ℂ → GL (Fin 2) ℂ := fun c ↦
-    (Matrix.GeneralLinearGroup.mkOfDetNeZero _ (OnePoint.det_centeredMatrix_ne_zero c)).adjugate
-  -- The point `z` lies outside the disc about `c` when `A c • z` lies outside the disc about `0`.
-  have key : ∀ c z : OnePoint ℂ,
-      ρ₀ * ‖((OnePoint.centeredMatrix c).adjugate *ᵥ OnePoint.toHomogeneous z) 1‖ ≤
-          ‖((OnePoint.centeredMatrix c).adjugate *ᵥ OnePoint.toHomogeneous z) 0‖ ↔
-        A c • z ∉ ((↑) : ℂ → OnePoint ℂ) '' ball 0 ρ₀ := fun c z ↦ by
-    classical
-    rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, Matrix.GeneralLinearGroup.coe_adjugate,
-      Matrix.GeneralLinearGroup.val_mkOfDetNeZero, OnePoint.ofHomogeneous_mem_image_coe_ball_iff,
-      not_lt]
   have : C.core ρ₀ v = ⋂ c ∈ C.marking.specialPoints v,
-      (fun z ↦ A c • z) ⁻¹' (((↑) : ℂ → OnePoint ℂ) '' ball 0 ρ₀)ᶜ := by
+      {z | ρ₀ * ‖((OnePoint.centeredMatrix c).adjugate *ᵥ OnePoint.toHomogeneous z) 1‖ ≤
+        ‖((OnePoint.centeredMatrix c).adjugate *ᵥ OnePoint.toHomogeneous z) 0‖} := by
     ext z
-    simp only [mem_core_iff, mem_iInter, mem_preimage, mem_compl_iff, key]
+    simp only [mem_core_iff, mem_iInter, mem_ofPred_eq]
   rw [this]
-  exact isClosed_biInter fun c _ ↦
-    (OnePoint.isOpenMap_coe _ isOpen_ball).isClosed_compl.preimage (continuous_const_smul _)
+  exact isClosed_biInter fun c _ ↦ OnePoint.isClosed_setOf_mul_norm_mulVec_toHomogeneous_le
+    (Matrix.det_adjugate_ne_zero (OnePoint.det_centeredMatrix_ne_zero c)) ρ₀
 
 /-- **The core is compact**, being closed in the sphere. -/
 theorem isCompact_core : IsCompact (C.core ρ₀ v) :=
