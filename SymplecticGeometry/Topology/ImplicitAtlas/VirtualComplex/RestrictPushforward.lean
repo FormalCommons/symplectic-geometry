@@ -106,21 +106,6 @@ theorem partialVirtualDiagramPushforwardInclusion_app (B : Finset A)
       (partialVirtualComplexPushforwardInclusion hR hYc k d x.unop.fst.val x.unop.snd.property) :=
   (rfl)
 
-/-- The values of the pushforward along a proper map `f` of the interval diagram of partial virtual
-complexes of an implicit atlas are concentrated in the cochain degrees `≤ d + m_B`,
-`m_B = dim E_B`, as those of the diagram itself are (Tau Ceti's
-`isStrictlySupported_invariantChainsFunctor_obj`). -/
-instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj
-    {T' : Finset A → Type u} [∀ I, TopologicalSpace (T' I)] [∀ I, T2Space (T' I)]
-    {act' : ∀ I : Finset A, ((α : I) → Γ α) →* (T' I ≃ₜ T' I)} {X' : Type u}
-    [TopologicalSpace X'] (𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X') {Z : TopCat.{u}}
-    (f : TopCat.of X' ⟶ Z) (pf : IsProperMap f) (B : Finset A)
-    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (Compacts Z)ᵒᵖ) :
-    (((𝒜'.partialVirtualDiagram k hΓ d B ⋙ TopCat.KPresheaf.pushforward f pf).obj x).obj
-        K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
-  inferInstanceAs (((invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
-    _).IsStrictlySupported (ComplexShape.embeddingUpIntLE _))
-
 /-! ### The virtual cochain complexes -/
 
 variable (hYc k hΓ d)
