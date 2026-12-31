@@ -19,6 +19,7 @@ import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
 import SymplecticGeometry.RepresentationTheory.Trivial
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # Orientation data of a cell-like stratified implicit atlas
@@ -1099,8 +1100,6 @@ theorem isHom_restrictNormalIso_hom :
   let := 𝒜.regLocusChartedSpace I
   let := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
       t).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
   -- the inclusion `ι : Y_I^t → Y_I^s` is equivariant
   have hι : ∀ (g : (α : I) → Γ α) y,
       ofHom (ContinuousMap.inclusion
@@ -1154,9 +1153,9 @@ theorem isHom_restrictNormalIso_hom :
     rw [Iso.app_hom, TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom]
     exact IsHom.pullbackPushforwardBaseChange_app _ _ _ _ _ _
   have h3 := ((σ.isHom_restrictRegLocusOrientationSheafIso_hom k I s).comp
-    (IsHom.inv (φ := o.normalIso I s ≪≫
-      eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k))
-      (by rw [Iso.trans_hom, eqToIso.hom]; exact o.normalIso_isHom I s))).pullback _ hι
+    (IsHom.inv (φ := o.normalIso I s)
+      ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
+        (o.normalIso_isHom I s)))).pullback _ hι
   have h4 := IsHom.pullbackSheafComposeIso_hom_app_twist (eX.restrict _ hYs)
     (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s)) hι
   have h5 : IsHom ((eX.restrict _ hYs).pullback _ hι) (eX.restrict _ hYt)
@@ -1191,20 +1190,19 @@ theorem isHom_restrictNormalIso_hom :
     rw [Representation.trivial_tprod_trivial]
     exact isHom_twist_trivial_sheafCompose_map_pre_app (eX.restrict _ hYt)
       (o.restrictLineBaseChangeIso s t).inv.hom
-  have h8 := o.normalIso_isHom I t
-  have h9 := ((σ.isManifoldBoundaryPair_regStratumIic I t).isHom_eqToHom_orientationSheaf_def_symm
-    k _).comp ((IsHom.inv (φ := σ.restrictRegStratumIicOrientationSheafIso k I s t)
+  have h8 := (IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
+    (o.normalIso_isHom I t)
+  have h9 := (IsHom.inv (φ := σ.restrictRegStratumIicOrientationSheafIso k I s t)
       (σ.isHom_restrictRegStratumIicOrientationSheafIso_hom k I s t)).comp
     ((((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
       t).isHom_eqToHom_orientationSheaf_def k _).pushforward _
-      (σ.restrictRegStratumIicHomeomorph_restrictAction I s t)))
+      (σ.restrictRegStratumIicHomeomorph_restrictAction I s t))
   have key := h1.comp ((((h2.comp (h3.comp (h4.comp (h5.twist _)))).twist _).comp
     (h6.comp (h7.comp (h8.comp h9)))))
   convert key using 1
   rw [Functor.map_comp, ← Functor.mapIso_hom, pushforward_mapIso_restrictNormalIso,
     restrictNormalPushforwardIso_hom, restrictLineNormalIso_hom]
-  simp only [Iso.trans_inv, eqToIso.inv, Iso.app_inv, Category.assoc,
-    Functor.map_comp, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  simp only [Iso.app_inv, Category.assoc, Functor.map_comp]
 
 end Restrict
 
