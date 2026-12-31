@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Generator
 public import TauCeti.Topology.Sheaves.LocallyConstant.Basic
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.LinearAlgebra.LinearMap.RankOne
 import SymplecticGeometry.Topology.LocallyConstant.Units
 
@@ -54,6 +56,8 @@ exactly when `φ` is an isomorphism.
   an isomorphism exactly when every value of its coefficient function is a unit.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.coeff_comp`: the coefficient function of a composite
   is the product of the coefficient functions.
+* `TopCat.Sheaf.sheafCompose_ihom_map_locallyConstantSMulEnd`: for a `k`-module `L`, the twist
+  `Hom(L, -)` sends multiplication by `c` on `F` to multiplication by `c` on `Hom(L, F)`.
 
 ## References
 
@@ -162,6 +166,22 @@ theorem locallyConstantSMulEnd_comp {G : X.Sheaf (ModuleCat.{u} k)} (φ : F ⟶ 
     F.locallyConstantSMulEnd c ≫ φ = φ ≫ G.locallyConstantSMulEnd c := by
   ext ⟨U⟩ t
   exact hom_app_smul φ _ t
+
+/-- Multiplication by a locally constant function commutes with twists: for a `k`-module `L`, the
+twist `Hom(L, -)` sends multiplication by `c` on `F` to multiplication by `c` on `Hom(L, F)`. -/
+@[simp]
+theorem sheafCompose_ihom_map_locallyConstantSMulEnd (L : ModuleCat.{u} k)
+    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)] (c : LocallyConstant X k) :
+    (sheafCompose _ (ihom L)).map (F.locallyConstantSMulEnd c) =
+      locallyConstantSMulEnd ((sheafCompose _ (ihom L)).obj F) c := by
+  ext ⟨U⟩ φ
+  rw [locallyConstantSMulEnd_hom_app_apply]
+  refine (eq_smul_iff _ _ _ _).2 fun V i r hr ↦ ?_
+  refine ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_)
+  dsimp
+  simp only [ModuleCat.ihom_map_hom_apply, ModuleCat.ihom_hom_smul_apply]
+  rw [locallyConstantSMulEnd_hom_app_apply]
+  exact (eq_smul_iff F _ _ _).1 rfl V i r hr
 
 /-- Multiplication by locally constant functions, as a ring homomorphism from
 `LocallyConstant X k` to the endomorphism ring of a sheaf of `k`-modules `F`. -/
