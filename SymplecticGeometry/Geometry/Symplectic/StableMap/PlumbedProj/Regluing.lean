@@ -63,12 +63,6 @@ namespace Regluing
 variable {n r : ℕ} {c : CurveChart 0 n r} {b₀ : c.B} {ζ : c.BranchCoordinates b₀}
   (R : c.Regluing ζ) {p : ReglueParam c b₀} (hU : p ∈ R.U) (hp : p ∈ ζ.plumbingParameters)
 
-include hp in
-private theorem mem_plumbedDomain_of_mem_thickDomain {z : Σ i, (c.fibre b₀).X i}
-    (hz : z ∈ ζ.thickDomain p.1 p.2.1) : z ∈ ζ.plumbedDomain p.1 p.2.1 :=
-  ζ.thickDomain_subset_plumbedDomain
-    (ζ.mem_parameters_iff.1 (ζ.plumbingParameters_subset_parameters hp)).2.1 hz
-
 /-- Two points of the plumbed domain with the same image under `ζ.plumbedProj p hp` have the same
 image under `R.glue p`. -/
 private theorem glue_eq_glue_of_plumbedProj_eq (hU : p ∈ R.U) {z z' : Σ i, (c.fibre b₀).X i}
@@ -86,8 +80,6 @@ private def plumbedProjThick :
 
 private theorem isQuotientMap_plumbedProjThick :
     Topology.IsQuotientMap (plumbedProjThick hp) :=
-  have : CompactSpace (ζ.thickDomain p.1 p.2.1) :=
-    isCompact_iff_compactSpace.1 (ζ.isCompact_thickDomain _ _)
   Topology.IsQuotientMap.of_surjective_continuous
     (ζ.surjective_domRestrict_plumbedProj_thickDomain p hp) (plumbedProjThick hp).continuous
 
@@ -95,7 +87,7 @@ private theorem isQuotientMap_plumbedProjThick :
 `R.base p`. -/
 private def glueThick : C(ζ.thickDomain p.1 p.2.1, c.family.fibre (R.base p)) where
   toFun z := ⟨R.glue p z, c.family.mem_fibre_iff.2
-    (R.proj_glue p hU _ (mem_plumbedDomain_of_mem_thickDomain hp z.property))⟩
+    (R.proj_glue p hU _ (ζ.thickDomain_subset_plumbedDomain_of_mem hp z.property))⟩
   continuous_toFun :=
     (R.continuousOn_glue.comp_continuous (continuous_const.prodMk continuous_subtypeVal)
       fun z ↦ ⟨hU, z.property⟩).subtype_mk _
@@ -103,8 +95,8 @@ private def glueThick : C(ζ.thickDomain p.1 p.2.1, c.family.fibre (R.base p)) w
 private theorem factorsThrough_glueThick :
     Function.FactorsThrough (glueThick R hU hp) (plumbedProjThick hp) := fun _ _ h ↦
   Subtype.ext (glue_eq_glue_of_plumbedProj_eq R hp hU
-    (mem_plumbedDomain_of_mem_thickDomain hp (Subtype.property _))
-    (mem_plumbedDomain_of_mem_thickDomain hp (Subtype.property _)) h)
+    (ζ.thickDomain_subset_plumbedDomain_of_mem hp (Subtype.property _))
+    (ζ.thickDomain_subset_plumbedDomain_of_mem hp (Subtype.property _)) h)
 
 /-- The map of the glued curve of the plumbed tree to the fibre over `R.base p` that `R.glue p`
 induces, the descent of `glueThick` along the quotient map `plumbedProjThick`. -/
@@ -122,14 +114,14 @@ private theorem coe_toFibre_plumbedProj {z : Σ i, (c.fibre b₀).X i}
   rw [← hw]
   refine (congrArg Subtype.val (toFibre_plumbedProjThick R hU hp w)).trans ?_
   exact glue_eq_glue_of_plumbedProj_eq R hp hU
-    (mem_plumbedDomain_of_mem_thickDomain hp w.property) hz hw
+    (ζ.thickDomain_subset_plumbedDomain_of_mem hp w.property) hz hw
 
 private theorem bijective_toFibre : Function.Bijective (toFibre R hU hp) := by
   refine ⟨fun y y' h ↦ ?_, fun w ↦ ?_⟩
   · obtain ⟨z, rfl⟩ := ζ.surjective_domRestrict_plumbedProj_thickDomain p hp y
     obtain ⟨z', rfl⟩ := ζ.surjective_domRestrict_plumbedProj_thickDomain p hp y'
-    have hz := mem_plumbedDomain_of_mem_thickDomain hp z.property
-    have hz' := mem_plumbedDomain_of_mem_thickDomain hp z'.property
+    have hz := ζ.thickDomain_subset_plumbedDomain_of_mem hp z.property
+    have hz' := ζ.thickDomain_subset_plumbedDomain_of_mem hp z'.property
     by_cases hne : (z : Σ i, (c.fibre b₀).X i) = z'
     · rw [Set.domRestrict_apply, Set.domRestrict_apply, hne]
     · refine (ζ.plumbedProj_eq_plumbedProj_iff p hp hz hz' hne).2

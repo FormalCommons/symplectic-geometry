@@ -27,6 +27,8 @@ the same image (`CurveChart.BranchCoordinates.plumbedProj_eq_plumbedProj_iff`).
 
 * `SymplecticGeometry.CurveChart.BranchCoordinates.plumbedProj_image_thickDomain`: the thick
   domain covers the plumbed curve.
+* `SymplecticGeometry.CurveChart.BranchCoordinates.thickDomain_subset_plumbedDomain_of_mem`: for a
+  parameter of the plumbed curve, the thick domain lies in the plumbed domain.
 
 ## References
 
@@ -47,6 +49,14 @@ namespace BranchCoordinates
 variable {n r : ℕ} {c : CurveChart 0 n r} {b₀ : c.B} (ζ : c.BranchCoordinates b₀)
   (p : ReglueParam c b₀) (hp : p ∈ ζ.plumbingParameters)
 
+/-- For a parameter `p = (σ, τ, x)` of the plumbed curve, the thick domain `ζ.thickDomain σ τ`
+lies in the plumbed domain `ζ.plumbedDomain σ τ`. -/
+theorem thickDomain_subset_plumbedDomain_of_mem {p : ReglueParam c b₀}
+    (hp : p ∈ ζ.plumbingParameters) :
+    ζ.thickDomain p.1 p.2.1 ⊆ ζ.plumbedDomain p.1 p.2.1 :=
+  ζ.thickDomain_subset_plumbedDomain
+    (ζ.mem_parameters_iff.1 (ζ.plumbingParameters_subset_parameters hp)).2.1
+
 /-- **The thick domain covers the plumbed curve.** For a parameter `p = (σ, τ, x)` of the
 plumbed curve, every point of the glued curve of the plumbed tree is the image under
 `ζ.plumbedProj p hp` of a point of the thick domain `ζ.thickDomain σ τ`. -/
@@ -62,7 +72,8 @@ theorem plumbedProj_image_thickDomain :
   by_cases hne : z = z'
   · rw [hne]
   · exact ((ζ.plumbedProj_eq_plumbedProj_iff p hp hz
-      (ζ.thickDomain_subset_plumbedDomain hτ hz') hne).2 (h.resolve_left (Ne.symm hne))).symm
+      (ζ.thickDomain_subset_plumbedDomain_of_mem hp hz') hne).2
+      (h.resolve_left (Ne.symm hne))).symm
 
 /-- **The map from the thick domain onto the plumbed curve.** For a parameter `p = (σ, τ, x)` of
 the plumbed curve, the restriction of `ζ.plumbedProj p hp` to the thick domain
