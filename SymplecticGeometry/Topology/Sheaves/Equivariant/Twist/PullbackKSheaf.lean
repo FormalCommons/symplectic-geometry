@@ -402,25 +402,16 @@ theorem twist_pullback_kPushforwardAction_app_comp_of_iso {P : TopCat.Sheaf (Mod
         (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)) ≫
         (ihom (ModuleCat.of k L)).map a ≫ (MonoidalClosed.pre (ModuleCat.ofHom (τ g⁻¹))).app _ := by
   -- the structure on the sheaf of `R` for which `φ` is equivariant
-  let e : EquivariantStructure ρ ((sheafEquivKSheaf (ModuleCat.{u} k) Y).inverse.obj R) :=
-    ofMono e' φ.inv (hc := fun _ ↦ inferInstance)
-      (fun g ↦ (Presheaf.pushforward _ (actionHom ρ g)).map φ.inv.hom ≫ (e'.iso g).hom ≫
-        φ.hom.hom)
-      (fun g ↦ by rw [Category.assoc, Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom,
-        Iso.hom_inv_id, ObjectProperty.FullSubcategory.id_hom, Category.comp_id])
-  have hφ : IsHom e' e φ.hom :=
-    IsHom.inv (φ := φ.symm) (isHom_ofMono e' φ.inv (hc := fun _ ↦ inferInstance) _ _)
-  have he (V : Opens Y) : (e.iso g).hom.app (op V) =
-      φ.inv.hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫ (e'.iso g).hom.app (op V) ≫
-        φ.hom.hom.app (op V) := by
-    rw [ofMono_iso_hom, NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app]
+  let e := ofIso e' φ.symm
+  have hφ : IsHom e' e φ.hom := IsHom.inv (φ := φ.symm) (isHom_ofIso e' φ.symm)
   -- the action is moved across `Hom(L, c^* φ)` ...
   have h1 := NatTrans.congr_app (((hφ.pullback c hcσ).twist τ).kPushforwardAction_comp
     p hp hpp g) (op K)
   -- ... to the structure `e`, where `twist_pullback_kPushforwardAction_app_comp` computes it
   have h2 := e.twist_pullback_kPushforwardAction_app_comp hc hcσ p hp hpp τ g K a
     fun V hV hV' ↦ by
-      rw [he, Category.assoc, Category.assoc, ha V hV hV', ← Category.assoc,
+      rw [ofIso_iso_hom_app, Iso.symm_hom, Iso.symm_inv, Category.assoc, Category.assoc,
+        ha V hV hV', ← Category.assoc,
         ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id,
         ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app]
       exact Category.id_comp _
