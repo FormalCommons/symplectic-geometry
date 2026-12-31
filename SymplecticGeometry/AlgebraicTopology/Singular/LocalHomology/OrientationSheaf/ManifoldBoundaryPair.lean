@@ -759,12 +759,15 @@ noncomputable def orientationSheafRestrictInteriorIso (h : IsManifoldBoundaryPai
       (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
       ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
         (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) ≪≫
-    orientationSheafIso k ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+    orientationSheafIsoOfBoundarylessManifold k
+      ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+      𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
 
 /-- The isomorphism `orientationSheafRestrictInteriorIso` is the comparison of the restriction to
 `Y°` with the inverse image along `Y° → N`, then `orientationSheafPullbackIsoOfIsLocalHomeomorph`
 for `Y°` charted on `E` by `h.interiorChartedSpace hE`, then the independence of
-the orientation sheaf of `Y°` of these charts, then `orientationSheafIso`. -/
+the orientation sheaf of `Y°` of these charts, then
+`orientationSheafIsoOfBoundarylessManifold`. -/
 theorem orientationSheafRestrictInteriorIso_def (h : IsManifoldBoundaryPair Y B n)
     (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N)) (hE : finrank ℝ E = n.toNat) :
     orientationSheafRestrictInteriorIso k I h hYN hopen hE =
@@ -782,7 +785,9 @@ theorem orientationSheafRestrictInteriorIso_def (h : IsManifoldBoundaryPair Y B 
           (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
           ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
             (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) ≪≫
-        orientationSheafIso k ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
+        orientationSheafIsoOfBoundarylessManifold k
+          ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+          𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) :=
   (rfl)
 
 /-- **The restriction map of orientation sheaves** from a Hausdorff space `N`, charted with
@@ -1017,7 +1022,9 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_h
           𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
           (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) hfr.symm hint)).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-        (orientationSheafIso k ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)).hom.hom ≫
+        (orientationSheafIsoOfBoundarylessManifold k
+          ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+          𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))).hom.hom ≫
       (orientationKSheafStalkIso k _ y).hom ≫
       eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _)) hfr) =
       (orientationSheafStalkIsoOfMemInterior k _ 𝓘(ℝ, E) ⟨y, hyE⟩).hom := by
@@ -1030,7 +1037,7 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_h
     calc _ = (eqToHom _ ≫ (orientationSheafStalkLocalHomologyIso k _
           𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) y).hom) ≫
           eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _)) hfr) := by
-          rw [orientationSheafStalkLocalHomologyIso_def, orientationSheafIso_def]
+          rw [orientationSheafStalkLocalHomologyIso_def]
           rfl
       _ = _ := by rw [this]; simp
   have hpull :=
