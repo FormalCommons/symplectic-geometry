@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
-import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.DeformationPair
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
 
 /-!
@@ -20,14 +19,14 @@ Let `S : 𝒜'.Shrinking 𝒜` be a shrinking of implicit atlases on the same sp
 over the same subsets of `X`. This file passes it to the deformation pairs and to the partial
 virtual complexes (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`).
 
-* **The deformation pairs.** For a subset `K ⊆ X`, the embedding maps the pair
-  `(D^{𝒜'}, D^{𝒜'} ∖ Z_K)` to `(D^𝒜, D^𝒜 ∖ Z_K)`, equivariantly for `Γ_B`
-  (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairHom`). It commutes with the restrictions
-  along inclusions of supports
-  (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairRestriction_comp_deformationPairHom`) and
-  with the comparisons behind the interval arrows
-  (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairHom_comp_deformationPairArrow`).
-* **The partial virtual complexes.** Taking invariant relative chains, it induces, for every `d`,
+* **The deformation pairs.** For a compact set `K ⊆ X`, the embedding maps the pair
+  `(D^{𝒜'}, D^{𝒜'} ∖ Z_K)` to `(D^𝒜, D^𝒜 ∖ Z_K)`, equivariantly for `Γ_B` and naturally in `K`
+  (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairHom`), an instance of the map of pairs
+  along supports `TauCeti.ImplicitAtlas.supportPairPresheafHom`. It commutes with the comparisons
+  behind the interval arrows
+  (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairHom_app_comp_deformationPairArrow`).
+* **The partial virtual complexes.** Taking invariant relative chains of the map of deformation
+  pairs, the embedding induces, for every `d`,
   a map of K-presheaves on `X` from the partial virtual complex `R^{𝒜'}_IJ` to `R^𝒜_IJ`
   (`TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom`). Both atlases live on the same
   space, so no pullback of K-presheaves enters. It commutes with the comparisons of partial
@@ -63,12 +62,10 @@ virtual complexes (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`).
 The coefficients are the orientation lines of the obstruction spaces, as in
 `TauCeti.ImplicitAtlas.Core.partialVirtualComplex`.
 
-The definitions and proofs adapt those of Tau Ceti's inclusion of the partial virtual complexes of
-a restricted atlas, all in the namespace `TauCeti.ImplicitAtlas.Core` of
-`TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict`: `deformationPairInclusion`,
-`deformationPairRestriction_comp_deformationPairInclusion`,
-`deformationPairInclusion_comp_deformationPairArrow`, `partialVirtualComplexInclusion` and its
-commutation lemmas
+The commutation lemmas of the deformation pairs and of the partial virtual complexes adapt those
+of Tau Ceti's inclusion of the partial virtual complexes of a restricted atlas, all in the
+namespace `TauCeti.ImplicitAtlas.Core` of `TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict`:
+`deformationPairInclusion_comp_deformationPairArrow`,
 `partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexMap` and
 `partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexArrow`. Those on the
 physical boundaries follow Tau Ceti's comparisons of the boundary pieces, in the namespace
@@ -109,73 +106,91 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 
 /-! ### The deformation pairs -/
 
-/-- **The map of deformation pairs** `(D^{𝒜'}_(I,J,B), D^{𝒜'}_(I,J,B) ∖ Z_K) ⟶
-(D^𝒜_(I,J,B), D^𝒜_(I,J,B) ∖ Z_K)` of a shrinking, for a subset `K ⊆ X`, induced by the embedding
-of deformation spaces. It is equivariant for `Γ_B`
-(`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding_deformationAction`), and a point
-outside `Z_K` goes to a point outside `Z_K`
+/-- The embedding of deformation spaces maps the complement of `Z_K ⊆ D^{𝒜'}_(I,J,B)` into the
+complement of `Z_K ⊆ D^𝒜_(I,J,B)`
 (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding_mem_deformationSupport_iff`). -/
-def deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
-    𝒜'.deformationPairFunctor I hJB K ⟶ 𝒜.deformationPairFunctor I hJB K :=
-  SingleObj.natTrans (TopPair.ofSubsetMap (TopCat.ofHom (S.deformationEmbedding I hJB))
-    fun p hp h ↦ hp ((S.deformationEmbedding_mem_deformationSupport_iff p).1 h)) fun g ↦ by
-    dsimp only [deformationPairFunctor_map]
-    exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
-      (ConcreteCategory.hom_ext _ _ fun p ↦ S.deformationEmbedding_deformationAction g p)
+theorem mapsTo_deformationEmbedding_compl_deformationSupportHom (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
+    Set.MapsTo (S.deformationEmbedding I hJB) (𝒜'.deformationSupportHom I hJB K)ᶜ
+      (𝒜.deformationSupportHom I hJB K)ᶜ :=
+  fun p hp h ↦ hp ((S.deformationEmbedding_mem_deformationSupport_iff p).1 h)
+
+/-- **The map of deformation pairs** `(D^{𝒜'}_(I,J,B), D^{𝒜'}_(I,J,B) ∖ Z_K) ⟶
+(D^𝒜_(I,J,B), D^𝒜_(I,J,B) ∖ Z_K)` of a shrinking, induced by the embedding of deformation spaces:
+it is equivariant for `Γ_B`
+(`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding_deformationAction`) and natural in the
+compact set `K ⊆ X`. It is the map of pairs along supports
+(`TauCeti.ImplicitAtlas.supportPairPresheafHom`) induced by the embedding. -/
+def deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    𝒜'.deformationPairPresheaf I hJB ⟶ 𝒜.deformationPairPresheaf I hJB :=
+  supportPairPresheafHom (S.deformationEmbedding I hJB) S.deformationEmbedding_deformationAction
+    (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB)
+
+/-- The components of the map of deformation pairs are the maps of pairs induced by the embedding
+of deformation spaces. -/
+theorem deformationPairHom_app_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) (y : SingleObj ((α : B) → Γ α)) :
+    ((S.deformationPairHom I hJB).app K).app y =
+      TopPair.ofSubsetMap (TopCat.ofHom (S.deformationEmbedding I hJB))
+        (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB K.unop) :=
+  supportPairPresheafHom_app_app ..
 
 /-- The map of deformation pairs is the embedding of deformation spaces. -/
 @[simp]
-theorem deformationPairHom_app_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
-    (K : Set X) (y : SingleObj ((α : B) → Γ α)) (p : 𝒜'.deformationSpace I hJB) :
-    Eq (α := 𝒜.deformationSpace I hJB) (TopPair.Hom.fst ((S.deformationPairHom I hJB K).app y) p)
+theorem deformationPairHom_app_app_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) (y : SingleObj ((α : B) → Γ α))
+    (p : 𝒜'.deformationSpace I hJB) :
+    Eq (α := 𝒜.deformationSpace I hJB)
+      (TopPair.Hom.fst (((S.deformationPairHom I hJB).app K).app y) p)
       (S.deformationEmbedding I hJB p) :=
-  TopPair.ofSubsetMap_fst_apply (X := TopCat.of (𝒜'.deformationSpace I hJB)) _ _ p
+  supportPairPresheafHom_app_app_fst_apply ..
 
 variable (𝒜) in
 /-- The map of deformation pairs of the identity shrinking is the identity. -/
 @[simp]
-theorem refl_deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
-    (refl 𝒜).deformationPairHom I hJB K = 𝟙 _ := by
-  ext y p
-  simp [-TopPair.Hom.fst_id, deformationPairFunctor_obj_id_fst_apply]
+theorem refl_deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    (refl 𝒜).deformationPairHom I hJB = 𝟙 _ := by
+  refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
+    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_)))
+  rw [NatTrans.id_app, NatTrans.id_app, TopPair.Hom.fst_id, ConcreteCategory.id_apply]
+  exact ((refl 𝒜).deformationPairHom_app_app_fst_apply I hJB K y p).trans
+    (DFunLike.congr_fun (refl_deformationEmbedding 𝒜 I hJB) p)
 
 /-- The map of deformation pairs of a composite of shrinkings is the composite of their maps. -/
 @[simp]
 theorem trans_deformationPairHom {T'' : Finset A → Type u} [∀ I, TopologicalSpace (T'' I)]
     [∀ I, T2Space (T'' I)] {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
     {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X} (S' : 𝒜''.Shrinking 𝒜') (I : Finset A)
-    {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
-    (S'.trans S).deformationPairHom I hJB K =
-      S'.deformationPairHom I hJB K ≫ S.deformationPairHom I hJB K := by
-  ext y p
-  simp [-TopPair.Hom.fst_comp, deformationPairFunctor_obj_comp_fst_apply]
-
-/-- **The map of deformation pairs commutes with the restrictions** of the deformation pairs along
-an inclusion of supports `K ⊆ L`: both composites are induced by the embedding of deformation
-spaces. -/
-@[reassoc]
-theorem deformationPairRestriction_comp_deformationPairHom (I : Finset A) {J B : Finset A}
-    (hJB : J ⊆ B) {K L : Set X} (h : K ⊆ L) :
-    𝒜'.deformationPairRestriction I hJB h ≫ S.deformationPairHom I hJB K =
-      S.deformationPairHom I hJB L ≫ 𝒜.deformationPairRestriction I hJB h := by
-  refine NatTrans.ext (funext fun _ ↦ ?_)
-  rw [NatTrans.comp_app, NatTrans.comp_app, deformationPairRestriction_app,
-    deformationPairRestriction_app]
-  -- Both composites have ambient map `deformationEmbedding`, since the restrictions are identities.
-  exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl)
+    {J B : Finset A} (hJB : J ⊆ B) :
+    (S'.trans S).deformationPairHom I hJB =
+      S'.deformationPairHom I hJB ≫ S.deformationPairHom I hJB := by
+  refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
+    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_)))
+  rw [NatTrans.comp_app, NatTrans.comp_app, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
+  -- Both sides are `ι_J (ι'_J x)`, the composite of the embeddings of deformation spaces.
+  exact ((S'.trans S).deformationPairHom_app_app_fst_apply I hJB K y p).trans
+    ((DFunLike.congr_fun (S.trans_deformationEmbedding S' I hJB) p).trans
+      ((S.deformationPairHom_app_app_fst_apply I hJB K y _).symm.trans
+        (congrArg _ (S'.deformationPairHom_app_app_fst_apply I hJB K y p).symm)))
 
 /-- **The map of deformation pairs commutes with the comparisons** of deformation pairs
 `D_(I,J,B) → D_(I',J',B)` (`TauCeti.ImplicitAtlas.Core.deformationPairArrow`), for
 `I ⊆ I' ⊆ J' ⊆ J ⊆ B` (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding_deformationMap`).
 -/
 @[reassoc]
-theorem deformationPairHom_comp_deformationPairArrow {I I' J J' B : Finset A}
-    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (K : Set X) :
-    S.deformationPairHom I hJB K ≫ 𝒜.deformationPairArrow hII' hI'J' hJ'J hJB K =
-      𝒜'.deformationPairArrow hII' hI'J' hJ'J hJB K ≫
-        S.deformationPairHom I' (hJ'J.trans hJB) K := by
-  refine NatTrans.ext (funext fun _ ↦ ?_)
-  rw [NatTrans.comp_app, NatTrans.comp_app, deformationPairArrow_app, deformationPairArrow_app]
+theorem deformationPairHom_app_comp_deformationPairArrow {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (S.deformationPairHom I hJB).app K ≫ 𝒜.deformationPairArrow hII' hI'J' hJ'J hJB K.unop =
+      𝒜'.deformationPairArrow hII' hI'J' hJ'J hJB K.unop ≫
+        (S.deformationPairHom I' (hJ'J.trans hJB)).app K := by
+  refine NatTrans.ext (funext fun y ↦ ?_)
+  -- The values of the K-presheaf of deformation pairs are the deformation pairs
+  -- `deformationPairFunctor` only by definition, so the goal is well typed only up to unfolding,
+  -- `rw` cannot apply `NatTrans.comp_app` to it, and it is applied as a term.
+  refine (NatTrans.comp_app _ _ y).trans (Eq.trans ?_ (NatTrans.comp_app _ _ y).symm)
+  rw [deformationPairArrow_app, deformationPairArrow_app, deformationPairHom_app_app,
+    deformationPairHom_app_app]
   exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (ConcreteCategory.hom_ext _ _ fun p ↦
     (S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0).symm)
 
@@ -191,13 +206,9 @@ K-presheaves on `X`: on a compact set `K ⊆ X`, the map of invariant relative c
 C_(d + m_B - q)(D^𝒜, D^𝒜 ∖ Z_K; o_(E_B)^∨)^(Γ_B)` induced by the map of deformation pairs. Both
 complexes are formed with the same virtual dimension `d`. -/
 def partialVirtualComplexHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
-    𝒜'.partialVirtualComplex k d I hJB ⟶ 𝒜.partialVirtualComplex k d I hJB where
-  app K := (invariantChainsFunctor ρ k B _).map (S.deformationPairHom I hJB K.unop)
-  naturality K L h := by
-    let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
-    refine (F.map_comp _ _).symm.trans (Eq.trans (F.congr_map ?_) (F.map_comp _ _))
-    rw [deformationPairPresheaf_map, deformationPairPresheaf_map]
-    exact S.deformationPairRestriction_comp_deformationPairHom I hJB _
+    𝒜'.partialVirtualComplex k d I hJB ⟶ 𝒜.partialVirtualComplex k d I hJB :=
+  Functor.whiskerRight (S.deformationPairHom I hJB)
+    (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))
 
 variable {k d}
 
@@ -206,7 +217,7 @@ chains induced by the map of the deformation pairs of `K`. -/
 theorem partialVirtualComplexHom_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (K : (Compacts (TopCat.of X))ᵒᵖ) :
     (S.partialVirtualComplexHom k d I hJB).app K =
-      (invariantChainsFunctor ρ k B _).map (S.deformationPairHom I hJB K.unop) :=
+      (invariantChainsFunctor ρ k B _).map ((S.deformationPairHom I hJB).app K) :=
   (rfl)
 
 variable (𝒜 k d) in
@@ -229,7 +240,7 @@ theorem trans_partialVirtualComplexHom {T'' : Finset A → Type u} [∀ I, Topol
       S'.partialVirtualComplexHom k d I hJB ≫ S.partialVirtualComplexHom k d I hJB := by
   refine NatTrans.ext (funext fun K ↦ ?_)
   rw [NatTrans.comp_app, partialVirtualComplexHom_app, partialVirtualComplexHom_app,
-    partialVirtualComplexHom_app, trans_deformationPairHom]
+    partialVirtualComplexHom_app, trans_deformationPairHom, NatTrans.comp_app]
   exact (invariantChainsFunctor ρ k B _).map_comp _ _
 
 /-- **The map of partial virtual complexes commutes with their comparisons** `R_IJ ⟶ R_I'J'`
@@ -245,7 +256,7 @@ theorem partialVirtualComplexHom_comp_partialVirtualComplexMap {I I' J J' B : Fi
     partialVirtualComplexMap_app, partialVirtualComplexHom_app, partialVirtualComplexHom_app]
   let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
   refine (F.map_comp _ _).symm.trans (Eq.trans ?_ (F.map_comp _ _))
-  exact F.congr_map (S.deformationPairHom_comp_deformationPairArrow hII' hI'J' hJ'J hJB _)
+  exact F.congr_map (S.deformationPairHom_app_comp_deformationPairArrow hII' hI'J' hJ'J hJB K)
 
 /-- **The map of partial virtual complexes commutes with the interval arrows**
 (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexArrow`): it commutes with the comparisons, and
@@ -367,38 +378,23 @@ theorem boundaryPairHom_app_app_fst_apply (I : Finset A) {J B : Finset A} (hJB :
 in the deformation pairs: on the physical boundary, the map of deformation pairs
 (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairHom`) is the map of physical boundary
 pairs. -/
-theorem boundaryPairHom_app_comp_boundaryPairInclusion_app (I : Finset A) {J B : Finset A}
-    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) :
-    (S.boundaryPairHom I hJB).app K ≫ (𝒜.boundaryPairInclusion I hJB).app K =
-      (𝒜'.boundaryPairInclusion I hJB).app K ≫ S.deformationPairHom I hJB K.unop := by
-  refine NatTrans.ext (funext fun Y ↦ TopPair.hom_ext_of_fst _
-    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_))
-  -- The second composite passes through `(deformationPairPresheaf I hJB).obj K`, which is the
-  -- domain `deformationPairFunctor I hJB K.unop` of `deformationPairHom` only by definition, so
-  -- its `NatTrans.comp_app` is given its arguments explicitly.
-  rw [NatTrans.comp_app, NatTrans.comp_app ((𝒜'.boundaryPairInclusion I hJB).app K)
-    (S.deformationPairHom I hJB K.unop), TopPair.Hom.fst_comp, TopPair.Hom.fst_comp]
-  refine (ConcreteCategory.comp_apply _ _ p).trans
-    (Eq.trans ?_ (ConcreteCategory.comp_apply _ _ p).symm)
+@[reassoc]
+theorem boundaryPairHom_comp_boundaryPairInclusion (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) :
+    S.boundaryPairHom I hJB ≫ 𝒜.boundaryPairInclusion I hJB =
+      𝒜'.boundaryPairInclusion I hJB ≫ S.deformationPairHom I hJB := by
+  refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun Y ↦ TopPair.hom_ext_of_fst _
+    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_)))
+  rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
+    TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply]
   -- Both sides are `(e, t, ι_J x)`. The goal is well typed only up to unfolding the deformation
   -- pairs, so `rw` cannot act on it, and the steps are chained as terms.
   exact (congrArg _ (S.boundaryPairHom_app_app_fst_apply I hJB K Y p)).trans
     ((boundaryPairInclusion_app_app_fst_apply _ I hJB K Y _).trans
       ((S.coe_deformationBoundaryEmbedding_apply p).trans
-        ((S.deformationPairHom_app_fst_apply I hJB K.unop Y p.val).symm.trans
+        ((S.deformationPairHom_app_app_fst_apply I hJB K Y p.val).symm.trans
           (congrArg _ (boundaryPairInclusion_app_app_fst_apply _ I hJB K Y p).symm))))
-
-/-- `Shrinking.boundaryPairHom_app_comp_boundaryPairInclusion_app`
-followed by a further morphism `h`. -/
--- Written out, not generated by `@[reassoc]`: the middle object of the right side is spelled
--- differently as the target of the first morphism and the source of the second, so the
--- generated form keeps the right side as `(_ ≫ _) ≫ h`.
-theorem boundaryPairHom_app_comp_boundaryPairInclusion_app_assoc (I : Finset A) {J B : Finset A}
-    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) {F : SingleObj ((α : B) → Γ α) ⥤ TopPair.{u}}
-    (h : 𝒜.deformationPairFunctor I hJB K.unop ⟶ F) :
-    (S.boundaryPairHom I hJB).app K ≫ (𝒜.boundaryPairInclusion I hJB).app K ≫ h =
-      (𝒜'.boundaryPairInclusion I hJB).app K ≫ S.deformationPairHom I hJB K.unop ≫ h := by
-  apply reassoc_of% @boundaryPairHom_app_comp_boundaryPairInclusion_app
 
 /-- **The map of physical boundary pairs commutes with their comparisons**
 (`TauCeti.ImplicitAtlasWithBoundary.boundaryPairArrow`), for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`. -/
@@ -450,7 +446,7 @@ theorem boundaryPartialComplexHom_comp_boundaryPartialComplexInclusion (I : Fins
     Core.Shrinking.partialVirtualComplexHom_app]
   let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
   refine (F.map_comp _ _).symm.trans (Eq.trans ?_ (F.map_comp _ _))
-  exact F.congr_map (S.boundaryPairHom_app_comp_boundaryPairInclusion_app I hJB K)
+  exact F.congr_map (NatTrans.congr_app (S.boundaryPairHom_comp_boundaryPairInclusion I hJB) K)
 
 /-- **The map of boundary partial complexes commutes with their comparisons**
 `N'_IJ ⟶ N'_I'J'` (`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexMap`), for
