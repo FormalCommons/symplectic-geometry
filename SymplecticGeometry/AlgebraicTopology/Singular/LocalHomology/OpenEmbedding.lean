@@ -61,7 +61,9 @@ embedding.
 An embedding `g : M → N` into a `T₁` space whose image is a neighbourhood of `g x`, and which
 sends only `x` to `g x`, also induces an isomorphism of local homology at `x`: restricted to the
 preimage of the interior of its image, it is an open embedding, so this is Tau Ceti's
-`TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp`.
+`TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp`. In particular, for
+subsets `s ⊆ t` of a `T₁` space with `s` a neighbourhood of `x` within `t`, the inclusion
+`s → t` induces an isomorphism of local homology at `x`.
 
 For an open partial homeomorphism `c : M → Q` and a point `x` of its source, the local homology
 of `M` at `x` can be read in `c`: in the source of `c` first, through the inverse of
@@ -103,6 +105,8 @@ homology of `M` along compact subsets of the source of `c`.
   embedding whose image is a neighbourhood of the point.
 * `TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`: the same for the inclusion of a
   neighbourhood of the point.
+* `TauCeti.isIso_localHomologyMap_inclusion_of_mem_nhdsWithin`: the same for the inclusion
+  `s → t` of two subsets, where `s` is a neighbourhood of the point within `t`.
 * `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal`: for the inclusion of a subset, the
   isomorphism at a point is the map induced by `ContinuousMap.subtypeVal`.
 * `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal_of_subset` and
@@ -294,6 +298,17 @@ theorem isIso_localHomologyMap_subtypeVal_of_mem_nhds [T1Space N] {s : Set N} {x
     IsIso (localHomologyMap R (ContinuousMap.subtypeVal s) h k) :=
   isIso_localHomologyMap_singleton_of_isEmbedding R IsEmbedding.subtypeVal
     (Subtype.range_coe ▸ hs) h k
+
+/-- **Excision at a point between two subsets.** Let `s ⊆ t` be subsets of a `T₁` space `N`, and
+`x` a point of `s` such that `s` is a neighbourhood of `x` within `t`. Then the inclusion `s → t`
+induces an isomorphism `Hₖ(s, s ∖ {x}) ≅ Hₖ(t, t ∖ {x})` in every degree. -/
+theorem isIso_localHomologyMap_inclusion_of_mem_nhdsWithin [T1Space N] {s t : Set N}
+    (hst : s ⊆ t) (x : s) (hs : s ∈ 𝓝[t] (x : N)) (k : ℕ) :
+    IsIso (localHomologyMap R (ContinuousMap.inclusion hst)
+      (ContinuousMap.preimage_inclusion_singleton hst x).le k) := by
+  refine isIso_localHomologyMap_singleton_of_isEmbedding R
+    (IsEmbedding.inclusion hst) ?_ _ k
+  exact range_inclusion hst ▸ preimage_coe_mem_nhds_subtype.2 hs
 
 /-- For the inclusion of a subset `s` of a `T₁` space `N` that is an open embedding, the forward
 map of `TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x : s` is the map
