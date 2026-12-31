@@ -1873,7 +1873,7 @@ and *Virtual fundamental class*.
   of $u(z)=z^2$ on $\mathbb P^1$ for $D=\{1,4\}$ in a chart of the four
   points $\{\pm1,\pm2\}$ (#21934). The proof is
   `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section`,
-  planned in `Topology/ImplicitAtlas/LocallyOrientable/Boundary.lean`
+  planned in `Topology/ImplicitAtlas/LocallyOrientable/Boundary/Basic.lean`
   next to `isLocallyOrientable_iff_stalk` and added with building issue
   10, for any implicit atlas with boundary `𝒜`, `[Nontrivial k]` and
   `hΓ`: if for every `I` the sheaf of

@@ -220,7 +220,7 @@ For an arrow `ψ` from the curve over `b₀` to the curve of a tree of spheres `
 of `C`, the Möbius matrix of `ofMobiusMatrix φ hZ₀ hZ` read through `ψ` at the image of `e` is a
 nonzero multiple of `(φ.trans ψ).toIso.componentMatrix v * Z e`, for `v` the component
 of `e`: both matrices give the same Möbius transformation
-(`Matrix.GeneralLinearGroup.forall_smul_onePoint_eq_iff`). -/
+(`TauCeti.NodalGluing.Iso.exists_eq_smul_componentMatrix_mul`). -/
 theorem exists_mobiusMatrix_ofMobiusMatrix_eq_smul {T : StableCurve.TreeCurve (Fin n ⊕ Fin r)}
     (ψ : c.fibre b₀ ⟶ T.toAuxiliaryMarkedCurve) (e : C.Flag × Bool) :
     ∃ k : ℂ, k ≠ 0 ∧
@@ -229,22 +229,17 @@ theorem exists_mobiusMatrix_ofMobiusMatrix_eq_smul {T : StableCurve.TreeCurve (F
         k • (((φ.trans ψ).toIso.componentMatrix (flagPoint C.data e).1 :
             Matrix (Fin 2) (Fin 2) ℂ) *
           (Z e : Matrix (Fin 2) (Fin 2) ℂ)) := by
-  have hact (w : OnePoint ℂ) :
-      ((φ.trans ψ).toIso.componentMatrix (flagPoint C.data e).1 * Z e) • w =
-        (ofMobiusMatrix φ hZ₀ hZ).mobiusMatrix ψ ((φ.trans ψ).toIso.branchEquiv e) • w := by
-    -- Both sides are the coordinate at the image of `e`, read through `ψ`.
-    have h1 := (ofMobiusMatrix φ hZ₀ hZ).mk_treeCoord ψ (φ.toIso.branchEquiv e) w
-    rw [coord_ofMobiusMatrix] at h1
-    have h3 := mk_mobiusCoord_branchEquiv φ Z e w
-    have h5 := Iso.apply_mk_eq_componentMatrix_smul (φ.trans ψ).toIso
-      (flagPoint C.data e).1 (Z e • w)
-    rw [AuxiliaryIso.toIso_trans, Iso.trans_apply, AuxiliaryIso.coe_toIso] at h5
-    have h4 := congrArg Sigma.snd (h1.trans ((congrArg ψ.toIso h3).trans h5))
-    rw [mul_smul, AuxiliaryIso.toIso_trans, Iso.branchEquiv_trans, Equiv.trans_apply,
-      ← treeCoord_apply]
-    exact h4.symm
-  obtain ⟨k, hk, hkeq⟩ := GeneralLinearGroup.forall_smul_onePoint_eq_iff.1 hact
-  exact ⟨k, hk, by rw [hkeq, Units.val_mul]⟩
+  refine (φ.trans ψ).toIso.exists_eq_smul_componentMatrix_mul _ fun w ↦ ?_
+  -- Both sides are the coordinate at the image of `e`, read through `ψ`.
+  have h1 := (ofMobiusMatrix φ hZ₀ hZ).mk_treeCoord ψ (φ.toIso.branchEquiv e) w
+  rw [coord_ofMobiusMatrix] at h1
+  have h3 := mk_mobiusCoord_branchEquiv φ Z e w
+  have h5 := ((φ.trans ψ).toIso.mk_componentDiffeomorph_apply (flagPoint C.data e).1
+    (Z e • w)).symm
+  rw [AuxiliaryIso.toIso_trans, Iso.trans_apply, AuxiliaryIso.coe_toIso] at h5
+  have h4 := congrArg Sigma.snd (h1.trans ((congrArg ψ.toIso h3).trans h5))
+  rw [AuxiliaryIso.toIso_trans, Iso.branchEquiv_trans, Equiv.trans_apply, ← treeCoord_apply]
+  exact h4.symm
 
 end BranchCoordinates
 

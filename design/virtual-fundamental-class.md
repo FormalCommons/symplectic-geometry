@@ -255,7 +255,7 @@ TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable 𝒜 : Prop :=
 
 and proves that it agrees with Tau Ceti's predicate on an atlas without
 boundary and with the plan's condition over any nonzero `k` in which the
-orders of the groups are units (see `LocallyOrientable/Boundary.lean`). This
+orders of the groups are units (see `LocallyOrientable/Boundary/Basic.lean`). This
 is not a second definition of local orientability: it reduces to Tau
 Ceti's, and it is the only form in which an atlas with boundary can state
 it. Tau Ceti's condition takes the local homology in $X_I$ and the plan's
@@ -592,7 +592,7 @@ form of #18583 is a short corollary.
 from the stalks of steps 3 and 5 and from
 `isZero_stalk_orientationRelBoundarySheaf`.
 
-### `Topology/ImplicitAtlas/LocallyOrientable/Boundary.lean`
+### `Topology/ImplicitAtlas/LocallyOrientable/Boundary/Basic.lean`
 
 - `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable 𝒜`, as in
   *Decisions*, with `isLocallyOrientable_iff`;
@@ -864,7 +864,7 @@ them fails.
 **Steps**, in the order to build them, each a file under
 `Topology/ImplicitAtlas/`:
 
-1. `DeformationSpace/Slice.lean` (about 250 lines), for `hIJ` and `hJB`.
+1. `DeformationSpace/Slice/Basic.lean` (about 250 lines), for `hIJ` and `hJB`.
    - `deformationSpacePos 𝒜 hIJ hJB`, the open set $D^+$, and
      `deformationSpacePosHomeomorph 𝒜 hIJ hJB : 𝒜.deformationSpacePos hIJ hJB
      ≃ₜ (I → Set.Ioi (0 : ℝ)) × ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ`,
@@ -948,7 +948,7 @@ them fails.
      where they are at each of its points, and the local homology of
      $E_{B\setminus I}\times Y_{IJ}$ and of its boundary slice at a point
      vanishes outside degree $d+m_B$, resp. $d+m_B-1$
-     (`DeformationSpace/SliceLocalHomology.lean`). So the relative chains
+     (`DeformationSpace/Slice/LocalHomology.lean`). So the relative chains
      and the relative cone on the slice at `{p}` are exact outside cochain
      degree $0$, and so are their retracts, the slice complexes.
    - `isPure_partialVirtualComplex 𝒜 k hΓ hIJ hJB` and
@@ -1480,7 +1480,7 @@ In an order in which they can be done, each with what it waits for:
    steps of its section, in their order. Waits for nothing, except step 4
    of the boundary map, which waits for #18613 and #18615.
 - **2a. The predicate of local orientability with boundary.**
-   `LocallyOrientable/Boundary.lean`: `IsLocallyOrientable` with
+   `LocallyOrientable/Boundary/Basic.lean`: `IsLocallyOrientable` with
    `isLocallyOrientable_iff`,
    `isLocallyOrientable_toImplicitAtlasWithBoundary_iff`,
    `IsLocallyOrientable.boundaryAtlas`,
@@ -1497,7 +1497,7 @@ In an order in which they can be done, each with what it waits for:
    that `orientationSheaf` takes, from the atlas's charts at `J = I`, the
    dimension `0` and the empty case included.
 - **2. Local orientability with boundary.** The rest of
-   `LocallyOrientable/Boundary.lean`, `isLocallyOrientable_iff_stalk` and the
+   `LocallyOrientable/Boundary/Basic.lean`, `isLocallyOrientable_iff_stalk` and the
    other declarations of the file that compare stalks at boundary points.
    Waits for 1, 2a and 3a: its statement takes the stalks of
    `orientationSheaf` on $X_I^{\rm reg}$, with the charts that 3a gives.

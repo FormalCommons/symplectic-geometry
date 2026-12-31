@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.BoundaryStalk
+public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary.Stalk
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.InteriorStalk
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
