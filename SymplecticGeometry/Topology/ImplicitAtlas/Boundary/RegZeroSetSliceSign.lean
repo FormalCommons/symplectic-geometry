@@ -426,11 +426,10 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Functor.map_comp,
     Category.assoc]
   -- move `r^*` of `ι_*` of the slice comparison of `𝒜'` past the base change morphism
-  have bc := (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-    (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm).naturality
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso k h).hom
-  simp only [Functor.comp_map] at bc
-  rw [reassoc_of% bc, TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+  rw [TopCat.Sheaf.pullbackPushforwardBaseChange_naturality_assoc (ModuleCat.{w} k)
+      (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso k h).hom,
+    TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
     TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
     TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app_assoc,
     ← TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc,
