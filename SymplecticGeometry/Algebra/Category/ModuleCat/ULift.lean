@@ -27,6 +27,9 @@ natural isomorphism `ModuleCat.uliftFunctorCompIso`, which sends
 `ULift.up (ULift.up r)` to `ULift.up r`. With `R = ℤ`, it changes the coefficients of a homology
 group computed in a lower universe to the coefficients `ULift ℤ` of the larger one.
 
+The universe lift of a morphism `f` sends `ULift.up y` to `ULift.up (f y)`
+(`ModuleCat.uliftFunctor_map_up`).
+
 The element `ULift.up m` of the universe lift of `M` has, for `simp`, the type `ULift M` and not
 that of an element of `(uliftFunctor R).obj M`, so `Function.comp_apply` does not apply a
 composite of morphisms out of the lift to it. `ModuleCat.comp_apply_ulift` is the form of
@@ -93,6 +96,14 @@ lemma uliftFunctorObjULiftIso_inv_apply (r : R) :
         (uliftFunctorObjULiftIso.{w, v, u} R).inv.hom (ULift.up r))
       (ULift.up (ULift.up r)) :=
   uliftFunctorCompIso_inv_app_apply (of R R) (ULift.up r)
+
+variable {R} in
+/-- The universe lift of a morphism `f` of modules sends `ULift.up y` to `ULift.up (f y)`. -/
+-- `ModuleCat.uliftFunctor` is defined through `ULift.moduleEquiv`; this lemma gives its action on
+-- elements, so that proofs do not unfold that definition.
+theorem uliftFunctor_map_up {M N : ModuleCat.{v} R} (f : M ⟶ N) (y : M) :
+    (uliftFunctor.{u} R).map f (ULift.up y) = ULift.up (f y) :=
+  rfl
 
 variable {R} in
 /-- A composite of functions out of the universe lift of a module `M` sends `x : ULift M` to
