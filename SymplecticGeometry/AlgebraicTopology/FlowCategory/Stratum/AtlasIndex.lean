@@ -51,25 +51,29 @@ a family `Abar` of types at the triple of that place.
 * `Stratum.atlasIndex Abar s`: the index set over `s`, the sum over the places `x` above `s` of
   `Abar x.triple`, with `Stratum.atlasIndex.place` and `Stratum.atlasIndex.ext_iff`. It is
   finite when `Abar` is.
-* The inclusions of index sets, as embeddings: `Stratum.atlasIndex.inclusion` for a larger stratum,
-  with `inclusion_refl` and `inclusion_trans`; `Stratum.atlasIndex.map` along an embedding of
-  simplices that carries the places above one stratum to places above another, which commutes
-  with `inclusion` (`atlasIndex.map_inclusion`); its cases `Stratum.atlasIndex.faceInclusion`
-  along a face map and `atlasIndex.prodLeft`, `atlasIndex.prodRight` along a product map; and
-  `Stratum.atlasIndex.prodInclusion` from the sum of the index sets of the two sources of a
-  product map, the `Sum.elim` of `atlasIndex.prodLeft` and `atlasIndex.prodRight`. The face and
-  product inclusions commute with `inclusion` (`atlasIndex.faceInclusion_inclusion`,
-  `atlasIndex.prodInclusion_inclusion`).
 * `Stratum.atlasIndex.relabel`: the embedding of the index set over `s` for `Abar` into that
   over a stratum `u` of another triple for `Abar'`, along an injective map `φ` of places that
   carries the places above `s` to places above `u` and sends a place with triple `T` to one with
-  triple `F T`, and embeddings `Abar T ↪ Abar' (F T)`. It commutes with `inclusion`,
-  `atlasIndex.map`, `faceInclusion` and `prodInclusion` (`atlasIndex.relabel_inclusion`,
-  `atlasIndex.relabel_map`, `atlasIndex.relabel_faceInclusion`,
+  triple `F T`, and embeddings `Abar T ↪ Abar' (F T)`. Relabelling along the identity is the
+  identity (`atlasIndex.relabel_id`), relabelling twice is relabelling along the composites
+  (`atlasIndex.relabel_relabel`), and relabellings along maps of places that agree into strata
+  over equal triples agree (`atlasIndex.relabel_heq_relabel`). Translating indices and taking
+  their images along a map of semisimplicial sets are its cases (`FlowCategory/Translate.lean`,
+  `FlowCategory/Map.lean`).
+* The inclusions of index sets, as embeddings, all relabellings with `F = id` and identity
+  embeddings: `Stratum.atlasIndex.inclusion` for a larger stratum, along the identity of places,
+  with `inclusion_refl` and `inclusion_trans`; `Stratum.atlasIndex.map` along an embedding of
+  simplices that carries the places above one stratum to places above another, along
+  `Triple.Place.map`; its cases `Stratum.atlasIndex.faceInclusion` along a face map and
+  `atlasIndex.prodLeft`, `atlasIndex.prodRight` along a product map; and
+  `Stratum.atlasIndex.prodInclusion` from the sum of the index sets of the two sources of a
+  product map, the `Sum.elim` of `atlasIndex.prodLeft` and `atlasIndex.prodRight`.
+* Relabelling commutes with `inclusion`, `atlasIndex.map`, `faceInclusion` and `prodInclusion`
+  (`atlasIndex.relabel_inclusion`, `atlasIndex.relabel_map`, `atlasIndex.relabel_faceInclusion`,
   `atlasIndex.relabel_prodInclusion`) when `φ` commutes with the corresponding maps of places.
-  Translating indices and taking their images along a map of semisimplicial sets are its cases
-  (`FlowCategory/Translate.lean`, `FlowCategory/Map.lean`).
-
+  In particular `map`, `faceInclusion` and `prodInclusion` commute with `inclusion`
+  (`atlasIndex.map_inclusion`, `atlasIndex.faceInclusion_inclusion`,
+  `atlasIndex.prodInclusion_inclusion`).
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -608,7 +612,10 @@ instance [∀ t, Finite (Abar t)] (s : Stratum t) : Finite (atlasIndex Abar s) :
 
 namespace atlasIndex
 
-variable {Abar} {s s' s'' : Stratum t}
+universe w' v' u'
+
+variable {Abar} {s s' s'' : Stratum t} {Z' : SemiSSet.{u'}} {P' : Generators.{v', u'} Z'}
+  {Abar' : Triple P' → Type w'} {F : Triple P → Triple P'}
 
 /-- The place of an index over `s`, a place above `s`. -/
 def place (a : atlasIndex Abar s) : t.Place := a.fst.val
@@ -636,13 +643,113 @@ lemma heq_of_stratum_heq {t t' : Triple P} (ht : t = t') {s : Stratum t} {s' : S
   obtain rfl := eq_of_heq hs
   exact heq_of_eq (atlasIndex.ext (eq_of_heq hp) hsnd)
 
+/-! #### Relabelling indices along a map of places -/
+
+section relabel
+
+/-- For a map of triples `F`, an injective map `φ` of the places of `t` to those of `t'` that
+sends each place `x` to one with triple `F x.triple` and carries the places above `s` to places
+above `u`, and embeddings `eA T : Abar T ↪ Abar' (F T)`, the embedding of the index set over `s`
+for `Abar` into that over `u` for `Abar'`: a place `x` goes to `φ x`, and its index of `Abar` is
+mapped by `eA` at the triple of `x`. -/
+def relabel {t' : Triple P'} {s : Stratum t} {u : Stratum t'} (φ : t.Place → t'.Place)
+    (hφ : Function.Injective φ) (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
+    (hF : ∀ x, (φ x).triple = F x.triple) (eA : ∀ T, Abar T ↪ Abar' (F T)) :
+    atlasIndex Abar s ↪ atlasIndex Abar' u :=
+  .sigmaMap (Function.Embedding.subtypeMap ⟨φ, hφ⟩ hs) fun x ↦
+    (eA x.val.triple).trans (Equiv.cast (congrArg Abar' (hF x.val).symm)).toEmbedding
+
+variable {t' : Triple P'} {φ : t.Place → t'.Place} {hφ : Function.Injective φ}
+  {hF : ∀ x, (φ x).triple = F x.triple} {eA : ∀ T, Abar T ↪ Abar' (F T)}
+
+@[simp]
+lemma place_relabel {s : Stratum t} {u : Stratum t'}
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove) (a : atlasIndex Abar s) :
+    (relabel φ hφ hs hF eA a).place = φ a.place := (rfl)
+
+/-- The index of `Abar'` of a relabelled index is the image under `eA` of its index of
+`Abar`. -/
+lemma snd_relabel_heq {s : Stratum t} {u : Stratum t'}
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove) (a : atlasIndex Abar s) :
+    (relabel φ hφ hs hF eA a).snd ≍ eA _ a.snd :=
+  cast_heq _ _
+
+/-- Indices with places of the same triple and the same index of `Abar`, relabelled along two
+maps of places for the same `F` and `eA`, have the same index of `Abar'`. -/
+lemma snd_relabel_heq_snd_relabel {t₀ : Triple P} {t₀' : Triple P'} {φ₀ : t₀.Place → t₀'.Place}
+    {hφ₀ : Function.Injective φ₀} {hF₀ : ∀ x, (φ₀ x).triple = F x.triple} {s : Stratum t}
+    {u : Stratum t'} {s₀ : Stratum t₀} {u₀ : Stratum t₀'}
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
+    (hs₀ : Set.MapsTo φ₀ s₀.placesAbove u₀.placesAbove) {a : atlasIndex Abar s}
+    {b : atlasIndex Abar s₀} (hT : a.place.triple = b.place.triple) (hsnd : a.snd ≍ b.snd) :
+    (relabel φ hφ hs hF eA a).snd ≍ (relabel φ₀ hφ₀ hs₀ hF₀ eA b).snd :=
+  (snd_relabel_heq hs a).trans ((congr_arg₂_heq (fun T (z : Abar T) ↦ eA T z) hT hsnd).trans
+    (snd_relabel_heq hs₀ b).symm)
+
+/-- Relabelling an index along maps of places `φ` and `φ''` that agree at every place, with
+embeddings `eA` and `eA''` that agree at every index, into strata `u ≍ u''` over equal triples,
+gives the same index. -/
+lemma relabel_heq_relabel {t'' : Triple P'} {F'' : Triple P → Triple P'}
+    {φ'' : t.Place → t''.Place} {hφ'' : Function.Injective φ''}
+    {hF'' : ∀ x, (φ'' x).triple = F'' x.triple} {eA'' : ∀ T, Abar T ↪ Abar' (F'' T)}
+    {s : Stratum t} {u : Stratum t'} {u'' : Stratum t''} (ht : t' = t'') (hu : u ≍ u'')
+    (hφφ : ∀ x, φ x ≍ φ'' x) (heA : ∀ T (z : Abar T), eA T z ≍ eA'' T z)
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
+    (hs'' : Set.MapsTo φ'' s.placesAbove u''.placesAbove) (a : atlasIndex Abar s) :
+    relabel φ hφ hs hF eA a ≍ relabel φ'' hφ'' hs'' hF'' eA'' a :=
+  heq_of_stratum_heq ht hu (by rw [place_relabel, place_relabel]; exact hφφ _)
+    ((snd_relabel_heq hs a).trans ((heA _ _).trans (snd_relabel_heq hs'' a).symm))
+
+/-- Relabelling along the identity of places, with the identity embeddings, is the identity. -/
+lemma relabel_id {s : Stratum t} (hs : Set.MapsTo id s.placesAbove s.placesAbove) :
+    relabel (F := id) id Function.injective_id hs (fun _ ↦ rfl)
+      (fun T ↦ .refl (Abar T)) = .refl _ := by
+  ext a : 1
+  rw [Function.Embedding.refl_apply]
+  exact atlasIndex.ext (place_relabel ..) ((snd_relabel_heq ..).trans
+    (heq_of_eq (Function.Embedding.refl_apply ..)))
+
+section relabel_relabel
+
+universe w'' v'' u''
+
+variable {Z'' : SemiSSet.{u''}} {P'' : Generators.{v'', u''} Z''}
+  {Abar'' : Triple P'' → Type w''} {F' : Triple P' → Triple P''} {t'' : Triple P''}
+  {φ' : t'.Place → t''.Place} {hφ' : Function.Injective φ'}
+  {hF' : ∀ x, (φ' x).triple = F' x.triple} {eA' : ∀ T, Abar' T ↪ Abar'' (F' T)}
+
+/-- Relabelling twice is relabelling along the composite of the maps of places, with the
+composites of the embeddings. -/
+lemma relabel_relabel {s : Stratum t} {u : Stratum t'} {v : Stratum t''}
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
+    (hu : Set.MapsTo φ' u.placesAbove v.placesAbove) (a : atlasIndex Abar s) :
+    relabel φ' hφ' hu hF' eA' (relabel φ hφ hs hF eA a) =
+      relabel (F := F' ∘ F) (φ' ∘ φ) (hφ'.comp hφ) (hu.comp hs)
+        (fun x ↦ (hF' (φ x)).trans (congrArg F' (hF x))) (fun T ↦ (eA T).trans (eA' (F T)))
+        a :=
+  atlasIndex.ext (by rw [place_relabel, place_relabel, place_relabel, Function.comp_apply])
+    ((snd_relabel_heq hu _).trans
+      ((congr_arg₂_heq (fun T (z : Abar' T) ↦ eA' T z)
+        ((congrArg Triple.Place.triple (place_relabel hs a)).trans (hF _))
+        (snd_relabel_heq hs a)).trans
+        (snd_relabel_heq (eA := fun T ↦ (eA T).trans (eA' (F T))) (hu.comp hs) a).symm))
+
+end relabel_relabel
+
+end relabel
+
 /-! #### The inclusion for a larger stratum -/
 
 variable (Abar) in
 /-- For strata `s ≤ s'`, the index set over `s'` is a part of that over `s`, since the places
 above `s'` lie above `s` (`Stratum.placesAbove_anti`). -/
 def inclusion (hst : s ≤ s') : atlasIndex Abar s' ↪ atlasIndex Abar s :=
-  .sigmaMap ⟨Set.inclusion (placesAbove_anti hst), Set.inclusion_injective _⟩ fun _ ↦ .refl _
+  relabel (F := id) id Function.injective_id (placesAbove_anti hst) (fun _ ↦ rfl)
+    fun T ↦ .refl (Abar T)
+
+lemma inclusion_def (hst : s ≤ s') : inclusion Abar hst =
+    relabel (F := id) id Function.injective_id (placesAbove_anti hst) (fun _ ↦ rfl)
+      (fun T ↦ .refl (Abar T)) := (rfl)
 
 @[simp]
 lemma place_inclusion (hst : s ≤ s') (a : atlasIndex Abar s') :
@@ -654,10 +761,8 @@ lemma snd_inclusion (hst : s ≤ s') (a : atlasIndex Abar s') :
       (rfl)
 
 @[simp]
-lemma inclusion_refl : inclusion Abar (le_refl s) = .refl _ := by
-  ext a : 1
-  rw [Function.Embedding.refl_apply]
-  ext : 1 <;> simp
+lemma inclusion_refl : inclusion Abar (le_refl s) = .refl _ :=
+  relabel_id (Set.mapsTo_id _)
 
 @[simp]
 lemma inclusion_inclusion (hst : s ≤ s') (hst' : s' ≤ s'') (a : atlasIndex Abar s'') :
@@ -667,6 +772,25 @@ lemma inclusion_inclusion (hst : s ≤ s') (hst' : s' ≤ s'') (a : atlasIndex A
 lemma inclusion_trans (hst : s ≤ s') (hst' : s' ≤ s'') :
     (inclusion Abar hst').trans (inclusion Abar hst) = inclusion Abar (hst.trans hst') :=
   DFunLike.ext _ _ (inclusion_inclusion hst hst')
+
+section relabel
+
+variable {t' : Triple P'} {φ : t.Place → t'.Place} {hφ : Function.Injective φ}
+  {hF : ∀ x, (φ x).triple = F x.triple} {eA : ∀ T, Abar T ↪ Abar' (F T)}
+
+/-- Relabelling indices commutes with the inclusions for larger strata. -/
+lemma relabel_inclusion {s₀ s : Stratum t} {u₀ u : Stratum t'}
+    (hs₀ : Set.MapsTo φ s₀.placesAbove u₀.placesAbove)
+    (hs : Set.MapsTo φ s.placesAbove u.placesAbove) (h : s₀ ≤ s) (h' : u₀ ≤ u)
+    (a : atlasIndex Abar s) :
+    relabel φ hφ hs₀ hF eA (inclusion Abar h a) =
+      inclusion Abar' h' (relabel φ hφ hs hF eA a) :=
+  atlasIndex.ext (by rw [place_relabel, place_inclusion, place_inclusion, place_relabel])
+    ((snd_relabel_heq_snd_relabel hs₀ hs (by rw [place_inclusion])
+      ((heq_of_eq (snd_inclusion ..)).trans (cast_heq _ _))).trans
+      ((heq_of_eq (snd_inclusion ..)).trans (cast_heq _ _)).symm)
+
+end relabel
 
 /-! #### The inclusion along an embedding of simplices -/
 
@@ -682,10 +806,14 @@ and strata `s` of `t'` and `u` of `t` such that `Triple.Place.map f hf` carries 
 along `f` (`Triple.Place.map`), and keeps its triple (`Triple.Place.triple_map`). -/
 def map (hs : Set.MapsTo (Triple.Place.map f hf) s.placesAbove u.placesAbove) :
     atlasIndex Abar s ↪ atlasIndex Abar u :=
-  .sigmaMap (Function.Embedding.subtypeMap ⟨_, Triple.Place.map_injective f hf⟩ hs)
-    fun x ↦ (Equiv.cast (congrArg Abar (Triple.Place.triple_map f hf x.val).symm)).toEmbedding
+  relabel (F := id) (Triple.Place.map f hf) (Triple.Place.map_injective f hf) hs
+    (Triple.Place.triple_map f hf) fun T ↦ .refl (Abar T)
 
 variable (hs : Set.MapsTo (Triple.Place.map f hf) s.placesAbove u.placesAbove)
+
+lemma map_def : map Abar f hf hs =
+    relabel (F := id) (Triple.Place.map f hf) (Triple.Place.map_injective f hf) hs
+      (Triple.Place.triple_map f hf) (fun T ↦ .refl (Abar T)) := (rfl)
 
 @[simp]
 lemma place_map (a : atlasIndex Abar s) :
@@ -700,8 +828,8 @@ lemma snd_map (a : atlasIndex Abar s) :
 strata. -/
 lemma map_inclusion (hs' : Set.MapsTo (Triple.Place.map f hf) s'.placesAbove u'.placesAbove)
     (hss' : s ≤ s') (huu' : u ≤ u') (a : atlasIndex Abar s') :
-    map Abar f hf hs (inclusion Abar hss' a) = inclusion Abar huu' (map Abar f hf hs' a) := by
-  ext : 1 <;> simp
+    map Abar f hf hs (inclusion Abar hss' a) = inclusion Abar huu' (map Abar f hf hs' a) :=
+  relabel_inclusion ..
 
 end map
 
@@ -823,65 +951,12 @@ lemma prodInclusion_inclusion (h : t.IsProd t₁ t₂) {s₁ s₁' : Stratum t�
   · exact map_inclusion ..
   · exact map_inclusion ..
 
-/-! #### Relabelling indices along a map of places -/
+/-! #### Relabelling and the inclusions along embeddings of simplices -/
 
 section relabel
 
-universe w' v' u'
-
-variable {Z' : SemiSSet.{u'}} {P' : Generators.{v', u'} Z'} {Abar' : Triple P' → Type w'}
-  {F : Triple P → Triple P'}
-
-/-- For a map of triples `F`, an injective map `φ` of the places of `t` to those of `t'` that
-sends each place `x` to one with triple `F x.triple` and carries the places above `s` to places
-above `u`, and embeddings `eA T : Abar T ↪ Abar' (F T)`, the embedding of the index set over `s`
-for `Abar` into that over `u` for `Abar'`: a place `x` goes to `φ x`, and its index of `Abar` is
-mapped by `eA` at the triple of `x`. -/
-def relabel {t' : Triple P'} {s : Stratum t} {u : Stratum t'} (φ : t.Place → t'.Place)
-    (hφ : Function.Injective φ) (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
-    (hF : ∀ x, (φ x).triple = F x.triple) (eA : ∀ T, Abar T ↪ Abar' (F T)) :
-    atlasIndex Abar s ↪ atlasIndex Abar' u :=
-  .sigmaMap (Function.Embedding.subtypeMap ⟨φ, hφ⟩ hs) fun x ↦
-    (eA x.val.triple).trans (Equiv.cast (congrArg Abar' (hF x.val).symm)).toEmbedding
-
 variable {t' : Triple P'} {φ : t.Place → t'.Place} {hφ : Function.Injective φ}
   {hF : ∀ x, (φ x).triple = F x.triple} {eA : ∀ T, Abar T ↪ Abar' (F T)}
-
-@[simp]
-lemma place_relabel {s : Stratum t} {u : Stratum t'}
-    (hs : Set.MapsTo φ s.placesAbove u.placesAbove) (a : atlasIndex Abar s) :
-    (relabel φ hφ hs hF eA a).place = φ a.place := (rfl)
-
-/-- The index of `Abar'` of a relabelled index is the image under `eA` of its index of
-`Abar`. -/
-lemma snd_relabel_heq {s : Stratum t} {u : Stratum t'}
-    (hs : Set.MapsTo φ s.placesAbove u.placesAbove) (a : atlasIndex Abar s) :
-    (relabel φ hφ hs hF eA a).snd ≍ eA _ a.snd :=
-  cast_heq _ _
-
-/-- Indices with places of the same triple and the same index of `Abar`, relabelled along two
-maps of places for the same `F` and `eA`, have the same index of `Abar'`. -/
-lemma snd_relabel_heq_snd_relabel {t₀ : Triple P} {t₀' : Triple P'} {φ₀ : t₀.Place → t₀'.Place}
-    {hφ₀ : Function.Injective φ₀} {hF₀ : ∀ x, (φ₀ x).triple = F x.triple} {s : Stratum t}
-    {u : Stratum t'} {s₀ : Stratum t₀} {u₀ : Stratum t₀'}
-    (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
-    (hs₀ : Set.MapsTo φ₀ s₀.placesAbove u₀.placesAbove) {a : atlasIndex Abar s}
-    {b : atlasIndex Abar s₀} (hT : a.place.triple = b.place.triple) (hsnd : a.snd ≍ b.snd) :
-    (relabel φ hφ hs hF eA a).snd ≍ (relabel φ₀ hφ₀ hs₀ hF₀ eA b).snd :=
-  (snd_relabel_heq hs a).trans ((congr_arg₂_heq (fun T (z : Abar T) ↦ eA T z) hT hsnd).trans
-    (snd_relabel_heq hs₀ b).symm)
-
-/-- Relabelling indices commutes with the inclusions for larger strata. -/
-lemma relabel_inclusion {s₀ s : Stratum t} {u₀ u : Stratum t'}
-    (hs₀ : Set.MapsTo φ s₀.placesAbove u₀.placesAbove)
-    (hs : Set.MapsTo φ s.placesAbove u.placesAbove) (h : s₀ ≤ s) (h' : u₀ ≤ u)
-    (a : atlasIndex Abar s) :
-    relabel φ hφ hs₀ hF eA (inclusion Abar h a) =
-      inclusion Abar' h' (relabel φ hφ hs hF eA a) :=
-  atlasIndex.ext (by rw [place_relabel, place_inclusion, place_inclusion, place_relabel])
-    ((snd_relabel_heq_snd_relabel hs₀ hs (by rw [place_inclusion])
-      ((heq_of_eq (snd_inclusion ..)).trans (cast_heq _ _))).trans
-      ((heq_of_eq (snd_inclusion ..)).trans (cast_heq _ _)).symm)
 
 variable {t₀ : Triple P} {t₀' : Triple P'} {φ₀ : t₀.Place → t₀'.Place}
   {hφ₀ : Function.Injective φ₀} {hF₀ : ∀ x, (φ₀ x).triple = F x.triple}
