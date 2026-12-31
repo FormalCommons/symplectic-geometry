@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.Circle.Basic
+import TauCeti.Topology.Homeomorph.ULift
 
 /-!
 # The lifted circle as the unit circle of the lifted complex line
@@ -27,17 +28,17 @@ universe w
 of `Circle.homeomorphSphere`. -/
 noncomputable def uliftHomeomorphSphere : ULift.{w} Circle ≃ₜ sphere (0 : ULift.{w} ℂ) 1 :=
   (Homeomorph.ulift.trans homeomorphSphere).trans
-    (Homeomorph.ulift.subtype fun x ↦ by simp [Homeomorph.ulift]).symm
+    (Homeomorph.ulift.subtype fun x ↦ by simp).symm
 
 @[simp]
 lemma coe_uliftHomeomorphSphere_apply (z : ULift.{w} Circle) :
     (uliftHomeomorphSphere z : ULift.{w} ℂ) = ULift.up (z.down : ℂ) := by
-  simp [uliftHomeomorphSphere, Homeomorph.ulift]
+  simp [uliftHomeomorphSphere]
 
 @[simp]
 lemma coe_down_uliftHomeomorphSphere_symm_apply (x : sphere (0 : ULift.{w} ℂ) 1) :
     ((uliftHomeomorphSphere.symm x).down : ℂ) = (x : ULift.{w} ℂ).down := by
-  simp [uliftHomeomorphSphere, Homeomorph.ulift]
+  simp [uliftHomeomorphSphere]
 
 end Circle
 

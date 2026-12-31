@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.TwoBlocks
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Tendsto
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.LevelProjection
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 
@@ -367,9 +366,8 @@ theorem eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientatio
   -- `Nₙ` tends to `N₀`, and splits along `K' ⊕ range jC`.
   have hNt : Tendsto N atTop (𝓝 (τ₀.symm ⟨_, hg₀⟩)) :=
     hy.tendsto_symm_apply_of_continuousAt_mvfderiv_chart he₀ hy₀e τ₀ τ hF hFτ₀ hFτ
-      ((contMDiffAt_of_mem_maximalAtlas he₀ hy₀e).continuousAt_mvfderiv_apply (g := id)
-        (V := fun x ↦ -mgradient 𝓘(ℝ, E) f x)
-        (((contMDiff_neg_mgradient_one hf) y₀).of_le zero_le_one) le_rfl) hg₀ hgn
+      ((contMDiffAt_of_mem_maximalAtlas he₀ hy₀e).continuousAt_mvfderiv_apply_neg_mgradient
+        ((hf.of_le one_le_two) y₀)) hg₀ hgn
   obtain ⟨κm, hκmK, hκmt, hsub⟩ := Submodule.exists_tendsto_and_sub_mem_of_isCompl hC hN₀K hNt
   choose γm hγm using fun n ↦ LinearMap.mem_range.1 (neg_mem (hsub n))
   have hvn (n : ℕ) : τ n (κm n - jC (γm n)) = ⟨_, hgn n⟩ := by
