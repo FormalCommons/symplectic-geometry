@@ -189,7 +189,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Finite s]
         let σ := Equiv.subtypeSubtypeEquivSubtypeInter (fun b ↦ l b = a) (fun b ↦ q b = p)
         let k₁ : {p : ℝ × ℝ // 1 < Nat.card {b : {b // l b = a} // q b = p}} :=
           ⟨p, by rwa [Nat.card_congr σ]⟩
-        obtain ⟨hR, hP⟩ := hP₁ k₁
+        obtain ⟨hR, hP, -⟩ := hP₁ k₁
         obtain ⟨ιP', hP', hrange⟩ := hP.exists_map_equiv G.inl σ (ρ := fun b ↦ ιS b (S b).root)
           (fun b ↦ by rw [Equiv.subtypeSubtypeEquivSubtypeInter_apply_coe, hS₁ _ b.val.property])
         refine ⟨P₁ k₁, σ.symm.toEmbedding.trans (e₁ k₁), c₁ k₁, ε₁ k₁, ιP',
