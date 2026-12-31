@@ -482,6 +482,18 @@ theorem mem_plumbedDomain_iff {σ : (c.fibre b₀).Flag × Bool → ℂ} {τ : (
 theorem plumbedDomain_zero (σ : (c.fibre b₀).Flag × Bool → ℂ) : ζ.plumbedDomain σ 0 = .univ :=
   Set.eq_univ_of_forall fun _ _ h ↦ (h rfl).elim
 
+/-- For `‖σ e‖ < 1` and `‖τ f‖ < 1`, a point outside the discs of radius `2` at the branches lies
+in the plumbed domain: the closed disc of radius `‖τ e.1‖` about `σ e` lies in the closed disc of
+radius `2` about `0`. -/
+theorem mem_plumbedDomain_of_forall_notMem_disc {σ : (c.fibre b₀).Flag × Bool → ℂ}
+    {τ : (c.fibre b₀).Flag → ℂ} (hσ : ∀ e, ‖σ e‖ < 1) (hτ : ∀ f, ‖τ f‖ < 1)
+    {z : Σ i, (c.fibre b₀).X i} (hz : ∀ e, z ∉ ζ.disc e) : z ∈ ζ.plumbedDomain σ τ := by
+  refine fun e _ hmem ↦ hz e ?_
+  rw [disc_def]
+  refine Set.image_mono (Metric.closedBall_subset_closedBall' ?_) hmem
+  rw [dist_zero_right]
+  linarith [hσ e, hτ e.1]
+
 /-- **The thick domain** of the parameters `(σ, τ)`: the points of the normalization that lie in
 no open disc `pt e '' ball (σ e) √‖τ e.1‖` of a branch `e` whose node is glued, `τ e.1 ≠ 0`.
 Of the two points `σ e + u` and `σ e' + u'` with `u * u' = τ e.1` that a neck identifies, one
