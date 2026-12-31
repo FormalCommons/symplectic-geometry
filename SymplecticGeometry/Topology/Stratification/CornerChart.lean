@@ -11,6 +11,7 @@ import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
+import SymplecticGeometry.Data.Set.CovBy
 import SymplecticGeometry.Topology.Instances.NNReal.Lemmas
 import TauCeti.Topology.Homeomorph.Prod
 
@@ -189,16 +190,9 @@ theorem isCornerChartedOn_support (ι : Type*) [Finite ι] (N : ℕ) :
   classical
   intro x _
   set s := Function.support x.1
-  have hφ : Function.Bijective
-      fun i : {i // i ∉ s} ↦
-        (⟨insert i.val s, covBy_insert i.property⟩ : {t : Set ι // s ⋖ t}) := by
-    refine ⟨fun i j h ↦ Subtype.ext ?_, fun t ↦ ?_⟩
-    · have h' : insert i.val s = insert j.val s := congrArg Subtype.val h
-      have hi : i.val ∈ insert j.val s := h' ▸ mem_insert _ _
-      exact (mem_insert_iff.1 hi).resolve_right i.property
-    · obtain ⟨i, hi, ht⟩ := t.property.exists_set_insert
-      exact ⟨⟨i, hi⟩, Subtype.ext ht⟩
-  set φ := Equiv.ofBijective _ hφ
+  -- The chart keeps the coordinates off `s`, indexed by the covers of `s`, and sends those in
+  -- `s` through `ℝ≥0 → ℝ` into the Euclidean factor.
+  let φ := s.covByEquiv
   let e₁ := (Homeomorph.piEquivPiSubtypeProd (· ∈ s) fun _ ↦ ℝ≥0).prodCongr
     (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))
   let e₂ := ((OpenPartialHomeomorph.pi fun _ : {i // i ∈ s} ↦
@@ -220,20 +214,19 @@ theorem isCornerChartedOn_support (ι : Type*) [Finite ι] (N : ℕ) :
   have happly (y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N)) (i : {i // i ∉ s}) :
       (e y).1 (φ i) = y.1 i := by
     simp [e, e₁, e₂, e₃]
-  have hval (i : {i // i ∉ s}) : (φ i).val = insert i.val s := by
-    simp [φ]
   refine ⟨Finite.of_equiv _ φ, Nat.card ({i // i ∈ s} ⊕ Fin N), ?_, e, ?_, subset_univ _,
     fun y hy ↦ ?_⟩
-  · have hc := Nat.card_congr (Equiv.sumCompl (· ∈ s))
-    rw [Nat.card_sum] at hc
+  · have hc : Nat.card {i // i ∈ s} + Nat.card ↥sᶜ = Nat.card ι := by
+      rw [← Nat.card_sum]; exact Nat.card_congr (Equiv.Set.sumCompl s)
     rw [← Nat.card_congr φ, Nat.card_sum, Nat.card_eq_fintype_card (α := Fin N), Fintype.card_fin]
     omega
   · rw [hsource]
     exact fun i hi ↦ pos_iff_ne_zero.2 (Function.mem_support.1 hi)
+  -- The condition on covers, read off the coordinates off `s`.
   rw [hsource] at hy
   refine ⟨fun i hi ↦ Function.mem_support.2 (hy i hi).ne', fun u hsu ↦ ?_⟩
   rw [← φ.forall_congr_right]
-  simp only [Function.mem_support, happly, hval]
+  simp only [Function.mem_support, happly, φ, Set.coe_covByEquiv_apply]
   refine ⟨fun h i hi ↦ insert_subset (h (Function.mem_support.2 hi)) hsu, fun h j hj ↦ ?_⟩
   by_cases hjs : j ∈ s
   · exact hsu hjs
