@@ -115,41 +115,9 @@ theorem restrictNormalIso_footprintMap :
             (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
           (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))).map
-            ((sheafCompose _ (ihom (ModuleCat.of k
-                (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-                (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                    (f := ofHom (ContinuousMap.subtypeVal
-                      ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
-                        (σ.restrictAtlas s).regLocusSlice h)))
-                    (g := ofHom (ContinuousMap.subtypeVal
-                      ((σ.restrictCellLikeStratification s).regStratumIic J t))) rfl).app
-                    _).hom ≫
-                  ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                    (f := ofHom
-                      ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
-                    (g := ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)))
-                    (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
-              (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-                  (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-                  (ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h
-                    t))).inv.app _ ≫
-              (Sheaf.pullback (ModuleCat.{u} k)
-                  (ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h
-                    t))).map
-                ((σ.restrictAtlas s).regLocusSliceNormalOrientationIso k h).hom ≫
-              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                  (f := ofHom ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h
-                    t))
-                  (g := ofHom ((σ.restrictAtlas s).regLocusSliceFootprint h)) rfl).app _).hom ≫
-              ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                  (f := ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h
-                    ((σ.restrictCellLikeStratification
-                      s).regLocusSliceFootprint_mem_regStratumIic_iff h t)))
-                  (g := ofHom (ContinuousMap.subtypeVal
-                    ((σ.restrictCellLikeStratification s).regStratumIic I t)))
-                  ((σ.restrictCellLikeStratification
-                      s).regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t).symm).app
-                  _).inv) ≫
+            ((σ.restrictAtlas s).regLocusSliceInterNormalOrientationIso k h
+              ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff
+                h t)).hom ≫
           (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
             (ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h
               ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff
@@ -350,9 +318,7 @@ noncomputable def restrict : (σ.restrictCellLikeStratification s).Orientation k
   coboundary := o.restrictCoboundary s
   normalIso I t := o.restrictNormalIso s I t
   normalIso_isHom I t := o.isHom_restrictNormalIso_hom s I t
-  normalIso_footprintMap h t := by
-    rw [regLocusSliceInterNormalOrientationIso_hom]
-    exact o.restrictNormalIso_footprintMap s h t
+  normalIso_footprintMap h t := o.restrictNormalIso_footprintMap s h t
   normalIso_coboundary I _ _ htt' hdim := o.restrictNormalIso_coboundary s I htt' hdim
 
 /-- The line of `t ≤ s` in the restriction of `o` to the closed stratum of `s` is
