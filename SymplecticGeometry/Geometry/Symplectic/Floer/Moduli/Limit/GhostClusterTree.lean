@@ -662,8 +662,9 @@ theorem tendsto_smul_center_add_smul_sub_center_of_isAncestor
   rw [add_sub_right_comm, smul_add, smul_smul, div_eq_inv_mul]
 
 /-- **Points of two constant levels are eventually distinct.** Let `x` and `x'` be constant
-levels and `w ν → w'`, `v ν → v'` points of the plane, where `w'` is the place `T.w b` of no
-child `b` of `x` and `v'` that of no child of `x'`. Unless `x = x'` and `w' = v'`, the points
+levels and `w ν → w'`, `v ν → v'` points of the plane, where `w'` differs from the place
+`T.w b` of each child `b` of `x` that is an ancestor of `x'`, and `v'` from the place of each
+child of `x'` that is an ancestor of `x`. Unless `x = x'` and `w' = v'`, the points
 `c x + ε x • w` and `c x' + ε x' • v` are eventually distinct along `φ`.
 
 Rescaled by the scales of the lowest common ancestor of `x` and `x'`, the two points tend to
@@ -675,7 +676,8 @@ the proof of Theorem 5.3.1 of [McDuffSalamon2012]. -/
 theorem eventually_center_add_smul_ne (h : T.IsRescalingTree z q φ e c ε) {x x' : T.ι}
     (hx : x ∉ range e) (hx' : x' ∉ range e) {w v : ℕ → ℝ × ℝ} {w' v' : ℝ × ℝ}
     (hw : Tendsto w atTop (𝓝 w')) (hv : Tendsto v atTop (𝓝 v'))
-    (hw' : ∀ b, T.parent b = some x → w' ≠ T.w b) (hv' : ∀ b, T.parent b = some x' → v' ≠ T.w b)
+    (hw' : ∀ b, T.parent b = some x → IsAncestor T.parent b x' → w' ≠ T.w b)
+    (hv' : ∀ b, T.parent b = some x' → IsAncestor T.parent b x → v' ≠ T.w b)
     (hne : x ≠ x' ∨ w' ≠ v') :
     ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ν ≠ c x' (φ ν) + ε x' (φ ν) • v ν := by
   set P := fun ν ↦ c x (φ ν) + ε x (φ ν) • w ν
@@ -696,11 +698,11 @@ theorem eventually_center_add_smul_ne (h : T.IsRescalingTree z q φ e c ε) {x x
   · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hxx' with rfl | ⟨b, hb, hbx'⟩
     · exact hsep (hown hx hw) (hown hx hv) (hne.resolve_left (not_not.2 rfl))
     · exact hsep (hown hx hw)
-        (h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx' hx' hv) (hw' b hb)
+        (h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx' hx' hv) (hw' b hb hbx')
   · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hx'x with rfl | ⟨b, hb, hbx⟩
     · exact hsep (hown hx' hw) (hown hx' hv) (hne.resolve_left (not_not.2 rfl))
     · exact hsep (h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx hx hw)
-        (hown hx' hv) (hv' b hb).symm
+        (hown hx' hv) (hv' b hb hbx).symm
   · exact hsep (h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb hbx hx hw)
       (h.tendsto_smul_center_add_smul_sub_center_of_isAncestor hb' hb'x' hx' hv)
       fun hbb ↦ hbb' (T.injOn_w y hb hb' hbb)
