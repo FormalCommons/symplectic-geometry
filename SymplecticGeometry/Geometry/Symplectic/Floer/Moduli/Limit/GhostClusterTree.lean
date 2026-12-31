@@ -80,6 +80,9 @@ its limit configuration has two points at distance one.
   `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.tendsto_apply`: in such a tree, the
   centres of every constant level, the points near them at a convergent rescaled position, and the
   points `z a` all tend to the limit point.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.nonempty`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eq_of_tendsto`: such a tree has
+  points, so its limit point is the limit of its points.
 * `BubbleLevelTree.IsRescalingTree.tendsto_smul_sub_center_of_isAncestor`,
   `BubbleLevelTree.IsRescalingTree.tendsto_smul_center_add_smul_sub_center_of_isAncestor`:
   seen from a level `y`, with its centre and scale, points whose rescaled differences with the
@@ -614,6 +617,23 @@ theorem tendsto_apply (h : T.IsRescalingTree z q φ e c ε) (a : s) :
   have hj' := h.notMem_range_of_parent_apply_eq_some hj
   refine (h.tendsto_center_add_smul hj' (h.tendsto_point hj)).congr fun ν ↦ ?_
   rw [smul_inv_smul₀ (h.scale_pos hj' _).ne', add_sub_cancel]
+
+/-- **A tree of rescaled differences has points.** Below every constant level there is an element
+of `s`: a constant level has a child, and the levels cannot go down forever. -/
+theorem nonempty (h : T.IsRescalingTree z q φ e c ε) : Nonempty s := by
+  refine T.wellFounded_parent.induction (C := fun _ ↦ Nonempty s) T.root fun j ih ↦ ?_
+  by_cases hj : j ∈ range e
+  · obtain ⟨a, -⟩ := hj
+    exact ⟨a⟩
+  · obtain ⟨⟨i, hi⟩⟩ := (Nat.card_pos_iff.1 (zero_lt_two.trans_le (h.two_le_natCard hj))).1
+    exact ih i hi
+
+/-- **The limit point is that of the points.** If the points `z a` all tend to `q'` along `φ`,
+then `q'` is the limit point `q` of the tree. -/
+theorem eq_of_tendsto (h : T.IsRescalingTree z q φ e c ε) {q' : ℝ × ℝ}
+    (hz : ∀ a, Tendsto (fun ν ↦ z a (φ ν)) atTop (𝓝 q')) : q = q' := by
+  obtain ⟨a⟩ := h.nonempty
+  exact tendsto_nhds_unique (h.tendsto_apply a) (hz a)
 
 /-- **Rescaled differences at a constant level, seen from its parent.** If `b` is a constant
 level with parent `y` and the differences of points `P ν` and the centres of `b`, rescaled by the

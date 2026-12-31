@@ -37,6 +37,14 @@ in `Q` needs to be left out. The proofs follow those of
 `ChainLimit.tendstoLocallyUniformly_u_sourcePoint_inl_center_add_smul`, which treat the points
 of a level of a tree of spheres at a bubbling point in place of the points of a level of `B`.
 
+The last section reads this limit on the tree of `B` at a point of attachment over `z ∈ h.P i`.
+There the points of `Q` are the lifts, so they tend to `z`, and `wQ = z`
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eq_of_tendsto`); `z` is not over a
+bubbling point (`ChainLimit.fract_notMem_Z_of_mem_P`). The field
+`ChainLimit.isLevelSourceOfNotMem_of_mem_P` maps the constant levels of `Q` to levels of that tree
+with the constant sphere at `B.cylinderMap i wQ`, so the limit above is the value of the sphere of
+the image level, at every point.
+
 ## Main results
 
 * `ChainLimit.tendstoLocallyUniformly_u_levelPoint_center_add_smul`: after `e`, the maps of the
@@ -44,6 +52,10 @@ of a level of a tree of spheres at a bubbling point in place of the points of a 
   `w` on the whole plane.
 * `ChainLimit.tendsto_u_levelPoint_center_add_smul`: for `w ν → w'`, the maps of the `y ν` at the
   points of `x` at `w ν` tend to `B.cylinderMap i wQ`.
+* `ChainLimit.tendstoLocallyUniformly_u_levelPoint_center_add_smul_sphere`,
+  `ChainLimit.tendsto_u_levelPoint_center_add_smul_sphere`: over `z ∈ h.P i`, when the points of
+  `Q` tend to `z` and its constant levels are mapped with the constant value `B.cylinderMap i wQ`,
+  the same maps converge to the sphere of the image of `x`.
 
 ## References
 
@@ -106,6 +118,64 @@ theorem tendsto_u_levelPoint_center_add_smul (he : IsInducing e) {i : Fin (B.k +
   rw [he.tendsto_nhds_iff]
   exact (h.tendstoLocallyUniformly_u_levelPoint_center_add_smul he.continuous hQ hx
     hwQ).tendsto_comp continuousAt_const hw
+
+/-- **A point of `h.P i` is not over a bubbling point.** It lies in the strip `ℝ × [0, 1)`, so it
+is its own representative there, and `h.P i` and `h.Z i` are disjoint. -/
+theorem fract_notMem_Z_of_mem_P {i : Fin (B.k + 1)} {z : ℝ × ℝ} (hz : z ∈ h.P i) :
+    (z.1, Int.fract z.2) ∉ h.Z i := by
+  have hz' := (h.subset_univ_prod_Ico i (Finset.mem_coe.2 (Finset.mem_union_right _ hz))).2
+  rw [Int.fract_eq_self.2 hz']
+  exact Finset.disjoint_right.1 (h.disjoint_Z_P i) hz
+
+/-! ### Ghost levels over a point of attachment that does not bubble -/
+
+section Ghost
+
+open Complex (equivRealProdCLM)
+
+variable {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {A : Option R.ι}
+  {m : M} {ιQ : {x // x ∉ range eQ} → R.ι}
+
+/-- **The maps at the points of a ghost level converge to its sphere, locally uniformly.** Let `e`
+be continuous, `z ∈ h.P i`, and `Q` a tree of rescaled differences along `id`, with centres `cQ`
+and scales `εQ`, of points `zQ a` that tend to `z`. Let `ιQ` map the constant levels of `Q` into
+the levels of a tree `R` with spheres `U`, with constant value `m = B.cylinderMap i wQ`
+(`BubbleLevelTree.IsConstLevelsMap`), as `ChainLimit.isLevelSourceOfNotMem_of_mem_P` gives them
+for the lifts of the points of attachment of the roots at `z`. Then for each constant level `x`
+of `Q`, after `e`, the maps `w ↦ (y ν).u (h.levelPoint i (cQ x ν + εQ x ν • w) ν)` converge to the
+sphere of `ιQ x`, read on the plane through `Complex.equivRealProdCLM`, locally uniformly on the
+whole plane. -/
+theorem tendstoLocallyUniformly_u_levelPoint_center_add_smul_sphere (he : Continuous e)
+    {i : Fin (B.k + 1)} {z : ℝ × ℝ} (hz : z ∈ h.P i) (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hzQ : ∀ a, Tendsto (zQ a) atTop (𝓝 z)) (hR : R.IsConstLevelsMap U Q eQ A m ιQ)
+    (hm : m = B.cylinderMap i wQ) (x : {x // x ∉ range eQ}) :
+    TendstoLocallyUniformly (fun ν w ↦ e ((y ν).u (h.levelPoint i (cQ x ν + εQ x ν • w) ν)))
+      (fun w ↦ e (U (ιQ x) (equivRealProdCLM.symm w))) atTop := by
+  obtain rfl := hQ.eq_of_tendsto hzQ
+  rw [hR.sphere_eq x, hm]
+  exact h.tendstoLocallyUniformly_u_levelPoint_center_add_smul he hQ x.property
+    (h.fract_notMem_Z_of_mem_P hz)
+
+/-- **The maps at moving points of a ghost level converge to its sphere.** Let `e` be inducing,
+`z ∈ h.P i`, and `Q` a tree of rescaled differences along `id`, with centres `cQ` and scales `εQ`,
+of points `zQ a` that tend to `z`. Let `ιQ` map the constant levels of `Q` into the levels of a
+tree `R` with spheres `U`, with constant value `m = B.cylinderMap i wQ`
+(`BubbleLevelTree.IsConstLevelsMap`). Then for each constant level `x` of `Q` and points
+`w ν → w'`, the maps of the `y ν` at the points `h.levelPoint i (cQ x ν + εQ x ν • w ν) ν` tend to
+the value of the sphere of `ιQ x` at `w'`, read in `ℂ` through `Complex.equivRealProdCLM`; this
+value is `B.cylinderMap i z`. -/
+theorem tendsto_u_levelPoint_center_add_smul_sphere (he : IsInducing e) {i : Fin (B.k + 1)}
+    {z : ℝ × ℝ} (hz : z ∈ h.P i) (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    (hzQ : ∀ a, Tendsto (zQ a) atTop (𝓝 z)) (hR : R.IsConstLevelsMap U Q eQ A m ιQ)
+    (hm : m = B.cylinderMap i wQ) (x : {x // x ∉ range eQ}) {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ}
+    (hw : Tendsto w atTop (𝓝 w')) :
+    Tendsto (fun ν ↦ (y ν).u (h.levelPoint i (cQ x ν + εQ x ν • w ν) ν)) atTop
+      (𝓝 (U (ιQ x) (equivRealProdCLM.symm w'))) := by
+  obtain rfl := hQ.eq_of_tendsto hzQ
+  rw [hR.sphere_eq x, hm]
+  exact h.tendsto_u_levelPoint_center_add_smul he hQ x.property (h.fract_notMem_Z_of_mem_P hz) hw
+
+end Ghost
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
