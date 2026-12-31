@@ -235,6 +235,25 @@ theorem orientationRelBoundarySheaf_presheaf (hf : f ≠ 0) :
       (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).toPresheaf :=
   (rfl)
 
+/-- A section of the relative orientation sheaf over `U`, read as a section of the presheaf of the
+local homology K-presheaf (`orientationRelBoundarySheaf_presheaf`), has the same component at a
+compact `K ⊆ U` as when read as a section of the sheaf of `orientationRelBoundaryKSheaf`
+(`orientationRelBoundarySheaf_def`). -/
+@[reassoc]
+theorem eqToHom_orientationRelBoundarySheaf_presheaf_comp_kRestrict (hf : f ≠ 0) (U : Opens M)
+    (K : Compacts M) (hK : (K : Set M) ⊆ U) :
+    eqToHom (congrArg (fun P ↦ P.obj (Opposite.op U))
+          (orientationRelBoundarySheaf_presheaf k M hf)) ≫
+        (TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E)).kRestrict U K
+          hK =
+      haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+      eqToHom (congrArg (fun F ↦ F.presheaf.obj (Opposite.op U))
+          (orientationRelBoundarySheaf_def k M hf)) ≫
+        (orientationRelBoundaryKSheaf k M hf).obj.kRestrict U K hK :=
+  -- both `eqToHom`s are identities, and the K-presheaf of `orientationRelBoundaryKSheaf` is the
+  -- local homology K-presheaf by its definition
+  rfl
+
 end RelBoundary
 
 section Interior
