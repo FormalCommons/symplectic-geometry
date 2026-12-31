@@ -540,7 +540,7 @@ records.
 | `Topology/ImplicitAtlas/Circle/Basic.lean` | almost free actions, equivariant implicit atlases, local $S^1$-orientability |
 | `Topology/ImplicitAtlas/Circle/Chains/Basic.lean` | the cone model of equivariant chains: transfer, injectivity; the universal space and the Borel pairs are in `Topology/ImplicitAtlas/Circle/Chains/Borel/Basic.lean`, the product in `Topology/ImplicitAtlas/Circle/CrossProduct.lean`, the line bundle in `Topology/ImplicitAtlas/Circle/LineBundle/Basic.lean`, the Gysin sequence and the trivial action in `Topology/ImplicitAtlas/Circle/Gysin.lean`, the homotopy K-sheaf input in `Topology/ImplicitAtlas/Circle/LocalChains.lean`, and the homology comparison in `Topology/ImplicitAtlas/Circle/Chains/Homology.lean` |
 | `Topology/ImplicitAtlas/Circle/Orbit.lean` | vanishing of the Euler class near an almost free orbit, equivariant local homology of a manifold at an orbit |
-| `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
+| `Topology/ImplicitAtlas/Circle/VirtualComplex/Basic.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates; the model circle is in `Topology/PL/Triangulation/Circle.lean`; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
 | `AlgebraicTopology/ChainModel/Cell/Basic.lean` | cells: strata and their pseudomanifold conditions, orientation modules and incidence signs, faces, cylinders, the model circle, fundamental chains; collared cells and the extension of triangulations over them are in `AlgebraicTopology/ChainModel/Cell/Collar.lean`; products of cells, their symmetry and associator, and the faces of products are in `AlgebraicTopology/ChainModel/Cell/Prod/Basic.lean` |
@@ -650,7 +650,7 @@ namespace is named.
   with $\check H^0$ of the orbit with coefficients in the orientation sheaf
   (Pardon, Lemma 8.1.4, through part 67's duality).
 
-### `Circle/VirtualComplex.lean`
+### `Circle/VirtualComplex/Basic.lean`
 
 For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 
@@ -1343,7 +1343,7 @@ The steps, in building order:
       `MFSet.IsSaturated.exists_comp_eq_of_injective`. Here
       $F=ES^1$, the second factor of $E(X)$. No blockers.
    b. **The Thom cocycle on a fibre circle**,
-      `Circle/Chains/FibreCycle.lean`. For a circle pair
+      `Circle/Chains/FibreCycle/Basic.lean`. For a circle pair
       $P=(X,\emptyset)$, a point $v$ of $E(X)$ and `w`, let $a_v$ be the
       fundamental chain of `PLCell.circle` with orientation `w` pushed
       forward along $u\mapsto u\cdot v$, and $b$ the pushforward along
@@ -1479,7 +1479,7 @@ The steps, in building order:
 | equivariant atlas (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas` | `Circle/Basic.lean` |
 | local $S^1$-orientability (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.IsLocallyCircleOrientable` | `Circle/VirtualOrientation.lean` |
 | equivariant chains (`JD0AN`) | `SymplecticGeometry.circleChains` | `Circle/Chains/Basic.lean` |
-| equivariant virtual cochains and the square with $s_*$ (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.virtualComplex`, `.comparison_globalTrace` | `Circle/VirtualComplex.lean`, `Circle/VirtualComplex/Trace.lean` |
+| equivariant virtual cochains and the square with $s_*$ (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.virtualComplex`, `.comparison_globalTrace` | `Circle/VirtualComplex/Basic.lean`, `Circle/VirtualComplex/Trace.lean` |
 | calculation (`7D8SJ`, part 1) | `SymplecticGeometry.CircleEquivariantAtlas.virtualCohomologyIso` | `Circle/Localization.lean` |
 | vanishing on pulled-back classes (`7D8SJ`, part 2) | `SymplecticGeometry.CircleEquivariantAtlas.virtualClass_pullback_eq_zero` | `Circle/Localization.lean` |
 | dimension zero (`7D8SJ`, part 3) | `SymplecticGeometry.CircleEquivariantAtlas.virtualClass_eq_zero_of_dim_eq_zero` | `Circle/Localization.lean` |
@@ -1576,7 +1576,7 @@ by the building issues of the other parts named.
 4. **Local $S^1$-orientability.** `Circle/Basic.lean`. Blocked by 1 and
    part 68's `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`.
 5. **Orbits.** `Circle/Orbit.lean`. Blocked by 3 and part 67's duality.
-6. **Equivariant virtual complexes.** `Circle/VirtualComplex.lean`.
+6. **Equivariant virtual complexes.** `Circle/VirtualComplex/Basic.lean`.
    Blocked by 1 and 2.
 7. **Purity and the calculation.** `Circle/Localization.lean`, part 1.
    Blocked by 3–6 and parts 67 and 68 (`VirtualCohomology.lean`).

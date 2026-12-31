@@ -92,32 +92,32 @@ theorem negGradientTrajectorySlice_subset (p q : M) :
   rw [negGradientTrajectorySlice_def]
   exact inter_subset_left
 
-/-- **The level of the slice does not matter.** For `p ≠ q` and a value `c` with
+/-- **The level of the slice does not matter.** For a value `c` with
 `f q < c < f p`, sending a point of the middle-level slice from `p` to `q` to the point of its
 orbit under the negative gradient flow on the level `{f = c}` is a bijection onto
 `Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}`. -/
-theorem bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice (hpq : p ≠ q)
+theorem bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice
     (hc : f q < c ∧ c < f p) :
     BijOn (fun x ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c x) x)
       (negGradientTrajectorySlice g hf p q)
       ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
         {x | f x = c}) := by
   rw [negGradientTrajectorySlice_def]
-  exact bijOn_negGradientFlow_levelCrossingTime g hf hpq
+  exact bijOn_negGradientFlow_levelCrossingTime g hf
     ⟨by linarith [hc.1, hc.2], by linarith [hc.1, hc.2]⟩ hc
 
-/-- **Sums over the trajectories do not depend on the level.** For `p ≠ q`, a value `c` with
+/-- **Sums over the trajectories do not depend on the level.** For a value `c` with
 `f q < c < f p`, and a function `F` that is constant along the orbits of the points of the
 middle-level slice, the sum of `F` over the middle-level slice from `p` to `q` is its sum over
 `Wᵘ(p) ∩ Wˢ(q) ∩ {f = c}`. -/
 theorem finsum_mem_negGradientTrajectorySlice_eq_of_level {N : Type*} [AddCommMonoid N]
-    (F : M → N) (hpq : p ≠ q) (hc : f q < c ∧ c < f p)
+    (F : M → N) (hc : f q < c ∧ c < f p)
     (hF : ∀ z ∈ negGradientTrajectorySlice g hf p q, ∀ t, F (negGradientFlow g hf t z) = F z) :
     ∑ᶠ z ∈ negGradientTrajectorySlice g hf p q, F z =
       ∑ᶠ z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
         {x | f x = c}, F z :=
   finsum_mem_eq_of_bijOn _ (bijOn_negGradientFlow_levelCrossingTime_negGradientTrajectorySlice
-    g hf hpq hc) fun z hz ↦ (hF z hz _).symm
+    g hf hc) fun z hz ↦ (hF z hz _).symm
 
 namespace IsMorseSmaleGradient
 

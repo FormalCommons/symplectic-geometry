@@ -1049,11 +1049,10 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOf
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k J₁ J₂ hE χ).inv := by
     exact (Adjunction.homEquiv_unit _ _ _ _).symm.trans
       (homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom k J₁ J₂ hE χ)
-  have hbc := (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k) hsq).naturality
+  have hbc := TopCat.Sheaf.pullbackPushforwardBaseChange_naturality (ModuleCat.{w} k) hsq
     (eqToHom (congrArg (fun f ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) f).obj
       (orientationSheaf k N J₂)) (TopCat.isoOfHomeo_hom (X := TopCat.of N') (Y := TopCat.of N) χ)) ≫
       (orientationSheafPullbackIsoOfFinrankEq k J₁ J₂ hE χ).hom)
-  simp only [Functor.comp_map] at hbc
   have hu := (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
     (TopCat.isoOfHomeo (X := TopCat.of M') (Y := TopCat.of M) φ).hom).unit.naturality
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ ψ hψ).hom
