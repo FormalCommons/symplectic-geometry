@@ -11,6 +11,8 @@ public import SymplecticGeometry.CategoryTheory.Monoidal.Cartesian.CompHaus
 public import SymplecticGeometry.Logic.Basic
 public import TauCeti.Topology.Stratification.CellLike
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Boundary
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.FlowModule
+import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObjProd
 import SymplecticGeometry.Topology.Stratification.CellLike
 
 /-!
@@ -38,6 +40,16 @@ hold for the action of the generators.
   has finitely many strata (`finite_strata`).
 * `FlowCategoryDiagram.totalHomeomorph`: the product of the flow spaces of the factors of a
   stratum `s` is homeomorphic to the closed stratum `X t ^≤ s`.
+* `FlowCategoryDiagram.faceHomeomorph`, `FlowCategoryDiagram.prodHomeomorph`: a face map restricts
+  to a homeomorphism from the closed stratum of `s` onto the closed stratum of `s.face h`, and a
+  product map to one from the product of the closed strata of `s₁` and `s₂` onto the closed
+  stratum of `Stratum.prod h s₁ s₂`. They carry the stratum of a point through the order
+  isomorphisms `FlowModule.iicFaceOrderIso` and `FlowModule.iicProdOrderIso`
+  (`restrictPreimage_faceHomeomorph_apply`, `restrictPreimage_prodHomeomorph_apply`), and so
+  map the points whose stratum is not the top onto those whose stratum is not the top
+  (`preimage_faceHomeomorph_Iio`, `preimage_prodHomeomorph_Iio`). For strata `s ≤ s'`, the
+  closed stratum of `s` inside that of `s'` is identified with that of `s` by
+  `Homeomorph.Set.restrictPreimageIic`, through `OrderIso.IicIic`.
 * `Triple.translate`, `Stratum.translate`: the triple `(σ, h +ᵥ p, h +ᵥ q)`, and the stratum with
   translated generators, for maps `h +ᵥ ·` of the generators that add `a h` to their action.
   Translating strata is monotone (`Stratum.translate_mono`) and commutes with the strata of
@@ -182,6 +194,138 @@ noncomputable def totalHomeomorph {t : Triple D.P} (s : D.strata t) :
 @[simp]
 lemma coe_totalHomeomorph_apply {t : Triple D.P} (s : D.strata t) (x : D.X.totalObj s.val) :
     (D.totalHomeomorph s x : D.X.obj t) = D.X.totalMap s.val x := (rfl)
+
+/-! ### Homeomorphisms of closed strata -/
+
+section closedStrata
+
+variable {t t' t₁ t₂ : Triple D.P} {k : ℕ}
+
+/-- For a face map `h : t.IsFace k t'` and a stratum `s` of `D` at `t'`, the face map `D.X.face h`
+restricts to a homeomorphism from the closed stratum `X t' ^≤ s` onto the closed stratum
+`X t ^≤ s.face h` (`coe_faceHomeomorph_apply`). It is built from the homeomorphisms
+`totalHomeomorph` of the two closed strata with the product of the flow spaces of the factors,
+which are the same for `s` and its face (`FlowModule.totalObj_face`, `FlowModule.totalMap_face`).
+-/
+noncomputable def faceHomeomorph (h : t.IsFace k t') (s : D.strata t') :
+    (D.stratum t' ⁻¹' Set.Iic s) ≃ₜ
+      (D.stratum t ⁻¹' Set.Iic (⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩ :
+        D.strata t)) :=
+  (D.totalHomeomorph s).symm.trans
+    ((CompHausLike.homeoOfIso (eqToIso (D.X.totalObj_face h s.val).symm)).trans
+      (D.totalHomeomorph ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩))
+
+/-- `faceHomeomorph h s` is the face map `D.X.face h` on points. -/
+@[simp]
+lemma coe_faceHomeomorph_apply (h : t.IsFace k t') (s : D.strata t')
+    (x : D.stratum t' ⁻¹' Set.Iic s) :
+    (D.faceHomeomorph h s x : D.X.obj t) = D.X.face h x := by
+  have key {A B : CompHaus.{w}} (e : A = B) (e' : B = A) (y : A) :
+      eqToHom e' (CompHausLike.homeoOfIso (eqToIso e) y) = y := by
+    subst e
+    rfl
+  conv_rhs => rw [← (D.totalHomeomorph s).apply_symm_apply x]
+  rw [faceHomeomorph, Homeomorph.trans_apply, Homeomorph.trans_apply, coe_totalHomeomorph_apply,
+    coe_totalHomeomorph_apply, FlowModule.totalMap_face, ConcreteCategory.comp_apply, key,
+    ConcreteCategory.comp_apply]
+
+/-- The face map `D.X.face h` sends the image of a point under the inverse of
+`faceHomeomorph h s` back to that point. -/
+@[simp]
+lemma face_coe_faceHomeomorph_symm_apply (h : t.IsFace k t') (s : D.strata t')
+    (y : D.stratum t ⁻¹' Set.Iic (⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩ :
+      D.strata t)) :
+    D.X.face h ((D.faceHomeomorph h s).symm y) = y := by
+  rw [← coe_faceHomeomorph_apply, Homeomorph.apply_symm_apply]
+
+/-- `faceHomeomorph h s` sends the stratum of a point, in the strata below `s`, to its image
+under the order isomorphism `FlowModule.iicFaceOrderIso h s` (`stratum_face`). -/
+lemma restrictPreimage_faceHomeomorph_apply (h : t.IsFace k t') (s : D.strata t')
+    (x : D.stratum t' ⁻¹' Set.Iic s) :
+    (Set.Iic _).restrictPreimage (D.stratum t) (D.faceHomeomorph h s x) =
+      FlowModule.iicFaceOrderIso h s ((Set.Iic s).restrictPreimage (D.stratum t') x) :=
+  Subtype.ext <| Subtype.ext <| by
+    rw [Set.restrictPreimage_coe, coe_faceHomeomorph_apply, D.stratum_face,
+      FlowModule.coe_coe_iicFaceOrderIso_apply, Set.restrictPreimage_coe]
+
+/-- `faceHomeomorph h s` maps the points of `X t' ^≤ s` whose stratum is not `s` onto the points
+of `X t ^≤ s.face h` whose stratum is not `s.face h`. -/
+theorem preimage_faceHomeomorph_Iio (h : t.IsFace k t') (s : D.strata t') :
+    D.faceHomeomorph h s ⁻¹' ((Set.Iic _).restrictPreimage (D.stratum t) ⁻¹'
+        Set.Iio ⟨⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩, Set.self_mem_Iic⟩) =
+      (Set.Iic s).restrictPreimage (D.stratum t') ⁻¹' Set.Iio ⟨s, Set.self_mem_Iic⟩ := by
+  rw [← Set.preimage_comp, ← FlowModule.preimage_iicFaceOrderIso_Iio h s, ← Set.preimage_comp]
+  exact congrArg (· ⁻¹' _) (funext (D.restrictPreimage_faceHomeomorph_apply h s))
+
+/-- For a product map `h : t.IsProd t₁ t₂` and strata `s₁`, `s₂` of `D` at `t₁` and `t₂`, the
+product map `D.X.prod h` restricts to a homeomorphism from the product of the closed strata
+`X t₁ ^≤ s₁` and `X t₂ ^≤ s₂` onto the closed stratum `X t ^≤ Stratum.prod h s₁ s₂`
+(`coe_prodHomeomorph_apply`). It is built from the homeomorphisms `totalHomeomorph` of the closed
+strata with the products of the flow spaces of the factors, through
+`FlowModule.totalObjProdIso` and `FlowModule.totalMap_prod`. -/
+noncomputable def prodHomeomorph (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁) (s₂ : D.strata t₂) :
+    (D.stratum t₁ ⁻¹' Set.Iic s₁) × (D.stratum t₂ ⁻¹' Set.Iic s₂) ≃ₜ
+      (D.stratum t ⁻¹' Set.Iic (FlowModule.strataProdMk h s₁ s₂)) :=
+  ((D.totalHomeomorph s₁).symm.prodCongr (D.totalHomeomorph s₂).symm).trans
+    -- The tensor product of `CompHaus` is the product space, up to unfolding.
+    ((Homeomorph.refl _ : (D.X.totalObj s₁.val × D.X.totalObj s₂.val) ≃ₜ
+        ↑(D.X.totalObj s₁.val ⊗ D.X.totalObj s₂.val)).trans
+      ((CompHausLike.homeoOfIso (D.X.totalObjProdIso h s₁.val s₂.val)).symm.trans
+        (D.totalHomeomorph (FlowModule.strataProdMk h s₁ s₂))))
+
+/-- `prodHomeomorph h s₁ s₂` is the product map `D.X.prod h` on points. -/
+@[simp]
+lemma coe_prodHomeomorph_apply (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁) (s₂ : D.strata t₂)
+    (x : (D.stratum t₁ ⁻¹' Set.Iic s₁) × (D.stratum t₂ ⁻¹' Set.Iic s₂)) :
+    (D.prodHomeomorph h s₁ s₂ x : D.X.obj t) =
+      D.X.prod h (show ↑(D.X.obj t₁ ⊗ D.X.obj t₂) from (x.1.val, x.2.val)) := by
+  -- `rw [Homeomorph.trans_apply]` fails here, as the middle types of the composite are equal
+  -- only up to unfolding the tensor product of `CompHaus`; `change` states the composite.
+  change (D.totalHomeomorph (FlowModule.strataProdMk h s₁ s₂)
+    ((CompHausLike.homeoOfIso (D.X.totalObjProdIso h s₁.val s₂.val)).symm
+      (show ↑(D.X.totalObj s₁.val ⊗ D.X.totalObj s₂.val) from
+        ((D.totalHomeomorph s₁).symm x.1, (D.totalHomeomorph s₂).symm x.2))) : D.X.obj t) = _
+  have e (z) : (D.X.totalObjProdIso h s₁.val s₂.val).hom z =
+      CompHausLike.homeoOfIso (D.X.totalObjProdIso h s₁.val s₂.val) z := (rfl)
+  have h₁ : D.X.totalMap s₁.val ((D.totalHomeomorph s₁).symm x.1) = x.1 := by
+    rw [← coe_totalHomeomorph_apply, Homeomorph.apply_symm_apply]
+  have h₂ : D.X.totalMap s₂.val ((D.totalHomeomorph s₂).symm x.2) = x.2 := by
+    rw [← coe_totalHomeomorph_apply, Homeomorph.apply_symm_apply]
+  rw [coe_totalHomeomorph_apply, FlowModule.totalMap_prod, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, e, Homeomorph.apply_symm_apply]
+  -- The tensor product of two maps of `CompHaus` acts on the two coordinates.
+  exact congrArg (D.X.prod h) (Prod.ext h₁ h₂)
+
+/-- `prodHomeomorph h s₁ s₂` sends the pair of strata of a pair of points, in the strata below
+`s₁` and `s₂`, to their image under the order isomorphism `FlowModule.iicProdOrderIso h s₁ s₂`,
+which is the stratum of the image of the pair (`stratum_prod`). -/
+lemma restrictPreimage_prodHomeomorph_apply (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
+    (s₂ : D.strata t₂) (x : (D.stratum t₁ ⁻¹' Set.Iic s₁) × (D.stratum t₂ ⁻¹' Set.Iic s₂)) :
+    (Set.Iic _).restrictPreimage (D.stratum t) (D.prodHomeomorph h s₁ s₂ x) =
+      FlowModule.iicProdOrderIso h s₁ s₂
+        ((Set.Iic s₁).restrictPreimage (D.stratum t₁) x.1,
+          (Set.Iic s₂).restrictPreimage (D.stratum t₂) x.2) :=
+  Subtype.ext <| Subtype.ext <| by
+    rw [Set.restrictPreimage_coe, coe_prodHomeomorph_apply, D.stratum_prod,
+      FlowModule.coe_coe_iicProdOrderIso_apply, Set.restrictPreimage_coe,
+      Set.restrictPreimage_coe]
+
+/-- `prodHomeomorph h s₁ s₂` maps the pairs of points of `X t₁ ^≤ s₁` and `X t₂ ^≤ s₂` with the
+stratum of the first point other than `s₁` or that of the second other than `s₂` onto the points
+of `X t ^≤ Stratum.prod h s₁ s₂` whose stratum is not `Stratum.prod h s₁ s₂`. -/
+theorem preimage_prodHomeomorph_Iio (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
+    (s₂ : D.strata t₂) :
+    D.prodHomeomorph h s₁ s₂ ⁻¹' ((Set.Iic _).restrictPreimage (D.stratum t) ⁻¹'
+        Set.Iio ⟨FlowModule.strataProdMk h s₁ s₂, Set.self_mem_Iic⟩) =
+      Prod.map ((Set.Iic s₁).restrictPreimage (D.stratum t₁))
+          ((Set.Iic s₂).restrictPreimage (D.stratum t₂)) ⁻¹'
+        ↑(LowerSet.Iio (⟨s₁, Set.self_mem_Iic⟩ : Set.Iic s₁) ×ˢ (⊤ : LowerSet (Set.Iic s₂)) ⊔
+          (⊤ : LowerSet (Set.Iic s₁)) ×ˢ LowerSet.Iio (⟨s₂, Set.self_mem_Iic⟩ : Set.Iic s₂)) := by
+  rw [← Set.preimage_comp, ← FlowModule.preimage_iicProdOrderIso_Iio h s₁ s₂,
+    ← Set.preimage_comp]
+  exact congrArg (· ⁻¹' _) (funext (D.restrictPreimage_prodHomeomorph_apply h s₁ s₂))
+
+end closedStrata
 
 /-! ### The order of factors -/
 
