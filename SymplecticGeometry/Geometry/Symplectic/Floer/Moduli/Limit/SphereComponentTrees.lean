@@ -442,7 +442,8 @@ of one of the `a` (`Trajectory.IsMergedTreePoint`), all read through one pair of
 centres when the source carries a level of a tree `S d` (`Trajectory.MergedTreeSource`). For the
 readings at a level `c` of `T`, the constant sphere takes the value
 `T.sphere c (equivRealProdCLM.symm wQ)` at the base point `wQ` of the tree of rescaled
-differences; for the readings in the neck above a level `n`, the value `T.sphere n ∞`
+differences, and `wQ` is not a bubbling point of `c` (`wQ ∉ T.Z c`); for the readings in the
+neck above a level `n`, the value `T.sphere n ∞`
 (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`).
 
 The field `Trajectory.SphereComponentTrees.exists_of_mem` is stated with this predicate. -/
@@ -653,8 +654,9 @@ sets `E a d` of levels of `S d` and embeddings `ιE a d : E a d ↪ R.ι` that k
   themselves; or, in both cases, the points of the merged tree of an `a ∈ A` from a source
   `⟨d, s⟩` (`IsMergedTreePoint`, for the trajectories `x (ψ ν)`). For readings at a level `c`
   of `T`, the constant sphere takes the value `T.sphere c (equivRealProdCLM.symm wQ)` at the
-  base point `wQ` of the tree of rescaled differences; for readings in the neck above a level
-  `n`, the value `T.sphere n ∞`; when the points are the `y a` themselves, the value `v j wQ`.
+  base point `wQ` of the tree of rescaled differences, which is not a bubbling point of `c`;
+  for readings in the neck above a level `n`, the value `T.sphere n ∞`; when the points are the
+  `y a` themselves, the value `v j wQ`.
 
 The last alternative is stated in the indexing of `x ∘ ψ`; it holds along every further
 subsequence too (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`).

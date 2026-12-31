@@ -28,12 +28,17 @@ that the fields `parent_eq`, `apply_eq` and `isNeckData` of `IsLevelsAndNecks` a
 theorem `exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees` take
 (`IsNeckData.addRoot_of_parent_eq_some`).
 
+Conversely, the limit of level data on the image of a level of `T` in the new tree is the point
+`T.w j` of no child `j` of that level in `T` (`IsLevelData.w_ne_of_addRoot`).
+
 In the limit of a sequence of Floer trajectories, the points `z'` are the components that fall
 in the neck between the limit cylinder and the root of the tree of a bubbling point.
 
 ## Main results
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelData.addRoot`: level data on the new tree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsLevelData.w_ne_of_addRoot`: the limits of level
+  data on the new tree, at the image of a level of `T`, are the points of no child of that level.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsNeckData.addRoot`: neck data on the new tree, with
   the points `z'` in the neck above the old root.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsNeckData.addRoot_of_parent_eq_some`: the same, with
@@ -62,6 +67,16 @@ theorem IsLevelData.addRoot {u : T.ι → OnePoint ℂ → X} {s : Type*} {l : s
     (T.addRoot w₁).IsLevelData (T.addRootSphere w₁ u) (fun b ↦ T.addRootEmb w₁ (l b)) y q v :=
   h.map (T.addRootEmb w₁).injective (T.addRoot_w_addRootEmb w₁) (T.addRootSphere_addRootEmb w₁ u)
     fun _ _ hr ↦ T.exists_eq_addRootEmb_of_parent_eq_some w₁ hr
+
+/-- **Level data on the tree with a new root, read on `T`.** Let level data on `T.addRoot w₁` put
+`b` on the image of a level `a` of `T`. Then the limit `q b` of its points is the point `T.w j`
+of no child `j` of `a` in `T`. -/
+theorem IsLevelData.w_ne_of_addRoot {w₁ : ℝ × ℝ} {u : (T.addRoot w₁).ι → OnePoint ℂ → X}
+    {s : Type*} {l : s → (T.addRoot w₁).ι} {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ} {v : s → X}
+    (h : (T.addRoot w₁).IsLevelData u l y q v) {b : s} {a j : T.ι} (hb : l b = T.addRootEmb w₁ a)
+    (hj : T.parent j = some a) : T.w j ≠ q b := by
+  rw [← T.addRoot_w_addRootEmb w₁]
+  exact h.w_ne b _ (hb ▸ T.addRoot_parent_addRootEmb_of_parent_eq_some w₁ hj)
 
 /-- **Neck data on the tree with a new root.** Let `T` carry neck data with centres `p` and
 points `z a` in the necks above levels `n a`, none of which is the root. Let points `z' a ν`, for
