@@ -183,7 +183,7 @@ first component has support `s`, the covers of `s` are the sets `insert i s` wit
 chart keeps the coordinates off `s`, indexed by these covers, and sends the coordinates in `s`,
 which are positive near the point, into the Euclidean factor through the coercion `ℝ≥0 → ℝ`,
 which then has dimension `Nat.card s + N`. -/
-theorem isCornerChartedOn_support (ι : Type u) [Finite ι] (N : ℕ) :
+theorem isCornerChartedOn_support (ι : Type*) [Finite ι] (N : ℕ) :
     IsCornerChartedOn (fun y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N) ↦ Function.support y.1)
       univ (Nat.card ι + N) := by
   classical
@@ -229,15 +229,15 @@ theorem isCornerChartedOn_support (ι : Type u) [Finite ι] (N : ℕ) :
     rw [← Nat.card_congr φ, Nat.card_sum, Nat.card_eq_fintype_card (α := Fin N), Fintype.card_fin]
     omega
   · rw [hsource]
-    exact fun i hi ↦ pos_iff_ne_zero.2 hi
+    exact fun i hi ↦ pos_iff_ne_zero.2 (Function.mem_support.1 hi)
   rw [hsource] at hy
-  refine ⟨fun i hi ↦ (hy i hi).ne', fun u hsu ↦ ?_⟩
+  refine ⟨fun i hi ↦ Function.mem_support.2 (hy i hi).ne', fun u hsu ↦ ?_⟩
   rw [← φ.forall_congr_right]
   simp only [Function.mem_support, happly, hval]
-  refine ⟨fun h i hi ↦ insert_subset (h hi) hsu, fun h j hj ↦ ?_⟩
+  refine ⟨fun h i hi ↦ insert_subset (h (Function.mem_support.2 hi)) hsu, fun h j hj ↦ ?_⟩
   by_cases hjs : j ∈ s
   · exact hsu hjs
-  · exact insert_subset_iff.1 (h ⟨j, hjs⟩ hj) |>.1
+  · exact insert_subset_iff.1 (h ⟨j, hjs⟩ (Function.mem_support.1 hj)) |>.1
 
 /-- **Congruence.** Being corner charted on `U` depends only on the values of `τ` on `U`: if `τ`
 is corner charted on `U` and `τ'` agrees with `τ` on `U`, then `τ'` is corner charted on `U` in
