@@ -9,6 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle.Ba
 public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift.Basic
 public import TauCeti.Topology.Algebra.MulAction.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle.FundamentalChainClass
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.MapCoefficients
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift.Comparison
 
 /-!
 # The degree of the orbit cycle of the unit circle
@@ -27,6 +29,14 @@ of the lift of `ULift.{0} Circle` with `ULift.{u} Circle`. This follows from
 universe `0`, the naturality `TopCat.singularChains_map_f_uliftIntCastChainsHom` of the change of
 universe, and a comparison of the two orbit maps at each point.
 
+On homology, this shows that the degree of the orbit cycle is the same in every universe. The
+class of the change of universe of a cycle is given by
+`TopCat.homologyπ_moduleCatCyclesMk_uliftIntCastChainsHom`, through
+`TopCat.uliftSingularHomologyIso` and a change of coefficients; the identifications of `H₁` of
+the circle are compared across universes by
+`Circle.uliftFunctor_map_uliftSingularHomologyOneIso_hom`, and the change of coefficients is
+moved past them by `Circle.uliftSingularHomologyOneIso_hom_restrictScalars_naturality`.
+
 ## Main definitions
 
 * `SymplecticGeometry.orbitCycleDegree`: the degree of the orbit cycle of `w`, additive in `w`,
@@ -38,6 +48,8 @@ universe, and a comparison of the two orbit maps at each point.
   standard generator `SymplecticGeometry.PLCell.circleOrientation` is `-1`.
 * `SymplecticGeometry.orbitCycle_uliftCircle_one_eq_map`: the orbit cycle of the unit circle in
   universe `u` as the change of universe of that in universe `0`.
+* `SymplecticGeometry.orbitCycleDegree_ulift`: the degree of the orbit cycle is the same in every
+  universe.
 
 ## References
 
@@ -158,6 +170,66 @@ theorem orbitCycle_uliftCircle_one_eq_map (w : circle.orientation ⊤) :
   -- on a point not written through `TopCat.uliftFunctorObjHomeo`, and the library has no
   -- evaluation lemma for `circleOrbitMap` at such a point yet (#32754).
   rfl
+
+/-- **The degree of the orbit cycle does not depend on the universe.** For `w` in the orientation
+module of the model circle, the degree of the orbit cycle of `w` in `ULift.{u} Circle`, with
+coefficients in `ULift.{u} ℤ`, is its degree in `ULift.{0} Circle`, with coefficients in
+`ULift.{0} ℤ`. -/
+theorem orbitCycleDegree_ulift (w : circle.orientation ⊤) :
+    orbitCycleDegree.{u} w = orbitCycleDegree.{0} w := by
+  set X := TopCat.of (ULift.{0} Circle)
+  set φ := (TopCat.uliftFunctorObjULiftIso.{0, 0, u} Circle).hom
+  set c := orbitCycle X (ULift.{0} ℤ) ⟨1⟩ w
+  set z := ((singularChains (ULift.{0} ℤ)).obj X).homologyπ 1
+    (moduleCatCyclesMk _ (n := 1) c 0 (ChainComplex.next_nat_succ 0)
+      (singularChains_d_orbitCycle _ w))
+  have hd : ((singularChains (ULift.{u} ℤ)).obj (TopCat.uliftFunctor.{u}.obj X)).d 1 0
+      (TopCat.uliftIntCastChainsHom.{0, u} (ULift.{u} ℤ) X 1 c) = 0 := by
+    rw [TopCat.singularChains_d_uliftIntCastChainsHom, singularChains_d_orbitCycle, map_zero]
+  -- The class of the orbit cycle in universe `u` is the image under `φ` of the class of the
+  -- change of universe and coefficients of the orbit cycle in universe `0`.
+  have hc : ((singularChains (ULift.{u} ℤ)).obj (TopCat.of (ULift.{u} Circle))).homologyπ 1
+      (moduleCatCyclesMk ((singularChains (ULift.{u} ℤ)).obj (TopCat.of (ULift.{u} Circle)))
+        (n := 1) (orbitCycle (TopCat.of (ULift.{u} Circle)) (ULift.{u} ℤ) ⟨1⟩ w) 0
+        (ChainComplex.next_nat_succ 0) (singularChains_d_orbitCycle _ w)) =
+      homologyMap ((singularChains (ULift.{u} ℤ)).map φ) 1
+        (((singularChains (ULift.{u} ℤ)).obj (TopCat.uliftFunctor.{u}.obj X)).homologyπ 1
+          (moduleCatCyclesMk _ (TopCat.uliftIntCastChainsHom.{0, u} (ULift.{u} ℤ) X 1 c) 0
+            (ChainComplex.next_nat_succ 0) hd)) := by
+    rw [homologyMap_homologyπ_moduleCatCyclesMk]
+    congr 2
+    exact orbitCycle_uliftCircle_one_eq_map w
+  -- On homology: the comparison of the identifications of `H₁` of the circle across universes,
+  -- moved past the change of coefficients along `ULift.{0} ℤ →+* ULift.{u} ℤ`.
+  have hmor : (X.uliftSingularHomologyIso (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ)) 1).hom ≫
+      SSet.restrictScalarsHomologyMap (ULift.intCastRingHom (ULift.{u} ℤ))
+        (ModuleCat.uliftIntCastToRestrictScalars.{0, u} (ULift.{u} ℤ))
+        (TopCat.toSSet.obj (TopCat.uliftFunctor.{u}.obj X)) 1 ≫
+      (ModuleCat.restrictScalars (ULift.intCastRingHom (ULift.{u} ℤ))).map
+        (SSet.homologyMap (TopCat.toSSet.map φ) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) 1) ≫
+      (ModuleCat.restrictScalars (ULift.intCastRingHom (ULift.{u} ℤ))).map
+          (Circle.uliftSingularHomologyOneIso.{u}
+            (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))).hom =
+      (ModuleCat.uliftFunctor.{u} (ULift.{0} ℤ)).map
+          (Circle.uliftSingularHomologyOneIso.{0}
+            (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ))).hom ≫
+        ModuleCat.uliftIntCastToRestrictScalars.{0, u} (ULift.{u} ℤ) := by
+    rw [Circle.uliftFunctor_map_uliftSingularHomologyOneIso_hom,
+      ← SSet.restrictScalarsHomologyMap_naturality_assoc,
+      Circle.uliftSingularHomologyOneIso_hom_restrictScalars_naturality]
+    -- The two sides differ only in which of the two definitionally equal forms of singular
+    -- homology types the composite after `SSet.homologyMap`.
+    rfl
+  rw [orbitCycleDegree_apply, orbitCycleDegree_apply, hc,
+    TopCat.homologyπ_moduleCatCyclesMk_uliftIntCastChainsHom]
+  -- `hmor` applied to `ULift.up z`; its left side meets the goal's by unification, as
+  -- `homologyMap` of `singularChains` and `SSet.homologyMap` agree by unfolding `Functor.obj`.
+  refine (congrArg ULift.down (ConcreteCategory.congr_hom hmor (ULift.up z))).trans
+    ((congrArg ULift.down
+      (ModuleCat.uliftIntCastToRestrictScalars_apply.{0, u} (ULift.{u} ℤ) _)).trans ?_)
+  rw [ULift.down_intCast]
+  exact congrArg (fun x : ULift.{u} (ULift.{0} ℤ) ↦ x.down.down)
+    (ModuleCat.uliftFunctor_map_up (Circle.uliftSingularHomologyOneIso.{0} _).hom z)
 
 end SymplecticGeometry
 

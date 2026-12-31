@@ -50,7 +50,9 @@ and `t = 0`, for a domain and parameters that are only equal to these.
   `SymplecticGeometry.Floer.TrajectoryDomain.branchEquiv_glueZeroIso`: it sends the class of each
   component to that component, and each node to itself.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueRunStart_eq_glueRunEnd_zero`: at zero
-  parameters, every class has at most one cylinder.
+  parameters, every class has at most one cylinder; `glueRunStart_eq_glueRunEnd_of_eq_zero`,
+  `glueShift_of_eq_zero` and `eq_of_mem_glueRun_of_eq_zero` state this, and the vanishing of the
+  shifts, for parameters given as equal to `0`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueCoord_zero`: at zero parameters, the change of
   coordinate of every class is the identity.
 * `SymplecticGeometry.Floer.TrajectoryDomain.gluePoint_zero`: at zero parameters, the special
@@ -99,6 +101,30 @@ theorem glueRunStart_eq_glueRunEnd_zero (c : D.data.ContractClass {f | D.gluePar
       (mem_glueRun_iff.1 (glueRunEnd_mem hc)).symm))
   · have he := Finset.not_nonempty_iff_eq_empty.1 hc
     rw [glueRunStart_of_glueRun_eq_empty he, glueRunEnd_of_glueRun_eq_empty he]
+
+/-- **At zero parameters the shifts vanish**, for parameters given as equal to `0`. -/
+theorem glueShift_of_eq_zero {a : Fin D.length → ℝ} {t : D.Flag → ℂ} (ha : a = 0) (ht : t = 0)
+    (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}) (i : Fin (D.length + 1)) :
+    D.glueShift a t c i = 0 := by
+  subst ha ht
+  exact glueShift_zero c i
+
+/-- At zero parameters a class has at most one cylinder, for parameters given as equal to
+`0`. -/
+theorem glueRunStart_eq_glueRunEnd_of_eq_zero {a : Fin D.length → ℝ} {t : D.Flag → ℂ}
+    (ha : a = 0) (ht : t = 0) (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}) :
+    D.glueRunStart a t c = D.glueRunEnd a t c := by
+  subst ha ht
+  exact glueRunStart_eq_glueRunEnd_zero c
+
+/-- **At zero parameters two cylinders of one class are equal**, for parameters given as equal
+to `0`. -/
+theorem eq_of_mem_glueRun_of_eq_zero {a : Fin D.length → ℝ} {t : D.Flag → ℂ} (ha : a = 0)
+    (ht : t = 0) {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
+    {i j : Fin (D.length + 1)} (hi : i ∈ D.glueRun a t c) (hj : j ∈ D.glueRun a t c) : i = j := by
+  have h := glueRunStart_eq_glueRunEnd_of_eq_zero ha ht c
+  exact le_antisymm ((le_glueRunEnd hi).trans (h ▸ glueRunStart_le hj))
+    ((le_glueRunEnd hj).trans (h ▸ glueRunStart_le hi))
 
 /-- **At zero parameters the change of coordinate of every class is the identity.** -/
 @[simp]

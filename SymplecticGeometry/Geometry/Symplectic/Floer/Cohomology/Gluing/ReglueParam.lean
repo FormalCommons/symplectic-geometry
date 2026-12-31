@@ -10,8 +10,8 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.MobiusBranchCoord
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Restrict
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Segment.Param
 
 /-!
 # The branch coordinates and the regluing parameter of a datum
@@ -37,9 +37,10 @@ This file gives Möbius coordinates at the branches of the nodes of that curve
   (`CurveChart.BranchCoordinates.ofMobiusMatrix`).
 
 The point with coordinate `w` at a branch `e` of the curve over `x.b α` is then the image under
-`x.φ α` of the point with centred coordinate `ε w` at the branch of the segment that `x.φ α`
-sends to `e` (`Floer.ThickenedTrajectory.pt_branchCoord`). So a gluing parameter `τ` of the segment
-at a node becomes `ε⁻² τ` in these coordinates, and a displacement `y` of a node becomes `ε⁻¹ y`.
+`x.φ α` of the point with centred coordinate `ε w` (`TreeCurve.centeredPoint`) at the branch of
+the segment that `x.φ α` sends to `e` (`Floer.ThickenedTrajectory.pt_branchCoord`). So a gluing
+parameter `τ` of the segment at a node becomes `ε⁻² τ` in these coordinates, and a displacement
+`y` of a node becomes `ε⁻¹ y`.
 
 Read through the arrow `c.fibreTreeIso (x.b α)` onto the tree of spheres of the curve over
 `x.b α`, these coordinates have Möbius matrices (`CurveChart.BranchCoordinates.mobiusMatrix`).
@@ -206,11 +207,11 @@ the image under `x.φ α` of the point with centred coordinate `x.branchScale α
 theorem pt_branchCoord_branchEquiv
     (e : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).Flag × Bool) (w : ℂ) :
     (x.branchCoord α).pt ((x.φ α).toIso.branchEquiv e) w =
-      x.φ α ⟨(flagPoint (x.domain.segment (x.start α) (x.stop α) _).data e).1,
-        ofHomogeneous ((x.domain.segment (x.start α) (x.stop α) _).centeredCoord e *ᵥ
-          ![(x.branchScale α : ℂ) * w, 1])⟩ := by
+      x.φ α ((x.domain.segment (x.start α) (x.stop α) _).centeredPoint e
+        ((x.branchScale α : ℂ) * w)) := by
   rw [branchCoord, CurveChart.BranchCoordinates.pt_ofMobiusMatrix_branchEquiv, coe_branchMatrix,
-    mul_dilation_mulVec_vecCons_one, StableCurve.TreeCurve.centeredCoord_withMarking]
+    mul_dilation_mulVec_vecCons_one, StableCurve.TreeCurve.centeredCoord_withMarking,
+    StableCurve.TreeCurve.centeredPoint_def]
 
 /-- **The point with coordinate `w` at a branch.** The point with coordinate `w` in
 `x.branchCoord α` at a branch `e` of the curve over `x.b α` is the image under `x.φ α` of the
@@ -218,10 +219,8 @@ point with centred coordinate `x.branchScale α * w` at the branch of the segmen
 `x.φ α` sends to `e`. -/
 theorem pt_branchCoord (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) (w : ℂ) :
     (x.branchCoord α).pt e w =
-      x.φ α ⟨(flagPoint (x.domain.segment (x.start α) (x.stop α) _).data
-          ((x.φ α).toIso.branchEquiv.symm e)).1,
-        ofHomogeneous ((x.domain.segment (x.start α) (x.stop α) _).centeredCoord
-          ((x.φ α).toIso.branchEquiv.symm e) *ᵥ ![(x.branchScale α : ℂ) * w, 1])⟩ := by
+      x.φ α ((x.domain.segment (x.start α) (x.stop α) _).centeredPoint
+        ((x.φ α).toIso.branchEquiv.symm e) ((x.branchScale α : ℂ) * w)) := by
   rw [← pt_branchCoord_branchEquiv, Equiv.apply_symm_apply]
 
 /-- **The Möbius matrices of the tree isomorphism of a datum.** The isomorphism `x.φ α` from the
@@ -358,14 +357,13 @@ theorem pt_branchCoord_reglueNodePos (y : x.domain.Flag × Bool ⊕ Fin 2 → �
         x.domain.stratumPoint y (.inl (x.domainBranch α e))⟩ := by
   have hc : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).centeredCoord
       ((x.φ α).toIso.branchEquiv.symm e) = x.domain.centeredCoord (x.domainBranch α e) :=
-    congrFun (x.domain.toTreeCurve.centeredCoord_restrict
-      (x.domain.isConvex_segmentSet (x.start_lt_stop α))
-      ⟨_, x.domain.cylinders_castPred_mem_segmentSet (x.start_lt_stop α)⟩ _) _
+    (TrajectoryDomain.centeredCoord_segment (x.start_lt_stop α) _).trans
+      (congrArg x.domain.centeredCoord (x.domainBranch_def α e).symm)
   have hp := (x.domain.ofHomogeneous_eq_ofHomogeneous_mulVec_iff x.domain.centeredCoord 0
     (x.domainBranch α e) (x.domain.det_centeredCoord_ne_zero _)
     (OnePoint.toHomogeneous_ne_zero _) _).2 ⟨h, rfl⟩
   rw [OnePoint.ofHomogeneous_toHomogeneous, Pi.zero_apply, zero_add] at hp
-  rw [pt_branchCoord, hc, reglueNodePos_def, ← mul_assoc,
+  rw [pt_branchCoord, StableCurve.TreeCurve.centeredPoint_def, hc, reglueNodePos_def, ← mul_assoc,
     mul_inv_cancel₀ (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne'), one_mul, ← hp]
 
 /-- With no special point moved, the node positions of a datum vanish. -/

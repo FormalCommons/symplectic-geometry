@@ -112,12 +112,12 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
         (σ₁.regStratumBoundaryMap I k htt' hdim).hom ≫
       ((σ₂.isManifoldBoundaryPair_regStratumIic I
         (e t)).orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k
-        (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ y').hom =
+        (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl φ y').hom =
     (Presheaf.stalkFunctor (ModuleCat.{u} k)
         (inclusion (regStratumIic_subset_regStratumIic hett'.le) (φ y'))).map
         ((σ₂.isManifoldBoundaryPair_regStratumIic I
           (e t')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-          (σ₁.isManifoldBoundaryPair_regStratumIic I t') φ').hom.hom ≫
+          (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ').hom.hom ≫
       (Sheaf.stalkPullbackIso (ModuleCat.{u} k)
         (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))
         ((σ₂.isManifoldBoundaryPair_regStratumIic I (e t')).orientationSheaf k) (φ y')).hom ≫
@@ -135,7 +135,7 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
     (regStratumIic_subset_regStratumIio hett')
     (isOpen_regStratumIic_diff_regStratumIio hett' hdim)
     (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
-    (σ₁.isManifoldBoundaryPair_regStratumIic I t)
+    (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl
     (regStratumIic_subset_regStratumIio htt')
     (isOpen_regStratumIic_diff_regStratumIio htt' hdim)
     (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
@@ -155,12 +155,12 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
   have hB := (σ₂.isManifoldBoundaryPair_regStratumIic I (e t')).boundary
   refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
     (hB.orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_assoc k
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t').boundary ψ
+      (σ₁.isManifoldBoundaryPair_regStratumIic I t').boundary rfl ψ
       (inclusion (regStratumIic_subset_regStratumIio htt') y') _))))) ?_
   refine Eq.trans (whisker_eq _ (whisker_eq _
     (IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality_assoc k
       (σ₁.isManifoldBoundaryPair_regStratumIic I t')
-      (σ₂.isManifoldBoundaryPair_regStratumIic I (e t')) φ' ψ hψ
+      (σ₂.isManifoldBoundaryPair_regStratumIic I (e t')) rfl φ' ψ hψ
       (inclusion (regStratumIic_subset_regStratumIio htt') y') _))) ?_
   -- the points `ψ (inclusion _ y')` and `inclusion _ (φ y')` of `∂Y₂^{e t'}` are equal (`hφψ`), and
   -- the stalk maps that follow are natural in the point (`eqToHom_naturality`); `erw`: the
@@ -178,7 +178,7 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
   -- the stalk map of the transport along `φ'` at `i₂ (φ y') = φ' (i₁ y')`
   rw [(σ₂.isManifoldBoundaryPair_regStratumIic I (e t'))
     |>.stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom k
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t') φ'
+      (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ'
       (inclusion (regStratumIic_subset_regStratumIic htt'.le) y')
       (inclusion (regStratumIic_subset_regStratumIic hett'.le) (φ y'))
       (ConcreteCategory.congr_hom hφ y')]
@@ -208,7 +208,7 @@ private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeom
           (σ₁.regStratumBoundaryMap I k htt' hdim) ≫
         ((σ₂.isManifoldBoundaryPair_regStratumIic I
           (e t)).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-          (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ).hom).hom =
+          (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl φ).hom).hom =
     (Presheaf.stalkFunctor (ModuleCat.{u} k) ((isoOfHomeo (X := of _) (Y := of _) φ).hom y')).map
       ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
           (isoOfHomeo (X := of _) (Y := of _) φ') (isoOfHomeo (X := of _) (Y := of _) φ) hφ).inv.app
@@ -217,7 +217,7 @@ private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeom
             (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))).map
           ((σ₂.isManifoldBoundaryPair_regStratumIic I
             (e t')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-            (σ₁.isManifoldBoundaryPair_regStratumIic I t') φ').hom ≫
+            (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ').hom ≫
         σ₂.regStratumBoundaryMap I k hett' hdim).hom := by
   have hBC := Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app (ModuleCat.{u} k)
     (i := (isoOfHomeo (X := of _) (Y := of _) φ').hom)
@@ -226,7 +226,8 @@ private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeom
   -- the left side is the stalk map of the boundary map of `σ₁` at `y'`
   rw [(σ₂.isManifoldBoundaryPair_regStratumIic I (e t))
     |>.stalkFunctor_map_comp_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-      k (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ (σ₁.regStratumBoundaryMap I k htt' hdim) y']
+      k (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl φ
+      (σ₁.regStratumBoundaryMap I k htt' hdim) y']
   -- cancel the stalk map of the base change isomorphism
   refine (cancel_epi ((Presheaf.stalkFunctor (ModuleCat.{u} k) _).map
     ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
@@ -248,7 +249,7 @@ private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeom
     (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))
     ((σ₂.isManifoldBoundaryPair_regStratumIic I
       (e t')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t') φ').hom
+      (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ').hom
     ((isoOfHomeo (X := of _) (Y := of _) φ).hom y') _)
   exact stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap_of_homeomorph σ₁ σ₂ I k
     htt' hett' hdim φ φ' ψ hφ hψ y' hy'
@@ -281,7 +282,7 @@ theorem pushforward_map_regStratumBoundaryMap_of_homeomorph
         (σ₁.regStratumBoundaryMap I k htt' hdim) ≫
       ((σ₂.isManifoldBoundaryPair_regStratumIic I
         (e t)).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-        (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ).hom =
+        (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl φ).hom =
     (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
         (isoOfHomeo (X := of _) (Y := of _) φ') (isoOfHomeo (X := of _) (Y := of _) φ) hφ).inv.app
         ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k) ≫
@@ -289,7 +290,7 @@ theorem pushforward_map_regStratumBoundaryMap_of_homeomorph
           (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))).map
         ((σ₂.isManifoldBoundaryPair_regStratumIic I
           (e t')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-          (σ₁.isManifoldBoundaryPair_regStratumIic I t') φ').hom ≫
+          (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ').hom ≫
       σ₂.regStratumBoundaryMap I k hett' hdim := by
   -- compare the stalks at the points `φ y'`; these have `y'` outside `∂Y₁^t`
   refine (σ₂.isManifoldBoundaryPair_regStratumIic I (e t)).orientationSheaf_hom_ext k

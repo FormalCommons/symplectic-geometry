@@ -46,6 +46,8 @@ namespace `ContinuousLinearEquiv`).
 * `LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul`,
   `LinearEquiv.baseChange_orientationModuleEquiv_symm_apply_eq_sign_det_smul`: the same, and for its
   inverse, after base change to `k`.
+* `LinearEquiv.ofHom_baseChange_orientationModuleEquiv_symm_eq_sign_det_smul`: that inverse, as
+  a morphism of `k`-modules, is the sign of the determinant times the identity.
 * `Representation.orientation_eq_orientationModuleEquiv`,
   `Representation.baseChange_orientation_inv_eq_symm`: the orientation representation through
   these identifications.
@@ -129,6 +131,19 @@ theorem baseChange_orientationModuleEquiv_symm_apply_eq_sign_det_smul (f : E ≃
   rw [LinearEquiv.symm_apply_eq, baseChange_orientationModuleEquiv_apply_eq_sign_det_smul,
     smul_smul, TauCeti.coe_sign_mul_coe_sign_of_ne_zero (LinearEquiv.isUnit_det' f).ne_zero,
     one_smul]
+
+open CategoryTheory in
+/-- As a morphism of `k`-modules, the inverse of the base change to `k` of the identification of
+the orientation line of `E` with itself along a linear automorphism `f` of `E` is the sign of
+`det f` times the identity of `k ⊗ o_E`. -/
+theorem ofHom_baseChange_orientationModuleEquiv_symm_eq_sign_det_smul (f : E ≃ₗ[ℝ] E) :
+    ModuleCat.ofHom (f.orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap =
+      (SignType.sign (LinearMap.det (f : E →ₗ[ℝ] E)) : ℤ) •
+        𝟙 (ModuleCat.of k (k ⊗[ℤ] orientationModule E)) := by
+  refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
+  rw [ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap,
+    baseChange_orientationModuleEquiv_symm_apply_eq_sign_det_smul, ModuleCat.hom_zsmul,
+    ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
 
 end LinearEquiv
 

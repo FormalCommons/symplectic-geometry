@@ -87,11 +87,11 @@ trajectories `y ν`, all with `L + 1` cylinders (`hL`), along the levels given b
 the cylinder `r` of `y ν`, read through `hL ν`. The data are:
 
 * a numbering `lev` of the levels of `B` by the levels `(r, i)` of the chains, a threshold
-  `δ > 0`, finite sets `Z i` (the bubbling points) and `P i` of the strip `ℝ × [0, 1)`, and
-  masses `m i`, such that the cylinders of the level `lev i`, shifted by `c (lev i)`, converge to
-  the level `i` of `B` with the bubbling points `Z i` and masses `m i` (`IsCylinderLevelLimit`),
-  no energy is lost away from the levels, and the points of attachment of the level `i` of `B`
-  are the images in `ℝ × ℝ/ℤ` of `Z i ∪ P i`;
+  `δ > 0`, disjoint finite sets `Z i` (the bubbling points) and `P i` of the strip
+  `ℝ × [0, 1)`, and masses `m i`, such that the cylinders of the level `lev i`, shifted by
+  `c (lev i)`, converge to the level `i` of `B` with the bubbling points `Z i` and masses `m i`
+  (`IsCylinderLevelLimit`), no energy is lost away from the levels, and the points of attachment
+  of the level `i` of `B` are the images in `ℝ × ℝ/ℤ` of `Z i ∪ P i`;
 * the limits of the sphere components, `spheres` (`Trajectory.SphereComponentLimits`, with
   threshold `δS > 0`): a forest `p` on `Fin k` and numberings `f ν` of the sphere components of
   `y ν` by `Fin k` that carry `p` to their parent maps; the component `a` is attached to the
@@ -120,7 +120,10 @@ the cylinder `r` of `y ν`, read through `hL ν`. The data are:
   whose points are the lifts to the plane of the shifted points of attachment of the roots
   attached at `z`, read at a level or in a neck of `T i z` when `z ∈ Z i`, or the points of the
   merged trees of these roots, read in the coordinates of the sphere components
-  (`Trajectory.IsMergedTreePoint`); `Trajectory.SphereComponentLimits.IsLevelSourceOfMem` and
+  (`Trajectory.IsMergedTreePoint`); for points read at a level `c` of `T i z`, its constant
+  sphere takes the value of `(T i z).sphere c` at the base point of the tree of rescaled
+  differences, and for points read in the neck above a level `n`, that of `(T i z).sphere n` at
+  `∞`; `Trajectory.SphereComponentLimits.IsLevelSourceOfMem` and
   `Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem` say this;
 * the energies of the `y ν` tend to the energy of the trajectory of `B`.
 
@@ -135,7 +138,8 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   δ : ℝ
   /-- The bubbling points of the levels, in the strip `ℝ × [0, 1)`. -/
   Z : Fin (B.k + 1) → Finset (ℝ × ℝ)
-  /-- The points of attachment of the levels that are not bubbling points, in the strip. -/
+  /-- The points of attachment of the levels that are not bubbling points, in the strip
+  (`ChainLimit.disjoint_Z_P`). -/
   P : Fin (B.k + 1) → Finset (ℝ × ℝ)
   /-- The masses of the bubbling points. -/
   m : Fin (B.k + 1) → ℝ × ℝ → ℝ
@@ -155,6 +159,8 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   /-- The bubbling points and the other points of attachment lie in the strip `ℝ × [0, 1)`. -/
   subset_univ_prod_Ico (i : Fin (B.k + 1)) :
     ((Z i ∪ P i : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1
+  /-- No point of `P i` is a bubbling point of the level `i`. -/
+  disjoint_Z_P (i : Fin (B.k + 1)) : Disjoint (Z i) (P i)
   /-- The points of attachment of the level `i` of `B` are the images of `Z i ∪ P i`. -/
   Z_eq (i : Fin (B.k + 1)) : B.Z i = (Z i ∪ P i).image fun z ↦ (z.1, (z.2 : AddCircle (1 : ℝ)))
   /-- The threshold of the convergence of the sphere components. -/
@@ -217,7 +223,10 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   `B` at `q` is a level of the tree `T` at `z` or of a tree of a root component attached at `z` or
   of one of its descendants, with its sphere, or a constant level of a tree of rescaled
   differences whose points come from `T` or from the merged tree of such a root component
-  (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem`). -/
+  (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem`). From the readings at a level `c` of
+  `T`, its constant sphere takes the value `T.sphere c (equivRealProdCLM.symm wQ)` at the base
+  point `wQ` of the tree of rescaled differences; from the readings in the neck above a level
+  `n`, the value `T.sphere n ∞`. -/
   isLevelSourceOfMem_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     spheres.IsLevelSourceOfMem q.1 z (T q.1 ⟨z, hz⟩) (B.tree q) (B.sphere q)
