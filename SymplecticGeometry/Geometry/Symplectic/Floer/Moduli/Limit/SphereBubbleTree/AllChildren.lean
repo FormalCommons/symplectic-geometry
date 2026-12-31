@@ -112,6 +112,9 @@ root (`Trajectory.SphereBubbleTreeLimit.injective_sumElim_sigma`,
 * `Trajectory.SphereBubbleTreeLimit.IsLevelReadings.compStrictMono`: readings and centres of the
   levels of a tree of `L`, read along a subsequence, are readings and centres for `L` read along
   it.
+* `Trajectory.SphereBubbleTreeLimit.IsLevelReadings.eventually_surjective`: for a tree of spheres
+  of `L` (`IsBubbleLevelTreeOf`), the readings at each of its levels are eventually onto the
+  plane on the points of `ℂ`.
 
 ## References
 
@@ -570,6 +573,43 @@ theorem IsLevelReadings.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g}
     (D.compStrictMono hχ (fun z ↦ hP z.val) fun z ↦ hP z.val).comp eA eB,
     (ReadingsAndCentres.comp_R _ _ _).trans (D.compStrictMono_R hχ _ _),
     (ReadingsAndCentres.comp_p _ _ _).trans (D.compStrictMono_p hχ _ _)⟩
+
+/-- **The readings of the levels of a tree of a limit are eventually onto the plane.** Let `T`,
+with spheres `u`, be a tree of spheres of `L` with its trees at the bubbling points
+(`IsBubbleLevelTreeOf`), and `Rd`, `q` readings and centres of its levels (`IsLevelReadings`).
+Then at every level `c` of `T`, eventually every point of the plane is the reading `Rd c ν` of a
+point of `ℂ`.
+
+Every level of `T` is its root or lies in one of the trees at the bubbling points that the
+readings come with, since the child of the root above it is found at a bubbling point, where
+the root of that tree hangs, and that tree is a full subtree of `T` (as in
+`IsBubbleLevelTreeOf.eq_root_or_exists_isTreeAt`). The reading there is the affine chart, or the
+level coordinates of a reading in one of the two charts, onto the plane once the scales of the
+level are nonzero. -/
+theorem IsLevelReadings.eventually_surjective {L : SphereBubbleTreeLimit e δ η x v g}
+    {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} {Rd : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ}
+    {q : T.ι → ℕ → ℝ × ℝ} (hT : L.IsBubbleLevelTreeOf T u) (h : L.IsLevelReadings T u Rd q)
+    (c : T.ι) : ∀ᶠ ν in atTop, Function.Surjective fun y : ℂ ↦ Rd c ν y := by
+  obtain ⟨SA, fA, hA, SB, fB, hB, D, rfl, -⟩ := h
+  by_cases hc : c = T.root
+  · subst hc
+    exact .of_forall D.surjective_R_root
+  obtain ⟨c', hc', hca⟩ := T.exists_parent_eq_some_root_isAncestor hc
+  rcases hT.w_of_parent_eq_some_root c' hc' with ⟨z, hz, hw⟩ | ⟨z, hz, hw⟩
+  · obtain rfl : fA ⟨z, hz⟩ (SA ⟨z, hz⟩).root = c' :=
+      T.injOn_w T.root (hA _).parent_root hc' ((hA _).w_root.trans hw.symm)
+    obtain ⟨i, rfl⟩ :=
+      (hA ⟨z, hz⟩).isFullSubtreeEmbedding.toIsChildCovering.mem_range_of_isAncestor hca
+    exact ((SA ⟨z, hz⟩).eventually_ε_mul_ε'_ne_zero
+      ((SA ⟨z, hz⟩).eventually_ε_ne_zero_of_isConvergentRoot i)).mono fun _ hn ↦
+        D.surjective_R_fA ⟨z, hz⟩ i hn
+  · obtain rfl : fB ⟨z, hz⟩ (SB ⟨z, hz⟩).root = c' :=
+      T.injOn_w T.root (hB _).parent_root hc' ((hB _).w_root.trans hw.symm)
+    obtain ⟨i, rfl⟩ :=
+      (hB ⟨z, hz⟩).isFullSubtreeEmbedding.toIsChildCovering.mem_range_of_isAncestor hca
+    exact ((SB ⟨z, hz⟩).eventually_ε_mul_ε'_ne_zero
+      ((SB ⟨z, hz⟩).eventually_ε_ne_zero_of_isConvergentRoot i)).mono fun _ hn ↦
+        D.surjective_R_fB ⟨z, hz⟩ i hn
 
 /-- **The merge step at a sphere component, with all its children.** Let `L` be a limit of the
 components `v ν`, let the children `k` of `v ν` have points `y k ν` on `v ν`, read through `g ν`,
