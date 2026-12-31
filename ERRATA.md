@@ -3933,6 +3933,37 @@ Palais1960.
   conventions of `design/flow-category-diagrams.md`.
 - **Issue:** #17632.
 
+### Orientation data of the atlases on a flow category diagram are normalized only at the top
+
+- **Kind:** `difference`.
+- **Where:** `3CR0Y` *Implicit atlas on a flow category diagram*,
+  statement `WS54T@1`, the atlases; [Pardon2016], Definition 7.2.4.
+- **Difference:** the plan, like Pardon, gives each atlas
+  $\mathcal A(\sigma,p,q)^{\ge\mathfrak s}$ the orientation data of its
+  local model: the line of a stratum $\mathfrak s'\preceq\mathfrak s$ is
+  the orientation line of $\mathbb R^G$, for the set $G$ of operations
+  from $\mathfrak s'$ to $\mathfrak s$, which Pardon writes
+  $\mathfrak o_{\mathbb R}^{\otimes G(\mathfrak s',\mathfrak s)}$. The
+  design of *Flow category diagrams* keeps the lines and coboundaries of
+  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
+  as data of `FlowCategoryDiagram.ImplicitAtlas`, and its field
+  `orientation_model` asks only that the line of the top stratum be
+  identified with $\mathbb Z$ so that the isomorphisms `normalIso I ⊤` are
+  the canonical ones `regStratumIicOrientationIso`. Pardon's data satisfy
+  this, with the identity of $\mathfrak o_{\mathbb R}^{\otimes\varnothing}=\mathbb Z$.
+  The isomorphisms of the lower strata are then fixed by the coboundaries
+  through the field `normalIso_coboundary`, and on the strata of
+  codimension one, where the boundary orientation is taken, the
+  coboundary to the top identifies the line with $\mathbb Z$; but the
+  design does not ask the lines of strata of higher codimension to be
+  those of $\mathbb R^G$, nor the coboundaries to be those of the model,
+  which would need the bijection between the covers of a stratum and the
+  covers of a stratum above it. No proof is given that every datum that
+  satisfies `orientation_model` is isomorphic to Pardon's.
+- **Compared with:** [Pardon2016], arXiv:1309.2370, Definition 7.2.4 in
+  the TeX source of its latest arXiv version; and the plan.
+- **Issue:** #31979.
+
 ### Orientation lines of strata without parity
 
 - **Kind:** `difference`.
