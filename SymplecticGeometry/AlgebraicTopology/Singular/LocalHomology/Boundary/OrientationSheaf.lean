@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBo
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.BoundaryMap
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import SymplecticGeometry.LinearAlgebra.Dual.Finrank
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 public import SymplecticGeometry.Topology.Sheaves.Abelian
 public import SymplecticGeometry.Topology.Category.TopTriple
 import Mathlib.Topology.Sheaves.Stalks
@@ -386,10 +386,10 @@ a neighbourhood in `∂M` of a point `z`, `c` a collar of `D` in `M` whose point
 (`TauCeti.IsCollar.collarSegment`), and let `s` be a section of `orientationSheaf k M I` over an
 open `U ⊇ σ`. Send `s` by `orientationSheafBoundaryMap` to a section of the orientation sheaf of
 `∂M` over `U ∩ ∂M`, and take its germ at `z` in `H_n(∂M, ∂M ∖ z; k)`: its component on `{z}`,
-read through `orientationSheafIso` (the germ, by `TopCat.KSheaf.germ_stalkIso_hom`). This germ is
-the image of the germ of `s` at the interior point `p`, read in `H_(n+1)(M, M ∖ p; k)` through
-`orientationSheafStalkIsoOfMemInterior`, under the inverse of the collar
-suspension `TauCeti.IsCollar.localHomologyCollarSuspensionIso`
+read through `orientationSheafIsoOfBoundarylessManifold` (the germ, by
+`TopCat.KSheaf.germ_stalkIso_hom`). This germ is the image of the germ of `s` at the interior point
+`p`, read in `H_(n+1)(M, M ∖ p; k)` through `orientationSheafStalkIsoOfMemInterior`, under the
+inverse of the collar suspension `TauCeti.IsCollar.localHomologyCollarSuspensionIso`
 `H_n(∂M, ∂M ∖ z; k) ≅ H_(n+1)(M, M ∖ p; k)`. -/
 theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D : Set M}
     {c : D × Ico (0 : ℝ) 1 → M} (hc : IsCollar (Subtype.val : D → M) c)
@@ -398,8 +398,8 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
     (hD : D ∈ 𝓝[(f.halfSpaceModelWithCorners hf).boundary M] (z : M)) (U : Opens M)
     (hσU : IsCollar.collarSegment c z ⊆ U) :
     (orientationSheafBoundaryMap k M hf hn).hom.app (op U) ≫
-        (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M)
-          (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom.app
+        (orientationSheafIsoOfBoundarylessManifold k ((f.halfSpaceModelWithCorners hf).boundary M)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)) ≫
         orientationKSheafKRestrictSingleton k ((f.halfSpaceModelWithCorners hf).boundary M)
           (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
@@ -495,7 +495,6 @@ theorem orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLoca
     (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) ((f.halfSpaceModelWithCorners hf).boundary M)
     ⟨z, hDB z.property⟩ ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)
     (hσU (hc.coe_mem_collarSegment z))
-  rw [← orientationSheafIso_def] at e
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e _).trans
     (Category.assoc _ _ _)))).trans ?_
   exact orientationSheafBoundaryMap_germ k M hf hn hc hDB hcI z hD U hσU
@@ -618,8 +617,8 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
     (hP : ∀ᶠ x in 𝓝 z.val, x ∈ P → x ∈ (f.halfSpaceModelWithCorners hf).boundary M)
     (hQ : ∀ᶠ x in 𝓝 z.val, x ∈ Q → x ∈ (f.halfSpaceModelWithCorners hf).boundary M ∧ x ≠ z) :
     ((orientationSheafBoundaryMap k M hf hn).hom.app (op U) ≫
-        (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M)
-          (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom.app
+        (orientationSheafIsoOfBoundarylessManifold k ((f.halfSpaceModelWithCorners hf).boundary M)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom.app
           (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)) ≫
         orientationKSheafKRestrictSingleton k ((f.halfSpaceModelWithCorners hf).boundary M)
           (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) z _

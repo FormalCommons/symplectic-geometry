@@ -16,7 +16,8 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 For a thickened Floer trajectory `x` and a datum `α`, each extra mark `k` of `α` is a point of the
 segment of `α` that does not lie over a puncture
-(`Floer.ThickenedTrajectory.mk_segmentIncl_marking_point_inr_mem_punctured`), so a point of the
+(`Floer.ThickenedTrajectory.mk_segmentIncl_marking_point_inr_mem_punctured`) and at no special
+point of the domain (`segmentIncl_marking_point_inr_notMem_specialPoints`), so a point of the
 punctured domain (`Floer.ThickenedTrajectory.extraMarkPoint`), and the map of `x`, read through the
 face of the place of `α` (`Floer.PreTrajectory.faceMap`), sends it into the divisor of `α`
 (`Floer.ThickenedTrajectory.faceMap_mem_divisor`), away from its essential boundary
@@ -122,6 +123,21 @@ theorem coe_extraMarkPoint (α : A) (k : Fin α.val.2.r) :
       Quotient.mk _ (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
         ((x.marking α).point (.inr k))) :=
   (rfl)
+
+/-- **An extra mark is no special point of the domain.** The extra mark `k` of a datum `α`,
+carried into the normalization of the domain by `segmentIncl`, is neither a flag point of
+`x.domain` nor one of its marks `x⁻` and `x⁺`. -/
+theorem segmentIncl_marking_point_inr_notMem_specialPoints (α : A) (k : Fin α.val.2.r) :
+    (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+        ((x.marking α).point (.inr k))).2 ∉
+      x.domain.marking.specialPoints (x.domain.segmentIncl (x.start α) (x.stop α)
+        (x.start_lt_stop α) ((x.marking α).point (.inr k))).1 := by
+  have hp := x.mk_segmentIncl_marking_point_inr_mem_punctured α k
+  rw [Marking.mem_specialPoints_iff]
+  rintro (h | ⟨l, hl⟩)
+  · exact TrajectoryDomain.segmentIncl_notMem_flagPointSet (x.start_lt_stop α)
+      ((x.marking α).point_notMem_flagPointSet _) hp h
+  · exact x.domain.mk_marking_point_notMem_punctured l (hl ▸ hp)
 
 /-- **The map sends each extra mark into the divisor.** At the extra mark `k` of a datum `α`, the
 map of `x` read through the face of the place of `α` takes a value in the divisor of `α`. -/

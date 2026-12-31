@@ -11,6 +11,7 @@ public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Complex
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
@@ -42,6 +43,8 @@ curve.
   the tangent vectors are typed through it;
 * `TauCeti.NodalGluing.Iso.contMDiff_real`: `e` is smooth when the components are read as real
   surfaces;
+* `TauCeti.NodalGluing.Iso.contMDiff_restrictScalars`: `e` is `C^n` for the models `𝓘(𝕜, ℂ)`,
+  for every field `𝕜` over which `ℂ` is a normed algebra and every `n`;
 * `TauCeti.NodalGluing.Iso.isLocalDiffeomorph_real`: `e` is a local diffeomorphism at each point
   when the components are read as real surfaces;
 * `TauCeti.NodalGluing.Iso.isPseudoholomorphicAt`: `e` is pseudoholomorphic for the structures of
@@ -170,10 +173,19 @@ theorem realMFDeriv_congr_point_apply {z z' : Σ i, C i} (h : z = z') (v : ℂ) 
     @Eq ℂ (e.realMFDeriv z v) (e.realMFDeriv z' v) :=
   DFunLike.congr_fun (e.realMFDeriv_congr_point h) v
 
+/-- **An isomorphism of nodal curves is `C^n` over every subfield.** An isomorphism of nodal
+curves, a biholomorphism of the normalizations, is `C^n` for the models `𝓘(𝕜, ℂ)`, for every
+field `𝕜` over which `ℂ` is a normed algebra and every `n`, `n = ω` included. -/
+theorem contMDiff_restrictScalars {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ]
+    {n : WithTop ℕ∞} : ContMDiff 𝓘(𝕜, ℂ) 𝓘(𝕜, ℂ) n e := by
+  have hc := e.toDiffeomorph.contMDiff
+  rw [coe_toDiffeomorph] at hc
+  exact ((hc.of_le (by simp)).of_one_complex (n := n)).restrictScalars' 𝕜
+
 /-- An isomorphism of nodal curves is smooth on the normalizations, the components being read as
 real surfaces. -/
-theorem contMDiff_real : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
-  simpa using e.toRealDiffeomorph.contMDiff
+theorem contMDiff_real : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e :=
+  e.contMDiff_restrictScalars
 
 /-- An isomorphism of nodal curves is a local diffeomorphism at each point of the normalization,
 the components being read as real surfaces. -/

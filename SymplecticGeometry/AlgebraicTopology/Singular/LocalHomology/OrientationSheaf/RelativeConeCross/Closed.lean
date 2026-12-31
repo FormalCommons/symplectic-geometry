@@ -129,13 +129,11 @@ private lemma isIso_orientationLineCrossKPresheafHomOf_app_comp_map_localHomolog
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
         (localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N)
           (preimage_relativeConeSupportOf_prodSupportOf_subset N Z K) (finrank ℝ F + j))) := by
-  have hKN : IsClosed (relativeConeSupportOf N Z K) := by
-    rw [relativeConeSupportOf_apply]
-    exact hK.preimage continuous_subtypeVal
   -- the instance `Functor.map_isIso` would need is found only up to unfolding the objects, so it
   -- is given explicitly
   exact IsIso.comp_isIso'
-    (isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F N j _ K hKN)
+    (isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F N j _ K
+      (isClosed_relativeConeSupportOf hK))
     (@Functor.map_isIso _ _ _ _ _ _ _ _ (isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := F)
       (T := {(0 : F)}) N Z (ModuleCat.of k k) K (finrank ℝ F + j)))
 
@@ -291,14 +289,11 @@ private lemma epi_homologyMap_mappingConeInr_prodSupportOf_zero (K : Compacts W)
         (ModuleCat.of k k) (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
         ((finrank ℝ F : ℤ) + ((0 : ℕ) : ℤ))))
         (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)).app (op K)) := by
-  have hKN : IsClosed (relativeConeSupportOf N Z K) := by
-    rw [relativeConeSupportOf_apply]
-    exact hK.preimage continuous_subtypeVal
   -- the degree `dim F + 0` of the statement is `dim F` by unfolding the casts
   exact epi_homologyMap_mappingConeInr (ModuleCat.of k k) (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
     (finrank ℝ F) fun j hj ↦
       (isZero_localHomology_singleton_prod_of_lt_finrank k (OpenPartialHomeomorph.refl F)
-        (x := 0) (by simp) hKN (j := j) (by omega)).of_iso
+        (x := 0) (by simp) (isClosed_relativeConeSupportOf hK) (j := j) (by omega)).of_iso
         (@asIso _ _ _ _ _ (isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := F)
           (T := {(0 : F)}) N Z (ModuleCat.of k k) K j)).symm
 
@@ -308,9 +303,7 @@ product on local homology of `M`. -/
 private lemma epi_relativeConeOrientationLineCrossOf_app_zero_of_isClosed (K : Compacts W)
     (hK : IsClosed (Z K)) :
     Epi ((relativeConeOrientationLineCrossOf k F N 0 Z).app (op K)) := by
-  have : (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).PreservesEpimorphisms :=
-    Functor.PreservesEpimorphisms.of_iso
-      (asIso (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom))
+  have := preservesEpimorphisms_ihom_of_iso_unit (baseChangeOrientationModuleIsoUnit F k)
   have hG := @Functor.map_epi _ _ _ _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) _ _ _ _
     (epi_homologyMap_mappingConeInr_prodSupportOf_zero k F N Z K hK)
   have := isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F M 0 Z K hK
