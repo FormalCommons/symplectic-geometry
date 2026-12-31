@@ -205,19 +205,52 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
    relabelling `relabel` along the inclusion of index types, `Subatlas.lean`)
    and with the product atlas (`CellLikeStratification.prod`), which are
    the identity on the base spaces. The local model near a stratum is a
-   field: the stratification of each thickening over the regular locus is
-   locally that of $[0,\infty)^G\times\mathbb R^N$, stated through
-   `TauCeti.isCellLike_support_pi_nnreal`. Tau Ceti's
+   field, `isCornerChartedOn_regLocus`: every point $x$ of the regular
+   locus of a thickening has a chart onto an open subset of
+   $[0,\infty)^G\times\mathbb R^N$, with $\#G+N$ the dimension of the
+   regular locus, in which the stratum of a point is read off from its
+   positive coordinates in $[0,\infty)^G$. The set $G$ is the type of the
+   strata that cover the stratum $\mathfrak s'$ of $x$ in the poset of
+   the atlas, `{u // s' ⋖ u}`: each product or face operation that keeps
+   $\mathfrak s'$ below $\mathfrak s$ gives one such stratum, and every
+   such stratum comes from exactly one operation, so this is Pardon's
+   $G(\mathfrak s',\mathfrak s)$ without naming the operations. The chart
+   is stated with the predicate `IsCornerChartedOn` of
+   `Topology/Stratification/CornerChart.lean`, whose model stratification
+   is `Function.support` on the first factor, the stratification that
+   `TauCeti.isCellLike_support_pi_nnreal` shows to be cell-like. It says
+   more than Tau Ceti's `isCellLikeOn_regLocus`: a cell-like stratification
+   only asks that each closed stratum be a manifold with boundary of the
+   right dimension, which a triangulated manifold with its faces also
+   satisfies [Pardon2016, Example 6.1.3], while the field asks that near a
+   stratum of codimension $k$ below $\mathfrak s$ exactly $k$ faces meet as
+   the coordinate hyperplanes of a corner, which is what makes the normal
+   line of $\mathfrak s'$ that of $\mathbb R^G$. Tau Ceti's
    `CellLikeStratification` carries no orientation lines, so each atlas
    also carries the orientation data of *Stratified virtual complexes*
    (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`,
-   `Topology/ImplicitAtlas/CellLike/Orientation.lean`), and a field asks
-   that its lines and coboundaries be those of the model, as the plan and
-   [Pardon2016, Definition 7.2.4] ask. For $\mathfrak s'\preceq\mathfrak s$,
-   the line attached to $\mathfrak s'$ is that of $\mathbb R^G$, the space
-   normal to the face of the model, and the normal isomorphisms
-   (`normalIso`) are read through the local charts. This fixes the boundary orientation $d\omega$ of
-   `Orientation.lean`.
+   `Topology/ImplicitAtlas/CellLike/Orientation.lean`), and the field
+   `orientation_model` asks that it be the model's at the top stratum
+   $\mathfrak s$, where $G$ is empty: its line is $\mathbb Z$, through
+   some isomorphism, and under it each `normalIso I ⊤` is the
+   identification `regStratumIicOrientationIso` of the closed top stratum
+   with the regular locus. The field asks nothing of the lower strata. By
+   the field `normalIso_coboundary` of `Orientation`, once the coboundaries
+   are given, `normalIso I s'` is fixed by `normalIso I t` for a stratum
+   $t$ that covers $\mathfrak s'$, and so, going down from the top, by the
+   coboundaries and the boundary maps of the closed strata, which are the
+   geometric ones. The lines $\mathfrak o_{\mathbb R}^{\otimes G}$ of the
+   plan and [Pardon2016, Definition 7.2.4], with the coboundaries that
+   contract the normal coordinate of the face, are one choice of the lines
+   and coboundaries; the design does not ask for that choice, since it
+   needs the bijection between the covers of $\mathfrak s'$ other than $t$
+   and the covers of $t$, and `ERRATA.md` records the difference. The
+   boundary orientation $d\omega$ of `Orientation.lean` is taken on the
+   strata $\mathfrak s'$ that $\mathfrak s$ covers; there the coboundary
+   identifies $\mathfrak o_{\mathfrak s'}$ with the line $\mathbb Z$ of
+   the top, and `normalIso I s'` with the boundary map of the regular
+   locus along the face, so the field fixes $d\omega$ with no further
+   choice.
 7. **Coherent orientations use the orientation sheaf of part 68.** The
    orientation $\omega(\sigma,p,q)$ is a global section of the virtual
    orientation sheaf of *Virtual fundamental class*
@@ -357,6 +390,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 | `Module.lean` | generators, triples, flow modules, support | 600 lines |
 | `Basic.lean` | flow category diagrams, equivariance, pullback, well-founded order on triples | 400 lines |
 | `Stratum/AtlasIndex.lean` | places of the factors of strata, the index sets of the atlases and their inclusions | 350 lines |
+| `Topology/Stratification/CornerChart.lean` | `IsCornerChartedOn`, charts onto a corner that read the strata off the positive coordinates | 150 lines |
 | `ImplicitAtlas.lean` | implicit atlases on a diagram, pullback, equivariant lifts | 500 lines |
 | `Orientation.lean` | coherent orientations | 300 lines |
 | `Augmented.lean` | vertex complexes with model chains, enlargement by fixed cycles, augmented complexes, their flow module structure, $s_*$ | 700 lines |
@@ -498,6 +532,32 @@ so that *Floer trajectories* can use them before any diagram exists.
   subatlas through `CellLikeStratification.restrictAtlas` and
   `restrictCellLikeStratification`.
 
+### `Topology/Stratification/CornerChart.lean`
+
+Imports Mathlib's `OpenPartialHomeomorph`, `NNReal` and `EuclideanSpace`,
+and nothing of this part, so that *Floer trajectories* and `Transverse.lean`
+can use it too.
+
+- `def IsCornerChartedOn {Y S : Type*} [TopologicalSpace Y] [Preorder S]
+  (τ : Y → S) (U : Set Y) (n : ℕ) : Prop`: for every `x ∈ U`, the type
+  `G := {u : S // τ x ⋖ u}` is finite, and there are `N : ℕ` with
+  `Nat.card G + N = n` and
+  `e : OpenPartialHomeomorph Y ((G → ℝ≥0) × EuclideanSpace ℝ (Fin N))`
+  with `x ∈ e.source`, `e.source ⊆ U` and, for every `y ∈ e.source`,
+  `τ x ≤ τ y` and `∀ u, τ x ≤ u → (τ y ≤ u ↔ ∀ g ∈ Function.support (e y).1, g.1 ≤ u)`.
+  The last condition pins `τ y` down among the strata above `τ x`: it is
+  the least one above the covers `g` at which `y` has a positive
+  coordinate, and `τ x` itself where it has none, so `e x` has no positive
+  coordinate. Where the strata above `τ x` form the boolean lattice of the
+  subsets of `G`, as the strata of a flow module do, this says that the
+  stratification is `Function.support` read through that lattice.
+  `isCornerChartedOn_def` states the body.
+- The example the predicate needs: a constant map to `PUnit` on
+  `EuclideanSpace ℝ (Fin n)` is corner charted on `univ` with `n`
+  (`isCornerChartedOn_const`), by the identity chart with `G` empty. The
+  empty diagram's atlas of `ImplicitAtlas.lean` satisfies the field
+  vacuously.
+
 ### `Basic.lean`
 
 - `structure FlowCategoryDiagram (Z : SemiSSet)`: generators `P`, a flow
@@ -532,10 +592,32 @@ Imports `Basic.lean` and `Stratum/AtlasIndex.lean`.
   type `Stratum.atlasIndex Abar s.1`, for the strata `s` of `X`, on
   `stratum ⁻¹' Set.Iic s` as in Decision 6, the local model, the
   orientation data `CellLikeStratification.Orientation` of each atlas with
-  the field `orientation_model` (its lines and normal isomorphisms are
-  those of $[0,\infty)^G\times\mathbb R^N$ through the local charts), and
+  the field `orientation_model`, and
   the three compatibilities as isomorphisms with subatlases and products.
-  Milestone `3CR0Y`, the atlases.
+  Milestone `3CR0Y`, the atlases. Write `𝒜 t s` for the atlas of `t` and
+  `s`, `σ t s` for its stratification by the poset `Set.Iic s`, of
+  dimension `d t s`, and `o t s` for its orientation data over the
+  coefficient ring `k`. The two fields of Decision 6 are:
+  - `isCornerChartedOn_regLocus : ∀ t s I, IsCornerChartedOn
+    ((σ t s).stratum I) ((𝒜 t s).regLocus I) ((𝒜 t s).regLocusDim I)`;
+  - `orientation_model : ∀ t s, ∃ e : (o t s).line ⊤ ≃ₗ[ℤ] ℤ, ∀ I,
+    (o t s).normalIso I ⊤ = (Sheaf.sheafComposeIhomIsoOfIsoUnit (ε e)).app _
+    ≪≫ (σ t s).regStratumIicOrientationIso I k (dim_top t s)`, where `⊤` is
+    the top `⟨s, le_rfl⟩` of `Set.Iic s` (Mathlib's `Set.Iic.orderTop`),
+    `ε e : ModuleCat.of k (k ⊗[ℤ] (o t s).line ⊤) ≅ ModuleCat.of k k` is
+    the base change of `e` (`LinearEquiv.baseChange`) followed by
+    `Algebra.TensorProduct.rid ℤ k k`, as a `LinearEquiv.toModuleIso`, and
+    `dim_top t s : dim ⊤ = d t s` is the lemma of this file that the
+    dimension function of `σ t s` takes the value `d t s` at the top. The
+    equivalence `e` is asked to be `ℤ`-linear, and not only `ε e` to be
+    `k`-linear, so that `normalIso I ⊤` is fixed up to a sign and not up
+    to a unit of `k`. `regStratumIicOrientationIso`
+    (`Topology/ImplicitAtlas/CellLike/TopStratum.lean`) and
+    `sheafComposeIhomIsoOfIsoUnit` (`CategoryTheory/Sites/Whiskering/Basic.lean`)
+    exist; the compatibility of the former with the footprint maps,
+    `sliceNormalOrientationIso_regStratumIicOrientationIso`
+    (`CellLike/SliceTopStratum.lean`), is what an example of the structure
+    uses to check `normalIso_footprintMap` at the top.
 - `ImplicitAtlas.EquivariantStructure`, a structure: a lift of the action of
   `H` to the index sets and atlases, compatible with the identifications.
   On the index sets the lift goes through `Triple.Place.translate` and
@@ -780,7 +862,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    Blocked by 1.
 3. **Flow category diagrams.** `Basic.lean`. Blocked by 2.
 4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3,
-   by 13 and by `CellLike/Orientation.lean` of *Stratified virtual
+   by 13, by 14 and by `CellLike/Orientation.lean` of *Stratified virtual
    complexes*.
 5. **Coherent orientations.** `Orientation.lean`. Blocked by 4, by
    `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` of *Virtual fundamental
@@ -810,8 +892,10 @@ Each is a few hundred lines; each is blocked by the issues it names.
 12. **Transverse flow spaces.** `Transverse.lean`. Blocked by 11 and by
     `VirtualClass/Properties.lean` of *Virtual fundamental class*.
 13. **Index sets of the atlases.** `Stratum/AtlasIndex.lean`. Blocked by 2.
+14. **Corner charts.** `Topology/Stratification/CornerChart.lean`. No
+    blockers.
 
-Issues 1 and 10 can start at once, and 7 and 13 once 2 is done.
+Issues 1, 10 and 14 can start at once, and 7 and 13 once 2 is done.
 
 ## References
 
