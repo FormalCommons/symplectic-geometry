@@ -69,10 +69,11 @@ is not `0`.
   `eventually_ghostLevelPoint_some_ne`: on one component, for one tree of rescaled differences,
   the points of distinct pairs of a constant level and a point off the places of its children are
   eventually distinct, since the rescaled points are
-  (`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne`) and the point determines its
-  rescaled point (`ghostLevelPoint_none_eq_iff`, `ghostLevelPoint_some_eq_iff`, the latter where
-  the readings are onto the plane); `eventually_ghostLevelPoint_some_ne_of_surjective` states it
-  for any readings that are eventually onto the plane.
+  (`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`) and the point
+  determines its rescaled point (`ghostLevelPoint_none_eq_iff`, `ghostLevelPoint_some_eq_iff`,
+  the latter where the readings are onto the plane);
+  `eventually_ghostLevelPoint_some_ne_of_surjective` states it for any readings that are
+  eventually onto the plane.
 
 ## References
 
@@ -454,11 +455,10 @@ theorem ghostLevelPoint_none_eq_iff {d : Fin S.k} {c c' : ℕ → ℝ × ℝ} {�
     {w w' : ℝ × ℝ} {ν : ℕ} :
     S.ghostLevelPoint ⟨d, none⟩ c ε w ν = S.ghostLevelPoint ⟨d, none⟩ c' ε' w' ν ↔
       c ν + ε ν • w = c' ν + ε' ν • w' := by
-  refine ⟨fun h ↦ ?_, fun h ↦ by rw [ghostLevelPoint_none, ghostLevelPoint_none, h]⟩
-  rw [ghostLevelPoint_none, ghostLevelPoint_none] at h
-  have h' := congrArg (fun p ↦ equivRealProdCLM (invChart ((S.g ν d).symm p))) h
-  simpa only [Diffeomorph.symm_apply_apply, OnePoint.invChart_invChart_symm,
-    ContinuousLinearEquiv.apply_symm_apply] using h'
+  rw [ghostLevelPoint_none, ghostLevelPoint_none]
+  exact (S.g ν d).injective.eq_iff.trans <|
+    OnePoint.isOpenEmbedding_invChart_symm.injective.eq_iff.trans
+      equivRealProdCLM.symm.injective.eq_iff
 
 /-- For the source `⟨d, some (c₀, Rd, q)⟩`, at a step `ν` at which every point of the plane is
 the reading `Rd c₀ ν` of a point of `ℂ`, two points of ghost levels agree exactly when their
@@ -481,8 +481,9 @@ along the whole sequence), such as that of the merged tree of the component `d` 
 `⟨d, none⟩`, and `(x, w)` and `(x', w')` distinct pairs of a constant level of `Q` and a point of
 the plane that is the place of no child of that level. Then eventually the points of the ghost
 levels at `w` for the centres and scales of `x` and at `w'` for those of `x'` differ: their
-rescaled points eventually differ (`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne`),
-and `S.g ν d` and the chart at `∞` are injective. -/
+rescaled points eventually differ
+(`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`), and `S.g ν d` and the
+chart at `∞` are injective. -/
 theorem eventually_ghostLevelPoint_none_ne {d : Fin S.k} {s : Type*} {w₀ wQ : ℝ × ℝ}
     {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ}
     {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x x' : Q.ι}
@@ -491,10 +492,8 @@ theorem eventually_ghostLevelPoint_none_ne {d : Fin S.k} {s : Type*} {w₀ wQ : 
     (hne : (x, w) ≠ (x', w')) :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, none⟩ (cQ x) (εQ x) w ν ≠
       S.ghostLevelPoint ⟨d, none⟩ (cQ x') (εQ x') w' ν :=
-  (hQ.eventually_center_add_smul_ne hx hx' tendsto_const_nhds tendsto_const_nhds
-    (fun b hb _ e ↦ hw b hb e.symm) (fun b hb _ e ↦ hw' b hb e.symm)
-    (not_and_or.1 fun h ↦ hne (Prod.ext h.1 h.2))).mono fun _ hν e ↦
-      hν (S.ghostLevelPoint_none_eq_iff.1 e)
+  (hQ.eventually_center_add_smul_ne_of_ne hx hx' hw hw' hne).mono fun _ hν e ↦
+    hν (S.ghostLevelPoint_none_eq_iff.1 e)
 
 /-- **The points of the ghost levels of one tree are eventually distinct, for readings onto the
 plane.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`, along the
@@ -513,9 +512,7 @@ theorem eventually_ghostLevelPoint_some_ne_of_surjective {d : Fin S.k} {c₀ : (
     (hne : (x, w) ≠ (x', w')) :
     ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ≠
       S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x') (εQ x') w' ν := by
-  filter_upwards [hsurj, hQ.eventually_center_add_smul_ne hx hx' tendsto_const_nhds
-    tendsto_const_nhds (fun b hb _ e ↦ hw b hb e.symm) (fun b hb _ e ↦ hw' b hb e.symm)
-    (not_and_or.1 fun h ↦ hne (Prod.ext h.1 h.2))] with ν hs hν e
+  filter_upwards [hsurj, hQ.eventually_center_add_smul_ne_of_ne hx hx' hw hw' hne] with ν hs hν e
   exact hν ((S.ghostLevelPoint_some_eq_iff q hs).1 e)
 
 /-- **The points of the ghost levels of one tree are eventually distinct.** Let `Q` be a tree of
