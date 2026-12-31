@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChildNeck
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 
 /-!
 # The children at a bubbling point of a sphere component's limit
@@ -377,12 +378,12 @@ theorem exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ 
     (S.prop S.root)).2, fun y hy ψ hψ ↦ ?_⟩
   -- The chart `OnePoint.invChart.symm` is a Möbius transformation, with inverse `invChart`.
   obtain ⟨ψ', hψ', H⟩ := h hab hg hg' hv ⟨_, invChart_symm_eq_smul⟩ L.atInfty hη hz
-    (invChart.continuousAt hsrc) (invChart.right_inv hzt)
+    (invChart.continuousAt hsrc) (invChart_invChart_symm _)
     (invChart.eventually_left_inverse hsrc) T S hSb hSa hf hy hψ
   refine ⟨ψ', hψ', fun k hk ↦ ⟨H k hk, ?_⟩⟩
   -- The inverse of the reading in the chart at `∞` is the reading in the affine chart.
   have hw : Tendsto (fun n ↦ equivRealProdCLM (invChart (y k ((ψ ∘ ψ') n)))) atTop (𝓝 z) := by
-    simpa only [Function.comp_def, invChart.right_inv hzt,
+    simpa only [Function.comp_def, invChart_invChart_symm,
       ContinuousLinearEquiv.apply_symm_apply] using (equivRealProdCLM.continuous.tendsto _).comp
         ((invChart.continuousAt hsrc).tendsto.comp (hk.comp hψ'.tendsto_atTop))
   simpa only [ContinuousLinearEquiv.symm_apply_apply, inv_invChart] using hinv hw
