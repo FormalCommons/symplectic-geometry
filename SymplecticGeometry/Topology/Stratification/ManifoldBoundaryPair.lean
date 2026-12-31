@@ -52,7 +52,10 @@ point and a collar `D × [0, 1) → X` of the inclusion of `D`, with values in t
 meeting `B` only at depth `0`. So the inclusion of `B` is locally collared in M. Brown's sense
 (`TauCeti.IsManifoldBoundaryPair.isLocallyCollared_subtypeVal`). Both come from a half-space chart
 at the point, through `OpenPartialHomeomorph.exists_isCollar_of_mem_nhds` in
-`SymplecticGeometry/Geometry/Manifold/Boundary/Collar/Chart.lean`.
+`SymplecticGeometry/Geometry/Manifold/Boundary/Collar/Chart.lean`. For a manifold with boundary
+`(Y, B)` inside `X`, read in the subspace `Y`, this gives every point of `B` an open neighbourhood
+`G` in `X` such that `O ∩ B` is collared in `Y` for every open `O ⊆ G`
+(`TauCeti.IsManifoldBoundaryPair.exists_isOpen_forall_isCollar_inclusion`).
 
 Manifolds with boundary pull back along local homeomorphisms that respect the boundaries
 (`TauCeti.IsManifoldBoundaryPair.of_isLocalHomeomorph`), as Tau Ceti's
@@ -199,6 +202,39 @@ theorem isLocallyCollared_subtypeVal (h : IsManifoldBoundaryPair (univ : Set X) 
   convert hc.comp_homeomorph (Homeomorph.Set.preimageVal hDB) using 1
   funext
   simp
+
+/-- **Local collars of the boundary of a manifold with boundary inside a space.** Let `(F, bF)` be a
+topological manifold with boundary in a space `X`. Every point `x ∈ bF` has an open neighbourhood
+`G` in `X` such that for every open set `O ⊆ G` of `X`, the inclusion of `O ∩ bF` into `F` has a
+collar `c : (O ∩ bF) × [0, 1) → F` with values in a given neighbourhood `V` of `x`, whose points
+of positive depth lie outside `bF`. -/
+theorem exists_isOpen_forall_isCollar_inclusion {F bF : Set X} (h : IsManifoldBoundaryPair F bF n)
+    {x : X} (hx : x ∈ bF) {V : Set X} (hV : V ∈ 𝓝 x) :
+    ∃ G : Set X, IsOpen G ∧ x ∈ G ∧ ∀ O : Set X, IsOpen O → O ⊆ G →
+      ∃ c : ↥(O ∩ bF) × Ico (0 : ℝ) 1 → F,
+        IsCollar (inclusion (inter_subset_right.trans h.subset)) c ∧ (∀ q, (c q : X) ∈ V) ∧
+          ∀ q, (c q : X) ∈ bF → (q.2 : ℝ) = 0 := by
+  have hu : IsManifoldBoundaryPair (univ : Set F) (Subtype.val ⁻¹' bF) n := by
+    simpa using h.preimage_subtypeVal subset_rfl
+  obtain ⟨D, c, hDB, hxD, hDo, hc, hcV, hcB⟩ := hu.exists_isCollar_of_mem_nhds
+    (x := ⟨x, h.subset hx⟩) hx (continuous_subtypeVal.continuousAt.preimage_mem_nhds hV)
+  -- The part `D` of the boundary is cut out of it by an open set `G` of `X`.
+  obtain ⟨G, hGo, hGD⟩ := (IsInducing.subtypeVal.comp IsInducing.subtypeVal).isOpen_iff.1 hDo
+  have hmem (z : F) (hz : (z : X) ∈ bF) : (z : X) ∈ G ↔ z ∈ D := Set.ext_iff.1 hGD ⟨z, hz⟩
+  refine ⟨G, hGo, (hmem _ hx).2 hxD, fun O hO hOG ↦ ?_⟩
+  let j : ↥(O ∩ bF) → D := fun z ↦
+    ⟨⟨z, h.subset z.property.2⟩, (hmem _ z.property.2).1 (hOG z.property.1)⟩
+  have hj : IsOpenEmbedding j := by
+    have hval : (Subtype.val ∘ Subtype.val) ∘ j = Subtype.val := rfl
+    refine ⟨(IsEmbedding.of_comp_iff (IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal)).1
+      (hval ▸ IsEmbedding.subtypeVal), ?_⟩
+    have hrange : range j = (Subtype.val ∘ Subtype.val) ⁻¹' O := by
+      ext ⟨⟨z, hzF⟩, hzD⟩
+      exact ⟨by rintro ⟨w, hw⟩; exact hw ▸ w.property.1, fun hzO ↦ ⟨⟨z, hzO, hDB hzD⟩, rfl⟩⟩
+    rw [hrange]
+    exact hO.preimage (continuous_subtypeVal.comp continuous_subtypeVal)
+  exact ⟨c ∘ Prod.map j id, hc.comp_isOpenEmbedding hj, fun q ↦ hcV ⟨_, rfl⟩,
+    fun q hq ↦ hcB _ hq⟩
 
 end IsManifoldBoundaryPair
 
