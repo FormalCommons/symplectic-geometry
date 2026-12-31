@@ -63,6 +63,10 @@ isomorphism. -/
 abbrev actionHom (g : M) : Y ⟶ Y :=
   (TopCat.isoOfHomeo (ρ g)).hom
 
+/-- `TopCat.actionHom ρ g` maps a point `y` to `ρ g y`. -/
+theorem actionHom_apply (g : M) (y : Y) : actionHom ρ g y = ρ g y :=
+  rfl
+
 theorem actionHom_one : actionHom ρ 1 = 𝟙 Y := by
   ext y
   simp [actionHom]
