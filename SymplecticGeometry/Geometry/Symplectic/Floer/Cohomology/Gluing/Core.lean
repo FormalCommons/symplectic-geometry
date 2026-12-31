@@ -27,7 +27,7 @@ scale, away from its special points; the cores are the parts of the components t
 For radii `hr` that fit the necks, the core of `v` maps into the glued domain `g.glueDomain hr` by
 `g.coreIncl hr ρ₀ v`, the restriction of `TrajectoryDomain.glueIncl` (`Trajectory/Glue/Incl.lean`)
 to the points `⟨v, z⟩` with `z` in the core. In the coordinate of `v` it sends `z` to the class of
-`v`, at the image of `z` under a Möbius transformation (`GluingParam.coreIncl_mk`), and it is
+`v`, at the image of `z` under a Möbius transformation (`GluingParam.coreIncl_apply`), and it is
 continuous. When the core lies off the necks and off the flag points of the nodes with vanishing
 gluing parameter, it is injective, and an open embedding on the interior of the core; both follow
 from `TrajectoryDomain.isOpenEmbedding_domRestrict_glueIncl_mk`, which holds on each component.
@@ -43,8 +43,8 @@ falls into, the spheres that the plumbing absorbs included.
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.core_deformDomain_zero`: at `g = 0`,
   the core of `v` in the moved domain is its core in `x.domain`.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl_mk`: the map of a core in the
-  coordinate of its component.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl_apply`: the map of a core in
+  the coordinate of its component.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.injective_coreIncl` and
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.isOpenEmbedding_coreIncl_interior`:
   off the necks the map of a core is injective, and an open embedding on the interior of the core.
@@ -110,7 +110,7 @@ theorem coreIncl_def (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core ρ�
 goes to the class of `v` in the glued domain, at the image of `z` under the Möbius transformation
 of `v` onto its class followed by the change of coordinate of the class
 (`TrajectoryDomain.glueIncl_mk`). -/
-theorem coreIncl_mk (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core ρ₀ v) :
+theorem coreIncl_apply (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core ρ₀ v) :
     g.coreIncl hr ρ₀ v z = Quotient.mk _
       (⟨TrajectoryDomain.glueComponentEquiv hr g.glueBreakParam_nonneg
           (g.deformDomain.data.contractClass _ v),
@@ -141,10 +141,8 @@ theorem injective_coreIncl {r : g.deformDomain.Flag → ℝ}
           (g.deformDomain.glueParam g.glueBreakParam g.nodeParam)) :
     Function.Injective (g.coreIncl hr ρ₀ v) := by
   rw [show g.coreIncl hr ρ₀ v = _ from funext (coreIncl_def g hr ρ₀ v)]
-  intro z w hzw
-  have := (TrajectoryDomain.isOpenEmbedding_domRestrict_glueIncl_mk g.glueBreakParam_nonneg hn
-    v).injective (a₁ := ⟨z, hcore z z.property⟩) (a₂ := ⟨w, hcore w w.property⟩) hzw
-  exact Subtype.ext (Subtype.mk.inj this)
+  exact (TrajectoryDomain.isOpenEmbedding_domRestrict_glueIncl_mk g.glueBreakParam_nonneg hn
+    v).injective.comp (inclusion_injective fun z hz ↦ hcore z hz)
 
 /-- **The map of a core is an open embedding on its interior.** If the radii `r` fit the necks
 and the core of `v` lies off the necks and off the flag points of the nodes with vanishing gluing
