@@ -201,8 +201,9 @@ theorem glueIncl_mk (u : D.V) (z : OnePoint ℂ) :
         (D.glueCoord a t (D.data.contractClass _ u) *
           D.smoothingMoebius D.centeredCoord (D.glueParam a t) u) • z⟩ :
         Σ _ : (D.glue a t h ha).V, OnePoint ℂ) := by
-  rw [glueIncl_def, TreeCurve.smoothingIncl_def, gluedCurveHomeomorph_glueSmoothingIso_mk,
-    Equiv.apply_symm_apply, mul_smul, glueComponentEquiv_def]
+  rw [glueIncl_def, TreeCurve.smoothingIncl_def, TreeCurve.smoothingNormalizationMap_def,
+    gluedCurveHomeomorph_glueSmoothingIso_mk, Equiv.apply_symm_apply, mul_smul,
+    glueComponentEquiv_def]
 
 /-- **The map into the glued domain is continuous.** -/
 theorem continuous_glueIncl : Continuous (glueIncl h ha) :=
