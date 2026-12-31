@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.ClosedStratum
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Basic
 
 /-!

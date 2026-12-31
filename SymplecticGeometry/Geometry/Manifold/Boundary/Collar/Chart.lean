@@ -39,6 +39,9 @@ Both collars are moved from the base `N` of a collar `c` of `f : N → M` to the
 `TauCeti.IsCollar.exists_isCollar_subtypeVal`, whose proof is that of Tau Ceti's
 `TauCeti.IsCollared.subtypeVal_range`, with the formula of the new collar kept.
 
+A collar is the collared map at every point of depth `0`
+(`TauCeti.IsCollar.apply_eq_of_coe_eq_zero`).
+
 ## Main results
 
 * `TauCeti.IsCollar.exists_isCollar_restrict_range_subset`: near a point `z`, a collar of `f`
@@ -67,6 +70,13 @@ namespace TauCeti.IsCollar
 
 variable {M N : Type*} [TopologicalSpace M] [TopologicalSpace N] {f : N → M}
   {c : N × Ico (0 : ℝ) 1 → M}
+
+/-- A collar takes the value of the map it collars at every point of depth `0`. -/
+theorem apply_eq_of_coe_eq_zero (h : IsCollar f c) {q : N × Ico (0 : ℝ) 1} (hq : (q.2 : ℝ) = 0) :
+    c q = f q.1 := by
+  obtain ⟨x, t⟩ := q
+  obtain rfl : t = ⟨0, by norm_num⟩ := Subtype.ext hq
+  exact h.apply_zero x
 
 /-- **Shrinking a collar near a point.** Let `c` be a collar of `f : N → M`, and `W` an open
 neighbourhood of `f z`. Then there are an open neighbourhood `U` of `z` and a collar `c'` of the

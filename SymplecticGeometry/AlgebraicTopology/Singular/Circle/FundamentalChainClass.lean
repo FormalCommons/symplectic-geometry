@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.FundamentalChain
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
-public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle.Basic
 public import TauCeti.AlgebraicTopology.Singular.Circle
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Basic
 
@@ -23,7 +23,7 @@ fundamental singular chain, pushed forward to `Circle` along `AddCircle.toCircle
 `-(Circle.singularHomologyOneIso _).inv`, minus the generator of `H₁(Circle)` that Tau Ceti fixes,
 which is the complex orientation of the circle
 (`Circle.singularHomologyOneIso_inv_eq_complexOrientation`). So the sign `ε` with
-`[w₀] = ε • generator` is `-1`.
+`[circleOrientation] = ε • generator` is `-1`.
 
 The proof reads each edge as a path: the affine singular simplex of the edge, carried to `Circle`,
 is the singular `1`-simplex `TauCeti.TopCat.simplex₁ (Circle.exp ∘ θ)` of an explicit lift `θ` to
