@@ -139,10 +139,7 @@ theorem ghostLevelPoint_some_eq {d : Fin S.k} {c₀ : (S.S d).ι}
     {ε : ℕ → ℝ} {w : ℝ × ℝ} {ν : ℕ} (hinj : Function.Injective fun x : ℂ ↦ Rd c₀ ν x) {x : ℂ}
     (h : Rd c₀ ν x = c ν + ε ν • w) :
     S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ c ε w ν = S.g ν d x := by
-  have hinj' : Set.InjOn (Rd c₀ ν) (Set.range ((↑) : ℂ → OnePoint ℂ)) := by
-    rintro _ ⟨a, rfl⟩ _ ⟨b, rfl⟩ hab
-    exact congrArg _ (hinj hab)
-  rw [ghostLevelPoint_some, ← h, hinj'.leftInvOn_invFunOn (Set.mem_range_self x)]
+  rw [ghostLevelPoint_some, ← h, hinj.injOn_range.leftInvOn_invFunOn (Set.mem_range_self x)]
 
 /-! ### The points of the ghost levels for readings and centres -/
 
