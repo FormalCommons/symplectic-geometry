@@ -44,7 +44,9 @@ that is `∞` exactly when `c` is has nonzero second coordinate there
 at such a `z` is the one centred at `c` followed by the translation by the affine coordinate of
 `z` (`OnePoint.centeredMatrix_eq_centeredMatrix_mul`). The
 Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneous coordinates
-(`OnePoint.ofHomogeneous_mulVec_toHomogeneous`). Over a proper nontrivially normed field the map
+(`OnePoint.ofHomogeneous_mulVec_toHomogeneous`), so the coordinates `toHomogeneous (g • z)` are a
+nonzero multiple of `g *ᵥ toHomogeneous z` (`OnePoint.exists_toHomogeneous_smul_eq_smul_mulVec`).
+Over a proper nontrivially normed field the map
 `OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`),
 and near each point the points have homogeneous coordinates that are `C^n` in the point and
 proportional to `OnePoint.toHomogeneous` (`OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul`).
@@ -339,6 +341,20 @@ theorem ofHomogeneous_mulVec_toHomogeneous_ofHomogeneous (M : Matrix (Fin 2) (Fi
     ofHomogeneous (M *ᵥ toHomogeneous (ofHomogeneous u)) = ofHomogeneous (M *ᵥ u) := by
   obtain ⟨c, hc, h⟩ := exists_toHomogeneous_ofHomogeneous_eq_smul hu
   rw [h, Matrix.mulVec_smul, ofHomogeneous_smul_of_ne_zero hc]
+
+open scoped Matrix in
+/-- **The Möbius transformation on the chosen homogeneous coordinates.** For an invertible matrix
+`g`, the homogeneous coordinates `OnePoint.toHomogeneous` of `g • z` are a nonzero multiple of
+`g *ᵥ toHomogeneous z`. -/
+theorem exists_toHomogeneous_smul_eq_smul_mulVec [DecidableEq K] (g : GL (Fin 2) K)
+    (z : OnePoint K) :
+    ∃ a : K, a ≠ 0 ∧
+      toHomogeneous (g • z) = a • ((g : Matrix (Fin 2) (Fin 2) K) *ᵥ toHomogeneous z) := by
+  have hne : (g : Matrix (Fin 2) (Fin 2) K) *ᵥ toHomogeneous z ≠ 0 := fun h0 ↦
+    toHomogeneous_ne_zero z (Matrix.eq_zero_of_mulVec_eq_zero g.det_ne_zero h0)
+  obtain ⟨a, ha, h⟩ := exists_toHomogeneous_ofHomogeneous_eq_smul hne
+  rw [ofHomogeneous_mulVec_toHomogeneous] at h
+  exact ⟨a, ha, h⟩
 
 end Homogeneous
 
