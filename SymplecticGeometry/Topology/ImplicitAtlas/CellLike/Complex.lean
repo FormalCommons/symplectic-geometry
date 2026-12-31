@@ -226,8 +226,7 @@ theorem virtualComplexStratumMap_eq_intervalDiagramTotalMap :
     intro _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ ι R
     simp only [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_assoc,
       intervalDiagramTotalMap_comp]
-    rw [Functor.map_comp,
-      ← intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom_assoc]
+    rw [Functor.map_comp, pushforward_map_intervalDiagramTotalMap_assoc, Iso.hom_inv_id_assoc]
   rw [virtualComplexStratumMap_def]
   exact congrArg (_ ≫ ·) ((congrArg (· ≫ _)
     (σ.virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap hst k hΓ (dim t - 1) B)).trans
