@@ -207,25 +207,8 @@ theorem
             _).hom ≫
           (Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
             (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map
-            ((sheafCompose _ (ihom (ModuleCat.of k
-                (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-                (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                    (f := ofHom (ContinuousMap.subtypeVal
-                      ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
-                        (σ.restrictAtlas s).regLocusSlice h)))
-                    (g := ofHom (ContinuousMap.subtypeVal
-                      ((σ.restrictCellLikeStratification s).regStratumIic J t))) rfl).app
-                    _).hom ≫
-                  ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                    (f := ofHom
-                        ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
-                    (g := ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)))
-                    (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
-              (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-                  (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-                  (ofHom
-                      ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion
-                        h t))).inv.app _) ≫
+            ((σ.restrictAtlas s).regLocusSliceInterTwistedOrientationIso k h
+              ((σ.restrictCellLikeStratification s).regStratumIic J t)).hom ≫
           (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
             (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
             (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
@@ -393,25 +376,8 @@ theorem restrictNormalIso_footprintMap_iff :
             _).hom ≫
           (Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
             (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map
-            ((sheafCompose _ (ihom (ModuleCat.of k
-                (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-                (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                    (f := ofHom (ContinuousMap.subtypeVal
-                      ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
-                        (σ.restrictAtlas s).regLocusSlice h)))
-                    (g := ofHom (ContinuousMap.subtypeVal
-                      ((σ.restrictCellLikeStratification s).regStratumIic J t))) rfl).app
-                    _).hom ≫
-                  ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                    (f := ofHom
-                        ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion h t))
-                    (g := ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)))
-                    (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _)).app _).inv) ≫
-              (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-                  (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-                  (ofHom
-                      ((σ.restrictCellLikeStratification s).regStratumIicSliceInclusion
-                        h t))).inv.app _) ≫
+            ((σ.restrictAtlas s).regLocusSliceInterTwistedOrientationIso k h
+              ((σ.restrictCellLikeStratification s).regStratumIic J t)).hom ≫
           (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
             (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
             (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))

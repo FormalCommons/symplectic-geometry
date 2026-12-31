@@ -7,34 +7,20 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Cover
+import SymplecticGeometry.Data.Set.CovBy
 import TauCeti.Order.Interval.Set.OrdConnected
 
 /-!
 # Counting covers in a boolean upper interval
 
-* `Set.natCard_covBy`: in the powerset of a finite type, a set `A` has as many covers as its
-  complement has elements, the covers being the sets `insert a A` with `a ∉ A`.
-* `OrderIso.natCard_covBy_add_ncard`: when an order isomorphism `φ` identifies `Ici x` with the
-  powerset of a finite type `T`, an element `s ≥ x` has `Nat.card T - (φ s).ncard` covers.
+`OrderIso.natCard_covBy_add_ncard`: when an order isomorphism `φ` identifies `Ici x` with the
+powerset of a finite type `T`, an element `s ≥ x` has `Nat.card T - (φ s).ncard` covers. The count
+comes from that of the covers of a set, `Set.natCard_covBy`.
 -/
 
 public section
 
 open Set
-
-/-- In the powerset of a finite type, a set `A` has as many covers as its complement has elements:
-the covers of `A` are the sets `insert a A` with `a ∉ A`. -/
-theorem Set.natCard_covBy {T : Type*} [Finite T] (A : Set T) :
-    Nat.card {B : Set T // A ⋖ B} = Aᶜ.ncard := by
-  have e : (Aᶜ : Set T) ≃ {B : Set T // A ⋖ B} :=
-    Equiv.ofBijective (fun a ↦ ⟨insert a.val A, covBy_insert a.property⟩) ⟨fun a b hab ↦ by
-        have hab' : insert a.val A = insert b.val A := congrArg Subtype.val hab
-        have : a.val ∈ insert b.val A := hab' ▸ mem_insert _ _
-        exact Subtype.ext ((mem_insert_iff.1 this).resolve_right a.property),
-      fun B ↦ by
-        obtain ⟨a, ha, hB⟩ := covBy_iff_exists_insert.1 B.property
-        exact ⟨⟨a, ha⟩, Subtype.ext hB⟩⟩
-  rw [← Nat.card_congr e, Nat.card_coe_set_eq]
 
 /-- **Counting covers in a boolean interval.** Let `φ` be an order isomorphism from the interval
 `Ici x` of a preorder onto the powerset of a finite type `T`. Then for `s ≥ x`, the number of covers

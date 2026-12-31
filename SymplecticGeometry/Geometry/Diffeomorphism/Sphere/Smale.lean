@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Sphere
 public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.Trivialization
 public import SymplecticGeometry.Geometry.Diffeomorphism.OrthogonalSphere
 import SymplecticGeometry.Geometry.Diffeomorphism.Orientation
+import SymplecticGeometry.Logic.Equiv.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Regularity
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
@@ -352,9 +353,9 @@ theorem coe_diffPlusEquivRoundDiffPlus_apply (φ : diffPlus) :
 @[simp]
 theorem coe_diffPlusEquivRoundDiffPlus_symm_apply (φ : roundDiffPlus) :
     (diffPlusEquivRoundDiffPlus.symm φ : TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞) =
-      (Diffeomorph.diffCongr roundSphereDiffeomorph).symm φ := by
-  rw [MulEquiv.eq_symm_apply, ← coe_diffPlusEquivRoundDiffPlus_apply,
-    ContinuousMulEquiv.apply_symm_apply]
+      (Diffeomorph.diffCongr roundSphereDiffeomorph).symm φ :=
+  Equiv.symm_apply_comm_of_apply_comm diffPlusEquivRoundDiffPlus.toEquiv _
+    coe_diffPlusEquivRoundDiffPlus_apply φ
 
 /-- The retraction of `roundDiffPlus` onto the rotations `SO(3)`: the retraction
 `diffPlusPolarRetraction` of `diffPlus`, carried to the round sphere by

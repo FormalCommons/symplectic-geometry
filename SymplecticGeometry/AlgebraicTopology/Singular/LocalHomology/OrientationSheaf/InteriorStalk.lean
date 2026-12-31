@@ -20,14 +20,15 @@ file reads the stalk of the orientation sheaf of `M` as the local homology `Hₙ
 `SymplecticGeometry.orientationSheafInteriorStalkIso` to `Hₙ(M°, M° ∖ {x}; k)`, followed by
 excision along the open set `M° ⊆ M` (`TauCeti.localHomologyIsoOfIsOpenEmbedding`).
 `SymplecticGeometry.germ_orientationSheafStalkIsoOfMemInterior_hom` says what it does to the germ
-at `x` of a section over an open `U ∋ x`. For a manifold without boundary, with the model
-`𝓘(ℝ, E)`, this is the isomorphism `SymplecticGeometry.orientationSheafStalkLocalHomologyIso`
-that reads the stalk through `orientationSheafIsoOfBoundarylessManifold`
-(`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf`): both send a
+at `x` of a section over an open `U ∋ x`. For a manifold without boundary for the model `I`,
+also charted on `E`, this is the isomorphism
+`SymplecticGeometry.orientationSheafStalkLocalHomologyIso` that reads the stalk through
+`orientationSheafIsoOfBoundarylessManifold`
+(`orientationSheafStalkIsoOfMemInterior_eq_orientationSheafStalkLocalHomologyIso`): both send a
 germ to the image of its component on `{x}` under the map of the inclusion `M° → M`. So there
 `orientationSheafInteriorStalkIso` is `orientationSheafStalkLocalHomologyIso` followed by the
 inverse of the excision isomorphism
-(`SymplecticGeometry.orientationSheafInteriorStalkIso_hom_modelWithCornersSelf`).
+(`orientationSheafInteriorStalkIso_hom_eq_orientationSheafStalkLocalHomologyIso_hom_comp`).
 
 Since the orientation sheaf is a pushforward from `M°`, two morphisms into it are equal once their
 maps on the stalks at the points of `M°` are (`SymplecticGeometry.orientationSheaf_hom_ext`), and
@@ -351,18 +352,20 @@ section Boundaryless
 
 open Manifold
 
-variable {M} [ChartedSpace E M]
+variable {M} [BoundarylessManifold I M] [ChartedSpace E M]
 
-/-- For a manifold `M` without boundary, charted on `E` with the model `𝓘(ℝ, E)`, the two
-readings of the stalk of the orientation sheaf at `x` as `Hₙ(M, M ∖ {x}; k)`, `n = dim E`, agree:
-`orientationSheafStalkIsoOfMemInterior`, through the interior `M°`, and
-`orientationSheafStalkLocalHomologyIso`, through `orientationSheafIsoOfBoundarylessManifold`. -/
-theorem orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
-    (x : 𝓘(ℝ, E).interior M) :
-    orientationSheafStalkIsoOfMemInterior k M 𝓘(ℝ, E) x =
-      orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) x.val := by
+/-- For a manifold `M` without boundary for the model `I`, and also charted on `E` itself, the
+two readings of the stalk of the orientation sheaf at `x` as `Hₙ(M, M ∖ {x}; k)`, `n = dim E`,
+agree: `orientationSheafStalkIsoOfMemInterior`, through the interior `M°`, and
+`orientationSheafStalkLocalHomologyIso`, through `orientationSheafIsoOfBoundarylessManifold`. The
+charts of `M` on `E` need not be related to `I`, and neither need those of `M°` on `E`: the
+orientation K-sheaves use charts only to be K-sheaves. -/
+theorem orientationSheafStalkIsoOfMemInterior_eq_orientationSheafStalkLocalHomologyIso
+    (x : I.interior M) :
+    orientationSheafStalkIsoOfMemInterior k M I x =
+      orientationSheafStalkLocalHomologyIso k M I x.val := by
   have := ChartedSpace.locallyCompactSpace E M
-  have := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
+  have := ChartedSpace.locallyCompactSpace E (I.interior M)
   refine Iso.ext (TopCat.Presheaf.stalk_hom_ext _ fun U hx ↦ ?_)
   rw [germ_orientationSheafStalkIsoOfMemInterior_hom,
     germ_orientationSheafStalkLocalHomologyIso_hom, orientationKSheafKRestrictSingleton_def,
@@ -382,17 +385,17 @@ theorem orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf
   -- equalities in `eqToHom`
   rfl
 
-/-- For a manifold `M` without boundary, charted on `E` with the model `𝓘(ℝ, E)`, the forward map
-of `orientationSheafInteriorStalkIso` at `x` is that of `orientationSheafStalkLocalHomologyIso`,
-to `Hₙ(M, M ∖ {x}; k)`, `n = dim E`, followed by the inverse of the isomorphism
-`localHomologyIsoOfIsOpenEmbedding` of the inclusion `M° → M`. -/
-theorem orientationSheafInteriorStalkIso_hom_modelWithCornersSelf
-    (x : 𝓘(ℝ, E).interior M) :
-    (orientationSheafInteriorStalkIso k M 𝓘(ℝ, E) x).hom =
-      (orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) x.val).hom ≫
+/-- For a manifold `M` without boundary for the model `I`, and also charted on `E` itself, the
+forward map of `orientationSheafInteriorStalkIso` at `x` is that of
+`orientationSheafStalkLocalHomologyIso`, to `Hₙ(M, M ∖ {x}; k)`, `n = dim E`, followed by the
+inverse of the isomorphism `localHomologyIsoOfIsOpenEmbedding` of the inclusion `M° → M`. -/
+theorem orientationSheafInteriorStalkIso_hom_eq_orientationSheafStalkLocalHomologyIso_hom_comp
+    (x : I.interior M) :
+    (orientationSheafInteriorStalkIso k M I x).hom =
+      (orientationSheafStalkLocalHomologyIso k M I x.val).hom ≫
         (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-          (𝓘(ℝ, E).isOpenEmbedding_subtypeVal_interior M) x (finrank ℝ E)).inv := by
-  rw [← orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf,
+          (I.isOpenEmbedding_subtypeVal_interior M) x (finrank ℝ E)).inv := by
+  rw [← orientationSheafStalkIsoOfMemInterior_eq_orientationSheafStalkLocalHomologyIso,
     orientationSheafStalkIsoOfMemInterior, Iso.trans_hom, Category.assoc, Iso.hom_inv_id,
     Category.comp_id]
 

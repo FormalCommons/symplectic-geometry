@@ -18,7 +18,9 @@ The image of `X` in `OnePoint X` is closed exactly when `X` is compact
 (`OnePoint.isOpen_singleton_infty`) and the inclusion of `X` is a closed embedding
 (`OnePoint.isClosedEmbedding_coe`), in addition to the open embedding of Mathlib's
 `OnePoint.isOpenEmbedding_coe`. For any `X`, the frontier of the image of a set with compact
-closure is the image of its frontier (`OnePoint.frontier_image_coe`).
+closure is the image of its frontier (`OnePoint.frontier_image_coe`). Maps that agree outside a
+closed compact set have extensions `OnePoint.map` that agree near `∞`
+(`OnePoint.map_eventuallyEq_map_nhds_infty`).
 
 ## Main results
 
@@ -29,11 +31,13 @@ closure is the image of its frontier (`OnePoint.frontier_image_coe`).
   embedding.
 * `OnePoint.frontier_image_coe`: for a set `s` with compact closure, the frontier of its image
   in `OnePoint X` is the image of the frontier of `s`.
+* `OnePoint.map_eventuallyEq_map_nhds_infty`: maps that agree outside a closed compact set have
+  extensions to the one-point compactifications that agree near `∞`.
 -/
 
 public section
 
-open Set Topology
+open Set Topology Filter
 open scoped OnePoint
 
 namespace OnePoint
@@ -93,6 +97,14 @@ theorem frontier_image_coe {s : Set X} (hs : IsCompact (closure s)) :
     rw [← preimage_image_eq s coe_injective,
       ← isOpenMap_coe.preimage_interior_eq_interior_preimage continuous_coe]
     exact mem_preimage.2 h
+
+/-- If two maps `f g : X → Y` agree outside a closed compact set, that is along
+`coclosedCompact X`, their extensions `OnePoint.map f` and `OnePoint.map g` agree on a
+neighbourhood of `∞`. -/
+theorem map_eventuallyEq_map_nhds_infty {Y : Type*} {f g : X → Y}
+    (h : f =ᶠ[coclosedCompact X] g) : OnePoint.map f =ᶠ[𝓝 ∞] OnePoint.map g := by
+  rw [EventuallyEq, nhds_infty_eq, eventually_sup, eventually_map]
+  exact ⟨h.mono fun x hx => by rw [map_some, map_some, hx], by simp⟩
 
 end OnePoint
 

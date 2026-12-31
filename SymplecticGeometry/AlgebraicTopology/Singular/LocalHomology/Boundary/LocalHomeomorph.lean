@@ -41,7 +41,8 @@ compares them by the naturality of the collar suspension
 `c (z, 1 / 2)` and on the boundary, the stalk maps of the isomorphisms are the maps of local
 homology of the embeddings: at the interior point by
 `pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ`, and on
-the boundary by `orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf` and
+the boundary by
+`orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkLocalHomologyIso` and
 `TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding`.
 
 Read on stalks, through `SymplecticGeometry.orientationSheafStalkIso` at `z` and at `φ z`, this
@@ -261,8 +262,9 @@ theorem orientationSheafBoundaryMap_germ_isOpenEmbedding (hn : Module.finrank �
   -- the map of local homology of `∂φ` at `z`
   have hL := TauCeti.localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding
     (ModuleCat.of k k) hφB hφBe z (Module.finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
-  have hS := orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSelf k
-    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) φB hφB z
+  have hS :=
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkLocalHomologyIso
+      k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) φB hφB z
   rw [hL, TauCeti.localHomologyIsoOfIsOpenEmbedding_hom] at hS
   refine (cancel_mono ((orientationSheafStalkLocalHomologyIso k
     (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) ((f.halfSpaceModelWithCorners hf).boundary M)
@@ -738,7 +740,7 @@ theorem orientationSheafStalkEndOfHomeomorph_eq_zsmul_iff_of_mem_boundary
   have h₁ := orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkIso_hom
     k hf hn e z hez
   have h₂ := orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom
-    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) k e' z hez'
+    k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) e' z hez'
   rw [(orientationSheafStalkIso k M hf hn z).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp h₁ c,
     (orientationSheafStalkLocalHomologyIso k _ (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
       z).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp h₂ c,
