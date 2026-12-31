@@ -760,8 +760,7 @@ theorem eventually_center_add_smul_ne_apply (h : T.IsRescalingTree z q φ e c ε
       T.w (e a) ≠ T.w b := by
     intro hab
     obtain rfl := T.injOn_w j hj hb hab
-    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hbx with rfl | ⟨d, hd, -⟩
-    exacts [hx ⟨a, rfl⟩, h.parent_ne_some_apply a d hd]
+    exact h.notMem_range_of_isAncestor hbx hx ⟨a, rfl⟩
   have hne : x ≠ j ∨ w' ≠ T.w (e a) := by
     rcases eq_or_ne x j with rfl | hxj
     exacts [.inr (hw' _ hj).symm, .inl hxj]
