@@ -306,12 +306,8 @@ theorem stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom (f :
     (Presheaf.germ_stalkIsoOfPushforwardIso_hom_assoc _ (e.iso g) V (f x) hV _).symm
   rw [Sheaf.germ_stalkPullbackIso_hom_assoc f F x _ hV,
     ← Presheaf.germ_res' _ (eqToHom (congrArg op (map_map_actionHom_obj f hf g V))) x hx',
-    Category.assoc]
-  -- `refine`: the germ is one of `F.presheaf`, and the stalk isomorphism is built on `F.obj`,
-  -- which agree only by unfolding, so `rw` cannot rewrite it
-  refine Eq.trans (whisker_eq _ (whisker_eq _
-    (Presheaf.germ_stalkIsoOfPushforwardIso_hom _ _ ((Opens.map f).obj V) x hx'))) ?_
-  rw [pullbackPushforwardUnit_app_comp_pullback_iso_hom_app_assoc]
+    Category.assoc, Presheaf.germ_stalkIsoOfPushforwardIso_hom _ _ ((Opens.map f).obj V) x hx',
+    pullbackPushforwardUnit_app_comp_pullback_iso_hom_app_assoc]
   refine whisker_eq _ (Eq.symm ?_)
   -- `exact`: the germs are at `ρ g (f x)` and `σ g x`, which are the points of the goal,
   -- `actionHom ρ g (f x)` and `actionHom σ g x`, only by unfolding `actionHom`
