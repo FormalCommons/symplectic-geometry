@@ -156,11 +156,11 @@ theorem exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass
           (hU : ∀ j, ∀ z ∈ Z (lev j).1 (lev j).2 ∪ P j, ∀ X, Continuous (U j z X)),
         (∀ j (z : Z (lev j).1 (lev j).2), HasSphereSum.{0} (U j z) fun φ ↦
           ∑ q, φ ((T (lev j).1 (lev j).2 z).sphere q) +
-          ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.val.1 ∧ t₀ a = z.val.2,
+          ∑ a ∈ rootComponentsAt p i s₀ t₀ j z.val,
             ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) →
         (∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z (lev j).1 (lev j).2 ∧
           HasSphereSum.{0} (U j z) fun φ ↦
-            ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+            ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
               ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) →
         (∀ a, p a = none →
           (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (lev (i a)).1 (lev (i a)).2 →

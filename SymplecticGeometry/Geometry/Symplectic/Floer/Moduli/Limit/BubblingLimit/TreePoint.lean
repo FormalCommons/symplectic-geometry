@@ -253,10 +253,10 @@ theorem eventually_treePoint_ne_levelPoint_of_level_ne
 drift apart on each cylinder. Let `w` be a point of a level `j` of the tree `h.T i z` at a
 bubbling point `z` of the level `i` of `B`, not a bubbling point of `j`, and let no root sphere
 component attached at `z` be seen at `j` at the point `w`: for every root `a` on the level `i`
-and all points `Y ν → z` that give the shifted coordinates of its point of attachment, it is not
-the case that the readings of `Y ν` at `j` tend to `w` and that the value at `∞` of the limit of
-`a` is the value at `w` of the sphere of `j`. Then eventually the point of `w` on the level `j`
-is not a node of the domain of `y ν`.
+and all points `Y ν → z` that give the shifted coordinates of its point of attachment
+(`TrajectoryDomain.IsAttachmentLift`), it is not the case that the readings of `Y ν` at `j`
+tend to `w` and that the value at `∞` of the limit of `a` is the value at `w` of the sphere of
+`j`. Then eventually the point of `w` on the level `j` is not a node of the domain of `y ν`.
 
 A node on the cylinder of the level `i` is the point of attachment of a root. The roots on other
 levels, or attached near other points, stay away since the points of the tree tend to `z`; the
@@ -267,10 +267,8 @@ theorem eventually_treePoint_notMem_nodeSet
     (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
     {i : Fin (B.k + 1)} {z : h.Z i} {j : (h.T i z).ι} {w : ℝ × ℝ} (hw : w ∉ (h.T i z).Z j)
     (hroot : ∀ a : Fin h.spheres.k, h.spheres.p a = none → h.spheres.i a = i →
-      ∀ Y : ℕ → ℝ × ℝ,
-        (∀ ν, OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.spheres.f ν a)) =
-          (c (h.lev i).1 (h.lev i).2 ν + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ)))) →
-        Tendsto Y atTop (𝓝 z.val) →
+      ∀ Y : ℕ → ℝ × ℝ, TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain)
+        (fun ν ↦ h.spheres.f ν a) (fun ν ↦ c (h.lev i).1 (h.lev i).2 ν) z.val Y →
         ¬ (Tendsto (fun ν ↦ (h.T i z).levelCoord j ν (Y ν)) atTop (𝓝 w) ∧
           (h.spheres.L a).w₀ ∞ = (h.T i z).sphere j (equivRealProdCLM.symm w))) :
     ∀ᶠ ν in atTop, (h.treePoint i z j w ν : GluedCurve (y ν).domain.data) ∉
@@ -283,13 +281,13 @@ theorem eventually_treePoint_notMem_nodeSet
   · -- A root attached at `z` is placed in the tree, away from the rescalings of `w`.
     obtain ⟨hai, hst⟩ := hz
     obtain ⟨hs, ht⟩ := Prod.mk_inj.1 hst
-    obtain ⟨Y, hY, hYz⟩ := hai ▸ h.spheres.exists_lift_attachmentPoint a hs ht
-    have hne := (h.isLevelOrNeckLimit_T i z a ha hai Y hY hYz).eventually_ne_levelRescale
+    obtain ⟨Y, hY⟩ := hai ▸ h.spheres.exists_lift_attachmentPoint a hs ht
+    have hne := (h.isLevelOrNeckLimit_T i z a ha hai Y hY).eventually_ne_levelRescale
       (fun k ↦ ((h.T i z).prop k).eventually_pos.mono fun _ hε ↦ hε.ne') hw
-      (hroot a ha hai Y hY hYz)
-    filter_upwards [h.eventually_levelPoint_ne_levelPoint_of_eventually_ne (i := i) hYz hlr hne]
-      with ν hν heq
-    obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 ((hY ν).symm.trans heq)
+      (hroot a ha hai Y hY)
+    filter_upwards [h.eventually_levelPoint_ne_levelPoint_of_eventually_ne (i := i) hY.tendsto hlr
+      hne] with ν hν heq
+    obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 ((hY.cylinderCoord_eq ν).symm.trans heq)
     exact hν (h.levelPoint_eq_levelPoint_iff.2 ⟨add_left_cancel h₁, h₂⟩)
   · -- Any other root on the cylinder is attached away from `z` or on another level.
     exact h.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto hc hlr hr
