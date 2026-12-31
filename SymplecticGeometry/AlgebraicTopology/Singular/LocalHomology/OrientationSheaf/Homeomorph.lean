@@ -279,7 +279,9 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp {P : Type w}
   · ext; simp [f', g']
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
     Category.assoc, eqToHom_trans_assoc, TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app]
-  rw [orientationSheafPushforwardIso_hom_comp k _ hf' _ hg', key]
+  rw [orientationSheafPushforwardIso_hom_comp k _ hf' _ hg'
+      (g'.toContinuousMap.comp f'.toContinuousMap) (hg'.comp hf') rfl, key,
+    TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app]
   -- `erw`: the source of the composite is a pushforward along a composite of restrictions, which
   -- is the iterated pushforward only by definition
   erw [Functor.map_comp]
@@ -1218,9 +1220,16 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIs
   have hc := orientationSheafPushforwardIso_hom_comp k (E := E) f'.toContinuousMap hf'
     (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior N))
     (𝓘(ℝ, E).isHomeomorph_subtypeVal_interior (M := N))
+    ((ContinuousMap.subtypeVal (𝓘(ℝ, E).interior N)).comp f'.toContinuousMap)
+    ((𝓘(ℝ, E).isHomeomorph_subtypeVal_interior (M := N)).comp hf') rfl
   have hc' := orientationSheafPushforwardIso_hom_comp k (E := E)
     (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M))
     (𝓘(ℝ, E).isHomeomorph_subtypeVal_interior (M := M)) f hf
+    (f.comp (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M)))
+    (hf.comp (𝓘(ℝ, E).isHomeomorph_subtypeVal_interior (M := M))) rfl
+  -- `erw`: the identifications of the pushforwards along the composites with the iterated ones
+  -- are `eqToHom`s of equalities that hold by definition
+  erw [TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app, eqToHom_refl, Category.id_comp] at hc hc'
   -- `erw`: the middle `eqToHom` is an identity between two ways of writing the orientation sheaf
   -- of `N`, and the pushforwards along composites are iterated pushforwards only by unfolding
   erw [eqToHom_refl, Category.id_comp, ← hc, ← hc',
