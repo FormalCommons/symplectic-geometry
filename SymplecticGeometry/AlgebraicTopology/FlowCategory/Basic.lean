@@ -281,7 +281,8 @@ lemma coe_prodHomeomorph_apply (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁) (
     ConcreteCategory.comp_apply, Iso.inv_hom_id_apply, ConcreteCategory.comp_apply]
   congr 1
   apply (CompHaus.tensorObjHomeomorph _ _).injective
-  rw [CompHaus.tensorObjHomeomorph_tensorHom_apply, Homeomorph.apply_symm_apply,
+  rw [CompHaus.tensorHom_apply, CompHaus.tensorObjHomeomorph_apply_mk,
+    Homeomorph.apply_symm_apply,
     CompHaus.fst_tensorObjHomeomorph_symm_apply, CompHaus.snd_tensorObjHomeomorph_symm_apply,
     Homeomorph.coe_prodCongr, Prod.map_fst, Prod.map_snd, ← coe_totalHomeomorph_apply,
     ← coe_totalHomeomorph_apply, Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply]

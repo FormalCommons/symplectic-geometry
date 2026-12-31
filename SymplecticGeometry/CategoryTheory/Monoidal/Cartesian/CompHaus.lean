@@ -44,6 +44,13 @@ theorem tensorObjHomeomorph_apply (A B : CompHaus.{u}) (p : ↑(A ⊗ B)) :
     tensorObjHomeomorph A B p = (p.1, p.2) :=
   (rfl)
 
+/-- `tensorObjHomeomorph_apply` for a pair `(a, b)` of the product space, read as a point of
+`A ⊗ B`; `simp` needs it once `tensorHom_apply` has turned a point of `A ⊗ B` into such a pair. -/
+@[simp]
+theorem tensorObjHomeomorph_apply_mk (A B : CompHaus.{u}) (a : A) (b : B) :
+    tensorObjHomeomorph A B (a, b) = (a, b) :=
+  (rfl)
+
 @[simp]
 theorem fst_tensorObjHomeomorph_symm_apply (A B : CompHaus.{u}) (x : A × B) :
     ((tensorObjHomeomorph A B).symm x).1 = x.1 :=
@@ -58,13 +65,6 @@ theorem snd_tensorObjHomeomorph_symm_apply (A B : CompHaus.{u}) (x : A × B) :
 theorem tensorHom_apply {W X Y Z : CompHaus.{u}} (f : W ⟶ X) (g : Y ⟶ Z) (p : ↑(W ⊗ Y)) :
     (f ⊗ₘ g) p = (f p.1, g p.2) :=
   rfl
-
-/-- `tensorHom_apply` read through `tensorObjHomeomorph`, so that the pair on the right is a
-point of the product space. Not `@[simp]`, since `simp` rewrites its left side by
-`tensorHom_apply`. -/
-theorem tensorObjHomeomorph_tensorHom_apply {W X Y Z : CompHaus.{u}} (f : W ⟶ X) (g : Y ⟶ Z)
-    (p : ↑(W ⊗ Y)) : tensorObjHomeomorph X Z ((f ⊗ₘ g) p) = (f p.1, g p.2) :=
-  (rfl)
 
 @[simp]
 theorem whiskerLeft_apply (X : CompHaus.{u}) {Y Z : CompHaus.{u}} (f : Y ⟶ Z) (p : ↑(X ⊗ Y)) :
