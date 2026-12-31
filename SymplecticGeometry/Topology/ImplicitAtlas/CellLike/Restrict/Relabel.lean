@@ -148,6 +148,13 @@ theorem coe_restrictAtlasRelabelIso_thickeningHomeomorph_apply (I : Finset A')
     ((σ.restrictAtlasRelabelIso f hf s).thickeningHomeomorph I x : T (I.map f)) = x := by
   rw [restrictAtlasRelabelIso_thickeningHomeomorph, Homeomorph.setCongr_apply]
 
+/-- The inverses of the pieces `Φ_I` of `restrictAtlasRelabelIso` do not move points. -/
+@[simp]
+theorem coe_restrictAtlasRelabelIso_thickeningHomeomorph_symm_apply (I : Finset A')
+    (y : σ.stratum (I.map f) ⁻¹' Iic s) :
+    (((σ.restrictAtlasRelabelIso f hf s).thickeningHomeomorph I).symm y : T (I.map f)) = y := by
+  simp [restrictAtlasRelabelIso_thickeningHomeomorph]
+
 /-- **Relabelling commutes with restriction to a closed stratum**, for the stratifications. The
 restriction to the closed stratum of `s` of the relabelling of `σ` along `f`, transported along
 the identity of points of `X^≤s`, is isomorphic to the relabelling along `f` of the restriction
