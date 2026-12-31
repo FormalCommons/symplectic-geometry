@@ -503,7 +503,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
       εP := εP
       ιP := ιP
       isRescalingTree_P := fun k ↦ (hP k).1.comp_strictMono hφ₂
-      isConstLevelsEmbedding_P := fun k ↦ (hP k).2
+      isConstLevelsEmbedding_P := fun k ↦ (hP k).2.1
       Rn := Rn
       en := e
       cn := fun r k m ↦ c r k (invFun φ₁ m)

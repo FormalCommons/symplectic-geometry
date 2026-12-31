@@ -63,6 +63,9 @@ trajectories come together (McDuff–Salamon, proof of Theorem 5.3.1).
   same for maps that fix the places of the special points.
 * A map that fixes these places, followed by a full subtree embedding, is one too:
 `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.exists_map_isFullSubtreeEmbedding`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.map_equiv`: such a map moved
+  along a subtree embedding that gives the images no new children, and a relabelling of the
+  leaves.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isReplaceLeavesEmbedding_replaceLeaves`:
   `P.replaceLeaves e hl hleaf S` has this property, through `replaceLeavesInr` and
   `replaceLeavesInl`, when every level of `P` other than its leaves has at least two children.
@@ -199,7 +202,8 @@ theorem IsConstLevelsEmbedding.apply_ne_apply {R : BubbleLevelTree w₀}
 /-- An embedding of constant levels into `R₁`, moved along an embedding `ι` of `R₁` into `R` that
 keeps parents, bubbling points and spheres (`IsSubtreeEmbedding`), and along an equivalence `σ`
 of the index types of the leaves, is one into `R`, below the image of `A`, with the levels
-`ρ` of `R` that correspond to the levels `ρ₁` of `R₁` in place of the leaves; its image is the
+`ρ` of `R` that correspond to the levels `ρ₁` of `R₁` in place of the leaves; it sends each
+constant level of `P` to the image under `ι` of its image by the first, so that its image is the
 image under `ι` of that of the first. -/
 theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
     {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι}
@@ -209,10 +213,11 @@ theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
     (h : R₁.IsConstLevelsEmbedding U₁ P e A m ρ₁ ιP) :
     ∃ ιP' : {x // x ∉ range (σ.symm.toEmbedding.trans e)} → R.ι,
       R.IsConstLevelsEmbedding U P (σ.symm.toEmbedding.trans e) (A.map ι) m ρ ιP' ∧
-        range ιP' = ι '' range ιP := by
+        (∀ x x', x.val = Subtype.val x' → ιP' x = ι (ιP x')) ∧ range ιP' = ι '' range ιP := by
   have hr : range (σ.symm.toEmbedding.trans e) = range e := σ.symm.surjective.range_comp e
   refine ⟨fun x ↦ ι (ιP ⟨x.val, hr ▸ x.property⟩), ⟨⟨fun x x' hx ↦ ?_, fun x hx ↦ ?_,
-    fun x x' hx ↦ ?_, fun x ↦ ?_⟩, fun x ↦ ?_, fun x ↦ ?_, fun b x hx ↦ ?_⟩, ?_⟩
+    fun x x' hx ↦ ?_, fun x ↦ ?_⟩, fun x ↦ ?_, fun x ↦ ?_, fun b x hx ↦ ?_⟩,
+    fun x x' hx ↦ congrArg (fun y ↦ ι (ιP y)) (Subtype.ext hx), ?_⟩
   · have := congrArg Subtype.val (h.injective (ι.injective hx))
     exact Subtype.ext this
   · rw [hι.parent_eq, h.parent_eq_of_parent_eq_none _ hx]
@@ -383,6 +388,57 @@ theorem IsPlacedConstLevelsMap.exists_map_isFullSubtreeEmbedding {w₁ : ℝ × 
     rcases h.child x r₁ hr₁ with ⟨x', hx', rfl⟩ | ⟨b, hb, rfl⟩
     · exact .inl ⟨x', hx', rfl⟩
     · exact .inr ⟨b, hb, rfl⟩
+
+/-- **Placed constant levels moved along a subtree embedding and a relabelling.** Let the
+constant levels of `P` go into `R₁` through `ιP` as `IsPlacedConstLevelsMap` says, and let `ι`
+embed `R₁` in `R` with its parents, bubbling points and spheres (`IsSubtreeEmbedding`), such that
+every child in `R` of the image of a constant level is a level of `R₁`. Then, after relabelling
+the leaves by an equivalence `σ`, the constant levels of `P` go into `R` in the same way through
+any `ιP'` that sends each of them to the image under `ι` of its image by `ιP`, below the image of
+`A`, with the levels `ρ` of `R` that correspond to the levels `ρ₁` of `R₁` in place of the
+leaves. -/
+theorem IsPlacedConstLevelsMap.map_equiv {R₁ R : BubbleLevelTree w₀}
+    {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι}
+    (hι : R.IsSubtreeEmbedding U R₁ U₁ ι) {p : ℝ × ℝ} {P : BubbleLevelTree p} {t t' : Type*}
+    {e : t ↪ P.ι} (σ : t ≃ t') {A : Option R₁.ι} {m : M} {ρ₁ : t → R₁.ι} {ρ : t' → R.ι}
+    (hρ : ∀ b, ρ (σ b) = ι (ρ₁ b)) {ιP : {x // x ∉ range e} → R₁.ι}
+    {ιP' : {x // x ∉ range (σ.symm.toEmbedding.trans e)} → R.ι}
+    (hιP' : ∀ x x', x.val = Subtype.val x' → ιP' x = ι (ιP x'))
+    (hchild : ∀ x r, R.parent r = some (ι (ιP x)) → r ∈ range ι)
+    (h : R₁.IsPlacedConstLevelsMap U₁ P e A m ρ₁ ιP) :
+    R.IsPlacedConstLevelsMap U P (σ.symm.toEmbedding.trans e) (A.map ι) m ρ ιP' := by
+  have hr : range (σ.symm.toEmbedding.trans e) = range e := σ.symm.surjective.range_comp e
+  -- the constant levels of `P` under the two labellings of its leaves
+  let f (x : {x // x ∉ range (σ.symm.toEmbedding.trans e)}) : {x // x ∉ range e} :=
+    ⟨x.val, hr ▸ x.property⟩
+  let g (x : {x // x ∉ range e}) : {x // x ∉ range (σ.symm.toEmbedding.trans e)} :=
+    ⟨x.val, hr.symm ▸ x.property⟩
+  have hf (x) : ιP' x = ι (ιP (f x)) := hιP' x (f x) rfl
+  have hg (x) : ιP' (g x) = ι (ιP x) := hιP' (g x) x rfl
+  have he (b : t) : (σ.symm.toEmbedding.trans e) (σ b) = e b := by
+    simp only [Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply]
+  refine ⟨⟨fun x x' hx ↦ ?_, fun x hx ↦ ?_, fun x x' hx ↦ ?_, fun x ↦ ?_⟩, fun x x' hx ↦ ?_,
+    fun b x hx ↦ ?_, fun x r hr' ↦ ?_⟩
+  · rw [hf, hf] at hx
+    exact Subtype.ext (congrArg Subtype.val (h.injective (ι.injective hx)) :)
+  · rw [hf, hι.parent_eq, h.parent_eq_of_parent_eq_none _ hx]
+  · rw [hf, hf]
+    exact hι.parent_apply_of_parent_eq_some (h.parent_eq_of_parent_eq_some (f x) (f x') hx)
+  · rw [hf, hι.sphere_eq, h.sphere_eq]
+  · rw [hf, hι.w_eq, h.w_eq (f x) (f x') hx]
+  · obtain ⟨b, rfl⟩ := σ.surjective b
+    rw [he] at hx ⊢
+    obtain ⟨e1, e2⟩ := h.leaf b (f x) hx
+    rw [hρ, hι.w_eq, e2, hf]
+    exact ⟨hι.parent_apply_of_parent_eq_some e1, rfl⟩
+  · rw [hf] at hr'
+    obtain ⟨r₁, rfl⟩ := hchild _ r hr'
+    rw [hι.parent_eq, Option.map_eq_some_iff] at hr'
+    obtain ⟨_, hr₁, he₁⟩ := hr'
+    obtain rfl := ι.injective he₁
+    rcases h.child (f x) r₁ hr₁ with ⟨x', hx', rfl⟩ | ⟨b, hb, rfl⟩
+    · exact .inl ⟨g x', hx', (hg x').symm⟩
+    · exact .inr ⟨σ b, by rwa [he], (hρ b).symm⟩
 
 /-- **A tree with the leaves of another replaced by trees, inside a larger tree.** The embeddings
 `ιS a` of the levels of the trees `S a`, and the map `ιP` of the levels of `P` other than its
