@@ -243,6 +243,8 @@ theorem coe_toKPresheafInvariantPushforwardIso_hom_app_kGerm_apply [Finite G] (K
     ((Sheaf.fixedPointsι ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp)).hom.app
       (op U) s)
   rw [Sheaf.pushforwardObjObjIso_hom_def]
+  -- The categories are given by hand: `rw` and `simp` do not see through the `KPresheaf`
+  -- type synonym to match the composite here.
   refine (congrArg Subtype.val (NatTrans.comp_app_apply (C := (Compacts X)ᵒᵖ)
     (D := ModuleCat.{u} k) _ _ (op K) _)).trans ?_
   refine (e.coe_kFixedPointsFunctorPushforwardIso_hom_app_apply p hp hpp K _).trans ?_
