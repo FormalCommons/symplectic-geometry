@@ -97,11 +97,8 @@ theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj (F : X.Sheaf A) :
   refine (whisker_eq _ (whisker_eq _
     (stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom G H.hom
       ((pullbackInvIsoPushforwardHom A H).hom.app F) x))).trans ?_
-  refine (whisker_eq _ (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans ?_)
-  refine (eq_whisker
-    (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom G H.inv F
-      (H.hom x)) _).trans ?_
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  refine (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom_assoc
+    G H.inv F (H.hom x) _).trans (whisker_eq _ ?_)
   exact ((whisker_eq _ (G.map_comp _ _).symm).trans (G.map_comp _ _).symm).trans (congrArg G.map
     (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app A H F x))
 
