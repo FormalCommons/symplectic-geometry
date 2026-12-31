@@ -114,7 +114,8 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   read along a subsequence, is one for the data and the limits read along it.
 * `Trajectory.isConstRescaledLevel_reindex_sumElim_isMergedTreePoint`: a constant level whose
   points come from given sources or from merged trees stays one when it is read along a further
-  subsequence, in the indexing of that subsequence.
+  subsequence, in the indexing of that subsequence, with the relation of the value of its
+  constant sphere to its source.
 
 ## References
 
@@ -313,24 +314,28 @@ points come from sources `A`, or from the merged tree of a component `r a` of th
 `χ = ψ ∘ χ'` with `χ'` and `χ` strictly increasing. If the source `A' s` allows the points `w ∘ χ`
 for the points `w` that `A s` allows, and `r' (ρ a) = r a`, then `X` is such a level along the
 whole sequence for the sources `A'` and the merged trees of the components `r' a` of the data
-read along `χ`. It combines `BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`,
+read along `χ`. If the relation `V` between a source, the base point and the value of the
+constant sphere implies the relation `V'` for that source read along `χ`, the level keeps it.
+It combines `BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`,
 `BubbleLevelTree.IsConstRescaledLevel.reindex` and `Trajectory.IsMergedTreePoint.compStrictMono`. -/
 theorem isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
     {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {X : R.ι}
     {σ' κ κ' : Type*} {A A' : σ' → (ℕ → ℝ × ℝ) → Prop} {r : κ → Fin k} {r' : κ' → Fin k}
-    {ψ χ' χ : ℕ → ℕ}
+    {ψ χ' χ : ℕ → ℕ} {V : σ' ⊕ (Σ _ : κ, MergedTreeSource T) → ℝ × ℝ → M → Prop}
+    {V' : σ' ⊕ (Σ _ : κ', MergedTreeSource T) → ℝ × ℝ → M → Prop}
     (hX : R.IsConstRescaledLevel U ψ (Sum.elim A fun s : Σ _ : κ, MergedTreeSource T ↦
-      IsMergedTreePoint x p f g L T u (r s.1) s.2) (fun _ _ _ ↦ True) X)
+      IsMergedTreePoint x p f g L T u (r s.1) s.2) V X)
     (hχ' : StrictMono χ') (hχ : StrictMono χ) (hψχ : ψ ∘ χ' = χ)
-    (hA : ∀ s w, A s w → A' s fun ν ↦ w (χ ν)) (ρ : κ → κ') (hρ : ∀ a, r' (ρ a) = r a) :
+    (hA : ∀ s w, A s w → A' s fun ν ↦ w (χ ν)) (ρ : κ → κ') (hρ : ∀ a, r' (ρ a) = r a)
+    (hV : ∀ s w m, V s w m → V' (Sum.map id (fun s ↦ ⟨ρ s.1, s.2.comp χ⟩) s) w m) :
     R.IsConstRescaledLevel U id (Sum.elim A' fun s : Σ _ : κ', MergedTreeSource T ↦
       IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
-        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) s.2) (fun _ _ _ ↦ True) X := by
+        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) s.2) V' X := by
   subst hψχ
   -- The level holds along `ψ ∘ χ'`; it is read in the indexing of `ψ ∘ χ'`, with the sources
   -- read along `ψ ∘ χ'`.
   refine (hX.comp_strictMono hχ').reindex (χ := ψ ∘ χ') (φ := id)
-    (Sum.map id fun s ↦ ⟨ρ s.1, s.2.comp (ψ ∘ χ')⟩) (fun s w hw ↦ ?_) fun _ _ _ _ ↦ trivial
+    (Sum.map id fun s ↦ ⟨ρ s.1, s.2.comp (ψ ∘ χ')⟩) (fun s w hw ↦ ?_) hV
   rcases s with s | s
   · exact hA s w hw
   · rw [Sum.map_inr, Sum.elim_inr, hρ]
