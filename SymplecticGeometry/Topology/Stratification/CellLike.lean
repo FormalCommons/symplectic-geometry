@@ -26,9 +26,9 @@ dimension function `dim` (`TauCeti.IsCellLikeOn`, Pardon, Definition 6.1.2).
 The dimension half of the diamond property holds for a preorder `S` too, as Tau Ceti allows. In
 a preorder the stratum of `s` may be empty even where its closed stratum meets `U`; but some point
 of `U` lies in a stratum equivalent to `s` (`TauCeti.IsCellLikeOn.exists_mem_antisymmRel_of_le`),
-and one does in every neighbourhood of a point of `U` in the closed stratum
-(`TauCeti.IsCellLikeOn.exists_mem_antisymmRel_of_le_of_mem_nhds`); equivalent strata whose
-closed stratum meets `U` have the same dimension, by invariance of dimension
+and one does in every neighbourhood within `U` of a point of `U` in the closed stratum
+(`TauCeti.IsCellLikeOn.exists_mem_antisymmRel_of_le_of_mem_nhdsWithin`); equivalent strata
+whose closed stratum meets `U` have the same dimension, by invariance of dimension
 (`TauCeti.IsCellLikeOn.dim_eq_of_antisymmRel`). The counting half for a preorder,
 up to equivalence, is in `SymplecticGeometry/Topology/Stratification/Antisymmetrization.lean`.
 
@@ -136,16 +136,16 @@ namespace IsCellLikeOn
 variable {U : Set X} {dim : S → ℤ} {x : X} {t u : S}
 
 /-- In a cell-like stratification by a preorder on `U`, if the closed stratum of `s` contains a
-point `x ∈ U`, then every neighbourhood of `x` contains a point of `U` in a stratum equivalent to
-`s`. -/
-theorem exists_mem_antisymmRel_of_le_of_mem_nhds (h : IsCellLikeOn σ U dim) (hx : x ∈ U)
-    {O : Set X} (hO : O ∈ 𝓝 x) {s : S} (hs : σ x ≤ s) :
+point `x ∈ U`, then every neighbourhood of `x` within `U` contains a point of `U` in a stratum
+equivalent to `s`. -/
+theorem exists_mem_antisymmRel_of_le_of_mem_nhdsWithin (h : IsCellLikeOn σ U dim)
+    (hx : x ∈ U) {O : Set X} (hO : O ∈ 𝓝[U] x) {s : S} (hs : σ x ≤ s) :
     ∃ z ∈ U ∩ O, AntisymmRel (· ≤ ·) (σ z) s := by
   -- The part of the closed stratum off its boundary `X^<s` is dense in it.
-  obtain ⟨O', hO'O, hO', hxO'⟩ := mem_nhds_iff.1 hO
+  obtain ⟨O', hO', hxO', hO'O⟩ := mem_nhdsWithin.1 hO
   obtain ⟨z, ⟨hzO, hzU, hzs⟩, hz⟩ :=
     (isCellLikeOn_iff.1 h s).inter_diff_nonempty ⟨hx, hs⟩ hO' hxO'
-  exact ⟨z, ⟨hzU, hO'O hzO⟩, mem_Iic.1 hzs,
+  exact ⟨z, ⟨hzU, hO'O ⟨hzO, hzU⟩⟩, mem_Iic.1 hzs,
     not_lt_iff_le_imp_ge.1 (fun hlt ↦ hz ⟨hzU, hlt⟩) hzs⟩
 
 /-- In a cell-like stratification by a preorder on `U`, if the closed stratum of `s` contains a
@@ -154,7 +154,8 @@ point of `U`, then some point of `U` lies in a stratum equivalent to `s`. For a 
 itself may be empty. -/
 theorem exists_mem_antisymmRel_of_le (h : IsCellLikeOn σ U dim) (hx : x ∈ U) {s : S}
     (hs : σ x ≤ s) : ∃ z ∈ U, AntisymmRel (· ≤ ·) (σ z) s := by
-  obtain ⟨z, ⟨hzU, -⟩, hz⟩ := h.exists_mem_antisymmRel_of_le_of_mem_nhds hx Filter.univ_mem hs
+  obtain ⟨z, ⟨hzU, -⟩, hz⟩ := h.exists_mem_antisymmRel_of_le_of_mem_nhdsWithin hx
+    Filter.univ_mem hs
   exact ⟨z, hzU, hz⟩
 
 /-- In a stratification by a preorder, cell-like on `U` for `dim`, two equivalent strata `r` and
@@ -258,8 +259,9 @@ theorem exists_mem_preimage_singleton_notMem (h : IsCellLikeOn σ U dim) {B : Se
   -- A chart at `x` missing `B` meets the stratum of `s`.
   obtain ⟨m, -, c, hxc, hcB⟩ := hM.exists_openPartialHomeomorph_of_notMem hx hxB
   obtain ⟨O, hO, hOc⟩ := isOpen_induced_iff.1 c.open_source
-  obtain ⟨z, ⟨hzU, hzO⟩, hz⟩ := h.exists_mem_antisymmRel_of_le_of_mem_nhds hx
-    (hO.mem_nhds (mem_preimage.1 (hOc ▸ hxc : (⟨x, hx⟩ : U) ∈ Subtype.val ⁻¹' O))) hs
+  obtain ⟨z, ⟨hzU, hzO⟩, hz⟩ := h.exists_mem_antisymmRel_of_le_of_mem_nhdsWithin hx
+    (mem_nhdsWithin_of_mem_nhds
+      (hO.mem_nhds (mem_preimage.1 (hOc ▸ hxc : (⟨x, hx⟩ : U) ∈ Subtype.val ⁻¹' O)))) hs
   exact ⟨z, hzU, hz.eq, hcB ⟨z, hzU⟩ (hOc ▸ mem_preimage.2 hzO)⟩
 
 /-- In a cell-like stratification by a finite poset on a manifold with boundary `(U, B)` of
