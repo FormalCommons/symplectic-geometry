@@ -7,14 +7,12 @@ module
 
 public import Mathlib.CategoryTheory.CatCommSq
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Equivalence
-public import SymplecticGeometry.Topology.Sets.Compacts
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
-public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 public import TauCeti.Topology.Sheaves.KSheaf.Pushforward
 import SymplecticGeometry.CategoryTheory.Equivalence
 
 /-!
-# Pushforward of K-presheaves, and pushforward of the sheaf of a K-sheaf
+# Pushforward of the sheaf of a K-sheaf
 
 For a proper map `f : X ⟶ Y` of locally compact Hausdorff spaces, Tau Ceti compares pushforward
 of sheaves with pushforward of K-sheaves on the side of the functor of the equivalence
@@ -56,26 +54,11 @@ sheaves on `Y` induce, and `reassoc` gives the `_assoc` forms of such composites
 the sheaf
 (`TopCat.Sheaf.toKPresheafFunctorMap_pushforward_map_comp_toKPresheafPushforwardIso_hom`).
 
-**Pushforward of K-presheaves.** Mathlib's `TopCat.KSheaf.pushforwardComp` compares pushforward
-along a composite with the composite of pushforwards for K-sheaves only. This file gives the same
-for K-presheaves, `TopCat.KPresheaf.pushforwardComp`, whose components are identities, together
-with `TopCat.KPresheaf.pushforwardEq`, which identifies the pushforwards along two equal proper
-maps. For a homeomorphism `e : X ≃ₜ Y`, the value of the pushforward along `e` at a compact
-`K ⊆ Y` is that at `e⁻¹(K)`, and the value of Tau Ceti's pullback `TopCat.KPresheaf.pullback`
-along `e.symm` is that at `e.symm(K)`; these compact sets are equal
-(`TopologicalSpace.Compacts.properPreimage_eq_map_symm`), and
-`TopCat.KPresheaf.pushforwardIsoPullbackSymm` is the resulting natural isomorphism. Its components,
-and those of `pushforwardEq`, are maps of the K-presheaf along equalities of compact sets.
-In a linear category, pushforward commutes with scalar multiplication of maps
-(`TopCat.KPresheaf.pushforward_map_smul`), as Tau Ceti's `TopCat.KPresheaf.pullback_map_smul`
-says for pullback; its proof is the same.
+The lemmas on pushforward of K-presheaves alone, which do not need the equivalence, are in
+`SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward`.
 
 ## Main definitions
 
-* `TopCat.KPresheaf.pushforwardComp`, `TopCat.KPresheaf.pushforwardEq`: pushforward of
-  K-presheaves along a composite and along equal maps.
-* `TopCat.KPresheaf.pushforwardIsoPullbackSymm`: pushforward of K-presheaves along a homeomorphism
-  is pullback along its inverse.
 * `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`: pushing forward along a proper map the
   sheaf of a K-sheaf is, naturally, taking the sheaf of its pushforward.
 
@@ -90,105 +73,6 @@ public section
 universe w v u
 
 open CategoryTheory Limits Opposite TopologicalSpace
-
-namespace TopCat.KPresheaf
-
-variable {A : Type u} [Category.{v} A] {X Y Z : TopCat.{w}}
-
-/-- The pushforward of K-presheaves along a proper map commutes with scalar multiplication of
-maps, in a linear category. -/
-@[simp]
-theorem pushforward_map_smul {R : Type*} [Semiring R] [Preadditive A] [Linear R A] {f : X ⟶ Y}
-    (pf : IsProperMap f) {P Q : KPresheaf A X} (r : R) (φ : P ⟶ Q) :
-    (pushforward f pf).map (r • φ) = r • (pushforward f pf).map φ :=
-  NatTrans.ext (funext fun _ ↦ rfl)
-
-/-- **Pushforward of K-presheaves along a composite.** For proper maps `f : X ⟶ Y` and
-`g : Y ⟶ Z`, pushing a K-presheaf forward along `f` and then along `g` is pushing it forward along
-`f ≫ g`: both take the value of `P` at `f⁻¹(g⁻¹(K))` on a compact `K ⊆ Z`. -/
-def pushforwardComp {f : X ⟶ Y} (pf : IsProperMap f) {g : Y ⟶ Z} (pg : IsProperMap g) :
-    pushforward (A := A) f pf ⋙ pushforward g pg ≅ pushforward (f ≫ g) (pg.comp pf) :=
-  Iso.refl _
-
-/-- The components of `pushforwardComp` are identities. -/
-@[simp]
-theorem pushforwardComp_hom_app_app {f : X ⟶ Y} (pf : IsProperMap f) {g : Y ⟶ Z}
-    (pg : IsProperMap g) (P : KPresheaf A X) (K : (Compacts Z)ᵒᵖ) :
-    ((pushforwardComp pf pg).hom.app P).app K = 𝟙 _ :=
-  (rfl)
-
-/-- The components of the inverse of `pushforwardComp` are identities. -/
-@[simp]
-theorem pushforwardComp_inv_app_app {f : X ⟶ Y} (pf : IsProperMap f) {g : Y ⟶ Z}
-    (pg : IsProperMap g) (P : KPresheaf A X) (K : (Compacts Z)ᵒᵖ) :
-    ((pushforwardComp pf pg).inv.app P).app K = 𝟙 _ :=
-  (rfl)
-
-/-- **Pushforward of K-presheaves along equal maps.** For equal proper maps `f = f'`, the
-pushforwards along `f` and along `f'` agree, through the maps of `P` between its values at the
-equal compact sets `f⁻¹(K) = f'⁻¹(K)`. -/
-def pushforwardEq {f f' : X ⟶ Y} (h : f = f') (pf : IsProperMap f) (pf' : IsProperMap f') :
-    pushforward (A := A) f pf ≅ pushforward f' pf' :=
-  -- both pushforwards are precomposition, so an isomorphism of the functors on compact sets,
-  -- whose morphisms are unique, gives this one
-  (Functor.whiskeringLeft _ _ A).mapIso
-    (NatIso.ofComponents (fun _ ↦ eqToIso (by subst h; rfl)) fun _ ↦ Subsingleton.elim _ _)
-
-/-- The component of `pushforwardEq` at `P` and `K` is the map of `P` from its value at
-`f⁻¹(K)` to its value at `f'⁻¹(K)`. -/
-@[simp]
-theorem pushforwardEq_hom_app_app {f f' : X ⟶ Y} (h : f = f') (pf : IsProperMap f)
-    (pf' : IsProperMap f') (P : KPresheaf A X) (K : (Compacts Y)ᵒᵖ) :
-    ((pushforwardEq h pf pf').hom.app P).app K = P.map (eqToHom (by subst h; rfl)) :=
-  (rfl)
-
-/-- The component of the inverse of `pushforwardEq` at `P` and `K` is the map of `P` from its
-value at `f'⁻¹(K)` to its value at `f⁻¹(K)`. -/
-@[simp]
-theorem pushforwardEq_inv_app_app {f f' : X ⟶ Y} (h : f = f') (pf : IsProperMap f)
-    (pf' : IsProperMap f') (P : KPresheaf A X) (K : (Compacts Y)ᵒᵖ) :
-    ((pushforwardEq h pf pf').inv.app P).app K = P.map (eqToHom (by subst h; rfl)) :=
-  (rfl)
-
-/-- `pushforwardEq` for the equality `f = f` is the identity. -/
-@[simp]
-theorem pushforwardEq_rfl {f : X ⟶ Y} (pf pf' : IsProperMap f) :
-    pushforwardEq (A := A) rfl pf pf' = Iso.refl _ := by
-  refine Iso.ext (NatTrans.ext (funext fun P ↦ NatTrans.ext (funext fun K ↦ ?_)))
-  simp
-
-/-- **Pushforward along a homeomorphism is pullback along its inverse.** For a homeomorphism
-`e : X ≃ₜ Y`, pushing a K-presheaf `P` on `X` forward along `e` is, naturally in `P`, pulling it
-back along `e.symm`: on a compact `K ⊆ Y` the two take the values of `P` at the equal compact sets
-`e⁻¹(K)` and `e.symm(K)`, and the components are the maps of `P` between them. -/
-def pushforwardIsoPullbackSymm (e : X ≃ₜ Y) :
-    pushforward (A := A) (ofHom e.toContinuousMap) e.isProperMap ≅
-      pullback (ofHom e.symm.toContinuousMap) :=
-  -- as for `pushforwardEq`, both sides are precomposition with functors on compact sets
-  (Functor.whiskeringLeft _ _ A).mapIso
-    (NatIso.ofComponents
-      (fun K ↦ eqToIso (congrArg op (Compacts.properPreimage_eq_map_symm e K.unop)))
-      fun _ ↦ Subsingleton.elim _ _)
-
-/-- The component of `pushforwardIsoPullbackSymm e` at `P` and `K` is the map of `P` from its
-value at `e⁻¹(K)` to its value at `e.symm(K)`. -/
-@[simp]
-theorem pushforwardIsoPullbackSymm_hom_app_app (e : X ≃ₜ Y) (P : KPresheaf A X)
-    (K : (Compacts Y)ᵒᵖ) :
-    ((pushforwardIsoPullbackSymm e).hom.app P).app K =
-      P.map (eqToHom (congrArg op (Compacts.properPreimage_eq_map_symm e K.unop))) :=
-  (rfl)
-
-/-- The component of the inverse of `pushforwardIsoPullbackSymm e` at `P` and `K` is the map of
-`P` from its value at `e.symm(K)` to its value at `e⁻¹(K)`. -/
-@[simp]
-theorem pushforwardIsoPullbackSymm_inv_app_app (e : X ≃ₜ Y) (P : KPresheaf A X)
-    (K : (Compacts Y)ᵒᵖ) :
-    ((pushforwardIsoPullbackSymm e).inv.app P).app K =
-      P.map (eqToHom (congrArg op (Compacts.properPreimage_eq_map_symm e K.unop)).symm) :=
-  (rfl)
-
-end TopCat.KPresheaf
 
 namespace TopCat.Sheaf
 
