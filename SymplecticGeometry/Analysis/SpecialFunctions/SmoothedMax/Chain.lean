@@ -25,7 +25,8 @@ public import SymplecticGeometry.Analysis.SpecialFunctions.SmoothedMax.Basic
   (`le_deriv_smoothedMaxChain`, `deriv_smoothedMaxChain_le`, `abs_deriv_smoothedMaxChain_le`),
   and are `A i` where the `A j` climb
   by at least `δ` from each to the next (`smoothedMaxChain_eq`,
-  `smoothedMaxChain_eventuallyEq`).
+  `smoothedMaxChain_eventuallyEq`), and are `A p` where they climb so up to `A p` and then
+  fall so (`smoothedMaxChain_eq_of_le`, `smoothedMaxChain_eventuallyEq_of_le`).
 
 ## References
 
@@ -190,6 +191,30 @@ theorem smoothedMaxChain_eventuallyEq {l : Filter ℝ} (hδ : 0 < δ)
     (h : ∀ᶠ r in l, ∀ j < i, A j r + δ ≤ A (j + 1) r) :
     smoothedMaxChain δ A i =ᶠ[l] A i :=
   h.mono fun _ ↦ smoothedMaxChain_eq hδ
+
+/-- For `δ > 0`, if at `r` each of `A 0, …, A p` lies at least `δ` below the next and each of
+`A p, …, A i` at least `δ` above the next, then the `i`-th member of the chain of smoothed maxima
+is the peak `A p` at `r`. -/
+theorem smoothedMaxChain_eq_of_le {p : ℕ} (hδ : 0 < δ) (hpi : p ≤ i)
+    (h₁ : ∀ j < p, A j r + δ ≤ A (j + 1) r) (h₂ : ∀ j, p ≤ j → j < i → A (j + 1) r + δ ≤ A j r) :
+    smoothedMaxChain δ A i r = A p r := by
+  suffices smoothedMaxChain δ A i r = A p r ∧ A i r ≤ A p r from this.1
+  induction i, hpi using Nat.le_induction with
+  | base => exact ⟨smoothedMaxChain_eq hδ h₁, le_rfl⟩
+  | succ i hpi ih =>
+    obtain ⟨ih₁, ih₂⟩ := ih fun j hj hji ↦ h₂ j hj (Nat.lt_succ_of_lt hji)
+    have h := h₂ i hpi (Nat.lt_succ_self i)
+    rw [smoothedMaxChain_succ_apply, ih₁]
+    exact ⟨smoothedMax_eq_left hδ (by linarith), by linarith⟩
+
+/-- For `δ > 0`, if eventually along `l` each of `A 0, …, A p` lies at least `δ` below the next
+and each of `A p, …, A i` at least `δ` above the next, then the `i`-th member of the chain of
+smoothed maxima is eventually `A p` along `l`. -/
+theorem smoothedMaxChain_eventuallyEq_of_le {p : ℕ} {l : Filter ℝ} (hδ : 0 < δ) (hpi : p ≤ i)
+    (h : ∀ᶠ r in l, (∀ j < p, A j r + δ ≤ A (j + 1) r) ∧
+      ∀ j, p ≤ j → j < i → A (j + 1) r + δ ≤ A j r) :
+    smoothedMaxChain δ A i =ᶠ[l] A p :=
+  h.mono fun _ hr ↦ smoothedMaxChain_eq_of_le hδ hpi hr.1 hr.2
 
 end smoothedMaxChain
 
