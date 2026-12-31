@@ -32,7 +32,9 @@ last index (`TrajectoryDomain.glueRunStart`, `TrajectoryDomain.glueRunEnd`).
 is `c_i = d_i - (∑ d) / n`, where `d_i = -∑_{i ≤ l < k} log a l` and the sum runs over the `n`
 cylinders of the run (`TrajectoryDomain.glueShift`). Thus `c_l - c_{l+1} = 2 R_l`
 (`TrajectoryDomain.glueShift_castSucc_sub_glueShift_succ`) and the shifts of the run sum to `0`
-(`TrajectoryDomain.sum_glueShift`); a single break gives the shifts `R` and `-R`.
+(`TrajectoryDomain.sum_glueShift`); a single break gives the shifts `R` and `-R`
+(`TrajectoryDomain.glueShift_castSucc_of_glueRunStart_of_glueRunEnd`,
+`TrajectoryDomain.glueShift_succ_of_glueRunStart_of_glueRunEnd`).
 
 **The coordinate.** `TrajectoryDomain.glueCoord D a t c : GL (Fin 2) ℂ` is the Möbius
 transformation from the coordinate of the base component of `c` to the new one: the identity on a
@@ -132,6 +134,16 @@ theorem glueRunEnd_mem {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
   rw [glueRunEnd, dite_eq_left h]
   exact Finset.max'_mem _ h
 
+/-- On a class with no cylinder, the first index of the run is `0`. -/
+theorem glueRunStart_of_glueRun_eq_empty {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
+    (h : D.glueRun a t c = ∅) : D.glueRunStart a t c = 0 := by
+  rw [glueRunStart, dite_eq_right (by simp [h])]
+
+/-- On a class with no cylinder, the last index of the run is `0`. -/
+theorem glueRunEnd_of_glueRun_eq_empty {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
+    (h : D.glueRun a t c = ∅) : D.glueRunEnd a t c = 0 := by
+  rw [glueRunEnd, dite_eq_right (by simp [h])]
+
 /-- Every index of the run is at least its first index. -/
 theorem glueRunStart_le {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
     {i : Fin (D.length + 1)} (hi : i ∈ D.glueRun a t c) : D.glueRunStart a t c ≤ i := by
@@ -190,9 +202,7 @@ theorem glueShift_def (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0})
 /-- On a class with no cylinder, every shift is `0`. -/
 theorem glueShift_of_glueRun_eq_empty {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
     (h : D.glueRun a t c = ∅) (i : Fin (D.length + 1)) : D.glueShift a t c i = 0 := by
-  have hend : D.glueRunEnd a t c = 0 := by
-    rw [glueRunEnd, dite_eq_right (by simp [h])]
-  simp [glueShift_def, hend, h]
+  simp [glueShift_def, glueRunEnd_of_glueRun_eq_empty h, h]
 
 /-- Two shifts differ by the sum of `-log (a l)` over the breaks between them: for `i ≤ i'` up to
 the last index of the run, `c_i - c_{i'} = -∑_{i ≤ l < i'} log (a l)`. -/
@@ -243,6 +253,46 @@ theorem sum_glueShift (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}) :
     simp only [glueShift, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
     field_simp
     ring
+
+/-- On a class whose run is the pair of cylinders `l` and `l + 1`, the two shifts are opposite. -/
+theorem glueShift_castSucc_add_glueShift_succ_of_glueRunStart_of_glueRunEnd
+    {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}} {l : Fin D.length}
+    (hs : D.glueRunStart a t c = l.castSucc) (he : D.glueRunEnd a t c = l.succ) :
+    D.glueShift a t c l.castSucc + D.glueShift a t c l.succ = 0 := by
+  have hne : (D.glueRun a t c).Nonempty := by
+    by_contra h
+    rw [Finset.not_nonempty_iff_eq_empty] at h
+    rw [glueRunStart_of_glueRun_eq_empty h] at hs
+    rw [glueRunEnd_of_glueRun_eq_empty h] at he
+    exact absurd (hs.symm.trans he) Fin.castSucc_lt_succ.ne
+  have hsum := sum_glueShift c
+  rw [glueRun_eq_Icc hne, hs, he] at hsum
+  have hpair : Finset.Icc l.castSucc l.succ = {l.castSucc, l.succ} := by
+    ext i
+    simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton, Fin.le_def, Fin.ext_iff,
+      Fin.val_castSucc, Fin.val_succ]
+    omega
+  rwa [hpair, Finset.sum_pair Fin.castSucc_lt_succ.ne] at hsum
+
+/-- On a class whose run is the pair of cylinders `l` and `l + 1`, the shift of the cylinder `l`
+is `-log (a l) / 2`, that is `R` for `a l = e^{-2R}`. -/
+theorem glueShift_castSucc_of_glueRunStart_of_glueRunEnd
+    {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}} {l : Fin D.length}
+    (hs : D.glueRunStart a t c = l.castSucc) (he : D.glueRunEnd a t c = l.succ) :
+    D.glueShift a t c l.castSucc = -Real.log (a l) / 2 := by
+  have := glueShift_castSucc_add_glueShift_succ_of_glueRunStart_of_glueRunEnd hs he
+  have := glueShift_castSucc_sub_glueShift_succ (c := c) (l := l) he.ge
+  linarith
+
+/-- On a class whose run is the pair of cylinders `l` and `l + 1`, the shift of the cylinder
+`l + 1` is `log (a l) / 2`, that is `-R` for `a l = e^{-2R}`. -/
+theorem glueShift_succ_of_glueRunStart_of_glueRunEnd
+    {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}} {l : Fin D.length}
+    (hs : D.glueRunStart a t c = l.castSucc) (he : D.glueRunEnd a t c = l.succ) :
+    D.glueShift a t c l.succ = Real.log (a l) / 2 := by
+  have := glueShift_castSucc_add_glueShift_succ_of_glueRunStart_of_glueRunEnd hs he
+  have := glueShift_castSucc_sub_glueShift_succ (c := c) (l := l) he.ge
+  linarith
 
 /-! ### The change of coordinate on a class -/
 

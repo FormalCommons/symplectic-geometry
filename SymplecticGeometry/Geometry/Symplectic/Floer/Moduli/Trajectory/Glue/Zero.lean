@@ -49,6 +49,8 @@ and `t = 0`, for a domain and parameters that are only equal to these.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueZeroIso_mk` and
   `SymplecticGeometry.Floer.TrajectoryDomain.branchEquiv_glueZeroIso`: it sends the class of each
   component to that component, and each node to itself.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueRunStart_eq_glueRunEnd_zero`: at zero
+  parameters, every class has at most one cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueCoord_zero`: at zero parameters, the change of
   coordinate of every class is the identity.
 * `SymplecticGeometry.Floer.TrajectoryDomain.gluePoint_zero`: at zero parameters, the special
@@ -84,6 +86,19 @@ theorem smoothingMoebius_glueParam_zero (u : D.V) :
 theorem glueShift_zero (c : D.data.ContractClass {f | D.glueParam 0 0 f ≠ 0})
     (i : Fin (D.length + 1)) : D.glueShift 0 0 c i = 0 := by
   simp [glueShift_def]
+
+/-- At zero parameters, a class has at most one cylinder: the classes are those of the curve
+smoothed at no node. -/
+theorem glueRunStart_eq_glueRunEnd_zero (c : D.data.ContractClass {f | D.glueParam 0 0 f ≠ 0}) :
+    D.glueRunStart 0 0 c = D.glueRunEnd 0 0 c := by
+  by_cases hc : (D.glueRun 0 0 c).Nonempty
+  · have hS : {f | D.glueParam 0 0 f ≠ 0} = ∅ := by simp
+    have hinj : Function.Injective (D.data.contractClass {f | D.glueParam 0 0 f ≠ 0}) :=
+      hS ▸ D.data.contractClass_empty_injective
+    exact D.cylinders_injective (hinj ((mem_glueRun_iff.1 (glueRunStart_mem hc)).trans
+      (mem_glueRun_iff.1 (glueRunEnd_mem hc)).symm))
+  · have he := Finset.not_nonempty_iff_eq_empty.1 hc
+    rw [glueRunStart_of_glueRun_eq_empty he, glueRunEnd_of_glueRun_eq_empty he]
 
 /-- **At zero parameters the change of coordinate of every class is the identity.** -/
 @[simp]
