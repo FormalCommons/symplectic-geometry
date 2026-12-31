@@ -67,6 +67,9 @@ trajectories come together (McDuff–Salamon, proof of Theorem 5.3.1).
 `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.exists_map_isFullSubtreeEmbedding`,
   and `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.map_isFullSubtreeEmbedding`
   below the parent of the image of the root.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.map_equiv`: such a map moved
+  along a subtree embedding that gives the images no new children, and a relabelling of the
+  leaves.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isPlacedConstLevelsMap_replaceLeaves`: in
   `P.replaceLeaves e hl hleaf S`, the levels of `P` fix these places, the roots of the trees `S a`
   taking the places of the leaves.
@@ -206,7 +209,8 @@ theorem IsConstLevelsEmbedding.apply_ne_apply {R : BubbleLevelTree w₀}
 /-- An embedding of constant levels into `R₁`, moved along an embedding `ι` of `R₁` into `R` that
 keeps parents, bubbling points and spheres (`IsSubtreeEmbedding`), and along an equivalence `σ`
 of the index types of the leaves, is one into `R`, below the image of `A`, with the levels
-`ρ` of `R` that correspond to the levels `ρ₁` of `R₁` in place of the leaves; its image is the
+`ρ` of `R` that correspond to the levels `ρ₁` of `R₁` in place of the leaves; it sends each
+constant level of `P` to the image under `ι` of its image by the first, so that its image is the
 image under `ι` of that of the first. -/
 theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
     {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι}
@@ -216,10 +220,11 @@ theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
     (h : R₁.IsConstLevelsEmbedding U₁ P e A m ρ₁ ιP) :
     ∃ ιP' : {x // x ∉ range (σ.symm.toEmbedding.trans e)} → R.ι,
       R.IsConstLevelsEmbedding U P (σ.symm.toEmbedding.trans e) (A.map ι) m ρ ιP' ∧
-        range ιP' = ι '' range ιP := by
+        (∀ x x', x.val = Subtype.val x' → ιP' x = ι (ιP x')) ∧ range ιP' = ι '' range ιP := by
   have hr : range (σ.symm.toEmbedding.trans e) = range e := σ.symm.surjective.range_comp e
   refine ⟨fun x ↦ ι (ιP ⟨x.val, hr ▸ x.property⟩), ⟨⟨fun x x' hx ↦ ?_, fun x hx ↦ ?_,
-    fun x x' hx ↦ ?_, fun x ↦ ?_⟩, fun x ↦ ?_, fun x ↦ ?_, fun b x hx ↦ ?_⟩, ?_⟩
+    fun x x' hx ↦ ?_, fun x ↦ ?_⟩, fun x ↦ ?_, fun x ↦ ?_, fun b x hx ↦ ?_⟩,
+    fun x x' hx ↦ congrArg (fun y ↦ ι (ιP y)) (Subtype.ext hx), ?_⟩
   · have := congrArg Subtype.val (h.injective (ι.injective hx))
     exact Subtype.ext this
   · rw [hι.parent_eq, h.parent_eq_of_parent_eq_none _ hx]
@@ -424,6 +429,38 @@ theorem IsPlacedConstLevelsMap.map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ}
   exact { hA' with
     parent_eq_of_parent_eq_none x hx := by
       rw [(R₁.parent_eq_none_iff _).1 (h.parent_eq_of_parent_eq_none x hx), hA] }
+
+/-- **Placed constant levels moved along a subtree embedding and a relabelling.** Let the
+constant levels of `P` go into `R₁` through `ιP` as `IsPlacedConstLevelsMap` says, and let `ι`
+embed `R₁` in `R` with its parents (`IsSubtreeEmbedding`), such that every child in `R` of the
+image of a constant level is a level of `R₁`. If, after relabelling the leaves by an equivalence
+`σ`, the constant levels of `P` embed in `R` below the image of `A` (`IsConstLevelsEmbedding`, as
+`IsConstLevelsEmbedding.exists_map_equiv` gives) through a map `ιP'` that sends each of them to
+the image under `ι` of its image by `ιP`, with the levels `ρ` of `R` that correspond to the levels
+`ρ₁` of `R₁` in place of the leaves, then they go into `R` through `ιP'` as
+`IsPlacedConstLevelsMap` says. -/
+theorem IsPlacedConstLevelsMap.map_equiv {R₁ R : BubbleLevelTree w₀}
+    {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι}
+    (hι : R.IsSubtreeEmbedding U R₁ U₁ ι) {p : ℝ × ℝ} {P : BubbleLevelTree p} {t t' : Type*}
+    {e : t ↪ P.ι} (σ : t ≃ t') {A : Option R₁.ι} {m : M} {ρ₁ : t → R₁.ι} {ρ : t' → R.ι}
+    (hρ : ∀ b, ρ (σ b) = ι (ρ₁ b)) {ιP : {x // x ∉ range e} → R₁.ι}
+    {ιP' : {x // x ∉ range (σ.symm.toEmbedding.trans e)} → R.ι}
+    (h' : R.IsConstLevelsEmbedding U P (σ.symm.toEmbedding.trans e) (A.map ι) m ρ ιP')
+    (hιP' : ∀ x x', x.val = Subtype.val x' → ιP' x = ι (ιP x'))
+    (hchild : ∀ x r, R.parent r = some (ι (ιP x)) → r ∈ range ι)
+    (h : R₁.IsPlacedConstLevelsMap U₁ P e A m ρ₁ ιP) :
+    R.IsPlacedConstLevelsMap U P (σ.symm.toEmbedding.trans e) (A.map ι) m ρ ιP' := by
+  have hr : range (σ.symm.toEmbedding.trans e) = range e := σ.symm.surjective.range_comp e
+  refine h'.isPlacedConstLevelsMap fun x r hr' ↦ ?_
+  rw [hιP' x ⟨x.val, hr ▸ x.property⟩ rfl] at hr'
+  obtain ⟨r₁, rfl⟩ := hchild _ r hr'
+  rw [hι.parent_eq, Option.map_eq_some_iff] at hr'
+  obtain ⟨_, hr₁, he₁⟩ := hr'
+  obtain rfl := ι.injective he₁
+  rcases h.child _ r₁ hr₁ with ⟨x', hx', rfl⟩ | ⟨b, hb, rfl⟩
+  · exact .inl ⟨⟨x'.val, hr.symm ▸ x'.property⟩, hx', (hιP' _ x' rfl).symm⟩
+  · refine .inr ⟨σ b, ?_, (hρ b).symm⟩
+    simpa only [Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply] using hb
 
 /-- **A tree with the leaves of another replaced by trees, inside a larger tree.** The embeddings
 `ιS a` of the levels of the trees `S a`, and the map `ιP` of the levels of `P` other than its

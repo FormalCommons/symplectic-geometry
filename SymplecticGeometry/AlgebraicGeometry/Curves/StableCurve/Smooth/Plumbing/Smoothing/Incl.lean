@@ -11,10 +11,10 @@ import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+import SymplecticGeometry.Topology.Compactification.OnePoint.MoebiusDisc
 import SymplecticGeometry.Topology.Maps.Open
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Adjugate
 
 /-!
 # The points off the necks and their map into the smoothed tree of spheres
@@ -33,7 +33,7 @@ points in the coordinates of the branch and of its reverse, and leaves out the c
 whose coordinates at every branch out of their component over a node with `τ f ≠ 0` satisfy
 `‖τ f‖ * ‖b‖ < r f * ‖a‖`; a node with `τ f = 0` removes nothing. For invertible coordinate
 matrices and positive radii it is open (`TreeCurve.isOpen_offNecks`): by
-`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`, on each component it leaves out the
+`OnePoint.isOpen_setOf_mul_norm_mulVec_toHomogeneous_lt`, on each component it leaves out the
 images of finitely many closed discs under Möbius transformations. When the radii fit the necks
 (`TreeCurve.NeckDiscs`), it contains the special points that survive the smoothing, the marks and
 the flag points of the nodes with `τ f = 0`, at the points of their vectors
@@ -173,28 +173,19 @@ radii: on each component, finitely many closed discs are left out, each the imag
 disc of `ℂ` under a Möbius transformation. -/
 theorem isOpen_offNecks (hZ : ∀ e, (Z e).det ≠ 0) (hr : ∀ f, 0 < r f) :
     IsOpen (C.offNecks Z τ r) := by
-  set g : (serreGraph C.data).E → GL (Fin 2) ℂ := fun e ↦
-    (Matrix.GeneralLinearGroup.mkOfDetNeZero _ (hZ e)).adjugate
-  have key : ∀ e z, ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 1‖ <
-      r e.1 * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 0‖ ↔
-        g e • z ∉ ((↑) : ℂ → OnePoint ℂ) '' closedBall 0 (‖τ e.1‖ / r e.1) := fun e z ↦ by
-    have hne : (Z e).adjugate *ᵥ OnePoint.toHomogeneous z ≠ 0 :=
-      Matrix.adjugate_mulVec_ne_zero (hZ e) (OnePoint.toHomogeneous_ne_zero z)
-    rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, Matrix.GeneralLinearGroup.coe_adjugate,
-      Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
-      OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff hne (hr _), not_le]
   rw [isOpen_sigma_iff]
   intro u
   have : Sigma.mk u ⁻¹' C.offNecks Z τ r = ⋂ (e : (serreGraph C.data).E) (_ : τ e.1 ≠ 0)
       (_ : (C.marking.specialPoint (.inl e)).1 = u),
-        (fun z ↦ g e • z) ⁻¹' (((↑) : ℂ → OnePoint ℂ) '' closedBall 0 (‖τ e.1‖ / r e.1))ᶜ := by
+        {z | ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 1‖ <
+          r e.1 * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 0‖} := by
     ext z
-    simp only [mem_preimage, mem_offNecks_iff, mem_iInter, mem_compl_iff, key]
+    simp only [mem_preimage, mem_offNecks_iff, mem_iInter, mem_ofPred_eq]
   rw [this]
   exact isOpen_iInter_of_finite fun e ↦ isOpen_iInter_of_finite fun _ ↦
     isOpen_iInter_of_finite fun _ ↦
-      ((isCompact_closedBall _ _).image OnePoint.continuous_coe).isClosed.isOpen_compl.preimage
-        (continuous_const_smul _)
+      OnePoint.isOpen_setOf_mul_norm_mulVec_toHomogeneous_lt (Matrix.det_adjugate_ne_zero (hZ e))
+        _ (hr _)
 
 variable {C Z y τ r} in
 /-- **The surviving special points lie off the necks.** If the radii fit the necks, a mark or a

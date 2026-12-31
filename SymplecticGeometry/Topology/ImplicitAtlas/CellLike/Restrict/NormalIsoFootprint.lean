@@ -334,9 +334,13 @@ theorem restrict_coboundary {t t' : Iic s} (htt' : t < t') (hdim : dim t' = dim 
   (rfl)
 
 /-- Condition 3 of the restriction of `o` at `I` and `t ≤ s` is `restrictNormalIso s I t`. -/
+-- Stated at the type of the right side: the type of the left side is written with
+-- `(o.restrict s).line t`, which is `o.restrictLine s t` only up to unfolding
+-- `Orientation.restrict`, and `simp` needs the two types to agree reducibly to close the goal.
 @[simp]
 theorem restrict_normalIso (I : Finset A) :
-    (o.restrict s).normalIso I t = o.restrictNormalIso s I t :=
+    Eq (α := type_of% (o.restrictNormalIso s I t))
+      ((o.restrict s).normalIso I t) (o.restrictNormalIso s I t) :=
   (rfl)
 
 end Orientation

@@ -154,11 +154,15 @@ def pairCycle (c c' : SingularCube Y (n + 1)) (h : EqOn c c' (Cube.boundary (Fin
   ⟨(orderedChain c (ModuleCat.of k k)).hom 1 - (orderedChain c' (ModuleCat.of k k)).hom 1,
     d_orderedChain_sub_orderedChain_of_eqOn_boundary h⟩
 
+-- Stated at the type of the right side, the chains of the singular simplicial set of `Y`: the left
+-- side lies in `((singularChains k).obj Y).X (n + 1)`, which is that module only up to unfolding,
+-- and `simp` needs the two types to agree reducibly to close the goal.
 @[simp]
 theorem coe_pairCycle (c c' : SingularCube Y (n + 1))
     (h : EqOn c c' (Cube.boundary (Fin (n + 1)))) :
-    (pairCycle k c c' h : ((singularChains k).obj Y).X (n + 1)) =
-      (orderedChain c (ModuleCat.of k k)).hom 1 - (orderedChain c' (ModuleCat.of k k)).hom 1 :=
+    Eq (α := ((TopCat.toSSet.obj Y).chainComplex (ModuleCat.of k k)).X (n + 1))
+      (pairCycle k c c' h : ((singularChains k).obj Y).X (n + 1))
+      ((orderedChain c (ModuleCat.of k k)).hom 1 - (orderedChain c' (ModuleCat.of k k)).hom 1) :=
   (rfl)
 
 /-- The cycle of a cube and itself is zero. -/
