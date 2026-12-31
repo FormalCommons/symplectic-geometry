@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TauCeti.Analysis.Sobolev.Strip.SliceAverage
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
 
 /-!
@@ -24,12 +25,8 @@ differentiation under the integral sign, Tau Ceti's
 * `TauCeti.StripSobolev.hasDerivAt_sliceAverage`: the derivative of `s ↦ sliceAverage ξ (s, t)`
   at `s` is `sliceAverage (fun z ↦ fderiv ℝ ξ z (1, 0)) (s, t)`.
 * `TauCeti.StripSobolev.deriv_sliceAverage`: the same, stated with `deriv`.
-
-## References
-
-* D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*, 2nd ed., AMS
-  Colloquium Publications **52**, 2012, Chapter 10, on the Fourier decomposition of operators on
-  cylindrical ends.
+* `TauCeti.StripSobolev.contDiff_sliceAverage`: if `ξ` is `Cⁿ`, so is
+  `s ↦ sliceAverage ξ (s, t)`.
 -/
 
 public section
@@ -53,6 +50,11 @@ theorem deriv_sliceAverage (hξ : ContDiff ℝ 1 ξ) (s t : ℝ) :
     deriv (fun s ↦ sliceAverage ξ (s, t)) s =
       sliceAverage (fun z ↦ fderiv ℝ ξ z (1, 0)) (s, t) :=
   (hasDerivAt_sliceAverage hξ s t).deriv
+
+/-- If `ξ : ℝ × ℝ → E` is `Cⁿ`, then so is its slice average `s ↦ ∫₀¹ ξ (s, t) dt`. -/
+theorem contDiff_sliceAverage {n : ℕ∞} (hξ : ContDiff ℝ n ξ) (t : ℝ) :
+    ContDiff ℝ n fun s ↦ sliceAverage ξ (s, t) := by
+  simpa only [sliceAverage_apply] using hξ.parametric_intervalIntegral (a := 0) (b := 1)
 
 end TauCeti.StripSobolev
 

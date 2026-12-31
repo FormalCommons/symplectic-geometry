@@ -11,7 +11,6 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnchoredNorm
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.SMul
 import SymplecticGeometry.MeasureTheory.Integral.TranslationKernel
@@ -345,9 +344,7 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
         eLpNorm (fun z ↦ neckWeight δ L z.1 • fderiv ℝ ξ z (1, 0)) r (neckMeasure L) := by
   set m : ℝ → E := fun s ↦ TauCeti.StripSobolev.sliceAverage ξ (s, 0)
   have hm (s : ℝ) := TauCeti.StripSobolev.hasDerivAt_sliceAverage hξ s 0
-  have hmc : ContDiff ℝ 1 m := by
-    have h : ContDiff ℝ 1 fun s ↦ ∫ t in (0 : ℝ)..1, ξ (s, t) := hξ.parametric_intervalIntegral
-    simpa only [m, TauCeti.StripSobolev.sliceAverage_apply] using h
+  have hmc : ContDiff ℝ 1 m := TauCeti.StripSobolev.contDiff_sliceAverage hξ 0
   have hlhs : (fun z : ℝ × ℝ ↦ neckWeight δ L z.1 •
       (TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) - neckMean L ξ)) =
       fun z ↦ neckWeight δ L z.1 • (m z.1 - m (L / 2)) := by
