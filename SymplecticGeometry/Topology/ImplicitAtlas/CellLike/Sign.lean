@@ -106,8 +106,11 @@ a point of `Y_J^t` (`restrictRegLocusHomeomorph`). Through this continuous map `
   function:
   `TauCeti.ImplicitAtlas.Core.partialVirtualComplex_map_comp_invariantChainsLocallyConstantSmul`.
 
-The same construction for a boundary stratum of dimension `d - 1` needs the orientation data of
-the boundary stratification, which is not here.
+A boundary stratum `t` of dimension `d - 1` needs no separate construction. The stratification
+`σ.boundaryStratification` of the boundary atlas, whose virtual dimension is `d - 1`, has the
+orientation data `Orientation.boundary o` (`CellLike/Boundary/Orientation.lean`), and for it such
+a `t` is a top stratum. So `o.boundary.topLineSign`, `o.boundary.deformationTopLineSign` and all
+the results above apply to it as they stand.
 
 ## References
 
