@@ -184,7 +184,8 @@ theorem restrictNormalIso_footprintMap :
   refine congrArg _ ?_
   simp only [Category.assoc]
   -- the right side: the base change of the slices of `s` and `t`, moved past the twist by `Λ`
-  conv_rhs => simp only [Functor.map_comp, Category.assoc]
+  conv_rhs => simp only [regLocusSliceInterTwistedOrientationIso_hom, Functor.map_comp,
+    Category.assoc]
   open TopCat.Sheaf in conv_rhs => rw [reassoc_of%
     (
   pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
