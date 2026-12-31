@@ -17,9 +17,12 @@ Let a monoid `G` act on a space `Y` by homeomorphisms, through `ρ : G →* (Y �
 be a `G`-equivariant structure on a sheaf `F` on `Y`, with values in a category with colimits.
 An element `g` that fixes a point `y` acts on the stalk `F_y`: the isomorphism `ρ(g)_* F ≅ F` of
 `g` gives, through the library's `TopCat.Presheaf.stalkIsoOfPushforwardIso` for the homeomorphism
-`ρ g`, an isomorphism `F_y ≅ F_{ρ g y}`, and `F_{ρ g y}` is `F_y` since `ρ g y = y`. On germs,
-it sends the germ at `y` of a section `s` over `ρ(g)⁻¹ V` to the germ at `y` of the image of `s`
-over `V` under the isomorphism of `g`. The neutral element acts by the identity, and the action of
+`ρ g`, an isomorphism `F_y ≅ F_{ρ g y}`, and `F_{ρ g y}` is `F_y` since `ρ g y = y`. That
+`ρ g` is inducing is stated as `TopCat.isInducing_of_isIso` of `TopCat.actionHom ρ g`, as in
+`TopCat.Sheaf.stalkIsoOfHomeomorph`, so that the stalk isomorphisms here meet those of
+`TopCat.Sheaf.stalkIsoOfHomeomorph` without unfolding. On germs, the action of `g` sends the germ
+at `y` of a section `s` over `ρ(g)⁻¹ V` to the germ at `y` of the image of `s` over `V` under the
+isomorphism of `g`. The neutral element acts by the identity, and the action of
 a product `g * h` of two elements that fix `y` is that of `h` followed by that of `g`, so that
 the stabilizer of `y` acts on `F_y` on the left. For the trivial action, the trivial equivariant
 structure acts by the identity on every stalk, and an equivariant morphism commutes with the
@@ -99,12 +102,12 @@ induces on stalks (`TopCat.Presheaf.stalkIsoOfPushforwardIso`), followed by the 
 of `F_{ρ g y}` with `F_y`. -/
 noncomputable def stalkAction {g : G} {y : Y} (hg : ρ g y = y) :
     F.presheaf.stalk y ⟶ F.presheaf.stalk y :=
-  (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e.iso g) y).hom ≫
+  (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (actionHom ρ g)) (e.iso g) y).hom ≫
     eqToHom (congrArg F.presheaf.stalk (by simpa using hg))
 
 theorem stalkAction_def {g : G} {y : Y} (hg : ρ g y = y) :
     e.stalkAction hg =
-      (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e.iso g) y).hom ≫
+      (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (actionHom ρ g)) (e.iso g) y).hom ≫
         eqToHom (congrArg F.presheaf.stalk (by simpa using hg)) :=
   (rfl)
 
@@ -192,7 +195,7 @@ end Concrete
 /-- The neutral element acts by the identity on every stalk. -/
 @[simp]
 theorem stalkAction_one {y : Y} (h : ρ 1 y = y) : e.stalkAction h = 𝟙 _ := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ 1) (ρ 1).isInducing _
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ 1) (isInducing_of_isIso _) _
     fun V hV ↦ ?_
   rw [germ_stalkAction e h V hV, iso_one_hom_app, Category.comp_id]
   exact F.presheaf.germ_res' _ _ _
@@ -201,7 +204,7 @@ theorem stalkAction_one {y : Y} (h : ρ 1 y = y) : e.stalkAction h = 𝟙 _ := b
 of `g`. -/
 theorem stalkAction_mul {g h : G} {y : Y} (hg : ρ g y = y) (hh : ρ h y = y)
     (hgh : ρ (g * h) y = y) : e.stalkAction hgh = e.stalkAction hh ≫ e.stalkAction hg := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ (g * h)) (ρ (g * h)).isInducing _
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ (g * h)) (isInducing_of_isIso _) _
     fun V hV ↦ ?_
   have hy : y ∈ (Opens.map (actionHom ρ g)).obj V := by simpa [hh] using hV
   rw [germ_stalkAction e hgh V hV, iso_mul_hom_app, Category.assoc, Category.assoc,
@@ -213,7 +216,7 @@ stalk. -/
 @[simp]
 theorem trivial_stalkAction (hρ : ∀ g, ρ g = 1) {g : G} {y : Y} (hg : ρ g y = y) :
     (trivial ρ F hρ).stalkAction hg = 𝟙 _ := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (isInducing_of_isIso _) _
     fun V hV ↦ ?_
   rw [germ_stalkAction _ hg V hV, trivial_iso_hom_app, Category.comp_id]
   exact F.presheaf.germ_res' _ _ _
@@ -230,7 +233,7 @@ theorem IsHom.stalkFunctor_map_comp_stalkAction (hφ : IsHom e₁ e₂ φ) {g : 
     (hg : ρ g y = y) :
     (Presheaf.stalkFunctor C y).map φ.hom ≫ e₂.stalkAction hg =
       e₁.stalkAction hg ≫ (Presheaf.stalkFunctor C y).map φ.hom := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (isInducing_of_isIso _) _
     fun V hV ↦ ?_
   rw [germ_stalkAction_assoc e₁ hg V hV, Presheaf.stalkFunctor_map_germ, ← hφ.comm_app_assoc,
     ← germ_stalkAction e₂ hg V hV]
@@ -246,24 +249,21 @@ theorem stalkFunctor_map_pushforward_map_comp_iso_hom_eq_iff (φ : F₁ ⟶ F₂
         ((Presheaf.pushforward C (actionHom ρ g)).map φ.hom ≫ (e₂.iso g).hom) =
       (Presheaf.stalkFunctor C (actionHom ρ g x)).map ((e₁.iso g).hom ≫ φ.hom) ↔
     (Presheaf.stalkFunctor C x).map φ.hom ≫
-        (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e₂.iso g) x).hom =
-      (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e₁.iso g) x).hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (actionHom ρ g)) (e₂.iso g)
+          x).hom =
+      (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (actionHom ρ g)) (e₁.iso g)
+          x).hom ≫
         (Presheaf.stalkFunctor C (actionHom ρ g x)).map φ.hom := by
-  have hP := Presheaf.stalkPushforwardIso_hom (f := actionHom ρ g) (ρ g).isInducing F₁.obj x
-  -- the stalk map of `e₁.iso g`, for any proof that `actionHom ρ g` is inducing: with
-  -- `(ρ g).isInducing`, whose type is that one only by unfolding, `rw` cannot rewrite
-  have h₁ (hg : Topology.IsInducing (actionHom ρ g)) :
-      (Presheaf.stalkFunctor C (actionHom ρ g x)).map (e₁.iso g).hom =
-        (Presheaf.stalkPushforwardIso hg F₁.obj x).hom ≫
-          (Presheaf.stalkIsoOfPushforwardIso hg (e₁.iso g) x).hom := by
+  have h₁ : (Presheaf.stalkFunctor C (actionHom ρ g x)).map (e₁.iso g).hom =
+      (Presheaf.stalkPushforwardIso (isInducing_of_isIso (actionHom ρ g)) F₁.obj x).hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (actionHom ρ g)) (e₁.iso g)
+          x).hom := by
     rw [Presheaf.stalkIsoOfPushforwardIso_def, Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc,
       Functor.mapIso_hom]
-  refine Iff.trans (Eq.congr ?_ ?_)
-    (Iso.cancel_iso_hom_left (Presheaf.stalkPushforwardIso (ρ g).isInducing F₁.obj x) _ _)
-  · exact (Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom (ρ g).isInducing _ _ x).trans
-      (eq_whisker hP.symm _)
-  · exact (Functor.map_comp _ _ _).trans ((eq_whisker (h₁ (ρ g).isInducing) _).trans
-      (Category.assoc _ _ _))
+  rw [← Iso.cancel_iso_hom_left
+      (Presheaf.stalkPushforwardIso (isInducing_of_isIso (actionHom ρ g)) F₁.obj x),
+    Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso _),
+    Functor.map_comp, h₁, Presheaf.stalkPushforwardIso_hom, Category.assoc]
 
 end IsHom
 
@@ -288,11 +288,13 @@ to that at `σ g x`, induced by the isomorphism of `g` of `e.pullback f hf`. -/
 theorem stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom (f : X ⟶ Y)
     (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (x : X) :
     (Sheaf.stalkPullbackIso A f F x).hom ≫
-        (Presheaf.stalkIsoOfPushforwardIso (σ g).isInducing ((e.pullback f hf).iso g) x).hom =
-      (Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing (e.iso g) (f x)).hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (actionHom σ g))
+          ((e.pullback f hf).iso g) x).hom =
+      (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (actionHom ρ g)) (e.iso g)
+          (f x)).hom ≫
         eqToHom (congrArg F.presheaf.stalk (hf g x).symm) ≫
         (Sheaf.stalkPullbackIso A f F (σ g x)).hom := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (isInducing_of_isIso _) _
     fun V hV ↦ ?_
   have hx' : x ∈ (Opens.map (actionHom σ g)).obj ((Opens.map f).obj V) := by
     rw [← map_map_actionHom_obj f hf]
@@ -300,15 +302,15 @@ theorem stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom (f :
   have hσx : f (σ g x) ∈ V := by
     rw [hf]
     exact hV
-  refine Eq.trans ?_ (Presheaf.germ_stalkIsoOfPushforwardIso_hom_assoc (ρ g).isInducing
-    (e.iso g) V (f x) hV _).symm
-  rw [Sheaf.germ_stalkPullbackIso_hom_assoc f F x _ hV, ← Presheaf.germ_res' _
-      (eqToHom (congrArg op (map_map_actionHom_obj f hf g V))) x hx', Category.assoc]
-  -- `refine`: the stalk isomorphism takes `IsInducing` of `σ g`, which is that of
-  -- `actionHom σ g` only by unfolding, so `rw` cannot rewrite it
+  refine Eq.trans ?_
+    (Presheaf.germ_stalkIsoOfPushforwardIso_hom_assoc _ (e.iso g) V (f x) hV _).symm
+  rw [Sheaf.germ_stalkPullbackIso_hom_assoc f F x _ hV,
+    ← Presheaf.germ_res' _ (eqToHom (congrArg op (map_map_actionHom_obj f hf g V))) x hx',
+    Category.assoc]
+  -- `refine`: the germ is one of `F.presheaf`, and the stalk isomorphism is built on `F.obj`,
+  -- which agree only by unfolding, so `rw` cannot rewrite it
   refine Eq.trans (whisker_eq _ (whisker_eq _
-    (Presheaf.germ_stalkIsoOfPushforwardIso_hom (σ g).isInducing _ ((Opens.map f).obj V) x
-      hx'))) ?_
+    (Presheaf.germ_stalkIsoOfPushforwardIso_hom _ _ ((Opens.map f).obj V) x hx'))) ?_
   rw [pullbackPushforwardUnit_app_comp_pullback_iso_hom_app_assoc]
   refine whisker_eq _ (Eq.symm ?_)
   -- `exact`: the germs are at `ρ g (f x)` and `σ g x`, which are the points of the goal,
@@ -326,8 +328,9 @@ theorem stalkPullbackIso_hom_comp_pullback_stalkAction (f : X ⟶ Y)
       e.stalkAction (show ρ g (f x) = f x by rw [← hf, hx]) ≫
         (Sheaf.stalkPullbackIso A f F x).hom := by
   rw [stalkAction_def, stalkAction_def]
-  -- `refine`: the stalk isomorphisms take `IsInducing` of `ρ g`, which is that of
-  -- `actionHom ρ g` only by unfolding, so `rw [Category.assoc]` cannot rewrite around them
+  -- `refine`: the middle stalks of these composites are spelled differently as the target of one
+  -- morphism and the source of the next, and agree only by unfolding, so `rw [Category.assoc]`
+  -- cannot rewrite around them
   refine (e.stalkPullbackIso_hom_comp_stalkIsoOfPushforwardIso_pullback_iso_hom_assoc f hf g x
     _).trans ((Category.assoc _ _ _).trans
       (Eq.trans (whisker_eq _ ?_) (Category.assoc _ _ _).symm))

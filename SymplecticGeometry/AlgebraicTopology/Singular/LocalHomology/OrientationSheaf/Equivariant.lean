@@ -263,15 +263,13 @@ theorem stalkAction_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
     (orientationSheafEquivariantStructure k I ρ).stalkAction hg =
       orientationSheafStalkEndOfHomeomorph k I (ρ g) x hg := by
   rw [EquivariantStructure.stalkAction_def, orientationSheafEquivariantStructure_iso,
-    orientationSheafStalkEndOfHomeomorph_def, orientationSheafStalkIsoOfHomeomorph_def,
-    TopCat.Sheaf.stalkIsoOfHomeomorph_def]
-  -- `rfl`: the two sides differ only in the identifications `eqToHom` of stalks that follow the
-  -- stalk isomorphism: one goes from the stalk at `TopCat.actionHom ρ g x` to that at `x`, the
-  -- other from the stalk at `(TopCat.isoOfHomeo (ρ g)).hom x` through that at `ρ g x`, points all
-  -- equal to `ρ g x` by unfolding. This stays: the point is also in the type of the stalk
-  -- isomorphism before the `eqToHom`, so rewriting it (`TopCat.isoOfHomeo_hom`) gives a motive
-  -- that is not type correct
-  rfl
+    orientationSheafStalkEndOfHomeomorph_def, orientationSheafStalkIsoOfHomeomorph_def]
+  -- `exact`: `(TopCat.Sheaf.forget _ _).mapIso` gives the presheaf isomorphism that the stalk
+  -- isomorphism asks for only by unfolding `TopCat.Sheaf.forget`, so `rw` cannot rewrite it
+  exact (eq_whisker (TopCat.Sheaf.stalkIsoOfHomeomorph_hom_comp_eqToHom (X := TopCat.of M)
+    (Y := TopCat.of M) (ρ g) (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) x rfl).symm
+      _).trans
+    ((Category.assoc _ _ _).trans (whisker_eq _ (eqToHom_trans _ _)))
 
 /-- On stalks, the isomorphism of `g` of the equivariant structure of the orientation sheaf is the
 stalk isomorphism of the transport along `ρ g`: the isomorphism from the stalk at `x` to the stalk
@@ -280,16 +278,20 @@ at `ρ g x` that it induces (`TopCat.Presheaf.stalkIsoOfPushforwardIso`) is
 sides. -/
 theorem stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom {G : Type*}
     [Monoid G] (ρ : G →* (M ≃ₜ M)) (g : G) (x : M) :
-    (TopCat.Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing
+    (TopCat.Presheaf.stalkIsoOfPushforwardIso
+        (TopCat.isInducing_of_isIso (TopCat.actionHom (Y := TopCat.of M) ρ g))
         ((orientationSheafEquivariantStructure k I ρ).iso g) x).hom =
       (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I I rfl (ρ g) x).hom := by
   rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
 orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
-    orientationSheafEquivariantStructure_iso, TopCat.Sheaf.stalkIsoOfHomeomorph_def, Iso.trans_hom]
-  -- `exact`: the `eqToHom` that remains identifies the stalks at `(TopCat.isoOfHomeo (ρ g)).hom x`
-  -- and at `ρ g x`, points equal by unfolding; rewriting it away gives a motive that is not type
-  -- correct, as in `stalkAction_orientationSheafEquivariantStructure`
-  exact (Category.comp_id _).symm
+    orientationSheafEquivariantStructure_iso]
+  -- `exact`: the `eqToHom` that remains identifies the stalks at `ρ g x` and at
+  -- `(TopCat.isoOfHomeo (ρ g)).hom x`, equal by `rfl`, and is `𝟙` by unfolding `eqToHom`;
+  -- `rw [eqToHom_refl]` fails since the stalk isomorphism takes
+  -- `(TopCat.Sheaf.forget _ _).mapIso`, of the type that it asks for only by unfolding
+  exact (TopCat.Sheaf.stalkIsoOfHomeomorph_hom_comp_eqToHom (X := TopCat.of M) (Y := TopCat.of M)
+    (ρ g) (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) x rfl).symm.trans
+    (Category.comp_id _)
 
 section LocalHomeomorph
 
