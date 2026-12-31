@@ -758,9 +758,8 @@ theorem trajectoryLineMap_negGradientFlow (t : ℝ) :
       trajectoryLineMap_apply hf hp hq op oq hpq hz, mescherSign_negGradientFlow]
   · refine (trajectoryLineMap_of_not hf ?_).trans (trajectoryLineMap_of_not hf h).symm
     rintro ⟨hp, hq, hpq, hz⟩
-    refine h ⟨hp, hq, hpq, ?_⟩
-    have := Flow.isInvariant_unstableSet_inter_stableSet _ p q (-t) hz
-    rwa [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at this
+    exact h ⟨hp, hq, hpq,
+      ((Flow.isInvariant_unstableSet_inter_stableSet _ p q).flow_apply_mem_iff t).1 hz⟩
 
 end TrajectoryLineMap
 
