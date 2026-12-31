@@ -175,22 +175,29 @@ noncomputable def signedMorseComplexIsoOfForallEventuallyEqAddConst :
 
 /-- In each degree, the isomorphism of integral Morse chain complexes moves a chain along the
 identification of the critical points. -/
+-- The equation is at the chains, not at the term of `signedMorseComplex`, which is that module
+-- only by definition and which `simp` does not reduce: at that term, `simp` would rewrite the
+-- left side but not close `a = a`.
 @[simp]
 theorem signedMorseComplexIsoOfForallEventuallyEqAddConst_hom_f_apply (n : ℕ)
     (c : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} →₀ R) :
-    (h.signedMorseComplexIsoOfForallEventuallyEqAddConst hdg hloc hf 𝔬 hg R).hom.f n c =
-      Finsupp.domLCongr (M := R) (R := R)
-        (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n) c :=
+    @Eq ({p : criticalPoints 𝓘(ℝ, E) g // manifoldMorseIndex 𝓘(ℝ, E) g p = n} →₀ R)
+      ((h.signedMorseComplexIsoOfForallEventuallyEqAddConst hdg hloc hf 𝔬 hg R).hom.f n c)
+      (Finsupp.domLCongr (M := R) (R := R)
+        (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n) c) :=
   (rfl)
 
 /-- In each degree, the inverse isomorphism of integral Morse chain complexes moves a chain back
 along the identification of the critical points. -/
+-- The equation is at the chains, for the reason given at
+-- `signedMorseComplexIsoOfForallEventuallyEqAddConst_hom_f_apply`.
 @[simp]
 theorem signedMorseComplexIsoOfForallEventuallyEqAddConst_inv_f_apply (n : ℕ)
     (c : {p : criticalPoints 𝓘(ℝ, E) g // manifoldMorseIndex 𝓘(ℝ, E) g p = n} →₀ R) :
-    (h.signedMorseComplexIsoOfForallEventuallyEqAddConst hdg hloc hf 𝔬 hg R).inv.f n c =
-      (Finsupp.domLCongr (M := R) (R := R)
-        (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n)).symm c :=
+    @Eq ({p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} →₀ R)
+      ((h.signedMorseComplexIsoOfForallEventuallyEqAddConst hdg hloc hf 𝔬 hg R).inv.f n c)
+      ((Finsupp.domLCongr (M := R) (R := R)
+        (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n)).symm c) :=
   (rfl)
 
 /-- **The Morse cochain complex under a change of function with a fixed pseudo-gradient.** Under
@@ -227,22 +234,29 @@ noncomputable def signedMorseCochainComplexIsoOfForallEventuallyEqAddConst :
 
 /-- In each degree, the isomorphism of Morse cochain complexes composes a cochain with the inverse
 of the map of integral chains induced by the identification of the critical points. -/
+-- The equation is at the cochains, not at the term of `signedMorseCochainComplex`, which is that
+-- module only by definition and which `simp` does not reduce: at that term, `simp` would rewrite
+-- the left side but not close `a = a`.
 @[simp]
 theorem signedMorseCochainComplexIsoOfForallEventuallyEqAddConst_hom_f_apply (n : ℕ)
     (a : ({p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} →₀ ℤ) →ₗ[ℤ] R) :
-    (h.signedMorseCochainComplexIsoOfForallEventuallyEqAddConst hdg hloc hf 𝔬 hg R).hom.f n a =
-      a ∘ₗ (Finsupp.domLCongr (M := ℤ) (R := ℤ)
-        (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n)).symm.toLinearMap :=
+    @Eq (({p : criticalPoints 𝓘(ℝ, E) g // manifoldMorseIndex 𝓘(ℝ, E) g p = n} →₀ ℤ) →ₗ[ℤ] R)
+      ((h.signedMorseCochainComplexIsoOfForallEventuallyEqAddConst hdg hloc hf 𝔬 hg R).hom.f n a)
+      (a ∘ₗ (Finsupp.domLCongr (M := ℤ) (R := ℤ)
+        (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n)).symm.toLinearMap) :=
   (rfl)
 
 /-- In each degree, the inverse isomorphism of Morse cochain complexes composes a cochain with the
 map of integral chains induced by the identification of the critical points. -/
+-- The equation is at the cochains, for the reason given at
+-- `signedMorseCochainComplexIsoOfForallEventuallyEqAddConst_hom_f_apply`.
 @[simp]
 theorem signedMorseCochainComplexIsoOfForallEventuallyEqAddConst_inv_f_apply (n : ℕ)
     (a : ({p : criticalPoints 𝓘(ℝ, E) g // manifoldMorseIndex 𝓘(ℝ, E) g p = n} →₀ ℤ) →ₗ[ℤ] R) :
-    (h.signedMorseCochainComplexIsoOfForallEventuallyEqAddConst hdg hloc hf 𝔬 hg R).inv.f n a =
-      a ∘ₗ (Finsupp.domLCongr (M := ℤ) (R := ℤ)
-        (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n)).toLinearMap :=
+    @Eq (({p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} →₀ ℤ) →ₗ[ℤ] R)
+      ((h.signedMorseCochainComplexIsoOfForallEventuallyEqAddConst hdg hloc hf 𝔬 hg R).inv.f n a)
+      (a ∘ₗ (Finsupp.domLCongr (M := ℤ) (R := ℤ)
+        (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n)).toLinearMap) :=
   (rfl)
 
 end IsAdaptedPseudoGradient.IsMorseSmale
