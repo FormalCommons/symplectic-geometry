@@ -246,10 +246,8 @@ theorem restrictScalarsHomologyMap_naturality {P Q : SSetPair.{u}} (h : P ⟶ Q)
         (ModuleCat.restrictScalars f).map (SSetPair.homologyMap h N n) := by
   rw [restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
     restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
-    SSetPair.homologyMap_coefficient_naturality_assoc, Category.assoc]
-  congr 1
-  rw [Iso.eq_inv_comp, ← homologyMapCoefficientsIso_hom_naturality_assoc, Iso.hom_inv_id,
-    Category.comp_id]
+    Category.assoc, SSetPair.homologyMap_coefficient_naturality_assoc,
+    homologyMapCoefficientsIso_inv_naturality]
 
 section Iso
 
