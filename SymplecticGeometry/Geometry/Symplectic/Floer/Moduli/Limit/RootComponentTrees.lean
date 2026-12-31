@@ -548,8 +548,8 @@ and point `z`:
   `exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`, or points
   of the children of some `a ∈ A` with `P a` or of a descendant (`Trajectory.IsMergedTreePoint`),
   as in `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`;
-  from a level `c` or the neck above a level `n` of `T j z`, its constant sphere has the value
-  `(T j z).sphere c` at the base point of its tree of rescaled differences, or the value
+  such a level from a source at a level `c` or in the neck above a level `n` of `T j z` has the
+  constant value `(T j z).sphere c` at the base point of its tree of rescaled differences, or
   `(T j z).sphere n ∞`;
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a tree whose root sphere takes the value
   `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and whose non-constant spheres
