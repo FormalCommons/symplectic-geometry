@@ -62,9 +62,9 @@ only on the index: the compatibilities identify those of the different atlases, 
 isomorphisms of atlases do.
 
 The local model and the orientation data are the fields of Decision 6 of
-`design/flow-category-diagrams.md`. Near a point of the stratum `s'`, the stratification is that
-of `[0,∞)^G × ℝ^N`, for `G` the strata covering `s'` below `s`
-(`IsCornerChartedOn`). The orientation data are asked to be those of the model at the top stratum
+`design/flow-category-diagrams.md`. Each thickening is charted, on its regular locus, by corners
+`[0,∞)^G × ℝ^N` (`IsCornerChartedOn`), with one corner coordinate for each stratum that covers
+the stratum of the point. The orientation data are asked to be those of the model at the top stratum
 only: the line of the top stratum has a generator `b` such that, once `k ⊗ o_⊤` is identified
 with `k` by `b` (`Orientation.topLineIsoUnit`), the isomorphism `normalIso I ⊤` of the top
 stratum is the identification `regStratumIicOrientationIso` of the orientation sheaf of the closed
@@ -80,7 +80,7 @@ public section
 
 open CategoryTheory MonoidalCategory Set TauCeti TauCeti.ImplicitAtlasWithBoundary TensorProduct
 
-universe w₁ w v u
+universe w v u
 
 namespace SymplecticGeometry
 
@@ -131,10 +131,10 @@ variable {Z : SemiSSet.{u}} {D : FlowCategoryDiagram.{w, v, u} Z} {t : Triple D.
 
 section restrict
 
-variable {A : Type w₁} [DecidableEq A] {Γ : A → Type w₁} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type w₁} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type w₁} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)} {s s' : D.strata t} {d : ℤ}
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act (D.stratum t ⁻¹' Iic s')
     (closedStratumBoundary s') d} {dim : Iic s' → ℤ} {bdS : LowerSet (Iic s')}
@@ -191,8 +191,8 @@ every triple `t` and stratum `s` of `D` at `t`
 * a cell-like stratification `strat t s` of it by the strata below `s`, with the dimensions
   `atlasDim` and the boundary faces the strata other than `s`, whose base stratification is the
   stratification of `X t ^≤ s` by `D` (`baseStratum_strat`);
-* corner charts on the regular loci: near each point, the stratification is that of
-  `[0,∞)^G × ℝ^N` for the set `G` of the strata covering the stratum of the point
+* corner charts on the regular loci, modelled on `[0,∞)^G × ℝ^N` with `G` the set of strata
+  that cover the stratum of the charted point
   (`isCornerChartedOn_regLocus`);
 * orientation data `orientation t s` which, at the top stratum `s`, are those of the model: the
   line of the top stratum has a generator `b`, and once `k ⊗ o_⊤` is identified with `k` by `b`
@@ -250,8 +250,8 @@ structure ImplicitAtlas (D : FlowCategoryDiagram.{w, w, w} Z) (k : Type w) [Comm
   /-- The base stratification of `strat t s` is the stratification of `X t ^≤ s` by `D`. -/
   baseStratum_strat (t : Triple D.P) (s : D.strata t) :
     (strat t s).baseStratum = (Iic s).restrictPreimage (D.stratum t)
-  /-- The local model: near every point of the regular locus of a thickening, the stratification
-  is that of `[0,∞)^G × ℝ^N`, for the set `G` of the strata covering the stratum of the point. -/
+  /-- The local model: the regular locus of each thickening has corner charts, modelled on
+  `[0,∞)^G × ℝ^N` with `G` the set of strata that cover the stratum of the charted point. -/
   isCornerChartedOn_regLocus (t : Triple D.P) (s : D.strata t)
     (I : Finset (Stratum.atlasIndex Abar s.val)) :
     IsCornerChartedOn ((strat t s).stratum I) ((atlas t s).regLocus I)
