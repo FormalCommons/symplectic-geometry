@@ -111,7 +111,6 @@ theorem units_mul_expNeg_brokenTrajectoryTransitTime_eq_zero_and_eventually_pos
           f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a b) : ℝ)) := by
   have hpr : r ≠ p := fun h ↦ (ha.1.trans ha.2).ne (by rw [h])
   have hrq : r ≠ q := fun h ↦ (hb.1.trans hb.2).ne' (by rw [h])
-  have hpq : p ≠ q := (Flow.mem_brokenTrajectorySpace.1 hw₀).1
   have ha' : a ∈ Ioo (f q) (f p) := ⟨hb.1.trans (hb.2.trans ha.1), ha.2⟩
   have hb' : b ∈ Ioo (f q) (f p) := ⟨hb.1, hb.2.trans (ha.1.trans ha.2)⟩
   have hba : b < a := hb.2.trans ha.1
@@ -126,7 +125,7 @@ theorem units_mul_expNeg_brokenTrajectoryTransitTime_eq_zero_and_eventually_pos
       hk hdense hc hw₀ ⟨r, (mem_negGradientBrokenTrajectoryBreaks g hf).2 ⟨hrc, hpr, hrq, hr₀⟩⟩]
       with w hw hne
     have hT := brokenTrajectoryTransitTime_negGradientFlow_ne_top_of_mem_trajectoryRecords g hf
-      hdense hpq (hw hne) ha' hb' hba
+      hdense (hw hne) ha' hb' hba
     have hpos : 0 < (ENNReal.expNeg ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q
         ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w a b) : ℝ) :=
       NNReal.coe_pos.2 (pos_iff_ne_zero.2 (ENNReal.expNeg_eq_zero_iff.not.2 hT))
