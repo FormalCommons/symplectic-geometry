@@ -123,8 +123,13 @@ theorem preimage_idx {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generato
 
 /-- The map of the generator `CellMapFamily.preimage g hg`, followed by `f`, is the map of `g`.
 
-It is a pre-lemma, applied by `simp only [↓apply_preimage_val_apply]`, as the value lemmas of
-generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
+It is a pre-lemma, applied by `simp only [↓apply_preimage_val_apply]` (see
+`SymplecticGeometry.MFSet.cellMapFamily`). -/
+-- Unlike the value lemmas of other generators, it cannot be a post-lemma: one stated at
+-- `C(Y.cell g.idx, X)` or at `C(Y.cell (preimage g hg).idx, X)` closes its own statement, but does
+-- not fire on `f ((preimage g hg).val x)` as written, since `simp` would have to identify the cells
+-- of `(preimage g hg).idx` and of `g.idx`, which needs unfolding `preimage`, and `preimage` is not
+-- reducible.
 @[simp↓]
 theorem apply_preimage_val_apply {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
     (hg : g.val ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((preimage g hg).val x) = g.val x :=
