@@ -19,6 +19,13 @@ circle `ULift Circle`, acting on itself, with coefficients in the ring `ULift �
 integer. This file packages that integer as an additive map of the orientation module of the model
 circle, so that its value at `-w` is the negative of its value at `w` (`map_neg`).
 
+It also compares the orbit cycles of the unit circle in universes `u` and `0` at the level of
+chains: the first is the image of the second under the change of universe and of coefficients
+`TopCat.uliftIntCastChainsHom`, followed by the identification `TopCat.uliftFunctorObjULiftIso`
+of the lift of `ULift.{0} Circle` with `ULift.{u} Circle`. Both sides are additive in the chain of
+the model circle, so this is checked on single simplices with Tau Ceti's
+`TauCeti.singularChains_addMonoidHom_ext`, as for `SymplecticGeometry.orbitCycle_ulift_int_apply`.
+
 ## Main definitions
 
 * `SymplecticGeometry.orbitCycleDegree`: the degree of the orbit cycle of `w`, additive in `w`,
@@ -28,6 +35,8 @@ circle, so that its value at `-w` is the negative of its value at `w` (`map_neg`
 
 * `SymplecticGeometry.orbitCycleDegree_circleOrientation`: in universe `0`, the degree of the
   standard generator `SymplecticGeometry.PLCell.circleOrientation` is `-1`.
+* `SymplecticGeometry.orbitCycle_uliftCircle_one_eq_map`: the orbit cycle of the unit circle in
+  universe `u` as the change of universe of that in universe `0`.
 
 ## References
 
@@ -124,6 +133,53 @@ theorem orbitCycleDegree_circleOrientation : orbitCycleDegree.{0} circleOrientat
   refine (congrArg ULift.down ((ConcreteCategory.congr_hom key _).trans
     ((ConcreteCategory.comp_apply _ _ _).trans (congrArg _ (h1.trans h2))))).trans ?_
   simp
+
+/-- The orbit cycle of the point `1` of the unit circle `ULift.{u} Circle` acting on itself, with
+coefficients in `ULift.{u} ℤ`, is the orbit cycle in universe `0`, with its universe and
+coefficients changed by `TopCat.uliftIntCastChainsHom` and pushed forward along the
+identification `TopCat.uliftFunctorObjULiftIso` of the lift of `ULift.{0} Circle` with
+`ULift.{u} Circle`. -/
+theorem orbitCycle_uliftCircle_one_eq_map (w : circle.orientation ⊤) :
+    orbitCycle (TopCat.of (ULift.{u} Circle)) (ULift.{u} ℤ) ⟨1⟩ w =
+      ((singularChains (ULift.{u} ℤ)).map (TopCat.uliftFunctorObjULiftIso.{0, 0, u} Circle).hom).f
+        1 (TopCat.uliftIntCastChainsHom.{0, u} (ULift.{u} ℤ) (TopCat.of (ULift.{0} Circle)) 1
+          (orbitCycle (TopCat.of (ULift.{0} Circle)) (ULift.{0} ℤ) ⟨1⟩ w)) := by
+  rw [orbitCycle_apply, orbitCycle_apply,
+    ← TopCat.singularChains_map_f_uliftIntCastChainsHom, ← ModuleCat.comp_apply,
+    ← HomologicalComplex.comp_f, ← Functor.map_comp]
+  -- Both sides are additive in the chain of the model circle; compare them on simplices.
+  have h := singularChains_addMonoidHom_ext (R := ULift.{0} ℤ) ULift.ringEquiv
+    (f := (((singularChains (ULift.{u} ℤ)).map
+        (circleOrbitMap (Y := TopCat.of (ULift.{u} Circle)) ⟨1⟩)).f 1).hom.toAddMonoidHom.comp
+      (TopCat.uliftIntCastChainsHom.{0, u} (ULift.{u} ℤ) (TopCat.of circle) 1))
+    (g := (((singularChains (ULift.{u} ℤ)).map
+        (TopCat.uliftFunctor.{u}.map (circleOrbitMap (Y := TopCat.of (ULift.{0} Circle)) ⟨1⟩) ≫
+          (TopCat.uliftFunctorObjULiftIso.{0, 0, u} Circle).hom)).f 1).hom.toAddMonoidHom.comp <|
+      (TopCat.uliftIntCastChainsHom.{0, u} (ULift.{u} ℤ)
+        (TopCat.uliftFunctor.{0}.obj (TopCat.of circle)) 1).comp
+        (TopCat.uliftIntCastChainsHom.{0, 0} (ULift.{0} ℤ) (TopCat.of circle) 1))
+    (fun s ↦ by
+      simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
+        TopCat.uliftIntCastChainsHom_simplexChain, singularChains_map_f_simplexChain]
+      congr 1
+      · apply (TopCat.toSSetObjEquiv _ _).injective
+        refine ContinuousMap.ext fun x ↦ ?_
+        rw [TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply,
+          circleOrbitMap_apply, TopCat.toSSetUliftIso_inv_app_apply, Equiv.apply_symm_apply,
+          ContinuousMap.comp_apply, Equiv.symm_apply_apply,
+          TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply,
+          TopCat.toSSetUliftIso_inv_app_apply, Equiv.apply_symm_apply, ContinuousMap.comp_apply,
+          Equiv.symm_apply_apply, TopCat.toSSetUliftIso_inv_app_apply, Equiv.apply_symm_apply,
+          Equiv.symm_apply_apply, ContinuousMap.comp_apply, ConcreteCategory.comp_apply,
+          Homeomorph.coe_toContinuousMap, Homeomorph.coe_toContinuousMap,
+          TopCat.uliftFunctorObjHomeo_naturality_apply, TopCat.uliftFunctorObjULiftIso_hom_apply,
+          Homeomorph.symm_apply_apply, circleOrbitMap_apply]
+        simp only [ULift.smul_down, smul_eq_mul, mul_one, ULift.eq_up_iff]
+        -- Both sides are `AddCircle.toCircle` at the point of the simplex: lifted to universe `u`
+        -- on the left and to universe `0` on the right by `TopCat.uliftFunctorObjHomeo`, which is
+        -- `ULift.up` in both, and lowered again.
+        rfl)
+  exact DFunLike.congr_fun h _
 
 end SymplecticGeometry
 
