@@ -49,6 +49,9 @@ sets.
   by `g` on relative homology, followed by the inverse of the comparison
   `SSetPair.homologyMapCoefficientsIso` for the restriction of scalars
   (`SSetPair.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv`).
+  `SSetPair.restrictScalarsHomologyMap_comp_map_eq_of_naturality`: maps `Hₙ(P; -) ⟶ -` to the
+  coefficients, at `M`, `N` and `f^* N`, that commute with the map induced by `g` and with
+  `SSetPair.homologyMapCoefficientsIso` also commute with the change of coefficients along `g`.
 * `SSetPair.restrictScalarsChainIso f e P : C(P; M) ≅ f^* C(P; N)`: for an isomorphism
   `e : M ≅ f^* N`, the isomorphism whose forward map is `SSetPair.restrictScalarsChainMap f e.hom P`
   (`SSetPair.restrictScalarsChainIso_hom`). Hence the change of coefficients along an
@@ -253,6 +256,25 @@ theorem restrictScalarsHomologyMap_naturality {P Q : SSetPair.{u}} (h : P ⟶ Q)
     restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
     Category.assoc, SSetPair.homologyMap_coefficient_naturality_assoc,
     homologyMapCoefficientsIso_inv_naturality]
+
+/-- **A change of rings from the two naturalities of a map to the coefficients.** Let
+`eM : Hₙ(P; M) ⟶ M`, `eN : Hₙ(P; N) ⟶ N` and `e' : Hₙ(P; f^* N) ⟶ f^* N` be maps such that
+`e'` composed after `SSetPair.homologyMapCoefficientsIso` for the restriction of scalars along `f`
+is the restriction of scalars of `eN`, and such that the map `Hₙ(P; M) ⟶ Hₙ(P; f^* N)` induced by
+`g` followed by `e'` is `eM` followed by `g`. Then the change of coefficients
+`Hₙ(P; M) ⟶ f^* Hₙ(P; N)` along `g`, followed by the restriction of scalars of `eN`, is `eM`
+followed by `g`. -/
+theorem restrictScalarsHomologyMap_comp_map_eq_of_naturality {P : SSetPair.{u}} {n : ℕ}
+    {eM : P.homology M n ⟶ M} {eN : P.homology N n ⟶ N}
+    {e' : P.homology ((ModuleCat.restrictScalars f).obj N) n ⟶
+      (ModuleCat.restrictScalars f).obj N}
+    (hF : (P.homologyMapCoefficientsIso (ModuleCat.restrictScalars f) N n).hom ≫ e' =
+      (ModuleCat.restrictScalars f).map eN)
+    (hg : HomologicalComplex.homologyMap (((chainComplexFunctor _).map g).app P) n ≫ e' =
+      eM ≫ g) :
+    restrictScalarsHomologyMap f g P n ≫ (ModuleCat.restrictScalars f).map eN = eM ≫ g := by
+  rw [restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    Category.assoc, ← hF, Iso.inv_hom_id_assoc, hg]
 
 /-- **The connecting morphism of a pair of simplicial sets commutes with a change of rings.** The
 change of coefficients `Hₙ(P; M) ⟶ f^* Hₙ(P; N)` along `g : M ⟶ f^* N`, followed by the
