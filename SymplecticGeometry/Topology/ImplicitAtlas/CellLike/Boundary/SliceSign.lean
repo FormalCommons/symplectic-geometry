@@ -36,8 +36,9 @@ It is the same statement on the slices of the regular loci,
 `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryIso`
 (`ImplicitAtlas/Boundary/Slice/OrientationSheaf.lean`), restricted to the slices of the closed
 strata by `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id`
-(`Sheaves/Pullback/Prism.lean`), with the factor `(-1) ^ r`. That statement holds for every `I ⊆ J`, including
-those for which the slice of the boundary atlas is empty, so no case distinction is needed here.
+(`Sheaves/Pullback/Prism.lean`), with the factor `(-1) ^ r`. That statement holds for every
+`I ⊆ J`, including those for which the slice of the boundary atlas is empty, so no case
+distinction is needed here.
 
 ## References
 
