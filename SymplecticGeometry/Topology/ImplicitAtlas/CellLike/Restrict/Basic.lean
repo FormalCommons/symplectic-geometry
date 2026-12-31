@@ -1079,20 +1079,18 @@ theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictA
         (σ.regStratumSliceNormalOrientationIso k h s).hom) := by
   let := (σ.restrictAtlas s).regLocusChartedSpace J
   let := (σ.restrictAtlas s).regLocusChartedSpace I
-  -- move the pullback along `ι'` past the base change isomorphism of the square of the inclusions
-  have hn := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
-    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
-    (σ.ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph h s t)).inv.naturality
-    ((σ.restrictAtlas s).regLocusSliceNormalOrientationIso k h).hom
-  simp only [Functor.comp_map] at hn
-  -- and apply the comparison on the closed stratum of `s`, pulled back along `ι`
+  -- apply the comparison on the closed stratum of `s`, pulled back along `ι`
   have hs := congrArg (fun f ↦ (Sheaf.pullback (ModuleCat.{u} k)
       (ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))).map f)
     (σ.pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_hom k h s)
   simp only [Functor.map_comp, Category.assoc] at hs
   simp only [Functor.map_comp, Category.assoc]
-  exact ((reassoc_of% hn) _).trans (congrArg (_ ≫ ·) hs)
+  -- after moving the pullback along `ι'` past the base change isomorphism of the square of the
+  -- inclusions
+  exact (Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_naturality_assoc _ _ _
+    (σ.ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph h s t)
+    ((σ.restrictAtlas s).regLocusSliceNormalOrientationIso k h).hom rfl _).trans
+    (congrArg (_ ≫ ·) hs)
 
 end SliceNormalOrientation
 
