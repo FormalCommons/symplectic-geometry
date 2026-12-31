@@ -84,6 +84,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 * `AbstractSimplicialComplex.RealizationCell.vertexEmbedding_orderIsoOfFin_symm`,
   `AbstractSimplicialComplex.RealizationCell.face_val_orderIsoOfFin_symm`: the vertex of a cell at
   the position of a vertex `v` in increasing order is `v`, and the face there deletes `v`.
+* `AbstractSimplicialComplex.RealizationCell.edge`: the `1`-cell of a face `{a, b}` with
+  `a ≠ b`.
 * `AbstractSimplicialComplex.RealizationCell.val_val_mem_of_subset`,
   `AbstractSimplicialComplex.RealizationCell.val_val_face_mem`: a cell whose vertices lie among
   those of a cell of a precomplex `M`, such as a face, is a cell of `M`.
@@ -160,6 +162,18 @@ theorem map_injective
 /-- A cell of an abstract simplicial complex is determined by its vertex set. -/
 theorem val_val_injective : Function.Injective fun c : RealizationCell K n ↦ c.val.val :=
   fun _ _ ↦ RealizationCell.ext
+
+variable [DecidableEq α] in
+/-- The `1`-cell of `K` with the two vertices `a ≠ b`, for a face `{a, b}` of `K`. -/
+def edge {a b : α} (h : ({a, b} : Finset α) ∈ K) (hab : a ≠ b) : RealizationCell K 1 :=
+  ⟨⟨{a, b}, h⟩, Finset.card_pair hab⟩
+
+variable [DecidableEq α] in
+/-- The vertex set of the `1`-cell `RealizationCell.edge h hab` is `{a, b}`. -/
+@[simp]
+theorem edge_val_val {a b : α} (h : ({a, b} : Finset α) ∈ K) (hab : a ≠ b) :
+    (edge h hab).val.val = {a, b} :=
+  (rfl)
 
 /-- A cell whose vertices lie among those of a cell of `M` is a cell of `M`. -/
 theorem val_val_mem_of_subset {M : PreAbstractSimplicialComplex α} {k : ℕ}

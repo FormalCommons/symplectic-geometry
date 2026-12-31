@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 import TauCeti.Topology.Homeomorph.Action
+import SymplecticGeometry.Algebra.Category.ModuleCat.ULift
 
 /-!
 # Local homology isomorphisms of orientations and linear equivalences
@@ -150,14 +151,9 @@ theorem eq_zsmul_localOrientation (ω : Orientation ℝ X (Fin (n + 1))) (hX : f
     x = ((singularHomologyComplSingletonIsoOfOrientation (ModuleCat.of ℤ (ULift.{w} ℤ))
       (OpenPartialHomeomorph.refl X) (OpenPartialHomeomorph.mem_refl_source 0) ω hX).hom
         x).down • (ω.localOrientation hX).val := by
-  set e := singularHomologyComplSingletonIsoOfOrientation (ModuleCat.of ℤ (ULift.{w} ℤ))
-    (OpenPartialHomeomorph.refl X) (OpenPartialHomeomorph.mem_refl_source 0) ω hX
   rw [localOrientation_eq_localOrientationOfOrientedChart_refl,
     OpenPartialHomeomorph.coe_localOrientationOfOrientedChart]
-  apply (ConcreteCategory.bijective_of_isIso e.hom).1
-  rw [map_zsmul, Iso.inv_hom_id_apply]
-  ext
-  simp
+  exact (ModuleCat.eq_down_smul_inv_one _ x).trans (Int.cast_smul_eq_zsmul ℤ _ _)
 
 end InnerProduct
 

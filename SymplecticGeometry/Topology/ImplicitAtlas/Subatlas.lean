@@ -53,6 +53,12 @@ uses Mathlib's `Homeomorph.isStrictMap_comp_iff` and the library's
 which this file imports with `import all` to prove `TauCeti.ImplicitAtlas.toCore_relabel` by
 unfolding it.
 
+An isomorphism of cores `𝒜 ≅ 𝒜'` induces an isomorphism of their relabellings,
+`TauCeti.ImplicitAtlas.Core.Iso.relabelCore`. Tau Ceti states this only for implicit atlases
+without boundary, as `TauCeti.ImplicitAtlas.Core.Iso.relabel`; the definition here, its simp
+lemmas and its laws for `refl`, `symm` and `trans` adapt those of
+`TauCeti.ImplicitAtlas.Core.Iso.relabel` to cores, with the same proofs.
+
 The boundary atlas of the relabelling is the relabelling of the boundary atlas, up to the
 isomorphism `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`, whose pieces are
 identities. The two cores agree by definition, but an equality between them cannot be stated in
@@ -63,6 +69,8 @@ and Tau Ceti does not expose them to statements.
 ## Main definitions
 
 * `TauCeti.ImplicitAtlas.Core.relabel`: the relabelling of the core of an implicit atlas.
+* `TauCeti.ImplicitAtlas.Core.Iso.relabelCore`: the isomorphism of relabelled cores induced by an
+  isomorphism of cores.
 * `TauCeti.ImplicitAtlasWithBoundary.relabel`: the relabelling of an implicit atlas with boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.restrict`: the subatlas on a set of indices.
 * `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`: the boundary atlas of the
@@ -235,6 +243,87 @@ theorem iUnion_footprint_map_subtype_eq_univ {S : Set A}
     obtain ⟨I, hIS, hy⟩ := mem_iUnion₂.1 (hS.ge (mem_univ y))
     exact mem_iUnion.2 ⟨I.subtype (· ∈ S), by rwa [subtype_map_of_mem fun α hα ↦ hIS hα]⟩
 
+section Iso
+
+variable {Γ' : A → Type*} [∀ α, Group (Γ' α)] [∀ α, Finite (Γ' α)]
+  {E' : A → Type*} [∀ α, NormedAddCommGroup (E' α)] [∀ α, NormedSpace ℝ (E' α)]
+  [∀ α, FiniteDimensional ℝ (E' α)] {ρ' : ∀ α, Representation ℝ (Γ' α) (E' α)}
+  {T' : Finset A → Type*} [∀ I, TopologicalSpace (T' I)] [∀ I, T2Space (T' I)]
+  {act' : ∀ I : Finset A, ((α : I) → Γ' α) →* (T' I ≃ₜ T' I)}
+  {Γ'' : A → Type*} [∀ α, Group (Γ'' α)] [∀ α, Finite (Γ'' α)]
+  {E'' : A → Type*} [∀ α, NormedAddCommGroup (E'' α)] [∀ α, NormedSpace ℝ (E'' α)]
+  [∀ α, FiniteDimensional ℝ (E'' α)] {ρ'' : ∀ α, Representation ℝ (Γ'' α) (E'' α)}
+  {T'' : Finset A → Type*} [∀ I, TopologicalSpace (T'' I)] [∀ I, T2Space (T'' I)]
+  {act'' : ∀ I : Finset A, ((α : I) → Γ'' α) →* (T'' I ≃ₜ T'' I)}
+  {𝒜} {𝒜' : ImplicitAtlas.Core Γ' E' ρ' T' act' X}
+  {𝒜'' : ImplicitAtlas.Core Γ'' E'' ρ'' T'' act'' X}
+
+/-- **Relabelling of cores is functorial in isomorphisms**: an isomorphism `Φ : 𝒜 ≅ 𝒜'` of cores
+induces an isomorphism of the relabelled cores along `f`, with the pieces `σ_(f α)`, `L_(f α)`
+and `Φ_(f I)`. -/
+noncomputable def Iso.relabelCore (Φ : 𝒜.Iso 𝒜') :
+    (𝒜.relabel f hf).Iso (𝒜'.relabel f (Φ.iUnion_footprint_eq_univ hf)) where
+  groupEquiv α := Φ.groupEquiv (f α)
+  obstructionEquiv α := Φ.obstructionEquiv (f α)
+  obstructionEquiv_rep α := Φ.obstructionEquiv_rep (f α)
+  thickeningHomeomorph I := Φ.thickeningHomeomorph (I.map f)
+  thickeningHomeomorph_act I g x := by
+    simp only [relabelAct_apply]
+    rw [Φ.thickeningHomeomorph_act]
+    congr 2
+    ext ⟨b, hb⟩
+    obtain ⟨a, ha, rfl⟩ := mem_map.1 hb
+    -- `⟨f a, hb⟩` is `⟨f a, mem_map_of_mem f ha⟩`, by proof irrelevance.
+    exact congrArg (Φ.groupEquiv (f a)) (MulEquiv.piFinsetMap_apply_mk Γ f I g ⟨a, ha⟩) |>.trans
+      (MulEquiv.piFinsetMap_apply_mk Γ' f I (fun α ↦ Φ.groupEquiv (f α) (g α)) ⟨a, ha⟩).symm
+  -- `∅.map f` is `∅` by definition, so `Φ_(∅.map f)` is `Φ_∅`.
+  baseHomeomorph_thickeningHomeomorph x := by
+    rw [baseHomeomorph_relabel, baseHomeomorph_relabel]
+    exact Φ.baseHomeomorph_thickeningHomeomorph x
+  kuranishi_thickeningHomeomorph I α x := by
+    rw [kuranishi_relabel, kuranishi_relabel, relabelKuranishi_apply, relabelKuranishi_apply]
+    exact Φ.kuranishi_thickeningHomeomorph (I.map f) ⟨f α, mem_map_of_mem f α.property⟩ x
+  thickeningHomeomorph_mem_regLocus_iff I x := by
+    rw [regLocus_relabel, regLocus_relabel]
+    exact Φ.thickeningHomeomorph_mem_regLocus_iff (I.map f) x
+  footprintMap_thickeningHomeomorph I J h x hx := by
+    rw [footprintMap_relabel, footprintMap_relabel]
+    exact Φ.footprintMap_thickeningHomeomorph (map_subset_map.2 h)
+      ⟨x.val, 𝒜.kuranishiZeroSet_relabel f hf I J ▸ x.property⟩
+      (𝒜'.kuranishiZeroSet_relabel f _ I J ▸ hx)
+
+@[simp]
+theorem Iso.relabelCore_groupEquiv (Φ : 𝒜.Iso 𝒜') (α : A') :
+    (Φ.relabelCore f hf).groupEquiv α = Φ.groupEquiv (f α) :=
+  (rfl)
+
+@[simp]
+theorem Iso.relabelCore_obstructionEquiv (Φ : 𝒜.Iso 𝒜') (α : A') :
+    (Φ.relabelCore f hf).obstructionEquiv α = Φ.obstructionEquiv (f α) :=
+  (rfl)
+
+@[simp]
+theorem Iso.relabelCore_thickeningHomeomorph (Φ : 𝒜.Iso 𝒜') (I : Finset A') :
+    (Φ.relabelCore f hf).thickeningHomeomorph I = Φ.thickeningHomeomorph (I.map f) :=
+  (rfl)
+
+@[simp]
+theorem Iso.relabelCore_refl : (Iso.refl 𝒜).relabelCore f hf = Iso.refl _ := by
+  ext <;> simp
+
+@[simp]
+theorem Iso.relabelCore_symm (Φ : 𝒜.Iso 𝒜') :
+    (Φ.relabelCore f hf).symm = Φ.symm.relabelCore f (Φ.iUnion_footprint_eq_univ hf) := by
+  ext <;> simp
+
+@[simp]
+theorem Iso.relabelCore_trans (Φ : 𝒜.Iso 𝒜') (Ψ : 𝒜'.Iso 𝒜'') :
+    (Φ.trans Ψ).relabelCore f hf =
+      (Φ.relabelCore f hf).trans (Ψ.relabelCore f (Φ.iUnion_footprint_eq_univ hf)) := by
+  ext <;> simp
+
+end Iso
+
 end ImplicitAtlas.Core
 
 /-- For finite `I, J ⊆ A'`, the extra obstruction `s_(J ∖ I)` of the relabelled Kuranishi maps
@@ -290,7 +379,7 @@ variable {bd : Set X} {d : ℤ} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act 
 index types, when the regular footprints `V_(f I)` cover `X`: the relabelled core
 `TauCeti.ImplicitAtlas.Core.relabel`, with boundaries `∂X_(f I)`, on the same space `X` with the
 same boundary `∂X`. Its local product models at `I ⊆ J` are those of `𝒜` at `f I ⊆ f J`. -/
-noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
+@[expose] noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ) :
     ImplicitAtlasWithBoundary (fun α ↦ Γ (f α)) (fun α ↦ E (f α)) (fun α ↦ ρ (f α))
       (fun I ↦ T (I.map f)) (ImplicitAtlas.relabelAct f act) X bd d where
   toCore := 𝒜.toCore.relabel f hf
@@ -299,9 +388,12 @@ noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = un
   act_mem_boundary I g x hx := by
     rw [ImplicitAtlas.relabelAct_apply]
     exact 𝒜.act_mem_boundary _ _ x hx
-  boundary_empty := 𝒜.boundary_empty
-  footprintMap_mem_boundary_iff I J h x :=
-    𝒜.footprintMap_mem_boundary_iff (map_subset_map.2 h) ⟨x.val, _⟩
+  boundary_empty := by
+    rw [ImplicitAtlas.Core.baseHomeomorph_relabel]
+    exact 𝒜.boundary_empty
+  footprintMap_mem_boundary_iff I J h x := by
+    rw [ImplicitAtlas.Core.footprintMap_relabel]
+    exact 𝒜.footprintMap_mem_boundary_iff (map_subset_map.2 h) _
   exists_openPartialHomeomorph I J h x hx := by
     let Ψ := Homeomorph.piCongrLeft (Y := fun α : ↥(J.map f \ I.map f) ↦ E α)
       (sdiffMapEquiv f I J)
