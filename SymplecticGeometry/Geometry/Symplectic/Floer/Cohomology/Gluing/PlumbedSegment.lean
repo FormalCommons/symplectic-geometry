@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Glu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedMarking
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedCurve
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Segment.Param
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
 # The glued segment of a datum and the plumbed tree of its regluing parameter
@@ -71,11 +72,10 @@ moved domain, which for small gluing parameters are those of `x.domain` followed
 The marks enter through the extra marks at `w = (x.φ α)⁻¹ ∘ x'`. For admissible `w`
 (`Floer.ThickenedTrajectory.GluingParam.admissibleMarks`), the segment of the moved domain is
 marked by its two punctures and the points `w j`
-(`Floer.ThickenedTrajectory.GluingParam.deformSegmentMarking`); the punctures are the points `0`
-and `∞` of the end cylinders, which do not move
-(`Floer.ThickenedTrajectory.GluingParam.deformSegmentPoint_marking_point`). When each `x' j` lies
-on the component of the auxiliary mark `j`, `fibreTreeSerreGraphIso` sends the component of each
-mark to the component of the mark of `c.fibreTree (x.b α)` with the same label
+(`Floer.ThickenedTrajectory.GluingParam.deformSegmentMarking`, in `Gluing/GluedMarking.lean`).
+When each `x' j` lies on the component of the auxiliary mark `j`, `fibreTreeSerreGraphIso` sends
+the component of each mark to the component of the mark of `c.fibreTree (x.b α)` with the same
+label
 (`GluingParam.fibreTreeSerreGraphIso_equivV_fst_deformSegmentMarking_point`).
 The vectors of the special points correspond along it
 (`Floer.ThickenedTrajectory.eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec`): the vector
@@ -93,8 +93,6 @@ sphere of its component (`Floer.ThickenedTrajectory.apply_mk_eq_fibreTreeMatrix_
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformSegmentSerreGraphIso`,
   `GluingParam.fibreTreeSerreGraphIso`: the isomorphisms of Serre graphs from the segment of the
   moved domain onto that of `x.domain`, and onto that of `c.fibreTree (x.b α)`.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformSegmentMarking`: the marking of
-  the segment of the moved domain by its punctures and the extra marks.
 
 ## Main results
 
@@ -415,26 +413,6 @@ namespace GluingParam
 
 variable (g : x.GluingParam) (α : A)
 
-/-- **The marks of the segment of the moved domain** are those of the segment of `x.domain`,
-read in the moved domain (`deformSegmentPoint`): the punctures `0` and `∞` of the end cylinders,
-which moving the special points keeps. -/
-theorem deformSegmentPoint_marking_point (l : Fin 2) :
-    g.deformSegmentPoint α
-        ((x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).marking.point l) =
-      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-        (g.deformStart_lt_deformStop α)).marking.point l := by
-  match l with
-  | 0 =>
-    rw [TrajectoryDomain.marking_point_segment_zero, TrajectoryDomain.marking_point_segment_zero]
-    refine Sigma.ext (Subtype.ext ?_) (heq_of_eq (g.snd_deformSegmentPoint α _))
-    simp only [val_fst_deformSegmentPoint, cylinders_deformDomain]
-    exact congrArg _ (Fin.ext (g.val_deformStart α).symm)
-  | 1 =>
-    rw [TrajectoryDomain.marking_point_segment_one, TrajectoryDomain.marking_point_segment_one]
-    refine Sigma.ext (Subtype.ext ?_) (heq_of_eq (g.snd_deformSegmentPoint α _))
-    simp only [val_fst_deformSegmentPoint, cylinders_deformDomain]
-    exact congrArg _ (Fin.ext (congrArg (· - 1) (g.val_deformStop α).symm))
-
 /-- The component of the segment of `x.domain` of a point read in the moved domain is the
 component of the point. -/
 @[simp]
@@ -442,71 +420,6 @@ theorem deformSegmentVertexEquiv_fst_deformSegmentPoint
     (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
     g.deformSegmentVertexEquiv α (g.deformSegmentPoint α p).1 = p.1 :=
   Subtype.ext ((g.val_deformSegmentVertexEquiv α _).trans (g.val_fst_deformSegmentPoint α p))
-
-/-- **The marking of the segment of the moved domain by the extra marks.** For admissible
-positions `w` of `r` extra marks (`admissibleMarks`), the marks of the segment of the moved domain
-`g.deformDomain` between `g.deformStart α` and `g.deformStop α` labelled by `Fin 2 ⊕ Fin r`: the
-label `inl l` marks the mark `l` of the segment, and the label `inr j` the point `w j` read in the
-moved domain (`deformSegmentPoint`, `TauCeti.NodalGluing.Marking.sumElim`). -/
-def deformSegmentMarking {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
-    Marking (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-      (g.deformStart_lt_deformStop α)).data (Fin 2 ⊕ Fin r) :=
-  (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-      (g.deformStart_lt_deformStop α)).marking.sumElim (fun j ↦ g.deformSegmentPoint α (w j))
-    ((g.deformSegmentPoint_injective α).comp (g.mem_admissibleMarks_iff.1 hw).2.2) fun j ↦
-      ⟨fun h ↦ by
-          rw [flagPointSet_eq_range] at h
-          obtain ⟨e, he⟩ := h
-          refine (g.mem_admissibleMarks_iff.1 hw).2.1 j (.inl e) ?_
-          rw [Marking.specialPoint_inl]
-          exact he.symm,
-        fun l hl ↦ (g.mem_admissibleMarks_iff.1 hw).2.1 j (.inr l) <| by
-          rw [Marking.specialPoint_inr]
-          exact hl⟩
-
-/-- The mark `inl l` of `deformSegmentMarking` is the mark `l` of the segment of the moved
-domain. -/
-@[simp]
-theorem deformSegmentMarking_point_inl {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (l : Fin 2) :
-    (g.deformSegmentMarking α w hw).point (.inl l) =
-      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-        (g.deformStart_lt_deformStop α)).marking.point l :=
-  Marking.point_sumElim_inl ..
-
-/-- The mark `inr j` of `deformSegmentMarking` is the point `w j` read in the moved domain. -/
-@[simp]
-theorem deformSegmentMarking_point_inr {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
-    (g.deformSegmentMarking α w hw).point (.inr j) = g.deformSegmentPoint α (w j) :=
-  Marking.point_sumElim_inr ..
-
-/-- Forgetting the extra marks of `deformSegmentMarking` gives back the marking of the segment of
-the moved domain. -/
-@[simp]
-theorem reindex_inl_deformSegmentMarking {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) :
-    (g.deformSegmentMarking α w hw).reindex .inl =
-      (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-        (g.deformStart_lt_deformStop α)).marking :=
-  Marking.reindex_inl_sumElim ..
-
-/-- The point of the segment of `x.domain` that a mark of `deformSegmentMarking` stands for: the
-mark `l` of the segment for `inl l`, and `w j` for `inr j`. -/
-theorem deformSegmentMarking_point {r : ℕ}
-    (w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
-      OnePoint ℂ) (hw : w ∈ g.admissibleMarks α r) (l : Fin 2 ⊕ Fin r) :
-    (g.deformSegmentMarking α w hw).point l = g.deformSegmentPoint α
-      (Sum.elim (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).marking.point w
-        l) := by
-  rcases l with l | j
-  · rw [deformSegmentMarking_point_inl, Sum.elim_inl, deformSegmentPoint_marking_point]
-  · rw [deformSegmentMarking_point_inr, Sum.elim_inr]
 
 /-- **The marks go to the components of the marks with the same label** along
 `fibreTreeSerreGraphIso`, for the extra marks at `w = (x.φ α)⁻¹ ∘ x'` where each `x' j` lies on
@@ -531,23 +444,6 @@ theorem fibreTreeSerreGraphIso_equivV_fst_deformSegmentMarking_point
 end GluingParam
 
 /-! ### The vectors of the special points -/
-
-/-- The isomorphism `x.φ α` followed by `c.fibreTreeIso (x.b α)` carries the homogeneous
-coordinates of a point `p` of the segment of `α` to a nonzero multiple of
-`x.fibreTreeMatrix α p.1 *ᵥ` those of `p`. -/
-private theorem exists_toHomogeneous_apply_eq_smul (α : A)
-    (p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) :
-    ∃ a : ℂ, a ≠ 0 ∧
-      OnePoint.toHomogeneous (((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso p).2 =
-        a • ((x.fibreTreeMatrix α p.1 : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ
-          OnePoint.toHomogeneous p.2) := by
-  have hne : (x.fibreTreeMatrix α p.1 : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ
-      OnePoint.toHomogeneous p.2 ≠ 0 := fun h0 ↦ OnePoint.toHomogeneous_ne_zero p.2
-    (Matrix.eq_zero_of_mulVec_eq_zero (x.fibreTreeMatrix α p.1).det_ne_zero h0)
-  obtain ⟨a, ha, h⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hne
-  rw [OnePoint.ofHomogeneous_mulVec_toHomogeneous] at h
-  refine ⟨a, ha, ?_⟩
-  rw [← h, x.apply_mk_eq_fibreTreeMatrix_smul α p.1 p.2]
 
 open GluingParam in
 variable (x) in
@@ -582,17 +478,9 @@ theorem eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec (α : A) :
   rcases q with e | l
   · obtain ⟨k, hk, h⟩ := hg x' e
     refine ⟨k, hk, ?_⟩
-    have hU : !![1, (x.reglueParam α g x').1
-        ((α.val.2.chart.fibreTreeIso (x.b α)).toIso.branchEquiv.symm
-          ((g.fibreTreeSerreGraphIso α).equivE e)); 0, 1] *ᵥ ![0, 1] =
-        ![(x.reglueParam α g x').1
-          ((α.val.2.chart.fibreTreeIso (x.b α)).toIso.branchEquiv.symm
-            ((g.fibreTreeSerreGraphIso α).equivE e)), 1] := by
-      ext i; fin_cases i <;> simp
-    have hD : !![(x.branchScale α : ℂ), 0; 0, 1] *ᵥ ![0, 1] = ![0, 1] := by
-      ext i; fin_cases i <;> simp
     have h' := congrArg (· *ᵥ ![(0 : ℂ), 1]) h
-    simp only [← Matrix.mulVec_mulVec, Matrix.smul_mulVec, hU, hD] at h'
+    rw [Matrix.mul_affine_mulVec_vecCons_one, add_zero, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
+      Matrix.mul_dilation_mulVec_vecCons_one, mul_zero] at h'
     rw [Sum.map_inl, CurveChart.BranchCoordinates.reglueVector_inl, h',
       StableCurve.TreeCurve.specialVector_inl,
       ← deformSegmentSerreGraphIso_equivV]
@@ -601,9 +489,19 @@ theorem eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec (α : A) :
     · exact (congrFun (StableCurve.TreeCurve.centeredCoord_withMarking
         (C := (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
           (g.deformStart_lt_deformStop α)).toTreeCurve) (g.deformSegmentMarking α _ hw)) e).symm
-  · obtain ⟨a, ha, h⟩ := exists_toHomogeneous_apply_eq_smul α
-      (Sum.elim (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).marking.point
-        (fun j ↦ (x.φ α).toIso.symm (x' j)) l)
+  · -- The homogeneous coordinates of the image of the point of the segment of `x.domain` that
+    -- the mark `l` stands for.
+    have key : ∀ p : Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+        OnePoint ℂ, ∃ a : ℂ, a ≠ 0 ∧
+          OnePoint.toHomogeneous
+              (((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso p).2 =
+            a • ((x.fibreTreeMatrix α p.1 : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ
+              OnePoint.toHomogeneous p.2) := by
+      rintro ⟨v, z⟩
+      rw [x.apply_mk_eq_fibreTreeMatrix_smul α v z]
+      exact OnePoint.exists_toHomogeneous_smul_eq_smul_mulVec _ z
+    obtain ⟨a, ha, h⟩ := key (Sum.elim (x.domain.segment (x.start α) (x.stop α)
+      (x.start_lt_stop α)).marking.point (fun j ↦ (x.φ α).toIso.symm (x' j)) l)
     refine ⟨a, ha, ?_⟩
     rw [Sum.map_inr, id_eq, StableCurve.TreeCurve.specialVector_def,
       StableCurve.TreeCurve.marking_withMarking, Marking.specialPoint_inr,
