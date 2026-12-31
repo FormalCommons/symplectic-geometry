@@ -776,11 +776,12 @@ theorem pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification
           ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t)
           (σ.restrictRegStratumIicHomeomorph I s t) y').hom := by
     rw [IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-    exact Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom
-      (f := (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom)
-      (σ.restrictRegStratumIicHomeomorph I s t).isInducing
+    -- `eqToHom_refl`: the stalks at `(isoOfHomeo φ_t).hom y'` and at `φ_t y'` agree by unfolding
+    exact (Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph (X := of _)
+      (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)
       (σ.restrictRegStratumIicOrientationSheafIso k I s t)
-      ((σ.restrictCellLikeStratification s).regStratumBoundaryMap I k htt' hdim) y'
+      ((σ.restrictCellLikeStratification s).regStratumBoundaryMap I k htt' hdim) y').trans
+      (whisker_eq _ (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _))))
   have hy' : ((y' : (σ.restrictAtlas s).regLocus I)) ∉
       (σ.restrictCellLikeStratification s).regStratumIio I t :=
     fun h ↦ hy (mem_regStratumIio_restrictCellLikeStratification_iff.1 h)
@@ -873,9 +874,8 @@ theorem pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification
     (TopCat.Presheaf.eqToHom_congrArg_stalk _ (show _ = _ from rfl)).symm _) _) ?_
   repeat erw [eqToHom_refl]
   repeat erw [Category.id_comp]
-  have hS := Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom
-    (f := (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t')).hom)
-    (TopCat.isInducing_of_isIso _)
+  have hS := Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph (X := of _)
+    (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t')
     (σ.restrictRegStratumIicOrientationSheafIso k I s t') (𝟙 _)
     (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)) y')
   erw [ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp] at hS
@@ -883,7 +883,9 @@ theorem pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification
   erw [CategoryTheory.Functor.map_id, Category.id_comp,
     restrictRegStratumIicOrientationSheafIso_def,
     ← IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def] at hS
-  exact hS.symm
+  -- `eqToHom_refl`: the stalks at the two spellings of the point `φ_t' y'` agree by unfolding
+  exact (hS.trans
+    (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _)))).symm
 
 end BoundaryMap
 
