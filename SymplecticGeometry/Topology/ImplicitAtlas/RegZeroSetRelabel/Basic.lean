@@ -27,7 +27,9 @@ the two atlases are built from:
   identity `X_I^reg → X_(f I)^reg` intertwines the action of `g ∈ ∏_(α ∈ I) Γ_(f α)` with that
   of `MulEquiv.piFinsetMap Γ f I g`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetRelabelHomeomorph`: the homeomorphism
-  `e_I : Z_I → Z_(f I)`, the identity on points (`coe_regZeroSetRelabelHomeomorph_apply`);
+  `e_I : Z_I → Z_(f I)`, the identity on points (`coe_regZeroSetRelabelHomeomorph_apply`), which is
+  `regLocusSubtypeRelabelHomeomorph` (see below) for the regular zero sets
+  (`regZeroSetRelabelHomeomorph_def`);
 * `regZeroSetFootprint_regZeroSetRelabelHomeomorph`, `regZeroSetToBase_regZeroSetRelabelHomeomorph`
   and `ofHom_regZeroSetRelabelHomeomorph_comp_regZeroSetToBase`: `e_I` commutes with the footprint
   maps to `V_I = V_(f I)` (`TauCeti.ImplicitAtlasWithBoundary.footprint_relabel`) and with the maps
@@ -44,14 +46,17 @@ the two atlases are built from:
   (`regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint`); as squares of morphisms of `TopCat`,
   with `e_J` and the inclusions in the regular zero sets
   (`ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph`) and with the footprint maps
-  (`ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint`);
+  (`ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint`); the induced
+  homeomorphism is `regLocusSliceInterRelabelHomeomorph` (see below) for the regular zero sets
+  (`regZeroSetSliceRelabelHomeomorph_def`);
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceRelabelHomeomorph`: for `I ⊆ J`, the identity
   `X_J^reg → X_(f J)^reg` maps the slice of `X_J^reg` over `X_I^reg` onto the slice of
   `X_(f J)^reg` over `X_(f I)^reg` (`image_setCongr_regLocus_relabel_regLocusSlice`), and the
   induced homeomorphism commutes with the footprint maps of the slices and the identity
   `X_I^reg → X_(f I)^reg` (`regLocusSliceFootprint_regLocusSliceRelabelHomeomorph`) and, as a
   square of morphisms of `TopCat`, with the inclusions of `W_IJ` and `W_(f I)(f J)` in the slices
-  (`ofHom_regZeroSetSliceInclusion_comp_regLocusSliceRelabelHomeomorph`);
+  (`ofHom_regZeroSetSliceInclusion_comp_regLocusSliceRelabelHomeomorph`); it is
+  `regLocusSubtypeRelabelHomeomorph` for the slices (`regLocusSliceRelabelHomeomorph_def`);
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusSubtypeRelabelHomeomorph`: for sets `Y` of the
   regular locus of the relabelling at `I` and `Z` of `X_(f I)^reg` that the identity
   `X_I^reg → X_(f I)^reg` matches, its restriction `Y ≃ₜ Z`, and, for `I ⊆ J`,
@@ -119,6 +124,47 @@ theorem setCongr_regLocus_relabel_regLocusAct (I : Finset A') (g : (α : I) → 
     ImplicitAtlas.Core.coe_regLocusAct_apply, ImplicitAtlas.Core.coe_regLocusAct_apply,
     ImplicitAtlas.relabelAct_apply]
 
+/-- For a finite `I ⊆ A'`, a set `Y` of the regular locus of the relabelled atlas at `I` and a set
+`Z` of `X_(f I)^reg` such that the identity `X_I^reg → X_(f I)^reg` sends a point into `Z` exactly
+when it lies in `Y`: the homeomorphism `Y ≃ₜ Z`, the restriction of that identity. -/
+noncomputable def regLocusSubtypeRelabelHomeomorph (I : Finset A')
+    {Y : Set ((𝒜.relabel f hf).regLocus I)} {Z : Set (𝒜.regLocus (I.map f))}
+    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) y ∈ Z ↔ y ∈ Y) : Y ≃ₜ Z :=
+  (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).subtype fun y ↦ (hYZ y).symm
+
+/-- The homeomorphism `Y ≃ₜ Z` is the identity on points of `X_(f I)`. -/
+@[simp]
+theorem coe_coe_regLocusSubtypeRelabelHomeomorph_apply (I : Finset A')
+    {Y : Set ((𝒜.relabel f hf).regLocus I)} {Z : Set (𝒜.regLocus (I.map f))}
+    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) y ∈ Z ↔ y ∈ Y) (y : Y) :
+    ((𝒜.regLocusSubtypeRelabelHomeomorph f hf I hYZ y : 𝒜.regLocus (I.map f)) : T (I.map f)) =
+      ((y : (𝒜.relabel f hf).regLocus I) : T (I.map f)) :=
+  (rfl)
+
+/-- The inverse of the homeomorphism `Y ≃ₜ Z` is the identity on points of `X_(f I)`. -/
+@[simp]
+theorem coe_coe_regLocusSubtypeRelabelHomeomorph_symm_apply (I : Finset A')
+    {Y : Set ((𝒜.relabel f hf).regLocus I)} {Z : Set (𝒜.regLocus (I.map f))}
+    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) y ∈ Z ↔ y ∈ Y) (z : Z) :
+    (((𝒜.regLocusSubtypeRelabelHomeomorph f hf I hYZ).symm z : (𝒜.relabel f hf).regLocus I) :
+        T (I.map f)) =
+      ((z : 𝒜.regLocus (I.map f)) : T (I.map f)) :=
+  (rfl)
+
+/-- The homeomorphism `Y ≃ₜ Z` and the identity `X_I^reg → X_(f I)^reg` commute with the
+inclusions of `Y` and `Z`, as a square of morphisms of `TopCat`. -/
+theorem ofHom_subtypeVal_comp_setCongr_regLocus_relabel_of_iff (I : Finset A')
+    {Y : Set ((𝒜.relabel f hf).regLocus I)} {Z : Set (𝒜.regLocus (I.map f))}
+    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) y ∈ Z ↔ y ∈ Y) :
+    ofHom (ContinuousMap.subtypeVal Y) ≫
+        ofHom (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).toContinuousMap =
+      ofHom (𝒜.regLocusSubtypeRelabelHomeomorph f hf I hYZ).toContinuousMap ≫
+        ofHom (ContinuousMap.subtypeVal Z) := by
+  ext y
+  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
+    Homeomorph.setCongr_apply, ContinuousMap.subtypeVal_apply,
+    coe_coe_regLocusSubtypeRelabelHomeomorph_apply]
+
 /-- A point of `X_(f I)^reg`, read in the regular locus of the relabelled atlas at `I`, is a
 regular zero of the relabelled atlas exactly when it is a regular zero of `𝒜` at `f I`. -/
 theorem mem_regZeroSet_relabel_iff (I : Finset A') (x : (𝒜.relabel f hf).regLocus I) :
@@ -130,17 +176,28 @@ theorem mem_regZeroSet_relabel_iff (I : Finset A') (x : (𝒜.relabel f hf).regL
 /-- The regular zero set `Z_I` of the relabelled atlas at a finite `I ⊆ A'` is the regular zero
 set `Z_(f I)` of `𝒜`: the homeomorphism `e_I : Z_I → Z_(f I)` that is the identity on points of
 `X_(f I)`. -/
-noncomputable def regZeroSetRelabelHomeomorph (I : Finset A') :
+-- Exposed, with `regZeroSetSliceRelabelHomeomorph`, so that the compatibility of
+-- `SliceNormalOrientation/ZeroSetRelabel.lean` is that of
+-- `SliceNormalOrientation/InterRelabel.lean` for the regular zero sets, by unfolding.
+@[expose] noncomputable def regZeroSetRelabelHomeomorph (I : Finset A') :
     (𝒜.relabel f hf).regZeroSet I ≃ₜ 𝒜.regZeroSet (I.map f) :=
-  (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).subtype (𝒜.mem_regZeroSet_relabel_iff f hf I)
+  𝒜.regLocusSubtypeRelabelHomeomorph f hf I fun x ↦ (𝒜.mem_regZeroSet_relabel_iff f hf I x).symm
+
+/-- `regZeroSetRelabelHomeomorph` is `regLocusSubtypeRelabelHomeomorph` for the regular zero sets
+of the relabelled atlas at `I` and of `𝒜` at `f I`. -/
+theorem regZeroSetRelabelHomeomorph_def (I : Finset A') :
+    𝒜.regZeroSetRelabelHomeomorph f hf I =
+      𝒜.regLocusSubtypeRelabelHomeomorph f hf I fun x ↦
+        (𝒜.mem_regZeroSet_relabel_iff f hf I x).symm :=
+  (rfl)
 
 /-- The homeomorphism `e_I : Z_I → Z_(f I)` is the identity on points of `X_(f I)`. -/
 @[simp]
 theorem coe_regZeroSetRelabelHomeomorph_apply (I : Finset A')
     (x : (𝒜.relabel f hf).regZeroSet I) :
     ((𝒜.regZeroSetRelabelHomeomorph f hf I x : 𝒜.regLocus (I.map f)) : T (I.map f)) =
-      ((x : (𝒜.relabel f hf).regLocus I) : T (I.map f)) :=
-  (rfl)
+      ((x : (𝒜.relabel f hf).regLocus I) : T (I.map f)) := by
+  rw [regZeroSetRelabelHomeomorph_def, coe_coe_regLocusSubtypeRelabelHomeomorph_apply]
 
 /-- The inverse of `e_I : Z_I → Z_(f I)` is the identity on points of `X_(f I)`. -/
 @[simp]
@@ -148,8 +205,8 @@ theorem coe_regZeroSetRelabelHomeomorph_symm_apply (I : Finset A')
     (x : 𝒜.regZeroSet (I.map f)) :
     (((𝒜.regZeroSetRelabelHomeomorph f hf I).symm x : (𝒜.relabel f hf).regLocus I) :
         T (I.map f)) =
-      ((x : 𝒜.regLocus (I.map f)) : T (I.map f)) :=
-  (rfl)
+      ((x : 𝒜.regLocus (I.map f)) : T (I.map f)) := by
+  rw [regZeroSetRelabelHomeomorph_def, coe_coe_regLocusSubtypeRelabelHomeomorph_symm_apply]
 
 /-- The homeomorphism `e_I : Z_I → Z_(f I)` commutes with the footprint maps `Z_I → V_I` and
 `Z_(f I) → V_(f I)`, read through the equality `V_I = V_(f I)`. -/
@@ -173,10 +230,8 @@ theorem ofHom_subtypeVal_comp_setCongr_regLocus_relabel (I : Finset A') :
         ofHom (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).toContinuousMap =
       ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap ≫
         ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet (I.map f))) := by
-  ext x
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
-    Homeomorph.setCongr_apply]
-  exact (𝒜.coe_regZeroSetRelabelHomeomorph_apply f hf I x).symm
+  rw [regZeroSetRelabelHomeomorph_def]
+  exact 𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel_of_iff f hf I _
 
 /-- The homeomorphism `e_I : Z_I → Z_(f I)` intertwines the action of `g ∈ ∏_(α ∈ I) Γ_(f α)` on
 `Z_I` with that of its image `MulEquiv.piFinsetMap Γ f I g ∈ ∏_(β ∈ f I) Γ_β` on `Z_(f I)`. -/
@@ -188,6 +243,48 @@ theorem regZeroSetRelabelHomeomorph_restrictAction (I : Finset A') (g : (α : I)
   restrictAction_comp_apply_of_comm (π := (MulEquiv.piFinsetMap Γ f I).toMonoidHom)
     (𝒜.setCongr_regLocus_relabel_regLocusAct f hf I) _ _
     (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I) g x
+
+/-- For `I ⊆ J`, a point `y` of the regular locus of the relabelled atlas at `J` lies in its slice
+over `X_I^reg` exactly when `y`, read in `X_(f J)^reg`, lies in the slice of `𝒜` over
+`X_(f I)^reg`. -/
+theorem setCongr_regLocus_relabel_mem_regLocusSlice_iff {I J : Finset A'} (h : I ⊆ J)
+    (y : (𝒜.relabel f hf).regLocus J) :
+    Homeomorph.setCongr (𝒜.regLocus_relabel f hf J) y ∈
+        𝒜.regLocusSlice (Finset.map_subset_map.2 h) ↔
+      y ∈ (𝒜.relabel f hf).regLocusSlice h := by
+  rw [mem_regLocusSlice, mem_regLocusSlice, Homeomorph.setCongr_apply]
+  constructor
+  · rintro ⟨hy, hreg⟩
+    refine ⟨(𝒜.kuranishiZeroSet_relabel f hf I J).symm ▸ hy, ?_⟩
+    rwa [footprintMap_relabel, regLocus_relabel]
+  · rintro ⟨hy, hreg⟩
+    rw [footprintMap_relabel, regLocus_relabel] at hreg
+    exact ⟨_, hreg⟩
+
+open Set.Notation in
+/-- For `I ⊆ J`, sets `Y` of the regular locus of the relabelled atlas at `J` and `Z` of
+`X_(f J)^reg` matched by the identity `X_J^reg → X_(f J)^reg`: the homeomorphism
+`Y ↓∩ C' ≃ₜ Z ↓∩ C` of the parts of the slices `C'` of the relabelling and `C` of `𝒜`, the
+restriction of `regLocusSubtypeRelabelHomeomorph`. -/
+noncomputable def regLocusSliceInterRelabelHomeomorph {I J : Finset A'} (h : I ⊆ J)
+    {Y : Set ((𝒜.relabel f hf).regLocus J)} {Z : Set (𝒜.regLocus (J.map f))}
+    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf J) y ∈ Z ↔ y ∈ Y) :
+    Y ↓∩ (𝒜.relabel f hf).regLocusSlice h ≃ₜ
+      Z ↓∩ 𝒜.regLocusSlice ((Finset.map_subset_map (f := f)).2 h) :=
+  (𝒜.regLocusSubtypeRelabelHomeomorph f hf J hYZ).subtype fun y ↦
+    (𝒜.setCongr_regLocus_relabel_mem_regLocusSlice_iff f hf h y).symm
+
+open Set.Notation in
+/-- The homeomorphism `Y ↓∩ C' ≃ₜ Z ↓∩ C` is the identity on points of `X_(f J)`. -/
+@[simp]
+theorem coe_coe_coe_regLocusSliceInterRelabelHomeomorph_apply {I J : Finset A'} (h : I ⊆ J)
+    {Y : Set ((𝒜.relabel f hf).regLocus J)} {Z : Set (𝒜.regLocus (J.map f))}
+    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf J) y ∈ Z ↔ y ∈ Y)
+    (y : Y ↓∩ (𝒜.relabel f hf).regLocusSlice h) :
+    (((𝒜.regLocusSliceInterRelabelHomeomorph f hf h hYZ y : Z) : 𝒜.regLocus (J.map f)) :
+        T (J.map f)) =
+      (((y : Y) : (𝒜.relabel f hf).regLocus J) : T (J.map f)) :=
+  (rfl)
 
 /-- For `I ⊆ J`, a regular zero `x` of the relabelled atlas at `J` lies in the part `W_IJ` over
 `X_I^reg` exactly when `e_J x` lies in the part `W_(f I)(f J)` of `Z_(f J)` over
@@ -213,11 +310,20 @@ theorem image_regZeroSetRelabelHomeomorph_regZeroSetSlice {I J : Finset A'} (h :
 
 /-- For `I ⊆ J`, the restriction of `e_J : Z_J → Z_(f J)` to a homeomorphism from the part
 `W_IJ` of `Z_J` over `X_I^reg` onto the part `W_(f I)(f J)` of `Z_(f J)` over `X_(f I)^reg`. -/
-noncomputable def regZeroSetSliceRelabelHomeomorph {I J : Finset A'} (h : I ⊆ J) :
+-- Exposed, as `regZeroSetRelabelHomeomorph` is.
+@[expose] noncomputable def regZeroSetSliceRelabelHomeomorph {I J : Finset A'} (h : I ⊆ J) :
     (𝒜.relabel f hf).regZeroSetSlice h ≃ₜ
       𝒜.regZeroSetSlice ((Finset.map_subset_map (f := f)).2 h) :=
-  (𝒜.regZeroSetRelabelHomeomorph f hf J).subtype fun x ↦
-    (𝒜.regZeroSetRelabelHomeomorph_mem_regZeroSetSlice_iff f hf h x).symm
+  𝒜.regLocusSliceInterRelabelHomeomorph f hf h fun y ↦
+    (𝒜.mem_regZeroSet_relabel_iff f hf J y).symm
+
+/-- For `I ⊆ J`, the homeomorphism `W_IJ → W_(f I)(f J)` is `regLocusSliceInterRelabelHomeomorph`
+for the regular zero sets `Z_J` of the relabelled atlas and `Z_(f J)` of `𝒜`. -/
+theorem regZeroSetSliceRelabelHomeomorph_def {I J : Finset A'} (h : I ⊆ J) :
+    𝒜.regZeroSetSliceRelabelHomeomorph f hf h =
+      𝒜.regLocusSliceInterRelabelHomeomorph f hf h fun y ↦
+        (𝒜.mem_regZeroSet_relabel_iff f hf J y).symm :=
+  (rfl)
 
 /-- The homeomorphism `W_IJ → W_(f I)(f J)` is `e_J` on points of `Z_J`. -/
 @[simp]
@@ -243,23 +349,6 @@ theorem regZeroSetRelabelHomeomorph_regZeroSetSliceFootprint {I J : Finset A'} (
 
 /-! ### The slices of the regular loci and the normal coordinates -/
 
-/-- For `I ⊆ J`, a point `y` of the regular locus of the relabelled atlas at `J` lies in its slice
-over `X_I^reg` exactly when `y`, read in `X_(f J)^reg`, lies in the slice of `𝒜` over
-`X_(f I)^reg`. -/
-theorem setCongr_regLocus_relabel_mem_regLocusSlice_iff {I J : Finset A'} (h : I ⊆ J)
-    (y : (𝒜.relabel f hf).regLocus J) :
-    Homeomorph.setCongr (𝒜.regLocus_relabel f hf J) y ∈
-        𝒜.regLocusSlice (Finset.map_subset_map.2 h) ↔
-      y ∈ (𝒜.relabel f hf).regLocusSlice h := by
-  rw [mem_regLocusSlice, mem_regLocusSlice, Homeomorph.setCongr_apply]
-  constructor
-  · rintro ⟨hy, hreg⟩
-    refine ⟨(𝒜.kuranishiZeroSet_relabel f hf I J).symm ▸ hy, ?_⟩
-    rwa [footprintMap_relabel, regLocus_relabel]
-  · rintro ⟨hy, hreg⟩
-    rw [footprintMap_relabel, regLocus_relabel] at hreg
-    exact ⟨_, hreg⟩
-
 /-- For `I ⊆ J`, the identity `X_J^reg → X_(f J)^reg` of the regular locus of the relabelled
 atlas at `J` with that of `𝒜` at `f J` maps the slice over `X_I^reg` onto the slice of `𝒜` over
 `X_(f I)^reg`. -/
@@ -277,8 +366,17 @@ identity `X_J^reg → X_(f J)^reg`. -/
 noncomputable def regLocusSliceRelabelHomeomorph {I J : Finset A'} (h : I ⊆ J) :
     (𝒜.relabel f hf).regLocusSlice h ≃ₜ
       𝒜.regLocusSlice ((Finset.map_subset_map (f := f)).2 h) :=
-  (Homeomorph.setCongr (𝒜.regLocus_relabel f hf J)).subtype fun y ↦
-    (𝒜.setCongr_regLocus_relabel_mem_regLocusSlice_iff f hf h y).symm
+  𝒜.regLocusSubtypeRelabelHomeomorph f hf J
+    (𝒜.setCongr_regLocus_relabel_mem_regLocusSlice_iff f hf h)
+
+/-- `regLocusSliceRelabelHomeomorph` is `regLocusSubtypeRelabelHomeomorph` for the slices of the
+regular loci of the relabelled atlas at `J` over `X_I^reg` and of `𝒜` at `f J` over
+`X_(f I)^reg`. -/
+theorem regLocusSliceRelabelHomeomorph_def {I J : Finset A'} (h : I ⊆ J) :
+    𝒜.regLocusSliceRelabelHomeomorph f hf h =
+      𝒜.regLocusSubtypeRelabelHomeomorph f hf J
+        (𝒜.setCongr_regLocus_relabel_mem_regLocusSlice_iff f hf h) :=
+  (rfl)
 
 /-- The homeomorphism of the slices of the regular loci of the relabelled atlas and of `𝒜` is the
 identity on points of `X_(f J)`. -/
@@ -286,8 +384,8 @@ identity on points of `X_(f J)`. -/
 theorem coe_regLocusSliceRelabelHomeomorph_apply {I J : Finset A'} (h : I ⊆ J)
     (y : (𝒜.relabel f hf).regLocusSlice h) :
     ((𝒜.regLocusSliceRelabelHomeomorph f hf h y : 𝒜.regLocus (J.map f)) : T (J.map f)) =
-      ((y : (𝒜.relabel f hf).regLocus J) : T (J.map f)) :=
-  (rfl)
+      ((y : (𝒜.relabel f hf).regLocus J) : T (J.map f)) := by
+  rw [regLocusSliceRelabelHomeomorph_def, coe_coe_regLocusSubtypeRelabelHomeomorph_apply]
 
 /-- The inverse of the homeomorphism of the slices of the regular loci of the relabelled atlas
 and of `𝒜` is the identity on points of `X_(f J)`. -/
@@ -296,8 +394,8 @@ theorem coe_regLocusSliceRelabelHomeomorph_symm_apply {I J : Finset A'} (h : I �
     (y : 𝒜.regLocusSlice ((Finset.map_subset_map (f := f)).2 h)) :
     (((𝒜.regLocusSliceRelabelHomeomorph f hf h).symm y : (𝒜.relabel f hf).regLocus J) :
         T (J.map f)) =
-      ((y : 𝒜.regLocus (J.map f)) : T (J.map f)) :=
-  (rfl)
+      ((y : 𝒜.regLocus (J.map f)) : T (J.map f)) := by
+  rw [regLocusSliceRelabelHomeomorph_def, coe_coe_regLocusSubtypeRelabelHomeomorph_symm_apply]
 
 /-- The homeomorphism of the slices of the regular loci of the relabelled atlas and of `𝒜` is the
 restriction of the identity `X_J^reg → X_(f J)^reg`. -/
@@ -381,70 +479,6 @@ theorem piFinsetCongr_piFinsetMap_kuranishiSdiff_relabel (I J : Finset A') (y : 
 section SliceInter
 
 open Set.Notation
-
-/-- For a finite `I ⊆ A'`, a set `Y` of the regular locus of the relabelled atlas at `I` and a set
-`Z` of `X_(f I)^reg` such that the identity `X_I^reg → X_(f I)^reg` sends a point into `Z` exactly
-when it lies in `Y`: the homeomorphism `Y ≃ₜ Z`, the restriction of that identity. -/
-noncomputable def regLocusSubtypeRelabelHomeomorph (I : Finset A')
-    {Y : Set ((𝒜.relabel f hf).regLocus I)} {Z : Set (𝒜.regLocus (I.map f))}
-    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) y ∈ Z ↔ y ∈ Y) : Y ≃ₜ Z :=
-  (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).subtype fun y ↦ (hYZ y).symm
-
-/-- The homeomorphism `Y ≃ₜ Z` is the identity on points of `X_(f I)`. -/
-@[simp]
-theorem coe_coe_regLocusSubtypeRelabelHomeomorph_apply (I : Finset A')
-    {Y : Set ((𝒜.relabel f hf).regLocus I)} {Z : Set (𝒜.regLocus (I.map f))}
-    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) y ∈ Z ↔ y ∈ Y) (y : Y) :
-    ((𝒜.regLocusSubtypeRelabelHomeomorph f hf I hYZ y : 𝒜.regLocus (I.map f)) : T (I.map f)) =
-      ((y : (𝒜.relabel f hf).regLocus I) : T (I.map f)) :=
-  (rfl)
-
-/-- The inverse of the homeomorphism `Y ≃ₜ Z` is the identity on points of `X_(f I)`. -/
-@[simp]
-theorem coe_coe_regLocusSubtypeRelabelHomeomorph_symm_apply (I : Finset A')
-    {Y : Set ((𝒜.relabel f hf).regLocus I)} {Z : Set (𝒜.regLocus (I.map f))}
-    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) y ∈ Z ↔ y ∈ Y) (z : Z) :
-    (((𝒜.regLocusSubtypeRelabelHomeomorph f hf I hYZ).symm z : (𝒜.relabel f hf).regLocus I) :
-        T (I.map f)) =
-      ((z : 𝒜.regLocus (I.map f)) : T (I.map f)) :=
-  (rfl)
-
-/-- The homeomorphism `Y ≃ₜ Z` and the identity `X_I^reg → X_(f I)^reg` commute with the
-inclusions of `Y` and `Z`, as a square of morphisms of `TopCat`. -/
-theorem ofHom_subtypeVal_comp_setCongr_regLocus_relabel_of_iff (I : Finset A')
-    {Y : Set ((𝒜.relabel f hf).regLocus I)} {Z : Set (𝒜.regLocus (I.map f))}
-    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf I) y ∈ Z ↔ y ∈ Y) :
-    ofHom (ContinuousMap.subtypeVal Y) ≫
-        ofHom (Homeomorph.setCongr (𝒜.regLocus_relabel f hf I)).toContinuousMap =
-      ofHom (𝒜.regLocusSubtypeRelabelHomeomorph f hf I hYZ).toContinuousMap ≫
-        ofHom (ContinuousMap.subtypeVal Z) := by
-  ext y
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
-    Homeomorph.setCongr_apply, ContinuousMap.subtypeVal_apply,
-    coe_coe_regLocusSubtypeRelabelHomeomorph_apply]
-
-/-- For `I ⊆ J`, sets `Y` of the regular locus of the relabelled atlas at `J` and `Z` of
-`X_(f J)^reg` matched by the identity `X_J^reg → X_(f J)^reg`: the homeomorphism
-`Y ↓∩ C' ≃ₜ Z ↓∩ C` of the parts of the slices `C'` of the relabelling and `C` of `𝒜`, the
-restriction of `regLocusSubtypeRelabelHomeomorph`. -/
-noncomputable def regLocusSliceInterRelabelHomeomorph {I J : Finset A'} (h : I ⊆ J)
-    {Y : Set ((𝒜.relabel f hf).regLocus J)} {Z : Set (𝒜.regLocus (J.map f))}
-    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf J) y ∈ Z ↔ y ∈ Y) :
-    Y ↓∩ (𝒜.relabel f hf).regLocusSlice h ≃ₜ
-      Z ↓∩ 𝒜.regLocusSlice ((Finset.map_subset_map (f := f)).2 h) :=
-  (𝒜.regLocusSubtypeRelabelHomeomorph f hf J hYZ).subtype fun y ↦
-    (𝒜.setCongr_regLocus_relabel_mem_regLocusSlice_iff f hf h y).symm
-
-/-- The homeomorphism `Y ↓∩ C' ≃ₜ Z ↓∩ C` is the identity on points of `X_(f J)`. -/
-@[simp]
-theorem coe_coe_coe_regLocusSliceInterRelabelHomeomorph_apply {I J : Finset A'} (h : I ⊆ J)
-    {Y : Set ((𝒜.relabel f hf).regLocus J)} {Z : Set (𝒜.regLocus (J.map f))}
-    (hYZ : ∀ y, Homeomorph.setCongr (𝒜.regLocus_relabel f hf J) y ∈ Z ↔ y ∈ Y)
-    (y : Y ↓∩ (𝒜.relabel f hf).regLocusSlice h) :
-    (((𝒜.regLocusSliceInterRelabelHomeomorph f hf h hYZ y : Z) : 𝒜.regLocus (J.map f)) :
-        T (J.map f)) =
-      (((y : Y) : (𝒜.relabel f hf).regLocus J) : T (J.map f)) :=
-  (rfl)
 
 /-- The homeomorphisms `Y ↓∩ C' ≃ₜ Z ↓∩ C` and `Y ≃ₜ Z` commute with the inclusions of the parts
 of the slices into `Y` and `Z`, as a square of morphisms of `TopCat`. -/
