@@ -272,27 +272,10 @@ variable (f) in
 `Triple.Place.mapEquiv`, and keeps its index of `Abar`, the triple of the image of a place being
 the image of its triple (`Triple.Place.triple_mapEquiv`). The map is the relabelling
 `Stratum.atlasIndex.relabel` along `Triple.Place.mapEquiv` (`atlasIndex.coe_mapEquiv`). -/
-def mapEquiv (s : Stratum t) : atlasIndex (fun u ↦ Abar (u.map f)) s ≃ atlasIndex Abar (s.map f)
-    where
-  toFun := relabel (Triple.Place.mapEquiv f t) (Triple.Place.mapEquiv f t).injective
-    (mapsTo_mapEquiv_placesAbove s) Triple.Place.triple_mapEquiv fun _ ↦ .refl _
-  invFun y := ⟨⟨(Triple.Place.mapEquiv f t).symm y.place, mapEquiv_mem_placesAbove_map_iff.1
-      (((Triple.Place.mapEquiv f t).apply_symm_apply _).symm ▸ y.place_mem_placesAbove)⟩,
-    cast (congrArg Abar (by
-      dsimp only
-      rw [← Triple.Place.triple_mapEquiv, Equiv.apply_symm_apply, place_def])) y.snd⟩
-  left_inv x := by
-    dsimp only
-    refine atlasIndex.ext (Abar := fun u ↦ Abar (u.map f)) (s := s) ?_ ?_
-    · exact (place_mk ..).trans ((congrArg _ (place_relabel ..)).trans (Equiv.symm_apply_apply ..))
-    · exact (cast_heq _ _).trans ((snd_relabel_heq ..).trans
-        (heq_of_eq (Function.Embedding.refl_apply ..)))
-  right_inv y := by
-    dsimp only
-    refine atlasIndex.ext (Abar := Abar) (s := s.map f) ?_ ?_
-    · rw [place_relabel, place_mk, Equiv.apply_symm_apply]
-    · exact (snd_relabel_heq ..).trans
-        ((heq_of_eq (Function.Embedding.refl_apply ..)).trans (cast_heq _ _))
+def mapEquiv (s : Stratum t) : atlasIndex (fun u ↦ Abar (u.map f)) s ≃ atlasIndex Abar (s.map f) :=
+  .sigmaCongr ((Triple.Place.mapEquiv f t).subtypeEquiv fun _ ↦
+      mapEquiv_mem_placesAbove_map_iff.symm) fun x ↦
+    Equiv.cast (congrArg Abar (Triple.Place.triple_mapEquiv x.val).symm)
 
 variable {Abar}
 
@@ -300,7 +283,14 @@ lemma coe_mapEquiv (s : Stratum t) :
     ⇑(mapEquiv f Abar s) = relabel (Triple.Place.mapEquiv f t)
       (Triple.Place.mapEquiv f t).injective (mapsTo_mapEquiv_placesAbove s)
       Triple.Place.triple_mapEquiv fun _ ↦ .refl _ := by
-  rw [mapEquiv, Equiv.coe_fn_mk]
+  funext x
+  refine atlasIndex.ext ?_ ?_
+  · rw [place_relabel, place_def, place_def]
+    -- the place of `mapEquiv f Abar s x` is the image of that of `x` by definition
+    rfl
+  · exact (cast_heq _ _).trans (snd_relabel_heq (hφ := (Triple.Place.mapEquiv f t).injective)
+      (hF := Triple.Place.triple_mapEquiv) (eA := fun _ ↦ .refl _)
+      (mapsTo_mapEquiv_placesAbove s) x).symm
 
 @[simp]
 lemma place_mapEquiv {s : Stratum t} (x : atlasIndex (fun u ↦ Abar (u.map f)) s) :
@@ -316,7 +306,9 @@ lemma snd_mapEquiv_heq {s : Stratum t} (x : atlasIndex (fun u ↦ Abar (u.map f)
 @[simp]
 lemma place_mapEquiv_symm {s : Stratum t} (x : atlasIndex Abar (s.map f)) :
     ((mapEquiv f Abar s).symm x).place = (Triple.Place.mapEquiv f t).symm x.place := by
-  rw [mapEquiv, Equiv.coe_fn_symm_mk, place_mk]
+  rw [place_def, place_def]
+  -- the place of `(mapEquiv f Abar s).symm x` is the preimage of that of `x` by definition
+  rfl
 
 /-- The index of `Abar` of the preimage of an index is that of the index. -/
 lemma snd_mapEquiv_symm_heq {s : Stratum t} (x : atlasIndex Abar (s.map f)) :
