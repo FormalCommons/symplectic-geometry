@@ -10,6 +10,7 @@ public import TauCeti.Combinatorics.DepthFirstForest.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.ParentForest
+import SymplecticGeometry.Topology.Separation.Hausdorff
 
 /-!
 # Rooted trees of bubble levels and their trees of spheres
@@ -62,6 +63,14 @@ of its ancestors (`SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq
   path from a level `i` down to `j`, convergence of points attached to the child gives convergence
   of those attached to the parent to the place of the child, then points attached to `j` that
   converge give points attached to `i` that tend to the place of the child of `i` toward `j`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.exists_eventually_ne_of_tendsto`: points attached
+  to two levels, with limits there that the tree tells apart, eventually differ at the last
+  common ancestor of the two levels, which they reach by `tendsto_of_isAncestor`. The trees of
+  levels of maps and the trees of rescaled differences both separate points by it.
+* `SymplecticGeometry.Floer.BubbleLevelTree.notMem_range_of_parent_eq_some`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.notMem_range_of_isAncestor`: when no level `l a` of
+  an embedding `l` is a parent, no parent, and no ancestor of a level outside the range of `l`,
+  is in that range.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_parent_eq_some_root_isAncestor`: every level
   other than the root lies below a child of the root.
 * `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root`,
@@ -224,6 +233,45 @@ theorem tendsto_of_isAncestor {α : Type*} {l : Filter α} {R : T.ι → α → 
     refine hstep i a h .rfl (hdj.head hd) _ (ih hd fun a' b hb ha' ↦ hstep a' b hb ?_)
     exact (isAncestor_of_parent_eq_some h).trans ha'
 
+open Filter Topology in
+/-- **Points attached to two levels separate at one level.** Let `R a` and `R' a` be two
+sequences of points of the plane attached to each level `a`, such as the readings at `a` of two
+sequences of points. Suppose that for each child `b` of a level `a`, where `b` is an ancestor of
+`j`, if `R b` converges then `R a` tends to the place `T.w b` of `b`, and the same for `R'` and
+`j'`. If `R j` tends to `x` and `R' j'` tends to `x'`, where `x ≠ x'` if `j = j'`, `x` is not
+the place of a child of `j` that is an ancestor of `j'`, and `x'` is not the place of a child of
+`j'` that is an ancestor of `j`, then at some level `a`, eventually `R a ≠ R' a`.
+
+That level is the last common ancestor of `j` and `j'`. There the two sequences tend to `x` and
+`x'`, or to one of these and the place of a child, or to the places of two distinct children,
+which differ by `BubbleLevelTree.injOn_w`; the descents to it are `tendsto_of_isAncestor`. -/
+theorem exists_eventually_ne_of_tendsto {α : Type*} {l : Filter α} {R R' : T.ι → α → ℝ × ℝ}
+    {j j' : T.ι}
+    (hstep : ∀ a b, T.parent b = some a → IsAncestor T.parent b j →
+      ∀ x, Tendsto (R b) l (𝓝 x) → Tendsto (R a) l (𝓝 (T.w b)))
+    (hstep' : ∀ a b, T.parent b = some a → IsAncestor T.parent b j' →
+      ∀ x, Tendsto (R' b) l (𝓝 x) → Tendsto (R' a) l (𝓝 (T.w b)))
+    {x x' : ℝ × ℝ} (hx : Tendsto (R j) l (𝓝 x)) (hx' : Tendsto (R' j') l (𝓝 x'))
+    (hjj : j = j' → x ≠ x')
+    (hq : ∀ c, T.parent c = some j → IsAncestor T.parent c j' → T.w c ≠ x)
+    (hq' : ∀ c, T.parent c = some j' → IsAncestor T.parent c j → T.w c ≠ x') :
+    ∃ a, ∀ᶠ t in l, R a t ≠ R' a t := by
+  have hd {a c : T.ι} (hc : T.parent c = some a) (hcj : IsAncestor T.parent c j) :
+      Tendsto (R a) l (𝓝 (T.w c)) :=
+    T.tendsto_of_isAncestor hc hcj (fun a b hb _ hbj ↦ hstep a b hb hbj) hx
+  have hd' {a c : T.ι} (hc : T.parent c = some a) (hcj' : IsAncestor T.parent c j') :
+      Tendsto (R' a) l (𝓝 (T.w c)) :=
+    T.tendsto_of_isAncestor hc hcj' (fun a b hb _ hbj' ↦ hstep' a b hb hbj') hx'
+  rcases (T.isAncestor_root j).isAncestor_or_isAncestor_or_exists_parent_eq_some
+      (T.isAncestor_root j') with hjj' | hj'j | ⟨a, c, c', hc, hc', hcc, hcj, hc'j'⟩
+  · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hjj' with rfl | ⟨c, hc, hcj'⟩
+    · exact ⟨j, hx.eventually_ne_of_ne hx' (hjj rfl)⟩
+    · exact ⟨j, hx.eventually_ne_of_ne (hd' hc hcj') (hq c hc hcj').symm⟩
+  · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hj'j with rfl | ⟨c, hc, hcj⟩
+    · exact ⟨_, hx.eventually_ne_of_ne hx' (hjj rfl)⟩
+    · exact ⟨j', (hd hc hcj).eventually_ne_of_ne hx' (hq' c hc hcj)⟩
+  · exact ⟨a, (hd hc hcj).eventually_ne_of_ne (hd' hc' hc'j') fun e ↦ hcc (T.injOn_w a hc hc' e)⟩
+
 /-- A map `f` from the levels of a tree `S` to those of `T` that sends the parent of each level
 to the parent of its image sends the root of `S` to an ancestor of every image. -/
 theorem isAncestor_apply_root {w₁ : ℝ × ℝ} (S : BubbleLevelTree w₁) {f : S.ι → T.ι}
@@ -354,6 +402,21 @@ theorem exists_parent_eq_some_root_isAncestor {i : T.ι} (hi : i ≠ T.root) :
   rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 (T.isAncestor_root i) with
     h | ⟨c, hc, hci⟩
   exacts [absurd h.symm hi, ⟨c, hc, hci⟩]
+
+/-- When no `l a` is a parent, a level that is a parent is not one of the `l a`. -/
+theorem notMem_range_of_parent_eq_some {α : Type*} (l : α ↪ T.ι)
+    (hleaf : ∀ a b, T.parent b ≠ some (l a)) {i j : T.ι} (h : T.parent i = some j) :
+    j ∉ range l := by
+  rintro ⟨a, rfl⟩
+  exact hleaf a i h
+
+/-- When no `l a` is a parent, an ancestor of a level that is not one of the `l a` is not one of
+them either. -/
+theorem notMem_range_of_isAncestor {α : Type*} (l : α ↪ T.ι)
+    (hleaf : ∀ a b, T.parent b ≠ some (l a)) {b x : T.ι} (hbx : IsAncestor T.parent b x)
+    (hx : x ∉ range l) : b ∉ range l := by
+  rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hbx with rfl | ⟨d, hd, -⟩
+  exacts [hx, T.notMem_range_of_parent_eq_some l hleaf hd]
 
 /-- When a tree has at least two levels without children, given by an embedding `l` of a
 nontrivial type, none of them is the root. -/
