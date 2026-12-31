@@ -1104,8 +1104,6 @@ theorem isHom_restrictNormalIso_hom :
   let := 𝒜.regLocusChartedSpace I
   let := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
       t).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
   -- the inclusion `ι : Y_I^t → Y_I^s` is equivariant
   have hι : ∀ (g : (α : I) → Γ α) y,
       ofHom (ContinuousMap.inclusion
