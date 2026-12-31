@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Glu
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedCurve
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Segment.Param
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Iso
 
 /-!
 # The glued segment of a datum and the plumbed tree of its regluing parameter
@@ -84,6 +85,17 @@ the coordinates applied to `![0, 1]`, since the vector of a flag point is its ce
 applied to `![0, 1]`; at a mark it is the action of `x.φ α` and `c.fibreTreeIso (x.b α)` on the
 sphere of its component (`Floer.ThickenedTrajectory.apply_mk_eq_fibreTreeMatrix_smul`).
 
+These are the hypotheses of `StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso` along
+`fibreTreeSerreGraphIso`, with `M v = x.fibreTreeMatrix α v`, for the marked segment taken at the
+coordinates `centeredCoord e * !![ε, 0; 0, 1]` and at its gluing parameters multiplied by `ε⁻²`.
+Radii that fit the necks of the marked segment at its own coordinates give radii for these
+(`StableCurve.TreeCurve.NeckDiscs.mul_dilation_inv_sq_smul`), and the regluing parameter supplies
+those of the plumbed tree. So, at the gluing parameters
+`Floer.ThickenedTrajectory.plumbedSegmentParams`, which contain all small ones, the smoothing of
+the marked segment at rescaled coordinates is the plumbed tree
+(`Floer.ThickenedTrajectory.GluingParam.plumbedSegmentIso`), acting on the class of a component
+`v` by `x.fibreTreeMatrix α v` (`GluingParam.plumbedSegmentIso_mk`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformSegmentFlagEquiv`,
@@ -92,6 +104,10 @@ sphere of its component (`Floer.ThickenedTrajectory.apply_mk_eq_fibreTreeMatrix_
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformSegmentSerreGraphIso`,
   `GluingParam.fibreTreeSerreGraphIso`: the isomorphisms of Serre graphs from the segment of the
   moved domain onto that of `x.domain`, and onto that of `c.fibreTree (x.b α)`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.plumbedSegmentParams`: the gluing parameters at
+  which the coordinates and the vectors of the marked segment and of the plumbed tree correspond.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.plumbedSegmentIso`: the smoothing of
+  the marked segment at rescaled coordinates is the plumbed tree.
 
 ## Main results
 
@@ -106,6 +122,10 @@ sphere of its component (`Floer.ThickenedTrajectory.apply_mk_eq_fibreTreeMatrix_
   components of the marks with the same label.
 * `ThickenedTrajectory.eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec`:
   the vectors of the special points of the two smoothings correspond.
+* `ThickenedTrajectory.eventually_mem_plumbedSegmentParams_and_reglueParam_mem`: the hypotheses
+  of `plumbedSegmentIso` on `g` and on the regluing parameter hold near the centre.
+* `GluingParam.plumbedSegmentIso_mk`: `plumbedSegmentIso` acts by `x.fibreTreeMatrix α v` on the
+  class of `v`.
 
 ## References
 
@@ -118,6 +138,26 @@ public noncomputable section
 open Filter Topology TauCeti TauCeti.NodalGluing Matrix
 
 namespace SymplecticGeometry
+
+namespace StableCurve.TreeCurve.NeckDiscs
+
+variable {L : Type*} {C : StableCurve.TreeCurve L}
+  {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ}
+  {τ : C.Flag → ℂ} {r : C.Flag → ℝ}
+
+/-- **Rescaled coordinates and gluing parameters.** If radii `r` fit the coordinates `Z e`, the
+vectors `y` and the gluing parameters `τ`, then the radii `r / ‖c‖` fit the coordinates
+`Z e * !![c, 0; 0, 1]`, the same vectors and the gluing parameters `c⁻² • τ`
+(`TreeCurve.NeckDiscs.mul_dilation`). -/
+theorem mul_dilation_inv_sq_smul (h : C.NeckDiscs Z y τ r) {c : ℂ} (hc : c ≠ 0) :
+    C.NeckDiscs (fun e ↦ Z e * !![c, 0; 0, 1]) y ((c ^ 2)⁻¹ • τ) fun f ↦ r f / ‖c‖ := by
+  have hc' : 0 < ‖c‖ := norm_pos_iff.2 hc
+  refine h.mul_dilation hc (fun f ↦ div_pos (h.pos f) hc') (fun f ↦ (div_mul_cancel₀ _ hc'.ne').le)
+    fun f ↦ ?_
+  rw [Pi.smul_apply, norm_smul, norm_inv, norm_pow, div_pow, inv_mul_eq_div]
+  exact div_lt_div_of_pos_right (h.norm_lt_sq f) (pow_pos hc' 2)
+
+end StableCurve.TreeCurve.NeckDiscs
 
 namespace Floer
 
@@ -512,6 +552,208 @@ theorem eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec (α : A) :
         CurveChart.fibreTreeIso_point]
     · rw [Sum.elim_inr, CurveChart.BranchCoordinates.reglueVector_inr_inr, reglueParam_def,
         Iso.apply_symm_apply]
+
+/-! ### The smoothing of the marked segment is the plumbed tree -/
+
+variable (x) in
+/-- **The gluing parameters at which the marked segment and the plumbed tree compare**: the `g`
+at which, for all auxiliary marks `x'`, the coordinates of the plumbed tree of
+`x.reglueParam α g x'` at the branches are nonzero multiples of `x.fibreTreeMatrix α v` times the
+centred coordinates of the segment of the moved domain rescaled by `ε = x.branchScale α`
+(`eventually_mobiusMatrix_mul_reglueParam_eq_smul`), and, for admissible extra marks at
+`(x.φ α)⁻¹ ∘ x'`, the vectors of its special points are nonzero multiples of
+`x.fibreTreeMatrix α v` applied to those of the marked segment
+(`eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec`). Every small gluing parameter is one
+(`eventually_mem_plumbedSegmentParams`). -/
+def plumbedSegmentParams (α : A) : Set x.GluingParam :=
+  {g | (∀ (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
+      (e : (serreGraph (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).data).E),
+      ∃ k : ℂ, k ≠ 0 ∧
+        ((x.branchCoord α).mobiusMatrix (α.val.2.chart.fibreTreeIso (x.b α))
+            ((g.fibreTreeSerreGraphIso α).equivE e) : Matrix (Fin 2) (Fin 2) ℂ) *
+          !![1, (x.reglueParam α g x').1
+            ((α.val.2.chart.fibreTreeIso (x.b α)).toIso.branchEquiv.symm
+              ((g.fibreTreeSerreGraphIso α).equivE e)); 0, 1] =
+        k • ((x.fibreTreeMatrix α ((g.deformSegmentSerreGraphIso α).equivV
+            ((serreGraph (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+              (g.deformStart_lt_deformStop α)).data).src e)) : Matrix (Fin 2) (Fin 2) ℂ) *
+          ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+              (g.deformStart_lt_deformStop α)).centeredCoord e *
+            !![(x.branchScale α : ℂ), 0; 0, 1]))) ∧
+    ∀ (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
+      (hw : (fun j ↦ (x.φ α).toIso.symm (x' j)) ∈ g.admissibleMarks α α.val.2.r)
+      (q : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).Flag × Bool ⊕ (Fin 2 ⊕ Fin α.val.2.r)),
+      ∃ a : ℂ, a ≠ 0 ∧
+        (x.branchCoord α).reglueVector (α.val.2.chart.fibreTreeIso (x.b α))
+            (x.reglueParam α g x').1 (x.reglueParam α g x').2.2
+            (Sum.map (g.fibreTreeSerreGraphIso α).equivE id q) =
+          a • ((x.fibreTreeMatrix α (g.deformSegmentVertexEquiv α
+              (((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+                (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+                  (g.deformSegmentMarking α _ hw)).marking.specialPoint q).1) :
+              Matrix (Fin 2) (Fin 2) ℂ) *ᵥ
+            ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+              (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+                (g.deformSegmentMarking α _ hw)).specialVector q)}
+
+variable (x) in
+/-- Every small gluing parameter is one at which the marked segment and the plumbed tree
+compare. -/
+theorem eventually_mem_plumbedSegmentParams (α : A) :
+    ∀ᶠ g in GluingParam.nearZero x, g ∈ x.plumbedSegmentParams α :=
+  (eventually_mobiusMatrix_mul_reglueParam_eq_smul x α).and
+    (eventually_reglueVector_eq_smul_fibreTreeMatrix_mulVec x α)
+
+variable (x) in
+/-- **The hypotheses of `GluingParam.plumbedSegmentIso` hold near the centre**: for all small
+gluing parameters `g` and all auxiliary marks `x'` near the present ones, `g` is one at which the
+marked segment and the plumbed tree compare, and the regluing parameter `x.reglueParam α g x'`
+is a parameter of the plumbed tree. -/
+theorem eventually_mem_plumbedSegmentParams_and_reglueParam_mem (α : A) :
+    ∀ᶠ q in GluingParam.nearZero x ×ˢ
+        𝓝 ((α.val.2.chart.fibre (x.b α)).marking.point ∘ Sum.inr),
+      q.1 ∈ x.plumbedSegmentParams α ∧
+        x.reglueParam α q.1 q.2 ∈ (x.branchCoord α).plumbingParameters :=
+  ((eventually_mem_plumbedSegmentParams x α).prod_inl _).and
+    (eventually_reglueParam_mem_plumbingParameters x α)
+
+namespace GluingParam
+
+variable (g : x.GluingParam) (α : A)
+
+/-- At a parameter of the plumbed tree, each auxiliary mark `x' j` lies on the component of the
+auxiliary mark `j` of the curve over `x.b α`. -/
+theorem fst_eq_of_reglueParam_mem_plumbingParameters
+    {x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i}
+    (hp : x.reglueParam α g x' ∈ (x.branchCoord α).plumbingParameters) (j : Fin α.val.2.r) :
+    (x' j).1 = ((α.val.2.chart.fibre (x.b α)).marking.point (.inr j)).1 := by
+  have := ((x.branchCoord α).mem_plumbingParameters_iff.1 hp).2 j
+  rwa [reglueParam_def] at this
+
+/-- **The smoothing of the marked segment at rescaled coordinates is the plumbed tree**
+([Pardon2016], §C.1). Let `ε = x.branchScale α`, `g` a gluing parameter at which the marked
+segment and the plumbed tree compare (`plumbedSegmentParams`), `x'` auxiliary marks whose
+regluing parameter `p = x.reglueParam α g x'` is a parameter of the plumbed tree, with
+admissible extra marks `w = (x.φ α)⁻¹ ∘ x'`, and `h` radii that fit the necks of the segment of
+the moved domain marked by `deformSegmentMarking` at `w`, at its centred coordinates, its vectors
+and its gluing parameters. Smooth that marked segment at the coordinates
+`centeredCoord e * !![ε, 0; 0, 1]`, its vectors and its gluing parameters multiplied by `ε⁻²`
+(radii from `TreeCurve.NeckDiscs.mul_dilation_inv_sq_smul`). This is an isomorphism of trees of
+spheres from that smoothing onto the plumbed tree `(x.branchCoord α).plumbedTree p hp`:
+`TreeCurve.smoothingIsoOfSerreGraphIso` along `fibreTreeSerreGraphIso`, acting on the class of
+a component `v` by `x.fibreTreeMatrix α v` (`plumbedSegmentIso_mk`). All the hypotheses hold
+for small gluing parameters and auxiliary marks near the present ones
+(`eventually_mem_plumbedSegmentParams_and_reglueParam_mem`), except `hw` and `h`. -/
+def plumbedSegmentIso (hg : g ∈ x.plumbedSegmentParams α)
+    (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
+    (hp : x.reglueParam α g x' ∈ (x.branchCoord α).plumbingParameters)
+    (hw : (fun j ↦ (x.φ α).toIso.symm (x' j)) ∈ g.admissibleMarks α α.val.2.r)
+    (h : ∃ r, ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+          (g.deformSegmentMarking α _ hw)).NeckDiscs
+        (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+          (g.deformStart_lt_deformStop α)).centeredCoord
+        ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+          (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+            (g.deformSegmentMarking α _ hw)).specialVector
+        ((g.deformDomain.segment _ _ (g.deformStart_lt_deformStop α)).glueParam
+          (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
+          (g.nodeParam ∘ Subtype.val)) r) :
+    (((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+          (g.deformSegmentMarking α _ hw)).smoothing
+        (Z := fun e ↦ (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+          (g.deformStart_lt_deformStop α)).centeredCoord e * !![(x.branchScale α : ℂ), 0; 0, 1])
+        (((x.branchScale α : ℂ) ^ 2)⁻¹ •
+          (g.deformDomain.segment _ _ (g.deformStart_lt_deformStop α)).glueParam
+            (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
+            (g.nodeParam ∘ Subtype.val))
+        (h.elim fun _ hr ↦ ⟨_, hr.mul_dilation_inv_sq_smul
+          (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne')⟩)
+        (StableCurve.TreeCurve.eq_of_det_specialVector_eq_zero _)).Iso
+      ((x.branchCoord α).plumbedTree _ hp) :=
+  -- The plumbed tree is, by its exposed body (`plumbedTree_def`), the smoothing of
+  -- `c.fibreTree (x.b α)` that this isomorphism has for target.
+  StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso
+    (C := (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking (g.deformSegmentMarking α _ hw))
+    (C' := α.val.2.chart.fibreTree (x.b α)) (g.fibreTreeSerreGraphIso α)
+    (fun v ↦ x.fibreTreeMatrix α (g.deformSegmentVertexEquiv α v))
+    (g.fibreTreeSerreGraphIso_equivV_fst_deformSegmentMarking_point α x'
+      (g.fst_eq_of_reglueParam_mem_plumbingParameters α hp) hw)
+    (fun e ↦ by
+      rw [fibreTreeSerreGraphIso_equivE, Equiv.trans_apply, TauCeti.NodalGluing.Iso.fst_branchEquiv,
+        Equiv.prodCongr_apply, Prod.map_fst]
+      simpa only [Equiv.trans_apply] using g.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso α x' e.1)
+    (hg.1 x') (hg.2 x' hw) (StableCurve.TreeCurve.specialVector_ne_zero _)
+    _ _ _ (CurveChart.BranchCoordinates.eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters hp)
+
+variable {g α} {hg : g ∈ x.plumbedSegmentParams α}
+  {x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i}
+  {hp : x.reglueParam α g x' ∈ (x.branchCoord α).plumbingParameters}
+  {hw : (fun j ↦ (x.φ α).toIso.symm (x' j)) ∈ g.admissibleMarks α α.val.2.r}
+  {h : ∃ r, ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+    (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+      (g.deformSegmentMarking α _ hw)).NeckDiscs
+    (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).centeredCoord
+    ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+        (g.deformSegmentMarking α _ hw)).specialVector
+    ((g.deformDomain.segment _ _ (g.deformStart_lt_deformStop α)).glueParam
+      (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
+      (g.nodeParam ∘ Subtype.val)) r}
+
+/-- **The isomorphism onto the plumbed tree acts by `x.fibreTreeMatrix α v` on the class of
+`v`**: `plumbedSegmentIso` sends the point `smoothingMoebius v • z` of the class of a component
+`v` of the marked segment, in the coordinates `centeredCoord e * !![ε, 0; 0, 1]` and at the
+gluing parameters multiplied by `ε⁻²`, to the point
+`smoothingMoebius v' • (x.fibreTreeMatrix α v • z)` of the class in the plumbed tree of the image
+`v'` of `v` under `fibreTreeSerreGraphIso` (`TreeCurve.smoothingIsoOfSerreGraphIso_mk`). -/
+theorem plumbedSegmentIso_mk
+    (v : ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+        (g.deformSegmentMarking α _ hw)).V) (z : OnePoint ℂ) :
+    g.plumbedSegmentIso α hg x' hp hw h
+        ⟨(((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+            (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+              (g.deformSegmentMarking α _ hw)).smoothingComponentEquiv _ _ _).symm
+            (((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+              (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+                (g.deformSegmentMarking α _ hw)).data.contractClass _ v),
+          ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+            (g.deformStart_lt_deformStop α)).toTreeCurve.withMarking
+              (g.deformSegmentMarking α _ hw)).smoothingMoebius
+            (fun e ↦ (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+              (g.deformStart_lt_deformStop α)).centeredCoord e *
+                !![(x.branchScale α : ℂ), 0; 0, 1])
+            (((x.branchScale α : ℂ) ^ 2)⁻¹ •
+              (g.deformDomain.segment _ _ (g.deformStart_lt_deformStop α)).glueParam
+                (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α)
+                  g.glueBreakParam)
+                (g.nodeParam ∘ Subtype.val)) v • z⟩ =
+      ⟨((α.val.2.chart.fibreTree (x.b α)).smoothingComponentEquiv
+            ((x.reglueParam α g x').2.1 ∘
+              (α.val.2.chart.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm)
+            ⟨_, CurveChart.BranchCoordinates.neckDiscs_of_mem_plumbingParameters hp⟩
+            (CurveChart.BranchCoordinates.eq_of_det_reglueVector_eq_zero_of_mem_plumbingParameters
+              hp)).symm
+          ((α.val.2.chart.fibreTree (x.b α)).data.contractClass _
+            ((g.fibreTreeSerreGraphIso α).equivV v)),
+        (α.val.2.chart.fibreTree (x.b α)).smoothingMoebius
+            (fun e ↦ ((x.branchCoord α).mobiusMatrix (α.val.2.chart.fibreTreeIso (x.b α)) e :
+                Matrix (Fin 2) (Fin 2) ℂ) *
+              !![1, (x.reglueParam α g x').1
+                ((α.val.2.chart.fibreTreeIso (x.b α)).toIso.branchEquiv.symm e); 0, 1])
+            ((x.reglueParam α g x').2.1 ∘
+              (α.val.2.chart.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm)
+            ((g.fibreTreeSerreGraphIso α).equivV v) •
+          (x.fibreTreeMatrix α (g.deformSegmentVertexEquiv α v) • z)⟩ :=
+  StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso_mk _ _ v z
+
+end GluingParam
 
 end ThickenedTrajectory
 
