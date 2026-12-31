@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPo
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentPoints
+import SymplecticGeometry.Topology.Separation.Hausdorff
 
 /-!
 # The points of the sphere components on the levels of the trees at the bubbling points
@@ -205,7 +206,7 @@ theorem eventually_prodMk_val_f_g_coe_levelRescale_ne_invChart_symm {a a' : Fin 
   refine S.eventually_prodMk_val_f_g_ne_of_tendsto
     ((OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
       (T.tendsto_levelRescale_of_isConvergentRoot j w))
-    ((OnePoint.isOpenEmbedding_invChart_symm.continuous.comp
+    ((OnePoint.continuous_invChart_symm.comp
       equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
       (T'.tendsto_levelRescale_of_isConvergentRoot j' w')) ?_
   rcases eq_or_ne a a' with rfl | h
@@ -250,7 +251,7 @@ theorem eventually_prodMk_val_f_g_invChart_symm_levelRescale_ne_coe {a a' : Fin 
         S.g ν a (invChart.symm (equivRealProdCLM.symm (T.levelRescale j ν w)))) ≠
       ((S.f ν a' : (y ν).domain.V), S.g ν a' w') := by
   refine S.eventually_prodMk_val_f_g_ne_of_tendsto (q := fun _ ↦ (w' : OnePoint ℂ))
-    ((OnePoint.isOpenEmbedding_invChart_symm.continuous.comp
+    ((OnePoint.continuous_invChart_symm.comp
       equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
       (T.tendsto_levelRescale_of_isConvergentRoot j w)) tendsto_const_nhds ?_
   rcases eq_or_ne a a' with rfl | h
@@ -316,7 +317,7 @@ theorem eventually_g_coe_levelRescale_notMem_specialPoints
   have hsep {q : ℕ → OnePoint ℂ} {l : OnePoint ℂ} (hq : Tendsto q atTop (𝓝 l))
       (hl : l ≠ (equivRealProdCLM.symm z.val : OnePoint ℂ)) :
       ∀ᶠ ν in atTop, q ν ≠ (equivRealProdCLM.symm ((SA z).levelRescale j ν w) : OnePoint ℂ) :=
-    (hq.prodMk_nhds hx).eventually ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hl)
+    hq.eventually_ne_of_ne hx hl
   refine S.eventually_g_notMem_specialPoints
     (.of_forall fun ν ↦ S.g_coe_ne_flagPoint_parentDart ν a _) fun b ↦ ?_
   rcases BubbleLevelTree.isChildPlace_iff.1 (hC b) with
@@ -376,13 +377,13 @@ theorem eventually_g_invChart_symm_levelRescale_notMem_specialPoints
   -- The points tend to `z`, read in the chart at `∞`, that is to the point `1 / z` of `ℂ`.
   have hx : Tendsto (fun ν ↦ invChart.symm (equivRealProdCLM.symm ((SB z).levelRescale j ν w)))
       atTop (𝓝 (invChart.symm (equivRealProdCLM.symm z.val))) :=
-    (OnePoint.isOpenEmbedding_invChart_symm.continuous.comp
+    (OnePoint.continuous_invChart_symm.comp
       equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
       ((SB z).tendsto_levelRescale_of_isConvergentRoot j w)
   have hsep {q : ℕ → OnePoint ℂ} {l : OnePoint ℂ} (hq : Tendsto q atTop (𝓝 l))
       (hl : l ≠ invChart.symm (equivRealProdCLM.symm z.val)) :
       ∀ᶠ ν in atTop, q ν ≠ invChart.symm (equivRealProdCLM.symm ((SB z).levelRescale j ν w)) :=
-    (hq.prodMk_nhds hx).eventually ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hl)
+    hq.eventually_ne_of_ne hx hl
   refine S.eventually_g_notMem_specialPoints
     (S.eventually_g_invChart_symm_levelRescale_ne_flagPoint_parentDart a z.property (SB z) j w)
     fun b ↦ ?_
@@ -405,7 +406,7 @@ theorem eventually_g_invChart_symm_levelRescale_notMem_specialPoints
       exact (hL.eventually_ne_levelRescale
         (SB z').eventually_ε_ne_zero_of_isConvergentRoot hw
         fun h ↦ hne b ⟨hz', h⟩).mono fun ν h e ↦ h (by
-          rw [e, invChart.right_inv (by rw [OnePoint.invChart_target]; trivial),
+          rw [e, OnePoint.invChart_invChart_symm,
             ContinuousLinearEquiv.apply_symm_apply])
     · -- The nodes tend to another bubbling point of the chart at `∞`.
       exact hsep hz' fun e ↦ hzz (Subtype.ext (equivRealProdCLM.symm.injective
