@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.BoundaryMapNaturality
@@ -51,8 +51,9 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
 * `restrictRegStratumSliceHomeomorph h s t`: for `h : I ⊆ J` and `t ≤ s`, the slice
   `Y ↓∩ C` of the restricted atlas in the closed stratum `Y` of `t` at `J` of the restricted
   stratification is homeomorphic to the slice `Y_J^t ↓∩ C_IJ` of `σ`
-  (`CellLike/SliceOrientation.lean`), by the restriction of `restrictRegStratumIicHomeomorph J s t`
-  (membership by `mem_regLocusSlice_restrictAtlas_iff`). It is compatible with the inclusions of
+  (`CellLike/SliceOrientation/Basic.lean`), by the restriction of
+  `restrictRegStratumIicHomeomorph J s t` (membership by `mem_regLocusSlice_restrictAtlas_iff`).
+  It is compatible with the inclusions of
   the slices in the closed strata (`subtypeVal_comp_restrictRegStratumSliceHomeomorph`, and as a
   square in `TopCat`, `ofHom_subtypeVal_comp_restrictRegStratumIicHomeomorph`) and with
   the footprint maps `regLocusSliceInterFootprint`
