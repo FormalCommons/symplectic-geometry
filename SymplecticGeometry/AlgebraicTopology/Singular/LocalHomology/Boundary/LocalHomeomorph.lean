@@ -265,7 +265,7 @@ theorem orientationSheafBoundaryMap_germ_isOpenEmbedding (hn : Module.finrank �
     (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) φB hφB z
   rw [hL, TauCeti.localHomologyIsoOfIsOpenEmbedding_hom] at hS
   refine (cancel_mono ((orientationSheafStalkLocalHomologyIso k
-    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ((f.halfSpaceModelWithCorners hf).boundary M)
+    (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) ((f.halfSpaceModelWithCorners hf).boundary M)
       z).hom ≫
       (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hφBe z _).hom)).1 ?_
   rw [TauCeti.localHomologyIsoOfIsOpenEmbedding_hom]
@@ -740,7 +740,7 @@ theorem orientationSheafStalkEndOfHomeomorph_eq_zsmul_iff_of_mem_boundary
   have h₂ := orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom
     (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) k e' z hez'
   rw [(orientationSheafStalkIso k M hf hn z).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp h₁ c,
-    (orientationSheafStalkLocalHomologyIso k _ (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+    (orientationSheafStalkLocalHomologyIso k _ (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
       z).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp h₂ c,
     Module.Dual.finrank_ker_eq_of_ne_zero (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn]
 

@@ -476,16 +476,16 @@ noncomputable def boundaryAtlasRelabelIso :
     (fun I ↦ Homeomorph.setCongr (𝒜.boundary_relabel f hf I))
     (fun I g x ↦ by
       ext
-      simp [Homeomorph.setCongr, ImplicitAtlas.relabelAct_apply])
+      simp [ImplicitAtlas.relabelAct_apply])
     (fun x ↦ by
       ext
       rw [ImplicitAtlas.baseHomeomorph_relabel]
       exact (coe_baseHomeomorph_boundaryAtlas 𝒜 _).trans
         (coe_baseHomeomorph_boundaryAtlas (𝒜.relabel f hf) x).symm)
-    (fun I α x ↦ by simp [Homeomorph.setCongr]) (fun I x ↦ by simp [Homeomorph.setCongr])
+    (fun I α x ↦ by simp) (fun I x ↦ by simp)
     fun I J h x hx ↦ by
       ext
-      simp [Homeomorph.setCongr, ImplicitAtlas.footprintMap_relabel, footprintMap_relabel]
+      simp [ImplicitAtlas.footprintMap_relabel, footprintMap_relabel]
 
 /-- The pieces `Φ_I` of `boundaryAtlasRelabelIso` are the identity of `∂X_(f I)`. -/
 @[simp]
