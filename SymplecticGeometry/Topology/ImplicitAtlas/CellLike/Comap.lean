@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
+public import SymplecticGeometry.Topology.Stratification.CornerChart
+import SymplecticGeometry.Topology.Stratification.CornerChart.OrderIso
 import SymplecticGeometry.Topology.Stratification.OrderIso
 
 /-!
@@ -28,7 +30,11 @@ equalities (`comap_refl`, `comap_comap`), since both sides have the same type.
 
 The new stratification is isomorphic to `σ`
 (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.comapIso`), by the identity of the
-atlas and the order isomorphism `e`.
+atlas and the order isomorphism `e`. Its stratum maps are corner charted
+(`SymplecticGeometry.IsCornerChartedOn`) on a set exactly when those of `σ` are
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.isCornerChartedOn_stratum_comap_iff`,
+by `SymplecticGeometry.isCornerChartedOn_orderIso_comp_iff`), so corner charts of the regular loci
+carry over.
 
 ## References
 
@@ -111,6 +117,17 @@ theorem comap_comap (e' : S'' ≃o S') (hdim' : ∀ s'', dim' (e' s'') = dim'' s
         (by rw [OrderIso.coe_trans, preimage_comp, hbdS, hbdS']) := by
   ext I x
   rw [stratum_comap, stratum_comap, stratum_comap, OrderIso.symm_trans_apply]
+
+/-- The stratum map at `I` of the change of poset of `σ` along `e` is corner charted on `U` in
+dimension `n` exactly when that of `σ` is. For `U` the regular locus `𝒜.regLocus I` and `n` its
+dimension `𝒜.regLocusDim I`, this carries corner charts of the regular loci of `σ` to the change
+of poset. -/
+theorem isCornerChartedOn_stratum_comap_iff (I : Finset A) {U : Set (T I)} {n : ℕ} :
+    SymplecticGeometry.IsCornerChartedOn ((σ.comap e hdim hbdS).stratum I) U n ↔
+      SymplecticGeometry.IsCornerChartedOn (σ.stratum I) U n := by
+  have h : (σ.comap e hdim hbdS).stratum I = e.symm ∘ σ.stratum I :=
+    funext (σ.stratum_comap e hdim hbdS I)
+  rw [h, SymplecticGeometry.isCornerChartedOn_orderIso_comp_iff]
 
 /-- The change of poset of `σ` along `e` is isomorphic to `σ`, by the identity of the atlas and
 the order isomorphism `e`. -/
