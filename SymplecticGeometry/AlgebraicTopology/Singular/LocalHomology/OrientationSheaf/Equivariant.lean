@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 public import SymplecticGeometry.Topology.Sheaves.Pullback.HomEquiv
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Topology.Category.TopCat.IsIso
+import SymplecticGeometry.Logic.Equiv.Basic
 
 /-!
 # The equivariant structure of the orientation sheaf
@@ -758,8 +759,7 @@ theorem baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHo
           (h := TopCat.ofHom (ContinuousMap.subtypeVal D) ≫ TopCat.ofHom φ.symm.toContinuousMap)
           (by
             ext x
-            exact (φ.eq_symm_apply (x := (φC.symm x : M)) (y := (x : N))).2
-              ((hφC _).symm.trans (congrArg Subtype.val (φC.apply_symm_apply x))))
+            exact Equiv.symm_apply_comm_of_apply_comm φC.toEquiv φ.toEquiv hφC x)
           ).hom.app (orientationSheaf k M I₁) ≫
         (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (f := TopCat.ofHom (ContinuousMap.subtypeVal D))
