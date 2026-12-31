@@ -152,9 +152,7 @@ theorem tendsto_comp_stratumPoint_nhdsWithin {X : Type*} [TopologicalSpace X]
   · obtain ⟨a, ha⟩ := OnePoint.ne_infty_iff_exists.1 h
     have hc : ContinuousAt G (C.marking.specialPoint p).2 :=
       ha ▸ OnePoint.continuousAt_coe.2 hG.continuousAt
-    have ht := (C.continuous_stratumPoint p).tendsto 0
-    rw [stratumPoint_zero] at ht
-    exact tendsto_nhdsWithin_of_tendsto_nhds (hc.tendsto.comp ht)
+    exact tendsto_nhdsWithin_of_tendsto_nhds (hc.tendsto.comp (C.tendsto_stratumPoint_zero p))
 
 /-- **One family of radii fits the necks along the stratum.** For a tree of spheres with finitely
 many marks, some radii `r` fit the necks of the deformation `C.stratumDeform s hs` along the

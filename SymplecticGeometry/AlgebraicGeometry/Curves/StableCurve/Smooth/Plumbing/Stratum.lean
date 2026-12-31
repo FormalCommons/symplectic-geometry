@@ -435,6 +435,11 @@ theorem continuous_stratumPoint (p : C.Flag × Bool ⊕ L) :
   exact (continuous_const_smul _).comp
     (OnePoint.continuous_coe.comp (continuous_const.add (continuous_apply _)))
 
+/-- As the parameters tend to `0`, each moved special point tends to its position in `C`. -/
+theorem tendsto_stratumPoint_zero (p : C.Flag × Bool ⊕ L) :
+    Tendsto (C.stratumPoint · p) (𝓝 0) (𝓝 (C.marking.specialPoint p).2) := by
+  simpa only [stratumPoint_zero] using (C.continuous_stratumPoint p).tendsto 0
+
 /-- **The parameters along the stratum**: those `s` for which the moved special points
 `stratumCoord C p + s p` of each component are pairwise distinct. -/
 def stratumParams : Set (C.Flag × Bool ⊕ L → ℂ) :=
