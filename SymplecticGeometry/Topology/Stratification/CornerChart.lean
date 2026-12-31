@@ -7,11 +7,14 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.OpenPartialHomeomorph.Defs
+public import TauCeti.Topology.Stratification.CellLike
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
 import SymplecticGeometry.Topology.Instances.NNReal.Lemmas
+import TauCeti.Geometry.Manifold.Boundary.Corner.Basic
 import TauCeti.Topology.Homeomorph.Prod
+import TauCeti.Topology.Stratification.Orthant
 
 /-!
 # Corner charts that read the strata off the positive coordinates
@@ -41,6 +44,13 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.isCornerChartedOn_ne_zero`: the half-line `ℝ≥0`, stratified in `Prop` by
   whether a point is nonzero, is corner charted in dimension one; at the origin the chart uses
   the cover.
+* `SymplecticGeometry.IsCornerChartedOn.isCellLikeOn`: a corner charted map is cell-like
+  (`TauCeti.IsCellLikeOn`), with the dimension of a stratum `n` minus its number of covers, when
+  at each point the elements above its stratum form the boolean lattice of sets of its covers.
+  The charts carry the closed strata to the faces of the orthant, so this follows from
+  `TauCeti.isCellLike_support_pi_nnreal` through Tau Ceti's
+  `TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_prod`. The covers are counted by
+  `OrderIso.natCard_covBy_add_ncard`.
 
 ## References
 
@@ -53,6 +63,44 @@ public section
 open Set NNReal
 
 universe u
+
+/-- In the interval `Ici a` of a preorder, one element covers another exactly when it does in the
+whole preorder, since `Ici a` is order-connected. -/
+theorem Set.Ici.coe_covBy_coe {S : Type*} [Preorder S] {a : S} {b c : Ici a} :
+    (b : S) ⋖ c ↔ b ⋖ c :=
+  Set.OrdConnected.apply_covBy_apply_iff (OrderEmbedding.subtype (· ∈ Ici a))
+    (by rw [OrderEmbedding.coe_subtype, Subtype.range_coe]; exact ordConnected_Ici)
+
+/-- **Counting covers in a boolean interval.** Let `φ` identify the interval `Ici x` of a preorder
+with the sets of covers of `x`, by sending `u` to the covers below `u`, and let there be finitely
+many covers of `x`. Then an element `s ≥ x` has as many covers as there are covers of `x` that are
+not below `s`: the covers of `s` correspond to those of `φ s`, which add one cover of `x`. -/
+theorem OrderIso.natCard_covBy_add_ncard {S : Type*} [Preorder S] {x s : S} (hxs : x ≤ s)
+    [Finite {u // x ⋖ u}] (φ : Ici x ≃o Set {u : S // x ⋖ u})
+    (hφ : ∀ u g, g ∈ φ u ↔ g.val ≤ u.val) :
+    Nat.card {u : S // s ⋖ u} + {g : {u // x ⋖ u} | g.val ≤ s}.ncard =
+      Nat.card {u // x ⋖ u} := by
+  set A : Set {u : S // x ⋖ u} := {g | g.val ≤ s}
+  have hA : φ ⟨s, hxs⟩ = A := by ext g; simp [hφ, A]
+  -- The covers of `s` are those of `A` under `φ`.
+  have e₁ : {u : S // s ⋖ u} ≃ {B : Set {u : S // x ⋖ u} // A ⋖ B} :=
+    { toFun := fun u ↦ ⟨φ ⟨u, hxs.trans u.property.le⟩, by
+        rw [← hA, apply_covBy_apply_iff φ, ← Set.Ici.coe_covBy_coe]; exact u.property⟩
+      invFun := fun B ↦ ⟨φ.symm B, by
+        have hB : φ ⟨s, hxs⟩ ⋖ φ (φ.symm B) := by rw [hA, φ.apply_symm_apply]; exact B.property
+        rwa [apply_covBy_apply_iff φ, ← Set.Ici.coe_covBy_coe] at hB⟩
+      left_inv := fun u ↦ by simp
+      right_inv := fun B ↦ by simp }
+  -- The covers of `A` are the sets `insert a A` for `a ∉ A`.
+  have e₂ : (Aᶜ : Set {u : S // x ⋖ u}) ≃ {B : Set {u : S // x ⋖ u} // A ⋖ B} :=
+    Equiv.ofBijective (fun a ↦ ⟨insert a.val A, covBy_insert a.property⟩) ⟨fun a b hab ↦ by
+        have hab' : insert a.val A = insert b.val A := congrArg Subtype.val hab
+        have : a.val ∈ insert b.val A := hab' ▸ mem_insert _ _
+        exact Subtype.ext ((mem_insert_iff.1 this).resolve_right a.property),
+      fun B ↦ by
+        obtain ⟨a, ha, hB⟩ := covBy_iff_exists_insert.1 B.property
+        exact ⟨⟨a, ha⟩, Subtype.ext hB⟩⟩
+  rw [Nat.card_congr (e₁.trans e₂.symm), Nat.card_coe_set_eq, add_comm, ncard_add_ncard_compl]
 
 namespace SymplecticGeometry
 
@@ -163,6 +211,66 @@ theorem isCornerChartedOn_ne_zero : IsCornerChartedOn (fun y : ℝ≥0 ↦ y ≠
     · rw [hsource] at hy
       exact (mem_Ioi.1 hy).ne'
     exact iff_of_true (fun _ ↦ hu hx) fun g _ ↦ isEmptyElim g
+
+
+open TauCeti in
+/-- **Corner charts give a cell-like stratification.** Let `τ` be corner charted on `U` in
+dimension `n`, and suppose that at each `x ∈ U` the elements above `τ x` are the sets of covers
+of `τ x`: sending `u ≥ τ x` to the covers of `τ x` below `u` is an order isomorphism `φ` from
+`Ici (τ x)` onto `Set {u // τ x ⋖ u}`. Then `τ` is cell-like on `U` (`TauCeti.IsCellLikeOn`), the
+stratum `s` having dimension `n` minus the number of covers of `s`. In a chart at a point of the
+closed stratum of `s`, that closed stratum and its boundary are read as the face of the orthant
+whose support lies in `φ s` and the boundary of that face, times `ℝᴺ`, so the claim follows from
+Tau Ceti's `TauCeti.isCellLike_support_pi_nnreal`.
+
+The hypothesis on `φ` is not implied by the corner charts alone: the constant map from `ℝⁿ` to `ℝ`
+is corner charted on the whole space, since no real number covers another, but the closed
+stratum of `1` and its boundary are then both the whole space, which is not a manifold with
+boundary. -/
+theorem IsCornerChartedOn.isCellLikeOn {τ : Y → S} {U : Set Y} {n : ℕ}
+    (h : IsCornerChartedOn τ U n)
+    (hτ : ∀ x ∈ U, ∃ φ : Ici (τ x) ≃o Set {u : S // τ x ⋖ u}, ∀ u g, g ∈ φ u ↔ g.val ≤ u.val) :
+    IsCellLikeOn τ U fun s ↦ n - Nat.card {u : S // s ⋖ u} := by
+  refine isCellLikeOn_iff.2 fun s ↦ isManifoldBoundaryPair_iff.2 ?_
+  refine ⟨inter_subset_inter_right _ (preimage_mono Iio_subset_Iic_self), fun x hx ↦ ?_⟩
+  obtain ⟨hxU, hxs⟩ := hx
+  rw [mem_preimage, mem_Iic] at hxs
+  obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h x hxU
+  obtain ⟨φ, hφ⟩ := hτ x hxU
+  set A : Set {u : S // τ x ⋖ u} := {g | g.val ≤ s}
+  have hA : φ ⟨s, hxs⟩ = A := by ext g; simp [hφ, A]
+  -- In the chart, the stratum of `y` is read off the support of `e y`.
+  have hsupp (y) (hy : y ∈ e.source) :
+      φ ⟨τ y, (he y hy).1⟩ = Function.support (e y).1 := by
+    have key (v : Ici (τ x)) :
+        (⟨τ y, (he y hy).1⟩ : Ici (τ x)) ≤ v ↔ Function.support (e y).1 ⊆ φ v := by
+      rw [Subtype.mk_le_mk, (he y hy).2 v v.property]
+      simp only [subset_def, hφ]
+    refine le_antisymm ?_ ((key _).1 le_rfl)
+    have h₁ := (key (φ.symm (Function.support (e y).1))).2 (by simp)
+    simpa using φ.monotone h₁
+  have hP (y) (hy : y ∈ e.source) :
+      y ∈ U ∩ τ ⁻¹' Iic s ↔ (e y).1 ∈ Function.support ⁻¹' Iic A := by
+    simp [heU hy, (he y hy).2 s hxs, subset_def, A]
+  have hQ (y) (hy : y ∈ e.source) :
+      y ∈ U ∩ τ ⁻¹' Iio s ↔ (e y).1 ∈ Function.support ⁻¹' Iio A := by
+    have : τ y < s ↔ (⟨τ y, (he y hy).1⟩ : Ici (τ x)) < ⟨s, hxs⟩ := Subtype.mk_lt_mk.symm
+    simp only [mem_inter_iff, heU hy, mem_preimage, mem_Iio, this, ← φ.lt_iff_lt, hsupp y hy,
+      hA, true_and]
+  have hcard : Nat.card {u : S // s ⋖ u} + A.ncard = Nat.card {u : S // τ x ⋖ u} :=
+    φ.natCard_covBy_add_ncard hxs hφ
+  rcases ((isCellLike_support_pi_nnreal (ι := {u : S // τ x ⋖ u})).isManifoldBoundaryPair
+      A).exists_openPartialHomeomorph_prod e hP hQ hxe ⟨hxU, hxs⟩ with
+    ⟨m, hm, c, hxc, -, hcQ, -⟩ | ⟨m, hm, c, hxc, -, hcQ, -⟩
+  · refine Or.inl ⟨m + N, by push_cast; omega,
+      c.transHomeomorph EuclideanSpace.finAddEquivProd.symm.toHomeomorph, hxc,
+      fun z hz hzQ ↦ disjoint_left.1 hcQ hz hzQ⟩
+  · refine Or.inr ⟨m + N, by push_cast; omega,
+      c.transHomeomorph (euclideanHalfSpaceProdEuclideanSpaceHomeomorph m N), hxc,
+      fun z hz ↦ ?_⟩
+    simp only [OpenPartialHomeomorph.transHomeomorph_apply, Function.comp_apply,
+      euclideanHalfSpaceProdEuclideanSpaceHomeomorph_apply_zero]
+    exact hcQ z hz
 
 end SymplecticGeometry
 
