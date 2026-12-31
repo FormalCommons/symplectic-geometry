@@ -195,8 +195,7 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
   -- `inclusion _ y'`, which are equal only by unfolding `ofHom`
   erw [eqToHom_refl, Category.id_comp, Category.assoc]
   refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker hS.symm _))) ?_
-  refine Eq.trans ((Category.assoc _ _ _).symm.trans ((eq_whisker
-    (Presheaf.stalkSpecializes_stalkFunctor_map _ _) _).trans (Category.assoc _ _ _))) ?_
+  refine Eq.trans (Presheaf.stalkSpecializes_stalkFunctor_map_assoc _ _ _) ?_
   refine whisker_eq _ ?_
   rw [← TopCat.Presheaf.eqToHom_congrArg_stalk _ (ConcreteCategory.congr_hom hφ y').symm,
     eqToHom_trans_assoc]

@@ -282,8 +282,11 @@ theorem deformationSlicePairHom_app_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB 
 theorem deformationSlicePairHom_app_app_fst_apply {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
     (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
-    TopPair.Hom.fst (((𝒜.deformationSlicePairHom hIJ hJB).app K).app Y) q =
-      𝒜.deformationSlice hIJ hJB q :=
+    -- Stated in the type of the right side: the ambient space of the target pair is that type
+    -- only by definition, so `simp` could not close the `a = a` left after the rewrite.
+    Eq (α := 𝒜.deformationSpace I hJB)
+      (TopPair.Hom.fst (((𝒜.deformationSlicePairHom hIJ hJB).app K).app Y) q)
+      (𝒜.deformationSlice hIJ hJB q) :=
   letI := 𝒜.deformationSliceMulAction hIJ hJB
   haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
   supportPairPresheafHom_app_app_fst_apply ..
@@ -410,7 +413,10 @@ theorem deformationSliceBoundaryPairInclusion_app_app {I J B : Finset A} (hIJ : 
 theorem deformationSliceBoundaryPairInclusion_app_app_fst_apply {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
     (q : 𝒜.deformationSliceBoundary hIJ hJB) :
-    TopPair.Hom.fst (((𝒜.deformationSliceBoundaryPairInclusion hIJ hJB).app K).app Y) q =
+    -- Stated in the type of the right side: the ambient space of the target pair is that type
+    -- only by definition, so `simp` could not close the `a = a` left after the rewrite.
+    Eq (α := ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ)
+      (TopPair.Hom.fst (((𝒜.deformationSliceBoundaryPairInclusion hIJ hJB).app K).app Y) q)
       q.val :=
   letI := 𝒜.deformationSliceMulAction hIJ hJB
   haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
@@ -476,9 +482,12 @@ theorem deformationSliceBoundaryPairHom_app_app {I J B : Finset A} (hIJ : I ⊆ 
 theorem deformationSliceBoundaryPairHom_app_app_fst_apply {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
     (q : 𝒜.deformationSliceBoundary hIJ hJB) :
-    TopPair.Hom.fst (((𝒜.deformationSliceBoundaryPairHom hIJ hJB).app K).app Y) q =
-      (𝒜.deformationSlice hIJ hJB).restrictMapsTo
-        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB) q :=
+    -- Stated in the type of the right side: the ambient space of the target pair is that type
+    -- only by definition, so `simp` could not close the `a = a` left after the rewrite.
+    Eq (α := 𝒜.deformationBoundary I hJB)
+      (TopPair.Hom.fst (((𝒜.deformationSliceBoundaryPairHom hIJ hJB).app K).app Y) q)
+      ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB) q) :=
   letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
   haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
   supportPairPresheafHom_app_app_fst_apply ..
