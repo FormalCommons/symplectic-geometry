@@ -59,8 +59,8 @@ through `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph` of `Y_J^t` and of `Y
   `orientationSheafPullbackIsoOfIsLocalHomeomorph` for the footprint map `ψ'`.
 
 The proof applies `SymplecticGeometry.IsNormalCoordinate`'s lemma
-`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq` along
-`boundaryHomeomorph` of `Y_J^t`, with the identity as the linear equivalence and
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp`
+along `boundaryHomeomorph` of `Y_J^t`, with
 `kuranishiSdiff_regStratumIio_comp_boundaryHomeomorph` as its hypothesis on the normal
 coordinates, and `SymplecticGeometry`'s lemma
 `orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`
@@ -273,7 +273,7 @@ theorem pullback_map_regStratumIioSliceNormalOrientationIso_hom {I J : Finset A}
   -- the lemma's name is too long to be indented
   open IsNormalCoordinate in
   have key :=
-pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq k
+pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp k
       (σ.isNormalCoordinate_regStratumIioSlice h t)
       (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).boundary
       (finrank_ker_halfSpaceFunctionalOrZero_toNat
@@ -285,7 +285,6 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankE
         (𝒜.regLocusSlice h))
       (fun x ↦ (σ.isManifoldBoundaryPair_regStratumIic J t).coe_boundaryPreimageHomeomorph_apply
         hfJ _ x)
-      (ContinuousLinearEquiv.refl ℝ _)
       (σ.kuranishiSdiff_regStratumIio_comp_boundaryHomeomorph I J t hfJ)
   -- the square of the footprint maps
   have comm :=
@@ -331,12 +330,7 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankE
   rw [← comm]
   simp only [Category.assoc, Iso.inv_hom_id_map_assoc]
   rw [reassoc_of% key]
-  -- the twist by the identity of the orientation line of `E_(J ∖ I)` is the identity
-  simp only [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl]
-  simp only [LinearEquiv.baseChange_refl, LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap,
-    ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id,
-    NatTrans.id_app, Category.id_comp, CategoryTheory.Functor.map_comp,
-    Category.assoc]
+  simp only [CategoryTheory.Functor.map_comp, Category.assoc]
   -- `erw`: the identity left on the right, the image of `eqToHom` of `orientationSheaf_def` of
   -- `∂Y_J^t`, is not matched syntactically by `Functor.map_id` in `rw` or `simp`
   erw [CategoryTheory.Functor.map_id, Category.id_comp]
