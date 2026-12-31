@@ -9,7 +9,6 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Normal
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.NormalOrientation
 import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
-import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import TauCeti.CategoryTheory.Sites.Preadditive
 
@@ -33,7 +32,8 @@ of the slice parts.
   at `I`.
 
 The proof unfolds `Orientation.boundaryNormalIso_hom`, takes the sign `boundarySignIso` out as a
-scalar, replaces the transport at `J` followed by the slice comparison of `σ'` by
+scalar with `Orientation.sheafComposeMapIso_boundarySignIso_hom_app`, replaces the transport at
+`J` followed by the slice comparison of `σ'` by
 `regStratumSliceNormalOrientationIso_boundaryStratification`, and moves the twist by `k ⊗ o_s`
 past the pullbacks around the square of `φ` with
 `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app`. It plays the
@@ -160,10 +160,9 @@ theorem pullback_map_boundaryNormalIso_hom_comp_regStratumSliceNormalOrientation
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
   -- the sign is the scalar `(-1)^(m_J)`
-  rw [boundaryNormalIso_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
-    boundarySignIso_hom, pre_zsmul, pre_id, sheafCompose_map_zsmul, sheafCompose_id,
-    NatTrans.app_zsmul, NatTrans.id_app, Preadditive.zsmul_comp, Category.id_comp,
-    Functor.map_zsmul, Preadditive.comp_zsmul, Functor.map_zsmul, Preadditive.zsmul_comp]
+  rw [boundaryNormalIso_hom, sheafComposeMapIso_boundarySignIso_hom_app, Preadditive.zsmul_comp,
+    Category.id_comp, Functor.map_zsmul, Preadditive.comp_zsmul, Functor.map_zsmul,
+    Preadditive.zsmul_comp]
   congr 1
   -- the transport at `J` followed by the slice comparison of `σ'`
   simp only [Functor.map_comp, Category.assoc]

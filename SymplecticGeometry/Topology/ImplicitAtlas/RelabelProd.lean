@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Prod
 public import TauCeti.Topology.Homeomorph.Cast
 public import SymplecticGeometry.Data.Finset.Sum
+import SymplecticGeometry.Topology.Homeomorph.Cast
 import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti
 
 /-!
@@ -32,9 +33,9 @@ isomorphism identifies them by `Homeomorph.cast`. Its isotropy groups and obstru
 `inl a` and `inr b` are equal by definition, and it identifies them by identities.
 
 The casts carry the Kuranishi maps, the regular loci and the footprint maps of a core along an
-equality of finite sets of indices (`TauCeti.ImplicitAtlas.Core.kuranishi_cast`,
-`TauCeti.ImplicitAtlas.Core.cast_mem_regLocus_iff`, `TauCeti.ImplicitAtlas.Core.footprintMap_cast`,
-in `SymplecticGeometry.Topology.ImplicitAtlas.Subatlas`), and they are equivariant
+equality of finite sets of indices (`Homeomorph.apply_mk_cast`, `Homeomorph.cast_mem_iff`, and
+`TauCeti.ImplicitAtlas.Core.footprintMap_cast` in
+`SymplecticGeometry.Topology.ImplicitAtlas.Subatlas`), and they are equivariant
 (`TauCeti.ImplicitAtlas.cast_act`, the public copy of Tau Ceti's `private` lemma in
 `SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti`). The construction of
 `TauCeti.ImplicitAtlas.Core.relabelProdIso` adapts to cores and products Tau Ceti's
@@ -148,20 +149,23 @@ noncomputable def relabelProdIso :
     | I, ⟨.inl a, ha⟩, x => by
       simp only [kuranishi_prod, kuranishi_relabel]
       rw [prodKuranishi_inl, relabelKuranishi_apply]
-      exact (𝒜₁.kuranishi_cast (toLeft_map_sumMap I f₁ f₂) (f₁ a) _ _ x.1).trans
+      exact (Homeomorph.apply_mk_cast T₁ 𝒜₁.kuranishi (toLeft_map_sumMap I f₁ f₂) (f₁ a) _ _
+          x.1).trans
         ((prodKuranishi_inl 𝒜₁.kuranishi 𝒜₂.kuranishi _ (f₁ a) _ x).symm.trans
           (relabelKuranishi_apply (f₁.sumMap f₂) (prodKuranishi 𝒜₁.kuranishi 𝒜₂.kuranishi) I
             ⟨.inl a, ha⟩ x).symm)
     | I, ⟨.inr b, hb⟩, x => by
       simp only [kuranishi_prod, kuranishi_relabel]
       rw [prodKuranishi_inr, relabelKuranishi_apply]
-      exact (𝒜₂.kuranishi_cast (toRight_map_sumMap I f₁ f₂) (f₂ b) _ _ x.2).trans
+      exact (Homeomorph.apply_mk_cast T₂ 𝒜₂.kuranishi (toRight_map_sumMap I f₁ f₂) (f₂ b) _ _
+          x.2).trans
         ((prodKuranishi_inr 𝒜₁.kuranishi 𝒜₂.kuranishi _ (f₂ b) _ x).symm.trans
           (relabelKuranishi_apply (f₁.sumMap f₂) (prodKuranishi 𝒜₁.kuranishi 𝒜₂.kuranishi) I
             ⟨.inr b, hb⟩ x).symm)
   thickeningHomeomorph_mem_regLocus_iff I x := by
     rw [regLocus_prod, regLocus_relabel, regLocus_relabel, regLocus_relabel, regLocus_prod]
-    exact and_congr (𝒜₁.cast_mem_regLocus_iff _ x.1) (𝒜₂.cast_mem_regLocus_iff _ x.2)
+    exact and_congr (Homeomorph.cast_mem_iff T₁ 𝒜₁.regLocus _ x.1)
+      (Homeomorph.cast_mem_iff T₂ 𝒜₂.regLocus _ x.2)
   footprintMap_thickeningHomeomorph I J hIJ x hx := by
     rw [footprintMap_prod, footprintMap_relabel, footprintMap_relabel, footprintMap_relabel,
       footprintMap_prod]

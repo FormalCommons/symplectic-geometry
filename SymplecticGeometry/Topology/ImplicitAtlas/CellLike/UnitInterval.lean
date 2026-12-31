@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
 public import TauCeti.Topology.ImplicitAtlas.Examples
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
