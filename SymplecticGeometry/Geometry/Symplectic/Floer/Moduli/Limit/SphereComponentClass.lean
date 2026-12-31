@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
 import SymplecticGeometry.Combinatorics.ParentForest
-import SymplecticGeometry.Topology.Instances.AddCircle.EquivIco
 
 /-!
 # The spherical classes of the sphere components of a sequence of trajectories
@@ -45,7 +44,7 @@ For each component, `Trajectory.exists_pos_forall_eventually_sphericalClass_sphe
 its tree, for all large `ν`; there are finitely many components. The sum over the components
 splits over the roots (`SymplecticGeometry.sum_eq_sum_parent_eq_none_sum_isAncestor`), and the
 roots are grouped by their level and their point read in the strip
-(`Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero`, as in
+(`sum_parent_eq_none_eq_sum_sum_sum_rootComponentsAt`, as in
 `Trajectory.tendsto_energy_of_chain_of_bubbleLevelTree`).
 The `HasSphereSum` clauses, applied to the spherical class extended by `0` to all maps
 (`SymplecticGeometry.sphericalClassFun`), which vanishes on constant maps
@@ -194,14 +193,13 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
           exact Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun q _ ↦
             sphericalClassFun_of_continuous _
   filter_upwards [eventually_all.2 hcl] with ν hν
-  simp only [hlevel, add_sub_cancel_left, rootComponentsAt_def]
+  simp only [hlevel, add_sub_cancel_left]
   rw [Finset.sum_congr rfl fun a _ ↦ (hν a).trans
       (Finset.sum_congr rfl fun c _ ↦ (sphericalClassFun_of_continuous _).symm),
     sum_eq_sum_parent_eq_none_sum_isAncestor hwf,
-    Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero _ i s₀ t₀ 0
-      (fun j ↦ Z j ∪ P j) (fun j z hz ↦ ?_) _ fun a ha haQ ↦ ?_]
-  · rw [zero_add]
-    exact (Finset.mem_union.1 hz).elim (fun hz ↦ (hZ j hz).2) fun hz ↦ (hP j z hz).1.2
+    sum_parent_eq_none_eq_sum_sum_sum_rootComponentsAt (fun j ↦ Z j ∪ P j) (fun j z hz ↦ ?_) _
+      fun a ha haQ ↦ ?_]
+  · exact (Finset.mem_union.1 hz).elim (fun hz ↦ (hZ j hz).2) fun hz ↦ (hP j z hz).1.2
   · rw [Finset.mem_union, not_or] at haQ
     exact (hroot a ha haQ.1 haQ.2).eq_zero_of_isEmpty _ sphericalClassFun_const
 
