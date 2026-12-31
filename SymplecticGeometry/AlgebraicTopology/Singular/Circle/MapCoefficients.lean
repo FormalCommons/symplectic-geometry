@@ -165,7 +165,9 @@ theorem uliftSingularHomologyOneIso_hom_homologyπ_intCastCyclesMap
           (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ 1 a)).down : K) := by
   have h := (ConcreteCategory.comp_apply _ _ a).symm.trans
     ((ConcreteCategory.congr_hom (SSet.homologyπ_intCastHomologyMap (k := K) _ 1) a).trans
-      (ConcreteCategory.comp_apply _ _ a))
+      ((ConcreteCategory.comp_apply _ _ a).trans (ModuleCat.restrictScalars.map_apply _ _ _)))
+  -- The identification is stated on `H₁` written through the singular homology functor, which
+  -- `congrArg` matches with the homology of the singular simplicial set up to its definition.
   refine (congrArg (uliftSingularHomologyOneIso.{w} (ModuleCat.of K K)).hom h).symm.trans ?_
   exact SSet.apply_intCastHomologyMap_eq_intCast
     (uliftSingularHomologyOneIso_hom_restrictScalars_naturality _ _) _
