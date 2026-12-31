@@ -434,7 +434,8 @@ rescaled differences along the whole sequence
 (`BubbleLevelTree.IsConstRescaledLevel`) whose points all come from one source: the readings of
 the `Y a` at a level or in a neck of `T`
 (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), or the points of the merged tree
-of one of the `a` (`Trajectory.IsMergedTreePoint`).
+of one of the `a` (`Trajectory.IsMergedTreePoint`), all read through one pair of readings and
+centres when the source carries a level of a tree `S d` (`Trajectory.MergedTreeSource`).
 
 The field `Trajectory.SphereComponentTrees.exists_of_mem` is stated with this predicate. -/
 def IsLevelSourceOfMem (j : Fin N) (z : ℝ × ℝ)
@@ -451,8 +452,7 @@ def IsLevelSourceOfMem (j : Fin N) (z : ℝ × ℝ)
       (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
         IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
       R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y)
-        fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z,
-            Σ d, Option (h.S d).ι ↦
+        fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2) X
 
 theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
@@ -470,8 +470,7 @@ theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
         (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
           IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
         R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y)
-          fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z,
-              Σ d, Option (h.S d).ι ↦
+          fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
             IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2) X :=
   Iff.rfl
 
@@ -483,7 +482,9 @@ levels of the trees `S d` into those of `R` that keep the spheres `u d` for `d` 
 `a`, such that every level of `R` is a level `ιE a d c` with `d` a descendant of `a`, or a
 constant level of a tree of rescaled differences along the whole sequence
 (`BubbleLevelTree.IsConstRescaledLevel`) whose points all come from one source: the `Y a`
-themselves, or the points of the merged tree of one of the `a` (`Trajectory.IsMergedTreePoint`).
+themselves, or the points of the merged tree of one of the `a` (`Trajectory.IsMergedTreePoint`),
+all read through one pair of readings and centres when the source carries a level of a tree `S d`
+(`Trajectory.MergedTreeSource`).
 
 The field `Trajectory.SphereComponentTrees.of_notMem` is stated with this predicate. -/
 def IsLevelSourceOfNotMem (j : Fin N) (z : ℝ × ℝ) (R : BubbleLevelTree 0)
@@ -497,8 +498,7 @@ def IsLevelSourceOfNotMem (j : Fin N) (z : ℝ × ℝ) (R : BubbleLevelTree 0)
     ∀ X, (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
         IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
       R.IsConstRescaledLevel U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
-        fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z,
-            Σ d, Option (h.S d).ι ↦
+        fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
           IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2) X
 
 theorem isLevelSourceOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (R : BubbleLevelTree 0)
@@ -513,8 +513,7 @@ theorem isLevelSourceOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (R : BubbleLevelT
       ∀ X, (∃ (a : rootComponentsAt h.p h.i h.s₀ h.t₀ j z) (d : Fin h.k),
           IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
         R.IsConstRescaledLevel U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
-          fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z,
-              Σ d, Option (h.S d).ι ↦
+          fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
             IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2) X :=
   Iff.rfl
 
