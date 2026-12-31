@@ -462,7 +462,7 @@ theorem intCastHomologyMap_def (P : SSetPair.{w}) (n : ℕ) :
 
 /-- The map casting integral relative homology to `k` sends the class of an integral relative
 cycle `z` to the restriction of the class of `z` with its coefficients cast to `k`. -/
-@[reassoc]
+@[reassoc, elementwise nosimp]
 theorem homologyπ_intCastHomologyMap (P : SSetPair.{w}) (n : ℕ) :
     (P.chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ n ≫ intCastHomologyMap k P n =
       intCastCyclesMap k P n ≫
@@ -480,9 +480,8 @@ theorem intCastHomologyMap_homologyπ_of_intCastChainMap_f_iCycles_eq {P : SSetP
       (P.chainComplex (ModuleCat.of k k)).iCycles n c) :
     intCastHomologyMap k P n ((P.chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ n z) =
       (P.chainComplex (ModuleCat.of k k)).homologyπ n c := by
-  refine (ConcreteCategory.congr_hom (homologyπ_intCastHomologyMap (k := k) P n) z).trans
-    ((ConcreteCategory.comp_apply _ _ _).trans ?_)
-  refine (ModuleCat.restrictScalars.map_apply _ _ _).trans (congrArg _ ?_)
+  refine (homologyπ_intCastHomologyMap_apply P n z).trans
+    ((ModuleCat.restrictScalars.map_apply _ _ _).trans (congrArg _ ?_))
   refine HomologicalComplex.moduleCat_iCycles_injective (P.chainComplex (ModuleCat.of k k)) n ?_
   rw [← h]
   exact (ModuleCat.restrictScalars.map_apply _ _ _).symm.trans
