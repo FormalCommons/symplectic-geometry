@@ -107,48 +107,21 @@ private theorem pullback_kPushforwardAction_app_comp_aux (g : G) (K : Compacts W
     ⟨(Opens.map (actionHom ρ g⁻¹)).obj V, by
       rw [← map_actionHom_mul_obj, inv_mul_cancel, map_actionHom_one_obj]⟩
   have hV₀ : (Compacts.properPreimage hpp K : Set X) ⊆ (Opens.map c).obj V₀ := by
+    rw [map_map_actionHom_obj c hcσ] at hV
     intro x hx
-    -- membership in `p⁻¹(K)` and in `c⁻¹(V₀)` is that of the images of points, by definition
-    have hx' : σ g⁻¹ x ∈ (Compacts.properPreimage hpp K : Set X) := by
-      change p (σ g⁻¹ x) ∈ (K : Set W)
-      rw [hp]; exact hx
-    have := hV hx'
-    change ρ g (c (σ g⁻¹ x)) ∈ V₀ at this
-    have e1 : σ g (σ g⁻¹ x) = x := by
-      rw [← Homeomorph.mul_apply, ← map_mul, mul_inv_cancel, map_one, Homeomorph.one_apply]
-    rwa [← hcσ, e1] at this
+    simpa [actionHom_apply] using
+      hV (show p (σ g⁻¹ x) ∈ (K : Set W) by rw [hp]; exact hx)
   obtain ⟨U, hKU, hUV₀⟩ : ∃ U : Opens W, (K : Set W) ⊆ U ∧
-      (Opens.map p).obj U ≤ (Opens.map c).obj V₀ := by
-    refine ⟨⟨(p '' ((Opens.map c).obj V₀ : Set X)ᶜ)ᶜ,
-      (hpp.isClosedMap _ ((Opens.map c).obj V₀).isOpen.isClosed_compl).isOpen_compl⟩, ?_, ?_⟩
-    · rintro y hy ⟨x, hx, rfl⟩
-      exact hx (hV₀ hy)
-    · intro x hx
-      by_contra h
-      exact hx ⟨x, h, rfl⟩
+      (Opens.map p).obj U ≤ (Opens.map c).obj V₀ :=
+    ⟨⟨_, isClosedMap_iff_kernImage.mp hpp.isClosedMap ((Opens.map c).obj V₀).isOpen⟩,
+      Set.subset_kernImage_iff.mpr hV₀, Set.subset_kernImage_iff.mp subset_rfl⟩
   have hUV : (Opens.map p).obj U ≤ (Opens.map c).obj ((Opens.map (actionHom ρ g)).obj V₀) := by
-    intro x hx
-    have hx' : σ g x ∈ (Opens.map p).obj U := by
-      change p (σ g x) ∈ U
-      rw [hp]
-      exact hx
-    have := hUV₀ hx'
-    change c (σ g x) ∈ V₀ at this
-    change ρ g (c x) ∈ V₀
-    rwa [← hcσ]
+    rw [map_map_actionHom_obj c hcσ, ← map_actionHom_obj_map_obj p hp g U]
+    exact (Opens.map _).monotone hUV₀
   have hKU' : (Compacts.properPreimage hpp K : Set X) ⊆ (Opens.map p).obj U :=
     Set.preimage_mono hKU
-  have hb : Presheaf.kGerm _ (Compacts.properPreimage hpp K) _ hKU' ≫
-        ((e.pullback c hcσ).kPushforwardAction p hp hpp g).app (op K) =
-      (((Sheaf.pullback _ c).obj ((sheafEquivKSheaf _ Y).inverse.obj R)).obj.map
-          (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
-        ((e.pullback c hcσ).iso g).hom.app (op ((Opens.map p).obj U))) ≫
-        Presheaf.kGerm _ (Compacts.properPreimage hpp K) _ hKU' := by
-    ext s
-    exact ((e.pullback c hcσ).kPushforwardAction_app_kGerm_apply p hp hpp g K U hKU s).trans
-      (congrArg _ ((e.pullback c hcσ).translate_apply p hp g U s))
   rw [← Presheaf.kGerm_res _ _ (homOfLE hUV) hKU', Category.assoc, Category.assoc,
-    reassoc_of% hb]
+    (e.pullback c hcσ).kGerm_kPushforwardAction_app_assoc p hp hpp g K U hKU]
   have h1 : (Sheaf.pullbackPushforwardUnit c ((sheafEquivKSheaf _ Y).inverse.obj R)).app
         (op ((Opens.map (actionHom ρ g)).obj V₀)) ≫
       ((Sheaf.pullback _ c).obj ((sheafEquivKSheaf _ Y).inverse.obj R)).obj.map
