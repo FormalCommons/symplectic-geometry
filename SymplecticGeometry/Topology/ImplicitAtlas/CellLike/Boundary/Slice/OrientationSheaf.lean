@@ -37,7 +37,7 @@ relates the two.
   isomorphism of `ν'`, after the twist is moved past the pullback and the pullbacks along the two
   factorizations of `D' → Y'_J` are identified. It is
   `SymplecticGeometry.IsNormalCoordinate`'s lemma
-  `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_setCongr`
+  `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp`
   for these data: the case of
   `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq` for the
   identity of `Y'_J` and of the normal space, as
@@ -154,9 +154,9 @@ theorem pullback_map_sliceOrientationSheafIso_boundaryRegStratumIicHomeomorph_pr
   let := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
   let := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
   exact (σ.isNormalCoordinate_boundaryRegStratumIicHomeomorph_preimage_regStratumSlice h
-    s).pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_setCongr
-    k (σ.boundaryStratification.isNormalCoordinate_regStratumSlice h s) rfl rfl
-    (σ.boundaryRegStratumIic_preimage_regLocusSlice h s)
+    s).pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp
+    k (σ.boundaryStratification.isNormalCoordinate_regStratumSlice h s) rfl rfl (Homeomorph.refl _)
+    (Homeomorph.setCongr (σ.boundaryRegStratumIic_preimage_regLocusSlice h s)) (fun _ ↦ rfl)
     (σ.kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp s)
 
 end OrientationSheaf

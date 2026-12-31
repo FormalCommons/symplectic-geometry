@@ -45,7 +45,9 @@ continuous map.
   along `f` (Mathlib's `TopCat.KPresheaf.pushforward`) is the pushforward of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities. It is
   natural in the diagram
-  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`).
+  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`), and a map
+  of flag totals out of the pushed-forward diagram, on the pushforward of the inclusion of a
+  vertex, is the component at that vertex (`pushforward_map_intervalDiagramTotalVertexι_comp`).
   The map out of the flag total of the pushed-forward diagram induced by a compatible family of
   maps on `K` is that of `D` on `f⁻¹(K)` (`intervalDiagramTotalDesc_pushforward`). These are
   the statements on precomposition, for the functor `K ↦ f⁻¹(K)`. A degree bound on the values
@@ -334,6 +336,20 @@ theorem intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom
         (intervalDiagramTotalPushforwardIso f pf D N).hom =
       (pushforward f pf).map (intervalDiagramTotalVertexι D N m) :=
   intervalDiagramTotalVertexι_comp_intervalDiagramTotalPrecompIso_hom _ D N m
+
+/-- For a map `φ` from the diagram `D` pushed forward along `f` to an interval diagram `D'` on `Y`,
+the pushforward of the inclusion of a vertex `m` into the flag total of `D`, read as the inclusion
+into the flag total of the pushed-forward diagram and followed by the map of flag totals of `φ`,
+is the component of `φ` at `m` followed by the inclusion of `m` into the flag total of `D'`. -/
+@[reassoc]
+theorem pushforward_map_intervalDiagramTotalVertexι_comp
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) Y)} (φ : D ⋙ pushforward f pf ⟶ D')
+    (m : S) :
+    (pushforward f pf).map (intervalDiagramTotalVertexι D N m) ≫
+        (intervalDiagramTotalPushforwardIso f pf D N).inv ≫ intervalDiagramTotalMap N φ =
+      φ.app (op (NonemptyInterval.pure m)) ≫ intervalDiagramTotalVertexι D' N m := by
+  rw [← intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom, Category.assoc,
+    Iso.hom_inv_id_assoc, intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap]
 
 /-- The identification of the flag total of the pushed-forward diagram with the pushforward of the
 flag total is natural in the diagram: for a map `φ : D ⟶ D'` of interval diagrams on `X`, it

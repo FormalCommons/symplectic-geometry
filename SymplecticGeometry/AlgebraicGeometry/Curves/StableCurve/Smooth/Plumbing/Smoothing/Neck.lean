@@ -64,6 +64,10 @@ disc at the first neck from `m` towards `u`
 than the flag point at the last neck lie outside the closed disc there, so they land in the core
 of the first neck (`TreeCurve.NeckDiscs.eq_or_norm_le_transitionMatrix_mulVec_of_forall_crosses`).
 
+The conditions read the positions of the special points only through `Z` and `y`, so moving
+the special points by `TreeCurve.moveSpecialPoints` changes nothing
+(`TreeCurve.neckDiscs_moveSpecialPoints_iff`).
+
 For invertible coordinate matrices and vectors of the special points such that two special points
 of one component with dependent vectors are equal, and such that the flag point of each branch `e`
 has the vector `Z e *ᵥ ![0, 1]`, one small radius fits all gluing parameters near `0`
@@ -176,6 +180,28 @@ structure NeckDiscs (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (C.marking.specialPoint (.inl e)).1 = (C.marking.specialPoint (.inl e')).1 →
       ∀ v : Fin 2 → ℂ, v ≠ 0 → ‖((Z e).adjugate *ᵥ v) 0‖ ≤ r e.1 * ‖((Z e).adjugate *ᵥ v) 1‖ →
         r e'.1 * ‖((Z e').adjugate *ᵥ v) 1‖ < ‖((Z e').adjugate *ᵥ v) 0‖
+
+variable {C} in
+/-- **Neck discs do not see where the special points are.** Radii fit coordinates `Z`, vectors
+`y` and gluing parameters `τ` for the tree with moved special points exactly when they fit them
+for `C`: both trees have the same components, nodes and incidences, and the conditions read the
+positions of the special points only through `Z` and `y`. -/
+@[simp]
+theorem neckDiscs_moveSpecialPoints_iff {x : C.Flag × Bool ⊕ L → OnePoint ℂ}
+    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      x p = x q → p = q)
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ}
+    {τ : C.Flag → ℂ} {r : C.Flag → ℝ} :
+    (C.moveSpecialPoints x hx).NeckDiscs Z y τ r ↔ C.NeckDiscs Z y τ r := by
+  have h₁ (p : C.Flag × Bool ⊕ L) : ((C.moveSpecialPoints x hx).marking.specialPoint p).1 =
+      (C.marking.specialPoint p).1 := by
+    rw [specialPoint_moveSpecialPoints]
+  refine ⟨fun h ↦ ⟨h.det_ne_zero, h.pos, h.norm_lt_sq, fun e q hq ↦ ?_, fun e e' hf he ↦ ?_⟩,
+    fun h ↦ ⟨h.det_ne_zero, h.pos, h.norm_lt_sq, fun e q hq ↦ ?_, fun e e' hf he ↦ ?_⟩⟩
+  · exact h.lt_norm e q ((h₁ q).trans (hq.trans (h₁ (.inl e)).symm))
+  · exact h.lt_norm_of_norm_le e e' hf ((h₁ (.inl e)).trans (he.trans (h₁ (.inl e')).symm))
+  · exact h.lt_norm e q ((h₁ q).symm.trans (hq.trans (h₁ (.inl e))))
+  · exact h.lt_norm_of_norm_le e e' hf ((h₁ (.inl e)).symm.trans (he.trans (h₁ (.inl e'))))
 
 namespace NeckDiscs
 
