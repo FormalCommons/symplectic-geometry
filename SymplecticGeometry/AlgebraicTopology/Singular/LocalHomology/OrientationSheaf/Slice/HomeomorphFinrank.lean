@@ -75,6 +75,16 @@ For the orientation sheaf of `T'`, the form along `φ` and this last one combine
 `baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`
 (`OrientationSheaf/Equivariant.lean`).
 
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv`
+adds local homeomorphisms `ψ' : C' → N'` and `ψ : C → N` and a homeomorphism `χ : N' ≃ₜ N` with
+`ψ ∘ φ_C = χ ∘ ψ'`: the slice isomorphisms followed by the inverses of the isomorphisms
+`ψ'^* 𝔬_N' ≅ 𝔬_C'` and `ψ^* 𝔬_N ≅ 𝔬_C` of
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` correspond in the same way,
+with the comparison along `χ` on the side of the footprints. It combines the pullback form with
+the square
+`orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`
+(`OrientationSheaf/Equivariant.lean`), in which the comparisons along `ψ` cancel.
+
 Finally,
 pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv
 adds local homeomorphisms `ψ' : C' → N'` and `ψ : C → N` and a homeomorphism `χ : N' ≃ₜ N` with
@@ -308,6 +318,85 @@ theorem pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOf
     ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
     Category.id_comp] at key
   exact key
+
+/-- **The slice comparison with the footprint under homeomorphisms, linear in the normal
+coordinate.** With the data of
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq`
+(`φ : T' ≃ₜ T`, its restriction `φ_C : C' ≃ₜ C`, normal coordinates `ν` of `C ⊆ T` and `ν'` of
+`C' ⊆ T'`, and `L : F ≃L[ℝ] F'` with `ν' = L ∘ ν ∘ φ`), let `N'` and `N` be charted on models
+`K₁` on `E₁` and `K` on `E`, let `ψ' : C' → N'` and `ψ : C → N` be local homeomorphisms, and let
+`χ : N' ≃ₜ N` be a homeomorphism with `ψ ∘ φ_C = χ ∘ ψ'`. Write `σ'` and `σ` for the slice
+isomorphisms of `ν'` and `ν` followed by the inverses of the isomorphisms `ψ'^* 𝔬_N' ≅ 𝔬_C'` and
+`ψ^* 𝔬_N ≅ 𝔬_C` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`, `i`, `i'` for the
+inclusions of `C`, `C'`, and `M : Λ ≃ Λ'` for the base change of
+`LinearEquiv.orientationModuleEquiv` for `L`, where `Λ = k ⊗ o_F` and `Λ' = k ⊗ o_F'`. Two morphisms
+`φ_C^* Hom(Λ, i^* (orientationSheaf k T J₂)) ⟶ ψ'^* (orientationSheaf k N' K₁)` agree:
+
+* `φ_C^*` of `σ`, then the identification `φ_C^* ψ^* ≅ ψ'^* χ^*`
+  (`TopCat.Sheaf.pullbackCompIsoOfComm`), then `ψ'^*` of the comparison
+  `orientationSheafPullbackIsoOfFinrankEq` along `χ`;
+* the twist moved past `φ_C^*`, then the twist of the identification `φ_C^* i^* ≅ i'^* φ^*`
+  followed by `i'^*` of the comparison along `φ`; then the precomposition with `M⁻¹`, and `σ'`.
+
+This is the pullback form of
+pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv,
+with a linear equivalence of the normal factors. -/
+theorem
+pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv
+    {N : Type w} [TopologicalSpace N] [T2Space N] {N' : Type w} [TopologicalSpace N'] [T2Space N']
+    {H₂ : Type*} [TopologicalSpace H₂] (K : ModelWithCorners ℝ E H₂) [ChartedSpace H₂ N]
+    {H₂' : Type*} [TopologicalSpace H₂'] (K₁ : ModelWithCorners ℝ E₁ H₂') [ChartedSpace H₂' N']
+    (h : IsNormalCoordinate J₂ I ν C) (h' : IsNormalCoordinate J₁ I₁ ν' C')
+    (hE₀ : finrank ℝ E₀₁ = finrank ℝ E₀₂) (hE : finrank ℝ E₁ = finrank ℝ E)
+    (φ : T' ≃ₜ T) (φC : C' ≃ₜ C) (χ : N' ≃ₜ N) (hφC : ∀ x, (φC x : T) = φ x) (L : F ≃L[ℝ] F')
+    (hν : ν' = L ∘ ν ∘ φ) (ψ : C(C, N)) (ψ' : C(C', N')) (hψ : IsLocalHomeomorph ψ)
+    (hψ' : IsLocalHomeomorph ψ') (hw : ∀ x, ψ (φC x) = χ (ψ' x)) :
+    letI := h.chartedSpace
+    letI := h'.chartedSpace
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φC.toContinuousMap)).map
+        ((h.sliceOrientationSheafIso k).hom ≫
+          (orientationSheafPullbackIsoOfIsLocalHomeomorph k I K ψ hψ).inv) ≫
+      (TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) (f := TopCat.ofHom φC.toContinuousMap)
+        (g := TopCat.ofHom ψ) (f' := TopCat.ofHom ψ') (g' := TopCat.ofHom χ.toContinuousMap)
+        (by ext x; exact hw x)).hom.app (orientationSheaf k N K) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ')).map
+        (orientationSheafPullbackIsoOfFinrankEq k K₁ K hE χ).hom =
+    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.ofHom φC.toContinuousMap)).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+          (orientationSheaf k T J₂)) ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom φC.toContinuousMap)
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal C') ≫ TopCat.ofHom φ.toContinuousMap)
+            (by ext x; exact hφC x)).hom.app (orientationSheaf k T J₂) ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom (ContinuousMap.subtypeVal C'))
+            (g := TopCat.ofHom φ.toContinuousMap) rfl).inv.app (orientationSheaf k T J₂) ≫
+          (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C'))).map
+            (orientationSheafPullbackIsoOfFinrankEq k J₁ J₂ hE₀ φ).hom) ≫
+      (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
+          (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap))).app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
+          (orientationSheaf k T' J₁)) ≫
+      (h'.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁ K₁ ψ' hψ').inv := by
+  let := h.chartedSpace
+  let := h'.chartedSpace
+  -- the comparisons along `ψ`, `ψ'`, `φ_C` and `χ`, written to give the composite along `ψ⁻¹`
+  -- and `χ` through the one along `φ_C`
+  have hfp :=
+    orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph
+      k I₁ I K₁ K hE φC χ ψ ψ' hψ hψ' hw
+  simp only [← Category.assoc] at hfp
+  rw [← Iso.comp_inv_eq] at hfp
+  simp only [Category.assoc] at hfp
+  -- the comparisons along `ψ` cancel, and the slice isomorphisms are related along `φ_C`
+  rw [Functor.map_comp, Category.assoc, ← hfp, Iso.inv_hom_id_map_assoc,
+    reassoc_of% (h.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq
+      k h' hE₀ hE φ φC hφC L hν)]
 
 end IsNormalCoordinate
 

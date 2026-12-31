@@ -354,10 +354,8 @@ theorem tendsto_y_nearZero :
 point `q` of `x.domain` tends to its position in `x.domain`. -/
 theorem tendsto_stratumPoint_nearZero (q : x.domain.Flag × Bool ⊕ Fin 2) :
     Tendsto (fun g : x.GluingParam ↦ x.domain.stratumPoint g.y q) (nearZero x)
-      (𝓝 (x.domain.marking.specialPoint q).2) := by
-  have := ((StableCurve.TreeCurve.continuous_stratumPoint x.domain.toTreeCurve q).tendsto
-    0).comp (tendsto_y_nearZero x)
-  rwa [StableCurve.TreeCurve.stratumPoint_zero] at this
+      (𝓝 (x.domain.marking.specialPoint q).2) :=
+  (x.domain.toTreeCurve.tendsto_stratumPoint_zero q).comp (tendsto_y_nearZero x)
 
 end NearZero
 
