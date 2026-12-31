@@ -21,8 +21,8 @@ import all SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
 
 Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜` on `(X, ∂X)`, and
 `e : X ≃ₜ X'` a homeomorphism with `∂X = e⁻¹(∂X')`. The transported atlas `𝒜.transport e hbd`
-(`Transport.lean`) has the thickenings, actions, Kuranishi maps, regular loci, footprint maps and
-boundaries `∂X_I` of `𝒜`, and the transported stratification `σ.transport e hbd`
+(`ImplicitAtlas/Transport.lean`) has the thickenings, actions, Kuranishi maps, regular loci,
+footprint maps and boundaries `∂X_I` of `𝒜`, and the transported stratification `σ.transport e hbd`
 (`CellLike/Relabel.lean`) has the strata maps of `σ`. The orientation data of Pardon's
 Definition 6.1.6 (`CellLikeStratification.Orientation`, `CellLike/Orientation/Basic.lean`)
 mention the base `X` only through these data: the regular loci and their charts, the closed
