@@ -123,10 +123,14 @@ the factor `k ⊗ o(E_(J∖I))` against the normal directions of the slice by th
 `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` for the normal coordinate
 `s_(J∖I)`, and identifies the orientation sheaf of the slice with the pullback of that of
 `X_I^reg` along the local homeomorphism `ψ_IJ`
-(`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`): it is the pullback to
-`W_IJ` of the isomorphism `regLocusSliceNormalOrientationIso` of these two steps on the whole
-slice (`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic`). The pullbacks
-along the two ways around the squares of inclusions and footprint maps are matched by
+(`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`): it is the restriction
+`regLocusSliceInterNormalOrientationIso`, to the part `W_IJ = Z_J ↓∩ C` of the slice `C`, of the
+isomorphism `regLocusSliceNormalOrientationIso` of these two steps on the whole slice
+(`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic`), for the regular zero
+sets `Z_J` and `Z_I` (`regLocusSliceFootprint_mem_regZeroSet_iff`), so that the footprint map
+`regZeroSetSliceFootprint h` is `regLocusSliceInterFootprint` for these sets. Unfolded, as
+`regZeroSetSliceNormalOrientationIso_eq`, the pullbacks along the two ways around the squares of
+inclusions and footprint maps are matched by
 `ofHom_subtypeVal_regZeroSetSlice_comp` and `ofHom_regZeroSetSliceFootprint_comp`. At a point of
 `W_IJ` whose image lies in the manifold interior of the slice, the stalk map of
 `regZeroSetSliceNormalOrientationIso` is the stalk isomorphism of the slice followed by the inverse
@@ -391,9 +395,8 @@ theorem isOpen_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) :
 /-- The inclusion of the part `W_IJ` of the regular zero set `Z_J` into the slice
 `regLocusSlice h` of `X_J^reg` over `X_I^reg`. -/
 def regZeroSetSliceInclusion {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜.regZeroSetSlice h, 𝒜.regLocusSlice h) where
-  toFun x := ⟨x.val.val, x.property⟩
-  continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
+    C(𝒜.regZeroSetSlice h, 𝒜.regLocusSlice h) :=
+  ContinuousMap.preimageValInclusion (𝒜.regZeroSet J) (𝒜.regLocusSlice h)
 
 @[simp]
 theorem coe_regZeroSetSliceInclusion_apply {I J : Finset A} (h : I ⊆ J)
@@ -401,16 +404,23 @@ theorem coe_regZeroSetSliceInclusion_apply {I J : Finset A} (h : I ⊆ J)
     (𝒜.regZeroSetSliceInclusion h x : 𝒜.regLocus J) = x.val.val :=
   (rfl)
 
+/-- A point of the slice `C = regLocusSlice h` has its footprint in the regular zero set `Z_I`
+exactly when it lies in `Z_J`. -/
+theorem regLocusSliceFootprint_mem_regZeroSet_iff {I J : Finset A} (h : I ⊆ J)
+    (y : 𝒜.regLocusSlice h) :
+    𝒜.regLocusSliceFootprint h y ∈ 𝒜.regZeroSet I ↔ (y : 𝒜.regLocus J) ∈ 𝒜.regZeroSet J := by
+  rw [ImplicitAtlas.Core.mem_regZeroSet, ImplicitAtlas.Core.mem_regZeroSet,
+    coe_regLocusSliceFootprint_apply]
+  exact (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem h _).symm
+
 /-- The footprint map `ψ_IJ : W_IJ → Z_I`, for `I ⊆ J`, from the part of the regular zero set
-`Z_J` over `X_I^reg` to the regular zero set `Z_I`: a zero of `s_J` goes to a zero of `s_I`. -/
+`Z_J` over `X_I^reg` to the regular zero set `Z_I`: a zero of `s_J` goes to a zero of `s_I`
+(`regLocusSliceFootprint_mem_regZeroSet_iff`). It is the footprint map
+`regLocusSliceInterFootprint` of the part `Z_J ↓∩ C` of the slice `C = regLocusSlice h`, which is
+`W_IJ`. -/
 def regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜.regZeroSetSlice h, 𝒜.regZeroSet I) where
-  toFun x := ⟨𝒜.regLocusSliceFootprint h (𝒜.regZeroSetSliceInclusion h x), 𝒜.mem_regZeroSet.2 <| by
-    rw [coe_regLocusSliceFootprint_apply]
-    exact (𝒜.mem_kuranishiZeroSet_iff_footprintMap_mem h _).1 (𝒜.mem_regZeroSet.1 x.val.property)⟩
-  continuous_toFun :=
-    ((𝒜.regLocusSliceFootprint h).continuous.comp
-      (𝒜.regZeroSetSliceInclusion h).continuous).subtype_mk _
+    C(𝒜.regZeroSetSlice h, 𝒜.regZeroSet I) :=
+  𝒜.regLocusSliceInterFootprint h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h)
 
 /-- The footprint maps of `W_IJ` and of the slice commute with the inclusions `W_IJ → C` and
 `Z_I → X_I^reg`. -/
@@ -419,7 +429,7 @@ theorem coe_regZeroSetSliceFootprint_apply {I J : Finset A} (h : I ⊆ J)
     (x : 𝒜.regZeroSetSlice h) :
     (𝒜.regZeroSetSliceFootprint h x : 𝒜.regLocus I) =
       𝒜.regLocusSliceFootprint h (𝒜.regZeroSetSliceInclusion h x) :=
-  (rfl)
+  𝒜.coe_regLocusSliceInterFootprint_apply h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h) x
 
 /-- The action of `g ∈ Γ_J` on the regular zero set `Z_J` maps `W_IJ` into itself. -/
 theorem mapsTo_restrictAction_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) (g : (α : J) → Γ α) :
@@ -546,17 +556,16 @@ theorem ofHom_subtypeVal_regZeroSetSlice_comp {I J : Finset A} (h : I ⊆ J) :
     ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) ≫
         ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet J)) =
       ofHom (𝒜.regZeroSetSliceInclusion h) ≫
-        ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) := by
-  ext x
-  simp
+        ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) :=
+  (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _).symm
 
 /-- The footprint map `ψ_IJ : W_IJ → Z_I` followed by the inclusion `Z_I → X_I^reg` is the
 inclusion `W_IJ → regLocusSlice h` followed by the footprint map of the slice. -/
 theorem ofHom_regZeroSetSliceFootprint_comp {I J : Finset A} (h : I ⊆ J) :
     ofHom (𝒜.regZeroSetSliceFootprint h) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)) =
-      ofHom (𝒜.regZeroSetSliceInclusion h) ≫ ofHom (𝒜.regLocusSliceFootprint h) := by
-  ext x
-  simp
+      ofHom (𝒜.regZeroSetSliceInclusion h) ≫ ofHom (𝒜.regLocusSliceFootprint h) :=
+  (𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h
+    (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h)).symm
 
 variable (k : Type w) [Ring k]
 
@@ -900,8 +909,11 @@ restriction to `Z_I` of the orientation sheaf of `X_I^reg`. This is the isomorph
 `Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J) ≅ ψ^* 𝓕_I` of sheaves of `k`-modules on `W_IJ`, where
 `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. With `C = regLocusSlice h` charted as the slice of the normal
 coordinate `s_(J∖I)` (`isNormalCoordinate_regLocusSlice`), `r : W_IJ → C` the inclusion and
-`ψ_C = regLocusSliceFootprint h : C → X_I^reg`, it is the composite
-(`regZeroSetSliceNormalOrientationIso_def`) of
+`ψ_C = regLocusSliceFootprint h : C → X_I^reg`, it is the restriction
+`regLocusSliceInterNormalOrientationIso` of the slice comparison on `C` to the part
+`Z_J ↓∩ C = W_IJ` of the slice, for `Y = Z_J` and `Y' = Z_I`
+(`regLocusSliceFootprint_mem_regZeroSet_iff`). Unfolded
+(`regZeroSetSliceNormalOrientationIso_eq`), it is the composite of
 
 * the pullbacks along `W_IJ → Z_J → X_J^reg` and `W_IJ → C → X_J^reg` identified
   (`ofHom_subtypeVal_regZeroSetSlice_comp`);
@@ -920,23 +932,10 @@ def regZeroSetSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetSliceTwistedOrientationSheaf k h ≅
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprint h))).obj
         (𝒜.regZeroSetOrientationSheaf k I) :=
-  letI := 𝒜.regLocusChartedSpace J
-  letI := 𝒜.regLocusChartedSpace I
-  (sheafCompose _ (ihom (ModuleCat.of k
-      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
-      ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-          (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).app _ ≪≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).symm.app _) ≪≫
-    (Sheaf.pullbackSheafComposeIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-      (ofHom (𝒜.regZeroSetSliceInclusion h))).symm.app _ ≪≫
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceInclusion h))).mapIso
-      (𝒜.regLocusSliceNormalOrientationIso k h) ≪≫
-    (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
-    (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-      (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _
+  𝒜.regLocusSliceInterNormalOrientationIso k h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h)
 
-theorem regZeroSetSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
+/-- `regZeroSetSliceNormalOrientationIso` as the composite of the four steps listed there. -/
+theorem regZeroSetSliceNormalOrientationIso_eq {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetSliceNormalOrientationIso k h =
       letI := 𝒜.regLocusChartedSpace J
       letI := 𝒜.regLocusChartedSpace I
@@ -952,8 +951,14 @@ theorem regZeroSetSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
           (𝒜.regLocusSliceNormalOrientationIso k h) ≪≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-          (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _ :=
-  (rfl)
+          (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _ := by
+  -- `change`: the definition is the general isomorphism only up to unfolding `regZeroSetSlice` and
+  -- `regZeroSetSliceFootprint`, which are not exposed, so that no public lemma can state it
+  change 𝒜.regLocusSliceInterNormalOrientationIso k h _ = _
+  ext : 1
+  rw [regLocusSliceInterNormalOrientationIso_hom]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Iso.app_inv]
+  congr 2
 
 /-- **The stalks of the slice comparison over the interior of the slice.** For `I ⊆ J`, let `y`
 be a point of `W_IJ = regZeroSetSlice h` whose image `x = r y` under the inclusion
@@ -1036,7 +1041,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceNormalOrientationIs
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-  rw [regZeroSetSliceNormalOrientationIso_def]
+  rw [regZeroSetSliceNormalOrientationIso_eq]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom]
   -- `erw` here and below: the sheaves of the steps agree with those of the lemmas only up to
   -- unfolding `Functor.comp_obj`, `sheafCompose_obj_obj` and `regZeroSetOrientationSheaf`

@@ -51,7 +51,7 @@ with their descendants, tend to the total energies of their limits.
   `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.hasSphereSum_of_mem_P`,
   `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.hasSphereSum_empty`: the sums over the
   spheres of the trees of `B`, read off the identification of their non-constant spheres
-  (`HasSameSpheres.hasSphereSum_sumElim_sigma_subtype_sigma_subtype`).
+  (`HasSameSpheres.hasSphereSum_sumElim_sigma_finset_sigma_subtype`).
 * `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.setOf_notMem_Z_subset`: the points of a level
   of `B` off its points of attachment lie off the translates of the bubbling points `Z i`, where
   the level converges (`ChainLimit.isCylinderLevelLimit`).
@@ -187,15 +187,14 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   /-- Each root component `a` on the level `i` has its place in the tree `T i z` at a bubbling
   point `z` to which its point of attachment tends: for points `Y ν` of the plane that tend to
   `z` and give the coordinates of the point of attachment of `spheres.f ν a`, shifted by the
-  shift of the level, the points `Y ν`, with the value at `∞` of the limit of `a` (the limit of
-  the values of the components at their node toward the cylinder), are placed at a level or in a
-  neck of `T i z` (`SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`, along the whole
-  sequence). -/
+  shift of the level (`TrajectoryDomain.IsAttachmentLift`), the points `Y ν`, with the value at
+  `∞` of the limit of `a` (the limit of the values of the components at their node toward the
+  cylinder), are placed at a level or in a neck of `T i z`
+  (`SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`, along the whole sequence). -/
   isLevelOrNeckLimit_T (i : Fin (B.k + 1)) (z : Z i) (a : Fin spheres.k) (ha : spheres.p a = none)
     (hai : spheres.i a = i) (Y : ℕ → ℝ × ℝ)
-    (hY : ∀ ν, OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (spheres.f ν a)) =
-      (c (lev i).1 (lev i).2 ν + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ))))
-    (hYz : Tendsto Y atTop (𝓝 z.val)) :
+    (hY : TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain) (fun ν ↦ spheres.f ν a)
+      (fun ν ↦ c (lev i).1 (lev i).2 ν) z.val Y) :
     (T i z).IsLevelOrNeckLimit (T i z).toBubbleLevelTree (T i z).sphere id id Y
       ((spheres.L a).w₀ ∞)
   /-- At a point `q` of attachment of `B` over a bubbling point `z`, the non-constant spheres of
@@ -269,10 +268,9 @@ theorem hasSphereSum_of_mem_Z (h : B.ChainLimit e E₀ y hL c) (q : Σ i, B.Z i)
     (hz : z ∈ h.Z q.1) (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     HasSphereSum.{0} (B.sphere q) fun φ ↦ ∑ X, φ ((h.T q.1 ⟨z, hz⟩).sphere X) +
       ∑ a ∈ rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ q.1 z,
-        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) := by
-  simpa only [Finset.filter_univ_mem] using
-    (h.hasSameSpheres_of_mem_Z q z hz hq).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
-      (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
+        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
+  (h.hasSameSpheres_of_mem_Z q z hz hq).hasSphereSum_sumElim_sigma_finset_sigma_subtype
+    (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
 
 open Classical in
 /-- At a point `q` of attachment of `B` over a point `z ∈ P i`, the sums over the spheres of the
@@ -282,10 +280,9 @@ theorem hasSphereSum_of_mem_P (h : B.ChainLimit e E₀ y hL c) (q : Σ i, B.Z i)
     (hz : z ∈ h.P q.1) (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     HasSphereSum.{0} (B.sphere q) fun φ ↦
       ∑ a ∈ rootComponentsAt h.spheres.p h.spheres.i h.spheres.s₀ h.spheres.t₀ q.1 z,
-        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) := by
-  simpa only [Finset.filter_univ_mem] using
-    (h.hasSameSpheres_of_mem_P q z hz hq).hasSphereSum_sigma_subtype_sigma_subtype
-      (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
+        ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
+  (h.hasSameSpheres_of_mem_P q z hz hq).hasSphereSum_sigma_finset_sigma_subtype
+    (q := fun a d ↦ IsAncestor h.spheres.p a d) (V := fun _ d ↦ h.spheres.u d)
 
 open Classical in
 /-- A root component attached at no point of attachment of `B` leaves no spheres: the sums over

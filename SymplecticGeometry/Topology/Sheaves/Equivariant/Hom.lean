@@ -56,10 +56,12 @@ functorial in `φ`.
   subset, the criterion `IsHom.of_pullbackAction_comp` for a morphism out of a pullback, and its
   case `IsHom.of_comp_pullbackAction` for a morphism between two pullbacks; the
   criterion `IsHom.of_pullbackPushforwardUnit_app` for a morphism from a pullback, checked on the
-  images of sections under the unit of the pullback adjunction; and
-  `IsHom.pullbackCompIsoOfEq_inv_app_of_eq` and `IsHom.pullbackCompIsoOfEq_hom_app_of_eq` for the
-  identification of the pullbacks along two composable equivariant maps `p`, `p'` and an
-  equivariant map `q` equal to `p ≫ p'` (for `q = p ≫ p'` itself,
+  images of sections under the unit of the pullback adjunction;
+  `EquivariantStructure.isHom_eqToHom_pullback_of_eq` for the transport between the pullbacks
+  along two equal maps; and `IsHom.pullbackCompIsoOfEq_inv_app_of_eq` and
+  `IsHom.pullbackCompIsoOfEq_hom_app_of_eq` for the identification of the pullbacks along two
+  composable equivariant maps `p`, `p'` and an equivariant map `q` equal to `p ≫ p'` (for
+  `q = p ≫ p'` itself,
   `TopCat.comp_apply_eq_of_semiconj_of_semiconj` gives the equivariance of `q`);
   `IsHom.pullbackCompIsoOfComm_hom_app` and `IsHom.pullbackCompIsoOfComm_inv_app` for the
   identification of the two iterated pullbacks around a commutative square;
@@ -85,7 +87,9 @@ functorial in `φ`.
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafCompose_map_pre_app` and
   `SymplecticGeometry.EquivariantStructure.isHom_twist_sheafComposeIhomTensorIso_hom_app`: the
   maps of twists induced by an equivariant morphism of sheaves and by an intertwining map of
-  representations, and currying, are equivariant.
+  representations, and currying, are equivariant; for the trivial representations, any linear
+  map induces an equivariant map of twists
+  (`EquivariantStructure.isHom_twist_trivial_sheafCompose_map_pre_app`).
 * `SymplecticGeometry.EquivariantStructure.invariantPushforwardMap`: the morphism of sheaves of
   invariant sections that an equivariant morphism induces, characterized by its composite with
   the inclusions into the pushforwards
@@ -379,6 +383,18 @@ theorem pullback_trivial (F : Y.Sheaf A) (hσ : ∀ g, σ g = 1) (hρ : ∀ g, �
     rw [(Sheaf.pullbackPushforwardUnit f F).naturality_assoc, Presheaf.pushforward_obj_map,
       ← Functor.map_comp]
     exact congrArg (_ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
+
+omit f in
+variable (e₁) in
+/-- For two equal equivariant maps `f = f'`, the transport `eqToHom` from `f^* F₁` to `f'^* F₁`
+is equivariant, from the structure pulled back along `f` to that pulled back along `f'`. -/
+theorem isHom_eqToHom_pullback_of_eq {f f' : X ⟶ Y} (h : f = f')
+    (hf : ∀ g x, f (σ g x) = ρ g (f x)) (hf' : ∀ g x, f' (σ g x) = ρ g (f' x)) :
+    IsHom (e₁.pullback f hf) (e₁.pullback f' hf')
+      (eqToHom (congrArg (fun f ↦ (Sheaf.pullback A f).obj F₁) h)) := by
+  subst h
+  rw [eqToHom_refl]
+  exact IsHom.id _
 
 end Group
 
@@ -694,6 +710,15 @@ theorem isHom_twist_sheafCompose_map_pre_app {σ₁ : Representation k G L₁}
     congr 3
     ext v
     simpa using u.isIntertwining (g := g⁻¹) (v := v))
+
+/-- For a `k`-linear map `u : L₁ →ₗ[k] L₂`, the morphism `Hom(L₂, F) ⟶ Hom(L₁, F)`,
+precomposition with `u` on sections, is equivariant from the twist by `L₂` to the twist by `L₁`,
+both with the trivial action of `G`. -/
+theorem isHom_twist_trivial_sheafCompose_map_pre_app (u : L₁ →ₗ[k] L₂) :
+    IsHom (e.twist (Representation.trivial k G L₂)) (e.twist (Representation.trivial k G L₁))
+      ((sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom u))).app F) :=
+  isHom_twist_sheafCompose_map_pre_app e
+    (u.intertwiningMap_of_isIntertwiningMap _ _ fun _ _ ↦ rfl)
 
 /-- Currying `Hom(L₁ ⊗ L₂, F) ≅ Hom(L₂, Hom(L₁, F))`, the component at `F` of
 `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, is equivariant from the twist by `L₁ ⊗ L₂`

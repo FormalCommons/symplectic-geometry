@@ -74,7 +74,10 @@ read off as a map on the glued curve.
   cylinder, attached at the shifted coordinates `(c + (y l).1, (y l).2)`, have distinct `y l`.
 * `TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`: for sequences of such roots
   whose shifted coordinates converge, the points `y l` can be chosen in `ℝ × ℝ` so that they
-  converge too, as lifts in the sense of `TrajectoryDomain.IsAttachmentLift`.
+  converge too, as lifts in the sense of `TrajectoryDomain.IsAttachmentLift`; conversely,
+  `TrajectoryDomain.IsAttachmentLift.tendsto_cylinderCoord_fst_sub` and
+  `TrajectoryDomain.IsAttachmentLift.tendsto_cylinderCoord_snd`: along such lifts the shifted
+  coordinates of the attachment points converge.
 * `SymplecticGeometry.Floer.TrajectoryDomain.joined_spherePoint_cylinderPoint`: in the punctured
   domain, every point of a component that is not a cylinder is joined by a path to every point
   of the cylinder to which it is attached, through the components of the dual tree between them.
@@ -473,6 +476,27 @@ theorem IsAttachmentLift.comp_strictMono {D : ℕ → TrajectoryDomain}
     (h : IsAttachmentLift D w c z y) {χ : ℕ → ℕ} (hχ : StrictMono χ) :
     IsAttachmentLift (fun ν ↦ D (χ ν)) (fun ν ↦ w (χ ν)) (fun ν ↦ c (χ ν)) z (fun ν ↦ y (χ ν)) :=
   ⟨h.tendsto.comp hχ.tendsto_atTop, fun ν ↦ h.cylinderCoord_eq (χ ν)⟩
+
+open Filter Topology in
+/-- Along lifts of attachment points tending to `z`, the first cylinder coordinate of the
+attachment point of `w ν`, shifted by `c ν`, tends to `z.1`. -/
+theorem IsAttachmentLift.tendsto_cylinderCoord_fst_sub {D : ℕ → TrajectoryDomain}
+    {w : ∀ ν, {v // v ∉ range (D ν).cylinders}} {c : ℕ → ℝ} {z : ℝ × ℝ} {y : ℕ → ℝ × ℝ}
+    (h : IsAttachmentLift D w c z y) :
+    Tendsto (fun ν ↦ (OnePoint.cylinderCoord ((D ν).attachmentPoint (w ν))).1 - c ν) atTop
+      (𝓝 z.1) := by
+  simpa only [h.cylinderCoord_eq, add_sub_cancel_left] using h.tendsto.fst_nhds
+
+open Filter Topology in
+/-- Along lifts of attachment points tending to `z`, the second cylinder coordinate of the
+attachment point of `w ν` tends to the class of `z.2` on the circle. -/
+theorem IsAttachmentLift.tendsto_cylinderCoord_snd {D : ℕ → TrajectoryDomain}
+    {w : ∀ ν, {v // v ∉ range (D ν).cylinders}} {c : ℕ → ℝ} {z : ℝ × ℝ} {y : ℕ → ℝ × ℝ}
+    (h : IsAttachmentLift D w c z y) :
+    Tendsto (fun ν ↦ (OnePoint.cylinderCoord ((D ν).attachmentPoint (w ν))).2) atTop
+      (𝓝 (z.2 : AddCircle (1 : ℝ))) := by
+  refine (((AddCircle.continuous_mk' 1).tendsto z.2).comp h.tendsto.snd_nhds).congr fun ν ↦ ?_
+  rw [Function.comp_apply, QuotientAddGroup.mk'_apply, h.cylinderCoord_eq]
 
 /-- Lifts of attachment points tending to `z`, translated by `z' - z`, are lifts of the same
 attachment points tending to `z'`, when `z'` has the first coordinate of `z` and a second

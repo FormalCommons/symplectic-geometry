@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Defs
-public import TauCeti.Topology.ImplicitAtlas.Iso
 public import TauCeti.Topology.ImplicitAtlas.Shrinking
 import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 import SymplecticGeometry.Topology.Maps.Embedding
@@ -119,43 +119,6 @@ theorem restrictRegLocus_regLocus (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) :
     𝒜.restrictRegLocus 𝒜.isRegLocusShrinking_regLocus = 𝒜 :=
   Core.ext (baseHomeomorph_restrictRegLocus _) (kuranishi_restrictRegLocus _)
     (funext (regLocus_restrictRegLocus _)) fun _ _ ↦ footprintMap_restrictRegLocus _
-
-namespace Iso
-
-variable {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X}
-  {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X}
-
-/-- The isomorphisms of isotropy groups of the inverse of an isomorphism of atlases are
-identities when those of the isomorphism are. -/
-theorem symm_groupEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'} (hg : ∀ α, Φ.groupEquiv α = MulEquiv.refl _)
-    (α : A) : Φ.symm.groupEquiv α = MulEquiv.refl _ := by
-  rw [symm_groupEquiv, hg, MulEquiv.refl_symm]
-
-/-- The isomorphisms of obstruction spaces of the inverse of an isomorphism of atlases are
-identities when those of the isomorphism are. -/
-theorem symm_obstructionEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'}
-    (hE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _) (α : A) :
-    Φ.symm.obstructionEquiv α = LinearEquiv.refl ℝ _ := by
-  rw [symm_obstructionEquiv, hE, LinearEquiv.refl_symm]
-
-/-- The isomorphisms of isotropy groups of a composite of isomorphisms of atlases are identities
-when those of both factors are. -/
-theorem trans_groupEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'} {Ψ : 𝒜'.Iso 𝒜''}
-    (hΦ : ∀ α, Φ.groupEquiv α = MulEquiv.refl _) (hΨ : ∀ α, Ψ.groupEquiv α = MulEquiv.refl _)
-    (α : A) : (Φ.trans Ψ).groupEquiv α = MulEquiv.refl _ := by
-  rw [trans_groupEquiv, hΦ, hΨ]
-  ext
-  simp
-
-/-- The isomorphisms of obstruction spaces of a composite of isomorphisms of atlases are
-identities when those of both factors are. -/
-theorem trans_obstructionEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'} {Ψ : 𝒜'.Iso 𝒜''}
-    (hΦ : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _)
-    (hΨ : ∀ α, Ψ.obstructionEquiv α = LinearEquiv.refl ℝ _) (α : A) :
-    (Φ.trans Ψ).obstructionEquiv α = LinearEquiv.refl ℝ _ := by
-  rw [trans_obstructionEquiv, hΦ, hΨ, LinearEquiv.refl_trans]
-
-end Iso
 
 namespace Shrinking
 

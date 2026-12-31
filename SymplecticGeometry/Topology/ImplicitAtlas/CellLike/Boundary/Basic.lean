@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
+import SymplecticGeometry.Logic.Equiv.Basic
 
 /-!
 # The boundary of an implicit atlas with cell-like stratification
@@ -72,9 +73,8 @@ inverse of the base homeomorphism of `𝒜` at `y`, as points of `T ∅`. -/
 @[simp]
 theorem ImplicitAtlasWithBoundary.coe_baseHomeomorph_symm_boundaryAtlas
     (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (y : bd) :
-    (𝒜.boundaryAtlas.baseHomeomorph.symm y : T ∅) = 𝒜.baseHomeomorph.symm y := by
-  rw [Homeomorph.eq_symm_apply, ← ImplicitAtlasWithBoundary.coe_baseHomeomorph_boundaryAtlas,
-    Homeomorph.apply_symm_apply]
+    (𝒜.boundaryAtlas.baseHomeomorph.symm y : T ∅) = 𝒜.baseHomeomorph.symm y :=
+  Equiv.symm_apply_comm_of_apply_comm _ _ 𝒜.coe_baseHomeomorph_boundaryAtlas y
 
 namespace ImplicitAtlasWithBoundary.CellLikeStratification
 

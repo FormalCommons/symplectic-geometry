@@ -24,6 +24,10 @@ compatibilities with the base homeomorphisms and the footprint maps.
   `LinearEquiv.refl` by definition (`ofThickeningHomeomorph_groupEquiv`,
   `ofThickeningHomeomorph_obstructionEquiv`). These are the hypotheses that the virtual complex
   of an isomorphism and the shrinking of an isomorphism ask for.
+* `TauCeti.ImplicitAtlas.Core.Iso.symm_groupEquiv_eq_refl`,
+  `TauCeti.ImplicitAtlas.Core.Iso.trans_groupEquiv_eq_refl` and their analogues for obstruction
+  spaces: the inverse of such an isomorphism, and the composite of two, are again identities on
+  groups and obstruction spaces.
 
 ## References
 
@@ -71,6 +75,40 @@ def ofThickeningHomeomorph (Φ : ∀ I, T I ≃ₜ T' I)
   kuranishi_thickeningHomeomorph := kuranishi_thickeningHomeomorph
   thickeningHomeomorph_mem_regLocus_iff := thickeningHomeomorph_mem_regLocus_iff
   footprintMap_thickeningHomeomorph := footprintMap_thickeningHomeomorph
+
+variable {T'' : Finset A → Type*} [∀ I, TopologicalSpace (T'' I)] [∀ I, T2Space (T'' I)]
+  {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
+  {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X}
+
+/-- The isomorphisms of isotropy groups of the inverse of an isomorphism of atlases are
+identities when those of the isomorphism are. -/
+theorem symm_groupEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'} (hg : ∀ α, Φ.groupEquiv α = MulEquiv.refl _)
+    (α : A) : Φ.symm.groupEquiv α = MulEquiv.refl _ := by
+  rw [symm_groupEquiv, hg, MulEquiv.refl_symm]
+
+/-- The isomorphisms of obstruction spaces of the inverse of an isomorphism of atlases are
+identities when those of the isomorphism are. -/
+theorem symm_obstructionEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'}
+    (hE : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _) (α : A) :
+    Φ.symm.obstructionEquiv α = LinearEquiv.refl ℝ _ := by
+  rw [symm_obstructionEquiv, hE, LinearEquiv.refl_symm]
+
+/-- The isomorphisms of isotropy groups of a composite of isomorphisms of atlases are identities
+when those of both factors are. -/
+theorem trans_groupEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'} {Ψ : 𝒜'.Iso 𝒜''}
+    (hΦ : ∀ α, Φ.groupEquiv α = MulEquiv.refl _) (hΨ : ∀ α, Ψ.groupEquiv α = MulEquiv.refl _)
+    (α : A) : (Φ.trans Ψ).groupEquiv α = MulEquiv.refl _ := by
+  rw [trans_groupEquiv, hΦ, hΨ]
+  ext
+  simp
+
+/-- The isomorphisms of obstruction spaces of a composite of isomorphisms of atlases are
+identities when those of both factors are. -/
+theorem trans_obstructionEquiv_eq_refl {Φ : 𝒜.Iso 𝒜'} {Ψ : 𝒜'.Iso 𝒜''}
+    (hΦ : ∀ α, Φ.obstructionEquiv α = LinearEquiv.refl ℝ _)
+    (hΨ : ∀ α, Ψ.obstructionEquiv α = LinearEquiv.refl ℝ _) (α : A) :
+    (Φ.trans Ψ).obstructionEquiv α = LinearEquiv.refl ℝ _ := by
+  rw [trans_obstructionEquiv, hΦ, hΨ, LinearEquiv.refl_trans]
 
 variable (Φ : ∀ I, T I ≃ₜ T' I)
   (hact : ∀ I g x, Φ I (act I g x) = act' I g (Φ I x))

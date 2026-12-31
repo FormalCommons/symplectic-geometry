@@ -284,12 +284,12 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_def {I J : Finset A} (h : I �
 `ι_* ψ_C'^* o_(X'_I^reg)`, to the morphism on `W`, from `Hom(Λ, w^* 𝓕_J)` to
 `ι_W_* ψ'^* 𝓕'_I`, that is the composite of
 
-* the first two factors of `regZeroSetSliceNormalOrientationIso_def`, which identify
+* the first two factors of `regZeroSetSliceNormalOrientationIso_eq`, which identify
   `Hom(Λ, w^* 𝓕_J)` with `r^* Hom(Λ, i^* o_(X_J^reg))`;
 * `r^* f`;
 * the base change morphism of the square `r' ≫ ι = ι_W ≫ r`
   (`ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion`);
-* `ι_W_*` of the last two factors of `regZeroSetSliceNormalOrientationIso_def` for `𝒜'`, which
+* `ι_W_*` of the last two factors of `regZeroSetSliceNormalOrientationIso_eq` for `𝒜'`, which
   identify `r'^* ψ_C'^* o_(X'_I^reg)` with `ψ'^* 𝓕'_I`
 
 (`regZeroSetSlicePullbackMap_def`). It is additive in `f`, so it carries sums and integer
@@ -391,7 +391,7 @@ theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map {I J
       𝒜.regZeroSetSlicePullbackMap k h
         (𝒜.regLocusFootprintBoundarySliceOrientationSheafMap k h) := by
   rw [regZeroSetSlicePullbackMap_def, regZeroSetFootprintBoundarySliceOrientationSheafMap_def,
-    regLocusFootprintBoundarySliceOrientationSheafMap_def, regZeroSetSliceNormalOrientationIso_def,
+    regLocusFootprintBoundarySliceOrientationSheafMap_def, regZeroSetSliceNormalOrientationIso_eq,
     regZeroSetOrientationSheafUntwistedBoundaryMap_def]
   dsimp only [regZeroSetSliceTwistedOrientationSheaf, regZeroSetOrientationSheaf, Functor.comp_obj]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Functor.map_comp,
@@ -420,7 +420,7 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset
       𝒜.regZeroSetSlicePullbackMap k h (𝒜.regLocusBoundarySliceOrientationSheafMap k h) := by
   rw [regZeroSetSlicePullbackMap_def, regZeroSetBoundarySliceOrientationSheafMap_def,
     regLocusBoundarySliceOrientationSheafMap_def,
-    regZeroSetSliceNormalOrientationIso_def,
+    regZeroSetSliceNormalOrientationIso_eq,
     regZeroSetOrientationSheafUntwistedBoundaryMap_def]
   dsimp only [regZeroSetSliceTwistedOrientationSheaf, regZeroSetOrientationSheaf, Functor.comp_obj]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Functor.map_comp,

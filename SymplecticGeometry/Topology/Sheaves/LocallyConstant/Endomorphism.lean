@@ -171,7 +171,7 @@ theorem locallyConstantSMulEnd_comp {G : X.Sheaf (ModuleCat.{u} k)} (φ : F ⟶ 
 twist `Hom(L, -)` sends multiplication by `c` on `F` to multiplication by `c` on `Hom(L, F)`. -/
 @[simp]
 theorem sheafCompose_ihom_map_locallyConstantSMulEnd (L : ModuleCat.{u} k)
-    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)] (c : LocallyConstant X k) :
+    (c : LocallyConstant X k) :
     (sheafCompose _ (ihom L)).map (F.locallyConstantSMulEnd c) =
       locallyConstantSMulEnd ((sheafCompose _ (ihom L)).obj F) c := by
   ext ⟨U⟩ φ

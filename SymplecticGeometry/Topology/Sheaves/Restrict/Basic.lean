@@ -15,7 +15,7 @@ public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Sheaves.Restrict.PushforwardOfLE
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.Topology.Sheaves.Presheaf
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
