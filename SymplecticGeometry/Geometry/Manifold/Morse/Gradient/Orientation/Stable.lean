@@ -634,8 +634,7 @@ theorem eventually_map_stableCoorientation_eq
       hDQ z hz hze (hsz hz s le_rfl), (Submodule.Quotient.mk_eq_zero L).2 hv, map_zero]
   have hcard : Fintype.card (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) =
       Module.finrank ℝ (E ⧸ L) := by
-    rw [Fintype.card_fin, ← finrank_quotient_stableSlice g hf hq,
-      ((A z₀ hz₀ hz₀e).symm.trans (B z₀ hz₀ hs₀)).finrank_eq]
+    rw [Fintype.card_fin, finrank_quotient_of_isSliceChart_stableSet hq he hslice hz₀e hz₀]
   filter_upwards [eventually_nhdsWithin_iff.1 hpos, hs] with z hp hsz hz hze
   obtain ⟨h, hdet⟩ := hp ⟨hz, hze⟩
   set T := (A z hz hze).symm.trans (B z hz (hsz hz s le_rfl))
@@ -684,8 +683,7 @@ theorem map_stableCoorientation_eq_of_forall_mem_source
   have hz0 : z ∈ e.source := by simpa using hze 0 le_rfl
   have hcard : Fintype.card (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) =
       Module.finrank ℝ (E ⧸ L) := by
-    rw [Fintype.card_fin, ← finrank_unstableTangent hq]
-    exact (unstableTangentEquivQuotientOfIsSliceChart hq he hslice hqe).finrank_eq
+    rw [Fintype.card_fin, finrank_quotient_of_isSliceChart_stableSet hq he hslice hqe hq']
   -- The reading in `e` is the same at every point of the forward orbit of `z`.
   have hconst (t : ℝ) (ht : 0 ≤ t) :
       (stableCoorientation g hf hq o (hS t hz)).map _
