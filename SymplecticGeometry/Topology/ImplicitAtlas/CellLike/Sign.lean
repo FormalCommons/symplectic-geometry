@@ -489,6 +489,7 @@ and `J' ⊆ J ⊆ B ⊆ B'`, the value of `deformationTopLineSign` on `D_(I',J',
 `deformationMap` is the value of `deformationTopLineSign` on `D_(I,J,B)` at `(e, t, x)`: both are
 values of `topLineSign`, at `J'` at `ψ_J'J(x)` and at `J` at `x`, which agree by the compatibility
 of `topLineSign` with the footprint maps. -/
+@[simp]
 theorem deformationTopLineSign_deformationMap {I' J' B' : Finset A} (hII' : I ⊆ I')
     (hIJ' : I ⊆ J') (hJ'J : J' ⊆ J) (hBB' : B ⊆ B') (b : Module.Basis Unit ℤ (o.line t))
     (p : (σ.restrictAtlas t).deformationSpace I hJB) (e' : (α : ↥(B' \ B)) → E α) :

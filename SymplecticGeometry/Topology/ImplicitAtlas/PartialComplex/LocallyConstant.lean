@@ -150,6 +150,7 @@ lemma invariantChainsFunctor_map_comp_invariantChainsLocallyConstantSmul
     (congrArg (HomologicalComplex.extendMap · (ComplexShape.embeddingUpIntLE n))
       (TopPair.limMap_diagonalChainActionMap_comp_limMap_diagonalChainActionLocallyConstantSmul _ τ
         d hd d' hd' hτ)).trans (HomologicalComplex.extendMap_comp ..)
+
 namespace Core
 
 variable [DecidableEq A] [∀ α, Finite (Γ α)]
