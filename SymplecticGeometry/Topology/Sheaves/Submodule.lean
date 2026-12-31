@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Topology.Sheaves.Sheaf
+public import SymplecticGeometry.Algebra.Category.ModuleCat.Subfunctor
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 
@@ -47,6 +48,8 @@ The inclusion `TopCat.Sheaf.Submodule.ι`, its `Mono` instance, the lift
 `CategoryTheory.Sheaf.supportedSubmoduleLift` and `CategoryTheory.Sheaf.supportedSubmoduleLift_ι`
 of Tau Ceti's `TauCeti/Topology/Sheaves/SupportedCohomology/Sections.lean`, from the subsheaf of
 sections with support in a closed set to any local family of submodules, with the same steps.
+The presheaf `TopCat.Sheaf.Submodule.toPresheaf`, the inclusion and the lift are those of the
+subfunctor `CategoryTheory.Functor.submoduleSubfunctor` of `F` cut out by the submodules.
 -/
 
 public section
@@ -84,12 +87,10 @@ theorem ext {N₁ N₂ : F.Submodule} (h : ∀ U, N₁.obj U = N₂.obj U) : N�
   congr
   exact funext h
 
-/-- The presheaf of the sections of `F` that lie in the submodules of `N`. -/
-@[expose] def toPresheaf : X.Presheaf (ModuleCat.{u} k) where
-  obj U := ModuleCat.of k (N.obj U.unop)
-  map f := ModuleCat.ofHom <| (F.obj.map f).hom.restrict fun _ hs ↦ N.map_mem f hs
-  map_id U := by ext; simp
-  map_comp f g := by ext; simp
+/-- The presheaf of the sections of `F` that lie in the submodules of `N`: the subfunctor
+`CategoryTheory.Functor.submoduleSubfunctor` of `F` that they cut out. -/
+abbrev toPresheaf : X.Presheaf (ModuleCat.{u} k) :=
+  F.obj.submoduleSubfunctor (fun U ↦ N.obj U.unop) @fun _ _ f _ hs ↦ N.map_mem f hs
 
 theorem isSheaf_toPresheaf : N.toPresheaf.IsSheaf := by
   rw [Presheaf.isSheaf_iff_isSheafUniqueGluing]
@@ -124,9 +125,7 @@ theorem toSheaf_map_objEquiv_symm_apply {U V : Opens X} (f : op U ⟶ op V) (s :
 
 /-- The inclusion into `F` of the subsheaf cut out by `N`. -/
 def ι : N.toSheaf ⟶ F :=
-  ObjectProperty.homMk
-    { app U := ModuleCat.ofHom (N.obj U.unop).subtype
-      naturality _ _ _ := rfl }
+  ObjectProperty.homMk (F.obj.submoduleSubfunctorι _ _)
 
 /-- Read in `N.obj U`, a section of the subsheaf cut out by `N` is its image under the inclusion
 into `F`. -/
@@ -166,11 +165,10 @@ theorem ι_hom_app_apply_mem (U : Opens X) (s : N.toSheaf.obj.obj (op U)) :
     N.ι.hom.app (op U) s ∈ N.obj U :=
   (N.range_ι_hom_app U).le (LinearMap.mem_range_self _ s)
 
-instance : Mono N.ι := by
-  have (U : (Opens X)ᵒᵖ) : Mono (N.ι.hom.app U) :=
-    ConcreteCategory.mono_of_injective _ Subtype.val_injective
-  have : Mono N.ι.hom := NatTrans.mono_of_mono_app _
-  exact Sheaf.Hom.mono_of_presheaf_mono _ _ _
+instance : Mono N.ι :=
+  have : Mono N.ι.hom :=
+    inferInstanceAs (Mono (F.obj.submoduleSubfunctorι (fun U ↦ N.obj U.unop) _))
+  Sheaf.Hom.mono_of_presheaf_mono _ _ _
 
 variable {N} in
 /-- A morphism `f : H ⟶ F` whose values lie in the submodules of `N` factors through the
@@ -178,11 +176,7 @@ subsheaf cut out by `N`. -/
 def lift {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
     (hf : ∀ (U : Opens X) (s : H.obj.obj (op U)), f.hom.app (op U) s ∈ N.obj U) :
     H ⟶ N.toSheaf :=
-  ObjectProperty.homMk
-    { app U := ModuleCat.ofHom <| LinearMap.codRestrict _ (f.hom.app U).hom (hf U.unop)
-      naturality _ _ g := by
-        ext s
-        exact Subtype.ext (NatTrans.naturality_apply f.hom g s) }
+  ObjectProperty.homMk (Functor.submoduleSubfunctorLift f.hom fun U ↦ hf U.unop)
 
 variable {N} in
 /-- Read in `N.obj U`, the lift of `f` maps a section `s` to `f s`. -/

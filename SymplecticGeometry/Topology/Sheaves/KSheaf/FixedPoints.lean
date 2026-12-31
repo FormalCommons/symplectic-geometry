@@ -102,7 +102,7 @@ theorem coe_toKPresheafFixedPointsHom_app_apply (K : Compacts X)
     (x : (Presheaf.toKPresheaf (fixedPoints F φ).obj).obj (op K)) :
     (((toKPresheafFixedPointsHom F φ).app (op K)).hom x).val =
       (Presheaf.toKPresheafFunctorMap (fixedPointsι F φ).hom).app (op K) x :=
-  Functor.coe_fixedSubfunctorLift_app_apply _ _ x
+  Functor.coe_submoduleSubfunctorLift_app_apply _ _ x
 
 theorem toKPresheafFixedPointsHom_injective (K : Compacts X) :
     Function.Injective ((toKPresheafFixedPointsHom F φ).app (op K)) := by
