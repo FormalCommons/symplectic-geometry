@@ -81,8 +81,8 @@ identified with the iterated one by `TopCat.Sheaf.pushforwardCompIsoOfEq`
 holds for a homeomorphism `φ : M ≃ₜ P` that is `f.trans g` only up to an equation in `TopCat`
 (`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_of_comp_eq`). When `E₁` and `E₂` are
 the same space `E`, the transport across models is the transport for one vector space, also when
-the models of `M` and `N` differ. This is the last theorem of the file, whose name is too long
-to fit in backticks on one line.
+the models of `M` and `N` differ, and so is the stalk isomorphism across models. These are the
+last two theorems of the file, whose names are too long to fit in backticks on one line.
 
 ## References
 
@@ -571,6 +571,19 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
   rw [orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_def, Iso.trans_hom, Functor.mapIso_hom,
     eqToIso.hom]
   exact key
+
+/-- When `M` and `N` are charted on models `I` and `I'` with the same vector space `E`, the stalk
+isomorphism across models `orientationSheafStalkIsoOfFinrankEqOfHomeomorph` along a
+homeomorphism `φ : M ≃ₜ N` at a point `x` of `M` is the stalk isomorphism
+`orientationSheafStalkIsoOfHomeomorph`. -/
+theorem
+orientationSheafStalkIsoOfFinrankEqOfHomeomorph_eq_orientationSheafStalkIsoOfHomeomorph
+    (hE : finrank ℝ E = finrank ℝ E) (φ : M ≃ₜ N) (x : M) :
+    orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I I' hE φ x =
+      orientationSheafStalkIsoOfHomeomorph k I I' φ x := by
+  rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
+    orientationSheafStalkIsoOfHomeomorph_def]
 
 end SameVectorSpace
 

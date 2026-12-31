@@ -112,9 +112,10 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair
       ((h'.orientationSheafEquivariantStructure k σ).pushforward
         (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom hφ)
       (h.orientationSheafEquivariantStructure k ρ)
-      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom := by
+      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' rfl φ).hom := by
   rw [← isHom_comp_eqToHom_orientationSheaf_def_iff,
-    orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
+    orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph]
   let := h'.chartedSpace
   let := h.chartedSpace
   have key := ((h'.isHom_eqToHom_orientationSheaf_def k σ).pushforward _ hφ).comp
