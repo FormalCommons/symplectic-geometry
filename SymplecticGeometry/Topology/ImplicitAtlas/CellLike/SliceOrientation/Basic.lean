@@ -111,10 +111,11 @@ the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. 
 cell-like stratifications twist by it. -/
 -- `k` and `E` are arguments, since a notation that is not local cannot see the section variables
 -- of the file that uses it. The ascription of `E` lets the expansion elaborate here, where `E`
--- has no type yet, so that `notation3` builds a delaborator for it.
+-- has no type yet, so that `notation3` builds a delaborator for it. The expansion writes
+-- `TensorProduct ℤ k _`, not the scoped `k ⊗[ℤ] _`, so that it needs no other scope open.
 scoped notation3:max "𝕆[" k ", " E "] " I:max J:max =>
-  ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule
-    ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val)))
+  ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
+    ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val))))
 
 section Slice
 
