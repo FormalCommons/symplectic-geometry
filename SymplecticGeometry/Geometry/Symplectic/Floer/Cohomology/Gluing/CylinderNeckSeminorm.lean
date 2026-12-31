@@ -31,7 +31,7 @@ and ends, with the glued admissible weight of `Gluing/Norm.lean`:
   `OnePoint.cylinderExpDeriv` of `(s, t) ↦ e^{2π(s + i t)}` (`GluingParam.glueCylinderForm`), so
   that its values on `(1, 0)` and `(0, 1)` are its values on `∂_s` and `∂_t`, and for a
   `(0,1)`-form the second follows from the first (`GluingParam.glueCylinderForm_apply_zero_one`);
-* the ends of a cylinder, `GluingParam.cylinderEnds ρ₀`, are the `(s, t)` with `e^{2π(s + i t)}`
+* the ends of a cylinder, `Complex.cylinderEnds ρ₀`, are the `(s, t)` with `e^{2π(s + i t)}`
   in the disc of radius `ρ₀` about `0` or about `∞`, the two discs that the core leaves out about
   the special points `0` and `∞` of a cylinder; the ends of the glued cylinder,
   `GluingParam.glueCylinderEnds ρ₀ i`, are the `(s, t)` such that `(s + c_j, t)` lies in the ends
@@ -74,9 +74,8 @@ of the ends of the cylinder `i` of `x.domain`, with the weight `e^{κ}` of `x.so
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueCylinderSection`,
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueCylinderForm`: the read-backs of
   a section and of a one-form to the glued cylinder of `i`, in its coordinates `(s, t)`.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinderEnds`,
-  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueCylinderEnds`: the ends of a
-  cylinder, and those of the glued cylinder of `i`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueCylinderEnds`: the ends of the
+  glued cylinder of `i`, built from the ends `Complex.cylinderEnds` of each cylinder of its run.
 
 ## Main results
 
@@ -103,6 +102,7 @@ public noncomputable section
 
 open MeasureTheory TauCeti
 open StripSobolev (stripMeasure)
+open Complex (cylinderEnds isOpen_cylinderEnds)
 open scoped ENNReal Manifold TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
@@ -125,27 +125,6 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
 
 namespace GluingParam
 
-/-- **The ends of a cylinder, in the coordinates `(s, t)`**: the points `(s, t)` with
-`e^{2π(s + i t)}` in the open disc of radius `ρ₀` about `0` or about `∞`, that is
-`e^{2π s} < ρ₀` or `1 < ρ₀ e^{2π s}`. These are the discs that the core of a cylinder leaves out
-about its two special points `0` and `∞`
-(`GluingParam.notMem_cylinderCore_of_mem_cylinderEnds`). -/
-def cylinderEnds (ρ₀ : ℝ) : Set (ℝ × ℝ) :=
-  {q | Real.exp (2 * Real.pi * q.1) < ρ₀ ∨ 1 < ρ₀ * Real.exp (2 * Real.pi * q.1)}
-
-@[simp]
-theorem mem_cylinderEnds_iff {ρ₀ : ℝ} {q : ℝ × ℝ} :
-    q ∈ cylinderEnds ρ₀ ↔
-      Real.exp (2 * Real.pi * q.1) < ρ₀ ∨ 1 < ρ₀ * Real.exp (2 * Real.pi * q.1) :=
-  Iff.rfl
-
-theorem isOpen_cylinderEnds (ρ₀ : ℝ) : IsOpen (cylinderEnds ρ₀) := by
-  have hc : Continuous fun q : ℝ × ℝ ↦ Real.exp (2 * Real.pi * q.1) := by fun_prop
-  exact (isOpen_lt hc continuous_const).union (isOpen_lt continuous_const (continuous_const.mul hc))
-
-theorem measurableSet_cylinderEnds (ρ₀ : ℝ) : MeasurableSet (cylinderEnds ρ₀) :=
-  (isOpen_cylinderEnds ρ₀).measurableSet
-
 variable (g : x.GluingParam)
 
 /-- **The ends of a cylinder miss its core**: `0` and `∞` are special points of every cylinder
@@ -161,7 +140,7 @@ theorem notMem_cylinderCore_of_mem_cylinderEnds {ρ₀ : ℝ} {i : Fin (x.domain
   have h1 := hc.2 (g.deformDomain.infty_mem_specialPoints_cylinders _)
   rw [sub_zero, Complex.norm_cylinderExp] at h0
   rw [Complex.norm_cylinderExp] at h1
-  rcases hq with h | h <;> linarith
+  rcases Complex.mem_cylinderEnds_iff.mp hq with h | h <;> linarith
 
 /-- **The ends of a glued cylinder**, in its coordinates `(s, t)`: the points `(s, t)` such that,
 for every cylinder `j` of `x.domain` in the class of `i`, the point `(s + c_j, t)` of the cylinder
