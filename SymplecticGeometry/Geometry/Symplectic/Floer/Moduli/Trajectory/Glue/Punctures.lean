@@ -52,7 +52,9 @@ punctured glued domain has its class in the punctured domain of `D`
   `glueIncl` sends the representatives of a surviving puncture of `D` to its puncture in the glued
   domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_glueIncl_mem_punctured`: a
-  point off the necks that goes to the punctured glued domain lies in the punctured domain of `D`.
+  point off the necks that goes to the punctured glued domain lies in the punctured domain of `D`;
+  so two points off the necks with the same image both lie in it or neither does
+  (`SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_iff_of_glueIncl_eq`).
 
 ## References
 
@@ -311,6 +313,19 @@ theorem mk_mem_punctured_of_glueIncl_mem_punctured {r : D.Flag → ℝ}
       refine flagPoint_notMem_offNecks hr (e := D.breakBranch l) ?_ ?_
       · rwa [← breakNode_def]
       · rwa [flagPoint_breakBranch]
+
+/-- If the radii `r` fit the necks, of two points off the necks with the same image in the glued
+domain, both have their class in the punctured domain of `D` or neither has. -/
+theorem mk_mem_punctured_iff_of_glueIncl_eq {r : D.Flag → ℝ}
+    (hr : D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r)
+    {p q : Σ _ : D.V, OnePoint ℂ} (hp : p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
+    (hq : q ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
+    (e : glueIncl h ha p = glueIncl h ha q) :
+    Quotient.mk _ p ∈ D.punctured ↔ Quotient.mk _ q ∈ D.punctured :=
+  ⟨fun hpD ↦ mk_mem_punctured_of_glueIncl_mem_punctured ha hr hq
+      (e ▸ glueIncl_mem_punctured ha hr hp hpD),
+    fun hqD ↦ mk_mem_punctured_of_glueIncl_mem_punctured ha hr hp
+      (e.symm ▸ glueIncl_mem_punctured ha hr hq hqD)⟩
 
 end TrajectoryDomain
 

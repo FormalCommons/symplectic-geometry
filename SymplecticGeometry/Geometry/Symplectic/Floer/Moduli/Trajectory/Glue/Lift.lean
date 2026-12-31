@@ -284,17 +284,12 @@ variable {hr h ha Φ}
       glueIncl h ha p = glueIncl h ha q → Φ p = Φ q)
 
 include hr in
-/-- Two points off the necks with the same image in the glued domain both have their class in the
-punctured domain of `D`, or neither has. -/
-private theorem mk_mem_punctured_iff_of_glueIncl_eq {p q : Σ _ : D.V, OnePoint ℂ}
-    (hp : p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
-    (hq : q ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
-    (e : glueIncl h ha p = glueIncl h ha q) :
-    Quotient.mk _ p ∈ D.punctured ↔ Quotient.mk _ q ∈ D.punctured :=
-  ⟨fun hpD ↦ mk_mem_punctured_of_glueIncl_mem_punctured ha hr hq
-      (e ▸ glueIncl_mem_punctured ha hr hp hpD),
-    fun hqD ↦ mk_mem_punctured_of_glueIncl_mem_punctured ha hr hp
-      (e.symm ▸ glueIncl_mem_punctured ha hr hq hqD)⟩
+/-- The points off the necks whose class lies in the punctured domain of `D` form an open set. -/
+private theorem isOpen_offNecks_inter_preimage_punctured :
+    IsOpen (D.offNecks D.centeredCoord (D.glueParam a t) r ∩
+      Quotient.mk _ ⁻¹' (D.punctured : Set (GluedCurve D.data))) :=
+  (D.isOpen_offNecks _ _ hr.det_ne_zero hr.pos).inter
+    (D.punctured.isOpen.preimage continuous_quot_mk)
 
 include hr hΦp
 
@@ -308,10 +303,10 @@ private theorem ite_hyp :
           (if Quotient.mk _ q ∈ D.punctured then Φ q else Φ ⟨D.cylinders 0, ∞⟩) := by
   intro p hp q hq e
   by_cases hpD : Quotient.mk _ p ∈ D.punctured
-  · have hqD := (mk_mem_punctured_iff_of_glueIncl_eq (hr := hr) hp hq e).1 hpD
+  · have hqD := (mk_mem_punctured_iff_of_glueIncl_eq ha hr hp hq e).1 hpD
     simp only [hpD, hqD, ↓reduceIte]
     exact hΦp p hp hpD q hq hqD e
-  · have hqD := (mk_mem_punctured_iff_of_glueIncl_eq (hr := hr) hp hq e).not.1 hpD
+  · have hqD := (mk_mem_punctured_iff_of_glueIncl_eq ha hr hp hq e).not.1 hpD
     simp only [hpD, hqD, ↓reduceIte]
 
 /-- **The punctured lift sends the image of a point to its value.** If `Φ` takes the same value at
@@ -357,10 +352,7 @@ theorem continuous_gluePuncturedLift [TopologicalSpace M]
     (D.glue a t h ha).punctured.isOpen
   rw [hq.continuous_iff, continuous_iff_continuousAt]
   rintro ⟨x, hx⟩
-  have hU : IsOpen (D.offNecks D.centeredCoord (D.glueParam a t) r ∩
-      Quotient.mk _ ⁻¹' (D.punctured : Set (GluedCurve D.data))) :=
-    (D.isOpen_offNecks _ _ hr.det_ne_zero hr.pos).inter
-      (D.punctured.isOpen.preimage continuous_quot_mk)
+  have hU := isOpen_offNecks_inter_preimage_punctured (hr := hr)
   refine ((continuousAt_glueLift_quotient_mk (ite_hyp (hr := hr) hΦp) fun p hp e ↦ ?_).comp
     continuous_subtypeVal.continuousAt :)
   have hpD := mk_mem_punctured_of_glueIncl_mem_punctured ha hr hp (by rw [e]; exact hx)
@@ -384,10 +376,7 @@ private theorem contMDiffAt_glueLift_ite
       if Quotient.mk _ p ∈ D.punctured then Φ p else Φ ⟨D.cylinders 0, ∞⟩)
         (Quotient.mk _ x')) x := by
   classical
-  have hU : IsOpen (D.offNecks D.centeredCoord (D.glueParam a t) r ∩
-      Quotient.mk _ ⁻¹' (D.punctured : Set (GluedCurve D.data))) :=
-    (D.isOpen_offNecks _ _ hr.det_ne_zero hr.pos).inter
-      (D.punctured.isOpen.preimage continuous_quot_mk)
+  have hU := isOpen_offNecks_inter_preimage_punctured (hr := hr)
   refine contMDiffAt_glueLift_quotient_mk (ite_hyp (hr := hr) hΦp) fun p hp e ↦ ?_
   have hpD := mk_mem_punctured_of_glueIncl_mem_punctured ha hr hp (by rw [e]; exact hx)
   refine ((hs p ⟨hp, hpD⟩).contMDiffAt (hU.mem_nhds ⟨hp, hpD⟩)).congr_of_eventuallyEq ?_
