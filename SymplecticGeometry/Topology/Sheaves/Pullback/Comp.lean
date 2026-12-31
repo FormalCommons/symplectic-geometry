@@ -124,7 +124,9 @@ identification (`cancel_mono`).
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_id`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
-  composite functors unfolded.
+  composite functors unfolded, and `TopCat.Sheaf.map_pullbackCompIsoOfEq_hom_naturality` and
+  `TopCat.Sheaf.map_pullbackCompIsoOfEq_inv_naturality`: the same mapped through a functor out of
+  the sheaves on `X`, such as `CategoryTheory.sheafCompose`.
 * `TopCat.Sheaf.pullback_map_pullback_map_eq_hom_app_comp` and
   `TopCat.Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map`: the same, solved for
   `f^* g^* φ` and for `h^* φ`.
@@ -711,6 +713,29 @@ theorem pullbackCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X �
     (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' =
       (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
   (pullbackCompIsoOfEq A e).inv.naturality φ
+
+/-- `pullbackCompIsoOfEq_hom_naturality` mapped through a functor `G` out of the sheaves on `X`,
+such as `CategoryTheory.sheafCompose` for a functor of the coefficients, with `G` of each
+composite split, the form in which `rw` finds it after `G` has been distributed over a
+composite. -/
+@[reassoc]
+theorem map_pullbackCompIsoOfEq_hom_naturality {B : Type*} [Category B] (G : X.Sheaf A ⥤ B)
+    {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z} (e : f ≫ g = h) {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    G.map ((pullback A f).map ((pullback A g).map φ)) ≫
+        G.map ((pullbackCompIsoOfEq A e).hom.app F') =
+      G.map ((pullbackCompIsoOfEq A e).hom.app F) ≫ G.map ((pullback A h).map φ) := by
+  simp only [← G.map_comp, pullbackCompIsoOfEq_hom_naturality]
+
+/-- `pullbackCompIsoOfEq_inv_naturality` mapped through a functor `G` out of the sheaves on `X`,
+such as `CategoryTheory.sheafCompose` for a functor of the coefficients, with `G` of each
+composite split. -/
+@[reassoc]
+theorem map_pullbackCompIsoOfEq_inv_naturality {B : Type*} [Category B] (G : X.Sheaf A ⥤ B)
+    {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z} (e : f ≫ g = h) {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    G.map ((pullback A h).map φ) ≫ G.map ((pullbackCompIsoOfEq A e).inv.app F') =
+      G.map ((pullbackCompIsoOfEq A e).inv.app F) ≫
+        G.map ((pullback A f).map ((pullback A g).map φ)) := by
+  simp only [← G.map_comp, pullbackCompIsoOfEq_inv_naturality]
 
 /-- For `f ≫ g = h`, the inverse image `f^* g^* φ` of a morphism of sheaves `φ` is its inverse
 image `h^* φ`, conjugated by the identification `f^* g^* ≅ h^*` of
