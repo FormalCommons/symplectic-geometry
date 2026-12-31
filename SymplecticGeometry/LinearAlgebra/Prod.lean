@@ -11,13 +11,14 @@ public import Mathlib.LinearAlgebra.Projection
 import SymplecticGeometry.LinearAlgebra.Projection
 
 /-!
-# Injectivity of sum maps out of a product, and submodules transverse to a factor
+# Injectivity and surjectivity of sum maps out of a product, and submodules transverse to a factor
 
 Two submodules `p` and `q` of `M` give the sum map `p.subtype.coprod q.subtype : p × q →ₗ[R] M`,
 `(x, y) ↦ x + y`. It is injective when `p` and `q` are disjoint
 (`Submodule.injective_coprod_subtype_of_disjoint`), by Mathlib's
-`LinearMap.ker_coprod_of_disjoint_range`. Tau Ceti's `Submodule.prodEquivSupOfDisjoint` packages
-the same map as an equivalence onto `p ⊔ q`.
+`LinearMap.ker_coprod_of_disjoint_range`, and surjective exactly when `p ⊔ q = ⊤`
+(`Submodule.surjective_coprod_subtype_iff`), by Mathlib's `Submodule.sup_eq_range`. Tau Ceti's
+`Submodule.prodEquivSupOfDisjoint` packages the same map as an equivalence onto `p ⊔ q`.
 
 Over a division ring `K`, a linear map `A : V →ₗ[K] W` and a vector `z : W` give the linear map
 `A.coprod (toSpanSingleton K W z) : V × K →ₗ[K] W`, `(v, t) ↦ A v + t • z`. It is injective
@@ -48,6 +49,12 @@ theorem Submodule.injective_coprod_subtype_of_disjoint {R M : Type*} [Ring R] [A
     Injective (p.subtype.coprod q.subtype) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_coprod_of_disjoint_range _ _
     (by rwa [range_subtype, range_subtype]), ker_subtype, ker_subtype, prod_bot]
+
+/-- The sum map `p × q → M`, `(x, y) ↦ x + y`, is surjective exactly when `p ⊔ q = ⊤`. -/
+theorem Submodule.surjective_coprod_subtype_iff {R M : Type*} [Ring R] [AddCommGroup M]
+    [Module R M] (p q : Submodule R M) :
+    Surjective (p.subtype.coprod q.subtype) ↔ p ⊔ q = ⊤ := by
+  rw [← LinearMap.range_eq_top, sup_eq_range]
 
 /-- Over a division ring, the map `(v, t) ↦ A v + t • z` is injective exactly when `A` is
 injective and `z` is not in the range of `A`. -/
