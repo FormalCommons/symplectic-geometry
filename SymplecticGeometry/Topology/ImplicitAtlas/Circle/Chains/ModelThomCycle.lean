@@ -54,9 +54,9 @@ space lifts $z^{\mathbb C}_R(w)$, and by the homotopy formula on absolute chains
 $a$; Tau Ceti's description of the connecting map of a short exact sequence of complexes
 of modules (`CategoryTheory.ShortComplex.ShortExact.moduleCat_δ_homologyπ`) takes the class of the
 boundary of a lift, with no sign. Radial projection onto the unit circle
-(`circleChains.complRadialProjection`, which is `Circle.radialProjection` read through `ULift`)
+(`Circle.uliftRadialProjection`, which is `Circle.radialProjection` read through `ULift`)
 is the identity on the unit circle, so after it the class is that of $a$ in $H_1(S; R)$
-(`circleChains.complRadialProjection_singularHomologyδ_modelThomCycle`).
+(`circleChains.uliftRadialProjection_singularHomologyδ_modelThomCycle`).
 The sign is fixed over every ring `R`, `ULift ℤ` included.
 
 ## Main definitions
@@ -67,8 +67,6 @@ The sign is fixed over every ring `R`, `ULift ℤ` included.
   as an additive map in `w`.
 * `SymplecticGeometry.circleChains.unitCircleToCompl`: the inclusion of the unit circle into
   $\mathbb C \setminus 0$.
-* `SymplecticGeometry.circleChains.complRadialProjection`: radial projection of
-  $\mathbb C \setminus 0$ onto the unit circle.
 
 ## Main results
 
@@ -77,8 +75,8 @@ The sign is fixed over every ring `R`, `ULift ℤ` included.
   change of coefficients.
 * `SymplecticGeometry.circleChains.singularHomologyδ_modelThomCycle`: the connecting map sends its
   class to the class of the orbit cycle of the unit circle in $\mathbb C \setminus 0$.
-* `SymplecticGeometry.circleChains.complRadialProjection_singularHomologyδ_modelThomCycle`: followed
-  by radial projection, it sends the class to that of the orbit cycle in $H_1(S)$.
+* `SymplecticGeometry.circleChains.uliftRadialProjection_singularHomologyδ_modelThomCycle`:
+  followed by radial projection, it sends the class to that of the orbit cycle in $H_1(S)$.
 
 ## References
 
@@ -373,40 +371,25 @@ theorem singularHomologyδ_modelThomCycle (w : circle.orientation ⊤) :
     (hz.trans (iCycles_moduleCatCyclesMk _ _ _ _ _ _).symm) _
     ((congrArg _ (iCycles_moduleCatCyclesMk _ _ _ _ _ _)).trans hd)
 
-/-- Radial projection $z \mapsto z / |z|$ of $\mathbb C \setminus 0$, the subspace of the pair
-`TopPair.ofSubset ({0}ᶜ)` on `ULift ℂ`, onto the unit circle `ULift Circle`: the map
-`Circle.radialProjection`, read through `ULift`. -/
-def complRadialProjection :
-    (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd ⟶
-      TopCat.of (ULift.{u} Circle) :=
-  TopCat.ofHom ⟨fun z ↦ ⟨Circle.radialProjection ⟨z.val.down, fun h ↦ z.property (ULift.ext h)⟩⟩,
-    by fun_prop⟩
-
-/-- Radial projection of $\mathbb C \setminus 0$ onto the unit circle is
-`Circle.radialProjection`, read through `ULift`. -/
-theorem complRadialProjection_apply
-    (z : (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).snd) :
-    complRadialProjection.{u} z =
-      ⟨Circle.radialProjection ⟨z.val.down, fun h ↦ z.property (ULift.ext h)⟩⟩ :=
-  TopCat.ofHom_apply _ _
-
 /-- Radial projection is the identity on the unit circle. -/
 @[simp]
-theorem unitCircleToCompl_comp_complRadialProjection :
-    unitCircleToCompl.{u} ≫ complRadialProjection.{u} = 𝟙 _ := by
+theorem unitCircleToCompl_comp_uliftRadialProjection :
+    unitCircleToCompl.{u} ≫ TopCat.ofHom Circle.uliftRadialProjection.{u} = 𝟙 _ := by
   ext z
-  rw [TopCat.comp_app, unitCircleToCompl_apply, complRadialProjection_apply, TopCat.id_app]
+  rw [TopCat.comp_app, unitCircleToCompl_apply, TopCat.ofHom_apply,
+    Circle.uliftRadialProjection_apply, TopCat.id_app]
   exact congrArg (fun z : Circle ↦ (z : ℂ)) (Circle.radialProjection_coe z.down)
 
 /-- **The connecting map on the class of the model cycle, followed by radial projection.** The
 connecting map of the pair `(ULift ℂ, ULift ℂ ∖ {0})`, followed by radial projection onto the unit
-circle (`complRadialProjection`), sends the class of the relative cycle `modelThomCycle R w` to
-the class in $H_1(S; R)$ of the orbit cycle `orbitCycle _ R 1 w`, with sign `+1`. This is
-`singularHomologyδ_modelThomCycle`, since radial projection is the identity on the unit circle. -/
-theorem complRadialProjection_singularHomologyδ_modelThomCycle
+circle (`Circle.uliftRadialProjection`), sends the class of the relative cycle
+`modelThomCycle R w` to the class in $H_1(S; R)$ of the orbit cycle `orbitCycle _ R 1 w`, with
+sign `+1`. This is `singularHomologyδ_modelThomCycle`, since radial projection is the identity on
+the unit circle. -/
+theorem uliftRadialProjection_singularHomologyδ_modelThomCycle
     (w : circle.orientation ⊤) :
     ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R)).map
-        complRadialProjection.{u}
+        (TopCat.ofHom Circle.uliftRadialProjection.{u})
       ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularHomologyδ
         (ModuleCat.of R R) 2 1 rfl
         (((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularChainComplex
@@ -422,7 +405,7 @@ theorem complRadialProjection_singularHomologyδ_modelThomCycle
   rw [singularHomologyδ_modelThomCycle, singularHomologyFunctor_obj_map_eq_homologyMap]
   refine (homologyMap_homologyπ_moduleCatCyclesMk _ _ _ _ _).trans ?_
   simp only [← ModuleCat.comp_apply, ← comp_f, ← Functor.map_comp,
-    unitCircleToCompl_comp_complRadialProjection, CategoryTheory.Functor.map_id, id_f,
+    unitCircleToCompl_comp_uliftRadialProjection, CategoryTheory.Functor.map_id, id_f,
     ModuleCat.id_apply]
 
 end SymplecticGeometry.circleChains

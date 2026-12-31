@@ -8,7 +8,9 @@ module
 public import TauCeti.Analysis.Complex.Circle.Basic
 public import TauCeti.Topology.Homotopy.Punctured.StarConvex
 import Mathlib.Analysis.Calculus.Deriv.ZPow
+import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
+import TauCeti.Topology.Homeomorph.ULift
 
 /-!
 # Radial projection of the punctured plane onto the unit circle
@@ -28,6 +30,9 @@ that is the subspace of the pair `TopPair.ofSubset {0}ᶜ`, and because its defi
 * `Circle.radialProjection`: the radial projection `ℂ ∖ {0} → Circle`.
 * `Circle.radialProjectionAt`: for a linear isometry `φ : E ≃ₗᵢ[ℝ] ℂ` and a point `p` of `E`,
   the map `E ∖ {p} → Circle`, `y ↦ φ (y - p) / |φ (y - p)|`.
+* `Circle.uliftRadialProjection`, `Circle.uliftRadialProjectionAt`: the same two maps for the
+  plane and the circle lifted to an arbitrary universe: `ULift ℂ ∖ {0} → ULift Circle` and, for
+  `φ : E ≃ₗᵢ[ℝ] ULift ℂ`, `E ∖ {p} → ULift Circle`.
 
 ## Main results
 
@@ -37,7 +42,10 @@ that is the subspace of the pair `TopPair.ofSubset {0}ᶜ`, and because its defi
   `Complex.directionFrom 0 univ` restricted to `{0}ᶜ`.
 * `Circle.coe_radialProjectionAt_apply`: `radialProjectionAt φ p y = |φ (y - p)|⁻¹ • φ (y - p)`.
 * `Circle.radialProjectionAt_refl_zero`: about `0` and through the identity of `ℂ`,
-  `radialProjectionAt` is `radialProjection`.
+  `radialProjectionAt` is `radialProjection`; `Circle.uliftRadialProjectionAt_refl_zero` is the
+  same for `ULift ℂ`.
+* `Circle.uliftRadialProjectionAt_trans_ulift_symm`: through `ULift`, `uliftRadialProjectionAt` is
+  `radialProjectionAt` followed by `ULift.up`.
 * `Complex.norm_div_norm`: `z / ‖z‖` has norm `1` for `z ≠ 0`.
 * `Complex.contDiffAt_div_norm`, `Complex.differentiableAt_div_norm`: the map `z ↦ z / ‖z‖` of
   `ℂ` to itself is smooth, and so real differentiable, away from `0`.
@@ -121,6 +129,74 @@ theorem radialProjectionAt_refl_zero :
   simp
 
 end At
+
+section ULift
+
+universe w
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Radial projection `z ↦ z / |z|` of the punctured plane `ULift ℂ ∖ {0}` onto `ULift Circle`, in
+any universe: `radialProjection`, read through `ULift`. -/
+def uliftRadialProjection : C(({0}ᶜ : Set (ULift.{w} ℂ)), ULift.{w} Circle) :=
+  ⟨fun z ↦ ⟨radialProjection ⟨z.val.down, fun h ↦ z.property (ULift.ext h)⟩⟩, by fun_prop⟩
+
+theorem uliftRadialProjection_apply (z : ({0}ᶜ : Set (ULift.{w} ℂ))) :
+    uliftRadialProjection z =
+      ⟨radialProjection ⟨z.val.down, fun h ↦ z.property (ULift.ext h)⟩⟩ :=
+  (rfl)
+
+/-- Radial projection onto `ULift Circle` sends `z` to `|z|⁻¹ • z`. -/
+@[simp]
+theorem coe_down_uliftRadialProjection_apply (z : ({0}ᶜ : Set (ULift.{w} ℂ))) :
+    ((uliftRadialProjection z).down : ℂ) = ‖(z : ULift ℂ).down‖⁻¹ • (z : ULift ℂ).down := by
+  rw [uliftRadialProjection_apply, coe_radialProjection_apply]
+
+/-- Radial projection about a point `p` of `E`, read in `ULift Circle` through a linear isometry
+`φ : E ≃ₗᵢ[ℝ] ULift ℂ`: the map `E ∖ {p} → ULift Circle`, `y ↦ φ (y - p) / |φ (y - p)|`, which is
+`uliftRadialProjection` after `y ↦ φ (y - p)`. -/
+def uliftRadialProjectionAt (φ : E ≃ₗᵢ[ℝ] ULift.{w} ℂ) (p : E) :
+    C(({p}ᶜ : Set E), ULift.{w} Circle) :=
+  uliftRadialProjection.comp
+    ⟨fun y : ({p}ᶜ : Set E) ↦
+      ⟨φ ((y : E) - p), fun h ↦ y.property (sub_eq_zero.1 (φ.map_eq_zero_iff.1 h))⟩,
+      by fun_prop⟩
+
+theorem uliftRadialProjectionAt_def (φ : E ≃ₗᵢ[ℝ] ULift.{w} ℂ) (p : E) :
+    uliftRadialProjectionAt φ p = uliftRadialProjection.comp
+      ⟨fun y : ({p}ᶜ : Set E) ↦
+        ⟨φ ((y : E) - p), fun h ↦ y.property (sub_eq_zero.1 (φ.map_eq_zero_iff.1 h))⟩,
+        by fun_prop⟩ :=
+  (rfl)
+
+/-- `uliftRadialProjectionAt φ p` sends `y` to `|φ (y - p)|⁻¹ • φ (y - p)`. -/
+@[simp]
+theorem coe_down_uliftRadialProjectionAt_apply (φ : E ≃ₗᵢ[ℝ] ULift.{w} ℂ) (p : E)
+    (y : ({p}ᶜ : Set E)) :
+    ((uliftRadialProjectionAt φ p y).down : ℂ) =
+      ‖(φ ((y : E) - p)).down‖⁻¹ • (φ ((y : E) - p)).down := by
+  rw [uliftRadialProjectionAt_def, ContinuousMap.comp_apply, coe_down_uliftRadialProjection_apply,
+    ContinuousMap.coe_mk]
+
+/-- About `0` and through the identity of `ULift ℂ`, `uliftRadialProjectionAt` is
+`uliftRadialProjection`. -/
+@[simp]
+theorem uliftRadialProjectionAt_refl_zero :
+    uliftRadialProjectionAt (LinearIsometryEquiv.refl ℝ (ULift.{w} ℂ)) 0 =
+      uliftRadialProjection := by
+  ext y
+  simp
+
+/-- Through a linear isometry `φ : E ≃ₗᵢ[ℝ] ℂ` followed by the inverse of
+`LinearIsometryEquiv.ulift`, `uliftRadialProjectionAt` is `radialProjectionAt φ` followed by
+`ULift.up`. -/
+theorem uliftRadialProjectionAt_trans_ulift_symm (φ : E ≃ₗᵢ[ℝ] ℂ) (p : E) :
+    uliftRadialProjectionAt.{w} (φ.trans (LinearIsometryEquiv.ulift ℝ ℂ).symm) p =
+      Homeomorph.ulift.symm.toContinuousMap.comp (radialProjectionAt φ p) := by
+  ext y
+  simp [LinearIsometryEquiv.ulift_symm_apply, Homeomorph.ulift_symm_apply]
+
+end ULift
 
 end Circle
 
