@@ -22,7 +22,8 @@ from Tau Ceti:
 
 It is stated under its Tau Ceti name and namespace, with Tau Ceti's statement, proof and
 docstring. The changes are these: it is public, where Tau Ceti's is `private`, since
-`SymplecticGeometry/Topology/ImplicitAtlas/RelabelProd.lean` uses it; the variables of Tau Ceti's
+`SymplecticGeometry/Topology/ImplicitAtlas/Subatlas.lean` and
+`SymplecticGeometry/Topology/ImplicitAtlas/RelabelProd.lean` use it; the variables of Tau Ceti's
 file that it does not use, and with them the `omit` line before it, are left out; and this file
 imports Tau Ceti's file in place of the imports of that file. Because of the first change, a move
 of Tau Ceti past this commit keeps this file: it can be deleted only once Tau Ceti makes this
