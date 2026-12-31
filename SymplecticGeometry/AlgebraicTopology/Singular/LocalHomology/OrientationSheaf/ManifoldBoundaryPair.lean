@@ -71,7 +71,10 @@ the choice does not matter.
   `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`) that write those as the
   stalk isomorphisms of the library's transports. The pair-to-pair stalk isomorphism is also
   `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph` for the charts of both
-  (`orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph`).
+  (`orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph`). The stalk map
+  of the pair-to-pair transport at a point `q = φ p` is read through the comparison map
+  `TopCat.Presheaf.stalkPushforward` at `p` and this stalk isomorphism
+  (`stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`).
 * `TauCeti.IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`:
   the same comparison by inverse image, `φ^* (h.orientationSheaf k) ≅ h'.orientationSheaf k`:
   `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` for the charts of both.
@@ -635,6 +638,28 @@ theorem germ_orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom_as
         (h.orientationSheaf k).presheaf.germ V (φ y) hy ≫ ψ :=
   ((reassoc_of% germ_orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
     k h h' φ V y hy) ψ).trans (Category.assoc _ _ _)
+
+/-- The stalk map of `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` at a
+point `q` of `Y` with `φ p = q`: the map from the stalk at `q` of the pushforward to its stalk at
+`φ p`, then the comparison map `TopCat.Presheaf.stalkPushforward` to the stalk at `p` of
+`h'.orientationSheaf k`, then `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` at
+`p`, and last the identification of the stalks of `h.orientationSheaf k` at `φ p` and at `q`. -/
+theorem stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
+    (p : Y') (q : Y) (hq : φ p = q) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) q).map
+        (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom.hom =
+      ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).obj
+          (h'.orientationSheaf k)).presheaf.stalkSpecializes (specializes_of_eq hq) ≫
+        TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom
+          (h'.orientationSheaf k).presheaf p ≫
+        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ p).hom ≫
+        eqToHom (congrArg (h.orientationSheaf k).presheaf.stalk hq) := by
+  rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
+  exact TopCat.Sheaf.stalkFunctor_map_iso_hom_of_homeomorph (X := TopCat.of Y') (Y := TopCat.of Y)
+    φ _ p q hq
 
 end Homeomorph
 
