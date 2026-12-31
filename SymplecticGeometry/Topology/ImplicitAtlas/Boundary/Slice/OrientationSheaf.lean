@@ -279,10 +279,10 @@ theorem regLocusBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
     ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
   -- naturality of the base change morphism of the square of slice inclusions
   have hn := congrArg (sheafCompose _ G).map
-    ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-      (𝒜.ofHom_subtypeVal_regLocusSlice_comp_regLocusBoundaryAtlasInclusion h)).naturality
+    (TopCat.Sheaf.pullbackPushforwardBaseChange_naturality (ModuleCat.{w} k)
+      (𝒜.ofHom_subtypeVal_regLocusSlice_comp_regLocusBoundaryAtlasInclusion h)
       (𝒜.regLocusBoundaryOrientationSheafIso k J hfJ).hom)
-  simp only [Functor.comp_map, Functor.map_comp] at hn
+  simp only [Functor.map_comp] at hn
   rw [reassoc_of% hn, TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc]
   -- the naturality of the slice isomorphisms along `regLocusBoundaryHomeomorph`, solved for the
   -- slice isomorphism of the boundary atlas
