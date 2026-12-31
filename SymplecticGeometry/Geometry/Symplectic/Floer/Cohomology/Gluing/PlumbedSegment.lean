@@ -43,10 +43,9 @@ moved domain has the gluing parameters of `x.domain`
 (`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). Read on the tree
 `c.fibreTree (x.b α)` along `x.φ α` followed by `c.fibreTreeIso (x.b α)`, this gives, for the
 gluing parameters of the segment multiplied by `ε⁻²`, the identity that the hypothesis `hτ` of
-`StableCurve.TreeCurve.Iso.smoothing` asks for at each flag
+`StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso` asks for at each flag
 (`Floer.ThickenedTrajectory.GluingParam.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`). That
-hypothesis is stated along the edge map of a tree isomorphism, so the identity is not `hτ`
-itself: it is the hypothesis on the gluing parameters of the comparison along
+identity is `hτ` for the isomorphism of Serre graphs
 `Floer.ThickenedTrajectory.GluingParam.fibreTreeSerreGraphIso`, below, whose map on nodes is this
 map of flags.
 
@@ -294,12 +293,11 @@ the nodes of the segment of the moved domain `g.deformDomain` between `g.deformS
 `deformSegmentFlagEquiv`, `x.φ α` and `c.fibreTreeIso (x.b α)`. The gluing parameters
 `p.2.1 ∘ (c.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm` of the plumbed tree of the regluing
 parameter `p = x.reglueParam α g x'` at the image of a node `f` are those of the segment at `f`
-multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the hypothesis on the gluing parameters
-of the comparison of the two smoothings along `fibreTreeSerreGraphIso`, whose map on nodes is
-this map of flags, for the segment with its gluing parameters multiplied by `ε⁻²`. It is not the
-hypothesis `hτ` of `StableCurve.TreeCurve.Iso.smoothing`, which is stated along a tree
-isomorphism: moving the special points changes their cross ratios, so in general no tree
-isomorphism has this map on flags. -/
+multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the hypothesis `hτ` of
+`StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso` along `fibreTreeSerreGraphIso`, whose map on
+nodes is this map of flags, for the segment with its gluing parameters multiplied by `ε⁻²`.
+Moving the special points changes their cross ratios, so in general no tree isomorphism has this
+map on flags. -/
 theorem reglueGlue_comp_edgeEquiv_symm_fibreTreeIso
     (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
     (f : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)

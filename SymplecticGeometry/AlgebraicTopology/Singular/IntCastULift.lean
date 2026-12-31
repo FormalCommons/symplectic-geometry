@@ -276,9 +276,11 @@ theorem uliftIntCastChainsHom_simplexChain (X : TopCat.{v}) {n : ℕ} (σ : (toS
         (m.down : R) := by
   rw [uliftIntCastChainsHom_apply]
   -- The universe lift of the chain of `σ` with coefficient `m` is the universe lift of the
-  -- inclusion of the summand of `σ`, applied to `ULift.up m`; both are `ULift.up` of the same
-  -- chain, which `ModuleCat.uliftFunctor_map` only states through `ULift.moduleEquiv`. Likewise
-  -- the restriction of scalars of the summand of the lifted simplex is that summand, whose
+  -- inclusion of the summand of `σ`, applied to `ULift.up m`, by `ModuleCat.uliftFunctor_map_up`.
+  refine (congrArg ((uliftIntCastChainMap R X).f n).hom
+    (ModuleCat.uliftFunctor_map_up ((toSSet.obj X).ιChainComplex
+      (R := ModuleCat.of (ULift.{v} ℤ) (ULift.{v} ℤ)) σ) m).symm).trans ?_
+  -- The restriction of scalars of the summand of the lifted simplex is that summand, whose
   -- target `TauCeti.singularChains` unfolds to chains of `toSSet.obj _` only by `Functor.obj`.
   refine (congrArg (fun φ ↦ φ.hom (ULift.up m :
     (ModuleCat.uliftFunctor.{u} (ULift.{v} ℤ)).obj (ModuleCat.of _ (ULift.{v} ℤ))))

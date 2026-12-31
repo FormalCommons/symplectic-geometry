@@ -487,9 +487,9 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
     (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)]
   simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id_app_assoc]
   -- the naturality of the identification `j_* ≅ ι_* θ_*`
-  rw [(TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) _).inv.naturality_assoc]
+  rw [TopCat.Sheaf.pushforwardCompIsoOfEq_inv_naturality_assoc]
   congr 1
-  rw [Functor.comp_map, ← Functor.map_comp]
+  rw [← Functor.map_comp]
   congr 1
   rw [← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 

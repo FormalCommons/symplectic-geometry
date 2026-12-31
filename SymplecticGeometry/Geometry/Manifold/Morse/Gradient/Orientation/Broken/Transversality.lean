@@ -202,9 +202,7 @@ theorem exists_basis_ker_mkQL_comp_mfderiv_comp_inverse_mfderiv_comp_subtypeL_an
             (hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hz₀e'
               hz₀.2))
           ((Module.finrank_eq_card_basis b₀).trans (Fintype.card_fin k))
-          ((hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hz₀e'
-            hz₀.2).finrank_eq.symm.trans
-            (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz₀.2)) =
+          (finrank_quotient_of_isSliceChart_stableSet hq he' hslice hz₀e' hz₀.2) =
         Orientation.map _ D
           (Orientation.reindex ℝ _ (finCongr hk) (unstableSetOrientation g hf hr or hz₀.1)) := by
   have hle := span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet (g := g) hf
