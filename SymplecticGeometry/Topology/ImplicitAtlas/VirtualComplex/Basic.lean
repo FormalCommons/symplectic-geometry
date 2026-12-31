@@ -29,6 +29,10 @@ the naturality and vanishing lemmas of the latter apply to it.
 * `TauCeti.ImplicitAtlas.Core.globalTrace_eq_intervalDiagramTotalDesc`: the global trace is the
   map out of the flag total induced by the partial traces.
 
+The instance `TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_obj_obj` bounds the
+cochain degrees of the partial virtual complexes `R_IJ` by `d + m_B`, where `m_B = dim E_B`, the
+degree at which their flag total is formed.
+
 ## References
 
 * J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -54,6 +58,15 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   {X : Type u} [TopologicalSpace X]
   {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {k : Type u} [CommRing k]
   {hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)} {d : ℤ}
+
+/-- The partial virtual complexes of `B` in virtual dimension `d` are concentrated in the cochain
+degrees `≤ d + m_B`, as complexes of invariant chains. -/
+instance isStrictlyLE_partialVirtualDiagram_obj_obj (B : Finset A)
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (((𝒜.partialVirtualDiagram k hΓ d B).obj x).obj K).IsStrictlyLE
+      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) := by
+  rw [partialVirtualDiagram_obj, partialVirtualComplex, Functor.comp_obj]
+  exact isStrictlySupported_invariantChainsFunctor_obj k B _ _
 
 /-- Tau Ceti's inclusion of the top partial complex `R_BB` into the virtual cochain complex
 (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`) is the inclusion of the vertex `⊤ = B` into the

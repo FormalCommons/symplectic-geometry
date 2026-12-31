@@ -19,7 +19,7 @@ public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
-import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Cone
 
 /-!
