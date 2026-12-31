@@ -192,13 +192,10 @@ theorem eventually_mem_offNecks_diff_zeroFlagPoints_of_mem_core {ρ₀ : ℝ} (h
           g.deformDomain.zeroFlagPoints g.deformDomain.specialVector
             (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) := by
   -- The gluing parameters tend to `0`, so eventually they are small against `r f * ρ₀`.
-  have hτ : Tendsto (fun g : x.GluingParam ↦ x.domain.glueParam g.breakParam g.nodeParam)
-      (nearZero x) (𝓝 0) :=
-    x.domain.tendsto_glueParam.comp
-      ((tendsto_breakParam_nearZero x).prodMk_nhds (tendsto_nodeParam_nearZero x))
   have hsmall : ∀ᶠ g in nearZero x, ∀ f,
       ‖x.domain.glueParam g.breakParam g.nodeParam f‖ < r f * ρ₀ :=
-    Filter.eventually_all.2 fun f ↦ (tendsto_pi_nhds.1 hτ f).norm.eventually
+    Filter.eventually_all.2 fun f ↦
+      (tendsto_pi_nhds.1 (tendsto_glueParam_nearZero x) f).norm.eventually
       (gt_mem_nhds (by rw [Pi.zero_apply, norm_zero]; exact mul_pos (hr f) hρ₀))
   filter_upwards [hsmall] with g hs v z hz
   rw [glueParam_deformDomain]

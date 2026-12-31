@@ -35,8 +35,8 @@ the only structure for which `orientationRelBoundarySheafIso` is equivariant
 `SymplecticGeometry.eq_orientationRelBoundarySheafEquivariantStructure_of_isHom`).
 
 The isomorphism of `g` is also the transport
-`SymplecticGeometry.orientationRelBoundarySheafPushforwardIso` of the relative orientation sheaf
-along the homeomorphism `ρ g`
+`SymplecticGeometry.orientationRelBoundarySheafPushforwardIsoOfHomeomorph` of the relative
+orientation sheaf along the homeomorphism `ρ g`
 (`SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso`).
 Both are followed by the morphism `𝔬_rel ⟶ 𝔬_M`, a monomorphism, to the same morphism: the
 pushforward of `𝔬_rel ⟶ 𝔬_M` followed by the isomorphism of `g` of `𝔬_M`. For the first, this
@@ -184,31 +184,23 @@ theorem eq_orientationRelBoundarySheafEquivariantStructure_of_isHom
 
 /-- **The equivariant structure of the relative orientation sheaf is the transport along the
 action.** The isomorphism of `g` of `orientationRelBoundarySheafEquivariantStructure` is the
-transport `orientationRelBoundarySheafPushforwardIso` of the relative orientation sheaf along the
-homeomorphism `ρ g`, preceded by the identification `TopCat.Sheaf.pushforwardEq` of the
-pushforwards along `TopCat.actionHom ρ g = (TopCat.isoOfHomeo (ρ g)).hom` and along
-`TopCat.ofHom (ρ g).toContinuousMap`. -/
+transport `orientationRelBoundarySheafPushforwardIsoOfHomeomorph` of the relative orientation sheaf
+along the homeomorphism `ρ g`. -/
 theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso (g : G) :
     ((orientationRelBoundarySheafEquivariantStructure k M hf ρ).iso g).hom =
-      ((TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
-          (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of M) (ρ g))).hom.app
-          (orientationRelBoundarySheaf k M hf) ≫
-        (orientationRelBoundarySheafPushforwardIso k hf (ρ g).toContinuousMap
-          (ρ g).isHomeomorph).hom).hom := by
+      (orientationRelBoundarySheafPushforwardIsoOfHomeomorph k hf (ρ g)).hom.hom := by
   -- both sides followed by the monomorphism `𝔬_rel ⟶ 𝔬_M` are the pushforward of
   -- `𝔬_rel ⟶ 𝔬_M` followed by the isomorphism of `g` of the orientation sheaf, by
   -- `isHom_orientationRelBoundarySheafToOrientationSheaf` and
   -- `orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph`
-  -- `refine` and `exact`, not `rw`: the right side has the proof `(ρ g).isHomeomorph`, whose
-  -- type is `IsHomeomorph (ρ g).toContinuousMap` only on unfolding the coercion, so `rw` cannot
-  -- match terms that contain it
   refine (cancel_mono (orientationRelBoundarySheafToOrientationSheaf k M hf).hom).1 ?_
-  have h := ((isHom_orientationRelBoundarySheafToOrientationSheaf k M hf ρ).comm g).symm
-  rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom] at h
-  have h2 := orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph k hf (ρ g)
-  -- `exact`: `TopCat.Sheaf.forget` maps a morphism of sheaves to its underlying morphism of
-  -- presheaves by definition, and the pushforward of sheaves is that of presheaves
-  exact h.trans (congrArg InducedCategory.Hom.hom ((Category.assoc _ _ _).trans h2)).symm
+  rw [← (isHom_orientationRelBoundarySheafToOrientationSheaf k M hf ρ).comm g,
+    orientationSheafEquivariantStructure_iso_hom]
+  -- `exact`: the pushforward of a morphism of sheaves is that of presheaves, and the sources of
+  -- the composites are the pushforwards of sheaves and of presheaves, which agree by definition
+  -- but not syntactically, so `rw` cannot match them
+  exact (congrArg InducedCategory.Hom.hom
+    (orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph k hf (ρ g))).symm
 
 /-- **The action of the equivariant structure of the relative orientation sheaf on components
 at compact sets.** For `g : G`, an open `V ⊆ M`, a compact `K ⊆ V` and a compact
@@ -234,20 +226,14 @@ theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_app_kRestrict (g
           ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V) L hL ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) (ρ g).toContinuousMap hKL
           (Module.finrank ℝ E) := by
-  -- `refine` and `exact`, not `rw`, for the reason given in the proof of
-  -- `orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso`; the components of
-  -- a composite of morphisms of sheaves are the composites of the components by definition
-  have h := NatTrans.congr_app
-    (orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso k M hf ρ g) (op V)
-  refine (eq_whisker h _).trans ((Category.assoc _ _ _).trans ((whisker_eq _
-    (orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict k hf _ _ V K hK L hL
-      hKL)).trans ?_))
-  -- the identification of the two pushforwards is an `eqToHom` on sections over `V`
-  have hA := congrArg (fun φ ↦ φ.hom.app (op V)) (TopCat.Sheaf.pushforwardEq_hom_app
-    (C := ModuleCat.{w} k) (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of M) (ρ g))
-    (orientationRelBoundarySheaf k M hf))
-  simp only [ObjectProperty.eqToHom_hom, eqToHom_app] at hA
-  exact (eq_whisker hA _).trans (eqToHom_trans_assoc _ _ _)
+  -- `exact`: the components of the two sides are morphisms out of the sections of the pushforwards
+  -- of presheaves and of sheaves, which agree by definition but not syntactically, so `rw` cannot
+  -- match them
+  exact (eq_whisker (NatTrans.congr_app
+    (orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso k M hf ρ g)
+      (op V)) _).trans
+    (orientationRelBoundarySheafPushforwardIsoOfHomeomorph_hom_app_kRestrict k hf (ρ g) V K hK L
+      hL hKL)
 
 end SymplecticGeometry
 
