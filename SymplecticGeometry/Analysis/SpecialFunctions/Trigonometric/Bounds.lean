@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
+import TauCeti.Algebra.Ring.Parity
 
 /-!
 # A lower bound for the sine
@@ -44,7 +45,7 @@ theorem one_half_le_sign_mul_sin {x : ℝ} (h₁ : π / 6 ≤ |x|) (h₂ : |x| �
 theorem one_half_le_neg_one_pow_mul_sign_mul_sin_add_nat_mul_pi {x : ℝ} (h₁ : π / 6 ≤ |x|)
     (h₂ : |x| ≤ 5 * π / 6) (i : ℕ) :
     1 / 2 ≤ (-1) ^ i * (SignType.sign x : ℝ) * sin (x + i * π) := by
-  have hsq : ((-1 : ℝ) ^ i) * (-1) ^ i = 1 := by rw [← mul_pow, neg_one_mul, neg_neg, one_pow]
+  have hsq : ((-1 : ℝ) ^ i) * (-1) ^ i = 1 := TauCeti.neg_one_pow_mul_neg_one_pow i
   have key : (-1 : ℝ) ^ i * (SignType.sign x : ℝ) * ((-1) ^ i * sin x) =
       (SignType.sign x : ℝ) * sin x := by
     linear_combination ((SignType.sign x : ℝ) * sin x) * hsq
