@@ -120,7 +120,8 @@ of the square of pullback isomorphisms.
 
 * `SymplecticGeometry.orientationSheafEquivariantStructure`: the equivariant structure, whose
   isomorphism of `g` is the transport along `ρ g`
-  (`SymplecticGeometry.orientationSheafEquivariantStructure_iso`), which on germs is the stalk
+  (`SymplecticGeometry.orientationSheafEquivariantStructure_iso`, and as a morphism of presheaves
+  `SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom`), which on germs is the stalk
   isomorphism of `ρ g`
   (`SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_germ`).
 * `SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`: its action on the stalk
@@ -241,6 +242,18 @@ theorem orientationSheafEquivariantStructure_iso {G : Type*} [Monoid G] (ρ : G 
       (TopCat.Sheaf.forget _ _).mapIso (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)) :=
   (rfl)
 
+/-- The isomorphism of `g` of the equivariant structure of the orientation sheaf is, as a morphism
+of presheaves, the underlying morphism of presheaves of the transport
+`orientationSheafPushforwardIsoOfHomeomorph` of the orientation sheaf along `ρ g`. -/
+theorem orientationSheafEquivariantStructure_iso_hom {G : Type*} [Monoid G]
+    (ρ : G →* (M ≃ₜ M)) (g : G) :
+    ((orientationSheafEquivariantStructure k I ρ).iso g).hom =
+      (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)).hom.hom := by
+  rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom]
+  -- `TopCat.Sheaf.forget` maps a morphism of sheaves to its underlying morphism of presheaves by
+  -- definition; this lemma states that once, so that its uses need no unfolding
+  rfl
+
 /-- On germs, the isomorphism of `g` of the equivariant structure of the orientation sheaf is the
 stalk isomorphism of `ρ g`: the isomorphism of `g` over `V` followed by the germ at `ρ g y` is
 the germ at `y` over `(ρ g)⁻¹ V` followed by `orientationSheafStalkIsoOfHomeomorph` of `ρ g` at
@@ -253,7 +266,7 @@ theorem orientationSheafEquivariantStructure_iso_hom_app_germ {G : Type*} [Monoi
       (orientationSheaf k M I).presheaf.germ
           ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V) y hy ≫
         (orientationSheafStalkIsoOfHomeomorph k I I (ρ g) y).hom := by
-  rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom]
+  rw [orientationSheafEquivariantStructure_iso_hom]
   exact (germ_orientationSheafStalkIsoOfHomeomorph_hom k I I (ρ g) V y hy).symm
 
 /-- For `g` fixing `x`, the action of `g` on the stalk at `x` of the orientation sheaf, through
