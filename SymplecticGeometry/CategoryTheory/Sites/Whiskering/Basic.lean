@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
+public import SymplecticGeometry.CategoryTheory.Monoidal.Closed.IsoUnit
 
 /-!
 # Composing a sheaf with a functor: whiskering, composites, and internal homs
@@ -20,9 +21,10 @@ composing with `G` and then with `G'`, by an isomorphism that is the identity on
 For a closed monoidal category `A` and a sheaf `F` with values in `A`, composing `F` with the
 internal hom functor `ihom (𝟙_ A)` gives `F` back, by Mathlib's natural isomorphism
 `MonoidalClosed.unitNatIso : 𝟭 A ≅ ihom (𝟙_ A)`; so does composing it with `ihom L` for an object
-`L` isomorphic to the unit. The forms on sections of these isomorphisms for sheaves of modules
-are in `SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat`, so that this file does not
-depend on the theory of modules.
+`L` isomorphic to the unit, by `MonoidalClosed.unitNatIsoOfIsoUnit`. The forms on sections of
+these isomorphisms for sheaves of modules are in
+`SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat`, so that this file does not depend
+on the theory of modules.
 Composing with the internal hom out of a tensor product `x ⊗ y` is composing with `ihom x` and
 then with `ihom y`, by internal currying (`MonoidalClosed.ihomCurryNatIso`). For three objects,
 the two ways of currying agree up to the associator of `A`.
@@ -70,6 +72,9 @@ the two ways of currying agree up to the associator of `A`.
   `MonoidalClosed.ihomCompIhomIso`. By
   `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_eq`, it is uncurrying, precomposing
   with the braiding and currying again.
+* `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_symm`: for a symmetric `A`, the exchanges
+  `sheafComposeIhomCompIhomIso x y` and `sheafComposeIhomCompIhomIso y x` are inverse to each
+  other.
 * `Sheaf.sheafCompose_map_sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app`,
   `Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app`:
   `sheafComposeIhomCompIhomIso x y` is natural in `x` and in `y`, as the exchange of internal homs
@@ -211,18 +216,16 @@ variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] {L : A
 
 /-- For an object `L` with an isomorphism `e : L ≅ 𝟙_ A` to the unit, composing sheaves with the
 internal hom functor `ihom L` is the identity functor: the component at a sheaf `F` is, on
-presheaves, the inverse of `MonoidalClosed.internalHom.mapIso e.op : ihom (𝟙_ A) ≅ ihom L`
-followed by the inverse of `MonoidalClosed.unitNatIso`, whiskered by `F`. Unlike
-`sheafComposeIhomUnitIso`, this needs no `HasSheafCompose` instance for `ihom (𝟙_ A)`. -/
-def sheafComposeIhomIsoOfIsoUnit (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)] :
+presheaves, the inverse of `MonoidalClosed.unitNatIsoOfIsoUnit e : 𝟭 A ≅ ihom L`, whiskered by
+`F`. Unlike `sheafComposeIhomUnitIso`, this needs no `HasSheafCompose` instance for
+`ihom (𝟙_ A)`. -/
+noncomputable def sheafComposeIhomIsoOfIsoUnit (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)] :
     sheafCompose J (ihom L) ≅ 𝟭 (Sheaf J A) :=
-  sheafComposeIsoOfIsoId J
-    ((MonoidalClosed.internalHom.mapIso e.op).symm ≪≫ MonoidalClosed.unitNatIso.symm)
+  sheafComposeIsoOfIsoId J (MonoidalClosed.unitNatIsoOfIsoUnit e).symm
 
 theorem sheafComposeIhomIsoOfIsoUnit_def (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)] :
     sheafComposeIhomIsoOfIsoUnit (J := J) e =
-      sheafComposeIsoOfIsoId J
-        ((MonoidalClosed.internalHom.mapIso e.op).symm ≪≫ MonoidalClosed.unitNatIso.symm) :=
+      sheafComposeIsoOfIsoId J (MonoidalClosed.unitNatIsoOfIsoUnit e).symm :=
   (rfl)
 
 @[simp]
@@ -230,16 +233,18 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app (e : L ≅ 𝟙_ A) [J.HasS
     (F : Sheaf J A) (U : Cᵒᵖ) :
     ((sheafComposeIhomIsoOfIsoUnit e).hom.app F).hom.app U =
       (MonoidalClosed.pre e.inv).app (F.obj.obj U) ≫
-        MonoidalClosed.unitNatIso.inv.app (F.obj.obj U) :=
-  (rfl)
+        MonoidalClosed.unitNatIso.inv.app (F.obj.obj U) := by
+  rw [sheafComposeIhomIsoOfIsoUnit_def, sheafComposeIsoOfIsoId_hom_app_hom_app, Iso.symm_hom,
+    MonoidalClosed.unitNatIsoOfIsoUnit_inv, NatTrans.comp_app]
 
 @[simp]
 theorem sheafComposeIhomIsoOfIsoUnit_inv_app_hom_app (e : L ≅ 𝟙_ A) [J.HasSheafCompose (ihom L)]
     (F : Sheaf J A) (U : Cᵒᵖ) :
     ((sheafComposeIhomIsoOfIsoUnit e).inv.app F).hom.app U =
       MonoidalClosed.unitNatIso.hom.app (F.obj.obj U) ≫
-        (MonoidalClosed.pre e.hom).app (F.obj.obj U) :=
-  (rfl)
+        (MonoidalClosed.pre e.hom).app (F.obj.obj U) := by
+  rw [sheafComposeIhomIsoOfIsoUnit_def, sheafComposeIsoOfIsoId_inv_app_hom_app, Iso.symm_inv,
+    MonoidalClosed.unitNatIsoOfIsoUnit_hom, NatTrans.comp_app]
 
 end IsoUnit
 
@@ -352,6 +357,31 @@ theorem sheafComposeIhomCompIhomIso_hom_app_eq
   simp [sheafCompose_map_app_hom, MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry]
 
 end Swap
+
+section SwapSymmetric
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] [SymmetricCategory A]
+  (x y : A) [J.HasSheafCompose (ihom x)] [J.HasSheafCompose (ihom y)]
+
+/-- For a symmetric `A`, the inverse of the exchange of sheaves of internal homs
+`sheafComposeIhomCompIhomIso x y` is the exchange `sheafComposeIhomCompIhomIso y x`, as
+`MonoidalClosed.ihomCompIhomIso_inv` says on sections. -/
+@[simp]
+theorem sheafComposeIhomCompIhomIso_inv :
+    (sheafComposeIhomCompIhomIso (J := J) x y).inv = (sheafComposeIhomCompIhomIso y x).hom := by
+  ext F : 2
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  simp
+
+/-- For a symmetric `A`, the exchanges of sheaves of internal homs
+`sheafComposeIhomCompIhomIso x y` and `sheafComposeIhomCompIhomIso y x` are inverse to each
+other. -/
+@[simp]
+theorem sheafComposeIhomCompIhomIso_symm :
+    (sheafComposeIhomCompIhomIso (J := J) x y).symm = sheafComposeIhomCompIhomIso y x :=
+  Iso.ext (sheafComposeIhomCompIhomIso_inv x y)
+
+end SwapSymmetric
 
 section SwapNaturality
 
