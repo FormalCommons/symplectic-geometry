@@ -72,7 +72,8 @@ subsequence serves all the lifts.
   the root components at a point that does not bubble, joined along a subsequence into one tree
   that carries the non-constant spheres of the given families and contains each given tree as a
   full subtree, every level of which is a level of a given tree or a constant level of a tree of
-  rescaled differences of the given lifts.
+  rescaled differences of the given lifts, with the constant sphere at the value of the limit
+  cylinder at its base point.
 * `Trajectory.exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_parent_eq_none`:
   the same at every lift of the point at once, along one refinement of a given subsequence along
   which the levels of the given trees are accounted for.
@@ -129,7 +130,8 @@ correspond one to one, maps included, to those of all the families `W a` togethe
 each `S a` is a full subtree, with its spheres, through `ιS a` (`IsFullSubtreeEmbedding`), such
 that every level of `R` is the image of a level of some `S a`, or a constant level of a tree of
 rescaled differences along `φ` whose points are among the `y a` with `P a`
-(`BubbleLevelTree.IsConstRescaledLevel`).
+(`BubbleLevelTree.IsConstRescaledLevel`), whose constant sphere takes the value of `w` at the
+base point of that tree.
 
 In the proof, a single tree `S a` is pinned at `(s₀, t₁)`; when at least two components have
 `P`, `R` is the tree of rescaled differences of their points `y a` with its leaves replaced by
@@ -160,8 +162,8 @@ theorem exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
       R.IsStableAttached U (w (s₀, t₁)) ∧ (∀ X, Q (U X)) ∧ HasSameSpheres U (Sigma.uncurry W) ∧
       (∀ a, R.IsFullSubtreeEmbedding U (S a) (V a) (ιS a)) ∧
       ∀ X, (∃ a c, ιS a c = X) ∨
-        R.IsConstRescaledLevel U φ (fun (_ : Unit) z ↦ ∃ a, P a ∧ y a = z) (fun _ _ _ ↦ True)
-          X := by
+        R.IsConstRescaledLevel U φ (fun (_ : Unit) z ↦ ∃ a, P a ∧ y a = z)
+          (fun _ wQ m ↦ m = w wQ) X := by
   classical
   -- The value of the limit cylinder at `(s₀, t₁)` is that of every limit sphere at `∞`.
   have hw₀ (a : s) : (L a).w₀ ∞ = w (s₀, t₁) :=
@@ -188,7 +190,7 @@ theorem exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
     rcases hlev X with ⟨a, i, h⟩ | h <;> rw [h]
     exacts [(hS a).2.1 i, hQ _]
   · exact (hcov X).imp_right
-      (·.mono id (fun _ _ ⟨a, h⟩ ↦ ⟨a.val, a.property, h⟩) fun _ _ _ _ ↦ trivial)
+      (·.mono id (fun _ _ ⟨a, h⟩ ↦ ⟨a.val, a.property, h⟩) fun _ _ _ ⟨hq, hm⟩ ↦ hq ▸ hm)
 
 /-- **The given trees of the root components joined at every lift of a point that does not
 bubble, along one refinement.** Take the setting of
@@ -200,13 +202,15 @@ point, that is with `z.1 = s₀` and `z.2` equal to `t₁` modulo `1`, there is 
 `z` as in that theorem, whose root sphere takes the value `w z` at `∞`, in which each `S a` is a
 full subtree, and every level of which is the image of a level `c` of some `S a` with `Q' a c`,
 or a constant level of a tree of rescaled differences along `Ψ ∘ φ` whose points are among the
-lifts `y a + (z - (s₀, t₁))` with `P a`, or come from the sources `Y a`.
+lifts `y a + (z - (s₀, t₁))` with `P a`, and whose constant sphere then takes the value of `w`
+at the base point of that tree, or come from the sources `Y a`.
 
 The trees are joined once, at `(s₀, t₁)`, from the data read along `Ψ`
 (`SphereBubbleTreeLimit.compStrictMono`); the joined tree is pinned at `z`
 (`BubbleLevelTree.recenter`), and the constant levels of its tree of rescaled differences are
-carried to the translated lifts (`BubbleLevelTree.IsConstRescaledLevel.add_const`) and back to
-the indexing of `x` (`BubbleLevelTree.IsConstRescaledLevel.of_comp`). -/
+carried to the translated lifts (`BubbleLevelTree.IsConstRescaledLevel.add_const`), where `w`
+takes the same values by its periodicity, and back to the indexing of `x`
+(`BubbleLevelTree.IsConstRescaledLevel.of_comp`). -/
 theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_parent_eq_none
     (L : ∀ a, SphereBubbleTreeLimit e (δ a) (η a) x (v a) (g a))
     (hL : ∀ a, (0 : ℝ × ℝ) ∉ (L a).atInfty.Z)
@@ -236,7 +240,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
       ∀ X, (∃ a c, Q' a c ∧ ιS a c = X) ∨
         R.IsConstRescaledLevel U (Ψ ∘ φ) (Sum.elim
           (fun (_ : Unit) z' ↦ ∃ a, P a ∧ (fun k ↦ y a k + (z - (s₀, t₁))) = z')
-          fun r : Σ a, ρ a ↦ Y r.1 r.2) (fun _ _ _ ↦ True) X := by
+          fun r : Σ a, ρ a ↦ Y r.1 r.2)
+          (Sum.elim (fun (_ : Unit) wQ m ↦ m = w wQ) fun _ _ _ ↦ True) X := by
   have hΨ' : Tendsto Ψ atTop atTop := hΨ.tendsto_atTop
   obtain ⟨φ, hφ, R₀, U, ιS, hR, hUQ, hUW, hfull, hcov⟩ :=
     exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none (x := fun k ↦ x (Ψ k))
@@ -250,9 +255,12 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
   refine ⟨φ, hφ, fun z hz₁ hz₂ ↦ ?_⟩
   -- `z` is `(s₀, t₁)` translated by an integer `n` in the second coordinate.
   obtain ⟨n, hn⟩ := UnitAddCircle.coe_eq_coe_iff.1 hz₂
-  have hwz : w (s₀, t₁) = w z := by
-    rw [← Function.apply_add_int_mul_of_periodic hper n s₀ t₁, mul_one, ← hn, add_sub_cancel,
-      ← hz₁]
+  -- `w` takes the same value at points that differ by `z - (s₀, t₁)`.
+  have hwv (p : ℝ × ℝ) : w (p + (z - (s₀, t₁))) = w p := by
+    obtain ⟨p₁, p₂⟩ := p
+    rw [← Function.apply_add_int_mul_of_periodic hper n p₁ p₂, mul_one, ← hn, ← hz₁]
+    exact congrArg w (Prod.ext (by simp) (by simp))
+  have hwz : w (s₀, t₁) = w z := by rw [← hwv, add_sub_cancel]
   refine ⟨R₀.recenter z, U, ιS, (BubbleLevelTree.isStableAttached_recenter_iff z).2
     ⟨hR.isAttached, hR.apply_root_infty.trans hwz, hR.isStable⟩, hUQ, hUW,
     fun a ↦ (BubbleLevelTree.isFullSubtreeEmbedding_recenter_left_iff z).2 (hfull a),
@@ -270,10 +278,10 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
     exact .inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff z).2
       ((hX.add_const id (z - (s₀, t₁))
         (Y' := fun (_ : Unit) z' ↦ ∃ a, P a ∧ (fun k ↦ y a (Ψ k) + (z - (s₀, t₁))) = z')
-        (V' := fun _ _ _ ↦ True) (fun _ _ ⟨a, ha, h⟩ ↦ ⟨a, ha, h ▸ rfl⟩)
-        fun _ _ _ _ ↦ trivial).of_comp hΨ.injective (fun _ ↦ Sum.inl ())
+        (V' := fun _ wQ m ↦ m = w wQ) (fun _ _ ⟨a, ha, h⟩ ↦ ⟨a, ha, h ▸ rfl⟩)
+        fun _ _ _ hm ↦ hm.trans (hwv _).symm).of_comp hΨ.injective (fun _ ↦ Sum.inl ())
         (fun _ _ ⟨a, ha, h⟩ ↦ ⟨fun k ↦ y a k + (z - (s₀, t₁)), h ▸ rfl, a, ha, rfl⟩)
-        fun _ _ _ _ ↦ trivial))
+        fun _ _ _ hm ↦ hm))
 
 end Trajectory
 
