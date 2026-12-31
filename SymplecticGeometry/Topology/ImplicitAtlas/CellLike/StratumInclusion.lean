@@ -1337,9 +1337,8 @@ def partialVirtualDiagramIicInclusion (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : 
     (fun I {_} hJB ↦ σ.deformationIicInclusion_deformationAction h I hJB)
     (fun I {_} hJB _ ↦ σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB
       fun _ hx ↦ by simpa using hx)
-    (fun hII' hI'J' hJ'J hJB p ↦
-      σ.deformationIicInclusion_deformationMap h hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0)
-    hΓ n
+    (fun hII' hI'J' hJ'J hJB p ↦ σ.deformationIicInclusion_deformationMap h hII'
+      (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) hΓ n
 
 /-- The map of interval diagrams of nested closed strata is the map of partial virtual diagrams
 along supports of the inclusions of deformation spaces, for the maps of compact sets
@@ -1358,10 +1357,8 @@ theorem partialVirtualDiagramIicInclusion_def (hΓ : ∀ α, IsUnit (Nat.card (�
         (fun I {_} hJB ↦ σ.deformationIicInclusion_deformationAction h I hJB)
         (fun I {_} hJB _ ↦ σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB
           fun _ hx ↦ by simpa using hx)
-        (fun hII' hI'J' hJ'J hJB p ↦
-          σ.deformationIicInclusion_deformationMap h hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p
-            0)
-        hΓ n :=
+        (fun hII' hI'J' hJ'J hJB p ↦ σ.deformationIicInclusion_deformationMap h hII'
+          (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) hΓ n :=
   (rfl)
 
 -- Not `@[simp]`, for the reason given at `TauCeti.ImplicitAtlas.Core.Shrinking.
