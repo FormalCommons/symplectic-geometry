@@ -128,9 +128,10 @@ restriction to `U ⊓ V`, the proof follows.
   of `g` at `f x`, followed by `TopCat.Presheaf.stalkPushforward`.
 * `TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map_comp_stalkPushforward`: for any
   `f`, the transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` is an isomorphism when, at every `x`, the
-  stalk map of `g` at `f x` followed by `TopCat.Presheaf.stalkPushforward` is one; and
-  `TopCat.Sheaf.pullbackIsoOfIsIsoStalkFunctorMapCompStalkPushforward`: the resulting isomorphism
-  `f^* F ≅ G`.
+  stalk map of `g` at `f x` followed by `TopCat.Presheaf.stalkPushforward` is one, and
+  conversely (`TopCat.Sheaf.isIso_stalkFunctor_map_comp_stalkPushforward_of_isIso_homEquiv_symm`);
+  and `TopCat.Sheaf.pullbackIsoOfIsIsoStalkFunctorMapCompStalkPushforward`: the resulting
+  isomorphism `f^* F ≅ G`.
 * `TopCat.Sheaf.stalkFunctor_map_homEquiv_symm`: for an inducing `f`, the stalk maps of the
   transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` are those of `g`, and
   `TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map`: the transpose is an isomorphism
@@ -1144,6 +1145,18 @@ theorem pullbackIsoOfIsIsoStalkFunctorMapCompStalkPushforward_hom (f : X ⟶ Y) 
       ((pullbackPushforwardAdjunction A f).homEquiv F G).symm g :=
   (rfl)
 
+/-- For a continuous map `f : X ⟶ Y`, if the morphism `f^* F ⟶ G` that the adjunction
+`TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `g : F ⟶ f_* G` is an isomorphism, then
+for every `x : X` the map of `g` on the stalks at `f x` followed by Mathlib's comparison map
+`TopCat.Presheaf.stalkPushforward` is an isomorphism. This is the converse of
+`isIso_homEquiv_symm_of_isIso_stalkFunctor_map_comp_stalkPushforward`. -/
+theorem isIso_stalkFunctor_map_comp_stalkPushforward_of_isIso_homEquiv_symm (f : X ⟶ Y)
+    {F : Y.Sheaf A} {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G)
+    [IsIso (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g)] (x : X) :
+    IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom ≫ G.presheaf.stalkPushforward A f x) := by
+  rw [(Iso.inv_comp_eq _).1 (stalkFunctor_map_homEquiv_symm_eq_stalkPushforward f g x).symm]
+  infer_instance
+
 /-- For an inducing map `f : X ⟶ Y`, the morphism `f^* F ⟶ G` that the adjunction
 `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `g : F ⟶ f_* G` is an isomorphism as
 soon as `g` induces isomorphisms on the stalks at the points `f x` of the range of `f`. -/
@@ -1163,23 +1176,25 @@ theorem isIso_stalkFunctor_map_of_isIso_homEquiv_symm {f : X ⟶ Y} (hf : IsIndu
     {F : Y.Sheaf A} {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G)
     [IsIso (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g)] (x : X) :
     IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom) := by
-  have h := stalkFunctor_map_homEquiv_symm hf g x
-  rw [(Iso.eq_comp_inv _).2 ((Iso.inv_comp_eq _).1 h.symm)]
-  -- `Iso.isIso_inv` is not found by instance search: the stalk is that of the presheaf of the
+  have h := isIso_stalkFunctor_map_comp_stalkPushforward_of_isIso_homEquiv_symm f g x
+  rw [← Presheaf.stalkPushforwardIso_hom hf] at h
+  -- `Iso.isIso_hom` is not found by instance search: the stalk is that of the presheaf of the
   -- sheaf pushforward, which is the presheaf pushforward only by unfolding
-  exact IsIso.comp_isIso' (IsIso.comp_isIso' inferInstance inferInstance) (Iso.isIso_inv _)
+  exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ (Iso.isIso_hom _) h
 
 /-- For an inducing map `f : X ⟶ Y`, the isomorphism `f^* F ≅ G` given by a morphism
 `g : F ⟶ f_* G` that induces isomorphisms on the stalks at the points `f x` of the range of `f`:
 its forward map is the morphism that the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`
-attaches to `g` (`pullbackIsoOfIsIsoStalkFunctorMap_hom`), an isomorphism by
-`isIso_homEquiv_symm_of_isIso_stalkFunctor_map`. -/
+attaches to `g` (`pullbackIsoOfIsIsoStalkFunctorMap_hom`). It is
+`pullbackIsoOfIsIsoStalkFunctorMapCompStalkPushforward`, whose hypothesis holds here since
+`TopCat.Presheaf.stalkPushforward` is an isomorphism for an inducing map. -/
 noncomputable def pullbackIsoOfIsIsoStalkFunctorMap {f : X ⟶ Y} (hf : IsInducing f)
     {F : Y.Sheaf A} {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G)
     (hg : ∀ x : X, IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom)) :
     (pullback A f).obj F ≅ G :=
-  haveI := isIso_homEquiv_symm_of_isIso_stalkFunctor_map hf g hg
-  asIso (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g)
+  pullbackIsoOfIsIsoStalkFunctorMapCompStalkPushforward f g fun x ↦
+    IsIso.comp_isIso' (hg x)
+      (Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing A hf G.presheaf x)
 
 /-- The forward map of `pullbackIsoOfIsIsoStalkFunctorMap hf g hg` is the morphism that the
 adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `g`. -/
