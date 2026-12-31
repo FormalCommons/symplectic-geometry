@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.ReducedRelative
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.MapCoefficients
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
 public import SymplecticGeometry.AlgebraicTopology.Singular.ReducedMapCoefficients
 
 /-!
@@ -42,6 +43,10 @@ compatible with the long exact sequence of the pair.
 * `TopPair.map_reducedSingularHomologyδ_comp_reducedSingularHomologyFunctorCompIso_hom`: it is
   compatible with the reduced connecting morphism `TopPair.reducedSingularHomologyδ`, through
   `CategoryTheory.Functor.reducedSingularHomologyFunctorCompIso`, in every degree.
+* `TopPair.restrictScalarsHomologyMap_comp_map_singularHomologyδ`: the connecting morphism also
+  commutes with a change of rings `f : R →+* S`, through `SSetPair.restrictScalarsHomologyMap`
+  on the pair and `SSet.restrictScalarsHomologyMap` on the subspace; this is
+  `SSetPair.restrictScalarsHomologyMap_comp_map_homologyδ` for the singular simplicial pair.
 
 The last proof follows that of Tau Ceti's `TopPair.reducedSingularHomologyδ_coefficient_naturality`,
 which compares two coefficient objects of one category.
@@ -240,6 +245,27 @@ theorem map_reducedSingularHomologyδ_comp_reducedSingularHomologyFunctorCompIso
     Category.assoc, Functor.reducedSingularHomologyFunctorCompIso_hom_app_ι,
     reducedSingularHomologyδ_comp_ι, ← F.map_comp_assoc, reducedSingularHomologyδ_comp_ι]
   exact map_singularHomologyδ_comp_singularHomologyFunctorObjCompIso_hom F R P (k + 1) k rfl
+
+section RestrictScalars
+
+variable {R : Type v} {S : Type v'} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat.{w} R}
+  {N : ModuleCat.{w} S} (g : M ⟶ (ModuleCat.restrictScalars f).obj N)
+
+/-- **The connecting morphism of a topological pair commutes with a change of rings.** For a ring
+homomorphism `f : R →+* S` and an `R`-linear map `g : M ⟶ f^* N`, the change of coefficients
+`Hₙ(P; M) ⟶ f^* Hₙ(P; N)` along `g`, followed by the restriction of scalars of the connecting
+morphism `Hₙ(P; N) ⟶ Hₘ(A; N)` to the homology of the subspace `A`, is the connecting morphism
+with coefficients `M` followed by the change of coefficients `Hₘ(A; M) ⟶ f^* Hₘ(A; N)`. -/
+@[reassoc]
+theorem restrictScalarsHomologyMap_comp_map_singularHomologyδ (P : TopPair.{w}) (n m : ℕ)
+    (h : m + 1 = n) :
+    SSetPair.restrictScalarsHomologyMap f g (toSSetPair.obj P) n ≫
+        (ModuleCat.restrictScalars f).map (P.singularHomologyδ N n m h) =
+      P.singularHomologyδ M n m h ≫
+        SSet.restrictScalarsHomologyMap f g (toSSetPair.obj P).left m :=
+  SSetPair.restrictScalarsHomologyMap_comp_map_homologyδ f g _ n m h
+
+end RestrictScalars
 
 end TopPair
 

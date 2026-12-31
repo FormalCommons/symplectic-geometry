@@ -50,11 +50,12 @@ of a plane through `ULift Circle`
   degree cast to that ring.
 
 The change of coefficients is handled one factor of the composite at a time: the connecting
-morphism (`TopPair.map_singularHomologyδ_comp_singularHomologyFunctorObjCompIso_hom` and Tau
-Ceti's `TopPair.singularHomologyδ_coefficient_naturality`), the map of radial projection, and
-`Circle.uliftSingularHomologyOneIso` (`Circle.uliftSingularHomologyOneIso_hom_functor_naturality`
-and `Circle.uliftSingularHomologyOneIso_hom_coefficient_naturality`). The case of a change of rings
-follows the proof of `Circle.uliftSingularHomologyOneIso_hom_restrictScalars_naturality`.
+morphism, the map of radial projection, and `Circle.uliftSingularHomologyOneIso`. For an exact
+functor these are `TopPair.map_singularHomologyδ_comp_singularHomologyFunctorObjCompIso_hom` and
+`Circle.uliftSingularHomologyOneIso_hom_functor_naturality`; for a change of rings they are
+`TopPair.restrictScalarsHomologyMap_comp_map_singularHomologyδ`,
+`SSet.restrictScalarsHomologyMap_naturality` and
+`Circle.uliftSingularHomologyOneIso_hom_restrictScalars_naturality`.
 
 ## References
 
@@ -179,16 +180,12 @@ theorem singularHomologyδ_ulift_uliftRadialProjection_restrictScalars_naturalit
         ((singularHomologyFunctor (ModuleCat.{u} R) 1).obj M).map
           (TopCat.ofHom Circle.uliftRadialProjection.{u}) ≫
         (Circle.uliftSingularHomologyOneIso.{u} M).hom ≫ g := by
-  rw [SSetPair.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
-    ← TopPair.singularHomologyMapCoefficientsIso_def,
-    ← singularHomologyδ_ulift_uliftRadialProjection_functor_naturality, Category.assoc,
-    Iso.inv_hom_id_assoc, ← TopPair.singularHomologyCoefficientMap_def]
+  rw [Functor.map_comp, TopPair.restrictScalarsHomologyMap_comp_map_singularHomologyδ_assoc]
   -- As above, the steps through the source of radial projection are composed as terms.
-  exact (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ _)
-    (TopPair.singularHomologyδ_coefficient_naturality g _ 2 1 rfl).symm).trans <|
-    (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·)
-      ((((singularHomologyFunctor (ModuleCat.{u} R) 1).map g).naturality_assoc _ _).symm.trans
-        (congrArg (_ ≫ ·) (Circle.uliftSingularHomologyOneIso_hom_coefficient_naturality g))))
+  exact congrArg (_ ≫ ·) <| (congrArg (_ ≫ ·) ((ModuleCat.restrictScalars f).map_comp _ _)).trans <|
+    (SSet.restrictScalarsHomologyMap_naturality_assoc f g
+      (TopCat.toSSet.map (TopCat.ofHom Circle.uliftRadialProjection.{u})) 1 _).symm.trans
+        (congrArg (_ ≫ ·) (Circle.uliftSingularHomologyOneIso_hom_restrictScalars_naturality f g))
 
 variable (K : Type u) [Ring K]
 

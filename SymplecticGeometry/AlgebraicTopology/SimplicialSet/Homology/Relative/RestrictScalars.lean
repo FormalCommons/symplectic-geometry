@@ -42,8 +42,10 @@ sets.
   relative homology. `SSetPair.homologyπ_restrictScalarsHomologyMap` gives it on the class of a
   relative cycle, `SSetPair.relClass_restrictScalarsHomologyMap` on the relative class
   `SSetPair.relClass` of a simplex whose faces lie in the subcomplex, and
-  `SSetPair.restrictScalarsHomologyMap_naturality` says that it commutes with maps of pairs.
-  It is the map induced by `g` on relative homology, followed by the inverse of the comparison
+  `SSetPair.restrictScalarsHomologyMap_naturality` says that it commutes with maps of pairs, and
+  `SSetPair.restrictScalarsHomologyMap_comp_map_homologyδ` that it commutes with the connecting
+  morphism, through `SSet.restrictScalarsHomologyMap` on the subcomplex. It is the map induced
+  by `g` on relative homology, followed by the inverse of the comparison
   `SSetPair.homologyMapCoefficientsIso` for the restriction of scalars
   (`SSetPair.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv`).
 * `SSetPair.restrictScalarsChainIso f e P : C(P; M) ≅ f^* C(P; N)`: for an isomorphism
@@ -250,6 +252,23 @@ theorem restrictScalarsHomologyMap_naturality {P Q : SSetPair.{u}} (h : P ⟶ Q)
   congr 1
   rw [Iso.eq_inv_comp, ← homologyMapCoefficientsIso_hom_naturality_assoc, Iso.hom_inv_id,
     Category.comp_id]
+
+/-- **The connecting morphism of a pair of simplicial sets commutes with a change of rings.** The
+change of coefficients `Hₙ(P; M) ⟶ f^* Hₙ(P; N)` along `g : M ⟶ f^* N`, followed by the
+restriction of scalars of the connecting morphism `Hₙ(P; N) ⟶ Hₘ(A; N)` to the homology of the
+subcomplex `A`, is the connecting morphism with coefficients `M` followed by the change of
+coefficients `SSet.restrictScalarsHomologyMap` on the homology of `A`. -/
+@[reassoc]
+theorem restrictScalarsHomologyMap_comp_map_homologyδ (P : SSetPair.{u}) (n m : ℕ)
+    (h : m + 1 = n) :
+    restrictScalarsHomologyMap f g P n ≫ (ModuleCat.restrictScalars f).map (P.homologyδ N n m h) =
+      P.homologyδ M n m h ≫ SSet.restrictScalarsHomologyMap f g P.left m := by
+  rw [restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    SSet.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    ← cancel_mono (SSet.homologyMapCoefficientsIso (ModuleCat.restrictScalars f) N P.left m).hom,
+    Category.assoc, Category.assoc, Category.assoc, Category.assoc, Iso.inv_hom_id,
+    Category.comp_id, map_homologyδ_comp_homologyMapCoefficientsIso_hom, Iso.inv_hom_id_assoc,
+    homologyδ_coefficient_naturality]
 
 section Iso
 
