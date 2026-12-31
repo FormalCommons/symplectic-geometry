@@ -241,7 +241,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Finite s]
         refine ⟨P₂ k₂, σ.symm.toEmbedding.trans (e₂ k₂), _, _, ιP',
           ⟨(hR.of_comp (z := fun b ν ↦ y b.val.val ν) hφ₁.injective).comp_equiv σ.symm, hP',
             hPl.map_equiv (.refl R U) σ (ρ := fun b ↦ ιS b (S b).root) hρ hιP'
-              fun _ r _ ↦ ⟨r, rfl⟩⟩,
+              fun _ r _ ↦ ⟨r, by rw [Embedding.coe_refl, id]⟩⟩,
           fun k₁ hk ↦ (ha (Prod.ext_iff.1 hk).1).elim, fun k₂' hk ↦ ?_⟩
         obtain rfl : k₂' = k₂ := Subtype.ext hk
         rw [hrange, Embedding.coe_refl, image_id]
