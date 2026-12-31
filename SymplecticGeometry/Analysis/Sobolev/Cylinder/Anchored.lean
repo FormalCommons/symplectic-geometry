@@ -9,13 +9,14 @@ public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Group.LIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
-import TauCeti.MeasureTheory.Integral.SchurTest
-import TauCeti.Data.ENNReal.Inv
+import SymplecticGeometry.Analysis.SpecialFunctions.ImproperIntegrals
+import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.SMul
+import SymplecticGeometry.MeasureTheory.Integral.TranslationKernel
+import TauCeti.Analysis.SpecialFunctions.ImproperIntegrals
 import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Basic
+import TauCeti.MeasureTheory.Integral.Exp.Decay
+import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 /-!
 # Exponentially weighted Hardy bounds on a half-line and on an interval
@@ -27,9 +28,9 @@ one-dimensional bounds behind the weighted norms on the ends and necks of a glue
 
 ## Main results
 
-* `MeasureTheory.eLpNorm_setLIntegral_comp_sub_mul_le`: on any set `S ⊆ ℝ`,
-  convolution with a measurable kernel `h ≥ 0` maps `Lᵖ(S)` to itself with norm at most `∫⁻ h`.
-  This is Schur's test (`TauCeti.eLpNorm_lintegral_mul_le`) for the kernel `h (u - s)`.
+* `SymplecticGeometry.eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le`: on any set `S ⊆ ℝ`, the
+  kernel `1_{s ≤ u} e^{-δ (u - s)}` acts on `ℝ≥0∞`-valued functions with the weight `e^{δ s}` with
+  norm at most `δ⁻¹` in `Lᵖ(S)`; `…_Iic_le` is its mirror.
 * `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_right_le`: on `[a, b]`,
   `‖e^{δ s} (f - f b)‖_{Lᵖ[a, b]} ≤ δ⁻¹ ‖e^{δ s} f'‖_{Lᵖ[a, b]}`, with a constant independent of
   `b - a`.
@@ -46,10 +47,17 @@ one-dimensional bounds behind the weighted norms on the ends and necks of a glue
 
 By the fundamental theorem of calculus, `e^{δ s} ‖f(s) - f(b)‖ ≤ ∫ k(s, u) e^{δ u} ‖f'(u)‖ du`
 with `k(s, u) = 1_{s ≤ u} e^{-δ (u - s)}`, a kernel of the form `h (u - s)` with `∫ h = δ⁻¹`, so
-Schur's test gives the constant `δ⁻¹` on every restriction of Lebesgue measure. The bound for
-`f` minus its value at an end is the weighted form of Hardy's inequality for the tail
-`∫ₛ^∞ f'` ([HardyLittlewoodPolya1934], Theorem 330, which Tau Ceti's Hardy files cite),
-after the change of variables `t = e^{s}`; the proof here does not pass through it.
+Schur's test, as `MeasureTheory.eLpNorm_setLIntegral_comp_sub_mul_le`, gives the constant `δ⁻¹`
+on every restriction of Lebesgue measure. The bound for `f` minus its value at an end is the
+weighted form of Hardy's inequality for the tail `∫ₛ^∞ f'` ([HardyLittlewoodPolya1934],
+Theorem 330, which Tau Ceti's Hardy files cite), after the change of variables `t = e^{s}`; the
+proof here does not pass through it. The proofs of `eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le`
+and of its mirror adapt that of Tau Ceti's `TauCeti.eLpNorm_rpow_mul_setLIntegral_Ici_multHaar_le`
+to the additive variable `s = log t`: the same indicator kernel, moved into the integral in the
+same way, and Schur's test.
+
+The limit at `∞` exists because `f'` is integrable on `[a, ∞)`, by Hölder's inequality for
+`e^{δ s} f'(s)` in `Lᵖ` and `e^{-δ s}` in `Lᵖ'`, `p'` the conjugate exponent.
 
 ## References
 
@@ -63,57 +71,6 @@ public section
 
 open Set Filter Topology Real
 open scoped ENNReal
-
-namespace MeasureTheory
-
-/-- **Young's inequality for a kernel on a subset of the line**, from Schur's test: for a
-measurable kernel `h : ℝ → ℝ≥0∞`, a set `S`, `1 ≤ p ≤ ∞` and `g : ℝ → ℝ≥0∞`,
-`‖s ↦ ∫⁻_{u ∈ S} h (u - s) g u‖_{Lᵖ(S)} ≤ (∫⁻ h) ‖g‖_{Lᵖ(S)}`. -/
-theorem eLpNorm_setLIntegral_comp_sub_mul_le {h : ℝ → ℝ≥0∞} (hh : Measurable h) {S : Set ℝ}
-    {g : ℝ → ℝ≥0∞} (hg : AEMeasurable g (volume.restrict S)) {p : ℝ≥0∞} (hp : 1 ≤ p) :
-    eLpNorm (fun s ↦ ∫⁻ u in S, h (u - s) * g u) p (volume.restrict S) ≤
-      (∫⁻ t, h t) * eLpNorm g p (volume.restrict S) := by
-  have hk : AEMeasurable (Function.uncurry fun s u : ℝ ↦ h (u - s))
-      ((volume.restrict S).prod (volume.restrict S)) :=
-    (hh.comp (measurable_snd.sub measurable_fst)).aemeasurable
-  have hrow : ∀ s, ∫⁻ u in S, h (u - s) ≤ ∫⁻ t, h t := fun s ↦
-    setLIntegral_le_lintegral _ _ |>.trans_eq (lintegral_sub_right_eq_self h s)
-  have hcol : ∀ u, ∫⁻ s in S, h (u - s) ≤ ∫⁻ t, h t := fun u ↦
-    setLIntegral_le_lintegral _ _ |>.trans_eq (lintegral_sub_left_eq_self h u)
-  refine (TauCeti.eLpNorm_lintegral_mul_le hk hg hp (Eventually.of_forall hrow)
-    (Eventually.of_forall hcol)).trans_eq ?_
-  rw [← ENNReal.rpow_add_of_nonneg _ _ (by
-    simpa only [one_div] using ENNReal.one_sub_one_div_toReal_nonneg hp) (by positivity),
-    sub_add_cancel, ENNReal.rpow_one]
-
-/-- The integral over `[0, ∞)` of `e^{-δ t}` is `δ⁻¹`. -/
-theorem lintegral_Ici_ofReal_exp_neg_mul {δ : ℝ} (hδ : 0 < δ) :
-    ∫⁻ t in Ici 0, ENNReal.ofReal (rexp (-δ * t)) = ENNReal.ofReal δ⁻¹ := by
-  rw [← setLIntegral_congr Ioi_ae_eq_Ici, ← ofReal_integral_eq_lintegral_ofReal
-    (integrableOn_exp_mul_Ioi (by linarith) 0) (Eventually.of_forall fun _ ↦ (exp_pos _).le),
-    integral_exp_mul_Ioi (by linarith), mul_zero, exp_zero, div_neg, neg_div, neg_neg, one_div]
-
-/-- The integral over `(-∞, 0]` of `e^{δ t}` is `δ⁻¹`. -/
-theorem lintegral_Iic_ofReal_exp_mul {δ : ℝ} (hδ : 0 < δ) :
-    ∫⁻ t in Iic 0, ENNReal.ofReal (rexp (δ * t)) = ENNReal.ofReal δ⁻¹ := by
-  rw [← lintegral_Ici_ofReal_exp_neg_mul hδ, ← lintegral_indicator measurableSet_Iic,
-    ← lintegral_indicator measurableSet_Ici, ← lintegral_neg_eq_self]
-  congr 1
-  ext t
-  simp only [indicator, mem_Iic, mem_Ici, neg_nonpos, mul_neg, neg_mul]
-
-/-- The `Lᵖ` seminorm of `w • g`, for a nonnegative real weight `w`, is that of the
-`ℝ≥0∞`-valued function `ofReal (w x) * ‖g x‖ₑ`. -/
-theorem eLpNorm_ofReal_mul_eNorm {α E : Type*} {m : MeasurableSpace α} {μ : Measure α}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {w : α → ℝ} (hw : ∀ x, 0 ≤ w x) {g : α → E}
-    (hwg : AEStronglyMeasurable (fun x ↦ w x • g x) μ) (p : ℝ≥0∞) :
-    eLpNorm (fun x ↦ ENNReal.ofReal (w x) * ‖g x‖ₑ) p μ = eLpNorm (fun x ↦ w x • g x) p μ := by
-  rw [← eLpNorm_eNorm _ hwg]
-  congr 1
-  ext x
-  rw [eNorm_smul, Real.eNorm_eq_ofReal (hw x)]
-
-end MeasureTheory
 
 namespace SymplecticGeometry
 
@@ -134,7 +91,8 @@ theorem eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le {δ : ℝ} (hδ : 0 < δ) {S 
     ENNReal.ofReal (rexp (-δ * t))).indicator measurableSet_Ici
   have key := eLpNorm_setLIntegral_comp_sub_mul_le hh
     ((by fun_prop : Measurable fun u ↦ ENNReal.ofReal (rexp (δ * u))).aemeasurable.mul hg) hp
-  rw [lintegral_indicator measurableSet_Ici, lintegral_Ici_ofReal_exp_neg_mul hδ] at key
+  rw [lintegral_indicator measurableSet_Ici, ← setLIntegral_congr Ioi_ae_eq_Ici,
+    TauCeti.lintegral_Ioi_ofReal_exp_neg_mul hδ] at key
   refine le_of_eq_of_le ?_ key
   congr 1
   ext s
@@ -161,7 +119,7 @@ theorem eLpNorm_ofReal_exp_mul_setLIntegral_Iic_le {δ : ℝ} (hδ : 0 < δ) (b 
   have key := eLpNorm_setLIntegral_comp_sub_mul_le hh
     ((by fun_prop : Measurable fun u ↦ ENNReal.ofReal (rexp (δ * (b - u)))).aemeasurable.mul
       hg) hp
-  rw [lintegral_indicator measurableSet_Iic, lintegral_Iic_ofReal_exp_mul hδ] at key
+  rw [lintegral_indicator measurableSet_Iic, _root_.lintegral_Iic_ofReal_exp_mul hδ] at key
   refine le_of_eq_of_le ?_ key
   congr 1
   ext s
@@ -258,42 +216,21 @@ theorem eLpNorm_exp_mul_smul_sub_lim_le {δ : ℝ} (hδ : 0 < δ) {f : ℝ → E
       (LipschitzWith.const c).lipschitzOnWith.absolutelyContinuousOnInterval
   · simpa using hc.sub_const c
 
+omit [FiniteDimensional ℝ E] in
 /-- If `e^{δ s} f'(s)` is in `Lᵖ[a, ∞)` for some `δ > 0` and `1 ≤ p ≤ ∞`, then `f'` is integrable
 on `[a, ∞)`. -/
 theorem integrableOn_deriv_Ici_of_eLpNorm_exp_mul_smul_ne_top {δ : ℝ} (hδ : 0 < δ) {f : ℝ → E}
-    {a : ℝ} (hf : ∀ b, a ≤ b → AbsolutelyContinuousOnInterval f a b) {p : ℝ≥0∞} (hp : 1 ≤ p)
+    {a : ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hfin : eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) ≠ ∞) :
     IntegrableOn (deriv f) (Ici a) := by
-  -- Some tail `∫⁻_{[s, ∞)} ‖f'‖` is finite, since otherwise the left side of the pointwise
-  -- bound would be `∞` on `[a, ∞)`.
-  obtain ⟨s, hs, hfs⟩ : ∃ s, a ≤ s ∧ ∫⁻ u in Ici s, ‖deriv f u‖ₑ ≠ ∞ := by
-    by_contra! H
-    have hb := eLpNorm_ofReal_exp_mul_setLIntegral_Ici_le hδ (S := Ici a)
-      (aestronglyMeasurable_deriv f _).eNorm hp
-    rw [eLpNorm_ofReal_mul_eNorm (fun _ ↦ (exp_pos _).le)
-      ((by fun_prop : Continuous fun s ↦ rexp (δ * s)).aestronglyMeasurable.smul
-        (aestronglyMeasurable_deriv f _))] at hb
-    have htop : eLpNorm (fun s ↦ ENNReal.ofReal (rexp (δ * s)) *
-        ∫⁻ u in Ici a ∩ Ici s, ‖deriv f u‖ₑ) p (volume.restrict (Ici a)) = ∞ := by
-      rw [eLpNorm_congr_ae (g := fun _ ↦ ∞) (ae_restrict_of_forall_mem measurableSet_Ici
-          fun s (hs : a ≤ s) ↦ by
-            rw [inter_eq_right.2 (Ici_subset_Ici.2 hs), H s hs,
-              ENNReal.mul_top (ENNReal.ofReal_pos.2 (exp_pos _)).ne']),
-        eLpNorm_const _ (zero_lt_one.trans_le hp).ne' (by simp), Measure.restrict_apply_univ,
-        Real.volume_Ici, eNorm_eq_self, ENNReal.top_mul]
-      rcases eq_or_ne p ∞ with rfl | hp'
-      · simp
-      · rw [ENNReal.top_rpow_of_pos
-          (one_div_pos.2 (ENNReal.toReal_pos (zero_lt_one.trans_le hp).ne' hp'))]
-        simp
-    rw [htop] at hb
-    exact not_le.2 (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hfin.lt_top) hb
-  have hIcc : IntegrableOn (deriv f) (Icc a s) :=
-    (integrableOn_Icc_iff_integrableOn_Ioc).2 (hf s hs).integrableOn_deriv_Ioc
-  have hIci : IntegrableOn (deriv f) (Ici s) :=
-    ⟨aestronglyMeasurable_deriv f _, hfs.lt_top⟩
-  exact (hIcc.union hIci).mono_set fun u (hu : a ≤ u) ↦
-    (le_total u s).imp (fun h ↦ ⟨hu, h⟩) id
+  have : Fact (1 ≤ p) := ⟨hp⟩
+  have hw : MemLp (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) :=
+    (memLp_iff_eLpNorm_of_pos (zero_lt_one.trans_le hp)).2 hfin.lt_top
+  have he : MemLp (fun t : ℝ ↦ rexp (-δ * t)) p.conjExponent (volume.restrict (Ici a)) := by
+    rw [← Measure.restrict_congr_set Ioi_ae_eq_Ici]
+    exact TauCeti.memLp_exp_neg_mul_Ioi hδ a _ (by simp [ENNReal.conjExponent])
+  refine (memLp_one_iff_integrable.1 (he.smul hw)).congr (.of_forall fun s ↦ ?_)
+  simp [smul_smul, ← exp_add]
 
 /-- **Existence of the limit at `∞`**: if `f` is absolutely continuous on every `[a, b]` and
 `e^{δ s} f'(s)` is in `Lᵖ[a, ∞)` for some `δ > 0` and `1 ≤ p ≤ ∞`, then `f` has a limit at `∞`,
@@ -302,7 +239,7 @@ theorem tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top {δ : ℝ} (hδ : 0 <
     {a : ℝ} (hf : ∀ b, a ≤ b → AbsolutelyContinuousOnInterval f a b) {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hfin : eLpNorm (fun s ↦ rexp (δ * s) • deriv f s) p (volume.restrict (Ici a)) ≠ ∞) :
     Tendsto f atTop (𝓝 (f a + ∫ u in Ioi a, deriv f u)) := by
-  have hint := (integrableOn_deriv_Ici_of_eLpNorm_exp_mul_smul_ne_top hδ hf hp hfin).mono_set
+  have hint := (integrableOn_deriv_Ici_of_eLpNorm_exp_mul_smul_ne_top hδ hp hfin).mono_set
     Ioi_subset_Ici_self
   refine ((intervalIntegral_tendsto_integral_Ioi a hint tendsto_id).const_add (f a)).congr' ?_
   filter_upwards [eventually_ge_atTop a] with b hb
