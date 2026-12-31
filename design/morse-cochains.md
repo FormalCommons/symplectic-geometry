@@ -330,8 +330,7 @@ corrects the lines above. Then, for critical points `p`, `q`, orientations
 - `mescherSign_eq_neg_one_pow_mul_weberSign`:
   `mescherSign g hf hp hq op oq hpq hz = (-1) ^ (ind q * (n - ind q)) * weberSign g hf hp hq op oq hpq hz`.
   The proof moves the lifts of the normal space past the stable space:
-  `Orientation.shortExact_shortExact`, `Orientation.map_prodComm_prod`,
-  `Orientation.transverse_shortExact_singleton`.
+  `Orientation.linearMapSign_toSpanSingleton_shortExactLeft_eq_neg_one_pow_mul`.
   Index zero needs care in comparing with Weber. [Weber2006,
   Proposition 3.10] chooses orientations of the unstable manifolds only
   at critical points of positive index, while here the line of a minimum
