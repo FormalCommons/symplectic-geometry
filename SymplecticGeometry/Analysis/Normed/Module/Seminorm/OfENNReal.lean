@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 public import Mathlib.Basic.ENNReal.Real
+public import TauCeti.Analysis.Approximation.QuasiENorm.Basic
 
 /-!
 # Seminorms from `ℝ≥0∞`-valued functions
@@ -24,6 +25,24 @@ on it.
   finite.
 * `SymplecticGeometry.IsENNRealSeminormOn.seminorm`: the seminorm `x ↦ (f x).toReal` on that
   submodule.
+
+## Main results
+
+* `SymplecticGeometry.IsENNRealSeminormOn.of_isRhoNorm_one`: a Tau Ceti quasi-norm with the
+  triangle inequality is subadditive and absolutely homogeneous on all of `V`.
+* `SymplecticGeometry.IsENNRealSeminormOn.finiteSubmodule_eq_inf`: for a Tau Ceti quasi-norm
+  that is subadditive and absolutely homogeneous on `P`, the submodule of finite values is
+  `P ⊓ TauCeti.QuasiENorm.finiteSubmodule`; `finiteSubmodule_eq_of_top` is the case `P = ⊤`.
+
+## Relation to Tau Ceti's quasi-norms
+
+Tau Ceti's `TauCeti.QuasiENorm` is an `ℝ≥0∞`-valued homogeneous function on the whole module
+with a quasi-triangle inequality, and `TauCeti.QuasiENorm.finiteSubmodule` is the submodule where
+it is finite (written `N x < ∞` there, `f x ≠ ∞` here). A quasi-norm with
+`TauCeti.QuasiENorm.IsRhoNorm 1` is the case `P = ⊤` of `IsENNRealSeminormOn`, with the same
+submodule of finite values. `IsENNRealSeminormOn` asks for the triangle inequality on a submodule
+`P` only, as for a norm of derivatives, which is subadditive on differentiable maps but not on all
+maps, and it adds the real `Seminorm` on the finite part, which Tau Ceti does not give.
 -/
 
 public section
@@ -82,6 +101,28 @@ theorem seminorm_apply (h : IsENNRealSeminormOn P f) (x : h.finiteSubmodule) :
 theorem ofReal_seminorm (h : IsENNRealSeminormOn P f) (x : h.finiteSubmodule) :
     ENNReal.ofReal (h.seminorm x) = f x := by
   rw [seminorm_apply, ENNReal.ofReal_toReal x.property.2]
+
+/-- A Tau Ceti quasi-norm that satisfies the triangle inequality (`IsRhoNorm 1`) is
+subadditive and absolutely homogeneous on the whole module. -/
+theorem of_isRhoNorm_one {N : TauCeti.QuasiENorm 𝕜 V} (hN : N.IsRhoNorm 1) :
+    IsENNRealSeminormOn (⊤ : Submodule 𝕜 V) N where
+  add_le x _ y _ := by simpa using hN.rpow_add_le x y
+  smul c x _ := N.map_smul_eq_mul c x
+
+/-- If a Tau Ceti quasi-norm is subadditive and absolutely homogeneous on `P`, the elements of
+`P` at which it is finite are the elements of `P ⊓ TauCeti.QuasiENorm.finiteSubmodule`. -/
+theorem finiteSubmodule_eq_inf {N : TauCeti.QuasiENorm 𝕜 V} (h : IsENNRealSeminormOn P N) :
+    h.finiteSubmodule = P ⊓ N.finiteSubmodule := by
+  ext x
+  simp [lt_top_iff_ne_top]
+
+/-- If a Tau Ceti quasi-norm is subadditive and absolutely homogeneous on the whole module, the
+elements at which it is finite form `TauCeti.QuasiENorm.finiteSubmodule`. -/
+theorem finiteSubmodule_eq_of_top {N : TauCeti.QuasiENorm 𝕜 V}
+    (h : IsENNRealSeminormOn (⊤ : Submodule 𝕜 V) N) :
+    h.finiteSubmodule = N.finiteSubmodule := by
+  ext x
+  simp [lt_top_iff_ne_top]
 
 end IsENNRealSeminormOn
 
