@@ -119,12 +119,10 @@ theorem tendsto_branchAffineCoord_centeredCoord_stratumPoint_inl {L : Type*} [Fi
     Tendsto (fun s ↦ C.branchAffineCoord C.centeredCoord 0 e
       (OnePoint.toHomogeneous (C.stratumPoint s (.inl e)))) (𝓝 0) (𝓝 0) := by
   have h₁ := C.branchCoord_centeredCoord_specialVector_inl_apply_one_ne_zero e
-  rw [specialVector_def, ← stratumPoint_zero] at h₁
-  have hc := (C.continuousAt_branchAffineCoord_toHomogeneous C.centeredCoord 0 e h₁).comp_of_eq
-    ((C.continuous_stratumPoint (.inl e)).continuousAt (x := 0)) rfl
   have h₀ := C.branchAffineCoord_centeredCoord_specialVector_inl e
-  rw [specialVector_def, ← stratumPoint_zero] at h₀
-  exact h₀ ▸ hc.tendsto
+  rw [specialVector_def] at h₁ h₀
+  exact h₀ ▸ (C.continuousAt_branchAffineCoord_toHomogeneous C.centeredCoord 0 e h₁).tendsto.comp
+    (C.tendsto_stratumPoint_zero (.inl e))
 
 /-! ### Neck discs of the deformation along the stratum -/
 
