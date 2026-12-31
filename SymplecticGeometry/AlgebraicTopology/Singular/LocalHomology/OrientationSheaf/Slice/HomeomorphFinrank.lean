@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
 import SymplecticGeometry.Topology.Sheaves.Pullback.HomeomorphCompose
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
@@ -31,6 +32,11 @@ is the slice isomorphism of `ν'` after the twist is moved past `φ_C^*`, the pu
 twist, and the twisting line `k ⊗ o_F` is carried to `k ⊗ o_F'` by the base change of Tau Ceti's
 `LinearEquiv.orientationModuleEquiv` for `L`. The case `T' = T`, `F' = F` with pushforwards in
 place of pullbacks is `Slice/Transport.lean`.
+
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_setCongr` is
+the case of the identity of `T` and of `F`, for two charted structures on `T` and two normal
+coordinates that are equal, of slices that are equal: `φ_C` is `Homeomorph.setCongr`, and the
+twist by the identity of `k ⊗ o_F` is removed.
 
 The proof chains statements that each change one datum. The comparison along `φ_C` is that of
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the charts of `C` and of
@@ -246,6 +252,65 @@ theorem pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOf
       φC.isLocalHomeomorph hgf, Category.assoc, Category.assoc, key]
   rw [orientationSheafPullbackIsoOfFinrankEq_def k J₁ J₂, Iso.trans_hom, eqToIso.hom]
   simp only [Functor.map_comp, Category.assoc]
+
+/-- **The slice isomorphism of sheaves for two charted structures and two normal coordinates of
+the same space.** This is the case of
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq` for the
+identity of `M` and of `F`. Let `M` be charted on a model `J₁` on `E₀₁` and on a model `J₂` on
+`E₀₂` with `dim E₀₁ = dim E₀₂`, let `ν` be a normal coordinate of `C ⊆ M` for the second charts
+and a slice model `I` on `E`, and `ν'` one of `C' ⊆ M` for the first charts and a slice model
+`I₁` on `E₁` with `dim E₁ = dim E`, with `C' = C` and `ν' = ν`. Write `φ_C : C' ≃ₜ C` for
+`Homeomorph.setCongr`, `i`, `i'` for the inclusions of `C`, `C'`, and `Hom(Λ, -)` for the twist
+by `Λ = k ⊗ o_F`. Two morphisms
+`φ_C^* Hom(Λ, i^* (orientationSheaf k M J₂)) ⟶ orientationSheaf k C' I₁` agree:
+
+* `φ_C^*` of `sliceOrientationSheafIso` of `ν`, then the comparison
+  `orientationSheafPullbackIsoOfFinrankEq` along `φ_C`;
+* the twist moved past `φ_C^*` (`TopCat.Sheaf.pullbackSheafComposeIso`), then the twist of the
+  identification `φ_C^* i^* ≅ i'^* id^*` of the pullbacks along the two factorizations of
+  `C' → M` (`TopCat.Sheaf.pullbackCompIsoOfEq`), followed by `i'^*` of the comparison
+  `orientationSheafPullbackIsoOfFinrankEq` along the identity of `M`; then
+  `sliceOrientationSheafIso` of `ν'`. -/
+theorem pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_setCongr
+    {M : Type w} [TopologicalSpace M] [T2Space M] [c₁ : ChartedSpace H₀₁ M]
+    [c₂ : ChartedSpace H₀₂ M] {ν ν' : M → F} {C C' : Set M}
+    (h : IsNormalCoordinate J₂ I ν C) (h' : IsNormalCoordinate J₁ I₁ ν' C')
+    (hE₀ : finrank ℝ E₀₁ = finrank ℝ E₀₂) (hE : finrank ℝ E₁ = finrank ℝ E) (hC : C' = C)
+    (hν : ν' = ν) :
+    letI := h.chartedSpace
+    letI := h'.chartedSpace
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (Homeomorph.setCongr hC).toContinuousMap)).map
+        (h.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafPullbackIsoOfFinrankEq k I₁ I hE (Homeomorph.setCongr hC)).hom =
+    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.ofHom (Homeomorph.setCongr hC).toContinuousMap)).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+          (orientationSheaf k M J₂)) ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom (Homeomorph.setCongr hC).toContinuousMap)
+            (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
+            (h := TopCat.ofHom (ContinuousMap.subtypeVal C') ≫
+              TopCat.ofHom (Homeomorph.refl M).toContinuousMap)
+            (by ext; rfl)).hom.app (orientationSheaf k M J₂) ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (f := TopCat.ofHom (ContinuousMap.subtypeVal C'))
+            (g := TopCat.ofHom (Homeomorph.refl M).toContinuousMap) rfl).inv.app
+            (orientationSheaf k M J₂) ≫
+          (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C'))).map
+            (orientationSheafPullbackIsoOfFinrankEq k J₁ J₂ hE₀ (Homeomorph.refl M)).hom) ≫
+      (h'.sliceOrientationSheafIso k).hom := by
+  have key := h.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq
+    k h' hE₀ hE (Homeomorph.refl M) (Homeomorph.setCongr hC) (fun _ ↦ rfl)
+    (ContinuousLinearEquiv.refl ℝ F) hν
+  -- the twist by the identity of `F` is the identity
+  simp only [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl,
+    LinearEquiv.baseChange_refl, LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap,
+    ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
+    Category.id_comp] at key
+  exact key
 
 end IsNormalCoordinate
 

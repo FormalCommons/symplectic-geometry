@@ -8,8 +8,6 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
-import TauCeti.LinearAlgebra.TensorProduct.Tower
-import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # The slice isomorphism of the boundary stratification through the slice of `σ`
@@ -37,13 +35,12 @@ relates the two.
   along `D' ≃ₜ D` (`Homeomorph.setCongr`) of the slice isomorphism of `ν ∘ f`, followed by the
   comparison `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along it, is the slice
   isomorphism of `ν'`, after the twist is moved past the pullback and the pullbacks along the two
-  factorizations of `D' → Y'_J` are identified. It is the case of the identity of `Y'_J`, with the
-  identity as the linear equivalence of the normal spaces, of
+  factorizations of `D' → Y'_J` are identified. It is
   `SymplecticGeometry.IsNormalCoordinate`'s lemma
-  `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq`, as
-  `pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary` (in the namespace
-  `TauCeti.ImplicitAtlasWithBoundary`)
-  applies its pushforward form to the regular loci.
+  `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_setCongr`
+  for these data: the case of
+  `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq` for the
+  identity of `Y'_J` and of the normal space.
 
 ## References
 
@@ -154,19 +151,11 @@ theorem pullback_map_sliceOrientationSheafIso_boundaryRegStratumIicHomeomorph_pr
         k).hom := by
   let := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
   let := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-  have key :=
-    (σ.isNormalCoordinate_boundaryRegStratumIicHomeomorph_preimage_regStratumSlice h
-      s).pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq k
-      (σ.boundaryStratification.isNormalCoordinate_regStratumSlice h s) rfl rfl
-      (Homeomorph.refl _)
-      (Homeomorph.setCongr (σ.boundaryRegStratumIic_preimage_regLocusSlice h s))
-      (fun _ ↦ rfl) (ContinuousLinearEquiv.refl ℝ _)
-      (σ.kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp s)
-  rw [key]
-  -- the twist by the identity of `E_(J∖I)` is the identity
-  simp only [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl,
-    LinearEquiv.baseChange_refl, LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap,
-    ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp]
+  exact (σ.isNormalCoordinate_boundaryRegStratumIicHomeomorph_preimage_regStratumSlice h
+    s).pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_setCongr
+    k (σ.boundaryStratification.isNormalCoordinate_regStratumSlice h s) rfl rfl
+    (σ.boundaryRegStratumIic_preimage_regLocusSlice h s)
+    (σ.kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp s)
 
 end OrientationSheaf
 
