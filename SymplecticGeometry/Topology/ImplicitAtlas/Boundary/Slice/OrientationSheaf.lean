@@ -317,26 +317,24 @@ theorem regLocusBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
 orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph
       k 𝓘I 𝓘I rfl
       (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).boundarySliceHomeomorph
-  rw [← hβ,
-    (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
-      (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
-        hf)).inv.naturality_assoc]
-  rw [Functor.comp_map]
+  rw [← hβ, TopCat.Sheaf.pushforwardCompIsoOfEq_inv_naturality_assoc _
+    (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
+      hf)]
   -- both sides now end with the transports along the boundary slice homeomorphism and `θ`; move
   -- the slice isomorphism of the boundary slice in front of them on both sides, and cancel the
   -- three trailing morphisms in one reassociation
   have hc := congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
       (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
-    ((TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) hθ).inv.naturality
+    (TopCat.Sheaf.pushforwardCompIsoOfEq_inv_naturality _ hθ
       ((𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
         hf).boundary.sliceOrientationSheafIso k).hom)
-  simp only [Functor.map_comp, Functor.comp_map] at hc
+  simp only [Functor.map_comp] at hc
   refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
     ((reassoc_of% hc) _)))))).symm
   rw [(TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k) _ _).hom.naturality_assoc, Functor.comp_map,
-    (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
+    TopCat.Sheaf.pushforwardCompIsoOfEq_inv_naturality_assoc _
       (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
-        hf)).inv.naturality_assoc]
+        hf)]
   simp only [← Category.assoc]
   refine eq_whisker (eq_whisker (eq_whisker ?_ _) _) _
   simp only [Category.assoc]

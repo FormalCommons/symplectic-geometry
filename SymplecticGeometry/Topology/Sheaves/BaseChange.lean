@@ -1073,11 +1073,9 @@ theorem pullbackPushforwardBaseChange_hcomp_app
   -- `erw`: the targets of the base change morphisms are images of composite functors
   erw [homEquiv_pullbackPushforwardBaseChange_app, homEquiv_pullbackPushforwardBaseChange_app]
   rw [Functor.map_comp, Category.assoc, Category.assoc]
-  have hn := (pushforwardCompIsoOfEq A hi).inv.naturality
-    ((pullbackPushforwardAdjunction A f₁).unit.app G)
-  simp only [Functor.comp_map] at hn
-  -- `erw`: `hn` is stated at `(𝟭 _).obj G` and at the objects of composite functors
-  erw [← reassoc_of% hn]
+  -- `F := G`: the unit's component has source `(𝟭 _).obj G`, which `rw` does not see as `G`
+  rw [← pushforwardCompIsoOfEq_inv_naturality_assoc A hi (F := G)
+    ((pullbackPushforwardAdjunction A f₁).unit.app G)]
   congr 1
   refine Eq.trans ?_
     (pushforwardCompIsoOfEq_inv_app_comp_pushforwardCompPushforwardIso_hom_app A hi hi' h₁ h₂ h _)
