@@ -960,6 +960,20 @@ theorem stalkFunctor_map_eqToHom_hom {C : Type u} [Category.{v} C] [HasColimits.
   subst h
   simp
 
+/-- `stalkPullbackIso` along two equal morphisms `f = g : X ⟶ Y`: the identification
+`stalkPullbackIso` along `f` at `x`, followed by the map on stalks at `x` of the `eqToHom` between
+the pullbacks `f^* F = g^* F`, is the `eqToHom` between the stalks of `F` at `f x` and at `g x`,
+followed by `stalkPullbackIso` along `g` at `x`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_eqToHom_hom {f g : X ⟶ Y} (h : f = g)
+    (F : Y.Sheaf A) (x : X) :
+    (stalkPullbackIso _ f F x).hom ≫ (Presheaf.stalkFunctor A x).map
+        (eqToHom (congrArg (fun f ↦ (pullback A f).obj F) h)).hom =
+      eqToHom (congrArg (fun f : X ⟶ Y ↦ F.presheaf.stalk (f x)) h) ≫
+        (stalkPullbackIso _ g F x).hom := by
+  subst h
+  simp
+
 section Concrete
 
 variable {C : Type u} [Category.{v} C] {FC : C → C → Type*} {CC : C → Type v}
