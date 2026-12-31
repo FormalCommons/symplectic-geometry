@@ -95,10 +95,6 @@ theorem boundaryNormalIso_footprintMap {I J : Finset A} (h : I ⊆ J) (s : bdS) 
         (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceInterFootprint h
           (σ.boundaryStratification.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
         (o.boundaryNormalIso I s).hom := by
-  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
-  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  let := 𝒜.regLocusChartedSpace J
-  let := 𝒜.regLocusChartedSpace I
   rw [o.pullback_map_boundaryNormalIso_hom_comp_regStratumSliceNormalOrientationIso_hom h s,
     o.map_regLocusSliceInterNormalOrientationIso_hom_comp_pullback_map_boundaryNormalIso_hom h s,
     o.normalIso_footprintMap h s, Module.finrank_pi_finset_eq_add_sdiff h, pow_add]
