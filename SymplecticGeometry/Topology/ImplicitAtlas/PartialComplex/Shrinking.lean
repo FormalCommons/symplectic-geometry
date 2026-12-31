@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
+import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.DeformationPair
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
 
 /-!
@@ -108,17 +109,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 
 /-! ### The deformation pairs -/
 
-/-- An equation between points of `D_(I,J,B)`, read in the ambient space of Tau Ceti's deformation
-pair `(D_(I,J,B), D_(I,J,B) ∖ Z_K)`, is one in `D_(I,J,B)`. As a `simp` lemma it retypes such an
-equation, so that `simp` closes it once its two sides agree: `simp` closes a goal `a = a` only
-in a type that it sees without unfolding the deformation pair. -/
-@[simp]
-theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_fst_eq_iff (I : Finset A)
-    {J B : Finset A} (hJB : J ⊆ B) (K : Set X) (Y : SingleObj ((α : B) → Γ α))
-    (a b : 𝒜.deformationSpace I hJB) :
-    Eq (α := ((𝒜.deformationPairFunctor I hJB K).obj Y).fst) a b ↔ a = b :=
-  Iff.rfl
-
 /-- **The map of deformation pairs** `(D^{𝒜'}_(I,J,B), D^{𝒜'}_(I,J,B) ∖ Z_K) ⟶
 (D^𝒜_(I,J,B), D^𝒜_(I,J,B) ∖ Z_K)` of a shrinking, for a subset `K ⊆ X`, induced by the embedding
 of deformation spaces. It is equivariant for `Γ_B`
@@ -132,45 +122,6 @@ def deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set 
     dsimp only [deformationPairFunctor_map]
     exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
       (ConcreteCategory.hom_ext _ _ fun p ↦ S.deformationEmbedding_deformationAction g p)
-
-/-- **Extensionality for maps out of a deformation pair**: two maps of pairs out of
-`(D_(I,J,B), D_(I,J,B) ∖ Z_K)` are equal once their maps of ambient spaces agree at each point of
-`D_(I,J,B)`. The points are those of the deformation space, not of the ambient space of the pair,
-which is `D_(I,J,B)` only by unfolding the deformation pair functor, so that `simp` lemmas about
-points of `D_(I,J,B)` apply to them. -/
-@[ext]
-theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_hom_ext {I : Finset A}
-    {J B : Finset A} {hJB : J ⊆ B} {K : Set X} {y : SingleObj ((α : B) → Γ α)} {Q : TopPair.{u}}
-    {f g : (𝒜.deformationPairFunctor I hJB K).obj y ⟶ Q}
-    (h : ∀ p : 𝒜.deformationSpace I hJB, TopPair.Hom.fst f p = TopPair.Hom.fst g p) : f = g :=
-  TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ h)
-
-/-- The identity of a deformation pair is the identity at each point of `D_(I,J,B)`. It is not a
-`simp` lemma, since `simp` first rewrites its left side by `TopPair.Hom.fst_id`; it is meant for
-`simp [-TopPair.Hom.fst_id, deformationPairFunctor_obj_id_fst_apply]` after `ext`
-(`TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_hom_ext`), where the point does not have
-the type that `ConcreteCategory.id_apply` asks for. -/
-theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_id_fst_apply (I : Finset A)
-    {J B : Finset A} (hJB : J ⊆ B) (K : Set X) (y : SingleObj ((α : B) → Γ α))
-    (p : 𝒜.deformationSpace I hJB) :
-    Eq (α := 𝒜.deformationSpace I hJB)
-      (TopPair.Hom.fst (𝟙 ((𝒜.deformationPairFunctor I hJB K).obj y)) p) p :=
-  rfl
-
-/-- A composite of maps of pairs, from the deformation pair of `D^{𝒜'}_(I',J',B)` and `K'`
-through that of `D^𝒜_(I,J,B)` and `K`, at a point of `D^{𝒜'}_(I',J',B)`, with the intermediate
-point read in `D^𝒜_(I,J,B)`. The two pairs may differ in their atlases, index sets and supports.
-It is not a `simp` lemma, since `simp` first rewrites its left side by `TopPair.Hom.fst_comp`; it
-is meant for `simp [-TopPair.Hom.fst_comp, deformationPairFunctor_obj_comp_fst_apply]`, where the
-points do not have the types that `ConcreteCategory.comp_apply` asks for. -/
-theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_comp_fst_apply
-    {I I' J J' B : Finset A} {hJB : J ⊆ B} {hJ'B : J' ⊆ B} {K K' : Set X}
-    {y : SingleObj ((α : B) → Γ α)} {Q : TopPair.{u}}
-    (f : (𝒜'.deformationPairFunctor I' hJ'B K').obj y ⟶ (𝒜.deformationPairFunctor I hJB K).obj y)
-    (g : (𝒜.deformationPairFunctor I hJB K).obj y ⟶ Q) (p : 𝒜'.deformationSpace I' hJ'B) :
-    TopPair.Hom.fst (f ≫ g) p =
-      TopPair.Hom.fst g (TopPair.Hom.fst f p : 𝒜.deformationSpace I hJB) :=
-  rfl
 
 /-- The map of deformation pairs is the embedding of deformation spaces. -/
 @[simp]
@@ -372,16 +323,6 @@ theorem deformationBoundaryEmbedding_deformationBoundaryMap {I I' J J' B : Finse
     rw [coe_deformationBoundaryEmbedding_apply, coe_deformationBoundaryMap_apply,
       coe_deformationBoundaryMap_apply, coe_deformationBoundaryEmbedding_apply]
     exact S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p.val 0
-
-/-- An equation between points of `∂ₓD`, read in the ambient space of Tau Ceti's physical boundary
-pair `(∂ₓD, ∂ₓD ∖ Z_K)`, is one in `∂ₓD`, as in
-`TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_fst_eq_iff`. -/
-@[simp]
-theorem _root_.TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf_obj_obj_fst_eq_iff
-    (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ)
-    (Y : SingleObj ((α : B) → Γ α)) (a b : 𝒜.deformationBoundary I hJB) :
-    Eq (α := (((𝒜.boundaryPairPresheaf I hJB).obj K).obj Y).fst) a b ↔ a = b :=
-  Iff.rfl
 
 /-- The embedding of physical boundaries maps the complement of `Z_K ∩ ∂ₓD^{𝒜'}` into the
 complement of `Z_K ∩ ∂ₓD^𝒜`. -/
