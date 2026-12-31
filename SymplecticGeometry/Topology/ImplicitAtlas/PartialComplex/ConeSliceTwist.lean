@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.FlatCoefficients
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SliceTwist
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
@@ -48,6 +49,20 @@ boundary atlas.
   its composite with the cross product with the orientation line of `F`, tensored with `o_I^∨`:
   that `eqToHom`, then the inverse of the change of coefficients
   `H⁰(cone; k) ⊗ o_B^∨ ≅ H⁰(cone; o_B^∨)`, then the splitting.
+* **The target as representations of `Γ_J`.** An element `h ∈ Γ_J` acts on `Y_IJ` by
+  `MonoidHom.restrictHomeomorph` of `regLocusAct J`. This action keeps `∂Y_IJ`, as `Γ_J` keeps
+  `∂X_J`
+  (`mapsTo_regLocusAct_range_regLocusSliceBoundaryAtlasInclusion`),
+  and the complement of each `L_K`
+  (`TauCeti.ImplicitAtlasWithBoundary.preimage_regLocusAct_deformationSliceZeroSupportHom_subset`),
+  so it induces maps of relative cones (`SymplecticGeometry.relativeConeKPresheafOfMap`).
+  `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceRelativeConeHomology` is the K-presheaf of `H⁰`
+  of the relative cone of `∂Y_IJ ⊆ Y_IJ` along `L_K`, with coefficients `k`, on which `Γ_J` acts
+  by these maps. `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedRelativeConeHomology` is
+  its tensor product with `o_I^∨`, on which `Γ_J` acts through `Γ_J → Γ_I`. They are the forms
+  for relative cones of `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceLocalHomology` and
+  `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedLocalHomology`
+  (`PartialComplex/SliceTwist.lean`), and are built in the same way.
 
 ## References
 
@@ -188,5 +203,183 @@ theorem deformationSliceRelativeConeHomologyIso_hom_app_comp [T2Space X] {I J B 
           (hIJ.trans hJB)).hom.app _ := by
   rw [deformationSliceRelativeConeHomologyIso_hom_app, Category.assoc,
     relativeConeOrientationLineCrossTensorIso_hom_app_comp]
+
+/-! ### `𝓗⁰` of the relative cone of the slice as representations of `Γ_J` -/
+
+/-- The action of `h ∈ Γ_J` on the slice `Y_IJ` maps its boundary `∂Y_IJ`, the range of
+`regLocusSliceBoundaryAtlasInclusion`, into itself, as the action of `Γ_J` on `X_J` keeps
+`∂X_J`. -/
+theorem mapsTo_regLocusAct_range_regLocusSliceBoundaryAtlasInclusion {I J : Finset A}
+    (hIJ : I ⊆ J) (h : (α : J) → Γ α) :
+    MapsTo ((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+        h).toContinuousMap
+      (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+      (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) := by
+  intro y hy
+  rw [range_regLocusSliceBoundaryAtlasInclusion, mem_preimage,
+    range_regLocusBoundaryAtlasInclusion, mem_ofPred_eq] at hy ⊢
+  rw [Homeomorph.coe_toContinuousMap, MonoidHom.restrictHomeomorph_apply_coe,
+    𝒜.coe_regLocusAct_apply]
+  exact 𝒜.act_mem_boundary J h _ hy
+
+/-- **`𝓗⁰` of the relative cone of the slice as representations of `Γ_J`**: the K-presheaf
+`K ↦ H⁰` of the relative cone of `∂Y_IJ ⊆ Y_IJ` along `L_K` in degree `a` with coefficients `k`,
+on which `h ∈ Γ_J` acts by the map of relative cones induced by its action on `Y_IJ`, and whose
+restrictions are those of the relative cone. -/
+-- The body is exposed so that its values and maps are definitionally `H⁰` of the relative cones
+-- and the maps between them, as for `regLocusSliceLocalHomology`.
+@[expose]
+def regLocusSliceRelativeConeHomology {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) (a : ℕ) :
+    (Compacts (TopCat.of X))ᵒᵖ ⥤ (SingleObj ((α : J) → Γ α) ⥤ ModuleCat.{w} k) where
+  obj K :=
+    { obj _ := (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).obj
+        ((relativeConeKPresheafOf (ModuleCat.of k k)
+          (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+          (𝒜.deformationSliceZeroSupportHom hIJ hJB) a).obj K)
+      map h := (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).map
+        ((relativeConeKPresheafOfMap
+          ((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+            h).toContinuousMap
+          (𝒜.mapsTo_regLocusAct_range_regLocusSliceBoundaryAtlasInclusion hIJ h)
+          (𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB h) a
+          (ModuleCat.of k k)).app K)
+      map_id _ := by
+        refine Eq.trans ?_ ((HomologicalComplex.homologyFunctor (ModuleCat.{w} k)
+          (ComplexShape.up ℤ) 0).map_id _)
+        congr 1
+        refine Eq.trans ?_ (congr_app (relativeConeKPresheafOfMap_id a (ModuleCat.of k k)
+          (mapsTo_id _) (fun _ ↦ subset_rfl)) K)
+        congr 2
+        rw [SingleObj.id_as_one, map_one, Homeomorph.ofClass_one]
+      map_comp g h := by
+        refine Eq.trans ?_ ((HomologicalComplex.homologyFunctor (ModuleCat.{w} k)
+          (ComplexShape.up ℤ) 0).map_comp _ _)
+        congr 1
+        refine Eq.trans ?_ (congr_app (relativeConeKPresheafOfMap_comp _ _ _ a _ _ _ _) K).symm
+        congr 2
+        rw [SingleObj.comp_as_mul, map_mul, Homeomorph.ofClass_mul] }
+  map {K L} f :=
+    { app _ := (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).map
+        ((relativeConeKPresheafOf (ModuleCat.of k k)
+          (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+          (𝒜.deformationSliceZeroSupportHom hIJ hJB) a).map f)
+      naturality _ _ h := by
+        refine ((HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ)
+          0).map_comp _ _).symm.trans (Eq.trans ?_ ((HomologicalComplex.homologyFunctor
+          (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).map_comp _ _))
+        exact congrArg _ ((relativeConeKPresheafOfMap _
+          (𝒜.mapsTo_regLocusAct_range_regLocusSliceBoundaryAtlasInclusion hIJ h)
+          (𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB h) a
+          (ModuleCat.of k k)).naturality f).symm }
+  map_id K := by
+    ext : 2
+    dsimp only [NatTrans.id_app]
+    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
+  map_comp f g := by
+    ext : 2
+    dsimp only [NatTrans.comp_app]
+    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp]
+
+/-- The value of `regLocusSliceRelativeConeHomology` at a compact set `K` is `H⁰` of the
+relative cone of `∂Y_IJ ⊆ Y_IJ` along `L_K` in degree `a`. -/
+@[simp]
+theorem regLocusSliceRelativeConeHomology_obj_obj {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (a : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : J) → Γ α)) :
+    ((𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a).obj K).obj Y =
+      (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).obj
+        ((relativeConeKPresheafOf (ModuleCat.of k k)
+          (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+          (𝒜.deformationSliceZeroSupportHom hIJ hJB) a).obj K) :=
+  (rfl)
+
+/-- An element `h ∈ Γ_J` acts on `H⁰` of the relative cone of `∂Y_IJ ⊆ Y_IJ` along `L_K` by the
+map that the morphism of relative cones induced by its action on `Y_IJ` gives on `H⁰`. -/
+theorem regLocusSliceRelativeConeHomology_obj_map {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (a : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) (h : (α : J) → Γ α) :
+    ((𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a).obj K).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h =
+      (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).map
+        ((relativeConeKPresheafOfMap
+          ((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+            h).toContinuousMap
+          (𝒜.mapsTo_regLocusAct_range_regLocusSliceBoundaryAtlasInclusion hIJ h)
+          (𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB h) a
+          (ModuleCat.of k k)).app K) :=
+  (rfl)
+
+/-- The restrictions of `regLocusSliceRelativeConeHomology` are the maps on `H⁰` of the
+restrictions of the relative cone along `L_L ⊆ L_K`. -/
+theorem regLocusSliceRelativeConeHomology_map_app {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (a : ℕ) {K L : (Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ L)
+    (Y : SingleObj ((α : J) → Γ α)) :
+    ((𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a).map f).app Y =
+      (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).map
+        ((relativeConeKPresheafOf (ModuleCat.of k k)
+          (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+          (𝒜.deformationSliceZeroSupportHom hIJ hJB) a).map f) :=
+  (rfl)
+
+/-- **The twisted `𝓗⁰` of the relative cone of the slice as representations of `Γ_J`**: the
+K-presheaf `K ↦ H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k) ⊗ o_I^∨`, the tensor product of
+`regLocusSliceRelativeConeHomology` with the dual orientation line `o_I^∨ = (k ⊗ o(E_I))^∨`, on
+which `Γ_J` acts through `Γ_J → Γ_I`. -/
+-- The body is exposed for the same reason as that of `regLocusSliceRelativeConeHomology`.
+@[expose]
+def regLocusSliceTwistedRelativeConeHomology {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (a : ℕ) :
+    (Compacts (TopCat.of X))ᵒᵖ ⥤ (SingleObj ((α : J) → Γ α) ⥤ ModuleCat.{w} k) :=
+  𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a ⋙ tensorRight (SingleObj.mapHom _ _
+    (Finset.restrict₂MonoidHom Γ hIJ) ⋙ partialVirtualCoefficients ρ k I)
+
+theorem regLocusSliceTwistedRelativeConeHomology_def {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (a : ℕ) :
+    𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a =
+      𝒜.regLocusSliceRelativeConeHomology k hIJ hJB a ⋙ tensorRight (SingleObj.mapHom _ _
+        (Finset.restrict₂MonoidHom Γ hIJ) ⋙ partialVirtualCoefficients ρ k I) :=
+  (rfl)
+
+/-- The value of `regLocusSliceTwistedRelativeConeHomology` at a compact set `K` is the tensor
+product of `H⁰` of the relative cone of `∂Y_IJ ⊆ Y_IJ` along `L_K` with `o_I^∨`. -/
+@[simp]
+theorem regLocusSliceTwistedRelativeConeHomology_obj_obj {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (a : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : J) → Γ α)) :
+    ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).obj K).obj Y =
+      (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).obj
+          ((relativeConeKPresheafOf (ModuleCat.of k k)
+            (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+            (𝒜.deformationSliceZeroSupportHom hIJ hJB) a).obj K) ⊗
+        (partialVirtualCoefficients ρ k I).obj (SingleObj.star _) :=
+  (rfl)
+
+/-- An element `h ∈ Γ_J` acts on `H⁰(cone(∂Y_IJ ⊆ Y_IJ) along L_K; k) ⊗ o_I^∨` by the tensor
+product of the map induced by its action on `Y_IJ` with the action of its image in `Γ_I`. -/
+theorem regLocusSliceTwistedRelativeConeHomology_obj_map {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (a : ℕ) (K : (Compacts (TopCat.of X))ᵒᵖ) (h : (α : J) → Γ α) :
+    ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).obj K).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) h =
+      (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).map
+          ((relativeConeKPresheafOfMap
+            ((𝒜.regLocusAct J).restrictHomeomorph _ (𝒜.mapsTo_regLocusAct_regLocusSlice hIJ)
+              h).toContinuousMap
+            (𝒜.mapsTo_regLocusAct_range_regLocusSliceBoundaryAtlasInclusion hIJ h)
+            (𝒜.preimage_regLocusAct_deformationSliceZeroSupportHom_subset hIJ hJB h) a
+            (ModuleCat.of k k)).app K) ⊗ₘ
+        (partialVirtualCoefficients ρ k I).map (X := SingleObj.star _) (Y := SingleObj.star _)
+          (Finset.restrict₂ hIJ h) := by
+  rw [← Finset.coe_restrict₂MonoidHom Γ hIJ]
+  rfl
+
+/-- The restrictions of `regLocusSliceTwistedRelativeConeHomology` are the maps on `H⁰` of the
+restrictions of the relative cone along `L_L ⊆ L_K`, tensored with the identity of `o_I^∨`. -/
+theorem regLocusSliceTwistedRelativeConeHomology_map_app {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (a : ℕ) {K L : (Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ L)
+    (Y : SingleObj ((α : J) → Γ α)) :
+    ((𝒜.regLocusSliceTwistedRelativeConeHomology k hIJ hJB a).map f).app Y =
+      (HomologicalComplex.homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0).map
+          ((relativeConeKPresheafOf (ModuleCat.of k k)
+            (range (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ))
+            (𝒜.deformationSliceZeroSupportHom hIJ hJB) a).map f) ▷
+        (partialVirtualCoefficients ρ k I).obj (SingleObj.star _) :=
+  (rfl)
 
 end TauCeti.ImplicitAtlasWithBoundary
