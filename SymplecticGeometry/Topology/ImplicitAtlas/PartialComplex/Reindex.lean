@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Shift
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Reindex
-import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Smul
+import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Additive
 
 /-!
 # Reindexing the partial virtual complexes along the virtual dimension
