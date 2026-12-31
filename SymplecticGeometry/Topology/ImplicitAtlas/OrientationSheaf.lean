@@ -1144,8 +1144,9 @@ theorem regZeroSetSliceOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
 
 /-- The forward map of `regZeroSetSliceOrientationIso`, as the composite of the forward maps of
 the steps of `regZeroSetSliceOrientationIso_def`, with the step
-`Sheaf.sheafComposeIhomIsoOfIsoTensor` written as the precomposition with the signed splitting
-`Representation.orientationSplittingKoszulIso` followed by the currying
+`Sheaf.sheafComposeIhomIsoOfIsoTensor` written as the precomposition with
+`Representation.orientationSplittingKoszulIso`, the inverse of the signed splitting
+`Representation.orientationSplittingKoszul`, followed by the currying
 `Sheaf.sheafComposeIhomTensorIso`. -/
 theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
     (𝒜.regZeroSetSliceOrientationIso k h).hom =

@@ -537,7 +537,7 @@ theorem restrictLineBaseChangeIso_hom_comp_ofHom_baseChange_coboundary_inv {t t'
 the coboundaries: precomposing with the coboundary of `o` after it agrees with precomposing with
 the coboundary of the restricted data before it. -/
 @[reassoc]
-theorem sheafComposeIhomIsoOfIsoTensor_inv_app_comp_pre_restrictLineBaseChangeIso
+theorem sheafComposeIhomIsoOfIsoTensor_inv_app_comp_pre_ofHom_baseChange_coboundary_inv
     {Z : TopCat.{u}} (G : TopCat.Sheaf (ModuleCat.{u} k) Z) {t t' : Iic s} (htt' : t < t')
     (hdim : dim t' = dim t + 1) :
     (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).inv.app G ≫
@@ -1086,7 +1086,7 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
   simp only [Category.assoc]
   -- `restrictLineNormalIso_hom` writes the uncurrying through its two factors.
   have key {Z : TopCat.{u}} (G : TopCat.Sheaf (ModuleCat.{u} k) Z) :=
-    o.sheafComposeIhomIsoOfIsoTensor_inv_app_comp_pre_restrictLineBaseChangeIso s G htt' hdim
+    o.sheafComposeIhomIsoOfIsoTensor_inv_app_comp_pre_ofHom_baseChange_coboundary_inv s G htt' hdim
   simp only [Sheaf.sheafComposeIhomIsoOfIsoTensor_inv, Iso.symm_hom, NatTrans.comp_app,
     Category.assoc] at key
   rw [reassoc_of% key]
