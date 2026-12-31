@@ -431,6 +431,14 @@ theorem coe_regZeroSetSliceFootprint_apply {I J : Finset A} (h : I ⊆ J)
       𝒜.regLocusSliceFootprint h (𝒜.regZeroSetSliceInclusion h x) :=
   𝒜.coe_regLocusSliceInterFootprint_apply h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h) x
 
+/-- For `I ⊆ J`, the footprint map `ψ_IJ : W_IJ → Z_I` is a local homeomorphism, as the
+footprint map of the part `Z_J ↓∩ C` of the slice `C = regLocusSlice h`
+(`isLocalHomeomorph_regLocusSliceInterFootprint`). -/
+theorem isLocalHomeomorph_regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
+    IsLocalHomeomorph (𝒜.regZeroSetSliceFootprint h) :=
+  𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+    (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h)
+
 /-- The action of `g ∈ Γ_J` on the regular zero set `Z_J` maps `W_IJ` into itself. -/
 theorem mapsTo_restrictAction_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) (g : (α : J) → Γ α) :
     Set.MapsTo (𝒜.regZeroSetAct J g) (𝒜.regZeroSetSlice h) (𝒜.regZeroSetSlice h) := fun x hx ↦ by
