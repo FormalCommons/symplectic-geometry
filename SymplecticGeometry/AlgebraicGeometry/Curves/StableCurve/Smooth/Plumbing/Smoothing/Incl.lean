@@ -477,9 +477,8 @@ theorem smoothingIncl_def (p : Σ _ : C.V, OnePoint ℂ) :
 /-- **The map into the smoothed tree is continuous.** On each component it is the Möbius
 transformation `TreeCurve.smoothingMoebius`, followed by the quotient map. -/
 theorem continuous_smoothingIncl : Continuous (C.smoothingIncl τ h hy) := by
-  refine continuous_sigma fun u ↦ ?_
-  simp_rw [smoothingIncl_def, smoothingNormalizationMap_def]
-  exact continuous_quotient_mk'.comp (continuous_sigmaMk.comp (continuous_const_smul _))
+  rw [funext (C.smoothingIncl_def τ h hy)]
+  exact continuous_quotient_mk'.comp (C.continuous_smoothingNormalizationMap τ h hy)
 
 /-- **The surviving special points go to the special points of the smoothed tree.** The special
 point of `C` that a branch or a label of the smoothed tree names, at the point of its vector

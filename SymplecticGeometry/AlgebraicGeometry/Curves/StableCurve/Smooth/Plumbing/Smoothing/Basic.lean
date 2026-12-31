@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.SpecialPoints
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
 # The tree of spheres smoothed at the nodes with nonzero gluing parameter
@@ -98,6 +99,8 @@ matrices of a branch and of its reverse multiply to a nonzero multiple of `1`
   smoothed tree is that of the contraction of `C` at the nodes with nonzero gluing parameter.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_smoothing`: smoothing a stable tree gives
   a stable tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.continuous_smoothingNormalizationMap`: the map
+  between the normalizations is continuous.
 * `TreeCurve.exists_transitionMatrix_mul_transitionMatrix_of_contractClass_eq`,
   `TreeCurve.ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq`: within a class,
   the transition matrices of the branch matrices compose up to a nonzero scalar.
@@ -569,6 +572,14 @@ theorem fst_smoothingNormalizationMap (p : Σ _ : C.V, OnePoint ℂ) :
 theorem snd_smoothingNormalizationMap (p : Σ _ : C.V, OnePoint ℂ) :
     (C.smoothingNormalizationMap τ h hy p).2 = C.smoothingMoebius Z τ p.1 • p.2 :=
   (rfl)
+
+/-- **The map between the normalizations is continuous.** On each component it is a Möbius
+transformation into one component of the normalization of the smoothed tree. -/
+theorem continuous_smoothingNormalizationMap :
+    Continuous (C.smoothingNormalizationMap τ h hy) := by
+  refine continuous_sigma fun u ↦ ?_
+  simp_rw [smoothingNormalizationMap_def]
+  exact continuous_sigmaMk.comp (continuous_const_smul _)
 
 end Smoothing
 

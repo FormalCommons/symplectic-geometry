@@ -268,8 +268,8 @@ variable (hy₀ : ∀ p, y p ≠ 0)
   (m' : Marking ((C.smoothing τ h hy).data.restrict
     ((C.smoothingComponentEquiv τ h hy).symm '' (C.data.contractClass {f | τ f ≠ 0} '' S))) L')
   (hm' : ∀ l, (C.smoothing τ h hy).restrictIncl _ (m'.point l) =
-    ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ (m.point l).1.val),
-      C.smoothingMoebius Z τ (m.point l).1.val • OnePoint.ofHomogeneous (y' (.inr l))⟩)
+    C.smoothingNormalizationMap τ h hy
+      ⟨(m.point l).1.val, OnePoint.ofHomogeneous (y' (.inr l))⟩)
 
 include hy₀ in
 /-- A special point of the smoothing of the restriction, moved by the change of coordinate of its
@@ -363,7 +363,7 @@ private theorem constSmul_specialPoint_smoothingRestrict
     apply (C.smoothing τ h hy).injective_restrictIncl
     rw [Diffeomorph.constSmul_apply, ← Marking.specialPoint_inr,
       restrictIncl_smoothingRestrict_specialPoint hS hne h hy hinl hinr hy₀,
-      smoothingNormalizationMap_def, hm',
+      smoothingNormalizationMap_def, hm', smoothingNormalizationMap_def,
       smoothingSpecialPointIndex_inr, Marking.specialPoint_inr, marking_restrict]
 
 /-- **Smoothing commutes with restricting to a union of classes.** Let `S` be a convex nonempty set
