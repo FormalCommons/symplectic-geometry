@@ -67,6 +67,8 @@ trajectories come together (McDuff–Salamon, proof of Theorem 5.3.1).
 `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.exists_map_isFullSubtreeEmbedding`,
   and `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.map_isFullSubtreeEmbedding`
   below the parent of the image of the root.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.comap`: such a map pulled
+  back along an injection that keeps parents in both directions and the bubbling points.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap.map_equiv`: such a map moved
   along a subtree embedding that gives the images no new children, and a relabelling of the
   leaves.
@@ -424,6 +426,44 @@ theorem IsPlacedConstLevelsMap.map_isFullSubtreeEmbedding {w₁ : ℝ × ℝ}
   exact { hA' with
     parent_eq_of_parent_eq_none x hx := by
       rw [(R₁.parent_eq_none_iff _).1 (h.parent_eq_of_parent_eq_none x hx), hA] }
+
+/-- **Placed constant levels pulled back along an injection.** Let `f` be an injection from the
+levels of a tree `R'` into those of `R` such that a level of `R'` is a child of another exactly
+when their images are, and that keeps the bubbling points of the levels other than the root of
+`R'`. If the constant levels of `P` go into `R` through `ιP` as `IsPlacedConstLevelsMap` says,
+and `ιP'` and `ρ'` lift `ιP` and `ρ` through `f`, then they go into `R'` through `ιP'` in the
+same way, with the spheres `U ∘ f` and the levels `ρ'` in place of the leaves, below the parent
+`A'` in `R'` of the image of the root of `P`. -/
+theorem IsPlacedConstLevelsMap.comap {w₁ : ℝ × ℝ} {R : BubbleLevelTree w₀}
+    {R' : BubbleLevelTree w₁} {U : R.ι → OnePoint ℂ → M} {f : R'.ι → R.ι} (hf : Injective f)
+    (hpar : ∀ b b', R'.parent b = some b' ↔ R.parent (f b) = some (f b'))
+    (hw : ∀ b, b ≠ R'.root → R'.w b = R.w (f b)) {p : ℝ × ℝ} {P : BubbleLevelTree p}
+    {t : Type*} {e : t ↪ P.ι} {A : Option R.ι} {A' : Option R'.ι} {m : M} {ρ : t → R.ι}
+    {ρ' : t → R'.ι} {ιP : {x // x ∉ range e} → R.ι} {ιP' : {x // x ∉ range e} → R'.ι}
+    (hA' : ∀ x, P.parent x.val = none → R'.parent (ιP' x) = A')
+    (hρ : ∀ b, f (ρ' b) = ρ b) (hιP : ∀ x, f (ιP' x) = ιP x)
+    (h : R.IsPlacedConstLevelsMap U P e A m ρ ιP) :
+    R'.IsPlacedConstLevelsMap (fun b ↦ U (f b)) P e A' m ρ' ιP' := by
+  have hpar' (x x' : {x // x ∉ range e}) (hx : P.parent x.val = some x'.val) :
+      R'.parent (ιP' x) = some (ιP' x') :=
+    (hpar _ _).2 (by rw [hιP, hιP]; exact h.parent_eq_of_parent_eq_some x x' hx)
+  refine
+    { injective := fun x x' hxx' ↦ h.injective (by rw [← hιP, ← hιP, hxx'])
+      parent_eq_of_parent_eq_none := hA'
+      parent_eq_of_parent_eq_some := hpar'
+      sphere_eq := fun x ↦ by rw [hιP, h.sphere_eq x]
+      w_eq := fun x x' hx ↦ by
+        rw [hw _ (R'.ne_root_of_parent_eq_some (hpar' x x' hx)), hιP]
+        exact h.w_eq x x' hx
+      leaf := fun b x hx ↦ ?_
+      child := fun x r hr ↦ ?_ }
+  · obtain ⟨h₁, h₂⟩ := h.leaf b x hx
+    have h₃ : R'.parent (ρ' b) = some (ιP' x) := (hpar _ _).2 (by rw [hρ, hιP]; exact h₁)
+    exact ⟨h₃, by rw [hw _ (R'.ne_root_of_parent_eq_some h₃), hρ, h₂]⟩
+  · rcases h.child x (f r) (by rw [← hιP]; exact (hpar _ _).1 hr) with
+      ⟨x', hx', h'⟩ | ⟨b, hb, h'⟩
+    · exact .inl ⟨x', hx', hf (h'.trans (hιP x').symm)⟩
+    · exact .inr ⟨b, hb, hf (h'.trans (hρ b).symm)⟩
 
 /-- **Placed constant levels moved along a subtree embedding and a relabelling.** Let the
 constant levels of `P` go into `R₁` through `ιP` as `IsPlacedConstLevelsMap` says, and let `ι`
