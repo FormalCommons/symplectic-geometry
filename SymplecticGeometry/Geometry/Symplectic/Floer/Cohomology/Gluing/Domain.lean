@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.MoveSpecialPoints
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Deform
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 
 /-!
 # The gluing parameters of a thickened trajectory
@@ -44,6 +46,21 @@ left free; `Floer.ThickenedTrajectory.GluingParam.eventually_nearZero_iff` reads
 explicit bound `δ`.
 The parameter `0` is the base point `x` itself.
 
+The motion of the special points by a gluing parameter happens in discs about them of a radius
+fixed by `x`, its motion radius `Floer.ThickenedTrajectory.motionRadius`, a number `ρ > 0`
+chosen, as `Floer.ThickenedTrajectory.branchScale` is, among the small numbers that meet
+finitely many conditions, each true for all small `ρ`. On each component of `x.domain`, the
+closed discs of radius `2 ρ` about the finite special points are pairwise disjoint
+(`Floer.ThickenedTrajectory.disjoint_closedBall_motionRadius`); with a special point at `∞`,
+each finite special point `a` has `‖a‖ + 2 ρ < 1 / (2 ρ)`
+(`Floer.ThickenedTrajectory.norm_add_two_mul_motionRadius_lt`), so that the disc of radius `2 ρ`
+about `∞` in the chart `OnePoint.invChart` misses the others
+(`Floer.ThickenedTrajectory.disjoint_closedBall_invChart_motionRadius`); and each extra mark of
+each datum, which is no special point of the domain
+(`Floer.ThickenedTrajectory.segmentIncl_marking_point_inr_notMem_specialPoints`), lies outside
+all these discs (`Floer.ThickenedTrajectory.two_mul_motionRadius_lt_dist_marking_point_inr`,
+`Floer.ThickenedTrajectory.norm_lt_one_div_two_mul_motionRadius_of_marking_point_inr`).
+
 A gluing parameter `g` gives the parameters of `Floer.TrajectoryDomain.glue`: the break
 parameters `g.breakParam`, which are `0` at the cut pairs, and the node parameters
 `g.nodeParam`, which are `0` at the breaks. The glued domain `g.glueDomain hr` first moves the
@@ -71,6 +88,8 @@ isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zer
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueDomain`: the glued domain.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueDomainZeroIso`: at `0`, the
   glued domain is isomorphic to the domain of `x`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.motionRadius`: the radius of the discs in which
+  the special points move.
 
 ## References
 
@@ -81,6 +100,7 @@ isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zer
 public noncomputable section
 
 open Set Filter Topology TauCeti
+open scoped OnePoint
 
 namespace SymplecticGeometry
 
@@ -428,6 +448,24 @@ theorem glueDomain_def (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.cent
 theorem deformDomain_zero : (0 : x.GluingParam).deformDomain = x.domain :=
   x.domain.stratumDeform_zero
 
+/-- **The special points of a component of the moved domain** are the moved positions
+`TreeCurve.stratumPoint x.domain g.y p` of the special points `p` of that component of
+`x.domain`. -/
+theorem specialPoints_deformDomain (v : x.domain.V) :
+    g.deformDomain.marking.specialPoints v =
+      x.domain.stratumPoint g.y '' {p | (x.domain.marking.specialPoint p).1 = v} :=
+  StableCurve.TreeCurve.specialPoints_stratumDeform _
+    (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice) v
+
+/-- At the parameter `0`, each component of the moved domain has the special points that it has
+in `x.domain`. Unlike `deformDomain_zero`, this is stated for a component of `x.domain`. -/
+@[simp]
+theorem specialPoints_deformDomain_zero (v : x.domain.V) :
+    (0 : x.GluingParam).deformDomain.marking.specialPoints v =
+      x.domain.marking.specialPoints v := by
+  rw [specialPoints_deformDomain, y_zero, NodalGluing.Marking.specialPoints_eq_image]
+  simp only [StableCurve.TreeCurve.stratumPoint_zero]
+
 @[simp]
 theorem glueBreakParam_zero : (0 : x.GluingParam).glueBreakParam = 0 := by
   ext j
@@ -474,6 +512,189 @@ theorem length_glueDomain_zero : ((0 : x.GluingParam).glueDomain hr).length = x.
   TrajectoryDomain.length_eq_of_iso (glueDomainZeroIso hr)
 
 end GluingParam
+
+/-! ### The motion radius -/
+
+section MotionRadius
+
+/-- The finite special points of a component of `x.domain` form a finite set. -/
+private theorem finite_setOf_coe_mem_specialPoints (v : x.domain.V) :
+    {a : ℂ | (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints v}.Finite :=
+  (x.domain.marking.finite_specialPoints v).preimage OnePoint.coe_injective.injOn
+
+/-- The conditions on the motion radius `ρ`, on each component of `x.domain`: distinct finite
+special points are at distance more than `4 ρ`; with a special point at `∞`, each finite special
+point `a` has `‖a‖ + 2 ρ < 1 / (2 ρ)`; each extra mark `m` of each datum that lies there is at
+distance more than `2 ρ` from each finite special point and, with a special point at `∞`, has
+`‖m‖ + 2 ρ < 1 / (2 ρ)`. -/
+private def IsMotionRadius (ρ : ℝ) : Prop :=
+  (∀ v (a b : ℂ), (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints v →
+    (b : OnePoint ℂ) ∈ x.domain.marking.specialPoints v → a ≠ b → 4 * ρ < dist a b) ∧
+  (∀ v (a : ℂ), ∞ ∈ x.domain.marking.specialPoints v →
+    (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints v → ‖a‖ + 2 * ρ < 1 / (2 * ρ)) ∧
+  ∀ (α : A) (k : Fin α.val.2.r),
+    (∀ m a : ℂ, (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).2 = m →
+      (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints (x.domain.segmentIncl (x.start α)
+        (x.stop α) (x.start_lt_stop α) ((x.marking α).point (.inr k))).1 →
+      2 * ρ < dist m a) ∧
+    (∀ m : ℂ, (x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k))).2 = m →
+      ∞ ∈ x.domain.marking.specialPoints (x.domain.segmentIncl (x.start α)
+        (x.stop α) (x.start_lt_stop α) ((x.marking α).point (.inr k))).1 →
+      ‖m‖ + 2 * ρ < 1 / (2 * ρ))
+
+/-- Every small `ρ > 0` meets the conditions on the motion radius: there are finitely many, and
+each holds for small `ρ`. -/
+private theorem eventually_isMotionRadius : ∀ᶠ ρ : ℝ in 𝓝[>] 0, x.IsMotionRadius ρ := by
+  -- The two kinds of conditions, each true for small `ρ > 0`.
+  have eventually_add_two_mul_lt_one_div (C : ℝ) :
+      ∀ᶠ ρ : ℝ in 𝓝[>] 0, C + 2 * ρ < 1 / (2 * ρ) := by
+    have hK : 0 < 4 * (|C| + 2) := by positivity
+    filter_upwards [eventually_nhdsWithin_of_eventually_nhds (eventually_lt_nhds zero_lt_one),
+      eventually_nhdsWithin_of_eventually_nhds (eventually_lt_nhds (one_div_pos.2 hK)),
+      self_mem_nhdsWithin] with ρ h1 hK' (hρ : 0 < ρ)
+    rw [lt_div_iff₀ hK] at hK'
+    rw [lt_div_iff₀ (by positivity)]
+    nlinarith [le_abs_self C, abs_nonneg C]
+  have eventually_four_mul_lt {c : ℝ} (hc : 0 < c) : ∀ᶠ ρ : ℝ in 𝓝[>] 0, 4 * ρ < c :=
+    eventually_nhdsWithin_of_eventually_nhds <| (eventually_lt_nhds (div_pos hc four_pos)).mono
+      fun ρ hρ ↦ by linarith
+  refine (eventually_all.2 fun v ↦ ?_).and ((eventually_all.2 fun v ↦ ?_).and
+    (eventually_all.2 fun α ↦ eventually_all.2 fun k ↦ ?_))
+  · have hS := x.finite_setOf_coe_mem_specialPoints v
+    have hev : ∀ᶠ ρ : ℝ in 𝓝[>] 0, ∀ a ∈ {a : ℂ | (a : OnePoint ℂ) ∈
+        x.domain.marking.specialPoints v}, ∀ b ∈ {a : ℂ | (a : OnePoint ℂ) ∈
+          x.domain.marking.specialPoints v}, a ≠ b → 4 * ρ < dist a b :=
+      hS.eventually_all.2 fun a _ ↦ hS.eventually_all.2 fun b _ ↦ by
+        by_cases hab : a = b
+        · exact Eventually.of_forall fun _ h ↦ absurd hab h
+        · exact (eventually_four_mul_lt (dist_pos.2 hab)).mono fun _ h _ ↦ h
+    filter_upwards [hev] with ρ h a b ha hb hab using h a ha b hb hab
+  · by_cases hinf : ∞ ∈ x.domain.marking.specialPoints v
+    · refine ((x.finite_setOf_coe_mem_specialPoints v).eventually_all.2 fun a _ ↦
+        eventually_add_two_mul_lt_one_div ‖a‖).mono fun ρ h a _ ha ↦ h a ha
+    · exact Eventually.of_forall fun _ a h ↦ absurd h hinf
+  · have hm := x.segmentIncl_marking_point_inr_notMem_specialPoints α k
+    generalize x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k)) = p at hm ⊢
+    obtain ⟨v, z⟩ := p
+    induction z using OnePoint.rec with
+    | infty =>
+      exact Eventually.of_forall fun _ ↦ ⟨fun _ _ h ↦ absurd h (OnePoint.infty_ne_coe _),
+        fun _ h ↦ absurd h (OnePoint.infty_ne_coe _)⟩
+    | coe m =>
+      have hfin := (x.finite_setOf_coe_mem_specialPoints v).eventually_all.2 fun a ha ↦
+        eventually_four_mul_lt (dist_pos.2 fun h : m = a ↦ hm (h ▸ ha))
+      filter_upwards [hfin, eventually_add_two_mul_lt_one_div ‖m‖, self_mem_nhdsWithin] with
+        ρ hρa hρinf (hρ : 0 < ρ)
+      refine ⟨fun m' a hm' ha ↦ ?_, fun m' hm' _ ↦ ?_⟩ <;> cases OnePoint.coe_injective hm'
+      · linarith [hρa a ha]
+      · exact hρinf
+
+private theorem exists_isMotionRadius : ∃ ρ, x.IsMotionRadius ρ ∧ 0 < ρ :=
+  (x.eventually_isMotionRadius.and self_mem_nhdsWithin).exists
+
+/-- **The motion radius of a thickened trajectory**: a number `ρ > 0` such that, on each
+component of `x.domain`, the closed discs of radius `2 ρ` about the finite special points are
+pairwise disjoint, the disc about a special point at `∞` in the inverted chart
+`OnePoint.invChart` misses them, and the extra marks of the data lie outside all of these discs.
+It exists since each of these finitely many conditions holds for all small `ρ > 0`. -/
+def motionRadius : ℝ :=
+  x.exists_isMotionRadius.choose
+
+/-- The motion radius is positive. -/
+theorem motionRadius_pos : 0 < x.motionRadius :=
+  x.exists_isMotionRadius.choose_spec.2
+
+private theorem isMotionRadius_motionRadius : x.IsMotionRadius x.motionRadius :=
+  x.exists_isMotionRadius.choose_spec.1
+
+variable {x}
+
+/-- Distinct finite special points of one component of `x.domain` are at distance more than
+`4 ρ`, for `ρ = x.motionRadius`. -/
+theorem four_mul_motionRadius_lt_dist {v : x.domain.V} {a b : ℂ}
+    (ha : (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints v)
+    (hb : (b : OnePoint ℂ) ∈ x.domain.marking.specialPoints v) (hab : a ≠ b) :
+    4 * x.motionRadius < dist a b :=
+  x.isMotionRadius_motionRadius.1 v a b ha hb hab
+
+/-- **The closed discs of radius `2 ρ` about the finite special points of a component are
+pairwise disjoint**, for `ρ = x.motionRadius`. -/
+theorem disjoint_closedBall_motionRadius {v : x.domain.V} {a b : ℂ}
+    (ha : (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints v)
+    (hb : (b : OnePoint ℂ) ∈ x.domain.marking.specialPoints v) (hab : a ≠ b) :
+    Disjoint (Metric.closedBall a (2 * x.motionRadius))
+      (Metric.closedBall b (2 * x.motionRadius)) :=
+  Metric.closedBall_disjoint_closedBall (by linarith [four_mul_motionRadius_lt_dist ha hb hab])
+
+/-- **The open discs of radius `2 ρ` about the finite special points of a component are pairwise
+disjoint**, for `ρ = x.motionRadius`. -/
+theorem disjoint_ball_motionRadius {v : x.domain.V} {a b : ℂ}
+    (ha : (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints v)
+    (hb : (b : OnePoint ℂ) ∈ x.domain.marking.specialPoints v) (hab : a ≠ b) :
+    Disjoint (Metric.ball a (2 * x.motionRadius)) (Metric.ball b (2 * x.motionRadius)) :=
+  Metric.ball_disjoint_ball (by linarith [four_mul_motionRadius_lt_dist ha hb hab])
+
+/-- **The bound at `∞`.** On a component of `x.domain` with a special point at `∞`, each finite
+special point `a` has `‖a‖ + 2 ρ < 1 / (2 ρ)`, for `ρ = x.motionRadius`. -/
+theorem norm_add_two_mul_motionRadius_lt {v : x.domain.V} {a : ℂ}
+    (hinf : ∞ ∈ x.domain.marking.specialPoints v)
+    (ha : (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints v) :
+    ‖a‖ + 2 * x.motionRadius < 1 / (2 * x.motionRadius) :=
+  x.isMotionRadius_motionRadius.2.1 v a hinf ha
+
+/-- **The disc about `∞` misses the discs about the finite special points.** On a component of
+`x.domain` with a special point at `∞`, the closed disc of radius `2 ρ` about `∞` in the inverted
+chart `OnePoint.invChart`, the chart of `OnePoint ℂ` at `∞` (`OnePoint.chartAt_infty`), is
+disjoint from the closed disc of radius `2 ρ` about each finite special point, for
+`ρ = x.motionRadius`. -/
+theorem disjoint_closedBall_invChart_motionRadius {v : x.domain.V} {a : ℂ}
+    (hinf : ∞ ∈ x.domain.marking.specialPoints v)
+    (ha : (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints v) :
+    Disjoint ((↑) '' Metric.closedBall a (2 * x.motionRadius) : Set (OnePoint ℂ))
+      (OnePoint.invChart.source ∩
+        OnePoint.invChart ⁻¹' Metric.closedBall 0 (2 * x.motionRadius)) := by
+  have hρ := x.motionRadius_pos
+  have hlt := norm_add_two_mul_motionRadius_lt hinf ha
+  rw [← OnePoint.invChart.symm_image_eq_source_inter_preimage
+    (by simp [OnePoint.invChart_target])]
+  refine Set.disjoint_left.2 ?_
+  rintro _ ⟨w, hw, rfl⟩ ⟨u, hu, hwu⟩
+  refine OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt (r := ‖a‖ + 2 * x.motionRadius)
+    ?_ ?_ hwu.symm
+  · rw [Metric.mem_closedBall, dist_eq_norm] at hw
+    linarith [norm_le_norm_add_norm_sub' w a]
+  · rw [mem_closedBall_zero_iff] at hu
+    rw [← one_div]
+    exact hu.trans_lt ((lt_one_div (by positivity) (by positivity)).1 hlt)
+
+/-- **An extra mark lies outside the discs about the finite special points.** If the extra
+mark `k` of a datum `α` lies at a point `m ∈ ℂ` of a component `v` of `x.domain`, it is at
+distance more than `2 ρ` from each finite special point `a` of `v`, for `ρ = x.motionRadius`. -/
+theorem two_mul_motionRadius_lt_dist_marking_point_inr {α : A} {k : Fin α.val.2.r}
+    {v : x.domain.V} {m a : ℂ}
+    (hm : x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k)) = ⟨v, m⟩)
+    (ha : (a : OnePoint ℂ) ∈ x.domain.marking.specialPoints v) :
+    2 * x.motionRadius < dist m a :=
+  (x.isMotionRadius_motionRadius.2.2 α k).1 m a (by rw [hm]) (by rwa [hm])
+
+/-- **An extra mark lies outside the disc about `∞`.** If the extra mark `k` of a datum `α` lies
+at a point `m ∈ ℂ` of a component `v` of `x.domain` with a special point at `∞`, then
+`‖m‖ < 1 / (2 ρ)`, for `ρ = x.motionRadius`: `m` is outside the closed disc of radius `2 ρ` about
+`∞` in the inverted chart. -/
+theorem norm_lt_one_div_two_mul_motionRadius_of_marking_point_inr {α : A} {k : Fin α.val.2.r}
+    {v : x.domain.V} {m : ℂ}
+    (hm : x.domain.segmentIncl (x.start α) (x.stop α) (x.start_lt_stop α)
+      ((x.marking α).point (.inr k)) = ⟨v, m⟩)
+    (hinf : ∞ ∈ x.domain.marking.specialPoints v) :
+    ‖m‖ < 1 / (2 * x.motionRadius) := by
+  have h := (x.isMotionRadius_motionRadius.2.2 α k).2 m (by rw [hm]) (by rwa [hm])
+  linarith [x.motionRadius_pos]
+
+end MotionRadius
 
 end ThickenedTrajectory
 

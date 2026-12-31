@@ -712,9 +712,11 @@ theorem simplicialToSimplicialPLBase_iso (i : (simplicial hE).base.ι) :
 /-- The isomorphisms of cells of `CircleMFSet.simplicialToSimplicialPLBase` fix every point. -/
 -- A pre-lemma, so that `simp` uses it before `simplicialToSimplicialPLBase_iso` rewrites the
 -- isomorphism to an identity, whose object is the cell of `i` only by unfolding.
+-- The equation is at the type of `n`, as in `MFSet.singularToSimplicial_iso_apply`.
 @[simp↓]
 theorem simplicialToSimplicialPLBase_iso_apply (i : (simplicial hE).base.ι)
-    (n : (simplicial hE).base.cell i) : (simplicialToSimplicialPLBase hE).iso i n = n :=
+    (n : (simplicial hE).base.cell i) :
+    @Eq ((simplicial hE).base.cell i) ((simplicialToSimplicialPLBase hE).iso i n) n :=
   CategoryTheory.id_apply n
 
 /-- The inverses of the isomorphisms of cells of `CircleMFSet.simplicialToSimplicialPLBase` fix
@@ -813,9 +815,11 @@ theorem simplicialPLMapBase_iso (i : (simplicialPL hE).base.ι) :
 /-- The isomorphisms of cells of `CircleMFSet.simplicialPLMapBase` fix every point. -/
 -- A pre-lemma, so that `simp` uses it before `simplicialPLMapBase_iso` rewrites the isomorphism
 -- of cells to an identity, after which `CategoryTheory.id_apply` no longer applies.
+-- The equation is at the type of `n`, as in `MFSet.singularToSimplicial_iso_apply`.
 @[simp↓]
 theorem simplicialPLMapBase_iso_apply (i : (simplicialPL hE).base.ι)
-    (n : (simplicialPL hE).base.cell i) : (simplicialPLMapBase hE hF φ hφ).iso i n = n :=
+    (n : (simplicialPL hE).base.cell i) :
+    @Eq ((simplicialPL hE).base.cell i) ((simplicialPLMapBase hE hF φ hφ).iso i n) n :=
   CategoryTheory.id_apply n
 
 /-- The **morphism of circle MF-sets of lifted simplices up to piecewise-linear shifts induced by

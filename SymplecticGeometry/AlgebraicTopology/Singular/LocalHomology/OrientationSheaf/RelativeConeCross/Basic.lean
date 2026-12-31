@@ -9,10 +9,10 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ZeroSectionCross
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCross
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCrossBoundary
+public import SymplecticGeometry.CategoryTheory.Monoidal.Closed.IsoUnit
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CycleCrossHomology
-import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
 
 /-!
 # The cross product with the orientation line on `𝓗⁰` of relative cones
@@ -150,14 +150,14 @@ lemma liftCycles_orientationCycle_comp_homologyπ :
 
 variable {M : Type w} [TopologicalSpace M] (N : Set M) (p : ℕ)
 
-/-- The map `Y ⟶ Hom_k(L, Y)` that `MonoidalClosed.unitNatIso` and precomposition with
-`TauCeti.baseChangeOrientationModuleIsoUnit : L ≅ k` give sends `y` to `l ↦ c(l) • y`, for the
+/-- The map `Y ⟶ Hom_k(L, Y)` that `MonoidalClosed.unitNatIsoOfIsoUnit` gives for
+`TauCeti.baseChangeOrientationModuleIsoUnit : L ≅ k` sends `y` to `l ↦ c(l) • y`, for the
 coordinate `c` of `L = k ⊗ o_F`. -/
-lemma unitNatIso_hom_comp_pre_baseChangeOrientationModuleIsoUnit_app_apply (Y : ModuleCat.{w} k)
+lemma unitNatIsoOfIsoUnit_baseChangeOrientationModuleIsoUnit_hom_app_apply (Y : ModuleCat.{w} k)
     (y : Y) (l : k ⊗[ℤ] orientationModule F) :
-    (((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app Y).hom y).hom l =
+    (((unitNatIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).hom.app Y).hom y).hom l =
       baseChangeOrientationModuleEquivSelf F k l • y := by
-  rw [NatTrans.comp_app, unitNatIso_hom_app, curry_pre_app, ModuleCat.monoidalClosed_curry,
+  rw [unitNatIsoOfIsoUnit_hom_app, ModuleCat.monoidalClosed_curry,
     ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.whiskerRight_apply,
     baseChangeOrientationModuleIsoUnit_hom, ConcreteCategory.hom_ofHom,
     LinearEquiv.coe_toLinearMap]
@@ -261,7 +261,7 @@ private lemma smul_localHomologyMulCross_orientationCycle_apply {X : Type w} [To
 `SymplecticGeometry.relativeConeOrientationLineCrossOf`, is the component at `K` of the cross
 product with the orientation line along `Z'`
 (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`). -/
-private lemma localHomologyMulCross_orientationCycle_comp_unitNatIso_hom_comp_pre_app
+private lemma localHomologyMulCross_orientationCycle_comp_unitNatIsoOfIsoUnit_hom_app
     {Y : Type w} [TopologicalSpace Y] {W : TopCat.{w}} (Z' : Compacts W →o Set Y) (q : ℕ)
     (K : (Compacts W)ᵒᵖ) :
     (λ_ (localHomology (ModuleCat.of k k) (Z' K.unop) q)).inv ≫
@@ -271,14 +271,14 @@ private lemma localHomologyMulCross_orientationCycle_comp_unitNatIso_hom_comp_pr
           localHomology (ModuleCat.of k k) (Z' K.unop) q) ≫
       localHomologyMulCross (λ_ (ModuleCat.of k k)).hom {(0 : F)} (Z' K.unop) (finrank ℝ F) q
         (finrank ℝ F + q) rfl ≫
-      (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app _ =
+      (unitNatIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).hom.app _ =
     (orientationLineCrossKPresheafHomOf k F Y q Z').app K := by
   refine ModuleCat.hom_ext (LinearMap.ext fun (u : localHomology (A := ModuleCat.{w} k)
     (ModuleCat.of k k) (Z' K.unop) q) ↦ ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_))
   -- `exact`: the two sides are elements of local homology groups that the values of
   -- `localHomologyFunctor` are only by unfolding, and the composite is applied only by unfolding
   -- the composition of `ModuleCat`
-  exact (unitNatIso_hom_comp_pre_baseChangeOrientationModuleIsoUnit_app_apply k F _ _ l).trans
+  exact (unitNatIsoOfIsoUnit_baseChangeOrientationModuleIsoUnit_hom_app_apply k F _ _ l).trans
     ((smul_localHomologyMulCross_orientationCycle_apply k F _ q u l).trans
       (orientationLineCrossKPresheafHomOf_app_apply k F Y q Z' K.unop u l).symm)
 
@@ -310,23 +310,23 @@ def relativeConeOrientationLineCrossOf :
         ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)) where
   app K := ((-1 : ℤ) ^ (finrank ℝ F * p)) •
     ((relativeConeOrientationCycleCrossOf k F N p Z).app K ≫
-      (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app _)
+      (unitNatIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).hom.app _)
   naturality K K' f := by
     rw [Preadditive.comp_zsmul, Preadditive.zsmul_comp, Category.assoc,
       (relativeConeOrientationCycleCrossOf k F N p Z).naturality_assoc]
     exact congrArg (fun h ↦ _ • (_ ≫ h))
-      ((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality _)
+      ((unitNatIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).hom.naturality _)
 
 /-- **The components of `SymplecticGeometry.relativeConeOrientationLineCrossOf`**: at `K`, the
 sign `(-1)^(dim F · p)` times `H⁰` of the cross product with the relative cycle
 `SymplecticGeometry.orientationCycle` on relative cones along `Z`, followed by the map
-`X ⟶ Hom_k(L, X)` that `MonoidalClosed.unitNatIso` and precomposition with the coordinate
-`TauCeti.baseChangeOrientationModuleIsoUnit : L ≅ k` give. -/
+`X ⟶ Hom_k(L, X)` that `MonoidalClosed.unitNatIsoOfIsoUnit` gives for the coordinate
+`TauCeti.baseChangeOrientationModuleIsoUnit : L ≅ k`. -/
 theorem relativeConeOrientationLineCrossOf_app (K : (Compacts W)ᵒᵖ) :
     (relativeConeOrientationLineCrossOf k F N p Z).app K = ((-1 : ℤ) ^ (finrank ℝ F * p)) •
       (homologyMap ((relativeConeKPresheafOfCycleCross (λ_ (ModuleCat.of k k)).hom
           (orientationCycle k F) (orientationCycle_comp_d k F) N Z p).app K) 0 ≫
-        (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app
+        (unitNatIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).hom.app
           (HomologicalComplex.homology ((relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
             (prodSupportOf {(0 : F)} Z) (finrank ℝ F + p)).obj K) 0)) :=
   (rfl)
@@ -348,7 +348,7 @@ theorem relativeConeOrientationLineCrossOf_app_apply (K : (Compacts W)ᵒᵖ)
   -- a term rather than `rw`: `ModuleCat.ihom_hom_smul_apply` leaves the element of `Hom_k(L, -)`
   -- typed by the values of the K-presheaves, which are the internal homs only by unfolding
   refine (congrArg (_ • ·)
-    (unitNatIso_hom_comp_pre_baseChangeOrientationModuleIsoUnit_app_apply k F _ _ l)).trans ?_
+    (unitNatIsoOfIsoUnit_baseChangeOrientationModuleIsoUnit_hom_app_apply k F _ _ l)).trans ?_
   rw [smul_smul, mul_comm, Int.cast_pow]
 
 /-- On the relative term, at `K`, the cross product with `SymplecticGeometry.orientationCycle` on
@@ -417,8 +417,8 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCrossOf :
     -- `exact`: the target of the coordinate is `ModuleCat.of k k`, which is `𝟙_ (ModuleCat k)` of
     -- `leftUnitor_naturality` only by unfolding.
     exact congrArg (fun h ↦ curry (_ ≫ h)) (leftUnitor_naturality f)
-  rw [Iso.app_inv, relativeConeOrientationLineCrossOf_app, NatTrans.comp_app, unitNatIso_hom_app,
-    curry_pre_app, orientationLineCrossKPresheafHomOf_app]
+  rw [Iso.app_inv, relativeConeOrientationLineCrossOf_app, unitNatIsoOfIsoUnit_hom_app,
+    orientationLineCrossKPresheafHomOf_app]
   refine (congrArg (_ ≫ ·) (Preadditive.comp_zsmul _ _ _)).trans
     ((Preadditive.comp_zsmul _ _ _).trans ?_)
   refine (congrArg (_ • ·) ((congrArg (_ ≫ ·) (Category.assoc _ _ _).symm).trans
@@ -488,9 +488,9 @@ theorem relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app (
       finrank ℝ F + 2 * (finrank ℝ F * q) by ring, pow_add, pow_mul]
     simp
   exact G hs hsq
-    ((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality _).symm
-    ((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality _)
-    (localHomologyMulCross_orientationCycle_comp_unitNatIso_hom_comp_pre_app k F
+    ((unitNatIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).hom.naturality _).symm
+    ((unitNatIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).hom.naturality _)
+    (localHomologyMulCross_orientationCycle_comp_unitNatIsoOfIsoUnit_hom_app k F
       (relativeConeSupportOf N Z) q K)
 
 end SupportMap

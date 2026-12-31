@@ -124,10 +124,14 @@ theorem prodAssoc_hom_shift_apply (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι)
 -- Stated on points, since `prodAssoc_hom_base` cannot rewrite inside the dependently typed
 -- isomorphisms of cells; a pre-lemma, as `prodMFSetAssoc_hom_base_iso_apply` in
 -- `CircleMFSet/Prod/MFSet.lean`.
+-- The equation is at the type of the right side: at the cell of the image of `p` under the
+-- morphism of bases, which is that type only by unfolding, `simp` would rewrite the left side but
+-- not close `a = a`.
 @[simp↓]
 theorem prodAssoc_hom_base_iso_apply (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι)
     (x : ((Y.prod Y').prodBase Y'').cell p) :
-    (Hom.base (prodAssoc Y Y' Y'').hom).iso p x = (prodBaseAssoc Y Y' Y'').hom.iso p x :=
+    @Eq ((Y.prodBase (Y'.prod Y'')).cell ((prodBaseAssoc Y Y' Y'').hom.map p))
+      ((Hom.base (prodAssoc Y Y' Y'').hom).iso p x) ((prodBaseAssoc Y Y' Y'').hom.iso p x) :=
   (rfl)
 
 @[simp]

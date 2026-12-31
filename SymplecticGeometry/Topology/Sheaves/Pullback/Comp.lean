@@ -7,7 +7,7 @@ module
 
 public import TauCeti.CategoryTheory.Sites.Pullback
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!
@@ -109,7 +109,7 @@ identification (`cancel_mono`).
   maps of a pushforward along a composite `φ ≫ g`, for a homeomorphism `φ`, through
   `TopCat.Sheaf.stalkIsoOfHomeomorph`; the form for homeomorphisms of
   `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom` from
-  `SymplecticGeometry.Topology.Sheaves.Stalks`.
+  `SymplecticGeometry.Topology.Sheaves.Stalks.Pushforward`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_comp`: associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`, as
   an isomorphism of functors, with its component `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_id_comp` and `TopCat.Sheaf.pullbackCompIsoOfEq_comp_id`: its

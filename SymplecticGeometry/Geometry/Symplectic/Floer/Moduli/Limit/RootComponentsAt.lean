@@ -8,6 +8,9 @@ module
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Instances.AddCircle.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import SymplecticGeometry.Topology.Instances.AddCircle.EquivIco
 
 /-!
 # The root components of a forest at a point of a level
@@ -23,6 +26,14 @@ build on it sum over this finset and index families by it.
 ## Main definitions
 
 * `SymplecticGeometry.Floer.rootComponentsAt`: the root components of level `j` at `z`.
+
+## Main results
+
+* `SymplecticGeometry.Floer.sum_parent_eq_none_eq_sum_sum_sum_rootComponentsAt`: a sum over the
+  root components, regrouped by the finsets `rootComponentsAt p i s₀ t₀ j z` for `z` in given
+  finite sets of points of the strip `ℝ × [0, 1)`; this is
+  `Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero`
+  (`Topology/Instances/AddCircle/EquivIco.lean`) stated with these finsets.
 
 ## References
 
@@ -67,6 +78,24 @@ theorem rootComponentsAt_congr {z' : ℝ × ℝ} (h₁ : z.1 = z'.1)
     rootComponentsAt p i s₀ t₀ j z = rootComponentsAt p i s₀ t₀ j z' := by
   ext a
   simp only [mem_rootComponentsAt, h₁, h₂]
+
+/-- **The roots regrouped by their level and their point.** Let `Q j` be finite sets of points of
+the strip `ℝ × [0, 1)`. If `G a = 0` at every root component `a` whose point `(s₀ a, t)`, with
+`t` the representative in `[0, 1)` of `t₀ a`, is not in `Q (i a)`, then the sum of `G` over the
+root components is the sum, over the levels `j` and the points `z ∈ Q j`, of the sums of `G` over
+`rootComponentsAt p i s₀ t₀ j z`. -/
+theorem sum_parent_eq_none_eq_sum_sum_sum_rootComponentsAt {β : Type*} [AddCommMonoid β]
+    [DecidablePred fun a ↦ p a = none] (Q : Fin N → Finset (ℝ × ℝ))
+    (hQ : ∀ j, ∀ z ∈ Q j, z.2 ∈ Set.Ico 0 1) (G : κ → β)
+    (hG : ∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Q (i a) → G a = 0) :
+    ∑ a with p a = none, G a = ∑ j, ∑ z ∈ Q j, ∑ a ∈ rootComponentsAt p i s₀ t₀ j z, G a := by
+  classical
+  rw [Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero (fun a ↦ p a = none) i s₀ t₀
+    0 Q (fun j z hz ↦ by rw [zero_add]; exact hQ j z hz) G hG]
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun z _ ↦
+    Finset.sum_congr ?_ fun _ _ ↦ rfl
+  ext a
+  simp
 
 end SymplecticGeometry.Floer
 
