@@ -18,9 +18,9 @@ public import TauCeti.Topology.ImplicitAtlas.CellLike.Prod
 /-!
 # Implicit atlases on a flow category diagram
 
-An implicit atlas on a flow category diagram `D` [Pardon2016, Definition 7.2.2] gives an index
-set `Abar t` to every triple `t`, and, for every triple `t` and every stratum `s` of `D` at `t`, an
-implicit atlas with boundary and cell-like stratification on the closed stratum `X t ^≤ s`, whose
+An implicit atlas on a flow category diagram `D` [Pardon2016, Definition 7.2.4] gives an index
+set `Abar t` to every triple `t`, and, for every triple `t` and every stratum `s` of `D` at `t`, a
+cell-like stratified implicit atlas with boundary on the closed stratum `X t ^≤ s`, whose
 index set `Stratum.atlasIndex Abar s` collects the index sets of the factors of the strata above
 `s`. These atlases are related by three compatibilities: for a larger stratum, for a face map and
 for a product map, the smaller atlas is the subatlas of the larger one on the smaller index set.
@@ -63,7 +63,7 @@ isomorphisms of atlases do.
 
 The local model and the orientation data are the fields of Decision 6 of
 `design/flow-category-diagrams.md`. Near a point of the stratum `s'`, the stratification is that
-of `[0,∞)^G × ℝ^N`, where `G` is the set of the strata that cover `s'` below `s`
+of `[0,∞)^G × ℝ^N`, for `G` the strata covering `s'` below `s`
 (`IsCornerChartedOn`). The orientation data are asked to be those of the model at the top stratum
 only: the line of the top stratum has a generator `b` such that, once `k ⊗ o_⊤` is identified
 with `k` by `b` (`Orientation.topLineIsoUnit`), the isomorphism `normalIso I ⊤` of the top
@@ -189,7 +189,7 @@ lemma atlasDim_top (s : D.strata t) :
 /-! ### Implicit atlases on a diagram -/
 
 open Classical in
-/-- An **implicit atlas on a flow category diagram** `D` [Pardon2016, Definition 7.2.2], with
+/-- An **implicit atlas on a flow category diagram** `D` [Pardon2016, Definition 7.2.4], with
 orientation data over a commutative ring `k`: index sets `Abar t` for every triple `t`, and for
 every triple `t` and stratum `s` of `D` at `t`
 
