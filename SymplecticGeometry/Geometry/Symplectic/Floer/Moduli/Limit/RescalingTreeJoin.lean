@@ -173,7 +173,7 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
     obtain ⟨φ, hφ, P, e, c, ε, h, hst, -, hlev, hsame⟩ :=
       exists_isRescalingTree_isStableAttached_replaceLeaves hz hq w₀ hS
     have hR := isReplaceLeavesEmbedding_replaceLeaves P e h.apply_ne_root h.parent_ne_some_apply
-      S V m fun _ ↦ h.two_le_natCard
+      S V m
     refine ⟨φ, hφ, _, _, _, hst, hsame, fun X ↦ ?_, hR.inr, .inr ⟨hs, P, e, c, ε, h, _, hR⟩,
       hR.exists_eq_or_isConstRescaledLevel h (s := ()) fun a ↦ ⟨a, rfl⟩⟩
     rcases hlev X with ⟨-, -, -, hX⟩ | ⟨a, j, -, hX⟩
