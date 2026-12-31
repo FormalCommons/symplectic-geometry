@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle.Class
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Generator
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.ModelThomPairing
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.FiberOrientation
 
@@ -45,6 +46,14 @@ All names below are in the namespace `SymplecticGeometry`.
 * `circleChains.iCycles_thomCocycle_thomFibreCycle`: the Thom cocycle takes the value $k(w)$, cast
   to the ring, on the relative cycle over a fibre circle.
 * `circleChains.fibreCycleCoeff_eq`: the integer $c(w)$ of the cycle of a fibre circle is $k(w)$.
+* `circleChains.fibreCycleCoeff_complexCircleOrientation`: for the generator
+  `circleChains.complexCircleOrientation = -PLCell.circleOrientation` of
+  `Circle/Chains/Generator.lean` the integer is `1`; for `PLCell.circleOrientation` it is `-1`
+  (`circleChains.fibreCycleCoeff_circleOrientation`).
+* `circleChains.exists_d_eq_thomComparison_app_f_fibreCycle_complexCircleOrientation_sub`: over
+  every commutative ring, at a circle pair with empty subspace, the comparison map on the cycle of
+  the fibre circle through $v$ taken with `complexCircleOrientation` is homologous to the class of
+  the point $\pi(v)$.
 
 ## References
 
@@ -144,6 +153,32 @@ theorem fibreCycleCoeff_eq (w : circle.orientation ⊤) :
     fibreCycleCoeff.{u} w = orbitCycleDegree.{u} w := by
   rw [fibreCycleCoeff_apply, baseChainsAugmentation_thomComparison_app_f_fibreCycle,
     iCycles_thomCocycle_thomFibreCycle (ULift.{u} ℤ) _ w, ULift.down_intCast, Int.cast_id]
+
+/-- The integer of a fibre circle taken with the generator `complexCircleOrientation`, the one
+whose orbit cycle has the class of the complex orientation, is `1`. -/
+theorem fibreCycleCoeff_complexCircleOrientation :
+    fibreCycleCoeff.{u} complexCircleOrientation = 1 := by
+  rw [fibreCycleCoeff_eq, complexCircleOrientation_def, orbitCycleDegree_neg_circleOrientation]
+
+/-- The integer of a fibre circle taken with the standard generator `PLCell.circleOrientation`,
+the negative of `complexCircleOrientation`, is `-1`. -/
+theorem fibreCycleCoeff_circleOrientation : fibreCycleCoeff.{u} circleOrientation = -1 := by
+  rw [← neg_complexCircleOrientation, fibreCycleCoeff_neg,
+    fibreCycleCoeff_complexCircleOrientation]
+
+variable {K} in
+/-- **The cycle of a fibre circle with the complex generator is homologous to a point**: for a
+commutative ring `K`, a circle pair `P` with empty subspace and a point `v` of $E(Y)$, the image
+under `thomComparison K` of `fibreCycle K P v complexCircleOrientation` differs from the class
+`baseChainsPointClass K P (quotientMap P v) 1` of the point $\pi(v)$ of $B(Y)$ by the
+differential of an element of `(baseChains K).obj P` in degree `-2`. -/
+theorem exists_d_eq_thomComparison_app_f_fibreCycle_complexCircleOrientation_sub
+    (v : (forget.obj (total.obj P)).fst) :
+    ∃ y : ((baseChains K).obj P).X (-2), ((baseChains K).obj P).d (-2) (-1) y =
+      ((thomComparison K).app P).f (-1) (fibreCycle K P v complexCircleOrientation) -
+        baseChainsPointClass K P (quotientMap P v) 1 := by
+  simpa only [fibreCycleCoeff_complexCircleOrientation, Int.cast_one, one_smul] using
+    exists_d_eq_thomComparison_app_f_fibreCycle_sub (K := K) v complexCircleOrientation
 
 end SymplecticGeometry.circleChains
 
