@@ -237,8 +237,8 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   -- compare the slice isomorphisms of `Y°` for its two charted structures, along `φC`: the
   -- normal coordinates agree on the common preimage
   have hslice :=
-    hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_setCongr
-      k hν' hEY hEY' rfl rfl
+    hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp
+      k hν' hEY hEY' (Homeomorph.refl _) φC (fun _ ↦ rfl) rfl
   -- on the left, split `φJ^*` as `φ'^* φC^*` and rewrite `φC^*` of the slice isomorphism of `Y°`
   -- by `hslice`
   rw [Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map (A := ModuleCat.{u} k)
