@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
@@ -31,11 +32,18 @@ map on the vertices and the branch map on the darts. This extends Tau Ceti's
 it takes identities, inverses and composites to the same, and on an automorphism it is
 `toSerreGraphAut` (`TauCeti.NodalGluing.Aut.toSerreGraphAut_apply`).
 
+Conversely, an isomorphism `φ` of the Serre graphs of two curves, not necessarily induced by an
+isomorphism of the curves, has a node map `edgeEquivOfSerreGraphIso φ`: the node of a dart goes to
+the node of its image, which does not depend on the dart, since `φ` commutes with the reversal.
+This follows Tau Ceti's construction of `TauCeti.NodalGluing.Iso.edgeEquiv` from the branch map.
+
 ## Main definitions
 
 * `TauCeti.NodalGluing.Iso.componentDiffeomorph`: the restriction of an isomorphism to a component.
 * `TauCeti.NodalGluing.Iso.toSerreGraphIso`: the isomorphism of Serre graphs that an isomorphism of
   nodal curves induces.
+* `TauCeti.NodalGluing.edgeEquivOfSerreGraphIso`: the bijection of nodes that an isomorphism of
+  Serre graphs of flag-pair data induces.
 
 ## Main results
 
@@ -44,6 +52,9 @@ it takes identities, inverses and composites to the same, and on an automorphism
 * `TauCeti.NodalGluing.Iso.comp_apply_fstPoint_eq_comp_apply_sndPoint`: a map that agrees at the
   two points of each node of the target agrees, after precomposition with an isomorphism, at the
   two points of each node of the source.
+* `TauCeti.NodalGluing.fst_equivE`: an isomorphism of Serre graphs lies over its node map, and
+  `TauCeti.NodalGluing.Iso.edgeEquivOfSerreGraphIso_toSerreGraphIso`: for the isomorphism induced
+  by an isomorphism of nodal curves, the node map is Tau Ceti's `TauCeti.NodalGluing.Iso.edgeEquiv`.
 * `TauCeti.NodalGluing.Iso.isBetween_vertexEquiv_iff` and
   `TauCeti.NodalGluing.Iso.dist_vertexEquiv`: the component map preserves betweenness and
   distances in the Serre graphs.
@@ -206,6 +217,92 @@ theorem comp_apply_fstPoint_eq_comp_apply_sndPoint (e : Iso I n d d') {Y : Type*
   · rw [Function.comp_apply, Function.comp_apply, h₁, h₂, hg]
 
 end Iso
+
+/-! ### The node map of an isomorphism of Serre graphs -/
+
+section NodeMap
+
+omit [∀ i, TopologicalSpace (X i)] [∀ i, ConnectedSpace (X i)] [∀ i, TopologicalSpace (X' i)]
+  [∀ i, ConnectedSpace (X' i)] [∀ i, TopologicalSpace (X'' i)] [∀ i, ConnectedSpace (X'' i)]
+
+/-- An isomorphism of Serre graphs sends two darts over the same node to darts over the same
+node: the two darts are equal or reverses of each other, and `φ` commutes with the reversal. -/
+theorem fst_equivE_eq_of_fst_eq (φ : (serreGraph d).Iso (serreGraph d'))
+    {p q : (serreGraph d).E} (h : p.1 = q.1) : (φ.equivE p).1 = (φ.equivE q).1 := by
+  rcases serreGraph_eq_or_eq_rev_of_fst_eq h with rfl | rfl
+  · rfl
+  · rw [φ.map_rev, serreGraph_rev_fst]
+
+/-- **The node map of an isomorphism of Serre graphs.** An isomorphism `φ` of the Serre graphs of
+two nodal curves sends the node `f` to the node of the image of either of its darts; the inverse
+is the same construction for `φ.symm`. -/
+def edgeEquivOfSerreGraphIso (φ : (serreGraph d).Iso (serreGraph d')) : Flag ≃ Flag' where
+  toFun f := (φ.equivE (f, false)).1
+  invFun g := (φ.symm.equivE (g, false)).1
+  left_inv f := by
+    dsimp only
+    rw [fst_equivE_eq_of_fst_eq φ.symm (p := ((φ.equivE (f, false)).1, false))
+        (q := φ.equivE (f, false)) rfl,
+      SerreGraph.Iso.symm_equivE, Equiv.symm_apply_apply]
+  right_inv g := by
+    dsimp only
+    rw [fst_equivE_eq_of_fst_eq φ (p := ((φ.symm.equivE (g, false)).1, false))
+        (q := φ.symm.equivE (g, false)) rfl,
+      SerreGraph.Iso.symm_equivE, Equiv.apply_symm_apply]
+
+/-- The node map sends a node `f` to the node of the image of the dart `(f, false)`. -/
+theorem coe_edgeEquivOfSerreGraphIso (φ : (serreGraph d).Iso (serreGraph d')) :
+    ⇑(edgeEquivOfSerreGraphIso φ) = fun f ↦ (φ.equivE (f, false)).1 :=
+  (rfl)
+
+/-- An isomorphism of Serre graphs lies over its node map: the image of a dart `p` lies over the
+image of the node of `p`. -/
+@[simp]
+theorem fst_equivE (φ : (serreGraph d).Iso (serreGraph d')) (p : (serreGraph d).E) :
+    (φ.equivE p).1 = edgeEquivOfSerreGraphIso φ p.1 := by
+  rw [coe_edgeEquivOfSerreGraphIso]
+  exact fst_equivE_eq_of_fst_eq φ rfl
+
+/-- The node map sends a node to the node of the image of either of its darts. -/
+theorem edgeEquivOfSerreGraphIso_apply (φ : (serreGraph d).Iso (serreGraph d')) (f : Flag)
+    (b : Bool) : edgeEquivOfSerreGraphIso φ f = (φ.equivE (f, b)).1 :=
+  (fst_equivE φ (f, b)).symm
+
+/-- The identity of a Serre graph fixes every node. -/
+@[simp]
+theorem edgeEquivOfSerreGraphIso_refl :
+    edgeEquivOfSerreGraphIso (SerreGraph.Iso.refl (serreGraph d)) = Equiv.refl Flag :=
+  Equiv.ext fun f ↦ by
+    rw [edgeEquivOfSerreGraphIso_apply _ f false, SerreGraph.Iso.refl_equivE, Equiv.refl_apply,
+      Equiv.refl_apply]
+
+/-- The node map of a composite is the composite of the node maps. -/
+@[simp]
+theorem edgeEquivOfSerreGraphIso_trans (φ : (serreGraph d).Iso (serreGraph d'))
+    (ψ : (serreGraph d').Iso (serreGraph d'')) :
+    edgeEquivOfSerreGraphIso (φ.trans ψ) =
+      (edgeEquivOfSerreGraphIso φ).trans (edgeEquivOfSerreGraphIso ψ) :=
+  Equiv.ext fun f ↦ by
+    rw [edgeEquivOfSerreGraphIso_apply _ f false, SerreGraph.Iso.trans_equivE, Equiv.trans_apply,
+      fst_equivE, fst_equivE, Equiv.trans_apply]
+
+/-- The node map of the inverse is the inverse of the node map. -/
+@[simp]
+theorem edgeEquivOfSerreGraphIso_symm (φ : (serreGraph d).Iso (serreGraph d')) :
+    edgeEquivOfSerreGraphIso φ.symm = (edgeEquivOfSerreGraphIso φ).symm :=
+  Equiv.ext fun g ↦ (Equiv.eq_symm_apply _).mpr <| by
+    rw [← Equiv.trans_apply, ← edgeEquivOfSerreGraphIso_trans, SerreGraph.Iso.symm_trans_self,
+      edgeEquivOfSerreGraphIso_refl, Equiv.refl_apply]
+
+end NodeMap
+
+/-- The node map of the isomorphism of Serre graphs induced by an isomorphism of nodal curves is
+the node map `Iso.edgeEquiv` of the isomorphism. -/
+@[simp]
+theorem Iso.edgeEquivOfSerreGraphIso_toSerreGraphIso (e : Iso I n d d') :
+    edgeEquivOfSerreGraphIso e.toSerreGraphIso = e.edgeEquiv :=
+  Equiv.ext fun f ↦ by
+    rw [edgeEquivOfSerreGraphIso_apply _ f false, Iso.toSerreGraphIso_equivE, Iso.fst_branchEquiv]
 
 /-- The action of an automorphism of a curve on its Serre graph is the isomorphism of Serre graphs
 that the automorphism induces. -/
