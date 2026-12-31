@@ -119,12 +119,10 @@ theorem tendsto_branchAffineCoord_centeredCoord_stratumPoint_inl {L : Type*} [Fi
     Tendsto (fun s ↦ C.branchAffineCoord C.centeredCoord 0 e
       (OnePoint.toHomogeneous (C.stratumPoint s (.inl e)))) (𝓝 0) (𝓝 0) := by
   have h₁ := C.branchCoord_centeredCoord_specialVector_inl_apply_one_ne_zero e
-  rw [specialVector_def, ← stratumPoint_zero] at h₁
-  have hc := (C.continuousAt_branchAffineCoord_toHomogeneous C.centeredCoord 0 e h₁).comp_of_eq
-    ((C.continuous_stratumPoint (.inl e)).continuousAt (x := 0)) rfl
   have h₀ := C.branchAffineCoord_centeredCoord_specialVector_inl e
-  rw [specialVector_def, ← stratumPoint_zero] at h₀
-  exact h₀ ▸ hc.tendsto
+  rw [specialVector_def] at h₁ h₀
+  exact h₀ ▸ (C.continuousAt_branchAffineCoord_toHomogeneous C.centeredCoord 0 e h₁).tendsto.comp
+    (C.tendsto_stratumPoint_zero (.inl e))
 
 /-! ### Neck discs of the deformation along the stratum -/
 
@@ -152,9 +150,7 @@ theorem tendsto_comp_stratumPoint_nhdsWithin {X : Type*} [TopologicalSpace X]
   · obtain ⟨a, ha⟩ := OnePoint.ne_infty_iff_exists.1 h
     have hc : ContinuousAt G (C.marking.specialPoint p).2 :=
       ha ▸ OnePoint.continuousAt_coe.2 hG.continuousAt
-    have ht := (C.continuous_stratumPoint p).tendsto 0
-    rw [stratumPoint_zero] at ht
-    exact tendsto_nhdsWithin_of_tendsto_nhds (hc.tendsto.comp ht)
+    exact tendsto_nhdsWithin_of_tendsto_nhds (hc.tendsto.comp (C.tendsto_stratumPoint_zero p))
 
 /-- **One family of radii fits the necks along the stratum.** For a tree of spheres with finitely
 many marks, some radii `r` fit the necks of the deformation `C.stratumDeform s hs` along the
