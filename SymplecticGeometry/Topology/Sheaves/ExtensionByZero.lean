@@ -14,7 +14,7 @@ public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 import SymplecticGeometry.Topology.Sheaves.Pushforward
 import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import TauCeti.CategoryTheory.Adjunction.Naturality
 
 /-!

@@ -480,8 +480,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
     fun a d hd c ↦ by rw [(hfull a).sphere_eq, (hK a).sphere_eq d hd c],
     fun X ↦ (hcov X).imp (fun ⟨a, _, ⟨d, hd, c, hc⟩, h⟩ ↦ ⟨a, d, hd, c, hc ▸ h⟩) id⟩
   · -- The energies over the joined tree, regrouped over the components and their descendants.
-    rw [(hUW.hasSphereSum_sigma_subtype_sigma_subtype (V := fun _ d ↦ u d)).sum_energy]
-    refine Finset.sum_congr (by ext; simp) fun a ha ↦ hD z ⟨a, ?_⟩
+    rw [(hUW.hasSphereSum_sigma_finset_sigma_subtype (V := fun _ d ↦ u d)).sum_energy]
+    refine Finset.sum_congr rfl fun a ha ↦ hD z ⟨a, ?_⟩
     simpa [rootComponentsAt_congr hzs hzt] using ha
 
 open Classical in

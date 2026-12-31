@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBo
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.BoundaryMap
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import SymplecticGeometry.LinearAlgebra.Dual.Finrank
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 public import SymplecticGeometry.Topology.Sheaves.Abelian
 public import SymplecticGeometry.Topology.Category.TopTriple
 import Mathlib.Topology.Sheaves.Stalks

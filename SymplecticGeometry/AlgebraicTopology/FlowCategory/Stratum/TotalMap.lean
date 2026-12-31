@@ -59,7 +59,8 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
   between strata, transported along an equality of strata.
 * `FlowModule.stratumMap_face`: for a face map `h` and strata `s ≤ s'`, the map of `W` from
   `s.face h` to `s'.face h` is the one from `s` to `s'`, up to the identifications
-  `FlowModule.totalObj_face` of the objects.
+  `FlowModule.totalObj_face` of the objects; `FlowModule.totalMap_face`: the total map along
+  `s.face h` is the total map along `s` followed by the face map, up to the same identification.
 * `FlowModule.stratumMap_isFaceComposite`: the same for a composite of face maps
   (`Stratum.IsFaceComposite`), and `FlowModule.stratumMap_singleFactorEmbedding` for
   `Stratum.singleFactorEmbedding`; `FlowModule.eqToHom_comp_stratumMap_singleFactorEmbedding`
@@ -323,6 +324,15 @@ theorem stratumMap_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') {s s' : St
         (addVertex_face hv),
       stratumMap_addVertex, stratumMap_addVertex, W.addVertexMap_face h hv]
     simp
+
+/-- The total map of `W` along the face `s.face h` of a stratum `s` of `t'`, for a face map
+`h : t.IsFace k t'`, is the total map along `s` followed by the face map `W.face h`, after the
+identification `FlowModule.totalObj_face` of the objects. -/
+theorem totalMap_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (s : Stratum t') :
+    W.totalMap (s.face h) = eqToHom (W.totalObj_face h s) ≫ W.totalMap s ≫ W.face h := by
+  rw [← W.stratumMap_comp_totalMap (face_le_face h s.le_top), totalMap_face_top,
+    W.stratumMap_face h s.le_top]
+  simp
 
 /-- For a composite `f` of face maps from the strata of `u` to those of `t`
 (`Stratum.IsFaceComposite`) and strata `r ≤ r'` of `u`, the map of `W` from `f r` to `f r'` is the
