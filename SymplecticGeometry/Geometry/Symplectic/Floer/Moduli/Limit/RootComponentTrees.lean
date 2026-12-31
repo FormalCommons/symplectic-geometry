@@ -185,7 +185,9 @@ are full subtrees through embeddings `ιS l` (`BubbleLevelTree.IsFullSubtreeEmbe
 * `ιS l c` for a level `c` of a tree `S l` with `Q l c`;
 * or a constant level of a tree of rescaled differences along `Ψ ∘ φ`, whose points come from a
   level or a neck of `T`, read along `χ` as in that theorem, or from the sources `Y l` of a
-  component `l` with `P l`.
+  component `l` with `P l`. For a source at a level `c` or in the neck above a level `n` of `T`,
+  its constant sphere has the value that theorem gives: `T.sphere c` at its base point, or
+  `T.sphere n ∞`.
 
 The trees `T` and `L` are read along `Ψ` (`SmoothTwoForm.BubbleTreeSpheres.compStrictMono`,
 `SphereBubbleTreeLimit.compStrictMono`) before that theorem is applied; the levels of the trees of
@@ -252,7 +254,10 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
           ∀ X, (∃ c, ιT c = X) ∨ (∃ l c, Q l c ∧ ιS l c = X) ∨
             R.IsConstRescaledLevel U (Ψ ∘ φ)
               (Sum.elim (T.IsLevelOrNeckPoint fun l ν ↦ y l (χ ν))
-                fun s : Σ l, τ l ↦ Y s.1 s.2) (fun _ _ _ ↦ True) X := by
+                fun s : Σ l, τ l ↦ Y s.1 s.2)
+              (Sum.elim (fun s wQ m ↦ m = s.elim
+                  (fun c ↦ T.sphere c (equivRealProdCLM.symm wQ : ℂ)) fun n ↦ T.sphere n ∞)
+                fun _ _ _ ↦ True) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
       (γy := fun _ ↦ γy) (β := fun _ ↦ β) he he_inj hℓ hZ hvper hvint hm hv
@@ -280,7 +285,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
     -- are those of `T`.
     exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl (fun _ _ hw ↦
       SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.of_compStrictMono
-        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw) fun _ _ _ _ ↦ trivial))
+        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw) fun _ _ _ h ↦ by
+        simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere, Sum.elim_inl] using h))
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 /-- **The root components at a point of a level.** In the setting of
@@ -540,7 +546,10 @@ and point `z`:
   `exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`, or points
   of the children of some `a ∈ A` with `P a` or of a descendant (`Trajectory.IsMergedTreePoint`),
   as in
-  `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`;
+  `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`; for a
+  source at a level `c` of `T j z`, its constant sphere takes the value of `(T j z).sphere c` at
+  the base point of its tree of rescaled differences, and for a source in the neck above a level
+  `n`, the value `(T j z).sphere n ∞`;
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a tree whose root sphere takes the value
   `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and whose non-constant spheres
   correspond one to one, maps included, to those of the `u d`, for `a ∈ A` and its descendants
@@ -638,7 +647,10 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
             ((T j z hz).IsLevelOrNeckPoint fun a ν ↦ y a (χ ν))
             fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
               IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val s.2)
-            (fun _ _ _ ↦ True) X) ∧
+            (Sum.elim (fun s wQ m ↦ m = s.elim
+                (fun c ↦ (T j z hz).sphere c (equivRealProdCLM.symm wQ : ℂ))
+                fun n ↦ (T j z hz).sphere n ∞)
+              fun _ _ _ ↦ True) X) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
         (∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
