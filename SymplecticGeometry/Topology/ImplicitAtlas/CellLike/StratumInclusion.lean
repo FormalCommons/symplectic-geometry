@@ -895,11 +895,10 @@ theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
     intro _ _ _ _ h c pc b pb _ _ _ _ ψ₁ ψ₂ χ
     rw [Category.assoc, ← Functor.map_comp_assoc, Category.assoc, ← Functor.map_comp_assoc,
       Category.assoc, Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
-      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap]
-    simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    rw [← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
-      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap]
-    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap_assoc, Iso.hom_inv_id_assoc,
+      Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
+      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap_assoc,
+      Iso.hom_inv_id, Category.comp_id]
     -- the two identifications are for the same diagram, grouped differently
     exact Iso.hom_inv_id_assoc _ _
   have reassoc : ∀ {a b c d e f g h : TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
