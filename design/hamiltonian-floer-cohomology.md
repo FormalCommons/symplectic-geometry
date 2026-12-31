@@ -2587,7 +2587,7 @@ special points below.
 positions. Read at the same `(v, z)`, `x.u` does not descend to its
 glued curve when `y ≠ 0`. So `x.u` is first carried along a family of
 diffeomorphisms of the components,
-`Floer.ThickenedTrajectory.GluingParam.domainMotion g hy v` (`Gluing/Domain.lean`),
+`Floer.ThickenedTrajectory.GluingParam.domainMotion g hy v` (`Gluing/Motion.lean`),
 of `OnePoint ℂ` for each component `v`:
 
 - `ρ = x.motionRadius > 0` is fixed by `x`: on each component, the open
@@ -2962,7 +2962,7 @@ The building issues of issue 7, in order; each waits for building issue
    perturbation terms of the glued segments. Waits for 1 and for #28410.
 4. `Gluing/Pregluing.lean`: the preglued map and
    `tendsto_norm_pregluingError`, with `GluingParam.domainMotion` added
-   to `Gluing/Domain.lean`. Waits for 1, 2, 3 and 11.
+   to `Gluing/Motion.lean`. Waits for 1, 2, 3 and 11.
 5. `Gluing/Section.lean`: the based section, the mark displacements,
    the equivalence for fixed `g` of the norms of `Gluing/Norm.lean` with
    those of the glued `sobolevDomain`, and

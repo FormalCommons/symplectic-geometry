@@ -429,6 +429,14 @@ theorem breakNode_deformDomain (j : Fin g.deformDomain.length) :
     g.deformDomain.breakNode j = x.domain.breakNode (Fin.cast g.length_deformDomain j) :=
   TrajectoryDomain.breakNode_stratumDeform _ _ j
 
+/-- **The moved domain has the cylinders of `x.domain`**: its cylinder `i` is the cylinder of
+`x.domain` of the same index. -/
+@[simp]
+theorem cylinders_deformDomain (i : Fin (g.deformDomain.length + 1)) :
+    g.deformDomain.cylinders i =
+      x.domain.cylinders (Fin.cast (congrArg (· + 1) g.length_deformDomain) i) :=
+  TrajectoryDomain.cylinders_stratumDeform _ _ i
+
 /-- **The gluing parameters of the moved domain are those of `x.domain`**: the parameter
 `TrajectoryDomain.glueParam` of the moved domain at the break parameters `glueBreakParam` is that
 of `x.domain` at the break parameters `breakParam`, for any node parameters `t`. In particular,
