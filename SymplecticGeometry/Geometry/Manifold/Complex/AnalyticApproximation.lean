@@ -17,9 +17,9 @@ import SymplecticGeometry.Geometry.Manifold.Complex.TotallyReal.Stability
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.Complex.InverseFunction
-import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
-import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.RestrictScalars
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ContMDiff
 
 /-!
@@ -99,8 +99,8 @@ private theorem exists_pi_near_piOfRealCLM {φ : (ι → ℝ) → M} {K U : Set 
   have hdi (i : ι) : DifferentiableAt ℝ (F i ∘ φ) x := by
     have hFa : MDifferentiableAt 𝓘(ℂ, E) 𝓘(ℂ) (F i) (φ x) :=
       ((hF i) _ (hφV i ⟨x, hx, rfl⟩)).mdifferentiableAt ((hV i).mem_nhds (hφV i ⟨x, hx, rfl⟩))
-    have hGR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ℂ) (F i) (φ x) := by
-      simpa only [modelWithCornersSelf_restrictScalars] using hFa.restrictScalars ℝ
+    have hGR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ℂ) (F i) (φ x) :=
+      hFa.restrictScalars' ℝ
     exact mdifferentiableAt_iff_differentiableAt.1 (hGR.comp x
       ((hφ.mdifferentiableOn (by simp) x (hKU hx)).mdifferentiableAt
         (hU.mem_nhds (hKU hx))))
@@ -132,8 +132,7 @@ private theorem isOpen_image_and_contMDiffOn_invFunOn [Nonempty M] {G : M → ι
   have hloc : IsLocalDiffeomorphOn 𝓘(ℂ, E) 𝓘(ℂ, ι → ℂ) ω G V' := fun y ↦
     hG.isLocalDiffeomorphAt_of_bijective_mfderiv (hV'o.mem_nhds y.property) (hGbij y y.property)
   refine ⟨hloc.isLocalHomeomorphOn.isOpen_image hV'o, ?_⟩
-  simpa only [modelWithCornersSelf_restrictScalars] using
-    (hloc.contMDiffOn_invFunOn hV'o hGinj).restrictScalars ℝ
+  exact (hloc.contMDiffOn_invFunOn hV'o hGinj).restrictScalars' ℝ
 
 variable [T2Space M]
 
@@ -207,9 +206,8 @@ theorem _root_.ContMDiffOn.exists_contMDiffOn_omega_near [SecondCountableTopolog
   set Uo := U ∩ φ ⁻¹' V
   have hUo : IsOpen Uo := hφ.continuousOn.isOpen_inter_preimage hU hVo
   have ha : ContDiffOn ℝ ∞ a Uo := by
-    have hGR : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ι → ℂ) ∞ G V := by
-      simpa only [modelWithCornersSelf_restrictScalars] using
-        ((hG.contMDiffOn hVo (n := ∞)).restrictScalars ℝ)
+    have hGR : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, ι → ℂ) ∞ G V :=
+      (hG.contMDiffOn hVo (n := ∞)).restrictScalars' ℝ
     exact contMDiffOn_iff_contDiffOn.1 (hGR.comp (hφ.mono inter_subset_left) fun _ hx ↦ hx.2)
   have hK'Uo : K' ⊆ Uo := fun x hx ↦ ⟨hK'U hx, hV'V (hφV' ⟨x, hx, rfl⟩)⟩
   have haW : MapsTo a K' W := fun x hx ↦ ⟨φ x, hφV' ⟨x, hx, rfl⟩, rfl⟩

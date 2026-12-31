@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Transit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basic
+public import TauCeti.Analysis.SpecialFunctions.Exp.Negative
 import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
@@ -112,7 +113,8 @@ a broken trajectory use.
 * `SymplecticGeometry.brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff`: past a critical
   point `q`, the transit time is `∞` exactly when the point on the level `f q` is critical.
 * `SymplecticGeometry.continuousOn_brokenTrajectoryTransitTime_negGradientFlow`,
-  `SymplecticGeometry.continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow`: the
+  `SymplecticGeometry.continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow`,
+  `SymplecticGeometry.continuousOn_expNeg_brokenTrajectoryTransitTime_negGradientFlow`: the
   transit time and its factor `e^{-T}` are continuous on the space of broken trajectories.
 * `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientFlow_mem_stableSet`,
   `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet`: a broken
@@ -434,6 +436,20 @@ theorem continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow {a : �
   ENNReal.continuous_exp.comp_continuousOn <| continuous_neg.comp_continuousOn <|
     continuous_coe_ennreal_ereal.comp_continuousOn <|
       continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hdense ha hba
+
+/-- **The factor `e^{-T}` of the transit time, written with `ENNReal.expNeg`, is continuous.**
+Under the hypotheses of `continuousOn_brokenTrajectoryTransitTime_negGradientFlow`, the function
+`ENNReal.expNeg T` to `ℝ≥0` of the transit time `T` from the level `a` to the level `b`, which is
+`0` where `T = ∞`, is continuous on the space of broken trajectories. -/
+theorem continuousOn_expNeg_brokenTrajectoryTransitTime_negGradientFlow {a : ℝ}
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c)) (ha : a ∈ Icc (f y) (f x)) (hba : b < a) :
+    ContinuousOn (fun w : c ⁻¹' Ioo (f y) (f x) → M ↦
+        ENNReal.expNeg ((negGradientFlow g hf).brokenTrajectoryTransitTime f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b))
+      ((negGradientFlow g hf).brokenTrajectorySpace f c x y) :=
+  ENNReal.continuous_expNeg.comp_continuousOn
+    (continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hdense ha hba)
 
 /-! ### Broken trajectories with at most one critical value between two levels -/
 

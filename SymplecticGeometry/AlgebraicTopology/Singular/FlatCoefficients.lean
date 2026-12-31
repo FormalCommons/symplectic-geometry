@@ -274,14 +274,20 @@ def localHomologyTensorNatIso (n : ℕ) :
   NatIso.ofComponents (fun S ↦ localHomologyTensorIso M S.unop n)
     fun f ↦ localHomologyTensorIso_hom_naturality_restriction M (leOfHom f.unop) n
 
+-- Stated at the type of the right side: the left side is a morphism between the values of the two
+-- functors at `S`, which are the local homology modules only up to unfolding
+-- `localHomologyFunctor`, and `simp` needs the two types to agree reducibly to close the goal.
 @[simp]
 lemma localHomologyTensorNatIso_hom_app (n : ℕ) (S : (Set X)ᵒᵖ) :
-    (localHomologyTensorNatIso M X n).hom.app S = (localHomologyTensorIso M S.unop n).hom :=
+    Eq (α := localHomology (𝟙_ (ModuleCat.{u} k)) S.unop n ⊗ M ⟶ localHomology M S.unop n)
+      ((localHomologyTensorNatIso M X n).hom.app S) (localHomologyTensorIso M S.unop n).hom :=
   (rfl)
 
+-- Stated at the type of the right side, for the reason given for the lemma above.
 @[simp]
 lemma localHomologyTensorNatIso_inv_app (n : ℕ) (S : (Set X)ᵒᵖ) :
-    (localHomologyTensorNatIso M X n).inv.app S = (localHomologyTensorIso M S.unop n).inv :=
+    Eq (α := localHomology M S.unop n ⟶ localHomology (𝟙_ (ModuleCat.{u} k)) S.unop n ⊗ M)
+      ((localHomologyTensorNatIso M X n).inv.app S) (localHomologyTensorIso M S.unop n).inv :=
   (rfl)
 
 variable {M} in

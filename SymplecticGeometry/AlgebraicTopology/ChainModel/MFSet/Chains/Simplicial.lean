@@ -237,6 +237,9 @@ def simplicialGenerator (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     (PLCell.simplexHomeomorphStdSimplex n).toContinuousMap
 
 /-- The generator of a singular `n`-simplex has the index `n`. -/
+-- Proved by `(rfl)` rather than `rfl`, so that `dsimp` does not use it: `simp` then keeps the
+-- index in the type of the coercion of `(simplicialGenerator σ).val`, where the post-lemma
+-- `simplicialGenerator_val_apply` is stated (see `SymplecticGeometry.MFSet.cellMapFamily`).
 @[simp]
 theorem simplicialGenerator_idx (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     (simplicialGenerator σ).idx = ⟨n⟩ :=
@@ -261,6 +264,23 @@ example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : PLCell.simplex.{u} n) :
     (simplicialGenerator σ).val x =
       X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down := by
   simp only [simplicialGenerator_val_apply]
+
+example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : simplicial.cell (simplicialGenerator σ).idx) :
+    DFunLike.coe (F := C(simplicial.cell (simplicialGenerator σ).idx, X))
+        (simplicialGenerator σ).val x =
+      X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down := by
+  simp only [simplicialGenerator_val_apply]
+
+example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : simplicial.cell (simplicialGenerator σ).idx)
+    (P : X → Prop) (h : P (X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down)) :
+    P (DFunLike.coe (F := C(simplicial.cell (simplicialGenerator σ).idx, X))
+      (simplicialGenerator σ).val x) := by
+  simpa using h
+
+example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : PLCell.simplex.{u} n) (P : X → Prop)
+    (h : P (X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down)) :
+    P ((simplicialGenerator σ).val x) := by
+  simpa using h
 
 variable (X n) in
 /-- **The generators of degree `n` of the chains of the standard simplicial MF-set are the
