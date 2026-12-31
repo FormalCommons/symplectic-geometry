@@ -58,8 +58,8 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 
 variable (k : Type u) [CommRing k]
 
-/-! The proof of `sliceNormalOrientationIso_regStratumIicOrientationIso` names the same dimensions
-many times; this local notation abbreviates them. -/
+/-! The proof of `sliceNormalOrientationIso_regStratumIicOrientationIso` names the dimension of
+the closed strata `Y_I^t`; this local notation abbreviates it. -/
 
 /-- The dimension `dim t + ∑ α ∈ I, dim E_α` of the closed stratum `Y_I^t`. -/
 local notation "𝔡 " t:max I:max => dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)
