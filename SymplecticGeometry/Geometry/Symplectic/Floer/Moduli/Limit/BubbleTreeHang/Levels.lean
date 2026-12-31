@@ -217,7 +217,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Finite s]
           exact hl.w_ne b j (by rw [b.property]; exact hj)
         refine ⟨P₁ k₁, σ.symm.toEmbedding.trans (e₁ k₁), c₁ k₁, ε₁ k₁, ιP',
           ⟨(hR.comp_equiv σ.symm).comp_strictMono hφ₂, hP',
-            hPl.map_equiv G.inl σ (ρ := fun b ↦ ιS b (S b).root) hρ hιP' hchild⟩,
+            hPl.map_equiv G.inl σ (ρ := fun b ↦ ιS b (S b).root) hρ hP' hιP' hchild⟩,
           fun k₁' hk ↦ ?_, fun k₂ hk ↦ ?_⟩
         · obtain rfl : k₁' = k₁ := Subtype.ext (Prod.ext_iff.1 hk).2.symm
           exact hrange.ge
@@ -240,7 +240,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Finite s]
           (ρ := fun b ↦ ιS b (S b).root) hρ
         refine ⟨P₂ k₂, σ.symm.toEmbedding.trans (e₂ k₂), _, _, ιP',
           ⟨(hR.of_comp (z := fun b ν ↦ y b.val.val ν) hφ₁.injective).comp_equiv σ.symm, hP',
-            hPl.map_equiv (.refl R U) σ (ρ := fun b ↦ ιS b (S b).root) hρ hιP'
+            hPl.map_equiv (.refl R U) σ (ρ := fun b ↦ ιS b (S b).root) hρ hP' hιP'
               fun _ r _ ↦ ⟨r, by rw [Embedding.coe_refl, id]⟩⟩,
           fun k₁ hk ↦ (ha (Prod.ext_iff.1 hk).1).elim, fun k₂' hk ↦ ?_⟩
         obtain rfl : k₂' = k₂ := Subtype.ext hk
