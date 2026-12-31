@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.End
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Setup
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Direction
@@ -37,6 +38,12 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   `unstableSetInterStableSetLevelOrientation`, `εᵤ εᵥ dt_{yₙ} x > 0`.
 * `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDiff`: the same for a
   `C³` function, with only the trajectories, the orientations and the signs as hypotheses.
+* `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTrajectorySpace`: the
+  same for unbroken records `w n` tending to a once-broken trajectory `w₀` in the space of broken
+  trajectories, with `ind p = ind q + 2`, at the points of `w n` on a level `a` above the break and
+  for the time to a level `b` below it; the data of the second theorem come from
+  `tendsto_brokenTrajectoryLevelPoint_negGradientFlow_and_transitTime`
+  (`Orientation/Broken/End.lean`).
 
 The proof combines two results on the projected gluing vector `πₙ γₙ` with `m₁ = m₂ = 0`:
 its orientation is `-1` times `unstableSetInterStableSetLevelOrientation`
@@ -353,6 +360,130 @@ theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDi
     (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
       g hf hrq hz₀) (γg := fun n ↦ c n ())
     (hcS.mono fun n hn ↦ hn ()) (tendsto_pi_nhds.1 hc ()) hεu hεv
+
+/-- **Near a once-broken trajectory in the space of broken trajectories, the transit time changes
+with the sign `εᵤ εᵥ`.** Let the negative gradient of a `C³` function `f` for `g` be Morse–Smale,
+with isolated critical points, and `p`, `r`, `q` nondegenerate critical points with
+`ind p = ind q + 2`, oriented by `op`, `or`, `oq`. Let `w₀` be in the space of broken
+trajectories from `p` to `q` on levels `c` dense between `f q` and `f p`, broken once, at `r`, as
+in `tendsto_brokenTrajectoryLevelPoint_negGradientFlow_and_transitTime`, and let `b < f r < a`
+be levels strictly between `f q` and `f p`. Write `yₙ`, `y₀`, `z₀` for the points of `w n` and
+`w₀` on the levels `a` and `b`; then `y₀ ∈ W^u(p) ∩ W^s(r)` and `z₀ ∈ W^u(r) ∩ W^s(q)`, so that
+`ind r = ind q + 1`. Let `εᵤ`, `εᵥ` be units with `unstableSetInterStableSetLevelOrientation` of
+`p`, `r` at `y₀` equal to `εᵤ • positiveOrientation`, and that of `r`, `q` at `z₀` equal to
+`εᵥ • positiveOrientation`; the hypotheses `hεu`, `hεv` quantify over the proofs of the index
+relations and of the memberships, which hold and are unique.
+
+If records `w n` of unbroken trajectories from `p` to `q` tend to `w₀`, then eventually
+`yₙ ∈ W^u(p) ∩ W^s(q)`, and for every basis `b'` of the line tangent to the level slice of
+`W^u(p) ∩ W^s(q)` at `yₙ` whose orientation is `unstableSetInterStableSetLevelOrientation` of
+`p`, `q`, the derivative of `Flow.levelCrossingTime φ f b` at `yₙ` along `b' 0` is nonzero, with
+the sign of `εᵤ εᵥ`. At the level points of unbroken records, `Flow.levelCrossingTime φ f b` is
+the transit time `Flow.brokenTrajectoryTransitTime` from `a` to `b`
+(`levelCrossingTime_negGradientFlow_eq`).
+
+The statement is along sequences rather than on a neighbourhood of `w₀` within the unbroken
+records: the result it rests on,
+`eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDiff`, takes sequences, and
+the space of broken trajectories carries the product topology over the index type `ι` of the
+levels, which need not be first countable when `ι` is uncountable, so that a conclusion for every
+sequence need not give one on a neighbourhood. -/
+theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTrajectorySpace
+    (h : IsMorseSmaleGradient g f) (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {ι : Type*}
+    {c : ι → ℝ} {p r q : M} {a b : ℝ}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p)
+    (hr : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f r)
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (op : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+    (or : Orientation ℝ (unstableTangent g hf r) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f r)))
+    (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
+    {w₀ : c ⁻¹' Ioo (f q) (f p) → M}
+    (hisol : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 s, y ∈ criticalPoints 𝓘(ℝ, E) f → y = s)
+    (hdense : Ioo (f q) (f p) ⊆ closure (range c))
+    (hw₀ : w₀ ∈ (negGradientFlow g hf).brokenTrajectorySpace f c p q)
+    (hr₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ (f r) = r)
+    (honce : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
+      f p q ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ (f s) = s →
+        f s ∈ Ioo (f q) (f p) → s = r)
+    (ha : a ∈ Ioo (f r) (f p)) (hb : b ∈ Ioo (f q) (f r))
+    {w : ℕ → c ⁻¹' Ioo (f q) (f p) → M} (hw : Tendsto w atTop (𝓝 w₀))
+    (hwR : ∀ᶠ n in atTop, w n ∈ (negGradientFlow g hf).trajectoryRecords f p q
+      ((c ⁻¹' Ioo (f q) (f p)).domRestrict c)) {εu εv : ℝˣ}
+    (hεu : ∀ (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f r)
+      (hy₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ a ∈
+        (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet r ∩
+          f ⁻¹' {f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ a)}),
+      h.unstableSetInterStableSetLevelOrientation hf hp hr op or hk₁ hy₀ =
+        εu • positiveOrientation)
+    (hεv : ∀ (hk₂ : manifoldMorseIndex 𝓘(ℝ, E) f r = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
+      (hz₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ b ∈
+        (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet q ∩
+          f ⁻¹' {f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) w₀ b)}),
+      h.unstableSetInterStableSetLevelOrientation hf hr hq or oq hk₂ hz₀ =
+        εv • positiveOrientation) :
+    ∀ᶠ n in atTop, ∃ hyn : (negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+        ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a ∈
+          (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q,
+      ∀ b' : Module.Basis (Fin 1) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+          f ⁻¹' {f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a)})
+        ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+          ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a))),
+      b'.orientation = h.unstableSetInterStableSetLevelOrientation hf hp hq op oq (k := 1)
+        (by omega) ⟨hyn, rfl⟩ →
+      0 < ((εu * εv : ℝˣ) : ℝ) *
+        mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime (negGradientFlow g hf) f b)
+          ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q
+            ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) (w n) a) (b' 0).val := by
+  obtain ⟨hy₀, hz₀, -, hy, hz, hT, hev⟩ :=
+    tendsto_brokenTrajectoryLevelPoint_negGradientFlow_and_transitTime g hf hisol hdense hw₀ hr₀
+      hr.mem_criticalPoints honce ha hb hw hwR
+  set L := (c ⁻¹' Ioo (f q) (f p)).domRestrict c
+  -- The Morse index of `r` lies strictly between those of `q` and `p`.
+  have hpr : p ≠ r := fun h ↦ (ha.1.trans ha.2).ne (by rw [h])
+  have hrq : r ≠ q := fun h ↦ (hb.1.trans hb.2).ne (by rw [h])
+  have hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f r := by
+    have := h.manifoldMorseIndex_lt hf hp hr hpr hy₀
+    have := h.manifoldMorseIndex_lt hf hr hq hrq hz₀
+    omega
+  have hk₂ : manifoldMorseIndex 𝓘(ℝ, E) f r = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q := by
+    have := h.manifoldMorseIndex_lt hf hr hq hrq hz₀
+    omega
+  have hpq : p ≠ q := (Flow.mem_brokenTrajectorySpace.1 hw₀).1
+  have hb' : b ∈ Icc (f q) (f p) := ⟨hb.1.le, (hb.2.trans (ha.1.trans ha.2)).le⟩
+  have hfz₀ : f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q L w₀ b) = b :=
+    apply_brokenTrajectoryLevelPoint_negGradientFlow g hf hw₀ hb'
+  -- From some index `N` on, the records are unbroken and the flow carries `yₙ` to `zₙ`.
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hwR.and hev)
+  have hTf (k : ℕ) : f (negGradientFlow g hf
+      ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q L (w (k + N)) a b).toReal
+      ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q L (w (k + N)) a)) =
+      f ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q L w₀ b) := by
+    rw [(hN (k + N) (by omega)).2.2.2, hfz₀]
+    exact apply_brokenTrajectoryLevelPoint_negGradientFlow g hf
+      (trajectoryRecords_negGradientFlow_subset_brokenTrajectorySpace g hf hpq
+        (hN (k + N) (by omega)).1) hb'
+  have hshift := tendsto_add_atTop_nat N
+  have hyz : Tendsto (fun k ↦ negGradientFlow g hf
+      ((negGradientFlow g hf).brokenTrajectoryTransitTime f p q L (w (k + N)) a b).toReal
+      ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q L (w (k + N)) a)) atTop
+      (𝓝 ((negGradientFlow g hf).brokenTrajectoryLevelPoint f p q L w₀ b)) :=
+    (hz.comp hshift).congr fun k ↦ ((hN (k + N) (by omega)).2.2.2).symm
+  have hS := h.eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDiff hf₃ hp
+    hr hq op or oq hk₁ hk₂ hy₀ hz₀ (fun k ↦ (hN (k + N) (by omega)).2.1) (hy.comp hshift)
+    (hT.comp hshift) hyz hTf (hεu hk₁ _) (hεv hk₂ _)
+  rw [hfz₀] at hS
+  obtain ⟨K, hK⟩ := eventually_atTop.1 hS
+  filter_upwards [eventually_ge_atTop (K + N)] with n hn
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + N := ⟨n - N, by omega⟩
+  exact ⟨(hN (k + N) (by omega)).2.1, hK k (by omega)⟩
 
 end IsMorseSmaleGradient
 
