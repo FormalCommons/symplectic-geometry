@@ -84,6 +84,11 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   and with the exchange of two twists
   (`CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit`).
 
+## Notation
+
+* `𝕆[k, E] I J`, scoped in `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`: the twist
+  `Hom(k ⊗ o(E_(J∖I)), -)`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -100,6 +105,17 @@ open CategoryTheory Set Topology TopCat SymplecticGeometry TensorProduct Set.Not
 universe u
 
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
+
+/-- `𝕆[k, E] I J` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
+the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. The slice comparisons of the
+cell-like stratifications twist by it. -/
+-- `k` and `E` are arguments, since a notation that is not local cannot see the section variables
+-- of the file that uses it. The ascription of `E` lets the expansion elaborate here, where `E`
+-- has no type yet, so that `notation3` builds a delaborator for it. The expansion writes
+-- `TensorProduct ℤ k _`, not the scoped `k ⊗[ℤ] _`, so that it needs no other scope open.
+scoped notation3:max "𝕆[" k ", " E "] " I:max J:max =>
+  ihom (ModuleCat.of k (TensorProduct ℤ k (orientationModule
+    ((α : (J \ I : Finset _)) → (E : _ → Type _) α.val))))
 
 section Slice
 
