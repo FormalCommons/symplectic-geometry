@@ -101,10 +101,9 @@ private theorem sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_com
         ((pullbackCompPushforwardIsoOfComm A Φ' w₂).hom.app F)) := by
   rw [sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq Φ Φ' w₁ w₂ ha e e' G]
   -- move `θ` to the front on the right
-  have hB := (pullbackPushforwardBaseChangeIsoOfIso B Φ' Φ ha).inv.naturality
-    ((sheafCompose _ G).map ((pullback A ι₂').map θ))
-  dsimp only [Functor.comp_map, Functor.comp_obj] at hB
-  rw [← reassoc_of% hB, ← Functor.map_comp_assoc (pushforward B Φ.hom)
+  rw [← pullbackPushforwardBaseChangeIsoOfIso_inv_naturality_assoc B Φ' Φ ha
+      ((sheafCompose _ G).map ((pullback A ι₂').map θ)) rfl,
+    ← Functor.map_comp_assoc (pushforward B Φ.hom)
       ((pullbackSheafComposeIso G i').inv.app _), pullbackSheafComposeIso_inv_naturality,
     Functor.map_comp, Category.assoc, ← Functor.map_comp_assoc (pushforward B Φ.hom)
       ((sheafCompose _ G).map ((pullbackCompIsoOfEq A e').inv.app H)),
