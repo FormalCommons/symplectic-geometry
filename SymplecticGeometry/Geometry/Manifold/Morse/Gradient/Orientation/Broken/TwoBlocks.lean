@@ -25,8 +25,8 @@ Let `yₙ ∈ W^u(p) ∩ W^s(q)` tend to `y₀ ∈ W^u(p) ∩ W^s(r)`, and `zₙ
 Identify the tangent spaces of `W^u(p)` at `yₙ` and at `y₀` with the fixed space
 `unstableTangent g hf p` by isomorphisms `τₙ`, `τ₀` that carry `op` to
 `unstableSetOrientation` and converge in a chart at `y₀`, such as those of
-`SymplecticGeometry.exists_trivialization_span_mtangentConeAt_unstableSet`. Let `K'` be the
-subspace that `τ₀` sends onto the tangent space of `W^u(p) ∩ W^s(r)` at `y₀` (the kernel of the
+`SymplecticGeometry.exists_trivialization_span_mtangentConeAt_unstableSet_of_tendsto`. Let `K'` be
+the subspace that `τ₀` sends onto the tangent space of `W^u(p) ∩ W^s(r)` at `y₀` (the kernel of the
 map to the normal space of `W^s(r)`), and `jC : C → unstableTangent g hf p` an injective linear
 map onto a complement of `K'`; `C` is a normed space of its own, since `unstableTangent g hf p`
 carries no norm. This file proves that the orientation of `W^u(p) ∩ W^s(q)` at `yₙ` is read on
