@@ -173,13 +173,11 @@ theorem pullback_map_boundaryNormalIso_hom_comp_regStratumSliceNormalOrientation
   simp only [← Functor.map_comp_assoc]
   congr 2
   -- what is left is a coherence of the twist by `L` on `D'`
-  have e1 := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
-    (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s)).hom.naturality
-      (o.normalIso J s).hom
-  simp only [Functor.comp_map] at e1
   simp only [Functor.map_comp, Category.assoc]
   rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
-    Sheaf.pullbackSheafComposeIso_inv_naturality_assoc, e1,
+    Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+    Sheaf.pullbackCompIsoOfComm_hom_naturality
+      (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s) (o.normalIso J s).hom,
     ← Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app
       (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
       (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s)]

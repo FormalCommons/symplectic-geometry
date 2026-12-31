@@ -277,12 +277,9 @@ private theorem regStratumSliceFootprintOrientationSheafMap_eq_comp {I J : Finse
   rw [← reassoc_of% hN]
   congr 1
   -- move the boundary isomorphism of `Y_I^t` past the square of footprint maps
-  have hB := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
-    (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint h
-      hst)).hom.naturality ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafBoundaryIso
-        k).hom
-  simp only [Functor.comp_map] at hB
-  rw [reassoc_of% hB]
+  rw [Sheaf.pullbackCompIsoOfComm_hom_naturality_assoc
+    (σ.ofHom_regStratumSliceToRegStratumIioSlice_comp_regLocusSliceInterFootprint h hst)
+    ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafBoundaryIso k).hom]
   simp only [← Category.assoc]
   congr 3
   -- what is left are identifications of inverse images of the orientation sheaf of `Y_I^t`
