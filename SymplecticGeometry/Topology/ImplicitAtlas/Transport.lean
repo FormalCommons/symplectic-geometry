@@ -224,6 +224,12 @@ theorem toCore_transport : (𝒜.transport e hbd).toCore = 𝒜.toCore.transport
 theorem boundary_transport : (𝒜.transport e hbd).boundary = 𝒜.boundary :=
   (rfl)
 
+/-- The footprint maps of the transport are those of the given atlas. -/
+theorem footprintMap_transport {I J : Finset A} (h : I ⊆ J)
+    (x : kuranishiZeroSet (𝒜.transport e hbd).kuranishi I J) :
+    (𝒜.transport e hbd).footprintMap h x = 𝒜.footprintMap h x :=
+  (rfl)
+
 /-- Transport along the identity of `X` gives the same atlas. -/
 @[simp]
 theorem transport_refl : 𝒜.transport (Homeomorph.refl X) rfl = 𝒜 :=

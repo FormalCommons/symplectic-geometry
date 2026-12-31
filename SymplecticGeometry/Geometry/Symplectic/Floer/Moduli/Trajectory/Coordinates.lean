@@ -44,6 +44,8 @@ read off as a map on the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderLift`: for one map `u i : ℝ × ℝ → X` of
   period one in `t` per cylinder, the map on the punctured domain that sends the point of
   coordinates `(s, t)` of the cylinder `i` to `u i (s, t)`.
+* `TrajectoryDomain.IsAttachmentLift`: points of the plane that lift the shifted coordinates of
+  the attachment points of a sequence of components and converge.
 
 ## Main results
 
@@ -72,7 +74,7 @@ read off as a map on the glued curve.
   cylinder, attached at the shifted coordinates `(c + (y l).1, (y l).2)`, have distinct `y l`.
 * `TrajectoryDomain.exists_injective_tendsto_lift_of_parent_eq_none`: for sequences of such roots
   whose shifted coordinates converge, the points `y l` can be chosen in `ℝ × ℝ` so that they
-  converge too.
+  converge too, as lifts in the sense of `TrajectoryDomain.IsAttachmentLift`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.joined_spherePoint_cylinderPoint`: in the punctured
   domain, every point of a component that is not a cylinder is joined by a path to every point
   of the cylinder to which it is attached, through the components of the dual tree between them.
@@ -453,6 +455,37 @@ theorem injective_of_cylinderCoord_attachmentPoint_eq
     (by rw [hidx, hidx]) (by rw [hy, hy, h]))
 
 open Filter Topology in
+/-- `IsAttachmentLift D w c z y`: the points `y ν` of the plane lift the attachment points of the
+vertices `w ν` of the domains `D ν`, shifted by `c ν`: in cylinder coordinates, the attachment
+point of `w ν` is `(c ν + (y ν).1, (y ν).2)`, the second coordinate read on the circle; and the
+lifts `y ν` tend to `z`. -/
+structure IsAttachmentLift (D : ℕ → TrajectoryDomain) (w : ∀ ν, {v // v ∉ range (D ν).cylinders})
+    (c : ℕ → ℝ) (z : ℝ × ℝ) (y : ℕ → ℝ × ℝ) : Prop where
+  /-- The lifts tend to `z`. -/
+  tendsto : Tendsto y atTop (𝓝 z)
+  /-- The lifts give the shifted attachment points in cylinder coordinates. -/
+  cylinderCoord_eq (ν : ℕ) : OnePoint.cylinderCoord ((D ν).attachmentPoint (w ν)) =
+    (c ν + (y ν).1, ((y ν).2 : AddCircle (1 : ℝ)))
+
+/-- Lifts of attachment points restrict to lifts along a subsequence. -/
+theorem IsAttachmentLift.comp_strictMono {D : ℕ → TrajectoryDomain}
+    {w : ∀ ν, {v // v ∉ range (D ν).cylinders}} {c : ℕ → ℝ} {z : ℝ × ℝ} {y : ℕ → ℝ × ℝ}
+    (h : IsAttachmentLift D w c z y) {χ : ℕ → ℕ} (hχ : StrictMono χ) :
+    IsAttachmentLift (fun ν ↦ D (χ ν)) (fun ν ↦ w (χ ν)) (fun ν ↦ c (χ ν)) z (fun ν ↦ y (χ ν)) :=
+  ⟨h.tendsto.comp hχ.tendsto_atTop, fun ν ↦ h.cylinderCoord_eq (χ ν)⟩
+
+/-- Lifts of attachment points tending to `z`, translated by `z' - z`, are lifts of the same
+attachment points tending to `z'`, when `z'` has the first coordinate of `z` and a second
+coordinate with the same class on the circle. -/
+theorem IsAttachmentLift.add_sub {D : ℕ → TrajectoryDomain}
+    {w : ∀ ν, {v // v ∉ range (D ν).cylinders}} {c : ℕ → ℝ} {z : ℝ × ℝ} {y : ℕ → ℝ × ℝ}
+    {z' : ℝ × ℝ} (h : IsAttachmentLift D w c z y) (h₁ : z'.1 = z.1)
+    (h₂ : (z'.2 : AddCircle (1 : ℝ)) = z.2) :
+    IsAttachmentLift D w c z' (fun ν ↦ y ν + (z' - z)) where
+  tendsto := by simpa using h.tendsto.add_const (z' - z)
+  cylinderCoord_eq ν := by simp [h.cylinderCoord_eq ν, h₁, h₂]
+
+open Filter Topology in
 /-- **Lifts of the shifted attachment points of distinct roots.** Let `v a k`, for `a` in a type
 `s`, be components of trajectory domains `D k` without a parent, pairwise distinct for each `k`,
 all attached to the cylinder `j k`, at points whose coordinates `(s_{a,k}, t_{a,k})` satisfy
@@ -469,14 +502,12 @@ theorem exists_injective_tendsto_lift_of_parent_eq_none {D : ℕ → TrajectoryD
     (ht₀ : ∀ a, Tendsto (fun k ↦ (OnePoint.cylinderCoord ((D k).attachmentPoint (v a k))).2)
       atTop (𝓝 t₀))
     {t₁ : ℝ} (ht₁ : (t₁ : AddCircle (1 : ℝ)) = t₀) :
-    ∃ y : s → ℕ → ℝ × ℝ,
-      (∀ a k, OnePoint.cylinderCoord ((D k).attachmentPoint (v a k)) =
-        (τ k + (y a k).1, ((y a k).2 : AddCircle (1 : ℝ)))) ∧
-      (∀ k, Function.Injective (y · k)) ∧ ∀ a, Tendsto (y a) atTop (𝓝 (s₀, t₁)) := by
+    ∃ y : s → ℕ → ℝ × ℝ, (∀ a, IsAttachmentLift D (v a) τ (s₀, t₁) (y a)) ∧
+      ∀ k, Function.Injective (y · k) := by
   choose y hy hlim using fun a ↦
     AddCircle.exists_eq_add_coe_tendsto_of_tendsto (hs₀ a) (ht₁ ▸ ht₀ a)
-  exact ⟨y, hy, fun k ↦ (D k).injective_of_cylinderCoord_attachmentPoint_eq (hv k) (hroot · k)
-    (hj · k) fun a ↦ hy a k, hlim⟩
+  exact ⟨y, fun a ↦ ⟨hlim a, hy a⟩, fun k ↦ (D k).injective_of_cylinderCoord_attachmentPoint_eq
+    (hv k) (hroot · k) (hj · k) fun a ↦ hy a k⟩
 
 /-- **A tree of spheres is joined to its cylinder in the punctured domain.** For a component `v`
 that is not a cylinder, every point of `v` is joined by a path in the punctured domain to every

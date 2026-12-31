@@ -236,7 +236,7 @@ theorem isHom_regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
       (Finset.restrict₂MonoidHom Γ h))
     (𝒜.ofHom_regZeroSetSliceFootprint_restrictAction h)
   rw [← EquivariantStructure.comap_twist, EquivariantStructure.restrict_def] at hT
-  rw [regZeroSetSliceOrientationIso_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom]
+  rw [regZeroSetSliceOrientationIso_hom]
   rw [EquivariantStructure.restrict_def, regZeroSetOrientationEquivariantStructure_def,
     regZeroSetOrientationEquivariantStructure_def, EquivariantStructure.restrict_def,
     EquivariantStructure.restrict_def]

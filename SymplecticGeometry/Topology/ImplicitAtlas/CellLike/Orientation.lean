@@ -532,24 +532,21 @@ theorem restrictLineBaseChangeIso_hom_comp_ofHom_baseChange_coboundary_inv {t t'
     o.restrictCoboundary_inv_tmul, o.restrictLineBaseChangeIso_hom_tmul,
     o.restrictLineBaseChangeIso_hom_tmul, LinearMap.baseChange_tmul, map_zsmul]
 
-/-- The currying of the twists by `k ⊗ o_s` and `k ⊗ (o_t ⊗ o_s^∨)`, followed by the twist by
-`restrictLineBaseChangeIso`, commutes with the coboundaries: precomposing with the coboundary of
-`o` after it agrees with precomposing with the coboundary of the restricted data before it. -/
+/-- The uncurrying of the twists by `k ⊗ o_s` and `k ⊗ (o_t ⊗ o_s^∨)` along the inverse of
+`restrictLineBaseChangeIso`, the inverse of `Sheaf.sheafComposeIhomIsoOfIsoTensor`, commutes with
+the coboundaries: precomposing with the coboundary of `o` after it agrees with precomposing with
+the coboundary of the restricted data before it. -/
 @[reassoc]
-theorem sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv_comp_pre
+theorem sheafComposeIhomIsoOfIsoTensor_inv_app_comp_pre_ofHom_baseChange_coboundary_inv
     {Z : TopCat.{u}} (G : TopCat.Sheaf (ModuleCat.{u} k) Z) {t t' : Iic s} (htt' : t < t')
     (hdim : dim t' = dim t + 1) :
-    (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-        (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t))).inv.app G ≫
-      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t).inv)).app G ≫
+    (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t).symm).inv.app G ≫
       (sheafCompose_map _ (pre (ModuleCat.ofHom
         ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).inv.hom.baseChange k)))).app G =
     (sheafCompose_map _ (pre (ModuleCat.ofHom
         ((o.restrictCoboundary s htt' hdim).inv.hom.baseChange k)))).app
         ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).obj G) ≫
-      (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-        (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t'))).inv.app G ≫
-      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t').inv)).app G := by
+      (Sheaf.sheafComposeIhomIsoOfIsoTensor (o.restrictLineBaseChangeIso s t').symm).inv.app G := by
   have h : 𝟙 (ModuleCat.of k (k ⊗[ℤ] o.line s)) ▷ ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t') ≫
       (o.restrictLineBaseChangeIso s t').hom ≫ ModuleCat.ofHom
         ((o.coboundary (Subtype.coe_lt_coe.2 htt') hdim).inv.hom.baseChange k) =
@@ -565,23 +562,9 @@ theorem sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv
   -- `Category.comp_id` matches only after unfolding `Functor.comp_obj`.
   dsimp only [Functor.comp_obj] at H
   rw [Category.comp_id] at H
-  -- Precomposing with `e.inv` and with `e.hom` are the inverse and the morphism of the twist
-  -- along `internalHom.mapIso e.op`, so they are inverse to each other.
-  have hinv (u : Iic s) :
-      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).inv)).app G ≫
-        (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).hom)).app G = 𝟙 _ := by
-    rw [← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv,
-      ← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, Iso.inv_hom_id_app]
-  have hhom (u : Iic s) :
-      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).hom)).app G ≫
-        (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s u).inv)).app G = 𝟙 _ := by
-    rw [← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv,
-      ← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, Iso.hom_inv_id_app]
-  have H' := congrArg (· ≫ (Sheaf.sheafComposeIhomTensorIso (ModuleCat.of k (k ⊗[ℤ] o.line s))
-    (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t'))).inv.app G ≫
-      (sheafCompose_map _ (pre (o.restrictLineBaseChangeIso s t').inv)).app G) H
-  simp only [Category.assoc, Iso.hom_inv_id_app_assoc, hhom, Category.comp_id] at H'
-  rw [H', reassoc_of% hinv, Iso.inv_hom_id_app_assoc]
+  rw [← Iso.app_inv, ← Iso.app_inv, Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
+  simpa only [Iso.app_hom, Sheaf.sheafComposeIhomIsoOfIsoTensor_hom, Iso.symm_inv,
+    NatTrans.comp_app, Category.assoc] using H
 
 
 /-- The isomorphism `N_K` of condition 3 of `o` at `K` and `t ≤ s`, through the restricted line:
@@ -1101,8 +1084,12 @@ theorem restrictNormalIso_coboundary {t t' : Iic s} (htt' : t < t')
   simp only [← Category.assoc]
   refine eq_whisker (eq_whisker ?_ _) _
   simp only [Category.assoc]
-  rw [o.sheafComposeIhomTensorIso_inv_app_comp_pre_restrictLineBaseChangeIso_inv_comp_pre_assoc s
-    _ htt' hdim]
+  -- `restrictLineNormalIso_hom` writes the uncurrying through its two factors.
+  have key {Z : TopCat.{u}} (G : TopCat.Sheaf (ModuleCat.{u} k) Z) :=
+    o.sheafComposeIhomIsoOfIsoTensor_inv_app_comp_pre_ofHom_baseChange_coboundary_inv s G htt' hdim
+  simp only [Sheaf.sheafComposeIhomIsoOfIsoTensor_inv, Iso.symm_hom, NatTrans.comp_app,
+    Category.assoc] at key
+  rw [reassoc_of% key]
   exact o.restrictNormalIso_coboundary_aux s I htt' hdim _ _
     (σ.restrictRegLocusOrientationSheafIso k I s).hom (o.normalIso I s).inv
 

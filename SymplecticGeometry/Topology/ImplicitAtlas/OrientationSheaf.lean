@@ -1143,19 +1143,18 @@ theorem regZeroSetSliceOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
   (rfl)
 
 /-- The forward map of `regZeroSetSliceOrientationIso`, as the composite of the forward maps of
-the steps of `regZeroSetSliceOrientationIso_def`. -/
+the steps of `regZeroSetSliceOrientationIso_def`, with the step
+`Sheaf.sheafComposeIhomIsoOfIsoTensor` written as the precomposition with
+`Representation.orientationSplittingKoszulIso`, the inverse of the signed splitting
+`Representation.orientationSplittingKoszul`, followed by the currying
+`Sheaf.sheafComposeIhomTensorIso`. -/
 theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
     (𝒜.regZeroSetSliceOrientationIso k h).hom =
       (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).hom.app _ ≫
-        NatTrans.app (sheafComposeMapIso _
-          (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
-          (G' := ihom (MonoidalCategory.tensorObj
-            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))))
-          (MonoidalClosed.internalHom.mapIso
-            (Representation.orientationSplittingKoszulIso ρ k h).op)).hom _ ≫
+        (sheafCompose_map _
+          (MonoidalClosed.pre (Representation.orientationSplittingKoszulIso ρ k h).hom)).app _ ≫
         (Sheaf.sheafComposeIhomTensorIso
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).hom.app _ ≫
@@ -1164,9 +1163,9 @@ theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
         (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
           (ofHom (𝒜.regZeroSetSliceFootprint h))).inv.app (𝒜.regZeroSetOrientationSheaf k I) := by
-  rw [regZeroSetSliceOrientationIso_def, Sheaf.sheafComposeIhomIsoOfIsoTensor_def]
-  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.symm_symm_eq,
-    NatTrans.comp_app, Category.assoc]
+  rw [regZeroSetSliceOrientationIso_def]
+  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom,
+    Sheaf.sheafComposeIhomIsoOfIsoTensor_hom, Iso.symm_inv, NatTrans.comp_app, Category.assoc]
 
 /-- **The stalks of the isomorphism of twisted orientation sheaves over the interior of the
 slice.** For `I ⊆ J`, let `y` be a point of `W_IJ = regZeroSetSlice h` whose image under the
@@ -1256,7 +1255,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-  rw [regZeroSetSliceOrientationIso_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom]
+  rw [regZeroSetSliceOrientationIso_hom]
   -- `erw` here and below: the sheaves of the steps agree with those of the lemmas only up to
   -- unfolding `Functor.comp_obj`, `sheafCompose_obj_obj` and `regZeroSetOrientationSheaf`
   erw [Sheaf.stalkFunctor_map_comp_hom_apply, Sheaf.stalkFunctor_map_comp_hom_apply,
