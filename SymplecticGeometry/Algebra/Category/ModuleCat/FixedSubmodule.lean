@@ -23,7 +23,10 @@ the fixed submodules `LinearMap.fixedSubmodule` of the maps `(φ i).app c`. By n
 * `CategoryTheory.Functor.map_mem_fixedSubmodule`: the maps `G.map f` preserve them, and
   `CategoryTheory.Functor.apply_mem_fixedSubmodule`: so does a natural transformation that
   intertwines two families of endomorphisms.
-* `CategoryTheory.Functor.fixedSubfunctor G φ`: the subfunctor of `G` that they form.
+* `CategoryTheory.Functor.fixedSubfunctor G φ`: the subfunctor of `G` that they form, with its
+  inclusion `CategoryTheory.Functor.fixedSubfunctorι G φ` into `G`, which every `φ i` fixes, and
+  `CategoryTheory.Functor.fixedSubfunctorLift`: a natural transformation to `G` that every `φ i`
+  fixes factors through it.
 -/
 
 public section
@@ -79,10 +82,10 @@ def fixedSubfunctor : C ⥤ ModuleCat.{v} k where
   map f := ModuleCat.ofHom ((G.map f).hom.restrict fun _ hx ↦ map_mem_fixedSubmodule f hx)
   map_id c := by
     ext x
-    exact congrArg (fun g ↦ g.hom x.val) (G.map_id c)
+    simp
   map_comp f g := by
     ext x
-    exact congrArg (fun h ↦ h.hom x.val) (G.map_comp f g)
+    simp
 
 variable {G φ}
 
@@ -90,6 +93,48 @@ variable {G φ}
 theorem coe_fixedSubfunctor_map_apply {c d : C} (f : c ⟶ d) (x : (G.fixedSubfunctor φ).obj c) :
     (((G.fixedSubfunctor φ).map f).hom x).val = G.map f x.val :=
   (rfl)
+
+variable (G φ)
+
+/-- The inclusion of the subfunctor `G.fixedSubfunctor φ` into `G`. -/
+def fixedSubfunctorι : G.fixedSubfunctor φ ⟶ G where
+  app c := ModuleCat.ofHom (G.fixedSubmodule φ c).subtype
+
+@[simp]
+theorem fixedSubfunctorι_app_apply {c : C} (x : (G.fixedSubfunctor φ).obj c) :
+    (G.fixedSubfunctorι φ).app c x = x.val :=
+  (rfl)
+
+/-- Each `φ i` fixes the inclusion of `G.fixedSubfunctor φ` into `G`. -/
+@[reassoc (attr := simp)]
+theorem fixedSubfunctorι_comp (i : ι) : G.fixedSubfunctorι φ ≫ φ i = G.fixedSubfunctorι φ := by
+  ext c x
+  exact mem_fixedSubmodule_iff.mp x.property i
+
+variable {G φ}
+
+/-- A natural transformation `f : H ⟶ G` that every `φ i` fixes takes its values in
+`G.fixedSubfunctor φ`: this is `f` with its codomain restricted. -/
+def fixedSubfunctorLift {H : C ⥤ ModuleCat.{v} k} (f : H ⟶ G) (hf : ∀ i, f ≫ φ i = f) :
+    H ⟶ G.fixedSubfunctor φ where
+  app c := ModuleCat.ofHom <| (f.app c).hom.codRestrict _ fun x ↦
+    mem_fixedSubmodule_iff.mpr fun i ↦ by rw [← NatTrans.comp_app_apply, hf i]
+  naturality c d g := by
+    ext x
+    -- The values of the lift are those of `f` by definition: no lemma states it yet here.
+    exact Subtype.ext (NatTrans.naturality_apply f g x)
+
+@[simp]
+theorem coe_fixedSubfunctorLift_app_apply {H : C ⥤ ModuleCat.{v} k} (f : H ⟶ G)
+    (hf : ∀ i, f ≫ φ i = f) {c : C} (x : H.obj c) :
+    ((fixedSubfunctorLift f hf).app c x).val = f.app c x :=
+  (rfl)
+
+@[reassoc (attr := simp)]
+theorem fixedSubfunctorLift_comp_fixedSubfunctorι {H : C ⥤ ModuleCat.{v} k} (f : H ⟶ G)
+    (hf : ∀ i, f ≫ φ i = f) : fixedSubfunctorLift f hf ≫ G.fixedSubfunctorι φ = f := by
+  ext c x
+  simp
 
 end CategoryTheory.Functor
 
