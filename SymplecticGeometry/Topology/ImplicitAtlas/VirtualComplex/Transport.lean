@@ -30,7 +30,9 @@ totals of the interval diagrams of partial virtual complexes.
   from `C_vir(−; B)` of the transport to the pullback of that of `𝒜`
   (`TauCeti.ImplicitAtlas.Core.virtualComplexTransportIso`). On the top partial complex `R_BB` it
   is the isomorphism of partial virtual complexes followed by the pullback of the inclusion of
-  `R_BB` (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_comp_virtualComplexTransportIso_hom`).
+  `R_BB` (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_comp_virtualComplexTransportIso_hom`),
+  and its inverse correspondingly (`TauCeti.ImplicitAtlas.Core.pullback_map_virtualComplexTopι_
+  comp_virtualComplexTransportIso_inv`).
 
 The statements follow Tau Ceti's inclusion of the virtual cochain complexes of a restricted atlas,
 `TauCeti.ImplicitAtlas.Core.virtualComplexInclusion` and
@@ -158,6 +160,19 @@ theorem virtualComplexTopι_comp_virtualComplexTransportIso_hom (B : Finset A) :
     (congrArg (_ ≫ ·)
       (TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalPullbackIso_hom
         _ _ _ _))
+
+/-- The inverse of the isomorphism of virtual cochain complexes of a transport restricts on the
+pullback of the summand `R^𝒜_BB` to the inverse of the isomorphism of partial virtual complexes
+`R^{𝒜.transport e}_BB ≅ e.symm^* R^𝒜_BB`, followed by the summand `R^{𝒜.transport e}_BB` of
+`C_vir^{𝒜.transport e}(−; B)`. -/
+@[reassoc]
+theorem pullback_map_virtualComplexTopι_comp_virtualComplexTransportIso_inv (B : Finset A) :
+    (TopCat.KPresheaf.pullback (TopCat.ofHom e.symm.toContinuousMap)).map
+          (𝒜.virtualComplexTopι k hΓ d B) ≫ (𝒜.virtualComplexTransportIso e k hΓ d B).inv =
+      (𝒜.partialVirtualComplexTransportIso e k d B (subset_refl B)).inv ≫
+        (𝒜.transport e).virtualComplexTopι k hΓ d B := by
+  rw [Iso.comp_inv_eq, Category.assoc, virtualComplexTopι_comp_virtualComplexTransportIso_hom,
+    Iso.inv_hom_id_assoc]
 
 end TauCeti.ImplicitAtlas.Core
 
