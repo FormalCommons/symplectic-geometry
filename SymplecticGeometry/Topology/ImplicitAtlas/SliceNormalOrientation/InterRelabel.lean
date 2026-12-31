@@ -32,9 +32,9 @@ The compatibility on the whole slice is
 `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso`
 (`SliceNormalOrientation/Relabel.lean`). The proof restricts it to `Y ↓∩ C'` with
 `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`
-(`SymplecticGeometry.Topology.Sheaves.Pullback.Prism`), as
+(`SymplecticGeometry.Topology.Sheaves.Pullback.Prism`). For the regular zero sets it is
 `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRelabelOrientationIso`
-(`SliceNormalOrientation/ZeroSetRelabel.lean`) does for the regular zero sets.
+(`SliceNormalOrientation/ZeroSetRelabel.lean`).
 
 ## References
 
