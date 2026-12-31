@@ -72,26 +72,37 @@ universe v u
 namespace TauCeti
 
 /-- The map of pairs from the universe lift of the disc pair `(Dᵐ, ∂Dᵐ)` of universe `v` to the disc
-pair of universe `max v u`, which unwraps the two layers of `ULift` on both spaces. -/
+pair of universe `max v u`, which unwraps the two layers of `ULift` on both spaces: it is
+`TopCat.uliftFunctorObjULiftIso` on the disc and on the boundary sphere. -/
 def diskBoundaryPairULiftHom (m : ℕ) :
     TopPair.uliftFunctor.{v, u}.obj (diskBoundaryPair.{v} m) ⟶ diskBoundaryPair.{max v u} m :=
   TopPair.ofHom
-    (TopCat.ofHom ⟨fun x ↦ ULift.up x.down.down, by fun_prop⟩)
-    (TopCat.ofHom ⟨fun s ↦ ULift.up s.down.down, by fun_prop⟩)
-    (by ext; rfl)
+    (TopCat.uliftFunctorObjULiftIso.{0, v, u}
+      (Metric.closedBall (0 : EuclideanSpace ℝ (Fin m)) 1)).hom
+    (TopCat.uliftFunctorObjULiftIso.{0, v, u} (Metric.sphere (0 : EuclideanSpace ℝ (Fin m)) 1)).hom
+    (by
+      ext x
+      refine (congrArg (TopCat.diskBoundaryInclusion.{max v u} m)
+        (TopCat.uliftFunctorObjULiftIso_hom_apply _ x)).trans (Eq.trans ?_
+          (TopCat.uliftFunctorObjULiftIso_hom_apply.{0, v, u}
+            (Metric.closedBall (0 : EuclideanSpace ℝ (Fin m)) 1)
+            ((TopPair.uliftFunctor.{v, u}.obj (diskBoundaryPair.{v} m)).map x)).symm)
+      -- Both sides are the unwrapped point of the sphere, as a point of the disc, by the
+      -- definitions of `TopCat.diskBoundaryInclusion` and `TopCat.uliftFunctor`.
+      rfl)
 
 /-- On the discs, `TauCeti.diskBoundaryPairULiftHom` unwraps the two layers of `ULift`. -/
 lemma diskBoundaryPairULiftHom_fst_apply (m : ℕ)
     (x : (TopPair.uliftFunctor.{v, u}.obj (diskBoundaryPair.{v} m)).fst) :
     TopPair.Hom.fst (diskBoundaryPairULiftHom m) x = ULift.up x.down.down :=
-  (rfl)
+  TopCat.uliftFunctorObjULiftIso_hom_apply _ x
 
 /-- On the boundary spheres, `TauCeti.diskBoundaryPairULiftHom` unwraps the two layers of
 `ULift`. -/
 lemma diskBoundaryPairULiftHom_snd_apply (m : ℕ)
     (s : (TopPair.uliftFunctor.{v, u}.obj (diskBoundaryPair.{v} m)).snd) :
     TopPair.Hom.snd (diskBoundaryPairULiftHom m) s = ULift.up s.down.down :=
-  (rfl)
+  TopCat.uliftFunctorObjULiftIso_hom_apply _ s
 
 /-- From universe `0`, `TauCeti.diskBoundaryPairULiftHom` on the boundary spheres is the universe
 lift of the homeomorphism `Homeomorph.ulift` from `ULift S` onto the sphere `S`. -/
@@ -123,6 +134,7 @@ private lemma diskBoundaryPairULiftHom_comp_diskBoundaryPairToComplZero (m : ℕ
   simp only [LinearIsometryEquiv.coe_toLinearIsometry, LinearIsometryEquiv.piLpCongrLeft_apply,
     Equiv.piCongrLeft'_apply, Equiv.symm_trans, Equiv.symm_symm, Equiv.trans_apply,
     Equiv.ulift_apply, Equiv.ulift_symm_apply]
+  rw [diskBoundaryPairULiftHom_fst_apply]
   exact (diskBoundaryPairToComplZero_fst_apply_ofLp.{v} m
     ((TopCat.disk m).uliftFunctorObjHomeo.symm x) ⟨i.down⟩).symm
 
