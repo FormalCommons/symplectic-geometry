@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Complement
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.LinearAlgebra.LinearMap.Surjective
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 import TauCeti.Analysis.Normed.Module.Orientation
@@ -504,7 +505,8 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
     rw [hfinK', hfinW, hk₁] at h1
     omega
   have hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f r := by omega
-  have hind' := manifoldMorseIndex_lt_finrank_of_eq_add_one_add hk₁
+  have hind' : manifoldMorseIndex 𝓘(ℝ, E) f r < Module.finrank ℝ E :=
+    manifoldMorseIndex_lt_finrank_of_lt (p := p) (by omega)
   -- The vectors of `C` in the tangent spaces at `yₙ` and `y₀`, and the orientation `oC` of `C`.
   let ι : ∀ n, C →L[ℝ] TangentSpace 𝓘(ℝ, E) (y n) := fun n ↦ LinearMap.toContinuousLinearMap
     ((Submodule.span ℝ

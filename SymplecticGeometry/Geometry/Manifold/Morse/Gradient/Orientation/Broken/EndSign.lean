@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Tw
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Vectors
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.UnstableTrivialization
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import TauCeti.LinearAlgebra.Determinant.Basic
 import TauCeti.LinearAlgebra.Orientation.Basis
 
@@ -52,7 +53,8 @@ line, the vector of a basis `b` is `bn.det b` times that of a basis `bn`
 
 The second theorem builds the data of the first: the box chart at `r`
 (`exists_negGradientBoxChart_readsInvariantSets`), the oriented trivialization of the tangent
-spaces of `W^u(p)` near `y₀` (`exists_trivialization_span_mtangentConeAt_unstableSet`), a
+spaces of `W^u(p)` along `yₙ → y₀`
+(`exists_trivialization_span_mtangentConeAt_unstableSet_of_tendsto`), a
 complement `C` of the vectors at `y₀` that are mapped into the tangent space of `W^s(r)`, and the
 gluing vectors for the one vector `-∇f(z₀)`
 (`IsMorseSmaleGradient.exists_tendsto_mfderiv_negGradientFlow_of_broken`).
@@ -304,7 +306,7 @@ theorem eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_broken_of_contMDi
     (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
     (mem_criticalPoints_iff_mfderiv_eq_zero.1 hr.mem_criticalPoints) hy₀ τ₀ jC hjC hCr
   obtain ⟨c, hcS, hc⟩ := h.exists_tendsto_mfderiv_negGradientFlow_of_broken B hr (by omega)
-    (manifoldMorseIndex_lt_finrank_of_eq_add_one_add hk₁) hρ hB
+    (manifoldMorseIndex_lt_finrank_of_lt (p := p) (by omega)) hρ hB
     hq hy₀.2 hz₀ (fun n ↦ (hyn n).2) hy hT hyz _ hι₀ (IsManifold.chart_mem_maximalAtlas y₀)
     (mem_chart_source E y₀) (tendsto_mfderiv_chart_comp_unstableSet_comp hy hF hFτ₀ hFτ jC)
     (IsManifold.chart_mem_maximalAtlas z₀) (mem_chart_source E z₀) (κ := Unit)
