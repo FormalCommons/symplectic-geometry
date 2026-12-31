@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
@@ -17,10 +17,10 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSh
 
 Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜` indexed by `A`,
 `f : A' ↪ A` an embedding whose footprints cover `X`, and `σ.relabel f hf` the relabelled
-stratification of `𝒜.relabel f hf` (`CellLike/Relabel.lean`). For a finite `I ⊆ A'`, its regular
-locus at `I` is `X_(f I)^reg` (`TauCeti.ImplicitAtlasWithBoundary.regLocus_relabel`) and its
-strata map is that of `σ` at `f I`, so its closed strata `Y_I^s` are those of `σ` at `f I`. This
-file states this, and compares their orientation sheaves, equivariantly:
+stratification of `𝒜.relabel f hf` (`CellLike/Relabel/Basic.lean`). For a finite `I ⊆ A'`, its
+regular locus at `I` is `X_(f I)^reg` (`TauCeti.ImplicitAtlasWithBoundary.regLocus_relabel`) and
+its strata map is that of `σ` at `f I`, so its closed strata `Y_I^s` are those of `σ` at `f I`.
+This file states this, and compares their orientation sheaves, equivariantly:
 
 * `relabelRegStratumIicHomeomorph f hf I s`: the closed stratum of `s` of `σ.relabel f hf` at `I`
   is homeomorphic to the closed stratum `Y_(f I)^s` of `σ`, by the restriction of
