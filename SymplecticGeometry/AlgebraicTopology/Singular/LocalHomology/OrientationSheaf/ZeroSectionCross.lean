@@ -19,7 +19,7 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.AlgebraicTopology.Singular.FlatCoefficients
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
-import SymplecticGeometry.CategoryTheory.Monoidal.Closed.TensorRightIso
+import SymplecticGeometry.CategoryTheory.Monoidal.TensorRightNatTrans
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.LinearEquiv
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
@@ -95,7 +95,8 @@ automorphism of `L` induced by `A` acting on `Hom(L, H)`
 (`SymplecticGeometry.orientationLineCrossTensorIso_hom_app_naturality`); this rests on the
 naturality of the cross product under `A × g`, written as an equality of morphisms
 (`SymplecticGeometry.localHomologyMap_comp_orientationLineCrossKPresheafHomOf_app`), and is
-deduced from it by `CategoryTheory.MonoidalClosed.comp_tensorHom_eq_comp_of_tensorRight_iso`.
+deduced from it by
+`CategoryTheory.MonoidalCategory.comp_tensorHom_eq_comp_of_tensorRight_naturality`.
 
 For a Hausdorff space `Y` modelled on a real normed space `E'` of dimension `a`, both K-presheaves
 are K-sheaves: the source is the orientation K-sheaf of `Y` (`TauCeti.orientationKSheaf`), and the
@@ -664,11 +665,10 @@ theorem orientationLineCrossTensorIso_hom_app_naturality {Y' : Type w} [Topologi
   -- as values of functors, as in `this`.
   have hm : Mono ((orientationLineCrossKPresheafHomOf k F Y' a Z').app (op K) ▷ N') :=
     inferInstance
-  refine (MonoidalClosed.comp_tensorHom_eq_comp_of_tensorRight_iso
+  refine (comp_tensorHom_eq_comp_of_tensorRight_naturality
     (γ := (localHomologyTensorIso M ({(0 : F)} ×ˢ Z K) (finrank ℝ F + a)).inv)
     (γ' := (localHomologyTensorIso M' ({(0 : F)} ×ˢ Z' K) (finrank ℝ F + a)).inv)
-    (hc' := hm) _ u v e e' he _ _ _ _ _ _ _ hT hT' hC
-    hcoef).trans (Category.assoc _ _ _)
+    (hc' := hm) he hT hT' hC hcoef).trans (Category.assoc _ _ _)
 
 end FlatCoefficients
 

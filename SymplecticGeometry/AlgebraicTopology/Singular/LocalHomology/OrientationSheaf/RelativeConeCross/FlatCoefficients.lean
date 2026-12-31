@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Closed
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Map
-import SymplecticGeometry.CategoryTheory.Monoidal.Closed.TensorRightIso
+import SymplecticGeometry.CategoryTheory.Monoidal.TensorRightNatTrans
 
 /-!
 # `𝓗⁰` of relative cones with flat coefficients, through the orientation line
@@ -39,7 +39,7 @@ its naturality for `L × g`, for a continuous linear automorphism `L` of `F` and
 `g : M → M'`, and for maps of coefficients
 (`SymplecticGeometry.relativeConeOrientationLineCrossTensorIso_hom_app_naturality`). Like that
 of `SymplecticGeometry.orientationLineCrossTensorIso_hom_app_naturality`, its proof ends with
-`CategoryTheory.MonoidalClosed.comp_tensorHom_eq_comp_of_tensorRight_iso`, fed with the
+`CategoryTheory.MonoidalCategory.comp_tensorHom_eq_comp_of_tensorRight_naturality`, fed with the
 naturality of the cross product on relative cones
 (`homologyMap_relativeConeKPresheafOfMap_comp_relativeConeOrientationLineCrossOf_app`) and of the
 change of coefficients (`SymplecticGeometry.relativeConeHomologyZeroTensorIso_hom_naturality`,
@@ -192,8 +192,8 @@ theorem relativeConeOrientationLineCrossTensorIso_hom_app_naturality {M' : Type 
     Functor.flip_obj_map, Functor.flip_map_app, curriedTensor_map_app, curriedTensor_obj_map,
     Functor.comp_obj, homologyFunctor_map, homologyFunctor_obj,
     Functor.flip_obj_obj, curriedTensor_obj_obj] at hnat hright hT hT'
-  refine (MonoidalClosed.comp_tensorHom_eq_comp_of_tensorRight_iso _ u v e e' he _ _ _ _ _ _ _ _ _
-    hT hT' hC ?_).trans (Category.assoc _ _ _)
+  refine (comp_tensorHom_eq_comp_of_tensorRight_naturality he hT hT' hC ?_).trans
+    (Category.assoc _ _ _)
   -- the changes of coefficients commute with the map of `L × g` and with `u`
   simp only [Functor.comp_obj, homologyFunctor_obj]
   rw [← Iso.app_inv, ← Iso.app_inv, Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
