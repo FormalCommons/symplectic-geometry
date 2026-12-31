@@ -12,7 +12,7 @@ import all SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
 import all SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import all SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 import all SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
-import all SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
+import all SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
 import all SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 import all SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Sign
 

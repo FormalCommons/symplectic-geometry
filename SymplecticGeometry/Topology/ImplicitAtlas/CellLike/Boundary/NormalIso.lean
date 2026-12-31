@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Closed
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The normal isomorphisms of the boundary orientation data
@@ -38,8 +39,10 @@ Write `Y'` for the closed stratum of `s` of the regular locus `X'_I^reg` of the 
   `CategoryTheory.sheafCompose_map_zsmul`.
 * `Orientation.isHom_sheafComposeMapIso_boundarySignIso_hom_app`: the sign is equivariant for the
   twist by `L` with the trivial action of `Γ_I`.
-* `Orientation.isHom_boundaryNormalIso_hom`: it is `Γ_I`-equivariant, in the form that the field
-  `normalIso_isHom` of `Orientation` asks of `σ'`.
+* `Orientation.isHom_boundaryNormalIso_hom`: it is `Γ_I`-equivariant, for the equivariant
+  structure `TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure` of `o_(Y')`;
+  through `TauCeti.IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff`, this is
+  what the field `normalIso_isHom` of `Orientation` asks of `σ'`.
 
 ## The sign
 
@@ -254,28 +257,27 @@ theorem boundaryNormalIso_hom :
 
 open EquivariantStructure in
 /-- **The normal isomorphisms of the boundary orientation data are `Γ_I`-equivariant.** The
-isomorphism `o.boundaryNormalIso I s`, read in the orientation sheaf of the closed stratum `Y'` of
-`s` of the boundary stratification through
-`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`, is a morphism of equivariant sheaves: from
-the restriction to `Y'` of the equivariant structure of the orientation sheaf of the regular locus
-of the boundary atlas at `I`, twisted by `k ⊗ o_s` with the trivial action, to the equivariant
-structure of the orientation sheaf of `Y'` for the action of `Γ_I` restricted from that regular
-locus. This is the field `normalIso_isHom` for the boundary data. -/
+isomorphism `o.boundaryNormalIso I s` is a morphism of equivariant sheaves: from the restriction to
+the closed stratum `Y'` of `s` of the boundary stratification of the equivariant structure of the
+orientation sheaf of the regular locus of the boundary atlas at `I`, twisted by `k ⊗ o_s` with the
+trivial action, to the equivariant structure of the orientation sheaf of `Y'` for the action of
+`Γ_I` restricted from that regular locus. Through
+`TauCeti.IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff`, this is the field
+`normalIso_isHom` for the boundary data. -/
 theorem isHom_boundaryNormalIso_hom :
-    letI := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
     IsHom
       (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusOrientationSheafEquivariantStructure
           k I).restrict (σ.boundaryStratification.regStratumIic I s)
           (σ.boundaryStratification.mapsTo_regLocusAct_regStratumIic I s)).twist
         (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s)))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      ((σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I
+          s).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I)
           (σ.boundaryStratification.regStratumIic I s)
           (σ.boundaryStratification.mapsTo_regLocusAct_regStratumIic I s)))
-      ((o.boundaryNormalIso I s).hom ≫
-        eqToHom ((σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I
-          s).orientationSheaf_def k)) := by
+      (o.boundaryNormalIso I s).hom := by
+  rw [← IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff]
   let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
   let := 𝒜.regLocusChartedSpace I
   let := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s).chartedSpace

@@ -10,7 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Endomorphism
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Basis
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Basic
-public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.RegLocus
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 import SymplecticGeometry.Topology.LocallyConstant.Units
 import SymplecticGeometry.LinearAlgebra.Basis.Int
@@ -19,6 +19,7 @@ import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceTopStratum
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pullback
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.IsoUnit
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The signs of the top strata on the regular loci
@@ -75,9 +76,9 @@ Let `S` be finite, so that the restricted atlas `σ.restrictAtlas t` on the clos
 is defined, and let `D = D_(I,J,B)` be one of its deformation spaces
 (`TauCeti.ImplicitAtlas.Core.deformationSpace`). The point `x` of a point `(e, t', x)` of `D` is a
 regular point of the restricted atlas at `J`
-(`TauCeti.ImplicitAtlas.Core.mem_regLocus_of_mem_deformationSpace`), so a point of `Y_J^t`
-(`restrictRegLocusHomeomorph`). Through this continuous map `D → Y_J^t`, `topLineSign` at `J`
-gives a locally constant function on `D`:
+(`TauCeti.ImplicitAtlas.Core.deformationSpaceToRegLocus`, a continuous map `D → X_J^reg`), so
+a point of `Y_J^t` (`restrictRegLocusHomeomorph`). Through this continuous map `D → Y_J^t`,
+`topLineSign` at `J` gives a locally constant function on `D`:
 
 * `Orientation.deformationTopLineSign o I hdim hJB b`: that function, with its value
   `deformationTopLineSign_apply`.
@@ -300,31 +301,26 @@ theorem topLineSign_eq_or_eq_neg (b b' : Module.Basis Unit ℤ (o.line t)) :
   · exact .inl (by rw [show b' = b from Module.Basis.eq_of_apply_eq fun _ ↦ h])
   · exact .inr (o.topLineSign_of_apply_eq_neg I hdim h)
 
-/-- `topLineEnd` is `Γ_I`-equivariant, from the equivariant structure of the orientation sheaf of
-`Y_I^t` for the action of `Γ_I` restricted to `Y_I^t` to itself, once that sheaf is identified
-with `o_(Y_I^t)` through `orientationSheaf_def`. -/
+/-- `topLineEnd` is `Γ_I`-equivariant, for the equivariant structure of the orientation sheaf of
+`Y_I^t` for the action of `Γ_I` restricted to `Y_I^t`. -/
 theorem isHom_topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
-    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
     EquivariantStructure.IsHom
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
           (σ.mapsTo_regLocusAct_regStratumIic I t)))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
           (σ.mapsTo_regLocusAct_regStratumIic I t)))
-      (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k).symm ≫
-        o.topLineEnd I hdim b ≫
-        eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k)) := by
+      (o.topLineEnd I hdim b) := by
   have h := ((σ.isHom_regStratumIicOrientationIso_hom I k hdim).inv
-    (φ := σ.regStratumIicOrientationIso I k hdim ≪≫
-      eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k))).comp
+    (φ := σ.regStratumIicOrientationIso I k hdim)).comp
     (((EquivariantStructure.isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app
       _ (o.topLineIsoUnit b)).inv
       (φ := (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _)).comp
-      (o.normalIso_isHom I t))
-  convert h using 1
-  rw [topLineEnd_def, Iso.trans_inv, eqToIso.inv, Iso.app_inv]
-  simp only [Category.assoc]
+      ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff k _ _).1
+        (o.normalIso_isHom I t)))
+  rw [topLineEnd_def]
+  exact h
 
 /-- **`topLineSign` is `Γ_I`-invariant.** Its value at the image `γ • y` of a point `y` of the
 closed stratum `Y_I^t` under an element `γ` of `Γ_I`, acting through the action of `Γ_I` on
@@ -335,14 +331,8 @@ theorem topLineSign_restrictAction_apply (b : Module.Basis Unit ℤ (o.line t))
         (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
           (σ.mapsTo_regLocusAct_regStratumIic I t) γ y) =
       o.topLineSign I hdim b y := by
-  -- `isHom_topLineEnd` is stated on the sheaf of `orientationSheaf_def`, whose body is not
-  -- exposed here, so the coefficient function is moved along that equality
-  obtain ⟨F', h, e, he⟩ : ∃ (F' : _) (h : _ = F') (e : EquivariantStructure _ F'),
-      e.IsHom e (eqToHom h.symm ≫ o.topLineEnd I hdim b ≫ eqToHom h) :=
-    ⟨_, _, _, o.isHom_topLineEnd I hdim b⟩
-  subst h
   rw [topLineSign_def]
-  simpa using he.coeff_apply _ γ y
+  exact (o.isHom_topLineEnd I hdim b).coeff_apply _ γ y
 
 /-- **`topLineSign` is compatible with the footprint maps.** For `I ⊆ J` and a stratum `t` of full
 dimension, write `D = Y_J^t ↓∩ C_IJ` for the part of the slice `C_IJ` in the closed stratum
@@ -413,7 +403,7 @@ def deformationTopLineSign (b : Module.Basis Unit ℤ (o.line t)) :
     LocallyConstant ((σ.restrictAtlas t).deformationSpace I hJB) k :=
   (o.topLineSign J hdim b).comap
     ((σ.restrictRegLocusHomeomorph J t).toContinuousMap.comp
-      ⟨fun p ↦ ⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩, by fun_prop⟩)
+      ((σ.restrictAtlas t).deformationSpaceToRegLocus I hJB))
 
 /-- The value of `deformationTopLineSign` at `(e, t', x)` is the value of `topLineSign` at `J` at
 the point `x` of `Y_J^t`. -/
@@ -421,7 +411,7 @@ theorem deformationTopLineSign_apply (b : Module.Basis Unit ℤ (o.line t))
     (p : (σ.restrictAtlas t).deformationSpace I hJB) :
     o.deformationTopLineSign I hdim hJB b p =
       o.topLineSign J hdim b (σ.restrictRegLocusHomeomorph J t
-        ⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩) :=
+        ((σ.restrictAtlas t).deformationSpaceToRegLocus I hJB p)) :=
   (rfl)
 
 /-- **The value of `deformationTopLineSign` at a footprint.** For a point `(e, t', x)` of
@@ -436,15 +426,16 @@ theorem deformationTopLineSign_apply_eq_topLineSign (b : Module.Basis Unit ℤ (
     o.deformationTopLineSign I hdim hJB b p =
       o.topLineSign S' hdim b (σ.restrictRegLocusHomeomorph S' t ⟨_, hreg⟩) := by
   let x : (σ.restrictAtlas t).regLocusSlice hS' :=
-    ⟨⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩,
-      (σ.restrictAtlas t).mem_regLocusSlice.2 ⟨hx, hreg⟩⟩
+    ⟨(σ.restrictAtlas t).deformationSpaceToRegLocus I hJB p,
+      by rw [mem_regLocusSlice, coe_deformationSpaceToRegLocus_apply]; exact ⟨hx, hreg⟩⟩
   have h := o.topLineSign_apply_eq_topLineSign_regLocusSliceInterFootprint hdim hS' b
     (σ.restrictRegLocusSliceHomeomorph hS' t x)
   rw [coe_restrictRegLocusSliceHomeomorph_apply,
     regLocusSliceInterFootprint_restrictRegLocusSliceHomeomorph] at h
   rw [deformationTopLineSign_apply, h]
   congr 2
-  exact Subtype.ext ((σ.restrictAtlas t).coe_regLocusSliceFootprint_apply hS' x)
+  exact Subtype.ext (((σ.restrictAtlas t).coe_regLocusSliceFootprint_apply hS' x).trans
+    (congrArg _ (Subtype.ext (coe_deformationSpaceToRegLocus_apply p))))
 
 /-- **The value of `deformationTopLineSign` at the positive indices.** At a point `(e, t', x)` of
 `D_(I,J,B)`, the value of `deformationTopLineSign` is the value of `topLineSign` at the set `S'`
@@ -498,10 +489,12 @@ theorem deformationTopLineSign_deformationAction (b : Module.Basis Unit ℤ (o.l
       o.deformationTopLineSign I hdim hJB b p := by
   rw [deformationTopLineSign_apply, deformationTopLineSign_apply,
     ← o.topLineSign_restrictAction_apply J hdim b (Finset.restrict₂ hJB g)
-      (σ.restrictRegLocusHomeomorph J t ⟨_, mem_regLocus_of_mem_deformationSpace p.property⟩),
+      (σ.restrictRegLocusHomeomorph J t
+        ((σ.restrictAtlas t).deformationSpaceToRegLocus I hJB p)),
     ← restrictRegLocusHomeomorph_regLocusAct]
   congr 2
-  exact Subtype.ext (by simp only [coe_regLocusAct_apply, val_deformationAction_apply])
+  exact Subtype.ext (by simp only [coe_regLocusAct_apply, coe_deformationSpaceToRegLocus_apply,
+    val_deformationAction_apply])
 
 /-- **`deformationTopLineSign` is `Γ_B`-invariant**, as locally constant functions: its pullback
 along `deformationAction g` is itself, for each `g ∈ Γ_B`. -/
@@ -527,14 +520,15 @@ theorem deformationTopLineSign_deformationMap {I' J' B' : Finset A} (hII' : I �
     o.deformationTopLineSign I' hdim (hJ'J.trans (hJB.trans hBB')) b
         ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e') =
       o.deformationTopLineSign I hdim hJB b p := by
-  have hreg := mem_regLocus_of_mem_deformationSpace
-    ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e').property
-  rw [val_deformationMap_snd_snd] at hreg
+  have hreg := ((σ.restrictAtlas t).deformationSpaceToRegLocus I' (hJ'J.trans (hJB.trans hBB'))
+    ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e')).property
+  rw [coe_deformationSpaceToRegLocus_apply, val_deformationMap_snd_snd] at hreg
   rw [o.deformationTopLineSign_apply_eq_topLineSign I hdim hJB b p hJ'J
     (mem_kuranishiZeroSet_of_mem_deformationSpace hIJ' p.property) hreg,
     deformationTopLineSign_apply]
   congr 2
-  exact Subtype.ext (val_deformationMap_snd_snd p e')
+  exact Subtype.ext (by
+    rw [coe_deformationSpaceToRegLocus_apply, val_deformationMap_snd_snd])
 
 end Deformation
 

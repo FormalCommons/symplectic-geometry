@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Support
+import SymplecticGeometry.Order.Interval.Set.CovBy
 import TauCeti.Order.Interval.Set.OrdConnected
 
 /-!
@@ -194,10 +195,7 @@ noncomputable def iicCovByEquiv {s : W.strata empty t} (s' : Set.Iic s) :
       {u : Set.Iic s // s' ⋖ u} :=
   (Equiv.subtypeEquiv (q := fun u ↦ u.val ∈ Set.Iic s) (strataCovByEquiv s'.val) fun o ↦ by
       rw [Set.mem_Iic, ← Subtype.coe_le_coe, coe_coe_strataCovByEquiv_apply]).trans <|
-    (Equiv.subtypeSubtypeEquivSubtypeInter _ _).trans <|
-      (Equiv.subtypeEquivRight fun _ ↦ and_comm).trans <|
-        (Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ Set.Iic s) _).symm.trans <|
-          Equiv.subtypeEquivRight fun _ ↦ Set.OrdConnected.coe_covBy_coe
+    (Equiv.subtypeSubtypeEquivSubtypeInter _ _).trans (Set.OrdConnected.covByEquiv s').symm
 
 /-- `FlowModule.iicCovByEquiv` sends an operation to the stratum it gives. -/
 @[simp]
