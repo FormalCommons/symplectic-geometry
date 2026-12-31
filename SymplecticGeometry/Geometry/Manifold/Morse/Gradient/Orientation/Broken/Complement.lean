@@ -201,8 +201,7 @@ theorem eventually_exists_basis_append_orientation_eq_of_broken (h : IsMorseSmal
     exact (P.continuous.tendsto _).comp (tendsto_pi_nhds.1 hc' j)
   set eW := hslice.mfderivQuotientEquiv one_ne_zero he' L.isClosed_of_finiteDimensional hz₀e' hz₀.2
   have hcq : Module.finrank ℝ (E ⧸ L) = manifoldMorseIndex 𝓘(ℝ, E) f q :=
-    eW.finrank_eq.symm.trans (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf
-      hq hz₀.2)
+    finrank_quotient_of_isSliceChart_stableSet hq he' hslice hz₀e' hz₀.2
   have hw' : ∀ᶠ n in atTop, ∃ β : Module.Basis (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) ℝ (E ⧸ L),
       ⇑β = Ln n ∘ w' n ∧
         β.orientation = (stableCoorientation g hf hq oq hz₀.2).map _ eW := by

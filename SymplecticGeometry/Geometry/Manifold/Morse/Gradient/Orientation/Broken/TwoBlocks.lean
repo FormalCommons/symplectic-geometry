@@ -461,6 +461,7 @@ variable (h : IsMorseSmaleGradient g f) (B : NegGradientBoxChart g hf r)
 include h B hp hr hq hk₁ hk₂ hρ hB hy₀ hz₀ hyn hy hT hyz hτ₀ hτ he₀ hy₀e hF hFτ₀ hFτ hjC hC hb hκK
   hκ hγS he hz₀e hb' hγ'S hγ'
 
+open scoped UnstableTangent in
 /-- The case of `eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken`
 in which the coorientation of `W^s(q)` at every `zₙ` is that of a basis. -/
 private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
@@ -568,12 +569,6 @@ private theorem eventually_basis_orientation_eq_of_broken_of_forall_exists_basis
   have hcard : Fintype.card (Fin (m₁ + 1)) = Module.finrank ℝ K' := by simp [hfinK']
   let bH₀ : Module.Basis (Fin (m₁ + 1)) ℝ K' := basisOfLinearIndependentOfCardEqFinrank
     (b := fun i ↦ (⟨κ₀ i, hκ₀K i⟩ : K')) (LinearIndependent.of_comp K'.subtype hκ₀li) hcard
-  -- The tangent space at `p` has no norm instance: give it the norm of `E`, whose topology is
-  -- its own, so that `unstableTangent g hf p` and `K'` carry the restricted norms.
-  let _ : NormedAddCommGroup (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedAddCommGroup E)
-  let _ : NormedSpace ℝ (TangentSpace 𝓘(ℝ, E) p) := inferInstanceAs (NormedSpace ℝ E)
-  let _ : NormedAddCommGroup (unstableTangent g hf p) := Submodule.normedAddCommGroup _
-  let _ : NormedSpace ℝ (unstableTangent g hf p) := Submodule.normedSpace _
   -- Eventually the `κ n` are linearly independent.
   have hκli : ∀ᶠ n in atTop, LinearIndependent ℝ (κ n) := hκ.eventually hκ₀li.eventually
   have hκK' : Tendsto (fun n i ↦ (⟨κ n i, hκK n i⟩ : K')) atTop (𝓝 ⇑bH₀) :=
