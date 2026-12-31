@@ -442,20 +442,18 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCrossOf :
 /-- **The square of the cross product with the orientation line along a support map with the
 connecting morphisms of relative cones**, at a compact set `K`, for `p = q + 1` and `b = dim F`.
 The cross product with the orientation line on `𝓗⁰` of relative cones along `Z`, followed by
-`Hom_k(L, -)` of the degree transport `b + (q + 1) = (b + q) + 1` and of the connecting morphism of
-the cone of `univ ×ˢ N ⊆ F × M` along `K ↦ {0} ×ˢ Z K`, is `(-1)^b` times the connecting morphism
-of the cone of `N ⊆ M` along `Z`, followed by the cross product with the orientation line on local
-homology along `K ↦ N ∩ Z K` (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`) and
-`Hom_k(L, -)` of the map that `F × N → univ ×ˢ N` induces on local homology. -/
+`Hom_k(L, -)` of the connecting morphism of the cone of `univ ×ˢ N ⊆ F × M` along
+`K ↦ {0} ×ˢ Z K` in degree `(b + q) + 1`, is `(-1)^b` times the connecting morphism of the cone of
+`N ⊆ M` along `Z`, followed by the cross product with the orientation line on local homology along
+`K ↦ N ∩ Z K` (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`) and `Hom_k(L, -)` of the
+map that `F × N → univ ×ˢ N` induces on local homology. The degrees `b + (q + 1)` of the target of
+the cross product and `(b + q) + 1` of the source of the connecting morphism agree by unfolding,
+so the two compose without a transport. -/
 theorem relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app (q : ℕ)
     (K : (Compacts W)ᵒᵖ) :
     (relativeConeOrientationLineCrossOf k F N (q + 1) Z).app K ≫
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-          (homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
-              (prodSupportOf {(0 : F)} Z))
-              (by push_cast; ring : ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) =
-                ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app K) 0 ≫
-          (relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
+          ((relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
             (finrank ℝ F + q)).app K) =
       ((-1 : ℤ) ^ finrank ℝ F) •
         ((relativeConeHomologyZeroδ (ModuleCat.of k k) N Z q).app K ≫
@@ -468,6 +466,9 @@ theorem relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app (
   have hsq := relativeConeKPresheafOfCycleCross_comp_relativeConeHomologyZeroδ_app
     (R := ModuleCat.of k k) (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
     (orientationCycle_comp_d k F) N Z q (finrank ℝ F + q) rfl K
+  -- `erw`: `hsq` transports along `b + (q + 1) = (b + q) + 1`, whose sides agree only by
+  -- unfolding the addition of integers
+  erw [eqToHom_app, eqToHom_refl, homologyMap_id, Category.id_comp] at hsq
   -- the objects between the maps agree only by unfolding the K-presheaves, so the steps are
   -- combined by a general identity in `ModuleCat k`, applied by `exact`
   have G : ∀ {X₀ X₁ X₂ X₃ X₄ X₅ X₆ X₇ X₈ X₉ : ModuleCat.{w} k} {s₁ s₂ s : ℤ}
@@ -626,77 +627,54 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
 
 omit [FiniteDimensional ℝ F] in
 /-- The identification of the pullback along `z` of the cone of `univ ×ˢ N ⊆ F × M` at `K` with
-that cone at `z(K)`, followed by the degree transport `b + (q + 1) = (b + q) + 1` and the
-connecting morphism of that cone at `z(K)`, is the degree transport and the connecting morphism of
-the cone along `K ↦ {0} ×ˢ K` at `K`, followed by the identification of the local homology groups
-of the two supports. -/
+that cone at `z(K)`, followed by the connecting morphism of that cone at `z(K)`, is the connecting
+morphism of the cone along `K ↦ {0} ×ˢ K` at `K`, followed by the identification of the local
+homology groups of the two supports. -/
 private lemma homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app_zeroSectionProd (q : ℕ)
     (K : (Compacts (TopCat.of M))ᵒᵖ) :
     homologyMap ((eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
         (ModuleCat.of k k) F ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) (univ ×ˢ N)).symm).app K) 0 ≫
-      homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
-        (Compacts.coeOrderHom (TopCat.of (F × M))))
-        (by push_cast; ring : ((finrank ℝ F + (q + 1) : ℕ) : ℤ) =
-          ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app
-        (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))) 0 ≫
       (relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
         (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)).app
         (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop)) =
-    homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
-        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))))
-        (by omega : (finrank ℝ F : ℤ) + ((q : ℤ) + 1) = ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app K)
-        0 ≫
-      (relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
+    (relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
         (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) (finrank ℝ F + q)).app K ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) · (finrank ℝ F + q))
         (relativeConeSupportOf_coeOrderHom_map_zeroSectionProd (F := F) N K.unop).symm) := by
   have hE : homologyMap ((eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
         (ModuleCat.of k k) F ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) (univ ×ˢ N)).symm).app K)
-        0 ≫
-      homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
-        (Compacts.coeOrderHom (TopCat.of (F × M))))
-        (by push_cast; ring : ((finrank ℝ F + (q + 1) : ℕ) : ℤ) =
-          ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app
-        (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))) 0 =
-    homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
-        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))))
-        (by omega : (finrank ℝ F : ℤ) + ((q : ℤ) + 1) = ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app K)
-        0 ≫
+        0 =
       homologyMap (eqToHom (relativeConeKPresheafOf_obj_eq_of_eq (ModuleCat.of k k)
         ((finrank ℝ F + q : ℕ) + 1 : ℤ)
         (Z' := prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M)))
         (K := op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))
         (K' := K) (DFunLike.congr_fun (coeOrderHom_comp_map_zeroSectionProd F) K.unop))) 0 := by
-    simp only [eqToHom_app, ← homologyMap_comp, eqToHom_trans]
-    -- `erw`: the two maps on the left meet at the pullback of the cone at `K`, written once as
-    -- that and once as the cone at `z(K)`
-    erw [← homologyMap_comp, eqToHom_trans]
-  exact ((reassoc_of% hE) _).trans (congrArg (_ ≫ ·)
+    rw [eqToHom_app]
+    -- `rfl`: both sides are `homologyMap` of a transport between the same two complexes, written
+    -- once as the pullback of the cone at `K` in degree `b + (q + 1)` and once as the cone at
+    -- `z(K)` in degree `(b + q) + 1`, which agree by unfolding
+    rfl
+  exact ((reassoc_of% hE) _).trans
     (homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app (ModuleCat.of k k)
       (N := univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)
       (Z' := prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M)))
       (K := op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))
-      (K' := K) (DFunLike.congr_fun (coeOrderHom_comp_map_zeroSectionProd F) K.unop)))
+      (K' := K) (DFunLike.congr_fun (coeOrderHom_comp_map_zeroSectionProd F) K.unop))
 
 /-- **The square of the cross product with the orientation line with the connecting morphisms of
 relative cones**, at a compact set `K`, for `p = q + 1` and `b = dim F`. The cross product with
-the orientation line on `𝓗⁰` of relative cones, followed by `Hom_k(L, -)` of the degree transport
-`b + (q + 1) = (b + q) + 1` and of the connecting morphism of the cone of `univ ×ˢ N ⊆ F × M` at
-`z(K)`, is `(-1)^b` times the connecting morphism of the cone of `N ⊆ M`, followed by the cross
-product with the orientation line on local homology along `K ↦ N ∩ K`
-(`SymplecticGeometry.orientationLineCrossKPresheafHomOf`) and `Hom_k(L, -)` of the map that
-`F × N → univ ×ˢ N` induces on local homology. -/
+the orientation line on `𝓗⁰` of relative cones, followed by `Hom_k(L, -)` of the connecting
+morphism of the cone of `univ ×ˢ N ⊆ F × M` at `z(K)` in degree `(b + q) + 1`, is `(-1)^b` times
+the connecting morphism of the cone of `N ⊆ M`, followed by the cross product with the orientation
+line on local homology along `K ↦ N ∩ K` (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`)
+and `Hom_k(L, -)` of the map that `F × N → univ ×ˢ N` induces on local homology. As in
+`SymplecticGeometry.relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app`, the
+degrees `b + (q + 1)` and `(b + q) + 1` agree by unfolding, so no transport is needed. -/
 theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q : ℕ)
     (K : (Compacts (TopCat.of M))ᵒᵖ) :
     (relativeConeOrientationLineCross k F N (q + 1)).app K ≫
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-          (homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
-              (Compacts.coeOrderHom (TopCat.of (F × M))))
-              (by push_cast; ring : ((finrank ℝ F + (q + 1) : ℕ) : ℤ) =
-                ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app
-            (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous
-              K.unop))) 0 ≫
-          (relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
+          ((relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
             (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)).app
             (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous
               K.unop))) =
@@ -713,8 +691,7 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
   -- the identification of the pullback along `z` and the connecting morphism at `z(K)` are those
   -- of the cone along `K ↦ {0} ×ˢ K`, followed by the identification of local homology groups
   have hz := congrArg (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-    ((homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app_zeroSectionProd k F N q K).trans
-      (Category.assoc _ _ _).symm)
+    (homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app_zeroSectionProd k F N q K)
   have hOf := relativeConeOrientationLineCrossOf_comp_relativeConeHomologyZeroδ_app k F N
     (Compacts.coeOrderHom (TopCat.of M)) q K
   -- the objects between the maps agree only by unfolding the K-presheaves, so the steps are
