@@ -262,7 +262,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
   obtain ⟨R, U, hU, hUsum, hUW, -, φ, hφ, ιT, ιS, hιT, hιS, hcov⟩ :=
     H hη (hχ.comp hΨ) hz (T.compStrictMono hΨ (hPΨ z))
       ((T.isBalancedStableAttached_compStrictMono_iff hΨ (hPΨ z)).2 hT) ha hpar hidx
-      (fun l k ↦ (hy l).cylinderCoord_eq k) (fun l ↦ (hy l).tendsto) hq
+      hy hq
       (g := fun l ν ↦ g l (Ψ ν)) (fun l ↦ (L l).compStrictMono hΨ) (Φ := Φ) (W := W) (P := P)
       (S := S) (V := V) (fun l ↦ ⟨(hS l).1, (hS l).2.1, (hS l).2.2.1⟩) hS0
   refine ⟨R, U, hU, hUsum, hUW, φ, hφ, ιT, ιS, hιT, hιS, fun X ↦ ?_⟩

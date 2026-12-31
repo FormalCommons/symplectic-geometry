@@ -161,9 +161,8 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
   -- read both boundary maps on stalks
   refine Eq.trans ?_ (whisker_eq _ (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
     I k hett' hdim _).symm)
-  refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker
-    (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap I k htt' hdim y') _))) ?_
-  simp only [Category.assoc]
+  refine Eq.trans (whisker_eq _
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap_assoc I k htt' hdim y' _)) ?_
   -- `Eq.trans (whisker_eq …)` in place of `rw` from here on: the stalk at `i₁ y'` of the
   -- pushforward along `φ'` is that of the presheaf pushforward only by unfolding, so the goal is
   -- not type correct at reducible transparency and `rw` finds no instance of the left sides
