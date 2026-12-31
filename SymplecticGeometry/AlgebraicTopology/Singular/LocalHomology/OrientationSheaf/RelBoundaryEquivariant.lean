@@ -1,0 +1,160 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ExtensionByZero
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.ExtensionByZero
+
+/-!
+# The equivariant structure of the relative orientation sheaf
+
+Let `M` be a Hausdorff space charted on the closed half-space `{x | 0 ≤ f x}` of a
+finite-dimensional real normed space `E`, `f ≠ 0`, and let a group `G` act on `M` by
+homeomorphisms through `ρ : G →* (M ≃ₜ M)`. Every homeomorphism of `M` maps the interior `M°`
+into itself (`Homeomorph.mapsTo_interiorOpens`), so the equivariant structure
+of the orientation sheaf `𝔬_M` (`SymplecticGeometry.orientationSheafEquivariantStructure`) induces
+one on the extension by zero `j_! j^* 𝔬_M` from `M°`
+(`SymplecticGeometry.extendByZeroOrientationSheafEquivariantStructure`, an instance of
+`SymplecticGeometry.EquivariantStructure.extendByZeroRestrict`).
+
+The relative orientation sheaf `SymplecticGeometry.orientationRelBoundarySheaf k M hf` is
+isomorphic to `j_! j^* 𝔬_M` (`SymplecticGeometry.orientationRelBoundarySheafIso`). Transporting
+the structure along this isomorphism with `SymplecticGeometry.EquivariantStructure.ofMono` gives
+the `G`-equivariant structure
+`SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure` on the relative orientation
+sheaf. Its isomorphism of `g` is the pushforward along `ρ g` of the isomorphism with
+`j_! j^* 𝔬_M`, followed by the isomorphism of `g` on `j_! j^* 𝔬_M` and by the inverse of the
+isomorphism (`SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure_iso_hom`). It is
+the only structure for which `orientationRelBoundarySheafIso` is equivariant
+(`SymplecticGeometry.isHom_orientationRelBoundarySheafIso_hom`,
+`SymplecticGeometry.eq_orientationRelBoundarySheafEquivariantStructure_of_isHom`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition A.6.2
+  and Appendix A on equivariant sheaves.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory TopologicalSpace Manifold Opposite
+open TopCat (actionHom)
+
+universe w
+
+/-- A homeomorphism of a space charted with corners on a finite-dimensional space maps the
+interior into itself. -/
+theorem Homeomorph.mapsTo_interiorOpens {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E H : Type*}
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E] [TopologicalSpace H]
+    (I : ModelWithCorners 𝕜 E H) {N : Type*} [TopologicalSpace N] [ChartedSpace H N]
+    (φ : N ≃ₜ N) : Set.MapsTo φ (I.interiorOpens N) (I.interiorOpens N) :=
+  φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior I I rfl
+
+namespace SymplecticGeometry
+
+variable (k : Type w) [Ring k] (M : Type w) [TopologicalSpace M] [T2Space M]
+  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M] (hf : f ≠ 0)
+  {G : Type*} [Group G] (ρ : G →* (M ≃ₜ M))
+
+/-- The `G`-equivariant structure on the extension by zero `j_! j^* 𝔬_M` of the restriction of the
+orientation sheaf `𝔬_M` to the interior `M°`, `j : M° → M` the inclusion, for `M` charted on the
+half-space `{x | 0 ≤ f x}`, `f ≠ 0`, and an action `ρ` of a group `G` on `M` by homeomorphisms:
+the structure `EquivariantStructure.extendByZeroRestrict` induced by the structure
+`orientationSheafEquivariantStructure` of `𝔬_M`, as every `ρ g` maps `M°` into itself
+(`Homeomorph.mapsTo_interiorOpens`). -/
+def extendByZeroOrientationSheafEquivariantStructure :
+    EquivariantStructure (Y := TopCat.of M) ρ
+      ((TopCat.Sheaf.extendByZeroRestrictFunctor
+        (orientationSheaf k M (f.halfSpaceModelWithCorners hf))).obj
+        ((f.halfSpaceModelWithCorners hf).interiorOpens M)) :=
+  (orientationSheafEquivariantStructure k (f.halfSpaceModelWithCorners hf) ρ).extendByZeroRestrict
+    ((f.halfSpaceModelWithCorners hf).interiorOpens M)
+    fun g ↦ (ρ g).mapsTo_interiorOpens (f.halfSpaceModelWithCorners hf)
+
+/-- The structure `extendByZeroOrientationSheafEquivariantStructure` is the structure
+`EquivariantStructure.extendByZeroRestrict` induced on `j_! j^* 𝔬_M` by the structure
+`orientationSheafEquivariantStructure` of `𝔬_M`. -/
+theorem extendByZeroOrientationSheafEquivariantStructure_def :
+    extendByZeroOrientationSheafEquivariantStructure k M hf ρ =
+      (orientationSheafEquivariantStructure k (f.halfSpaceModelWithCorners hf)
+        ρ).extendByZeroRestrict ((f.halfSpaceModelWithCorners hf).interiorOpens M)
+        fun g ↦ (ρ g).mapsTo_interiorOpens (f.halfSpaceModelWithCorners hf) :=
+  (rfl)
+
+/-- **The equivariant structure of the relative orientation sheaf.** For `M` charted on the
+half-space `{x | 0 ≤ f x}`, `f ≠ 0`, and an action `ρ` of a group `G` on `M` by homeomorphisms,
+the `G`-equivariant structure on the orientation sheaf of `M` relative to its boundary obtained
+by transporting the structure `extendByZeroOrientationSheafEquivariantStructure` of
+`j_! j^* 𝔬_M` along the isomorphism `orientationRelBoundarySheafIso`, `j` the inclusion of the
+interior and `𝔬_M` the orientation sheaf. -/
+def orientationRelBoundarySheafEquivariantStructure :
+    EquivariantStructure (Y := TopCat.of M) ρ (orientationRelBoundarySheaf k M hf) :=
+  EquivariantStructure.ofMono (extendByZeroOrientationSheafEquivariantStructure k M hf ρ)
+    (orientationRelBoundarySheafIso k M hf).hom (hc := fun _ ↦ inferInstance)
+    (fun g ↦ (TopCat.Presheaf.pushforward _ (actionHom (Y := TopCat.of M) ρ g)).map
+        (orientationRelBoundarySheafIso k M hf).hom.hom ≫
+      ((extendByZeroOrientationSheafEquivariantStructure k M hf ρ).iso g).hom ≫
+      (orientationRelBoundarySheafIso k M hf).inv.hom)
+    fun g ↦ by
+      rw [Category.assoc, Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom,
+        Iso.inv_hom_id, ObjectProperty.FullSubcategory.id_hom, Category.comp_id]
+
+/-- The isomorphism of `g` of the equivariant structure of the relative orientation sheaf is the
+pushforward along `ρ g` of the isomorphism `orientationRelBoundarySheafIso` with `j_! j^* 𝔬_M`,
+followed by the isomorphism of `g` of the structure
+`extendByZeroOrientationSheafEquivariantStructure` on `j_! j^* 𝔬_M`, followed by the inverse of
+`orientationRelBoundarySheafIso`. -/
+theorem orientationRelBoundarySheafEquivariantStructure_iso_hom (g : G) :
+    ((orientationRelBoundarySheafEquivariantStructure k M hf ρ).iso g).hom =
+      (TopCat.Presheaf.pushforward _ (actionHom (Y := TopCat.of M) ρ g)).map
+          (orientationRelBoundarySheafIso k M hf).hom.hom ≫
+        ((extendByZeroOrientationSheafEquivariantStructure k M hf ρ).iso g).hom ≫
+        (orientationRelBoundarySheafIso k M hf).inv.hom := by
+  rw [orientationRelBoundarySheafEquivariantStructure, EquivariantStructure.ofMono_iso_hom]
+
+/-- On sections over an open `V`, the isomorphism of `g` of the equivariant structure of the
+relative orientation sheaf, which maps sections over `ρ(g)⁻¹ V` to sections over `V`, is the
+isomorphism `orientationRelBoundarySheafIso` over `ρ(g)⁻¹ V`, followed by the isomorphism of `g`
+over `V` of the structure `extendByZeroOrientationSheafEquivariantStructure` on `j_! j^* 𝔬_M`,
+followed by the inverse of `orientationRelBoundarySheafIso` over `V`. -/
+theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_app (g : G) (V : Opens M) :
+    ((orientationRelBoundarySheafEquivariantStructure k M hf ρ).iso g).hom.app (op V) =
+      (orientationRelBoundarySheafIso k M hf).hom.hom.app
+          (op ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V)) ≫
+        ((extendByZeroOrientationSheafEquivariantStructure k M hf ρ).iso g).hom.app (op V) ≫
+        (orientationRelBoundarySheafIso k M hf).inv.hom.app (op V) := by
+  rw [orientationRelBoundarySheafEquivariantStructure_iso_hom, NatTrans.comp_app,
+    NatTrans.comp_app, TopCat.Presheaf.pushforward_map_app]
+
+/-- The isomorphism `orientationRelBoundarySheafIso` from the relative orientation sheaf to
+`j_! j^* 𝔬_M` is equivariant, from the structure
+`orientationRelBoundarySheafEquivariantStructure` to the structure
+`extendByZeroOrientationSheafEquivariantStructure`. -/
+theorem isHom_orientationRelBoundarySheafIso_hom :
+    EquivariantStructure.IsHom (orientationRelBoundarySheafEquivariantStructure k M hf ρ)
+      (extendByZeroOrientationSheafEquivariantStructure k M hf ρ)
+      (orientationRelBoundarySheafIso k M hf).hom :=
+  EquivariantStructure.isHom_ofMono _ _ (hc := fun _ ↦ inferInstance) _ _
+
+/-- A `G`-equivariant structure on the relative orientation sheaf for which the isomorphism
+`orientationRelBoundarySheafIso` with `j_! j^* 𝔬_M` is equivariant, to the structure
+`extendByZeroOrientationSheafEquivariantStructure`, is the structure
+`orientationRelBoundarySheafEquivariantStructure`. -/
+theorem eq_orientationRelBoundarySheafEquivariantStructure_of_isHom
+    {e : EquivariantStructure (Y := TopCat.of M) ρ (orientationRelBoundarySheaf k M hf)}
+    (h : EquivariantStructure.IsHom e (extendByZeroOrientationSheafEquivariantStructure k M hf ρ)
+      (orientationRelBoundarySheafIso k M hf).hom) :
+    e = orientationRelBoundarySheafEquivariantStructure k M hf ρ :=
+  EquivariantStructure.eq_ofMono_of_isHom _ _ (hc := fun _ ↦ inferInstance) _ _ h
+
+end SymplecticGeometry
+
+end

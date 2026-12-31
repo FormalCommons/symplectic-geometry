@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
+import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
 
 /-!
 # The cross product of local homology, with a multiplication of the coefficients
@@ -30,7 +31,11 @@ an equation, so that statements such as associativity need no casts of degrees. 
 maps `f : X → X'` and `g : Y → Y'` with `f ⁻¹' S' ⊆ S` and `g ⁻¹' T' ⊆ T`
 (`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyMulCross`), by the
 naturality of the cross product of pairs (`TopCat.singularHomologyCrossRelPair_naturality`) and
-of the change of coefficients.
+of the change of coefficients. When the multiplication is an isomorphism `e : R ⊗ R ≅ R`, the
+map after the cross product of the pairs is itself an isomorphism
+(`SymplecticGeometry.singularHomologyProdComplIso`), from the homology of the product pair with
+coefficients `R ⊗ R` to local homology along `S × T`
+(`SymplecticGeometry.localHomologyMulCross_eq_comp_singularHomologyProdComplIso`).
 
 At points `x` of `X` and `y` of `Y`, the cross product of local homology at points
 (`SymplecticGeometry.localHomologyMulCrossAt`) is the cross product along `{x}` and `{y}`,
@@ -74,6 +79,9 @@ graded commutativity of the integral one, are derived from those here.
 
 * `SymplecticGeometry.localHomologyMulCross`: the cross product of local homology along sets,
   followed by a multiplication of the coefficients.
+* `SymplecticGeometry.singularHomologyProdComplIso`: for `e : R ⊗ R ≅ R`, the homology of the
+  product pair `(X × Y, (X ∖ S) × Y ∪ X × (Y ∖ T))` with coefficients `R ⊗ R` is local homology
+  along `S × T` with coefficients `R`.
 * `SymplecticGeometry.localHomologyMulCrossAt`: the cross product of local homology at points,
   followed by a multiplication of the coefficients.
 
@@ -140,6 +148,46 @@ theorem localHomologyMulCross_def (S : Set X) (T : Set Y) (p q n : ℕ) (h : p +
           (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod S T)) (R ⊗ R) n ≫
         TopPair.singularHomologyCoefficientMap μ _ n :=
   (rfl)
+
+/-- **The homology of the product pair with coefficients `R ⊗ R` is local homology along
+`S × T`**, `Hₙ(X × Y, (X ∖ S) × Y ∪ X × (Y ∖ T); R ⊗ R) ≅ Hₙ(X × Y, X × Y ∖ S × T; R)`, for an
+isomorphism `e : R ⊗ R ≅ R`: the identification of the pairs (`TopPair.prodComplIso`), followed
+by the change of coefficients along `e`. -/
+def singularHomologyProdComplIso (e : R ⊗ R ≅ R) (S : Set X) (T : Set Y) (n : ℕ) :
+    (TopPair.ofSubset (CartesianMonoidalCategory.fst (TopCat.of X) (TopCat.of Y) ⁻¹'
+        (Sᶜ : Set (TopCat.of X)) ∪
+        CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹'
+          (Tᶜ : Set (TopCat.of Y)))).singularHomology (R ⊗ R) n ≅
+      localHomology R (S ×ˢ T) n :=
+  TopPair.singularHomologyMapIso _ (TopPair.prodComplIso S T) n ≪≫
+    TopPair.singularHomologyCoefficientIso e _ n
+
+omit [MonoidalPreadditive C]
+  [∀ (T : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
+  [∀ (T : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorRight T)]
+  [∀ T : C, PreservesColimitsOfShape WalkingParallelPair (tensorLeft T)]
+  [∀ T : C, PreservesColimitsOfShape WalkingParallelPair (tensorRight T)] in
+/-- The isomorphism `SymplecticGeometry.singularHomologyProdComplIso` is the map induced by
+`TopCat.tensorObjIsoProd X Y` on the pairs, followed by the change of coefficients along
+`e.hom`. -/
+theorem singularHomologyProdComplIso_hom (e : R ⊗ R ≅ R) (S : Set X) (T : Set Y) (n : ℕ) :
+    (singularHomologyProdComplIso e S T n).hom =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y).hom
+          (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod S T)) _ n ≫
+        TopPair.singularHomologyCoefficientMap e.hom _ n := by
+  rw [singularHomologyProdComplIso, Iso.trans_hom, TopPair.singularHomologyMapIso_hom,
+    TopPair.singularHomologyCoefficientIso_hom, TopPair.prodComplIso_hom]
+
+/-- For a multiplication `e.hom` that is an isomorphism, the cross product of local homology
+along sets is the cross product of the pairs `(X, X ∖ S)` and `(Y, Y ∖ T)`, followed by the
+isomorphism `SymplecticGeometry.singularHomologyProdComplIso` onto local homology along
+`S × T`. -/
+theorem localHomologyMulCross_eq_comp_singularHomologyProdComplIso (e : R ⊗ R ≅ R) (S : Set X)
+    (T : Set Y) (p q n : ℕ) (h : p + q = n) :
+    localHomologyMulCross e.hom S T p q n h =
+      TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) Sᶜ Tᶜ R R p q n h ≫
+        (singularHomologyProdComplIso e S T n).hom := by
+  rw [localHomologyMulCross_def, singularHomologyProdComplIso_hom]
 
 variable {X' Y' : Type w} [TopologicalSpace X'] [TopologicalSpace Y']
 

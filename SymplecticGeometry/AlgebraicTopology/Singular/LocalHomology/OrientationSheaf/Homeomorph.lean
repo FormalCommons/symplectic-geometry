@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 public import SymplecticGeometry.Topology.Category.TopCat.Homeomorph
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 public import TauCeti.Topology.Sheaves.Functors
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
@@ -144,10 +144,10 @@ through the restriction `Homeomorph.restrictModelWithCornersInterior` of `φ`
 For manifolds without boundary for models `I` and `I'`, also charted on `E` itself, both
 orientation sheaves are read through `orientationSheafIsoOfBoundarylessManifold` as sheaves of local
 homology `K ↦ Hₙ(M, M ∖ K; k)`, `n = dim E`. Then the transport is
-`orientationSheafPushforwardIso` for `f`
-(`orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIsoOfBoundaryless_hom`):
-both are `orientationSheafPushforwardIso` for the inclusion of the interior of `M` into `N`, by
-`orientationSheafPushforwardIso_hom_comp`. With the reading of `orientationSheafPushforwardIso` on
+`orientationSheafPushforwardIso` for `f`: both are `orientationSheafPushforwardIso` for the
+inclusion of the interior of `M` into `N`, by `orientationSheafPushforwardIso_hom_comp`. This is
+orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIsoOfBoundarylessManifold_hom.
+With the reading of `orientationSheafPushforwardIso` on
 sections, `orientationSheafPushforwardIso_hom_app_kRestrict`, for the compact sets `{f x}` and
 `{x}`, this gives the transport on sections read in `Hₙ(N, N ∖ {f x})`
 (`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton`), and, through the
@@ -1197,10 +1197,11 @@ variable [BoundarylessManifold I M] [BoundarylessManifold I' N] [ChartedSpace E 
 
 /-- For manifolds `M` and `N` without boundary and a homeomorphism `f : M → N`, the transport
 `orientationSheafPushforwardIsoOfIsHomeomorph` read through
-`orientationSheafIsoOfBoundarylessManifold` on both sides is
-`orientationSheafPushforwardIso` for `f`. -/
+`orientationSheafIsoOfBoundarylessManifold` on both sides is `orientationSheafPushforwardIso` for
+`f`. -/
 @[reassoc]
-theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIsoOfBoundaryless_hom
+theorem
+orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIsoOfBoundarylessManifold_hom
     (f : C(M, N)) (hf : IsHomeomorph f) :
     (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom ≫
         (orientationSheafIsoOfBoundarylessManifold k N I').hom =
@@ -1216,8 +1217,7 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIs
     (hf.homeomorph f).restrictModelWithCornersInterior I I' rfl
   have hf' : IsHomeomorph f'.toContinuousMap := f'.isHomeomorph
   rw [orientationSheafPushforwardIsoOfIsHomeomorph_def,
-    orientationSheafIsoOfBoundarylessManifold_def,
-    orientationSheafIsoOfBoundarylessManifold_def]
+    orientationSheafIsoOfBoundarylessManifold_def, orientationSheafIsoOfBoundarylessManifold_def]
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
     Category.assoc, eqToHom_trans_assoc]
   -- both sides are `orientationSheafPushforwardIso` for the inclusion `M° → N`, written as
@@ -1275,9 +1275,11 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E N
   rw [orientationKSheafKRestrictSingleton_def, orientationKSheafKRestrictSingleton_def]
-  have hA := congrArg (fun φ ↦ φ.hom.app (Opposite.op V))
-    (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIsoOfBoundaryless_hom
-      k I I' f hf)
+  -- the lemma's name is too long to be indented
+  have hA₀ :=
+orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIsoOfBoundarylessManifold_hom
+    k I I' f hf
+  have hA := congrArg (fun φ ↦ φ.hom.app (Opposite.op V)) hA₀
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at hA
   -- `erw`: the presheaf of the sheaf of a K-sheaf is the presheaf of the K-sheaf only by unfolding;
   -- `show`: `erw` elaborates `x ∈ f⁻¹ V` only as membership in the open set `f⁻¹ V`

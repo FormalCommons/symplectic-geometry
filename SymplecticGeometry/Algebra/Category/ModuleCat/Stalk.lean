@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Module.FinitePresentation
 public import Mathlib.Topology.Sheaves.Stalks
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import TauCeti.Algebra.Category.ModuleCat.FinitePresentation.Presentable
 
 /-!
