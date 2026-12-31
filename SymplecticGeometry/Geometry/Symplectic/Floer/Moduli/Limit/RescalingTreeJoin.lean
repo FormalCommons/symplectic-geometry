@@ -154,7 +154,7 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
           (ε : P.ι → ℕ → ℝ), P.IsRescalingTree z q φ e c ε ∧
           ∃ ιP, R.IsReplaceLeavesEmbedding U P e m V ιS ιP) ∧
       ∀ X, (∃ a j, ιS a j = X) ∨
-        R.IsConstRescaledLevel U φ (fun (_ : Unit) y ↦ ∃ a, z a = y) X := by
+        R.IsConstRescaledLevel U φ (fun (_ : Unit) y ↦ ∃ a, z a = y) (fun _ _ _ ↦ True) X := by
   rcases subsingleton_or_nontrivial s with hs | hs
   · -- A single tree, with its root pinned at `w₀`.
     obtain ⟨a⟩ := ‹Nonempty s›
@@ -175,7 +175,7 @@ theorem exists_isStableAttached_isFullSubtreeEmbedding [Finite s] [Nonempty s]
     have hR := isReplaceLeavesEmbedding_replaceLeaves P e h.apply_ne_root h.parent_ne_some_apply
       S V m
     refine ⟨φ, hφ, _, _, _, hst, hsame, fun X ↦ ?_, hR.inr, .inr ⟨hs, P, e, c, ε, h, _, hR⟩,
-      hR.exists_eq_or_isConstRescaledLevel h (s := ()) fun a ↦ ⟨a, rfl⟩⟩
+      hR.exists_eq_or_isConstRescaledLevel h (s := ()) (fun a ↦ ⟨a, rfl⟩) trivial⟩
     rcases hlev X with ⟨-, -, -, hX⟩ | ⟨a, j, -, hX⟩
     exacts [.inr hX, .inl ⟨a, j, hX⟩]
 
