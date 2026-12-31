@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.Iso
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractNodes.SpecialPoints
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
@@ -55,9 +56,15 @@ since a Serre graph depends only on the ends of the nodes,
 (`TauCeti.NodalGluing.Marking.two_lt_encard_contractClass`), at distinct
 positions.
 
-At equal coordinate matrices and equal gluing parameters, two smoothings of `C` are isomorphic by
-the identity on each class (`TreeCurve.smoothingIsoOfEq`), which transports a smoothing along an
-equation that holds only propositionally.
+The positions of the special points see the coordinate matrices and the gluing parameters only
+through the branch matrices and the set of nodes with nonzero gluing parameter
+(`TreeCurve.smoothingPoint_congr`). With invertible coordinate matrices, the branch matrices
+determine that set (`TreeCurve.setOf_ne_zero_eq_of_branchMatrix_eq`), so two smoothings of `C`
+with the same branch matrices are isomorphic by the identity on each class
+(`TreeCurve.smoothingIsoOfEq`). This transports a smoothing along an equation of data that holds
+only propositionally, and it covers coordinates `Z e * !![c, 0; 0, 1]` rescaled by a dilation,
+with gluing parameters divided by `c ^ 2` (`TreeCurve.smoothingIsoOfDilation`, by
+`TreeCurve.branchMatrix_mul_dilation`).
 
 The choice of the base component matters only up to a Möbius transformation. If `u` and `v` lie
 in one class, the transition matrix from `u` to `v` times that from `v` to any component `w` is
@@ -84,7 +91,9 @@ matrices of a branch and of its reverse multiply to a nonzero multiple of `1`
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingNormalizationMap`: the map from the
   normalization of `C` to that of the smoothed tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingIsoOfEq`: the isomorphism between smoothings
-  of `C` at equal coordinate matrices and equal gluing parameters.
+  of `C` with equal branch matrices.
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingIsoOfDilation`: the isomorphism between
+  smoothings of `C` at coordinates that differ by a dilation.
 
 ## Main results
 
@@ -583,44 +592,88 @@ theorem continuous_smoothingNormalizationMap :
 
 end Smoothing
 
-/-! ### Smoothings at equal data -/
+/-! ### Smoothings at equal branch matrices -/
 
 section OfEq
+
+open scoped Manifold ContDiff
 
 variable {C} {Z Z' : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ} {τ τ' : C.Flag → ℂ}
 
-/-- **Smoothings at equal data are isomorphic.** If the coordinate matrices `Z` and `Z'` agree,
-and so do the gluing parameters `τ` and `τ'`, the smoothings of `C` at `τ` in the coordinates `Z`
-and at `τ'` in the coordinates `Z'` are isomorphic, by the identity on each class
-(`TreeCurve.smoothingIsoOfEq_mk`). -/
-noncomputable def smoothingIsoOfEq (hZ : Z = Z') (hτ : τ = τ') (h : ∃ r, C.NeckDiscs Z y τ r)
-    (h' : ∃ r, C.NeckDiscs Z' y τ' r)
-    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      (Matrix.of ![y p, y q]).det = 0 → p = q) :
-    (C.smoothing τ h hy).Iso (C.smoothing τ' h' hy) := by
-  subst hZ hτ
-  exact AuxiliaryIso.refl _ _ _
+/-- The positions of the special points on their classes depend on the coordinate matrices and
+the gluing parameters only through the branch matrices and the set of nodes with nonzero gluing
+parameter. -/
+theorem smoothingPoint_congr (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
+    (hS : {f | τ f ≠ 0} = {f | τ' f ≠ 0}) :
+    C.smoothingPoint Z y τ = C.smoothingPoint Z' y τ' := by
+  funext p
+  rw [smoothingPoint_def, smoothingPoint_def, hB, hS]
 
-/-- At the same coordinates and gluing parameters, `TreeCurve.smoothingIsoOfEq` is the
-identity. -/
-theorem smoothingIsoOfEq_rfl (h h' : ∃ r, C.NeckDiscs Z y τ r)
+/-- **Smoothings at equal branch matrices are isomorphic.** If the coordinate matrices and gluing
+parameters `(Z, τ)` and `(Z', τ')` have the same branch matrices, the smoothings of `C` at `τ` in
+the coordinates `Z` and at `τ'` in the coordinates `Z'` are isomorphic, by the identity on each
+class (`TreeCurve.smoothingIsoOfEq_mk`). The coordinate matrices are invertible by the neck-disc
+hypotheses, so the two data also have the same nodes with nonzero gluing parameter
+(`TreeCurve.setOf_ne_zero_eq_of_branchMatrix_eq`). This holds in particular at equal data, and at
+data that differ by a dilation of the coordinates (`TreeCurve.smoothingIsoOfDilation`). -/
+noncomputable def smoothingIsoOfEq (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
+    (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       (Matrix.of ![y p, y q]).det = 0 → p = q) :
-    smoothingIsoOfEq rfl rfl h h' hy = AuxiliaryIso.refl _ _ _ :=
-  (rfl)
+    (C.smoothing τ h hy).Iso (C.smoothing τ' h' hy) :=
+  have hS : {f | τ f ≠ 0} = {f | τ' f ≠ 0} := C.setOf_ne_zero_eq_of_branchMatrix_eq hB
+    h.choose_spec.det_ne_zero h'.choose_spec.det_ne_zero
+  Iso.ofComponentEquiv
+    ((C.smoothingComponentEquiv τ h hy).trans
+      (((NodalGluing.Iso.refl 𝓘(ℂ) ∞ C.data).contractClassEquiv fun f ↦ by
+          rw [NodalGluing.Iso.edgeEquiv_refl, Equiv.refl_apply, hS]).trans
+        (C.smoothingComponentEquiv τ' h' hy).symm))
+    ((C.smoothingNodeEquiv τ h hy).trans
+      ((Equiv.subtypeEquivRight fun f ↦ not_iff_not.1 (Set.ext_iff.1 hS f)).trans
+        (C.smoothingNodeEquiv τ' h' hy).symm))
+    fun p ↦ by
+      rw [specialPoint_smoothing, specialPoint_smoothing, smoothingPoint_congr hB hS]
+      obtain ⟨f, b⟩ | l := p <;> simp
 
 /-- `TreeCurve.smoothingIsoOfEq` sends the point `z` of the class of a component `v` to the point
 `z` of the class of `v`. -/
-theorem smoothingIsoOfEq_mk (hZ : Z = Z') (hτ : τ = τ') (h : ∃ r, C.NeckDiscs Z y τ r)
-    (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+theorem smoothingIsoOfEq_mk (hB : C.branchMatrix Z τ = C.branchMatrix Z' τ')
+    (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
       (Matrix.of ![y p, y q]).det = 0 → p = q) (v : C.V) (z : OnePoint ℂ) :
-    smoothingIsoOfEq hZ hτ h h' hy
+    smoothingIsoOfEq hB h h' hy
         ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ =
       ⟨(C.smoothingComponentEquiv τ' h' hy).symm (C.data.contractClass _ v), z⟩ := by
-  subst hZ hτ
-  rw [smoothingIsoOfEq_rfl, AuxiliaryIso.refl_apply]
+  rw [smoothingIsoOfEq, Iso.ofComponentEquiv_apply]
+  simp
+
+/-- **Smoothings at coordinates rescaled by a dilation are isomorphic.** If `c ≠ 0`, the
+coordinate matrices `Z'` are `Z e * !![c, 0; 0, 1]`, which give the point of coordinate `c * u` in
+`Z e` the coordinate `u`, and the gluing parameters `τ'` are `τ / c ^ 2`, then the smoothings of
+`C` at `τ` in the coordinates `Z` and at `τ'` in the coordinates `Z'` are isomorphic, by the
+identity on each class (`TreeCurve.smoothingIsoOfDilation_mk`): the two data have the same branch
+matrices (`TreeCurve.branchMatrix_mul_dilation`). -/
+noncomputable def smoothingIsoOfDilation {c : ℂ} (hc : c ≠ 0)
+    (hZ : ∀ e, Z' e = Z e * !![c, 0; 0, 1]) (hτ : τ' = (c ^ 2)⁻¹ • τ)
+    (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) :
+    (C.smoothing τ h hy).Iso (C.smoothing τ' h' hy) :=
+  smoothingIsoOfEq
+    (by rw [funext hZ, hτ, C.branchMatrix_mul_dilation Z τ hc]) h h' hy
+
+/-- `TreeCurve.smoothingIsoOfDilation` sends the point `z` of the class of a component `v` to the
+point `z` of the class of `v`. -/
+theorem smoothingIsoOfDilation_mk {c : ℂ} (hc : c ≠ 0)
+    (hZ : ∀ e, Z' e = Z e * !![c, 0; 0, 1]) (hτ : τ' = (c ^ 2)⁻¹ • τ)
+    (h : ∃ r, C.NeckDiscs Z y τ r) (h' : ∃ r, C.NeckDiscs Z' y τ' r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) (v : C.V) (z : OnePoint ℂ) :
+    smoothingIsoOfDilation hc hZ hτ h h' hy
+        ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ v), z⟩ =
+      ⟨(C.smoothingComponentEquiv τ' h' hy).symm (C.data.contractClass _ v), z⟩ :=
+  smoothingIsoOfEq_mk ..
 
 end OfEq
 
