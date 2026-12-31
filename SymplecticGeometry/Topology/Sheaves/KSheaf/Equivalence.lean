@@ -78,7 +78,6 @@ theorem sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict {F G : KSheaf C X} (
     (sheafEquivKSheaf_inverse_map_hom C X φ)).trans
     (KPresheaf.toPresheafFunctorMap_app_kRestrict φ.hom U K h)
 
-
 /-- Let `φ : F ⟶ G` be a morphism from a sheaf `F` to the sheaf of a K-sheaf `G`. The morphism of
 K-sheaves that it gives, from the K-sheaf of `F` to `G` (the K-sheaf of `φ` followed by the counit
 of `TopCat.sheafEquivKSheaf`), sends the germ along a compact `K ⊆ U` of a section of `F` over
@@ -99,4 +98,5 @@ theorem kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app {F : Sheaf C X
   rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   -- the K-presheaf of the K-sheaf `G` is `G.obj`, by definition of the inclusion of K-sheaves
   rfl
+
 end TopCat
