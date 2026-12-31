@@ -747,7 +747,7 @@ theorem pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification
   pushforward_map_regStratumBoundaryMap_of_homeomorph (σ.restrictCellLikeStratification s) σ I k
     (e := Subtype.val) htt' (Subtype.coe_lt_coe.2 htt') hdim _ _
     (σ.restrictRegStratumIioHomeomorph I s t')
-    (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le) (fun _ ↦ rfl) (fun _ ↦ rfl)
+    (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le) (fun _ ↦ rfl)
 
 end BoundaryMap
 
