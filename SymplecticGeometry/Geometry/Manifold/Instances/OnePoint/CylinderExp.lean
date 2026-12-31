@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
 
 /-!
 # Smoothness of the cylinder coordinates on the Riemann sphere
@@ -37,6 +39,10 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
 * `OnePoint.contMDiff_cylinderExpDeriv_tangentBundle`: for a fixed `w`, the tangent vectors
   `OnePoint.cylinderExpDeriv q w` form a `C^n` map into the tangent bundle of the sphere, by
   Tau Ceti's `ContMDiffAt.mfderiv_apply_modelSpace`.
+* `OnePoint.almostComplexStructure_cylinderExpDeriv_one_zero`: the almost complex structure of the
+  sphere sends the image of `(1, 0)` under this derivative to that of `(0, 1)`; and
+  `OnePoint.apply_cylinderExpDeriv_zero_one_of_isZeroOneForm`: hence a `(0,1)`-form at
+  `e^{2π(s + i t)}` takes the image of `(0, 1)` to `-i` times its value on that of `(1, 0)`.
 
 ## References
 
@@ -139,6 +145,34 @@ theorem contMDiff_cylinderExpDeriv_tangentBundle {n : WithTop ℕ∞} (w : ℝ �
       (s := fun _ ↦ w) contDiffAt_id contDiffAt_const le_rfl).congr_of_eventuallyEq
     -- after `simp` the two sides print alike and differ only in how the fibre type is written
     (.of_forall fun q ↦ by simp only [mfderiv_coe_cylinderExp_mk, id]; rfl)
+
+/-- **The cylinder coordinates are holomorphic**: the almost complex structure of the sphere,
+multiplication by `i`, sends the image of `(1, 0)` under the differential of the cylinder
+coordinates at `(s, t)` to the image of `(0, 1)`, that is `j ∂_s = ∂_t`. -/
+theorem almostComplexStructure_cylinderExpDeriv_one_zero (q : ℝ × ℝ) :
+    almostComplexStructure ((cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
+      (cylinderExpDeriv q (1, 0)) = cylinderExpDeriv q (0, 1) := by
+  refine (almostComplexStructure_apply _ _).trans ?_
+  rw [cylinderExpDeriv_apply, cylinderExpDeriv_apply, smul_eq_mul]
+  push_cast
+  ring_nf
+  -- The two sides differ only in their multiplication: one is that of `ℂ`, the other that of
+  -- the tangent space `TangentSpace 𝓘(ℝ, ℂ) _`, which is `ℂ` by definition.
+  rfl
+
+/-- **A `(0,1)`-form in the cylinder coordinates**: a `(0,1)`-form `η` of the sphere at
+`e^{2π(s + i t)}`, for its almost complex structure and a complex structure of the fibre, takes the
+image of `(0, 1)` under the differential of the cylinder coordinates to `-i` times its value on
+the image of `(1, 0)`, that is `η (∂_t) = -i η (∂_s)`. -/
+theorem apply_cylinderExpDeriv_zero_one_of_isZeroOneForm {V : OnePoint ℂ → Type*}
+    [∀ z, AddCommGroup (V z)] [∀ z, Module ℝ (V z)] [∀ z, TopologicalSpace (V z)]
+    [∀ z, Module ℂ (V z)] {q : ℝ × ℝ}
+    {η : TangentSpace 𝓘(ℝ, ℂ) ((cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
+      →L[ℝ] V ((cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)}
+    (hη : almostComplexStructure.IsZeroOneForm η) :
+    η (cylinderExpDeriv q (0, 1)) = -(I • η (cylinderExpDeriv q (1, 0))) := by
+  rw [← almostComplexStructure_cylinderExpDeriv_one_zero]
+  exact TauCeti.SmoothAlmostComplexStructure.isZeroOneForm_iff.mp hη _
 
 end OnePoint
 
