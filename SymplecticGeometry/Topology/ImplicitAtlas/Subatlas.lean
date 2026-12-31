@@ -12,6 +12,8 @@ public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
 import SymplecticGeometry.Algebra.Group.Pi.Finset
+import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+import TauCeti.Topology.Homeomorph.SetCongr
 import Mathlib.Topology.Maps.Strict.Basic
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 
@@ -469,43 +471,38 @@ isomorphism whose pieces are identities: both have thickenings `∂X_(f I)`, and
 maps, regular loci and footprint maps. -/
 noncomputable def boundaryAtlasRelabelIso :
     (𝒜.relabel f hf).boundaryAtlas.toCore.Iso
-      (𝒜.boundaryAtlas.relabel f (𝒜.iUnion_footprint_boundaryAtlas_map f hf)).toCore where
-  groupEquiv _ := MulEquiv.refl _
-  obstructionEquiv _ := LinearEquiv.refl ℝ _
-  obstructionEquiv_rep _ _ _ := rfl
-  thickeningHomeomorph I := Homeomorph.setCongr (𝒜.boundary_relabel f hf I)
-  thickeningHomeomorph_act I g x := by
-    ext
-    simp [Homeomorph.setCongr, ImplicitAtlas.relabelAct_apply]
-  baseHomeomorph_thickeningHomeomorph x := by
-    ext
-    rw [ImplicitAtlas.baseHomeomorph_relabel]
-    exact (coe_baseHomeomorph_boundaryAtlas 𝒜 _).trans
-      (coe_baseHomeomorph_boundaryAtlas (𝒜.relabel f hf) x).symm
-  kuranishi_thickeningHomeomorph I α x := by
-    simp [Homeomorph.setCongr]
-  thickeningHomeomorph_mem_regLocus_iff I x := by
-    simp [Homeomorph.setCongr]
-  footprintMap_thickeningHomeomorph I J h x hx := by
-    ext
-    simp [Homeomorph.setCongr, ImplicitAtlas.footprintMap_relabel, footprintMap_relabel]
+      (𝒜.boundaryAtlas.relabel f (𝒜.iUnion_footprint_boundaryAtlas_map f hf)).toCore :=
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph
+    (fun I ↦ Homeomorph.setCongr (𝒜.boundary_relabel f hf I))
+    (fun I g x ↦ by
+      ext
+      simp [Homeomorph.setCongr, ImplicitAtlas.relabelAct_apply])
+    (fun x ↦ by
+      ext
+      rw [ImplicitAtlas.baseHomeomorph_relabel]
+      exact (coe_baseHomeomorph_boundaryAtlas 𝒜 _).trans
+        (coe_baseHomeomorph_boundaryAtlas (𝒜.relabel f hf) x).symm)
+    (fun I α x ↦ by simp [Homeomorph.setCongr]) (fun I x ↦ by simp [Homeomorph.setCongr])
+    fun I J h x hx ↦ by
+      ext
+      simp [Homeomorph.setCongr, ImplicitAtlas.footprintMap_relabel, footprintMap_relabel]
 
 /-- The pieces `Φ_I` of `boundaryAtlasRelabelIso` are the identity of `∂X_(f I)`. -/
 @[simp]
 theorem coe_boundaryAtlasRelabelIso_thickeningHomeomorph (I : Finset A')
     (x : (𝒜.relabel f hf).boundary I) :
     ((𝒜.boundaryAtlasRelabelIso f hf).thickeningHomeomorph I x : T (I.map f)) = x :=
-  (rfl)
+  by simp [boundaryAtlasRelabelIso]
 
 @[simp]
 theorem boundaryAtlasRelabelIso_groupEquiv (α : A') :
     (𝒜.boundaryAtlasRelabelIso f hf).groupEquiv α = MulEquiv.refl _ :=
-  (rfl)
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_groupEquiv ..
 
 @[simp]
 theorem boundaryAtlasRelabelIso_obstructionEquiv (α : A') :
     (𝒜.boundaryAtlasRelabelIso f hf).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
-  (rfl)
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_obstructionEquiv ..
 
 end ImplicitAtlasWithBoundary
 
