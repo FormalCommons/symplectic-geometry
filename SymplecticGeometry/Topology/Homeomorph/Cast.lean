@@ -13,9 +13,8 @@ public import TauCeti.Topology.Homeomorph.Cast
 For a family of topological spaces `X : ι → Type*` and an equality of indices `h : i = j`, Tau
 Ceti's `Homeomorph.cast X h : X i ≃ₜ X j` is the identity once `h` is `rfl`. So every family of
 maps out of the spaces `X i` takes the same value at `x : X i` and at its cast in `X j`. This file
-states that once, for families such as the strata maps, the parameter maps and the Kuranishi maps
-of the thickenings `X_I` of an implicit atlas at equal finite sets of indices, which agree along
-these casts.
+states that once, for families such as the strata maps and the Kuranishi maps of the thickenings
+`X_I` of an implicit atlas, at equal finite sets of indices `I = I'`.
 
 ## Main statements
 
