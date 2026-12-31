@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.MoveSpecialPoints
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Deform
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
@@ -68,7 +69,12 @@ special points of `x.domain` to the positions `y` (`Floer.TrajectoryDomain.strat
 glues it at these parameters, for radii `hr` that fit the necks. The moved domain has the break
 nodes of `x.domain` (`Floer.ThickenedTrajectory.GluingParam.breakNode_deformDomain`), so these
 parameters are `x.domain.glueParam g.breakParam g.nodeParam`
-(`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). At the parameter `0` it is
+(`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). Radii that fit the necks exist
+for all small gluing parameters at once
+(`Floer.ThickenedTrajectory.GluingParam.exists_eventually_neckDiscs_deformDomain`), by the result
+`StableCurve.TreeCurve.exists_eventually_neckDiscs_stratumDeform` on the tree of spheres of
+`x.domain`, as the positions `y` and the gluing parameters tend to `0` and the positions of the
+slice fix the special points at `∞`. At the parameter `0` the glued domain is
 isomorphic to `x.domain` (`Floer.ThickenedTrajectory.GluingParam.glueDomainZeroIso`), by the
 isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zero`
 (`Floer.TrajectoryDomain.glueIsoOfEqZero`).
@@ -423,6 +429,32 @@ theorem glueParam_deformDomain (t : x.domain.Flag → ℂ) :
   rw [show g.glueBreakParam = fun j ↦ g.breakParam (Fin.cast g.length_deformDomain j) from
     funext g.glueBreakParam_def]
   exact h
+
+variable (x) in
+/-- **One family of radii fits the necks of the moved domain for small gluing parameters**: some
+radii `r`, which do not depend on `g`, fit the necks of the moved domain `g.deformDomain`, in its
+own centred coordinates and with its own special vectors, at its gluing parameters, for every
+small gluing parameter `g`. So the hypothesis of `glueDomain` holds eventually along
+`nearZero x`.
+
+This is the tree-level result `StableCurve.TreeCurve.exists_eventually_neckDiscs_stratumDeform`
+for the tree of spheres of `x.domain`: the positions `g.y` and the gluing parameters of
+`x.domain` tend to `0`, and a position of the slice vanishes at the special points at `∞`. -/
+theorem exists_eventually_neckDiscs_deformDomain :
+    ∃ r : x.domain.Flag → ℝ, ∀ᶠ g in nearZero x,
+      g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+        (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r := by
+  obtain ⟨r, hr⟩ := x.domain.toTreeCurve.exists_eventually_neckDiscs_stratumDeform
+  refine ⟨r, ?_⟩
+  have hp : Tendsto (fun g : x.GluingParam ↦ (g.y, x.domain.glueParam g.breakParam g.nodeParam))
+      (nearZero x) (𝓝 0) := by
+    rw [← Prod.mk_zero_zero]
+    exact (tendsto_y_nearZero x).prodMk_nhds (x.domain.tendsto_glueParam.comp
+      ((tendsto_breakParam_nearZero x).prodMk_nhds (tendsto_nodeParam_nearZero x)))
+  filter_upwards [hp.eventually hr] with g hg
+  rw [glueParam_deformDomain]
+  exact hg (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice)
+    fun _ hq ↦ TrajectoryDomain.eq_zero_of_mem_stratumSlice_of_eq_infty g.y_mem_stratumSlice hq
 
 /-- **The glued domain of a gluing parameter**: the domain of `x` with its special points moved
 to the positions `y` (`deformDomain`), glued by `TrajectoryDomain.glue` at the break parameters

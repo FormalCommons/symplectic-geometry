@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.TwoBlocks
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Tendsto
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.LevelProjection
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Level.Projection
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 
 /-!
@@ -45,7 +45,7 @@ complement `K' ⊕ range jC` as the theorem asks
 of the second block is the gluing vector. The limit bases are positive by
 `exists_basis_coe_eq_snoc_and_orientation_eq_of_level` (`Orientation/Trajectory.lean`). At each
 `yₙ`, `exists_unstableSetInterStableSetOrientation_eq_orientation_iff_neg_one_pow_level`
-(`Orientation/Broken/LevelProjection.lean`) then projects the positive basis onto the level
+(`Orientation/Broken/Level/Projection.lean`) then projects the positive basis onto the level
 slice, with the sign `(-1) ^ (m₁ + 1)`.
 
 This is the counterpart, for any metric, of Tau Ceti's
