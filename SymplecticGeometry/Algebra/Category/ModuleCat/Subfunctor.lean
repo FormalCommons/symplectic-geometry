@@ -74,7 +74,7 @@ theorem coe_submoduleSubfunctor_map_apply {c d : C} (f : c ⟶ d)
 variable (G N hN)
 
 /-- The inclusion of the subfunctor `G.submoduleSubfunctor N hN` into `G`. -/
-@[expose] def submoduleSubfunctorι : G.submoduleSubfunctor N hN ⟶ G where
+def submoduleSubfunctorι : G.submoduleSubfunctor N hN ⟶ G where
   app c := ModuleCat.ofHom (N c).subtype
 
 @[simp]
@@ -100,11 +100,11 @@ instance mono_submoduleSubfunctorι_app (c : C) : Mono ((G.submoduleSubfunctorι
 instance mono_submoduleSubfunctorι : Mono (G.submoduleSubfunctorι N hN) :=
   NatTrans.mono_of_mono_app _
 
-variable {G N hN}
+variable {G N}
 
 /-- A natural transformation `f : H ⟶ G` whose values lie in the submodules `N c` factors through
 `G.submoduleSubfunctor N hN`: this is `f` with its codomain restricted. -/
-@[expose] def submoduleSubfunctorLift {H : C ⥤ ModuleCat.{v} k} (f : H ⟶ G)
+def submoduleSubfunctorLift {H : C ⥤ ModuleCat.{v} k} (f : H ⟶ G)
     (hf : ∀ (c : C) (x : H.obj c), f.app c x ∈ N c) : H ⟶ G.submoduleSubfunctor N hN where
   app c := ModuleCat.ofHom <| (f.app c).hom.codRestrict _ (hf c)
   naturality c d g := by
@@ -115,20 +115,20 @@ variable {G N hN}
 @[simp]
 theorem coe_submoduleSubfunctorLift_app_apply {H : C ⥤ ModuleCat.{v} k} (f : H ⟶ G)
     (hf : ∀ (c : C) (x : H.obj c), f.app c x ∈ N c) {c : C} (x : H.obj c) :
-    ((submoduleSubfunctorLift (hN := hN) f hf).app c x).val = f.app c x :=
+    ((submoduleSubfunctorLift hN f hf).app c x).val = f.app c x :=
   (rfl)
 
 @[reassoc (attr := simp)]
 theorem submoduleSubfunctorLift_comp_submoduleSubfunctorι {H : C ⥤ ModuleCat.{v} k}
     (f : H ⟶ G) (hf : ∀ (c : C) (x : H.obj c), f.app c x ∈ N c) :
-    submoduleSubfunctorLift (hN := hN) f hf ≫ G.submoduleSubfunctorι N hN = f := by
+    submoduleSubfunctorLift hN f hf ≫ G.submoduleSubfunctorι N hN = f := by
   ext c x
   simp
 
 /-- The factorization through `G.submoduleSubfunctor N hN` is unique. -/
 theorem submoduleSubfunctorLift_unique {H : C ⥤ ModuleCat.{v} k} (f : H ⟶ G)
     (hf : ∀ (c : C) (x : H.obj c), f.app c x ∈ N c) (g : H ⟶ G.submoduleSubfunctor N hN)
-    (hg : g ≫ G.submoduleSubfunctorι N hN = f) : g = submoduleSubfunctorLift f hf := by
+    (hg : g ≫ G.submoduleSubfunctorι N hN = f) : g = submoduleSubfunctorLift hN f hf := by
   rw [← cancel_mono (G.submoduleSubfunctorι N hN), hg,
     submoduleSubfunctorLift_comp_submoduleSubfunctorι]
 

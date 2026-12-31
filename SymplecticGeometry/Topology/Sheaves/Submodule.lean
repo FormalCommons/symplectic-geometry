@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Topology.Sheaves.Sheaf
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Subfunctor
 import Mathlib.Algebra.Category.ModuleCat.Limits
@@ -132,7 +131,7 @@ into `F`. -/
 @[simp]
 theorem coe_objEquiv_apply (U : Opens X) (s : N.toSheaf.obj.obj (op U)) :
     ((N.objEquiv U s : N.obj U) : F.obj.obj (op U)) = N.ι.hom.app (op U) s :=
-  (rfl)
+  (Functor.submoduleSubfunctorι_app_apply _ _ _ s).symm
 
 /-- The inclusion into `F` maps the section of the subsheaf that an element of `N.obj U` defines
 to that element. -/
@@ -158,7 +157,7 @@ theorem ι_hom_app_injective (U : Opens X) : Function.Injective (N.ι.hom.app (o
 @[simp]
 theorem range_ι_hom_app (U : Opens X) :
     LinearMap.range (N.ι.hom.app (op U)).hom = N.obj U :=
-  (N.obj U).range_subtype
+  Functor.range_submoduleSubfunctorι_app _ _ _ (op U)
 
 /-- The inclusion takes each section of the subsheaf over `U` into the submodule `N.obj U`. -/
 theorem ι_hom_app_apply_mem (U : Opens X) (s : N.toSheaf.obj.obj (op U)) :
@@ -176,7 +175,7 @@ subsheaf cut out by `N`. -/
 def lift {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
     (hf : ∀ (U : Opens X) (s : H.obj.obj (op U)), f.hom.app (op U) s ∈ N.obj U) :
     H ⟶ N.toSheaf :=
-  ObjectProperty.homMk (Functor.submoduleSubfunctorLift f.hom fun U ↦ hf U.unop)
+  ObjectProperty.homMk (Functor.submoduleSubfunctorLift _ f.hom fun U ↦ hf U.unop)
 
 variable {N} in
 /-- Read in `N.obj U`, the lift of `f` maps a section `s` to `f s`. -/
@@ -185,7 +184,7 @@ theorem objEquiv_lift_hom_app_apply {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F
     (hf : ∀ (U : Opens X) (s : H.obj.obj (op U)), f.hom.app (op U) s ∈ N.obj U) (U : Opens X)
     (s : H.obj.obj (op U)) :
     N.objEquiv U ((lift f hf).hom.app (op U) s) = ⟨f.hom.app (op U) s, hf U s⟩ :=
-  (rfl)
+  Subtype.ext (Functor.coe_submoduleSubfunctorLift_app_apply _ f.hom _ s)
 
 variable {N} in
 /-- The lift of `f`, followed by the inclusion into `F`, maps a section `s` to `f s`. -/

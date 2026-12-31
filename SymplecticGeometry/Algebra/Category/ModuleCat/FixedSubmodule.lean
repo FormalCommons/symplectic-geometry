@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.LinearAlgebra.FixedSubmodule
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Subfunctor
 
@@ -98,7 +97,7 @@ variable {G φ}
 `G.fixedSubfunctor φ`: this is `f` with its codomain restricted. -/
 abbrev fixedSubfunctorLift {H : C ⥤ ModuleCat.{v} k} (f : H ⟶ G) (hf : ∀ i, f ≫ φ i = f) :
     H ⟶ G.fixedSubfunctor φ :=
-  submoduleSubfunctorLift f fun _ _ ↦
+  submoduleSubfunctorLift _ f fun _ _ ↦
     mem_fixedSubmodule_iff.mpr fun i ↦ by rw [← NatTrans.comp_app_apply, hf i]
 
 end CategoryTheory.Functor
