@@ -326,8 +326,8 @@ tending to `wQ`, such as the points of the merged tree of a component from the s
   `Rd c₀ ν`, is none of the `zQ i`, the limit `wQ` of the cluster is not a cluster point of
   these readings.
 
-The second hypothesis says that the cluster rescaled by `Q` contains every special point of
-`S.f ν d` whose readings come back near its limit `wQ`, as in the construction of a bubble tree
+The second hypothesis says that the cluster rescaled by `Q` contains every node of `S.f ν d`
+toward a child whose readings come back near its limit `wQ`, as in the construction of a bubble tree
 in [McDuffSalamon2012], Chapter 5, where a ghost component rescales all the special points that
 come together at a point.
 
