@@ -600,17 +600,18 @@ Imports `Basic.lean` and `Stratum/AtlasIndex.lean`.
   coefficient ring `k`. The two fields of Decision 6 are:
   - `isCornerChartedOn_regLocus : ∀ t s I, IsCornerChartedOn
     ((σ t s).stratum I) ((𝒜 t s).regLocus I) ((𝒜 t s).regLocusDim I)`;
-  - `orientation_model : ∀ t s, ∃ e : (o t s).line ⊤ ≃ₗ[ℤ] ℤ, ∀ I,
-    (o t s).normalIso I ⊤ = (Sheaf.sheafComposeIhomIsoOfIsoUnit (ε e)).app _
-    ≪≫ (σ t s).regStratumIicOrientationIso I k (dim_top t s)`, where `⊤` is
+  - `orientation_model : ∀ t s, ∃ b : Module.Basis Unit ℤ ((o t s).line ⊤), ∀ I,
+    (o t s).normalIso I ⊤ = (Sheaf.sheafComposeIhomIsoOfIsoUnit
+    ((o t s).topLineIsoUnit b)).app _
+    ≪≫ (σ t s).regStratumIicOrientationIso I k (atlasDim_top s)`, where `⊤` is
     the top `⟨s, le_rfl⟩` of `Set.Iic s` (Mathlib's `Set.Iic.orderTop`),
-    `ε e : ModuleCat.of k (k ⊗[ℤ] (o t s).line ⊤) ≅ ModuleCat.of k k` is
-    the base change of `e` (`LinearEquiv.baseChange`) followed by
-    `Algebra.TensorProduct.rid ℤ k k`, as a `LinearEquiv.toModuleIso`, and
-    `dim_top t s : dim ⊤ = d t s` is the lemma of this file that the
+    `topLineIsoUnit b : ModuleCat.of k (k ⊗[ℤ] (o t s).line ⊤) ≅ 𝟙_ (ModuleCat k)`
+    (`CellLike/Sign.lean`) sends `1 ⊗ b ()` to `1`, and
+    `atlasDim_top s` is the lemma of this file that the
     dimension function of `σ t s` takes the value `d t s` at the top. The
-    equivalence `e` is asked to be `ℤ`-linear, and not only `ε e` to be
-    `k`-linear, so that `normalIso I ⊤` is fixed up to a sign and not up
+    generator `b` is asked to be one of the `ℤ`-module `(o t s).line ⊤`, and
+    not only of its base change to `k`,
+    so that `normalIso I ⊤` is fixed up to a sign and not up
     to a unit of `k`. `regStratumIicOrientationIso`
     (`Topology/ImplicitAtlas/CellLike/TopStratum.lean`) and
     `sheafComposeIhomIsoOfIsoUnit` (`CategoryTheory/Sites/Whiskering/Basic.lean`)

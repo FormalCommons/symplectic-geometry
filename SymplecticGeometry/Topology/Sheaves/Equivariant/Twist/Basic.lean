@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.RepresentationTheory.Basic
-public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Basic
 
@@ -27,10 +26,10 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   `Hom(L, F)` of an equivariant sheaf `F` by the dual of a module `L` with a linear action, with the
   action on sections (`EquivariantStructure.twist_iso_hom_app_apply`, and
   `EquivariantStructure.twistIso_inv_app` for its inverse) and as a morphism of sheaves
-  (`EquivariantStructure.homMk_twistIso_hom`); for `L = k` with the trivial action, the
-  identification `CategoryTheory.Sheaf.sheafComposeIhomUnitIso` of `Hom(k, F)` with
-  `F` intertwines it with the structure of `F`
-  (`EquivariantStructure.twist_trivial_iso_hom_app_comp`). Restricting along a group hom
+  (`EquivariantStructure.homMk_twistIso_hom`); for `L ≅ k` with the trivial action, the
+  identification of `Hom(L, F)` with `F` is equivariant from the twisted structure to that of
+  `F` (`EquivariantStructure.isHom_twist_trivial_sheafComposeIhomIsoOfIsoUnit_hom_app`, in
+  `Equivariant/Hom.lean`). Restricting along a group hom
   commutes with twisting (`EquivariantStructure.comap_twist`).
 
 ## References
@@ -166,22 +165,6 @@ theorem comap_twist {H : Type*} [Group H] (e : EquivariantStructure ρ F)
   refine Iso.ext (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
   rw [comap_iso, twist_iso, twist_iso, twistIso_hom_app, twistIso_hom_app, comap_iso,
     MonoidHom.comp_apply, map_inv π]
-
-/-- For the trivial action of `G` on `k`, the identification of `Hom(k, F)` with `F`
-(`CategoryTheory.Sheaf.sheafComposeIhomUnitIso`) intertwines the isomorphism of `g` of the twisted
-structure with that of `e`: twisting by `k` with the trivial action changes nothing. -/
-theorem twist_trivial_iso_hom_app_comp (e : EquivariantStructure ρ F) (g : G) (V : Opens Y) :
-    ((e.twist (Representation.trivial k G k)).iso g).hom.app (op V) ≫
-        (Sheaf.sheafComposeIhomUnitIso.hom.app F).hom.app (op V) =
-      (Sheaf.sheafComposeIhomUnitIso.hom.app F).hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
-        (e.iso g).hom.app (op V) := by
-  ext φ
-  -- a term: a section of `Hom(k, F)` is a linear map out of `k` only after unfolding, so the
-  -- goals that `rw` would produce do not typecheck without it
-  exact (Sheaf.sheafComposeIhomUnitIso_hom_app_hom_app_apply _ _ _).trans
-    ((congrArg (fun f ↦ f 1) (e.twist_iso_hom_app_apply _ g V φ)).trans
-      (congrArg ((e.iso g).hom.app (op V))
-        (Sheaf.sheafComposeIhomUnitIso_hom_app_hom_app_apply _ _ _).symm))
 
 end Twist
 
