@@ -17,8 +17,8 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
-import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Cone
 
 /-!
@@ -513,21 +513,9 @@ theorem partialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) 
   (rfl)
 
 /-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of partial virtual
-complexes are concentrated in the cochain degrees `≤ d + m_B`, `m_B = dim E_B`, as Tau Ceti's
-`isStrictlySupported_invariantChainsFunctor_obj` says of its values. -/
-instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj
-    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
-    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
-    (((𝒜.partialVirtualDiagram k hΓ d B ⋙
-        TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
-          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj x).obj
-        K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
-  inferInstanceAs (((invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
-    _).IsStrictlySupported (ComplexShape.embeddingUpIntLE _))
-
-/-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of partial virtual
 complexes are concentrated in the cochain degrees `≤ d + m_B + 1`, the truncation degree of the
-equivariant virtual complex. -/
+equivariant virtual complex, since they are concentrated in the degrees `≤ d + m_B`
+(`TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj`). -/
 instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj_add_one
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
