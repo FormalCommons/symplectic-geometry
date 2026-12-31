@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Iterate
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 import TauCeti.Topology.Homeomorph.SetCongr
 
@@ -52,10 +53,10 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   `restrictAtlasBoundaryIicIso_obstructionEquiv`), as
   `TauCeti.ImplicitAtlas.Core.virtualComplexIso` asks. An isomorphism of atlases does not see
   their virtual dimensions, so none is compared here.
-* `coe_baseHomeomorph_symm_restrictAtlas` and `coe_baseStratum_restrictCellLikeStratification`:
-  the base identification and the base stratification of Tau Ceti's restriction to `X^≤t`, on
-  points; `stratum_restrictCellLikeStratification_le_iff` and
-  `baseStratum_restrictCellLikeStratification_le_iff` compare its strata with a stratum below `t`.
+* `stratum_restrictCellLikeStratification_le_iff` and
+  `baseStratum_restrictCellLikeStratification_le_iff` compare the strata of Tau Ceti's
+  restriction to `X^≤t` with a stratum below `t`; the second goes through
+  `coe_baseStratum_restrictCellLikeStratification` (`CellLike/Restrict/Iterate.lean`).
   With their counterparts for the boundary stratification, they let `simp` reduce membership in
   the thickenings and the base of `restrictAtlasBoundaryIic hst` to an inequality in `S`.
 
@@ -87,19 +88,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S] [Finite S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS) {s t : S}
-
-/-- The inverse of the base homeomorphism of `σ.restrictAtlas t`, at a point `y` of `X^≤t`, is the
-inverse of the base homeomorphism of `𝒜` at `y`, as points of `T ∅`. -/
-@[simp]
-theorem coe_baseHomeomorph_symm_restrictAtlas (y : σ.baseStratum ⁻¹' Iic t) :
-    ((σ.restrictAtlas t).baseHomeomorph.symm y : T ∅) = 𝒜.baseHomeomorph.symm y := by
-  rw [Homeomorph.eq_symm_apply, ← coe_baseHomeomorph_restrictAtlas, Homeomorph.apply_symm_apply]
-
-/-- The restricted stratification of the base `X^≤t` is the stratification of `X`. -/
-@[simp]
-theorem coe_baseStratum_restrictCellLikeStratification (y : σ.baseStratum ⁻¹' Iic t) :
-    ((σ.restrictCellLikeStratification t).baseStratum y : S) = σ.baseStratum y := by
-  simp [baseStratum_apply]
 
 /-- A point of `X_I^≤t` has restricted stratum at most `u ∈ S^≤t` exactly when its stratum for
 `σ` is at most `u`. -/

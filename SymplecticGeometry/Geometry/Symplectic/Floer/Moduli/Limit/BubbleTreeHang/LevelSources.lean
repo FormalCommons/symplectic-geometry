@@ -126,17 +126,8 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
         rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hk x),
           (C.isConstLevelsEmbedding_P k).parent_eq_of_parent_eq_some x x' hx, Option.map_some]
     | .inr a => by
-      refine ⟨fun x x' h ↦ Subtype.ext (eq_of_heq ((spliceAllNeckTreesNeck_inj ..).1 h).2),
-        fun x hx ↦ ?_, fun x x' hx ↦
-          spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_of_parent_eq_some _ hx,
-        fun x ↦ C.splicedSphere_splicedNeck_ιT W a _ _⟩
       rw [dite_eq_left (mem_univ _)]
-      obtain ⟨x, hx'⟩ := x
-      obtain rfl := ((C.Rn _).parent_eq_none_iff x).1 hx
-      dsimp only
-      rw [spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_root, C.isHangEmbedding.inl.parent_eq,
-        hm a]
-      rfl
+      exact (C.isPlacedConstLevelsMap_splicedNeck N W a (hm a)).toIsConstLevelsMap
   w_eq := fun
     | .inl k, x, _ => (spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem
         fun ⟨a, ha⟩ ↦ hdisj k x (n a) ha.symm).trans ((C.isConstLevelsEmbedding_P k).w_eq x)
