@@ -10,7 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Endomorphism
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Basis
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Basic
-public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.RegLocus
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 import SymplecticGeometry.Topology.LocallyConstant.Units
 import SymplecticGeometry.LinearAlgebra.Basis.Int
@@ -75,9 +75,9 @@ Let `S` be finite, so that the restricted atlas `σ.restrictAtlas t` on the clos
 is defined, and let `D = D_(I,J,B)` be one of its deformation spaces
 (`TauCeti.ImplicitAtlas.Core.deformationSpace`). The point `x` of a point `(e, t', x)` of `D` is a
 regular point of the restricted atlas at `J`
-(`TauCeti.ImplicitAtlas.Core.mem_regLocus_of_mem_deformationSpace`), so a point of `Y_J^t`
-(`restrictRegLocusHomeomorph`). Through this continuous map `D → Y_J^t`, `topLineSign` at `J`
-gives a locally constant function on `D`:
+(`TauCeti.ImplicitAtlas.Core.deformationSpaceToRegLocus`, a continuous map `D → X_J^reg`), so
+a point of `Y_J^t` (`restrictRegLocusHomeomorph`). Through this continuous map `D → Y_J^t`,
+`topLineSign` at `J` gives a locally constant function on `D`:
 
 * `Orientation.deformationTopLineSign o I hdim hJB b`: that function, with its value
   `deformationTopLineSign_apply`.
@@ -398,7 +398,7 @@ def deformationTopLineSign (b : Module.Basis Unit ℤ (o.line t)) :
     LocallyConstant ((σ.restrictAtlas t).deformationSpace I hJB) k :=
   (o.topLineSign J hdim b).comap
     ((σ.restrictRegLocusHomeomorph J t).toContinuousMap.comp
-      ⟨fun p ↦ ⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩, by fun_prop⟩)
+      ((σ.restrictAtlas t).deformationSpaceToRegLocus I hJB))
 
 /-- The value of `deformationTopLineSign` at `(e, t', x)` is the value of `topLineSign` at `J` at
 the point `x` of `Y_J^t`. -/
@@ -406,7 +406,7 @@ theorem deformationTopLineSign_apply (b : Module.Basis Unit ℤ (o.line t))
     (p : (σ.restrictAtlas t).deformationSpace I hJB) :
     o.deformationTopLineSign I hdim hJB b p =
       o.topLineSign J hdim b (σ.restrictRegLocusHomeomorph J t
-        ⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩) :=
+        ((σ.restrictAtlas t).deformationSpaceToRegLocus I hJB p)) :=
   (rfl)
 
 /-- **The value of `deformationTopLineSign` at a footprint.** For a point `(e, t', x)` of
@@ -421,15 +421,16 @@ theorem deformationTopLineSign_apply_eq_topLineSign (b : Module.Basis Unit ℤ (
     o.deformationTopLineSign I hdim hJB b p =
       o.topLineSign S' hdim b (σ.restrictRegLocusHomeomorph S' t ⟨_, hreg⟩) := by
   let x : (σ.restrictAtlas t).regLocusSlice hS' :=
-    ⟨⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩,
-      (σ.restrictAtlas t).mem_regLocusSlice.2 ⟨hx, hreg⟩⟩
+    ⟨(σ.restrictAtlas t).deformationSpaceToRegLocus I hJB p,
+      by rw [mem_regLocusSlice, coe_deformationSpaceToRegLocus_apply]; exact ⟨hx, hreg⟩⟩
   have h := o.topLineSign_apply_eq_topLineSign_regLocusSliceInterFootprint hdim hS' b
     (σ.restrictRegLocusSliceHomeomorph hS' t x)
   rw [coe_restrictRegLocusSliceHomeomorph_apply,
     regLocusSliceInterFootprint_restrictRegLocusSliceHomeomorph] at h
   rw [deformationTopLineSign_apply, h]
   congr 2
-  exact Subtype.ext ((σ.restrictAtlas t).coe_regLocusSliceFootprint_apply hS' x)
+  exact Subtype.ext (((σ.restrictAtlas t).coe_regLocusSliceFootprint_apply hS' x).trans
+    (congrArg _ (Subtype.ext (coe_deformationSpaceToRegLocus_apply p))))
 
 /-- **The value of `deformationTopLineSign` at the positive indices.** At a point `(e, t', x)` of
 `D_(I,J,B)`, the value of `deformationTopLineSign` is the value of `topLineSign` at the set `S'`
