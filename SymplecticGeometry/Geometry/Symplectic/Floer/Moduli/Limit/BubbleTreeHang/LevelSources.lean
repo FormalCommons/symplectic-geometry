@@ -116,7 +116,7 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
         C.splicedInl N (C.ιS b (S b).root)
     | .inr a => fun (x : Option {a' // n a' = n a}) ↦
         x.elim (C.splicedInl N (C.ιT (n a))) fun a' ↦ C.splicedInr N a'.val (N a'.val).root
-  isConstLevelsMap := fun
+  isPlacedConstLevelsMap := fun
     | .inl k => by
       rw [dite_eq_left (mem_univ _)]
       exact C.isPlacedConstLevelsMap_splicedInl_ιP N W k (hdisj k)

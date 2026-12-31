@@ -138,7 +138,7 @@ structure LevelSources (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ →
   points, the level `ρP k b` is a child of the image of the parent of the leaf `eP k b`, with the
   bubbling point of that leaf, and every child of an image is an image or some `ρP k b`
   (`IsPlacedConstLevelsMap`). -/
-  isConstLevelsMap : ∀ k, R.IsPlacedConstLevelsMap U (P k) (eP k)
+  isPlacedConstLevelsMap : ∀ k, R.IsPlacedConstLevelsMap U (P k) (eP k)
     (if h : level k ∈ D then some (ιT ⟨level k, h⟩) else none) (m k) (ρP k) (ιP k)
   /-- The image of a level of `P k` other than the root of `R` has the bubbling point of that
   level. -/
@@ -166,13 +166,14 @@ theorem level_mem_D (C : R.LevelSources U T u S ι φ Z)
   by_contra h
   obtain ⟨x, hx⟩ : ∃ x : {x // x ∉ range (C.eP k)}, (C.P k).parent x.val = none :=
     ⟨⟨(C.P k).root, fun ⟨b, hb⟩ ↦ (C.isRescalingTree k).apply_ne_root b hb⟩, (C.P k).parent_root⟩
-  exact hP k x (by rw [(C.isConstLevelsMap k).parent_eq_of_parent_eq_none x hx, dite_eq_right h])
+  exact hP k x (by
+    rw [(C.isPlacedConstLevelsMap k).parent_eq_of_parent_eq_none x hx, dite_eq_right h])
 
 /-- Conversely, if the level of `T` at which each tree `P k` sits is a level of `D`, the image of
 every level of each `P k` has a parent in `R`. -/
 theorem parent_ιP_ne_none (C : R.LevelSources U T u S ι φ Z) (hD : ∀ k, C.level k ∈ C.D)
     (k : C.κP) (x : {x // x ∉ range (C.eP k)}) : R.parent (C.ιP k x) ≠ none := by
-  have h := C.isConstLevelsMap k
+  have h := C.isPlacedConstLevelsMap k
   rw [dite_eq_left (hD k)] at h
   exact h.parent_ne_none (C.isRescalingTree k).parent_ne_some_apply x
 
@@ -182,7 +183,7 @@ theorem exists_parent_ρP_eq_some (C : R.LevelSources U T u S ι φ Z) (k : C.κ
     ∃ x, (C.P k).parent (C.eP k b) = some x.val ∧ R.parent (C.ρP k b) = some (C.ιP k x) := by
   obtain ⟨x, hx⟩ := (C.P k).exists_parent_eq_some ((C.isRescalingTree k).apply_ne_root b)
   exact ⟨⟨x, (C.isRescalingTree k).notMem_range_of_parent_apply_eq_some hx⟩, hx,
-    ((C.isConstLevelsMap k).leaf b _ hx).1⟩
+    ((C.isPlacedConstLevelsMap k).leaf b _ hx).1⟩
 
 /-- The level of `R` that takes the place of a leaf of a tree `P k` is not the root of `R`. -/
 theorem ρP_ne_root (C : R.LevelSources U T u S ι φ Z) (k : C.κP) (b : C.mP k) :
@@ -228,32 +229,12 @@ their images in `R`. -/
   ιP k x := Classical.choose (hrange _ (C.ιP_ne_root hP k x))
   m := C.m
   ρP k b := Classical.choose (hrange _ (C.ρP_ne_root k b))
-  isConstLevelsMap k := by
+  isPlacedConstLevelsMap k := by
     have hgP (x) : f (Classical.choose (hrange _ (C.ιP_ne_root hP k x))) = C.ιP k x :=
       Classical.choose_spec (hrange _ (C.ιP_ne_root hP k x))
-    have hgρ (b) : f (Classical.choose (hrange _ (C.ρP_ne_root k b))) = C.ρP k b :=
-      Classical.choose_spec (hrange _ (C.ρP_ne_root k b))
-    have H := C.isConstLevelsMap k
-    have hpar' (x x' : {x // x ∉ range (C.eP k)}) (hx : (C.P k).parent x.val = some x'.val) :
-        R'.parent (Classical.choose (hrange _ (C.ιP_ne_root hP k x))) =
-          some (Classical.choose (hrange _ (C.ιP_ne_root hP k x'))) :=
-      (hpar _ _).2 (by rw [hgP, hgP]; exact H.parent_eq_of_parent_eq_some x x' hx)
-    refine ⟨⟨fun x x' h ↦ H.injective ((hgP x).symm.trans ((congrArg f h).trans (hgP x'))),
-      fun x hx ↦ ?_, hpar', fun x ↦ (congrArg U (hgP x)).trans (H.sphere_eq x)⟩,
-      fun x x' hx ↦ ?_, fun b x hx ↦ ?_, fun x r hr ↦ ?_⟩
-    rotate_left
-    · rw [hw _ (R'.ne_root_of_parent_eq_some (hpar' x x' hx)), hgP]
-      exact H.w_eq x x' hx
-    · have h₁ := H.leaf b x hx
-      have h₂ : R'.parent (Classical.choose (hrange _ (C.ρP_ne_root k b))) =
-          some (Classical.choose (hrange _ (C.ιP_ne_root hP k x))) :=
-        (hpar _ _).2 (by rw [hgρ, hgP]; exact h₁.1)
-      refine ⟨h₂, ?_⟩
-      rw [hw _ (R'.ne_root_of_parent_eq_some h₂), hgρ]
-      exact h₁.2
-    · rcases H.child x (f r) (by rw [← hgP]; exact (hpar _ _).1 hr) with ⟨x', hx', h⟩ | ⟨b, hb, h⟩
-      · exact .inl ⟨x', hx', hf (h.trans (hgP x').symm)⟩
-      · exact .inr ⟨b, hb, hf (h.trans (hgρ b).symm)⟩
+    have H := C.isPlacedConstLevelsMap k
+    refine H.comap hf hpar hw (fun x hx ↦ ?_)
+      (fun b ↦ Classical.choose_spec (hrange _ (C.ρP_ne_root k b))) hgP
     have h₀ := H.parent_eq_of_parent_eq_none x hx
     rw [dite_eq_left (C.level_mem_D hP k)] at h₀
     split_ifs with h
@@ -459,7 +440,7 @@ theorem LevelSources.isConstRescaledLevel_ιP {T : BubbleLevelTree w₁}
     {ι : ∀ k, (S k).ι ↪ R.ι} {Z : T.ι → Set (ℕ → ℝ × ℝ)} (C : R.LevelSources U T u S ι φ Z)
     (k : C.κP) (x : {x // x ∉ range (C.eP k)}) :
     R.IsConstRescaledLevel U φ (fun c z ↦ z ∈ Z c) (C.ιP k x) :=
-  (C.isConstLevelsMap k).isConstRescaledLevel (Y := fun c z ↦ z ∈ Z c) (C.isRescalingTree k)
+  (C.isPlacedConstLevelsMap k).isConstRescaledLevel (Y := fun c z ↦ z ∈ Z c) (C.isRescalingTree k)
     (C.zP_mem k) x
 
 namespace IsConstRescaledLevel

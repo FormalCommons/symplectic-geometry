@@ -206,7 +206,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     C.isRescalingTree_P,
     fun a ↦ hH.inl.w_eq (n a),
     C.isRescalingTree_neckLeaves,
-    fun X ↦ ?_, fun k ↦ C'.isConstLevelsMap (.inl k), fun k ↦ C'.w_eq (.inl k),
+    fun X ↦ ?_, fun k ↦ C'.isPlacedConstLevelsMap (.inl k), fun k ↦ C'.w_eq (.inl k),
     fun a c hc ↦ ?_, fun a ↦ C'.w_eq (.inr a)⟩
   · -- A level of `T` whose image is lost is the root, which was contracted with its constant
     -- sphere.
@@ -234,7 +234,7 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     exacts [.inl ⟨c, h⟩, .inr (.inl ⟨b, j, h⟩), .inr (.inr (.inl ⟨a, j, h⟩)),
       .inr (.inr (.inr (.inl ⟨k, x, h⟩))), .inr (.inr (.inr (.inr ⟨a, x, h⟩)))]
   · obtain rfl : m a = c := Option.some_injective _ ((hm a).symm.trans hc)
-    exact C'.isConstLevelsMap (.inr a)
+    exact C'.isPlacedConstLevelsMap (.inr a)
 
 end BubbleLevelTree
 
