@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Core
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Incl
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Core
 
 /-!
 # The cores of the components of the moved domain and their maps into the glued domain
@@ -34,6 +35,13 @@ from `TrajectoryDomain.isOpenEmbedding_domRestrict_glueIncl_mk`, which holds on 
 All of this holds for every component `v` of `x.domain`, whichever class of the glued domain it
 falls into, the spheres that the plumbing absorbs included.
 
+For `0 < ρ₀`, one family of radii fits the necks for all small gluing parameters, and then every
+core lies off the necks and off the flag points of the nodes with vanishing gluing parameter
+(`GluingParam.exists_eventually_neckDiscs_and_mem_offNecks_of_mem_core`). This combines the radii
+of `GluingParam.exists_eventually_neckDiscs_deformDomain` with
+`StableCurve.TreeCurve.mk_mem_offNecks_diff_zeroFlagPoints_of_mem_core`, since the gluing
+parameters tend to `0` while the radii stay fixed.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl`: the map of the core of a
@@ -48,6 +56,9 @@ falls into, the spheres that the plumbing absorbs included.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.injective_coreIncl` and
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.isOpenEmbedding_coreIncl_interior`:
   off the necks the map of a core is injective, and an open embedding on the interior of the core.
+* `GluingParam.exists_eventually_neckDiscs_and_mem_offNecks_of_mem_core` (in the namespace
+  `SymplecticGeometry.Floer.ThickenedTrajectory`):
+  for small gluing parameters, fixed radii fit the necks and the cores lie off them.
 
 ## References
 
@@ -57,7 +68,7 @@ falls into, the spheres that the plumbing absorbs included.
 
 public noncomputable section
 
-open Set TauCeti
+open Filter Set TauCeti Topology
 
 namespace SymplecticGeometry
 
@@ -161,6 +172,45 @@ theorem isOpenEmbedding_coreIncl_interior {r : g.deformDomain.Flag → ℝ}
   exact (TrajectoryDomain.isOpenEmbedding_domRestrict_glueIncl_mk g.glueBreakParam_nonneg hn
     v).comp (.inclusion (fun z hz ↦ hcore z (interior_subset hz))
       (isOpen_interior.preimage continuous_subtypeVal))
+
+/-! ### The cores lie off the necks for small gluing parameters -/
+
+/-- **The cores lie off the necks for small gluing parameters.** For `0 < ρ₀` there are radii `r`
+such that, for every gluing parameter `g` close enough to `0`, the radii `r` fit the necks of the
+moved domain, and for every component `v` of `x.domain` the core of `v` lies off those necks and
+off the flag points of the nodes with vanishing gluing parameter. So the hypotheses of
+`GluingParam.injective_coreIncl` and `GluingParam.isOpenEmbedding_coreIncl_interior` hold
+eventually, for all components at once. -/
+theorem exists_eventually_neckDiscs_and_mem_offNecks_of_mem_core {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) :
+    ∃ r : x.domain.Flag → ℝ, ∀ᶠ g in nearZero x,
+      g.deformDomain.NeckDiscs g.deformDomain.centeredCoord g.deformDomain.specialVector
+          (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r ∧
+        ∀ (v : x.domain.V), ∀ z ∈ g.deformDomain.core ρ₀ v,
+          (⟨v, z⟩ : Σ _ : g.deformDomain.V, OnePoint ℂ) ∈
+            g.deformDomain.offNecks g.deformDomain.centeredCoord
+                (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r \
+              g.deformDomain.zeroFlagPoints g.deformDomain.specialVector
+                (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) := by
+  obtain ⟨r, hr⟩ := exists_eventually_neckDiscs_deformDomain (x := x)
+  refine ⟨r, ?_⟩
+  by_cases hpos : ∀ f, 0 < r f
+  · -- The gluing parameters tend to `0`, so eventually they are small against `r f * ρ₀`.
+    have hτ : Tendsto (fun g : x.GluingParam ↦ x.domain.glueParam g.breakParam g.nodeParam)
+        (nearZero x) (𝓝 0) :=
+      x.domain.tendsto_glueParam.comp
+        ((tendsto_breakParam_nearZero x).prodMk_nhds (tendsto_nodeParam_nearZero x))
+    have hsmall : ∀ᶠ g in nearZero x, ∀ f,
+        ‖x.domain.glueParam g.breakParam g.nodeParam f‖ < r f * ρ₀ :=
+      Filter.eventually_all.2 fun f ↦ (tendsto_pi_nhds.1 hτ f).norm.eventually
+        (gt_mem_nhds (by rw [Pi.zero_apply, norm_zero]; exact mul_pos (hpos f) hρ₀))
+    filter_upwards [hr, hsmall] with g hg hs
+    refine ⟨hg, fun v z hz ↦ ?_⟩
+    rw [glueParam_deformDomain]
+    exact StableCurve.TreeCurve.mk_mem_offNecks_diff_zeroFlagPoints_of_mem_core hρ₀
+      (fun f _ ↦ hs f) hz
+  · -- Otherwise the radii fit the necks of no parameter, so no parameter is close to `0`.
+    filter_upwards [hr] with g hg
+    exact absurd hg.pos hpos
 
 end GluingParam
 
