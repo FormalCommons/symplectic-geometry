@@ -377,7 +377,7 @@ Under `Topology/ImplicitAtlas/`:
   folder. `TauCeti.IsManifoldBoundaryPair.chartedSpace h`, the charts on `Y`
   modelled on `HalfSpaceOrSelf n.toNat` that *Decisions* describes, with
   `interior_chartedSpace` and `boundary_chartedSpace`. No atlas here.
-- `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair.lean`,
+- `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair/Basic.lean`,
   outside this folder. `TauCeti.IsManifoldBoundaryPair.orientationSheaf k h`
   with `orientationSheaf_def`; `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq_of_finrank_eq_of_interior_eq`
   (any charts on a model of dimension `n` with interior the complement of
@@ -577,7 +577,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
     lines. No blockers.
 12. **Orientation sheaves of the manifolds with boundary of Tau Ceti's
     `IsManifoldBoundaryPair`.**
-    `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair.lean`.
+    `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair/Basic.lean`.
     About 350 lines. Blocked by 11.
 13. **The closed strata of the regular loci.** `CellLike/ClosedStratum.lean`.
     About 250 lines. Blocked by 12.
