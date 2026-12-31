@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Category.CompHausLike.Cartesian
+public import TauCeti.Topology.Category.LightProfinite.Cartesian
 
 /-!
 # Points of the cartesian monoidal structure on `CompHausLike P`
@@ -36,9 +37,11 @@ The homeomorphism `CompHausLike.tensorObjHomeomorph` identifies `A ⊗ B` with t
 in `TauCeti/Topology/Category/LightProfinite/Cartesian.lean`, from light profinite sets to every
 `CompHausLike P`, and the proofs of `CompHausLike.prodMk_induction` and `CompHausLike.hom_ext₃`
 follow those of `LightProfinite.prodMk_induction` and `LightProfinite.hom_ext₃`.
-`SymplecticGeometry/CategoryTheory/Monoidal/Cartesian/LightProfinite.lean` rewrites Tau Ceti's
-`LightProfinite.prodMk` to `CompHausLike.prodMk`, so that the lemmas of this file serve for light
-profinite sets too: they could replace Tau Ceti's set there. The computations of the structure
+The two constructions agree, and the `simp` lemma `LightProfinite.prodMk_eq_compHausLike_prodMk`
+rewrites Tau Ceti's `LightProfinite.prodMk` to `CompHausLike.prodMk`. It sits in this file so that
+every file with these lemmas has it too, and then has one normal form for points of products of
+light profinite sets: the lemmas of this file serve for them as well, and could replace Tau Ceti's
+set there. The computations of the structure
 morphisms are adapted from `TopCat.tensor_apply` and its neighbours in
 `Mathlib/Topology/Category/TopCat/Monoidal.lean`, and from `FintypeCat.tensorHom_apply` and its
 neighbours in Tau Ceti's `TauCeti/CategoryTheory/Monoidal/Cartesian/FintypeCat.lean`.
@@ -86,6 +89,7 @@ theorem prodMk_induction {motive : ↑(A ⊗ B) → Prop} (h : ∀ a b, motive (
   prodMk_fst_snd p ▸ h _ _
 
 /-- Two points of a tensor product in `CompHausLike P` are equal if their coordinates are. -/
+@[ext]
 theorem tensorObj_ext {p q : ↑(A ⊗ B)} (h₁ : fst A B p = fst A B q) (h₂ : snd A B p = snd A B q) :
     p = q := by
   rw [← prodMk_fst_snd p, ← prodMk_fst_snd q, h₁, h₂]
@@ -169,5 +173,16 @@ theorem associator_inv_apply {X Y Z : CompHausLike.{u} P} (p : ↑(X ⊗ (Y ⊗ 
   rfl
 
 end CompHausLike
+
+namespace LightProfinite
+
+variable {X Y : LightProfinite.{u}}
+
+/-- Tau Ceti's point `LightProfinite.prodMk x y` of `X ⊗ Y` is `CompHausLike.prodMk x y`. -/
+@[simp]
+theorem prodMk_eq_compHausLike_prodMk (x : X) (y : Y) : prodMk x y = CompHausLike.prodMk x y :=
+  rfl
+
+end LightProfinite
 
 end
