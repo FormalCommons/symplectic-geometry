@@ -108,19 +108,22 @@ include hc in
 private lemma cycleTensorX_comp_d (n : ℕ) :
     cycleTensorX K L c (n + 1) ≫ (tensorObj K L).d (n + 1 + b) (n + b) =
       ((-1 : ℤ) ^ b) • (L.d (n + 1) n ≫ cycleTensorX K L c n) := by
-  rw [cycleTensorX_def, cycleTensorX_def, Category.assoc, Category.assoc, mapBifunctor.d_eq,
-    Preadditive.comp_add, mapBifunctor.ι_D₁, mapBifunctor.ι_D₂, Preadditive.comp_add,
-    mapBifunctor.d₂_eq K L _ _ b (show (ComplexShape.down ℕ).Rel (n + 1) n from rfl) _
-      (Nat.add_comm b n)]
-  have h₁ : c ▷ L.X (n + 1) ≫ mapBifunctor.d₁ K L (curriedTensor C) (ComplexShape.down ℕ) b
-      (n + 1) (n + b) = 0 := by
+  rw [cycleTensorX_def, cycleTensorX_def, Category.assoc, Category.assoc]
+  have hq : (ComplexShape.down ℕ).Rel (n + 1) n := rfl
+  -- The part of the differential that differentiates `c` vanishes, as `c` is a cycle.
+  have hd : c ▷ L.X (n + 1) ≫ ιTensorObj K L b (n + 1) (n + 1 + b) (Nat.add_comm b (n + 1)) ≫
+      (tensorObj K L).d (n + 1 + b) (n + b) =
+      c ▷ L.X (n + 1) ≫ ((ComplexShape.down ℕ).ε b •
+        ((K.X b ◁ L.d (n + 1) n) ≫ ιTensorObj K L b n (n + b) (Nat.add_comm b n))) := by
     by_cases h : (ComplexShape.down ℕ).Rel b ((ComplexShape.down ℕ).next b)
-    · simp [mapBifunctor.d₁_eq' K L _ _ h, ← comp_whiskerRight_assoc, hc]
-    · rw [mapBifunctor.d₁_eq_zero K L _ _ _ _ _ h, comp_zero]
-  rw [h₁, zero_add]
-  simp only [ComplexShape.ε₂, TotalComplexShape.ε₂, ComplexShape.ε_down_ℕ, curriedTensor_obj_map,
-    Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
-    Preadditive.comp_zsmul]
+    · have hb : (ComplexShape.down ℕ).next b + 1 = b := h
+      rw [ιTensorObj_d_of_rel K L _ h hq (by omega), Preadditive.comp_add,
+        ← comp_whiskerRight_assoc, hc, MonoidalPreadditive.zero_whiskerRight, zero_comp,
+        zero_add]
+    · rw [ιTensorObj_d_of_not_rel_left K L _ h hq (Nat.add_comm b n)]
+  rw [hd]
+  simp only [ComplexShape.ε_down_ℕ, Units.smul_def, Units.val_pow_eq_pow_val, Units.val_neg,
+    Units.val_one, Preadditive.comp_zsmul]
   congr 1
   rw [← whisker_exchange_assoc, ← leftUnitor_inv_naturality_assoc]
 
@@ -163,11 +166,13 @@ lemma cycleTensor_f_zero_comp_d {i : ℕ} (h : (ComplexShape.embeddingDownAdd b)
       (tensorObj K L).d i j = 0 := by
   obtain rfl : 0 + b = i := by simpa using h
   rw [reassoc_of% cycleTensor_f_comp_restrictionXIso_hom, Preadditive.zsmul_comp, Category.assoc,
-    Category.assoc, mapBifunctor.d_eq, Preadditive.comp_add, mapBifunctor.ι_D₁,
-    mapBifunctor.ι_D₂, mapBifunctor.d₂_eq_zero K L _ _ _ _ _ (by simp), add_zero]
-  by_cases h : (ComplexShape.down ℕ).Rel b ((ComplexShape.down ℕ).next b)
-  · simp [mapBifunctor.d₁_eq' K L _ _ h, ← comp_whiskerRight_assoc, hc]
-  · rw [mapBifunctor.d₁_eq_zero K L _ _ _ _ _ h, comp_zero, comp_zero, smul_zero]
+    Category.assoc]
+  by_cases hj : (ComplexShape.down ℕ).Rel (0 + b) j
+  · have hb : (ComplexShape.down ℕ).Rel b j := by simpa using hj
+    rw [ιTensorObj_d_of_not_rel_right K L _ hb (by simp) (add_zero j),
+      ← comp_whiskerRight_assoc, hc, MonoidalPreadditive.zero_whiskerRight, zero_comp, comp_zero,
+      smul_zero]
+  · rw [(tensorObj K L).shape _ _ hj, comp_zero, comp_zero, comp_zero, smul_zero]
 
 /-- **Naturality of tensoring with a cycle** in the second factor: for a chain map `g : L ⟶ L'`,
 tensoring with `c` commutes with `g` and with `K ⊗ g`. -/

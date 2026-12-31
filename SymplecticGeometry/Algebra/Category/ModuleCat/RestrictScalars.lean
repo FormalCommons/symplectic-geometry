@@ -19,7 +19,10 @@ where `S` may live in a larger universe than `R`. Tau Ceti's
 (`ModuleCat.uliftUnitToRestrictScalarsMax_eq_uliftUnitToRestrictScalars`), and the definition
 here follows it. The typical case is `ℤ → k` for a ring `k` in any universe, which casts the
 coefficients `ULift ℤ` of integral chains to `k`. It is an isomorphism when `f` is bijective
-(`ModuleCat.isIso_uliftUnitToRestrictScalarsMax`), as for the cast `ℤ → ULift ℤ`.
+(`ModuleCat.isIso_uliftUnitToRestrictScalarsMax`), as for the cast `ℤ → ULift ℤ`. A map `φ` into
+the restriction of scalars along `ℤ → k`, read through maps to the coefficients that make a
+square with this cast commute, sends `z` to an integer cast to `k`
+(`ModuleCat.apply_eq_intCast_of_comp_eq`).
 
 For integral chains that also change universe, `ModuleCat.uliftIntCastToRestrictScalars R` is the
 case of the cast `ULift.intCastRingHom R : ULift ℤ →+* R`, with its source written as the universe
@@ -84,6 +87,27 @@ instance isIso_uliftUnitToRestrictScalarsMax_algebraMap_int :
     CategoryTheory.IsIso (uliftUnitToRestrictScalarsMax.{0, w} (algebraMap ℤ (ULift.{w} ℤ))) :=
   isIso_uliftUnitToRestrictScalarsMax
     ⟨fun a b h ↦ by simpa using congrArg ULift.down h, fun b ↦ ⟨b.down, ULift.ext (by simp)⟩⟩
+
+open CategoryTheory in
+/-- **Reading a map into a restriction of scalars along `ℤ → k` through maps to the
+coefficients.** Let `φ : A ⟶ k^* B` be a morphism of abelian groups into the restriction of
+scalars of a `k`-module `B`, and let `eℤ : A ⟶ ULift ℤ` and `ek : B ⟶ k` be morphisms such that
+`φ` followed by the restriction of scalars of `ek` is `eℤ` followed by the cast
+`ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)`. Then `ek (φ z)` is the integer
+`eℤ z` cast to `k`. -/
+theorem apply_eq_intCast_of_comp_eq {k : Type w} [Ring k] {A : ModuleCat.{w} ℤ}
+    {B : ModuleCat.{w} k} {φ : A ⟶ (restrictScalars.{w} (algebraMap ℤ k)).obj B}
+    {eℤ : A ⟶ of ℤ (ULift.{w} ℤ)} {ek : B ⟶ of k k}
+    (h : φ ≫ (restrictScalars (algebraMap ℤ k)).map ek =
+      eℤ ≫ uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) (z : A) :
+    ek (φ z) = ((eℤ z).down : k) := by
+  refine ((ConcreteCategory.comp_apply _ _ _).symm.trans
+    (ConcreteCategory.congr_hom h z)).trans
+    ((ConcreteCategory.comp_apply _ _ _).trans ?_)
+  -- The goal is an equation in the carrier of the restriction of scalars, which has no `Ring`
+  -- instance: elaborate the two lemmas without the goal as expected type, so that the cast in
+  -- `eq_intCast` is the one of `k`.
+  exact ((uliftUnitToRestrictScalarsMax_apply _ _).trans (eq_intCast (algebraMap ℤ k) _) :)
 
 /-- The morphism into a restriction of scalars given by an `f`-semilinear map `g` sends `x` to
 `g x`.
