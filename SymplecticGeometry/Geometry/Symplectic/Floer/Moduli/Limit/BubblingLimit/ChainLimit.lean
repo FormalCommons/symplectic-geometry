@@ -187,15 +187,14 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   /-- Each root component `a` on the level `i` has its place in the tree `T i z` at a bubbling
   point `z` to which its point of attachment tends: for points `Y ν` of the plane that tend to
   `z` and give the coordinates of the point of attachment of `spheres.f ν a`, shifted by the
-  shift of the level, the points `Y ν`, with the value at `∞` of the limit of `a` (the limit of
-  the values of the components at their node toward the cylinder), are placed at a level or in a
-  neck of `T i z` (`SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`, along the whole
-  sequence). -/
+  shift of the level (`TrajectoryDomain.IsAttachmentLift`), the points `Y ν`, with the value at
+  `∞` of the limit of `a` (the limit of the values of the components at their node toward the
+  cylinder), are placed at a level or in a neck of `T i z`
+  (`SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`, along the whole sequence). -/
   isLevelOrNeckLimit_T (i : Fin (B.k + 1)) (z : Z i) (a : Fin spheres.k) (ha : spheres.p a = none)
     (hai : spheres.i a = i) (Y : ℕ → ℝ × ℝ)
-    (hY : ∀ ν, OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (spheres.f ν a)) =
-      (c (lev i).1 (lev i).2 ν + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ))))
-    (hYz : Tendsto Y atTop (𝓝 z.val)) :
+    (hY : TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain) (fun ν ↦ spheres.f ν a)
+      (fun ν ↦ c (lev i).1 (lev i).2 ν) z.val Y) :
     (T i z).IsLevelOrNeckLimit (T i z).toBubbleLevelTree (T i z).sphere id id Y
       ((spheres.L a).w₀ ∞)
   /-- At a point `q` of attachment of `B` over a bubbling point `z`, the non-constant spheres of
