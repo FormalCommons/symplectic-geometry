@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Homology.HomotopyCategory.Shift
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumInclusion
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
@@ -76,7 +76,7 @@ file.
 With columns `P_s[dim s]` (Mathlib's shift, whose differential is `(-1)^(dim s)` times that of
 `P_s`), the shifts of the stratum maps commute with the differentials, so they form a double
 complex whose total complex has in degree `q` the sum of the degree-`q` terms of the pieces. The
-lines carry no parity (see `CellLike/Orientation.lean`), so Pardon's Koszul signs do not appear.
+lines carry no parity (see `CellLike/Orientation/Basic.lean`), so Pardon's Koszul signs do not appear.
 
 ## References
 
