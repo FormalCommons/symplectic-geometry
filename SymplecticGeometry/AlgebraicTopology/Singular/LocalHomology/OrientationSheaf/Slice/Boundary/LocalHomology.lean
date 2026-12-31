@@ -113,7 +113,7 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
     letI := h.chartedSpace
     letI := h.boundary.chartedSpace
     (orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
-        (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) (h.boundarySliceHomeomorph x)).hom
+        (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) (h.boundarySliceHomeomorph x)).hom
       ((TopCat.Presheaf.stalkPushforwardIso
           (f := TopCat.ofHom
             (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
@@ -129,7 +129,7 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
         (Module.finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))
       ((orientationSheafStalkLocalHomologyIso k
           {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
-          (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) x).hom
+          (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) x).hom
         (Module.Invertible.linearMapEquivOfEquivTensor
           (h.boundary.orientationSheafStalkEquiv k x
             (by rw [ModelWithCorners.interior_eq_univ]; trivial)
@@ -143,7 +143,7 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
   let := h.chartedSpace
   let := h.boundary.chartedSpace
   refine (congrArg (orientationSheafStalkLocalHomologyIso k
-    ((f'.halfSpaceModelWithCorners hf').boundary C) (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+    ((f'.halfSpaceModelWithCorners hf').boundary C) (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))
     (h.boundarySliceHomeomorph x)).hom.hom
     (stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap k hf hn h x
       s)).trans ?_
