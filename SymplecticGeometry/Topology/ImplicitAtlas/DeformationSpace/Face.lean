@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Chart
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
-public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
+public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Quadrant
 import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChain.OnePoint

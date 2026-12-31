@@ -4929,7 +4929,7 @@ written, and its Mathlib.
 | *Coherent choices of virtual cycles extend* (`YD5ZR`, `RXHGW@1`) | *Flow category diagrams* (`Extension.lean`). |
 | *Homology groups of a flow category diagram* (`N2992`, `HMKGQ@1`) | *Flow category diagrams* (`Novikov.lean`, `Homology.lean`). |
 | *Flow spaces that are cut out transversely* (`YFXCD`, `N63NH@1`) | *Flow category diagrams* (`Transverse.lean`). |
-| *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`) | *Circle actions on implicit atlases* (`Circle/Basic.lean`, `Circle/Chains/Basic.lean`, `Circle/VirtualComplex.lean`). |
+| *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`) | *Circle actions on implicit atlases* (`Circle/Basic.lean`, `Circle/Chains/Basic.lean`, `Circle/VirtualComplex/Basic.lean`). |
 | *Circle actions and the virtual fundamental class* (`3AW8M`, `7D8SJ@1`) | *Circle actions on implicit atlases* (`Circle/Localization.lean`). |
 | *Circle actions and homology groups* (`320JQ`, `649FC@1`) | *Circle actions on implicit atlases* (`FlowCategory/Circle.lean`). |
 | *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`) | Released again at `D7YBY@5`: see *Items of #23446*. |

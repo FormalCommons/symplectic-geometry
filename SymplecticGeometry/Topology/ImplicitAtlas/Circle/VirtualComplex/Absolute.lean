@@ -54,7 +54,7 @@ total, the absolute equivariant virtual complex, as Tau Ceti's file
   (`TopCat.KPresheaf.intervalDiagramTotal`) of `absolutePartialVirtualDiagram`, the equivariant
   virtual cochains `C_(S¹,vir)(−; B)`, and `virtualComplexToAbsolute` is the map of flag totals
   (`TopCat.KPresheaf.intervalDiagramTotalMap`) of `partialVirtualDiagramToAbsolute`, from the
-  relative complex `virtualComplex` of `Circle/VirtualComplex.lean`. Both totals are formed at
+  relative complex `virtualComplex` of `Circle/VirtualComplex/Basic.lean`. Both totals are formed at
   the degree `N = d + m_B + 1`, `m_B = dim E_B`, of the relative complex. Like the relative
   partial complexes, the boundary complexes and their cones vanish above `N`
   (`isStrictlyLE_boundaryPartialComplex_obj`, `isStrictlyLE_absolutePartialVirtualComplex_obj`):
