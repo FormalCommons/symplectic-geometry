@@ -97,7 +97,9 @@ the Möbius map that identifies the points of coordinates `u` and `u'` with `u *
 determinant is `-τ f * (det (Z e) * det (Z e.rev))` (`TreeCurve.det_branchMatrix`), its product
 with the matrix of the reverse branch is `τ f * (det (Z e) * det (Z e.rev))` times the identity
 (`TreeCurve.branchMatrix_mul_branchMatrix_rev`), a scalar that depends only on the node
-(`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node`), and at `τ f = 0` it has rank one,
+(`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node`). It does not change when every
+`Z e` is composed with the dilation `!![c, 0; 0, 1]` and every `τ f` divided by `c ^ 2`
+(`TreeCurve.branchMatrix_mul_dilation`). At `τ f = 0` it has rank one,
 with image the line of `Z e *ᵥ ![0, 1]` (`TreeCurve.branchMatrix_mulVec_of_eq_zero`), so that the
 rank-one induction above applies (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`); it
 needs only that the coordinates of each flag point be independent of those of the other special
@@ -828,6 +830,25 @@ theorem branchMatrix_mul_one_fin_two (Z : (serreGraph C.data).E → Matrix (Fin 
     (τ : C.Flag → R) :
     C.branchMatrix (fun e ↦ Z e * !![1, 0; 0, 1]) τ = C.branchMatrix Z τ := by
   simp only [← Matrix.one_fin_two, Matrix.mul_one]
+
+/-- **Branch matrices under a dilation of the coordinates.** Composing every coordinate matrix
+with the dilation `!![c, 0; 0, 1]`, for a nonzero `c` in a field, and dividing every gluing
+parameter by `c ^ 2` leaves the branch matrices unchanged: the new coordinates `w` and `w'` at
+the two points of a node are those with `u = c * w` and `u' = c * w'`, so the relation
+`u * u' = τ f` becomes `w * w' = τ f / c ^ 2`. -/
+theorem branchMatrix_mul_dilation {K : Type*} [Field K]
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K) (τ : C.Flag → K) {c : K}
+    (hc : c ≠ 0) :
+    C.branchMatrix (fun e ↦ Z e * !![c, 0; 0, 1]) ((c ^ 2)⁻¹ • τ) = C.branchMatrix Z τ := by
+  funext e
+  have hD : !![c, 0; 0, 1] * !![0, ((c ^ 2)⁻¹ • τ) e.1; 1, 0] * (!![c, 0; 0, 1]).adjugate =
+      !![0, τ e.1; 1, 0] := by
+    rw [Matrix.adjugate_fin_two_of]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+    field_simp
+  rw [branchMatrix_def, branchMatrix_def, Matrix.adjugate_mul_distrib, ← hD]
+  simp only [Matrix.mul_assoc]
 
 /-- **At gluing parameter `0` a branch matrix has rank one**: it sends every vector `u` to
 `(adjugate (Z e') *ᵥ u) 0 • (Z e *ᵥ ![0, 1])`, a multiple of the coordinates `Z e *ᵥ ![0, 1]` of
