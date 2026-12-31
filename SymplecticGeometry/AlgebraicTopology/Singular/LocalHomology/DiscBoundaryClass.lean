@@ -20,7 +20,7 @@ boundary is the unit circle. This file puts `D` in the setting of Tau Ceti's rel
 class (`TauCeti.HomologicalOrientation.fundamentalClassRel`), and computes the image of its
 fundamental class in the local homology of `ℂ` at `0`. With
 `SymplecticGeometry.singularHomologyOneIso_singularHomologyδ_localOrientation_complexOrientation`,
-from `SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Complex`, this is what
+from `SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Complex.Basic`, this is what
 `SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.BoundaryDegree` uses to compute
 the sign of the boundary class of `D`
 (`SymplecticGeometry.singularHomologyOneIso_map_boundaryClass_closedBall` there).
