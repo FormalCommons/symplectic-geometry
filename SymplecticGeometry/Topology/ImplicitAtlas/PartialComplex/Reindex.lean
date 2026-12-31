@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Shift
+public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Reindex
+import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Smul
 
 /-!
 # Reindexing the partial virtual complexes along the virtual dimension
@@ -27,7 +29,15 @@ interval by interval and compatibly with the weighted interval arrows.
 
 Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplexReindexIso` compares the flag totals of the
 two diagrams instead, through `TauCeti.ImplicitAtlas.Core.partialVirtualChainDiagramIso` on the
-diagrams in chain degrees; the isomorphisms here stay in cochain degrees on each interval.
+diagrams in chain degrees. The two are related as follows.
+
+* `intervalDiagramRestrictionMap_partialVirtualDiagramReindexIso_hom_comp`:
+  read in chain degrees and followed by `TopCat.KPresheaf.intervalDiagramRestrictionShiftIso`, the
+  reindexing of the diagram is `(-1)^(n (d + m_B))` times `partialVirtualChainDiagramIso`.
+* `TauCeti.ImplicitAtlas.Core.virtualComplexReindexIso_hom_eq`: Tau Ceti's reindexing of the
+  virtual complex is `(-1)^(n d)` times the map of flag totals of
+  `partialVirtualDiagramReindexIso` followed by the comparison
+  `TopCat.KPresheaf.intervalDiagramTotalShiftIso` of the flag total with the shift.
 
 ## References
 
@@ -174,5 +184,114 @@ theorem partialVirtualDiagramReindexIso_inv_app (B : Finset A) {d d' : ℤ} (n :
       ((𝒜.partialVirtualDiagramReindexIso k hΓ B n h).inv.app x)
       (𝒜.partialVirtualComplexReindexIso k x.unop.fst.val x.unop.snd.property n h).inv :=
   (rfl)
+
+/-- **The reindexing of the partial virtual diagram, read in chain degrees.** For `d + n = d'`,
+reading the reindexing of the partial virtual diagram in the chain degrees `d' + m_B - •`, and then
+the comparison `TopCat.KPresheaf.intervalDiagramRestrictionShiftIso` of the shifted diagram with
+the diagram of dimension `d` read in the degrees `d + m_B - •`, gives `(-1)^(n (d + m_B))` times
+Tau Ceti's identification `partialVirtualChainDiagramIso` of the two diagrams in chain degrees. -/
+theorem intervalDiagramRestrictionMap_partialVirtualDiagramReindexIso_hom_comp (B : Finset A)
+    {d d' : ℤ} (n : ℤ) (h : d + n = d') :
+    TopCat.KPresheaf.intervalDiagramRestrictionMap (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+        (𝒜.partialVirtualDiagramReindexIso k hΓ B n h).hom ≫
+      (TopCat.KPresheaf.intervalDiagramRestrictionShiftIso (𝒜.partialVirtualDiagram k hΓ d B) n
+        (by rw [← h]; ring)).hom =
+    (n * (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).negOnePow •
+      (𝒜.partialVirtualChainDiagramIso k hΓ d' d B).hom := by
+  ext K x : 4
+  -- The component of the reindexing is `(-1)^n` times Tau Ceti's comparison of the extensions of
+  -- the invariant chains `L` of the deformation pair of `K` along the two embeddings.
+  have e : ((𝒜.partialVirtualDiagramReindexIso k hΓ B n h).hom.app x).app K =
+      n.negOnePow • (CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift (ModuleCat.{u} k) (-n)
+        (n' := d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (n := d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+        (by rw [← h]; ring)).hom.app (Limits.limit (TopPair.diagonalChainAction
+          (partialVirtualCoefficients ρ k B)
+          ((𝒜.deformationPairPresheaf x.unop.fst.val x.unop.snd.property).obj K))) :=
+    (congrArg (NatTrans.app · K) (partialVirtualDiagramReindexIso_hom_app 𝒜 k hΓ B n h x)).trans
+      ((partialVirtualComplexReindexIso_hom_app 𝒜 k _ _ n h K).trans
+        (invariantChainsFunctorReindexIso_hom_app ρ k B n _ _))
+  have hsign : (n * (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).negOnePow =
+      n.negOnePow * (n * (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).negOnePow := by
+    rw [← h, show n * (d + n + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) =
+      n * (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) + n * n by ring, Int.negOnePow_add,
+      Int.negOnePow_mul_self, mul_left_comm, Int.units_mul_self, mul_one]
+  rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.app_units_zsmul, NatTrans.app_units_zsmul,
+    TopCat.KPresheaf.intervalDiagramRestrictionMap_app_app,
+    TopCat.KPresheaf.intervalDiagramRestrictionShiftIso_hom_app_app,
+    partialVirtualChainDiagramIso_hom_app_app, hsign]
+  -- On any chain complex `L`, the comparison of the extensions carries the sign `(-1)^n` of the
+  -- reindexing of invariant chains, and is then computed by
+  -- `restrictionMap_extendFunctorEmbeddingUpIntLEIsoShift_hom_app_comp`.
+  have key : ∀ L : ChainComplex (ModuleCat.{u} k) ℕ,
+      HomologicalComplex.restrictionMap (n.negOnePow •
+          (CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift (ModuleCat.{u} k) (-n)
+            (n' := d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (n := d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+            (by rw [← h]; ring)).hom.app L)
+          (ComplexShape.embeddingUpIntLE (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) ≫
+        (CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso (ModuleCat.{u} k) n
+          (by rw [← h]; ring)).hom.app
+          (L.extend (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))) =
+      (n.negOnePow * (n * (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).negOnePow) •
+        ((ComplexShape.Embedding.extendFunctorCompRestrictionFunctorIso (ModuleCat.{u} k)
+            (ComplexShape.embeddingUpIntLE (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))).hom.app L ≫
+          (ComplexShape.Embedding.extendFunctorCompRestrictionFunctorIso (ModuleCat.{u} k)
+            (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))).inv.app L) := by
+    intro L
+    rw [← ComplexShape.Embedding.restrictionFunctor_map, Units.smul_def, Functor.map_zsmul,
+      ComplexShape.Embedding.restrictionFunctor_map, Preadditive.zsmul_comp, ← Units.smul_def,
+      CochainComplex.restrictionMap_extendFunctorEmbeddingUpIntLEIsoShift_hom_app_comp, smul_smul]
+  -- The source of the component is by definition that of `e`, so `e` is substituted by congruence.
+  exact (congrArg (fun f ↦ HomologicalComplex.restrictionMap f
+    (ComplexShape.embeddingUpIntLE (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) ≫ _) e).trans (key _)
+
+/-- **The reindexing of the virtual complex is the flag total of the reindexing of the partial
+virtual diagram.** For `d + n = d'`, Tau Ceti's reindexing `virtualComplexReindexIso` of the
+virtual cochain complex is `(-1)^(n d)` times the map of flag totals, formed in the chain degrees
+`d' + m_B - •`, of the reindexing `partialVirtualDiagramReindexIso` of the partial virtual
+diagram, followed by the comparison `TopCat.KPresheaf.intervalDiagramTotalShiftIso` of the flag
+total of the shifted diagram with the shift of the flag total. On the summand of a flag with
+`p + 1` vertices in chain degree `j`, in the cochain degree `q = d' + m_B - p - j`, Tau Ceti's
+reindexing carries the sign `(-1)^(n (q - d'))`, while the reindexing of the partial complexes
+carries `(-1)^(n (d' + m_B - j - n))` and the comparison of the flag totals `(-1)^(n p)`; the
+two differ by `(-1)^(n d)`. -/
+theorem virtualComplexReindexIso_hom_eq (B : Finset A) {d d' : ℤ} (n : ℤ) (h : d + n = d') :
+    (𝒜.virtualComplexReindexIso k hΓ B n h).hom =
+      (n * d).negOnePow • (TopCat.KPresheaf.intervalDiagramTotalMap
+          (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (𝒜.partialVirtualDiagramReindexIso k hΓ B n h).hom ≫
+        (TopCat.KPresheaf.intervalDiagramTotalShiftIso (𝒜.partialVirtualDiagram k hΓ d B) n
+          (by rw [← h]; ring)).hom) := by
+  ext K : 2
+  have e := congrArg (fun f ↦ HomologicalComplex.extendMap (IntervalDiagram.totalMap (f.app K))
+    (ComplexShape.embeddingUpIntLE (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))))
+    (intervalDiagramRestrictionMap_partialVirtualDiagramReindexIso_hom_comp 𝒜 k hΓ B n h)
+  rw [NatTrans.comp_app, IntervalDiagram.totalMap_comp, HomologicalComplex.extendMap_comp] at e
+  have e' : HomologicalComplex.extendMap (IntervalDiagram.totalMap
+        (((n * (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).negOnePow •
+          (𝒜.partialVirtualChainDiagramIso k hΓ d' d B).hom).app K))
+        (ComplexShape.embeddingUpIntLE (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) =
+      ((n * (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).negOnePow : ℤ) •
+        HomologicalComplex.extendMap (IntervalDiagram.totalMap
+          ((𝒜.partialVirtualChainDiagramIso k hΓ d' d B).hom.app K))
+          (ComplexShape.embeddingUpIntLE (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) := by
+    rw [NatTrans.app_units_zsmul, Units.smul_def, IntervalDiagram.totalMap_zsmul,
+      HomologicalComplex.extendMap_smul]
+  have hsign : (n * d').negOnePow = (n * d).negOnePow *
+      (n * (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).negOnePow *
+        (n * (d' + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).negOnePow := by
+    rw [← Int.negOnePow_add, ← Int.negOnePow_add]
+    exact (Int.negOnePow_eq_iff _ _).2
+      ⟨-(n * d + n * ∑ α ∈ B, (finrank ℝ (E α) : ℤ)), by rw [← h]; ring⟩
+  -- The composites are typed through the virtual complexes and the flag totals, which agree by
+  -- definition, so the signs are collected in a statement about arbitrary objects.
+  have gen : ∀ {P Q R Z : CochainComplex (ModuleCat.{u} k) ℤ} (a : P ⟶ Q) (b : Q ⟶ R)
+      (y : P ⟶ R) (s : R ⟶ Z) (t ε v w : ℤˣ), a ≫ b = (v : ℤ) • y → t = ε * v * w →
+      t • (y ≫ s) = ε • (a ≫ b ≫ (w • s)) := by
+    intro P Q R Z a b y s t ε v w hab ht
+    rw [reassoc_of% hab, ht, Linear.comp_units_smul, Preadditive.zsmul_comp, ← Units.smul_def,
+      smul_smul, smul_smul, mul_right_comm]
+  rw [virtualComplexReindexIso_hom_app, NatTrans.app_units_zsmul, NatTrans.comp_app,
+    TopCat.KPresheaf.intervalDiagramTotalMap_app,
+    TopCat.KPresheaf.intervalDiagramTotalShiftIso_hom_app]
+  exact gen _ _ _ _ _ _ _ _ (e.trans e') hsign
 
 end TauCeti.ImplicitAtlas.Core
