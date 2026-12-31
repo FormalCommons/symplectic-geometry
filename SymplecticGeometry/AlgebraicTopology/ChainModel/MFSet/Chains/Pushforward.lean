@@ -214,9 +214,9 @@ theorem pushforward_idx {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generat
 /-- The map of the image of a generator under `f` is the map of the generator after the inverse
 of the isomorphism of cells of `f` at its index.
 
-It is a pre-lemma, applied by `simp only [↓pushforward_val_apply]`, as the value lemmas of
-generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
-@[simp↓]
+It is used as a pre-lemma, `simp only [↓pushforward_val_apply]`, as the value lemmas of generators
+are (see `SymplecticGeometry.MFSet.cellMapFamily`). It is not a `simp` lemma, for the reason given
+at `SymplecticGeometry.MFSet.CellMapFamily.faceAt_val_apply`. -/
 theorem pushforward_val_apply {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n)
     (x : Z.cell (f.map g.idx)) :
     (pushforward f g).val x = g.val (inv (f.iso g.idx) x) :=
