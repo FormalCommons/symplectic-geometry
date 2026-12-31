@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CycleCross
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 
 /-!
 # The cross product with a relative cycle on relative cone K-presheaves
@@ -62,6 +63,9 @@ this, and compares the supports of the two cones at `K` and at its image under t
   it is the cross product of the chains of `M`.
 * `SymplecticGeometry.relativeConeKPresheafOfCycleCross_app_f_fst_v`: on the shifted term of `N`
   it is the cross product of the chains of `N`.
+* `SymplecticGeometry.isIso_localHomologyMap_prodSubtypeToSubtypeProd`: the map of local homology
+  that `X × N → univ ×ˢ N` induces, from the support `T × (N ∩ Z K)` to `T × Z K`, is an
+  isomorphism.
 
 ## References
 
@@ -134,6 +138,16 @@ lemma preimage_relativeConeSupportOf_prodSupportOf_subset (K : Compacts W) :
         relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z) K ⊆
       prodSupportOf T (relativeConeSupportOf N Z) K :=
   (preimage_relativeConeSupportOf_prodSupportOf N Z K).subset
+
+/-- The map `H_j(X × N, X × N ∖ T × (N ∩ Z K)) ⟶ H_j(univ ×ˢ N, univ ×ˢ N ∖ T × Z K)` of local
+homology induced by the homeomorphism `X × N → univ ×ˢ N` is an isomorphism. -/
+theorem isIso_localHomologyMap_prodSubtypeToSubtypeProd {A : Type*} [Category* A] [Abelian A]
+    [HasCoproducts.{u} A] (S : A) (K : Compacts W) (j : ℕ) :
+    IsIso (localHomologyMap S (prodSubtypeToSubtypeProd (X := X) N)
+      (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z K) j) := by
+  have h := preimage_relativeConeSupportOf_prodSupportOf (X := X) (T := T) N Z K
+  exact isIso_localHomologyMap_of_isHomeomorph S (isHomeomorph_prodSubtypeToSubtypeProd N)
+    h.subset (h ▸ Set.image_preimage_subset _ _) j
 
 /-- The cross product with `c` on the term of `N` of the relative cone: the morphism from the
 K-presheaf `K ↦ C_(p - •)(N, N ∖ Z K)` to the K-presheaf of the relative chains of `univ ×ˢ N`
