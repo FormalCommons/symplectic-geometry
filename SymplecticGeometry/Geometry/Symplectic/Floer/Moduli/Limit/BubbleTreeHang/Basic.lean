@@ -606,7 +606,8 @@ theorem isPlacedConstLevelsMap_hangConst (u : T.ι → OnePoint ℂ → M)
       (T.hangConst i q hqw S P e hl hleaf p) := by
   refine (isConstLevelsEmbedding_hangConst T i q hqw S P e hl hleaf u V p).isPlacedConstLevelsMap
     fun x r hr ↦ ?_
-  -- the image of `x` is in the full subtree that the graft at `p` adds, and so are its children
+  -- the image of `x` is in the full subtree that the graft at `p` adds, and so are its children;
+  -- this concerns only parents, so any spheres do
   rw [hangConst_apply, ← graftInrEmbedding_apply] at hr
   obtain ⟨r, hr', rfl⟩ := (isFullSubtreeEmbedding_graftInr (T := T.hangSingles i q hqw S)
     (fun _ _ ↦ u i ∞) (fun _ _ _ ↦ u i ∞) p).exists_eq_of_parent_eq_some _ _ hr
