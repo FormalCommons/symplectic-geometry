@@ -78,9 +78,11 @@ open IsManifoldBoundaryPair in
 /-- **The right side of the footprint compatibility of the boundary normal isomorphisms.** For
 `I ⊆ J` and a boundary face `s`, write `σ' = σ.boundaryStratification`, `D'` and
 `D = Y_J^s ↓∩ C_IJ` for the parts of the slices of the boundary atlas and of `𝒜` in the closed
-strata `Y'_J` and `Y_J^s` of `s`, `i' : D' → Y'_J` for the inclusion, `ι'_J : Y'_J → X'_J^reg`
-for the inclusion, `ψ' : D' → Y'_I` for the footprint map,
-`φ = boundaryRegStratumSliceHomeomorph h s : D' ≃ₜ D`, `L = k ⊗ o_s` and `Λ = k ⊗ o(E_(J∖I))`.
+strata `Y'_J` and `Y_J^s` of `s`, `i' : D' → Y'_J`, `i : D → Y_J^s` and
+`ι'_J : Y'_J → X'_J^reg` for the inclusions, `ψ' : D' → Y'_I` for the footprint map,
+`φ = boundaryRegStratumSliceHomeomorph h s : D' ≃ₜ D`,
+`φ_K = boundaryRegStratumIicHomeomorph K s : Y'_K ≃ₜ Y_K^s` for `K = I, J`, `L = k ⊗ o_s` and
+`Λ = k ⊗ o(E_(J∖I))`.
 
 The right side of the field `normalIso_footprintMap` for `σ'` with the lines `o_s` and the
 isomorphisms `o.boundaryNormalIso`, that is the swap of the twists by `Λ` and `L`, the twist by
