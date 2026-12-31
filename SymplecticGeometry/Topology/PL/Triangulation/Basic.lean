@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.MapEquiv
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Vertex
 public import SymplecticGeometry.Order.Basic
+import SymplecticGeometry.Logic.Equiv.Basic
 import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
@@ -960,7 +961,7 @@ theorem coe_ofMap {N' : Type u} [TopologicalSpace N'] (s : OrderedTriangulation 
 theorem stratum_symm_apply {I J : Type*} [LE I] [LE J] {stratum : M → I} {stratum' : N → J}
     {φ : PLHomeomorph s t} {e : I ≃o J} (h : ∀ x, stratum' (φ x) = e (stratum x)) (y : N) :
     stratum (φ.symm y) = e.symm (stratum' y) := by
-  rw [OrderIso.eq_symm_apply, ← h, PLHomeomorph.apply_symm_apply]
+  simpa using Equiv.symm_apply_comm_of_apply_comm φ.toHomeomorph.toEquiv e.toEquiv h y
 
 end PLHomeomorph
 
