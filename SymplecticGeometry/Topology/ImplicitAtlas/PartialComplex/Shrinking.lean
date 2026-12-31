@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Boundary
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Deformation
@@ -125,6 +126,17 @@ def deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
   deformationPairPresheafHom OrderHom.id OrderHom.id I hJB (S.deformationEmbedding I hJB)
     S.deformationEmbedding_deformationAction
     (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB)
+
+/-- The map of deformation pairs of a shrinking is the map of pairs along supports
+(`TauCeti.ImplicitAtlas.supportPairPresheafHom`) induced by the embedding of deformation spaces,
+for the supports `K ↦ Z_K` on both sides. -/
+theorem deformationPairHom_eq_supportPairPresheafHom (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) :
+    S.deformationPairHom I hJB = supportPairPresheafHom (S.deformationEmbedding I hJB)
+      S.deformationEmbedding_deformationAction
+      (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB) :=
+  -- The supports `Z.comp OrderHom.id` of `deformationPairPresheafHom_def` are `Z` by definition.
+  deformationPairPresheafHom_def ..
 
 /-- The components of the map of deformation pairs are the maps of pairs induced by the embedding
 of deformation spaces. -/
@@ -357,15 +369,11 @@ theorem boundaryPairHom_comp_boundaryPairInclusion (I : Finset A) {J B : Finset 
       𝒜'.boundaryPairInclusion I hJB ≫ S.deformationPairHom I hJB := by
   rw [boundaryPairInclusion_eq_supportPairPresheafHom,
     boundaryPairInclusion_eq_supportPairPresheafHom, boundaryPairHom,
-    Core.Shrinking.deformationPairHom]
+    Core.Shrinking.deformationPairHom_eq_supportPairPresheafHom]
   -- Both sides are induced by `p ↦ (e, t, ι_J x)` (`coe_deformationBoundaryEmbedding_apply`).
-  -- The supports of `deformationPairPresheafHom_def` are those of the goal composed with the
-  -- identity only by definition, so `rw` cannot use it; it is applied as a term.
   exact (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
     (ContinuousMap.ext S.coe_deformationBoundaryEmbedding_apply)).trans
-      (supportPairPresheafHom_comp_supportPairPresheafHom.symm.trans
-        (congrArg (_ ≫ ·)
-          (deformationPairPresheafHom_def (φ₁ := OrderHom.id) (φ₂ := OrderHom.id) ..).symm))
+      supportPairPresheafHom_comp_supportPairPresheafHom.symm
 
 /-- **The map of physical boundary pairs commutes with their comparisons**
 (`TauCeti.ImplicitAtlasWithBoundary.boundaryPairArrow`), for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`. -/
