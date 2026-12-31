@@ -37,6 +37,10 @@ different categories, `ModuleCat.{v} (ULift ℤ)` and `ModuleCat.{max v u} R`.
   the identification `TopCat.toSSetUliftIso` of the lifted singular simplicial set with that of
   the lifted space; on simplices `TopCat.map_ιChainComplex_uliftIntCastChainMap_f`, natural by
   `TopCat.mapHomologicalComplex_map_singularChains_map_comp_uliftIntCastChainMap`.
+* `SSet.homologyMap_uliftIntCastChainMap`, `TopCat.homologyMap_uliftIntCastChainMap`: on
+  homology, the change of universe and of coefficients is the comparison of homology across
+  universes (`SSet.uliftHomologyIso`, `TopCat.uliftSingularHomologyIso`) followed by the change of
+  coefficients `SSet.restrictScalarsHomologyMap` along `ModuleCat.uliftIntCastToRestrictScalars R`.
 * `TopCat.uliftIntCastChainsHom R X n`: the same map on `n`-chains, as an additive map from the
   integral `n`-chains of `X` to the `n`-chains of the lift of `X` with coefficients in `R`.
 * `TopCat.uliftIntCastChainsHom_simplexChain`: it sends a simplex `σ` with coefficient `m` to
@@ -131,6 +135,29 @@ theorem mapHomologicalComplex_map_chainComplexMap_comp_uliftIntCastChainMap {X Y
   simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f, Category.assoc]
   rw [chainComplexMap_f_restrictScalarsChainMap]
 
+open HomologicalComplex in
+/-- On homology, the change of universe and of coefficients of simplicial chains is the
+comparison `SSet.uliftHomologyIso` of the homology of `X` with that of its universe lift, followed
+by the change of coefficients `SSet.restrictScalarsHomologyMap` along
+`ModuleCat.uliftIntCastToRestrictScalars R`: here the homology of the lifted complex is identified
+with the lift of the homology, and that of the restricted complex with the restriction of the
+homology. -/
+@[reassoc]
+theorem homologyMap_uliftIntCastChainMap (X : SSet.{v}) (n : ℕ) :
+    ((ModuleCat.uliftFunctor.{u} (ULift.{v} ℤ)).mapHomologicalComplexCompHomologyFunctorIso
+          (.down ℕ) n).inv.app (X.chainComplex (ModuleCat.of (ULift.{v} ℤ) (ULift.{v} ℤ))) ≫
+        homologyMap (uliftIntCastChainMap R X) n ≫
+        (Functor.mapHomologicalComplexCompHomologyFunctorIso
+          (ModuleCat.restrictScalars (ULift.intCastRingHom R)) (.down ℕ) n).hom.app
+          ((uliftFunctor.{u}.obj X).chainComplex (ModuleCat.of R R)) =
+      (X.uliftHomologyIso (ModuleCat.of (ULift.{v} ℤ) (ULift.{v} ℤ)) n).hom ≫
+        restrictScalarsHomologyMap (ULift.intCastRingHom R)
+          (ModuleCat.uliftIntCastToRestrictScalars.{v, u} R) (uliftFunctor.{u}.obj X) n := by
+  rw [uliftIntCastChainMap_def, HomologicalComplex.homologyMap_comp,
+    HomologicalComplex.homologyMap_comp, uliftHomologyIso_hom,
+    homologyMapCoefficientsIso_hom, restrictScalarsHomologyMap_def]
+  simp only [Category.assoc]
+
 end SSet
 
 namespace TopCat
@@ -148,7 +175,7 @@ def uliftIntCastChainMap (X : TopCat.{v}) :
         ((singularChains R).obj (uliftFunctor.{u}.obj X)) :=
   SSet.uliftIntCastChainMap R (toSSet.obj X) ≫
     ((ModuleCat.restrictScalars (ULift.intCastRingHom R)).mapHomologicalComplex _).map
-      (SSet.chainComplexMap (toSSetUliftIso X).inv (ModuleCat.of R R))
+      (SSet.chainComplexMap (toSSetUliftIso.{v, u} X).inv (ModuleCat.of R R))
 
 /-- The change of universe and of coefficients of singular chains is the simplicial one on the
 singular simplicial set, followed by the identification `TopCat.toSSetUliftIso`. -/
@@ -271,6 +298,40 @@ theorem singularChains_map_f_uliftIntCastChainsHom {X Y : TopCat.{v}} (g : X ⟶
   -- The naturality square of `TopCat.uliftIntCastChainMap`, in degree `n`, applied to `ULift.up c`.
   (congrArg (fun φ ↦ (φ.f n).hom (ULift.up c))
     (mapHomologicalComplex_map_singularChains_map_comp_uliftIntCastChainMap R g)).symm
+
+open HomologicalComplex in
+/-- On homology, the change of universe and of coefficients of singular chains is the comparison
+`TopCat.uliftSingularHomologyIso` of the homology of `X` with that of its universe lift, followed
+by the change of coefficients `SSet.restrictScalarsHomologyMap` along
+`ModuleCat.uliftIntCastToRestrictScalars R`: here the homology of the lifted complex is identified
+with the lift of the homology, and that of the restricted complex with the restriction of the
+homology. -/
+theorem homologyMap_uliftIntCastChainMap (X : TopCat.{v}) (n : ℕ) :
+    ((ModuleCat.uliftFunctor.{u} (ULift.{v} ℤ)).mapHomologicalComplexCompHomologyFunctorIso
+          (.down ℕ) n).inv.app ((singularChains (ULift.{v} ℤ)).obj X) ≫
+        homologyMap (uliftIntCastChainMap R X) n ≫
+        (Functor.mapHomologicalComplexCompHomologyFunctorIso
+          (ModuleCat.restrictScalars (ULift.intCastRingHom R)) (.down ℕ) n).hom.app
+          ((singularChains R).obj (uliftFunctor.{u}.obj X)) =
+      (X.uliftSingularHomologyIso (ModuleCat.of (ULift.{v} ℤ) (ULift.{v} ℤ)) n).hom ≫
+        SSet.restrictScalarsHomologyMap (ULift.intCastRingHom R)
+          (ModuleCat.uliftIntCastToRestrictScalars.{v, u} R)
+          (toSSet.obj (uliftFunctor.{u}.obj X)) n := by
+  have key := (Functor.mapHomologicalComplexCompHomologyFunctorIso
+    (ModuleCat.restrictScalars (ULift.intCastRingHom R)) (.down ℕ) n).hom.naturality
+      (SSet.chainComplexMap (toSSetUliftIso.{v, u} X).inv (ModuleCat.of R R))
+  simp only [Functor.comp_map, homologyFunctor_map] at key
+  -- The two sides are written with `TauCeti.singularChains` and with chains of `toSSet.obj _`,
+  -- which agree only by unfolding `Functor.obj`, so the steps are glued by unification.
+  refine Eq.trans (congrArg (_ ≫ ·) ((congrArg (· ≫ _) (HomologicalComplex.homologyMap_comp
+      (SSet.uliftIntCastChainMap R (toSSet.obj X)) _ n)).trans
+      ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) key))))
+    ((SSet.homologyMap_uliftIntCastChainMap_assoc R (toSSet.obj X) n _).trans ?_)
+  rw [uliftSingularHomologyIso_hom, Category.assoc, SSet.restrictScalarsHomologyMap_naturality,
+    SSet.homologyMap]
+  -- The two sides differ only in how a universe level of `HomologicalComplex.homologyMap` is
+  -- written, `max (u + 1) (v + 1)` against `max (max (u + 1) (v + 1)) v`.
+  rfl
 
 section RestrictScalars
 
