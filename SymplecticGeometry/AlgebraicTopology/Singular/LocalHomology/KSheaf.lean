@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
+import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 
 /-!
 # The local homology K-presheaf under homeomorphisms and open embeddings
@@ -258,14 +259,9 @@ lemma localHomologyKSheafPushforwardIso_hom_comp {Z : Type w} [TopologicalSpace 
       (TopCat.KSheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
           (localHomologyKSheafPushforwardIso R f hf k hF hG).hom ≫
         (localHomologyKSheafPushforwardIso R g hg k hG hH).hom := by
-  have hmap : ((TopCat.KSheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
-      (localHomologyKSheafPushforwardIso R f hf k hF hG).hom).hom =
-      (TopCat.KPresheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
-        (localHomologyKSheafPushforwardIso R f hf k hF hG).hom.hom := by
-    ext K : 2
-    rw [TopCat.KSheaf.pushforward_map_hom_app, TopCat.KPresheaf.pushforward_map_app]
   refine ObjectProperty.hom_ext _ ?_
-  rw [ObjectProperty.FullSubcategory.comp_hom, hmap, localHomologyKSheafPushforwardIso_hom_hom,
+  rw [ObjectProperty.FullSubcategory.comp_hom, TopCat.KSheaf.pushforward_map_hom,
+    localHomologyKSheafPushforwardIso_hom_hom,
     localHomologyKSheafPushforwardIso_hom_hom, localHomologyKSheafPushforwardIso_hom_hom]
   -- `erw`: the objects of the K-presheaves are written through those of the K-sheaves
   erw [localHomologyKPresheafPushforwardIso_hom_comp R f hf g hg]

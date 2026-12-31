@@ -49,7 +49,8 @@ the same description of the comparison morphism
 * The lemma
 `pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`
   in `TopCat.Sheaf`: `G` moved past the inverse base change isomorphism of a square of
-  homeomorphisms.
+  homeomorphisms, and `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_app_sheafCompose`,
+  the same solved for `G` applied to that isomorphism.
 * `TopCat.Sheaf.pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`:
   the base change isomorphisms of three squares of homeomorphisms, pasted through `G`.
 
@@ -228,6 +229,27 @@ theorem
     Iso.inv_hom_id_app]
   erw [CategoryTheory.Functor.map_id, Category.id_comp]
 
+/-- **`G` moved past the inverse base change isomorphism, solved for `G` applied to it.** For
+homeomorphisms `H : Y' ≅ Y` and `H' : X' ≅ X`, maps `f' : X' ⟶ Y'` and `f : X ⟶ Y` with
+`f' ≫ H = H' ≫ f`, a functor `G` as in the lemma above and a sheaf `F` on `Y'`: the pushforward
+along `H'` of `G ∘ f'^* F ≅ f'^* (G ∘ F)`, the inverse base change isomorphism
+`H'_* f'^* (G ∘ F) ≅ f^* H_* (G ∘ F)` and the pullback along `f` of `H_* (G ∘ F) ≅ G ∘ H_* F`
+compose to the move of `G` past `H'_*`, `G` applied to the inverse base change isomorphism at
+`F`, and the isomorphism `G ∘ f^* H_* F ≅ f^* (G ∘ H_* F)`. -/
+@[reassoc]
+theorem pullbackPushforwardBaseChangeIsoOfIso_inv_app_sheafCompose
+    (h : f' ≫ H.hom = H'.hom ≫ f) (F : Y'.Sheaf A) :
+    (pushforward B H'.hom).map ((pullbackSheafComposeIso G f').inv.app F) ≫
+        (pullbackPushforwardBaseChangeIsoOfIso B H H' h).inv.app ((sheafCompose _ G).obj F) ≫
+        (pullback B f).map (pushforwardSheafComposeIso G H.hom F).inv =
+      (pushforwardSheafComposeIso G H'.hom ((pullback A f').obj F)).inv ≫
+        (sheafCompose _ G).map ((pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.app F) ≫
+        (pullbackSheafComposeIso G f).inv.app ((pushforward A H.hom).obj F) := by
+  rw [reassoc_of% (
+  pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
+      G H H' h), ← Functor.map_comp, Iso.hom_inv_id,
+    CategoryTheory.Functor.map_id, Category.comp_id]
+
 end ComposeIso
 
 section PasteIso
@@ -291,27 +313,14 @@ theorem pushforwardSheafComposeIso_inv_comp_pullbackPushforwardBaseChangeIsoOfIs
     -- which `rw` does not unfold
     erw [CategoryTheory.Functor.map_id]
     exact (Category.comp_id _).symm
-  have hS' :
-      (pushforward B Φ.hom).map ((pullbackSheafComposeIso G a').inv.app ((pullback A jV').obj F)) ≫
-      (pullbackPushforwardBaseChangeIsoOfIso B Φ' Φ ha).inv.app
-        ((sheafCompose _ G).obj ((pullback A jV').obj F)) ≫
-      (pullback B a).map (pushforwardSheafComposeIso G Φ'.hom ((pullback A jV').obj F)).inv =
-      (pushforwardSheafComposeIso G Φ.hom _).inv ≫
-        (sheafCompose _ G).map ((pullbackPushforwardBaseChangeIsoOfIso A Φ' Φ ha).inv.app _) ≫
-        (pullbackSheafComposeIso G a).inv.app _ := by
-    rw [reassoc_of% (
-  pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
-      G Φ' Φ ha), ← Functor.map_comp, Iso.hom_inv_id]
-    -- `erw`: the identity sits at an object written through a composite functor
-    erw [CategoryTheory.Functor.map_id, Category.comp_id]
   rw [← Functor.map_comp_assoc, key]
   simp only [Functor.map_comp, Category.assoc]
   have hN := pullbackSheafComposeIso_inv_naturality G (f := a)
     ((pullbackPushforwardBaseChangeIsoOfIso A Ψ Φ' hb).inv.app F)
   -- `erw`: the goal writes `Φ'_* jV'^* F` as `(jV'^* ⋙ Φ'_*).obj F`
   erw [← hN]
-  rw [pushforwardSheafComposeIso_inv_naturality_assoc]
-  erw [reassoc_of% hS']
+  rw [pushforwardSheafComposeIso_inv_naturality_assoc,
+    pullbackPushforwardBaseChangeIsoOfIso_inv_app_sheafCompose_assoc]
   -- the two sides differ only in objects written through composite functors
   rfl
 
