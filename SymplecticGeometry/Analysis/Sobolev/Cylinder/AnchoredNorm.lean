@@ -181,6 +181,8 @@ theorem neckWeight_def (δ L s : ℝ) : neckWeight δ L s = Real.exp (δ * min s
 theorem neckWeight_pos (δ L s : ℝ) : 0 < neckWeight δ L s :=
   Real.exp_pos _
 
+/-- The neck weight is continuous in `s`. -/
+@[continuity, fun_prop]
 theorem continuous_neckWeight (δ L : ℝ) : Continuous (neckWeight δ L) := by
   simp only [funext (neckWeight_def δ L)]
   fun_prop

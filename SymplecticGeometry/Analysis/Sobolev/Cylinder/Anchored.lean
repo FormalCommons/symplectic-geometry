@@ -39,9 +39,10 @@ one-dimensional bounds behind the weighted norms on the ends and necks of a glue
   `‖e^{δ s} (f - f b)‖_{Lᵖ[a, b]} ≤ δ⁻¹ ‖e^{δ s} f'‖_{Lᵖ[a, b]}`, with a constant independent of
   `b - a`.
 * `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_left_le`: the mirror bound towards `a`,
-  `‖e^{δ (b - s)} (f - f a)‖_{Lᵖ[a, b]} ≤ δ⁻¹ ‖e^{δ (b - s)} f'‖_{Lᵖ[a, b]}`. On a neck `[0, L]`
-  the two bounds, on `[0, L/2]` and on `[L/2, L]`, give the bound towards the middle circle with
-  the weight `e^{δ min (s, L - s)}`.
+  `‖e^{δ (b - s)} (f - f a)‖_{Lᵖ[a, b]} ≤ δ⁻¹ ‖e^{δ (b - s)} f'‖_{Lᵖ[a, b]}`.
+* `SymplecticGeometry.eLpNorm_neckWeight_smul_sub_le`: on a neck `[0, L]`, the bound towards the
+  middle, `‖w(s) (f s - f (L / 2))‖_{Lʳ[0, L]} ≤ 2 δ⁻¹ ‖w(s) f'‖_{Lʳ[0, L]}` for the weight
+  `w = SymplecticGeometry.neckWeight δ L`, with a constant independent of `L`.
 * `SymplecticGeometry.eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le`: on the neck
   `[0, L] × [0, 1]`, for a `C¹` map `ξ` with circle means `m s = ∫₀¹ ξ (s, t) dt`,
   `‖w(s) (m s - m (L / 2))‖_{Lʳ} ≤ 2 δ⁻¹ ‖w(s) ∂s ξ‖_{Lʳ}` for the weight
@@ -68,12 +69,14 @@ The limit at `∞` exists because `f'` is integrable on `[a, ∞)`, by Hölder's
 `e^{δ s} f'(s)` in `Lᵖ` and `e^{-δ s}` in `Lᵖ'`, `p'` the conjugate exponent.
 
 On the neck, the circle mean `m` is `C¹` with `m' (s) = ∫₀¹ ∂s ξ (s, t) dt`, by differentiation
-under the integral sign. The two interval bounds above, on `[0, L/2]` and on `[L/2, L]`, bound
-the weighted norm of `m - m (L / 2)` on `[0, L]` by `2 δ⁻¹` times that of `m'`, since the measure
-of `[0, L]` is at most the sum of the measures of the halves. A function of `s` alone has the same
-norm on the neck as on `[0, L]`, and averaging over the circle does not increase the `Lʳ` norm
-(Tau Ceti's `MeasureTheory.eLpNorm_integral_prod_left_le`), which compares the norm of `m'` with
-that of `∂s ξ`.
+under the integral sign. The bound towards the middle of `[0, L]` comes from the two interval
+bounds above, on `[0, L/2]` and on `[L/2, L]`, where the neck weight is `e^{δ s}` and
+`e^{δ (L - s)}`: the measure of `[0, L]` is at most the sum of those of the halves, whence the
+factor `2`. Applied to `m`, it bounds the weighted norm of `m - m (L / 2)` on `[0, L]` by
+`2 δ⁻¹` times that of `m'`. A function of `s` alone has the same norm on the neck as on
+`[0, L]`, and averaging over the circle does not increase the `Lʳ` norm (Tau Ceti's
+`MeasureTheory.eLpNorm_integral_prod_left_le`), which compares the norm of `m'` with that of
+`∂s ξ`.
 
 ## References
 
@@ -262,6 +265,52 @@ theorem tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top {δ : ℝ} (hδ : 0 <
   filter_upwards [eventually_ge_atTop a] with b hb
   rw [id_eq, (hf b hb).integral_deriv_eq_sub_of_finiteDimensional, add_sub_cancel]
 
+/-! ### The bound towards the middle circle of a neck -/
+
+omit [FiniteDimensional ℝ E] in
+/-- One half of the neck bound: on a subinterval `[a, b]` of `[0, L]` where the neck weight agrees
+with a weight `g`, a bound with the weight `g` on `[a, b]` gives the same bound with the neck
+weight, its right side taken on all of `[0, L]`. -/
+private lemma eLpNorm_neckWeight_smul_le_of_eqOn {δ L a b : ℝ} (hab : Icc a b ⊆ Icc 0 L)
+    {g : ℝ → ℝ} (hg : EqOn (neckWeight δ L) g (Icc a b)) {r C : ℝ≥0∞} {u v : ℝ → E}
+    (h : eLpNorm (fun s ↦ g s • u s) r (volume.restrict (Icc a b)) ≤
+      C * eLpNorm (fun s ↦ g s • v s) r (volume.restrict (Icc a b))) :
+    eLpNorm (fun s ↦ neckWeight δ L s • u s) r (volume.restrict (Icc a b)) ≤
+      C * eLpNorm (fun s ↦ neckWeight δ L s • v s) r (volume.restrict (Icc 0 L)) := by
+  have heq : ∀ᵐ s ∂volume.restrict (Icc a b), neckWeight δ L s = g s :=
+    ae_restrict_of_forall_mem measurableSet_Icc hg
+  rw [eLpNorm_congr_ae (g := fun s ↦ g s • u s) (heq.mono fun s hs ↦ by simp only [hs])]
+  refine h.trans (mul_le_mul_right (le_of_eq_of_le ?_ (eLpNorm_mono_measure _
+    (Measure.restrict_mono hab le_rfl))) _)
+  exact eLpNorm_congr_ae (heq.mono fun s hs ↦ by simp only [hs])
+
+/-- **Hardy bound towards the middle circle of a neck**: for `δ > 0`, `1 ≤ r ≤ ∞` and a map
+`f : ℝ → E` that is absolutely continuous on every interval,
+`‖w(s) (f s - f (L / 2))‖_{Lʳ[0, L]} ≤ 2 δ⁻¹ ‖w(s) f'(s)‖_{Lʳ[0, L]}` for the weight
+`w = neckWeight δ L`. The constant does not depend on `L`. -/
+theorem eLpNorm_neckWeight_smul_sub_le {δ : ℝ} (hδ : 0 < δ) {r : ℝ≥0∞} (hr : 1 ≤ r) {L : ℝ}
+    {f : ℝ → E} (hf : ∀ a b, AbsolutelyContinuousOnInterval f a b) :
+    eLpNorm (fun s ↦ neckWeight δ L s • (f s - f (L / 2))) r (volume.restrict (Icc 0 L)) ≤
+      ENNReal.ofReal (2 * δ⁻¹) *
+        eLpNorm (fun s ↦ neckWeight δ L s • deriv f s) r (volume.restrict (Icc 0 L)) := by
+  rcases lt_or_ge L 0 with hL | hL
+  · rw [Icc_eq_empty (by linarith), Measure.restrict_empty, eLpNorm_measure_zero]
+    exact zero_le
+  -- On the left half the weight is `e^{δ s}`, on the right half it is `e^{δ (L - s)}`.
+  have h₁ := eLpNorm_neckWeight_smul_le_of_eqOn (Icc_subset_Icc_right (by linarith : L / 2 ≤ L))
+    (fun s hs ↦ by rw [neckWeight_def, min_eq_left (by linarith [hs.2])])
+    (eLpNorm_exp_mul_smul_sub_right_le hδ (hf 0 (L / 2)) hr)
+  have h₂ := eLpNorm_neckWeight_smul_le_of_eqOn (Icc_subset_Icc_left (by linarith : 0 ≤ L / 2))
+    (fun s hs ↦ by rw [neckWeight_def, min_eq_right (by linarith [hs.1])])
+    (eLpNorm_exp_mul_smul_sub_left_le hδ (hf (L / 2) L) hr)
+  calc _ ≤ eLpNorm (fun s ↦ neckWeight δ L s • (f s - f (L / 2))) r
+        (volume.restrict (Icc 0 (L / 2)) + volume.restrict (Icc (L / 2) L)) := by
+        rw [← Icc_union_Icc_eq_Icc (by linarith : (0 : ℝ) ≤ L / 2) (by linarith : L / 2 ≤ L)]
+        exact eLpNorm_mono_measure _ (Measure.restrict_union_le _ _)
+    _ ≤ _ := (eLpNorm_add_measure_le _ hr).trans (add_le_add h₁ h₂)
+    _ = _ := by
+        rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat, two_mul, add_mul]
+
 /-! ### The circle means on a neck -/
 
 /-- **Hardy bound for the circle means on a neck**: for `δ > 0`, `1 ≤ r ≤ ∞` and a `C¹` map `ξ`,
@@ -280,14 +329,16 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
     (TauCeti.hasDerivAt_intervalIntegral_of_contDiffOn isOpen_univ hξ.contDiffOn
       (subset_univ _)).2
   have hmc : ContDiff ℝ 1 m := hξ.parametric_intervalIntegral
-  have hw := continuous_neckWeight δ L
   have hlhs : (fun z : ℝ × ℝ ↦ neckWeight δ L z.1 •
       (TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) - neckMean L ξ)) =
       fun z ↦ neckWeight δ L z.1 • (m z.1 - m (L / 2)) := by
     funext z
     rw [TauCeti.StripSobolev.sliceAverage_apply, neckMean_eq_integral]
+  have hmeas : Continuous fun s ↦ neckWeight δ L s • (m s - m (L / 2)) := by
+    have := hmc.continuous
+    fun_prop
   rw [hlhs, eLpNorm_comp_fst_neckMeasure (g := fun s ↦ neckWeight δ L s • (m s - m (L / 2)))
-    ((hw.smul (hmc.continuous.sub continuous_const)).aestronglyMeasurable)]
+    hmeas.aestronglyMeasurable]
   -- The right side dominates the weighted norm of `deriv m` on `[0, L]`, by Minkowski's
   -- integral inequality on the circle.
   have hrhs : eLpNorm (fun s ↦ neckWeight δ L s • deriv m s) r (volume.restrict (Icc 0 L)) ≤
@@ -299,55 +350,8 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
     funext s
     rw [(hm s).deriv, intervalIntegral.integral_of_le zero_le_one, integral_Icc_eq_integral_Ioc,
       ← integral_smul]
-  rcases lt_or_ge L 0 with hL | hL
-  · rw [Icc_eq_empty (by linarith), Measure.restrict_empty, eLpNorm_measure_zero]
-    exact zero_le
-  refine le_trans ?_ (mul_le_mul_right hrhs _)
-  have hac : ∀ a b, AbsolutelyContinuousOnInterval m a b := fun _ _ ↦
-    hmc.contDiffOn.absolutelyContinuousOnInterval
-  -- The bound on the left half `[0, L / 2]`, where the weight is `e^{δ s}`.
-  have h₁ : eLpNorm (fun s ↦ neckWeight δ L s • (m s - m (L / 2))) r
-      (volume.restrict (Icc 0 (L / 2))) ≤ ENNReal.ofReal δ⁻¹ *
-        eLpNorm (fun s ↦ neckWeight δ L s • deriv m s) r (volume.restrict (Icc 0 L)) := by
-    have heq : ∀ᵐ s ∂volume.restrict (Icc 0 (L / 2)), neckWeight δ L s = rexp (δ * s) :=
-      ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ by
-        rw [neckWeight_def, min_eq_left (by linarith [hs.2])]
-    calc _ = eLpNorm (fun s ↦ rexp (δ * s) • (m s - m (L / 2))) r
-          (volume.restrict (Icc 0 (L / 2))) :=
-          eLpNorm_congr_ae (heq.mono fun s hs ↦ by simp only [hs])
-      _ ≤ ENNReal.ofReal δ⁻¹ * eLpNorm (fun s ↦ rexp (δ * s) • deriv m s) r
-          (volume.restrict (Icc 0 (L / 2))) := eLpNorm_exp_mul_smul_sub_right_le hδ (hac _ _) hr
-      _ = ENNReal.ofReal δ⁻¹ * eLpNorm (fun s ↦ neckWeight δ L s • deriv m s) r
-          (volume.restrict (Icc 0 (L / 2))) := by
-          exact congrArg _ (eLpNorm_congr_ae (heq.mono fun s hs ↦ by simp only [hs])).symm
-      _ ≤ _ := by
-          gcongr
-          linarith
-  -- The bound on the right half `[L / 2, L]`, where the weight is `e^{δ (L - s)}`.
-  have h₂ : eLpNorm (fun s ↦ neckWeight δ L s • (m s - m (L / 2))) r
-      (volume.restrict (Icc (L / 2) L)) ≤ ENNReal.ofReal δ⁻¹ *
-        eLpNorm (fun s ↦ neckWeight δ L s • deriv m s) r (volume.restrict (Icc 0 L)) := by
-    have heq : ∀ᵐ s ∂volume.restrict (Icc (L / 2) L), neckWeight δ L s = rexp (δ * (L - s)) :=
-      ae_restrict_of_forall_mem measurableSet_Icc fun s hs ↦ by
-        rw [neckWeight_def, min_eq_right (by linarith [hs.1])]
-    calc _ = eLpNorm (fun s ↦ rexp (δ * (L - s)) • (m s - m (L / 2))) r
-          (volume.restrict (Icc (L / 2) L)) :=
-          eLpNorm_congr_ae (heq.mono fun s hs ↦ by simp only [hs])
-      _ ≤ ENNReal.ofReal δ⁻¹ * eLpNorm (fun s ↦ rexp (δ * (L - s)) • deriv m s) r
-          (volume.restrict (Icc (L / 2) L)) := eLpNorm_exp_mul_smul_sub_left_le hδ (hac _ _) hr
-      _ = ENNReal.ofReal δ⁻¹ * eLpNorm (fun s ↦ neckWeight δ L s • deriv m s) r
-          (volume.restrict (Icc (L / 2) L)) := by
-          exact congrArg _ (eLpNorm_congr_ae (heq.mono fun s hs ↦ by simp only [hs])).symm
-      _ ≤ _ := by
-          gcongr
-          linarith
-  calc _ ≤ eLpNorm (fun s ↦ neckWeight δ L s • (m s - m (L / 2))) r
-        (volume.restrict (Icc 0 (L / 2)) + volume.restrict (Icc (L / 2) L)) := by
-        rw [← Icc_union_Icc_eq_Icc (by linarith : (0 : ℝ) ≤ L / 2) (by linarith : L / 2 ≤ L)]
-        exact eLpNorm_mono_measure _ (Measure.restrict_union_le _ _)
-    _ ≤ _ := (eLpNorm_add_measure_le _ hr).trans (add_le_add h₁ h₂)
-    _ = _ := by
-        rw [ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat, two_mul, add_mul]
+  exact (eLpNorm_neckWeight_smul_sub_le hδ hr fun _ _ ↦
+    hmc.contDiffOn.absolutelyContinuousOnInterval).trans (mul_le_mul_right hrhs _)
 
 end SymplecticGeometry
 
