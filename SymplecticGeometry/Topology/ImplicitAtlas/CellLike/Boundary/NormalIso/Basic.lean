@@ -277,11 +277,8 @@ theorem isHom_boundaryNormalIso_hom :
           (σ.boundaryStratification.regStratumIic I s)
           (σ.boundaryStratification.mapsTo_regLocusAct_regStratumIic I s)))
       (o.boundaryNormalIso I s).hom := by
-  rw [← IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff]
   let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
   let := 𝒜.regLocusChartedSpace I
-  let := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
   set e' := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusOrientationSheafEquivariantStructure
     k I
   set eX := 𝒜.regLocusOrientationSheafEquivariantStructure k I
@@ -308,7 +305,8 @@ theorem isHom_boundaryNormalIso_hom :
   have h4 := IsHom.pullbackSheafComposeIso_inv_app_twist (eX.restrict _ hY)
     (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))
     (f := (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom) hφ
-  have h5 := (o.normalIso_isHom I s).pullback
+  have h5 := ((IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff _ _ _).mp
+    (o.normalIso_isHom I s)).pullback
     (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom hφ
   -- the transport of the orientation sheaves of the closed strata
   have h6 :=
@@ -319,11 +317,8 @@ theorem isHom_boundaryNormalIso_hom :
   simp only [comap_id] at h6
   simp only [EquivariantStructure.restrict_def] at h1 h3 h4 h5
   have key := h1.comp (((h2.comp h3).twist _).comp (h4.comp (h5.comp h6)))
-  rw [EquivariantStructure.restrict_def]
-  convert key using 1
-  rw [boundaryNormalIso_hom]
-  simp only [Functor.map_comp, Category.assoc, eqToHom_map, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
+  rw [EquivariantStructure.restrict_def, boundaryNormalIso_hom]
+  exact key
 
 end Orientation
 
