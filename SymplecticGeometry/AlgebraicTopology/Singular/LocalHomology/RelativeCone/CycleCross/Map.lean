@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCross
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
 
 /-!
@@ -65,18 +65,13 @@ variable {C : Type*} [Category* C] [Abelian C] [MonoidalCategory C] [MonoidalPre
   (hN : MapsTo g N N') {W : TopCat.{u}} {Z : Compacts W →o Set M} {Z' : Compacts W →o Set M'}
   (hZ : ∀ K, g ⁻¹' Z' K ⊆ Z K) (p : ℤ)
 
-include hN in
-/-- If `g` sends `N` into `N'`, then `f × g` sends `univ ×ˢ N` into `univ ×ˢ N'`. -/
-lemma mapsTo_prodMap_univ_prod : MapsTo (f.prodMap g) (univ ×ˢ N) (univ ×ˢ N') :=
-  (mapsTo_univ f univ).prodMap hN
-
 /-- The cross products with `c` and with `f_* c` on the terms of `N` and of `N'` commute with
 the morphisms of K-presheaves of relative chains induced by the restrictions `N → N'` of `g` and
 `univ ×ˢ N → univ ×ˢ N'` of `f × g`. -/
 @[reassoc]
 theorem relativeConeSupportOfCycleCross_comp_localChainKPresheafMap :
     relativeConeSupportOfCycleCross μ c hc N Z p ≫
-        localChainKPresheafMap R ((f.prodMap g).restrictMapsTo (mapsTo_prodMap_univ_prod f g hN))
+        localChainKPresheafMap R ((f.prodMap g).restrictMapsTo (f.mapsTo_prodMap_univ_prod hN))
           (restrictMapsTo_preimage_relativeConeSupportOf_subset _ _
             (preimage_prodMap_prodSupportOf_subset hf hZ)) (b + p) =
       localChainKPresheafMap R (g.restrictMapsTo hN)
@@ -96,9 +91,10 @@ into `N'`, with `g ⁻¹' Z' K ⊆ Z K` for every `K`, the cross product with `c
 morphism of relative cones of `univ ×ˢ N ⊆ X × M` and `univ ×ˢ N' ⊆ X' × M'` induced by `f × g`
 is the morphism of relative cones of `N ⊆ M` and `N' ⊆ M'` induced by `g` followed by the cross
 product with the relative cycle `f_* c` of `(X', X' ∖ T')`. -/
+@[reassoc]
 theorem relativeConeKPresheafOfCycleCross_comp_relativeConeKPresheafOfMap :
     relativeConeKPresheafOfCycleCross μ c hc N Z p ≫
-        relativeConeKPresheafOfMap (f.prodMap g) (mapsTo_prodMap_univ_prod f g hN)
+        relativeConeKPresheafOfMap (f.prodMap g) (f.mapsTo_prodMap_univ_prod hN)
           (preimage_prodMap_prodSupportOf_subset hf hZ) (b + p) R =
       relativeConeKPresheafOfMap g hN hZ p R ≫
         relativeConeKPresheafOfCycleCross μ (c ≫ (localChainMap R₀ f hf).f b)

@@ -89,6 +89,19 @@ lemma localChainMap_id {S T : Set M} (h : ContinuousMap.id M ⁻¹' T ⊆ S) :
   rw [localChainMap_def, localChainRestriction_def R (S := T) (T := S) h]
   exact congrArg (TopPair.singularChainComplexMap · R) (TopPair.hom_ext_of_fst _ (rfl))
 
+/-- The chain map induced by the identity, from the relative chains along `S` to themselves, is
+the identity. -/
+lemma localChainMap_id_self {S : Set M} (h : ContinuousMap.id M ⁻¹' S ⊆ S) :
+    localChainMap R (ContinuousMap.id M) h = 𝟙 _ :=
+  (localChainMap_id R h).trans (localChainRestriction_refl R S)
+
+/-- A morphism into the relative chains of degree `n` along `S`, followed by the component of
+the chain map induced by the identity, is itself. -/
+lemma comp_localChainMap_id_f {S : Set M} (h : ContinuousMap.id M ⁻¹' S ⊆ S) {K : A} {n : ℕ}
+    (x : K ⟶ (localChainComplex R S).X n) :
+    x ≫ (localChainMap R (ContinuousMap.id M) h).f n = x := by
+  rw [localChainMap_id_self, id_f, Category.comp_id]
+
 /-- The chain maps induced by `j` and `j'` compose to the chain map induced by `j' ∘ j`. -/
 @[reassoc (attr := simp)]
 lemma localChainMap_comp {P : Type w} [TopologicalSpace P] (j' : C(N, P)) {S : Set M}
@@ -228,8 +241,7 @@ K-presheaf along `Z` to itself, is the identity. -/
 lemma localChainKPresheafMap_id (hZ : ∀ K, ContinuousMap.id M ⁻¹' Z K ⊆ Z K) (p : ℤ) :
     localChainKPresheafMap R (ContinuousMap.id M) hZ p = 𝟙 _ := by
   ext K : 2
-  exact ((congrArg (extendMap · _) ((localChainMap_id R _).trans
-    (localChainRestriction_refl R _))).trans (extendMap_id _ _))
+  exact (congrArg (extendMap · _) (localChainMap_id_self R _)).trans (extendMap_id _ _)
 
 /-- The morphisms of K-presheaves of relative chains induced by `j` and `j'` compose to the one
 induced by `j' ∘ j`. -/
