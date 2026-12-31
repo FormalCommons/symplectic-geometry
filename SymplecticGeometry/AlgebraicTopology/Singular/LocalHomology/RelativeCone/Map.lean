@@ -229,8 +229,7 @@ theorem relativeConeHomologyZeroTensorIso_hom_naturality :
     relativeConeKPresheafOfCoefficientIso_hom,
     relativeConeKPresheafOfCoefficientMap_naturality]
   ext K : 2
-  simp [relativeConeHomologyZeroTensorIso_hom_app, relativeConeKPresheafOfCoefficientIso_hom,
-    homologyMap_comp]
+  simp [relativeConeHomologyZeroTensorIso_hom_app, homologyMap_comp]
 
 end Flat
 

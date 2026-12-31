@@ -24,17 +24,18 @@ term `C_(p - •)(M, M ∖ Z K)` into the cone induces on `H⁰`, the identifica
 (`SymplecticGeometry.whiskerRight_mappingConeInr_comp_relativeConeHomologyZeroTensorIso_hom`).
 
 The identification is built on chains, for any right exact coproduct-preserving functor `F` of
-coefficients, from the identifications `TauCeti.localChainKPresheafMapCoefficientsIso` and
-`TauCeti.localChainKPresheafCoefficientIso` of K-presheaves of relative chains, in
+coefficients, from the identification `TauCeti.localChainKPresheafMapCoefficientsIso` of
+K-presheaves of relative chains, in
 `SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/LocalChain/MapCoefficients.lean`:
-`SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso` and
-`SymplecticGeometry.relativeConeKPresheafOfCoefficientIso` are the same for relative cones, through
-Tau Ceti's `NatTrans.mappingConeFunctorCompMapHomologicalComplexIso` and the maps of mapping cone
-functors `NatTrans.mappingConeFunctorMapIso`. A morphism of coefficients induces a morphism of
-relative cones in the same way (`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap`, from
-`TauCeti.localChainKPresheafCoefficientMap`), and the isomorphism of an isomorphism of
-coefficients is the morphism of its forward map. All of these commute with the inclusions `inr` of
-the relative chains of `M` into the cones. The identification for `F` is natural in `F`
+`SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso` is the same for relative cones,
+through Tau Ceti's `NatTrans.mappingConeFunctorCompMapHomologicalComplexIso` and the maps of
+mapping cone functors `NatTrans.mappingConeFunctorMapIso`. A morphism of coefficients induces a
+morphism of relative cones in the same way
+(`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap`, from
+`TauCeti.localChainKPresheafCoefficientMap`), and the isomorphism of an isomorphism of coefficients
+(`SymplecticGeometry.relativeConeKPresheafOfCoefficientIso`) is made of the morphisms of its
+forward and inverse maps. All of these commute with the inclusions `inr` of the relative chains
+of `M` into the cones. The identification for `F` is natural in `F`
 (`whiskerLeft_mapHomologicalComplex_comp_relativeConeKPresheafOfMapCoefficientsIso_hom`).
 
 For `F = - ⊗ V`, which is exact since `V` is flat (Tau Ceti's
@@ -221,6 +222,7 @@ def relativeConeKPresheafOfCoefficientIso :
 
 /-- The isomorphism of relative cones induced by an isomorphism of coefficients `e` is the
 morphism induced by `e.hom`. -/
+@[simp]
 lemma relativeConeKPresheafOfCoefficientIso_hom :
     (relativeConeKPresheafOfCoefficientIso N Z p e).hom =
       relativeConeKPresheafOfCoefficientMap N Z p e.hom :=
@@ -228,6 +230,7 @@ lemma relativeConeKPresheafOfCoefficientIso_hom :
 
 /-- The inverse of the isomorphism of relative cones induced by an isomorphism of coefficients `e`
 is the morphism induced by `e.inv`. -/
+@[simp]
 lemma relativeConeKPresheafOfCoefficientIso_inv :
     (relativeConeKPresheafOfCoefficientIso N Z p e).inv =
       relativeConeKPresheafOfCoefficientMap N Z p e.inv :=

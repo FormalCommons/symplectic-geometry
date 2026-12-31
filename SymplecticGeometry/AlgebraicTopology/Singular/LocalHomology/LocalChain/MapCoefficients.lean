@@ -246,12 +246,14 @@ def localChainKPresheafCoefficientIso :
 
 /-- The isomorphism of K-presheaves of relative chains induced by an isomorphism of coefficients
 `e` is the morphism induced by `e.hom`. -/
+@[simp]
 lemma localChainKPresheafCoefficientIso_hom :
     (localChainKPresheafCoefficientIso e Z p).hom = localChainKPresheafCoefficientMap e.hom Z p :=
   (rfl)
 
 /-- The inverse of the isomorphism of K-presheaves of relative chains induced by an isomorphism of
 coefficients `e` is the morphism induced by `e.inv`. -/
+@[simp]
 lemma localChainKPresheafCoefficientIso_inv :
     (localChainKPresheafCoefficientIso e Z p).inv = localChainKPresheafCoefficientMap e.inv Z p :=
   (rfl)
