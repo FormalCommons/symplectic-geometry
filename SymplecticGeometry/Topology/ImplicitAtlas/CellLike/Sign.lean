@@ -530,14 +530,15 @@ theorem deformationTopLineSign_deformationMap {I' J' B' : Finset A} (hII' : I �
     o.deformationTopLineSign I' hdim (hJ'J.trans (hJB.trans hBB')) b
         ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e') =
       o.deformationTopLineSign I hdim hJB b p := by
-  have hreg := mem_regLocus_of_mem_deformationSpace
-    ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e').property
-  rw [val_deformationMap_snd_snd] at hreg
+  have hreg := ((σ.restrictAtlas t).deformationSpaceToRegLocus I' (hJ'J.trans (hJB.trans hBB'))
+    ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e')).property
+  rw [coe_deformationSpaceToRegLocus_apply, val_deformationMap_snd_snd] at hreg
   rw [o.deformationTopLineSign_apply_eq_topLineSign I hdim hJB b p hJ'J
     (mem_kuranishiZeroSet_of_mem_deformationSpace hIJ' p.property) hreg,
     deformationTopLineSign_apply]
   congr 2
-  exact Subtype.ext (val_deformationMap_snd_snd p e')
+  exact Subtype.ext (by
+    rw [coe_deformationSpaceToRegLocus_apply, val_deformationMap_snd_snd])
 
 end Deformation
 
