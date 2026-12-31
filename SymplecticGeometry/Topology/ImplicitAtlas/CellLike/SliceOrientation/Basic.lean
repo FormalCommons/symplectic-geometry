@@ -101,6 +101,15 @@ universe u
 
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
+/-- `𝕆[k, E] I J` is the twist `Hom(k ⊗ o(E_(J∖I)), -)` by the `k`-module `k ⊗ o(E_(J∖I))`, for
+the orientation module `o(E_(J∖I))` of `E_(J∖I) = ∏_(α ∈ J∖I) E_α`. The slice comparisons of the
+cell-like stratifications twist by it; the files on them, which are in this namespace, write it
+with this notation. -/
+-- `k` and `E` are arguments, since a notation that is not local cannot see the section variables
+-- of the file that uses it; for the same reason no delaborator can be built from the expansion.
+scoped notation3:max (prettyPrint := false) "𝕆[" k ", " E "] " I:max J:max =>
+  ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset _)) → E α)))
+
 section Slice
 
 variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]

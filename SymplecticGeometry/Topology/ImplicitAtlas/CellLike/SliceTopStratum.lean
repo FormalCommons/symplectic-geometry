@@ -59,13 +59,10 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 variable (k : Type u) [CommRing k]
 
 /-! The proof of `sliceNormalOrientationIso_regStratumIicOrientationIso` names the same dimensions
-and twist many times; these local notations abbreviate them. -/
+many times; this local notation abbreviates them. -/
 
 /-- The dimension `dim t + ∑ α ∈ I, dim E_α` of the closed stratum `Y_I^t`. -/
 local notation "𝔡 " t:max I:max => dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)
-/-- The twist by `k ⊗ o(E_(J∖I))`. -/
-local notation3:max "𝕆 " I:max J:max =>
-  ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
 
 open IsManifoldBoundaryPair in
 /-- **The slice comparisons commute with the orientation sheaves of closed strata of full
@@ -89,7 +86,7 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
     {t : S} (hdim : dim t = d) :
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.regLocusChartedSpace I
-    (sheafCompose _ (𝕆 I J)).map ((Sheaf.pullback (ModuleCat.{u} k)
+    (sheafCompose _ (𝕆[k, E] I J)).map ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).map
           (regStratumIicOrientationIso (σ := σ) J k hdim).hom) ≫
       (σ.regStratumSliceNormalOrientationIso k h t).hom =
