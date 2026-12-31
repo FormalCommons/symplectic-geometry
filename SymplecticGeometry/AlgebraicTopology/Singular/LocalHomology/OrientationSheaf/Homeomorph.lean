@@ -699,15 +699,10 @@ theorem stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIs
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
         (orientationSheafStalkIsoOfHomeomorph k I I' φ x).hom ≫
         eqToHom (congrArg (orientationSheaf k N I').presheaf.stalk (by simp)) := by
-  have e : ∀ {A B C : ModuleCat.{w} k} (u : A ⟶ B) (p : B = C) (q : C = B),
-      u = (u ≫ eqToHom p) ≫ eqToHom q := by
-    intros; simp
-  rw [orientationSheafStalkIsoOfHomeomorph_def, Iso.trans_hom]
-  exact (TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom
-    (TopCat.isInducing_of_isIso _) j (orientationSheafPushforwardIsoOfHomeomorph k I I' φ) S
-    x).trans (whisker_eq _ (whisker_eq _
-      (e _ (congrArg (orientationSheaf k N I').presheaf.stalk (by simp))
-        (congrArg (orientationSheaf k N I').presheaf.stalk (by simp)))))
+  rw [orientationSheafStalkIsoOfHomeomorph_def]
+  exact TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph
+    (X := TopCat.of M) (Y := TopCat.of N) φ j (orientationSheafPushforwardIsoOfHomeomorph k I I' φ)
+    S x
 
 /-- For a homeomorphism `f : M ≃ₜ N`, the identification
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` of the pullback along `f⁻¹` of the orientation sheaf

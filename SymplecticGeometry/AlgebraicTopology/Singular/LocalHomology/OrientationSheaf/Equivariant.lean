@@ -285,7 +285,7 @@ theorem stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom {G
       (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I I rfl (ρ g) x).hom := by
   rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
 orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
-    orientationSheafEquivariantStructure_iso, Iso.trans_hom]
+    orientationSheafEquivariantStructure_iso, TopCat.Sheaf.stalkIsoOfHomeomorph_def, Iso.trans_hom]
   -- `exact`: the `eqToHom` that remains identifies the stalks at `(TopCat.isoOfHomeo (ρ g)).hom x`
   -- and at `ρ g x`, points equal by unfolding; rewriting it away gives a motive that is not type
   -- correct, as in `stalkAction_orientationSheafEquivariantStructure`
