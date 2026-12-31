@@ -377,8 +377,7 @@ theorem unitCircleToCompl_comp_uliftRadialProjection :
     unitCircleToCompl.{u} ≫ TopCat.ofHom Circle.uliftRadialProjection.{u} = 𝟙 _ := by
   ext z
   rw [TopCat.comp_app, unitCircleToCompl_apply, TopCat.ofHom_apply,
-    Circle.uliftRadialProjection_apply, TopCat.id_app]
-  exact congrArg (fun z : Circle ↦ (z : ℂ)) (Circle.radialProjection_coe z.down)
+    Circle.uliftRadialProjection_up_coe, TopCat.id_app]
 
 /-- **The connecting map on the class of the model cycle, followed by radial projection.** The
 connecting map of the pair `(ULift ℂ, ULift ℂ ∖ {0})`, followed by radial projection onto the unit

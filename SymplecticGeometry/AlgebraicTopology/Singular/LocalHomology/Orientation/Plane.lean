@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Singular.Circle
 public import Mathlib.LinearAlgebra.Complex.Orientation
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Chart
 import SymplecticGeometry.AlgebraicTopology.Singular.ReducedRelative
+import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import TauCeti.LinearAlgebra.Orientation.Basic
 
 /-!
@@ -137,10 +138,10 @@ theorem singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProject
   have hψ : o.map (Fin 2) (φ.trans (LinearIsometryEquiv.ulift ℝ ℂ).symm).toLinearEquiv =
       Complex.orientation.map (Fin 2)
         (ContinuousLinearEquiv.ulift : ULift.{0} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv := by
-    rw [← hφ, LinearIsometryEquiv.toLinearEquiv_trans, Orientation.map_trans]
-    -- Mathlib builds `LinearIsometryEquiv.ulift` from `ContinuousLinearEquiv.ulift`, so their
-    -- inverses have the same underlying linear equivalence by definition.
-    rfl
+    rw [← hφ, LinearIsometryEquiv.toLinearEquiv_trans, Orientation.map_trans,
+      ← LinearIsometryEquiv.toContinuousLinearEquiv_ulift,
+      ← LinearIsometryEquiv.toContinuousLinearEquiv_symm]
+    exact congrArg (Orientation.map (Fin 2) · _) (LinearEquiv.ext fun x ↦ by simp)
   rw [singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_uliftRadialProjectionAt A o hE p
     _ hψ, Circle.uliftRadialProjectionAt_trans_ulift_symm,
     Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso]

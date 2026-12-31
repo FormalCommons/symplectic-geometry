@@ -37,7 +37,8 @@ that is the subspace of the pair `TopPair.ofSubset {0}ᶜ`, and because its defi
 ## Main results
 
 * `Circle.coe_radialProjection_apply`: `radialProjection z = |z|⁻¹ • z`.
-* `Circle.radialProjection_coe`: `radialProjection` fixes the points of the unit circle.
+* `Circle.radialProjection_coe`: `radialProjection` fixes the points of the unit circle;
+  `Circle.uliftRadialProjection_up_coe` is the same for `ULift Circle`.
 * `Circle.radialProjection_eq_directionFrom_comp`: `radialProjection` is
   `Complex.directionFrom 0 univ` restricted to `{0}ᶜ`.
 * `Circle.coe_radialProjectionAt_apply`: `radialProjectionAt φ p y = |φ (y - p)|⁻¹ • φ (y - p)`.
@@ -151,6 +152,13 @@ theorem uliftRadialProjection_apply (z : ({0}ᶜ : Set (ULift.{w} ℂ))) :
 theorem coe_down_uliftRadialProjection_apply (z : ({0}ᶜ : Set (ULift.{w} ℂ))) :
     ((uliftRadialProjection z).down : ℂ) = ‖(z : ULift ℂ).down‖⁻¹ • (z : ULift ℂ).down := by
   rw [uliftRadialProjection_apply, coe_radialProjection_apply]
+
+/-- Radial projection onto `ULift Circle` fixes the points of the lifted unit circle. -/
+@[simp]
+theorem uliftRadialProjection_up_coe (z : ULift.{w} Circle) :
+    uliftRadialProjection ⟨⟨(z.down : ℂ)⟩, fun h ↦ by simpa using congrArg ULift.down h⟩ = z := by
+  ext
+  simp
 
 /-- Radial projection about a point `p` of `E`, read in `ULift Circle` through a linear isometry
 `φ : E ≃ₗᵢ[ℝ] ULift ℂ`: the map `E ∖ {p} → ULift Circle`, `y ↦ φ (y - p) / |φ (y - p)|`, which is
