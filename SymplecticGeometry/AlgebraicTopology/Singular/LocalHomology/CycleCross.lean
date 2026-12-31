@@ -42,6 +42,13 @@ identity of `Y` (`SymplecticGeometry.localChainRestriction_comp_localChainCycleC
 `0` it lands in the cycles of `X × Y`
 (`SymplecticGeometry.localChainCycleCross_f_zero_comp_d`).
 
+Homologous relative cycles give homotopic cross products: for `c = c' + ∂h`, the chain maps for
+`c` and `c'` are homotopic through `x ↦ (-1)^(b n) μ_*(h × x)`
+(`SymplecticGeometry.localChainCycleCrossHomotopy`), the library's
+`ChainComplex.cycleTensorHomotopy` followed by the shuffle map. Its components commute with the
+maps induced by `j` and `id × j`, as the chain maps do
+(`SymplecticGeometry.localChainMap_f_comp_localChainCycleCrossHomotopy_hom`).
+
 For a finite-dimensional real normed space `F` of dimension `b`, `T = {0}` and a relative cycle of
 `(F, F ∖ {0})`, the target is the chains of `F × Y` relative to the complement of the image
 `{0} × S` of `S` under the zero section, raised by the dimension of `F`.
@@ -67,6 +74,8 @@ chains of `F × Y` (`SymplecticGeometry.pullback_obj_localChainKPresheaf_zeroSec
 
 * `SymplecticGeometry.localChainCycleCross`: the cross product with a relative cycle of
   `(X, X ∖ T)`, as a chain map `C(Y, Y ∖ S; R) ⟶ C(X × Y, X × Y ∖ T × S; R)[b]`.
+* `SymplecticGeometry.localChainCycleCrossHomotopy`: the homotopy between the cross products with
+  two homologous relative cycles.
 * `SymplecticGeometry.localChainKPresheafCycleCross`: the cross product with a relative cycle of
   `(X, X ∖ T)`, as a morphism of K-presheaves of relative chains.
 
@@ -78,6 +87,10 @@ chains of `F × Y` (`SymplecticGeometry.pullback_obj_localChainKPresheaf_zeroSec
 * `SymplecticGeometry.localChainCycleCross_add`, `SymplecticGeometry.localChainCycleCross_zsmul`:
   additivity in the cycle.
 * `SymplecticGeometry.localChainMap_comp_localChainCycleCross`: naturality in maps of pairs.
+* `SymplecticGeometry.localChainCycleCrossHomotopy_hom_comp_restrictionXIso_hom`: the components
+  of the homotopy between cross products with homologous relative cycles.
+* `SymplecticGeometry.localChainMap_f_comp_localChainCycleCrossHomotopy_hom`: their naturality in
+  maps of pairs.
 * `SymplecticGeometry.localChainKPresheafCycleCross_app_f`: the components of the morphism of
   K-presheaves.
 * `SymplecticGeometry.localChainKPresheafCycleCross_add`,
@@ -253,6 +266,72 @@ theorem localChainRestriction_comp_localChainCycleCross {S S' : Set Y} (h : S �
   -- `(ContinuousMap.id X).prodMap (ContinuousMap.id Y)` is `ContinuousMap.id (X × Y)` up to the
   -- eta rule for pairs, which `rw` cannot see under the dependent proof of the restriction
   exact localChainMap_comp_localChainCycleCross μ c hc (ContinuousMap.id Y) h
+
+section Homotopy
+
+/-- **Homologous relative cycles give homotopic cross products.** For relative cycles `c` and `c'`
+of degree `b` of `(X, X ∖ T)` and `h : 𝟙_ C ⟶ C_(b+1)(X, X ∖ T; R₀)` with `c = c' + ∂h`, the
+homotopy between the cross products with `c` and with `c'` whose component on the chains of degree
+`n` is `x ↦ (-1)^(b n) μ_*(h × x)`, of degree `(n + 1) + b`
+(`SymplecticGeometry.localChainCycleCrossHomotopy_hom_comp_restrictionXIso_hom`). It is
+`ChainComplex.cycleTensorHomotopy` followed by the cross product of relative chains. -/
+def localChainCycleCrossHomotopy {c c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b}
+    (hc : ∀ j, c ≫ (localChainComplex R₀ T).d b j = 0)
+    (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0)
+    (h : 𝟙_ C ⟶ (localChainComplex R₀ T).X (b + 1))
+    (hcc' : c = c' + h ≫ (localChainComplex R₀ T).d (b + 1) b) (S : Set Y) :
+    Homotopy (localChainCycleCross μ c hc S) (localChainCycleCross μ c' hc' S) :=
+  (ChainComplex.cycleTensorHomotopy _ _ hc hc' h hcc').compRight
+    (restrictionMap (localChainCross μ T S) _)
+
+variable {c} {c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b}
+  (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0)
+  (h : 𝟙_ C ⟶ (localChainComplex R₀ T).X (b + 1))
+  (hcc' : c = c' + h ≫ (localChainComplex R₀ T).d (b + 1) b)
+
+/-- The components of `SymplecticGeometry.localChainCycleCrossHomotopy` are those of
+`ChainComplex.cycleTensorHomotopy` followed by the cross product of relative chains. -/
+lemma localChainCycleCrossHomotopy_hom (S : Set Y) (n m : ℕ) :
+    (localChainCycleCrossHomotopy μ hc hc' h hcc' S).hom n m =
+      (ChainComplex.cycleTensorHomotopy _ _ hc hc' h hcc').hom n m ≫
+        (restrictionMap (localChainCross μ T S) _).f m :=
+  (rfl)
+
+/-- The component of `SymplecticGeometry.localChainCycleCrossHomotopy` from the chains of degree
+`n`, read in the chains of degree `(n + 1) + b`: `(-1)^(b n)` times the cross product with `h`. -/
+lemma localChainCycleCrossHomotopy_hom_comp_restrictionXIso_hom (S : Set Y) (n : ℕ) :
+    (localChainCycleCrossHomotopy μ hc hc' h hcc' S).hom n (n + 1) ≫
+        ((localChainComplex R (T ×ˢ S)).restrictionXIso _
+          (ComplexShape.embeddingDownAdd_f b (n + 1))).hom =
+      ((-1 : ℤ) ^ (b * n)) •
+        ((λ_ _).inv ≫ (h ▷ _) ≫ ιTensorObj _ _ (b + 1) n (n + 1 + b) (by omega) ≫
+          (localChainCross μ T S).f (n + 1 + b)) := by
+  rw [localChainCycleCrossHomotopy_hom,
+    restrictionMap_f' _ _ (ComplexShape.embeddingDownAdd_f b (n + 1))]
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  exact (ChainComplex.cycleTensorHomotopy_hom_comp_restrictionXIso_hom_assoc _ _ hc hc' h hcc' n
+    _).trans
+    (by rw [Preadditive.zsmul_comp]; simp only [Category.assoc])
+
+/-- **Naturality of the homotopy between cross products with homologous relative cycles** in maps
+of pairs: for a continuous map `j : Y → Y'` with `j ⁻¹' S' ⊆ S`, the components of
+`SymplecticGeometry.localChainCycleCrossHomotopy` commute with the chain maps induced by `j` and
+by `id × j`, as `SymplecticGeometry.localChainMap_comp_localChainCycleCross` says for the cross
+products. -/
+@[reassoc]
+theorem localChainMap_f_comp_localChainCycleCrossHomotopy_hom (j : C(Y, Y')) {S : Set Y}
+    {S' : Set Y'} (hj : j ⁻¹' S' ⊆ S) (n m : ℕ) :
+    (localChainMap R j hj).f n ≫ (localChainCycleCrossHomotopy μ hc hc' h hcc' S').hom n m =
+      (localChainCycleCrossHomotopy μ hc hc' h hcc' S).hom n m ≫
+        (restrictionMap (localChainMap R ((ContinuousMap.id X).prodMap j)
+          (Set.preimage_prodMap_prod_subset Set.preimage_id.subset hj)) _).f m := by
+  rw [localChainCycleCrossHomotopy_hom, localChainCycleCrossHomotopy_hom,
+    ChainComplex.cycleTensorHomotopy_naturality_assoc, Category.assoc, ← comp_f, ← comp_f,
+    ← restrictionMap_comp, ← restrictionMap_comp]
+  congr 3
+  exact id_tensorHom_localChainMap_comp_localChainCross μ j hj
+
+end Homotopy
 
 /-! ### The cross product with a relative cycle as a morphism of K-presheaves -/
 
