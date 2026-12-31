@@ -11,6 +11,7 @@ import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The normal isomorphisms of the boundary orientation data
@@ -106,8 +107,8 @@ def boundarySignIso :
   have h : ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) ≫
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) =
         𝟙 (ModuleCat.of k (k ⊗[ℤ] o.line s)) := by
-    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, ← mul_pow, neg_one_mul,
-      neg_neg, one_pow, one_smul, Category.comp_id]
+    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, TauCeti.neg_one_pow_smul_neg_one_pow_smul,
+      Category.comp_id]
   { hom := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
     inv := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
     hom_inv_id := h

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.St
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 import Mathlib.Tactic.LinearCombination
 import TauCeti.Algebra.BigOperators.Finset.OffDiagonal
+import TauCeti.Algebra.Ring.Parity
 import TauCeti.Data.Finset.Basic
 import TauCeti.Data.Finsupp.Filter
 import SymplecticGeometry.Data.Fin.Finset
@@ -723,8 +724,8 @@ private lemma sign_smul_erase_staircaseVertex_staircaseStep (hσ : #σ = p + 1 +
   have hK := staircaseFst_add_staircaseSnd c.val (staircaseStep c.property j)
   rw [staircaseFst_staircaseStep] at hK
   have h2 : ((-1 : ℤ) ^ staircaseSnd c.val (staircaseStep c.property j)) *
-      (-1) ^ staircaseSnd c.val (staircaseStep c.property j) = 1 := by
-    rw [← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow]
+      (-1) ^ staircaseSnd c.val (staircaseStep c.property j) = 1 :=
+    TauCeti.neg_one_pow_mul_neg_one_pow _
   simp only [Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one]
   generalize staircaseSnd c.val (staircaseStep c.property j) = s at hK h2 ⊢
   rw [← hK]
