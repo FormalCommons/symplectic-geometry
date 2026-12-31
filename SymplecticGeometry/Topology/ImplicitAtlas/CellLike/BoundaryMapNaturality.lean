@@ -32,8 +32,8 @@ is also `ψ` on `Y^t ⊆ ∂Y^t'`.
 
 The proof compares stalks at the points outside `∂Y₁^t`; a homeomorphism of manifolds with
 boundary of the same dimension keeps the boundary
-(`TauCeti.IsManifoldBoundaryPair.coe_homeomorph_apply_mem_iff`), so these are the points that
-`φ_t` sends outside `∂Y₂^{e t}`. There both boundary maps are read on stalks
+(`TauCeti.IsManifoldBoundaryPair.coe_apply_mem_iff_of_isLocalHomeomorph`), so these are the
+points that `φ_t` sends outside `∂Y₂^{e t}`. There both boundary maps are read on stalks
 (`stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap`), and the claim is the
 naturality of `orientationSheafRestrictMap` and `orientationSheafBoundaryIso` under
 homeomorphisms.
@@ -315,7 +315,8 @@ theorem pushforward_map_regStratumBoundaryMap_of_homeomorph
     (isoOfHomeo (X := of _) (Y := of _) φ).hom).2 y
   exact stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeomorph σ₁ σ₂ I k htt' hett'
     hdim φ φ' ψ hφ hψ y' (((σ₂.isManifoldBoundaryPair_regStratumIic I
-      (e t)).coe_homeomorph_apply_mem_iff (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ y').not.1
+      (e t)).coe_apply_mem_iff_of_isLocalHomeomorph (σ₁.isManifoldBoundaryPair_regStratumIic I t)
+        φ.isLocalHomeomorph y').not.1
       hy)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
