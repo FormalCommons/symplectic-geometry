@@ -474,10 +474,10 @@ theorem congr_of_eventuallyEq {f' : N → Y} (hf : F.IsHolomorphicAt f z) (h : f
   exact (hf.mfderiv_I_smul w).trans (key _ h.eq_of_nhds.symm _ _ (hD w).symm).symm
 
 /-- **Precomposition with a holomorphic map keeps holomorphy.** If `f` is holomorphic at `g z'`,
-and `g : N' → N` is a map of Riemann surfaces that is holomorphic at `z'`, then `f ∘ g` is
-holomorphic at `z'`. -/
-theorem comp_mdifferentiableAt [IsManifold 𝓘(ℂ) ∞ N] [IsManifold 𝓘(ℂ) ∞ N'] {g : N' → N}
-    {z' : N'} (hf : F.IsHolomorphicAt f (g z')) (hg : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g z') :
+and `g : N' → N`, a map between spaces charted on `ℂ`, is complex differentiable at `z'`, then
+`f ∘ g` is holomorphic at `z'`. -/
+theorem comp_mdifferentiableAt {g : N' → N} {z' : N'} (hf : F.IsHolomorphicAt f (g z'))
+    (hg : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g z') :
     F.IsHolomorphicAt (f ∘ g) z' := by
   refine hf.comp ?_
     (isComplexLinear_of_apply fun w ↦ hg.mfderiv_modelWithCornersSelf_smul ℝ Complex.I w)

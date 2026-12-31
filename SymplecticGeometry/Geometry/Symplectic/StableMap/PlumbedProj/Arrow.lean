@@ -162,11 +162,8 @@ theorem plumbedCurveZeroIso_comp_plumbedArrow {x : Fin r → Σ i, (c.fibre b₀
     (hU : ((0, 0, x) : ReglueParam c b₀) ∈ R.U)
     (hp : ((0, 0, x) : ReglueParam c b₀) ∈ ζ.plumbingParameters) :
     ζ.plumbedCurveZeroIso hx hp ≫ R.plumbedArrow hU hp = R.iso x hx hU := by
-  refine AuxiliaryIso.toIso_injective (Iso.gluedCurveHomeomorph_injective
-    (c.isStableDomainCurve_fibre b₀).isPrestableDomain.dense_compl_flagPointSet
-    (Homeomorph.ext fun w ↦ ?_))
+  refine AuxiliaryIso.toIso_injective (c.iso_ext fun w ↦ ?_)
   obtain ⟨z, rfl⟩ := Quotient.exists_rep w
-  refine (c.fibreHomeomorph _).injective (Subtype.ext ?_)
   rw [AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans]
   -- The curve over `b₀` with moved auxiliary marks has the components of the curve over `b₀`,
   -- with its charted space instance only up to unfolding, so `rw` cannot match these lemmas.
