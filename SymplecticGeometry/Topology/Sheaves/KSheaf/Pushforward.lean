@@ -158,28 +158,20 @@ theorem sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict (F : KSheaf 
         eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F ((Opens.map f).obj U)) ≫
         F.obj.kRestrict ((Opens.map f).obj U) (Compacts.properPreimage hf K)
           (Set.preimage_mono h) := by
-  rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
-    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
-  -- the `eqToHom` of `pushforward_obj_obj_obj` is an identity
-  refine Eq.trans ?_ (eqToHom_pushforward_obj_obj_obj_comp _ _ _ _).symm
-  -- the component on `K` is the germ along `K` followed by the counit on `Y`
-  refine (whisker_eq _ (KPresheaf.kGerm_toPresheafCounit_app _ K U h).symm).trans ?_
-  refine (Presheaf.kGerm_toKPresheafFunctorMapApp_assoc
-    ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F).hom K U h _).symm.trans ?_
-  rw [sheafEquivKSheafInversePushforwardIso_hom_app]
-  have h₁ : ((sheafEquivKSheaf C Y).counitIso.inv.app ((KSheaf.pushforward f hf).obj F)).hom.app
-      (op K) ≫ ((KSheaf.pushforward f hf).obj F).obj.toPresheafCounit.app (op K) = 𝟙 _ := by
-    exact ((ObjectProperty.ι _).mapIso
-      ((sheafEquivKSheaf C Y).counitIso.app ((KSheaf.pushforward f hf).obj F))).inv_hom_id_app
-        (op K)
-  -- the composites are well typed only up to unfolding the pushforwards, which `rw` and `simp` do
-  -- not do, so they are reassociated by hand
-  refine (whisker_eq _ (Category.assoc _ _ _)).trans ?_
-  refine (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _))).trans ?_
-  refine (whisker_eq _ (whisker_eq _ (whisker_eq _ h₁))).trans ?_
-  refine (whisker_eq _ (whisker_eq _ (Category.comp_id _))).trans ?_
+  -- the left side is the germ along `K` followed by the K-sheaf map of the component and the
+  -- counit on `Y`, in which the counit cancels with its inverse
+  refine (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app _ K U h).symm.trans ?_
+  rw [sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app, Category.assoc,
+    Category.assoc, Iso.inv_hom_id_app]
+  -- `erw`: the identity is that of `(𝟭 _).obj (f_* F)`
+  erw [Category.comp_id]
+  simp only [ObjectProperty.FullSubcategory.comp_hom,
+    pushforwardSheafEquivKSheafFunctorIso_hom_app_hom]
+  -- `erw`: this composition is of the natural transformations underlying morphisms of K-sheaves
+  erw [NatTrans.comp_app, KSheaf.pushforward_map_hom_app]
   refine (Presheaf.kGerm_toKPresheafPushforwardIso_hom_app_assoc f hf _ K U h _).trans ?_
-  rw [sheafEquivKSheaf_counitIso_hom_app_hom]
+  rw [sheafEquivKSheaf_counitIso_hom_app_hom, eqToHom_pushforward_obj_obj_obj_comp,
+    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   exact KPresheaf.kGerm_toPresheafCounit_app _ _ _ _
 
 /-- The inverse of a component of `sheafEquivKSheafInversePushforwardIso`, at a K-sheaf `F` on

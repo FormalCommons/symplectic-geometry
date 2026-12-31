@@ -24,7 +24,8 @@ the lift of `ULift.{v} Circle` to `ULift.{max v u} Circle`, and by the identific
 (`Circle.uliftFunctor_map_uliftSingularHomologyOneIso_hom`). With coefficients the ring
 `ULift k`, the lifted module is identified with `ULift.{max v u} k` by
 `ModuleCat.uliftFunctorObjULiftIso`, and the statement becomes one about the coefficients
-`ULift.{v} k` and `ULift.{max v u} k`
+`ULift.{v} k` and `ULift.{max v u} k`, through the map `TopCat.uliftSingularHomologyMap` of
+`TopCat.uliftFunctorObjULiftIso Circle`
 (`Circle.uliftFunctor_map_uliftSingularHomologyOneIso_hom_comp_uliftFunctorObjULiftIso_hom`).
 
 The proof compares the inverses, which are the generators selected by the orientation of `ℂ`
@@ -146,28 +147,22 @@ theorem uliftFunctor_map_uliftSingularHomologyOneIso_hom :
 universes.** For a ring `k : Type`, the universe lift of `Circle.uliftSingularHomologyOneIso.{v}`
 with coefficients `ULift.{v} k`, followed by the identification
 `ModuleCat.uliftFunctorObjULiftIso` of the lift of `ULift.{v} k` with `ULift.{max v u} k`, is the
-comparison `TopCat.uliftSingularHomologyIso`, followed by the map of
-`TopCat.uliftFunctorObjULiftIso`, the change of coefficients along
-`ModuleCat.uliftFunctorObjULiftIso`, and
+map `TopCat.uliftSingularHomologyMap` of `TopCat.uliftFunctorObjULiftIso`, followed by
 `Circle.uliftSingularHomologyOneIso.{max v u}` with coefficients `ULift.{max v u} k`. -/
 theorem uliftFunctor_map_uliftSingularHomologyOneIso_hom_comp_uliftFunctorObjULiftIso_hom
     (k : Type) [Ring k] :
     (ModuleCat.uliftFunctor.{u} k).map
         (uliftSingularHomologyOneIso.{v} (ModuleCat.of k (ULift.{v} k))).hom ≫
         (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom =
-      ((TopCat.of (ULift.{v} Circle)).uliftSingularHomologyIso (ModuleCat.of k (ULift.{v} k))
-          1).hom ≫
-        SSet.homologyMap
-          (TopCat.toSSet.map (TopCat.uliftFunctorObjULiftIso.{0, v, u} Circle).hom) _ 1 ≫
-          ((singularHomologyFunctor _ 1).map
-              (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom).app
-              (TopCat.of (ULift.{max v u} Circle)) ≫
-            (uliftSingularHomologyOneIso.{max v u} (ModuleCat.of k (ULift.{max v u} k))).hom :=
+      TopCat.uliftSingularHomologyMap (TopCat.uliftFunctorObjULiftIso.{0, v, u} Circle).hom 1 ≫
+        (uliftSingularHomologyOneIso.{max v u} (ModuleCat.of k (ULift.{max v u} k))).hom := by
+  rw [TopCat.uliftSingularHomologyMap_def]
   -- The equations meet singular homology in its two definitionally equal forms, so they are
   -- composed as terms.
-  (eq_whisker (uliftFunctor_map_uliftSingularHomologyOneIso_hom _) _).trans <|
-    (Category.assoc _ _ _).trans <| congrArg (_ ≫ ·) <| (Category.assoc _ _ _).trans <|
-      congrArg (_ ≫ ·) (uliftSingularHomologyOneIso_hom_coefficient_naturality _).symm
+  refine (eq_whisker (uliftFunctor_map_uliftSingularHomologyOneIso_hom _) _).trans ?_
+  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) ?_).trans (Category.assoc _ _ _).symm)
+  refine (Category.assoc _ _ _).trans ?_
+  exact congrArg (_ ≫ ·) (uliftSingularHomologyOneIso_hom_coefficient_naturality _).symm
 
 end Circle
 
