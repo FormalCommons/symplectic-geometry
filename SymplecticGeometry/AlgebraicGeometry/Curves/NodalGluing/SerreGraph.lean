@@ -45,6 +45,14 @@ when there are finitely many nodes. Carrying flag-pair data along bijections of 
 does not change its Serre graph (`TauCeti.NodalGluing.FlagPairData.serreGraph_mapComponents`),
 nor does changing its points while keeping the ends of its nodes
 (`TauCeti.NodalGluing.FlagPairData.serreGraph_congr`).
+
+An isomorphism `φ` of the Serre graphs of two flag-pair data, not necessarily induced by an
+isomorphism of curves, has a node map `TauCeti.NodalGluing.edgeEquivOfSerreGraphIso φ`: the node
+of a half-edge goes to the node of its image, which does not depend on the half-edge, since `φ`
+commutes with the reversal (`TauCeti.NodalGluing.fst_equivE_eq_of_fst_eq`). So `φ` lies over its
+node map (`TauCeti.NodalGluing.fst_equivE`, `TauCeti.NodalGluing.fst_equivE_symm`), which takes
+identities, inverses and composites to the same. This follows Tau Ceti's construction of
+`TauCeti.NodalGluing.Iso.edgeEquiv` from the branch map of an isomorphism of curves.
 -/
 
 public section
@@ -237,6 +245,91 @@ theorem FlagPairData.serreGraph_mapComponents {Y : ι → Type*} (d : FlagPairDa
     (e : ∀ i, X i ≃ Y i) : serreGraph (d.mapComponents e) = serreGraph d :=
   serreGraph_congr (fun _ ↦ congrFun (d.fst_mapComponents e) _)
     (fun _ ↦ congrFun (d.snd_mapComponents e) _)
+
+/-! ### The node map of an isomorphism of Serre graphs -/
+
+section NodeMap
+
+variable {ι' Flag' : Type*} {X' : ι' → Type*} {d' : FlagPairData ι' Flag' X'}
+  {ι'' Flag'' : Type*} {X'' : ι'' → Type*} {d'' : FlagPairData ι'' Flag'' X''}
+
+/-- An isomorphism of Serre graphs sends two half-edges over the same node to half-edges over the
+same node: the two half-edges are equal or reverses of each other, and `φ` commutes with the
+reversal. -/
+theorem fst_equivE_eq_of_fst_eq (φ : (serreGraph d).Iso (serreGraph d'))
+    {p q : (serreGraph d).E} (h : p.1 = q.1) : (φ.equivE p).1 = (φ.equivE q).1 := by
+  rcases serreGraph_eq_or_eq_rev_of_fst_eq h with rfl | rfl
+  · rfl
+  · rw [φ.map_rev, serreGraph_rev_fst]
+
+/-- **The node map of an isomorphism of Serre graphs.** An isomorphism `φ` of the Serre graphs of
+two flag-pair data sends the node `f` to the node of the image of either of its half-edges; the
+inverse is the same construction for `φ.symm`. -/
+def edgeEquivOfSerreGraphIso (φ : (serreGraph d).Iso (serreGraph d')) : Flag ≃ Flag' where
+  toFun f := (φ.equivE (f, false)).1
+  invFun g := (φ.symm.equivE (g, false)).1
+  left_inv f := by
+    dsimp only
+    rw [fst_equivE_eq_of_fst_eq φ.symm (p := ((φ.equivE (f, false)).1, false))
+        (q := φ.equivE (f, false)) rfl,
+      SerreGraph.Iso.symm_equivE, Equiv.symm_apply_apply]
+  right_inv g := by
+    dsimp only
+    rw [fst_equivE_eq_of_fst_eq φ (p := ((φ.symm.equivE (g, false)).1, false))
+        (q := φ.symm.equivE (g, false)) rfl,
+      SerreGraph.Iso.symm_equivE, Equiv.apply_symm_apply]
+
+/-- The node map sends a node `f` to the node of the image of the half-edge `(f, false)`. -/
+theorem coe_edgeEquivOfSerreGraphIso (φ : (serreGraph d).Iso (serreGraph d')) :
+    ⇑(edgeEquivOfSerreGraphIso φ) = fun f ↦ (φ.equivE (f, false)).1 :=
+  (rfl)
+
+/-- An isomorphism of Serre graphs lies over its node map: the image of a half-edge `p` lies over
+the image of the node of `p`. -/
+@[simp]
+theorem fst_equivE (φ : (serreGraph d).Iso (serreGraph d')) (p : (serreGraph d).E) :
+    (φ.equivE p).1 = edgeEquivOfSerreGraphIso φ p.1 := by
+  rw [coe_edgeEquivOfSerreGraphIso]
+  exact fst_equivE_eq_of_fst_eq φ rfl
+
+/-- The node map sends a node to the node of the image of either of its half-edges. -/
+theorem edgeEquivOfSerreGraphIso_apply (φ : (serreGraph d).Iso (serreGraph d')) (f : Flag)
+    (b : Bool) : edgeEquivOfSerreGraphIso φ f = (φ.equivE (f, b)).1 :=
+  (fst_equivE φ (f, b)).symm
+
+/-- The identity of a Serre graph fixes every node. -/
+@[simp]
+theorem edgeEquivOfSerreGraphIso_refl :
+    edgeEquivOfSerreGraphIso (SerreGraph.Iso.refl (serreGraph d)) = Equiv.refl Flag :=
+  Equiv.ext fun f ↦ by
+    rw [edgeEquivOfSerreGraphIso_apply _ f false, SerreGraph.Iso.refl_equivE, Equiv.refl_apply,
+      Equiv.refl_apply]
+
+/-- The node map of a composite is the composite of the node maps. -/
+@[simp]
+theorem edgeEquivOfSerreGraphIso_trans (φ : (serreGraph d).Iso (serreGraph d'))
+    (ψ : (serreGraph d').Iso (serreGraph d'')) :
+    edgeEquivOfSerreGraphIso (φ.trans ψ) =
+      (edgeEquivOfSerreGraphIso φ).trans (edgeEquivOfSerreGraphIso ψ) :=
+  Equiv.ext fun f ↦ by
+    rw [edgeEquivOfSerreGraphIso_apply _ f false, SerreGraph.Iso.trans_equivE, Equiv.trans_apply,
+      fst_equivE, fst_equivE, Equiv.trans_apply]
+
+/-- The node map of the inverse is the inverse of the node map. -/
+@[simp]
+theorem edgeEquivOfSerreGraphIso_symm (φ : (serreGraph d).Iso (serreGraph d')) :
+    edgeEquivOfSerreGraphIso φ.symm = (edgeEquivOfSerreGraphIso φ).symm :=
+  Equiv.ext fun g ↦ (Equiv.eq_symm_apply _).mpr <| by
+    rw [← Equiv.trans_apply, ← edgeEquivOfSerreGraphIso_trans, SerreGraph.Iso.symm_trans_self,
+      edgeEquivOfSerreGraphIso_refl, Equiv.refl_apply]
+
+/-- The inverse of an isomorphism of Serre graphs lies over the inverse of its node map. -/
+@[simp]
+theorem fst_equivE_symm (φ : (serreGraph d).Iso (serreGraph d')) (p : (serreGraph d').E) :
+    (φ.equivE.symm p).1 = (edgeEquivOfSerreGraphIso φ).symm p.1 := by
+  rw [← edgeEquivOfSerreGraphIso_symm, ← fst_equivE, SerreGraph.Iso.symm_equivE]
+
+end NodeMap
 
 end TauCeti.NodalGluing
 
