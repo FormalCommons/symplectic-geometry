@@ -40,9 +40,10 @@ centred coordinate there, the affine coordinate of the moved flag point tends to
 
 The deformation `TreeCurve.stratumDeform C s hs` along the stratum has its own centred
 coordinates and special vectors, read off the moved points
-(`TreeCurve.centeredCoord_stratumDeform`, `TreeCurve.specialVector_stratumDeform`), while the
-conditions of `TreeCurve.NeckDiscs` do not see where the special points are
-(`TreeCurve.neckDiscs_moveSpecialPoints_iff`). If `s q = 0` at each special point `q` at `∞`,
+(`TreeCurve.centeredCoord_stratumDeform`, `TreeCurve.specialVector_stratumDeform` of
+`Smooth/Plumbing/Smoothing/Centered.lean`), while the conditions of `TreeCurve.NeckDiscs` do not
+see where the special points are (`TreeCurve.neckDiscs_moveSpecialPoints_iff` of
+`Smooth/Plumbing/Smoothing/Neck.lean`). If `s q = 0` at each special point `q` at `∞`,
 that point does not move, and the finite ones move continuously and stay finite; so the
 coordinates and vectors of the deformation tend to those of `C` as `s → 0`
 (`TreeCurve.tendsto_comp_stratumPoint_nhdsWithin`). Halving radii that fit `C` at the gluing
@@ -139,63 +140,9 @@ section Stratum
 
 variable {L : Type*} {C : TreeCurve L}
 
-/-- The centred coordinates of the tree with moved special points are centred at the moved flag
-points. -/
-theorem centeredCoord_moveSpecialPoints {x : C.Flag × Bool ⊕ L → OnePoint ℂ}
-    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      x p = x q → p = q) :
-    (C.moveSpecialPoints x hx).centeredCoord = fun e ↦ OnePoint.centeredMatrix (x (.inl e)) :=
-  funext fun e ↦ ((C.moveSpecialPoints x hx).centeredCoord_def e).trans <|
-    congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦ OnePoint.centeredMatrix z.2)
-      (flagPoint_data_moveSpecialPoints hx e)
-
-/-- The special vectors of the tree with moved special points are the homogeneous coordinates of
-the moved special points. -/
-theorem specialVector_moveSpecialPoints {x : C.Flag × Bool ⊕ L → OnePoint ℂ}
-    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      x p = x q → p = q) :
-    (C.moveSpecialPoints x hx).specialVector = fun p ↦ OnePoint.toHomogeneous (x p) :=
-  funext fun p ↦ ((C.moveSpecialPoints x hx).specialVector_def p).trans <|
-    congrArg (fun z : Σ _ : C.V, OnePoint ℂ ↦ OnePoint.toHomogeneous z.2)
-      (specialPoint_moveSpecialPoints hx p)
-
-/-- **Neck discs do not see where the special points are.** Radii fit coordinates `Z`, vectors
-`y` and gluing parameters `τ` for the tree with moved special points exactly when they fit them
-for `C`: both trees have the same components, nodes and incidences, and the conditions read the
-positions of the special points only through `Z` and `y`. -/
-theorem neckDiscs_moveSpecialPoints_iff {x : C.Flag × Bool ⊕ L → OnePoint ℂ}
-    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
-      x p = x q → p = q)
-    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ}
-    {τ : C.Flag → ℂ} {r : C.Flag → ℝ} :
-    (C.moveSpecialPoints x hx).NeckDiscs Z y τ r ↔ C.NeckDiscs Z y τ r := by
-  have h₁ (p : C.Flag × Bool ⊕ L) : ((C.moveSpecialPoints x hx).marking.specialPoint p).1 =
-      (C.marking.specialPoint p).1 := by
-    rw [specialPoint_moveSpecialPoints]
-  refine ⟨fun h ↦ ⟨h.det_ne_zero, h.pos, h.norm_lt_sq, fun e q hq ↦ ?_, fun e e' hf he ↦ ?_⟩,
-    fun h ↦ ⟨h.det_ne_zero, h.pos, h.norm_lt_sq, fun e q hq ↦ ?_, fun e e' hf he ↦ ?_⟩⟩
-  · exact h.lt_norm e q ((h₁ q).trans (hq.trans (h₁ (.inl e)).symm))
-  · exact h.lt_norm_of_norm_le e e' hf ((h₁ (.inl e)).trans (he.trans (h₁ (.inl e')).symm))
-  · exact h.lt_norm e q ((h₁ q).symm.trans (hq.trans (h₁ (.inl e))))
-  · exact h.lt_norm_of_norm_le e e' hf ((h₁ (.inl e)).symm.trans (he.trans (h₁ (.inl e'))))
-
 variable [Finite L]
 
 open OnePoint
-
-/-- The centred coordinates of the deformation along the stratum are centred at the moved flag
-points. -/
-theorem centeredCoord_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s ∈ C.stratumParams) :
-    (C.stratumDeform s hs).centeredCoord =
-      fun e ↦ OnePoint.centeredMatrix (C.stratumPoint s (.inl e)) :=
-  centeredCoord_moveSpecialPoints _
-
-/-- The special vectors of the deformation along the stratum are the homogeneous coordinates of
-the moved special points. -/
-theorem specialVector_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ) (hs : s ∈ C.stratumParams) :
-    (C.stratumDeform s hs).specialVector =
-      fun p ↦ OnePoint.toHomogeneous (C.stratumPoint s p) :=
-  specialVector_moveSpecialPoints _
 
 /-- **Moved special points along parameters that fix the points at `∞`.** Let `G` be a map on
 the projective line that is continuous on `ℂ`. As the parameters `s` tend to `0` among those
