@@ -37,19 +37,15 @@ lemma `germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom`. It is
 `TopCat.Sheaf.stalkIsoOfHomeomorph`, which lands in the stalk at `φ x`, so that its uses need
 not unfold `TopCat.isoOfHomeo`. For a morphism of sheaves
 `S : G ⟶ orientationSheaf k M I₁`, the pushforward of `S` along `φ` followed by the transport
-acts on stalks as the stalk map of `S` followed by this isomorphism: read through
-`TopCat.Presheaf.stalkPushforward` in the theorem
-`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`
-and, after `TopCat.Sheaf.pullbackInvIsoPushforwardHom`, through `TopCat.Sheaf.stalkPullbackIso`
-in the theorem
+acts on stalks as the stalk map of `S` followed by this isomorphism: after
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom`, read through `TopCat.Sheaf.stalkPullbackIso`, in the
+theorem
 `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`.
-These are the forms for two vector spaces of
-`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom` and
-`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph`. The
-first, like its form for one vector space, is a case of the `TopCat.Sheaf` lemma
-`stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, and the second of the lemma
+It is the form for two vector spaces of
+`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph`, and a
+case of the lemma
 `stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_comp_of_homeomorph`
-of the same namespace.
+of `TopCat.Sheaf`.
 At a point of the interior of `M`, read in local homology through
 `orientationSheafStalkIsoOfMemInterior` on both sides, the stalk isomorphism is the change of
 degree from `dim E₁` to `dim E₂` followed by the map of local homology of `φ`, as the theorem
@@ -81,8 +77,8 @@ identified with the iterated one by `TopCat.Sheaf.pushforwardCompIsoOfEq`
 holds for a homeomorphism `φ : M ≃ₜ P` that is `f.trans g` only up to an equation in `TopCat`
 (`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_of_comp_eq`). When `E₁` and `E₂` are
 the same space `E`, the transport across models is the transport for one vector space, also when
-the models of `M` and `N` differ. This is the last theorem of the file, whose name is too long
-to fit in backticks on one line.
+the models of `M` and `N` differ, and so is the stalk isomorphism across models. These are the
+last two theorems of the file, whose names are too long to fit in backticks on one line.
 
 ## References
 
@@ -193,33 +189,6 @@ theorem germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_assoc
   rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
   exact TopCat.Sheaf.germ_stalkIsoOfHomeomorph_hom_assoc (X := TopCat.of M) (Y := TopCat.of N) φ _ V
     x hx h
-
-/-- For a homeomorphism `φ : M ≃ₜ N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
-dimension, and a morphism of sheaves `S : G ⟶ orientationSheaf k M I₁` on `M`, the stalk map at
-`(TopCat.isoOfHomeo φ).hom x` of the pushforward of `S` along `(TopCat.isoOfHomeo φ).hom` followed
-by `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` is the comparison map
-`TopCat.Presheaf.stalkPushforward` from the stalk of the pushforward of `G` at that point to that
-of `G` at `x`, followed by the stalk map of `S` at `x`, the stalk isomorphism
-`orientationSheafStalkIsoOfFinrankEqOfHomeomorph` at `x` and the identification of the stalks at
-`φ x` and `(TopCat.isoOfHomeo φ).hom x`. -/
-theorem
-stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
-    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N)
-    {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)} (S : G ⟶ orientationSheaf k M I₁) (x : M) :
-    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of N)
-        ((TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom x)).map
-        ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-            (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).map S ≫
-          (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom).hom =
-      G.presheaf.stalkPushforward (ModuleCat.{w} k)
-          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom x ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
-        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ x).hom ≫
-        eqToHom (congrArg (orientationSheaf k N I₂).presheaf.stalk (by simp)) := by
-  rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
-  exact TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph
-    (X := TopCat.of M) (Y := TopCat.of N) φ
-    (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ) S x
 
 /-- For a homeomorphism `φ : M ≃ₜ N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
 dimension, a morphism of sheaves `S : G ⟶ orientationSheaf k M I₁` on `M` and a point `y` of `N`,
@@ -571,6 +540,19 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
   rw [orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_def, Iso.trans_hom, Functor.mapIso_hom,
     eqToIso.hom]
   exact key
+
+/-- When `M` and `N` are charted on models `I` and `I'` with the same vector space `E`, the stalk
+isomorphism across models `orientationSheafStalkIsoOfFinrankEqOfHomeomorph` along a
+homeomorphism `φ : M ≃ₜ N` at a point `x` of `M` is the stalk isomorphism
+`orientationSheafStalkIsoOfHomeomorph`. -/
+theorem
+orientationSheafStalkIsoOfFinrankEqOfHomeomorph_eq_orientationSheafStalkIsoOfHomeomorph
+    (hE : finrank ℝ E = finrank ℝ E) (φ : M ≃ₜ N) (x : M) :
+    orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I I' hE φ x =
+      orientationSheafStalkIsoOfHomeomorph k I I' φ x := by
+  rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
+    orientationSheafStalkIsoOfHomeomorph_def]
 
 end SameVectorSpace
 

@@ -9,7 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Local
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
 import SymplecticGeometry.Algebra.Homology.Retract
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChain.Finite
-import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.SliceLocalHomology
+import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.LocalHomology
 import TauCeti.Algebra.Homology.Embedding.ExtendHomology.ExactAt
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 import TauCeti.Topology.ImplicitAtlas.PartialComplex.HomotopyKSheaf
@@ -47,7 +47,7 @@ cochain degree `0`. It is checked on the slice `t = 1_I`, through the quasi-isom
 * **Exactness of the chains on the slice.** The domain `M = E_(B ∖ I) × Y_IJ` of the slice is a
   manifold of dimension `d + m_B` with boundary the boundary slice `N`, so its local homology at
   a point vanishes outside degree `d + m_B`, and that of `N` outside degree `d + m_B - 1`
-  (`SymplecticGeometry/Topology/ImplicitAtlas/DeformationSpace/SliceLocalHomology.lean`).
+  (`SymplecticGeometry/Topology/ImplicitAtlas/DeformationSpace/Slice/LocalHomology.lean`).
   The chains along a finite set are exact where they are at each of its points
   (`TauCeti.localChainComplex_extend_exactAt_of_finite`), so the relative chains of
   `(M, M ∖ {0} × L_{p})` are exact outside cochain degree `0`

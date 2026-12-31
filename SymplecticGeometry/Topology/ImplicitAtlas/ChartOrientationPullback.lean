@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
+public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.PullbackInvariantPushforward
 
@@ -28,7 +28,7 @@ action of `Γ_I` on `Z_I` and the map `p`, whose hypotheses the atlas gives:
   (`TauCeti.ImplicitAtlas.Core.exists_restrictAction_eq_of_regZeroSetFootprint_eq`);
 * a stabilizer acts on the stalks of `𝓕_I` by the identity
   (`IsLocallyOrientable.stalkAction_regZeroSetOrientationEquivariantStructure`, in
-  `SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary` with the rest of the
+  `SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary.Basic` with the rest of the
   API of local orientability).
 
 ## Main definitions and results

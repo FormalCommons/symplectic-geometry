@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.Embedding.Extend
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.EquivariantChains
 
 /-!
