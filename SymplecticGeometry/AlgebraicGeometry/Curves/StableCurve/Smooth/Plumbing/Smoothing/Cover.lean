@@ -95,7 +95,8 @@ theorem smoothingIncl_mk_inv_smul_smul (h : ∃ r, C.NeckDiscs Z y τ r)
     (z : OnePoint ℂ) :
     C.smoothingIncl τ h hy ⟨w, (C.smoothingMoebius Z τ w)⁻¹ • C.smoothingMoebius Z τ u • z⟩ =
       C.smoothingIncl τ h hy ⟨u, z⟩ := by
-  rw [smoothingIncl_def, smoothingIncl_def]
+  rw [smoothingIncl_def, smoothingIncl_def, smoothingNormalizationMap_def,
+    smoothingNormalizationMap_def]
   dsimp only
   rw [smul_inv_smul, huw]
 
@@ -212,7 +213,7 @@ theorem NeckDiscs.smoothingIncl_image_offNecks {h : ∃ r, C.NeckDiscs Z y τ r}
   obtain ⟨u, hu, hoff⟩ :=
     hr.exists_contractClass_eq_and_mk_inv_smul_mem_offNecks (C.smoothingComponentEquiv τ h hy c) w
   refine ⟨_, hoff, ?_⟩
-  rw [smoothingIncl_def]
+  rw [smoothingIncl_def, smoothingNormalizationMap_def]
   dsimp only
   rw [smul_inv_smul, hu, Equiv.symm_apply_apply]
 
