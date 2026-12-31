@@ -603,19 +603,6 @@ theorem isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap (I : Finset A
     (𝒜.regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply I hf) y
   infer_instance
 
-/-- The boundary map of the orientation sheaf of `X_I^reg` induces isomorphisms on the stalks at
-the points of the range of `j_I`, so its adjoint transpose `j_I^* o_(X_I^reg) ⟶ o_(X'_I^reg)` is
-an isomorphism. -/
-instance isIso_homEquiv_symm_regLocusOrientationSheafBoundaryMap (I : Finset A) :
-    letI := 𝒜.regLocusChartedSpace I
-    letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-    IsIso (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
-        (TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I))).homEquiv _ _).symm
-      (𝒜.regLocusOrientationSheafBoundaryMap k I)) :=
-  TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map
-    (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).isInducing _
-    (𝒜.isIso_stalkFunctor_map_regLocusOrientationSheafBoundaryMap k I)
-
 /-- **The orientation sheaf of the regular locus of the boundary atlas as an inverse image.** The
 isomorphism `j_I^* o_(X_I^reg) ≅ o_(X'_I^reg)` of sheaves of `k`-modules on `X'_I^reg`, for the
 charts `regLocusChartedSpace I` of both regular loci, whose morphism is the adjoint transpose
