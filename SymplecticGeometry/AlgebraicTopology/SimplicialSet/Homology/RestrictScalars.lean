@@ -61,6 +61,16 @@ modules and of the simplicial sets.
 The chain map is the map induced by `g` on chain complexes, followed by the inverse of Mathlib's
 `SSet.chainComplexFunctorObjCompMapIso`, which identifies the chains with coefficients `f^* N`
 with the restriction of scalars of the chains with coefficients `N`.
+
+These maps adapt Tau Ceti's maps for singular chains of a space to simplicial sets:
+`SSet.restrictScalarsChainMap` follows `TopCat.restrictScalarsChainMap`, and
+`SSet.restrictScalarsHomologyMap`,
+`SSet.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv` and
+`SSet.homologyπ_restrictScalarsHomologyMap` follow `TopCat.restrictScalarsHomologyMap`,
+`TopCat.restrictScalarsHomologyMap_eq` and `TopCat.homologyπ_restrictScalarsHomologyMap`, with
+`SSet.restrictScalarsChainMap` in place of `TopCat.restrictScalarsChainMap`. Tau Ceti defines the
+map on homology as the coefficient map followed by the inverse comparison and proves the form
+through `homologyMap` of the chain map; here the definition and the lemma are the other way round.
 -/
 
 public section

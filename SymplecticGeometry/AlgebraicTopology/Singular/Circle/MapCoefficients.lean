@@ -71,16 +71,8 @@ theorem uliftSingularHomologyOneIso_hom_coefficient_naturality :
         (uliftSingularHomologyOneIso.{w} A').hom =
       (uliftSingularHomologyOneIso.{w} A).hom ≫ φ := by
   have hS := reducedSingularHomologyTopCatSphereIso_hom_coefficient_naturality.{w} φ 1
-  have hred : (reducedSingularHomologySuccIso A 0).inv.app (TopCat.sphere.{w} 1) ≫
-      (reducedSingularHomologyCoefficientMap φ 1).app _ =
-      ((singularHomologyFunctor C 1).map φ).app _ ≫
-        (reducedSingularHomologySuccIso A' 0).inv.app _ := by
-    rw [← cancel_mono ((reducedSingularHomologySuccIso A' 0).hom.app _), Category.assoc,
-      Category.assoc, Iso.inv_hom_id_app, Category.comp_id, reducedSingularHomologySuccIso_hom,
-      reducedSingularHomologyCoefficientMap_app_comp_ι, ← reducedSingularHomologySuccIso_hom,
-      Iso.inv_hom_id_app_assoc]
   rw [uliftSingularHomologyOneIso_hom, uliftSingularHomologyOneIso_hom, Category.assoc,
-    Category.assoc, ← hS, reassoc_of% hred]
+    Category.assoc, ← hS, reducedSingularHomologySuccIso_inv_coefficient_naturality_assoc]
   exact (((singularHomologyFunctor C 1).map φ).naturality_assoc sphereOneIsoCircle.{w}.inv _).symm
 
 end Coefficient
@@ -163,11 +155,12 @@ theorem uliftSingularHomologyOneIso_hom_homologyπ_intCastCyclesMap
       (congrArg (_ ≫ ·) (uliftSingularHomologyOneIso_hom_restrictScalars_naturality
         (algebraMap ℤ K) (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ K))))) a
   rw [SSet.intCastCyclesMap_def]
-  refine h.trans ?_
-  -- The source of `uliftSingularHomologyOneIso` is written through the singular homology functor
-  -- and the classes through the singular simplicial set, which agree only after unfolding.
-  erw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.uliftUnitToRestrictScalarsMax_apply]
-  exact eq_intCast (algebraMap ℤ K) _
+  -- The composites in `h` pass through `H₁` written both through the singular homology functor
+  -- and through the singular simplicial set, so `rw` cannot apply `ConcreteCategory.comp_apply`;
+  -- applied as terms, the lemmas unify up to the definition of the singular homology functor.
+  exact h.trans <| (ConcreteCategory.comp_apply _ _ a).trans <|
+    (ConcreteCategory.comp_apply _ _ _).trans <|
+      (ModuleCat.uliftUnitToRestrictScalarsMax_apply _ _).trans (eq_intCast (algebraMap ℤ K) _)
 
 end IntCast
 
