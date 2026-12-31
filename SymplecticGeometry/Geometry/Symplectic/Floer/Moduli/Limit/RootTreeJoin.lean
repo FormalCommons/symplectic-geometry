@@ -260,7 +260,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_isConstRescaledLevel_add_of_par
     rcases (hS a).2.2.2 c with hc | hc
     · exact .inl ⟨a, c, hc, rfl⟩
     · exact .inr ((BubbleLevelTree.isConstRescaledLevel_recenter_iff z).2
-        (((hc.map_isLevelMap (hfull a).toIsLevelMap).comp_strictMono hφ).mono
+        (((hc.map_isFullSubtreeEmbedding (hfull a)).comp_strictMono hφ).mono
           (fun r ↦ Sum.inr ⟨a, r⟩) fun _ _ h ↦ h))
   · -- A constant level of the tree of rescaled differences of the lifts read along `Ψ`: the
     -- same level for the translated lifts, read along `x`.

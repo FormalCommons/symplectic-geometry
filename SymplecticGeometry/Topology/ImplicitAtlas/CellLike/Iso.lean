@@ -42,6 +42,13 @@ agree along the identification of the thickenings by `Homeomorph.cast`
 (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.stratum_cast`), as isomorphisms built
 from such casts need.
 
+Relabelling along the identity gives back `σ`, and relabelling along `f` and then along `g` gives
+the relabelling along `g.trans f`, up to isomorphism
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelReflIso`,
+`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelIso`). Their isomorphisms
+of cores are `TauCeti.ImplicitAtlas.Core.relabelReflIso` and
+`TauCeti.ImplicitAtlas.Core.relabelRelabelIso`, and their order isomorphism is the identity of `S`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -326,6 +333,66 @@ theorem stratum_cast {I I' : Finset A} (h : I = I') (x : T I) :
   simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
 
 end Cast
+
+section RelabelReflTrans
+
+variable (σ : 𝒜.CellLikeStratification S dim bdS)
+
+/-- **Relabelling along the identity** gives back `σ` up to isomorphism: the isomorphism of cores
+`TauCeti.ImplicitAtlas.Core.relabelReflIso`, which identifies `X_(I.map (.refl A))` with `X_I`
+by `Homeomorph.cast`, and the identity of `S`. -/
+noncomputable def relabelReflIso :
+    (σ.relabel (Function.Embedding.refl A)
+      (by simpa only [map_refl] using 𝒜.iUnion_footprint)).Iso σ where
+  toIso := 𝒜.toCore.relabelReflIso
+  orderIso := OrderIso.refl S
+  dim_orderIso s := by rw [OrderIso.refl_apply]
+  preimage_orderIso_bdS := by rw [OrderIso.coe_refl, preimage_id]
+  stratum_thickeningHomeomorph I x := by
+    rw [ImplicitAtlas.Core.relabelReflIso_thickeningHomeomorph, stratum_cast, stratum_relabel,
+      OrderIso.refl_apply]
+
+@[simp]
+theorem relabelReflIso_toIso :
+    σ.relabelReflIso.toIso = 𝒜.toCore.relabelReflIso :=
+  (rfl)
+
+@[simp]
+theorem relabelReflIso_orderIso :
+    σ.relabelReflIso.orderIso = OrderIso.refl S :=
+  (rfl)
+
+variable {A' A'' : Type*} [DecidableEq A'] [DecidableEq A''] (f : A' ↪ A) (g : A'' ↪ A')
+  (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+  (hg : ⋃ I : Finset A'', (𝒜.relabel f hf).footprint (I.map g) = univ)
+
+/-- **Relabellings compose** up to isomorphism: relabelling `σ` along `f` and then along `g` gives
+the relabelling along `g.trans f`, through the isomorphism of cores
+`TauCeti.ImplicitAtlas.Core.relabelRelabelIso`, which identifies `X_((I.map g).map f)` with
+`X_(I.map (g.trans f))` by `Homeomorph.cast`, and the identity of `S`. -/
+noncomputable def relabelRelabelIso :
+    ((σ.relabel f hf).relabel g hg).Iso (σ.relabel (g.trans f) (by
+      simpa only [toCore_relabel, ImplicitAtlas.Core.footprint_relabel, map_map] using hg)) where
+  toIso := 𝒜.toCore.relabelRelabelIso f g hf hg
+  orderIso := OrderIso.refl S
+  dim_orderIso s := by rw [OrderIso.refl_apply]
+  preimage_orderIso_bdS := by rw [OrderIso.coe_refl, preimage_id]
+  stratum_thickeningHomeomorph I x := by
+    rw [ImplicitAtlas.Core.relabelRelabelIso_thickeningHomeomorph f 𝒜.toCore g hf hg I,
+      stratum_relabel, stratum_cast,
+      stratum_relabel, stratum_relabel, OrderIso.refl_apply]
+
+@[simp]
+theorem relabelRelabelIso_toIso :
+    (σ.relabelRelabelIso f g hf hg).toIso = 𝒜.toCore.relabelRelabelIso f g hf hg :=
+  (rfl)
+
+@[simp]
+theorem relabelRelabelIso_orderIso :
+    (σ.relabelRelabelIso f g hf hg).orderIso = OrderIso.refl S :=
+  (rfl)
+
+end RelabelReflTrans
 
 end ImplicitAtlasWithBoundary.CellLikeStratification
 

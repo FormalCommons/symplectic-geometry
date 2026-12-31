@@ -2547,8 +2547,8 @@ bound, in an `Analysis/` file of its own
 `∂_s ξ` from `s` to `∞` against the kernel `e^{-δ_b t}` (smooth maps
 first, then density and the continuity of point evaluation for
 `2 < r`); on a neck, the same towards the middle circle on each half,
-plus a Morrey bound on a unit annulus about that circle for `ξ` there
-minus `m`, with a constant independent of `L`. Second, at `g = 0`, in
+applied to the circle means, plus Poincaré's inequality on each circle
+for `ξ` minus its circle mean, with constants independent of `L`. Second, at `g = 0`, in
 the frames of `x`, no node is smoothed: on a disc about a
 node, `z = ρ₀ e^{-s - i t}` turns the weighted `L^r(ds dt)` norms of the
 derivatives and of the one-forms into the flat `L^r` norms on the disc
@@ -2587,7 +2587,7 @@ special points below.
 positions. Read at the same `(v, z)`, `x.u` does not descend to its
 glued curve when `y ≠ 0`. So `x.u` is first carried along a family of
 diffeomorphisms of the components,
-`Floer.ThickenedTrajectory.GluingParam.domainMotion g hy v` (`Gluing/Domain.lean`),
+`Floer.ThickenedTrajectory.GluingParam.domainMotion g hy v` (`Gluing/Motion.lean`),
 of `OnePoint ℂ` for each component `v`:
 
 - `ρ = x.motionRadius > 0` is fixed by `x`: on each component, the open
@@ -2962,7 +2962,7 @@ The building issues of issue 7, in order; each waits for building issue
    perturbation terms of the glued segments. Waits for 1 and for #28410.
 4. `Gluing/Pregluing.lean`: the preglued map and
    `tendsto_norm_pregluingError`, with `GluingParam.domainMotion` added
-   to `Gluing/Domain.lean`. Waits for 1, 2, 3 and 11.
+   to `Gluing/Motion.lean`. Waits for 1, 2, 3 and 11.
 5. `Gluing/Section.lean`: the based section, the mark displacements,
    the equivalence for fixed `g` of the norms of `Gluing/Norm.lean` with
    those of the glued `sobolevDomain`, and

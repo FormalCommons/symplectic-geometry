@@ -73,7 +73,9 @@ isomorphisms of trees of spheres to convex sets of components
   `SymplecticGeometry.Floer.TrajectoryDomain.mem_range_breakNode_segment_iff`: its breaks are the
   breaks of `D` among its nodes.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_segmentIncl_marking_point_eq_specialPoint`:
-  its marks sit at special points of `D`.
+  its marks sit at special points of `D`, and
+  `SymplecticGeometry.Floer.TrajectoryDomain.exists_segmentIncl_specialPoint_eq_specialPoint`:
+  so do all its special points.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_mem_punctured`: the map of
   normalizations sends the punctured domain of the segment into that of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_segmentIncl_eq_mk_segmentIncl_iff`: two points
@@ -425,6 +427,21 @@ theorem exists_segmentIncl_marking_point_eq_specialPoint (h : a < b) (l : Fin 2)
     rw [Marking.specialPoints_eq_preimage_range] at h1
     obtain ⟨q, hq⟩ := h1
     exact ⟨q, (segmentIncl_marking_point_one h).trans hq.symm⟩
+
+/-- **The special points of the segment sit at special points of `D`.** Each special point of
+the segment, a flag point or a mark, is sent by `segmentIncl` to a special point of `D`. -/
+theorem exists_segmentIncl_specialPoint_eq_specialPoint (h : a < b)
+    (s : (D.segment a b h).Flag × Bool ⊕ Fin 2) :
+    ∃ q, D.segmentIncl a b h ((D.segment a b h).marking.specialPoint s) =
+      D.marking.specialPoint q := by
+  cases s with
+  | inl e =>
+    refine ⟨.inl (e.1.val, e.2), ?_⟩
+    rw [Marking.specialPoint_inl, Marking.specialPoint_inl, segmentIncl_def]
+    exact TreeCurve.restrictIncl_flagPoint _ e
+  | inr l =>
+    rw [Marking.specialPoint_inr]
+    exact exists_segmentIncl_marking_point_eq_specialPoint h l
 
 /-! ### Maps on the normalization of the segment -/
 

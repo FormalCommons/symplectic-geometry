@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedSegment
+public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 
 /-!
 # The marking of the glued segment of a datum
@@ -34,6 +37,16 @@ there that is not a special point does not meet the two marks
 (`TrajectoryDomain.glueIncl_ne_glueIncl_specialPoint_of_forall_ne`). The marking itself adds the
 extra marks to those of the glued segment by `TauCeti.NodalGluing.Marking.sumElim`.
 
+The positions of the extra marks of `α`, `(x.marking α).point ∘ Sum.inr`, and all positions near
+them are admissible for small gluing parameters (`eventually_marking_mem_admissibleMarks`). More
+generally this holds near any pairwise distinct positions `w₀` that are not special points of
+`x.domain` (`eventually_mem_admissibleMarks`), one condition at a time. As the gluing parameters
+tend to `0`, the centred coordinate at a moved flag point tends to that at the flag point
+(`tendsto_centeredMatrix_stratumPoint`), while at `w₀ j` the first coordinate at each branch out
+of its component is nonzero, so `w` stays off the square-root cores. The special points of the
+moved domain tend to those of `x.domain`, which `w₀` avoids. And the injective positions form an
+open set (`TauCeti.isOpen_setOf_injective`).
+
 ## Main definitions
 
 All in the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
@@ -51,6 +64,10 @@ All in the namespace `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam`:
   the marking of the glued segment, and the special points of a component.
 * `restrictGluedIncl_mk_gluedMarking_point_inr`: the class of an extra mark in the glued domain is
   the image of its position under `TrajectoryDomain.glueIncl`.
+* `tendsto_centeredMatrix_stratumPoint`: along small gluing parameters, the centred coordinate
+  at a moved flag point tends to that at the flag point.
+* `eventually_mem_admissibleMarks`, `eventually_marking_mem_admissibleMarks`: for small gluing
+  parameters, the positions near the extra marks of a datum are admissible.
 
 ## References
 
@@ -378,6 +395,153 @@ theorem restrictGluedIncl_mk_gluedMarking_point_inr (α : A) {r : ℕ}
       TrajectoryDomain.glueIncl hr g.glueBreakParam_nonneg
         (⟨(w j).1.val, (w j).2⟩ : Σ _ : g.deformDomain.V, OnePoint ℂ) := by
   rw [gluedMarking_point_inr, restrictGluedIncl_mk_gluedSegmentPoint]
+
+/-! ### Small gluing parameters give admissible positions -/
+
+section Eventually
+
+open Filter Topology Matrix
+
+variable (x) in
+/-- **The centred coordinate at a moved flag point tends to the unmoved one.** Along small gluing
+parameters (`nearZero`), the centred matrix of the moved flag point
+`x.domain.stratumPoint g.y (.inl e)` of a branch `e` tends to that of the flag point of `e`.
+The centred matrix is continuous on `ℂ`, and the parameters of the slice vanish at the special
+points at `∞` (`TrajectoryDomain.eq_zero_of_mem_stratumSlice_of_eq_infty`), so this is
+`StableCurve.TreeCurve.tendsto_comp_stratumPoint_nhdsWithin`. -/
+theorem tendsto_centeredMatrix_stratumPoint (e : x.domain.Flag × Bool) :
+    Tendsto (fun g : x.GluingParam ↦ OnePoint.centeredMatrix (x.domain.stratumPoint g.y (.inl e)))
+      (nearZero x) (𝓝 (OnePoint.centeredMatrix (x.domain.marking.specialPoint (.inl e)).2)) :=
+  (StableCurve.TreeCurve.tendsto_comp_stratumPoint_nhdsWithin (G := OnePoint.centeredMatrix)
+      (by simp only [OnePoint.centeredMatrix_coe]; fun_prop) (.inl e)).comp
+    (tendsto_nhdsWithin_iff.2 ⟨tendsto_y_nearZero x, .of_forall fun g _ hq ↦
+      TrajectoryDomain.eq_zero_of_mem_stratumSlice_of_eq_infty g.y_mem_stratumSlice hq⟩)
+
+/-- The condition of `TreeCurve.offSqrtCores` at one branch `e`, for the moved flag point of `e`
+and the gluing parameter of `e.1`, holds for small gluing parameters and points near a point
+`z₀` other than the flag point of `e`. Since the condition does not change when the homogeneous
+coordinates are scaled, it may be read on coordinates that are continuous at `z₀`
+(`OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul`); at the limit the gluing parameter is `0`
+and the first coordinate is not
+(`OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_zero_eq_zero_iff`). -/
+private theorem eventually_norm_mul_sq_lt_sq (e : x.domain.Flag × Bool) {z₀ : OnePoint ℂ}
+    (hz₀ : z₀ ≠ (x.domain.marking.specialPoint (.inl e)).2) :
+    ∀ᶠ p : x.GluingParam × OnePoint ℂ in nearZero x ×ˢ 𝓝 z₀,
+      ‖x.domain.glueParam p.1.breakParam p.1.nodeParam e.1‖ *
+          ‖(adjugate (OnePoint.centeredMatrix (x.domain.stratumPoint p.1.y (.inl e))) *ᵥ
+            OnePoint.toHomogeneous p.2) 1‖ ^ 2 <
+        ‖(adjugate (OnePoint.centeredMatrix (x.domain.stratumPoint p.1.y (.inl e))) *ᵥ
+            OnePoint.toHomogeneous p.2) 0‖ ^ 2 := by
+  obtain ⟨u, hu, hev⟩ := OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul (𝕜 := ℂ) 0 z₀
+  have hτ : Tendsto (fun g : x.GluingParam ↦ x.domain.glueParam g.breakParam g.nodeParam e.1)
+      (nearZero x) (𝓝 0) :=
+    (tendsto_pi_nhds.1 x.domain.tendsto_glueParam e.1).comp
+      ((tendsto_breakParam_nearZero x).prodMk_nhds (tendsto_nodeParam_nearZero x))
+  have hc : Continuous fun q : Matrix (Fin 2) (Fin 2) ℂ × (Fin 2 → ℂ) ↦ adjugate q.1 *ᵥ q.2 :=
+    continuous_fst.matrix_adjugate.matrix_mulVec continuous_snd
+  have hv := (hc.tendsto _).comp (((tendsto_centeredMatrix_stratumPoint x e).comp
+    (tendsto_fst (g := 𝓝 z₀))).prodMk_nhds (hu.continuousAt.tendsto.comp tendsto_snd))
+  have hS : IsOpen {q : ℂ × (Fin 2 → ℂ) | ‖q.1‖ * ‖q.2 1‖ ^ 2 < ‖q.2 0‖ ^ 2} :=
+    isOpen_lt (by fun_prop) (by fun_prop)
+  have h0 : (adjugate (OnePoint.centeredMatrix (x.domain.marking.specialPoint (.inl e)).2) *ᵥ
+      u z₀) 0 ≠ 0 := by
+    obtain ⟨c, -, hcu⟩ := hev.self_of_nhds
+    have h := OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_zero_eq_zero_iff.not.2 hz₀
+    rw [hcu, mulVec_smul, Pi.smul_apply, smul_eq_mul] at h
+    exact right_ne_zero_of_mul h
+  filter_upwards [((hτ.comp tendsto_fst).prodMk_nhds hv) (hS.mem_nhds (by
+      simpa using pow_pos (norm_pos_iff.2 h0) 2)),
+    tendsto_snd.eventually hev] with p hp ⟨c, hc, hpc⟩
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq, Function.comp_apply] at hp
+  rw [hpc, mulVec_smul]
+  simp only [Pi.smul_apply, smul_eq_mul, norm_mul, mul_pow]
+  calc _ = ‖c‖ ^ 2 * (‖x.domain.glueParam p.1.breakParam p.1.nodeParam e.1‖ *
+        ‖(adjugate (OnePoint.centeredMatrix (x.domain.stratumPoint p.1.y (.inl e))) *ᵥ
+          u p.2) 1‖ ^ 2) := by ring
+    _ < ‖c‖ ^ 2 * ‖(adjugate (OnePoint.centeredMatrix (x.domain.stratumPoint p.1.y (.inl e))) *ᵥ
+          u p.2) 0‖ ^ 2 := mul_lt_mul_of_pos_left hp (by positivity)
+
+/-- **Positions near distinct non-special points are admissible for small gluing parameters**
+([Pardon2016], §C.1). Let `w₀` be pairwise distinct points of the segment of a datum `α`, none of
+them, read in `x.domain`, a special point of its component. Then for all small gluing parameters
+`g` (`nearZero`) and all positions `w` near `w₀`, the positions `w` are admissible for `g`
+(`admissibleMarks`). -/
+theorem eventually_mem_admissibleMarks (α : A) {r : ℕ}
+    {w₀ : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
+      OnePoint ℂ}
+    (hw₀ : Function.Injective w₀)
+    (hsp : ∀ j, (w₀ j).2 ∉ x.domain.marking.specialPoints (w₀ j).1.val) :
+    ∀ᶠ p in nearZero x ×ˢ 𝓝 w₀, p.2 ∈ p.1.admissibleMarks α r := by
+  have hne (j : Fin r) (q : x.domain.Flag × Bool ⊕ Fin 2)
+      (hq : (x.domain.marking.specialPoint q).1 = (w₀ j).1.val) :
+      (w₀ j).2 ≠ (x.domain.marking.specialPoint q).2 := fun h' ↦
+    hsp j (by rw [h', ← hq]; exact Marking.specialPoint_snd_mem_specialPoints _ _)
+  have hfst : ∀ᶠ w in 𝓝 w₀, ∀ j, (w j).1 = (w₀ j).1 := eventually_all.2 fun j ↦
+    (continuous_apply j).continuousAt.preimage_mem_nhds
+      ((isOpen_sigma_fst_preimage {(w₀ j).1}).mem_nhds rfl)
+  have hsnd (j : Fin r) : Tendsto (fun p : x.GluingParam × (Fin r → Σ _ :
+      (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) ↦ (p.2 j).2)
+      (nearZero x ×ˢ 𝓝 w₀) (𝓝 (w₀ j).2) :=
+    (((continuous_sigma fun _ ↦ continuous_id).comp (continuous_apply j)).tendsto w₀).comp
+      tendsto_snd
+  -- Off the square-root cores, read on the branches of `x.domain`.
+  have h1 : ∀ᶠ p in nearZero x ×ˢ 𝓝 w₀, ∀ j, ∀ e : x.domain.Flag × Bool,
+      (x.domain.marking.specialPoint (.inl e)).1 = (w₀ j).1.val →
+      ‖x.domain.glueParam p.1.breakParam p.1.nodeParam e.1‖ *
+          ‖(adjugate (OnePoint.centeredMatrix (x.domain.stratumPoint p.1.y (.inl e))) *ᵥ
+            OnePoint.toHomogeneous (p.2 j).2) 1‖ ^ 2 <
+        ‖(adjugate (OnePoint.centeredMatrix (x.domain.stratumPoint p.1.y (.inl e))) *ᵥ
+            OnePoint.toHomogeneous (p.2 j).2) 0‖ ^ 2 :=
+    eventually_all.2 fun j ↦ eventually_all.2 fun e ↦ by
+      by_cases he : (x.domain.marking.specialPoint (.inl e)).1 = (w₀ j).1.val
+      · exact ((tendsto_fst.prodMk (hsnd j)).eventually
+          (eventually_norm_mul_sq_lt_sq e (hne j _ he))).mono fun _ h _ ↦ h
+      · exact Eventually.of_forall fun _ h ↦ absurd h he
+  -- Off the moved special points of `x.domain`.
+  have h2 : ∀ᶠ p in nearZero x ×ˢ 𝓝 w₀, ∀ j, ∀ q : x.domain.Flag × Bool ⊕ Fin 2,
+      (x.domain.marking.specialPoint q).1 = (w₀ j).1.val →
+      (p.2 j).2 ≠ x.domain.stratumPoint p.1.y q :=
+    eventually_all.2 fun j ↦ eventually_all.2 fun q ↦ by
+      by_cases hq : (x.domain.marking.specialPoint q).1 = (w₀ j).1.val
+      · exact ((hsnd j).prodMk_nhds
+          ((tendsto_stratumPoint_nearZero x q).comp (tendsto_fst (g := 𝓝 w₀))) |>.eventually
+          (isClosed_diagonal.isOpen_compl.mem_nhds (hne j q hq))).mono fun _ h _ ↦ h
+      · exact Eventually.of_forall fun _ h ↦ absurd h hq
+  filter_upwards [tendsto_snd.eventually hfst, h1, h2,
+    tendsto_snd.eventually (TauCeti.isOpen_setOf_injective.mem_nhds hw₀)] with
+    p hf h1 h2 hinj
+  obtain ⟨g, w⟩ := p
+  rw [mem_admissibleMarks_iff]
+  refine ⟨fun j ↦ TreeCurve.mem_offSqrtCores_iff.2 fun e _ hcomp ↦ ?_, fun j s hs ↦ ?_, hinj⟩
+  · -- The branches, centred coordinates and gluing parameters of the moved domain are those of
+    -- `x.domain`, with the flag points moved.
+    have hτ := congrFun (g.glueParam_deformDomain g.nodeParam) e.1
+    rw [g.centeredCoord_deformDomain e, hτ]
+    exact h1 j e (((congrArg Sigma.fst (specialPoint_deformDomain g (.inl e))).symm.trans
+      hcomp).trans (congrArg Subtype.val (hf j)))
+  · -- A special point of the segment of the moved domain is a special point of the moved domain.
+    have h := congrArg (g.deformDomain.segmentIncl _ _ (g.deformStart_lt_deformStop α)) hs
+    rw [segmentIncl_deformSegmentPoint] at h
+    obtain ⟨q, hq⟩ := TrajectoryDomain.exists_segmentIncl_specialPoint_eq_specialPoint
+      (g.deformStart_lt_deformStop α) s
+    rw [hq] at h
+    obtain ⟨h₁, h₂⟩ := Sigma.ext_iff.1 (h.trans (specialPoint_deformDomain g q))
+    exact h2 j q (h₁.symm.trans (congrArg Subtype.val (hf j))) (eq_of_heq h₂)
+
+/-- **The extra marks are admissible for small gluing parameters** ([Pardon2016], §C.1): for all
+small gluing parameters `g` (`nearZero`) and all positions `w` near the positions
+`(x.marking α).point ∘ Sum.inr` of the extra marks of the datum `α`, the positions `w` are
+admissible for `g` (`admissibleMarks`), so that `gluedMarking` marks the glued segment by them. -/
+theorem eventually_marking_mem_admissibleMarks (α : A) :
+    ∀ᶠ p in nearZero x ×ˢ 𝓝 ((x.marking α).point ∘ Sum.inr),
+      p.2 ∈ p.1.admissibleMarks α α.val.2.r :=
+  eventually_mem_admissibleMarks α ((x.marking α).point_injective.comp Sum.inr_injective)
+    fun k ↦ by
+      simpa only [TrajectoryDomain.snd_segmentIncl, TrajectoryDomain.fst_segmentIncl,
+        Function.comp_apply] using
+        x.segmentIncl_marking_point_inr_notMem_specialPoints α k
+
+end Eventually
 
 end GluingParam
 

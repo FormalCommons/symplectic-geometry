@@ -17,7 +17,7 @@ Let `S : 𝒜'.Shrinking 𝒜` be a shrinking of implicit atlases on the same co
 `(e, t, x) ↦ (e, t, ι_J x)` (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding`) keeps
 the obstruction coordinate `e`. So on the deformation pairs of the whole space it commutes with the
 projections `(e, t, x) ↦ e` to the obstruction pair `(E_B, E_B ∖ 0)`
-(`TauCeti.ImplicitAtlas.Core.Shrinking.deformationPairHom_comp_deformationPairToObstructionPair`),
+(`Shrinking.deformationPairHom_app_comp_deformationPairToObstructionPair`),
 and the map of the partial virtual complexes of the whole space commutes with the partial traces
 `|Γ_J|⁻¹ · pr_e*`
 (`TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom_app_comp_partialVirtualTrace`),
@@ -79,21 +79,24 @@ namespace Shrinking
 pair** `(e, t, x) ↦ e` (`TauCeti.ImplicitAtlas.Core.deformationPairToObstructionPair`), on the
 deformation pairs of the whole space: the embedding of deformation spaces does not change the
 obstruction coordinate. -/
-@[reassoc]
-theorem deformationPairHom_comp_deformationPairToObstructionPair (I : Finset A) {J B : Finset A}
-    (hJB : J ⊆ B) :
-    S.deformationPairHom I hJB _ ≫ 𝒜.deformationPairToObstructionPair I hJB =
+theorem deformationPairHom_app_comp_deformationPairToObstructionPair (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) :
+    (S.deformationPairHom I hJB).app (@op (Compacts (TopCat.of X)) ⊤) ≫
+        𝒜.deformationPairToObstructionPair I hJB =
       𝒜'.deformationPairToObstructionPair I hJB := by
-  refine NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
-    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_))
+  -- The values of the K-presheaf of deformation pairs are the deformation pairs only by
+  -- definition, so the goal is well typed only up to unfolding, `rw` cannot apply
+  -- `NatTrans.comp_app` to it, and it is applied as a term.
+  refine NatTrans.ext (funext fun y ↦ (NatTrans.comp_app _ _ y).trans (TopPair.hom_ext_of_fst _
+    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_)))
   -- The point `p` is typed as a point of the deformation pair, so the value lemmas are stated
   -- first at the deformation space and then substituted.
-  have h₁ := S.deformationPairHom_app_fst_apply I hJB ((⊤ : Compacts (TopCat.of X)) : Set X) y p
+  have h₁ := S.deformationPairHom_app_app_fst_apply I hJB (@op (Compacts (TopCat.of X)) ⊤) y p
   have h₂ := deformationPairToObstructionPair_app_fst_apply I hJB y
     (S.deformationEmbedding I hJB p)
   have h₃ := deformationPairToObstructionPair_app_fst_apply (𝒜 := 𝒜') I hJB y p
-  rw [NatTrans.comp_app, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, h₁, h₂, h₃]
-  exact congrArg Prod.fst (S.val_deformationEmbedding_apply p)
+  rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, h₁]
+  exact h₂.trans ((congrArg Prod.fst (S.val_deformationEmbedding_apply p)).trans h₃.symm)
 
 variable (k : Type u) [CommRing k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (d : ℤ)
 
@@ -110,11 +113,13 @@ theorem partialVirtualComplexHom_app_comp_partialVirtualTrace (I : Finset A) {J 
     (S.partialVirtualComplexHom k d I hJB).app (@op (Compacts X) ⊤) ≫
         𝒜.partialVirtualTrace k hΓ d I hJB =
       𝒜'.partialVirtualTrace k hΓ d I hJB := by
-  have h := congrArg (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).map
-    (S.deformationPairHom_comp_deformationPairToObstructionPair I hJB)
-  rw [Functor.map_comp] at h
-  rw [partialVirtualComplexHom_app, partialVirtualTrace_def, partialVirtualTrace_def, ← h]
-  exact Linear.comp_smul _ _ _ _ _ _
+  let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  -- As in `deformationPairHom_app_comp_deformationPairToObstructionPair`, the composite is well
+  -- typed only up to unfolding, so `rw` cannot act on it and the steps are chained as terms.
+  have h := (F.map_comp _ _).symm.trans
+    (congrArg F.map (S.deformationPairHom_app_comp_deformationPairToObstructionPair I hJB))
+  rw [partialVirtualComplexHom_app, partialVirtualTrace_def, partialVirtualTrace_def]
+  exact (Linear.comp_smul _ _ _ _ _ _).trans (congrArg _ h)
 
 end Shrinking
 
