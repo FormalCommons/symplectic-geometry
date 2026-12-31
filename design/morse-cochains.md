@@ -365,10 +365,8 @@ corrects the lines above. Then, for critical points `p`, `q`, orientations
   `morseCoboundary_apply`, `morseCoboundary_mem_morseCochainsAt`.
 - `morseCoboundaryAt g hf R k : morseCochainsAt g hf R k →ₗ[R] morseCochainsAt g hf R (k + 1)`
   and `coe_morseCoboundaryAt_apply`.
-- `morseUnaryAt g hf R k`, the restriction of
-  `(-1) ^ (n + 1 + n * k) • morseCoboundary g hf R`, with `morseUnaryAt_def`,
-  `morseUnaryAt_apply` (it is `(-1) ^ (n + 1 + n * k) • morseCoboundaryAt g hf R k c` on `c`)
-  and `morseUnaryAt_apply_eq_neg_morseCoboundaryAt` for even $n$.
+- `morseUnaryAt g hf R k := (-1) ^ (n + 1 + n * k) • morseCoboundaryAt g hf R k`,
+  `morseUnaryAt_def`, `morseUnaryAt_eq_neg_morseCoboundaryAt` for even $n$.
 - `morseCochainsAtEquiv_morseCoboundaryAt`: in chosen orientations, the
   `q`-to-`p` entry of the matrix of the coboundary is the sum of the
   Mescher signs of the rigid trajectories that join them.

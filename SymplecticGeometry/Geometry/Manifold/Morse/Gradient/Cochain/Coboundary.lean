@@ -62,9 +62,8 @@ trajectories (`SymplecticGeometry.morseCochainsAtEquiv_morseCoboundaryAt`).
   `ind q + 1 = ind p` and the rigid trajectories from `p` to `q`.
 * `SymplecticGeometry.morseCoboundary_mem_morseCochainsAt`: the coboundary raises the degree by
   one.
-* `SymplecticGeometry.morseUnaryAt_apply`,
-  `SymplecticGeometry.morseUnaryAt_apply_eq_neg_morseCoboundaryAt`: the sign of the unary
-  operation, which is `-1` in every degree in even dimension.
+* `SymplecticGeometry.morseUnaryAt_eq_neg_morseCoboundaryAt`: in even dimension the unary
+  operation is the opposite of the graded coboundary in every degree.
 * `SymplecticGeometry.morseCochainsAtEquiv_morseCoboundaryAt`: the matrix of the coboundary in
   chosen orientations.
 
@@ -78,13 +77,9 @@ coboundary and with a sum over the trajectories, which Tau Ceti counts inside it
 `SymplecticGeometry.morseCoboundary_apply` and
 `SymplecticGeometry.morseCochainsAtEquiv_morseCoboundaryAt` are proved as
 `TauCeti.IsAdaptedPseudoGradient.orientationLineBoundary_apply` and
-`TauCeti.IsAdaptedPseudoGradient.orientationLineEquiv_orientationLineBoundary` are.
-
-Instance search does not find the negation and the `ℤ`-action on linear maps between the
-submodules `SymplecticGeometry.morseCochainsAt`, whose ambient module is a product of
-submodules. So the unary operation is defined as the restriction of a multiple of
-`SymplecticGeometry.morseCoboundary`, and its sign is stated on elements
-(`SymplecticGeometry.morseUnaryAt_apply`).
+`TauCeti.IsAdaptedPseudoGradient.orientationLineEquiv_orientationLineBoundary` are. The graded
+coboundary is the analogue of `TauCeti.IsAdaptedPseudoGradient.orientationLineBoundaryAt`
+(`TauCeti/Geometry/Manifold/Morse/Boundary/OrientationLine/Complex.lean`).
 
 ## References
 
@@ -267,40 +262,30 @@ theorem coe_morseCoboundaryAt_apply {k : ℕ} (c : morseCochainsAt g hf R k) :
 
 variable (g hf R) in
 /-- **The unary operation** on the Morse cochains of degree `k`: the graded coboundary times the
-sign `(-1) ^ (n + 1 + n * k)`, where `n` is the dimension of `M`
-(`SymplecticGeometry.morseUnaryAt_apply`). It is defined as the restriction of that multiple of
-the coboundary of all cochains. -/
+sign `(-1) ^ (n + 1 + n * k)`, where `n` is the dimension of `M`. -/
 noncomputable def morseUnaryAt (k : ℕ) :
     morseCochainsAt g hf R k →ₗ[R] morseCochainsAt g hf R (k + 1) :=
-  (((-1 : ℤ) ^ (finrank ℝ E + 1 + finrank ℝ E * k)) • morseCoboundary g hf R).restrict
-    fun _ hc ↦ by
-      rw [LinearMap.smul_apply]
-      exact Submodule.smul_of_tower_mem _ _ (morseCoboundary_mem_morseCochainsAt hc)
+  ((-1 : ℤ) ^ (finrank ℝ E + 1 + finrank ℝ E * k)) • morseCoboundaryAt g hf R k
 
+variable (g hf R) in
 theorem morseUnaryAt_def (k : ℕ) :
     morseUnaryAt g hf R k =
-      (((-1 : ℤ) ^ (finrank ℝ E + 1 + finrank ℝ E * k)) • morseCoboundary g hf R).restrict
-        fun _ hc ↦ by
-      rw [LinearMap.smul_apply]
-      exact Submodule.smul_of_tower_mem _ _ (morseCoboundary_mem_morseCochainsAt hc) :=
+      ((-1 : ℤ) ^ (finrank ℝ E + 1 + finrank ℝ E * k)) • morseCoboundaryAt g hf R k :=
   (rfl)
 
-/-- The unary operation is the graded coboundary times `(-1) ^ (n + 1 + n * k)`, where `n` is the
-dimension of `M`. -/
+/-- The unary operation sends a cochain `c` of degree `k` to its graded coboundary times
+`(-1) ^ (n + 1 + n * k)`, where `n` is the dimension of `M`. -/
 theorem morseUnaryAt_apply {k : ℕ} (c : morseCochainsAt g hf R k) :
     morseUnaryAt g hf R k c =
       ((-1 : ℤ) ^ (finrank ℝ E + 1 + finrank ℝ E * k)) • morseCoboundaryAt g hf R k c := by
-  ext1
-  rw [morseUnaryAt_def, LinearMap.coe_restrict_apply, Submodule.coe_smul_of_tower,
-    coe_morseCoboundaryAt_apply, LinearMap.smul_apply]
+  rw [morseUnaryAt_def, LinearMap.smul_apply]
 
+variable (g hf R) in
 /-- In even dimension the unary operation is the opposite of the graded coboundary in every
 degree. -/
-theorem morseUnaryAt_apply_eq_neg_morseCoboundaryAt (hn : Even (finrank ℝ E)) {k : ℕ}
-    (c : morseCochainsAt g hf R k) :
-    morseUnaryAt g hf R k c = -morseCoboundaryAt g hf R k c := by
-  rw [morseUnaryAt_apply, ((hn.add_one).add_even (hn.mul_right k)).neg_one_pow]
-  exact Subtype.ext (by rw [Submodule.coe_smul_of_tower, Submodule.coe_neg, neg_one_zsmul])
+theorem morseUnaryAt_eq_neg_morseCoboundaryAt (hn : Even (finrank ℝ E)) (k : ℕ) :
+    morseUnaryAt g hf R k = -morseCoboundaryAt g hf R k := by
+  rw [morseUnaryAt_def, ((hn.add_one).add_even (hn.mul_right k)).neg_one_pow, neg_one_zsmul]
 
 /-- **The matrix of the coboundary.** Let `f` be a Morse function whose negative gradient is
 Morse–Smale, and `o` a choice of orientations of the unstable tangent spaces. Then, evaluated at
