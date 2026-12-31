@@ -32,6 +32,9 @@ the cross product of the pairs `TopCat.singularHomologyCrossRelPair`
   Künneth map of the pairs `(X, A)` and `(Y, B)` is an isomorphism for every coefficient module
   `R`, provided that the interiors of `A × Y` and `X × B` in their union cover it. Nothing more is
   assumed of `(X, A)`: neither split cycles nor an open subspace.
+* `TopCat.isIso_singularHomologyKunnethRelPair_of_projective_left`: the same with the factors
+  exchanged, for a projective coefficient module `R` and a pair `(X, A)` whose homology modules
+  `Hₚ(X, A; R)` are all projective.
 * `TopCat.isIso_singularHomologyKunnethRelPair_empty_of_projective`: **the Künneth theorem for a
   pair times a space**, the case `B = ∅`, where the covering condition always holds and only the
   homology modules `H_q(Y; S)` need to be projective.
@@ -48,7 +51,9 @@ The proof of the isomorphism combines two results of Tau Ceti. Under the coverin
 shuffle map of the pairs is a quasi-isomorphism (`TopCat.quasiIso_shufflePair`). The relative
 chains of `(Y, B)` are projective, as a direct summand of the singular chains of `Y`
 (`SSetPair.projective_chainComplex_X`), so the algebraic Künneth map is an isomorphism
-(`HomologicalComplex.isIso_homologyKunneth_of_projective_right`). For `B = ∅`, the homology of
+(`HomologicalComplex.isIso_homologyKunneth_of_projective_right`, or
+`HomologicalComplex.isIso_homologyKunneth_of_projective` for a projective first factor, with
+the relative chains of `(X, A)` in its place). For `B = ∅`, the homology of
 `(Y, ∅)` is that of `Y` (Tau Ceti's `TauCeti/AlgebraicTopology/Singular/Empty.lean`).
 The definition and the summand lemma follow those of Tau Ceti's absolute Künneth map
 `TopCat.singularHomologyKunneth` and `TopCat.ι_singularHomologyKunneth`
@@ -158,6 +163,31 @@ theorem isIso_singularHomologyKunnethRelPair_of_projective (X Y : TopCat.{u}) (A
     ModuleCat.projective_of_module_projective _
   have := isIso_homologyKunneth_of_projective_right
     ((TopPair.ofSubset B).singularChainComplex S) ((TopPair.ofSubset A).singularChainComplex R) n
+  have := quasiIso_shufflePair X Y R S h
+  rw [singularHomologyKunnethRelPair_def]
+  infer_instance
+
+/-- **The relative Künneth theorem with a projective first factor.** Over a commutative ring
+`k`, let `R` be a projective module and `A ⊆ X` a subspace whose relative homology modules
+`Hₚ(X, A; R)` are all projective, and suppose that the interiors of `A × Y` and `X × B` in their
+union cover it. Then for every module `S`, the Künneth map
+`⨁_{p + q = n} Hₚ(X, A; R) ⊗ H_q(Y, B; S) ⟶ Hₙ(X × Y, A × Y ∪ X × B; R ⊗ S)` is an
+isomorphism. -/
+theorem isIso_singularHomologyKunnethRelPair_of_projective_left (X Y : TopCat.{u}) (A : Set X)
+    (B : Set Y) (R S : ModuleCat.{u} k) [Module.Projective k R]
+    [∀ p, Projective ((TopPair.ofSubset A).singularHomology R p)]
+    (h : interior ((↑) ⁻¹' (fst X Y ⁻¹' A) : Set ↥(fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)) ∪
+      interior ((↑) ⁻¹' (snd X Y ⁻¹' B) : Set ↥(fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)) = Set.univ)
+    (n : ℕ) :
+    IsIso (singularHomologyKunnethRelPair X Y A B R S n) := by
+  -- The relative chains of `(X, A)` are a direct summand of the singular chains of `X`.
+  have (p : ℕ) : Module.Projective k (((TopPair.ofSubset A).singularChainComplex R).X p) :=
+    ModuleCat.projective_of_module_projective _
+  have (p : ℕ) :
+      Module.Projective k (((TopPair.ofSubset A).singularChainComplex R).homology p) :=
+    ModuleCat.projective_of_module_projective _
+  have := isIso_homologyKunneth_of_projective
+    ((TopPair.ofSubset A).singularChainComplex R) ((TopPair.ofSubset B).singularChainComplex S) n
   have := quasiIso_shufflePair X Y R S h
   rw [singularHomologyKunnethRelPair_def]
   infer_instance
