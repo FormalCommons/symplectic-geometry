@@ -54,8 +54,8 @@ theorem sheafComposeIhomUnitIso_hom_app_hom_app_apply (F : Sheaf J (ModuleCat.{w
 `(sheafComposeIhomIsoOfIsoUnit e).app F` of `Hom(L, F)` with `F` maps a section `φ : L ⟶ F(U)` to
 `φ (e⁻¹ 1)`. -/
 theorem sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply {L : ModuleCat.{w} R}
-    (e : L ≅ 𝟙_ (ModuleCat.{w} R)) [J.HasSheafCompose (ihom L)] (F : Sheaf J (ModuleCat.{w} R))
-    (U : Cᵒᵖ) (φ : ((sheafCompose J (ihom L)).obj F).obj.obj U) :
+    (e : L ≅ 𝟙_ (ModuleCat.{w} R)) (F : Sheaf J (ModuleCat.{w} R)) (U : Cᵒᵖ)
+    (φ : ((sheafCompose J (ihom L)).obj F).obj.obj U) :
     ((sheafComposeIhomIsoOfIsoUnit e).hom.app F).hom.app U φ =
       (φ : L ⟶ F.obj.obj U).hom (e.inv.hom (1 : R)) := by
   rw [sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app, ConcreteCategory.comp_apply]
@@ -64,7 +64,7 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply {L : ModuleCat.{w} R}
 /-- For sheaves of `R`-modules and two isomorphisms `e e' : L ≅ R` with `e'⁻¹ = -e⁻¹`, the
 identification of `Hom(L, F)` with `F` given by `e'` is minus the one given by `e`. -/
 theorem sheafComposeIhomIsoOfIsoUnit_hom_app_of_inv_eq_neg {L : ModuleCat.{w} R}
-    {e e' : L ≅ 𝟙_ (ModuleCat.{w} R)} (h : e'.inv = -e.inv) [J.HasSheafCompose (ihom L)]
+    {e e' : L ≅ 𝟙_ (ModuleCat.{w} R)} (h : e'.inv = -e.inv)
     (F : Sheaf J (ModuleCat.{w} R)) :
     (sheafComposeIhomIsoOfIsoUnit e').hom.app F = -(sheafComposeIhomIsoOfIsoUnit e).hom.app F := by
   refine eq_neg_of_add_eq_zero_left (ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_)))
@@ -78,7 +78,7 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_app_of_inv_eq_neg {L : ModuleCat.{w} R}
 /-- For sheaves of `R`-modules and two isomorphisms `e e' : L ≅ R` with `e'⁻¹ = -e⁻¹`, the inverse
 of the identification of `Hom(L, F)` with `F` given by `e'` is minus the one given by `e`. -/
 theorem sheafComposeIhomIsoOfIsoUnit_inv_app_of_inv_eq_neg {L : ModuleCat.{w} R}
-    {e e' : L ≅ 𝟙_ (ModuleCat.{w} R)} (h : e'.inv = -e.inv) [J.HasSheafCompose (ihom L)]
+    {e e' : L ≅ 𝟙_ (ModuleCat.{w} R)} (h : e'.inv = -e.inv)
     (F : Sheaf J (ModuleCat.{w} R)) :
     (sheafComposeIhomIsoOfIsoUnit e').inv.app F = -(sheafComposeIhomIsoOfIsoUnit e).inv.app F := by
   refine ((Iso.hom_comp_eq_id ((sheafComposeIhomIsoOfIsoUnit e').app F)).1 ?_).symm
@@ -93,7 +93,7 @@ identification `sheafComposeIhomIsoOfIsoUnit e` at `Hom(L, F)`: on sections, bot
 @[reassoc]
 theorem sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit
     (L : ModuleCat.{w} R) {L' : ModuleCat.{w} R} (e : L' ≅ 𝟙_ (ModuleCat.{w} R))
-    [J.HasSheafCompose (ihom L)] [J.HasSheafCompose (ihom L')] (F : Sheaf J (ModuleCat.{w} R)) :
+    (F : Sheaf J (ModuleCat.{w} R)) :
     (sheafComposeIhomCompIhomIso L L').hom.app F ≫
         (sheafCompose J (ihom L)).map ((sheafComposeIhomIsoOfIsoUnit e).hom.app F) =
       (sheafComposeIhomIsoOfIsoUnit e).hom.app ((sheafCompose J (ihom L)).obj F) := by

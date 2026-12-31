@@ -322,9 +322,14 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   have hC :=
 pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
       k I₁ I hE φC
-  -- `hC` and `key` meet up to the transport `eqToHom` of `hC` along `TopCat.isoOfHomeo_inv`,
-  -- between pullbacks along maps that are equal by definition
-  refine Eq.trans (whisker_eq _ hC) (key.trans ?_)
+  -- move the transport `eqToHom` of `hC` along `TopCat.isoOfHomeo_inv` to the front, apply
+  -- `key`, and carry it past the twist and into the identification of the pullbacks
+  have e := TopCat.isoOfHomeo_inv (X := TopCat.of C') (Y := TopCat.of C) φC
+  rw [hC, ← Category.assoc,
+    eqToHom_naturality (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).map
+      (h'.sliceOrientationSheafIso k).hom) e,
+    Category.assoc, key, TopCat.Sheaf.eqToHom_comp_pullbackSheafComposeIso_hom_app_assoc _ _ e,
+    ← Functor.map_comp_assoc, TopCat.Sheaf.eqToHom_comp_pullbackCompIsoOfEq_hom_app_assoc e]
   -- the twist moved past the pullback along `φ_C⁻¹` and past the pushforward along `φ_C`
   open TopCat.Sheaf in
   refine Eq.trans ?_ (
