@@ -502,6 +502,8 @@ lemma euclideanHalfSpaceFunctional_apply (x : ULift.{w} (EuclideanSpace ℝ (Fin
     euclideanHalfSpaceFunctional m x = x.down 0 := by
   simp [euclideanHalfSpaceFunctional]
 
+/-- In positive dimension the first-coordinate functional is nonzero. -/
+@[simp]
 lemma euclideanHalfSpaceFunctional_ne_zero : euclideanHalfSpaceFunctional.{w} m ≠ 0 := fun h ↦ by
   simpa using congr($h (ULift.up (EuclideanSpace.single (0 : Fin m) 1)))
 
@@ -557,15 +559,12 @@ theorem halfSpaceFunctionalOrZero_succ (m : ℕ) :
 /-- In positive dimension the functional is nonzero. -/
 theorem halfSpaceFunctionalOrZero_succ_ne_zero (m : ℕ) :
     halfSpaceFunctionalOrZero.{w} (m + 1) ≠ 0 := by
-  rw [halfSpaceFunctionalOrZero_succ]
-  exact euclideanHalfSpaceFunctional_ne_zero (m + 1)
+  simp
 
 /-- The functional is nonzero exactly in positive dimension. -/
 theorem halfSpaceFunctionalOrZero_ne_zero_iff {n : ℕ} :
     halfSpaceFunctionalOrZero.{w} n ≠ 0 ↔ n ≠ 0 := by
-  cases n with
-  | zero => simp
-  | succ m => simpa using halfSpaceFunctionalOrZero_succ_ne_zero m
+  cases n <;> simp
 
 /-- The functional vanishes exactly in dimension zero. -/
 @[simp]
