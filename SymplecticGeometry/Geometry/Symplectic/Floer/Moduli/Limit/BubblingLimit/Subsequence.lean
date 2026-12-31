@@ -434,7 +434,7 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       have hT := ((TF j z).isBubblingTree_compStrictMono_iff hχ
         (IsConvergentRoot.comp_strictMono hχ)).2 (hTF j z)
       (Hroot j ((H.η'_lt j).trans_le (min_le_right _ _)) (H.strictMono.comp hχ) z.property _
-        hT.isBalanced hT.isAttached).2 hpar hidx (hY · |>.cylinderCoord_eq) (hY · |>.tendsto)
+        hT.isBalanced hT.isAttached).2 hpar hidx hY
   have hHχ₂ : StrictMono fun ν ↦ H.ψ (χ₂ ν) := H.strictMono.comp hχ₂
   -- A root component whose lifted point of attachment lies in `Q` is attached at a point of the
   -- image of `Q` in the cylinder.

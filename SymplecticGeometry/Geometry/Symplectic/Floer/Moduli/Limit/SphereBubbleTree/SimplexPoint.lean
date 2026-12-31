@@ -43,7 +43,7 @@ structure `σ.J (ℓ.curve z.1)` of the limit cylinder at `z`.
   the same shifts have the same limit point of the simplex.
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_tendsto_sub`: that
   point is the point of the limit flow line at the limit of the shifted coordinates.
-* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_cylinderCoord_eq`: the
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_isAttachmentLift`: the
   form for components attached at shifted points that tend to a point `z`, along a subsequence.
 
 ## References
@@ -125,24 +125,24 @@ theorem b₀_eq_curve_of_tendsto_sub {δ η : ℝ} {v : ∀ k, {v // v ∉ range
 
 /-- **The limit point of the simplex of a component at a bubbling point of a limit cylinder.**
 Let `a k` be sphere components of `x k` attached to the cylinders `i k` at points with the
-coordinates `(c k + s, t)` for some `y k = (s, t')` with `t` the class of `t'`, where `y k → z`,
-and let the points `(x k).flowLine (i k) (c k)` tend to the point `ℓ 0` of a flow line `ℓ`. Then
+coordinates `(c k + s, t)` for some `y k = (s, t')` with `t` the class of `t'`, where `y k → z`
+(`TrajectoryDomain.IsAttachmentLift`), and let the points `(x k).flowLine (i k) (c k)` tend to the
+point `ℓ 0` of a flow line `ℓ`. Then
 every limit `L` of the components `a (χ k)` along a sequence `χ k → ∞`, such as a subsequence, has
 `L.b₀ = ℓ.curve z.1`: its spheres are pseudoholomorphic for the almost complex structure
 `σ.J (ℓ.curve z.1)` of the limit cylinder at `z`. -/
-theorem b₀_eq_curve_of_cylinderCoord_eq {δ η : ℝ} {χ : ℕ → ℕ} (hχ : Tendsto χ atTop atTop)
+theorem b₀_eq_curve_of_isAttachmentLift {δ η : ℝ} {χ : ℕ → ℕ} (hχ : Tendsto χ atTop atTop)
     {a : ∀ k, {v // v ∉ range (x k).domain.cylinders}}
     {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
     (L : SphereBubbleTreeLimit e δ η (fun k ↦ x (χ k)) (fun k ↦ a (χ k)) g)
     {i : ∀ k, Fin ((x k).domain.length + 1)} (hi : ∀ k, (x k).domain.attachedIndex (a k) = i k)
-    {c : ℕ → ℝ} {y : ℕ → ℝ × ℝ}
-    (hy : ∀ k, cylinderCoord ((x k).domain.attachmentPoint (a k)) =
-      (c k + (y k).1, ((y k).2 : AddCircle (1 : ℝ))))
-    {z : ℝ × ℝ} (hyz : Tendsto y atTop (𝓝 z)) {ℓ : SimplexFlowLine n}
+    {c : ℕ → ℝ} {z : ℝ × ℝ} {y : ℕ → ℝ × ℝ}
+    (hy : TrajectoryDomain.IsAttachmentLift (fun k ↦ (x k).domain) a c z y)
+    {ℓ : SimplexFlowLine n}
     (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0))) :
     L.b₀ = ℓ.curve z.1 :=
   L.b₀_eq_curve_of_tendsto_sub (fun k ↦ hi (χ k)) (hℓ.comp hχ)
-    (((hyz.comp hχ).fst_nhds).congr fun k ↦ by simp [hy])
+    (((hy.tendsto.comp hχ).fst_nhds).congr fun k ↦ by simp [hy.cylinderCoord_eq])
 
 end Trajectory.SphereBubbleTreeLimit
 
