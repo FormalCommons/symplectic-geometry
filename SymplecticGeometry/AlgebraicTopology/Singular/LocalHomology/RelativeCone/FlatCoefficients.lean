@@ -32,13 +32,18 @@ coefficients, from the identifications `TauCeti.localChainKPresheafMapCoefficien
 Tau Ceti's `NatTrans.mappingConeFunctorCompMapHomologicalComplexIso` and the maps of mapping cone
 functors `NatTrans.mappingConeFunctorMapIso`. A morphism of coefficients induces a morphism of
 relative cones in the same way (`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap`, from
-`TauCeti.localChainKPresheafCoefficientMap`). All of these commute with the inclusions `inr` of
-the relative chains of `M` into the cones.
+`TauCeti.localChainKPresheafCoefficientMap`), and the isomorphism of an isomorphism of
+coefficients is the morphism of its forward map. All of these commute with the inclusions `inr` of
+the relative chains of `M` into the cones. The identification for `F` is natural in `F`
+(`whiskerLeft_mapHomologicalComplex_comp_relativeConeKPresheafOfMapCoefficientsIso_hom`).
 
 For `F = - ⊗ V`, which is exact since `V` is flat (Tau Ceti's
 `TauCeti.ModuleCat.preservesHomology_tensorRight`), the functor commutes with cohomology
 (`Functor.mapHomologicalComplexCompHomologyFunctorIso`), and the left unitor `k ⊗ V ≅ V` changes
-the coefficients to `V`, as in `TopPair.singularHomologyTensorIso`. The comparison with local
+the coefficients to `V`, as in `TopPair.singularHomologyTensorIso`. The identification is natural
+in the flat module `V` (`SymplecticGeometry.relativeConeHomologyZeroTensorIso_hom_naturality_right`),
+as `TauCeti.localHomologyTensorIso` is (`TauCeti.localHomologyTensorIso_hom_naturality_right`).
+The comparison with local
 homology is the square on local chains
 `TauCeti.whiskerRight_localChainKPresheafHomologyIsoOf_hom_comp_localHomologyTensorNatIso_hom`.
 
@@ -230,6 +235,39 @@ lemma relativeConeKPresheafOfCoefficientIso_inv :
 
 end CoefficientIso
 
+section MapCoefficientsNatTrans
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A]
+  {B : Type u'} [Category.{v'} B] [HasCoproducts.{w} B] [Abelian B] {F G : A ⥤ B}
+  [F.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] [PreservesFiniteColimits F]
+  [G.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) G] [PreservesFiniteColimits G]
+  (R : A)
+
+/-- The identification `SymplecticGeometry.relativeConeKPresheafOfMapCoefficientsIso` is natural
+in the functor: for `τ : F ⟶ G`, applying `τ` termwise to the relative cone corresponds to the
+morphism `SymplecticGeometry.relativeConeKPresheafOfCoefficientMap` induced by the coefficient
+morphism `τ R : F R ⟶ G R`. -/
+@[reassoc]
+lemma whiskerLeft_mapHomologicalComplex_comp_relativeConeKPresheafOfMapCoefficientsIso_hom
+    (τ : F ⟶ G) :
+    Functor.whiskerLeft (relativeConeKPresheafOf R N Z p) (NatTrans.mapHomologicalComplex τ _) ≫
+        (relativeConeKPresheafOfMapCoefficientsIso N Z p G R).hom =
+      (relativeConeKPresheafOfMapCoefficientsIso N Z p F R).hom ≫
+        relativeConeKPresheafOfCoefficientMap N Z p (τ.app R) := by
+  rw [relativeConeKPresheafOfMapCoefficientsIso_def, relativeConeKPresheafOfMapCoefficientsIso_def,
+    Iso.trans_hom, Iso.trans_hom, NatTrans.mappingConeFunctorMapIso_hom,
+    NatTrans.mappingConeFunctorMapIso_hom, relativeConeKPresheafOfCoefficientMap_def]
+  -- the composites are joined with `Eq.trans`: their middle objects are the mapping cone functors,
+  -- which `relativeConeKPresheafOf` folds, so the rewriting lemmas do not match them
+  refine (NatTrans.mappingConeFunctorCompMapHomologicalComplexIso_hom_naturality_assoc _ _).trans
+    ((congrArg (_ ≫ ·) ((NatTrans.mappingConeFunctorMap_comp ..).symm.trans
+      (Eq.trans ?_ (NatTrans.mappingConeFunctorMap_comp ..)))).trans (Category.assoc _ _ _).symm)
+  congr 1
+  · exact whiskerLeft_mapHomologicalComplex_comp_localChainKPresheafMapCoefficientsIso_hom ..
+  · exact whiskerLeft_mapHomologicalComplex_comp_localChainKPresheafMapCoefficientsIso_hom ..
+
+end MapCoefficientsNatTrans
+
 section Flat
 
 variable {k : Type w} [CommRing k] (V : ModuleCat.{w} k) [Module.Flat k V]
@@ -281,6 +319,49 @@ lemma whiskerRight_whiskerRight_comp_relativeConeHomologyZeroTensorIso_hom
   rw [NatTrans.comp_app, relativeConeHomologyZeroTensorIso_hom_app, Functor.whiskerRight_app,
     Functor.whiskerRight_app, ← Functor.comp_map, NatTrans.naturality_assoc]
   simp [homologyMap_comp]
+
+variable {V} in
+/-- **Naturality of `H⁰` of relative cones in the flat module.** The identification
+`SymplecticGeometry.relativeConeHomologyZeroTensorIso` of `H⁰(cone; k) ⊗ V` with `H⁰(cone; V)` is
+natural in the flat module `V`: a linear map `u : V ⟶ V'` of flat modules acts on the left by
+`H⁰(cone; k) ◁ u` and on the right by the map that
+`SymplecticGeometry.relativeConeKPresheafOfCoefficientMap` of `u` induces on `H⁰`. -/
+@[reassoc]
+theorem relativeConeHomologyZeroTensorIso_hom_naturality_right {V' : ModuleCat.{w} k}
+    [Module.Flat k V'] (u : V ⟶ V') :
+    Functor.whiskerLeft (relativeConeKPresheafOf (ModuleCat.of k k) N Z p ⋙
+        homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)
+        ((curriedTensor (ModuleCat.{w} k)).flip.map u) ≫
+        (relativeConeHomologyZeroTensorIso N Z p V').hom =
+      (relativeConeHomologyZeroTensorIso N Z p V).hom ≫
+        Functor.whiskerRight (relativeConeKPresheafOfCoefficientMap N Z p u)
+          (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0) := by
+  -- the square on chains: `relativeConeKPresheafOfMapCoefficientsIso` is natural in the functor
+  -- `- ⊗ V`, and the left unitor is natural in `V`
+  have chains : Functor.whiskerLeft (relativeConeKPresheafOf (ModuleCat.of k k) N Z p)
+        (NatTrans.mapHomologicalComplex ((curriedTensor (ModuleCat.{w} k)).flip.map u) _) ≫
+        (relativeConeKPresheafOfMapCoefficientsIso N Z p (tensorRight V')
+          (ModuleCat.of k k)).hom ≫ relativeConeKPresheafOfCoefficientMap N Z p (λ_ V').hom =
+      ((relativeConeKPresheafOfMapCoefficientsIso N Z p (tensorRight V)
+          (ModuleCat.of k k)).hom ≫ relativeConeKPresheafOfCoefficientMap N Z p (λ_ V).hom) ≫
+        relativeConeKPresheafOfCoefficientMap N Z p u := by
+    rw [whiskerLeft_mapHomologicalComplex_comp_relativeConeKPresheafOfMapCoefficientsIso_hom_assoc,
+      relativeConeKPresheafOfCoefficientMap_comp, Category.assoc,
+      relativeConeKPresheafOfCoefficientMap_comp]
+    congr 2
+    exact leftUnitor_naturality u
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerLeft_app,
+    relativeConeHomologyZeroTensorIso_hom_app, relativeConeHomologyZeroTensorIso_hom_app,
+    relativeConeKPresheafOfCoefficientIso_hom, relativeConeKPresheafOfCoefficientIso_hom,
+    Functor.whiskerRight_app]
+  -- joined with `Eq.trans`: the source is `H⁰` of the cone through the composite functor, which
+  -- is the homology of the cone only after unfolding
+  refine (NatTrans.app_homology_comp_mapHomologicalComplexCompHomologyFunctorIso_inv_app_assoc
+    (τ := (curriedTensor (ModuleCat.{w} k)).flip.map u) ..).trans ?_
+  rw [Category.assoc, homologyFunctor_map, ← homologyMap_comp, ← homologyMap_comp]
+  congr 2
+  exact congr_app chains K
 
 /-- **The square with the relative term.** For `m : ℕ` with `p - m = 0`, the identification
 `SymplecticGeometry.relativeConeHomologyZeroTensorIso` restricts, along the maps that the

@@ -26,7 +26,10 @@ isomorphism of these K-presheaves induced by an isomorphism of coefficients
 (`TauCeti.localChainKPresheafCoefficientIso`), the case of an isomorphism of the morphism
 induced by a morphism of coefficients (`TauCeti.localChainKPresheafCoefficientMap`). All of these
 commute with the morphisms
-`TauCeti.localChainKPresheafMap` induced by continuous maps.
+`TauCeti.localChainKPresheafMap` induced by continuous maps. The identification
+`TauCeti.localChainKPresheafMapCoefficientsIso` is also natural in the functor, through the
+morphisms of coefficients
+(`TauCeti.whiskerLeft_mapHomologicalComplex_comp_localChainKPresheafMapCoefficientsIso_hom`).
 
 For a flat `k`-module `V` and `F = - ⊗ V`, which preserves homology, commuting `F` with cohomology
 and then applying these two identifications, with the left unitor `k ⊗ V ≅ V` as change of
@@ -195,6 +198,32 @@ lemma localChainKPresheafMap_comp_localChainKPresheafCoefficientMap :
     localChainKPresheafMap_app, localChainMap_def, localChainMap_def]
   exact (extendMap_comp _ _ _).symm.trans ((congrArg (extendMap · _)
     (((SSetPair.chainComplexFunctor A).map f).naturality _)).trans (extendMap_comp _ _ _))
+
+variable {B : Type u'} [Category.{v'} B] [HasCoproducts.{w} B] [Abelian B] {F G : A ⥤ B}
+  [F.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] [PreservesFiniteColimits F]
+  [G.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) G] [PreservesFiniteColimits G]
+
+variable (R) in
+/-- The identification `localChainKPresheafMapCoefficientsIso` is natural in the functor: for
+`τ : F ⟶ G`, applying `τ` termwise to the relative chains corresponds to the morphism
+`localChainKPresheafCoefficientMap` induced by the coefficient morphism `τ R : F R ⟶ G R`. -/
+@[reassoc]
+lemma whiskerLeft_mapHomologicalComplex_comp_localChainKPresheafMapCoefficientsIso_hom
+    (τ : F ⟶ G) :
+    Functor.whiskerLeft (localChainKPresheaf R Z p) (NatTrans.mapHomologicalComplex τ _) ≫
+        (localChainKPresheafMapCoefficientsIso G R Z p).hom =
+      (localChainKPresheafMapCoefficientsIso F R Z p).hom ≫
+        localChainKPresheafCoefficientMap (τ.app R) Z p := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerLeft_app,
+    localChainKPresheafMapCoefficientsIso_hom_app, localChainKPresheafMapCoefficientsIso_hom_app,
+    localChainKPresheafCoefficientMap_app]
+  -- joined with `Eq.trans`: the relative chains appear both as `localChainComplex` and as the
+  -- chains of the pair, which agree only after unfolding
+  exact (mapExtendIso_hom_natTrans_assoc (τ := τ) ..).trans
+    ((congrArg (_ ≫ ·) ((extendMap_comp _ _ _).symm.trans ((congrArg (extendMap · _)
+      (SSetPair.app_chainComplex_comp_mapChainComplexIso_hom (τ := τ) ..)).trans
+        (extendMap_comp _ _ _)))).trans (Category.assoc _ _ _).symm)
 
 end CoefficientMap
 
