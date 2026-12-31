@@ -73,7 +73,7 @@ variable [HasFilteredColimitsOfSize.{w, w} C]
 
 /-- The map of K-presheaves induced by a composite of morphisms of presheaves is the composite of
 the maps they induce. -/
-@[reassoc]
+@[simp, reassoc]
 theorem toKPresheafFunctorMap_comp {P Q R : Presheaf C X} (φ : P ⟶ Q) (ψ : Q ⟶ R) :
     toKPresheafFunctorMap (φ ≫ ψ) = toKPresheafFunctorMap φ ≫ toKPresheafFunctorMap ψ :=
   toKPresheafFunctor.map_comp φ ψ
@@ -86,7 +86,7 @@ theorem toKPresheafFunctorMap_id (P : Presheaf C X) :
 
 /-- On the value on `K`, the map of K-presheaves induced by a composite of morphisms of presheaves
 is the composite of the maps they induce. -/
-@[reassoc]
+@[simp, reassoc]
 theorem toKPresheafFunctorMapApp_comp {P Q R : Presheaf C X} (φ : P ⟶ Q) (ψ : Q ⟶ R)
     (K : Compacts X) :
     toKPresheafFunctorMapApp (φ ≫ ψ) K =
