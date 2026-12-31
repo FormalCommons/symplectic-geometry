@@ -147,9 +147,8 @@ theorem restrictNormalIso_footprintMap :
                       s).regLocusSliceFootprint_mem_regStratumIic_iff h t)))
                   (g := ofHom (ContinuousMap.subtypeVal
                     ((σ.restrictCellLikeStratification s).regStratumIic I t)))
-                  (by
-                    ext x : 1
-                    exact (σ.restrictAtlas s).coe_regLocusSliceInterFootprint_apply h _ x)).app
+                  ((σ.restrictCellLikeStratification
+                      s).regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t).symm).app
                   _).inv) ≫
           (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
             (ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h

@@ -186,9 +186,8 @@ theorem pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_comp_res
                       s).regLocusSliceFootprint_mem_regStratumIic_iff h t)))
                   (g := ofHom (ContinuousMap.subtypeVal
                     ((σ.restrictCellLikeStratification s).regStratumIic I t)))
-                  (by
-                    ext x : 1
-                    exact (σ.restrictAtlas s).coe_regLocusSliceInterFootprint_apply h _ x)).app
+                  ((σ.restrictCellLikeStratification
+                      s).regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t).symm).app
                   _).inv) ≫
           (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
             (ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h
@@ -405,9 +404,8 @@ theorem restrictNormalIso_footprintMap_iff :
                       s).regLocusSliceFootprint_mem_regStratumIic_iff h t)))
                   (g := ofHom (ContinuousMap.subtypeVal
                     ((σ.restrictCellLikeStratification s).regStratumIic I t)))
-                  (by
-                    ext x : 1
-                    exact (σ.restrictAtlas s).coe_regLocusSliceInterFootprint_apply h _ x)).app
+                  ((σ.restrictCellLikeStratification
+                      s).regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t).symm).app
                   _).inv) ≫
           (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.restrictLine s t)))
             (ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h
@@ -620,11 +618,8 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_comp_pullback_map_norma
                   (f := ofHom (𝒜.regLocusSliceInterFootprint h
                       (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))
                   (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-                  (by
-                    ext x
-                    exact congrArg Subtype.val
-                      (𝒜.coe_regLocusSliceInterFootprint_apply h
-                        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) x))).app _).inv)) ≫
+                  (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h s).symm).app
+                  _).inv)) ≫
       (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
         (ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k)
@@ -734,11 +729,8 @@ theorem pullback_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv :
                   (f := ofHom (𝒜.regLocusSliceInterFootprint h
                       (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))
                   (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-                  (by
-                    ext x
-                    exact congrArg Subtype.val
-                      (𝒜.coe_regLocusSliceInterFootprint_apply h
-                        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) x))).app _).inv)) ≫
+                  (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h s).symm).app
+                  _).inv)) ≫
       (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
         (ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k)
@@ -823,11 +815,7 @@ noncomputable def restrictLineSliceNormalOrientationHom :
               (f := ofHom (𝒜.regLocusSliceInterFootprint h
                   (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
               (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
-              (by
-                ext x
-                exact congrArg Subtype.val
-                  (𝒜.coe_regLocusSliceInterFootprint_apply h
-                    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x))).app _).inv) ≫
+              (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t).symm).app _).inv) ≫
       (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
         (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).inv.app _) ≫
@@ -869,11 +857,8 @@ theorem restrictLineSliceNormalOrientationHom_def :
                   (f := ofHom (𝒜.regLocusSliceInterFootprint h
                       (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
                   (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))
-                  (by
-                    ext x
-                    exact congrArg Subtype.val
-                      (𝒜.coe_regLocusSliceInterFootprint_apply h
-                        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x))).app _).inv) ≫
+                  (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t).symm).app
+                  _).inv) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
             (ofHom (𝒜.regLocusSliceInterFootprint h
               (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).inv.app _) ≫
@@ -1101,11 +1086,8 @@ theorem sheafCompose_map_regStratumSliceNormalOrientationIso_comp_normalIso_inv
                       (f := ofHom (𝒜.regLocusSliceInterFootprint h
                           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))
                       (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-                      (by
-                        ext x
-                        exact congrArg Subtype.val
-                          (𝒜.coe_regLocusSliceInterFootprint_apply h
-                            (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) x))).app _).inv)) ≫
+                      (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h s).symm).app
+                      _).inv)) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
             (ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))).inv.app _ ≫
           (Sheaf.pullback (ModuleCat.{u} k)

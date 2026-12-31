@@ -111,8 +111,6 @@ theorem pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetS
         (ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSetSlice h)))).obj
         ((𝒜.relabel f hf).regZeroSetOrientationSheaf k J))
   rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
     regZeroSetRelabelTwistedOrientationIso_inv, regZeroSetRelabelTwistedOrientationIso_inv]
   exact Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
     (𝒜.ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph f hf h).symm

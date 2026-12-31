@@ -35,6 +35,8 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
 * `regStratumIicSliceInclusion h s`: the inclusion `Y_J^s ↓∩ C_IJ → C_IJ`, with its source
   written as `Y_J^s ↓∩ C_IJ`, the source of the inclusion into `Y_J^s` and of the footprint map,
   so that the statements of condition 3 compose morphisms of sheaves over one spelling of it.
+  `regLocusSliceFootprint_comp_regStratumIicSliceInclusion` is the square of `TopCat` that says
+  `ψ_IJ` after it is the inclusion `Y_I^s → X_I^reg` after the footprint map into `Y_I^s`.
 * `exists_openPartialHomeomorph_halfSpaceOrSelf_stratum`: the cell-like local product models of
   condition 2 of Pardon's Definition 6.1.6, read on the part `X_J^P` of `X_J` with strata in a set
   `P`, for a pair `(P, Q)` of sets of strata that cell-like stratifications read as manifolds with
@@ -131,6 +133,20 @@ its source written `Y_J^s ↓∩ C_IJ` as for the inclusion into `Y_J^s` and the
 abbrev regStratumIicSliceInclusion {I J : Finset A} (h : I ⊆ J) (s : S) :
     C(σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h, 𝒜.regLocusSlice h) :=
   ContinuousMap.preimageValInclusion (σ.regStratumIic J s) (𝒜.regLocusSlice h)
+
+/-- The footprint map `ψ_IJ : C_IJ → X_I^reg` after the inclusion `Y_J^s ↓∩ C_IJ → C_IJ` is the
+inclusion `Y_I^s → X_I^reg` after the footprint map `Y_J^s ↓∩ C_IJ → Y_I^s`, as a commutative
+square of `TopCat`. -/
+theorem regLocusSliceFootprint_comp_regStratumIicSliceInclusion {I J : Finset A} (h : I ⊆ J)
+    (s : S) :
+    ofHom (σ.regStratumIicSliceInclusion h s) ≫ ofHom (𝒜.regLocusSliceFootprint h) =
+      ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) ≫
+        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)) := by
+  ext x
+  exact (congrArg Subtype.val
+    (𝒜.coe_regLocusSliceInterFootprint_apply h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s) x)).symm
 
 /-- **Product charts on a union of strata.** Let `I ⊆ J`, let `P` and `Q` be sets of strata, and
 let `n` be an integer such that for every cell-like stratification `τ` of a space by `S`, for the

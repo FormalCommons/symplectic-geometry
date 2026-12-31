@@ -74,7 +74,7 @@ theorem mem_Z_of_p_eq_none (hω : ω.IsClosed) (hy : ∀ ν, (y ν).IsStable)
   refine (h.spheres.le_sum_totalEnergy hy hq ha ht).not_gt (lt_of_eq_of_lt ?_ hħ)
   -- Every root at the point of `a` is attached at no point of attachment of `B`.
   refine Finset.sum_eq_zero fun a' ha' ↦ ?_
-  obtain ⟨ha'p, ha'i, ha's, ha't⟩ := (Finset.mem_filter.1 ha').2
+  obtain ⟨ha'p, ha'i, ha's, ha't⟩ := mem_rootComponentsAt.1 ha'
   refine h.sum_totalEnergy_eq_zero a' ha'p ?_
   rwa [ha'i, ha's, ha't, ht]
 
