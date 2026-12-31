@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Iterate
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Iso
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.RestrictPushforward
@@ -16,12 +17,11 @@ public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 import all TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 import all TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 import all TauCeti.Topology.ImplicitAtlas.Shrinking
-import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Iterate
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
-# The closed stratum of `s` in the boundary of the closed stratum of `t`
+# The closed stratum of `s` in the closed stratum of `t` and in its boundary
 
 Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜` by a finite preorder
 `S`, and `s < t` two strata. Tau Ceti's `σ.restrictAtlas t` is the implicit atlas on the closed
@@ -99,6 +99,40 @@ imports with `import all` the modules of Tau Ceti that define `restrictAtlas`, `
 `ImplicitAtlas.toImplicitAtlasWithBoundary` and `ImplicitAtlas.Core.restrictRegLocus`. For the same
 reason the composites cannot be stated in a public `_def` lemma; the top-summand lemma is how
 other files use them.
+
+For `s ≤ t` the closed stratum `X^≤s` is also a closed stratum of `σ.restrictAtlas t` itself, the
+one of `⟨s, h⟩` for `σ.restrictCellLikeStratification t`, and the same pattern gives the inclusion
+of the closed stratum of `s` in that of `t`:
+
+* `restrictAtlasIicIso h`: the isomorphism of atlases from the transport of `σ.restrictAtlas s`
+  along the inverse of `restrictRestrictBaseHomeomorph h` (`CellLike/Restrict/Iterate.lean`) to
+  the restriction of `σ.restrictCellLikeStratification t` to its closed stratum of `⟨s, h⟩`. It is
+  the identity on isotropy groups, obstruction spaces and points, so the isomorphism of
+  `restrictRestrictIso h`, which runs the other way and also matches the posets of strata, is not
+  needed here.
+* `deformationIicInclusion h I hJB`: the continuous map from the deformation spaces
+  `D_(I,J,B)` of `σ.restrictAtlas s` to those of `σ.restrictAtlas t`, the identification of the
+  transport (`TauCeti.ImplicitAtlas.Core.deformationSpaceTransportHomeomorph`), then the embedding
+  of the shrinking `TauCeti.ImplicitAtlas.Core.Shrinking.ofIso` of `restrictAtlasIicIso h`, then
+  Tau Ceti's `TauCeti.ImplicitAtlas.Core.deformationInclusion` of the restriction. It is
+  equivariant (`deformationIicInclusion_deformationAction`) and maps the complement of the support
+  of `K' ⊆ X^≤s` into that of `K ⊆ X^≤t` once `K ∩ X^≤s ⊆ K'`
+  (`mapsTo_deformationIicInclusion_compl_deformationSupport`), so it is a map of deformation pairs
+  `deformationPairIicInclusion h I hJB hK`, which commutes with their restrictions
+  (`deformationPairRestriction_comp_deformationPairIicInclusion`).
+* `partialVirtualComplexIicInclusion h k n I hJB`: the map of K-presheaves on `X` from the
+  pushforward along `X^≤s → X` of the partial virtual complex `R_IJ` of `σ.restrictAtlas s` to the
+  pushforward along `X^≤t → X` of that of `σ.restrictAtlas t`, in a common virtual dimension `n`,
+  whose component at a compact `K ⊆ X` is the invariant chains functor applied to the map of
+  deformation pairs of `K ∩ X^≤s` and `K ∩ X^≤t`
+  (`partialVirtualComplexIicInclusion_app`). It is defined by these components, as Tau Ceti's
+  `TauCeti.ImplicitAtlas.Core.partialVirtualComplexInclusion` and the library's
+  `TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion` are, rather than as a
+  composite of natural transformations, so that its components are stated by
+  `partialVirtualComplexIicInclusion_app`, which other files use in place of a `_def` lemma.
+  Its definition and proofs adapt those of `partialVirtualComplexPushforwardInclusion` and of Tau
+  Ceti's `deformationPairInclusion` and
+  `deformationPairRestriction_comp_deformationPairInclusion`.
 
 Nothing here needs `dim t = dim s + 1`; that hypothesis enters when the virtual dimension
 `dim t - 1` of the boundary atlas is compared with the virtual dimension `dim s` of
@@ -288,6 +322,48 @@ identity on the points of `T I`. -/
 theorem restrictAtlasBoundaryIicIso_thickeningHomeomorph (hst : s < t) (I : Finset A) :
     (σ.restrictAtlasBoundaryIicIso hst).thickeningHomeomorph I =
       σ.boundaryStratumIicHomeomorph hst I :=
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_thickeningHomeomorph ..
+
+/-- **The closed stratum of `s` as a closed stratum of the restriction to `t`.** For `s ≤ t`, the
+isomorphism of atlases from the transport of `σ.restrictAtlas s` along the inverse of
+`restrictRestrictBaseHomeomorph h` to the restriction of `σ.restrictCellLikeStratification t` to
+its closed stratum of `⟨s, h⟩`. Both atlases have the isotropy groups and obstruction spaces of
+`𝒜`, and the isomorphism is the identity on them (`restrictAtlasIicIso_groupEquiv`,
+`restrictAtlasIicIso_obstructionEquiv`); on the thickening at `I` it is the inverse of
+`restrictRestrictThickeningHomeomorph h I`, the identity on the points of `T I`. -/
+def restrictAtlasIicIso (h : s ≤ t) :
+    ((σ.restrictAtlas s).toCore.transport (σ.restrictRestrictBaseHomeomorph h).symm).Iso
+      ((σ.restrictCellLikeStratification t).restrictAtlas ⟨s, h⟩).toCore :=
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph
+    (fun I ↦ (σ.restrictRestrictThickeningHomeomorph h I).symm)
+    (fun I g x ↦ by ext; simp) (fun x ↦ by ext; simp) (fun I α x ↦ by simp) (fun I x ↦ by simp)
+    fun I J hIJ x hx ↦ by
+      ext
+      simp only [coe_footprintMap_restrictAtlas,
+        coe_coe_restrictRestrictThickeningHomeomorph_symm_apply]
+      -- the zero sets of the transport are those of `σ.restrictAtlas s` by definition
+      -- (`kuranishi_transport` is `rfl`), so `x` is a point of the latter, where `rw` cannot
+      -- move it
+      exact (σ.coe_footprintMap_restrictAtlas s hIJ x).symm
+
+/-- The isomorphisms of isotropy groups of `restrictAtlasIicIso` are identities. -/
+@[simp]
+theorem restrictAtlasIicIso_groupEquiv (h : s ≤ t) (α : A) :
+    (σ.restrictAtlasIicIso h).groupEquiv α = MulEquiv.refl _ :=
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_groupEquiv ..
+
+/-- The isomorphisms of obstruction spaces of `restrictAtlasIicIso` are identities. -/
+@[simp]
+theorem restrictAtlasIicIso_obstructionEquiv (h : s ≤ t) (α : A) :
+    (σ.restrictAtlasIicIso h).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_obstructionEquiv ..
+
+/-- On the thickening at `I`, `restrictAtlasIicIso` is the inverse of
+`restrictRestrictThickeningHomeomorph`, the identity on the points of `T I`. -/
+@[simp]
+theorem restrictAtlasIicIso_thickeningHomeomorph (h : s ≤ t) (I : Finset A) :
+    (σ.restrictAtlasIicIso h).thickeningHomeomorph I =
+      (σ.restrictRestrictThickeningHomeomorph h I).symm :=
   ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_thickeningHomeomorph ..
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
@@ -556,6 +632,207 @@ theorem pushforward_map_virtualComplexTopι_comp_virtualComplexBoundaryIicInclus
       (k := k) (hΓ := hΓ) (d := n) B
   exact (congrArg (TopCat.KPresheaf.pushforward _ _).map ((Functor.map_comp_assoc _ _ _ _).trans
     ((congrArg (_ ≫ ·) key).trans (Category.assoc _ _ _).symm))).trans (Functor.map_comp _ _ _)
+
+end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
+
+/-! ### The inclusion of the closed stratum of `s` in that of `t` -/
+
+namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S] [Finite S]
+  {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS) {s t : S}
+  (h : s ≤ t)
+
+/-- **The inclusion of deformation spaces of nested closed strata.** For `s ≤ t`, the continuous
+map `D^s_(I,J,B) → D^t_(I,J,B)` from the deformation spaces of `σ.restrictAtlas s` to those of
+`σ.restrictAtlas t`. It is the identification of `σ.restrictAtlas s` with the restriction of
+`σ.restrictCellLikeStratification t` to its closed stratum of `⟨s, h⟩`
+(`TauCeti.ImplicitAtlas.Core.deformationSpaceTransportHomeomorph`,
+`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding` of `restrictAtlasIicIso h`) followed by
+the inclusion of the deformation spaces of that restriction
+(`TauCeti.ImplicitAtlas.Core.deformationInclusion`). -/
+def deformationIicInclusion (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    C((σ.restrictAtlas s).deformationSpace I hJB, (σ.restrictAtlas t).deformationSpace I hJB) :=
+  -- the restriction of `σ.restrictCellLikeStratification t` to its closed stratum of `⟨s, h⟩` is,
+  -- by definition, Tau Ceti's restriction of `σ.restrictAtlas t` to a subthickening, and
+  -- shrinking it to its own regular loci gives it back
+  (ImplicitAtlas.Core.deformationInclusion (𝒜 := (σ.restrictAtlas t).toCore)
+      (hC := (σ.restrictCellLikeStratification t).isSubthickening_preimage_Iic _)
+      (hY := (σ.restrictCellLikeStratification t).preimage_stratum_empty_Iic _)
+      ((σ.restrictCellLikeStratification t).restrictAtlas
+        ⟨s, h⟩).toCore.isRegLocusShrinking_regLocus
+      I hJB).comp
+    (((ImplicitAtlas.Core.Shrinking.ofIso (σ.restrictAtlasIicIso h)
+        (σ.restrictAtlasIicIso_groupEquiv h)
+        (σ.restrictAtlasIicIso_obstructionEquiv h)).deformationEmbedding I hJB).comp
+      ((σ.restrictAtlas s).toCore.deformationSpaceTransportHomeomorph
+        (σ.restrictRestrictBaseHomeomorph h).symm I hJB).symm.toContinuousMap)
+
+/-- The inclusion of deformation spaces of nested closed strata is equivariant for `Γ_B`. -/
+theorem deformationIicInclusion_deformationAction (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (g : (α : B) → Γ α) (p : (σ.restrictAtlas s).deformationSpace I hJB) :
+    σ.deformationIicInclusion h I hJB ((σ.restrictAtlas s).deformationAction I hJB g p) =
+      (σ.restrictAtlas t).deformationAction I hJB g (σ.deformationIicInclusion h I hJB p) := by
+  let H := (σ.restrictAtlas s).toCore.deformationSpaceTransportHomeomorph
+    (σ.restrictRestrictBaseHomeomorph h).symm I hJB
+  let Φ := ImplicitAtlas.Core.Shrinking.ofIso (σ.restrictAtlasIicIso h)
+    (σ.restrictAtlasIicIso_groupEquiv h) (σ.restrictAtlasIicIso_obstructionEquiv h)
+  have hH : H.symm ((σ.restrictAtlas s).deformationAction I hJB g p) =
+      ((σ.restrictAtlas s).toCore.transport (σ.restrictRestrictBaseHomeomorph h).symm
+        ).deformationAction I hJB g (H.symm p) := by
+    rw [Homeomorph.symm_apply_eq,
+      ImplicitAtlas.Core.deformationSpaceTransportHomeomorph_deformationAction,
+      Homeomorph.apply_symm_apply]
+  -- the composite is applied by unfolding: the deformation spaces of the closed stratum of
+  -- `⟨s, h⟩` are those of Tau Ceti's restriction only by definition, so `rw` cannot split it
+  exact (congrArg (fun q ↦ ImplicitAtlas.Core.deformationInclusion
+      (𝒜 := (σ.restrictAtlas t).toCore)
+      (hC := (σ.restrictCellLikeStratification t).isSubthickening_preimage_Iic _)
+      (hY := (σ.restrictCellLikeStratification t).preimage_stratum_empty_Iic _)
+      ((σ.restrictCellLikeStratification t).restrictAtlas
+        ⟨s, h⟩).toCore.isRegLocusShrinking_regLocus
+      I hJB (Φ.deformationEmbedding I hJB q)) hH).trans
+    ((congrArg _ (Φ.deformationEmbedding_deformationAction g (H.symm p))).trans
+      (ImplicitAtlas.Core.deformationInclusion_deformationAction _ g _))
+
+/-- The inclusion of deformation spaces of nested closed strata maps the complement of the support
+of `K' ⊆ X^≤s` into the complement of the support of `K ⊆ X^≤t`, when every point of `X^≤s` in `K`
+lies in `K'`. -/
+theorem mapsTo_deformationIicInclusion_compl_deformationSupport (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) {K' : Set (σ.baseStratum ⁻¹' Iic s)} {K : Set (σ.baseStratum ⁻¹' Iic t)}
+    (hK : Set.inclusion (preimage_mono (Iic_subset_Iic.2 h)) ⁻¹' K ⊆ K') :
+    MapsTo (σ.deformationIicInclusion h I hJB) ((σ.restrictAtlas s).deformationSupport I hJB K')ᶜ
+      ((σ.restrictAtlas t).deformationSupport I hJB K)ᶜ := by
+  intro p hp hpK
+  let H := (σ.restrictAtlas s).toCore.deformationSpaceTransportHomeomorph
+    (σ.restrictRestrictBaseHomeomorph h).symm I hJB
+  let Φ := ImplicitAtlas.Core.Shrinking.ofIso (σ.restrictAtlasIicIso h)
+    (σ.restrictAtlasIicIso_groupEquiv h) (σ.restrictAtlasIicIso_obstructionEquiv h)
+  -- the composite is applied by unfolding, as in `deformationIicInclusion_deformationAction`
+  have h₁ := (Φ.deformationEmbedding_mem_deformationSupport_iff (H.symm p)).1
+    ((ImplicitAtlas.Core.deformationInclusion_mem_deformationSupport_iff
+      ((σ.restrictCellLikeStratification t).restrictAtlas
+        ⟨s, h⟩).toCore.isRegLocusShrinking_regLocus
+      (Φ.deformationEmbedding I hJB (H.symm p))).1 hpK)
+  have := not_not.1
+    (((σ.restrictAtlas s).toCore.mem_compl_deformationSupport_transport_iff _ I hJB _
+    (H.symm p)).not.1 (not_not.2 h₁))
+  rw [Homeomorph.apply_symm_apply] at this
+  refine hp (ImplicitAtlas.Core.deformationSupport_mono ?_ this)
+  rintro _ ⟨y, hy, rfl⟩
+  refine hK ?_
+  rw [mem_preimage, show inclusion _ ((σ.restrictRestrictBaseHomeomorph h).symm.symm y) = y.val from
+    Subtype.ext (by simp)]
+  exact hy
+
+/-- **The inclusion of deformation pairs of nested closed strata.** For `s ≤ t`, subsets
+`K' ⊆ X^≤s` and `K ⊆ X^≤t` such that every point of `X^≤s` in `K` lies in `K'`, the map of
+deformation pairs `(D^s_(I,J,B), D^s_(I,J,B) ∖ Z_K') ⟶ (D^t_(I,J,B), D^t_(I,J,B) ∖ Z_K)` from those
+of `σ.restrictAtlas s` to those of `σ.restrictAtlas t`, induced by the inclusion of deformation
+spaces `deformationIicInclusion h`. It is equivariant for `Γ_B`
+(`deformationIicInclusion_deformationAction`). -/
+def deformationPairIicInclusion (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    {K' : Set (σ.baseStratum ⁻¹' Iic s)} {K : Set (σ.baseStratum ⁻¹' Iic t)}
+    (hK : Set.inclusion (preimage_mono (Iic_subset_Iic.2 h)) ⁻¹' K ⊆ K') :
+    (σ.restrictAtlas s).deformationPairFunctor I hJB K' ⟶
+      (σ.restrictAtlas t).deformationPairFunctor I hJB K :=
+  SingleObj.natTrans (TopPair.ofSubsetMap (TopCat.ofHom (σ.deformationIicInclusion h I hJB))
+    (σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB hK)) fun g ↦ by
+    dsimp only [ImplicitAtlas.Core.deformationPairFunctor_map]
+    exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
+      (ConcreteCategory.hom_ext _ _ fun p ↦ σ.deformationIicInclusion_deformationAction h I hJB g p)
+
+/-- The inclusion of deformation pairs of nested closed strata is the inclusion of deformation
+spaces. -/
+@[simp]
+theorem deformationPairIicInclusion_app_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    {K' : Set (σ.baseStratum ⁻¹' Iic s)} {K : Set (σ.baseStratum ⁻¹' Iic t)}
+    (hK : Set.inclusion (preimage_mono (Iic_subset_Iic.2 h)) ⁻¹' K ⊆ K')
+    (y : SingleObj ((α : B) → Γ α)) (p : (σ.restrictAtlas s).deformationSpace I hJB) :
+    Eq (α := (σ.restrictAtlas t).deformationSpace I hJB)
+      (TopPair.Hom.fst ((σ.deformationPairIicInclusion h I hJB hK).app y) p)
+      (σ.deformationIicInclusion h I hJB p) :=
+  TopPair.ofSubsetMap_fst_apply (X := TopCat.of ((σ.restrictAtlas s).deformationSpace I hJB)) _ _ p
+
+/-- **The inclusion of deformation pairs of nested closed strata commutes with the restrictions**
+of the deformation pairs along inclusions of supports `K'₁ ⊆ K'₂` in `X^≤s` and `K₁ ⊆ K₂` in
+`X^≤t`: both composites are induced by the inclusion of deformation spaces. -/
+@[reassoc]
+theorem deformationPairRestriction_comp_deformationPairIicInclusion (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) {K'₁ K'₂ : Set (σ.baseStratum ⁻¹' Iic s)}
+    {K₁ K₂ : Set (σ.baseStratum ⁻¹' Iic t)} (h' : K'₁ ⊆ K'₂) (h₁₂ : K₁ ⊆ K₂)
+    (hK₁ : Set.inclusion (preimage_mono (Iic_subset_Iic.2 h)) ⁻¹' K₁ ⊆ K'₁)
+    (hK₂ : Set.inclusion (preimage_mono (Iic_subset_Iic.2 h)) ⁻¹' K₂ ⊆ K'₂) :
+    (σ.restrictAtlas s).deformationPairRestriction I hJB h' ≫
+        σ.deformationPairIicInclusion h I hJB hK₁ =
+      σ.deformationPairIicInclusion h I hJB hK₂ ≫
+        (σ.restrictAtlas t).deformationPairRestriction I hJB h₁₂ := by
+  refine NatTrans.ext (funext fun _ ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, ImplicitAtlas.Core.deformationPairRestriction_app,
+    ImplicitAtlas.Core.deformationPairRestriction_app]
+  -- Both composites have ambient map `deformationIicInclusion`, since the restrictions are
+  -- identities.
+  exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl)
+
+variable (k : Type u) [CommRing k] (n : ℤ)
+
+/-- **The inclusion of partial virtual complexes of nested closed strata.** For `s ≤ t`, intervals
+`I ⊆ J ⊆ B` and a virtual dimension `n`, the map of K-presheaves on `X` from the pushforward along
+`X^≤s → X` of the partial virtual complex `R_IJ` of `σ.restrictAtlas s` to the pushforward along
+`X^≤t → X` of that of `σ.restrictAtlas t`. On a compact set `K ⊆ X` it is the map of invariant
+relative chains `C_(n + m_B - q)(D^s, D^s ∖ Z_(K ∩ X^≤s); o_(E_B)^∨)^(Γ_B) →
+C_(n + m_B - q)(D^t, D^t ∖ Z_(K ∩ X^≤t); o_(E_B)^∨)^(Γ_B)` induced by the inclusion of deformation
+pairs `deformationPairIicInclusion h`. Both complexes are formed with the same virtual dimension
+`n`. -/
+def partialVirtualComplexIicInclusion (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    (TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal).obj
+      ((σ.restrictAtlas s).partialVirtualComplex k n I hJB) ⟶
+    (TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
+      ((σ.restrictAtlas t).partialVirtualComplex k n I hJB) where
+  app K := (ImplicitAtlas.invariantChainsFunctor ρ k B _).map
+    (σ.deformationPairIicInclusion h I hJB
+      (K' := TopologicalSpace.Compacts.properPreimage
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
+        K.unop)
+      (K := TopologicalSpace.Compacts.properPreimage
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
+        K.unop)
+      fun x hx ↦ by simpa using hx)
+  naturality K L f := by
+    let F := ImplicitAtlas.invariantChainsFunctor ρ k B (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ))
+    refine (F.map_comp _ _).symm.trans (Eq.trans (F.congr_map ?_) (F.map_comp _ _))
+    rw [ImplicitAtlas.Core.deformationPairPresheaf_map,
+      ImplicitAtlas.Core.deformationPairPresheaf_map]
+    exact σ.deformationPairRestriction_comp_deformationPairIicInclusion h I hJB _ _ _ _
+
+variable {k n}
+
+/-- The component at `K` of the inclusion of partial virtual complexes of nested closed strata is
+the map of invariant relative chains induced by the inclusion of the deformation pair of
+`K ∩ X^≤s` for `σ.restrictAtlas s` into that of `K ∩ X^≤t` for `σ.restrictAtlas t`. -/
+theorem partialVirtualComplexIicInclusion_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
+    (σ.partialVirtualComplexIicInclusion h k n I hJB).app K =
+      (ImplicitAtlas.invariantChainsFunctor ρ k B _).map
+        (σ.deformationPairIicInclusion h I hJB
+          (K' := TopologicalSpace.Compacts.properPreimage
+            (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
+            K.unop)
+          (K := TopologicalSpace.Compacts.properPreimage
+            (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
+            K.unop)
+          fun x hx ↦ by simpa using hx) :=
+  (rfl)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
