@@ -223,7 +223,7 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
   rw [sheafCompose_map_hom, Functor.whiskerRight_app, eqToIso.hom]
   erw [Category.assoc, ← Functor.map_comp_assoc,
     hunit _ (orientationRelBoundarySheaf_def k (𝒜.regLocusSlice h) hf), Functor.map_comp,
-    Category.assoc, KSheaf.sheafComposePullbackIso_hom_app_hom_app_kRestrict, ← Functor.map_comp]
+    Category.assoc, KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
   rw [eqToHom_trans_assoc]
   -- the two sides differ only in how the map `c` and the `eqToHom` between equal objects are
   -- written
@@ -360,7 +360,7 @@ theorem regZeroSetOverlapSliceKSheafIso_hom_app_kGerm {I J : Finset A} (h : I �
   erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   rw [sheafCompose_map_hom, Functor.whiskerRight_app]
   erw [Category.assoc, ← Functor.map_comp_assoc, ← Sheaf.pullbackPushforwardUnit_naturality_app,
-    Functor.map_comp, Category.assoc, KSheaf.sheafComposePullbackIso_hom_app_hom_app_kRestrict,
+    Functor.map_comp, Category.assoc, KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict,
     ← Functor.map_comp]
 
 end TauCeti.ImplicitAtlasWithBoundary

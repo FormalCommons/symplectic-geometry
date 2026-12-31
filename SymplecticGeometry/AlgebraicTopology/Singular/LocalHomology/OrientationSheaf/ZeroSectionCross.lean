@@ -858,17 +858,14 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStal
           (TopCat.KSheaf.sheafStalkIso (prodOrientationKSheaf k F Y E')
             (zeroSectionProd F Y y)).hom) := by
   have := ChartedSpace.locallyCompactSpace E' Y
-  rw [orientationLineCrossSheafIso_def, TopCat.KSheaf.sheafComposePullbackIso_def]
-  -- The stalk map of each of the three isomorphisms is computed in turn, from the last.
+  rw [orientationLineCrossSheafIso_def]
+  -- The stalk map of the last isomorphism is computed first, then that of
+  -- `sheafComposePullbackIso`.
   simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
-    Category.assoc, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom]
+    Category.assoc, Functor.mapIso_hom, Iso.symm_hom]
   rw [TopCat.KSheaf.sheafStalkIso_hom_naturality_assoc, ← NatTrans.comp_app_assoc,
     ObjectProperty.isoInv_hom_id_hom, NatTrans.id_app, Category.id_comp,
-    TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom_assoc]
-  dsimp only [Functor.comp_obj]
-  rw [TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc,
-    ← Functor.map_comp, ← Functor.map_comp,
-    TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom,
+    TopCat.KSheaf.stalkFunctor_map_sheafComposePullbackIso_hom_comp_sheafStalkIso_hom,
     Functor.map_comp]
 
 /-- **The stalks of `orientationLineCrossSheafIso`, elementwise.** At a point `y`, read the stalk

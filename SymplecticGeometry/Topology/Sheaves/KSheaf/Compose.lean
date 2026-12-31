@@ -46,8 +46,10 @@ presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
 * `TopCat.KSheaf.sheafComposeIso_hom_app_hom_app_kRestrict`: the isomorphism on sections.
 * `TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom`: the
   isomorphism on stalks.
-* `TopCat.KSheaf.sheafComposePullbackIso_hom_app_hom_app_kRestrict`: the isomorphism
+* `TopCat.KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict`: the isomorphism
   `sheafComposePullbackIso` on sections.
+* `TopCat.KSheaf.stalkFunctor_map_sheafComposePullbackIso_hom_comp_sheafStalkIso_hom`: the
+  isomorphism `sheafComposePullbackIso` on stalks.
 
 ## References
 
@@ -196,7 +198,8 @@ preserves limits and filtered colimits. The sheaf pullback along `c` of the shea
 with `G`, is the sheaf of the K-sheaf `c^* R ⋙ G`, whose value on a compact `L ⊆ X` is
 `G(R(c(L)))`: it is `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso` inside `G`, followed by
 `sheafComposeIso`. On sections it is described by
-`sheafComposePullbackIso_hom_app_hom_app_kRestrict`. -/
+`sheafComposePullbackIso_hom_hom_app_kRestrict`, and on stalks by
+`stalkFunctor_map_sheafComposePullbackIso_hom_comp_sheafStalkIso_hom`. -/
 noncomputable def sheafComposePullbackIso :
     (sheafCompose _ G).obj ((Sheaf.pullback C c).obj ((sheafEquivKSheaf C Y).inverse.obj R)) ≅
       (sheafEquivKSheaf D X).inverse.obj ((compose G).obj ((pullback c hc).obj R)) :=
@@ -219,7 +222,7 @@ the adjunction, and apply `G`; the isomorphism sends this to the section of the 
 by `TopCat.KSheaf.compose_obj_obj_obj`. -/
 -- The composite `kRestrict ≫ eqToHom` is typed on `toPresheafObj`, the source of `kRestrict`, as
 -- in `sheafComposeIso_hom_app_hom_app_kRestrict`.
-theorem sheafComposePullbackIso_hom_app_hom_app_kRestrict (U : Opens Y) (L : Compacts X)
+theorem sheafComposePullbackIso_hom_hom_app_kRestrict (U : Opens Y) (L : Compacts X)
     (hL : (L : Set X) ⊆ (Opens.map c).obj U) :
     G.map ((Sheaf.pullbackPushforwardUnit c ((sheafEquivKSheaf C Y).inverse.obj R)).app (op U)) ≫
         (sheafComposePullbackIso G hc R).hom.hom.app (op ((Opens.map c).obj U)) ≫
@@ -241,6 +244,33 @@ theorem sheafComposePullbackIso_hom_app_hom_app_kRestrict (U : Opens Y) (L : Com
   congr 1
   rw [← Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_kRestrict hc R U L hL,
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, Iso.app_hom]
+
+/-- `sheafComposePullbackIso` on stalks. At a point `x`, read the stalk of the twisted sheaf
+pullback as `G` of the stalk of the sheaf pullback (`TopCat.Presheaf.stalkCompIso`), then as `G`
+of the stalk at `c x` of the sheaf of `R` (`TopCat.Sheaf.stalkPullbackIso`), then as `G(R({c x}))`
+(`TopCat.KSheaf.sheafStalkIso`); read the stalk of the sheaf of `c^* R ⋙ G` as its value on `{x}`,
+which is `G(R({c x}))` (`TopCat.KSheaf.compose_obj_obj_obj`,
+`TopCat.KSheaf.pullback_obj_obj_obj_singleton`). The map that `sheafComposePullbackIso` gives
+between these is the identity. -/
+@[reassoc]
+theorem stalkFunctor_map_sheafComposePullbackIso_hom_comp_sheafStalkIso_hom (x : X) :
+    (Presheaf.stalkFunctor D x).map (sheafComposePullbackIso G hc R).hom.hom ≫
+        (sheafStalkIso ((compose G).obj ((pullback c hc).obj R)) x).hom ≫
+        eqToHom (compose_obj_obj_obj G _ (op {x})) ≫
+        G.map (eqToHom (pullback_obj_obj_obj_singleton hc R x)) =
+      (Presheaf.stalkCompIso G x
+          ((Sheaf.pullback C c).obj ((sheafEquivKSheaf C Y).inverse.obj R)).presheaf).hom ≫
+        G.map ((Sheaf.stalkPullbackIso _ c _ x).inv ≫ (sheafStalkIso R (c x)).hom) := by
+  -- the stalk map of each of the two isomorphisms is computed in turn, from the last
+  rw [sheafComposePullbackIso_def]
+  simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
+    Category.assoc, Functor.mapIso_hom, Iso.app_hom]
+  rw [stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom_assoc]
+  dsimp only [Functor.comp_obj]
+  rw [Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc,
+    ← Functor.map_comp, ← Functor.map_comp,
+    Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom,
+    Functor.map_comp]
 
 end Pullback
 
