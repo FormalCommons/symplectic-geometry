@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.FixedPoints
-public import TauCeti.Topology.Sheaves.KSheaf.Pushforward
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 
 /-!
@@ -24,7 +24,9 @@ that every `g` fixes.
 
 The action on germs along `p⁻¹(K)` is the action of `G` on the germs of `p_* F` along `K`,
 carried over by Tau Ceti's identification `TopCat.Presheaf.toKPresheafPushforwardIso` of the
-germs of `p_* F` along `K` with the germs of `F` along `p⁻¹(K)`. The sheaf of invariant sections
+germs of `p_* F` along `K` with the germs of `F` along `p⁻¹(K)`, in its sheaf form
+`TopCat.Sheaf.toKPresheafPushforwardIso`, whose source is written with the sheaf `p_* F` as the
+target of `EquivariantStructure.pushforwardAction` is. The sheaf of invariant sections
 is by definition the sheaf of fixed sections of `p_* F` for the endomorphisms
 `EquivariantStructure.pushforwardAction`, so the result follows from
 `TopCat.Sheaf.toKPresheafFixedPointsIso`, which needs a finite family of endomorphisms.
@@ -45,8 +47,8 @@ part of the value at `p⁻¹(K)` of the K-sheaf of `F`.
 * `SymplecticGeometry.EquivariantStructure.IsHom.kPushforwardAction_comp`: the map that an
   equivariant morphism `φ : F₁ ⟶ F₂` induces on these germs intertwines the two actions. It
   follows from `EquivariantStructure.IsHom.pushforwardAction_comp` on `p_* F₁ ⟶ p_* F₂` and the
-  naturality in the presheaf of `TopCat.Presheaf.toKPresheafPushforwardIso`, which is Tau Ceti's
-  `TopCat.Presheaf.pushforwardToKPresheafFunctorIso`.
+  naturality in the sheaf of `TopCat.Sheaf.toKPresheafPushforwardIso`
+  (`TopCat.Sheaf.toKPresheafFunctorMap_pushforward_map_comp_toKPresheafPushforwardIso_hom`).
 * `SymplecticGeometry.EquivariantStructure.kInvariantFunctor`: the germs along `p⁻¹(K)` that
   every `g` fixes, as a functor of `K`; it is the general construction
   `CategoryTheory.Functor.fixedSubfunctor` for the pushforward of the K-presheaf of `F` and the
@@ -82,73 +84,54 @@ variable {G : Type*} [Monoid G] {Y X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {k
 /-- The action of `g` on the germs of `F` along the preimages `p⁻¹(K)` of compact sets
 `K ⊆ X`, as an endomorphism of the pushforward along `p` of the K-presheaf of `F`: the action
 `EquivariantStructure.pushforwardAction` of `g` on the germs of `p_* F` along `K`, read through
-Tau Ceti's identification `TopCat.Presheaf.toKPresheafPushforwardIso`. -/
+the identification `TopCat.Sheaf.toKPresheafPushforwardIso`. -/
 noncomputable def kPushforwardAction (g : G) :
     (KPresheaf.pushforward p hpp).obj (Presheaf.toKPresheaf F.obj) ⟶
       (KPresheaf.pushforward p hpp).obj (Presheaf.toKPresheaf F.obj) :=
-  (Presheaf.toKPresheafPushforwardIso p hpp F.obj).inv ≫
+  (Sheaf.toKPresheafPushforwardIso p hpp F).inv ≫
     Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g) ≫
-      (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom
+      (Sheaf.toKPresheafPushforwardIso p hpp F).hom
 
 theorem kPushforwardAction_def (g : G) :
     e.kPushforwardAction p hp hpp g =
-      (Presheaf.toKPresheafPushforwardIso p hpp F.obj).inv ≫
+      (Sheaf.toKPresheafPushforwardIso p hpp F).inv ≫
         Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g) ≫
-          (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom :=
+          (Sheaf.toKPresheafPushforwardIso p hpp F).hom :=
   (rfl)
 
-/-- Read through `TopCat.Presheaf.toKPresheafPushforwardIso`, the action of `g` on the germs of
+/-- Read through `TopCat.Sheaf.toKPresheafPushforwardIso`, the action of `g` on the germs of
 `p_* F` is `EquivariantStructure.kPushforwardAction`. -/
+@[reassoc]
 theorem toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom (g : G) :
     Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g) ≫
-        (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom =
-      (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom ≫ e.kPushforwardAction p hp hpp g := by
-  rw [kPushforwardAction_def]
-  exact (Iso.hom_inv_id_assoc _ _).symm
-
-/-- `toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom` followed by a morphism `f`. It is
-stated by hand because `@[reassoc]` cannot right-associate it: the source of
-`toKPresheafPushforwardIso` is a `Presheaf.pushforward` that agrees only up to unfolding with the
-`Sheaf.pushforward` in the target of `pushforwardAction`. -/
-theorem toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom_assoc (g : G) {Z : KPresheaf _ X}
-    (f : (KPresheaf.pushforward p hpp).obj (Presheaf.toKPresheaf F.obj) ⟶ Z) :
-    Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g) ≫
-        (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom ≫ f =
-      (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom ≫ e.kPushforwardAction p hp hpp g ≫ f :=
-  (Category.assoc _ _ _).symm.trans
-    ((e.toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom p hp hpp g =≫ f).trans
-      (Category.assoc _ _ _))
+        (Sheaf.toKPresheafPushforwardIso p hpp F).hom =
+      (Sheaf.toKPresheafPushforwardIso p hpp F).hom ≫ e.kPushforwardAction p hp hpp g := by
+  rw [kPushforwardAction_def, Iso.hom_inv_id_assoc]
 
 /-- The unit of `G` acts on the germs along preimages of compact sets as the identity. -/
 @[simp]
 theorem kPushforwardAction_one : e.kPushforwardAction p hp hpp 1 = 𝟙 _ := by
-  rw [← cancel_epi (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom,
+  rw [← cancel_epi (Sheaf.toKPresheafPushforwardIso p hpp F).hom,
     ← toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom, pushforwardAction_one,
-    Presheaf.toKPresheafFunctorMap_id, Category.comp_id]
-  -- the source of `toKPresheafPushforwardIso` agrees only up to unfolding with the target of
-  -- `toKPresheafFunctorMap`, so `rw [Category.id_comp]` fails
-  exact Category.id_comp _
+    Presheaf.toKPresheafFunctorMap_id, Category.comp_id, Category.id_comp]
 
 /-- The action on germs along preimages of compact sets is a left action: `g * h` acts as `h`
 followed by `g`. -/
 theorem kPushforwardAction_mul (g h : G) :
     e.kPushforwardAction p hp hpp (g * h) =
       e.kPushforwardAction p hp hpp h ≫ e.kPushforwardAction p hp hpp g := by
-  rw [← cancel_epi (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom,
+  rw [← cancel_epi (Sheaf.toKPresheafPushforwardIso p hpp F).hom,
     ← toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom, pushforwardAction_mul,
-    Presheaf.toKPresheafFunctorMap_comp]
-  -- the source of `toKPresheafPushforwardIso` agrees only up to unfolding with the target of
-  -- `toKPresheafFunctorMap`, so `rw [Category.assoc]` fails
-  exact (Category.assoc _ _ _).trans
-    ((_ ≫= e.toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom p hp hpp g).trans
-      (e.toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom_assoc p hp hpp h _))
+    Presheaf.toKPresheafFunctorMap_comp, Category.assoc,
+    toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom,
+    toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom_assoc]
 
 theorem toKPresheafPushforwardIso_hom_app_toKPresheafFunctorMap_app_apply (g : G)
     (K : Compacts X) (x : (Presheaf.toKPresheaf ((Sheaf.pushforward _ p).obj F).obj).obj (op K)) :
-    (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom.app (op K)
+    (Sheaf.toKPresheafPushforwardIso p hpp F).hom.app (op K)
         ((Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g)).app (op K) x) =
       (e.kPushforwardAction p hp hpp g).app (op K)
-        ((Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom.app (op K) x) :=
+        ((Sheaf.toKPresheafPushforwardIso p hpp F).hom.app (op K) x) :=
   ConcreteCategory.congr_hom
     (NatTrans.congr_app (e.toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom p hp hpp g)
       (op K)) x
@@ -163,12 +146,12 @@ theorem kPushforwardAction_app_kGerm_apply (g : G) (K : Compacts X) (U : Opens X
       Presheaf.kGerm F.obj (Compacts.properPreimage hpp K) ((Opens.map p).obj U)
         (Set.preimage_mono hU) (e.translate p hp g U s) := by
   have h (t : F.obj.obj (op ((Opens.map p).obj U))) :
-      (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom.app (op K)
+      (Sheaf.toKPresheafPushforwardIso p hpp F).hom.app (op K)
           (Presheaf.kGerm ((Sheaf.pushforward _ p).obj F).obj K U hU t) =
         Presheaf.kGerm F.obj (Compacts.properPreimage hpp K) ((Opens.map p).obj U)
           (Set.preimage_mono hU) t :=
     ConcreteCategory.congr_hom
-      (Presheaf.kGerm_toKPresheafPushforwardIso_hom_app p hpp F.obj K U hU) t
+      (Sheaf.kGerm_toKPresheafPushforwardIso_hom_app p hpp F K U hU) t
   rw [← h, ← h, ← toKPresheafPushforwardIso_hom_app_toKPresheafFunctorMap_app_apply,
     Presheaf.toKPresheafFunctorMap_app]
   congr 1
@@ -192,41 +175,13 @@ theorem IsHom.kPushforwardAction_comp (hφ : IsHom e₁ e₂ φ) (g : G) :
         (KPresheaf.pushforward p hpp).map (Presheaf.toKPresheafFunctorMap φ.hom) =
       (KPresheaf.pushforward p hpp).map (Presheaf.toKPresheafFunctorMap φ.hom) ≫
         e₂.kPushforwardAction p hp hpp g := by
-  -- the map induced by `φ` read through Tau Ceti's `toKPresheafPushforwardIso`, by its
-  -- naturality in the presheaf
-  have hn : (KPresheaf.pushforward p hpp).map (Presheaf.toKPresheafFunctorMap φ.hom) =
-      (Presheaf.toKPresheafPushforwardIso p hpp F₁.obj).inv ≫
-        Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom ≫
-          (Presheaf.toKPresheafPushforwardIso p hpp F₂.obj).hom := by
-    have h := (NatIso.naturality_1
-      (Presheaf.pushforwardToKPresheafFunctorIso (C := ModuleCat.{u} k) p hpp) φ.hom).symm
-    rw [Presheaf.pushforwardToKPresheafFunctorIso_hom_app,
-      Presheaf.pushforwardToKPresheafFunctorIso_inv_app] at h
-    -- `h` is stated with `Functor.comp` and `toKPresheafFunctor.map`, which unfold to the
-    -- morphisms here
-    exact h
-  have hc : Presheaf.toKPresheafFunctorMap (e₁.pushforwardAction p hp g) ≫
-        Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom =
-      Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom ≫
-        Presheaf.toKPresheafFunctorMap (e₂.pushforwardAction p hp g) := by
-    rw [← Presheaf.toKPresheafFunctorMap_comp, ← Presheaf.toKPresheafFunctorMap_comp,
-      hφ.pushforwardAction_comp]
-  rw [kPushforwardAction_def, kPushforwardAction_def, hn]
-  -- the sources of the morphisms are only defeq to each other, which defeats `simp` and `rw`
-  refine (Category.assoc _ _ _).trans
-    ((congrArg ((Presheaf.toKPresheafPushforwardIso p hpp F₁.obj).inv ≫ ·) ?_).trans
-      (Category.assoc _ _ _).symm)
-  calc _ = Presheaf.toKPresheafFunctorMap (e₁.pushforwardAction p hp g) ≫
-          Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom ≫
-            (Presheaf.toKPresheafPushforwardIso p hpp F₂.obj).hom :=
-        (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Iso.hom_inv_id_assoc _ _))
-    _ = Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom ≫
-          Presheaf.toKPresheafFunctorMap (e₂.pushforwardAction p hp g) ≫
-            (Presheaf.toKPresheafPushforwardIso p hpp F₂.obj).hom :=
-        (Category.assoc _ _ _).symm.trans
-          ((congrArg (· ≫ (Presheaf.toKPresheafPushforwardIso p hpp F₂.obj).hom) hc).trans
-            (Category.assoc _ _ _))
-    _ = _ := (congrArg (_ ≫ ·) (Iso.hom_inv_id_assoc _ _)).symm.trans (Category.assoc _ _ _).symm
+  rw [← cancel_epi (Sheaf.toKPresheafPushforwardIso p hpp F₁).hom,
+    ← toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom_assoc,
+    ← Sheaf.toKPresheafFunctorMap_pushforward_map_comp_toKPresheafPushforwardIso_hom,
+    ← Sheaf.toKPresheafFunctorMap_pushforward_map_comp_toKPresheafPushforwardIso_hom_assoc,
+    ← toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom,
+    ← Presheaf.toKPresheafFunctorMap_comp_assoc, ← Presheaf.toKPresheafFunctorMap_comp_assoc,
+    hφ.pushforwardAction_comp]
 
 /-- On the germs along `p⁻¹(K)` for a single compact `K`, the map that an equivariant morphism
 `φ` induces sends the image of a germ `x` under the action of `g` to the image under the action
@@ -264,12 +219,12 @@ noncomputable abbrev kInvariantFunctor : (Compacts X)ᵒᵖ ⥤ ModuleCat.{u} k 
     (e.kPushforwardAction p hp hpp)
 
 /-- The germs of `p_* F` along compact sets that the action of every `g` fixes are, naturally,
-the germs of `F` along their preimages that every `g` fixes: the restriction of Tau Ceti's
-`TopCat.Presheaf.toKPresheafPushforwardIso`. -/
+the germs of `F` along their preimages that every `g` fixes: the restriction of
+`TopCat.Sheaf.toKPresheafPushforwardIso`. -/
 noncomputable def kFixedPointsFunctorPushforwardIso :
     Sheaf.kFixedPointsFunctor ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) ≅
       e.kInvariantFunctor p hp hpp :=
-  Functor.fixedSubfunctorIso (Presheaf.toKPresheafPushforwardIso p hpp F.obj)
+  Functor.fixedSubfunctorIso (Sheaf.toKPresheafPushforwardIso p hpp F)
     (e.toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom p hp hpp)
 
 @[simp]
@@ -277,7 +232,7 @@ theorem coe_kFixedPointsFunctorPushforwardIso_hom_app_apply (K : Compacts X)
     (x : (Sheaf.kFixedPointsFunctor ((Sheaf.pushforward _ p).obj F)
       (e.pushforwardAction p hp)).obj (op K)) :
     (((e.kFixedPointsFunctorPushforwardIso p hp hpp).hom.app (op K)).hom x).val =
-      (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom.app (op K) x.val :=
+      (Sheaf.toKPresheafPushforwardIso p hpp F).hom.app (op K) x.val :=
   Functor.coe_fixedSubfunctorIso_hom_app_apply _ _ x
 
 /-- **The germs of invariant sections are the invariant germs.** For a finite monoid `G` acting
@@ -308,7 +263,7 @@ theorem coe_toKPresheafInvariantPushforwardIso_hom_app_kGerm_apply [Finite G] (K
   have h1 := Sheaf.coe_toKPresheafFixedPointsIso_hom_app_kGerm_apply
     ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) K U hU s
   have h2 := ConcreteCategory.congr_hom
-    (Presheaf.kGerm_toKPresheafPushforwardIso_hom_app p hpp F.obj K U hU)
+    (Sheaf.kGerm_toKPresheafPushforwardIso_hom_app p hpp F K U hU)
     ((Sheaf.fixedPointsι ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp)).hom.app
       (op U) s)
   rw [Sheaf.pushforwardObjObjIso_hom_def]
@@ -317,7 +272,7 @@ theorem coe_toKPresheafInvariantPushforwardIso_hom_app_kGerm_apply [Finite G] (K
   refine (congrArg Subtype.val (NatTrans.comp_app_apply (C := (Compacts X)ᵒᵖ)
     (D := ModuleCat.{u} k) _ _ (op K) _)).trans ?_
   refine (e.coe_kFixedPointsFunctorPushforwardIso_hom_app_apply p hp hpp K _).trans ?_
-  refine (congrArg (fun z ↦ (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom.app (op K) z)
+  refine (congrArg (fun z ↦ (Sheaf.toKPresheafPushforwardIso p hpp F).hom.app (op K) z)
     h1).trans ?_
   have hι : e.invariantPushforwardι p hp = Sheaf.fixedPointsι _ _ :=
     (e.invariantPushforwardι_def p hp).trans (Category.id_comp _)
