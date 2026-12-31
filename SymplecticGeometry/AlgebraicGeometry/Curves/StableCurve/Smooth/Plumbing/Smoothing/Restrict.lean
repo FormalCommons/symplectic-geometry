@@ -259,9 +259,8 @@ private theorem restrictIncl_smoothingRestrict_mk (u : S) (z : OnePoint ℂ) :
               (τ ∘ Subtype.val) u • z)⟩ :
           Σ _ : ((C.smoothingComponentEquiv τ h hy).symm ''
             (C.data.contractClass {f | τ f ≠ 0} '' S)), OnePoint ℂ) =
-      ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ u.val),
-        C.smoothingMoebius Z τ u.val • z⟩ := by
-  rw [restrictIncl_mk, coe_smoothingRestrictComponentEquiv_symm,
+      C.smoothingNormalizationMap τ h hy ⟨u.val, z⟩ := by
+  rw [smoothingNormalizationMap_def, restrictIncl_mk, coe_smoothingRestrictComponentEquiv_symm,
     smoothingRestrictMoebius_smul_smoothingMoebius_smul hS hne m
       (Classical.choose_spec h).det_ne_zero]
 
@@ -269,8 +268,8 @@ variable (hy₀ : ∀ p, y p ≠ 0)
   (m' : Marking ((C.smoothing τ h hy).data.restrict
     ((C.smoothingComponentEquiv τ h hy).symm '' (C.data.contractClass {f | τ f ≠ 0} '' S))) L')
   (hm' : ∀ l, (C.smoothing τ h hy).restrictIncl _ (m'.point l) =
-    ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ (m.point l).1.val),
-      C.smoothingMoebius Z τ (m.point l).1.val • OnePoint.ofHomogeneous (y' (.inr l))⟩)
+    C.smoothingNormalizationMap τ h hy
+      ⟨(m.point l).1.val, OnePoint.ofHomogeneous (y' (.inr l))⟩)
 
 include hy₀ in
 /-- A special point of the smoothing of the restriction, moved by the change of coordinate of its
@@ -294,11 +293,9 @@ private theorem restrictIncl_smoothingRestrict_specialPoint
               (eq_of_det_eq_zero_restrict hy hinl hinr)).marking.specialPoint p).2⟩ :
           Σ _ : ((C.smoothingComponentEquiv τ h hy).symm ''
             (C.data.contractClass {f | τ f ≠ 0} '' S)), OnePoint ℂ) =
-      ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _
-          ((C.restrict S hS hne m).marking.specialPoint
-            ((C.restrict S hS hne m).smoothingSpecialPointIndex _ _ _ p)).1.val),
-        C.smoothingMoebius Z τ ((C.restrict S hS hne m).marking.specialPoint
-            ((C.restrict S hS hne m).smoothingSpecialPointIndex _ _ _ p)).1.val •
+      C.smoothingNormalizationMap τ h hy
+        ⟨((C.restrict S hS hne m).marking.specialPoint
+            ((C.restrict S hS hne m).smoothingSpecialPointIndex _ _ _ p)).1.val,
           OnePoint.ofHomogeneous
             (y' ((C.restrict S hS hne m).smoothingSpecialPointIndex _ _ _ p))⟩ := by
   have hZ := (Classical.choose_spec h).det_ne_zero
@@ -351,7 +348,8 @@ private theorem constSmul_specialPoint_smoothingRestrict
     apply (C.smoothing τ h hy).injective_restrictIncl
     rw [Diffeomorph.constSmul_apply, restrictIncl_flagPoint,
       ← Marking.specialPoint_inl, ← Marking.specialPoint_inl,
-      restrictIncl_smoothingRestrict_specialPoint hS hne h hy hinl hinr hy₀, specialPoint_smoothing]
+      restrictIncl_smoothingRestrict_specialPoint hS hne h hy hinl hinr hy₀,
+      smoothingNormalizationMap_def, specialPoint_smoothing]
     obtain ⟨f, b⟩ := e
     simp only [smoothingSpecialPointIndex_inl, Equiv.prodCongr_apply, Prod.map_apply,
       Equiv.refl_apply]
@@ -364,7 +362,8 @@ private theorem constSmul_specialPoint_smoothingRestrict
   · rw [Sum.map_inr, id_eq, Marking.specialPoint_inr, Marking.specialPoint_inr, marking_restrict]
     apply (C.smoothing τ h hy).injective_restrictIncl
     rw [Diffeomorph.constSmul_apply, ← Marking.specialPoint_inr,
-      restrictIncl_smoothingRestrict_specialPoint hS hne h hy hinl hinr hy₀, hm',
+      restrictIncl_smoothingRestrict_specialPoint hS hne h hy hinl hinr hy₀,
+      smoothingNormalizationMap_def, hm', smoothingNormalizationMap_def,
       smoothingSpecialPointIndex_inr, Marking.specialPoint_inr, marking_restrict]
 
 /-- **Smoothing commutes with restricting to a union of classes.** Let `S` be a convex nonempty set
@@ -409,13 +408,10 @@ isomorphism `TreeCurve.smoothingRestrictIso` carries the point by which
 point by which `TreeCurve.smoothingIncl` of `C` represents `C.restrictIncl S p`. -/
 theorem restrictIncl_smoothingRestrictIso_smoothingIncl (p : Σ _ : S, OnePoint ℂ) :
     (C.smoothing τ h hy).restrictIncl _ (smoothingRestrictIso hS hne h hy hN hinl hinr hy₀ m' hm'
-        ⟨((C.restrict S hS hne m).smoothingComponentEquiv _ _ _).symm
-          ((C.data.restrict S).contractClass _ p.1),
-        (C.restrict S hS hne m).smoothingMoebius (Z ∘ (serreGraphRestrictHom C.data S).mapE)
-          (τ ∘ Subtype.val) p.1 • p.2⟩) =
-      ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ (C.restrictIncl S p).1),
-        C.smoothingMoebius Z τ (C.restrictIncl S p).1 • (C.restrictIncl S p).2⟩ := by
-  rw [restrictIncl_smoothingRestrictIso_mk, fst_restrictIncl, snd_restrictIncl,
+        ((C.restrict S hS hne m).smoothingNormalizationMap _ _ _ p)) =
+      C.smoothingNormalizationMap τ h hy (C.restrictIncl S p) := by
+  rw [smoothingNormalizationMap_def, smoothingNormalizationMap_def,
+    restrictIncl_smoothingRestrictIso_mk, fst_restrictIncl, snd_restrictIncl,
     smoothingRestrictMoebius_smul_smoothingMoebius_smul hS hne m
       (Classical.choose_spec h).det_ne_zero]
 
