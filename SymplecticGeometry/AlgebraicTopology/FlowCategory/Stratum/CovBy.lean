@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Support
-public import TauCeti.Order.Interval.Set.OrdConnected
+import TauCeti.Order.Interval.Set.OrdConnected
 
 /-!
 # The covers of a stratum
@@ -31,7 +31,7 @@ local model of [Pardon2016, Definition 7.2.4].
 * `Stratum.ofOperation s`: the stratum that a merge index `i ∈ Set.Ioo 0 s.m` or a vertex
   `v ∉ s.vertices` gives, with `Stratum.ofOperation_injective`, and
   `Stratum.covByEquiv s : (Set.Ioo 0 s.m ⊕ ↥s.verticesᶜ) ≃ {u // s ⋖ u}`.
-* `FlowModule.covBy_iff_step`, `FlowModule.iic_covBy_iff_step`: the same description of the
+* `FlowModule.covBy_iff_step`, `FlowModule.Iic_covBy_iff_step`: the same description of the
   covers in the strata `W.strata empty t` of a flow module, and in an interval `Set.Iic s` of
   them; `FlowModule.strataCovByEquiv`: the bijection between the covers of a stratum of `W` and
   the operations, and `FlowModule.iicCovByEquiv`: the bijection between the covers of `s'` in
@@ -168,7 +168,7 @@ theorem covBy_iff_step {s u : W.strata empty t} : s ⋖ u ↔ s.val.Step u.val :
 
 /-- In an interval `Set.Iic s` of the strata of a flow module, the covers of a stratum are the
 strata below `s` one merge or one added vertex away. -/
-theorem iic_covBy_iff_step {s : W.strata empty t} {s' u : Set.Iic s} :
+theorem Iic_covBy_iff_step {s : W.strata empty t} {s' u : Set.Iic s} :
     s' ⋖ u ↔ s'.val.val.Step u.val.val := by
   rw [← covBy_iff_step, Set.OrdConnected.coe_covBy_coe]
 
@@ -176,37 +176,28 @@ theorem iic_covBy_iff_step {s : W.strata empty t} {s' u : Set.Iic s} :
 each operation gives a stratum of `W`, which covers `s`. -/
 noncomputable def strataCovByEquiv (s : W.strata empty t) :
     (Set.Ioo 0 s.val.m ⊕ ↥s.val.verticesᶜ) ≃ {u : W.strata empty t // s ⋖ u} :=
-  Equiv.ofBijective
-    (fun o ↦ ⟨⟨s.val.ofOperation o, (s.val.step_ofOperation o).mem_strata s.property⟩,
-      covBy_iff_step.2 (s.val.step_ofOperation o)⟩)
-    ⟨fun _ _ h ↦ s.val.ofOperation_injective (congrArg (fun u ↦ u.val.val) h),
-      fun u ↦ (s.val.exists_ofOperation_eq_of_covBy (Stratum.covBy_iff_step.2
-        (covBy_iff_step.1 u.property))).imp fun _ h ↦ Subtype.ext (Subtype.ext h)⟩
+  s.val.covByEquiv.trans <|
+    (Equiv.subtypeSubtypeEquivSubtype fun h ↦ isUpperSet_strata h.le s.property).symm.trans
+      (Equiv.subtypeEquivRight fun _ ↦ (covBy_iff_step.trans Stratum.covBy_iff_step.symm).symm)
 
 /-- `FlowModule.strataCovByEquiv` sends an operation to the stratum it gives. -/
 @[simp]
 lemma coe_coe_strataCovByEquiv_apply (s : W.strata empty t)
     (o : Set.Ioo 0 s.val.m ⊕ ↥s.val.verticesᶜ) :
     ((strataCovByEquiv s o : W.strata empty t) : Stratum t) = s.val.ofOperation o := by
-  unfold strataCovByEquiv; rfl
+  simp [strataCovByEquiv]
 
 /-- The covers of a stratum `s'` in an interval `Set.Iic s` of the strata of a flow module are in
 bijection with the operations on `s'` whose result lies below `s`. -/
 noncomputable def iicCovByEquiv {s : W.strata empty t} (s' : Set.Iic s) :
     {o : Set.Ioo 0 s'.val.val.m ⊕ ↥s'.val.val.verticesᶜ // s'.val.val.ofOperation o ≤ s.val} ≃
       {u : Set.Iic s // s' ⋖ u} :=
-  Equiv.ofBijective
-    (fun o ↦ ⟨⟨⟨s'.val.val.ofOperation o.val,
-        (s'.val.val.step_ofOperation o.val).mem_strata s'.val.property⟩,
-        Set.mem_Iic.2 (Subtype.coe_le_coe.1 o.property)⟩,
-      iic_covBy_iff_step.2 (s'.val.val.step_ofOperation o.val)⟩)
-    ⟨fun _ _ h ↦ Subtype.ext (s'.val.val.ofOperation_injective
-        (congrArg (fun u ↦ u.val.val.val) h)),
-      fun u ↦ by
-        obtain ⟨o, ho⟩ := s'.val.val.exists_ofOperation_eq_of_covBy
-          (Stratum.covBy_iff_step.2 (iic_covBy_iff_step.1 u.property))
-        exact ⟨⟨o, ho ▸ Subtype.coe_le_coe.2 (Set.mem_Iic.1 u.val.property)⟩,
-          Subtype.ext (Subtype.ext (Subtype.ext ho))⟩⟩
+  (Equiv.subtypeEquiv (q := fun u ↦ u.val ∈ Set.Iic s) (strataCovByEquiv s'.val) fun o ↦ by
+      rw [Set.mem_Iic, ← Subtype.coe_le_coe, coe_coe_strataCovByEquiv_apply]).trans <|
+    (Equiv.subtypeSubtypeEquivSubtypeInter _ _).trans <|
+      (Equiv.subtypeEquivRight fun _ ↦ and_comm).trans <|
+        (Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ Set.Iic s) _).symm.trans <|
+          Equiv.subtypeEquivRight fun _ ↦ Set.OrdConnected.coe_covBy_coe
 
 /-- `FlowModule.iicCovByEquiv` sends an operation to the stratum it gives. -/
 @[simp]
@@ -215,7 +206,7 @@ lemma coe_coe_coe_iicCovByEquiv_apply {s : W.strata empty t} (s' : Set.Iic s)
       s'.val.val.ofOperation o ≤ s.val}) :
     (((iicCovByEquiv s' o : Set.Iic s) : W.strata empty t) : Stratum t) =
       s'.val.val.ofOperation o.val := by
-  unfold iicCovByEquiv; rfl
+  simp [iicCovByEquiv]
 
 end FlowModule
 
