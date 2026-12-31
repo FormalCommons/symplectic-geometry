@@ -63,6 +63,17 @@ is not `0`.
   (`SphereBubbleTreeLimit.IsLevelReadings.eventually_surjective`);
   `eventually_ghostLevelPoint_some_notMem_specialPoints_of_surjective` states it for any readings
   that are eventually onto the plane.
+* `SphereComponentLimits.prodMk_val_f_ghostLevelPoint_ne_of_ne`: points of ghost levels on
+  distinct components differ.
+* `SphereComponentLimits.eventually_ghostLevelPoint_none_ne` and
+  `eventually_ghostLevelPoint_some_ne`: on one component, for one tree of rescaled differences,
+  the points of distinct pairs of a constant level and a point off the places of its children are
+  eventually distinct, since the rescaled points are
+  (`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`) and the point
+  determines its rescaled point (`ghostLevelPoint_none_eq_iff`, `ghostLevelPoint_some_eq_iff`,
+  the latter where the readings are onto the plane);
+  `eventually_ghostLevelPoint_some_ne_of_surjective` states it for any readings that are
+  eventually onto the plane.
 
 ## References
 
@@ -425,6 +436,106 @@ theorem eventually_ghostLevelPoint_some_notMem_specialPoints {d : Fin S.k} {c₀
       (y ν).domain.marking.specialPoints (S.f ν d) :=
   S.eventually_ghostLevelPoint_some_notMem_specialPoints_of_surjective q hQ hx hw
     (hRd.eventually_surjective (S.isBubbleLevelTreeOf d) c₀) hch
+
+/-! ### The points of the ghost levels are eventually distinct -/
+
+/-- **Points of ghost levels of distinct components differ.** For sources `s` and `s'` of the
+merged trees on distinct components `s.1 ≠ s'.1`, the points of the ghost levels, together with
+their components, differ at every step, whatever the centres, scales and points
+(`SphereComponentLimits.prodMk_val_f_g_inj`). -/
+theorem prodMk_val_f_ghostLevelPoint_ne_of_ne {s s' : MergedTreeSource S.S} (h : s.1 ≠ s'.1)
+    (c c' : ℕ → ℝ × ℝ) (ε ε' : ℕ → ℝ) (w w' : ℝ × ℝ) (ν : ℕ) :
+    ((S.f ν s.1 : (y ν).domain.V), S.ghostLevelPoint s c ε w ν) ≠
+      ((S.f ν s'.1 : (y ν).domain.V), S.ghostLevelPoint s' c' ε' w' ν) := fun e ↦
+  h ((S.prodMk_val_f_g_inj ν).1 e).1
+
+/-- For the source `⟨d, none⟩`, two points of ghost levels at step `ν` agree exactly when their
+rescaled points do. -/
+theorem ghostLevelPoint_none_eq_iff {d : Fin S.k} {c c' : ℕ → ℝ × ℝ} {ε ε' : ℕ → ℝ}
+    {w w' : ℝ × ℝ} {ν : ℕ} :
+    S.ghostLevelPoint ⟨d, none⟩ c ε w ν = S.ghostLevelPoint ⟨d, none⟩ c' ε' w' ν ↔
+      c ν + ε ν • w = c' ν + ε' ν • w' := by
+  rw [ghostLevelPoint_none, ghostLevelPoint_none]
+  exact (S.g ν d).injective.eq_iff.trans <|
+    OnePoint.isOpenEmbedding_invChart_symm.injective.eq_iff.trans
+      equivRealProdCLM.symm.injective.eq_iff
+
+/-- For the source `⟨d, some (c₀, Rd, q)⟩`, at a step `ν` at which every point of the plane is
+the reading `Rd c₀ ν` of a point of `ℂ`, two points of ghost levels agree exactly when their
+rescaled points do. -/
+theorem ghostLevelPoint_some_eq_iff {d : Fin S.k} {c₀ : (S.S d).ι}
+    {Rd : (S.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} (q : (S.S d).ι → ℕ → ℝ × ℝ) {c c' : ℕ → ℝ × ℝ}
+    {ε ε' : ℕ → ℝ} {w w' : ℝ × ℝ} {ν : ℕ} (hsurj : Function.Surjective fun y : ℂ ↦ Rd c₀ ν y) :
+    S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ c ε w ν =
+        S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ c' ε' w' ν ↔
+      c ν + ε ν • w = c' ν + ε' ν • w' := by
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [ghostLevelPoint_some, ghostLevelPoint_some, h]⟩
+  have h₁ := S.apply_symm_ghostLevelPoint_some q (hsurj (c ν + ε ν • w))
+  have h₂ := S.apply_symm_ghostLevelPoint_some q (hsurj (c' ν + ε' ν • w'))
+  rw [h] at h₁
+  exact h₁.symm.trans h₂
+
+/-- **The points of the ghost levels of one tree are eventually distinct, for the source
+`⟨d, none⟩`.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`,
+along the whole sequence), such as that of the merged tree of the component `d` from the source
+`⟨d, none⟩`, and `(x, w)` and `(x', w')` distinct pairs of a constant level of `Q` and a point of
+the plane that is the place of no child of that level. Then eventually the points of the ghost
+levels at `w` for the centres and scales of `x` and at `w'` for those of `x'` differ: their
+rescaled points eventually differ
+(`BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`), and `S.g ν d` and the
+chart at `∞` are injective. -/
+theorem eventually_ghostLevelPoint_none_ne {d : Fin S.k} {s : Type*} {w₀ wQ : ℝ × ℝ}
+    {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ}
+    {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x x' : Q.ι}
+    (hx : x ∉ Set.range eQ) (hx' : x' ∉ Set.range eQ) {w w' : ℝ × ℝ}
+    (hw : ∀ b, Q.parent b = some x → Q.w b ≠ w) (hw' : ∀ b, Q.parent b = some x' → Q.w b ≠ w')
+    (hne : (x, w) ≠ (x', w')) :
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, none⟩ (cQ x) (εQ x) w ν ≠
+      S.ghostLevelPoint ⟨d, none⟩ (cQ x') (εQ x') w' ν :=
+  (hQ.eventually_center_add_smul_ne_of_ne hx hx' hw hw' hne).mono fun _ hν e ↦
+    hν (S.ghostLevelPoint_none_eq_iff.1 e)
+
+/-- **The points of the ghost levels of one tree are eventually distinct, for readings onto the
+plane.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`, along the
+whole sequence), such as that of the merged tree of the component `d` from the source
+`⟨d, some (c₀, Rd, q)⟩`, where eventually every point of the plane is the reading `Rd c₀ ν` of a
+point of `ℂ`. For distinct pairs `(x, w)` and `(x', w')` of a constant level of `Q` and a point
+of the plane that is the place of no child of that level, eventually the points of the ghost
+levels at `w` for the centres and scales of `x` and at `w'` for those of `x'` differ. -/
+theorem eventually_ghostLevelPoint_some_ne_of_surjective {d : Fin S.k} {c₀ : (S.S d).ι}
+    {Rd : (S.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} (q : (S.S d).ι → ℕ → ℝ × ℝ)
+    (hsurj : ∀ᶠ ν in atTop, Function.Surjective fun y : ℂ ↦ Rd c₀ ν y) {s : Type*}
+    {w₀ wQ : ℝ × ℝ} {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι}
+    {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    {x x' : Q.ι} (hx : x ∉ Set.range eQ) (hx' : x' ∉ Set.range eQ) {w w' : ℝ × ℝ}
+    (hw : ∀ b, Q.parent b = some x → Q.w b ≠ w) (hw' : ∀ b, Q.parent b = some x' → Q.w b ≠ w')
+    (hne : (x, w) ≠ (x', w')) :
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ≠
+      S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x') (εQ x') w' ν := by
+  filter_upwards [hsurj, hQ.eventually_center_add_smul_ne_of_ne hx hx' hw hw' hne] with ν hs hν e
+  exact hν ((S.ghostLevelPoint_some_eq_iff q hs).1 e)
+
+/-- **The points of the ghost levels of one tree are eventually distinct.** Let `Q` be a tree of
+rescaled differences (`BubbleLevelTree.IsRescalingTree`, along the whole sequence), such as that
+of the merged tree of the component `d` from the source `⟨d, some (c₀, Rd, q)⟩`, where `Rd` and
+`q` are readings and centres of the levels of `S.S d`
+(`SphereBubbleTreeLimit.IsLevelReadings`). For distinct pairs `(x, w)` and `(x', w')` of a
+constant level of `Q` and a point of the plane that is the place of no child of that level,
+eventually the points of the ghost levels at `w` for the centres and scales of `x` and at `w'`
+for those of `x'` differ: the readings are eventually onto the plane
+(`SphereBubbleTreeLimit.IsLevelReadings.eventually_surjective`). -/
+theorem eventually_ghostLevelPoint_some_ne {d : Fin S.k} {c₀ : (S.S d).ι}
+    {Rd : (S.S d).ι → ℕ → OnePoint ℂ → ℝ × ℝ} {q : (S.S d).ι → ℕ → ℝ × ℝ}
+    (hRd : (S.L d).IsLevelReadings (S.S d) (S.u d) Rd q) {s : Type*} {w₀ wQ : ℝ × ℝ}
+    {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ}
+    {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x x' : Q.ι}
+    (hx : x ∉ Set.range eQ) (hx' : x' ∉ Set.range eQ) {w w' : ℝ × ℝ}
+    (hw : ∀ b, Q.parent b = some x → Q.w b ≠ w) (hw' : ∀ b, Q.parent b = some x' → Q.w b ≠ w')
+    (hne : (x, w) ≠ (x', w')) :
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x) (εQ x) w ν ≠
+      S.ghostLevelPoint ⟨d, some (c₀, Rd, q)⟩ (cQ x') (εQ x') w' ν :=
+  S.eventually_ghostLevelPoint_some_ne_of_surjective q
+    (hRd.eventually_surjective (S.isBubbleLevelTreeOf d) c₀) hQ hx hx' hw hw' hne
 
 end SymplecticGeometry.Floer.Trajectory.SphereComponentLimits
 

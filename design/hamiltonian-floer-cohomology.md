@@ -2586,6 +2586,25 @@ bundle atlases on the spheres.
   section*); the cores of the glued cylinders are translates, already
   at their own scale.
 
+What the sum takes. Each piece above is a seminorm on a set, on the
+Sobolev space of the coordinate of its piece (on the cylinders,
+`MeasureTheory.Lp.restrictSeminorm` on `Lp F r stripMeasure` and
+`TauCeti.CylinderSobolev.W1p.restrictSeminorm` on `W1p F r`), applied
+to a representative: an element of that space whose value agrees almost
+everywhere on the piece with the read-back of the section or one-form,
+weighted as the piece says. So the norms of this file are seminorms on
+the product, over the pieces, of these spaces: the sum of the seminorms
+of the components. They are not seminorms on sections of the glued
+domain itself, since the derivatives that the `W^{1,r}` pieces measure
+belong to the representatives, and the space of `W^{1,r}` sections of
+the glued domain is built only in `Gluing/Section.lean`, after this
+file. Two families of representatives of the same section, or of the
+same one-form, have the same sum: on each piece their values agree
+almost everywhere, hence so do their derivatives, by Stampacchia's
+theorem. `Gluing/Section.lean` measures an element of the glued
+`sobolevDomain` through the family of representatives that it reads
+off that element.
+
 The file proves two things about these norms. First, the Hardy
 bound, in an `Analysis/` file of its own
 (`Analysis/Sobolev/Cylinder/Anchored.lean`): on an end,

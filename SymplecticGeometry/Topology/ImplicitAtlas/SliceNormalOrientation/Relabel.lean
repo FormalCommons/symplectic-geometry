@@ -107,12 +107,10 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelO
           (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom ((𝒜.relabel f hf).regLocusSliceFootprint h))).map
         (𝒜.regLocusRelabelOrientationIso f hf k I).hom =
-    (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J.map f \ I.map f : Finset A)) → E α))))
+    (Sheaf.pullbackSheafComposeIso 𝕆[k, E] (I.map f) (J.map f)
         (ofHom (𝒜.regLocusSliceRelabelHomeomorph f hf h).toContinuousMap)).hom.app
         (𝒜.regLocusSliceOrientationSheaf k (Finset.map_subset_map.2 h)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J.map f \ I.map f : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] (I.map f) (J.map f)).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := ofHom (𝒜.regLocusSliceRelabelHomeomorph f hf h).toContinuousMap)
             (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (Finset.map_subset_map.2 h))))
