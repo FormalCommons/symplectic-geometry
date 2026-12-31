@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.HalfBall
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 
