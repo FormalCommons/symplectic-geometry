@@ -120,11 +120,14 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
   let := h.chartedSpace
   let := h.boundary.chartedSpace
   have hnd : n.toNat = d + 1 := by omega
+  -- the half-space statement is in degree `n.toNat - 1 + 1`, the degree of the stalk maps of
+  -- `orientationSheafBoundaryIso`
+  obtain rfl : d = n.toNat - 1 := by omega
   have hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0 := by
     rw [hnd]
-    exact halfSpaceFunctionalOrZero_succ_ne_zero d
-  have hE : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = d + 1 := by
-    rw [finrank_ulift_euclideanSpace_fin, hnd]
+    exact halfSpaceFunctionalOrZero_succ_ne_zero (n.toNat - 1)
+  have hE : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = n.toNat - 1 + 1 := by
+    rw [finrank_ulift_euclideanSpace_fin]; omega
   obtain ⟨z, rfl⟩ := (h.boundaryHomeomorph hf).surjective y
   have hzY : Set.inclusion h.subset (h.boundaryHomeomorph hf z) = (z : Y) :=
     Subtype.ext (h.coe_boundaryHomeomorph_apply hf z)
@@ -186,7 +189,7 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
         ((eqToHom heq).hom.app (op U) s) =
         TopPair.singularHomologyMap
           (TopPair.ofSubsetMap (𝟙 (TopCat.of Y)) (Set.subset_compl_singleton_iff.2 hxP))
-          (ModuleCat.of k k) (d + 1) α := by
+          (ModuleCat.of k k) (n.toNat - 1 + 1) α := by
     intro x hxU hxP
     have hx0 : x.val ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y := by
       rw [hint]; exact x.2
@@ -207,15 +210,16 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
       (fun b hb ↦ show _ ∈ B' by
         rw [ConcreteCategory.hom_ofHom, Homeomorph.coe_toContinuousMap, Homeomorph.apply_symm_apply]
         exact hb))
-      (ModuleCat.of k k) d β := ⟨_, rfl⟩
+      (ModuleCat.of k k) (n.toNat - 1) β := ⟨_, rfl⟩
   have hβ' : TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap hQP
         (TopCat.ofHom (ContinuousMap.subtypeVal _)) (fun y ↦ hBP' y.property) hB''Q)
-        (ModuleCat.of k k) d β'' =
-      TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of Y) hQP (d + 1) d rfl α := by
+        (ModuleCat.of k k) (n.toNat - 1) β'' =
+      TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of Y) hQP
+        (n.toNat - 1 + 1) (n.toNat - 1) rfl α := by
     rw [hβ'', ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp]
     refine Eq.trans ?_ hβ
     refine ConcreteCategory.congr_hom
-      (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) d) ?_) β
+      (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) (n.toNat - 1)) ?_) β
     refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
     rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
     refine (TopTriple.ofSubsetInnerPairMap_fst_apply hQP _ _ hB''Q _).trans
@@ -224,9 +228,37 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
       ((congrArg (h.boundaryHomeomorph hf) (TopPair.ofSubsetMap_fst_apply _ _ x)).trans
         ((h.boundaryHomeomorph hf).apply_symm_apply x)))
   have hH := orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset k Y hf hE
-    ((eqToHom heq).hom.app (op U) s) hQP α β'' hBP' hB''Q hβ' hs' z hzU hyB' hP' hQ'
-  trace_state
-  sorry
+    ((eqToHom heq).hom.app (op U) s) hQP α β'' hBP' hB''Q hβ' hs' z hzU (fun hz ↦ hyB' (Set.mem_preimage.1 hz)) hP' hQ'
+  -- the change of degree commutes with the map of local homology of `boundaryHomeomorph`
+  have hzz : (h.boundaryHomeomorph hf).toContinuousMap ⁻¹' {h.boundaryHomeomorph hf z} ⊆ {z} :=
+    fun _ hx ↦
+    (h.boundaryHomeomorph hf).injective (Set.mem_singleton_iff.1 hx)
+  have hdeg : ∀ {a b c : ℕ} (p : a = b) (q : b = c),
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) {z}) p) ≫
+        localHomologyMap (ModuleCat.of k k) (h.boundaryHomeomorph hf).toContinuousMap hzz b ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) {h.boundaryHomeomorph hf z}) q) =
+      eqToHom (congrArg (localHomology (ModuleCat.of k k) {z}) (p.trans q)) ≫
+        localHomologyMap (ModuleCat.of k k) (h.boundaryHomeomorph hf).toContinuousMap hzz c := by
+    rintro a _ _ rfl rfl
+    simp
+  have hH' := congrArg (ConcreteCategory.hom (localHomologyMap (ModuleCat.of k k)
+    (h.boundaryHomeomorph hf).toContinuousMap hzz (n.toNat - 1))) hH
+  refine Eq.trans ?_ (hH'.trans ?_)
+  · rw [hdeg (finrank_ker_halfSpaceFunctionalOrZero_toNat n)
+      (by rw [finrank_ulift_euclideanSpace_fin]; omega)]
+    rfl
+  rw [hβ'', TauCeti.localHomologyMap_def, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
+  refine ConcreteCategory.congr_hom
+    (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) (n.toNat - 1)) ?_) β
+  refine TopPair.hom_ext_of_fst _ ?_
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp]
+  -- `erw`: the inclusions of the maps of pairs are written with `Set.MapsTo` of the identity in
+  -- one place and with `⊆` in another, which agree only by unfolding
+  erw [TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst,
+    TopPair.ofSubsetMap_fst]
+  ext x
+  exact (h.boundaryHomeomorph hf).apply_symm_apply x
 
 end TauCeti.IsManifoldBoundaryPair
 
