@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import TauCeti.Combinatorics.Graph.Serre.Between
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
@@ -33,6 +34,11 @@ it takes identities, inverses and composites to the same, and on an automorphism
 two sets of nodes, the darts over them correspond too
 (`TauCeti.NodalGluing.Iso.fst_toSerreGraphIso_equivE_mem_iff`).
 
+For the isomorphism of Serre graphs induced by an isomorphism `e`, the node map
+`TauCeti.NodalGluing.edgeEquivOfSerreGraphIso` of
+`SymplecticGeometry/AlgebraicGeometry/Curves/NodalGluing/SerreGraph.lean` is Tau Ceti's
+`e.edgeEquiv` (`TauCeti.NodalGluing.Iso.edgeEquivOfSerreGraphIso_toSerreGraphIso`).
+
 ## Main definitions
 
 * `TauCeti.NodalGluing.Iso.componentDiffeomorph`: the restriction of an isomorphism to a component.
@@ -46,6 +52,9 @@ two sets of nodes, the darts over them correspond too
 * `TauCeti.NodalGluing.Iso.comp_apply_fstPoint_eq_comp_apply_sndPoint`: a map that agrees at the
   two points of each node of the target agrees, after precomposition with an isomorphism, at the
   two points of each node of the source.
+* `TauCeti.NodalGluing.Iso.edgeEquivOfSerreGraphIso_toSerreGraphIso`: for the isomorphism of Serre
+  graphs induced by an isomorphism of nodal curves, the node map is Tau Ceti's
+  `TauCeti.NodalGluing.Iso.edgeEquiv`.
 * `TauCeti.NodalGluing.Iso.isBetween_vertexEquiv_iff` and
   `TauCeti.NodalGluing.Iso.dist_vertexEquiv`: the component map preserves betweenness and
   distances in the Serre graphs.
@@ -216,6 +225,14 @@ theorem comp_apply_fstPoint_eq_comp_apply_sndPoint (e : Iso I n d d') {Y : Type*
   · rw [Function.comp_apply, Function.comp_apply, h₁, h₂, hg]
 
 end Iso
+
+/-- The node map of the isomorphism of Serre graphs induced by an isomorphism of nodal curves is
+the node map `Iso.edgeEquiv` of the isomorphism. -/
+@[simp]
+theorem Iso.edgeEquivOfSerreGraphIso_toSerreGraphIso (e : Iso I n d d') :
+    edgeEquivOfSerreGraphIso e.toSerreGraphIso = e.edgeEquiv :=
+  Equiv.ext fun f ↦ by
+    rw [edgeEquivOfSerreGraphIso_apply _ f false, Iso.toSerreGraphIso_equivE, Iso.fst_branchEquiv]
 
 /-- The action of an automorphism of a curve on its Serre graph is the isomorphism of Serre graphs
 that the automorphism induces. -/
