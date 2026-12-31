@@ -35,7 +35,9 @@ most `B / ρ`, and the mean value inequality gives `‖v z - v 0‖ ≤ M ‖z�
 and the `Lᵖ(μ)` norm of the cut-off term over the ball is at most `2 B M` times
 `μ (annulus) ^ (1 / p)`, for every exponent `p` and every measure `μ`
 (`eLpNorm_fderiv_cutoffFlatten_sub_le`). For the Lebesgue measure on `ℂ` the factor is of order
-`ρ ^ (2 / p)`; for the cylindrical measure `‖z‖⁻² dz` it does not depend on `ρ`.
+`ρ ^ (2 / p)`. For Tau Ceti's `TauCeti.complexMultHaar`, the measure `2 ‖z‖⁻² dz` (twice the
+cylindrical measure `‖z‖⁻² dz`), it does not depend on `ρ`: that measure gives every annulus
+`ρ ≤ ‖z‖ ≤ 2 ρ` the mass `4π log 2` (`TauCeti.complexMultHaar_setOf_norm_mem_Icc`).
 
 The smoothness and the bound on the derivative of `z ↦ χ (‖z‖ / ρ)` are the library's
 `contDiff_cutoff_norm_div` and `norm_fderiv_cutoff_norm_div_le`
@@ -71,8 +73,12 @@ measured in it, that is multiplied by `‖z‖`, the term is at most `4 ρ B M�
 the two annuli (`norm_mul_norm_fderiv_annulusFlatten_sub_le`), whatever `τ`. Both give
 `Lᵖ(μ)` bounds for `p ≥ 1` and every measure `μ`, by the measures of the two annuli
 (`eLpNorm_fderiv_annulusFlatten_sub_le`, `eLpNorm_norm_smul_fderiv_annulusFlatten_sub_le`); the
-second is the one that does not depend on `τ`. This is the map on the neck of a bubble node in the
-pregluing of [Pardon2016], §C.6.
+second is the one that does not depend on `τ`. For `μ = TauCeti.complexMultHaar`, the measure
+`2 ‖z‖⁻² dz`, both annuli have mass `4π log 2`: the first by
+`TauCeti.complexMultHaar_setOf_norm_mem_Icc`, and the second, the preimage of the first under
+`z ↦ τ / z`, because that map preserves the measure
+(`TauCeti.measurePreserving_complexMultHaar_div_left`).
+This is the map on the neck of a bubble node in the pregluing of [Pardon2016], §C.6.
 
 ## References
 

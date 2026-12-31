@@ -169,6 +169,16 @@ theorem brokenTrajectorySpaceBoundary_negGradientFlow_eq_empty_of_forall_notMem
     (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     fun z hz ↦ hcrit z ((forall_negGradientFlow_eq_self_iff g hf).1 hz)
 
+/-- **Unbroken trajectories of the negative gradient flow lie in the space of broken
+trajectories**: for `x ≠ y`, the records of the trajectories from `x` to `y` on the levels of `c`
+strictly between `f y` and `f x` are points of the space of broken trajectories from `x` to `y`. -/
+theorem trajectoryRecords_negGradientFlow_subset_brokenTrajectorySpace
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hxy : x ≠ y) :
+    (negGradientFlow g hf).trajectoryRecords f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) ⊆
+      (negGradientFlow g hf).brokenTrajectorySpace f c x y := fun _ hw ↦
+  Flow.mem_brokenTrajectorySpace.2
+    ⟨hxy, trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords g hf hxy _ hw⟩
+
 end Spaces
 
 /-! ### The composition maps -/
