@@ -333,9 +333,9 @@ theorem stratum_cast {I I' : Finset A} (h : I = I') (x : T I) :
 /-- **Relabelling along the identity** gives back `σ` up to isomorphism: the isomorphism of cores
 `TauCeti.ImplicitAtlas.Core.relabelReflIso`, which identifies `X_(I.map (.refl A))` with `X_I`
 by `Homeomorph.cast`, and the identity of `S`. -/
-noncomputable def relabelReflIso
-    (hf : ⋃ I : Finset A, 𝒜.footprint (I.map (Function.Embedding.refl A)) = univ) :
-    (σ.relabel (Function.Embedding.refl A) hf).Iso σ where
+noncomputable def relabelReflIso :
+    (σ.relabel (Function.Embedding.refl A)
+      (by simpa only [map_refl] using 𝒜.iUnion_footprint)).Iso σ where
   toIso := 𝒜.toCore.relabelReflIso
   orderIso := OrderIso.refl S
   dim_orderIso s := by rw [OrderIso.refl_apply]
@@ -345,28 +345,26 @@ noncomputable def relabelReflIso
       OrderIso.refl_apply]
 
 @[simp]
-theorem relabelReflIso_toIso
-    (hf : ⋃ I : Finset A, 𝒜.footprint (I.map (Function.Embedding.refl A)) = univ) :
-    (σ.relabelReflIso hf).toIso = 𝒜.toCore.relabelReflIso :=
+theorem relabelReflIso_toIso :
+    σ.relabelReflIso.toIso = 𝒜.toCore.relabelReflIso :=
   (rfl)
 
 @[simp]
-theorem relabelReflIso_orderIso
-    (hf : ⋃ I : Finset A, 𝒜.footprint (I.map (Function.Embedding.refl A)) = univ) :
-    (σ.relabelReflIso hf).orderIso = OrderIso.refl S :=
+theorem relabelReflIso_orderIso :
+    σ.relabelReflIso.orderIso = OrderIso.refl S :=
   (rfl)
 
 variable {A' A'' : Type*} [DecidableEq A'] [DecidableEq A''] (f : A' ↪ A) (g : A'' ↪ A')
   (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
   (hg : ⋃ I : Finset A'', (𝒜.relabel f hf).footprint (I.map g) = univ)
-  (hgf : ⋃ I : Finset A'', 𝒜.footprint (I.map (g.trans f)) = univ)
 
 /-- **Relabellings compose** up to isomorphism: relabelling `σ` along `f` and then along `g` gives
 the relabelling along `g.trans f`, through the isomorphism of cores
 `TauCeti.ImplicitAtlas.Core.relabelRelabelIso`, which identifies `X_((I.map g).map f)` with
 `X_(I.map (g.trans f))` by `Homeomorph.cast`, and the identity of `S`. -/
 noncomputable def relabelRelabelIso :
-    ((σ.relabel f hf).relabel g hg).Iso (σ.relabel (g.trans f) hgf) where
+    ((σ.relabel f hf).relabel g hg).Iso (σ.relabel (g.trans f) (by
+      simpa only [toCore_relabel, ImplicitAtlas.Core.footprint_relabel, map_map] using hg)) where
   toIso := 𝒜.toCore.relabelRelabelIso f g hf hg
   orderIso := OrderIso.refl S
   dim_orderIso s := by rw [OrderIso.refl_apply]
@@ -378,12 +376,12 @@ noncomputable def relabelRelabelIso :
 
 @[simp]
 theorem relabelRelabelIso_toIso :
-    (σ.relabelRelabelIso f g hf hg hgf).toIso = 𝒜.toCore.relabelRelabelIso f g hf hg :=
+    (σ.relabelRelabelIso f g hf hg).toIso = 𝒜.toCore.relabelRelabelIso f g hf hg :=
   (rfl)
 
 @[simp]
 theorem relabelRelabelIso_orderIso :
-    (σ.relabelRelabelIso f g hf hg hgf).orderIso = OrderIso.refl S :=
+    (σ.relabelRelabelIso f g hf hg).orderIso = OrderIso.refl S :=
   (rfl)
 
 end RelabelReflTrans
