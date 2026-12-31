@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
+import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
@@ -25,8 +25,9 @@ points, the form for `-grad f` of Tau Ceti's `TauCeti.Manifold.mvfderiv_apply_mg
 stated both with `df_x ≠ 0` and with `x ∉ criticalPoints I f`.
 
 Finally, for a map `φ` into a normed space that is `C¹` at `x`, the derivative of `φ` along the
-negative gradient of `f`, `y ↦ dφ_y (-grad f y)`, is continuous at `x`: the case of
-`ContMDiffAt.continuousAt_mvfderiv_apply` for the field `-grad f`. For `φ = f` this is the rate
+negative gradient of `f`, `y ↦ dφ_y (-grad f y)`, is continuous at `x`: Mathlib's
+`ContMDiffAt.mvfderiv` for the field `grad f`, whose regularity comes from Tau Ceti's
+`TauCeti.Manifold.contMDiffAt_mgradient`. For `φ = f` this is the rate
 `df (-grad f)` at which `f` decreases along the negative gradient flow.
 
 ## Main results
@@ -112,9 +113,8 @@ theorem ContMDiffAt.continuousAt_mvfderiv_apply_neg_mgradient
     (hf : ContMDiffAt I 𝓘(ℝ) 1 f x) :
     ContinuousAt (fun y ↦ mvfderiv I φ y (-mgradient I f y)) x := by
   have : IsManifold I (0 + 1) M := by rwa [zero_add]
-  have hG : ContMDiffAt I I.tangent 0 (fun y ↦ (⟨y, mgradient I f y⟩ : TangentBundle I M)) x :=
-    contMDiffAt_mgradient (n := 0) (by rwa [zero_add])
-  simpa only [map_neg, id_eq, Pi.neg_def] using
-    (hφ.continuousAt_mvfderiv_apply (g := id) hG le_rfl).neg
+  simpa only [map_neg, Pi.neg_def] using
+    ((hφ.mvfderiv (contMDiffAt_mgradient (n := 0) (by rwa [zero_add])) (by simp)
+      ).continuousAt).neg
 
 end
