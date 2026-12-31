@@ -84,7 +84,10 @@ isomorphisms `orientationSheafStalkIsoOfHomeomorph` of the restriction `∂M ≃
 (`Homeomorph.restrictModelWithCornersBoundary`) on the side of `∂M`
 (`SymplecticGeometry.orientationSheafBoundaryMap_germ_homeomorph`). It follows from the case of
 open embeddings: the unit followed by the isomorphism for `e` is the inverse of the transport
-(`pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app`), and
+`orientationSheafPushforwardIsoOfIsHomeomorph` of `e` as a continuous map
+(`pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app`), which
+is `orientationSheafPushforwardIsoOfHomeomorph` (`orientationSheafPushforwardIsoOfHomeomorph_def`),
+and
 on `∂M` the stalk maps of the isomorphism for `∂e` invert the stalk isomorphisms
 (`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph`).
 
@@ -596,8 +599,10 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
       k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
       (e.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
         (f.halfSpaceModelWithCorners hf) rfl) z g
-  have hid := ((sheafToPresheaf _ _).mapIso (orientationSheafPushforwardIsoOfHomeomorph k
-    (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) e)).hom_inv_id_app (op V)
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def]
+  have hid := ((sheafToPresheaf _ _).mapIso (orientationSheafPushforwardIsoOfIsHomeomorph k
+    (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) e.toContinuousMap
+    e.isHomeomorph)).hom_inv_id_app (op V)
   -- term steps: the sections of `𝔬_M` over `e⁻¹ V` are typed in the pushforward `e_* 𝔬_M` in `h`,
   -- and `rw` then builds ill-typed motives; `∂e` and the restriction of `e` as a local
   -- homeomorphism agree by definition, and `rw` along their equation does too, the stalks

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Cover
 
 /-!
@@ -13,6 +14,8 @@ public import Mathlib.Order.Cover
 In the lattice `Set α`, the sets that cover `s` are exactly the sets `insert a s` with `a ∉ s`
 (`Set.covBy_insert`, `CovBy.exists_set_insert`). This file packages that as an equivalence
 `Set.covByEquiv s : ↥sᶜ ≃ {t : Set α // s ⋖ t}`, with `Set.coe_covByEquiv_apply` for its values.
+For a finite type, `Set.natCard_covBy` counts the covers of `s`: there are as many as `s` has
+non-members.
 -/
 
 public section
@@ -34,6 +37,12 @@ noncomputable def covByEquiv (s : Set α) : ↥sᶜ ≃ {t : Set α // s ⋖ t} 
 @[simp]
 theorem coe_covByEquiv_apply (s : Set α) (a : ↥sᶜ) : (s.covByEquiv a : Set α) = insert a.val s :=
   (rfl)
+
+/-- In the powerset of a finite type, a set `A` has as many covers as its complement has elements:
+the covers of `A` are the sets `insert a A` with `a ∉ A`. -/
+theorem natCard_covBy {T : Type*} [Finite T] (A : Set T) :
+    Nat.card {B : Set T // A ⋖ B} = Aᶜ.ncard := by
+  rw [← Nat.card_congr A.covByEquiv, Nat.card_coe_set_eq]
 
 end Set
 

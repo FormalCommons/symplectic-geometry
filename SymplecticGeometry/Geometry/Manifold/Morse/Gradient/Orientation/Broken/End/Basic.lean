@@ -18,7 +18,7 @@ point on the level `f r` is `r`, and it passes through no other critical point w
 `Ioo (f y) (f x)`. Fix levels `b < f r < a` in `Ioo (f y) (f x)`.
 
 This file brings the records of unbroken trajectories near `w₀` into the setting of
-`Orientation/Broken/Level.lean` and `Orientation/Broken/Direction.lean`: points `yₙ` of
+`Orientation/Broken/Level/Basic.lean` and `Orientation/Broken/Direction.lean`: points `yₙ` of
 `W^u(x) ∩ W^s(y)` tending to a point `y₀` of `W^u(x) ∩ W^s(r)`, and times `Tₙ → ∞` along which the
 flow carries `yₙ` to points `zₙ` tending to a point `z₀` of `W^u(r) ∩ W^s(y)`. Here `yₙ`, `zₙ`
 are the points of the unbroken records on the levels `a` and `b`, `y₀`, `z₀` those of `w₀`, and
