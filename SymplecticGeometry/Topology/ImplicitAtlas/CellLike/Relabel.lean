@@ -32,11 +32,13 @@ that keep these data:
   is `σ.baseStratum ∘ e.symm` (`baseStratum_transport`).
 
 Transport along the identity and along a composite gives back the same stratification
-(`transport_refl`, `transport_trans`), as for the atlases. No such law is stated for
-relabelling: the thickenings `T (I.map f)` of a relabelled atlas agree with those for the identity
-or a composite embedding only up to `Finset.map_refl` and `Finset.map_map`, not by definition, so
-the relabelled atlases are not equal as terms of one type, and the library states no such law for
-them either.
+(`transport_refl`, `transport_trans`), as for the atlases. For relabelling these laws hold only
+up to isomorphism: the thickenings `T (I.map f)` of a relabelled atlas agree with those for the
+identity or a composite embedding only up to `Finset.map_refl` and `Finset.map_map`, not by
+definition. The isomorphisms are
+`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelReflIso` and
+`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.relabelRelabelIso`, in
+`SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso`.
 
 ## References
 

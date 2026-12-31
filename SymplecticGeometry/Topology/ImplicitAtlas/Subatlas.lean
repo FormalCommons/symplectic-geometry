@@ -13,6 +13,7 @@ public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
 import SymplecticGeometry.Algebra.Group.Pi.Finset
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
+import SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti
 import TauCeti.Topology.Homeomorph.SetCongr
 import Mathlib.Topology.Maps.Strict.Basic
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
@@ -61,6 +62,19 @@ without boundary, as `TauCeti.ImplicitAtlas.Core.Iso.relabel`; the definition he
 lemmas and its laws for `refl`, `symm` and `trans` adapt those of
 `TauCeti.ImplicitAtlas.Core.Iso.relabel` to cores, with the same proofs.
 
+Relabelling a core along the identity, and along `f` and then `g`, gives a core isomorphic to
+`𝒜` and to the relabelling along `g.trans f` (`TauCeti.ImplicitAtlas.Core.relabelReflIso`,
+`TauCeti.ImplicitAtlas.Core.relabelRelabelIso`), the thickenings at equal sets of indices being
+identified by `Homeomorph.cast`. Tau Ceti states these only for implicit atlases, as
+`TauCeti.ImplicitAtlas.relabelReflIso` and `TauCeti.ImplicitAtlas.relabelRelabelIso`; the
+definitions here adapt those to cores with the same proofs, and the lemmas on casts that they use,
+`TauCeti.ImplicitAtlas.Core.kuranishi_cast`, `TauCeti.ImplicitAtlas.Core.cast_mem_regLocus_iff`
+and `TauCeti.ImplicitAtlas.Core.footprintMap_cast`, adapt to cores the `private` lemmas
+`kuranishi_cast`, `cast_mem_regLocus_iff` and `footprintMap_cast` of Tau Ceti's
+`TauCeti/Topology/ImplicitAtlas/Subatlas.lean`. Its `private` lemma
+`TauCeti.ImplicitAtlas.cast_act`, which does not involve the atlas, is copied in
+`SymplecticGeometry.Topology.ImplicitAtlas.Subatlas.FromTauCeti`.
+
 The boundary atlas of the relabelling is the relabelling of the boundary atlas, up to the
 isomorphism `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`, whose pieces are
 identities. The two cores agree by definition, but an equality between them cannot be stated in
@@ -73,6 +87,8 @@ and Tau Ceti does not expose them to statements.
 * `TauCeti.ImplicitAtlas.Core.relabel`: the relabelling of the core of an implicit atlas.
 * `TauCeti.ImplicitAtlas.Core.Iso.relabelCore`: the isomorphism of relabelled cores induced by an
   isomorphism of cores.
+* `TauCeti.ImplicitAtlas.Core.relabelReflIso`, `TauCeti.ImplicitAtlas.Core.relabelRelabelIso`:
+  relabelling a core along the identity and along a composite, up to isomorphism.
 * `TauCeti.ImplicitAtlasWithBoundary.relabel`: the relabelling of an implicit atlas with boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.restrict`: the subatlas on a set of indices.
 * `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasRelabelIso`: the boundary atlas of the
@@ -325,6 +341,135 @@ theorem Iso.relabelCore_trans (Φ : 𝒜.Iso 𝒜') (Ψ : 𝒜'.Iso 𝒜'') :
   ext <;> simp
 
 end Iso
+
+section RelabelIso
+
+/-! ### Relabelling along the identity and along a composite
+
+The thickenings `X_(I.map (.refl A))` and `X_I`, and `X_((I.map g).map f)` and
+`X_(I.map (g.trans f))`, are thickenings at equal, but not definitionally equal, finite sets of
+indices; they are identified by `Homeomorph.cast`, which carries the data of `𝒜` at one to its
+data at the other. -/
+
+/-- `X_I ≃ₜ X_I'` carries the Kuranishi maps of `𝒜` at `I` to those at `I'`. -/
+theorem kuranishi_cast {I I' : Finset A} (h : I = I') (a : A) (ha : a ∈ I) (ha' : a ∈ I')
+    (x : T I) : 𝒜.kuranishi I' ⟨a, ha'⟩ (Homeomorph.cast T h x) = 𝒜.kuranishi I ⟨a, ha⟩ x := by
+  subst h
+  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
+
+/-- `X_I ≃ₜ X_I'` carries the regular locus of `𝒜` at `I` onto that at `I'`. -/
+theorem cast_mem_regLocus_iff {I I' : Finset A} (h : I = I') (x : T I) :
+    Homeomorph.cast T h x ∈ 𝒜.regLocus I' ↔ x ∈ 𝒜.regLocus I := by
+  subst h
+  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
+
+/-- The identifications `X_I ≃ₜ X_I'` and `X_J ≃ₜ X_J'` intertwine the footprint maps of `𝒜`. -/
+theorem footprintMap_cast {I I' J J' : Finset A} (hI : I = I') (hJ : J = J') (h : I ⊆ J)
+    (h' : I' ⊆ J') (x : kuranishiZeroSet 𝒜.kuranishi I J)
+    (hx : Homeomorph.cast T hJ x ∈ kuranishiZeroSet 𝒜.kuranishi I' J') :
+    𝒜.footprintMap h' ⟨Homeomorph.cast T hJ x, hx⟩ = Homeomorph.cast T hI (𝒜.footprintMap h x) := by
+  subst hI hJ
+  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
+
+/-- **Relabelling along the identity** changes a core only up to isomorphism: the thickening
+`X_(I.map (.refl A))` is identified with `X_I` by `Homeomorph.cast`, and the groups and
+obstruction spaces are the same. -/
+noncomputable def relabelReflIso :
+    (𝒜.relabel (.refl A) (by simpa only [map_refl] using 𝒜.iUnion_footprint)).Iso 𝒜 where
+  groupEquiv _ := MulEquiv.refl _
+  obstructionEquiv _ := LinearEquiv.refl ℝ _
+  obstructionEquiv_rep _ _ _ := rfl
+  thickeningHomeomorph I := Homeomorph.cast T (map_refl (s := I))
+  thickeningHomeomorph_act I g x := by
+    refine ImplicitAtlas.cast_act _ _ _ (fun a _ ha' ↦ ?_) x
+    exact MulEquiv.piFinsetMap_apply_mk Γ (.refl A) I g ⟨a, ha'⟩
+  -- `∅.map (.refl A)` is `∅` by definition, so `Φ_∅` is `Homeomorph.cast T rfl`, the identity.
+  baseHomeomorph_thickeningHomeomorph x := by
+    rw [baseHomeomorph_relabel]
+    exact congrArg (fun e : T ∅ ≃ₜ T ∅ ↦ 𝒜.baseHomeomorph (e x)) (Homeomorph.cast_refl T _)
+  kuranishi_thickeningHomeomorph I α x := by
+    rw [kuranishi_relabel, relabelKuranishi_apply]
+    exact 𝒜.kuranishi_cast _ α _ _ x
+  thickeningHomeomorph_mem_regLocus_iff I x := by
+    rw [regLocus_relabel]
+    exact 𝒜.cast_mem_regLocus_iff _ x
+  footprintMap_thickeningHomeomorph I J h x hx := by
+    rw [footprintMap_relabel]
+    exact 𝒜.footprintMap_cast _ _ _ h ⟨x.val, _⟩ hx
+
+@[simp]
+theorem relabelReflIso_groupEquiv (α : A) : 𝒜.relabelReflIso.groupEquiv α = MulEquiv.refl _ :=
+  (rfl)
+
+@[simp]
+theorem relabelReflIso_obstructionEquiv (α : A) :
+    𝒜.relabelReflIso.obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+  (rfl)
+
+@[simp]
+theorem relabelReflIso_thickeningHomeomorph (I : Finset A) :
+    𝒜.relabelReflIso.thickeningHomeomorph I = Homeomorph.cast T (map_refl (s := I)) :=
+  (rfl)
+
+variable {A'' : Type*} [DecidableEq A''] (g : A'' ↪ A')
+
+/-- **Relabellings of cores compose**: relabelling along `f` and then along `g` is relabelling
+along the composite `g.trans f`, up to the identifications
+`X_((I.map g).map f) ≃ₜ X_(I.map (g.trans f))` of `Homeomorph.cast`, the groups and obstruction
+spaces being the same. -/
+noncomputable def relabelRelabelIso (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+    (hg : ⋃ I : Finset A'', (𝒜.relabel f hf).footprint (I.map g) = univ) :
+    ((𝒜.relabel f hf).relabel g hg).Iso
+      (𝒜.relabel (g.trans f) (by simpa only [footprint_relabel, map_map] using hg)) where
+  groupEquiv _ := MulEquiv.refl _
+  obstructionEquiv _ := LinearEquiv.refl ℝ _
+  obstructionEquiv_rep _ _ _ := rfl
+  thickeningHomeomorph I := Homeomorph.cast T (map_map g f I)
+  thickeningHomeomorph_act I k x := by
+    refine ImplicitAtlas.cast_act _ _ _ (fun b hb hb' ↦ ?_) x
+    obtain ⟨a, ha, rfl⟩ := mem_map.1 hb'
+    -- The coordinates at `f (g a) = (g.trans f) a` on both sides are `k ⟨a, ha⟩`.
+    exact (MulEquiv.piFinsetMap_apply_mk Γ f (I.map g) _ ⟨g a, mem_map_of_mem g ha⟩).trans
+      ((MulEquiv.piFinsetMap_apply_mk (fun α ↦ Γ (f α)) g I k ⟨a, ha⟩).trans
+        (MulEquiv.piFinsetMap_apply_mk Γ (g.trans f) I k ⟨a, ha⟩).symm)
+  -- `(∅.map g).map f` and `∅.map (g.trans f)` are both `∅` by definition, so `Φ_∅` is
+  -- `Homeomorph.cast T rfl`, the identity.
+  baseHomeomorph_thickeningHomeomorph x := by
+    rw [baseHomeomorph_relabel, baseHomeomorph_relabel, baseHomeomorph_relabel]
+    exact congrArg (fun e : T ∅ ≃ₜ T ∅ ↦ 𝒜.baseHomeomorph (e x)) (Homeomorph.cast_refl T _)
+  kuranishi_thickeningHomeomorph I α x := by
+    rw [kuranishi_relabel, kuranishi_relabel, kuranishi_relabel, relabelKuranishi_apply,
+      relabelKuranishi_apply, relabelKuranishi_apply]
+    exact 𝒜.kuranishi_cast _ _ _ _ x
+  thickeningHomeomorph_mem_regLocus_iff I x := by
+    rw [regLocus_relabel, regLocus_relabel, regLocus_relabel]
+    exact 𝒜.cast_mem_regLocus_iff _ x
+  footprintMap_thickeningHomeomorph I J h x hx := by
+    rw [footprintMap_relabel, footprintMap_relabel, footprintMap_relabel]
+    exact 𝒜.footprintMap_cast _ _ _ _
+      ⟨x.val, 𝒜.kuranishiZeroSet_relabel f hf (I.map g) (J.map g) ▸
+        (𝒜.relabel f hf).kuranishiZeroSet_relabel g hg I J ▸ x.property⟩
+      (𝒜.kuranishiZeroSet_relabel (g.trans f) _ I J ▸ hx)
+
+variable (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = univ)
+  (hg : ⋃ I : Finset A'', (𝒜.relabel f hf).footprint (I.map g) = univ)
+
+@[simp]
+theorem relabelRelabelIso_groupEquiv (α : A'') :
+    (𝒜.relabelRelabelIso f g hf hg).groupEquiv α = MulEquiv.refl _ :=
+  (rfl)
+
+@[simp]
+theorem relabelRelabelIso_obstructionEquiv (α : A'') :
+    (𝒜.relabelRelabelIso f g hf hg).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+  (rfl)
+
+@[simp]
+theorem relabelRelabelIso_thickeningHomeomorph (I : Finset A'') :
+    (𝒜.relabelRelabelIso f g hf hg).thickeningHomeomorph I = Homeomorph.cast T (map_map g f I) :=
+  (rfl)
+
+end RelabelIso
 
 end ImplicitAtlas.Core
 
