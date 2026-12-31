@@ -58,6 +58,9 @@ at each of its points. No assumption is made on `g` near `q`.
 
 ## Main results
 
+* `SymplecticGeometry.finrank_quotient_of_isSliceChart_stableSet`: for a slice chart of the
+  stable set of `q` onto `L` whose source meets the stable set, `E ⧸ L` has dimension the Morse
+  index of `q`;
 * `SymplecticGeometry.exists_eventually_forall_le_negGradientFlow_mem_stableSliceChart_source`:
   one flow time brings the orbits of all points of the stable set close to a given one into the
   source of `stableSliceChart g hf hq`, where they then stay;
@@ -342,6 +345,20 @@ theorem finrank_quotient_stableSlice :
   (unstableTangentEquivQuotientOfIsSliceChart hq (stableSliceChart_mem_maximalAtlas g hf hq)
     (isSliceChart_stableSliceChart g hf hq)
       (mem_stableSliceChart_source g hf hq)).finrank_eq.symm.trans (finrank_unstableTangent hq)
+
+variable {g hf} in
+/-- For a chart `e` of the maximal `C¹` atlas that flattens the stable set of `q` onto `L`,
+and a point `z` of the stable set in its source, the quotient of the model by `L` has dimension
+the Morse index of `q`: through `e` it is isomorphic to the normal space of the stable set at
+`z`. -/
+theorem finrank_quotient_of_isSliceChart_stableSet {L : Submodule ℝ E}
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hslice : IsSliceChart e (L : Set E) (Flow.stableSet (negGradientFlow g hf) q)) {z : M}
+    (hze : z ∈ e.source) (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) :
+    Module.finrank ℝ (E ⧸ L) = manifoldMorseIndex 𝓘(ℝ, E) f q :=
+  (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hze
+    hz).finrank_eq.symm.trans
+      (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz)
 
 variable {g hf} in
 /-- The orbit of a point of the stable set of `q` enters the source of `stableSliceChart g hf hq`
