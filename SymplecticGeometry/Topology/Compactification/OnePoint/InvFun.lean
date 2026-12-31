@@ -10,8 +10,8 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 /-!
 # A right inverse on the one-point compactification that prefers finite points
 
-For a map `f : OnePoint X → β`, `OnePoint.invFun f` picks for each `b` in the range of `f` a point at
-which `f` takes the value `b`: a point of `X` if there is one, and otherwise the choice of
+For a map `f : OnePoint X → β`, `OnePoint.invFun f` picks for each `b` in the range of `f` a
+point at which `f` takes the value `b`: a point of `X` if there is one, and otherwise the choice of
 `Function.invFun f`, which is `∞` when `∞` alone is sent to `b`. Unlike `Function.invFun f`, it
 is determined by `f` on `X` wherever `f` is injective on `X`, even if `f ∞` is also `b`; this is
 the case of the readings of the Riemann sphere in an affine chart, which send `∞` to `0`. Unlike
