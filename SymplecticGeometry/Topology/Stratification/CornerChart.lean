@@ -84,9 +84,8 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall`: a
   homeomorphism from an open set onto a corner ball, such as
   `TauCeti.exists_homeomorph_cornerBall_of_injOn` gives, is a chart onto the orthant model.
-* `SymplecticGeometry.exists_cornerChart_of_homeomorph_cornerBall` and
-  `SymplecticGeometry.isCornerChartedOn_of_homeomorph_cornerBall`: such a chart, through which
-  `τ` reads the strata off the positive coordinates, is a chart as `IsCornerChartedOn` asks.
+* `SymplecticGeometry.isCornerChartedOn_of_homeomorph_cornerBall`: a map is corner charted when
+  it reads the strata off the positive coordinates of such charts.
 * `SymplecticGeometry.IsCornerChartedOn.isCellLikeOn`: a corner charted map is cell-like
   (`TauCeti.IsCellLikeOn`), with the dimension of a stratum `n` minus its number of covers, when
   at each point the elements above its stratum form the boolean lattice of sets of its covers.
@@ -627,7 +626,8 @@ set `O` of `L` onto the corner ball `[0, δ)^ι × B(0, δ)`, for finite `ι`, g
 homeomorphism `e` from `L` to the orthant model `(ι → ℝ≥0) × F` with source `O`: on `O`, the
 coordinate of `e` at `i` is the coordinate of `χ` at `i`, and the component of `e` in `F` is that
 of `χ`. To index the coordinates by another type, first reindex `χ` with
-`TauCeti.cornerBallCongr`. -/
+`TauCeti.cornerBallCongr`; for a corner chart, `isCornerChartedOn_of_equiv` reindexes them along
+a bijection onto the covers, as in `isCornerChartedOn_of_homeomorph_cornerBall`. -/
 theorem exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall [Finite ι] {O : Set L}
     (hO : IsOpen O) [Nonempty O] {δ : ℝ} (χ : O ≃ₜ TauCeti.cornerBall ι F δ) :
     ∃ e : OpenPartialHomeomorph L ((ι → ℝ≥0) × F), e.source = O ∧
@@ -643,60 +643,32 @@ theorem exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall [Finite ι
       Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply]
     exact ⟨coe_cornerBallToOrthant_fst_apply δ (χ ρ), cornerBallToOrthant_snd δ (χ ρ)⟩
 
-variable {S : Type*} [Preorder S] {N : ℕ}
-
-/-- **Corner charts from corner balls.** Let `τ : L → S` be a map to a preorder, `w` a point of
-`L`, `σ` a bijection from a finite type `ι` onto the type of the covers of `τ w`, and
-`χ : O ≃ₜ [0, δ)^ι × B(0, δ)` a homeomorphism from an open neighbourhood `O` of `w` onto a corner
-ball in `(ι → ℝ) × ℝᴺ`, such as `TauCeti.exists_homeomorph_cornerBall_of_injOn` gives. Suppose
-that `τ` reads the strata off the positive coordinates of `χ`: for `ρ ∈ O`, `τ w ≤ τ ρ`, and an
-element `u ≥ τ w` lies above `τ ρ` exactly when it lies above `σ i` for every `i` at which `χ ρ`
-has a positive coordinate. Then there is a chart at `w` as `IsCornerChartedOn` asks, with source
-`O`: an open partial homeomorphism `e` from `L` to `({u // τ w ⋖ u} → ℝ≥0) × ℝᴺ` such that for
-every `y` in its source, `τ w ≤ τ y` and `u ≥ τ w` lies above `τ y` exactly when it lies above
-every cover at which `e y` has a positive coordinate. -/
-theorem exists_cornerChart_of_homeomorph_cornerBall [Finite ι] {τ : L → S} {w : L}
-    (σ : ι ≃ {u : S // τ w ⋖ u}) {O : Set L} (hO : IsOpen O) (hw : w ∈ O) {δ : ℝ}
-    (χ : O ≃ₜ TauCeti.cornerBall ι (EuclideanSpace ℝ (Fin N)) δ)
-    (hτ : ∀ ρ : O, τ w ≤ τ ρ ∧ ∀ u, τ w ≤ u →
-      (τ ρ ≤ u ↔ ∀ i, 0 < (χ ρ : (ι → ℝ) × EuclideanSpace ℝ (Fin N)).1 i → (σ i).val ≤ u)) :
-    ∃ e : OpenPartialHomeomorph L
-        (({u : S // τ w ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin N)),
-      e.source = O ∧ ∀ y ∈ e.source, τ w ≤ τ y ∧
-        ∀ u, τ w ≤ u → (τ y ≤ u ↔ ∀ g ∈ Function.support (e y).1, g.val ≤ u) := by
-  have : Nonempty O := ⟨⟨w, hw⟩⟩
-  have : Finite {u : S // τ w ⋖ u} := .of_equiv ι σ
-  obtain ⟨e, he, hχ⟩ := exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall hO
-    (χ.trans (TauCeti.cornerBallCongr σ δ))
-  refine ⟨e, he, fun y hy ↦ ?_⟩
-  rw [he] at hy
-  obtain ⟨hle, hτ⟩ := hτ ⟨y, hy⟩
-  refine ⟨hle, fun u hu ↦ ?_⟩
-  rw [hτ u hu, ← σ.forall_congr_right]
-  refine forall_congr' fun i ↦ ?_
-  have hi := (hχ ⟨y, hy⟩).1 (σ i)
-  simp only [Homeomorph.trans_apply, TauCeti.coe_cornerBallCongr_apply, Function.comp_apply,
-    Equiv.symm_apply_apply] at hi
-  rw [Function.mem_support, ← pos_iff_ne_zero, ← NNReal.coe_pos, hi]
+variable {S : Type*} [Preorder S]
 
 /-- **Corner charted maps from corner balls.** A map `τ : L → S` to a preorder is corner charted
 on `U` in dimension `n` if at every `x ∈ U` there are a finite type `ι` with a bijection `σ` onto
-the covers of `τ x`, an `N` with `Nat.card {u // τ x ⋖ u} + N = n`, and a homeomorphism `χ` from an
-open neighbourhood `O ⊆ U` of `x` onto a corner ball `[0, δ)^ι × B(0, δ)` in `(ι → ℝ) × ℝᴺ`
-through which `τ` reads the strata off the positive coordinates, as in
-`exists_cornerChart_of_homeomorph_cornerBall`. -/
+the covers of `τ x`, an `N` with `Nat.card ι + N = n`, and a homeomorphism `χ` from an open
+neighbourhood `O ⊆ U` of `x` onto a corner ball `[0, δ)^ι × B(0, δ)` in `(ι → ℝ) × ℝᴺ`, such as
+`TauCeti.exists_homeomorph_cornerBall_of_injOn` gives, through which `τ` reads the strata off the
+positive coordinates: for `ρ ∈ O`, `τ x ≤ τ ρ`, and an element `u ≥ τ x` lies above `τ ρ` exactly
+when it lies above `σ i` for every `i` at which `χ ρ` has a positive coordinate. -/
 theorem isCornerChartedOn_of_homeomorph_cornerBall {τ : L → S} {U : Set L} {n : ℕ}
-    (h : ∀ x ∈ U, ∃ (ι : Type) (_ : Finite ι) (σ : ι ≃ {u : S // τ x ⋖ u}) (N : ℕ),
-      Nat.card {u : S // τ x ⋖ u} + N = n ∧
+    (h : ∀ x ∈ U, ∃ (ι : Type v) (_ : Finite ι) (σ : ι ≃ {u : S // τ x ⋖ u}) (N : ℕ),
+      Nat.card ι + N = n ∧
       ∃ (O : Set L) (δ : ℝ) (χ : O ≃ₜ TauCeti.cornerBall ι (EuclideanSpace ℝ (Fin N)) δ),
         IsOpen O ∧ x ∈ O ∧ O ⊆ U ∧ ∀ ρ : O, τ x ≤ τ ρ ∧ ∀ u, τ x ≤ u →
           (τ ρ ≤ u ↔ ∀ i, 0 < (χ ρ : (ι → ℝ) × EuclideanSpace ℝ (Fin N)).1 i →
             (σ i).val ≤ u)) :
     IsCornerChartedOn τ U n := by
-  intro x hx
+  refine isCornerChartedOn_of_equiv fun x hx ↦ ?_
   obtain ⟨ι, _, σ, N, hN, O, δ, χ, hO, hxO, hOU, hτ⟩ := h x hx
-  obtain ⟨e, he, hτe⟩ := exists_cornerChart_of_homeomorph_cornerBall σ hO hxO χ hτ
-  exact ⟨.of_equiv ι σ, N, hN, e, he ▸ hxO, he ▸ hOU, hτe⟩
+  have : Nonempty O := ⟨⟨x, hxO⟩⟩
+  obtain ⟨e, he, hχ⟩ := exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall hO χ
+  refine ⟨ι, inferInstance, σ, N, hN, e, he ▸ hxO, he ▸ hOU, fun y hy ↦ ?_⟩
+  rw [he] at hy
+  obtain ⟨hle, hτ⟩ := hτ ⟨y, hy⟩
+  refine ⟨hle, fun u hu ↦ (hτ u hu).trans (forall_congr' fun i ↦ ?_)⟩
+  rw [Function.mem_support, ← pos_iff_ne_zero, ← NNReal.coe_pos, (hχ ⟨y, hy⟩).1 i]
 
 end CornerBall
 
