@@ -568,12 +568,12 @@ fixes. They are the sections of the sheaf of invariant sections over `U`
 (`invariantPushforwardObjEquiv`). -/
 def invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
     Submodule k (F.obj.obj (op ((Opens.map p).obj U))) :=
-  (Sheaf.fixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) U).map
+  (((Sheaf.pushforward _ p).obj F).obj.fixedSubmodule (e.pushforwardAction p hp) (op U)).map
     ((Sheaf.pushforwardObjObjIso p F U).toLinearEquiv : _ →ₗ[k] _)
 
 theorem invariantSubmodule_def (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
     e.invariantSubmodule p hp U =
-      (Sheaf.fixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp) U).map
+      (((Sheaf.pushforward _ p).obj F).obj.fixedSubmodule (e.pushforwardAction p hp) (op U)).map
         ((Sheaf.pushforwardObjObjIso p F U).toLinearEquiv : _ →ₗ[k] _) :=
   (rfl)
 
@@ -584,7 +584,7 @@ theorem mem_invariantSubmodule_iff (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X
     s ∈ e.invariantSubmodule p hp U ↔ ∀ g, e.translate p hp g U s = s := by
   rw [invariantSubmodule_def, Submodule.mem_map_equiv, Iso.toLinearEquiv_symm,
     Iso.toLinearEquiv_apply, Iso.symm_hom]
-  refine Sheaf.mem_fixedPointsSubmodule_iff.trans (forall_congr' fun g ↦ ?_)
+  refine Functor.mem_fixedSubmodule_iff.trans (forall_congr' fun g ↦ ?_)
   have hinj := (ConcreteCategory.bijective_of_isIso (Sheaf.pushforwardObjObjIso p F U).hom).1
   rw [← hinj.eq_iff, pushforwardObjObjIso_hom_pushforwardAction_app_apply, Iso.inv_hom_id_apply]
 

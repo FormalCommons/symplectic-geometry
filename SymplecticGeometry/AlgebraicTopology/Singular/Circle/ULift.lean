@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.Circle.ULift
 import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 import TauCeti.Analysis.InnerProductSpace.TwoDim
+import TauCeti.Topology.Homeomorph.ULift
 
 /-!
 # The first homology of the circle in every universe
@@ -25,18 +26,23 @@ coefficients in an abelian category with coproducts indexed by `Type w`. It is b
 `TopCat.sphere.{w} 1`, with Tau Ceti's `TauCeti.sphereOneIsoCircle` in place of
 `TauCeti.sphereOneIsoCircleUnlifted`.
 
-As in `SymplecticGeometry/AlgebraicTopology/Singular/Circle/Basic.lean`, the inverse is then read
-in the complex line, here `ULift.{w} ℂ`: it is the generator of the reduced homology of the unit
-circle of `ULift ℂ` selected by `Complex.orientation` carried to `ULift ℂ` along
-`ContinuousLinearEquiv.ulift` (`TauCeti.reducedSingularHomologySphereIsoOfOrientation`), carried
-to `ULift Circle` by the homeomorphism `Circle.uliftHomeomorphSphere` of
+As `SymplecticGeometry/AlgebraicTopology/Singular/Circle/Basic.lean` does for `Circle`, the
+inverse is then read in the complex line, here `ULift.{w} ℂ`: it is the generator of the reduced
+homology of the unit circle of `ULift ℂ` selected by `Complex.orientation` carried to `ULift ℂ`
+along `ContinuousLinearEquiv.ulift` (`TauCeti.reducedSingularHomologySphereIsoOfOrientation`),
+carried to `ULift Circle` by the homeomorphism `Circle.uliftHomeomorphSphere` of
 `SymplecticGeometry/Topology/Circle/ULift.lean`
-(`Circle.uliftSingularHomologyOneIso_inv_eq_complexOrientation`). The proof follows that of
-`Circle.singularHomologyOneIso_inv_eq_complexOrientation`: the identification of
-`TopCat.sphere 1` with `ULift Circle` is induced by a linear isometry from the Euclidean model of
-the plane to `ULift ℂ` that carries the standard orientation to the lifted orientation of `ℂ`,
-and oriented sphere generators are natural under such isometries
+(`Circle.uliftSingularHomologyOneIso_inv_eq_complexOrientation`). In the proof, the
+identification of `TopCat.sphere 1` with `ULift Circle` is induced by a linear isometry from the
+Euclidean model of the plane to `ULift ℂ` that carries the standard orientation to the lifted
+orientation of `ℂ`, and oriented sphere generators are natural under such isometries
 (`TauCeti.reducedSingularHomologySphereIsoOfOrientation_hom_naturality`).
+
+At `w = 0`, `Circle.uliftSingularHomologyOneIso` is `Circle.singularHomologyOneIso` read through
+`Homeomorph.ulift` (`Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso`), since Tau
+Ceti defines `TauCeti.sphereOneIsoCircleUnlifted` from `TauCeti.sphereOneIsoCircle` and
+`Homeomorph.ulift`; `SymplecticGeometry/AlgebraicTopology/Singular/Circle/Basic.lean` derives its
+statement in `ℂ` from the one here in this way.
 
 ## Main declarations
 
@@ -44,6 +50,8 @@ and oriented sphere generators are natural under such isometries
   `Circle.uliftSingularHomologyOneIso_inv`: its inverse is the standard generator of the sphere.
 * `Circle.uliftSingularHomologyOneIso_inv_eq_complexOrientation`: its inverse is the generator of
   the unit circle of `ULift ℂ` selected by the orientation of `ℂ`.
+* `Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso`: at `w = 0` it is Tau Ceti's
+  `Circle.singularHomologyOneIso`, up to `Homeomorph.ulift`.
 
 ## References
 
@@ -173,5 +181,23 @@ theorem uliftSingularHomologyOneIso_inv_eq_complexOrientation :
   erw [(reducedSingularHomologyι A 1).naturality_assoc,
     (reducedSingularHomologyι A 1).naturality_assoc]
   rfl
+
+/-- At `w = 0`, `Circle.uliftSingularHomologyOneIso` is Tau Ceti's `Circle.singularHomologyOneIso`
+read through the homeomorphism `Homeomorph.ulift : ULift Circle ≃ₜ Circle`. -/
+theorem singularHomologyOneIso_eq_uliftSingularHomologyOneIso {C : Type u} [Category.{v} C]
+    [HasCoproducts.{0} C] [Abelian C] (A : C) :
+    singularHomologyOneIso A =
+      ((singularHomologyFunctor C 1).obj A).mapIso (TopCat.isoOfHomeo Homeomorph.ulift).symm ≪≫
+        uliftSingularHomologyOneIso.{0} A := by
+  have h : sphereOneIsoCircleUnlifted.hom =
+      sphereOneIsoCircle.hom ≫ (TopCat.isoOfHomeo Homeomorph.ulift).hom := by
+    ext x
+    rw [sphereOneIsoCircleUnlifted_hom_apply, TopCat.comp_app, sphereOneIsoCircle_hom_apply,
+      TopCat.isoOfHomeo_hom, ConcreteCategory.hom_ofHom]
+    simp [sphereOneHomeomorphCircle_apply_down]
+  refine Iso.ext ?_
+  rw [← Iso.inv_eq_inv, Iso.trans_inv, singularHomologyOneIso_inv,
+    uliftSingularHomologyOneIso_inv, h]
+  simp
 
 end Circle
