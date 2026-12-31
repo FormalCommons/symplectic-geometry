@@ -132,6 +132,16 @@ theorem glueRunEnd_mem {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
   rw [glueRunEnd, dite_eq_left h]
   exact Finset.max'_mem _ h
 
+/-- On a class with no cylinder, the first index of the run is `0`. -/
+theorem glueRunStart_of_glueRun_eq_empty {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
+    (h : D.glueRun a t c = ∅) : D.glueRunStart a t c = 0 := by
+  rw [glueRunStart, dite_eq_right (by simp [h])]
+
+/-- On a class with no cylinder, the last index of the run is `0`. -/
+theorem glueRunEnd_of_glueRun_eq_empty {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
+    (h : D.glueRun a t c = ∅) : D.glueRunEnd a t c = 0 := by
+  rw [glueRunEnd, dite_eq_right (by simp [h])]
+
 /-- Every index of the run is at least its first index. -/
 theorem glueRunStart_le {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
     {i : Fin (D.length + 1)} (hi : i ∈ D.glueRun a t c) : D.glueRunStart a t c ≤ i := by
@@ -190,9 +200,7 @@ theorem glueShift_def (c : D.data.ContractClass {f | D.glueParam a t f ≠ 0})
 /-- On a class with no cylinder, every shift is `0`. -/
 theorem glueShift_of_glueRun_eq_empty {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
     (h : D.glueRun a t c = ∅) (i : Fin (D.length + 1)) : D.glueShift a t c i = 0 := by
-  have hend : D.glueRunEnd a t c = 0 := by
-    rw [glueRunEnd, dite_eq_right (by simp [h])]
-  simp [glueShift_def, hend, h]
+  simp [glueShift_def, glueRunEnd_of_glueRun_eq_empty h, h]
 
 /-- Two shifts differ by the sum of `-log (a l)` over the breaks between them: for `i ≤ i'` up to
 the last index of the run, `c_i - c_{i'} = -∑_{i ≤ l < i'} log (a l)`. -/
