@@ -101,11 +101,12 @@ tree of rescaled differences:
   `R` by `ιR a` with the constant sphere at the value of `u (n a)` at `∞`;
 * every level of `R` is in the image of `ιT`, of some `ιS b`, of some `ιN a`, of some `ιP k`
   or of some `ιR a`;
-* the maps `ιP k` and `ιR a` are injective and keep parents (`IsConstLevelsMap`): the root of
-  `P k` goes to a child of the image of the level `k.1` when that level is in `D`, and to the
-  root of `R` otherwise, and the root of `Rn a` likewise below the image of the parent of `n a`;
-  and the image of a level of `P k` or of `Rn a` other than the root of `R` has the bubbling
-  point of that level. -/
+* the maps `ιP k` and `ιR a` are injective and keep parents, and they place the special points
+  of the images, the levels `ρP k b` and `ρn a x` of `R` taking the places of the leaves of
+  `P k` and `Rn a` (`IsPlacedConstLevelsMap`): the root of `P k` goes to a child of the image of
+  the level `k.1` when that level is in `D`, and to the root of `R` otherwise, and the root of
+  `Rn a` likewise below the image of the parent of `n a`; and the image of a level of `P k` or of
+  `Rn a` other than the root of `R` has the bubbling point of that level. -/
 theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : Type} [Finite s]
     [Finite t] (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u)
     (hstab : ∀ a, a ≠ T.root → (∀ z z', u a z = u a z') →
@@ -129,10 +130,12 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
         (eP : ∀ k, {b // l b = k.val.1 ∧ q b = k.val.2} ↪ (P k).ι)
         (cP : ∀ k, (P k).ι → ℕ → ℝ × ℝ) (εP : ∀ k, (P k).ι → ℕ → ℝ)
         (ιP : ∀ k, {x // x ∉ range (eP k)} → R.ι)
+        (ρP : ∀ k, {b // l b = k.val.1 ∧ q b = k.val.2} → R.ι)
         (wn : t → ℝ × ℝ) (Rn : ∀ a, BubbleLevelTree (wn a))
         (en : ∀ a, Option {a' // n a' = n a} ↪ (Rn a).ι)
         (cn : ∀ a, (Rn a).ι → ℕ → ℝ × ℝ) (εn : ∀ a, (Rn a).ι → ℕ → ℝ)
-        (ιR : ∀ a, {x // x ∉ range (en a)} → R.ι),
+        (ιR : ∀ a, {x // x ∉ range (en a)} → R.ι)
+        (ρn : ∀ a, Option {a' // n a' = n a} → R.ι),
         (∀ a, a ∉ D → a = T.root ∧ ∀ z z', u a z = u a z') ∧
         ((∀ z z', u T.root z = u T.root z') → Nat.card {c // T.parent c = some T.root} ≤ 1 →
           (∀ b, l b ≠ T.root) → T.root ∉ D) ∧
@@ -146,12 +149,12 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
             (en a) (cn a) (εn a)) ∧
         (∀ X, (∃ a, ιT a = X) ∨ (∃ b j, ιS b j = X) ∨ (∃ a k, ιN a k = X) ∨
           (∃ k x, ιP k x = X) ∨ ∃ a x, ιR a x = X) ∧
-        (∀ k, R.IsConstLevelsMap U (P k) (eP k)
+        (∀ k, R.IsPlacedConstLevelsMap U (P k) (eP k)
             (if h : k.val.1 ∈ D then some (ιT ⟨k.val.1, h⟩) else none)
-            (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (ιP k)) ∧
+            (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (ρP k) (ιP k)) ∧
         (∀ k x, R.parent (ιP k x) ≠ none → R.w (ιP k x) = (P k).w x.val) ∧
-        (∀ a c, T.parent (n a) = some c → R.IsConstLevelsMap U (Rn a) (en a)
-            (if h : c ∈ D then some (ιT ⟨c, h⟩) else none) (u (n a) ∞) (ιR a)) ∧
+        (∀ a c, T.parent (n a) = some c → R.IsPlacedConstLevelsMap U (Rn a) (en a)
+            (if h : c ∈ D then some (ιT ⟨c, h⟩) else none) (u (n a) ∞) (ρn a) (ιR a)) ∧
         ∀ a x, R.parent (ιR a x) ≠ none → R.w (ιR a x) = (Rn a).w x.val := by
   classical
   have := Fintype.ofFinite t
@@ -194,9 +197,11 @@ theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : 
     (ι' := fun | .inl b => ιS' b | .inr a => ιN' a) fun | .inl b => hιS' b | .inr a => hιN' a
   refine ⟨R', _, ⟨hatt, by rw [hr, hroot, C.splicedSphere_splicedInl_ιT], hS⟩,
     fun X ↦ K.exists_sphere_eq (g X), hss.trans K.hasSameSpheres, C.φ, C.strictMono_φ,
-    C'.D, C'.ιT, ιS', ιN', C.P, C.eP, C.cP, C.εP, fun k ↦ C'.ιP (.inl k), _,
+    C'.D, C'.ιT, ιS', ιN', C.P, C.eP, C.cP, C.εP, fun k ↦ C'.ιP (.inl k),
+    fun k ↦ C'.ρP (.inl k), _,
     fun a ↦ C.Rn ⟨C.ιT (n a), a, rfl⟩, C.neckLeaves, fun a ↦ C.cn ⟨C.ιT (n a), a, rfl⟩,
-    fun a ↦ C.εn ⟨C.ιT (n a), a, rfl⟩, fun a ↦ C'.ιP (.inr a), fun a ha ↦ ?_,
+    fun a ↦ C.εn ⟨C.ιT (n a), a, rfl⟩, fun a ↦ C'.ιP (.inr a), fun a ↦ C'.ρP (.inr a),
+    fun a ha ↦ ?_,
     fun hc hle hlr hD ↦ ?_, C'.sphere_ιT, hS', hN',
     C.isRescalingTree_P,
     fun a ↦ hH.inl.w_eq (n a),
