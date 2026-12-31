@@ -8,8 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.Relative
 import TauCeti.AlgebraicTopology.Singular.MayerVietoris.Relative
 import SymplecticGeometry.AlgebraicTopology.Singular.MayerVietoris.Pair
-import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
-import TauCeti.Topology.Homotopy.DeformationRetract
+import SymplecticGeometry.AlgebraicTopology.Singular.PairDeformation
 
 /-!
 # Relative classes of `V × ℝ` split along the two half-spaces
@@ -32,12 +31,9 @@ some `0 < δ < s`, and applies the Mayer–Vietoris sequence of the pairs `(U, U
 * the pair `(U ∩ U', U ∩ U' ∩ Z)` has no homology, since `(v, t) ↦ (v, (1 - τ) t)` deforms
   `U ∩ U'` into `C₀` while keeping `U ∩ U' ∩ Z` inside itself.
 
-Both steps are instances of `TopPair.isIso_singularHomologyMap_ofInclusionMap_of_deformation`: an
-inclusion of pairs `(A, A') ⟶ (B, B')` induces isomorphisms on relative homology when a deformation
-of `B` within itself, ending in `A`, keeps `A`, `B'` and `A'` inside themselves and carries `B'`
-into `A'` at the end. Its proof combines Tau Ceti's
-`ContinuousMap.HomotopyEquiv.ofWeakDeformationRetraction` with
-`TopPair.isIso_singularHomologyMap_of_homotopyEquiv`.
+The first step applies `TopPair.isIso_singularHomologyMap_ofInclusionMap_inclusion_of_deformation`
+and the second `TopPair.isZero_singularHomology_ofInclusion_of_deformation`, both from
+`SymplecticGeometry/AlgebraicTopology/Singular/PairDeformation.lean`.
 
 ## References
 
@@ -56,42 +52,6 @@ universe w v u
 namespace TopPair
 
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
-
-section Deformation
-
-variable {X : TopCat.{w}}
-
-/-- **An inclusion of pairs that deforms back induces isomorphisms on relative homology.** Let
-`A' ⊆ A ⊆ B` and `A' ⊆ B' ⊆ B` be subsets of `X`, and let `H : I × B → X` be a deformation of `B`
-within `B` which starts at the identity, ends inside `A`, keeps `A`, `B'` and `A'` inside
-themselves at all times, and ends inside `A'` on `B'`. Then the inclusion of pairs
-`(A, A') ⟶ (B, B')` induces isomorphisms on relative singular homology in every degree. -/
-theorem isIso_singularHomologyMap_ofInclusionMap_of_deformation {A A' B B' : Set X}
-    (hA : A' ⊆ A) (hB : B' ⊆ B) (hAB : A ⊆ B) (hAB' : A' ⊆ B') (H : I × B → X)
-    (hH : Continuous H) (hHB : ∀ p, H p ∈ B) (h₀ : ∀ x, H (0, x) = x) (h₁ : ∀ x, H (1, x) ∈ A)
-    (hHA : ∀ t (x : B), (x : X) ∈ A → H (t, x) ∈ A)
-    (hHB' : ∀ t (x : B), (x : X) ∈ B' → H (t, x) ∈ B')
-    (h₁' : ∀ x : B, (x : X) ∈ B' → H (1, x) ∈ A')
-    (hHA' : ∀ t (x : B), (x : X) ∈ A' → H (t, x) ∈ A') (n : ℕ) :
-    IsIso (TopPair.singularHomologyMap
-      (ofInclusionMap hA hB (ContinuousMap.inclusion hAB) fun _ hx ↦ hAB' hx) R n) := by
-  let H' : I × B' → X := fun p ↦ H (p.1, ⟨p.2, hB p.2.property⟩)
-  have hH' : Continuous H' := by fun_prop
-  let e₁ : ContinuousMap.HomotopyEquiv A B := .ofWeakDeformationRetraction hAB H hH hHB h₀ h₁ hHA
-  let e₂ : ContinuousMap.HomotopyEquiv A' B' := .ofWeakDeformationRetraction hAB' H' hH'
-    (fun p ↦ hHB' _ _ p.2.property) (fun x ↦ h₀ _) (fun x ↦ h₁' _ x.property)
-    fun _ _ hx ↦ hHA' _ _ hx
-  refine isIso_singularHomologyMap_of_homotopyEquiv _ e₁ e₂ ?_ ?_ R n
-  · ext x
-    apply Subtype.ext
-    rw [ofInclusionMap_fst_apply, TopCat.ofHom_apply]
-    exact (ContinuousMap.HomotopyEquiv.coe_ofWeakDeformationRetraction_apply _ _ _ _ _ _ _ x).symm
-  · ext x
-    apply Subtype.ext
-    rw [ofInclusionMap_snd_apply, TopCat.ofHom_apply]
-    exact (ContinuousMap.HomotopyEquiv.coe_ofWeakDeformationRetraction_apply _ _ _ _ _ _ _ x).symm
-
-end Deformation
 
 section HalfSpaces
 
@@ -158,7 +118,8 @@ include hδ hδs
 
 omit hδ in
 /-- The pair `(U ∩ U', U ∩ U' ∩ Z)`, for `U = V × (-δ, ∞)` and `U' = V × (-∞, δ)`, has no
-homology: `(v, t) ↦ (v, (1 - τ) t)` deforms `U ∩ U'` into `V × {0}` within `U ∩ U' ∩ Z`. -/
+homology: `(v, t) ↦ (v, (1 - τ) t)` deforms `U ∩ U'` into `V × {0}` within `U ∩ U'`, while keeping
+`U ∩ U' ∩ Z` inside itself. -/
 private lemma isZero_singularHomology_inter (m : ℕ) :
     IsZero ((ofInclusion (X := TopCat.of (V × ℝ)) (inter_subset_inter
       (inter_subset_left : Prod.snd ⁻¹' Ioi (-δ) ∩ blockZ L s ⊆ _)
@@ -200,13 +161,8 @@ private lemma isZero_singularHomology_inter (m : ℕ) :
       H (τ, x) ∈ (Prod.snd ⁻¹' Ioi (-δ) ∩ blockZ L s) ∩ (Prod.snd ⁻¹' Iio δ ∩ blockZ L s) :=
     ⟨⟨(hW τ x.property).1, hZ τ x.property hx.1.2⟩, (hW τ x.property).2,
       hZ τ x.property hx.1.2⟩
-  have := isIso_singularHomologyMap_ofInclusionMap_of_deformation (X := TopCat.of (V × ℝ)) R
-    (subset_refl _) hSB hSB (subset_refl _) H (by fun_prop) (fun p ↦ hW p.1 p.2.property)
-    (fun x ↦ by simp [H]) h₁ hS hS (fun x _ ↦ h₁ x) hS m
-  exact (isZero_singularHomology_ofInclusion_self R _ m).of_iso (asIso
-    (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of (V × ℝ))
-      (Y := TopCat.of (V × ℝ)) (subset_refl _) hSB (ContinuousMap.inclusion hSB)
-      fun _ hx ↦ hx) R m)).symm
+  exact isZero_singularHomology_ofInclusion_of_deformation (X := TopCat.of (V × ℝ)) R hSB H
+    (by fun_prop) (fun p ↦ hW p.1 p.2.property) (fun x ↦ by simp [H]) h₁ hS m
 
 /-- The inclusion `(F₊, (F₊ ∖ K) ∪ C₀) ⟶ (U, U ∩ Z)` induces isomorphisms: the straight-line
 homotopy from `t` to `max t 0` deforms the second pair into the first. -/
@@ -214,7 +170,8 @@ private lemma isIso_singularHomologyMap_upper (n : ℕ) :
     IsIso (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of (V × ℝ))
       (Y := TopCat.of (V × ℝ)) (upperRel_subset (L := L) (s := s)) inter_subset_left
       (ContinuousMap.inclusion (upper_subset hδ)) fun _ hx ↦ upperRel_subset_inter hδ hx) R n) := by
-  refine isIso_singularHomologyMap_ofInclusionMap_of_deformation (X := TopCat.of (V × ℝ)) R
+  refine isIso_singularHomologyMap_ofInclusionMap_inclusion_of_deformation
+    (X := TopCat.of (V × ℝ)) R
     _ _ _ _ (fun p ↦ ((p.2 : V × ℝ).1, (p.2 : V × ℝ).2 - p.1 * min (p.2 : V × ℝ).2 0))
     (by fun_prop) ?hB ?h₀ ?h₁ ?hA ?hB' ?h₁' ?hA' n
   case hB =>
@@ -275,7 +232,8 @@ private lemma isIso_singularHomologyMap_lower (n : ℕ) :
     IsIso (TopPair.singularHomologyMap (ofInclusionMap (X := TopCat.of (V × ℝ))
       (Y := TopCat.of (V × ℝ)) (lowerRel_subset (L := L) (s := s)) inter_subset_left
       (ContinuousMap.inclusion (lower_subset hδ)) fun _ hx ↦ lowerRel_subset_inter hδ hx) R n) := by
-  refine isIso_singularHomologyMap_ofInclusionMap_of_deformation (X := TopCat.of (V × ℝ)) R
+  refine isIso_singularHomologyMap_ofInclusionMap_inclusion_of_deformation
+    (X := TopCat.of (V × ℝ)) R
     _ _ _ _ (fun p ↦ ((p.2 : V × ℝ).1, (p.2 : V × ℝ).2 - p.1 * max (p.2 : V × ℝ).2 0))
     (by fun_prop) ?hB ?h₀ ?h₁ ?hA ?hB' ?h₁' ?hA' n
   case hB =>
