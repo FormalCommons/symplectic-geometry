@@ -60,7 +60,9 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   strictly along a connecting trajectory;
 * `exists_isSliceChart_unstableSet_inter_stableSet_level` and
   `finrank_inf_ker_add_manifoldMorseIndex_add_one`: the slice chart of a level slice, and the
-  dimension of its slice;
+  dimension of its slice; `exists_isSliceChart_unstableSet_inter_stableSet_level_finrank`
+  combines the two: when `ind a = k + 1 + ind b`, a slice chart of the level slice onto a
+  subspace of dimension `k`;
 * `span_mtangentConeAt_unstableSet_inter_stableSet_level` and
   `finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex`: the
   tangent space of the level slice at `z` is that of `W^u(a) ∩ W^s(b)` cut by `ker df_z`, and it
