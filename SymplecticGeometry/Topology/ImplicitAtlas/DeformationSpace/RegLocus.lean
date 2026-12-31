@@ -20,9 +20,9 @@ resulting continuous map `D_(I,J,B) → X_J^reg`, `(e, t, x) ↦ x`:
 
 ## References
 
-* J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034, Definition 4.2.1 (the deformation
-  spaces).
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.2.1
+  (the deformation spaces).
 -/
 
 public section
