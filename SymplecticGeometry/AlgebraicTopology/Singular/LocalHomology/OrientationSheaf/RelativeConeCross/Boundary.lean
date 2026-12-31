@@ -129,12 +129,8 @@ theorem isIso_relativeConeOrientationLineCross_app_singleton_of_mem_boundary {E 
       (relativeConeOrientationLineCross k F N (q + 1)).app (op {x}) ≫
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map b =
         ((-1 : ℤ) ^ finrank ℝ F) • c :=
-    ⟨_, _, _, ?hb, IsIso.comp_isIso' hδ (IsIso.comp_isIso' hC hD),
+    ⟨_, _, _, hδ', IsIso.comp_isIso' hδ (IsIso.comp_isIso' hC hD),
       relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app k F N q (op {x})⟩
-  case hb =>
-    refine IsIso.comp_isIso' ?_ hδ'
-    rw [eqToHom_app]
-    exact (HomologicalComplex.homologyFunctor _ _ 0).map_isIso _
   obtain ⟨Y, b, c, hb, hc, hsq⟩ := H
   have := IsIso.zsmul_of_isUnit ((isUnit_neg_one (α := ℤ)).pow (finrank ℝ F)) c
   rw [← hsq] at this

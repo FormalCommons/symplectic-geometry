@@ -154,46 +154,6 @@ private lemma homologyMap_mappingConeInr_comp_relativeConeOrientationLineCrossOf
   -- the components of the whiskered morphisms are those of the statement by unfolding
   exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h).trans (Iso.inv_hom_id_app_assoc _ _ _))
 
-/-- `SymplecticGeometry.homologyMap_mappingConeInr_relativeConeHomologyZeroδ_app_exact` where the
-degree of the cone is `d = a + 1` only up to an equality, read through the transport along it. -/
-private lemma exact_homologyMap_mappingConeInr_eqToHom_relativeConeHomologyZeroδ_app (a : ℕ)
-    (d : ℤ) (n : ℕ) (hn : (n : ℤ) = d) (hd : d = a + 1) (K : (Compacts W)ᵒᵖ) :
-    (ShortComplex.mk
-      ((localChainKPresheafHomologyIsoOf (ModuleCat.of k k) Z d n (by omega)).inv.app K ≫
-        (Functor.whiskerRight (NatTrans.mappingConeInr
-          (relativeConeInclusion (ModuleCat.of k k) N Z d))
-          (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)).app K)
-      (homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) N Z) hd)).app
-        K) 0 ≫ (relativeConeHomologyZeroδ (ModuleCat.of k k) N Z a).app K)
-      (by subst hd; obtain rfl : n = a + 1 := by omega
-          rw [eqToHom_refl, NatTrans.id_app, homologyMap_id]
-          exact (congrArg (_ ≫ ·) (Category.id_comp _)).trans
-            (homologyMap_mappingConeInr_comp_relativeConeHomologyZeroδ_app (ModuleCat.of k k) N Z a
-              K))).Exact := by
-  subst hd
-  obtain rfl : n = a + 1 := by omega
-  convert homologyMap_mappingConeInr_relativeConeHomologyZeroδ_app_exact (ModuleCat.of k k) N Z a K
-    using 2
-  congr 1
-  rw [eqToHom_refl, NatTrans.id_app, homologyMap_id]
-  exact Category.id_comp _
-
-omit [FiniteDimensional ℝ F] in
-/-- The connecting morphism of the relative cone, after the transport along an equality of
-degrees `d = a + 1` and followed by the map `H_a(N, N ∖ Z K) ⟶ H_a(M, M ∖ Z K)`, vanishes after
-`Hom_k(k ⊗ o_F, -)`. -/
-private lemma map_homologyMap_eqToHom_relativeConeHomologyZeroδ_app_comp_map_localHomologyMap
-    (a : ℕ) (d : ℤ) (hd : d = a + 1) (K : Compacts W) :
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-        (homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) N Z)
-          hd)).app (op K)) 0 ≫ (relativeConeHomologyZeroδ (ModuleCat.of k k) N Z a).app (op K)) ≫
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-        (localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal N)
-          (subtypeVal_preimage_subset_relativeConeSupportOf N Z K) a) = 0 := by
-  subst hd
-  refine (Functor.map_comp _ _ _).symm.trans ((congrArg _ ?_).trans (Functor.map_zero _ _ _))
-  simp
-
 /-- The injective half of `isIso_relativeConeOrientationLineCrossOf_app_of_isClosed`: the four
 lemma on the rows `H_(q+1)(N, N ∖ Z K) ⟶ H_(q+1)(M, M ∖ Z K) ⟶ H⁰(cone) ⟶ H_q(N, N ∖ Z K)`. -/
 private lemma mono_relativeConeOrientationLineCrossOf_app_of_isClosed (q : ℕ) (K : Compacts W)
@@ -217,12 +177,8 @@ private lemma mono_relativeConeOrientationLineCrossOf_app_of_isClosed (q : ℕ) 
     (Functor.whiskerRight (NatTrans.mappingConeInr (relativeConeInclusion R (univ ×ˢ N)
       (prodSupportOf {(0 : F)} Z) ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ))))
       (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)).app (op K))
-  let g₂ := G.map (homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf R (univ ×ˢ N)
-      (prodSupportOf {(0 : F)} Z))
-      (by push_cast; ring : ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) =
-        ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app (op K)) 0 ≫
-    (relativeConeHomologyZeroδ R (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
-      (finrank ℝ F + q)).app (op K))
+  let g₂ := G.map ((relativeConeHomologyZeroδ R (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
+    (finrank ℝ F + q)).app (op K))
   -- the vertical maps, isomorphisms
   let φ₀ := (orientationLineCrossKPresheafHomOf k F N (q + 1) (relativeConeSupportOf N Z)).app
       (op K) ≫ G.map (localHomologyMap R (prodSubtypeToSubtypeProd N)
@@ -274,12 +230,8 @@ private lemma epi_relativeConeOrientationLineCrossOf_app_of_isClosed (q : ℕ) (
     (Functor.whiskerRight (NatTrans.mappingConeInr (relativeConeInclusion R (univ ×ˢ N)
       (prodSupportOf {(0 : F)} Z) ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ))))
       (homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0)).app (op K))
-  let g₂ := G.map (homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf R (univ ×ˢ N)
-      (prodSupportOf {(0 : F)} Z))
-      (by push_cast; ring : ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) =
-        ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app (op K)) 0 ≫
-    (relativeConeHomologyZeroδ R (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
-      (finrank ℝ F + q)).app (op K))
+  let g₂ := G.map ((relativeConeHomologyZeroδ R (univ ×ˢ N) (prodSupportOf {(0 : F)} Z)
+    (finrank ℝ F + q)).app (op K))
   let g₃ := G.map (localHomologyMap R (ContinuousMap.subtypeVal (univ ×ˢ N))
     (subtypeVal_preimage_subset_relativeConeSupportOf (univ ×ˢ N) (prodSupportOf {(0 : F)} Z) K)
     (finrank ℝ F + q))
@@ -296,9 +248,11 @@ private lemma epi_relativeConeOrientationLineCrossOf_app_of_isClosed (q : ℕ) (
   have : IsIso φ₄ := (isIso_zsmul_iff hs _).2
     (isIso_orientationLineCrossKPresheafHomOf_app_of_isClosed k F M q Z K hK)
   have E := (ShortComplex.exact_map_ihom_iff_of_iso_unit (baseChangeOrientationModuleIsoUnit F k)
-    _).2 (exact_homologyMap_mappingConeInr_eqToHom_relativeConeHomologyZeroδ_app k (univ ×ˢ N)
-      (prodSupportOf {(0 : F)} Z) (finrank ℝ F + q) ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ))
-      (finrank ℝ F + (q + 1)) (by push_cast; ring) (by push_cast; ring) (op K))
+    _).2 (homologyMap_mappingConeInr_relativeConeHomologyZeroδ_app_exact R (univ ×ˢ N)
+      (prodSupportOf {(0 : F)} Z) (finrank ℝ F + q) (op K))
+  have hz : g₂ ≫ g₃ = 0 := by
+    refine (Functor.map_comp _ _ _).symm.trans ((congrArg _ ?_).trans (Functor.map_zero _ _ _))
+    simp
   -- the objects of the last square agree only by unfolding the functors, so its steps are
   -- composed by `Eq.trans`
   exact Abelian.epi_of_epi_of_epi_of_mono' (R₁ := mk₃ f₁ f₂ f₃) (R₂ := mk₃ g₁ g₂ g₃)
@@ -311,10 +265,7 @@ private lemma epi_relativeConeOrientationLineCrossOf_app_of_isClosed (q : ℕ) (
         (localHomologyMap_comp_orientationLineCrossKPresheafHomOf_app_subtypeVal k F N Z q
           K)).trans (Preadditive.zsmul_comp _ _ _).symm)))
     (relativeConeHomologyZeroδ_app_localHomologyMap_exact R N Z q (op K)).exact_toComposableArrows
-    E.exact_toComposableArrows
-    (map_homologyMap_eqToHom_relativeConeHomologyZeroδ_app_comp_map_localHomologyMap k F
-      (univ ×ˢ N) (prodSupportOf {(0 : F)} Z) (finrank ℝ F + q)
-      ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) (by push_cast; ring) K)
+    E.exact_toComposableArrows hz
     (inferInstanceAs (Epi φ₁)) (inferInstanceAs (Epi φ₃)) (inferInstanceAs (Mono φ₄))
 
 /-- **The cross product with the orientation line on `𝓗⁰` of relative cones along a support map
