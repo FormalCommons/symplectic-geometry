@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.DeformationSpace
 
 /-!
@@ -29,9 +29,9 @@ partial virtual complexes, with circle pairs and the equivariant chains
   its inclusion into `deformationCirclePairFunctor` and its comparisons along Tau Ceti's
   `deformationBoundaryMap` are maps of these functors, built with
   `CirclePair.ofActionFunctorHom`.
-  As in `Circle/VirtualComplex.lean`, each pointwise `simp` lemma about them comes in two forms:
-  one for points typed as `∂ₓD`, and a primed one for points typed as the ambient space of the
-  circle pair, which goes through `deformationBoundaryCirclePairHomeomorph` and
+  As in `Circle/VirtualComplex/Basic.lean`, each pointwise `simp` lemma about them comes in two
+  forms: one for points typed as `∂ₓD`, and a primed one for points typed as the ambient space of
+  the circle pair, which goes through `deformationBoundaryCirclePairHomeomorph` and
   `deformationBoundaryCirclePairFunctorHomeomorph`; with the primed forms, `ext; simp` proves
   their laws. As there, lemmas such as `forget_obj_deformationBoundaryCirclePair_fst_eq_iff`
   retype equations stated in that ambient space as equations in `∂ₓD`.

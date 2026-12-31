@@ -69,7 +69,7 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   circle-pair counterpart of Tau Ceti's `TauCeti.ImplicitAtlas.supportPairPresheaf`, whose
   construction it follows, indexed by any preorder rather than by the compact sets of a space;
   equivariant presheaves of circle pairs, such as the deformation circle pairs of
-  `SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex`, take their functor and
+  `SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Basic`, take their functor and
   presheaf laws from it.
 * `SymplecticGeometry.CirclePair.prod`: the product functor `CirclePair × TopPair ⥤ CirclePair`.
   It sends a circle pair `P` with pair `(Y, Y')` and a pair `Q` with pair `(Z, Z')` to the circle

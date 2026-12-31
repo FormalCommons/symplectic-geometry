@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Core
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.RegLocus
-public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
+public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.BoundaryChart
 import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.BoundarylessChart

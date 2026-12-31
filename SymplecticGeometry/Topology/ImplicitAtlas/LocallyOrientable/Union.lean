@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
+public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Union
 import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.OpenEmbedding
 
