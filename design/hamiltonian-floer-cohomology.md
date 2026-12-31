@@ -2472,6 +2472,52 @@ points, this cannot happen for `y` in a neighbourhood of `0` in the
 slice. So on that neighbourhood `Gluing/ChartPoint.lean` reads `φ α` off
 the regluing clause at `reglueParam` at every node.
 
+The glued segment is the smoothing of the segment of `g.deformDomain`
+(`gluedSegmentIso`), and the plumbed curve is a smoothing of
+`c.fibreTree (x.b α)`, but in general no `TreeCurve.Iso` joins these
+two trees: `x.φ α` starts at the segment of `x.domain`, and on a
+component with four or more special points the moved positions have
+other cross ratios. A smoothing `C.smoothing τ h hy` sees `C` only
+through its components, nodes and branches and the components of its
+marks, together with the data `(Z, y, τ)`; where the special points of
+`C` sit does not enter. So the two smoothings are compared along an
+isomorphism of Serre graphs, not of trees of spheres.
+
+- `Smooth/Plumbing/Smoothing/Iso.lean` takes, in place of `e : C.Iso C'`,
+  an isomorphism `φ : (serreGraph C.data).Iso (serreGraph C'.data)` that
+  sends the component of each mark of `C` to the component of the mark
+  of `C'` with the same label:
+  `TreeCurve.smoothingIsoOfSerreGraphIso`, with `hτ` read as
+  `τ' (φ.equivE p).1 = τ p.1` and `hZ`, `hyM` along `φ.equivE` and
+  `φ.equivV`, the form in which
+  `TreeCurve.exists_transitionMatrix_branchMatrix_equivV_mul_eq_smul`
+  already takes `φ`. The classes correspond by the collapse of `φ`
+  (`TauCeti.SerreGraph.Iso.collapse`), as in
+  `NodalGluing.Iso.contractClassEquiv`. It replaces
+  `TreeCurve.Iso.smoothing`, `Iso.smoothing_mk` and the lemmas on the
+  maps of classes, nodes and branches, which nothing else uses; an
+  `e : C.Iso C'` enters through `e.toIso.toSerreGraphIso` and
+  `TreeCurve.Iso.vertexEquiv_fst_point`.
+- `Gluing/PlumbedSegment.lean` builds the isomorphism of Serre graphs
+  from the segment of `g.deformDomain` onto that of `x.domain` that is
+  the identity on components (`mem_segmentSet_deformDomain_iff`) and on
+  nodes (`GluingParam.deformSegmentFlagEquiv`), and follows it by
+  `((x.φ α).trans (c.fibreTreeIso (x.b α))).toIso.toSerreGraphIso`.
+  The hypotheses `hτ` (from
+  `GluingParam.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`), `hZ` and
+  `hyM` of the comparison are stated along this composite, with `M v`
+  the Möbius matrix of `(x.φ α).trans (c.fibreTreeIso (x.b α))` on the
+  component `v` of `x.domain`, and so is the condition on the
+  components of the marks, the extra marks at `(x.φ α)⁻¹ ∘ x'`
+  included.
+
+Proving instead that the smoothing of the moved segment is that of the
+segment of `x.domain`, by the identity on classes, would not be shorter:
+the two segments have different types of components and of nodes
+(subtypes for two predicates), so it needs the same identification of
+their combinatorics, and is then the comparison above along the
+isomorphism of Serre graphs of the two segments, with every `M v = 1`.
+
 **The norms of the glued domain** (`Gluing/Norm.lean`). The error
 estimate, the based section, the right inverse and the quadratic
 estimate are uniform statements in `g`, so they are made in one family
