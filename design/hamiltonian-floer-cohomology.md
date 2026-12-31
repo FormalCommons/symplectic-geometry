@@ -2489,7 +2489,8 @@ that norm of order one, and the estimate fails in it. As in
 from its ends with its own metric, the norms below keep each old
 component at its own scale.
 
-- *Cores.* Fix `ρ₀ ≤ x.motionRadius`, by `x`. The core of a component
+- *Cores.* Fix `ρ₀ ≤ x.motionRadius / 2`, by `x`, so that for `y` with
+  `|a'_f - a_f| < ρ₀` the core contains the annuli where the motion acts. The core of a component
   `v` of `x.domain` is `v` minus the open discs of radius `ρ₀` about
   its special points, in their circular coordinates, centred at the
   moved positions of `g.deformDomain` (for a cylinder, also minus its
