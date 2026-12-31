@@ -21,8 +21,9 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 stratified by `Iic s`. Both have, at every `I`, the points of `X_I` of stratum at most `s`, so they
 agree up to these identifications:
 
-* `coe_baseStratum_restrictCellLikeStratification`: the base stratification of the restriction to
-  `t` is that of `σ`.
+* `coe_baseHomeomorph_symm_restrictAtlas` and `coe_baseStratum_restrictCellLikeStratification`:
+  on points, the inverse base homeomorphism and the base stratification of the restriction to `t`
+  are those of `𝒜` and of `σ`.
 * `restrictRestrictThickeningHomeomorph h I`: the thickening at `I` of the iterated restriction is
   homeomorphic to `X_I^≤s`, by the identity on points.
 * `restrictRestrictBaseHomeomorph h`: its base is homeomorphic to `X^≤s`, by the identity on points,
@@ -58,13 +59,19 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S] [Finite S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
 
+/-- The inverse of the base homeomorphism of `σ.restrictAtlas t`, at a point `y` of `X^≤t`, is the
+inverse of the base homeomorphism of `𝒜` at `y`, as points of `T ∅`. -/
+@[simp]
+theorem coe_baseHomeomorph_symm_restrictAtlas (t : S) (y : σ.baseStratum ⁻¹' Iic t) :
+    ((σ.restrictAtlas t).baseHomeomorph.symm y : T ∅) = 𝒜.baseHomeomorph.symm y := by
+  rw [Homeomorph.eq_symm_apply, ← coe_baseHomeomorph_restrictAtlas, Homeomorph.apply_symm_apply]
+
 /-- The base stratification of the restriction to the closed stratum of `t` is that of `σ`. -/
 @[simp]
 theorem coe_baseStratum_restrictCellLikeStratification (t : S) (y : σ.baseStratum ⁻¹' Iic t) :
     ((σ.restrictCellLikeStratification t).baseStratum y : S) = σ.baseStratum y := by
-  rw [baseStratum_apply, coe_stratum_restrictCellLikeStratification, baseStratum_apply]
-  congr 1
-  rw [Homeomorph.eq_symm_apply, ← coe_baseHomeomorph_restrictAtlas, Homeomorph.apply_symm_apply]
+  rw [baseStratum_apply, coe_stratum_restrictCellLikeStratification,
+    coe_baseHomeomorph_symm_restrictAtlas, baseStratum_apply]
 
 variable {s t : S} (h : s ≤ t)
 
