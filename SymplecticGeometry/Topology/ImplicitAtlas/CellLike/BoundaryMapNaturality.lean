@@ -161,9 +161,8 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
   -- read both boundary maps on stalks
   refine Eq.trans ?_ (whisker_eq _ (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
     I k hett' hdim _).symm)
-  refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker
-    (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap I k htt' hdim y') _))) ?_
-  simp only [Category.assoc]
+  refine Eq.trans (whisker_eq _
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap_assoc I k htt' hdim y' _)) ?_
   -- `Eq.trans (whisker_eq …)` in place of `rw` from here on: the stalk at `i₁ y'` of the
   -- pushforward along `φ'` is that of the presheaf pushforward only by unfolding, so the goal is
   -- not type correct at reducible transparency and `rw` finds no instance of the left sides
@@ -243,9 +242,13 @@ private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeom
     (i' := (isoOfHomeo (X := of _) (Y := of _) φ).hom) hφ
     ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k) y'
   -- the left side is the stalk map of the boundary map of `σ₁` at `y'`
-  rw [Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom
-    (f := (isoOfHomeo (X := of _) (Y := of _) φ).hom) φ.isInducing _
-    (σ₁.regStratumBoundaryMap I k htt' hdim) y',
+  -- `eqToHom_refl`: the stalks at `(isoOfHomeo φ).hom y'` and at `φ y'` agree by unfolding
+  rw [(Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph (X := of _) (Y := of _) φ
+    ((σ₂.isManifoldBoundaryPair_regStratumIic I
+      (e t)).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
+      (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ)
+    (σ₁.regStratumBoundaryMap I k htt' hdim) y').trans
+    (whisker_eq _ (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _)))),
     ← IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   -- cancel the stalk map of the base change isomorphism
   refine (cancel_epi ((Presheaf.stalkFunctor (ModuleCat.{u} k) _).map
