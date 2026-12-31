@@ -19,6 +19,14 @@ circle `ULift Circle`, acting on itself, with coefficients in the ring `ULift �
 integer. This file packages that integer as an additive map of the orientation module of the model
 circle, so that its value at `-w` is the negative of its value at `w` (`map_neg`).
 
+It also compares the orbit cycles of the unit circle in universes `u` and `0` at the level of
+chains: the first is the image of the second under the change of universe and of coefficients
+`TopCat.uliftIntCastChainsHom`, followed by the identification `TopCat.uliftFunctorObjULiftIso`
+of the lift of `ULift.{0} Circle` with `ULift.{u} Circle`. This follows from
+`SymplecticGeometry.orbitCycle_ulift_int_apply`, which removes the change of coefficients in
+universe `0`, the naturality `TopCat.singularChains_map_f_uliftIntCastChainsHom` of the change of
+universe, and a comparison of the two orbit maps at each point.
+
 ## Main definitions
 
 * `SymplecticGeometry.orbitCycleDegree`: the degree of the orbit cycle of `w`, additive in `w`,
@@ -28,6 +36,8 @@ circle, so that its value at `-w` is the negative of its value at `w` (`map_neg`
 
 * `SymplecticGeometry.orbitCycleDegree_circleOrientation`: in universe `0`, the degree of the
   standard generator `SymplecticGeometry.PLCell.circleOrientation` is `-1`.
+* `SymplecticGeometry.orbitCycle_uliftCircle_one_eq_map`: the orbit cycle of the unit circle in
+  universe `u` as the change of universe of that in universe `0`.
 
 ## References
 
@@ -124,6 +134,30 @@ theorem orbitCycleDegree_circleOrientation : orbitCycleDegree.{0} circleOrientat
   refine (congrArg ULift.down ((ConcreteCategory.congr_hom key _).trans
     ((ConcreteCategory.comp_apply _ _ _).trans (congrArg _ (h1.trans h2))))).trans ?_
   simp
+
+/-- The orbit cycle of the point `1` of the unit circle `ULift.{u} Circle` acting on itself, with
+coefficients in `ULift.{u} ℤ`, is the orbit cycle in universe `0`, with its universe and
+coefficients changed by `TopCat.uliftIntCastChainsHom` and pushed forward along the
+identification `TopCat.uliftFunctorObjULiftIso` of the lift of `ULift.{0} Circle` with
+`ULift.{u} Circle`. -/
+theorem orbitCycle_uliftCircle_one_eq_map (w : circle.orientation ⊤) :
+    orbitCycle (TopCat.of (ULift.{u} Circle)) (ULift.{u} ℤ) ⟨1⟩ w =
+      ((singularChains (ULift.{u} ℤ)).map (TopCat.uliftFunctorObjULiftIso.{0, 0, u} Circle).hom).f
+        1 (TopCat.uliftIntCastChainsHom.{0, u} (ULift.{u} ℤ) (TopCat.of (ULift.{0} Circle)) 1
+          (orbitCycle (TopCat.of (ULift.{0} Circle)) (ULift.{0} ℤ) ⟨1⟩ w)) := by
+  rw [orbitCycle_ulift_int_apply, orbitCycle_apply,
+    ← TopCat.singularChains_map_f_uliftIntCastChainsHom, ← ModuleCat.comp_apply,
+    ← HomologicalComplex.comp_f, ← Functor.map_comp]
+  congr 4
+  -- The orbit map of `⟨1⟩` in universe `u` is the lift of the one in universe `0`, followed by
+  -- `TopCat.uliftFunctorObjULiftIso`; compare them at each point.
+  refine ConcreteCategory.hom_ext _ _ fun x ↦ ?_
+  rw [circleOrbitMap_apply, ConcreteCategory.comp_apply, TopCat.uliftFunctorObjULiftIso_hom_apply]
+  -- Both sides are `AddCircle.toCircle x.down • 1`: on the right, `TopCat.uliftFunctor.map` acts by
+  -- `ULift.map` and `TopCat.uliftFunctorObjHomeo` is `ULift.up`. Mathlib gives no lemma for either
+  -- on a point not written through `TopCat.uliftFunctorObjHomeo`, and the library has no
+  -- evaluation lemma for `circleOrbitMap` at such a point yet (#32754).
+  rfl
 
 end SymplecticGeometry
 

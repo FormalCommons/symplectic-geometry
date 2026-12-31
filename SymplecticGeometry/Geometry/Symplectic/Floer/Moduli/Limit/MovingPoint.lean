@@ -51,12 +51,15 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   child `c` of `i`, or at `c`, tend to the point `T.w c` at which `c` is found.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelCoord_of_isAncestor`: read at a level
   `i`, points whose readings converge at a level below a child `c` of `i`, or at `c`, tend to the
-  point `T.w c` at which `c` is found.
+  point `T.w c` at which `c` is found. It is
+  `SymplecticGeometry.Floer.BubbleLevelTree.tendsto_of_isAncestor`, with the step
+  `tendsto_levelCoord_of_parent_eq_some` from a child to its parent.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`: if the scales of
   every level are eventually nonzero, moving points whose readings converge at two levels, to
   limits that the tree tells apart, are eventually distinct: read at the last common ancestor of
   the two levels, they tend to distinct points, since the points at which two children of a level
-  are found differ (`SymplecticGeometry.Floer.BubbleLevelTree.injOn_w`).
+  are found differ (`SymplecticGeometry.Floer.BubbleLevelTree.injOn_w`). The last common
+  ancestor comes from `TauCeti.IsAncestor.isAncestor_or_isAncestor_or_exists_parent_eq_some`.
   `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_norm_levelCoord` does the same
   for points that fall in the neck above a level and points seen at or below it.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne`: if the scales of every
@@ -367,12 +370,9 @@ at which `c` is found. -/
 theorem tendsto_levelCoord_of_isAncestor {i c j : T.ι} (h : T.parent c = Option.some i)
     (hcj : IsAncestor T.parent c j) (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) {y : ℕ → ℝ × ℝ}
     {q : ℝ × ℝ} (hy : Tendsto (fun n ↦ T.levelCoord j n (y n)) atTop (𝓝 q)) :
-    Tendsto (fun n ↦ T.levelCoord i n (y n)) atTop (𝓝 (T.w c)) := by
-  induction hcj using IsAncestor.head_induction_on generalizing i with
-  | refl => exact T.tendsto_levelCoord_of_parent_eq_some h hε hy
-  | head hcd _ ih =>
-    exact T.tendsto_levelCoord_of_parent_eq_some h hε
-      (ih hcd (T.eventually_ε_ne_zero_of_parent_eq_some h hε))
+    Tendsto (fun n ↦ T.levelCoord i n (y n)) atTop (𝓝 (T.w c)) :=
+  T.tendsto_of_isAncestor (R := fun a n ↦ T.levelCoord a n (y n)) h hcj (fun _ _ hb hia _ _ ↦
+    T.tendsto_levelCoord_of_parent_eq_some hb (T.eventually_ε_ne_zero_of_isAncestor hia hε)) hy
 
 /-- If the scales `T.ε i n` of a level are eventually nonzero, the readings at the level of the
 rescalings `T.levelRescale i n w` of a point `w` tend to `w`: eventually they are `w`. -/
@@ -431,25 +431,16 @@ theorem eventually_ne_of_tendsto_levelCoord (hε : ∀ i, ∀ᶠ n in atTop, T.�
       (hx' : Tendsto (fun n ↦ T.levelCoord a n (y' n)) atTop (𝓝 x')) (hxx : x ≠ x') :
       ∀ᶠ n in atTop, y n ≠ y' n :=
     (hx.eventually_ne_of_ne hx' hxx).mono fun n hn e ↦ hn (congrArg (T.levelCoord a n) e)
-  -- Go down from the root along the ancestors `a` of `j`, as long as `a` is an ancestor of `j'`.
-  suffices key : ∀ a, IsAncestor T.parent a j → IsAncestor T.parent a j' →
-      ∀ᶠ n in atTop, y n ≠ y' n from
-    key _ (T.isAncestor_root j) (T.isAncestor_root j')
-  intro a haj
-  induction haj using IsAncestor.head_induction_on with
-  | refl =>
-    intro hjj'
-    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hjj' with rfl | ⟨c, hc, hcj'⟩
+  rcases (T.isAncestor_root j).isAncestor_or_isAncestor_or_exists_parent_eq_some
+      (T.isAncestor_root j') with hjj' | hj'j | ⟨a, c, c', hc, hc', hcc, hcj, hc'j'⟩
+  · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hjj' with rfl | ⟨c, hc, hcj'⟩
     · exact hsep hy hy' (hjj rfl)
     · exact hsep hy (T.tendsto_levelCoord_of_isAncestor hc hcj' (hε _) hy') (hq c hc hcj').symm
-  | @head a c hc hcj ih =>
-    intro haj'
-    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 haj' with rfl | ⟨c', hc', hc'j'⟩
+  · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hj'j with rfl | ⟨c, hc, hcj⟩
+    · exact hsep hy hy' (hjj rfl)
     · exact hsep (T.tendsto_levelCoord_of_isAncestor hc hcj (hε _) hy) hy' (hq' c hc hcj)
-    · rcases eq_or_ne c c' with rfl | hcc
-      · exact ih hc'j'
-      exact hsep (T.tendsto_levelCoord_of_isAncestor hc hcj (hε a) hy)
-        (T.tendsto_levelCoord_of_isAncestor hc' hc'j' (hε a) hy') fun e ↦ hcc (T.injOn_w a hc hc' e)
+  · exact hsep (T.tendsto_levelCoord_of_isAncestor hc hcj (hε a) hy)
+      (T.tendsto_levelCoord_of_isAncestor hc' hc'j' (hε a) hy') fun e ↦ hcc (T.injOn_w a hc hc' e)
 
 /-- **A moving point that falls in a neck, and one seen below it.** Let `j` be a descendant of a
 level `a`, or `a` itself, whose scales `T.ε a n` are eventually nonzero. If the readings of

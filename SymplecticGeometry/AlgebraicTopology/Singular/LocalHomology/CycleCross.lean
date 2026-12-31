@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Homology.Embedding.DescExtendHomotopy
 public import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 public import SymplecticGeometry.Algebra.Homology.Embedding.HomEquiv
 public import SymplecticGeometry.Algebra.Homology.Monoidal.CycleTensor
@@ -82,6 +83,19 @@ product lands in the cycles there. The morphism is natural in maps of spaces
 is the pullback along the zero section `TopCat.zeroSectionProd F Y` of the K-presheaf of relative
 chains of `F × Y` (`SymplecticGeometry.pullback_obj_localChainKPresheaf_zeroSectionProd`).
 
+For homologous relative cycles `c = c' + ∂h`, the components at each `K` of the two morphisms of
+K-presheaves are homotopic (`SymplecticGeometry.localChainKPresheafCycleCrossHomotopy`). The
+homotopy is `SymplecticGeometry.localChainCycleCrossHomotopy`, read in the cochain degrees, and
+extended to the cochain complexes with the library's `ComplexShape.Embedding.descExtendHomotopy`:
+it sends a chain `x` of degree `n`, in cochain degree `p - n`, to `(-1)^(b n) μ_*(h × x)`, of degree
+`(n + 1) + b`, in cochain degree `p - n - 1`
+(`SymplecticGeometry.localChainKPresheafCycleCrossHomotopy_hom`). Mathlib's `Homotopy.extend`
+does not apply, since the target of a component is the extension of all the relative chains of
+`X × Y` and not of their restriction. Its components commute with those of
+`TauCeti.localChainKPresheafMap` for `j` and for `id × j`
+(`SymplecticGeometry.localChainKPresheafMap_app_f_comp_localChainKPresheafCycleCrossHomotopy_hom`),
+which is the compatibility that Tau Ceti's `CochainComplex.mappingCone.mapHomotopy` asks for.
+
 ## Main definitions
 
 * `SymplecticGeometry.localChainCycleCross`: the cross product with a relative cycle of
@@ -90,6 +104,8 @@ chains of `F × Y` (`SymplecticGeometry.pullback_obj_localChainKPresheaf_zeroSec
   two homologous relative cycles.
 * `SymplecticGeometry.localChainKPresheafCycleCross`: the cross product with a relative cycle of
   `(X, X ∖ T)`, as a morphism of K-presheaves of relative chains.
+* `SymplecticGeometry.localChainKPresheafCycleCrossHomotopy`: the homotopy between the components
+  of the morphisms of K-presheaves for two homologous relative cycles.
 
 ## Main results
 
@@ -113,6 +129,10 @@ chains of `F × Y` (`SymplecticGeometry.pullback_obj_localChainKPresheaf_zeroSec
   in maps of spaces.
 * `SymplecticGeometry.localChainKPresheafMap_comp_localChainKPresheafCycleCross_prodMap`: its
   naturality in maps of both factors.
+* `SymplecticGeometry.localChainKPresheafCycleCrossHomotopy_hom`: the components of the homotopy
+  between the morphisms of K-presheaves for homologous relative cycles.
+* `SymplecticGeometry.localChainKPresheafMap_app_f_comp_localChainKPresheafCycleCrossHomotopy_hom`:
+  their naturality in maps of spaces.
 
 ## References
 
@@ -682,6 +702,145 @@ theorem localChainKPresheafMap_comp_localChainKPresheafCycleCross (j : C(Y, Y'))
     rintro _ _ rfl; rfl
   exact (congrArg (localChainKPresheafMap R j hZ p ≫ ·)
     (e _ _ (comp_localChainMap_id_f R₀ _ c))).symm.trans key
+
+section Homotopy
+
+variable {c} {c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b}
+  (hc' : ∀ j, c' ≫ (localChainComplex R₀ T).d b j = 0)
+  (h : 𝟙_ C ⟶ (localChainComplex R₀ T).X (b + 1))
+  (hcc' : c = c' + h ≫ (localChainComplex R₀ T).d (b + 1) b)
+
+/-- The homotopy between `SymplecticGeometry.localChainCycleCrossRestriction` for homologous
+relative cycles `c = c' + ∂h`: `SymplecticGeometry.localChainCycleCrossHomotopy` followed by
+`HomologicalComplex.extendRestrictionIso`. -/
+def localChainCycleCrossRestrictionHomotopy (S : Set Y) (p : ℤ) :
+    Homotopy (localChainCycleCrossRestriction μ c hc S p)
+      (localChainCycleCrossRestriction μ c' hc' S p) :=
+  (localChainCycleCrossHomotopy μ hc hc' h hcc' S).compRight
+    (extendRestrictionIso (ComplexShape.embeddingUpIntLE_f_embeddingDownAdd_f b p) _).inv
+
+/-- The components of `SymplecticGeometry.localChainCycleCrossRestrictionHomotopy` are those of
+`SymplecticGeometry.localChainCycleCrossHomotopy` followed by
+`HomologicalComplex.extendRestrictionIso`. -/
+lemma localChainCycleCrossRestrictionHomotopy_hom (S : Set Y) (p : ℤ) (n m : ℕ) :
+    (localChainCycleCrossRestrictionHomotopy μ hc hc' h hcc' S p).hom n m =
+      (localChainCycleCrossHomotopy μ hc hc' h hcc' S).hom n m ≫
+        (extendRestrictionIso (ComplexShape.embeddingUpIntLE_f_embeddingDownAdd_f b p) _).inv.f m :=
+  (rfl)
+
+/-- The components of `SymplecticGeometry.localChainCycleCrossRestrictionHomotopy` commute with
+the chain maps induced by a continuous map `j : Y → Y'` with `j ⁻¹' S' ⊆ S` and by `id × j`, as
+`SymplecticGeometry.localChainMap_comp_localChainCycleCrossRestriction` says for the chain
+maps. -/
+@[reassoc]
+lemma localChainMap_f_comp_localChainCycleCrossRestrictionHomotopy_hom (j : C(Y, Y')) {S : Set Y}
+    {S' : Set Y'} (hj : j ⁻¹' S' ⊆ S) (p : ℤ) (n m : ℕ) :
+    (localChainMap R j hj).f n ≫
+        (localChainCycleCrossRestrictionHomotopy μ hc hc' h hcc' S' p).hom n m =
+      (localChainCycleCrossRestrictionHomotopy μ hc hc' h hcc' S p).hom n m ≫
+        (restrictionMap (extendMap (localChainMap R ((ContinuousMap.id X).prodMap j)
+          (Set.preimage_prodMap_prod_subset Set.preimage_id.subset hj)) _) _).f m := by
+  rw [localChainCycleCrossRestrictionHomotopy_hom, localChainCycleCrossRestrictionHomotopy_hom,
+    localChainMap_f_comp_localChainCycleCrossHomotopy_hom_assoc, Category.assoc, ← comp_f,
+    ← comp_f, restrictionMap_comp_extendRestrictionIso_inv]
+
+/-- **Homologous relative cycles give homotopic cross products of K-presheaves of relative
+chains.** For relative cycles `c` and `c'` of degree `b` of `(X, X ∖ T)` and
+`h : 𝟙_ C ⟶ C_(b+1)(X, X ∖ T; R₀)` with `c = c' + ∂h`, and a compact set `K`, the homotopy between
+the components at `K` of `SymplecticGeometry.localChainKPresheafCycleCross` for `c` and for `c'`
+that sends a chain `x` of degree `n`, in cochain degree `p - n`, to `(-1)^(b n) μ_*(h × x)`, of
+degree `(n + 1) + b`, in cochain degree `p - n - 1`
+(`SymplecticGeometry.localChainKPresheafCycleCrossHomotopy_hom`), and vanishes on the cochain
+degrees above `p`. It is `SymplecticGeometry.localChainCycleCrossRestrictionHomotopy`, extended
+with `ComplexShape.Embedding.descExtendHomotopy`. -/
+def localChainKPresheafCycleCrossHomotopy (Z : Compacts W →o Set Y) (p : ℤ)
+    (K : (Compacts W)ᵒᵖ) :
+    Homotopy ((localChainKPresheafCycleCross μ c hc Z p).app K)
+      ((localChainKPresheafCycleCross μ c' hc' Z p).app K) :=
+  (ComplexShape.embeddingUpIntLE p).descExtendHomotopy _ _
+    (localChainCycleCrossRestrictionHomotopy μ hc hc' h hcc' (Z K.unop) p)
+
+-- Stated in the type of the right side, as `SymplecticGeometry.localChainKPresheafCycleCross_app`:
+-- the left side's type agrees with it only after unfolding `localChainKPresheaf`.
+lemma localChainKPresheafCycleCrossHomotopy_hom_eq (Z : Compacts W →o Set Y) (p : ℤ)
+    (K : (Compacts W)ᵒᵖ) (q q' : ℤ) :
+    Eq (α := ((localChainComplex R (Z K.unop)).extend (ComplexShape.embeddingUpIntLE p)).X q ⟶
+        ((localChainComplex R (T ×ˢ Z K.unop)).extend
+          (ComplexShape.embeddingUpIntLE (b + p))).X q')
+      ((localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' Z p K).hom q q')
+      (((ComplexShape.embeddingUpIntLE p).descExtendHomotopy
+        (hasDesc_localChainCycleCrossRestriction μ c hc (Z K.unop) p)
+        (hasDesc_localChainCycleCrossRestriction μ c' hc' (Z K.unop) p)
+        (localChainCycleCrossRestrictionHomotopy μ hc hc' h hcc' (Z K.unop) p)).hom q q') :=
+  (rfl)
+
+/-- A step of `SymplecticGeometry.localChainKPresheafCycleCrossHomotopy_hom`: the component from
+cochain degree `q = p - n` to `q' = p - (n + 1)`, through
+`SymplecticGeometry.localChainCycleCrossHomotopy`. -/
+private lemma localChainKPresheafCycleCrossHomotopy_hom_aux (Z : Compacts W →o Set Y) (p : ℤ)
+    (K : (Compacts W)ᵒᵖ) {n m : ℕ} {q q' : ℤ} (hq : (ComplexShape.embeddingUpIntLE p).f n = q)
+    (hq'' : (ComplexShape.embeddingUpIntLE p).f (n + 1) = q')
+    (hm : (ComplexShape.embeddingDownAdd b).f (n + 1) = m)
+    (hq' : (ComplexShape.embeddingUpIntLE (b + p)).f m = q') :
+    (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' Z p K).hom q q' =
+      ((localChainComplex R (Z K.unop)).extendXIso _ hq).hom ≫
+        (localChainCycleCrossHomotopy μ hc hc' h hcc' (Z K.unop)).hom n (n + 1) ≫
+          ((localChainComplex R (T ×ˢ Z K.unop)).restrictionXIso _ hm).hom ≫
+            ((localChainComplex R (T ×ˢ Z K.unop)).extendXIso _ hq').inv := by
+  refine (localChainKPresheafCycleCrossHomotopy_hom_eq μ hc hc' h hcc' Z p K q q').trans ?_
+  rw [ComplexShape.Embedding.descExtendHomotopy_hom _ _ _ _ hq hq'',
+    localChainCycleCrossRestrictionHomotopy_hom, extendRestrictionIso_inv_f]
+  subst hq'' hm
+  simp [restrictionXIso]
+
+/-- The components of `SymplecticGeometry.localChainKPresheafCycleCrossHomotopy` between cochain
+degrees `q = p - n` and `q' = p - (n + 1)`, read through the identifications of the terms in
+those degrees with the chains of degree `n` of `(Y, Y ∖ Z K)` and of degree `(n + 1) + b` of
+`(X × Y, X × Y ∖ T × Z K)`: `(-1)^(b n)` times the cross product with `h`. -/
+lemma localChainKPresheafCycleCrossHomotopy_hom (Z : Compacts W →o Set Y) (p : ℤ)
+    (K : (Compacts W)ᵒᵖ) {n : ℕ} {q q' : ℤ} (hq : (ComplexShape.embeddingUpIntLE p).f n = q)
+    (hq' : (ComplexShape.embeddingUpIntLE (b + p)).f (n + 1 + b) = q') :
+    (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' Z p K).hom q q' =
+      ((localChainComplex R (Z K.unop)).extendXIso _ hq).hom ≫
+        (((-1 : ℤ) ^ (b * n)) • ((λ_ _).inv ≫ (h ▷ _) ≫
+          ιTensorObj _ _ (b + 1) n (n + 1 + b) (by omega) ≫
+          (localChainCross μ T (Z K.unop)).f (n + 1 + b))) ≫
+        ((localChainComplex R (T ×ˢ Z K.unop)).extendXIso _ hq').inv := by
+  have hq'' : (ComplexShape.embeddingUpIntLE p).f (n + 1) = q' := by
+    rw [← hq']
+    simp only [ComplexShape.embeddingUpIntLE_f]
+    lia
+  rw [localChainKPresheafCycleCrossHomotopy_hom_aux μ hc hc' h hcc' Z p K hq hq''
+    (ComplexShape.embeddingDownAdd_f b (n + 1)) hq',
+    reassoc_of% localChainCycleCrossHomotopy_hom_comp_restrictionXIso_hom μ hc hc' h hcc']
+
+/-- **Naturality of the homotopy between cross products of K-presheaves with homologous relative
+cycles** in maps of spaces: for a continuous map `j : Y → Y'` and monotone maps `Z`, `Z'` with
+`j ⁻¹' Z' K ⊆ Z K` for every `K`, the components of
+`SymplecticGeometry.localChainKPresheafCycleCrossHomotopy` commute with those of the morphisms of
+K-presheaves of relative chains induced by `j` and by `id × j`, as
+`SymplecticGeometry.localChainKPresheafMap_comp_localChainKPresheafCycleCross` says for the cross
+products. -/
+@[reassoc]
+theorem localChainKPresheafMap_app_f_comp_localChainKPresheafCycleCrossHomotopy_hom (j : C(Y, Y'))
+    {Z : Compacts W →o Set Y} {Z' : Compacts W →o Set Y'} (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (p : ℤ)
+    (K : (Compacts W)ᵒᵖ) (q q' : ℤ) :
+    ((localChainKPresheafMap R j hZ p).app K).f q ≫
+        (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' Z' p K).hom q q' =
+      (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' Z p K).hom q q' ≫
+        ((localChainKPresheafMap R ((ContinuousMap.id X).prodMap j)
+          (fun K ↦ Set.preimage_prodMap_prod_subset Set.preimage_id.subset (hZ K)) (b + p)).app
+            K).f q' := by
+  refine (congrArg (fun φ ↦ Hom.f φ q ≫
+      (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' Z' p K).hom q q')
+    (localChainKPresheafMap_app R j hZ p K)).trans (Eq.trans ?_ (congrArg (fun φ ↦
+      (localChainKPresheafCycleCrossHomotopy μ hc hc' h hcc' Z p K).hom q q' ≫ Hom.f φ q')
+    (localChainKPresheafMap_app R _ _ (b + p) K)).symm)
+  exact ComplexShape.Embedding.extendMap_f_comp_descExtendHomotopy_hom _ _ _ _ _ _ _ _ _
+    (localChainMap_f_comp_localChainCycleCrossRestrictionHomotopy_hom μ hc hc' h hcc' j (hZ K.unop)
+      p) q q'
+
+end Homotopy
 
 end KPresheaf
 
