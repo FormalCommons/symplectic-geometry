@@ -8,6 +8,8 @@ module
 public import TauCeti.Topology.Stratification.CellLike
 public import Mathlib.Topology.LocallyClosed
 public import TauCeti.Geometry.Manifold.LocallyFlat.Bicollar
+import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
+import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.SideRestrict
 import SymplecticGeometry.Geometry.Manifold.LocallyFlat.TwoSided
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 import TauCeti.Topology.Stratification.Dimension
@@ -45,7 +47,8 @@ Their points of positive depth form two disjoint sets that are open in `B`, sinc
 closed in `U` and cover `U ∩ B`, and together with `D` they form an open set of `B`. So Tau
 Ceti's gluing of two one-sided collars into a bicollar, `TauCeti.exists_isBicollar_of_isCollar`
 (copied from `TauCeti/Geometry/Manifold/LocallyFlat/TwoSided.lean`, where it is `private`),
-applies to them.
+applies to them, once each collar is read on its side
+(`TauCeti.IsCollar.exists_isCollar_sideRestrict`).
 
 ## References
 
@@ -126,38 +129,48 @@ theorem exists_isOpen_boundary_inter_eq [T2Space X] (hB : IsManifoldBoundaryPair
     refine ⟨fun ⟨hx, hxU⟩ ↦ ⟨?_, hxU⟩, fun ⟨hx, hxU⟩ ↦ ⟨hCF' hx, hxU⟩⟩
     exact hWC ⟨⟨hUW hxU, hV₂F x (hUV₂ hxU) hx⟩, hF'.subset hx⟩
 
-/-- A collar of the inclusion of `D` into `F` is the inclusion at depth `0`. -/
-private theorem coe_apply_of_coe_eq_zero {D : Set X} (hDF : D ⊆ F)
-    {c : D × Ico (0 : ℝ) 1 → F} (hc : IsCollar (inclusion hDF) c) {q : D × Ico (0 : ℝ) 1}
-    (hq : (q.2 : ℝ) = 0) : (c q : X) = q.1 := by
-  rw [hc.apply_eq_of_coe_eq_zero hq, coe_inclusion]
-
-/-- A collar `c` of the inclusion of `D ⊆ C` into `F ⊆ B` that meets `C` only at depth `0` is a
-collar of the inclusion of `D` into `B`, read in the union of `D` with the side `A`, the points
-of the range of `c` outside `C`. -/
-private theorem exists_isCollar_sideRestrict {D : Set X} (hDF : D ⊆ F) (hFB : F ⊆ B)
-    {c : D × Ico (0 : ℝ) 1 → F} (hc : IsCollar (inclusion hDF) c)
-    (hcC : ∀ q, (c q : X) ∈ C → (q.2 : ℝ) = 0) :
-    ∃ cA, IsCollar (sideRestrict (inclusion (hDF.trans hFB))
-      (Subtype.val ⁻¹' (range (fun q ↦ (c q : X)) \ C))) cA := by
-  have hmem (q : D × Ico (0 : ℝ) 1) : (⟨c q, hFB (c q).property⟩ : B) ∈
-      Subtype.val ⁻¹' (range (fun q ↦ (c q : X)) \ C) ∪ range (inclusion (hDF.trans hFB)) := by
-    by_cases hq : (c q : X) ∈ C
-    · exact Or.inr ⟨q.1, Subtype.ext (coe_apply_of_coe_eq_zero hDF hc (hcC q hq)).symm⟩
-    · exact Or.inl ⟨⟨q, rfl⟩, hq⟩
-  let cA : D × Ico (0 : ℝ) 1 → ↥(Subtype.val ⁻¹' (range (fun q ↦ (c q : X)) \ C) ∪
-      range (inclusion (hDF.trans hFB))) := fun q ↦ ⟨⟨c q, hFB (c q).property⟩, hmem q⟩
-  have hval : (Subtype.val ∘ Subtype.val) ∘ cA = Subtype.val ∘ c := rfl
-  refine ⟨cA, ⟨⟨(IsEmbedding.of_comp_iff (IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal)).1
-    (by rw [hval]; exact IsEmbedding.subtypeVal.comp hc.isOpenEmbedding.isEmbedding), ?_⟩, fun x ↦
-      Subtype.ext (Subtype.ext (coe_apply_of_coe_eq_zero hDF hc rfl))⟩⟩
-  -- The collar `cA` is onto.
-  convert isOpen_univ
-  refine eq_univ_of_forall fun ⟨⟨z, hzB⟩, hz⟩ ↦ ?_
-  rcases hz with ⟨⟨q, hq⟩, -⟩ | ⟨x, hx⟩
-  · exact ⟨q, Subtype.ext (Subtype.ext hq)⟩
-  · refine ⟨(x, ⟨0, by norm_num⟩), Subtype.ext (Subtype.ext ?_)⟩
-    exact (coe_apply_of_coe_eq_zero hDF hc rfl).trans (congrArg Subtype.val hx)
+/-- **One face at the corner.** Let `U` be open, with `U ∩ B ⊆ F ∪ F'`, `U ∩ F ∩ F' ⊆ C ⊆ F'`,
+and `F'` closed in `U`. Let `c` be a collar of the inclusion of `D ⊆ C` into `F`, with values in
+`U`, that meets `C` only at depth `0`, and let `R` be its range. Then the side `R \ C` is open in
+`B`, `R` meets `C` exactly in `D`, and `R` is cut out of `F` by an open set of `X`. -/
+private theorem isOpen_diff_of_isCollar {U D : Set X} (hUo : IsOpen U) {hDF : D ⊆ F}
+    (hDC : D ⊆ C) (hCF' : C ⊆ F') {c : D × Ico (0 : ℝ) 1 → F} (hc : IsCollar (inclusion hDF) c)
+    (hcU : ∀ q, (c q : X) ∈ U) (hcC : ∀ q, (c q : X) ∈ C → (q.2 : ℝ) = 0)
+    (hUB : U ∩ B ⊆ F ∪ F') (hUC : U ∩ F ∩ F' ⊆ C) (hUF' : IsClosed (U ↓∩ F')) :
+    IsOpen (Subtype.val ⁻¹' (range (fun q ↦ (c q : X)) \ C) : Set B) ∧
+      range (fun q ↦ (c q : X)) ∩ C = D ∧
+      ∃ T, IsOpen T ∧ ∀ z ∈ F, z ∈ range (fun q ↦ (c q : X)) ↔ z ∈ T := by
+  set R := range fun q ↦ (c q : X)
+  obtain ⟨K', hK'c, hKF'⟩ := isClosed_induced_iff.1 hUF'
+  have hK' (z : X) (hz : z ∈ U) : z ∈ K' ↔ z ∈ F' := Set.ext_iff.1 hKF' ⟨z, hz⟩
+  obtain ⟨T, hT, hTR⟩ := isOpen_induced_iff.1 hc.isOpenEmbedding.isOpen_range
+  have hR (z : X) (hz : z ∈ F) : z ∈ R ↔ z ∈ T := by
+    refine ⟨?_, fun h ↦ ?_⟩
+    · rintro ⟨q, rfl⟩
+      exact (Set.ext_iff.1 hTR (c q)).2 ⟨q, rfl⟩
+    · obtain ⟨q, hq⟩ := (Set.ext_iff.1 hTR ⟨z, hz⟩).1 h
+      exact ⟨q, congrArg Subtype.val hq⟩
+  have hRU : R ⊆ U ∩ F := range_subset_iff.2 fun q ↦ ⟨hcU q, (c q).property⟩
+  refine ⟨?_, ?_, T, hT, hR⟩
+  · -- In `B`, the side is cut out by `T ∩ U` and the complement of `F'`.
+    have hA : (Subtype.val ⁻¹' (R \ C) : Set B) = Subtype.val ⁻¹' (T ∩ U ∩ K'ᶜ) := by
+      ext ⟨z, hzB⟩
+      simp only [mem_preimage, Set.mem_sdiff, mem_inter_iff, mem_compl_iff]
+      refine ⟨fun ⟨hz, hzC⟩ ↦ ?_, fun ⟨⟨hzT, hzU⟩, hzK⟩ ↦ ?_⟩
+      · obtain ⟨hzU, hzF⟩ := hRU hz
+        exact ⟨⟨(hR z hzF).1 hz, hzU⟩, fun h ↦ hzC (hUC ⟨⟨hzU, hzF⟩, (hK' z hzU).1 h⟩)⟩
+      · have hzF' : z ∉ F' := fun h ↦ hzK ((hK' z hzU).2 h)
+        have hzF := (hUB ⟨hzU, hzB⟩).resolve_right hzF'
+        exact ⟨(hR z hzF).2 hzT, fun h ↦ hzF' (hCF' h)⟩
+    rw [hA]
+    exact ((hT.inter hUo).inter hK'c.isOpen_compl).preimage continuous_subtypeVal
+  · ext z
+    refine ⟨fun ⟨⟨q, hq⟩, hzC⟩ ↦ ?_, fun hz ↦ ⟨⟨(⟨z, hz⟩, ⟨0, by norm_num⟩), ?_⟩, hDC hz⟩⟩
+    · subst hq
+      dsimp only
+      rw [congrArg Subtype.val (hc.apply_eq_of_coe_eq_zero (hcC q hzC))]
+      exact q.1.property
+    · exact congrArg Subtype.val (hc.apply_eq_of_coe_eq_zero rfl)
 
 /-- **Near a corner of codimension two, the corner is bicollared in the base, with its halves on
 the two faces.** In a Hausdorff space, let `B` be a manifold of dimension `d` without boundary,
@@ -178,20 +191,16 @@ theorem exists_isBicollar_inclusion [T2Space X] (hB : IsManifoldBoundaryPair B �
         ((b p : X) ∈ bF' ↔ (b p : X) ∈ C) := by
   obtain ⟨U, hUo, hyU, hUNW, hbFU, hbF'U, hUFF', hUF, hUF'⟩ :=
     hB.exists_isOpen_boundary_inter_eq hF hF' hFB hF'B hCF hCF' hy hW hWB hWC (inter_mem hN hW)
-  -- In `U`, the points of `B` lie in `F` or `F'`, those of both lie in `C`, the boundaries of
-  -- `F` and `F'` are `C`, and closed sets `K`, `K'` of `X` cut out `F` and `F'`.
-  have hcov (z : X) (hz : z ∈ U) (hzB : z ∈ B) : z ∈ F ∨ z ∈ F' := hWB ⟨(hUNW hz).2, hzB⟩
+  -- In `U`, the points of `B` lie in `F` or `F'`, those of both lie in `C`, and the boundaries
+  -- of `F` and `F'` are `C`.
+  have hUB : U ∩ B ⊆ F ∪ F' := fun z hz ↦ hWB ⟨(hUNW hz.1).2, hz.2⟩
   have hFF' (z : X) (hz : z ∈ U) (h₁ : z ∈ F) (h₂ : z ∈ F') : z ∈ C := hUFF' ⟨⟨hz, h₁⟩, h₂⟩
   have hbF (z : X) (hz : z ∈ U) : z ∈ bF ↔ z ∈ C := by
     simpa [hz] using Set.ext_iff.1 hbFU z
   have hbF' (z : X) (hz : z ∈ U) : z ∈ bF' ↔ z ∈ C := by
     simpa [hz] using Set.ext_iff.1 hbF'U z
-  have hCF₀ (z : X) (hz : z ∈ C) : z ∈ F := hF.subset (hCF hz)
-  have hCF'₀ (z : X) (hz : z ∈ C) : z ∈ F' := hF'.subset (hCF' hz)
-  obtain ⟨K, hKc, hKF⟩ := isClosed_induced_iff.1 hUF
-  obtain ⟨K', hK'c, hKF'⟩ := isClosed_induced_iff.1 hUF'
-  have hK (z : X) (hz : z ∈ U) : z ∈ K ↔ z ∈ F := Set.ext_iff.1 hKF ⟨z, hz⟩
-  have hK' (z : X) (hz : z ∈ U) : z ∈ K' ↔ z ∈ F' := Set.ext_iff.1 hKF' ⟨z, hz⟩
+  have hCF₀ : C ⊆ F := hCF.trans hF.subset
+  have hCF'₀ : C ⊆ F' := hCF'.trans hF'.subset
   -- Collars of `bF` in `F` and of `bF'` in `F'` with values in `U`, on a common base `D`.
   obtain ⟨G₁, hG₁o, hyG₁, hG₁⟩ :=
     hF.exists_isOpen_forall_isCollar_inclusion (hCF hy) (hUo.mem_nhds hyU)
@@ -202,8 +211,8 @@ theorem exists_isBicollar_inclusion [T2Space X] (hB : IsManifoldBoundaryPair B �
   obtain ⟨c₁, hc₁, hc₁U, hc₁b⟩ := hG₁ O hOo fun z hz ↦ hz.1.1
   obtain ⟨c₂, hc₂, hc₂U, hc₂b⟩ := hG₂ O hOo fun z hz ↦ hz.1.2
   have hDC : O ∩ C ⊆ C := inter_subset_right
-  have hDF : O ∩ C ⊆ F := fun z hz ↦ hCF₀ z hz.2
-  have hDF' : O ∩ C ⊆ F' := fun z hz ↦ hCF'₀ z hz.2
+  have hDF : O ∩ C ⊆ F := fun z hz ↦ hCF₀ hz.2
+  have hDF' : O ∩ C ⊆ F' := fun z hz ↦ hCF'₀ hz.2
   let e₁ : ↥(O ∩ C) ≃ₜ ↥(O ∩ bF) :=
     Homeomorph.setCongr (by ext z; exact and_congr_right fun hz ↦ (hbF z hz.2).symm)
   let e₂ : ↥(O ∩ C) ≃ₜ ↥(O ∩ bF') :=
@@ -214,74 +223,27 @@ theorem exists_isBicollar_inclusion [T2Space X] (hB : IsManifoldBoundaryPair B �
   set a₂ := c₂ ∘ Prod.map e₂ id
   have ha₁C (q) (hq : (a₁ q : X) ∈ C) : (q.2 : ℝ) = 0 := hc₁b _ (hCF hq)
   have ha₂C (q) (hq : (a₂ q : X) ∈ C) : (q.2 : ℝ) = 0 := hc₂b _ (hCF' hq)
-  -- The ranges `R₁` and `R₂` of the two collars, cut out of `F` and `F'` by open sets.
+  -- The ranges `R₁` and `R₂` of the two collars meet `C` in `D`, and the sides are open in `B`.
   set R₁ := range fun q ↦ (a₁ q : X)
   set R₂ := range fun q ↦ (a₂ q : X)
-  obtain ⟨T₁, hT₁, hT₁R⟩ := isOpen_induced_iff.1 ha₁.isOpenEmbedding.isOpen_range
-  obtain ⟨T₂, hT₂, hT₂R⟩ := isOpen_induced_iff.1 ha₂.isOpenEmbedding.isOpen_range
-  have hR₁ (z : X) (hz : z ∈ F) : z ∈ R₁ ↔ z ∈ T₁ := by
-    refine ⟨?_, fun h ↦ ?_⟩
-    · rintro ⟨q, rfl⟩
-      exact (Set.ext_iff.1 hT₁R (a₁ q)).2 ⟨q, rfl⟩
-    · obtain ⟨q, hq⟩ := (Set.ext_iff.1 hT₁R ⟨z, hz⟩).1 h
-      exact ⟨q, congrArg Subtype.val hq⟩
-  have hR₂ (z : X) (hz : z ∈ F') : z ∈ R₂ ↔ z ∈ T₂ := by
-    refine ⟨?_, fun h ↦ ?_⟩
-    · rintro ⟨q, rfl⟩
-      exact (Set.ext_iff.1 hT₂R (a₂ q)).2 ⟨q, rfl⟩
-    · obtain ⟨q, hq⟩ := (Set.ext_iff.1 hT₂R ⟨z, hz⟩).1 h
-      exact ⟨q, congrArg Subtype.val hq⟩
-  have hR₁U (z : X) (hz : z ∈ R₁) : z ∈ U ∧ z ∈ F := by
-    obtain ⟨q, rfl⟩ := hz
-    exact ⟨hc₁U _, (a₁ q).property⟩
-  have hR₂U (z : X) (hz : z ∈ R₂) : z ∈ U ∧ z ∈ F' := by
-    obtain ⟨q, rfl⟩ := hz
-    exact ⟨hc₂U _, (a₂ q).property⟩
-  have hDR₁ (z : X) (hz : z ∈ O ∩ C) : z ∈ R₁ :=
-    ⟨(⟨z, hz⟩, ⟨0, by norm_num⟩), coe_apply_of_coe_eq_zero hDF ha₁ rfl⟩
-  have hDR₂ (z : X) (hz : z ∈ O ∩ C) : z ∈ R₂ :=
-    ⟨(⟨z, hz⟩, ⟨0, by norm_num⟩), coe_apply_of_coe_eq_zero hDF' ha₂ rfl⟩
-  have hR₁C (z : X) (hz : z ∈ R₁) (hzC : z ∈ C) : z ∈ O ∩ C := by
-    obtain ⟨q, rfl⟩ := hz
-    dsimp only
-    rw [coe_apply_of_coe_eq_zero hDF ha₁ (ha₁C q hzC)]
-    exact q.1.property
-  have hR₂C (z : X) (hz : z ∈ R₂) (hzC : z ∈ C) : z ∈ O ∩ C := by
-    obtain ⟨q, rfl⟩ := hz
-    dsimp only
-    rw [coe_apply_of_coe_eq_zero hDF' ha₂ (ha₂C q hzC)]
-    exact q.1.property
-  -- The two sides, open in `B`.
-  set A₁ : Set B := Subtype.val ⁻¹' (R₁ \ C)
-  set A₂ : Set B := Subtype.val ⁻¹' (R₂ \ C)
-  have hA₁ : A₁ = Subtype.val ⁻¹' (T₁ ∩ U ∩ K'ᶜ) := by
-    ext ⟨z, hzB⟩
-    simp only [A₁, mem_preimage, Set.mem_sdiff, mem_inter_iff, mem_compl_iff]
-    refine ⟨fun ⟨hz, hzC⟩ ↦ ?_, fun ⟨⟨hzT, hzU⟩, hzK⟩ ↦ ?_⟩
-    · obtain ⟨hzU, hzF⟩ := hR₁U z hz
-      exact ⟨⟨(hR₁ z hzF).1 hz, hzU⟩, fun h ↦ hzC (hFF' z hzU hzF ((hK' z hzU).1 h))⟩
-    · have hzF' : z ∉ F' := fun h ↦ hzK ((hK' z hzU).2 h)
-      have hzF := (hcov z hzU hzB).resolve_right hzF'
-      exact ⟨(hR₁ z hzF).2 hzT, fun h ↦ hzF' (hCF'₀ z h)⟩
-  have hA₂ : A₂ = Subtype.val ⁻¹' (T₂ ∩ U ∩ Kᶜ) := by
-    ext ⟨z, hzB⟩
-    simp only [A₂, mem_preimage, Set.mem_sdiff, mem_inter_iff, mem_compl_iff]
-    refine ⟨fun ⟨hz, hzC⟩ ↦ ?_, fun ⟨⟨hzT, hzU⟩, hzK⟩ ↦ ?_⟩
-    · obtain ⟨hzU, hzF'⟩ := hR₂U z hz
-      exact ⟨⟨(hR₂ z hzF').1 hz, hzU⟩, fun h ↦ hzC (hFF' z hzU ((hK z hzU).1 h) hzF')⟩
-    · have hzF : z ∉ F := fun h ↦ hzK ((hK z hzU).2 h)
-      have hzF' := (hcov z hzU hzB).resolve_left hzF
-      exact ⟨(hR₂ z hzF').2 hzT, fun h ↦ hzF (hCF₀ z h)⟩
-  have hA₁o : IsOpen A₁ := hA₁ ▸ ((hT₁.inter hUo).inter hK'c.isOpen_compl).preimage
-    continuous_subtypeVal
-  have hA₂o : IsOpen A₂ := hA₂ ▸ ((hT₂.inter hUo).inter hKc.isOpen_compl).preimage
-    continuous_subtypeVal
+  obtain ⟨hA₁o, hR₁C, T₁, hT₁, hR₁⟩ :=
+    isOpen_diff_of_isCollar hUo hDC hCF'₀ ha₁ (fun _ ↦ hc₁U _) ha₁C hUB hUFF' hUF'
+  obtain ⟨hA₂o, hR₂C, T₂, hT₂, hR₂⟩ := isOpen_diff_of_isCollar hUo hDC hCF₀ ha₂
+    (fun _ ↦ hc₂U _) ha₂C (fun z hz ↦ Or.symm (hUB hz))
+    (fun z hz ↦ hUFF' ⟨⟨hz.1.1, hz.2⟩, hz.1.2⟩) hUF
+  have hR₁U : R₁ ⊆ U ∩ F := range_subset_iff.2 fun q ↦ ⟨hc₁U _, (a₁ q).property⟩
+  have hR₂U : R₂ ⊆ U ∩ F' := range_subset_iff.2 fun q ↦ ⟨hc₂U _, (a₂ q).property⟩
+  -- Read the sides as the ranges outside `D`, as the gluing takes them.
+  rw [← sdiff_self_inter, hR₁C] at hA₁o
+  rw [← sdiff_self_inter, hR₂C] at hA₂o
+  set A₁ : Set B := Subtype.val ⁻¹' (R₁ \ (O ∩ C))
+  set A₂ : Set B := Subtype.val ⁻¹' (R₂ \ (O ∩ C))
   set f := inclusion (hDC.trans (hCF.trans (hF.subset.trans hFB)))
   have hrange (z : B) : z ∈ range f ↔ (z : X) ∈ O ∩ C :=
     ⟨by rintro ⟨x, rfl⟩; exact x.property, fun h ↦ ⟨⟨z, h⟩, rfl⟩⟩
   have hA₁₂ : Disjoint A₁ A₂ := disjoint_left.2 fun z h₁ h₂ ↦
-    h₁.2 (hFF' z (hR₁U z h₁.1).1 (hR₁U z h₁.1).2 (hR₂U z h₂.1).2)
-  have hfA₂ : Disjoint (range f) A₂ := disjoint_left.2 fun z hz h₂ ↦ h₂.2 ((hrange z).1 hz).2
+    h₁.2 (hR₁C.subset ⟨h₁.1, hFF' z (hR₁U h₁.1).1 (hR₁U h₁.1).2 (hR₂U h₂.1).2⟩)
+  have hfA₂ : Disjoint (range f) A₂ := disjoint_left.2 fun z hz h₂ ↦ h₂.2 ((hrange z).1 hz)
   -- The two sides and `D` make up an open set of `B`.
   have hunion : A₁ ∪ A₂ ∪ range f = A₁ ∪ A₂ ∪ Subtype.val ⁻¹' (T₁ ∩ T₂ ∩ U) := by
     ext z
@@ -289,20 +251,20 @@ theorem exists_isBicollar_inclusion [T2Space X] (hB : IsManifoldBoundaryPair B �
     constructor
     · rintro (h | hz)
       · exact Or.inl h
-      · exact Or.inr ⟨⟨(hR₁ z (hDF hz)).1 (hDR₁ z hz), (hR₂ z (hDF' hz)).1 (hDR₂ z hz)⟩, hz.1.2⟩
+      · exact Or.inr ⟨⟨(hR₁ z (hDF hz)).1 (hR₁C.symm.subset hz).1,
+          (hR₂ z (hDF' hz)).1 (hR₂C.symm.subset hz).1⟩, hz.1.2⟩
     · rintro (h | ⟨⟨hz₁, hz₂⟩, hzU⟩)
       · exact Or.inl h
-      · by_cases hzC : (z : X) ∈ C
-        · exact Or.inr <| (hcov z hzU z.property).elim
-            (fun hzF ↦ hR₁C z ((hR₁ z hzF).2 hz₁) hzC) fun hzF' ↦ hR₂C z ((hR₂ z hzF').2 hz₂) hzC
-        · rcases hcov z hzU z.property with hzF | hzF'
-          · exact Or.inl (Or.inl ⟨(hR₁ z hzF).2 hz₁, hzC⟩)
-          · exact Or.inl (Or.inr ⟨(hR₂ z hzF').2 hz₂, hzC⟩)
+      · by_cases hzD : (z : X) ∈ O ∩ C
+        · exact Or.inr hzD
+        · rcases hUB ⟨hzU, z.property⟩ with hzF | hzF'
+          · exact Or.inl (Or.inl ⟨(hR₁ z hzF).2 hz₁, hzD⟩)
+          · exact Or.inl (Or.inr ⟨(hR₂ z hzF').2 hz₂, hzD⟩)
   have hWo : IsOpen (A₁ ∪ A₂ ∪ range f) := hunion ▸ (hA₁o.union hA₂o).union
     (((hT₁.inter hT₂).inter hUo).preimage continuous_subtypeVal)
   -- Glue the two collars along `D`.
-  obtain ⟨cA₁, hcA₁⟩ := exists_isCollar_sideRestrict hDF hFB ha₁ ha₁C
-  obtain ⟨cA₂, hcA₂⟩ := exists_isCollar_sideRestrict hDF' hF'B ha₂ ha₂C
+  obtain ⟨cA₁, hcA₁⟩ := ha₁.exists_isCollar_sideRestrict hFB
+  obtain ⟨cA₂, hcA₂⟩ := ha₂.exists_isCollar_sideRestrict hF'B
   obtain ⟨b, hb, hbA₁, hbA₂⟩ := exists_isBicollar_of_isCollar hA₁o hA₂o hA₁₂ hfA₂ hWo hcA₁ hcA₂
   have hb0 (x : ↥(O ∩ C)) : (b (x, 0) : X) = x := congrArg Subtype.val (hb.apply_zero x)
   refine ⟨O ∩ C, hDC, b, ⟨⟨⟨hyG₁, hyG₂⟩, hyU⟩, hy⟩, ?_, hb, fun ⟨x, t⟩ ↦ ?_⟩
@@ -311,25 +273,29 @@ theorem exists_isBicollar_inclusion [T2Space X] (hB : IsManifoldBoundaryPair B �
       simp
     rw [hDO]
     exact hOo.preimage continuous_subtypeVal
-  have hpos (ht : 0 < t) : (b (x, t) : X) ∈ R₁ \ C := hbA₁ (mk_mem_prod (mem_univ x) ht)
-  have hneg (ht : t < 0) : (b (x, t) : X) ∈ R₂ \ C := hbA₂ (mk_mem_prod (mem_univ x) ht)
+  have hpos (ht : 0 < t) : (b (x, t) : X) ∈ R₁ \ C := by
+    have h : (b (x, t) : X) ∈ R₁ \ (O ∩ C) := hbA₁ (mk_mem_prod (mem_univ x) ht)
+    exact ⟨h.1, fun hC ↦ h.2 (hR₁C.subset ⟨h.1, hC⟩)⟩
+  have hneg (ht : t < 0) : (b (x, t) : X) ∈ R₂ \ C := by
+    have h : (b (x, t) : X) ∈ R₂ \ (O ∩ C) := hbA₂ (mk_mem_prod (mem_univ x) ht)
+    exact ⟨h.1, fun hC ↦ h.2 (hR₂C.subset ⟨h.1, hC⟩)⟩
   have hU : (b (x, t) : X) ∈ U := by
     rcases lt_trichotomy t 0 with ht | rfl | ht
-    · exact (hR₂U _ (hneg ht).1).1
+    · exact (hR₂U (hneg ht).1).1
     · rw [hb0]
       exact x.property.1.2
-    · exact (hR₁U _ (hpos ht).1).1
+    · exact (hR₁U (hpos ht).1).1
   obtain ⟨h₁, h₂, h₃⟩ : ((b (x, t) : X) ∈ F ↔ 0 ≤ t) ∧ ((b (x, t) : X) ∈ F' ↔ t ≤ 0) ∧
       ((b (x, t) : X) ∈ C ↔ t = 0) := by
     rcases lt_trichotomy t 0 with ht | rfl | ht
     · obtain ⟨hR, hC⟩ := hneg ht
-      have hF' := (hR₂U _ hR).2
+      have hF' := (hR₂U hR).2
       have hF : (b (x, t) : X) ∉ F := fun h ↦ hC (hFF' _ hU h hF')
       simp [hF, hF', hC, ht.le, ht.ne, ht.not_ge]
     · rw [hb0]
       simp [x.property.2, hDF x.property, hDF' x.property]
     · obtain ⟨hR, hC⟩ := hpos ht
-      have hF := (hR₁U _ hR).2
+      have hF := (hR₁U hR).2
       have hF' : (b (x, t) : X) ∉ F' := fun h ↦ hC (hFF' _ hU hF h)
       simp [hF, hF', hC, ht.le, ht.ne', ht.not_ge]
   exact ⟨(hUNW hU).1, h₁, h₂, h₃, hbF _ hU, hbF' _ hU⟩
