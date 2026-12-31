@@ -331,8 +331,8 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_zeroSliceProdChartCrossBoundary
   rw [orientationLineCrossStalkEquiv_apply, orientationLineCrossStalkEquiv_apply,
     he.isNormalSliceChart_boundaryChart.orientationLineCross_map_orientationSheafStalkEquiv k x
     hxs hxT hxC s, LinearMap.lTensor_tmul, orientationLineCross_tmul,
-    orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf k ⟨x, hxC⟩,
-    orientationSheafInteriorStalkIso_hom_modelWithCornersSelf k
+    orientationSheafStalkIsoOfMemInterior_eq_orientationSheafStalkLocalHomologyIso k _ ⟨x, hxC⟩,
+    orientationSheafInteriorStalkIso_hom_eq_orientationSheafStalkLocalHomologyIso_hom_comp k _
     ⟨(x : (f.halfSpaceModelWithCorners hf).boundary T), hxT⟩, ConcreteCategory.comp_apply, hs,
     ConcreteCategory.congr_hom
     (zeroSliceProdChartCrossBoundary_comp_ofSubsetMap_id_eq_localHomologyProductChartIso k
