@@ -22,18 +22,12 @@ trace (`TauCeti.ImplicitAtlas.Core.globalTrace`) is the library's map out of the
 induced by the family of partial traces (`TopCat.KPresheaf.intervalDiagramTotalDesc`), so that
 the naturality and vanishing lemmas of the latter apply to it.
 
-The file also gives an instance saying that the values of the interval diagram of partial
-virtual complexes are still concentrated in the cochain degrees `≤ d + m_B` once they are pushed
-forward along a proper map. The flag totals of pushed-forward diagrams need this bound.
-
 ## Main statements
 
 * `TauCeti.ImplicitAtlas.Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι`: the inclusion
   of `R_BB` is the inclusion of the vertex `⊤`.
 * `TauCeti.ImplicitAtlas.Core.globalTrace_eq_intervalDiagramTotalDesc`: the global trace is the
   map out of the flag total induced by the partial traces.
-* `TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj`: the
-  degree bound of the pushed-forward partial virtual complexes.
 
 ## References
 
@@ -102,21 +96,5 @@ theorem globalTrace_eq_intervalDiagramTotalDesc [CompactSpace X] (B : Finset A) 
   exact congrArg (· ≫ _) (congrArg (fun g ↦ HomologicalComplex.extendMap g
       (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))))
     (eq_of_heq (congr_arg_heq IntervalDiagram.totalDesc hc)))
-
-/-- The values of the pushforward along a proper map `f : X ⟶ Z` of the interval diagram of
-partial virtual complexes of an implicit atlas are concentrated in the cochain degrees
-`≤ d + m_B`, `m_B = dim E_B`. The pushforward evaluates the diagram on preimages of compact
-sets, and its values there are complexes of invariant chains, which Tau Ceti's
-`isStrictlySupported_invariantChainsFunctor_obj` bounds. -/
--- The target is `TopCat.of Z` for a type `Z`, not a variable of `TopCat`: instance search indexes
--- `Compacts Z` with `Z` a wildcard, which matches a concrete target such as `X/S¹`, whereas the
--- carrier of a variable of `TopCat` is not matched by the unfolded carrier of `TopCat.of _`.
-instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj (B : Finset A) {Z : Type u}
-    [TopologicalSpace Z] (f : TopCat.of X ⟶ TopCat.of Z) (pf : IsProperMap f)
-    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (Compacts (TopCat.of Z))ᵒᵖ) :
-    (((𝒜.partialVirtualDiagram k hΓ d B ⋙ TopCat.KPresheaf.pushforward f pf).obj x).obj
-        K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
-  inferInstanceAs (((invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
-    _).IsStrictlySupported (ComplexShape.embeddingUpIntLE _))
 
 end TauCeti.ImplicitAtlas.Core
