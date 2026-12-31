@@ -257,7 +257,6 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
         ((Opens.map (TopCat.ofHom
           (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary T)))).obj U)
         (Opens.mem_map.2 hxU)
-      rw [← orientationSheafIso_def] at hmor
       simp only [eqToHom_refl, Category.comp_id] at hG
       refine (ConcreteCategory.comp_apply _ _ _).symm.trans ?_
       rw [Category.assoc]

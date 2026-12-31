@@ -127,9 +127,14 @@ def universalSwapIso :
     rw [← (universalSwapHomeomorph X E).injective.eq_iff, ← coe_universalSwap, map_smul]
 
 /-- `universalSwapIso` sends the orbit of `p` to the orbit of `universalSwap X E p`. -/
+-- The map is applied as a continuous map between the orbit spaces, not between the `TopCat.of`
+-- objects: `simp` reduces those carriers in the goal before it tries post-lemmas, but not in the
+-- index of a lemma, so at the unreduced types the lemma would never fire.
 @[simp]
 lemma universalSwapIso_hom_mk (p : (X × E) × ULift.{u} circleUniversalSpace) :
-    (universalSwapIso X E).hom (Quotient.mk _ p) = Quotient.mk _ (universalSwap X E p) :=
+    DFunLike.coe (F := C(orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace),
+        orbitRel.Quotient Circle (totalSpace (ofSpace (TopCat.of X)) × E)))
+      (universalSwapIso X E).hom.hom (Quotient.mk _ p) = Quotient.mk _ (universalSwap X E p) :=
   (rfl)
 
 /-- The equivariant map $(X \times E) \times ES^1 \to E(X)$, `((x, e), u) ↦ (x, u)`. -/
@@ -152,9 +157,12 @@ def universalSnd :
     (universalSwapHomeomorph X E).continuous.fst)
 
 /-- `universalSnd` sends the orbit of `((x, e), u)` to the orbit of `(x, u)`. -/
+-- The domain of the continuous map is the orbit space, as at `universalSwapIso_hom_mk`.
 @[simp]
 lemma universalSnd_mk (p : (X × E) × ULift.{u} circleUniversalSpace) :
-    universalSnd X E (Quotient.mk _ p) = quotientMap _ (universalProj X E p) :=
+    DFunLike.coe (F := C(orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace),
+        baseSpace (ofSpace (TopCat.of X))))
+      (universalSnd X E).hom (Quotient.mk _ p) = quotientMap _ (universalProj X E p) :=
   (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p).trans (quotientMap_apply _ _).symm
 
 /-- `universalSnd` is the homeomorphism `universalSwapIso` followed by the projection
