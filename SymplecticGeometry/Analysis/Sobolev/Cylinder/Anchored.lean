@@ -26,6 +26,7 @@ import TauCeti.MeasureTheory.Function.Lp.Iterated
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.Analysis.Sobolev.WeakDeriv.AbsolutelyContinuous
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
@@ -55,6 +56,12 @@ same bound for a `C¹` map `ξ : ℝ × ℝ → E` and its derivative `∂s ξ =
   `[0, L] × [0, 1]`, for a `C¹` map `ξ` with circle means `m s = ∫₀¹ ξ (s, t) dt`,
   `‖w(s) (m s - m (L / 2))‖_{Lʳ} ≤ 2 δ⁻¹ ‖w(s) ∂s ξ‖_{Lʳ}` for the weight
   `w = SymplecticGeometry.neckWeight δ L`, with a constant independent of `L`.
+* `SymplecticGeometry.eLpNorm_neckWeight_smul_sub_sliceAverage_le`: on the neck, Poincaré's
+  inequality on each circle, `‖w(s) (ξ - m s)‖_{Lʳ} ≤ ‖w(s) ∂t ξ‖_{Lʳ}`, with
+  `∂t ξ = fderiv ℝ ξ (s, t) (0, 1)`.
+* `SymplecticGeometry.eLpNorm_neckWeight_smul_sub_neckMean_le`: the Hardy bound on the neck,
+  `‖w(s) (ξ - m (L / 2))‖_{Lʳ} ≤ 2 δ⁻¹ ‖w(s) ∂s ξ‖_{Lʳ} + ‖w(s) ∂t ξ‖_{Lʳ}`, with constants
+  independent of `L`.
 * `SymplecticGeometry.tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top`: if
   `e^{δ s} f'(s)` is in `Lᵖ[a, ∞)`, then `f` has a limit at `∞`.
 * `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_lim_le`: if `f → c` at `∞`, then
@@ -90,6 +97,13 @@ factor `2`. Applied to `m`, it bounds the weighted norm of `m - m (L / 2)` on `[
 `[0, L]`, and averaging over the circle does not increase the `Lʳ` norm (Tau Ceti's
 `MeasureTheory.eLpNorm_integral_prod_left_le`), which compares the norm of `m'` with that of
 `∂s ξ`.
+
+On each circle of the neck the weight is constant, so the distance of `ξ` from its circle mean is
+bounded by Tau Ceti's Poincaré–Wirtinger inequality on `(0, 1)`,
+`TauCeti.HasWeakLineDerivOn.eLpNorm_sub_setAverage_le`, whose constant is the length `1`; the
+`Lʳ` norm on the neck is the `Lʳ` norm over `s` of the norms on the circles, by Tau Ceti's
+`TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm`. Splitting `ξ - m (L / 2)` into `ξ - m s` and
+`m s - m (L / 2)` gives the Hardy bound on the neck.
 
 On the end of the cylinder, the `Lʳ` norm over the product `[0, ∞) × [0, 1]` is the `Lʳ` norm over
 `t` of the norms of the lines, by Tau Ceti's `TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm_left`, for
@@ -371,6 +385,72 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
       ← integral_smul]
   exact (eLpNorm_neckWeight_smul_sub_le hδ hr
     hmc.contDiffOn.absolutelyContinuousOnInterval).trans (mul_le_mul_right hrhs _)
+
+/-! ### The bound towards the middle circle on a neck -/
+
+/-- **Poincaré bound on the circles of a neck**: for `1 ≤ r ≤ ∞` and a `C¹` map `ξ` with circle
+means `m s = ∫₀¹ ξ (s, t) dt`, `‖w(s) (ξ - m s)‖_{Lʳ} ≤ ‖w(s) ∂t ξ‖_{Lʳ}` on the neck
+`[0, L] × [0, 1]`, for the weight `w = neckWeight δ L`, which is constant on each circle. -/
+theorem eLpNorm_neckWeight_smul_sub_sliceAverage_le {r : ℝ≥0∞} (hr : 1 ≤ r) (δ L : ℝ)
+    {ξ : ℝ × ℝ → E} (hξ : ContDiff ℝ 1 ξ) :
+    eLpNorm (fun z ↦ neckWeight δ L z.1 •
+        (ξ z - TauCeti.StripSobolev.sliceAverage ξ (z.1, 0))) r (neckMeasure L) ≤
+      eLpNorm (fun z ↦ neckWeight δ L z.1 • fderiv ℝ ξ z (0, 1)) r (neckMeasure L) := by
+  have hm : Continuous fun z : ℝ × ℝ ↦ TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) := by
+    simp only [TauCeti.StripSobolev.sliceAverage_apply]
+    exact (hξ.parametric_intervalIntegral (μ := volume) (a := 0) (b := 1)).continuous.comp
+      continuous_fst
+  have hc := hξ.continuous
+  have hF : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ neckWeight δ L z.1 •
+      (ξ z - TauCeti.StripSobolev.sliceAverage ξ (z.1, 0)))
+      ((volume.restrict (Icc 0 L)).prod (volume.restrict (Icc (0 : ℝ) 1))) :=
+    (by fun_prop : Continuous _).aestronglyMeasurable
+  rw [neckMeasure_eq_prod, TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm hF,
+    TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm (by fun_prop : Continuous fun z : ℝ × ℝ ↦
+      neckWeight δ L z.1 • fderiv ℝ ξ z (0, 1)).aestronglyMeasurable]
+  refine eLpNorm_mono_eNorm hF.eLpNorm_prod_right fun s ↦ ?_
+  simp only [eNorm_eq_self]
+  -- The weight is constant on the circle at `s`, so it factors out of both norms.
+  have hsmul (g : ℝ → E) : eLpNorm (fun t ↦ neckWeight δ L s • g t) r
+      (volume.restrict (Icc (0 : ℝ) 1)) =
+        ‖neckWeight δ L s‖ₑ * eLpNorm g r (volume.restrict (Icc (0 : ℝ) 1)) :=
+    by rw [← eLpNorm_const_smul, Pi.smul_def]
+  rw [hsmul, hsmul]
+  gcongr
+  -- Poincaré's inequality on the circle at `s`, from Tau Ceti, with the constant `1 - 0`.
+  have hac : AbsolutelyContinuousOnInterval (fun t ↦ ξ (s, t)) 0 1 :=
+    (hξ.comp (contDiff_const.prodMk contDiff_id)).locallyLipschitz.absolutelyContinuousOnInterval
+      0 1
+  have h := (hac.hasWeakLineDerivOn_of_ae_hasDerivAt (V := fun t ↦ fderiv ℝ ξ (s, t) (0, 1))
+    (.of_forall fun t _ ↦ TauCeti.hasDerivAt_slice_right
+      (hξ.differentiable one_ne_zero _))).eLpNorm_sub_setAverage_le hr
+  have havg : ⨍ t in Ioo (0 : ℝ) 1, ξ (s, t) = TauCeti.StripSobolev.sliceAverage ξ (s, 0) := by
+    rw [TauCeti.StripSobolev.sliceAverage_apply, setAverage_eq, intervalIntegral.integral_of_le
+      zero_le_one, integral_Ioc_eq_integral_Ioo]
+    simp
+  rw [havg, sub_zero, ENNReal.ofReal_one, one_mul, Measure.restrict_congr_set Ioo_ae_eq_Icc] at h
+  exact h
+
+/-- **Hardy bound on a neck**: for `δ > 0`, `1 ≤ r ≤ ∞` and a `C¹` map `ξ`, with `m` the mean of
+`ξ` over the middle circle `s = L / 2`,
+`‖w(s) (ξ - m)‖_{Lʳ} ≤ 2 δ⁻¹ ‖w(s) ∂s ξ‖_{Lʳ} + ‖w(s) ∂t ξ‖_{Lʳ}` on the neck
+`[0, L] × [0, 1]`, for the weight `w = neckWeight δ L`. The constants do not depend on `L`. -/
+theorem eLpNorm_neckWeight_smul_sub_neckMean_le {δ : ℝ} (hδ : 0 < δ) {r : ℝ≥0∞} (hr : 1 ≤ r)
+    (L : ℝ) {ξ : ℝ × ℝ → E} (hξ : ContDiff ℝ 1 ξ) :
+    eLpNorm (fun z ↦ neckWeight δ L z.1 • (ξ z - neckMean L ξ)) r (neckMeasure L) ≤
+      ENNReal.ofReal (2 * δ⁻¹) *
+          eLpNorm (fun z ↦ neckWeight δ L z.1 • fderiv ℝ ξ z (1, 0)) r (neckMeasure L) +
+        eLpNorm (fun z ↦ neckWeight δ L z.1 • fderiv ℝ ξ z (0, 1)) r (neckMeasure L) := by
+  have hsplit : (fun z ↦ neckWeight δ L z.1 • (ξ z - neckMean L ξ)) =
+      (fun z ↦ neckWeight δ L z.1 • (ξ z - TauCeti.StripSobolev.sliceAverage ξ (z.1, 0))) +
+        fun z ↦ neckWeight δ L z.1 •
+          (TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) - neckMean L ξ) := by
+    funext z
+    simp only [Pi.add_apply, ← smul_add, sub_add_sub_cancel]
+  rw [hsplit, add_comm (ENNReal.ofReal _ * _)]
+  exact (eLpNorm_add_le hr).trans (add_le_add
+    (eLpNorm_neckWeight_smul_sub_sliceAverage_le hr δ L hξ)
+    (eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le hδ hr L hξ))
 
 /-! ### The bound on an end of the cylinder -/
 
