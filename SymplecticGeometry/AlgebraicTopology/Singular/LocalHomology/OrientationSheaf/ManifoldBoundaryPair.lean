@@ -989,7 +989,7 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_h
       (orientationSheafStalkIsoOfMemInterior k _ 𝓘(ℝ, E) ⟨y, hyE⟩).hom := by
     have := eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k 𝓘(ℝ, E)
       𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) hfr.symm hint y hyE hyU
-    rw [orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf] at this
+    rw [orientationSheafStalkIsoOfMemInterior_eq_orientationSheafStalkLocalHomologyIso] at this
     rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
     -- `rfl`: `orientationSheafStalkLocalHomologyIso` is the stalk map of
     -- `orientationSheafIsoOfBoundarylessManifold` followed by `orientationKSheafStalkIso`
