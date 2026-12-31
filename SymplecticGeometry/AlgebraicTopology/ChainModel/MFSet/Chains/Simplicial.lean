@@ -239,54 +239,37 @@ def simplicialGenerator (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
 /-- The generator of a singular `n`-simplex has the index `n`. -/
 -- Proved by `(rfl)` rather than `rfl`, so that `dsimp` does not use it: `simp` then keeps the
 -- index in the type of the coercion of `(simplicialGenerator σ).val`, where the post-lemma
--- `simplicialGenerator_val_apply'` is stated (see `SymplecticGeometry.MFSet.cellMapFamily`).
+-- `simplicialGenerator_val_apply` is stated (see `SymplecticGeometry.MFSet.cellMapFamily`).
 @[simp]
 theorem simplicialGenerator_idx (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     (simplicialGenerator σ).idx = ⟨n⟩ :=
   (rfl)
 
 /-- The map of the generator of a singular simplex `σ` is `σ`, read through the homeomorphism
-with Mathlib's topological simplex.
-
-It is a pre-lemma, applied by `simp only [↓simplicialGenerator_val_apply]`, as the value lemmas
-of generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
-@[simp↓]
-theorem simplicialGenerator_val_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
-    (x : PLCell.simplex.{u} n) :
-    (simplicialGenerator σ).val x =
-      X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down :=
-  congrArg (X.toSSetObjEquiv _ σ) (PLCell.simplexHomeomorphStdSimplex_apply x)
-
-example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : PLCell.simplex.{u} n) :
-    (simplicialGenerator σ).val x =
-      X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down := by
-  simp only [↓simplicialGenerator_val_apply]
-
-/-- The map of the generator of a singular simplex `σ`, at a point, with its coercion to a function
-written at the type `C(simplicial.cell (simplicialGenerator σ).idx, X)`, as it is after
-`ContinuousMap.comp_apply` or `ContinuousMap.ext`: `σ`, read through the homeomorphism with
-Mathlib's topological simplex. Unlike `SymplecticGeometry.MFSet.simplicialGenerator_val_apply`, it
-is a post-lemma: `simp` keeps the index in that type as it is, since
-`SymplecticGeometry.MFSet.simplicialGenerator_idx`, proved by `(rfl)`, is not used by `dsimp`, and
-`simp` rewrites inside that type only with lemmas that `dsimp` uses (see
-`SymplecticGeometry.MFSet.cellMapFamily`). So plain `simp` applies it to the map written at
-that type, and `simp only [simplicialGenerator_val_apply']` closes its own statement. On
-`(simplicialGenerator σ).val x` as written, plain `simp` uses the pre-lemma instead; this lemma
-applies there only when the pre-lemma is left out of the simp set, as in
-`simp [-simplicialGenerator_val_apply]`. -/
+with Mathlib's topological simplex. -/
+-- The coercion is stated at `C(simplicial.cell (simplicialGenerator σ).idx, X)`, the form to which
+-- `simp` puts the type `(simplicial.cellMapFamily X).obj (simplicialGenerator σ).idx` (see
+-- `SymplecticGeometry.MFSet.cellMapFamily`), and the point is typed there too. So
+-- `simp only [simplicialGenerator_val_apply]` closes its own statement and also fires on
+-- `(simplicialGenerator σ).val x` as written, also for `x : PLCell.simplex n`.
 @[simp]
-theorem simplicialGenerator_val_apply' (σ : (TopCat.toSSet.obj X) _⦋n⦌)
+theorem simplicialGenerator_val_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
     (x : simplicial.cell (simplicialGenerator σ).idx) :
     DFunLike.coe (F := C(simplicial.cell (simplicialGenerator σ).idx, X))
         (simplicialGenerator σ).val x =
       X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down :=
   congrArg (X.toSSetObjEquiv _ σ) (PLCell.simplexHomeomorphStdSimplex_apply x)
 
+example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : PLCell.simplex.{u} n) :
+    (simplicialGenerator σ).val x =
+      X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down := by
+  simp only [simplicialGenerator_val_apply]
+
 example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : simplicial.cell (simplicialGenerator σ).idx) :
     DFunLike.coe (F := C(simplicial.cell (simplicialGenerator σ).idx, X))
         (simplicialGenerator σ).val x =
       X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down := by
-  simp only [simplicialGenerator_val_apply']
+  simp only [simplicialGenerator_val_apply]
 
 example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : simplicial.cell (simplicialGenerator σ).idx)
     (P : X → Prop) (h : P (X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down)) :
@@ -297,7 +280,7 @@ example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : simplicial.cell (simplicialGe
 example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : PLCell.simplex.{u} n) (P : X → Prop)
     (h : P (X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down)) :
     P ((simplicialGenerator σ).val x) := by
-  simpa [-simplicialGenerator_val_apply] using h
+  simpa using h
 
 variable (X n) in
 /-- **The generators of degree `n` of the chains of the standard simplicial MF-set are the
@@ -393,7 +376,7 @@ theorem simplicialGenerator_val_identitySimplex :
     ((simplicialGenerator (identitySimplex n)).val : C(PLCell.simplex.{u} n, _)) =
       ContinuousMap.id (PLCell.simplex.{u} n) := by
   refine ContinuousMap.ext fun x => ?_
-  rw [simplicialGenerator_val_apply', identitySimplex, simplicialGeneratorEquiv_apply,
+  rw [simplicialGenerator_val_apply, identitySimplex, simplicialGeneratorEquiv_apply,
     ← PLCell.simplexHomeomorphStdSimplex_apply, Homeomorph.symm_apply_apply]
   simp only [eqToHom_refl, ConcreteCategory.id_apply]
   exact (ContinuousMap.id_apply x).symm

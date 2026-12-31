@@ -23,7 +23,7 @@ takes to reach that level (`Flow.levelCrossingTime`). This file shows that `t (y
 that `t` tends to `∞` along `yₙ`, and that the derivative of `t` at `yₙ` along the projected
 gluing vector of
 `eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken`
-(namespace `SymplecticGeometry.IsMorseSmaleGradient`, in `Orientation/Broken/Level.lean`) is
+(namespace `SymplecticGeometry.IsMorseSmaleGradient`, in `Orientation/Broken/Level/Basic.lean`) is
 eventually negative: moving along that vector, the orbit reaches the level sooner, away from the
 broken end.
 
