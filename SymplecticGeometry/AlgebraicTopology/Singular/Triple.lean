@@ -192,7 +192,7 @@ lemma singularHomologyδOfSubset_comp_singularHomologyMap_ofSubsetPreimageValIso
 written as `TopPair.ofSubsetMap (𝟙 X) h`. -/
 -- Not a `rw` by `TauCeti.TopTriple.totalToOuter_app_ofSubset`: the pairs of the triple are
 -- `TopPair.ofSubset B` and `TopPair.ofSubset A` only up to unfolding.
-@[reassoc]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 lemma singularHomologyMap_ofSubsetMap_comp_singularHomologyδOfSubset (n m : ℕ)
     (hm : m + 1 = n) :
     TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 X) h) R n ≫
@@ -262,7 +262,7 @@ variable {Y : TopCat.{w}} {A' B' : Set Y} (h' : B' ⊆ A')
 `f : X ⟶ Y` sending `A` into `A'` and `B` into `B'`, the connecting morphism
 `Hₙ(X, A) ⟶ Hₘ(A, B)` followed by the map `Hₘ(A, B) ⟶ Hₘ(A', B')` of `f` is the map
 `Hₙ(X, A) ⟶ Hₙ(Y, A')` of `f` followed by the connecting morphism `Hₙ(Y, A') ⟶ Hₘ(A', B')`. -/
-@[reassoc]
+@[reassoc, elementwise]
 lemma singularHomologyδOfSubset_naturality (f : X ⟶ Y) (hA : Set.MapsTo f A A')
     (hB : Set.MapsTo f B B') (n m : ℕ) (hm : m + 1 = n) :
     singularHomologyδOfSubset R h n m hm ≫
@@ -314,10 +314,8 @@ lemma singularHomologyδOfSubset_map_apply_add_eq_zero {k : Type*} [Ring k] (R :
         (singularHomologyδOfSubset R h₁ n m hm α₁) +
       TopPair.singularHomologyMap (innerPair.map (ofSubsetMap h₂ h f₂ hA₂ hB₂)) R m
         (singularHomologyδOfSubset R h₂ n m hm α₂) = 0 := by
-  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
-    singularHomologyδOfSubset_naturality, singularHomologyδOfSubset_naturality,
-    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ← map_add, hαβ,
-    ← ConcreteCategory.comp_apply, singularHomologyMap_ofSubsetMap_comp_singularHomologyδOfSubset]
+  rw [singularHomologyδOfSubset_naturality_apply, singularHomologyδOfSubset_naturality_apply,
+    ← map_add, hαβ]
   simp
 
 end SumOfMaps
