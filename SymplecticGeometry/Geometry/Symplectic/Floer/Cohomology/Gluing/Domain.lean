@@ -372,29 +372,6 @@ theorem deformDomain_def : g.deformDomain =
 theorem length_deformDomain : g.deformDomain.length = x.domain.length :=
   TrajectoryDomain.length_stratumDeform _ _
 
-/-- **The moved domain has the cylinders of `x.domain`**: its `i`-th cylinder is the `i`-th
-cylinder of `x.domain`. -/
-@[simp]
-theorem cylinders_deformDomain (i : Fin (g.deformDomain.length + 1)) :
-    g.deformDomain.cylinders i =
-      x.domain.cylinders (Fin.cast (congrArg (· + 1) g.length_deformDomain) i) :=
-  TrajectoryDomain.cylinders_stratumDeform _ _ i
-
-/-- The point `0` of each cylinder of `x.domain` is a special point of the moved domain. -/
-theorem coe_zero_mem_specialPoints_deformDomain_cylinders (i : Fin (x.domain.length + 1)) :
-    ((0 : ℂ) : OnePoint ℂ) ∈ g.deformDomain.marking.specialPoints (x.domain.cylinders i) := by
-  have h := g.deformDomain.zero_mem_specialPoints_cylinders
-    (Fin.cast (congrArg (· + 1) g.length_deformDomain.symm) i)
-  rwa [cylinders_deformDomain, Fin.cast_cast, Fin.cast_eq_self] at h
-
-open scoped OnePoint in
-/-- The point `∞` of each cylinder of `x.domain` is a special point of the moved domain. -/
-theorem infty_mem_specialPoints_deformDomain_cylinders (i : Fin (x.domain.length + 1)) :
-    ∞ ∈ g.deformDomain.marking.specialPoints (x.domain.cylinders i) := by
-  have h := g.deformDomain.infty_mem_specialPoints_cylinders
-    (Fin.cast (congrArg (· + 1) g.length_deformDomain.symm) i)
-  rwa [cylinders_deformDomain, Fin.cast_cast, Fin.cast_eq_self] at h
-
 /-- **The break parameters of the moved domain**, `breakParam` read on its breaks. -/
 def glueBreakParam (j : Fin g.deformDomain.length) : ℝ :=
   g.breakParam (Fin.cast g.length_deformDomain j)
