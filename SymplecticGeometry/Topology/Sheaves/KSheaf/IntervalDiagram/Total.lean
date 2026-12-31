@@ -440,6 +440,7 @@ theorem intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwar
 /-- The pushforward along `f` of the map of flag totals of a map `φ : D ⟶ D'` of interval diagrams
 on `X` is, through the identifications of the pushforwards of the flag totals with the flag totals
 of the pushed-forward diagrams, the map of flag totals of `φ` whiskered by the pushforward. -/
+@[reassoc]
 theorem pushforward_map_intervalDiagramTotalMap
     {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D ⟶ D') :
     (pushforward f pf).map (intervalDiagramTotalMap N φ) =

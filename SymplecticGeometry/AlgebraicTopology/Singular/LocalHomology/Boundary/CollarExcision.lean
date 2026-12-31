@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.DepthContraction
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import TauCeti.Geometry.Manifold.Boundary.Collar.Deformation
 
 /-!
@@ -30,7 +31,8 @@ Three maps of pairs start at `(D, D ∖ L)`:
 * `(D, D ∖ L) ⟶ (U ∩ (Kᶜ ∪ D), U ∩ Kᶜ)` is an isomorphism on homology by contracting the depth
   of the collar (`TauCeti.IsCollar.isIso_singularHomologyMap_toLowerOutsideImage`);
 * `(U ∩ (Kᶜ ∪ D), U ∩ Kᶜ) ⟶ (Kᶜ ∪ B, Kᶜ)` is an excision, since `U ∩ (Kᶜ ∪ B)` and `Kᶜ` are
-  open in `Kᶜ ∪ B` and cover it, and `U ∩ B = U ∩ D`.
+  open in `Kᶜ ∪ B` and cover it, and `U ∩ B = U ∩ D`
+  (`TopPair.isIso_singularHomologyMap_ofInclusionMap_of_isEmbedding`).
 
 Both composites `(D, D ∖ L) ⟶ (Kᶜ ∪ B, Kᶜ)` agree, so the claim follows by two out of three.
 
@@ -128,36 +130,25 @@ private lemma isIso_singularHomologyMap_lowerOutsideImagePair_inclusion [T2Space
       (ContinuousMap.inclusion hsub)
       fun _ (hx : _ ∈ c '' lower D ∩ (c '' segments L)ᶜ) ↦ inter_subset_right hx) R k) := by
   have hK : IsClosed (c '' segments L) := (hc.isCompact_image_segments hL).isClosed
-  refine TopPair.isIso_singularHomologyMap_of_open_cover R _
-    (by rw [TopPair.ofInclusionMap_fst]; exact IsEmbedding.inclusion hsub) ?_
-    (fun b : Bool ↦ bif b then Subtype.val ⁻¹' collarPart c (1 / 2)
-      else (Subtype.val ⁻¹' (c '' segments L))ᶜ)
-    (fun b ↦ by
-      cases b
-      · exact (hK.preimage continuous_subtypeVal).isOpen_compl
-      · exact (hc.isOpen_collarPart (1 / 2)).preimage continuous_subtypeVal) ?_ (fun b ↦ ?_) k
+  refine TopPair.isIso_singularHomologyMap_ofInclusionMap_of_isEmbedding R _ _ _ _
+    (IsEmbedding.inclusion hsub) ?_
+    (O := Subtype.val ⁻¹' collarPart c (1 / 2)) (W := (Subtype.val ⁻¹' (c '' segments L))ᶜ)
+    ((hc.isOpen_collarPart (1 / 2)).preimage continuous_subtypeVal) ?_
+    (hK.preimage continuous_subtypeVal).isOpen_compl (fun _ hx ↦ hx) ?_ k
   · -- A point of `U ∩ (Kᶜ ∪ D)` that lies in `Kᶜ` lies in `U ∩ Kᶜ`.
-    rintro (x : ↥(c '' lower D ∩ ((c '' segments L)ᶜ ∪ range (Subtype.val : D → X))))
-      ⟨(y : ↥(c '' segments L)ᶜ), hy⟩
-    have hyx : (y : X) = x := by
-      have hv := congrArg Subtype.val hy
-      rw [TopPair.ofInclusionMap_fst_apply] at hv
-      exact hv
-    exact ⟨⟨x, x.property.1, hyx ▸ y.property⟩, rfl⟩
-  · refine eq_univ_of_forall fun (x : ↥((c '' segments L)ᶜ ∪ B)) ↦ mem_iUnion.2 ?_
+    exact fun x hx ↦ ⟨x.property.1, hx⟩
+  · -- A point of `Kᶜ ∪ B` in `U` lies in `U ∩ (Kᶜ ∪ D)`, the range of the inclusion.
+    intro (x : ↥((c '' segments L)ᶜ ∪ B)) hx
+    have hxU : (x : X) ∈ c '' lower D := mem_collarPart_iff.1 hx
+    refine ⟨⟨x, hxU, ?_⟩, rfl⟩
+    exact x.property.imp id fun hxB ↦
+      hc.mem_range_val_of_mem_range hcB hxB (mem_range_of_mem_image _ _ hxU)
+  · -- `U` and `Kᶜ` cover `Kᶜ ∪ B`.
+    refine eq_univ_of_forall fun (x : ↥((c '' segments L)ᶜ ∪ B)) ↦ ?_
     by_cases hx : (x : X) ∈ c '' segments L
-    · exact ⟨true, mem_collarPart_iff.2 (mem_image_lower_of_mem_image_segments hcB
-        (x.property.resolve_left (notMem_compl_iff.2 hx)) hx)⟩
-    · exact ⟨false, hx⟩
-  · cases b
-    · -- A point of `Kᶜ ∪ B` outside `K` lies in the subspace `Kᶜ`.
-      exact Or.inl fun (x : ↥((c '' segments L)ᶜ ∪ B)) hx ↦ ⟨⟨x, hx⟩, rfl⟩
-    · -- A point of `Kᶜ ∪ B` in `U` lies in `U ∩ (Kᶜ ∪ D)`, the image of the inclusion.
-      refine Or.inr fun (x : ↥((c '' segments L)ᶜ ∪ B)) hx ↦ ?_
-      have hxU : (x : X) ∈ c '' lower D := mem_collarPart_iff.1 hx
-      refine ⟨⟨x, hxU, ?_⟩, TopPair.ofInclusionMap_fst_apply _ _ _⟩
-      exact x.property.imp id fun hxB ↦
-        hc.mem_range_val_of_mem_range hcB hxB (mem_range_of_mem_image _ _ hxU)
+    · exact Or.inl (mem_collarPart_iff.2 (mem_image_lower_of_mem_image_segments hcB
+        (x.property.resolve_left (notMem_compl_iff.2 hx)) hx))
+    · exact Or.inr hx
 
 omit hcB in
 /-- The inclusion of `(D, D ∖ L)` into `(B, B ∖ K)`, for `K = c (L × [0, 1 / 2])`, is an excision

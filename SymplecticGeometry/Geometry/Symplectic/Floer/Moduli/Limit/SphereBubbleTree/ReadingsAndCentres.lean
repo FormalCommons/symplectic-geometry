@@ -60,7 +60,10 @@ In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 * `ReadingsAndCentres.comp`: the same readings and centres for the trees reindexed by maps of
   their index types;
 * `ReadingsAndCentres.compStrictMono`: readings and centres read along a subsequence, for the
-  trees of levels read along it.
+  trees of levels read along it;
+* `ReadingsAndCentres.surjective_R_root`, `ReadingsAndCentres.surjective_R_fA` and
+  `ReadingsAndCentres.surjective_R_fB`: at the root and, where the scales are nonzero, at the
+  images of the levels of the trees, the readings send the points of `ℂ` onto the plane.
 
 ## References
 
@@ -319,6 +322,52 @@ theorem ReadingsAndCentres.compStrictMono_p :
   (rfl)
 
 end compStrictMono
+
+section surjective
+
+variable {T}
+
+variable {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+  {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+  {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
+  {mA : A → ℝ} {mB : B → ℝ}
+  {SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (PA z) (s₀A z) (ε₀A z) (zA z)
+    (mA z)}
+  {fA : ∀ z, (SA z).ι → T.ι}
+  {SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
+    (mB z)}
+  {fB : ∀ z, (SB z).ι → T.ι} (D : T.ReadingsAndCentres SA fA SB fB)
+
+/-- **The reading at the root is onto the plane.** At the root of `T`, every point of the plane
+is the reading `D.R T.root n` of a point of `ℂ`, since that reading is the affine chart. -/
+theorem ReadingsAndCentres.surjective_R_root (n : ℕ) : Surjective fun y : ℂ ↦ D.R T.root n y :=
+  fun t ↦ ⟨equivRealProdCLM.symm t, by
+    dsimp only
+    rw [D.R_root, affineChart_coe, ContinuousLinearEquiv.apply_symm_apply]⟩
+
+/-- **The reading at a level of a tree of the affine chart is onto the plane.** At the image
+`fA z i` of a level `i` of `SA z`, at a step `n` at which the composed scale of `i` is not zero,
+every point `t` of the plane is the reading `D.R (fA z i) n` of a point of `ℂ`: of the rescaling
+of `t` at `i`. -/
+theorem ReadingsAndCentres.surjective_R_fA (z : A) (i : (SA z).ι) {n : ℕ}
+    (hn : (SA z).ε i n * (SA z).ε' i n ≠ 0) : Surjective fun y : ℂ ↦ D.R (fA z i) n y :=
+  fun t ↦ ⟨equivRealProdCLM.symm ((SA z).levelRescale i n t), by
+    dsimp only
+    rw [D.R_fA, affineChart_coe, ContinuousLinearEquiv.apply_symm_apply,
+      (SA z).levelCoord_levelRescale hn]⟩
+
+/-- **The reading at a level of a tree of the chart at `∞` is onto the plane.** At the image
+`fB z i` of a level `i` of `SB z`, at a step `n` at which the composed scale of `i` is not zero,
+every point `t` of the plane is the reading `D.R (fB z i) n` of a point of `ℂ`: of the inverse in
+`ℂ` of the rescaling of `t` at `i`, with the convention `0⁻¹ = 0`. -/
+theorem ReadingsAndCentres.surjective_R_fB (z : B) (i : (SB z).ι) {n : ℕ}
+    (hn : (SB z).ε i n * (SB z).ε' i n ≠ 0) : Surjective fun y : ℂ ↦ D.R (fB z i) n y :=
+  fun t ↦ ⟨(equivRealProdCLM.symm ((SB z).levelRescale i n t))⁻¹, by
+    dsimp only
+    rw [D.R_fB, invChart_coe, inv_inv, ContinuousLinearEquiv.apply_symm_apply,
+      (SB z).levelCoord_levelRescale hn]⟩
+
+end surjective
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
