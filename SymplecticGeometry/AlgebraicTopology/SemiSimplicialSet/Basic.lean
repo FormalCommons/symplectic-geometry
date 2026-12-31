@@ -502,10 +502,11 @@ lemma SSet.toSemiSSet_obj_obj (X : SSet.{u}) (n : ℕ) :
     (SSet.toSemiSSet.obj X).obj (op ⦋n⦌ₛ) = X _⦋n⦌ := (rfl)
 
 /- The next four equations are stated in the type of their right side, a set of simplices of
-`X` or `Y`, and not in that of their left side, `(SSet.toSemiSSet.obj X).obj _`. The two agree
-only after unfolding `Functor.whiskeringLeft`, which `simp` does not do, so after the rewrite
-`simp` could not close the goal `a = a`, and `simp only [L]` would not prove the lemma's own
-statement. -/
+`X` or `Y`, and not in that of their left side, `(SSet.toSemiSSet.obj X).obj _` or
+`(SSet.toSemiSSet.obj Y).obj _`. That type reduces to the simplices of `X` or `Y` only once the
+plain definition `SemiSimplexCategory.toSimplexCategory` is unfolded, which `simp` does not do,
+so after the rewrite `simp` could not close the goal `a = a`, and `simp only [L]` would not
+prove the lemma's own statement. -/
 
 @[simp]
 lemma SSet.toSemiSSet_map_app (X Y : SSet.{u}) (f : X ⟶ Y) (n : ℕ) (x : X _⦋n⦌) :
