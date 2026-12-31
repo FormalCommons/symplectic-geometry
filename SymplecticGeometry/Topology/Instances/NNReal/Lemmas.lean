@@ -14,7 +14,7 @@ public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 The coercion `ℝ≥0 → ℝ` is not an open map, since its range is the closed half-line, but on the
 open set `Set.Ioi 0` of positive elements it is a homeomorphism onto the open set `Set.Ioi 0` of
 `ℝ`, with inverse `Real.toNNReal`. `NNReal.coeOpenPartialHomeomorph` is this chart, with its
-value, inverse, source and target as `simp` lemmas. It is the chart of `ℝ≥0` near a positive
+value, inverse, source and target as `simp` and `mfld_simps` lemmas. It is the chart of `ℝ≥0` near a positive
 point, where the half-line looks like the line.
 -/
 
@@ -40,20 +40,20 @@ def coeOpenPartialHomeomorph : OpenPartialHomeomorph ℝ≥0 ℝ where
   continuousOn_toFun := NNReal.continuous_coe.continuousOn
   continuousOn_invFun := continuous_real_toNNReal.continuousOn
 
-@[simp]
+@[simp, mfld_simps]
 theorem coe_coeOpenPartialHomeomorph : ⇑coeOpenPartialHomeomorph = ((↑) : ℝ≥0 → ℝ) :=
   (rfl)
 
-@[simp]
+@[simp, mfld_simps]
 theorem coe_coeOpenPartialHomeomorph_symm :
     ⇑coeOpenPartialHomeomorph.symm = Real.toNNReal :=
   (rfl)
 
-@[simp]
+@[simp, mfld_simps]
 theorem coeOpenPartialHomeomorph_source : coeOpenPartialHomeomorph.source = Ioi 0 :=
   (rfl)
 
-@[simp]
+@[simp, mfld_simps]
 theorem coeOpenPartialHomeomorph_target : coeOpenPartialHomeomorph.target = Ioi 0 :=
   (rfl)
 
