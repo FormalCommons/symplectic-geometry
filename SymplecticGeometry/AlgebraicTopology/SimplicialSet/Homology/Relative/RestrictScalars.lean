@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Restri
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RelativeClass
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.MapCoefficients
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
+import TauCeti.Algebra.Homology.ModuleCat.Basic
 import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Relative.Basic
 
 /-!
@@ -63,7 +64,9 @@ sets.
 * `SSetPair.intCastCyclesMap k P n : Zₙ(P; ℤ) ⟶ F (Zₙ(P; k))`: the induced map on relative
   cycles, which `SSetPair.intCastCyclesMap_iCycles` relates to `SSetPair.intCastChainMap`.
 * `SSetPair.intCastHomologyMap k P n : Hₙ(P; ℤ) ⟶ F (Hₙ(P; k))`: the induced map on relative
-  homology, with `SSetPair.homologyπ_intCastHomologyMap` on classes of relative cycles,
+  homology, with `SSetPair.homologyπ_intCastHomologyMap` on classes of relative cycles (and
+  `SSetPair.intCastHomologyMap_homologyπ_of_intCastChainMap_f_iCycles_eq` for a cycle over `k`
+  whose chain is the cast of an integral one),
   `SSetPair.relClass_intCastHomologyMap` on relative classes of simplices and
   `SSetPair.intCastHomologyMap_naturality` for maps of pairs.
 
@@ -244,18 +247,12 @@ theorem restrictScalarsHomologyMap_naturality {P Q : SSetPair.{u}} (h : P ⟶ Q)
     SSetPair.homologyMap h M n ≫ restrictScalarsHomologyMap f g Q n =
       restrictScalarsHomologyMap f g P n ≫
         (ModuleCat.restrictScalars f).map (SSetPair.homologyMap h N n) := by
-  have hc : SSetPair.chainComplexMap h M ≫ restrictScalarsChainMap f g Q =
-      restrictScalarsChainMap f g P ≫
-        ((ModuleCat.restrictScalars f).mapHomologicalComplex _).map
-          (SSetPair.chainComplexMap h N) := by
-    ext n : 1
-    rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
-      Functor.mapHomologicalComplex_map_f, chainComplexMap_f_restrictScalarsChainMap]
-  rw [restrictScalarsHomologyMap_def, restrictScalarsHomologyMap_def,
-    ← HomologicalComplex.homologyMap_comp_assoc, hc, HomologicalComplex.homologyMap_comp_assoc]
-  exact congrArg (_ ≫ ·)
-    (((ModuleCat.restrictScalars f).mapHomologicalComplexCompHomologyFunctorIso _ n).hom.naturality
-      (SSetPair.chainComplexMap h N))
+  rw [restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    SSetPair.homologyMap_coefficient_naturality_assoc, Category.assoc]
+  congr 1
+  rw [Iso.eq_inv_comp, ← homologyMapCoefficientsIso_hom_naturality_assoc, Iso.hom_inv_id,
+    Category.comp_id]
 
 section Iso
 
@@ -472,6 +469,24 @@ theorem homologyπ_intCastHomologyMap (P : SSetPair.{w}) (n : ℕ) :
         (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
           ((P.chainComplex (ModuleCat.of k k)).homologyπ n) := by
   rw [intCastHomologyMap_def, homologyπ_restrictScalarsHomologyMap, intCastCyclesMap_def]
+
+/-- If the cast to `k` of the underlying chain of an integral relative cycle `z` is the underlying
+chain of a relative cycle `c` over `k`, then the map casting integral relative homology to `k`
+sends the class of `z` to the class of `c`. -/
+theorem intCastHomologyMap_homologyπ_of_intCastChainMap_f_iCycles_eq {P : SSetPair.{w}} {n : ℕ}
+    {z : (P.chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).cycles n}
+    {c : (P.chainComplex (ModuleCat.of k k)).cycles n}
+    (h : (intCastChainMap k P).f n ((P.chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).iCycles n z) =
+      (P.chainComplex (ModuleCat.of k k)).iCycles n c) :
+    intCastHomologyMap k P n ((P.chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ n z) =
+      (P.chainComplex (ModuleCat.of k k)).homologyπ n c := by
+  refine (ConcreteCategory.congr_hom (homologyπ_intCastHomologyMap (k := k) P n) z).trans
+    ((ConcreteCategory.comp_apply _ _ _).trans ?_)
+  refine (ModuleCat.restrictScalars.map_apply _ _ _).trans (congrArg _ ?_)
+  refine HomologicalComplex.moduleCat_iCycles_injective (P.chainComplex (ModuleCat.of k k)) n ?_
+  rw [← h]
+  exact (ModuleCat.restrictScalars.map_apply _ _ _).symm.trans
+    (intCastCyclesMap_iCycles_apply (k := k) P n z)
 
 /-- The map casting integral relative homology to `k` sends the integral relative class of an
 `(n + 1)`-simplex `s` whose faces lie in the subcomplex to the relative class of `s` over `k`,

@@ -413,7 +413,7 @@ Under `Topology/ImplicitAtlas/`:
   orientation data with lines `line s ⊗ o_ℝ`, here `line s` since the
   lines are ungraded; with `coe_stratum_boundaryStratification` and
   `coe_baseStratum_boundaryStratification`.
-- `CellLike/Complex.lean`. `stratumVirtualComplex σ s` (the pushforward to
+- `CellLike/Complex.lean`. `stratumVirtualComplex o hΓ B s` (the pushforward to
   `X` of the virtual complex of `σ.restrictAtlas s`, tensored with the line),
   `stratumVirtualComplexMap` for $s<t$, $\dim t=\dim s+1$,
   `stratumVirtualComplexMap_comp` (the vanishing of the square), the double
@@ -422,7 +422,7 @@ Under `Topology/ImplicitAtlas/`:
   over `s` of the degree-$q$ pieces), and
   `isHomotopyKSheaf_stratifiedVirtualComplex`.
 - `CellLike/Sign.lean`. The locally constant identifications of the top
-  lines on the deformation spaces, `topLineSign`, with its compatibility with
+  lines on the deformation spaces, `deformationTopLineSign`, with its compatibility with
   the comparison maps and the restrictions in `K`; the multiplication of
   invariant chains by a locally constant `k`-valued function, as a chain
   map, at its natural generality in the namespace of Tau Ceti's file.
