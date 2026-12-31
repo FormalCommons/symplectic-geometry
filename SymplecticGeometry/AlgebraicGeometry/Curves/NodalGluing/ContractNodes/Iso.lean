@@ -87,7 +87,8 @@ theorem contractClassEquiv_symm_contractClass (e : Iso I n d d')
     (h : ∀ f, e.edgeEquiv f ∈ S' ↔ f ∈ S) (j : ι') :
     (e.contractClassEquiv h).symm (d'.contractClass S' j) =
       d.contractClass S (e.vertexEquiv.symm j) := by
-  rw [Equiv.symm_apply_eq, contractClassEquiv_contractClass, Equiv.apply_symm_apply]
+  rw [contractClassEquiv, FlagPairData.contractClass_def, FlagPairData.contractClass_def,
+    SerreGraph.Iso.collapse_equivV_symm_collapseVertex, toSerreGraphIso_equivV]
 
 /-- The inverse of the bijection of classes induced by `e` is the one induced by `e.symm`. -/
 theorem contractClassEquiv_symm (e : Iso I n d d') (h : ∀ f, e.edgeEquiv f ∈ S' ↔ f ∈ S) :
@@ -97,6 +98,28 @@ theorem contractClassEquiv_symm (e : Iso I n d d') (h : ∀ f, e.edgeEquiv f ∈
   ext c
   obtain ⟨j, rfl⟩ := d'.contractClass_surjective S' c
   rw [contractClassEquiv_symm_contractClass, contractClassEquiv_contractClass, vertexEquiv_symm]
+
+/-- The identity isomorphism induces the identity bijection of classes. -/
+@[simp]
+theorem contractClassEquiv_refl (h : ∀ f, (Iso.refl I n d).edgeEquiv f ∈ S ↔ f ∈ S) :
+    (Iso.refl I n d).contractClassEquiv h = Equiv.refl _ := by
+  ext c
+  obtain ⟨i, rfl⟩ := d.contractClass_surjective S c
+  rw [contractClassEquiv_contractClass, vertexEquiv_refl, Equiv.refl_apply, Equiv.refl_apply]
+
+/-- The bijection of classes induced by a composite isomorphism is the composite of the induced
+bijections. -/
+theorem contractClassEquiv_trans {ι'' Flag'' : Type*} {X'' : ι'' → Type*}
+    [∀ i, TopologicalSpace (X'' i)] [∀ i, ChartedSpace H (X'' i)] [∀ i, ConnectedSpace (X'' i)]
+    {d'' : FlagPairData ι'' Flag'' X''} {S'' : Set Flag''} (e : Iso I n d d')
+    (e' : Iso I n d' d'') (h : ∀ f, e.edgeEquiv f ∈ S' ↔ f ∈ S)
+    (h' : ∀ f, e'.edgeEquiv f ∈ S'' ↔ f ∈ S') (h'' : ∀ f, (e.trans e').edgeEquiv f ∈ S'' ↔ f ∈ S) :
+    (e.trans e').contractClassEquiv h'' =
+      (e.contractClassEquiv h).trans (e'.contractClassEquiv h') := by
+  ext c
+  obtain ⟨i, rfl⟩ := d.contractClass_surjective S c
+  rw [contractClassEquiv_contractClass, Equiv.trans_apply, contractClassEquiv_contractClass,
+    contractClassEquiv_contractClass, vertexEquiv_trans, Equiv.trans_apply]
 
 end Iso
 

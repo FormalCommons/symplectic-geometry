@@ -259,6 +259,15 @@ theorem collapse_equivV_collapseVertex (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE 
     (φ.collapse hS hT hφ).equivV (Γ.collapseVertex S hS a) = Δ.collapseVertex T hT (φ.equivV a) :=
   collapseLift_collapseVertex hS _ _ a
 
+/-- The inverse of the induced isomorphism of collapses sends the class of `b` to the class of
+`φ.equivV.symm b`. -/
+@[simp]
+theorem collapse_equivV_symm_collapseVertex (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S)
+    (b : Δ.V) :
+    (φ.collapse hS hT hφ).equivV.symm (Δ.collapseVertex T hT b) =
+      Γ.collapseVertex S hS (φ.equivV.symm b) := by
+  rw [Equiv.symm_apply_eq, collapse_equivV_collapseVertex, Equiv.apply_symm_apply]
+
 /-- The induced isomorphism of collapses acts on the remaining darts as `φ.equivE`. -/
 @[simp]
 theorem collapse_equivE_val (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S)
@@ -271,11 +280,35 @@ theorem collapse_symm (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈
       φ.symm.collapse hT hS fun e ↦ by rw [← hφ, symm_equivE, Equiv.apply_symm_apply] := by
   refine Iso.ext (fun x ↦ ?_) fun e ↦ ?_
   · obtain ⟨b, rfl⟩ := Δ.collapseVertex_surjective T hT x
-    rw [symm_equivV, Equiv.symm_apply_eq, collapse_equivV_collapseVertex,
-      collapse_equivV_collapseVertex, symm_equivV, Equiv.apply_symm_apply]
+    rw [symm_equivV, collapse_equivV_symm_collapseVertex, collapse_equivV_collapseVertex,
+      symm_equivV]
   · rw [symm_equivE, Equiv.symm_apply_eq]
     exact Subtype.ext (by
       rw [collapse_equivE_val, collapse_equivE_val, symm_equivE, Equiv.apply_symm_apply])
+
+/-- The identity isomorphism induces the identity isomorphism of the collapse. -/
+@[simp]
+theorem collapse_refl (h : ∀ e, (Iso.refl Γ).equivE e ∈ S ↔ e ∈ S) :
+    (Iso.refl Γ).collapse hS hS h = Iso.refl _ := by
+  refine Iso.ext (fun x ↦ ?_) fun e ↦ Subtype.ext ?_
+  · obtain ⟨a, rfl⟩ := Γ.collapseVertex_surjective S hS x
+    rw [collapse_equivV_collapseVertex, refl_equivV, refl_equivV, Equiv.refl_apply,
+      Equiv.refl_apply]
+  · rw [collapse_equivE_val, refl_equivE, refl_equivE, Equiv.refl_apply, Equiv.refl_apply]
+
+/-- The isomorphism of collapses induced by a composite is the composite of the induced
+isomorphisms. -/
+theorem collapse_trans {Θ : SerreGraph} {U : Set Θ.E} (hU : ∀ e ∈ U, Θ.rev e ∈ U) (φ : Γ.Iso Δ)
+    (ψ : Δ.Iso Θ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S) (hψ : ∀ e, ψ.equivE e ∈ U ↔ e ∈ T)
+    (h : ∀ e, (φ.trans ψ).equivE e ∈ U ↔ e ∈ S) :
+    (φ.trans ψ).collapse hS hU h = (φ.collapse hS hT hφ).trans (ψ.collapse hT hU hψ) := by
+  refine Iso.ext (fun x ↦ ?_) fun e ↦ Subtype.ext ?_
+  · obtain ⟨a, rfl⟩ := Γ.collapseVertex_surjective S hS x
+    rw [trans_equivV, Equiv.trans_apply, collapse_equivV_collapseVertex,
+      collapse_equivV_collapseVertex, collapse_equivV_collapseVertex, trans_equivV,
+      Equiv.trans_apply]
+  · rw [trans_equivE, Equiv.trans_apply, collapse_equivE_val, collapse_equivE_val,
+      collapse_equivE_val, trans_equivE, Equiv.trans_apply]
 
 end Iso
 
