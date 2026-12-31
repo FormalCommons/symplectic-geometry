@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.BoundaryPointChains
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.AlongRestrict
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The map to the homotopy cofiber at a boundary point, on the chains of the boundary
@@ -126,9 +127,9 @@ theorem stratifiedChainsToHomotopyCofiber_f_comp_fstX (n : ℕ) :
       rw [stratifiedChainsι_stratifiedChainsToHomotopyCofiber_f_one_of_exists_assoc _ _ _ _ _ _ _
           _ _ _ _ _ _ hsB, HomologicalComplex.homotopyCofiber.inlX_fstX, Category.comp_id,
         stratifiedChainsι_stratifiedChainsRestrict_f_of_le_assoc L d h hT p _ s 1 n n (n + 1) rfl
-          hs hn 0 rfl hsT, Preadditive.zsmul_comp, smul_smul, one_mul, ← mul_pow, neg_one_mul,
-        neg_neg, one_pow, one_smul, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
-        stratifiedChainsι_stratifiedChainsToPointCompl_f_zero_assoc,
+          hs hn 0 rfl hsT, Preadditive.zsmul_comp, one_mul,
+        TauCeti.neg_one_pow_smul_neg_one_pow_smul, Category.assoc, Category.assoc,
+        Iso.inv_hom_id_assoc, stratifiedChainsι_stratifiedChainsToPointCompl_f_zero_assoc,
         ← HomologicalComplex.comp_f,
         stratumChainsToPair_comp_boundaryPointChainsIsoOfPreimageEq_hom hT,
         HomologicalComplex.comp_f, ← HomologicalComplex.comp_f_assoc, Iso.inv_hom_id,
