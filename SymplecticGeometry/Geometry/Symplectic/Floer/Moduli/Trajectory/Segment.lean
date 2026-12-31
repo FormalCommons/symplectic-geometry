@@ -741,7 +741,7 @@ variable (D) in
 theorem segmentIso_refl (h : a < b) :
     segmentIso a b (AuxiliaryIso.refl _ _ D.toTreeCurve.markingSumEmpty) h a b h rfl rfl =
       AuxiliaryIso.refl _ _ _ :=
-  AuxiliaryIso.ext fun x ↦ D.injective_segmentIncl h (by simp)
+  TreeCurve.Iso.restrict_refl ..
 
 /-- **The restriction of a composite to a segment is the composite of the restrictions.** -/
 theorem segmentIso_trans (e : D.toTreeCurve.Iso D'.toTreeCurve)
@@ -750,15 +750,14 @@ theorem segmentIso_trans (e : D.toTreeCurve.Iso D'.toTreeCurve)
     (h'' : a'' < b'') (ha' : (a'' : ℕ) = a') (hb' : (b'' : ℕ) = b') :
     segmentIso a b (e.trans e') h a'' b'' h'' (ha'.trans ha) (hb'.trans hb) =
       (segmentIso a b e h a' b' h' ha hb).trans (segmentIso a' b' e' h' a'' b'' h'' ha' hb') :=
-  AuxiliaryIso.ext fun x ↦ D''.injective_segmentIncl h'' (by simp)
+  TreeCurve.Iso.restrict_trans ..
 
 /-- **The restriction of an inverse to a segment is the inverse of the restriction.** -/
 @[simp]
 theorem segmentIso_symm (e : D.toTreeCurve.Iso D'.toTreeCurve) (h : a < b)
     {a' b' : Fin (D'.length + 2)} (h' : a' < b') (ha : (a : ℕ) = a') (hb : (b : ℕ) = b') :
     segmentIso a' b' e.symm h' a b h ha hb = (segmentIso a b e h a' b' h' ha.symm hb.symm).symm :=
-  AuxiliaryIso.ext fun y ↦ EquivLike.injective (segmentIso a b e h a' b' h' ha.symm hb.symm) <|
-    D'.injective_segmentIncl h' (by simp)
+  TreeCurve.Iso.restrict_symm ..
 
 end TrajectoryDomain
 
