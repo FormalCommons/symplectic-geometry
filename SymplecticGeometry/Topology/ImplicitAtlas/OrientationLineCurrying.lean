@@ -247,7 +247,6 @@ theorem whiskerLeft_map_comp_orientationSplittingKoszulTensorDualNatIso_hom_app
     LinearMap.ext fun x ↦ toContinuousLinearEquiv_apply _ _ x
   have hdet := congrArg SignType.sign (det_externalPi_sdiff_mul ρ h g)
   rw [sign_mul] at hdet
-  let := MonoidalPreadditive.monoidalLinearInt (C := ModuleCat.{w} k)
   -- `λ⁻¹` is multiplication by the sign of the determinant on `E_(B∖I)`.
   rw [dualOrientationLine_map_eq_sign_det_smul, dualOrientationLine_map_eq_sign_det_smul,
     LinearEquiv.ofHom_baseChange_orientationModuleEquiv_symm_eq_sign_det_smul, hL,
