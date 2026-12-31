@@ -150,8 +150,7 @@ include h hp hq in
 `SymplecticGeometry.map_span_mtangentConeAt_level_le_negGradientFlow_levelCrossingTime`, for a
 Morse–Smale gradient and nondegenerate `p` and `q`, the tangent space of the level slice at `z`
 meets the kernel of the derivative of the map to the level `{f = c'}` only in `0`. -/
-theorem disjoint_span_mtangentConeAt_level_ker_mfderiv (hpq : p ≠ q)
-    (hc' : f q < c' ∧ c' < f p)
+theorem disjoint_span_mtangentConeAt_level_ker_mfderiv (hc' : f q < c' ∧ c' < f p)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
     Disjoint (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
@@ -161,6 +160,7 @@ theorem disjoint_span_mtangentConeAt_level_ker_mfderiv (hpq : p ≠ q)
         (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y) z :
         E →L[ℝ] E).toLinearMap.ker := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hpq : p ≠ q := ne_of_apply_ne f (hc'.1.trans hc'.2).ne'
   rw [ker_mfderiv_negGradientFlow_levelCrossingTime g hf hz.1 hc',
     h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz]
   -- `df_z` vanishes on the slice but not on the velocity `-∇f z`.
@@ -173,13 +173,13 @@ theorem disjoint_span_mtangentConeAt_level_ker_mfderiv (hpq : p ≠ q)
     norm_eq_zero] at h0
 
 /-- **The flow between two level slices on tangent spaces.** Let the negative gradient of `f` be
-Morse–Smale, `p ≠ q` nondegenerate critical points, `f q < c' < f p`, and `z` a point of the level
-slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`. The derivative at `z` of the map
+Morse–Smale, `p` and `q` nondegenerate critical points, `f q < c' < f p`, and `z` a point of
+the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`. The derivative at `z` of the map
 `y ↦ φ (Flow.levelCrossingTime φ f c' y) y`, which follows each orbit of the negative gradient
 flow `φ` to the level `{f = c'}`, restricts to a linear isomorphism from the tangent space of
 this slice at `z` onto that of `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c'}` at the image of `z`
 (`SymplecticGeometry.IsMorseSmaleGradient.coe_levelSliceTangentEquiv_apply`). -/
-noncomputable def levelSliceTangentEquiv (hpq : p ≠ q) (hc' : f q < c' ∧ c' < f p)
+noncomputable def levelSliceTangentEquiv (hc' : f q < c' ∧ c' < f p)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
     Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
@@ -189,6 +189,7 @@ noncomputable def levelSliceTangentEquiv (hpq : p ≠ q) (hc' : f q < c' ∧ c' 
         ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
           f ⁻¹' {c'})
         (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z)) :=
+  have hpq : p ≠ q := ne_of_apply_ne f (hc'.1.trans hc'.2).ne'
   let L : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
         ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
           f ⁻¹' {c}) z) →ₗ[ℝ]
@@ -202,7 +203,7 @@ noncomputable def levelSliceTangentEquiv (hpq : p ≠ q) (hc' : f q < c' ∧ c' 
     (Submodule.map_le_iff_le_comap.1
       (map_span_mtangentConeAt_level_le_negGradientFlow_levelCrossingTime hf hc' hz))
   have hinj : Function.Injective L := (LinearMap.injective_restrict_iff _).2
-    (h.disjoint_span_mtangentConeAt_level_ker_mfderiv hf hp hq hpq hc' hz)
+    (h.disjoint_span_mtangentConeAt_level_ker_mfderiv hf hp hq hc' hz)
   L.linearEquivOfInjective hinj
     (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_eq hf hp hq hpq hz
       (hf.continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet hc' hz.1))
@@ -210,13 +211,13 @@ noncomputable def levelSliceTangentEquiv (hpq : p ≠ q) (hc' : f q < c' ∧ c' 
 /-- `SymplecticGeometry.IsMorseSmaleGradient.levelSliceTangentEquiv` is the derivative at `z` of
 the map `y ↦ φ (Flow.levelCrossingTime φ f c' y) y` on the tangent vectors of the level slice. -/
 @[simp]
-theorem coe_levelSliceTangentEquiv_apply (hpq : p ≠ q) (hc' : f q < c' ∧ c' < f p)
+theorem coe_levelSliceTangentEquiv_apply (hc' : f q < c' ∧ c' < f p)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c})
     (u : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
       ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
         f ⁻¹' {c}) z)) :
-    (h.levelSliceTangentEquiv hf hp hq hpq hc' hz u : E) =
+    (h.levelSliceTangentEquiv hf hp hq hc' hz u : E) =
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun y ↦ negGradientFlow g hf
         (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y) z (u : E) :=
   (rfl)
@@ -307,8 +308,7 @@ private theorem exists_linearEquiv_extend_levelSliceTangentEquiv (hc' : f q < c'
           (hf.continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet hc' hz.1).1 ∧
       Submodule.inclusion
           (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf (c := c')) ∘ₗ
-          (h.levelSliceTangentEquiv hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hc'
-            hz).toLinearMap =
+          (h.levelSliceTangentEquiv hf hp hq hc' hz).toLinearMap =
         e.toLinearMap ∘ₗ
           Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) ∧
       ∀ x : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
@@ -356,7 +356,7 @@ private theorem exists_linearEquiv_extend_levelSliceTangentEquiv (hc' : f q < c'
       Flow.spanMTangentConeAtEquiv_apply, hxz, mfderiv_negGradientFlow_apply_neg_mgradient]
     -- The two sides differ only in the instances of the scalar action on the tangent space.
     rfl
-  set L' := h.levelSliceTangentEquiv hf hp hq hpq hc' hz
+  set L' := h.levelSliceTangentEquiv hf hp hq hc' hz
   -- On the tangent space of the slice, where `df_z` vanishes, `e` is the derivative of the map to
   -- the level.
   have h₁ : Submodule.inclusion
@@ -393,7 +393,7 @@ theorem orientation_map_levelSliceTangentEquiv (hc' : f q < c' ∧ c' < f p)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
     Orientation.map (Fin k)
-        (h.levelSliceTangentEquiv hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hc' hz)
+        (h.levelSliceTangentEquiv hf hp hq hc' hz)
         (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz) =
       h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁
         (hf.continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet hc' hz.1) := by
@@ -402,7 +402,7 @@ theorem orientation_map_levelSliceTangentEquiv (hc' : f q < c' ∧ c' < f p)
   have hw := hf.continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet hc' hz.1
   obtain ⟨e, he, h₁, hX⟩ := h.exists_linearEquiv_extend_levelSliceTangentEquiv hf hp hq op oq hk₁
     hc' hz
-  set L' := h.levelSliceTangentEquiv hf hp hq hpq hc' hz
+  set L' := h.levelSliceTangentEquiv hf hp hq hc' hz
   have hexz := h.exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion hf hp hq hpq hz
   have hexw := h.exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion hf hp hq hpq hw
   -- Read through `-df`, `e` multiplies by `r = ‖∇f w‖² / ‖∇f z‖² > 0`.
@@ -485,7 +485,6 @@ theorem orientation_map_mfderiv_negGradientFlowLevelSliceDiffeomorph (hn : 1 ≤
         (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ y.property) =
       h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁
         (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hc hc' hι hι' y).property := by
-  have hpq := ne_of_manifoldMorseIndex_eq_add_one_add hk₁
   have hn0 : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
   set Ψ := negGradientFlowLevelSliceDiffeomorph g hf hn hfn hc hc' hι hι'
   -- `Ψ` read in `M` is the map `ψ` to the level `{f = c'}`, so by the chain rule the derivative of
@@ -520,9 +519,9 @@ theorem orientation_map_mfderiv_negGradientFlowLevelSliceDiffeomorph (hn : 1 ≤
           (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ y.property) =
         h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hmem := by
     subst hw
-    rw [show B = h.levelSliceTangentEquiv hf hp hq hpq hc' y.property from
+    rw [show B = h.levelSliceTangentEquiv hf hp hq hc' y.property from
       LinearEquiv.ext fun u ↦ Subtype.ext ((hB u).trans
-        (h.coe_levelSliceTangentEquiv_apply hf hp hq hpq hc' y.property u).symm)]
+        (h.coe_levelSliceTangentEquiv_apply hf hp hq hc' y.property u).symm)]
     exact h.orientation_map_levelSliceTangentEquiv hf hp hq op oq hk₁ hc' y.property
   refine key _ (coe_negGradientFlowLevelSliceDiffeomorph_apply g hf hn hfn hc hc' hι hι' y).symm
     _ _ fun u ↦ ?_
