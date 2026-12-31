@@ -18,9 +18,12 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.
 public import TauCeti.Topology.Homeomorph.Action
 public import TauCeti.Topology.IsLocalHomeomorph.Basic
 import Mathlib.CategoryTheory.Monoidal.Mon
+import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
+import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Projective
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.OrientationModule
+import TauCeti.AlgebraicTopology.Cohomology.Local.Basic
 
 /-!
 # The cross product with the orientation line of a vector space, at any point
@@ -65,6 +68,16 @@ the cross product of chain complexes with a generator is bijective
 (`TauCeti.bijective_homologyCross_tmul_singularChainComplex_complSingleton`), and the shuffle map
 of the product of pairs is a quasi-isomorphism because both subspaces are open
 (`TopCat.quasiIso_shufflePair_of_isOpen`).
+
+Below the chart dimension the local homology of the product along `{x} × T` vanishes:
+`H_j(X × Y, X × Y ∖ {x} × T; k) = 0` for `j < dim E`
+(`SymplecticGeometry.isZero_localHomology_singleton_prod_of_lt_finrank`). The local homology of
+`X` at `x` is projective in every degree (`TauCeti.projective_singularHomology_complSingleton`),
+and `{x}ᶜ` and `Tᶜ` are open, so the Künneth map of the pairs
+(`TopCat.singularHomologyKunnethRelPair`) is an isomorphism
+(`TopCat.isIso_singularHomologyKunnethRelPair_of_projective_left`); in degree `j` each of its
+summands has a factor `Hₚ(X, X ∖ {x}; k)` with `p < dim E`, which is zero
+(`TauCeti.isZero_singularHomology_complSingleton_of_ne`).
 
 The map is natural in `Y`: for a continuous map `g : Y → Y'` with `g ⁻¹' {y'} ⊆ {y}`, the map of
 local homology induced by `id × g` after the cross product at `y` is the cross product at `y'`
@@ -427,6 +440,34 @@ theorem bijective_localHomologyLinearCrossProd {E : Type w} [NormedAddCommGroup 
   rw [localHomologyLinearCrossProd_def, localHomologyMulCross_def,
     ← TopPair.prodComplIso_hom]
   exact hcoeff.comp (hpair.comp hcross)
+
+/-- **Local homology along a point with a chart times a closed set vanishes below the chart
+dimension.** Let `x` be a point of a `T₁` space `X` with a chart to a finite-dimensional real
+normed space `E`, and `T` a closed subset of a space `Y`. Then the local homology
+`H_j(X × Y, X × Y ∖ {x} × T; k)` is zero for every `j < dim E`. -/
+theorem isZero_localHomology_singleton_prod_of_lt_finrank {E : Type w} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [T1Space X] (φ : OpenPartialHomeomorph X E) {x : X}
+    (hx : x ∈ φ.source) {T : Set Y} (hT : IsClosed T) {j : ℕ} (hj : j < finrank ℝ E) :
+    IsZero (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} ×ˢ T) j) := by
+  let R := 𝟙_ (ModuleCat.{w} k)
+  -- The local homology of `X` at `x` is projective in every degree.
+  have (p : ℕ) :
+      Projective ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularHomology R p) :=
+    projective_singularHomology_complSingleton R φ hx p
+  have := TopCat.isIso_singularHomologyKunnethRelPair_of_projective_left (TopCat.of X)
+    (TopCat.of Y) {x}ᶜ Tᶜ R R (by
+      rw [(TopCat.isOpen_subtypeVal_preimage_preimage_fst_union
+          isClosed_singleton.isOpen_compl).interior_eq,
+        (TopCat.isOpen_subtypeVal_preimage_preimage_snd_union hT.isOpen_compl).interior_eq]
+      exact Set.eq_univ_of_forall fun z ↦ z.property) j
+  -- Every summand `Hₚ(X, X ∖ {x}; k) ⊗ H_q(Y, Y ∖ T; k)` with `p + q = j` has `p < dim E`.
+  have hpair := (GradedObject.Monoidal.isZero_tensorObj_of_isZero_left _ _ fun p q h ↦
+    isZero_singularHomology_complSingleton_of_ne R φ hx rfl (by omega)).of_iso
+      (asIso
+        (TopCat.singularHomologyKunnethRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ Tᶜ R R j)).symm
+  -- Pass to the complement of `{x} × T`, and change coefficients along the unitor `k ⊗ k ≅ k`.
+  exact hpair.of_iso (TopPair.singularHomologyMapIso (R ⊗ R) (TopPair.prodComplIso {x} T) j ≪≫
+    TopPair.singularHomologyCoefficientIso (λ_ R) _ j).symm
 
 /-- **The cross product of local homology with coefficients in `k` is bijective** at a point `x`
 of a `T₁` space `X` with a chart to a finite-dimensional real normed space `E` and at any point

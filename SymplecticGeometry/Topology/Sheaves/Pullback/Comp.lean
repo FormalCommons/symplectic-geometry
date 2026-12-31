@@ -113,7 +113,9 @@ identification (`cancel_mono`).
   by the comparison maps of `g` and of `f`, is the comparison map of `f ≫ g`; with it,
   `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom` gives
   `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom` for a pushforward along a
-  composite `f ≫ g` with `f` inducing.
+  composite `f ≫ g` with `f` inducing, with its form
+  `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph` for a
+  homeomorphism through `TopCat.Sheaf.stalkIsoOfHomeomorph`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_comp`: associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`, as
   an isomorphism of functors, with its component `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_id_comp` and `TopCat.Sheaf.pullbackCompIsoOfEq_comp_id`: its
@@ -124,7 +126,9 @@ identification (`cancel_mono`).
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_id`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
-  composite functors unfolded.
+  composite functors unfolded, and `TopCat.Sheaf.map_pullbackCompIsoOfEq_hom_naturality` and
+  `TopCat.Sheaf.map_pullbackCompIsoOfEq_inv_naturality`: the same mapped through a functor out of
+  the sheaves on `X`, such as `CategoryTheory.sheafCompose`.
 * `TopCat.Sheaf.pullback_map_pullback_map_eq_hom_app_comp` and
   `TopCat.Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map`: the same, solved for
   `f^* g^* φ` and for `h^* φ`.
@@ -659,6 +663,28 @@ theorem stalkFunctor_map_pushforward_comp_map_comp_iso_hom {f : X ⟶ Y}
     (stalkFunctor_map_pushforward_map_comp_iso_hom hf α S x))).trans ?_
   exact stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward_assoc f g G x _
 
+omit [HasLimits A] in
+/-- The form of `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom` for a
+homeomorphism `φ : X ≃ₜ Y`, through `TopCat.Sheaf.stalkIsoOfHomeomorph`. Write `ψ` for
+`(TopCat.isoOfHomeo φ).hom`. For an isomorphism `α : ψ_* F ≅ G'`, a continuous map `g : Y ⟶ Z` and
+a morphism of sheaves `S : G ⟶ F` on `X`, the stalk map at `g (ψ x)` of `(ψ ≫ g)_* S`, followed by
+`pushforwardComp A ψ g` at `F` and by `g_* α`, then by the comparison map of `g` at `ψ x`, is the
+comparison map of `ψ ≫ g` at `x`, followed by the stalk map of `S` at `x`, `stalkIsoOfHomeomorph`
+of `α` at `x`, and the identification of the stalks of `G'` at `φ x` and at `ψ x`. -/
+theorem stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph (φ : X ≃ₜ Y) (g : Y ⟶ Z)
+    {F G : X.Sheaf A} {G' : Y.Sheaf A} (α : (pushforward A (isoOfHomeo φ).hom).obj F ≅ G')
+    (S : G ⟶ F) (x : X) :
+    (Presheaf.stalkFunctor A (g ((isoOfHomeo φ).hom x))).map
+          ((pushforward A ((isoOfHomeo φ).hom ≫ g)).map S ≫
+            (pushforwardComp A (isoOfHomeo φ).hom g).hom.app F ≫
+            (pushforward A g).map α.hom).hom ≫
+        G'.presheaf.stalkPushforward A g ((isoOfHomeo φ).hom x) =
+      G.presheaf.stalkPushforward A ((isoOfHomeo φ).hom ≫ g) x ≫
+        (Presheaf.stalkFunctor A x).map S.hom ≫ (stalkIsoOfHomeomorph φ α x).hom ≫
+        eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
+  (stalkFunctor_map_pushforward_comp_map_comp_iso_hom (isInducing_of_isIso _) g α S x).trans
+    (whisker_eq _ (whisker_eq _ (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x _).symm))
+
 /-- Associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`. For continuous maps `f : W ⟶ X`,
 `g : X ⟶ Y` and `h : Y ⟶ Z` and factorizations `g ≫ h = k`, `f ≫ k = l`, `f ≫ g = m` and
 `m ≫ h = l`, the two isomorphisms `h^* ⋙ g^* ⋙ f^* ≅ l^*` of functors, one through `h^* ⋙ m^*`
@@ -711,6 +737,29 @@ theorem pullbackCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X �
     (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' =
       (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
   (pullbackCompIsoOfEq A e).inv.naturality φ
+
+/-- `pullbackCompIsoOfEq_hom_naturality` mapped through a functor `G` out of the sheaves on `X`,
+such as `CategoryTheory.sheafCompose` for a functor of the coefficients, with `G` of each
+composite split, the form in which `rw` finds it after `G` has been distributed over a
+composite. -/
+@[reassoc]
+theorem map_pullbackCompIsoOfEq_hom_naturality {B : Type*} [Category B] (G : X.Sheaf A ⥤ B)
+    {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z} (e : f ≫ g = h) {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    G.map ((pullback A f).map ((pullback A g).map φ)) ≫
+        G.map ((pullbackCompIsoOfEq A e).hom.app F') =
+      G.map ((pullbackCompIsoOfEq A e).hom.app F) ≫ G.map ((pullback A h).map φ) := by
+  simp only [← G.map_comp, pullbackCompIsoOfEq_hom_naturality]
+
+/-- `pullbackCompIsoOfEq_inv_naturality` mapped through a functor `G` out of the sheaves on `X`,
+such as `CategoryTheory.sheafCompose` for a functor of the coefficients, with `G` of each
+composite split. -/
+@[reassoc]
+theorem map_pullbackCompIsoOfEq_inv_naturality {B : Type*} [Category B] (G : X.Sheaf A ⥤ B)
+    {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z} (e : f ≫ g = h) {F F' : Z.Sheaf A} (φ : F ⟶ F') :
+    G.map ((pullback A h).map φ) ≫ G.map ((pullbackCompIsoOfEq A e).inv.app F') =
+      G.map ((pullbackCompIsoOfEq A e).inv.app F) ≫
+        G.map ((pullback A f).map ((pullback A g).map φ)) := by
+  simp only [← G.map_comp, pullbackCompIsoOfEq_inv_naturality]
 
 /-- For `f ≫ g = h`, the inverse image `f^* g^* φ` of a morphism of sheaves `φ` is its inverse
 image `h^* φ`, conjugated by the identification `f^* g^* ≅ h^*` of
