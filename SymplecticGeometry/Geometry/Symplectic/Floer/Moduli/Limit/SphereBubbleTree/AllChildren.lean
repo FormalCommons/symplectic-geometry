@@ -298,7 +298,7 @@ private theorem exists_levels_of_join {T : BubbleLevelTree 0} {u : T.ι → OneP
         rfl
       · subst hΦ
         exact .inr (.inr ((((C.isConstRescaledLevel_ιP k x).of_comp hφ₁.injective Option.some
-          hZ).comp_strictMono hφ').map_isLevelMap (hfull_none hi).toIsLevelMap))
+          hZ).comp_strictMono hφ').map_isFullSubtreeEmbedding (hfull_none hi)))
     · refine .inr (.inl ⟨k, j, ?_⟩)
       rw [hιK_not k k.property]
       rfl

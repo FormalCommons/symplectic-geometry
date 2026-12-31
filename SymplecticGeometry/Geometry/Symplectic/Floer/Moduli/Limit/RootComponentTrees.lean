@@ -189,8 +189,9 @@ are full subtrees through embeddings `ιS l` (`BubbleLevelTree.IsFullSubtreeEmbe
 
 The trees `T` and `L` are read along `Ψ` (`SmoothTwoForm.BubbleTreeSpheres.compStrictMono`,
 `SphereBubbleTreeLimit.compStrictMono`) before that theorem is applied; the levels of the trees of
-the components are carried into the tree by `BubbleLevelTree.IsConstRescaledLevel.map_isLevelMap`,
-and those of the trees of rescaled differences at `z` back to the indexing of `x ∘ χ` by
+the components are carried into the tree by
+`BubbleLevelTree.IsConstRescaledLevel.map_isFullSubtreeEmbedding`, and those of the trees of
+rescaled differences at `z` back to the indexing of `x ∘ χ` by
 `BubbleLevelTree.IsConstRescaledLevel.of_comp`. -/
 theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_parent_eq_none
     {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
@@ -272,7 +273,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
     -- constant level of a tree of rescaled differences of that component, carried into `R`.
     rcases (hS l).2.2.2 c with hc | hc
     · exact .inr (.inl ⟨l, c, hc, rfl⟩)
-    · exact .inr (.inr (((hc.map_isLevelMap (hιS l).toIsLevelMap).comp_strictMono hφ).mono
+    · exact .inr (.inr (((hc.map_isFullSubtreeEmbedding (hιS l)).comp_strictMono hφ).mono
         (fun s ↦ Sum.inr ⟨l, s⟩) fun _ _ h ↦ h))
   · -- A constant level of a tree of rescaled differences at `z`, its points read along `x ∘ χ`:
     -- the readings and centres of `T` read along `Ψ` are those of `T` along `Ψ`, and its parents
