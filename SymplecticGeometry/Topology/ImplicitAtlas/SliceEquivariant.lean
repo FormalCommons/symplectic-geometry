@@ -36,8 +36,10 @@ This file shows that the comparison isomorphisms of
 
 Both follow the definitions of the isomorphisms step by step, composing the equivariance of each
 step (`SymplecticGeometry.EquivariantStructure.IsHom.comp`): the identifications of iterated
-pullbacks (`SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfEq_hom_app_of_eq` and
-its inverse), the moves of a twist past a pullback
+pullbacks along commutative squares
+(`SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfComm_hom_app` and
+`SymplecticGeometry.EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app`), the moves of a
+twist past a pullback
 (`SymplecticGeometry.EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist` and
 its inverse), the precomposition with the inverse of the signed splitting
 `Representation.orientationSplittingKoszul`, an equivalence of representations of `Γ_J`
