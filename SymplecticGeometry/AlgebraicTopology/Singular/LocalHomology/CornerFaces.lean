@@ -257,7 +257,7 @@ theorem isIso_biprodDesc_singularHomologyMap_of_isOpenEmbedding (hFB : F ⊆ B) 
       biprod.inr_map_assoc, biprod.inl_desc, biprod.inr_desc, fU, fL, fB,
       ← singularHomologyMap_comp] <;>
     exact congrArg (TopPair.singularHomologyMap · R n)
-      (ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ rfl)
+      (ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ by simp [gU, gL, gB])
 
 end TopPair
 
@@ -328,7 +328,8 @@ theorem exists_isIso_biprodDesc_singularHomologyMap [T2Space X]
   have hK' := hKbF hbF' hCF'
   refine ⟨K, hK, hK', hKc, image_subset_iff.2 fun p _ ↦ (b p).property, ?_, ?_, fun n ↦ ?_⟩
   · rw [nhdsWithin_eq_map_subtypeVal (hCF.trans (hF.subset.trans hFB) hy), Filter.mem_map]
-    have h0 : b (⟨y, hyD⟩, 0) = ⟨y, hCF.trans (hF.subset.trans hFB) hy⟩ := hb.apply_zero _
+    have h0 : b (⟨y, hyD⟩, 0) = ⟨y, hCF.trans (hF.subset.trans hFB) hy⟩ :=
+      (hb.apply_zero _).trans (Set.inclusion_mk _ _)
     have := hb.isOpenEmbedding.isOpenMap.image_mem_nhds
       (prod_mem_nhds hL (Icc_mem_nhds (by norm_num : (-1 : ℝ) < 0) (by norm_num : (0 : ℝ) < 1)))
     rw [h0] at this
