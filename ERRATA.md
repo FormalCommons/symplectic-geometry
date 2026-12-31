@@ -4111,6 +4111,90 @@ Palais1960.
   and the plan.
 - **Issue:** #30371.
 
+### Orientation data of the boundary of a cell-like stratified atlas
+
+- **Kind:** `difference`.
+- **Where:** `M6EWJ` *Implicit atlas with cell-like stratification*,
+  statement `6DN98@1`, the restriction of the atlas to $\partial X$;
+  [Pardon2016], Definition 6.1.6.
+- **Difference:** the plan says only that the atlas restricts to one of the
+  same kind on $\partial X$. Pardon says that the restriction tensors every
+  line $\mathfrak o_s$ with $\mathfrak o_{\mathbb R}$, and writes out neither
+  its coboundaries nor its isomorphisms of condition 3. The library's
+  boundary data (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation.boundaryNormalIso`,
+  `Topology/ImplicitAtlas/CellLike/Boundary/NormalIso/Basic.lean`) keep the
+  lines $\mathfrak o_s$ and the coboundaries of the datum $o$. For a
+  boundary face $s$, condition 3 at $I$ is `normalIso I s` carried to the
+  regular locus of the boundary atlas by
+  `regLocusOrientationSheafBoundaryIso`, the transpose of the connecting
+  map $\beta_I$ of the manifold $X_I^{\rm reg}$, with no sign, and then
+  multiplied by $(-1)^{m_I}$, $m_I=\sum_{\alpha\in I}\dim E_\alpha$. With
+  this factor the boundary data satisfy the three conditions of the
+  library's structure: `isHom_boundaryNormalIso_hom`,
+  `boundaryNormalIso_footprintMap` and `boundaryNormalIso_coboundary`. In
+  the last one the sign is again $(-1)^{m_I}$, because the factor appears
+  on both sides. Without the factor, the compatibility with the footprint
+  maps would fail when $\dim E_{J\setminus I}$ is odd, since the library's
+  slice comparisons commute with $\beta_I$ only up to
+  $(-1)^{\dim E_{J\setminus I}}$
+  (`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`).
+  To compare with Pardon, read his restriction $\partial D$ of a datum $D$
+  as follows. Its line at $s$ is $\mathfrak o_s\otimes\mathfrak
+  o_{\mathbb R}$, with $\mathfrak o_{\mathbb R}$ to the right of
+  $\mathfrak o_s$, and its map $F^\partial_{I,s}\colon\mathfrak
+  o_{(X_I^{\rm reg})^{\le s}}\otimes\mathfrak o_s\otimes\mathfrak
+  o_{\mathbb R}\to\mathfrak o_{\partial X_I^{\rm reg}}$ is
+  $F_{I,s}\otimes 1$, where $F_{I,s}\colon\mathfrak o_{(X_I^{\rm
+  reg})^{\le s}}\otimes\mathfrak o_s\to\mathfrak o_{X_I^{\rm reg}}$ is
+  the map of $D$, followed by his even boundary map $b_I\colon\mathfrak
+  o_{X_I^{\rm reg}}\to\mathfrak o_{\partial X_I^{\rm
+  reg}}\otimes\mathfrak o_{\mathbb R}$ (Remark 4.4.1) and the pairing of
+  the two factors $\mathfrak o_{\mathbb R}$, which is a constant sign once
+  $\mathfrak o_{\mathbb R}$ is identified with $\mathbb Z$ by the
+  standard orientation of $\mathbb R$. Its compatibility with
+  $\psi_{IJ}$ is then read as for $D$ in *Signs in condition 3 of
+  cell-like stratified atlases without parity*, with the line $\mathfrak
+  o_s\otimes\mathfrak o_{\mathbb R}$ in place of $\mathfrak o_s$ and the
+  comparison $\mathfrak o_{\partial X_J^{\rm reg}}\cong\mathfrak
+  o_{E_{J\setminus I}}\otimes\mathfrak o_{\partial X_I^{\rm reg}}$ of the
+  boundary atlas, with $\mathfrak o_{E_{J\setminus I}}$ on the left. That
+  entry's argument does not depend on the parity of the line, so the
+  conversion of $\partial D$ is a datum of the library, with the factor of
+  that entry for each stratum, the same on $X$ and on $\partial X$ since
+  the boundary stratification keeps the dimensions of the strata. The
+  compatibility of $\partial D$ with $\psi_{IJ}$ follows from that of $D$:
+  $b_I$ is even and acts on the factor $\mathfrak o_{X_I^{\rm reg}}$, so
+  it commutes with the comparisons $\mathfrak o_{X_J^{\rm
+  reg}}\cong\mathfrak o_{E_{J\setminus I}}\otimes\mathfrak o_{X_I^{\rm
+  reg}}$ with no sign. Dropping $\mathfrak o_{\mathbb R}$ on the right,
+  $b_I$ is $(-1)^{m_I}$ times the library's unsigned map $\beta_I$, up to
+  one sign $\epsilon$ that depends neither on $I$ nor on $s$. Both are
+  the connecting map of $X_I^{\rm reg}$ and differ only in where the
+  normal line stands: if $\beta_I$ puts it first, moving $\mathfrak
+  o_{\mathbb R}$ past $\mathfrak o_{\partial X_I^{\rm reg}}$, of dimension
+  $d-1+m_I$, gives the Koszul sign $(-1)^{d-1}(-1)^{m_I}$. The factor
+  $(-1)^{m_I}$ is also what the slice comparisons force: $b_I$ commutes
+  with them with no sign, and $\beta_I$ only up to $(-1)^{\dim
+  E_{J\setminus I}}=(-1)^{m_J-m_I}$ (the theorem named above). So the conversion of $\partial D$ is $\epsilon$
+  times the library's boundary data of the conversion of $D$: both carry
+  the data of $D$ to $\partial X$ by the same maps, $(-1)^{m_I}\beta_I$ for
+  the library and $b_I$ for Pardon. A sign that depends neither on $I$ nor
+  on $s$ keeps the three conditions of the library's structure, since each
+  has `normalIso` once on each side. On the charts, the library's
+  boundary map of the virtual orientation sheaf has the same factor
+  $(-1)^{m_I}$ (*Signs of the boundary maps of the virtual orientation
+  sheaf on the charts*), so the library's boundary data are its data on
+  $X$ carried to $\partial X$ by its own signed boundary maps. Pardon does
+  not say where $\mathfrak o_{\mathbb R}$ stands in the lines of $\partial
+  D$; this entry takes it to the right of $\mathfrak o_s$, and other
+  places, which change the conversion by Koszul signs, were not worked
+  out. The experts may want to fix that choice. These signs were worked
+  out by hand for this entry, and are not checked in Lean.
+- **Compared with:** [Pardon2016], arXiv:1309.2370, the TeX source of its
+  latest arXiv version, Definition 6.1.6 and Remark 4.4.1; the library's
+  theorems named above; and the plan.
+- **Issue:** #32110.
+
 ### Perturbations of the Gromov–Witten thickening data are not antilinear
 
 - **Kind:** `difference`.
