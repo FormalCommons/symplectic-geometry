@@ -8,9 +8,10 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.OverlapSliceRelBoundary
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Compose
-public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.PullbackKSheaf
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantPushforwardKSheaf
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
 public import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
+import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.PullbackKSheaf
 
 /-!
 # The K-sheaves of `j_! j^* 𝓞_IJ` and `𝓞_IJ` on the zeros above `V_I ∩ V_J`
@@ -260,10 +261,10 @@ theorem preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset {I J : Fi
   rw [Compacts.coe_map]
   refine ⟨𝒜.regZeroSetOverlapAct I J g⁻¹ x, ?_, ?_⟩
   · have hp := 𝒜.regZeroSetOverlapFootprint_restrictAction h g⁻¹ x
-    simp at hp
+    simp only [Opens.mk_inf_mk, map_inv, Homeomorph.inv_apply] at hp
     simpa [hp] using hx
-  · rw [𝒜.regZeroSetOverlapSliceMap_restrictAction h, hxy, ← Homeomorph.trans_apply,
-      ← Homeomorph.mul_def, ← map_mul, inv_mul_cancel, map_one, Homeomorph.one_apply]
+  · rw [𝒜.regZeroSetOverlapSliceMap_restrictAction h, hxy]
+    simp
 
 /-- **`regZeroSetOverlapSliceRelBoundaryKSheafIso` intertwines the actions of `Γ_J`**, for
 `I ⊆ J` with `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`. Let `K` be a compact subset of
