@@ -30,7 +30,9 @@ zero (`ComplexShape.Embedding.hasDesc_embeddingUpIntLE_iff`).
 
 A chain map out of `L.extend e` is determined by its components in the degrees `e.f i`
 (`ComplexShape.Embedding.eq_descExtend_iff`), and `descExtend` is natural on both sides
-(`ComplexShape.Embedding.extendMap_comp_descExtend`, `ComplexShape.Embedding.descExtend_comp`).
+(`ComplexShape.Embedding.extendMap_comp_descExtend`, `ComplexShape.Embedding.descExtend_comp`),
+and over a preadditive category it is additive in `φ` (`ComplexShape.Embedding.descExtend_add`,
+`ComplexShape.Embedding.descExtend_zsmul`).
 Conversely, a chain map `ψ : L.extend e ⟶ K` restricts to a chain map
 `e.homRestrict' ψ : L ⟶ K.restriction e`, whose component in degree `i` is that of `ψ` in degree
 `e.f i` (`ComplexShape.Embedding.homRestrict'_f`). It always satisfies `e.HasDesc`, since at an
@@ -300,5 +302,31 @@ noncomputable def homEquiv' (L : HomologicalComplex C c) (K : HomologicalComplex
   invFun φ := e.descExtend φ.val φ.property
   left_inv ψ := by simp
   right_inv φ := by simp
+
+end ComplexShape.Embedding
+
+/-! ### Additivity of `descExtend` -/
+
+namespace ComplexShape.Embedding
+
+variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'} (e : Embedding c c')
+  [e.IsRelIff]
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C]
+  {K : HomologicalComplex C c'} {L : HomologicalComplex C c}
+  (φ : L ⟶ K.restriction e) (hφ : e.HasDesc φ)
+
+/-- `descExtend` is additive: `descExtend` of a sum `φ + φ'` is the sum of the two `descExtend`. -/
+lemma descExtend_add (φ' : L ⟶ K.restriction e) (hφ' : e.HasDesc φ')
+    (h : e.HasDesc (φ + φ')) :
+    e.descExtend (φ + φ') h = e.descExtend φ hφ + e.descExtend φ' hφ' := by
+  refine hom_ext_of_isStrictlySupported_source e fun i ↦ ?_
+  simp [e.descExtend_f _ _ rfl]
+
+/-- `descExtend` commutes with integer multiples. -/
+lemma descExtend_zsmul (m : ℤ) (h : e.HasDesc (m • φ)) :
+    e.descExtend (m • φ) h = m • e.descExtend φ hφ := by
+  refine hom_ext_of_isStrictlySupported_source e fun i ↦ ?_
+  simp [e.descExtend_f _ _ rfl]
 
 end ComplexShape.Embedding
