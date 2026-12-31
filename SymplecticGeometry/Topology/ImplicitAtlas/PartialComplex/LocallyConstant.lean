@@ -169,6 +169,8 @@ lemma comap_deformationPairFunctor_map_fst (I : Finset A) {J B : Finset A} (hJB 
         (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom =
       f.comap (𝒜.deformationAction I hJB g).toContinuousMap := by
   ext p
+  -- `exact`: the ambient space of a deformation pair is `D_(I,J,B)` only by definition
+  -- (`deformationPairFunctor_obj`), so the value lemma is applied to `f` through `congrArg`.
   exact congrArg f (deformationPairFunctor_map_fst_apply 𝒜 I hJB K g p)
 
 /-- **Multiplication by an invariant locally constant function commutes with the restrictions of
@@ -192,6 +194,7 @@ lemma partialVirtualComplex_map_comp_invariantChainsLocallyConstantSmul (I : Fin
   rw [partialVirtualComplex_map]
   refine invariantChainsFunctor_map_comp_invariantChainsLocallyConstantSmul ρ k B _ _ _ _ _ _ ?_
   ext p
+  -- `exact`: as in `comap_deformationPairFunctor_map_fst`.
   exact congrArg f (deformationPairRestriction_app_fst_apply 𝒜 I hJB _ _ p)
 
 /-- **Multiplication by locally constant functions commutes with the comparisons of partial
@@ -219,6 +222,7 @@ lemma partialVirtualComplexMap_app_comp_invariantChainsLocallyConstantSmul {I I'
   rw [partialVirtualComplexMap_app]
   refine invariantChainsFunctor_map_comp_invariantChainsLocallyConstantSmul ρ k B _ _ _ _ _ _ ?_
   ext p
+  -- `exact`: as in `comap_deformationPairFunctor_map_fst`.
   exact (congrArg f' (deformationPairArrow_app_fst_apply 𝒜 hII' hI'J' hJ'J hJB _ _ p)).trans
     (hff' p)
 
