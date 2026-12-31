@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycleClass
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle.Class
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.ModelThomPairing
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.FiberOrientation
 
@@ -17,7 +17,7 @@ For `w` in the orientation module of the model circle, let $k(w) \in \mathbb Z$ 
 unit circle `ULift Circle`, the integral value of `Circle.uliftSingularHomologyOneIso` on its class
 (`AlgebraicTopology/Singular/Circle/OrbitCycle/Degree.lean`).
 This file proves that the integer
-`circleChains.fibreCycleCoeff w` of `Circle/Chains/FibreCycleClass.lean` is $+k(w)$
+`circleChains.fibreCycleCoeff w` of `Circle/Chains/FibreCycle/Class.lean` is $+k(w)$
 (`circleChains.fibreCycleCoeff_eq`): the sign is $\varepsilon = +1$, fixed over the integers.
 
 The integer is the value of the Thom cocycle `circleBorel.thomCocycle` on the relative cycle
