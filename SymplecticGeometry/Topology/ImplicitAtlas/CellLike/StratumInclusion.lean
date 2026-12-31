@@ -140,6 +140,12 @@ of the closed stratum of `s` in that of `t`:
   the deformation pairs of `K ∩ X^≤s` to those of `K ∩ X^≤t`. Its components at compact sets
   `K ⊆ X` are stated by `partialVirtualComplexIicInclusion_app`, which other files use in place of
   a `_def` lemma.
+* For `s ≤ t ≤ w`, the inclusions for `s ≤ t` and for `t ≤ w` compose to the one for `s ≤ w`,
+  both for deformation spaces (`deformationIicInclusion_comp_deformationIicInclusion`, since all
+  three are `(e, t, x) ↦ (e, t, x)`) and for partial virtual complexes
+  (`partialVirtualComplexIicInclusion_comp_partialVirtualComplexIicInclusion`, by
+  `TauCeti.ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom` and the
+  functoriality of the invariant chains).
 
 Nothing here needs `dim t = dim s + 1`; that hypothesis enters when the virtual dimension
 `dim t - 1` of the boundary atlas is compared with the virtual dimension `dim s` of
@@ -895,6 +901,37 @@ theorem partialVirtualComplexIicInclusion_app (I : Finset A) {J B : Finset A} (h
           fun _ ↦ σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB
             fun _ hx ↦ by simpa using hx).app K) :=
   (rfl)
+
+variable {w : S} (htw : t ≤ w)
+
+/-- For `s ≤ t ≤ w`, the inclusion of deformation spaces for `s ≤ t` followed by the one for
+`t ≤ w` is the one for `s ≤ w`. -/
+theorem deformationIicInclusion_comp_deformationIicInclusion (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) :
+    (σ.deformationIicInclusion htw I hJB).comp (σ.deformationIicInclusion h I hJB) =
+      σ.deformationIicInclusion (h.trans htw) I hJB := by
+  ext p : 1
+  refine Subtype.ext ?_
+  simp only [ContinuousMap.comp_apply, val_deformationIicInclusion_apply]
+
+/-- **The inclusions of partial virtual complexes of nested closed strata compose.** For
+`s ≤ t ≤ w`, intervals `I ⊆ J ⊆ B` and a virtual dimension `n`, the inclusion of partial virtual
+complexes for `s ≤ t` followed by the one for `t ≤ w` is the one for `s ≤ w`. -/
+@[reassoc]
+theorem partialVirtualComplexIicInclusion_comp_partialVirtualComplexIicInclusion (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) :
+    σ.partialVirtualComplexIicInclusion h k n I hJB ≫
+        σ.partialVirtualComplexIicInclusion htw k n I hJB =
+      σ.partialVirtualComplexIicInclusion (h.trans htw) k n I hJB := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, partialVirtualComplexIicInclusion_app,
+    partialVirtualComplexIicInclusion_app, partialVirtualComplexIicInclusion_app]
+  -- the two maps of invariant chains compose to the map of the composite map of pairs; the middle
+  -- objects agree as the value of a pushforward is that of the K-presheaf at the preimage
+  exact (Functor.map_comp _ _ _).symm.trans
+    (congrArg (fun φ ↦ (ImplicitAtlas.invariantChainsFunctor ρ k B _).map (φ.app K))
+      (ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom _ _ _ _ _ _ _ _ _
+        (σ.deformationIicInclusion_comp_deformationIicInclusion h htw I hJB)))
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
