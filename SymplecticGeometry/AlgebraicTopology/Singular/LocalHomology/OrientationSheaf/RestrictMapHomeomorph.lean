@@ -10,12 +10,13 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 /-!
 # Naturality of the restriction map of orientation sheaves under homeomorphisms
 
-Let `(Y, B)` and `(Y', B')` be Hausdorff manifolds with boundary of the same dimension `n`, inside
-Hausdorff spaces `N` and `N'` charted with corners on models of dimension `n.toNat`, with
-`Y ∖ B` open in `N` and `Y' ∖ B'` open in `N'`. Given homeomorphisms `Φ : N' ≃ₜ N` and
-`φ : Y' ≃ₜ Y` that agree on `Y'`, this file shows that the restriction maps
-`TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` of the two pairs commute, on the
-stalks at the points of `Y'` outside `B'`, with the transports of orientation sheaves along `Φ`
+Let `(Y, B)` and `(Y', B')` be Hausdorff manifolds with boundary of dimensions `n` and `n'`, with
+`n' = n`, inside Hausdorff spaces `N` and `N'` charted with corners on models of dimensions
+`n.toNat` and `n'.toNat`, with `Y ∖ B` open in `N` and `Y' ∖ B'` open in `N'`. Given
+homeomorphisms `Φ : N' ≃ₜ N` and `φ : Y' ≃ₜ Y` that agree on `Y'`, this file shows that the
+restriction maps `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` of the two pairs
+commute, on the stalks at the points of `Y'` outside `B'`, with the transports of orientation
+sheaves along `Φ`
 (`SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph`) and along `φ`
 (`TauCeti.IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair`).
 
@@ -179,19 +180,21 @@ private theorem localHomology_naturality_aux
 
 /-- **Naturality of the restriction map of orientation sheaves under homeomorphisms, on stalks off
 the boundary.** Let `(Y, B)` inside `N` and `(Y', B')` inside `N'` be Hausdorff manifolds with
-boundary of the same dimension `n`, with `N` and `N'` charted with corners on models of dimension
-`n.toNat` and `Y ∖ B`, `Y' ∖ B'` open in them, and let `Φ : N' ≃ₜ N` and `φ : Y' ≃ₜ Y` be
-homeomorphisms that agree on `Y'`. At a point `y` of `Y'` outside `B'`, the stalk map of the
-restriction map `orientationSheafRestrictMap` of `(Y', B')` at `y`, with its source read through
-`TopCat.Sheaf.stalkPullbackIso`, followed by the stalk isomorphism of the transport of
-orientation sheaves along `φ`, is the stalk isomorphism of the transport along `Φ` at `y`,
-followed by the identification of the stalks at `Φ y = φ y` and by the stalk map of the
-restriction map of `(Y, B)` at `φ y`, again with its source read through `stalkPullbackIso`. -/
+boundary of dimensions `n` and `n'` with `n' = n`, let `N` and `N'` be charted with corners on
+models of dimensions `n.toNat` and `n'.toNat` with `Y ∖ B`, `Y' ∖ B'` open in them, and let
+`Φ : N' ≃ₜ N` and `φ : Y' ≃ₜ Y` be homeomorphisms that agree on `Y'`. At a point `y` of `Y'`
+outside `B'`, the stalk map of the restriction map `orientationSheafRestrictMap` of `(Y', B')` at
+`y`, with its source read through `TopCat.Sheaf.stalkPullbackIso`, followed by the stalk
+isomorphism of the transport of orientation sheaves along `φ`, is the stalk isomorphism of the
+transport along `Φ` at `y`, followed by the identification of the stalks at `Φ y = φ y` and by
+the stalk map of the restriction map of `(Y, B)` at `φ y`, again with its source read through
+`stalkPullbackIso`. -/
 @[reassoc]
 theorem stalkFunctor_map_orientationSheafRestrictMap_hom_naturality
     (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
-    (hE : finrank ℝ E = n.toNat) (h' : IsManifoldBoundaryPair Y' B' n) (hYN' : Y' ⊆ N')
-    (hopen' : IsOpen ((↑) ⁻¹' (Y' \ B') : Set N')) (hE' : finrank ℝ E' = n.toNat)
+    (hE : finrank ℝ E = n.toNat) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n') (hn : n' = n)
+    (hYN' : Y' ⊆ N') (hopen' : IsOpen ((↑) ⁻¹' (Y' \ B') : Set N'))
+    (hE' : finrank ℝ E' = n'.toNat)
     (Φ : N' ≃ₜ N) (φ : Y' ≃ₜ Y)
     (hΦφ : ∀ y : Y', Φ (ContinuousMap.inclusion hYN' y) = ContinuousMap.inclusion hYN (φ y))
     (y : Y') (hy : (y : X') ∉ B') :
@@ -199,19 +202,19 @@ theorem stalkFunctor_map_orientationSheafRestrictMap_hom_naturality
         (SymplecticGeometry.orientationSheaf k N' I') y).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
         (h'.orientationSheafRestrictMap k I' hYN' hopen' hE').hom ≫
-      (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y).hom =
-    (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I' I (hE'.trans hE.symm) Φ
+      (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ y).hom =
+    (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I' I (by rw [hE', hE, hn]) Φ
         (ContinuousMap.inclusion hYN' y)).hom ≫
       eqToHom (congrArg (SymplecticGeometry.orientationSheaf k N I).presheaf.stalk (hΦφ y)) ≫
       (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion hYN))
         (SymplecticGeometry.orientationSheaf k N I) (φ y)).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (φ y)).map
-        (h.orientationSheafRestrictMap k I hYN hopen hE).hom :=
+        (h.orientationSheafRestrictMap k I hYN hopen hE).hom := by
+  subst n'
   -- the stalk isomorphism of the transport along `Φ`, in local homology
   have hΦ :=
   orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
     k I' I (hE'.trans hE.symm) Φ
-  by
   let := h.chartedSpace
   let := h'.chartedSpace
   have hy' : y ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y' := by
@@ -237,7 +240,8 @@ theorem stalkFunctor_map_orientationSheafRestrictMap_hom_naturality
   have hL := stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom' k I h
     hYN hopen hE q
   rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom] at hL hL'
-  rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom]
+  rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
+    orientationSheafStalkIsoOfFinrankEqOfHomeomorph_eq_orientationSheafStalkIsoOfHomeomorph]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   have hΦ := hΦ ⟨_, inclusion_mem_interior I' h' hYN' hopen' hE' p⟩
       (ContinuousMap.inclusion hYN q.val) (hΦφ y) (inclusion_mem_interior I h hYN hopen hE q)
