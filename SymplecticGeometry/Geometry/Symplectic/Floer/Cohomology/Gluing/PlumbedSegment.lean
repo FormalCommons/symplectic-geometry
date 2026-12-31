@@ -42,10 +42,10 @@ moved domain has the gluing parameters of `x.domain`
 (`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). Read on the tree
 `c.fibreTree (x.b α)` along `x.φ α` followed by `c.fibreTreeIso (x.b α)`, this gives, for the
 gluing parameters of the segment multiplied by `ε⁻²`, the identity that the hypothesis `hτ` of
-`StableCurve.TreeCurve.Iso.smoothing` asks for at each flag
+`StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso` asks for at each flag
 (`Floer.ThickenedTrajectory.GluingParam.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`). That
-hypothesis is stated along the edge map of a tree isomorphism, and this map of flags is not yet
-known to be one: the identity becomes `hτ` once such a tree isomorphism is given.
+hypothesis is stated along an isomorphism of Serre graphs, and this map of flags is not yet given
+as the node map of one: the identity becomes `hτ` once such an isomorphism is given.
 
 ## Main definitions
 
@@ -166,10 +166,10 @@ the nodes of the segment of the moved domain `g.deformDomain` between `g.deformS
 `p.2.1 ∘ (c.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm` of the plumbed tree of the regluing
 parameter `p = x.reglueParam α g x'` at the image of a node `f` are those of the segment at `f`
 multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the pointwise identity that the
-hypothesis `hτ` of `StableCurve.TreeCurve.Iso.smoothing` asks for, for the segment with its
-gluing parameters multiplied by `ε⁻²`, along this map of flags. It is not that hypothesis itself,
-which is stated along the edge map of a tree isomorphism: it becomes `hτ` once a tree isomorphism
-out of the segment of the moved domain with this map on flags is given. -/
+hypothesis `hτ` of `StableCurve.TreeCurve.smoothingIsoOfSerreGraphIso` asks for, for the
+segment with its gluing parameters multiplied by `ε⁻²`, along this map of flags. It is not that
+hypothesis itself, which is stated along an isomorphism of Serre graphs: it becomes `hτ` once an
+isomorphism of Serre graphs out of the segment of the moved domain with this node map is given. -/
 theorem reglueGlue_comp_edgeEquiv_symm_fibreTreeIso
     (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
     (f : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
