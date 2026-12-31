@@ -55,7 +55,9 @@ the sheaf
 (`TopCat.Sheaf.toKPresheafFunctorMap_pushforward_map_comp_toKPresheafPushforwardIso_hom`).
 
 The lemmas on pushforward of K-presheaves alone, which do not need the equivalence, are in
-`SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward`.
+`SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward`. Mathlib's pushforward of K-sheaves
+acts on the underlying morphisms of K-presheaves as the pushforward of K-presheaves does
+(`TopCat.KSheaf.pushforward_map_hom`).
 
 ## Main definitions
 
@@ -73,6 +75,18 @@ public section
 universe w v u
 
 open CategoryTheory Limits Opposite TopologicalSpace
+
+namespace TopCat.KSheaf
+
+/-- The morphism of K-presheaves underlying the pushforward of a morphism `φ` of K-sheaves is the
+pushforward of the morphism of K-presheaves underlying `φ`. -/
+theorem pushforward_map_hom {A : Type u} [Category.{v} A] {X Y : TopCat.{w}} [T2Space X]
+    [T2Space Y] [LocallyCompactSpace Y] (f : X ⟶ Y) (hf : IsProperMap f) {F G : KSheaf A X}
+    (φ : F ⟶ G) :
+    ((pushforward f hf).map φ).hom = (KPresheaf.pushforward f hf).map φ.hom :=
+  (rfl)
+
+end TopCat.KSheaf
 
 namespace TopCat.Sheaf
 
