@@ -131,10 +131,10 @@ theorem isHom_orientationSheafRestrictMap {G : Type*} [Group G]
   simp only [hψ]
   refine (whisker_eq _ (Category.assoc _ _ _)).trans ?_
   refine (whisker_eq _ (whisker_eq _
-    (orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph k h h (σ g)
-      x))).trans ?_
+    (orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph k h h rfl
+      (σ g) x))).trans ?_
   refine (stalkFunctor_map_orientationSheafRestrictMap_hom_naturality_assoc k I I h hYN hopen hE h
-    hYN hopen hE (ρ g) (σ g) (fun y ↦ (hρσ g y).symm) x hx _).trans ?_
+    rfl hYN hopen hE (ρ g) (σ g) (fun y ↦ (hρσ g y).symm) x hx _).trans ?_
   -- `exact`: the two sides differ in their association and in the spelling of the points
   -- `actionHom σ g x` and `σ g x`, and of `f x` and `inclusion hYN x`, equal by unfolding
   exact ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).symm

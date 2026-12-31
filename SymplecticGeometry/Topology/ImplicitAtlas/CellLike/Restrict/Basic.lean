@@ -696,14 +696,14 @@ def restrictRegStratumIicOrientationSheafIso :
       (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k :=
   (σ.isManifoldBoundaryPair_regStratumIic I
     t).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-    ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t)
+    ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t) rfl
     (σ.restrictRegStratumIicHomeomorph I s t)
 
 theorem restrictRegStratumIicOrientationSheafIso_def :
     σ.restrictRegStratumIicOrientationSheafIso k I s t =
       (σ.isManifoldBoundaryPair_regStratumIic I
         t).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-        ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t)
+        ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t) rfl
         (σ.restrictRegStratumIicHomeomorph I s t) :=
   (rfl)
 
@@ -951,13 +951,9 @@ theorem pushforward_map_regStratumSliceNormalOrientationIso_restrictCellLikeStra
   simp only [Functor.map_comp, Category.assoc] at key
   rw [regStratumSliceNormalOrientationIso_hom, regStratumSliceNormalOrientationIso_hom,
     restrictRegStratumIicOrientationSheafIso_def, restrictRegStratumIicOrientationSheafIso_def]
-  -- unfold the transports of the closed strata into transports across models; the lemma's name
-  -- is too long to be indented
+  -- unfold the transports of the closed strata into transports across models
   simp only [
     IsManifoldBoundaryPair.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
-    ←
-orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph
-      _ _ _ rfl,
     Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, Category.assoc]
   -- move the reading of the orientation sheaf of the restricted `Y_I^t` in its charts past the
   -- base change isomorphism of the footprint square
@@ -1180,7 +1176,7 @@ theorem isHom_restrictRegStratumIicOrientationSheafIso_hom (t : Iic s) :
   rw [restrictRegStratumIicOrientationSheafIso_def]
   open IsManifoldBoundaryPair in
   exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    k _ _ _ _ _ (σ.restrictRegStratumIicHomeomorph_restrictAction I s t)
+    k _ _ rfl _ _ _ (σ.restrictRegStratumIicHomeomorph_restrictAction I s t)
 
 end Equivariant
 

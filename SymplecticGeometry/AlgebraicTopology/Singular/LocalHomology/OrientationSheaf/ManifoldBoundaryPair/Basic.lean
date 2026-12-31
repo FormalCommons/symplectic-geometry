@@ -64,14 +64,13 @@ the choice does not matter.
   `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` for the charts
   `h.chartedSpace`. Its pair-to-pair form
   `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`,
-  between two manifolds with boundary of the same dimension, is
-  `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph` for the charts of both. Each
-  comes with its stalk isomorphisms, their germ lemmas, and the lemmas
+  between two manifolds with boundary of dimensions `n'` and `n` with `n' = n`, is
+  `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` for the charts of
+  both. Each comes with its stalk isomorphisms, their germ lemmas, and the lemmas
   (`orientationSheafStalkIsoOfHomeomorph_hom`,
   `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`) that write those as the
-  stalk isomorphisms of the library's transports. The pair-to-pair stalk isomorphism is also
-  `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph` for the charts of both
-  (`orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph`). The stalk map
+  stalk isomorphisms of the library's transports, the second also in the form
+  `orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph`. The stalk map
   of the pair-to-pair transport at a point `q = φ p` is read through the comparison map
   `TopCat.Presheaf.stalkPushforward` at `p` and this stalk isomorphism
   (`stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`), and
@@ -79,9 +78,10 @@ the choice does not matter.
   (`stalkFunctor_map_comp_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`).
 * `TauCeti.IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`:
   the same comparison by inverse image, `φ^* (h.orientationSheaf k) ≅ h'.orientationSheaf k`:
-  `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` for the charts of both. It takes the
-  dimension `n'` of `h'` apart from the dimension `n` of `h`, with a proof of `n' = n`, for
-  manifolds with boundary whose dimensions are equal only propositionally.
+  `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` for the charts of both. Both
+  transports, and the lemmas about them here, take the dimension `n'` of `h'` apart from the
+  dimension `n` of `h`, with a proof of `n' = n`, for manifolds with boundary whose dimensions
+  are equal only propositionally.
   The adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` along `φ` takes its `hom` to the
   `inv` of the pushforward transport
   (`homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`), by
@@ -115,7 +115,7 @@ the choice does not matter.
   two charted structures. It is proved on stalks, from the previous result.
 * `TauCeti.IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality`:
   for a homeomorphism `φ : Y' ≃ₜ Y` from a second manifold with boundary `(Y', B')` of dimension
-  `n` and a homeomorphism `ψ : B' ≃ₜ B` that agrees with `φ` on `B'`,
+  `n'` with `n' = n` and a homeomorphism `ψ : B' ≃ₜ B` that agrees with `φ` on `B'`,
   `orientationSheafBoundaryIso` commutes on stalks with the stalk isomorphisms
   `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` of `φ` and of `ψ`. The charts
   of `h'` carried along `φ` need not be those of `h`: for `n ≥ 1` the proof combines the
@@ -338,8 +338,10 @@ For a homeomorphism `φ : M ≃ₜ Y` from a Hausdorff space `M` charted with co
 whose vector space has dimension `n.toNat`, the orientation sheaf of `M` is carried by `φ` to
 `h.orientationSheaf k`: this is `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` for the
 charts `h.chartedSpace`, read through `orientationSheaf_def`. Between two manifolds with boundary
-of the same dimension, both charted on `modelWithCornersHalfSpaceOrSelf n.toNat`, it is
-`orientationSheafPushforwardIsoOfHomeomorph`, read through `orientationSheaf_def` at both ends. -/
+of dimensions `n'` and `n` with `n' = n`, charted on `modelWithCornersHalfSpaceOrSelf n'.toNat`
+and `modelWithCornersHalfSpaceOrSelf n.toNat`, it is
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` for the charts of both, read through
+`orientationSheaf_def` at both ends. -/
 
 variable {M : Type w} [TopologicalSpace M] [T2Space M] {E : Type w} [NormedAddCommGroup E]
   [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H]
@@ -451,14 +453,16 @@ theorem germ_orientationSheafStalkIsoOfHomeomorph_hom_assoc (h : IsManifoldBound
 variable {X' : Type w} [TopologicalSpace X'] {Y' B' : Set X'} [T2Space Y']
 
 /-- **The transport of orientation sheaves along a homeomorphism between manifolds with
-boundary.** For Hausdorff manifolds with boundary `(Y', B')` and `(Y, B)` of the same
-dimension `n` and a homeomorphism `φ : Y' ≃ₜ Y`, the pushforward along `φ` of
-`h'.orientationSheaf k` is isomorphic to `h.orientationSheaf k`. Both are charted on the model
-`modelWithCornersHalfSpaceOrSelf n.toNat`, so it is
-`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph` for the charts `h'.chartedSpace`
-and `h.chartedSpace`, with both orientation sheaves read through `orientationSheaf_def`. -/
+boundary.** For Hausdorff manifolds with boundary `(Y', B')` of dimension `n'` and `(Y, B)` of
+dimension `n`, with `n' = n`, and a homeomorphism `φ : Y' ≃ₜ Y`, the pushforward along `φ` of
+`h'.orientationSheaf k` is isomorphic to `h.orientationSheaf k`. They are charted on the models
+`modelWithCornersHalfSpaceOrSelf n'.toNat` and `modelWithCornersHalfSpaceOrSelf n.toNat`, of the
+same dimension, so it is `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`
+for the charts `h'.chartedSpace` and `h.chartedSpace`, with both orientation sheaves read through
+`orientationSheaf_def`. -/
 noncomputable def orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y) :
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) :
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
         (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).obj
         (h'.orientationSheaf k) ≅
@@ -466,23 +470,25 @@ noncomputable def orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundary
   letI := h'.chartedSpace
   letI := h.chartedSpace
   (TopCat.Sheaf.pushforward _ _).mapIso (eqToIso (h'.orientationSheaf_def k)) ≪≫
-    SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph k
-      (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-      φ ≪≫
+    SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k
+      (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+      (by rw [hn]) φ ≪≫
     eqToIso (h.orientationSheaf_def k).symm
 
 /-- `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` is the transport
-`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph` for the charts `h'.chartedSpace`
-and `h.chartedSpace`, with both orientation sheaves read through `orientationSheaf_def`. -/
+`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` for the charts
+`h'.chartedSpace` and `h.chartedSpace`, with both orientation sheaves read through
+`orientationSheaf_def`. -/
 theorem orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y) :
-    h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ =
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) :
+    h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ =
       letI := h'.chartedSpace
       letI := h.chartedSpace
       (TopCat.Sheaf.pushforward _ _).mapIso (eqToIso (h'.orientationSheaf_def k)) ≪≫
-        SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph k
-          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) φ ≪≫
+        SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat)
+          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (by rw [hn]) φ ≪≫
         eqToIso (h.orientationSheaf_def k).symm :=
   (rfl)
 
@@ -539,28 +545,27 @@ theorem orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def
   (rfl)
 
 /-- **The two transports between manifolds with boundary are adjoint transposes.** For Hausdorff
-manifolds with boundary `(Y', B')` and `(Y, B)` of the same dimension `n` and a homeomorphism
-`φ : Y' ≃ₜ Y`, the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` along
-`(TopCat.isoOfHomeo φ).hom` sends the morphism `φ^* (h.orientationSheaf k) ⟶ h'.orientationSheaf k`
-of `orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair` to the inverse
+manifolds with boundary `(Y', B')` of dimension `n'` and `(Y, B)` of dimension `n`, with `n' = n`,
+and a homeomorphism `φ : Y' ≃ₜ Y`, the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`
+along `(TopCat.isoOfHomeo φ).hom` sends the morphism
+`φ^* (h.orientationSheaf k) ⟶ h'.orientationSheaf k` of
+`orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair` to the inverse
 `h.orientationSheaf k ⟶ φ_* (h'.orientationSheaf k)` of
 `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`. This is
 `SymplecticGeometry.homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom` for the charts
 `h'.chartedSpace` and `h.chartedSpace`. -/
 theorem homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y) :
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) :
     (TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
         (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).homEquiv _ _
-        (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' rfl φ).hom =
-      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).inv := by
+        (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom =
+      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).inv := by
   let := h'.chartedSpace
   let := h.chartedSpace
   have key := homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom k
-    (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-    rfl φ
-  rw [
-orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph]
-    at key
+    (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+    (by rw [hn]) φ
   rw [orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
     orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   simp only [Iso.trans_hom, Iso.trans_inv, Functor.mapIso_hom, Functor.mapIso_inv, eqToIso.hom,
@@ -574,51 +579,51 @@ at a point `y` of `Y'`: from the stalk at `y` of `h'.orientationSheaf k` to the 
 `h.orientationSheaf k`. It is `TopCat.Sheaf.stalkIsoOfHomeomorph` for
 `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`. -/
 noncomputable def orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
-    (y : Y') :
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) (y : Y') :
     (h'.orientationSheaf k).presheaf.stalk y ≅ (h.orientationSheaf k).presheaf.stalk (φ y) :=
   TopCat.Sheaf.stalkIsoOfHomeomorph (X := TopCat.of Y') (Y := TopCat.of Y) φ
-    (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ) y
+    (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ) y
 
 /-- `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` is
 `TopCat.Sheaf.stalkIsoOfHomeomorph` for
 `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`. -/
 theorem orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
-    (y : Y') :
-    h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y =
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) (y : Y') :
+    h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ y =
       TopCat.Sheaf.stalkIsoOfHomeomorph (X := TopCat.of Y') (Y := TopCat.of Y) φ
-        (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ) y :=
+        (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ) y :=
   (rfl)
 
 /-- `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` is the stalk isomorphism
-`SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph` of the transport along `φ` for the
-charts `h'.chartedSpace` and `h.chartedSpace`, between the identifications of the stalks of the
-two orientation sheaves that `orientationSheaf_def` gives. -/
+`SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph` of the transport along `φ`
+for the charts `h'.chartedSpace` and `h.chartedSpace`, between the identifications of the stalks
+of the two orientation sheaves that `orientationSheaf_def` gives. -/
 theorem orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
-    (y : Y') :
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) (y : Y') :
     letI := h'.chartedSpace
     letI := h.chartedSpace
-    (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y).hom =
+    (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ y).hom =
       eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y') ↦
           G.presheaf.stalk y) (h'.orientationSheaf_def k)) ≫
-        (SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph k
-          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) φ y).hom ≫
+        (SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat)
+          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (by rw [hn]) φ y).hom ≫
         eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y) ↦
           G.presheaf.stalk (φ y)) (h.orientationSheaf_def k).symm) := by
   rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
     orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
-    SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph_def]
+    SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
   exact (TopCat.Sheaf.stalkIsoOfHomeomorph_mapIso_eqToIso_trans_hom (X := TopCat.of Y')
     (Y := TopCat.of Y) φ _ _ y).trans
       (whisker_eq _ (TopCat.Sheaf.stalkIsoOfHomeomorph_trans_eqToIso_hom (X := TopCat.of Y')
         (Y := TopCat.of Y) φ _ _ y))
 
 /-- **Two transports of the orientation sheaf along a homeomorphism agree.** For Hausdorff
-manifolds with boundary `(Y', B')` and `(Y, B)` of the same dimension `n`, a homeomorphism
-`φ : Y' ≃ₜ Y` and a point `y` of `Y'`, the stalk isomorphism
+manifolds with boundary `(Y', B')` of dimension `n'` and `(Y, B)` of dimension `n`, with
+`n' = n`, a homeomorphism `φ : Y' ≃ₜ Y` and a point `y` of `Y'`, the stalk isomorphism
 `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph` along `φ`, for the charts
 `h'.chartedSpace` and `h.chartedSpace`, after the identification `orientationSheaf_def` of the
 stalk at `y` of `h'.orientationSheaf k`, is
@@ -626,36 +631,33 @@ stalk at `y` of `h'.orientationSheaf k`, is
 `orientationSheaf_def` of the stalk at `φ y` of `h.orientationSheaf k`. -/
 @[reassoc]
 theorem orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
-    (y : Y') :
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) (y : Y') :
     letI := h'.chartedSpace
     letI := h.chartedSpace
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
         (eqToHom (h'.orientationSheaf_def k)).hom ≫
       (SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph k
-        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) rfl φ y).hom =
-    (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y).hom ≫
+        (modelWithCornersHalfSpaceOrSelf.{w} n'.toNat)
+        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (by rw [hn]) φ y).hom =
+    (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ y).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (φ y)).map
         (eqToHom (h.orientationSheaf_def k)).hom := by
   rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
-    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, TopCat.Sheaf.stalkFunctor_map_eqToHom_hom,
-    SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
-orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
-    ← SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph_def]
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
   simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
 
 /-- `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` sends the germ at `y` of a
 section over the preimage `φ⁻¹ V` of an open set `V` of `Y` to the germ at `φ y` of its image over
 `V` under `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`. -/
 theorem germ_orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
-    (V : TopologicalSpace.Opens Y) (y : Y') (hy : φ y ∈ V) :
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) (V : TopologicalSpace.Opens Y) (y : Y') (hy : φ y ∈ V) :
     (h'.orientationSheaf k).presheaf.germ
           ((TopologicalSpace.Opens.map
             (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).obj V) y hy ≫
-        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y).hom =
-      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom.hom.app
+        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ y).hom =
+      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom.hom.app
           (Opposite.op V) ≫
         (h.orientationSheaf k).presheaf.germ V (φ y) hy := by
   rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
@@ -668,18 +670,18 @@ composed on the right with a morphism `ψ`. -/
 -- spelled differently on the two sides of the junction, and the spellings agree only by
 -- unfolding, so the generated form keeps a nested composite `(_ ≫ _) ≫ _`.
 theorem germ_orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom_assoc
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
-    (V : TopologicalSpace.Opens Y) (y : Y') (hy : φ y ∈ V)
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) (V : TopologicalSpace.Opens Y) (y : Y') (hy : φ y ∈ V)
     {Z : ModuleCat.{w} k} (ψ : (h.orientationSheaf k).presheaf.stalk (φ y) ⟶ Z) :
     (h'.orientationSheaf k).presheaf.germ
           ((TopologicalSpace.Opens.map
             (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).obj V) y hy ≫
-        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y).hom ≫ ψ =
-      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom.hom.app
+        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ y).hom ≫ ψ =
+      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom.hom.app
           (Opposite.op V) ≫
         (h.orientationSheaf k).presheaf.germ V (φ y) hy ≫ ψ :=
   ((reassoc_of% germ_orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    k h h' φ V y hy) ψ).trans (Category.assoc _ _ _)
+    k h h' hn φ V y hy) ψ).trans (Category.assoc _ _ _)
 
 /-- The stalk map of `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` at a
 point `q` of `Y` with `φ p = q`: the map from the stalk at `q` of the pushforward to its stalk at
@@ -687,17 +689,17 @@ point `q` of `Y` with `φ p = q`: the map from the stalk at `q` of the pushforwa
 `h'.orientationSheaf k`, then `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` at
 `p`, and last the identification of the stalks of `h.orientationSheaf k` at `φ p` and at `q`. -/
 theorem stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
-    (p : Y') (q : Y) (hq : φ p = q) :
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y) (p : Y') (q : Y) (hq : φ p = q) :
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) q).map
-        (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom.hom =
+        (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom.hom =
       ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).obj
           (h'.orientationSheaf k)).presheaf.stalkSpecializes (specializes_of_eq hq) ≫
         TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
           (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom
           (h'.orientationSheaf k).presheaf p ≫
-        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ p).hom ≫
+        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ p).hom ≫
         eqToHom (congrArg (h.orientationSheaf k).presheaf.stalk hq) := by
   rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   exact TopCat.Sheaf.stalkFunctor_map_iso_hom_of_homeomorph (X := TopCat.of Y') (Y := TopCat.of Y)
@@ -713,21 +715,23 @@ of `G` at `y`, followed by the stalk map of `S` at `y` and the stalk isomorphism
 `h.orientationSheaf k` at `φ y` and at `(TopCat.isoOfHomeo φ).hom y` agree by unfolding, so no
 identification between them is needed. -/
 theorem stalkFunctor_map_comp_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) (φ : Y' ≃ₜ Y)
     {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y')} (S : G ⟶ h'.orientationSheaf k) (y : Y') :
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of Y)
         ((TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom y)).map
         ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).map S ≫
-          (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom).hom =
+          (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom
+            ).hom =
       G.presheaf.stalkPushforward (ModuleCat.{w} k)
           (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom y ≫
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map S.hom ≫
-        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y).hom := by
+        (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ y).hom := by
   rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   exact TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph'
     (X := TopCat.of Y') (Y := TopCat.of Y) φ
-    (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ) S y
+    (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ) S y
 
 end Homeomorph
 
@@ -1279,11 +1283,11 @@ section Homeomorph
 variable {X' : Type w} [TopologicalSpace X'] {Y' B' : Set X'} [T2Space Y']
 
 /-- **`orientationSheafBoundaryIso` is natural under homeomorphisms of pairs.** Let `(Y', B')` and
-`(Y, B)` be Hausdorff manifolds with boundary of the same dimension `n`, in spaces `X'` and `X`,
-`φ : Y' ≃ₜ Y` a homeomorphism, and `ψ : B' ≃ₜ B` a homeomorphism that agrees with `φ` on `B'`,
-read in `X`. At a point `z` of `B'`, read through the stalks of the inverse images along
-`B' → Y'` and `B → Y` (`TopCat.Sheaf.stalkPullbackIso`): the stalk map at `z` of
-`h'.orientationSheafBoundaryIso k`, followed by the stalk isomorphism
+`(Y, B)` be Hausdorff manifolds with boundary of dimensions `n'` and `n`, with `n' = n`, in
+spaces `X'` and `X`, `φ : Y' ≃ₜ Y` a homeomorphism, and `ψ : B' ≃ₜ B` a homeomorphism that
+agrees with `φ` on `B'`, read in `X`. At a point `z` of `B'`, read through the stalks of the
+inverse images along `B' → Y'` and `B → Y` (`TopCat.Sheaf.stalkPullbackIso`): the stalk map at
+`z` of `h'.orientationSheafBoundaryIso k`, followed by the stalk isomorphism
 `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` of `ψ` on the boundaries, equals
 the stalk isomorphism of `φ` at `z`, followed by the identification of the stalks at the equal
 points `φ z` and `ψ z` of `Y` and the stalk map at `ψ z` of `h.orientationSheafBoundaryIso k`.
@@ -1294,17 +1298,18 @@ which allows different charts on the two sides, together with that of the transp
 `boundaryHomeomorph`; for `n ≤ 0`, `B'` is empty. -/
 @[reassoc]
 theorem stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality
-    (h' : IsManifoldBoundaryPair Y' B' n) (h : IsManifoldBoundaryPair Y B n) (φ : Y' ≃ₜ Y)
-    (ψ : B' ≃ₜ B) (hψ : ∀ z, (ψ z : X) = φ (Set.inclusion h'.subset z)) (z : B') :
+    {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n') (h : IsManifoldBoundaryPair Y B n)
+    (hn : n' = n) (φ : Y' ≃ₜ Y) (ψ : B' ≃ₜ B)
+    (hψ : ∀ z, (ψ z : X) = φ (Set.inclusion h'.subset z)) (z : B') :
     haveI := h.t2Space_boundary
     haveI := h'.t2Space_boundary
     (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion h'.subset))
         (h'.orientationSheaf k) z).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
         (h'.orientationSheafBoundaryIso k).hom.hom ≫
-      (h.boundary.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h'.boundary ψ
-        z).hom =
-    (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ
+      (h.boundary.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h'.boundary
+        (by rw [hn]) ψ z).hom =
+    (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ
         (TopCat.ofHom (ContinuousMap.inclusion h'.subset) z)).hom ≫
       eqToHom (congrArg (h.orientationSheaf k).presheaf.stalk
         (show φ (TopCat.ofHom (ContinuousMap.inclusion h'.subset) z) =
@@ -1314,6 +1319,7 @@ theorem stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality
         (h.orientationSheaf k) (ψ z)).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (ψ z)).map
         (h.orientationSheafBoundaryIso k).hom.hom := by
+  subst n'
   have := h.t2Space_boundary
   have := h'.t2Space_boundary
   by_cases hf : halfSpaceFunctionalOrZero.{w} n.toNat = 0
@@ -1359,6 +1365,7 @@ theorem stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality
     Subtype.ext (h.coe_boundaryHomeomorph_apply hf _)
   rw [spec _ _ hy', spec _ _ hey]
   simp only [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
+    orientationSheafStalkIsoOfFinrankEqOfHomeomorph_eq_orientationSheafStalkIsoOfHomeomorph,
     TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
   -- on `B'`: the square of `∂Y' → B'`, the restriction of `φ`, `ψ`, and `∂Y → B`; on `Y'`: the
@@ -1423,8 +1430,9 @@ theorem orientationSheafEquivariantStructure_def :
 /-- The isomorphism of `g` is the pair-to-pair transport of `ρ g`. -/
 theorem orientationSheafEquivariantStructure_iso (g : G) :
     (h.orientationSheafEquivariantStructure k ρ).iso g = (TopCat.Sheaf.forget _ _).mapIso
-      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h (ρ g)) := by
+      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h rfl (ρ g)) := by
   rw [orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
     orientationSheafEquivariantStructure,
     SymplecticGeometry.orientationSheafEquivariantStructure_iso]
   -- `orientationSheaf_def` holds by `rfl` in this file, so its `eqToIso`s are identities
