@@ -24,7 +24,7 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 (`Transport.lean`) has the thickenings, actions, Kuranishi maps, regular loci, footprint maps and
 boundaries `∂X_I` of `𝒜`, and the transported stratification `σ.transport e hbd`
 (`CellLike/Relabel.lean`) has the strata maps of `σ`. The orientation data of Pardon's
-Definition 6.1.6 (`CellLikeStratification.Orientation`, `CellLike/Orientation.lean`) mention the
+Definition 6.1.6 (`CellLikeStratification.Orientation`, `CellLike/Orientation/Basic.lean`) mention the
 base `X` only through these data: the regular loci and their charts, the closed strata `Y_I^s`,
 the equivariant structures of their orientation sheaves, the slice comparisons and the boundary
 maps of the closed strata are all those of `σ`, by definition. So orientation data of `σ` are
@@ -55,10 +55,9 @@ take the atlas as an argument, since the two atlases live on different bases. Fo
 to be well typed, the definitions that the type of `normalIso` unfolds through
 (`CellLikeStratification.transport`, `regStratumIic`, `regStratumIio`, `regLocusDim`,
 `regLocusChartedSpace`) are exposed. The three conditions of the transported data mention many
-more such definitions (the equivariant structures, the slice comparisons, the boundary maps), so
-they are stated as theorems (`isHom_normalIso_transport`, `normalIso_footprintMap_transport`,
-`normalIso_coboundary_transport`), whose proofs unfold them through `import all`; this keeps the
-body of the exposed definition `Orientation.transport` free of those unfoldings.
+more such definitions (the equivariant structures, the slice comparisons, the boundary maps); the
+fields of `Orientation.transport` that state them are filled by tactic blocks, which unfold them
+through `import all`.
 
 ## References
 
@@ -100,90 +99,6 @@ namespace Orientation
 
 variable (o : σ.Orientation k)
 
-/-! ### The conditions of the transported data
-
-The three conditions of `Orientation` for `σ.transport e hbd`, with the lines, coboundaries and
-isomorphisms of `o`. Each holds because the data of the transport that it mentions are those of
-`σ`; they are the fields of `Orientation.transport`. -/
-
-/-- `o.normalIso I s` is `Γ_I`-equivariant for the transported stratification: the condition
-`normalIso_isHom` for `σ.transport e hbd`. -/
-theorem isHom_normalIso_transport (I : Finset A) (s : S) :
-    letI := ((σ.transport e hbd).isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-    EquivariantStructure.IsHom
-      ((((𝒜.transport e hbd).regLocusOrientationSheafEquivariantStructure k I).restrict
-          ((σ.transport e hbd).regStratumIic I s)
-          ((σ.transport e hbd).mapsTo_regLocusAct_regStratumIic I s)).twist
-        (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s)))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
-        (restrictAction (Y := TopCat.of ((𝒜.transport e hbd).regLocus I))
-          ((𝒜.transport e hbd).regLocusAct I) ((σ.transport e hbd).regStratumIic I s)
-          ((σ.transport e hbd).mapsTo_regLocusAct_regStratumIic I s)))
-      ((o.normalIso I s).hom ≫
-        eqToHom
-          (((σ.transport e hbd).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def
-            k)) :=
-  o.normalIso_isHom I s
-
-/-- `o.normalIso` is compatible with the footprint maps of the transported stratification: the
-condition `normalIso_footprintMap` for `σ.transport e hbd`. -/
-theorem normalIso_footprintMap_transport {I J : Finset A} (h : I ⊆ J) (s : S) :
-    letI := (𝒜.transport e hbd).regLocusChartedSpace J
-    letI := (𝒜.transport e hbd).regLocusChartedSpace I
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-        ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
-            (ofHom (ContinuousMap.subtypeVal
-              ((σ.transport e hbd).regStratumIic J s ↓∩
-                (𝒜.transport e hbd).regLocusSlice h)))).inv.app _ ≫
-          (Sheaf.pullback (ModuleCat.{u} k)
-            (ofHom (ContinuousMap.subtypeVal
-              ((σ.transport e hbd).regStratumIic J s ↓∩
-                (𝒜.transport e hbd).regLocusSlice h)))).map
-            (o.normalIso J s).hom) ≫
-      ((σ.transport e hbd).regStratumSliceNormalOrientationIso k h s).hom =
-    (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] o.line s)) (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))).hom.app _ ≫
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
-        ((𝒜.transport e hbd).regLocusSliceInterNormalOrientationIso k h
-          ((σ.transport e hbd).regLocusSliceFootprint_mem_regStratumIic_iff h s)).hom ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
-          (ofHom ((𝒜.transport e hbd).regLocusSliceInterFootprint h
-              ((σ.transport e hbd).regLocusSliceFootprint_mem_regStratumIic_iff h
-                s)))).inv.app _ ≫
-      (Sheaf.pullback (ModuleCat.{u} k)
-          (ofHom ((𝒜.transport e hbd).regLocusSliceInterFootprint h
-            ((σ.transport e hbd).regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
-        (o.normalIso I s).hom :=
-  o.normalIso_footprintMap h s
-
-/-- `o.normalIso` is compatible with the coboundaries of `o` and the boundary maps of the closed
-strata of the transported stratification: the condition `normalIso_coboundary` for
-`σ.transport e hbd`. -/
-theorem normalIso_coboundary_transport (I : Finset A) {s t : S} (hst : s < t)
-    (hdim : dim t = dim s + 1) :
-    letI := (𝒜.transport e hbd).regLocusChartedSpace I
-    (o.normalIso I s).hom =
-      (-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) •
-        ((sheafCompose_map _ (pre (ModuleCat.ofHom
-            ((o.coboundary hst hdim).inv.hom.baseChange k)))).app _ ≫
-          (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line t)))).map
-            ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom (ContinuousMap.inclusion
-                (regStratumIic_subset_regStratumIic (σ := σ.transport e hbd) (I := I) hst.le)))
-              (g := ofHom (ContinuousMap.subtypeVal ((σ.transport e hbd).regStratumIic I t)))
-              (by ext; rfl)).app _).inv ≫
-          (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] o.line t)))
-              (ofHom (ContinuousMap.inclusion
-                (regStratumIic_subset_regStratumIic (σ := σ.transport e hbd) (I := I)
-                  hst.le)))).inv.app _ ≫
-          (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
-              (regStratumIic_subset_regStratumIic (σ := σ.transport e hbd) (I := I)
-                hst.le)))).map
-            (o.normalIso I t).hom ≫
-          (σ.transport e hbd).regStratumBoundaryMap I k hst hdim) :=
-  o.normalIso_coboundary I hst hdim
-
 /-- The **transport of orientation data** along a homeomorphism `e : X ≃ₜ X'` of the base: the
 orientation data of `σ.transport e hbd` with the lines, coboundaries and isomorphisms
 `normalIso I s` of `o`. The regular loci, closed strata, equivariant structures, slice
@@ -193,9 +108,11 @@ comparisons and boundary maps of the transport are those of `σ`, so each condit
   line := o.line
   coboundary := o.coboundary
   normalIso := o.normalIso
-  normalIso_isHom := o.isHom_normalIso_transport e hbd
-  normalIso_footprintMap := o.normalIso_footprintMap_transport e hbd
-  normalIso_coboundary := o.normalIso_coboundary_transport e hbd
+  -- A tactic block elaborates these fields against the transported types by unfolding the
+  -- atlas's definitions, which a plain term in the body of an exposed definition cannot do.
+  normalIso_isHom := by exact o.normalIso_isHom
+  normalIso_footprintMap := by exact o.normalIso_footprintMap
+  normalIso_coboundary := by exact o.normalIso_coboundary
 
 /-- The lines of the transported data are those of `o`. -/
 @[simp]
