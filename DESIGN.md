@@ -4324,7 +4324,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   (almost free circle actions, equivariant implicit atlases, local
   $S^1$-orientability), `Chains/Borel/Basic.lean` (the universal space and the
   Borel pairs), `Chains/Basic.lean` (a model of equivariant chains with
-  the transfer to ordinary chains), `VirtualComplex.lean` (the equivariant
+  the transfer to ordinary chains), `VirtualComplex/Basic.lean` (the equivariant
   virtual cochain complexes with their comparison maps) and
   `Localization.lean` (their
   cohomology on the quotient, and the vanishing of the virtual class on
