@@ -206,6 +206,13 @@ lemma relativeConeSupportOf_apply (K : Compacts Y) :
     relativeConeSupportOf N Z K = (↑) ⁻¹' Z K :=
   (rfl)
 
+variable {N Z} in
+/-- The subset `N ∩ Z K` of `N` is closed in `N` when `Z K` is closed in `M`. -/
+lemma isClosed_relativeConeSupportOf {K : Compacts Y} (hK : IsClosed (Z K)) :
+    IsClosed (relativeConeSupportOf N Z K) := by
+  rw [relativeConeSupportOf_apply]
+  exact hK.preimage continuous_subtypeVal
+
 omit [TopologicalSpace M] in
 variable {N Z} in
 /-- The subset `N ∩ Z K` of `N` is empty if and only if `N` does not meet `Z K`. -/
