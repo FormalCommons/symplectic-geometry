@@ -106,25 +106,15 @@ variable {Y : TopCat.{u}} [MulAction Circle Y] [ContinuousSMul Circle Y]
 /-- The **orbit map** of a point `v` of a space with a continuous action of the circle: the map
 `u ↦ AddCircle.toCircle u • v` from the universe lift of the model circle to `Y`. -/
 def circleOrbitMap (v : Y) : TopCat.uliftFunctor.{u}.obj (TopCat.of circle) ⟶ Y :=
-  TopCat.ofHom ⟨fun u ↦ AddCircle.toCircle u.down • v,
-    ((AddCircle.continuous_toCircle.comp continuous_uliftDown).smul continuous_const)⟩
+  TopCat.ofHom ⟨fun u ↦ AddCircle.toCircle ((TopCat.of circle).uliftFunctorObjHomeo.symm u) • v,
+    ((AddCircle.continuous_toCircle.comp
+      (TopCat.of circle).uliftFunctorObjHomeo.symm.continuous).smul continuous_const)⟩
 
-/-- The orbit map of `v` sends `u` to `AddCircle.toCircle u.down • v`. -/
+/-- The orbit map of `v` sends a point `u` of the lifted circle to `AddCircle.toCircle x • v`, where
+`x` is the point of the model circle whose lift is `u`. -/
 @[simp]
 theorem circleOrbitMap_apply (v : Y) (u : TopCat.uliftFunctor.{u}.obj (TopCat.of circle)) :
-    circleOrbitMap v u = AddCircle.toCircle u.down • v :=
-  (rfl)
-
--- The coercion of the lift to a function is written with the type of `x` as its domain, the form
--- it takes in goals once `simp` has rewritten `Homeomorph.coe_toContinuousMap`. The priority makes
--- `simp` use this lemma before `circleOrbitMap_apply`, which would leave `ULift.down` of the lift.
-/-- The orbit map of `v` sends the lift of a point `x` of the model circle to
-`AddCircle.toCircle x • v`. -/
-@[simp high]
-theorem circleOrbitMap_uliftFunctorObjHomeo (v : Y) (x : circle) :
-    circleOrbitMap v
-      (@DFunLike.coe (circle ≃ₜ TopCat.uliftFunctor.{u}.obj (TopCat.of circle)) _ _ _
-        (TopCat.of circle).uliftFunctorObjHomeo x) = AddCircle.toCircle x • v :=
+    circleOrbitMap v u = AddCircle.toCircle ((TopCat.of circle).uliftFunctorObjHomeo.symm u) • v :=
   (rfl)
 
 /-- The orbit map of `f v`, for a continuous equivariant map `f`, is the orbit map of `v` followed
@@ -304,17 +294,20 @@ variable {v v' : Y}
 `(t, u) ↦ AddCircle.toCircle u • γ t` from the orbit map of `v` to that of `v'`. -/
 def circleOrbitHomotopy (γ : Path v v') :
     TopCat.Homotopy (circleOrbitMap v) (circleOrbitMap v') where
-  toFun p := AddCircle.toCircle p.2.down • γ p.1
+  toFun p := AddCircle.toCircle ((TopCat.of circle).uliftFunctorObjHomeo.symm p.2) • γ p.1
   continuous_toFun := (AddCircle.continuous_toCircle.comp
-    (continuous_uliftDown.comp continuous_snd)).smul (γ.continuous.comp continuous_fst)
+    ((TopCat.of circle).uliftFunctorObjHomeo.symm.continuous.comp continuous_snd)).smul
+      (γ.continuous.comp continuous_fst)
   map_zero_left u := by simp
   map_one_left u := by simp
 
-/-- The homotopy of orbit maps along `γ` sends `(t, u)` to `AddCircle.toCircle u.down • γ t`. -/
+/-- The homotopy of orbit maps along `γ` sends `(t, u)` to `AddCircle.toCircle x • γ t`, where `x`
+is the point of the model circle whose lift is `u`. -/
 @[simp]
 theorem circleOrbitHomotopy_apply (γ : Path v v')
     (p : unitInterval × TopCat.uliftFunctor.{u}.obj (TopCat.of circle)) :
-    circleOrbitHomotopy γ p = AddCircle.toCircle p.2.down • γ p.1 :=
+    circleOrbitHomotopy γ p =
+      AddCircle.toCircle ((TopCat.of circle).uliftFunctorObjHomeo.symm p.2) • γ p.1 :=
   (rfl)
 
 variable (R) in
