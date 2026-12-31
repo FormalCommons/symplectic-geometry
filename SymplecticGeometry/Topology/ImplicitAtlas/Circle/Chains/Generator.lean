@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.FundamentalChainClass
 
 /-!
-# The generator of the model circle along the complex orientation
+# The generator of the model circle with the class of the complex orientation
 
 The orientation module `PLCell.circle.orientation ⊤` of the model circle is free of rank one,
 with the standard generator `PLCell.circleOrientation`, the `1`-cycle `[0,1] + [1,2] - [0,2]`.
@@ -16,13 +16,20 @@ The cone model of equivariant chains fixes one of its two generators for the fib
 circle pair: `circleChains.complexCircleOrientation`, defined explicitly as
 `-PLCell.circleOrientation`.
 
-The sign is chosen so that the generator runs along the complex orientation of the circle: the
-class in `H₁(Circle; ULift ℤ)` of the singular cycle of the orbit of `1` under the action of
+The sign is chosen so that the generator has the class of the complex orientation of the circle:
+the class in `H₁(Circle; ULift ℤ)` of the singular cycle of the orbit of `1` under the action of
 `Circle` on itself, taken with this generator, is the generator
 `(Circle.singularHomologyOneIso _).inv` of Tau Ceti, which is the complex orientation
 (`Circle.singularHomologyOneIso_inv_eq_complexOrientation`). This is the negative of
 `liftCycles_orbitCycle_one_circleOrientation`, since `orbitCycle` is additive in the
 orientation.
+
+This is a statement about classes in homology, not about the direction of a path. As a path,
+`complexCircleOrientation` runs clockwise, in the decreasing direction of `AddCircle 1`, and
+`PLCell.circleOrientation` counterclockwise. Under Tau Ceti's sign convention the generator of
+`H₁(Circle)` for `Complex.orientation` is minus the class of the counterclockwise loop
+`Circle.expLoop` (`Circle.ιHomology₁_simplex₁_expLoop`), so the clockwise generator is the one
+with its class.
 
 ## Main definitions
 
@@ -46,9 +53,11 @@ namespace SymplecticGeometry.circleChains
 
 open CategoryTheory TauCeti HomologicalComplex PLCell
 
-/-- The generator of the orientation module of the model circle that runs along the complex
-orientation of the circle: the negative `[0,2] - [0,1] - [1,2]` of the standard generator
-`PLCell.circleOrientation`. -/
+/-- The generator of the orientation module of the model circle whose orbit cycle has the class of
+the complex orientation of the circle: the negative `[0,2] - [0,1] - [1,2]` of the standard
+generator `PLCell.circleOrientation`. As a path it runs clockwise, in the decreasing direction of
+`AddCircle 1`; its class is Tau Ceti's oriented generator, which is minus the class of the
+counterclockwise loop `Circle.expLoop` (`Circle.ιHomology₁_simplex₁_expLoop`). -/
 noncomputable def complexCircleOrientation : circle.orientation ⊤ :=
   -circleOrientation
 
@@ -59,7 +68,7 @@ theorem complexCircleOrientation_def : complexCircleOrientation = -circleOrienta
 theorem neg_complexCircleOrientation : -complexCircleOrientation = circleOrientation := by
   rw [complexCircleOrientation_def, neg_neg]
 
-/-- **The generator runs along the complex orientation.** The singular cycle
+/-- **The generator has the class of the complex orientation.** The singular cycle
 `orbitCycle (TopCat.of Circle) (ULift ℤ) 1 complexCircleOrientation` of the orbit of `1` under
 the action of `Circle` on itself has class `(Circle.singularHomologyOneIso _).inv` in
 `H₁(Circle; ULift ℤ)`, the complex orientation of the circle. Here the class is the composite of
