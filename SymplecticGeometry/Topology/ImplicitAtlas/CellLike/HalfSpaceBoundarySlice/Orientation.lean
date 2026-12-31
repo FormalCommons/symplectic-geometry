@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.HalfSpaceBoundarySlice.Basic
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # The slice comparison on the boundary of a closed stratum, read in half-space models
@@ -332,11 +333,8 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankE
   rw [reassoc_of% key]
   -- the twist by the identity of the orientation line of `E_(J ∖ I)` is the identity
   simp only [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl]
-  have hM : (LinearEquiv.baseChange ℤ k _ _ (LinearEquiv.refl ℤ
-      (orientationModule ((α : (J \ I : Finset A)) → E α)))).symm.toLinearMap = LinearMap.id := by
-    rw [← LinearEquiv.one_eq_refl, LinearEquiv.baseChange_one]
-    rfl
-  simp only [hM, ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id,
+  simp only [LinearEquiv.baseChange_refl, LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap,
+    ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id,
     NatTrans.id_app, Category.id_comp, CategoryTheory.Functor.map_comp,
     Category.assoc]
   -- `erw`: the identity left on the right, the image of `eqToHom` of `orientationSheaf_def` of
