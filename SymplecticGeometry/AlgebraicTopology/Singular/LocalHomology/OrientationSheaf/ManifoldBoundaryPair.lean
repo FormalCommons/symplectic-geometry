@@ -648,15 +648,9 @@ theorem stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldB
           (h'.orientationSheaf k).presheaf p ≫
         (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ p).hom ≫
         eqToHom (congrArg (h.orientationSheaf k).presheaf.stalk hq) := by
-  subst hq
-  have hS := TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph
-    (X := TopCat.of Y') (Y := TopCat.of Y) φ
-    (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ) (𝟙 _) p
-  rw [CategoryTheory.Functor.map_id, Category.id_comp, ObjectProperty.FullSubcategory.id_hom,
-    CategoryTheory.Functor.map_id] at hS
-  rw [TopCat.Presheaf.stalkSpecializes_refl, Category.id_comp,
-    orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-  exact hS.trans (whisker_eq _ (Category.id_comp _))
+  rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
+  exact TopCat.Sheaf.stalkFunctor_map_iso_hom_of_homeomorph (X := TopCat.of Y') (Y := TopCat.of Y)
+    φ _ p q hq
 
 end Homeomorph
 

@@ -166,7 +166,7 @@ restriction to `U ⊓ V`, the proof follows.
   forms `TopCat.Sheaf.stalkIsoOfHomeomorph_mapIso_eqToIso_trans_hom` and
   `TopCat.Sheaf.stalkIsoOfHomeomorph_trans_eqToIso_hom` for `α` composed with an `eqToIso`, and
   `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, which reads
-  `φ_* S ≫ α` on stalks.
+  `φ_* S ≫ α` on stalks, and `TopCat.Sheaf.stalkFunctor_map_iso_hom_of_homeomorph`, `α` itself.
 * `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_germ`: for `f ≫ g = k`, the inverse of
   `TopCat.Sheaf.pushforwardCompIsoOfEq` keeps the germs of sections.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
@@ -733,6 +733,19 @@ theorem stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph (φ : X ≃�
         eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
   (stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso _) α S x).trans
     (whisker_eq _ (whisker_eq _ (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x _).symm))
+
+/-- The stalk map of `α : φ_* F ≅ G` at `q = φ p`, through `stalkIsoOfHomeomorph φ α p`. -/
+theorem stalkFunctor_map_iso_hom_of_homeomorph (φ : X ≃ₜ Y) {F : Sheaf C X} {G : Sheaf C Y}
+    (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G) (p : X) (q : Y) (hq : φ p = q) :
+    (Presheaf.stalkFunctor C q).map α.hom.hom =
+      ((pushforward C (isoOfHomeo φ).hom).obj F).presheaf.stalkSpecializes (specializes_of_eq hq) ≫
+        F.presheaf.stalkPushforward C (isoOfHomeo φ).hom p ≫
+        (stalkIsoOfHomeomorph φ α p).hom ≫ eqToHom (congrArg G.presheaf.stalk hq) := by
+  subst hq
+  have hS := stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph φ α (𝟙 _) p
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp, ObjectProperty.FullSubcategory.id_hom,
+    Presheaf.stalkSpecializes_refl] at hS ⊢
+  exact hS.trans (whisker_eq _ (Category.id_comp _))
 
 end StalkIsoOfPushforwardIso
 
