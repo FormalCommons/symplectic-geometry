@@ -14,12 +14,15 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 `S`, `s` a stratum, `t ≤ s` and `I ⊆ J`. The field `normalIso_footprintMap` of orientation data
 (Pardon's Definition 6.1.6, [Pardon2016]) for the restricted stratification
 `σ.restrictCellLikeStratification s` applies, on the slice `C' = Y'_J ↓∩ C'_IJ` of the closed
-stratum of `t` of the restricted atlas, a morphism built from the slice comparison
+stratum of `t` of the restricted atlas, the forward map of
+`(σ.restrictAtlas s).regLocusSliceInterNormalOrientationIso k h _`, the slice comparison of the
+restricted atlas restricted to `C'`. This morphism does not involve the lines of the orientation
+data. By `regLocusSliceInterNormalOrientationIso_hom` it expands to the slice comparison
 `(σ.restrictAtlas s).regLocusSliceNormalOrientationIso k h` pulled back along the inclusion
-`C' → C'_IJ` and from identifications of iterated pullbacks along the footprint maps and the
-inclusions. This morphism does not involve the lines of the orientation data.
+`C' → C'_IJ`, between identifications of iterated pullbacks along the footprint maps and the
+inclusions.
 
-`pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictAtlas_comp_footprint`
+`pushforward_map_regLocusSliceInterNormalOrientationIso_restrictAtlas_hom_comp_footprint`
 moves it to `σ`: pushed forward along `restrictRegStratumSliceHomeomorph h s t` and followed by
 the base change isomorphisms of the squares of homeomorphisms on the footprint side and by
 `restrictRegLocusOrientationSheafIso k I s`, it is the pullback along
@@ -86,7 +89,7 @@ of `N'`, followed by the inverse base change isomorphism `(φ_C)_* ι'^* ≅ ι^
 (`ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph`), by `ι^*` of the right
 side of `pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_hom`, which ends with the
 slice comparison `σ.regStratumSliceNormalOrientationIso k h s`, and by `ι^* ψ_s^* ≅ ψ^* ι_I^*`. -/
-theorem pushforward_map_pullback_map_regLocusSliceNormalOrientationIso_restrictAtlas_comp_footprint
+theorem pushforward_map_regLocusSliceInterNormalOrientationIso_restrictAtlas_hom_comp_footprint
     {I J : Finset A} (h : I ⊆ J) (s : S) (t : Iic s) :
     letI := (σ.restrictAtlas s).regLocusChartedSpace J
     letI := (σ.restrictAtlas s).regLocusChartedSpace I
