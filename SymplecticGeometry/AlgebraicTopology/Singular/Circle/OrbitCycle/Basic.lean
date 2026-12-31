@@ -115,6 +115,18 @@ theorem circleOrbitMap_apply (v : Y) (u : TopCat.uliftFunctor.{u}.obj (TopCat.of
     circleOrbitMap v u = AddCircle.toCircle u.down • v :=
   (rfl)
 
+-- The coercion of the lift to a function is written with the type of `x` as its domain, the form
+-- it takes in goals once `simp` has rewritten `Homeomorph.coe_toContinuousMap`. The priority makes
+-- `simp` use this lemma before `circleOrbitMap_apply`, which would leave `ULift.down` of the lift.
+/-- The orbit map of `v` sends the lift of a point `x` of the model circle to
+`AddCircle.toCircle x • v`. -/
+@[simp high]
+theorem circleOrbitMap_uliftFunctorObjHomeo (v : Y) (x : circle) :
+    circleOrbitMap v
+      (@DFunLike.coe (circle ≃ₜ TopCat.uliftFunctor.{u}.obj (TopCat.of circle)) _ _ _
+        (TopCat.of circle).uliftFunctorObjHomeo x) = AddCircle.toCircle x • v :=
+  (rfl)
+
 /-- The orbit map of `f v`, for a continuous equivariant map `f`, is the orbit map of `v` followed
 by `f`. -/
 theorem circleOrbitMap_comp {Z : TopCat.{u}} [MulAction Circle Z] [ContinuousSMul Circle Z]
@@ -154,7 +166,8 @@ theorem orbitCycle_ulift_int_apply {X : TopCat.{0}} [MulAction Circle X] [Contin
     (v : X) (w : circle.orientation ⊤) :
     orbitCycle X (ULift.{0} ℤ) v w =
       ((singularChains (ULift.{0} ℤ)).map (TopCat.ofHom
-        ⟨fun u ↦ AddCircle.toCircle u • v, AddCircle.continuous_toCircle.smul continuous_const⟩)).f
+        ⟨fun u : circle ↦ AddCircle.toCircle u • v,
+          AddCircle.continuous_toCircle.smul continuous_const⟩)).f
         1 (circle.fundamentalSingularChain ⊤ w) := by
   rw [orbitCycle_apply]
   -- Both sides are additive in the chain of the model circle; compare them on simplices.
@@ -162,7 +175,7 @@ theorem orbitCycle_ulift_int_apply {X : TopCat.{0}} [MulAction Circle X] [Contin
     (f := (((singularChains (ULift.{0} ℤ)).map (circleOrbitMap v)).f 1).hom.toAddMonoidHom.comp
       (TopCat.uliftIntCastChainsHom.{0, 0} (ULift.{0} ℤ) (TopCat.of circle) 1))
     (g := (((singularChains (ULift.{0} ℤ)).map (TopCat.ofHom
-      ⟨fun u ↦ AddCircle.toCircle u • v,
+      ⟨fun u : circle ↦ AddCircle.toCircle u • v,
         AddCircle.continuous_toCircle.smul continuous_const⟩)).f 1).hom.toAddMonoidHom)
     (fun s ↦ by
       simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
@@ -170,14 +183,7 @@ theorem orbitCycle_ulift_int_apply {X : TopCat.{0}} [MulAction Circle X] [Contin
       congr 1
       apply (X.toSSetObjEquiv _).injective
       refine ContinuousMap.ext fun x ↦ ?_
-      rw [TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply,
-        circleOrbitMap_apply, TopCat.toSSetUliftIso_inv_app_apply, Equiv.apply_symm_apply,
-        ContinuousMap.comp_apply, Equiv.symm_apply_apply,
-        TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply]
-      -- Both sides are `AddCircle.toCircle` at the point of the simplex, acting on `v`: on the
-      -- left that point is lifted along `TopCat.uliftFunctorObjHomeo`, which is `ULift.up`, and
-      -- lowered again.
-      rfl)
+      simp)
   exact DFunLike.congr_fun h _
 
 /-- The singular chain of the orbit of `v` is a cycle. -/
