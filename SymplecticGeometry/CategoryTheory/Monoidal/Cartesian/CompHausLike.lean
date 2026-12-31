@@ -30,6 +30,8 @@ projections of the cartesian monoidal structure. In this normal form the lemmas 
   `prodMk` of coordinates, so that `simp` goes on through a composite of them;
 * `CompHausLike.toUnit_snd_apply` and `CompHausLike.toUnit_fst_apply` identify the coordinate in
   the unit, so that `simp` closes the round trips of the unitors on points;
+* the unit has a `Unique` instance, and `CompHausLike.tensorUnit_eq_iff` lets `simp` equate any
+  two of its points, such as two coordinates in the unit;
 * `CompHausLike.tensorObj_ext`, `CompHausLike.prodMk_induction` and `CompHausLike.hom_ext₃`
   reduce statements about points of products to statements about coordinates.
 
@@ -141,6 +143,18 @@ theorem whiskerRight_apply {Y Z : CompHausLike.{u} P} (f : Y ⟶ Z) (X : CompHau
     (p : ↑(Y ⊗ X)) :
     (f ▷ X) p = prodMk (f (fst Y X p)) (snd Y X p) :=
   rfl
+
+/-- The monoidal unit of `CompHausLike P` has exactly one point, since its underlying space is
+`PUnit`. -/
+instance : Unique ↑(𝟙_ (CompHausLike.{u} P)) :=
+  inferInstanceAs (Unique PUnit.{u + 1})
+
+/-- Any two points of the monoidal unit of `CompHausLike P` are equal. Mathlib's
+`eq_iff_true_of_subsingleton` is not a `simp` lemma, so this special case of it lets `simp`
+close such equations, as between `toUnit X x` and `toUnit Y y`. -/
+@[simp]
+theorem tensorUnit_eq_iff (a b : ↑(𝟙_ (CompHausLike.{u} P))) : a = b ↔ True :=
+  eq_iff_true_of_subsingleton a b
 
 @[simp]
 theorem leftUnitor_hom_apply {X : CompHausLike.{u} P} (p : ↑(𝟙_ (CompHausLike.{u} P) ⊗ X)) :
