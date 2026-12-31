@@ -9,8 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
-import TauCeti.LinearAlgebra.TensorProduct.Tower
-import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # Slice comparisons along a map that is a local homeomorphism on the manifold interior
@@ -29,6 +27,10 @@ footprint map `ψ : D → Y'`, and let `f' ∘ ψ = ψ_C ∘ ι` for the restric
   the slice comparison of `D`, after the twist of `θ`, is the slice comparison of `C` pulled back
   along `ι`, followed by `θ'` pulled back along `ψ`, with the identifications of iterated inverse
   images that make the composites typecheck. There is no sign.
+* `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_comm_of_homeomorph`: the
+  same for homeomorphisms `f`, `f'`, with the orientation sheaves, the maps `f`, `f'`, the slice
+  `D = f⁻¹(C)` and its normal coordinate `ν ∘ f` given only up to equality, and the restriction
+  of `f` to `D` given as any map `a : D → C` that makes the two squares commute.
 
 For example, among the implicit atlases of `SymplecticGeometry/Topology/ImplicitAtlas/CellLike/`,
 `sliceNormalOrientationIso_regStratumIicOrientationIso` (`CellLike/SliceTopStratum.lean`) is this
@@ -239,18 +241,13 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   -- compare the slice isomorphisms of `Y°` for its two charted structures, along `φC`: the
   -- normal coordinates agree on the common preimage
   have hslice :=
-    hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq k hν'
-      hEY hEY' (Homeomorph.refl _) φC (fun _ ↦ rfl) (ContinuousLinearEquiv.refl ℝ _) rfl
-  rw [ContinuousLinearEquiv.toLinearEquiv_refl] at hslice
+    hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp
+      k hν' hEY hEY' (Homeomorph.refl _) φC (fun _ ↦ rfl) rfl
   -- on the left, split `φJ^*` as `φ'^* φC^*` and rewrite `φC^*` of the slice isomorphism of `Y°`
   -- by `hslice`
   rw [Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map (A := ModuleCat.{u} k)
     (Z := TopCat.of (jY ⁻¹' D)) (f := ofHom φ') (g := ofHom φC.toContinuousMap) (h := ofHom φJ)
     (by ext; rfl), (Iso.eq_comp_inv _).2 hslice]
-  -- the twist by the identity of `F` is the identity
-  simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
-    LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap, ModuleCat.ofHom_id, MonoidalClosed.pre_id,
-    sheafCompose_id, NatTrans.id_app, Category.id_comp]
   -- on the left, merge the twist moved past `φJ` with the one moved past `φ'` and `φC`
   simp only [Functor.map_comp, Category.assoc]
   rw [Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
@@ -302,6 +299,116 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   -- comparison along `f ∘ j_Y`, the last factor of both sides
   exact Sheaf.pullbackCompIsoOfEq_hom_app_chain_comp_eq _ _ _ _ _ _ _ _ _ _ _ _ (by ext; rfl)
     (by ext; rfl) rfl rfl (by ext; rfl) _ _
+
+/-- **The slice comparisons commute with transports of orientation sheaves along
+homeomorphisms.** Let `f : Y ≃ₜ Z`, `f' : Y' ≃ₜ Z'` be homeomorphisms, with `dim Z = dim Y` and
+`dim Z' = dim Y'`, and let `θ : f^* o_Z ⟶ o_Y`, `θ' : f'^* o_(Z') ⟶ o_(Y')` agree on the manifold
+interiors with the comparisons along `f ∘ j` and `f' ∘ j'`, as in
+`sliceOrientationSheafIso_comm_of_isLocalHomeomorph`. Let `ν` be a normal coordinate of `C ⊆ Z`,
+and `ν'` one of `D ⊆ Y`, where `D = f⁻¹(C)` and `ν' = ν ∘ f`, with footprint maps `ψ_C : C → Z'`
+and `ψ : D → Y'` that are local homeomorphisms, and let `a : D → C` satisfy
+`i_D ≫ f = a ≫ i_C` and `ψ ≫ f' = a ≫ ψ_C`. Then the twist of `i_D^* θ` followed by the slice
+comparison of `D` agrees with the identification `i_D^* f^* ≅ a^* i_C^*` of the first square,
+`a^*` of the slice comparison of `C`, the identification `a^* ψ_C^* ≅ ψ^* f'^*` of the second
+square, and `ψ^* θ'`. There is no sign.
+
+The orientation sheaves `O`, the maps `p`, `p'` of `TopCat` equal to `f` and `f'`, the slice `D`
+and the normal coordinate `ν'` are given only up to the equalities `hOZ`, …, `hD`, which appear in
+the statement as `eqToHom`; so the lemma applies where these objects are only propositionally
+equal to the preimage, the composite and the orientation sheaves, as for the slices of a
+stratification and of its boundary stratification. -/
+theorem sliceOrientationSheafIso_comm_of_homeomorph
+    (hEY : finrank ℝ EZ = finrank ℝ EY) (hEY' : finrank ℝ EZ' = finrank ℝ EY')
+    (f : Y ≃ₜ Z) (f' : Y' ≃ₜ Z')
+    (p : of Y ⟶ of Z) (hp : p = ofHom f.toContinuousMap)
+    (p' : of Y' ⟶ of Z') (hp' : p' = ofHom f'.toContinuousMap)
+    (OZ : (of Z).Sheaf (ModuleCat.{u} k)) (hOZ : OZ = orientationSheaf k Z IZ)
+    (OY : (of Y).Sheaf (ModuleCat.{u} k)) (hOY : OY = orientationSheaf k Y IY)
+    (OZ' : (of Z').Sheaf (ModuleCat.{u} k)) (hOZ' : OZ' = orientationSheaf k Z' IZ')
+    (OY' : (of Y').Sheaf (ModuleCat.{u} k)) (hOY' : OY' = orientationSheaf k Y' IY')
+    (θ : (Sheaf.pullback (ModuleCat.{u} k) p).obj OZ ⟶ OY)
+    (θ' : (Sheaf.pullback (ModuleCat.{u} k) p').obj OZ' ⟶ OY')
+    (cY : ChartedSpace EZ (IY.interior Y)) (cY' : ChartedSpace EZ' (IY'.interior Y'))
+    (hθ : letI := cY
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (IY.interior Y)))).map
+          ((Sheaf.pullback (ModuleCat.{u} k) (ofHom f.toContinuousMap)).map (eqToHom hOZ.symm) ≫
+            eqToHom (congrArg (fun g ↦ (Sheaf.pullback (ModuleCat.{u} k) g).obj OZ) hp.symm) ≫
+            θ ≫ eqToHom hOY) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, EY) IY (ContinuousMap.subtypeVal _)
+          (IY.isOpenEmbedding_subtypeVal_interior Y).isLocalHomeomorph).hom =
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+          (f := ofHom (ContinuousMap.subtypeVal (IY.interior Y))) (g := ofHom f.toContinuousMap)
+          (h := ofHom (f.toContinuousMap.comp (ContinuousMap.subtypeVal (IY.interior Y))))
+          rfl).hom.app (orientationSheaf k Z IZ) ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, EZ) IZ _
+          (f.isLocalHomeomorph.comp
+            (IY.isOpenEmbedding_subtypeVal_interior Y).isLocalHomeomorph)).hom ≫
+        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, EZ) 𝓘(ℝ, EY) hEY
+          (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)))
+    (hθ' : letI := cY'
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal (IY'.interior Y')))).map
+          ((Sheaf.pullback (ModuleCat.{u} k) (ofHom f'.toContinuousMap)).map
+              (eqToHom hOZ'.symm) ≫
+            eqToHom (congrArg (fun g ↦ (Sheaf.pullback (ModuleCat.{u} k) g).obj OZ') hp'.symm) ≫
+            θ' ≫ eqToHom hOY') ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, EY') IY'
+          (ContinuousMap.subtypeVal _)
+          (IY'.isOpenEmbedding_subtypeVal_interior Y').isLocalHomeomorph).hom =
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+          (f := ofHom (ContinuousMap.subtypeVal (IY'.interior Y')))
+          (g := ofHom f'.toContinuousMap)
+          (h := ofHom (f'.toContinuousMap.comp (ContinuousMap.subtypeVal (IY'.interior Y'))))
+          rfl).hom.app (orientationSheaf k Z' IZ') ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, EZ') IZ' _
+          (f'.isLocalHomeomorph.comp
+            (IY'.isOpenEmbedding_subtypeVal_interior Y').isLocalHomeomorph)).hom ≫
+        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, EZ') 𝓘(ℝ, EY') hEY'
+          (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)))
+    {ν : Z → F} {C : Set Z} (hN' : IsNormalCoordinate IZ IZ' ν C)
+    {ν' : Y → F} (hν' : ν' = ν ∘ f) {D : Set Y} (hD : D = f.toContinuousMap ⁻¹' C)
+    (hN : IsNormalCoordinate IY IY' ν' D)
+    (ψC : C(C, Z')) (hψC : IsLocalHomeomorph ψC) (ψ : C(D, Y')) (hψ : IsLocalHomeomorph ψ)
+    (a : of D ⟶ of C)
+    (hsqJ : ofHom (ContinuousMap.subtypeVal D) ≫ p = a ≫ ofHom (ContinuousMap.subtypeVal C))
+    (hsqI : ofHom ψ ≫ p' = a ≫ ofHom ψC) :
+    letI := hN'.chartedSpace
+    letI := hN.chartedSpace
+    (sheafCompose _ 𝕆).map
+        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal D))).map θ) ≫
+      ((sheafCompose _ 𝕆).map
+        ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal D))).map
+          (eqToHom hOY)) ≫
+      (hN.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k IY' IY' ψ hψ).inv ≫
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom ψ)).map (eqToHom hOY'.symm)) =
+    (sheafCompose _ 𝕆).map ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) hsqJ).hom.app OZ) ≫
+      (Sheaf.pullbackSheafComposeIso 𝕆 a).inv.app _ ≫
+      (Sheaf.pullback (ModuleCat.{u} k) a).map
+        ((sheafCompose _ 𝕆).map
+          ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal C))).map
+            (eqToHom hOZ)) ≫
+        (hN'.sliceOrientationSheafIso k).hom ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k IZ' IZ' ψC hψC).inv ≫
+        (Sheaf.pullback (ModuleCat.{u} k) (ofHom ψC)).map (eqToHom hOZ'.symm)) ≫
+      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) hsqI).inv.app OZ' ≫
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom ψ)).map θ' := by
+  subst hOZ hOY hOZ' hOY' hp hp' hν' hD
+  obtain rfl : a = ofHom (f.toContinuousMap.restrictPreimage C) := by
+    ext y
+    exact (ConcreteCategory.congr_hom hsqJ y).symm
+  have key := sliceOrientationSheafIso_comm_of_isLocalHomeomorph k hEY hEY'
+    f.toContinuousMap _ f'.toContinuousMap _ _ _ cY cY' hθ hθ' hN' hN ψC hψC ψ hψ
+    (fun x ↦ ConcreteCategory.congr_hom hsqI x)
+  -- write both squares the other way round, as `key` has them
+  have eJ := congrArg Iso.hom
+    (Sheaf.pullbackCompIsoOfComm_symm_app hsqJ.symm (orientationSheaf k Z IZ))
+  have eI := congrArg Iso.hom
+    (Sheaf.pullbackCompIsoOfComm_symm_app hsqI (orientationSheaf k Z' IZ'))
+  rw [Iso.app_hom, Iso.symm_hom, Iso.app_hom] at eJ eI
+  rw [← eJ, eI, Sheaf.pullbackCompIsoOfComm_hom_app, Sheaf.pullbackCompIsoOfComm_inv_app]
+  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id,
+    Functor.map_comp, Category.assoc] at key ⊢
+  exact key
 
 end SymplecticGeometry.IsNormalCoordinate
 

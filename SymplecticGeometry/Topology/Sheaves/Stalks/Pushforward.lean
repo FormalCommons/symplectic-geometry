@@ -78,7 +78,8 @@ The stalks of a sheaf pullback, and the criteria that read morphisms of sheaves 
   `φ_* S ≫ α` on stalks, with its form `..._of_homeomorph'` without the trailing `eqToHom`, and
   its form `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph` for a
   pushforward along a composite `φ ≫ g`, which is also the form for homeomorphisms of
-  `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom`.
+  `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom`, and
+  `TopCat.Sheaf.stalkFunctor_map_iso_hom_of_homeomorph`, `α` itself.
 * `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_germ`: for `f ≫ g = k`, the inverse of
   `TopCat.Sheaf.pushforwardCompIsoOfEq` keeps the germs of sections.
 * `TopCat.Sheaf.germ_pushforwardObjObjIso_hom_apply`: for sheaves in a concrete category, the
@@ -619,6 +620,19 @@ theorem stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph (φ : X
         eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
   (stalkFunctor_map_pushforward_comp_map_comp_iso_hom (isInducing_of_isIso _) g α S x).trans
     (whisker_eq _ (whisker_eq _ (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x _).symm))
+
+/-- The stalk map of `α : φ_* F ≅ G` at `q = φ p`, through `stalkIsoOfHomeomorph φ α p`. -/
+theorem stalkFunctor_map_iso_hom_of_homeomorph (φ : X ≃ₜ Y) {F : Sheaf C X} {G : Sheaf C Y}
+    (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G) (p : X) (q : Y) (hq : φ p = q) :
+    (Presheaf.stalkFunctor C q).map α.hom.hom =
+      ((pushforward C (isoOfHomeo φ).hom).obj F).presheaf.stalkSpecializes (specializes_of_eq hq) ≫
+        F.presheaf.stalkPushforward C (isoOfHomeo φ).hom p ≫
+        (stalkIsoOfHomeomorph φ α p).hom ≫ eqToHom (congrArg G.presheaf.stalk hq) := by
+  subst hq
+  have hS := stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph φ α (𝟙 _) p
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp, ObjectProperty.FullSubcategory.id_hom,
+    Presheaf.stalkSpecializes_refl] at hS ⊢
+  exact hS.trans (whisker_eq _ (Category.id_comp _))
 
 end StalkIsoOfPushforwardIso
 

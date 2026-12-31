@@ -88,17 +88,23 @@ of the face identification `Y.faceIso i t`. Its complex of chains is the complex
 It is reducible, so that an element of the family over an index is a continuous map from its cell
 when instances are found and implicit arguments are unified. The coercion of such an element to a
 function is `DFunLike.coe` at the type `(Y.cellMapFamily X).obj i`. `simp` puts that type in the
-form `C(Y.cell i, X)`, and rewrites `i` by its own simp lemmas, before it applies its post-lemmas
-to the coercion; only its pre-lemmas see the type as written. So a post-lemma for the value of
-such a map at a point states the coercion at that type, as in
-`DFunLike.coe (F := C(Y.cell i, X)) σ x`, with `i` in simp normal form. A lemma for the value of
-the map of a generator `g`, as in `g.val x`, is instead a pre-lemma (`@[simp↓]`), stated as it is
-written: the index of `g` there, such as `(g.faceAt t ht).idx`, is rewritten by `simp`, so a
-post-lemma would have to name its normal form, which other lemmas decide. Such a lemma `foo` is
-used as `simp only [↓foo]`; `simp only [foo]` would add it as a post-lemma, which never fires.
+form `C(Y.cell i, X)` before it applies its post-lemmas to the coercion; only its pre-lemmas see
+the type as written. Inside that type, `simp` rewrites `i` only by the simp lemmas that `dsimp`
+can use, those proved by `rfl`; a simp lemma for `i` proved otherwise, even by `(rfl)`, leaves
+`i` there as it is. So a post-lemma for the value of such a map at a point states the coercion at
+that type, as in `DFunLike.coe (F := C(Y.cell i, X)) σ x`, with `i` in the form that `dsimp`
+leaves. A lemma for the value of the map of a generator `g`, as in `g.val x`, is instead a
+pre-lemma (`@[simp↓]`), stated as it is written, where `simp` rewrites `g` itself, or its index
+by a lemma that `dsimp` uses, before a post-lemma could see it: `(g.faceAt t ht).val`, for
+instance, is rewritten by `SymplecticGeometry.MFSet.Family.Generator.faceAt_val`. Such a lemma
+`foo` is used as `simp only [↓foo]`; `simp only [foo]` would add it as a post-lemma, which then
+does not fire.
 `SymplecticGeometry.MFSet.CellMapFamily.pushforward_val_apply` is a post-lemma instead: it states
-the coercion at `C(Z.cell (f.map g.idx), X)`, the form that `simp` reaches with `pushforward_idx`,
-and is used as `simp only [pushforward_idx, pushforward_val_apply]`. -/
+the coercion at `C(Z.cell (f.map g.idx), X)`, the form that `dsimp` reaches with
+`pushforward_idx`, and is used as `simp only [pushforward_idx, pushforward_val_apply]`. So is
+`SymplecticGeometry.MFSet.simplicialGenerator_val_apply'`, at
+`C(simplicial.cell (simplicialGenerator σ).idx, X)`: `simplicialGenerator_idx` is proved by
+`(rfl)`, so `dsimp` keeps that index. -/
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)

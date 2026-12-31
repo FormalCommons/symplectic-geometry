@@ -11,6 +11,7 @@ import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
+import SymplecticGeometry.Data.Set.CovBy
 import SymplecticGeometry.Order.Prod.CovBy
 import SymplecticGeometry.Topology.Instances.NNReal.Lemmas
 import TauCeti.Topology.Homeomorph.Prod
@@ -45,6 +46,9 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.isCornerChartedOn_ne_zero`: the half-line `ℝ≥0`, stratified in `Prop` by
   whether a point is nonzero, is corner charted in dimension one; at the origin the chart uses
   the cover.
+* `SymplecticGeometry.isCornerChartedOn_support`: the orthant model, the support of the first
+  component on `(ι → ℝ≥0) × ℝᴺ` for finite `ι`, is corner charted in dimension `Nat.card ι + N`;
+  at a point with support `s`, the chart uses all the covers `insert i s`, `i ∉ s`.
 * `SymplecticGeometry.IsCornerChartedOn.congr`: the predicate depends only on the values of the
   map on `U`.
 * `SymplecticGeometry.IsCornerChartedOn.comp_openPartialHomeomorph`: it pulls back along open
@@ -226,6 +230,61 @@ theorem isCornerChartedOn_ne_zero : IsCornerChartedOn (fun y : ℝ≥0 ↦ y ≠
     · rw [hsource] at hy
       exact (mem_Ioi.1 hy).ne'
     exact iff_of_true (fun _ ↦ hu hx) fun g _ ↦ isEmptyElim g
+
+/-- **The orthant model.** For a finite type `ι`, the map that sends a point of
+`(ι → ℝ≥0) × ℝᴺ` to the support of its first component, with values in `Set ι` ordered by
+inclusion, is corner charted on the whole space in dimension `Nat.card ι + N`. At a point whose
+first component has support `s`, the covers of `s` are the sets `insert i s` with `i ∉ s`; the
+chart keeps the coordinates off `s`, indexed by these covers, and sends the coordinates in `s`,
+which are positive near the point, into the Euclidean factor through the coercion `ℝ≥0 → ℝ`,
+which then has dimension `Nat.card s + N`. -/
+theorem isCornerChartedOn_support (ι : Type*) [Finite ι] (N : ℕ) :
+    IsCornerChartedOn (fun y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N) ↦ Function.support y.1)
+      univ (Nat.card ι + N) := by
+  classical
+  intro x _
+  set s := Function.support x.1
+  -- The chart keeps the coordinates off `s`, indexed by the covers of `s`, and sends those in
+  -- `s` through `ℝ≥0 → ℝ` into the Euclidean factor.
+  let φ := s.covByEquiv
+  let e₁ := (Homeomorph.piEquivPiSubtypeProd (· ∈ s) fun _ ↦ ℝ≥0).prodCongr
+    (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))
+  let e₂ := ((OpenPartialHomeomorph.pi fun _ : {i // i ∈ s} ↦
+    NNReal.coeOpenPartialHomeomorph).prod
+      (OpenPartialHomeomorph.refl ({i // i ∉ s} → ℝ≥0))).prod
+    (OpenPartialHomeomorph.refl (EuclideanSpace ℝ (Fin N)))
+  let e₃ := ((Homeomorph.prodComm ({i // i ∈ s} → ℝ) ({i // i ∉ s} → ℝ≥0)).prodCongr
+      (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))).trans
+    ((Homeomorph.prodAssoc _ _ _).trans
+      ((Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ≥0) φ).prodCongr
+        (((Homeomorph.refl _).prodCongr (EuclideanSpace.equiv (Fin N) ℝ).toHomeomorph).trans
+          (Homeomorph.sumArrowHomeomorphProdArrow.symm.trans
+            ((Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ) (Finite.equivFin _)).trans
+              (EuclideanSpace.equiv _ ℝ).toHomeomorph.symm)))))
+  let e := e₁.toOpenPartialHomeomorph.trans (e₂.trans e₃.toOpenPartialHomeomorph)
+  have hsource : e.source = {y | ∀ i ∈ s, 0 < y.1 i} := by
+    ext y
+    simp [e, e₁, e₂]
+  have happly (y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N)) (i : {i // i ∉ s}) :
+      (e y).1 (φ i) = y.1 i := by
+    simp [e, e₁, e₂, e₃]
+  refine ⟨Finite.of_equiv _ φ, Nat.card ({i // i ∈ s} ⊕ Fin N), ?_, e, ?_, subset_univ _,
+    fun y hy ↦ ?_⟩
+  · have hc : Nat.card {i // i ∈ s} + Nat.card ↥sᶜ = Nat.card ι := by
+      rw [← Nat.card_sum]; exact Nat.card_congr (Equiv.Set.sumCompl s)
+    rw [← Nat.card_congr φ, Nat.card_sum, Nat.card_eq_fintype_card (α := Fin N), Fintype.card_fin]
+    omega
+  · rw [hsource]
+    exact fun i hi ↦ pos_iff_ne_zero.2 (Function.mem_support.1 hi)
+  -- The condition on covers, read off the coordinates off `s`.
+  rw [hsource] at hy
+  refine ⟨fun i hi ↦ Function.mem_support.2 (hy i hi).ne', fun u hsu ↦ ?_⟩
+  rw [← φ.forall_congr_right]
+  simp only [Function.mem_support, happly, φ, Set.coe_covByEquiv_apply]
+  refine ⟨fun h i hi ↦ insert_subset (h (Function.mem_support.2 hi)) hsu, fun h j hj ↦ ?_⟩
+  by_cases hjs : j ∈ s
+  · exact hsu hjs
+  · exact insert_subset_iff.1 (h ⟨j, hjs⟩ (Function.mem_support.1 hj)) |>.1
 
 /-- **Congruence.** Being corner charted on `U` depends only on the values of `τ` on `U`: if `τ`
 is corner charted on `U` and `τ'` agrees with `τ` on `U`, then `τ'` is corner charted on `U` in

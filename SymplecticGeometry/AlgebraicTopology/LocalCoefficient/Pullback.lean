@@ -38,18 +38,22 @@ scalar multiplication by `R`, `ℕ` and `ℤ`.
 
 ## Implementation notes
 
-Each left-hand side is written with explicit arguments: its type arguments are those of the fibre
-of `L`, the form to which `simp` brings them, and its instance is that of the fibre of the
-pullback. This is the form of the terms that `simp` leaves behind; the lemmas are proved by `rfl`.
-They are stated at the fibre over `FundamentalGroupoid.mk x` for a point `x`, where the values
-of a family over a subset live, and do not apply at the fibre over a variable object of the
-fundamental groupoid, whose type `simp` brings to `L.obj (FundamentalGroupoid.mk (f x.as))`.
-Their operands have the type `L.obj (FundamentalGroupoid.mk (f x))` of the fibre of `L`, as the
-values of sections of `L` do. They do not apply to variables whose type is the fibre of the
-pullback itself: `pullback` is not reducible, so such a variable does not match an operand of the
-pattern. For such `v w`, an equation between `v + w` and the same sum taken in the fibre
-`L.obj (FundamentalGroupoid.mk (f x))` of `L`, with `v` and `w` read there by `show`, is brought
-by `simp` to `v + w = v + w` and left unproved.
+Each left-hand side except that of `pullback_obj_obj_zero` is written with explicit arguments: its
+type arguments are those of the fibre of `L`, the form to which `simp` brings them, and its
+instance is that of the fibre of the pullback. This is the form of the terms that `simp` leaves
+behind; the lemmas are proved by `rfl`. The left-hand side of `pullback_obj_obj_zero` is instead
+the `0` of the fibre of the pullback itself, since `simp` does not rewrite the type of a numeral,
+and the equation between the two zeros is stated at the type of the fibre of `L`.
+All the lemmas of this file are stated at the fibre over `FundamentalGroupoid.mk x` for a point
+`x`, where the values of a family over a subset live, and do not apply at the fibre over a
+variable object of the fundamental groupoid, whose type `simp` brings to
+`L.obj (FundamentalGroupoid.mk (f x.as))`.
+The operands of the other lemmas have the type `L.obj (FundamentalGroupoid.mk (f x))` of the
+fibre of `L`, as the values of sections of `L` do. They do not apply to variables whose type is
+the fibre of the pullback itself: `pullback` is not reducible, so such a variable does not match
+an operand of the pattern. For such `v w`, an equation between `v + w` and the same sum taken in
+the fibre `L.obj (FundamentalGroupoid.mk (f x))` of `L`, with `v` and `w` read there by `show`, is
+brought by `simp` to `v + w = v + w` and left unproved.
 
 ## References
 

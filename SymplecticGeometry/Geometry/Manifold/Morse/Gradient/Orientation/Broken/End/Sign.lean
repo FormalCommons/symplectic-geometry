@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.End
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.End.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Level
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Setup
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.Direction
@@ -44,7 +44,7 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   trajectories, with `ind p = ind q + 2`, at the points of `w n` on a level `a` above the break and
   for the time to a level `b` below it; the data of the second theorem come from
   `tendsto_brokenTrajectoryLevelPoint_negGradientFlow_and_transitTime`
-  (`Orientation/Broken/End.lean`).
+  (`Orientation/Broken/End/Basic.lean`).
 
 The proof combines two results on the projected gluing vector `πₙ γₙ` with `m₁ = m₂ = 0`:
 its orientation is `-1` times `unstableSetInterStableSetLevelOrientation`

@@ -680,13 +680,30 @@ theorem
           φ.symm.isLocalHomeomorph).hom.hom =
       (orientationSheafStalkIsoOfHomeomorph k I I' φ (φ.symm y)).hom ≫
         eqToHom (congrArg (orientationSheaf k N I').presheaf.stalk (φ.apply_symm_apply y)) := by
-  rw [← pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom]
-  -- `exact`: this statement pulls back along `TopCat.ofHom φ.symm.toContinuousMap` and reads the
-  -- stalk at `φ.symm y`, as `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ.symm` does,
-  -- while the lemma applied pulls back along `(TopCat.isoOfHomeo φ).inv` and reads the stalk at
-  -- `(TopCat.isoOfHomeo φ).inv y`; the two agree only by unfolding `TopCat.isoOfHomeo`
-  exact stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph
-    k I I' φ y
+  -- through the bridging lemma, the isomorphism for `φ⁻¹` is the `eqToHom` from the pullback
+  -- along `TopCat.ofHom φ.symm.toContinuousMap` to that along `(TopCat.isoOfHomeo φ).inv`,
+  -- followed by the transport along `φ`, whose stalk maps are known
+  have h := (eqToHom_comp_iff _ _ _).1
+    (pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom_eq
+      k I I' φ).symm
+  rw [h, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
+    TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_eqToHom_hom_assoc
+      (TopCat.isoOfHomeo_inv (X := TopCat.of M) (Y := TopCat.of N) φ).symm,
+    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph]
+  -- what is left is the passage between the stalks of `𝔬_M` at points that are equal
+  have key : ∀ p : M, p = φ.symm y → ∀ (h₁ : (orientationSheaf k M I).presheaf.stalk
+      (TopCat.ofHom φ.symm.toContinuousMap y) = (orientationSheaf k M I).presheaf.stalk p)
+      (h₂ : (orientationSheaf k N I').presheaf.stalk (φ p) =
+        (orientationSheaf k N I').presheaf.stalk y),
+      eqToHom h₁ ≫ (orientationSheafStalkIsoOfHomeomorph k I I' φ p).hom ≫ eqToHom h₂ =
+        (orientationSheafStalkIsoOfHomeomorph k I I' φ (φ.symm y)).hom ≫
+          eqToHom (congrArg (orientationSheaf k N I').presheaf.stalk (φ.apply_symm_apply y)) := by
+    rintro p rfl h₁ h₂
+    -- `exact`: `h₁` is between the stalks at `TopCat.ofHom φ.symm.toContinuousMap y` and at
+    -- `φ.symm y`, which are the same point by the coercion of `TopCat.ofHom`; the statement
+    -- itself is typed through that coercion, which joins the sources of its two sides
+    exact (eq_whisker (eqToHom_refl _ _) _).trans (Category.id_comp _)
+  exact key _ (by simp) _ _
 
 /-- **The stalk maps of the isomorphism of orientation sheaves of a homeomorphism.** For a
 homeomorphism `φ : M ≃ₜ N` and a point `x` of `M`, the stalk map at `x` of the isomorphism

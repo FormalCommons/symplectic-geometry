@@ -32,7 +32,9 @@ exchanging the two branches of a node give an isomorphism `C ≅ C'`
 special point of `C'` of the branch `ψ p` or of the same label. It is the isomorphism of nodal
 curves `TauCeti.NodalGluing.Iso.ofBranchEquiv`. When the map carries each point of a node `f` to a
 point of the node `φ f`, for a bijection `φ` of the nodes, the bijection of the branches need not
-be given (`TreeCurve.Iso.ofMatching`, which is `TauCeti.NodalGluing.Iso.ofMatching`). In
+be given (`TreeCurve.Iso.ofMatching`, which is `TauCeti.NodalGluing.Iso.ofMatching`): it sends
+each branch `p` to the branch of the node `φ p.1` whose flag point is the image of that of `p`
+(`TreeCurve.Iso.branchEquiv_ofMatching`). In
 particular, a bijection `σ` of the components and a bijection `φ` of the nodes such that each
 special point of `C` and the special point of `C'` that `φ` gives for it lie on corresponding
 components at the same position give an isomorphism `C ≅ C'` that is the identity on each sphere
@@ -272,6 +274,16 @@ theorem Iso.edgeEquiv_ofMatching :
     (TreeCurve.Iso.ofMatching σ g φ h hmark).toIso.edgeEquiv = φ := by
   rw [TreeCurve.Iso.ofMatching, Iso.toIso_mk']
   exact NodalGluing.Iso.edgeEquiv_ofMatching ..
+
+/-- The isomorphism `TreeCurve.Iso.ofMatching σ g φ h hmark` sends a branch `p` of a node of `C`
+to the branch `(φ p.1, b)` of `C'` whose flag point is the image `⟨σ v, g v z⟩` of the flag point
+`⟨v, z⟩` of `p`. -/
+theorem Iso.branchEquiv_ofMatching {p : C.Flag × Bool} {b : Bool}
+    (hb : (⟨σ (flagPoint C.data p).1, g (flagPoint C.data p).1 (flagPoint C.data p).2⟩ :
+      Σ _ : C'.V, OnePoint ℂ) = flagPoint C'.data (φ p.1, b)) :
+    (TreeCurve.Iso.ofMatching σ g φ h hmark).toIso.branchEquiv p = (φ p.1, b) := by
+  rw [TreeCurve.Iso.ofMatching, Iso.toIso_mk']
+  exact NodalGluing.Iso.branchEquiv_ofMatching _ ((Diffeomorph.sigmaCongr_apply _ _ _).trans hb)
 
 end OfMatching
 

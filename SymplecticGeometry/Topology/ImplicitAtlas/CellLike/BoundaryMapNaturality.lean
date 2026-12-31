@@ -175,33 +175,16 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
             (e t')).orientationSheafBoundaryIso k).hom.hom ≫
         (Presheaf.stalkFunctor (ModuleCat.{u} k) p).map (eqToHom (hB.orientationSheaf_def k)).hom)
     (hφψ y')]
-  -- the stalk map of the transport along `φ'` at `i₁ y'`, moved to the point `i₂ (φ y')`, which is
-  -- `φ' (i₁ y')` by `hφ`; what is left are identifications of stalks at equal points
-  have hS := Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph (X := of _)
-    (Y := of _) φ'
-    ((σ₂.isManifoldBoundaryPair_regStratumIic I
-      (e t')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t') φ') (𝟙 _)
-    (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)) y')
-  -- `erw`: the identity in `hS` is that of an object of the full subcategory of sheaves, so
-  -- `Functor.map_id` and `Category.id_comp` apply only after unfolding its underlying morphism
-  erw [ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp,
-    CategoryTheory.Functor.map_id, Category.id_comp,
-    ← IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def] at hS
-  -- `erw`: the two ends of this `eqToHom` are the stalks at `ofHom (inclusion _) y'` and at
-  -- `inclusion _ y'`, which are equal only by unfolding `ofHom`
-  erw [eqToHom_refl, Category.id_comp, Category.assoc]
-  -- replace the composite by the stalk map of the transport along `φ'`; the `eqToHom` that `hS`
-  -- ends with moves across (`comp_eqToHom_iff`) and joins the `eqToHom`s merged below
-  refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-    (eq_whisker ((comp_eqToHom_iff _ _ _).1 ((Category.assoc _ _ _).trans hS.symm)) _))) ?_
-  refine Eq.trans (Presheaf.stalkSpecializes_stalkFunctor_map_assoc _ _ _) ?_
-  refine whisker_eq _ ?_
-  rw [← TopCat.Presheaf.eqToHom_congrArg_stalk _ (ConcreteCategory.congr_hom hφ y').symm,
-    eqToHom_trans_assoc]
-  -- `erw`: the target of the first `eqToHom` and the source of the second are one stalk, its point
-  -- written once through the coercions `ofHom` and `isoOfHomeo` and once without them
-  erw [eqToHom_trans_assoc]
+  -- the stalk map of the transport along `φ'` at `i₂ (φ y') = φ' (i₁ y')`
+  rw [(σ₂.isManifoldBoundaryPair_regStratumIic I (e t'))
+    |>.stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom k
+      (σ₁.isManifoldBoundaryPair_regStratumIic I t') φ'
+      (inclusion (regStratumIic_subset_regStratumIic htt'.le) y')
+      (inclusion (regStratumIic_subset_regStratumIic hett'.le) (φ y'))
+      (ConcreteCategory.congr_hom hφ y')]
+  -- `erw`: these `eqToHom`s join stalks at points written once through `ofHom` and once without
+  -- it, which agree only by unfolding `ofHom`
+  erw [eqToHom_refl, Category.id_comp, eqToHom_trans_assoc]
   -- the two sides differ only in writing the points `i₂ (φ y')` through `ofHom` and `isoOfHomeo`
   rfl
 

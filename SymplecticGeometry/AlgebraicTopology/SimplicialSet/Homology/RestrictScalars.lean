@@ -11,6 +11,7 @@ public import SymplecticGeometry.Algebra.Homology.Additive
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients
 public import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Pairing
+import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
 # Change of coefficients on simplicial chains along restriction of scalars
@@ -36,6 +37,8 @@ modules and of the simplicial sets.
   homology, with `SSet.homologyπ_restrictScalarsHomologyMap` on classes of cycles, and
   `SSet.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv`, which
   writes it as the coefficient map of `g` followed by `SSet.homologyMapCoefficientsIso`.
+  `SSet.restrictScalarsHomologyMap_naturality` says that it commutes with the maps induced on
+  homology by maps of simplicial sets.
 * `SSet.restrictScalarsChainIso f e X`: for an isomorphism `e : M ≅ f^* N`, the isomorphism
   `C(X; M) ≅ f^* C(X; N)` whose forward map is `SSet.restrictScalarsChainMap f e.hom X`, with
   `SSet.ιChainComplex_restrictScalarsChainIso_hom_f` and
@@ -55,6 +58,9 @@ modules and of the simplicial sets.
   changing coefficients along a ring homomorphism `f : ULift ℤ →+* k` is casting to `k`.
 * `SSet.intCastCyclesMap k S n : Z_n(S; ℤ) ⟶ F (Z_n(S; k))`: the induced map on cycles, which
   `SSet.intCastCyclesMap_iCycles` relates to `SSet.intCastChainMap`.
+* `SSet.intCastHomologyMap k S n : Hₙ(S; ℤ) ⟶ F (Hₙ(S; k))`: the induced map on homology, with
+  `SSet.homologyπ_intCastHomologyMap` on classes of cycles and
+  `SSet.intCastHomologyMap_naturality` for maps of simplicial sets.
 
 ## Implementation notes
 
@@ -65,9 +71,11 @@ with the restriction of scalars of the chains with coefficients `N`.
 These maps adapt Tau Ceti's maps for singular chains of a space to simplicial sets:
 `SSet.restrictScalarsChainMap` follows `TopCat.restrictScalarsChainMap`, and
 `SSet.restrictScalarsHomologyMap`,
-`SSet.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv` and
-`SSet.homologyπ_restrictScalarsHomologyMap` follow `TopCat.restrictScalarsHomologyMap`,
-`TopCat.restrictScalarsHomologyMap_eq` and `TopCat.homologyπ_restrictScalarsHomologyMap`, with
+`SSet.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv`,
+`SSet.homologyπ_restrictScalarsHomologyMap` and `SSet.restrictScalarsHomologyMap_naturality`
+follow `TopCat.restrictScalarsHomologyMap`, `TopCat.restrictScalarsHomologyMap_eq`,
+`TopCat.homologyπ_restrictScalarsHomologyMap` and `TopCat.restrictScalarsHomologyMap_naturality`,
+with
 `SSet.restrictScalarsChainMap` in place of `TopCat.restrictScalarsChainMap`. Tau Ceti defines the
 map on homology as the coefficient map followed by the inverse comparison and proves the form
 through `homologyMap` of the chain map; here the definition and the lemma are the other way round.
@@ -205,6 +213,20 @@ theorem homologyπ_restrictScalarsHomologyMap (X : SSet.{u}) (n : ℕ) :
   rw [restrictScalarsHomologyMap_def,
     homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app,
     restrictScalarsCyclesMap_def]
+
+/-- The change of coefficients on homology commutes with the maps induced on homology by maps of
+simplicial sets. -/
+@[reassoc, elementwise]
+theorem restrictScalarsHomologyMap_naturality {X Y : SSet.{u}} (h : X ⟶ Y) (n : ℕ) :
+    SSet.homologyMap h M n ≫ restrictScalarsHomologyMap f g Y n =
+      restrictScalarsHomologyMap f g X n ≫
+        (ModuleCat.restrictScalars f).map (SSet.homologyMap h N n) := by
+  rw [restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    ← homologyMap_coefficient_naturality_assoc, Category.assoc]
+  congr 1
+  rw [Iso.eq_inv_comp, ← homologyMapCoefficientsIso_hom_naturality_assoc, Iso.hom_inv_id,
+    Category.comp_id]
 
 section Iso
 
@@ -429,6 +451,47 @@ theorem intCastCyclesMap_iCycles (S : SSet.{w}) (n : ℕ) :
         (intCastChainMap k S).f n := by
   rw [intCastCyclesMap_def, SSet.restrictScalarsCyclesMap_iCycles, intCastChainMap_def]
 
+/-- The map `Hₙ(S; ℤ) ⟶ F (Hₙ(S; k))` that casts integral homology classes of a simplicial set `S`
+to `k`, the target read as an abelian group through the restriction of scalars `F` along
+`ℤ → k`: the change of coefficients `SSet.restrictScalarsHomologyMap` along the cast
+`ULift ℤ → k` of integers into the restricted `k`-module `k`. -/
+def intCastHomologyMap (S : SSet.{w}) (n : ℕ) :
+    S.homology (ModuleCat.of ℤ (ULift.{w} ℤ)) n ⟶
+      (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).obj (S.homology (ModuleCat.of k k) n) :=
+  restrictScalarsHomologyMap (algebraMap ℤ k) (N := ModuleCat.of k k)
+    (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) S n
+
+variable {k} in
+/-- The map casting integral homology to `k` is the change of coefficients
+`SSet.restrictScalarsHomologyMap` along
+`ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)`. -/
+theorem intCastHomologyMap_def (S : SSet.{w}) (n : ℕ) :
+    intCastHomologyMap k S n =
+      restrictScalarsHomologyMap (algebraMap ℤ k) (N := ModuleCat.of k k)
+        (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) S n :=
+  (rfl)
+
+variable {k} in
+/-- The map casting integral homology to `k` sends the class of an integral cycle `z` to the
+restriction of the class of `z` with its coefficients cast to `k`. -/
+@[reassoc]
+theorem homologyπ_intCastHomologyMap (S : SSet.{w}) (n : ℕ) :
+    (S.chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ n ≫ intCastHomologyMap k S n =
+      intCastCyclesMap k S n ≫
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
+          ((S.chainComplex (ModuleCat.of k k)).homologyπ n) := by
+  rw [intCastHomologyMap_def, homologyπ_restrictScalarsHomologyMap, intCastCyclesMap_def]
+
+variable {k} in
+/-- Casting integral homology to `k` commutes with the maps induced on homology by maps of
+simplicial sets. -/
+@[reassoc, elementwise]
+theorem intCastHomologyMap_naturality {S T : SSet.{w}} (j : S ⟶ T) (n : ℕ) :
+    SSet.homologyMap j (ModuleCat.of ℤ (ULift.{w} ℤ)) n ≫ intCastHomologyMap k T n =
+      intCastHomologyMap k S n ≫
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
+          (SSet.homologyMap j (ModuleCat.of k k) n) := by
+  rw [intCastHomologyMap_def, intCastHomologyMap_def, restrictScalarsHomologyMap_naturality]
 
 end IntCast
 
