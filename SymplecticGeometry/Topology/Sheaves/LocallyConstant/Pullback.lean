@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Limits
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Endomorphism
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Stalks
@@ -27,6 +28,12 @@ of `M`: the germ at `f x` of `g` and the germ at `x` of `g ∘ f` have the same 
 morphism of sheaves that is an isomorphism on every stalk is an isomorphism, by Mathlib's
 `TopCat.Presheaf.isIso_of_stalkFunctor_map_iso`.
 
+For a commutative ring `k`, the file also shows that sheaf pullback along `f` sends
+multiplication by a locally constant function `c` on a sheaf of `k`-modules on `Y`
+(`TopCat.Sheaf.locallyConstantSMulEnd`) to multiplication by `c ∘ f`. Both are morphisms out of a
+pullback, so they are compared after the unit `F ⟶ f_* f^* F`, on germs at points `x` of `X`:
+through `TopCat.Sheaf.stalkPullbackIso`, both multiply the germ at `f x` by `c (f x)`.
+
 The spaces, the ring and the module live in one universe, where Mathlib's forgetful functor of
 `k`-modules preserves filtered colimits, as the sheaf pullback and its stalks need.
 
@@ -46,6 +53,9 @@ The spaces, the ring and the module live in one universe, where Mathlib's forget
   `TopCat.Hom.locallyConstantModuleCatSheafPullbackIso_stalk`: on the stalks at `x`, read through
   `TopCat.Sheaf.stalkPullbackIso` and `TopCat.locallyConstantModuleCatSheafStalkEquiv`, the
   isomorphism is the identity of `M`.
+* `TopCat.Sheaf.pullback_map_locallyConstantSMulEnd`: the pullback along `f` of multiplication
+  by a locally constant function `c` on a sheaf of `k`-modules `F` is multiplication by `c ∘ f` on
+  `f^* F`.
 
 ## References
 
@@ -149,6 +159,31 @@ theorem Hom.locallyConstantModuleCatSheafPullbackIso_stalk (x : X) (m : M) :
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, Iso.hom_inv_id_apply] at h
   refine (congrArg (locallyConstantModuleCatSheafStalkEquiv X k M x) h).trans ?_
   simp
+
+section SMulEnd
+
+variable {k : Type u} [CommRing k] {X Y : TopCat.{u}}
+
+/-- Multiplication by a locally constant function commutes with inverse images: for a continuous
+map `f : X ⟶ Y`, the pullback along `f` of multiplication by `c` on a sheaf `F` of `k`-modules on
+`Y` is multiplication by `c ∘ f` on `f^* F`. -/
+theorem Sheaf.pullback_map_locallyConstantSMulEnd (f : X ⟶ Y) (F : Y.Sheaf (ModuleCat.{u} k))
+    (c : LocallyConstant Y k) :
+    (Sheaf.pullback (ModuleCat.{u} k) f).map (F.locallyConstantSMulEnd c) =
+      locallyConstantSMulEnd ((Sheaf.pullback (ModuleCat.{u} k) f).obj F) (c.comap f.hom) := by
+  refine Sheaf.pullback_hom_ext' ?_
+  rw [← Sheaf.pullbackPushforwardUnit_naturality]
+  ext ⟨V⟩ s
+  refine Presheaf.section_ext _ _ _ _ fun x hx ↦ ?_
+  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app, ConcreteCategory.comp_apply]
+  have hfx : f x ∈ V := Opens.mem_map.1 hx
+  -- both sides are read at the germ at `f x`, through Tau Ceti's `stalkPullbackIso`
+  rw [germ_locallyConstantSMulEnd_hom_app_apply,
+    ← Sheaf.germ_stalkPullbackIso_hom_apply f F x V hfx,
+    ← Sheaf.germ_stalkPullbackIso_hom_apply f F x V hfx, germ_locallyConstantSMulEnd_hom_app_apply,
+    map_smul, LocallyConstant.coe_comap_apply]
+
+end SMulEnd
 
 end TopCat
 

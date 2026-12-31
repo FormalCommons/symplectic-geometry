@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Generator
 public import TauCeti.Topology.Sheaves.LocallyConstant.Basic
 import SymplecticGeometry.LinearAlgebra.LinearMap.RankOne
@@ -54,6 +55,8 @@ exactly when `φ` is an isomorphism.
   an isomorphism exactly when every value of its coefficient function is a unit.
 * `CategoryTheory.Sheaf.IsLocallyConstantIn.coeff_comp`: the coefficient function of a composite
   is the product of the coefficient functions.
+* `TopCat.Sheaf.sheafCompose_ihom_map_locallyConstantSMulEnd`: for a `k`-module `L`, the twist
+  `Hom(L, -)` sends multiplication by `c` on `F` to multiplication by `c` on `Hom(L, F)`.
 
 ## References
 
@@ -173,6 +176,25 @@ def locallyConstantSMulEndRingHom : LocallyConstant X k →+* End F where
   map_zero' := End.ext F.locallyConstantSMulEnd_zero
   map_add' c d := End.ext <| by
     simp
+
+/-- Multiplication by a locally constant function commutes with twists: for a `k`-module `L`, the
+twist `Hom(L, -)` sends multiplication by `c` on `F` to multiplication by `c` on `Hom(L, F)`. -/
+theorem sheafCompose_ihom_map_locallyConstantSMulEnd (L : ModuleCat.{u} k)
+    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)] (c : LocallyConstant X k) :
+    (sheafCompose _ (ihom L)).map (F.locallyConstantSMulEnd c) =
+      locallyConstantSMulEnd ((sheafCompose _ (ihom L)).obj F) c := by
+  ext ⟨U⟩ φ
+  rw [locallyConstantSMulEnd_hom_app_apply]
+  refine (eq_smul_iff _ _ _ _).2 fun V i r hr ↦ ?_
+  refine ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_)
+  -- the sections of `Hom(L, F)` over `V` are the linear maps `L ⟶ F(V)`, on which restriction
+  -- and multiplication by `r` act through the values; the goal is read at `l`, in `F(V)`
+  change F.presheaf.map i.op ((F.locallyConstantSMulEnd c).hom.app (op U)
+      ((φ : L ⟶ F.presheaf.obj (op U)).hom l)) =
+    r • F.presheaf.map i.op ((φ : L ⟶ F.presheaf.obj (op U)).hom l)
+  rw [locallyConstantSMulEnd_hom_app_apply, map_smul_locallyConstant, ← const_smul]
+  congr 1
+  exact LocallyConstant.ext hr
 
 @[simp]
 theorem locallyConstantSMulEndRingHom_apply_asHom (c : LocallyConstant X k) :
