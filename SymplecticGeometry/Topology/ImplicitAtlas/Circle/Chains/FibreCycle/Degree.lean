@@ -156,12 +156,14 @@ theorem fibreCycleCoeff_eq (w : circle.orientation ⊤) :
 
 /-- The integer of a fibre circle taken with the generator `complexCircleOrientation`, the one
 whose orbit cycle has the class of the complex orientation, is `1`. -/
+@[simp]
 theorem fibreCycleCoeff_complexCircleOrientation :
     fibreCycleCoeff.{u} complexCircleOrientation = 1 := by
   rw [fibreCycleCoeff_eq, complexCircleOrientation_def, orbitCycleDegree_neg_circleOrientation]
 
 /-- The integer of a fibre circle taken with the standard generator `PLCell.circleOrientation`,
 the negative of `complexCircleOrientation`, is `-1`. -/
+@[simp]
 theorem fibreCycleCoeff_circleOrientation : fibreCycleCoeff.{u} circleOrientation = -1 := by
   rw [← neg_complexCircleOrientation, fibreCycleCoeff_neg,
     fibreCycleCoeff_complexCircleOrientation]
