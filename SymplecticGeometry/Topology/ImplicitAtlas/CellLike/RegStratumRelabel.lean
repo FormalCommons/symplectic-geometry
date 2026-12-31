@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The closed strata of a relabelled cell-like stratification
@@ -37,13 +38,14 @@ file states this, and compares their orientation sheaves, equivariantly:
   sheaf of the manifold with boundary `Y_(f I)^s` (`isManifoldBoundaryPair_regStratumIic`) is the
   orientation sheaf of the closed stratum of the relabelling. The two have the dimensions
   `dim s + ∑ α ∈ I, dim E_(f α)` and `dim s + ∑ α ∈ f I, dim E_α`, equal only up to
-  `Finset.sum_map`, so this is `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq`, with
-  both orientation sheaves read in their charts, as
-  `TauCeti.ImplicitAtlasWithBoundary.regLocusRelabelOrientationIso` does for the regular loci.
+  `Finset.sum_map`, so this is the transport
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`,
+  which takes the equality of the dimensions as a hypothesis.
 * `isHom_relabelRegStratumIicOrientationSheafIso_hom`: it is equivariant, from the pullback of the
   equivariant structure of the orientation sheaf of `Y_(f I)^s`, restricted along
   `MulEquiv.piFinsetMap Γ f I`, to that of the closed stratum of the relabelling, by
-  `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`.
+  `isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`, in the namespace
+  `TauCeti.IsManifoldBoundaryPair`.
 
 The statements follow those of `CellLike/Restrict/Basic.lean` for the restricted stratification
 (`restrictRegStratumIicHomeomorph`, `isHom_restrictRegStratumIicOrientationSheafIso_hom`), with a
@@ -230,33 +232,26 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 pullback, along `relabelRegStratumIicHomeomorph f hf I s`, of the orientation sheaf of the
 manifold with boundary `Y_(f I)^s` of `σ` is isomorphic to the orientation sheaf of the closed
 stratum of `s` of `σ.relabel f hf` at `I`, both for the charts of
-`isManifoldBoundaryPair_regStratumIic`. It is
-`SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` for these charts, whose models have
-the same dimension only up to `Finset.sum_map`. -/
+`isManifoldBoundaryPair_regStratumIic`. It is the transport
+`TauCeti.IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`
+between these manifolds with boundary, whose dimensions agree by `Finset.sum_map`. -/
 def relabelRegStratumIicOrientationSheafIso :
     (TopCat.Sheaf.pullback (ModuleCat.{u} k)
-        (TopCat.ofHom (σ.relabelRegStratumIicHomeomorph f hf I s).toContinuousMap)).obj
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.relabelRegStratumIicHomeomorph f hf I s)).hom).obj
         ((σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).orientationSheaf k) ≅
       ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k :=
-  letI := ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-  letI := (σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).chartedSpace
-  (TopCat.Sheaf.pullback _ _).mapIso
-      (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).orientationSheaf_def k)) ≪≫
-    orientationSheafPullbackIsoOfFinrankEq k _ _
-      (by rw [Finset.sum_map]) _ ≪≫
-    eqToIso
-      (((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k).symm
+  (σ.isManifoldBoundaryPair_regStratumIic (I.map f)
+    s).orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
+    ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s) (by rw [Finset.sum_map])
+    (σ.relabelRegStratumIicHomeomorph f hf I s)
 
 theorem relabelRegStratumIicOrientationSheafIso_def :
     σ.relabelRegStratumIicOrientationSheafIso k f hf I s =
-      letI := ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-      letI := (σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).chartedSpace
-      (TopCat.Sheaf.pullback _ _).mapIso
-          (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).orientationSheaf_def k)) ≪≫
-        orientationSheafPullbackIsoOfFinrankEq k _ _
-          (by rw [Finset.sum_map]) _ ≪≫
-        eqToIso (((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I
-          s).orientationSheaf_def k).symm :=
+      (σ.isManifoldBoundaryPair_regStratumIic (I.map f)
+        s).orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
+        ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s) (by rw [Finset.sum_map])
+        (σ.relabelRegStratumIicHomeomorph f hf I s) :=
   (rfl)
 
 end OrientationSheaf
@@ -290,27 +285,25 @@ theorem isHom_relabelRegStratumIicOrientationSheafIso_hom :
         (TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus (I.map f))) (𝒜.regLocusAct (I.map f))
           (σ.regStratumIic (I.map f) s) (σ.mapsTo_regLocusAct_regStratumIic (I.map f) s))).comap
           (MulEquiv.piFinsetMap Γ f I).toMonoidHom).pullback
-        (TopCat.ofHom (σ.relabelRegStratumIicHomeomorph f hf I s).toContinuousMap)
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.relabelRegStratumIicHomeomorph f hf I s)).hom
         (σ.relabelRegStratumIicHomeomorph_restrictAction f hf I s))
       (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
         (TopCat.restrictAction (Y := TopCat.of ((𝒜.relabel f hf).regLocus I))
           ((𝒜.relabel f hf).regLocusAct I) ((σ.relabel f hf).regStratumIic I s)
           ((σ.relabel f hf).mapsTo_regLocusAct_regStratumIic I s)))
       ((TopCat.Sheaf.pullback _
-          (TopCat.ofHom (σ.relabelRegStratumIicHomeomorph f hf I s).toContinuousMap)).map
+          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            (σ.relabelRegStratumIicHomeomorph f hf I s)).hom).map
           (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).orientationSheaf_def
             k).symm) ≫
         (σ.relabelRegStratumIicOrientationSheafIso k f hf I s).hom ≫
         eqToHom (((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def
           k)) := by
   rw [relabelRegStratumIicOrientationSheafIso_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc, eqToHom_trans,
-    eqToHom_refl, Category.comp_id, ← Functor.map_comp_assoc, CategoryTheory.Functor.map_id,
-    Category.id_comp]
-  let := ((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).chartedSpace
-  let := (σ.isManifoldBoundaryPair_regStratumIic (I.map f) s).chartedSpace
-  exact isHom_orientationSheafPullbackIsoOfFinrankEq_hom k _ _ _ _ _ _ _
-    (σ.relabelRegStratumIicHomeomorph_restrictAction f hf I s)
+  exact
+    IsManifoldBoundaryPair.isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+    k _ _ _ _ _ _ _ (σ.relabelRegStratumIicHomeomorph_restrictAction f hf I s)
 
 end Equivariant
 

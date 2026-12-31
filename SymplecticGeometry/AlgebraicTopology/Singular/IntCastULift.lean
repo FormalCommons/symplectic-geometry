@@ -9,7 +9,9 @@ public import SymplecticGeometry.Algebra.Category.ModuleCat.RestrictScalars
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RestrictScalars
 public import SymplecticGeometry.AlgebraicTopology.Singular.RestrictScalars
 public import SymplecticGeometry.AlgebraicTopology.Singular.ULift
+public import TauCeti.Algebra.Homology.ModuleCat.Basic
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
+import SymplecticGeometry.Algebra.Homology.ModuleCat.HomologyFunctorIso
 
 /-!
 # Integral singular chains as chains over a ring of a larger universe
@@ -47,6 +49,10 @@ different categories, `ModuleCat.{v} (ULift ℤ)` and `ModuleCat.{max v u} R`.
   the lifted simplex with coefficient `(m.down : R)`.
 * `TopCat.singularChains_d_uliftIntCastChainsHom`: it commutes with the differentials, so it
   sends cycles to cycles.
+* `TopCat.homologyπ_moduleCatCyclesMk_uliftIntCastChainsHom`: on homology, it sends the class of
+  an integral cycle `x` to the image of `ULift.up` of the class of `x` under
+  `TopCat.uliftSingularHomologyIso` followed by `SSet.restrictScalarsHomologyMap`; this is
+  `TopCat.homologyMap_uliftIntCastChainMap` on classes of cycles.
 * `TopCat.singularChains_map_f_uliftIntCastChainsHom`: it is natural in continuous maps.
 * `TopCat.restrictScalarsChainMap_f_uliftIntCastChainsHom`: followed by the change of
   coefficients `SSet.restrictScalarsChainMap` along a ring homomorphism `f : R →+* S`, it is the
@@ -332,6 +338,56 @@ theorem homologyMap_uliftIntCastChainMap (X : TopCat.{v}) (n : ℕ) :
   -- The two sides differ only in how a universe level of `HomologicalComplex.homologyMap` is
   -- written, `max (u + 1) (v + 1)` against `max (max (u + 1) (v + 1)) v`.
   rfl
+
+open HomologicalComplex in
+/-- On classes of cycles, the change of universe and of coefficients of singular homology: for an
+integral singular `n`-cycle `x` of `X`, the class of the cycle
+`TopCat.uliftIntCastChainsHom R X n x` in `Hₙ(TopCat.uliftFunctor.obj X; R)` is the image of the
+universe lift `ULift.up` of the class of `x` under the comparison
+`TopCat.uliftSingularHomologyIso` followed by the change of coefficients
+`SSet.restrictScalarsHomologyMap` along `ModuleCat.uliftIntCastToRestrictScalars R`. This is
+`TopCat.homologyMap_uliftIntCastChainMap` on the class of `x`. -/
+theorem homologyπ_moduleCatCyclesMk_uliftIntCastChainsHom (X : TopCat.{v}) {n : ℕ}
+    (x : ((singularChains (ULift.{v} ℤ)).obj X).X n) (m : ℕ)
+    (hm : (ComplexShape.down ℕ).next n = m)
+    (hx : ((singularChains (ULift.{v} ℤ)).obj X).d n m x = 0) :
+    ((singularChains R).obj (uliftFunctor.{u}.obj X)).homologyπ n
+        (moduleCatCyclesMk _ (uliftIntCastChainsHom R X n x) m hm
+          (by rw [singularChains_d_uliftIntCastChainsHom, hx, map_zero])) =
+      SSet.restrictScalarsHomologyMap (ULift.intCastRingHom R)
+        (ModuleCat.uliftIntCastToRestrictScalars.{v, u} R)
+        (toSSet.obj (uliftFunctor.{u}.obj X)) n
+        ((X.uliftSingularHomologyIso (ModuleCat.of (ULift.{v} ℤ) (ULift.{v} ℤ)) n).hom
+          (ULift.up (((singularChains (ULift.{v} ℤ)).obj X).homologyπ n
+            (moduleCatCyclesMk _ x m hm hx)))) := by
+  have hd : ((singularChains R).obj (uliftFunctor.{u}.obj X)).d n m
+      (uliftIntCastChainsHom R X n x) = 0 := by
+    rw [singularChains_d_uliftIntCastChainsHom, hx, map_zero]
+  -- The lift of the class of `x` is the class of the lift of `x` in the lifted complex.
+  have h₁ := uliftFunctor_mapHomologicalComplexCompHomologyFunctorIso_inv_app_up_homologyπ.{v, v, u}
+    (ULift.{v} ℤ) ((singularChains (ULift.{v} ℤ)).obj X) n (moduleCatCyclesMk _ x m hm hx)
+    (moduleCatCyclesMk _ (ULift.up x) m hm (congrArg ULift.up hx))
+    ((iCycles_moduleCatCyclesMk _ _ _ _ _ _).trans
+      (congrArg ULift.up (iCycles_moduleCatCyclesMk _ _ _ _ _ _).symm))
+  -- `TopCat.uliftIntCastChainMap R X` sends it to the class of the image of `ULift.up x`, which
+  -- is `TopCat.uliftIntCastChainsHom R X n x` by `TopCat.uliftIntCastChainsHom_apply`.
+  have h₂ := homologyMap_homologyπ_moduleCatCyclesMk (uliftIntCastChainMap R X)
+    (ULift.up x) m hm (congrArg ULift.up hx)
+  -- The class of that chain in the restricted complex is its class in the complex.
+  have h₃ := restrictScalars_mapHomologicalComplexCompHomologyFunctorIso_hom_app_homologyπ
+    (ULift.intCastRingHom R) _ n
+    (moduleCatCyclesMk _ (uliftIntCastChainsHom R X n x) m hm hd)
+    (moduleCatCyclesMk _ (uliftIntCastChainsHom R X n x) m hm hd)
+    ((iCycles_moduleCatCyclesMk _ _ _ _ _ _).trans (iCycles_moduleCatCyclesMk
+      (((ModuleCat.restrictScalars (ULift.intCastRingHom R)).mapHomologicalComplex _).obj
+        ((singularChains R).obj (uliftFunctor.{u}.obj X))) n _ m hm _).symm)
+  have key := ConcreteCategory.congr_hom (homologyMap_uliftIntCastChainMap.{v, u} R X n)
+    (ULift.up (((singularChains (ULift.{v} ℤ)).obj X).homologyπ n
+      (moduleCatCyclesMk _ x m hm hx)))
+  -- The steps are glued by unification: the composites of `key` are applied elementwise, and
+  -- `ULift.up` of a homology class of `TauCeti.singularChains` is typed as an element of the lift
+  -- of the homology of `toSSet.obj X` only by unfolding `Functor.obj`, so `rw` cannot be used.
+  exact (h₃.symm.trans (congrArg _ (h₂.symm.trans (congrArg _ h₁.symm)))).trans key
 
 section RestrictScalars
 
