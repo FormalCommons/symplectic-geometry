@@ -234,7 +234,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
         ⦃Q : ∀ l, (S l).ι → Prop⦄ ⦃τ : {l // P l} → Type*⦄ ⦃Y : ∀ l, τ l → (ℕ → ℝ × ℝ) → Prop⦄,
       (∀ l, (S l).IsStablePseudoholomorphic (σ.J (L l).b₀) (V l) (q l) ∧
         HasSameSpheres (V l) (W l) ∧ HasSphereSum (V l) (Φ l) ∧
-        ∀ X, Q l X ∨ (S l).IsConstRescaledLevel (V l) Ψ (Y l) X) →
+        ∀ X, Q l X ∨ (S l).IsConstRescaledLevel (V l) Ψ (Y l) (fun _ _ _ ↦ True) X) →
       (∀ l, ¬P l → (∀ w, ∃ m, W l w = fun _ ↦ m) ∧
         HasSphereSum (Empty.elim : Empty → OnePoint ℂ → M) (Φ l)) →
       ∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
@@ -252,7 +252,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
           ∀ X, (∃ c, ιT c = X) ∨ (∃ l c, Q l c ∧ ιS l c = X) ∨
             R.IsConstRescaledLevel U (Ψ ∘ φ)
               (Sum.elim (T.IsLevelOrNeckPoint fun l ν ↦ y l (χ ν))
-                fun s : Σ l, τ l ↦ Y s.1 s.2) X := by
+                fun s : Σ l, τ l ↦ Y s.1 s.2) (fun _ _ _ ↦ True) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none
       (γy := fun _ ↦ γy) (β := fun _ ↦ β) he he_inj hℓ hZ hvper hvint hm hv
@@ -274,13 +274,13 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
     rcases (hS l).2.2.2 c with hc | hc
     · exact .inr (.inl ⟨l, c, hc, rfl⟩)
     · exact .inr (.inr (((hc.map_isFullSubtreeEmbedding (hιS l)).comp_strictMono hφ).mono
-        (fun s ↦ Sum.inr ⟨l, s⟩) fun _ _ h ↦ h))
+        (fun s ↦ Sum.inr ⟨l, s⟩) (fun _ _ h ↦ h) fun _ _ _ _ ↦ trivial))
   · -- A constant level of a tree of rescaled differences at `z`, its points read along `x ∘ χ`:
     -- the readings and centres of `T` read along `Ψ` are those of `T` along `Ψ`, and its parents
     -- are those of `T`.
-    exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl fun _ _ hw ↦
+    exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl (fun _ _ hw ↦
       SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.of_compStrictMono
-        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw))
+        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw) fun _ _ _ _ ↦ trivial))
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 /-- **The root components at a point of a level.** In the setting of
@@ -372,7 +372,8 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
         R.IsMergedTree (σ.J (L a).b₀) U ((L a).w₀ ∞) p a u (fun d ↦ (L d).w₀) D ι ∧
         ∀ X, (∃ d, IsAncestor p a d ∧ ∃ c, ι d c = X) ∨
           R.IsConstRescaledLevel U φF
-            (IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u a) X) ∨
+            (IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u a)
+            (fun _ _ _ ↦ True) X) ∨
       (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
       HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
         fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
@@ -407,7 +408,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
                 (fun (_ : Unit) w ↦ ∃ a, P a ∧ (fun ν ↦ y a (χ ν)) = w)
                 fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
                   IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val
-                    s.2) X) ∨
+                    s.2) (fun _ _ _ ↦ True) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
           ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) := by
@@ -637,7 +638,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
             ((T j z hz).IsLevelOrNeckPoint fun a ν ↦ y a (χ ν))
             fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
               IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val s.2)
-            X) ∧
+            (fun _ _ _ ↦ True) X) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
         (∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
@@ -667,7 +668,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
                 (fun (_ : Unit) w ↦ ∃ a, P a ∧ (fun ν ↦ y a (χ ν)) = w)
                 fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
                   IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val
-                    s.2) X) ∨
+                    s.2) (fun _ _ _ ↦ True) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
           ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) := by

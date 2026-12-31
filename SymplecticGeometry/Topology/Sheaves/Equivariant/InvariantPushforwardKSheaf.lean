@@ -161,6 +161,22 @@ theorem kPushforwardAction_app_kGerm_apply (g : G) (K : Compacts X) (U : Opens X
   simp only [Sheaf.pushforwardObjObjIso_hom_def] at hs
   exact hs
 
+/-- `EquivariantStructure.kPushforwardAction_app_kGerm_apply` as an equality of morphisms: on the
+germs along `p⁻¹(K)` of the sections over `p⁻¹(U)`, the action of `g` is the translate by `g`
+(`EquivariantStructure.translate_def`). -/
+@[reassoc]
+theorem kGerm_kPushforwardAction_app (g : G) (K : Compacts X) (U : Opens X)
+    (hU : (K : Set X) ⊆ U) :
+    Presheaf.kGerm F.obj (Compacts.properPreimage hpp K) ((Opens.map p).obj U)
+        (Set.preimage_mono hU) ≫ (e.kPushforwardAction p hp hpp g).app (op K) =
+      (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
+          (e.iso g).hom.app (op ((Opens.map p).obj U))) ≫
+        Presheaf.kGerm F.obj (Compacts.properPreimage hpp K) ((Opens.map p).obj U)
+          (Set.preimage_mono hU) := by
+  ext s
+  exact (e.kPushforwardAction_app_kGerm_apply p hp hpp g K U hU s).trans
+    (congrArg _ (e.translate_apply p hp g U s))
+
 section IsHom
 
 variable {F₁ F₂ : Y.Sheaf (ModuleCat.{u} k)} {e₁ : EquivariantStructure ρ F₁}

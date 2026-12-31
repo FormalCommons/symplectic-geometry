@@ -453,7 +453,8 @@ def IsLevelSourceOfMem (j : Fin N) (z : ℝ × ℝ)
         IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
       R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y)
         fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
-          IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2) X
+          IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
+          (fun _ _ _ ↦ True) X
 
 theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
     (T : SmoothTwoForm.BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (R : BubbleLevelTree 0)
@@ -471,7 +472,8 @@ theorem isLevelSourceOfMem_def (j : Fin N) (z : ℝ × ℝ)
           IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
         R.IsConstRescaledLevel U id (Sum.elim (T.IsLevelOrNeckPoint Y)
           fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
-            IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2) X :=
+            IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
+            (fun _ _ _ ↦ True) X :=
   Iff.rfl
 
 /-- **Where the levels of a tree at a point that does not bubble come from.** Let `R` be a tree
@@ -499,7 +501,8 @@ def IsLevelSourceOfNotMem (j : Fin N) (z : ℝ × ℝ) (R : BubbleLevelTree 0)
         IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
       R.IsConstRescaledLevel U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
         fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
-          IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2) X
+          IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
+          (fun _ _ _ ↦ True) X
 
 theorem isLevelSourceOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (R : BubbleLevelTree 0)
     (U : R.ι → OnePoint ℂ → M) :
@@ -514,7 +517,8 @@ theorem isLevelSourceOfNotMem_def (j : Fin N) (z : ℝ × ℝ) (R : BubbleLevelT
           IsAncestor h.p a.val d ∧ ∃ c, ιE a d c = X) ∨
         R.IsConstRescaledLevel U id (Sum.elim (fun (_ : Unit) w ↦ ∃ a, w = Y a)
           fun s : Σ _ : rootComponentsAt h.p h.i h.s₀ h.t₀ j z, MergedTreeSource h.S ↦
-            IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2) X :=
+            IsMergedTreePoint y h.p (fun ν ↦ h.f ν) h.g h.L h.S h.u s.1.val s.2)
+            (fun _ _ _ ↦ True) X :=
   Iff.rfl
 
 variable {h} {j : Fin N} {z : ℝ × ℝ}

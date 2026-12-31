@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 public import TauCeti.Topology.Homeomorph.Cast
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
+import SymplecticGeometry.Topology.Homeomorph.Cast
 import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 
 /-!
@@ -51,9 +52,8 @@ variable {ι κ : Type*} [DecidableEq κ] (K : AbstractSimplicialComplex ι) (e 
 vertex type keeps barycentric coordinates. -/
 @[simp]
 theorem realization_cast_apply_val {K K' : AbstractSimplicialComplex ι} (h : K = K')
-    (x : Realization K) : (Homeomorph.cast (fun K => Realization K) h x).val = x.val := by
-  subst h
-  simp
+    (x : Realization K) : (Homeomorph.cast (fun K => Realization K) h x).val = x.val :=
+  Homeomorph.apply_cast (fun K => Realization K) (fun _ x ↦ x.val) h x
 
 variable {K e} {L : AbstractSimplicialComplex κ}
 
