@@ -21,6 +21,10 @@ condition for `g * g⁻¹ = 1` splits it. This gives a `G`-equivariant structure
 (`SymplecticGeometry.EquivariantStructure.isHom_ofMono`,
 `SymplecticGeometry.EquivariantStructure.eq_ofMono_of_isHom`).
 
+For an action of a monoid, a morphism whose composite with an equivariant monomorphism is
+equivariant is itself equivariant
+(`SymplecticGeometry.EquivariantStructure.IsHom.of_comp_of_mono`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -121,6 +125,23 @@ theorem eq_ofMono_of_isHom {e₁ : EquivariantStructure ρ F₁} (h : IsHom e₁
   rw [← cancel_mono c.hom, ofMono_iso_hom, hφ, h.comm]
 
 end OfMono
+
+section Cancel
+
+variable {G : Type*} [Monoid G] {Y : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {C : Type*} [Category* C]
+  {F₁ F₂ F₃ : Y.Sheaf C} {e₁ : EquivariantStructure ρ F₁} {e₂ : EquivariantStructure ρ F₂}
+  {e₃ : EquivariantStructure ρ F₃} {φ : F₁ ⟶ F₂} {c : F₂ ⟶ F₃}
+
+/-- **Cancellation of an equivariant monomorphism.** If `c : F₂ ⟶ F₃` is equivariant and a
+monomorphism of presheaves, and `φ ≫ c` is equivariant, then `φ : F₁ ⟶ F₂` is equivariant. -/
+theorem IsHom.of_comp_of_mono [Mono c.hom] (h : IsHom e₁ e₃ (φ ≫ c)) (hc : IsHom e₂ e₃ c) :
+    IsHom e₁ e₂ φ :=
+  ⟨fun g ↦ by
+    rw [← cancel_mono c.hom, Category.assoc, ← hc.comm, ← Category.assoc, ← Functor.map_comp,
+      ← ObjectProperty.FullSubcategory.comp_hom, h.comm, ObjectProperty.FullSubcategory.comp_hom,
+      Category.assoc]⟩
+
+end Cancel
 
 end EquivariantStructure
 
