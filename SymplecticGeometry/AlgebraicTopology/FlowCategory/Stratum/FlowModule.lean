@@ -7,7 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Support
 public import SymplecticGeometry.CategoryTheory.Monoidal.Cartesian.PartOrd
+public import Mathlib.Order.UpperLower.Principal
+public import Mathlib.Order.UpperLower.Prod
 public import TauCeti.CategoryTheory.Monoidal.ListTensor
+import TauCeti.Order.Interval.Set.Prod
 
 /-!
 # Flow modules along a stratum
@@ -22,7 +25,9 @@ These are the maps that the coherence of a flow module composes.
 ## Main definitions and results
 
 * `FlowModule.Iic_prod_inter_strata`: the strata of `W` (`FlowModule.strata`) below a product
-  `Stratum.prod h s₁ s₂` are the products of strata of `W` below `s₁` and below `s₂`.
+  `Stratum.prod h s₁ s₂` are the products of strata of `W` below `s₁` and below `s₂`, and
+  `FlowModule.Iic_face_inter_strata`: those below a face `s.face h` are the faces of strata of
+  `W` below `s`.
 * `FlowModule.strataProdMk h s₁ s₂`: the product of two strata of `W`, as a stratum of `W`.
 * `FlowModule.strataProdHom` and `FlowModule.strataFaceHom`: the products and faces of strata
   of `W`, as monotone maps; `FlowModule.strataProdHom_apply` gives the first by
@@ -38,6 +43,15 @@ These are the maps that the coherence of a flow module composes.
   `strataProd` and `strataFace` as its product and face maps [Pardon2016, Definition 7.1.7];
   `FlowModule.strataFlowModule_obj`, `FlowModule.strataFlowModule_prod` and
   `FlowModule.strataFlowModule_face` give its objects and maps.
+* `FlowModule.iicFaceOrderIso h s` and `FlowModule.iicProdOrderIso h s₁ s₂`: the face and the
+  product of strata as order isomorphisms, from the strata of `W` below `s` onto those below its
+  face, and from pairs of strata below `s₁` and `s₂`, with the product order, onto the strata
+  below `Stratum.prod h s₁ s₂`. The first raises the codimension by one
+  (`FlowModule.codim_iicFaceOrderIso_apply`), the second sends `(s₁', s₂')` to codimension
+  `codim s₁' + codim s₂' + 1` (`FlowModule.codim_iicProdOrderIso_apply`), and each sends the
+  elements below the top to those below the top (`FlowModule.preimage_iicFaceOrderIso_Iio`,
+  `FlowModule.preimage_iicProdOrderIso_Iio`); for the product, these are the pairs with an entry
+  strictly below `s₁` or `s₂`.
 * `FlowModule.listProdMap` and `FlowModule.listFaceMap`: on the product
   `listTensor W.obj l = W.obj t₁ ⊗ (W.obj t₂ ⊗ ⋯ ⊗ (W.obj tₘ ⊗ 𝟙_ C))` of the objects of a list
   of triples, the product map on two adjacent entries and the face map on one entry, with the
@@ -127,6 +141,21 @@ theorem Iic_prod_inter_strata (empty : C → Prop) {t t₁ t₂ : Triple P} (h :
     exact ⟨s₁', ⟨h₁, hs₁⟩, s₂', ⟨h₂, hs₂⟩, rfl⟩
   · rintro ⟨s₁', ⟨h₁, hs₁⟩, s₂', ⟨h₂, hs₂⟩, rfl⟩
     exact ⟨⟨s₁', h₁, s₂', h₂, rfl⟩, prod_mem_strata h hs₁ hs₂⟩
+
+/-- The strata of a flow module `W` at `t` below the stratum `s.face h` given by a face map
+`h : t.IsFace k t'` are the strata `s'.face h` given by strata `s' ≤ s` of `W` at `t'`
+[Pardon2016, §7.1]. Here `s` need not be a stratum of `W` itself. -/
+theorem Iic_face_inter_strata (empty : C → Prop) {t t' : Triple P} {k : ℕ} (h : t.IsFace k t')
+    (s : Stratum t') :
+    Set.Iic (s.face h) ∩ W.strata empty t =
+      Stratum.face h '' (Set.Iic s ∩ W.strata empty t') := by
+  ext r
+  rw [Stratum.Iic_face, Set.mem_inter_iff]
+  constructor
+  · rintro ⟨⟨r₀, hr₀, rfl⟩, hr⟩
+    exact ⟨r₀, ⟨hr₀, (face_mem_strata_iff h).1 hr⟩, rfl⟩
+  · rintro ⟨r₀, ⟨hr₀, hr⟩, rfl⟩
+    exact ⟨⟨r₀, hr₀, rfl⟩, face_mem_strata h hr⟩
 
 /-! ### The flow module of strata -/
 
@@ -292,6 +321,131 @@ lemma strataFlowModule_face (h : t.IsFace k t') :
   (rfl)
 
 end strataFlowModule
+
+/-! ### The strata of a flow module below a face and below a product, as posets -/
+
+section iicOrderIso
+
+variable {W} {empty : C → Prop} {t t₁ t₂ t' : Triple P} {k : ℕ}
+
+/-- The face of strata along a face map `h : t.IsFace k t'`, from the strata of `W` below a
+stratum `s` of `W` at `t'` to the strata of `W` below its face, as an order isomorphism: the face
+of strata reflects the order (`Stratum.face_le_face_iff`), and every stratum of `W` below the face
+of `s` is the face of one below `s` (`FlowModule.Iic_face_inter_strata`). -/
+noncomputable def iicFaceOrderIso (h : t.IsFace k t') (s : W.strata empty t') :
+    Set.Iic s ≃o Set.Iic (⟨s.val.face h, face_mem_strata h s.prop⟩ : W.strata empty t) :=
+  OrderIso.ofSurjective
+    (OrderEmbedding.ofMapLEIff
+      (fun x ↦ ⟨⟨x.val.val.face h, face_mem_strata h x.val.prop⟩, Stratum.face_le_face h x.prop⟩)
+      fun _ _ ↦ Stratum.face_le_face_iff h)
+    fun r ↦ by
+      obtain ⟨r₀, ⟨hr₀, hr₀'⟩, e⟩ :=
+        (W.Iic_face_inter_strata empty h s.val).subset ⟨r.prop, r.val.prop⟩
+      exact ⟨⟨⟨r₀, hr₀'⟩, hr₀⟩, Subtype.ext (Subtype.ext e)⟩
+
+/-- `FlowModule.iicFaceOrderIso h s` sends a stratum `s'` to `s'.face h`. -/
+@[simp]
+lemma coe_coe_iicFaceOrderIso_apply (h : t.IsFace k t') (s : W.strata empty t')
+    (x : Set.Iic s) :
+    ((iicFaceOrderIso h s x : W.strata empty t) : Stratum t) = x.val.val.face h :=
+  (rfl)
+
+/-- The inverse of `FlowModule.iicFaceOrderIso h s` sends a stratum to the stratum whose face it
+is. -/
+@[simp]
+lemma face_coe_coe_iicFaceOrderIso_symm_apply (h : t.IsFace k t') (s : W.strata empty t')
+    (x : Set.Iic (⟨s.val.face h, face_mem_strata h s.prop⟩ : W.strata empty t)) :
+    (((iicFaceOrderIso h s).symm x : W.strata empty t') : Stratum t').face h = x.val.val := by
+  rw [← coe_coe_iicFaceOrderIso_apply, OrderIso.apply_symm_apply]
+
+/-- `FlowModule.iicFaceOrderIso` raises the codimension by one (`Stratum.codim_face`). -/
+lemma codim_iicFaceOrderIso_apply (h : t.IsFace k t') (s : W.strata empty t') (x : Set.Iic s) :
+    ((iicFaceOrderIso h s x : W.strata empty t) : Stratum t).codim = x.val.val.codim + 1 := by
+  rw [coe_coe_iicFaceOrderIso_apply, Stratum.codim_face]
+
+/-- `FlowModule.iicFaceOrderIso h s` sends the top `s` of `Set.Iic s` to the top of the strata
+below the face of `s`, which is that face. -/
+lemma iicFaceOrderIso_top (h : t.IsFace k t') (s : W.strata empty t') :
+    iicFaceOrderIso h s ⊤ = ⊤ :=
+  map_top _
+
+/-- `FlowModule.iicFaceOrderIso h s` sends the strata below `s` other than `s` to the strata below
+the face of `s` other than that face. -/
+theorem preimage_iicFaceOrderIso_Iio (h : t.IsFace k t') (s : W.strata empty t') :
+    iicFaceOrderIso h s ⁻¹' Set.Iio ⟨⟨s.val.face h, face_mem_strata h s.prop⟩, Set.self_mem_Iic⟩ =
+      Set.Iio ⟨s, Set.self_mem_Iic⟩ := by
+  rw [OrderIso.preimage_Iio]
+  refine congrArg Set.Iio ((OrderIso.symm_apply_eq _).2 ?_)
+  rw [(Set.Iic.eq_top_iff (x := ⟨s, Set.self_mem_Iic⟩)).2 rfl, iicFaceOrderIso_top]
+  exact Set.Iic.eq_top_iff.2 rfl
+
+/-- The product of strata along a product map `h : t.IsProd t₁ t₂`, from pairs of strata of `W`
+below `s₁` and below `s₂`, with Mathlib's product order, to the strata of `W` below
+`Stratum.prod h s₁ s₂`, as an order isomorphism: the product of strata reflects the order
+(`Stratum.prod_le_prod_iff`), and every stratum of `W` below the product is the product of strata
+below `s₁` and `s₂` (`FlowModule.Iic_prod_inter_strata`). It has the same underlying map as
+`FlowModule.iicProdEmbedding`, whose domain is the type synonym `PosetProd`. -/
+noncomputable def iicProdOrderIso (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
+    (s₂ : W.strata empty t₂) :
+    Set.Iic s₁ × Set.Iic s₂ ≃o Set.Iic (strataProdMk h s₁ s₂) :=
+  OrderIso.ofSurjective
+    (OrderEmbedding.ofMapLEIff
+      (fun x ↦ ⟨strataProdMk h x.1.val x.2.val, Stratum.prod_le_prod h x.1.prop x.2.prop⟩)
+      fun _ _ ↦ Stratum.prod_le_prod_iff h)
+    fun r ↦ by
+      obtain ⟨a, ⟨ha, ha'⟩, b, ⟨hb, hb'⟩, e⟩ :=
+        (W.Iic_prod_inter_strata empty h s₁.val s₂.val).subset ⟨r.prop, r.val.prop⟩
+      exact ⟨(⟨⟨a, ha'⟩, ha⟩, ⟨⟨b, hb'⟩, hb⟩), Subtype.ext (Subtype.ext e)⟩
+
+/-- `FlowModule.iicProdOrderIso h s₁ s₂` sends a pair of strata `(s₁', s₂')` to
+`Stratum.prod h s₁' s₂'`. -/
+@[simp]
+lemma coe_coe_iicProdOrderIso_apply (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
+    (s₂ : W.strata empty t₂) (x : Set.Iic s₁ × Set.Iic s₂) :
+    ((iicProdOrderIso h s₁ s₂ x : W.strata empty t) : Stratum t) =
+      Stratum.prod h x.1.val.val x.2.val.val :=
+  (rfl)
+
+/-- The inverse of `FlowModule.iicProdOrderIso h s₁ s₂` sends a stratum to the pair of strata
+whose product it is. -/
+@[simp]
+lemma prod_coe_coe_iicProdOrderIso_symm_apply (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
+    (s₂ : W.strata empty t₂) (x : Set.Iic (strataProdMk h s₁ s₂)) :
+    Stratum.prod h ((iicProdOrderIso h s₁ s₂).symm x).1.val.val
+      ((iicProdOrderIso h s₁ s₂).symm x).2.val.val = x.val.val := by
+  rw [← coe_coe_iicProdOrderIso_apply, OrderIso.apply_symm_apply]
+
+/-- `FlowModule.iicProdOrderIso` sends a pair of strata to a stratum whose codimension is the sum
+of theirs plus one (`Stratum.codim_prod`). -/
+lemma codim_iicProdOrderIso_apply (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
+    (s₂ : W.strata empty t₂) (x : Set.Iic s₁ × Set.Iic s₂) :
+    ((iicProdOrderIso h s₁ s₂ x : W.strata empty t) : Stratum t).codim =
+      x.1.val.val.codim + x.2.val.val.codim + 1 := by
+  rw [coe_coe_iicProdOrderIso_apply, Stratum.codim_prod]
+
+/-- `FlowModule.iicProdOrderIso h s₁ s₂` sends the pair `(s₁, s₂)` of tops to the top
+`Stratum.prod h s₁ s₂` of the strata below the product. -/
+lemma iicProdOrderIso_top (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
+    (s₂ : W.strata empty t₂) : iicProdOrderIso h s₁ s₂ ⊤ = ⊤ :=
+  map_top _
+
+/-- `FlowModule.iicProdOrderIso h s₁ s₂` sends the pairs other than `(s₁, s₂)` to the strata
+below `Stratum.prod h s₁ s₂` other than the product itself. Those pairs are the lower set
+`∂S₁ × S₂ ∪ S₁ × ∂S₂` of pairs whose first or second entry lies strictly below `s₁` or `s₂`. -/
+theorem preimage_iicProdOrderIso_Iio (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
+    (s₂ : W.strata empty t₂) :
+    iicProdOrderIso h s₁ s₂ ⁻¹' Set.Iio ⟨strataProdMk h s₁ s₂, Set.self_mem_Iic⟩ =
+      ↑(LowerSet.Iio (⟨s₁, Set.self_mem_Iic⟩ : Set.Iic s₁) ×ˢ (⊤ : LowerSet (Set.Iic s₂)) ⊔
+        (⊤ : LowerSet (Set.Iic s₁)) ×ˢ LowerSet.Iio (⟨s₂, Set.self_mem_Iic⟩ : Set.Iic s₂)) := by
+  rw [(Set.Iic.eq_top_iff (x := ⟨s₁, Set.self_mem_Iic⟩)).2 rfl,
+    (Set.Iic.eq_top_iff (x := ⟨s₂, Set.self_mem_Iic⟩)).2 rfl,
+    (Set.Iic.eq_top_iff (x := ⟨strataProdMk h s₁ s₂, Set.self_mem_Iic⟩)).2 rfl,
+    OrderIso.preimage_Iio, ← iicProdOrderIso_top h s₁ s₂, OrderIso.symm_apply_apply,
+    Set.Iio_prod_eq]
+  simp only [LowerSet.coe_sup, LowerSet.coe_prod, LowerSet.coe_Iio, LowerSet.coe_top,
+    Prod.fst_top, Prod.snd_top, Set.Iic_top]
+
+end iicOrderIso
 
 /-! ### One-step maps on products along a list of triples -/
 

@@ -50,7 +50,8 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
 * `Stratum.merge_prod_left`, `Stratum.merge_prod_right`: merging two factors of one of the
   strata of a product commutes with the product.
 * `Stratum.face_le_face_iff` (with `Stratum.face_le_face`, `Stratum.face_mono`): the stratum
-  given by a face map is monotone and reflects the order.
+  given by a face map is monotone and reflects the order; `Stratum.Iic_face`: the strata below
+  `s.face h` are the faces of the strata below `s`.
 * `Stratum.addVertex_merge`: a merge and an added vertex commute, and in the merged stratum the
   added vertex keeps its index (`Stratum.val_indexAbove_merge`) while the factor that receives it
   moves down by one if it is the factor `i` of `s` or a later one
@@ -581,6 +582,18 @@ theorem face_le_face (hs : s ≤ s') : s.face h ≤ s'.face h := (face_le_face_i
 
 /-- The stratum given by a face map is monotone. -/
 theorem face_mono : Monotone (face h) := fun _ _ ↦ face_le_face h
+
+/-- The strata below the stratum `s.face h` given by a face map are the strata `s'.face h` given
+by the strata `s' ≤ s` [Pardon2016, §7.1]: a stratum below `s.face h` misses the vertex `k`, as
+`s.face h` does, so it comes from a stratum of `t'` (`Stratum.exists_face_eq_iff`). -/
+theorem Iic_face (s : Stratum t') : Set.Iic (s.face h) = face h '' Set.Iic s := by
+  ext r
+  refine ⟨fun hr ↦ ?_, ?_⟩
+  · obtain ⟨r₀, rfl⟩ := (exists_face_eq_iff h r).2 fun x hx ↦ notMem_vertices_face h s
+      (vertices_subset_of_le hr (by rw [vertices_def]; exact ⟨x, Fin.ext hx⟩))
+    exact ⟨r₀, (face_le_face_iff h).1 hr, rfl⟩
+  · rintro ⟨r₀, hr₀, rfl⟩
+    exact face_le_face h hr₀
 
 end face
 
