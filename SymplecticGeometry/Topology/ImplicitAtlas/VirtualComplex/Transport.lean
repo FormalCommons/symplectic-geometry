@@ -97,6 +97,19 @@ theorem partialVirtualDiagramTransportIso_hom_app (B : Finset A)
       (𝒜.partialVirtualComplexTransportIso e k d x.unop.fst.val x.unop.snd.property).hom :=
   (rfl)
 
+-- Not `@[simp]`, for the reason given at `TauCeti.ImplicitAtlas.Core.Shrinking.
+-- partialVirtualDiagramHom_app`.
+/-- The component at an interval `I ⊆ J` of the inverse of the isomorphism of interval diagrams of
+a transport is the inverse of the isomorphism of partial virtual complexes. -/
+theorem partialVirtualDiagramTransportIso_inv_app (B : Finset A)
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    Eq (α := (TopCat.KPresheaf.pullback (TopCat.ofHom e.symm.toContinuousMap)).obj
+          (𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property) ⟶
+        (𝒜.transport e).partialVirtualComplex k d x.unop.fst.val x.unop.snd.property)
+      ((𝒜.partialVirtualDiagramTransportIso e k hΓ d B).inv.app x)
+      (𝒜.partialVirtualComplexTransportIso e k d x.unop.fst.val x.unop.snd.property).inv :=
+  (rfl)
+
 /-! ### The virtual cochain complexes -/
 
 variable (𝒜 e k hΓ d)
@@ -152,14 +165,11 @@ theorem virtualComplexTopι_comp_virtualComplexTransportIso_hom (B : Finset A) :
   rw [virtualComplexTopι_eq_intervalDiagramTotalVertexι,
     virtualComplexTopι_eq_intervalDiagramTotalVertexι, virtualComplexTransportIso_hom]
   -- The vertex inclusions and the map of totals are typed through the values of the diagrams,
-  -- which are the partial virtual complexes only by definition, so `rw` cannot go on; the two
-  -- squares are pasted by unification. The component at `[⊤, ⊤]` of the isomorphism of diagrams
-  -- is `partialVirtualComplexTransportIso` (`partialVirtualDiagramTransportIso_hom_app`).
-  exact
-    (TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap_assoc _ ⊤ _ _).trans
-    (congrArg (_ ≫ ·)
-      (TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalPullbackIso_hom
-        _ _ _ _))
+  -- which are the partial virtual complexes only by definition, so `rw` cannot go on; the
+  -- square of the vertex inclusion with the two maps is applied by unification. The component at
+  -- `[⊤, ⊤]` of the isomorphism of diagrams is `partialVirtualComplexTransportIso`
+  -- (`partialVirtualDiagramTransportIso_hom_app`).
+  exact TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_totalMap_pullbackIso_hom _ _ _ _ ⊤
 
 /-- The inverse of the isomorphism of virtual cochain complexes of a transport restricts on the
 pullback of the summand `R^𝒜_BB` to the inverse of the isomorphism of partial virtual complexes

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapHomeomorph
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 import SymplecticGeometry.Topology.Homeomorph.RestrictAction
 
 /-!
@@ -17,16 +18,19 @@ Let `(Y, B)` be a Hausdorff manifold with boundary of dimension `n` inside a Hau
 charted with corners on a model of dimension `n.toNat`, with `Y ∖ B` open in `N`, and let a group
 `G` act on `N` through `ρ` and on `Y` through `σ`, compatibly with the inclusion `Y → N`. This
 file shows that the restriction map
-`TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap`, read in the library's orientation
-sheaf of `Y` through `orientationSheaf_def`, is equivariant: from the pullback along the
-inclusion of the equivariant structure `SymplecticGeometry.orientationSheafEquivariantStructure`
-of the orientation sheaf of `N` for `ρ`, to that of the orientation sheaf of `Y` for `σ`
+`TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` is equivariant: from the pullback
+along the inclusion of the equivariant structure
+`SymplecticGeometry.orientationSheafEquivariantStructure` of the orientation sheaf of `N` for
+`ρ`, to the structure `TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure` of
+the orientation sheaf of `Y` for `σ`
 (`TauCeti.IsManifoldBoundaryPair.isHom_orientationSheafRestrictMap`).
 
-Both sides of the square of an element `g` are morphisms into the orientation sheaf of `Y`, so
-they agree once they agree on the stalks at the points of the manifold interior
-(`SymplecticGeometry.orientationSheaf_hom_ext`). On the stalk at `σ g x`, the square commutes once
-the restriction map commutes with the stalk isomorphisms of `g`
+Through `TauCeti.IsManifoldBoundaryPair.isHom_comp_eqToHom_orientationSheaf_def_iff`, it is
+enough to show this for the composite with `orientationSheaf_def`, into the library's structure
+for the charts `h.chartedSpace`. Both sides of the square of an element `g` are then morphisms
+into the orientation sheaf of `Y`, so they agree once they agree on the stalks at the points of
+the manifold interior (`SymplecticGeometry.orientationSheaf_hom_ext`). On the stalk at `σ g x`,
+the square commutes once the restriction map commutes with the stalk isomorphisms of `g`
 (`EquivariantStructure.stalkFunctor_map_pushforward_map_comp_iso_hom_eq_iff`). Those of both
 structures are the stalk isomorphisms along `σ g` and `ρ g`
 (`SymplecticGeometry.stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom`),
@@ -77,22 +81,20 @@ variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {Y B : Set X} [
 manifold with boundary of dimension `n` inside a Hausdorff space `N` charted with corners on a
 model `I` whose vector space has dimension `n.toNat`, with `Y ∖ B` open in `N`, and let a group
 `G` act on `N` and on `Y` by homeomorphisms, through `ρ` and `σ`, with
-`inclusion (σ g y) = ρ g (inclusion y)`. Then `orientationSheafRestrictMap`, read in the library's
-orientation sheaf of `Y` for the charts `h.chartedSpace` through `orientationSheaf_def`, is
-equivariant, from the pullback along the inclusion `Y → N` of the equivariant structure of the
-orientation sheaf of `N` for `ρ` to the equivariant structure of the orientation sheaf of `Y` for
-`σ`. -/
+`inclusion (σ g y) = ρ g (inclusion y)`. Then `orientationSheafRestrictMap` is equivariant,
+from the pullback along the inclusion `Y → N` of the equivariant structure of the orientation
+sheaf of `N` for `ρ` to the equivariant structure `h.orientationSheafEquivariantStructure k σ` of
+the orientation sheaf of `Y` for `σ`. -/
 theorem isHom_orientationSheafRestrictMap {G : Type*} [Group G]
     (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
     (hE : finrank ℝ E = n.toNat) (ρ : G →* (N ≃ₜ N)) (σ : G →* (Y ≃ₜ Y))
     (hρσ : ∀ g y, ContinuousMap.inclusion hYN (σ g y) = ρ g (ContinuousMap.inclusion hYN y)) :
-    letI := h.chartedSpace
     EquivariantStructure.IsHom
       ((SymplecticGeometry.orientationSheafEquivariantStructure k I ρ).pullback
         (TopCat.ofHom (ContinuousMap.inclusion hYN)) hρσ)
-      (SymplecticGeometry.orientationSheafEquivariantStructure k
-        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) σ)
-      (h.orientationSheafRestrictMap k I hYN hopen hE ≫ eqToHom (h.orientationSheaf_def k)) := by
+      (h.orientationSheafEquivariantStructure k σ)
+      (h.orientationSheafRestrictMap k I hYN hopen hE) := by
+  rw [← isHom_comp_eqToHom_orientationSheaf_def_iff]
   let := h.chartedSpace
   let f := TopCat.ofHom (ContinuousMap.inclusion hYN)
   set ψ := h.orientationSheafRestrictMap k I hYN hopen hE ≫ eqToHom (h.orientationSheaf_def k)
@@ -141,23 +143,19 @@ theorem isHom_orientationSheafRestrictMap {G : Type*} [Group G]
 `(Y, B)` be a Hausdorff manifold with boundary of dimension `n` inside a Hausdorff space `X`
 charted with corners on a model `I` whose vector space has dimension `n.toNat`, with `Y ∖ B` open
 in `X`, and let a group `G` act on `X` and on `Y` by homeomorphisms, through `ρ` and `σ`, with
-`(σ g y : X) = ρ g y`. Then the isomorphism `pullbackOrientationSheafIso`, read in the library's
-orientation sheaf of `Y` for the charts `h.chartedSpace` through `orientationSheaf_def`, is
-equivariant, from the pullback along the inclusion `Y → X` of the equivariant structure of the
-orientation sheaf of `X` for `ρ` to the equivariant structure of the orientation sheaf of `Y` for
-`σ`. -/
+`(σ g y : X) = ρ g y`. Then the isomorphism `pullbackOrientationSheafIso` is equivariant, from
+the pullback along the inclusion `Y → X` of the equivariant structure of the orientation sheaf of
+`X` for `ρ` to the equivariant structure `h.orientationSheafEquivariantStructure k σ` of the
+orientation sheaf of `Y` for `σ`. -/
 theorem isHom_pullbackOrientationSheafIso_hom [T2Space X] [ChartedSpace H X] {G : Type*}
     [Group G] (h : IsManifoldBoundaryPair Y B n) (hopen : IsOpen (Y \ B))
     (hE : finrank ℝ E = n.toNat) (ρ : G →* (X ≃ₜ X)) (σ : G →* (Y ≃ₜ Y))
     (hρσ : ∀ g y, ContinuousMap.subtypeVal Y (σ g y) = ρ g (ContinuousMap.subtypeVal Y y)) :
-    letI := h.chartedSpace
     EquivariantStructure.IsHom
       ((SymplecticGeometry.orientationSheafEquivariantStructure k I ρ).pullback
         (TopCat.ofHom (ContinuousMap.subtypeVal Y)) hρσ)
-      (SymplecticGeometry.orientationSheafEquivariantStructure k
-        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) σ)
-      ((h.pullbackOrientationSheafIso k I hopen hE).hom ≫ eqToHom (h.orientationSheaf_def k)) := by
-  let := h.chartedSpace
+      (h.orientationSheafEquivariantStructure k σ)
+      (h.pullbackOrientationSheafIso k I hopen hE).hom := by
   let : ChartedSpace H ((⊤ : Opens X) : Set X) := Opens.instChartedSpace ⊤
   -- the action of `G` on the open subset `⊤` of `X`
   let ρ' := ρ.restrictHomeomorph ((⊤ : Opens X) : Set X) fun _ _ _ ↦ trivial

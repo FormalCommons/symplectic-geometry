@@ -15,6 +15,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Iso
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.RestrictPushforward
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Transport
 public import SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward
+public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 import all TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 import all TauCeti.Topology.ImplicitAtlas.CellLike.Basic
@@ -105,14 +106,20 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   partial complexes, so that it commutes with the weighted interval arrows by construction; its
   component at an interval is `partialVirtualComplexBoundaryIicInclusion`
   (`partialVirtualDiagramBoundaryIicInclusion_app`).
+  `virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap` writes
+  `virtualComplexBoundaryIicInclusion` as the map of flag totals of this map of diagrams, between
+  the identifications of flag totals with pushforwards
+  (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`). Its proof
+  uses `pushforwardBoundaryIicIso_hom_app_intervalDiagramTotal`, the same statement for
+  `pushforwardBoundaryIicIso hst` at the flag total of any interval diagram on `X^≤s`.
 
 The three maps are composites through the cut, which is Tau Ceti's restriction of the boundary
 atlas to a subthickening, with the same regular loci, only by definition. This file therefore
 imports with `import all` the modules of Tau Ceti that define `restrictAtlas`, `boundaryAtlas`,
 `ImplicitAtlas.toImplicitAtlasWithBoundary` and `ImplicitAtlas.Core.restrictRegLocus`. For the same
-reason the composites cannot be stated in a public `_def` lemma; the top-summand lemma and the
-component lemma `partialVirtualDiagramBoundaryIicInclusion_app` are how other files use
-them.
+reason the composites cannot be stated in a public `_def` lemma; the top-summand lemma, the flag
+total form and the component lemma `partialVirtualDiagramBoundaryIicInclusion_app` are how other
+files use them.
 
 For `s ≤ t` the closed stratum `X^≤s` is also a closed stratum of `σ.restrictAtlas t` itself, the
 one of `⟨s, h⟩` for `σ.restrictCellLikeStratification t`, and the same pattern gives the inclusion
@@ -141,6 +148,13 @@ of the closed stratum of `s` in that of `t`:
   the deformation pairs of `K ∩ X^≤s` to those of `K ∩ X^≤t`. Its components at compact sets
   `K ⊆ X` are stated by `partialVirtualComplexIicInclusion_app`, which other files use in place of
   a `_def` lemma.
+* `partialVirtualComplexBoundaryIicInclusion_comp_pushforward_map_boundaryPartialVirtualComplexι`:
+  for `s < t`, going from `X^≤s` to the boundary of `X^≤t` by
+  `partialVirtualComplexBoundaryIicInclusion hst` and then into `X^≤t` by the pushforward of Tau
+  Ceti's boundary chain map `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexι` of
+  `σ.restrictAtlas t` is `partialVirtualComplexIicInclusion hst.le`, all in the virtual dimension
+  `dim t - 1`. On each compact set both sides are invariant chains of maps of deformation pairs,
+  and each of these maps sends a point `(e, t, x)` to the same triple.
 * `partialVirtualDiagramIicInclusion h k hΓ n B`: the maps `partialVirtualComplexIicInclusion` on
   the intervals `I ⊆ J ⊆ B`, as one map of pushed-forward interval diagrams of partial virtual
   complexes, with components `partialVirtualDiagramIicInclusion_app`. Unlike
@@ -183,9 +197,9 @@ public section
 
 noncomputable section
 
-open CategoryTheory Set Topology
+open CategoryTheory Limits Set Topology
 
-universe u
+universe u v
 
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
@@ -516,6 +530,66 @@ theorem pushforwardBaseBoundaryIso_def (t : S) :
     σ.pushforwardBaseBoundaryIso t (C := C) = TopCat.KPresheaf.pushforwardComp _ _ :=
   (rfl)
 
+open TopCat.KPresheaf in
+/-- **`pushforwardBoundaryIicIso` on flag totals.** At the flag total of an interval diagram `D`
+on `X^≤s`, the natural isomorphism `pushforwardBoundaryIicIso hst` is, through the identifications
+of the pushforwards and the pullback of a flag total with the flag totals of the pushed-forward and
+pulled-back diagrams, the map of flag totals of `D` whiskered by it. -/
+theorem pushforwardBoundaryIicIso_hom_app_intervalDiagramTotal {C' : Type*} [Category C']
+    [Preadditive C'] [HasZeroObject C'] [HasFiniteCoproducts C'] {S' : Type v} [PartialOrder S']
+    [HasCoproducts.{v} C']
+    (D : IntervalDiagram S' (TopCat.KPresheaf (CochainComplex C' ℤ)
+      (TopCat.of (σ.baseStratum ⁻¹' Iic s)))) (N : ℤ) :
+    (σ.pushforwardBoundaryIicIso hst).hom.app (TopCat.KPresheaf.intervalDiagramTotal D N) =
+      (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
+          D N).inv ≫
+        TopCat.KPresheaf.intervalDiagramTotalMap N
+          (Functor.whiskerLeft D (σ.pushforwardBoundaryIicIso hst).hom) ≫
+        (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso _
+          (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t)
+          (D ⋙ TopCat.KPresheaf.pullback (X := TopCat.of _) (Y := TopCat.of _)
+              (TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).symm.toContinuousMap) ⋙
+            TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+                ((σ.restrictCellLikeStratification t).boundaryStratification.baseStratum ⁻¹'
+                  Iic ⟨⟨s, hst.le⟩, hst⟩)))
+              (isStratification_iff.1
+            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+                _).isProperMap_ofHom_subtypeVal) N).hom ≫
+        (TopCat.KPresheaf.pushforward _ (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t)).map
+          ((TopCat.KPresheaf.intervalDiagramTotalPushforwardIso _
+              (isStratification_iff.1
+            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+                _).isProperMap_ofHom_subtypeVal
+              (D ⋙ TopCat.KPresheaf.pullback (X := TopCat.of _) (Y := TopCat.of _)
+                (TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).symm.toContinuousMap)) N).hom ≫
+            (TopCat.KPresheaf.pushforward _
+              (isStratification_iff.1
+            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+                _).isProperMap_ofHom_subtypeVal).map
+              (TopCat.KPresheaf.intervalDiagramTotalPullbackIso (X := TopCat.of _)
+                (Y := TopCat.of _)
+                (TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).symm.toContinuousMap)
+                D N).hom) := by
+  rw [pushforwardBoundaryIicIso_def]
+  simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.isoWhiskerRight_hom,
+    Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    Functor.whiskerLeft_comp, TopCat.KPresheaf.intervalDiagramTotalMap_comp, Category.assoc]
+  rw [TopCat.KPresheaf.pushforwardEq_hom_app_intervalDiagramTotal]
+  simp only [Category.assoc]
+  erw [TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  erw [TopCat.KPresheaf.pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal]
+  simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_map_assoc]
+  refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_))
+  rw [← intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom_assoc]
+  refine congrArg (_ ≫ ·) ?_
+  erw [NatTrans.naturality, TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal]
+  simp only [Category.assoc, Iso.hom_inv_id_assoc, Functor.comp_map]
+  -- the two sides differ only in how the whiskerings by `D` and by the pullback, and the composites
+  -- of functors, are grouped
+  rfl
+
 /-- **The map of partial virtual complexes from a closed stratum to the boundary of a larger
 one.** For `s < t`, intervals `I ⊆ J ⊆ B` and a virtual dimension `n`, a map of K-presheaves on
 `X` from the pushforward along `X^≤s → X` of the partial virtual complex `R_IJ` of
@@ -638,16 +712,13 @@ theorem partialVirtualDiagramBoundaryIicInclusion_app (x : (NonemptyInterval (Se
       ((σ.partialVirtualDiagramBoundaryIicInclusion hst k hΓ n B).app x)
       (σ.partialVirtualComplexBoundaryIicInclusion hst k n B x.unop.fst.val
         x.unop.snd.property) := by
-  have transport := congrArg Iso.inv (CategoryTheory.Iso.ext
-    (ImplicitAtlas.Core.partialVirtualDiagramTransportIso_hom_app
-      (𝒜 := (σ.restrictAtlas s).toCore) (e := σ.boundaryBaseIicHomeomorph hst) (k := k) (hΓ := hΓ)
-      (d := n) B x) : ((σ.restrictAtlas s).toCore.partialVirtualDiagramTransportIso
-        (σ.boundaryBaseIicHomeomorph hst) k hΓ n B).app x = _)
-  rw [Iso.app_inv] at transport
   -- `partialVirtualComplexBoundaryIicInclusion` has no public `_def` lemma (see the module
   -- docstring), so it is unfolded here
   unfold partialVirtualComplexBoundaryIicInclusion
-  rw [← transport, ← ImplicitAtlas.Core.Shrinking.partialVirtualDiagramHom_app (hΓ := hΓ),
+  rw [← ImplicitAtlas.Core.partialVirtualDiagramTransportIso_inv_app
+      (𝒜 := (σ.restrictAtlas s).toCore) (e := σ.boundaryBaseIicHomeomorph hst) (k := k) (hΓ := hΓ)
+      (d := n) B x,
+    ← ImplicitAtlas.Core.Shrinking.partialVirtualDiagramHom_app (hΓ := hΓ),
     ← ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion_app
       (𝒜 := (σ.restrictAtlas t).boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
       (hC := (σ.restrictCellLikeStratification t).boundaryStratification
@@ -763,6 +834,120 @@ theorem pushforward_map_virtualComplexTopι_comp_virtualComplexBoundaryIicInclus
       (k := k) (hΓ := hΓ) (d := n) B
   exact (congrArg (TopCat.KPresheaf.pushforward _ _).map ((Functor.map_comp_assoc _ _ _ _).trans
     ((congrArg (_ ≫ ·) key).trans (Category.assoc _ _ _).symm))).trans (Functor.map_comp _ _ _)
+
+open TopCat.KPresheaf in
+/-- **The map from a closed stratum to the boundary of a larger one as a map of flag totals.**
+For `s < t`, the map `virtualComplexBoundaryIicInclusion hst k hΓ n B` is the inverse of the
+identification of the flag total of the diagram of partial virtual complexes of
+`σ.restrictAtlas s` pushed forward along `X^≤s → X` with the pushforward of its flag total, then
+the map of flag totals of the map of interval diagrams
+`partialVirtualDiagramBoundaryIicInclusion hst k hΓ n B`, then the identifications of the flag
+totals pushed forward along `X^≤t → X` and, inside it, along `X^<t → X^≤t`. -/
+theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
+    σ.virtualComplexBoundaryIicInclusion hst k hΓ n B =
+      (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas s).partialVirtualDiagram k hΓ n B)
+          (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ))).inv ≫
+        TopCat.KPresheaf.intervalDiagramTotalMap _
+          (σ.partialVirtualDiagramBoundaryIicInclusion hst k hΓ n B) ≫
+        (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso _
+          (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
+          ((σ.restrictAtlas t).boundaryAtlas.partialVirtualDiagram k hΓ n B ⋙
+            TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+                (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))))
+              (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal)
+          (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ))).hom ≫
+        (TopCat.KPresheaf.pushforward
+            (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+            (isStratification_iff.1 σ.isStratification_baseStratum t
+              |>.isProperMap_ofHom_subtypeVal)).map
+          (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso _
+            (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal
+            ((σ.restrictAtlas t).boundaryAtlas.partialVirtualDiagram k hΓ n B)
+            (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ))).hom := by
+  -- the pushforward of a map of flag totals, through the identifications of the pushforwards of
+  -- flag totals with flag totals
+  have key : ∀ {Y Z : TopCat.{u}} (f : Y ⟶ Z) (pf : IsProperMap f)
+      {D₁ D₂ : IntervalDiagram (Iic B) (TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y)}
+      (φ : D₁ ⟶ D₂),
+      (TopCat.KPresheaf.pushforward f pf).map (TopCat.KPresheaf.intervalDiagramTotalMap
+          (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ)) φ) =
+        (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso f pf D₁ _).inv ≫
+          TopCat.KPresheaf.intervalDiagramTotalMap _ (Functor.whiskerRight φ _) ≫
+          (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso f pf D₂ _).hom := fun f pf _ _ φ ↦ by
+    rw [Iso.eq_inv_comp,
+      intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom]
+  -- the middle of the composite, for arbitrary spaces and diagrams
+  have middle : ∀ {Y₀ Y₁ Y₂ Z : TopCat.{u}} (h : Y₁ ⟶ Y₀) (c : Y₁ ⟶ Y₂) (pc : IsProperMap c)
+      (b : Y₂ ⟶ Z) (pb : IsProperMap b)
+      {D₀ : IntervalDiagram (Iic B) (TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y₀)}
+      {D₁ D₁' : IntervalDiagram (Iic B) (TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y₁)}
+      {D₂ : IntervalDiagram (Iic B) (TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y₂)}
+      (ψ₁ : D₀ ⋙ TopCat.KPresheaf.pullback h ⟶ D₁') (ψ₂ : D₁' ⟶ D₁)
+      (χ : D₁ ⋙ TopCat.KPresheaf.pushforward c pc ⟶ D₂),
+      ((TopCat.KPresheaf.intervalDiagramTotalPushforwardIso b pb
+          (D₀ ⋙ TopCat.KPresheaf.pullback h ⋙ TopCat.KPresheaf.pushforward c pc)
+          (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ))).hom ≫
+        (TopCat.KPresheaf.pushforward b pb).map
+          ((TopCat.KPresheaf.intervalDiagramTotalPushforwardIso c pc
+              (D₀ ⋙ TopCat.KPresheaf.pullback h) _).hom ≫
+            (TopCat.KPresheaf.pushforward c pc).map
+              (TopCat.KPresheaf.intervalDiagramTotalPullbackIso h D₀ _).hom)) ≫
+        (TopCat.KPresheaf.pushforward b pb).map
+          ((TopCat.KPresheaf.pushforward c pc).map
+              (((TopCat.KPresheaf.intervalDiagramTotalPullbackIso h D₀ _).inv ≫
+                TopCat.KPresheaf.intervalDiagramTotalMap _ ψ₁) ≫
+                TopCat.KPresheaf.intervalDiagramTotalMap _ ψ₂) ≫
+            (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso c pc D₁ _).inv ≫
+            TopCat.KPresheaf.intervalDiagramTotalMap _ χ) ≫
+        (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso b pb D₂ _).inv =
+      TopCat.KPresheaf.intervalDiagramTotalMap _
+        (Functor.whiskerRight (Functor.whiskerRight (ψ₁ ≫ ψ₂) _ ≫ χ) _) := by
+    intro _ _ _ _ h c pc b pb _ _ _ _ ψ₁ ψ₂ χ
+    rw [Category.assoc, ← Functor.map_comp_assoc, Category.assoc, ← Functor.map_comp_assoc,
+      Category.assoc, Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp, key]
+    simp only [Category.assoc, Iso.hom_inv_id_assoc]
+    rw [← TopCat.KPresheaf.intervalDiagramTotalMap_comp, key]
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    -- the two identifications are for the same diagram, grouped differently
+    exact Iso.hom_inv_id_assoc _ _
+  have reassoc : ∀ {a b c d e f g h : TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
+      (TopCat.of X)} (x : a ⟶ b) (y : b ⟶ c) (m₁ : c ⟶ d) (m₂ : d ⟶ e) (i : e ⟶ f) (w : c ⟶ f)
+      (z : f ⟶ g) (r : g ⟶ h), m₁ ≫ m₂ ≫ i = w → (x ≫ y ≫ m₁) ≫ m₂ ≫ i ≫ z ≫ r =
+        x ≫ (y ≫ w ≫ z) ≫ r := by
+    intro _ _ _ _ _ _ _ _ x y m₁ m₂ i w z r hw
+    rw [← hw]
+    simp only [Category.assoc]
+  unfold virtualComplexBoundaryIicInclusion partialVirtualDiagramBoundaryIicInclusion
+  rw [pushforwardBaseBoundaryIso_def, TopCat.KPresheaf.intervalDiagramTotalMap_comp]
+  erw [TopCat.KPresheaf.intervalDiagramTotalMap_comp,
+    ImplicitAtlas.Core.virtualComplexTransportIso_inv, ImplicitAtlas.Core.virtualComplexIso_hom,
+    ImplicitAtlas.Core.virtualComplexShrinking_def,
+    ImplicitAtlas.Core.virtualComplexPushforwardInclusion_def,
+    σ.pushforwardBoundaryIicIso_hom_app_intervalDiagramTotal hst,
+    TopCat.KPresheaf.pushforwardComp_inv_app_intervalDiagramTotal]
+  refine reassoc _ _ _ _ _ _ _ _ ?_
+  exact middle (TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).symm.toContinuousMap) _
+    (isStratification_iff.1
+      (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+      _).isProperMap_ofHom_subtypeVal _ (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t)
+    ((σ.restrictAtlas s).toCore.partialVirtualDiagramTransportIso
+      (σ.boundaryBaseIicHomeomorph hst) k hΓ n B).inv
+    ((ImplicitAtlas.Core.Shrinking.ofIso (σ.restrictAtlasBoundaryIicIso hst)
+      (σ.restrictAtlasBoundaryIicIso_groupEquiv hst)
+      (σ.restrictAtlasBoundaryIicIso_obstructionEquiv hst)).partialVirtualDiagramHom k hΓ n B)
+    (ImplicitAtlas.Core.partialVirtualDiagramPushforwardInclusion
+      (𝒜 := (σ.restrictAtlas t).boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
+      (hC := (σ.restrictCellLikeStratification t).boundaryStratification
+        |>.isSubthickening_preimage_Iic _)
+      (hY := (σ.restrictCellLikeStratification t).boundaryStratification
+        |>.preimage_stratum_empty_Iic _)
+      (σ.restrictAtlasBoundaryIic hst).toCore.isRegLocusShrinking_regLocus
+      (isStratification_iff.1
+        (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+        _)
+      k hΓ n B)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
@@ -940,6 +1125,76 @@ theorem partialVirtualComplexIicInclusion_app (I : Finset A) {J B : Finset A} (h
           fun _ ↦ σ.mapsTo_deformationIicInclusion_compl_deformationSupport h I hJB
             fun _ hx ↦ by simpa using hx).app K) :=
   (rfl)
+
+/-- **The composite `s → ∂t → t` is the inclusion of nested closed strata.** For `s < t` and
+intervals `I ⊆ J ⊆ B`, the map `partialVirtualComplexBoundaryIicInclusion hst` of partial virtual
+complexes, in the virtual dimension `dim t - 1` of the boundary atlas of `σ.restrictAtlas t`,
+followed by the pushforward along `X^≤t → X` of the boundary chain map of `σ.restrictAtlas t`
+(`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexι`), is the inclusion
+`partialVirtualComplexIicInclusion` for `s ≤ t` in the same virtual dimension. -/
+@[reassoc]
+theorem
+    partialVirtualComplexBoundaryIicInclusion_comp_pushforward_map_boundaryPartialVirtualComplexι
+    (hst : s < t) (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    σ.partialVirtualComplexBoundaryIicInclusion hst k (dim t - 1) B I hJB ≫
+      (TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).map
+        ((σ.restrictAtlas t).boundaryPartialVirtualComplexι k I hJB) =
+      σ.partialVirtualComplexIicInclusion hst.le k (dim t - 1) I hJB := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  -- the source of the boundary chain map is the pushforward of the boundary atlas only after
+  -- unfolding `boundaryPartialVirtualComplex`, so its component is put in by unification
+  refine (NatTrans.comp_app _ _ _).trans (Eq.trans (congrArg (_ ≫ ·)
+    ((σ.restrictAtlas t).boundaryPartialVirtualComplexι_app k I hJB (Opposite.op
+      (TopologicalSpace.Compacts.properPreimage
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal
+        K.unop)))) ?_)
+  rw [partialVirtualComplexIicInclusion_app]
+  -- `partialVirtualComplexBoundaryIicInclusion` has no public `_def` lemma (see the module
+  -- docstring), so it is unfolded here
+  unfold partialVirtualComplexBoundaryIicInclusion
+  simp only [NatTrans.comp_app, pushforwardBoundaryIicIso_def, pushforwardBaseBoundaryIso_def,
+    Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
+    Functor.whiskerRight_app, Functor.whiskerLeft_app, Functor.map_comp,
+    ImplicitAtlas.Core.partialVirtualComplex_map, TopCat.KPresheaf.pushforwardEq_hom_app_app,
+    TopCat.KPresheaf.pushforwardComp_inv_app_app,
+    TopCat.KPresheaf.pushforwardIsoPullbackSymm_hom_app_app, TopCat.KPresheaf.pushforward_map_app,
+    Category.assoc]
+  -- the remaining maps are typed through pushforwards along composites, which are the iterated
+  -- pushforwards only by definition, so their components are rewritten up to unfolding
+  erw [NatTrans.comp_app, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
+    TopCat.KPresheaf.pushforwardComp_inv_app_app, TopCat.KPresheaf.pushforwardComp_inv_app_app,
+    NatTrans.comp_app, Category.id_comp, Category.comp_id, TopCat.KPresheaf.pushforward_map_app,
+    TopCat.KPresheaf.pushforward_map_app,
+    ImplicitAtlas.Core.partialVirtualComplexTransportIso_inv_app,
+    TopCat.KPresheaf.pushforward_map_app, ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom_app,
+    ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion_app, Category.id_comp,
+    ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp,
+    ← Functor.map_comp]
+  -- both sides are the invariant chains of a map of deformation pairs; on points both maps are
+  -- `(e, t, x) ↦ (e, t, x)`
+  refine congrArg (ImplicitAtlas.invariantChainsFunctor ρ k B _).map ?_
+  refine NatTrans.ext (funext fun W ↦ TopPair.hom_ext_of_fst _
+    (ConcreteCategory.ext_apply fun p ↦ ?_))
+  erw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
+    NatTrans.comp_app]
+  simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
+  erw [ImplicitAtlasWithBoundary.deformationBoundaryPairInclusion_app_fst_apply,
+    ImplicitAtlas.Core.deformationPairInclusion_app_fst_apply,
+    ImplicitAtlas.Core.Shrinking.deformationPairHom_app_app_fst_apply,
+    ImplicitAtlas.Core.deformationPairTransportIso_inv_app_fst_apply,
+    ImplicitAtlas.Core.deformationPairRestriction_app_fst_apply,
+    ImplicitAtlas.Core.deformationPairRestriction_app_fst_apply,
+    ImplicitAtlas.supportPairPresheafHom_app_app_fst_apply]
+  refine Subtype.ext ((ImplicitAtlasWithBoundary.val_deformationBoundaryInclusion _).trans
+    (Eq.trans ?_ (σ.val_deformationIicInclusion_apply hst.le I hJB p).symm))
+  erw [ImplicitAtlas.Core.val_deformationInclusion_apply,
+    ImplicitAtlas.Core.Shrinking.val_deformationEmbedding_apply]
+  simp only [ImplicitAtlas.Core.Shrinking.ofIso_thickeningMap,
+    restrictAtlasBoundaryIicIso_thickeningHomeomorph]
+  erw [ImplicitAtlas.Core.coe_deformationSpaceTransportHomeomorph_symm_apply]
+  ext <;> simp
 
 /-- **The inclusion of partial virtual complexes of nested closed strata commutes with their
 comparisons** `R_IJ ⟶ R_I'J'` (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap`), for
@@ -1140,7 +1395,7 @@ theorem partialVirtualComplexIicInclusion_comp_partialVirtualComplexIicInclusion
   (Functor.whiskerRight_comp _ _ _).symm.trans
     (congrArg (Functor.whiskerRight · (ImplicitAtlas.invariantChainsFunctor ρ k B _))
       (ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
-        _ _ _ _ _ _ _ _ _ (σ.deformationIicInclusion_comp_deformationIicInclusion h htw I hJB)))
+        (σ.deformationIicInclusion_comp_deformationIicInclusion h htw I hJB)))
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
