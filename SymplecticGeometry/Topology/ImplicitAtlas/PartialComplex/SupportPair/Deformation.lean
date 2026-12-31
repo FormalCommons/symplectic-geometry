@@ -147,14 +147,14 @@ theorem deformationPairPresheafHom_app_app_fst_apply (I : Finset A) {J B : Finse
 /-- **The identity map of deformation pairs.** The map of deformation pairs along `φ₁` and `φ₁`
 induced by an equivariant continuous map of `D^{𝒜₁}_(I,J,B)` equal to the identity is the
 identity. -/
-theorem deformationPairPresheafHom_eq_id (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
-    (f : C(𝒜₁.deformationSpace I hJB, 𝒜₁.deformationSpace I hJB))
-    (hf : ∀ (g : (α : B) → Γ α) p, f (g • p) = g • f p)
-    (hfZ : ∀ K, Set.MapsTo f (𝒜₁.deformationSupportHom I hJB (φ₁ K))ᶜ
-      (𝒜₁.deformationSupportHom I hJB (φ₁ K))ᶜ) (h : f = ContinuousMap.id _) :
+theorem deformationPairPresheafHom_eq_id {I : Finset A} {J B : Finset A} {hJB : J ⊆ B}
+    {f : C(𝒜₁.deformationSpace I hJB, 𝒜₁.deformationSpace I hJB)}
+    {hf : ∀ (g : (α : B) → Γ α) p, f (g • p) = g • f p}
+    {hfZ : ∀ K, Set.MapsTo f (𝒜₁.deformationSupportHom I hJB (φ₁ K))ᶜ
+      (𝒜₁.deformationSupportHom I hJB (φ₁ K))ᶜ} (h : f = ContinuousMap.id _) :
     deformationPairPresheafHom φ₁ φ₁ I hJB f hf hfZ = 𝟙 _ := by
   rw [deformationPairPresheafHom_def]
-  exact supportPairPresheafHom_eq_id _ _ _ h
+  exact supportPairPresheafHom_eq_id h
 
 /-- **Maps of deformation pairs compose.** The map of deformation pairs along `φ₁` and `φ₂`
 induced by `f`, followed by the one along `φ₂` and `φ₃` induced by `f'`, is the map along `φ₁`

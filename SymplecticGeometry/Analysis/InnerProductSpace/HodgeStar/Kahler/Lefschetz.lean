@@ -13,6 +13,7 @@ import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import TauCeti.Analysis.Normed.Module.Alternating.Wedge.Uncurry
 import TauCeti.Analysis.InnerProductSpace.HodgeStar.Kahler.AlternatingForm
 import SymplecticGeometry.Analysis.Normed.Module.Alternating.Derivation
+import TauCeti.Algebra.Ring.Parity
 
 /-!
 # The Lefschetz operator and the linear Kähler identity
@@ -189,7 +190,8 @@ theorem formLefschetzCLM_curryLeft_sub {k : ℕ} (u : V) (α : V [⋀^Fin (k + 1
     add_apply, ← neg_one_smul ℝ θJ, wedge_smul_left]
   simp only [smul_apply, Function.comp_def, finCongr_apply, smul_eq_mul]
   have hs : (-1 : ℝ) ^ (k + 1) * (-1) ^ ((k + 1) * 1) = 1 := by
-    rw [mul_one, ← pow_add, Even.neg_one_pow ⟨k + 1, rfl⟩]
+    rw [mul_one]
+    exact TauCeti.neg_one_pow_mul_neg_one_pow _
   linear_combination (-(θJ.wedge α) fun x ↦ v (Fin.cast hc x)) * hs
 
 /-- **The linear Kähler identity on `0`-forms**: for an orthogonal almost complex structure `J`, a

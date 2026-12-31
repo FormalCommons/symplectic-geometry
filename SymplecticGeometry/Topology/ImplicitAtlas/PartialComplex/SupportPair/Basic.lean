@@ -134,9 +134,9 @@ theorem supportPairPresheafHom_app_app_fst_apply (f : C(Y, Y'))
 
 /-- **The identity map of pairs along supports.** The map of pairs along supports induced by an
 equivariant continuous map `f : Y → Y` equal to the identity is the identity. -/
-theorem supportPairPresheafHom_eq_id (f : C(Y, Y))
-    (hf : ∀ (g : (α : B) → Γ α) (y : Y), f (g • y) = g • f y)
-    (hfZ : ∀ K, MapsTo f (Z K)ᶜ (Z K)ᶜ) (h : f = ContinuousMap.id Y) :
+theorem supportPairPresheafHom_eq_id {f : C(Y, Y)}
+    {hf : ∀ (g : (α : B) → Γ α) (y : Y), f (g • y) = g • f y}
+    {hfZ : ∀ K, MapsTo f (Z K)ᶜ (Z K)ᶜ} (h : f = ContinuousMap.id Y) :
     supportPairPresheafHom (hZ := hZ) (hZ' := hZ) f hf hfZ = 𝟙 _ := by
   subst h
   ext K : 2

@@ -14,9 +14,9 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSh
 
 Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜` indexed by `A`,
 `f : A' ↪ A` an embedding whose footprints cover `X`, and `σ.relabel f hf` the relabelled
-stratification of `𝒜.relabel f hf` (`CellLike/Relabel.lean`). For `I ⊆ J` in `A'` and a stratum
-`s`, write `Y'_J`, `Y'_I` for the closed strata of `s` of the relabelling and `Y_(f J)`, `Y_(f I)`
-for those of `σ`, `C'` and `C` for the slices of the regular loci, and `W' = Y'_J ↓∩ C'`,
+stratification of `𝒜.relabel f hf` (`CellLike/Relabel/Basic.lean`). For `I ⊆ J` in `A'` and a
+stratum `s`, write `Y'_J`, `Y'_I` for the closed strata of `s` of the relabelling and `Y_(f J)`,
+`Y_(f I)` for those of `σ`, `C'` and `C` for the slices of the regular loci, and `W' = Y'_J ↓∩ C'`,
 `W = Y_(f J) ↓∩ C`.
 
 The main theorem,

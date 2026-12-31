@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum.Basic
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapHomeomorph
 
@@ -224,12 +224,9 @@ private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeom
     (i' := (isoOfHomeo (X := of _) (Y := of _) φ).hom) hφ
     ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k) y'
   -- the left side is the stalk map of the boundary map of `σ₁` at `y'`
-  rw [Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph' (X := of _) (Y := of _) φ
-    ((σ₂.isManifoldBoundaryPair_regStratumIic I
-      (e t)).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ)
-    (σ₁.regStratumBoundaryMap I k htt' hdim) y',
-    ← IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
+  rw [(σ₂.isManifoldBoundaryPair_regStratumIic I (e t))
+    |>.stalkFunctor_map_comp_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+      k (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ (σ₁.regStratumBoundaryMap I k htt' hdim) y']
   -- cancel the stalk map of the base change isomorphism
   refine (cancel_epi ((Presheaf.stalkFunctor (ModuleCat.{u} k) _).map
     ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)

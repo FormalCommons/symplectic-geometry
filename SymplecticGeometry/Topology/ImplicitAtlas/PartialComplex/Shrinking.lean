@@ -127,14 +127,14 @@ def deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     S.deformationEmbedding_deformationAction
     (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB)
 
-/-- The map of deformation pairs of a shrinking is the map of pairs along supports
+/-- The map of deformation pairs is the map of pairs along supports
 (`TauCeti.ImplicitAtlas.supportPairPresheafHom`) induced by the embedding of deformation spaces,
 for the supports `K ↦ Z_K` on both sides. -/
-theorem deformationPairHom_eq_supportPairPresheafHom (I : Finset A) {J B : Finset A}
-    (hJB : J ⊆ B) :
-    S.deformationPairHom I hJB = supportPairPresheafHom (S.deformationEmbedding I hJB)
-      S.deformationEmbedding_deformationAction
-      (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB) :=
+theorem deformationPairHom_def (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    S.deformationPairHom I hJB =
+      supportPairPresheafHom (S.deformationEmbedding I hJB)
+        S.deformationEmbedding_deformationAction
+        (S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB) :=
   -- The supports `Z.comp OrderHom.id` of `deformationPairPresheafHom_def` are `Z` by definition.
   deformationPairPresheafHom_def ..
 
@@ -162,7 +162,7 @@ variable (𝒜) in
 @[simp]
 theorem refl_deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     (refl 𝒜).deformationPairHom I hJB = 𝟙 _ :=
-  deformationPairPresheafHom_eq_id _ _ _ _ _ (refl_deformationEmbedding 𝒜 I hJB)
+  deformationPairPresheafHom_eq_id (refl_deformationEmbedding 𝒜 I hJB)
 
 /-- The map of deformation pairs of a composite of shrinkings is the composite of their maps. -/
 @[simp]
@@ -319,6 +319,12 @@ theorem deformationBoundaryEmbedding_deformationBoundaryMap {I I' J J' B : Finse
       coe_deformationBoundaryMap_apply, coe_deformationBoundaryEmbedding_apply]
     exact S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p.val 0
 
+/-- The embedding of physical boundaries is equivariant for `Γ_B`. -/
+theorem deformationBoundaryEmbedding_smul {I J B : Finset A} {hJB : J ⊆ B} (g : (α : B) → Γ α)
+    (p : 𝒜'.deformationBoundary I hJB) :
+    S.deformationBoundaryEmbedding I hJB (g • p) = g • S.deformationBoundaryEmbedding I hJB p :=
+  Subtype.ext (S.deformationEmbedding_deformationAction g p.val)
+
 /-- The embedding of physical boundaries maps the complement of `Z_K ∩ ∂ₓD^{𝒜'}` into the
 complement of `Z_K ∩ ∂ₓD^𝒜`. -/
 theorem mapsTo_deformationBoundaryEmbedding_compl_boundarySupportHom (I : Finset A)
@@ -336,8 +342,17 @@ supports (`TauCeti.ImplicitAtlas.supportPairPresheafHom`) induced by the embeddi
 def boundaryPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     𝒜'.boundaryPairPresheaf I hJB ⟶ 𝒜.boundaryPairPresheaf I hJB :=
   supportPairPresheafHom (S.deformationBoundaryEmbedding I hJB)
-    (fun g p ↦ Subtype.ext (S.deformationEmbedding_deformationAction g p.val))
+    S.deformationBoundaryEmbedding_smul
     (S.mapsTo_deformationBoundaryEmbedding_compl_boundarySupportHom I hJB)
+
+/-- The map of physical boundary pairs is the map of pairs along supports induced by the
+embedding of physical boundaries. -/
+theorem boundaryPairHom_def (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    S.boundaryPairHom I hJB =
+      supportPairPresheafHom (S.deformationBoundaryEmbedding I hJB)
+        S.deformationBoundaryEmbedding_smul
+        (S.mapsTo_deformationBoundaryEmbedding_compl_boundarySupportHom I hJB) :=
+  (rfl)
 
 /-- The components of the map of physical boundary pairs are the maps of pairs induced by the
 embedding of physical boundaries. -/
@@ -368,8 +383,8 @@ theorem boundaryPairHom_comp_boundaryPairInclusion (I : Finset A) {J B : Finset 
     S.boundaryPairHom I hJB ≫ 𝒜.boundaryPairInclusion I hJB =
       𝒜'.boundaryPairInclusion I hJB ≫ S.deformationPairHom I hJB := by
   rw [boundaryPairInclusion_eq_supportPairPresheafHom,
-    boundaryPairInclusion_eq_supportPairPresheafHom, boundaryPairHom,
-    Core.Shrinking.deformationPairHom_eq_supportPairPresheafHom]
+    boundaryPairInclusion_eq_supportPairPresheafHom, boundaryPairHom_def,
+    Core.Shrinking.deformationPairHom_def]
   -- Both sides are induced by `p ↦ (e, t, ι_J x)` (`coe_deformationBoundaryEmbedding_apply`).
   exact (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
     (ContinuousMap.ext S.coe_deformationBoundaryEmbedding_apply)).trans

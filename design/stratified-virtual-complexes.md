@@ -387,7 +387,7 @@ Under `Topology/ImplicitAtlas/`:
   of dimension `n` inside a manifold of dimension `n` without boundary,
   with `Y ∖ B` open in it, and its stalks at the points of `Y ∖ B`. No
   atlas here.
-- `CellLike/ClosedStratum.lean`. In the namespace
+- `CellLike/ClosedStratum/Basic.lean`. In the namespace
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`: the closed
   strata of the regular loci `σ.regStratumIic I s` and their boundaries
   `σ.regStratumIio I s`, as sets of `𝒜.regLocus I`, with
@@ -409,10 +409,10 @@ Under `Topology/ImplicitAtlas/`:
   of `regLocusSliceNormalOrientationIso`.
 - `CellLike/Boundary/Basic.lean`. `CellLikeStratification.boundaryStratification`:
   the cell-like stratification of `𝒜.boundaryAtlas` by the boundary faces
-  `∂S`, with empty boundary faces, and `Orientation.boundary`, its
+  `∂S`, with empty boundary faces; with `coe_stratum_boundaryStratification`
+  and `coe_baseStratum_boundaryStratification`. `Orientation.boundary`, its
   orientation data with lines `line s ⊗ o_ℝ`, here `line s` since the
-  lines are ungraded; with `coe_stratum_boundaryStratification` and
-  `coe_baseStratum_boundaryStratification`.
+  lines are ungraded, is in `CellLike/Boundary/Orientation.lean`.
 - `CellLike/Complex.lean`. `stratumVirtualComplex o hΓ B s` (the pushforward to
   `X` of the virtual complex of `σ.restrictAtlas s`, tensored with the line),
   `stratumVirtualComplexMap` for $s<t$, $\dim t=\dim s+1$,
@@ -547,8 +547,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
    of the manifold orientation sheaves and of local orientability with
    boundary), and by 13 and 14.
 2. **The boundary of a stratified atlas.** `CellLike/Boundary/Basic.lean`, without
-   `Orientation.boundary`, which joins it after 1. About 250 lines. No
-   blockers.
+   `Orientation.boundary`, which `CellLike/Boundary/Orientation.lean` adds
+   after 1. About 250 lines. No blockers.
 3. **The stratified complex.** `CellLike/Complex.lean`. About 450 lines.
    Blocked by 1.
 4. **The absolute complex as a cone.** `VirtualComplex/Cone.lean`. About
@@ -579,7 +579,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
     `IsManifoldBoundaryPair`.**
     `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair/Basic.lean`.
     About 350 lines. Blocked by 11.
-13. **The closed strata of the regular loci.** `CellLike/ClosedStratum.lean`.
+13. **The closed strata of the regular loci.** `CellLike/ClosedStratum/Basic.lean`.
     About 250 lines. Blocked by 12.
 14. **The closed strata along the footprint maps.**
     `CellLike/SliceOrientation/Basic.lean`. About 350 lines. Blocked by 13.
