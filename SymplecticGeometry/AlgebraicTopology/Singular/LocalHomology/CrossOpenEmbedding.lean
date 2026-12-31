@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEm
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import SymplecticGeometry.Topology.Category.TopPair
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The cross product of pairs carried along an open embedding
@@ -670,7 +671,7 @@ theorem
     at hab
   simp only [ConcreteCategory.hom_ofHom, LinearMap.toSpanSingleton_apply, one_smul] at hab
   have := congrArg (((-1 : ℤ) ^ p) • ·) hab
-  simp only [smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul] at this
+  rw [TauCeti.neg_one_pow_smul_neg_one_pow_smul] at this
   exact this.symm
 
 end ModuleCat

@@ -76,10 +76,10 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   here after the orientation sheaf of `Y_I^s` is identified with that of its charts.
 * `regStratumSliceNormalOrientationIso_self_comm`: so at `subset_refl I` the compatibility of
   condition 3 with the footprint maps (`Orientation.normalIso_footprintMap` in
-  `CellLike/Orientation.lean`) holds for any morphism in place of the isomorphism of condition 3:
-  once both slice comparisons are written with the identifications above, both sides are the
-  same identification followed by the pullback of that morphism along the footprint map. This
-  uses that removing a unit twist commutes with the pullback
+  `CellLike/Orientation/Basic.lean`) holds for any morphism in place of the isomorphism of
+  condition 3: once both slice comparisons are written with the identifications above, both
+  sides are the same identification followed by the pullback of that morphism along the
+  footprint map. This uses that removing a unit twist commutes with the pullback
   (`TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_map_sheafComposeIhomIsoOfIsoUnit_hom_app`)
   and with the exchange of two twists
   (`CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_sheafComposeIhomIsoOfIsoUnit`).

@@ -467,6 +467,29 @@ theorem singularCohomologyMap_fiberThomPairMap_canonicalThomClass (e : Trivializ
     rw [Trivialization.mapOrientation_apply, Trivialization.mapOrientation_apply]
     exact Orientation.singularCohomologyMap_modelThomGenerator_map_eq (o b) _ _ hr hr
 
+/-- The canonical Thom class restricted to a fibre and read through any linear isomorphism
+`ψ : F' ≃ E_b` from a normed space of dimension `r` is the generator of `Hʳ(F', F' ∖ {0}; ℤ)`
+selected by the orientation `o b` carried to `F'` along `ψ⁻¹`. -/
+theorem singularCohomologyMap_complZeroPairIso_hom_comp_fiberThomPairMap_canonicalThomClass
+    {F' : Type w} [NormedAddCommGroup F'] [NormedSpace ℝ F'] [FiniteDimensional ℝ F']
+    (hF' : finrank ℝ F' = r) {b : B} (ψ : F' ≃L[ℝ] E b) :
+    TopPair.singularCohomologyMap (ψ.complZeroPairIso.hom ≫ fiberThomPairMap F E b) r
+        (o.canonicalThomClass hr) =
+      ((o b).map _ ψ.symm.toLinearEquiv).modelThomGenerator hF' := by
+  have hb := FiberBundle.mem_baseSet_trivializationAt' (F := F) (E := E) b
+  rw [TopPair.singularCohomologyMap_comp_apply,
+    o.singularCohomologyMap_fiberThomPairMap_canonicalThomClass hr _ hb,
+    ← TopPair.singularCohomologyMap_comp_apply, ← Iso.trans_hom,
+    ← ContinuousLinearEquiv.complZeroPairIso_trans, Trivialization.mapOrientation_apply]
+  -- `ψ` followed by the trivialization at `b` carries `(o b).map ψ⁻¹` to `o b` read in it.
+  set h := ψ.trans ((trivializationAt F E b).continuousLinearEquivAt ℝ b hb)
+  convert Orientation.singularCohomologyMap_modelThomGenerator h
+    ((o b).map _ ψ.symm.toLinearEquiv) hF' hr using 3
+  rw [← Orientation.map_trans]
+  congr 2
+  ext x
+  simp [h]
+
 /-- **Uniqueness of the canonical Thom class.** A class of `Hʳ(E, E₀; ℤ)` is the canonical Thom
 class exactly when it restricts on every fibre to the generator selected by the fibre orientation,
 read in a linear trivialization at that point. -/

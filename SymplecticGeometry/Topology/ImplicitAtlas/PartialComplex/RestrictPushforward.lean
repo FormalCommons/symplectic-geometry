@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict
+import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 
 /-!
@@ -26,7 +27,10 @@ the pullback form with restrictions, since the restriction between `K ∩ Y` and
 way; it is induced, on invariant relative chains, by the inclusion of deformation pairs
 `(D^𝒞, D^𝒞 ∖ Z_(K ∩ Y)) ⟶ (D^𝒜, D^𝒜 ∖ Z_K)`
 (`TauCeti.ImplicitAtlas.Core.deformationPairInclusion`): the deformation spaces of `𝒞` lie over
-`Y`, so a point of them outside the support of `K ∩ Y` is outside the support of `K`.
+`Y`, so a point of them outside the support of `K ∩ Y` is outside the support of `K`
+(`TauCeti.ImplicitAtlas.Core.mapsTo_deformationInclusion_compl_deformationSupportHom`). These
+maps of pairs, natural in `K`, are the map of pairs along supports
+`TauCeti.ImplicitAtlas.supportPairPresheafHom` induced by the inclusion of deformation spaces.
 
 The map commutes with the comparisons of partial virtual complexes
 (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion_comp_
@@ -35,7 +39,7 @@ partialVirtualComplexMap`) and with the weighted interval arrows
 partialVirtualComplexArrow`), with the same weights `|Γ_(J ∖ J')|⁻¹`, since the groups of `𝒞` are
 those of `𝒜`.
 
-The definition and proofs adapt those of Tau Ceti's `partialVirtualComplexInclusion`,
+The proofs of the commutation lemmas adapt those of Tau Ceti's
 `partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexMap` and
 `partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexArrow`, in the namespace
 `TauCeti.ImplicitAtlas.Core` of `TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict`, with the
@@ -70,28 +74,47 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   {R : ∀ I : Finset A, Set (C I)} (hR : (𝒜.restrictThickening hC Y hY).IsRegLocusShrinking R)
   (hYc : IsClosed Y) (k : Type u) [CommRing k] (d : ℤ)
 
+/-- The inclusion of deformation spaces maps the complement of `Z_(K ∩ Y) ⊆ D^𝒞_(I,J,B)` into the
+complement of `Z_K ⊆ D^𝒜_(I,J,B)`, for every compact set `K ⊆ X`: here `Z_(K ∩ Y)` is the support
+of the compact preimage of `K` under the proper inclusion `Y → X`
+(`TopologicalSpace.Compacts.properPreimage`). -/
+theorem mapsTo_deformationInclusion_compl_deformationSupportHom (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
+    Set.MapsTo (deformationInclusion hR I hJB)
+      ((((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).deformationSupportHom I hJB).comp
+        ⟨_, Compacts.properPreimage_mono hYc.isProperMap_ofHom_subtypeVal⟩ K)ᶜ
+      (𝒜.deformationSupportHom I hJB K)ᶜ :=
+  fun p hp h ↦ hp (deformationSupport_mono
+    (Compacts.coe_properPreimage hYc.isProperMap_ofHom_subtypeVal K).superset
+    ((deformationInclusion_mem_deformationSupport_iff hR p).1 h))
+
 /-- **The inclusion of the pushed-forward partial virtual complexes** `R^𝒞_IJ(K ∩ Y) ⟶ R^𝒜_IJ(K)`
 of the restriction `𝒞` of `𝒜` to a subthickening over a closed set `Y ⊆ X`, with regular loci
 `R_I`: a map of K-presheaves on `X` from the pushforward along the proper inclusion `Y → X`
 (`TopCat.KPresheaf.pushforward`) of the partial virtual complex of `𝒞` to that of `𝒜`. On a compact
 set `K ⊆ X` it is the map of invariant relative chains
 `C_(d + m_B - q)(D^𝒞, D^𝒞 ∖ Z_(K ∩ Y); o_(E_B)^∨)^(Γ_B) → C_(d + m_B - q)(D^𝒜, D^𝒜 ∖ Z_K;
-o_(E_B)^∨)^(Γ_B)` induced by the inclusion of deformation pairs. Both complexes are formed with the
+o_(E_B)^∨)^(Γ_B)` induced by the inclusion of deformation pairs: the map of pairs along supports
+(`TauCeti.ImplicitAtlas.supportPairPresheafHom`) induced by the inclusion of deformation spaces,
+for the supports `K ↦ Z_(K ∩ Y)` of `𝒞` and `K ↦ Z_K` of `𝒜`. Both complexes are formed with the
 same virtual dimension `d`. -/
 def partialVirtualComplexPushforwardInclusion (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal Y))
         hYc.isProperMap_ofHom_subtypeVal).obj
       (((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).partialVirtualComplex k d I hJB) ⟶
-      𝒜.partialVirtualComplex k d I hJB where
-  app K := (invariantChainsFunctor ρ k B _).map
-    (deformationPairInclusion hR I hJB (K := K.unop)
-      (K' := Compacts.properPreimage hYc.isProperMap_ofHom_subtypeVal K.unop)
-      (Compacts.coe_properPreimage _ _).superset)
-  naturality K L h := by
-    let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
-    refine (F.map_comp _ _).symm.trans (Eq.trans (F.congr_map ?_) (F.map_comp _ _))
-    rw [deformationPairPresheaf_map, deformationPairPresheaf_map]
-    exact deformationPairRestriction_comp_deformationPairInclusion hR I hJB _ _ _ _
+      𝒜.partialVirtualComplex k d I hJB :=
+  -- The supports are given explicitly: left to unification, they make it time out.
+  Functor.whiskerRight
+    (supportPairPresheafHom
+      (Z := (((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).deformationSupportHom I hJB).comp
+        ⟨_, Compacts.properPreimage_mono hYc.isProperMap_ofHom_subtypeVal⟩)
+      (hZ := fun g _ ↦ ((𝒜.restrictThickening hC Y hY).restrictRegLocus hR)
+        |>.mapsTo_smul_compl_deformationSupportHom I hJB g _)
+      (Z' := 𝒜.deformationSupportHom I hJB)
+      (hZ' := 𝒜.mapsTo_smul_compl_deformationSupportHom I hJB)
+      (deformationInclusion hR I hJB) (deformationInclusion_deformationAction hR)
+      (mapsTo_deformationInclusion_compl_deformationSupportHom hR hYc I hJB))
+    (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))
 
 variable {hYc k d}
 
@@ -104,8 +127,16 @@ theorem partialVirtualComplexPushforwardInclusion_app (I : Finset A) {J B : Fins
       (invariantChainsFunctor ρ k B _).map
         (deformationPairInclusion hR I hJB (K := K.unop)
           (K' := Compacts.properPreimage hYc.isProperMap_ofHom_subtypeVal K.unop)
-          (Compacts.coe_properPreimage _ _).superset) :=
-  (rfl)
+          (Compacts.coe_properPreimage _ _).superset) := by
+  rw [partialVirtualComplexPushforwardInclusion, Functor.whiskerRight_app]
+  -- Both maps of pairs are induced by the inclusion of deformation spaces.
+  refine congrArg _ (NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
+    (ConcreteCategory.hom_ext _ _
+      fun p : ((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).deformationSpace I hJB ↦ ?_)))
+  exact (supportPairPresheafHom_app_app_fst_apply
+    (Y := ((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).deformationSpace I hJB)
+    (Y' := 𝒜.deformationSpace I hJB) _ _ _ K y p).trans
+    (deformationPairInclusion_app_fst_apply hR I hJB _ y p).symm
 
 /-- **The inclusion of the pushed-forward partial virtual complexes commutes with their
 comparisons** `R_IJ ⟶ R_I'J'` (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap`), for

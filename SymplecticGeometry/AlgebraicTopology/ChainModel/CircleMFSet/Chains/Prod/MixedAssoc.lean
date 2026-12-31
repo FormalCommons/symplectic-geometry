@@ -624,7 +624,7 @@ theorem chainsProd_chainsProdMFSet_assoc (w : PLCell.circle.orientation ⊤)
   simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
     ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, ModuleCat.hom_zsmul, LinearMap.comp_assoc]
   rw [chainsCross_chainsCrossMFSet_assoc w hX'' rfl (by omega) rfl (by omega),
-    smul_smul, ← pow_add, Even.neg_one_pow ⟨r, rfl⟩, one_smul]
+    TauCeti.neg_one_pow_smul_neg_one_pow_smul]
 
 variable (Y Y' M X X' X'' R) in
 /-- **Mixed associativity of the products of complexes of equivariant chains** for `(Y × M) × Y'`
