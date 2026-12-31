@@ -195,21 +195,34 @@ abbrev MergedTreeSource {k : ℕ} (T : Fin k → BubbleLevelTree 0) : Type :=
 
 /-- A source of points of merged trees read along `χ`: the readings and centres that it carries
 are taken along `χ`, and its component and level are kept. -/
-@[expose] def MergedTreeSource.comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+def MergedTreeSource.comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
     (s : MergedTreeSource T) : MergedTreeSource T :=
   ⟨s.1, s.2.map fun r ↦ (r.1, fun c ν ↦ r.2.1 c (χ ν), fun c ν ↦ r.2.2 c (χ ν))⟩
+
+/-- The source `s` read along `χ` has the component of `s`, and the level of `s`, if any, with its
+readings and centres precomposed with `χ` in the sequence index. -/
+theorem MergedTreeSource.comp_def {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+    (s : MergedTreeSource T) :
+    s.comp χ = ⟨s.1, s.2.map fun r ↦ (r.1, fun c ν ↦ r.2.1 c (χ ν), fun c ν ↦ r.2.2 c (χ ν))⟩ :=
+  (rfl)
+
+/-- A source read along `χ` keeps its component. -/
+@[simp]
+theorem MergedTreeSource.fst_comp {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
+    (s : MergedTreeSource T) : (s.comp χ).1 = s.1 :=
+  (rfl)
 
 @[simp]
 theorem MergedTreeSource.comp_mk_none {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
     (d : Fin k) : MergedTreeSource.comp (T := T) χ ⟨d, none⟩ = ⟨d, none⟩ :=
-  rfl
+  (rfl)
 
 @[simp]
 theorem MergedTreeSource.comp_mk_some {k : ℕ} {T : Fin k → BubbleLevelTree 0} (χ : ℕ → ℕ)
     (d : Fin k) (c : (T d).ι) (Rd : (T d).ι → ℕ → OnePoint ℂ → ℝ × ℝ) (q : (T d).ι → ℕ → ℝ × ℝ) :
     MergedTreeSource.comp χ ⟨d, Option.some (c, Rd, q)⟩ =
       ⟨d, Option.some (c, fun c ν ↦ Rd c (χ ν), fun c ν ↦ q c (χ ν))⟩ :=
-  rfl
+  (rfl)
 
 variable {σ} in
 /-- **The points of the merged tree of a component.** For components `a` and `d` of a forest with
