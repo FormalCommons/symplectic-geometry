@@ -52,6 +52,9 @@ such radii.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreClass`,
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreMoebius`: the class of the glued
   domain into which the core of a component maps, and the Möbius transformation of that map.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinderClass`: the class of a cylinder
+  of `x.domain` under the contraction of the smoothed nodes; its run lists the cylinders of
+  `x.domain` that form one cylinder of the glued domain.
 
 ## Main results
 
@@ -59,6 +62,11 @@ such radii.
   the core of `v` in the moved domain is its core in `x.domain`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl_apply`: the map of a core in
   the coordinate of its component, in terms of `coreClass` and `coreMoebius`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinders_glueDomain_glueCylinderIndex`:
+  the cylinder of the glued domain that contains a cylinder of `x.domain` is the class of its
+  core (`GluingParam.glueComponentEquiv_cylinderClass`).
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.eq_of_mem_glueRun_cylinderClass_zero`:
+  at `g = 0` the class of a cylinder is that cylinder alone.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.injective_coreIncl` and
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.isOpenEmbedding_coreIncl_interior`:
   off the necks the map of a core is injective, and an open embedding on the interior of the core.
@@ -110,6 +118,36 @@ theorem core_deformDomain_zero (ρ₀ : ℝ) (v : x.domain.V) :
 /-! ### The maps of the cores into the glued domain -/
 
 variable (g : x.GluingParam)
+
+/-- **The class of a cylinder in the glued domain**: the class of the cylinder `i` of the moved
+domain `g.deformDomain` under the contraction of the nodes that the gluing parameter smooths.
+Its run `TrajectoryDomain.glueRun` is the set of cylinders that form, with `i`, one cylinder of
+the glued domain. -/
+def cylinderClass (i : Fin (x.domain.length + 1)) :
+    g.deformDomain.data.ContractClass
+      {f | g.deformDomain.glueParam g.glueBreakParam g.nodeParam f ≠ 0} :=
+  g.deformDomain.data.contractClass _ (g.deformDomain.cylinders (g.deformCylinderIndex i))
+
+theorem cylinderClass_def (i : Fin (x.domain.length + 1)) :
+    g.cylinderClass i =
+      g.deformDomain.data.contractClass _ (g.deformDomain.cylinders (g.deformCylinderIndex i)) :=
+  (rfl)
+
+/-- A cylinder lies in the run of its own class. -/
+theorem deformCylinderIndex_mem_glueRun (i : Fin (x.domain.length + 1)) :
+    g.deformCylinderIndex i ∈
+      g.deformDomain.glueRun g.glueBreakParam g.nodeParam (g.cylinderClass i) :=
+  TrajectoryDomain.mem_glueRun_iff.2 rfl
+
+/-- **At the gluing parameter `0` the class of a cylinder is that cylinder alone**: a cylinder `j`
+in the run of the class of `i` is `i`. -/
+theorem eq_of_mem_glueRun_cylinderClass_zero {i j : Fin (x.domain.length + 1)}
+    (hj : (0 : x.GluingParam).deformCylinderIndex j ∈
+      (0 : x.GluingParam).deformDomain.glueRun (0 : x.GluingParam).glueBreakParam
+        (0 : x.GluingParam).nodeParam ((0 : x.GluingParam).cylinderClass i)) : j = i :=
+  (0 : x.GluingParam).deformCylinderIndex_injective <|
+    TrajectoryDomain.eq_of_mem_glueRun_of_eq_zero glueBreakParam_zero nodeParam_zero hj
+      ((0 : x.GluingParam).deformCylinderIndex_mem_glueRun i)
 
 /-- **The Möbius transformation of a core**: the Möbius transformation of the component `v` of
 `x.domain` onto its class in the glued domain, `g.deformDomain.smoothingMoebius`, followed by the
@@ -168,6 +206,24 @@ theorem coreIncl_apply (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core �
 theorem continuous_coreIncl (ρ₀ : ℝ) (v : x.domain.V) : Continuous (g.coreIncl hr ρ₀ v) :=
   (TrajectoryDomain.continuous_glueIncl hr g.glueBreakParam_nonneg).comp
     (continuous_sigmaMk.comp continuous_subtypeVal)
+
+/-- **The class of a cylinder in the glued domain is the class of its core**: the component of
+the glued domain that `TrajectoryDomain.glueComponentEquiv` gives the class of the cylinder `i` is
+the class `g.coreClass hr` of the cylinder `x.domain.cylinders i`. -/
+theorem glueComponentEquiv_cylinderClass (i : Fin (x.domain.length + 1)) :
+    TrajectoryDomain.glueComponentEquiv hr g.glueBreakParam_nonneg (g.cylinderClass i) =
+      g.coreClass hr (x.domain.cylinders i) := by
+  rw [cylinderClass_def, cylinders_deformCylinderIndex, coreClass_def]
+
+/-- **The glued cylinder of a cylinder is the class of its core**: the cylinder of the glued
+domain that contains the cylinder `i` of `x.domain` (`TrajectoryDomain.glueCylinderIndex`) is the
+component `g.coreClass hr (x.domain.cylinders i)`. -/
+theorem cylinders_glueDomain_glueCylinderIndex (i : Fin (x.domain.length + 1)) :
+    (g.glueDomain hr).cylinders
+        (TrajectoryDomain.glueCylinderIndex hr g.glueBreakParam_nonneg (g.deformCylinderIndex i)) =
+      g.coreClass hr (x.domain.cylinders i) :=
+  (TrajectoryDomain.cylinders_glue hr g.glueBreakParam_nonneg _).trans
+    (g.glueComponentEquiv_cylinderClass hr i)
 
 variable {g hr}
 

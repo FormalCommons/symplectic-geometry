@@ -96,6 +96,8 @@ isomorphism `Floer.TrajectoryDomain.glueZeroIso` carried along `deformDomain_zer
   breaks, all nodes and all vertices, extended by `0`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.nearZero`: the filter of small gluing
   parameters.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformCylinderIndex`: a cylinder of
+  `x.domain` as a cylinder of the moved domain.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueDomain`: the glued domain.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueDomainZeroIso`: at `0`, the
   glued domain is isomorphic to the domain of `x`.
@@ -442,6 +444,33 @@ theorem cylinders_deformDomain (i : Fin (g.deformDomain.length + 1)) :
     g.deformDomain.cylinders i =
       x.domain.cylinders (Fin.cast (congrArg (· + 1) g.length_deformDomain) i) :=
   TrajectoryDomain.cylinders_stratumDeform _ _ i
+
+/-- The cylinder `i` of `x.domain` as a cylinder of the moved domain `g.deformDomain`, of the same
+index (`GluingParam.length_deformDomain`); it is the same component
+(`GluingParam.cylinders_deformCylinderIndex`). -/
+def deformCylinderIndex (i : Fin (x.domain.length + 1)) : Fin (g.deformDomain.length + 1) :=
+  Fin.cast (congrArg (· + 1) g.length_deformDomain.symm) i
+
+@[simp]
+theorem val_deformCylinderIndex (i : Fin (x.domain.length + 1)) :
+    (g.deformCylinderIndex i : ℕ) = i :=
+  (rfl)
+
+theorem deformCylinderIndex_injective : Function.Injective g.deformCylinderIndex :=
+  fun _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)
+
+/-- Casting the index `g.deformCylinderIndex i` back along `GluingParam.length_deformDomain`
+gives `i`. -/
+@[simp]
+theorem cast_deformCylinderIndex (i : Fin (x.domain.length + 1)) :
+    Fin.cast (congrArg (· + 1) g.length_deformDomain) (g.deformCylinderIndex i) = i :=
+  Fin.ext (by simp)
+
+/-- **The cylinder `g.deformCylinderIndex i` of the moved domain is the cylinder `i` of
+`x.domain`.** -/
+theorem cylinders_deformCylinderIndex (i : Fin (x.domain.length + 1)) :
+    g.deformDomain.cylinders (g.deformCylinderIndex i) = x.domain.cylinders i :=
+  (g.cylinders_deformDomain _).trans (congrArg x.domain.cylinders (g.cast_deformCylinderIndex i))
 
 /-- **The gluing parameters of the moved domain are those of `x.domain`**: the parameter
 `TrajectoryDomain.glueParam` of the moved domain at the break parameters `glueBreakParam` is that
