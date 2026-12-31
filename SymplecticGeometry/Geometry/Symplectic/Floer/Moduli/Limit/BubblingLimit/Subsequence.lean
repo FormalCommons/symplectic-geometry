@@ -383,13 +383,11 @@ private theorem exists_pos_forall_sphereComponentTrees_val_vsub_chain_eq_neg_sum
     H.toLimits.isBubbleLevelTreeOf lev H.toLimits.i H.toLimits.s₀ H.toLimits.t₀ P R U hU
     (fun j z ↦ by
       rw [hTc]
-      simpa only [Finset.filter_univ_mem] using
-        (hQZ j z).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
-          (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d))
-    (fun j z hz ↦ ⟨(hP j z hz).1, (hP j z hz).2, by
-      simpa only [Finset.filter_univ_mem] using
-        (hQP j z hz).hasSphereSum_sigma_subtype_sigma_subtype
-          (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)⟩)
+      exact (hQZ j z).hasSphereSum_sumElim_sigma_finset_sigma_subtype
+        (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d))
+    (fun j z hz ↦ ⟨(hP j z hz).1, (hP j z hz).2,
+      (hQP j z hz).hasSphereSum_sigma_finset_sigma_subtype
+        (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)⟩)
     fun a ha haZ haP ↦ (hasSameSpheres_of_forall_const isEmptyElim
       fun ⟨⟨d, hd⟩, c⟩ ↦ hQroot a ha haZ haP d hd c).hasSphereSum_sigma_subtype
 
