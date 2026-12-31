@@ -44,7 +44,11 @@ the set to excise, the part of `F ∖ bF` outside `K`, has closure meeting `bF �
 of `K`. In the model, the pair is excised instead to its part of height less than `1`, which the
 straight-line homotopy to height `0` deforms onto the boundary pair
 (`TopPair.isIso_singularHomologyMap_boundary_of_isOpenEmbedding`, with the deformation of
-`SymplecticGeometry/AlgebraicTopology/Singular/PairDeformation.lean`).
+`SymplecticGeometry/AlgebraicTopology/Singular/PairDeformation.lean`). The same steps prove
+`TauCeti.IsCollar.isIso_singularHomologyMap_ofSubsetInnerPairMap_compl_image_segments`
+(`LocalHomology/Boundary/CollarExcision.lean`) for a one-sided collar in an ambient space, with
+the pairs written through complements in that space; here the pairs are subspaces of `X` and the
+collar is a half of the bicollar `b`.
 
 For `d = 0` the boundaries `bF` and `bF'`, and so `C`, are empty, and there is no point `y ∈ C`.
 
@@ -258,7 +262,7 @@ theorem isIso_singularHomologyMap_boundary_of_isOpenEmbedding [T2Space X] {F bF 
   have hMM' : M' ⊆ M := fun p hp ↦ ⟨hp.1, hp.2.1, Or.inr hp.2.2⟩
   have hAM : A ⊆ M := fun p (hp : p.2 = 0) ↦ ⟨hp.ge, hp ▸ hs, Or.inl hp⟩
   have hAM' : A' ⊆ M' := fun p hp ↦ ⟨hp.1.ge, hp.1 ▸ hs, hp.2⟩
-  -- A point `(v, t)` with `t ≥ 0` lies outside `K'` exactly when `t > s` or `v ∉ L`.
+  -- A point of height in `[0, s)` lies outside `K'` exactly when it lies outside `L × ℝ`.
   have hK'mem {p : V × ℝ} (h0 : 0 ≤ p.2) (hps : p.2 < s) : p ∉ K' ↔ p.1 ∉ L := by
     have : p.2 ∈ Icc (-s) s := ⟨by linarith, hps.le⟩
     simp [K', mem_prod, this]
