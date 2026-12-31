@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
-public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Boundary
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Boundary
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Deformation
 
 /-!
