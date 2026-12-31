@@ -35,7 +35,7 @@ The proof follows Tau Ceti's
 (`TauCeti.Geometry.Manifold.Morse.Boundary.OrientingCoordinates`), written there for an adapted
 pseudo-gradient and the unstable frame of its Morse charts. At a point `x` of `S`, a slice chart
 `q'` of `S`
-(`SymplecticGeometry.IsMorseSmaleGradient.exists_isSliceChart_unstableSet_inter_stableSet_level`)
+(`IsMorseSmaleGradient.exists_isSliceChart_unstableSet_inter_stableSet_level_finrank`)
 and a linear form `ℓ` give a coordinate `ℓ ∘ q'`, injective along `S` on the source of `q'`, with
 positive derivative along a positive tangent vector at `x`
 (`TauCeti.IsSliceChart.exists_injOn_comp_mvfderiv_pos`). Near `x` it then increases along the
@@ -95,19 +95,6 @@ theorem exists_isOrientingCoordinates
               b.orientation →
             0 < mvfderiv 𝓘(ℝ, E) (φ x) z (b 0 : E) := by
   set S := (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩ f ⁻¹' {c}
-  have hpq := ne_of_manifoldMorseIndex_eq_add_one_add hk₁
-  -- Near each point of `S`, a chart of the maximal atlas flattens `S` onto a line.
-  have hslice (z : M) (hz : z ∈ S) : ∃ q' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M,
-      z ∈ q'.source ∧ ∃ L : Submodule ℝ E, IsSliceChart q' (L : Set E) S ∧
-        Module.finrank ℝ L = 1 := by
-    obtain ⟨q', hzq', hq', hs⟩ :=
-      h.exists_isSliceChart_unstableSet_inter_stableSet_level hf hp hq hpq hz.1 hz.2
-    have hlevel : {w | f w = c} = f ⁻¹' {c} := by
-      ext
-      simp
-    rw [hlevel] at hs
-    have hdim := h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf hp hq hpq hz.1
-    exact ⟨q', hq', hzq', _, hs, by omega⟩
   -- The tangent lines of `S` have dimension one.
   have hcard (z : M) (hz : z ∈ S) : Fintype.card (Fin 1) =
       Module.finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S z)) := by
@@ -122,7 +109,8 @@ theorem exists_isOrientingCoordinates
         (b : Module.Basis (Fin 1) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S z))),
         (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz = b.orientation ↔
           0 < mvfderiv 𝓘(ℝ, E) (ℓ ∘ q') z (b 0 : E)) := by
-    obtain ⟨q', hq', hxq', L, hs, hL⟩ := hslice x x.property
+    obtain ⟨q', hq', hxq', L, hs, hL⟩ :=
+      h.exists_isSliceChart_unstableSet_inter_stableSet_level_finrank hf hp hq hk₁ x.property
     -- A positive vector `b₀ 0` of the tangent line at `x`.
     set b₀ := (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ x.property).someBasis
       (hcard x x.property)
@@ -147,7 +135,9 @@ theorem exists_isOrientingCoordinates
       (contMDiffAt_of_mem_maximalAtlas (hq' x) (hVq x hz))
   refine ⟨fun x ↦ Subtype.val ⁻¹' V x, fun x ↦ ℓ x ∘ q' x,
     isOrientingCoordinates_of_mvfderiv_pos (n := ∞) (s := S) (V := V) (g := fun x ↦ ℓ x ∘ q' x)
-      (by simp) hslice hV hxV (fun x z hz ↦ (hdiff x z hz).mdifferentiableAt (by simp))
+      (by simp)
+      (fun _ ↦ h.exists_isSliceChart_unstableSet_inter_stableSet_level_finrank hf hp hq hk₁)
+      hV hxV (fun x z hz ↦ (hdiff x z hz).mdifferentiableAt (by simp))
       (fun x ↦ (hinj x).mono (inter_subset_inter_left _ (hVq x))) (fun z hz ↦ ?_),
     fun x z hz ↦ ⟨hdiff x z hz, fun b hb ↦ (hpos x z hz z.property b).1 hb⟩⟩
   -- At `z`, a positive vector of the tangent line has positive derivative under every coordinate
