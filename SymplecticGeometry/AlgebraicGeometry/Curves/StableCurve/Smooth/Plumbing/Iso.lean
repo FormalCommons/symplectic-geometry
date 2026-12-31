@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Matrix
 public import TauCeti.Combinatorics.Graph.Serre.Iso
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
@@ -21,9 +20,8 @@ component `v` of `C`, up to scalars:
 
 * the transition matrix of `C'` for `M'` between the images of two components is the transition
   matrix of `C` between them for `M'` read through `φ` (`TreeCurve.transitionMatrix_equivV`).
-  The proof is an induction along the path in the tree, as for
-  `TreeCurve.transitionMatrix_restrict` in `Smooth/Plumbing/Restrict.lean`, with the fact that
-  `φ` preserves crossings;
+  This is the case of `φ.toHom` of `TreeCurve.transitionMatrix_mapV`, for maps injective on the
+  branches with a common source;
 * on one tree, if `M' p * N (tgt p)` is a scalar multiple of `N (src p) * M p` for every branch
   `p`, then the transition matrix for `M'` between two components, times `N` of the second, is a
   scalar multiple of `N` of the first times the transition matrix for `M`
@@ -83,19 +81,8 @@ theorem transitionMatrix_equivV (M' : (serreGraph C'.data).E → Matrix (Fin 2) 
     (u w : C.V) :
     C'.transitionMatrix M' (φ.equivV u) (φ.equivV w) =
       C.transitionMatrix (fun p ↦ M' (φ.equivE p)) u w := by
-  refine SerreGraph.crosses_induction (motive := fun x ↦
-      C'.transitionMatrix M' (φ.equivV x) (φ.equivV w) =
-        C.transitionMatrix (fun p ↦ M' (φ.equivE p)) x w)
-    (C.isTree.nonempty_path u w) (by simp) ?_
-  intro p hp ih
-  replace hp := hp.crosses_src
-  have hp' : (serreGraph C'.data).Crosses ((serreGraph C'.data).src (φ.equivE p))
-      (φ.equivV w) (φ.equivE p) := by
-    rw [Iso.map_src, Iso.crosses_equivV_iff]
-    exact hp
-  have hT := C'.transitionMatrix_eq_mul_of_crosses M' hp'
-  rw [Iso.map_src, Iso.map_tgt] at hT
-  rw [hT, ih, C.transitionMatrix_eq_mul_of_crosses _ hp]
+  simpa only [Iso.toHom_mapV, Iso.toHom_mapE, Function.comp_def] using
+    C.transitionMatrix_mapV φ.toHom (fun _ _ _ h ↦ φ.toHom_mapE_injective h) M' u w
 
 /-- **The transition matrices after a change by a matrix on each component.** Let `M` and `M'`
 be matrices on the branches of `C`, `N v` a matrix for each component `v`, and `c p` scalars
