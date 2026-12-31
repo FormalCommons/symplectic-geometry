@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevelSources
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointRootComponents
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.SimplexPoint
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.AddRoot
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Contract
 
 /-!
@@ -102,8 +103,8 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
   `BubbleLevelTree.IsConstRescaledLevel` describes (`BubbleTreeLevelSources.lean`), with the
   readings at a level, or the centre and the points in a neck, of the tree of the bubbling point
   as its sources, and the value of its constant sphere: that of the sphere of the level at the
-  base point of the tree of rescaled differences, or, for the neck above the level `n`, that of
-  the sphere of the level `n` at `∞`.
+  base point of the tree of rescaled differences, a point that is not a bubbling point of the
+  level, or, for the neck above the level `n`, that of the sphere of the level `n` at `∞`.
 
 ## References
 
@@ -417,7 +418,9 @@ along every further subsequence (`BubbleLevelTree.IsRescalingTree.comp_strictMon
   `T` of the points of the components `l = l₁ k b`, go in by `ι₁ k`, injectively, keeping parents
   and placing the special points of the images, the level `ρ₁ k b` taking the place of the leaf
   `e₁ k b` (`BubbleLevelTree.IsPlacedConstLevelsMap`), with the constant sphere at the value of
-  `T.sphere (j₁ k)` at `w₁ k`;
+  `T.sphere (j₁ k)` at `w₁ k`, where `w₁ k` is not a bubbling point of `j₁ k`
+  (`w₁ k ∉ T.Z (j₁ k)`), since it is the limit of level data on `j₁ k`
+  (`BubbleLevelTree.IsLevelData.w_ne`);
 * for each `k` of `K₂`, the non-leaf levels of a tree `P₂ k`, pinned at `T.w (n₂ k)`, of rescaled
   differences of the centre `T.s' (n₂ k) ν` of a level `n₂ k` of `T` and of the points
   `y l (χ ν)` of the components `l = l₂ k b`, read at the parent of `n₂ k` or, if `n₂ k` is the
@@ -490,6 +493,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
           (ι₂ : ∀ k, {x // x ∉ range (e₂ k)} → R.ι) (ρ₂ : ∀ k, Option (A₂ k) → R.ι),
           (∀ j, U (ιT j) = T.sphere j) ∧
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
+          (∀ k, w₁ k ∉ T.Z (j₁ k)) ∧
           (∀ k, (P₁ k).IsRescalingTree (fun b ν ↦ T.levelCoord (j₁ k) ν (y (l₁ k b) (χ ν)))
               (w₁ k) φ (e₁ k) (c₁ k) (ε₁ k) ∧
             ∃ B, R.IsPlacedConstLevelsMap U (P₁ k) (e₁ k) B
@@ -603,10 +607,12 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
     _, j₁, _, _, fun k b ↦ b.val.val.val.val, Pc, eP, fun k i ν ↦ cP k i (invFun φ₁ ν),
     fun k i ν ↦ εP k i (invFun φ₁ ν), ιP, ρP, _, fun a ↦ n₂ a.val, wn, _,
     fun k a ↦ ιn a.val.val, Rn, en, fun k i ν ↦ cn k i (invFun φ₁ ν),
-    fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, ρn, fun j₀ ↦ ?_, hιS', fun k ↦ ⟨?_, ?_⟩,
+    fun k i ν ↦ εn k i (invFun φ₁ ν), ιR, ρn, fun j₀ ↦ ?_, hιS', fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩,
     fun k ↦ ?_, fun k ↦ ⟨?_, ?_⟩, fun X ↦ ?_⟩
   · rw [hsum.sum_energy, ← T.eq_sum_energy]
   · exact (hιT _).trans (BubbleLevelTree.addRootSphere_addRootEmb _ _ _ _)
+  · exact fun hk ↦ (Nat.card_pos_iff.1 k.prop.le).1.elim fun b ↦ (T.surjOn_w (j₁ k) hk).elim
+      fun j' ⟨hj', hw⟩ ↦ hl.w_ne_of_addRoot (by rw [hj₁' k b]) hj' (hw.trans b.property.2.symm)
   · refine BubbleLevelTree.IsRescalingTree.of_comp hφ₁.injective ?_
     convert hP k using 2 with b ν
     rw [hj₁' k b]
@@ -653,8 +659,8 @@ level: along a strictly increasing `φ`, every level `X` of the tree `R` is
   `T.s' n` of `n` and the points `y l (χ ν)` of components `l`, read at the parent of `n`, or on
   the cylinder itself when `n` is the root of `T`. Its constant sphere takes the value of
   `T.sphere c` at the base point `wQ` of its tree of rescaled differences, read in `ℂ` through
-  `equivRealProdCLM.symm`, for the source `Sum.inl c`, and the value `T.sphere n ∞` for the
-  source `Sum.inr n`.
+  `equivRealProdCLM.symm`, for the source `Sum.inl c`, where `wQ` is moreover not a bubbling
+  point of `c` (`wQ ∉ T.Z c`), and the value `T.sphere n ∞` for the source `Sum.inr n`.
 
 A level of the third kind stays one along every further subsequence of `φ`
 (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`). -/
@@ -718,14 +724,15 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨
             R.IsConstRescaledLevel U φ (T.IsLevelOrNeckPoint fun l ν ↦ y l (χ ν))
-              (fun s wQ m ↦ m = s.elim (fun c ↦ T.sphere c (equivRealProdCLM.symm wQ : ℂ))
-                fun n ↦ T.sphere n ∞) X := by
+              (fun s wQ m ↦ s.elim
+                (fun c ↦ m = T.sphere c (equivRealProdCLM.symm wQ : ℂ) ∧ wQ ∉ T.Z c)
+                fun n ↦ m = T.sphere n ∞) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none he he_inj hℓ hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
     α W P S V hS hS0 ↦ ?_⟩
   obtain ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, _, j₁, _, _, l₁, _, _, _, _, ι₁, _, _, n₂, _,
-      _, l₂, _, _, _, _, ι₂, _, hιT, hιS, h₁, hw₂, h₂, hcov⟩ :=
+      _, l₂, _, _, _, _, ι₂, _, hιT, hιS, hw₁, h₁, hw₂, h₂, hcov⟩ :=
     H hη hχ hz T hT ha hpar hidx hy hq L hS hS0
   refine ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, hιT, hιS, fun X ↦ ?_⟩
   rcases hcov X with h | h | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
@@ -733,7 +740,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
   · exact .inr (.inl h)
   · obtain ⟨hQ, B, hB⟩ := h₁ k
     exact .inr (.inr (hB.isConstRescaledLevel hQ (s := .inl (j₁ k))
-      (fun b ↦ isLevelOrNeckPoint_inl_iff.2 ⟨l₁ k b, rfl⟩) rfl x))
+      (fun b ↦ isLevelOrNeckPoint_inl_iff.2 ⟨l₁ k b, rfl⟩) ⟨rfl, hw₁ k⟩ x))
   · obtain ⟨hQ, B, hB⟩ := h₂ k
     rw [← hw₂ k] at hQ
     refine .inr (.inr (hB.isConstRescaledLevel hQ (s := .inr (n₂ k)) (fun b ↦ ?_) rfl x))

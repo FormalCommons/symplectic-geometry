@@ -222,8 +222,8 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   differences whose points come from `T` or from the merged tree of such a root component
   (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem`). From the readings at a level `c` of
   `T`, its constant sphere takes the value `T.sphere c (equivRealProdCLM.symm wQ)` at the base
-  point `wQ` of the tree of rescaled differences; from the readings in the neck above a level
-  `n`, the value `T.sphere n ∞`. -/
+  point `wQ` of the tree of rescaled differences, and `wQ` is not a bubbling point of `c`
+  (`wQ ∉ T.Z c`); from the readings in the neck above a level `n`, the value `T.sphere n ∞`. -/
   isLevelSourceOfMem_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
     spheres.IsLevelSourceOfMem q.1 z (T q.1 ⟨z, hz⟩) (B.tree q) (B.sphere q)
