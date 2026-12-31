@@ -9,6 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Transit
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Topology.Closure
@@ -117,6 +118,11 @@ a broken trajectory use.
   `SymplecticGeometry.brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet`: a broken
   trajectory through `q` runs into `q` from the level `a` and out of `q` to the level `b`, when
   no critical point that it passes through has its value in `(f q, a]`, resp. `[b, f q)`.
+* `brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet_inter_stableSet_of_lt`, `_of_gt`
+  (in the namespace `SymplecticGeometry`):
+  a broken trajectory from `x` to `y` through a critical point `r`, and through no critical
+  point with its value between `f r` and `f x`, resp. between `f y` and `f r`, has its point on
+  a level above `f r` in `W^u(x) ∩ W^s(r)`, resp. on a level below `f r` in `W^u(r) ∩ W^s(y)`.
 * `SymplecticGeometry.tendsto_exp_neg_brokenTrajectoryTransitTime_negGradientFlow`: near a
   broken trajectory through `q`, and through no critical point with another value in `[b, a]`,
   the factor `e^{-T}` of the transit time past `q` tends to `0`.
@@ -124,6 +130,11 @@ a broken trajectory use.
   `SymplecticGeometry.tendsto_toReal_brokenTrajectoryTransitTime_negGradientFlow`: for a broken
   trajectory through no critical point with its value in `[b, a]`, the transit time is finite and
   its real value is continuous there.
+* `SymplecticGeometry.brokenTrajectoryTransitTime_negGradientFlow_ne_top_of_mem_trajectoryRecords`:
+  the transit time of an unbroken trajectory between two levels in `Ioo (f y) (f x)` is finite.
+* `SymplecticGeometry.tendsto_toReal_brokenTrajectoryTransitTime_negGradientFlow_atTop`: near a
+  broken trajectory through `q`, and through no critical point with another value in `[b, a]`,
+  the real transit times of unbroken trajectories tend to `∞`.
 * `SymplecticGeometry.eventually_brokenTrajectoryLevelPoint_negGradientFlow_eq_imp`: near a
   broken trajectory, broken trajectories break only at its critical points.
 * `SymplecticGeometry.eventually_brokenTrajectoryLevelPoint_negGradientFlow_mem`: near a broken
@@ -470,6 +481,59 @@ theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet {q : M}
     (Flow.mem_brokenTrajectorySpace.1 hw).2 ((forall_negGradientFlow_eq_self_iff g hf).2 hqc) hwq
     hb hbq fun q' hq' ↦ hnone q' ((forall_negGradientFlow_eq_self_iff g hf).1 hq')
 
+/-- **Above its break at `r`, a broken trajectory of the negative gradient flow runs from its start
+into `r`.** Let `w` be in the space of broken trajectories from `x` to `y` on levels `c` dense
+between `f y` and `f x`, with point `r` on the level `f r`, where `r` is a critical point of `f`,
+and passing through no critical point with its value in `Ioo (f r) (f x)`. Then the point of `w`
+on a level `a ∈ (f r, f x)` lies in `W^u(x) ∩ W^s(r)`. -/
+theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet_inter_stableSet_of_lt
+    {a : ℝ} {r : M}
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c))
+    (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y)
+    (hwr : (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f r) = r)
+    (hrc : r ∈ criticalPoints 𝓘(ℝ, E) f) (hry : f y ≤ f r) (ha : a ∈ Ioo (f r) (f x))
+    (hnone : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
+      f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f q) = q → f q ∉ Ioo (f r) (f x)) :
+    (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a ∈
+      (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet r := by
+  have ha' : a ∈ Icc (f y) (f x) := ⟨hry.trans ha.1.le, ha.2.le⟩
+  refine ⟨brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet g hf hdense hw
+    (Flow.brokenTrajectoryLevelPoint_of_apply_le le_rfl)
+    (mem_criticalPoints_left_of_mem_brokenTrajectoryRecords_negGradientFlow g hf
+      (Flow.mem_brokenTrajectorySpace.1 hw).2) ha' ha.2 fun q hq hwq hqa ↦
+      hnone q hq hwq ⟨ha.1.trans_le hqa.1, hqa.2⟩,
+    brokenTrajectoryLevelPoint_negGradientFlow_mem_stableSet g hf hdense hw hwr hrc ha' ha.1
+      fun q hq hwq hqa ↦ hnone q hq hwq ⟨hqa.1, hqa.2.trans_lt ha.2⟩⟩
+
+/-- **Below its break at `r`, a broken trajectory of the negative gradient flow runs from `r` to its
+end.** Let `w` be in the space of broken trajectories from `x` to `y` on levels `c` dense between
+`f y` and `f x`, with point `r` on the level `f r`, where `r` is a critical point of `f`, and
+passing through no critical point with its value in `Ioo (f y) (f r)`. Then the point of `w` on a
+level `b ∈ (f y, f r)` lies in `W^u(r) ∩ W^s(y)`. -/
+theorem brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet_inter_stableSet_of_gt
+    {r : M}
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c))
+    (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y)
+    (hwr : (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f r) = r)
+    (hrc : r ∈ criticalPoints 𝓘(ℝ, E) f) (hrx : f r ≤ f x) (hb : b ∈ Ioo (f y) (f r))
+    (hnone : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
+      f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w (f q) = q → f q ∉ Ioo (f y) (f r)) :
+    (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w b ∈
+      (negGradientFlow g hf).unstableSet r ∩ (negGradientFlow g hf).stableSet y := by
+  have hw' := (Flow.mem_brokenTrajectorySpace.1 hw).2
+  have hb' : b ∈ Icc (f y) (f x) := ⟨hb.1.le, hb.2.le.trans hrx⟩
+  refine ⟨brokenTrajectoryLevelPoint_negGradientFlow_mem_unstableSet g hf hdense hw hwr hrc hb'
+      hb.2 fun q hq hwq hqb ↦ hnone q hq hwq ⟨hb.1.trans_le hqb.1, hqb.2⟩,
+    brokenTrajectoryLevelPoint_negGradientFlow_mem_stableSet g hf hdense hw
+      (Flow.brokenTrajectoryLevelPoint_of_le_apply (hf.continuous (n := 2))
+        (fun _ ↦ strictAnti_negGradientFlow g hf) hw' le_rfl)
+      (mem_criticalPoints_right_of_mem_brokenTrajectoryRecords_negGradientFlow g hf hw') hb' hb.1
+      fun q hq hwq hqb ↦ hnone q hq hwq ⟨hqb.1, hqb.2.trans_lt hb.2⟩⟩
+
 /-- **Near a broken trajectory of the negative gradient flow through a critical point, the factor
 `e^{-T}` of the transit time past that point tends to `0`.** Let the critical points of `f` be
 isolated, `w₀` in the space of broken trajectories from `x` to `y` on levels `c` dense between
@@ -524,6 +588,28 @@ theorem brokenTrajectoryTransitTime_negGradientFlow_ne_top {a : ℝ}
     ⟨hb.1.trans hd.1, hd.2.trans ha.2⟩
   exact hnone _ ((forall_negGradientFlow_eq_self_iff g hf).1 hfix) (by rw [hfd]) (by rwa [hfd])
 
+/-- **The transit time of an unbroken trajectory of the negative gradient flow is finite.** Let `w`
+record a trajectory of the negative gradient flow from `x` to `y ≠ x` on levels `c` dense between
+`f y` and `f x`. For levels `b < a` in `Ioo (f y) (f x)`, the transit time of `w` from the level
+`a` to the level `b` is finite. -/
+theorem brokenTrajectoryTransitTime_negGradientFlow_ne_top_of_mem_trajectoryRecords {a : ℝ}
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c)) (hxy : x ≠ y)
+    (hw : w ∈ (negGradientFlow g hf).trajectoryRecords f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c))
+    (ha : a ∈ Ioo (f y) (f x)) (hb : b ∈ Ioo (f y) (f x)) (hba : b < a) :
+    (negGradientFlow g hf).brokenTrajectoryTransitTime f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b ≠ ⊤ := by
+  refine brokenTrajectoryTransitTime_negGradientFlow_ne_top g hf hdense
+    (trajectoryRecords_negGradientFlow_subset_brokenTrajectorySpace g hf hxy hw)
+    (Ioo_subset_Icc_self ha) (Ioo_subset_Icc_self hb) hba fun q hq hwq hqba ↦ ?_
+  -- A critical point on the trajectory from `x` to `y` would be a rest point in
+  -- `W^u(x) ∩ W^s(y)`, which forces `x = y`.
+  have hm := brokenTrajectoryLevelPoint_negGradientFlow_mem_of_mem_trajectoryRecords g hf hdense
+    hxy hw ⟨hb.1.trans_le hqba.1, hqba.2.trans_lt ha.2⟩
+  rw [hwq] at hm
+  exact hxy (Flow.eq_of_mem_unstableSet_inter_stableSet_of_forall_eq
+    ((forall_negGradientFlow_eq_self_iff g hf).2 hq) hm)
+
 /-- **Between two levels where a broken trajectory of the negative gradient flow passes through
 no critical point, the transit time of nearby broken trajectories tends to its own as a real
 number.** Let the critical points of `f` be isolated, `w₀` in the space of broken trajectories from
@@ -548,6 +634,47 @@ theorem tendsto_toReal_brokenTrajectoryTransitTime_negGradientFlow {a : ℝ}
   (ENNReal.tendsto_toReal
     (brokenTrajectoryTransitTime_negGradientFlow_ne_top g hf hdense hw₀ ha hb hba hnone)).comp
     (continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hdense ha hba w₀ hw₀)
+
+/-- **Near a broken trajectory of the negative gradient flow through a critical point, the transit
+times of unbroken trajectories tend to `∞`.** Let the critical points of `f` be isolated, `w₀` in
+the space of broken trajectories from `x` to `y` on levels `c` dense between `f y` and `f x`, `r`
+a critical point of `f` such that the point of `w₀` on the level `f r` is `r`, and `b < f r < a`
+levels in `Ioo (f y) (f x)` such that every critical point through which `w₀` passes with its
+value in `[b, a]` has the value `f r`. Then the transit times from the level `a` to the level `b`
+of records `w` of unbroken trajectories from `x` to `y`, which are finite, tend to `∞` as real
+numbers as `w` tends to `w₀` among those records. -/
+theorem tendsto_toReal_brokenTrajectoryTransitTime_negGradientFlow_atTop {a : ℝ} {r : M}
+    {w₀ : c ⁻¹' Ioo (f y) (f x) → M}
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (hdense : Ioo (f y) (f x) ⊆ closure (range c))
+    (hw₀ : w₀ ∈ (negGradientFlow g hf).brokenTrajectorySpace f c x y)
+    (hr₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
+      ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w₀ (f r) = r)
+    (hrc : r ∈ criticalPoints 𝓘(ℝ, E) f) (ha : a ∈ Ioo (f y) (f x)) (hb : b ∈ Ioo (f y) (f x))
+    (hr : f r ∈ Ioo b a)
+    (honly : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, (negGradientFlow g hf).brokenTrajectoryLevelPoint
+      f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w₀ (f q) = q →
+        f q ∈ Icc b a → f q = f r) :
+    Filter.Tendsto (fun w : c ⁻¹' Ioo (f y) (f x) → M ↦
+        ((negGradientFlow g hf).brokenTrajectoryTransitTime f x y
+          ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) w a b).toReal)
+      (𝓝[(negGradientFlow g hf).trajectoryRecords f x y
+        ((c ⁻¹' Ioo (f y) (f x)).domRestrict c)] w₀) Filter.atTop := by
+  have hxy : x ≠ y := (Flow.mem_brokenTrajectorySpace.1 hw₀).1
+  have hba : b < a := hr.1.trans hr.2
+  -- The transit time is continuous to `[0, ∞]` and is `∞` at `w₀`.
+  have htop := (brokenTrajectoryTransitTime_negGradientFlow_eq_top_iff g hf hdense hw₀
+    (Ioo_subset_Icc_self ha) (Ioo_subset_Icc_self hb) hr honly).2 (hr₀.symm ▸ hrc)
+  have hT := (continuousOn_brokenTrajectoryTransitTime_negGradientFlow g hf hisol hdense
+    (Ioo_subset_Icc_self ha) hba w₀ hw₀).mono
+    (trajectoryRecords_negGradientFlow_subset_brokenTrajectorySpace g hf hxy)
+  rw [ContinuousWithinAt, htop] at hT
+  -- Off `∞`, the real transit times are read back through `ENNReal.ofReal`.
+  refine ENNReal.tendsto_ofReal_nhds_top.1 (hT.congr' (eventually_nhdsWithin_of_forall
+    fun w hw ↦ ?_))
+  exact (ENNReal.ofReal_toReal
+    (brokenTrajectoryTransitTime_negGradientFlow_ne_top_of_mem_trajectoryRecords g hf hdense hxy
+      hw ha hb hba)).symm
 
 /-- **Isolated critical points give finitely many rest points of the negative gradient flow.**
 If every critical point of `f` is isolated among the critical points, then the points that the

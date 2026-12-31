@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Defs
 public import TauCeti.Topology.ImplicitAtlas.Iso
 public import TauCeti.Topology.ImplicitAtlas.Shrinking
+import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 import SymplecticGeometry.Topology.Maps.Embedding
 
 /-!
@@ -51,7 +52,9 @@ in those of `𝒜`), apply to it through `TauCeti.ImplicitAtlas.Core.Shrinking.t
   to `refl` and `trans`, and composed with the shrinking of the inverse, in either order, it is
   `refl`.
 * `TauCeti.ImplicitAtlas.Core.Shrinking.restrictRegLocus`: Tau Ceti's shrinking of the regular
-  loci, with the identity maps.
+  loci, with the identity maps. The regular loci themselves are such a shrinking
+  (`TauCeti.ImplicitAtlas.Core.isRegLocusShrinking_regLocus`), which gives the atlas back
+  (`TauCeti.ImplicitAtlas.Core.restrictRegLocus_regLocus`).
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking 𝒜' 𝒜`: a shrinking of atlases with boundary on
   `(X, ∂X)`, with `∂X'_I = ι_I⁻¹(∂X_I)`, with its `refl`, `trans` and `restrictRegLocus`.
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking.boundaryAtlas`: the shrinking of the boundary
@@ -99,6 +102,23 @@ structure Shrinking (𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X)
   continuous_thickeningMap I := (isOpenEmbedding_thickeningMap I).continuous
   /-- Each map `ι_I : X'_I → X_I` of the thickenings is an open embedding. -/
   isOpenEmbedding_thickeningMap (I : Finset A) : IsOpenEmbedding (thickeningMap I)
+
+/-- The regular loci `X_I^reg` of an implicit atlas are a shrinking of its regular loci
+(`TauCeti.ImplicitAtlas.Core.IsRegLocusShrinking`), the trivial one. -/
+theorem isRegLocusShrinking_regLocus (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) :
+    𝒜.IsRegLocusShrinking 𝒜.regLocus where
+  isOpen := 𝒜.isOpen_regLocus
+  subset_regLocus _ := subset_rfl
+  act_mem := 𝒜.act_mem_regLocus
+  mem_of_footprintMap_mem := 𝒜.mem_regLocus_of_footprintMap_mem
+  exists_footprintMap_eq := 𝒜.exists_footprintMap_eq
+
+/-- Shrinking the regular loci of an implicit atlas to its regular loci gives the atlas back. -/
+@[simp]
+theorem restrictRegLocus_regLocus (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) :
+    𝒜.restrictRegLocus 𝒜.isRegLocusShrinking_regLocus = 𝒜 :=
+  Core.ext (baseHomeomorph_restrictRegLocus _) (kuranishi_restrictRegLocus _)
+    (funext (regLocus_restrictRegLocus _)) fun _ _ ↦ footprintMap_restrictRegLocus _
 
 namespace Iso
 
