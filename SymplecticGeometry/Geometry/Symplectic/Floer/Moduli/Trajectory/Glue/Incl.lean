@@ -204,6 +204,14 @@ theorem glueIncl_eq_mk_iff {p : Σ _ : D.V, OnePoint ℂ} {x : Σ _ : (D.glue a 
   rw [glueIncl_def, ← Homeomorph.eq_symm_apply, ← Iso.gluedCurveHomeomorph_symm,
     Iso.gluedCurveHomeomorph_mk, ← AuxiliaryIso.toIso_symm, AuxiliaryIso.coe_toIso]
 
+/-- Two points of the normalization of `D` have the same image under `glueIncl` exactly when
+they have the same image under `TreeCurve.smoothingIncl`. -/
+theorem glueIncl_eq_glueIncl_iff {p q : Σ _ : D.V, OnePoint ℂ} :
+    glueIncl h ha p = glueIncl h ha q ↔
+      D.toTreeCurve.smoothingIncl (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero p =
+        D.toTreeCurve.smoothingIncl (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero q := by
+  rw [glueIncl_def, glueIncl_def, EquivLike.apply_eq_iff_eq]
+
 /-- The map into the glued domain sends the point `z` of a component `u` of `D` to the class of
 `u`, at the image of `z` under the Möbius transformation of `u` onto its class followed by the
 change of coordinate of the class. -/
@@ -381,10 +389,9 @@ private theorem glueIncl_ne_glueIncl_specialPoint {r : D.Flag → ℝ}
         D.marking.specialPoint q := by
     rw [TreeCurve.ofHomogeneous_specialVector]
   intro heq
-  rw [glueIncl_def, glueIncl_def, ← hv] at heq
-  rcases (hr.smoothingIncl_eq_smoothingIncl_specialPoint_iff
-      D.specialVector_ne_zero hp
-      hσ).1 ((glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.injective heq) with
+  rw [glueIncl_eq_glueIncl_iff, ← hv] at heq
+  rcases (hr.smoothingIncl_eq_smoothingIncl_specialPoint_iff D.specialVector_ne_zero hp
+      hσ).1 heq with
     hpσ | ⟨f, s, -, hpf, hσf⟩
   · rw [hpσ, hv] at hpD
     exact hσD hpD

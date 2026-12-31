@@ -220,7 +220,6 @@ theorem
       (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))).obj
       ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj U))
     (Opens.mem_map.2 hzV)
-  rw [← orientationSheafIso_def] at hmor
   have hiso := ConcreteCategory.congr_hom
     (germ_orientationSheafStalkIso_hom k C hf' hn' _ z hzV)
     ((h.sliceOrientationSheafIso k).hom.hom.app _ σ)
