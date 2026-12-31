@@ -131,19 +131,14 @@ theorem relativeConeKPresheafOfCycleCross_comp_relativeConeHomologyZeroδ_app
   have key' := key n (by omega) (by omega)
   rw [localChainKPresheafHomologyIsoOf_inv_app, localChainKPresheafHomologyIsoOf_hom_app] at key'
   replace key' := (Iso.inv_comp_eq _).1 key'
-  have h5 := extendHomologyIso_hom_naturality
-    (localChainMap R (prodSubtypeToSubtypeProd (X := X) N)
-    (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z K.unop))
-    (ComplexShape.embeddingUpIntLE (b + ((q : ℤ) + 1))) (j := n) (j' := 1)
-    (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)
-  rw [homologyMap_localChainMap] at h5
+  have h5 := homologyMap_localChainKPresheafMap_app_comp_extendHomologyIso_hom R
+    (prodSubtypeToSubtypeProd (X := X) N)
+    (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z) (b + ((q : ℤ) + 1)) n
+    (i := 1) (by omega) K
   rw [relativeConeSupportOfCycleCross_def, NatTrans.comp_app]
   -- `erw`: the maps are between values of `localChainKPresheaf` at `K`, and the
   -- `extendHomologyIso` that follows them is stated for `(localChainComplex R _).extend _`
-  erw [homologyMap_comp_assoc, localChainKPresheafMap_app]
-  -- `erw`: `h5` is stated for `(localChainComplex R _).extend _`, the goal for the value of
-  -- `localChainKPresheaf` at `K`
-  erw [h5]
+  erw [homologyMap_comp_assoc, h5]
   have key'' := fun {E : C} (g : _ ⟶ E) ↦ (Category.assoc _ _ g).symm.trans
     ((congrArg (· ≫ g) key').trans (Category.assoc _ _ g))
   -- `erw`: `key''` is stated for the complexes `(localChainComplex R _).extend _`, the goal

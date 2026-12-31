@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Indicator
+import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 import TauCeti.MeasureTheory.Constructions.BorelSpace.Basic
 import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 
@@ -13,7 +14,11 @@ import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 # `Lᵖ` seminorms of cut-off functions
 
 The `Lᵖ` seminorm of `f` cut off to a null-measurable set `s` is at most that of `f` over any
-larger set `t` (`MeasureTheory.eLpNorm_indicator_le_eLpNorm_restrict_of_subset`).
+larger set `t` (`MeasureTheory.eLpNorm_indicator_le_eLpNorm_restrict_of_subset`). For any
+restriction of the measure, the `Lᵖ` seminorm of a constant cut off to a null-measurable set `s` is
+at most its norm times `μ s ^ (1 / p)` (`MeasureTheory.eLpNorm_indicator_const_restrict_le`), so a
+function bounded by a constant on `s` plus a constant on `t` has `Lᵖ` seminorm at most the
+corresponding sum, for `p ≥ 1` (`MeasureTheory.eLpNorm_restrict_le_of_norm_le_indicator_add`).
 
 A function in `Lᵖ`, `p < ∞`, that vanishes almost everywhere off a σ-compact set `s` has
 arbitrarily small `Lᵖ` seminorm off some compact subset of `s`
@@ -43,6 +48,31 @@ theorem eLpNorm_indicator_le_eLpNorm_restrict_of_subset {α ε : Type*} {m : Mea
     eLpNorm (s.indicator f) p μ ≤ eLpNorm f p (μ.restrict t) := by
   rw [eLpNorm_indicator_eq_eLpNorm_restrict hs]
   exact eLpNorm_mono_measure _ (Measure.restrict_mono hst le_rfl)
+
+/-- For `μ` restricted to any set `t`, the `Lᵖ` seminorm of the constant `c` cut off to a
+null-measurable set `s` is at most `‖c‖ₑ * μ s ^ (1 / p)`. -/
+theorem eLpNorm_indicator_const_restrict_le {α ε : Type*} [MeasurableSpace α]
+    {μ : Measure α} [TopologicalSpace ε] [ESeminormedAddMonoid ε] {s : Set α}
+    (hs : NullMeasurableSet s μ) (c : ε) (p : ℝ≥0∞) (t : Set α) :
+    eLpNorm (s.indicator fun _ ↦ c) p (μ.restrict t) ≤ ‖c‖ₑ * μ s ^ (1 / p.toReal) :=
+  (eLpNorm_restrict_le _ p μ t).trans (eLpNorm_indicator_const_le c p hs)
+
+/-- Let `p ≥ 1`, `a, b ≥ 0`, and `s`, `t` measurable sets. If, almost everywhere for `μ`
+restricted to `u`, `‖f‖` is at most `a` on `s` plus `b` on `t`, then the `Lᵖ` seminorm of `f` for
+that measure is at most `a * μ s ^ (1 / p) + b * μ t ^ (1 / p)`. -/
+theorem eLpNorm_restrict_le_of_norm_le_indicator_add {α F : Type*} [MeasurableSpace α]
+    {μ : Measure α} {p : ℝ≥0∞} [NormedAddCommGroup F] {f : α → F} {s t u : Set α} {a b : ℝ}
+    (hf : AEStronglyMeasurable f (μ.restrict u)) (hs : MeasurableSet s) (ht : MeasurableSet t)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hp : 1 ≤ p)
+    (h : ∀ᵐ x ∂μ.restrict u, ‖f x‖ ≤ s.indicator (fun _ ↦ a) x + t.indicator (fun _ ↦ b) x) :
+    eLpNorm f p (μ.restrict u) ≤
+      ENNReal.ofReal a * μ s ^ (1 / p.toReal) + ENNReal.ofReal b * μ t ^ (1 / p.toReal) := by
+  refine (eLpNorm_mono_ae_real hf (g := s.indicator (fun _ ↦ a) + t.indicator (fun _ ↦ b))
+    h).trans ((eLpNorm_add_le hp).trans (add_le_add ?_ ?_))
+  · simpa [Real.eNorm_eq_ofReal ha] using
+      eLpNorm_indicator_const_restrict_le hs.nullMeasurableSet a p u
+  · simpa [Real.eNorm_eq_ofReal hb] using
+      eLpNorm_indicator_const_restrict_le ht.nullMeasurableSet b p u
 
 variable {α β : Type*} [MeasurableSpace α] [TopologicalSpace α] [T2Space α]
   [OpensMeasurableSpace α] {μ : Measure α} {p : ℝ≥0∞} [NormedAddCommGroup β]
