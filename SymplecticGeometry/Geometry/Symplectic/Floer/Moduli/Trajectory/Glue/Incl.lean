@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Cylinders
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Cover
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.PointToward
 import SymplecticGeometry.Topology.Maps.Open
 
@@ -37,7 +38,8 @@ the class of `u`, at the point `(glueCoord c * smoothingMoebius u) • z`
   where the other branch of the node meets every neighbourhood of the image, and the restriction
   to all points off the necks is no embedding: by the plumbing relation
   (`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`) it identifies the points of the two
-  annuli of a smoothed node;
+  annuli of a smoothed node. Every point of the glued domain is the image of a point off the necks
+  (`TrajectoryDomain.surjective_domRestrict_glueIncl`);
 * on the cylinder `i` of `D` it is the multiplication by `e^{-2π c_i}`, `c_i` the shift
   `TrajectoryDomain.glueShift` of `Glue/Coord.lean`, onto the cylinder
   `TrajectoryDomain.glueCylinderIndex h ha i` of the glued domain
@@ -237,6 +239,16 @@ theorem isOpenMap_domRestrict_glueIncl {r : D.Flag → ℝ}
       D.zeroFlagPoints D.specialVector (D.glueParam a t)).domRestrict (glueIncl h ha)) :=
   Set.isOpenMap_domRestrict_sigma.2 fun u ↦
     (isOpenEmbedding_domRestrict_glueIncl_mk ha hr u).isOpenMap
+
+variable {h} in
+/-- **Every point of the glued domain is the image of a point off the necks**, if the radii `r`
+fit the necks (`TreeCurve.NeckDiscs.surjective_domRestrict_smoothingIncl`). -/
+theorem surjective_domRestrict_glueIncl {r : D.Flag → ℝ}
+    (hr : D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r) :
+    Function.Surjective ((D.offNecks D.centeredCoord (D.glueParam a t) r).domRestrict
+      (glueIncl h ha)) :=
+  (glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.surjective.comp
+    hr.surjective_domRestrict_smoothingIncl
 
 /-! ### The cylinders -/
 

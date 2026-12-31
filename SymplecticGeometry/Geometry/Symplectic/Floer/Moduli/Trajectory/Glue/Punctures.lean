@@ -23,7 +23,12 @@ the puncture at the start of the glued cylinder `TrajectoryDomain.glueCylinderIn
 number of breaks `l < k` with `a l = 0`; the last puncture becomes the last puncture of the glued
 domain. This is `TrajectoryDomain.gluePunctureIndex`. On surviving punctures it is strictly
 monotone, and `TrajectoryDomain.glueIncl` sends each point of the normalization that represents a
-surviving puncture to the puncture that it names.
+surviving puncture to the puncture that it names. The representatives of the puncture of a glued
+break are the flag points of its node, which lie in the necks
+(`TrajectoryDomain.flagPoint_notMem_offNecks`), so a point off the necks whose image lies in the
+punctured glued domain has its class in the punctured domain of `D`
+(`TrajectoryDomain.mk_mem_punctured_of_glueIncl_mem_punctured`), the converse of
+`TrajectoryDomain.glueIncl_mem_punctured`.
 
 ## Main definitions
 
@@ -46,6 +51,8 @@ surviving puncture to the puncture that it names.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueIncl_eq_puncture_gluePunctureIndex`: the map
   `glueIncl` sends the representatives of a surviving puncture of `D` to its puncture in the glued
   domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_glueIncl_mem_punctured`: a
+  point off the necks that goes to the punctured glued domain lies in the punctured domain of `D`.
 
 ## References
 
@@ -258,6 +265,52 @@ theorem glueIncl_eq_puncture_gluePunctureIndex {k : Fin (D.length + 2)}
     glueIncl h ha x = (D.glue a t h ha).puncture (gluePunctureIndex h ha k) := by
   obtain ⟨i, rfl, rfl⟩ | ⟨i, rfl, rfl⟩ := D.mk_eq_puncture_iff.1 hx
   exacts [glueIncl_cylinders_zero_eq_puncture h ha i, glueIncl_cylinders_infty_eq_puncture h ha hk]
+
+variable {h}
+
+/-- **The flag points of a glued node lie in the necks.** If the radii `r` fit the necks, the flag
+point of a branch over a node with nonzero gluing parameter is not off the necks. -/
+theorem flagPoint_notMem_offNecks {r : D.Flag → ℝ}
+    (hr : D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r)
+    {e : (serreGraph D.data).E} (he : D.glueParam a t e.1 ≠ 0) :
+    flagPoint D.data e ∉ D.offNecks D.centeredCoord (D.glueParam a t) r := by
+  have := hr.mk_specialPoint_inl_notMem_offNecks (D.specialVector_inl e) he
+  rwa [TreeCurve.ofHomogeneous_specialVector, Sigma.eta, Marking.specialPoint_inl] at this
+
+/-- **A point off the necks that goes to the punctured glued domain lies in the punctured domain
+of `D`.** If the radii `r` fit the necks and a point off the necks goes to a point of the
+punctured domain of the glued domain, its class lies in the punctured domain of `D`. A puncture of
+`D` that survives the gluing goes to a puncture (`glueIncl_eq_puncture_gluePunctureIndex`), and
+the representatives of the puncture of a glued break are flag points of a node with nonzero
+gluing parameter, which lie in the necks. This is the converse of
+`TrajectoryDomain.glueIncl_mem_punctured`. -/
+theorem mk_mem_punctured_of_glueIncl_mem_punctured {r : D.Flag → ℝ}
+    (hr : D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r)
+    {p : Σ _ : D.V, OnePoint ℂ} (hp : p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
+    (hpg : glueIncl h ha p ∈ (D.glue a t h ha).punctured) :
+    Quotient.mk _ p ∈ D.punctured := by
+  rw [mem_punctured_iff_forall_ne]
+  intro k hk
+  by_cases hks : PunctureSurvives a k
+  · rw [glueIncl_eq_puncture_gluePunctureIndex h ha hks hk.symm] at hpg
+    exact puncture_notMem_punctured _ _ hpg
+  · -- The puncture `k` is that of a break `l` with `a l ≠ 0`, whose node has a nonzero gluing
+    -- parameter, and `p` is one of the two flag points of that node.
+    obtain ⟨l, hlk, hl⟩ : ∃ l : Fin D.length, l.castSucc.succ = k ∧ a l ≠ 0 := by
+      simpa only [punctureSurvives_def, not_forall, exists_prop] using hks
+    have hτ : D.glueParam a t (D.breakNode l) ≠ 0 :=
+      fun h0 ↦ hl ((D.glueParam_breakNode_eq_zero_iff t (ha l)).1 h0)
+    obtain ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ := D.mk_eq_puncture_iff.1 hk.symm
+    · obtain rfl : i = l.succ := by
+        rw [← hlk, Fin.succ_castSucc] at hi
+        exact Fin.castSucc_injective _ hi
+      refine flagPoint_notMem_offNecks hr (e := (serreGraph D.data).rev (D.breakBranch l)) ?_ ?_
+      · rwa [serreGraph_rev_fst, ← breakNode_def]
+      · rwa [flagPoint_rev_breakBranch]
+    · obtain rfl : i = l.castSucc := Fin.succ_injective _ (hi.trans hlk.symm)
+      refine flagPoint_notMem_offNecks hr (e := D.breakBranch l) ?_ ?_
+      · rwa [← breakNode_def]
+      · rwa [flagPoint_breakBranch]
 
 end TrajectoryDomain
 

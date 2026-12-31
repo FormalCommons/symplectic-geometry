@@ -37,7 +37,9 @@ matrices and positive radii it is open (`TreeCurve.isOpen_offNecks`): by
 images of finitely many closed discs under Möbius transformations. When the radii fit the necks
 (`TreeCurve.NeckDiscs`), it contains the special points that survive the smoothing, the marks and
 the flag points of the nodes with `τ f = 0`, at the points of their vectors
-(`TreeCurve.NeckDiscs.mk_specialPoint_mem_offNecks`).
+(`TreeCurve.NeckDiscs.mk_specialPoint_mem_offNecks`). When the vector of each flag point `e` is
+`Z e *ᵥ ![0, 1]`, the flag points of the nodes with `τ f ≠ 0` are not off the necks
+(`TreeCurve.NeckDiscs.mk_specialPoint_inl_notMem_offNecks`).
 
 `TreeCurve.smoothingIncl C τ h hy` sends a point `⟨u, z⟩` of the normalization to the glued curve
 of the smoothed tree `C.smoothing τ h hy` of `Smoothing/Basic.lean`: to the class of `u`, at the
@@ -197,6 +199,28 @@ theorem NeckDiscs.mk_specialPoint_mem_offNecks (h : C.NeckDiscs Z y τ r)
   rw [hcy, Matrix.mulVec_smul]
   simp only [Pi.smul_apply, smul_eq_mul, norm_mul]
   nlinarith [mul_lt_mul_of_pos_left (h.norm_mul_lt_of_lt e.1 hlt) (norm_pos_iff.2 hc)]
+
+variable {C Z y τ r} in
+/-- **The flag points of a smoothed node lie in the necks.** If the radii fit the necks and the
+vector of the flag point of a branch `e` is `Z e *ᵥ ![0, 1]`, so that its coordinates at `e` are
+`![0, det (Z e)]`, then for `τ e.1 ≠ 0` that flag point, at the point of its vector, is not off the
+necks. -/
+theorem NeckDiscs.mk_specialPoint_inl_notMem_offNecks (h : C.NeckDiscs Z y τ r)
+    {e : (serreGraph C.data).E} (hyZ : y (.inl e) = Z e *ᵥ ![0, 1]) (he : τ e.1 ≠ 0) :
+    (⟨(C.marking.specialPoint (.inl e)).1, OnePoint.ofHomogeneous (y (.inl e))⟩ :
+      Σ _ : C.V, OnePoint ℂ) ∉ C.offNecks Z τ r := by
+  have hadj : (Z e).adjugate *ᵥ y (.inl e) = (Z e).det • ![0, 1] := by
+    rw [hyZ, Matrix.adjugate_mulVec_mulVec]
+  have hyp : y (.inl e) ≠ 0 := fun h0 ↦ h.det_ne_zero e (by
+    simpa [h0] using (congrFun hadj 1).symm)
+  obtain ⟨c, -, hcy⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hyp
+  intro hp
+  have hlt := (mem_offNecks_iff.1 hp) e he rfl
+  dsimp only at hlt
+  rw [hcy, Matrix.mulVec_smul, hadj] at hlt
+  simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_fin_one, mul_zero, norm_zero, mul_one] at hlt
+  exact hlt.not_ge (by positivity)
 
 /-- **The flag points that survive the smoothing.** The points `⟨u, z⟩` of the normalization of
 `C` at the flag points `e` of the nodes with `τ e.1 = 0`, on their components `u`, at the points
