@@ -7,13 +7,18 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.OpenPartialHomeomorph.Defs
+public import TauCeti.Topology.Stratification.CellLike
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
+import SymplecticGeometry.Data.Set.CovBy
+import SymplecticGeometry.Order.Cover
 import SymplecticGeometry.Order.Prod.CovBy
 import SymplecticGeometry.Topology.Instances.NNReal.Lemmas
+import TauCeti.Geometry.Manifold.Boundary.Corner.Basic
 import TauCeti.Topology.Homeomorph.Prod
+import TauCeti.Topology.Stratification.Orthant
 
 /-!
 # Corner charts that read the strata off the positive coordinates
@@ -45,6 +50,9 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.isCornerChartedOn_ne_zero`: the half-line `ℝ≥0`, stratified in `Prop` by
   whether a point is nonzero, is corner charted in dimension one; at the origin the chart uses
   the cover.
+* `SymplecticGeometry.isCornerChartedOn_support`: the orthant model, the support of the first
+  component on `(ι → ℝ≥0) × ℝᴺ` for finite `ι`, is corner charted in dimension `Nat.card ι + N`;
+  at a point with support `s`, the chart uses all the covers `insert i s`, `i ∉ s`.
 * `SymplecticGeometry.IsCornerChartedOn.congr`: the predicate depends only on the values of the
   map on `U`.
 * `SymplecticGeometry.IsCornerChartedOn.comp_openPartialHomeomorph`: it pulls back along open
@@ -53,11 +61,18 @@ carry the stratification `τ` to the one of the corner by supports.
   `SymplecticGeometry.isCornerChartedOn_comp_homeomorph_iff` and
   `SymplecticGeometry.IsCornerChartedOn.image_of_isOpenEmbedding`: the predicate pulls back along
   open embeddings and homeomorphisms, and pushes forward along open embeddings.
+* `SymplecticGeometry.IsCornerChartedOn.isCellLikeOn`: a corner charted map is cell-like
+  (`TauCeti.IsCellLikeOn`), with the dimension of a stratum `n` minus its number of covers, when
+  at each point the elements above its stratum form the boolean lattice of sets of its covers.
+  The charts carry the closed strata to the faces of the orthant, so this follows from
+  `TauCeti.isCellLike_support_pi_nnreal` through Tau Ceti's
+  `TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_prod`. The covers are counted by
+  `OrderIso.natCard_covBy_add_ncard`.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §4.2 and §7
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §4.2, §6.1 and §7
 -/
 
 public section
@@ -227,6 +242,61 @@ theorem isCornerChartedOn_ne_zero : IsCornerChartedOn (fun y : ℝ≥0 ↦ y ≠
       exact (mem_Ioi.1 hy).ne'
     exact iff_of_true (fun _ ↦ hu hx) fun g _ ↦ isEmptyElim g
 
+/-- **The orthant model.** For a finite type `ι`, the map that sends a point of
+`(ι → ℝ≥0) × ℝᴺ` to the support of its first component, with values in `Set ι` ordered by
+inclusion, is corner charted on the whole space in dimension `Nat.card ι + N`. At a point whose
+first component has support `s`, the covers of `s` are the sets `insert i s` with `i ∉ s`; the
+chart keeps the coordinates off `s`, indexed by these covers, and sends the coordinates in `s`,
+which are positive near the point, into the Euclidean factor through the coercion `ℝ≥0 → ℝ`,
+which then has dimension `Nat.card s + N`. -/
+theorem isCornerChartedOn_support (ι : Type*) [Finite ι] (N : ℕ) :
+    IsCornerChartedOn (fun y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N) ↦ Function.support y.1)
+      univ (Nat.card ι + N) := by
+  classical
+  intro x _
+  set s := Function.support x.1
+  -- The chart keeps the coordinates off `s`, indexed by the covers of `s`, and sends those in
+  -- `s` through `ℝ≥0 → ℝ` into the Euclidean factor.
+  let φ := s.covByEquiv
+  let e₁ := (Homeomorph.piEquivPiSubtypeProd (· ∈ s) fun _ ↦ ℝ≥0).prodCongr
+    (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))
+  let e₂ := ((OpenPartialHomeomorph.pi fun _ : {i // i ∈ s} ↦
+    NNReal.coeOpenPartialHomeomorph).prod
+      (OpenPartialHomeomorph.refl ({i // i ∉ s} → ℝ≥0))).prod
+    (OpenPartialHomeomorph.refl (EuclideanSpace ℝ (Fin N)))
+  let e₃ := ((Homeomorph.prodComm ({i // i ∈ s} → ℝ) ({i // i ∉ s} → ℝ≥0)).prodCongr
+      (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))).trans
+    ((Homeomorph.prodAssoc _ _ _).trans
+      ((Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ≥0) φ).prodCongr
+        (((Homeomorph.refl _).prodCongr (EuclideanSpace.equiv (Fin N) ℝ).toHomeomorph).trans
+          (Homeomorph.sumArrowHomeomorphProdArrow.symm.trans
+            ((Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ) (Finite.equivFin _)).trans
+              (EuclideanSpace.equiv _ ℝ).toHomeomorph.symm)))))
+  let e := e₁.toOpenPartialHomeomorph.trans (e₂.trans e₃.toOpenPartialHomeomorph)
+  have hsource : e.source = {y | ∀ i ∈ s, 0 < y.1 i} := by
+    ext y
+    simp [e, e₁, e₂]
+  have happly (y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N)) (i : {i // i ∉ s}) :
+      (e y).1 (φ i) = y.1 i := by
+    simp [e, e₁, e₂, e₃]
+  refine ⟨Finite.of_equiv _ φ, Nat.card ({i // i ∈ s} ⊕ Fin N), ?_, e, ?_, subset_univ _,
+    fun y hy ↦ ?_⟩
+  · have hc : Nat.card {i // i ∈ s} + Nat.card ↥sᶜ = Nat.card ι := by
+      rw [← Nat.card_sum]; exact Nat.card_congr (Equiv.Set.sumCompl s)
+    rw [← Nat.card_congr φ, Nat.card_sum, Nat.card_eq_fintype_card (α := Fin N), Fintype.card_fin]
+    omega
+  · rw [hsource]
+    exact fun i hi ↦ pos_iff_ne_zero.2 (Function.mem_support.1 hi)
+  -- The condition on covers, read off the coordinates off `s`.
+  rw [hsource] at hy
+  refine ⟨fun i hi ↦ Function.mem_support.2 (hy i hi).ne', fun u hsu ↦ ?_⟩
+  rw [← φ.forall_congr_right]
+  simp only [Function.mem_support, happly, φ, Set.coe_covByEquiv_apply]
+  refine ⟨fun h i hi ↦ insert_subset (h (Function.mem_support.2 hi)) hsu, fun h j hj ↦ ?_⟩
+  by_cases hjs : j ∈ s
+  · exact hsu hjs
+  · exact insert_subset_iff.1 (h ⟨j, hjs⟩ (Function.mem_support.1 hj)) |>.1
+
 /-- **Congruence.** Being corner charted on `U` depends only on the values of `τ` on `U`: if `τ`
 is corner charted on `U` and `τ'` agrees with `τ` on `U`, then `τ'` is corner charted on `U` in
 the same dimension, with the same charts. -/
@@ -299,6 +369,65 @@ theorem IsCornerChartedOn.image_of_isOpenEmbedding {τ : Y' → S} {τ' : Y → 
     exact he z hz
 
 end Transport
+
+open TauCeti in
+/-- **Corner charts give a cell-like stratification.** Let `τ` be corner charted on `U` in
+dimension `n`, and suppose that at each `x ∈ U` the elements above `τ x` are the sets of covers
+of `τ x`: sending `u ≥ τ x` to the covers of `τ x` below `u` is an order isomorphism `φ` from
+`Ici (τ x)` onto `Set {u // τ x ⋖ u}`. Then `τ` is cell-like on `U` (`TauCeti.IsCellLikeOn`), the
+stratum `s` having dimension `n` minus the number of covers of `s`. In a chart at a point of the
+closed stratum of `s`, that closed stratum and its boundary are read as the face of the orthant
+whose support lies in `φ s` and the boundary of that face, times `ℝᴺ`, so the claim follows from
+Tau Ceti's `TauCeti.isCellLike_support_pi_nnreal`.
+
+The hypothesis on `φ` is not implied by the corner charts alone: the constant map from `ℝⁿ` to `ℝ`
+with value `0` is corner charted on the whole space, since no real number covers another, but the
+closed stratum of `1` and its boundary are then both the whole space, which is not a manifold with
+boundary. -/
+theorem IsCornerChartedOn.isCellLikeOn {τ : Y → S} {U : Set Y} {n : ℕ}
+    (h : IsCornerChartedOn τ U n)
+    (hτ : ∀ x ∈ U, ∃ φ : Ici (τ x) ≃o Set {u : S // τ x ⋖ u}, ∀ u g, g ∈ φ u ↔ g.val ≤ u.val) :
+    IsCellLikeOn τ U fun s ↦ n - Nat.card {u : S // s ⋖ u} := by
+  refine isCellLikeOn_iff.2 fun s ↦ isManifoldBoundaryPair_iff.2 ?_
+  refine ⟨inter_subset_inter_right _ (preimage_mono Iio_subset_Iic_self), fun x hx ↦ ?_⟩
+  obtain ⟨hxU, hxs⟩ := hx
+  rw [mem_preimage, mem_Iic] at hxs
+  obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h x hxU
+  obtain ⟨φ, hφ⟩ := hτ x hxU
+  set A : Set {u : S // τ x ⋖ u} := {g | g.val ≤ s}
+  have hA : φ ⟨s, hxs⟩ = A := by ext g; simp [hφ, A]
+  -- In the chart, the stratum of `y` is read off the support of `e y`.
+  have hsupp (y) (hy : y ∈ e.source) :
+      φ ⟨τ y, (he y hy).1⟩ = Function.support (e y).1 := by
+    have key (v : Ici (τ x)) :
+        (⟨τ y, (he y hy).1⟩ : Ici (τ x)) ≤ v ↔ Function.support (e y).1 ⊆ φ v := by
+      rw [Subtype.mk_le_mk, (he y hy).2 v v.property]
+      simp only [subset_def, hφ]
+    refine le_antisymm ?_ ((key _).1 le_rfl)
+    have h₁ := (key (φ.symm (Function.support (e y).1))).2 (by simp)
+    simpa using φ.monotone h₁
+  have hP (y) (hy : y ∈ e.source) :
+      y ∈ U ∩ τ ⁻¹' Iic s ↔ (e y).1 ∈ Function.support ⁻¹' Iic A := by
+    simp [heU hy, (he y hy).2 s hxs, subset_def, A]
+  have hQ (y) (hy : y ∈ e.source) :
+      y ∈ U ∩ τ ⁻¹' Iio s ↔ (e y).1 ∈ Function.support ⁻¹' Iio A := by
+    have : τ y < s ↔ (⟨τ y, (he y hy).1⟩ : Ici (τ x)) < ⟨s, hxs⟩ := Subtype.mk_lt_mk.symm
+    simp only [mem_inter_iff, heU hy, mem_preimage, mem_Iio, this, ← φ.lt_iff_lt, hsupp y hy,
+      hA, true_and]
+  have hcard : Nat.card {u : S // s ⋖ u} + A.ncard = Nat.card {u : S // τ x ⋖ u} :=
+    hA ▸ φ.natCard_covBy_add_ncard hxs
+  rcases ((isCellLike_support_pi_nnreal (ι := {u : S // τ x ⋖ u})).isManifoldBoundaryPair
+      A).exists_openPartialHomeomorph_prod e hP hQ hxe ⟨hxU, hxs⟩ with
+    ⟨m, hm, c, hxc, -, hcQ, -⟩ | ⟨m, hm, c, hxc, -, hcQ, -⟩
+  · refine Or.inl ⟨m + N, by push_cast; omega,
+      c.transHomeomorph EuclideanSpace.finAddEquivProd.symm.toHomeomorph, hxc,
+      fun z hz hzQ ↦ disjoint_left.1 hcQ hz hzQ⟩
+  · refine Or.inr ⟨m + N, by push_cast; omega,
+      c.transHomeomorph (euclideanHalfSpaceProdEuclideanSpaceHomeomorph m N), hxc,
+      fun z hz ↦ ?_⟩
+    simp only [OpenPartialHomeomorph.transHomeomorph_apply, Function.comp_apply,
+      euclideanHalfSpaceProdEuclideanSpaceHomeomorph_apply_zero]
+    exact hcQ z hz
 
 end SymplecticGeometry
 

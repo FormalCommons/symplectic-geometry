@@ -38,6 +38,20 @@ The moved special points `TreeCurve.stratumPoint s p` depend continuously on `s`
 centred coordinate there, the affine coordinate of the moved flag point tends to `0` with `s`
 (`TreeCurve.tendsto_branchAffineCoord_centeredCoord_stratumPoint_inl`).
 
+The deformation `TreeCurve.stratumDeform C s hs` along the stratum has its own centred
+coordinates and special vectors, read off the moved points
+(`TreeCurve.centeredCoord_stratumDeform`, `TreeCurve.specialVector_stratumDeform` of
+`Smooth/Plumbing/Smoothing/Centered.lean`), while the conditions of `TreeCurve.NeckDiscs` do not
+see where the special points are (`TreeCurve.neckDiscs_moveSpecialPoints_iff` of
+`Smooth/Plumbing/Smoothing/Neck.lean`). If `s q = 0` at each special point `q` at `∞`,
+that point does not move, and the finite ones move continuously and stay finite; so the
+coordinates and vectors of the deformation tend to those of `C` as `s → 0`
+(`TreeCurve.tendsto_comp_stratumPoint_nhdsWithin`). Halving radii that fit `C` at the gluing
+parameter `0` then gives one family of radii that fits the deformation for all small `s` and
+gluing parameters (`TreeCurve.exists_eventually_neckDiscs_stratumDeform`, by
+`TreeCurve.NeckDiscs.eventually_neckDiscs_half`). The proof needs the condition at `∞`, since
+`OnePoint.centeredMatrix` jumps where a point leaves `∞`.
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_radiusTwoDiscs_centeredCoord_mul_dilation`:
@@ -45,6 +59,8 @@ centred coordinate there, the affine coordinate of the moved flag point tends to
   marks.
 * `TreeCurve.tendsto_branchAffineCoord_centeredCoord_stratumPoint_inl`: the moved flag point of
   a branch has centred affine coordinate tending to `0`.
+* `TreeCurve.exists_eventually_neckDiscs_stratumDeform`: one family of radii fits the necks of
+  the deformation along the stratum for small parameters that fix the special points at `∞`.
 
 ## References
 
@@ -117,6 +133,77 @@ theorem tendsto_branchAffineCoord_centeredCoord_stratumPoint_inl {L : Type*} [Fi
   have h₀ := C.branchAffineCoord_centeredCoord_specialVector_inl e
   rw [specialVector_def, ← stratumPoint_zero] at h₀
   exact h₀ ▸ hc.tendsto
+
+/-! ### Neck discs of the deformation along the stratum -/
+
+section Stratum
+
+variable {L : Type*} {C : TreeCurve L}
+
+variable [Finite L]
+
+open OnePoint
+
+/-- **Moved special points along parameters that fix the points at `∞`.** Let `G` be a map on
+the projective line that is continuous on `ℂ`. As the parameters `s` tend to `0` among those
+with `s q = 0` for every special point `q` at `∞`, the values `G (stratumPoint C s p)` tend to
+`G` of the position of `p`. A point at `∞` does not move for such `s`, and a finite point moves
+continuously and stays finite, where `G` is continuous. -/
+theorem tendsto_comp_stratumPoint_nhdsWithin {X : Type*} [TopologicalSpace X]
+    {G : OnePoint ℂ → X} (hG : Continuous fun a : ℂ ↦ G a) (p : C.Flag × Bool ⊕ L) :
+    Tendsto (fun s ↦ G (C.stratumPoint s p))
+      (𝓝[{s | ∀ q, (C.marking.specialPoint q).2 = ∞ → s q = 0}] 0)
+      (𝓝 (G (C.marking.specialPoint p).2)) := by
+  rcases eq_or_ne (C.marking.specialPoint p).2 ∞ with h | h
+  · refine tendsto_const_nhds.congr' (eventually_nhdsWithin_of_forall fun s hs ↦ ?_)
+    exact congrArg G (C.stratumPoint_of_eq_zero (hs p h)).symm
+  · obtain ⟨a, ha⟩ := OnePoint.ne_infty_iff_exists.1 h
+    have hc : ContinuousAt G (C.marking.specialPoint p).2 :=
+      ha ▸ OnePoint.continuousAt_coe.2 hG.continuousAt
+    have ht := (C.continuous_stratumPoint p).tendsto 0
+    rw [stratumPoint_zero] at ht
+    exact tendsto_nhdsWithin_of_tendsto_nhds (hc.tendsto.comp ht)
+
+/-- **One family of radii fits the necks along the stratum.** For a tree of spheres with finitely
+many marks, some radii `r` fit the necks of the deformation `C.stratumDeform s hs` along the
+stratum, in its own centred coordinates and with its own special vectors, at the gluing
+parameter `τ`, for all `(s, τ)` near `0` such that `s q = 0` at every special point `q` at `∞`.
+
+The proof needs the condition at `∞`, since `OnePoint.centeredMatrix` jumps where a point
+leaves `∞`. The radii are half of radii that fit the centred coordinates of `C` near the
+gluing parameter `0` (`TreeCurve.exists_eventually_neckDiscs_centeredCoord`), as the
+coordinates and special vectors of the deformation tend to those of `C`
+(`TreeCurve.NeckDiscs.eventually_neckDiscs_half`). -/
+theorem exists_eventually_neckDiscs_stratumDeform :
+    ∃ r : C.Flag → ℝ, ∀ᶠ p : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
+      ∀ hs : p.1 ∈ C.stratumParams,
+        (∀ q, (C.marking.specialPoint q).2 = ∞ → p.1 q = 0) →
+          (C.stratumDeform p.1 hs).NeckDiscs (C.stratumDeform p.1 hs).centeredCoord
+            (C.stratumDeform p.1 hs).specialVector p.2 r := by
+  obtain ⟨r, hr⟩ := C.exists_eventually_neckDiscs_centeredCoord
+  have h₀ := hr.self_of_nhds
+  refine ⟨fun f ↦ r f / 2, ?_⟩
+  have hT : Tendsto (fun s ↦ ((fun e ↦ OnePoint.centeredMatrix (C.stratumPoint s (.inl e))),
+      fun q ↦ OnePoint.toHomogeneous (C.stratumPoint s q)))
+      (𝓝[{s | ∀ q, (C.marking.specialPoint q).2 = ∞ → s q = 0}] 0)
+      (𝓝 (C.centeredCoord, C.specialVector)) := by
+    refine .prodMk_nhds (tendsto_pi_nhds.2 fun e ↦ ?_) (tendsto_pi_nhds.2 fun q ↦ ?_)
+    · rw [centeredCoord_def, ← Marking.specialPoint_inl]
+      exact tendsto_comp_stratumPoint_nhdsWithin (G := centeredMatrix)
+        (by simp only [OnePoint.centeredMatrix_coe]; fun_prop) (.inl e)
+    · rw [specialVector_def]
+      exact tendsto_comp_stratumPoint_nhdsWithin (G := toHomogeneous)
+        (by simp only [OnePoint.toHomogeneous_coe]; fun_prop) q
+  have hs := eventually_nhdsWithin_iff.1 (hT.eventually h₀.eventually_neckDiscs_half)
+  have hτ : ∀ᶠ τ : C.Flag → ℂ in 𝓝 0, ∀ f, ‖τ f‖ < (r f / 2) ^ 2 :=
+    eventually_all.2 fun f ↦ ((continuous_apply f).norm.tendsto' 0 0 (by simp)).eventually
+      (eventually_lt_nhds (pow_pos (half_pos (h₀.pos f)) 2))
+  rw [← Prod.mk_zero_zero]
+  filter_upwards [hs.prod_nhds hτ] with p ⟨hp, hpτ⟩ hps hp₀
+  rw [centeredCoord_stratumDeform, specialVector_stratumDeform]
+  exact (neckDiscs_moveSpecialPoints_iff _).2 (hp hp₀ p.2 hpτ)
+
+end Stratum
 
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
