@@ -24,7 +24,7 @@ one on the extension by zero `j_! j^* 𝔬_M` from `M°`
 
 The relative orientation sheaf `SymplecticGeometry.orientationRelBoundarySheaf k M hf` is
 isomorphic to `j_! j^* 𝔬_M` (`SymplecticGeometry.orientationRelBoundarySheafIso`). Transporting
-the structure along this isomorphism with `SymplecticGeometry.EquivariantStructure.ofMono` gives
+the structure along this isomorphism with `SymplecticGeometry.EquivariantStructure.ofIso` gives
 the `G`-equivariant structure
 `SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure` on the relative orientation
 sheaf. Its isomorphism of `g` is the pushforward along `ρ g` of the isomorphism with
@@ -112,15 +112,8 @@ by transporting the structure `extendByZeroOrientationSheafEquivariantStructure`
 interior and `𝔬_M` the orientation sheaf. -/
 def orientationRelBoundarySheafEquivariantStructure :
     EquivariantStructure (Y := TopCat.of M) ρ (orientationRelBoundarySheaf k M hf) :=
-  EquivariantStructure.ofMono (extendByZeroOrientationSheafEquivariantStructure k M hf ρ)
-    (orientationRelBoundarySheafIso k M hf).hom (hc := fun _ ↦ inferInstance)
-    (fun g ↦ (TopCat.Presheaf.pushforward _ (actionHom (Y := TopCat.of M) ρ g)).map
-        (orientationRelBoundarySheafIso k M hf).hom.hom ≫
-      ((extendByZeroOrientationSheafEquivariantStructure k M hf ρ).iso g).hom ≫
-      (orientationRelBoundarySheafIso k M hf).inv.hom)
-    fun g ↦ by
-      rw [Category.assoc, Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom,
-        Iso.inv_hom_id, ObjectProperty.FullSubcategory.id_hom, Category.comp_id]
+  (extendByZeroOrientationSheafEquivariantStructure k M hf ρ).ofIso
+    (orientationRelBoundarySheafIso k M hf)
 
 /-- The isomorphism of `g` of the equivariant structure of the relative orientation sheaf is the
 pushforward along `ρ g` of the isomorphism `orientationRelBoundarySheafIso` with `j_! j^* 𝔬_M`,
@@ -133,7 +126,7 @@ theorem orientationRelBoundarySheafEquivariantStructure_iso_hom (g : G) :
           (orientationRelBoundarySheafIso k M hf).hom.hom ≫
         ((extendByZeroOrientationSheafEquivariantStructure k M hf ρ).iso g).hom ≫
         (orientationRelBoundarySheafIso k M hf).inv.hom := by
-  rw [orientationRelBoundarySheafEquivariantStructure, EquivariantStructure.ofMono_iso_hom]
+  rw [orientationRelBoundarySheafEquivariantStructure, EquivariantStructure.ofIso_iso_hom]
 
 /-- On sections over an open `V`, the isomorphism of `g` of the equivariant structure of the
 relative orientation sheaf, which maps sections over `ρ(g)⁻¹ V` to sections over `V`, is the
@@ -146,8 +139,7 @@ theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_app (g : G) (V :
           (op ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V)) ≫
         ((extendByZeroOrientationSheafEquivariantStructure k M hf ρ).iso g).hom.app (op V) ≫
         (orientationRelBoundarySheafIso k M hf).inv.hom.app (op V) := by
-  rw [orientationRelBoundarySheafEquivariantStructure_iso_hom, NatTrans.comp_app,
-    NatTrans.comp_app, TopCat.Presheaf.pushforward_map_app]
+  rw [orientationRelBoundarySheafEquivariantStructure, EquivariantStructure.ofIso_iso_hom_app]
 
 /-- The isomorphism `orientationRelBoundarySheafIso` from the relative orientation sheaf to
 `j_! j^* 𝔬_M` is equivariant, from the structure
@@ -157,7 +149,7 @@ theorem isHom_orientationRelBoundarySheafIso_hom :
     EquivariantStructure.IsHom (orientationRelBoundarySheafEquivariantStructure k M hf ρ)
       (extendByZeroOrientationSheafEquivariantStructure k M hf ρ)
       (orientationRelBoundarySheafIso k M hf).hom :=
-  EquivariantStructure.isHom_ofMono _ _ (hc := fun _ ↦ inferInstance) _ _
+  EquivariantStructure.isHom_ofIso _ _
 
 /-- The morphism `orientationRelBoundarySheafToOrientationSheaf` from the relative orientation
 sheaf to the orientation sheaf is equivariant, from the structure
@@ -180,7 +172,7 @@ theorem eq_orientationRelBoundarySheafEquivariantStructure_of_isHom
     (h : EquivariantStructure.IsHom e (extendByZeroOrientationSheafEquivariantStructure k M hf ρ)
       (orientationRelBoundarySheafIso k M hf).hom) :
     e = orientationRelBoundarySheafEquivariantStructure k M hf ρ :=
-  EquivariantStructure.eq_ofMono_of_isHom _ _ (hc := fun _ ↦ inferInstance) _ _ h
+  EquivariantStructure.eq_ofIso_of_isHom _ _ h
 
 /-- **The equivariant structure of the relative orientation sheaf is the transport along the
 action.** The isomorphism of `g` of `orientationRelBoundarySheafEquivariantStructure` is the

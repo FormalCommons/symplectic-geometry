@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedSegment
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PlumbedCurve
 import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedMarking
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Segment.Param
 
 /-!
 # The glued segment of a datum and the plumbed tree of its regluing parameter
@@ -44,13 +45,37 @@ moved domain has the gluing parameters of `x.domain`
 gluing parameters of the segment multiplied by `ε⁻²`, the identity that the hypothesis `hτ` of
 `StableCurve.TreeCurve.Iso.smoothing` asks for at each flag
 (`Floer.ThickenedTrajectory.GluingParam.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`). That
-hypothesis is stated along the edge map of a tree isomorphism, and this map of flags is not yet
-known to be one: the identity becomes `hτ` once such a tree isomorphism is given.
+hypothesis is stated along the edge map of a tree isomorphism, so the identity is not `hτ`
+itself: it is the hypothesis on the gluing parameters of the comparison along
+`Floer.ThickenedTrajectory.GluingParam.fibreTreeSerreGraphIso`, below, whose map on nodes is this
+map of flags.
+
+There is no tree isomorphism with this map of flags in general, since moving the special points
+of a component changes their cross ratios. But a smoothing sees a tree only through its Serre
+graph, the components of its marks and its data, so the two smoothings are compared along an
+isomorphism of Serre graphs. The segment of the moved domain has the components and the nodes
+of the segment of `x.domain`
+(`Floer.ThickenedTrajectory.GluingParam.deformSegmentSerreGraphIso`); followed by the
+isomorphism of Serre graphs of `x.φ α` and `c.fibreTreeIso (x.b α)`, this gives
+`Floer.ThickenedTrajectory.GluingParam.fibreTreeSerreGraphIso` onto the Serre graph of
+`c.fibreTree (x.b α)`. Along it, the coordinates of the two smoothings correspond for small
+gluing parameters (`Floer.ThickenedTrajectory.eventually_mobiusMatrix_mul_reglueParam_eq_smul`):
+the coordinate of the plumbed tree at the image of a branch `e` is a nonzero multiple of
+`x.fibreTreeMatrix α v` times the centred coordinate of the moved domain at `e` rescaled by `ε`,
+for `v` the component under `e`. This combines the Möbius matrices of the branch coordinates
+(`Floer.ThickenedTrajectory.exists_mobiusMatrix_branchCoord_eq_smul`), the moved node in these
+coordinates (`Floer.ThickenedTrajectory.reglueNodePos_def`) and the centred coordinates of the
+moved domain, which for small gluing parameters are those of `x.domain` followed by a translation
+(`Floer.ThickenedTrajectory.GluingParam.eventually_centeredCoord_deformDomain`).
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformSegmentFlagEquiv`: the nodes of
-  the segment of the moved domain are those of the segment of `x.domain`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformSegmentFlagEquiv`,
+  `GluingParam.deformSegmentVertexEquiv`: the nodes and the components of the segment of the moved
+  domain are those of the segment of `x.domain`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.deformSegmentSerreGraphIso`,
+  `GluingParam.fibreTreeSerreGraphIso`: the isomorphisms of Serre graphs from the segment of the
+  moved domain onto that of `x.domain`, and onto that of `c.fibreTree (x.b α)`.
 
 ## Main results
 
@@ -59,6 +84,8 @@ known to be one: the identity becomes `hτ` once such a tree isomorphism is give
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.glueParam_segment_deformDomain`,
   `GluingParam.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`:
   the gluing parameters of the two smoothings correspond, up to the factor `ε ^ 2`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.eventually_mobiusMatrix_mul_reglueParam_eq_smul`:
+  the coordinates of the two smoothings correspond along `fibreTreeSerreGraphIso`.
 
 ## References
 
@@ -68,7 +95,7 @@ known to be one: the identity becomes `hτ` once such a tree isomorphism is give
 
 public noncomputable section
 
-open Filter Topology TauCeti TauCeti.NodalGluing
+open Filter Topology TauCeti TauCeti.NodalGluing Matrix
 
 namespace SymplecticGeometry
 
@@ -136,6 +163,108 @@ theorem val_deformSegmentFlagEquiv_symm
     ((g.deformSegmentFlagEquiv α).symm f).val = f.val :=
   (rfl)
 
+/-- **The components of the segment of a datum in the moved domain** are those of the segment of
+`x.domain` (`mem_segmentSet_deformDomain_iff`). -/
+def deformSegmentVertexEquiv :
+    (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).V ≃
+      (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V :=
+  Equiv.subtypeEquivRight fun _ ↦ g.mem_segmentSet_deformDomain_iff α
+
+/-- The equivalence of components sends a component of the segment of the moved domain to the
+same component of `x.domain`. -/
+@[simp]
+theorem val_deformSegmentVertexEquiv
+    (v : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).V) :
+    (g.deformSegmentVertexEquiv α v).val = v.val :=
+  (rfl)
+
+/-- The inverse equivalence of components sends a component of the segment of `x.domain` to the
+same component of the moved domain. -/
+@[simp]
+theorem val_deformSegmentVertexEquiv_symm
+    (v : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V) :
+    ((g.deformSegmentVertexEquiv α).symm v).val = v.val :=
+  (rfl)
+
+/-- **The Serre graph of the segment of a datum in the moved domain is that of the segment of
+`x.domain`**: the identity on components (`deformSegmentVertexEquiv`) and on nodes
+(`deformSegmentFlagEquiv`), keeping the side of each branch. Moving the special points changes
+neither the component that carries a flag point nor the segment of a component. -/
+def deformSegmentSerreGraphIso :
+    (serreGraph (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).data).Iso
+      (serreGraph (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).data) where
+  equivV := g.deformSegmentVertexEquiv α
+  equivE := (g.deformSegmentFlagEquiv α).prodCongr (Equiv.refl Bool)
+  map_src e := by
+    -- Both sources are, as components of `x.domain`, the component of the flag point of `e`.
+    have h₁ := (serreGraphRestrictHom x.domain.data
+      (x.domain.segmentSet (x.start α) (x.stop α))).map_src
+      ((g.deformSegmentFlagEquiv α).prodCongr (Equiv.refl Bool) e)
+    have h₂ := (serreGraphRestrictHom g.deformDomain.data
+      (g.deformDomain.segmentSet (g.deformStart α) (g.deformStop α))).map_src e
+    have h₃ : (serreGraph x.domain.data).src (e.1.val, e.2) =
+        (serreGraph g.deformDomain.data).src (e.1.val, e.2) := by
+      rw [serreGraph_src, serreGraph_src, ← Marking.specialPoint_inl x.domain.marking,
+        ← Marking.specialPoint_inl g.deformDomain.marking]
+      exact (congrArg Sigma.fst (g.specialPoint_deformDomain (.inl (e.1.val, e.2)))).symm
+    rw [serreGraphRestrictHom_mapE _ _ e] at h₂
+    rw [serreGraphRestrictHom_mapE _ _
+      ((g.deformSegmentFlagEquiv α).prodCongr (Equiv.refl Bool) e)] at h₁
+    simp only [serreGraphRestrictHom_mapV] at h₁ h₂
+    exact Subtype.val_injective (h₁.symm.trans (h₃.trans h₂))
+  map_rev _ := rfl
+
+/-- The isomorphism of Serre graphs is the identity on components. -/
+@[simp]
+theorem deformSegmentSerreGraphIso_equivV :
+    (g.deformSegmentSerreGraphIso α).equivV = g.deformSegmentVertexEquiv α :=
+  (rfl)
+
+/-- The isomorphism of Serre graphs is the identity on nodes and keeps the side of each branch. -/
+@[simp]
+theorem deformSegmentSerreGraphIso_equivE :
+    (g.deformSegmentSerreGraphIso α).equivE =
+      (g.deformSegmentFlagEquiv α).prodCongr (Equiv.refl Bool) :=
+  (rfl)
+
+/-- **The Serre graph of the segment of a datum in the moved domain, onto that of the tree of the
+curve over `x.b α`**: `deformSegmentSerreGraphIso` followed by the isomorphism of Serre graphs of
+`x.φ α` and `c.fibreTreeIso (x.b α)`. No isomorphism of trees of spheres joins the two trees,
+since moving the special points changes the cross ratios on a component. -/
+def fibreTreeSerreGraphIso :
+    (serreGraph (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).data).Iso
+      (serreGraph (α.val.2.chart.fibreTree (x.b α)).data) :=
+  (g.deformSegmentSerreGraphIso α).trans
+    ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso.toSerreGraphIso
+
+theorem fibreTreeSerreGraphIso_def :
+    g.fibreTreeSerreGraphIso α = (g.deformSegmentSerreGraphIso α).trans
+      ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso.toSerreGraphIso :=
+  (rfl)
+
+/-- On components, the isomorphism of Serre graphs onto the tree of the curve over `x.b α` is the
+component map of `x.φ α` followed by `c.fibreTreeIso (x.b α)`. -/
+@[simp]
+theorem fibreTreeSerreGraphIso_equivV :
+    (g.fibreTreeSerreGraphIso α).equivV = (g.deformSegmentVertexEquiv α).trans
+      ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso.vertexEquiv := by
+  rw [fibreTreeSerreGraphIso_def, SerreGraph.Iso.trans_equivV, deformSegmentSerreGraphIso_equivV,
+    Iso.toSerreGraphIso_equivV]
+
+/-- On branches, the isomorphism of Serre graphs onto the tree of the curve over `x.b α` is the
+branch map of `x.φ α` followed by `c.fibreTreeIso (x.b α)`. -/
+@[simp]
+theorem fibreTreeSerreGraphIso_equivE :
+    (g.fibreTreeSerreGraphIso α).equivE =
+      ((g.deformSegmentFlagEquiv α).prodCongr (Equiv.refl Bool)).trans
+        ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso.branchEquiv := by
+  rw [fibreTreeSerreGraphIso_def, SerreGraph.Iso.trans_equivE, deformSegmentSerreGraphIso_equivE,
+    Iso.toSerreGraphIso_equivE]
+
 /-! ### The gluing parameters -/
 
 /-- **The gluing parameters of the segment and of the regluing parameter** ([Pardon2016], §C.1).
@@ -165,11 +294,12 @@ the nodes of the segment of the moved domain `g.deformDomain` between `g.deformS
 `deformSegmentFlagEquiv`, `x.φ α` and `c.fibreTreeIso (x.b α)`. The gluing parameters
 `p.2.1 ∘ (c.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm` of the plumbed tree of the regluing
 parameter `p = x.reglueParam α g x'` at the image of a node `f` are those of the segment at `f`
-multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the pointwise identity that the
-hypothesis `hτ` of `StableCurve.TreeCurve.Iso.smoothing` asks for, for the segment with its
-gluing parameters multiplied by `ε⁻²`, along this map of flags. It is not that hypothesis itself,
-which is stated along the edge map of a tree isomorphism: it becomes `hτ` once a tree isomorphism
-out of the segment of the moved domain with this map on flags is given. -/
+multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the hypothesis on the gluing parameters
+of the comparison of the two smoothings along `fibreTreeSerreGraphIso`, whose map on nodes is
+this map of flags, for the segment with its gluing parameters multiplied by `ε⁻²`. It is not the
+hypothesis `hτ` of `StableCurve.TreeCurve.Iso.smoothing`, which is stated along a tree
+isomorphism: moving the special points changes their cross ratios, so in general no tree
+isomorphism has this map on flags. -/
 theorem reglueGlue_comp_edgeEquiv_symm_fibreTreeIso
     (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
     (f : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
@@ -185,6 +315,76 @@ theorem reglueGlue_comp_edgeEquiv_symm_fibreTreeIso
   simp [g.glueParam_segment_deformDomain α x', x.branchScale_sq_ne_zero α, Iso.edgeEquiv_trans]
 
 end GluingParam
+
+/-! ### The coordinates at the branches -/
+
+open GluingParam in
+variable (x) in
+/-- **The coordinates of the segment of the moved domain and of the plumbed tree correspond**
+([Pardon2016], §C.1). For all small gluing parameters `g` (`GluingParam.nearZero`), all
+auxiliary marks `x'` and every branch `e` of the segment of the moved domain `g.deformDomain`, the
+coordinate of the plumbed tree of `p = x.reglueParam α g x'` at the image of `e` under
+`fibreTreeSerreGraphIso`, the Möbius matrix of `x.branchCoord α` through `c.fibreTreeIso (x.b α)`
+followed by the translation by the node position `p.1` there, is a nonzero multiple of
+`x.fibreTreeMatrix α v * (centeredCoord e * !![ε, 0; 0, 1])`, where `v` is the component of
+`x.domain` under `e` and `ε = x.branchScale α`. This is the hypothesis `hZ` of a comparison of the
+two smoothings along `fibreTreeSerreGraphIso`, the segment taking its centred coordinates
+rescaled by `ε`. At a finite flag point `a` moved to `a'`, both coordinates are, up to a factor,
+`(z - a') / ε`; a flag point at `∞` does not move, and both are, up to a factor, `1 / (ε z)`. -/
+theorem eventually_mobiusMatrix_mul_reglueParam_eq_smul (α : A) :
+    ∀ᶠ g in nearZero x, ∀ (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
+      (e : (serreGraph (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+        (g.deformStart_lt_deformStop α)).data).E),
+      ∃ k : ℂ, k ≠ 0 ∧
+        ((x.branchCoord α).mobiusMatrix (α.val.2.chart.fibreTreeIso (x.b α))
+            ((g.fibreTreeSerreGraphIso α).equivE e) : Matrix (Fin 2) (Fin 2) ℂ) *
+          !![1, (x.reglueParam α g x').1
+            ((α.val.2.chart.fibreTreeIso (x.b α)).toIso.branchEquiv.symm
+              ((g.fibreTreeSerreGraphIso α).equivE e)); 0, 1] =
+        k • ((x.fibreTreeMatrix α ((g.deformSegmentSerreGraphIso α).equivV
+            ((serreGraph (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+              (g.deformStart_lt_deformStop α)).data).src e)) : Matrix (Fin 2) (Fin 2) ℂ) *
+          ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+              (g.deformStart_lt_deformStop α)).centeredCoord e *
+            !![(x.branchScale α : ℂ), 0; 0, 1])) := by
+  filter_upwards [eventually_centeredCoord_deformDomain x] with g hg x' e
+  obtain ⟨f, b⟩ := e
+  obtain ⟨k, hk, hM⟩ :=
+    x.exists_mobiusMatrix_branchCoord_eq_smul α (g.deformSegmentFlagEquiv α f, b)
+  refine ⟨k, hk, ?_⟩
+  have hV := ((g.deformSegmentSerreGraphIso α).map_src (f, b)).symm
+  have hσ : (α.val.2.chart.fibreTreeIso (x.b α)).toIso.branchEquiv.symm
+      (((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso.branchEquiv
+        (g.deformSegmentFlagEquiv α f, b)) =
+      (x.φ α).toIso.branchEquiv (g.deformSegmentFlagEquiv α f, b) := by
+    simp
+  have hdom : x.domainBranch α ((x.φ α).toIso.branchEquiv (g.deformSegmentFlagEquiv α f, b)) =
+      (f.val, b) := by
+    rw [domainBranch_def, Equiv.symm_apply_apply]
+    exact Prod.ext (g.val_deformSegmentFlagEquiv α f) rfl
+  -- The centred coordinates of both segments are those of the whole domains.
+  have hcX : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).centeredCoord
+      (g.deformSegmentFlagEquiv α f, b) = x.domain.centeredCoord (f.val, b) :=
+    (TrajectoryDomain.centeredCoord_segment (x.start_lt_stop α) _).trans
+      (congrArg x.domain.centeredCoord (Prod.ext (g.val_deformSegmentFlagEquiv α f) rfl))
+  have hcD : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
+      (g.deformStart_lt_deformStop α)).centeredCoord (f, b) =
+        g.deformDomain.centeredCoord (f.val, b) :=
+    TrajectoryDomain.centeredCoord_segment (g.deformStart_lt_deformStop α) _
+  rw [fibreTreeSerreGraphIso_equivE, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply,
+    Equiv.refl_apply, hM, hσ]
+  simp only [reglueParam_def]
+  rw [reglueNodePos_def, hdom, hV, deformSegmentSerreGraphIso_equivE, Equiv.prodCongr_apply,
+    Prod.map_apply, Equiv.refl_apply, serreGraph_src, hcX, hcD.trans (hg (f.val, b)).1]
+  -- `!![ε, 0; 0, 1] * !![1, ε⁻¹ s; 0, 1] = !![1, s; 0, 1] * !![ε, 0; 0, 1]`.
+  have hε : (x.branchScale α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne'
+  rw [smul_mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc]
+  congr 3
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [hε]
+  -- The two sides name the flag of `f` as a flag of `x.domain` and of `g.deformDomain`, which
+  -- has the flags of `x.domain` by the exposed body of `deformDomain`.
+  rfl
 
 end ThickenedTrajectory
 
