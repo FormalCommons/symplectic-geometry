@@ -30,7 +30,8 @@ In the namespace `TauCeti.IsManifoldBoundaryPair`:
   says that the stalk map of `orientationSheafRestrictMap` at `y`, read in local homology and
   followed by the map `Hₙ(Y, Y ∖ {y}; k) ⟶ Hₙ(N, N ∖ {y}; k)` of the inclusion, is the reading
   of the stalk of the orientation sheaf of `N` in local homology.
-* `isIso_localHomologyMap_inclusion`: that map of the inclusion is an isomorphism.
+* `isIso_localHomologyMap_inclusion`: that map of the inclusion is an isomorphism, a case of Tau
+  Ceti's `TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp`.
 * `orientationSheafRestrictMap_germ_eq_of_singularHomologyMap`: if the germ at `y` of a section
   `s` of the orientation sheaf of `N`, read in `Hₙ(N, N ∖ {y}; k)`, is the image of a class
   `α ∈ Hₙ(Y, P; k)` with `y ∉ P`, then the stalk at `y` of the image of `s` under the restriction
@@ -39,8 +40,7 @@ In the namespace `TauCeti.IsManifoldBoundaryPair`:
 The proof composes the stalk lemma above with the isomorphism of local homology of the open
 embedding `Y° → Y` and the map of the inclusion, whose composite is the isomorphism of local
 homology of the open embedding `Y° → N`
-(`localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_inclusion`, by
-`TauCeti.localHomologyMap_comp`).
+(`TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_of_comp`).
 
 ## References
 
@@ -61,28 +61,6 @@ variable (k : Type w) [Ring k] {X : Type w} [TopologicalSpace X] {Y B : Set X} [
   [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   [ChartedSpace H N]
 
-/-- For `y` in the manifold interior `Y°` of `Y`, the isomorphism of local homology of the open
-embedding `Y° → Y`, followed by the map of local homology of the inclusion `Y → N`, is the
-isomorphism of local homology of the open embedding `Y° → N`. -/
-theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_inclusion
-    (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
-    (y : letI := h.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
-    (d : ℕ) :
-    letI := h.chartedSpace
-    (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-        ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
-        d).hom ≫
-      TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hYN)
-        (ContinuousMap.preimage_inclusion_singleton hYN y.val).subset d =
-    (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
-      (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph y d).hom := by
-  let := h.chartedSpace
-  rw [localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _
-      (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen),
-    localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom,
-    localHomologyMap_comp]
-  exact localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ d
-
 /-- At a point `y` of the manifold interior `Y°` of `Y`, the map
 `H_d(Y, Y ∖ {y}; k) ⟶ H_d(N, N ∖ {y}; k)` of local homology induced by the inclusion `Y → N` is an
 isomorphism, by excision: `Y ∖ B` is an open neighbourhood of `y` in both. -/
@@ -91,14 +69,11 @@ theorem isIso_localHomologyMap_inclusion (h : IsManifoldBoundaryPair Y B n)
     (y : letI := h.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
     (d : ℕ) :
     IsIso (TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hYN)
-      (ContinuousMap.preimage_inclusion_singleton hYN y.val).subset d) := by
-  let := h.chartedSpace
-  rw [← Iso.inv_hom_id_assoc (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-      ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y d)
-      (TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hYN)
-        (ContinuousMap.preimage_inclusion_singleton hYN y.val).subset d),
-    localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_inclusion k h hYN hopen y]
-  exact IsIso.comp_isIso' (Iso.isIso_inv _) (Iso.isIso_hom _)
+      (ContinuousMap.preimage_inclusion_singleton hYN y.val).subset d) :=
+  letI := h.chartedSpace
+  isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp _ (ContinuousMap.subtypeVal _)
+    ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y)
+    (ContinuousMap.inclusion hYN) (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen) y _ d
 
 /-- **The restriction map of orientation sheaves on the stalk at an interior point, through the
 inclusion.** Let `y` be a point of the manifold interior `Y°` of `(Y, B)`. Read the stalk at `y` of
@@ -142,23 +117,20 @@ stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom_comp_
     ((TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hj y (finrank ℝ E)).hom ≫
       TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hYN)
         (ContinuousMap.preimage_inclusion_singleton hYN y.val).subset (finrank ℝ E))
-  -- the change of degree commutes with the isomorphism of local homology of `Y° → Y`
-  have hnat : ∀ {d d' : ℕ} (e : d = d') {Z : ModuleCat.{w} k}
-      (ψ : TauCeti.localHomology (ModuleCat.of k k) ({y.val} : Set Y) d' ⟶ Z),
-      eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _)) e) ≫
-        (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hj y d').hom ≫ ψ =
-      (TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hj y d).hom ≫
-        eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y.val} : Set Y)) e) ≫ ψ := by
-    intro d d' e Z ψ
-    subst e
-    simp
-  rw [hnat hd, Iso.inv_hom_id_assoc] at key
+  rw [← eqToHom_naturality_assoc (fun d ↦ (TauCeti.localHomologyIsoOfIsOpenEmbedding
+    (ModuleCat.of k k) hj y d).hom) hd, Iso.inv_hom_id_assoc] at key
   refine key.trans ?_
-  rw [localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_inclusion k h hYN hopen y]
-  -- `erw`: the composite keeps as its target the point `ContinuousMap.inclusion hYN y` of the
-  -- map of the inclusion, which is the point `(inclusion ∘ val) y` of the isomorphism of `Y° → N`
-  -- only by unfolding
-  erw [Iso.inv_hom_id, Category.comp_id]
+  congr 1
+  rw [localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ _
+    (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen)]
+  refine (Iso.inv_comp_eq _).2 ?_
+  -- `exact`: the map of the inclusion lands at the point `ContinuousMap.inclusion hYN y`, which is
+  -- the point `(inclusion ∘ val) y` of the isomorphism of `Y° → N` only by unfolding, and the
+  -- `eqToHom` between the two is then the identity
+  exact (localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_of_comp _
+    (j := ContinuousMap.subtypeVal _) hj (ContinuousMap.inclusion hYN)
+    (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen) y _ _).trans
+    (Category.comp_id _).symm
 
 /-- **The restriction map of orientation sheaves on a germ that comes from a class of `Y`.** Let
 `y` be a point of the manifold interior `Y°` of `(Y, B)`, `P` a subset of `Y` that does not
