@@ -72,6 +72,14 @@ the matrix that changes coordinates from one to the other has a large corner ent
 a small radius, so it moves the small disc at the first branch off the disc at the second
 (`Matrix.lt_norm_mulVec_of_norm_le`).
 
+Radii that fit some coordinates and special points still fit, once halved, all nearby coordinates
+and special points, with any gluing parameters below the squares of the halved radii
+(`TreeCurve.NeckDiscs.eventually_neckDiscs_half`). The determinants and the conditions on the
+special points are open conditions, of which there are finitely many. For the disjointness, a
+closed disc of radius `r f / 2` in nearby coordinates lies in the open disc of radius `r f` in the
+old ones (`Matrix.eventually_norm_mulVec_lt_of_norm_le`); so the disjointness in the old
+coordinates carries over.
+
 Two components in one class of the curve smoothed at the nodes where `τ f ≠ 0` are joined by a
 path in the tree that crosses only such nodes (`FlagPairData.contractClass_eq_iff`), whose branch
 matrices have determinant `-τ f * (det (Z e) * det (Z e')) ≠ 0` (`TreeCurve.det_branchMatrix`,
@@ -104,6 +112,9 @@ disc of the same radius, so they differ (`Matrix.det_ne_zero_of_norm_mulVec_lt`)
   distinct on each component, some radii fit all gluing parameters near `0`.
 * `TreeCurve.NeckDiscs.mul_dilation`: in the coordinates `Z e * !![c, 0; 0, 1]`, the radii
   divided by `‖c‖` fit.
+* `TreeCurve.NeckDiscs.eventually_neckDiscs_half`: for coordinates and vectors of the special
+  points near ones that radii `r` fit, the radii `r / 2` fit all gluing parameters below their
+  squares.
 * `TreeCurve.NeckDiscs.norm_lt_transitionMatrix_mulVec_of_crosses`,
   `TreeCurve.NeckDiscs.eq_or_norm_lt_transitionMatrix_mulVec`: along a path in the tree, the
   transition matrix sends the points outside the core at the last neck into the disc at the first
@@ -352,6 +363,51 @@ theorem mul_dilation (h : C.NeckDiscs Z y τ r) {c : ℂ} (hc : c ≠ 0) {τ' : 
   · simp only [Matrix.adjugate_mul_dilation_mulVec, Matrix.cons_val_zero, Matrix.cons_val_one]
       at hv' ⊢
     exact (hmul _ _).trans_lt (h.lt_norm_of_norm_le e e' hf he v hv (hv'.trans (hmul _ _)))
+
+/-- **Small moves at half the radii.** If radii `r` fit the coordinates `Z` and the vectors `y`
+of the special points, then for all coordinates `Z'` near `Z` and vectors `y'` near `y`, the
+radii `r f / 2` fit `Z'`, `y'` and all gluing parameters `τ'` with `‖τ' f‖ < (r f / 2) ^ 2`.
+In the coordinates `Z' e` near `Z e`, the closed disc of radius `r f / 2` lies in the open disc
+of radius `r f` in the coordinates `Z e` (`Matrix.eventually_norm_mulVec_lt_of_norm_le`). -/
+theorem eventually_neckDiscs_half [Finite L] (h : C.NeckDiscs Z y τ r) :
+    ∀ᶠ p in 𝓝 (Z, y), ∀ τ' : C.Flag → ℂ, (∀ f, ‖τ' f‖ < (r f / 2) ^ 2) →
+      C.NeckDiscs p.1 p.2 τ' fun f ↦ r f / 2 := by
+  have hZ : ∀ e, Continuous fun p : ((serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) ×
+      (C.Flag × Bool ⊕ L → Fin 2 → ℂ) ↦ p.1 e := fun e ↦ (continuous_apply e).comp continuous_fst
+  have hdet : ∀ᶠ p in 𝓝 (Z, y), ∀ e, (p.1 e).det ≠ 0 :=
+    eventually_all.2 fun e ↦ ((hZ e).matrix_det.tendsto (Z, y)).eventually_ne (h.det_ne_zero e)
+  -- A closed disc of radius `r f / 2` in the new coordinates lies in the open disc of radius
+  -- `r f` in the old ones.
+  have hdisc : ∀ᶠ p in 𝓝 (Z, y), ∀ e (v : Fin 2 → ℂ), v ≠ 0 →
+      ‖((p.1 e).adjugate *ᵥ v) 0‖ ≤ r e.1 / 2 * ‖((p.1 e).adjugate *ᵥ v) 1‖ →
+        ‖((Z e).adjugate *ᵥ v) 0‖ < r e.1 * ‖((Z e).adjugate *ᵥ v) 1‖ := by
+    refine eventually_all.2 fun e ↦ ((hZ e).matrix_adjugate.tendsto (Z, y)).eventually
+      (p := fun A ↦ ∀ v : Fin 2 → ℂ, v ≠ 0 → ‖(A *ᵥ v) 0‖ ≤ r e.1 / 2 * ‖(A *ᵥ v) 1‖ →
+        ‖((Z e).adjugate *ᵥ v) 0‖ < r e.1 * ‖((Z e).adjugate *ᵥ v) 1‖) ?_
+    refine Matrix.eventually_norm_mulVec_lt_of_norm_le ?_ (half_pos (h.pos e.1)).le
+      (half_lt_self (h.pos e.1))
+    rw [Matrix.det_adjugate, Fintype.card_fin, pow_one]
+    exact h.det_ne_zero e
+  -- The other special points stay outside the closed discs of radius `r f / 2`.
+  have hlt : ∀ᶠ p in 𝓝 (Z, y), ∀ (e : (serreGraph C.data).E) (q : C.Flag × Bool ⊕ L),
+      (C.marking.specialPoint q).1 = (C.marking.specialPoint (.inl e)).1 → q ≠ .inl e →
+        r e.1 / 2 * ‖((p.1 e).adjugate *ᵥ p.2 q) 1‖ < ‖((p.1 e).adjugate *ᵥ p.2 q) 0‖ := by
+    refine eventually_all.2 fun e ↦ eventually_all.2 fun q ↦ ?_
+    by_cases hq : (C.marking.specialPoint q).1 = (C.marking.specialPoint (.inl e)).1 ∧
+        q ≠ .inl e
+    · have hc := (hZ e).matrix_adjugate.matrix_mulVec ((continuous_apply q).comp continuous_snd)
+      have h₀ : r e.1 / 2 * ‖((Z e).adjugate *ᵥ y q) 1‖ < ‖((Z e).adjugate *ᵥ y q) 0‖ :=
+        (mul_le_mul_of_nonneg_right (half_le_self (h.pos e.1).le) (norm_nonneg _)).trans_lt
+          (h.lt_norm e q hq.1 hq.2)
+      filter_upwards [(isOpen_lt (continuous_const.mul ((continuous_apply 1).comp hc).norm)
+        ((continuous_apply 0).comp hc).norm).mem_nhds h₀] with p hp _ _ using hp
+    · exact Eventually.of_forall fun _ h₁ h₂ ↦ absurd ⟨h₁, h₂⟩ hq
+  filter_upwards [hdet, hdisc, hlt] with p hdet hdisc hlt τ' hτ'
+  refine ⟨hdet, fun f ↦ half_pos (h.pos f), hτ', hlt, fun e e' hf he v hv hle ↦ ?_⟩
+  -- Pass to the open disc of radius `r` at `e` in the old coordinates, use the disjointness
+  -- there, and come back at `e'` the same way.
+  refine not_le.1 fun hle' ↦ lt_asymm (hdisc e' v hv hle') ?_
+  exact h.lt_norm_of_norm_le e e' hf he v hv (hdisc e v hv hle).le
 
 end NeckDiscs
 
