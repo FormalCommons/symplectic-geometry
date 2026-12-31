@@ -15,6 +15,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.L
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 import TauCeti.Algebra.Module.Equiv.Basic
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Naturality, associativity and commutativity of the cross identification of orientation lines
@@ -644,8 +645,8 @@ theorem baseChangeOrientationModuleCrossEquiv_symm_trans_rTensor (f : E ≃ₗ[�
       (f.prodCongr (LinearEquiv.refl ℝ F)).orientationModuleEquiv.baseChange ℤ k _ _ ≪≫ₗ
         (baseChangeOrientationModuleCrossEquiv k E' F).symm := by
   rw [← baseChangeOrientationModuleCrossEquiv_symm_trans_congr,
-    LinearEquiv.orientationModuleEquiv_refl, ← LinearEquiv.one_eq_refl,
-    LinearEquiv.baseChange_one, LinearEquiv.one_eq_refl, ← LinearEquiv.rTensor_trans_lTensor,
+    LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
+    ← LinearEquiv.rTensor_trans_lTensor,
     LinearEquiv.lTensor_refl, LinearEquiv.trans_refl]
 
 variable (k) in
@@ -658,8 +659,8 @@ theorem baseChangeOrientationModuleCrossEquiv_symm_trans_lTensor (g : F ≃ₗ[�
       ((LinearEquiv.refl ℝ E).prodCongr g).orientationModuleEquiv.baseChange ℤ k _ _ ≪≫ₗ
         (baseChangeOrientationModuleCrossEquiv k E F').symm := by
   rw [← baseChangeOrientationModuleCrossEquiv_symm_trans_congr,
-    LinearEquiv.orientationModuleEquiv_refl, ← LinearEquiv.one_eq_refl,
-    LinearEquiv.baseChange_one, LinearEquiv.one_eq_refl, ← LinearEquiv.rTensor_trans_lTensor,
+    LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
+    ← LinearEquiv.rTensor_trans_lTensor,
     LinearEquiv.rTensor_refl, LinearEquiv.refl_trans]
 
 variable (k) in
