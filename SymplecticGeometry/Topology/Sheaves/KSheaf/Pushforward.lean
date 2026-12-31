@@ -55,6 +55,9 @@ along `e.symm` is that at `e.symm(K)`; these compact sets are equal
 (`TopologicalSpace.Compacts.properPreimage_eq_map_symm`), and
 `TopCat.KPresheaf.pushforwardIsoPullbackSymm` is the resulting natural isomorphism. Its components,
 and those of `pushforwardEq`, are maps of the K-presheaf along equalities of compact sets.
+In a linear category, pushforward commutes with scalar multiplication of maps
+(`TopCat.KPresheaf.pushforward_map_smul`), as Tau Ceti's `TopCat.KPresheaf.pullback_map_smul`
+says for pullback; its proof is the same.
 
 ## Main definitions
 
@@ -80,6 +83,14 @@ open CategoryTheory Limits Opposite TopologicalSpace
 namespace TopCat.KPresheaf
 
 variable {A : Type u} [Category.{v} A] {X Y Z : TopCat.{w}}
+
+/-- The pushforward of K-presheaves along a proper map commutes with scalar multiplication of
+maps, in a linear category. -/
+@[simp]
+theorem pushforward_map_smul {R : Type*} [Semiring R] [Preadditive A] [Linear R A] {f : X ⟶ Y}
+    (pf : IsProperMap f) {P Q : KPresheaf A X} (r : R) (φ : P ⟶ Q) :
+    (pushforward f pf).map (r • φ) = r • (pushforward f pf).map φ :=
+  NatTrans.ext (funext fun _ ↦ rfl)
 
 /-- **Pushforward of K-presheaves along a composite.** For proper maps `f : X ⟶ Y` and
 `g : Y ⟶ Z`, pushing a K-presheaf forward along `f` and then along `g` is pushing it forward along

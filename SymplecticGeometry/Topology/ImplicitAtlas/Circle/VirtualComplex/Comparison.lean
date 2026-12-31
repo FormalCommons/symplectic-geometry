@@ -18,6 +18,7 @@ public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
+import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Cone
 
@@ -474,11 +475,9 @@ theorem partialVirtualComplexArrow_comp_partialComparison
         (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
           (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
           (𝒜.partialVirtualComplexArrow k hΓ d hII' hI'J' hJ'J hJB) := by
-  rw [partialVirtualComplexArrow_def, Core.partialVirtualComplexArrow_def, Linear.smul_comp,
+  rw [partialVirtualComplexArrow_def, Core.partialVirtualComplexArrow_def,
+    TopCat.KPresheaf.pushforward_map_smul, Linear.smul_comp, Linear.comp_smul,
     partialVirtualComplexMap_comp_partialComparison]
-  ext K : 2
-  simp only [NatTrans.app_smul, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
-    Linear.comp_smul]
 
 
 /-! ### The comparison map of the relative equivariant virtual complexes -/
@@ -938,10 +937,8 @@ theorem boundaryPartialComplexArrow_comp_boundaryPartialComparison
           (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
           (𝒜.boundaryPartialComplexArrow k hΓ hII' hI'J' hJ'J hJB) := by
   rw [boundaryPartialComplexArrow_def, ImplicitAtlasWithBoundary.boundaryPartialComplexArrow_def,
-    Linear.smul_comp, boundaryPartialComplexMap_comp_boundaryPartialComparison]
-  ext K : 2
-  simp only [NatTrans.app_smul, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
-    Linear.comp_smul]
+    TopCat.KPresheaf.pushforward_map_smul, Linear.smul_comp, Linear.comp_smul,
+    boundaryPartialComplexMap_comp_boundaryPartialComparison]
 
 end Boundary
 
