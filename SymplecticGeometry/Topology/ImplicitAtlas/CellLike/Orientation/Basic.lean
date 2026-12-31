@@ -786,7 +786,7 @@ theorem pullback_map_restrictNormalIso_hom_comp_pullbackPushforwardBaseChangeIso
             (orientationSheaf k ((σ.restrictAtlas s).regLocus I)
               (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I))))) ≫
       (Sheaf.pullback (ModuleCat.{u} k) f).map (o.restrictNormalPushforwardIso s I t).hom :=
-  Sheaf.pushforward_map_pullback_map_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app _ _ _ hf _
+  Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_naturality _ _ _ hf _
     (congrArg Iso.hom (o.pushforward_mapIso_restrictNormalIso s I t))
 
 /-- The coherence of the transports in `restrictNormalIso_coboundary`, for any sheaf `G` on the

@@ -214,8 +214,7 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`.
 * `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso`: the base change isomorphism of a
   commutative square whose horizontal maps are isomorphisms `H` and `H'` of spaces, and
-  `pushforward_map_pullback_map_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app` for the
-  naturality of its inverse.
+  `pullbackPushforwardBaseChangeIsoOfIso_inv_naturality` for the naturality of its inverse.
 * `TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app_pullback_obj`: for such a square, the
   isomorphism `H'.inv^* ≅ H'.hom_*` at `f'^* G` through that for `H` and the base change morphism
   of the square, and
@@ -654,7 +653,7 @@ theorem pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIsoO
 horizontal maps are isomorphisms, at a morphism `α : F ⟶ G` of sheaves on `Y'`, with any
 morphism `β` equal to `H_*` of `α` in its place on the right. -/
 @[reassoc]
-theorem pushforward_map_pullback_map_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
+theorem pullbackPushforwardBaseChangeIsoOfIso_inv_naturality
     (h : f' ≫ H.hom = H'.hom ≫ f) {F G : Y'.Sheaf A} (α : F ⟶ G)
     {β : (pushforward A H.hom).obj F ⟶ (pushforward A H.hom).obj G}
     (hβ : (pushforward A H.hom).map α = β) :

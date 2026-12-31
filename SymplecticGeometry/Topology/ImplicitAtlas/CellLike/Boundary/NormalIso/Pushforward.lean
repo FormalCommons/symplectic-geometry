@@ -39,7 +39,7 @@ compared with those of `σ` (`pushforward_map_regStratumBoundaryMap_boundaryStra
 The definition and the last lemma follow `Orientation.restrictNormalPushforwardIso` and
 `Orientation.pullback_map_restrictNormalIso_hom_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`
 of `CellLike/Orientation/Basic.lean`; both lemmas are instances of
-`TopCat.Sheaf.pushforward_map_pullback_map_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`.
+`TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_naturality`.
 Unlike `restrictNormalIso`, `boundaryNormalIso` is not defined as a preimage under the
 pushforward, so `pushforward_mapIso_boundaryNormalIso` is proved through the adjunction
 `φ^* ⊣ φ_*`. Its steps
@@ -273,7 +273,7 @@ theorem pullback_map_boundaryNormalIso_hom_comp_pullbackPushforwardBaseChangeIso
               (modelWithCornersHalfSpaceOrSelf
                 (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))))) ≫
       (Sheaf.pullback (ModuleCat.{u} k) f).map (o.boundaryNormalPushforwardIso I s).hom :=
-  Sheaf.pushforward_map_pullback_map_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app _ _ _ hf _
+  Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_naturality _ _ _ hf _
     (congrArg Iso.hom (o.pushforward_mapIso_boundaryNormalIso I s))
 
 end Orientation
