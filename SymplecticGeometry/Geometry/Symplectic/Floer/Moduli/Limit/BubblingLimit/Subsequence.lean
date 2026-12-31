@@ -436,11 +436,11 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
   -- further subsequence `χ₂`.
   obtain ⟨χ₂, hχ₂, hplace⟩ := exists_strictMono_forall_isLevelOrNeckLimit_compStrictMono
     (ℓ := fun j ↦ ℓ (lev j).1 (lev j).2) (Zs := fun j ↦ Z (lev j).1 (lev j).2)
-    (m := fun j ↦ m (lev j).1 (lev j).2) H.toLimits TF fun j z χ hχ ↦
+    (m := fun j ↦ m (lev j).1 (lev j).2) H.toLimits TF fun j z χ hχ _ _ _ hpar hidx _ hY hYz _ hq ↦
       have hT := ((TF j z).isBubblingTree_compStrictMono_iff hχ
         (IsConvergentRoot.comp_strictMono hχ)).2 (hTF j z)
       (Hroot j ((H.η'_lt j).trans_le (min_le_right _ _)) (H.strictMono.comp hχ) z.property _
-        hT.isBalanced hT.isAttached).2
+        hT.isBalanced hT.isAttached).2 hpar hidx (fun l ↦ ⟨hYz l, hY l⟩) hq
   have hHχ₂ : StrictMono fun ν ↦ H.ψ (χ₂ ν) := H.strictMono.comp hχ₂
   -- A root component whose lifted point of attachment lies in `Q` is attached at a point of the
   -- image of `Q` in the cylinder.

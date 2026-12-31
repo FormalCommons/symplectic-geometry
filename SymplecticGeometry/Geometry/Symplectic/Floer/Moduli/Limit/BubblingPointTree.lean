@@ -55,7 +55,7 @@ and the points of the components read at the levels of `T`, along the composite 
 
 The trees of the components are for the structure `σ.J (L l).b₀`, and `T` for
 `σ.J (ℓ.curve z.1)`; these agree by
-`Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_cylinderCoord_eq`
+`Trajectory.SphereBubbleTreeLimit.b₀_eq_curve_of_isAttachmentLift`
 (`SphereBubbleTree/SimplexPoint.lean`). The energies of the spheres of `T` add up to the mass
 `m z` by the field `eq_sum_energy` of `TauCeti.SmoothTwoForm.BubbleTreeSpheres`
 (`BubbleTreeEnergy.lean`).
@@ -380,8 +380,9 @@ Let `η < η₁`, `χ` a subsequence, `z ∈ Z` and `T` a tree of spheres of the
 `u_{χ k}` at `z`, balanced for `η`, stable and with attached spheres. Let `a l k`, for `l` in a
 finite type, be sphere components of `x k` with no parent, pairwise distinct for each `k`,
 attached to the cylinder `i k` at points with the coordinates `(c_k + s, t)` for some
-`y l k = (s, t')` with `t` the class of `t'`, where `y l k → z`, and whose values at their node
-toward the cylinder tend to `q l`. Let `L l` be a limit of the components `a l (χ k)`, and let
+`y l k = (s, t')` with `t` the class of `t'`, where `y l k → z`
+(`TrajectoryDomain.IsAttachmentLift`), and whose values at their node toward the cylinder tend to
+`q l`. Let `L l` be a limit of the components `a l (χ k)`, and let
 `P` be a predicate on the components. Let each component `l` with `P l` have a tree `S l` of
 attached, smooth, `σ.J (L l).b₀`-holomorphic spheres `V l` whose root sphere takes the value
 `q l` at `∞`, on which every level with a constant sphere has at least two children, whose
@@ -449,10 +450,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (∀ k, Injective (a · k)) →
       (∀ l k, (x k).domain.parent (a l k) = none) →
       (∀ l k, (x k).domain.attachedIndex (a l k) = i k) →
-      ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ l k, OnePoint.cylinderCoord
-        ((x k).domain.attachmentPoint (a l k)) =
-          (c k + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
-      (∀ l, Tendsto (y l) atTop (𝓝 z)) →
+      ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄,
+      (∀ l, TrajectoryDomain.IsAttachmentLift (fun k ↦ (x k).domain) (a l) c z (y l)) →
       ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x k).sphereMap (a l k).property
         (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2) atTop (𝓝 (q l))) →
       ∀ ⦃δ : ℝ⦄ ⦃η' : κ → ℝ⦄ ⦃g : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄
@@ -503,18 +502,18 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot he he_inj hZ hvper hvint
       hm hv
-  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy hyz q hq δ η' g L Φ
+  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
     α W P S V hS hS0 ↦ ?_⟩
   -- The components, given for every `k`, are taken along `χ`.
   have H' := (H hη hχ hz T hT.isBalanced hT.isAttached).2
   obtain ⟨φ₁, hφ₁, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', hp', hpar', hval, hneck⟩ :=
     H' (a := fun l k ↦ a l (χ k)) (fun k ↦ ha (χ k))
       (fun l k ↦ hpar l (χ k)) (fun l k ↦ hidx l (χ k)) (y := fun l k ↦ y l (χ k))
-      (fun l k ↦ hy l (χ k)) (fun l ↦ (hyz l).comp hχ.tendsto_atTop)
+      (fun l ↦ (hy l).comp_strictMono hχ)
       (fun l ↦ (hq l).comp hχ.tendsto_atTop)
   -- The trees of the components are for the structure of the limit cylinder at `z`.
   have hb₀ (l : κ) : (L l).b₀ = ℓ.curve z.1 :=
-    (L l).b₀_eq_curve_of_cylinderCoord_eq hχ.tendsto_atTop (hidx l) (hy l) (hyz l) hℓ
+    (L l).b₀_eq_curve_of_isAttachmentLift hχ.tendsto_atTop (hidx l) (hy l) hℓ
   choose hV hVW hVΦ using hS
   let ιn : ↑t ⊕ ↑r → κ := Sum.elim (fun a ↦ a.val.val) fun a ↦ a.val
   -- The level data and the neck data of the components that have a tree.
@@ -681,10 +680,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
       (∀ k, Injective (a · k)) →
       (∀ l k, (x k).domain.parent (a l k) = none) →
       (∀ l k, (x k).domain.attachedIndex (a l k) = i k) →
-      ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ l k, OnePoint.cylinderCoord
-        ((x k).domain.attachmentPoint (a l k)) =
-          (c k + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
-      (∀ l, Tendsto (y l) atTop (𝓝 z)) →
+      ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄,
+      (∀ l, TrajectoryDomain.IsAttachmentLift (fun k ↦ (x k).domain) (a l) c z (y l)) →
       ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x k).sphereMap (a l k).property
         (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2) atTop (𝓝 (q l))) →
       ∀ ⦃δ : ℝ⦄ ⦃η' : κ → ℝ⦄ ⦃g : κ → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ⦄
@@ -715,11 +712,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
             R.IsConstRescaledLevel U φ (T.IsLevelOrNeckPoint fun l ν ↦ y l (χ ν)) X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none he he_inj hℓ hZ hvper hvint hm hv
-  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy hyz q hq δ η' g L Φ
+  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
     α W P S V hS hS0 ↦ ?_⟩
   obtain ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, _, j₁, _, _, l₁, _, _, _, _, ι₁, _, n₂, _, _,
       l₂, _, _, _, _, ι₂, hιT, hιS, h₁, hw₂, h₂, hcov⟩ :=
-    H hη hχ hz T hT ha hpar hidx hy hyz hq L hS hS0
+    H hη hχ hz T hT ha hpar hidx hy hq L hS hS0
   refine ⟨R, U, hR, hEn, hsame, hsum, φ, hφ, ιT, ιS, hιT, hιS, fun X ↦ ?_⟩
   rcases hcov X with h | h | ⟨k, x, rfl⟩ | ⟨k, x, rfl⟩
   · exact .inl h
