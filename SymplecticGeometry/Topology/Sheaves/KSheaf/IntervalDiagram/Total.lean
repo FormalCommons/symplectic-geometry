@@ -49,7 +49,8 @@ continuous map.
   along `f` (Mathlib's `TopCat.KPresheaf.pushforward`) is the pushforward of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities. It is
   natural in the diagram
-  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`), and a map
+  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`, and in
+  conjugated form `pushforward_map_intervalDiagramTotalMap`), and a map
   of flag totals out of the pushed-forward diagram, on the pushforward of the inclusion of a
   vertex, is the component at that vertex (`pushforward_map_intervalDiagramTotalVertexι_comp`).
   The map out of the flag total of the pushed-forward diagram induced by a compatible family of
@@ -435,6 +436,18 @@ theorem intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwar
       (intervalDiagramTotalPushforwardIso f pf D N).hom ≫
         (pushforward f pf).map (intervalDiagramTotalMap N φ) :=
   intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPrecompIso_hom _ D N φ
+
+/-- The pushforward along `f` of the map of flag totals of a map `φ : D ⟶ D'` of interval diagrams
+on `X` is, through the identifications of the pushforwards of the flag totals with the flag totals
+of the pushed-forward diagrams, the map of flag totals of `φ` whiskered by the pushforward. -/
+theorem pushforward_map_intervalDiagramTotalMap
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D ⟶ D') :
+    (pushforward f pf).map (intervalDiagramTotalMap N φ) =
+      (intervalDiagramTotalPushforwardIso f pf D N).inv ≫
+        intervalDiagramTotalMap N (Functor.whiskerRight φ (pushforward f pf)) ≫
+        (intervalDiagramTotalPushforwardIso f pf D' N).hom := by
+  rw [Iso.eq_inv_comp,
+    intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom]
 
 /-- The map out of the flag total of the diagram `D` pushed forward along `f`, induced on a compact
 set `K` of `Y` by a compatible family of maps, is the map out of the flag total of `D` induced on

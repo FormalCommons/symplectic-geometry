@@ -106,13 +106,15 @@ variable {Y : TopCat.{u}} [MulAction Circle Y] [ContinuousSMul Circle Y]
 /-- The **orbit map** of a point `v` of a space with a continuous action of the circle: the map
 `u ↦ AddCircle.toCircle u • v` from the universe lift of the model circle to `Y`. -/
 def circleOrbitMap (v : Y) : TopCat.uliftFunctor.{u}.obj (TopCat.of circle) ⟶ Y :=
-  TopCat.ofHom ⟨fun u ↦ AddCircle.toCircle u.down • v,
-    ((AddCircle.continuous_toCircle.comp continuous_uliftDown).smul continuous_const)⟩
+  TopCat.ofHom ⟨fun u ↦ AddCircle.toCircle ((TopCat.of circle).uliftFunctorObjHomeo.symm u) • v,
+    ((AddCircle.continuous_toCircle.comp
+      (TopCat.of circle).uliftFunctorObjHomeo.symm.continuous).smul continuous_const)⟩
 
-/-- The orbit map of `v` sends `u` to `AddCircle.toCircle u.down • v`. -/
+/-- The orbit map of `v` sends a point `u` of the lifted circle to `AddCircle.toCircle x • v`, where
+`x` is the point of the model circle whose lift is `u`. -/
 @[simp]
 theorem circleOrbitMap_apply (v : Y) (u : TopCat.uliftFunctor.{u}.obj (TopCat.of circle)) :
-    circleOrbitMap v u = AddCircle.toCircle u.down • v :=
+    circleOrbitMap v u = AddCircle.toCircle ((TopCat.of circle).uliftFunctorObjHomeo.symm u) • v :=
   (rfl)
 
 /-- The orbit map of `f v`, for a continuous equivariant map `f`, is the orbit map of `v` followed
@@ -154,7 +156,8 @@ theorem orbitCycle_ulift_int_apply {X : TopCat.{0}} [MulAction Circle X] [Contin
     (v : X) (w : circle.orientation ⊤) :
     orbitCycle X (ULift.{0} ℤ) v w =
       ((singularChains (ULift.{0} ℤ)).map (TopCat.ofHom
-        ⟨fun u ↦ AddCircle.toCircle u • v, AddCircle.continuous_toCircle.smul continuous_const⟩)).f
+        ⟨fun u : circle ↦ AddCircle.toCircle u • v,
+          AddCircle.continuous_toCircle.smul continuous_const⟩)).f
         1 (circle.fundamentalSingularChain ⊤ w) := by
   rw [orbitCycle_apply]
   -- Both sides are additive in the chain of the model circle; compare them on simplices.
@@ -162,7 +165,7 @@ theorem orbitCycle_ulift_int_apply {X : TopCat.{0}} [MulAction Circle X] [Contin
     (f := (((singularChains (ULift.{0} ℤ)).map (circleOrbitMap v)).f 1).hom.toAddMonoidHom.comp
       (TopCat.uliftIntCastChainsHom.{0, 0} (ULift.{0} ℤ) (TopCat.of circle) 1))
     (g := (((singularChains (ULift.{0} ℤ)).map (TopCat.ofHom
-      ⟨fun u ↦ AddCircle.toCircle u • v,
+      ⟨fun u : circle ↦ AddCircle.toCircle u • v,
         AddCircle.continuous_toCircle.smul continuous_const⟩)).f 1).hom.toAddMonoidHom)
     (fun s ↦ by
       simp only [AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe,
@@ -170,14 +173,7 @@ theorem orbitCycle_ulift_int_apply {X : TopCat.{0}} [MulAction Circle X] [Contin
       congr 1
       apply (X.toSSetObjEquiv _).injective
       refine ContinuousMap.ext fun x ↦ ?_
-      rw [TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply,
-        circleOrbitMap_apply, TopCat.toSSetUliftIso_inv_app_apply, Equiv.apply_symm_apply,
-        ContinuousMap.comp_apply, Equiv.symm_apply_apply,
-        TauCeti.TopCat.toSSetObjEquiv_toSSet_map_app, ContinuousMap.comp_apply]
-      -- Both sides are `AddCircle.toCircle` at the point of the simplex, acting on `v`: on the
-      -- left that point is lifted along `TopCat.uliftFunctorObjHomeo`, which is `ULift.up`, and
-      -- lowered again.
-      rfl)
+      simp)
   exact DFunLike.congr_fun h _
 
 /-- The singular chain of the orbit of `v` is a cycle. -/
@@ -298,17 +294,20 @@ variable {v v' : Y}
 `(t, u) ↦ AddCircle.toCircle u • γ t` from the orbit map of `v` to that of `v'`. -/
 def circleOrbitHomotopy (γ : Path v v') :
     TopCat.Homotopy (circleOrbitMap v) (circleOrbitMap v') where
-  toFun p := AddCircle.toCircle p.2.down • γ p.1
+  toFun p := AddCircle.toCircle ((TopCat.of circle).uliftFunctorObjHomeo.symm p.2) • γ p.1
   continuous_toFun := (AddCircle.continuous_toCircle.comp
-    (continuous_uliftDown.comp continuous_snd)).smul (γ.continuous.comp continuous_fst)
+    ((TopCat.of circle).uliftFunctorObjHomeo.symm.continuous.comp continuous_snd)).smul
+      (γ.continuous.comp continuous_fst)
   map_zero_left u := by simp
   map_one_left u := by simp
 
-/-- The homotopy of orbit maps along `γ` sends `(t, u)` to `AddCircle.toCircle u.down • γ t`. -/
+/-- The homotopy of orbit maps along `γ` sends `(t, u)` to `AddCircle.toCircle x • γ t`, where `x`
+is the point of the model circle whose lift is `u`. -/
 @[simp]
 theorem circleOrbitHomotopy_apply (γ : Path v v')
     (p : unitInterval × TopCat.uliftFunctor.{u}.obj (TopCat.of circle)) :
-    circleOrbitHomotopy γ p = AddCircle.toCircle p.2.down • γ p.1 :=
+    circleOrbitHomotopy γ p =
+      AddCircle.toCircle ((TopCat.of circle).uliftFunctorObjHomeo.symm p.2) • γ p.1 :=
   (rfl)
 
 variable (R) in

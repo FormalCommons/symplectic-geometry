@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.ProdCross
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Shear
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # Transport of product orientations along the shear of `N × S¹`
@@ -254,7 +255,7 @@ theorem orientationEquiv_circleProdShear_orientationProd_tmul
     LinearEquiv.trans_apply, orientationEquiv_prodComm_orientationProd_tmul, map_zsmul, map_zsmul,
     orientationEquiv_circleShear_orientationProd_tmul,
     orientationEquiv_prodComm_orientationProd_tmul,
-    smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul]
+    TauCeti.neg_one_pow_smul_neg_one_pow_smul]
 
 end PLCell
 

@@ -11,6 +11,7 @@ import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The normal isomorphisms of the boundary orientation data
@@ -18,7 +19,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSh
 Let `o` be orientation data of a cell-like stratification `σ` of an implicit atlas with boundary
 `𝒜` by `(S, ∂S)`, and `σ' = σ.boundaryStratification` the stratification of the boundary atlas
 `𝒜.boundaryAtlas` on `∂X` by the boundary faces `∂S`. This file builds, for each `I` and each
-boundary face `s`, the isomorphism that is to be condition 3 of the orientation data of `σ'`
+boundary face `s`, the isomorphism that is condition 3 of the orientation data of `σ'`
 with lines `o_s` (Pardon, Definition 6.1.6), and proves that it is `Γ_I`-equivariant.
 
 Write `Y'` for the closed stratum of `s` of the regular locus `X'_I^reg` of the boundary atlas,
@@ -106,8 +107,8 @@ def boundarySignIso :
   have h : ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) ≫
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) =
         𝟙 (ModuleCat.of k (k ⊗[ℤ] o.line s)) := by
-    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, ← mul_pow, neg_one_mul,
-      neg_neg, one_pow, one_smul, Category.comp_id]
+    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, TauCeti.neg_one_pow_smul_neg_one_pow_smul,
+      Category.comp_id]
   { hom := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
     inv := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
     hom_inv_id := h
