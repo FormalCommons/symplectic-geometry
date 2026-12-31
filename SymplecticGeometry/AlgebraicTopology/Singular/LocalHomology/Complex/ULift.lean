@@ -15,9 +15,10 @@ import SymplecticGeometry.AlgebraicTopology.Singular.ReducedRelative
 /-!
 # The local homology of `ULift ℂ` at the origin
 
-This file carries `SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/Complex.lean` to
-the complex line lifted to an arbitrary universe, `ULift.{u} ℂ`, oriented by `Complex.orientation`
-carried along `ContinuousLinearEquiv.ulift`. The oriented local homology isomorphism
+This file carries
+`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/Complex/Basic.lean` to the complex
+line lifted to an arbitrary universe, `ULift.{u} ℂ`, oriented by `Complex.orientation` carried
+along `ContinuousLinearEquiv.ulift`. The oriented local homology isomorphism
 `H₂(ULift ℂ, ULift ℂ ∖ {0}; A) ≅ A` of the identity chart is the connecting morphism of the pair,
 followed by radial projection `z ↦ ⟨z.down / |z.down|⟩` onto `ULift Circle` and by the
 identification `Circle.uliftSingularHomologyOneIso` of `H₁(ULift Circle; A)` with `A`. With

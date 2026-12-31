@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Complex
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Complex.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass.Basic
 
 /-!
