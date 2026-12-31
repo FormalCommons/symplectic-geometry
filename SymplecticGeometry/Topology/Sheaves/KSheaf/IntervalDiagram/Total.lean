@@ -60,7 +60,8 @@ continuous map.
   pushforward of the inclusion
   (`intervalDiagramTotalVertexι_comp_totalMap_truncIso_pushforwardIso_hom`). Through the
   identifications `intervalDiagramTotalPushforwardIso`, the components at a flag total of
-  `TopCat.KPresheaf.pushforwardEq` and of the inverse of `TopCat.KPresheaf.pushforwardComp` are the maps of flag totals of the whiskered transformations
+  `TopCat.KPresheaf.pushforwardEq` and of the inverse of `TopCat.KPresheaf.pushforwardComp` are
+  the maps of flag totals of the whiskered transformations
   (`pushforwardEq_hom_app_intervalDiagramTotal`, `pushforwardComp_inv_app_intervalDiagramTotal`).
   A degree bound on the values of a diagram holds for the pushed-forward diagram
   (`TopCat.KPresheaf.isStrictlyLE_pushforward_obj_obj`).
