@@ -398,5 +398,4 @@ theorem forall_smul_onePoint_eq_iff {K : Type*} [Field K] [DecidableEq K]
 
 end Matrix.GeneralLinearGroup
 
-
 end

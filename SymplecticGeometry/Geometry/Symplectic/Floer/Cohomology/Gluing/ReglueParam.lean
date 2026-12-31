@@ -10,9 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.MobiusBranchCoord
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
-public import SymplecticGeometry.Geometry.Symplectic.StableMap.BranchCoordinateTree
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.ComponentMatrix
-import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Restrict
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
@@ -49,9 +46,8 @@ Read through the arrow `c.fibreTreeIso (x.b α)` onto the tree of spheres of the
 The isomorphism `x.φ α` followed by that arrow acts on each component `v` of the segment by a
 matrix `Floer.ThickenedTrajectory.fibreTreeMatrix x α v`, and at each branch `e` of `v` the Möbius
 matrix at the image of `e` is a nonzero multiple of that matrix times `centeredCoord e`, rescaled
-by `ε` (`Floer.ThickenedTrajectory.exists_mobiusMatrix_branchCoord_eq_smul`), since two invertible
-matrices with the same Möbius transformation differ by a nonzero scalar
-(`Matrix.GeneralLinearGroup.forall_smul_onePoint_eq_iff`).
+by `ε` (`Floer.ThickenedTrajectory.exists_mobiusMatrix_branchCoord_eq_smul`, a case of
+`CurveChart.BranchCoordinates.exists_mobiusMatrix_ofMobiusMatrix_eq_smul`).
 
 A gluing parameter `g : x.GluingParam` then gives a parameter `(σ, τ, x')` of the regluing clause
 of the chart of `α` in these coordinates (`Floer.ThickenedTrajectory.reglueParam`). Its `τ` is
@@ -234,12 +230,12 @@ its tree of spheres, acts on the sphere of each component `v` of the segment by 
 transformation; this is its matrix there (`TreeCurve.componentMatrix`). -/
 def fibreTreeMatrix (v : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V) :
     GL (Fin 2) ℂ :=
-  StableCurve.TreeCurve.componentMatrix
+  StableCurve.TreeCurve.componentMatrix (C := x.markedSegment α)
     ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso v
 
 theorem fibreTreeMatrix_def
     (v : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V) :
-    x.fibreTreeMatrix α v = StableCurve.TreeCurve.componentMatrix
+    x.fibreTreeMatrix α v = StableCurve.TreeCurve.componentMatrix (C := x.markedSegment α)
       ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso v :=
   (rfl)
 
@@ -251,14 +247,15 @@ theorem apply_mk_eq_fibreTreeMatrix_smul
     ((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso ⟨v, z⟩ =
       ⟨((x.φ α).trans (α.val.2.chart.fibreTreeIso (x.b α))).toIso.vertexEquiv v,
         x.fibreTreeMatrix α v • z⟩ := by
-  rw [fibreTreeMatrix_def, StableCurve.TreeCurve.apply_mk_eq_componentMatrix_smul]
+  rw [fibreTreeMatrix_def,
+    StableCurve.TreeCurve.apply_mk_eq_componentMatrix_smul (C := x.markedSegment α)]
 
 /-- **The Möbius matrices of the branch coordinates of a datum, through the tree isomorphism.**
 At each branch `e` of the segment of `α`, the Möbius matrix of `x.branchCoord α` read through
 `c.fibreTreeIso (x.b α)`, at the image of `e`, is a nonzero multiple of
 `x.fibreTreeMatrix α v * (centeredCoord e * !![ε, 0; 0, 1])`, for `v` the component of `e` and
-`ε = x.branchScale α`: both matrices give the same Möbius transformation
-(`Matrix.GeneralLinearGroup.forall_smul_onePoint_eq_iff`). -/
+`ε = x.branchScale α`. This is
+`CurveChart.BranchCoordinates.exists_mobiusMatrix_ofMobiusMatrix_eq_smul` for these coordinates. -/
 theorem exists_mobiusMatrix_branchCoord_eq_smul
     (e : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).Flag × Bool) :
     ∃ k : ℂ, k ≠ 0 ∧
@@ -270,26 +267,12 @@ theorem exists_mobiusMatrix_branchCoord_eq_smul
             Matrix (Fin 2) (Fin 2) ℂ) *
           ((x.domain.segment (x.start α) (x.stop α) _).centeredCoord e *
             !![(x.branchScale α : ℂ), 0; 0, 1])) := by
-  set φT := α.val.2.chart.fibreTreeIso (x.b α)
-  have hact (w : OnePoint ℂ) :
-      (x.fibreTreeMatrix α (flagPoint
-          (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).data e).1 *
-        x.branchMatrix α e) • w =
-      (x.branchCoord α).mobiusMatrix φT (((x.φ α).trans φT).toIso.branchEquiv e) • w := by
-    -- Both sides are the coordinate of `x.branchCoord α` at the image of `e`, read through `φT`.
-    have h1 := (x.branchCoord α).mk_treeCoord φT ((x.φ α).toIso.branchEquiv e) w
-    rw [branchCoord, CurveChart.BranchCoordinates.coord_ofMobiusMatrix] at h1
-    have h3 := CurveChart.mk_mobiusCoord_branchEquiv (x.φ α) (x.branchMatrix α) e w
-    have h5 := x.apply_mk_eq_fibreTreeMatrix_smul α
-      (flagPoint (x.domain.segment (x.start α) (x.stop α) _).data e).1 (x.branchMatrix α e • w)
-    rw [AuxiliaryIso.toIso_trans, Iso.trans_apply, AuxiliaryIso.coe_toIso] at h5
-    have h4 := congrArg Sigma.snd (h1.trans ((congrArg φT.toIso h3).trans h5))
-    rw [mul_smul, AuxiliaryIso.toIso_trans, Iso.branchEquiv_trans, Equiv.trans_apply,
-      ← CurveChart.BranchCoordinates.treeCoord_apply, branchCoord]
-    exact h4.symm
-  obtain ⟨k, hk, hkeq⟩ := GeneralLinearGroup.forall_smul_onePoint_eq_iff.1 hact
+  obtain ⟨k, hk, h⟩ := CurveChart.BranchCoordinates.exists_mobiusMatrix_ofMobiusMatrix_eq_smul
+    (x.φ α) (x.ofHomogeneous_branchMatrix_mulVec α) (x.radiusTwoDiscs_branchMatrix α)
+    (α.val.2.chart.fibreTreeIso (x.b α)) e
   refine ⟨k, hk, ?_⟩
-  rw [hkeq, Units.val_mul, coe_branchMatrix, StableCurve.TreeCurve.centeredCoord_withMarking]
+  rw [branchCoord, h, fibreTreeMatrix_def, coe_branchMatrix,
+    StableCurve.TreeCurve.centeredCoord_withMarking]
 
 /-! ### The regluing parameter of a datum -/
 
