@@ -28,7 +28,8 @@ scale, away from its special points; the cores are the parts of the components t
 For radii `hr` that fit the necks, the core of `v` maps into the glued domain `g.glueDomain hr` by
 `g.coreIncl hr ρ₀ v`, the restriction of `TrajectoryDomain.glueIncl` (`Trajectory/Glue/Incl.lean`)
 to the points `⟨v, z⟩` with `z` in the core. In the coordinate of `v` it sends `z` to the class of
-`v`, at the image of `z` under a Möbius transformation (`GluingParam.coreIncl_apply`), and it is
+`v`, `g.coreClass hr v`, at the image of `z` under the Möbius transformation `g.coreMoebius v`
+(`GluingParam.coreIncl_apply`), and it is
 continuous. When the core lies off the necks and off the flag points of the nodes with vanishing
 gluing parameter, it is injective, and an open embedding on the interior of the core; both follow
 from `TrajectoryDomain.isOpenEmbedding_domRestrict_glueIncl_mk`, which holds on each component.
@@ -48,13 +49,16 @@ such radii.
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl`: the map of the core of a
   component into the glued domain.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreClass`,
+  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreMoebius`: the class of the glued
+  domain into which the core of a component maps, and the Möbius transformation of that map.
 
 ## Main results
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.core_deformDomain_zero`: at `g = 0`,
   the core of `v` in the moved domain is its core in `x.domain`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl_apply`: the map of a core in
-  the coordinate of its component.
+  the coordinate of its component, in terms of `coreClass` and `coreMoebius`.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.injective_coreIncl` and
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.isOpenEmbedding_coreIncl_interior`:
   off the necks the map of a core is injective, and an open embedding on the interior of the core.
@@ -106,8 +110,38 @@ theorem core_deformDomain_zero (ρ₀ : ℝ) (v : x.domain.V) :
 /-! ### The maps of the cores into the glued domain -/
 
 variable (g : x.GluingParam)
-  (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
+
+/-- **The Möbius transformation of a core**: the Möbius transformation of the component `v` of
+`x.domain` onto its class in the glued domain, `g.deformDomain.smoothingMoebius`, followed by the
+change of coordinate of that class, `g.deformDomain.glueCoord`. The map of the core of `v` into
+the glued domain is `z ↦ g.coreMoebius v • z` in the coordinates (`coreIncl_apply`). -/
+def coreMoebius (v : x.domain.V) : GL (Fin 2) ℂ :=
+  g.deformDomain.glueCoord g.glueBreakParam g.nodeParam
+      (g.deformDomain.data.contractClass _ v) *
+    g.deformDomain.smoothingMoebius g.deformDomain.centeredCoord
+      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) v
+
+theorem coreMoebius_def (v : x.domain.V) :
+    g.coreMoebius v = g.deformDomain.glueCoord g.glueBreakParam g.nodeParam
+        (g.deformDomain.data.contractClass _ v) *
+      g.deformDomain.smoothingMoebius g.deformDomain.centeredCoord
+        (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) v :=
+  (rfl)
+
+variable (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
     g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
+
+/-- **The class of a core**: the component of the glued domain `g.glueDomain hr` into which the
+component `v` of `x.domain` falls, that of its class of the contraction of the nodes with
+nonzero gluing parameter. -/
+def coreClass (v : x.domain.V) : (g.glueDomain hr).V :=
+  TrajectoryDomain.glueComponentEquiv hr g.glueBreakParam_nonneg
+    (g.deformDomain.data.contractClass _ v)
+
+theorem coreClass_def (v : x.domain.V) :
+    g.coreClass hr v = TrajectoryDomain.glueComponentEquiv hr g.glueBreakParam_nonneg
+      (g.deformDomain.data.contractClass _ v) :=
+  (rfl)
 
 /-- **The map of a core into the glued domain.** For radii `hr` that fit the necks, the map from
 the core of the component `v` of `x.domain` in the moved domain into the glued domain
@@ -122,17 +156,11 @@ theorem coreIncl_def (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core ρ�
   (rfl)
 
 /-- **The map of a core in the coordinate of its component**: the point `z` of the core of `v`
-goes to the class of `v` in the glued domain, at the image of `z` under the Möbius transformation
-of `v` onto its class followed by the change of coordinate of the class
-(`TrajectoryDomain.glueIncl_mk`). -/
+goes to the class `g.coreClass hr v` of `v` in the glued domain, at the point
+`g.coreMoebius v • z` of its coordinate (`TrajectoryDomain.glueIncl_mk`). -/
 theorem coreIncl_apply (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core ρ₀ v) :
     g.coreIncl hr ρ₀ v z = Quotient.mk _
-      (⟨TrajectoryDomain.glueComponentEquiv hr g.glueBreakParam_nonneg
-          (g.deformDomain.data.contractClass _ v),
-        (g.deformDomain.glueCoord g.glueBreakParam g.nodeParam
-            (g.deformDomain.data.contractClass _ v) *
-          g.deformDomain.smoothingMoebius g.deformDomain.centeredCoord
-            (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) v) • (z : OnePoint ℂ)⟩ :
+      (⟨g.coreClass hr v, g.coreMoebius v • (z : OnePoint ℂ)⟩ :
         Σ _ : (g.glueDomain hr).V, OnePoint ℂ) :=
   TrajectoryDomain.glueIncl_mk hr g.glueBreakParam_nonneg v z
 

@@ -19,9 +19,8 @@ Let `x` be a thickened trajectory, `g : x.GluingParam` a gluing parameter with r
 the necks, `ρ₀` a radius and `v` a component of `x.domain`. The map `g.coreIncl hr ρ₀ v` of the
 core `g.deformDomain.core ρ₀ v` into the glued domain `g.glueDomain hr` (`Gluing/Core.lean`) sends
 a point `z` of the core to the class `g.coreClass hr v` of `v`, at the point
-`g.coreMoebius v • z` of the coordinate of that class (`GluingParam.coreIncl_eq_mk`), where
-`g.coreMoebius v` is the Möbius transformation of `GluingParam.coreIncl_apply`. This file reads
-sections and one-forms of the glued domain back to the core, in the coordinate of `v`:
+`g.coreMoebius v • z` of the coordinate of that class (`GluingParam.coreIncl_apply`). This file
+reads sections and one-forms of the glued domain back to the core, in the coordinate of `v`:
 
 * a section, a function `ξ` on the glued domain with values in a real vector space (such as the
   model space `E` of the target, in which the frames `CylinderFrame` read tangent vectors), is
@@ -46,9 +45,6 @@ its own component.
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreClass`,
-  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreMoebius`: the class of the glued
-  domain into which the core of `v` maps, and the Möbius transformation of that map.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreSection`,
   `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreForm`: the read-back of a section
   and of a one-form to the core of `v`.
@@ -59,12 +55,12 @@ its own component.
 
 ## Main results
 
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.coreIncl_eq_mk`: the map of a core
-  in terms of `coreClass` and `coreMoebius`.
-* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.isZeroOneForm_coreForm` and
-  `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.isZeroOneForm_cylinderCoreForm`: the
-  read-back of a `(0,1)`-form is a `(0,1)`-form, in the coordinate of `v` and, on a cylinder, in
-  the coordinates `(s, t)`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.isZeroOneForm_coreForm`: the
+  read-back of a `(0,1)`-form is a `(0,1)`-form, in the coordinate of `v`.
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.cylinderCoreForm_apply_zero_one`: on
+  a cylinder, the read-back of a `(0,1)`-form in the coordinates `(s, t)` takes the vector
+  `(0, 1)` to `-i` times its value on `(1, 0)`, by
+  `OnePoint.apply_cylinderExpDeriv_zero_one_of_isZeroOneForm`.
 
 ## References
 
@@ -98,48 +94,8 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
 namespace GluingParam
 
 variable (g : x.GluingParam)
-
-/-! ### The class and the Möbius transformation of a core -/
-
-/-- **The Möbius transformation of a core**: the Möbius transformation of the component `v` of
-`x.domain` onto its class in the glued domain, `g.deformDomain.smoothingMoebius`, followed by the
-change of coordinate of that class, `g.deformDomain.glueCoord`. The map of the core of `v` into
-the glued domain is `z ↦ g.coreMoebius v • z` in the coordinates (`coreIncl_eq_mk`). -/
-def coreMoebius (v : x.domain.V) : GL (Fin 2) ℂ :=
-  g.deformDomain.glueCoord g.glueBreakParam g.nodeParam
-      (g.deformDomain.data.contractClass _ v) *
-    g.deformDomain.smoothingMoebius g.deformDomain.centeredCoord
-      (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) v
-
-theorem coreMoebius_def (v : x.domain.V) :
-    g.coreMoebius v = g.deformDomain.glueCoord g.glueBreakParam g.nodeParam
-        (g.deformDomain.data.contractClass _ v) *
-      g.deformDomain.smoothingMoebius g.deformDomain.centeredCoord
-        (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) v :=
-  (rfl)
-
-variable (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
+  (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
     g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
-
-/-- **The class of a core**: the component of the glued domain `g.glueDomain hr` into which the
-component `v` of `x.domain` falls, that of its class of the contraction of the nodes with
-nonzero gluing parameter. -/
-def coreClass (v : x.domain.V) : (g.glueDomain hr).V :=
-  TrajectoryDomain.glueComponentEquiv hr g.glueBreakParam_nonneg
-    (g.deformDomain.data.contractClass _ v)
-
-theorem coreClass_def (v : x.domain.V) :
-    g.coreClass hr v = TrajectoryDomain.glueComponentEquiv hr g.glueBreakParam_nonneg
-      (g.deformDomain.data.contractClass _ v) :=
-  (rfl)
-
-/-- **The map of a core in coordinates**: a point `z` of the core of `v` goes to the class
-`g.coreClass hr v`, at the point `g.coreMoebius v • z` of its coordinate. -/
-theorem coreIncl_eq_mk (ρ₀ : ℝ) (v : x.domain.V) (z : g.deformDomain.core ρ₀ v) :
-    g.coreIncl hr ρ₀ v z = Quotient.mk _
-      (⟨g.coreClass hr v, g.coreMoebius v • (z : OnePoint ℂ)⟩ :
-        Σ _ : (g.glueDomain hr).V, OnePoint ℂ) :=
-  g.coreIncl_apply hr ρ₀ v z
 
 /-! ### The read-back of sections -/
 
@@ -167,7 +123,7 @@ theorem coreSection_apply_eq_mk (ρ₀ : ℝ) (v : x.domain.V)
     g.coreSection hr ρ₀ v ξ z = ξ (Quotient.mk _
       (⟨g.coreClass hr v, g.coreMoebius v • (z : OnePoint ℂ)⟩ :
         Σ _ : (g.glueDomain hr).V, OnePoint ℂ)) := by
-  rw [coreSection_apply, coreIncl_eq_mk]
+  rw [coreSection_apply, coreIncl_apply]
 
 /-! ### The read-back of one-forms -/
 
@@ -211,16 +167,32 @@ theorem coreForm_add [∀ w z, IsTopologicalAddGroup (V w z)] (ρ₀ : ℝ) (v :
   funext z
   simp only [coreForm_def, Pi.add_apply]
   rw [formPullback_add]
+  -- The two sides differ only in how the fibre is written: the pullback fibre `(f *ᵖ V) z` on
+  -- the left, which is `V (f z)` by definition, on the right.
   rfl
 
-/-- The read-back of a constant multiple of a one-form is that multiple of its read-back. -/
+/-- The read-back of a constant multiple of a one-form, by a scalar of any topological
+`ℝ`-algebra `S` acting on the fibres (such as `ℂ`), is that multiple of its read-back. -/
 @[simp]
-theorem coreForm_const_smul [∀ w z, ContinuousSMul ℝ (V w z)] (ρ₀ : ℝ) (v : x.domain.V) (c : ℝ)
+theorem coreForm_const_smul {S : Type*} [CommSemiring S] [Algebra ℝ S] [TopologicalSpace S]
+    [∀ w z, Module S (V w z)] [∀ w z, IsScalarTower ℝ S (V w z)]
+    [∀ w z, ContinuousSMul S (V w z)] (ρ₀ : ℝ) (v : x.domain.V) (c : S)
     (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) :
     g.coreForm hr ρ₀ v (c • η) = c • g.coreForm hr ρ₀ v η := by
   funext z
   simp only [coreForm_def, Pi.smul_apply]
   rw [formPullback_const_smul]
+  -- As in `coreForm_add`, the fibres differ only in how they are written.
+  rfl
+
+/-- The read-back of the zero one-form is zero. -/
+@[simp]
+theorem coreForm_zero (ρ₀ : ℝ) (v : x.domain.V) :
+    g.coreForm hr ρ₀ v (0 : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) = 0 := by
+  funext z
+  simp only [coreForm_def, Pi.zero_apply]
+  rw [formPullback_zero]
+  -- As in `coreForm_add`, the fibres differ only in how they are written.
   rfl
 
 /-- **The read-back of a `(0,1)`-form is a `(0,1)`-form.** If the one-form `η` of the class
@@ -312,24 +284,9 @@ theorem cylinderCoreForm_apply_zero_one [∀ w z, Module ℂ (V w z)] (ρ₀ : �
         (g.coreMoebius (x.domain.cylinders i) • (g.cylinderCorePoint q : OnePoint ℂ)))) :
     g.cylinderCoreForm hr ρ₀ i η q (0, 1) =
       -(Complex.I • g.cylinderCoreForm hr ρ₀ i η q (1, 0)) := by
-  have h := g.isZeroOneForm_coreForm hr ρ₀ (x.domain.cylinders i) (g.cylinderCorePoint q) hη
-  rw [SmoothAlmostComplexStructure.isZeroOneForm_iff] at h
-  -- The derivative of the cylinder coordinates takes `(0, 1)` to `i` times its value on `(1, 0)`.
-  have hD : OnePoint.almostComplexStructure.toEndomorphism (g.cylinderCorePoint q : OnePoint ℂ)
-      (OnePoint.cylinderExpDeriv q (1, 0)) = OnePoint.cylinderExpDeriv q (0, 1) := by
-    refine (SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply (E := ℂ) _ _).trans
-      ?_
-    rw [OnePoint.cylinderExpDeriv_apply, OnePoint.cylinderExpDeriv_apply, smul_eq_mul]
-    push_cast
-    ring_nf
-    -- The two sides differ only in their multiplication: one is that of `ℂ`, the other that of
-    -- the tangent space `TangentSpace 𝓘(ℝ, ℂ) _`, which is `ℂ` by definition.
-    rfl
-  have hv := h (OnePoint.cylinderExpDeriv q (1, 0))
-  beta_reduce at hv
-  rw [hD] at hv
   rw [cylinderCoreForm_apply, cylinderCoreForm_apply]
-  exact hv
+  exact OnePoint.apply_cylinderExpDeriv_zero_one_of_isZeroOneForm
+    (g.isZeroOneForm_coreForm hr ρ₀ (x.domain.cylinders i) (g.cylinderCorePoint q) hη)
 
 end GluingParam
 
