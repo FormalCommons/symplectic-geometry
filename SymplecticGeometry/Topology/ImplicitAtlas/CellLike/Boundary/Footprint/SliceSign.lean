@@ -39,9 +39,10 @@ writes that composite through the first two steps of the right side of
   square, the square of the inclusions, and the pullback of
   `regLocusOrientationSheafBoundaryIso k I`).
 
-The proof puts the sign of that lemma on the slice comparison of `𝒜'`, solves for it inside the
-twist by `L`, and moves the swap past the pullback along `φ` by
-`TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_map_of_pullback_map_comp`
+The proof puts the sign of that lemma on the slice comparison of `𝒜'`, writes that comparison as
+`Hom(Λ, -)` of a section, followed by the move of the twist by `Λ` back inside the pullback along
+`φ` and the remaining steps, and moves the swap past the pullback along `φ` by
+`TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_map_comp_pullback_map`
 (`Sheaves/Pullback/Ihom/Swap.lean`).
 
 ## References
@@ -177,13 +178,23 @@ theorem
       σ k h s
   -- put the sign on the slice comparison of the boundary atlas, then solve for it
   rw [← Preadditive.comp_zsmul, ← Preadditive.comp_zsmul] at H
+  -- on abstract morphisms: from `n = α ≫ Hom(Λ, q) ≫ N'`, with a section `q'` of `q` and a left
+  -- inverse `β` of `α`, `N' = Hom(Λ, q') ≫ β ≫ n`
+  have step : ∀ {X' : TopCat.{u}} (T : X'.Sheaf (ModuleCat.{u} k) ⥤ X'.Sheaf (ModuleCat.{u} k))
+      {F' B Z K : X'.Sheaf (ModuleCat.{u} k)} {q : B ⟶ F'} {q' : F' ⟶ B}, q' ≫ q = 𝟙 F' →
+      ∀ {α : Z ⟶ T.obj B} {β : T.obj B ⟶ Z}, β ≫ α = 𝟙 _ →
+      ∀ {n : Z ⟶ K} {N' : T.obj F' ⟶ K}, n = α ≫ T.map q ≫ N' → N' = T.map q' ≫ β ≫ n := by
+    intro X' T F' B Z K q q' hq α β hβ n N' hN
+    rw [hN, reassoc_of% hβ, ← T.map_comp_assoc, hq, T.map_id, Category.id_comp]
   refine Eq.trans ?_ (congrArg
     (fun t ↦ (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) • t)
-    (TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_map_of_pullback_map_comp _ _ _ ?_ H))
-  · rw [Functor.map_zsmul, Preadditive.comp_zsmul, smul_smul, ← mul_pow, neg_one_mul, neg_neg,
-      one_pow, one_smul]
-  · simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp,
-      Iso.hom_inv_id_app_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id]
+    (TopCat.Sheaf.sheafComposeIhomCompIhomIso_hom_app_comp_map_comp_pullback_map_assoc
+      _ _ _ _ _ _))
+  rw [← Functor.map_comp, Category.assoc, Category.assoc, ← step _ ?_ ?_ H, Functor.map_zsmul,
+    Preadditive.comp_zsmul, smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul]
+  · simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp, Iso.inv_hom_id,
+      CategoryTheory.Functor.map_id]
+  · exact Iso.inv_hom_id_app _ _
 
 end Orientation
 
