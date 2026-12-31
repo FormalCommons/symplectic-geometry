@@ -56,6 +56,7 @@ def finiteSubmodule (h : IsENNRealSeminormOn P f) : Submodule 𝕜 V where
   smul_mem' c x hx := ⟨P.smul_mem c hx.1, by
     rw [h.smul c x hx.1]; exact ENNReal.mul_ne_top eNorm_ne_top hx.2⟩
 
+@[simp]
 theorem mem_finiteSubmodule_iff (h : IsENNRealSeminormOn P f) {x : V} :
     x ∈ h.finiteSubmodule ↔ x ∈ P ∧ f x ≠ ∞ :=
   Iff.rfl
@@ -73,6 +74,7 @@ def seminorm (h : IsENNRealSeminormOn P f) : Seminorm 𝕜 h.finiteSubmodule :=
     (fun c x ↦ by
       rw [Submodule.coe_smul, h.smul c x x.property.1, ENNReal.toReal_mul, toReal_eNorm])
 
+@[simp]
 theorem seminorm_apply (h : IsENNRealSeminormOn P f) (x : h.finiteSubmodule) :
     h.seminorm x = (f x).toReal :=
   (rfl)

@@ -261,7 +261,7 @@ def anchoredNeckSpace [Fact (1 ≤ r)] : Submodule ℝ (ℝ × ℝ → E) :=
 
 theorem mem_anchoredNeckSpace_iff [Fact (1 ≤ r)] {ξ : ℝ × ℝ → E} :
     ξ ∈ anchoredNeckSpace E r δ L ↔ Differentiable ℝ ξ ∧ anchoredNeckENorm r δ L ξ ≠ ∞ := by
-  simp [anchoredNeckSpace, IsENNRealSeminormOn.mem_finiteSubmodule_iff]
+  simp [anchoredNeckSpace]
 
 variable (r δ L) in
 /-- The anchored neck norm as a seminorm on the maps where it is finite. -/
@@ -318,7 +318,7 @@ def neckFormSpace [Fact (1 ≤ r)] : Submodule ℝ (ℝ × ℝ → (ℝ × ℝ �
 
 theorem mem_neckFormSpace_iff [Fact (1 ≤ r)] {η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)} :
     η ∈ neckFormSpace E r δ L ↔ neckFormENorm r δ L η ≠ ∞ := by
-  simp [neckFormSpace, IsENNRealSeminormOn.mem_finiteSubmodule_iff]
+  simp [neckFormSpace]
 
 variable (r δ L) in
 /-- The weighted neck norm of one-forms as a seminorm on the one-forms where it is finite. -/
@@ -398,7 +398,7 @@ def anchoredEndSpace [Fact (1 ≤ r)] : Submodule ℝ (E × (ℝ × ℝ → E)) 
 
 theorem mem_anchoredEndSpace_iff [Fact (1 ≤ r)] {x : E × (ℝ × ℝ → E)} :
     x ∈ anchoredEndSpace E r δ ↔ Differentiable ℝ x.2 ∧ anchoredEndENorm r δ x.1 x.2 ≠ ∞ := by
-  simp [anchoredEndSpace, IsENNRealSeminormOn.mem_finiteSubmodule_iff]
+  simp [anchoredEndSpace]
 
 variable (r δ) in
 /-- The anchored end norm as a seminorm on the pairs of an anchor value and a map where it is
@@ -488,7 +488,7 @@ def anchoredNodeSpace [Fact (1 ≤ r)] : Submodule ℝ (E × (ℝ × ℝ → E) 
 theorem mem_anchoredNodeSpace_iff [Fact (1 ≤ r)] {x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)} :
     x ∈ anchoredNodeSpace E r δ ↔ Differentiable ℝ x.2.1 ∧ Differentiable ℝ x.2.2 ∧
       anchoredNodeENorm r δ x.1 x.2.1 x.2.2 ≠ ∞ := by
-  simp [anchoredNodeSpace, IsENNRealSeminormOn.mem_finiteSubmodule_iff, and_assoc]
+  simp [anchoredNodeSpace, and_assoc]
 
 variable (r δ) in
 /-- The anchored node norm as a seminorm on the triples where it is finite. -/
