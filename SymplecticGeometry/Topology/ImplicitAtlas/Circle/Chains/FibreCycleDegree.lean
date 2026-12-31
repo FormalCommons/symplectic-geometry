@@ -40,8 +40,8 @@ is the cast of $k(w)$ (`circleChains.iCycles_thomCocycle_thomFibreCycle`). Indee
 
 All names below are in the namespace `SymplecticGeometry`.
 
-* `circleChains.iCycles_thomCocycle_thomFibreCycle`: the Thom cocycle takes the value $k(w)$ on
-  the relative cycle over a fibre circle.
+* `circleChains.iCycles_thomCocycle_thomFibreCycle`: the Thom cocycle takes the value $k(w)$, cast
+  to the ring, on the relative cycle over a fibre circle.
 * `circleChains.fibreCycleCoeff_eq`: the integer $c(w)$ of the cycle of a fibre circle is $k(w)$.
 
 ## References
@@ -69,7 +69,7 @@ variable (K : Type u) [CommRing K]
 
 /-- A cocycle of $(\mathbb C, \mathbb C \setminus 0)$ over `K`, of a degree `n` equal to `2`,
 whose class is the image over `K` of the integral generator selected by `Complex.orientation`,
-takes the value `k` on the model cycle, `k` being the degree of the orbit cycle. -/
+takes the value `(k : K)` on the model cycle, `k` being the degree of the orbit cycle. -/
 private lemma iCycles_apply_modelThomCycle {n : ℕ} (hn : 2 = n)
     (c : ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (ULift.{u} ℂ)))).singularCochainComplex
       (ModuleCat.of K K) K (ModuleCat.of K K)).cycles n)
@@ -105,8 +105,8 @@ variable {P : CirclePair.{u}} [IsEmpty (CirclePair.forget.obj P).snd]
 empty subspace, a point `v` of $E(Y)$, `w` in the orientation module of the model circle and a
 commutative ring `K`, let `k` be the degree of the orbit cycle `orbitCycle _ (ULift ℤ) 1 w` of the
 unit circle, read through `Circle.uliftSingularHomologyOneIso`. Then the Thom cocycle
-`thomCocycle K P` takes the value `k` on the relative `2`-cycle `thomFibreCycle K P v w` of the
-Thom pair (read in degree `finrank ℝ (ULift ℂ)`, which is `2`). -/
+`thomCocycle K P` takes the value `(k : K)` on the relative `2`-cycle `thomFibreCycle K P v w` of
+the Thom pair (read in degree `finrank ℝ (ULift ℂ)`, which is `2`). -/
 theorem iCycles_thomCocycle_thomFibreCycle (v : (forget.obj (total.obj P)).fst)
     (w : circle.orientation ⊤) (k : ℤ)
     (hk : ((Circle.uliftSingularHomologyOneIso.{u}
