@@ -353,18 +353,10 @@ theorem isHom_boundaryRegStratumIicOrientationSheafIso_hom :
         (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I s)
           (σ.mapsTo_regLocusAct_regStratumIic I s)))
       (σ.boundaryRegStratumIicOrientationSheafIso I k s).hom := by
-  open IsManifoldBoundaryPair in
-  rw [← isHom_comp_eqToHom_orientationSheaf_def_iff]
-  have h := (((σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I
-      s).isHom_eqToHom_orientationSheaf_def k _).pushforward _
-    (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)).comp
-    (isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom k
-      (σ.isManifoldBoundaryPair_regStratumIic I s)
-      (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) _ _ _
-      (σ.boundaryRegStratumIicHomeomorph_restrictAction I s))
   rw [boundaryRegStratumIicOrientationSheafIso_def]
-  simpa only [← Functor.map_comp_assoc, eqToHom_trans, eqToHom_refl,
-    CategoryTheory.Functor.map_id, Category.id_comp] using h
+  open IsManifoldBoundaryPair in
+  exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom k _ _ _ _ _
+    (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
 
 end OrientationSheaf
 

@@ -124,10 +124,12 @@ that comparison by the naturality of the base change isomorphism.
 The transports are `Γ_I`-equivariant. `restrictRegLocusHomeomorph I s` and
 `restrictRegStratumIicHomeomorph I s t` intertwine the actions of `Γ_I`, restricted from the
 regular loci of `σ.restrictAtlas s` and of `𝒜` (`restrictRegLocusHomeomorph_regLocusAct`,
-`restrictRegStratumIicHomeomorph_restrictAction`). So `restrictRegLocusOrientationSheafIso` and
-`restrictRegStratumIicOrientationSheafIso`, read in the orientation sheaves for the charts of the
-closed strata, are morphisms of equivariant sheaves, from the pushforward of the structure of the
-source (`isHom_restrictRegLocusOrientationSheafIso_hom`,
+`restrictRegStratumIicHomeomorph_restrictAction`). So `restrictRegLocusOrientationSheafIso`,
+read in the orientation sheaf of `Y_I^s` for its charts, and
+`restrictRegStratumIicOrientationSheafIso`, for the structures
+`TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure` of the closed strata, are
+morphisms of equivariant sheaves, from the pushforward of the structure of the source
+(`isHom_restrictRegLocusOrientationSheafIso_hom`,
 `isHom_restrictRegStratumIicOrientationSheafIso_hom`): the transports of orientation sheaves along
 such homeomorphisms are equivariant
 (`SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`, and
@@ -1170,19 +1172,16 @@ theorem isHom_restrictRegLocusOrientationSheafIso_hom :
     (σ.restrictRegLocusHomeomorph_regLocusAct I s)
 
 /-- **`restrictRegStratumIicOrientationSheafIso` is `Γ_I`-equivariant.** For `t ≤ s`, the
-transport `restrictRegStratumIicOrientationSheafIso k I s t` of orientation sheaves, read in the
-orientation sheaves of the two closed strata of `t` for their charts through
-`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`, is a morphism of equivariant sheaves: from
-the pushforward along `restrictRegStratumIicHomeomorph I s t` of the equivariant structure of the
-orientation sheaf of the closed stratum of `t` of the restricted stratification, for the action of
-`Γ_I` restricted from the regular locus of `σ.restrictAtlas s`, to the equivariant structure of
-the orientation sheaf of `Y_I^t` for the action restricted from `X_I^reg`. -/
+transport `restrictRegStratumIicOrientationSheafIso k I s t` of orientation sheaves is a morphism
+of equivariant sheaves: from the pushforward along `restrictRegStratumIicHomeomorph I s t` of the
+equivariant structure `TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure` of
+the closed stratum of `t` of the restricted stratification, for the action of `Γ_I` restricted
+from the regular locus of `σ.restrictAtlas s`, to that of `Y_I^t` for the action restricted from
+`X_I^reg`. -/
 theorem isHom_restrictRegStratumIicOrientationSheafIso_hom (t : Iic s) :
-    letI := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-      t).chartedSpace
-    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
     EquivariantStructure.IsHom
-      ((orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      ((((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+          t).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of ((σ.restrictAtlas s).regLocus I))
           ((σ.restrictAtlas s).regLocusAct I)
           ((σ.restrictCellLikeStratification s).regStratumIic I t)
@@ -1191,16 +1190,10 @@ theorem isHom_restrictRegStratumIicOrientationSheafIso_hom (t : Iic s) :
           (X := TopCat.of ((σ.restrictCellLikeStratification s).regStratumIic I t))
           (Y := TopCat.of (σ.regStratumIic I t)) (σ.restrictRegStratumIicHomeomorph I s t)).hom
         (σ.restrictRegStratumIicHomeomorph_restrictAction I s t))
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf _)
+      ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafEquivariantStructure k
         (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (σ.regStratumIic I t)
           (σ.mapsTo_regLocusAct_regStratumIic I t)))
-      ((TopCat.Sheaf.pushforward _ (TopCat.isoOfHomeo
-          (X := TopCat.of ((σ.restrictCellLikeStratification s).regStratumIic I t))
-          (Y := TopCat.of (σ.regStratumIic I t)) (σ.restrictRegStratumIicHomeomorph I s t)).hom).map
-          (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-            t).orientationSheaf_def k).symm) ≫
-        (σ.restrictRegStratumIicOrientationSheafIso k I s t).hom ≫
-        eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k)) := by
+      (σ.restrictRegStratumIicOrientationSheafIso k I s t).hom := by
   rw [restrictRegStratumIicOrientationSheafIso_def]
   open IsManifoldBoundaryPair in
   exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
