@@ -118,9 +118,12 @@ noncomputable def relabelProdIso :
     (Homeomorph.cast T₁ (toLeft_map_sumMap I f₁ f₂)).prodCongr
       (Homeomorph.cast T₂ (toRight_map_sumMap I f₁ f₂))
   thickeningHomeomorph_act I g x := by
-    simp only [relabelAct_apply, prodAct_apply]
-    refine Prod.ext (ImplicitAtlas.cast_act _ _ _ (fun a _ ha ↦ ?_) _)
-      (ImplicitAtlas.cast_act _ _ _ (fun b _ hb ↦ ?_) _)
+    simp only [prodAct_apply, relabelAct_apply, Homeomorph.coe_prodCongr, Prod.map_fst,
+      Prod.map_snd]
+    refine Prod.ext ((ImplicitAtlas.cast_act _ _ _ (fun a _ ha ↦ ?_) _).trans
+      (DFunLike.congr_fun (relabelAct_apply f₁ act₁ _ _).symm _))
+      ((ImplicitAtlas.cast_act _ _ _ (fun b _ hb ↦ ?_) _).trans
+      (DFunLike.congr_fun (relabelAct_apply f₂ act₂ _ _).symm _))
     · obtain ⟨a, ha', rfl⟩ := mem_map.1 ha
       refine (MulEquiv.piFinsetMap_apply_mk (Sum.elim Γ₁ Γ₂) (f₁.sumMap f₂) I g
         ⟨_, mem_toLeft.1 ha'⟩).trans ?_
@@ -144,12 +147,16 @@ noncomputable def relabelProdIso :
       simp only [kuranishi_prod, kuranishi_relabel]
       rw [prodKuranishi_inl, relabelKuranishi_apply]
       exact (𝒜₁.kuranishi_cast (toLeft_map_sumMap I f₁ f₂) (f₁ a) _ _ x.1).trans
-        (prodKuranishi_inl 𝒜₁.kuranishi 𝒜₂.kuranishi _ (f₁ a) _ x).symm
+        ((prodKuranishi_inl 𝒜₁.kuranishi 𝒜₂.kuranishi _ (f₁ a) _ x).symm.trans
+          (relabelKuranishi_apply (f₁.sumMap f₂) (prodKuranishi 𝒜₁.kuranishi 𝒜₂.kuranishi) I
+            ⟨.inl a, ha⟩ x).symm)
     | I, ⟨.inr b, hb⟩, x => by
       simp only [kuranishi_prod, kuranishi_relabel]
       rw [prodKuranishi_inr, relabelKuranishi_apply]
       exact (𝒜₂.kuranishi_cast (toRight_map_sumMap I f₁ f₂) (f₂ b) _ _ x.2).trans
-        (prodKuranishi_inr 𝒜₁.kuranishi 𝒜₂.kuranishi _ (f₂ b) _ x).symm
+        ((prodKuranishi_inr 𝒜₁.kuranishi 𝒜₂.kuranishi _ (f₂ b) _ x).symm.trans
+          (relabelKuranishi_apply (f₁.sumMap f₂) (prodKuranishi 𝒜₁.kuranishi 𝒜₂.kuranishi) I
+            ⟨.inr b, hb⟩ x).symm)
   thickeningHomeomorph_mem_regLocus_iff I x := by
     rw [regLocus_prod, regLocus_relabel, regLocus_relabel, regLocus_relabel, regLocus_prod]
     exact and_congr (𝒜₁.cast_mem_regLocus_iff _ x.1) (𝒜₂.cast_mem_regLocus_iff _ x.2)
