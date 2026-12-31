@@ -1367,7 +1367,7 @@ theorem isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_ho
     (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
     rfl σ ρ (MonoidHom.id G) φ hφ
   rw [EquivariantStructure.comap_id] at key
-  exact (EquivariantStructure.isHom_eqToHom_pullback_of_eq _ _
+  exact (EquivariantStructure.isHom_eqToHom_pullback_of_eq _
     (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ) hφ hφ).comp key
 
 end Equivariant

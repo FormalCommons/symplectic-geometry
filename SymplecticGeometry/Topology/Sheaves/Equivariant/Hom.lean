@@ -382,10 +382,11 @@ theorem pullback_trivial (F : Y.Sheaf A) (hσ : ∀ g, σ g = 1) (hρ : ∀ g, �
       ← Functor.map_comp]
     exact congrArg (_ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
 
+omit f in
 variable (e₁) in
 /-- For two equal equivariant maps `f = f'`, the transport `eqToHom` from `f^* F₁` to `f'^* F₁`
 is equivariant, from the structure pulled back along `f` to that pulled back along `f'`. -/
-theorem isHom_eqToHom_pullback_of_eq {f' : X ⟶ Y} (h : f = f')
+theorem isHom_eqToHom_pullback_of_eq {f f' : X ⟶ Y} (h : f = f')
     (hf : ∀ g x, f (σ g x) = ρ g (f x)) (hf' : ∀ g x, f' (σ g x) = ρ g (f' x)) :
     IsHom (e₁.pullback f hf) (e₁.pullback f' hf')
       (eqToHom (congrArg (fun f ↦ (Sheaf.pullback A f).obj F₁) h)) := by
