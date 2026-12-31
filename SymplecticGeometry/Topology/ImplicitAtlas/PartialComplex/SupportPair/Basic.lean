@@ -20,7 +20,8 @@ monotone family of supports `K ↦ Z_K ⊆ Y` with invariant complements. This f
 such K-presheaves induced by an equivariant continuous map `f : Y → Y'` that maps each
 `Y ∖ Z_K` into `Y' ∖ Z'_K` (`TauCeti.ImplicitAtlas.supportPairPresheafHom`): on the pair of `K`,
 it is the map of pairs induced by `f`. These maps compose as the maps `f` do
-(`TauCeti.ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq`).
+(`TauCeti.ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq`), and the
+identity of `Y` induces the identity (`TauCeti.ImplicitAtlas.supportPairPresheafHom_eq_id`).
 
 It then passes quasi-isomorphisms from all chains to invariant chains. When the orders of the
 isotropy groups are units of `k`, the map of invariant chains induced by an equivariant map of
@@ -128,6 +129,18 @@ theorem supportPairPresheafHom_app_app_fst_apply (f : C(Y, Y'))
       (f y) := by
   rw [supportPairPresheafHom_app_app]
   exact TopPair.ofSubsetMap_fst_apply (X := TopCat.of Y) _ _ y
+
+/-- **The identity map of pairs along supports.** The map of pairs along supports induced by an
+equivariant continuous map `f : Y → Y` equal to the identity is the identity. -/
+theorem supportPairPresheafHom_eq_id (f : C(Y, Y))
+    (hf : ∀ (g : (α : B) → Γ α) (y : Y), f (g • y) = g • f y)
+    (hfZ : ∀ K, MapsTo f (Z K)ᶜ (Z K)ᶜ) (h : f = ContinuousMap.id Y) :
+    supportPairPresheafHom (hZ := hZ) (hZ' := hZ) f hf hfZ = 𝟙 _ := by
+  subst h
+  ext K : 2
+  refine NatTrans.ext (funext fun _ ↦ ?_)
+  -- each component is the map of pairs induced by the identity of `Y`
+  exact TopPair.ofSubsetMap_id _
 
 /-- **Maps of pairs along supports compose.** For equivariant continuous maps `f : Y → Y'` and
 `f' : Y' → Y''` that map the complements of the supports into each other, the map of pairs along
