@@ -105,14 +105,20 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   partial complexes, so that it commutes with the weighted interval arrows by construction; its
   component at an interval is `partialVirtualComplexBoundaryIicInclusion`
   (`partialVirtualDiagramBoundaryIicInclusion_app`).
+  `virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap` writes
+  `virtualComplexBoundaryIicInclusion` as the map of flag totals of this map of diagrams, between
+  the identifications of flag totals with pushforwards
+  (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`). Its proof
+  uses `pushforwardBoundaryIicIso_hom_app_intervalDiagramTotal`, the same statement for
+  `pushforwardBoundaryIicIso hst` at the flag total of any interval diagram on `X^≤s`.
 
 The three maps are composites through the cut, which is Tau Ceti's restriction of the boundary
 atlas to a subthickening, with the same regular loci, only by definition. This file therefore
 imports with `import all` the modules of Tau Ceti that define `restrictAtlas`, `boundaryAtlas`,
 `ImplicitAtlas.toImplicitAtlasWithBoundary` and `ImplicitAtlas.Core.restrictRegLocus`. For the same
-reason the composites cannot be stated in a public `_def` lemma; the top-summand lemma and the
-component lemma `partialVirtualDiagramBoundaryIicInclusion_app` are how other files use
-them.
+reason the composites cannot be stated in a public `_def` lemma; the top-summand lemma, the flag
+total form and the component lemma `partialVirtualDiagramBoundaryIicInclusion_app` are how other
+files use them.
 
 For `s ≤ t` the closed stratum `X^≤s` is also a closed stratum of `σ.restrictAtlas t` itself, the
 one of `⟨s, h⟩` for `σ.restrictCellLikeStratification t`, and the same pattern gives the inclusion
