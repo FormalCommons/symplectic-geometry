@@ -339,7 +339,9 @@ them. Fix a level `j`, a coordinate `s` and a point `t` of the circle. For every
 increasing `ψ` there is a strictly increasing `ψ'` such that at every point `z` with `z.1 = s` and
 `z.2` a lift of `t` at which the limit cylinder of the level `j` does not bubble, the alternative
 of that theorem holds along `φF ∘ (ψ ∘ ψ')`: a tree at `z` with the lifts, the merged trees and
-the account of its levels, or energies `0` and constant spheres.
+the account of its levels, or energies `0` and constant spheres. A constant level whose points
+are readings of the lifts carries the constant sphere at the value of `v j` at the base point of
+its tree of rescaled differences.
 
 The merged trees of the root components there are joined once, at one such lift `z₀`, and the
 joined tree is carried to every other lift, the lifts of the attachment points translated by
@@ -414,7 +416,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
                 (fun (_ : Unit) w ↦ ∃ a, P a ∧ (fun ν ↦ y a (χ ν)) = w)
                 fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
                   IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val
-                    s.2) (fun _ _ _ ↦ True) X) ∨
+                    s.2) (Sum.elim (fun (_ : Unit) wQ m ↦ m = v j wQ) fun _ _ _ ↦ True) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
           ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) := by
@@ -556,7 +558,8 @@ and point `z`:
   that every level of the tree is `ιS a (ι a d c)`, with the sphere `u d c`, as there, or is a
   constant level of a tree of rescaled differences along the same `φ`, in the indexing of
   `x ∘ χ`, whose points are readings `fun ν ↦ y a (χ ν)` of the lifts of the `a ∈ A` with
-  `P a`, or points of the children of some `a ∈ A` with `P a` or of a descendant
+  `P a`, its constant sphere then taking the value of `v j` at the base point of its tree of
+  rescaled differences, or points of the children of some `a ∈ A` with `P a` or of a descendant
   (`Trajectory.IsMergedTreePoint`); or, for every `a ∈ A`, `D a = 0` and every sphere `u d` of
   `a` and its descendants `d` is constant. -/
 theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_eq_zero {e : M → F}
@@ -677,7 +680,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
                 (fun (_ : Unit) w ↦ ∃ a, P a ∧ (fun ν ↦ y a (χ ν)) = w)
                 fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
                   IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val
-                    s.2) (fun _ _ _ ↦ True) X) ∨
+                    s.2) (Sum.elim (fun (_ : Unit) wQ m ↦ m = v j wQ) fun _ _ _ ↦ True) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, (L d).totalEnergy = 0 ∧
           ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) := by
