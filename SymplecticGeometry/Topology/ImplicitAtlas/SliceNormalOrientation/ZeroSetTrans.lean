@@ -293,7 +293,7 @@ theorem regZeroSetSliceNormalOrientationIso_trans_hom_eq :
   -- the precomposition with the splitting followed by the twist by the cross identification, as
   -- one twist by the precomposition with their composite
   rw [← NatTrans.comp_app_assoc, ← sheafCompose_comp] at eC ⊢
-  simp only [regZeroSetSliceNormalOrientationIso_def, Iso.trans_hom, Functor.mapIso_hom,
+  simp only [regZeroSetSliceNormalOrientationIso_eq, Iso.trans_hom, Functor.mapIso_hom,
     Iso.app_hom, Iso.symm_hom]
   rw [eC]
   simp only [Functor.map_comp, Category.assoc]
