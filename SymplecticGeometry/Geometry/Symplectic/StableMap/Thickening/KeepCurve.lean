@@ -114,7 +114,11 @@ theorem keepCurveFunctor_obj (hG : KeepsCurve Φ G) (c : C) : (keepCurveFunctor 
 read through the equalities `hG.toElements_eq` (`keepCurveHom`). -/
 @[simp]
 theorem homToElements_keepCurveFunctor_map (hG : KeepsCurve Φ G) (f : c ⟶ c') :
-    homToElements ((keepCurveFunctor hG).map f) = keepCurveHom hG.toElements_eq f := by
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `keepCurveFunctor`, so `simp` could not close the `a = a` it leaves at
+    -- that type.
+    @Eq ((G c).toElements ⟶ (G c').toElements) (homToElements ((keepCurveFunctor hG).map f) :)
+      (keepCurveHom hG.toElements_eq f) := by
   rw [← toElementsFunctor_map]
   unfold keepCurveFunctor
   rw [Functor.map_liftOfFaithful_map, Functor.comp_map, toElementsFunctor_map, eqToIso.hom,

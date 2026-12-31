@@ -265,7 +265,11 @@ theorem toElements_obj (x : SmoothNodalMap I M g n β) : x.toElements.obj = x.cu
   (rfl)
 
 @[simp]
-theorem toElements_val (x : SmoothNodalMap I M g n β) : x.toElements.val = x.u :=
+theorem toElements_val (x : SmoothNodalMap I M g n β) :
+    -- Stated at the type of the right side: the type of the left side is the object of the map
+    -- functor at the curve, which is a type of maps only up to unfolding that functor, so `simp`
+    -- could not close the `a = a` it leaves at that type.
+    @Eq ((Σ i, x.curve.X i) → M) x.toElements.val x.u :=
   (rfl)
 
 /-- **An arrow of the map groupoid between smooth maps from prestable domains intertwines the
