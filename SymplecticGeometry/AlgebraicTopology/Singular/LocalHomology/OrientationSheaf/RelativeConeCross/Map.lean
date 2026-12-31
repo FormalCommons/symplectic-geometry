@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Map
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCross.Map
-import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Linear
 import TauCeti.Data.SignType.Basic
@@ -31,14 +31,15 @@ The proof follows the definition: the cross product with the relative cycle
 (`SymplecticGeometry.relativeConeKPresheafOfCycleCross_comp_relativeConeKPresheafOfMap`), and turns
 `L × g` into `g` followed by the cross product with `L_* e`. The class of `L_* e` is
 `sign (det L)` times that of `e`
-(`SymplecticGeometry.exists_orientationCycle_comp_localChainMap_f_eq`, from
-`baseChangeOrientationModuleLocalHomologyEquiv_baseChange_orientationModuleEquiv`, in the
-namespace `ContinuousLinearEquiv`, and
-`LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul`), and on `H⁰` the
+(`SymplecticGeometry.exists_orientationCycle_comp_localChainMap_f_eq`), since `L` acts on the
+local homology `H_b(F, F ∖ {0}; k)` by that sign
+(`TauCeti.localHomologyMap_continuousLinearMap_eq_sign_det_smul`), and on `H⁰` the
 cross product depends only on the class of the cycle and is additive in it
 (`SymplecticGeometry.whiskerRight_relativeConeKPresheafOfCycleCross_homologyFunctor_eq`,
 `SymplecticGeometry.relativeConeKPresheafOfCycleCross_zsmul`). Precomposition with `λ⁻¹` is
-multiplication by the same sign, so the two signs cancel.
+multiplication by the same sign, since `λ⁻¹` is that sign times the identity
+(`LinearEquiv.ofHom_baseChange_orientationModuleEquiv_symm_eq_sign_det_smul`), so the two signs
+cancel.
 
 ## Main results
 
@@ -88,9 +89,6 @@ theorem exists_orientationCycle_comp_localChainMap_f_eq (L : F ≃L[ℝ] F) :
           h ≫ (localChainComplex (𝟙_ (ModuleCat.{w} k)) ({0} : Set F)).d (finrank ℝ F + 1)
             (finrank ℝ F) := by
   set C := localChainComplex (𝟙_ (ModuleCat.{w} k)) ({0} : Set F)
-  have hφ := homologyMap_localChainMap (𝟙_ (ModuleCat.{w} k))
-    (ContinuousMap.ofClass (L : F →L[ℝ] F))
-    (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L)) (finrank ℝ F)
   set φ := localChainMap (𝟙_ (ModuleCat.{w} k)) (ContinuousMap.ofClass (L : F →L[ℝ] F))
     (L.toHomeomorph.preimage_singleton_subset_of_apply_eq (map_zero L))
   set σ : ℤ := (SignType.sign (LinearMap.det (L : F →ₗ[ℝ] F)) : ℤ)
@@ -100,28 +98,16 @@ theorem exists_orientationCycle_comp_localChainMap_f_eq (L : F ≃L[ℝ] F) :
       (C.liftCycles (orientationCycle k F) _ rfl (orientationCycle_comp_d k F _) ≫
         C.homologyπ _) ≫ homologyMap φ (finrank ℝ F) := by
     rw [Category.assoc, homologyπ_naturality, ← Category.assoc, liftCycles_comp_cyclesMap]
-  -- and that image is `σ` times the class of `e`
-  have hL := L.baseChangeOrientationModuleLocalHomologyEquiv_baseChange_orientationModuleEquiv k
-    (1 ⊗ₜ orientationModuleBasis F ())
-  rw [LinearEquiv.baseChange_orientationModuleEquiv_apply_eq_sign_det_smul, map_zsmul, eqToHom_refl,
-    ContinuousLinearEquiv.singularHomologyMap_complZeroPairIso_hom_eq_localHomologyMap] at hL
-  have h1 := ConcreteCategory.congr_hom hcls (1 : k)
-  rw [liftCycles_orientationCycle_comp_homologyπ, hφ] at h1
-  simp only [ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom] at h1
-  -- `erw`: the `1` lies in `𝟙_ (ModuleCat k)`, which is `k` only by unfolding
-  erw [LinearMap.toSpanSingleton_apply, one_smul] at h1
-  rw [ModuleCat.hom_id, LinearMap.id_apply] at hL
-  have h2 := ConcreteCategory.congr_hom (liftCycles_orientationCycle_comp_homologyπ k F) (1 : k)
-  simp only [ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom] at h2
-  -- `erw`: as for `h1`
-  erw [LinearMap.toSpanSingleton_apply, one_smul] at h2
+  -- and `L` acts on local homology by `σ`
+  have hσ : homologyMap φ (finrank ℝ F) = σ • 𝟙 _ :=
+    (homologyMap_localChainMap _ _ _ _).trans
+      (localHomologyMap_continuousLinearMap_eq_sign_det_smul _ _ _ _)
+  rw [hσ, Preadditive.comp_zsmul, Category.comp_id] at hcls
   obtain ⟨y, hy⟩ := (C.moduleCat_homologyπ_eq_iff (m := finrank ℝ F + 1) (by simp)
     ((C.liftCycles (orientationCycle k F ≫ φ.f (finrank ℝ F)) _ rfl
         (comp_localChainMap_f_comp_d _ (orientationCycle_comp_d k F) _ _ _)).hom (1 : k))
     (σ • (C.liftCycles (orientationCycle k F) _ rfl (orientationCycle_comp_d k F _)).hom
-      (1 : k))).1 (by
-    rw [map_zsmul]
-    exact (h1.trans hL.symm).trans (congrArg (σ • ·) h2.symm))
+      (1 : k))).1 (by rw [map_zsmul]; exact ConcreteCategory.congr_hom hcls (1 : k))
   have e1 := ConcreteCategory.congr_hom (C.liftCycles_i (orientationCycle k F ≫ φ.f (finrank ℝ F))
     _ rfl (comp_localChainMap_f_comp_d _ (orientationCycle_comp_d k F) _ _ _)) (1 : k)
   have e2 := ConcreteCategory.congr_hom (C.liftCycles_i (orientationCycle k F) _ rfl
@@ -132,7 +118,7 @@ theorem exists_orientationCycle_comp_localChainMap_f_eq (L : F ≃L[ℝ] F) :
     (LinearMap.ext_ring ?_)⟩
   rw [ModuleCat.hom_add, LinearMap.add_apply, ModuleCat.hom_zsmul, LinearMap.smul_apply]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom]
-  -- `erw`: as for `h1`
+  -- `erw`: the `1` lies in `𝟙_ (ModuleCat k)`, which is `k` only by unfolding
   erw [LinearMap.toSpanSingleton_apply, one_smul]
   rw [hy, add_sub_cancel, ConcreteCategory.comp_apply]
 
@@ -147,15 +133,9 @@ private lemma unitNatIsoOfIsoUnit_hom_app_comp_pre_app_orientationModuleEquiv (L
           (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).symm.toLinearMap)).app Y =
       (SignType.sign (LinearMap.det (L : F →ₗ[ℝ] F)) : ℤ) •
         (unitNatIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k)).hom.app Y := by
-  refine ModuleCat.hom_ext (LinearMap.ext fun y ↦ ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_))
-  rw [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.pre_app_hom_apply,
-    ConcreteCategory.hom_ofHom, LinearEquiv.coe_toLinearMap,
-    LinearEquiv.baseChange_orientationModuleEquiv_symm_apply_eq_sign_det_smul,
-    unitNatIsoOfIsoUnit_baseChangeOrientationModuleIsoUnit_hom_app_apply, map_zsmul,
-    ModuleCat.hom_zsmul, LinearMap.smul_apply, smul_assoc]
-  -- `exact`: integer multiples in `Hom_k(k ⊗ o_F, Y)` are pointwise only by unfolding
-  exact congrArg (_ • ·)
-    (unitNatIsoOfIsoUnit_baseChangeOrientationModuleIsoUnit_hom_app_apply k F Y y l).symm
+  rw [LinearEquiv.ofHom_baseChange_orientationModuleEquiv_symm_eq_sign_det_smul,
+    MonoidalClosed.pre_zsmul, pre_id, NatTrans.app_zsmul, NatTrans.id_app, Preadditive.comp_zsmul,
+    Category.comp_id]
 
 variable {M M' : Type w} [TopologicalSpace M] [TopologicalSpace M'] {N : Set M} {N' : Set M'}
   (p : ℕ) {W : TopCat.{w}} (Z : Compacts W →o Set M) (Z' : Compacts W →o Set M')
