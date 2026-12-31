@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
@@ -223,10 +224,9 @@ theorem contMDiffAt_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
   have hev : ∀ᶠ z' in 𝓝 z, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) (ψ ∘ L) z' :=
     eventually_of_mem hW fun z' hz' ↦
       c.mdifferentiableAt_comp_normalizationLift b hz'.1 (hψd _ hz'.2) (hψl _ hz'.2 (hb hz')).1
-  have hs : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (ψ ∘ L) z := by
-    simpa only [modelWithCornersSelf_restrictScalars] using
-      ((TauCeti.contMDiffAt_iff_eventually_mdifferentiableAt (n := ∞) (by simp)).2 hev
-        |>.restrictScalars ℝ)
+  have hs : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ (ψ ∘ L) z :=
+    (TauCeti.contMDiffAt_iff_eventually_mdifferentiableAt (n := ∞) (by simp)).2 hev
+      |>.restrictScalars' ℝ
   refine ((hψl _ hzU rfl).2.2.1.comp z hs).congr_of_eventuallyEq ?_
   filter_upwards [hW] with z' hz'
   exact ((hψl _ hz'.2 (hb hz')).2.2.2).symm

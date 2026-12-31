@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.NodeChart
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
-import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.ProdMap
 import TauCeti.Geometry.Manifold.Distribution.Submersion
@@ -481,7 +481,7 @@ theorem comp_mdifferentiableAt {g : N' → N} {z' : N'} (hf : F.IsHolomorphicAt 
     F.IsHolomorphicAt (f ∘ g) z' := by
   refine hf.comp ?_
     (isComplexLinear_of_apply fun w ↦ hg.mfderiv_modelWithCornersSelf_smul ℝ Complex.I w)
-  simpa only [modelWithCornersSelf_restrictScalars] using hg.restrictScalars ℝ
+  exact hg.restrictScalars' ℝ
 
 end IsHolomorphicAt
 
