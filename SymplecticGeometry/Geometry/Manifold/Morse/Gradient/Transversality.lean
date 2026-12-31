@@ -124,8 +124,9 @@ follows `IsMorseSmale.exists_unstableSet_inter_stableSet_level_isManifold` of
 `TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice`, with Tau Ceti's
 `TauCeti.exists_isSmoothEmbedding_of_finrankSubspaceCharts` in place of
 `TauCeti.exists_isManifold_of_finrankSubspaceCharts`. The discreteness of index-one level slices
-follows `isDiscrete_unstableSet_inter_stableSet_level` of the same file. Here they are run for
-the negative gradient of an arbitrary smooth metric, with the slice charts of the stable and
+follows `TauCeti.IsAdaptedPseudoGradient.isDiscrete_unstableSet_inter_stableSet_level` of
+`TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice`. Here they are run for the negative gradient
+of an arbitrary smooth metric, with the slice charts of the stable and
 unstable sets of
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold` in place of those of an
 adapted pseudo-gradient.
