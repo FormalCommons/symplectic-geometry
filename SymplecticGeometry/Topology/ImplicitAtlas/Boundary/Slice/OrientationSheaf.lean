@@ -331,7 +331,7 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
   simp only [Functor.map_comp] at hc
   refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
     ((reassoc_of% hc) _)))))).symm
-  rw [(TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k) _ _).hom.naturality_assoc, Functor.comp_map,
+  rw [TopCat.Sheaf.pushforwardComp_hom_naturality_assoc,
     TopCat.Sheaf.pushforwardCompIsoOfEq_inv_naturality_assoc _
       (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
         hf)]
