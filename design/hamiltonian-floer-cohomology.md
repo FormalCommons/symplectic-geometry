@@ -1805,7 +1805,7 @@ once, the orientations `unstableSetInterStableSetLevelOrientation` of the
 nearby unbroken trajectories compare with the two pieces by the sign
 $(-1)^{m_1+1}$ of
 `SymplecticGeometry.IsMorseSmaleGradient.eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken`
-(`Orientation/Broken/Level.lean`). It replaces the convergence of
+(`Orientation/Broken/Level/Basic.lean`). It replaces the convergence of
 comparison maps that #29783 asked for, which fails for a general metric
 (#29998 explains why: read through a fixed isomorphism, the maps
 `negGradientTrajectoryComparison p q yₙ` grow without bound, and after
