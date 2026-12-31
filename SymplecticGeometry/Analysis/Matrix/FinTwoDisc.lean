@@ -240,14 +240,11 @@ theorem Matrix.norm_mulVec_lt_of_norm_le {K : Type*} [NormedDivisionRing K]
     (hX : ‖X 0‖ ≤ ρ * ‖X 1‖) (hX1 : X 1 ≠ 0) :
     ‖(N *ᵥ X) 0‖ < ρ' * ‖(N *ᵥ X) 1‖ := by
   have hX1 := norm_pos_iff.2 hX1
-  have e : ∀ i, (N *ᵥ X) i = N i 0 * X 0 + N i 1 * X 1 := fun i ↦ by
-    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  have h0 : ‖(N *ᵥ X) 0‖ ≤ ‖N 0 0‖ * ‖X 0‖ + ‖N 0 1‖ * ‖X 1‖ := by
-    rw [e, ← norm_mul, ← norm_mul]
-    exact norm_add_le _ _
-  have h1 : ‖N 1 1‖ * ‖X 1‖ - ‖N 1 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 1‖ := by
-    rw [e, ← norm_mul, ← norm_mul, add_comm]
-    exact norm_sub_le_norm_add _ _
+  -- The entry bounds are those above, for `N` with its rows swapped.
+  have h0 : ‖(N *ᵥ X) 0‖ ≤ ‖N 0 0‖ * ‖X 0‖ + ‖N 0 1‖ * ‖X 1‖ :=
+    (N.submatrix (Equiv.swap 0 1) id).norm_mulVec_one_le X
+  have h1 : ‖N 1 1‖ * ‖X 1‖ - ‖N 1 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 1‖ :=
+    (N.submatrix (Equiv.swap 0 1) id).norm_mul_sub_norm_mul_le_norm_mulVec_zero X
   nlinarith [mul_le_mul_of_nonneg_left hX (norm_nonneg (N 0 0)),
     mul_le_mul_of_nonneg_left hX (norm_nonneg (N 1 0)), mul_lt_mul_of_pos_right hN hX1,
     mul_le_mul_of_nonneg_left h1 hρ']
