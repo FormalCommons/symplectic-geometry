@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
 public import SymplecticGeometry.Topology.ImplicitAtlas.RelabelProd
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Prod
 import all TauCeti.Topology.ImplicitAtlas.Boundary.Prod
+import SymplecticGeometry.Topology.Homeomorph.Cast
 
 /-!
 # Relabelling a product of cell-like stratifications along `Sum.map`
@@ -23,7 +24,7 @@ isomorphism, the product of the relabellings of `σ₁` along `f₁` and of `σ�
 atlases is `TauCeti.ImplicitAtlas.Core.relabelProdIso`, and its order isomorphism is the identity of
 `S₁ × S₂`: both stratify the thickening at `I ⊆ A₁' ⊕ A₂'` by `σ₁ × σ₂` at the same finite sets of
 indices, which are equal but not equal by definition, so the strata correspond through
-`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.stratum_cast`.
+`Homeomorph.apply_cast`.
 
 The two sides are stratifications of the atlases with boundary `(𝒜₁.prod 𝒜₂).relabel _ _` and
 `(𝒜₁.relabel f₁ hf₁).prod (𝒜₂.relabel f₂ hf₂)`, whose cores are those of the isomorphism of cores
@@ -89,7 +90,8 @@ noncomputable def relabelProdIso :
     -- `TauCeti.ImplicitAtlasWithBoundary.prod`, so `rw` cannot match its lemma.
     erw [ImplicitAtlas.Core.relabelProdIso_thickeningHomeomorph]
     rw [Homeomorph.coe_prodCongr, Prod.map_fst, Prod.map_snd]
-    exact Prod.ext (σ₁.stratum_cast _ x.1) (σ₂.stratum_cast _ x.2)
+    exact Prod.ext (Homeomorph.apply_cast _ σ₁.stratum _ x.1)
+      (Homeomorph.apply_cast _ σ₂.stratum _ x.2)
 
 /-- The homeomorphism of thickenings of `relabelProdIso` at `I ⊆ A₁' ⊕ A₂'` is that of
 `TauCeti.ImplicitAtlas.Core.relabelProdIso`: the product of the casts along
