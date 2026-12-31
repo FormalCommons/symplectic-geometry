@@ -180,6 +180,7 @@ theorem regZeroSetOverlapSliceRelBoundaryKAction_app_comp {I J : Finset A} (h : 
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
   rw [regZeroSetOverlapSliceRelBoundaryKAction_def]
+  -- `erw`: the composite is taken in the K-presheaves on `W`, a synonym of the functor category
   erw [NatTrans.comp_app, NatTrans.comp_app]
   simp only [Category.assoc]
   erw [𝒜.kPushforwardAction_app_comp_regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app k h hf g K]
@@ -316,6 +317,8 @@ theorem coe_regZeroSetOverlapSliceRelBoundaryInvariantKIso_hom_app_kGerm_apply {
   refine (congrArg Subtype.val (NatTrans.comp_app_apply (C := (Compacts _)ᵒᵖ)
     (D := ModuleCat.{w} k) _ _ (op K) _)).trans ?_
   refine (Functor.coe_fixedSubfunctorIso_hom_app_apply _ _ _).trans ?_
+  -- `erw`: the K-presheaf maps are applied to germs of sheaves on `W` and on `L`, the same only
+  -- after unfolding `sheafToPresheaf` and `KPresheaf.pushforward`
   erw [Presheaf.kGerm_toKPresheafFunctorMapApp_apply]
   erw [EquivariantStructure.coe_toKPresheafInvariantPushforwardIso_hom_app_kGerm_apply]
   -- the two sides differ only in how the extension by zero and the inverse of
@@ -456,6 +459,7 @@ theorem regZeroSetOverlapSliceKAction_app_comp {I J : Finset A} (h : I ⊆ J)
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
   rw [regZeroSetOverlapSliceKAction_def]
+  -- `erw`: the composite is taken in the K-presheaves on `W`, a synonym of the functor category
   erw [NatTrans.comp_app, NatTrans.comp_app]
   simp only [Category.assoc]
   erw [𝒜.kPushforwardAction_app_comp_regZeroSetOverlapSliceKSheafIso_hom_app k h h0 g K]
@@ -610,6 +614,8 @@ theorem coe_regZeroSetOverlapSliceInvariantKIso_hom_app_kGerm_apply {I J : Finse
   refine (congrArg Subtype.val (NatTrans.comp_app_apply (C := (Compacts _)ᵒᵖ)
     (D := ModuleCat.{w} k) _ _ (op K) _)).trans ?_
   refine (Functor.coe_fixedSubfunctorIso_hom_app_apply _ _ _).trans ?_
+  -- `erw`: the K-presheaf maps are applied to germs of sheaves on `W` and on `L`, the same only
+  -- after unfolding `sheafToPresheaf` and `KPresheaf.pushforward`
   erw [Presheaf.kGerm_toKPresheafFunctorMapApp_apply]
   erw [EquivariantStructure.coe_toKPresheafInvariantPushforwardIso_hom_app_kGerm_apply]
   rfl
