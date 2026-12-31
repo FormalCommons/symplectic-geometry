@@ -39,16 +39,6 @@ is the case of the identity of `F`, so `ν' = ν ∘ φ`, with the twist by the 
 `k ⊗ o_F` removed. For `φ` the identity of a space with two charted structures and `φ_C` a
 `Homeomorph.setCongr`, it compares two equal normal coordinates of equal slices.
 
-`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv`
-adds local homeomorphisms `ψ' : C' → N'` and `ψ : C → N` and a homeomorphism `χ : N' ≃ₜ N` with
-`ψ ∘ φ_C = χ ∘ ψ'`: the slice isomorphisms followed by the inverses of the isomorphisms
-`ψ'^* 𝔬_N' ≅ 𝔬_C'` and `ψ^* 𝔬_N ≅ 𝔬_C` of
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` correspond in the same way,
-with the comparison along `χ` on the side of the footprints. It combines the first statement with
-the square
-`orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`
-(`OrientationSheaf/Equivariant.lean`), in which the comparisons along `ψ` cancel.
-
 The proof chains statements that each change one datum. The comparison along `φ_C` is that of
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the charts of `C` and of
 `T` pulled back along `φ` (`orientationSheafPullbackIsoOfFinrankEq_def`); for these charts,
@@ -84,6 +74,16 @@ and it writes the inverse base change isomorphism through the identifications of
 For the orientation sheaf of `T'`, the form along `φ` and this last one combine into
 `baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`
 (`OrientationSheaf/Equivariant.lean`).
+
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv`
+adds local homeomorphisms `ψ' : C' → N'` and `ψ : C → N` and a homeomorphism `χ : N' ≃ₜ N` with
+`ψ ∘ φ_C = χ ∘ ψ'`: the slice isomorphisms followed by the inverses of the isomorphisms
+`ψ'^* 𝔬_N' ≅ 𝔬_C'` and `ψ^* 𝔬_N ≅ 𝔬_C` of
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` correspond in the same way,
+with the comparison along `χ` on the side of the footprints. It combines the pullback form with
+the square
+`orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`
+(`OrientationSheaf/Equivariant.lean`), in which the comparisons along `ψ` cancel.
 
 Finally,
 pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv
