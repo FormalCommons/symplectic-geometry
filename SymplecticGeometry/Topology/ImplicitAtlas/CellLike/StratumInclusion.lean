@@ -852,7 +852,7 @@ theorem mapsTo_deformationIicInclusion_compl_deformationSupport (I : Finset A) {
     simp [coe_footprintMap_restrictAtlas]
 
 /-- The inclusion of deformation spaces of nested closed strata commutes with the comparison maps
-`D_(I,J,B) × E_(B' \ B) → D_(I',J',B')`, `(e, t, x) ↦ (e ⊕ e', t ⊕ 0, ψ_J'J(x))`
+`D_(I,J,B) × E_(B' \ B) → D_(I',J',B')`
 (`TauCeti.ImplicitAtlas.Core.deformationMap`): both composites send `(e, t, x)` and `e'` to
 `(e ⊕ e', t ⊕ 0, ψ_J'J(x))`. -/
 theorem deformationIicInclusion_deformationMap {I I' J J' B B' : Finset A} (hII' : I ⊆ I')
