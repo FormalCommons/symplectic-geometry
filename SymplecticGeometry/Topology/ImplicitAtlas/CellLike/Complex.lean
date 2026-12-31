@@ -58,7 +58,7 @@ chain maps on flag totals are the boundary chain map of the top partial complexe
 A stratum `s` whose closed stratum `X^≤s` in the base is empty contributes nothing: its piece
 vanishes on every compact set (`isZero_stratumVirtualComplex_obj`). This is the case when no
 regular locus `X_I^reg` meets the closed stratum `X_I^≤s`, by
-`preimage_baseStratum_Iic_eq_empty` (`Topology/ImplicitAtlas/CellLike/ClosedStratum.lean`).
+`preimage_baseStratum_Iic_eq_empty` (`Topology/ImplicitAtlas/CellLike/ClosedStratum/Basic.lean`).
 
 ## Conventions
 
