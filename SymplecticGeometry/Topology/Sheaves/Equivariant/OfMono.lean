@@ -145,6 +145,7 @@ noncomputable def ofIso : EquivariantStructure ρ F₁ :=
       rw [Category.assoc, Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom,
         Iso.inv_hom_id, ObjectProperty.FullSubcategory.id_hom, Category.comp_id]
 
+@[simp]
 theorem ofIso_iso_hom (g : G) :
     ((ofIso e φ).iso g).hom =
       (Presheaf.pushforward C (actionHom ρ g)).map φ.hom.hom ≫ (e.iso g).hom ≫ φ.inv.hom := by

@@ -56,8 +56,9 @@ is checked on the germs of the pullbacks of sections of `P`, which suffice
 (`TopCat.Sheaf.pullback_toKPresheaf_hom_ext`): there the action of `g` is that of `e`
 (`EquivariantStructure.pullbackPushforwardUnit_app_comp_pullback_iso_hom_app`), and the
 hypothesis on `a` applies. For a sheaf isomorphic to that of `R`, the structure is carried to the
-sheaf of `R` along the isomorphism (`EquivariantStructure.ofMono`), and the isomorphism, being
-equivariant, moves the action across (`EquivariantStructure.IsHom.kPushforwardAction_comp`).
+sheaf of `R` along the isomorphism (`EquivariantStructure.ofIso`), and the isomorphism, being
+equivariant (`EquivariantStructure.isHom_ofIso`), moves the action across
+(`EquivariantStructure.IsHom.kPushforwardAction_comp`).
 
 ## References
 
