@@ -26,7 +26,7 @@ a time as long as we like, to a point read near `o` on the orbit of `u`, and sta
 
 The proof puts three facts together:
 * the transit time of `u` from the level of `e` to the level of `o` tends to `∞`
-  (`BoxChainData.IsGluingTower.tendsto_exp_neg_brokenTrajectoryTransitTime_entrance_exit`), while
+  (`BoxChainData.IsGluingTower.tendsto_expNeg_brokenTrajectoryTransitTime_entrance_exit`), while
   the time from a point near `e` to the level of `e` stays small, since the crossing time of that
   level is continuous at the non-critical point `e` and vanishes there
   (`SymplecticGeometry.contMDiffAt_levelCrossingTime_negGradientFlow`);
@@ -206,8 +206,8 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
     exact ((D.B j).tendsto_addLEquiv_symm_q_read (hread he0)).eventually hN'
   -- The transit time tends to `∞`.
   set K₀ := max T' t₀ + 1 + s'
-  have htime := (IsGluingTower.tendsto_exp_neg_brokenTrajectoryTransitTime_entrance_exit hb hisol
-    j he ho hoe).eventually (gt_mem_nhds (ENNReal.ofReal_pos.2 (Real.exp_pos (-K₀))))
+  have htime := (IsGluingTower.tendsto_expNeg_brokenTrajectoryTransitTime_entrance_exit hb hisol
+    j he ho hoe).eventually (gt_mem_nhds (Real.toNNReal_pos.2 (Real.exp_pos (-K₀))))
   refine ⟨_, hN, ?_⟩
   filter_upwards [htime, hlim.eventually hexit, self_mem_nhdsWithin] with u hTu hxu hu hT z hz
     hρ hzN hzo
@@ -220,8 +220,9 @@ theorem IsGluingTower.exists_nhds_eventually_mem_segmentPieces
   -- The transit time is longer than `K₀`.
   have hτ : K₀ < (φ.brokenTrajectoryTransitTime f p q
       ((lv ⁻¹' Ioo (f q) (f p)).domRestrict lv) u (f e) (f o)).toReal := by
-    rw [← EReal.coe_ennreal_toReal hT, ← EReal.coe_neg, EReal.exp_coe,
-      ENNReal.ofReal_lt_ofReal_iff (Real.exp_pos _), Real.exp_lt_exp] at hTu
+    rw [← ENNReal.coe_toNNReal hT, ENNReal.expNeg_coe,
+      Real.toNNReal_lt_toNNReal_iff (Real.exp_pos _), Real.exp_lt_exp,
+      ENNReal.coe_toNNReal_eq_toReal] at hTu
     linarith
   -- The point read from `z` is `φ b pe` for a time `|b| < 1`.
   obtain ⟨hzN', hz1, hzL⟩ := hzN
