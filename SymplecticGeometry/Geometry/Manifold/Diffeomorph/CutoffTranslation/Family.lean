@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.CutoffTranslation
-import TauCeti.Analysis.Calculus.InverseFunctionTheorem.Parametric
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Perturbation
 
 /-!
 # The cut-off translation as a family in the displacements
@@ -19,11 +19,9 @@ point together.
 The forward map `(d, z) ↦ z + cutoffDisplacement χ a d z` is `C^n` on `(ι → E) × E`. On the open
 set of displacements with `L * Σ i, ‖d i‖ < 1 / 2`, where `L` is a Lipschitz constant of `χ`,
 every displacement field is `2⁻¹`-Lipschitz, so the inverses are jointly continuous by Tau Ceti's
-`LipschitzWith.continuous_idAddHomeomorph_symm`. They are jointly `C^n` by Tau Ceti's parametric
-inverse function theorem `ContDiffOn.parametric_invFun`, applied to
-`(d, z) ↦ z + cutoffDisplacement χ a d z` as in the proof of Tau Ceti's
-`LipschitzWith.contDiffAt_idAddSmulHomeomorph_symm`, whose perturbations `w p • u` do not cover
-this family. The smoothness is stated for the function
+`LipschitzWith.continuous_idAddHomeomorph_symm`. They are jointly `C^n` by
+`LipschitzWith.contDiffOn_invFun_id_add`, which holds for any smooth family of Lipschitz-small
+perturbations of the identity. The smoothness is stated for the function
 `(d, y) ↦ invFun (fun x ↦ x + cutoffDisplacement χ a d x) y`, defined for every `d`, which is the
 inverse of the cut-off translation for small `d` (`cutoffTranslation_symm_apply_eq_invFun`).
 
@@ -101,16 +99,11 @@ point on the open set of small displacements times `E`. They are written there w
 `cutoffTranslation_symm_apply_eq_invFun`. -/
 theorem contDiffOn_invFun_add_cutoffDisplacement :
     ContDiffOn ℝ n (fun q : (ι → E) × E ↦ invFun (fun x ↦ x + cutoffDisplacement χ a q.1 x) q.2)
-      ({d : ι → E | L * ∑ i, ‖d i‖ < 1 / 2} ×ˢ univ) := by
-  have hn' : (1 : WithTop ℕ∞) ≤ n := by exact_mod_cast hn
-  refine (contDiff_add_cutoffDisplacement_uncurry χ a).contDiffOn.parametric_invFun
-    (isOpen_setOf_mul_sum_norm_lt (L : ℝ)) hn' (fun d hd ↦ ?_) fun d hd x ↦ ?_
-  · have h := (cutoffTranslation χ a d hL hd hn).toHomeomorph.bijective
-    rwa [Diffeomorph.coe_toHomeomorph, coe_cutoffTranslation] at h
-  · have hlip := lipschitzWith_inv_two_cutoffDisplacement χ a d hL hd
-    rw [(hlip.hasFDerivAt_id_add (𝕜 := ℝ) (by norm_num)
-      ((contDiff_cutoffDisplacement χ a d (n := 1)).differentiable one_ne_zero x)).fderiv]
-    exact ⟨_, rfl⟩
+      ({d : ι → E | L * ∑ i, ‖d i‖ < 1 / 2} ×ˢ univ) :=
+  LipschitzWith.contDiffOn_invFun_id_add (contDiff_cutoffDisplacement_uncurry χ a).contDiffOn
+    (isOpen_setOf_mul_sum_norm_lt (L : ℝ))
+    (fun d hd ↦ ⟨2⁻¹, by norm_num, lipschitzWith_inv_two_cutoffDisplacement χ a d hL hd⟩)
+    (by exact_mod_cast hn)
 
 end SymplecticGeometry
 
