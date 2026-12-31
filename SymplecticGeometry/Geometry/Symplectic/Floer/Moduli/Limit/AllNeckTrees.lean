@@ -60,9 +60,11 @@ tree are hung below the constant levels of those necks.
   `replaceLeaves`, which applies to `spliceAllNeckTreesInr` as it stands
   (`replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some`,
   `replaceLeaves_w_replaceLeavesInr_of_parent_eq_some`).
-* `spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff` (in
-  `SymplecticGeometry.Floer.BubbleLevelTree`): the children of a level of `T`; those of a level
-  of `S a` are its children in `S a`, by `replaceLeaves_parent_eq_some_replaceLeavesInr_iff`.
+* `spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff` and
+  `spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesNeck_iff` (in
+  `SymplecticGeometry.Floer.BubbleLevelTree`): the children of a level of `T` and of a level of an
+  `R j`; those of a level of `S a` are its children in `S a`, by
+  `replaceLeaves_parent_eq_some_replaceLeavesInr_iff`.
 * `natCard_parent_eq_some_le_natCard_spliceAllNeckTrees_neck` and
   `two_le_natCard_spliceAllNeckTrees_neck` (in `SymplecticGeometry.Floer.BubbleLevelTree`): a
   level of an `R j` has in the new tree at least the children it has in `R j`, so at least two
@@ -351,17 +353,18 @@ theorem spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_of_parent_eq_some {j : 
       (r := ⟨r, fun h ↦ hr ⟨none, h.symm⟩⟩)
       (r' := ⟨r', ne_of_forall_parent_ne_some (hleaf j none) h⟩) h)
 
-/-- **The root of `S a` hangs below the parent of `e ⟨n a, _⟩ (some ⟨a, rfl⟩)` in
-`R ⟨n a, _⟩`** in the new tree. -/
-theorem spliceAllNeckTrees_parent_spliceAllNeckTreesInr_root {a : s}
-    {p : (R ⟨n a, mem_range_self a⟩).ι}
-    (hp : (R ⟨n a, mem_range_self a⟩).parent (e ⟨n a, mem_range_self a⟩ (some ⟨a, rfl⟩)) =
-      some p) :
+/-- **The root of `S a` hangs below the parent of the leaf `e j (some a)` of `R j`** in the new
+tree, for `a` with `n a = j`. -/
+theorem spliceAllNeckTrees_parent_spliceAllNeckTreesInr_root {j : range n} {a : {a // n a = j}}
+    {p : (R j).ι} (hp : (R j).parent (e j (some a)) = some p) :
     (T.spliceAllNeckTrees n hleaf S).parent
         (T.spliceAllNeckTreesInr n hleaf S a (S a).root) =
-      some (T.spliceAllNeckTreesNeck n hleaf S ⟨n a, mem_range_self a⟩ p
-        ((R _).notMem_range_of_parent_eq_some (e _) (hleaf _) hp)) :=
-  replaceLeaves_parent_replaceLeavesInr_root <| by
+      some (T.spliceAllNeckTreesNeck n hleaf S j p
+        ((R j).notMem_range_of_parent_eq_some (e j) (hleaf j) hp)) := by
+  obtain ⟨j, hj⟩ := j
+  obtain ⟨a, ha : n a = j⟩ := a
+  subst ha
+  exact replaceLeaves_parent_replaceLeavesInr_root <| by
     rw [rangeNeckLeaf_apply]
     exact spliceNecks_parent_spliceNecksInr_of_parent_eq_some (hleaf := fun j ↦ hleaf j none)
       (ν := Subtype.val) (k := (⟨n a, mem_range_self a⟩ : range n))
@@ -418,6 +421,35 @@ theorem natCard_spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_le (i : 
   · exact ⟨⟨c, hc⟩, Subtype.ext (by simp only [hn, ↓reduceDIte, h])⟩
   · exact ⟨⟨c, hc⟩, Subtype.ext (by simp only [hm, ↓reduceDIte, h])⟩
 
+/-- **The children of a level `r` of an `R j`** in the new tree, for `r` outside the range of
+`e j`: the level `j` of `T`, when `r` is the parent of `e j none`; its children `r'` in `R j`,
+which are outside the range of `e j`; and the root of `S a`, when `r` is the parent of
+`e j (some a)`. -/
+theorem spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesNeck_iff {j : range n} {r : (R j).ι}
+    {hr : r ∉ range (e j)} {x : (T.spliceAllNeckTrees n hleaf S).ι} :
+    (T.spliceAllNeckTrees n hleaf S).parent x = some (T.spliceAllNeckTreesNeck n hleaf S j r hr) ↔
+      ((R j).parent (e j none) = some r ∧ x = T.spliceAllNeckTreesInl n hleaf S j) ∨
+        (∃ r' hr', (R j).parent r' = some r ∧ x = T.spliceAllNeckTreesNeck n hleaf S j r' hr') ∨
+        ∃ a : {a // n a = j}, (R j).parent (e j (some a)) = some r ∧
+          x = T.spliceAllNeckTreesInr n hleaf S a (S a).root := by
+  refine ⟨fun hx ↦ ?_, ?_⟩
+  · rcases replaceLeaves_parent_eq_some_replaceLeavesInl_iff.1 hx with
+      ⟨y, hy, rfl, hyr⟩ | ⟨a, ha, rfl⟩
+    · rcases spliceNecks_parent_eq_some_spliceNecksInr_iff.1 hyr with ⟨h, rfl⟩ | ⟨r', h, rfl⟩
+      · exact .inl ⟨h, rfl⟩
+      · exact .inr (.inl ⟨r'.val,
+          (spliceNecksInr_mem_range_rangeNeckLeaf_iff _ _ _ r'.property).not.1 hy, h, rfl⟩)
+    · rw [rangeNeckLeaf_apply] at ha
+      rcases spliceNecks_parent_eq_some_spliceNecksInr_iff.1 ha with ⟨-, h⟩ | ⟨r', h, h'⟩
+      · exact (spliceNecksInr_ne_spliceNecksInl _ _ _ _ _ _ _ _ h).elim
+      · obtain ⟨rfl, h'⟩ := (spliceNecksInr_inj ..).1 h'
+        rw [← congrArg Subtype.val (eq_of_heq h')] at h
+        exact .inr (.inr ⟨⟨a, rfl⟩, h, rfl⟩)
+  · rintro (⟨h, rfl⟩ | ⟨r', hr', h, rfl⟩ | ⟨a, h, rfl⟩)
+    · exact spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_mem j h
+    · exact spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_of_parent_eq_some hr' h
+    · exact spliceAllNeckTrees_parent_spliceAllNeckTreesInr_root h
+
 /-- A level of `T` outside the range of `n` keeps its bubbling point in the new tree. -/
 theorem spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem {i : T.ι} (hi : i ∉ range n) :
     (T.spliceAllNeckTrees n hleaf S).w (T.spliceAllNeckTreesInl n hleaf S i) =
@@ -440,12 +472,14 @@ theorem spliceAllNeckTrees_w_spliceAllNeckTreesNeck (j : range n) (r : (R j).ι)
         (T.spliceAllNeckTreesNeck n hleaf S j r hr) = (R j).w r := by
   rw [replaceLeaves_w_replaceLeavesInl, spliceNecks_w_spliceNecksInr]
 
-/-- The root of `S a` has in the new tree the bubbling point of `e ⟨n a, _⟩ (some ⟨a, rfl⟩)` in
-`R ⟨n a, _⟩`. -/
-theorem spliceAllNeckTrees_w_spliceAllNeckTreesInr_root (a : s) :
-    (T.spliceAllNeckTrees n hleaf S).w
-        (T.spliceAllNeckTreesInr n hleaf S a (S a).root) =
-      (R ⟨n a, mem_range_self a⟩).w (e ⟨n a, mem_range_self a⟩ (some ⟨a, rfl⟩)) := by
+/-- The root of `S a` has in the new tree the bubbling point of the leaf `e j (some a)` of `R j`,
+for `a` with `n a = j`. -/
+theorem spliceAllNeckTrees_w_spliceAllNeckTreesInr_root {j : range n} (a : {a // n a = j}) :
+    (T.spliceAllNeckTrees n hleaf S).w (T.spliceAllNeckTreesInr n hleaf S a (S a).root) =
+      (R j).w (e j (some a)) := by
+  obtain ⟨j, hj⟩ := j
+  obtain ⟨a, ha : n a = j⟩ := a
+  subst ha
   rw [replaceLeaves_w_replaceLeavesInr_root, rangeNeckLeaf_apply, spliceNecks_w_spliceNecksInr]
 
 /-- **A level of an `R j` keeps its children**: a level of `R j` outside the range of `e j`, for

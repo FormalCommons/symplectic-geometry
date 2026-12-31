@@ -60,6 +60,12 @@ dropping the first terms of the subsequence (`IsLevelsAndNecks.add`).
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.ιP_ne_ιT`: no constant level of a tree
   of rescaled differences of a hang-and-splice datum is the image of a level of `T`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.isPlacedConstLevelsMap_splicedNeck`:
+  the levels of a neck tree other than its leaves go into the spliced tree with the places of
+  their special points (`IsPlacedConstLevelsMap`, `ReplaceLeavesEmbedding.lean`), the image of the
+  level of `T` below the neck and the roots of the trees `N a` taking the places of its leaves;
+  the children of its levels there are described by
+  `spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesNeck_iff` (`AllNeckTrees.lean`).
 * `BubbleLevelTree.exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees`:
   a datum `HangAndSplice` such that, for all trees `N a` with the right root values,
   `HangAndSplice.IsSplice` holds: the trees of `s` hung on levels of `T` and those of `t` put
@@ -230,6 +236,21 @@ theorem neckLeaves_def (C : T.HangAndSplice u l y q S V n p z) (a : t) :
         (C.en ⟨C.ιT (n a), a, rfl⟩) :=
   (rfl)
 
+/-- The leaf `none` of the neck tree above `C.ιT (n a)` is its centre, the leaf `none` of
+`C.en`. -/
+@[simp]
+theorem neckLeaves_none (C : T.HangAndSplice u l y q S V n p z) (a : t) :
+    C.neckLeaves a none = C.en ⟨C.ιT (n a), a, rfl⟩ none :=
+  (rfl)
+
+/-- The leaf `some a'` of the neck tree above `C.ιT (n a)`, for `n a' = n a`, is the leaf of `a'`
+in `C.en`. -/
+@[simp]
+theorem neckLeaves_some (C : T.HangAndSplice u l y q S V n p z) (a : t) (a' : {a' // n a' = n a}) :
+    C.neckLeaves a (some a') =
+      C.en ⟨C.ιT (n a), a, rfl⟩ (some ⟨a'.val, congrArg C.ιT a'.property⟩) :=
+  (rfl)
+
 /-- The leaves `C.neckLeaves a` are the leaves of the neck tree above `C.ιT (n a)`. -/
 theorem range_neckLeaves (C : T.HangAndSplice u l y q S V n p z) (a : t) :
     range (C.neckLeaves a) = range (C.en ⟨C.ιT (n a), a, rfl⟩) :=
@@ -398,6 +419,47 @@ theorem splicedTree_root (C : T.HangAndSplice u l y q S V n p z) (hn : ∀ a, n 
     {w₁ : ℝ × ℝ} (N : t → BubbleLevelTree w₁) :
     (C.splicedTree N).root = C.splicedInl N (C.ιT T.root) :=
   C.isHangEmbedding.inl.spliceAllNeckTrees_root_of_forall_ne hn C.hleaf N
+
+/-- **The neck tree above `C.ιT (n a)` in the spliced tree, with the places of its special
+points.** When `m` is the parent of `n a` in `T`, the levels of the neck tree
+`C.Rn ⟨C.ιT (n a), a, rfl⟩` other than its leaves `C.neckLeaves a` go into `C.splicedTree N`, with
+the spheres `C.splicedSphere W`, as `IsPlacedConstLevelsMap` says: below the image of `C.ιT m`,
+with the constant sphere at the value of `u (n a)` at `∞`, the image of `C.ιT (n a)` taking the
+place of the centre `none` and the root of `N a'` that of the leaf `some a'`. -/
+theorem isPlacedConstLevelsMap_splicedNeck (C : T.HangAndSplice u l y q S V n p z) {w₁ : ℝ × ℝ}
+    (N : t → BubbleLevelTree w₁) (W : ∀ a, (N a).ι → OnePoint ℂ → M) (a : t) {m : T.ι}
+    (hm : T.parent (n a) = some m) :
+    (C.splicedTree N).IsPlacedConstLevelsMap (C.splicedSphere W) (C.Rn ⟨C.ιT (n a), a, rfl⟩)
+      (C.neckLeaves a) (some (C.splicedInl N (C.ιT m))) (u (n a) ∞)
+      (fun x ↦ x.elim (C.splicedInl N (C.ιT (n a))) fun a' ↦ C.splicedInr N a'.val (N a'.val).root)
+      (fun x ↦ C.splicedNeck N ⟨C.ιT (n a), a, rfl⟩ x.val (C.range_neckLeaves a ▸ x.property)) where
+  injective _ _ h := Subtype.ext (eq_of_heq ((spliceAllNeckTreesNeck_inj ..).1 h).2)
+  parent_eq_of_parent_eq_none x hx := by
+    obtain ⟨x, hx'⟩ := x
+    obtain rfl := ((C.Rn _).parent_eq_none_iff x).1 hx
+    rw [splicedNeck_def, spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_root,
+      C.isHangEmbedding.inl.parent_eq, hm]
+    rfl
+  parent_eq_of_parent_eq_some _ _ hx :=
+    spliceAllNeckTrees_parent_spliceAllNeckTreesNeck_of_parent_eq_some _ hx
+  sphere_eq _ := C.splicedSphere_splicedNeck_ιT W a _ _
+  w_eq _ _ _ := spliceAllNeckTrees_w_spliceAllNeckTreesNeck ..
+  leaf b _ hx := by
+    cases b with
+    | none =>
+      rw [neckLeaves_none] at hx ⊢
+      exact ⟨spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_mem _ hx,
+        spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_mem (⟨C.ιT (n a), a, rfl⟩ : range (C.ιT ∘ n))⟩
+    | some a' =>
+      rw [neckLeaves_some] at hx ⊢
+      exact ⟨spliceAllNeckTrees_parent_spliceAllNeckTreesInr_root hx,
+        spliceAllNeckTrees_w_spliceAllNeckTreesInr_root (j := ⟨C.ιT (n a), a, rfl⟩) ⟨a'.val, _⟩⟩
+  child _ r hr := by
+    rcases spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesNeck_iff.1 hr with
+      ⟨h, rfl⟩ | ⟨r', hr', h, rfl⟩ | ⟨a', h, rfl⟩
+    · exact .inr ⟨none, h, rfl⟩
+    · exact .inl ⟨⟨r', C.range_neckLeaves a ▸ hr'⟩, h, rfl⟩
+    · exact .inr ⟨some ⟨a'.val, C.ιT.injective a'.property⟩, h, rfl⟩
 
 /-- **The properties of the tree with trees `N a` put into the necks of a hang-and-splice
 datum.** For trees `N a` with spheres `W a`, the predicate says that the tree `C.splicedTree N`,
