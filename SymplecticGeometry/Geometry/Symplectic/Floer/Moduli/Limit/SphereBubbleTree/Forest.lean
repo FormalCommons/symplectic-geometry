@@ -110,6 +110,9 @@ is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
   masses.
 * `Trajectory.IsMergedTreePoint.compStrictMono`: a point of the merged tree of a component,
   read along a subsequence, is one for the data and the limits read along it.
+* `Trajectory.isConstRescaledLevel_reindex_sumElim_isMergedTreePoint`: a constant level whose
+  points come from given sources or from merged trees stays one when it is read along a further
+  subsequence, in the indexing of that subsequence.
 
 ## References
 
@@ -259,6 +262,35 @@ theorem IsMergedTreePoint.compStrictMono {s : Σ d, Option (T d).ι}
         ⟨had, _, _, hRd.compStrictMono hχ, .inl ⟨b, hb, rfl⟩⟩
     · exact isMergedTreePoint_mk_some_iff.2
         ⟨had, _, _, hRd.compStrictMono hχ, .inr ⟨c', hc', rfl⟩⟩
+
+/-- **A constant level with points of merged trees, in the indexing of a subsequence.** Let a
+level `X` of a tree `R` be a constant level of a tree of rescaled differences along `ψ` whose
+points come from sources `A`, or from the merged tree of a component `r a` of the forest. Let
+`χ = ψ ∘ χ'` with `χ'` and `χ` strictly increasing. If the source `A' s` allows the points `w ∘ χ`
+for the points `w` that `A s` allows, and `r' (ρ a) = r a`, then `X` is such a level along the
+whole sequence for the sources `A'` and the merged trees of the components `r' a` of the data
+read along `χ`. It combines `BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`,
+`BubbleLevelTree.IsConstRescaledLevel.reindex` and `Trajectory.IsMergedTreePoint.compStrictMono`. -/
+theorem isConstRescaledLevel_reindex_sumElim_isMergedTreePoint
+    {w₀ : ℝ × ℝ} {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M} {X : R.ι}
+    {σ' κ κ' : Type*} {A A' : σ' → (ℕ → ℝ × ℝ) → Prop} {r : κ → Fin k} {r' : κ' → Fin k}
+    {ψ χ' χ : ℕ → ℕ}
+    (hX : R.IsConstRescaledLevel U ψ (Sum.elim A fun s : Σ _ : κ, Σ d, Option (T d).ι ↦
+      IsMergedTreePoint x p f g L T u (r s.1) s.2) X)
+    (hχ' : StrictMono χ') (hχ : StrictMono χ) (hψχ : ψ ∘ χ' = χ)
+    (hA : ∀ s w, A s w → A' s fun ν ↦ w (χ ν)) (ρ : κ → κ') (hρ : ∀ a, r' (ρ a) = r a) :
+    R.IsConstRescaledLevel U id (Sum.elim A' fun s : Σ _ : κ', Σ d, Option (T d).ι ↦
+      IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) (fun ν ↦ g (χ ν))
+        (fun a ↦ (L a).compStrictMono hχ) T u (r' s.1) s.2) X := by
+  subst hψχ
+  -- The level holds along `ψ ∘ χ'`; it is read in the indexing of `ψ ∘ χ'`, with the sources
+  -- read along `ψ ∘ χ'`.
+  refine (hX.comp_strictMono hχ').reindex (χ := ψ ∘ χ') (φ := id)
+    (Sum.map id fun s ↦ ⟨ρ s.1, s.2⟩) fun s w hw ↦ ?_
+  rcases s with s | s
+  · exact hA s w hw
+  · rw [Sum.map_inr, Sum.elim_inr, hρ]
+    exact hw.compStrictMono hχ
 
 /-- Let `d` be `a` or a descendant of it, let `Rd` and `q` be readings and centres of the levels of
 `T d`, and let `j i` be children of `d`. A point of the merged tree of the single component `d`

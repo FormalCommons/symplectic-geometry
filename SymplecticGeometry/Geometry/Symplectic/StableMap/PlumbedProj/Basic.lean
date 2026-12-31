@@ -179,7 +179,8 @@ theorem plumbedProj_mk (i : (c.fibre b₀).ι) (w : (c.fibre b₀).X i) :
             (p.2.1 ∘ (c.fibreTreeIso b₀).toIso.edgeEquiv.symm)
             ((c.fibreTreeIso b₀).toIso.vertexEquiv i) •
           ((c.fibreTreeIso b₀).toIso ⟨i, w⟩).2⟩ := by
-  rw [plumbedProj_def, StableCurve.TreeCurve.smoothingIncl_def, Iso.fst_apply]
+  rw [plumbedProj_def, StableCurve.TreeCurve.smoothingIncl_def,
+    StableCurve.TreeCurve.smoothingNormalizationMap_def, Iso.fst_apply]
   -- The component of `⟨i, w⟩` is `i` by the projection of a pair.
   rfl
 

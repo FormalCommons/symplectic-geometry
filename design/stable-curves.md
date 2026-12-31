@@ -615,8 +615,9 @@ are rational in them.
 
     Holomorphic, bijective from the compact plumbed curve, and keeping the
     marks, `glue p` is the map of an isomorphism of the plumbed curve with
-    its marks onto `c.fibre (base p)`; the library does not build the
-    plumbed curve as a curve, since `Gluing/ChartPoint.lean` reads the
+    its marks onto `c.fibre (base p)`, the arrow
+    `CurveChart.Regluing.plumbedArrow` from `ζ.plumbedCurve p hp`;
+    `Gluing/ChartPoint.lean` reads the
     arrow from the glued domain of a trajectory, which is already a curve,
     through `glue`. Pardon [Pardon2016], Appendix C, §C.1, glues the
     domain of a trajectory at circular bubble ends, varies the complex
