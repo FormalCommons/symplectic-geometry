@@ -111,9 +111,8 @@ theorem exists_isFaceComposite_of_factors_eq_singleton {s : Stratum t} {u : Trip
     refine ⟨g.trans (OrderEmbedding.ofMapLEIff (face hf) fun _ _ ↦ face_le_face_iff hf),
       by rw [RelEmbedding.coe_trans, OrderEmbedding.coe_ofMapLEIff]; exact hg.face_comp hf,
       by rw [RelEmbedding.trans_apply, hgtop, OrderEmbedding.coe_ofMapLEIff], fun r hr ↦ ?_⟩
-    obtain ⟨r₀, rfl⟩ := (exists_face_eq_iff hf r).2 fun x hx ↦
-      notMem_vertices_face hf s₀ (vertices_subset_of_le hr ((mem_vertices _).2 ⟨x, Fin.ext hx⟩))
-    obtain ⟨r', hr'⟩ := hgr r₀ ((face_le_face_iff hf).1 hr)
+    obtain ⟨r₀, hr₀, rfl⟩ := (Iic_face hf s₀).subset hr
+    obtain ⟨r', hr'⟩ := hgr r₀ hr₀
     exact ⟨r', by rw [RelEmbedding.trans_apply, hr', OrderEmbedding.coe_ofMapLEIff]⟩
   · obtain rfl := s.eq_top_of_m_eq_one_of_ℓ_eq hm (le_antisymm s.ℓ_le hℓ)
     rw [factors_top, List.singleton_inj] at e
