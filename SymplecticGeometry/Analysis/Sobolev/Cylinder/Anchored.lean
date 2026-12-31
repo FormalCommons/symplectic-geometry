@@ -8,6 +8,7 @@ module
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import SymplecticGeometry.Analysis.Sobolev.Cylinder.AnchoredNorm
 import Mathlib.Analysis.Calculus.FDeriv.Measurable
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
@@ -21,14 +22,21 @@ import TauCeti.MeasureTheory.Function.Lp.AverageProduct
 import TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure
 import TauCeti.MeasureTheory.Integral.Exp.Decay
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import TauCeti.MeasureTheory.Function.Lp.Iterated
+import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import TauCeti.Analysis.Calculus.FDeriv.Prod
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Exponentially weighted Hardy bounds on a half-line, on an interval and on a neck
+# Exponentially weighted Hardy bounds on a half-line, an interval, a neck and a cylinder end
 
 For a rate `δ > 0`, an exponent `1 ≤ p ≤ ∞` and a map `f : ℝ → E` into a finite-dimensional real
 normed space, absolutely continuous on compact intervals, the weighted `Lᵖ` norm of `f` minus its
 value at an end is bounded by `δ⁻¹` times the weighted `Lᵖ` norm of its derivative. These are the
-one-dimensional bounds behind the weighted norms on the ends and necks of a glued cylinder.
+one-dimensional bounds behind the weighted norms on the ends and necks of a glued cylinder. On an
+end `[0, ∞) × S¹`, read on `[0, ∞) × [0, 1]` with the measure `cylinderEndMeasure`, they give the
+same bound for a `C¹` map `ξ : ℝ × ℝ → E` and its derivative `∂s ξ = fderiv ℝ ξ (s, t) (1, 0)`.
 
 ## Main results
 
@@ -51,6 +59,11 @@ one-dimensional bounds behind the weighted norms on the ends and necks of a glue
   `e^{δ s} f'(s)` is in `Lᵖ[a, ∞)`, then `f` has a limit at `∞`.
 * `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_lim_le`: if `f → c` at `∞`, then
   `‖e^{δ s} (f - c)‖_{Lᵖ[a, ∞)} ≤ δ⁻¹ ‖e^{δ s} f'‖_{Lᵖ[a, ∞)}`.
+* `SymplecticGeometry.ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top`: if
+  `e^{δ s} ∂s ξ` is in `Lʳ` of the end, then for almost every `t ∈ [0, 1]` the line
+  `s ↦ ξ (s, t)` has the limit `ξ∞ t = ξ (0, t) + ∫_{(0, ∞)} ∂s ξ (s, t) ds` at `∞`.
+* `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_cylinderEnd_le`: on the end,
+  `‖e^{δ s} (ξ - ξ∞)‖_r ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_r`, for every `1 ≤ r ≤ ∞`.
 
 ## Method
 
@@ -77,6 +90,10 @@ factor `2`. Applied to `m`, it bounds the weighted norm of `m - m (L / 2)` on `[
 `[0, L]`, and averaging over the circle does not increase the `Lʳ` norm (Tau Ceti's
 `MeasureTheory.eLpNorm_integral_prod_left_le`), which compares the norm of `m'` with that of
 `∂s ξ`.
+
+On the end of the cylinder, the `Lʳ` norm over the product `[0, ∞) × [0, 1]` is the `Lʳ` norm over
+`t` of the norms of the lines, by Tau Ceti's `TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm_left`, for
+every exponent; the half-line bound on each line, integrated over `t`, gives the bound.
 
 ## References
 
@@ -354,6 +371,85 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
       ← integral_smul]
   exact (eLpNorm_neckWeight_smul_sub_le hδ hr
     hmc.contDiffOn.absolutelyContinuousOnInterval).trans (mul_le_mul_right hrhs _)
+
+/-! ### The bound on an end of the cylinder -/
+
+section CylinderEnd
+
+variable {ξ : ℝ × ℝ → E}
+
+omit [FiniteDimensional ℝ E] in
+/-- The lines `s ↦ ξ (s, t)` of a `C¹` map have derivative `∂s ξ` and are absolutely continuous on
+every interval: the two facts that the one-variable bounds need on each line. -/
+private theorem deriv_comp_prodMk_left_and_absolutelyContinuousOnInterval
+    (hξ : ContDiff ℝ 1 ξ) (t : ℝ) :
+    deriv (fun s ↦ ξ (s, t)) = (fun s ↦ fderiv ℝ ξ (s, t) (1, 0)) ∧
+      ∀ b, (0 : ℝ) ≤ b → AbsolutelyContinuousOnInterval (fun s ↦ ξ (s, t)) 0 b :=
+  ⟨funext fun _ ↦ (TauCeti.hasDerivAt_slice_left (hξ.differentiable one_ne_zero _)).deriv,
+    fun b _ ↦ (hξ.comp (contDiff_id.prodMk contDiff_const)).locallyLipschitz
+      |>.absolutelyContinuousOnInterval 0 b⟩
+
+omit [FiniteDimensional ℝ E] in
+/-- `e^{δ s} ∂s ξ` is continuous for a `C¹` map `ξ`. -/
+private theorem continuous_exp_mul_smul_fderiv_one_zero {δ : ℝ} (hξ : ContDiff ℝ 1 ξ) :
+    Continuous fun z : ℝ × ℝ ↦ rexp (δ * z.1) • fderiv ℝ ξ z (1, 0) := by
+  have : Continuous fun z : ℝ × ℝ ↦ fderiv ℝ ξ z (1, 0) :=
+    (hξ.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  fun_prop
+
+/-- **Limits on an end of the cylinder.** If `ξ : ℝ × ℝ → E` is `C¹` and `e^{δ s} ∂s ξ` is in
+`Lʳ([0, ∞) × [0, 1])` for some `δ > 0` and `1 ≤ r ≤ ∞`, then for almost every `t ∈ [0, 1]` the
+map `s ↦ ξ (s, t)` tends to `ξ (0, t) + ∫_{(0, ∞)} ∂s ξ (s, t) ds` as `s → ∞`. -/
+theorem ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top {δ : ℝ} (hδ : 0 < δ)
+    (hξ : ContDiff ℝ 1 ξ) {r : ℝ≥0∞} (hr : 1 ≤ r)
+    (hfin : eLpNorm (fun z ↦ rexp (δ * z.1) • fderiv ℝ ξ z (1, 0)) r cylinderEndMeasure ≠ ∞) :
+    ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), Tendsto (fun s ↦ ξ (s, t)) atTop
+      (𝓝 (ξ (0, t) + ∫ s in Ioi 0, fderiv ℝ ξ (s, t) (1, 0))) := by
+  rw [cylinderEndMeasure_eq_prod, TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm_left
+    (continuous_exp_mul_smul_fderiv_one_zero hξ).aestronglyMeasurable] at hfin
+  filter_upwards [TauCeti.ae_lt_top_of_eLpNorm_ne_top (zero_lt_one.trans_le hr).ne' hfin]
+    with t ht
+  obtain ⟨hd, hac⟩ := deriv_comp_prodMk_left_and_absolutelyContinuousOnInterval hξ t
+  simpa only [hd] using
+    tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top hδ hac hr (by rw [hd]; exact ht.ne)
+
+/-- **Weighted Hardy bound on an end of the cylinder.** For `δ > 0`, `1 ≤ r ≤ ∞` and a `C¹` map
+`ξ : ℝ × ℝ → E`, with `ξ∞ t = ξ (0, t) + ∫_{(0, ∞)} ∂s ξ (s, t) ds`,
+`‖e^{δ s} (ξ - ξ∞)‖_{Lʳ([0, ∞) × [0, 1])} ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_{Lʳ([0, ∞) × [0, 1])}`. Where the
+right side is finite, `ξ∞ t` is the limit of `ξ (s, t)` as `s → ∞` for almost every `t`, by
+`ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top`. -/
+theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le {δ : ℝ} (hδ : 0 < δ) (hξ : ContDiff ℝ 1 ξ)
+    {r : ℝ≥0∞} (hr : 1 ≤ r) :
+    eLpNorm (fun z ↦ rexp (δ * z.1) •
+        (ξ z - (ξ (0, z.2) + ∫ s in Ioi 0, fderiv ℝ ξ (s, z.2) (1, 0)))) r cylinderEndMeasure ≤
+      ENNReal.ofReal δ⁻¹ *
+        eLpNorm (fun z ↦ rexp (δ * z.1) • fderiv ℝ ξ z (1, 0)) r cylinderEndMeasure := by
+  have hlim : StronglyMeasurable fun t ↦ ∫ s in Ioi 0, fderiv ℝ ξ (s, t) (1, 0) :=
+    ((hξ.continuous_fderiv one_ne_zero).clm_apply continuous_const).stronglyMeasurable
+      |>.integral_prod_left'
+  have hF : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ rexp (δ * z.1) •
+      (ξ z - (ξ (0, z.2) + ∫ s in Ioi 0, fderiv ℝ ξ (s, z.2) (1, 0))))
+      ((volume.restrict (Ici (0 : ℝ))).prod (volume.restrict (Icc (0 : ℝ) 1))) :=
+    (by fun_prop : Continuous fun z : ℝ × ℝ ↦ rexp (δ * z.1)).aestronglyMeasurable.smul
+      (hξ.continuous.aestronglyMeasurable.sub
+        ((hξ.continuous.comp (by fun_prop : Continuous fun z : ℝ × ℝ ↦ ((0 : ℝ), z.2)))
+          |>.aestronglyMeasurable.add
+          (hlim.comp_measurable measurable_snd).aestronglyMeasurable))
+  rw [cylinderEndMeasure_eq_prod, TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm_left hF,
+    TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm_left
+      (continuous_exp_mul_smul_fderiv_one_zero hξ).aestronglyMeasurable,
+    ← eLpNorm_const_mul_ennreal_of_pos (zero_lt_one.trans_le hr)]
+  refine eLpNorm_mono_eNorm_ae hF.eLpNorm_prod_left (.of_forall fun t ↦ ?_)
+  simp only [eNorm_eq_self]
+  obtain ⟨hd, hac⟩ := deriv_comp_prodMk_left_and_absolutelyContinuousOnInterval hξ t
+  rcases eq_or_ne (eLpNorm (fun s ↦ rexp (δ * s) • fderiv ℝ ξ (s, t) (1, 0)) r
+    (volume.restrict (Ici 0))) ∞ with hB | hB
+  · rw [hB, ENNReal.mul_top (by simpa using hδ)]
+    exact le_top
+  simpa only [hd] using eLpNorm_exp_mul_smul_sub_lim_le hδ hac
+    (tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top hδ hac hr (by rwa [hd])) hr
+
+end CylinderEnd
 
 end SymplecticGeometry
 

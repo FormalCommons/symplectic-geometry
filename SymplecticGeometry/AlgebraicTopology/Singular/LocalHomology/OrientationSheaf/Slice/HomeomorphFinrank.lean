@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LinearEquiv
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
+import SymplecticGeometry.Logic.Equiv.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.HomeomorphCompose
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
@@ -302,8 +303,8 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
       (h.sliceOrientationSheafIso k).hom := by
   let := h.chartedSpace
   let := h'.chartedSpace
-  have hφC' : ∀ x, (φC.symm x : T') = φ.symm x := fun x ↦ by
-    rw [φ.eq_symm_apply, ← hφC, φC.apply_symm_apply]
+  have hφC' : ∀ x, (φC.symm x : T') = φ.symm x := by
+    simpa using Equiv.symm_apply_comm_of_apply_comm φC.toEquiv φ.toEquiv hφC
   have hν' : ν = L.symm ∘ ν' ∘ φ.symm := by
     subst hν
     ext x

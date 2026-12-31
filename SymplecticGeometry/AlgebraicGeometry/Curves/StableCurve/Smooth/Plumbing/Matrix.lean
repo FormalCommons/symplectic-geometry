@@ -42,6 +42,12 @@ From a component `u` on the side of the source of a branch `e`, the transition m
 target of `e` ends with `M e` (`TreeCurve.transitionMatrix_tgt_eq_mul_of_crosses`); from one on
 the side of its target, the transition matrix to the source of `e` ends with the matrix of the
 reverse of `e` (`TreeCurve.transitionMatrix_src_eq_mul_of_crosses`).
+A morphism of Serre graphs into another tree of spheres that is injective on the branches leaving
+each component carries the path in the tree between two components to the path between their
+images (`TauCeti.SerreGraph.SpanningTree.mapPath_path_of_injective`), so the transition matrices
+of the target between images are those of the source for the matrices read through the map
+(`TreeCurve.transitionMatrix_mapV`), since pushing a path forward pulls its weight back
+(`Prefunctor.weight_mapPath`).
 When the branch matrices `M p` and the coordinates `m p` of the marks depend continuously on a
 parameter `p`, so do the transition matrices and the vectors of the marks
 (`TreeCurve.continuous_transitionMatrix`, `TreeCurve.continuous_markVector`); a vector of a
@@ -292,6 +298,25 @@ theorem transitionMatrix_src_eq_mul_of_crosses
     C.transitionMatrix M u ((serreGraph C.data).src e) =
       C.transitionMatrix M u ((serreGraph C.data).tgt e) * M ((serreGraph C.data).rev e) := by
   rw [C.transitionMatrix_eq_mul_of_isBetween M he.isBetween_tgt.symm, transitionMatrix_tgt_src]
+
+/-- **The transition matrices along a map of trees.** Let `f` be a
+morphism from the Serre graph of `C` to that of another tree of spheres `C'`, injective on the
+branches with a common source, and `M'` matrices on the branches of `C'`. For all components `u`
+and `w` of `C`, the transition matrix of `C'` for `M'` from `f u` to `f w` is the transition
+matrix of `C` from `u` to `w` for the matrices `M' (f p)` on the branches `p` of `C`: the path
+from `f u` to `f w` is the image of the path from `u` to `w`. -/
+theorem transitionMatrix_mapV {L' : Type*} {C' : TreeCurve L'}
+    (f : (serreGraph C.data).Hom (serreGraph C'.data))
+    (hf : ∀ e e' : (serreGraph C.data).E, (serreGraph C.data).src e = (serreGraph C.data).src e' →
+      f.mapE e = f.mapE e' → e = e')
+    (M' : (serreGraph C'.data).E → Matrix (Fin 2) (Fin 2) R) (u w : C.V) :
+    C'.transitionMatrix M' (f.mapV u) (f.mapV w) = C.transitionMatrix (M' ∘ f.mapE) u w := by
+  rw [transitionMatrix_def, transitionMatrix_def, ← SerreGraph.Hom.toPrefunctor_obj,
+    ← SerreGraph.Hom.toPrefunctor_obj,
+    ← SerreGraph.SpanningTree.mapPath_path_of_injective C.isTree.spanningTree f
+      C'.isTree.spanningTree (by simp) hf,
+    Prefunctor.weight_mapPath]
+  simp only [SerreGraph.Hom.toPrefunctor_map_val, Function.comp_apply]
 
 /-- A ring homomorphism carries the transition matrix to the transition matrix of the images of
 the branch matrices. -/

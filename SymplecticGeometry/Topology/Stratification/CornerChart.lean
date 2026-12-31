@@ -9,7 +9,9 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
+import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
+import SymplecticGeometry.Order.Prod.CovBy
 import SymplecticGeometry.Topology.Instances.NNReal.Lemmas
 import TauCeti.Topology.Homeomorph.Prod
 
@@ -36,11 +38,21 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.IsCornerChartedOn.isOpen`: a set on which a map is corner charted is open.
 * `SymplecticGeometry.IsCornerChartedOn.mono`: it passes to open subsets of `U`.
 * `SymplecticGeometry.isCornerChartedOn_iUnion`: it passes to unions.
+* `SymplecticGeometry.IsCornerChartedOn.prodMap`: for partial orders, the product of two corner
+  charted maps is corner charted on the product of the sets, in the sum of the dimensions.
 * `SymplecticGeometry.isCornerChartedOn_const`: a constant map on `ℝⁿ` is corner charted on the
   whole space, with no covers.
 * `SymplecticGeometry.isCornerChartedOn_ne_zero`: the half-line `ℝ≥0`, stratified in `Prop` by
   whether a point is nonzero, is corner charted in dimension one; at the origin the chart uses
   the cover.
+* `SymplecticGeometry.IsCornerChartedOn.congr`: the predicate depends only on the values of the
+  map on `U`.
+* `SymplecticGeometry.IsCornerChartedOn.comp_openPartialHomeomorph`: it pulls back along open
+  partial homeomorphisms.
+* `SymplecticGeometry.IsCornerChartedOn.comp_isOpenEmbedding`,
+  `SymplecticGeometry.isCornerChartedOn_comp_homeomorph_iff` and
+  `SymplecticGeometry.IsCornerChartedOn.image_of_isOpenEmbedding`: the predicate pulls back along
+  open embeddings and homeomorphisms, and pushes forward along open embeddings.
 
 ## References
 
@@ -111,6 +123,57 @@ theorem isCornerChartedOn_iUnion {ι : Sort*} {τ : Y → S} {U : ι → Set Y} 
   obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h i x hi
   exact ⟨hfin, N, hN, e, hxe, heU.trans (subset_iUnion U i), he⟩
 
+section Prod
+
+variable {Y₁ Y₂ S₁ S₂ : Type*} [TopologicalSpace Y₁] [TopologicalSpace Y₂] [PartialOrder S₁]
+  [PartialOrder S₂]
+
+/-- **Products.** If `τ₁ : Y₁ → S₁` is corner charted on `U₁` in dimension `n₁` and
+`τ₂ : Y₂ → S₂` on `U₂` in dimension `n₂`, for partial orders `S₁` and `S₂`, then
+`Prod.map τ₁ τ₂` is corner charted on `U₁ ×ˢ U₂` in dimension `n₁ + n₂`, for the product order
+on `S₁ × S₂`. The covers of `(τ₁ x₁, τ₂ x₂)` are those of `τ₁ x₁` and those of `τ₂ x₂`
+(`Prod.sumCovByEquiv`), and the chart at `(x₁, x₂)` is the product of the two charts, with the
+orthant coordinates and the Euclidean coordinates regrouped. -/
+theorem IsCornerChartedOn.prodMap {τ₁ : Y₁ → S₁} {τ₂ : Y₂ → S₂} {U₁ : Set Y₁} {U₂ : Set Y₂}
+    {n₁ n₂ : ℕ} (h₁ : IsCornerChartedOn τ₁ U₁ n₁) (h₂ : IsCornerChartedOn τ₂ U₂ n₂) :
+    IsCornerChartedOn (Prod.map τ₁ τ₂) (U₁ ×ˢ U₂) (n₁ + n₂) := by
+  rintro ⟨x₁, x₂⟩ ⟨hx₁, hx₂⟩
+  obtain ⟨hfin₁, N₁, hN₁, e₁, hxe₁, heU₁, he₁⟩ := h₁ x₁ hx₁
+  obtain ⟨hfin₂, N₂, hN₂, e₂, hxe₂, heU₂, he₂⟩ := h₂ x₂ hx₂
+  rw [Prod.map_apply]
+  let σ := Prod.sumCovByEquiv (τ₁ x₁, τ₂ x₂)
+  -- The chart of the product: the product chart, with its coordinates regrouped.
+  let H : (({u // τ₁ x₁ ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin N₁)) ×
+      (({u // τ₂ x₂ ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin N₂)) ≃ₜ
+      ({u // (τ₁ x₁, τ₂ x₂) ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin (N₁ + N₂)) :=
+    (Homeomorph.prodProdProdComm _ _ _ _).trans <| Homeomorph.prodCongr
+      (Homeomorph.sumArrowHomeomorphProdArrow.symm.trans
+        (Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ≥0) σ))
+      EuclideanSpace.finAddEquivProd.symm.toHomeomorph
+  have hH (p) (s) : (H p).1 (σ s) = Sum.elim p.1.1 p.2.1 s :=
+    by simp [H, Homeomorph.prodProdProdComm]
+  refine ⟨Finite.of_equiv _ σ, N₁ + N₂, ?_, (e₁.prod e₂).trans H.toOpenPartialHomeomorph, ?_, ?_,
+    ?_⟩
+  · rw [← Nat.card_congr σ, Nat.card_sum, ← hN₁, ← hN₂]
+    ring
+  · simp [hxe₁, hxe₂]
+  · simpa [OpenPartialHomeomorph.prod_source] using prod_mono heU₁ heU₂
+  rintro ⟨y₁, y₂⟩ hy
+  simp only [OpenPartialHomeomorph.trans_source, Homeomorph.toOpenPartialHomeomorph_source,
+    preimage_univ, inter_univ, OpenPartialHomeomorph.prod_source, mem_prod] at hy
+  obtain ⟨hτ₁, he₁⟩ := he₁ y₁ hy.1
+  obtain ⟨hτ₂, he₂⟩ := he₂ y₂ hy.2
+  refine ⟨⟨hτ₁, hτ₂⟩, fun u hu ↦ ?_⟩
+  rw [Prod.map_apply, Prod.le_def, he₁ u.1 hu.1, he₂ u.2 hu.2, ← σ.forall_congr_right]
+  simp only [OpenPartialHomeomorph.coe_trans, Homeomorph.toOpenPartialHomeomorph_apply,
+    Function.comp_apply, OpenPartialHomeomorph.prod_apply, Function.mem_support, hH, Sum.forall,
+    Sum.elim_inl, Sum.elim_inr, σ, Prod.le_def]
+  refine and_congr (forall₂_congr fun a _ ↦ ?_) (forall₂_congr fun b _ ↦ ?_)
+  · rw [Prod.coe_sumCovByEquiv_inl, and_iff_left hu.2]
+  · rw [Prod.coe_sumCovByEquiv_inr, and_iff_right hu.1]
+
+end Prod
+
 /-- A constant map to `PUnit` on `ℝⁿ` is corner charted on the whole space in dimension `n`: its
 value is covered by nothing, and the chart is the identity, read in `(∅ → ℝ≥0) × ℝⁿ`. -/
 theorem isCornerChartedOn_const (n : ℕ) :
@@ -163,6 +226,79 @@ theorem isCornerChartedOn_ne_zero : IsCornerChartedOn (fun y : ℝ≥0 ↦ y ≠
     · rw [hsource] at hy
       exact (mem_Ioi.1 hy).ne'
     exact iff_of_true (fun _ ↦ hu hx) fun g _ ↦ isEmptyElim g
+
+/-- **Congruence.** Being corner charted on `U` depends only on the values of `τ` on `U`: if `τ`
+is corner charted on `U` and `τ'` agrees with `τ` on `U`, then `τ'` is corner charted on `U` in
+the same dimension, with the same charts. -/
+theorem IsCornerChartedOn.congr {τ τ' : Y → S} {U : Set Y} {n : ℕ} (h : IsCornerChartedOn τ U n)
+    (hτ : EqOn τ τ' U) : IsCornerChartedOn τ' U n := by
+  intro x hx
+  rw [← hτ hx]
+  obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h x hx
+  exact ⟨hfin, N, hN, e, hxe, heU, fun y hy ↦ hτ (heU hy) ▸ he y hy⟩
+
+section Transport
+
+variable {Y' : Type*} [TopologicalSpace Y']
+
+/-- **Pull-back along an open partial homeomorphism.** If `τ` is corner charted on `U` and
+`φ : Y' → Y` is an open partial homeomorphism, then `τ ∘ φ` is corner charted on
+`φ.source ∩ φ ⁻¹' U` in the same dimension: a chart `e` of `Y` at `φ x` gives the chart
+`φ.trans e` of `Y'` at `x`. -/
+theorem IsCornerChartedOn.comp_openPartialHomeomorph {τ : Y → S} {U : Set Y} {n : ℕ}
+    (h : IsCornerChartedOn τ U n) (φ : OpenPartialHomeomorph Y' Y) :
+    IsCornerChartedOn (τ ∘ φ) (φ.source ∩ φ ⁻¹' U) n := by
+  rintro x ⟨hxφ, hx⟩
+  obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h (φ x) hx
+  refine ⟨hfin, N, hN, φ.trans e, ?_, ?_, fun y hy ↦ ?_⟩
+  · rw [OpenPartialHomeomorph.trans_source]
+    exact ⟨hxφ, hxe⟩
+  · rw [OpenPartialHomeomorph.trans_source]
+    exact inter_subset_inter_right _ (preimage_mono heU)
+  · rw [OpenPartialHomeomorph.trans_source] at hy
+    rw [OpenPartialHomeomorph.coe_trans]
+    exact he (φ y) hy.2
+
+/-- **Pull-back along an open embedding.** If `f : Y' → Y` is an open embedding and `τ` is corner
+charted on `U`, then `τ ∘ f` is corner charted on `f ⁻¹' U` in the same dimension: a chart `e` of
+`Y` at `f x` gives the chart of `Y'` at `x` obtained by composing `e` with `f`, read as an open
+partial homeomorphism onto the open set `range f`. -/
+theorem IsCornerChartedOn.comp_isOpenEmbedding {τ : Y → S} {U : Set Y} {n : ℕ}
+    (h : IsCornerChartedOn τ U n) {f : Y' → Y} (hf : Topology.IsOpenEmbedding f) :
+    IsCornerChartedOn (τ ∘ f) (f ⁻¹' U) n := by
+  rcases isEmpty_or_nonempty Y' with hY' | hY'
+  · exact fun x ↦ isEmptyElim x
+  · simpa using h.comp_openPartialHomeomorph (hf.toOpenPartialHomeomorph f)
+
+/-- **Pull-back along a homeomorphism.** For a homeomorphism `h : Y' ≃ₜ Y`, the map `τ ∘ h` is
+corner charted on `h ⁻¹' U` exactly when `τ` is corner charted on `U`, in the same dimension. -/
+theorem isCornerChartedOn_comp_homeomorph_iff {τ : Y → S} {U : Set Y} {n : ℕ} (h : Y' ≃ₜ Y) :
+    IsCornerChartedOn (τ ∘ h) (h ⁻¹' U) n ↔ IsCornerChartedOn τ U n := by
+  refine ⟨fun hτ ↦ ?_, fun hτ ↦ hτ.comp_isOpenEmbedding h.isOpenEmbedding⟩
+  have := hτ.comp_isOpenEmbedding h.symm.isOpenEmbedding
+  rwa [Function.comp_assoc, h.self_comp_symm, Function.comp_id, ← preimage_comp,
+    h.self_comp_symm, preimage_id] at this
+
+/-- **Push-forward along an open embedding.** If `f : Y' → Y` is an open embedding, `τ` is corner
+charted on `U` and `τ'` agrees with `τ` along `f` on `U`, then `τ'` is corner charted on `f '' U`
+in the same dimension: a chart `e` of `Y'` at `x` gives the chart `e.liftOpenEmbedding hf` of `Y`
+at `f x`, which is `e` read through the inverse of `f` on `range f`. -/
+theorem IsCornerChartedOn.image_of_isOpenEmbedding {τ : Y' → S} {τ' : Y → S} {U : Set Y'}
+    {n : ℕ} (h : IsCornerChartedOn τ U n) {f : Y' → Y} (hf : Topology.IsOpenEmbedding f)
+    (hτ : EqOn (τ' ∘ f) τ U) : IsCornerChartedOn τ' (f '' U) n := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := (h.congr hτ.symm) x hx
+  refine ⟨hfin, N, hN, e.liftOpenEmbedding hf, ?_, ?_, ?_⟩
+  · rw [OpenPartialHomeomorph.liftOpenEmbedding_source]
+    exact mem_image_of_mem f hxe
+  · rw [OpenPartialHomeomorph.liftOpenEmbedding_source]
+    exact image_mono heU
+  · rw [OpenPartialHomeomorph.liftOpenEmbedding_source]
+    rintro _ ⟨z, hz, rfl⟩
+    rw [e.liftOpenEmbedding_apply hf]
+    exact he z hz
+
+end Transport
 
 end SymplecticGeometry
 

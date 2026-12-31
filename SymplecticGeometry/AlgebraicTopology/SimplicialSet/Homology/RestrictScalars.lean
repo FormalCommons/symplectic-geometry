@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import SymplecticGeometry.Algebra.Category.ModuleCat.RestrictScalars
 public import SymplecticGeometry.Algebra.Homology.Additive
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients
 public import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Pairing
 
@@ -31,6 +32,10 @@ modules and of the simplicial sets.
 * `SSet.restrictScalarsCyclesMap f g X n`: the induced map on cycles,
   `HomologicalComplex.cyclesMapInto` for the chain map above, which
   `SSet.restrictScalarsCyclesMap_iCycles` relates to the map on chains.
+* `SSet.restrictScalarsHomologyMap f g X n`: the induced map `Hₙ(X; M) ⟶ f^* Hₙ(X; N)` on
+  homology, with `SSet.homologyπ_restrictScalarsHomologyMap` on classes of cycles, and
+  `SSet.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv`, which
+  writes it as the coefficient map of `g` followed by `SSet.homologyMapCoefficientsIso`.
 * `SSet.restrictScalarsChainIso f e X`: for an isomorphism `e : M ≅ f^* N`, the isomorphism
   `C(X; M) ≅ f^* C(X; N)` whose forward map is `SSet.restrictScalarsChainMap f e.hom X`, with
   `SSet.ιChainComplex_restrictScalarsChainIso_hom_f` and
@@ -56,6 +61,16 @@ modules and of the simplicial sets.
 The chain map is the map induced by `g` on chain complexes, followed by the inverse of Mathlib's
 `SSet.chainComplexFunctorObjCompMapIso`, which identifies the chains with coefficients `f^* N`
 with the restriction of scalars of the chains with coefficients `N`.
+
+These maps adapt Tau Ceti's maps for singular chains of a space to simplicial sets:
+`SSet.restrictScalarsChainMap` follows `TopCat.restrictScalarsChainMap`, and
+`SSet.restrictScalarsHomologyMap`,
+`SSet.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv` and
+`SSet.homologyπ_restrictScalarsHomologyMap` follow `TopCat.restrictScalarsHomologyMap`,
+`TopCat.restrictScalarsHomologyMap_eq` and `TopCat.homologyπ_restrictScalarsHomologyMap`, with
+`SSet.restrictScalarsChainMap` in place of `TopCat.restrictScalarsChainMap`. Tau Ceti defines the
+map on homology as the coefficient map followed by the inverse comparison and proves the form
+through `homologyMap` of the chain map; here the definition and the lemma are the other way round.
 -/
 
 public section
@@ -146,6 +161,50 @@ theorem restrictScalarsCyclesMap_iCycles (X : SSet.{u}) (n : ℕ) :
         (ModuleCat.restrictScalars f).map ((X.chainComplex N).iCycles n) =
       (X.chainComplex M).iCycles n ≫ (restrictScalarsChainMap f g X).f n := by
   rw [restrictScalarsCyclesMap_def, HomologicalComplex.cyclesMapInto_iCycles]
+
+open HomologicalComplex in
+/-- The change of coefficients on the homology of a simplicial set `X` along `g : M ⟶ f^* N`:
+the map `Hₙ(X; M) ⟶ f^* Hₙ(X; N)` induced by `SSet.restrictScalarsChainMap`, followed by the
+identification of the homology of the restricted complex with the restriction of the homology. -/
+def restrictScalarsHomologyMap (X : SSet.{u}) (n : ℕ) :
+    X.homology M n ⟶ (ModuleCat.restrictScalars f).obj (X.homology N n) :=
+  homologyMap (restrictScalarsChainMap f g X) n ≫
+    ((ModuleCat.restrictScalars f).mapHomologicalComplexCompHomologyFunctorIso _ n).hom.app
+      (X.chainComplex N)
+
+open HomologicalComplex in
+/-- The change of coefficients on homology is the map induced on homology by the change of
+coefficients on chains, followed by the identification of the homology of the restricted complex
+with the restriction of the homology. -/
+theorem restrictScalarsHomologyMap_def (X : SSet.{u}) (n : ℕ) :
+    restrictScalarsHomologyMap f g X n =
+      homologyMap (restrictScalarsChainMap f g X) n ≫
+        ((ModuleCat.restrictScalars f).mapHomologicalComplexCompHomologyFunctorIso _ n).hom.app
+          (X.chainComplex N) :=
+  (rfl)
+
+/-- The change of coefficients on homology along `g : M ⟶ f^* N` is the map induced on homology
+by `g` on chains, `Hₙ(X; M) ⟶ Hₙ(X; f^* N)`, followed by the inverse of the identification
+`SSet.homologyMapCoefficientsIso` of `f^* Hₙ(X; N)` with `Hₙ(X; f^* N)`. -/
+theorem restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv
+    (X : SSet.{u}) (n : ℕ) :
+    restrictScalarsHomologyMap f g X n =
+      HomologicalComplex.homologyMap (((chainComplexFunctor _).map g).app X) n ≫
+        (homologyMapCoefficientsIso (ModuleCat.restrictScalars f) N X n).inv := by
+  rw [restrictScalarsHomologyMap_def, restrictScalarsChainMap_def, homologyMapCoefficientsIso_inv,
+    HomologicalComplex.homologyMap_comp, Category.assoc]
+
+open HomologicalComplex in
+/-- The change of coefficients on homology sends the class of a cycle `z` to the restriction of
+the class of the cycle obtained by changing the coefficients of `z`. -/
+@[reassoc]
+theorem homologyπ_restrictScalarsHomologyMap (X : SSet.{u}) (n : ℕ) :
+    (X.chainComplex M).homologyπ n ≫ restrictScalarsHomologyMap f g X n =
+      restrictScalarsCyclesMap f g X n ≫
+        (ModuleCat.restrictScalars f).map ((X.chainComplex N).homologyπ n) := by
+  rw [restrictScalarsHomologyMap_def,
+    homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app,
+    restrictScalarsCyclesMap_def]
 
 section Iso
 

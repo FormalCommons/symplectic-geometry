@@ -388,8 +388,8 @@ normed space of dimension `n`, `f ≠ 0`, and coefficients `k`:
   finite-dimensional real normed space, the
   pushforward along `I.interior M → M` of the
   sheaf of `TauCeti.orientationKSheaf` of the interior, with
-  `orientationSheaf_def`; for a boundaryless `M`, `orientationSheafIso`
-  with the sheaf of `orientationKSheaf` itself;
+  `orientationSheaf_def`; for a boundaryless `M`,
+  `orientationSheafIsoOfBoundarylessManifold` with the sheaf of `orientationKSheaf` itself;
 - `orientationRelBoundarySheafIso`, in
   `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ExtensionByZero.lean`:
   $\mathfrak o_{M\,\mathrm{rel}\,\partial}
@@ -539,7 +539,7 @@ lines; the issues may move a declaration to the file of its topic.
      along the closed, hence proper, inclusion `i` of the K-sheaf
      `TauCeti.orientationKSheaf` of $\partial M$, by
      `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`, and by
-     `orientationSheafIso` of the boundaryless $\partial M$;
+     `orientationSheafIsoOfBoundarylessManifold` of the boundaryless $\partial M$;
    - at a boundary point its stalk map is an isomorphism (step 1 at
      $\{z\}$, with Tau Ceti's
      `isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero`),
