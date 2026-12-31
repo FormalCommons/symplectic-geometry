@@ -475,7 +475,7 @@ theorem orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLoca
             (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj U)
           ⟨z, hDB z.property⟩ (hσU (hc.coe_mem_collarSegment z)) ≫
       (orientationSheafStalkLocalHomologyIso k ((f.halfSpaceModelWithCorners hf).boundary M)
-        (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ⟨z, hDB z.property⟩).hom ≫
+        (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) ⟨z, hDB z.property⟩).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) _)
         (Module.Dual.finrank_ker_eq_of_ne_zero
           (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)) =
@@ -492,9 +492,10 @@ theorem orientationSheafBoundaryMap_app_comp_germ_comp_orientationSheafStalkLoca
   -- `germ_orientationSheafStalkLocalHomologyIso_hom` is applied by `eq_whisker` rather than in
   -- its `_assoc` form, with which the kernel does not check the proof within the default limits
   have e := germ_orientationSheafStalkLocalHomologyIso_hom k
-    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ((f.halfSpaceModelWithCorners hf).boundary M)
+    (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) ((f.halfSpaceModelWithCorners hf).boundary M)
     ⟨z, hDB z.property⟩ ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)
     (hσU (hc.coe_mem_collarSegment z))
+  rw [← orientationSheafIso_def] at e
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e _).trans
     (Category.assoc _ _ _)))).trans ?_
   exact orientationSheafBoundaryMap_germ k M hf hn hc hDB hcI z hD U hσU
@@ -519,7 +520,7 @@ theorem
             (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj U)
           ⟨z, hDB z.property⟩ (hσU (hc.coe_mem_collarSegment z)) ≫
       (orientationSheafStalkLocalHomologyIso k ((f.halfSpaceModelWithCorners hf).boundary M)
-        (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ⟨z, hDB z.property⟩).hom ≫
+        (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) ⟨z, hDB z.property⟩).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) _)
         (Module.Dual.finrank_ker_eq_of_ne_zero
           (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)) ≫ h =
@@ -895,7 +896,7 @@ theorem germ_orientationSheafStalkIso_hom_comp_orientationSheafStalkLocalHomolog
         (hσU (hc.coe_mem_collarSegment z)) ≫
       (orientationSheafStalkIso k M hf hn ⟨z, hDB z.property⟩).hom ≫
       (orientationSheafStalkLocalHomologyIso k ((f.halfSpaceModelWithCorners hf).boundary M)
-        (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ⟨z, hDB z.property⟩).hom ≫
+        (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) ⟨z, hDB z.property⟩).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) _)
         (Module.Dual.finrank_ker_eq_of_ne_zero
           (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)) =
@@ -1017,7 +1018,7 @@ section Nontrivial
 Over a nontrivial ring `k`, every stalk of the orientation sheaf of a space charted on the
 half-space or on `ℝⁿ` is nontrivial. At an interior point and on a manifold without boundary
 this is `nontrivial_stalk_orientationSheaf_of_mem_interior` and
-`nontrivial_stalk_orientationSheaf_modelWithCornersSelf`. At a boundary point the stalk is the
+`nontrivial_stalk_orientationSheaf_of_boundarylessManifold`. At a boundary point the stalk is the
 stalk of the orientation sheaf of the boundary (`orientationSheafStalkIso`), to which the second
 applies. -/
 
@@ -1031,8 +1032,8 @@ theorem nontrivial_stalk_orientationSheaf_of_mem_boundary {n : ℕ} {f : StrongD
     (hf : f ≠ 0) [ChartedSpace {x : E | 0 ≤ f x} M] (hn : Module.finrank ℝ E = n + 1)
     (z : (f.halfSpaceModelWithCorners hf).boundary M) :
     Nontrivial ((orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.stalk z.val) :=
-  haveI := nontrivial_stalk_orientationSheaf_modelWithCornersSelf k
-    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) z
+  haveI := nontrivial_stalk_orientationSheaf_of_boundarylessManifold k
+    (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) z
   (orientationSheafStalkIso k M hf hn z).toLinearEquiv.toEquiv.nontrivial
 
 /-- **The stalks of the orientation sheaf are nontrivial.** Over a nontrivial ring `k`, for a

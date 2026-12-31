@@ -156,7 +156,7 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
     letI := h.chartedSpace
     letI := h.boundary.chartedSpace
     (orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
-        (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) (h.boundarySliceHomeomorph x)).hom
+        (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) (h.boundarySliceHomeomorph x)).hom
       ((TopCat.Presheaf.stalkPushforwardIso
           (f := TopCat.ofHom
             (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
@@ -210,12 +210,12 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
     (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) γ
   set g := (orientationSheafStalkLocalHomologyIso k
     {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
-    (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) x).inv
+    (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) x).inv
       (localHomologyMap (ModuleCat.of k k) h.boundarySliceHomeomorph.symm.toContinuousMap hφx _ γx)
   have hγg : γx = localHomologyMap (ModuleCat.of k k) h.boundarySliceHomeomorph.toContinuousMap
       hxφ _ ((orientationSheafStalkLocalHomologyIso k
         {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
-        (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) x).hom g) := by
+        (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) x).hom g) := by
     rw [Iso.inv_hom_id_apply]
     exact ((ConcreteCategory.congr_hom (localHomologyMap_comp_localHomologyMap_symm
       (ModuleCat.of k k) h.boundarySliceHomeomorph.symm hφx hxφ _) γx).trans
@@ -253,10 +253,11 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
       hr.le hK hDK x hxK u (((-1 : ℤ) ^ p) • γ) (((-1 : ℤ) ^ p) • g) ?_ _ ?_
     · rw [map_zsmul, map_zsmul, map_zsmul, ← hγg]
     · have hmor := germ_orientationSheafStalkLocalHomologyIso_hom k
-        ((f.halfSpaceModelWithCorners hf).boundary T) (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) x
+        ((f.halfSpaceModelWithCorners hf).boundary T) (I := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) x
         ((Opens.map (TopCat.ofHom
           (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary T)))).obj U)
         (Opens.mem_map.2 hxU)
+      rw [← orientationSheafIso_def] at hmor
       simp only [eqToHom_refl, Category.comp_id] at hG
       refine (ConcreteCategory.comp_apply _ _ _).symm.trans ?_
       rw [Category.assoc]
@@ -374,7 +375,7 @@ theorem
     letI := h.chartedSpace
     letI := h.boundary.chartedSpace
     ((orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
-        (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) (h.boundarySliceHomeomorph x)).hom ≫
+        (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) (h.boundarySliceHomeomorph x)).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) {h.boundarySliceHomeomorph x})
         (Module.Dual.finrank_ker_eq_of_ne_zero
           (fun h ↦ hf' (ContinuousLinearMap.coe_injective h)) hn')))

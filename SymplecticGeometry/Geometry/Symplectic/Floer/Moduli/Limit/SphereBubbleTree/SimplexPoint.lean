@@ -142,7 +142,7 @@ theorem b₀_eq_curve_of_isAttachmentLift {δ η : ℝ} {χ : ℕ → ℕ} (hχ 
     (hℓ : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0))) :
     L.b₀ = ℓ.curve z.1 :=
   L.b₀_eq_curve_of_tendsto_sub (fun k ↦ hi (χ k)) (hℓ.comp hχ)
-    (((hy.tendsto.comp hχ).fst_nhds).congr fun k ↦ by simp [hy.cylinderCoord_eq])
+    (hy.tendsto_cylinderCoord_fst_sub.comp hχ)
 
 end Trajectory.SphereBubbleTreeLimit
 

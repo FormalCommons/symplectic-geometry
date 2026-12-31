@@ -40,7 +40,9 @@ universe `Type w`, and the `ULift` puts the model there too, as `orientationShea
 * `TauCeti.IsManifoldBoundaryPair.interior_chartedSpace` and
   `TauCeti.IsManifoldBoundaryPair.boundary_chartedSpace`: for these charts, the manifold interior
   of `Y` is the set of its points outside `B`, and its manifold boundary the set of its points in
-  `B`.
+  `B`. So a local homeomorphism of two manifolds with boundary of the same dimension sends a
+  point into the boundary exactly when the point lies in the boundary
+  (`TauCeti.IsManifoldBoundaryPair.coe_apply_mem_iff_of_isLocalHomeomorph`).
 * `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph h hf`: for `n ≥ 1`, where the functional
   `f = halfSpaceFunctionalOrZero n.toNat` is nonzero and the model of the charts is the half-space
   of `f`, the homeomorphism `y ↦ y` from the manifold boundary of `Y` for that model onto `B`.
@@ -163,6 +165,22 @@ theorem boundary_chartedSpace (h : IsManifoldBoundaryPair Y B n) :
   rw [← ModelWithCorners.compl_interior, h.interior_chartedSpace]
   ext y
   simp
+
+/-- **A local homeomorphism of manifolds with boundary of the same dimension keeps the
+boundary.** If `(Y', B')` and `(Y, B)` are manifolds with boundary of the same dimension `n`, a
+local homeomorphism `f : Y' → Y` sends a point into `B` exactly when the point lies in `B'`. This
+is the topological invariance of the boundary
+(`IsLocalHomeomorph.mem_modelWithCorners_boundary_iff`) for the charts `h'.chartedSpace` and
+`h.chartedSpace`. -/
+theorem coe_apply_mem_iff_of_isLocalHomeomorph {X' : Type u} [TopologicalSpace X']
+    {Y' B' : Set X'} (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n)
+    {f : Y' → Y} (hf : IsLocalHomeomorph f) (y : Y') :
+    ((f y : Y) : X) ∈ B ↔ (y : X') ∈ B' := by
+  let := h.chartedSpace
+  let := h'.chartedSpace
+  simpa [h.boundary_chartedSpace, h'.boundary_chartedSpace] using
+    hf.mem_modelWithCorners_boundary_iff (modelWithCornersHalfSpaceOrSelf.{u} n.toNat)
+      (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (by simp) y
 
 /-- For the charts `h.chartedSpace`, the manifold boundary of `Y` for the half-space model of the
 nonzero functional `f = halfSpaceFunctionalOrZero n.toNat` is the set of points of `Y` that lie in
