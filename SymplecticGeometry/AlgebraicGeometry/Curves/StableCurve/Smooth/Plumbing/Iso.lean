@@ -19,12 +19,17 @@ transition matrices and the branch matrices of `Smooth/Plumbing/Matrix.lean` of 
 through `φ`, when the matrices of `C'` are those of `C` changed by a matrix `N v` on each
 component `v` of `C`, up to scalars:
 
-* if `M' (φ p) * N (tgt p)` is a scalar multiple of `N (src p) * M p` for every branch `p`, then
-  the transition matrix of `C'` for `M'` between the images of two components, times `N` of the
-  second, is a scalar multiple of `N` of the first times the transition matrix of `C` for `M`
-  (`TreeCurve.exists_transitionMatrix_equivV_mul_eq_smul`). The proof is an induction along the
-  path in the tree, as for `TreeCurve.transitionMatrix_restrict` in
-  `Smooth/Plumbing/Restrict.lean`, with the fact that `φ` preserves crossings;
+* the transition matrix of `C'` for `M'` between the images of two components is the transition
+  matrix of `C` between them for `M'` read through `φ` (`TreeCurve.transitionMatrix_equivV`).
+  The proof is an induction along the path in the tree, as for
+  `TreeCurve.transitionMatrix_restrict` in `Smooth/Plumbing/Restrict.lean`, with the fact that
+  `φ` preserves crossings;
+* on one tree, if `M' p * N (tgt p)` is a scalar multiple of `N (src p) * M p` for every branch
+  `p`, then the transition matrix for `M'` between two components, times `N` of the second, is a
+  scalar multiple of `N` of the first times the transition matrix for `M`
+  (`TreeCurve.exists_transitionMatrix_mul_eq_smul`), by the same induction. With the previous
+  item, the same holds along `φ` when `M' (φ p) * N (tgt p)` is a scalar multiple of
+  `N (src p) * M p` (`TreeCurve.exists_transitionMatrix_equivV_mul_eq_smul`);
 * if the coordinate matrices `Z' (φ p)` of `C'` are the products `N (src p) * Z p` up to a
   scalar and the gluing parameters agree, the branch matrices satisfy the hypothesis above
   (`TreeCurve.branchMatrix_equivE_mul`), so their transition matrices satisfy its conclusion
@@ -39,10 +44,12 @@ two ends of a node.
 
 All in the namespace `SymplecticGeometry.StableCurve`.
 
+* `TreeCurve.transitionMatrix_equivV`: naturality of the transition matrices along `φ`.
+* `TreeCurve.exists_transitionMatrix_mul_eq_smul`: the transition matrices of one tree after a
+  change of its matrices by a matrix on each component, up to a scalar.
 * `TreeCurve.exists_transitionMatrix_equivV_mul_eq_smul`,
   `TreeCurve.exists_transitionMatrix_equivV_mul_eq_smul_of_ne_zero`:
-  naturality of the transition matrices along `φ`, up to a scalar, nonzero when those of the
-  branches are.
+  the two combined along `φ`, up to a scalar, nonzero when those of the branches are.
 * `TreeCurve.branchMatrix_equivE_mul`: naturality of the branch
   matrices along `φ`, up to a scalar.
 * `TreeCurve.exists_transitionMatrix_branchMatrix_equivV_mul_eq_smul`:
@@ -69,12 +76,58 @@ variable {L L' : Type*} {C : TreeCurve L} {C' : TreeCurve L'}
   (φ : (serreGraph C.data).Iso (serreGraph C'.data)) {R : Type*} [CommRing R]
 
 /-- **The transition matrices along an isomorphism of trees.** Let `φ` be an isomorphism of the
-Serre graphs of `C` and `C'`, `M` and `M'` matrices on the branches of `C` and `C'`, `N v` a
-matrix for each component `v` of `C`, and `c p` scalars such that
-`M' (φ p) * N (tgt p) = c p • (N (src p) * M p)` for every branch `p` of `C`. Then for all
-components `u` and `w` of `C`, the transition matrix of `C'` for `M'` from `φ u` to `φ w` times
-`N w` is `a • (N u * T)`, where `T` is the transition matrix of `C` for `M` from `u` to `w`, for
-a product `a` of scalars `c p`. -/
+Serre graphs of `C` and `C'`, and `M'` matrices on the branches of `C'`. For all components `u`
+and `w` of `C`, the transition matrix of `C'` for `M'` from `φ u` to `φ w` is the transition
+matrix of `C` from `u` to `w` for the matrices `M' (φ p)` on the branches `p` of `C`. -/
+theorem transitionMatrix_equivV (M' : (serreGraph C'.data).E → Matrix (Fin 2) (Fin 2) R)
+    (u w : C.V) :
+    C'.transitionMatrix M' (φ.equivV u) (φ.equivV w) =
+      C.transitionMatrix (fun p ↦ M' (φ.equivE p)) u w := by
+  refine SerreGraph.crosses_induction (motive := fun x ↦
+      C'.transitionMatrix M' (φ.equivV x) (φ.equivV w) =
+        C.transitionMatrix (fun p ↦ M' (φ.equivE p)) x w)
+    (C.isTree.nonempty_path u w) (by simp) ?_
+  intro p hp ih
+  replace hp := hp.crosses_src
+  have hp' : (serreGraph C'.data).Crosses ((serreGraph C'.data).src (φ.equivE p))
+      (φ.equivV w) (φ.equivE p) := by
+    rw [Iso.map_src, Iso.crosses_equivV_iff]
+    exact hp
+  have hT := C'.transitionMatrix_eq_mul_of_crosses M' hp'
+  rw [Iso.map_src, Iso.map_tgt] at hT
+  rw [hT, ih, C.transitionMatrix_eq_mul_of_crosses _ hp]
+
+/-- **The transition matrices after a change by a matrix on each component.** Let `M` and `M'`
+be matrices on the branches of `C`, `N v` a matrix for each component `v`, and `c p` scalars
+such that `M' p * N (tgt p) = c p • (N (src p) * M p)` for every branch `p`. Then for all
+components `u` and `w`, the transition matrix for `M'` from `u` to `w` times `N w` is
+`a • (N u * T)`, where `T` is the transition matrix for `M` from `u` to `w`, for some `a` in the
+submonoid generated by the scalars `c p`. -/
+theorem exists_transitionMatrix_mul_eq_smul
+    {M M' : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R}
+    {N : C.V → Matrix (Fin 2) (Fin 2) R} {c : (serreGraph C.data).E → R}
+    (h : ∀ p, M' p * N ((serreGraph C.data).tgt p) =
+      c p • (N ((serreGraph C.data).src p) * M p))
+    (u w : C.V) :
+    ∃ a ∈ Submonoid.closure (Set.range c),
+      C.transitionMatrix M' u w * N w = a • (N u * C.transitionMatrix M u w) := by
+  refine SerreGraph.crosses_induction (motive := fun x ↦ ∃ a ∈ Submonoid.closure (Set.range c),
+      C.transitionMatrix M' x w * N w = a • (N x * C.transitionMatrix M x w))
+    (C.isTree.nonempty_path u w) ⟨1, one_mem _, by simp⟩ ?_
+  rintro p hp ⟨a, ha, hpa⟩
+  replace hp := hp.crosses_src
+  refine ⟨a * c p, mul_mem ha (Submonoid.subset_closure ⟨p, rfl⟩), ?_⟩
+  rw [C.transitionMatrix_eq_mul_of_crosses M' hp, C.transitionMatrix_eq_mul_of_crosses M hp,
+    Matrix.mul_assoc, hpa, Matrix.mul_smul, ← Matrix.mul_assoc, h, Matrix.smul_mul, smul_smul,
+    Matrix.mul_assoc]
+
+/-- **The transition matrices along an isomorphism of trees, changed by a matrix on each
+component.** Let `φ` be an isomorphism of the Serre graphs of `C` and `C'`, `M` and `M'`
+matrices on the branches of `C` and `C'`, `N v` a matrix for each component `v` of `C`, and
+`c p` scalars such that `M' (φ p) * N (tgt p) = c p • (N (src p) * M p)` for every branch `p`
+of `C`. Then for all components `u` and `w` of `C`, the transition matrix of `C'` for `M'` from
+`φ u` to `φ w` times `N w` is `a • (N u * T)`, where `T` is the transition matrix of `C` for `M`
+from `u` to `w`, for some `a` in the submonoid generated by the scalars `c p`. -/
 theorem exists_transitionMatrix_equivV_mul_eq_smul
     {M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R}
     {M' : (serreGraph C'.data).E → Matrix (Fin 2) (Fin 2) R}
@@ -85,21 +138,8 @@ theorem exists_transitionMatrix_equivV_mul_eq_smul
     ∃ a ∈ Submonoid.closure (Set.range c),
       C'.transitionMatrix M' (φ.equivV u) (φ.equivV w) * N w =
         a • (N u * C.transitionMatrix M u w) := by
-  refine SerreGraph.crosses_induction (motive := fun x ↦ ∃ a ∈ Submonoid.closure (Set.range c),
-      C'.transitionMatrix M' (φ.equivV x) (φ.equivV w) * N w =
-        a • (N x * C.transitionMatrix M x w))
-    (C.isTree.nonempty_path u w) ⟨1, one_mem _, by simp⟩ ?_
-  rintro p hp ⟨a, ha, hpa⟩
-  replace hp := hp.crosses_src
-  have hp' : (serreGraph C'.data).Crosses ((serreGraph C'.data).src (φ.equivE p))
-      (φ.equivV w) (φ.equivE p) := by
-    rw [Iso.map_src, Iso.crosses_equivV_iff]
-    exact hp
-  have hT := C'.transitionMatrix_eq_mul_of_crosses M' hp'
-  rw [Iso.map_src, Iso.map_tgt] at hT
-  refine ⟨a * c p, mul_mem ha (Submonoid.subset_closure ⟨p, rfl⟩), ?_⟩
-  rw [hT, C.transitionMatrix_eq_mul_of_crosses M hp, Matrix.mul_assoc, hpa, Matrix.mul_smul,
-    ← Matrix.mul_assoc, h, Matrix.smul_mul, smul_smul, Matrix.mul_assoc]
+  rw [transitionMatrix_equivV]
+  exact exists_transitionMatrix_mul_eq_smul h u w
 
 /-- **The transition matrices along an isomorphism of trees, up to a nonzero scalar.** Under the
 hypotheses of `TreeCurve.exists_transitionMatrix_equivV_mul_eq_smul`, over a domain and with
