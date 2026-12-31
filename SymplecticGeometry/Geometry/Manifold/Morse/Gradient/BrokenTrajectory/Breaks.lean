@@ -45,6 +45,8 @@ which is one more than its number of breaks: the record through a chain `x : Fin
 * `SymplecticGeometry.eventually_negGradientBrokenTrajectoryBreaks_eq`,
   `SymplecticGeometry.eventually_negGradientBrokenTrajectoryNumBreaks_eq`: near that record, the
   breaks of a broken trajectory are those of the `x (j + 1)` through which it passes.
+* `SymplecticGeometry.negGradientBrokenTrajectoryNumBreaks_pos_iff`: when the critical points are
+  isolated, the number of breaks is positive exactly when there is a break.
 * `SymplecticGeometry.mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero`: a
   broken trajectory without breaks is the record of an unbroken trajectory.
 
@@ -101,6 +103,18 @@ theorem negGradientBrokenTrajectoryNumBreaks_def (w : c ⁻¹' Ioo (f y) (f x) �
     negGradientBrokenTrajectoryNumBreaks g hf c x y w =
       (negGradientBrokenTrajectoryBreaks g hf c x y w).ncard :=
   (rfl)
+
+/-- **A broken trajectory has a positive number of breaks exactly when it has a break**, when the
+critical points of `f` are isolated, so that its set of breaks is finite. -/
+theorem negGradientBrokenTrajectoryNumBreaks_pos_iff
+    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
+    (w : c ⁻¹' Ioo (f y) (f x) → M) :
+    0 < negGradientBrokenTrajectoryNumBreaks g hf c x y w ↔
+      (negGradientBrokenTrajectoryBreaks g hf c x y w).Nonempty := by
+  rw [negGradientBrokenTrajectoryNumBreaks_def]
+  exact Set.ncard_pos ((finite_setOf_forall_negGradientFlow_eq_self g hf hisol).subset
+    fun q hq ↦ (forall_negGradientFlow_eq_self_iff g hf).2
+      ((mem_negGradientBrokenTrajectoryBreaks g hf).1 hq).1)
 
 /-! ### The breaks of the record through a chain -/
 

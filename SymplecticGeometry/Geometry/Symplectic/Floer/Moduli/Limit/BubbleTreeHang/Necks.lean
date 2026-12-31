@@ -60,6 +60,11 @@ dropping the first terms of the subsequence (`IsLevelsAndNecks.add`).
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.ιP_ne_ιT`: no constant level of a tree
   of rescaled differences of a hang-and-splice datum is the image of a level of `T`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.isPlacedConstLevelsMap_splicedInl_ιP`:
+  the constant levels of a tree of rescaled differences on a level go into the spliced tree with
+  the places of their special points, when none of them goes to the image of a level of `T`:
+  then no child in `R` of their images is in the range of `ιT ∘ n`, so no neck tree is spliced
+  in below them.
 * `SymplecticGeometry.Floer.BubbleLevelTree.HangAndSplice.isPlacedConstLevelsMap_splicedNeck`:
   the levels of a neck tree other than its leaves go into the spliced tree with the places of
   their special points (`IsPlacedConstLevelsMap`, `ReplaceLeavesEmbedding.lean`), the image of the
@@ -150,7 +155,9 @@ the point of `a`. The structure gathers:
 * for each level and point `k` of `T` at which several `y b` meet, a tree `P k` of rescaled
   differences of these `y b` along `φ` (`IsRescalingTree`), whose levels other than its leaves go
   into `R` by `ιP k`, with the constant sphere at the value of `u k.1` at `k.2`
-  (`IsConstLevelsEmbedding`);
+  (`IsConstLevelsEmbedding`); moreover each child in `R` of the image of a constant level is the
+  image of a constant child of it, or the root of an `S b` whose leaf is a child of it
+  (`IsPlacedConstLevelsMap`);
 * for each level `r` of `R` in the range of `ιT ∘ n`, a tree `Rn r` with leaves `en r`: the
   centre (`none`) and the `a` with `ιT (n a) = r`; for `r = ιT (n a)` it is a tree of rescaled
   differences along `φ` of `p (n a)` and of the points `z a'` of these `a'`.
@@ -191,6 +198,9 @@ structure HangAndSplice {s t : Type} (T : BubbleLevelTree w₀) (u : T.ι → On
       (eP k) (cP k) (εP k)
   isConstLevelsEmbedding_P : ∀ k,
     R.IsConstLevelsEmbedding U (P k) (eP k) (Option.some (ιT k.val.1))
+      (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (fun b ↦ ιS b (S b).root) (ιP k)
+  isPlacedConstLevelsMap_P : ∀ k,
+    R.IsPlacedConstLevelsMap U (P k) (eP k) (Option.some (ιT k.val.1))
       (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (fun b ↦ ιS b (S b).root) (ιP k)
   /-- The trees of rescaled differences in the necks of `R` above the levels `ιT (n a)`. -/
   Rn : (r : range (ιT ∘ n)) → BubbleLevelTree (R.w r)
@@ -460,6 +470,47 @@ theorem isPlacedConstLevelsMap_splicedNeck (C : T.HangAndSplice u l y q S V n p 
     · exact .inl ⟨⟨r', C.range_neckLeaves a ▸ hr'⟩, h, rfl⟩
     · exact .inr ⟨some ⟨a'.val, C.ιT.injective a'.property⟩, h, rfl⟩
 
+/-- **A tree of rescaled differences on a level, in the spliced tree, with the places of its
+special points.** When no constant level of `C.P k` goes by `C.ιP k` to the image of a level of
+`T`, the constant levels of `C.P k` go into `C.splicedTree N` by `C.splicedInl N ∘ C.ιP k`, with
+the spheres `C.splicedSphere W`, as `IsPlacedConstLevelsMap` says: below the image of
+`C.ιT k.1`, with the constant sphere at the value of `u k.1` at `k.2`, the image of the root of
+`S b` taking the place of the leaf of `b`. The hypothesis holds by `HangAndSplice.ιP_ne_ιT`. -/
+theorem isPlacedConstLevelsMap_splicedInl_ιP (C : T.HangAndSplice u l y q S V n p z)
+    {w₁ : ℝ × ℝ} (N : t → BubbleLevelTree w₁) (W : ∀ a, (N a).ι → OnePoint ℂ → M) (k)
+    (hdisj : ∀ x a, C.ιP k x ≠ C.ιT a) :
+    (C.splicedTree N).IsPlacedConstLevelsMap (C.splicedSphere W) (C.P k) (C.eP k)
+      (some (C.splicedInl N (C.ιT k.val.1))) (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ))
+      (fun b ↦ C.splicedInl N (C.ιS b (S b).root)) (fun x ↦ C.splicedInl N (C.ιP k x)) := by
+  have H := C.isPlacedConstLevelsMap_P k
+  have hk (x) : C.ιP k x ∉ range (C.ιT ∘ n) := fun ⟨a, ha⟩ ↦ hdisj x (n a) ha.symm
+  have hS (b : s) : C.ιS b (S b).root ∉ range (C.ιT ∘ n) := fun ⟨a, ha⟩ ↦
+    C.isHangEmbedding.inr_ne_inl b _ (n a) ha.symm
+  refine
+    { injective := fun x x' h ↦ H.injective (spliceAllNeckTreesInl_injective _ _ _ _ h)
+      parent_eq_of_parent_eq_none := fun x hx ↦ ?_
+      parent_eq_of_parent_eq_some := fun x x' hx ↦ ?_
+      sphere_eq := fun x ↦ C.splicedSphere_splicedInl_ιP W k x
+      w_eq := fun x x' hx ↦ (spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem (hk x)).trans
+        (H.w_eq x x' hx)
+      leaf := fun b x hx ↦ ?_
+      child := fun x r hr ↦ ?_ }
+  · rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hk x),
+      H.parent_eq_of_parent_eq_none x hx, Option.map_some]
+  · rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hk x),
+      H.parent_eq_of_parent_eq_some x x' hx, Option.map_some]
+  · obtain ⟨h, hw⟩ := H.leaf b x hx
+    refine ⟨?_, (spliceAllNeckTrees_w_spliceAllNeckTreesInl_of_notMem (hS b)).trans hw⟩
+    rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hS b), h, Option.map_some]
+  · -- A child in `C.R` of the image of a constant level is the image of a constant level or the
+    -- root of an `S b`, so it is outside the range of `C.ιT ∘ n` and is no neck.
+    obtain ⟨c, h, ⟨-, rfl⟩ | ⟨hcn, -⟩⟩ :=
+      spliceAllNeckTrees_parent_eq_some_spliceAllNeckTreesInl_iff.1 hr
+    · rcases H.child x c h with ⟨x', hx', rfl⟩ | ⟨b, hb, rfl⟩
+      exacts [.inl ⟨x', hx', rfl⟩, .inr ⟨b, hb, rfl⟩]
+    · rcases H.child x c h with ⟨x', -, rfl⟩ | ⟨b, -, rfl⟩
+      exacts [(hk x' hcn).elim, (hS b hcn).elim]
+
 /-- **The properties of the tree with trees `N a` put into the necks of a hang-and-splice
 datum.** For trees `N a` with spheres `W a`, the predicate says that the tree `C.splicedTree N`,
 with the spheres `C.splicedSphere W`:
@@ -565,6 +616,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
       ιP := ιP
       isRescalingTree_P := fun k ↦ (hP k).1.comp_strictMono hφ₂
       isConstLevelsEmbedding_P := fun k ↦ (hP k).2.1
+      isPlacedConstLevelsMap_P := fun k ↦ (hP k).2.2
       Rn := Rn
       en := e
       cn := fun r k m ↦ c r k (invFun φ₁ m)

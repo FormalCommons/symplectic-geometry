@@ -28,6 +28,8 @@ projections of the cartesian monoidal structure. In this normal form the lemmas 
   `CompHausLike.whiskerRight_apply`, and the lemmas for the unitors and the associator, such as
   `CompHausLike.associator_hom_apply`, compute the structure morphisms at any point as a
   `prodMk` of coordinates, so that `simp` goes on through a composite of them;
+* `CompHausLike.toUnit_snd_apply` and `CompHausLike.toUnit_fst_apply` identify the coordinate in
+  the unit, so that `simp` closes the round trips of the unitors on points;
 * `CompHausLike.tensorObj_ext`, `CompHausLike.prodMk_induction` and `CompHausLike.hom_ext₃`
   reduce statements about points of products to statements about coordinates.
 
@@ -158,6 +160,22 @@ theorem rightUnitor_hom_apply {X : CompHausLike.{u} P} (p : ↑(X ⊗ 𝟙_ (Com
 @[simp]
 theorem rightUnitor_inv_apply {X : CompHausLike.{u} P} (x : X) :
     (ρ_ X).inv x = prodMk x (toUnit X x) :=
+  rfl
+
+/-- The map to the unit sends the second coordinate of a point `p` of `𝟙_ ⊗ X` to its first
+coordinate. With `leftUnitor_hom_apply` and `leftUnitor_inv_apply`, it lets `simp` close
+`(λ_ X).inv ((λ_ X).hom p) = p`. -/
+@[simp]
+theorem toUnit_snd_apply {X : CompHausLike.{u} P} (p : ↑(𝟙_ (CompHausLike.{u} P) ⊗ X)) :
+    toUnit X (snd _ X p) = fst _ X p :=
+  rfl
+
+/-- The map to the unit sends the first coordinate of a point `p` of `X ⊗ 𝟙_` to its second
+coordinate. With `rightUnitor_hom_apply` and `rightUnitor_inv_apply`, it lets `simp` close
+`(ρ_ X).inv ((ρ_ X).hom p) = p`. -/
+@[simp]
+theorem toUnit_fst_apply {X : CompHausLike.{u} P} (p : ↑(X ⊗ 𝟙_ (CompHausLike.{u} P))) :
+    toUnit X (fst X _ p) = snd X _ p :=
   rfl
 
 @[simp]

@@ -45,10 +45,14 @@ continuous map.
   along `f` (Mathlib's `TopCat.KPresheaf.pushforward`) is the pushforward of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities. It is
   natural in the diagram
-  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`).
+  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`), and a map
+  of flag totals out of the pushed-forward diagram, on the pushforward of the inclusion of a
+  vertex, is the component at that vertex (`pushforward_map_intervalDiagramTotalVertexι_comp`).
   The map out of the flag total of the pushed-forward diagram induced by a compatible family of
   maps on `K` is that of `D` on `f⁻¹(K)` (`intervalDiagramTotalDesc_pushforward`). These are
-  the statements on precomposition, for the functor `K ↦ f⁻¹(K)`.
+  the statements on precomposition, for the functor `K ↦ f⁻¹(K)`. A degree bound on the values
+  of a diagram holds for the pushed-forward diagram
+  (`TopCat.KPresheaf.isStrictlyLE_pushforward_obj_obj`).
 * **The pullback.** For a continuous map `f : Y ⟶ X`, the flag total of the diagram pulled back
   along `f` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the pullback of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPullbackIso`, whose components are identities. It is
@@ -333,6 +337,20 @@ theorem intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom
       (pushforward f pf).map (intervalDiagramTotalVertexι D N m) :=
   intervalDiagramTotalVertexι_comp_intervalDiagramTotalPrecompIso_hom _ D N m
 
+/-- For a map `φ` from the diagram `D` pushed forward along `f` to an interval diagram `D'` on `Y`,
+the pushforward of the inclusion of a vertex `m` into the flag total of `D`, read as the inclusion
+into the flag total of the pushed-forward diagram and followed by the map of flag totals of `φ`,
+is the component of `φ` at `m` followed by the inclusion of `m` into the flag total of `D'`. -/
+@[reassoc]
+theorem pushforward_map_intervalDiagramTotalVertexι_comp
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) Y)} (φ : D ⋙ pushforward f pf ⟶ D')
+    (m : S) :
+    (pushforward f pf).map (intervalDiagramTotalVertexι D N m) ≫
+        (intervalDiagramTotalPushforwardIso f pf D N).inv ≫ intervalDiagramTotalMap N φ =
+      φ.app (op (NonemptyInterval.pure m)) ≫ intervalDiagramTotalVertexι D' N m := by
+  rw [← intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom, Category.assoc,
+    Iso.hom_inv_id_assoc, intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap]
+
 /-- The identification of the flag total of the pushed-forward diagram with the pushforward of the
 flag total is natural in the diagram: for a map `φ : D ⟶ D'` of interval diagrams on `X`, it
 carries the map of flag totals of `φ` pushed forward along `f` to the pushforward of the map of
@@ -356,6 +374,21 @@ theorem intervalDiagramTotalDesc_pushforward (K : (Compacts Y)ᵒᵖ) {T : Cocha
     intervalDiagramTotalDesc (D ⋙ pushforward f pf) N K g hg =
       intervalDiagramTotalDesc D N (op (Compacts.properPreimage pf K.unop)) g hg :=
   intervalDiagramTotalDesc_precomp _ D N K g hg
+
+/-- A degree bound on the values of a diagram `D` of K-presheaves of cochain complexes on `X`
+holds for the values of `D` pushed forward along a proper map `f : X ⟶ Y`: the value of
+`D ⋙ pushforward f pf` at `I` on a compact set `K` of `Y` is that of `D` on `f⁻¹(K)`. -/
+-- The spaces are `TopCat.of` of types, not variables of `TopCat`: instance search indexes
+-- `Compacts (TopCat.of Y')` with `Y'` a wildcard, which matches a concrete target such as `X/S¹`,
+-- whereas the carrier of a variable of `TopCat` is not matched by the unfolded carrier of
+-- `TopCat.of _`.
+instance isStrictlyLE_pushforward_obj_obj {X' Y' : Type w} [TopologicalSpace X']
+    [TopologicalSpace Y'] {J : Type*} [Category J] {C' : Type*} [Category C']
+    [HasZeroMorphisms C'] (D : J ⥤ KPresheaf (CochainComplex C' ℤ) (TopCat.of X'))
+    (f : TopCat.of X' ⟶ TopCat.of Y') (pf : IsProperMap f) (N : ℤ)
+    [∀ I K, ((D.obj I).obj K).IsStrictlyLE N] (I : J) (K : (Compacts (TopCat.of Y'))ᵒᵖ) :
+    (((D ⋙ pushforward f pf).obj I).obj K).IsStrictlyLE N :=
+  inferInstanceAs (((D.obj I).obj _).IsStrictlyLE N)
 
 end Pushforward
 

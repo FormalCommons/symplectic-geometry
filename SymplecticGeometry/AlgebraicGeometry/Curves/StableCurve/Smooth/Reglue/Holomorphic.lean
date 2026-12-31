@@ -12,7 +12,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Off
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Proj
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
-import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
@@ -163,9 +163,8 @@ private theorem mfderiv_reglueMoveLift_toHomogeneous_eq [hK : Fact (3 ≤ Fintyp
     ContMDiffAt.comp (g := fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
       OnePoint.affineChart (C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 t.snocNone)) a hA hux
   have hAuℝ : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) 1
-      (fun b ↦ OnePoint.affineChart (G (u b) t.snocNone)) a := by
-    have := hAu.restrictScalars ℝ
-    rwa [modelWithCornersSelf_restrictScalars] at this
+      (fun b ↦ OnePoint.affineChart (G (u b) t.snocNone)) a :=
+    hAu.restrictScalars' ℝ
   have hφℂ : ContMDiffAt 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) 1 (fun b ↦ (fibreCoordChart h t (F b)).2) a :=
     hAu.congr_of_eventuallyEq hchart
   have hφ : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) 1 (fun b ↦ (fibreCoordChart h t (F b)).2) a :=
