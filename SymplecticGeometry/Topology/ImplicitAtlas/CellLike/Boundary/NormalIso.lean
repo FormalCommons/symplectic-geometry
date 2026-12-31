@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.ClosedStratum
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The normal isomorphisms of the boundary orientation data

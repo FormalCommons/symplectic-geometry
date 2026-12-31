@@ -124,16 +124,13 @@ the choice does not matter.
   `h'` and `h` and `SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph` of the restriction
   of `φ` to the manifold boundaries and of `ψ`
   (`TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph_restrictModelWithCornersBoundary_apply`).
-* `isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`: in the namespace
-  `TauCeti.IsManifoldBoundaryPair`, for actions of a monoid on `Y'` and `Y` that `φ`
-  intertwines, the pair-to-pair transport is a morphism of equivariant sheaves, by
-  `SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfHomeomorph_hom`.
-  For a group action, the inverse-image comparison is one as well
-  (`isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`), by
-  `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`.
-* `TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure k h ρ`: the equivariant
-  structure for the charts `h.chartedSpace` on `h.orientationSheaf k` itself, so that equivariance
-  needs no `eqToHom` of `orientationSheaf_def` (`isHom_comp_eqToHom_orientationSheaf_def_iff`).
+* `TauCeti.IsManifoldBoundaryPair.orientationSheafEquivariantStructure k h ρ`: for an action `ρ`
+  of a monoid on `Y`, the equivariant structure for the charts `h.chartedSpace` on
+  `h.orientationSheaf k` itself; the isomorphism of `g` is the pair-to-pair transport of `ρ g`
+  (`orientationSheafEquivariantStructure_iso`), and the identification `orientationSheaf_def`
+  and its inverse are equivariant (`isHom_eqToHom_orientationSheaf_def`). The file
+  `ManifoldBoundaryPair/Equivariant.lean` shows that the transports are equivariant. The
+  structure is defined here because `orientationSheaf_def` holds by `rfl` only in this file.
 
 ## References
 
@@ -1397,78 +1394,6 @@ end Homeomorph
 
 section Equivariant
 
-/-! ### Equivariance of the transport between manifolds with boundary -/
-
-variable {X' : Type w} [TopologicalSpace X'] {Y' B' : Set X'} [T2Space Y']
-
-/-- **The transport between manifolds with boundary is equivariant.** Let `(Y', B')` and `(Y, B)`
-be Hausdorff manifolds with boundary of the same dimension `n`, let a monoid `G` act on `Y'`
-through `σ` and on `Y` through `ρ`, and let `φ : Y' ≃ₜ Y` be a homeomorphism that intertwines the
-two actions. The transport `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`
-of `φ`, read in the orientation sheaves for the charts `h'.chartedSpace` and `h.chartedSpace`
-through `orientationSheaf_def`, is a morphism of equivariant sheaves: from the pushforward along
-`φ` of the equivariant structure of the orientation sheaf of `Y'` for `σ` to that of `Y` for `ρ`.
-This is `SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfHomeomorph_hom` for those
-charts. -/
-theorem isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) {G : Type*}
-    [Monoid G] (σ : G →* (Y' ≃ₜ Y')) (ρ : G →* (Y ≃ₜ Y)) (φ : Y' ≃ₜ Y)
-    (hφ : ∀ g x, φ (σ g x) = ρ g (φ x)) :
-    letI := h'.chartedSpace
-    letI := h.chartedSpace
-    EquivariantStructure.IsHom
-      ((orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-        σ).pushforward (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom hφ)
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) ρ)
-      ((TopCat.Sheaf.pushforward _
-          (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).map
-          (eqToHom (h'.orientationSheaf_def k).symm) ≫
-        (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom ≫
-        eqToHom (h.orientationSheaf_def k)) := by
-  rw [orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc, eqToHom_trans,
-    eqToHom_refl, Category.comp_id, ← Functor.map_comp_assoc, CategoryTheory.Functor.map_id,
-    Category.id_comp]
-  let := h'.chartedSpace
-  let := h.chartedSpace
-  exact isHom_orientationSheafPushforwardIsoOfHomeomorph_hom k _ _ _ _ _ hφ
-
-/-- **The inverse-image transport between manifolds with boundary is equivariant.** Let
-`(Y', B')` and `(Y, B)` be Hausdorff manifolds with boundary of the same dimension `n`, let a
-group `G` act on `Y'` through `σ` and on `Y` through `ρ`, and let `φ : Y' ≃ₜ Y` be a
-homeomorphism that intertwines the two actions. The isomorphism
-`orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair` of `φ`, read in the orientation
-sheaves for the charts `h.chartedSpace` and `h'.chartedSpace` through `orientationSheaf_def`, is a
-morphism of equivariant sheaves: from the pullback along `φ` of the equivariant structure of the
-orientation sheaf of `Y` for `ρ` to that of `Y'` for `σ`. This is
-`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom` for those charts. -/
-theorem isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) {G : Type*}
-    [Group G] (σ : G →* (Y' ≃ₜ Y')) (ρ : G →* (Y ≃ₜ Y)) (φ : Y' ≃ₜ Y)
-    (hφ : ∀ g x, φ (σ g x) = ρ g (φ x)) :
-    letI := h'.chartedSpace
-    letI := h.chartedSpace
-    EquivariantStructure.IsHom
-      ((orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-        ρ).pullback (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom hφ)
-      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) σ)
-      ((TopCat.Sheaf.pullback _
-          (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).map
-          (eqToHom (h.orientationSheaf_def k).symm) ≫
-        (h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom ≫
-        eqToHom (h'.orientationSheaf_def k)) := by
-  rw [orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc, eqToHom_trans,
-    eqToHom_refl, ← Functor.map_comp_assoc, CategoryTheory.Functor.map_id, Category.id_comp]
-  let := h'.chartedSpace
-  let := h.chartedSpace
-  have key := isHom_orientationSheafPullbackIsoOfFinrankEq_hom k
-    (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-    rfl σ ρ (MonoidHom.id G) φ hφ
-  rw [EquivariantStructure.comap_id] at key
-  exact (EquivariantStructure.isHom_eqToHom_pullback_of_eq _
-    (TopCat.isoOfHomeo_hom (X := TopCat.of Y') (Y := TopCat.of Y) φ) hφ hφ).comp key
-
 /-! ### The equivariant structure of the orientation sheaf of a manifold with boundary -/
 
 variable (h : IsManifoldBoundaryPair Y B n) {G : Type*} [Monoid G] (ρ : G →* (Y ≃ₜ Y))
@@ -1522,36 +1447,6 @@ theorem isHom_eqToHom_orientationSheaf_def_symm :
       (h.orientationSheafEquivariantStructure k ρ)
       (eqToHom (h.orientationSheaf_def k).symm) :=
   EquivariantStructure.IsHom.id _
-
-/-- A morphism `φ` into `h.orientationSheaf k` is equivariant for
-`h.orientationSheafEquivariantStructure k ρ` if and only if `φ ≫ eqToHom (orientationSheaf_def)`
-is equivariant for the structure for the charts `h.chartedSpace`. -/
-theorem isHom_comp_eqToHom_orientationSheaf_def_iff
-    {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y)} {e : EquivariantStructure ρ F}
-    {φ : F ⟶ h.orientationSheaf k} :
-    letI := h.chartedSpace
-    EquivariantStructure.IsHom e
-        (SymplecticGeometry.orientationSheafEquivariantStructure k
-          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) ρ)
-        (φ ≫ eqToHom (h.orientationSheaf_def k)) ↔
-      EquivariantStructure.IsHom e (h.orientationSheafEquivariantStructure k ρ) φ := by
-  refine ⟨fun hφ ↦ ?_, fun hφ ↦ hφ.comp (h.isHom_eqToHom_orientationSheaf_def k ρ)⟩
-  simpa using hφ.comp (h.isHom_eqToHom_orientationSheaf_def_symm k ρ)
-
-/-- A morphism `φ` out of `h.orientationSheaf k` is equivariant for
-`h.orientationSheafEquivariantStructure k ρ` if and only if the composite
-`eqToHom (orientationSheaf_def).symm ≫ φ` is equivariant for the structure for `h.chartedSpace`. -/
-theorem isHom_eqToHom_orientationSheaf_def_symm_comp_iff
-    {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y)} {e : EquivariantStructure ρ F}
-    {φ : h.orientationSheaf k ⟶ F} :
-    letI := h.chartedSpace
-    EquivariantStructure.IsHom
-        (SymplecticGeometry.orientationSheafEquivariantStructure k
-          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) ρ) e
-        (eqToHom (h.orientationSheaf_def k).symm ≫ φ) ↔
-      EquivariantStructure.IsHom (h.orientationSheafEquivariantStructure k ρ) e φ := by
-  refine ⟨fun hφ ↦ ?_, fun hφ ↦ (h.isHom_eqToHom_orientationSheaf_def_symm k ρ).comp hφ⟩
-  simpa using (h.isHom_eqToHom_orientationSheaf_def k ρ).comp hφ
 
 end Equivariant
 

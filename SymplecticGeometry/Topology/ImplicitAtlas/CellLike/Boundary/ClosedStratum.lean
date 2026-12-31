@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrienta
 public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.BoundaryMapNaturality
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Equivariant
 
 /-!
 # The closed strata of the boundary stratification
