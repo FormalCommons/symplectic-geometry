@@ -95,10 +95,10 @@ such a map at a point states the coercion at that type, as in
 the map of a generator `g`, as in `g.val x`, is instead a pre-lemma (`@[simp↓]`), stated as it is
 written: the index of `g` there, such as `(g.faceAt t ht).idx`, is rewritten by `simp`, so a
 post-lemma would have to name its normal form, which other lemmas decide. Such a lemma `foo` is
-used as `simp only [↓foo]`; `simp only [foo]` would add it as a post-lemma, which never fires. Where
-the index has a normal form that the lemma's own file fixes, as `f.map g.idx` for
-`SymplecticGeometry.MFSet.CellMapFamily.pushforward_val_apply`, the lemma is instead a post-lemma
-that states the coercion at the cell of that index. -/
+used as `simp only [↓foo]`; `simp only [foo]` would add it as a post-lemma, which never fires.
+`SymplecticGeometry.MFSet.CellMapFamily.pushforward_val_apply` is a post-lemma instead: it states
+the coercion at `C(Z.cell (f.map g.idx), X)`, the form that `simp` reaches with `pushforward_idx`,
+and is used as `simp only [pushforward_idx, pushforward_val_apply]`. -/
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)

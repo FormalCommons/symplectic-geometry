@@ -215,8 +215,9 @@ theorem pushforward_idx {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generat
 of the isomorphism of cells of `f` at its index. -/
 -- The coercion is stated at `C(Z.cell (f.map g.idx), X)`, the form to which `simp` puts the type
 -- `(Z.cellMapFamily X).obj (pushforward f g).idx` before it applies post-lemmas (see
--- `SymplecticGeometry.MFSet.cellMapFamily`), so that `simp only [pushforward_val_apply]` fires,
--- also on its own statement.
+-- `SymplecticGeometry.MFSet.cellMapFamily`). So `simp only [pushforward_val_apply]` closes its own
+-- statement, but on `(pushforward f g).val x` as written it fires only together with
+-- `pushforward_idx`, which rewrites the index to `f.map g.idx`.
 @[simp]
 theorem pushforward_val_apply {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n)
     (x : Z.cell (f.map g.idx)) :
