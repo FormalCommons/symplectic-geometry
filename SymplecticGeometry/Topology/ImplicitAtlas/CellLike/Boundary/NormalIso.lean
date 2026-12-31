@@ -89,15 +89,17 @@ variable (o : σ.Orientation k) (I : Finset A) (s : bdS)
 /-- The automorphism `(-1)^(m_I)` of `k ⊗ o_s`, for `m_I = ∑ α ∈ I, dim E_α`: the sign of
 `boundaryNormalIso`. -/
 def boundarySignIso :
-    ModuleCat.of k (k ⊗[ℤ] o.line s) ≅ ModuleCat.of k (k ⊗[ℤ] o.line s) where
-  hom := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
-  inv := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
-  hom_inv_id := by
+    ModuleCat.of k (k ⊗[ℤ] o.line s) ≅ ModuleCat.of k (k ⊗[ℤ] o.line s) :=
+  -- the sign is its own inverse, so one computation gives both inverse laws
+  have h : ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) ≫
+      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) =
+        𝟙 (ModuleCat.of k (k ⊗[ℤ] o.line s)) := by
     rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, ← mul_pow, neg_one_mul,
       neg_neg, one_pow, one_smul, Category.comp_id]
-  inv_hom_id := by
-    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, ← mul_pow, neg_one_mul,
-      neg_neg, one_pow, one_smul, Category.comp_id]
+  { hom := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
+    inv := ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _)
+    hom_inv_id := h
+    inv_hom_id := h }
 
 theorem boundarySignIso_hom :
     (o.boundarySignIso I s).hom =
@@ -108,6 +110,25 @@ theorem boundarySignIso_inv :
     (o.boundarySignIso I s).inv =
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _) :=
   (rfl)
+
+open EquivariantStructure in
+/-- The sign `boundarySignIso` is equivariant: for a `Γ_I`-equivariant sheaf `F` of `k`-modules,
+precomposition with it is an automorphism of the equivariant sheaf `Hom(k ⊗ o_s, F)`, the twist of
+`F` by `k ⊗ o_s` with the trivial action. -/
+theorem isHom_sheafComposeMapIso_boundarySignIso_hom_app {Y : TopCat.{u}}
+    {ρ : ((α : I) → Γ α) →* (Y ≃ₜ Y)} {F : Y.Sheaf (ModuleCat.{u} k)}
+    (e : EquivariantStructure ρ F) :
+    IsHom (e.twist (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s)))
+      (e.twist (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s)))
+      ((sheafComposeMapIso _ (G := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+        (G' := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+        (internalHom.mapIso (o.boundarySignIso I s).op)).hom.app F) := by
+  rw [Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom]
+  exact isHom_twist_sheafCompose_map_pre_app e
+    ((o.boundarySignIso I s).hom.hom.intertwiningMap_of_isIntertwiningMap
+      (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))
+      (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))
+      fun _ _ ↦ by simp only [Representation.trivial_apply])
 
 /-- **The normal isomorphisms of the boundary orientation data.** For orientation data `o` of `σ`,
 a finite set `I` and a boundary face `s`, the isomorphism of sheaves of `k`-modules on the closed
@@ -137,14 +158,9 @@ def boundaryNormalIso :
       (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k :=
   letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
   letI := 𝒜.regLocusChartedSpace I
-  { hom := (sheafCompose_map _ (pre (o.boundarySignIso I s).hom)).app _
-    inv := (sheafCompose_map _ (pre (o.boundarySignIso I s).inv)).app _
-    hom_inv_id := by
-      rw [← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv,
-        ← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, Iso.hom_inv_id_app]
-    inv_hom_id := by
-      rw [← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv,
-        ← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, Iso.inv_hom_id_app] } ≪≫
+  (sheafComposeMapIso _ (G := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+    (G' := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+    (internalHom.mapIso (o.boundarySignIso I s).op)).app _ ≪≫
     (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).mapIso
       ((Sheaf.pullback (ModuleCat.{u} k)
           (ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic I s)))).mapIso
@@ -160,20 +176,18 @@ def boundaryNormalIso :
     (Sheaf.pullback (ModuleCat.{u} k)
       (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom).mapIso
       (o.normalIso I s) ≪≫
-    σ.boundaryOrientationSheafPullbackIso I k s
+    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
+      (σ.isManifoldBoundaryPair_regStratumIic I s)
+      (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+      (σ.boundaryRegStratumIicHomeomorph I s)
 
 theorem boundaryNormalIso_def :
     letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
     letI := 𝒜.regLocusChartedSpace I
     o.boundaryNormalIso I s =
-      { hom := (sheafCompose_map _ (pre (o.boundarySignIso I s).hom)).app _
-        inv := (sheafCompose_map _ (pre (o.boundarySignIso I s).inv)).app _
-        hom_inv_id := by
-          rw [← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv,
-            ← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, Iso.hom_inv_id_app]
-        inv_hom_id := by
-          rw [← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv,
-            ← Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, Iso.inv_hom_id_app] } ≪≫
+      (sheafComposeMapIso _ (G := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+        (G' := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+        (internalHom.mapIso (o.boundarySignIso I s).op)).app _ ≪≫
         (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).mapIso
           ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
               (σ.boundaryStratification.regStratumIic I s)))).mapIso
@@ -190,7 +204,10 @@ theorem boundaryNormalIso_def :
         (Sheaf.pullback (ModuleCat.{u} k)
           (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom).mapIso
           (o.normalIso I s) ≪≫
-        σ.boundaryOrientationSheafPullbackIso I k s :=
+        IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
+          (σ.isManifoldBoundaryPair_regStratumIic I s)
+          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+          (σ.boundaryRegStratumIicHomeomorph I s) :=
   (rfl)
 
 /-- The morphism of `boundaryNormalIso`, as the composite of the morphisms of its steps. -/
@@ -198,7 +215,9 @@ theorem boundaryNormalIso_hom :
     letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
     letI := 𝒜.regLocusChartedSpace I
     (o.boundaryNormalIso I s).hom =
-      (sheafCompose_map _ (pre (o.boundarySignIso I s).hom)).app _ ≫
+      (sheafComposeMapIso _ (G := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+        (G' := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
+        (internalHom.mapIso (o.boundarySignIso I s).op)).hom.app _ ≫
         (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))).map
           ((Sheaf.pullback (ModuleCat.{u} k)
               (ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic I s)))).map
@@ -215,7 +234,10 @@ theorem boundaryNormalIso_hom :
         (Sheaf.pullback (ModuleCat.{u} k)
           (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom).map
           (o.normalIso I s).hom ≫
-        (σ.boundaryOrientationSheafPullbackIso I k s).hom :=
+        (IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
+          (σ.isManifoldBoundaryPair_regStratumIic I s)
+          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+          (σ.boundaryRegStratumIicHomeomorph I s)).hom :=
   (rfl)
 
 open EquivariantStructure in
@@ -252,41 +274,16 @@ theorem isHom_boundaryNormalIso_hom :
   have hY' := σ.boundaryStratification.mapsTo_regLocusAct_regStratumIic I s
   have hY := σ.mapsTo_regLocusAct_regStratumIic I s
   have hφ := σ.boundaryRegStratumIicHomeomorph_restrictAction I s
-  have hι' := ofHom_subtypeVal_restrictAction
-    (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)) _ _ hY'
-  have hι := ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus I)) _ _ hY
-  have hj := 𝒜.regLocusBoundaryAtlasInclusion_act I
-  -- the sign, an automorphism of the trivial representation `k ⊗ o_s`
-  have h1 : IsHom (((e'.restrict _ hY').twist
-        (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))))
-      (((e'.restrict _ hY').twist
-        (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))))
-      ((sheafCompose_map _ (pre (o.boundarySignIso I s).hom)).app _) :=
-    isHom_twist_sheafCompose_map_pre_app (e'.restrict _ hY')
-    ((o.boundarySignIso I s).hom.hom.intertwiningMap_of_isIntertwiningMap
-      (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))
-      (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))
-      fun _ _ ↦ by simp only [Representation.trivial_apply])
+  -- the sign
+  have h1 := o.isHom_sheafComposeMapIso_boundarySignIso_hom_app I s (e'.restrict _ hY')
   -- the comparison of the orientation sheaves of the regular loci
   have h2 := (IsHom.inv (φ := 𝒜.regLocusOrientationSheafBoundaryIso k I)
-    (𝒜.isHom_regLocusOrientationSheafBoundaryIso_hom k I)).pullback _ hι'
+    (𝒜.isHom_regLocusOrientationSheafBoundaryIso_hom k I)).pullback _
+    (ofHom_subtypeVal_restrictAction
+      (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)) _ _ hY')
   -- `ι'^* j^* ≅ (φ ≫ ι)^* ≅ φ^* ι^*`
-  have hq : ∀ (g : (α : I) → Γ α) y,
-      ((isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom ≫
-        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
-        (restrictAction (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I)
-          (σ.boundaryStratification.regStratumIic I s) hY' g y) =
-      𝒜.regLocusAct I g (((isoOfHomeo (X := of _) (Y := of _)
-        (σ.boundaryRegStratumIicHomeomorph I s)).hom ≫
-          ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s))) y) := fun g y ↦ by
-    exact (congrArg _ (hφ g y)).trans (hι g _)
-  have h3 := IsHom.pullbackCompIsoOfEq_hom_app_of_eq (A := ModuleCat.{u} k) (e'' := eX)
-    (π := MonoidHom.id _) (π' := MonoidHom.id _) hι' hj hq
-    (σ.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I s)
-  have h4 := IsHom.pullbackCompIsoOfEq_inv_app_of_eq (A := ModuleCat.{u} k) (e'' := eX)
-    (π := MonoidHom.id _) (π' := MonoidHom.id _) hφ hι hq rfl
-  simp only [MonoidHom.id_comp, comap_id] at h3 h4
+  have h3 := σ.isHom_pullbackCompIsoOfEq_hom_app_comp_inv_app_boundaryRegStratumIicHomeomorph I k
+    s eX
   -- the twist moved past `φ^*`
   have h5 := IsHom.pullbackSheafComposeIso_inv_app_twist (eX.restrict _ hY)
     (Representation.trivial k ((α : I) → Γ α) (k ⊗[ℤ] o.line s))
@@ -294,26 +291,17 @@ theorem isHom_boundaryNormalIso_hom :
   have h6 := (o.normalIso_isHom I s).pullback
     (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom hφ
   -- the transport of the orientation sheaves of the closed strata
-  have h7 := IsHom.homEquiv_symm
-    (f := (isoOfHomeo (X := of _) (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom) hφ
-    (IsHom.inv (φ := (Sheaf.pushforward _ (isoOfHomeo (X := of _)
-      (Y := of _) (σ.boundaryRegStratumIicHomeomorph I s)).hom).mapIso
-      (eqToIso ((σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I
-        s).orientationSheaf_def k).symm) ≪≫
-      σ.boundaryRegStratumIicOrientationSheafIso I k s ≪≫
-      eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k))
-    (by
-      rw [Iso.trans_hom, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, eqToIso.hom]
-      exact σ.isHom_boundaryRegStratumIicOrientationSheafIso_hom I k s))
-  rw [Iso.trans_inv, Iso.trans_inv, Functor.mapIso_inv,
-    Adjunction.homEquiv_naturality_right_symm, Adjunction.homEquiv_naturality_left_symm] at h7
-  rw [EquivariantStructure.restrict_def] at h1 h5 h6
-  have key := h1.comp (((h2.comp (h3.comp h4)).twist _).comp (h5.comp (h6.comp h7)))
+  have h7 :=
+    IsManifoldBoundaryPair.isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+    k (σ.isManifoldBoundaryPair_regStratumIic I s)
+    (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) _ _ _ hφ
+  simp only [EquivariantStructure.restrict_def] at h1 h3 h5 h6
+  have key := h1.comp (((h2.comp h3).twist _).comp (h5.comp (h6.comp h7)))
   rw [EquivariantStructure.restrict_def]
   convert key using 1
-  rw [boundaryNormalIso_hom, boundaryOrientationSheafPullbackIso_hom]
-  simp only [Functor.map_comp, Category.assoc, eqToIso.inv, eqToHom_map,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  rw [boundaryNormalIso_hom]
+  simp only [Functor.map_comp, Category.assoc, eqToHom_map, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
 
 end Orientation
 
