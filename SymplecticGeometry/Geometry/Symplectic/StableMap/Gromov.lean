@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameFamily
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.GraphSet
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.OfGraphDatum
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.AtParam
+import SymplecticGeometry.Topology.Homeomorph.Cast
 import TauCeti.Geometry.Manifold.Boundary.HalfSpaceChart
 
 /-!
@@ -74,9 +75,10 @@ The gluing hypothesis is monotone in the family of charts
 index type of `𝒰'` embeds in that of `𝒰`, and the product charts for `𝒰` give those for `𝒰'`
 through the identification of the thickened space of a finite set of data of `𝒰'` with that of
 its image. The proof follows the proof of the product-chart field of Tau Ceti's
-`TauCeti.ImplicitAtlas.relabel`, and its identifications of thickened spaces follow the private
-lemmas `kuranishi_cast`, `cast_mem_regLocus_iff` and `footprintMap_cast` of Tau Ceti's
-`TauCeti/Topology/ImplicitAtlas/Subatlas.lean`.
+`TauCeti.ImplicitAtlas.relabel`. Its identifications of thickened spaces carry the parameter, the
+Kuranishi maps and the regular loci by `Homeomorph.apply_cast`, `Homeomorph.apply_mk_cast` and
+`Homeomorph.cast_mem_iff`, and the footprint maps by a lemma that follows the private lemma
+`footprintMap_cast` of Tau Ceti's `TauCeti/Topology/ImplicitAtlas/Subatlas.lean`.
 
 ## The hypotheses at one parameter
 
@@ -308,45 +310,6 @@ section Mono
 variable {𝒰' : ∀ r, Set (CurveChart g n r)} [DecidableEq (UnfoldableDatum I M 𝒰')]
 
 omit [FiniteDimensional ℝ F] [T2Space M] in
-/-- The identification of the thickened spaces of equal finite sets of data keeps the parameter. -/
-private theorem param_cast {A A' : Finset (Datum I M g n)} (h : A = A')
-    (c : thickened Jfam g n β A) :
-    thickened.param A' (Homeomorph.cast (fun A ↦ thickened Jfam g n β A) h c) =
-      thickened.param A c := by
-  subst h
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-/-- The identification of the thickened spaces of equal finite sets of data keeps the regular
-locus. -/
-private theorem cast_mem_regLocus_iff {A A' : Finset (Datum I M g n)} (h : A = A')
-    (c : thickened Jfam g n β A) :
-    Homeomorph.cast (fun A ↦ thickened Jfam g n β A) h c ∈ regLocus Jfam β A' ↔
-      c ∈ regLocus Jfam β A := by
-  subst h
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-omit [FiniteDimensional ℝ F] [T2Space M] in
-/-- The identification of the thickened spaces of equal finite sets of data keeps the Kuranishi
-maps. -/
-private theorem kuranishi_cast {A A' : Finset (Datum I M g n)} (h : A = A') (a : Datum I M g n)
-    (ha : a ∈ A) (ha' : a ∈ A') (c : thickened Jfam g n β A) :
-    kuranishi A' ⟨a, ha'⟩ (Homeomorph.cast (fun A ↦ thickened Jfam g n β A) h c) =
-      kuranishi A ⟨a, ha⟩ c := by
-  subst h
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-omit [FiniteDimensional ℝ F] [T2Space M] in
-/-- The identification of the thickened spaces of equal finite sets of data keeps the zero sets
-of the Kuranishi maps. -/
-private theorem cast_mem_kuranishiZeroSet_iff {A A' B B' : Finset (Datum I M g n)} (hA : A = A')
-    (hB : B = B') (c : thickened Jfam g n β B) :
-    Homeomorph.cast (fun A ↦ thickened Jfam g n β A) hB c ∈
-        kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A' B' ↔
-      c ∈ kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B := by
-  subst hA hB
-  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
-
-omit [FiniteDimensional ℝ F] [T2Space M] in
 /-- The identifications of the thickened spaces of equal finite sets of data intertwine the
 footprint maps. -/
 private theorem footprintMap_cast {A A' B B' : Finset (Datum I M g n)} (hA : A = A')
@@ -409,7 +372,8 @@ private theorem exists_openPartialHomeomorph_inclusion {S T : Finset (Unfoldable
         using hy
     refine (rfl : _ = (e (c y)).2 (σ α)).trans ((congrFun (he (c y) hy') (σ α)).trans ?_)
     exact (kuranishiSdiff_relabelKuranishi_liftKuranishi _ _ _ _).trans <|
-      (congrArg ULift.up (kuranishi_cast (map_subtype_map_inclusion h𝒰 T) α.val.val
+      (congrArg ULift.up (Homeomorph.apply_mk_cast _ (kuranishi (Jfam := Jfam) (β := β))
+        (map_subtype_map_inclusion h𝒰 T) α.val.val
         (Finset.mem_map_of_mem _ (Finset.mem_sdiff.1 α.property).1) _ y)).trans
         (kuranishiSdiff_relabelKuranishi_liftKuranishi _ _ _ _).symm
 
@@ -421,8 +385,10 @@ private theorem cast_mem_kuranishiZeroSet_inclusion {S T : Finset (UnfoldableDat
     (x : 𝒵[Jfam, β] S T) :
     Homeomorph.cast (fun A ↦ thickened Jfam g n β A) (map_subtype_map_inclusion h𝒰 T) x.val ∈
       𝒵[Jfam, β] (S.map (inclusion h𝒰)) (T.map (inclusion h𝒰)) := by
-  rw [kuranishiZeroSet_relabelKuranishi_liftKuranishi, cast_mem_kuranishiZeroSet_iff
-    (map_subtype_map_inclusion h𝒰 S), ← kuranishiZeroSet_relabelKuranishi_liftKuranishi]
+  rw [kuranishiZeroSet_relabelKuranishi_liftKuranishi, ← map_subtype_map_inclusion h𝒰 S,
+    Homeomorph.cast_mem_iff _
+      (kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) _),
+    ← kuranishiZeroSet_relabelKuranishi_liftKuranishi]
   exact x.property
 
 omit [FiniteDimensional ℝ F] [T2Space M] [DecidableEq (UnfoldableDatum I M 𝒰)]
@@ -448,29 +414,34 @@ theorem mono (hg : GluingHypothesis 𝒰 Jfam bdP d β) : GluingHypothesis 𝒰'
     rw [map_subtype_map_inclusion h𝒰 S]
     exact hg.isOpen_regLocus _
   exists_openPartialHomeomorph S T h x hx hp := by
-    have hx' := (cast_mem_regLocus_iff (map_subtype_map_inclusion h𝒰 S) _).2 hx
+    have hx' :=
+      (Homeomorph.cast_mem_iff _ (regLocus Jfam β) (map_subtype_map_inclusion h𝒰 S) _).2 hx
     rw [← unfoldableFootprintMap_inclusion h𝒰 h x] at hx'
     obtain ⟨N, hN, e, hxe, hbd, he⟩ := hg.exists_openPartialHomeomorph (Finset.map_subset_map.2 h)
-      ⟨_, cast_mem_kuranishiZeroSet_inclusion h𝒰 x⟩ hx' (by rwa [param_cast])
+      ⟨_, cast_mem_kuranishiZeroSet_inclusion h𝒰 x⟩ hx'
+      (by rwa [Homeomorph.apply_cast _ (thickened.param (Jfam := Jfam) (β := β))])
     obtain ⟨e', hsrc, -, he'⟩ := exists_openPartialHomeomorph_inclusion h𝒰 e he
     -- The obstruction space of the image of a datum is that of the datum, by definition.
     refine ⟨N, hN.trans (by rw [Finset.sum_map]; rfl), e', by rw [hsrc]; exact hxe,
       fun y hy ↦ ?_, he'⟩
     rw [hsrc] at hy
-    rw [← param_cast (map_subtype_map_inclusion h𝒰 T)]
+    rw [← Homeomorph.apply_cast _ (thickened.param (Jfam := Jfam) (β := β))
+      (map_subtype_map_inclusion h𝒰 T)]
     exact hbd _ hy
   exists_openPartialHomeomorph_halfSpace S T h x hx hp := by
-    have hx' := (cast_mem_regLocus_iff (map_subtype_map_inclusion h𝒰 S) _).2 hx
+    have hx' :=
+      (Homeomorph.cast_mem_iff _ (regLocus Jfam β) (map_subtype_map_inclusion h𝒰 S) _).2 hx
     rw [← unfoldableFootprintMap_inclusion h𝒰 h x] at hx'
     obtain ⟨N, hN, e, hxe, hbd, he⟩ := hg.exists_openPartialHomeomorph_halfSpace
       (Finset.map_subset_map.2 h) ⟨_, cast_mem_kuranishiZeroSet_inclusion h𝒰 x⟩ hx'
-      (by rwa [param_cast])
+      (by rwa [Homeomorph.apply_cast _ (thickened.param (Jfam := Jfam) (β := β))])
     obtain ⟨e', hsrc, hfst, he'⟩ := exists_openPartialHomeomorph_inclusion h𝒰 e he
     -- The obstruction space of the image of a datum is that of the datum, by definition.
     refine ⟨N, hN.trans (by rw [Finset.sum_map]; rfl), e', by rw [hsrc]; exact hxe,
       fun y hy ↦ ?_, he'⟩
     rw [hsrc] at hy
-    rw [← param_cast (map_subtype_map_inclusion h𝒰 T), hfst]
+    rw [← Homeomorph.apply_cast _ (thickened.param (Jfam := Jfam) (β := β))
+      (map_subtype_map_inclusion h𝒰 T), hfst]
     exact hbd _ hy
 
 end Mono

@@ -377,7 +377,7 @@ Under `Topology/ImplicitAtlas/`:
   folder. `TauCeti.IsManifoldBoundaryPair.chartedSpace h`, the charts on `Y`
   modelled on `HalfSpaceOrSelf n.toNat` that *Decisions* describes, with
   `interior_chartedSpace` and `boundary_chartedSpace`. No atlas here.
-- `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair.lean`,
+- `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair/Basic.lean`,
   outside this folder. `TauCeti.IsManifoldBoundaryPair.orientationSheaf k h`
   with `orientationSheaf_def`; `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq_of_finrank_eq_of_interior_eq`
   (any charts on a model of dimension `n` with interior the complement of
@@ -398,7 +398,7 @@ Under `Topology/ImplicitAtlas/`:
   `isOpen_regStratumIic_diff_regStratumIio` (the interior of the closed
   stratum of `s` is open in the boundary of that of `t`) and
   `regStratumBoundaryMap I k hst hdim`, the boundary map of Pardon's square.
-- `CellLike/SliceOrientation.lean`. For `h : I ⊆ J`:
+- `CellLike/SliceOrientation/Basic.lean`. For `h : I ⊆ J`:
   `σ.regStratumIic J s ↓∩ regLocusSlice h`, the part of `regLocusSlice h` in
   `σ.regStratumIic J s`, the preimage of `σ.regStratumIic I s` under
   `regLocusSliceFootprint h`; the local homeomorphism
@@ -577,12 +577,12 @@ Each is a few hundred lines; each is blocked by the issues it names.
     lines. No blockers.
 12. **Orientation sheaves of the manifolds with boundary of Tau Ceti's
     `IsManifoldBoundaryPair`.**
-    `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair.lean`.
+    `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair/Basic.lean`.
     About 350 lines. Blocked by 11.
 13. **The closed strata of the regular loci.** `CellLike/ClosedStratum.lean`.
     About 250 lines. Blocked by 12.
 14. **The closed strata along the footprint maps.**
-    `CellLike/SliceOrientation.lean`. About 350 lines. Blocked by 13.
+    `CellLike/SliceOrientation/Basic.lean`. About 350 lines. Blocked by 13.
 
 Issues 2, 4, 7 and 11 can start at once. *Flow category diagrams* waits for 1
 (its atlases), 3 (`Orientation.boundary`, for its coherent orientations), 9
