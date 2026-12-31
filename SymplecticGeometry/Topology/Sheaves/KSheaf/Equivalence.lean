@@ -82,7 +82,6 @@ theorem sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict {F G : KSheaf C X} (
 K-sheaves that it gives, from the K-sheaf of `F` to `G` (the K-sheaf of `φ` followed by the counit
 of `TopCat.sheafEquivKSheaf`), sends the germ along a compact `K ⊆ U` of a section of `F` over
 `U` to the component on `K` of the image of that section under `φ`. -/
-@[reassoc]
 theorem kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app {F : Sheaf C X}
     {G : KSheaf C X} (φ : F ⟶ (sheafEquivKSheaf C X).inverse.obj G) (K : Compacts X)
     (U : Opens X) (h : (K : Set X) ⊆ U) :
@@ -98,5 +97,19 @@ theorem kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app {F : Sheaf C X
   rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   -- the K-presheaf of the K-sheaf `G` is `G.obj`, by definition of the inclusion of K-sheaves
   rfl
+
+-- The target of the germ is the K-presheaf of the presheaf of `F`, which is the source of the
+-- component of the morphism of K-sheaves only after unfolding `TopCat.sheafEquivKSheaf`. So
+-- `reassoc` cannot reassociate the left side, and the `_assoc` form is stated by hand.
+theorem kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc {F : Sheaf C X}
+    {G : KSheaf C X} (φ : F ⟶ (sheafEquivKSheaf C X).inverse.obj G) (K : Compacts X)
+    (U : Opens X) (h : (K : Set X) ⊆ U) {Z : C} (g : G.obj.obj (op K) ⟶ Z) :
+    Presheaf.kGerm F.obj K U h ≫ ((sheafEquivKSheaf C X).functor.map φ ≫
+        (sheafEquivKSheaf C X).counitIso.hom.app G).hom.app (op K) ≫ g =
+      φ.hom.app (op U) ≫ eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X G U) ≫
+        G.obj.kRestrict U K h ≫ g :=
+  ((Category.assoc _ _ _).symm.trans
+    (eq_whisker (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app φ K U h) g)).trans
+    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _)))
 
 end TopCat

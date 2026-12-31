@@ -690,9 +690,8 @@ theorem kGerm_orientationSheafRestrictIso_hom (K : Compacts U) (V : Opens U)
   -- set of `TopCat.of U`; inside Mathlib's `Opens.sheafRestrict` the topology of `U` is still that
   -- of `(Opens.toTopCat (TopCat.of M)).obj U`, equal to that of `TopCat.of U` only by unfolding.
   erw [← NatTrans.comp_app_assoc]
-  refine ((Category.assoc _ _ _).symm.trans
-    (eq_whisker (TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app
-      (orientationSheafRestrictIso k U (E := E)).hom K V h) _)).trans ?_
+  refine (TopCat.kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
+    (orientationSheafRestrictIso k U (E := E)).hom K V h _).trans ?_
   rw [TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   exact orientationSheafRestrictIso_hom_app_kRestrict k U V K h
 
