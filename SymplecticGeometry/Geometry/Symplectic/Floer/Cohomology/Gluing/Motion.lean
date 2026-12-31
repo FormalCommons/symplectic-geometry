@@ -601,8 +601,8 @@ theorem mk_domainMotion_symm_mem_punctured {w : OnePoint ℂ}
       x.domain.punctured := by
   rw [TrajectoryDomain.mk_mem_punctured_iff] at hw ⊢
   intro i
-  have hi := hw (Fin.cast (congrArg (· + 1) g.length_deformDomain.symm) i)
-  rw [cylinders_deformDomain, Fin.cast_cast, Fin.cast_eq_self] at hi
+  have hi := hw (g.deformCylinderIndex i)
+  rw [cylinders_deformCylinderIndex] at hi
   refine ⟨fun h ↦ hi.1 ?_, fun h ↦ hi.2 ?_⟩
   · obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
     rw [← domainMotion_cylinders_zero hy i, ← eq_of_heq h, Homeomorph.apply_symm_apply]

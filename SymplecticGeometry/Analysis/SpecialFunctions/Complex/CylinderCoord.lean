@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
@@ -27,6 +28,8 @@ of Floer trajectories.
 * `Complex.cylinderExp`: the map `(s, t) ↦ exp (2π (s + i t))` from `ℝ × AddCircle 1` to `ℂ`.
 * `Complex.cylinderCoordHomeomorph`: the homeomorphism `{z : ℂ // z ≠ 0} ≃ₜ ℝ × AddCircle 1`
   given by these two maps.
+* `Complex.cylinderEnds`: the points `(s, t)` of `ℝ × ℝ` that `(s, t) ↦ exp (2π (s + i t))`
+  sends into the open disc of radius `ρ₀` about `0` or about `∞`.
 * `OnePoint.cylinderCoord`: the extension of `Complex.cylinderCoord` to the Riemann sphere
   `OnePoint ℂ`, with the value `(0, 0)` at `∞` as at `0`.
 
@@ -34,6 +37,8 @@ of Floer trajectories.
 
 * `Complex.cylinderExp_cylinderCoord`, `Complex.cylinderCoord_cylinderExp`: the two maps are
   inverse to each other on `ℂ \ {0}`; in particular `Complex.cylinderExp_injective`.
+* `Complex.mem_cylinderEnds_iff_norm_cylinderExp`: the description of `Complex.cylinderEnds`
+  through `Complex.cylinderExp`.
 * `Complex.cylinderExp_add`, `Complex.cylinderCoord_mul`: they exchange addition on the
   cylinder and multiplication on `ℂ \ {0}`.
 * `OnePoint.cylinderCoord_coe_mul`: on the Riemann sphere, the dilation by `a ≠ 0` adds
@@ -118,6 +123,31 @@ theorem norm_cylinderExp (p : ℝ × AddCircle (1 : ℝ)) :
 theorem cylinderExp_ne_zero (p : ℝ × AddCircle (1 : ℝ)) : cylinderExp p ≠ 0 := by
   rw [← norm_ne_zero_iff, norm_cylinderExp]
   exact (Real.exp_pos _).ne'
+
+/-- **The ends of a cylinder, in the coordinates `(s, t)`**: the points `(s, t)` of `ℝ × ℝ` with
+`e^{2π(s + i t)}` in the open disc of radius `ρ₀` about `0` or about `∞`, that is
+`e^{2π s} < ρ₀` or `1 < ρ₀ e^{2π s}` (`Complex.mem_cylinderEnds_iff_norm_cylinderExp`). -/
+def cylinderEnds (ρ₀ : ℝ) : Set (ℝ × ℝ) :=
+  {q | Real.exp (2 * π * q.1) < ρ₀ ∨ 1 < ρ₀ * Real.exp (2 * π * q.1)}
+
+@[simp]
+theorem mem_cylinderEnds_iff {ρ₀ : ℝ} {q : ℝ × ℝ} :
+    q ∈ cylinderEnds ρ₀ ↔ Real.exp (2 * π * q.1) < ρ₀ ∨ 1 < ρ₀ * Real.exp (2 * π * q.1) :=
+  Iff.rfl
+
+/-- A point `(s, t)` is in the ends of the cylinder exactly when `e^{2π(s + i t)}` lies in the
+open disc of radius `ρ₀` about `0`, or in the one about `∞`, where `ρ₀ ‖z‖ > 1`. -/
+theorem mem_cylinderEnds_iff_norm_cylinderExp {ρ₀ : ℝ} {q : ℝ × ℝ} :
+    q ∈ cylinderEnds ρ₀ ↔ ‖cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ)))‖ < ρ₀ ∨
+      1 < ρ₀ * ‖cylinderExp (q.1, (q.2 : AddCircle (1 : ℝ)))‖ := by
+  rw [norm_cylinderExp, mem_cylinderEnds_iff]
+
+theorem isOpen_cylinderEnds (ρ₀ : ℝ) : IsOpen (cylinderEnds ρ₀) := by
+  have hc : Continuous fun q : ℝ × ℝ ↦ Real.exp (2 * π * q.1) := by fun_prop
+  exact (isOpen_lt hc continuous_const).union (isOpen_lt continuous_const (continuous_const.mul hc))
+
+theorem measurableSet_cylinderEnds (ρ₀ : ℝ) : MeasurableSet (cylinderEnds ρ₀) :=
+  (isOpen_cylinderEnds ρ₀).measurableSet
 
 /-- The parametrization turns addition on the cylinder into multiplication; in particular the
 translation by `a` in `s` is the multiplication by `e^{2πa}`. -/
