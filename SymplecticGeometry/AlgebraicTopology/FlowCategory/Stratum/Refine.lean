@@ -41,7 +41,7 @@ putting the factors of `s'` in place of `s.factor i` gives the factors of a stra
 ## Implementation notes
 
 A stratum with a single factor is reached from the top stratum of `t` by removing the vertices
-that it misses, one at a time, by `Stratum.face` (`Stratum.exists_face_eq_iff`). Composing these
+that it misses, one at a time, by `Stratum.face` (`Stratum.exists_face_eq_of_ℓ_lt`). Composing these
 face maps gives the embedding `Stratum.singleFactorEmbedding`, and
 `Stratum.exists_le_factors_eq_of_m_eq_one` takes the image of a stratum under it. The general
 case splits off the first factor with `Stratum.exists_prod_eq_of_lt` and argues by
@@ -99,15 +99,10 @@ theorem exists_isFaceComposite_of_factors_eq_singleton {s : Stratum t} {u : Trip
   | _ d ih =>
   have hm : s.m = 1 := by rw [← length_factors, e, List.length_singleton]
   rcases Nat.lt_or_ge s.ℓ t.n with hℓ | hℓ
-  · obtain ⟨v, hv⟩ := s.exists_notMem_vertices_of_ℓ_lt hℓ
-    have h₀ : 0 < (v : ℕ) := Fin.pos_iff_ne_zero.2 (s.ne_zero_of_notMem_vertices hv)
-    have h₁ : (v : ℕ) < t.n := Fin.val_lt_last (s.ne_last_of_notMem_vertices hv)
-    have hf := Triple.isFace_face t v h₀ h₁
-    obtain ⟨s₀, rfl⟩ := (exists_face_eq_iff hf s).2 fun x hx ↦
-      hv ((mem_vertices _).2 ⟨x, Fin.ext hx⟩)
+  · obtain ⟨t', k, hf, s₀, rfl⟩ := exists_face_eq_of_ℓ_lt hℓ
     rw [factors_face] at e
     rw [ℓ_face] at hd hℓ
-    obtain ⟨g, hg, hgtop, hgr⟩ := ih (t.n - 1 - s₀.ℓ) (by omega) e rfl
+    obtain ⟨g, hg, hgtop, hgr⟩ := ih (t'.n - s₀.ℓ) (by have := hf.n_eq; omega) e rfl
     refine ⟨g.trans (OrderEmbedding.ofMapLEIff (face hf) fun _ _ ↦ face_le_face_iff hf),
       by rw [RelEmbedding.coe_trans, OrderEmbedding.coe_ofMapLEIff]; exact hg.face_comp hf,
       by rw [RelEmbedding.trans_apply, hgtop, OrderEmbedding.coe_ofMapLEIff], fun r hr ↦ ?_⟩
@@ -219,12 +214,7 @@ theorem exists_le_prod_top_or_le_face_top {s : Stratum t} (hs : s ≠ top t) :
   · have hm₁ : s.m = 1 := by have := s.one_le_m; omega
     have hℓ : s.ℓ < t.n :=
       lt_of_le_of_ne s.ℓ_le fun e ↦ hs (s.eq_top_of_m_eq_one_of_ℓ_eq hm₁ e)
-    obtain ⟨v, hv⟩ := s.exists_notMem_vertices_of_ℓ_lt hℓ
-    have h₀ : 0 < (v : ℕ) := Fin.pos_iff_ne_zero.2 (s.ne_zero_of_notMem_vertices hv)
-    have h₁ : (v : ℕ) < t.n := Fin.val_lt_last (s.ne_last_of_notMem_vertices hv)
-    have hf := Triple.isFace_face t v h₀ h₁
-    obtain ⟨s₀, rfl⟩ := (exists_face_eq_iff hf s).2 fun x hx ↦
-      hv ((mem_vertices _).2 ⟨x, Fin.ext hx⟩)
+    obtain ⟨t', k, hf, s₀, rfl⟩ := exists_face_eq_of_ℓ_lt hℓ
     exact Or.inr ⟨_, _, hf, face_le_face hf (Stratum.le_top s₀)⟩
 
 end Stratum

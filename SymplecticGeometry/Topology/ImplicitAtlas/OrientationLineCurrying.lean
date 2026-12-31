@@ -165,8 +165,7 @@ twist along the inverse of the splitting along `I ⊆ J` and the currying
 `Sheaf.sheafComposeIhomTensorIso Λ₂ L_I`. -/
 theorem orientationSplittingKoszul_sheafCompose_comp_sheafComposeIhomTensorIso_hom_eq
     {C : Type u} [Category.{v} C] (T : GrothendieckTopology C)
-    [∀ X : ModuleCat.{w} k, T.HasSheafCompose (ihom X)] (hIJ : I ⊆ J) (hJK : J ⊆ K)
-    (G : Sheaf T (ModuleCat.{w} k)) :
+    (hIJ : I ⊆ J) (hJK : J ⊆ K) (G : Sheaf T (ModuleCat.{w} k)) :
     let L : Finset A → ModuleCat.{w} k := fun X ↦
       ModuleCat.of k (k ⊗[ℤ] orientationModule (∀ α : X, E α))
     (sheafCompose_map T (pre (orientationSplittingKoszulIso ρ k (hIJ.trans hJK)).hom)).app G ≫
