@@ -21,7 +21,9 @@ in `K`: `CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso`.
 
 This is the counterpart, for restriction, of Tau Ceti's
 `CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift`, which compares the extensions of a chain
-complex along `embeddingUpIntLE N'` and along `embeddingUpIntLE N` followed by a shift.
+complex along `embeddingUpIntLE N'` and along `embeddingUpIntLE N` followed by a shift. The
+signed components and the check of the differentials follow Tau Ceti's
+`CochainComplex.restrictionAddIsoShift`.
 -/
 
 public section
