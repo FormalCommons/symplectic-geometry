@@ -341,6 +341,68 @@ theorem sheafEquivKSheafInversePullbackIso_hom_app_comp_map_app_kRestrict
   rw [sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict]
   exact sheafEquivKSheafInversePullbackIso_hom_app_kRestrict_assoc hf G U L hL _
 
+/-- `sheafEquivKSheafInversePullbackIso` on germs. Let `P` be the sheaf of `G`. For a section `s`
+of `P` over an open `V ⊆ Y`, the germ along a compact `L ⊆ f⁻¹(V)` of the image of `s` in `f^* P`
+under the unit `P ⟶ f_* f^* P`, carried to `(f^* G)(L) = G(f(L))` by the K-sheaf of
+`sheafEquivKSheafInversePullbackIso` and the counit of `TopCat.sheafEquivKSheaf`, is the component
+of `s` on `f(L)`. -/
+theorem pullbackPushforwardUnit_app_kGerm_comp (V : Opens Y) (L : Compacts X)
+    (hL : (L : Set X) ⊆ (Opens.map f).obj V) :
+    (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op V) ≫
+        Presheaf.kGerm _ L _ hL ≫
+        ((sheafEquivKSheaf C X).functor.map ((sheafEquivKSheafInversePullbackIso hf).hom.app G) ≫
+          (sheafEquivKSheaf C X).counitIso.hom.app _).hom.app (op L) ≫
+        eqToHom (KSheaf.pullback_obj_obj_obj hf G L) =
+      eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y G V) ≫
+        G.obj.kRestrict V (Compacts.map f f.hom.continuous L)
+          (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) := by
+  have h := kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app
+    (F := ((sheafEquivKSheaf C Y).inverse ⋙ pullback C f).obj G)
+    ((sheafEquivKSheafInversePullbackIso hf).hom.app G) L _ hL
+  -- `refine`, not `rw`: the germ is taken in the sheaf pullback, the source of the K-sheaf of
+  -- the isomorphism only after unfolding `Functor.comp_obj`
+  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker h _))).trans ?_
+  simp only [Category.assoc]
+  rw [sheafEquivKSheafInversePullbackIso_hom_app_kRestrict_assoc, eqToHom_trans, eqToHom_refl,
+    Category.comp_id]
+
+include hf in
+/-- Morphisms out of the germs along a compact `L ⊆ X` of the sheaf pullback `f^* P` of the
+sheaf `P` of `G` are equal as soon as they agree on the germs of the images under the unit
+`P ⟶ f_* f^* P` of the sections of `P` over the opens `V ⊆ Y` with `L ⊆ f⁻¹(V)`. These germs are
+those of `G(f(L))` (`pullbackPushforwardUnit_app_kGerm_comp`), and the components of the sections
+of `P` on `f(L)` give every element of `G(f(L))`, since the counit of `G` is an isomorphism. -/
+theorem pullback_toKPresheaf_hom_ext (L : Compacts X) {Z : C}
+    {f₁ f₂ : (Presheaf.toKPresheaf
+      ((pullback C f).obj ((sheafEquivKSheaf C Y).inverse.obj G)).obj).obj (op L) ⟶ Z}
+    (h : ∀ (V : Opens Y) (hV : (L : Set X) ⊆ (Opens.map f).obj V),
+      (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op V) ≫
+          Presheaf.kGerm _ L _ hV ≫ f₁ =
+        (pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op V) ≫
+          Presheaf.kGerm _ L _ hV ≫ f₂) :
+    f₁ = f₂ := by
+  let β := (ObjectProperty.ι _).mapIso ((sheafEquivKSheaf C X).functor.mapIso
+      ((sheafEquivKSheafInversePullbackIso hf).app G) ≪≫
+    (sheafEquivKSheaf C X).counitIso.app _)
+  let βL := β.app (op L) ≪≫ eqToIso (KSheaf.pullback_obj_obj_obj hf G L)
+  rw [← βL.hom_inv_id_assoc f₁, ← βL.hom_inv_id_assoc f₂]
+  congr 1
+  have := G.property.isIso_toPresheafCounit
+  rw [← cancel_epi (G.obj.toPresheafCounit.app (op (Compacts.map f f.hom.continuous L)))]
+  refine Presheaf.toKPresheaf_hom_ext _ fun V hV ↦ ?_
+  have hV' : (L : Set X) ⊆ (Opens.map f).obj V := Set.image_subset_iff.1 (by
+    rw [← Compacts.coe_map]; exact hV)
+  rw [KPresheaf.kGerm_toPresheafCounit_app_assoc, KPresheaf.kGerm_toPresheafCounit_app_assoc]
+  have key := pullbackPushforwardUnit_app_kGerm_comp hf G V L hV'
+  rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp] at key
+  rw [← key]
+  -- `βL.hom` is the composite at the end of `key`, by definition
+  have e1 := fun φ ↦ (Category.assoc _ _ _).trans (whisker_eq
+    ((pullbackPushforwardUnit f ((sheafEquivKSheaf C Y).inverse.obj G)).app (op V))
+    ((Category.assoc _ _ _).trans (whisker_eq (Presheaf.kGerm _ L _ hV')
+      (βL.hom_inv_id_assoc (Z := Z) φ))))
+  exact (e1 f₁).trans ((h V hV').trans (e1 f₂).symm)
+
 variable {Z : TopCat.{w}} [T2Space Z] [LocallyCompactSpace Z] {g : X ⟶ Z}
   (hg : Function.Injective g) {G} {H : KSheaf C Z}
 
