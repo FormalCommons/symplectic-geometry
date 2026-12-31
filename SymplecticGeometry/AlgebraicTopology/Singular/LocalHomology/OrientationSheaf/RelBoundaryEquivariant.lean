@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ExtensionByZero
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelBoundaryHomeomorph
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.ExtensionByZero
 
 /-!
@@ -32,6 +33,20 @@ isomorphism (`SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure
 the only structure for which `orientationRelBoundarySheafIso` is equivariant
 (`SymplecticGeometry.isHom_orientationRelBoundarySheafIso_hom`,
 `SymplecticGeometry.eq_orientationRelBoundarySheafEquivariantStructure_of_isHom`).
+
+The isomorphism of `g` is also the transport
+`SymplecticGeometry.orientationRelBoundarySheafPushforwardIso` of the relative orientation sheaf
+along the homeomorphism `ρ g`
+(`SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso`).
+Both are followed by the morphism `𝔬_rel ⟶ 𝔬_M`, a monomorphism, to the same morphism: the
+pushforward of `𝔬_rel ⟶ 𝔬_M` followed by the isomorphism of `g` of `𝔬_M`. For the first, this
+says that `𝔬_rel ⟶ 𝔬_M` is equivariant
+(`SymplecticGeometry.isHom_orientationRelBoundarySheafToOrientationSheaf`); for the second, it is
+`SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph`. So
+on components at a compact `K`, possibly meeting the boundary, `g` sends the component of a
+section at `(ρ g)⁻¹(K)` to its image under the map `Hₙ(M, M ∖ (ρ g)⁻¹(K)) → Hₙ(M, M ∖ K)` of
+local homology of `ρ g`, `n = dim E`
+(`SymplecticGeometry.orientationRelBoundarySheafEquivariantStructure_iso_hom_app_kRestrict`).
 
 ## References
 
@@ -144,6 +159,18 @@ theorem isHom_orientationRelBoundarySheafIso_hom :
       (orientationRelBoundarySheafIso k M hf).hom :=
   EquivariantStructure.isHom_ofMono _ _ (hc := fun _ ↦ inferInstance) _ _
 
+/-- The morphism `orientationRelBoundarySheafToOrientationSheaf` from the relative orientation
+sheaf to the orientation sheaf is equivariant, from the structure
+`orientationRelBoundarySheafEquivariantStructure` to the structure
+`orientationSheafEquivariantStructure`. -/
+theorem isHom_orientationRelBoundarySheafToOrientationSheaf :
+    EquivariantStructure.IsHom (orientationRelBoundarySheafEquivariantStructure k M hf ρ)
+      (orientationSheafEquivariantStructure k (f.halfSpaceModelWithCorners hf) ρ)
+      (orientationRelBoundarySheafToOrientationSheaf k M hf) := by
+  rw [orientationRelBoundarySheafToOrientationSheaf_def]
+  exact (isHom_orientationRelBoundarySheafIso_hom k M hf ρ).comp
+    (EquivariantStructure.isHom_extendByZeroRestrict_counit _ _ _)
+
 /-- A `G`-equivariant structure on the relative orientation sheaf for which the isomorphism
 `orientationRelBoundarySheafIso` with `j_! j^* 𝔬_M` is equivariant, to the structure
 `extendByZeroOrientationSheafEquivariantStructure`, is the structure
@@ -154,6 +181,73 @@ theorem eq_orientationRelBoundarySheafEquivariantStructure_of_isHom
       (orientationRelBoundarySheafIso k M hf).hom) :
     e = orientationRelBoundarySheafEquivariantStructure k M hf ρ :=
   EquivariantStructure.eq_ofMono_of_isHom _ _ (hc := fun _ ↦ inferInstance) _ _ h
+
+/-- **The equivariant structure of the relative orientation sheaf is the transport along the
+action.** The isomorphism of `g` of `orientationRelBoundarySheafEquivariantStructure` is the
+transport `orientationRelBoundarySheafPushforwardIso` of the relative orientation sheaf along the
+homeomorphism `ρ g`, preceded by the identification `TopCat.Sheaf.pushforwardEq` of the
+pushforwards along `TopCat.actionHom ρ g = (TopCat.isoOfHomeo (ρ g)).hom` and along
+`TopCat.ofHom (ρ g).toContinuousMap`. -/
+theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso (g : G) :
+    ((orientationRelBoundarySheafEquivariantStructure k M hf ρ).iso g).hom =
+      ((TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of M) (ρ g))).hom.app
+          (orientationRelBoundarySheaf k M hf) ≫
+        (orientationRelBoundarySheafPushforwardIso k hf (ρ g).toContinuousMap
+          (ρ g).isHomeomorph).hom).hom := by
+  -- both sides followed by the monomorphism `𝔬_rel ⟶ 𝔬_M` are the pushforward of
+  -- `𝔬_rel ⟶ 𝔬_M` followed by the isomorphism of `g` of the orientation sheaf, by
+  -- `isHom_orientationRelBoundarySheafToOrientationSheaf` and
+  -- `orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph`
+  -- `refine` and `exact`, not `rw`: the right side has the proof `(ρ g).isHomeomorph`, whose
+  -- type is `IsHomeomorph (ρ g).toContinuousMap` only on unfolding the coercion, so `rw` cannot
+  -- match terms that contain it
+  refine (cancel_mono (orientationRelBoundarySheafToOrientationSheaf k M hf).hom).1 ?_
+  have h := ((isHom_orientationRelBoundarySheafToOrientationSheaf k M hf ρ).comm g).symm
+  rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom] at h
+  have h2 := orientationRelBoundarySheafToOrientationSheaf_naturality_homeomorph k hf (ρ g)
+  -- `exact`: `TopCat.Sheaf.forget` maps a morphism of sheaves to its underlying morphism of
+  -- presheaves by definition, and the pushforward of sheaves is that of presheaves
+  exact h.trans (congrArg InducedCategory.Hom.hom ((Category.assoc _ _ _).trans h2)).symm
+
+/-- **The action of the equivariant structure of the relative orientation sheaf on components
+at compact sets.** For `g : G`, an open `V ⊆ M`, a compact `K ⊆ V` and a compact
+`L ⊆ (ρ g)⁻¹(V)` that contains `(ρ g)⁻¹(K)`, such as `(ρ g)⁻¹(K)` itself, the isomorphism of `g`
+of `orientationRelBoundarySheafEquivariantStructure` over `V`, which maps sections over
+`(ρ g)⁻¹(V)` to sections over `V`, followed by the component at `K`, is the component at `L`
+followed by the map `Hₙ(M, M ∖ L; k) → Hₙ(M, M ∖ K; k)` of local homology of `ρ g`,
+`n = dim E`. The components are read in `orientationRelBoundaryKSheaf` through
+`orientationRelBoundarySheaf_def`. -/
+@[reassoc]
+theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_app_kRestrict (g : G)
+    (V : Opens M) (K : Compacts M) (hK : (K : Set M) ⊆ V) (L : Compacts M)
+    (hL : (L : Set M) ⊆ (Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V)
+    (hKL : ρ g ⁻¹' K ⊆ L) :
+    ((orientationRelBoundarySheafEquivariantStructure k M hf ρ).iso g).hom.app (op V) ≫
+        eqToHom (congrArg (fun F ↦ F.presheaf.obj (op V))
+          (orientationRelBoundarySheaf_def k M hf)) ≫
+        (orientationRelBoundaryKSheaf k M hf).obj.kRestrict V K hK =
+      eqToHom (congrArg
+          (fun F ↦ F.presheaf.obj (op ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V)))
+          (orientationRelBoundarySheaf_def k M hf)) ≫
+        (orientationRelBoundaryKSheaf k M hf).obj.kRestrict
+          ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V) L hL ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) (ρ g).toContinuousMap hKL
+          (Module.finrank ℝ E) := by
+  -- `refine` and `exact`, not `rw`, for the reason given in the proof of
+  -- `orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso`; the components of
+  -- a composite of morphisms of sheaves are the composites of the components by definition
+  have h := NatTrans.congr_app
+    (orientationRelBoundarySheafEquivariantStructure_iso_hom_eq_pushforwardIso k M hf ρ g) (op V)
+  refine (eq_whisker h _).trans ((Category.assoc _ _ _).trans ((whisker_eq _
+    (orientationRelBoundarySheafPushforwardIso_hom_app_kRestrict k hf _ _ V K hK L hL
+      hKL)).trans ?_))
+  -- the identification of the two pushforwards is an `eqToHom` on sections over `V`
+  have hA := congrArg (fun φ ↦ φ.hom.app (op V)) (TopCat.Sheaf.pushforwardEq_hom_app
+    (C := ModuleCat.{w} k) (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of M) (ρ g))
+    (orientationRelBoundarySheaf k M hf))
+  simp only [ObjectProperty.eqToHom_hom, eqToHom_app] at hA
+  exact (eq_whisker hA _).trans (eqToHom_trans_assoc _ _ _)
 
 end SymplecticGeometry
 

@@ -24,15 +24,17 @@ of an unstable root.
   with its sphere; a level of some `S k`, through given embeddings `ι k`; or a level other than a
   leaf of a tree `P k` of rescaled differences (`IsRescalingTree`), sitting at a level `level k`
   of `T`, of points from a given set `Z (level k)` of sequences, mapped into `R` by `ιP k` as
-  `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsMap` says: below the image of
-  `level k` when it is in `D`, at the root of `R` otherwise, with its bubbling points away from
-  the root of `R`. The centres of the root of `P k` tend to its base point.
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsPlacedConstLevelsMap` says, with levels `ρP k b`
+  of `R` in place of its leaves: below the image of `level k` when it is in `D`, at the root of
+  `R` otherwise, with its bubbling points away from the root of `R`. The centres of the root of
+  `P k` tend to its base point.
 * `SymplecticGeometry.Floer.BubbleLevelTree.LevelSources.comap`: such an account passed to a
   tree `R'` along an injection `f` into `R` that keeps parents and the bubbling points away from
   the root and whose range has every level but the root, as the contraction
   `SymplecticGeometry.Floer.BubbleLevelTree.exists_root_contraction` gives. It keeps the trees of
   rescaled differences of the account with all their data (`comap_P`, `comap_eP`, …), sends each
-  of their constant levels to the preimage of its image (`apply_comap_ιP`), and keeps the levels
+  of their constant levels, and each place of a leaf, to the preimage of its image
+  (`apply_comap_ιP`, `apply_comap_ρP`), and keeps the levels
   of `D` whose images lie in the range of `f` (`mem_comap_D`, `apply_comap_ιT`). Its
   construction is the contraction step of
   `BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData`
@@ -44,7 +46,7 @@ of an unstable root.
   the image of a level other than a leaf of a tree of rescaled differences, mapped into `R` as
   `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsMap` says, whose points all come from
   one source. It is the third case of `LevelSources` for one level of `R`, without the level of
-  `T` below which the tree sits and without the bubbling points.
+  `T` below which the tree sits, without the bubbling points and without the places of the leaves.
 
 ## Main results
 
@@ -85,10 +87,11 @@ spheres `u`, trees `S k` embedded in `R` by `ι k`, a reindexing `φ` and, for e
 by `ιT` with their spheres, and of trees `P k` of rescaled differences along `φ`
 (`IsRescalingTree`), each at a level `level k` of `T`, of points `zP k i` of `Z (level k)`, the
 centres of its root tending to its base point `wP k`,
-whose levels other than their leaves go into `R` by `ιP k` as `IsConstLevelsMap` says: below the
-image of `level k` when it is in `D`, at the root of `R` otherwise, with the constant sphere at
-`m k`, and with the bubbling points of `P k` away from the root of `R`; such that every level of
-`R` is `ιT c`, `ι k j` or `ιP k x`. -/
+whose levels other than their leaves go into `R` by `ιP k` as `IsPlacedConstLevelsMap` says, the
+level `ρP k b` taking the place of the leaf `eP k b`: below the image of `level k` when it is in
+`D`, at the root of `R` otherwise, with the constant sphere at `m k`, and with the bubbling points
+of `P k` away from the root of `R`; such that every level of `R` is `ιT c`, `ι k j` or
+`ιP k x`. -/
 structure LevelSources (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
     (T : BubbleLevelTree w₁) (u : T.ι → OnePoint ℂ → M) {κ : Type*} {wS : κ → ℝ × ℝ}
     (S : ∀ k, BubbleLevelTree (wS k)) (ι : ∀ k, (S k).ι ↪ R.ι) (φ : ℕ → ℕ)
@@ -127,11 +130,16 @@ structure LevelSources (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ →
   ιP : ∀ k, {x // x ∉ range (eP k)} → R.ι
   /-- The value of the constant spheres of the images of the levels of `P k`. -/
   m : κP → M
+  /-- The levels of `R` that take the places of the leaves of the trees `P k`. -/
+  ρP : ∀ k, mP k → R.ι
   /-- The levels of `P k` other than its leaves go into `R` injectively, with their parents and
   the constant sphere at `m k`, below the image of `level k` when it is in `D`, and at the root
-  of `R` otherwise. -/
-  isConstLevelsMap : ∀ k, R.IsConstLevelsMap U (P k) (eP k)
-    (if h : level k ∈ D then some (ιT ⟨level k, h⟩) else none) (m k) (ιP k)
+  of `R` otherwise; the images of the levels other than the root of `P k` have their bubbling
+  points, the level `ρP k b` is a child of the image of the parent of the leaf `eP k b`, with the
+  bubbling point of that leaf, and every child of an image is an image or some `ρP k b`
+  (`IsPlacedConstLevelsMap`). -/
+  isPlacedConstLevelsMap : ∀ k, R.IsPlacedConstLevelsMap U (P k) (eP k)
+    (if h : level k ∈ D then some (ιT ⟨level k, h⟩) else none) (m k) (ρP k) (ιP k)
   /-- The image of a level of `P k` other than the root of `R` has the bubbling point of that
   level. -/
   w_eq : ∀ k x, R.parent (ιP k x) ≠ none → R.w (ιP k x) = (P k).w x.val
@@ -158,15 +166,30 @@ theorem level_mem_D (C : R.LevelSources U T u S ι φ Z)
   by_contra h
   obtain ⟨x, hx⟩ : ∃ x : {x // x ∉ range (C.eP k)}, (C.P k).parent x.val = none :=
     ⟨⟨(C.P k).root, fun ⟨b, hb⟩ ↦ (C.isRescalingTree k).apply_ne_root b hb⟩, (C.P k).parent_root⟩
-  exact hP k x (by rw [(C.isConstLevelsMap k).parent_eq_of_parent_eq_none x hx, dite_eq_right h])
+  exact hP k x (by
+    rw [(C.isPlacedConstLevelsMap k).parent_eq_of_parent_eq_none x hx, dite_eq_right h])
 
 /-- Conversely, if the level of `T` at which each tree `P k` sits is a level of `D`, the image of
 every level of each `P k` has a parent in `R`. -/
 theorem parent_ιP_ne_none (C : R.LevelSources U T u S ι φ Z) (hD : ∀ k, C.level k ∈ C.D)
     (k : C.κP) (x : {x // x ∉ range (C.eP k)}) : R.parent (C.ιP k x) ≠ none := by
-  have h := C.isConstLevelsMap k
+  have h := C.isPlacedConstLevelsMap k
   rw [dite_eq_left (hD k)] at h
   exact h.parent_ne_none (C.isRescalingTree k).parent_ne_some_apply x
+
+/-- The level of `R` that takes the place of a leaf of a tree `P k` is a child of the image of
+the parent of that leaf. -/
+theorem exists_parent_ρP_eq_some (C : R.LevelSources U T u S ι φ Z) (k : C.κP) (b : C.mP k) :
+    ∃ x, (C.P k).parent (C.eP k b) = some x.val ∧ R.parent (C.ρP k b) = some (C.ιP k x) := by
+  obtain ⟨x, hx⟩ := (C.P k).exists_parent_eq_some ((C.isRescalingTree k).apply_ne_root b)
+  exact ⟨⟨x, (C.isRescalingTree k).notMem_range_of_parent_apply_eq_some hx⟩, hx,
+    ((C.isPlacedConstLevelsMap k).leaf b _ hx).1⟩
+
+/-- The level of `R` that takes the place of a leaf of a tree `P k` is not the root of `R`. -/
+theorem ρP_ne_root (C : R.LevelSources U T u S ι φ Z) (k : C.κP) (b : C.mP k) :
+    C.ρP k b ≠ R.root :=
+  have ⟨_, _, h⟩ := C.exists_parent_ρP_eq_some k b
+  R.ne_root_of_parent_eq_some h
 
 /-- **Where the levels come from, along a contraction.** Let `f` be an injection from the levels
 of a tree `R'` into those of `R`, whose range has every level but the root, such that a level
@@ -176,7 +199,8 @@ level of a tree `P k` be the root of `R`, and let the trees `S k` embed in `R'` 
 their embeddings in `R`. Then the account `C` of the levels of `R` passes to one of the levels of
 `R'`, with the spheres `U ∘ f` and the trees `S k` embedded by `ι'`: its levels of `T` are those
 of `D` sent into the range of `f`, each with its preimage, and it has the same trees of rescaled
-differences, their constant levels mapped to the preimages of their images in `R`. -/
+differences, their constant levels and the places of their leaves mapped to the preimages of
+their images in `R`. -/
 @[expose] noncomputable def comap (C : R.LevelSources U T u S ι φ Z) {w₂ : ℝ × ℝ}
     {R' : BubbleLevelTree w₂} {f : R'.ι → R.ι} (hf : Injective f)
     (hrange : ∀ X, X ≠ R.root → X ∈ range f)
@@ -204,15 +228,14 @@ differences, their constant levels mapped to the preimages of their images in `R
   isRescalingTree := C.isRescalingTree
   ιP k x := Classical.choose (hrange _ (C.ιP_ne_root hP k x))
   m := C.m
-  isConstLevelsMap k := by
+  ρP k b := Classical.choose (hrange _ (C.ρP_ne_root k b))
+  isPlacedConstLevelsMap k := by
     have hgP (x) : f (Classical.choose (hrange _ (C.ιP_ne_root hP k x))) = C.ιP k x :=
       Classical.choose_spec (hrange _ (C.ιP_ne_root hP k x))
-    refine ⟨fun x x' h ↦ (C.isConstLevelsMap k).injective
-        ((hgP x).symm.trans ((congrArg f h).trans (hgP x'))),
-      fun x hx ↦ ?_, fun x x' hx ↦ (hpar _ _).2 (by
-        rw [hgP, hgP]; exact (C.isConstLevelsMap k).parent_eq_of_parent_eq_some x x' hx),
-      fun x ↦ (congrArg U (hgP x)).trans ((C.isConstLevelsMap k).sphere_eq x)⟩
-    have h₀ := (C.isConstLevelsMap k).parent_eq_of_parent_eq_none x hx
+    have H := C.isPlacedConstLevelsMap k
+    refine H.comap hf hpar hw (fun x hx ↦ ?_)
+      (fun b ↦ Classical.choose_spec (hrange _ (C.ρP_ne_root k b))) hgP
+    have h₀ := H.parent_eq_of_parent_eq_none x hx
     rw [dite_eq_left (C.level_mem_D hP k)] at h₀
     split_ifs with h
     · exact (hpar _ _).2 ((congrArg R.parent (hgP x)).trans (h₀.trans
@@ -290,6 +313,12 @@ theorem apply_comap_ιP (k : C.κP) (x : {x // x ∉ range (C.eP k)}) :
     f ((C.comap hf hrange hpar hw hP hι').ιP k x) = C.ιP k x :=
   Classical.choose_spec (hrange _ (C.ιP_ne_root hP k x))
 
+/-- The account along a contraction sends the place of a leaf of a tree `P k` to a preimage
+under `f` of its place under `C`. -/
+theorem apply_comap_ρP (k : C.κP) (b : C.mP k) :
+    f ((C.comap hf hrange hpar hw hP hι').ρP k b) = C.ρP k b :=
+  Classical.choose_spec (hrange _ (C.ρP_ne_root k b))
+
 end comap
 
 /-- **Where the levels come from, with other trees and larger sets of points.** An account `C` of
@@ -338,6 +367,8 @@ variable (C : R.LevelSources U T u S ι φ Z) {κ' : Type*} {wS' : κ' → ℝ �
 @[simp] theorem mono_ιP : (C.mono hι hZ).ιP = C.ιP := rfl
 
 @[simp] theorem mono_m : (C.mono hι hZ).m = C.m := rfl
+
+@[simp] theorem mono_ρP : (C.mono hι hZ).ρP = C.ρP := rfl
 
 end mono
 
@@ -409,7 +440,7 @@ theorem LevelSources.isConstRescaledLevel_ιP {T : BubbleLevelTree w₁}
     {ι : ∀ k, (S k).ι ↪ R.ι} {Z : T.ι → Set (ℕ → ℝ × ℝ)} (C : R.LevelSources U T u S ι φ Z)
     (k : C.κP) (x : {x // x ∉ range (C.eP k)}) :
     R.IsConstRescaledLevel U φ (fun c z ↦ z ∈ Z c) (C.ιP k x) :=
-  (C.isConstLevelsMap k).isConstRescaledLevel (Y := fun c z ↦ z ∈ Z c) (C.isRescalingTree k)
+  (C.isPlacedConstLevelsMap k).isConstRescaledLevel (Y := fun c z ↦ z ∈ Z c) (C.isRescalingTree k)
     (C.zP_mem k) x
 
 namespace IsConstRescaledLevel
