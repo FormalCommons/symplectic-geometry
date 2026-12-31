@@ -18,7 +18,8 @@ Every `z ≠ 0` in `ℂ` is `exp (2π (s + i t))` for a unique `s : ℝ` and a u
 `t : AddCircle (1 : ℝ)`, namely `s = log ‖z‖ / (2π)` and `t` the class of `arg z / (2π)`.
 This identifies the punctured plane with the cylinder `ℝ × S¹`, `S¹ = ℝ / ℤ`, with `s → -∞`
 at `0` and `s → +∞` at `∞`. These are the coordinates `(s, t)` on the cylinders of the domains
-of Floer trajectories.
+of Floer trajectories. The necks of the nodes of glued curves are read in the related
+coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` of a punctured disc of radius `ρ₀`.
 
 ## Main definitions
 
@@ -29,6 +30,7 @@ of Floer trajectories.
   given by these two maps.
 * `OnePoint.cylinderCoord`: the extension of `Complex.cylinderCoord` to the Riemann sphere
   `OnePoint ℂ`, with the value `(0, 0)` at `∞` as at `0`.
+* `Complex.neckExp`: the neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` from `ℝ × ℝ` to `ℂ`.
 
 ## Main results
 
@@ -42,6 +44,8 @@ of Floer trajectories.
 * `Complex.hasFDerivAt_cylinderExp_mk`, `Complex.contDiff_cylinderExp_mk`: the map
   `(s, t) ↦ Complex.cylinderExp (s, [t])` from `ℝ × ℝ` to `ℂ` is `C^n` for every `n`, with
   derivative `2π e^{2π(s + i t)}` times the identification `ℝ × ℝ ≃ ℂ`.
+* `Complex.hasFDerivAt_neckExp`: the derivative `(a, b) ↦ -ρ₀ e^{-s - 2π i t} (a + 2π i b)` of
+  the neck coordinates.
 * `Complex.continuousOn_cylinderCoord`, `OnePoint.continuousOn_cylinderCoord`: continuity away
   from `0`, and away from `0` and `∞`.
 * `Complex.tendsto_cylinderCoord_fst_nhdsNE_zero`, `Complex.tendsto_cylinderCoord_fst_cocompact`,
@@ -55,6 +59,9 @@ of Floer trajectories.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10, whose Floer trajectory domains carry cylindrical
   coordinates on their cylinders.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.4 and §C.6, for the coordinates on the
+  necks of glued curves.
 -/
 
 public section
@@ -156,6 +163,39 @@ theorem contDiff_cylinderExp_mk {n : WithTop ℕ∞} :
     rw [cylinderExp_mk, equivRealProdCLM_symm_apply]
   rw [h]
   exact (contDiff_const.mul (equivRealProdCLM.symm : (ℝ × ℝ) →L[ℝ] ℂ).contDiff).cexp
+
+/-- **The neck coordinates** `(s, t) ↦ ρ₀ e^{-s - 2π i t}` from `ℝ × ℝ` to `ℂ`. For `ρ₀ > 0` they
+send the half-cylinder `s ≥ 0` onto the punctured disc `0 < |w| ≤ ρ₀`, with `s = -log (|w| / ρ₀)`
+and `t` of period `1`; the necks of the nodes of glued curves are read in them. -/
+noncomputable def neckExp (ρ₀ : ℝ) (q : ℝ × ℝ) : ℂ :=
+  ρ₀ * exp (-(q.1 + 2 * π * q.2 * I))
+
+theorem neckExp_def (ρ₀ : ℝ) (q : ℝ × ℝ) :
+    neckExp ρ₀ q = ρ₀ * exp (-(q.1 + 2 * π * q.2 * I)) :=
+  (rfl)
+
+theorem neckExp_mk (ρ₀ s t : ℝ) : neckExp ρ₀ (s, t) = ρ₀ * exp (-(s + 2 * π * t * I)) :=
+  neckExp_def ρ₀ (s, t)
+
+/-- The neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` have derivative
+`(a, b) ↦ -ρ₀ e^{-s - 2π i t} (a + 2π i b)` at `(s, t)`. -/
+theorem hasFDerivAt_neckExp (ρ₀ : ℝ) (q : ℝ × ℝ) :
+    HasFDerivAt (neckExp ρ₀)
+      ((-neckExp ρ₀ q) • (ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ) +
+        (2 * π * I) • ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ)) : (ℝ × ℝ) →L[ℝ] ℂ) q := by
+  set G : (ℝ × ℝ) →L[ℝ] ℂ := ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ) +
+    (2 * π * I) • ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ) with hG
+  have hGp (p : ℝ × ℝ) : G p = (p.1 : ℂ) + 2 * π * p.2 * I := by
+    simp [hG]
+    ring
+  have h := ((-G).hasFDerivAt (x := q)).cexp.const_mul (ρ₀ : ℂ)
+  have hf : neckExp ρ₀ = fun p ↦ (ρ₀ : ℂ) * exp ((-G) p) := by
+    ext p
+    rw [neckExp_def, IsNegApply.neg_apply, hGp]
+  rw [hf]
+  refine h.congr_fderiv ?_
+  simp only [IsNegApply.neg_apply, hGp]
+  rw [smul_smul, smul_neg, ← neg_smul]
 
 @[simp]
 theorem cylinderExp_cylinderCoord {z : ℂ} (hz : z ≠ 0) : cylinderExp (cylinderCoord z) = z := by

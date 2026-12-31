@@ -22,7 +22,7 @@ The side map `g.neckSide hr ρ₀ e` (`Gluing/NeckCoord.lean`) sends `(s, t)` to
 glued domain `g.glueDomain hr` whose coordinate centred at the moved flag point of `e` is
 `w = ρ₀ e^{-s - 2π i t}`. In the coordinate of the class `g.coreClass hr v` of `v` this point is
 the image of `w` under one Möbius transformation, `g.sideMoebius e`: the matrix of the centred
-coordinate (`GluingParam.centeredMoebius`) followed by `g.coreMoebius v`
+coordinate (`StableCurve.TreeCurve.centeredMoebius`) followed by `g.coreMoebius v`
 (`GluingParam.neckSide_eq_mk`). This file reads sections and one-forms of the glued domain on the
 neck `s ∈ [0, L]`, `L = g.neckLength ρ₀ e.1`, in the coordinates `(s, t)`, as
 `Gluing/ReadBack.lean` does on the cores:
@@ -33,7 +33,7 @@ neck `s ∈ [0, L]`, `L = g.neckLength ρ₀ e.1`, in the coordinates `(s, t)`, 
   `η w z : T_z (OnePoint ℂ) →L[ℝ] V w z`, is first read in the centred coordinate of `e`, by Tau
   Ceti's pullback `TauCeti.formPullback` along `z ↦ g.sideMoebius e • z`
   (`GluingParam.sideForm`), and then in the coordinates `(s, t)`, composed with the derivative
-  `OnePoint.neckCoordDeriv` of `(s, t) ↦ ρ₀ e^{-s - 2π i t}` (`GluingParam.neckForm`), so that
+  `OnePoint.neckExpDeriv` of `(s, t) ↦ ρ₀ e^{-s - 2π i t}` (`GluingParam.neckForm`), so that
   its value on `(1, 0)` is its value on `∂_s`.
 
 A Möbius transformation is holomorphic, so the read-back of a `(0,1)`-form is a `(0,1)`-form in
@@ -63,7 +63,7 @@ Following [Pardon2016], §C.4 and §C.6, the later steps measure these read-back
   of a `(0,1)`-form is a `(0,1)`-form in the centred coordinate.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.neckForm_apply_zero_one`: on the neck,
   the read-back of a `(0,1)`-form takes `(0, 1)` to `-2π i` times its value on `(1, 0)`, by
-  `OnePoint.apply_neckCoordDeriv_zero_one_of_isZeroOneForm`.
+  `OnePoint.apply_neckExpDeriv_zero_one_of_isZeroOneForm`.
 
 ## References
 
@@ -100,35 +100,29 @@ variable (g : x.GluingParam)
 
 /-! ### The side map through one Möbius transformation -/
 
-/-- **The centred coordinate of a branch as a Möbius transformation**: the invertible matrix
-`g.deformDomain.centeredCoord e`, centred at the moved flag point of the branch `e`. -/
-def centeredMoebius (e : x.domain.Flag × Bool) : GL (Fin 2) ℂ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero _ (g.deformDomain.det_centeredCoord_ne_zero e)
-
-@[simp]
-theorem coe_centeredMoebius (e : x.domain.Flag × Bool) :
-    (g.centeredMoebius e : Matrix (Fin 2) (Fin 2) ℂ) = g.deformDomain.centeredCoord e :=
-  Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
-
 /-- **The Möbius transformation of a side of a node**: the centred coordinate of the branch `e`
-(`centeredMoebius`), followed by the Möbius transformation `g.coreMoebius v` from the coordinate
-of the source `v` of `e` to that of its class in the glued domain. -/
+(`StableCurve.TreeCurve.centeredMoebius`), followed by the Möbius transformation `g.coreMoebius v`
+from the coordinate of the source `v` of `e` to that of its class in the glued domain. -/
 def sideMoebius (e : x.domain.Flag × Bool) : GL (Fin 2) ℂ :=
-  g.coreMoebius ((serreGraph g.deformDomain.data).src e) * g.centeredMoebius e
+  g.coreMoebius ((serreGraph g.deformDomain.data).src e) * g.deformDomain.centeredMoebius e
 
 theorem sideMoebius_def (e : x.domain.Flag × Bool) :
     g.sideMoebius e = g.coreMoebius ((serreGraph g.deformDomain.data).src e) *
-      g.centeredMoebius e :=
+      g.deformDomain.centeredMoebius e :=
   (rfl)
 
 /-- The point at `(s, t)` on the side of `e` is the image of its centred coordinate
-`w = ρ₀ e^{-s - 2π i t}` under `g.centeredMoebius e`. -/
+`w = ρ₀ e^{-s - 2π i t}` under `g.deformDomain.centeredMoebius e`. -/
 theorem neckSidePoint_eq_smul (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
     g.neckSidePoint ρ₀ e s t =
-      g.centeredMoebius e •
-        ((ρ₀ * Complex.exp (-(s + 2 * π * t * Complex.I)) : ℂ) : OnePoint ℂ) := by
-  rw [neckSidePoint_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous, coe_centeredMoebius,
-    OnePoint.toHomogeneous_coe]
+      g.deformDomain.centeredMoebius e • (Complex.neckExp ρ₀ (s, t) : OnePoint ℂ) := by
+  -- `e` is a branch of `x.domain`, which is a branch of `g.deformDomain` only up to unfolding
+  -- `deformDomain`, so `TreeCurve.coe_centeredMoebius` is restated at `e` before rewriting.
+  have h : (g.deformDomain.centeredMoebius e : Matrix (Fin 2) (Fin 2) ℂ) =
+      g.deformDomain.centeredCoord e :=
+    g.deformDomain.coe_centeredMoebius e
+  rw [neckSidePoint_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous, h,
+    OnePoint.toHomogeneous_coe, Complex.neckExp_mk]
 
 variable (hr : ∃ r, g.deformDomain.NeckDiscs g.deformDomain.centeredCoord
     g.deformDomain.specialVector (g.deformDomain.glueParam g.glueBreakParam g.nodeParam) r)
@@ -139,7 +133,7 @@ point `g.sideMoebius e • w` of the class `g.coreClass hr v` of the source `v` 
 theorem neckSide_eq_mk (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (s t : ℝ) :
     g.neckSide hr ρ₀ e s t = Quotient.mk _
       (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
-        g.sideMoebius e • ((ρ₀ * Complex.exp (-(s + 2 * π * t * Complex.I)) : ℂ) : OnePoint ℂ)⟩ :
+        g.sideMoebius e • (Complex.neckExp ρ₀ (s, t) : OnePoint ℂ)⟩ :
         Σ _ : (g.glueDomain hr).V, OnePoint ℂ) := by
   rw [neckSide_apply, neckSidePoint_eq_smul, sideMoebius_def, mul_smul]
 
@@ -174,7 +168,7 @@ theorem neckSection_apply_eq_mk (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
     g.neckSection hr ρ₀ e ξ st = ξ (Quotient.mk _
       (⟨g.coreClass hr ((serreGraph g.deformDomain.data).src e),
         g.sideMoebius e •
-          ((ρ₀ * Complex.exp (-((st.1 : ℝ) + 2 * π * st.2 * Complex.I)) : ℂ) : OnePoint ℂ)⟩ :
+          (Complex.neckExp ρ₀ ((st.1 : ℝ), st.2) : OnePoint ℂ)⟩ :
         Σ _ : (g.glueDomain hr).V, OnePoint ℂ)) := by
   rw [neckSection_apply, neckSide_eq_mk]
 
@@ -271,20 +265,20 @@ theorem isZeroOneForm_sideForm [∀ w z, Module ℂ (V w z)] (e : x.domain.Flag 
 
 /-- **The read-back of a one-form to the neck of a node, in the coordinates `(s, t)`**: the
 read-back `sideForm` of `η` at the centred coordinate `w = ρ₀ e^{-s - 2π i t}`, composed with the
-derivative `OnePoint.neckCoordDeriv` of `(s, t) ↦ w`, for `(s, t)` on the neck `s ∈ [0, L]`,
+derivative `OnePoint.neckExpDeriv` of `(s, t) ↦ w`, for `(s, t)` on the neck `s ∈ [0, L]`,
 `L = g.neckLength ρ₀ e.1`. Its values on `(1, 0)` and `(0, 1)` are those of the read-back on `∂_s`
 and `∂_t`. -/
 def neckForm (ρ₀ : ℝ) (e : x.domain.Flag × Bool) (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z)
     (st : Icc 0 (g.neckLength ρ₀ e.1) × ℝ) :
     (ℝ × ℝ) →L[ℝ] V (g.coreClass hr ((serreGraph g.deformDomain.data).src e))
       (g.sideMoebius e •
-        ((ρ₀ * Complex.exp (-((st.1 : ℝ) + 2 * π * st.2 * Complex.I)) : ℂ) : OnePoint ℂ)) :=
-  (g.sideForm hr e η _).comp (OnePoint.neckCoordDeriv ρ₀ ((st.1 : ℝ), st.2))
+        (Complex.neckExp ρ₀ ((st.1 : ℝ), st.2) : OnePoint ℂ)) :=
+  (g.sideForm hr e η _).comp (OnePoint.neckExpDeriv ρ₀ ((st.1 : ℝ), st.2))
 
 theorem neckForm_def (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
     (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (st : Icc 0 (g.neckLength ρ₀ e.1) × ℝ) :
     g.neckForm hr ρ₀ e η st =
-      (g.sideForm hr e η _).comp (OnePoint.neckCoordDeriv ρ₀ ((st.1 : ℝ), st.2)) :=
+      (g.sideForm hr e η _).comp (OnePoint.neckExpDeriv ρ₀ ((st.1 : ℝ), st.2)) :=
   (rfl)
 
 @[simp]
@@ -292,7 +286,7 @@ theorem neckForm_apply (ρ₀ : ℝ) (e : x.domain.Flag × Bool)
     (η : ∀ w z, TangentSpace 𝓘(ℝ, ℂ) z →L[ℝ] V w z) (st : Icc 0 (g.neckLength ρ₀ e.1) × ℝ)
     (a : ℝ × ℝ) :
     g.neckForm hr ρ₀ e η st a =
-      g.sideForm hr e η _ (OnePoint.neckCoordDeriv ρ₀ ((st.1 : ℝ), st.2) a) :=
+      g.sideForm hr e η _ (OnePoint.neckExpDeriv ρ₀ ((st.1 : ℝ), st.2) a) :=
   (rfl)
 
 /-- The read-back on the neck of the sum of two one-forms is the sum of their read-backs. -/
@@ -333,11 +327,11 @@ theorem neckForm_apply_zero_one [∀ w z, Module ℂ (V w z)] (ρ₀ : ℝ) (e :
       (V := V (g.coreClass hr ((serreGraph g.deformDomain.data).src e)))
       (η (g.coreClass hr ((serreGraph g.deformDomain.data).src e))
         (g.sideMoebius e •
-          ((ρ₀ * Complex.exp (-((st.1 : ℝ) + 2 * π * st.2 * Complex.I)) : ℂ) : OnePoint ℂ)))) :
+          (Complex.neckExp ρ₀ ((st.1 : ℝ), st.2) : OnePoint ℂ)))) :
     g.neckForm hr ρ₀ e η st (0, 1) =
       -((2 * π : ℝ) • (Complex.I • g.neckForm hr ρ₀ e η st (1, 0))) := by
   rw [neckForm_apply, neckForm_apply]
-  exact OnePoint.apply_neckCoordDeriv_zero_one_of_isZeroOneForm
+  exact OnePoint.apply_neckExpDeriv_zero_one_of_isZeroOneForm
     (g.isZeroOneForm_sideForm hr e _ hη)
 
 end GluingParam

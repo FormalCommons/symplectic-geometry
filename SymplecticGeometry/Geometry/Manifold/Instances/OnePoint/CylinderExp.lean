@@ -10,15 +10,19 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComp
 public import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Tangent.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
-# Smoothness of the cylinder coordinates on the Riemann sphere
+# Smoothness of the cylinder and neck coordinates on the Riemann sphere
 
 The map `(s, t) ↦ e^{2π(s + i t)}` from the plane `ℝ × ℝ` to the punctured plane, read in the
 Riemann sphere `OnePoint ℂ` regarded as a real surface, is smooth, even real-analytic, and its
 derivative at `(s, t)` is `(a, b) ↦ 2π e^{2π(s + i t)} (a + i b)`. This makes the differential of
 the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories the honest one.
+
+In the same way, the neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` (`Complex.neckExp`), in which
+the necks of the nodes of glued curves are read, have derivative
+`(a, b) ↦ -ρ₀ e^{-s - 2π i t} (a + 2π i b)` in the sphere, by the plane statement
+`Complex.hasFDerivAt_neckExp`. These coordinates are not conformal, but `(s, 2π t)` are.
 
 ## Main definitions
 
@@ -26,9 +30,8 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
   model space `ℝ × ℝ` to the tangent space of the sphere at `e^{2π(s + i t)}`. Unlike the
   `mfderiv`, whose domain is the tangent space of `ℝ × ℝ` at `(s, t)`, its composites with maps on
   that tangent space of the sphere are maps on `ℝ × ℝ`, which the lemmas about such maps rewrite.
-* `OnePoint.neckCoordDeriv`: in the same way, the derivative at `(s, t)` of the coordinates
-  `(s, t) ↦ ρ₀ e^{-s - 2π i t}` of a punctured disc of radius `ρ₀`, in which the necks of the
-  nodes of glued curves are read.
+* `OnePoint.neckExpDeriv`: in the same way, the derivative at `(s, t)` of the neck coordinates
+  `Complex.neckExp ρ₀`.
 
 ## Main results
 
@@ -47,8 +50,8 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
   sphere sends the image of `(1, 0)` under this derivative to that of `(0, 1)`; and
   `OnePoint.apply_cylinderExpDeriv_zero_one_of_isZeroOneForm`: hence a `(0,1)`-form at
   `e^{2π(s + i t)}` takes the image of `(0, 1)` to `-i` times its value on that of `(1, 0)`.
-* `OnePoint.hasMFDerivAt_coe_neckCoord`, `OnePoint.neckCoordDeriv_zero_one`,
-  `OnePoint.apply_neckCoordDeriv_zero_one_of_isZeroOneForm`: the same for the coordinates
+* `OnePoint.hasMFDerivAt_coe_neckExp`, `OnePoint.neckExpDeriv_zero_one`,
+  `OnePoint.apply_neckExpDeriv_zero_one_of_isZeroOneForm`: the same for the neck coordinates
   `ρ₀ e^{-s - 2π i t}`, where a `(0,1)`-form takes the image of `(0, 1)` to `-2π i` times its
   value on that of `(1, 0)`.
 
@@ -57,6 +60,9 @@ the coordinates `(s, t)` on the cylinders of the domains of Floer trajectories t
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10, whose Floer trajectory domains carry cylindrical
   coordinates on their cylinders.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.4 and §C.6, for the coordinates on the
+  necks of glued curves.
 -/
 
 public section
@@ -182,96 +188,69 @@ theorem apply_cylinderExpDeriv_zero_one_of_isZeroOneForm {V : OnePoint ℂ → T
   rw [← almostComplexStructure_cylinderExpDeriv_one_zero]
   exact TauCeti.SmoothAlmostComplexStructure.isZeroOneForm_iff.mp hη _
 
-/-! ### The coordinates `w = ρ₀ e^{-s - 2π i t}` -/
+/-! ### The neck coordinates `w = ρ₀ e^{-s - 2π i t}` -/
 
-/-- The differential at `q = (s, t)` of the map `(s, t) ↦ ρ₀ e^{-s - 2π i t}` from `ℝ × ℝ` to the
-Riemann sphere, regarded as a real surface: the real linear map
-`(a, b) ↦ -ρ₀ e^{-s - 2π i t} (a + 2π i b)` from `ℝ × ℝ` to the tangent space of the sphere at
-`ρ₀ e^{-s - 2π i t}` (`OnePoint.hasMFDerivAt_coe_neckCoord`). As `OnePoint.cylinderExpDeriv`, it
-is typed on the model space `ℝ × ℝ`. For `ρ₀ > 0` and `s ≥ 0` these are the coordinates of the
-punctured disc `0 < |w| ≤ ρ₀` in which `s = -log (|w| / ρ₀)`. -/
-noncomputable def neckCoordDeriv (ρ₀ : ℝ) (q : ℝ × ℝ) :
-    (ℝ × ℝ) →L[ℝ] TangentSpace 𝓘(ℝ, ℂ)
-      ((ρ₀ * exp (-(q.1 + 2 * π * q.2 * I)) : ℂ) : OnePoint ℂ) :=
-  ((-(ρ₀ * exp (-(q.1 + 2 * π * q.2 * I)))) •
-    (ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ) +
-      (2 * π * I) • ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ)) : (ℝ × ℝ) →L[ℝ] ℂ)
+/-- The differential at `q = (s, t)` of the neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}`
+(`Complex.neckExp`) from `ℝ × ℝ` to the Riemann sphere, regarded as a real surface: the real
+linear map `(a, b) ↦ -ρ₀ e^{-s - 2π i t} (a + 2π i b)` from `ℝ × ℝ` to the tangent space of the
+sphere at `ρ₀ e^{-s - 2π i t}` (`OnePoint.hasMFDerivAt_coe_neckExp`). As
+`OnePoint.cylinderExpDeriv`, it is typed on the model space `ℝ × ℝ`. -/
+noncomputable def neckExpDeriv (ρ₀ : ℝ) (q : ℝ × ℝ) :
+    (ℝ × ℝ) →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) ((neckExp ρ₀ q : ℂ) : OnePoint ℂ) :=
+  ((-neckExp ρ₀ q) • (ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ) +
+    (2 * π * I) • ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ)) : (ℝ × ℝ) →L[ℝ] ℂ)
 
-theorem neckCoordDeriv_def (ρ₀ : ℝ) (q : ℝ × ℝ) :
-    neckCoordDeriv ρ₀ q = ((-(ρ₀ * exp (-(q.1 + 2 * π * q.2 * I)))) •
-      (ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ) +
-        (2 * π * I) • ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ)) : (ℝ × ℝ) →L[ℝ] ℂ) :=
+theorem neckExpDeriv_def (ρ₀ : ℝ) (q : ℝ × ℝ) :
+    neckExpDeriv ρ₀ q = ((-neckExp ρ₀ q) • (ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ) +
+      (2 * π * I) • ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ)) : (ℝ × ℝ) →L[ℝ] ℂ) :=
   (rfl)
 
-/-- The differential of the coordinates `w = ρ₀ e^{-s - 2π i t}` at `(s, t)` sends `(a, b)` to
+/-- The differential of the neck coordinates at `(s, t)` sends `(a, b)` to
 `-ρ₀ e^{-s - 2π i t} (a + 2π i b)`. -/
 @[simp]
-theorem neckCoordDeriv_apply (ρ₀ : ℝ) (q v : ℝ × ℝ) :
-    neckCoordDeriv ρ₀ q v =
-      (-(ρ₀ * exp (-(q.1 + 2 * π * q.2 * I))) * (v.1 + 2 * π * I * v.2) : ℂ) := by
+theorem neckExpDeriv_apply (ρ₀ : ℝ) (q v : ℝ × ℝ) :
+    neckExpDeriv ρ₀ q v = (-neckExp ρ₀ q * (v.1 + 2 * π * I * v.2) : ℂ) := by
   -- As in `cylinderExpDeriv_apply`, restate the map as a map into `ℂ` before evaluating it.
-  have h (L : (ℝ × ℝ) →L[ℝ] ℂ) (hL : neckCoordDeriv ρ₀ q = L) : neckCoordDeriv ρ₀ q v = L v :=
+  have h (L : (ℝ × ℝ) →L[ℝ] ℂ) (hL : neckExpDeriv ρ₀ q = L) : neckExpDeriv ρ₀ q v = L v :=
     DFunLike.congr_fun hL v
-  rw [h _ (neckCoordDeriv_def ρ₀ q)]
+  rw [h _ (neckExpDeriv_def ρ₀ q)]
   rw [smul_apply, add_apply, smul_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.comp_apply, ofRealCLM_apply, ofRealCLM_apply,
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul, smul_eq_mul]
 
-/-- The map `(s, t) ↦ ρ₀ e^{-s - 2π i t}` from `ℝ × ℝ` to `ℂ` has derivative
-`OnePoint.neckCoordDeriv ρ₀ q` at `q = (s, t)`. -/
-theorem _root_.Complex.hasFDerivAt_neckCoord (ρ₀ : ℝ) (q : ℝ × ℝ) :
-    HasFDerivAt (fun p : ℝ × ℝ ↦ (ρ₀ * exp (-(p.1 + 2 * π * p.2 * I)) : ℂ))
-      (neckCoordDeriv ρ₀ q : (ℝ × ℝ) →L[ℝ] ℂ) q := by
-  set G : (ℝ × ℝ) →L[ℝ] ℂ := -(ofRealCLM.comp (ContinuousLinearMap.fst ℝ ℝ ℝ) +
-    (2 * π * I) • ofRealCLM.comp (ContinuousLinearMap.snd ℝ ℝ ℝ)) with hG
-  have hGq (p : ℝ × ℝ) : G p = -((p.1 : ℂ) + 2 * π * p.2 * I) := by
-    simp [hG]
-    ring
-  have h := (HasFDerivAt.cexp (G.hasFDerivAt (x := q))).const_mul (ρ₀ : ℂ)
-  simp only [hGq] at h
-  refine h.congr_fderiv ?_
-  -- The derivative given by the chain rule against the explicit formula.
-  rw [neckCoordDeriv_def, hG]
-  ext
-  · simp
-  · simp
-    ring
-
-/-- The map `(s, t) ↦ ρ₀ e^{-s - 2π i t}` from `ℝ × ℝ` to the Riemann sphere, regarded as a real
-surface, has derivative `OnePoint.neckCoordDeriv ρ₀ q`, that is
+/-- The neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` into the Riemann sphere, regarded as a
+real surface, have derivative `OnePoint.neckExpDeriv ρ₀ q`, that is
 `(a, b) ↦ -ρ₀ e^{-s - 2π i t} (a + 2π i b)`, at `q = (s, t)`. -/
-theorem hasMFDerivAt_coe_neckCoord (ρ₀ : ℝ) (q : ℝ × ℝ) :
-    HasMFDerivAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ)
-      (fun p : ℝ × ℝ ↦ ((ρ₀ * exp (-(p.1 + 2 * π * p.2 * I)) : ℂ) : OnePoint ℂ)) q
-      (neckCoordDeriv ρ₀ q) :=
-  (hasMFDerivAt_coe _).comp q (Complex.hasFDerivAt_neckCoord ρ₀ q).hasMFDerivAt
+theorem hasMFDerivAt_coe_neckExp (ρ₀ : ℝ) (q : ℝ × ℝ) :
+    HasMFDerivAt 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℂ) (fun p : ℝ × ℝ ↦ ((neckExp ρ₀ p : ℂ) : OnePoint ℂ)) q
+      (neckExpDeriv ρ₀ q) :=
+  (hasMFDerivAt_coe _).comp q (hasFDerivAt_neckExp ρ₀ q).hasMFDerivAt
 
 /-- **The coordinates `(s, 2π t)` are holomorphic**: the image of `(0, 1)` under the differential
-of `(s, t) ↦ ρ₀ e^{-s - 2π i t}` is `2π` times the image of `(1, 0)` under the almost complex
-structure of the sphere, that is `∂_t = 2π j ∂_s`. -/
-theorem neckCoordDeriv_zero_one (ρ₀ : ℝ) (q : ℝ × ℝ) :
-    neckCoordDeriv ρ₀ q (0, 1) = (2 * π : ℝ) •
-      almostComplexStructure ((ρ₀ * exp (-(q.1 + 2 * π * q.2 * I)) : ℂ) : OnePoint ℂ)
-        (neckCoordDeriv ρ₀ q (1, 0)) := by
-  rw [almostComplexStructure_apply _ (neckCoordDeriv ρ₀ q (1, 0)), neckCoordDeriv_apply,
-    neckCoordDeriv_apply]
+of the neck coordinates `(s, t) ↦ ρ₀ e^{-s - 2π i t}` is `2π` times the image of `(1, 0)` under
+the almost complex structure of the sphere, that is `∂_t = 2π j ∂_s`. -/
+theorem neckExpDeriv_zero_one (ρ₀ : ℝ) (q : ℝ × ℝ) :
+    neckExpDeriv ρ₀ q (0, 1) = (2 * π : ℝ) •
+      almostComplexStructure ((neckExp ρ₀ q : ℂ) : OnePoint ℂ) (neckExpDeriv ρ₀ q (1, 0)) := by
+  rw [almostComplexStructure_apply _ (neckExpDeriv ρ₀ q (1, 0)), neckExpDeriv_apply,
+    neckExpDeriv_apply]
   -- The tangent space `TangentSpace 𝓘(ℝ, ℂ) _` is `ℂ` by definition, with its scalar actions.
   change _ = ((2 * π : ℝ) : ℂ) * (I * _)
   push_cast
   ring
 
-/-- **A `(0,1)`-form in the coordinates `w = ρ₀ e^{-s - 2π i t}`**: a `(0,1)`-form `η` of the
-sphere at `ρ₀ e^{-s - 2π i t}`, for its almost complex structure and a complex structure of the
-fibre, takes the image of `(0, 1)` under the differential of these coordinates to `-2π i` times
-its value on the image of `(1, 0)`, that is `η (∂_t) = -2π (i η (∂_s))`. -/
-theorem apply_neckCoordDeriv_zero_one_of_isZeroOneForm {V : OnePoint ℂ → Type*}
+/-- **A `(0,1)`-form in the neck coordinates `w = ρ₀ e^{-s - 2π i t}`**: a `(0,1)`-form `η` of
+the sphere at `ρ₀ e^{-s - 2π i t}`, for its almost complex structure and a complex structure of
+the fibre, takes the image of `(0, 1)` under the differential of these coordinates to `-2π i`
+times its value on the image of `(1, 0)`, that is `η (∂_t) = -2π (i η (∂_s))`. -/
+theorem apply_neckExpDeriv_zero_one_of_isZeroOneForm {V : OnePoint ℂ → Type*}
     [∀ z, AddCommGroup (V z)] [∀ z, Module ℝ (V z)] [∀ z, TopologicalSpace (V z)]
     [∀ z, Module ℂ (V z)] {ρ₀ : ℝ} {q : ℝ × ℝ}
-    {η : TangentSpace 𝓘(ℝ, ℂ) ((ρ₀ * exp (-(q.1 + 2 * π * q.2 * I)) : ℂ) : OnePoint ℂ)
-      →L[ℝ] V ((ρ₀ * exp (-(q.1 + 2 * π * q.2 * I)) : ℂ) : OnePoint ℂ)}
+    {η : TangentSpace 𝓘(ℝ, ℂ) ((neckExp ρ₀ q : ℂ) : OnePoint ℂ)
+      →L[ℝ] V ((neckExp ρ₀ q : ℂ) : OnePoint ℂ)}
     (hη : almostComplexStructure.IsZeroOneForm η) :
-    η (neckCoordDeriv ρ₀ q (0, 1)) = -((2 * π : ℝ) • (I • η (neckCoordDeriv ρ₀ q (1, 0)))) := by
-  rw [neckCoordDeriv_zero_one, map_smul, ← smul_neg,
+    η (neckExpDeriv ρ₀ q (0, 1)) = -((2 * π : ℝ) • (I • η (neckExpDeriv ρ₀ q (1, 0)))) := by
+  rw [neckExpDeriv_zero_one, map_smul, ← smul_neg,
     TauCeti.SmoothAlmostComplexStructure.isZeroOneForm_iff.mp hη]
 
 end OnePoint
