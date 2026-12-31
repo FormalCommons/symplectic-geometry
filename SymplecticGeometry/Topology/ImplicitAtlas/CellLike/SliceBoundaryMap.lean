@@ -266,6 +266,7 @@ private theorem regStratumSliceFootprintOrientationSheafMap_eq_comp {I J : Finse
             (isOpen_regStratumIic_diff_regStratumIio hst hdim)
             (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega)) := by
   rw [regStratumSliceFootprintOrientationSheafMap_def, regStratumBoundaryMap_def,
+    IsManifoldBoundaryPair.orientationSheafBoundaryMap_def,
     regStratumIioSliceFootprintOrientationSheafMap_def]
   simp only [Functor.map_comp, Category.assoc]
   congr 2
@@ -341,6 +342,7 @@ private theorem regStratumSliceBoundaryOrientationSheafMap_eq_comp {I J : Finset
             (isOpen_regStratumIic_diff_regStratumIio hst hdim)
             (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega)) := by
   rw [regStratumSliceBoundaryOrientationSheafMap_def, regStratumBoundaryMap_def,
+    IsManifoldBoundaryPair.orientationSheafBoundaryMap_def,
     regStratumIioSliceBoundaryOrientationSheafMap_def]
   simp only [Functor.map_comp, Category.assoc]
   -- move the restriction map of `Y_J^s` past the slice comparison of `D`

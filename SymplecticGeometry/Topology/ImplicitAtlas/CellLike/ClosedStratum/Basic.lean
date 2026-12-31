@@ -9,7 +9,7 @@ public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
 public import TauCeti.Topology.Category.TopCat.Subspace
 public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.BoundaryMap
 
 /-!
 # The closed strata of the regular loci of a cell-like stratified atlas
@@ -41,14 +41,13 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
   of a regular point.
 * `regStratumBoundaryMap I k hst hdim`: the boundary map of Pardon's square for condition 3 of
   Definition 6.1.6, a morphism from the inverse image along `Y_I^s → Y_I^t` of the orientation
-  sheaf of `Y_I^t` to the orientation sheaf of `Y_I^s`. It is the inverse image along
-  `Y_I^s → ∂Y_I^t` of `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso` for `Y_I^t`,
-  followed by `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` from `∂Y_I^t` to
-  `Y_I^s`. It is an isomorphism of sheaves (`isIso_regStratumBoundaryMap`), by
-  `TauCeti.IsManifoldBoundaryPair.isIso_orientationSheafRestrictMap`, which uses that the interior
-  of `Y_I^s` is dense in it.
-  On stalks, it is read through `TopCat.Sheaf.stalkPullbackIso` as the stalk maps of these two
-  morphisms (`stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap`).
+  sheaf of `Y_I^t` to the orientation sheaf of `Y_I^s`. It is
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryMap` for `Y_I^t` and `Y_I^s ⊆ ∂Y_I^t`:
+  the inverse image along `Y_I^s → ∂Y_I^t` of
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso` for `Y_I^t`, followed by
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` from `∂Y_I^t` to `Y_I^s`
+  (`regStratumBoundaryMap_def`). Its isomorphism instance and its stalk lemma are those of the
+  shared map.
 
 ## References
 
@@ -187,126 +186,32 @@ variable (I) (k : Type u) [Ring k]
 /-- **The boundary map of Pardon's square** on the closed stratum `Y_I^s`, for `s < t` with
 `dim t = dim s + 1`: a morphism of sheaves of `k`-modules on `Y_I^s` from the inverse image along
 the inclusion `Y_I^s → Y_I^t` of the orientation sheaf of `Y_I^t` to the orientation sheaf of
-`Y_I^s`. Read through the factorization of `Y_I^s → Y_I^t` by `∂Y_I^t`
-(`TopCat.Sheaf.pullbackCompIsoOfEq`), it is the inverse image along `Y_I^s → ∂Y_I^t` of the
-isomorphism `orientationSheafBoundaryIso` of `Y_I^t` with the orientation sheaf of its
-boundary, followed by the restriction map `orientationSheafRestrictMap` from the manifold
-`∂Y_I^t`, of the same dimension `dim s + m_I` and without boundary, to `Y_I^s`, whose
-interior is open in it (`isOpen_regStratumIic_diff_regStratumIio`). -/
+`Y_I^s`. It is `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryMap` for the manifold
+with boundary `Y_I^t` and its stratum `Y_I^s` of the boundary `∂Y_I^t`, whose interior is open
+in it (`isOpen_regStratumIic_diff_regStratumIio`): the inverse image along `Y_I^s → ∂Y_I^t` of
+the isomorphism `orientationSheafBoundaryIso` of `Y_I^t` with the orientation sheaf of its
+boundary, followed by the restriction map `orientationSheafRestrictMap` from `∂Y_I^t` to
+`Y_I^s`. It is an isomorphism, by
+`TauCeti.IsManifoldBoundaryPair.isIso_orientationSheafBoundaryMap`. -/
 noncomputable def regStratumBoundaryMap (hst : s < t) (hdim : dim t = dim s + 1) :
     (TopCat.Sheaf.pullback (ModuleCat.{u} k) (TopCat.ofHom (ContinuousMap.inclusion
         (regStratumIic_subset_regStratumIic (σ := σ) (I := I) hst.le)))).obj
         ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k) ⟶
       (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k :=
-  letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
-  ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-      (TopCat.ofHom_inclusion_comp_ofHom_inclusion _ _)).app _).inv ≫
-    (TopCat.Sheaf.pullback (ModuleCat.{u} k) (TopCat.ofHom (ContinuousMap.inclusion
-        (regStratumIic_subset_regStratumIio (σ := σ) (I := I) hst)))).map
-      (((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafBoundaryIso k).hom ≫
-        eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def k)) ≫
-    (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheafRestrictMap k
-      (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{u}
-        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-      (regStratumIic_subset_regStratumIio hst) (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-      (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega)
+  IsManifoldBoundaryPair.orientationSheafBoundaryMap k (σ.isManifoldBoundaryPair_regStratumIic I t)
+    (σ.isManifoldBoundaryPair_regStratumIic I s) (by omega)
+    (regStratumIic_subset_regStratumIio hst) (isOpen_regStratumIic_diff_regStratumIio hst hdim)
 
-/-- The boundary map `regStratumBoundaryMap` is the comparison of the inverse image along
-`Y_I^s → Y_I^t` with the inverse image along `Y_I^s → ∂Y_I^t → Y_I^t`, then the inverse image
-along `Y_I^s → ∂Y_I^t` of `orientationSheafBoundaryIso` of `Y_I^t`, read in the orientation sheaf
-of `∂Y_I^t` for its charts through `orientationSheaf_def`, then `orientationSheafRestrictMap`. -/
+/-- The boundary map `regStratumBoundaryMap` is
+`TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryMap` for the closed stratum `Y_I^t` and
+the closed stratum `Y_I^s` in its boundary. -/
 theorem regStratumBoundaryMap_def (hst : s < t) (hdim : dim t = dim s + 1) :
     σ.regStratumBoundaryMap I k hst hdim =
-      letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
-      ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-          (TopCat.ofHom_inclusion_comp_ofHom_inclusion _ _)).app _).inv ≫
-        (TopCat.Sheaf.pullback (ModuleCat.{u} k) (TopCat.ofHom (ContinuousMap.inclusion
-            (regStratumIic_subset_regStratumIio (σ := σ) (I := I) hst)))).map
-          (((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafBoundaryIso k).hom ≫
-            eqToHom
-              ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def k)) ≫
-        (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheafRestrictMap k
-          (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{u}
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-          (regStratumIic_subset_regStratumIio hst)
-          (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-          (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega) :=
+      IsManifoldBoundaryPair.orientationSheafBoundaryMap k
+        (σ.isManifoldBoundaryPair_regStratumIic I t) (σ.isManifoldBoundaryPair_regStratumIic I s)
+        (by omega) (regStratumIic_subset_regStratumIio hst)
+        (isOpen_regStratumIic_diff_regStratumIio hst hdim) :=
   (rfl)
-
-/-- **The boundary map is an isomorphism.** For `s < t` with `dim t = dim s + 1`, the boundary map
-`regStratumBoundaryMap` is an isomorphism of sheaves: each of its three factors is one, the last
-by `TauCeti.IsManifoldBoundaryPair.isIso_orientationSheafRestrictMap` for the closed stratum
-`Y_I^s` inside the manifold `∂Y_I^t` of the same dimension. -/
-theorem isIso_regStratumBoundaryMap (hst : s < t) (hdim : dim t = dim s + 1) :
-    IsIso (σ.regStratumBoundaryMap I k hst hdim) := by
-  let := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
-  have := IsManifoldBoundaryPair.isIso_orientationSheafRestrictMap k
-    (h := σ.isManifoldBoundaryPair_regStratumIic I s)
-    (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{u}
-      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-    (regStratumIic_subset_regStratumIio hst) (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-    (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega)
-  rw [regStratumBoundaryMap_def]
-  infer_instance
-
-open _root_.TopCat.Sheaf in
-/-- **The boundary map on stalks.** At a point `y` of the closed stratum `Y_I^s`, read through
-the stalk `TopCat.Sheaf.stalkPullbackIso` of the inverse image along `Y_I^s → Y_I^t`, the stalk
-map of `regStratumBoundaryMap` is the identification of the stalks of the orientation sheaf of
-`Y_I^t` at the equal points `y` and `y ∈ ∂Y_I^t`, the stalk of the inverse image along
-`∂Y_I^t → Y_I^t`, the stalk map of `orientationSheafBoundaryIso`, the reading of the orientation
-sheaf of `∂Y_I^t` in its charts, the stalk of the inverse image along `Y_I^s → ∂Y_I^t`, and the
-stalk map of `orientationSheafRestrictMap` at `y`. -/
-@[reassoc]
-theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap (hst : s < t)
-    (hdim : dim t = dim s + 1) (y : σ.regStratumIic I s) :
-    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
-    (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{u} k)
-        (TopCat.ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
-          (I := I) hst.le))) ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k)
-        y).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) y).map
-        (σ.regStratumBoundaryMap I k hst hdim).hom =
-    eqToHom (congrArg ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf
-        k).presheaf.stalk
-      ((ConcreteCategory.congr_hom (TopCat.ofHom_inclusion_comp_ofHom_inclusion
-        (regStratumIic_subset_regStratumIio (σ := σ) (I := I) hst)
-        (σ.isManifoldBoundaryPair_regStratumIic I t).subset) y).symm.trans
-        (TopCat.comp_app (TopCat.ofHom (ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIio (σ := σ) (I := I) hst)))
-          (TopCat.ofHom (ContinuousMap.inclusion
-            (σ.isManifoldBoundaryPair_regStratumIic I t).subset)) y))) ≫
-      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{u} k)
-        (TopCat.ofHom (ContinuousMap.inclusion (σ.isManifoldBoundaryPair_regStratumIic I t).subset))
-        ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k)
-        (TopCat.ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio (σ := σ)
-          (I := I) hst)) y)).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) (TopCat.ofHom (ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIio (σ := σ) (I := I) hst)) y)).map
-        ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafBoundaryIso k).hom.hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) (TopCat.ofHom (ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIio (σ := σ) (I := I) hst)) y)).map
-        (eqToHom
-          ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def k)).hom ≫
-      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{u} k)
-        (TopCat.ofHom (ContinuousMap.inclusion
-          (regStratumIic_subset_regStratumIio (σ := σ) (I := I) hst)))
-        (SymplecticGeometry.orientationSheaf k (σ.regStratumIio I t)
-          (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{u}
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)) y).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{u} k) y).map
-        ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheafRestrictMap k
-          (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{u}
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-          (regStratumIic_subset_regStratumIio hst)
-          (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-          (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)).hom := by
-  let := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
-  rw [regStratumBoundaryMap_def, Iso.app_inv, ObjectProperty.FullSubcategory.comp_hom,
-    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp,
-    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc,
-    ← TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc,
-    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc]
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
