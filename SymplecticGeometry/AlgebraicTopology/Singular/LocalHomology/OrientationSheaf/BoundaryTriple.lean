@@ -152,6 +152,79 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
     (germ_orientationSheafStalkLocalHomologyIso_hom_assoc k
       (I := 𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} n.toNat :
         ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)) →ₗ[ℝ] ℝ))) _ z _ _ _))) s).trans ?_
+  -- the hypotheses of the half-space statement for the manifold boundary `∂Y` of the charts
+  have heq := h.orientationSheaf_eq_halfSpaceModelWithCorners k hf
+  have hint : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y =
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).interior Y := by
+    rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]
+  have hmemB : ∀ x : Y, x ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ↔
+      (x : X) ∈ B := fun x ↦ by
+    rw [h.boundary_halfSpaceModelWithCorners hf]
+    exact ⟨fun ⟨b, hb⟩ ↦ hb ▸ b.property, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
+  have hBP' : ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ⊆ P :=
+    fun x hx ↦ hBP x ((hmemB x).1 hx)
+  have hval : ∀ w, Set.inclusion h.subset (h.boundaryHomeomorph hf w) = (w : Y) := fun w ↦
+    Subtype.ext (h.coe_boundaryHomeomorph_apply hf w)
+  have hB''Q : Set.MapsTo Subtype.val ((h.boundaryHomeomorph hf) ⁻¹' B') Q := fun w hw ↦
+    by have := hB'Q _ hw; rwa [hval] at this
+  have hP' : ∀ᶠ x in 𝓝 (z : Y), x ∈ P →
+      x ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y := by
+    rw [← hzY]
+    filter_upwards [hP] with x hx hxP using (hmemB x).2 (hx hxP)
+  have hQ' : ∀ᶠ x in 𝓝 (z : Y), x ∈ Q →
+      x ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ∧
+        x ≠ z := by
+    rw [← hzY]
+    filter_upwards [hQ] with x hx hxQ using ⟨(hmemB x).2 (hx hxQ).1, (hx hxQ).2⟩
+  have hs' : ∀ (x : ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).interior Y)
+      (hxU : x.val ∈ U) (hxP : x.val ∉ P),
+      ((SymplecticGeometry.orientationSheaf k Y
+          ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf)).presheaf.germ U
+          x.val hxU ≫
+        (orientationSheafStalkIsoOfMemInterior k Y _ x).hom ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) ({x.val} : Set Y)) hE))
+        ((eqToHom heq).hom.app (op U) s) =
+        TopPair.singularHomologyMap
+          (TopPair.ofSubsetMap (𝟙 (TopCat.of Y)) (Set.subset_compl_singleton_iff.2 hxP))
+          (ModuleCat.of k k) (d + 1) α := by
+    intro x hxU hxP
+    have hx0 : x.val ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y := by
+      rw [hint]; exact x.2
+    have e1 := eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k
+      (M := Y) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf) rfl hint x.val hx0 x.2
+    rw [eqToHom_refl, Category.comp_id] at e1
+    refine Eq.trans ?_ (hs ⟨x.val, hx0⟩ hxU hxP)
+    rw [← ConcreteCategory.comp_apply, ← TopCat.Presheaf.stalkFunctor_map_germ_assoc,
+      TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, ← e1,
+      Category.assoc]
+    simp only [eqToHom_trans_assoc]
+  obtain ⟨β'', hβ''⟩ : ∃ β'', β'' = TopPair.singularHomologyMap (TopPair.ofSubsetMap
+      (X := TopCat.of B) (Y := TopCat.of
+        (((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y))
+      (TopCat.ofHom (h.boundaryHomeomorph hf).symm.toContinuousMap)
+      (B' := (h.boundaryHomeomorph hf) ⁻¹' B')
+      (fun b hb ↦ show _ ∈ B' by
+        rw [ConcreteCategory.hom_ofHom, Homeomorph.coe_toContinuousMap, Homeomorph.apply_symm_apply]
+        exact hb))
+      (ModuleCat.of k k) d β := ⟨_, rfl⟩
+  have hβ' : TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap hQP
+        (TopCat.ofHom (ContinuousMap.subtypeVal _)) (fun y ↦ hBP' y.property) hB''Q)
+        (ModuleCat.of k k) d β'' =
+      TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of Y) hQP (d + 1) d rfl α := by
+    rw [hβ'', ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp]
+    refine Eq.trans ?_ hβ
+    refine ConcreteCategory.congr_hom
+      (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) d) ?_) β
+    refine TopPair.ofInclusion_hom_ext fun x ↦ ?_
+    rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
+    refine (TopTriple.ofSubsetInnerPairMap_fst_apply hQP _ _ hB''Q _).trans
+      (Eq.trans ?_ (TopTriple.ofSubsetInnerPairMap_fst_apply hQP _ _ _ x).symm)
+    exact (hval _).symm.trans (congrArg (Set.inclusion h.subset)
+      ((congrArg (h.boundaryHomeomorph hf) (TopPair.ofSubsetMap_fst_apply _ _ x)).trans
+        ((h.boundaryHomeomorph hf).apply_symm_apply x)))
+  have hH := orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset k Y hf hE
+    ((eqToHom heq).hom.app (op U) s) hQP α β'' hBP' hB''Q hβ' hs' z hzU hyB' hP' hQ'
   trace_state
   sorry
 
