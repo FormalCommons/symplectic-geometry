@@ -335,10 +335,9 @@ private theorem exists_chainLimit_comp_strictMono {e : M → F} {E₀ : ℝ}
     (hTF : ∀ j z, (TF j z).IsBubblingTree (Hl.η' j) (v (lev j).1 (lev j).2))
     {χ₂ : ℕ → ℕ} (hχ₂ : StrictMono χ₂)
     (hplace : ∀ j (z : Z (lev j).1 (lev j).2) (a : Fin Hl.k), Hl.p a = none →
-      Hl.i a = j → ∀ Y : ℕ → ℝ × ℝ, (∀ ν, OnePoint.cylinderCoord
-        ((y (χ₂ ν)).domain.attachmentPoint (Hl.f (χ₂ ν) a)) =
-          (c (lev j).1 (lev j).2 (χ₂ ν) + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ)))) →
-        Tendsto Y atTop (𝓝 z.val) →
+      Hl.i a = j → ∀ Y : ℕ → ℝ × ℝ, TrajectoryDomain.IsAttachmentLift
+        (fun ν ↦ (y (χ₂ ν)).domain) (fun ν ↦ Hl.f (χ₂ ν) a)
+        (fun ν ↦ c (lev j).1 (lev j).2 (χ₂ ν)) z.val Y →
       ((TF j z).compStrictMono hχ₂ (IsConvergentRoot.comp_strictMono hχ₂)).IsLevelOrNeckLimit
         (TF j z).toBubbleLevelTree (TF j z).sphere id id Y ((Hl.L a).w₀ ∞))
     (hQZ : ∀ j (z : Z (lev j).1 (lev j).2), HasSameSpheres (U j z) (Sum.elim (TF j z).sphere
