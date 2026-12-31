@@ -9,8 +9,7 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
-import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
+public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
 # The Möbius matrices of an isomorphism of nodal curves of spheres
@@ -18,10 +17,10 @@ import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 Let `f` be an isomorphism between two nodal curves whose components are all Riemann spheres,
 presented by flag-pair data over `OnePoint ℂ`. On the sphere of each component `v`, `f` restricts
 to a biholomorphism of the Riemann sphere, which is the Möbius transformation of an invertible
-matrix (Tau Ceti's `Diffeomorph.exists_coe_eq_smul`). The matrix `f.componentMatrix v` is one
-such choice; it is determined up to a nonzero scalar
+matrix. The matrix `f.componentMatrix v` is the Möbius matrix of that biholomorphism
+(`Diffeomorph.mobiusMatrix`); it is determined up to a nonzero scalar
 (`TauCeti.NodalGluing.Iso.exists_eq_smul_componentMatrix`, from
-`Matrix.GeneralLinearGroup.forall_smul_onePoint_eq_iff`).
+`Diffeomorph.exists_eq_smul_mobiusMatrix`).
 
 The statements involve only the gluing data, not marks or the tree property. So they apply to
 the nodal curves of trees of spheres, and to the isomorphism of nodal curves underlying a Tau Ceti
@@ -61,17 +60,20 @@ variable {V Flag V' Flag' : Type*} {d : FlagPairData V Flag (fun _ ↦ OnePoint 
 
 /-- **The Möbius matrix of an isomorphism on a component.** An isomorphism `f` of nodal curves
 whose components are Riemann spheres acts on the sphere of each component `v` by a biholomorphism
-of the Riemann sphere, hence by the Möbius transformation of an invertible matrix (Tau Ceti's
-`Diffeomorph.exists_coe_eq_smul`); this is one such matrix. It is determined up to a nonzero
-scalar (`TauCeti.NodalGluing.Iso.exists_eq_smul_componentMatrix`). -/
+of the Riemann sphere; this is its Möbius matrix (`Diffeomorph.mobiusMatrix`). It is determined
+up to a nonzero scalar (`TauCeti.NodalGluing.Iso.exists_eq_smul_componentMatrix`). -/
 def componentMatrix (f : Iso 𝓘(ℂ) ∞ d d') (v : V) : GL (Fin 2) ℂ :=
-  ((f.componentDiffeomorph v).exists_coe_eq_smul (by simp)).choose
+  (f.componentDiffeomorph v).mobiusMatrix (by simp)
+
+theorem componentMatrix_def (f : Iso 𝓘(ℂ) ∞ d d') (v : V) :
+    f.componentMatrix v = (f.componentDiffeomorph v).mobiusMatrix (by simp) :=
+  (rfl)
 
 /-- An isomorphism of nodal curves of spheres acts on the sphere of each component as the Möbius
 transformation of its matrix there. -/
 theorem componentDiffeomorph_eq_componentMatrix_smul (f : Iso 𝓘(ℂ) ∞ d d') (v : V)
-    (z : OnePoint ℂ) : f.componentDiffeomorph v z = f.componentMatrix v • z :=
-  congrFun ((f.componentDiffeomorph v).exists_coe_eq_smul (by simp)).choose_spec z
+    (z : OnePoint ℂ) : f.componentDiffeomorph v z = f.componentMatrix v • z := by
+  rw [componentMatrix_def, Diffeomorph.apply_eq_mobiusMatrix_smul]
 
 /-- An isomorphism of nodal curves of spheres carries the point `z` of the component `v` to the
 point `f.componentMatrix v • z` of the component `f.vertexEquiv v`. -/
@@ -86,10 +88,8 @@ theorem exists_eq_smul_componentMatrix_mul (f : Iso 𝓘(ℂ) ∞ d d') (v : V)
     {g h : GL (Fin 2) ℂ} (hg : ∀ z, f.componentDiffeomorph v (h • z) = g • z) :
     ∃ k : ℂ, k ≠ 0 ∧ (g : Matrix (Fin 2) (Fin 2) ℂ) =
       k • ((f.componentMatrix v : Matrix (Fin 2) (Fin 2) ℂ) * (h : Matrix (Fin 2) (Fin 2) ℂ)) := by
-  obtain ⟨k, hk, hkeq⟩ := (Matrix.GeneralLinearGroup.forall_smul_onePoint_eq_iff
-    (g := f.componentMatrix v * h) (g' := g)).1 fun z ↦ by
-    rw [mul_smul, ← componentDiffeomorph_eq_componentMatrix_smul, hg]
-  exact ⟨k, hk, by rw [hkeq, Units.val_mul]⟩
+  rw [componentMatrix_def]
+  exact (f.componentDiffeomorph v).exists_eq_smul_mobiusMatrix_mul _ hg
 
 /-- **The matrix on a component is determined up to a scalar.** An invertible matrix `g` whose
 Möbius transformation is the isomorphism `f` on the sphere of the component `v` is a nonzero
@@ -98,7 +98,8 @@ theorem exists_eq_smul_componentMatrix (f : Iso 𝓘(ℂ) ∞ d d') (v : V) {g :
     (hg : ∀ z, f.componentDiffeomorph v z = g • z) :
     ∃ k : ℂ, k ≠ 0 ∧ (g : Matrix (Fin 2) (Fin 2) ℂ) =
       k • (f.componentMatrix v : Matrix (Fin 2) (Fin 2) ℂ) := by
-  simpa using f.exists_eq_smul_componentMatrix_mul v (h := 1) (by simpa using hg)
+  rw [componentMatrix_def]
+  exact (f.componentDiffeomorph v).exists_eq_smul_mobiusMatrix _ hg
 
 end TauCeti.NodalGluing.Iso
 
