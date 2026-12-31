@@ -398,7 +398,7 @@ Under `Topology/ImplicitAtlas/`:
   `isOpen_regStratumIic_diff_regStratumIio` (the interior of the closed
   stratum of `s` is open in the boundary of that of `t`) and
   `regStratumBoundaryMap I k hst hdim`, the boundary map of Pardon's square.
-- `CellLike/SliceOrientation.lean`. For `h : I ⊆ J`:
+- `CellLike/SliceOrientation/Basic.lean`. For `h : I ⊆ J`:
   `σ.regStratumIic J s ↓∩ regLocusSlice h`, the part of `regLocusSlice h` in
   `σ.regStratumIic J s`, the preimage of `σ.regStratumIic I s` under
   `regLocusSliceFootprint h`; the local homeomorphism
@@ -582,7 +582,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
 13. **The closed strata of the regular loci.** `CellLike/ClosedStratum.lean`.
     About 250 lines. Blocked by 12.
 14. **The closed strata along the footprint maps.**
-    `CellLike/SliceOrientation.lean`. About 350 lines. Blocked by 13.
+    `CellLike/SliceOrientation/Basic.lean`. About 350 lines. Blocked by 13.
 
 Issues 2, 4, 7 and 11 can start at once. *Flow category diagrams* waits for 1
 (its atlases), 3 (`Orientation.boundary`, for its coherent orientations), 9

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
-public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle.Basic
 
 /-!
 # The cycle of a fibre circle in the cone of the Borel projection
