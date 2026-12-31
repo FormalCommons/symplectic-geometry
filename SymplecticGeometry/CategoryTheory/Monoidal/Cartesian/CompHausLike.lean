@@ -126,7 +126,7 @@ theorem rightUnitor_inv_apply_1 {X : CompHausLike.{u} P} (x : X) :
 /-- The inverse left unitor recovers a point `p` of `𝟙_ ⊗ X` from its second component. With
 `leftUnitor_hom_apply`, it lets `simp` close `(λ_ X).inv ((λ_ X).hom p) = p`. -/
 @[simp]
-theorem leftUnitor_inv_apply_snd {X : CompHausLike.{u} P}
+theorem leftUnitor_inv_apply_snd_self {X : CompHausLike.{u} P}
     (p : ↑(𝟙_ (CompHausLike.{u} P) ⊗ X)) :
     (λ_ X).inv p.2 = p :=
   rfl
@@ -134,7 +134,7 @@ theorem leftUnitor_inv_apply_snd {X : CompHausLike.{u} P}
 /-- The inverse right unitor recovers a point `p` of `X ⊗ 𝟙_` from its first component. With
 `rightUnitor_hom_apply`, it lets `simp` close `(ρ_ X).inv ((ρ_ X).hom p) = p`. -/
 @[simp]
-theorem rightUnitor_inv_apply_fst {X : CompHausLike.{u} P}
+theorem rightUnitor_inv_apply_fst_self {X : CompHausLike.{u} P}
     (p : ↑(X ⊗ 𝟙_ (CompHausLike.{u} P))) :
     (ρ_ X).inv p.1 = p :=
   rfl
