@@ -201,7 +201,7 @@ def boundaryNormalIso :
       (o.normalIso I s) ≪≫
     IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
       (σ.isManifoldBoundaryPair_regStratumIic I s)
-      (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+      (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) rfl
       (σ.boundaryRegStratumIicHomeomorph I s)
 
 theorem boundaryNormalIso_def :
@@ -225,7 +225,7 @@ theorem boundaryNormalIso_def :
           (o.normalIso I s) ≪≫
         IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
           (σ.isManifoldBoundaryPair_regStratumIic I s)
-          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) rfl
           (σ.boundaryRegStratumIicHomeomorph I s) :=
   (rfl)
 
@@ -251,7 +251,7 @@ theorem boundaryNormalIso_hom :
           (o.normalIso I s).hom ≫
         (IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
           (σ.isManifoldBoundaryPair_regStratumIic I s)
-          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+          (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) rfl
           (σ.boundaryRegStratumIicHomeomorph I s)).hom :=
   (rfl)
 
@@ -314,7 +314,9 @@ theorem isHom_boundaryNormalIso_hom :
   have h6 :=
     IsManifoldBoundaryPair.isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
     k (σ.isManifoldBoundaryPair_regStratumIic I s)
-    (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) _ _ _ hφ
+    (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) rfl _ _ (MonoidHom.id _) _
+    hφ
+  simp only [comap_id] at h6
   simp only [EquivariantStructure.restrict_def] at h1 h3 h4 h5
   have key := h1.comp (((h2.comp h3).twist _).comp (h4.comp (h5.comp h6)))
   rw [EquivariantStructure.restrict_def]
