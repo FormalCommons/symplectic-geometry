@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Dynamics.Flow.Stable
 import TauCeti.Geometry.Manifold.LinearSlice
+import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.TangentCone.Basic
@@ -72,7 +73,9 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   chart at `z`, whose derivative is injective on the tangent space of the level slice, of
   dimension `d`, is a local homeomorphism of the level slice near `z`;
 * `exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`: a nonempty level slice is a smooth
-  manifold of dimension `ind a - ind b - 1`, smoothly embedded in `M`.
+  manifold of dimension `ind a - ind b - 1`, smoothly embedded in `M`;
+* `isDiscrete_unstableSet_inter_stableSet_level`: so when `ind a = ind b + 1`, every level slice
+  is discrete.
 
 These rest on statements, in the namespace `SymplecticGeometry`, that need no transversality:
 
@@ -120,8 +123,10 @@ latter go through the Morse–Bott statement
 follows `IsMorseSmale.exists_unstableSet_inter_stableSet_level_isManifold` of
 `TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice`, with Tau Ceti's
 `TauCeti.exists_isSmoothEmbedding_of_finrankSubspaceCharts` in place of
-`TauCeti.exists_isManifold_of_finrankSubspaceCharts`. Here they are run for the negative
-gradient of an arbitrary smooth metric, with the slice charts of the stable and unstable sets of
+`TauCeti.exists_isManifold_of_finrankSubspaceCharts`. The discreteness of index-one level slices
+follows `isDiscrete_unstableSet_inter_stableSet_level` of the same file. Here they are run for
+the negative gradient of an arbitrary smooth metric, with the slice charts of the stable and
+unstable sets of
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold` in place of those of an
 adapted pseudo-gradient.
 
@@ -612,6 +617,32 @@ theorem exists_isSmoothEmbedding_unstableSet_inter_stableSet_level
   have hdim₀ := h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz₀
   exact ⟨q, _, hzq, fun y hy ↦ contMDiffAt_of_mem_maximalAtlas hq hy,
     fun y hy ↦ contMDiffAt_symm_of_mem_maximalAtlas hq hy, isSliceChart_iff.1 hs, by omega⟩
+
+/-- **Index-one level slices are discrete.** Let the negative gradient of `f` for `g` be
+Morse–Smale, and `a`, `b` nondegenerate critical points of `f` with `ind a = ind b + 1`. Then each
+level slice `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` is discrete: it is a submanifold of dimension zero. -/
+theorem isDiscrete_unstableSet_inter_stableSet_level (h : IsMorseSmaleGradient g f)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f a = manifoldMorseIndex 𝓘(ℝ, E) f b + 1) (c : ℝ) :
+    IsDiscrete ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      {x | f x = c}) := by
+  have hab : a ≠ b := by rintro rfl; omega
+  refine isDiscrete_of_forall_exists_isSliceChart_zero (F := E) fun y hy ↦ ?_
+  obtain ⟨φ, hyφ, -, hφ⟩ :=
+    h.exists_isSliceChart_unstableSet_inter_stableSet_level hf ha hb hab hy.1 hy.2
+  -- The slice is zero-dimensional, so the chart at `y` flattens it onto the point `0`.
+  have key (L : Submodule ℝ E)
+      (hL : Module.finrank ℝ L + manifoldMorseIndex 𝓘(ℝ, E) f b + 1 =
+        manifoldMorseIndex 𝓘(ℝ, E) f a)
+      (hs : IsSliceChart φ (L : Set E) ((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c})) :
+      IsSliceChart φ {0} ((negGradientFlow g hf).unstableSet a ∩
+        (negGradientFlow g hf).stableSet b ∩ {x | f x = c}) := by
+    have hL0 : L = ⊥ := Submodule.finrank_eq_zero.1 (by omega)
+    rwa [hL0, Submodule.bot_coe] at hs
+  exact ⟨φ, hyφ, key _ (h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hy.1) hφ⟩
 
 end IsMorseSmaleGradient
 
