@@ -12,8 +12,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumInclusio
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.Boundary.PartialComplex
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Reindex
-import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
-import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
+import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.VirtualComplex
 
 /-!
 # The pieces of the stratified virtual complex and the stratum maps
@@ -52,13 +51,9 @@ and `stratumVirtualComplexMap_app_f` gives the stratum map in each degree as the
 of `σ.restrictAtlas s`, `pushforward_map_virtualComplexTopι_comp_virtualComplexStratumMap` writes
 `virtualComplexStratumMap` as the map of top partial complexes
 `partialVirtualComplexBoundaryIicInclusion`, Tau Ceti's boundary chain map of the top partial
-complexes and the reindexing. It rests on two statements about Tau Ceti's objects: on the top
-summand, the boundary chain maps on flag totals are the boundary chain map of the top partial
-complexes
-(`pushforward_map_virtualComplexTopι_comp_intervalDiagramTotalMap_boundaryPartialVirtualDiagramι`
-in the namespace `TauCeti.ImplicitAtlasWithBoundary`),
-and reading a virtual complex in an equal virtual dimension commutes with the top summand
-(`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_comp_eqToHom`).
+complexes and the reindexing. It rests on the statement that, on the top summand, the boundary
+chain maps on flag totals are the boundary chain map of the top partial complexes
+(`Topology/ImplicitAtlas/Boundary/VirtualComplex.lean`).
 
 ## Conventions
 
@@ -96,80 +91,6 @@ noncomputable section
 open CategoryTheory MonoidalCategory Set Topology Module TensorProduct TopCat
 
 universe u
-
-/-! ### The top summand of the virtual complex -/
-
-namespace TauCeti.ImplicitAtlas.Core
-
-variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type u} [TopologicalSpace X]
-  (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) (k : Type u) [CommRing k]
-  (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A)
-
-/-- For equal virtual dimensions `d = d'`, the identification of the virtual complexes formed in
-`d` and in `d'` restricts, on the top summand `R_BB`, to that of the top partial complexes. -/
-@[reassoc]
-theorem virtualComplexTopι_comp_eqToHom {d d' : ℤ} (h : d = d') :
-    𝒜.virtualComplexTopι k hΓ d B ≫
-        eqToHom (congrArg (fun n ↦ 𝒜.virtualComplex k hΓ n B) h) =
-      eqToHom (congrArg (fun n ↦ 𝒜.partialVirtualComplex k n B (subset_refl B)) h) ≫
-        𝒜.virtualComplexTopι k hΓ d' B := by
-  subst h
-  simp
-
-end TauCeti.ImplicitAtlas.Core
-
-/-! ### The boundary chain maps on the top summand -/
-
-namespace TauCeti.ImplicitAtlasWithBoundary
-
-variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
-  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type u) [CommRing k]
-  (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (B : Finset A)
-
-/-- **The boundary chain maps on flag totals, on the top summand.** Read the flag total of Tau
-Ceti's boundary partial complexes as the pushforward along `∂X ⊆ X` of the virtual complex of the
-boundary atlas (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`). On the pushforward of
-the summand `R_BB` of the boundary atlas (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`), the
-map of flag totals of the boundary chain maps `boundaryPartialVirtualDiagramι` is the boundary
-chain map `N_BB ⟶ R_BB^(d-1)` followed by the summand `R_BB` of the virtual complex of `𝒜` in the
-virtual dimension `d - 1`. -/
-@[reassoc]
-theorem
-    pushforward_map_virtualComplexTopι_comp_intervalDiagramTotalMap_boundaryPartialVirtualDiagramι :
-    (KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal bd))
-        𝒜.isClosed_baseBoundary.isProperMap_ofHom_subtypeVal).map
-        (𝒜.boundaryAtlas.virtualComplexTopι k hΓ (d - 1) B) ≫
-      (KPresheaf.intervalDiagramTotalPushforwardIso _ _
-        (𝒜.boundaryAtlas.partialVirtualDiagram k hΓ (d - 1) B) _).inv ≫
-      KPresheaf.intervalDiagramTotalMap _ (𝒜.boundaryPartialVirtualDiagramι k hΓ B) =
-    𝒜.boundaryPartialVirtualComplexι k B (subset_refl B) ≫
-      𝒜.virtualComplexTopι k hΓ (d - 1) B := by
-  have hv := KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom
-    (f := TopCat.ofHom (ContinuousMap.subtypeVal bd))
-    (pf := 𝒜.isClosed_baseBoundary.isProperMap_ofHom_subtypeVal)
-    (D := 𝒜.boundaryAtlas.partialVirtualDiagram k hΓ (d - 1) B)
-    (N := d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ⊤
-  have hm := KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap
-    (d - 1 + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) ⊤ (𝒜.boundaryPartialVirtualDiagramι k hΓ B)
-  rw [boundaryPartialVirtualDiagramι_app] at hm
-  rw [ImplicitAtlas.Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι,
-    ImplicitAtlas.Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι]
-  -- the virtual complex of the boundary atlas is the flag total of its partial virtual diagram
-  -- only by definition, so `hv` is substituted by congruence rather than by `rw`
-  exact (congrArg (· ≫ _) hv.symm).trans ((Category.assoc _ _ _).trans
-    ((congrArg (_ ≫ ·) (Iso.hom_inv_id_assoc _ _)).trans hm))
-
-end TauCeti.ImplicitAtlasWithBoundary
 
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
@@ -264,7 +185,8 @@ theorem pushforward_map_virtualComplexTopι_comp_virtualComplexStratumMap :
           (σ.restrictAtlas t).virtualComplexTopι k hΓ (dim t - 1) B ≫
           ((σ.restrictAtlas t).virtualComplexReindexIso k hΓ B (-1) (by ring)).hom) := by
   rw [virtualComplexStratumMap_def, ← Functor.map_comp_assoc,
-    ImplicitAtlas.Core.virtualComplexTopι_comp_eqToHom _ k hΓ B (by rw [hdim]; ring),
+    eqToHom_naturality (fun n ↦ (σ.restrictAtlas s).virtualComplexTopι k hΓ n B)
+      (show dim s = dim t - 1 by rw [hdim]; ring),
     Functor.map_comp_assoc,
     pushforward_map_virtualComplexTopι_comp_virtualComplexBoundaryIicInclusion_assoc,
     ← Functor.map_comp]
@@ -315,6 +237,7 @@ theorem stratumVirtualComplex_def (s : S) :
 
 /-- On a compact set `K ⊆ X`, the piece of `s` is the virtual complex of `σ.restrictAtlas s` at
 the compact set `K ∩ X^≤s`, tensored in each degree with `k ⊗[ℤ] o_s`. -/
+@[simp]
 theorem stratumVirtualComplex_obj (s : S) (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
     (stratumVirtualComplex o hΓ B s).obj K =
       ((tensorRight (ModuleCat.of k (k ⊗[ℤ] o.line s))).mapHomologicalComplex _).obj
@@ -322,6 +245,20 @@ theorem stratumVirtualComplex_obj (s : S) (K : (TopologicalSpace.Compacts (TopCa
           (Opposite.op (TopologicalSpace.Compacts.properPreimage
             (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
             K.unop))) :=
+  (rfl)
+
+/-- For compact sets `L ⊆ K` of `X`, the restriction map of the piece of `s` from `K` to `L` is
+the restriction map of the virtual complex of `σ.restrictAtlas s` from `K ∩ X^≤s` to `L ∩ X^≤s`,
+tensored in each degree with `k ⊗[ℤ] o_s`. -/
+@[simp]
+theorem stratumVirtualComplex_map (s : S)
+    {K L : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (f : K ⟶ L) :
+    (stratumVirtualComplex o hΓ B s).map f =
+      ((tensorRight (ModuleCat.of k (k ⊗[ℤ] o.line s))).mapHomologicalComplex _).map
+        (((σ.restrictAtlas s).virtualComplex k hΓ (dim s) B).map
+          ((TopologicalSpace.Compacts.properPreimage_mono
+            (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal
+            ).functor.op.map f)) :=
   (rfl)
 
 /-- **The stratum map.** For `s < t` with `dim t = dim s + 1`, the map of degree one from the
@@ -360,6 +297,7 @@ theorem stratumVirtualComplexMap_def {s t : S} (hst : s < t) (hdim : dim t = dim
 /-- **The stratum map in each degree.** On a compact set `K` and in degree `q`, the stratum map is
 the degree-`q` component of `virtualComplexStratumMap` tensored with the base change to `k` of the
 coboundary `o_s ≅ o_t`. -/
+@[simp]
 theorem stratumVirtualComplexMap_app_f {s t : S} (hst : s < t) (hdim : dim t = dim s + 1)
     (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) (q : ℤ) :
     ((stratumVirtualComplexMap o hΓ B hst hdim).app K).f q =
