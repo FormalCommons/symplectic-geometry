@@ -40,10 +40,12 @@ domain is `ε ^ 2` times the gluing parameter `p.2.1` of the regluing parameter 
 gluing parameter of `x.domain` times `ε⁻²` (`Floer.ThickenedTrajectory.reglueGlue_def`) and the
 moved domain has the gluing parameters of `x.domain`
 (`Floer.ThickenedTrajectory.GluingParam.glueParam_deformDomain`). Read on the tree
-`c.fibreTree (x.b α)` along `x.φ α` followed by `c.fibreTreeIso (x.b α)`, this is the hypothesis
-on the gluing parameters of `StableCurve.TreeCurve.Iso.smoothing`, for the gluing parameters of
-the segment multiplied by `ε⁻²`
-(`Floer.ThickenedTrajectory.GluingParam.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`).
+`c.fibreTree (x.b α)` along `x.φ α` followed by `c.fibreTreeIso (x.b α)`, this gives, for the
+gluing parameters of the segment multiplied by `ε⁻²`, the identity that the hypothesis `hτ` of
+`StableCurve.TreeCurve.Iso.smoothing` asks for at each flag
+(`Floer.ThickenedTrajectory.GluingParam.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`). That
+hypothesis is stated along the edge map of a tree isomorphism, and this map of flags is not yet
+known to be one: the identity becomes `hτ` once such a tree isomorphism is given.
 
 ## Main definitions
 
@@ -113,13 +115,9 @@ components of the segment between `x.start α` and `x.stop α`
 def deformSegmentFlagEquiv :
     (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
         (g.deformStart_lt_deformStop α)).Flag ≃
-      (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).Flag where
-  toFun f := ⟨f.val, (g.mem_segmentSet_deformDomain_iff α).1 f.property.1,
-    (g.mem_segmentSet_deformDomain_iff α).1 f.property.2⟩
-  invFun f := ⟨f.val, (g.mem_segmentSet_deformDomain_iff α).2 f.property.1,
-    (g.mem_segmentSet_deformDomain_iff α).2 f.property.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
+      (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).Flag :=
+  Equiv.subtypeEquivRight fun _ ↦
+    and_congr (g.mem_segmentSet_deformDomain_iff α) (g.mem_segmentSet_deformDomain_iff α)
 
 /-- The equivalence of nodes sends a node of the segment of the moved domain to the same node of
 `x.domain`. -/
@@ -154,17 +152,12 @@ theorem glueParam_segment_deformDomain
         (g.nodeParam ∘ Subtype.val) f =
       (x.branchScale α : ℂ) ^ 2 * (x.reglueParam α g x').2.1
         ((x.φ α).toIso.edgeEquiv (g.deformSegmentFlagEquiv α f)) := by
-  have hε : (x.branchScale α : ℂ) ^ 2 ≠ 0 :=
-    pow_ne_zero 2 (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne')
-  have hf : (x.domainBranch α
-      ((x.φ α).toIso.edgeEquiv (g.deformSegmentFlagEquiv α f), false)).1 = f.val := by
-    rw [domainBranch_def, ← Iso.branchEquiv_symm, Iso.fst_branchEquiv, Iso.edgeEquiv_symm,
-      Equiv.symm_apply_apply, val_deformSegmentFlagEquiv]
   refine (congrFun (TrajectoryDomain.glueParam_segment (D := g.deformDomain)
     (g.deformStart_lt_deformStop α) g.glueBreakParam g.nodeParam) f).trans
     ((congrFun (g.glueParam_deformDomain g.nodeParam) f.val).trans ?_)
-  simp only [reglueParam_def, reglueGlue_def, hf]
-  rw [← mul_assoc, mul_inv_cancel₀ hε, one_mul]
+  simp only [reglueParam_def, reglueGlue_def, fst_domainBranch_edgeEquiv,
+    val_deformSegmentFlagEquiv]
+  rw [mul_inv_cancel_left₀ (x.branchScale_sq_ne_zero α)]
 
 /-- **The gluing parameters of the plumbed tree along the segment** ([Pardon2016], §C.1). Carry
 the nodes of the segment of the moved domain `g.deformDomain` between `g.deformStart α` and
@@ -172,9 +165,11 @@ the nodes of the segment of the moved domain `g.deformDomain` between `g.deformS
 `deformSegmentFlagEquiv`, `x.φ α` and `c.fibreTreeIso (x.b α)`. The gluing parameters
 `p.2.1 ∘ (c.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm` of the plumbed tree of the regluing
 parameter `p = x.reglueParam α g x'` at the image of a node `f` are those of the segment at `f`
-multiplied by `ε⁻²`, for `ε = x.branchScale α`: the hypothesis on the gluing parameters of
-`StableCurve.TreeCurve.Iso.smoothing` for the segment with its gluing parameters multiplied by
-`ε⁻²`. -/
+multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the pointwise identity that the
+hypothesis `hτ` of `StableCurve.TreeCurve.Iso.smoothing` asks for, for the segment with its
+gluing parameters multiplied by `ε⁻²`, along this map of flags. It is not that hypothesis itself,
+which is stated along the edge map of a tree isomorphism: it becomes `hτ` once a tree isomorphism
+out of the segment of the moved domain with this map on flags is given. -/
 theorem reglueGlue_comp_edgeEquiv_symm_fibreTreeIso
     (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
     (f : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
@@ -187,10 +182,7 @@ theorem reglueGlue_comp_edgeEquiv_symm_fibreTreeIso
         (g.deformDomain.segment _ _ (g.deformStart_lt_deformStop α)).glueParam
           (g.deformDomain.segmentParam _ _ (g.deformStart_lt_deformStop α) g.glueBreakParam)
           (g.nodeParam ∘ Subtype.val)) f := by
-  rw [Pi.smul_apply, g.glueParam_segment_deformDomain α x', smul_eq_mul, ← mul_assoc,
-    inv_mul_cancel₀ (pow_ne_zero 2 (Complex.ofReal_ne_zero.2 (x.branchScale_pos α).ne')),
-    one_mul, Function.comp_apply, Equiv.trans_apply, AuxiliaryIso.toIso_trans,
-    Iso.edgeEquiv_trans, Equiv.trans_apply, Equiv.symm_apply_apply]
+  simp [g.glueParam_segment_deformDomain α x', x.branchScale_sq_ne_zero α, Iso.edgeEquiv_trans]
 
 end GluingParam
 
