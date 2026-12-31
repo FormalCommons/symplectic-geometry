@@ -128,6 +128,12 @@ describes `u₁ × u₂`, in
   (`SymplecticGeometry.localHomologyLinearCrossProd_comp_localHomologyRestriction`), both derived
   from the naturality of `SymplecticGeometry.localHomologyMulCross`. Changing the degree of its
   first factor commutes with it (`SymplecticGeometry.eqToHom_localHomologyLinearCrossProd_tmul`).
+  It is the cross product of the pairs `(X, X ∖ S)` and `(Y, Y ∖ T)` followed by
+  `SymplecticGeometry.singularHomologyProdComplIso`
+  (`SymplecticGeometry.localHomologyLinearCrossProd_eq_comp_singularHomologyProdComplIso`).
+* `SymplecticGeometry.singularHomologyProdComplIso`: the homology of the product pair
+  `(X × Y, (X ∖ S) × Y ∪ X × (Y ∖ T))` with coefficients `k ⊗ k` is local homology along `S × T`
+  with coefficients `k`, through `TopPair.prodComplIso` and the left unitor `k ⊗ k ≅ k`.
 * `SymplecticGeometry.localHomologyLinearCross`: the cross product of local homology at points,
   with coefficients in `k`, `Hₚ(X, X ∖ {x}; k) ⊗ H_q(Y, Y ∖ {y}; k) ⟶
   H_(p+q)(X × Y, X × Y ∖ {(x, y)}; k)`, defined as `SymplecticGeometry.localHomologyMulCrossAt` for
@@ -235,6 +241,43 @@ theorem localHomologyLinearCrossProd_def (S : Set X) (T : Set Y) (p q : ℕ) :
     localHomologyLinearCrossProd k S T p q =
       localHomologyMulCross (λ_ (𝟙_ (ModuleCat.{w} k))).hom S T p q (p + q) rfl :=
   (rfl)
+
+/-- **The homology of the product pair with coefficients `k ⊗ k` is local homology along
+`S × T`**, `Hₙ(X × Y, (X ∖ S) × Y ∪ X × (Y ∖ T); k ⊗ k) ≅ Hₙ(X × Y, X × Y ∖ S × T; k)`: the
+identification of the pairs (`TopPair.prodComplIso`), followed by the change of coefficients along
+the left unitor `k ⊗ k ≅ k`. -/
+def singularHomologyProdComplIso (S : Set X) (T : Set Y) (n : ℕ) :
+    (TopPair.ofSubset (CartesianMonoidalCategory.fst (TopCat.of X) (TopCat.of Y) ⁻¹'
+        (Sᶜ : Set (TopCat.of X)) ∪
+        CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹'
+          (Tᶜ : Set (TopCat.of Y)))).singularHomology
+        (𝟙_ (ModuleCat.{w} k) ⊗ 𝟙_ (ModuleCat.{w} k)) n ≅
+      localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (S ×ˢ T) n :=
+  TopPair.singularHomologyMapIso _ (TopPair.prodComplIso S T) n ≪≫
+    TopPair.singularHomologyCoefficientIso (λ_ (𝟙_ (ModuleCat.{w} k))) _ n
+
+/-- The isomorphism `SymplecticGeometry.singularHomologyProdComplIso` is the map induced by
+`TopCat.tensorObjIsoProd X Y` on the pairs, followed by the change of coefficients along the left
+unitor `k ⊗ k ⟶ k`. -/
+theorem singularHomologyProdComplIso_hom (S : Set X) (T : Set Y) (n : ℕ) :
+    (singularHomologyProdComplIso k S T n).hom =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap (TopCat.tensorObjIsoProd X Y).hom
+          (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl_prod S T)) _ n ≫
+        TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ n := by
+  rw [singularHomologyProdComplIso, Iso.trans_hom, TopPair.singularHomologyMapIso_hom,
+    TopPair.singularHomologyCoefficientIso_hom, TopPair.prodComplIso_hom]
+
+/-- The cross product of local homology along sets with coefficients in `k` is the cross product
+of the pairs `(X, X ∖ S)` and `(Y, Y ∖ T)`, followed by the isomorphism
+`SymplecticGeometry.singularHomologyProdComplIso` onto local homology along `S × T`. -/
+theorem localHomologyLinearCrossProd_eq_comp_singularHomologyProdComplIso (S : Set X)
+    (T : Set Y) (p q : ℕ) :
+    localHomologyLinearCrossProd k S T p q =
+      TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) Sᶜ Tᶜ
+          (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k)) p q (p + q) rfl ≫
+        (singularHomologyProdComplIso k S T (p + q)).hom := by
+  rw [localHomologyLinearCrossProd_def, localHomologyMulCross_def,
+    singularHomologyProdComplIso_hom]
 
 /-- **Naturality of the cross product of local homology along sets** in maps `f : X → X'` and
 `g : Y → Y'` with `f ⁻¹' S' ⊆ S` and `g ⁻¹' T' ⊆ T`: `f_* a × g_* b = (f × g)_* (a × b)`. -/
@@ -427,19 +470,9 @@ theorem bijective_localHomologyLinearCrossProd {E : Type w} [NormedAddCommGroup 
     Function.Bijective (localHomologyLinearCrossProd k {x} T (finrank ℝ E) a).hom := by
   have hcross := bijective_singularHomologyCrossRelPair_complSingleton (k := k) φ hx
     (TopCat.of Y) hT.isOpen_compl rfl a _ rfl
-  have hpair := (ConcreteCategory.isIso_iff_bijective _).1 (Iso.isIso_hom
-    (TopPair.singularHomologyMapIso (𝟙_ (ModuleCat.{w} k) ⊗ 𝟙_ (ModuleCat.{w} k) : ModuleCat k)
-      (TopPair.prodComplIso {x} T) (finrank ℝ E + a)))
-  rw [TopPair.singularHomologyMapIso_hom] at hpair
-  -- The change of coefficients along the left unitor `k ⊗ k ≅ k` is an isomorphism.
-  have hcoeff := (ConcreteCategory.isIso_iff_bijective _).1
-    (Iso.isIso_hom
-      { hom := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom
-          (TopPair.ofSubset (({x} ×ˢ T)ᶜ : Set (TopCat.of (X × Y)))) (finrank ℝ E + a)
-        inv := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).inv _ _ })
-  rw [localHomologyLinearCrossProd_def, localHomologyMulCross_def,
-    ← TopPair.prodComplIso_hom]
-  exact hcoeff.comp (hpair.comp hcross)
+  rw [localHomologyLinearCrossProd_eq_comp_singularHomologyProdComplIso, ModuleCat.hom_comp,
+    LinearMap.coe_comp]
+  exact ((ConcreteCategory.isIso_iff_bijective _).1 inferInstance).comp hcross
 
 /-- **Local homology along a point with a chart times a closed set vanishes below the chart
 dimension.** Let `x` be a point of a `T₁` space `X` with a chart to a finite-dimensional real
@@ -466,8 +499,7 @@ theorem isZero_localHomology_singleton_prod_of_lt_finrank {E : Type w} [NormedAd
       (asIso
         (TopCat.singularHomologyKunnethRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ Tᶜ R R j)).symm
   -- Pass to the complement of `{x} × T`, and change coefficients along the unitor `k ⊗ k ≅ k`.
-  exact hpair.of_iso (TopPair.singularHomologyMapIso (R ⊗ R) (TopPair.prodComplIso {x} T) j ≪≫
-    TopPair.singularHomologyCoefficientIso (λ_ R) _ j).symm
+  exact hpair.of_iso (singularHomologyProdComplIso k {x} T j).symm
 
 /-- **The cross product of local homology with coefficients in `k` is bijective** at a point `x`
 of a `T₁` space `X` with a chart to a finite-dimensional real normed space `E` and at any point
