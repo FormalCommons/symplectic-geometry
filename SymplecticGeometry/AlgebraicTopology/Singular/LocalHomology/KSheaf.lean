@@ -17,7 +17,9 @@ homology `Hₖ(X, X ∖ K)`. This file shows that it is carried to itself by hom
 pushforward of the local homology K-presheaf of `X` along a homeomorphism `f : X → Y` is the
 local homology K-presheaf of `Y`, through the maps of local homology that `f` induces. This
 identification is functorial in `f`, by the functoriality of the maps of local homology
-(`TauCeti.localHomologyKPresheafPushforwardIso_hom_comp`, `_hom_id`).
+(`TauCeti.localHomologyKPresheafPushforwardIso_hom_comp`, `_hom_id`), and so is its form for
+K-sheaves whose K-presheaves are these local homology K-presheaves
+(`TauCeti.localHomologyKSheafPushforwardIso_hom_comp`, `_hom_id`).
 
 It also shows that the local homology K-presheaf only depends on a neighbourhood of each compact
 set: for an open embedding `j : M → N` into a Hausdorff space, the pullback
@@ -47,6 +49,8 @@ in the same way (`TauCeti.orientationKSheafPushforwardIso_hom_comp`, `_hom_id`).
 
 * `TauCeti.localHomologyKPresheafPushforwardIso`: the pushforward of the local homology
   K-presheaf along a homeomorphism is the local homology K-presheaf of the target.
+* `TauCeti.localHomologyKSheafPushforwardIso`: the same for K-sheaves whose K-presheaves are the
+  local homology K-presheaves, in one degree.
 * `TauCeti.localHomologyKPresheafPullbackIso`: the pullback of the local homology K-presheaf
   along an open embedding into a Hausdorff space is the local homology K-presheaf of the source.
 * `TauCeti.localHomologyKSheafPullbackIso`: the same for K-sheaves whose K-presheaves are the
@@ -54,7 +58,8 @@ in the same way (`TauCeti.orientationKSheafPushforwardIso_hom_comp`, `_hom_id`).
 * `TauCeti.orientationKSheafPullbackIso`: the case of the orientation K-sheaves of spaces charted
   on `E`.
 * `TauCeti.orientationKSheafPushforwardIso`: the pushforward of the orientation K-sheaf along a
-  homeomorphism of spaces charted on `E` is the orientation K-sheaf of the target.
+  homeomorphism of spaces charted on `E` is the orientation K-sheaf of the target, as a case of
+  `TauCeti.localHomologyKSheafPushforwardIso`.
 
 ## References
 
@@ -213,6 +218,75 @@ lemma localHomologyKPresheafPushforwardIso_hom_id (hid : IsHomeomorph (Continuou
   ext K : 2
   rw [localHomologyKPresheafPushforwardIso_hom_app, NatTrans.id_app]
   exact localHomologyMap_eq_id R rfl _ k
+
+section KSheaf
+
+variable [T2Space X] [T2Space Y] [LocallyCompactSpace Y]
+
+/-- For a homeomorphism `f : X → Y` of Hausdorff spaces, `Y` locally compact, and K-sheaves `F`
+on `X` and `G` on `Y` whose K-presheaves are the local homology K-presheaves `K ↦ Hₖ(X, X ∖ K)`
+and `K ↦ Hₖ(Y, Y ∖ K)`, the pushforward of `F` along `f` is `G`. It is
+`TauCeti.localHomologyKPresheafPushforwardIso`, read through `hF` and `hG`. -/
+def localHomologyKSheafPushforwardIso (f : C(X, Y)) (hf : IsHomeomorph f) (k : ℕ)
+    {F : TopCat.KSheaf A (TopCat.of X)} (hF : F.obj = localHomologyKPresheaf R X k)
+    {G : TopCat.KSheaf A (TopCat.of Y)} (hG : G.obj = localHomologyKPresheaf R Y k) :
+    (TopCat.KSheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj F ≅ G :=
+  ObjectProperty.isoMk _
+    (eqToIso (congrArg (TopCat.KPresheaf.pushforward _ hf.isProperMap).obj hF) ≪≫
+      localHomologyKPresheafPushforwardIso R f hf k ≪≫ eqToIso hG.symm)
+
+/-- The morphism of K-presheaves underlying `localHomologyKSheafPushforwardIso` is
+`TauCeti.localHomologyKPresheafPushforwardIso`, between the K-presheaves of the two K-sheaves. -/
+lemma localHomologyKSheafPushforwardIso_hom_hom (f : C(X, Y)) (hf : IsHomeomorph f) (k : ℕ)
+    {F : TopCat.KSheaf A (TopCat.of X)} (hF : F.obj = localHomologyKPresheaf R X k)
+    {G : TopCat.KSheaf A (TopCat.of Y)} (hG : G.obj = localHomologyKPresheaf R Y k) :
+    (localHomologyKSheafPushforwardIso R f hf k hF hG).hom.hom =
+      eqToHom (congrArg (TopCat.KPresheaf.pushforward _ hf.isProperMap).obj hF) ≫
+        (localHomologyKPresheafPushforwardIso R f hf k).hom ≫ eqToHom hG.symm :=
+  (rfl)
+
+/-- `localHomologyKSheafPushforwardIso` for a composite `g ∘ f` of homeomorphisms is the
+pushforward along `g` of the isomorphism for `f` followed by the isomorphism for `g`. -/
+@[reassoc]
+lemma localHomologyKSheafPushforwardIso_hom_comp {Z : Type w} [TopologicalSpace Z] [T2Space Z]
+    [LocallyCompactSpace Z] (f : C(X, Y)) (hf : IsHomeomorph f) (g : C(Y, Z))
+    (hg : IsHomeomorph g) (k : ℕ)
+    {F : TopCat.KSheaf A (TopCat.of X)} (hF : F.obj = localHomologyKPresheaf R X k)
+    {G : TopCat.KSheaf A (TopCat.of Y)} (hG : G.obj = localHomologyKPresheaf R Y k)
+    {H : TopCat.KSheaf A (TopCat.of Z)} (hH : H.obj = localHomologyKPresheaf R Z k) :
+    (localHomologyKSheafPushforwardIso R (g.comp f) (hg.comp hf) k hF hH).hom =
+      (TopCat.KSheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
+          (localHomologyKSheafPushforwardIso R f hf k hF hG).hom ≫
+        (localHomologyKSheafPushforwardIso R g hg k hG hH).hom := by
+  have hmap : ((TopCat.KSheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
+      (localHomologyKSheafPushforwardIso R f hf k hF hG).hom).hom =
+      (TopCat.KPresheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
+        (localHomologyKSheafPushforwardIso R f hf k hF hG).hom.hom := by
+    ext K : 2
+    rw [TopCat.KSheaf.pushforward_map_hom_app, TopCat.KPresheaf.pushforward_map_app]
+  refine ObjectProperty.hom_ext _ ?_
+  rw [ObjectProperty.FullSubcategory.comp_hom, hmap, localHomologyKSheafPushforwardIso_hom_hom,
+    localHomologyKSheafPushforwardIso_hom_hom, localHomologyKSheafPushforwardIso_hom_hom]
+  -- `erw`: the objects of the K-presheaves are written through those of the K-sheaves
+  erw [localHomologyKPresheafPushforwardIso_hom_comp R f hf g hg]
+  simp only [Functor.map_comp, eqToHom_map, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
+
+/-- `localHomologyKSheafPushforwardIso` for the identity is the identity. -/
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency, so `simp` cannot close it.
+lemma localHomologyKSheafPushforwardIso_hom_id [LocallyCompactSpace X]
+    (hid : IsHomeomorph (ContinuousMap.id X)) (k : ℕ)
+    {F : TopCat.KSheaf A (TopCat.of X)} (hF : F.obj = localHomologyKPresheaf R X k) :
+    (localHomologyKSheafPushforwardIso R (ContinuousMap.id X) hid k hF hF).hom = 𝟙 _ := by
+  refine ObjectProperty.hom_ext _ ?_
+  rw [localHomologyKSheafPushforwardIso_hom_hom]
+  -- `erw`: the objects of the K-presheaves are written through those of the K-sheaves
+  erw [localHomologyKPresheafPushforwardIso_hom_id, Category.id_comp, eqToHom_trans]
+  -- the pushforward along the identity of a K-presheaf is that K-presheaf, by definition
+  rfl
+
+end KSheaf
 
 section Pullback
 
@@ -561,17 +635,15 @@ lemma orientationKSheafPullbackIso_hom_hom_app_comp_localHomologyMap_assoc {j : 
 
 /-- For Hausdorff spaces `M` and `N` charted on a finite-dimensional real normed space `E` and a
 homeomorphism `f : M → N`, the pushforward along `f` of the orientation K-sheaf of `M` is the
-orientation K-sheaf of `N`. It is `TauCeti.localHomologyKPresheafPushforwardIso` in the dimension
+orientation K-sheaf of `N`. It is `TauCeti.localHomologyKSheafPushforwardIso` in the dimension
 `n` of `E`, read through `TauCeti.orientationKSheaf_obj`. -/
 def orientationKSheafPushforwardIso (f : C(M, N)) (hf : IsHomeomorph f) :
     haveI := ChartedSpace.locallyCompactSpace E N
     (TopCat.KSheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj (orientationKSheaf V M E) ≅
       orientationKSheaf V N E :=
   haveI := ChartedSpace.locallyCompactSpace E N
-  ObjectProperty.isoMk _
-    (eqToIso (congrArg (TopCat.KPresheaf.pushforward _ hf.isProperMap).obj
-        (orientationKSheaf_obj V M E)) ≪≫
-      localHomologyKPresheafPushforwardIso V f hf _ ≪≫ eqToIso (orientationKSheaf_obj V N E).symm)
+  localHomologyKSheafPushforwardIso V f hf _ (orientationKSheaf_obj V M E)
+    (orientationKSheaf_obj V N E)
 
 /-- The morphism of K-presheaves underlying `orientationKSheafPushforwardIso` is
 `TauCeti.localHomologyKPresheafPushforwardIso`, between the K-presheaves of the orientation
@@ -583,7 +655,8 @@ lemma orientationKSheafPushforwardIso_hom_hom (f : C(M, N)) (hf : IsHomeomorph f
           (orientationKSheaf_obj V M E)) ≫
         (localHomologyKPresheafPushforwardIso V f hf (Module.finrank ℝ E)).hom ≫
         eqToHom (orientationKSheaf_obj V N E).symm :=
-  (rfl)
+  haveI := ChartedSpace.locallyCompactSpace E N
+  localHomologyKSheafPushforwardIso_hom_hom V f hf _ _ _
 
 /-- `orientationKSheafPushforwardIso` for a composite `g ∘ f` of homeomorphisms is the pushforward
 along `g` of the isomorphism for `f` followed by the isomorphism for `g`. -/
@@ -595,37 +668,19 @@ lemma orientationKSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P]
     (orientationKSheafPushforwardIso V E (g.comp f) (hg.comp hf)).hom =
       (TopCat.KSheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
           (orientationKSheafPushforwardIso V E f hf).hom ≫
-        (orientationKSheafPushforwardIso V E g hg).hom := by
-  have := ChartedSpace.locallyCompactSpace E N
-  have := ChartedSpace.locallyCompactSpace E P
-  have hmap : ((TopCat.KSheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
-      (orientationKSheafPushforwardIso V E f hf).hom).hom =
-      (TopCat.KPresheaf.pushforward (TopCat.ofHom g) hg.isProperMap).map
-        (orientationKSheafPushforwardIso V E f hf).hom.hom := by
-    ext K : 2
-    rw [TopCat.KSheaf.pushforward_map_hom_app, TopCat.KPresheaf.pushforward_map_app]
-  refine ObjectProperty.hom_ext _ ?_
-  rw [ObjectProperty.FullSubcategory.comp_hom, hmap,
-    orientationKSheafPushforwardIso_hom_hom, orientationKSheafPushforwardIso_hom_hom,
-    orientationKSheafPushforwardIso_hom_hom]
-  -- `erw`: the objects of the K-presheaves are written through those of the K-sheaves
-  erw [localHomologyKPresheafPushforwardIso_hom_comp V f hf g hg]
-  simp only [Functor.map_comp, eqToHom_map, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp]
+        (orientationKSheafPushforwardIso V E g hg).hom :=
+  haveI := ChartedSpace.locallyCompactSpace E N
+  haveI := ChartedSpace.locallyCompactSpace E P
+  localHomologyKSheafPushforwardIso_hom_comp V f hf g hg _ _ _ _
 
 /-- `orientationKSheafPushforwardIso` for the identity is the identity. -/
 -- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
 -- that agree only after unfolding past reducible transparency, so `simp` cannot close it.
 lemma orientationKSheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap.id M)) :
     haveI := ChartedSpace.locallyCompactSpace E M
-    (orientationKSheafPushforwardIso V E (ContinuousMap.id M) hid).hom = 𝟙 _ := by
-  have := ChartedSpace.locallyCompactSpace E M
-  refine ObjectProperty.hom_ext _ ?_
-  rw [orientationKSheafPushforwardIso_hom_hom]
-  -- `erw`: the objects of the K-presheaves are written through those of the K-sheaves
-  erw [localHomologyKPresheafPushforwardIso_hom_id, Category.id_comp, eqToHom_trans]
-  -- the pushforward along the identity of a K-presheaf is that K-presheaf, by definition
-  rfl
+    (orientationKSheafPushforwardIso V E (ContinuousMap.id M) hid).hom = 𝟙 _ :=
+  haveI := ChartedSpace.locallyCompactSpace E M
+  localHomologyKSheafPushforwardIso_hom_id V hid _ _
 
 end Orientation
 
