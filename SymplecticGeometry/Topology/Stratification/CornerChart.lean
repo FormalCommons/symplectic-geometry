@@ -58,7 +58,7 @@ carry the stratification `τ` to the one of the corner by supports.
   `SymplecticGeometry.isCornerChartedOn_comp_homeomorph_iff` and
   `SymplecticGeometry.IsCornerChartedOn.image_of_isOpenEmbedding`: the predicate pulls back along
   open embeddings and homeomorphisms, and pushes forward along open embeddings.
-* `SymplecticGeometry.cornerBallToOrthant` and
+* `SymplecticGeometry.cornerBallToOrthant`, `SymplecticGeometry.range_cornerBallToOrthant` and
   `SymplecticGeometry.isOpenEmbedding_cornerBallToOrthant`: Tau Ceti's corner ball
   `TauCeti.cornerBall ι F δ`, that is `[0, δ)^ι × B(0, δ)`, is an open subset of the orthant model
   `(ι → ℝ≥0) × F`.
@@ -391,9 +391,25 @@ theorem cornerBallToOrthant_snd (δ : ℝ) (p : TauCeti.cornerBall ι F δ) :
     (cornerBallToOrthant ι F δ p).2 = (p : (ι → ℝ) × F).2 :=
   (rfl)
 
+/-- The image of the corner ball `[0, δ)^ι × B(0, δ)` in the orthant model: the points whose
+coordinates in `ι` are less than `δ` and whose component in `F` lies in `B(0, δ)`, that is the
+preimage of `(-∞, δ)^ι × B(0, δ)` under the inclusion of the orthant model in `(ι → ℝ) × F`. -/
+theorem range_cornerBallToOrthant (δ : ℝ) :
+    range (cornerBallToOrthant ι F δ) = Prod.map (Pi.map fun _ ↦ ((↑) : ℝ≥0 → ℝ)) id ⁻¹'
+      ((univ.pi fun _ ↦ Iio δ) ×ˢ Metric.ball 0 δ) := by
+  ext y
+  refine ⟨?_, fun hy ↦ ?_⟩
+  · rintro ⟨p, rfl⟩
+    have hp := TauCeti.mem_cornerBall.1 p.property
+    exact ⟨fun i _ ↦ (hp.1 i).2, hp.2⟩
+  · refine ⟨⟨((fun i ↦ (y.1 i : ℝ)), y.2), TauCeti.mem_cornerBall.2
+      ⟨fun i ↦ ⟨(y.1 i).coe_nonneg, hy.1 i (mem_univ i)⟩, hy.2⟩⟩, ?_⟩
+    exact Prod.ext (funext fun i ↦ NNReal.eq (coe_cornerBallToOrthant_fst_apply δ _ i))
+      (cornerBallToOrthant_snd δ _)
+
 /-- For finite `ι`, the corner ball `[0, δ)^ι × B(0, δ)` is an open subset of the orthant model
-`(ι → ℝ≥0) × F`, through `cornerBallToOrthant`: its image is the set of the points whose
-coordinates in `ι` are less than `δ` and whose component in `F` lies in `B(0, δ)`. -/
+`(ι → ℝ≥0) × F`, through `cornerBallToOrthant`; its image is described by
+`range_cornerBallToOrthant`. -/
 theorem isOpenEmbedding_cornerBallToOrthant [Finite ι] (δ : ℝ) :
     Topology.IsOpenEmbedding (cornerBallToOrthant ι F δ) := by
   -- The inclusion of the orthant model into `(ι → ℝ) × F`, which `cornerBallToOrthant` lifts.
@@ -408,18 +424,7 @@ theorem isOpenEmbedding_cornerBallToOrthant [Finite ι] (δ : ℝ) :
     ⟨(hg.isInducing.of_comp_iff).1 (hcomp ▸ Topology.IsInducing.subtypeVal),
       fun p q h ↦ Subtype.ext (congrArg g h)⟩
   refine ⟨hemb, ?_⟩
-  have hrange : range (cornerBallToOrthant ι F δ) =
-      g ⁻¹' ((univ.pi fun _ ↦ Iio δ) ×ˢ Metric.ball 0 δ) := by
-    ext y
-    refine ⟨?_, fun hy ↦ ?_⟩
-    · rintro ⟨p, rfl⟩
-      have hp := TauCeti.mem_cornerBall.1 p.property
-      exact ⟨fun i _ ↦ (hp.1 i).2, hp.2⟩
-    · exact ⟨⟨g y, TauCeti.mem_cornerBall.2 ⟨fun i ↦ ⟨(y.1 i).coe_nonneg, hy.1 i (mem_univ i)⟩,
-        hy.2⟩⟩,
-        Prod.ext (funext fun i ↦ NNReal.eq (coe_cornerBallToOrthant_fst_apply δ _ i))
-          (cornerBallToOrthant_snd δ _)⟩
-  rw [hrange]
+  rw [range_cornerBallToOrthant]
   exact ((isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Iio).prod Metric.isOpen_ball).preimage
     hg.continuous
 
@@ -427,26 +432,24 @@ variable {L : Type*} [TopologicalSpace L]
 
 /-- **Charts onto the orthant model from corner balls.** A homeomorphism `χ` from a nonempty open
 set `O` of `L` onto the corner ball `[0, δ)^ι × B(0, δ)`, for finite `ι`, gives an open partial
-homeomorphism `e` from `L` to the orthant model `(G → ℝ≥0) × F` with source `O`, for every type
-`G` in bijection `σ` with `ι`: on `O`, the coordinate of `e` at `σ i` is the coordinate of `χ` at
-`i`, and the component of `e` in `F` is that of `χ`. -/
-theorem exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall [Finite ι] {G : Type*}
-    (σ : ι ≃ G) {O : Set L} (hO : IsOpen O) [Nonempty O] {δ : ℝ}
-    (χ : O ≃ₜ TauCeti.cornerBall ι F δ) :
-    ∃ e : OpenPartialHomeomorph L ((G → ℝ≥0) × F), e.source = O ∧
-      ∀ ρ : O, (∀ i, ((e ρ).1 (σ i) : ℝ) = (χ ρ : (ι → ℝ) × F).1 i) ∧
+homeomorphism `e` from `L` to the orthant model `(ι → ℝ≥0) × F` with source `O`: on `O`, the
+coordinate of `e` at `i` is the coordinate of `χ` at `i`, and the component of `e` in `F` is that
+of `χ`. To index the coordinates by another type, first reindex `χ` with
+`TauCeti.cornerBallCongr`. -/
+theorem exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall [Finite ι] {O : Set L}
+    (hO : IsOpen O) [Nonempty O] {δ : ℝ} (χ : O ≃ₜ TauCeti.cornerBall ι F δ) :
+    ∃ e : OpenPartialHomeomorph L ((ι → ℝ≥0) × F), e.source = O ∧
+      ∀ ρ : O, (∀ i, ((e ρ).1 i : ℝ) = (χ ρ : (ι → ℝ) × F).1 i) ∧
         (e ρ).2 = (χ ρ : (ι → ℝ) × F).2 := by
-  let r : (ι → ℝ≥0) × F ≃ₜ (G → ℝ≥0) × F :=
-    (Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ≥0) σ).prodCongr (Homeomorph.refl F)
-  have hf : Topology.IsOpenEmbedding (r ∘ cornerBallToOrthant ι F δ ∘ χ) :=
-    r.isOpenEmbedding.comp ((isOpenEmbedding_cornerBallToOrthant δ).comp χ.isOpenEmbedding)
+  have hf : Topology.IsOpenEmbedding (cornerBallToOrthant ι F δ ∘ χ) :=
+    (isOpenEmbedding_cornerBallToOrthant δ).comp χ.isOpenEmbedding
   refine ⟨(hf.toOpenPartialHomeomorph _).liftOpenEmbedding hO.isOpenEmbedding_subtypeVal, ?_,
     fun ρ ↦ ?_⟩
   · rw [OpenPartialHomeomorph.liftOpenEmbedding_source,
       Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source, image_univ, Subtype.range_coe]
   · rw [OpenPartialHomeomorph.liftOpenEmbedding_apply,
       Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply]
-    simp [r, Homeomorph.piCongrLeft_apply_apply]
+    exact ⟨coe_cornerBallToOrthant_fst_apply δ (χ ρ), cornerBallToOrthant_snd δ (χ ρ)⟩
 
 variable {S : Type*} [Preorder S] {N : ℕ}
 
@@ -470,35 +473,39 @@ theorem exists_cornerChart_of_homeomorph_cornerBall [Finite ι] {τ : L → S} {
       e.source = O ∧ ∀ y ∈ e.source, τ w ≤ τ y ∧
         ∀ u, τ w ≤ u → (τ y ≤ u ↔ ∀ g ∈ Function.support (e y).1, g.val ≤ u) := by
   have : Nonempty O := ⟨⟨w, hw⟩⟩
-  obtain ⟨e, he, hχ⟩ := exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall σ hO χ
+  have : Finite {u : S // τ w ⋖ u} := .of_equiv ι σ
+  obtain ⟨e, he, hχ⟩ := exists_openPartialHomeomorph_orthant_of_homeomorph_cornerBall hO
+    (χ.trans (TauCeti.cornerBallCongr σ δ))
   refine ⟨e, he, fun y hy ↦ ?_⟩
   rw [he] at hy
   obtain ⟨hle, hτ⟩ := hτ ⟨y, hy⟩
   refine ⟨hle, fun u hu ↦ ?_⟩
   rw [hτ u hu, ← σ.forall_congr_right]
   refine forall_congr' fun i ↦ ?_
-  rw [Function.mem_support, ne_eq, ← NNReal.coe_eq_zero, (hχ ⟨y, hy⟩).1 i,
-    ← (TauCeti.mem_cornerBall.1 (χ ⟨y, hy⟩).property |>.1 i).1.ge_iff_eq', not_le]
+  have hi := (hχ ⟨y, hy⟩).1 (σ i)
+  simp only [Homeomorph.trans_apply, TauCeti.coe_cornerBallCongr_apply, Function.comp_apply,
+    Equiv.symm_apply_apply] at hi
+  rw [Function.mem_support, ← pos_iff_ne_zero, ← NNReal.coe_pos, hi]
 
 /-- **Corner charted maps from corner balls.** A map `τ : L → S` to a preorder is corner charted
-on `U` in dimension `n` if at every `x ∈ U` the covers of `τ x` are finite in number, and there
-are `N` with `Nat.card {u // τ x ⋖ u} + N = n` and a homeomorphism `χ` from an open neighbourhood
-`O ⊆ U` of `x` onto a corner ball `[0, δ)^{u // τ x ⋖ u} × B(0, δ)` in
-`({u // τ x ⋖ u} → ℝ) × ℝᴺ` through which `τ` reads the strata off the positive coordinates, as in
+on `U` in dimension `n` if at every `x ∈ U` there are a finite type `ι` with a bijection `σ` onto
+the covers of `τ x`, an `N` with `Nat.card {u // τ x ⋖ u} + N = n`, and a homeomorphism `χ` from an
+open neighbourhood `O ⊆ U` of `x` onto a corner ball `[0, δ)^ι × B(0, δ)` in `(ι → ℝ) × ℝᴺ`
+through which `τ` reads the strata off the positive coordinates, as in
 `exists_cornerChart_of_homeomorph_cornerBall`. -/
 theorem isCornerChartedOn_of_homeomorph_cornerBall {τ : L → S} {U : Set L} {n : ℕ}
-    (h : ∀ x ∈ U, Finite {u : S // τ x ⋖ u} ∧ ∃ N : ℕ, Nat.card {u : S // τ x ⋖ u} + N = n ∧
-      ∃ (O : Set L) (δ : ℝ)
-        (χ : O ≃ₜ TauCeti.cornerBall {u : S // τ x ⋖ u} (EuclideanSpace ℝ (Fin N)) δ),
+    (h : ∀ x ∈ U, ∃ (ι : Type) (_ : Finite ι) (σ : ι ≃ {u : S // τ x ⋖ u}) (N : ℕ),
+      Nat.card {u : S // τ x ⋖ u} + N = n ∧
+      ∃ (O : Set L) (δ : ℝ) (χ : O ≃ₜ TauCeti.cornerBall ι (EuclideanSpace ℝ (Fin N)) δ),
         IsOpen O ∧ x ∈ O ∧ O ⊆ U ∧ ∀ ρ : O, τ x ≤ τ ρ ∧ ∀ u, τ x ≤ u →
-          (τ ρ ≤ u ↔ ∀ g, 0 < (χ ρ : ({u : S // τ x ⋖ u} → ℝ) × EuclideanSpace ℝ (Fin N)).1 g →
-            g.val ≤ u)) :
+          (τ ρ ≤ u ↔ ∀ i, 0 < (χ ρ : (ι → ℝ) × EuclideanSpace ℝ (Fin N)).1 i →
+            (σ i).val ≤ u)) :
     IsCornerChartedOn τ U n := by
   intro x hx
-  obtain ⟨hfin, N, hN, O, δ, χ, hO, hxO, hOU, hτ⟩ := h x hx
-  obtain ⟨e, he, hτe⟩ :=
-    exists_cornerChart_of_homeomorph_cornerBall (Equiv.refl _) hO hxO χ hτ
-  exact ⟨hfin, N, hN, e, he ▸ hxO, he ▸ hOU, hτe⟩
+  obtain ⟨ι, _, σ, N, hN, O, δ, χ, hO, hxO, hOU, hτ⟩ := h x hx
+  obtain ⟨e, he, hτe⟩ := exists_cornerChart_of_homeomorph_cornerBall σ hO hxO χ hτ
+  exact ⟨.of_equiv ι σ, N, hN, e, he ▸ hxO, he ▸ hOU, hτe⟩
+
 
 end CornerBall
 
