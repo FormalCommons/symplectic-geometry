@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.Topology.Circle.Loop
 public import TauCeti.Topology.Circle.Degree
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Map
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Complex
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Complex.Basic
 
 /-!
 # The boundary degree of a circle-valued map

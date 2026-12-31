@@ -263,7 +263,8 @@ theorem stalkAction_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
     (orientationSheafEquivariantStructure k I ρ).stalkAction hg =
       orientationSheafStalkEndOfHomeomorph k I (ρ g) x hg := by
   rw [EquivariantStructure.stalkAction_def, orientationSheafEquivariantStructure_iso,
-    orientationSheafStalkEndOfHomeomorph_def, orientationSheafStalkIsoOfHomeomorph_def]
+    orientationSheafStalkEndOfHomeomorph_def, orientationSheafStalkIsoOfHomeomorph_def,
+    TopCat.Sheaf.stalkIsoOfHomeomorph_def]
   -- `rfl`: the two sides differ only in the identifications `eqToHom` of stalks that follow the
   -- stalk isomorphism: one goes from the stalk at `TopCat.actionHom ρ g x` to that at `x`, the
   -- other from the stalk at `(TopCat.isoOfHomeo (ρ g)).hom x` through that at `ρ g x`, points all
@@ -284,7 +285,7 @@ theorem stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom {G
       (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I I rfl (ρ g) x).hom := by
   rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
 orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
-    orientationSheafEquivariantStructure_iso, Iso.trans_hom]
+    orientationSheafEquivariantStructure_iso, TopCat.Sheaf.stalkIsoOfHomeomorph_def, Iso.trans_hom]
   -- `exact`: the `eqToHom` that remains identifies the stalks at `(TopCat.isoOfHomeo (ρ g)).hom x`
   -- and at `ρ g x`, points equal by unfolding; rewriting it away gives a motive that is not type
   -- correct, as in `stalkAction_orientationSheafEquivariantStructure`
