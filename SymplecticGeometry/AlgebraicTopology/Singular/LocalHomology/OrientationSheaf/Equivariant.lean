@@ -317,7 +317,9 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
     orientationSheafEquivariantStructure_iso]
   -- `TopCat.Sheaf.forget` is the inclusion `ObjectProperty.ι` of sheaves into presheaves
   simp only [Functor.mapIso_inv, TopCat.Sheaf.forget, ObjectProperty.ι_map]
-  rw [← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def,
+    orientationSheafPushforwardIsoOfHomeomorph_def,
+    ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k
       I I (σ g)]
   -- `refine`: the transport along `ρ (π g)` is followed by a morphism out of the preimage under
   -- `actionHom (ρ.comp π) g`, which is the map of `ρ (π g)` but not reducibly, so `rw` cannot

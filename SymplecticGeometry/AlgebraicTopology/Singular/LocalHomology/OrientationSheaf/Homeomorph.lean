@@ -76,7 +76,8 @@ continuous map (`orientationSheafPushforwardIsoOfHomeomorph_def`,
 `orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph`); with the
 identification `TopCat.Sheaf.pushforwardEq` of the pushforwards along `(TopCat.isoOfHomeo φ).hom`
 and `TopCat.ofHom φ.toContinuousMap` in front, the first holds without unfolding
-(`orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp`). For
+(`orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp`), and on germs
+the inverses agree (`orientationSheafPushforwardIsoOfHomeomorph_inv_hom_app_comp_germ`). For
 `f : M ≃ₜ N` and `g : N ≃ₜ P`, the transport along `f.trans g` is the pushforward along `g` of the
 transport along `f` followed by the transport along `g`, once the pushforward along `f.trans g` is
 identified with the iterated one by `TopCat.Sheaf.pushforwardCompIsoOfEq`
@@ -504,6 +505,27 @@ theorem orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_
   -- `TopCat.ofHom φ.toContinuousMap`, which are equal by unfolding, so it is an identity; this
   -- lemma states that equality once, so that its uses need no unfolding
   exact (Category.id_comp _).symm
+
+/-- On germs, the inverse of `orientationSheafPushforwardIsoOfHomeomorph` is the inverse of
+`orientationSheafPushforwardIsoOfIsHomeomorph` for the underlying continuous map: for an open set
+`V` of `N` and a point `x` of `M` with `φ x ∈ V`, both send a section of `𝔬_N` over `V` to the
+same germ at `x`, taken over `φ⁻¹ V` written as the preimage under `(TopCat.isoOfHomeo φ).hom` on
+the left and under `TopCat.ofHom φ.toContinuousMap` on the right. -/
+theorem orientationSheafPushforwardIsoOfHomeomorph_inv_hom_app_comp_germ (φ : M ≃ₜ N)
+    (V : Opens N) (x : M) (hx : φ x ∈ V) :
+    (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).inv.hom.app (Opposite.op V) ≫
+        (orientationSheaf k M I).presheaf.germ
+          ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj V) x
+          hx =
+      (orientationSheafPushforwardIsoOfIsHomeomorph k I I' φ.toContinuousMap
+          φ.isHomeomorph).inv.hom.app (Opposite.op V) ≫
+        (orientationSheaf k M I).presheaf.germ
+          ((Opens.map (TopCat.ofHom φ.toContinuousMap)).obj V) x hx := by
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `rfl`: the germs are taken over the preimages of `V` under `(TopCat.isoOfHomeo φ).hom` and
+  -- `TopCat.ofHom φ.toContinuousMap`, which are equal by unfolding `TopCat.isoOfHomeo`; this
+  -- lemma states that equality once, so that its uses need no unfolding
+  rfl
 
 /-- **The transport commutes with a change of models.** For equal models `I₁ = I₂` of `M` and
 `I₁' = I₂'` of `N` and a homeomorphism `φ : M ≃ₜ N`, the transport along `φ` for the models `I₁`,

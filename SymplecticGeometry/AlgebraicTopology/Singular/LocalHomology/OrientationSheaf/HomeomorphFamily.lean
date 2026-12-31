@@ -32,9 +32,12 @@ The same holds for the comparison
 read after the unit of the adjunction between pullback and pushforward along `h t`
 (`SymplecticGeometry.eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ_eq`),
 and for its form `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` on spaces charted on
-`HalfSpaceOrSelf m`. For a homeomorphism, that composite is the inverse of the transport
-(`pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app`), so
-the statement is the one above, for the family `h` itself.
+`HalfSpaceOrSelf m`. For a homeomorphism, that composite is the inverse of the transport of the
+underlying continuous map
+(`pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app`),
+which has the same germs as the inverse of the transport
+(`orientationSheafPushforwardIsoOfHomeomorph_inv_hom_app_comp_germ`), so the statement is the one
+above, for the family `h` itself.
 
 The first step is the case of a point `x` of the interior `M°`
 (`eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq_of_mem_interior`). Its
@@ -240,14 +243,16 @@ theorem eventually_unit_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_germ
   filter_upwards [eventually_orientationSheafPushforwardIsoOfHomeomorph_inv_app_germ_eq k I h hh V
     x t₀ hx] with t ⟨hxt, hgerm⟩
   refine ⟨hxt, ?_⟩
-  -- a term: the germs are taken over `(h t)⁻¹ V`, written with `TopCat.ofHom (h t)` on the left
-  -- and with `TopCat.isoOfHomeo (h t)` in `hgerm`, which agree only by unfolding
-  refine (Category.assoc _ _ _).symm.trans (Eq.trans ?_ (Category.assoc _ _ _))
-  exact (eq_whisker
-    (pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k I I
-      (h t) V) _).trans (hgerm.trans (eq_whisker
-      (pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k I I
-        (h t₀) V) _).symm)
+  rw [orientationSheafPushforwardIsoOfHomeomorph_inv_hom_app_comp_germ,
+    orientationSheafPushforwardIsoOfHomeomorph_inv_hom_app_comp_germ,
+    ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k I I
+      (h t) V,
+    ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k I I
+      (h t₀) V] at hgerm
+  -- not `simpa [Category.assoc]`: the goal's morphisms start at `(orientationSheaf k M I).presheaf`
+  -- and those of `hgerm` at `(orientationSheaf k M I).obj`, the same presheaf, so `simp` does not
+  -- reassociate both alike
+  exact (Category.assoc _ _ _).symm.trans (hgerm.trans (Category.assoc _ _ _))
 
 section HalfSpaceOrSelf
 
