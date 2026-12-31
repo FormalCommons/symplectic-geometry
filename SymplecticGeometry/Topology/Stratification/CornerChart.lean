@@ -46,6 +46,8 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.IsCornerChartedOn.isOpen`: a set on which a map is corner charted is open.
 * `SymplecticGeometry.IsCornerChartedOn.mono`: it passes to open subsets of `U`.
 * `SymplecticGeometry.isCornerChartedOn_iUnion`: it passes to unions.
+* `SymplecticGeometry.isCornerChartedOn_of_equiv`: a chart may index its orthant coordinates by
+  any finite type with a bijection onto the covers, reading the covers through that bijection.
 * `SymplecticGeometry.IsCornerChartedOn.prodMap`: for partial orders, the product of two corner
   charted maps is corner charted on the product of the sets, in the sum of the dimensions.
 * `SymplecticGeometry.isCornerChartedOn_const`: a constant map on `ℝⁿ` is corner charted on the
@@ -58,6 +60,11 @@ carry the stratification `τ` to the one of the corner by supports.
   at a point with support `s`, the chart uses all the covers `insert i s`, `i ∉ s`.
 * `SymplecticGeometry.IsCornerChartedOn.congr`: the predicate depends only on the values of the
   map on `U`.
+* `SymplecticGeometry.IsCornerChartedOn.orderIso_comp` and
+  `SymplecticGeometry.isCornerChartedOn_orderIso_comp_iff`: the predicate is unchanged when the
+  poset is replaced by an order isomorphic one, as the change of poset of a cell-like
+  stratification of an implicit atlas
+  (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.comap`) needs.
 * `SymplecticGeometry.IsCornerChartedOn.comp_openPartialHomeomorph`: it pulls back along open
   partial homeomorphisms.
 * `SymplecticGeometry.IsCornerChartedOn.comp_isOpenEmbedding`,
@@ -98,7 +105,7 @@ public section
 
 open Set NNReal
 
-universe u
+universe u v
 
 namespace SymplecticGeometry
 
@@ -157,6 +164,32 @@ theorem isCornerChartedOn_iUnion {ι : Sort*} {τ : Y → S} {U : ι → Set Y} 
   obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h i x hi
   exact ⟨hfin, N, hN, e, hxe, heU.trans (subset_iUnion U i), he⟩
 
+/-- **Charts indexed by an equivalent type.** A map `τ : Y → S` is corner charted on `U` in
+dimension `n` if at every `x ∈ U` there are a finite type `G` with a bijection `φ` onto the covers
+of `τ x`, an `N` with `Nat.card G + N = n`, and an open partial homeomorphism `c` from `Y` to
+`(G → ℝ≥0) × ℝᴺ` whose source contains `x` and lies in `U`, such that for every `y` in the source,
+`τ x ≤ τ y`, and an element `u ≥ τ x` lies above `τ y` exactly when it lies above `φ g` for every
+`g` at which `c y` has a positive coordinate. The chart that `IsCornerChartedOn` asks for is `c`
+followed by the reindexing of the orthant coordinates along `φ`. -/
+theorem isCornerChartedOn_of_equiv {τ : Y → S} {U : Set Y} {n : ℕ}
+    (h : ∀ x ∈ U, ∃ (G : Type v) (_ : Finite G) (φ : G ≃ {u : S // τ x ⋖ u}) (N : ℕ),
+      Nat.card G + N = n ∧ ∃ c : OpenPartialHomeomorph Y ((G → ℝ≥0) × EuclideanSpace ℝ (Fin N)),
+        x ∈ c.source ∧ c.source ⊆ U ∧ ∀ y ∈ c.source, τ x ≤ τ y ∧
+          ∀ u, τ x ≤ u → (τ y ≤ u ↔ ∀ g ∈ Function.support (c y).1, (φ g).val ≤ u)) :
+    IsCornerChartedOn τ U n := by
+  intro x hx
+  obtain ⟨G, _, φ, N, hN, c, hxc, hcU, hc⟩ := h x hx
+  let H := (Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ≥0) φ).prodCongr
+    (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))
+  have hsource : (c.trans H.toOpenPartialHomeomorph).source = c.source := by
+    simp [H]
+  refine ⟨.of_equiv G φ, N, by rw [← Nat.card_congr φ, hN], c.trans H.toOpenPartialHomeomorph,
+    hsource ▸ hxc, hsource ▸ hcU, fun y hy ↦ ?_⟩
+  rw [hsource] at hy
+  refine (hc y hy).imp_right fun hy u hu ↦ (hy u hu).trans ?_
+  rw [← φ.forall_congr_right]
+  simp [H, Homeomorph.piCongrLeft_apply_apply]
+
 section Prod
 
 variable {Y₁ Y₂ S₁ S₂ : Type*} [TopologicalSpace Y₁] [TopologicalSpace Y₂] [PartialOrder S₁]
@@ -171,24 +204,22 @@ orthant coordinates and the Euclidean coordinates regrouped. -/
 theorem IsCornerChartedOn.prodMap {τ₁ : Y₁ → S₁} {τ₂ : Y₂ → S₂} {U₁ : Set Y₁} {U₂ : Set Y₂}
     {n₁ n₂ : ℕ} (h₁ : IsCornerChartedOn τ₁ U₁ n₁) (h₂ : IsCornerChartedOn τ₂ U₂ n₂) :
     IsCornerChartedOn (Prod.map τ₁ τ₂) (U₁ ×ˢ U₂) (n₁ + n₂) := by
+  refine isCornerChartedOn_of_equiv ?_
   rintro ⟨x₁, x₂⟩ ⟨hx₁, hx₂⟩
   obtain ⟨hfin₁, N₁, hN₁, e₁, hxe₁, heU₁, he₁⟩ := h₁ x₁ hx₁
   obtain ⟨hfin₂, N₂, hN₂, e₂, hxe₂, heU₂, he₂⟩ := h₂ x₂ hx₂
   rw [Prod.map_apply]
-  let σ := Prod.sumCovByEquiv (τ₁ x₁, τ₂ x₂)
   -- The chart of the product: the product chart, with its coordinates regrouped.
   let H : (({u // τ₁ x₁ ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin N₁)) ×
       (({u // τ₂ x₂ ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin N₂)) ≃ₜ
-      ({u // (τ₁ x₁, τ₂ x₂) ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin (N₁ + N₂)) :=
+      ({u // τ₁ x₁ ⋖ u} ⊕ {u // τ₂ x₂ ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin (N₁ + N₂)) :=
     (Homeomorph.prodProdProdComm _ _ _ _).trans <| Homeomorph.prodCongr
-      (Homeomorph.sumArrowHomeomorphProdArrow.symm.trans
-        (Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ≥0) σ))
-      EuclideanSpace.finAddEquivProd.symm.toHomeomorph
-  have hH (p) (s) : (H p).1 (σ s) = Sum.elim p.1.1 p.2.1 s :=
-    by simp [H, Homeomorph.prodProdProdComm]
-  refine ⟨Finite.of_equiv _ σ, N₁ + N₂, ?_, (e₁.prod e₂).trans H.toOpenPartialHomeomorph, ?_, ?_,
-    ?_⟩
-  · rw [← Nat.card_congr σ, Nat.card_sum, ← hN₁, ← hN₂]
+      Homeomorph.sumArrowHomeomorphProdArrow.symm EuclideanSpace.finAddEquivProd.symm.toHomeomorph
+  have hH (p) : (H p).1 = Sum.elim p.1.1 p.2.1 := by
+    ext s; simp [H, Homeomorph.prodProdProdComm]
+  refine ⟨_, inferInstance, Prod.sumCovByEquiv (τ₁ x₁, τ₂ x₂), N₁ + N₂, ?_,
+    (e₁.prod e₂).trans H.toOpenPartialHomeomorph, ?_, ?_, ?_⟩
+  · rw [Nat.card_sum, ← hN₁, ← hN₂]
     ring
   · simp [hxe₁, hxe₂]
   · simpa [OpenPartialHomeomorph.prod_source] using prod_mono heU₁ heU₂
@@ -198,10 +229,10 @@ theorem IsCornerChartedOn.prodMap {τ₁ : Y₁ → S₁} {τ₂ : Y₂ → S₂
   obtain ⟨hτ₁, he₁⟩ := he₁ y₁ hy.1
   obtain ⟨hτ₂, he₂⟩ := he₂ y₂ hy.2
   refine ⟨⟨hτ₁, hτ₂⟩, fun u hu ↦ ?_⟩
-  rw [Prod.map_apply, Prod.le_def, he₁ u.1 hu.1, he₂ u.2 hu.2, ← σ.forall_congr_right]
+  rw [Prod.map_apply, Prod.le_def, he₁ u.1 hu.1, he₂ u.2 hu.2]
   simp only [OpenPartialHomeomorph.coe_trans, Homeomorph.toOpenPartialHomeomorph_apply,
     Function.comp_apply, OpenPartialHomeomorph.prod_apply, Function.mem_support, hH, Sum.forall,
-    Sum.elim_inl, Sum.elim_inr, σ, Prod.le_def]
+    Sum.elim_inl, Sum.elim_inr, Prod.le_def]
   refine and_congr (forall₂_congr fun a _ ↦ ?_) (forall₂_congr fun b _ ↦ ?_)
   · rw [Prod.coe_sumCovByEquiv_inl, and_iff_left hu.2]
   · rw [Prod.coe_sumCovByEquiv_inr, and_iff_right hu.1]
@@ -272,11 +303,10 @@ theorem isCornerChartedOn_support (ι : Type*) [Finite ι] (N : ℕ) :
     IsCornerChartedOn (fun y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N) ↦ Function.support y.1)
       univ (Nat.card ι + N) := by
   classical
-  intro x _
+  refine isCornerChartedOn_of_equiv fun x _ ↦ ?_
   set s := Function.support x.1
-  -- The chart keeps the coordinates off `s`, indexed by the covers of `s`, and sends those in
+  -- The chart keeps the coordinates off `s`, which index the covers of `s`, and sends those in
   -- `s` through `ℝ≥0 → ℝ` into the Euclidean factor.
-  let φ := s.covByEquiv
   let e₁ := (Homeomorph.piEquivPiSubtypeProd (· ∈ s) fun _ ↦ ℝ≥0).prodCongr
     (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))
   let e₂ := ((OpenPartialHomeomorph.pi fun _ : {i // i ∈ s} ↦
@@ -286,7 +316,7 @@ theorem isCornerChartedOn_support (ι : Type*) [Finite ι] (N : ℕ) :
   let e₃ := ((Homeomorph.prodComm ({i // i ∈ s} → ℝ) ({i // i ∉ s} → ℝ≥0)).prodCongr
       (Homeomorph.refl (EuclideanSpace ℝ (Fin N)))).trans
     ((Homeomorph.prodAssoc _ _ _).trans
-      ((Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ≥0) φ).prodCongr
+      ((Homeomorph.refl _).prodCongr
         (((Homeomorph.refl _).prodCongr (EuclideanSpace.equiv (Fin N) ℝ).toHomeomorph).trans
           (Homeomorph.sumArrowHomeomorphProdArrow.symm.trans
             ((Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ) (Finite.equivFin _)).trans
@@ -296,21 +326,20 @@ theorem isCornerChartedOn_support (ι : Type*) [Finite ι] (N : ℕ) :
     ext y
     simp [e, e₁, e₂]
   have happly (y : (ι → ℝ≥0) × EuclideanSpace ℝ (Fin N)) (i : {i // i ∉ s}) :
-      (e y).1 (φ i) = y.1 i := by
+      (e y).1 i = y.1 i := by
     simp [e, e₁, e₂, e₃]
-  refine ⟨Finite.of_equiv _ φ, Nat.card ({i // i ∈ s} ⊕ Fin N), ?_, e, ?_, subset_univ _,
-    fun y hy ↦ ?_⟩
+  refine ⟨_, inferInstance, s.covByEquiv, Nat.card ({i // i ∈ s} ⊕ Fin N), ?_, e, ?_,
+    subset_univ _, fun y hy ↦ ?_⟩
   · have hc : Nat.card {i // i ∈ s} + Nat.card ↥sᶜ = Nat.card ι := by
       rw [← Nat.card_sum]; exact Nat.card_congr (Equiv.Set.sumCompl s)
-    rw [← Nat.card_congr φ, Nat.card_sum, Nat.card_eq_fintype_card (α := Fin N), Fintype.card_fin]
+    rw [Nat.card_sum, Nat.card_eq_fintype_card (α := Fin N), Fintype.card_fin]
     omega
   · rw [hsource]
     exact fun i hi ↦ pos_iff_ne_zero.2 (Function.mem_support.1 hi)
   -- The condition on covers, read off the coordinates off `s`.
   rw [hsource] at hy
   refine ⟨fun i hi ↦ Function.mem_support.2 (hy i hi).ne', fun u hsu ↦ ?_⟩
-  rw [← φ.forall_congr_right]
-  simp only [Function.mem_support, happly, φ, Set.coe_covByEquiv_apply]
+  simp only [Function.mem_support, happly, Set.coe_covByEquiv_apply]
   refine ⟨fun h i hi ↦ insert_subset (h (Function.mem_support.2 hi)) hsu, fun h j hj ↦ ?_⟩
   by_cases hjs : j ∈ s
   · exact hsu hjs
@@ -325,6 +354,37 @@ theorem IsCornerChartedOn.congr {τ τ' : Y → S} {U : Set Y} {n : ℕ} (h : Is
   rw [← hτ hx]
   obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h x hx
   exact ⟨hfin, N, hN, e, hxe, heU, fun y hy ↦ hτ (heU hy) ▸ he y hy⟩
+
+section OrderIso
+
+variable {S' : Type*} [Preorder S']
+
+/-- **Change of poset.** If `τ : Y → S` is corner charted on `U` in dimension `n` and
+`e : S ≃o S'` is an order isomorphism, then `e ∘ τ` is corner charted on `U` in dimension `n`.
+At `x`, the covers of `e (τ x)` are the images under `e` of those of `τ x`
+(`apply_covBy_apply_iff`), and the chart is the chart of `τ` with its orthant coordinates
+reindexed along this bijection. -/
+theorem IsCornerChartedOn.orderIso_comp {τ : Y → S} {U : Set Y} {n : ℕ}
+    (h : IsCornerChartedOn τ U n) (e : S ≃o S') : IsCornerChartedOn (e ∘ τ) U n := by
+  refine isCornerChartedOn_of_equiv fun x hx ↦ ?_
+  obtain ⟨hfin, N, hN, c, hxc, hcU, hc⟩ := h x hx
+  refine ⟨_, hfin, e.toEquiv.subtypeEquiv fun u ↦ (apply_covBy_apply_iff e).symm, N, hN, c, hxc,
+    hcU, fun y hy ↦ ?_⟩
+  obtain ⟨hle, hc⟩ := hc y hy
+  refine ⟨e.monotone hle, fun u' hu' ↦ ?_⟩
+  obtain ⟨u, rfl⟩ := e.surjective u'
+  replace hu' : τ x ≤ u := e.le_iff_le.1 hu'
+  simp only [Function.comp_apply, e.le_iff_le, hc u hu', Equiv.subtypeEquiv_apply,
+    OrderIso.coe_toEquiv]
+
+/-- Being corner charted is unchanged by an order isomorphism `e : S ≃o S'` of the poset: `e ∘ τ`
+is corner charted on `U` in dimension `n` exactly when `τ` is. -/
+theorem isCornerChartedOn_orderIso_comp_iff {τ : Y → S} {U : Set Y} {n : ℕ} (e : S ≃o S') :
+    IsCornerChartedOn (e ∘ τ) U n ↔ IsCornerChartedOn τ U n := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.orderIso_comp e⟩
+  exact (h.orderIso_comp e.symm).congr fun y _ ↦ by simp
+
+end OrderIso
 
 section Transport
 

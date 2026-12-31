@@ -68,10 +68,10 @@ are the fibre restrictions of `u` (`eq_relDualClassOf_iff_forall_slice`).
 For a normal orientation `o`, the slices of `relDualClass f hn hdim hf o hr` are therefore the
 fibre restrictions of the canonical Thom class: read through a linear isomorphism `m : Q ≃ ν_x`
 that carries an orientation `ν` of `Q` to `o x`, the slice at `x` is the generator
-`ν.modelThomGenerator hQ` (`singularCohomologyMap_normalSlice_relDualClass`), by the naturality
-of the model generators under linear isomorphisms
-(`Orientation.singularCohomologyMap_modelThomGenerator`), which moves it from the trivialization
-at `x` to `m`.
+`ν.modelThomGenerator hQ` (`singularCohomologyMap_normalSlice_relDualClass`), since the
+canonical Thom class restricted to a fibre and read through any linear isomorphism is the
+generator for the orientation carried along it (`TauCeti.VectorBundleOrientation`'s
+`singularCohomologyMap_complZeroPairIso_hom_comp_fiberThomPairMap_canonicalThomClass`).
 
 For a diffeomorphism `φ : X' ≃ X` and the embedding `f' = φ⁻¹ ∘ f`
 (`f.transDiffeomorph φ.symm`), the triangle `φ ∘ f' = f` (`comp_transDiffeomorph_symm`) has an
@@ -703,19 +703,13 @@ theorem singularCohomologyMap_normalSlice_relDualClass (f : SmoothEmbedding I J 
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   subst hr
-  set e := trivializationAt P (fun x ↦ f.isImmersion.NormalSpace x hn) x
-  have hx : x ∈ e.baseSet := FiberBundle.mem_baseSet_trivializationAt' x
   rw [TopPair.singularCohomologyMap_comp_apply,
     singularCohomologyMap_relDualClass_eq_of_relDualClassOf f hn hdim hf o rfl _ _ _
       ((eq_relDualClassOf_iff_forall_slice f hn hdim hf hΦ _ _).1 rfl x),
-    o.singularCohomologyMap_fiberThomPairMap_canonicalThomClass rfl e hx]
-  have h : ν.map _ (m.trans (e.continuousLinearEquivAt ℝ x hx)).toLinearEquiv =
-      e.mapOrientation _ hx (o x) := by
-    rw [Trivialization.mapOrientation_apply, ← hm, ← Orientation.map_trans,
-      ContinuousLinearEquiv.trans_toLinearEquiv, e.continuousLinearEquivAt_toLinearEquiv ℝ]
-  rw [← Orientation.singularCohomologyMap_modelThomGenerator _ ν hQ rfl, h,
-    ContinuousLinearEquiv.complZeroPairIso_trans, Iso.trans_hom,
-    TopPair.singularCohomologyMap_comp_apply]
+    ← TopPair.singularCohomologyMap_comp_apply,
+    o.singularCohomologyMap_complZeroPairIso_hom_comp_fiberThomPairMap_canonicalThomClass rfl hQ m,
+    ← hm, ← Orientation.map_trans, ContinuousLinearEquiv.toLinearEquiv_symm,
+    LinearEquiv.self_trans_symm, Orientation.map_refl, Equiv.refl_apply]
 
 end Independence
 

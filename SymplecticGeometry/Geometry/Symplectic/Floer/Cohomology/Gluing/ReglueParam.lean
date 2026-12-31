@@ -147,6 +147,12 @@ theorem radiusTwoDiscs_branchScale :
 theorem branchScale_pos : 0 < x.branchScale α :=
   (x.exists_radiusTwoDiscs_centeredCoord_mul_dilation α).choose_spec.2
 
+/-- The square of the rescaling factor of the branch coordinates of a datum, as a complex
+number, is nonzero. -/
+theorem branchScale_sq_ne_zero : ((x.branchScale α : ℂ) ^ 2) ≠ 0 := by
+  have := x.branchScale_pos α
+  positivity
+
 /-- The rescaled centred coordinate of the segment of `α` at a branch, as an invertible
 matrix. -/
 private def branchMatrix (e : (x.markedSegment α).Flag × Bool) : GL (Fin 2) ℂ :=
@@ -218,6 +224,15 @@ theorem domainBranch_def (e : (α.val.2.chart.fibre (x.b α)).Flag × Bool) :
     x.domainBranch α e =
       (((x.φ α).toIso.branchEquiv.symm e).1.val, ((x.φ α).toIso.branchEquiv.symm e).2) :=
   serreGraphRestrictHom_mapE _ _ _
+
+/-- For a flag `f` of the segment of `α`, the branches of the domain under the image of `f` by
+`x.φ α` lie at the flag `f` of `x.domain`. -/
+@[simp]
+theorem fst_domainBranch_edgeEquiv
+    (f : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).Flag) (b : Bool) :
+    (x.domainBranch α ((x.φ α).toIso.edgeEquiv f, b)).1 = f.val := by
+  rw [domainBranch_def, ← Iso.branchEquiv_symm, Iso.fst_branchEquiv, Iso.edgeEquiv_symm,
+    Equiv.symm_apply_apply]
 
 /-- **The gluing parameters of a datum, from plain data.** For break parameters `a` and node
 parameters `t` of `x.domain`, the parameter at a flag `f` of the curve over `x.b α` is

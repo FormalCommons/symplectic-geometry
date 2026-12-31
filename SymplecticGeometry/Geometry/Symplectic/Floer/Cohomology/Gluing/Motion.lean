@@ -8,7 +8,6 @@ module
 public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.CutoffTranslation.OnePoint
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 
 /-!
@@ -331,9 +330,7 @@ theorem eventually_forall_norm_motionDisplacement_lt_nearZero {ε : ℝ} (hε : 
   refine eventually_all.2 fun v ↦ eventually_all.2 fun i ↦ ?_
   have ht : Tendsto (fun g : x.GluingParam ↦ x.domain.stratumPoint g.y i) (nearZero x)
       (𝓝 (x.motionCenter v i : OnePoint ℂ)) := by
-    have hc := ((x.domain.continuous_stratumPoint (i : x.domain.Flag × Bool ⊕ Fin 2)).tendsto
-      0).comp (tendsto_y_nearZero x)
-    rwa [StableCurve.TreeCurve.stratumPoint_zero, specialPoint_eq_motionCenter] at hc
+    simpa [specialPoint_eq_motionCenter] using tendsto_stratumPoint_nearZero x i
   obtain ⟨w, hev, hw⟩ := OnePoint.exists_tendsto_of_tendsto_coe ht
   filter_upwards [hev, hw (ball_mem_nhds _ hε)] with g h1 h2
   rw [motionDisplacement_of_stratumPoint_eq_coe h1, ← dist_eq_norm]

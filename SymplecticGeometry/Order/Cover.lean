@@ -8,7 +8,7 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Cover
 import SymplecticGeometry.Data.Set.CovBy
-import TauCeti.Order.Interval.Set.OrdConnected
+import SymplecticGeometry.Order.Interval.Set.CovBy
 
 /-!
 # Counting covers in a boolean upper interval
@@ -29,15 +29,12 @@ correspond under `φ` to those of `φ s`, which add one element of `T` not in `�
 theorem OrderIso.natCard_covBy_add_ncard {S T : Type*} [Preorder S] [Finite T] {x s : S}
     (hxs : x ≤ s) (φ : Ici x ≃o Set T) :
     Nat.card {u : S // s ⋖ u} + (φ ⟨s, hxs⟩).ncard = Nat.card T := by
-  -- The covers of `s` are those of `φ s` under `φ`.
+  -- The covers of `s` lie in `Ici x` and are its covers there, and `φ` sends those to the covers
+  -- of `φ s`.
   have e : {u : S // s ⋖ u} ≃ {B : Set T // φ ⟨s, hxs⟩ ⋖ B} :=
-    { toFun := fun u ↦ ⟨φ ⟨u, hxs.trans u.property.le⟩, by
-        rw [apply_covBy_apply_iff φ, ← Set.OrdConnected.coe_covBy_coe]; exact u.property⟩
-      invFun := fun B ↦ ⟨φ.symm B, by
-        have hB : φ ⟨s, hxs⟩ ⋖ φ (φ.symm B) := by rw [φ.apply_symm_apply]; exact B.property
-        rwa [apply_covBy_apply_iff φ, ← Set.OrdConnected.coe_covBy_coe] at hB⟩
-      left_inv := fun u ↦ by simp
-      right_inv := fun B ↦ by simp }
+    (Equiv.subtypeEquivRight fun _ ↦ ⟨fun h ↦ ⟨h, hxs.trans h.le⟩, And.left⟩).trans <|
+      (OrdConnected.covByEquiv ⟨s, hxs⟩).symm.trans <|
+        φ.toEquiv.subtypeEquiv fun _ ↦ (apply_covBy_apply_iff φ).symm
   rw [Nat.card_congr e, Set.natCard_covBy, add_comm, ncard_add_ncard_compl]
 
 end
