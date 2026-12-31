@@ -50,10 +50,14 @@ def uliftUnitToRestrictScalarsMax {R : Type u} {S : Type max u v} [Ring R] [Ring
       map_smul' r x := by simp; rfl }
 
 /-- `ModuleCat.uliftUnitToRestrictScalarsMax f` sends `x` to `f x.down`. -/
+-- The types of the coercion are given as `simp` reduces them before it tries post-lemmas: at
+-- the types with `ModuleCat.of` objects that elaboration gives, the lemma would never fire. The
+-- equation is at the reduced type, so that `simp` closes it once both sides agree.
 @[simp]
 lemma uliftUnitToRestrictScalarsMax_apply {R : Type u} {S : Type max u v} [Ring R] [Ring S]
     (f : R →+* S) (x : ULift.{v} R) :
-    uliftUnitToRestrictScalarsMax f x = (f x.down : S) :=
+    @Eq S (DFunLike.coe (F := ULift.{v} R →ₗ[R] (restrictScalars.{max u v} f).obj (of S S))
+      (uliftUnitToRestrictScalarsMax f).hom x) (f x.down) :=
   (rfl)
 
 /-- For rings in one universe, `ModuleCat.uliftUnitToRestrictScalarsMax` is Tau Ceti's
@@ -101,14 +105,15 @@ def uliftIntCastToRestrictScalars (R : Type (max u v)) [Ring R] :
   uliftUnitToRestrictScalarsMax.{u, v} (ULift.intCastRingHom R)
 
 /-- `ModuleCat.uliftIntCastToRestrictScalars R` sends `x` to `(x.down.down : R)`. -/
+-- The equation is at `R`, not at the carrier of the restriction of scalars, which `simp` does
+-- not reduce: at that carrier, `simp` would rewrite the left side but not close `a = a`.
 @[simp]
 lemma uliftIntCastToRestrictScalars_apply (R : Type (max u v)) [Ring R]
     (x : ULift.{v} (ULift.{u} ℤ)) :
-    uliftIntCastToRestrictScalars R x = (x.down.down : R) :=
+    @Eq R (uliftIntCastToRestrictScalars R x) (x.down.down : R) :=
   -- `ModuleCat.uliftIntCastToRestrictScalars R` is `ModuleCat.uliftUnitToRestrictScalarsMax` with
-  -- its source written as the universe lift of `ULift ℤ`, whose carrier is `ULift (ULift ℤ)`;
-  -- `ULift.ringEquiv` is `ULift.down`, which Mathlib states by no lemma.
-  (uliftUnitToRestrictScalarsMax_apply (ULift.intCastRingHom R) x).trans (by simp; rfl)
+  -- its source written as the universe lift of `ULift ℤ`, whose carrier is `ULift (ULift ℤ)`.
+  (uliftUnitToRestrictScalarsMax_apply (ULift.intCastRingHom R) x).trans (by simp)
 
 end ModuleCat
 
