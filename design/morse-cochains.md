@@ -290,7 +290,9 @@ chooses, and its issue fixes this list when it does:
   $W^s(q)$, an orientation of the quotient of `TangentSpace 𝓘(ℝ, E) z` by
   the tangent space of $W^s(q)$, with the same properties; this is the
   coorientation through which point 2 of #17663 orients the trajectory
-  spaces;
+  spaces: `stableCoorientation`, with `stableCoorientation_neg`,
+  `stableCoorientation_self` and `stableCoorientation_negGradientFlow`, in
+  `Gradient/Orientation/Stable.lean`;
 - (c) for `hX : IsAdaptedPseudoGradient f (-mgradient 𝓘(ℝ, E) f)` and
   `𝔬 : TauCeti.MorseOrientation f (-mgradient 𝓘(ℝ, E) f)`: at a point of
   $W^u(p)$, the orientation of (a) for the orientation of
@@ -306,13 +308,13 @@ If #17663 gives these in another form, this file adapts, and its issue
 corrects the lines above. Then, for critical points `p`, `q`, orientations
 `op`, `oq` and a point `z` of $W^u(p)\cap W^s(q)$ with `ind p = ind q + 1`:
 
-- `weberSign g hf op oq z : ℤ`: the `Orientation.linearMapSign` of
+- `weberSign g hf hp hq op oq hpq hz : ℤ`, for `hz : z ∈ W^u(p) ∩ W^s(q)`: the `Orientation.linearMapSign` of
   $v\mapsto(-df_z(v),[v])$ from $T_zW^u(p)$, oriented by (a), to
   $\mathbb R\times T_zM/T_zW^s(q)$, oriented by the standard orientation
   of $\mathbb R$ and (b) (`Orientation.prod`). Since $df_z(-\nabla f)<0$,
   the flow direction comes first: this is Weber's sign. `weberSign_def`,
   `weberSign_eq_one_or_eq_neg_one` (under `IsMorseSmaleGradient`, by
-  `Gradient/Transversality.lean`), `weberSign_neg_left`,
+  `IsMorseSmaleGradient.bijective_negGradientTrajectoryComparison`), `weberSign_neg_left`,
   `weberSign_neg_right`, `weberSign_negGradientFlow` (constant along the
   trajectory).
 - `mescherSign g hf op oq z : ℤ`: orient $T_zW^s(q)$ from (b) and an

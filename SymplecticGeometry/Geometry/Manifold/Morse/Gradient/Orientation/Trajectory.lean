@@ -102,6 +102,8 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 * `exact_inclusion_negGradientTrajectoryComparison`,
   `surjective_negGradientTrajectoryComparison`: the sequence of a
   level slice is short exact;
+* `bijective_negGradientTrajectoryComparison`: when `ind p = ind q + 1`, the comparison map is an
+  isomorphism;
 * `shortExact_unstableSetInterStableSetLevelOrientation`,
   `unstableSetInterStableSetLevelOrientation_eq_iff`,
   `unstableSetInterStableSetLevelOrientation_eq_orientation_iff`: the orientation of a level slice,
@@ -546,6 +548,22 @@ theorem surjective_negGradientTrajectoryComparison (hp : mfderiv 𝓘(ℝ, E) �
     Submodule.coe_inclusion, Submodule.mkQ_apply, LinearMap.zero_apply,
     Submodule.Quotient.mk_eq_zero]
   exact Submodule.span_mono (mtangentConeAt_mono inter_subset_right z) v.property
+
+/-- **In index difference one, the comparison map is an isomorphism.** At a point `z` of
+`W^u(p) ∩ W^s(q)`, for nondegenerate critical points with `ind p = ind q + 1`, the comparison map
+`v ↦ (-df_z v, [v])` is onto, between spaces of the same dimension `ind p`. -/
+theorem bijective_negGradientTrajectoryComparison
+    (hpq : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 1)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
+    Function.Bijective (negGradientTrajectoryComparison g hf p q z) := by
+  have hs := h.surjective_negGradientTrajectoryComparison hf
+    (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
+    (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
+    (by rintro rfl; omega) hz
+  refine ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank ?_).2 hs, hs⟩
+  rw [finrank_span_mtangentConeAt_unstableSet_negGradientFlow g hf hp hz.1,
+    finrank_prod_quotient_span_mtangentConeAt_stableSet g hf hq hz.2]
+  omega
 
 /-- **The sequence of a level slice is exact in the middle.** At a point `z` of the level slice
 `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, for `p ≠ q`, a tangent vector of `W^u(p)` lies in the kernel of the
