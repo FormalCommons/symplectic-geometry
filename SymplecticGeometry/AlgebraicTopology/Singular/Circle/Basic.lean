@@ -11,10 +11,10 @@ public import TauCeti.AlgebraicTopology.Homotopy.Hurewicz.One.Comparison
 public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Chart
 public import TauCeti.Topology.Circle.Degree
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift
+import SymplecticGeometry.Analysis.Normed.Operator.LinearIsometryEquiv
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
 import SymplecticGeometry.Topology.ContinuousMap.Basic
-import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
-import TauCeti.Analysis.InnerProductSpace.TwoDim
 
 /-!
 # The generator of the first homology of the circle
@@ -24,13 +24,14 @@ standard generator of the reduced homology of `TopCat.sphere 1`, which is define
 standard basis of the Euclidean model of the plane. This file reads that generator in `ℂ`: it is
 the generator of the reduced homology of the unit circle of `ℂ` selected by the standard
 orientation `Complex.orientation` (`TauCeti.reducedSingularHomologySphereIsoOfOrientation`),
-carried to `Circle` (`Circle.singularHomologyOneIso_inv_eq_complexOrientation`). The
-identification of `TopCat.sphere 1` with `Circle` is induced by the linear isometry from the
-Euclidean model to `ℂ` that sends the standard basis to `1, I` (the inverse of Mathlib's
-`Complex.isometryOfOrthonormal` for the standard basis, which agrees with Tau Ceti's
-`TauCeti.euclideanULiftComplexEquiv`), which carries the standard orientation of the model to
-`Complex.orientation` (`Complex.map_isometryOfOrthonormal_symm_orientation`), and oriented
-sphere generators are natural under orientation-preserving linear isometries
+carried to `Circle` (`Circle.singularHomologyOneIso_inv_eq_complexOrientation`). This is the case
+`w = 0` of `Circle.uliftSingularHomologyOneIso_inv_eq_complexOrientation`
+(`SymplecticGeometry/AlgebraicTopology/Singular/Circle/ULift.lean`), whose isomorphism agrees with
+`Circle.singularHomologyOneIso` up to `Homeomorph.ulift`
+(`Circle.singularHomologyOneIso_eq_uliftSingularHomologyOneIso`). The isometry
+`LinearIsometryEquiv.ulift : ULift ℂ ≃ₗᵢ[ℝ] ℂ` carries the orientation of `ULift ℂ` used there
+back to `Complex.orientation`, and oriented sphere generators are natural under
+orientation-preserving linear isometries
 (`TauCeti.reducedSingularHomologySphereIsoOfOrientation_hom_naturality`).
 
 So local orientations of `ℂ` (`OpenPartialHomeomorph.localOrientationOfOrientedChart`), which are
@@ -89,37 +90,6 @@ universe u v
 
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{0} C] [Abelian C] (A : C)
 
-/-- The linear isometry from the Euclidean model of the plane to `ℂ` that sends the standard
-basis to `1, I`: the inverse of `Complex.isometryOfOrthonormal` for the standard basis. -/
-private def modelEquiv : EuclideanSpace ℝ (ULift.{0} (Fin 2)) ≃ₗᵢ[ℝ] ℂ :=
-  (Complex.isometryOfOrthonormal
-    ((EuclideanSpace.basisFun (ULift.{0} (Fin 2)) ℝ).reindex Equiv.ulift)).symm
-
-/-- `modelEquiv` is `TauCeti.euclideanULiftComplexEquiv` as a function. -/
-private lemma modelEquiv_apply (x : EuclideanSpace ℝ (ULift.{0} (Fin 2))) :
-    modelEquiv x = euclideanULiftComplexEquiv x := by
-  simp [modelEquiv, Complex.isometryOfOrthonormal_symm_apply]
-
-/-- The map from `TopCat.sphere 1` to `Circle` of `sphereOneIsoCircleUnlifted` is the
-homeomorphism `diskBoundaryHomeomorph` with the unit circle of the Euclidean model, followed by
-`modelEquiv` and the identification of the unit circle of `ℂ` with `Circle`. -/
-private lemma sphereOneIsoCircleUnlifted_hom_eq :
-    sphereOneIsoCircleUnlifted.hom =
-      TopCat.ofHom (diskBoundaryHomeomorph.{0} 2).toHomotopyEquiv.toFun ≫
-        TopCat.ofHom ⟨modelEquiv.toLinearIsometry.unitSphereMap,
-          modelEquiv.toLinearIsometry.continuous_unitSphereMap⟩ ≫
-        TopCat.ofHom homeomorphSphere.symm.toContinuousMap := by
-  ext x
-  -- The right side is a composite of continuous maps evaluated at `x`.
-  change _ = ((homeomorphSphere.symm
-    (modelEquiv.toLinearIsometry.unitSphereMap (diskBoundaryHomeomorph.{0} 2 x)) : Circle) : ℂ)
-  rw [sphereOneIsoCircleUnlifted_hom_apply, coe_homeomorphSphere_symm_apply,
-    LinearIsometry.coe_unitSphereMap_apply, EuclideanSpace.coe_sphereHomeomorphCircle_apply,
-    LinearIsometryEquiv.coe_toLinearIsometry]
-  -- `x` is a point of `TopCat.sphere 1`, which is `TopCat.diskBoundary 2` only after unfolding.
-  erw [coe_diskBoundaryHomeomorph_apply]
-  simp [modelEquiv_apply]
-
 /-- **The generator of `H₁(Circle)` is the oriented generator of the unit circle of `ℂ`.** The
 inverse of `Circle.singularHomologyOneIso` is the generator of the reduced homology of the unit
 circle of `ℂ` selected by the standard orientation `Complex.orientation`, read in unreduced
@@ -131,34 +101,30 @@ theorem singularHomologyOneIso_inv_eq_complexOrientation :
         (reducedSingularHomologyι A 1).app _ ≫
           ((singularHomologyFunctor C 1).obj A).map
             (TopCat.ofHom homeomorphSphere.symm.toContinuousMap) := by
-  have hφ := reducedSingularHomologySphereIsoOfOrientation_hom_naturality A _ Complex.orientation
-    modelEquiv (Complex.map_isometryOfOrthonormal_symm_orientation _)
-    (finrank_euclideanSpace_ulift_fin 2)
+  -- `LinearIsometryEquiv.ulift` carries the orientation of `ℂ` lifted to `ULift ℂ` back to
+  -- `Complex.orientation`, so it relates the two oriented generators.
+  have hφ := reducedSingularHomologySphereIsoOfOrientation_hom_naturality A
+    (Complex.orientation.map (Fin 2)
+      (ContinuousLinearEquiv.ulift : ULift.{0} ℂ ≃L[ℝ] ℂ).symm.toLinearEquiv)
+    Complex.orientation (LinearIsometryEquiv.ulift ℝ ℂ)
+    (by rw [ContinuousLinearEquiv.toLinearEquiv_symm, ← Orientation.map_symm]
+        exact Equiv.apply_symm_apply _ _)
+    (finrank_ulift.trans Complex.finrank_real_complex)
   dsimp only at hφ
-  rw [reducedSingularHomologySphereIsoOfOrientation_eq A _ (finrank_euclideanSpace_ulift_fin 2)
-    _ rfl] at hφ
-  have hsphere : (reducedSingularHomologyTopCatSphereIso A 1).inv ≫
-      (reducedSingularHomologyFunctor A 1).map
-        (TopCat.ofHom (diskBoundaryHomeomorph.{0} 2).toHomotopyEquiv.toFun) ≫
-      (reducedSingularHomologyFunctor A 1).map
-        (TopCat.ofHom ⟨modelEquiv.toLinearIsometry.unitSphereMap,
-          modelEquiv.toLinearIsometry.continuous_unitSphereMap⟩) =
-      (reducedSingularHomologySphereIsoOfOrientation A Complex.orientation
-          Complex.finrank_real_complex).inv := by
-    rw [← cancel_mono (reducedSingularHomologySphereIsoOfOrientation A Complex.orientation
-      Complex.finrank_real_complex).hom, Iso.inv_hom_id, Category.assoc, Category.assoc, hφ]
-    -- `reducedSingularHomologyTopCatSphereIso_hom` is stated on `TopCat.sphere 1`, whose maps out
-    -- of it are written on `TopCat.diskBoundary 2` here, so it is applied by transport.
-    exact (reducedSingularHomologyTopCatSphereIso_hom A 1 ▸
-      (reducedSingularHomologyTopCatSphereIso A 1).inv_hom_id :)
-  rw [singularHomologyOneIso_inv, sphereOneIsoCircleUnlifted_hom_eq, ← hsphere]
-  -- The source of the composite is `TopCat.sphere 1` on one side and `TopCat.diskBoundary 2` on
-  -- the other, which agree only after unfolding; hence `erw` and the closing `rfl`.
-  erw [Functor.map_comp, Functor.map_comp]
-  simp only [Category.assoc]
-  erw [(reducedSingularHomologyι A 1).naturality_assoc,
-    (reducedSingularHomologyι A 1).naturality_assoc]
-  rfl
+  rw [← Iso.eq_comp_inv, ← Iso.inv_comp_eq] at hφ
+  have hmap : TopCat.ofHom uliftHomeomorphSphere.{0}.symm.toContinuousMap ≫
+      (TopCat.isoOfHomeo Homeomorph.ulift).hom =
+      TopCat.ofHom ⟨(LinearIsometryEquiv.ulift ℝ ℂ).toLinearIsometry.unitSphereMap,
+          (LinearIsometryEquiv.ulift ℝ ℂ).toLinearIsometry.continuous_unitSphereMap⟩ ≫
+        TopCat.ofHom homeomorphSphere.symm.toContinuousMap := by
+    ext x
+    simp [Homeomorph.ulift]
+  rw [singularHomologyOneIso_eq_uliftSingularHomologyOneIso, Iso.trans_inv,
+    uliftSingularHomologyOneIso_inv_eq_complexOrientation, ← hφ]
+  simp only [Functor.mapIso_inv, Iso.symm_inv, Category.assoc]
+  rw [← (reducedSingularHomologyι A 1).naturality_assoc,
+    ← (reducedSingularHomologyι A 1).naturality, ← Functor.map_comp_assoc, hmap,
+    Functor.map_comp_assoc, (reducedSingularHomologyι A 1).naturality]
 
 
 /-! ### The class of the counterclockwise loop -/
