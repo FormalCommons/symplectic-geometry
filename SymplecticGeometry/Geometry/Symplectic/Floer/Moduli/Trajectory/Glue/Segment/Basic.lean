@@ -93,13 +93,13 @@ the marks that `TrajectoryDomain.segmentSmoothingIso` takes. -/
 theorem restrictIncl_glueSmoothingSegmentMarking_point (l : Fin 2) :
     (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).restrictIncl _
         ((glueSmoothingSegmentMarking h ha hks hks' hk).point l) =
-      ⟨(D.toTreeCurve.smoothingComponentEquiv _ h D.eq_of_det_specialVector_eq_zero).symm
-          (D.data.contractClass _ ((D.segmentMarking hk).point l).1.val),
-        D.toTreeCurve.smoothingMoebius D.centeredCoord (D.glueParam a t)
-            ((D.segmentMarking hk).point l).1.val •
+      D.toTreeCurve.smoothingNormalizationMap (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero
+        ⟨((D.segmentMarking hk).point l).1.val,
           OnePoint.ofHomogeneous ((D.segment k k' hk).specialVector (.inr l))⟩ := by
   apply EquivLike.injective (glueSmoothingIso h ha)
-  rw [glueSmoothingIso_restrictIncl_glueSmoothingSegmentMarking_point, glueSmoothingIso_mk,
+  rw [TreeCurve.smoothingNormalizationMap_def,
+    glueSmoothingIso_restrictIncl_glueSmoothingSegmentMarking_point, glueSmoothingIso_mk,
     Equiv.apply_symm_apply]
   obtain ⟨q, hq, hqv⟩ := exists_restrictIncl_segmentMarking_point_eq_specialPoint hk l
   have hv : ((D.segmentMarking hk).point l).1.val = (D.marking.specialPoint q).1 := by

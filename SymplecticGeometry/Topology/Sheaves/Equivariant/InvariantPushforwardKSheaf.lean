@@ -243,9 +243,9 @@ theorem toKPresheafPushforwardIso_hom_app_mem_kInvariantSubmodule_iff (K : Compa
     (x : (Presheaf.toKPresheaf ((Sheaf.pushforward _ p).obj F).obj).obj (op K)) :
     (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom.app (op K) x ∈
         e.kInvariantSubmodule p hp hpp K ↔
-      x ∈ Sheaf.kFixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp)
-        K := by
-  rw [mem_kInvariantSubmodule_iff, Sheaf.mem_kFixedPointsSubmodule_iff]
+      x ∈ (Presheaf.toKPresheaf ((Sheaf.pushforward _ p).obj F).obj).fixedSubmodule
+        (fun g ↦ Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g)) (op K) := by
+  rw [mem_kInvariantSubmodule_iff, Functor.mem_fixedSubmodule_iff]
   refine forall_congr' fun g ↦ ?_
   rw [← toKPresheafPushforwardIso_hom_app_toKPresheafFunctorMap_app_apply]
   exact (ConcreteCategory.bijective_of_isIso
@@ -254,9 +254,9 @@ theorem toKPresheafPushforwardIso_hom_app_mem_kInvariantSubmodule_iff (K : Compa
 /-- Tau Ceti's identification `TopCat.Presheaf.toKPresheafPushforwardIso` maps the germs of
 `p_* F` along `K` that every `g` fixes onto the germs of `F` along `p⁻¹(K)` that every `g`
 fixes. -/
-theorem map_kFixedPointsSubmodule_toKPresheafPushforwardIso (K : Compacts X) :
-    (Sheaf.kFixedPointsSubmodule ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp)
-        K).map
+theorem map_fixedSubmodule_toKPresheafPushforwardIso (K : Compacts X) :
+    ((Presheaf.toKPresheaf ((Sheaf.pushforward _ p).obj F).obj).fixedSubmodule
+        (fun g ↦ Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g)) (op K)).map
       ((Presheaf.toKPresheafPushforwardIso p hpp F.obj).app (op K)).toLinearEquiv.toLinearMap =
       e.kInvariantSubmodule p hp hpp K := by
   ext x
@@ -275,7 +275,7 @@ noncomputable def kFixedPointsFunctorPushforwardIso :
       e.kInvariantFunctor p hp hpp :=
   NatIso.ofComponents
     (fun K ↦ (((Presheaf.toKPresheafPushforwardIso p hpp F.obj).app K).toLinearEquiv.ofSubmodules
-      _ _ (e.map_kFixedPointsSubmodule_toKPresheafPushforwardIso p hp hpp K.unop)).toModuleIso)
+      _ _ (e.map_fixedSubmodule_toKPresheafPushforwardIso p hp hpp K.unop)).toModuleIso)
     fun f ↦ by
       ext x
       exact Subtype.ext
