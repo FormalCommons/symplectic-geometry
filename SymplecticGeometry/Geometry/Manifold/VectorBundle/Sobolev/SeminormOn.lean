@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Normed.Module.Seminorm.Norm
 public import TauCeti.Analysis.Sobolev.Wkp.Restriction
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.ImageOver
 
 /-!
 # The Sobolev seminorm of a section over an open set
@@ -24,13 +25,15 @@ over `i` and `j` of the `W^{k,p}` norms of the restrictions `TauCeti.Wkp.restric
 It is a seminorm (`Seminorm ℝ`), bounded by the norm (`TauCeti.SobolevSection.seminormOn_le_norm`),
 and it depends only on `w` over `U`: elements whose chart data agree almost everywhere over `U`
 have the same seminorm (`TauCeti.SobolevSection.seminormOn_congr_ae`), in particular elements
-represented by sections that agree on `U` (`TauCeti.SobolevSection.seminormOn_congr`). For
-`U = univ` the parts of the chart images over `U` are the chart images
-(`TauCeti.FiniteBundleAtlas.imageOver_univ`).
+represented by sections that agree on `U` (`TauCeti.SobolevSection.seminormOn_congr`). It grows
+with `U` (`TauCeti.SobolevSection.seminormOn_mono`), and over the whole base it is the norm
+(`TauCeti.SobolevSection.seminormOn_univ`).
+
+The parts `A.imageOver i hU` of the chart images and their basic facts are in
+`SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.ImageOver`.
 
 ## Main definitions
 
-* `TauCeti.FiniteBundleAtlas.imageOver`: the part of a chart image that lies over an open set.
 * `TauCeti.SobolevSection.restrictComponentsL`: the components of a Sobolev section, restricted to
   the parts of the chart images over `U`.
 * `TauCeti.SobolevSection.seminormOn`: the Sobolev seminorm over `U`.
@@ -38,6 +41,8 @@ represented by sections that agree on `U` (`TauCeti.SobolevSection.seminormOn_co
 ## Main results
 
 * `TauCeti.SobolevSection.seminormOn_le_norm`: the seminorm over `U` is at most the norm.
+* `TauCeti.SobolevSection.seminormOn_mono`, `TauCeti.SobolevSection.seminormOn_univ`: it grows
+  with `U`, and over the whole base it is the norm.
 * `TauCeti.SobolevSection.seminormOn_congr_ae`, `TauCeti.SobolevSection.seminormOn_congr`: it
   depends only on the section over `U`.
 -/
@@ -50,51 +55,6 @@ open Bundle MeasureTheory Module Set TopologicalSpace
 open scoped Manifold ENNReal
 
 namespace TauCeti
-
-namespace FiniteBundleAtlas
-
-variable {E : Type*} [TopologicalSpace E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-  {F : Type*} [TopologicalSpace F] {V : M → Type*} [TopologicalSpace (TotalSpace F V)]
-  [∀ x, TopologicalSpace (V x)] [FiberBundle F V] (A : FiniteBundleAtlas E M F V)
-
-/-- The part of the image of chart `i` that lies over an open set `U` of the base: the image under
-the chart of `A.dom i ∩ U`. -/
-def imageOver (i : Fin A.n) {U : Set M} (hU : IsOpen U) : Opens E :=
-  ⟨A.chart i '' (A.dom i ∩ U), (A.chart i).isOpen_image_of_subset_source
-    ((A.isOpen_dom i).inter hU) (inter_subset_left.trans (A.dom_subset_chart_source i))⟩
-
-theorem mem_imageOver {i : Fin A.n} {U : Set M} {hU : IsOpen U} {y : E} :
-    y ∈ A.imageOver i hU ↔ y ∈ A.chart i '' (A.dom i ∩ U) :=
-  Iff.rfl
-
-theorem imageOver_le_image (i : Fin A.n) {U : Set M} (hU : IsOpen U) :
-    A.imageOver i hU ≤ A.image i := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact A.mem_image.2 ⟨x, hx.1, rfl⟩
-
-theorem imageOver_mono (i : Fin A.n) {U U' : Set M} {hU : IsOpen U} {hU' : IsOpen U'}
-    (h : U ⊆ U') : A.imageOver i hU ≤ A.imageOver i hU' :=
-  fun _ ⟨x, hx, hxy⟩ ↦ ⟨x, ⟨hx.1, h hx.2⟩, hxy⟩
-
-@[simp]
-theorem imageOver_univ (i : Fin A.n) : A.imageOver i isOpen_univ = A.image i := by
-  ext y
-  simp [mem_imageOver, mem_image]
-
-/-- The point of the base read at a point of `A.imageOver i hU` lies in `U`. -/
-theorem chart_symm_mem_of_mem_imageOver {i : Fin A.n} {U : Set M} {hU : IsOpen U} {y : E}
-    (hy : y ∈ A.imageOver i hU) : (A.chart i).symm y ∈ U := by
-  obtain ⟨x, hx, rfl⟩ := hy
-  rw [(A.chart i).left_inv (A.dom_subset_chart_source i hx.1)]
-  exact hx.2
-
-/-- Sections that agree on `U` have the same reading in chart `i` over `U`. -/
-theorem coord_eqOn_imageOver {i : Fin A.n} {U : Set M} (hU : IsOpen U) {s t : ∀ x, V x}
-    (h : ∀ x ∈ U, s x = t x) :
-    EqOn (A.coord i s) (A.coord i t) (A.imageOver i hU) := fun y hy ↦ by
-  rw [coord_def, coord_def, h _ (A.chart_symm_mem_of_mem_imageOver hy)]
-
-end FiniteBundleAtlas
 
 namespace SobolevSection
 
@@ -146,6 +106,47 @@ theorem seminormOn_le_norm (w : SobolevSection A μ p k) : seminormOn A μ p k h
     (pi_norm_le_iff_of_nonneg (norm_nonneg w)).2 fun j ↦ ?_
   rw [restrictComponentsL_apply]
   exact (Wkp.norm_restrictL_le _ k _).trans (SectionChartData.norm_component_le w i j)
+
+variable {A μ p k hU} in
+/-- The seminorm over `U` is at most the seminorm over a larger open set `U'`. -/
+theorem seminormOn_mono {U' : Set M} (hU' : IsOpen U') (h : U ⊆ U')
+    (w : SobolevSection A μ p k) : seminormOn A μ p k hU w ≤ seminormOn A μ p k hU' w := by
+  rw [seminormOn_apply, seminormOn_apply]
+  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i ↦
+    (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun j ↦ ?_
+  have hle : A.imageOver i hU ≤ A.imageOver i hU' := A.imageOver_mono i h
+  calc ‖restrictComponentsL A μ p k hU w i j‖
+      = ‖Wkp.restrictL hle k (restrictComponentsL A μ p k hU' w i j)‖ := by
+        rw [restrictComponentsL_apply, restrictComponentsL_apply]
+        exact congrArg norm (Wkp.restrictL_restrictL _ hle k _).symm
+    _ ≤ ‖restrictComponentsL A μ p k hU' w i j‖ := Wkp.norm_restrictL_le hle k _
+    _ ≤ ‖restrictComponentsL A μ p k hU' w‖ :=
+      (norm_le_pi_norm (restrictComponentsL A μ p k hU' w i) j).trans (norm_le_pi_norm _ i)
+
+/-- Over the whole base, the seminorm is the norm of `W^{k,p}(V)`. -/
+@[simp]
+theorem seminormOn_univ (w : SobolevSection A μ p k) :
+    seminormOn A μ p k isOpen_univ w = ‖w‖ := by
+  refine le_antisymm (seminormOn_le_norm A μ p k isOpen_univ w) ?_
+  -- The restriction to an open set equal to the chart image keeps the norm. This is stated for
+  -- a variable set `W`, since the type of the restriction depends on the set.
+  have key (i : Fin A.n) (j : Fin (finrank ℝ F)) : ∀ {W : Opens E} (hW : W ≤ A.image i),
+      W = A.image i → ‖(w : A.sectionChartData.SobolevData μ p k) i j‖ =
+        ‖Wkp.restrictL hW k ((w : A.sectionChartData.SobolevData μ p k) i j)‖ := by
+    rintro _ _ rfl
+    exact congrArg norm (Wkp.restrictL_self k _).symm
+  calc ‖w‖ = ‖(w : A.sectionChartData.SobolevData μ p k)‖ := (Submodule.norm_coe w).symm
+    _ ≤ seminormOn A μ p k isOpen_univ w := by
+      refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦
+        (pi_norm_le_iff_of_nonneg (by positivity)).2 fun j ↦ ?_
+      calc ‖(w : A.sectionChartData.SobolevData μ p k) i j‖
+          = ‖restrictComponentsL A μ p k isOpen_univ w i j‖ :=
+            (key i j _ (A.imageOver_univ i)).trans
+              (congrArg norm (restrictComponentsL_apply A μ p k isOpen_univ w i j).symm)
+        _ ≤ seminormOn A μ p k isOpen_univ w := by
+          rw [seminormOn_apply]
+          exact (norm_le_pi_norm (restrictComponentsL A μ p k isOpen_univ w i) j).trans
+            (norm_le_pi_norm _ i)
 
 variable {A μ p k hU} in
 /-- **The seminorm over `U` depends only on the section over `U`**: if in every chart the chart
