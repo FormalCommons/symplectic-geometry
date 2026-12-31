@@ -2474,7 +2474,61 @@ the regluing clause at `reglueParam` at every node.
 
 **The preglued map** (`Gluing/Pregluing.lean`).
 `Floer.ThickenedTrajectory.pregluedMap x g`, on the punctured glued
-domain, agrees with `x.u` off the necks.
+domain, agrees with `x.u` off the necks, read through the motion of the
+special points below.
+
+*Reading `x.u` on the moved domain.* The glued domain glues
+`g.deformDomain`, whose components and coordinates are those of
+`x.domain` but whose nodes and points of attachment sit at the moved
+positions. Read at the same `(v, z)`, `x.u` does not descend to its
+glued curve when `y ≠ 0`. So `x.u` is first carried along a family of
+diffeomorphisms of the components,
+`Floer.ThickenedTrajectory.GluingParam.domainMotion g hy v` (`Gluing/Domain.lean`),
+of `OnePoint ℂ` for each component `v`:
+
+- `ρ = x.motionRadius > 0` is fixed by `x`: on each component, the open
+  discs of radius `2 ρ` about the finite special points of `x.domain` are
+  pairwise disjoint and contain no extra mark of any datum (the marking
+  of a datum keeps its extra marks off the nodes);
+- the motion is `z ↦ z + Σ_f χ (z - a_f) (a'_f - a_f)`, the sum over the
+  finite flag points `a_f` of `v` with moved positions `a'_f` in
+  `g.deformDomain`, for one smooth bump `χ` (`ContDiffBump` at `0` of
+  radii `ρ` and `2 ρ`); it is Tau Ceti's `LipschitzWith.idAddDiffeomorph`
+  (`Geometry/Manifold/Diffeomorph/Perturbation.lean`) of `ℂ`, equal to the
+  identity off a compact set and so extended by `∞ ↦ ∞`;
+- `hy : g.IsSmallMotion` is the smallness that this needs: every finite
+  flag point stays finite, and `|a'_f - a_f|` is small enough, against
+  `ρ` and the Lipschitz constant of `χ`, that the sum is `K`-Lipschitz with
+  `K < 1`; then also `|a'_f - a_f| < ρ`. It holds eventually along
+  `GluingParam.nearZero` (`GluingParam.eventually_isSmallMotion_nearZero`), by
+  the continuity of `TreeCurve.stratumPoint` at `0` and the argument of
+  the paragraph above that keeps finite flag points finite for `y` near `0`.
+
+Its API: it carries each flag point of `x.domain` to its position in
+`g.deformDomain` (`GluingParam.domainMotion_flagPoint`), so that
+`x.u ∘ (domainMotion g hy)⁻¹` agrees at the two sides of each moved node
+and descends; it is the translation by `a'_f - a_f` on the disc of radius
+`ρ` about `a_f` (`GluingParam.domainMotion_eq_add`), so its inverse is the
+opposite translation on the disc of radius `ρ` about `a'_f`; it is the
+identity off the discs of radius `2 ρ` (`GluingParam.domainMotion_eq_self`),
+hence near the extra marks of the data and near `0` and `∞` of the
+cylinders; it is the identity at `g.y = 0` (`GluingParam.domainMotion_zero`,
+along `deformDomain_zero`); and its inverse is jointly continuous in
+`(g.y, z)` (Tau Ceti's `LipschitzWith.continuous_idAddHomeomorph_symm`) and,
+on the open set of small `y`, jointly smooth
+(`ContDiffOn.parametric_invFunOn`, as in Tau Ceti's
+`LipschitzWith.contDiffAt_idAddSmulHomeomorph_symm`). Off the necks,
+`pregluedMap x g hr hy` at `glueIncl (v, w)` is `x.u (v, (domainMotion g hy v)⁻¹ w)`.
+This fits the coordinates of the paragraph on chart points: in the
+coordinate `w - a'_f` centred at the moved flag point, the preglued map
+near the node is `x.u` in the coordinate `z - a_f` of `x.domain`, so
+the flattening below reads `x.u` as it would at `y = 0` with the same
+node parameter, once the neck
+discs of the node parameters lie in the discs of radius `ρ`, which holds
+for small `τ`. The extra marks stay where they are, so their descent
+through `glueIncl` is unchanged. `pregluedMap` is stated only for `g` with
+`hy`, as `glueDomain` is for `g` with `hr`; the error estimate below
+holds eventually along `nearZero` for all such `hr` and `hy`.
 
 - On the neck of a break, it is read in one periodic family `κ` of Darboux
   charts along the orbit of the break, for both cylinders: the data of
@@ -2570,7 +2624,8 @@ gives what they use:
   `‖dξ₁‖_∞ |μ₁ - μ₂| + |μ₂|^{1 - 2/r} ‖ζ₁ - ζ₂‖ + (‖ζ₁‖ + ‖ζ₂‖) ‖ζ₁ - ζ₂‖`,
   `‖dξ₁‖_∞` taken on fixed compact patches off the necks around the
   marks, for `ζ₁`, `ζ₂` in a ball and a constant both independent of
-  `g` (off the necks `u_g` is `x.u`). With `ζ₁ = 0` it bounds
+  `g` (on those patches `u_g` is `x.u`, since `domainMotion` is the
+  identity near the extra marks). With `ζ₁ = 0` it bounds
   `(H_g - A_g) ζ` by `(|μ|^{1 - 2/r} + ‖ζ‖) ‖ζ‖`, with no derivative
   of `ξ`;
 - `Floer.ThickenedTrajectory.surjective_gluingSectionDeriv_iff`: `D_g` at
@@ -2588,9 +2643,13 @@ gives what they use:
 
 Pardon's family `j_y` is kept for what it moves: the positions `y` of
 the nodes and of the attachment points, special points of the domain
-that never coincide. Tau Ceti's
+that never coincide. The library moves these points in fixed coordinates
+rather than the complex structure on a fixed surface, and
+`GluingParam.domainMotion` of the paragraph on the preglued map relates
+the two: it carries `x.u` to the moved domain. Tau Ceti's
 `Geometry/Manifold/Diffeomorph/PointMotion.lean` is not used on this
-route.
+route: its families come from an existence statement that does not say
+that they are translations near the moved points.
 
 **The uniform right inverse** (`Gluing/RightInverse.lean`).
 `Floer.ThickenedTrajectory.exists_rightInverse_gluingSectionDeriv`: for
@@ -2757,7 +2816,8 @@ The building issues of issue 7, in order; each waits for building issue
 3. `Gluing/ChartPoint.lean`: the chart points, isomorphisms and
    perturbation terms of the glued segments. Waits for 1 and for #28410.
 4. `Gluing/Pregluing.lean`: the preglued map and
-   `tendsto_norm_pregluingError`. Waits for 1, 2 and 3.
+   `tendsto_norm_pregluingError`, with `GluingParam.domainMotion` added
+   to `Gluing/Domain.lean`. Waits for 1, 2 and 3.
 5. `Gluing/Section.lean`: the based section, the mark displacements and
    `surjective_gluingSectionDeriv_iff`. Waits for 4.
 6. `Gluing/RightInverse.lean`: the uniform right inverse. Waits for 5;
