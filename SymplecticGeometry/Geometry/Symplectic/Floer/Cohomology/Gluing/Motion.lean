@@ -40,6 +40,14 @@ the displacements tend to `0` and the special points stay finite
 so that small gluing parameters are small motions
 (`Floer.ThickenedTrajectory.GluingParam.eventually_isSmallMotion_nearZero`).
 
+The norms of the glued domain take a radius `ρ₀` below which the discs about the special points
+of each component are pairwise disjoint, and the later files take `ρ₀ = ρ / 2`, centred at the
+moved positions. Once every displacement is less than `ρ / 2`, the `4 ρ` separation of the
+centres and the clearance of the disc about `∞` show that this works: the closed discs of radius
+`ρ / 2` about the moved finite special points and the one about `∞` are pairwise disjoint, and
+miss the annuli `ρ ≤ ‖z - a i‖ ≤ 2 ρ` where the cut-off translation acts
+(`Floer.ThickenedTrajectory.eventually_disjoint_closedBall_motionRadius_div_two_nearZero`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.ThickenedTrajectory.motionBump`,
@@ -51,6 +59,14 @@ so that small gluing parameters are small motions
 * `SymplecticGeometry.Floer.ThickenedTrajectory.motionDisplacement`: their displacements.
 * `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.IsSmallMotion`: the smallness of a
   gluing parameter for the cut-off translation.
+
+## Main results
+
+* `SymplecticGeometry.Floer.ThickenedTrajectory.GluingParam.eventually_isSmallMotion_nearZero`:
+  small gluing parameters are small motions.
+* `Floer.ThickenedTrajectory.eventually_disjoint_closedBall_motionRadius_div_two_nearZero`:
+  for small gluing parameters, the discs of radius `ρ / 2` about the moved special points are
+  pairwise disjoint and miss the annuli where the motion acts.
 
 ## References
 
@@ -297,6 +313,75 @@ theorem eventually_isSmallMotion_nearZero : ∀ᶠ g in nearZero x, g.IsSmallMot
   exact ⟨fun v i ↦ (hg v i).1, hs⟩
 
 end GluingParam
+
+/-! ### The discs of radius `ρ / 2` about the moved special points -/
+
+variable (x)
+
+/-- **The discs of radius `ρ / 2` about the moved special points**, for `ρ = x.motionRadius`.
+For every small enough gluing parameter `g`, on each component `v` of `x.domain`, with `a i` the
+finite special points of `v` and `a i + d i` their moved positions in `g.deformDomain`:
+* each finite special point stays finite, so that `a i + d i` is its moved position
+  (`coe_motionCenter_add_motionDisplacement`);
+* the closed discs of radius `ρ / 2` about the points `a i + d i` are pairwise disjoint;
+* each of them misses the annulus `ρ ≤ ‖z - a j‖ ≤ 2 ρ` about every `a j`, the region where the
+  cut-off translation of the motion is not a translation;
+* if `∞` is a special point of `v`, which stays at `∞` in `g.deformDomain`, the closed disc of
+  radius `ρ / 2` about `∞` in the inverted chart `OnePoint.invChart` misses the discs about the
+  points `a i + d i` and the annuli about the points `a j`. -/
+theorem eventually_disjoint_closedBall_motionRadius_div_two_nearZero :
+    ∀ᶠ g in GluingParam.nearZero x, ∀ v : x.domain.V,
+      (∀ i : x.motionIndices v, x.domain.stratumPoint g.y i ≠ ∞) ∧
+      (Pairwise fun i j : x.motionIndices v ↦
+        Disjoint (closedBall (x.motionCenter v i + x.motionDisplacement g.y v i)
+            (x.motionRadius / 2))
+          (closedBall (x.motionCenter v j + x.motionDisplacement g.y v j)
+            (x.motionRadius / 2))) ∧
+      (∀ i j : x.motionIndices v,
+        Disjoint (closedBall (x.motionCenter v i + x.motionDisplacement g.y v i)
+            (x.motionRadius / 2))
+          (closedBall (x.motionCenter v j) (2 * x.motionRadius) \
+            ball (x.motionCenter v j) x.motionRadius)) ∧
+      (∞ ∈ x.domain.marking.specialPoints v →
+        (∀ i : x.motionIndices v,
+          Disjoint ((↑) '' closedBall (x.motionCenter v i + x.motionDisplacement g.y v i)
+              (x.motionRadius / 2) : Set (OnePoint ℂ))
+            (OnePoint.invChart.source ∩
+              OnePoint.invChart ⁻¹' closedBall 0 (x.motionRadius / 2))) ∧
+        ∀ j : x.motionIndices v,
+          Disjoint (OnePoint.invChart.source ∩
+              OnePoint.invChart ⁻¹' closedBall 0 (x.motionRadius / 2))
+            ((↑) '' (closedBall (x.motionCenter v j) (2 * x.motionRadius) \
+              ball (x.motionCenter v j) x.motionRadius) : Set (OnePoint ℂ))) := by
+  have hρ := x.motionRadius_pos
+  have hinv : OnePoint.invChart.source ∩
+      OnePoint.invChart ⁻¹' closedBall (0 : ℂ) (x.motionRadius / 2) ⊆
+        OnePoint.invChart.source ∩ OnePoint.invChart ⁻¹' closedBall 0 (2 * x.motionRadius) :=
+    inter_subset_inter_right _ (preimage_mono (closedBall_subset_closedBall (by linarith)))
+  filter_upwards [GluingParam.eventually_forall_norm_motionDisplacement_lt_nearZero x
+    (half_pos hρ)] with g hg v
+  have hsub (i : x.motionIndices v) :
+      closedBall (x.motionCenter v i + x.motionDisplacement g.y v i) (x.motionRadius / 2) ⊆
+        ball (x.motionCenter v i) x.motionRadius :=
+    closedBall_subset_ball' <| by
+      rw [dist_self_add_left]
+      linarith [(hg v i).2]
+  have hsub2 (i : x.motionIndices v) :
+      closedBall (x.motionCenter v i + x.motionDisplacement g.y v i) (x.motionRadius / 2) ⊆
+        closedBall (x.motionCenter v i) (2 * x.motionRadius) :=
+    (hsub i).trans ((ball_subset_ball (by linarith)).trans ball_subset_closedBall)
+  have ha (i : x.motionIndices v) := coe_motionCenter_mem_specialPoints i
+  refine ⟨fun i ↦ (hg v i).1, fun i j hij ↦ ?_, fun i j ↦ ?_, fun hinf ↦ ⟨fun i ↦ ?_, fun j ↦ ?_⟩⟩
+  · exact (disjoint_closedBall_motionRadius (ha i) (ha j)
+      ((motionCenter_injective v).ne hij)).mono (hsub2 i) (hsub2 j)
+  · rcases eq_or_ne i j with rfl | hij
+    · exact disjoint_sdiff_right.mono_left (hsub i)
+    · exact (disjoint_closedBall_motionRadius (ha i) (ha j)
+        ((motionCenter_injective v).ne hij)).mono (hsub2 i) sdiff_subset
+  · exact (disjoint_closedBall_invChart_motionRadius hinf (ha i)).mono
+      (image_mono (hsub2 i)) hinv
+  · exact (disjoint_closedBall_invChart_motionRadius hinf (ha j)).symm.mono hinv
+      (image_mono sdiff_subset)
 
 end ThickenedTrajectory
 
