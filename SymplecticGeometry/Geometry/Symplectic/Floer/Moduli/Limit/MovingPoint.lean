@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Combinatorics.ParentForest
-import SymplecticGeometry.Topology.Separation.Hausdorff
 import SymplecticGeometry.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
@@ -58,8 +57,9 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   every level are eventually nonzero, moving points whose readings converge at two levels, to
   limits that the tree tells apart, are eventually distinct: read at the last common ancestor of
   the two levels, they tend to distinct points, since the points at which two children of a level
-  are found differ (`SymplecticGeometry.Floer.BubbleLevelTree.injOn_w`). The last common
-  ancestor comes from `TauCeti.IsAncestor.isAncestor_or_isAncestor_or_exists_parent_eq_some`.
+  are found differ. This is
+  `SymplecticGeometry.Floer.BubbleLevelTree.exists_eventually_ne_of_tendsto` for the readings of
+  the two points, with the descents `tendsto_levelCoord_of_isAncestor`.
   `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_norm_levelCoord` does the same
   for points that fall in the neck above a level and points seen at or below it.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne`: if the scales of every
@@ -418,7 +418,8 @@ The hypotheses on `q` and `q'` hold when `q` and `q'` are not bubbling points of
 (`BubbleTreeLevels.mapsTo_w`). Read at the last common ancestor of `j` and `j'`, the points tend
 to distinct limits: `q` and `q'` at one level, `q` and the point at which the child toward `j'`
 is found for a strict ancestor `j` of `j'`, and otherwise the distinct points at which its two
-children toward `j` and `j'` are found (`SymplecticGeometry.Floer.BubbleLevelTree.injOn_w`). -/
+children toward `j` and `j'` are found
+(`SymplecticGeometry.Floer.BubbleLevelTree.exists_eventually_ne_of_tendsto`). -/
 theorem eventually_ne_of_tendsto_levelCoord (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0) {j j' : T.ι}
     {y y' : ℕ → ℝ × ℝ} {q q' : ℝ × ℝ}
     (hy : Tendsto (fun n ↦ T.levelCoord j n (y n)) atTop (𝓝 q))
@@ -426,21 +427,11 @@ theorem eventually_ne_of_tendsto_levelCoord (hε : ∀ i, ∀ᶠ n in atTop, T.�
     (hq : ∀ c, T.parent c = Option.some j → IsAncestor T.parent c j' → T.w c ≠ q)
     (hq' : ∀ c, T.parent c = Option.some j' → IsAncestor T.parent c j → T.w c ≠ q') :
     ∀ᶠ n in atTop, y n ≠ y' n := by
-  -- Readings at one level that tend to distinct points separate the points.
-  have hsep {a : T.ι} {x x' : ℝ × ℝ} (hx : Tendsto (fun n ↦ T.levelCoord a n (y n)) atTop (𝓝 x))
-      (hx' : Tendsto (fun n ↦ T.levelCoord a n (y' n)) atTop (𝓝 x')) (hxx : x ≠ x') :
-      ∀ᶠ n in atTop, y n ≠ y' n :=
-    (hx.eventually_ne_of_ne hx' hxx).mono fun n hn e ↦ hn (congrArg (T.levelCoord a n) e)
-  rcases (T.isAncestor_root j).isAncestor_or_isAncestor_or_exists_parent_eq_some
-      (T.isAncestor_root j') with hjj' | hj'j | ⟨a, c, c', hc, hc', hcc, hcj, hc'j'⟩
-  · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hjj' with rfl | ⟨c, hc, hcj'⟩
-    · exact hsep hy hy' (hjj rfl)
-    · exact hsep hy (T.tendsto_levelCoord_of_isAncestor hc hcj' (hε _) hy') (hq c hc hcj').symm
-  · rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hj'j with rfl | ⟨c, hc, hcj⟩
-    · exact hsep hy hy' (hjj rfl)
-    · exact hsep (T.tendsto_levelCoord_of_isAncestor hc hcj (hε _) hy) hy' (hq' c hc hcj)
-  · exact hsep (T.tendsto_levelCoord_of_isAncestor hc hcj (hε a) hy)
-      (T.tendsto_levelCoord_of_isAncestor hc' hc'j' (hε a) hy') fun e ↦ hcc (T.injOn_w a hc hc' e)
+  obtain ⟨a, ha⟩ := T.exists_eventually_ne_of_tendsto (R := fun a n ↦ T.levelCoord a n (y n))
+    (R' := fun a n ↦ T.levelCoord a n (y' n))
+    (fun _ _ hc hcj ↦ T.tendsto_levelCoord_of_isAncestor hc hcj (hε _) hy)
+    (fun _ _ hc hcj' ↦ T.tendsto_levelCoord_of_isAncestor hc hcj' (hε _) hy') hy hy' hjj hq hq'
+  exact ha.mono fun n hn e ↦ hn (congrArg (T.levelCoord a n) e)
 
 /-- **A moving point that falls in a neck, and one seen below it.** Let `j` be a descendant of a
 level `a`, or `a` itself, whose scales `T.ε a n` are eventually nonzero. If the readings of

@@ -97,24 +97,27 @@ end Def
 variable {X' : Type w} [TopologicalSpace X'] {Y' B' : Set X'} [T2Space Y']
 
 /-- **The transport between manifolds with boundary is equivariant.** Let `(Y', B')` and `(Y, B)`
-be Hausdorff manifolds with boundary of the same dimension `n`, let a monoid `G` act on `Y'`
-through `σ` and on `Y` through `ρ`, and let `φ : Y' ≃ₜ Y` be a homeomorphism that intertwines the
-two actions. The transport `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair`
-of `φ` is a morphism of equivariant sheaves: from the pushforward along `φ` of
+be Hausdorff manifolds with boundary of dimensions `n'` and `n`, with `n' = n`, let a monoid `G`
+act on `Y'` through `σ` and on `Y` through `ρ`, and let `φ : Y' ≃ₜ Y` be a homeomorphism that
+intertwines the two actions. The transport
+`orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` of `φ` is a morphism of
+equivariant sheaves: from the pushforward along `φ` of
 `h'.orientationSheafEquivariantStructure k σ` to `h.orientationSheafEquivariantStructure k ρ`.
 This is `SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfHomeomorph_hom` for the charts
 `h'.chartedSpace` and `h.chartedSpace`. -/
 theorem isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) {G : Type*}
-    [Monoid G] (σ : G →* (Y' ≃ₜ Y')) (ρ : G →* (Y ≃ₜ Y)) (φ : Y' ≃ₜ Y)
-    (hφ : ∀ g x, φ (σ g x) = ρ g (φ x)) :
+    (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
+    (hn : n' = n) {G : Type*} [Monoid G] (σ : G →* (Y' ≃ₜ Y')) (ρ : G →* (Y ≃ₜ Y))
+    (φ : Y' ≃ₜ Y) (hφ : ∀ g x, φ (σ g x) = ρ g (φ x)) :
     EquivariantStructure.IsHom
       ((h'.orientationSheafEquivariantStructure k σ).pushforward
         (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom hφ)
       (h.orientationSheafEquivariantStructure k ρ)
-      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ).hom := by
+      (h.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k h' hn φ).hom := by
+  subst n'
   rw [← isHom_comp_eqToHom_orientationSheaf_def_iff,
-    orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
+    orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph]
   let := h'.chartedSpace
   let := h.chartedSpace
   have key := ((h'.isHom_eqToHom_orientationSheaf_def k σ).pushforward _ hφ).comp

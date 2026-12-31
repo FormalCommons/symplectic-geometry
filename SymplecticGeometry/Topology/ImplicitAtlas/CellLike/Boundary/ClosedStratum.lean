@@ -320,14 +320,14 @@ def boundaryRegStratumIicOrientationSheafIso :
       (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k :=
   (σ.isManifoldBoundaryPair_regStratumIic I
     s).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-    (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+    (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) rfl
     (σ.boundaryRegStratumIicHomeomorph I s)
 
 theorem boundaryRegStratumIicOrientationSheafIso_def :
     σ.boundaryRegStratumIicOrientationSheafIso I k s =
       (σ.isManifoldBoundaryPair_regStratumIic I
         s).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-        (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s)
+        (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic I s) rfl
         (σ.boundaryRegStratumIicHomeomorph I s) :=
   (rfl)
 
@@ -355,8 +355,8 @@ theorem isHom_boundaryRegStratumIicOrientationSheafIso_hom :
       (σ.boundaryRegStratumIicOrientationSheafIso I k s).hom := by
   rw [boundaryRegStratumIicOrientationSheafIso_def]
   open IsManifoldBoundaryPair in
-  exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom k _ _ _ _ _
-    (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
+  exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+    k _ _ rfl _ _ _ (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
 
 end OrientationSheaf
 
