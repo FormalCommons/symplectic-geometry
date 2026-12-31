@@ -127,8 +127,8 @@ theorem staircaseSum_comm (hσ : #σ = p + 1) (hτ : #τ = q + 1) :
   refine Fintype.sum_equiv (shuffleCommEquiv p q) _ _ fun c ↦ ?_
   rw [map_zsmul, Finsupp.domCongr_apply, Finsupp.equivMapDomain_single,
     finsetCongr_staircaseFlag_prodComm, smul_smul, sign_shufflePerm_shuffleCommEquiv,
-    Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, ← mul_assoc,
-    TauCeti.neg_one_pow_mul_neg_one_pow, one_mul]
+    Units.val_mul, Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one,
+    TauCeti.neg_one_pow_mul_neg_one_pow_mul]
 
 end IntervalDiagram
 

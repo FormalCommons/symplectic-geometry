@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Trian
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Generator
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.CodimOne
 import TauCeti.Algebra.Homology.Homotopy
+import TauCeti.Algebra.Ring.NegOnePow
 
 /-!
 # The cylinder homotopy of a family over the cylinder MF-set
@@ -274,8 +275,7 @@ def intChainComplexCylinderHomotopy :
         simp only [ModuleCat.hom_sub, ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
           LinearMap.sub_apply, LinearMap.add_apply, LinearMap.comp_apply, LinearMap.smul_apply,
           LinearMap.map_smul, intDifferential_intChainsCylinder]
-        rw [smul_add, smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul,
-          pow_succ, mul_neg_one]
+        rw [smul_add, TauCeti.neg_one_pow_smul_neg_one_pow_smul, pow_succ, mul_neg_one]
         module)
 
 /-- The cylinder homotopy over `ℤ` from degree `n` to degree `n + 1` is `(-1) ^ n` times the
