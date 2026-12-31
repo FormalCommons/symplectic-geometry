@@ -199,9 +199,11 @@ structure HangAndSplice {s t : Type} (T : BubbleLevelTree w₀) (u : T.ι → On
   isConstLevelsEmbedding_P : ∀ k,
     R.IsConstLevelsEmbedding U (P k) (eP k) (Option.some (ιT k.val.1))
       (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (fun b ↦ ιS b (S b).root) (ιP k)
-  isPlacedConstLevelsMap_P : ∀ k,
-    R.IsPlacedConstLevelsMap U (P k) (eP k) (Option.some (ιT k.val.1))
-      (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (fun b ↦ ιS b (S b).root) (ιP k)
+  /-- Every child in `R` of the image of a constant level `x` of `P k` is the image of a constant
+  child of `x`, or the root of an `S b` whose leaf is a child of `x`. -/
+  child_P : ∀ k (x : {x // x ∉ range (eP k)}) r, R.parent r = Option.some (ιP k x) →
+    (∃ x' : {x // x ∉ range (eP k)}, (P k).parent x'.val = Option.some x.val ∧ r = ιP k x') ∨
+      ∃ b, (P k).parent (eP k b) = Option.some x.val ∧ r = ιS b (S b).root
   /-- The trees of rescaled differences in the necks of `R` above the levels `ιT (n a)`. -/
   Rn : (r : range (ιT ∘ n)) → BubbleLevelTree (R.w r)
   /-- The leaves of the trees `Rn r`: the centre (`none`) and the `a` with `ιT (n a) = r`. -/
@@ -220,6 +222,14 @@ namespace HangAndSplice
 variable {s t : Type} {T : BubbleLevelTree w₀} {u : T.ι → OnePoint ℂ → M} {l : s → T.ι}
   {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ} {S : s → BubbleLevelTree 0}
   {V : ∀ b, (S b).ι → OnePoint ℂ → M} {n : t → T.ι} {p : T.ι → ℕ → ℝ × ℝ} {z : t → ℕ → ℝ × ℝ}
+
+/-- The constant levels of a tree `C.P k` of rescaled differences go into `C.R` by `C.ιP k` as
+`IsPlacedConstLevelsMap` says: below the image of `C.ιT k.1`, with the constant sphere at the
+value of `u k.1` at `k.2`, the root of `S b` taking the place of the leaf of `b`. -/
+theorem isPlacedConstLevelsMap_P (C : T.HangAndSplice u l y q S V n p z) (k) :
+    C.R.IsPlacedConstLevelsMap C.U (C.P k) (C.eP k) (some (C.ιT k.val.1))
+      (u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) (fun b ↦ C.ιS b (S b).root) (C.ιP k) :=
+  (C.isConstLevelsEmbedding_P k).isPlacedConstLevelsMap (C.child_P k)
 
 /-- No constant level of a tree `C.P k` of rescaled differences is the image of a level of `T`:
 the points `y b` that meet at `k` tend to the point `k.2` of the level `k.1`, at which no child of
@@ -616,7 +626,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
       ιP := ιP
       isRescalingTree_P := fun k ↦ (hP k).1.comp_strictMono hφ₂
       isConstLevelsEmbedding_P := fun k ↦ (hP k).2.1
-      isPlacedConstLevelsMap_P := fun k ↦ (hP k).2.2
+      child_P := fun k ↦ (hP k).2.2.child
       Rn := Rn
       en := e
       cn := fun r k m ↦ c r k (invFun φ₁ m)
