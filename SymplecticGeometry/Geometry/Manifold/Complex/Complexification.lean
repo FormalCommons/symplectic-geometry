@@ -15,7 +15,7 @@ import TauCeti.Analysis.Analytic.Complexification.Basic
 import TauCeti.Analysis.Complex.PiBall
 import TauCeti.Geometry.Manifold.Complex.InverseFunction
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
-import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
 # Holomorphic extension of a real analytic map into a complex manifold
@@ -239,7 +239,7 @@ theorem _root_.MDifferentiableAt.bijective_mfderiv_of_isMaximalTotallyReal
   have hu (y : ι → ℝ) : u y = fun i ↦ (y i : ℂ) := Complex.piOfRealCLM_apply y
   -- the real derivative of `φ` is that of `Φ` along the real points
   have hR : MDifferentiableAt 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) Φ (u x) := by
-    simpa only [modelWithCornersSelf_restrictScalars, hu] using hΦ.restrictScalars ℝ
+    simpa only [hu] using hΦ.restrictScalars' ℝ
   have hD (v : ι → ℝ) : mfderiv 𝓘(ℝ, ι → ℝ) 𝓘(ℝ, E) φ x v = D (u v) := by
     have hcomp : (fun y : ι → ℝ ↦ Φ fun i ↦ (y i : ℂ)) = Φ ∘ u := by
       ext y; simp [hu]

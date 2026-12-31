@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.OfIntegrable
 import SymplecticGeometry.Geometry.Manifold.Complex.Complexification
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.Complex.Analytic
-import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 
 /-!
 # The holomorphic extension of a real analytic map, read in a chart
@@ -88,9 +88,8 @@ theorem _root_.ContMDiffOn.exists_complexification_partialDiffeomorph_symm_comp_
   -- At each point of `Ω₁`, `Φ` is holomorphic, and hence real smooth.
   have hΦz (z : ι → ℂ) (hz : z ∈ Ω₁) : MDifferentiableAt 𝓘(ℂ, ι → ℂ) 𝓘(ℂ, E) Φ z :=
     hΦ.mdifferentiableAt (hW.mem_nhds hz.1)
-  have hΦR (z : ι → ℂ) (hz : z ∈ Ω₁) : ContMDiffAt 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) ∞ Φ z := by
-    simpa only [modelWithCornersSelf_restrictScalars] using
-      (((hΦ.contMDiffOn hW (n := ∞)) z hz.1).contMDiffAt (hW.mem_nhds hz.1)).restrictScalars ℝ
+  have hΦR (z : ι → ℂ) (hz : z ∈ Ω₁) : ContMDiffAt 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, E) ∞ Φ z :=
+    (((hΦ.contMDiffOn hW (n := ∞)) z hz.1).contMDiffAt (hW.mem_nhds hz.1)).restrictScalars' ℝ
   have hΦ₁ (z : ι → ℂ) (hz : z ∈ Ω₁) :
       ContMDiffAt 𝓘(ℝ, ι → ℂ) 𝓘(ℝ, G) ∞ (Ψ.symm ∘ e ∘ Φ) z :=
     ((Ψ.symm.contMDiffOn (e (Φ z)) hz.2).contMDiffAt (Ψ.open_target.mem_nhds hz.2)).comp z
