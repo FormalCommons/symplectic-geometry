@@ -91,6 +91,9 @@ trajectory (`SymplecticGeometry.mescherSign_negGradientFlow`).
   negative gradient, Mescher's sign is `±1`;
 * `SymplecticGeometry.mescherSign_of_surjective`: where the sets meet transversally, it is `1`
   exactly when the velocity is a positive basis of the kernel of the sum map;
+* `SymplecticGeometry.mescherSign_of_not_surjective`,
+  `SymplecticGeometry.weberSign_of_not_surjective`: where the sets are not transverse at `z`, both
+  signs are `0`;
 * `SymplecticGeometry.mescherSign_eq_of_orientation`: it does not depend on the orientation of
   `T_z M`;
 * `SymplecticGeometry.mescherSign_neg_left`, `SymplecticGeometry.mescherSign_neg_right`: it
@@ -584,6 +587,15 @@ theorem mescherSign_of_not_surjective
     mescherSign g hf hp hq op oq hpq hz = 0 := by
   simp only [mescherSign_def, h, ↓reduceDIte]
 
+/-- Where the sets do not meet transversally, Weber's sign is `0`. -/
+theorem weberSign_of_not_surjective
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+    (h : ¬Function.Surjective (unstableStableTangentSum g hf p q z)) :
+    weberSign g hf hp hq op oq hpq hz = 0 := by
+  rw [weberSign_def, negGradientTrajectoryComparison_eq_prod hf p q z,
+    Orientation.linearMapSign_prod_mkQ_comp_subtype_of_sup_ne_top _ _
+      (mt (surjective_unstableStableTangentSum_iff hf p q z).2 h)]
+
 /-- **Reversing the orientation of `p` reverses Mescher's sign.** -/
 @[simp]
 theorem mescherSign_neg_left
@@ -636,10 +648,8 @@ theorem mescherSign_eq_neg_one_pow_mul_weberSign
       negGradientTrajectoryComparison_eq_prod hf p q z]
     exact Orientation.linearMapSign_toSpanSingleton_shortExactLeft_eq_neg_one_pow_mul _ _ _ _ h _
       hx _ _ _ _ (finrank_ker_unstableStableTangentSum hf hp hq hpq hz h) _ _ _
-  · rw [mescherSign_of_not_surjective hf hp hq op oq hpq hz h, weberSign_def,
-      negGradientTrajectoryComparison_eq_prod hf p q z,
-      Orientation.linearMapSign_prod_mkQ_comp_subtype_of_sup_ne_top _ _
-        (mt (surjective_unstableStableTangentSum_iff hf p q z).2 h), mul_zero]
+  · rw [mescherSign_of_not_surjective hf hp hq op oq hpq hz h,
+      weberSign_of_not_surjective hf hp hq op oq hpq hz h, mul_zero]
 
 /-- **Mescher's sign is constant along a trajectory.** The sign at the image of `z` under the
 negative gradient flow at any time `t` is the sign at `z`. -/
