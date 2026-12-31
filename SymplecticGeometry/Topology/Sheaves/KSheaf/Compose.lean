@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 
 /-!
@@ -24,6 +25,11 @@ On stalks it is the identity of `G(F({x}))`, read through `TopCat.Presheaf.stalk
 `TopCat.KSheaf.sheafStalkIso`
 (`TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom`).
 
+Combined with Tau Ceti's pullback of K-sheaves along an injective map, read on sheaves by
+`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`, this identifies the twist of a sheaf pullback
+of the sheaf of a K-sheaf with the sheaf of the twisted K-sheaf pullback
+(`TopCat.KSheaf.sheafComposePullbackIso`).
+
 The main example is the twist `Hom(L, -) = ihom L` of K-sheaves of modules by a finitely
 presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
 
@@ -32,12 +38,16 @@ presented module `L` (`ModuleCat.preservesFilteredColimits_ihom`).
 * `TopCat.KSheaf.compose`: the functor `F ↦ F ⋙ G` on K-sheaves.
 * `TopCat.KSheaf.sheafComposeIso`: the sheaf of `F`, composed with `G`, is the sheaf of
   `F ⋙ G`.
+* `TopCat.KSheaf.sheafComposePullbackIso`: for an injective continuous map `c`, the sheaf pullback
+  along `c` of the sheaf of a K-sheaf `R`, composed with `G`, is the sheaf of `c^* R ⋙ G`.
 
 ## Main results
 
 * `TopCat.KSheaf.sheafComposeIso_hom_app_hom_app_kRestrict`: the isomorphism on sections.
 * `TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom`: the
   isomorphism on stalks.
+* `TopCat.KSheaf.sheafComposePullbackIso_hom_app_hom_app_kRestrict`: the isomorphism
+  `sheafComposePullbackIso` on sections.
 
 ## References
 
@@ -174,6 +184,65 @@ theorem stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom
   -- the two sides differ only in the source of `G.map`: the sections over `U` of the sheaf of
   -- `F`, and those of `F.obj.toPresheaf`, the same by `sheafEquivKSheaf_inverse_obj_obj`
   rfl
+
+section Pullback
+
+variable {Y : TopCat.{w}} [T2Space Y] [LocallyCompactSpace Y] {c : X ⟶ Y}
+  (hc : Function.Injective c) (R : KSheaf C Y)
+
+/-- **The twisted sheaf pullback of the sheaf of a K-sheaf.** Let `c : X ⟶ Y` be an injective
+continuous map of locally compact Hausdorff spaces, `R` a K-sheaf on `Y` and `G` a functor that
+preserves limits and filtered colimits. The sheaf pullback along `c` of the sheaf of `R`, composed
+with `G`, is the sheaf of the K-sheaf `c^* R ⋙ G`, whose value on a compact `L ⊆ X` is
+`G(R(c(L)))`: it is `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso` inside `G`, followed by
+`sheafComposeIso`. On sections it is described by
+`sheafComposePullbackIso_hom_app_hom_app_kRestrict`. -/
+noncomputable def sheafComposePullbackIso :
+    (sheafCompose _ G).obj ((Sheaf.pullback C c).obj ((sheafEquivKSheaf C Y).inverse.obj R)) ≅
+      (sheafEquivKSheaf D X).inverse.obj ((compose G).obj ((pullback c hc).obj R)) :=
+  (sheafCompose _ G).mapIso ((Sheaf.sheafEquivKSheafInversePullbackIso hc).app R) ≪≫
+    (sheafComposeIso G).app _
+
+lemma sheafComposePullbackIso_def :
+    sheafComposePullbackIso G hc R =
+      (sheafCompose _ G).mapIso ((Sheaf.sheafEquivKSheafInversePullbackIso hc).app R) ≪≫
+        (sheafComposeIso G).app _ :=
+  (rfl)
+
+/-- `sheafComposePullbackIso` on sections. Let `P` be the sheaf of `R`. For a section `s` of `P`
+over an open `U ⊆ Y`, take its image in `c^* P` over `c⁻¹(U)` under the unit `P ⟶ c_* c^* P` of
+the adjunction, and apply `G`; the isomorphism sends this to the section of the sheaf of
+`c^* R ⋙ G` whose component on a compact `L ⊆ c⁻¹(U)` is `G` applied to the component of `s` on
+`c(L)`. The section `s` is read as a section of the presheaf of `R` by
+`TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, its component on `c(L)` as a value of `c^* R` on
+`L` by `TopCat.KSheaf.pullback_obj_obj_obj`, and the component of the image in `G((c^* R)(L))`
+by `TopCat.KSheaf.compose_obj_obj_obj`. -/
+-- The composite `kRestrict ≫ eqToHom` is typed on `toPresheafObj`, the source of `kRestrict`, as
+-- in `sheafComposeIso_hom_app_hom_app_kRestrict`.
+theorem sheafComposePullbackIso_hom_app_hom_app_kRestrict (U : Opens Y) (L : Compacts X)
+    (hL : (L : Set X) ⊆ (Opens.map c).obj U) :
+    G.map ((Sheaf.pullbackPushforwardUnit c ((sheafEquivKSheaf C Y).inverse.obj R)).app (op U)) ≫
+        (sheafComposePullbackIso G hc R).hom.hom.app (op ((Opens.map c).obj U)) ≫
+        CategoryStruct.comp (X := ((compose G).obj ((pullback c hc).obj R)).obj.toPresheafObj
+            ((Opens.map c).obj U))
+          (((compose G).obj ((pullback c hc).obj R)).obj.kRestrict ((Opens.map c).obj U) L hL)
+          (eqToHom (compose_obj_obj_obj G _ (op L))) =
+      G.map (eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y R U) ≫
+        R.obj.kRestrict U (Compacts.map c c.hom.continuous L)
+          (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) ≫
+        eqToHom (pullback_obj_obj_obj hc R L).symm) := by
+  rw [sheafComposePullbackIso_def, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, Iso.app_hom, Functor.mapIso_hom, sheafCompose_map_hom,
+    Functor.whiskerRight_app]
+  -- `erw`: the target of the component of `sheafComposeIso` is the sheaf of the twisted K-sheaf,
+  -- whose sections are those of its presheaf, the source of `kRestrict`, only by unfolding
+  -- `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`
+  erw [Category.assoc, sheafComposeIso_hom_app_hom_app_kRestrict, ← G.map_comp, ← G.map_comp]
+  congr 1
+  rw [← Sheaf.sheafEquivKSheafInversePullbackIso_hom_app_kRestrict hc R U L hL,
+    eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp, Iso.app_hom]
+
+end Pullback
 
 end TopCat.KSheaf
 
