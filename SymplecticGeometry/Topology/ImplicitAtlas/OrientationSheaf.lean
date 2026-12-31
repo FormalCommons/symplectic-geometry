@@ -395,9 +395,8 @@ theorem isOpen_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) :
 /-- The inclusion of the part `W_IJ` of the regular zero set `Z_J` into the slice
 `regLocusSlice h` of `X_J^reg` over `X_I^reg`. -/
 def regZeroSetSliceInclusion {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜.regZeroSetSlice h, 𝒜.regLocusSlice h) where
-  toFun x := ⟨x.val.val, x.property⟩
-  continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
+    C(𝒜.regZeroSetSlice h, 𝒜.regLocusSlice h) :=
+  ContinuousMap.preimageValInclusion (𝒜.regZeroSet J) (𝒜.regLocusSlice h)
 
 @[simp]
 theorem coe_regZeroSetSliceInclusion_apply {I J : Finset A} (h : I ⊆ J)
@@ -557,17 +556,16 @@ theorem ofHom_subtypeVal_regZeroSetSlice_comp {I J : Finset A} (h : I ⊆ J) :
     ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) ≫
         ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet J)) =
       ofHom (𝒜.regZeroSetSliceInclusion h) ≫
-        ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) := by
-  ext x
-  simp
+        ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) :=
+  (TopCat.ofHom_preimageValInclusion_comp_subtypeVal _ _).symm
 
 /-- The footprint map `ψ_IJ : W_IJ → Z_I` followed by the inclusion `Z_I → X_I^reg` is the
 inclusion `W_IJ → regLocusSlice h` followed by the footprint map of the slice. -/
 theorem ofHom_regZeroSetSliceFootprint_comp {I J : Finset A} (h : I ⊆ J) :
     ofHom (𝒜.regZeroSetSliceFootprint h) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)) =
-      ofHom (𝒜.regZeroSetSliceInclusion h) ≫ ofHom (𝒜.regLocusSliceFootprint h) := by
-  ext x
-  simp
+      ofHom (𝒜.regZeroSetSliceInclusion h) ≫ ofHom (𝒜.regLocusSliceFootprint h) :=
+  (𝒜.ofHom_preimageValInclusion_comp_regLocusSliceFootprint h
+    (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h)).symm
 
 variable (k : Type w) [Ring k]
 
