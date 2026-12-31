@@ -32,7 +32,18 @@ inclusions of closed strata over `φ_t` and `φ_t'`:
 
 * `TopCat.Sheaf.pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq`: the isomorphism
   `TopCat.Sheaf.pullbackCompPushforwardIsoOfComm` of a square pasted from two is that of the
-  second square pulled back, read through the base change isomorphism of the first.
+  second square pulled back, read through the base change isomorphism of the first. Its proof
+  writes both base changes through `TopCat.Sheaf.pullbackInvIsoPushforwardHom`
+  (`pullbackPushforwardBaseChangeIsoOfIso_inv_app_eq_pullbackInvIsoPushforwardHom`) and compares
+  the identifications `TopCat.Sheaf.pullbackCompIsoOfEq` that are left by their associativity,
+  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
+* `TopCat.Sheaf.sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq`: the same
+  through a functor `G` of the coefficients, such as the twist `ihom (k ⊗ o_t')`, with a morphism
+  `θ` into `j^* F` in front, in the form in which it occurs in the proof. Its last step is the lemma
+`pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`
+  of `TopCat.Sheaf`.
+
+These two lemmas say nothing of implicit atlases; they are stated here, next to their one use.
 
 ## References
 
@@ -69,7 +80,9 @@ variable {A : Type v} [Category.{u} A] {FA : A → A → Type*} {CA : A → Type
 /-- **`pullbackCompPushforwardIsoOfComm` of a pasted square.** Let `Φ : P' ≅ P` and
 `Φ' : Q' ≅ Q` be homeomorphisms, `i' : P' ⟶ Q'` and `i : P ⟶ Q` maps with
 `i' ≫ Φ' = Φ ≫ i`, and `ι₂' : Q' ⟶ W`, `ι₂ : Q ⟶ Z`, `j : W ⟶ Z` with
-`ι₂' ≫ j = Φ' ≫ ι₂`, so that `ι₁' = i' ≫ ι₂'` and `ι₁ = i ≫ ι₂` satisfy `ι₁' ≫ j = Φ ≫ ι₁`.
+`ι₂' ≫ j = Φ' ≫ ι₂`, and `ι₁' : P' ⟶ W`, `ι₁ : P ⟶ Z` with `i' ≫ ι₂' = ι₁'`, `i ≫ ι₂ = ι₁` and
+`ι₁' ≫ j = Φ ≫ ι₁` (which follows from the others; it is an argument so that any proof of it may
+be given).
 For a sheaf `F` on `Z`, the isomorphism `Φ_* ι₁'^* j^* F ≅ ι₁^* F` of
 `TopCat.Sheaf.pullbackCompPushforwardIsoOfComm` is the identification `ι₁'^* ≅ i'^* ι₂'^*`
 under `Φ_*`, the inverse base change isomorphism `Φ_* i'^* ≅ i^* Φ'_*` of the square of `i'`
