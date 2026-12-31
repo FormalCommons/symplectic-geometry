@@ -103,6 +103,10 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   lies in the image of `f`. Its proof is that of Tau Ceti's
   `TopPair.isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding`, the case of an open `T`, with
   the open set in place of `T` in the cover.
+* `TopPair.isIso_singularHomologyMap_ofInclusionMap_of_isEmbedding`: excision for a map of pairs
+  of subspaces `(t, s) ⟶ (t', s')` given by an embedding, when `t'` is covered by an open set in
+  its range and an open set in `s'`; a case of Tau Ceti's
+  `TopPair.isIso_singularHomologyMap_of_open_cover` in which `s'` need not be open.
 * `TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id`: the inverse of the excision
   isomorphism, followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
 * `TopPair.singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap`: the excision
@@ -570,6 +574,31 @@ theorem isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding_of_subset {U X 
     · refine Or.inr fun x hx ↦ ?_
       rw [ofSubsetMap_fst]
       exact hx
+
+/-- **Excision along an embedding of pairs of subspaces.** Let `g : t → t'` be an embedding that
+carries `s` into `s'` and whose preimage of `s'` is `s`. If `t'` is covered by an open set inside
+the range of `g` and an open set inside `s'`, then the map of pairs `(t, s) ⟶ (t', s')` induced by
+`g` is an isomorphism on relative singular homology. -/
+theorem isIso_singularHomologyMap_ofInclusionMap_of_isEmbedding {X Y : TopCat.{w}}
+    {s t : Set X} {s' t' : Set Y} (hst : s ⊆ t) (hst' : s' ⊆ t') (g : C(t, t'))
+    (hg : ∀ x : t, (x : X) ∈ s → (g x : Y) ∈ s') (hge : Topology.IsEmbedding g)
+    (hgs : ∀ x : t, (g x : Y) ∈ s' → (x : X) ∈ s) {O W : Set t'} (hO : IsOpen O)
+    (hOg : O ⊆ Set.range g) (hW : IsOpen W) (hWs : ∀ x ∈ W, (x : Y) ∈ s')
+    (hOW : O ∪ W = Set.univ) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (ofInclusionMap hst hst' g hg) R n) := by
+  refine isIso_singularHomologyMap_of_open_cover R _ (by rw [ofInclusionMap_fst]; exact hge)
+    (fun x hx ↦ ?_) (fun b : Bool ↦ cond b O W) (by rintro (_ | _) <;> assumption)
+    (Set.union_eq_iUnion.symm.trans hOW) ?_ n
+  · rw [range_ofInclusion_map, ofInclusionMap_fst_apply] at hx
+    rw [range_ofInclusion_map]
+    exact hgs x hx
+  rintro (_ | _)
+  · left
+    rw [range_ofInclusion_map]
+    exact hWs
+  · right
+    rw [ofInclusionMap_fst]
+    exact hOg
 
 /-- For a subset `S` of `X` with `A ∩ B ⊆ S ⊆ B`, the inverse of the excision isomorphism
 `Hₙ(A, A ∩ B) ≅ Hₙ(X, B)`, followed by the maps induced by the inclusions of pairs
