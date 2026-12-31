@@ -27,14 +27,16 @@ the cross product of the pairs `TopCat.singularHomologyCrossRelPair`
 ## Main results
 
 * `TopCat.isIso_singularHomologyKunnethRelPair_of_projective`: **the relative Künneth theorem
-  with a projective second factor**. Over a commutative ring `k`, with a projective coefficient
-  module `S` and a pair `(Y, B)` whose homology modules `H_q(Y, B; S)` are all projective, the
+  with a projective first factor**. Over a commutative ring `k`, with a projective coefficient
+  module `R` and a pair `(X, A)` whose homology modules `Hₚ(X, A; R)` are all projective, the
   Künneth map of the pairs `(X, A)` and `(Y, B)` is an isomorphism for every coefficient module
-  `R`, provided that the interiors of `A × Y` and `X × B` in their union cover it. Nothing more is
-  assumed of `(X, A)`: neither split cycles nor an open subspace.
-* `TopCat.isIso_singularHomologyKunnethRelPair_of_projective_left`: the same with the factors
-  exchanged, for a projective coefficient module `R` and a pair `(X, A)` whose homology modules
-  `Hₚ(X, A; R)` are all projective.
+  `S`, provided that the interiors of `A × Y` and `X × B` in their union cover it. Nothing more is
+  assumed of `(Y, B)`: neither split cycles nor an open subspace.
+* `TopCat.isIso_singularHomologyKunnethRelPair_of_projective_right`: the same with the factors
+  exchanged, for a projective coefficient module `S` and a pair `(Y, B)` whose homology modules
+  `H_q(Y, B; S)` are all projective. The two names follow those of Tau Ceti's
+  `HomologicalComplex.isIso_homologyKunneth_of_projective` and
+  `HomologicalComplex.isIso_homologyKunneth_of_projective_right`, which they apply.
 * `TopCat.isIso_singularHomologyKunnethRelPair_empty_of_projective`: **the Künneth theorem for a
   pair times a space**, the case `B = ∅`, where the covering condition always holds and only the
   homology modules `H_q(Y; S)` need to be projective.
@@ -148,7 +150,7 @@ variable {k : Type u} [CommRing k]
 union cover it. Then for every module `R`, the Künneth map
 `⨁_{p + q = n} Hₚ(X, A; R) ⊗ H_q(Y, B; S) ⟶ Hₙ(X × Y, A × Y ∪ X × B; R ⊗ S)` is an
 isomorphism. -/
-theorem isIso_singularHomologyKunnethRelPair_of_projective (X Y : TopCat.{u}) (A : Set X)
+theorem isIso_singularHomologyKunnethRelPair_of_projective_right (X Y : TopCat.{u}) (A : Set X)
     (B : Set Y) (R S : ModuleCat.{u} k) [Module.Projective k S]
     [∀ q, Projective ((TopPair.ofSubset B).singularHomology S q)]
     (h : interior ((↑) ⁻¹' (fst X Y ⁻¹' A) : Set ↥(fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)) ∪
@@ -173,7 +175,7 @@ theorem isIso_singularHomologyKunnethRelPair_of_projective (X Y : TopCat.{u}) (A
 union cover it. Then for every module `S`, the Künneth map
 `⨁_{p + q = n} Hₚ(X, A; R) ⊗ H_q(Y, B; S) ⟶ Hₙ(X × Y, A × Y ∪ X × B; R ⊗ S)` is an
 isomorphism. -/
-theorem isIso_singularHomologyKunnethRelPair_of_projective_left (X Y : TopCat.{u}) (A : Set X)
+theorem isIso_singularHomologyKunnethRelPair_of_projective (X Y : TopCat.{u}) (A : Set X)
     (B : Set Y) (R S : ModuleCat.{u} k) [Module.Projective k R]
     [∀ p, Projective ((TopPair.ofSubset A).singularHomology R p)]
     (h : interior ((↑) ⁻¹' (fst X Y ⁻¹' A) : Set ↥(fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)) ∪
@@ -206,7 +208,7 @@ theorem isIso_singularHomologyKunnethRelPair_empty_of_projective (X Y : TopCat.{
   have (q : ℕ) : Projective ((TopPair.ofSubset (∅ : Set Y)).singularHomology S q) :=
     Projective.of_iso (asIso ((TopPair.ofSubset (∅ : Set Y)).singularHomologyπ S q)) (hY q)
   -- With `B = ∅`, the union `A × Y ∪ X × ∅` is `A × Y`, so the covering condition holds.
-  exact isIso_singularHomologyKunnethRelPair_of_projective X Y A ∅ R S
+  exact isIso_singularHomologyKunnethRelPair_of_projective_right X Y A ∅ R S
     (Set.eq_univ_of_univ_subset (Set.subset_union_of_subset_left (interior_eq_univ.2
       (Set.eq_univ_of_forall fun y ↦ y.property.resolve_right (Set.notMem_empty _))).ge _)) n
 
