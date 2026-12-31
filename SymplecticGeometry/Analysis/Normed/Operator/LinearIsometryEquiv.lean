@@ -8,7 +8,7 @@ module
 public import TauCeti.Analysis.Normed.Operator.LinearIsometryEquiv.Prod
 
 /-!
-# Products and restriction of scalars of linear isometry equivalences
+# Products, restriction of scalars and lifts of linear isometry equivalences
 
 Tau Ceti's `LinearIsometryEquiv.prodCongr` applies two linear isometry equivalences
 `e : E ≃ₗᵢ[R] F` and `e' : E' ≃ₗᵢ[R] F'` componentwise; this file adds how it meets
@@ -16,6 +16,8 @@ Tau Ceti's `LinearIsometryEquiv.prodCongr` applies two linear isometry equivalen
 equivalence is `R`-linear when the scalar actions are compatible, which gives
 `LinearIsometryEquiv.restrictScalars`. This is the isometric version of
 `LinearEquiv.restrictScalars`, and follows `ContinuousLinearEquiv.restrictScalars`.
+`LinearIsometryEquiv.ulift_apply` and `LinearIsometryEquiv.ulift_symm_apply` say how Mathlib's
+`LinearIsometryEquiv.ulift : ULift E ≃ₗᵢ[R] E` and its inverse act.
 
 ## Main definitions
 
@@ -87,6 +89,22 @@ theorem symm_restrictScalars [LinearMap.CompatibleSMul F E R S] :
   (rfl)
 
 end RestrictScalars
+
+section ULift
+
+variable (R : Type*) {E : Type*} [Semiring R] [SeminormedAddCommGroup E] [Module R E]
+
+/-- `LinearIsometryEquiv.ulift` sends a lifted vector to the vector it lifts. -/
+@[simp]
+theorem ulift_apply (x : ULift E) : ulift R E x = x.down :=
+  (rfl)
+
+/-- The inverse of `LinearIsometryEquiv.ulift` lifts a vector to the larger universe. -/
+@[simp]
+theorem ulift_symm_apply (x : E) : (ulift R E).symm x = ULift.up x :=
+  (rfl)
+
+end ULift
 
 end LinearIsometryEquiv
 

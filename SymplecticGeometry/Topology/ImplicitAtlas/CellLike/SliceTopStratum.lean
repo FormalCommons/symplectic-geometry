@@ -20,9 +20,6 @@ stratum with `dim t = d`. Write `Y_I^t = σ.regStratumIic I t` for the closed st
 regular locus `X_I^reg`, `C_IJ = regLocusSlice h` for the slice of `X_J^reg` over `X_I^reg`, and
 `D = Y_J^t ↓∩ C_IJ` for its part in `Y_J^t`.
 
-* `regLocusSliceFootprint_comp_regStratumIicSliceInclusion`: the footprint map
-  `ψ_IJ : C_IJ → X_I^reg` after the inclusion `ι : D → C_IJ` is the footprint map `ψ : D → Y_I^t`
-  after the inclusion `Y_I^t → X_I^reg`.
 * `sliceNormalOrientationIso_regStratumIicOrientationIso`: the slice comparison
   `regStratumSliceNormalOrientationIso` of `D` and the slice comparison
   `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso` of `C_IJ` commute with the
@@ -57,20 +54,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
-
-/-- The footprint map `ψ_IJ : C_IJ → X_I^reg` after the inclusion `D = Y_J^t ↓∩ C_IJ → C_IJ` is
-the footprint map `D → Y_I^t` after the inclusion `Y_I^t → X_I^reg`, as a commutative square of
-`TopCat`. -/
-theorem regLocusSliceFootprint_comp_regStratumIicSliceInclusion {I J : Finset A} (h : I ⊆ J)
-    (t : S) :
-    ofHom (σ.regStratumIicSliceInclusion h t) ≫ ofHom (𝒜.regLocusSliceFootprint h) =
-      ofHom (𝒜.regLocusSliceInterFootprint h
-          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)) ≫
-        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)) := by
-  ext x
-  exact (congrArg Subtype.val
-    (𝒜.coe_regLocusSliceInterFootprint_apply h
-      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) x)).symm
 
 variable (k : Type u) [CommRing k]
 
@@ -317,10 +300,10 @@ theorem sliceNormalOrientationIso_regStratumIicOrientationIso {I J : Finset A} (
   -- `ψ_IJ ∘ ι ∘ j = (Y_I^t° → X_I^reg) ∘ ψ°`
   have hpt : ∀ x, 𝒜.regLocusSliceFootprint h ((ι.comp jD) x) =
       ((ContinuousMap.subtypeVal (σ.regStratumIic I t)).comp jI) (ψo x) := fun x ↦ by
-    apply Subtype.ext
     simp only [ContinuousMap.comp_apply, ContinuousMap.subtypeVal_apply, jI, ψo,
       hψ.coe_restrictModelWithCornersInterior_apply]
-    exact congrArg Subtype.val (𝒜.coe_regLocusSliceInterFootprint_apply h hfp _).symm
+    exact ConcreteCategory.congr_hom
+      (σ.regLocusSliceFootprint_comp_regStratumIicSliceInclusion h t) (jD x)
   have hsq : ofHom (ι.comp jD) ≫ ofHom (𝒜.regLocusSliceFootprint h) =
       ofHom ψo ≫ ofHom ((ContinuousMap.subtypeVal (σ.regStratumIic I t)).comp jI) := by
     ext x
