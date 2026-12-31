@@ -1293,6 +1293,7 @@ homeomorphism `f : M → N` of manifolds without boundary, the transport
 `orientationSheafIsoOfBoundarylessManifold` for `N` is the pushforward along `f` of
 `orientationSheafIsoOfBoundarylessManifold` for `M` followed by the transport
 `orientationSheafPushforwardIso` of the sheaves of the orientation K-sheaves. -/
+@[reassoc]
 theorem orientationSheafIsoOfBoundarylessManifold_naturality (f : C(M, N)) (hf : IsHomeomorph f) :
     (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom ≫
         (orientationSheafIsoOfBoundarylessManifold k N I').hom =
