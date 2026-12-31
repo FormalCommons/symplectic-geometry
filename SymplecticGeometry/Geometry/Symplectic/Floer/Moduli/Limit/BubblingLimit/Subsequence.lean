@@ -376,11 +376,6 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (m := fun j ↦ m (lev j).1 (lev j).2) (D := fun d ↦ (H.toLimits.L d).totalEnergy)
       (fun j ↦ (hcyl' _ _).subset_univ_prod_Ico) hAZ fun j z hz ↦ (hAN j z hz).imp id
         fun h a h₁ h₂ h₃ h₄ ↦ h a (by simp [h₁, h₂, h₃, h₄])
-  -- The sources of the levels, read back through the root components at a point.
-  have hLZ' j z := (H.toLimits.isLevelSourceOfMem_def j z.val (TF j z) (R j z) (U j z)).2 (by
-    rw [funext fun a ↦ propext (mem_rootComponentsAt (a := a))]; exact hLZ j z)
-  have hLP' j z hz := (H.toLimits.isLevelSourceOfNotMem_def j z (R j z) (U j z)).2 (by
-    rw [funext fun a ↦ propext (mem_rootComponentsAt (a := a))]; exact hLP j z hz)
   classical
   -- The trees of the shifted cylinders, read on the chains of the cylinders.
   obtain ⟨Tc, hTc⟩ : ∃ Tc : ∀ a : Σ r, Fin (K r + 1), ∀ z : Z a.1 a.2,
@@ -494,13 +489,13 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
         rintro ⟨i, q, _⟩ z hz rfl
         obtain ⟨ε, hε, -⟩ := BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image
           (Finset.mem_union_left _ hz)
-        exact ((hLZ' i ⟨z, hz⟩).map_isLevelMap hε.toIsLevelMap ε.symm.bijective).compStrictMono
+        exact ((hLZ i ⟨z, hz⟩).map_isLevelMap hε.toIsLevelMap ε.symm.bijective).compStrictMono
           hχ₂ _
       isLevelSourceOfNotMem_of_mem_P := by
         rintro ⟨i, q, _⟩ z hz rfl
         obtain ⟨ε, hε, -⟩ := BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image
           (Finset.mem_union_right _ hz)
-        exact ((hLP' i z hz).map_isLevelMap hε.toIsLevelMap ε.symm.bijective).compStrictMono hχ₂
+        exact ((hLP i z hz).map_isLevelMap hε.toIsLevelMap ε.symm.bijective).compStrictMono hχ₂
       sum_totalEnergy_eq_zero := fun a ha hmem ↦ by
         simp only [BubblingLimit.k_ofLevels, SphereComponentLimits.compStrictMono_p,
           SphereComponentLimits.compStrictMono_η, SphereComponentLimits.compStrictMono_f,
