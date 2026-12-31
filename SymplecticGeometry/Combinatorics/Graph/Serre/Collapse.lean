@@ -47,7 +47,9 @@ An isomorphism `φ : Γ.Iso Δ` that maps the collapsed darts `S` of `Γ` exactl
 darts `T` of `Δ` induces an isomorphism of the collapses (`TauCeti.SerreGraph.Iso.collapse`). This
 is Tau Ceti's `TauCeti.SerreGraph.Aut.collapse` for two graphs, and its proof follows that one,
 with the descent `TauCeti.SerreGraph.collapseLift` in both directions in place of
-`Quotient.congr`.
+`Quotient.congr`. Likewise `TauCeti.SerreGraph.Iso.collapse_refl` and
+`TauCeti.SerreGraph.Iso.collapse_trans` adapt Tau Ceti's `TauCeti.SerreGraph.Aut.collapse_one`
+and `TauCeti.SerreGraph.Aut.collapse_mul` to two graphs, with the same proofs.
 
 ## Main definitions
 
