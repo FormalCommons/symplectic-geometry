@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationFootprintSection
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Generator
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 /-!
 # Trivializing the virtual orientation sheaf by compatible chart sections
