@@ -13,10 +13,14 @@ public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 Tau Ceti's deformation pair functor `TauCeti.ImplicitAtlas.Core.deformationPairFunctor` takes
 each object to the pair `(D_(I,J,B), D_(I,J,B) ∖ Z_K)`, and its physical boundary pairs
 `TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf` take each object to
-`(∂ₓD, ∂ₓD ∖ Z_K)`. These values are `TauCeti.TopPair.ofSubset …` only once the definitions are
-unfolded, which `simp` does not do. So `simp` does not see that a point of the ambient space of
-such a pair is a point of `D_(I,J,B)` (or of `∂ₓD`), and its lemmas about those points, such as
-`ConcreteCategory.id_apply` and `ConcreteCategory.comp_apply`, do not apply.
+`(∂ₓD, ∂ₓD ∖ Z_K)`. Tau Ceti's `@[simp]` lemma
+`TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj` rewrites a deformation pair to
+`TauCeti.TopPair.ofSubset …` where the pair occurs as a term. But `simp` cannot use it where the
+pair occurs in the type of a point: the type `α` of an equation `@Eq α a b` between points of
+`(… .obj Y).fst`, or the type of the bound point in an ext goal. Such points stay typed as points
+of `(… .obj Y).fst`, and the lemmas of `simp` about points of `D_(I,J,B)`, such as
+`ConcreteCategory.id_apply` and `ConcreteCategory.comp_apply`, do not apply to them. For the
+physical boundary pairs Tau Ceti has no such `obj` lemma for `boundaryPairPresheaf` at all.
 
 This file gives the lemmas that bridge the two readings:
 
@@ -29,8 +33,8 @@ This file gives the lemmas that bridge the two readings:
   `TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_comp_fst_apply` evaluate identities and
   composites at such points.
 
-If Tau Ceti makes these values reducibly `TauCeti.TopPair.ofSubset …`, the lemmas that `simp`
-then no longer needs can go.
+If Tau Ceti's definitions come to unfold at reducible transparency, so that `simp` sees the types
+of these points as `D_(I,J,B)` and `∂ₓD`, the lemmas that `simp` then no longer needs can go.
 
 ## References
 
