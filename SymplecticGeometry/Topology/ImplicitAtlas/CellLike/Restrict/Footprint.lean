@@ -130,18 +130,14 @@ theorem pushforward_map_regLocusSliceInterNormalOrientationIso_restrictAtlas_hom
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
         (σ.ofHom_regStratumIicSliceInclusion_comp_restrictRegLocusSliceHomeomorph h s t)).inv.app
-        ((sheafCompose _ (ihom (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+        ((sheafCompose _ 𝕆[k, E] I J).obj
           ((σ.restrictAtlas s).regLocusSliceOrientationSheaf k h)) ≫
       (Sheaf.pullback (ModuleCat.{u} k)
           (ofHom (σ.regStratumIicSliceInclusionOfLE h t.property))).map
-        ((Sheaf.pushforwardSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        ((Sheaf.pushforwardSheafComposeIso 𝕆[k, E] I J
           (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)).hom
           ((σ.restrictAtlas s).regLocusSliceOrientationSheaf k h)).inv ≫
-        (sheafCompose _
-            (ihom (ModuleCat.of k
-              (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
             (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusHomeomorph J s))
             (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s))
