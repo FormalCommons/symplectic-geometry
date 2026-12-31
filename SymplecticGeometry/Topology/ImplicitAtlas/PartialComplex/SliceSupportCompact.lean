@@ -97,9 +97,7 @@ theorem coe_map_properPreimage_regZeroSetOverlapFootprint {I J B : Finset A} (hI
           Set (𝒜.regLocusSlice hIJ)) =
       𝒜.deformationSliceZeroSupportHom hIJ hJB (K.map Subtype.val continuous_subtypeVal) := by
   rw [deformationSliceZeroSupportHom_eq_image_preimage, Compacts.coe_map, Compacts.coe_map,
-    Subtype.val_injective.preimage_image]
-  -- the preimage of `K` under `φ` is `Compacts.properPreimage` by definition
-  rfl
+    Subtype.val_injective.preimage_image, Compacts.coe_properPreimage, Compacts.carrier_eq_coe]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
