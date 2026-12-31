@@ -23,8 +23,9 @@ stratification `τ = (σ.restrictCellLikeStratification t).boundaryStratificatio
 below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is the cut.
 
 * `restrictAtlasBoundaryIic hst`: that restriction `τ.restrictAtlas s`, an implicit atlas with
-  boundary on the points of `X^<t` of stratum at most `s`
-  (`mem_baseStratum_boundaryStratification_restrictCellLikeStratification_iff`). Its regular loci
+  boundary whose thickenings and base are the points of `X_I^<t` and of `X^<t` of stratum at
+  most `s` (`mem_stratum_boundaryStratification_restrictCellLikeStratification_iff`,
+  `mem_baseStratum_boundaryStratification_restrictCellLikeStratification_iff`). Its regular loci
   are the points of `𝒜.regLocus I` of stratum at most `s`, by `simp`; they are the shrinking of
   regular loci that `virtualComplexInclusion` takes, by
   `TauCeti.ImplicitAtlas.Core.isRegLocusShrinking_regLocus`, and shrinking to them gives the
@@ -35,7 +36,10 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   (`coe_coe_coe_boundaryBaseIicHomeomorph_apply`, `coe_boundaryBaseIicHomeomorph_symm_apply`).
 * `coe_baseHomeomorph_symm_restrictAtlas` and `coe_baseStratum_restrictCellLikeStratification`:
   the base identification and the base stratification of Tau Ceti's restriction to `X^≤t`, on
-  points.
+  points; `stratum_restrictCellLikeStratification_le_iff` and
+  `baseStratum_restrictCellLikeStratification_le_iff` compare its strata with a stratum below `t`.
+  With their counterparts for the boundary stratification, they let `simp` reduce membership in
+  the thickenings and the base of `restrictAtlasBoundaryIic hst` to an inequality in `S`.
 
 Nothing here needs `dim t = dim s + 1`; that hypothesis enters when the virtual dimension
 `dim t - 1` of the boundary atlas is compared with the virtual dimension `dim s` of
@@ -79,6 +83,22 @@ theorem coe_baseStratum_restrictCellLikeStratification (y : σ.baseStratum ⁻¹
     ((σ.restrictCellLikeStratification t).baseStratum y : S) = σ.baseStratum y := by
   simp [baseStratum_apply]
 
+/-- A point of `X_I^≤t` has restricted stratum at most `u ∈ S^≤t` exactly when its stratum for
+`σ` is at most `u`. -/
+@[simp]
+theorem stratum_restrictCellLikeStratification_le_iff {I : Finset A}
+    {x : σ.stratum I ⁻¹' Iic t} {u : Iic t} :
+    (σ.restrictCellLikeStratification t).stratum I x ≤ u ↔ σ.stratum I x ≤ u := by
+  rw [← Subtype.coe_le_coe, coe_stratum_restrictCellLikeStratification]
+
+/-- A point of `X^≤t` has restricted stratum at most `u ∈ S^≤t` exactly when its stratum for `σ`
+is at most `u`. -/
+@[simp]
+theorem baseStratum_restrictCellLikeStratification_le_iff {y : σ.baseStratum ⁻¹' Iic t}
+    {u : Iic t} :
+    (σ.restrictCellLikeStratification t).baseStratum y ≤ u ↔ σ.baseStratum y ≤ u := by
+  rw [← Subtype.coe_le_coe, coe_baseStratum_restrictCellLikeStratification]
+
 /-- **The closed stratum of `s` in the boundary of the closed stratum of `t`.** For `s < t`, the
 restriction, to the closed strata of `s`, of the boundary atlas of `σ.restrictAtlas t` with its
 cell-like stratification by the strata below `t`: an implicit atlas with boundary whose
@@ -87,15 +107,24 @@ thickenings are the points of `X_I^<t` of stratum at most `s`, that is the close
 abbrev restrictAtlasBoundaryIic (hst : s < t) :=
   (σ.restrictCellLikeStratification t).boundaryStratification.restrictAtlas ⟨⟨s, hst.le⟩, hst⟩
 
+/-- A point of `X_I^<t` lies in the closed stratum of `s` of the boundary stratification of
+`σ.restrictCellLikeStratification t`, the thickening of `σ.restrictAtlasBoundaryIic hst` at `I`,
+exactly when its stratum for `σ` is at most `s`. -/
+theorem mem_stratum_boundaryStratification_restrictCellLikeStratification_iff
+    (hst : s < t) {I : Finset A} {x : (σ.restrictAtlas t).boundary I} :
+    x ∈ (σ.restrictCellLikeStratification t).boundaryStratification.stratum I ⁻¹'
+        Iic ⟨⟨s, hst.le⟩, hst⟩ ↔ σ.stratum I x.val.val ≤ s := by
+  simp
+
 /-- A point of `X^<t` lies in the closed stratum of `s` of the boundary stratification of
 `σ.restrictCellLikeStratification t`, the base of `σ.restrictAtlasBoundaryIic hst`, exactly when
-its stratum is at most `s`. -/
+its stratum for `σ` is at most `s`. -/
 theorem mem_baseStratum_boundaryStratification_restrictCellLikeStratification_iff
     (hst : s < t)
     {y : (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))} :
     y ∈ (σ.restrictCellLikeStratification t).boundaryStratification.baseStratum ⁻¹'
         Iic ⟨⟨s, hst.le⟩, hst⟩ ↔ σ.baseStratum y.val.val ≤ s := by
-  simp [← Subtype.coe_le_coe]
+  simp
 
 /-- **The base homeomorphism.** For `s < t`, the closed stratum `X^≤s`, the base of
 `σ.restrictAtlas s`, is homeomorphic to the base of `σ.restrictAtlasBoundaryIic hst`: both
