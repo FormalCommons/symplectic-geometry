@@ -606,17 +606,13 @@ theorem isPlacedConstLevelsMap_hangConst (u : T.ι → OnePoint ℂ → M)
       (T.hangConst i q hqw S P e hl hleaf p) := by
   refine (isConstLevelsEmbedding_hangConst T i q hqw S P e hl hleaf u V p).isPlacedConstLevelsMap
     fun x r hr ↦ ?_
-  -- the image of `x` is in the full subtree that the graft at `p` adds, and so are its children;
-  -- this concerns only parents, so any spheres do
-  rw [hangConst_apply, ← graftInrEmbedding_apply] at hr
-  obtain ⟨r, hr', rfl⟩ := (isFullSubtreeEmbedding_graftInr (T := T.hangSingles i q hqw S)
-    (fun _ _ ↦ u i ∞) (fun _ _ _ ↦ u i ∞) p).exists_eq_of_parent_eq_some _ _ hr
+  rw [hangConst_apply] at hr
+  obtain ⟨r, rfl, hr'⟩ := graft_parent_eq_some_graftInr_iff.1 hr
   rcases (isPlacedConstLevelsMap_replaceLeaves (P p) (e p) (hl p) (hleaf p) (fun b ↦ S b.val)
     (fun b ↦ V b.val) (u i (equivRealProdCLM.symm p.val : ℂ))).child x r hr' with
     ⟨x', hx', rfl⟩ | ⟨b, hb, rfl⟩
-  · exact .inl ⟨x', hx', by rw [hangConst_apply, graftInrEmbedding_apply]⟩
-  · exact .inr ⟨b, hb, by
-      rw [hangInr_apply_of_eq T i q hqw S P e hl hleaf p, graftInrEmbedding_apply]⟩
+  · exact .inl ⟨x', hx', (hangConst_apply ..).symm⟩
+  · exact .inr ⟨b, hb, (hangInr_apply_of_eq ..).symm⟩
 
 variable {T i q hqw S P e hl hleaf}
 
