@@ -116,6 +116,10 @@ cores outside `TreeCurve.zeroFlagPoints C y τ` (`TreeCurve.injOn_smoothingIncl`
   from those flag points, the map is open.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`: the
   points off the necks that the map identifies.
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingIncl_eq_smoothingIncl_of_mul_eq`,
+  `SymplecticGeometry.StableCurve.TreeCurve.smoothingIncl_eq_smoothingIncl_of_mul_eq_centered`:
+  points on the two ends of a smoothed node that satisfy the plumbing relation, on or off the
+  necks, have the same image; in centred coordinates, this is `w * w' = τ e.1`.
 * `SymplecticGeometry.StableCurve.TreeCurve.injOn_smoothingIncl`: the map is injective on the
   points off the square-root cores, away from the flag points of the nodes with vanishing gluing
   parameter.
@@ -674,6 +678,70 @@ variable {C} {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   {hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
     (Matrix.of ![y p, y q]).det = 0 → p = q}
 
+/-- **Points that satisfy the plumbing relation are identified.** Let the coordinate matrices
+`Z e` be invertible, and let `p` and `q` lie on the source and the target of a branch `e` over a
+node with `τ e.1 ≠ 0`, with coordinates `![a, b]` at `e` and `![a', b']` at its reverse such that
+`a * a' = τ e.1 * b * b'`. Then `p` and `q` have the same image in the glued curve of the smoothed
+tree. Unlike `TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`, the points need not lie off
+the necks. -/
+theorem smoothingIncl_eq_smoothingIncl_of_mul_eq (hZ : ∀ e, (Z e).det ≠ 0)
+    {p q : Σ _ : C.V, OnePoint ℂ} {e : (serreGraph C.data).E} (ht : τ e.1 ≠ 0)
+    (hs : (serreGraph C.data).src e = p.1) (htg : (serreGraph C.data).tgt e = q.1)
+    (hrel : ((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 0 *
+          ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ OnePoint.toHomogeneous q.2) 0 =
+        τ e.1 * ((Z e).adjugate *ᵥ OnePoint.toHomogeneous p.2) 1 *
+          ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ OnePoint.toHomogeneous q.2) 1) :
+    C.smoothingIncl τ h hy p = C.smoothingIncl τ h hy q := by
+  obtain ⟨u, z⟩ := p
+  obtain ⟨w, z'⟩ := q
+  dsimp only at hs htg hrel
+  subst hs htg
+  -- The branch matrix of `e` carries `z'` to `z`.
+  have hd := C.det_branchMatrix_ne_zero ht (hZ e) (hZ _)
+  have hB : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z' ≠ 0 :=
+    mt (Matrix.eq_zero_of_mulVec_eq_zero hd) (OnePoint.toHomogeneous_ne_zero z')
+  have hz : OnePoint.ofHomogeneous (C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z') = z := by
+    conv_rhs => rw [← OnePoint.ofHomogeneous_toHomogeneous z]
+    refine (OnePoint.ofHomogeneous_eq_ofHomogeneous_iff hB
+      (OnePoint.toHomogeneous_ne_zero z)).2 ?_
+    refine (mul_eq_zero.1 ?_).resolve_left (Matrix.det_adjugate_ne_zero (hZ e))
+    rw [← Matrix.det_of_mulVec_mulVec, adjugate_mulVec_branchMatrix_mulVec,
+      Matrix.det_fin_two]
+    simp only [Matrix.of_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
+      Matrix.cons_val_one]
+    linear_combination -(Z e).det * hrel
+  -- The two ends of `e` lie in one class, where the Möbius transformations differ by the branch
+  -- matrix of `e`.
+  rw [smoothingIncl_def, smoothingIncl_def, smoothingNormalizationMap_def,
+    smoothingNormalizationMap_def]
+  dsimp only
+  rw [← hz, ← smoothingMoebius_tgt_smul hZ ht,
+    FlagPairData.contractClass_src_eq_tgt (S := {f | τ f ≠ 0}) ht]
+
+/-- **The plumbing relation in centred coordinates.** Let the coordinate matrices `Z e` be
+invertible and `e` a branch over a node with `τ e.1 ≠ 0`. The point of the source of `e` with
+coordinate `w` at `e`, that is with homogeneous coordinates `Z e *ᵥ ![w, 1]`, and the point of
+its target with coordinate `w'` at the reverse branch have the same image in the glued curve of
+the smoothed tree when `w * w' = τ e.1`. -/
+theorem smoothingIncl_eq_smoothingIncl_of_mul_eq_centered (hZ : ∀ e, (Z e).det ≠ 0)
+    {e : (serreGraph C.data).E} (ht : τ e.1 ≠ 0) {w w' : ℂ} (hw : w * w' = τ e.1) :
+    C.smoothingIncl τ h hy
+        ⟨(serreGraph C.data).src e, OnePoint.ofHomogeneous (Z e *ᵥ ![w, 1])⟩ =
+      C.smoothingIncl τ h hy ⟨(serreGraph C.data).tgt e,
+        OnePoint.ofHomogeneous (Z ((serreGraph C.data).rev e) *ᵥ ![w', 1])⟩ := by
+  obtain ⟨c, -, hcv⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul
+    (Matrix.mulVec_vecCons_one_ne_zero (hZ e) w)
+  obtain ⟨c', -, hcv'⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul
+    (Matrix.mulVec_vecCons_one_ne_zero (hZ ((serreGraph C.data).rev e)) w')
+  refine smoothingIncl_eq_smoothingIncl_of_mul_eq hZ ht rfl rfl ?_
+  dsimp only
+  rw [hcv, hcv', Matrix.mulVec_smul, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
+    Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.adjugate_mul]
+  simp only [Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  rw [← hw]
+  ring
+
 /-- **The plumbing relation.** Let the radii `r` fit the coordinate matrices `Z`, the vectors `y`
 and the gluing parameters `τ`, and let the vectors `y p` not vanish. Two points `p` and `q` off
 the necks have the same image in the glued curve of the smoothed tree exactly when
@@ -722,31 +790,7 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
   · rfl
   · rw [smoothingIncl_flag_of_eq_zero _ _ _ _ hf _ (hy0 _),
       smoothingIncl_flag_of_eq_zero _ _ _ _ hf _ (hy0 _)]
-  obtain ⟨u, z⟩ := p
-  obtain ⟨w, z'⟩ := q
-  dsimp only at hs htg hrel
-  subst hs htg
-  -- The branch matrix of `e` carries `z'` to `z`.
-  have hd := C.det_branchMatrix_ne_zero ht (hr.det_ne_zero e) (hr.det_ne_zero _)
-  have hB : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z' ≠ 0 :=
-    mt (Matrix.eq_zero_of_mulVec_eq_zero hd) (OnePoint.toHomogeneous_ne_zero z')
-  have hz : OnePoint.ofHomogeneous (C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z') = z := by
-    conv_rhs => rw [← OnePoint.ofHomogeneous_toHomogeneous z]
-    refine (OnePoint.ofHomogeneous_eq_ofHomogeneous_iff hB
-      (OnePoint.toHomogeneous_ne_zero z)).2 ?_
-    refine (mul_eq_zero.1 ?_).resolve_left (Matrix.det_adjugate_ne_zero (hr.det_ne_zero e))
-    rw [← Matrix.det_of_mulVec_mulVec, adjugate_mulVec_branchMatrix_mulVec,
-      Matrix.det_fin_two]
-    simp only [Matrix.of_apply, Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero,
-      Matrix.cons_val_one]
-    linear_combination -(Z e).det * hrel
-  -- The two ends of `e` lie in one class, where the Möbius transformations differ by the branch
-  -- matrix of `e`.
-  rw [smoothingIncl_def, smoothingIncl_def, smoothingNormalizationMap_def,
-    smoothingNormalizationMap_def]
-  dsimp only
-  rw [← hz, ← smoothingMoebius_tgt_smul hr.det_ne_zero ht,
-    FlagPairData.contractClass_src_eq_tgt (S := {f | τ f ≠ 0}) ht]
+  · exact smoothingIncl_eq_smoothingIncl_of_mul_eq hr.det_ne_zero ht hs htg hrel
 
 /-- **The points off the necks sent to a surviving special point.** Let the radii `r` fit the
 necks, let the vectors `y p` not vanish, and let `σ` be a mark or a flag point of a node with
