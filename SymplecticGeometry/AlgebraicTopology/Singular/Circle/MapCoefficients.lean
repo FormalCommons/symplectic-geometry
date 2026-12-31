@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.ReducedMapCoefficients
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RestrictScalars
 import SymplecticGeometry.AlgebraicTopology.Singular.SphereMapCoefficients
