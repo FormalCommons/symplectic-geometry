@@ -9,7 +9,9 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
+import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
+import SymplecticGeometry.Order.Prod.CovBy
 import SymplecticGeometry.Topology.Instances.NNReal.Lemmas
 import TauCeti.Topology.Homeomorph.Prod
 
@@ -36,6 +38,8 @@ carry the stratification `τ` to the one of the corner by supports.
 * `SymplecticGeometry.IsCornerChartedOn.isOpen`: a set on which a map is corner charted is open.
 * `SymplecticGeometry.IsCornerChartedOn.mono`: it passes to open subsets of `U`.
 * `SymplecticGeometry.isCornerChartedOn_iUnion`: it passes to unions.
+* `SymplecticGeometry.IsCornerChartedOn.prodMap`: for partial orders, the product of two corner
+  charted maps is corner charted on the product of the sets, in the sum of the dimensions.
 * `SymplecticGeometry.isCornerChartedOn_const`: a constant map on `ℝⁿ` is corner charted on the
   whole space, with no covers.
 * `SymplecticGeometry.isCornerChartedOn_ne_zero`: the half-line `ℝ≥0`, stratified in `Prop` by
@@ -110,6 +114,57 @@ theorem isCornerChartedOn_iUnion {ι : Sort*} {τ : Y → S} {U : ι → Set Y} 
   obtain ⟨i, hi⟩ := mem_iUnion.1 hx
   obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h i x hi
   exact ⟨hfin, N, hN, e, hxe, heU.trans (subset_iUnion U i), he⟩
+
+section Prod
+
+variable {Y₁ Y₂ S₁ S₂ : Type*} [TopologicalSpace Y₁] [TopologicalSpace Y₂] [PartialOrder S₁]
+  [PartialOrder S₂]
+
+/-- **Products.** If `τ₁ : Y₁ → S₁` is corner charted on `U₁` in dimension `n₁` and
+`τ₂ : Y₂ → S₂` on `U₂` in dimension `n₂`, for partial orders `S₁` and `S₂`, then
+`Prod.map τ₁ τ₂` is corner charted on `U₁ ×ˢ U₂` in dimension `n₁ + n₂`, for the product order
+on `S₁ × S₂`. The covers of `(τ₁ x₁, τ₂ x₂)` are those of `τ₁ x₁` and those of `τ₂ x₂`
+(`Prod.sumCovByEquiv`), and the chart at `(x₁, x₂)` is the product of the two charts, with the
+orthant coordinates and the Euclidean coordinates regrouped. -/
+theorem IsCornerChartedOn.prodMap {τ₁ : Y₁ → S₁} {τ₂ : Y₂ → S₂} {U₁ : Set Y₁} {U₂ : Set Y₂}
+    {n₁ n₂ : ℕ} (h₁ : IsCornerChartedOn τ₁ U₁ n₁) (h₂ : IsCornerChartedOn τ₂ U₂ n₂) :
+    IsCornerChartedOn (Prod.map τ₁ τ₂) (U₁ ×ˢ U₂) (n₁ + n₂) := by
+  rintro ⟨x₁, x₂⟩ ⟨hx₁, hx₂⟩
+  obtain ⟨hfin₁, N₁, hN₁, e₁, hxe₁, heU₁, he₁⟩ := h₁ x₁ hx₁
+  obtain ⟨hfin₂, N₂, hN₂, e₂, hxe₂, heU₂, he₂⟩ := h₂ x₂ hx₂
+  rw [Prod.map_apply]
+  let σ := Prod.sumCovByEquiv (τ₁ x₁, τ₂ x₂)
+  -- The chart of the product: the product chart, with its coordinates regrouped.
+  let H : (({u // τ₁ x₁ ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin N₁)) ×
+      (({u // τ₂ x₂ ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin N₂)) ≃ₜ
+      ({u // (τ₁ x₁, τ₂ x₂) ⋖ u} → ℝ≥0) × EuclideanSpace ℝ (Fin (N₁ + N₂)) :=
+    (Homeomorph.prodProdProdComm _ _ _ _).trans <| Homeomorph.prodCongr
+      (Homeomorph.sumArrowHomeomorphProdArrow.symm.trans
+        (Homeomorph.piCongrLeft (Y := fun _ ↦ ℝ≥0) σ))
+      EuclideanSpace.finAddEquivProd.symm.toHomeomorph
+  have hH (p) (s) : (H p).1 (σ s) = Sum.elim p.1.1 p.2.1 s :=
+    by simp [H, Homeomorph.prodProdProdComm]
+  refine ⟨Finite.of_equiv _ σ, N₁ + N₂, ?_, (e₁.prod e₂).trans H.toOpenPartialHomeomorph, ?_, ?_,
+    ?_⟩
+  · rw [← Nat.card_congr σ, Nat.card_sum, ← hN₁, ← hN₂]
+    ring
+  · simp [hxe₁, hxe₂]
+  · simpa [OpenPartialHomeomorph.prod_source] using prod_mono heU₁ heU₂
+  rintro ⟨y₁, y₂⟩ hy
+  simp only [OpenPartialHomeomorph.trans_source, Homeomorph.toOpenPartialHomeomorph_source,
+    preimage_univ, inter_univ, OpenPartialHomeomorph.prod_source, mem_prod] at hy
+  obtain ⟨hτ₁, he₁⟩ := he₁ y₁ hy.1
+  obtain ⟨hτ₂, he₂⟩ := he₂ y₂ hy.2
+  refine ⟨⟨hτ₁, hτ₂⟩, fun u hu ↦ ?_⟩
+  rw [Prod.map_apply, Prod.le_def, he₁ u.1 hu.1, he₂ u.2 hu.2, ← σ.forall_congr_right]
+  simp only [OpenPartialHomeomorph.coe_trans, Homeomorph.toOpenPartialHomeomorph_apply,
+    Function.comp_apply, OpenPartialHomeomorph.prod_apply, Function.mem_support, hH, Sum.forall,
+    Sum.elim_inl, Sum.elim_inr, σ, Prod.le_def]
+  refine and_congr (forall₂_congr fun a _ ↦ ?_) (forall₂_congr fun b _ ↦ ?_)
+  · rw [Prod.coe_sumCovByEquiv_inl, and_iff_left hu.2]
+  · rw [Prod.coe_sumCovByEquiv_inr, and_iff_right hu.1]
+
+end Prod
 
 /-- A constant map to `PUnit` on `ℝⁿ` is corner charted on the whole space in dimension `n`: its
 value is covered by nothing, and the chart is the identity, read in `(∅ → ℝ≥0) × ℝⁿ`. -/
