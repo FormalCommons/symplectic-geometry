@@ -20,9 +20,9 @@ those of `d'` joined by nodes of `S'`, the class of a component `i` going to the
 collapses of the Serre graphs, and the bijection is the map on vertices of the isomorphism of
 collapses `TauCeti.SerreGraph.Iso.collapse` induced by `e.toSerreGraphIso`.
 
-When nodes are smoothed, these classes are the components of the smoothed curve, as in
-McDuff–Salamon [McDuffSalamon2012, Appendix D]; so the bijection is the map on components that an
-isomorphism of the curves induces on their smoothings.
+When the contracted nodes are the nodes that are smoothed, the classes are the components of the
+smoothed curve, as in McDuff–Salamon [McDuffSalamon2012, Appendix D]. The bijection here is the
+combinatorial part of carrying such a smoothing along an isomorphism of nodal curves.
 
 ## Main definitions
 
