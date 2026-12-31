@@ -120,6 +120,8 @@ noncomputable def relabelProdIso :
   thickeningHomeomorph_act I g x := by
     simp only [prodAct_apply, relabelAct_apply, Homeomorph.coe_prodCongr, Prod.map_fst,
       Prod.map_snd]
+    -- `simp` rewrites only the left side's `relabelAct` by `relabelAct_apply`, so the right
+    -- side's actions are rewritten by it in the terms below.
     refine Prod.ext ((ImplicitAtlas.cast_act _ _ _ (fun a _ ha ↦ ?_) _).trans
       (DFunLike.congr_fun (relabelAct_apply f₁ act₁ _ _).symm _))
       ((ImplicitAtlas.cast_act _ _ _ (fun b _ hb ↦ ?_) _).trans
