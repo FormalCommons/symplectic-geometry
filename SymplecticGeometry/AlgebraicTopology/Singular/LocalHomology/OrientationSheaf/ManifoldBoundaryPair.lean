@@ -958,11 +958,12 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_h
       𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) hfr.symm hint y hyE hyU
     rw [orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf] at this
     rw [TopCat.Sheaf.stalkFunctor_map_eqToHom_hom]
-    -- `rfl`: `orientationSheafStalkLocalHomologyIso` is the stalk map of `orientationSheafIso`
-    -- followed by `orientationKSheafStalkIso`
-    calc _ = (eqToHom _ ≫ (orientationSheafStalkLocalHomologyIso k _ y).hom) ≫
+    -- `rfl`: `orientationSheafStalkLocalHomologyIso` is the stalk map of
+    -- `orientationSheafIsoOfBoundarylessManifold` followed by `orientationKSheafStalkIso`
+    calc _ = (eqToHom _ ≫ (orientationSheafStalkLocalHomologyIso k _
+          𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) y).hom) ≫
           eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _)) hfr) := by
-          rw [orientationSheafStalkLocalHomologyIso_def]
+          rw [orientationSheafStalkLocalHomologyIso_def, orientationSheafIso_def]
           rfl
       _ = _ := by rw [this]; simp
   have hpull :=

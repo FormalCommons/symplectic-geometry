@@ -152,7 +152,7 @@ theorem
         (n' + 1) n') α) :
     letI := h.chartedSpace
     ((orientationSheafStalkLocalHomologyIso k ((f'.halfSpaceModelWithCorners hf').boundary C)
-        (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) z).hom ≫
+        (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) z).hom ≫
       eqToHom (congrArg (localHomology (ModuleCat.of k k) {z})
         (Module.Dual.finrank_ker_eq_of_ne_zero
           (fun h ↦ hf' (ContinuousLinearMap.coe_injective h)) hn')))
@@ -215,11 +215,12 @@ theorem
   refine Eq.trans ?_ hG
   -- It remains to identify the two readings of the germ at `z`.
   have hmor := germ_orientationSheafStalkLocalHomologyIso_hom k
-    ((f'.halfSpaceModelWithCorners hf').boundary C) (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) z
+    ((f'.halfSpaceModelWithCorners hf').boundary C) (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) z
     ((Opens.map (TopCat.ofHom
       (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))).obj
       ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj U))
     (Opens.mem_map.2 hzV)
+  rw [← orientationSheafIso_def] at hmor
   have hiso := ConcreteCategory.congr_hom
     (germ_orientationSheafStalkIso_hom k C hf' hn' _ z hzV)
     ((h.sliceOrientationSheafIso k).hom.hom.app _ σ)
@@ -230,7 +231,7 @@ theorem
   -- the stalk map of the boundary map at `z`, then `stalkPushforwardIso`, is
   -- `orientationSheafStalkIso`, which sends the germ of `τ` to the germ of its boundary image
   refine (congrArg _ (congrArg (orientationSheafStalkLocalHomologyIso k
-    ((f'.halfSpaceModelWithCorners hf').boundary C) (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+    ((f'.halfSpaceModelWithCorners hf').boundary C) (I := 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))
     z).hom.hom ((ConcreteCategory.comp_apply _ _ _).symm.trans hiso))).trans ?_
   exact ConcreteCategory.congr_hom (_ ≫= (hmor =≫ eqToHom _))
     ((h.sliceOrientationSheafIso k).hom.hom.app _ σ)

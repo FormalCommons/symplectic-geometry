@@ -1284,8 +1284,8 @@ the map of local homology that `f` induces, `n = dim E`. -/
 theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
     (f : C(M, N)) (hf : IsHomeomorph f) (x : M) :
     (orientationSheafStalkIsoOfIsHomeomorph k 𝓘(ℝ, E) 𝓘(ℝ, E) f hf x).hom ≫
-        (orientationSheafStalkLocalHomologyIso k N (f x)).hom =
-      (orientationSheafStalkLocalHomologyIso k M x).hom ≫
+        (orientationSheafStalkLocalHomologyIso k N 𝓘(ℝ, E) (f x)).hom =
+      (orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) x).hom ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {x}) (T := {f x})
           (fun _ hy ↦ hf.injective hy) (Module.finrank ℝ E) := by
   refine TopCat.Presheaf.stalk_hom_ext_of_isInducing (f := TopCat.ofHom f) hf.isInducing _
@@ -1293,9 +1293,13 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLoc
   -- the germ lemmas are composed by terms rather than `rw`: the sections of the pushforward along
   -- `f` over `V` are those over `f⁻¹ V` only by unfolding
   refine (germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k _ _ f hf V x hxU _).trans
-    ((whisker_eq _ (germ_orientationSheafStalkLocalHomologyIso_hom k N (f x) V hxU)).trans
-      (Eq.trans ?_ (germ_orientationSheafStalkLocalHomologyIso_hom_assoc k M x _ hxU _).symm))
-  exact orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton k f hf V x hxU
+    ((whisker_eq _ (germ_orientationSheafStalkLocalHomologyIso_hom k N 𝓘(ℝ, E) (f x) V hxU)).trans
+      (Eq.trans ?_
+        (germ_orientationSheafStalkLocalHomologyIso_hom_assoc k M 𝓘(ℝ, E) x _ hxU _).symm))
+  have h := orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton k (E := E)
+    f hf V x hxU
+  simp only [orientationSheafIso_def] at h
+  exact h
 
 /-- For a homeomorphism `φ : M ≃ₜ N` of manifolds without boundary, read the stalks of the
 orientation sheaves at `x` and at `φ x` as `Hₙ(M, M ∖ {x}; k)` and `Hₙ(N, N ∖ {φ x}; k)`, through
@@ -1305,8 +1309,8 @@ map of local homology that `φ` induces, `n = dim E`. -/
 theorem orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
     (φ : M ≃ₜ N) (x : M) :
     (orientationSheafStalkIsoOfHomeomorph k 𝓘(ℝ, E) 𝓘(ℝ, E) φ x).hom ≫
-        (orientationSheafStalkLocalHomologyIso k N (φ x)).hom =
-      (orientationSheafStalkLocalHomologyIso k M x).hom ≫
+        (orientationSheafStalkLocalHomologyIso k N 𝓘(ℝ, E) (φ x)).hom =
+      (orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) x).hom ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) φ.toContinuousMap (S := {x}) (T := {φ x})
           (fun _ hy ↦ φ.injective hy) (Module.finrank ℝ E) := by
   rw [orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph]
@@ -1321,12 +1325,12 @@ the stalk endomorphism `orientationSheafStalkEndOfHomeomorph` of `φ` at `x` is 
 theorem orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom
     (φ : M ≃ₜ M) (x : M) (hφx : φ x = x) :
     orientationSheafStalkEndOfHomeomorph k 𝓘(ℝ, E) φ x hφx ≫
-        (orientationSheafStalkLocalHomologyIso k M x).hom =
-      (orientationSheafStalkLocalHomologyIso k M x).hom ≫
+        (orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) x).hom =
+      (orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) x).hom ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) φ.toContinuousMap (S := {x}) (T := {x})
           (Homeomorph.preimage_singleton_subset_of_apply_eq hφx) (Module.finrank ℝ E) := by
   have hnat := eqToHom_naturality
-    (fun y : M ↦ (orientationSheafStalkLocalHomologyIso k M (E := E) y).hom) hφx
+    (fun y : M ↦ (orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) y).hom) hφx
   -- moving the target point `φ x` of the map of local homology to `x`
   rw [orientationSheafStalkEndOfHomeomorph_def, Category.assoc,
     ← TauCeti.localHomologyMap_comp_eqToHom _ (f := φ.toContinuousMap) (T := {φ x})

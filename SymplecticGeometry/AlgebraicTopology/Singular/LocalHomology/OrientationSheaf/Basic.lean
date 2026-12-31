@@ -168,7 +168,7 @@ identifies the stalk of the relative sheaf at `x` with `Hₙ(M, M ∖ {x}; k)`, 
 boundary points. `SymplecticGeometry.orientationSheafInteriorStalkIso` identifies the stalk of
 `orientationSheaf k M I` at a point `x` of the interior `M°` with `Hₙ(M°, M° ∖ {x}; k)`. For a
 manifold without boundary, `SymplecticGeometry.orientationSheafStalkLocalHomologyIso` identifies
-the stalk at `x` with `Hₙ(M, M ∖ {x}; k)` through `orientationSheafIso` and
+the stalk at `x` with `Hₙ(M, M ∖ {x}; k)` through `orientationSheafIsoOfBoundarylessManifold` and
 `SymplecticGeometry.orientationKSheafStalkIso`, its analogue for the sheaf of the orientation
 K-sheaf. Each comes with a lemma that computes it on germs; for the last three, the germ of a
 section goes to its component on `{x}`, `SymplecticGeometry.orientationKSheafKRestrictSingleton`
@@ -183,7 +183,7 @@ identifies these local homology groups with `k` (`TauCeti.nontrivial_localHomolo
 the stalks of the orientation sheaf are nontrivial at the points of `M°`
 (`SymplecticGeometry.nontrivial_stalk_orientationSheaf_of_mem_interior`) and at every point of a
 manifold without boundary
-(`SymplecticGeometry.nontrivial_stalk_orientationSheaf_modelWithCornersSelf`).
+(`SymplecticGeometry.nontrivial_stalk_orientationSheaf_of_boundarylessManifold`).
 
 `OrientationSheaf/ExtensionByZero.lean` compares the two orientation sheaves on the interior and
 identifies the relative one with an extension by zero.
@@ -1316,36 +1316,38 @@ end Interior
 
 section Boundaryless
 
-variable [ChartedSpace E M]
+variable {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
+  [BoundarylessManifold I M] [ChartedSpace E M]
 
-/-- For a manifold `M` without boundary, charted on `E` with the model `𝓘(ℝ, E)`, the stalk at
-`x` of the orientation sheaf of `M` is the local homology `Hₙ(M, M ∖ {x}; k)`, `n = dim E`:
-`orientationSheafIso` followed by `orientationKSheafStalkIso`. -/
+/-- For a manifold `M` without boundary for a model `I` on `E`, also charted on `E` itself, the
+stalk at `x` of the orientation sheaf of `M` is the local homology `Hₙ(M, M ∖ {x}; k)`,
+`n = dim E`: `orientationSheafIsoOfBoundarylessManifold` followed by `orientationKSheafStalkIso`.
+-/
 def orientationSheafStalkLocalHomologyIso (x : M) :
-    (orientationSheaf k M 𝓘(ℝ, E)).presheaf.stalk x ≅
+    (orientationSheaf k M I).presheaf.stalk x ≅
       TauCeti.localHomology (ModuleCat.of k k) ({x} : Set M) (Module.finrank ℝ E) :=
   haveI := ChartedSpace.locallyCompactSpace E M
   (TopCat.Presheaf.stalkFunctor _ (X := TopCat.of M) x).mapIso
-      ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafIso k M (E := E))) ≪≫
+      ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafIsoOfBoundarylessManifold k M I)) ≪≫
     orientationKSheafStalkIso k M x
 
 theorem orientationSheafStalkLocalHomologyIso_def (x : M) :
     haveI := ChartedSpace.locallyCompactSpace E M
-    orientationSheafStalkLocalHomologyIso k M (E := E) x =
+    orientationSheafStalkLocalHomologyIso k M I x =
       (TopCat.Presheaf.stalkFunctor _ (X := TopCat.of M) x).mapIso
-          ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafIso k M (E := E))) ≪≫
+          ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafIsoOfBoundarylessManifold k M I)) ≪≫
         orientationKSheafStalkIso k M x :=
   (rfl)
 
 /-- `orientationSheafStalkLocalHomologyIso` sends the germ at `x` of a section over an open set
 `U` of `M` to the component on `{x}`, in `Hₙ(M, M ∖ {x}; k)`, of its image under
-`orientationSheafIso` (`orientationKSheafKRestrictSingleton`). -/
+`orientationSheafIsoOfBoundarylessManifold` (`orientationKSheafKRestrictSingleton`). -/
 @[reassoc (attr := simp)]
 theorem germ_orientationSheafStalkLocalHomologyIso_hom (x : M) (U : Opens M) (hx : x ∈ U) :
     haveI := ChartedSpace.locallyCompactSpace E M
-    (orientationSheaf k M 𝓘(ℝ, E)).presheaf.germ U x hx ≫
-        (orientationSheafStalkLocalHomologyIso k M x).hom =
-      (orientationSheafIso k M (E := E)).hom.hom.app (Opposite.op U) ≫
+    (orientationSheaf k M I).presheaf.germ U x hx ≫
+        (orientationSheafStalkLocalHomologyIso k M I x).hom =
+      (orientationSheafIsoOfBoundarylessManifold k M I).hom.hom.app (Opposite.op U) ≫
         orientationKSheafKRestrictSingleton k M x U hx := by
   have := ChartedSpace.locallyCompactSpace E M
   rw [orientationSheafStalkLocalHomologyIso_def]
@@ -1357,12 +1359,12 @@ theorem germ_orientationSheafStalkLocalHomologyIso_hom (x : M) (U : Opens M) (hx
 
 variable [Nontrivial k] {M} in
 /-- Over a nontrivial ring `k`, every stalk of the orientation sheaf of a manifold `M` without
-boundary, charted on `E`, is nontrivial. -/
-theorem nontrivial_stalk_orientationSheaf_modelWithCornersSelf (x : M) :
-    Nontrivial ((orientationSheaf k M 𝓘(ℝ, E)).presheaf.stalk x) :=
+boundary for a model `I` on `E`, also charted on `E` itself, is nontrivial. -/
+theorem nontrivial_stalk_orientationSheaf_of_boundarylessManifold (x : M) :
+    Nontrivial ((orientationSheaf k M I).presheaf.stalk x) :=
   haveI := TauCeti.nontrivial_localHomology_singleton (ModuleCat.of k k) (chartAt E x)
     (mem_chart_source E x) rfl
-  (orientationSheafStalkLocalHomologyIso k M x).toLinearEquiv.toEquiv.nontrivial
+  (orientationSheafStalkLocalHomologyIso k M I x).toLinearEquiv.toEquiv.nontrivial
 
 end Boundaryless
 

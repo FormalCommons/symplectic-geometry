@@ -337,9 +337,9 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_modelWithCornersSel
     (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) (orientationSheaf k N 𝓘(ℝ, E)) x).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) x).map
         (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, E) 𝓘(ℝ, E) f hf).hom.hom ≫
-      (orientationSheafStalkLocalHomologyIso k M x).hom ≫
+      (orientationSheafStalkLocalHomologyIso k M 𝓘(ℝ, E) x).hom ≫
       (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hf x (finrank ℝ E)).hom =
-      (orientationSheafStalkLocalHomologyIso k N (f x)).hom := by
+      (orientationSheafStalkLocalHomologyIso k N 𝓘(ℝ, E) (f x)).hom := by
   -- `x` as a point of the interior `M°`, which is all of `M`
   let x' : 𝓘(ℝ, E).interior M := ⟨x, by simp [ModelWithCorners.interior_eq_univ]⟩
   have hM := orientationSheafStalkIsoOfMemInterior_modelWithCornersSelf k x'
