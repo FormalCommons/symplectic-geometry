@@ -772,6 +772,7 @@ theorem unstableSetInterStableSetLevelOrientation_neg_right
     stableCoorientation_neg, Orientation.prod_neg_right, Orientation.shortExactLeft_neg_right]
 
 /-- **Scaling the orientation at `p` by a unit scales the orientation of a level slice by it.** -/
+@[simp]
 theorem unstableSetInterStableSetLevelOrientation_units_smul_left (u : ℝˣ)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
@@ -782,6 +783,7 @@ theorem unstableSetInterStableSetLevelOrientation_units_smul_left (u : ℝˣ)
     (fun _ ↦ unstableSetInterStableSetLevelOrientation_neg_left ..) u op
 
 /-- **Scaling the orientation at `q` by a unit scales the orientation of a level slice by it.** -/
+@[simp]
 theorem unstableSetInterStableSetLevelOrientation_units_smul_right (u : ℝˣ)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
