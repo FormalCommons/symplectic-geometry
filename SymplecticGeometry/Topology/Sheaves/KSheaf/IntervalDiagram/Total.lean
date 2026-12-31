@@ -9,6 +9,7 @@ public import Mathlib.Topology.Sheaves.KPresheaf
 public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.ExtendTotal
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 
 /-!
@@ -38,9 +39,12 @@ continuous map.
   `TopCat.KPresheaf.intervalDiagramTotalPrecompIso`, whose components are identities. It
   commutes with the inclusions of the vertices
   (`intervalDiagramTotalVertexι_comp_intervalDiagramTotalPrecompIso_hom`), is natural in the
-  diagram (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPrecompIso_hom`), and
-  the map out of the flag total of the precomposed diagram induced by a compatible family of maps
-  on `K` is that of `D` on `F(K)` (`intervalDiagramTotalDesc_precomp`).
+  diagram (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPrecompIso_hom`) and
+  in the functor: for `τ : F.op ⟶ G.op`, it carries the map of flag totals of `D` whiskered by
+  the precomposition with `τ` to the component of that precomposition at the flag total of `D`
+  (`intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom`). The map out
+  of the flag total of the precomposed diagram induced by a compatible family of maps on `K` is
+  that of `D` on `F(K)` (`intervalDiagramTotalDesc_precomp`).
 * **The pushforward.** For a proper map `f : X ⟶ Y`, the flag total of the diagram pushed forward
   along `f` (Mathlib's `TopCat.KPresheaf.pushforward`) is the pushforward of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities. It is
@@ -50,8 +54,11 @@ continuous map.
   vertex, is the component at that vertex (`pushforward_map_intervalDiagramTotalVertexι_comp`).
   The map out of the flag total of the pushed-forward diagram induced by a compatible family of
   maps on `K` is that of `D` on `f⁻¹(K)` (`intervalDiagramTotalDesc_pushforward`). These are
-  the statements on precomposition, for the functor `K ↦ f⁻¹(K)`. A degree bound on the values
-  of a diagram holds for the pushed-forward diagram
+  the statements on precomposition, for the functor `K ↦ f⁻¹(K)`. Through these identifications,
+  the components at a flag total of `TopCat.KPresheaf.pushforwardEq` and of the inverse of
+  `TopCat.KPresheaf.pushforwardComp` are the maps of flag totals of the whiskered transformations
+  (`pushforwardEq_hom_app_intervalDiagramTotal`, `pushforwardComp_inv_app_intervalDiagramTotal`).
+  A degree bound on the values of a diagram holds for the pushed-forward diagram
   (`TopCat.KPresheaf.isStrictlyLE_pushforward_obj_obj`).
 * **The pullback.** For a continuous map `f : Y ⟶ X`, the flag total of the diagram pulled back
   along `f` (Tau Ceti's `TopCat.KPresheaf.pullback`) is the pullback of the flag total:
@@ -60,7 +67,11 @@ continuous map.
   (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPullbackIso_hom`) and commutes
   with the inclusions of the vertices
   (`intervalDiagramTotalVertexι_comp_intervalDiagramTotalPullbackIso_hom`). These are the
-  statements on precomposition, for the functor `K ↦ f(K)`.
+  statements on precomposition, for the functor `K ↦ f(K)`. For a homeomorphism `e`, the
+  component at a flag total of `TopCat.KPresheaf.pushforwardIsoPullbackSymm e` is, through the
+  identifications for the pushforward along `e` and the pullback along `e.symm`, the map of flag
+  totals of the whiskered transformation
+  (`pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal`).
 
 ## References
 
@@ -278,6 +289,38 @@ theorem intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPrecompIso
   -- `K` and of `D` at `F(K)`, which agree by definition.
   rfl
 
+/-- The identification of the flag total of the precomposed diagram with the precomposition of the
+flag total is natural in the functor on compact sets: for functors `F G` from the compact sets of
+`Y` to those of `X` and a natural transformation `τ : F.op ⟶ G.op`, it carries the map of flag
+totals of `D` whiskered by the precomposition with `τ` to the component at the flag total of `D`
+of the precomposition with `τ`. On a compact set `K`, both are the restriction of the flag total
+of `D` along `τ.app K`. -/
+@[reassoc]
+theorem intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom
+    {G : Compacts Y ⥤ Compacts X} (τ : F.op ⟶ G.op) :
+    intervalDiagramTotalMap N (Functor.whiskerLeft D ((Functor.whiskeringLeft _ _ _).map τ)) ≫
+        (intervalDiagramTotalPrecompIso G D N).hom =
+      (intervalDiagramTotalPrecompIso F D N).hom ≫
+        ((Functor.whiskeringLeft _ _ _).map τ).app (intervalDiagramTotal D N) := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, intervalDiagramTotalPrecompIso_hom_app,
+    intervalDiagramTotalPrecompIso_hom_app]
+  -- The identities are typed across the two readings of the values at `K`, which agree by
+  -- definition, so `rw` cannot remove them.
+  refine (Category.comp_id _).trans (Eq.trans ?_ (Category.id_comp _).symm)
+  rw [Functor.whiskeringLeft_map_app_app, intervalDiagramTotalMap_app, intervalDiagramTotal_map]
+  -- At `K`, the map in chain degrees of the whiskered `τ` is the restriction of the diagram of `D`
+  -- in chain degrees along `τ.app K`: their components agree.
+  have h : (intervalDiagramRestrictionMap N
+      (Functor.whiskerLeft D ((Functor.whiskeringLeft _ _ _).map τ))).app K =
+      (intervalDiagramRestriction D N).map (τ.app K) :=
+    NatTrans.ext (funext fun x ↦ (intervalDiagramRestrictionMap_app_app _ _ _ _).trans
+      (intervalDiagramRestriction_map_app D N (τ.app K) x).symm)
+  rw [h]
+  -- The two sides are now the same map, typed through the totals of the precomposed diagrams at
+  -- `K` and of `D` at `F(K)` and `G(K)`, which agree by definition.
+  rfl
+
 /-- The map out of the flag total of the diagram `D` precomposed with `F`, induced on a compact set
 `K` of `Y` by a compatible family of maps, is the map out of the flag total of `D` induced on
 `F(K)` by the same family: the values of the precomposed diagram on `K` are those of `D` on
@@ -390,6 +433,48 @@ instance isStrictlyLE_pushforward_obj_obj {X' Y' : Type w} [TopologicalSpace X']
     (((D ⋙ pushforward f pf).obj I).obj K).IsStrictlyLE N :=
   inferInstanceAs (((D.obj I).obj _).IsStrictlyLE N)
 
+/-- The component at the flag total of `D` of `TopCat.KPresheaf.pushforwardEq`, which identifies
+the pushforwards along equal proper maps `f₁ = f₂`, is, through the identifications of the
+pushforwards of the flag total with the flag totals of the pushed-forward diagrams, the map of
+flag totals of `D` whiskered by `pushforwardEq`. -/
+theorem pushforwardEq_hom_app_intervalDiagramTotal {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂)
+    (pf₁ : IsProperMap f₁) (pf₂ : IsProperMap f₂) :
+    (pushforwardEq h pf₁ pf₂).hom.app (intervalDiagramTotal D N) =
+      (intervalDiagramTotalPushforwardIso f₁ pf₁ D N).inv ≫
+        intervalDiagramTotalMap N (Functor.whiskerLeft D (pushforwardEq h pf₁ pf₂).hom) ≫
+        (intervalDiagramTotalPushforwardIso f₂ pf₂ D N).hom := by
+  subst h
+  simp
+
+/-- The component at the flag total of `D` of the inverse of `TopCat.KPresheaf.pushforwardComp`,
+which identifies the pushforward along `f ≫ g` with the pushforward along `f` and then along `g`,
+is, through the identifications of the pushforwards of the flag total with the flag totals of the
+pushed-forward diagrams, the map of flag totals of `D` whiskered by that inverse. -/
+theorem pushforwardComp_inv_app_intervalDiagramTotal {Z : TopCat.{w}} {g : Y ⟶ Z}
+    (pg : IsProperMap g) :
+    (pushforwardComp pf pg).inv.app (intervalDiagramTotal D N) =
+      (intervalDiagramTotalPushforwardIso (f ≫ g) (pg.comp pf) D N).inv ≫
+        intervalDiagramTotalMap N (Functor.whiskerLeft D (pushforwardComp pf pg).inv) ≫
+        (intervalDiagramTotalPushforwardIso g pg (D ⋙ pushforward f pf) N).hom ≫
+        (pushforward g pg).map (intervalDiagramTotalPushforwardIso f pf D N).hom := by
+  -- `pushforwardComp` is the precomposition with the identity of the functor `K ↦ f⁻¹(g⁻¹(K))`.
+  have hc : (pushforwardComp (A := CochainComplex C ℤ) pf pg).inv =
+      (Functor.whiskeringLeft _ _ _).map
+        (𝟙 (Compacts.properPreimage_mono (pg.comp pf)).functor.op) := by
+    ext P K
+    simp
+  have hiso : (intervalDiagramTotalPushforwardIso g pg (D ⋙ pushforward f pf) N).hom ≫
+      (pushforward g pg).map (intervalDiagramTotalPushforwardIso f pf D N).hom =
+      (intervalDiagramTotalPushforwardIso (f ≫ g) (pg.comp pf) D N).hom := by
+    ext K : 2
+    rw [NatTrans.comp_app, pushforward_map_app, intervalDiagramTotalPushforwardIso_hom_app,
+      intervalDiagramTotalPushforwardIso_hom_app, intervalDiagramTotalPushforwardIso_hom_app]
+    -- The three identities are typed through the values at `K` of the flag totals of the diagrams
+    -- pushed forward along `f` and `g` and along `f ≫ g`, which agree by definition.
+    exact Category.comp_id _
+  rw [hc, Iso.eq_inv_comp, hiso]
+  exact (intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom _ D N _).symm
+
 end Pushforward
 
 /-! ### The pullback -/
@@ -445,6 +530,29 @@ theorem intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPullbackIs
       (intervalDiagramTotalPullbackIso f D N).hom ≫
         (pullback f).map (intervalDiagramTotalMap N φ) :=
   intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPrecompIso_hom _ D N φ
+
+/-- For a homeomorphism `e : X ≃ₜ Y`, the component at the flag total of `D` of
+`TopCat.KPresheaf.pushforwardIsoPullbackSymm e`, which identifies the pushforward along `e` with
+the pullback along `e.symm`, is, through the identifications of the pushforward and the pullback
+of the flag total with the flag totals of the pushed-forward and pulled-back diagrams, the map of
+flag totals of `D` whiskered by `pushforwardIsoPullbackSymm e`. -/
+theorem pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal (e : X ≃ₜ Y) :
+    (pushforwardIsoPullbackSymm e).hom.app (intervalDiagramTotal D N) =
+      (intervalDiagramTotalPushforwardIso _ e.isProperMap D N).inv ≫
+        intervalDiagramTotalMap N (Functor.whiskerLeft D (pushforwardIsoPullbackSymm e).hom) ≫
+        (intervalDiagramTotalPullbackIso _ D N).hom := by
+  -- `pushforwardIsoPullbackSymm e` is the precomposition with the equalities of compact sets
+  -- `e⁻¹(K) = e.symm(K)`.
+  let τ : (Compacts.properPreimage_mono e.isProperMap).functor.op ⟶
+      (Compacts.map_mono _ (ofHom e.symm.toContinuousMap).hom.continuous).functor.op :=
+    { app K := eqToHom (congrArg op (Compacts.properPreimage_eq_map_symm e K.unop))
+      naturality _ _ _ := Subsingleton.elim _ _ }
+  have hτ : (pushforwardIsoPullbackSymm (A := CochainComplex C ℤ) e).hom =
+      (Functor.whiskeringLeft _ _ _).map τ := by
+    ext P K
+    simp [τ]
+  rw [hτ, Iso.eq_inv_comp]
+  exact (intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom _ D N τ).symm
 
 end Pullback
 
