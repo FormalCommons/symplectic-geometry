@@ -355,8 +355,8 @@ theorem isHom_boundaryRegStratumIicOrientationSheafIso_hom :
       (σ.boundaryRegStratumIicOrientationSheafIso I k s).hom := by
   rw [boundaryRegStratumIicOrientationSheafIso_def]
   open IsManifoldBoundaryPair in
-  exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom k _ _ _ _ _
-    (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
+  exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+    k _ _ rfl _ _ _ (σ.boundaryRegStratumIicHomeomorph_restrictAction I s)
 
 end OrientationSheaf
 

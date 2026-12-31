@@ -1193,7 +1193,7 @@ theorem isHom_restrictRegStratumIicOrientationSheafIso_hom (t : Iic s) :
   rw [restrictRegStratumIicOrientationSheafIso_def]
   open IsManifoldBoundaryPair in
   exact isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    k _ _ _ _ _ (σ.restrictRegStratumIicHomeomorph_restrictAction I s t)
+    k _ _ rfl _ _ _ (σ.restrictRegStratumIicHomeomorph_restrictAction I s t)
 
 end Equivariant
 
