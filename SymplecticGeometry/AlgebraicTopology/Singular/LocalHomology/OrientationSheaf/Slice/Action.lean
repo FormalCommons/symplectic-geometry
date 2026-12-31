@@ -99,7 +99,7 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
     (h.pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfHomeomorph
       k (ρ g) (hC' g) (τ.toContinuousLinearEquiv g)
       fun y ↦ (hν g y).trans (τ.toContinuousLinearEquiv_apply g _).symm)
-  rw [EquivariantStructure.twist_iso, orientationSheafEquivariantStructure_iso]
+  rw [EquivariantStructure.twist_iso, orientationSheafEquivariantStructure_iso_hom]
   have hf := TopCat.ofHom_subtypeVal_restrictAction (Y := TopCat.of T) ρ C hC
   have sq := (TopCat.actionHom_comp_eq_comp_actionHom _ hf g).symm
   -- the action of `g` on the restriction, through the base change isomorphism, with the
@@ -133,7 +133,7 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
         ((Representation.orientation τ).baseChange k) g |>.trans ?_)
     rw [Representation.baseChange_orientation_inv_eq_symm]
     -- `hR` is the isomorphism of `g` of the restriction, as a morphism of sheaves; in it the
-    -- `homMk` of the image of the transport under `TopCat.Sheaf.forget` is the transport itself
+    -- `homMk` of the underlying morphism of presheaves of the transport is the transport itself
     -- by definition
     congr 1
     exact eq_whisker (Functor.congr_map _ (InducedCategory.hom_ext hR)) _
