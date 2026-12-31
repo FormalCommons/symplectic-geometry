@@ -11,9 +11,10 @@ import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
+import SymplecticGeometry.Order.Interval.Set.CovBy
 import SymplecticGeometry.Topology.Instances.NNReal.Lemmas
-import TauCeti.Order.Interval.Set.OrdConnected
 import TauCeti.Topology.Homeomorph.Prod
+import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
 # Corner charts that read the strata off the positive coordinates
@@ -55,8 +56,8 @@ carry the stratification `τ` to the one of the corner by supports.
   stratum `τ ⁻¹' Iic s`, stratified by `Iic s`, is corner charted, in the dimension lowered by the
   number of covers that do not lie below `s` where that number is the same at every point. Its
   charts restrict those of `τ` to the face of the corner where the coordinates of those covers
-  vanish; that the covers of a point in `Iic s` are its covers in `S` below `s` is Tau Ceti's
-  `Set.OrdConnected.coe_covBy_coe`.
+  vanish, by Tau Ceti's `OpenPartialHomeomorph.subtypeCoord`; the covers of a point in `Iic s`
+  are matched with its covers in `S` below `s` by `Set.OrdConnected.covByEquiv`.
 
 ## References
 
@@ -261,7 +262,7 @@ variable {s : S}
 lie below `s`, indexed by the covers of `a` in `Iic s`, for `a : Iic s` over `b`. -/
 private def faceRestrict (a : Iic s) (b : S) (ha : (a : S) = b) (z : {u : S // b ⋖ u} → ℝ≥0) :
     {u : Iic s // a ⋖ u} → ℝ≥0 :=
-  fun g ↦ z ⟨g.val, ha ▸ OrdConnected.coe_covBy_coe.2 g.prop⟩
+  fun g ↦ z ⟨OrdConnected.covByEquiv a g, ha ▸ (OrdConnected.covByEquiv a g).prop.1⟩
 
 open Classical in
 /-- The inverse of `faceRestrict` on the face of the corner where the coordinates of the covers of
@@ -269,7 +270,7 @@ open Classical in
 private noncomputable def faceExtend (a : Iic s) (b : S) (ha : (a : S) = b)
     (z : {u : Iic s // a ⋖ u} → ℝ≥0) : {u : S // b ⋖ u} → ℝ≥0 :=
   fun g ↦ if h : g.val ≤ s then
-    z ⟨⟨g.val, h⟩, OrdConnected.coe_covBy_coe.1 (ha ▸ g.prop : (a : S) ⋖ g.val)⟩ else 0
+    z ((OrdConnected.covByEquiv a).symm ⟨g.val, (ha ▸ g.prop : (a : S) ⋖ g.val), h⟩) else 0
 
 variable {a : Iic s} {b : S} (ha : (a : S) = b)
 include ha
@@ -306,97 +307,15 @@ private theorem forall_mem_support_faceRestrict_iff {z : {u : S // b ⋖ u} → 
     (hz : ∀ g ∈ Function.support z, g.val ≤ s) (u : Iic s) :
     (∀ g ∈ Function.support (faceRestrict a b ha z), g.val ≤ u) ↔
       ∀ g ∈ Function.support z, g.val ≤ u := by
-  refine ⟨fun H g hg ↦ ?_, fun H g hg ↦ Subtype.coe_le_coe.1 (H _ hg)⟩
+  refine ⟨fun H g hg ↦ ?_, fun H g hg ↦ by simpa using H _ hg⟩
   subst ha
-  exact Subtype.coe_le_coe.2 (H ⟨⟨g.val, hz g hg⟩, OrdConnected.coe_covBy_coe.1 g.prop⟩ hg)
-
-/-- The covers of `a` in `Iic s` are those of `b` that lie below `s`, so there are finitely many
-when `b` has finitely many covers, and their number is that of the covers of `b` less the number of
-those that do not lie below `s`. -/
-private theorem finite_and_card_covBy_eq [Finite {u : S // b ⋖ u}] :
-    Finite {u : Iic s // a ⋖ u} ∧ Nat.card {u : S // b ⋖ u} =
-      Nat.card {u : Iic s // a ⋖ u} + Nat.card {u : S // b ⋖ u ∧ ¬ u ≤ s} := by
-  subst ha
-  classical
-  let f : {u : Iic s // a ⋖ u} ≃ {g : {u : S // (a : S) ⋖ u} // g.val ≤ s} :=
-    { toFun := fun g ↦ ⟨⟨g.val.val, OrdConnected.coe_covBy_coe.2 g.prop⟩, g.val.prop⟩
-      invFun := fun g ↦ ⟨⟨g.val.val, g.prop⟩, OrdConnected.coe_covBy_coe.1 g.val.prop⟩
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }
-  refine ⟨Finite.of_equiv _ f.symm, ?_⟩
-  rw [← Nat.card_congr (Equiv.sumCompl fun g : {u : S // (a : S) ⋖ u} ↦ g.val ≤ s),
-    Nat.card_sum, ← Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter _ (¬ · ≤ s)),
-    Nat.card_congr f]
+  have := Subtype.coe_le_coe.2 (H ((OrdConnected.covByEquiv a).symm ⟨g.val, g.prop, hz g hg⟩)
+    (by simpa [faceRestrict] using hg))
+  rwa [OrdConnected.coe_coe_covByEquiv_symm_apply] at this
 
 omit ha
 
-variable {E : Type*} [TopologicalSpace E] {τ : Y → S}
-
-/-- A chart `e` of `Y` onto an open subset of the corner `({u // b ⋖ u} → ℝ≥0) × E`, in which a
-point of the source lies over `Iic s` exactly when its coordinates at the covers of `b` that do not
-lie below `s` vanish, restricts to a chart of the subspace `τ ⁻¹' Iic s` onto an open subset of
-`({u : Iic s // a ⋖ u} → ℝ≥0) × E`, for `a : Iic s` over `b`. The point `y₀` is the value of the
-inverse off the target. -/
-private noncomputable def faceChart (ha : (a : S) = b)
-    (e : OpenPartialHomeomorph Y (({u : S // b ⋖ u} → ℝ≥0) × E))
-    (hface : ∀ y ∈ e.source, τ y ≤ s ↔ ∀ g ∈ Function.support (e y).1, g.val ≤ s)
-    (y₀ : τ ⁻¹' Iic s) :
-    OpenPartialHomeomorph (τ ⁻¹' Iic s) (({u : Iic s // a ⋖ u} → ℝ≥0) × E) := by
-  classical
-  -- The inverse of `e` maps the points of the target in the face to points over `Iic s`.
-  have hinv (p : ({u : Iic s // a ⋖ u} → ℝ≥0) × E)
-      (hp : (faceExtend a b ha p.1, p.2) ∈ e.target) :
-      τ (e.symm (faceExtend a b ha p.1, p.2)) ≤ s := by
-    refine (hface _ (e.map_target hp)).2 fun g hg ↦ ?_
-    rw [e.right_inv hp] at hg
-    exact le_of_mem_support_faceExtend ha hg
-  -- The coordinates of a point of the source over `Iic s` lie in the face.
-  have hmem (y : τ ⁻¹' Iic s) (hy : y.val ∈ e.source) :
-      (faceExtend a b ha (faceRestrict a b ha (e y).1), (e y).2) = e y := by
-    rw [faceExtend_faceRestrict ha ((hface y hy).1 y.prop)]
-  exact
-    { toFun := fun y ↦ (faceRestrict a b ha (e y).1, (e y).2)
-      invFun := fun p ↦ if hp : τ (e.symm (faceExtend a b ha p.1, p.2)) ≤ s then
-        ⟨e.symm (faceExtend a b ha p.1, p.2), hp⟩ else y₀
-      source := Subtype.val ⁻¹' e.source
-      target := (fun p ↦ (faceExtend a b ha p.1, p.2)) ⁻¹' e.target
-      map_source' := fun y hy ↦ by
-        simpa [mem_preimage, hmem y hy] using e.map_source hy
-      map_target' := fun p hp ↦ by
-        simp only [hinv p hp, dite_true, mem_preimage]
-        exact e.map_target hp
-      left_inv' := fun y hy ↦ by
-        have hys : τ y ≤ s := y.prop
-        simp only [hmem y hy, e.left_inv hy, hys, dite_true]
-      right_inv' := fun p hp ↦ by
-        simp only [hinv p hp, dite_true, e.right_inv hp, faceRestrict_faceExtend]
-      open_source := e.open_source.preimage continuous_subtypeVal
-      open_target := e.open_target.preimage
-        (((continuous_faceExtend ha).comp continuous_fst).prodMk continuous_snd)
-      continuousOn_toFun := by
-        have := e.continuousOn.comp (continuous_subtypeVal (p := (· ∈ τ ⁻¹' Iic s))).continuousOn
-          (mapsTo_preimage _ _)
-        exact (((continuous_faceRestrict ha).comp continuous_fst).prodMk
-          continuous_snd).comp_continuousOn this
-      continuousOn_invFun := by
-        rw [Topology.IsInducing.subtypeVal.continuousOn_iff]
-        refine (e.continuousOn_symm.comp
-          (((continuous_faceExtend ha).comp continuous_fst).prodMk continuous_snd).continuousOn
-          (fun p hp ↦ hp)).congr fun p hp ↦ ?_
-        simp [hinv p hp] }
-
-private theorem faceChart_source (ha : (a : S) = b)
-    (e : OpenPartialHomeomorph Y (({u : S // b ⋖ u} → ℝ≥0) × E))
-    (hface : ∀ y ∈ e.source, τ y ≤ s ↔ ∀ g ∈ Function.support (e y).1, g.val ≤ s)
-    (y₀ : τ ⁻¹' Iic s) : (faceChart ha e hface y₀).source = Subtype.val ⁻¹' e.source :=
-  rfl
-
-private theorem faceChart_apply (ha : (a : S) = b)
-    (e : OpenPartialHomeomorph Y (({u : S // b ⋖ u} → ℝ≥0) × E))
-    (hface : ∀ y ∈ e.source, τ y ≤ s ↔ ∀ g ∈ Function.support (e y).1, g.val ≤ s)
-    (y₀ : τ ⁻¹' Iic s) (y : τ ⁻¹' Iic s) :
-    faceChart ha e hface y₀ y = (faceRestrict a b ha (e y).1, (e y).2) :=
-  rfl
+variable {τ : Y → S}
 
 /-- **Restriction to a closed stratum.** If `τ : Y → S` is corner charted on `U` in dimension
 `n`, then for `s : S` the map `(Iic s).restrictPreimage τ`, which reads `τ` on the subspace
@@ -417,19 +336,34 @@ theorem IsCornerChartedOn.restrictPreimage_Iic {U : Set Y} {n : ℕ}
   rintro ⟨x, hxs⟩ hxU
   obtain ⟨hfin, N, hN, e, hxe, heU, he⟩ := h x hxU
   have ha : ((Iic s).restrictPreimage τ ⟨x, hxs⟩ : S) = τ x := by rw [restrictPreimage_mk]
+  set a := (Iic s).restrictPreimage τ ⟨x, hxs⟩
   -- A point of the source lies over `Iic s` exactly when its coordinates vanish off the face.
   have hface (y : Y) (hy : y ∈ e.source) :
       τ y ≤ s ↔ ∀ g ∈ Function.support (e y).1, g.val ≤ s :=
     (he y hy).2 s hxs
-  obtain ⟨hfin', hcard⟩ := finite_and_card_covBy_eq ha
-  refine ⟨hfin', N, by have := hk x hxU hxs; omega, faceChart ha e hface ⟨x, hxs⟩,
-    by rwa [faceChart_source], fun y hy ↦ heU (by rwa [faceChart_source] at hy), fun y hy ↦ ?_⟩
-  rw [faceChart_source] at hy
-  obtain ⟨y, hys⟩ := y
+  have : Finite {u : S // (a : S) ⋖ u} := ha ▸ hfin
+  have hcard := OrdConnected.card_covBy_eq_add a
+  simp only [ha, mem_Iic] at hcard
+  -- The chart is that of `τ` restricted to the subspace, through the face of the corner.
+  refine ⟨OrdConnected.finite_covBy a, N, by have := hk x hxU hxs; omega,
+    e.subtypeCoord (τ ⁻¹' Iic s) ⟨⟨x, hxs⟩⟩ (fun p ↦ (faceExtend a _ ha p.1, p.2))
+      (fun q ↦ (faceRestrict a _ ha q.1, q.2))
+      (fun {p} hp ↦ (hface _ (e.map_target hp)).2 fun g hg ↦
+        le_of_mem_support_faceExtend ha (by rwa [e.right_inv hp] at hg))
+      (fun {y} hy hys ↦ by rw [faceExtend_faceRestrict ha ((hface y hy).1 hys)])
+      (Function.LeftInverse.leftInvOn (fun p ↦ by simp only [faceRestrict_faceExtend]) _)
+      (((continuous_faceExtend ha).comp continuous_fst).prodMk continuous_snd)
+      (((continuous_faceRestrict ha).comp continuous_fst).prodMk continuous_snd).continuousOn,
+    ?_, ?_, ?_⟩ <;> rw [OpenPartialHomeomorph.subtypeCoord_source]
+  · exact hxe
+  · exact fun y hy ↦ heU hy
+  rintro ⟨y, hys⟩ hy
+  rw [mem_preimage] at hy
   have hy' : ((Iic s).restrictPreimage τ ⟨y, hys⟩ : S) = τ y := by rw [restrictPreimage_mk]
   refine ⟨Subtype.coe_le_coe.1 (ha ▸ hy' ▸ (he y hy).1), fun u hu ↦ ?_⟩
-  rw [faceChart_apply, forall_mem_support_faceRestrict_iff ha ((hface y hy).1 hys),
-    ← Subtype.coe_le_coe, hy', ← (he y hy).2 u (ha ▸ Subtype.coe_le_coe.2 hu)]
+  rw [OpenPartialHomeomorph.subtypeCoord_apply,
+    forall_mem_support_faceRestrict_iff ha ((hface y hy).1 hys), ← Subtype.coe_le_coe, hy',
+    ← (he y hy).2 u (ha ▸ Subtype.coe_le_coe.2 hu)]
 
 end RestrictPreimageIic
 
