@@ -15,7 +15,7 @@ import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import SymplecticGeometry.MeasureTheory.Function.LpSeminorm.SMul
 import SymplecticGeometry.MeasureTheory.Integral.TranslationKernel
-import TauCeti.Analysis.Calculus.ParametricIntegral.Basic
+import SymplecticGeometry.Analysis.Sobolev.Strip.SliceAverage
 import TauCeti.Analysis.SpecialFunctions.ImproperIntegrals
 import TauCeti.MeasureTheory.Function.AbsolutelyContinuous.Basic
 import TauCeti.MeasureTheory.Function.Lp.AverageProduct
@@ -343,16 +343,15 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
         (TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) - neckMean L ξ)) r (neckMeasure L) ≤
       ENNReal.ofReal (2 * δ⁻¹) *
         eLpNorm (fun z ↦ neckWeight δ L z.1 • fderiv ℝ ξ z (1, 0)) r (neckMeasure L) := by
-  set m : ℝ → E := fun s ↦ ∫ t in (0 : ℝ)..1, ξ (s, t)
-  have hm : ∀ s, HasDerivAt m (∫ t in (0 : ℝ)..1, fderiv ℝ ξ (s, t) (1, 0)) s := fun s ↦
-    (TauCeti.hasDerivAt_intervalIntegral_of_contDiffOn isOpen_univ hξ.contDiffOn
-      (subset_univ _)).2
-  have hmc : ContDiff ℝ 1 m := hξ.parametric_intervalIntegral
+  set m : ℝ → E := fun s ↦ TauCeti.StripSobolev.sliceAverage ξ (s, 0)
+  have hm (s : ℝ) := TauCeti.StripSobolev.hasDerivAt_sliceAverage hξ s 0
+  have hmc : ContDiff ℝ 1 m := by
+    have h : ContDiff ℝ 1 fun s ↦ ∫ t in (0 : ℝ)..1, ξ (s, t) := hξ.parametric_intervalIntegral
+    simpa only [m, TauCeti.StripSobolev.sliceAverage_apply] using h
   have hlhs : (fun z : ℝ × ℝ ↦ neckWeight δ L z.1 •
       (TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) - neckMean L ξ)) =
       fun z ↦ neckWeight δ L z.1 • (m z.1 - m (L / 2)) := by
-    funext z
-    rw [TauCeti.StripSobolev.sliceAverage_apply, neckMean_eq_integral]
+    rw [neckMean_def]
   have hmeas : Continuous fun s ↦ neckWeight δ L s • (m s - m (L / 2)) := by
     have := hmc.continuous
     fun_prop
@@ -367,8 +366,7 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
     refine le_of_eq_of_le ?_ (eLpNorm_integral_prod_left_le hr _)
     congr 1
     funext s
-    rw [(hm s).deriv, intervalIntegral.integral_of_le zero_le_one, integral_Icc_eq_integral_Ioc,
-      ← integral_smul]
+    rw [(hm s).deriv, TauCeti.StripSobolev.sliceAverage_eq_integral, ← integral_smul]
   exact (eLpNorm_neckWeight_smul_sub_le hδ hr
     hmc.contDiffOn.absolutelyContinuousOnInterval).trans (mul_le_mul_right hrhs _)
 
