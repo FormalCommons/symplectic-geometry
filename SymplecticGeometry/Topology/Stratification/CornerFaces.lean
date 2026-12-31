@@ -90,24 +90,25 @@ theorem exists_isOpen_boundary_inter_eq [T2Space X] (hB : IsManifoldBoundaryPair
     hcover
   have h₂ := hB.eventually_mem_of_mem_boundary hF' hF'B (hF.isLocallyClosed.isLocallyClosedAt hyF)
     (by simpa only [union_comm] using hcover)
-  let S := {x | (x ∈ bF → x ∈ F') ∧ (x ∈ bF' → x ∈ F) ∧ x ∈ W ∧ x ∈ N ∧ x ∈ coborder F ∧
-    x ∈ coborder F'}
-  have hS : S ∈ 𝓝 y := h₁.and <| h₂.and <| inter_mem hW <| inter_mem hN <|
-    inter_mem (hF.isLocallyClosed.isOpen_coborder.mem_nhds (subset_coborder hyF))
-      (hF'.isLocallyClosed.isOpen_coborder.mem_nhds (subset_coborder hyF'))
-  have hU (x : X) (hx : x ∈ interior S) : x ∈ S := interior_subset hx
-  refine ⟨interior S, isOpen_interior, mem_interior_iff_mem_nhds.2 hS,
-    fun x hx ↦ (hU x hx).2.2.2.1, ?_, ?_, fun x hx ↦ hWC ⟨⟨(hU x hx.1.1).2.2.1, hx.1.2⟩, hx.2⟩,
-    isClosed_preimage_val_coborder.preimage
-      (continuous_inclusion fun x hx ↦ (hU x hx).2.2.2.2.1),
-    isClosed_preimage_val_coborder.preimage
-      (continuous_inclusion fun x hx ↦ (hU x hx).2.2.2.2.2)⟩
+  obtain ⟨V₁, hV₁, hV₁F'⟩ := h₁.exists_mem
+  obtain ⟨V₂, hV₂, hV₂F⟩ := h₂.exists_mem
+  have hcobF : coborder F ∈ 𝓝 y :=
+    hF.isLocallyClosed.isOpen_coborder.mem_nhds (subset_coborder hyF)
+  have hcobF' : coborder F' ∈ 𝓝 y :=
+    hF'.isLocallyClosed.isOpen_coborder.mem_nhds (subset_coborder hyF')
+  obtain ⟨U, hUsub, hUo, hyU⟩ := mem_nhds_iff.1 <|
+    inter_mem (inter_mem (inter_mem hV₁ hV₂) (inter_mem hW hN)) (inter_mem hcobF hcobF')
+  simp only [subset_inter_iff] at hUsub
+  obtain ⟨⟨⟨hUV₁, hUV₂⟩, hUW, hUN⟩, hUcobF, hUcobF'⟩ := hUsub
+  refine ⟨U, hUo, hyU, hUN, ?_, ?_, fun x hx ↦ hWC ⟨⟨hUW hx.1.1, hx.1.2⟩, hx.2⟩,
+    isClosed_preimage_val_coborder.preimage (continuous_inclusion hUcobF),
+    isClosed_preimage_val_coborder.preimage (continuous_inclusion hUcobF')⟩
   · ext x
     refine ⟨fun ⟨hx, hxU⟩ ↦ ⟨?_, hxU⟩, fun ⟨hx, hxU⟩ ↦ ⟨hCF hx, hxU⟩⟩
-    exact hWC ⟨⟨(hU x hxU).2.2.1, hF.subset hx⟩, (hU x hxU).1 hx⟩
+    exact hWC ⟨⟨hUW hxU, hF.subset hx⟩, hV₁F' x (hUV₁ hxU) hx⟩
   · ext x
     refine ⟨fun ⟨hx, hxU⟩ ↦ ⟨?_, hxU⟩, fun ⟨hx, hxU⟩ ↦ ⟨hCF' hx, hxU⟩⟩
-    exact hWC ⟨⟨(hU x hxU).2.2.1, (hU x hxU).2.1 hx⟩, hF'.subset hx⟩
+    exact hWC ⟨⟨hUW hxU, hV₂F x (hUV₂ hxU) hx⟩, hF'.subset hx⟩
 
 end IsManifoldBoundaryPair
 
