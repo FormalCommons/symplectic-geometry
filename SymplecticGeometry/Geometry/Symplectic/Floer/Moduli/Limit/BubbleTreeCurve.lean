@@ -58,6 +58,10 @@ of its ancestors (`SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAncestor_root`: the root is an ancestor of every
   level.
+* `SymplecticGeometry.Floer.BubbleLevelTree.tendsto_of_isAncestor`: if, along each edge of the
+  path from a level `i` down to `j`, convergence of points attached to the child gives convergence
+  of those attached to the parent to the place of the child, then points attached to `j` that
+  converge give points attached to `i` that tend to the place of the child of `i` toward `j`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_parent_eq_some_root_isAncestor`: every level
   other than the root lies below a child of the root.
 * `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root`,
@@ -195,6 +199,30 @@ steps from a level to its parent. -/
 theorem isAncestor_root (i : T.ι) : IsAncestor T.parent T.root i :=
   isAncestor_of_forall_parent_eq_none_imp_eq T.wellFounded_parent
     (fun r ↦ (T.parent_eq_none_iff r).1) i
+
+open Filter Topology in
+/-- **Points that converge below a child tend, at the parent, to the place of the child.** Let
+`R a` be a sequence of points of the plane attached to each level `a`, such as the readings at
+`a` of one sequence of points, and suppose that for each child `b` of a level `a` on the path
+from `i` down to `j`, if `R b` converges then `R a` tends to the place `T.w b` of `b`. If `c` is a
+child of `i`, `j` lies below `c` or is `c`, and `R j` converges, then `R i` tends to `T.w c`.
+
+This is the descent along the path from `i` to `j` that the trees of levels of maps
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelCoord_of_isAncestor`) and the trees of
+rescaled differences
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.tendsto_smul_sub_center_of_isAncestor`)
+share; each supplies its step from a child to its parent. -/
+theorem tendsto_of_isAncestor {α : Type*} {l : Filter α} {R : T.ι → α → ℝ × ℝ} {i c j : T.ι}
+    (h : T.parent c = some i) (hcj : IsAncestor T.parent c j)
+    (hstep : ∀ a b, T.parent b = some a → IsAncestor T.parent i a → IsAncestor T.parent b j →
+      ∀ x, Tendsto (R b) l (𝓝 x) → Tendsto (R a) l (𝓝 (T.w b)))
+    {x : ℝ × ℝ} (hx : Tendsto (R j) l (𝓝 x)) :
+    Tendsto (R i) l (𝓝 (T.w c)) := by
+  induction hcj using IsAncestor.head_induction_on generalizing i with
+  | refl => exact hstep i _ h .rfl .rfl x hx
+  | @head a d hd hdj ih =>
+    refine hstep i a h .rfl (hdj.head hd) _ (ih hd fun a' b hb ha' ↦ hstep a' b hb ?_)
+    exact (isAncestor_of_parent_eq_some h).trans ha'
 
 /-- A map `f` from the levels of a tree `S` to those of `T` that sends the parent of each level
 to the parent of its image sends the root of `S` to an ancestor of every image. -/
