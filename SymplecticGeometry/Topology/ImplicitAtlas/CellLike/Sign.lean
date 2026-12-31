@@ -9,6 +9,8 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Endomorphism
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Basis
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Basic
+public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
 import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 import SymplecticGeometry.Topology.LocallyConstant.Units
 import SymplecticGeometry.LinearAlgebra.Basis.Int
@@ -67,6 +69,27 @@ multiplication by a locally constant function on `Y_I^t` with values in the unit
   `sliceNormalOrientationIso_regStratumIicOrientationIso` of the slice comparisons with the
   orientation isomorphisms of the closed strata.
 
+## On the deformation spaces
+
+Let `S` be finite, so that the restricted atlas `σ.restrictAtlas t` on the closed stratum of `t`
+is defined, and let `D = D_(I,J,B)` be one of its deformation spaces
+(`TauCeti.ImplicitAtlas.Core.deformationSpace`). The point `x` of a point `(e, t', x)` of `D` is a
+regular point of the restricted atlas at `J`
+(`TauCeti.ImplicitAtlas.Core.mem_regLocus_of_mem_deformationSpace`), so a point of `Y_J^t`
+(`restrictRegLocusHomeomorph`). Through this continuous map `D → Y_J^t`, `topLineSign` at `J`
+gives a locally constant function on `D`:
+
+* `Orientation.deformationTopLineSign o I hdim hJB b`: that function, with its value
+  `deformationTopLineSign_apply`.
+* `Orientation.deformationTopLineSign_apply_eq_topLineSign`: its value at `(e, t', x)` is also the
+  value of `topLineSign` at `S'` at the footprint `ψ_S'J(x)`, for any `S' ⊆ J` over which `x` lies
+  in the slice. For the set `S'` of positive indices of `t'`, this is the value through the
+  footprint map to `Y_S'^t` that Pardon uses. It follows from the compatibility of `topLineSign`
+  with the footprint maps.
+* `Orientation.isUnit_deformationTopLineSign_apply`, `isUnit_deformationTopLineSign`,
+  `deformationTopLineSign_of_apply_eq_neg` and `deformationTopLineSign_eq_or_eq_neg`: its values
+  are units, and it changes sign with the generator, from the same facts on the regular loci.
+
 The same construction for a boundary stratum of dimension `d - 1` needs the orientation data of
 the boundary stratification, which is not here.
 
@@ -74,7 +97,8 @@ the boundary stratification, which is not here.
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, §6.1–6.2 (the top
-  strata and condition 3 of Definition 6.1.6, as used in the proof of Proposition 6.2.3).
+  strata and condition 3 of Definition 6.1.6, as used in the proof of Proposition 6.2.3), and
+  Definition 4.2.1 (the deformation spaces).
 -/
 
 public section
@@ -345,6 +369,100 @@ theorem topLineSign_apply_eq_topLineSign_regLocusSliceInterFootprint {I J : Fins
         (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t) y) := by
   simpa using DFunLike.congr_fun
     (o.topLineSign_comap_subtypeVal_eq_comap_regLocusSliceInterFootprint hdim h b) y
+
+section Deformation
+
+open ImplicitAtlas ImplicitAtlas.Core
+
+variable [Finite S] {J B : Finset A} (hJB : J ⊆ B)
+
+/-- **The sign of a top stratum on a deformation space.** For a stratum `t` of full dimension
+`dim t = d`, a generator `b ()` of the line `o_t` and a deformation space `D_(I,J,B)` of the
+restricted atlas `σ.restrictAtlas t`, the locally constant function on `D_(I,J,B)` whose value at
+`(e, t', x)` is the value of `topLineSign` at `J` at the point `x` of `Y_J^t`
+(`deformationTopLineSign_apply`). It is also the value of `topLineSign` at the set `S'` of
+positive indices of `t'`, at the footprint `ψ_S'J(x)`
+(`deformationTopLineSign_apply_eq_topLineSign_positiveIndices`). -/
+def deformationTopLineSign (b : Module.Basis Unit ℤ (o.line t)) :
+    LocallyConstant ((σ.restrictAtlas t).deformationSpace I hJB) k :=
+  (o.topLineSign J hdim b).comap
+    ((σ.restrictRegLocusHomeomorph J t).toContinuousMap.comp
+      ⟨fun p ↦ ⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩, by fun_prop⟩)
+
+/-- The value of `deformationTopLineSign` at `(e, t', x)` is the value of `topLineSign` at `J` at
+the point `x` of `Y_J^t`. -/
+theorem deformationTopLineSign_apply (b : Module.Basis Unit ℤ (o.line t))
+    (p : (σ.restrictAtlas t).deformationSpace I hJB) :
+    o.deformationTopLineSign I hdim hJB b p =
+      o.topLineSign J hdim b (σ.restrictRegLocusHomeomorph J t
+        ⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩) :=
+  (rfl)
+
+/-- **The value of `deformationTopLineSign` at a footprint.** For a point `(e, t', x)` of
+`D_(I,J,B)` and `S' ⊆ J` such that `x` lies in the zero set `Z_S'J` of the restricted atlas and
+its footprint `ψ_S'J(x)` is regular, the value of `deformationTopLineSign` at `(e, t', x)` is the
+value of `topLineSign` at `S'` at `ψ_S'J(x)`, a point of `Y_S'^t`. For the set `S'` of positive
+indices of `t'`, these hypotheses are part of the membership of `(e, t', x)` in `D_(I,J,B)`. -/
+theorem deformationTopLineSign_apply_eq_topLineSign (b : Module.Basis Unit ℤ (o.line t))
+    (p : (σ.restrictAtlas t).deformationSpace I hJB) {S' : Finset A} (hS' : S' ⊆ J)
+    (hx : p.val.2.2 ∈ kuranishiZeroSet (σ.restrictAtlas t).kuranishi S' J)
+    (hreg : (σ.restrictAtlas t).footprintMap hS' ⟨_, hx⟩ ∈ (σ.restrictAtlas t).regLocus S') :
+    o.deformationTopLineSign I hdim hJB b p =
+      o.topLineSign S' hdim b (σ.restrictRegLocusHomeomorph S' t ⟨_, hreg⟩) := by
+  let x : (σ.restrictAtlas t).regLocusSlice hS' :=
+    ⟨⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩,
+      (σ.restrictAtlas t).mem_regLocusSlice.2 ⟨hx, hreg⟩⟩
+  have h := o.topLineSign_apply_eq_topLineSign_regLocusSliceInterFootprint hdim hS' b
+    (σ.restrictRegLocusSliceHomeomorph hS' t x)
+  rw [coe_restrictRegLocusSliceHomeomorph_apply,
+    regLocusSliceInterFootprint_restrictRegLocusSliceHomeomorph] at h
+  rw [deformationTopLineSign_apply, h]
+  congr 2
+  exact Subtype.ext ((σ.restrictAtlas t).coe_regLocusSliceFootprint_apply hS' x)
+
+/-- **The value of `deformationTopLineSign` at the positive indices.** At a point `(e, t', x)` of
+`D_(I,J,B)`, the value of `deformationTopLineSign` is the value of `topLineSign` at the set `S'`
+of positive indices of `t'`, at the footprint `ψ_S'J(x)`, a point of `Y_S'^t`. It is
+`deformationTopLineSign_apply_eq_topLineSign`, with the hypotheses at `S'` read off from the
+membership of `(e, t', x)` in `D_(I,J,B)`. -/
+theorem deformationTopLineSign_apply_eq_topLineSign_positiveIndices
+    (b : Module.Basis Unit ℤ (o.line t)) (p : (σ.restrictAtlas t).deformationSpace I hJB) :
+    o.deformationTopLineSign I hdim hJB b p =
+      o.topLineSign (positiveIndices p.val.2.1) hdim b
+        (σ.restrictRegLocusHomeomorph _ t ⟨_, (mem_deformationSpace.1 p.property).2.2.2.snd.snd⟩) :=
+  o.deformationTopLineSign_apply_eq_topLineSign I hdim hJB b p _ _ _
+
+/-- **`deformationTopLineSign` takes its values in the units of `k`.** -/
+theorem isUnit_deformationTopLineSign_apply (b : Module.Basis Unit ℤ (o.line t))
+    (p : (σ.restrictAtlas t).deformationSpace I hJB) :
+    IsUnit (o.deformationTopLineSign I hdim hJB b p) := by
+  rw [deformationTopLineSign_apply]
+  exact o.isUnit_topLineSign_apply J hdim b _
+
+/-- `deformationTopLineSign` is a unit of the ring of locally constant functions on
+`D_(I,J,B)`. -/
+theorem isUnit_deformationTopLineSign (b : Module.Basis Unit ℤ (o.line t)) :
+    IsUnit (o.deformationTopLineSign I hdim hJB b) :=
+  LocallyConstant.isUnit_iff.2 (o.isUnit_deformationTopLineSign_apply I hdim hJB b)
+
+/-- **The change of generator.** The other generator `-b ()` of `o_t` changes
+`deformationTopLineSign` by the sign `-1`. -/
+theorem deformationTopLineSign_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)}
+    (h : b' () = -b ()) :
+    o.deformationTopLineSign I hdim hJB b' = -o.deformationTopLineSign I hdim hJB b := by
+  ext p
+  rw [neg_apply, deformationTopLineSign_apply, deformationTopLineSign_apply,
+    o.topLineSign_of_apply_eq_neg J hdim h, neg_apply]
+
+/-- **Any two generators give the same sign up to a global sign.** For two generators of `o_t`,
+the functions `deformationTopLineSign` are equal or opposite. -/
+theorem deformationTopLineSign_eq_or_eq_neg (b b' : Module.Basis Unit ℤ (o.line t)) :
+    o.deformationTopLineSign I hdim hJB b' = o.deformationTopLineSign I hdim hJB b ∨
+      o.deformationTopLineSign I hdim hJB b' = -o.deformationTopLineSign I hdim hJB b := by
+  rcases o.topLineSign_eq_or_eq_neg J hdim b b' with h | h <;> [left; right] <;> ext p <;>
+    simp [deformationTopLineSign_apply, h]
+
+end Deformation
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation
 

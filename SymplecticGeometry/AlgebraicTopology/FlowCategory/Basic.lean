@@ -144,7 +144,9 @@ structure FlowCategoryDiagram (Z : SemiSSet.{u}) where
   isStratification_stratum (t : Triple P) : TauCeti.IsStratification (stratum t)
   /-- The stratum of the image of a product map is the product of the strata. -/
   stratum_prod {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (x : ↑(X.obj t₁ ⊗ X.obj t₂)) :
-    (stratum t (X.prod h x)).val = Stratum.prod h (stratum t₁ x.1).val (stratum t₂ x.2).val
+    (stratum t (X.prod h x)).val =
+      Stratum.prod h (stratum t₁ (CartesianMonoidalCategory.fst (X.obj t₁) (X.obj t₂) x)).val
+        (stratum t₂ (CartesianMonoidalCategory.snd (X.obj t₁) (X.obj t₂) x)).val
   /-- The stratum of the image of a face map is the face of the stratum. -/
   stratum_face {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (x : X.obj t') :
     (stratum t (X.face h x)).val = (stratum t' x).val.face h
@@ -297,15 +299,13 @@ noncomputable def prodHomeomorph (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
 lemma coe_prodHomeomorph_apply (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁) (s₂ : D.strata t₂)
     (x : (D.stratum t₁ ⁻¹' Set.Iic s₁) × (D.stratum t₂ ⁻¹' Set.Iic s₂)) :
     (D.prodHomeomorph h s₁ s₂ x : D.X.obj t) =
-      D.X.prod h ((CompHausLike.tensorObjHomeomorph _ _).symm (x.1.val, x.2.val)) := by
+      D.X.prod h (CompHausLike.prodMk x.1.val x.2.val) := by
   rw [prodHomeomorph, Homeomorph.trans_apply, Homeomorph.trans_apply, Homeomorph.trans_apply,
     coe_totalHomeomorph_apply, FlowModule.totalMap_prod, CompHausLike.coe_homeoOfIso_symm,
     ConcreteCategory.comp_apply, Iso.inv_hom_id_apply, ConcreteCategory.comp_apply]
   congr 1
-  apply (CompHausLike.tensorObjHomeomorph _ _).injective
-  rw [CompHausLike.tensorHom_apply, CompHausLike.tensorObjHomeomorph_apply_mk,
-    Homeomorph.apply_symm_apply, CompHausLike.fst_tensorObjHomeomorph_symm_apply,
-    CompHausLike.snd_tensorObjHomeomorph_symm_apply,
+  rw [CompHausLike.tensorHom_apply, CompHausLike.tensorObjHomeomorph_symm_apply,
+    CompHausLike.fst_prodMk, CompHausLike.snd_prodMk,
     Homeomorph.coe_prodCongr, Prod.map_fst, Prod.map_snd, ← coe_totalHomeomorph_apply,
     ← coe_totalHomeomorph_apply, Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply]
 
@@ -314,8 +314,8 @@ lemma coe_prodHomeomorph_apply (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁) (
 @[simp]
 lemma prod_coe_prodHomeomorph_symm_apply (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
     (s₂ : D.strata t₂) (y : D.stratum t ⁻¹' Set.Iic (FlowModule.strataProdMk h s₁ s₂)) :
-    D.X.prod h ((CompHausLike.tensorObjHomeomorph _ _).symm
-      (((D.prodHomeomorph h s₁ s₂).symm y).1.val, ((D.prodHomeomorph h s₁ s₂).symm y).2.val)) =
+    D.X.prod h (CompHausLike.prodMk ((D.prodHomeomorph h s₁ s₂).symm y).1.val
+      ((D.prodHomeomorph h s₁ s₂).symm y).2.val) =
       y := by
   rw [← coe_prodHomeomorph_apply, Homeomorph.apply_symm_apply]
 
@@ -331,8 +331,7 @@ lemma restrictPreimage_prodHomeomorph_apply (h : t.IsProd t₁ t₂) (s₁ : D.s
   Subtype.ext <| Subtype.ext <| by
     rw [Set.restrictPreimage_coe, coe_prodHomeomorph_apply, D.stratum_prod,
       FlowModule.coe_coe_iicProdOrderIso_apply, Set.restrictPreimage_coe,
-      Set.restrictPreimage_coe, CompHausLike.fst_tensorObjHomeomorph_symm_apply,
-      CompHausLike.snd_tensorObjHomeomorph_symm_apply]
+      Set.restrictPreimage_coe, CompHausLike.fst_prodMk, CompHausLike.snd_prodMk]
 
 /-- `prodHomeomorph h s₁ s₂` maps the pairs of points of `X t₁ ^≤ s₁` and `X t₂ ^≤ s₂` with the
 stratum of the first point other than `s₁` or that of the second other than `s₂` onto the points
