@@ -73,10 +73,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 
 variable (k : Type u) [CommRing k]
 
-/-- The twist by `k ⊗ o(E_(J∖I))`. -/
-local notation3:max "𝕆 " I:max J:max =>
-  ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-
 open IsManifoldBoundaryPair in
 /-- **The slice comparisons of the boundary stratification and of `σ`.** For `I ⊆ J` and a
 boundary face `s`, write `D'` for the part of the slice of the boundary atlas in the closed stratum
@@ -99,7 +95,7 @@ to `ψ'^* o_(Y'_I)`, agree:
 
 There is no sign. -/
 theorem regStratumSliceNormalOrientationIso_boundaryStratification :
-    (sheafCompose _ (𝕆 I J)).map ((Sheaf.pullback (ModuleCat.{u} k)
+    (sheafCompose _ (𝕆[k, E] I J)).map ((Sheaf.pullback (ModuleCat.{u} k)
         (ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic J s ↓∩
           𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h)))).map
         (IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k
@@ -107,9 +103,9 @@ theorem regStratumSliceNormalOrientationIso_boundaryStratification :
           (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic J s) rfl
           (σ.boundaryRegStratumIicHomeomorph J s)).hom) ≫
       (σ.boundaryStratification.regStratumSliceNormalOrientationIso k h s).hom =
-    (sheafCompose _ (𝕆 I J)).map ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
+    (sheafCompose _ (𝕆[k, E] I J)).map ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
         (σ.ofHom_subtypeVal_comp_boundaryRegStratumIicHomeomorph h s)).hom.app _) ≫
-      (Sheaf.pullbackSheafComposeIso (𝕆 I J) (isoOfHomeo (X := of _) (Y := of _)
+      (Sheaf.pullbackSheafComposeIso (𝕆[k, E] I J) (isoOfHomeo (X := of _) (Y := of _)
         (σ.boundaryRegStratumSliceHomeomorph h s)).hom).inv.app _ ≫
       (Sheaf.pullback (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
         (σ.boundaryRegStratumSliceHomeomorph h s)).hom).map
