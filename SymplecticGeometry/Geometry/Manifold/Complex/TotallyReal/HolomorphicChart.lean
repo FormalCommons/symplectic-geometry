@@ -14,7 +14,7 @@ import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.Geometry.Manifold.Complex.InverseFunction
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
-import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
 # A holomorphic chart near a compact set of real points
@@ -79,8 +79,7 @@ theorem MDifferentiableAt.bijective_mfderiv_of_norm_fderiv_comp_sub_lt
   -- the chain rule: the real derivative of `G ∘ φ` is the complex differential of `G` after the
   -- derivative of `φ`
   have hchain : HasFDerivAt (G ∘ φ) ((D.restrictScalars ℝ).comp T) x := by
-    have hGR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ι → ℂ) G (φ x) := by
-      simpa only [modelWithCornersSelf_restrictScalars] using hG.restrictScalars ℝ
+    have hGR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ι → ℂ) G (φ x) := hG.restrictScalars' ℝ
     refine (mdifferentiableAt_iff_differentiableAt.1 (hGR.comp x hφ)).hasFDerivAt.congr_fderiv ?_
     ext1 v
     rw [TauCeti.fderiv_comp_apply_eq_mfderiv hGR hφ]
@@ -124,9 +123,8 @@ theorem MDifferentiableOn.exists_pos_injOn_of_near (hcard : Fintype.card ι = Mo
     (hGV x (interior_subset (hKK' hx))).bijective_mfderiv_of_norm_fderiv_comp_sub_lt hcard
       (hφK' x (hKK' hx)) ((hclose x (interior_subset (hKK' hx))).2.trans_le (min_le_left _ _))
   have hdiff (u) (hu : u ∈ interior K') : DifferentiableAt ℝ (G ∘ φ) u := by
-    have hGR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ι → ℂ) G (φ u) := by
-      simpa only [modelWithCornersSelf_restrictScalars] using
-        (hGV u (interior_subset hu)).restrictScalars ℝ
+    have hGR : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, ι → ℂ) G (φ u) :=
+      (hGV u (interior_subset hu)).restrictScalars' ℝ
     exact mdifferentiableAt_iff_differentiableAt.1 (hGR.comp u (hφK' u hu))
   -- `G ∘ φ` is injective on `K`
   have hinj : InjOn (G ∘ φ) K :=
