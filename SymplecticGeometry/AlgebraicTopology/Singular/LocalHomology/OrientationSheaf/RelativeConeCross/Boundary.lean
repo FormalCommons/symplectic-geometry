@@ -36,8 +36,8 @@ Every map in it other than the one in question is an isomorphism:
   at `{x}` is a point
   (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton`);
 * the map that the homeomorphism `F × N → univ ×ˢ N` induces on local homology
-  (`SymplecticGeometry.isHomeomorph_prodSubtypeToSubtypeProd`,
-  `TauCeti.isIso_localHomologyMap_of_isHomeomorph`);
+  (`SymplecticGeometry.isIso_localHomologyMap_prodSubtypeToSubtypeProd`, after
+  `SymplecticGeometry.relativeConeSupportOf_coeOrderHom_map_zeroSectionProd`);
 * the multiplication by the sign `(-1)^(dim F)` (`CategoryTheory.IsIso.zsmul_of_isUnit`).
 
 ## Main results
@@ -111,16 +111,20 @@ theorem isIso_relativeConeOrientationLineCross_app_singleton_of_mem_boundary {E 
         (preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset (F := F) N
           (op ({x} : Compacts (TopCat.of M))).unop)
         (finrank ℝ F + q))) := by
-    have hpre : prodSubtypeToSubtypeProd (X := F) N ⁻¹'
-        relativeConeSupportOf (univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
-          (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous {x}) =
-        prodSupportOf {(0 : F)} (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)))
-          {x} := by
-      rw [relativeConeSupportOf_coeOrderHom_map_zeroSectionProd,
-        preimage_relativeConeSupportOf_prodSupportOf]
-    have := isIso_localHomologyMap_of_isHomeomorph (ModuleCat.of k k)
-      (isHomeomorph_prodSubtypeToSubtypeProd N) hpre.subset (hpre ▸ image_preimage_subset _ _)
-      (finrank ℝ F + q)
+    -- the support of the cone of `univ ×ˢ N` at `z({x})` is that along `K ↦ {0} ×ˢ K` at `{x}`
+    -- only up to a proved equality, which `rw` cannot use under the inclusion that mentions it
+    suffices ∀ {T : Set (univ ×ˢ N)}
+        (h : prodSubtypeToSubtypeProd (X := F) N ⁻¹' T ⊆
+          prodSupportOf {(0 : F)} (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)))
+            {x}),
+        T = relativeConeSupportOf (univ ×ˢ N)
+          (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) {x} →
+        IsIso ((ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+          (localHomologyMap (ModuleCat.of k k) _ h (finrank ℝ F + q))) from
+      this _ (relativeConeSupportOf_coeOrderHom_map_zeroSectionProd N F {x})
+    rintro _ _ rfl
+    have := isIso_localHomologyMap_prodSubtypeToSubtypeProd (X := F) (T := {(0 : F)}) N
+      (Compacts.coeOrderHom (TopCat.of M)) (ModuleCat.of k k) {x} (finrank ℝ F + q)
     infer_instance
   -- The square at `{x}`, with the map `b` after the component and the map `c` on its other side,
   -- both isomorphisms.
