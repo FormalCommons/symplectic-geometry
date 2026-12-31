@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreePseudoholomorphic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Levels
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootComponentsAt
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 
 /-!
@@ -82,7 +83,7 @@ theorem exists_finset_of_forall_notMem {N k : ℕ} {G : Type*} {H : G → Type*}
     {QP : Fin N → ℝ × ℝ → ∀ g, H g → Prop} {V : Fin k → Prop}
     (hne : Fin N → Nonempty (Σ g, H g)) (hB : ∀ j z (hz : z ∈ Z j), ∃ g h, QZ j z hz g h)
     (hN : ∀ j (z : ℝ × ℝ), (z.1, Int.fract z.2) ∉ Z j →
-      (∃ g h, QP j z g h) ∨ ∀ a, p a = none → i a = j → s₀ a = z.1 → t₀ a = z.2 → V a) :
+      (∃ g h, QP j z g h) ∨ ∀ a ∈ rootComponentsAt p i s₀ t₀ j z, V a) :
     ∃ (P : Fin N → Finset (ℝ × ℝ)) (g : Fin N → ℝ × ℝ → G) (h : ∀ j z, H (g j z)),
       (∀ j z (hz : z ∈ Z j), QZ j z hz (g j z) (h j z)) ∧
       (∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z j ∧ QP j z (g j z) (h j z)) ∧
@@ -114,8 +115,8 @@ theorem exists_finset_of_forall_notMem {N k : ℕ} {G : Type*} {H : G → Type*}
       haP (Finset.mem_image.2 ⟨a, Set.mem_toFinset.2 ⟨ha, rfl, haZ, hq⟩, rfl⟩)
     have hfr : ((pt a).1, Int.fract (pt a).2) = pt a := by
       rw [Int.fract_eq_self.2 (hpt_mem a)]
-    exact (hN (i a) (pt a) (by rwa [hfr])).resolve_left hq a ha rfl rfl
-      AddCircle.coe_equivIco.symm
+    exact (hN (i a) (pt a) (by rwa [hfr])).resolve_left hq a
+      (mem_rootComponentsAt.2 ⟨ha, rfl, rfl, AddCircle.coe_equivIco.symm⟩)
 
 namespace Trajectory
 
@@ -145,7 +146,7 @@ satisfies `LP j z R U`, or the roots at `z` are as in the last item below (`hN`)
 that they give; a `SphereComponentTrees` is what `exists_pos_forall_nonempty_sphereComponentTrees`
 gives.
 Write `A j z` for the roots `a` with `i a = j`, `s₀ a = z.1` and `t₀ a` the class of
-`z.2`.
+`z.2`: the finset `rootComponentsAt p i s₀ t₀ j z`.
 
 Then there are trees `T j z` of spheres of the shifted cylinders at the points `z` of `Z j`,
 `η' j`-balanced, stable, attached, with `v j` tending at `z` to the value at `∞` of their root
@@ -195,10 +196,10 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
       ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
           OnePoint.almostComplexStructure
           (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
-        m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+        m j z + ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, D d ∧
       HasSameSpheres U (Sum.elim T.sphere (Sigma.uncurry
-        fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
+        fun a : rootComponentsAt p i s₀ t₀ j z ↦
           Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)) ∧
       LZ j z hz T R U)
     (hN : ∀ j (z : ℝ × ℝ), (z.1, Int.fract z.2) ∉ Z j →
@@ -207,13 +208,13 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
         ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
             OnePoint.almostComplexStructure
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
-          ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+          ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
             ∑ d with IsAncestor p a d, D d ∧
         HasSameSpheres U (Sigma.uncurry
-          fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
+          fun a : rootComponentsAt p i s₀ t₀ j z ↦
             Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d) ∧
         LP j z R U) ∨
-      ∀ a, p a = none → i a = j → s₀ a = z.1 → t₀ a = z.2 →
+      ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
         ∑ d with IsAncestor p a d, D d = 0 ∧
         ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) :
     ∃ (T : ∀ j, ∀ z : Z j, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
@@ -235,21 +236,21 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
       -- The energies, as `tendsto_energy_of_chain_of_bubbleLevelTree` takes them.
       (∀ j, ∀ z ∈ Z j, ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
           OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U j z X) =
-        m j z + ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
+        m j z + ∑ a ∈ rootComponentsAt p i s₀ t₀ j z,
           ∑ d with IsAncestor p a d, D d) ∧
       (∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z j ∧ ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
           OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U j z X) =
-        ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2, ∑ d with IsAncestor p a d, D d) ∧
+        ∑ a ∈ rootComponentsAt p i s₀ t₀ j z, ∑ d with IsAncestor p a d, D d) ∧
       (∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
         (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
         ∑ d with IsAncestor p a d, D d = 0) ∧
       -- The non-constant spheres of the trees `R j z`: those of `T j z` at a point of `Z j`, and
       -- those of the `u d` of the roots there and their descendants.
       (∀ j (z : Z j), HasSameSpheres (U j z) (Sum.elim (T j z).sphere (Sigma.uncurry
-        fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.val.1 ∧ t₀ a = z.val.2} ↦
+        fun a : rootComponentsAt p i s₀ t₀ j z.val ↦
           Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d))) ∧
       (∀ j, ∀ z ∈ P j, HasSameSpheres (U j z) (Sigma.uncurry
-        fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
+        fun a : rootComponentsAt p i s₀ t₀ j z ↦
           Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)) ∧
       (∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
         (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
