@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
+import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
 /-!
 # Pullbacks of sheaves along commutative prisms of continuous maps
@@ -59,8 +60,8 @@ once the naturality of `TopCat.Sheaf.pullbackCompIsoOfComm` has moved `Φ₁` pa
 identifications, and its identity law follows from the unit laws of
 `TopCat.Sheaf.pullbackCompIsoOfEq`. The compatibility of twisted morphisms first absorbs the
 precomposition with `M` into `Φ'`; it then moves the morphisms of `G` and of `F` past the
-identifications, which the prism lemmas compare, and uses the coherence lemmas of
-`TopCat.Sheaf.pullbackSheafComposeIso` in `SymplecticGeometry.Topology.Sheaves.Compose.Basic`. Its
+identifications, which the prism lemmas compare, and moves the twist past them by
+`TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app`. Its
 case `M = 𝟙 Λ` follows, where `MonoidalClosed.pre_id` and `sheafCompose_id` remove the
 precomposition with `M`.
 -/
@@ -514,19 +515,24 @@ theorem pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm {ZI' ZI XI' XI : Top
       simp only [pullbackCompIsoOfComm_hom_app, Functor.map_comp, Category.assoc] at this ⊢
       rw [pullbackCompIsoOfEq_hom_naturality_assoc, pullbackCompIsoOfEq_inv_naturality,
         ← reassoc_of% this]
-    have h1 := (Iso.inv_comp_eq ((pullbackSheafComposeIso (ihom Λ) eW).app _)).1
-      (pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app (ihom Λ) sqr
-        ((pullback _ i).obj oJ))
-    have h2 := pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app
-      (ihom Λ) (f := r') (g := φC) rfl ((pullback _ i).obj oJ)
+    -- moving `ihom Λ` past the identification of the square `sqr`
+    have h1 : (pullback _ eW).map ((pullbackSheafComposeIso (ihom Λ) r).inv.app
+          ((pullback _ i).obj oJ)) ≫
+        (pullbackCompIsoOfComm _ sqr).hom.app
+          ((sheafCompose _ (ihom Λ)).obj ((pullback _ i).obj oJ)) ≫
+        (pullback _ r').map
+          ((pullbackSheafComposeIso (ihom Λ) φC).hom.app ((pullback _ i).obj oJ)) =
+      (pullbackSheafComposeIso (ihom Λ) eW).hom.app _ ≫
+        (sheafCompose _ (ihom Λ)).map ((pullbackCompIsoOfComm _ sqr).hom.app _) ≫
+        (pullbackSheafComposeIso (ihom Λ) r').inv.app _ := by
+      rw [← pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app]
+      simp only [Category.assoc, Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app, Functor.comp_obj,
+        Category.comp_id]
     have hI' := congrArg (sheafCompose (Opens.grothendieckTopology W') (ihom Λ)).map hI
-    rw [pullbackCompIsoOfComm_hom_app (w := sqr)] at hI'
-    simp only [Functor.map_comp, Category.assoc] at hI' h1 ⊢
-    rw [pullbackCompIsoOfComm_hom_app (w := sqr)]
-    simp only [Category.assoc]
-    rw [reassoc_of% h1, reassoc_of% h2, Iso.inv_hom_id_app_assoc]
-    simp only [Iso.app_hom,
-      pullbackSheafComposeIso_inv_naturality_assoc, pullbackSheafComposeIso_inv_naturality]
+    simp only [Functor.map_comp, Category.assoc] at hI' ⊢
+    rw [reassoc_of% h1]
+    simp only [pullbackSheafComposeIso_inv_naturality_assoc,
+      pullbackSheafComposeIso_inv_naturality]
     -- `erw`: the naturality square of `pullbackSheafComposeIso (ihom Λ) eW` is stated for the
     -- composite functors, which `rw` does not match against the applied form of the goal
     erw [(pullbackSheafComposeIso (ihom Λ) eW).hom.naturality_assoc,
