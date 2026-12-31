@@ -251,7 +251,7 @@ theorem finite_unstableSet_inter_stableSet_inter_level (h : IsMorseSmaleGradient
       fun y hy hy' ↦ hc'crit ⟨y, hy, hy'.symm⟩).isCompact.finite
       (h.isDiscrete_unstableSet_inter_stableSet_level hf hp hr hind c')
   -- Following the flow to the level `c'` is a bijection from the slice at `c`.
-  exact (bijOn_negGradientFlow_levelCrossingTime g hf hpr hc hc').finite_iff_finite.2 hfin
+  exact (bijOn_negGradientFlow_levelCrossingTime g hf hc hc').finite_iff_finite.2 hfin
 
 end IsMorseSmaleGradient
 

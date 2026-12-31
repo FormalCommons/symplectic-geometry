@@ -180,8 +180,8 @@ theorem eventually_mvfderiv_levelCrossingTime_lt_zero_of_broken (h : IsMorseSmal
       mvfderiv 𝓘(ℝ, E) f (y n) (X n) /
         mvfderiv 𝓘(ℝ, E) f (y n) (-mgradient 𝓘(ℝ, E) f (y n)) := by
     rw [map_sub, map_smul, smul_eq_mul,
-      mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient g hf hpq (hyn n) hc,
-      mvfderiv_levelCrossingTime_negGradientFlow_apply g hf hpq (hyn n) hc, ht n]
+      mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient g hf (hyn n) hc,
+      mvfderiv_levelCrossingTime_negGradientFlow_apply g hf (hyn n) hc, ht n]
     ring
   -- The limits of the four terms.
   have hcont (x : M) : ContinuousAt
