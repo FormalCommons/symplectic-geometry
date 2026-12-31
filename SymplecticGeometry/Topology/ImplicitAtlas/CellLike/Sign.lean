@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Orientation
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.TopStratum
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Endomorphism
 public import SymplecticGeometry.LinearAlgebra.TensorProduct.Basis
@@ -138,13 +137,23 @@ def topLineEnd (b : Module.Basis Unit ℤ (o.line t)) :
     (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k ⟶
       (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k :=
   (σ.regStratumIicOrientationIso I k hdim).inv ≫
-    ((Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _).inv ≫
+    (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).inv.app
+      ((Sheaf.pullback (ModuleCat.{u} k)
+        (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
+        (letI := 𝒜.regLocusChartedSpace I
+         orientationSheaf k (𝒜.regLocus I)
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) ≫
     (o.normalIso I t).hom
 
 theorem topLineEnd_def (b : Module.Basis Unit ℤ (o.line t)) :
     o.topLineEnd I hdim b =
       (σ.regStratumIicOrientationIso I k hdim).inv ≫
-        ((Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _).inv ≫
+        (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).inv.app
+          ((Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
+            (letI := 𝒜.regLocusChartedSpace I
+             orientationSheaf k (𝒜.regLocus I)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) ≫
         (o.normalIso I t).hom :=
   (rfl)
 
@@ -177,12 +186,17 @@ condition 3 is the evaluation of `Hom(k ⊗ o_t, j^* o_(X_I^reg))` at `1 ⊗ b (
 `topLineSign`. -/
 theorem normalIso_hom_eq_topLineSign (b : Module.Basis Unit ℤ (o.line t)) :
     (o.normalIso I t).hom =
-      ((Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _).hom ≫
+      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).hom.app
+          ((Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
+            (letI := 𝒜.regLocusChartedSpace I
+             orientationSheaf k (𝒜.regLocus I)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) ≫
         (σ.regStratumIicOrientationIso I k hdim).hom ≫
         ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k).locallyConstantSMulEnd
           (o.topLineSign I hdim b) := by
   rw [locallyConstantSMulEnd_topLineSign, topLineEnd_def, Iso.hom_inv_id_assoc,
-    Iso.hom_inv_id_assoc]
+    Iso.hom_inv_id_app_assoc]
 
 /-- `topLineSign` is the only locally constant function with the characterizing property
 `normalIso_hom_eq_topLineSign`. -/
@@ -190,12 +204,17 @@ theorem topLineSign_eq_iff (b : Module.Basis Unit ℤ (o.line t))
     (c : LocallyConstant (σ.regStratumIic I t) k) :
     o.topLineSign I hdim b = c ↔
       (o.normalIso I t).hom =
-        ((Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).app _).hom ≫
+        (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).hom.app
+            ((Sheaf.pullback (ModuleCat.{u} k)
+              (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I t)))).obj
+              (letI := 𝒜.regLocusChartedSpace I
+               orientationSheaf k (𝒜.regLocus I)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) ≫
           (σ.regStratumIicOrientationIso I k hdim).hom ≫
           ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf k).locallyConstantSMulEnd
             c := by
   rw [topLineSign_def, Sheaf.IsLocallyConstantIn.coeff_eq_iff, topLineEnd_def,
-    eq_comm, Iso.inv_comp_eq, Iso.inv_comp_eq]
+    eq_comm, Iso.inv_comp_eq, ← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom]
 
 /-- `topLineEnd` is an isomorphism, as a composite of isomorphisms. -/
 instance isIso_topLineEnd (b : Module.Basis Unit ℤ (o.line t)) : IsIso (o.topLineEnd I hdim b) := by
@@ -218,10 +237,10 @@ theorem isUnit_topLineSign (b : Module.Basis Unit ℤ (o.line t)) :
 the sign `-1`. -/
 theorem topLineSign_of_apply_eq_neg {b b' : Module.Basis Unit ℤ (o.line t)} (h : b' () = -b ()) :
     o.topLineSign I hdim b' = -o.topLineSign I hdim b := by
-  rw [topLineSign_def, topLineSign_def, topLineEnd_def, topLineEnd_def, Iso.app_inv,
+  rw [topLineSign_def, topLineSign_def, topLineEnd_def, topLineEnd_def,
     Sheaf.sheafComposeIhomIsoOfIsoUnit_inv_app_of_inv_eq_neg
       (o.topLineIsoUnit_inv_of_apply_eq_neg h), Preadditive.neg_comp, Preadditive.comp_neg,
-    Sheaf.IsLocallyConstantIn.coeff_neg, Iso.app_inv]
+    Sheaf.IsLocallyConstantIn.coeff_neg]
 
 /-- **Any two generators give the same sign up to a global sign.** For two generators of `o_t`,
 the functions `topLineSign` are equal or opposite. -/
@@ -250,20 +269,9 @@ theorem topLineSign_comap_subtypeVal_eq_comap_regLocusSliceInterFootprint {I J :
         (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)) := by
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
-  -- `normalIso_hom_eq_topLineSign` with the sheaf at which the twist is removed written out:
-  -- elaborated from its `_`, that sheaf is a projection that `rw` and `simp` cannot match below
-  have hN : ∀ K : Finset A, (o.normalIso K t).hom =
-      (Sheaf.sheafComposeIhomIsoOfIsoUnit (o.topLineIsoUnit b)).hom.app
-          ((Sheaf.pullback (ModuleCat.{u} k)
-            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic K t)))).obj
-            (letI := 𝒜.regLocusChartedSpace K
-             orientationSheaf k (𝒜.regLocus K)
-              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim K)))) ≫
-        (σ.regStratumIicOrientationIso K k hdim).hom ≫
-        ((σ.isManifoldBoundaryPair_regStratumIic K t).orientationSheaf k).locallyConstantSMulEnd
-          (o.topLineSign K hdim b) := fun K ↦ o.normalIso_hom_eq_topLineSign K hdim b
   have hf := o.normalIso_footprintMap h t
-  rw [hN I, hN J, regLocusSliceInterNormalOrientationIso_hom] at hf
+  rw [o.normalIso_hom_eq_topLineSign I hdim b, o.normalIso_hom_eq_topLineSign J hdim b,
+    regLocusSliceInterNormalOrientationIso_hom] at hf
   simp only [Functor.map_comp, Category.assoc, TopCat.Sheaf.pullback_map_locallyConstantSMulEnd]
     at hf
   -- remove the twist by `k ⊗ o_t` on both sides: past the inverse images, then past the
