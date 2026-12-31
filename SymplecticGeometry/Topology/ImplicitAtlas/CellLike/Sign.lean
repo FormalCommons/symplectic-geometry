@@ -89,6 +89,16 @@ gives a locally constant function on `D`:
 * `Orientation.isUnit_deformationTopLineSign_apply`, `isUnit_deformationTopLineSign`,
   `deformationTopLineSign_of_apply_eq_neg` and `deformationTopLineSign_eq_or_eq_neg`: its values
   are units, and it changes sign with the generator, from the same facts on the regular loci.
+* `Orientation.deformationTopLineSign_deformationMap`: the compatibility with the comparison maps
+  `deformationMap : D_(I,J,B) × E_(B' \ B) → D_(I',J',B')`. The function on `D_(I',J',B')`, read
+  at the image of a point, is the function on `D_(I,J,B)` at that point, as `topLineSign` at `J'`
+  at `ψ_J'J(x)` is `topLineSign` at `J` at `x`. Together with
+  `TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap_app_comp_invariantChainsLocallyConstantSmul`
+  this says that the comparisons of the partial virtual complexes of `σ.restrictAtlas t` commute
+  with the multiplications by `deformationTopLineSign`. The restrictions in `K` are the identity
+  of `D_(I,J,B)`, so they commute with the multiplication by any invariant locally constant
+  function:
+  `TauCeti.ImplicitAtlas.Core.partialVirtualComplex_map_comp_invariantChainsLocallyConstantSmul`.
 
 The same construction for a boundary stratum of dimension `d - 1` needs the orientation data of
 the boundary stratification, which is not here.
@@ -472,6 +482,27 @@ theorem deformationTopLineSign_eq_or_eq_neg (b b' : Module.Basis Unit ℤ (o.lin
       o.deformationTopLineSign I hdim hJB b' = -o.deformationTopLineSign I hdim hJB b := by
   rcases o.topLineSign_eq_or_eq_neg J hdim b b' with h | h <;> [left; right] <;> ext p <;>
     simp [deformationTopLineSign_apply, h]
+
+/-- **`deformationTopLineSign` is compatible with the comparison maps.** For `I ⊆ I'`, `I ⊆ J'`
+and `J' ⊆ J ⊆ B ⊆ B'`, the value of `deformationTopLineSign` on `D_(I',J',B')` at the image
+`(e ⊕ e', t ⊕ 0, ψ_J'J(x))` of a point `(e, t, x)` of `D_(I,J,B)` under the comparison map
+`deformationMap` is the value of `deformationTopLineSign` on `D_(I,J,B)` at `(e, t, x)`: both are
+values of `topLineSign`, at `J'` at `ψ_J'J(x)` and at `J` at `x`, which agree by the compatibility
+of `topLineSign` with the footprint maps. -/
+theorem deformationTopLineSign_deformationMap {I' J' B' : Finset A} (hII' : I ⊆ I')
+    (hIJ' : I ⊆ J') (hJ'J : J' ⊆ J) (hBB' : B ⊆ B') (b : Module.Basis Unit ℤ (o.line t))
+    (p : (σ.restrictAtlas t).deformationSpace I hJB) (e' : (α : ↥(B' \ B)) → E α) :
+    o.deformationTopLineSign I' hdim (hJ'J.trans (hJB.trans hBB')) b
+        ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e') =
+      o.deformationTopLineSign I hdim hJB b p := by
+  have hreg := mem_regLocus_of_mem_deformationSpace
+    ((σ.restrictAtlas t).deformationMap hII' hIJ' hJ'J hJB hBB' p e').property
+  rw [val_deformationMap_snd_snd] at hreg
+  rw [o.deformationTopLineSign_apply_eq_topLineSign I hdim hJB b p hJ'J
+    (mem_kuranishiZeroSet_of_mem_deformationSpace hIJ' p.property) hreg,
+    deformationTopLineSign_apply]
+  congr 2
+  exact Subtype.ext (val_deformationMap_snd_snd p e')
 
 end Deformation
 

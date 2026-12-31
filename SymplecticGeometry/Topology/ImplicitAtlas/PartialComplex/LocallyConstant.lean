@@ -28,6 +28,24 @@ Main results:
 * `TauCeti.ImplicitAtlas.invariantChainsFunctor_map_comp_invariantChainsLocallyConstantSmul`:
   naturality in equivariant maps of pairs `τ : P ⟶ P'`, for functions `d` on `P` and `d'` on `P'`
   with `d` the pullback of `d'` along `τ`.
+
+For the partial virtual complexes `R_IJ` of an implicit atlas, built from the deformation pairs
+`(D_(I,J,B), D_(I,J,B) ∖ Z_K)`:
+
+* `TauCeti.ImplicitAtlas.Core.comap_deformationPairFunctor_map_fst`: on a deformation pair, the
+  invariance asked by `invariantChainsLocallyConstantSmul` is invariance under `deformationAction`;
+* `TauCeti.ImplicitAtlas.Core.partialVirtualComplex_map_comp_invariantChainsLocallyConstantSmul`:
+  the restrictions of `R_IJ` commute with the multiplication by any invariant locally constant
+  function on `D_(I,J,B)`, as they are induced by the identity of `D_(I,J,B)`;
+* `TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap_app_comp_invariantChainsLocallyConstantSmul`:
+  the comparisons `R_IJ ⟶ R_I'J'` intertwine the multiplications by `f` on `D_(I,J,B)` and `f'`
+  on `D_(I',J',B)` when `f'` composed with the comparison map `deformationMap` is `f`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.2.5
+  (the partial complexes) and §6.2 (the multiplication by the signs of the top strata).
 -/
 
 public section
@@ -132,5 +150,78 @@ lemma invariantChainsFunctor_map_comp_invariantChainsLocallyConstantSmul
     (congrArg (HomologicalComplex.extendMap · (ComplexShape.embeddingUpIntLE n))
       (TopPair.limMap_diagonalChainActionMap_comp_limMap_diagonalChainActionLocallyConstantSmul _ τ
         d hd d' hd' hτ)).trans (HomologicalComplex.extendMap_comp ..)
+namespace Core
+
+variable [DecidableEq A] [∀ α, Finite (Γ α)]
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) {ρ k} (d : ℤ)
+
+omit [CommRing k] in
+/-- The pullback of a locally constant function on `D_(I,J,B)` along the action of `g ∈ Γ_B` on a
+deformation pair is its pullback along `deformationAction g`. So a function invariant under
+`deformationAction` satisfies the invariance that `invariantChainsLocallyConstantSmul` asks of
+it, for the deformation pair of every `K`. -/
+lemma comap_deformationPairFunctor_map_fst (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (K : Set X) {Z : Type*} (f : LocallyConstant (𝒜.deformationSpace I hJB) Z)
+    (g : (α : B) → Γ α) :
+    f.comap (TopPair.Hom.fst ((𝒜.deformationPairFunctor I hJB K).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom =
+      f.comap (𝒜.deformationAction I hJB g).toContinuousMap := by
+  ext p
+  exact congrArg f (deformationPairFunctor_map_fst_apply 𝒜 I hJB K g p)
+
+/-- **Multiplication by an invariant locally constant function commutes with the restrictions of
+the partial virtual complex.** For a locally constant `f : D_(I,J,B) → k` invariant under `Γ_B`
+and compact sets `L ⊆ K`, the restriction `R_IJ(K) ⟶ R_IJ(L)` intertwines the multiplications by
+`f` on the invariant chains of the two deformation pairs, as it is induced by the identity of
+`D_(I,J,B)`. -/
+@[reassoc]
+lemma partialVirtualComplex_map_comp_invariantChainsLocallyConstantSmul (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (f : LocallyConstant (𝒜.deformationSpace I hJB) k)
+    (hf : ∀ (K : Set X) (g : (α : B) → Γ α),
+      f.comap (TopPair.Hom.fst ((𝒜.deformationPairFunctor I hJB K).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom = f)
+    {K L : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ} (h : K ⟶ L) :
+    (𝒜.partialVirtualComplex k d I hJB).map h ≫
+        invariantChainsLocallyConstantSmul ρ k B _ (𝒜.deformationPairFunctor I hJB L.unop) f
+          (hf _) =
+      invariantChainsLocallyConstantSmul ρ k B _ (𝒜.deformationPairFunctor I hJB K.unop) f
+          (hf _) ≫
+        (𝒜.partialVirtualComplex k d I hJB).map h := by
+  rw [partialVirtualComplex_map]
+  refine invariantChainsFunctor_map_comp_invariantChainsLocallyConstantSmul ρ k B _ _ _ _ _ _ ?_
+  ext p
+  exact congrArg f (deformationPairRestriction_app_fst_apply 𝒜 I hJB _ _ p)
+
+/-- **Multiplication by locally constant functions commutes with the comparisons of partial
+virtual complexes.** For `I ⊆ I' ⊆ J' ⊆ J ⊆ B`, invariant locally constant functions
+`f : D_(I,J,B) → k` and `f' : D_(I',J',B) → k` with `f' ∘ deformationMap = f`, and a compact set
+`K`, the comparison `R_IJ(K) ⟶ R_I'J'(K)` intertwines the multiplications by `f` and by `f'`. -/
+@[reassoc]
+lemma partialVirtualComplexMap_app_comp_invariantChainsLocallyConstantSmul {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
+    (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ)
+    (f : LocallyConstant (𝒜.deformationSpace I hJB) k)
+    (hf : ∀ g : (α : B) → Γ α,
+      f.comap (TopPair.Hom.fst ((𝒜.deformationPairFunctor I hJB K.unop).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom = f)
+    (f' : LocallyConstant (𝒜.deformationSpace I' (hJ'J.trans hJB)) k)
+    (hf' : ∀ g : (α : B) → Γ α,
+      f'.comap (TopPair.Hom.fst ((𝒜.deformationPairFunctor I' (hJ'J.trans hJB) K.unop).map
+        (X := SingleObj.star _) (Y := SingleObj.star _) g)).hom = f')
+    (hff' : ∀ p, f' (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0) = f p) :
+    (𝒜.partialVirtualComplexMap k d hII' hI'J' hJ'J hJB).app K ≫
+        invariantChainsLocallyConstantSmul ρ k B _
+          (𝒜.deformationPairFunctor I' (hJ'J.trans hJB) K.unop) f' hf' =
+      invariantChainsLocallyConstantSmul ρ k B _ (𝒜.deformationPairFunctor I hJB K.unop) f hf ≫
+        (𝒜.partialVirtualComplexMap k d hII' hI'J' hJ'J hJB).app K := by
+  rw [partialVirtualComplexMap_app]
+  refine invariantChainsFunctor_map_comp_invariantChainsLocallyConstantSmul ρ k B _ _ _ _ _ _ ?_
+  ext p
+  exact (congrArg f' (deformationPairArrow_app_fst_apply 𝒜 hII' hI'J' hJ'J hJB _ _ p)).trans
+    (hff' p)
+
+end Core
 
 end TauCeti.ImplicitAtlas
