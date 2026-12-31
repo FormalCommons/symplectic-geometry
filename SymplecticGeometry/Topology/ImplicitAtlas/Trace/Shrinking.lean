@@ -79,7 +79,6 @@ namespace Shrinking
 pair** `(e, t, x) ↦ e` (`TauCeti.ImplicitAtlas.Core.deformationPairToObstructionPair`), on the
 deformation pairs of the whole space: the embedding of deformation spaces does not change the
 obstruction coordinate. -/
-@[reassoc]
 theorem deformationPairHom_app_comp_deformationPairToObstructionPair (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) :
     (S.deformationPairHom I hJB).app (@op (Compacts (TopCat.of X)) ⊤) ≫

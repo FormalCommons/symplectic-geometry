@@ -177,7 +177,6 @@ theorem trans_deformationPairHom {T'' : Finset A → Type u} [∀ I, Topological
 `D_(I,J,B) → D_(I',J',B)` (`TauCeti.ImplicitAtlas.Core.deformationPairArrow`), for
 `I ⊆ I' ⊆ J' ⊆ J ⊆ B` (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding_deformationMap`).
 -/
-@[reassoc]
 theorem deformationPairHom_app_comp_deformationPairArrow {I I' J J' B : Finset A}
     (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
     (K : (Compacts (TopCat.of X))ᵒᵖ) :
