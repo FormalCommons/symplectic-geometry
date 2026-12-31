@@ -188,13 +188,13 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
   erw [ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp,
     CategoryTheory.Functor.map_id, Category.id_comp,
     ← IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def] at hS
-  -- `eqToHom_refl`: the stalks at `(isoOfHomeo φ').hom p` and at `φ' p` agree by unfolding
-  replace hS := hS.trans
-    (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _)))
   -- `erw`: the two ends of this `eqToHom` are the stalks at `ofHom (inclusion _) y'` and at
   -- `inclusion _ y'`, which are equal only by unfolding `ofHom`
   erw [eqToHom_refl, Category.id_comp, Category.assoc]
-  refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker hS.symm _))) ?_
+  -- replace the composite by the stalk map of the transport along `φ'`; the `eqToHom` that `hS`
+  -- ends with moves across (`comp_eqToHom_iff`) and joins the `eqToHom`s merged below
+  refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
+    (eq_whisker ((comp_eqToHom_iff _ _ _).1 ((Category.assoc _ _ _).trans hS.symm)) _))) ?_
   refine Eq.trans ((Category.assoc _ _ _).symm.trans ((eq_whisker
     (Presheaf.stalkSpecializes_stalkFunctor_map _ _) _).trans (Category.assoc _ _ _))) ?_
   refine whisker_eq _ ?_
@@ -242,13 +242,11 @@ private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeom
     (i' := (isoOfHomeo (X := of _) (Y := of _) φ).hom) hφ
     ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k) y'
   -- the left side is the stalk map of the boundary map of `σ₁` at `y'`
-  -- `eqToHom_refl`: the stalks at `(isoOfHomeo φ).hom y'` and at `φ y'` agree by unfolding
-  rw [(Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph (X := of _) (Y := of _) φ
+  rw [Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph' (X := of _) (Y := of _) φ
     ((σ₂.isManifoldBoundaryPair_regStratumIic I
       (e t)).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
       (σ₁.isManifoldBoundaryPair_regStratumIic I t) φ)
-    (σ₁.regStratumBoundaryMap I k htt' hdim) y').trans
-    (whisker_eq _ (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _)))),
+    (σ₁.regStratumBoundaryMap I k htt' hdim) y',
     ← IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   -- cancel the stalk map of the base change isomorphism
   refine (cancel_epi ((Presheaf.stalkFunctor (ModuleCat.{u} k) _).map

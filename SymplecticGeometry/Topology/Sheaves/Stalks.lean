@@ -166,7 +166,7 @@ restriction to `U ⊓ V`, the proof follows.
   forms `TopCat.Sheaf.stalkIsoOfHomeomorph_mapIso_eqToIso_trans_hom` and
   `TopCat.Sheaf.stalkIsoOfHomeomorph_trans_eqToIso_hom` for `α` composed with an `eqToIso`, and
   `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, which reads
-  `φ_* S ≫ α` on stalks.
+  `φ_* S ≫ α` on stalks, with its form `..._of_homeomorph'` without the trailing `eqToHom`.
 * `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_germ`: for `f ≫ g = k`, the inverse of
   `TopCat.Sheaf.pushforwardCompIsoOfEq` keeps the germs of sections.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
@@ -733,6 +733,19 @@ theorem stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph (φ : X ≃�
         eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
   (stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso _) α S x).trans
     (whisker_eq _ (whisker_eq _ (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x _).symm))
+
+/-- `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph` without its
+trailing `eqToHom`, so that the composite ends with `stalkIsoOfHomeomorph` of `α` at `x`. -/
+theorem stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph' (φ : X ≃ₜ Y)
+    {F G : Sheaf C X} {G' : Sheaf C Y} (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G')
+    (S : G ⟶ F) (x : X) :
+    (Presheaf.stalkFunctor C ((isoOfHomeo φ).hom x)).map
+        ((pushforward C (isoOfHomeo φ).hom).map S ≫ α.hom).hom =
+      G.presheaf.stalkPushforward C (isoOfHomeo φ).hom x ≫
+        (Presheaf.stalkFunctor C x).map S.hom ≫ (stalkIsoOfHomeomorph φ α x).hom :=
+  -- the stalks of `G'` at `(TopCat.isoOfHomeo φ).hom x` and at `φ x` agree by unfolding
+  (stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph φ α S x).trans
+    (whisker_eq _ (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _))))
 
 end StalkIsoOfPushforwardIso
 
