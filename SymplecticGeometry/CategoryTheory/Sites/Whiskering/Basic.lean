@@ -70,6 +70,9 @@ the two ways of currying agree up to the associator of `A`.
   `MonoidalClosed.ihomCompIhomIso`. By
   `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_eq`, it is uncurrying, precomposing
   with the braiding and currying again.
+* `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_symm`: for a symmetric `A`, the exchanges
+  `sheafComposeIhomCompIhomIso x y` and `sheafComposeIhomCompIhomIso y x` are inverse to each
+  other.
 * `Sheaf.sheafCompose_map_sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app`,
   `Sheaf.sheafCompose_map_pre_app_comp_sheafComposeIhomCompIhomIso_hom_app`:
   `sheafComposeIhomCompIhomIso x y` is natural in `x` and in `y`, as the exchange of internal homs
@@ -352,6 +355,31 @@ theorem sheafComposeIhomCompIhomIso_hom_app_eq
   simp [sheafCompose_map_app_hom, MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry]
 
 end Swap
+
+section SwapSymmetric
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] [SymmetricCategory A]
+  (x y : A) [J.HasSheafCompose (ihom x)] [J.HasSheafCompose (ihom y)]
+
+/-- For a symmetric `A`, the inverse of the exchange of sheaves of internal homs
+`sheafComposeIhomCompIhomIso x y` is the exchange `sheafComposeIhomCompIhomIso y x`, as
+`MonoidalClosed.ihomCompIhomIso_inv` says on sections. -/
+@[simp]
+theorem sheafComposeIhomCompIhomIso_inv :
+    (sheafComposeIhomCompIhomIso (J := J) x y).inv = (sheafComposeIhomCompIhomIso y x).hom := by
+  ext F : 2
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  simp
+
+/-- For a symmetric `A`, the exchanges of sheaves of internal homs
+`sheafComposeIhomCompIhomIso x y` and `sheafComposeIhomCompIhomIso y x` are inverse to each
+other. -/
+@[simp]
+theorem sheafComposeIhomCompIhomIso_symm :
+    (sheafComposeIhomCompIhomIso (J := J) x y).symm = sheafComposeIhomCompIhomIso y x :=
+  Iso.ext (sheafComposeIhomCompIhomIso_inv x y)
+
+end SwapSymmetric
 
 section SwapNaturality
 
