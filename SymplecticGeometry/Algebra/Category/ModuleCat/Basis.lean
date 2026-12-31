@@ -19,9 +19,9 @@ isomorphism can be passed where an isomorphism with the unit is expected.
 
 ## Main declarations
 
-* `Module.Basis.baseChangeIsoUnit`: the isomorphism of `ModuleCat S` given by
+* `Module.Basis.baseChangeIsoSelf`: the isomorphism of `ModuleCat S` given by
   `Module.Basis.baseChangeEquivSelf`, with its `hom` and `inv` lemmas.
-* `Module.Basis.baseChangeIsoUnit_hom_comp_ofHom_toSpanSingleton`: a morphism of `ModuleCat S`
+* `Module.Basis.baseChangeIsoSelf_hom_comp_ofHom_toSpanSingleton`: a morphism of `ModuleCat S`
   given by an `S`-linear map `f` out of `S ⊗[R] M` is this isomorphism followed by
   `c ↦ c • f (1 ⊗ b ())`.
 -/
@@ -45,31 +45,35 @@ given by the coordinate `Module.Basis.baseChangeEquivSelf` in the basis `1 ⊗ b
 
 The target is written `ModuleCat.of S S`, which for commutative `S` is `𝟙_ (ModuleCat S)` by
 definition, so that the `hom` and `inv` lemmas below are usable by `simp`. -/
-def baseChangeIsoUnit (b : Basis Unit R M) : ModuleCat.of S (S ⊗[R] M) ≅ ModuleCat.of S S :=
+def baseChangeIsoSelf (b : Basis Unit R M) : ModuleCat.of S (S ⊗[R] M) ≅ ModuleCat.of S S :=
   (b.baseChangeEquivSelf S).toModuleIso
 
-/-- The forward map of `Module.Basis.baseChangeIsoUnit` is the coordinate
-`Module.Basis.baseChangeEquivSelf`. -/
-@[simp]
-theorem baseChangeIsoUnit_hom (b : Basis Unit R M) :
-    (b.baseChangeIsoUnit S).hom = ModuleCat.ofHom (b.baseChangeEquivSelf S).toLinearMap := by
-  rw [baseChangeIsoUnit, LinearEquiv.toModuleIso_hom]
+theorem baseChangeIsoSelf_def (b : Basis Unit R M) :
+    b.baseChangeIsoSelf S = (b.baseChangeEquivSelf S).toModuleIso :=
+  (rfl)
 
-/-- The inverse map of `Module.Basis.baseChangeIsoUnit` is the inverse of the coordinate
+/-- The forward map of `Module.Basis.baseChangeIsoSelf` is the coordinate
 `Module.Basis.baseChangeEquivSelf`. -/
 @[simp]
-theorem baseChangeIsoUnit_inv (b : Basis Unit R M) :
-    (b.baseChangeIsoUnit S).inv = ModuleCat.ofHom (b.baseChangeEquivSelf S).symm.toLinearMap := by
-  rw [baseChangeIsoUnit, LinearEquiv.toModuleIso_inv]
+theorem baseChangeIsoSelf_hom (b : Basis Unit R M) :
+    (b.baseChangeIsoSelf S).hom = ModuleCat.ofHom (b.baseChangeEquivSelf S).toLinearMap := by
+  rw [baseChangeIsoSelf_def, LinearEquiv.toModuleIso_hom]
+
+/-- The inverse map of `Module.Basis.baseChangeIsoSelf` is the inverse of the coordinate
+`Module.Basis.baseChangeEquivSelf`. -/
+@[simp]
+theorem baseChangeIsoSelf_inv (b : Basis Unit R M) :
+    (b.baseChangeIsoSelf S).inv = ModuleCat.ofHom (b.baseChangeEquivSelf S).symm.toLinearMap := by
+  rw [baseChangeIsoSelf_def, LinearEquiv.toModuleIso_inv]
 
 /-- A morphism of `ModuleCat S` given by an `S`-linear map `f` out of `S ⊗[R] M` is
-`Module.Basis.baseChangeIsoUnit` followed by `c ↦ c • f (1 ⊗ b ())`. -/
-theorem baseChangeIsoUnit_hom_comp_ofHom_toSpanSingleton {N : Type u} [AddCommGroup N]
+`Module.Basis.baseChangeIsoSelf` followed by `c ↦ c • f (1 ⊗ b ())`. -/
+theorem baseChangeIsoSelf_hom_comp_ofHom_toSpanSingleton {N : Type u} [AddCommGroup N]
     [Module S N] (b : Basis Unit R M) (f : S ⊗[R] M →ₗ[S] N) :
-    (b.baseChangeIsoUnit S).hom ≫
+    (b.baseChangeIsoSelf S).hom ≫
         ModuleCat.ofHom (LinearMap.toSpanSingleton S N (f ((1 : S) ⊗ₜ[R] b ()))) =
       ModuleCat.ofHom f := by
-  rw [baseChangeIsoUnit_hom, ← ModuleCat.ofHom_comp, toSpanSingleton_comp_baseChangeEquivSelf]
+  rw [baseChangeIsoSelf_hom, ← ModuleCat.ofHom_comp, toSpanSingleton_comp_baseChangeEquivSelf]
 
 end Module.Basis
 

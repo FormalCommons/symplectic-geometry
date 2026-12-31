@@ -79,13 +79,13 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 /-- The isomorphism `k ⊗ o_t ≅ k` of `k`-modules given by a generator `b ()` of the line `o_t`:
 the coordinate in the basis `1 ⊗ b ()` of the scalar extension
 (`Module.Basis.baseChangeEquivSelf`), as an isomorphism with the unit
-(`Module.Basis.baseChangeIsoUnit`). -/
+(`Module.Basis.baseChangeIsoSelf`). -/
 def topLineIsoUnit (b : Module.Basis Unit ℤ (o.line t)) :
     ModuleCat.of k (k ⊗[ℤ] o.line t) ≅ 𝟙_ (ModuleCat.{u} k) :=
-  b.baseChangeIsoUnit k
+  b.baseChangeIsoSelf k
 
 theorem topLineIsoUnit_def (b : Module.Basis Unit ℤ (o.line t)) :
-    o.topLineIsoUnit (k := k) b = b.baseChangeIsoUnit k :=
+    o.topLineIsoUnit (k := k) b = b.baseChangeIsoSelf k :=
   (rfl)
 
 /-- The inverse of `topLineIsoUnit` sends `c` to `c ⊗ b ()`. -/
@@ -94,7 +94,7 @@ theorem topLineIsoUnit_def (b : Module.Basis Unit ℤ (o.line t)) :
 @[simp]
 theorem topLineIsoUnit_inv_apply (b : Module.Basis Unit ℤ (o.line t)) (c : k) :
     DFunLike.coe (F := k →ₗ[k] k ⊗[ℤ] o.line t) (o.topLineIsoUnit b).inv.hom c = c ⊗ₜ b () := by
-  rw [topLineIsoUnit_def, Module.Basis.baseChangeIsoUnit_inv, ModuleCat.hom_ofHom,
+  rw [topLineIsoUnit_def, Module.Basis.baseChangeIsoSelf_inv, ModuleCat.hom_ofHom,
     LinearEquiv.coe_toLinearMap]
   -- `exact`: `ModuleCat.of k (k ⊗[ℤ] o.line t)` takes the `ℤ`-module structure of `k` from its
   -- additive group, `Module.Basis.baseChange` from `Algebra ℤ k`; they agree only up to defeq.

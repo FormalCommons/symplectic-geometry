@@ -17,7 +17,7 @@ For a finite-dimensional real normed space `V` and a commutative ring `k`, the s
 scalar extension of Tau Ceti's `TauCeti.orientationModuleBasis`, the generator selected by the
 identity chart of `V`. This file records the resulting isomorphism with the monoidal unit `k` of
 `ModuleCat k`. Unlike Tau Ceti's `Orientation.baseChangeOrientationModuleEquiv`, it needs no
-chosen orientation of `V`: it is the library's `Module.Basis.baseChangeIsoUnit` for that
+chosen orientation of `V`: it is the library's `Module.Basis.baseChangeIsoSelf` for that
 generator, and its lemmas are derived from the general ones.
 
 ## Main declarations
@@ -89,17 +89,17 @@ theorem baseChangeOrientationModuleEquivSelf_smul_map_one_tmul {M G : Type*} [Ad
 /-- **The orientation line is the monoidal unit.** Over a commutative ring `k`, the scalar
 extension `k ⊗ o_V` of the orientation module of `V` is isomorphic to the unit `k` of
 `ModuleCat k`, by the coordinate `TauCeti.baseChangeOrientationModuleEquivSelf`: this is
-`Module.Basis.baseChangeIsoUnit` for the generator selected by the identity chart.
+`Module.Basis.baseChangeIsoSelf` for the generator selected by the identity chart.
 
 The target is written `ModuleCat.of k k`, which is `𝟙_ (ModuleCat k)` by definition, so that the
 `hom` and `inv` lemmas below are usable by `simp`; the isomorphism can be passed where an
 isomorphism with `𝟙_ (ModuleCat k)` is expected. -/
 def baseChangeOrientationModuleIsoUnit :
     ModuleCat.of k (k ⊗[ℤ] orientationModule V) ≅ ModuleCat.of k k :=
-  (orientationModuleBasis V).baseChangeIsoUnit k
+  (orientationModuleBasis V).baseChangeIsoSelf k
 
 theorem baseChangeOrientationModuleIsoUnit_def :
-    baseChangeOrientationModuleIsoUnit V k = (orientationModuleBasis V).baseChangeIsoUnit k :=
+    baseChangeOrientationModuleIsoUnit V k = (orientationModuleBasis V).baseChangeIsoSelf k :=
   (rfl)
 
 /-- The forward map of `TauCeti.baseChangeOrientationModuleIsoUnit` is the coordinate
@@ -108,7 +108,7 @@ theorem baseChangeOrientationModuleIsoUnit_def :
 theorem baseChangeOrientationModuleIsoUnit_hom :
     (baseChangeOrientationModuleIsoUnit V k).hom =
       ModuleCat.ofHom (baseChangeOrientationModuleEquivSelf V k).toLinearMap := by
-  rw [baseChangeOrientationModuleIsoUnit_def, Module.Basis.baseChangeIsoUnit_hom,
+  rw [baseChangeOrientationModuleIsoUnit_def, Module.Basis.baseChangeIsoSelf_hom,
     baseChangeOrientationModuleEquivSelf_def]
 
 /-- The inverse map of `TauCeti.baseChangeOrientationModuleIsoUnit` is the inverse of the
@@ -117,7 +117,7 @@ coordinate `TauCeti.baseChangeOrientationModuleEquivSelf`, so it sends `c` to `c
 theorem baseChangeOrientationModuleIsoUnit_inv :
     (baseChangeOrientationModuleIsoUnit V k).inv =
       ModuleCat.ofHom (baseChangeOrientationModuleEquivSelf V k).symm.toLinearMap := by
-  rw [baseChangeOrientationModuleIsoUnit_def, Module.Basis.baseChangeIsoUnit_inv,
+  rw [baseChangeOrientationModuleIsoUnit_def, Module.Basis.baseChangeIsoSelf_inv,
     baseChangeOrientationModuleEquivSelf_def]
 
 /-- A morphism of `ModuleCat k` given by a `k`-linear map `f` out of `k ⊗ o_V` is
@@ -130,7 +130,7 @@ theorem baseChangeOrientationModuleIsoUnit_hom_comp_ofHom_toSpanSingleton {M : T
           (LinearMap.toSpanSingleton k M (f ((1 : k) ⊗ₜ orientationModuleBasis V ()))) =
       ModuleCat.ofHom f := by
   rw [baseChangeOrientationModuleIsoUnit_def,
-    Module.Basis.baseChangeIsoUnit_hom_comp_ofHom_toSpanSingleton]
+    Module.Basis.baseChangeIsoSelf_hom_comp_ofHom_toSpanSingleton]
 
 end TauCeti
 
