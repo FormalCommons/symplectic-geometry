@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
-import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
+import SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward
 
 /-!
 # The pushed-forward partial virtual complexes of a closed subthickening
