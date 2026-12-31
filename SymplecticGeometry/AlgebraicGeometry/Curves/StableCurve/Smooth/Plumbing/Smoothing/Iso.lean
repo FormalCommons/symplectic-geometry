@@ -41,8 +41,8 @@ is the naturality of the transition matrices of the branch matrices along `e`,
 `TreeCurve.exists_transitionMatrix_mul_transitionMatrix_of_contractClass_eq`.
 
 Only the combinatorics of `e`, its maps on components, nodes and branches, enter: the matrices
-`M v` need not be those of `e`. When `e` is the identity and every `M v` is `1`, this is the
-situation of `TreeCurve.smoothingIsoOfEq`, up to the scalars.
+`M v` need not be those of `e`. With `e` the identity, every `M v` equal to `1` and every scalar
+equal to `1`, the hypotheses say that the data agree, as for `TreeCurve.smoothingIsoOfEq`.
 
 ## Main definitions
 
@@ -81,8 +81,9 @@ variable {L : Type*} {C C' : TreeCurve L} (e : C.Iso C')
   {Z' : (serreGraph C'.data).E → Matrix (Fin 2) (Fin 2) ℂ} {τ : C.Flag → ℂ} {τ' : C'.Flag → ℂ}
   (M : C.V → GL (Fin 2) ℂ)
 
-/-- The node map of `e` sends the nodes with nonzero gluing parameter exactly onto those. -/
-private theorem Iso.edgeEquiv_mem_setOf_ne_zero_iff (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f)
+/-- If the gluing parameters of `C` and `C'` agree along `e`, the node map of `e` sends a node
+to a node with nonzero gluing parameter exactly when the node has a nonzero one. -/
+theorem Iso.edgeEquiv_mem_setOf_ne_zero_iff (hτ : ∀ f, τ' (e.toIso.edgeEquiv f) = τ f)
     (f : C.Flag) : e.toIso.edgeEquiv f ∈ {f | τ' f ≠ 0} ↔ f ∈ {f | τ f ≠ 0} := by
   simp only [Set.mem_ofPred_eq, hτ]
 
