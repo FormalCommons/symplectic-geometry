@@ -84,6 +84,9 @@ identification of the non-constant spheres is `SymplecticGeometry.Floer.HasSameS
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`: the readings of moving points at a
   level of a tree of levels, and the centre of a level with the moving points read at its parent,
   as the sources of the trees of rescaled differences at a level or in a neck.
+* `TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`: the value of the constant sphere of
+  a ghost level from such a source, from the sphere of the level at a base point that is not a
+  bubbling point of the level, or the point at `∞` of the sphere below the neck.
 
 ## Main results
 
@@ -187,12 +190,56 @@ theorem IsLevelOrNeckPoint.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono �
 
 end TauCeti.SmoothTwoForm.BubbleTreeLevels
 
+namespace TauCeti.SmoothTwoForm.BubbleTreeSpheres
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {F : Type*} [NormedAddCommGroup F] {M : Type*} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M}
+  {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M} {e : M → F}
+  {u : ℕ → ℝ × ℝ → M} {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ}
+  {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+
+/-- **The value of the constant sphere of a ghost level from a level or a neck of a tree of
+spheres.** The relation says that the point `x` is, for a level `c` of `T` (the source
+`Sum.inl c`), the value of `T.sphere c` at the base point `wQ`, read in `ℂ` through
+`equivRealProdCLM.symm`, with `wQ` not a bubbling point of `c` (`wQ ∉ T.Z c`), and for the neck
+above a level `n` of `T` (the source `Sum.inr n`), the value `T.sphere n ∞`, whatever `wQ` is.
+The sources are those of `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`. -/
+def IsLevelOrNeckValue (s : T.ι ⊕ T.ι) (wQ : ℝ × ℝ) (x : M) : Prop :=
+  s.elim (fun c ↦ x = T.sphere c (equivRealProdCLM.symm wQ : ℂ) ∧ wQ ∉ T.Z c)
+    fun n ↦ x = T.sphere n ∞
+
+variable {T}
+
+@[simp]
+theorem isLevelOrNeckValue_inl_iff {c : T.ι} {wQ : ℝ × ℝ} {x : M} :
+    T.IsLevelOrNeckValue (.inl c) wQ x ↔
+      x = T.sphere c (equivRealProdCLM.symm wQ : ℂ) ∧ wQ ∉ T.Z c :=
+  Iff.rfl
+
+@[simp]
+theorem isLevelOrNeckValue_inr_iff {n : T.ι} {wQ : ℝ × ℝ} {x : M} :
+    T.IsLevelOrNeckValue (.inr n) wQ x ↔ x = T.sphere n ∞ :=
+  Iff.rfl
+
+/-- **Along a subsequence.** The tree of spheres read along a strictly increasing `χ` has the
+spheres of `T`, so the values of the constant spheres of its ghost levels are those of `T`. -/
+@[simp]
+theorem isLevelOrNeckValue_compStrictMono_iff {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hP : ∀ ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, P s ε w → P (s ∘ χ) (ε ∘ χ) w)
+    {s : T.ι ⊕ T.ι} {wQ : ℝ × ℝ} {x : M} :
+    (T.compStrictMono hχ hP).IsLevelOrNeckValue s wQ x ↔ T.IsLevelOrNeckValue s wQ x :=
+  Iff.rfl
+
+end TauCeti.SmoothTwoForm.BubbleTreeSpheres
+
 namespace SymplecticGeometry.Floer
 
 namespace Trajectory
 
 open MeasureTheory Metric TauCeti NodalGluing
 open SmoothTwoForm.BubbleTreeLevels (isLevelOrNeckPoint_inl_iff isLevelOrNeckPoint_inr_iff)
+open SmoothTwoForm.BubbleTreeSpheres (isLevelOrNeckValue_inl_iff isLevelOrNeckValue_inr_iff)
 open scoped Manifold TauCeti.ComplexManifold
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -660,7 +707,8 @@ level: along a strictly increasing `φ`, every level `X` of the tree `R` is
   the cylinder itself when `n` is the root of `T`. Its constant sphere takes the value of
   `T.sphere c` at the base point `wQ` of its tree of rescaled differences, read in `ℂ` through
   `equivRealProdCLM.symm`, for the source `Sum.inl c`, where `wQ` is moreover not a bubbling
-  point of `c` (`wQ ∉ T.Z c`), and the value `T.sphere n ∞` for the source `Sum.inr n`.
+  point of `c` (`wQ ∉ T.Z c`), and the value `T.sphere n ∞` for the source `Sum.inr n`
+  (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsLevelOrNeckValue`).
 
 A level of the third kind stays one along every further subsequence of `φ`
 (`BubbleLevelTree.IsConstRescaledLevel.comp_strictMono`). -/
@@ -724,9 +772,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
           (∀ l, R.IsFullSubtreeEmbedding U (S l) (V l) (ιS l)) ∧
           ∀ X, (∃ j, ιT j = X) ∨ (∃ l j, ιS l j = X) ∨
             R.IsConstRescaledLevel U φ (T.IsLevelOrNeckPoint fun l ν ↦ y l (χ ν))
-              (fun s wQ m ↦ s.elim
-                (fun c ↦ m = T.sphere c (equivRealProdCLM.symm wQ : ℂ) ∧ wQ ∉ T.Z c)
-                fun n ↦ m = T.sphere n ∞) X := by
+              T.IsLevelOrNeckValue X := by
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none he he_inj hℓ hZ hvper hvint hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy q hq δ η' g L Φ
@@ -740,10 +786,12 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_
   · exact .inr (.inl h)
   · obtain ⟨hQ, B, hB⟩ := h₁ k
     exact .inr (.inr (hB.isConstRescaledLevel hQ (s := .inl (j₁ k))
-      (fun b ↦ isLevelOrNeckPoint_inl_iff.2 ⟨l₁ k b, rfl⟩) ⟨rfl, hw₁ k⟩ x))
+      (fun b ↦ isLevelOrNeckPoint_inl_iff.2 ⟨l₁ k b, rfl⟩)
+      (isLevelOrNeckValue_inl_iff.2 ⟨rfl, hw₁ k⟩) x))
   · obtain ⟨hQ, B, hB⟩ := h₂ k
     rw [← hw₂ k] at hQ
-    refine .inr (.inr (hB.isConstRescaledLevel hQ (s := .inr (n₂ k)) (fun b ↦ ?_) rfl x))
+    refine .inr (.inr (hB.isConstRescaledLevel hQ (s := .inr (n₂ k)) (fun b ↦ ?_)
+      (isLevelOrNeckValue_inr_iff.2 rfl) x))
     rcases b with _ | b
     · exact isLevelOrNeckPoint_inr_iff.2 (.inl rfl)
     · exact isLevelOrNeckPoint_inr_iff.2 (.inr ⟨l₂ k b, rfl⟩)

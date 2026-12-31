@@ -66,6 +66,9 @@ be stable.
   of `L.w₀` plus the sums over the spheres of these trees, since every level other than the root
   is the image of exactly one level of one of them
   (`SymplecticGeometry.Floer.BubbleLevelTree.bijective_optionElim_sigma`).
+* `Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.eq_root_or_mem_range`: every level of
+  such a tree is its root or the image of a level of one of any given trees of `L` at the
+  bubbling points (`IsTreeAt`).
 * `Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.eq_root_or_exists_isTreeAt`:
   every level of such a tree comes from the sequence: it is the root, with the limit sphere, or a
   level, with its sphere, of a tree of `L` at a bubbling point (`IsTreeAt`), whose levels carry
@@ -436,6 +439,44 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
   rw [BubbleLevelTree.sum_eq_add_sum_sum_of_isFullSubtreeEmbedding hf hr hinj hcov φ,
     hT.sphere_root, Fintype.sum_sum_type]
 
+/-- **Every level of the tree of `L` is the root or lies in one of given trees at the bubbling
+points.** Let `T`, with spheres `u`, be a tree of spheres of `L` with its trees at the bubbling
+points (`IsBubbleLevelTreeOf`), and let `SA z`, `fA z` and `SB z`, `fB z` be trees of `L` at the
+bubbling points `z` of the affine chart and of the chart at `∞` (`IsTreeAt`). Then every level
+`a` of `T` is its root or the image of a level of one of these trees.
+
+The child of the root above `a` is found at a bubbling point (`w_of_parent_eq_some_root`); the
+root of the tree given there hangs from the root of `T` at the same point, so it is that child
+(`BubbleLevelTree.injOn_w`), and that tree, a full subtree, holds every descendant of its root. -/
+theorem IsBubbleLevelTreeOf.eq_root_or_mem_range {L : SphereBubbleTreeLimit e δ η x v g}
+    {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} (hT : L.IsBubbleLevelTreeOf T u)
+    {SA : (z : L.affine.bubblingZ) →
+      SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+        (fun k y ↦ (x k).sphereMap (v k).property (g k (equivRealProdCLM.symm y)))
+        (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val)}
+    {fA : ∀ z, (SA z).ι ↪ T.ι} (hA : ∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z))
+    {SB : (z : L.atInfty.bubblingZ) →
+      SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+        (fun k y ↦ (x k).sphereMap (v k).property
+          (g k (OnePoint.invChart.symm (equivRealProdCLM.symm y))))
+        (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val)}
+    {fB : ∀ z, (SB z).ι ↪ T.ι}
+    (hB : ∀ z, L.IsTreeAt T u OnePoint.invChart.symm
+      (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) (SB z) (fB z))
+    (a : T.ι) : a = T.root ∨ (∃ z i, fA z i = a) ∨ ∃ z i, fB z i = a := by
+  by_cases ha : a = T.root
+  · exact .inl ha
+  obtain ⟨c, hc, hca⟩ := T.exists_parent_eq_some_root_isAncestor ha
+  rcases hT.w_of_parent_eq_some_root c hc with ⟨z, hz, hw⟩ | ⟨z, hz, hw⟩
+  · have h := hA ⟨z, hz⟩
+    obtain rfl : fA ⟨z, hz⟩ (SA ⟨z, hz⟩).root = c :=
+      T.injOn_w T.root h.parent_root hc (h.w_root.trans hw.symm)
+    exact .inr (.inl ⟨_, h.isFullSubtreeEmbedding.toIsChildCovering.mem_range_of_isAncestor hca⟩)
+  · have h := hB ⟨z, hz⟩
+    obtain rfl : fB ⟨z, hz⟩ (SB ⟨z, hz⟩).root = c :=
+      T.injOn_w T.root h.parent_root hc (h.w_root.trans hw.symm)
+    exact .inr (.inr ⟨_, h.isFullSubtreeEmbedding.toIsChildCovering.mem_range_of_isAncestor hca⟩)
+
 /-- **Every level of the tree of `L` comes from the sequence.** Let `T`, with spheres `u`, be a
 tree of spheres of a `SphereBubbleTreeLimit` `L` with its trees at the bubbling points
 (`IsBubbleLevelTreeOf`). Then every level `a` of `T` is its root, whose sphere is the limit
@@ -462,20 +503,11 @@ theorem IsBubbleLevelTreeOf.eq_root_or_exists_isTreeAt {L : SphereBubbleTreeLimi
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.atInfty.m z)) (f : S.ι ↪ T.ι),
           L.IsTreeAt T u OnePoint.invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z)⁻¹)
             S f ∧ ∃ j, f j = a := by
-  by_cases ha : a = T.root
-  · exact .inl ha
-  -- The child of the root above `a` is the root of the tree at its bubbling point, and that
-  -- tree, a full subtree, holds every descendant of its root.
-  obtain ⟨c, hc, hca⟩ := T.exists_parent_eq_some_root_isAncestor ha
-  rcases hT.w_of_parent_eq_some_root c hc with ⟨z, hz, hw⟩ | ⟨z, hz, hw⟩
-  · obtain ⟨S, f, h⟩ := hT.exists_affine z hz
-    obtain rfl : f S.root = c := T.injOn_w T.root h.parent_root hc (h.w_root.trans hw.symm)
-    exact .inr (.inl ⟨z, hz, S, f, h,
-      h.isFullSubtreeEmbedding.toIsChildCovering.mem_range_of_isAncestor hca⟩)
-  · obtain ⟨S, f, h⟩ := hT.exists_atInfty z hz
-    obtain rfl : f S.root = c := T.injOn_w T.root h.parent_root hc (h.w_root.trans hw.symm)
-    exact .inr (.inr ⟨z, hz, S, f, h,
-      h.isFullSubtreeEmbedding.toIsChildCovering.mem_range_of_isAncestor hca⟩)
+  choose SA fA hA using fun z : L.affine.bubblingZ ↦ hT.exists_affine z.val z.property
+  choose SB fB hB using fun z : L.atInfty.bubblingZ ↦ hT.exists_atInfty z.val z.property
+  rcases hT.eq_root_or_mem_range hA hB a with ha | ⟨z, j, hj⟩ | ⟨z, j, hj⟩
+  exacts [.inl ha, .inr (.inl ⟨z.val, z.property, SA z, fA z, hA z, j, hj⟩),
+    .inr (.inr ⟨z.val, z.property, SB z, fB z, hB z, j, hj⟩)]
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 

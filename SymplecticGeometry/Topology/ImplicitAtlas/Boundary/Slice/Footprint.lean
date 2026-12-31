@@ -400,11 +400,9 @@ theorem regLocusFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h
         (𝒜.regLocus I))
       𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
         ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ)))
-  have hn := (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-    (𝒜.ofHom_regLocusSliceFootprint_comp_regLocusBoundaryAtlasInclusion h)).naturality
-    (𝒜.regLocusBoundaryOrientationSheafIso k I hf).hom
-  simp only [Functor.comp_map] at hn
-  rw [hn]
+  rw [TopCat.Sheaf.pullbackPushforwardBaseChange_naturality (ModuleCat.{w} k)
+    (𝒜.ofHom_regLocusSliceFootprint_comp_regLocusBoundaryAtlasInclusion h)
+    (𝒜.regLocusBoundaryOrientationSheafIso k I hf).hom]
   rw [← reassoc_of% hc]
   refine whisker_eq _ (whisker_eq _ ?_)
   rw [← Functor.map_comp_assoc]

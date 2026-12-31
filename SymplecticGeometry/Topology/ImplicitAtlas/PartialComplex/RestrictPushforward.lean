@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Category.TopCat.Proper
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict
-import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Deformation
 import SymplecticGeometry.Topology.Sheaves.KPresheaf.Pushforward
 
 /-!
@@ -37,14 +37,13 @@ The map commutes with the comparisons of partial virtual complexes
 partialVirtualComplexMap`) and with the weighted interval arrows
 (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion_comp_
 partialVirtualComplexArrow`), with the same weights `|Γ_(J ∖ J')|⁻¹`, since the groups of `𝒞` are
-those of `𝒜`.
-
-The proofs of the commutation lemmas adapt those of Tau Ceti's
-`partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexMap` and
-`partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexArrow`, in the namespace
-`TauCeti.ImplicitAtlas.Core` of `TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict`, with the
-pushforward in place of the pullback, as Tau Ceti's boundary chain map
-`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexι` does for the boundary.
+those of `𝒜`. Both are the case of the shared lemmas for maps along supports
+(`whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexMap_app`
+and its version for the interval arrows, in
+`SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Deformation`) where the map
+is the inclusion of deformation spaces, which commutes with the comparison maps of deformation
+spaces (`TauCeti.ImplicitAtlas.Core.deformationInclusion_deformationMap`), and the compact sets
+are read along the proper preimage on the side of `𝒞` and unchanged on the side of `𝒜`.
 
 ## References
 
@@ -152,13 +151,13 @@ theorem partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexMap
             hI'J' hJ'J hJB) ≫
         partialVirtualComplexPushforwardInclusion hR hYc k d I' (hJ'J.trans hJB) := by
   refine NatTrans.ext (funext fun K ↦ ?_)
-  rw [NatTrans.comp_app, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
-    partialVirtualComplexMap_app, partialVirtualComplexMap_app,
-    partialVirtualComplexPushforwardInclusion_app, partialVirtualComplexPushforwardInclusion_app]
-  let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
-  refine (F.map_comp _ _).symm.trans (Eq.trans ?_ (F.map_comp _ _))
-  exact F.congr_map
-    (deformationPairInclusion_comp_deformationPairArrow hR hII' hI'J' hJ'J hJB _)
+  rw [NatTrans.comp_app, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app]
+  -- the map along supports of the inclusion, for `φ₁` the proper preimage and `φ₂ = id`
+  exact whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexMap_app
+    (φ₁ := ⟨_, Compacts.properPreimage_mono hYc.isProperMap_ofHom_subtypeVal⟩)
+    (φ₂ := OrderHom.id) k d hII' hI'J' hJ'J hJB _ _ _ _ _ _
+    (fun p ↦ deformationInclusion_deformationMap hR hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
+      p 0) K
 
 /-- **The inclusion of the pushed-forward partial virtual complexes commutes with the interval
 arrows** (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexArrow`), those of `𝒞` being pushed
@@ -175,9 +174,13 @@ theorem partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexArro
           (((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).partialVirtualComplexArrow k hΓ d
             hII' hI'J' hJ'J hJB) ≫
         partialVirtualComplexPushforwardInclusion hR hYc k d I' (hJ'J.trans hJB) := by
-  rw [partialVirtualComplexArrow_def, partialVirtualComplexArrow_def,
-    TopCat.KPresheaf.pushforward_map_smul, Linear.comp_smul, Linear.smul_comp,
-    partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexMap]
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app]
+  exact whiskerRight_supportPairPresheafHom_app_comp_partialVirtualComplexArrow_app
+    (φ₁ := ⟨_, Compacts.properPreimage_mono hYc.isProperMap_ofHom_subtypeVal⟩)
+    (φ₂ := OrderHom.id) k d hΓ hII' hI'J' hJ'J hJB _ _ _ _ _ _
+    (fun p ↦ deformationInclusion_deformationMap hR hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
+      p 0) K
 
 end TauCeti.ImplicitAtlas.Core
 

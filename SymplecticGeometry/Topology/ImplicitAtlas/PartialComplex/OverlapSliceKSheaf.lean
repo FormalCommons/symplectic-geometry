@@ -72,6 +72,15 @@ that sheaves on `L` are K-sheaves (`TopCat.sheafEquivKSheaf`), and that `c` is i
   back along `c` and twisted, a section of `𝓞_IJ` over `c⁻¹(V)`, has as germ along a compact
   `L' ⊆ c⁻¹(V)` the element of `Hom(o, H₀(Y_IJ, Y_IJ ∖ c(L'); k))` given by the component on
   `c(L')` of the section, read in the orientation K-sheaf.
+* `kPushforwardAction_app_comp_regZeroSetOverlapSliceKSheafIso_hom_app`, in the same namespace:
+  this isomorphism is `Γ_J`-equivariant on germs, as in the case `regLocusDim I ≠ 0` above. On
+  `Hom(o, H₀(Y_IJ, Y_IJ ∖ c(φ⁻¹ K); k))`, read through `TauCeti.orientationKSheaf_obj`, the action
+  of `g` on the germs of `𝓞_IJ` along `φ⁻¹(K)` becomes `ψ ↦ a ∘ ψ ∘ τ(g⁻¹)`, with `a` and `τ` as
+  there. It follows from the computation of the action on the K-sheaf of a twisted pullback, for a
+  sheaf isomorphic to that of a K-sheaf
+  (`SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso`),
+  and from the action of `SymplecticGeometry.orientationSheafEquivariantStructure` on components
+  at compact sets (`SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_kRestrict`).
 
 ## References
 
@@ -207,9 +216,9 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
   -- `extendByZeroRestrictFunctor` and `sheafCompose` give sheaves on `L` for the topology of the
   -- subtype, the same only by unfolding `TopCat.of`; so `rw` cannot use the lemma, `refine`
   -- applies it behind the maps before the germ, and `erw` is used below.
-  refine (whisker_eq _ (whisker_eq _ (((Category.assoc _ _ _).symm.trans
-    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app (C := ModuleCat.{w} k) _ L' _ hL =≫
-      _)).trans (Category.assoc _ _ _)))).trans ?_
+  refine (whisker_eq _ (whisker_eq _
+    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc (C := ModuleCat.{w} k) _ L' _
+      hL _))).trans ?_
   simp only [Iso.trans_hom, Functor.mapIso_hom, ObjectProperty.FullSubcategory.comp_hom]
   -- the isomorphism `regZeroSetOverlapSliceRelBoundaryIso` cancels with its inverse
   have hcancel : ∀ {P Q R : Sheaf (Opens.grothendieckTopology (TopCat.of
@@ -236,7 +245,8 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
   rw [sheafCompose_map_hom, Functor.whiskerRight_app, eqToIso.hom]
   erw [Category.assoc, ← Functor.map_comp_assoc,
     hunit _ (orientationRelBoundarySheaf_def k (𝒜.regLocusSlice h) hf), Functor.map_comp,
-    Category.assoc, KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
+    Category.assoc, eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
   rw [eqToHom_trans_assoc]
   -- the two sides differ only in how the map `c` and the `eqToHom` between equal objects are
   -- written
@@ -472,9 +482,9 @@ theorem regZeroSetOverlapSliceKSheafIso_hom_app_kGerm {I J : Finset A} (h : I �
   -- sheaves on `TopCat.of L`, while `sheafCompose` gives sheaves on `L` for the topology of the
   -- subtype; so `refine` applies the lemma behind the map before the germ, and `erw` is used
   -- below.
-  refine (whisker_eq _ (((Category.assoc _ _ _).symm.trans
-    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app (C := ModuleCat.{w} k) _ L' _ hL =≫
-      _)).trans (Category.assoc _ _ _))).trans ?_
+  refine (whisker_eq _
+    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc (C := ModuleCat.{w} k) _ L' _
+      hL _)).trans ?_
   simp only [Iso.trans_hom, Functor.mapIso_hom]
   -- the comparison of the orientation sheaves passes through the unit by naturality, and the
   -- twisted pullback along `c` reads a section on `c⁻¹(V)` through its components on `c(L')`;
@@ -482,8 +492,122 @@ theorem regZeroSetOverlapSliceKSheafIso_hom_app_kGerm {I J : Finset A} (h : I �
   erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   rw [sheafCompose_map_hom, Functor.whiskerRight_app]
   erw [Category.assoc, ← Functor.map_comp_assoc, ← Sheaf.pullbackPushforwardUnit_naturality_app,
-    Functor.map_comp, Category.assoc, KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict,
-    ← Functor.map_comp]
+    Functor.map_comp, Category.assoc, eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
+
+
+/-- **`regZeroSetOverlapSliceKSheafIso` intertwines the actions of `Γ_J`**, for `I ⊆ J` with
+`regLocusDim I = 0`. Let `K` be a compact subset of `W = V_I ⊓ V_J`,
+`φ = regZeroSetOverlapFootprint h : L → W`, `c = regZeroSetOverlapSliceMap h`, `C = c(φ⁻¹(K))`,
+and `g ∈ Γ_J`. On the germs of `𝓞_IJ` along `φ⁻¹(K)`, `g` acts by
+`SymplecticGeometry.EquivariantStructure.kPushforwardAction` for the structure
+`regZeroSetOverlapSliceOrientationEquivariantStructure`. The component at `φ⁻¹(K)` of the
+isomorphism, read in `Hom(o, H₀(Y_IJ, Y_IJ ∖ C; k))`, `o = k ⊗ o(E_I)`, through
+`TopCat.KSheaf.compose_obj_obj_obj`, `TopCat.KSheaf.pullback_obj_obj_obj` and
+`TauCeti.orientationKSheaf_obj`, takes this action to `ψ ↦ a ∘ ψ ∘ τ(g⁻¹)`. Here `a` is the map
+`TauCeti.localHomologyMap` induced on the local homology along `C` by the action of `g` on `Y_IJ`
+restricted from `X_J^reg`, which maps the complement of `C` into itself
+(`preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset`), and `τ` is the action of
+`Γ_J` on `o` through `Γ_J → Γ_I`, the twist of
+`regZeroSetOverlapSliceOrientationEquivariantStructure`. -/
+theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceKSheafIso_hom_app
+    {I J : Finset A} (h : I ⊆ J) (h0 : 𝒜.regLocusDim I = 0) (g : (α : J) → Γ α)
+    (K : Compacts (TopCat.of ((𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J : Opens (TopCat.of X))))) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    haveI := modelWithCornersHalfSpaceOrSelf_boundaryless_of_eq_zero.{w} h0
+    letI := (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)).toHomeomorph.chartedSpaceComp
+      (𝒜.regLocusSlice h)
+    haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      (𝒜.regLocusSlice h)
+    ((𝒜.regZeroSetOverlapSliceOrientationEquivariantStructure k h).kPushforwardAction
+        (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+        (𝒜.isProperMap_regZeroSetOverlapFootprint h) g).app (op K) ≫
+      (𝒜.regZeroSetOverlapSliceKSheafIso k h h0).hom.hom.app
+        (op (Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K)) ≫
+      eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+        (eqToHom (KSheaf.pullback_obj_obj_obj (𝒜.injective_regZeroSetOverlapSliceMap h) _ _) ≫
+          eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
+              (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
+                (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
+            (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (𝒜.regLocusSlice h)
+              (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))))) =
+    (𝒜.regZeroSetOverlapSliceKSheafIso k h h0).hom.hom.app
+        (op (Compacts.properPreimage (𝒜.isProperMap_regZeroSetOverlapFootprint h) K)) ≫
+      eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+        (eqToHom (KSheaf.pullback_obj_obj_obj (𝒜.injective_regZeroSetOverlapSliceMap h) _ _) ≫
+          eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
+              (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
+                (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
+            (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (𝒜.regLocusSlice h)
+              (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))))))) ≫
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+        (TauCeti.localHomologyMap (ModuleCat.of k k)
+          (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
+            (𝒜.mapsTo_regLocusAct_regLocusSlice h) g).toContinuousMap
+          (𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset h g K) _) ≫
+      (MonoidalClosed.pre (ModuleCat.ofHom
+        ((((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+          (Finset.restrict₂MonoidHom Γ h)) g⁻¹))).app _ := by
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  have := modelWithCornersHalfSpaceOrSelf_boundaryless_of_eq_zero.{w} h0
+  let := (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)).toHomeomorph.chartedSpaceComp
+    (𝒜.regLocusSlice h)
+  have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+    (𝒜.regLocusSlice h)
+  have h2 := EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso
+    (𝒜.injective_regZeroSetOverlapSliceMap h) (𝒜.regZeroSetOverlapSliceMap_restrictAction h)
+    (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
+    (𝒜.isProperMap_regZeroSetOverlapFootprint h)
+    (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+      (Finset.restrict₂MonoidHom Γ h))
+    (orientationSheafIsoOfBoundarylessManifold k (𝒜.regLocusSlice h)
+      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)))
+    (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
+        (𝒜.mapsTo_regLocusAct_regLocusSlice h))) g K _
+    (fun V hV hV' ↦ orientationSheafEquivariantStructure_iso_hom_app_kRestrict k
+      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) _ g V _ hV _ hV'
+      (𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset h g K))
+  -- `a` above is the map of local homology, read in the orientation K-sheaf; compose with the
+  -- identification `TauCeti.orientationKSheaf_obj` at `C` to read it in local homology
+  have h3 := h2 =≫ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+    (eqToHom (congrArg (fun P ↦ P.obj (op ((Compacts.properPreimage
+      (𝒜.isProperMap_regZeroSetOverlapFootprint h) K).map (𝒜.regZeroSetOverlapSliceMap h)
+        (𝒜.regZeroSetOverlapSliceMap h).hom.continuous)))
+    (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (𝒜.regLocusSlice h)
+      (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I)))))))
+  rw [regZeroSetOverlapSliceKSheafIso_def,
+    regZeroSetOverlapSliceOrientationEquivariantStructure_def,
+    Functor.map_comp (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom]
+  -- the two sides of `h3` and of the goal differ only in how their composites are bracketed, and,
+  -- on the right, in the identification at `C`, which `key` moves past `MonoidalClosed.pre`
+  refine Eq.trans ?_ (h3.trans ?_)
+  · refine Eq.trans (whisker_eq _ ?_) (Category.assoc _ _ _).symm
+    refine Eq.trans (whisker_eq _ ?_) (Category.assoc _ _ _).symm
+    exact (Category.assoc _ _ _).symm
+  · have key : ∀ {P Q : ModuleCat.{w} k} (e : P = Q) (l : Q ⟶ Q),
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map
+            (eqToHom e ≫ l ≫ eqToHom e.symm) ≫
+          (MonoidalClosed.pre (ModuleCat.ofHom
+            ((((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+              (Finset.restrict₂MonoidHom Γ h)) g⁻¹))).app P ≫
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map (eqToHom e) =
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map (eqToHom e) ≫
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).map l ≫
+          (MonoidalClosed.pre (ModuleCat.ofHom
+            ((((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+              (Finset.restrict₂MonoidHom Γ h)) g⁻¹))).app Q := by
+      rintro _ _ rfl l
+      simp
+    refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+    refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+    refine (Category.assoc _ _ _).trans (Eq.trans (whisker_eq _ ?_) (Category.assoc _ _ _).symm)
+    exact (Category.assoc _ _ _).trans (key _ _)
 
 end TauCeti.ImplicitAtlasWithBoundary
 
