@@ -60,20 +60,21 @@ a family `Abar` of types at the triple of that place.
   over equal triples agree (`atlasIndex.relabel_heq_relabel`). Translating indices and taking
   their images along a map of semisimplicial sets are its cases (`FlowCategory/Translate.lean`,
   `FlowCategory/Map.lean`).
-* The inclusions of index sets, as embeddings, all relabellings with `F = id` and identity
+* The inclusions of index sets, as embeddings. These are relabellings with `F = id` and identity
   embeddings: `Stratum.atlasIndex.inclusion` for a larger stratum, along the identity of places,
   with `inclusion_refl` and `inclusion_trans`; `Stratum.atlasIndex.map` along an embedding of
   simplices that carries the places above one stratum to places above another, along
-  `Triple.Place.map`; its cases `Stratum.atlasIndex.faceInclusion` along a face map and
-  `atlasIndex.prodLeft`, `atlasIndex.prodRight` along a product map; and
-  `Stratum.atlasIndex.prodInclusion` from the sum of the index sets of the two sources of a
-  product map, the `Sum.elim` of `atlasIndex.prodLeft` and `atlasIndex.prodRight`.
+  `Triple.Place.map`; and its cases `Stratum.atlasIndex.faceInclusion` along a face map and
+  `atlasIndex.prodLeft`, `atlasIndex.prodRight` along a product map.
+* `Stratum.atlasIndex.prodInclusion`: the embedding of the sum of the index sets of the two
+  sources of a product map, the `Sum.elim` of `atlasIndex.prodLeft` and `atlasIndex.prodRight`.
 * Relabelling commutes with `inclusion`, `atlasIndex.map`, `faceInclusion` and `prodInclusion`
   (`atlasIndex.relabel_inclusion`, `atlasIndex.relabel_map`, `atlasIndex.relabel_faceInclusion`,
   `atlasIndex.relabel_prodInclusion`) when `φ` commutes with the corresponding maps of places.
   In particular `map`, `faceInclusion` and `prodInclusion` commute with `inclusion`
   (`atlasIndex.map_inclusion`, `atlasIndex.faceInclusion_inclusion`,
   `atlasIndex.prodInclusion_inclusion`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -701,6 +702,7 @@ lemma relabel_heq_relabel {t'' : Triple P'} {F'' : Triple P → Triple P'}
     ((snd_relabel_heq hs a).trans ((heA _ _).trans (snd_relabel_heq hs'' a).symm))
 
 /-- Relabelling along the identity of places, with the identity embeddings, is the identity. -/
+@[simp]
 lemma relabel_id {s : Stratum t} (hs : Set.MapsTo id s.placesAbove s.placesAbove) :
     relabel (F := id) id Function.injective_id hs (fun _ ↦ rfl)
       (fun T ↦ .refl (Abar T)) = .refl _ := by
@@ -720,6 +722,7 @@ variable {Z'' : SemiSSet.{u''}} {P'' : Generators.{v'', u''} Z''}
 
 /-- Relabelling twice is relabelling along the composite of the maps of places, with the
 composites of the embeddings. -/
+@[simp]
 lemma relabel_relabel {s : Stratum t} {u : Stratum t'} {v : Stratum t''}
     (hs : Set.MapsTo φ s.placesAbove u.placesAbove)
     (hu : Set.MapsTo φ' u.placesAbove v.placesAbove) (a : atlasIndex Abar s) :
@@ -766,8 +769,8 @@ lemma inclusion_refl : inclusion Abar (le_refl s) = .refl _ :=
 
 @[simp]
 lemma inclusion_inclusion (hst : s ≤ s') (hst' : s' ≤ s'') (a : atlasIndex Abar s'') :
-    inclusion Abar hst (inclusion Abar hst' a) = inclusion Abar (hst.trans hst') a := by
-  ext : 1 <;> simp
+    inclusion Abar hst (inclusion Abar hst' a) = inclusion Abar (hst.trans hst') a :=
+  relabel_relabel _ _ a
 
 lemma inclusion_trans (hst : s ≤ s') (hst' : s' ≤ s'') :
     (inclusion Abar hst').trans (inclusion Abar hst) = inclusion Abar (hst.trans hst') :=
