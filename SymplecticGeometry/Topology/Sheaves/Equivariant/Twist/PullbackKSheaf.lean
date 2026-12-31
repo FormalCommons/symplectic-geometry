@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantPushforwa
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pullback
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Basic
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Compose
+import SymplecticGeometry.Topology.Sheaves.Equivariant.OfMono
 
 /-!
 # The action on the K-sheaf of a twisted pullback
@@ -40,6 +41,9 @@ identification, the action `EquivariantStructure.kPushforwardAction` of `g` on t
 * `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_eq`: the
   same for a sheaf `P` that is only equal to the sheaf of `R`, with its own equivariant
   structure, read in `R` through that equality.
+* `SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_iso`: the
+  same for a sheaf `P` with its own equivariant structure and an isomorphism to the sheaf of `R`,
+  read in `R` through that isomorphism.
 
 ## Implementation notes
 
@@ -51,7 +55,10 @@ naturality of `MonoidalClosed.pre` reduces the twisted statement to the untwiste
 is checked on the germs of the pullbacks of sections of `P`, which suffice
 (`TopCat.Sheaf.pullback_toKPresheaf_hom_ext`): there the action of `g` is that of `e`
 (`EquivariantStructure.pullbackPushforwardUnit_app_comp_pullback_iso_hom_app`), and the
-hypothesis on `a` applies.
+hypothesis on `a` applies. For a sheaf isomorphic to that of `R`, the structure is carried to the
+sheaf of `R` along the isomorphism (`EquivariantStructure.ofIso`), and the isomorphism, being
+equivariant (`EquivariantStructure.isHom_ofIso`), moves the action across
+(`EquivariantStructure.IsHom.kPushforwardAction_comp`).
 
 ## References
 
@@ -358,6 +365,66 @@ theorem twist_pullback_kPushforwardAction_app_comp_of_eq {P : TopCat.Sheaf (Modu
   subst hP
   rw [eqToHom_refl, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp]
   exact e'.twist_pullback_kPushforwardAction_app_comp hc hcσ p hp hpp τ g K a ha
+
+/-- **The action of `g` on the K-sheaf of a twisted pullback, for a sheaf isomorphic to that of
+`R`.** The form of `twist_pullback_kPushforwardAction_app_comp` for a sheaf `P` on `Y` with an
+equivariant structure `e'` and an isomorphism `φ : P ≅ (sheafEquivKSheaf _ Y).inverse.obj R`. The
+map `Φ` is then preceded by `Hom(L, c^* -)` of `φ`, and the hypothesis on `a` reads the sections
+of `P` in `R` through `φ`: for every open `V ⊇ C`, the isomorphism of `g` of `e'` over `V`,
+followed by `φ` over `V` and the component on `C`, is `φ` over `(ρ g)⁻¹(V)`, followed by the
+component on `C` and by `a`. -/
+theorem twist_pullback_kPushforwardAction_app_comp_of_iso {P : TopCat.Sheaf (ModuleCat.{u} k) Y}
+    (φ : P ≅ (sheafEquivKSheaf (ModuleCat.{u} k) Y).inverse.obj R)
+    (e' : EquivariantStructure ρ P) (g : G) (K : Compacts W)
+    (a : R.obj.obj (op ((Compacts.properPreimage hpp K).map c c.hom.continuous)) ⟶
+      R.obj.obj (op ((Compacts.properPreimage hpp K).map c c.hom.continuous)))
+    (ha : ∀ (V : Opens Y)
+      (hV : (((Compacts.properPreimage hpp K).map c c.hom.continuous : Compacts Y) : Set Y) ⊆ V)
+      (hV' : (((Compacts.properPreimage hpp K).map c c.hom.continuous : Compacts Y) : Set Y) ⊆
+        (Opens.map (actionHom ρ g)).obj V),
+      (e'.iso g).hom.app (op V) ≫ φ.hom.hom.app (op V) ≫
+          eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj _ Y R V) ≫ R.obj.kRestrict V _ hV =
+        φ.hom.hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
+          eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj _ Y R _) ≫ R.obj.kRestrict _ _ hV' ≫ a) :
+    (((e'.pullback c hcσ).twist τ).kPushforwardAction p hp hpp g).app (op K) ≫
+        ((sheafEquivKSheaf _ X).functor.map
+            ((sheafCompose _ (ihom (ModuleCat.of k L))).map
+                ((Sheaf.pullback (ModuleCat.{u} k) c).map φ.hom) ≫
+              (KSheaf.sheafComposePullbackIso (ihom (ModuleCat.of k L)) hc R).hom) ≫
+          (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
+        eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
+        (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)) =
+      ((sheafEquivKSheaf _ X).functor.map
+            ((sheafCompose _ (ihom (ModuleCat.of k L))).map
+                ((Sheaf.pullback (ModuleCat.{u} k) c).map φ.hom) ≫
+              (KSheaf.sheafComposePullbackIso (ihom (ModuleCat.of k L)) hc R).hom) ≫
+          (sheafEquivKSheaf _ X).counitIso.hom.app _).hom.app (op (Compacts.properPreimage hpp K)) ≫
+        eqToHom (KSheaf.compose_obj_obj_obj _ _ _) ≫
+        (ihom (ModuleCat.of k L)).map (eqToHom (KSheaf.pullback_obj_obj_obj hc R _)) ≫
+        (ihom (ModuleCat.of k L)).map a ≫ (MonoidalClosed.pre (ModuleCat.ofHom (τ g⁻¹))).app _ := by
+  -- the structure on the sheaf of `R` for which `φ` is equivariant
+  let e := ofIso e' φ.symm
+  have hφ : IsHom e' e φ.hom := IsHom.inv (φ := φ.symm) (isHom_ofIso e' φ.symm)
+  -- the action is moved across `Hom(L, c^* φ)` ...
+  have h1 := NatTrans.congr_app (((hφ.pullback c hcσ).twist τ).kPushforwardAction_comp
+    p hp hpp g) (op K)
+  -- ... to the structure `e`, where `twist_pullback_kPushforwardAction_app_comp` computes it
+  have h2 := e.twist_pullback_kPushforwardAction_app_comp hc hcσ p hp hpp τ g K a
+    fun V hV hV' ↦ by
+      rw [ofIso_iso_hom_app, Iso.symm_hom, Iso.symm_inv, Category.assoc, Category.assoc,
+        ha V hV hV', ← Category.assoc,
+        ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id,
+        ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app]
+      exact Category.id_comp _
+  simp only [Functor.map_comp, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    Category.assoc] at h1 h2 ⊢
+  refine Eq.trans ?_ ((whisker_eq _ h2).trans (Category.assoc _ _ _).symm)
+  refine (Category.assoc _ _ _).symm.trans
+    ((congrArg (· ≫ _) (Category.assoc _ _ _).symm).trans ?_)
+  -- `erw` and `rfl`: the component at `p⁻¹(K)` of the K-sheaf morphism of a morphism of sheaves
+  -- is the component at `K` of its pushforward to `W`, which `h1` is about, by definition only
+  erw [h1]
+  rfl
 
 end Twist
 
