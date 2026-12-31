@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 
 /-!
@@ -23,6 +24,11 @@ It shows that `f` decreases strictly in the direction of `-grad f` exactly away 
 points, the form for `-grad f` of Tau Ceti's `TauCeti.Manifold.mvfderiv_apply_mgradient_pos_iff`,
 stated both with `df_x ≠ 0` and with `x ∉ criticalPoints I f`.
 
+Finally, for a map `φ` into a normed space that is `C¹` at `x`, the derivative of `φ` along the
+negative gradient of `f`, `y ↦ dφ_y (-grad f y)`, is continuous at `x`: the case of
+`ContMDiffAt.continuousAt_mvfderiv_apply` for the field `-grad f`. For `φ = f` this is the rate
+`df (-grad f)` at which `f` decreases along the negative gradient flow.
+
 ## Main results
 
 * `SymplecticGeometry.continuousAt_norm_sq_mgradient`: `‖grad f‖²` is continuous at a point
@@ -32,6 +38,8 @@ stated both with `df_x ≠ 0` and with `x ∉ criticalPoints I f`.
   where `df_x ≠ 0`.
 * `TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff_notMem_criticalPoints`: the same,
   exactly off the critical points of `f`.
+* `ContMDiffAt.continuousAt_mvfderiv_apply_neg_mgradient`: `y ↦ dφ_y (-grad f y)` is continuous
+  at a point where `φ` and `f` are `C¹`.
 -/
 
 public section
@@ -89,5 +97,24 @@ theorem mvfderiv_apply_neg_mgradient_lt_zero_iff_notMem_criticalPoints :
   mvfderiv_apply_neg_mgradient_lt_zero_iff.trans TauCeti.mem_criticalPoints.not.symm
 
 end TauCeti.Manifold
+
+/-- For a continuous Riemannian metric, if `φ : M → F` and `f : M → ℝ` are `C¹` at `x`, then the
+derivative of `φ` along the negative gradient of `f`, `y ↦ dφ_y (-grad f y)`, is continuous at
+`x`. -/
+theorem ContMDiffAt.continuousAt_mvfderiv_apply_neg_mgradient
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContMDiffRiemannianBundle I 0 E (fun x : M ↦ TangentSpace I x)]
+    {φ : M → F} {f : M → ℝ} {x : M} (hφ : ContMDiffAt I 𝓘(ℝ, F) 1 φ x)
+    (hf : ContMDiffAt I 𝓘(ℝ) 1 f x) :
+    ContinuousAt (fun y ↦ mvfderiv I φ y (-mgradient I f y)) x := by
+  have : IsManifold I (0 + 1) M := by rwa [zero_add]
+  have hG : ContMDiffAt I I.tangent 0 (fun y ↦ (⟨y, mgradient I f y⟩ : TangentBundle I M)) x :=
+    contMDiffAt_mgradient (n := 0) (by rwa [zero_add])
+  simpa only [map_neg, id_eq, Pi.neg_def] using
+    (hφ.continuousAt_mvfderiv_apply (g := id) hG le_rfl).neg
 
 end
