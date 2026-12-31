@@ -115,21 +115,23 @@ theorem prod_idx {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
   (rfl)
 
 /-- The map of a product of generators sends a point of the product cell to the pair of the
-images of its coordinates.
-
-It is a pre-lemma, applied by `simp only [↓prod_val_apply]`, as the value lemmas of generators
-are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
-@[simp↓]
+images of its coordinates. -/
+-- The coercion is stated at `C((Y.prod Y').cell (prod g g').idx, X × X')`, the form to which
+-- `simp` puts the type `((Y.prod Y').cellMapFamily (X × X')).obj (prod g g').idx` (see
+-- `SymplecticGeometry.MFSet.cellMapFamily`), and the point is typed there too. So
+-- `simp only [prod_val_apply]` closes its own statement and also fires on `(prod g g').val x` as
+-- written, also for `x : (Y.cell g.idx).prod (Y'.cell g'.idx)`.
+@[simp]
 theorem prod_val_apply {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
-    (g' : (Y'.cellMapFamily X').Generator n)
-    (x : (Y.cell g.idx).prod (Y'.cell g'.idx)) :
-    (prod g g').val x = (g.val x.1, g'.val x.2) :=
+    (g' : (Y'.cellMapFamily X').Generator n) (x : (Y.prod Y').cell (prod g g').idx) :
+    DFunLike.coe (F := C((Y.prod Y').cell (prod g g').idx, X × X')) (prod g g').val x =
+      (g.val x.1, g'.val x.2) :=
   (rfl)
 
 example {m n : ℕ} (g : (Y.cellMapFamily X).Generator m) (g' : (Y'.cellMapFamily X').Generator n)
     (x : (Y.cell g.idx).prod (Y'.cell g'.idx)) :
     (prod g g').val x = (g.val x.1, g'.val x.2) := by
-  simp only [↓prod_val_apply]
+  simp only [prod_val_apply]
 
 /-- The face of a product of generators at a stratum `(s, t)` of the product cell is the product
 of the faces of the generators at `s` and at `t`. -/
