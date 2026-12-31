@@ -56,9 +56,9 @@ same bound for a `C¹` map `ξ : ℝ × ℝ → E` and its derivative `∂s ξ =
   `[0, L] × [0, 1]`, for a `C¹` map `ξ` with circle means `m s = ∫₀¹ ξ (s, t) dt`,
   `‖w(s) (m s - m (L / 2))‖_{Lʳ} ≤ 2 δ⁻¹ ‖w(s) ∂s ξ‖_{Lʳ}` for the weight
   `w = SymplecticGeometry.neckWeight δ L`, with a constant independent of `L`.
-* `SymplecticGeometry.eLpNorm_neckWeight_smul_sub_sliceAverage_le`: on the neck, Poincaré's
-  inequality on each circle, `‖w(s) (ξ - m s)‖_{Lʳ} ≤ ‖w(s) ∂t ξ‖_{Lʳ}`, with
-  `∂t ξ = fderiv ℝ ξ (s, t) (0, 1)`.
+* `SymplecticGeometry.eLpNorm_smul_sub_sliceAverage_le`: Poincaré's inequality on each circle,
+  `‖w(s) (ξ - m s)‖_{Lʳ} ≤ ‖w(s) ∂t ξ‖_{Lʳ}` with `∂t ξ = fderiv ℝ ξ (s, t) (0, 1)`, for any
+  measurable weight `w` of `s` alone and any s-finite measure in `s`, such as that of a neck.
 * `SymplecticGeometry.eLpNorm_neckWeight_smul_sub_neckMean_le`: the Hardy bound on the neck,
   `‖w(s) (ξ - m (L / 2))‖_{Lʳ} ≤ 2 δ⁻¹ ‖w(s) ∂s ξ‖_{Lʳ} + ‖w(s) ∂t ξ‖_{Lʳ}`, with constants
   independent of `L`.
@@ -98,10 +98,10 @@ factor `2`. Applied to `m`, it bounds the weighted norm of `m - m (L / 2)` on `[
 `MeasureTheory.eLpNorm_integral_prod_left_le`), which compares the norm of `m'` with that of
 `∂s ξ`.
 
-On each circle of the neck the weight is constant, so the distance of `ξ` from its circle mean is
+A weight of `s` alone is constant on each circle, so the distance of `ξ` from its circle mean is
 bounded by Tau Ceti's Poincaré–Wirtinger inequality on `(0, 1)`,
 `TauCeti.HasWeakLineDerivOn.eLpNorm_sub_setAverage_le`, whose constant is the length `1`; the
-`Lʳ` norm on the neck is the `Lʳ` norm over `s` of the norms on the circles, by Tau Ceti's
+`Lʳ` norm on the product is the `Lʳ` norm over `s` of the norms on the circles, by Tau Ceti's
 `TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm`. Splitting `ξ - m (L / 2)` into `ξ - m s` and
 `m s - m (L / 2)` gives the Hardy bound on the neck.
 
@@ -388,32 +388,35 @@ theorem eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le {δ : ℝ} (hδ : 0
 
 /-! ### The bound towards the middle circle on a neck -/
 
-/-- **Poincaré bound on the circles of a neck**: for `1 ≤ r ≤ ∞` and a `C¹` map `ξ` with circle
-means `m s = ∫₀¹ ξ (s, t) dt`, `‖w(s) (ξ - m s)‖_{Lʳ} ≤ ‖w(s) ∂t ξ‖_{Lʳ}` on the neck
-`[0, L] × [0, 1]`, for the weight `w = neckWeight δ L`, which is constant on each circle. -/
-theorem eLpNorm_neckWeight_smul_sub_sliceAverage_le {r : ℝ≥0∞} (hr : 1 ≤ r) (δ L : ℝ)
-    {ξ : ℝ × ℝ → E} (hξ : ContDiff ℝ 1 ξ) :
-    eLpNorm (fun z ↦ neckWeight δ L z.1 •
-        (ξ z - TauCeti.StripSobolev.sliceAverage ξ (z.1, 0))) r (neckMeasure L) ≤
-      eLpNorm (fun z ↦ neckWeight δ L z.1 • fderiv ℝ ξ z (0, 1)) r (neckMeasure L) := by
+omit [FiniteDimensional ℝ E] in
+/-- **Poincaré bound on circles**: for `1 ≤ r ≤ ∞`, a measurable weight `w` of `s` alone and a `C¹`
+map `ξ` with circle means `m s = ∫₀¹ ξ (s, t) dt`, `‖w(s) (ξ - m s)‖_{Lʳ} ≤ ‖w(s) ∂t ξ‖_{Lʳ}`,
+with `∂t ξ = fderiv ℝ ξ (s, t) (0, 1)`, for the product of any s-finite measure `μ` in `s` with
+the Lebesgue measure on `[0, 1]` in `t`. -/
+theorem eLpNorm_smul_sub_sliceAverage_le [CompleteSpace E] {r : ℝ≥0∞} (hr : 1 ≤ r) (μ : Measure ℝ)
+    [SFinite μ] {w : ℝ → ℝ} (hw : Measurable w) {ξ : ℝ × ℝ → E} (hξ : ContDiff ℝ 1 ξ) :
+    eLpNorm (fun z ↦ w z.1 • (ξ z - TauCeti.StripSobolev.sliceAverage ξ (z.1, 0))) r
+        (μ.prod (volume.restrict (Icc 0 1))) ≤
+      eLpNorm (fun z ↦ w z.1 • fderiv ℝ ξ z (0, 1)) r (μ.prod (volume.restrict (Icc 0 1))) := by
   have hm : Continuous fun z : ℝ × ℝ ↦ TauCeti.StripSobolev.sliceAverage ξ (z.1, 0) := by
     simp only [TauCeti.StripSobolev.sliceAverage_apply]
     exact (hξ.parametric_intervalIntegral (μ := volume) (a := 0) (b := 1)).continuous.comp
       continuous_fst
-  have hc := hξ.continuous
-  have hF : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ neckWeight δ L z.1 •
+  have hw' : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ w z.1) (μ.prod (volume.restrict (Icc 0 1))) :=
+    (hw.comp measurable_fst).aestronglyMeasurable
+  have hF : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ w z.1 •
       (ξ z - TauCeti.StripSobolev.sliceAverage ξ (z.1, 0)))
-      ((volume.restrict (Icc 0 L)).prod (volume.restrict (Icc (0 : ℝ) 1))) :=
-    (by fun_prop : Continuous _).aestronglyMeasurable
-  rw [neckMeasure_eq_prod, TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm hF,
-    TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm (by fun_prop : Continuous fun z : ℝ × ℝ ↦
-      neckWeight δ L z.1 • fderiv ℝ ξ z (0, 1)).aestronglyMeasurable]
+      (μ.prod (volume.restrict (Icc (0 : ℝ) 1))) :=
+    hw'.smul (hξ.continuous.sub hm).aestronglyMeasurable
+  have hG : AEStronglyMeasurable (fun z : ℝ × ℝ ↦ w z.1 • fderiv ℝ ξ z (0, 1))
+      (μ.prod (volume.restrict (Icc (0 : ℝ) 1))) :=
+    hw'.smul ((hξ.continuous_fderiv one_ne_zero).clm_apply continuous_const).aestronglyMeasurable
+  rw [TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm hF, TauCeti.eLpNorm_prod_eq_eLpNorm_eLpNorm hG]
   refine eLpNorm_mono_eNorm hF.eLpNorm_prod_right fun s ↦ ?_
   simp only [eNorm_eq_self]
   -- The weight is constant on the circle at `s`, so it factors out of both norms.
-  have hsmul (g : ℝ → E) : eLpNorm (fun t ↦ neckWeight δ L s • g t) r
-      (volume.restrict (Icc (0 : ℝ) 1)) =
-        ‖neckWeight δ L s‖ₑ * eLpNorm g r (volume.restrict (Icc (0 : ℝ) 1)) :=
+  have hsmul (g : ℝ → E) : eLpNorm (fun t ↦ w s • g t) r (volume.restrict (Icc (0 : ℝ) 1)) =
+      ‖w s‖ₑ * eLpNorm g r (volume.restrict (Icc (0 : ℝ) 1)) :=
     by rw [← eLpNorm_const_smul, Pi.smul_def]
   rw [hsmul, hsmul]
   gcongr
@@ -448,9 +451,10 @@ theorem eLpNorm_neckWeight_smul_sub_neckMean_le {δ : ℝ} (hδ : 0 < δ) {r : �
     funext z
     simp only [Pi.add_apply, ← smul_add, sub_add_sub_cancel]
   rw [hsplit, add_comm (ENNReal.ofReal _ * _)]
-  exact (eLpNorm_add_le hr).trans (add_le_add
-    (eLpNorm_neckWeight_smul_sub_sliceAverage_le hr δ L hξ)
+  refine (eLpNorm_add_le hr).trans (add_le_add ?_
     (eLpNorm_neckWeight_smul_sliceAverage_sub_neckMean_le hδ hr L hξ))
+  rw [neckMeasure_eq_prod]
+  exact eLpNorm_smul_sub_sliceAverage_le hr _ (continuous_neckWeight δ L).measurable hξ
 
 /-! ### The bound on an end of the cylinder -/
 
