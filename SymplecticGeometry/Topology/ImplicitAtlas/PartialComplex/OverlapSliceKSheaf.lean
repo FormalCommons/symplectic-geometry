@@ -231,9 +231,9 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
   -- `extendByZeroRestrictFunctor` and `sheafCompose` give sheaves on `L` for the topology of the
   -- subtype, the same only by unfolding `TopCat.of`; so `rw` cannot use the lemma, `refine`
   -- applies it behind the maps before the germ, and `erw` is used below.
-  refine (whisker_eq _ (whisker_eq _ (((Category.assoc _ _ _).symm.trans
-    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app (C := ModuleCat.{w} k) _ L' _ hL =≫
-      _)).trans (Category.assoc _ _ _)))).trans ?_
+  refine (whisker_eq _ (whisker_eq _
+    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc (C := ModuleCat.{w} k) _ L' _
+      hL _))).trans ?_
   -- the isomorphism `regZeroSetOverlapSliceRelBoundaryIso` cancels with its inverse
   have hcancel : ∀ {P Q R : Sheaf (Opens.grothendieckTopology (TopCat.of
       ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))))
@@ -246,7 +246,7 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
   -- the twisted pullback along `c` reads a section on `c⁻¹(V)` through its components on `c(L')`;
   -- `exact`: the lemma is about the unit at the sheaf of `orientationRelBoundaryKSheaf`, which is
   -- the relative orientation sheaf by unfolding it (`orientationRelBoundarySheaf_def`)
-  rw [Category.assoc, eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
+  rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
   exact KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict _ _ _ V L' hL
 
 /-- For `I ⊆ J`, a compact `K ⊆ W = V_I ⊓ V_J` and `g ∈ Γ_J`, the preimage under the action of
@@ -482,9 +482,9 @@ theorem regZeroSetOverlapSliceKSheafIso_hom_app_kGerm {I J : Finset A} (h : I �
   -- sheaves on `TopCat.of L`, while `sheafCompose` gives sheaves on `L` for the topology of the
   -- subtype; so `refine` applies the lemma behind the map before the germ, and `erw` is used
   -- below.
-  refine (whisker_eq _ (((Category.assoc _ _ _).symm.trans
-    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app (C := ModuleCat.{w} k) _ L' _ hL =≫
-      _)).trans (Category.assoc _ _ _))).trans ?_
+  refine (whisker_eq _
+    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc (C := ModuleCat.{w} k) _ L' _
+      hL _)).trans ?_
   simp only [Iso.trans_hom, Functor.mapIso_hom]
   -- the comparison of the orientation sheaves passes through the unit by naturality, and the
   -- twisted pullback along `c` reads a section on `c⁻¹(V)` through its components on `c(L')`;
@@ -492,8 +492,8 @@ theorem regZeroSetOverlapSliceKSheafIso_hom_app_kGerm {I J : Finset A} (h : I �
   erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   rw [sheafCompose_map_hom, Functor.whiskerRight_app]
   erw [Category.assoc, ← Functor.map_comp_assoc, ← Sheaf.pullbackPushforwardUnit_naturality_app,
-    Functor.map_comp, Category.assoc, KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict,
-    ← Functor.map_comp]
+    Functor.map_comp, Category.assoc, eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+    KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
 
 end TauCeti.ImplicitAtlasWithBoundary
 

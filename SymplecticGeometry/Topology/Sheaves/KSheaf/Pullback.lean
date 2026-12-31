@@ -356,13 +356,11 @@ theorem pullbackPushforwardUnit_app_kGerm_comp (V : Opens Y) (L : Compacts X)
       eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y G V) ≫
         G.obj.kRestrict V (Compacts.map f f.hom.continuous L)
           (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) := by
-  have h := kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app
-    (F := ((sheafEquivKSheaf C Y).inverse ⋙ pullback C f).obj G)
-    ((sheafEquivKSheafInversePullbackIso hf).hom.app G) L _ hL
   -- `refine`, not `rw`: the germ is taken in the sheaf pullback, the source of the K-sheaf of
   -- the isomorphism only after unfolding `Functor.comp_obj`
-  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker h _))).trans ?_
-  simp only [Category.assoc]
+  refine (whisker_eq _ (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc
+    (F := ((sheafEquivKSheaf C Y).inverse ⋙ pullback C f).obj G)
+    ((sheafEquivKSheafInversePullbackIso hf).hom.app G) L _ hL _)).trans ?_
   rw [sheafEquivKSheafInversePullbackIso_hom_app_kRestrict_assoc, eqToHom_trans, eqToHom_refl,
     Category.comp_id]
 
