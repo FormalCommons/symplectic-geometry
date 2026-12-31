@@ -17,7 +17,7 @@ import SymplecticGeometry.CategoryTheory.Preadditive.ZSMul
 import SymplecticGeometry.Topology.Sheaves.Abelian
 import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantPushforwardStalk
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import TauCeti.CategoryTheory.Linear.FullSubcategory
 
 /-!

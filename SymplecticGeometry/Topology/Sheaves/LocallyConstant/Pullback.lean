@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Endomorphism
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Stalks
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pushforward
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 
 /-!
 # Pullbacks of sheaves of locally constant functions

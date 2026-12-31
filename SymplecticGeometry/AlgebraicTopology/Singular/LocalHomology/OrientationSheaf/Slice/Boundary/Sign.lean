@@ -15,7 +15,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Rela
 import SymplecticGeometry.Algebra.Category.ModuleCat.Stalk
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom.Basic
-import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
 
 /-!

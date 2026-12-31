@@ -26,7 +26,7 @@ public import TauCeti.Data.Set.Image
 public import TauCeti.Topology.Sets.Opens.SubtypeVal
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
-public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 public import SymplecticGeometry.Topology.Category.TopCat.RestrictMapsTo
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.Geometry.Manifold.Boundary.Invariance
