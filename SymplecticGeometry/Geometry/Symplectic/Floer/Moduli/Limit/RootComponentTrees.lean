@@ -282,11 +282,13 @@ theorem exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_comp_of_pa
         (fun s ↦ Sum.inr ⟨l, s⟩) (fun _ _ h ↦ h) fun _ _ _ _ ↦ trivial))
   · -- A constant level of a tree of rescaled differences at `z`, its points read along `x ∘ χ`:
     -- the readings and centres of `T` read along `Ψ` are those of `T` along `Ψ`, and its parents
-    -- are those of `T`.
+    -- are those of `T`. The relation on the value is used as it is: the levels of
+    -- `T.compStrictMono hΨ _` are those of `T` and its spheres are `T.sphere`
+    -- (`SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere`), both by definition, and the
+    -- sources have the type of those levels, so `compStrictMono_sphere` cannot be rewritten here.
     exact .inr (.inr (hX.of_comp hΨ.injective Sum.inl (fun _ _ hw ↦
       SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint.of_compStrictMono
-        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw) fun _ _ _ h ↦ by
-        simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere, Sum.elim_inl] using h))
+        (y := fun l ν ↦ y l (χ ν)) hΨ (hPΨ z) hw) fun _ _ _ h ↦ h))
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 /-- **The root components at a point of a level.** In the setting of
@@ -545,11 +547,10 @@ and point `z`:
   (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckPoint`), as in
   `exists_pos_forall_exists_bubbleLevelTree_isConstRescaledLevel_of_parent_eq_none`, or points
   of the children of some `a ∈ A` with `P a` or of a descendant (`Trajectory.IsMergedTreePoint`),
-  as in
-  `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`; for a
-  source at a level `c` of `T j z`, its constant sphere takes the value of `(T j z).sphere c` at
-  the base point of its tree of rescaled differences, and for a source in the neck above a level
-  `n`, the value `(T j z).sphere n ∞`;
+  as in `exists_pos_forall_exists_strictMono_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`;
+  from a level `c` or the neck above a level `n` of `T j z`, its constant sphere has the value
+  `(T j z).sphere c` at the base point of its tree of rescaled differences, or the value
+  `(T j z).sphere n ∞`;
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a tree whose root sphere takes the value
   `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and whose non-constant spheres
   correspond one to one, maps included, to those of the `u d`, for `a ∈ A` and its descendants
@@ -647,10 +648,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
             ((T j z hz).IsLevelOrNeckPoint fun a ν ↦ y a (χ ν))
             fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
               IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val s.2)
-            (Sum.elim (fun s wQ m ↦ m = s.elim
-                (fun c ↦ (T j z hz).sphere c (equivRealProdCLM.symm wQ : ℂ))
-                fun n ↦ (T j z hz).sphere n ∞)
-              fun _ _ _ ↦ True) X) ∧
+            (Sum.elim (fun s wQ m ↦ m = s.elim (fun c ↦ (T j z hz).sphere c
+              (equivRealProdCLM.symm wQ : ℂ)) fun n ↦ (T j z hz).sphere n ∞) fun _ _ _ ↦ True) X) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
         (∃ (R : BubbleLevelTree z) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
