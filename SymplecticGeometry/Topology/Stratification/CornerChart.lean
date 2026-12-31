@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Topology.Instances.NNReal.Lemmas
 public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 import Mathlib.Topology.Homeomorph.Lemmas
+import Mathlib.Topology.Instances.NNReal.Lemmas
 import Mathlib.Topology.OpenPartialHomeomorph.Composition
 import Mathlib.Topology.OpenPartialHomeomorph.IsImage
 
