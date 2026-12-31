@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Slice.Basic
-import SymplecticGeometry.CategoryTheory.Sites.Whiskering.ModuleCat
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
@@ -31,8 +30,8 @@ condition `normalIso_footprintMap` of the boundary orientation data (Pardon, Def
 
 The twist is moved past the composite pullbacks of the square by
 `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfComm_hom_app`, and the sign
-`boundarySignIso` is read as a scalar (`sheafComposeMapIso_boundarySignIso_hom_app`) by
-`CategoryTheory.Sheaf.sheafCompose_map_pre_zsmul_app`.
+`boundarySignIso` is read as a scalar by `sheafComposeMapIso_boundarySignIso_hom_app`
+(`SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso`).
 
 ## References
 
@@ -65,17 +64,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 namespace Orientation
 
 variable (o : σ.Orientation k)
-
-/-- The sign `boundarySignIso`, as the twist of a sheaf by `k ⊗ o_s`, is the scalar
-`(-1)^(m_I)`, for `m_I = ∑ α ∈ I, dim E_α`. -/
-theorem sheafComposeMapIso_boundarySignIso_hom_app (I : Finset A) (s : bdS) {Y : TopCat.{u}}
-    (F : Y.Sheaf (ModuleCat.{u} k)) :
-    (sheafComposeMapIso _ (G := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
-        (G' := ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
-        (internalHom.mapIso (o.boundarySignIso I s).op)).hom.app F =
-      (-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α) • 𝟙 _ := by
-  rw [Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, boundarySignIso_hom,
-    Sheaf.sheafCompose_map_pre_zsmul_app, pre_id, sheafCompose_id, NatTrans.id_app]
 
 /-- **The normal isomorphisms of the boundary orientation data, pulled back along the footprint
 map.** For `I ⊆ J` and a boundary face `s`, in the notation of the module docstring, the move of

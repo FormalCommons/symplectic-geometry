@@ -8,21 +8,16 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
-import TauCeti.CategoryTheory.Monoidal.Closed.Preadditive
 
 /-!
 # Twists of sheaves of modules by a module isomorphic to the ring
 
 For a commutative ring `R` and a sheaf `F` of `R`-modules on a site, this file reads on sections
 the isomorphisms of `SymplecticGeometry.CategoryTheory.Sites.Whiskering.Basic` that remove a twist
-`Hom(L, -)` by a module `L` isomorphic to `R`, and shows that precomposition takes integer
-multiples of a morphism of modules to the same multiples.
+`Hom(L, -)` by a module `L` isomorphic to `R`.
 
 ## Main declarations
 
-* `CategoryTheory.Sheaf.sheafCompose_map_pre_zsmul_app`: precomposition of `Hom(L', F)` with
-  `n • u`, for `u : L ⟶ L'` and an integer `n`, is `n` times precomposition with `u`, by
-  Tau Ceti's `CategoryTheory.MonoidalClosed.pre_app_smul` on sections.
 * `CategoryTheory.Sheaf.sheafComposeIhomUnitIso_hom_app_hom_app_apply`: the identification of
   `Hom(R, F)` with `F` sends a section `φ : R ⟶ F(U)` to `φ 1`.
 * `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply`: for `e : L ≅ R`, the
@@ -66,18 +61,6 @@ theorem sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app_apply {L : ModuleCat.{w} R}
       (φ : L ⟶ F.obj.obj U).hom (e.inv.hom (1 : R)) := by
   rw [sheafComposeIhomIsoOfIsoUnit_hom_app_hom_app, ConcreteCategory.comp_apply]
   exact ModuleCat.pre_app_hom_apply e.inv _ φ 1
-
-/-- For sheaves of `R`-modules, precomposition with an integer multiple `n • u` of a morphism
-`u : L ⟶ L'` of modules is `n` times precomposition with `u`. -/
-theorem sheafCompose_map_pre_zsmul_app {L L' : ModuleCat.{w} R} (n : ℤ) (u : L ⟶ L')
-    (F : Sheaf J (ModuleCat.{w} R)) :
-    (sheafCompose_map J (MonoidalClosed.pre (n • u))).app F =
-      n • (sheafCompose_map J (MonoidalClosed.pre u)).app F := by
-  refine (sheafToPresheaf J _).map_injective ?_
-  rw [Functor.map_zsmul]
-  refine NatTrans.ext (funext fun U ↦ ?_)
-  rw [NatTrans.app_zsmul, ← Int.cast_smul_eq_zsmul R n u]
-  exact (MonoidalClosed.pre_app_smul (n : R) u _).trans (Int.cast_smul_eq_zsmul R n _)
 
 /-- For sheaves of `R`-modules and two isomorphisms `e e' : L ≅ R` with `e'⁻¹ = -e⁻¹`, the
 identification of `Hom(L, F)` with `F` given by `e'` is minus the one given by `e`. -/
