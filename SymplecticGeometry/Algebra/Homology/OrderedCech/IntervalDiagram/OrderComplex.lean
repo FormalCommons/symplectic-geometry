@@ -160,7 +160,9 @@ lemma constFlagComplexXInv_def (p : ℕ) :
 /-- The inverse of `constFlagComplexXHom` sends `r • c ⊗ₜ g`, for the cell `c` of a flag `s`, to
 `r • g` in the summand of `s`. Every cell is the cell of its vertex set
 (`TauCeti.IntervalDiagram.flagCell_val_val_eq`). -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 lemma constFlagComplexXInv_tmul {p : ℕ} {s : Finset (LinearExtension S)} (hs : IsFlag s)
     (hp : #s = p + 1) (r : R) (g : G) :
     (constFlagComplexXInv p).hom (Finsupp.single (flagCell hs hp) r ⊗ₜ g) =

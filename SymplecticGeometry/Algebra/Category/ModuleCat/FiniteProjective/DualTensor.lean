@@ -67,7 +67,9 @@ theorem dualIsoOfTensorIso_def (e : M ⊗ N ≅ L) :
 
 /-- Read through `TensorProduct.dualDistribEquiv`, `dualIsoOfTensorIso e` sends a functional `φ`
 on `L` to `φ ∘ e`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 theorem dualDistribEquiv_dualIsoOfTensorIso_hom (e : M ⊗ N ≅ L) (φ : Module.Dual R L) :
     TensorProduct.dualDistribEquiv R M N ((dualIsoOfTensorIso e).hom φ) = φ ∘ₗ e.hom.hom := by
   refine TensorProduct.ext' fun x y ↦ ?_
@@ -78,7 +80,9 @@ theorem dualDistribEquiv_dualIsoOfTensorIso_hom (e : M ⊗ N ≅ L) (φ : Module
 
 /-- The inverse of `dualIsoOfTensorIso e` sends `a ⊗ b` to the functional on `L` that takes
 `e (x ⊗ y)` to `a x * b y`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 theorem dualIsoOfTensorIso_inv_tmul_apply (e : M ⊗ N ≅ L) (a : Module.Dual R M)
     (b : Module.Dual R N) (x : M) (y : N) :
     (dualIsoOfTensorIso e).inv (a ⊗ₜ b) (e.hom (x ⊗ₜ y)) = a x * b y := by

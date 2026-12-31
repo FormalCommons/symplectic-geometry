@@ -88,7 +88,9 @@ theorem topLineIsoUnit_def (b : Module.Basis Unit ℤ (o.line t)) :
   (rfl)
 
 /-- The inverse of `topLineIsoUnit` sends `c` to `c ⊗ b ()`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 theorem topLineIsoUnit_inv_apply (b : Module.Basis Unit ℤ (o.line t)) (c : k) :
     (o.topLineIsoUnit b).inv.hom c = c ⊗ₜ b () := by
   rw [topLineIsoUnit_def, LinearEquiv.toModuleIso_inv, ModuleCat.hom_ofHom,
@@ -98,7 +100,9 @@ theorem topLineIsoUnit_inv_apply (b : Module.Basis Unit ℤ (o.line t)) (c : k) 
   exact b.baseChangeEquivSelf_symm_apply k c
 
 /-- `topLineIsoUnit` sends `c ⊗ b ()` to `c`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 theorem topLineIsoUnit_hom_apply_tmul (b : Module.Basis Unit ℤ (o.line t)) (c : k) :
     (o.topLineIsoUnit b).hom.hom (c ⊗ₜ b ()) = c := by
   simp [topLineIsoUnit_def]

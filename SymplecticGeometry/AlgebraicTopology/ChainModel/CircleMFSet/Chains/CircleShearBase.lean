@@ -291,7 +291,9 @@ theorem chainsCircleShear_def (w : PLCell.circle.orientation ⊤) (n : ℕ) :
 
 /-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` sends `r ⊗ x` to
 `r ⊗ SymplecticGeometry.MFSet.Family.intChainsCircleShear w n x`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 theorem chainsCircleShear_tmul (w : PLCell.circle.orientation ⊤) {n : ℕ} (r : R)
     (x : G.circleShearBase.intChains n) :
     G.chainsCircleShear R w n (r ⊗ₜ x) = r ⊗ₜ G.intChainsCircleShear w n x := by
@@ -318,7 +320,9 @@ theorem chainsCircleShear_comp_chainsLof (w : PLCell.circle.orientation ⊤) {n 
 /-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` sends an element `x` of the summand over
 `R` of a generator `g` to the base change of `z ↦ z ⊗ w` at `x`, in the summand over `R` of the
 shift of `g`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 theorem chainsCircleShear_chainsLof (w : PLCell.circle.orientation ⊤) {n : ℕ}
     (g : G.circleShearBase.Generator n) (x : R ⊗[ℤ] (B.cell g.idx).orientation ⊤) :
     G.chainsCircleShear R w n (chainsLof R g x) =

@@ -50,7 +50,9 @@ def uliftUnitToRestrictScalarsMax {R : Type u} {S : Type max u v} [Ring R] [Ring
       map_smul' r x := by simp; rfl }
 
 /-- `ModuleCat.uliftUnitToRestrictScalarsMax f` sends `x` to `f x.down`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 lemma uliftUnitToRestrictScalarsMax_apply {R : Type u} {S : Type max u v} [Ring R] [Ring S]
     (f : R →+* S) (x : ULift.{v} R) :
     uliftUnitToRestrictScalarsMax f x = (f x.down : S) :=

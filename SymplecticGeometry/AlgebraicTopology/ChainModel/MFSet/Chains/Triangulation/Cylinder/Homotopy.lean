@@ -289,7 +289,9 @@ theorem intChainComplexCylinderHomotopy_hom (n : ℕ) :
 /-- The cylinder homotopy over `ℤ` on the summand of a generator `g` of degree `n`: `(-1) ^ n`
 times the summand of the cylinder generator of `g`, on the orientation `w × [0, 1]`, for `w` the
 transport of `z` along `τ.cellIso g.idx`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 theorem intChainComplexCylinderHomotopy_hom_intChainsLof {n : ℕ} (g : F.Generator n)
     (z : (Y.cell g.idx).orientation ⊤) :
     ((d.intChainComplexCylinderHomotopy hτ).hom n (n + 1)).hom (F.intChainsLof g z) =

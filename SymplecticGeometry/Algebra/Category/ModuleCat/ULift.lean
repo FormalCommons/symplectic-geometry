@@ -65,14 +65,18 @@ lemma uliftFunctorObjULiftIso_def :
   (rfl)
 
 /-- `ModuleCat.uliftFunctorObjULiftIso` sends `ULift.up (ULift.up r)` to `ULift.up r`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 lemma uliftFunctorObjULiftIso_hom_apply (r : R) :
     (uliftFunctorObjULiftIso.{w, v, u} R).hom (ULift.up (ULift.up r)) = ULift.up r :=
   uliftFunctorCompIso_hom_app_apply (of R R) (ULift.up (ULift.up r))
 
 /-- The inverse of `ModuleCat.uliftFunctorObjULiftIso` sends `ULift.up r` to
 `ULift.up (ULift.up r)`. -/
-@[simp]
+-- A pre-simp lemma: before post-lemmas are tried here, `simp` has reduced the carriers of the
+-- `ModuleCat.of` objects in the types of the left-hand side, which then no longer matches.
+@[simp↓]
 lemma uliftFunctorObjULiftIso_inv_apply (r : R) :
     (uliftFunctorObjULiftIso.{w, v, u} R).inv (ULift.up r) = ULift.up (ULift.up r) :=
   uliftFunctorCompIso_inv_app_apply (of R R) (ULift.up r)
