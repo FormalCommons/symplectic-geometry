@@ -33,7 +33,11 @@ In the namespace `TopCat.Sheaf`:
   the inverses of `pullbackSheafComposeIso`, which move the twists back inside the pullback;
 * `pullback_map_sheafCompose_map_comp_sheafComposeIhomCompIhomIso_hom_app_comp_map`: the pullback
   of the swap, between a twisted morphism into it and one out of it, written with the swap at
-  `f^* F` and the moves of the twists past `f^*`.
+  `f^* F` and the moves of the twists past `f^*`;
+* `sheafComposeIhomCompIhomIso_hom_app_comp_map_comp_pullback_map`: the swap at a sheaf `F'` on
+  the source of `f`, followed by the twist by `x` of `Hom(y, g)` for `g : F' ⟶ f^* G`, the move of
+  `Hom(y, -)` back inside the pullback and the pullback of a morphism `N` out of `Hom(y, G)`,
+  written with the pullback of the swap at `G`.
 
 The first proof follows that of `TopCat.Sheaf.pullbackSheafComposeComparison_ihom_tensor_app`,
 the corresponding statement for the currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`.
@@ -138,6 +142,37 @@ theorem pullback_map_sheafCompose_map_comp_sheafComposeIhomCompIhomIso_hom_app_c
     ← Functor.map_comp_assoc (sheafCompose _ (ihom y))
       ((pullbackSheafComposeIso (ihom x) f).hom.app F),
     Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
+
+/-- The swap of twists followed by a twisted morphism that factors through a pullback: for
+`g : F' ⟶ f^* G` and `N : Hom(y, G) ⟶ H`, the swap at `F'` followed by `Hom(x, -)` of
+`Hom(y, g)`, the move of `Hom(y, -)` back inside the pullback and `f^* N` is `Hom(y, -)` of
+`Hom(x, g)` followed by the move of `Hom(x, -)` back inside the pullback, the move of `Hom(y, -)`
+back inside the pullback, the pullback of the swap at `G` followed by `Hom(x, N)`, and the move of
+`Hom(x, -)` past `f^*`. -/
+@[reassoc]
+theorem sheafComposeIhomCompIhomIso_hom_app_comp_map_comp_pullback_map
+    [∀ p : X, PreservesColimitsOfShape (OpenNhds p)ᵒᵖ (ihom x)]
+    [∀ q : Y, PreservesColimitsOfShape (OpenNhds q)ᵒᵖ (ihom x)]
+    [∀ p : X, PreservesColimitsOfShape (OpenNhds p)ᵒᵖ (ihom y)]
+    [∀ q : Y, PreservesColimitsOfShape (OpenNhds q)ᵒᵖ (ihom y)] {F' : X.Sheaf A}
+    {G H : Y.Sheaf A} (g : F' ⟶ (pullback A f).obj G) (N : (sheafCompose _ (ihom y)).obj G ⟶ H) :
+    (CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y).hom.app F' ≫
+        (sheafCompose _ (ihom x)).map ((sheafCompose _ (ihom y)).map g ≫
+          (pullbackSheafComposeIso (ihom y) f).inv.app G ≫ (pullback A f).map N) =
+      (sheafCompose _ (ihom y)).map ((sheafCompose _ (ihom x)).map g ≫
+          (pullbackSheafComposeIso (ihom x) f).inv.app G) ≫
+        (pullbackSheafComposeIso (ihom y) f).inv.app ((sheafCompose _ (ihom x)).obj G) ≫
+        (pullback A f).map ((CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso x y).hom.app G ≫
+          (sheafCompose _ (ihom x)).map N) ≫
+        (pullbackSheafComposeIso (ihom x) f).hom.app H := by
+  have hs := (CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso (J := Opens.grothendieckTopology X)
+      x y).hom.naturality g
+  simp only [Functor.comp_map] at hs
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← reassoc_of% hs,
+    ← sheafComposeIhomCompIhomIso_hom_app_comp_pullbackSheafComposeIso_inv_app_assoc,
+    pullbackSheafComposeIso_inv_naturality_assoc, Iso.inv_hom_id_app]
+  simp only [Functor.comp_obj, Category.comp_id]
 
 end Pullback
 

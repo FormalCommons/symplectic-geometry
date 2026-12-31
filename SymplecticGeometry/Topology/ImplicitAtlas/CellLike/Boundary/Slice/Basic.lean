@@ -35,11 +35,9 @@ compares the parts of the slices in the closed strata of `s`, `Y'_J ↓∩ C'` f
 
 * `boundaryRegStratumIic_preimage_regLocusSlice`: `Y'_J ↓∩ C'` is the preimage of `Y_J^s ↓∩ C`
   under `boundaryRegStratumIicHomeomorph J s`; the homeomorphism above is its restriction.
-* `isNormalCoordinate_boundaryRegStratumIicHomeomorph_preimage_regStratumSlice`: the normal
-  coordinate `ν` of `isNormalCoordinate_regStratumSlice h s`, composed with
-  `boundaryRegStratumIicHomeomorph J s`, is a normal coordinate of that preimage; by
-  `kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp`, this composite is the normal coordinate
-  of the boundary stratification.
+* `kuranishiSdiff_boundaryAtlas_regStratumIic_eq_comp`: the normal coordinate `s_(J∖I)` of the
+  boundary stratification on its closed stratum of `s` is that of `σ` on `Y_J^s`, composed with
+  `boundaryRegStratumIicHomeomorph J s`.
 
 These follow `restrictRegStratumSliceHomeomorph` and its squares
 (`CellLike/Restrict/Basic.lean`), which do the same for the restricted stratification.
@@ -201,24 +199,6 @@ theorem ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph :
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
   ext y : 1
   exact (σ.regLocusSliceInterFootprint_boundaryRegStratumSliceHomeomorph h s y).symm
-
-/-- **The normal coordinate of the slice of `σ`, read in the boundary stratification.** The
-normal coordinate `s_(J∖I)` of the slice `C_IJ ∩ Y_J^s` of `σ`
-(`isNormalCoordinate_regStratumSlice`), composed with `boundaryRegStratumIicHomeomorph J s`, is a
-normal coordinate of the preimage of that slice, for the charts of the closed stratum of `s` of
-the boundary stratification. -/
-theorem isNormalCoordinate_boundaryRegStratumIicHomeomorph_preimage_regStratumSlice :
-    letI := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-    IsNormalCoordinate
-      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat)
-      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
-      ((fun y : σ.regStratumIic J s ↦ kuranishiSdiff 𝒜.kuranishi I J ((y : 𝒜.regLocus J) : T J))
-        ∘ σ.boundaryRegStratumIicHomeomorph J s)
-      (σ.boundaryRegStratumIicHomeomorph J s ⁻¹' (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) :=
-  letI := (σ.boundaryStratification.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-  letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-  (σ.isNormalCoordinate_regStratumSlice h s).comp_of_finrank_eq
-    (σ.boundaryRegStratumIicHomeomorph J s).isLocalHomeomorph rfl
 
 /-- The normal coordinate `s_(J∖I)` of the boundary atlas on the closed stratum of `s` of the
 boundary stratification is the normal coordinate `s_(J∖I)` of `𝒜` on `Y_J^s` after

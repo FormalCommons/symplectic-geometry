@@ -206,11 +206,12 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
   `C.zP k i`, each of which is the reading
   `D.R c (φ₁ ν) (y j (φ₁ ν))` at `c` of the point of a child `j` of `s`, or the centre
   `D.p c' (φ₁ ν)` of a child `c'` of `c` in `T`; the levels of `C.P k` other than its leaves go
-  injectively into `R` by `C.ιP k` (`IsConstLevelsMap`), a child to a child of the image of its
-  parent and the root below the image of `c` when `c` is in `C.D` and to the root of `R`
+  injectively into `R` by `C.ιP k` (`IsPlacedConstLevelsMap`), a child to a child of the image
+  of its parent and the root below the image of `c` when `c` is in `C.D` and to the root of `R`
   otherwise, with one constant sphere for each tree and, away from the root of `R`, the bubbling
-  points of `C.P k`; and every level of `R` is `C.ιT c`, `ι k j` for a level `j` of some `S k`
-  with `k` in `s`, or `C.ιP k x`.
+  points of `C.P k`, the levels `C.ρP k b` of `R` taking the places of its leaves; and every
+  level of `R` is `C.ιT c`, `ι k j` for a level `j` of some `S k` with `k` in `s`, or
+  `C.ιP k x`.
 
 So, by `HasSameSpheres.hasSphereSum`, for every function `f` from maps to an additive commutative
 monoid that vanishes on constant maps, such as the energy, the sum of `f` over the spheres of `R`
