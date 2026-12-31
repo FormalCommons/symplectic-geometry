@@ -113,9 +113,8 @@ As an isomorphism of K-sheaves (`SymplecticGeometry.orientationLineCrossKSheafIs
 of sheaves of `k`-modules on `Y` (`SymplecticGeometry.orientationLineCrossSheafIso`), between the
 twist `Hom_k(L, z^* P)` of the sheaf pullback of the sheaf `P` of the local homology K-sheaf of
 `F × Y` (`SymplecticGeometry.prodOrientationKSheaf`) and the sheaf of the orientation K-sheaf of
-`Y`. It goes through `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`, which identifies `z^* P`
-with the sheaf of the K-sheaf pullback, and `TopCat.KSheaf.sheafComposeIso`, which identifies the
-twist of the sheaf of a K-sheaf with the sheaf of the twisted K-sheaf. On stalks at `y`, read as
+`Y`. It goes through `TopCat.KSheaf.sheafComposePullbackIso`, which identifies the twist of
+`z^* P` with the sheaf of the twisted K-sheaf pullback. On stalks at `y`, read as
 `Hom_k(L, H_(b+a)(F × Y, F × Y ∖ {(0, y)}; k))` and `Hₐ(Y, Y ∖ {y}; k)`, its map cancels the free
 rank-one factor `L` (`Module.Invertible.linearMapEquivOfEquivTensor`) from the pointwise cross
 product `SymplecticGeometry.orientationLineCrossEquiv`
@@ -805,9 +804,8 @@ of the local homology K-sheaf `K ↦ H_(dim F + dim E')(F × Y, F × Y ∖ K; k)
 `Hom_k(L, z^* P)` on `Y` is isomorphic to the sheaf of the orientation K-sheaf of `Y`.
 
 It is the sheaf of the inverse of the cross product `orientationLineCrossKSheafIso`, read through
-`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso` and `TopCat.KSheaf.sheafComposeIso`
-(`orientationLineCrossSheafIso_def`); on stalks it cancels the factor `L` from the pointwise
-cross product `orientationLineCrossEquiv`
+`TopCat.KSheaf.sheafComposePullbackIso` (`orientationLineCrossSheafIso_def`); on stalks it
+cancels the factor `L` from the pointwise cross product `orientationLineCrossEquiv`
 (`orientationLineCrossSheafIso_stalk`). -/
 def orientationLineCrossSheafIso :
     haveI := ChartedSpace.locallyCompactSpace E' Y
@@ -818,17 +816,15 @@ def orientationLineCrossSheafIso :
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of Y)).inverse.obj
         (orientationKSheaf (ModuleCat.of k k) Y E') :=
   haveI := ChartedSpace.locallyCompactSpace E' Y
-  (sheafCompose _ _).mapIso ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
-      (injective_zeroSectionProd F Y)).app (prodOrientationKSheaf k F Y E')) ≪≫
-    (TopCat.KSheaf.sheafComposeIso _).app _ ≪≫
+  TopCat.KSheaf.sheafComposePullbackIso _ (injective_zeroSectionProd F Y)
+      (prodOrientationKSheaf k F Y E') ≪≫
     (TopCat.sheafEquivKSheaf _ _).inverse.mapIso (orientationLineCrossKSheafIso k F Y E').symm
 
 theorem orientationLineCrossSheafIso_def :
     haveI := ChartedSpace.locallyCompactSpace E' Y
     orientationLineCrossSheafIso k F Y E' =
-      (sheafCompose _ _).mapIso ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso
-          (injective_zeroSectionProd F Y)).app (prodOrientationKSheaf k F Y E')) ≪≫
-        (TopCat.KSheaf.sheafComposeIso _).app _ ≪≫
+      TopCat.KSheaf.sheafComposePullbackIso _ (injective_zeroSectionProd F Y)
+          (prodOrientationKSheaf k F Y E') ≪≫
         (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
           (orientationLineCrossKSheafIso k F Y E').symm :=
   (rfl)
@@ -863,16 +859,13 @@ private theorem stalkFunctor_map_orientationLineCrossSheafIso_hom_comp_sheafStal
             (zeroSectionProd F Y y)).hom) := by
   have := ChartedSpace.locallyCompactSpace E' Y
   rw [orientationLineCrossSheafIso_def]
-  -- The stalk map of each of the three isomorphisms is computed in turn, from the last.
+  -- The stalk map of the last isomorphism is computed first, then that of
+  -- `sheafComposePullbackIso`.
   simp only [Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
-    Category.assoc, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom]
+    Category.assoc, Functor.mapIso_hom, Iso.symm_hom]
   rw [TopCat.KSheaf.sheafStalkIso_hom_naturality_assoc, ← NatTrans.comp_app_assoc,
     ObjectProperty.isoInv_hom_id_hom, NatTrans.id_app, Category.id_comp,
-    TopCat.KSheaf.stalkFunctor_map_sheafComposeIso_hom_app_comp_sheafStalkIso_hom_assoc]
-  dsimp only [Functor.comp_obj]
-  rw [TopCat.Presheaf.stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom_assoc,
-    ← Functor.map_comp, ← Functor.map_comp,
-    TopCat.Sheaf.stalkFunctor_map_sheafEquivKSheafInversePullbackIso_hom_app_comp_sheafStalkIso_hom,
+    TopCat.KSheaf.stalkFunctor_map_sheafComposePullbackIso_hom_comp_sheafStalkIso_hom,
     Functor.map_comp]
 
 /-- **The stalks of `orientationLineCrossSheafIso`, elementwise.** At a point `y`, read the stalk

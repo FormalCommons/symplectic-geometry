@@ -214,8 +214,7 @@ inverse of the splitting along `I ⊆ J`, the currying, and the change of the ou
 along `P_I⁻¹`. -/
 theorem sheafCompose_map_pre_orientationPiFinsetMap_comp_sheafComposeIhomTensorIso_hom_eq
     {C : Type u} [Category.{v} C] (T : GrothendieckTopology C)
-    [∀ X : ModuleCat.{w} k, T.HasSheafCompose (ihom X)] (h : I ⊆ J)
-    (G : Sheaf T (ModuleCat.{w} k)) :
+    (h : I ⊆ J) (G : Sheaf T (ModuleCat.{w} k)) :
     (sheafCompose_map T (pre (ModuleCat.ofHom
         (orientationPiFinsetMap ρ k f J).symm.toIntertwiningMap.toLinearMap))).app G ≫
       (sheafCompose_map T (pre (orientationSplittingKoszulIso ρ k
