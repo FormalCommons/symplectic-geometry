@@ -59,12 +59,10 @@ through `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph` of `Y_J^t` and of `Y
   `orientationSheafPullbackIsoOfIsLocalHomeomorph` for the footprint map `ψ'`.
 
 The proof applies `SymplecticGeometry.IsNormalCoordinate`'s lemma
-`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp`
-along `boundaryHomeomorph` of `Y_J^t`, with
-`kuranishiSdiff_regStratumIio_comp_boundaryHomeomorph` as its hypothesis on the normal
-coordinates, and `SymplecticGeometry`'s lemma
-`orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`
-to the square of the footprint maps. It follows the comparison
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv`
+along `boundaryHomeomorph` of `Y_J^t` and of `Y_I^t`, for the identity of the normal factor,
+with `kuranishiSdiff_regStratumIio_comp_boundaryHomeomorph` as its hypothesis on the normal
+coordinates, and with the square of the footprint maps. It follows the comparison
 `TauCeti.ImplicitAtlasWithBoundary.pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary`
 of `ImplicitAtlas/Boundary/Slice/OrientationSheaf.lean` for the slices of the regular loci.
 
@@ -269,11 +267,18 @@ theorem pullback_map_regStratumIioSliceNormalOrientationIso_hom {I J : Finset A}
   let := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
     hf).boundary.chartedSpace
   have hfJ := halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf
-  -- the naturality of the slice isomorphisms along `boundaryHomeomorph` of `Y_J^t`
-  -- the lemma's name is too long to be indented
+  -- the naturality of the slice comparisons followed by the inverse comparisons along the
+  -- footprint maps, along `boundaryHomeomorph` of `Y_J^t` and of `Y_I^t`, for the identity of
+  -- the normal factor
   open IsNormalCoordinate in
   have key :=
-pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp k
+pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv k
+      (modelWithCornersHalfSpaceOrSelf.{u}
+        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
+      (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+          ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
       (σ.isNormalCoordinate_regStratumIioSlice h t)
       (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).boundary
       (finrank_ker_halfSpaceFunctionalOrZero_toNat
@@ -283,33 +288,21 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankE
       ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryHomeomorph hfJ)
       ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph hfJ
         (𝒜.regLocusSlice h))
+      ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf)
       (fun x ↦ (σ.isManifoldBoundaryPair_regStratumIic J t).coe_boundaryPreimageHomeomorph_apply
         hfJ _ x)
-      (σ.kuranishiSdiff_regStratumIio_comp_boundaryHomeomorph I J t hfJ)
-  -- the square of the footprint maps
-  have comm :=
-    orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph k
-      (I₁ := modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
-        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
-          ULift.{u} (EuclideanSpace ℝ
-            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
-      (J₁ := modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
-        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
-          ULift.{u} (EuclideanSpace ℝ
-            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
-      (I₂ := modelWithCornersHalfSpaceOrSelf.{u}
-        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-      (J₂ := modelWithCornersHalfSpaceOrSelf.{u}
-        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-      (finrank_ker_halfSpaceFunctionalOrZero_toNat
-        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)))
-      ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph hfJ
-        (𝒜.regLocusSlice h))
-      ((σ.isManifoldBoundaryPair_regStratumIic I t).boundaryHomeomorph hf)
+      (ContinuousLinearEquiv.refl ℝ _)
+      (by rw [ContinuousLinearEquiv.coe_refl', Function.id_comp,
+        σ.kuranishiSdiff_regStratumIio_comp_boundaryHomeomorph I J t hfJ])
       _ _ (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t))
       (σ.isLocalHomeomorph_regStratumSliceFootprintBoundary h t hf)
       (fun x ↦ (σ.boundaryHomeomorph_regStratumSliceFootprintBoundary_apply h t hf x).symm)
+  -- the twist by the identity of the normal factor is the identity
+  simp only [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl,
+    LinearEquiv.baseChange_refl, LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap,
+    ModuleCat.ofHom_id, MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
+    Category.id_comp, Functor.map_comp, Category.assoc] at key
   rw [regStratumIioSliceNormalOrientationIso_hom,
     regStratumBoundarySliceFootprintOrientationSheafIso_hom,
     TauCeti.IsManifoldBoundaryPair.boundaryOrientationSheafPullbackIso_hom,
@@ -325,12 +318,7 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankE
   generalize (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k = OI at pI ⊢
   subst pJ pI
   simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp]
-  simp only [← Category.assoc] at comm
-  rw [← Iso.comp_inv_eq] at comm
-  rw [← comm]
-  simp only [Category.assoc, Iso.inv_hom_id_map_assoc]
-  rw [reassoc_of% key]
-  simp only [CategoryTheory.Functor.map_comp, Category.assoc]
+  rw [key]
   -- `erw`: the identity left on the right, the image of `eqToHom` of `orientationSheaf_def` of
   -- `∂Y_J^t`, is not matched syntactically by `Functor.map_id` in `rw` or `simp`
   erw [CategoryTheory.Functor.map_id, Category.id_comp]
