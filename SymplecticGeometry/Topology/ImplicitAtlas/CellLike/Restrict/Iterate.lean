@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Order.Interval.Set.IicSubtype
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
-public import TauCeti.Topology.Homeomorph.SetCongr
+import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # The iterated restriction of a cell-like stratified atlas
@@ -67,19 +67,19 @@ theorem coe_baseStratum_restrictCellLikeStratification (t : S) (y : σ.baseStrat
 
 variable {s t : S} (h : s ≤ t)
 
-/-- The closed stratum of `⟨s, h⟩` in the thickening `X_I^≤t` of the restriction to `t` consists
-of the points of `X_I^≤t` of stratum at most `s`. -/
-theorem preimage_stratum_restrictCellLikeStratification_Iic (I : Finset A) :
-    (σ.restrictCellLikeStratification t).stratum I ⁻¹' Iic ⟨s, h⟩ =
-      Subtype.val ⁻¹' (σ.stratum I ⁻¹' Iic s) := by
+/-- The closed stratum of `u : Iic t` in the thickening `X_I^≤t` of the restriction to `t`
+consists of the points of `X_I^≤t` of stratum at most `u`. -/
+theorem preimage_stratum_restrictCellLikeStratification_Iic (I : Finset A) (u : Iic t) :
+    (σ.restrictCellLikeStratification t).stratum I ⁻¹' Iic u =
+      Subtype.val ⁻¹' (σ.stratum I ⁻¹' Iic (u : S)) := by
   ext x
   simp [← Subtype.coe_le_coe]
 
-/-- The closed stratum of `⟨s, h⟩` in the base `X^≤t` of the restriction to `t` consists of the
-points of `X^≤t` of stratum at most `s`. -/
-theorem preimage_baseStratum_restrictCellLikeStratification_Iic :
-    (σ.restrictCellLikeStratification t).baseStratum ⁻¹' Iic ⟨s, h⟩ =
-      Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iic s) := by
+/-- The closed stratum of `u : Iic t` in the base `X^≤t` of the restriction to `t` consists of
+the points of `X^≤t` of stratum at most `u`. -/
+theorem preimage_baseStratum_restrictCellLikeStratification_Iic (u : Iic t) :
+    (σ.restrictCellLikeStratification t).baseStratum ⁻¹' Iic u =
+      Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iic (u : S)) := by
   ext y
   simp [← Subtype.coe_le_coe]
 
@@ -87,7 +87,7 @@ theorem preimage_baseStratum_restrictCellLikeStratification_Iic :
 is homeomorphic to `X_I^≤s`, by the identity on points. -/
 noncomputable def restrictRestrictThickeningHomeomorph (I : Finset A) :
     (σ.restrictCellLikeStratification t).stratum I ⁻¹' Iic ⟨s, h⟩ ≃ₜ σ.stratum I ⁻¹' Iic s :=
-  (Homeomorph.setCongr (σ.preimage_stratum_restrictCellLikeStratification_Iic h I)).trans
+  (Homeomorph.setCongr (σ.preimage_stratum_restrictCellLikeStratification_Iic I ⟨s, h⟩)).trans
     (Homeomorph.Set.preimageVal (preimage_mono (Iic_subset_Iic.2 h)))
 
 /-- `restrictRestrictThickeningHomeomorph` does not move points. -/
@@ -109,7 +109,7 @@ theorem coe_coe_restrictRestrictThickeningHomeomorph_symm_apply (I : Finset A)
 homeomorphic to `X^≤s`, by the identity on points. -/
 noncomputable def restrictRestrictBaseHomeomorph :
     (σ.restrictCellLikeStratification t).baseStratum ⁻¹' Iic ⟨s, h⟩ ≃ₜ σ.baseStratum ⁻¹' Iic s :=
-  (Homeomorph.setCongr (σ.preimage_baseStratum_restrictCellLikeStratification_Iic h)).trans
+  (Homeomorph.setCongr (σ.preimage_baseStratum_restrictCellLikeStratification_Iic ⟨s, h⟩)).trans
     (Homeomorph.Set.preimageVal (preimage_mono (Iic_subset_Iic.2 h)))
 
 /-- `restrictRestrictBaseHomeomorph` does not move points. -/
