@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Basic
 public import TauCeti.Topology.ImplicitAtlas.Iso
 import SymplecticGeometry.Logic.Equiv.Basic
 import SymplecticGeometry.Topology.Homeomorph.Cast
@@ -30,7 +30,7 @@ stratifications correspond, `σ'.baseStratum = e ∘ σ.baseStratum`
 
 The isomorphisms form a groupoid (`refl`, `symm`, `trans` and their laws), as Tau Ceti's
 isomorphisms of atlases do, and they are carried along the relabelling and the transport of
-`SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel`
+`SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Relabel.Basic`
 (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.relabel`,
 `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Iso.transport`), over the relabelling
 and the transport of isomorphisms of atlases (`TauCeti.ImplicitAtlas.Core.Iso.relabelCore`,

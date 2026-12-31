@@ -7,7 +7,10 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Forest
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.ReadingsAndCentres
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentPoints
+import SymplecticGeometry.Topology.Separation.Hausdorff
 
 /-!
 # The points of the sphere components on the ghost levels
@@ -46,6 +49,11 @@ is not `0`.
 * `SphereComponentLimits.ghostLevelPoint_some_root`, `ghostLevelPoint_some_fA`,
   `ghostLevelPoint_some_fB` and `ghostLevelPoint_some_fB_of_ne_zero`: the point for the readings
   of a `ReadingsAndCentres`.
+* `SphereComponentLimits.eventually_ghostLevelPoint_none_notMem_specialPoints`: for the source
+  `⟨d, none⟩`, a ghost level of a tree of rescaled differences
+  (`BubbleLevelTree.IsRescalingTree`), at a point that is not the place of a child of the level,
+  eventually gives points that are not special points of `S.f ν d`, provided the nodes of
+  `S.f ν d` that are not points of the tree, read in the chart at `∞`, do not tend to its limit.
 
 ## References
 
@@ -57,7 +65,7 @@ is not `0`.
 
 public section
 
-open TauCeti
+open Filter Topology TauCeti
 open Complex (equivRealProdCLM)
 open OnePoint (invChart affineChart)
 open scoped Manifold OnePoint
@@ -219,6 +227,82 @@ theorem ghostLevelPoint_some_fB_of_ne_zero (D : (S.S d).ReadingsAndCentres SA fA
   have h0' : equivRealProdCLM.symm ((SB z).levelRescale i ν (c ν + ε ν • w)) ≠ 0 :=
     (map_ne_zero_iff _ equivRealProdCLM.symm.injective).2 h0
   rw [OnePoint.invChart_symm_of_ne_zero h0', S.ghostLevelPoint_some_fB D q z i c ε w hn]
+
+/-! ### The points of a ghost level from the children of a component avoid its special points -/
+
+/-- **The points of a ghost level from the children of a component are eventually not special
+points.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`, along the
+whole sequence) of points `zQ i` of the plane, tending to `wQ`, such as the points of the merged
+tree of a component from the source `⟨d, none⟩` (`Trajectory.IsMergedTreePoint`), let `x` be a
+constant level of `Q`, and `w` a point of the plane that is the place `Q.w b` of no child `b` of
+`x`. Suppose that
+
+* if the constant sequence `0` is none of the `zQ i`, then `wQ ≠ 0`;
+* for every child `b` of `d` whose node on `S.f ν d`, read through `S.g ν d` in the chart at `∞`,
+  is none of the `zQ i`, those nodes, read through `S.g ν d`, do not tend to the point
+  `invChart.symm wQ`.
+
+Together, these two hypotheses say that the cluster rescaled by `Q` contains every special point
+of `S.f ν d` whose reading in the chart at `∞` tends to the limit `wQ` of the cluster, as in the
+construction of a bubble tree in [McDuffSalamon2012], Chapter 5, where a ghost component is put in
+at a point where special points come together, and rescales all of them.
+
+Then eventually the point of the ghost level at `w`, for the centres and scales of `x`, is not a
+special point of `S.f ν d`. -/
+theorem eventually_ghostLevelPoint_none_notMem_specialPoints {d : Fin S.k} {s : Type*}
+    {w₀ wQ : ℝ × ℝ} {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι}
+    {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ)
+    {x : Q.ι} (hx : x ∉ Set.range eQ) {w : ℝ × ℝ} (hw : ∀ b, Q.parent b = some x → Q.w b ≠ w)
+    (h0 : (∀ i, zQ i ≠ fun _ ↦ 0) → wQ ≠ 0)
+    (hch : ∀ b : {b // S.p b = some d},
+      (∀ i, zQ i ≠ fun ν ↦ equivRealProdCLM (invChart ((S.g ν d).symm
+        ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val))))) →
+      ¬ Tendsto (fun ν ↦ (S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val)))
+        atTop (𝓝 (invChart.symm (equivRealProdCLM.symm wQ)))) :
+    ∀ᶠ ν in atTop, S.ghostLevelPoint ⟨d, none⟩ (cQ x) (εQ x) w ν ∉
+      (y ν).domain.marking.specialPoints (S.f ν d) := by
+  -- The rescaled points tend to `wQ`, and eventually differ from each `zQ i`.
+  have hX : Tendsto (fun ν ↦ cQ x ν + εQ x ν • w) atTop (𝓝 wQ) :=
+    hQ.tendsto_center_add_smul hx tendsto_const_nhds
+  have hsep (i : s) : ∀ᶠ ν in atTop, cQ x ν + εQ x ν • w ≠ zQ i ν :=
+    hQ.eventually_center_add_smul_ne_apply hx tendsto_const_nhds hw i
+  simp only [ghostLevelPoint_none]
+  refine S.eventually_g_notMem_specialPoints ?_ fun b ↦ ?_
+  · -- The node toward the parent reads `0` in the chart at `∞`. If `0` is one of the `zQ i`,
+    -- `hsep` separates it from our points; otherwise `h0` gives `wQ ≠ 0`, the limit of our points.
+    have hne : ∀ᶠ ν in atTop, cQ x ν + εQ x ν • w ≠ 0 := by
+      by_cases hz : ∃ i, zQ i = fun _ ↦ 0
+      · obtain ⟨i, hi⟩ := hz
+        simpa only [hi] using hsep i
+      · push Not at hz
+        exact hX.eventually_ne (h0 hz)
+    filter_upwards [hne] with ν hν
+    exact (S.g_invChart_symm_ne_flagPoint_parentDart_iff ν d).2
+      ((map_ne_zero_iff _ equivRealProdCLM.symm.injective).2 hν)
+  · -- The nodes toward the child `b`, read through `S.g ν d`.
+    let r ν := (S.g ν d).symm ((y ν).domain.flagPointToward (S.f ν d) (S.f ν b.val))
+    by_cases hz : ∃ i, zQ i = fun ν ↦ equivRealProdCLM (invChart (r ν))
+    · -- The node is one of the `zQ i`, so `hsep` (from
+      -- `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`) separates it.
+      obtain ⟨i, hi⟩ := hz
+      filter_upwards [hsep i] with ν hν e
+      refine hν ?_
+      simp only [hi, r]
+      rw [e, invChart.right_inv (by rw [OnePoint.invChart_target]; trivial),
+        ContinuousLinearEquiv.apply_symm_apply]
+    · -- The node converges (`BubbleLevelTree.IsChildPlace.exists_tendsto`, through
+      -- `SphereComponentLimits.isChildPlacement`), and by `hch` its limit is not the limit
+      -- `invChart.symm wQ` of our points (`IsRescalingTree.tendsto_center_add_smul`).
+      push Not at hz
+      obtain ⟨_, _, _, _, -, -, hC⟩ :=
+        SphereBubbleTreeLimit.isChildPlacement_iff.1 (S.isChildPlacement d)
+      obtain ⟨l, hl⟩ := (hC b).exists_tendsto
+      have hl' : Tendsto r atTop (𝓝 l) := hl
+      have hp : Tendsto (fun ν ↦ invChart.symm (equivRealProdCLM.symm (cQ x ν + εQ x ν • w)))
+          atTop (𝓝 (invChart.symm (equivRealProdCLM.symm wQ))) :=
+        (OnePoint.isOpenEmbedding_invChart_symm.continuous.comp
+          equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp hX
+      exact hl'.eventually_ne_of_ne hp fun e ↦ hch b hz (e ▸ hl')
 
 end SymplecticGeometry.Floer.Trajectory.SphereComponentLimits
 
