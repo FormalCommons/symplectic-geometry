@@ -263,8 +263,8 @@ theorem exists_isBicollar_inclusion [T2Space X] (hB : IsManifoldBoundaryPair B �
   have hWo : IsOpen (A₁ ∪ A₂ ∪ range f) := hunion ▸ (hA₁o.union hA₂o).union
     (((hT₁.inter hT₂).inter hUo).preimage continuous_subtypeVal)
   -- Glue the two collars along `D`.
-  obtain ⟨cA₁, hcA₁⟩ := ha₁.exists_isCollar_sideRestrict hFB
-  obtain ⟨cA₂, hcA₂⟩ := ha₂.exists_isCollar_sideRestrict hF'B
+  obtain ⟨cA₁, hcA₁, -⟩ := ha₁.exists_isCollar_sideRestrict hFB
+  obtain ⟨cA₂, hcA₂, -⟩ := ha₂.exists_isCollar_sideRestrict hF'B
   obtain ⟨b, hb, hbA₁, hbA₂⟩ := exists_isBicollar_of_isCollar hA₁o hA₂o hA₁₂ hfA₂ hWo hcA₁ hcA₂
   have hb0 (x : ↥(O ∩ C)) : (b (x, 0) : X) = x := congrArg Subtype.val (hb.apply_zero x)
   refine ⟨O ∩ C, hDC, b, ⟨⟨⟨hyG₁, hyG₂⟩, hyU⟩, hy⟩, ?_, hb, fun ⟨x, t⟩ ↦ ?_⟩

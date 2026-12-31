@@ -13,16 +13,17 @@ import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 # A collar inside a larger space, read on its side
 
 Let `D ⊆ F ⊆ B` be sets of a space `X` and `c` a collar of the inclusion of `D` into `F`. The
-points of the range of `c` outside `D` form a side `A` of `D` in `B`, and `c` is a collar of the
-inclusion of `D` into `B` read in `A ∪ D`, in the form that Tau Ceti's gluing of two one-sided
-collars into a bicollar, `TauCeti.exists_isBicollar_of_isCollar`, takes
+points of the range of `c` outside `D` form a side `A` of `D` in `B`, and `c`, with its values
+read in `A ∪ D`, is a collar of the inclusion of `D` into `B` read in `A ∪ D`, in the form that
+Tau Ceti's gluing of two one-sided collars into a bicollar, `TauCeti.exists_isBicollar_of_isCollar`,
+takes
 (`TauCeti.IsCollar.exists_isCollar_sideRestrict`). It uses that a collar of the inclusion meets
 `D` only at depth `0`, where it is the inclusion.
 
 ## Main results
 
-* `TauCeti.IsCollar.exists_isCollar_sideRestrict`: a collar of `D` in `F ⊆ B` is a collar of `D`
-  in `B` read on the side swept out by the collar.
+* `TauCeti.IsCollar.exists_isCollar_sideRestrict`: a collar of `D` in `F ⊆ B` is, with the same
+  values, a collar of `D` in `B` read on the side swept out by the collar.
 
 ## References
 
@@ -38,11 +39,13 @@ namespace TauCeti.IsCollar
 
 /-- **A collar read on its side.** Let `D ⊆ F ⊆ B` be sets of `X` and `c` a collar of the
 inclusion of `D` into `F`. Then the inclusion of `D` into `B`, viewed as a map into the union of
-`D` with the side `A` of the points of the range of `c` outside `D`, has a collar. -/
+`D` with the side `A` of the points of the range of `c` outside `D`, has a collar `cA` with the
+same values as `c` in `X`. -/
 theorem exists_isCollar_sideRestrict {X : Type*} [TopologicalSpace X] {D F B : Set X}
     {hDF : D ⊆ F} (hFB : F ⊆ B) {c : D × Ico (0 : ℝ) 1 → F} (hc : IsCollar (inclusion hDF) c) :
     ∃ cA, IsCollar (sideRestrict (inclusion (hDF.trans hFB))
-      (Subtype.val ⁻¹' (range (fun q ↦ (c q : X)) \ D))) cA := by
+      (Subtype.val ⁻¹' (range (fun q ↦ (c q : X)) \ D))) cA ∧
+        ∀ q, ((cA q : B) : X) = c q := by
   have hval {q : D × Ico (0 : ℝ) 1} (hq : (q.2 : ℝ) = 0) : (c q : X) = q.1 :=
     congrArg Subtype.val (hc.apply_eq_of_coe_eq_zero hq)
   have hmem (q : D × Ico (0 : ℝ) 1) : (⟨c q, hFB (c q).property⟩ : B) ∈
@@ -58,7 +61,7 @@ theorem exists_isCollar_sideRestrict {X : Type*} [TopologicalSpace X] {D F B : S
   have hcA : (Subtype.val ∘ Subtype.val) ∘ cA = Subtype.val ∘ c := rfl
   refine ⟨cA, ⟨⟨(IsEmbedding.of_comp_iff (IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal)).1
     (by rw [hcA]; exact IsEmbedding.subtypeVal.comp hc.isOpenEmbedding.isEmbedding), ?_⟩,
-      fun x ↦ Subtype.ext (Subtype.ext (hval rfl))⟩⟩
+      fun x ↦ Subtype.ext (Subtype.ext (hval rfl))⟩, fun q ↦ rfl⟩
   -- The collar `cA` is onto.
   convert isOpen_univ
   refine eq_univ_of_forall fun ⟨⟨z, hzB⟩, hz⟩ ↦ ?_
