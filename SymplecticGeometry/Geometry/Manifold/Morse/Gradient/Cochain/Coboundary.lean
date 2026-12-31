@@ -6,11 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.Basic
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.TrajectorySign
 import Mathlib.Algebra.BigOperators.Finprod
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Index
 
 /-!
-# The rigid trajectories of a negative gradient flow
+# The rigid trajectories of a negative gradient flow and the Morse coboundary
 
 Let `M` be a compact boundaryless manifold modelled on a finite-dimensional real space `E`, `g` a
 smooth Riemannian metric on `M`, `f` a `C²` function, and `φ = SymplecticGeometry.negGradientFlow
@@ -20,10 +22,24 @@ crosses every level strictly between `f q` and `f p` exactly once
 (`SymplecticGeometry.existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet`), so the
 trajectories are represented by their points on one level. This file takes the middle level.
 
+The Morse coboundary `SymplecticGeometry.morseCoboundary g hf R` of the cochains on the
+orientation lines of the critical points (`SymplecticGeometry.morseCochains`) sends a cochain `c`
+to the family whose value at `p` sums, over the critical points `q` and the points `z` of the
+middle-level slice from `p` to `q`, the maps `SymplecticGeometry.trajectoryLineMap g hf p q z` of
+Mescher's signs applied to `c q`. It raises the degree by one, and so restricts to the graded
+coboundary `SymplecticGeometry.morseCoboundaryAt g hf R k`. The unary operation
+`SymplecticGeometry.morseUnaryAt g hf R k` is the graded coboundary times
+`(-1) ^ (n + 1 + n * k)`, `n` being the dimension of `M`. In orientations chosen at the critical
+points, the coboundary is the integral matrix of the sums of Mescher's signs of the rigid
+trajectories (`SymplecticGeometry.morseCochainsAtEquiv_morseCoboundaryAt`).
+
 ## Main definitions
 
 * `SymplecticGeometry.negGradientTrajectorySlice g hf p q`: the points of `Wᵘ(p) ∩ Wˢ(q)` on the
   level `{f = (f p + f q) / 2}`, one on each trajectory from `p` to `q`.
+* `SymplecticGeometry.morseCoboundary`: the coboundary of the Morse cochains.
+* `SymplecticGeometry.morseCoboundaryAt`: the coboundary from degree `k` to degree `k + 1`.
+* `SymplecticGeometry.morseUnaryAt`: the unary operation from degree `k` to degree `k + 1`.
 
 ## Main results
 
@@ -41,6 +57,34 @@ trajectories are represented by their points on one level. This file takes the m
   (`TauCeti/Geometry/Manifold/Morse/Boundary/Basic.lean`) is for an adapted Morse–Smale
   pseudo-gradient. This file's slice is the analogue of
   `TauCeti.IsAdaptedPseudoGradient.morseTrajectorySlice` there.
+* `SymplecticGeometry.morseCoboundary_apply`: for a Morse function with Morse–Smale negative
+  gradient, the coboundary as a finite sum over the critical points `q` with
+  `ind q + 1 = ind p` and the rigid trajectories from `p` to `q`.
+* `SymplecticGeometry.morseCoboundary_mem_morseCochainsAt`: the coboundary raises the degree by
+  one.
+* `SymplecticGeometry.morseUnaryAt_apply`,
+  `SymplecticGeometry.morseUnaryAt_apply_eq_neg_morseCoboundaryAt`: the sign of the unary
+  operation, which is `-1` in every degree in even dimension.
+* `SymplecticGeometry.morseCochainsAtEquiv_morseCoboundaryAt`: the matrix of the coboundary in
+  chosen orientations.
+
+## Implementation notes
+
+The coboundary is defined as Tau Ceti's boundary on orientation lines
+`TauCeti.IsAdaptedPseudoGradient.orientationLineBoundary`
+(`TauCeti/Geometry/Manifold/Morse/Boundary/OrientationLine/Basic.lean`) is, as a `finsum` of
+linear maps, so that it is linear without any finiteness hypothesis, but in the direction of a
+coboundary and with a sum over the trajectories, which Tau Ceti counts inside its trajectory map.
+`SymplecticGeometry.morseCoboundary_apply` and
+`SymplecticGeometry.morseCochainsAtEquiv_morseCoboundaryAt` are proved as
+`TauCeti.IsAdaptedPseudoGradient.orientationLineBoundary_apply` and
+`TauCeti.IsAdaptedPseudoGradient.orientationLineEquiv_orientationLineBoundary` are.
+
+Instance search does not find the negation and the `ℤ`-action on linear maps between the
+submodules `SymplecticGeometry.morseCochainsAt`, whose ambient module is a product of
+submodules. So the unary operation is defined as the restriction of a multiple of
+`SymplecticGeometry.morseCoboundary`, and its sign is stated on elements
+(`SymplecticGeometry.morseUnaryAt_apply`).
 
 ## References
 
@@ -48,11 +92,13 @@ trajectories are represented by their points on one level. This file takes the m
   (the spaces of gradient flow lines between two critical points, represented on a level).
 * [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring finite ends and
   associative gluing*][Wehrheim2012], §2.1.
+* [S. Mescher, *Perturbed gradient flow trees and A∞-algebra structures on Morse cochain
+  complexes*, arXiv:1611.07916][Mescher2016], Appendix A.1 (the coboundary with Mescher's signs).
 -/
 
 public section
 
-open Bundle Set TauCeti
+open Bundle Set TauCeti Module
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -135,6 +181,168 @@ theorem finite_negGradientTrajectorySlice (h : IsMorseSmaleGradient g f)
   exact h.finite_unstableSet_inter_stableSet_inter_level hf hmorse hind _
 
 end IsMorseSmaleGradient
+
+section Coboundary
+
+variable (R : Type*) [Ring R]
+
+/-- **The Morse coboundary.** The linear map of the Morse cochains whose value at a critical point
+`p` is, for a cochain `c`, the sum over the critical points `q` and the points `z` of the
+middle-level slice of trajectories from `p` to `q` of the trajectory map
+`trajectoryLineMap g hf p q z` applied to `c q`. Only the critical points with
+`ind q + 1 = ind p` contribute, since the trajectory map vanishes for the others. The sums are
+taken of linear maps, so that no finiteness is needed for linearity; when `f` is Morse and its
+negative gradient is Morse–Smale they are finite sums (`morseCoboundary_apply`). -/
+noncomputable def morseCoboundary : morseCochains g hf R →ₗ[R] morseCochains g hf R :=
+  LinearMap.pi fun p : criticalPoints 𝓘(ℝ, E) f ↦ ∑ᶠ q : criticalPoints 𝓘(ℝ, E) f,
+    (∑ᶠ z ∈ negGradientTrajectorySlice g hf p q, trajectoryLineMap g hf p q z) ∘ₗ
+      LinearMap.proj q
+
+theorem morseCoboundary_def :
+    morseCoboundary g hf R = LinearMap.pi fun p : criticalPoints 𝓘(ℝ, E) f ↦
+      ∑ᶠ q : criticalPoints 𝓘(ℝ, E) f,
+      (∑ᶠ z ∈ negGradientTrajectorySlice g hf p q, trajectoryLineMap g hf p q z) ∘ₗ
+        LinearMap.proj q :=
+  (rfl)
+
+variable {g hf R}
+
+/-- The trajectory maps from `q` to `p` vanish unless `ind p = ind q + 1`, and so does their sum
+over the middle-level slice. -/
+theorem finsum_mem_trajectoryLineMap_of_ne {p q : M}
+    (hpq : manifoldMorseIndex 𝓘(ℝ, E) f p ≠ manifoldMorseIndex 𝓘(ℝ, E) f q + 1) :
+    ∑ᶠ z ∈ negGradientTrajectorySlice g hf p q, trajectoryLineMap (R := R) g hf p q z = 0 := by
+  simp [trajectoryLineMap_of_not hf fun h ↦ hpq h.2.2.1]
+
+/-- **The Morse coboundary as a finite sum.** For a Morse function `f` whose negative gradient is
+Morse–Smale, the value at `p` of the coboundary of `c` is the sum, over the critical points `q`
+with `ind q + 1 = ind p` and the finitely many points `z` of the middle-level slice of
+trajectories from `p` to `q`, of `trajectoryLineMap g hf p q z (c q)`. -/
+theorem morseCoboundary_apply (h : IsMorseSmaleGradient g f) (hm : IsMorse 𝓘(ℝ, E) f)
+    (c : morseCochains g hf R) (p : criticalPoints 𝓘(ℝ, E) f) :
+    morseCoboundary g hf R c p =
+      ∑ᶠ q ∈ {q : criticalPoints 𝓘(ℝ, E) f |
+          manifoldMorseIndex 𝓘(ℝ, E) f q + 1 = manifoldMorseIndex 𝓘(ℝ, E) f p},
+        ∑ᶠ z ∈ negGradientTrajectorySlice g hf p q, trajectoryLineMap g hf p q z (c q) := by
+  have := hm.finite_criticalPoints.to_subtype
+  let : Fintype (criticalPoints 𝓘(ℝ, E) f) := Fintype.ofFinite _
+  rw [morseCoboundary_def, LinearMap.pi_apply, finsum_eq_sum_of_fintype, LinearMap.sum_apply,
+    ← finsum_eq_sum_of_fintype, finsum_mem_def]
+  refine finsum_congr fun q ↦ ?_
+  rw [LinearMap.comp_apply, LinearMap.proj_apply]
+  by_cases hq : manifoldMorseIndex 𝓘(ℝ, E) f q + 1 = manifoldMorseIndex 𝓘(ℝ, E) f p
+  · rw [Set.indicator_of_mem hq, finsum_mem_eq_finite_toFinset_sum _
+        (h.finite_negGradientTrajectorySlice hf hm (p := p) (q := q) hq.symm),
+      finsum_mem_eq_finite_toFinset_sum _
+        (h.finite_negGradientTrajectorySlice hf hm (p := p) (q := q) hq.symm),
+      LinearMap.sum_apply]
+  · rw [Set.indicator_of_notMem hq, finsum_mem_trajectoryLineMap_of_ne fun h ↦ hq h.symm,
+      LinearMap.zero_apply]
+
+/-- **The coboundary raises the degree by one**: it sends the cochains of degree `k` to those of
+degree `k + 1`. -/
+theorem morseCoboundary_mem_morseCochainsAt {k : ℕ} {c : morseCochains g hf R}
+    (hc : c ∈ morseCochainsAt g hf R k) :
+    morseCoboundary g hf R c ∈ morseCochainsAt g hf R (k + 1) := by
+  refine mem_morseCochainsAt.2 fun p hp ↦ ?_
+  rw [morseCoboundary_def, LinearMap.pi_apply]
+  refine finsum_induction (fun F : morseCochains g hf R →ₗ[R] _ ↦ F c = 0) (LinearMap.zero_apply c)
+    (fun F G hF hG ↦ by rw [LinearMap.add_apply, hF, hG, add_zero]) fun q ↦ ?_
+  rw [LinearMap.comp_apply, LinearMap.proj_apply]
+  by_cases hq : manifoldMorseIndex 𝓘(ℝ, E) f q = k
+  · rw [finsum_mem_trajectoryLineMap_of_ne (by rwa [hq]), LinearMap.zero_apply]
+  · rw [mem_morseCochainsAt.1 hc q hq, map_zero]
+
+variable (g hf R) in
+/-- **The graded Morse coboundary**: the coboundary, from the cochains of degree `k` to those of
+degree `k + 1`. -/
+noncomputable def morseCoboundaryAt (k : ℕ) :
+    morseCochainsAt g hf R k →ₗ[R] morseCochainsAt g hf R (k + 1) :=
+  (morseCoboundary g hf R).restrict fun _ ↦ morseCoboundary_mem_morseCochainsAt
+
+@[simp]
+theorem coe_morseCoboundaryAt_apply {k : ℕ} (c : morseCochainsAt g hf R k) :
+    (morseCoboundaryAt g hf R k c : morseCochains g hf R) = morseCoboundary g hf R c :=
+  LinearMap.coe_restrict_apply _ _
+
+variable (g hf R) in
+/-- **The unary operation** on the Morse cochains of degree `k`: the graded coboundary times the
+sign `(-1) ^ (n + 1 + n * k)`, where `n` is the dimension of `M`
+(`SymplecticGeometry.morseUnaryAt_apply`). It is defined as the restriction of that multiple of
+the coboundary of all cochains. -/
+noncomputable def morseUnaryAt (k : ℕ) :
+    morseCochainsAt g hf R k →ₗ[R] morseCochainsAt g hf R (k + 1) :=
+  (((-1 : ℤ) ^ (finrank ℝ E + 1 + finrank ℝ E * k)) • morseCoboundary g hf R).restrict
+    fun _ hc ↦ by
+      rw [LinearMap.smul_apply]
+      exact Submodule.smul_of_tower_mem _ _ (morseCoboundary_mem_morseCochainsAt hc)
+
+theorem morseUnaryAt_def (k : ℕ) :
+    morseUnaryAt g hf R k =
+      (((-1 : ℤ) ^ (finrank ℝ E + 1 + finrank ℝ E * k)) • morseCoboundary g hf R).restrict
+        fun _ hc ↦ by
+      rw [LinearMap.smul_apply]
+      exact Submodule.smul_of_tower_mem _ _ (morseCoboundary_mem_morseCochainsAt hc) :=
+  (rfl)
+
+/-- The unary operation is the graded coboundary times `(-1) ^ (n + 1 + n * k)`, where `n` is the
+dimension of `M`. -/
+theorem morseUnaryAt_apply {k : ℕ} (c : morseCochainsAt g hf R k) :
+    morseUnaryAt g hf R k c =
+      ((-1 : ℤ) ^ (finrank ℝ E + 1 + finrank ℝ E * k)) • morseCoboundaryAt g hf R k c := by
+  ext1
+  rw [morseUnaryAt_def, LinearMap.coe_restrict_apply, Submodule.coe_smul_of_tower,
+    coe_morseCoboundaryAt_apply, LinearMap.smul_apply]
+
+/-- In even dimension the unary operation is the opposite of the graded coboundary in every
+degree. -/
+theorem morseUnaryAt_apply_eq_neg_morseCoboundaryAt (hn : Even (finrank ℝ E)) {k : ℕ}
+    (c : morseCochainsAt g hf R k) :
+    morseUnaryAt g hf R k c = -morseCoboundaryAt g hf R k c := by
+  rw [morseUnaryAt_apply, ((hn.add_one).add_even (hn.mul_right k)).neg_one_pow]
+  exact Subtype.ext (by rw [Submodule.coe_smul_of_tower, Submodule.coe_neg, neg_one_zsmul])
+
+/-- **The matrix of the coboundary.** Let `f` be a Morse function whose negative gradient is
+Morse–Smale, and `o` a choice of orientations of the unstable tangent spaces. Then, evaluated at
+`o`, the coboundary of a cochain `c` of degree `k` takes at a critical point `p` of index `k + 1`
+the value `∑ q, n(p, q) • c q (o q)`, the sum over the critical points `q` of index `k`, where
+`n(p, q)` is the sum of Mescher's signs `mescherSign` of the points of the middle-level slice of
+trajectories from `p` to `q`, for the orientations `o p` and `o q`. So `n(p, q)` is the entry of
+the matrix of the coboundary in the bases that `o` gives. -/
+theorem morseCochainsAtEquiv_morseCoboundaryAt (h : IsMorseSmaleGradient g f)
+    (hm : IsMorse 𝓘(ℝ, E) f)
+    (o : (p : criticalPoints 𝓘(ℝ, E) f) →
+      Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+    {k : ℕ} (c : morseCochainsAt g hf R k)
+    (p : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = k + 1}) :
+    morseCochainsAtEquiv R hm o (k + 1) (morseCoboundaryAt g hf R k c) p =
+      ∑ᶠ q : {q : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f q = k},
+        (∑ᶠ z : negGradientTrajectorySlice g hf p.val q.val,
+          mescherSign g hf
+            (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints p.val.property)
+            (hm.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints q.val.property)
+            (o p.val) (o q.val) (by rw [p.property, q.property])
+            (negGradientTrajectorySlice_subset g hf _ _ z.property)) •
+          morseCochainsAtEquiv R hm o k c q := by
+  classical
+  have := hm.finite_criticalPoints.to_subtype
+  let : Fintype (criticalPoints 𝓘(ℝ, E) f) := Fintype.ofFinite _
+  rw [morseCochainsAtEquiv_apply, coe_morseCoboundaryAt_apply, morseCoboundary_apply h hm,
+    finsum_mem_eq_finite_toFinset_sum _ (Set.toFinite _), Submodule.coe_sum, Finset.sum_apply,
+    finsum_eq_sum_of_fintype, Finset.sum_subtype (p := fun q : criticalPoints 𝓘(ℝ, E) f ↦
+      manifoldMorseIndex 𝓘(ℝ, E) f q = k) _ fun q ↦ by simp [p.property]]
+  refine Finset.sum_congr rfl fun q _ ↦ ?_
+  have hS := h.finite_negGradientTrajectorySlice hf hm (p := p.val.val) (q := q.val.val)
+    (by rw [p.property, q.property])
+  have := hS.to_subtype
+  let : Fintype (negGradientTrajectorySlice g hf p.val q.val) := Fintype.ofFinite _
+  rw [finsum_mem_eq_finite_toFinset_sum _ hS, Submodule.coe_sum, Finset.sum_apply,
+    Finset.sum_subtype (p := (· ∈ negGradientTrajectorySlice g hf p.val q.val)) _
+      fun z ↦ hS.mem_toFinset, finsum_eq_sum_of_fintype, Finset.sum_smul,
+    morseCochainsAtEquiv_apply]
+  exact Finset.sum_congr rfl fun z _ ↦ trajectoryLineMap_apply hf _ _ _ _ _ _ _
+
+end Coboundary
 
 end SymplecticGeometry
 
