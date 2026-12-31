@@ -199,13 +199,13 @@ theorem IsHom.kPushforwardAction_comp (hφ : IsHom e₁ e₂ φ) (g : G) :
       (Presheaf.toKPresheafPushforwardIso p hpp F₁.obj).inv ≫
         Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom ≫
           (Presheaf.toKPresheafPushforwardIso p hpp F₂.obj).hom := by
-    have h :=
-      (Presheaf.pushforwardToKPresheafFunctorIso (C := ModuleCat.{u} k) p hpp).hom.naturality φ.hom
+    have h := (NatIso.naturality_1
+      (Presheaf.pushforwardToKPresheafFunctorIso (C := ModuleCat.{u} k) p hpp) φ.hom).symm
     rw [Presheaf.pushforwardToKPresheafFunctorIso_hom_app,
-      Presheaf.pushforwardToKPresheafFunctorIso_hom_app] at h
+      Presheaf.pushforwardToKPresheafFunctorIso_inv_app] at h
     -- `h` is stated with `Functor.comp` and `toKPresheafFunctor.map`, which unfold to the
     -- morphisms here
-    exact (Iso.eq_inv_comp _).2 h.symm
+    exact h
   have hc : Presheaf.toKPresheafFunctorMap (e₁.pushforwardAction p hp g) ≫
         Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom =
       Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom ≫
