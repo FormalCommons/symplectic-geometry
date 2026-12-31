@@ -102,9 +102,10 @@ theorem
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff (Finset.map_subset_map.2 h) s)))
         (f' := ofHom ((𝒜.relabel f hf).regLocusSliceInterFootprint h
           ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)))
-        (g' := ofHom (σ.relabelRegStratumIicHomeomorph f hf I s).toContinuousMap)
+        (g' := (isoOfHomeo (X := of _) (Y := of _)
+          (σ.relabelRegStratumIicHomeomorph f hf I s)).hom)
         (by
-          rw [σ.relabelRegStratumIicHomeomorph_def f hf I s]
+          rw [isoOfHomeo_hom, σ.relabelRegStratumIicHomeomorph_def f hf I s]
           exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_regLocusSliceInterFootprint f hf h
             ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)
             (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)
@@ -129,16 +130,18 @@ theorem
               (σ.regStratumIic (J.map f) s ↓∩ 𝒜.regLocusSlice (Finset.map_subset_map.2 h))))
             (h := ofHom (ContinuousMap.subtypeVal
                 ((σ.relabel f hf).regStratumIic J s ↓∩ (𝒜.relabel f hf).regLocusSlice h)) ≫
-              ofHom (σ.relabelRegStratumIicHomeomorph f hf J s).toContinuousMap)
+              (isoOfHomeo (X := of _) (Y := of _)
+                (σ.relabelRegStratumIicHomeomorph f hf J s)).hom)
             (by
-              rw [σ.relabelRegStratumIicHomeomorph_def f hf J s]
+              rw [isoOfHomeo_hom, σ.relabelRegStratumIicHomeomorph_def f hf J s]
               exact 𝒜.ofHom_regLocusSliceInterRelabelHomeomorph_comp_subtypeVal f hf h
                 (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s))).hom.app
             ((σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf k) ≫
           (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
             (f := ofHom (ContinuousMap.subtypeVal
               ((σ.relabel f hf).regStratumIic J s ↓∩ (𝒜.relabel f hf).regLocusSlice h)))
-            (g := ofHom (σ.relabelRegStratumIicHomeomorph f hf J s).toContinuousMap)
+            (g := (isoOfHomeo (X := of _) (Y := of _)
+              (σ.relabelRegStratumIicHomeomorph f hf J s)).hom)
             rfl).inv.app
             ((σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf k) ≫
           (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
@@ -205,7 +208,9 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalH
     LinearEquiv.orientationModuleEquiv_symm, LinearEquiv.baseChange_symm,
     LinearEquiv.symm_symm] at key
   rw [regStratumSliceNormalOrientationIso_hom, regStratumSliceNormalOrientationIso_hom,
-    relabelRegStratumIicOrientationSheafIso_def, relabelRegStratumIicOrientationSheafIso_def]
+    relabelRegStratumIicOrientationSheafIso_def, relabelRegStratumIicOrientationSheafIso_def,
+    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
+    IsManifoldBoundaryPair.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   -- read the orientation sheaves of the four closed strata in their charts
   generalize (σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf_def k = e₁
   generalize (σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf k = F₁ at e₁ ⊢
@@ -225,6 +230,16 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalH
   subst e₄
   simp only [eqToHom_refl, eqToIso_refl, Functor.mapIso_refl, Iso.refl_trans,
     Iso.trans_refl, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+  -- the pullbacks along `relabelRegStratumIicHomeomorph` at `J` and `I` are written with
+  -- `TopCat.isoOfHomeo` here and with `TopCat.ofHom` in `key`; the equalities
+  -- `TopCat.isoOfHomeo_hom` that join them go into the comparisons of the commutative squares
+  rw [← Sheaf.pullbackCompIsoOfComm_hom_app_assoc] at key ⊢
+  simp only [Iso.trans_hom, eqToIso.hom, Functor.map_comp (Sheaf.pullback _ _), Category.assoc]
+    at key ⊢
+  rw [Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_eqToHom_assoc
+      (hg := isoOfHomeo_hom _),
+    Sheaf.pullbackCompIsoOfComm_hom_app_comp_pullback_map_eqToHom_assoc
+      (hg := isoOfHomeo_hom _)]
   exact key
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification

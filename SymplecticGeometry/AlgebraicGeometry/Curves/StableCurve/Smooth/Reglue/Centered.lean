@@ -37,6 +37,13 @@ The moved special points `TreeCurve.stratumPoint s p` depend continuously on `s`
 (`TreeCurve.continuous_stratumPoint` of `Smooth/Plumbing/Stratum.lean`). As the flag point of a
 branch is not the pole of the centred coordinate there, the affine coordinate of the moved flag
 point tends to `0` with `s` (`TreeCurve.tendsto_branchAffineCoord_centeredCoord_stratumPoint_inl`).
+A point `z` that is `∞` exactly when the flag point of a branch `e` is has nonzero second
+coordinate there (`TreeCurve.branchCoord_centeredCoord_toHomogeneous_apply_one_ne_zero`), and its
+centred matrix is the centred coordinate at `e` followed by the translation by its affine
+coordinate `s` (`TreeCurve.centeredMatrix_eq_centeredCoord_mul`): `s = z - a` for a finite flag
+point `a`, and `s = 0` when both are `∞`. These read at the flag point the facts
+`OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_one_ne_zero` and
+`OnePoint.centeredMatrix_eq_centeredMatrix_mul` about the centred matrices of the projective line.
 
 The deformation `TreeCurve.stratumDeform C s hs` along the stratum has its own centred
 coordinates and special vectors, read off the moved points
@@ -71,7 +78,7 @@ gluing parameters (`TreeCurve.exists_eventually_neckDiscs_stratumDeform`, by
 public section
 
 open Filter Topology TauCeti NodalGluing
-open scoped Matrix
+open scoped Matrix OnePoint
 
 namespace SymplecticGeometry.StableCurve
 
@@ -110,6 +117,29 @@ theorem branchAffineCoord_centeredCoord_specialVector_inl {L : Type*} (C : TreeC
   ((C.ofHomogeneous_eq_ofHomogeneous_mulVec_iff C.centeredCoord 0 e
     (C.det_centeredCoord_ne_zero e) (C.specialVector_ne_zero _) 0).1
     (by rw [Pi.zero_apply, add_zero, C.specialVector_inl])).2
+
+/-- **A point that is `∞` exactly when a flag point is has nonzero second coordinate** at the
+flag point's branch `e`, in the centred coordinate at `e` with node positions `0`. -/
+theorem branchCoord_centeredCoord_toHomogeneous_apply_one_ne_zero {L : Type*} (C : TreeCurve L)
+    (e : (serreGraph C.data).E) {z : OnePoint ℂ}
+    (hz : z = ∞ ↔ (flagPoint C.data e).2 = ∞) :
+    C.branchCoord C.centeredCoord 0 e (OnePoint.toHomogeneous z) 1 ≠ 0 := by
+  rw [C.branchCoord_def, C.centeredCoord_def, Pi.zero_apply, ← Matrix.one_fin_two, mul_one]
+  exact OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_one_ne_zero hz
+
+/-- **The centred matrix of a point is the centred coordinate at a branch followed by a
+translation.** For a point `z` that is `∞` exactly when the flag point of `e` is, the matrix
+`OnePoint.centeredMatrix z` is `C.centeredCoord e * !![1, s; 0, 1]`, where `s` is the affine
+coordinate of `z` at `e` in the centred coordinates with node positions `0`: `s = z - a` for a
+finite flag point `a`, and `s = 0` when both points are `∞`. -/
+theorem centeredMatrix_eq_centeredCoord_mul {L : Type*} (C : TreeCurve L)
+    (e : (serreGraph C.data).E) {z : OnePoint ℂ}
+    (hz : z = ∞ ↔ (flagPoint C.data e).2 = ∞) :
+    OnePoint.centeredMatrix z = C.centeredCoord e *
+      !![1, C.branchAffineCoord C.centeredCoord 0 e (OnePoint.toHomogeneous z); 0, 1] := by
+  rw [C.branchAffineCoord_def, C.branchCoord_def, C.centeredCoord_def, Pi.zero_apply,
+    ← Matrix.one_fin_two, mul_one]
+  exact OnePoint.centeredMatrix_eq_centeredMatrix_mul hz
 
 /-- As the special points move to their present positions, the affine coordinate of the moved
 flag point of a branch `e`, in the centred coordinate at `e` with node positions `0`, tends
