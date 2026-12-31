@@ -2488,8 +2488,10 @@ of `OnePoint ℂ` for each component `v`:
 
 - `ρ = x.motionRadius > 0` is fixed by `x`: on each component, the open
   discs of radius `2 ρ` about the finite special points of `x.domain` are
-  pairwise disjoint and contain no extra mark of any datum (the marking
-  of a datum keeps its extra marks off the nodes);
+  pairwise disjoint, and the closed ones contain no extra mark of any
+  datum (the marking of a datum keeps its extra marks off the nodes, and
+  they are finitely many), so that every extra mark lies at distance
+  more than `2 ρ` from each finite special point of its component;
 - the motion is `z ↦ z + Σ_f χ (z - a_f) (a'_f - a_f)`, the sum over the
   finite flag points `a_f` of `v` with moved positions `a'_f` in
   `g.deformDomain`, for one smooth bump `χ` (`ContDiffBump` at `0` of
@@ -2510,9 +2512,10 @@ Its API: it carries each flag point of `x.domain` to its position in
 and descends; it is the translation by `a'_f - a_f` on the disc of radius
 `ρ` about `a_f` (`GluingParam.domainMotion_eq_add`), so its inverse is the
 opposite translation on the disc of radius `ρ` about `a'_f`; it is the
-identity off the discs of radius `2 ρ` (`GluingParam.domainMotion_eq_self`),
-hence near the extra marks of the data and near `0` and `∞` of the
-cylinders; it is the identity at `g.y = 0` (`GluingParam.domainMotion_zero`,
+identity off the open discs of radius `2 ρ` (`GluingParam.domainMotion_eq_self`),
+hence on a neighbourhood of each extra mark of the data, by the
+clearance above, and near `0` and `∞` of the cylinders; it is the
+identity at `g.y = 0` (`GluingParam.domainMotion_zero`,
 along `deformDomain_zero`); and its inverse is jointly continuous in
 `(g.y, z)` (Tau Ceti's `LipschitzWith.continuous_idAddHomeomorph_symm`) and,
 on the open set of small `y`, jointly smooth
@@ -2528,7 +2531,14 @@ discs of the node parameters lie in the discs of radius `ρ`, which holds
 for small `τ`. The extra marks stay where they are, so their descent
 through `glueIncl` is unchanged. `pregluedMap` is stated only for `g` with
 `hy`, as `glueDomain` is for `g` with `hr`; the error estimate below
-holds eventually along `nearZero` for all such `hr` and `hy`.
+holds eventually, for all such `hr` and `hy`, along
+`nearZero x ⊓ Filter.comap (fun g ↦ g.c) (𝓝 0)`, which also takes the
+face coordinates to `0`. Along `nearZero` alone it fails: there `g.c` is
+free, and at `a = 0`, `τ = 0`, `y = 0` with a fixed `c ≠ 0` the preglued
+map is `x.u`, which need not solve the equation of the flow lines moved
+by `c` (`SimplexFlowLine.moveOffGlue`) on the compact pieces. The
+assertions on the motion alone, such as
+`eventually_isSmallMotion_nearZero`, stay along `nearZero`.
 
 - On the neck of a break, it is read in one periodic family `κ` of Darboux
   charts along the orbit of the break, for both cylinders: the data of
@@ -2559,8 +2569,22 @@ and its divisors meet it near, not at, the descended marks. The theorem
 of the file is the error estimate,
 `Floer.ThickenedTrajectory.tendsto_norm_pregluingError`: the weighted
 `Lᵖ` norm of the left sides of `cylinderOperatorOfTerms_eq_zero` and
-`sphereOperatorOfTerms_eq_zero` at the preglued map tends to `0` as the
-gluing parameters tend to `0`.
+`sphereOperatorOfTerms_eq_zero` at the preglued map tends to `0` along
+`nearZero x ⊓ Filter.comap (fun g ↦ g.c) (𝓝 0)`. On the compact pieces
+the moved flow lines tend to those of `x` as `c → 0`
+(`SimplexFlowLine.tendstoUniformlyOn_moveOffGlue_sub` and its `add`
+version). The motion adds a term only on the annuli
+`ρ ≤ |z - a_f| ≤ 2 ρ`, which are fixed, lie off the necks for small `τ`,
+and on which the weights are bounded: there the motion and its inverse
+differ from the identity in `C¹` by at most a constant fixed by `x` and
+`χ` times `max_f |a'_f - a_f|`, so the new term, with the domain data
+read at the moved point, is at most such a constant times
+`max_f |a'_f - a_f| (1 + |d(x.u)|)`. On
+the discs of radius `ρ` the motion is a translation, hence holomorphic,
+and near the breaking punctures it is the identity, so it adds nothing
+there. The linearization `D_g` below is taken at fixed `g`, and the
+motion is the identity at `g.y = 0`, so the block form of `D_g` at
+`g = 0` does not see it.
 
 **The based section** (`Gluing/Section.lean`). The corrections are
 `exp_{u_g} ξ`, for Tau Ceti's exponential map
@@ -2625,7 +2649,7 @@ gives what they use:
   `‖dξ₁‖_∞` taken on fixed compact patches off the necks around the
   marks, for `ζ₁`, `ζ₂` in a ball and a constant both independent of
   `g` (on those patches `u_g` is `x.u`, since `domainMotion` is the
-  identity near the extra marks). With `ζ₁ = 0` it bounds
+  identity on a neighbourhood of each extra mark). With `ζ₁ = 0` it bounds
   `(H_g - A_g) ζ` by `(|μ|^{1 - 2/r} + ‖ζ‖) ‖ζ‖`, with no derivative
   of `ξ`;
 - `Floer.ThickenedTrajectory.surjective_gluingSectionDeriv_iff`: `D_g` at
