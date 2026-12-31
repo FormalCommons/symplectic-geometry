@@ -41,6 +41,9 @@ singular simplicial set
 * `CategoryTheory.Functor.reducedSingularHomologyFunctorCompIso_hom_app_ι`: the identification
   commutes with the inclusions `TauCeti.reducedSingularHomologyι` of reduced into ordinary
   homology.
+* `TauCeti.reducedSingularHomologySuccIso_inv_coefficient_naturality`: for a morphism of
+  coefficients inside one category, the identification of ordinary with reduced homology in
+  positive degree commutes with the coefficient maps.
 
 The degree-zero map is built as Tau Ceti's `TauCeti.reducedSingularHomologyCoefficientMap` builds
 the map induced by a morphism of coefficients inside one category, and the proof of its
@@ -237,5 +240,30 @@ lemma reducedSingularHomologyFunctorCompIso_inv_app_map_ι (n : ℕ) (X : TopCat
 end Reduced
 
 end CategoryTheory.Functor
+
+namespace TauCeti
+
+section Coefficient
+
+variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] {R R' : C}
+
+/-- The identification `Hₙ₊₁(X; R) ≅ H̃ₙ₊₁(X; R)` of ordinary with reduced homology in positive
+degree is natural in the coefficients: for `φ : R ⟶ R'`, its inverse followed by the coefficient
+map of reduced homology is the coefficient map of ordinary homology followed by its inverse. -/
+@[reassoc]
+lemma reducedSingularHomologySuccIso_inv_coefficient_naturality (φ : R ⟶ R') (n : ℕ)
+    (X : TopCat.{w}) :
+    (reducedSingularHomologySuccIso R n).inv.app X ≫
+        (reducedSingularHomologyCoefficientMap φ (n + 1)).app X =
+      ((singularHomologyFunctor C (n + 1)).map φ).app X ≫
+        (reducedSingularHomologySuccIso R' n).inv.app X := by
+  rw [← cancel_mono ((reducedSingularHomologySuccIso R' n).hom.app X), Category.assoc,
+    Category.assoc, Iso.inv_hom_id_app, Category.comp_id, reducedSingularHomologySuccIso_hom,
+    reducedSingularHomologyCoefficientMap_app_comp_ι, ← reducedSingularHomologySuccIso_hom,
+    Iso.inv_hom_id_app_assoc]
+
+end Coefficient
+
+end TauCeti
 
 end
