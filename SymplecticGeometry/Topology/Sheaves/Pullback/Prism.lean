@@ -56,7 +56,7 @@ of twisted sheaves on two spaces, up to an integer factor, passes to subspaces:
 The prism lemmas are instances of the coherence of the identifications of triple pullbacks, and
 follow by `simp` from the lemmas about `TopCat.Sheaf.pullbackCompCompIsoOfEq` in
 `SymplecticGeometry.Topology.Sheaves.Pullback.Comp`. So does the composition law of restrictions,
-once the naturality of `TopCat.Sheaf.pullbackCompIsoOfComm` has moved `Φ₁` past the
+once `TopCat.Sheaf.pullbackCompIsoOfComm_inv_naturality` has moved `Φ₁` past the
 identifications, and its identity law follows from the unit laws of
 `TopCat.Sheaf.pullbackCompIsoOfEq`. The compatibility of twisted morphisms first absorbs the
 precomposition with `M` into `Φ'`; it then moves the morphisms of `G` and of `F` past the
