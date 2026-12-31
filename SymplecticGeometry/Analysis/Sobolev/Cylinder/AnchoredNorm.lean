@@ -9,6 +9,8 @@ public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import TauCeti.Analysis.Sobolev.Strip.SliceAverage
+public import SymplecticGeometry.Analysis.Calculus.FDeriv.Submodule
+public import SymplecticGeometry.Analysis.Normed.Module.Seminorm.OfENNReal
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.MeasureTheory.Function.LpSeminorm.TriangleInequality
 
@@ -37,10 +39,12 @@ defines the weighted, anchored seminorms carried by a long neck `[0, L] × S¹` 
 * `SymplecticGeometry.anchoredNodeENorm r δ ξ₀ ξ₁ ξ₂`: at a node, two ends that share the anchor
   `ξ₀`, which is counted once.
 
-These are `ℝ≥0∞`-valued. For `1 ≤ r` each is subadditive and absolutely homogeneous on
-differentiable maps (`SymplecticGeometry.anchoredNeckENorm_add_le`,
-`SymplecticGeometry.anchoredNeckENorm_smul`, and likewise for the others), so on the submodule
-where it is finite it is a seminorm: `SymplecticGeometry.anchoredNeckSeminorm`,
+These are `ℝ≥0∞`-valued. Each is absolutely homogeneous
+(`SymplecticGeometry.anchoredNeckENorm_smul`, and likewise for the others), and for `1 ≤ r`
+subadditive on maps that are differentiable almost everywhere on the neck or the end, and whose
+middle slice is integrable for the neck (`SymplecticGeometry.anchoredNeckENorm_add_le`, and
+likewise). So on the differentiable maps where it is finite it is a seminorm, by the construction
+`SymplecticGeometry.IsENNRealSeminormOn.seminorm`: `SymplecticGeometry.anchoredNeckSeminorm`,
 `SymplecticGeometry.anchoredEndSeminorm`, `SymplecticGeometry.anchoredNodeSeminorm` and
 `SymplecticGeometry.neckFormSeminorm`.
 
@@ -106,20 +110,21 @@ theorem eLpNorm_smul_fderiv_zero_one_le_weightedJetENorm (m : E) (ξ : ℝ × �
 theorem weightedJetENorm_zero : weightedJetENorm r μ w (0 : E) 0 = 0 := by
   simp [weightedJetENorm_def]
 
-/-- The weighted jet norm is subadditive in the pair of the anchor and the map, for
-differentiable maps and `1 ≤ r`. -/
+/-- The weighted jet norm is subadditive in the pair of the anchor and the map, for maps that
+are differentiable `μ`-almost everywhere and `1 ≤ r`. -/
 theorem weightedJetENorm_add_le (hr : 1 ≤ r) {m m' : E} {ξ η : ℝ × ℝ → E}
-    (hξ : Differentiable ℝ ξ) (hη : Differentiable ℝ η) :
+    (hξ : ∀ᵐ z ∂μ, DifferentiableAt ℝ ξ z) (hη : ∀ᵐ z ∂μ, DifferentiableAt ℝ η z) :
     weightedJetENorm r μ w (m + m') (ξ + η) ≤
       weightedJetENorm r μ w m ξ + weightedJetENorm r μ w m' η := by
   have h₁ : (fun z ↦ w z.1 • ((ξ + η) z - (m + m'))) =
       (fun z ↦ w z.1 • (ξ z - m)) + fun z ↦ w z.1 • (η z - m') := by
     funext z; simp only [Pi.add_apply]; rw [← smul_add]; congr 1; abel
-  have h₂ : ∀ v : ℝ × ℝ, (fun z ↦ w z.1 • fderiv ℝ (ξ + η) z v) =
+  have h₂ : ∀ v : ℝ × ℝ, (fun z ↦ w z.1 • fderiv ℝ (ξ + η) z v) =ᵐ[μ]
       (fun z ↦ w z.1 • fderiv ℝ ξ z v) + fun z ↦ w z.1 • fderiv ℝ η z v := by
-    intro v; funext z
-    simp [fderiv_add (hξ z) (hη z), smul_add]
-  simp only [weightedJetENorm_def, h₁, h₂]
+    intro v
+    filter_upwards [hξ, hη] with z hξz hηz
+    simp [fderiv_add hξz hηz, smul_add]
+  simp only [weightedJetENorm_def, h₁, eLpNorm_congr_ae (h₂ _)]
   calc _ ≤ (eLpNorm (fun z ↦ w z.1 • (ξ z - m)) r μ + eLpNorm (fun z ↦ w z.1 • (η z - m')) r μ) +
         (eLpNorm (fun z ↦ w z.1 • fderiv ℝ ξ z (1, 0)) r μ +
           eLpNorm (fun z ↦ w z.1 • fderiv ℝ η z (1, 0)) r μ) +
@@ -128,16 +133,15 @@ theorem weightedJetENorm_add_le (hr : 1 ≤ r) {m m' : E} {ξ η : ℝ × ℝ �
         gcongr <;> exact eLpNorm_add_le hr
     _ = _ := by ring
 
-/-- The weighted jet norm is absolutely homogeneous in the pair of the anchor and the map, for
-differentiable maps. -/
-theorem weightedJetENorm_smul (c : ℝ) {m : E} {ξ : ℝ × ℝ → E} (hξ : Differentiable ℝ ξ) :
+/-- The weighted jet norm is absolutely homogeneous in the pair of the anchor and the map. -/
+theorem weightedJetENorm_smul (c : ℝ) (m : E) (ξ : ℝ × ℝ → E) :
     weightedJetENorm r μ w (c • m) (c • ξ) = ‖c‖ₑ * weightedJetENorm r μ w m ξ := by
   have h₁ : (fun z ↦ w z.1 • ((c • ξ) z - c • m)) = c • fun z ↦ w z.1 • (ξ z - m) := by
     funext z; simp only [Pi.smul_apply, ← smul_sub]; rw [smul_comm]
   have h₂ : ∀ v : ℝ × ℝ, (fun z ↦ w z.1 • fderiv ℝ (c • ξ) z v) =
       c • fun z ↦ w z.1 • fderiv ℝ ξ z v := by
     intro v; funext z
-    simp [fderiv_const_smul (hξ z), smul_comm c]
+    simp [fderiv_const_smul_field, smul_comm c]
   simp only [weightedJetENorm_def, h₁, h₂, eLpNorm_const_smul, mul_add]
 
 end WeightedJet
@@ -171,18 +175,22 @@ def neckMean (L : ℝ) (ξ : ℝ × ℝ → E) : E :=
   TauCeti.StripSobolev.sliceAverage ξ (L / 2, 0)
 
 theorem neckMean_def (L : ℝ) (ξ : ℝ × ℝ → E) :
-    neckMean L ξ = ∫ t in (0 : ℝ)..1, ξ (L / 2, t) :=
-  TauCeti.StripSobolev.sliceAverage_apply ξ _
+    neckMean L ξ = TauCeti.StripSobolev.sliceAverage ξ (L / 2, 0) :=
+  (rfl)
 
-theorem neckMean_add (L : ℝ) {ξ η : ℝ × ℝ → E} (hξ : Continuous ξ) (hη : Continuous η) :
+theorem neckMean_eq_integral (L : ℝ) (ξ : ℝ × ℝ → E) :
+    neckMean L ξ = ∫ t in (0 : ℝ)..1, ξ (L / 2, t) := by
+  rw [neckMean_def, TauCeti.StripSobolev.sliceAverage_apply]
+
+theorem neckMean_add (L : ℝ) {ξ η : ℝ × ℝ → E}
+    (hξ : IntervalIntegrable (fun t ↦ ξ (L / 2, t)) volume 0 1)
+    (hη : IntervalIntegrable (fun t ↦ η (L / 2, t)) volume 0 1) :
     neckMean L (ξ + η) = neckMean L ξ + neckMean L η := by
-  simp only [neckMean_def, Pi.add_apply]
-  exact intervalIntegral.integral_add
-    ((hξ.comp (Continuous.prodMk_right _)).intervalIntegrable _ _)
-    ((hη.comp (Continuous.prodMk_right _)).intervalIntegrable _ _)
+  simp only [neckMean_eq_integral, Pi.add_apply]
+  exact intervalIntegral.integral_add hξ hη
 
 theorem neckMean_smul (L c : ℝ) (ξ : ℝ × ℝ → E) : neckMean L (c • ξ) = c • neckMean L ξ := by
-  rw [neckMean, TauCeti.StripSobolev.sliceAverage_smul, Pi.smul_apply, neckMean]
+  rw [neckMean_def, TauCeti.StripSobolev.sliceAverage_smul, Pi.smul_apply, neckMean_def]
 
 @[simp]
 theorem neckMean_zero (L : ℝ) : neckMean L (0 : ℝ × ℝ → E) = 0 := by
@@ -214,50 +222,55 @@ theorem weightedJetENorm_le_anchoredNeckENorm (ξ : ℝ × ℝ → E) :
 theorem anchoredNeckENorm_zero : anchoredNeckENorm r δ L (0 : ℝ × ℝ → E) = 0 := by
   simp [anchoredNeckENorm_def]
 
-theorem anchoredNeckENorm_add_le (hr : 1 ≤ r) {ξ η : ℝ × ℝ → E} (hξ : Differentiable ℝ ξ)
-    (hη : Differentiable ℝ η) :
+/-- The anchored neck norm is subadditive, for `1 ≤ r` and maps that are differentiable almost
+everywhere on the neck and integrable on its middle circle. -/
+theorem anchoredNeckENorm_add_le (hr : 1 ≤ r) {ξ η : ℝ × ℝ → E}
+    (hξ : ∀ᵐ z ∂neckMeasure L, DifferentiableAt ℝ ξ z)
+    (hη : ∀ᵐ z ∂neckMeasure L, DifferentiableAt ℝ η z)
+    (hξ' : IntervalIntegrable (fun t ↦ ξ (L / 2, t)) volume 0 1)
+    (hη' : IntervalIntegrable (fun t ↦ η (L / 2, t)) volume 0 1) :
     anchoredNeckENorm r δ L (ξ + η) ≤ anchoredNeckENorm r δ L ξ + anchoredNeckENorm r δ L η := by
-  rw [anchoredNeckENorm_def, neckMean_add L hξ.continuous hη.continuous]
+  rw [anchoredNeckENorm_def, neckMean_add L hξ' hη']
   calc _ ≤ (‖neckMean L ξ‖ₑ + ‖neckMean L η‖ₑ) +
         (weightedJetENorm r (neckMeasure L) (neckWeight δ L) (neckMean L ξ) ξ +
           weightedJetENorm r (neckMeasure L) (neckWeight δ L) (neckMean L η) η) :=
         add_le_add (eNorm_add_le _ _) (weightedJetENorm_add_le hr hξ hη)
     _ = _ := by rw [anchoredNeckENorm_def, anchoredNeckENorm_def]; ring
 
-theorem anchoredNeckENorm_smul (c : ℝ) {ξ : ℝ × ℝ → E} (hξ : Differentiable ℝ ξ) :
+theorem anchoredNeckENorm_smul (c : ℝ) (ξ : ℝ × ℝ → E) :
     anchoredNeckENorm r δ L (c • ξ) = ‖c‖ₑ * anchoredNeckENorm r δ L ξ := by
-  rw [anchoredNeckENorm_def, neckMean_smul, weightedJetENorm_smul c hξ, eNorm_smul,
+  rw [anchoredNeckENorm_def, neckMean_smul, weightedJetENorm_smul, eNorm_smul,
     anchoredNeckENorm_def, mul_add]
+
+variable (E δ L) in
+/-- For `1 ≤ r`, the anchored neck norm is subadditive and absolutely homogeneous on the
+differentiable maps. -/
+theorem isENNRealSeminormOn_anchoredNeckENorm (hr : 1 ≤ r) :
+    IsENNRealSeminormOn (differentiableSubmodule ℝ (ℝ × ℝ) E) (anchoredNeckENorm r δ L) where
+  add_le ξ hξ η hη := by
+    rw [mem_differentiableSubmodule] at hξ hη
+    exact anchoredNeckENorm_add_le hr (.of_forall hξ) (.of_forall hη)
+      ((hξ.continuous.comp (Continuous.prodMk_right _)).intervalIntegrable _ _)
+      ((hη.continuous.comp (Continuous.prodMk_right _)).intervalIntegrable _ _)
+  smul c ξ _ := anchoredNeckENorm_smul c ξ
 
 variable (E r δ L) in
 /-- The differentiable maps whose anchored neck norm is finite, a submodule for `1 ≤ r`. -/
-def anchoredNeckSpace [Fact (1 ≤ r)] : Submodule ℝ (ℝ × ℝ → E) where
-  carrier := {ξ | Differentiable ℝ ξ ∧ anchoredNeckENorm r δ L ξ ≠ ∞}
-  add_mem' {ξ η} hξ hη := ⟨hξ.1.add hη.1, ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hξ.2, hη.2⟩)
-    (anchoredNeckENorm_add_le Fact.out hξ.1 hη.1)⟩
-  zero_mem' := ⟨differentiable_const 0, by simp⟩
-  smul_mem' c ξ hξ := ⟨hξ.1.const_smul c, by
-    rw [anchoredNeckENorm_smul c hξ.1]; exact ENNReal.mul_ne_top eNorm_ne_top hξ.2⟩
+def anchoredNeckSpace [Fact (1 ≤ r)] : Submodule ℝ (ℝ × ℝ → E) :=
+  (isENNRealSeminormOn_anchoredNeckENorm E δ L (Fact.out : 1 ≤ r)).finiteSubmodule
 
 theorem mem_anchoredNeckSpace_iff [Fact (1 ≤ r)] {ξ : ℝ × ℝ → E} :
-    ξ ∈ anchoredNeckSpace E r δ L ↔ Differentiable ℝ ξ ∧ anchoredNeckENorm r δ L ξ ≠ ∞ :=
-  Iff.rfl
+    ξ ∈ anchoredNeckSpace E r δ L ↔ Differentiable ℝ ξ ∧ anchoredNeckENorm r δ L ξ ≠ ∞ := by
+  simp [anchoredNeckSpace, IsENNRealSeminormOn.mem_finiteSubmodule_iff]
 
 variable (r δ L) in
 /-- The anchored neck norm as a seminorm on the maps where it is finite. -/
 def anchoredNeckSeminorm [Fact (1 ≤ r)] : Seminorm ℝ (anchoredNeckSpace E r δ L) :=
-  Seminorm.of (fun ξ ↦ (anchoredNeckENorm r δ L (ξ : ℝ × ℝ → E)).toReal)
-    (fun ξ η ↦ by
-      rw [Submodule.coe_add, ← ENNReal.toReal_add ξ.property.2 η.property.2]
-      exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨ξ.property.2, η.property.2⟩)
-        (anchoredNeckENorm_add_le Fact.out ξ.property.1 η.property.1))
-    (fun c ξ ↦ by
-      rw [Submodule.coe_smul, anchoredNeckENorm_smul c ξ.property.1, ENNReal.toReal_mul,
-        toReal_eNorm])
+  (isENNRealSeminormOn_anchoredNeckENorm E δ L (Fact.out : 1 ≤ r)).seminorm
 
 theorem anchoredNeckSeminorm_apply [Fact (1 ≤ r)] (ξ : anchoredNeckSpace E r δ L) :
     anchoredNeckSeminorm r δ L ξ = (anchoredNeckENorm r δ L (ξ : ℝ × ℝ → E)).toReal :=
-  (rfl)
+  IsENNRealSeminormOn.seminorm_apply _ ξ
 
 /-! ### One-forms on the neck -/
 
@@ -290,35 +303,31 @@ theorem neckFormENorm_smul (c : ℝ) (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] 
     funext z; simp [smul_comm c]
   rw [neckFormENorm_def, h, eLpNorm_const_smul, neckFormENorm_def]
 
+variable (E δ L) in
+/-- For `1 ≤ r`, the weighted neck norm of one-forms is subadditive and absolutely
+homogeneous. -/
+theorem isENNRealSeminormOn_neckFormENorm (hr : 1 ≤ r) :
+    IsENNRealSeminormOn (⊤ : Submodule ℝ (ℝ × ℝ → (ℝ × ℝ →L[ℝ] E))) (neckFormENorm r δ L) where
+  add_le η _ η' _ := neckFormENorm_add_le hr η η'
+  smul c η _ := neckFormENorm_smul c η
+
 variable (E r δ L) in
 /-- The one-forms whose weighted neck norm is finite, a submodule for `1 ≤ r`. -/
-def neckFormSpace [Fact (1 ≤ r)] : Submodule ℝ (ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) where
-  carrier := {η | neckFormENorm r δ L η ≠ ∞}
-  add_mem' {η η'} hη hη' := ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hη, hη'⟩)
-    (neckFormENorm_add_le Fact.out η η')
-  zero_mem' := by simp
-  smul_mem' c η hη := by
-    simp only [Set.mem_ofPred_eq, neckFormENorm_smul]
-    exact ENNReal.mul_ne_top eNorm_ne_top hη
+def neckFormSpace [Fact (1 ≤ r)] : Submodule ℝ (ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)) :=
+  (isENNRealSeminormOn_neckFormENorm E δ L (Fact.out : 1 ≤ r)).finiteSubmodule
 
 theorem mem_neckFormSpace_iff [Fact (1 ≤ r)] {η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E)} :
-    η ∈ neckFormSpace E r δ L ↔ neckFormENorm r δ L η ≠ ∞ :=
-  Iff.rfl
+    η ∈ neckFormSpace E r δ L ↔ neckFormENorm r δ L η ≠ ∞ := by
+  simp [neckFormSpace, IsENNRealSeminormOn.mem_finiteSubmodule_iff]
 
 variable (r δ L) in
 /-- The weighted neck norm of one-forms as a seminorm on the one-forms where it is finite. -/
 def neckFormSeminorm [Fact (1 ≤ r)] : Seminorm ℝ (neckFormSpace E r δ L) :=
-  Seminorm.of (fun η ↦ (neckFormENorm r δ L (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E))).toReal)
-    (fun η η' ↦ by
-      rw [Submodule.coe_add, ← ENNReal.toReal_add η.property η'.property]
-      exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨η.property, η'.property⟩)
-        (neckFormENorm_add_le Fact.out _ _))
-    (fun c η ↦ by
-      rw [Submodule.coe_smul, neckFormENorm_smul, ENNReal.toReal_mul, toReal_eNorm])
+  (isENNRealSeminormOn_neckFormENorm E δ L (Fact.out : 1 ≤ r)).seminorm
 
 theorem neckFormSeminorm_apply [Fact (1 ≤ r)] (η : neckFormSpace E r δ L) :
     neckFormSeminorm r δ L η = (neckFormENorm r δ L (η : ℝ × ℝ → (ℝ × ℝ →L[ℝ] E))).toReal :=
-  (rfl)
+  IsENNRealSeminormOn.seminorm_apply _ η
 
 /-! ### The end and the node -/
 
@@ -353,8 +362,11 @@ theorem weightedJetENorm_le_anchoredEndENorm (ξ₀ : E) (ξ : ℝ × ℝ → E)
 theorem anchoredEndENorm_zero : anchoredEndENorm r δ (0 : E) 0 = 0 := by
   simp [anchoredEndENorm_def]
 
+/-- The anchored end norm is subadditive, for `1 ≤ r` and maps that are differentiable almost
+everywhere on the end. -/
 theorem anchoredEndENorm_add_le (hr : 1 ≤ r) (ξ₀ η₀ : E) {ξ η : ℝ × ℝ → E}
-    (hξ : Differentiable ℝ ξ) (hη : Differentiable ℝ η) :
+    (hξ : ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ ξ z)
+    (hη : ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ η z) :
     anchoredEndENorm r δ (ξ₀ + η₀) (ξ + η) ≤
       anchoredEndENorm r δ ξ₀ ξ + anchoredEndENorm r δ η₀ η := by
   calc _ ≤ (‖ξ₀‖ₑ + ‖η₀‖ₑ) +
@@ -363,45 +375,41 @@ theorem anchoredEndENorm_add_le (hr : 1 ≤ r) (ξ₀ η₀ : E) {ξ η : ℝ ×
         add_le_add (eNorm_add_le _ _) (weightedJetENorm_add_le hr hξ hη)
     _ = _ := by rw [anchoredEndENorm_def, anchoredEndENorm_def]; ring
 
-theorem anchoredEndENorm_smul (c : ℝ) (ξ₀ : E) {ξ : ℝ × ℝ → E} (hξ : Differentiable ℝ ξ) :
+theorem anchoredEndENorm_smul (c : ℝ) (ξ₀ : E) (ξ : ℝ × ℝ → E) :
     anchoredEndENorm r δ (c • ξ₀) (c • ξ) = ‖c‖ₑ * anchoredEndENorm r δ ξ₀ ξ := by
-  rw [anchoredEndENorm_def, weightedJetENorm_smul c hξ, eNorm_smul, anchoredEndENorm_def, mul_add]
+  rw [anchoredEndENorm_def, weightedJetENorm_smul, eNorm_smul, anchoredEndENorm_def, mul_add]
+
+variable (E δ) in
+/-- For `1 ≤ r`, the anchored end norm is subadditive and absolutely homogeneous on the pairs
+of an anchor value and a differentiable map. -/
+theorem isENNRealSeminormOn_anchoredEndENorm (hr : 1 ≤ r) :
+    IsENNRealSeminormOn ((⊤ : Submodule ℝ E).prod (differentiableSubmodule ℝ (ℝ × ℝ) E))
+      (fun x ↦ anchoredEndENorm r δ x.1 x.2) where
+  add_le x hx y hy := by
+    simp only [Submodule.mem_prod, mem_differentiableSubmodule] at hx hy
+    exact anchoredEndENorm_add_le hr _ _ (.of_forall hx.2) (.of_forall hy.2)
+  smul c x _ := anchoredEndENorm_smul c x.1 x.2
 
 variable (E r δ) in
 /-- The pairs `(ξ₀, ξ)` of an anchor value and a differentiable map whose anchored end norm is
 finite, a submodule for `1 ≤ r`. -/
-def anchoredEndSpace [Fact (1 ≤ r)] : Submodule ℝ (E × (ℝ × ℝ → E)) where
-  carrier := {x | Differentiable ℝ x.2 ∧ anchoredEndENorm r δ x.1 x.2 ≠ ∞}
-  add_mem' {x y} hx hy := ⟨hx.1.add hy.1, ne_top_of_le_ne_top
-    (ENNReal.add_ne_top.2 ⟨hx.2, hy.2⟩) (anchoredEndENorm_add_le Fact.out _ _ hx.1 hy.1)⟩
-  zero_mem' := ⟨differentiable_const 0, by simp⟩
-  smul_mem' c x hx := ⟨hx.1.const_smul c, by
-    simp only [Prod.smul_fst, Prod.smul_snd]
-    rw [anchoredEndENorm_smul c _ hx.1]; exact ENNReal.mul_ne_top eNorm_ne_top hx.2⟩
+def anchoredEndSpace [Fact (1 ≤ r)] : Submodule ℝ (E × (ℝ × ℝ → E)) :=
+  (isENNRealSeminormOn_anchoredEndENorm E δ (Fact.out : 1 ≤ r)).finiteSubmodule
 
 theorem mem_anchoredEndSpace_iff [Fact (1 ≤ r)] {x : E × (ℝ × ℝ → E)} :
-    x ∈ anchoredEndSpace E r δ ↔ Differentiable ℝ x.2 ∧ anchoredEndENorm r δ x.1 x.2 ≠ ∞ :=
-  Iff.rfl
+    x ∈ anchoredEndSpace E r δ ↔ Differentiable ℝ x.2 ∧ anchoredEndENorm r δ x.1 x.2 ≠ ∞ := by
+  simp [anchoredEndSpace, IsENNRealSeminormOn.mem_finiteSubmodule_iff]
 
 variable (r δ) in
 /-- The anchored end norm as a seminorm on the pairs of an anchor value and a map where it is
 finite. -/
 def anchoredEndSeminorm [Fact (1 ≤ r)] : Seminorm ℝ (anchoredEndSpace E r δ) :=
-  Seminorm.of
-    (fun x ↦ (anchoredEndENorm r δ (x : E × (ℝ × ℝ → E)).1 (x : E × (ℝ × ℝ → E)).2).toReal)
-    (fun x y ↦ by
-      rw [Submodule.coe_add, Prod.fst_add, Prod.snd_add,
-        ← ENNReal.toReal_add x.property.2 y.property.2]
-      exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨x.property.2, y.property.2⟩)
-        (anchoredEndENorm_add_le Fact.out _ _ x.property.1 y.property.1))
-    (fun c x ↦ by
-      rw [Submodule.coe_smul, Prod.smul_fst, Prod.smul_snd, anchoredEndENorm_smul c _ x.property.1,
-        ENNReal.toReal_mul, toReal_eNorm])
+  (isENNRealSeminormOn_anchoredEndENorm E δ (Fact.out : 1 ≤ r)).seminorm
 
 theorem anchoredEndSeminorm_apply [Fact (1 ≤ r)] (x : anchoredEndSpace E r δ) :
     anchoredEndSeminorm r δ x =
       (anchoredEndENorm r δ (x : E × (ℝ × ℝ → E)).1 (x : E × (ℝ × ℝ → E)).2).toReal :=
-  (rfl)
+  IsENNRealSeminormOn.seminorm_apply _ x
 
 variable (r δ) in
 /-- The anchored norm at a node, two ends `ξ₁` and `ξ₂` with the weight `e^{δ s}` that share the
@@ -436,9 +444,13 @@ theorem anchoredEndENorm_le_anchoredNodeENorm_right (ξ₀ : E) (ξ₁ ξ₂ : �
 theorem anchoredNodeENorm_zero : anchoredNodeENorm r δ (0 : E) 0 0 = 0 := by
   simp [anchoredNodeENorm_def]
 
+/-- The anchored node norm is subadditive, for `1 ≤ r` and maps that are differentiable almost
+everywhere on the end. -/
 theorem anchoredNodeENorm_add_le (hr : 1 ≤ r) (ξ₀ η₀ : E) {ξ₁ ξ₂ η₁ η₂ : ℝ × ℝ → E}
-    (hξ₁ : Differentiable ℝ ξ₁) (hξ₂ : Differentiable ℝ ξ₂) (hη₁ : Differentiable ℝ η₁)
-    (hη₂ : Differentiable ℝ η₂) :
+    (hξ₁ : ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ ξ₁ z)
+    (hξ₂ : ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ ξ₂ z)
+    (hη₁ : ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ η₁ z)
+    (hη₂ : ∀ᵐ z ∂cylinderEndMeasure, DifferentiableAt ℝ η₂ z) :
     anchoredNodeENorm r δ (ξ₀ + η₀) (ξ₁ + η₁) (ξ₂ + η₂) ≤
       anchoredNodeENorm r δ ξ₀ ξ₁ ξ₂ + anchoredNodeENorm r δ η₀ η₁ η₂ := by
   rw [anchoredNodeENorm_eq_anchoredEndENorm_add]
@@ -450,50 +462,43 @@ theorem anchoredNodeENorm_add_le (hr : 1 ≤ r) (ξ₀ η₀ : E) {ξ₁ ξ₂ �
       rw [anchoredNodeENorm_eq_anchoredEndENorm_add, anchoredNodeENorm_eq_anchoredEndENorm_add]
       ring
 
-theorem anchoredNodeENorm_smul (c : ℝ) (ξ₀ : E) {ξ₁ ξ₂ : ℝ × ℝ → E} (hξ₁ : Differentiable ℝ ξ₁)
-    (hξ₂ : Differentiable ℝ ξ₂) :
+theorem anchoredNodeENorm_smul (c : ℝ) (ξ₀ : E) (ξ₁ ξ₂ : ℝ × ℝ → E) :
     anchoredNodeENorm r δ (c • ξ₀) (c • ξ₁) (c • ξ₂) = ‖c‖ₑ * anchoredNodeENorm r δ ξ₀ ξ₁ ξ₂ := by
-  rw [anchoredNodeENorm_eq_anchoredEndENorm_add, anchoredEndENorm_smul c _ hξ₁,
-    weightedJetENorm_smul c hξ₂, anchoredNodeENorm_eq_anchoredEndENorm_add, mul_add]
+  rw [anchoredNodeENorm_eq_anchoredEndENorm_add, anchoredEndENorm_smul,
+    weightedJetENorm_smul, anchoredNodeENorm_eq_anchoredEndENorm_add, mul_add]
+
+variable (E δ) in
+/-- For `1 ≤ r`, the anchored node norm is subadditive and absolutely homogeneous on the triples
+of a shared anchor value and two differentiable maps. -/
+theorem isENNRealSeminormOn_anchoredNodeENorm (hr : 1 ≤ r) :
+    IsENNRealSeminormOn ((⊤ : Submodule ℝ E).prod ((differentiableSubmodule ℝ (ℝ × ℝ) E).prod
+      (differentiableSubmodule ℝ (ℝ × ℝ) E))) (fun x ↦ anchoredNodeENorm r δ x.1 x.2.1 x.2.2) where
+  add_le x hx y hy := by
+    simp only [Submodule.mem_prod, mem_differentiableSubmodule] at hx hy
+    exact anchoredNodeENorm_add_le hr _ _ (.of_forall hx.2.1) (.of_forall hx.2.2)
+      (.of_forall hy.2.1) (.of_forall hy.2.2)
+  smul c x _ := anchoredNodeENorm_smul c x.1 x.2.1 x.2.2
 
 variable (E r δ) in
 /-- The triples `(ξ₀, ξ₁, ξ₂)` of a shared anchor value and two differentiable maps whose
 anchored node norm is finite, a submodule for `1 ≤ r`. -/
-def anchoredNodeSpace [Fact (1 ≤ r)] : Submodule ℝ (E × (ℝ × ℝ → E) × (ℝ × ℝ → E)) where
-  carrier := {x | Differentiable ℝ x.2.1 ∧ Differentiable ℝ x.2.2 ∧
-    anchoredNodeENorm r δ x.1 x.2.1 x.2.2 ≠ ∞}
-  add_mem' {x y} hx hy := ⟨hx.1.add hy.1, hx.2.1.add hy.2.1, ne_top_of_le_ne_top
-    (ENNReal.add_ne_top.2 ⟨hx.2.2, hy.2.2⟩)
-    (anchoredNodeENorm_add_le Fact.out _ _ hx.1 hx.2.1 hy.1 hy.2.1)⟩
-  zero_mem' := ⟨differentiable_const 0, differentiable_const 0, by simp⟩
-  smul_mem' c x hx := ⟨hx.1.const_smul c, hx.2.1.const_smul c, by
-    simp only [Prod.smul_fst, Prod.smul_snd]
-    rw [anchoredNodeENorm_smul c _ hx.1 hx.2.1]; exact ENNReal.mul_ne_top eNorm_ne_top hx.2.2⟩
+def anchoredNodeSpace [Fact (1 ≤ r)] : Submodule ℝ (E × (ℝ × ℝ → E) × (ℝ × ℝ → E)) :=
+  (isENNRealSeminormOn_anchoredNodeENorm E δ (Fact.out : 1 ≤ r)).finiteSubmodule
 
 theorem mem_anchoredNodeSpace_iff [Fact (1 ≤ r)] {x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)} :
     x ∈ anchoredNodeSpace E r δ ↔ Differentiable ℝ x.2.1 ∧ Differentiable ℝ x.2.2 ∧
-      anchoredNodeENorm r δ x.1 x.2.1 x.2.2 ≠ ∞ :=
-  Iff.rfl
+      anchoredNodeENorm r δ x.1 x.2.1 x.2.2 ≠ ∞ := by
+  simp [anchoredNodeSpace, IsENNRealSeminormOn.mem_finiteSubmodule_iff, and_assoc]
 
 variable (r δ) in
 /-- The anchored node norm as a seminorm on the triples where it is finite. -/
 def anchoredNodeSeminorm [Fact (1 ≤ r)] : Seminorm ℝ (anchoredNodeSpace E r δ) :=
-  Seminorm.of (fun x ↦ (anchoredNodeENorm r δ (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1
-      (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1 (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2).toReal)
-    (fun x y ↦ by
-      rw [Submodule.coe_add, Prod.fst_add, Prod.snd_add, Prod.fst_add, Prod.snd_add,
-        ← ENNReal.toReal_add x.property.2.2 y.property.2.2]
-      exact ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨x.property.2.2, y.property.2.2⟩)
-        (anchoredNodeENorm_add_le Fact.out _ _ x.property.1 x.property.2.1 y.property.1
-          y.property.2.1))
-    (fun c x ↦ by
-      rw [Submodule.coe_smul, Prod.smul_fst, Prod.smul_snd, Prod.smul_fst, Prod.smul_snd,
-        anchoredNodeENorm_smul c _ x.property.1 x.property.2.1, ENNReal.toReal_mul, toReal_eNorm])
+  (isENNRealSeminormOn_anchoredNodeENorm E δ (Fact.out : 1 ≤ r)).seminorm
 
 theorem anchoredNodeSeminorm_apply [Fact (1 ≤ r)] (x : anchoredNodeSpace E r δ) :
     anchoredNodeSeminorm r δ x = (anchoredNodeENorm r δ (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).1
       (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.1 (x : E × (ℝ × ℝ → E) × (ℝ × ℝ → E)).2.2).toReal :=
-  (rfl)
+  IsENNRealSeminormOn.seminorm_apply _ x
 
 end SymplecticGeometry
 
