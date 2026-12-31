@@ -294,7 +294,7 @@ theorem IsGluingTower.mem_chainOrbits_of_runsAlongBrokenTrajectory
   suffices key : ∃ β ∈ Ioo (f q₂) (f q₁), ∃ z ∈ D.chainOrbits c, z ∈ φ.orbit (L β) by
     obtain ⟨β, hβ, z, hz, hzo⟩ := key
     obtain ⟨t', rfl⟩ := (Flow.mem_orbit_iff _).1 hzo
-    obtain ⟨t, ht⟩ := (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hne
+    obtain ⟨t, ht⟩ := (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf
       hy.1 hβ).exists
     have hLβ : L β = φ t (L (lv i)) := by
       rw [← ht]

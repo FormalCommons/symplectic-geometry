@@ -251,14 +251,12 @@ theorem isCompatibleChartIsoFamily_chartIso (h : 𝒜.IsLocallyOrientable) :
     Iso.hom_inv_id_map_assoc, Iso.hom_inv_id_map, Category.comp_id]
   -- move the chart isomorphisms of `𝒜` past the identifications of iterated pullbacks, and
   -- replace them at `σ J` by those at `σ I` through `hC`
-  have hn₁ := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-    (φ.ofHom_subtypeVal_comp_regZeroSetMap hIJ).symm).inv.naturality
-    (𝒜.virtualOrientationSheafChartIso k h (φ.index J)).hom
-  have hn₂ := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-    (φ.ofHom_sliceMap_comp_regZeroSetSliceFootprint hIJ)).hom.naturality
-    (𝒜.virtualOrientationSheafChartIso k h (φ.index I)).hom
-  simp only [Functor.comp_map] at hn₁ hn₂
-  rw [reassoc_of% hn₁, ← Functor.map_comp_assoc, hC, Functor.map_comp_assoc, hn₂]
+  rw [Sheaf.pullbackCompIsoOfComm_inv_naturality_assoc
+      (φ.ofHom_subtypeVal_comp_regZeroSetMap hIJ).symm
+      (𝒜.virtualOrientationSheafChartIso k h (φ.index J)).hom,
+    ← Functor.map_comp_assoc, hC, Functor.map_comp_assoc,
+    Sheaf.pullbackCompIsoOfComm_hom_naturality (φ.ofHom_sliceMap_comp_regZeroSetSliceFootprint hIJ)
+      (𝒜.virtualOrientationSheafChartIso k h (φ.index I)).hom]
   simp only [← Category.assoc]
   congr 1
   -- what is left is a coherence of the identifications of iterated pullbacks of `𝔬_X`, checked
@@ -347,14 +345,12 @@ def ofIsLocalHomeomorph (hφ : ∀ I, IsLocalHomeomorph (φ I))
         (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₀.regZeroSetSliceFootprint h))).map
           (𝒜₀.regZeroSetOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜₀ I) (hψ I)
             (hφ I)).hom =
-      (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+      (Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (ofHom (s h))).hom.app
           ((Sheaf.pullback (ModuleCat.{w} k)
             (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
             (𝒜.regZeroSetOrientationSheaf k J)) ≫
-        (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        (sheafCompose _ 𝕆[k, E] I J).map
           ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) (hw h)).hom.app
               (𝒜.regZeroSetOrientationSheaf k J) ≫
             (Sheaf.pullback (ModuleCat.{w} k)

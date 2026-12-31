@@ -186,13 +186,15 @@ theorem lt_of_mem_stableSet_of_ne_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) �
     hf.continuous.continuousAt hz hne
 
 /-- **A trajectory between two distinct points crosses each intermediate level once.** The orbit
-of a point `z` that runs from `a` to `b ≠ a` under the negative gradient flow of `f` meets the
-level `{f = c}`, for each `c` with `f b < c < f a`, at exactly one time. -/
+of a point `z` that runs from `a` to `b` under the negative gradient flow of `f` meets the
+level `{f = c}`, for each `c` with `f b < c < f a`, at exactly one time. Such
+a `c` exists only if `a ≠ b`. -/
 theorem existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
     (hc : f b < c ∧ c < f a) :
     ∃! t : ℝ, f (negGradientFlow g hf t z) = c :=
+  have hab : a ≠ b := ne_of_apply_ne f (hc.1.trans hc.2).ne'
   Flow.existsUnique_apply_flow_eq_of_mem_unstableSet_inter_stableSet
     (hf.continuous.comp ((negGradientFlow g hf).continuous_eval_const _))
     hf.continuous.continuousAt hf.continuous.continuousAt
@@ -212,47 +214,49 @@ theorem isProperMap_negGradientFlow_restrict_pair (hf : ContMDiff 𝓘(ℝ, E) �
       (negGradientFlow g hf).stableSet b) :
       ∃ t, f (negGradientFlow g hf t z) = (f a + f b) / 2 := by
     have h := mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
-    exact (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+    exact (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
       ⟨by linarith [h.1, h.2], by linarith [h.1, h.2]⟩).exists
   exact Flow.isProperMap_restrict_pair
     ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
     hf.continuous.continuousOn
     (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz) hex
 
-/-- **Unparametrized trajectories are a level slice.** For distinct points `a` and `b` and a value
+/-- **Unparametrized trajectories are a level slice.** For points `a` and `b` and a value
 `c` with `f b < c < f a`, the space of unparametrized trajectories from `a` to `b` of the negative
 gradient flow of `f` is homeomorphic to the level slice `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}`, by a
 homeomorphism whose inverse sends a point of the slice to its orbit class. -/
 theorem exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b) (hc : f b < c ∧ c < f a) :
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hc : f b < c ∧ c < f a) :
     ∃ e : Quotient (Flow.connectingOrbitSetoid (negGradientFlow g hf) a b) ≃ₜ
         ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
           {x | f x = c}),
       ∀ y, e.symm y = Quotient.mk _ ⟨y.val, y.property.1⟩ :=
+  have hab : a ≠ b := ne_of_apply_ne f (hc.1.trans hc.2).ne'
   ⟨_, Flow.orbitQuotientHomeomorphLevelSlice_symm_apply
     ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
     hf.continuous.continuousOn
     (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
-    fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+    fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
       hc).exists⟩
 
-/-- **Following the flow is a bijection between level slices of trajectories.** For `a ≠ b` and
+/-- **Following the flow is a bijection between level slices of trajectories.** For
 two values `c`, `c'` strictly between `f b` and `f a`, sending a point of
 `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` to the point of its orbit under the negative gradient flow on the level
 `{f = c'}` is a bijection onto `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c'}`. -/
 theorem bijOn_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    (hab : a ≠ b) {c' : ℝ} (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a) :
+    {c' : ℝ} (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a) :
     BijOn (fun x ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' x) x)
       ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
         {x | f x = c})
       ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
         {x | f x = c'}) :=
+  have hab : a ≠ b := ne_of_apply_ne f (hc.1.trans hc.2).ne'
   Flow.bijOn_flow_levelCrossingTime
     ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
     (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
-    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
       hc).exists)
-    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
       hc').exists)
 
 /-! ### Following the flow between two level slices -/
@@ -264,14 +268,14 @@ variable {F F' H H' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedA
   {J : ModelWithCorners ℝ F' H'} {n : ℕ∞} {c' : ℝ}
 
 /-- **A trajectory crosses each level between its ends once and transversally.** Let `z` be a
-point whose orbit under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and
+point whose orbit under the negative gradient flow `φ` of `f` runs from `a` to `b`, and
 `f b < c' < f a`. Then the orbit of each point near `z` meets the level `{f = c'}` at most once,
 the orbit of `z` meets it, and `df_x (-∇f x) < 0` at the crossing point
 `x = φ (Flow.levelCrossingTime φ f c' z) z`. These are the hypotheses on the level that the
 general results on the crossing time, such as `TauCeti.contMDiffAt_flow_levelCrossingTime` and
 `TauCeti.mvfderiv_levelCrossingTime_apply`, ask for at `z`. -/
 theorem eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
     (hc' : f b < c' ∧ c' < f a) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -282,19 +286,20 @@ theorem eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow
           (-mgradient 𝓘(ℝ, E) f
             (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z)) <
         0 :=
+  have hab : a ≠ b := ne_of_apply_ne f (hc'.1.trans hc'.2).ne'
   -- `z` is not critical, and the crossing point lies on the same trajectory.
   ⟨eventually_subsingleton_negGradientFlow_eq g hf
       (notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz) c',
-    (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists,
+    (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz hc').exists,
     mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf
       hab ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b _ hz)⟩
 
 /-- **Flowing to a level is smooth near a trajectory.** Let `f` be `C^(n+1)`, `1 ≤ n`, and `z` a
-point whose orbit under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`. For
+point whose orbit under the negative gradient flow `φ` of `f` runs from `a` to `b`. For
 `f b < c' < f a`, the map `y ↦ φ (Flow.levelCrossingTime φ f c' y) y` of `M`, which follows each
 orbit to the level `{f = c'}`, is `C^n` at `z`. -/
 theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) (hab : a ≠ b)
+    (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
     (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
     (hc' : f b < c' ∧ c' < f a) :
     ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n
@@ -303,17 +308,16 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
   obtain ⟨huniq, hx, hgv⟩ :=
-    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hab hz hc'
+    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hz hc'
   exact contMDiffAt_flow_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     huniq hx ((hfn.of_le le_self_add) _) hgv.ne
 
 /-- **The kernel of the derivative of the map to a level.** Let `z` be a point whose orbit under
-the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`. Then the
+the negative gradient flow `φ` of `f` runs from `a` to `b`, and `f b < c' < f a`. Then the
 derivative at `z` of `y ↦ φ (Flow.levelCrossingTime φ f c' y) y` has kernel the line spanned by
 the velocity `-∇f z`. -/
 theorem ker_mfderiv_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    (hab : a ≠ b)
     (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
     (hc' : f b < c' ∧ c' < f a) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -323,19 +327,18 @@ theorem ker_mfderiv_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
   obtain ⟨huniq, hx, hgv⟩ :=
-    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hab hz hc'
+    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hz hc'
   rw [← Pi.neg_apply]
   exact ker_mfderiv_flow_levelCrossingTime (contMDiff_neg_mgradient_one hf) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     huniq hx ((hf.of_le one_le_two) _) hgv.ne
 
 /-- **The derivative of the map to a level.** Let `z` be a point whose orbit under the negative
-gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`; write
+gradient flow `φ` of `f` runs from `a` to `b`, and `f b < c' < f a`; write
 `τ = Flow.levelCrossingTime φ f c'` and `T = τ z`. Then the derivative at `z` of
 `y ↦ φ (τ y) y` sends `u` to `dτ u • (-∇f) + Dφ_T u`, with `-∇f` taken at the crossing point
 `φ T z`. -/
 theorem mfderiv_negGradientFlow_levelCrossingTime_apply (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    (hab : a ≠ b)
     (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
     (hc' : f b < c' ∧ c' < f a) (u : TangentSpace 𝓘(ℝ, E) z) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -350,18 +353,18 @@ theorem mfderiv_negGradientFlow_levelCrossingTime_apply (hf : ContMDiff 𝓘(ℝ
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
   obtain ⟨huniq, hx, hgv⟩ :=
-    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hab hz hc'
+    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hz hc'
   rw [← Pi.neg_apply (f := mgradient 𝓘(ℝ, E) f)]
   exact mfderiv_flow_levelCrossingTime_apply (contMDiff_neg_mgradient_one hf) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     huniq hx ((hf.of_le one_le_two) _) hgv.ne u
 
 /-- **The time to a level decreases at unit rate along the flow.** Let `z` be a point whose orbit
-under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`.
+under the negative gradient flow `φ` of `f` runs from `a` to `b`, and `f b < c' < f a`.
 Then the derivative at `z` of the crossing time `Flow.levelCrossingTime φ f c'` in the direction
 of the velocity `-∇f z` is `-1`. -/
 theorem mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
     (hc' : f b < c' ∧ c' < f a) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -370,20 +373,20 @@ theorem mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
   obtain ⟨huniq, hx, hgv⟩ :=
-    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hab hz hc'
+    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hz hc'
   rw [← Pi.neg_apply (f := mgradient 𝓘(ℝ, E) f)]
   exact mvfderiv_levelCrossingTime_apply_self (contMDiff_neg_mgradient_one hf) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     huniq hx ((hf.of_le one_le_two) _) hgv.ne
 
 /-- **The derivative of the time to a level in closed form.** Let `z` be a point whose orbit
-under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`;
+under the negative gradient flow `φ` of `f` runs from `a` to `b`, and `f b < c' < f a`;
 write `τ = Flow.levelCrossingTime φ f c'`, `T = τ z` and `x = φ T z`. Then the derivative of `τ`
 at `z` sends `u` to `-df_x (Dφ_T u) / df_x (-∇f x)`, where the denominator is negative
 (`mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`).
 -/
 theorem mvfderiv_levelCrossingTime_negGradientFlow_apply
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
     (hc' : f b < c' ∧ c' < f a) (u : TangentSpace 𝓘(ℝ, E) z) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -399,7 +402,7 @@ theorem mvfderiv_levelCrossingTime_negGradientFlow_apply
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
   obtain ⟨huniq, hx, hgv⟩ :=
-    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hab hz hc'
+    eventually_subsingleton_and_exists_and_mvfderiv_lt_zero_negGradientFlow g hf hz hc'
   rw [← Pi.neg_apply (f := mgradient 𝓘(ℝ, E) f)]
   exact mvfderiv_levelCrossingTime_apply (contMDiff_neg_mgradient_one hf) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
@@ -419,7 +422,7 @@ theorem levelCrossingTime_negGradientFlow_eq
       hT).symm
 
 /-- **The flow between two level slices is a diffeomorphism.** Let `f` be `C^(n+1)`, `1 ≤ n`,
-`a ≠ b`, and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices
+and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices
 `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` and `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c'}` of the negative gradient flow `φ` of
 `f` any `C^n` manifold structures for which their inclusions into `M` are `C^n` smooth
 embeddings, as `IsMorseSmaleGradient.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`
@@ -432,7 +435,7 @@ homeomorphism is Tau Ceti's `Flow.levelSliceHomeomorph`
 construction from `c'` to `c` (`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph_symm`). -/
 noncomputable def negGradientFlowLevelSliceDiffeomorph
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
-    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
     [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
       {x | f x = c})]
     [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
@@ -447,22 +450,23 @@ noncomputable def negGradientFlowLevelSliceDiffeomorph
         {x | f x = c}) ≃ₘ^n⟮I, J⟯
       ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
         {x | f x = c'}) :=
+  have hab : a ≠ b := ne_of_apply_ne f (hc.1.trans hc.2).ne'
   Flow.levelSliceDiffeomorph ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
     hf.continuous.continuousOn
     (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
-    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
       hc).exists)
-    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
       hc').exists) hι hι'
-    (fun _ hy ↦ contMDiffAt_negGradientFlow_levelCrossingTime g hf hn hfn hab hy.1 hc')
-    (fun _ hy ↦ contMDiffAt_negGradientFlow_levelCrossingTime g hf hn hfn hab hy.1 hc)
+    (fun _ hy ↦ contMDiffAt_negGradientFlow_levelCrossingTime g hf hn hfn hy.1 hc')
+    (fun _ hy ↦ contMDiffAt_negGradientFlow_levelCrossingTime g hf hn hfn hy.1 hc)
 
 /-- The flow diffeomorphism between level slices sends a point of the slice at `c` to the point of
 its orbit on the level `{f = c'}`. -/
 @[simp]
 theorem coe_negGradientFlowLevelSliceDiffeomorph_apply
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
-    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
     [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
       {x | f x = c})]
     [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
@@ -475,7 +479,7 @@ theorem coe_negGradientFlowLevelSliceDiffeomorph_apply
         (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M))
     (y : ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
       {x | f x = c})) :
-    (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι' y : M) =
+    (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hc hc' hι hι' y : M) =
       negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y := by
   rw [negGradientFlowLevelSliceDiffeomorph, Flow.coe_levelSliceDiffeomorph_apply]
 
@@ -483,7 +487,7 @@ theorem coe_negGradientFlowLevelSliceDiffeomorph_apply
 `Flow.levelSliceHomeomorph` for the negative gradient flow. -/
 theorem toHomeomorph_negGradientFlowLevelSliceDiffeomorph
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
-    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
     [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
       {x | f x = c})]
     [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
@@ -494,14 +498,15 @@ theorem toHomeomorph_negGradientFlowLevelSliceDiffeomorph
     (hι' : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
       (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
         (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M)) :
-    (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι').toHomeomorph =
+    (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hc hc' hι hι').toHomeomorph =
       Flow.levelSliceHomeomorph
         ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
         hf.continuous.continuousOn
-        (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
-        (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab
+        (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf
+          (ne_of_apply_ne f (hc.1.trans hc.2).ne') hz)
+        (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf
           hz hc).exists)
-        (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab
+        (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf
           hz hc').exists) := by
   rw [negGradientFlowLevelSliceDiffeomorph, Flow.toHomeomorph_levelSliceDiffeomorph]
 
@@ -509,7 +514,7 @@ theorem toHomeomorph_negGradientFlowLevelSliceDiffeomorph
 flow diffeomorphism from the slice at `c'` to the one at `c`. -/
 theorem negGradientFlowLevelSliceDiffeomorph_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
-    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
     [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
       {x | f x = c})]
     [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
@@ -520,8 +525,8 @@ theorem negGradientFlowLevelSliceDiffeomorph_symm
     (hι' : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
       (Subtype.val : ↥((negGradientFlow g hf).unstableSet a ∩
         (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M)) :
-    (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι').symm =
-      negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc' hc hι' hι := by
+    (negGradientFlowLevelSliceDiffeomorph g hf hn hfn hc hc' hι hι').symm =
+      negGradientFlowLevelSliceDiffeomorph g hf hn hfn hc' hc hι' hι := by
   rw [negGradientFlowLevelSliceDiffeomorph, negGradientFlowLevelSliceDiffeomorph,
     Flow.levelSliceDiffeomorph_symm]
 
@@ -530,7 +535,7 @@ theorem negGradientFlowLevelSliceDiffeomorph_symm
 @[simp]
 theorem coe_negGradientFlowLevelSliceDiffeomorph_symm_apply
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
-    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
     [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
       {x | f x = c})]
     [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
@@ -543,7 +548,7 @@ theorem coe_negGradientFlowLevelSliceDiffeomorph_symm_apply
         (negGradientFlow g hf).stableSet b ∩ {x | f x = c'}) → M))
     (y : ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
       {x | f x = c'})) :
-    ((negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι').symm y : M) =
+    ((negGradientFlowLevelSliceDiffeomorph g hf hn hfn hc hc' hι hι').symm y : M) =
       negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c y) y := by
   rw [negGradientFlowLevelSliceDiffeomorph_symm, coe_negGradientFlowLevelSliceDiffeomorph_apply]
 
@@ -555,7 +560,7 @@ the point of the orbit on the level. Then the identity of the trajectory space i
 diffeomorphism from the first structure to the second. -/
 theorem exists_diffeomorph_orbitQuotient_eq_id
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f)
-    (hab : a ≠ b) (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
+    (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a)
     [ChartedSpace H ↥((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
       {x | f x = c})]
     [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet a ∩
@@ -569,33 +574,37 @@ theorem exists_diffeomorph_orbitQuotient_eq_id
     letI := (Flow.orbitQuotientHomeomorphLevelSlice
       ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
       hf.continuous.continuousOn
-      (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
-      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+      (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf
+        (ne_of_apply_ne f (hc.1.trans hc.2).ne') hz)
+      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
         hc).exists)).pullbackChartedSpace (H := H)
     letI := (Flow.orbitQuotientHomeomorphLevelSlice
       ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
       hf.continuous.continuousOn
-      (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
-      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+      (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf
+        (ne_of_apply_ne f (hc.1.trans hc.2).ne') hz)
+      (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
         hc').exists)).pullbackChartedSpace (H := H')
     ∃ d : Quotient (Flow.connectingOrbitSetoid (negGradientFlow g hf) a b) ≃ₘ^n⟮I, J⟯
       Quotient (Flow.connectingOrbitSetoid (negGradientFlow g hf) a b), ⇑d = id := by
   set e := Flow.orbitQuotientHomeomorphLevelSlice
     ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
     hf.continuous.continuousOn
-    (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
-    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+    (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf
+      (ne_of_apply_ne f (hc.1.trans hc.2).ne') hz)
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
       hc).exists)
   set e' := Flow.orbitQuotientHomeomorphLevelSlice
     ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
     hf.continuous.continuousOn
-    (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
-    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+    (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf
+      (ne_of_apply_ne f (hc.1.trans hc.2).ne') hz)
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hz
       hc').exists)
   let := e.pullbackChartedSpace (H := H)
   let := e'.pullbackChartedSpace (H := H')
   refine ⟨(e.pullbackDiffeomorph I n).trans
-    ((negGradientFlowLevelSliceDiffeomorph g hf hn hfn hab hc hc' hι hι').trans
+    ((negGradientFlowLevelSliceDiffeomorph g hf hn hfn hc hc' hι hι').trans
       (e'.pullbackDiffeomorph J n).symm), funext fun q ↦ ?_⟩
   -- Write `q` as the class of a point `y` of the slice at `c`; the flow moves `y` along its orbit,
   -- so its image on the slice at `c'` has the same class.
@@ -605,7 +614,7 @@ theorem exists_diffeomorph_orbitQuotient_eq_id
   simp only [e, e', Flow.orbitQuotientHomeomorphLevelSlice_symm_apply]
   refine Quotient.sound ((Flow.orbitRelOn_apply _ _).2 ⟨Flow.levelCrossingTime
     (negGradientFlow g hf) f c' y, ?_⟩)
-  exact (coe_negGradientFlowLevelSliceDiffeomorph_apply g hf hn hfn hab hc hc' hι hι' y).symm
+  exact (coe_negGradientFlowLevelSliceDiffeomorph_apply g hf hn hfn hc hc' hι hι' y).symm
 
 end LevelSlice
 
@@ -649,7 +658,7 @@ theorem exists_isManifold_orbitQuotient (h : IsMorseSmaleGradient g f)
   have hc := mem_Ioo_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
   obtain ⟨L, hL, C, hC, -⟩ :=
     h.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level hf ha hb hab ⟨z, hz, rfl⟩
-  obtain ⟨e, -⟩ := exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice g hf hab hc
+  obtain ⟨e, -⟩ := exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice g hf hc
   let := C
   exact ⟨L, hL, e.pullbackChartedSpace, e.pullback_isManifold _ _⟩
 

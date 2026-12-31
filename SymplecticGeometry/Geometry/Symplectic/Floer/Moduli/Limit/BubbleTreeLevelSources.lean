@@ -185,7 +185,8 @@ the parent of that leaf. -/
 theorem exists_parent_ρP_eq_some (C : R.LevelSources U T u S ι φ Z) (k : C.κP) (b : C.mP k) :
     ∃ x, (C.P k).parent (C.eP k b) = some x.val ∧ R.parent (C.ρP k b) = some (C.ιP k x) := by
   obtain ⟨x, hx⟩ := (C.P k).exists_parent_eq_some ((C.isRescalingTree k).apply_ne_root b)
-  exact ⟨⟨x, (C.isRescalingTree k).notMem_range_of_parent_apply_eq_some hx⟩, hx,
+  exact ⟨⟨x, (C.P k).notMem_range_of_parent_eq_some (C.eP k)
+    (C.isRescalingTree k).parent_ne_some_apply hx⟩, hx,
     ((C.isPlacedConstLevelsMap k).leaf b _ hx).1⟩
 
 /-- The level of `R` that takes the place of a leaf of a tree `P k` is not the root of `R`. -/

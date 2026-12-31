@@ -12,11 +12,14 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSh
 /-!
 # Naturality of the boundary maps of closed strata under homeomorphisms
 
-Let `σ₁` and `σ₂` be cell-like stratifications of two implicit atlases with boundary with the same
-groups `Γ` and representations `E`, by preorders `S₁` and `S₂`, where the dimension function of
-`σ₁` is that of `σ₂` after a map `e : S₁ → S₂`. For `t < t'` in `S₁` with `e t < e t'` and
-`dim (e t') = dim (e t) + 1`, suppose given homeomorphisms `φ_t : Y₁^t ≃ₜ Y₂^{e t}` and
-`φ_t' : Y₁^t' ≃ₜ Y₂^{e t'}` of the closed strata of the regular loci at `I`, and
+Let `σ₁` and `σ₂` be cell-like stratifications, by preorders `S₁` and `S₂` with dimension
+functions `dim₁` and `dim₂`, of two implicit atlases with boundary, each with index data of its
+own, and let `I₁` and `I₂` be finite sets of indices of the two atlases. Let `e : S₁ → S₂`, and
+`t < t'` in `S₁` with `e t < e t'`, `dim₁ t' = dim₁ t + 1` and `dim₂ (e t') = dim₂ (e t) + 1`,
+such that the closed strata `Y₁^t` of `σ₁` at `I₁` and `Y₂^{e t}` of `σ₂` at `I₂` have the same
+dimension `dim₁ t + ∑ α ∈ I₁, dim E₁_α = dim₂ (e t) + ∑ α ∈ I₂, dim E₂_α` (then so do the closed
+strata at `t'` and `e t'`). Suppose given homeomorphisms `φ_t : Y₁^t ≃ₜ Y₂^{e t}` and
+`φ_t' : Y₁^t' ≃ₜ Y₂^{e t'}` of these closed strata of the regular loci, and
 `ψ : ∂Y₁^t' ≃ₜ ∂Y₂^{e t'}` of the boundaries of the closed strata at `t'`, such that `φ_t` and
 `φ_t'` commute with the inclusions `Y^t ⊆ Y^t'` and `ψ` is `φ_t'` on `∂Y^t' ⊆ Y^t'`; then `φ_t`
 is also `ψ` on `Y^t ⊆ ∂Y^t'`.
@@ -27,8 +30,8 @@ is also `ψ` on `Y^t ⊆ ∂Y^t'`.
   inverse image of the transport along `φ_t'` and by the boundary map of `σ₂`. The transports
   are `orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair` in the namespace
   `TauCeti.IsManifoldBoundaryPair`, since the closed strata are manifolds with boundary of the same
-  dimension, each with charts of its own. The dimension function of `σ₁` must be `dim ∘ e` as a
-  term, since these transports ask for the same dimension on both sides.
+  dimension, each with charts of its own; they take the equation of the two dimensions as a
+  hypothesis, so the dimension functions and index sets need not agree as terms.
 
 The proof compares stalks at the points outside `∂Y₁^t`; a homeomorphism of manifolds with
 boundary of the same dimension keeps the boundary
@@ -64,17 +67,21 @@ namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
 open _root_.CategoryTheory _root_.TopCat Module SymplecticGeometry
 
-variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T₁ T₂ : Finset A → Type u} [∀ I, TopologicalSpace (T₁ I)] [∀ I, T2Space (T₁ I)]
-  [∀ I, TopologicalSpace (T₂ I)] [∀ I, T2Space (T₂ I)]
-  {act₁ : ∀ I : Finset A, ((α : I) → Γ α) →* (T₁ I ≃ₜ T₁ I)}
-  {act₂ : ∀ I : Finset A, ((α : I) → Γ α) →* (T₂ I ≃ₜ T₂ I)}
+variable {A₁ A₂ : Type*} [DecidableEq A₁] [DecidableEq A₂] {Γ₁ : A₁ → Type*} {Γ₂ : A₂ → Type*}
+  [∀ α, Group (Γ₁ α)] [∀ α, Finite (Γ₁ α)] [∀ α, Group (Γ₂ α)] [∀ α, Finite (Γ₂ α)]
+  {E₁ : A₁ → Type*} [∀ α, NormedAddCommGroup (E₁ α)] [∀ α, NormedSpace ℝ (E₁ α)]
+  [∀ α, FiniteDimensional ℝ (E₁ α)] {E₂ : A₂ → Type*} [∀ α, NormedAddCommGroup (E₂ α)]
+  [∀ α, NormedSpace ℝ (E₂ α)] [∀ α, FiniteDimensional ℝ (E₂ α)]
+  {ρ₁ : ∀ α, Representation ℝ (Γ₁ α) (E₁ α)} {ρ₂ : ∀ α, Representation ℝ (Γ₂ α) (E₂ α)}
+  {T₁ : Finset A₁ → Type u} {T₂ : Finset A₂ → Type u} [∀ I, TopologicalSpace (T₁ I)]
+  [∀ I, T2Space (T₁ I)] [∀ I, TopologicalSpace (T₂ I)] [∀ I, T2Space (T₂ I)]
+  {act₁ : ∀ I : Finset A₁, ((α : I) → Γ₁ α) →* (T₁ I ≃ₜ T₁ I)}
+  {act₂ : ∀ I : Finset A₂, ((α : I) → Γ₂ α) →* (T₂ I ≃ₜ T₂ I)}
   {X₁ X₂ : Type*} [TopologicalSpace X₁] [TopologicalSpace X₂] {bd₁ : Set X₁} {bd₂ : Set X₂}
-  {d₁ d₂ : ℤ} {𝒜₁ : ImplicitAtlasWithBoundary Γ E ρ T₁ act₁ X₁ bd₁ d₁}
-  {𝒜₂ : ImplicitAtlasWithBoundary Γ E ρ T₂ act₂ X₂ bd₂ d₂} {S₁ S₂ : Type*} [Preorder S₁]
-  [Preorder S₂] {dim : S₂ → ℤ} {bdS₁ : LowerSet S₁} {bdS₂ : LowerSet S₂} {e : S₁ → S₂}
+  {d₁ d₂ : ℤ} {𝒜₁ : ImplicitAtlasWithBoundary Γ₁ E₁ ρ₁ T₁ act₁ X₁ bd₁ d₁}
+  {𝒜₂ : ImplicitAtlasWithBoundary Γ₂ E₂ ρ₂ T₂ act₂ X₂ bd₂ d₂} {S₁ S₂ : Type*} [Preorder S₁]
+  [Preorder S₂] {dim₁ : S₁ → ℤ} {dim₂ : S₂ → ℤ} {bdS₁ : LowerSet S₁} {bdS₂ : LowerSet S₂}
+  {e : S₁ → S₂}
 
 /-- The model with corners of the charts of a closed stratum or of its boundary, of dimension
 `n`. -/
@@ -87,58 +94,60 @@ to the stalk at `i₁ y'` and followed by the stalk map of the transport along `
 stalk map at `i₂ (φ y')` of the transport along `φ'` followed by the stalk map of
 `σ₂.regStratumBoundaryMap` at `φ y'`. -/
 private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap_of_homeomorph
-    (σ₁ : 𝒜₁.CellLikeStratification S₁ (fun t ↦ dim (e t)) bdS₁)
-    (σ₂ : 𝒜₂.CellLikeStratification S₂ dim bdS₂) (I : Finset A) (k : Type u) [Ring k]
-    {t t' : S₁} (htt' : t < t') (hett' : e t < e t') (hdim : dim (e t') = dim (e t) + 1)
-    (φ : σ₁.regStratumIic I t ≃ₜ σ₂.regStratumIic I (e t))
-    (φ' : σ₁.regStratumIic I t' ≃ₜ σ₂.regStratumIic I (e t'))
-    (ψ : σ₁.regStratumIio I t' ≃ₜ σ₂.regStratumIio I (e t'))
+    (σ₁ : 𝒜₁.CellLikeStratification S₁ dim₁ bdS₁) (σ₂ : 𝒜₂.CellLikeStratification S₂ dim₂ bdS₂)
+    (I₁ : Finset A₁) (I₂ : Finset A₂) (k : Type u) [Ring k] {t t' : S₁} (htt' : t < t')
+    (hett' : e t < e t') (hdim₁ : dim₁ t' = dim₁ t + 1) (hdim₂ : dim₂ (e t') = dim₂ (e t) + 1)
+    (hn : dim₁ t + ∑ α ∈ I₁, (finrank ℝ (E₁ α) : ℤ) =
+      dim₂ (e t) + ∑ α ∈ I₂, (finrank ℝ (E₂ α) : ℤ))
+    (φ : σ₁.regStratumIic I₁ t ≃ₜ σ₂.regStratumIic I₂ (e t))
+    (φ' : σ₁.regStratumIic I₁ t' ≃ₜ σ₂.regStratumIic I₂ (e t'))
+    (ψ : σ₁.regStratumIio I₁ t' ≃ₜ σ₂.regStratumIio I₂ (e t'))
     (hφ : ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)) ≫
         (isoOfHomeo (X := of _) (Y := of _) φ').hom =
       (isoOfHomeo (X := of _) (Y := of _) φ).hom ≫
         ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))
-    (hψ : ∀ z, (ψ z : 𝒜₂.regLocus I) = φ' (inclusion regStratumIio_subset_regStratumIic z))
-    (y' : σ₁.regStratumIic I t) (hy' : (y' : 𝒜₁.regLocus I) ∉ σ₁.regStratumIio I t) :
+    (hψ : ∀ z, (ψ z : 𝒜₂.regLocus I₂) = φ' (inclusion regStratumIio_subset_regStratumIic z))
+    (y' : σ₁.regStratumIic I₁ t) (hy' : (y' : 𝒜₁.regLocus I₁) ∉ σ₁.regStratumIio I₁ t) :
     (((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _) φ').hom).obj
-        ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf
+        ((σ₁.isManifoldBoundaryPair_regStratumIic I₁ t').orientationSheaf
           k)).presheaf.stalkSpecializes
         (specializes_of_eq (ConcreteCategory.congr_hom hφ y')) ≫
       Presheaf.stalkPushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _) φ').hom
-        ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k).presheaf
+        ((σ₁.isManifoldBoundaryPair_regStratumIic I₁ t').orientationSheaf k).presheaf
         (inclusion (regStratumIic_subset_regStratumIic htt'.le) y')) ≫
       (Sheaf.stalkPullbackIso (ModuleCat.{u} k)
         (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)))
-        ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k) y').hom ≫
+        ((σ₁.isManifoldBoundaryPair_regStratumIic I₁ t').orientationSheaf k) y').hom ≫
       (Presheaf.stalkFunctor (ModuleCat.{u} k) y').map
-        (σ₁.regStratumBoundaryMap I k htt' hdim).hom ≫
-      ((σ₂.isManifoldBoundaryPair_regStratumIic I
+        (σ₁.regStratumBoundaryMap I₁ k htt' hdim₁).hom ≫
+      ((σ₂.isManifoldBoundaryPair_regStratumIic I₂
         (e t)).orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k
-        (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl φ y').hom =
+        (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t) hn φ y').hom =
     (Presheaf.stalkFunctor (ModuleCat.{u} k)
         (inclusion (regStratumIic_subset_regStratumIic hett'.le) (φ y'))).map
-        ((σ₂.isManifoldBoundaryPair_regStratumIic I
+        ((σ₂.isManifoldBoundaryPair_regStratumIic I₂
           (e t')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-          (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ').hom.hom ≫
+          (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t') (by omega) φ').hom.hom ≫
       (Sheaf.stalkPullbackIso (ModuleCat.{u} k)
         (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))
-        ((σ₂.isManifoldBoundaryPair_regStratumIic I (e t')).orientationSheaf k) (φ y')).hom ≫
+        ((σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t')).orientationSheaf k) (φ y')).hom ≫
       (Presheaf.stalkFunctor (ModuleCat.{u} k) (φ y')).map
-        (σ₂.regStratumBoundaryMap I k hett' hdim).hom := by
+        (σ₂.regStratumBoundaryMap I₂ k hett' hdim₂).hom := by
   have hφψ : ∀ y, ψ (inclusion (regStratumIic_subset_regStratumIio htt') y) =
       inclusion (regStratumIic_subset_regStratumIio hett') (φ y) := fun y ↦
     Subtype.ext ((hψ _).trans (congrArg Subtype.val (ConcreteCategory.congr_hom hφ y)))
-  let := (σ₂.isManifoldBoundaryPair_regStratumIic I (e t')).boundary.chartedSpace
-  let := (σ₁.isManifoldBoundaryPair_regStratumIic I t').boundary.chartedSpace
+  let := (σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t')).boundary.chartedSpace
+  let := (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t').boundary.chartedSpace
   have hR := IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafRestrictMap_hom_naturality k
-    (𝕄 (dim (e t') + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1))
-    (𝕄 (dim (e t') + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1))
-    (σ₂.isManifoldBoundaryPair_regStratumIic I (e t))
+    (𝕄 (dim₂ (e t') + ∑ α ∈ I₂, (finrank ℝ (E₂ α) : ℤ) - 1))
+    (𝕄 (dim₁ t' + ∑ α ∈ I₁, (finrank ℝ (E₁ α) : ℤ) - 1))
+    (σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t))
     (regStratumIic_subset_regStratumIio hett')
-    (isOpen_regStratumIic_diff_regStratumIio hett' hdim)
+    (isOpen_regStratumIic_diff_regStratumIio hett' hdim₂)
     (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
-    (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl
+    (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t) hn
     (regStratumIic_subset_regStratumIio htt')
-    (isOpen_regStratumIic_diff_regStratumIio htt' hdim)
+    (isOpen_regStratumIic_diff_regStratumIio htt' hdim₁)
     (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
     ψ φ hφψ y' hy'
   -- read both boundary maps on stalks
@@ -146,17 +155,17 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
   open IsManifoldBoundaryPair in
   refine Eq.trans ?_ (whisker_eq _
     (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap
-      k (σ₂.isManifoldBoundaryPair_regStratumIic I (e t'))
-      (σ₂.isManifoldBoundaryPair_regStratumIic I (e t)) (by omega)
+      k (σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t'))
+      (σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t)) (by omega)
       (regStratumIic_subset_regStratumIio hett')
-      (isOpen_regStratumIic_diff_regStratumIio hett' hdim) _).symm)
+      (isOpen_regStratumIic_diff_regStratumIio hett' hdim₂) _).symm)
   open IsManifoldBoundaryPair in
   refine Eq.trans (whisker_eq _
     (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryMap_assoc
-      k (σ₁.isManifoldBoundaryPair_regStratumIic I t')
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t) (by omega)
+      k (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t')
+      (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t) (by omega)
       (regStratumIic_subset_regStratumIio htt')
-      (isOpen_regStratumIic_diff_regStratumIio htt' hdim) y' _)) ?_
+      (isOpen_regStratumIic_diff_regStratumIio htt' hdim₁) y' _)) ?_
   -- `Eq.trans (whisker_eq …)` in place of `rw` from here on: the stalk at `i₁ y'` of the
   -- pushforward along `φ'` is that of the presheaf pushforward only by unfolding, so the goal is
   -- not type correct at reducible transparency and `rw` finds no instance of the left sides
@@ -164,33 +173,33 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
   -- `orientationSheafBoundaryIso` along `φ'`, after comparing the two transports of the
   -- orientation sheaf of the boundary of `Y₁^t'`
   refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ hR))))) ?_
-  have hB := (σ₂.isManifoldBoundaryPair_regStratumIic I (e t')).boundary
+  have hB := (σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t')).boundary
   refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
     (hB.orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_assoc k
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t').boundary rfl ψ
+      (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t').boundary (by omega) ψ
       (inclusion (regStratumIic_subset_regStratumIio htt') y') _))))) ?_
   refine Eq.trans (whisker_eq _ (whisker_eq _
     (IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality_assoc k
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t')
-      (σ₂.isManifoldBoundaryPair_regStratumIic I (e t')) rfl φ' ψ hψ
+      (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t')
+      (σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t')) (by omega) φ' ψ hψ
       (inclusion (regStratumIic_subset_regStratumIio htt') y') _))) ?_
   -- the points `ψ (inclusion _ y')` and `inclusion _ (φ y')` of `∂Y₂^{e t'}` are equal (`hφψ`), and
   -- the stalk maps that follow are natural in the point (`eqToHom_naturality`); `erw`: the
   -- points of the goal are `ofHom` and `isoOfHomeo` applied to `y'`, which are the points of the
   -- family only by unfolding these coercions
-  erw [reassoc_of% eqToHom_naturality (fun p : σ₂.regStratumIio I (e t') ↦
+  erw [reassoc_of% eqToHom_naturality (fun p : σ₂.regStratumIio I₂ (e t') ↦
       (Sheaf.stalkPullbackIso (ModuleCat.{u} k)
           (ofHom (ContinuousMap.inclusion regStratumIio_subset_regStratumIic))
-          ((σ₂.isManifoldBoundaryPair_regStratumIic I (e t')).orientationSheaf k) p).hom ≫
+          ((σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t')).orientationSheaf k) p).hom ≫
         (Presheaf.stalkFunctor (ModuleCat.{u} k) p).map
-          ((σ₂.isManifoldBoundaryPair_regStratumIic I
+          ((σ₂.isManifoldBoundaryPair_regStratumIic I₂
             (e t')).orientationSheafBoundaryIso k).hom.hom ≫
         (Presheaf.stalkFunctor (ModuleCat.{u} k) p).map (eqToHom (hB.orientationSheaf_def k)).hom)
     (hφψ y')]
   -- the stalk map of the transport along `φ'` at `i₂ (φ y') = φ' (i₁ y')`
-  rw [(σ₂.isManifoldBoundaryPair_regStratumIic I (e t'))
+  rw [(σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t'))
     |>.stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom k
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ'
+      (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t') (by omega) φ'
       (inclusion (regStratumIic_subset_regStratumIic htt'.le) y')
       (inclusion (regStratumIic_subset_regStratumIic hett'.le) (φ y'))
       (ConcreteCategory.congr_hom hφ y')]
@@ -203,48 +212,50 @@ private theorem stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
 /-- The statement of `pushforward_map_regStratumBoundaryMap_of_homeomorph` at the stalk at `φ y'`,
 for a point `y'` outside `∂Y₁^t`. -/
 private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeomorph
-    (σ₁ : 𝒜₁.CellLikeStratification S₁ (fun t ↦ dim (e t)) bdS₁)
-    (σ₂ : 𝒜₂.CellLikeStratification S₂ dim bdS₂) (I : Finset A) (k : Type u) [Ring k]
-    {t t' : S₁} (htt' : t < t') (hett' : e t < e t') (hdim : dim (e t') = dim (e t) + 1)
-    (φ : σ₁.regStratumIic I t ≃ₜ σ₂.regStratumIic I (e t))
-    (φ' : σ₁.regStratumIic I t' ≃ₜ σ₂.regStratumIic I (e t'))
-    (ψ : σ₁.regStratumIio I t' ≃ₜ σ₂.regStratumIio I (e t'))
+    (σ₁ : 𝒜₁.CellLikeStratification S₁ dim₁ bdS₁) (σ₂ : 𝒜₂.CellLikeStratification S₂ dim₂ bdS₂)
+    (I₁ : Finset A₁) (I₂ : Finset A₂) (k : Type u) [Ring k] {t t' : S₁} (htt' : t < t')
+    (hett' : e t < e t') (hdim₁ : dim₁ t' = dim₁ t + 1) (hdim₂ : dim₂ (e t') = dim₂ (e t) + 1)
+    (hn : dim₁ t + ∑ α ∈ I₁, (finrank ℝ (E₁ α) : ℤ) =
+      dim₂ (e t) + ∑ α ∈ I₂, (finrank ℝ (E₂ α) : ℤ))
+    (φ : σ₁.regStratumIic I₁ t ≃ₜ σ₂.regStratumIic I₂ (e t))
+    (φ' : σ₁.regStratumIic I₁ t' ≃ₜ σ₂.regStratumIic I₂ (e t'))
+    (ψ : σ₁.regStratumIio I₁ t' ≃ₜ σ₂.regStratumIio I₂ (e t'))
     (hφ : ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)) ≫
         (isoOfHomeo (X := of _) (Y := of _) φ').hom =
       (isoOfHomeo (X := of _) (Y := of _) φ).hom ≫
         ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))
-    (hψ : ∀ z, (ψ z : 𝒜₂.regLocus I) = φ' (inclusion regStratumIio_subset_regStratumIic z))
-    (y' : σ₁.regStratumIic I t) (hy' : (y' : 𝒜₁.regLocus I) ∉ σ₁.regStratumIio I t) :
+    (hψ : ∀ z, (ψ z : 𝒜₂.regLocus I₂) = φ' (inclusion regStratumIio_subset_regStratumIic z))
+    (y' : σ₁.regStratumIic I₁ t) (hy' : (y' : 𝒜₁.regLocus I₁) ∉ σ₁.regStratumIio I₁ t) :
     (Presheaf.stalkFunctor (ModuleCat.{u} k) ((isoOfHomeo (X := of _) (Y := of _) φ).hom y')).map
       ((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _) φ).hom).map
-          (σ₁.regStratumBoundaryMap I k htt' hdim) ≫
-        ((σ₂.isManifoldBoundaryPair_regStratumIic I
+          (σ₁.regStratumBoundaryMap I₁ k htt' hdim₁) ≫
+        ((σ₂.isManifoldBoundaryPair_regStratumIic I₂
           (e t)).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-          (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl φ).hom).hom =
+          (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t) hn φ).hom).hom =
     (Presheaf.stalkFunctor (ModuleCat.{u} k) ((isoOfHomeo (X := of _) (Y := of _) φ).hom y')).map
       ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
           (isoOfHomeo (X := of _) (Y := of _) φ') (isoOfHomeo (X := of _) (Y := of _) φ) hφ).inv.app
-          ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k) ≫
+          ((σ₁.isManifoldBoundaryPair_regStratumIic I₁ t').orientationSheaf k) ≫
         (Sheaf.pullback (ModuleCat.{u} k)
             (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))).map
-          ((σ₂.isManifoldBoundaryPair_regStratumIic I
+          ((σ₂.isManifoldBoundaryPair_regStratumIic I₂
             (e t')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-            (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ').hom ≫
-        σ₂.regStratumBoundaryMap I k hett' hdim).hom := by
+            (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t') (by omega) φ').hom ≫
+        σ₂.regStratumBoundaryMap I₂ k hett' hdim₂).hom := by
   have hBC := Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app (ModuleCat.{u} k)
     (i := (isoOfHomeo (X := of _) (Y := of _) φ').hom)
     (i' := (isoOfHomeo (X := of _) (Y := of _) φ).hom) hφ
-    ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k) y'
+    ((σ₁.isManifoldBoundaryPair_regStratumIic I₁ t').orientationSheaf k) y'
   -- the left side is the stalk map of the boundary map of `σ₁` at `y'`
-  rw [(σ₂.isManifoldBoundaryPair_regStratumIic I (e t))
+  rw [(σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t))
     |>.stalkFunctor_map_comp_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-      k (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl φ
-      (σ₁.regStratumBoundaryMap I k htt' hdim) y']
+      k (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t) hn φ
+      (σ₁.regStratumBoundaryMap I₁ k htt' hdim₁) y']
   -- cancel the stalk map of the base change isomorphism
   refine (cancel_epi ((Presheaf.stalkFunctor (ModuleCat.{u} k) _).map
     ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
         (isoOfHomeo (X := of _) (Y := of _) φ') (isoOfHomeo (X := of _) (Y := of _) φ) hφ).hom.app
-        ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k)).hom)).1 ?_
+        ((σ₁.isManifoldBoundaryPair_regStratumIic I₁ t').orientationSheaf k)).hom)).1 ?_
   -- `erw`: the stalks of the pushforward sheaves are those of the presheaf pushforwards only by
   -- unfolding, so the goal is not type correct at reducible transparency and `rw` fails
   simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
@@ -259,19 +270,21 @@ private theorem stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeom
   -- move the transport along `φ'` past the inverse image
   refine Eq.trans ?_ (Sheaf.stalkPullbackIso_hom_naturality_assoc (A := ModuleCat.{u} k)
     (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))
-    ((σ₂.isManifoldBoundaryPair_regStratumIic I
+    ((σ₂.isManifoldBoundaryPair_regStratumIic I₂
       (e t')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-      (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ').hom
+      (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t') (by omega) φ').hom
     ((isoOfHomeo (X := of _) (Y := of _) φ).hom y') _)
-  exact stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap_of_homeomorph σ₁ σ₂ I k
-    htt' hett' hdim φ φ' ψ hφ hψ y' hy'
+  exact stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap_of_homeomorph σ₁ σ₂ I₁ I₂ k
+    htt' hett' hdim₁ hdim₂ hn φ φ' ψ hφ hψ y' hy'
 
 
 /-- **Naturality of the boundary maps of closed strata.** Let `σ₁`, `σ₂` be cell-like
-stratifications whose dimension functions agree through `e : S₁ → S₂`, and let `t < t'` in `S₁`
-with `e t < e t'` and `dim (e t') = dim (e t) + 1`. Let `φ : Y₁^t ≃ₜ Y₂^{e t}`,
-`φ' : Y₁^t' ≃ₜ Y₂^{e t'}` and `ψ : ∂Y₁^t' ≃ₜ ∂Y₂^{e t'}` be homeomorphisms of the closed strata at
-`I` and of the boundaries at `t'`, such that `φ'` and `φ` commute with the inclusions `i₁, i₂` of
+stratifications with dimension functions `dim₁`, `dim₂`, let `I₁`, `I₂` be finite sets of indices
+of their atlases, let `e : S₁ → S₂`, and let `t < t'` in `S₁` with `e t < e t'`,
+`dim₁ t' = dim₁ t + 1` and `dim₂ (e t') = dim₂ (e t) + 1`, such that the closed strata `Y₁^t` at
+`I₁` and `Y₂^{e t}` at `I₂` have the same dimension (`hn`). Let `φ : Y₁^t ≃ₜ Y₂^{e t}`,
+`φ' : Y₁^t' ≃ₜ Y₂^{e t'}` and `ψ : ∂Y₁^t' ≃ₜ ∂Y₂^{e t'}` be homeomorphisms of the closed strata
+and of the boundaries at `t'`, such that `φ'` and `φ` commute with the inclusions `i₁, i₂` of
 `Y^t` in `Y^t'` (`hφ`) and `ψ` is `φ'` on `∂Y₁^t'` (`hψ`); then `φ` is also `ψ` on `Y₁^t ⊆ ∂Y₁^t'`.
 
 Then the pushforward along `φ` of the boundary map `σ₁.regStratumBoundaryMap`, followed by the
@@ -279,40 +292,42 @@ transport of orientation sheaves along `φ`, is the inverse base change isomorph
 `φ_* i₁^* ≅ i₂^* φ'_*` of the square `hφ`, followed by `i₂^*` of the transport along `φ'` and by
 the boundary map `σ₂.regStratumBoundaryMap`. -/
 theorem pushforward_map_regStratumBoundaryMap_of_homeomorph
-    (σ₁ : 𝒜₁.CellLikeStratification S₁ (fun t ↦ dim (e t)) bdS₁)
-    (σ₂ : 𝒜₂.CellLikeStratification S₂ dim bdS₂) (I : Finset A) (k : Type u) [Ring k]
-    {t t' : S₁} (htt' : t < t') (hett' : e t < e t') (hdim : dim (e t') = dim (e t) + 1)
-    (φ : σ₁.regStratumIic I t ≃ₜ σ₂.regStratumIic I (e t))
-    (φ' : σ₁.regStratumIic I t' ≃ₜ σ₂.regStratumIic I (e t'))
-    (ψ : σ₁.regStratumIio I t' ≃ₜ σ₂.regStratumIio I (e t'))
+    (σ₁ : 𝒜₁.CellLikeStratification S₁ dim₁ bdS₁) (σ₂ : 𝒜₂.CellLikeStratification S₂ dim₂ bdS₂)
+    (I₁ : Finset A₁) (I₂ : Finset A₂) (k : Type u) [Ring k] {t t' : S₁} (htt' : t < t')
+    (hett' : e t < e t') (hdim₁ : dim₁ t' = dim₁ t + 1) (hdim₂ : dim₂ (e t') = dim₂ (e t) + 1)
+    (hn : dim₁ t + ∑ α ∈ I₁, (finrank ℝ (E₁ α) : ℤ) =
+      dim₂ (e t) + ∑ α ∈ I₂, (finrank ℝ (E₂ α) : ℤ))
+    (φ : σ₁.regStratumIic I₁ t ≃ₜ σ₂.regStratumIic I₂ (e t))
+    (φ' : σ₁.regStratumIic I₁ t' ≃ₜ σ₂.regStratumIic I₂ (e t'))
+    (ψ : σ₁.regStratumIio I₁ t' ≃ₜ σ₂.regStratumIio I₂ (e t'))
     (hφ : ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)) ≫
         (isoOfHomeo (X := of _) (Y := of _) φ').hom =
       (isoOfHomeo (X := of _) (Y := of _) φ).hom ≫
         ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))
-    (hψ : ∀ z, (ψ z : 𝒜₂.regLocus I) = φ' (inclusion regStratumIio_subset_regStratumIic z)) :
+    (hψ : ∀ z, (ψ z : 𝒜₂.regLocus I₂) = φ' (inclusion regStratumIio_subset_regStratumIic z)) :
     (Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _) φ).hom).map
-        (σ₁.regStratumBoundaryMap I k htt' hdim) ≫
-      ((σ₂.isManifoldBoundaryPair_regStratumIic I
+        (σ₁.regStratumBoundaryMap I₁ k htt' hdim₁) ≫
+      ((σ₂.isManifoldBoundaryPair_regStratumIic I₂
         (e t)).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-        (σ₁.isManifoldBoundaryPair_regStratumIic I t) rfl φ).hom =
+        (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t) hn φ).hom =
     (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
         (isoOfHomeo (X := of _) (Y := of _) φ') (isoOfHomeo (X := of _) (Y := of _) φ) hφ).inv.app
-        ((σ₁.isManifoldBoundaryPair_regStratumIic I t').orientationSheaf k) ≫
+        ((σ₁.isManifoldBoundaryPair_regStratumIic I₁ t').orientationSheaf k) ≫
       (Sheaf.pullback (ModuleCat.{u} k)
           (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic hett'.le)))).map
-        ((σ₂.isManifoldBoundaryPair_regStratumIic I
+        ((σ₂.isManifoldBoundaryPair_regStratumIic I₂
           (e t')).orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair k
-          (σ₁.isManifoldBoundaryPair_regStratumIic I t') rfl φ').hom ≫
-      σ₂.regStratumBoundaryMap I k hett' hdim := by
+          (σ₁.isManifoldBoundaryPair_regStratumIic I₁ t') (by omega) φ').hom ≫
+      σ₂.regStratumBoundaryMap I₂ k hett' hdim₂ := by
   -- compare the stalks at the points `φ y'`; these have `y'` outside `∂Y₁^t`
-  refine (σ₂.isManifoldBoundaryPair_regStratumIic I (e t)).orientationSheaf_hom_ext k
+  refine (σ₂.isManifoldBoundaryPair_regStratumIic I₂ (e t)).orientationSheaf_hom_ext k
     fun y hy ↦ ?_
   obtain ⟨y', rfl⟩ := (ConcreteCategory.bijective_of_isIso
     (isoOfHomeo (X := of _) (Y := of _) φ).hom).2 y
-  exact stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeomorph σ₁ σ₂ I k htt' hett'
-    hdim φ φ' ψ hφ hψ y' (((σ₂.isManifoldBoundaryPair_regStratumIic I
-      (e t)).coe_apply_mem_iff_of_isLocalHomeomorph (σ₁.isManifoldBoundaryPair_regStratumIic I t)
-        φ.isLocalHomeomorph y').not.1
+  exact stalkFunctor_map_pushforward_map_regStratumBoundaryMap_of_homeomorph σ₁ σ₂ I₁ I₂ k htt'
+    hett' hdim₁ hdim₂ hn φ φ' ψ hφ hψ y' (((σ₂.isManifoldBoundaryPair_regStratumIic I₂
+      (e t)).coe_apply_mem_iff_of_isLocalHomeomorph
+        (hn ▸ σ₁.isManifoldBoundaryPair_regStratumIic I₁ t) φ.isLocalHomeomorph y').not.1
       hy)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification

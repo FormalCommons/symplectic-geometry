@@ -160,12 +160,10 @@ theorem pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_comp
     subst e eψ
     rw [← cancel_mono ((pullbackCompCompIsoOfEq A (f := i₀) (g := φ₀) (h := φ₁) hχ).hom.app F₂)]
     simp
-  have hn := (pullbackCompIsoOfComm A h₀).inv.naturality Φ₁.hom
-  simp only [Functor.comp_obj, Functor.comp_map] at hn
   ext : 1
   simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.mapIso_hom, Functor.map_comp,
     Category.assoc]
-  rw [reassoc_of% hC, reassoc_of% hn]
+  rw [reassoc_of% hC, pullbackCompIsoOfComm_inv_naturality_assoc h₀ Φ₁.hom]
 
 /-- **Restricting the identification of the pullback along the identity to a subspace.** For a
 continuous map `i : Z ⟶ X` and the square `i ≫ 𝟙 X = 𝟙 Z ≫ i`, the identification

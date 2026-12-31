@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.FibreCycle.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Augmentation
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars

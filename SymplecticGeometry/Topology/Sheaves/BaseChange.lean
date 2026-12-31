@@ -153,7 +153,8 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
 ## Main declarations
 
 * `TopCat.Sheaf.pullbackPushforwardBaseChange`: the base change morphism
-  `f^* i_* ⟶ i'_* f'^*` of a commutative square, as a natural transformation.
+  `f^* i_* ⟶ i'_* f'^*` of a commutative square, as a natural transformation, and
+  `TopCat.Sheaf.pullbackPushforwardBaseChange_naturality`, its naturality square.
 * `TopCat.Sheaf.homEquiv_pullbackPushforwardBaseChange_app`: its adjoint transpose is the
   pushforward of the unit of `f'` followed by `TopCat.Sheaf.pushforwardCompPushforwardIso`;
   `TopCat.Sheaf.pullbackPushforwardUnit_comp_pullbackPushforwardBaseChange_app` says the same on
@@ -273,6 +274,17 @@ theorem pullbackPushforwardBaseChange_def (h : f' ≫ i = i' ≫ f) :
         (pushforwardCompPushforwardIso A h).hom :=
   (rfl)
 
+/-- Naturality of the base change morphism of a commutative square `f' ≫ i = i' ≫ f` at a
+morphism `α : F ⟶ G` of sheaves on `Y'`: `f^* i_* α` followed by the base change morphism at
+`G` is the base change morphism at `F` followed by `i'_* f'^* α`. -/
+@[reassoc]
+theorem pullbackPushforwardBaseChange_naturality (h : f' ≫ i = i' ≫ f) {F G : Y'.Sheaf A}
+    (α : F ⟶ G) :
+    (pullback A f).map ((pushforward A i).map α) ≫ (pullbackPushforwardBaseChange A h).app G =
+      (pullbackPushforwardBaseChange A h).app F ≫
+        (pushforward A i').map ((pullback A f').map α) :=
+  (pullbackPushforwardBaseChange A h).naturality α
+
 /-- The adjoint transpose `i_* G ⟶ f_* i'_* f'^* G`, under `f^* ⊣ f_*`, of the base change
 morphism at `G` is the pushforward along `i` of the unit `G ⟶ f'_* f'^* G` of `f'^* ⊣ f'_*`,
 followed by the identification `i_* f'_* ≅ f_* i'_*`. Since the transpose is a bijection, this
@@ -359,11 +371,10 @@ theorem homEquiv_symm_pullback_map_comp_pullbackPushforwardBaseChange_app
       (pullbackCompIsoOfComm A h.symm).hom.app F ≫
         (pullback A f').map (((pullbackPushforwardAdjunction A i).homEquiv _ _).symm a) := by
   obtain ⟨b, rfl⟩ := ((pullbackPushforwardAdjunction A i).homEquiv _ _).surjective a
-  have hbc := (pullbackPushforwardBaseChange A h).naturality b
-  simp only [Functor.comp_map] at hbc
   have hu :=
     pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app A h F
-  rw [Equiv.symm_apply_apply, Adjunction.homEquiv_unit, Functor.map_comp, Category.assoc, hbc,
+  rw [Equiv.symm_apply_apply, Adjunction.homEquiv_unit, Functor.map_comp, Category.assoc,
+    pullbackPushforwardBaseChange_naturality,
     reassoc_of% hu, ← Functor.map_comp, ← Adjunction.homEquiv_unit, Equiv.symm_apply_apply]
 
 /-- On underlying presheaves: the unit `i_* G ⟶ f_* f^* i_* G` followed by the pushforward along
@@ -1073,11 +1084,9 @@ theorem pullbackPushforwardBaseChange_hcomp_app
   -- `erw`: the targets of the base change morphisms are images of composite functors
   erw [homEquiv_pullbackPushforwardBaseChange_app, homEquiv_pullbackPushforwardBaseChange_app]
   rw [Functor.map_comp, Category.assoc, Category.assoc]
-  have hn := (pushforwardCompIsoOfEq A hi).inv.naturality
-    ((pullbackPushforwardAdjunction A f₁).unit.app G)
-  simp only [Functor.comp_map] at hn
-  -- `erw`: `hn` is stated at `(𝟭 _).obj G` and at the objects of composite functors
-  erw [← reassoc_of% hn]
+  -- `F := G`: the unit's component has source `(𝟭 _).obj G`, which `rw` does not see as `G`
+  rw [← pushforwardCompIsoOfEq_inv_naturality_assoc A hi (F := G)
+    ((pullbackPushforwardAdjunction A f₁).unit.app G)]
   congr 1
   refine Eq.trans ?_
     (pushforwardCompIsoOfEq_inv_app_comp_pushforwardCompPushforwardIso_hom_app A hi hi' h₁ h₂ h _)

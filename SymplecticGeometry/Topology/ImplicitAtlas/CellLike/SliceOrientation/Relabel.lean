@@ -114,15 +114,13 @@ theorem
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom ((𝒜.relabel f hf).regLocusSliceInterFootprint h
           ((σ.relabel f hf).regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
         (σ.relabelRegStratumIicOrientationSheafIso k f hf I s).hom =
-    (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J.map f \ I.map f : Finset A)) → E α))))
+    (Sheaf.pullbackSheafComposeIso 𝕆[k, E] (I.map f) (J.map f)
         (ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h
           (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)).toContinuousMap)).hom.app
         ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
             (σ.regStratumIic (J.map f) s ↓∩ 𝒜.regLocusSlice (Finset.map_subset_map.2 h))))).obj
           ((σ.isManifoldBoundaryPair_regStratumIic (J.map f) s).orientationSheaf k)) ≫
-      (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J.map f \ I.map f : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] (I.map f) (J.map f)).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
             (f := ofHom (𝒜.regLocusSliceInterRelabelHomeomorph f hf h
               (σ.setCongr_regLocus_relabel_mem_regStratumIic_iff f hf J s)).toContinuousMap)

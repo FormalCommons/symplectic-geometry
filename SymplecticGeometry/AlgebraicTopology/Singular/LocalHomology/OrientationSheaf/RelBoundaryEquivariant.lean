@@ -209,13 +209,8 @@ theorem orientationRelBoundarySheafEquivariantStructure_iso_hom_app_kRestrict (g
     (hL : (L : Set M) ⊆ (Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V)
     (hKL : ρ g ⁻¹' K ⊆ L) :
     ((orientationRelBoundarySheafEquivariantStructure k M hf ρ).iso g).hom.app (op V) ≫
-        eqToHom (congrArg (fun F ↦ F.presheaf.obj (op V))
-          (orientationRelBoundarySheaf_def k M hf)) ≫
         (orientationRelBoundaryKSheaf k M hf).obj.kRestrict V K hK =
-      eqToHom (congrArg
-          (fun F ↦ F.presheaf.obj (op ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V)))
-          (orientationRelBoundarySheaf_def k M hf)) ≫
-        (orientationRelBoundaryKSheaf k M hf).obj.kRestrict
+      (orientationRelBoundaryKSheaf k M hf).obj.kRestrict
           ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V) L hL ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) (ρ g).toContinuousMap hKL
           (Module.finrank ℝ E) := by

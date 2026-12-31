@@ -185,10 +185,8 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
     (hψ.isLocalHomeomorph_restrictModelWithCornersInterior _ _ rfl)
     (IY'.isOpenEmbedding_subtypeVal_interior _).isLocalHomeomorph (fun _ ↦ rfl)]
   -- move the identification of inverse images along `ψ ∘ j = j' ∘ ψ°` before `θ'`
-  have hnat := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k) (f := ofHom jD) (g := ofHom ψ)
-    (f' := ofHom ψo) (g' := ofHom jI) (by ext; rfl)).hom.naturality
-  simp only [Functor.comp_map] at hnat
-  rw [reassoc_of% hnat]
+  rw [Sheaf.pullbackCompIsoOfComm_hom_naturality_assoc (f := ofHom jD) (g := ofHom ψ)
+    (f' := ofHom ψo) (g' := ofHom jI) (by ext; rfl)]
   -- on the interior of `Y'`, `θ'` is the comparison along `f' ∘ j'`
   have hres := congrArg (Sheaf.pullback (ModuleCat.{u} k) (ofHom ψo)).map hθ'
   simp only [Functor.map_comp] at hres

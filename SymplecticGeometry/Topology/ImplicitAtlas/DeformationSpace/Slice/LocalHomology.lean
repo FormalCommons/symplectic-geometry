@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
+public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions

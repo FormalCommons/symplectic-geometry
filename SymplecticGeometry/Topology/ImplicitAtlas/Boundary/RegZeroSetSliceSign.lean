@@ -224,19 +224,15 @@ def regZeroSetBoundarySliceOrientationSheafMap {I J : Finset A} (h : I ⊆ J) :
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))).obj
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) :=
-  (sheafCompose _ (ihom (ModuleCat.of k
-      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+  (sheafCompose _ 𝕆[k, E] I J).map
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
         (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).map
         (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k J)) ≫
-    (sheafCompose _ (ihom (ModuleCat.of k
-      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+    (sheafCompose _ 𝕆[k, E] I J).map
       ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
         (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion h)).app
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) ≫
-    (TopCat.Sheaf.pushforwardSheafComposeIso
-      (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (TopCat.Sheaf.pushforwardSheafComposeIso 𝕆[k, E] I J
       (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h)))).obj
@@ -251,19 +247,15 @@ parts `W_IJ`, the move of the twist past `ι_W_*`, and `ι_W_*` of the slice com
 boundary atlas. -/
 theorem regZeroSetBoundarySliceOrientationSheafMap_def {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetBoundarySliceOrientationSheafMap k h =
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).map
             (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k J)) ≫
-        (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        (sheafCompose _ 𝕆[k, E] I J).map
           ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
             (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion h)).app
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) ≫
-        (TopCat.Sheaf.pushforwardSheafComposeIso
-          (ihom (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (TopCat.Sheaf.pushforwardSheafComposeIso 𝕆[k, E] I J
           (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
               (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h)))).obj
@@ -314,13 +306,11 @@ def regZeroSetSlicePullbackMap {I J : Finset A} (h : I ⊆ J) :
   letI := 𝒜.regLocusChartedSpace J
   letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
   AddMonoidHom.mk' (fun f ↦
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+    (sheafCompose _ 𝕆[k, E] I J).map
         ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).hom.app _ ≫
           (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app _) ≫
-      (TopCat.Sheaf.pullbackSheafComposeIso
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+      (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
         (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).inv.app _ ≫
       (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).map
         f ≫
@@ -355,13 +345,11 @@ theorem regZeroSetSlicePullbackMap_def {I J : Finset A} (h : I ⊆ J)
     𝒜.regZeroSetSlicePullbackMap k h f =
       letI := 𝒜.regLocusChartedSpace J
       letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+      (sheafCompose _ 𝕆[k, E] I J).map
           ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
               (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).hom.app _ ≫
             (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app _) ≫
-        (TopCat.Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (TopCat.Sheaf.pullbackSheafComposeIso 𝕆[k, E] I J
           (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).inv.app _ ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).map
           f ≫
@@ -426,11 +414,10 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Functor.map_comp,
     Category.assoc]
   -- move `r^*` of `ι_*` of the slice comparison of `𝒜'` past the base change morphism
-  have bc := (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-    (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm).naturality
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso k h).hom
-  simp only [Functor.comp_map] at bc
-  rw [reassoc_of% bc, TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+  rw [TopCat.Sheaf.pullbackPushforwardBaseChange_naturality_assoc (ModuleCat.{w} k)
+      (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso k h).hom,
+    TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
     TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
     TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app_assoc,
     ← TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc,

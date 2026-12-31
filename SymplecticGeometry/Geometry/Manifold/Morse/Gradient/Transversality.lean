@@ -60,7 +60,9 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   strictly along a connecting trajectory;
 * `exists_isSliceChart_unstableSet_inter_stableSet_level` and
   `finrank_inf_ker_add_manifoldMorseIndex_add_one`: the slice chart of a level slice, and the
-  dimension of its slice;
+  dimension of its slice; `exists_isSliceChart_unstableSet_inter_stableSet_level_finrank`
+  combines the two: when `ind a = k + 1 + ind b`, a slice chart of the level slice onto a
+  subspace of dimension `k`;
 * `span_mtangentConeAt_unstableSet_inter_stableSet_level` and
   `finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex`: the
   tangent space of the level slice at `z` is that of `W^u(a) ∩ W^s(b)` cut by `ker df_z`, and it
@@ -450,6 +452,34 @@ theorem finrank_inf_ker_add_manifoldMorseIndex_add_one
   have hW :=
     h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_add_manifoldMorseIndex hf ha hb hz
   omega
+
+/-- **Slice charts of a level slice of the right dimension.** Let the negative gradient of `f` for
+`g` be Morse–Smale, and `a`, `b` nondegenerate critical points of `f` with
+`ind a = k + 1 + ind b`. Around each point `z` of the level slice `W^u(a) ∩ W^s(b) ∩ f ⁻¹' {c}`, a
+chart of the maximal smooth atlas flattens the slice onto a subspace `L` of `E` of dimension
+`k`. -/
+theorem exists_isSliceChart_unstableSet_inter_stableSet_level_finrank
+    (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b) {k : ℕ}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f a = k + 1 + manifoldMorseIndex 𝓘(ℝ, E) f b) {c : ℝ}
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      f ⁻¹' {c}) :
+    ∃ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M, z ∈ q.source ∧ ∃ L : Submodule ℝ E,
+      IsSliceChart q (L : Set E)
+        ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩ f ⁻¹' {c}) ∧
+      finrank ℝ L = k := by
+  have hab : a ≠ b := by
+    rintro rfl
+    omega
+  obtain ⟨q, hzq, hq, hs⟩ :=
+    h.exists_isSliceChart_unstableSet_inter_stableSet_level hf ha hb hab hz.1 hz.2
+  have hlevel : {x | f x = c} = f ⁻¹' {c} := by
+    ext
+    simp
+  rw [hlevel] at hs
+  have hdim := h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz.1
+  exact ⟨q, hq, hzq, _, hs, by omega⟩
 
 /-- **The tangent space of a level slice has dimension the index difference minus one.** Let the
 negative gradient of `f` for `g` be Morse–Smale, and `a ≠ b` nondegenerate critical points of

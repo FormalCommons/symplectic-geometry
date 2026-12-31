@@ -150,14 +150,12 @@ theorem pullbackSheafComposeIso_inv_app_comp_pullback_map_boundaryNormalIso_hom 
     (ihom (ModuleCat.of k (k ⊗[ℤ] o.line s)))
     (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s)]
   simp only [Category.assoc, Iso.hom_inv_id_app_assoc]
-  have hn := (Sheaf.pullbackCompIsoOfComm (ModuleCat.{u} k)
-    (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s)).hom.naturality
-    (o.normalIso I s).hom
-  simp only [Functor.comp_map] at hn
   conv_rhs => rw [← Functor.map_comp_assoc]
   simp only [Iso.hom_inv_id_app, Functor.comp_obj, CategoryTheory.Functor.map_id,
     Category.id_comp]
-  rw [← reassoc_of% hn, Iso.hom_inv_id_app_assoc]
+  rw [← Sheaf.pullbackCompIsoOfComm_hom_naturality_assoc
+    (σ.ofHom_regLocusSliceInterFootprint_comp_boundaryRegStratumIicHomeomorph h s)
+    (o.normalIso I s).hom, Iso.hom_inv_id_app_assoc]
 
 end Orientation
 
