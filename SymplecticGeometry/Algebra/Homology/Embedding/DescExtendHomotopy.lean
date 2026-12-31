@@ -31,7 +31,9 @@ The construction and the proof of the homotopy relation follow Mathlib's `Homoto
 `Homotopy.extend.hom` (`Mathlib.Algebra.Homology.Embedding.ExtendHomotopy`), which extend a
 homotopy between chain maps `L ⟶ L'` to one between their extensions; here the target `K` is not
 an extension, so the component into a degree outside the image of `e` is set to zero instead of
-landing in a zero object.
+landing in a zero object. The naturality lemma and its proof follow Tau Ceti's
+`Homotopy.extend_hom_comm` (`TauCeti.Algebra.Homology.Embedding.HomotopyEquiv`), which states the
+same compatibility for `Homotopy.extend`, with `β` here in place of the extension of a chain map.
 -/
 
 public section
