@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.MetricSpace.ProperSpace
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Topology.Compactification.OnePoint.Division
@@ -36,12 +37,16 @@ is a choice of homogeneous coordinates of `z`: `![a, 1]` for `a ∈ K` and `![1,
 `OnePoint.toHomogeneous (OnePoint.ofHomogeneous u)` are a nonzero multiple of `u`
 (`OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul`). The matrix `OnePoint.centeredMatrix z`
 is the Möbius coordinate centred at `z`, a translation for `z ∈ K` and the inversion for `z = ∞`;
-it sends `![0, 1]` to `OnePoint.toHomogeneous z` (`OnePoint.centeredMatrix_mulVec_zero_one`). The
+it sends `![0, 1]` to `OnePoint.toHomogeneous z` (`OnePoint.centeredMatrix_mulVec_zero_one`), and
+in the coordinate centred at `c` the first homogeneous coordinate of `z` vanishes exactly when
+`z = c` (`OnePoint.adjugate_centeredMatrix_mulVec_toHomogeneous_zero_eq_zero_iff`). The
 Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneous coordinates
 (`OnePoint.ofHomogeneous_mulVec_toHomogeneous`). Over a proper nontrivially normed field the map
 `OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`),
 and near each point the points have homogeneous coordinates that are `C^n` in the point and
 proportional to `OnePoint.toHomogeneous` (`OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul`).
+The centred matrix is continuous at every finite centre
+(`OnePoint.continuousAt_centeredMatrix_coe`).
 Over a normed field, the point of `u ≠ 0` lies in the closed disc of radius `a / b` around `0`,
 for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
 (`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`), and the point of any `u` lies in the open
@@ -207,6 +212,21 @@ theorem centeredMatrix_mulVec_zero_one (z : OnePoint K) :
   | infty => ext i; fin_cases i <;> simp
   | coe a => ext i; fin_cases i <;> simp
 
+open scoped Matrix in
+/-- In the coordinate centred at `c`, the first homogeneous coordinate of a point `z` vanishes
+exactly when `z` is the centre. -/
+theorem adjugate_centeredMatrix_mulVec_toHomogeneous_zero_eq_zero_iff {c z : OnePoint K} :
+    (Matrix.adjugate (centeredMatrix c) *ᵥ toHomogeneous z) 0 = 0 ↔ z = c := by
+  induction c using OnePoint.rec with
+  | infty =>
+    induction z using OnePoint.rec with
+    | infty => simp [Matrix.adjugate_fin_two]
+    | coe b => simp [Matrix.adjugate_fin_two]
+  | coe a =>
+    induction z using OnePoint.rec with
+    | infty => simp [Matrix.adjugate_fin_two]
+    | coe b => simp [Matrix.adjugate_fin_two, ← sub_eq_add_neg, sub_eq_zero]
+
 /-- The centred matrix is invertible. -/
 theorem det_centeredMatrix_ne_zero (z : OnePoint K) : (centeredMatrix z).det ≠ 0 := by
   induction z using OnePoint.rec with
@@ -330,6 +350,16 @@ theorem continuousAt_ofHomogeneous {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     exact ofHomogeneous_eq_symm_mk hu
   rw [this]
   exact continuous_equivProjectivization_symm.comp Projectivization.continuous_mk'
+
+/-- The centred matrix depends continuously on its centre at each finite point. At `∞` it does
+not. -/
+theorem continuousAt_centeredMatrix_coe {𝕜 : Type*} [NontriviallyNormedField 𝕜] (a : 𝕜) :
+    ContinuousAt centeredMatrix (a : OnePoint 𝕜) := by
+  rw [ContinuousAt, nhds_coe_eq, tendsto_map'_iff, centeredMatrix_coe]
+  have h : (centeredMatrix ∘ ((↑) : 𝕜 → OnePoint 𝕜)) = fun b ↦ !![1, b; 0, 1] :=
+    funext centeredMatrix_coe
+  rw [h]
+  exact (show Continuous fun b : 𝕜 ↦ !![1, b; 0, 1] by fun_prop).tendsto a
 
 open scoped Manifold in
 /-- **Smooth local homogeneous coordinates.** Near each point `a` of `OnePoint 𝕜`, for every

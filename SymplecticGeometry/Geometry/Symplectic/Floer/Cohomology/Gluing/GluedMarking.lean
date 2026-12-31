@@ -6,9 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedSegment
-public import SymplecticGeometry.Topology.Compactification.OnePoint.CenteredMatrix
+public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 
 /-!
@@ -411,19 +410,14 @@ does not move (`TrajectoryDomain.stratumPoint_of_mem_stratumSlice_of_eq_infty`).
 theorem tendsto_centeredMatrix_stratumPoint (e : x.domain.Flag × Bool) :
     Tendsto (fun g : x.GluingParam ↦ OnePoint.centeredMatrix (x.domain.stratumPoint g.y (.inl e)))
       (nearZero x) (𝓝 (OnePoint.centeredMatrix (x.domain.marking.specialPoint (.inl e)).2)) := by
-  have hy : Tendsto (fun g : x.GluingParam ↦ x.domain.stratumPoint g.y (.inl e)) (nearZero x)
-      (𝓝 (x.domain.marking.specialPoint (.inl e)).2) := by
-    have := ((TreeCurve.continuous_stratumPoint x.domain.toTreeCurve (.inl e)).tendsto 0).comp
-      (tendsto_y_nearZero x)
-    rwa [TreeCurve.stratumPoint_zero] at this
+  have hy := tendsto_stratumPoint_nearZero x (.inl e)
   generalize hz : (x.domain.marking.specialPoint (.inl e)).2 = z at hy
   induction z using OnePoint.rec with
   | infty =>
     refine tendsto_const_nhds.congr fun g ↦ ?_
     rw [TrajectoryDomain.stratumPoint_of_mem_stratumSlice_of_eq_infty g.y_mem_stratumSlice hz]
   | coe a =>
-    rw [OnePoint.centeredMatrix_coe]
-    exact (OnePoint.tendsto_centeredMatrix_coe a).comp hy
+    exact (OnePoint.continuousAt_centeredMatrix_coe a).tendsto.comp hy
 
 /-- The condition of `TreeCurve.offSqrtCores` at one branch `e`, for the moved flag point of `e`
 and the gluing parameter of `e.1`, holds for small gluing parameters and points near a point
@@ -480,9 +474,10 @@ theorem eventually_mem_admissibleMarks (α : A) {r : ℕ}
     (hw₀ : Function.Injective w₀)
     (hsp : ∀ j, (w₀ j).2 ∉ x.domain.marking.specialPoints (w₀ j).1.val) :
     ∀ᶠ p in nearZero x ×ˢ 𝓝 w₀, p.2 ∈ p.1.admissibleMarks α r := by
-  have hmem (q : x.domain.Flag × Bool ⊕ Fin 2) : (x.domain.marking.specialPoint q).2 ∈
-      x.domain.marking.specialPoints (x.domain.marking.specialPoint q).1 :=
-    Marking.mem_specialPoints_iff_exists_specialPoint _ |>.2 ⟨q, rfl, rfl⟩
+  have hne (j : Fin r) (q : x.domain.Flag × Bool ⊕ Fin 2)
+      (hq : (x.domain.marking.specialPoint q).1 = (w₀ j).1.val) :
+      (w₀ j).2 ≠ (x.domain.marking.specialPoint q).2 := fun h' ↦
+    hsp j (by rw [h', ← hq]; exact Marking.specialPoint_snd_mem_specialPoints _ _)
   have hfst : ∀ᶠ w in 𝓝 w₀, ∀ j, (w j).1 = (w₀ j).1 := eventually_all.2 fun j ↦
     (continuous_apply j).continuousAt.preimage_mem_nhds
       ((isOpen_sigma_fst_preimage {(w₀ j).1}).mem_nhds rfl)
@@ -501,10 +496,8 @@ theorem eventually_mem_admissibleMarks (α : A) {r : ℕ}
             OnePoint.toHomogeneous (p.2 j).2) 0‖ ^ 2 :=
     eventually_all.2 fun j ↦ eventually_all.2 fun e ↦ by
       by_cases he : (x.domain.marking.specialPoint (.inl e)).1 = (w₀ j).1.val
-      · have hne : (w₀ j).2 ≠ (x.domain.marking.specialPoint (.inl e)).2 := fun h' ↦
-          hsp j (by rw [h', ← he]; exact hmem _)
-        exact ((tendsto_fst.prodMk (hsnd j)).eventually
-          (eventually_norm_mul_sq_lt_sq e hne)).mono fun _ h _ ↦ h
+      · exact ((tendsto_fst.prodMk (hsnd j)).eventually
+          (eventually_norm_mul_sq_lt_sq e (hne j _ he))).mono fun _ h _ ↦ h
       · exact Eventually.of_forall fun _ h ↦ absurd h he
   -- Off the moved special points of `x.domain`.
   have h2 : ∀ᶠ p in nearZero x ×ˢ 𝓝 w₀, ∀ j, ∀ q : x.domain.Flag × Bool ⊕ Fin 2,
@@ -512,17 +505,9 @@ theorem eventually_mem_admissibleMarks (α : A) {r : ℕ}
       (p.2 j).2 ≠ x.domain.stratumPoint p.1.y q :=
     eventually_all.2 fun j ↦ eventually_all.2 fun q ↦ by
       by_cases hq : (x.domain.marking.specialPoint q).1 = (w₀ j).1.val
-      · have hy : Tendsto (fun p : x.GluingParam × (Fin r → Σ _ :
-            (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V, OnePoint ℂ) ↦
-              x.domain.stratumPoint p.1.y q) (nearZero x ×ˢ 𝓝 w₀)
-            (𝓝 (x.domain.marking.specialPoint q).2) := by
-          have := ((TreeCurve.continuous_stratumPoint x.domain.toTreeCurve q).tendsto 0).comp
-            ((tendsto_y_nearZero x).comp (tendsto_fst (g := 𝓝 w₀)))
-          rwa [TreeCurve.stratumPoint_zero] at this
-        have hne : (w₀ j).2 ≠ (x.domain.marking.specialPoint q).2 := fun h' ↦
-          hsp j (by rw [h', ← hq]; exact hmem _)
-        exact ((hsnd j).prodMk_nhds hy |>.eventually
-          (isClosed_diagonal.isOpen_compl.mem_nhds hne)).mono fun _ h _ ↦ h
+      · exact ((hsnd j).prodMk_nhds
+          ((tendsto_stratumPoint_nearZero x q).comp (tendsto_fst (g := 𝓝 w₀))) |>.eventually
+          (isClosed_diagonal.isOpen_compl.mem_nhds (hne j q hq))).mono fun _ h _ ↦ h
       · exact Eventually.of_forall fun _ h ↦ absurd h hq
   filter_upwards [tendsto_snd.eventually hfst, h1, h2,
     tendsto_snd.eventually (TauCeti.isOpen_setOf_injective.mem_nhds hw₀)] with
@@ -532,40 +517,19 @@ theorem eventually_mem_admissibleMarks (α : A) {r : ℕ}
   refine ⟨fun j ↦ TreeCurve.mem_offSqrtCores_iff.2 fun e _ hcomp ↦ ?_, fun j s hs ↦ ?_, hinj⟩
   · -- The branches, centred coordinates and gluing parameters of the moved domain are those of
     -- `x.domain`, with the flag points moved.
-    have hsp' : g.deformDomain.marking.specialPoint (.inl e) =
-        ⟨(x.domain.marking.specialPoint (.inl e)).1, x.domain.stratumPoint g.y (.inl e)⟩ :=
-      TreeCurve.specialPoint_stratumDeform _
-        (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice) (.inl e)
-    have hcc : g.deformDomain.centeredCoord e =
-        OnePoint.centeredMatrix (x.domain.stratumPoint g.y (.inl e)) :=
-      (TreeCurve.centeredCoord_def _ e).trans (congrArg (fun p : Σ _ : x.domain.V, OnePoint ℂ ↦
-        OnePoint.centeredMatrix p.2) (TreeCurve.flagPoint_data_stratumDeform _
-        (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice) e))
     have hτ := congrFun (g.glueParam_deformDomain g.nodeParam) e.1
-    rw [hsp'] at hcomp
-    rw [hcc, hτ]
-    exact h1 j e (hcomp.trans (congrArg Subtype.val (hf j)))
+    -- `e` is a branch of the moved domain, a branch of `x.domain` only up to unfolding, so
+    -- `rw` needs `centeredCoord_deformDomain` restated at this `e`.
+    rw [show g.deformDomain.centeredCoord e = _ from g.centeredCoord_deformDomain e, hτ]
+    exact h1 j e (((congrArg Sigma.fst (specialPoint_deformDomain g (.inl e))).symm.trans
+      hcomp).trans (congrArg Subtype.val (hf j)))
   · -- A special point of the segment of the moved domain is a special point of the moved domain.
     have h := congrArg (g.deformDomain.segmentIncl _ _ (g.deformStart_lt_deformStop α)) hs
     rw [segmentIncl_deformSegmentPoint] at h
-    obtain ⟨q, hq⟩ : ∃ q, g.deformDomain.segmentIncl _ _ (g.deformStart_lt_deformStop α)
-        ((g.deformDomain.segment (g.deformStart α) (g.deformStop α)
-          (g.deformStart_lt_deformStop α)).marking.specialPoint s) =
-        g.deformDomain.marking.specialPoint q := by
-      cases s with
-      | inl e =>
-        refine ⟨.inl (e.1.val, e.2), ?_⟩
-        rw [Marking.specialPoint_inl, Marking.specialPoint_inl, TrajectoryDomain.segmentIncl_def]
-        exact TreeCurve.restrictIncl_flagPoint _ e
-      | inr l =>
-        rw [Marking.specialPoint_inr]
-        exact TrajectoryDomain.exists_segmentIncl_marking_point_eq_specialPoint _ l
-    have hsq : g.deformDomain.marking.specialPoint q =
-        ⟨(x.domain.marking.specialPoint q).1, x.domain.stratumPoint g.y q⟩ :=
-      TreeCurve.specialPoint_stratumDeform _
-        (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice) q
-    rw [hq, hsq] at h
-    obtain ⟨h₁, h₂⟩ := Sigma.ext_iff.1 h
+    obtain ⟨q, hq⟩ := TrajectoryDomain.exists_segmentIncl_specialPoint_eq_specialPoint
+      (g.deformStart_lt_deformStop α) s
+    rw [hq] at h
+    obtain ⟨h₁, h₂⟩ := Sigma.ext_iff.1 (h.trans (specialPoint_deformDomain g q))
     exact h2 j q (h₁.symm.trans (congrArg Subtype.val (hf j))) (eq_of_heq h₂)
 
 /-- **The extra marks are admissible for small gluing parameters** ([Pardon2016], §C.1): for all
