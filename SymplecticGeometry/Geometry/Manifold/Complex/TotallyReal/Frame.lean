@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.Complex.FamilyFrame
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.LinearAlgebra.Complex.Finrank
+import SymplecticGeometry.Logic.Equiv.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complement
 import SymplecticGeometry.Topology.VectorBundle.Frame
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.ComplexTangentBundle
@@ -180,8 +181,8 @@ theorem exists_continuous_isInvertible_coprod_tangentSpace
   -- In the frame, `L` becomes a continuous family of injective complex-linear maps `G₁ → E`.
   have hjI (y : Y) (v : G₁) : (φ y).symm (L y (Complex.I • v)) =
       Complex.I • (φ y).symm (L y v) := by
-    rw [hLI]
-    rw [ContinuousLinearEquiv.symm_apply_eq, hφI, ContinuousLinearEquiv.apply_symm_apply]
+    simpa [hLI] using
+      (Equiv.symm_apply_comm_of_apply_comm (φ y).toEquiv (φ y).toEquiv (hφI y · |>.symm) _).symm
   let j : Y → G₁ →L[ℂ] E := fun y ↦
     ((φ y).symm.toContinuousLinearMap.comp (L y)).complexOfMapISmul (hjI y)
   have hjv (y : Y) : ⇑(j y) = (φ y).symm ∘ L y :=
