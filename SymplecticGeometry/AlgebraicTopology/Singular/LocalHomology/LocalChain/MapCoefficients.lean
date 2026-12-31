@@ -28,8 +28,9 @@ isomorphism of these K-presheaves induced by an isomorphism of coefficients
 
 For a flat `k`-module `V` and `F = - ⊗ V`, which preserves homology, commuting `F` with cohomology
 and then applying these two identifications, with the left unitor `k ⊗ V ≅ V` as change of
-coefficients, is Tau Ceti's identification `TauCeti.localHomologyTensorNatIso` of local homology
-with flat coefficients, read through `TauCeti.localChainKPresheafHomologyIsoOf`
+coefficients, is the library's identification `TauCeti.localHomologyTensorNatIso` of local homology
+with flat coefficients, in `SymplecticGeometry/AlgebraicTopology/Singular/FlatCoefficients.lean`,
+read through `TauCeti.localChainKPresheafHomologyIsoOf`
 (`TauCeti.whiskerRight_localChainKPresheafHomologyIsoOf_hom_comp_localHomologyTensorNatIso_hom`).
 On the chains of one pair this is
 `TopPair.mapHomologicalComplexCompHomologyFunctorIso_inv_app_extend_singularChainComplex`, which
