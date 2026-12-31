@@ -29,6 +29,9 @@ regular locus `X_I^reg` of `𝒜` consist of the same points of `T I`: a point o
 * `boundaryRegStratumIioHomeomorph I s`: the same for the boundaries `σ'.regStratumIio I s` and
   `σ.regStratumIio I s` of the closed strata, the restriction of `boundaryRegStratumIicHomeomorph`
   (`inclusion_boundaryRegStratumIioHomeomorph`);
+* `ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion`: followed by the inclusion of `Y_I^s` in
+  `X_I^reg`, the homeomorphism is the inclusion of the closed stratum of `s` of the boundary
+  stratification followed by `regLocusBoundaryAtlasInclusion I`, as a square in `TopCat`;
 * `inclusion_boundaryRegStratumIicHomeomorph`: for `s ≤ t` in `∂S`, the homeomorphisms commute
   with the inclusions of the closed strata of `s` in those of `t`, also as a square in `TopCat`
   (`ofHom_inclusion_comp_boundaryRegStratumIicHomeomorph`);
@@ -214,6 +217,22 @@ theorem ofHom_inclusion_comp_boundaryRegStratumIicHomeomorph {s t : bdS} (hst : 
         TopCat.ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
           (I := I) (Subtype.coe_le_coe.2 hst))) :=
   congrArg TopCat.ofHom (σ.inclusion_comp_boundaryRegStratumIicHomeomorph I hst).symm
+
+open _root_.CategoryTheory in
+/-- `boundaryRegStratumIicHomeomorph` is compatible with the inclusions into the regular loci, as
+a commutative square in `TopCat`: the inclusion of the closed stratum of `s` of the boundary
+stratification in the regular locus of the boundary atlas, followed by
+`regLocusBoundaryAtlasInclusion I`, is `boundaryRegStratumIicHomeomorph I s` followed by the
+inclusion of `Y_I^s` in `X_I^reg`. -/
+theorem ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion (s : bdS) :
+    TopCat.ofHom (ContinuousMap.subtypeVal (σ.boundaryStratification.regStratumIic I s)) ≫
+        TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I) =
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.boundaryRegStratumIicHomeomorph I s)).hom ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)) := by
+  ext y
+  simp only [TopCat.hom_comp, ContinuousMap.comp_apply, TopCat.hom_ofHom, TopCat.isoOfHomeo_hom]
+  exact congrArg Subtype.val (σ.coe_boundaryRegStratumIicHomeomorph_apply I s y).symm
 
 /-- **The boundaries of the closed strata of the boundary stratification.** For a boundary face
 `s ∈ ∂S`, the boundary of the closed stratum of `s` of the regular locus at `I` of the boundary
