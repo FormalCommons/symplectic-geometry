@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Core
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # The coordinates `(s, t)` on the neck of a bubble node
@@ -145,16 +146,15 @@ theorem continuous_neckSide (ρ₀ : ℝ) (e : x.domain.Flag × Bool) :
   refine (TrajectoryDomain.continuous_glueIncl hr g.glueBreakParam_nonneg).comp
     (continuous_sigmaMk.comp (continuous_iff_continuousAt.2 fun st ↦ ?_))
   refine ContinuousAt.comp (g := OnePoint.ofHomogeneous) (OnePoint.continuousAt_ofHomogeneous
-    fun h0 ↦ ?_) (Continuous.continuousAt ?_)
-  · simpa using congrFun (Matrix.eq_zero_of_mulVec_eq_zero
-      (g.deformDomain.det_centeredCoord_ne_zero e) h0) 1
-  · refine (Continuous.matrix_mulVec continuous_const ?_)
-    refine continuous_pi fun i ↦ ?_
-    fin_cases i
-    · simp only [Fin.zero_eta, Matrix.cons_val_zero]
-      fun_prop
-    · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-      fun_prop
+    (Matrix.mulVec_vecCons_one_ne_zero (g.deformDomain.det_centeredCoord_ne_zero e) _))
+    (Continuous.continuousAt ?_)
+  refine (Continuous.matrix_mulVec continuous_const ?_)
+  refine continuous_pi fun i ↦ ?_
+  fin_cases i
+  · simp only [Fin.zero_eta, Matrix.cons_val_zero]
+    fun_prop
+  · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    fun_prop
 
 /-! ### The neck of a node with nonzero gluing parameter -/
 

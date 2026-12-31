@@ -729,11 +729,10 @@ theorem smoothingIncl_eq_smoothingIncl_of_mul_eq_centered (hZ : ∀ e, (Z e).det
         ⟨(serreGraph C.data).src e, OnePoint.ofHomogeneous (Z e *ᵥ ![w, 1])⟩ =
       C.smoothingIncl τ h hy ⟨(serreGraph C.data).tgt e,
         OnePoint.ofHomogeneous (Z ((serreGraph C.data).rev e) *ᵥ ![w', 1])⟩ := by
-  have hne : ∀ M : Matrix (Fin 2) (Fin 2) ℂ, M.det ≠ 0 → ∀ w : ℂ, M *ᵥ ![w, 1] ≠ 0 :=
-    fun M hM w h0 ↦ by simpa using congrFun (Matrix.eq_zero_of_mulVec_eq_zero hM h0) 1
-  obtain ⟨c, -, hcv⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul (hne _ (hZ e) w)
+  obtain ⟨c, -, hcv⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul
+    (Matrix.mulVec_vecCons_one_ne_zero (hZ e) w)
   obtain ⟨c', -, hcv'⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul
-    (hne _ (hZ ((serreGraph C.data).rev e)) w')
+    (Matrix.mulVec_vecCons_one_ne_zero (hZ ((serreGraph C.data).rev e)) w')
   refine smoothingIncl_eq_smoothingIncl_of_mul_eq hZ ht rfl rfl ?_
   dsimp only
   rw [hcv, hcv', Matrix.mulVec_smul, Matrix.mulVec_smul, Matrix.mulVec_mulVec,
