@@ -38,9 +38,10 @@ compared with those of `σ` (`pushforward_map_regStratumBoundaryMap_boundaryStra
 
 The definition and the last lemma follow `Orientation.restrictNormalPushforwardIso` and
 `Orientation.pullback_map_restrictNormalIso_hom_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`
-of `CellLike/Orientation.lean`, and the proof of the lemma is that of the latter. Unlike
-`restrictNormalIso`, `boundaryNormalIso` is not defined as a preimage under the pushforward, so
-`pushforward_mapIso_boundaryNormalIso` is proved through the adjunction `φ^* ⊣ φ_*`. Its steps
+of `CellLike/Orientation/Basic.lean`, and the proof of the lemma is that of the latter.
+Unlike `restrictNormalIso`, `boundaryNormalIso` is not defined as a preimage under the
+pushforward, so `pushforward_mapIso_boundaryNormalIso` is proved through the adjunction
+`φ^* ⊣ φ_*`. Its steps
 are adjoint transposes of each other: the transports of orientation sheaves
 (`homEquiv_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom` in the namespace
 `TauCeti.IsManifoldBoundaryPair`),
