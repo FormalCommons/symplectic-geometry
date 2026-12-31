@@ -45,7 +45,11 @@ point (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
 * the space of unparametrized trajectories from `a` to `b`, the quotient of `Wᵘ(a) ∩ Wˢ(b)` by
   `Flow.connectingOrbitSetoid`, is homeomorphic to the level slice `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` for
   each such `c`, a point of the slice going to its orbit class
-  (`SymplecticGeometry.exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice`).
+  (`SymplecticGeometry.exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice`);
+* for two such values `c` and `c'`, following orbits from the level `{f = c}` to `{f = c'}` is a
+  bijection between the two level slices
+  (`SymplecticGeometry.bijOn_negGradientFlow_levelCrossingTime`, by Tau Ceti's
+  `Flow.bijOn_flow_levelCrossingTime`).
 
 Near a point `z` of `Wᵘ(a) ∩ Wˢ(b)`, orbits meet a level `{f = c'}` with `f b < c' < f a` at most
 once, the orbit of `z` meets it, and `df (-∇f) < 0` where it does
@@ -231,6 +235,25 @@ theorem exists_negGradientFlow_orbitQuotient_homeomorph_levelSlice
     (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
     fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
       hc).exists⟩
+
+/-- **Following the flow is a bijection between level slices of trajectories.** For `a ≠ b` and
+two values `c`, `c'` strictly between `f b` and `f a`, sending a point of
+`Wᵘ(a) ∩ Wˢ(b) ∩ {f = c}` to the point of its orbit under the negative gradient flow on the level
+`{f = c'}` is a bijection onto `Wᵘ(a) ∩ Wˢ(b) ∩ {f = c'}`. -/
+theorem bijOn_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hab : a ≠ b) {c' : ℝ} (hc : f b < c ∧ c < f a) (hc' : f b < c' ∧ c' < f a) :
+    BijOn (fun x ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' x) x)
+      ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+        {x | f x = c})
+      ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+        {x | f x = c'}) :=
+  Flow.bijOn_flow_levelCrossingTime
+    ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b)
+    (fun _ hz ↦ strictAnti_negGradientFlow_of_mem_unstableSet_inter_stableSet g hf hab hz)
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+      hc).exists)
+    (fun _ hz ↦ (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz
+      hc').exists)
 
 /-! ### Following the flow between two level slices -/
 
