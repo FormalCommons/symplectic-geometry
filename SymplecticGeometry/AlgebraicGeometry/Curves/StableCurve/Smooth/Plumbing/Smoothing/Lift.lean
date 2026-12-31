@@ -10,8 +10,8 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Data.Set.UnionLift
 import Mathlib.Geometry.Manifold.ContMDiff.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.LocalInverse
-import TauCeti.Geometry.Manifold.Complex.Analytic
-import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Complex
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars
 
 /-!
 # Maps on the smoothed tree from maps off the necks
@@ -197,9 +197,8 @@ theorem contMDiffAt_smoothingLift_quotient_mk_of_eventually
     (hs : ContMDiffAt 𝓘(𝕜, ℂ) I n Φ (g x)) :
     ContMDiffAt 𝓘(𝕜, ℂ) I n (fun x' ↦ hr.smoothingLift h hy Φ (Quotient.mk _ x')) x := by
   -- A holomorphic map is `C^n` over `𝕜`.
-  have hg : ContMDiff 𝓘(𝕜, ℂ) 𝓘(𝕜, ℂ) n g := by
-    simpa only [modelWithCornersSelf_restrictScalars] using
-      ((hgc.mdifferentiable (by simp)).contMDiff (n := n)).restrictScalars 𝕜
+  have hg : ContMDiff 𝓘(𝕜, ℂ) 𝓘(𝕜, ℂ) n g :=
+    ((hgc.of_le (by simp)).of_one_complex (n := n)).restrictScalars' 𝕜
   exact (hs.comp x (hg x)).congr_of_eventuallyEq (smoothingLift_quotient_mk_eventuallyEq hΦ hev)
 
 /-- **The lift is `C^n` at a point where `Φ` is `C^n` at its preimages.** If `Φ` takes the same

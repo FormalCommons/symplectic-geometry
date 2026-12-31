@@ -85,8 +85,7 @@ theorem kGerm_mem_fixedSubmodule (K : Compacts X) (U : Opens X) (hU : (K : Set X
 theorem toKPresheafFunctorMap_fixedPointsι_hom_comp (i : ι) :
     Presheaf.toKPresheafFunctorMap (fixedPointsι F φ).hom ≫ Presheaf.toKPresheafFunctorMap (φ i) =
       Presheaf.toKPresheafFunctorMap (fixedPointsι F φ).hom := by
-  rw [← Presheaf.toKPresheafFunctor_map, ← Presheaf.toKPresheafFunctor_map, ← Functor.map_comp,
-    fixedPointsι_hom_comp]
+  rw [← Presheaf.toKPresheafFunctorMap_comp, fixedPointsι_hom_comp]
 
 /-- The natural map from the germs along compact sets of the fixed sections to the germs that
 every `φ i` fixes: the inclusion of the fixed sections on germs, with its codomain restricted. -/

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Pullback
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Support
 public import SymplecticGeometry.CategoryTheory.Monoidal.Cartesian.CompHaus
+public import SymplecticGeometry.CategoryTheory.Monoidal.Cartesian.CompHausLike
 public import SymplecticGeometry.Logic.Basic
 public import TauCeti.Topology.Stratification.CellLike
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Boundary
@@ -46,11 +47,13 @@ hold for the action of the generators.
   product map to one from the product of the closed strata of `s₁` and `s₂` onto the closed
   stratum of `Stratum.prod h s₁ s₂`. They carry the stratum of a point through the order
   isomorphisms `FlowModule.iicFaceOrderIso` and `FlowModule.iicProdOrderIso`
-  (`restrictPreimage_faceHomeomorph_apply`, `restrictPreimage_prodHomeomorph_apply`), and so
-  map the points whose stratum is not the top onto those whose stratum is not the top
-  (`preimage_faceHomeomorph_Iio`, `preimage_prodHomeomorph_Iio`). For strata `s ≤ s'`, the
-  identification of the closed stratum of `s` inside that of `s'` with that of `s` is not in
-  this file: it is the general `Homeomorph.Set.restrictPreimageIic` of
+  (`restrictPreimage_faceHomeomorph_apply`, `restrictPreimage_prodHomeomorph_apply`). The
+  points whose stratum is not the top form the boundary `closedStratumBoundary s` of the closed
+  stratum (`mem_closedStratumBoundary`), and the two homeomorphisms carry boundaries onto
+  boundaries (`boundary_eq_preimage_faceHomeomorph`, `boundary_prod_eq_preimage_prodHomeomorph`,
+  the latter through `preimage_prodHomeomorph_Iio`). For
+  strata `s ≤ s'`, the identification of the closed stratum of `s` inside that of `s'` with that
+  of `s` is not in this file: it is the general `Homeomorph.Set.restrictPreimageIic` of
   `SymplecticGeometry/Topology/Homeomorph/Subtype/RestrictPreimage.lean`.
 * `Triple.translate`, `Stratum.translate`: the triple `(σ, h +ᵥ p, h +ᵥ q)`, and the stratum with
   translated generators, for maps `h +ᵥ ·` of the generators that add `a h` to their action.
@@ -203,6 +206,24 @@ section closedStrata
 
 variable {t t' t₁ t₂ : Triple D.P} {k : ℕ}
 
+variable {D} in
+/-- The boundary of the closed stratum `X t ^≤ s`: the points whose stratum is below `s`, that
+is, not `s`. -/
+def closedStratumBoundary (s : D.strata t) : Set (D.stratum t ⁻¹' Set.Iic s) :=
+  (Set.Iic s).restrictPreimage (D.stratum t) ⁻¹' Set.Iio ⟨s, Set.self_mem_Iic⟩
+
+variable {D} in
+lemma closedStratumBoundary_def (s : D.strata t) :
+    closedStratumBoundary s =
+      (Set.Iic s).restrictPreimage (D.stratum t) ⁻¹' Set.Iio ⟨s, Set.self_mem_Iic⟩ :=
+  (rfl)
+
+variable {D} in
+@[simp]
+lemma mem_closedStratumBoundary {s : D.strata t} {x : D.stratum t ⁻¹' Set.Iic s} :
+    x ∈ closedStratumBoundary s ↔ D.stratum t x < s := by
+  simp [closedStratumBoundary_def, ← Subtype.coe_lt_coe]
+
 /-- For a face map `h : t.IsFace k t'` and a stratum `s` of `D` at `t'`, the face map `D.X.face h`
 restricts to a homeomorphism from the closed stratum `X t' ^≤ s` onto the closed stratum
 `X t ^≤ s.face h` (`coe_faceHomeomorph_apply`). It is built from the homeomorphisms
@@ -247,14 +268,15 @@ lemma restrictPreimage_faceHomeomorph_apply (h : t.IsFace k t') (s : D.strata t'
     rw [Set.restrictPreimage_coe, coe_faceHomeomorph_apply, D.stratum_face,
       FlowModule.coe_coe_iicFaceOrderIso_apply, Set.restrictPreimage_coe]
 
-/-- `faceHomeomorph h s` maps the points of `X t' ^≤ s` whose stratum is not `s` onto the points
-of `X t ^≤ s.face h` whose stratum is not `s.face h`. -/
-theorem preimage_faceHomeomorph_Iio (h : t.IsFace k t') (s : D.strata t') :
-    D.faceHomeomorph h s ⁻¹' ((Set.Iic _).restrictPreimage (D.stratum t) ⁻¹'
-        Set.Iio ⟨⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩, Set.self_mem_Iic⟩) =
-      (Set.Iic s).restrictPreimage (D.stratum t') ⁻¹' Set.Iio ⟨s, Set.self_mem_Iic⟩ := by
-  rw [← Set.preimage_comp, ← FlowModule.preimage_iicFaceOrderIso_Iio h s, ← Set.preimage_comp]
-  exact congrArg (· ⁻¹' _) (funext (D.restrictPreimage_faceHomeomorph_apply h s))
+/-- `faceHomeomorph h s` carries the boundary of the closed stratum `X t' ^≤ s`, the points whose
+stratum is not `s`, onto the boundary of the closed stratum `X t ^≤ s.face h`, the points whose
+stratum is not `s.face h`. -/
+theorem boundary_eq_preimage_faceHomeomorph (h : t.IsFace k t') (s : D.strata t') :
+    closedStratumBoundary s = D.faceHomeomorph h s ⁻¹'
+      closedStratumBoundary ⟨s.val.face h, FlowModule.face_mem_strata h s.prop⟩ := by
+  rw [closedStratumBoundary_def, closedStratumBoundary_def, ← Set.preimage_comp,
+    ← FlowModule.preimage_iicFaceOrderIso_Iio h s, ← Set.preimage_comp]
+  exact congrArg (· ⁻¹' _) (funext (D.restrictPreimage_faceHomeomorph_apply h s)).symm
 
 /-- For a product map `h : t.IsProd t₁ t₂` and strata `s₁`, `s₂` of `D` at `t₁` and `t₂`, the
 product map `D.X.prod h` restricts to a homeomorphism from the product of the closed strata
@@ -266,7 +288,7 @@ noncomputable def prodHomeomorph (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
     (D.stratum t₁ ⁻¹' Set.Iic s₁) × (D.stratum t₂ ⁻¹' Set.Iic s₂) ≃ₜ
       (D.stratum t ⁻¹' Set.Iic (FlowModule.strataProdMk h s₁ s₂)) :=
   ((D.totalHomeomorph s₁).symm.prodCongr (D.totalHomeomorph s₂).symm).trans
-    ((CompHaus.tensorObjHomeomorph _ _).symm.trans
+    ((CompHausLike.tensorObjHomeomorph _ _).symm.trans
       ((CompHausLike.homeoOfIso (D.X.totalObjProdIso h s₁.val s₂.val)).symm.trans
         (D.totalHomeomorph (FlowModule.strataProdMk h s₁ s₂))))
 
@@ -275,15 +297,15 @@ noncomputable def prodHomeomorph (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
 lemma coe_prodHomeomorph_apply (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁) (s₂ : D.strata t₂)
     (x : (D.stratum t₁ ⁻¹' Set.Iic s₁) × (D.stratum t₂ ⁻¹' Set.Iic s₂)) :
     (D.prodHomeomorph h s₁ s₂ x : D.X.obj t) =
-      D.X.prod h ((CompHaus.tensorObjHomeomorph _ _).symm (x.1.val, x.2.val)) := by
+      D.X.prod h ((CompHausLike.tensorObjHomeomorph _ _).symm (x.1.val, x.2.val)) := by
   rw [prodHomeomorph, Homeomorph.trans_apply, Homeomorph.trans_apply, Homeomorph.trans_apply,
     coe_totalHomeomorph_apply, FlowModule.totalMap_prod, CompHausLike.coe_homeoOfIso_symm,
     ConcreteCategory.comp_apply, Iso.inv_hom_id_apply, ConcreteCategory.comp_apply]
   congr 1
-  apply (CompHaus.tensorObjHomeomorph _ _).injective
-  rw [CompHaus.tensorHom_apply, CompHaus.tensorObjHomeomorph_apply_mk,
-    Homeomorph.apply_symm_apply,
-    CompHaus.fst_tensorObjHomeomorph_symm_apply, CompHaus.snd_tensorObjHomeomorph_symm_apply,
+  apply (CompHausLike.tensorObjHomeomorph _ _).injective
+  rw [CompHausLike.tensorHom_apply, CompHausLike.tensorObjHomeomorph_apply_mk,
+    Homeomorph.apply_symm_apply, CompHausLike.fst_tensorObjHomeomorph_symm_apply,
+    CompHausLike.snd_tensorObjHomeomorph_symm_apply,
     Homeomorph.coe_prodCongr, Prod.map_fst, Prod.map_snd, ← coe_totalHomeomorph_apply,
     ← coe_totalHomeomorph_apply, Homeomorph.apply_symm_apply, Homeomorph.apply_symm_apply]
 
@@ -292,7 +314,7 @@ lemma coe_prodHomeomorph_apply (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁) (
 @[simp]
 lemma prod_coe_prodHomeomorph_symm_apply (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
     (s₂ : D.strata t₂) (y : D.stratum t ⁻¹' Set.Iic (FlowModule.strataProdMk h s₁ s₂)) :
-    D.X.prod h ((CompHaus.tensorObjHomeomorph _ _).symm
+    D.X.prod h ((CompHausLike.tensorObjHomeomorph _ _).symm
       (((D.prodHomeomorph h s₁ s₂).symm y).1.val, ((D.prodHomeomorph h s₁ s₂).symm y).2.val)) =
       y := by
   rw [← coe_prodHomeomorph_apply, Homeomorph.apply_symm_apply]
@@ -309,8 +331,8 @@ lemma restrictPreimage_prodHomeomorph_apply (h : t.IsProd t₁ t₂) (s₁ : D.s
   Subtype.ext <| Subtype.ext <| by
     rw [Set.restrictPreimage_coe, coe_prodHomeomorph_apply, D.stratum_prod,
       FlowModule.coe_coe_iicProdOrderIso_apply, Set.restrictPreimage_coe,
-      Set.restrictPreimage_coe, CompHaus.fst_tensorObjHomeomorph_symm_apply,
-      CompHaus.snd_tensorObjHomeomorph_symm_apply]
+      Set.restrictPreimage_coe, CompHausLike.fst_tensorObjHomeomorph_symm_apply,
+      CompHausLike.snd_tensorObjHomeomorph_symm_apply]
 
 /-- `prodHomeomorph h s₁ s₂` maps the pairs of points of `X t₁ ^≤ s₁` and `X t₂ ^≤ s₂` with the
 stratum of the first point other than `s₁` or that of the second other than `s₂` onto the points
@@ -326,6 +348,16 @@ theorem preimage_prodHomeomorph_Iio (h : t.IsProd t₁ t₂) (s₁ : D.strata t�
   rw [← Set.preimage_comp, ← FlowModule.preimage_iicProdOrderIso_Iio h s₁ s₂,
     ← Set.preimage_comp]
   exact congrArg (· ⁻¹' _) (funext (D.restrictPreimage_prodHomeomorph_apply h s₁ s₂))
+
+/-- `prodHomeomorph h s₁ s₂` carries the boundary of the product of the closed strata, the pairs
+of which one point is on the boundary, onto the boundary of the closed stratum of the product. -/
+theorem boundary_prod_eq_preimage_prodHomeomorph (h : t.IsProd t₁ t₂) (s₁ : D.strata t₁)
+    (s₂ : D.strata t₂) :
+    closedStratumBoundary s₁ ×ˢ Set.univ ∪ Set.univ ×ˢ closedStratumBoundary s₂ =
+      D.prodHomeomorph h s₁ s₂ ⁻¹' closedStratumBoundary (FlowModule.strataProdMk h s₁ s₂) := by
+  rw [closedStratumBoundary_def (FlowModule.strataProdMk h s₁ s₂), preimage_prodHomeomorph_Iio]
+  ext x
+  simp [← Subtype.coe_lt_coe]
 
 end closedStrata
 

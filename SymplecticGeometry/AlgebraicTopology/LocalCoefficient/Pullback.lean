@@ -69,9 +69,14 @@ variable {R : Type u} [Ring R] {X : TopCat.{v₁}} {Y : TopCat.{v₂}} (f : C(X,
 
 /-- The zero of the fibre at `x` of the pullback of `L` along `f` is the zero of the fibre of
 `L` at `f x`. -/
+-- Unlike the other lemmas of this file, the left-hand side keeps the fibre of the pullback as its
+-- type, since `simp` does not rewrite the type of a numeral. The equation is stated at the type of
+-- the right-hand side: the two zeros have the same type only up to unfolding `pullback`, and
+-- `simp` needs them to agree reducibly to close the goal that the rewrite leaves.
 @[simp]
 theorem pullback_obj_obj_zero :
-    (0 : ((pullback f).obj L).obj (FundamentalGroupoid.mk x)) =
+    @Eq (L.obj (FundamentalGroupoid.mk (f x)))
+      (0 : ((pullback f).obj L).obj (FundamentalGroupoid.mk x))
       (0 : L.obj (FundamentalGroupoid.mk (f x))) :=
   rfl
 

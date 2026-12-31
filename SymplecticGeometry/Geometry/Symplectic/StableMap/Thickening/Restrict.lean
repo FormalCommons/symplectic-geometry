@@ -145,8 +145,10 @@ theorem restrict_toSmoothNodalMap : (x.restrict h hx).toSmoothNodalMap = x.toSmo
 theorem restrict_curve : (x.restrict h hx).curve = x.curve :=
   (rfl)
 
+-- Stated at the type of the right side: the type of the left side agrees with it only up to
+-- unfolding `restrict`, so `simp` could not close the `a = a` it leaves at that type.
 @[simp]
-theorem restrict_u : (x.restrict h hx).u = x.u :=
+theorem restrict_u : @Eq ((Σ i, x.curve.X i) → M) (x.restrict h hx).u x.u :=
   (rfl)
 
 @[simp]
@@ -160,7 +162,10 @@ theorem restrict_e (α : A) : (x.restrict h hx).e α = x.e ⟨α, h α.property�
 /-- The presentation of the restriction at a datum of `A` is that of `x`. -/
 @[simp]
 theorem restrict_presentation (α : A) :
-    (x.restrict h hx).presentation α = x.presentation ⟨α, h α.property⟩ :=
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `restrict`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq (α.val.chart.Presentation x.curve) ((x.restrict h hx).presentation α)
+      (x.presentation ⟨α, h α.property⟩) :=
   (rfl)
 
 /-- The point that the restriction assigns to `z` in the chart of a datum of `A` is the point
@@ -272,8 +277,10 @@ theorem extend_toSmoothNodalMap :
 theorem extend_curve : (x.extend h hT m hm₁ hm₂ b φ).curve = x.curve :=
   (rfl)
 
+-- Stated at the type of the right side: the type of the left side agrees with it only up to
+-- unfolding `extend`, so `simp` could not close the `a = a` it leaves at that type.
 @[simp]
-theorem extend_u : (x.extend h hT m hm₁ hm₂ b φ).u = x.u :=
+theorem extend_u : @Eq ((Σ i, x.curve.X i) → M) (x.extend h hT m hm₁ hm₂ b φ).u x.u :=
   (rfl)
 
 @[simp]
@@ -364,7 +371,9 @@ theorem keepCurveHom_restrict
       (X.obj.restrict h (X.property)).toElements =
         ((VanishesOff A).ι.obj X).toElements)
     {X Y : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory} (f : X ⟶ Y) :
-    keepCurveHom hG f = homToElements f.hom := by
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `restrict`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq (X.obj.toElements ⟶ Y.obj.toElements) (keepCurveHom hG f :) (homToElements f.hom) := by
   rw [keepCurveHom_def, ObjectProperty.ι_map]
   -- `eqToHom_refl` applies only up to unfolding `restrict`, whose curve is that of `X.obj`.
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
@@ -401,7 +410,10 @@ def restrictHom (f : x ⟶ y) : x.restrict h hx ⟶ y.restrict h hy :=
 
 @[simp]
 theorem homToElements_restrictHom_hom (f : x ⟶ y) :
-    (homToElements (restrictHom h hx hy f)).hom = (homToElements f).hom := by
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `restrict`, so `simp` could not close the `a = a` it leaves at that type.
+    @Eq (x.curve ⟶ y.curve) ((homToElements (restrictHom h hx hy f)).hom :)
+      (homToElements f).hom := by
   -- `restrictHom` is typed with `x.restrict h hx`, which is `(restrictFunctor h).obj _` only once
   -- `keepCurveFunctor` is unfolded, so `homToElements_keepCurveFunctor_map` is applied whole.
   rw [restrictHom]
@@ -412,8 +424,12 @@ theorem homToElements_restrictHom_hom (f : x ⟶ y) :
 
 @[simp]
 theorem restrictFunctor_map {X Y : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory}
-    (f : X ⟶ Y) : (restrictFunctor h).map f = restrictHom h (X.property)
-      (Y.property) f.hom :=
+    (f : X ⟶ Y) :
+    -- Stated at the type of the right side: the type of the left side agrees with it only up
+    -- to unfolding `keepCurveFunctor`, so `simp` could not close the `a = a` it leaves at
+    -- that type.
+    @Eq (X.obj.restrict h X.property ⟶ Y.obj.restrict h Y.property) ((restrictFunctor h).map f :)
+      (restrictHom h (X.property) (Y.property) f.hom) :=
   (rfl)
 
 @[simp]

@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Sheaves.IntervalDiagram
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
 import TauCeti.Topology.Sheaves.KSheaf.LocalHom
 import TauCeti.Topology.Sets.Compacts
+import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import TauCeti.Order.SupClosed
 import TauCeti.Order.Interval.Basic
@@ -378,9 +379,9 @@ private theorem counit_comp_hocolimHomologyZeroApp_of_pure_le {s : S} {I : Nonem
         Presheaf.toKPresheafFunctorMapApp (((U (NonemptyInterval.pure s).fst ⊓
           U (NonemptyInterval.pure s).snd).extendByZeroAdjunction _).counit.app G).hom K =
       Presheaf.toKPresheafFunctorMapApp
-        (((U I.fst ⊓ U I.snd).extendByZeroAdjunction _).counit.app G).hom K := by
-    exact (congr_app (Presheaf.toKPresheafFunctor.map_comp _ _) (op K)).symm.trans
-      (congr_arg (fun φ ↦ (Presheaf.toKPresheafFunctor.map φ.hom).app (op K))
+        (((U I.fst ⊓ U I.snd).extendByZeroAdjunction _).counit.app G).hom K :=
+    (Presheaf.toKPresheafFunctorMapApp_comp _ _ K).symm.trans
+      (congr_arg (fun φ ↦ Presheaf.toKPresheafFunctorMapApp φ.hom K)
         (TopCat.Sheaf.extendByZeroIntervalDiagram_map_comp_counit G hU.inf_le_of_le_of_le
           (homOfLE hsI).op))
   have h₂ : Presheaf.toKPresheafFunctorMapApp

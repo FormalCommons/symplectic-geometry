@@ -46,7 +46,8 @@ statement in `ℂ` from the one here in this way.
 
 ## Main declarations
 
-* `Circle.uliftSingularHomologyOneIso`: `H₁(ULift.{w} Circle; A) ≅ A`;
+* `Circle.uliftSingularHomologyOneIso`: `H₁(ULift.{w} Circle; A) ≅ A`, unfolded by
+  `Circle.uliftSingularHomologyOneIso_hom`;
   `Circle.uliftSingularHomologyOneIso_inv`: its inverse is the standard generator of the sphere.
 * `Circle.uliftSingularHomologyOneIso_inv_eq_complexOrientation`: its inverse is the generator of
   the unit circle of `ULift ℂ` selected by the orientation of `ℂ`.
@@ -80,6 +81,17 @@ def uliftSingularHomologyOneIso :
     ((singularHomologyFunctor C 1).obj A).obj (TopCat.of (ULift.{w} Circle)) ≅ A :=
   ((singularHomologyFunctor C 1).obj A).mapIso sphereOneIsoCircle.symm ≪≫
     ((reducedSingularHomologySuccIso A 0).app _).symm ≪≫ reducedSingularHomologyTopCatSphereIso A 1
+
+/-- `Circle.uliftSingularHomologyOneIso` is the map of `TauCeti.sphereOneIsoCircle.inv` on `H₁`,
+followed by the identification of `H₁(TopCat.sphere 1; A)` with reduced homology and the standard
+generator `TauCeti.reducedSingularHomologyTopCatSphereIso`. -/
+theorem uliftSingularHomologyOneIso_hom :
+    (uliftSingularHomologyOneIso.{w} A).hom =
+      ((singularHomologyFunctor C 1).obj A).map sphereOneIsoCircle.inv ≫
+        (reducedSingularHomologySuccIso A 0).inv.app _ ≫
+          (reducedSingularHomologyTopCatSphereIso A 1).hom := by
+  rw [uliftSingularHomologyOneIso]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_inv]
 
 /-- The inverse of `Circle.uliftSingularHomologyOneIso` is the standard generator of the reduced
 homology of `TopCat.sphere 1` (`TauCeti.reducedSingularHomologyTopCatSphereIso`), read in

@@ -154,11 +154,16 @@ theorem baseChangeIsoExtendScalars_inv_app (M : ModuleCat.{v} A) :
 of scalars of `M`.
 
 The type of the linear map is given explicitly, so that `simp` finds the lemma. -/
+-- The equation is stated at the type of the right side, the tensor product over `A` with `B` an
+-- `A`-module through `algebraMap A B`: the left side lies in the extension of scalars of `M`,
+-- which is that tensor product only up to unfolding, and `simp` needs the two types to agree
+-- reducibly to close the goal.
 @[simp]
 theorem baseChangeIsoExtendScalars_hom_app_tmul (M : ModuleCat.{v} A) (b : B) (m : M) :
-    DFunLike.coe (F := B ⊗[A] M →ₗ[B] (extendScalars (algebraMap A B)).obj M)
-      (ConcreteCategory.hom ((baseChangeIsoExtendScalars A B).hom.app M)) (b ⊗ₜ m) =
-      b ⊗ₜ[A, algebraMap A B] m :=
+    Eq (α := @TensorProduct A _ B M _ _ (Module.compHom B (algebraMap A B)) _)
+      (DFunLike.coe (F := B ⊗[A] M →ₗ[B] (extendScalars (algebraMap A B)).obj M)
+        (ConcreteCategory.hom ((baseChangeIsoExtendScalars A B).hom.app M)) (b ⊗ₜ m))
+      (b ⊗ₜ[A, algebraMap A B] m) :=
   extendScalarsAlgebraMapIso_inv_tmul M b m
 
 /-- The inverse of `ModuleCat.baseChangeIsoExtendScalars` sends `b ⊗ m` in the extension of scalars

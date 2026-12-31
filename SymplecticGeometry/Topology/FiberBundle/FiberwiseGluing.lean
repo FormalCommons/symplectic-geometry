@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.FiberBundle.Trivialization
+import SymplecticGeometry.Logic.Equiv.Basic
 import SymplecticGeometry.Topology.FiberBundle.Trivialization
 
 /-!
@@ -107,8 +108,8 @@ agree under those of `e` and `e'`. -/
 theorem coordChange_symm_apply_eq_symm_apply_coordChange (i j : ι) (b : B) (hb : b ∈ V i ∩ V j)
     (v : F') :
     (e i).coordChange (e j) b ((k i b).symm v) =
-      (k j b).symm ((e' i).coordChange (e' j) b v) := by
-  rw [Equiv.eq_symm_apply, ← hk i j b hb, Equiv.apply_symm_apply]
+      (k j b).symm ((e' i).coordChange (e' j) b v) :=
+  Equiv.symm_apply_comm_of_apply_comm _ _ (hk i j b hb) v
 
 /-- **Compatibility with coordinate changes, in reverse.** Let `b` lie in the base sets of
 trivializations `e₁`, `e₂` of `proj` and `e₁'`, `e₂'` of `proj'`, and let `f g : F → F'`. If

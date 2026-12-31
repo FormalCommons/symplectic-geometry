@@ -149,7 +149,8 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
       s)).trans ?_
   refine (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
     (orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom k
-      (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) h.boundarySliceHomeomorph x) _).trans
+      𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+      h.boundarySliceHomeomorph x) _).trans
     ((ConcreteCategory.comp_apply _ _ _).trans ?_))
   refine congrArg _ (congrArg _ (congrArg _ (congrArg ModuleCat.Hom.hom ?_)))
   refine ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans

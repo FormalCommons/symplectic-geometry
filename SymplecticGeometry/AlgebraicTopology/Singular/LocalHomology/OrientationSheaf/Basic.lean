@@ -429,18 +429,18 @@ theorem orientationSheafPushforwardIso_hom_app_kRestrict (f : C(M, N)) (hf : IsH
   -- `erw`: a composite of morphisms of sheaves is the composite of the morphisms of presheaves
   -- only by unfolding the full subcategory of sheaves
   erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
-  -- the sheaf of a morphism of K-sheaves acts on components by that morphism, read through the
-  -- `eqToHom` of `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`
+  -- the component on `K` is read through the `eqToHom` of
+  -- `TopCat.sheafEquivKSheaf_inverse_obj_obj_obj`, which is an identity
   rw [← TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp
       (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) U
-      ((TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict U K hK),
-    Category.assoc, TopCat.sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict,
-    TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict_assoc,
-    TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp,
+      ((TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict U K hK), Category.assoc]
+  have h := TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict
+    (TopCat.ofHom f) hf.isProperMap (TauCeti.orientationKSheafPushforwardIso (ModuleCat.of k k) E
+      f hf).hom U K hK L hL hKL
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc] at h
+  rw [h, TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_comp,
     TopCat.eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
-  rw [← TopCat.KPresheaf.kRestrict_map _ _
-    (homOfLE (show Compacts.properPreimage hf.isProperMap K ≤ L from hKL)).op hL]
-  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  refine whisker_eq _ ?_
   rw [TauCeti.orientationKSheafPushforwardIso_hom_hom]
   -- `erw`: these compositions are of the natural transformations underlying morphisms of
   -- K-presheaves, which `rw` does not see as compositions in the functor category
