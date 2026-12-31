@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Broken.EndSign
 public import TauCeti.Analysis.SpecialFunctions.Exp.Negative
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Corners
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -25,21 +25,17 @@ level `b`. This file studies the function
   `s w = εᵤ εᵥ · e^{-T w}`,
 
 written with `ENNReal.expNeg`, which is `0` where `T w = ∞`. It is continuous on the space of
-broken trajectories (`continuousOn_exp_neg_brokenTrajectoryTransitTime_negGradientFlow`).
+broken trajectories (`continuousOn_expNeg_brokenTrajectoryTransitTime_negGradientFlow`).
 
 ## Main results
 
 In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 
-* `eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two`: near a point `w₀` with a
-  break of a one-dimensional space of broken trajectories, every other point is the record of an
-  unbroken trajectory. This is read off the chart of
-  `IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace` with values in the
-  half-line `EuclideanQuadrant 1`, where the depth is the number of breaks: the points with a
-  break are sent to `0`, so `w₀` is the only one in the source.
 * `units_mul_expNeg_brokenTrajectoryTransitTime_eq_zero_and_eventually_pos`: `s w₀ = 0`, and `s`
   has at `w₀` a strict local minimum on the space of broken trajectories if `εᵤ εᵥ > 0`, a
-  strict local maximum if `εᵤ εᵥ < 0`.
+  strict local maximum if `εᵤ εᵥ < 0`. Near `w₀` the other points are unbroken
+  (`IsMorseSmaleGradient.eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two`), so
+  their transit time is finite.
 * `eventually_mvfderiv_units_mul_exp_neg_levelCrossingTime_lt_zero_of_tendsto`: along unbroken
   records `w n → w₀`, eventually `s (w n) = εᵤ εᵥ · e^{-t(yₙ)}`, where `yₙ` is the
   point of `w n` on the level `a` and `t` the time to the level `b`
@@ -49,7 +45,7 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 
 The sign of the derivative comes from
 `eventually_units_mul_mvfderiv_levelCrossingTime_pos_of_tendsto_brokenTrajectorySpace`, where the
-time to the level `b` increases with the sign `εᵤ εᵥ` (the constant `σ` there is `1`), and from
+time to the level `b` increases along the orientation with exactly the sign `εᵤ εᵥ`, and from
 the chain rule `d(e^{-t}) = -e^{-t} dt` (`TauCeti.mvfderiv_scalar_comp`).
 
 These are the facts that turn `s` into a coordinate at the end `w₀` compatible with the
@@ -82,57 +78,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f}
 
-/-- **Near a broken point of a one-dimensional space of broken trajectories, the other points are
-unbroken.** Let the negative gradient of a Morse function `f` for `g` be Morse–Smale, with the
-Riemannian structure of `g`, let `p`, `q` be points with `ind p = ind q + 2`, and let `c` be
-levels dense between `f q` and `f p`, where `f` takes none of the values `c i` that lie in
-`Ioo (f q) (f p)` at a critical point. If a point `w₀` of the space of broken trajectories from
-`p` to `q` has a break, then every other point of that space near `w₀` is the record of an
-unbroken trajectory from `p` to `q`. -/
-theorem eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two
-    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
-    (h : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
-    (hg : ‹RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
-    {p q r : M} (hk : manifoldMorseIndex 𝓘(ℝ, E) f p = manifoldMorseIndex 𝓘(ℝ, E) f q + 2)
-    {ι : Type*} {c : ι → ℝ} (hdense : Ioo (f q) (f p) ⊆ closure (range c))
-    (hc : ∀ i : c ⁻¹' Ioo (f q) (f p), ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, f s ≠ c i)
-    {w₀ : c ⁻¹' Ioo (f q) (f p) → M}
-    (hw₀ : w₀ ∈ (negGradientFlow g hf).brokenTrajectorySpace f c p q)
-    (hr : r ∈ negGradientBrokenTrajectoryBreaks g hf c p q w₀) :
-    ∀ᶠ w in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f c p q] w₀, w ≠ w₀ →
-      w ∈ (negGradientFlow g hf).trajectoryRecords f p q
-        ((c ⁻¹' Ioo (f q) (f p)).domRestrict c) := by
-  obtain ⟨e, he, hdep⟩ := h.exists_openPartialHomeomorph_brokenTrajectorySpace hmorse hg hf
-    (n := 1) (by omega) hdense hc ⟨w₀, hw₀⟩
-  have hisol : ∀ s ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 s,
-      y ∈ criticalPoints 𝓘(ℝ, E) f → y = s := fun s _ ↦ hmorse.eventually_eq_of_mem_criticalPoints s
-  -- In the half-line, a point of positive depth is the origin.
-  have hzero : ∀ γ ∈ e.source,
-      0 < negGradientBrokenTrajectoryNumBreaks g hf c p q (γ : c ⁻¹' Ioo (f q) (f p) → M) →
-        e γ = 0 := by
-    intro γ hγ hpos
-    rw [← hdep γ hγ, ModelWithCorners.depthAt_modelWithCornersEuclideanQuadrant (mem_range_self _),
-      Nat.card_pos_iff] at hpos
-    obtain ⟨⟨i, hi⟩⟩ := hpos.1
-    ext j
-    rw [Subsingleton.elim j i]
-    exact hi
-  have hpos₀ : 0 < negGradientBrokenTrajectoryNumBreaks g hf c p q w₀ := by
-    rw [negGradientBrokenTrajectoryNumBreaks_def]
-    exact (Set.ncard_pos ((finite_setOf_forall_negGradientFlow_eq_self g hf hisol).subset
-      fun s hs ↦
-        (forall_negGradientFlow_eq_self_iff g hf).2
-          ((mem_negGradientBrokenTrajectoryBreaks g hf).1 hs).1)).2 ⟨r, hr⟩
-  refine (eventually_nhds_subtype_iff _ ⟨w₀, hw₀⟩ _).1 ?_
-  filter_upwards [e.open_source.mem_nhds he] with γ hγ hne
-  refine mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero g hf hdense hc
-    γ.property (Nat.eq_zero_of_not_pos fun hpos ↦ hne ?_)
-  exact congrArg Subtype.val
-    (e.injOn hγ he ((hzero γ hγ hpos).trans (hzero _ he hpos₀).symm))
-
 /-- **The signed factor `e^{-T}` has a strict local extremum at a once-broken trajectory.** Under
-the hypotheses of `eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two`, let the
-point `w₀` of the space of broken trajectories from `p` to `q` be broken once, at `r`, and let
+the hypotheses of `IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`, with `p`, `q`
+for `x`, `y`, `c` for `lv` and `ind p = ind q + 2`, let the point `w₀` of the space of broken
+trajectories from `p` to `q` be broken once, at `r`, and let
 `b < f r < a` be levels strictly between `f q` and `f p`. Let `ε` be a unit, and
 `s w = ε · e^{-T w}` (with `ENNReal.expNeg`), where `T w` is the transit time of `w` from the level
 `a` to the level `b`. Then `s w₀ = 0`, and every other point `w` near `w₀` has `0 < ε · s w`: so
@@ -173,8 +122,8 @@ theorem units_mul_expNeg_brokenTrajectoryTransitTime_eq_zero_and_eventually_pos
       fun s hs hs₀ hsI ↦ by
         rw [honce s hs hs₀ ⟨hb'.1.trans_le hsI.1, hsI.2.trans_lt ha'.2⟩]).2 (hr₀.symm ▸ hrc)]
     simp
-  · filter_upwards [h.eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two hmorse hg hk
-      hdense hc hw₀ ((mem_negGradientBrokenTrajectoryBreaks g hf).2 ⟨hrc, hpr, hrq, hr₀⟩)]
+  · filter_upwards [h.eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two hmorse hg hf
+      hk hdense hc hw₀ ⟨r, (mem_negGradientBrokenTrajectoryBreaks g hf).2 ⟨hrc, hpr, hrq, hr₀⟩⟩]
       with w hw hne
     have hT := brokenTrajectoryTransitTime_negGradientFlow_ne_top_of_mem_trajectoryRecords g hf
       hdense hpq (hw hne) ha' hb' hba

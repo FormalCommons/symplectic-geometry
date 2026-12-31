@@ -144,6 +144,8 @@ twice-broken trajectory is built, for the model gluing in split hyperbolic boxes
   trajectories is a charted space on the quadrant in which the depth of a point is its number of
   breaks.
 * `IsMorseSmaleGradient.closure_trajectorySpace`: the unbroken trajectories are dense.
+* `IsMorseSmaleGradient.eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two`: when
+  the space of broken trajectories is one dimensional, the points near a broken one are unbroken.
 
 ## References
 
@@ -1004,6 +1006,50 @@ theorem IsMorseSmaleGradient.closure_trajectorySpace
   rw [← hC _ (chart_mem_atlas _ γ) γ (mem_chart_source _ γ), ← Function.comp_apply
     (f := 𝓡c n), ← extChartAt_coe, ← ModelWithCorners.depth_def]
   exact ModelWithCorners.depth_eq_zero_iff.2 hγ
+
+/-- **Near a broken point of a one-dimensional space of broken trajectories, the other points are
+unbroken.** Under the hypotheses of `IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`
+with `ind x = ind y + 2`, if a point `w₀` of the space of broken trajectories from `x` to `y` has a
+break, then every other point of that space near `w₀` is the record of an unbroken trajectory from
+`x` to `y`. In a chart of `IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace`
+with values in the half-line `EuclideanQuadrant 1`, the depth of a point is its number of breaks,
+so every point with a break is sent to `0`. -/
+theorem IsMorseSmaleGradient.eventually_mem_trajectoryRecords_of_manifoldMorseIndex_eq_add_two
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
+    (hk : manifoldMorseIndex 𝓘(ℝ, E) f x = manifoldMorseIndex 𝓘(ℝ, E) f y + 2)
+    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i)
+    {w₀ : lv ⁻¹' Ioo (f y) (f x) → M}
+    (hw₀ : w₀ ∈ (negGradientFlow g hf).brokenTrajectorySpace f lv x y)
+    (hbr : (negGradientBrokenTrajectoryBreaks g hf lv x y w₀).Nonempty) :
+    ∀ᶠ w in 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv x y] w₀, w ≠ w₀ →
+      w ∈ (negGradientFlow g hf).trajectoryRecords f x y
+        ((lv ⁻¹' Ioo (f y) (f x)).domRestrict lv) := by
+  obtain ⟨e, he, hdep⟩ := hMS.exists_openPartialHomeomorph_brokenTrajectorySpace hmorse hg hf
+    (n := 1) (by omega) hdense hlv ⟨w₀, hw₀⟩
+  have hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ z in 𝓝 q,
+      z ∈ criticalPoints 𝓘(ℝ, E) f → z = q := fun q _ ↦ hmorse.eventually_eq_of_mem_criticalPoints q
+  -- In the half-line, a point of positive depth is the origin.
+  have hzero : ∀ γ ∈ e.source,
+      0 < negGradientBrokenTrajectoryNumBreaks g hf lv x y (γ : lv ⁻¹' Ioo (f y) (f x) → M) →
+        e γ = 0 := by
+    intro γ hγ hpos
+    rw [← hdep γ hγ, ModelWithCorners.depthAt_modelWithCornersEuclideanQuadrant (mem_range_self _),
+      Nat.card_pos_iff] at hpos
+    obtain ⟨⟨i, hi⟩⟩ := hpos.1
+    ext j
+    rw [Subsingleton.elim j i]
+    exact hi
+  have hpos₀ := (negGradientBrokenTrajectoryNumBreaks_pos_iff g hf hisol w₀).2 hbr
+  refine (eventually_nhds_subtype_iff _ ⟨w₀, hw₀⟩ _).1 ?_
+  filter_upwards [e.open_source.mem_nhds he] with γ hγ hne
+  refine mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero g hf hdense hlv
+    γ.property (Nat.eq_zero_of_not_pos fun hpos ↦ hne ?_)
+  exact congrArg Subtype.val
+    (e.injOn hγ he ((hzero γ hγ hpos).trans (hzero _ he hpos₀).symm))
 
 end SymplecticGeometry
 
