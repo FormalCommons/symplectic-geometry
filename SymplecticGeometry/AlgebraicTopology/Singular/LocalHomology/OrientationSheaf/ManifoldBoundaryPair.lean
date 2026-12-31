@@ -490,9 +490,7 @@ charted on the models `modelWithCornersHalfSpaceOrSelf n'.toNat` and
 `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` for the charts `h'.chartedSpace` and
 `h.chartedSpace`, with both orientation sheaves read through `orientationSheaf_def` and the
 pullback along `(TopCat.isoOfHomeo φ).hom` read as the pullback along
-`TopCat.ofHom φ.toContinuousMap` through `TopCat.isoOfHomeo_hom`. The equality `n' = n` is a
-hypothesis rather than a shared variable so that the transport applies where the two dimensions
-are equal only propositionally. -/
+`TopCat.ofHom φ.toContinuousMap` through `TopCat.isoOfHomeo_hom`. -/
 noncomputable def orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair
     (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
     (hn : n' = n) (φ : Y' ≃ₜ Y) :
@@ -1376,13 +1374,14 @@ theorem isHom_orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair
   exact isHom_orientationSheafPushforwardIsoOfHomeomorph_hom k _ _ _ _ _ hφ
 
 /-- **The inverse-image transport between manifolds with boundary is equivariant.** Let
-`(Y', B')` and `(Y, B)` be Hausdorff manifolds with boundary of dimensions `n' = n` and `n`, let
-a group `G` act on `Y'` through `σ` and a group `G'` act on `Y` through `ρ`, let `π : G →* G'`,
-and let `φ : Y' ≃ₜ Y` be a homeomorphism with `φ (σ g x) = ρ (π g) (φ x)`. The isomorphism
-`orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair` of `φ`, read in the orientation
-sheaves for the charts `h.chartedSpace` and `h'.chartedSpace` through `orientationSheaf_def`, is a
-morphism of equivariant sheaves: from the pullback along `φ` of the equivariant structure of the
-orientation sheaf of `Y` for `ρ`, restricted along `π`, to that of `Y'` for `σ`. This is
+`(Y', B')` and `(Y, B)` be Hausdorff manifolds with boundary of dimensions `n'` and `n`, with
+`n' = n`, let a group `G` act on `Y'` through `σ` and a group `G'` act on `Y` through `ρ`, let
+`π : G →* G'`, and let `φ : Y' ≃ₜ Y` be a homeomorphism with `φ (σ g x) = ρ (π g) (φ x)`. The
+isomorphism `orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair` of `φ`, read in the
+orientation sheaves for the charts `h.chartedSpace` and `h'.chartedSpace` through
+`orientationSheaf_def`, is a morphism of equivariant sheaves: from the pullback along `φ` of the
+equivariant structure of the orientation sheaf of `Y` for `ρ`, restricted along `π`, to that of
+`Y'` for `σ`. This is
 `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom` for those charts. -/
 theorem isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
     (h : IsManifoldBoundaryPair Y B n) {n' : ℤ} (h' : IsManifoldBoundaryPair Y' B' n')
