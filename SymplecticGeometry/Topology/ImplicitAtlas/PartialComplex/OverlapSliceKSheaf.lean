@@ -188,16 +188,17 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  rw [regZeroSetOverlapSliceRelBoundaryKSheafIso_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
-    ObjectProperty.FullSubcategory.comp_hom]
-  -- `erw` here and below: the sheaves on `L` are those on `TopCat.of L`, and the composites are
-  -- taken there, while `extendByZeroRestrictFunctor` and `sheafCompose` give sheaves on `L` for the
-  -- topology of the subtype, the same only by unfolding `TopCat.of`. The counit of
-  -- `sheafEquivKSheaf` sends the germ along `L'` to the component on `L'`.
-  erw [NatTrans.comp_app, sheafEquivKSheaf_functor_map_hom,
-    sheafEquivKSheaf_counitIso_hom_app_hom, Category.assoc, Presheaf.toKPresheafFunctorMap_app,
-    Presheaf.kGerm_toKPresheafFunctorMapApp_assoc, KPresheaf.kGerm_toPresheafCounit_app_assoc]
+  rw [regZeroSetOverlapSliceRelBoundaryKSheafIso_def, Iso.trans_hom, Functor.mapIso_hom,
+    Iso.app_hom]
+  -- The counit of `sheafEquivKSheaf` sends the germ along `L'` to the component on `L'`. The
+  -- sheaves on `L` are those on `TopCat.of L`, and the composites are taken there, while
+  -- `extendByZeroRestrictFunctor` and `sheafCompose` give sheaves on `L` for the topology of the
+  -- subtype, the same only by unfolding `TopCat.of`; so `rw` cannot use the lemma, `refine`
+  -- applies it behind the maps before the germ, and `erw` is used below.
+  refine (whisker_eq _ (whisker_eq _ (((Category.assoc _ _ _).symm.trans
+    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app (C := ModuleCat.{w} k) _ L' _ hL =≫
+      _)).trans (Category.assoc _ _ _)))).trans ?_
+  simp only [Iso.trans_hom, Functor.mapIso_hom, ObjectProperty.FullSubcategory.comp_hom]
   -- the isomorphism `regZeroSetOverlapSliceRelBoundaryIso` cancels with its inverse
   have hcancel : ∀ {P Q R : Sheaf (Opens.grothendieckTopology (TopCat.of
       ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))))
@@ -344,16 +345,16 @@ theorem regZeroSetOverlapSliceKSheafIso_hom_app_kGerm {I J : Finset A} (h : I �
     (𝒜.regLocusSlice h)
   have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
     (𝒜.regLocusSlice h)
-  rw [regZeroSetOverlapSliceKSheafIso_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
-    ObjectProperty.FullSubcategory.comp_hom]
-  -- `erw` here and below, as in `regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm`: the
-  -- composites are taken in sheaves on `TopCat.of L`, while `sheafCompose` gives sheaves on `L`
-  -- for the topology of the subtype. The counit of `sheafEquivKSheaf` sends the germ along `L'`
-  -- to the component on `L'`.
-  erw [NatTrans.comp_app, sheafEquivKSheaf_functor_map_hom,
-    sheafEquivKSheaf_counitIso_hom_app_hom, Category.assoc, Presheaf.toKPresheafFunctorMap_app,
-    Presheaf.kGerm_toKPresheafFunctorMapApp_assoc, KPresheaf.kGerm_toPresheafCounit_app_assoc]
+  rw [regZeroSetOverlapSliceKSheafIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom]
+  -- The counit of `sheafEquivKSheaf` sends the germ along `L'` to the component on `L'`. As in
+  -- `regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm`, the composites are taken in
+  -- sheaves on `TopCat.of L`, while `sheafCompose` gives sheaves on `L` for the topology of the
+  -- subtype; so `refine` applies the lemma behind the map before the germ, and `erw` is used
+  -- below.
+  refine (whisker_eq _ (((Category.assoc _ _ _).symm.trans
+    (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app (C := ModuleCat.{w} k) _ L' _ hL =≫
+      _)).trans (Category.assoc _ _ _))).trans ?_
+  simp only [Iso.trans_hom, Functor.mapIso_hom]
   -- the comparison of the orientation sheaves passes through the unit by naturality, and the
   -- twisted pullback along `c` reads a section on `c⁻¹(V)` through its components on `c(L')`;
   -- the two sides then agree up to unfolding, and `erw` closes the goal by `rfl`
