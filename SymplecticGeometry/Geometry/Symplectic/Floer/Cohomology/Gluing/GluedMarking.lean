@@ -281,7 +281,7 @@ theorem restrictGluedIncl_mk_gluedSegmentPoint (α : A)
 /-- An admissible position of an extra mark, read in the segment of the moved domain, lies off the
 square-root cores of that segment and is no flag point of a node with vanishing gluing
 parameter. -/
-private theorem deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints {α : A} {r : ℕ}
+theorem deformSegmentPoint_mem_offSqrtCores_diff_zeroFlagPoints {α : A} {r : ℕ}
     {w : Fin r → Σ _ : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).V,
       OnePoint ℂ} (hw : w ∈ g.admissibleMarks α r) (j : Fin r) :
     g.deformSegmentPoint α (w j) ∈
