@@ -74,10 +74,11 @@ The stalks of a sheaf pullback, and the criteria that read morphisms of sheaves 
   comparison `TopCat.Sheaf.stalkIsoOfHomeomorph_hom_comp_eqToHom` with the stalk isomorphism, its
   forms `TopCat.Sheaf.stalkIsoOfHomeomorph_mapIso_eqToIso_trans_hom` and
   `TopCat.Sheaf.stalkIsoOfHomeomorph_trans_eqToIso_hom` for `α` composed with an `eqToIso`, and
-  `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, which reads
-  `φ_* S ≫ α` on stalks, with its form `..._of_homeomorph'` without the trailing `eqToHom`, and
-  its form `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph` for a
-  pushforward along a composite `φ ≫ g`, which is also the form for homeomorphisms of
+  `TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom`, which drops that
+  `eqToIso`, and `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph`, which
+  reads `φ_* S ≫ α` on stalks, with its form
+  `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph` for a pushforward
+  along a composite `φ ≫ g`, which is also the form for homeomorphisms of
   `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom`, and
   `TopCat.Sheaf.stalkFunctor_map_iso_hom_of_homeomorph`, `α` itself.
 * `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_germ`: for `f ≫ g = k`, the inverse of
@@ -569,44 +570,41 @@ theorem germ_stalkIsoOfHomeomorph_hom_assoc (φ : X ≃ₜ Y) {F : Sheaf C X} {G
   (Category.assoc _ _ _).symm.trans
     ((eq_whisker (germ_stalkIsoOfHomeomorph_hom φ α V x hx) k).trans (Category.assoc _ _ _))
 
+/-- `TopCat.Presheaf.stalkIsoOfPushforwardIso` along `(TopCat.isoOfHomeo φ).hom` is
+`stalkIsoOfHomeomorph`: the stalks of `G` at `(TopCat.isoOfHomeo φ).hom x` and at `φ x` agree by
+unfolding, so the identification between them that `stalkIsoOfHomeomorph` ends with is the
+identity. -/
+theorem stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom (φ : X ≃ₜ Y) {F : Sheaf C X}
+    {G : Sheaf C Y} (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G) (x : X) :
+    (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso (isoOfHomeo φ).hom)
+        ((forget C Y).mapIso α) x).hom =
+      (stalkIsoOfHomeomorph φ α x).hom :=
+  (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x rfl).symm.trans
+    ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _))
+
 /-- The form of `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom` for a homeomorphism
 `φ : X ≃ₜ Y`: for an isomorphism `α : φ_* F ≅ G'`, with the pushforward taken along
 `(TopCat.isoOfHomeo φ).hom`, and a morphism of sheaves `S : G ⟶ F` on `X`, the stalk map at
 `(TopCat.isoOfHomeo φ).hom x` of `φ_* S` followed by `α` is the comparison map `stalkPushforward`
 from the stalk of `φ_* G` at that point to that of `G` at `x`, followed by the stalk map of `S` at
-`x`, `stalkIsoOfHomeomorph` of `α` at `x`, and the identification of the stalks of `G'` at `φ x`
-and at `(TopCat.isoOfHomeo φ).hom x`. -/
+`x` and `stalkIsoOfHomeomorph` of `α` at `x`. -/
 theorem stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph (φ : X ≃ₜ Y)
     {F G : Sheaf C X} {G' : Sheaf C Y} (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G')
     (S : G ⟶ F) (x : X) :
     (Presheaf.stalkFunctor C ((isoOfHomeo φ).hom x)).map
         ((pushforward C (isoOfHomeo φ).hom).map S ≫ α.hom).hom =
       G.presheaf.stalkPushforward C (isoOfHomeo φ).hom x ≫
-        (Presheaf.stalkFunctor C x).map S.hom ≫ (stalkIsoOfHomeomorph φ α x).hom ≫
-        eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
-  (stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso _) α S x).trans
-    (whisker_eq _ (whisker_eq _ (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x _).symm))
-
-/-- `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph` without its
-trailing `eqToHom`, so that the composite ends with `stalkIsoOfHomeomorph` of `α` at `x`. -/
-theorem stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph' (φ : X ≃ₜ Y)
-    {F G : Sheaf C X} {G' : Sheaf C Y} (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G')
-    (S : G ⟶ F) (x : X) :
-    (Presheaf.stalkFunctor C ((isoOfHomeo φ).hom x)).map
-        ((pushforward C (isoOfHomeo φ).hom).map S ≫ α.hom).hom =
-      G.presheaf.stalkPushforward C (isoOfHomeo φ).hom x ≫
         (Presheaf.stalkFunctor C x).map S.hom ≫ (stalkIsoOfHomeomorph φ α x).hom :=
-  -- the stalks of `G'` at `(TopCat.isoOfHomeo φ).hom x` and at `φ x` agree by unfolding
-  (stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph φ α S x).trans
-    (whisker_eq _ (whisker_eq _ ((whisker_eq _ (eqToHom_refl _ _)).trans (Category.comp_id _))))
+  (stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso _) α S x).trans
+    (whisker_eq _ (whisker_eq _ (stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom φ α x)))
 
 /-- The form of `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom` for a
 homeomorphism `φ : X ≃ₜ Y`, through `TopCat.Sheaf.stalkIsoOfHomeomorph`. Write `ψ` for
 `(TopCat.isoOfHomeo φ).hom`. For an isomorphism `α : ψ_* F ≅ G'`, a continuous map `g : Y ⟶ Z` and
 a morphism of sheaves `S : G ⟶ F` on `X`, the stalk map at `g (ψ x)` of `(ψ ≫ g)_* S`, followed by
 `pushforwardComp C ψ g` at `F` and by `g_* α`, then by the comparison map of `g` at `ψ x`, is the
-comparison map of `ψ ≫ g` at `x`, followed by the stalk map of `S` at `x`, `stalkIsoOfHomeomorph`
-of `α` at `x`, and the identification of the stalks of `G'` at `φ x` and at `ψ x`. -/
+comparison map of `ψ ≫ g` at `x`, followed by the stalk map of `S` at `x` and
+`stalkIsoOfHomeomorph` of `α` at `x`. -/
 theorem stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph (φ : X ≃ₜ Y) (g : Y ⟶ Z)
     {F G : X.Sheaf C} {G' : Y.Sheaf C} (α : (pushforward C (isoOfHomeo φ).hom).obj F ≅ G')
     (S : G ⟶ F) (x : X) :
@@ -616,10 +614,9 @@ theorem stalkFunctor_map_pushforward_comp_map_comp_iso_hom_of_homeomorph (φ : X
             (pushforward C g).map α.hom).hom ≫
         G'.presheaf.stalkPushforward C g ((isoOfHomeo φ).hom x) =
       G.presheaf.stalkPushforward C ((isoOfHomeo φ).hom ≫ g) x ≫
-        (Presheaf.stalkFunctor C x).map S.hom ≫ (stalkIsoOfHomeomorph φ α x).hom ≫
-        eqToHom (congrArg G'.presheaf.stalk (by simp)) :=
+        (Presheaf.stalkFunctor C x).map S.hom ≫ (stalkIsoOfHomeomorph φ α x).hom :=
   (stalkFunctor_map_pushforward_comp_map_comp_iso_hom (isInducing_of_isIso _) g α S x).trans
-    (whisker_eq _ (whisker_eq _ (stalkIsoOfHomeomorph_hom_comp_eqToHom φ α x _).symm))
+    (whisker_eq _ (whisker_eq _ (stalkIsoOfPushforwardIso_hom_eq_stalkIsoOfHomeomorph_hom φ α x)))
 
 /-- The stalk map of `α : φ_* F ≅ G` at `q = φ p`, through `stalkIsoOfHomeomorph φ α p`. -/
 theorem stalkFunctor_map_iso_hom_of_homeomorph (φ : X ≃ₜ Y) {F : Sheaf C X} {G : Sheaf C Y}
@@ -631,7 +628,7 @@ theorem stalkFunctor_map_iso_hom_of_homeomorph (φ : X ≃ₜ Y) {F : Sheaf C X}
   subst hq
   have hS := stalkFunctor_map_pushforward_map_comp_iso_hom_of_homeomorph φ α (𝟙 _) p
   simp only [CategoryTheory.Functor.map_id, Category.id_comp, ObjectProperty.FullSubcategory.id_hom,
-    Presheaf.stalkSpecializes_refl] at hS ⊢
+    Presheaf.stalkSpecializes_refl, eqToHom_refl, Category.comp_id] at hS ⊢
   exact hS.trans (whisker_eq _ (Category.id_comp _))
 
 end StalkIsoOfPushforwardIso
