@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.FixedPoints
 public import TauCeti.Topology.Sheaves.KSheaf.Pushforward
+import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 
 /-!
 # The K-sheaf of the sheaf of invariant sections
@@ -98,7 +99,6 @@ theorem kPushforwardAction_def (g : G) :
 
 /-- Read through `TopCat.Presheaf.toKPresheafPushforwardIso`, the action of `g` on the germs of
 `p_* F` is `EquivariantStructure.kPushforwardAction`. -/
-@[reassoc]
 theorem toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom (g : G) :
     Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g) ≫
         (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom =
@@ -106,43 +106,42 @@ theorem toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom (g : G) :
   rw [kPushforwardAction_def]
   exact (Iso.hom_inv_id_assoc _ _).symm
 
+/-- `toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom` followed by a morphism `f`. It is
+stated by hand because `@[reassoc]` cannot right-associate it: the source of
+`toKPresheafPushforwardIso` is a `Presheaf.pushforward` that agrees only up to unfolding with the
+`Sheaf.pushforward` in the target of `pushforwardAction`. -/
+theorem toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom_assoc (g : G) {Z : KPresheaf _ X}
+    (f : (KPresheaf.pushforward p hpp).obj (Presheaf.toKPresheaf F.obj) ⟶ Z) :
+    Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g) ≫
+        (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom ≫ f =
+      (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom ≫ e.kPushforwardAction p hp hpp g ≫ f :=
+  (Category.assoc _ _ _).symm.trans
+    ((e.toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom p hp hpp g =≫ f).trans
+      (Category.assoc _ _ _))
+
 /-- The unit of `G` acts on the germs along preimages of compact sets as the identity. -/
 @[simp]
 theorem kPushforwardAction_one : e.kPushforwardAction p hp hpp 1 = 𝟙 _ := by
-  have h : Presheaf.toKPresheafFunctorMap (𝟙 ((Sheaf.pushforward _ p).obj F).obj) = 𝟙 _ :=
-    Presheaf.toKPresheafFunctor.map_id _
   rw [← cancel_epi (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom,
     ← toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom, pushforwardAction_one,
-    Category.comp_id]
-  -- the source of `toKPresheafFunctorMap` here is only defeq to the one in `h`, so `rw [h]` fails
-  exact (congrArg (· ≫ (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom) h).trans
-    (Category.id_comp _)
+    Presheaf.toKPresheafFunctorMap_id, Category.comp_id]
+  -- the source of `toKPresheafPushforwardIso` agrees only up to unfolding with the target of
+  -- `toKPresheafFunctorMap`, so `rw [Category.id_comp]` fails
+  exact Category.id_comp _
 
 /-- The action on germs along preimages of compact sets is a left action: `g * h` acts as `h`
 followed by `g`. -/
 theorem kPushforwardAction_mul (g h : G) :
     e.kPushforwardAction p hp hpp (g * h) =
       e.kPushforwardAction p hp hpp h ≫ e.kPushforwardAction p hp hpp g := by
-  have hc : Presheaf.toKPresheafFunctorMap
-      (e.pushforwardAction p hp h ≫ e.pushforwardAction p hp g) =
-        Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp h) ≫
-          Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g) :=
-    Presheaf.toKPresheafFunctor.map_comp _ _
-  have hm := e.toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom p hp hpp
-  rw [← cancel_epi (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom, ← hm,
-    pushforwardAction_mul]
-  -- the sources of the morphisms are only defeq to each other, which defeats `rw`
-  calc _ = Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp h) ≫
-          Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp g) ≫
-            (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom :=
-        (congrArg (· ≫ (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom) hc).trans
-          (Category.assoc _ _ _)
-    _ = (Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp h) ≫
-          (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom) ≫
-            e.kPushforwardAction p hp hpp g :=
-        (congrArg (Presheaf.toKPresheafFunctorMap (e.pushforwardAction p hp h) ≫ ·) (hm g)).trans
-          (Category.assoc _ _ _).symm
-    _ = _ := (congrArg (· ≫ e.kPushforwardAction p hp hpp g) (hm h)).trans (Category.assoc _ _ _)
+  rw [← cancel_epi (Presheaf.toKPresheafPushforwardIso p hpp F.obj).hom,
+    ← toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom, pushforwardAction_mul,
+    Presheaf.toKPresheafFunctorMap_comp]
+  -- the source of `toKPresheafPushforwardIso` agrees only up to unfolding with the target of
+  -- `toKPresheafFunctorMap`, so `rw [Category.assoc]` fails
+  exact (Category.assoc _ _ _).trans
+    ((_ ≫= e.toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom p hp hpp g).trans
+      (e.toKPresheafFunctorMap_comp_toKPresheafPushforwardIso_hom_assoc p hp hpp h _))
 
 theorem toKPresheafPushforwardIso_hom_app_toKPresheafFunctorMap_app_apply (g : G)
     (K : Compacts X) (x : (Presheaf.toKPresheaf ((Sheaf.pushforward _ p).obj F).obj).obj (op K)) :
@@ -209,10 +208,9 @@ theorem IsHom.kPushforwardAction_comp (hφ : IsHom e₁ e₂ φ) (g : G) :
   have hc : Presheaf.toKPresheafFunctorMap (e₁.pushforwardAction p hp g) ≫
         Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom =
       Presheaf.toKPresheafFunctorMap ((Sheaf.pushforward _ p).map φ).hom ≫
-        Presheaf.toKPresheafFunctorMap (e₂.pushforwardAction p hp g) :=
-    (Presheaf.toKPresheafFunctor.map_comp _ _).symm.trans
-      ((congrArg Presheaf.toKPresheafFunctor.map (hφ.pushforwardAction_comp p hp g)).trans
-        (Presheaf.toKPresheafFunctor.map_comp _ _))
+        Presheaf.toKPresheafFunctorMap (e₂.pushforwardAction p hp g) := by
+    rw [← Presheaf.toKPresheafFunctorMap_comp, ← Presheaf.toKPresheafFunctorMap_comp,
+      hφ.pushforwardAction_comp]
   rw [kPushforwardAction_def, kPushforwardAction_def, hn]
   -- the sources of the morphisms are only defeq to each other, which defeats `simp` and `rw`
   refine (Category.assoc _ _ _).trans

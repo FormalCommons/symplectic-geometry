@@ -9,8 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
-import TauCeti.LinearAlgebra.TensorProduct.Tower
-import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # Slice comparisons along a map that is a local homeomorphism on the manifold interior
@@ -239,18 +237,13 @@ theorem sliceOrientationSheafIso_comm_of_isLocalHomeomorph
   -- compare the slice isomorphisms of `Y°` for its two charted structures, along `φC`: the
   -- normal coordinates agree on the common preimage
   have hslice :=
-    hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq k hν'
-      hEY hEY' (Homeomorph.refl _) φC (fun _ ↦ rfl) (ContinuousLinearEquiv.refl ℝ _) rfl
-  rw [ContinuousLinearEquiv.toLinearEquiv_refl] at hslice
+    hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_setCongr
+      k hν' hEY hEY' rfl rfl
   -- on the left, split `φJ^*` as `φ'^* φC^*` and rewrite `φC^*` of the slice isomorphism of `Y°`
   -- by `hslice`
   rw [Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map (A := ModuleCat.{u} k)
     (Z := TopCat.of (jY ⁻¹' D)) (f := ofHom φ') (g := ofHom φC.toContinuousMap) (h := ofHom φJ)
     (by ext; rfl), (Iso.eq_comp_inv _).2 hslice]
-  -- the twist by the identity of `F` is the identity
-  simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.baseChange_refl,
-    LinearEquiv.refl_symm, LinearEquiv.refl_toLinearMap, ModuleCat.ofHom_id, MonoidalClosed.pre_id,
-    sheafCompose_id, NatTrans.id_app, Category.id_comp]
   -- on the left, merge the twist moved past `φJ` with the one moved past `φ'` and `φC`
   simp only [Functor.map_comp, Category.assoc]
   rw [Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
