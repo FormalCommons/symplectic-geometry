@@ -1,0 +1,154 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.Category.TopCat.Proper
+public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict
+
+/-!
+# The pushed-forward partial virtual complexes of a closed subthickening
+
+Let `𝒞 = (𝒜.restrictThickening hC Y hY).restrictRegLocus hR` be the restriction of an implicit
+atlas `𝒜` on `X` to a subthickening over a **closed** set `Y ⊆ X`, so that the inclusion
+`Y → X` is proper (`IsClosed.isProperMap_subtypeVal`). Tau Ceti's inclusion of partial virtual
+complexes (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexInclusion`) maps the partial virtual
+complexes of `𝒞` to the pullback along `Y → X` of those of `𝒜`: at a compact `L ⊆ Y` it is a map
+`R^𝒞_IJ(L) ⟶ R^𝒜_IJ(L)`. This file gives the other form, a map of K-presheaves on `X`
+from the pushforward along `Y → X` (`TopCat.KPresheaf.pushforward`) of the partial virtual
+complexes of `𝒞` to those of `𝒜`, whose component at a compact `K ⊆ X` is a map
+`R^𝒞_IJ(K ∩ Y) ⟶ R^𝒜_IJ(K)`
+(`TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion`). It is not a composite of
+the pullback form with restrictions, since the restriction between `K ∩ Y` and `K` goes the other
+way; it is induced, on invariant relative chains, by the inclusion of deformation pairs
+`(D^𝒞, D^𝒞 ∖ Z_(K ∩ Y)) ⟶ (D^𝒜, D^𝒜 ∖ Z_K)`
+(`TauCeti.ImplicitAtlas.Core.deformationPairInclusion`): the deformation spaces of `𝒞` lie over
+`Y`, so a point of them outside the support of `K ∩ Y` is outside the support of `K`.
+
+The map commutes with the comparisons of partial virtual complexes
+(`TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion_comp_
+partialVirtualComplexMap`) and with the weighted interval arrows
+(`TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion_comp_
+partialVirtualComplexArrow`), with the same weights `|Γ_(J ∖ J')|⁻¹`, since the groups of `𝒞` are
+those of `𝒜`.
+
+The definition and proofs adapt those of Tau Ceti's `partialVirtualComplexInclusion`,
+`partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexMap` and
+`partialVirtualComplexInclusion_comp_pullback_map_partialVirtualComplexArrow`, in the namespace
+`TauCeti.ImplicitAtlas.Core` of `TauCeti.Topology.ImplicitAtlas.PartialComplex.Restrict`, with the
+pushforward in place of the pullback, as Tau Ceti's boundary chain map
+`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialVirtualComplexι` does for the boundary.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.2.6
+  (the partial virtual complexes and their interval arrows) and §§6.1–6.2.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory TopologicalSpace Module
+
+universe u
+
+namespace TauCeti.ImplicitAtlas.Core
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X]
+  {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {C : ∀ I : Finset A, Set (T I)}
+  {hC : 𝒜.IsSubthickening C} {Y : Set X} {hY : C ∅ = 𝒜.baseHomeomorph ⁻¹' Y}
+  {R : ∀ I : Finset A, Set (C I)} (hR : (𝒜.restrictThickening hC Y hY).IsRegLocusShrinking R)
+  (hYc : IsClosed Y) (k : Type u) [CommRing k] (d : ℤ)
+
+/-- **The inclusion of the pushed-forward partial virtual complexes** `R^𝒞_IJ(K ∩ Y) ⟶ R^𝒜_IJ(K)`
+of the restriction `𝒞` of `𝒜` to a subthickening over a closed set `Y ⊆ X`, with regular loci
+`R_I`: a map of K-presheaves on `X` from the pushforward along the proper inclusion `Y → X`
+(`TopCat.KPresheaf.pushforward`) of the partial virtual complex of `𝒞` to that of `𝒜`. On a compact
+set `K ⊆ X` it is the map of invariant relative chains
+`C_(d + m_B - q)(D^𝒞, D^𝒞 ∖ Z_(K ∩ Y); o_(E_B)^∨)^(Γ_B) → C_(d + m_B - q)(D^𝒜, D^𝒜 ∖ Z_K;
+o_(E_B)^∨)^(Γ_B)` induced by the inclusion of deformation pairs. Both complexes are formed with the
+same virtual dimension `d`. -/
+def partialVirtualComplexPushforwardInclusion (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal Y))
+        hYc.isProperMap_ofHom_subtypeVal).obj
+      (((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).partialVirtualComplex k d I hJB) ⟶
+      𝒜.partialVirtualComplex k d I hJB where
+  app K := (invariantChainsFunctor ρ k B _).map
+    (deformationPairInclusion hR I hJB (K := K.unop)
+      (K' := Compacts.properPreimage hYc.isProperMap_ofHom_subtypeVal K.unop)
+      (Compacts.coe_properPreimage _ _).superset)
+  naturality K L h := by
+    let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+    refine (F.map_comp _ _).symm.trans (Eq.trans (F.congr_map ?_) (F.map_comp _ _))
+    rw [deformationPairPresheaf_map, deformationPairPresheaf_map]
+    exact deformationPairRestriction_comp_deformationPairInclusion hR I hJB _ _ _ _
+
+variable {hYc k d}
+
+/-- The component at `K` of the inclusion of the pushed-forward partial virtual complexes is the
+map of invariant relative chains induced by the inclusion of the deformation pair of `K ∩ Y` into
+that of `K`. -/
+theorem partialVirtualComplexPushforwardInclusion_app (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (partialVirtualComplexPushforwardInclusion hR hYc k d I hJB).app K =
+      (invariantChainsFunctor ρ k B _).map
+        (deformationPairInclusion hR I hJB (K := K.unop)
+          (K' := Compacts.properPreimage hYc.isProperMap_ofHom_subtypeVal K.unop)
+          (Compacts.coe_properPreimage _ _).superset) :=
+  (rfl)
+
+/-- **The inclusion of the pushed-forward partial virtual complexes commutes with their
+comparisons** `R_IJ ⟶ R_I'J'` (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap`), for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`, those of `𝒞` being pushed forward along `Y → X`. -/
+@[reassoc]
+theorem partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexMap
+    {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
+    partialVirtualComplexPushforwardInclusion hR hYc k d I hJB ≫
+        𝒜.partialVirtualComplexMap k d hII' hI'J' hJ'J hJB =
+      (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal Y))
+          hYc.isProperMap_ofHom_subtypeVal).map
+          (((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).partialVirtualComplexMap k d hII'
+            hI'J' hJ'J hJB) ≫
+        partialVirtualComplexPushforwardInclusion hR hYc k d I' (hJ'J.trans hJB) := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
+    partialVirtualComplexMap_app, partialVirtualComplexMap_app,
+    partialVirtualComplexPushforwardInclusion_app, partialVirtualComplexPushforwardInclusion_app]
+  let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  refine (F.map_comp _ _).symm.trans (Eq.trans ?_ (F.map_comp _ _))
+  exact F.congr_map
+    (deformationPairInclusion_comp_deformationPairArrow hR hII' hI'J' hJ'J hJB _)
+
+/-- **The inclusion of the pushed-forward partial virtual complexes commutes with the interval
+arrows** (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexArrow`), those of `𝒞` being pushed
+forward along `Y → X`: the comparisons commute with it, and the weights `|Γ_(J ∖ J')|⁻¹` are the
+same, since the groups of the restriction are those of `𝒜`. -/
+@[reassoc]
+theorem partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexArrow
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I I' J J' B : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
+    partialVirtualComplexPushforwardInclusion hR hYc k d I hJB ≫
+        𝒜.partialVirtualComplexArrow k hΓ d hII' hI'J' hJ'J hJB =
+      (TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal Y))
+          hYc.isProperMap_ofHom_subtypeVal).map
+          (((𝒜.restrictThickening hC Y hY).restrictRegLocus hR).partialVirtualComplexArrow k hΓ d
+            hII' hI'J' hJ'J hJB) ≫
+        partialVirtualComplexPushforwardInclusion hR hYc k d I' (hJ'J.trans hJB) := by
+  rw [partialVirtualComplexArrow_def, partialVirtualComplexArrow_def, Linear.comp_smul,
+    partialVirtualComplexPushforwardInclusion_comp_partialVirtualComplexMap]
+  ext K : 2
+  simp only [NatTrans.app_smul, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
+    Linear.smul_comp]
+
+end TauCeti.ImplicitAtlas.Core
+
+end
