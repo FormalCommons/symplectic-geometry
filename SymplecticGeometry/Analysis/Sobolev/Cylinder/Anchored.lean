@@ -63,7 +63,8 @@ same bound for a `C¹` map `ξ : ℝ × ℝ → E` and its derivative `∂s ξ =
   `e^{δ s} ∂s ξ` is in `Lʳ` of the end, then for almost every `t ∈ [0, 1]` the line
   `s ↦ ξ (s, t)` has the limit `ξ∞ t = ξ (0, t) + ∫_{(0, ∞)} ∂s ξ (s, t) ds` at `∞`.
 * `SymplecticGeometry.eLpNorm_exp_mul_smul_sub_cylinderEnd_le`: on the end,
-  `‖e^{δ s} (ξ - ξ∞)‖_r ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_r`, for every `1 ≤ r ≤ ∞`.
+  `‖e^{δ s} (ξ - ξ∞)‖_r ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_r`, for every `1 ≤ r ≤ ∞`;
+  `…_of_ae_tendsto` gives the same bound for any `c` that is the limit of almost every line.
 
 ## Method
 
@@ -448,6 +449,33 @@ theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le {δ : ℝ} (hδ : 0 < δ) (hξ :
     exact le_top
   simpa only [hd] using eLpNorm_exp_mul_smul_sub_lim_le hδ hac
     (tendsto_atTop_of_eLpNorm_exp_mul_smul_deriv_ne_top hδ hac hr (by rwa [hd])) hr
+
+/-- **Weighted Hardy bound on an end of the cylinder, for any line limit.** For `δ > 0`,
+`1 ≤ r ≤ ∞`, a `C¹` map `ξ : ℝ × ℝ → E` and `c : ℝ → E` such that `ξ (s, t) → c t` as `s → ∞`
+for almost every `t ∈ [0, 1]`,
+`‖e^{δ s} (ξ - c)‖_{Lʳ([0, ∞) × [0, 1])} ≤ δ⁻¹ ‖e^{δ s} ∂s ξ‖_{Lʳ([0, ∞) × [0, 1])}`. -/
+theorem eLpNorm_exp_mul_smul_sub_cylinderEnd_le_of_ae_tendsto {δ : ℝ} (hδ : 0 < δ)
+    (hξ : ContDiff ℝ 1 ξ) {c : ℝ → E}
+    (hlim : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)), Tendsto (fun s ↦ ξ (s, t)) atTop (𝓝 (c t)))
+    {r : ℝ≥0∞} (hr : 1 ≤ r) :
+    eLpNorm (fun z ↦ rexp (δ * z.1) • (ξ z - c z.2)) r cylinderEndMeasure ≤
+      ENNReal.ofReal δ⁻¹ *
+        eLpNorm (fun z ↦ rexp (δ * z.1) • fderiv ℝ ξ z (1, 0)) r cylinderEndMeasure := by
+  rcases eq_or_ne (eLpNorm (fun z ↦ rexp (δ * z.1) • fderiv ℝ ξ z (1, 0)) r cylinderEndMeasure)
+    ∞ with hB | hB
+  · rw [hB, ENNReal.mul_top (by simpa using hδ)]
+    exact le_top
+  have heq : ∀ᵐ t ∂(volume.restrict (Icc (0 : ℝ) 1)),
+      c t = ξ (0, t) + ∫ s in Ioi 0, fderiv ℝ ξ (s, t) (1, 0) := by
+    filter_upwards [hlim, ae_tendsto_atTop_of_eLpNorm_exp_mul_smul_fderiv_ne_top hδ hξ hr hB]
+      with t h₁ h₂ using tendsto_nhds_unique h₁ h₂
+  have heq' : ∀ᵐ z ∂cylinderEndMeasure,
+      c z.2 = ξ (0, z.2) + ∫ s in Ioi 0, fderiv ℝ ξ (s, z.2) (1, 0) := by
+    rw [cylinderEndMeasure_eq_prod]
+    exact Measure.quasiMeasurePreserving_snd.ae heq
+  refine (eLpNorm_congr_ae ?_).trans_le (eLpNorm_exp_mul_smul_sub_cylinderEnd_le hδ hξ hr)
+  filter_upwards [heq'] with z hz
+  rw [hz]
 
 end CylinderEnd
 

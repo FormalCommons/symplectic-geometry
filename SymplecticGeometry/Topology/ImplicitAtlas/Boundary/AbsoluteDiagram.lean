@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.MappingCone
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 
 /-!
 # The absolute partial diagram as the cone diagram of the boundary chains
@@ -42,13 +43,16 @@ library, `TopCat.KPresheaf.intervalDiagramMappingCone`, of the resulting map of 
   relative to the absolute partial complexes is the inclusion `intervalDiagramMappingConeInr` of
   the target diagram into the cone diagram.
 
-The instances `TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_obj_obj` and
-`TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_boundaryPartialComplexDiagram_obj_obj` bound the
-cochain degrees of the values of the partial virtual diagram and of the boundary diagram by
-`d + m_B`, where `m_B = dim E_B`, so that their flag totals can be formed at `d + m_B`. The
-instance `TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_absolutePartialVirtualDiagram_obj_obj`
-gives the same bound for the values of Tau Ceti's absolute partial diagram, the mapping cones of
-the inclusions of the boundary complexes into the partial virtual complexes.
+The instance
+`TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_boundaryPartialComplexDiagram_obj_obj` bounds the
+cochain degrees of the values of the boundary diagram by `d + m_B`, where `m_B = dim E_B`, so that
+its flag total can be formed at `d + m_B`; the instance
+`TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_obj_obj` of
+`SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic` gives the same bound for the
+partial virtual diagram. The instance
+`TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_absolutePartialVirtualDiagram_obj_obj` gives the
+same bound for the values of Tau Ceti's absolute partial diagram, the mapping cones of the
+inclusions of the boundary complexes into the partial virtual complexes.
 
 The components of the isomorphism are identities, since the values of the two diagrams agree by
 definition and their arrows are the maps of mapping cones `CochainComplex.mappingCone.map` of the
@@ -80,22 +84,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type u} [TopologicalSpace X]
-
-namespace TauCeti.ImplicitAtlas.Core
-
-variable (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) (k : Type u) [CommRing k]
-  (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (d : ℤ) (B : Finset A)
-
-/-- The partial virtual complexes of `B` in virtual dimension `d` are concentrated in the cochain
-degrees `≤ d + m_B`, as complexes of invariant chains. -/
-instance isStrictlyLE_partialVirtualDiagram_obj_obj
-    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
-    (((𝒜.partialVirtualDiagram k hΓ d B).obj x).obj K).IsStrictlyLE
-      (d + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ)) := by
-  rw [partialVirtualDiagram_obj, partialVirtualComplex, Functor.comp_obj]
-  exact isStrictlySupported_invariantChainsFunctor_obj k B _ _
-
-end TauCeti.ImplicitAtlas.Core
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
