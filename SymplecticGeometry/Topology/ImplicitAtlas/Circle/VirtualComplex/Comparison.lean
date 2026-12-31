@@ -17,7 +17,7 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
-import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Cone
@@ -126,7 +126,7 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
   the absolute equivariant virtual complex `absoluteVirtualComplex`. The pushforward of Tau Ceti's
   absolute partial complexes vanishes above `d + m_B`, since these complexes do
   (`TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_absolutePartialVirtualDiagram_obj_obj`,
-  `isStrictlyLE_absolutePartialVirtualDiagram_pushforward_obj_obj`), so
+  `TopCat.KPresheaf.isStrictlyLE_pushforward_obj_obj`), so
   `TopCat.KPresheaf.intervalDiagramTotalTruncIso` and
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso` carry it to the pushforward of Tau Ceti's
   `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex`. The composite is
@@ -512,21 +512,9 @@ theorem partialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) 
   (rfl)
 
 /-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of partial virtual
-complexes are concentrated in the cochain degrees `≤ d + m_B`, `m_B = dim E_B`, as Tau Ceti's
-`isStrictlySupported_invariantChainsFunctor_obj` says of its values. -/
-instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj
-    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
-    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
-    (((𝒜.partialVirtualDiagram k hΓ d B ⋙
-        TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
-          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj x).obj
-        K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
-  inferInstanceAs (((invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
-    _).IsStrictlySupported (ComplexShape.embeddingUpIntLE _))
-
-/-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of partial virtual
 complexes are concentrated in the cochain degrees `≤ d + m_B + 1`, the truncation degree of the
-equivariant virtual complex. -/
+equivariant virtual complex, since they are concentrated in the degrees `≤ d + m_B`
+(`TopCat.KPresheaf.isStrictlyLE_pushforward_obj_obj`). -/
 instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj_add_one
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
@@ -1097,20 +1085,9 @@ theorem partialVirtualDiagramToAbsolute_comp_absolutePartialComparisonDiagram :
   exact 𝒮.partialVirtualComplexToAbsolute_comp_absolutePartialComparison _ _ k
 
 /-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of absolute partial
-virtual complexes are concentrated in the cochain degrees `≤ d + m_B`, `m_B = dim E_B`, since the
-values of that diagram are (`isStrictlyLE_absolutePartialVirtualDiagram_obj_obj`). -/
-instance isStrictlyLE_absolutePartialVirtualDiagram_pushforward_obj_obj
-    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
-    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
-    (((𝒜.absolutePartialVirtualDiagram k hΓ B ⋙
-        TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
-          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj x).obj
-        K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
-  inferInstanceAs ((((𝒜.absolutePartialVirtualDiagram k hΓ B).obj x).obj _).IsStrictlyLE _)
-
-/-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of absolute partial
 virtual complexes are concentrated in the cochain degrees `≤ d + m_B + 1`, the truncation degree of
-the absolute equivariant virtual complex. -/
+the absolute equivariant virtual complex, since they are concentrated in the degrees `≤ d + m_B`
+(`TopCat.KPresheaf.isStrictlyLE_pushforward_obj_obj`). -/
 instance isStrictlyLE_absolutePartialVirtualDiagram_pushforward_obj_obj_add_one
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
