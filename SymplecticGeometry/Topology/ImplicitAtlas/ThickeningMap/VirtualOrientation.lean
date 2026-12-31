@@ -90,11 +90,16 @@ def virtualOrientationPullbackData (hF : ∀ I, IsLocalHomeomorph (F.thickeningM
 
 /-- The twisted orientation isomorphisms of `F.virtualOrientationPullbackData` are the
 comparisons `regZeroSetTwistedOrientationIso` of `F`. -/
+-- Stated at the type of the right side: the type of the left side is written with the fields
+-- `regZeroSetMap` and `index` of `F.virtualOrientationPullbackData k hF`, which are
+-- `F.regZeroSetMap I` and `I` only up to unfolding that definition, and `simp` needs the two
+-- types to agree reducibly to close the goal.
 @[simp]
 theorem virtualOrientationPullbackData_twistedOrientationIso
     (hF : ∀ I, IsLocalHomeomorph (F.thickeningMap I)) (I : Finset A) :
-    (F.virtualOrientationPullbackData k hF).twistedOrientationIso I =
-      F.regZeroSetTwistedOrientationIso k (hF I) := by
+    Eq (α := type_of% (F.regZeroSetTwistedOrientationIso k (hF I)))
+      ((F.virtualOrientationPullbackData k hF).twistedOrientationIso I)
+      (F.regZeroSetTwistedOrientationIso k (hF I)) := by
   rw [regZeroSetTwistedOrientationIso_def]
   -- the type of the field depends on `index`, so the definition cannot be rewritten; it is
   -- an application of `ofIsLocalHomeomorph`, whose projection lemma closes the goal
