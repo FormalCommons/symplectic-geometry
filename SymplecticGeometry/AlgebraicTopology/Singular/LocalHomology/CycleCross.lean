@@ -599,7 +599,6 @@ theorem localChainKPresheafMap_comp_localChainKPresheafCycleCross (j : C(Y, Y'))
   congr 1
   exact localChainMap_comp_localChainCycleCrossRestriction μ c hc j (hZ K.unop) p
 
-
 section Homotopy
 
 variable {c} {c' : 𝟙_ C ⟶ (localChainComplex R₀ T).X b}
