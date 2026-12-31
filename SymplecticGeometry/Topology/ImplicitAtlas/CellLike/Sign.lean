@@ -393,7 +393,7 @@ restricted atlas `σ.restrictAtlas t`, the locally constant function on `D_(I,J,
 `(e, t', x)` is the value of `topLineSign` at `J` at the point `x` of `Y_J^t`
 (`deformationTopLineSign_apply`). It is also the value of `topLineSign` at the set `S'` of
 positive indices of `t'`, at the footprint `ψ_S'J(x)`
-(`deformationTopLineSign_apply_eq_topLineSign`). -/
+(`deformationTopLineSign_apply_eq_topLineSign_positiveIndices`). -/
 def deformationTopLineSign (b : Module.Basis Unit ℤ (o.line t)) :
     LocallyConstant ((σ.restrictAtlas t).deformationSpace I hJB) k :=
   (o.topLineSign J hdim b).comap
@@ -431,6 +431,18 @@ theorem deformationTopLineSign_apply_eq_topLineSign (b : Module.Basis Unit ℤ (
   congr 2
   exact Subtype.ext ((σ.restrictAtlas t).coe_regLocusSliceFootprint_apply hS' x)
 
+/-- **The value of `deformationTopLineSign` at the positive indices.** At a point `(e, t', x)` of
+`D_(I,J,B)`, the value of `deformationTopLineSign` is the value of `topLineSign` at the set `S'`
+of positive indices of `t'`, at the footprint `ψ_S'J(x)`, a point of `Y_S'^t`. It is
+`deformationTopLineSign_apply_eq_topLineSign`, with the hypotheses at `S'` read off from the
+membership of `(e, t', x)` in `D_(I,J,B)`. -/
+theorem deformationTopLineSign_apply_eq_topLineSign_positiveIndices
+    (b : Module.Basis Unit ℤ (o.line t)) (p : (σ.restrictAtlas t).deformationSpace I hJB) :
+    o.deformationTopLineSign I hdim hJB b p =
+      o.topLineSign (positiveIndices p.val.2.1) hdim b
+        (σ.restrictRegLocusHomeomorph _ t ⟨_, (mem_deformationSpace.1 p.property).2.2.2.snd.snd⟩) :=
+  o.deformationTopLineSign_apply_eq_topLineSign I hdim hJB b p _ _ _
+
 /-- **`deformationTopLineSign` takes its values in the units of `k`.** -/
 theorem isUnit_deformationTopLineSign_apply (b : Module.Basis Unit ℤ (o.line t))
     (p : (σ.restrictAtlas t).deformationSpace I hJB) :
@@ -458,9 +470,8 @@ the functions `deformationTopLineSign` are equal or opposite. -/
 theorem deformationTopLineSign_eq_or_eq_neg (b b' : Module.Basis Unit ℤ (o.line t)) :
     o.deformationTopLineSign I hdim hJB b' = o.deformationTopLineSign I hdim hJB b ∨
       o.deformationTopLineSign I hdim hJB b' = -o.deformationTopLineSign I hdim hJB b := by
-  rcases b.apply_unit_eq_or_eq_neg b' with h | h
-  · exact .inl (by rw [show b' = b from Module.Basis.eq_of_apply_eq fun _ ↦ h])
-  · exact .inr (o.deformationTopLineSign_of_apply_eq_neg I hdim hJB h)
+  rcases o.topLineSign_eq_or_eq_neg J hdim b b' with h | h <;> [left; right] <;> ext p <;>
+    simp [deformationTopLineSign_apply, h]
 
 end Deformation
 
