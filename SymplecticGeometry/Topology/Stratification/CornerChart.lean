@@ -268,8 +268,8 @@ whose support lies in `φ s` and the boundary of that face, times `ℝᴺ`, so t
 Tau Ceti's `TauCeti.isCellLike_support_pi_nnreal`.
 
 The hypothesis on `φ` is not implied by the corner charts alone: the constant map from `ℝⁿ` to `ℝ`
-is corner charted on the whole space, since no real number covers another, but the closed
-stratum of `1` and its boundary are then both the whole space, which is not a manifold with
+with value `0` is corner charted on the whole space, since no real number covers another, but the
+closed stratum of `1` and its boundary are then both the whole space, which is not a manifold with
 boundary. -/
 theorem IsCornerChartedOn.isCellLikeOn {τ : Y → S} {U : Set Y} {n : ℕ}
     (h : IsCornerChartedOn τ U n)
@@ -302,7 +302,7 @@ theorem IsCornerChartedOn.isCellLikeOn {τ : Y → S} {U : Set Y} {n : ℕ}
     simp only [mem_inter_iff, heU hy, mem_preimage, mem_Iio, this, ← φ.lt_iff_lt, hsupp y hy,
       hA, true_and]
   have hcard : Nat.card {u : S // s ⋖ u} + A.ncard = Nat.card {u : S // τ x ⋖ u} :=
-    φ.natCard_covBy_add_ncard hxs hφ
+    hA ▸ φ.natCard_covBy_add_ncard hxs
   rcases ((isCellLike_support_pi_nnreal (ι := {u : S // τ x ⋖ u})).isManifoldBoundaryPair
       A).exists_openPartialHomeomorph_prod e hP hQ hxe ⟨hxU, hxs⟩ with
     ⟨m, hm, c, hxc, -, hcQ, -⟩ | ⟨m, hm, c, hxc, -, hcQ, -⟩
