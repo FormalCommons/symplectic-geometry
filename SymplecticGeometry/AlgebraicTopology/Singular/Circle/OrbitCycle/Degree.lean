@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.OrbitCycle.Basic
-public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift
+public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.ULift.Basic
 public import TauCeti.Topology.Algebra.MulAction.ULift
 
 /-!

@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
-public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.RegLocus
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.DeformationSpace
 import TauCeti.Topology.Constructions.Pi
@@ -198,10 +198,10 @@ variable {𝒜}
 `X_J^reg` over `X_I^reg`. -/
 theorem mem_regLocusSlice_of_mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J}
     {hJB : J ⊆ B} {p : 𝒜.deformationSpace I hJB} (hp : p ∈ 𝒜.deformationSpacePos hIJ hJB) :
-    (⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩ : 𝒜.regLocus J) ∈
-      𝒜.regLocusSlice hIJ := by
+    𝒜.deformationSpaceToRegLocus I hJB p ∈ 𝒜.regLocusSlice hIJ := by
   obtain ⟨-, -, -, hS, hxS, hreg⟩ := mem_deformationSpace.1 p.property
   have hxI := mem_kuranishiZeroSet_of_mem_deformationSpace (Finset.Subset.refl I) p.property
+  rw [deformationSpaceToRegLocus_apply]
   exact 𝒜.mem_regLocusSlice.2 ⟨hxI, (𝒜.footprintMap_mem_regLocus_congr hS hIJ hxS hxI
     (positiveIndices_eq_of_mem_deformationSpacePos hp)).1 hreg⟩
 
@@ -253,17 +253,20 @@ def deformationSpacePosHomeomorph {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J �
   left_inv p := by
     obtain ⟨⟨⟨e, t, x⟩, hp⟩, hpos⟩ := p
     replace hp := mem_deformationSpace.1 hp
-    refine Subtype.ext (Subtype.ext (Prod.ext (funext fun α ↦ ?_) (Prod.ext ?_ rfl)))
+    refine Subtype.ext (Subtype.ext (Prod.ext (funext fun α ↦ ?_)
+      (Prod.ext ?_ (coe_deformationSpaceToRegLocus_apply _))))
     · by_cases hα : α.val ∈ I
       · have hs := hp.2.2.1 ⟨α, hIJ hα⟩
         simp only at hs
-        simp only [extendObstruction, hα, ↓reduceDIte, hs, smul_smul]
+        simp only [extendObstruction, hα, ↓reduceDIte, coe_deformationSpaceToRegLocus_apply, hs,
+          smul_smul]
         rw [inv_mul_cancel₀ (hpos ⟨α, hα⟩).ne', one_smul]
       · simp [extendObstruction, hα, Finset.restrict₂]
     · exact Finset.extendByZero₂_restrict₂ (hIJ.trans hJB) hp.2.1
   right_inv q := by
     obtain ⟨t, e', x⟩ := q
-    refine Prod.ext (funext fun α ↦ Subtype.ext ?_) (Prod.ext (funext fun α ↦ ?_) rfl)
+    refine Prod.ext (funext fun α ↦ Subtype.ext ?_) (Prod.ext (funext fun α ↦ ?_)
+      (Subtype.ext (Subtype.ext (coe_deformationSpaceToRegLocus_apply _))))
     · simp
     · simp [extendObstruction, (Finset.mem_sdiff.1 α.property).2]
   continuous_toFun := by
@@ -272,7 +275,8 @@ def deformationSpacePosHomeomorph {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J �
     refine (continuous_pi fun α ↦ ?_).prodMk
       (((Finset.continuous_restrict₂ _).comp hp.fst).prodMk ?_)
     · exact ((continuous_apply _).comp hp.snd.fst).subtype_mk _
-    · exact (hp.snd.snd.subtype_mk _).subtype_mk _
+    · exact ((𝒜.deformationSpaceToRegLocus I hJB).continuous.comp
+        continuous_subtypeVal).subtype_mk _
   continuous_invFun := by
     have hx : Continuous fun q : (I → Ioi (0 : ℝ)) × ((α : ↥(B \ I)) → E α) ×
         𝒜.regLocusSlice hIJ ↦ (q.2.2 : T J) :=
@@ -309,7 +313,7 @@ theorem deformationSpacePosHomeomorph_apply_snd_fst {I J B : Finset A} {hIJ : I 
 theorem coe_deformationSpacePosHomeomorph_apply_snd_snd {I J B : Finset A} {hIJ : I ⊆ J}
     {hJB : J ⊆ B} (p : 𝒜.deformationSpacePos hIJ hJB) :
     (((𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.2 : 𝒜.regLocus J) : T J) = p.val.val.2.2 :=
-  (rfl)
+  coe_deformationSpaceToRegLocus_apply _
 
 /-- The inverse of `deformationSpacePosHomeomorph`: the point `(e, t, x)` of `D⁺` with
 coordinates `(t', e', x)` has `e_α = t'_α⁻¹ s_α(x)` for `α ∈ I`, `e_α = e'_α` for `α ∈ B ∖ I`,
