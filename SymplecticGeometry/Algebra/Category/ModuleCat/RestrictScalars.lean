@@ -105,10 +105,12 @@ def uliftIntCastToRestrictScalars (R : Type (max u v)) [Ring R] :
   uliftUnitToRestrictScalarsMax.{u, v} (ULift.intCastRingHom R)
 
 /-- `ModuleCat.uliftIntCastToRestrictScalars R` sends `x` to `(x.down.down : R)`. -/
+-- The equation is at `R`, not at the carrier of the restriction of scalars, which `simp` does
+-- not reduce: at that carrier, `simp` would rewrite the left side but not close `a = a`.
 @[simp]
 lemma uliftIntCastToRestrictScalars_apply (R : Type (max u v)) [Ring R]
     (x : ULift.{v} (ULift.{u} ℤ)) :
-    uliftIntCastToRestrictScalars R x = (x.down.down : R) :=
+    @Eq R (uliftIntCastToRestrictScalars R x) (x.down.down : R) :=
   -- `ModuleCat.uliftIntCastToRestrictScalars R` is `ModuleCat.uliftUnitToRestrictScalarsMax` with
   -- its source written as the universe lift of `ULift ℤ`, whose carrier is `ULift (ULift ℤ)`.
   (uliftUnitToRestrictScalarsMax_apply (ULift.intCastRingHom R) x).trans (by simp)
