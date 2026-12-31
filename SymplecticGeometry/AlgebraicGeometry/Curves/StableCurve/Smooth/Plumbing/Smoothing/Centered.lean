@@ -19,11 +19,14 @@ positions of the special points.
 For a tree of spheres `C`, `TreeCurve.centeredCoord C e` is the Möbius coordinate
 `OnePoint.centeredMatrix` (of `Topology/Compactification/OnePoint/ProjectiveLine.lean`) centred
 at the flag point of the branch `e`, and `TreeCurve.specialVector C p` the homogeneous coordinates
-of the special point `p`. Two special points of one component have dependent vectors only if they
-are equal (`TreeCurve.eq_of_det_specialVector_eq_zero`), since the special points of a component
-are distinct (`TreeCurve.eq_of_det_eq_zero_of_ofHomogeneous_eq` says this for any nonzero
-homogeneous coordinates of the special points); so some radii fit all gluing parameters near `0`
-(`TreeCurve.exists_eventually_neckDiscs_centeredCoord`, from
+of the special point `p`. The point of the component of `e` at the value `w` of that coordinate
+is `TreeCurve.centeredPoint C e w`; it is the flag point at `w = 0`
+(`TreeCurve.centeredPoint_zero`), and its class in the glued curve moves continuously with `w`
+(`TreeCurve.continuous_mk_centeredPoint`). Two special points of one component have dependent
+vectors only if they are equal (`TreeCurve.eq_of_det_specialVector_eq_zero`), since the special
+points of a component are distinct (`TreeCurve.eq_of_det_eq_zero_of_ofHomogeneous_eq` says this
+for any nonzero homogeneous coordinates of the special points); so some radii fit all gluing
+parameters near `0` (`TreeCurve.exists_eventually_neckDiscs_centeredCoord`, from
 `TreeCurve.exists_eventually_neckDiscs`). In these coordinates the plumbing at a node with flag
 points `a` and `a'` in `ℂ` identifies the points with `(z - a) * (z' - a') = τ f`, as in Pardon's
 §C.1.
@@ -44,6 +47,8 @@ Möbius transformation `TreeCurve.smoothingMoebius` of its component
   points of a tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.specialVector`: the homogeneous coordinates of its
   special points.
+* `SymplecticGeometry.StableCurve.TreeCurve.centeredPoint`: the point of the component of a
+  branch at a given value of the coordinate centred at its flag point.
 
 ## Main results
 
@@ -163,6 +168,49 @@ theorem specialVector_inl (e : (serreGraph C.data).E) :
     C.specialVector (.inl e) = C.centeredCoord e *ᵥ ![0, 1] := by
   rw [specialVector_def, centeredCoord_def, OnePoint.centeredMatrix_mulVec_zero_one]
   exact congrArg (fun x ↦ OnePoint.toHomogeneous x.2) (C.marking.specialPoint_inl e)
+
+/-- **The point at a centred coordinate.** The point of the component of the branch `e` whose
+coordinate centred at the flag point of `e`, `TreeCurve.centeredCoord`, is `w`: the point with
+homogeneous coordinates `C.centeredCoord e *ᵥ ![w, 1]`. For a flag point `a ∈ ℂ` it is `w + a`,
+and for a flag point at `∞` it is `1 / w`. -/
+def centeredPoint (e : (serreGraph C.data).E) (w : ℂ) : Σ _ : C.V, OnePoint ℂ :=
+  ⟨(flagPoint C.data e).1, OnePoint.ofHomogeneous (C.centeredCoord e *ᵥ ![w, 1])⟩
+
+theorem centeredPoint_def (e : (serreGraph C.data).E) (w : ℂ) :
+    C.centeredPoint e w =
+      ⟨(flagPoint C.data e).1, OnePoint.ofHomogeneous (C.centeredCoord e *ᵥ ![w, 1])⟩ :=
+  (rfl)
+
+/-- The point at a centred coordinate lies on the component of the flag point. -/
+@[simp]
+theorem fst_centeredPoint (e : (serreGraph C.data).E) (w : ℂ) :
+    (C.centeredPoint e w).1 = (flagPoint C.data e).1 :=
+  (rfl)
+
+/-- The point at the centred coordinate `0` is the flag point. -/
+@[simp]
+theorem centeredPoint_zero (e : (serreGraph C.data).E) :
+    C.centeredPoint e 0 = flagPoint C.data e := by
+  rw [centeredPoint_def, centeredCoord_def, OnePoint.centeredMatrix_mulVec_zero_one,
+    OnePoint.ofHomogeneous_toHomogeneous]
+
+/-- The class in the glued curve of the point at the centred coordinate `0` is the node of the
+branch. -/
+theorem mk_centeredPoint_zero (e : (serreGraph C.data).E) :
+    (Quotient.mk _ (C.centeredPoint e 0) : GluedCurve C.data) = nodeOfFlag C.data e.1 := by
+  rw [centeredPoint_zero, mk_flagPoint]
+
+/-- The class in the glued curve of the point at a centred coordinate moves continuously with
+the coordinate. -/
+theorem continuous_mk_centeredPoint (e : (serreGraph C.data).E) :
+    Continuous fun w : ℂ ↦ (Quotient.mk _ (C.centeredPoint e w) : GluedCurve C.data) := by
+  refine continuous_quot_mk.comp (continuous_sigmaMk.comp ?_)
+  refine continuous_iff_continuousAt.2 fun w ↦ ?_
+  have hw : C.centeredCoord e *ᵥ ![w, 1] ≠ 0 := fun h ↦ by
+    simpa using congrFun (Matrix.eq_zero_of_mulVec_eq_zero (C.det_centeredCoord_ne_zero e) h) 1
+  exact ContinuousAt.comp (g := OnePoint.ofHomogeneous)
+    (f := fun w : ℂ ↦ C.centeredCoord e *ᵥ ![w, 1]) (OnePoint.continuousAt_ofHomogeneous hw)
+    (by fun_prop)
 
 /-- **Special points with dependent homogeneous coordinates are equal.** Let `y p` be nonzero
 homogeneous coordinates of the position of each special point `p`. Two special points of one

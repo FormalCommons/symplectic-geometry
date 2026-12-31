@@ -866,18 +866,6 @@ theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
             (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal
             ((σ.restrictAtlas t).boundaryAtlas.partialVirtualDiagram k hΓ n B)
             (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ))).hom := by
-  -- the pushforward of a map of flag totals, through the identifications of the pushforwards of
-  -- flag totals with flag totals
-  have key : ∀ {Y Z : TopCat.{u}} (f : Y ⟶ Z) (pf : IsProperMap f)
-      {D₁ D₂ : IntervalDiagram (Iic B) (TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) Y)}
-      (φ : D₁ ⟶ D₂),
-      (TopCat.KPresheaf.pushforward f pf).map (TopCat.KPresheaf.intervalDiagramTotalMap
-          (n + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ)) φ) =
-        (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso f pf D₁ _).inv ≫
-          TopCat.KPresheaf.intervalDiagramTotalMap _ (Functor.whiskerRight φ _) ≫
-          (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso f pf D₂ _).hom := fun f pf _ _ φ ↦ by
-    rw [Iso.eq_inv_comp,
-      intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom]
   -- the middle of the composite, for arbitrary spaces and diagrams
   have middle : ∀ {Y₀ Y₁ Y₂ Z : TopCat.{u}} (h : Y₁ ⟶ Y₀) (c : Y₁ ⟶ Y₂) (pc : IsProperMap c)
       (b : Y₂ ⟶ Z) (pb : IsProperMap b)
@@ -906,9 +894,11 @@ theorem virtualComplexBoundaryIicInclusion_eq_intervalDiagramTotalMap :
         (Functor.whiskerRight (Functor.whiskerRight (ψ₁ ≫ ψ₂) _ ≫ χ) _) := by
     intro _ _ _ _ h c pc b pb _ _ _ _ ψ₁ ψ₂ χ
     rw [Category.assoc, ← Functor.map_comp_assoc, Category.assoc, ← Functor.map_comp_assoc,
-      Category.assoc, Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp, key]
+      Category.assoc, Iso.hom_inv_id_assoc, ← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
+      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap]
     simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    rw [← TopCat.KPresheaf.intervalDiagramTotalMap_comp, key]
+    rw [← TopCat.KPresheaf.intervalDiagramTotalMap_comp,
+      TopCat.KPresheaf.pushforward_map_intervalDiagramTotalMap]
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
     -- the two identifications are for the same diagram, grouped differently
     exact Iso.hom_inv_id_assoc _ _

@@ -301,9 +301,12 @@ theorem isHom_relabelRegStratumIicOrientationSheafIso_hom :
         eqToHom (((σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def
           k)) := by
   rw [relabelRegStratumIicOrientationSheafIso_def]
-  exact
-    IsManifoldBoundaryPair.isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
-    k _ _ _ _ _ _ _ (σ.relabelRegStratumIicHomeomorph_restrictAction f hf I s)
+  have hφ := σ.relabelRegStratumIicHomeomorph_restrictAction f hf I s
+  have h := σ.isManifoldBoundaryPair_regStratumIic (I.map f) s
+  have h' := (σ.relabel f hf).isManifoldBoundaryPair_regStratumIic I s
+  exact (((h.isHom_eqToHom_orientationSheaf_def_symm k _).comap _).pullback _ hφ).comp
+    ((h.isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
+      k h' _ _ _ _ _ hφ).comp (h'.isHom_eqToHom_orientationSheaf_def k _))
 
 end Equivariant
 
