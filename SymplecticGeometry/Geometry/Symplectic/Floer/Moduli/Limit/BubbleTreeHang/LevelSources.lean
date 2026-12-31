@@ -113,18 +113,8 @@ hypothesis `hdisj` holds by `HangAndSplice.ιP_ne_ιT`. -/
   m := Sum.elim (fun k ↦ u k.val.1 (equivRealProdCLM.symm k.val.2 : ℂ)) fun a ↦ u (n a) ∞
   isConstLevelsMap := fun
     | .inl k => by
-      have hk (x) : C.ιP k x ∉ range (C.ιT ∘ n) := fun ⟨a, ha⟩ ↦ hdisj k x (n a) ha.symm
-      refine ⟨fun x x' h ↦ (C.isConstLevelsEmbedding_P k).injective
-          (spliceAllNeckTreesInl_injective _ _ _ _ h), fun x hx ↦ ?_, fun x x' hx ↦ ?_,
-        fun x ↦ C.splicedSphere_splicedInl_ιP W k x⟩
-      · rw [dite_eq_left (mem_univ _)]
-        dsimp only
-        rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hk x),
-          (C.isConstLevelsEmbedding_P k).parent_eq_of_parent_eq_none x hx]
-        rfl
-      · dsimp only
-        rw [spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem (hk x),
-          (C.isConstLevelsEmbedding_P k).parent_eq_of_parent_eq_some x x' hx, Option.map_some]
+      rw [dite_eq_left (mem_univ _)]
+      exact (C.isPlacedConstLevelsMap_splicedInl_ιP N W k (hdisj k)).toIsConstLevelsMap
     | .inr a => by
       rw [dite_eq_left (mem_univ _)]
       exact (C.isPlacedConstLevelsMap_splicedNeck N W a (hm a)).toIsConstLevelsMap
