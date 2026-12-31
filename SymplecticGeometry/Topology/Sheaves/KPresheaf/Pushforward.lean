@@ -24,8 +24,8 @@ is that at `e.symm(K)`; these compact sets are equal
 components, and those of `pushforwardEq`, are maps of the K-presheaf along equalities of compact
 sets. All three are precompositions with isomorphisms of functors on compact sets: the identity
 of `K ↦ (f ≫ g)⁻¹(K)` for `pushforwardComp`, and `Compacts.properPreimageOpIsoMapSymm e` for
-`pushforwardIsoPullbackSymm`, as `pushforwardComp_eq`, `pushforwardEq_eq` and
-`pushforwardIsoPullbackSymm_eq` state. In a linear category, pushforward commutes with scalar
+`pushforwardIsoPullbackSymm`, as `pushforwardComp_eq`, `pushforwardEq_def` and
+`pushforwardIsoPullbackSymm_def` state. In a linear category, pushforward commutes with scalar
 multiplication of maps (`TopCat.KPresheaf.pushforward_map_smul`), as Tau Ceti's
 `TopCat.KPresheaf.pullback_map_smul` says for pullback; its proof is the same.
 
@@ -90,10 +90,8 @@ theorem pushforwardComp_eq {f : X ⟶ Y} (pf : IsProperMap f) {g : Y ⟶ Z} (pg 
     pushforwardComp (A := A) pf pg =
       (Functor.whiskeringLeft _ _ A).mapIso
         (Iso.refl (Compacts.properPreimage_mono (pg.comp pf)).functor.op) := by
-  refine Iso.ext (NatTrans.ext (funext fun P ↦ NatTrans.ext (funext fun K ↦ ?_)))
-  simp only [pushforwardComp_hom_app_app, Functor.mapIso_hom, Iso.refl_hom,
-    Functor.whiskeringLeft_map_app_app, NatTrans.id_app, P.map_id]
-  -- the identities are typed through `f⁻¹(g⁻¹(K))` and `(f ≫ g)⁻¹(K)`, equal by definition
+  rw [Functor.mapIso_refl]
+  -- `pushforwardComp` is `Iso.refl _` by definition, of a functor equal by definition
   rfl
 
 /-- **Pushforward of K-presheaves along equal maps.** For equal proper maps `f = f'`, the
@@ -124,7 +122,7 @@ theorem pushforwardEq_inv_app_app {f f' : X ⟶ Y} (h : f = f') (pf : IsProperMa
 
 /-- `pushforwardEq h pf pf'` is the precomposition with the isomorphism of the functors on compact
 sets `K ↦ f⁻¹(K)` and `K ↦ f'⁻¹(K)` whose components are the equalities `f⁻¹(K) = f'⁻¹(K)`. -/
-theorem pushforwardEq_eq {f f' : X ⟶ Y} (h : f = f') (pf : IsProperMap f)
+theorem pushforwardEq_def {f f' : X ⟶ Y} (h : f = f') (pf : IsProperMap f)
     (pf' : IsProperMap f') :
     pushforwardEq (A := A) h pf pf' =
       (Functor.whiskeringLeft _ _ A).mapIso
@@ -153,7 +151,7 @@ def pushforwardIsoPullbackSymm (e : X ≃ₜ Y) :
 /-- `pushforwardIsoPullbackSymm e` is the precomposition with
 `Compacts.properPreimageOpIsoMapSymm e`, the isomorphism of the functors on compact sets
 `K ↦ e⁻¹(K)` and `K ↦ e.symm(K)`. -/
-theorem pushforwardIsoPullbackSymm_eq (e : X ≃ₜ Y) :
+theorem pushforwardIsoPullbackSymm_def (e : X ≃ₜ Y) :
     pushforwardIsoPullbackSymm (A := A) e =
       (Functor.whiskeringLeft _ _ A).mapIso (Compacts.properPreimageOpIsoMapSymm e) :=
   (rfl)
@@ -165,7 +163,7 @@ theorem pushforwardIsoPullbackSymm_hom_app_app (e : X ≃ₜ Y) (P : KPresheaf A
     (K : (Compacts Y)ᵒᵖ) :
     ((pushforwardIsoPullbackSymm e).hom.app P).app K =
       P.map (eqToHom (congrArg op (Compacts.properPreimage_eq_map_symm e K.unop))) := by
-  simp only [pushforwardIsoPullbackSymm_eq, Functor.mapIso_hom,
+  simp only [pushforwardIsoPullbackSymm_def, Functor.mapIso_hom,
     Functor.whiskeringLeft_map_app_app, Compacts.properPreimageOpIsoMapSymm_hom_app]
   -- the images of `K` under `e.symm` and under `(ofHom e.symm.toContinuousMap).hom` agree by
   -- definition
@@ -178,7 +176,7 @@ theorem pushforwardIsoPullbackSymm_inv_app_app (e : X ≃ₜ Y) (P : KPresheaf A
     (K : (Compacts Y)ᵒᵖ) :
     ((pushforwardIsoPullbackSymm e).inv.app P).app K =
       P.map (eqToHom (congrArg op (Compacts.properPreimage_eq_map_symm e K.unop)).symm) := by
-  simp only [pushforwardIsoPullbackSymm_eq, Functor.mapIso_inv,
+  simp only [pushforwardIsoPullbackSymm_def, Functor.mapIso_inv,
     Functor.whiskeringLeft_map_app_app, Compacts.properPreimageOpIsoMapSymm_inv_app]
   -- the images of `K` under `e.symm` and under `(ofHom e.symm.toContinuousMap).hom` agree by
   -- definition

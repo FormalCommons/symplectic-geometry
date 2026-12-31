@@ -535,7 +535,7 @@ theorem pushforwardIsoPullbackSymm_hom_app_intervalDiagramTotal (e : X ≃ₜ Y)
       (intervalDiagramTotalPushforwardIso _ e.isProperMap D N).inv ≫
         intervalDiagramTotalMap N (Functor.whiskerLeft D (pushforwardIsoPullbackSymm e).hom) ≫
         (intervalDiagramTotalPullbackIso _ D N).hom := by
-  rw [pushforwardIsoPullbackSymm_eq, Functor.mapIso_hom, Iso.eq_inv_comp]
+  rw [pushforwardIsoPullbackSymm_def, Functor.mapIso_hom, Iso.eq_inv_comp]
   exact (intervalDiagramTotalMap_whiskerLeft_comp_intervalDiagramTotalPrecompIso_hom _ D N _).symm
 
 end Pullback
