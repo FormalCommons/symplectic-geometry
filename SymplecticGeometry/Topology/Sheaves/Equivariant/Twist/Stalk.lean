@@ -70,7 +70,7 @@ theorem twist_stalkAction_comp_stalkCompIso_hom :
       (Presheaf.stalkCompIso (ihom (ModuleCat.of k L)) y F.presheaf).hom ≫
         (ihom (ModuleCat.of k L)).map (e.stalkAction hg) ≫
           (MonoidalClosed.pre (ModuleCat.ofHom (σ g⁻¹))).app (F.presheaf.stalk y) := by
-  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (ρ g).isInducing _
+  refine Presheaf.stalk_hom_ext_of_isInducing (f := actionHom ρ g) (isInducing_of_isIso _) _
     fun V (hV : y ∈ (Opens.map (actionHom ρ g)).obj V) ↦ ?_
   -- the presheaf of the twist is `F.presheaf ⋙ ihom L` (`sheafCompose_obj_obj`), for which
   -- `germ_stalkCompIso_hom` is stated
