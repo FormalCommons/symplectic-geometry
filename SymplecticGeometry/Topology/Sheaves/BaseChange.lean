@@ -213,7 +213,8 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   identifies it with Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
   `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`.
 * `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso`: the base change isomorphism of a
-  commutative square whose horizontal maps are isomorphisms `H` and `H'` of spaces.
+  commutative square whose horizontal maps are isomorphisms `H` and `H'` of spaces, and
+  `pullbackPushforwardBaseChangeIsoOfIso_inv_naturality` for the naturality of its inverse.
 * `TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app_pullback_obj`: for such a square, the
   isomorphism `H'.inv^* ≅ H'.hom_*` at `f'^* G` through that for `H` and the base change morphism
   of the square, and
@@ -647,6 +648,20 @@ theorem pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIsoO
     (pullbackPushforwardBaseChange A h).app G ≫
         (pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.app G = 𝟙 _ := by
   rw [← pullbackPushforwardBaseChangeIsoOfIso_hom A H H' h, Iso.hom_inv_id_app]
+
+/-- Naturality of the inverse base change isomorphism `H'_* f'^* ≅ f^* H_*` of a square whose
+horizontal maps are isomorphisms, at a morphism `α : F ⟶ G` of sheaves on `Y'`, with any
+morphism `β` equal to `H_*` of `α` in its place on the right. -/
+@[reassoc]
+theorem pullbackPushforwardBaseChangeIsoOfIso_inv_naturality
+    (h : f' ≫ H.hom = H'.hom ≫ f) {F G : Y'.Sheaf A} (α : F ⟶ G)
+    {β : (pushforward A H.hom).obj F ⟶ (pushforward A H.hom).obj G}
+    (hβ : (pushforward A H.hom).map α = β) :
+    (pushforward A H'.hom).map ((pullback A f').map α) ≫
+        (pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.app G =
+      (pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.app F ≫ (pullback A f).map β := by
+  subst hβ
+  exact (pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.naturality α
 
 end IsoSquare
 
