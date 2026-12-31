@@ -95,6 +95,7 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 /-- The dimension of the regular locus `X_I^reg`: the expected dimension `d + m_I`,
 `m_I = ∑_(α ∈ I) dim E_α`, as a natural number, and `0` where it is negative (then `X_I^reg` is
 empty, `TauCeti.ImplicitAtlasWithBoundary.regLocus_eq_empty_of_neg`). -/
+@[expose]
 noncomputable def regLocusDim (_𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (I : Finset A) :
     ℕ :=
   (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
@@ -205,7 +206,7 @@ theorem isManifoldBoundaryPair_regLocus (I : Finset A) :
 interior of the range of the model, and at a point of `∂X_I` a chart reads it on the hyperplane
 `x₀ = 0`. So the manifold interior of `X_I^reg` is the complement of `∂X_I`
 (`TauCeti.ImplicitAtlasWithBoundary.interior_regLocus`). -/
-@[instance_reducible]
+@[instance_reducible, expose]
 noncomputable def regLocusChartedSpace (I : Finset A) :
     ChartedSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) (𝒜.regLocus I) :=
   (𝒜.isManifoldBoundaryPair_regLocus I).chartedSpace
