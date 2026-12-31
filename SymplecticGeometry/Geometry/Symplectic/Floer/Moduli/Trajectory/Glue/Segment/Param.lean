@@ -106,12 +106,13 @@ theorem glueParam_segment (hk : k < k') (a : Fin D.length → ℝ) (t : D.Flag �
     (fun _ hf ↦ mt (mem_range_breakNode_segment_iff hk).2 hf) a t
 
 /-- **The centred coordinates of the segment** are those of `D`, at the same branches. -/
+@[simp]
 theorem centeredCoord_segment (hk : k < k') (e : (serreGraph (D.segment k k' hk).data).E) :
-    (D.segment k k' hk).centeredCoord e =
-      D.centeredCoord ((serreGraphRestrictHom D.data (D.segmentSet k k')).mapE e) :=
+    (D.segment k k' hk).centeredCoord e = D.centeredCoord (e.1.val, e.2) :=
   -- The tree of the segment is the restriction of `D` by definition (`toTreeCurve_segment`).
-  congrFun (D.toTreeCurve.centeredCoord_restrict (D.isConvex_segmentSet hk)
-    ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩ _) e
+  (congrFun (D.toTreeCurve.centeredCoord_restrict (D.isConvex_segmentSet hk)
+    ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩ _) e).trans
+    (congrArg D.centeredCoord (serreGraphRestrictHom_mapE _ _ e))
 
 /-- **The points off the square-root cores of the segment.** A point of the segment which, read in
 `D`, lies off the square-root cores of the necks of `D`, at the gluing parameters of `a` and `t` in
@@ -128,15 +129,14 @@ theorem mem_offSqrtCores_segment (hk : k < k') {a : Fin D.length → ℝ} {t : D
   have hτ := congrFun (glueParam_segment hk a t) e.1
   rw [hτ] at he ⊢
   rw [centeredCoord_segment hk e]
-  have hf : ((serreGraphRestrictHom D.data (D.segmentSet k k')).mapE e).1 = e.1.val :=
-    congrArg Prod.fst (serreGraphRestrictHom_mapE _ _ e)
+  have hf := serreGraphRestrictHom_mapE D.data (D.segmentSet k k') e
   have hp' := hp ((serreGraphRestrictHom _ _).mapE e)
   rw [hf] at hp'
   refine hp' he ?_
   have := congrArg Sigma.fst (D.toTreeCurve.restrictIncl_specialPoint_restrict_inl
     (D.isConvex_segmentSet hk) ⟨_, D.cylinders_castPred_mem_segmentSet hk⟩
     (D.segmentMarking hk) e)
-  rw [TreeCurve.fst_restrictIncl] at this
+  rw [TreeCurve.fst_restrictIncl, hf] at this
   rw [← this]
   exact congrArg Subtype.val hu
 

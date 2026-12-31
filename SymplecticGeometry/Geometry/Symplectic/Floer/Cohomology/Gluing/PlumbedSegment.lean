@@ -45,14 +45,17 @@ moved domain has the gluing parameters of `x.domain`
 gluing parameters of the segment multiplied by `ε⁻²`, the identity that the hypothesis `hτ` of
 `StableCurve.TreeCurve.Iso.smoothing` asks for at each flag
 (`Floer.ThickenedTrajectory.GluingParam.reglueGlue_comp_edgeEquiv_symm_fibreTreeIso`). That
-hypothesis is stated along the edge map of a tree isomorphism, and this map of flags is not yet
-known to be one: the identity becomes `hτ` once such a tree isomorphism is given.
+hypothesis is stated along the edge map of a tree isomorphism, so the identity is not `hτ`
+itself: it is the hypothesis on the gluing parameters of the comparison along
+`Floer.ThickenedTrajectory.GluingParam.fibreTreeSerreGraphIso`, below, whose map on nodes is this
+map of flags.
 
-No such tree isomorphism exists in general, since moving the special points of a component
-changes their cross ratios. But a smoothing sees a tree only through its Serre graph, the
-components of its marks and its data, so the two smoothings are compared along an isomorphism of
-Serre graphs. The segment of the moved domain has the components and the nodes of the segment of
-`x.domain` (`Floer.ThickenedTrajectory.GluingParam.deformSegmentSerreGraphIso`); followed by the
+There is no tree isomorphism with this map of flags in general, since moving the special points
+of a component changes their cross ratios. But a smoothing sees a tree only through its Serre
+graph, the components of its marks and its data, so the two smoothings are compared along an
+isomorphism of Serre graphs. The segment of the moved domain has the components and the nodes
+of the segment of `x.domain`
+(`Floer.ThickenedTrajectory.GluingParam.deformSegmentSerreGraphIso`); followed by the
 isomorphism of Serre graphs of `x.φ α` and `c.fibreTreeIso (x.b α)`, this gives
 `Floer.ThickenedTrajectory.GluingParam.fibreTreeSerreGraphIso` onto the Serre graph of
 `c.fibreTree (x.b α)`. Along it, the coordinates of the two smoothings correspond for small
@@ -291,11 +294,12 @@ the nodes of the segment of the moved domain `g.deformDomain` between `g.deformS
 `deformSegmentFlagEquiv`, `x.φ α` and `c.fibreTreeIso (x.b α)`. The gluing parameters
 `p.2.1 ∘ (c.fibreTreeIso (x.b α)).toIso.edgeEquiv.symm` of the plumbed tree of the regluing
 parameter `p = x.reglueParam α g x'` at the image of a node `f` are those of the segment at `f`
-multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the pointwise identity that the
-hypothesis `hτ` of `StableCurve.TreeCurve.Iso.smoothing` asks for, for the segment with its
-gluing parameters multiplied by `ε⁻²`, along this map of flags. It is not that hypothesis itself,
-which is stated along the edge map of a tree isomorphism: it becomes `hτ` once a tree isomorphism
-out of the segment of the moved domain with this map on flags is given. -/
+multiplied by `ε⁻²`, for `ε = x.branchScale α`. This is the hypothesis on the gluing parameters
+of the comparison of the two smoothings along `fibreTreeSerreGraphIso`, whose map on nodes is
+this map of flags, for the segment with its gluing parameters multiplied by `ε⁻²`. It is not the
+hypothesis `hτ` of `StableCurve.TreeCurve.Iso.smoothing`, which is stated along a tree
+isomorphism: moving the special points changes their cross ratios, so in general no tree
+isomorphism has this map on flags. -/
 theorem reglueGlue_comp_edgeEquiv_symm_fibreTreeIso
     (x' : Fin α.val.2.r → Σ i, (α.val.2.chart.fibre (x.b α)).X i)
     (f : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
@@ -362,13 +366,11 @@ theorem eventually_mobiusMatrix_mul_reglueParam_eq_smul (α : A) :
   have hcX : (x.domain.segment (x.start α) (x.stop α) (x.start_lt_stop α)).centeredCoord
       (g.deformSegmentFlagEquiv α f, b) = x.domain.centeredCoord (f.val, b) :=
     (TrajectoryDomain.centeredCoord_segment (x.start_lt_stop α) _).trans
-      (congrArg x.domain.centeredCoord ((serreGraphRestrictHom_mapE _ _ _).trans
-        (Prod.ext (g.val_deformSegmentFlagEquiv α f) rfl)))
+      (congrArg x.domain.centeredCoord (Prod.ext (g.val_deformSegmentFlagEquiv α f) rfl))
   have hcD : (g.deformDomain.segment (g.deformStart α) (g.deformStop α)
       (g.deformStart_lt_deformStop α)).centeredCoord (f, b) =
         g.deformDomain.centeredCoord (f.val, b) :=
-    (TrajectoryDomain.centeredCoord_segment (g.deformStart_lt_deformStop α) _).trans
-      (congrArg g.deformDomain.centeredCoord (serreGraphRestrictHom_mapE _ _ _))
+    TrajectoryDomain.centeredCoord_segment (g.deformStart_lt_deformStop α) _
   rw [fibreTreeSerreGraphIso_equivE, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply,
     Equiv.refl_apply, hM, hσ]
   simp only [reglueParam_def]
