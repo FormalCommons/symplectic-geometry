@@ -27,7 +27,8 @@ Write `Y'` for the closed stratum of `s` of the regular locus `X'_I^reg` of the 
   `(-1)^(m_I)`, `m_I = ∑ α ∈ I, dim E_α`, as an automorphism of `L`; then the inverse of the
   comparison `regLocusOrientationSheafBoundaryIso k I : j^* o_(X_I^reg) ≅ o_(X'_I^reg)` and the
   identification `ι'^* j^* ≅ φ^* ι^*` of the square (`TopCat.Sheaf.pullbackCompIsoOfComm`),
-  inside the twist; the twist moved past `φ^*`; `φ^*` of `o.normalIso I s`; and the inverse-image transport `φ^* o_Y ≅ o_(Y')` of orientation sheaves
+  inside the twist; the twist moved past `φ^*`; `φ^*` of `o.normalIso I s`; and the inverse-image
+  transport `φ^* o_Y ≅ o_(Y')` of orientation sheaves
   between manifolds with boundary, `orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair`
   in the namespace `TauCeti.IsManifoldBoundaryPair`.
 * `Orientation.isHom_sheafComposeMapIso_boundarySignIso_hom_app`: the sign is equivariant for the

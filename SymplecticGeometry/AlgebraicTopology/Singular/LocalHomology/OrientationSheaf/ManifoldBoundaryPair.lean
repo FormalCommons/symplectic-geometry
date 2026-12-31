@@ -495,7 +495,9 @@ noncomputable def orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPai
       h'.orientationSheaf k :=
   letI := h'.chartedSpace
   letI := h.chartedSpace
-  (TopCat.Sheaf.pullback _ _).mapIso (eqToIso (h.orientationSheaf_def k)) ≪≫
+  (TopCat.Sheaf.pullback _
+      (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).mapIso
+      (eqToIso (h.orientationSheaf_def k)) ≪≫
     SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq k
       (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
       rfl φ ≪≫
@@ -509,7 +511,9 @@ theorem orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def
     h.orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ =
       letI := h'.chartedSpace
       letI := h.chartedSpace
-      (TopCat.Sheaf.pullback _ _).mapIso (eqToIso (h.orientationSheaf_def k)) ≪≫
+      (TopCat.Sheaf.pullback _
+          (TopCat.isoOfHomeo (X := TopCat.of Y') (Y := TopCat.of Y) φ).hom).mapIso
+          (eqToIso (h.orientationSheaf_def k)) ≪≫
         SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq k
           (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
           (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) rfl φ ≪≫
@@ -1360,12 +1364,16 @@ theorem isHom_orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_ho
         eqToHom (h'.orientationSheaf_def k)) := by
   rw [orientationSheafPullbackIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc, eqToHom_trans,
-    eqToHom_refl, Category.comp_id, ← Functor.map_comp_assoc, CategoryTheory.Functor.map_id,
-    Category.id_comp]
+    eqToHom_refl, ← Functor.map_comp_assoc, CategoryTheory.Functor.map_id, Category.id_comp]
   let := h'.chartedSpace
   let := h.chartedSpace
-  simpa only [EquivariantStructure.comap_id] using
-    isHom_orientationSheafPullbackIsoOfFinrankEq_hom k _ _ rfl σ ρ (MonoidHom.id G) φ hφ
+  have key := isHom_orientationSheafPullbackIsoOfFinrankEq_hom k
+    (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+    rfl σ ρ (MonoidHom.id G) φ hφ
+  rw [EquivariantStructure.comap_id] at key
+  -- `exact`: `key` pulls back along `TopCat.ofHom φ.toContinuousMap`, the goal along
+  -- `(TopCat.isoOfHomeo φ).hom`, which is that morphism by definition
+  exact key
 
 end Equivariant
 
