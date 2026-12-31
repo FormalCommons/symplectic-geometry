@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
-import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Boundary
 
 /-!
 # The partial virtual complexes of a shrinking
@@ -160,7 +160,7 @@ theorem trans_deformationPairHom {T'' : Finset A → Type u} [∀ I, Topological
     {J B : Finset A} (hJB : J ⊆ B) :
     (S'.trans S).deformationPairHom I hJB =
       S'.deformationPairHom I hJB ≫ S.deformationPairHom I hJB :=
-  (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq _ _ _ _ _ _ _ _ _
+  (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
     (S.trans_deformationEmbedding S' I hJB).symm).symm
 
 /-- **The map of deformation pairs commutes with the comparisons** of deformation pairs
@@ -372,18 +372,13 @@ theorem boundaryPairHom_comp_boundaryPairInclusion (I : Finset A) {J B : Finset 
     (hJB : J ⊆ B) :
     S.boundaryPairHom I hJB ≫ 𝒜.boundaryPairInclusion I hJB =
       𝒜'.boundaryPairInclusion I hJB ≫ S.deformationPairHom I hJB := by
-  refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun Y ↦ TopPair.hom_ext_of_fst _
-    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_)))
-  rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
-    TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-    ConcreteCategory.comp_apply]
-  -- Both sides are `(e, t, ι_J x)`. The goal is well typed only up to unfolding the deformation
-  -- pairs, so `rw` cannot act on it, and the steps are chained as terms.
-  exact (congrArg _ (S.boundaryPairHom_app_app_fst_apply I hJB K Y p)).trans
-    ((boundaryPairInclusion_app_app_fst_apply _ I hJB K Y _).trans
-      ((S.coe_deformationBoundaryEmbedding_apply p).trans
-        ((S.deformationPairHom_app_app_fst_apply I hJB K Y p.val).symm.trans
-          (congrArg _ (boundaryPairInclusion_app_app_fst_apply _ I hJB K Y p).symm))))
+  rw [boundaryPairInclusion_eq_supportPairPresheafHom,
+    boundaryPairInclusion_eq_supportPairPresheafHom, boundaryPairHom,
+    Core.Shrinking.deformationPairHom]
+  -- Both sides are induced by `p ↦ (e, t, ι_J x)` (`coe_deformationBoundaryEmbedding_apply`).
+  exact (supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq
+    (ContinuousMap.ext S.coe_deformationBoundaryEmbedding_apply)).trans
+      supportPairPresheafHom_comp_supportPairPresheafHom.symm
 
 /-- **The map of physical boundary pairs commutes with their comparisons**
 (`TauCeti.ImplicitAtlasWithBoundary.boundaryPairArrow`), for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`. -/
