@@ -49,6 +49,13 @@ is not `0`.
 * `SphereComponentLimits.ghostLevelPoint_some_root`, `ghostLevelPoint_some_fA`,
   `ghostLevelPoint_some_fB` and `ghostLevelPoint_some_fB_of_ne_zero`: the point for the readings
   of a `ReadingsAndCentres`.
+* `SphereComponentLimits.tendsto_symm_ghostLevelPoint_none`,
+  `tendsto_symm_ghostLevelPoint_some_root`, `tendsto_symm_ghostLevelPoint_some_fA` and
+  `tendsto_symm_ghostLevelPoint_some_fB`: for a constant level of a tree of rescaled differences
+  (`BubbleLevelTree.IsRescalingTree`) tending to `wQ`, the points of the ghost level, taken back
+  to the Riemann sphere by `(S.g ν d).symm`, converge: to `wQ` read in the chart at `∞` for the
+  source `⟨d, none⟩`, to `wQ` at the root of `S.S d`, and to the bubbling point, read in its
+  chart, at a level of a tree at a bubbling point whose roots converge to it.
 * `SphereComponentLimits.eventually_ghostLevelPoint_none_notMem_specialPoints`: for the source
   `⟨d, none⟩`, a ghost level of a tree of rescaled differences
   (`BubbleLevelTree.IsRescalingTree`), at a point that is not the place of a child of the level,
@@ -247,6 +254,108 @@ theorem ghostLevelPoint_some_fB_of_ne_zero (D : (S.S d).ReadingsAndCentres SA fA
   have h0' : equivRealProdCLM.symm ((SB z).levelRescale i ν (c ν + ε ν • w)) ≠ 0 :=
     (map_ne_zero_iff _ equivRealProdCLM.symm.injective).2 h0
   rw [OnePoint.invChart_symm_of_ne_zero h0', S.ghostLevelPoint_some_fB D q z i c ε w hn]
+
+/-! ### The limits of the points of a ghost level on the Riemann sphere -/
+
+/-- **The limit of the points of a ghost level from the children of a component.** Let `Q` be a
+tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`) of points tending to `wQ`, and
+`x` a constant level of `Q`. For every point `w` of the plane, the points of the ghost level at
+`w` for the centres and scales of `x` and the source `⟨d, none⟩`, taken back to the Riemann sphere
+by `(S.g ν d).symm`, tend to `wQ` read in the chart at `∞`: the rescaled points tend to `wQ`
+(`BubbleLevelTree.IsRescalingTree.tendsto_center_add_smul`). -/
+theorem tendsto_symm_ghostLevelPoint_none (d : Fin S.k) {s : Type*} {w₀ wQ : ℝ × ℝ}
+    {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ}
+    {εQ : Q.ι → ℕ → ℝ} (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι}
+    (hx : x ∉ Set.range eQ) (w : ℝ × ℝ) :
+    Tendsto (fun ν ↦ (S.g ν d).symm (S.ghostLevelPoint ⟨d, none⟩ (cQ x) (εQ x) w ν)) atTop
+      (𝓝 (invChart.symm (equivRealProdCLM.symm wQ))) := by
+  simp only [ghostLevelPoint_none, Diffeomorph.symm_apply_apply]
+  exact (OnePoint.continuous_invChart_symm.comp equivRealProdCLM.symm.continuous).continuousAt
+    |>.tendsto.comp (hQ.tendsto_center_add_smul hx tendsto_const_nhds)
+
+/-- **The limit of the points of a ghost level from the root of a component's tree.** Let `Q` be
+a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`) of points tending to `wQ`, and
+`x` a constant level of `Q`. For readings `D.R` of a `BubbleLevelTree.ReadingsAndCentres` of the
+tree `S.S d` and every point `w` of the plane, the points of the ghost level at `w` for the centres
+and scales of `x` and the source at the root of `S.S d`, taken back to the Riemann sphere by
+`(S.g ν d).symm`, tend to `wQ` as a point of `ℂ` (`ghostLevelPoint_some_root`). -/
+theorem tendsto_symm_ghostLevelPoint_some_root (D : (S.S d).ReadingsAndCentres SA fA SB fB)
+    (q : (S.S d).ι → ℕ → ℝ × ℝ) {s : Type*} {w₀ wQ : ℝ × ℝ} {Q : BubbleLevelTree w₀}
+    {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι} (hx : x ∉ Set.range eQ) (w : ℝ × ℝ) :
+    Tendsto (fun ν ↦ (S.g ν d).symm
+        (S.ghostLevelPoint ⟨d, some ((S.S d).root, D.R, q)⟩ (cQ x) (εQ x) w ν)) atTop
+      (𝓝 ↑(equivRealProdCLM.symm wQ)) := by
+  simp only [ghostLevelPoint_some_root, Diffeomorph.symm_apply_apply]
+  exact (OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt
+    |>.tendsto.comp (hQ.tendsto_center_add_smul hx tendsto_const_nhds)
+
+/-- **The limit of the points of a ghost level from a tree at a bubbling point of the affine
+chart.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`) of points
+tending to `wQ`, and `x` a constant level of `Q`. Let `D` be readings and centres of the tree
+`S.S d` whose trees `TA z` at the bubbling points of the affine chart have roots converging to
+`zA z` (`SymplecticGeometry.IsConvergentRoot`), as for `SphereBubbleTreeLimit.IsLevelReadings`.
+For every level `i` of `TA z` and every point `w` of the plane, the points of the ghost level at
+`w` for the centres and scales of `x` and the source at `gA z i`, taken back to the Riemann sphere
+by `(S.g ν d).symm`, tend to `zA z` as a point of `ℂ`: they are eventually the rescalings at `i`
+of the rescaled points (`ghostLevelPoint_some_fA`), which tend to `zA z`
+(`SmoothTwoForm.BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot_of_tendsto`). -/
+theorem tendsto_symm_ghostLevelPoint_some_fA
+    {TA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (IsConvergentRoot (zA z))
+      (s₀A z) (ε₀A z) (zA z) (mA z)} {gA : ∀ z, (TA z).ι → (S.S d).ι}
+    (D : (S.S d).ReadingsAndCentres TA gA SB fB) (q : (S.S d).ι → ℕ → ℝ × ℝ) (z : A)
+    (i : (TA z).ι) {s : Type*} {w₀ wQ : ℝ × ℝ} {Q : BubbleLevelTree w₀} {zQ : s → ℕ → ℝ × ℝ}
+    {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι} (hx : x ∉ Set.range eQ) (w : ℝ × ℝ) :
+    Tendsto (fun ν ↦ (S.g ν d).symm
+        (S.ghostLevelPoint ⟨d, some (gA z i, D.R, q)⟩ (cQ x) (εQ x) w ν)) atTop
+      (𝓝 ↑(equivRealProdCLM.symm (zA z))) := by
+  obtain ⟨hκ, -⟩ :=
+    ((TA z).isBubbleLevel i).tendsto_mul_scale_and_tendsto_add_smul ((TA z).prop i)
+  have hlim : Tendsto (fun ν ↦ (TA z).levelRescale i ν (cQ x ν + εQ x ν • w)) atTop
+      (𝓝 (zA z)) := (TA z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto i
+      (hQ.tendsto_center_add_smul hx (tendsto_const_nhds (x := w)))
+  refine ((OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+    hlim).congr' ?_
+  filter_upwards [hκ self_mem_nhdsWithin] with ν hν
+  simp only [Function.comp_apply, S.ghostLevelPoint_some_fA D q z i (cQ x) (εQ x) w
+    (Set.mem_Ioi.1 hν).ne', Diffeomorph.symm_apply_apply]
+
+/-- **The limit of the points of a ghost level from a tree at a bubbling point of the chart at
+`∞`.** Let `Q` be a tree of rescaled differences (`BubbleLevelTree.IsRescalingTree`) of points
+tending to `wQ`, and `x` a constant level of `Q`. Let `D` be readings and centres of the tree
+`S.S d` whose trees `TB z` at the bubbling points of the chart at `∞` have roots converging to
+`zB z` (`SymplecticGeometry.IsConvergentRoot`), and suppose `zB z ≠ 0`. Both hold for
+`SphereBubbleTreeLimit.IsLevelReadings`, where `zB z` is a bubbling point of the chart at `∞`
+of `S.L d`, which is not `0`
+(`SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ` and
+`SphereComponentLimits.zero_notMem_atInfty_Z`). For every level `i` of `TB z` and every point
+`w` of the plane, the points of the ghost level at `w` for the centres and scales of `x` and the
+source at `gB z i`, taken back to the Riemann sphere by `(S.g ν d).symm`, tend to `zB z` read in
+the chart at `∞`: the rescalings at `i` of the rescaled points tend to `zB z`
+(`SmoothTwoForm.BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot_of_tendsto`), so they
+are eventually not `0`, and then the points are these rescalings read in that chart
+(`ghostLevelPoint_some_fB_of_ne_zero`). -/
+theorem tendsto_symm_ghostLevelPoint_some_fB
+    {TB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (IsConvergentRoot (zB z))
+      (s₀B z) (ε₀B z) (zB z) (mB z)} {gB : ∀ z, (TB z).ι → (S.S d).ι}
+    (D : (S.S d).ReadingsAndCentres SA fA TB gB) (q : (S.S d).ι → ℕ → ℝ × ℝ) {z : B}
+    (hz : zB z ≠ 0) (i : (TB z).ι) {s : Type*} {w₀ wQ : ℝ × ℝ} {Q : BubbleLevelTree w₀}
+    {zQ : s → ℕ → ℝ × ℝ} {eQ : s ↪ Q.ι} {cQ : Q.ι → ℕ → ℝ × ℝ} {εQ : Q.ι → ℕ → ℝ}
+    (hQ : Q.IsRescalingTree zQ wQ id eQ cQ εQ) {x : Q.ι} (hx : x ∉ Set.range eQ) (w : ℝ × ℝ) :
+    Tendsto (fun ν ↦ (S.g ν d).symm
+        (S.ghostLevelPoint ⟨d, some (gB z i, D.R, q)⟩ (cQ x) (εQ x) w ν)) atTop
+      (𝓝 (invChart.symm (equivRealProdCLM.symm (zB z)))) := by
+  obtain ⟨hκ, -⟩ :=
+    ((TB z).isBubbleLevel i).tendsto_mul_scale_and_tendsto_add_smul ((TB z).prop i)
+  have hlim : Tendsto (fun ν ↦ (TB z).levelRescale i ν (cQ x ν + εQ x ν • w)) atTop
+      (𝓝 (zB z)) := (TB z).tendsto_levelRescale_of_isConvergentRoot_of_tendsto i
+      (hQ.tendsto_center_add_smul hx (tendsto_const_nhds (x := w)))
+  refine ((OnePoint.continuous_invChart_symm.comp
+    equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp hlim).congr' ?_
+  filter_upwards [hκ self_mem_nhdsWithin, hlim.eventually_ne hz] with ν hν h0
+  simp only [Function.comp_apply, S.ghostLevelPoint_some_fB_of_ne_zero D q z i (cQ x) (εQ x) w
+    (Set.mem_Ioi.1 hν).ne' h0, Diffeomorph.symm_apply_apply]
 
 /-! ### The points of a ghost level from the children of a component avoid its special points -/
 
