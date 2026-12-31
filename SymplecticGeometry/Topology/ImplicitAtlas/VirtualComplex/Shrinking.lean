@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Shrinking
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Diagram
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
-import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Diagram
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Cone
 
@@ -110,6 +110,20 @@ def Shrinking.partialVirtualDiagramHom (B : Finset A) :
 
 variable {k hΓ d}
 
+/-- The map of interval diagrams of partial virtual complexes of a shrinking is the map of
+partial virtual diagrams along supports of the embeddings of deformation spaces, for
+`φ₁ = φ₂ = id`. -/
+theorem Shrinking.partialVirtualDiagramHom_def (B : Finset A) :
+    S.partialVirtualDiagramHom k hΓ d B =
+      partialVirtualDiagramSupportHom (φ₁ := OrderHom.id) (φ₂ := OrderHom.id) k
+        (fun I {_} hJB ↦ S.deformationEmbedding I hJB)
+        (fun _ {_} _ ↦ S.deformationEmbedding_deformationAction)
+        (fun I {_} hJB ↦ S.mapsTo_deformationEmbedding_compl_deformationSupportHom I hJB)
+        (fun hII' hI'J' hJ'J hJB p ↦
+          S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0)
+        hΓ d :=
+  (rfl)
+
 -- Not `@[simp]`: `simp` would rewrite this component inside a composite that stays typed at
 -- the objects before unfolding, where `Category.id_comp`, `Category.comp_id` and
 -- `NatTrans.naturality` then no longer apply.
@@ -132,11 +146,9 @@ theorem Shrinking.partialVirtualDiagramHom_app (B : Finset A)
         S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0)
       hΓ d x K).trans ?_
     rw [Functor.whiskerRight_app, Shrinking.partialVirtualComplexHom_app]
-    exact congrArg _ (NatTrans.ext (funext fun W ↦ TopPair.hom_ext_of_fst _
-      (ConcreteCategory.hom_ext _ _ fun p ↦ (supportPairPresheafHom_app_app_fst_apply
-        (Y := 𝒜'.deformationSpace x.unop.fst.val x.unop.snd.property)
-        (Y' := 𝒜.deformationSpace x.unop.fst.val x.unop.snd.property) _ _ _ K W p).trans
-        (S.deformationPairHom_app_app_fst_apply _ _ K W p).symm))))
+    exact congrArg _ (NatTrans.ext (funext fun W ↦
+      (supportPairPresheafHom_deformationSupportHom_app_app (φ₁ := OrderHom.id)
+        (φ₂ := OrderHom.id) _ _ _ _ _ K W).trans (S.deformationPairHom_app_app _ _ K W).symm)))
 
 variable (𝒜 k hΓ d) in
 /-- The map of interval diagrams of the identity shrinking is the identity. -/
