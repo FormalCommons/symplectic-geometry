@@ -106,8 +106,11 @@ namespace CellMapFamily
 
 /-- A generator on `X` whose image under a continuous map `f : X → X'` is a generator `g` on
 `X'`, given that the map of `g` factors through `f`: it has the index of `g`, and its map is a
-chosen factorization, which is unique when `f` is injective. -/
-@[expose]
+chosen factorization, which is unique when `f` is injective.
+
+The body is exposed and `implicit_reducible`, so that the cell of its index is the cell of the
+index of `g` when implicit arguments are unified. -/
+@[expose, implicit_reducible]
 def preimage {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
     (hg : g.val ∈ Set.range f.comp) :
     (Y.cellMapFamily X).Generator n where
@@ -121,31 +124,34 @@ theorem preimage_idx {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generato
     (hg : g.val ∈ Set.range f.comp) : (preimage g hg).idx = g.idx :=
   (rfl)
 
-/-- The map of the generator `CellMapFamily.preimage g hg`, followed by `f`, is the map of `g`.
-
-It is a pre-lemma, applied by `simp only [↓apply_preimage_val_apply]` (see
-`SymplecticGeometry.MFSet.cellMapFamily`). -/
--- Unlike the value lemmas of other generators, it cannot be a post-lemma: one stated at
--- `C(Y.cell g.idx, X)` or at `C(Y.cell (preimage g hg).idx, X)` closes its own statement, but does
--- not fire on `f ((preimage g hg).val x)` as written, since `simp` would have to identify the cells
--- of `(preimage g hg).idx` and of `g.idx`, which needs unfolding `preimage`, and `preimage` is not
--- reducible.
-@[simp↓]
+/-- The map of the generator `CellMapFamily.preimage g hg`, followed by `f`, is the map of `g`. -/
+-- The coercion is stated at `C(Y.cell (preimage g hg).idx, X)`, the form to which `simp` puts the
+-- type `(Y.cellMapFamily X).obj (preimage g hg).idx` (see
+-- `SymplecticGeometry.MFSet.cellMapFamily`), and the point is typed there too. Since `preimage`
+-- is `implicit_reducible`, `simp` identifies that cell with the cell of `g.idx`, so
+-- `simp only [apply_preimage_val_apply]` closes its own statement and also fires on
+-- `f ((preimage g hg).val x)` as written, for `x : Y.cell g.idx`.
+@[simp]
 theorem apply_preimage_val_apply {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
-    (hg : g.val ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((preimage g hg).val x) = g.val x :=
+    (hg : g.val ∈ Set.range f.comp) (x : Y.cell (preimage g hg).idx) :
+    f (DFunLike.coe (F := C(Y.cell (preimage g hg).idx, X)) (preimage g hg).val x) = g.val x :=
   DFunLike.congr_fun hg.choose_spec x
 
 example {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) (x : Y.cell (preimage g hg).idx) :
+    f (DFunLike.coe (F := C(Y.cell (preimage g hg).idx, X)) (preimage g hg).val x) = g.val x := by
+  simp only [apply_preimage_val_apply]
+
+example {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
     (hg : g.val ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((preimage g hg).val x) = g.val x := by
-  simp only [↓apply_preimage_val_apply]
+  simp only [apply_preimage_val_apply]
 
 example {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
     (hg : g.val ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((preimage g hg).val x) = g.val x := by
   simp
 
 /-- The map of the generator `CellMapFamily.preimage g hg`, followed by `f`, is the map of `g`, as
-continuous maps. Unlike `SymplecticGeometry.MFSet.CellMapFamily.apply_preimage_val_apply`, it is
-a post-lemma, and also rewrites this composite inside a coercion written at `C(_, X')`, as after
+continuous maps. It also rewrites this composite inside a coercion written at `C(_, X')`, as after
 `ContinuousMap.ext`. -/
 @[simp]
 theorem comp_preimage_val {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
