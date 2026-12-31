@@ -58,6 +58,9 @@ at each of its points. No assumption is made on `g` near `q`.
 
 ## Main results
 
+* `SymplecticGeometry.finrank_quotient_of_isSliceChart_stableSet`: for a slice chart of the
+  stable set of `q` onto `L` whose source meets the stable set, `E ⧸ L` has dimension the Morse
+  index of `q`;
 * `SymplecticGeometry.exists_eventually_forall_le_negGradientFlow_mem_stableSliceChart_source`:
   one flow time brings the orbits of all points of the stable set close to a given one into the
   source of `stableSliceChart g hf hq`, where they then stay;
@@ -344,6 +347,20 @@ theorem finrank_quotient_stableSlice :
       (mem_stableSliceChart_source g hf hq)).finrank_eq.symm.trans (finrank_unstableTangent hq)
 
 variable {g hf} in
+/-- For a chart `e` of the maximal `C¹` atlas that flattens the stable set of `q` onto `L`,
+and a point `z` of the stable set in its source, the quotient of the model by `L` has dimension
+the Morse index of `q`: through `e` it is isomorphic to the normal space of the stable set at
+`z`. -/
+theorem finrank_quotient_of_isSliceChart_stableSet {L : Submodule ℝ E}
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hslice : IsSliceChart e (L : Set E) (Flow.stableSet (negGradientFlow g hf) q)) {z : M}
+    (hze : z ∈ e.source) (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) :
+    Module.finrank ℝ (E ⧸ L) = manifoldMorseIndex 𝓘(ℝ, E) f q :=
+  (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hze
+    hz).finrank_eq.symm.trans
+      (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz)
+
+variable {g hf} in
 /-- The orbit of a point of the stable set of `q` enters the source of `stableSliceChart g hf hq`
 and stays there from some time on. -/
 theorem exists_forall_le_negGradientFlow_mem_stableSliceChart_source {z : M}
@@ -617,8 +634,7 @@ theorem eventually_map_stableCoorientation_eq
       hDQ z hz hze (hsz hz s le_rfl), (Submodule.Quotient.mk_eq_zero L).2 hv, map_zero]
   have hcard : Fintype.card (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) =
       Module.finrank ℝ (E ⧸ L) := by
-    rw [Fintype.card_fin, ← finrank_quotient_stableSlice g hf hq,
-      ((A z₀ hz₀ hz₀e).symm.trans (B z₀ hz₀ hs₀)).finrank_eq]
+    rw [Fintype.card_fin, finrank_quotient_of_isSliceChart_stableSet hq he hslice hz₀e hz₀]
   filter_upwards [eventually_nhdsWithin_iff.1 hpos, hs] with z hp hsz hz hze
   obtain ⟨h, hdet⟩ := hp ⟨hz, hze⟩
   set T := (A z hz hze).symm.trans (B z hz (hsz hz s le_rfl))
@@ -667,8 +683,7 @@ theorem map_stableCoorientation_eq_of_forall_mem_source
   have hz0 : z ∈ e.source := by simpa using hze 0 le_rfl
   have hcard : Fintype.card (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) =
       Module.finrank ℝ (E ⧸ L) := by
-    rw [Fintype.card_fin, ← finrank_unstableTangent hq]
-    exact (unstableTangentEquivQuotientOfIsSliceChart hq he hslice hqe).finrank_eq
+    rw [Fintype.card_fin, finrank_quotient_of_isSliceChart_stableSet hq he hslice hqe hq']
   -- The reading in `e` is the same at every point of the forward orbit of `z`.
   have hconst (t : ℝ) (ht : 0 ≤ t) :
       (stableCoorientation g hf hq o (hS t hz)).map _

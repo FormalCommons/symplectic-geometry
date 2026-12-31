@@ -109,6 +109,9 @@ homology of `M` along compact subsets of the source of `c`.
   `TauCeti.localHomologyIsoOfIsOpenEmbedding_inv_subtypeVal_comp_localHomologyMap_inclusion`:
   for subsets `s ⊆ t`, excision onto `s` is the map of the inclusion `s → t` followed by
   excision onto `t`.
+* `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_of_comp`: excision along
+  an open embedding `j`, followed by the map induced by a `g` such that `g ∘ j` is an open
+  embedding, is excision along `g ∘ j`.
 * `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_continuousMap` and
   `TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap`: for a bundled continuous map
   that is an open embedding, the isomorphism at a point, of excision or of the map seen as a
@@ -333,6 +336,23 @@ lemma localHomologyIsoOfIsOpenEmbedding_inv_subtypeVal_comp_localHomologyMap_inc
       (localHomologyIsoOfIsOpenEmbedding R ht ⟨x, hst x.property⟩ k).inv := by
   rw [Iso.inv_comp_eq, Iso.eq_comp_inv,
     localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal_of_subset R hs ht hst]
+
+/-- **Excision along an open embedding, followed by a map.** Let `j : M → N` be an open embedding
+into a `T₁` space and `g : N → P` a continuous map into a `T₁` space such that `g ∘ j` is an open
+embedding. Then the forward map of `TauCeti.localHomologyIsoOfIsOpenEmbedding` for `j` at `x`,
+followed by the map `Hₖ(N, N ∖ {j x}) ⟶ Hₖ(P, P ∖ {g (j x)})` induced by `g`, is the forward map
+of `TauCeti.localHomologyIsoOfIsOpenEmbedding` for `g ∘ j` at `x`. The hypothesis `h` is taken
+only because `TauCeti.localHomologyMap` needs it to define the map induced by `g`. -/
+@[reassoc]
+theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_of_comp {P : Type w}
+    [TopologicalSpace P] [T1Space N] [T1Space P] {j : C(M, N)} (hj : IsOpenEmbedding j)
+    (g : C(N, P)) (hgj : IsOpenEmbedding (g.comp j)) (x : M) (h : g ⁻¹' {g (j x)} ⊆ {j x})
+    (k : ℕ) :
+    (localHomologyIsoOfIsOpenEmbedding R hj x k).hom ≫ localHomologyMap R g h k =
+      (localHomologyIsoOfIsOpenEmbedding R hgj x k).hom := by
+  rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom,
+    localHomologyMap_comp]
+  exact localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl) _ k
 
 /-- For a continuous map `f : C(M, N)` into a `T₁` space that is an open embedding, the forward
 map of `TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x` is the map

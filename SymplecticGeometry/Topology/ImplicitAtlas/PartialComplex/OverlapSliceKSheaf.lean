@@ -61,7 +61,7 @@ that sheaves on `L` are K-sheaves (`TopCat.sheafEquivKSheaf`), and that `c` is i
   through `Γ_J → Γ_I`. It follows from the equivariance of `regZeroSetOverlapSliceRelBoundaryIso`
   (`isHom_regZeroSetOverlapSliceRelBoundaryIso_hom`) and the computation of the action on the
   K-sheaf of a twisted pullback
-  (`SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_eq`).
+  (`SymplecticGeometry.EquivariantStructure.twist_pullback_kPushforwardAction_app_comp`).
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOverlapSliceKSheafIso k h h0`: for
   `regLocusDim I = 0`, the isomorphism from the K-sheaf of `𝓞_IJ` to the twist `Hom(o, c^* -)`
   of the orientation K-sheaf of `Y_IJ`. It is the K-sheaf of the twisted pullback along `c` of
@@ -143,9 +143,6 @@ noncomputable def regZeroSetOverlapSliceRelBoundaryKSheafIso {I J : Finset A} (h
     (𝒜.regLocusSlice h)
   (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.mapIso
       ((𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).symm ≪≫
-        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
-          ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).mapIso
-            (eqToIso (orientationRelBoundarySheaf_def k (𝒜.regLocusSlice h) hf))) ≪≫
         KSheaf.sheafComposePullbackIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
           (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)) ≪≫
     (sheafEquivKSheaf (ModuleCat.{w} k) _).counitIso.app _
@@ -159,14 +156,41 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_def {I J : Finset A} (h : I �
         (𝒜.regLocusSlice h)
       (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.mapIso
           ((𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).symm ≪≫
-            (sheafCompose _
-                (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
-              ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).mapIso
-                (eqToIso (orientationRelBoundarySheaf_def k (𝒜.regLocusSlice h) hf))) ≪≫
             KSheaf.sheafComposePullbackIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
               (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)) ≪≫
         (sheafEquivKSheaf (ModuleCat.{w} k) _).counitIso.app _ :=
   (rfl)
+
+/-- The morphism of `regZeroSetOverlapSliceRelBoundaryKSheafIso` as a composite of three: the
+K-sheaf morphism of the inverse of `regZeroSetOverlapSliceRelBoundaryIso`, that of
+`TopCat.KSheaf.sheafComposePullbackIso`, and the counit of `TopCat.sheafEquivKSheaf`. -/
+-- Proved by a term, not by `rw` or `simp`: the inverse of `regZeroSetOverlapSliceRelBoundaryIso`
+-- ends at the relative orientation sheaf and `KSheaf.sheafComposePullbackIso` starts at the sheaf
+-- of `orientationRelBoundaryKSheaf`, which agree only by unfolding `orientationRelBoundarySheaf`,
+-- so `Functor.map_comp` cannot be rewritten at the junction.
+theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      (𝒜.regLocusSlice h)
+    (𝒜.regZeroSetOverlapSliceRelBoundaryKSheafIso k h hf).hom =
+      (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.map
+          (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).inv ≫
+        (sheafEquivKSheaf (ModuleCat.{w} k) _).functor.map
+          (KSheaf.sheafComposePullbackIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
+            (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)).hom ≫
+        (sheafEquivKSheaf (ModuleCat.{w} k) _).counitIso.hom.app _ := by
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
+  have := ChartedSpace.locallyCompactSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+    (𝒜.regLocusSlice h)
+  rw [regZeroSetOverlapSliceRelBoundaryKSheafIso_def]
+  exact (eq_whisker (Functor.map_comp (sheafEquivKSheaf (ModuleCat.{w} k) _).functor
+      (𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).inv
+      (KSheaf.sheafComposePullbackIso _ (𝒜.injective_regZeroSetOverlapSliceMap h)
+        (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)).hom) _).trans
+    (Category.assoc _ _ _)
 
 /-- **`regZeroSetOverlapSliceRelBoundaryKSheafIso` on germs**, for `I ⊆ J` with
 `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`. Let `V` be an open of `Y_IJ` and `L'` a compact
@@ -219,7 +243,6 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
   refine (whisker_eq _ (whisker_eq _
     (kGerm_sheafEquivKSheaf_functor_map_comp_counitIso_hom_app_assoc (C := ModuleCat.{w} k) _ L' _
       hL _))).trans ?_
-  simp only [Iso.trans_hom, Functor.mapIso_hom, ObjectProperty.FullSubcategory.comp_hom]
   -- the isomorphism `regZeroSetOverlapSliceRelBoundaryIso` cancels with its inverse
   have hcancel : ∀ {P Q R : Sheaf (Opens.grothendieckTopology (TopCat.of
       ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj (𝒜.footprintInter J I))))
@@ -227,30 +250,13 @@ theorem regZeroSetOverlapSliceRelBoundaryKSheafIso_hom_app_kGerm {I J : Finset A
       (e : P ≅ Q) (g : P ⟶ R) (U), e.hom.hom.app U ≫ (e.inv ≫ g).hom.app U = g.hom.app U :=
     fun e g U ↦ by
       rw [← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_assoc]
-  erw [Iso.symm_hom,
+  erw [Iso.trans_hom, Iso.symm_hom,
     ← Category.assoc ((𝒜.regZeroSetOverlapSliceRelBoundaryIso k h hf).hom.hom.app _), hcancel]
-  -- moving the `eqToHom` of `orientationRelBoundarySheaf_def` before the unit
-  have hunit : ∀ (P : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (𝒜.regLocusSlice h)))
-      (e : P = (sheafEquivKSheaf (ModuleCat.{w} k) _).inverse.obj
-        (orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)),
-      (Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetOverlapSliceMap h) P).app (op V) ≫
-        ((Sheaf.pullback (ModuleCat.{w} k) (𝒜.regZeroSetOverlapSliceMap h)).map
-          (eqToHom e)).hom.app (op ((Opens.map (𝒜.regZeroSetOverlapSliceMap h)).obj V)) =
-      eqToHom (congrArg (fun P ↦ P.presheaf.obj (op V)) e) ≫
-        (Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetOverlapSliceMap h) _).app (op V) := by
-    rintro _ rfl
-    simp
-  -- the twisted pullback along `c` reads a section on `c⁻¹(V)` through its components on `c(L')`
-  erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
-  rw [sheafCompose_map_hom, Functor.whiskerRight_app, eqToIso.hom]
-  erw [Category.assoc, ← Functor.map_comp_assoc,
-    hunit _ (orientationRelBoundarySheaf_def k (𝒜.regLocusSlice h) hf), Functor.map_comp,
-    Category.assoc, eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
-    KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict, ← Functor.map_comp]
-  rw [eqToHom_trans_assoc]
-  -- the two sides differ only in how the map `c` and the `eqToHom` between equal objects are
-  -- written
-  rfl
+  -- the twisted pullback along `c` reads a section on `c⁻¹(V)` through its components on `c(L')`;
+  -- `exact`: the lemma is about the unit at the sheaf of `orientationRelBoundaryKSheaf`, which is
+  -- the relative orientation sheaf by unfolding it (`orientationRelBoundarySheaf_def`)
+  rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
+  exact KSheaf.sheafComposePullbackIso_hom_hom_app_kRestrict _ _ _ V L' hL
 
 /-- For `I ⊆ J`, a compact `K ⊆ W = V_I ⊓ V_J` and `g ∈ Γ_J`, the preimage under the action of
 `g` on `Y_IJ` of the image `c(φ⁻¹(K))` of the zeros above `K`, `c = regZeroSetOverlapSliceMap h`
@@ -333,33 +339,36 @@ theorem kPushforwardAction_app_comp_regZeroSetOverlapSliceRelBoundaryKSheafIso_h
       (𝒜.regZeroSetOverlapFootprint_restrictAction h)
       (𝒜.isProperMap_regZeroSetOverlapFootprint h) g) (op K)
   -- there the action is computed on the components, where `g` acts by `localHomologyMap`
-  have h2 := EquivariantStructure.twist_pullback_kPushforwardAction_app_comp_of_eq
+  have h2 := EquivariantStructure.twist_pullback_kPushforwardAction_app_comp
+    (R := orientationRelBoundaryKSheaf k (𝒜.regLocusSlice h) hf)
     (𝒜.injective_regZeroSetOverlapSliceMap h) (𝒜.regZeroSetOverlapSliceMap_restrictAction h)
     (𝒜.regZeroSetOverlapFootprint h) (𝒜.regZeroSetOverlapFootprint_restrictAction h)
     (𝒜.isProperMap_regZeroSetOverlapFootprint h)
-    (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
-      (Finset.restrict₂MonoidHom Γ h))
-    (orientationRelBoundarySheaf_def k (𝒜.regLocusSlice h) hf)
     (orientationRelBoundarySheafEquivariantStructure k (𝒜.regLocusSlice h) hf
       (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
-        (𝒜.mapsTo_regLocusAct_regLocusSlice h))) g K _
-    (fun V hV hV' ↦ orientationRelBoundarySheafEquivariantStructure_iso_hom_app_kRestrict k
-      (𝒜.regLocusSlice h) hf _ g V _ hV _ hV'
-      (𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset h g K))
-  rw [regZeroSetOverlapSliceRelBoundaryKSheafIso_def]
-  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, eqToIso.hom,
-    Functor.map_comp, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    Category.assoc] at h2 ⊢
+        (𝒜.mapsTo_regLocusAct_regLocusSlice h)))
+    (((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k).comp
+      (Finset.restrict₂MonoidHom Γ h)) g K _
+    (fun V hV hV' ↦ by
+      rw [eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
+        eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp]
+      -- `exact`: the sections of the relative orientation sheaf are those of the sheaf of
+      -- `orientationRelBoundaryKSheaf` by unfolding it (`orientationRelBoundarySheaf_def`)
+      exact orientationRelBoundarySheafEquivariantStructure_iso_hom_app_kRestrict k
+        (𝒜.regLocusSlice h) hf _ g V _ hV _ hV'
+        (𝒜.preimage_restrictAction_regZeroSetOverlapSliceMap_image_subset h g K))
   rw [NatTrans.comp_app, NatTrans.comp_app] at h1
   -- the isomorphism is the K-sheaf of the inverse of `regZeroSetOverlapSliceRelBoundaryIso`,
   -- followed by the identification of the twisted pullback that `h2` is about
-  refine Eq.trans ?_ ((whisker_eq _ h2).trans (Category.assoc _ _ _).symm)
-  refine (Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ _) (Category.assoc _ _ _).symm).trans ?_)
-  -- `erw` and `rfl`: the component at `φ⁻¹(K)` of the K-sheaf morphism of a morphism of sheaves
-  -- is the component at `K` of its pushforward to `W`, which `h1` is about, by definition only
-  erw [h1]
-  rfl
+  rw [regZeroSetOverlapSliceRelBoundaryKSheafIso_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app]
+  -- a term, not `rw`: the composites meet at the junction of
+  -- `regZeroSetOverlapSliceRelBoundaryKSheafIso_hom`. The component at
+  -- `φ⁻¹(K)` of the K-sheaf morphism of a morphism of sheaves is the component at `K` of its
+  -- pushforward to `W`, which `h1` is about, by definition only.
+  exact (whisker_eq _ (Category.assoc _ _ _)).trans <| (Category.assoc _ _ _).symm.trans <|
+    (eq_whisker h1 _).trans <| (Category.assoc _ _ _).trans <| (whisker_eq _ h2).trans
+      (Category.assoc _ _ _).symm
 
 /-- **The K-sheaf of `𝓞_IJ` as a twisted pullback of the orientation K-sheaf of `Y_IJ`**, for
 `I ⊆ J` with `regLocusDim I = 0`. Then the model of `Y_IJ = regLocusSlice h` is boundaryless
