@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.Sign
-public import SymplecticGeometry.Topology.Sheaves.BaseChange
+public import SymplecticGeometry.Topology.Sheaves.BaseChange.Comp
 public import SymplecticGeometry.Topology.Sheaves.Compose.Basic
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Slice.OrientationSheaf

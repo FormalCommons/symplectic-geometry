@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 public import SymplecticGeometry.Topology.Category.TopCat.Homeomorph
-public import SymplecticGeometry.Topology.Sheaves.BaseChange
+public import SymplecticGeometry.Topology.Sheaves.BaseChange.Iso
 public import SymplecticGeometry.Topology.Sheaves.Stalks.Basic
 public import TauCeti.Topology.Sheaves.Functors
 public import TauCeti.Topology.Homeomorph.Action
