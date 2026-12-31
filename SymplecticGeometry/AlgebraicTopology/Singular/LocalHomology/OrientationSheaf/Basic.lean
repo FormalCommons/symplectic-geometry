@@ -78,8 +78,10 @@ it induces: the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` of `f`. On sec
 `orientationSheafPushforwardIso_hom_app_kRestrict` says that the component on `K` of the image
 of a section over `U ⊇ K` is the image under the map of `f` of its component on any compact
 `L ⊆ f⁻¹U` that contains `f⁻¹K`. It is functorial in `f`:
-`orientationSheafPushforwardIso_hom_comp` writes the isomorphism for `g ∘ f` as the pushforward
-along `g` of the one for `f` followed by the one for `g`, and
+`orientationSheafPushforwardIso_hom_comp` writes the isomorphism for a homeomorphism `a` with
+`TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom a` as the identification
+`TopCat.Sheaf.pushforwardCompIsoOfEq` of the pushforward along `a` with the iterated one, then the
+pushforward along `g` of the one for `f`, then the one for `g`, and
 `orientationSheafPushforwardIso_hom_id` says that the one for the identity is the identity. Both
 follow from the corresponding lemmas for `TauCeti.orientationKSheafPushforwardIso`, which come
 from the functoriality of the maps of local homology, and for
@@ -168,7 +170,7 @@ identifies the stalk of the relative sheaf at `x` with `Hₙ(M, M ∖ {x}; k)`, 
 boundary points. `SymplecticGeometry.orientationSheafInteriorStalkIso` identifies the stalk of
 `orientationSheaf k M I` at a point `x` of the interior `M°` with `Hₙ(M°, M° ∖ {x}; k)`. For a
 manifold without boundary, `SymplecticGeometry.orientationSheafStalkLocalHomologyIso` identifies
-the stalk at `x` with `Hₙ(M, M ∖ {x}; k)` through `orientationSheafIso` and
+the stalk at `x` with `Hₙ(M, M ∖ {x}; k)` through `orientationSheafIsoOfBoundarylessManifold` and
 `SymplecticGeometry.orientationKSheafStalkIso`, its analogue for the sheaf of the orientation
 K-sheaf. Each comes with a lemma that computes it on germs; for the last three, the germ of a
 section goes to its component on `{x}`, `SymplecticGeometry.orientationKSheafKRestrictSingleton`
@@ -183,7 +185,7 @@ identifies these local homology groups with `k` (`TauCeti.nontrivial_localHomolo
 the stalks of the orientation sheaf are nontrivial at the points of `M°`
 (`SymplecticGeometry.nontrivial_stalk_orientationSheaf_of_mem_interior`) and at every point of a
 manifold without boundary
-(`SymplecticGeometry.nontrivial_stalk_orientationSheaf_modelWithCornersSelf`).
+(`SymplecticGeometry.nontrivial_stalk_orientationSheaf_of_boundarylessManifold`).
 
 `OrientationSheaf/ExtensionByZero.lean` compares the two orientation sheaves on the interior and
 identifies the relative one with an extension by zero.
@@ -485,22 +487,28 @@ theorem orientationSheafPushforwardIso_hom_app_kRestrict_assoc (f : C(M, N)) (hf
   exact (Category.assoc _ _ _).trans <| whisker_eq _ <| (Category.assoc _ _ _).trans <|
     whisker_eq _ (Category.assoc _ _ _)
 
-/-- **`orientationSheafPushforwardIso` respects composition.** For homeomorphisms `f : M → N` and
-`g : N → P` of Hausdorff spaces charted on `E`, the isomorphism for `g ∘ f` is the pushforward
-along `g` of the isomorphism for `f` followed by the isomorphism for `g`. The pushforward along
-`g ∘ f` is, by definition, the pushforward along `f` followed by the one along `g`, and Mathlib's
-comparison of the two (`CategoryTheory.Functor.sheafPushforwardContinuousComp`) is the
-identity. -/
+/-- **`orientationSheafPushforwardIso` respects composition.** For homeomorphisms `f : M → N`,
+`g : N → P` and `a : M → P` of Hausdorff spaces charted on `E`, with `a = g ∘ f`, the isomorphism
+for `a` is the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of the pushforward along `a`
+with the pushforward along `f` followed by the one along `g`, then the pushforward along `g` of
+the isomorphism for `f`, then the isomorphism for `g`. -/
+@[reassoc]
 theorem orientationSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P] [T2Space P]
     [ChartedSpace E P] (f : C(M, N)) (hf : IsHomeomorph f) (g : C(N, P))
-    (hg : IsHomeomorph g) :
-    (orientationSheafPushforwardIso k (E := E) (g.comp f) (hg.comp hf)).hom =
-      (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
+    (hg : IsHomeomorph g) (a : C(M, P)) (ha : IsHomeomorph a)
+    (e : TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom a) :
+    (orientationSheafPushforwardIso k (E := E) a ha).hom =
+      (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) e).inv.app _ ≫
+        (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
           (orientationSheafPushforwardIso k f hf).hom ≫
         (orientationSheafPushforwardIso k g hg).hom := by
+  obtain rfl : a = g.comp f := congrArg TopCat.Hom.hom e.symm
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E N
   have := ChartedSpace.locallyCompactSpace E P
+  -- `erw`: the `eqToHom` is between the pushforward along `g.comp f` and the iterated pushforward,
+  -- which are equal by definition, but `rw` does not see its proof as one of `X = X`
+  erw [TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app, eqToHom_refl, Category.id_comp]
   simp only [orientationSheafPushforwardIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
   rw [TauCeti.orientationKSheafPushforwardIso_hom_comp _ E f hf g hg, Functor.map_comp,
     Functor.map_comp, Category.assoc]
@@ -510,23 +518,6 @@ theorem orientationSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P
     hf.isProperMap (TopCat.ofHom g) hg.isProperMap _ _).trans (whisker_eq _ ?_)
   exact ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _ hg.isProperMap).hom.naturality_assoc
     _ _).symm
-
-/-- `orientationSheafPushforwardIso_hom_comp` composed on the right with a morphism `h`. -/
--- Written out, not generated by `@[reassoc]`: an object at which two of the composites meet is
--- spelled differently on the two sides of the junction, and the spellings agree only by
--- unfolding, so the generated form keeps a composite `(_ ≫ _) ≫ h` on the right side.
-theorem orientationSheafPushforwardIso_hom_comp_assoc {P : Type w} [TopologicalSpace P] [T2Space P]
-    [ChartedSpace E P] (f : C(M, N)) (hf : IsHomeomorph f) (g : C(N, P))
-    (hg : IsHomeomorph g)
-    {Z : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of P)}
-    (h : haveI := ChartedSpace.locallyCompactSpace E P
-      (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of P)).inverse.obj
-        (TauCeti.orientationKSheaf (ModuleCat.of k k) P E) ⟶ Z) :
-    (orientationSheafPushforwardIso k (E := E) (g.comp f) (hg.comp hf)).hom ≫ h =
-      (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
-          (orientationSheafPushforwardIso k f hf).hom ≫
-        (orientationSheafPushforwardIso k g hg).hom ≫ h := by
-  apply reassoc_of% @orientationSheafPushforwardIso_hom_comp
 
 /-- **`orientationSheafPushforwardIso` respects the identity.** The isomorphism for the identity of
 `M` is the identity: the pushforward along the identity is, by definition, the sheaf itself, and
@@ -1316,36 +1307,38 @@ end Interior
 
 section Boundaryless
 
-variable [ChartedSpace E M]
+variable {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H) [ChartedSpace H M]
+  [BoundarylessManifold I M] [ChartedSpace E M]
 
-/-- For a manifold `M` without boundary, charted on `E` with the model `𝓘(ℝ, E)`, the stalk at
-`x` of the orientation sheaf of `M` is the local homology `Hₙ(M, M ∖ {x}; k)`, `n = dim E`:
-`orientationSheafIso` followed by `orientationKSheafStalkIso`. -/
+/-- For a manifold `M` without boundary for a model `I` on `E`, also charted on `E` itself, the
+stalk at `x` of the orientation sheaf of `M` is the local homology `Hₙ(M, M ∖ {x}; k)`,
+`n = dim E`: `orientationSheafIsoOfBoundarylessManifold` followed by `orientationKSheafStalkIso`.
+-/
 def orientationSheafStalkLocalHomologyIso (x : M) :
-    (orientationSheaf k M 𝓘(ℝ, E)).presheaf.stalk x ≅
+    (orientationSheaf k M I).presheaf.stalk x ≅
       TauCeti.localHomology (ModuleCat.of k k) ({x} : Set M) (Module.finrank ℝ E) :=
   haveI := ChartedSpace.locallyCompactSpace E M
   (TopCat.Presheaf.stalkFunctor _ (X := TopCat.of M) x).mapIso
-      ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafIso k M (E := E))) ≪≫
+      ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafIsoOfBoundarylessManifold k M I)) ≪≫
     orientationKSheafStalkIso k M x
 
 theorem orientationSheafStalkLocalHomologyIso_def (x : M) :
     haveI := ChartedSpace.locallyCompactSpace E M
-    orientationSheafStalkLocalHomologyIso k M (E := E) x =
+    orientationSheafStalkLocalHomologyIso k M I x =
       (TopCat.Presheaf.stalkFunctor _ (X := TopCat.of M) x).mapIso
-          ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafIso k M (E := E))) ≪≫
+          ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafIsoOfBoundarylessManifold k M I)) ≪≫
         orientationKSheafStalkIso k M x :=
   (rfl)
 
 /-- `orientationSheafStalkLocalHomologyIso` sends the germ at `x` of a section over an open set
 `U` of `M` to the component on `{x}`, in `Hₙ(M, M ∖ {x}; k)`, of its image under
-`orientationSheafIso` (`orientationKSheafKRestrictSingleton`). -/
+`orientationSheafIsoOfBoundarylessManifold` (`orientationKSheafKRestrictSingleton`). -/
 @[reassoc (attr := simp)]
 theorem germ_orientationSheafStalkLocalHomologyIso_hom (x : M) (U : Opens M) (hx : x ∈ U) :
     haveI := ChartedSpace.locallyCompactSpace E M
-    (orientationSheaf k M 𝓘(ℝ, E)).presheaf.germ U x hx ≫
-        (orientationSheafStalkLocalHomologyIso k M x).hom =
-      (orientationSheafIso k M (E := E)).hom.hom.app (Opposite.op U) ≫
+    (orientationSheaf k M I).presheaf.germ U x hx ≫
+        (orientationSheafStalkLocalHomologyIso k M I x).hom =
+      (orientationSheafIsoOfBoundarylessManifold k M I).hom.hom.app (Opposite.op U) ≫
         orientationKSheafKRestrictSingleton k M x U hx := by
   have := ChartedSpace.locallyCompactSpace E M
   rw [orientationSheafStalkLocalHomologyIso_def]
@@ -1355,14 +1348,13 @@ theorem germ_orientationSheafStalkLocalHomologyIso_hom (x : M) (U : Opens M) (hx
   -- morphism of presheaves by definition
   rfl
 
+omit [ChartedSpace E M] in
 variable [Nontrivial k] {M} in
 /-- Over a nontrivial ring `k`, every stalk of the orientation sheaf of a manifold `M` without
-boundary, charted on `E`, is nontrivial. -/
-theorem nontrivial_stalk_orientationSheaf_modelWithCornersSelf (x : M) :
-    Nontrivial ((orientationSheaf k M 𝓘(ℝ, E)).presheaf.stalk x) :=
-  haveI := TauCeti.nontrivial_localHomology_singleton (ModuleCat.of k k) (chartAt E x)
-    (mem_chart_source E x) rfl
-  (orientationSheafStalkLocalHomologyIso k M x).toLinearEquiv.toEquiv.nontrivial
+boundary for a model `I` on `E` is nontrivial, since every point of `M` is in `M°`. -/
+theorem nontrivial_stalk_orientationSheaf_of_boundarylessManifold (x : M) :
+    Nontrivial ((orientationSheaf k M I).presheaf.stalk x) :=
+  nontrivial_stalk_orientationSheaf_of_mem_interior k I ⟨x, BoundarylessManifold.isInteriorPoint⟩
 
 end Boundaryless
 

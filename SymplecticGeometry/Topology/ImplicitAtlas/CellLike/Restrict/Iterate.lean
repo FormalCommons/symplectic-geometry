@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Order.Interval.Set.IicSubtype
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Iso
+import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -20,8 +21,9 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 stratified by `Iic s`. Both have, at every `I`, the points of `X_I` of stratum at most `s`, so they
 agree up to these identifications:
 
-* `coe_baseStratum_restrictCellLikeStratification`: the base stratification of the restriction to
-  `t` is that of `σ`.
+* `coe_baseHomeomorph_symm_restrictAtlas` and `coe_baseStratum_restrictCellLikeStratification`:
+  on points, the inverse base homeomorphism and the base stratification of the restriction to `t`
+  are those of `𝒜` and of `σ`.
 * `restrictRestrictThickeningHomeomorph h I`: the thickening at `I` of the iterated restriction is
   homeomorphic to `X_I^≤s`, by the identity on points.
 * `restrictRestrictBaseHomeomorph h`: its base is homeomorphic to `X^≤s`, by the identity on points,
@@ -57,13 +59,19 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S] [Finite S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
 
+/-- The inverse of the base homeomorphism of `σ.restrictAtlas t`, at a point `y` of `X^≤t`, is the
+inverse of the base homeomorphism of `𝒜` at `y`, as points of `T ∅`. -/
+@[simp]
+theorem coe_baseHomeomorph_symm_restrictAtlas (t : S) (y : σ.baseStratum ⁻¹' Iic t) :
+    ((σ.restrictAtlas t).baseHomeomorph.symm y : T ∅) = 𝒜.baseHomeomorph.symm y := by
+  rw [Homeomorph.eq_symm_apply, ← coe_baseHomeomorph_restrictAtlas, Homeomorph.apply_symm_apply]
+
 /-- The base stratification of the restriction to the closed stratum of `t` is that of `σ`. -/
 @[simp]
 theorem coe_baseStratum_restrictCellLikeStratification (t : S) (y : σ.baseStratum ⁻¹' Iic t) :
     ((σ.restrictCellLikeStratification t).baseStratum y : S) = σ.baseStratum y := by
-  rw [baseStratum_apply, coe_stratum_restrictCellLikeStratification, baseStratum_apply]
-  congr 1
-  rw [Homeomorph.eq_symm_apply, ← coe_baseHomeomorph_restrictAtlas, Homeomorph.apply_symm_apply]
+  rw [baseStratum_apply, coe_stratum_restrictCellLikeStratification,
+    coe_baseHomeomorph_symm_restrictAtlas, baseStratum_apply]
 
 variable {s t : S} (h : s ≤ t)
 
@@ -144,26 +152,19 @@ noncomputable def restrictRestrictIso :
       (σ.restrictRestrictBaseHomeomorph h)
       (σ.preimage_restrictRestrictBaseHomeomorph_boundary h)).Iso
       (σ.restrictCellLikeStratification s) where
-  toIso :=
-    { groupEquiv _ := MulEquiv.refl _
-      obstructionEquiv _ := LinearEquiv.refl ℝ _
-      obstructionEquiv_rep _ _ _ := rfl
-      thickeningHomeomorph := σ.restrictRestrictThickeningHomeomorph h
-      thickeningHomeomorph_act I g x := Subtype.ext <| by simp
-      baseHomeomorph_thickeningHomeomorph x := Subtype.ext <| by simp
-      kuranishi_thickeningHomeomorph I α x := by simp
-      thickeningHomeomorph_mem_regLocus_iff I x := by simp
-      footprintMap_thickeningHomeomorph I J hIJ x hx := Subtype.ext <| by
-        have key (y : kuranishiZeroSet
-            ((σ.restrictCellLikeStratification t).restrictAtlas ⟨s, h⟩).kuranishi I J) :
-            (((σ.restrictCellLikeStratification t).restrictAtlas ⟨s, h⟩).footprintMap hIJ y :
-              T I) = 𝒜.footprintMap hIJ ⟨y.val.val, (σ.mem_kuranishiZeroSet_restrictAtlas t).1
-                (((σ.restrictCellLikeStratification t).mem_kuranishiZeroSet_restrictAtlas
-                  ⟨s, h⟩).1 y.property)⟩ := by
-          simp
-        rw [ImplicitAtlasWithBoundary.footprintMap_transport,
-          coe_restrictRestrictThickeningHomeomorph_apply, key x, coe_footprintMap_restrictAtlas]
-        simp }
+  toIso := ImplicitAtlas.Core.Iso.ofThickeningHomeomorph (σ.restrictRestrictThickeningHomeomorph h)
+    (fun I g x ↦ Subtype.ext <| by simp) (fun x ↦ Subtype.ext <| by simp) (fun I α x ↦ by simp)
+    (fun I x ↦ by simp) fun I J hIJ x hx ↦ Subtype.ext <| by
+      have key (y : kuranishiZeroSet
+          ((σ.restrictCellLikeStratification t).restrictAtlas ⟨s, h⟩).kuranishi I J) :
+          (((σ.restrictCellLikeStratification t).restrictAtlas ⟨s, h⟩).footprintMap hIJ y :
+            T I) = 𝒜.footprintMap hIJ ⟨y.val.val, (σ.mem_kuranishiZeroSet_restrictAtlas t).1
+              (((σ.restrictCellLikeStratification t).mem_kuranishiZeroSet_restrictAtlas
+                ⟨s, h⟩).1 y.property)⟩ := by
+        simp
+      rw [ImplicitAtlasWithBoundary.footprintMap_transport,
+        coe_restrictRestrictThickeningHomeomorph_apply, key x, coe_footprintMap_restrictAtlas]
+      simp
   orderIso := OrderIso.IicIic h
   dim_orderIso u := by rw [OrderIso.coe_IicIic_apply]
   preimage_orderIso_bdS := by
@@ -174,18 +175,18 @@ noncomputable def restrictRestrictIso :
 @[simp]
 theorem restrictRestrictIso_toIso_groupEquiv (α : A) :
     (σ.restrictRestrictIso h).toIso.groupEquiv α = MulEquiv.refl _ :=
-  (rfl)
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_groupEquiv ..
 
 @[simp]
 theorem restrictRestrictIso_toIso_obstructionEquiv (α : A) :
     (σ.restrictRestrictIso h).toIso.obstructionEquiv α = LinearEquiv.refl ℝ _ :=
-  (rfl)
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_obstructionEquiv ..
 
 @[simp]
 theorem restrictRestrictIso_toIso_thickeningHomeomorph (I : Finset A) :
     (σ.restrictRestrictIso h).toIso.thickeningHomeomorph I =
       σ.restrictRestrictThickeningHomeomorph h I :=
-  (rfl)
+  ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_thickeningHomeomorph ..
 
 @[simp]
 theorem restrictRestrictIso_orderIso : (σ.restrictRestrictIso h).orderIso = OrderIso.IicIic h :=
