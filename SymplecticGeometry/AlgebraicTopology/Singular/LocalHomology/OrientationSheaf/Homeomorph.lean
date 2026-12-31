@@ -142,11 +142,12 @@ through the restriction `Homeomorph.restrictModelWithCornersInterior` of `φ`
 `orientationSheafStalkEndOfHomeomorph_eq_zsmul_iff`).
 
 For manifolds without boundary, charted on `E` with the model `𝓘(ℝ, E)`, both orientation sheaves
-are read through `orientationSheafIso` as sheaves of local homology `K ↦ Hₙ(M, M ∖ K; k)`,
-`n = dim E`. Then the transport is `orientationSheafPushforwardIso` for `f`
-(`orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIso_hom`): both are
-`orientationSheafPushforwardIso` for the inclusion of the interior of `M` into `N`, by
-`orientationSheafPushforwardIso_hom_comp`. With the reading of `orientationSheafPushforwardIso` on
+are read through `orientationSheafIsoOfBoundarylessManifold` as sheaves of local homology
+`K ↦ Hₙ(M, M ∖ K; k)`, `n = dim E`. Then the transport is `orientationSheafPushforwardIso` for `f`:
+both are `orientationSheafPushforwardIso` for the inclusion of the interior of `M` into `N`, by
+`orientationSheafPushforwardIso_hom_comp`. This is
+orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIsoOfBoundarylessManifold_hom.
+With the reading of `orientationSheafPushforwardIso` on
 sections, `orientationSheafPushforwardIso_hom_app_kRestrict`, for the compact sets `{f x}` and
 `{x}`, this gives the transport on sections read in `Hₙ(N, N ∖ {f x})`
 (`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton`), and, through the
@@ -401,25 +402,26 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_id (hid : IsHomeomorph (Conti
   rw [Functor.mapIso_hom, orientationSheafPushforwardIsoOfIsHomeomorph_hom_id]
   exact (TopCat.Sheaf.forget _ _).map_id _
 
-/-- **The stalk isomorphism respects composition.** For homeomorphisms `f : M → N` and
-`g : N → P`, the stalk isomorphism of `g ∘ f` at `x` is that of `f` at `x` followed by that of
-`g` at `f x`. -/
+/-- **The stalk isomorphism respects composition.** For homeomorphisms `f : M → N`, `g : N → P`
+and `a : M → P` with `TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom a`, the stalk isomorphism of
+`a` at `x` is that of `f` at `x`, followed by that of `g` at `f x` and the identification of the
+stalks of the orientation sheaf of `P` at the equal points `g (f x)` and `a x`. -/
 @[reassoc]
 theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp {P : Type w}
     [TopologicalSpace P] [T2Space P] {H'' : Type*} [TopologicalSpace H'']
     (I'' : ModelWithCorners ℝ E H'') [ChartedSpace H'' P] (f : C(M, N)) (hf : IsHomeomorph f)
-    (g : C(N, P)) (hg : IsHomeomorph g) (x : M) :
-    (orientationSheafStalkIsoOfIsHomeomorph k I I'' (g.comp f) (hg.comp hf) x).hom =
+    (g : C(N, P)) (hg : IsHomeomorph g) (a : C(M, P)) (ha : IsHomeomorph a)
+    (e : TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom a) (x : M) :
+    (orientationSheafStalkIsoOfIsHomeomorph k I I'' a ha x).hom =
       (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom ≫
-        (orientationSheafStalkIsoOfIsHomeomorph k I' I'' g hg (f x)).hom := by
+        (orientationSheafStalkIsoOfIsHomeomorph k I' I'' g hg (f x)).hom ≫
+          eqToHom (congrArg (orientationSheaf k P I'').presheaf.stalk
+            (congrArg (fun φ : TopCat.of M ⟶ TopCat.of P ↦ φ x) e)) := by
   rw [orientationSheafStalkIsoOfIsHomeomorph_def, orientationSheafStalkIsoOfIsHomeomorph_def,
     orientationSheafStalkIsoOfIsHomeomorph_def]
-  refine (TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_of_eq hf.isInducing hg.isInducing _
-    (TopCat.ofHom_comp f g).symm _ _ _
-    (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f hf g hg _ _ _) x).trans ?_
-  -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
-  -- cannot abstract the stalk over the point
-  exact whisker_eq _ (Category.comp_id _)
+  exact TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_of_eq hf.isInducing hg.isInducing
+    ha.isInducing e _ _ _
+    (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f hf g hg a ha e) x
 
 /-- For a homeomorphism `f : M → N` and a morphism of sheaves `S : G ⟶ orientationSheaf k M I` on
 `M`, the stalk map at `f x` of the pushforward of `S` along `f` followed by
@@ -770,8 +772,8 @@ theorem orientationSheafStalkEndOfIsHomeomorph_comp (f : C(M, M)) (hf : IsHomeom
         orientationSheafStalkEndOfIsHomeomorph k I g hg x hgx := by
   rw [orientationSheafStalkEndOfIsHomeomorph_def, orientationSheafStalkEndOfIsHomeomorph_def,
     orientationSheafStalkEndOfIsHomeomorph_def,
-    orientationSheafStalkIsoOfIsHomeomorph_hom_comp k I I I f hf g hg x, Category.assoc,
-    Category.assoc]
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp k I I I f hf g hg (g.comp f) (hg.comp hf) rfl
+      x, Category.assoc, Category.assoc, Category.assoc, eqToHom_trans]
   -- move the base point of the stalk isomorphism of `g` from `f x` to `x`
   rw [← eqToHom_naturality_assoc
     (fun y ↦ (orientationSheafStalkIsoOfIsHomeomorph k I I g hg y).hom) hfx, eqToHom_trans]
@@ -1186,21 +1188,25 @@ section Boundaryless
 
 /-! ### Manifolds without boundary
 
-For `M` and `N` charted on `E` itself, with the model `𝓘(ℝ, E)`, `orientationSheafIso` reads the
-orientation sheaves through the local homology `Hₙ(M, M ∖ K; k)`, and the stalk isomorphism of a
-homeomorphism becomes the map of local homology that it induces. -/
+For `M` and `N` charted on `E` itself, with the model `𝓘(ℝ, E)`,
+`orientationSheafIsoOfBoundarylessManifold` reads the orientation sheaves through the local
+homology `Hₙ(M, M ∖ K; k)`, and the stalk isomorphism of a homeomorphism becomes the map of local
+homology that it induces. -/
 
 variable [ChartedSpace E M] [ChartedSpace E N]
 
 /-- For manifolds `M` and `N` without boundary and a homeomorphism `f : M → N`, the transport
-`orientationSheafPushforwardIsoOfIsHomeomorph` read through `orientationSheafIso` on both sides is
-`orientationSheafPushforwardIso` for `f`. -/
+`orientationSheafPushforwardIsoOfIsHomeomorph` read through
+`orientationSheafIsoOfBoundarylessManifold` on both sides is `orientationSheafPushforwardIso` for
+`f`. -/
 @[reassoc]
-theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIso_hom
+theorem
+orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIsoOfBoundarylessManifold_hom
     (f : C(M, N)) (hf : IsHomeomorph f) :
     (orientationSheafPushforwardIsoOfIsHomeomorph k 𝓘(ℝ, E) 𝓘(ℝ, E) f hf).hom ≫
-        (orientationSheafIso k N (E := E)).hom =
-      (TopCat.Sheaf.pushforward _ (TopCat.ofHom f)).map (orientationSheafIso k M (E := E)).hom ≫
+        (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).hom =
+      (TopCat.Sheaf.pushforward _ (TopCat.ofHom f)).map
+          (orientationSheafIsoOfBoundarylessManifold k M 𝓘(ℝ, E)).hom ≫
         (orientationSheafPushforwardIso k (E := E) f hf).hom := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E N
@@ -1210,9 +1216,8 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIs
   let f' : 𝓘(ℝ, E).interior M ≃ₜ 𝓘(ℝ, E).interior N :=
     (hf.homeomorph f).restrictModelWithCornersInterior 𝓘(ℝ, E) 𝓘(ℝ, E) rfl
   have hf' : IsHomeomorph f'.toContinuousMap := f'.isHomeomorph
-  rw [orientationSheafPushforwardIsoOfIsHomeomorph_def, orientationSheafIso_def,
-    orientationSheafIso_def, orientationSheafIsoOfBoundarylessManifold_def,
-    orientationSheafIsoOfBoundarylessManifold_def]
+  rw [orientationSheafPushforwardIsoOfIsHomeomorph_def,
+    orientationSheafIsoOfBoundarylessManifold_def, orientationSheafIsoOfBoundarylessManifold_def]
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
     Category.assoc, eqToHom_trans_assoc]
   -- both sides are `orientationSheafPushforwardIso` for the inclusion `M° → N`, written as
@@ -1246,7 +1251,7 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIs
 without boundary, a homeomorphism `f : M → N`, an open set `V ⊆ N` and a point `x` with
 `f x ∈ V`: send a section of the orientation sheaf of `M` over `f⁻¹ V` by
 `orientationSheafPushforwardIsoOfIsHomeomorph` to a section over `V`, and take its component on
-`{f x}` in `Hₙ(N, N ∖ {f x}; k)`, through `orientationSheafIso`
+`{f x}` in `Hₙ(N, N ∖ {f x}; k)`, through `orientationSheafIsoOfBoundarylessManifold`
 (`orientationKSheafKRestrictSingleton`). This is the component of the section on `{x}` in
 `Hₙ(M, M ∖ {x}; k)`, sent by the map of local homology that `f` induces, `n = dim E`. The
 `eqToHom` reads the sections of the pushforward over `V` as those over `f⁻¹ V`
@@ -1256,11 +1261,11 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton
     (f : C(M, N)) (hf : IsHomeomorph f) (V : Opens N) (x : M) (hx : f x ∈ V) :
     (orientationSheafPushforwardIsoOfIsHomeomorph k 𝓘(ℝ, E) 𝓘(ℝ, E) f hf).hom.hom.app
           (Opposite.op V) ≫
-        (orientationSheafIso k N (E := E)).hom.hom.app (Opposite.op V) ≫
+        (orientationSheafIsoOfBoundarylessManifold k N 𝓘(ℝ, E)).hom.hom.app (Opposite.op V) ≫
         orientationKSheafKRestrictSingleton k N (f x) V hx =
       eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (TopCat.ofHom f) (orientationSheaf k M 𝓘(ℝ, E))
           V) ≫
-        (orientationSheafIso k M (E := E)).hom.hom.app
+        (orientationSheafIsoOfBoundarylessManifold k M 𝓘(ℝ, E)).hom.hom.app
           (Opposite.op ((Opens.map (TopCat.ofHom f)).obj V)) ≫
         orientationKSheafKRestrictSingleton k M x ((Opens.map (TopCat.ofHom f)).obj V)
           (Opens.mem_map.2 hx) ≫
@@ -1270,8 +1275,11 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E N
   rw [orientationKSheafKRestrictSingleton_def, orientationKSheafKRestrictSingleton_def]
-  have hA := congrArg (fun φ ↦ φ.hom.app (Opposite.op V))
-    (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIso_hom k (E := E) f hf)
+  -- the lemma's name is too long to be indented
+  have hA₀ :=
+orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIsoOfBoundarylessManifold_hom
+    k (E := E) f hf
+  have hA := congrArg (fun φ ↦ φ.hom.app (Opposite.op V)) hA₀
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at hA
   -- `erw`: the presheaf of the sheaf of a K-sheaf is the presheaf of the K-sheaf only by unfolding;
   -- `show`: `erw` elaborates `x ∈ f⁻¹ V` only as membership in the open set `f⁻¹ V`
@@ -1305,10 +1313,8 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLoc
     ((whisker_eq _ (germ_orientationSheafStalkLocalHomologyIso_hom k N 𝓘(ℝ, E) (f x) V hxU)).trans
       (Eq.trans ?_
         (germ_orientationSheafStalkLocalHomologyIso_hom_assoc k M 𝓘(ℝ, E) x _ hxU _).symm))
-  have h := orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton k (E := E)
+  exact orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton k (E := E)
     f hf V x hxU
-  simp only [orientationSheafIso_def] at h
-  exact h
 
 /-- For a homeomorphism `φ : M ≃ₜ N` of manifolds without boundary, read the stalks of the
 orientation sheaves at `x` and at `φ x` as `Hₙ(M, M ∖ {x}; k)` and `Hₙ(N, N ∖ {φ x}; k)`, through
