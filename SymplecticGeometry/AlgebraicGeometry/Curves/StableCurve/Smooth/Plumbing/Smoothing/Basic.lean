@@ -626,8 +626,8 @@ noncomputable def smoothingIsoOfEq (hB : C.branchMatrix Z τ = C.branchMatrix Z'
     h.choose_spec.det_ne_zero h'.choose_spec.det_ne_zero
   Iso.ofComponentEquiv
     ((C.smoothingComponentEquiv τ h hy).trans
-      (((NodalGluing.Iso.refl 𝓘(ℂ) ∞ C.data).contractClassEquiv fun f ↦ by
-          rw [NodalGluing.Iso.edgeEquiv_refl, Equiv.refl_apply, hS]).trans
+      (((SerreGraph.Iso.refl (serreGraph C.data)).contractClassEquiv fun p ↦ by
+          rw [SerreGraph.Iso.refl_equivE, Equiv.refl_apply, hS]).trans
         (C.smoothingComponentEquiv τ' h' hy).symm))
     ((C.smoothingNodeEquiv τ h hy).trans
       ((Equiv.subtypeEquivRight fun f ↦ not_iff_not.1 (Set.ext_iff.1 hS f)).trans
