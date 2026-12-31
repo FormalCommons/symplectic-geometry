@@ -22,7 +22,10 @@ The underlying space of `A ⊗ B` is `A × B` only up to unfolding the structure
 `CompHausLike.whiskerRight_apply`, the unitor and associator lemmas,
 `CompHausLike.fst_apply`, `CompHausLike.snd_apply` and `CompHausLike.lift_apply` compute the tensor
 product of morphisms, the whiskerings, the unitors, the associator, the projections and the lifts
-on points. They are adapted from `TopCat.tensor_apply` and its neighbours in
+on points. The lemmas that compute the inverse unitors and the associator as pairs are not
+`@[simp]`, since `simp` could not go on from such a pair; `simp` instead uses the lemmas for
+their components, such as `CompHausLike.associator_hom_apply_1`, as Mathlib does for `TopCat`.
+They are adapted from `TopCat.tensor_apply` and its neighbours in
 `Mathlib/Topology/Category/TopCat/Monoidal.lean`, and from `FintypeCat.tensorHom_apply` and its
 neighbours in Tau Ceti's `TauCeti/CategoryTheory/Monoidal/Cartesian/FintypeCat.lean`.
 -/
@@ -89,7 +92,6 @@ theorem leftUnitor_hom_apply {X : CompHausLike.{u} P} (p : ↑(𝟙_ (CompHausLi
     (λ_ X).hom p = p.2 :=
   rfl
 
-@[simp]
 theorem leftUnitor_inv_apply {X : CompHausLike.{u} P} (x : X) :
     (λ_ X).inv x = (PUnit.unit, x) :=
   rfl
@@ -99,19 +101,56 @@ theorem rightUnitor_hom_apply {X : CompHausLike.{u} P} (p : ↑(X ⊗ 𝟙_ (Com
     (ρ_ X).hom p = p.1 :=
   rfl
 
-@[simp]
 theorem rightUnitor_inv_apply {X : CompHausLike.{u} P} (x : X) :
     (ρ_ X).inv x = (x, PUnit.unit) :=
   rfl
 
-@[simp]
 theorem associator_hom_apply {X Y Z : CompHausLike.{u} P} (p : ↑((X ⊗ Y) ⊗ Z)) :
     (α_ X Y Z).hom p = (p.1.1, (p.1.2, p.2)) :=
   rfl
 
-@[simp]
 theorem associator_inv_apply {X Y Z : CompHausLike.{u} P} (p : ↑(X ⊗ (Y ⊗ Z))) :
     (α_ X Y Z).inv p = ((p.1, p.2.1), p.2.2) :=
+  rfl
+
+@[simp]
+theorem leftUnitor_inv_apply_2 {X : CompHausLike.{u} P} (x : X) :
+    ((λ_ X).inv x).2 = x :=
+  rfl
+
+@[simp]
+theorem rightUnitor_inv_apply_1 {X : CompHausLike.{u} P} (x : X) :
+    ((ρ_ X).inv x).1 = x :=
+  rfl
+
+@[simp]
+theorem associator_hom_apply_1 {X Y Z : CompHausLike.{u} P} (p : ↑((X ⊗ Y) ⊗ Z)) :
+    ((α_ X Y Z).hom p).1 = p.1.1 :=
+  rfl
+
+@[simp]
+theorem associator_hom_apply_2_1 {X Y Z : CompHausLike.{u} P} (p : ↑((X ⊗ Y) ⊗ Z)) :
+    ((α_ X Y Z).hom p).2.1 = p.1.2 :=
+  rfl
+
+@[simp]
+theorem associator_hom_apply_2_2 {X Y Z : CompHausLike.{u} P} (p : ↑((X ⊗ Y) ⊗ Z)) :
+    ((α_ X Y Z).hom p).2.2 = p.2 :=
+  rfl
+
+@[simp]
+theorem associator_inv_apply_1_1 {X Y Z : CompHausLike.{u} P} (p : ↑(X ⊗ (Y ⊗ Z))) :
+    ((α_ X Y Z).inv p).1.1 = p.1 :=
+  rfl
+
+@[simp]
+theorem associator_inv_apply_1_2 {X Y Z : CompHausLike.{u} P} (p : ↑(X ⊗ (Y ⊗ Z))) :
+    ((α_ X Y Z).inv p).1.2 = p.2.1 :=
+  rfl
+
+@[simp]
+theorem associator_inv_apply_2 {X Y Z : CompHausLike.{u} P} (p : ↑(X ⊗ (Y ⊗ Z))) :
+    ((α_ X Y Z).inv p).2 = p.2.2 :=
   rfl
 
 @[simp]
