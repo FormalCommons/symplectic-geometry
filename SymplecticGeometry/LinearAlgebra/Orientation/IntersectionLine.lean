@@ -53,6 +53,8 @@ Appendix A.1] uses. The statement is written so that the definitions
   and `S` span `V`.
 * `Orientation.linearMapSign_prod_mkQ_comp_subtype_of_not_surjective`: where `U` and `S` do not
   span `V`, Weber's sign is `0`.
+* `Module.Basis.orientation_eq_neg_one_pow_smul_reindex_prod`: the step of the proof that
+  compares a basis of `U × S` adapted to the kernel with the product basis.
 
 ## Implementation notes
 
@@ -82,51 +84,25 @@ public section
 
 open Module
 
-namespace Orientation
+namespace Module.Basis
 
-variable {K V : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
-  [AddCommGroup V] [Module K V] [FiniteDimensional K V] {U S : Submodule K V}
-
-omit [LinearOrder K] [IsStrictOrderedRing K] [FiniteDimensional K V] in
-/-- If the map `v ↦ (φ v, [v])` from `U` to `K × V ⧸ S` is onto, then `U` and `S` span `V`:
-the sum map `U × S → V`, `(a, b) ↦ a + b`, is onto. -/
-theorem surjective_coprod_subtype_of_surjective_prod {φ : U →ₗ[K] K}
-    (h : Function.Surjective (φ.prod (S.mkQ ∘ₗ U.subtype))) :
-    Function.Surjective (U.subtype.coprod S.subtype) := by
-  intro v
-  obtain ⟨a, ha⟩ := h (0, S.mkQ v)
-  have hs : S.mkQ (a : V) = S.mkQ v := congrArg Prod.snd ha
-  have hva : v - a ∈ S := by
-    rw [← Submodule.Quotient.mk_eq_zero, Submodule.Quotient.mk_sub]
-    exact sub_eq_zero.2 hs.symm
-  exact ⟨(a, ⟨v - a, hva⟩), by simp⟩
-
-omit [FiniteDimensional K V] in
-/-- Where `U` and `S` do not span `V`, the map `v ↦ (φ v, [v])` from `U` to `K × V ⧸ S` is not
-an isomorphism, so that its sign is `0` for any orientations. -/
-theorem linearMapSign_prod_mkQ_comp_subtype_of_not_surjective {ι : Type*} {φ : U →ₗ[K] K}
-    (o : Orientation K U ι) (o' : Orientation K (K × V ⧸ S) ι)
-    (h : ¬Function.Surjective (U.subtype.coprod S.subtype)) :
-    linearMapSign o o' (φ.prod (S.mkQ ∘ₗ U.subtype)) = 0 :=
-  linearMapSign_of_not_bijective fun hb ↦ h (surjective_coprod_subtype_of_surjective_prod hb.2)
-
-omit [FiniteDimensional K V] in
 /-- Let `BU` be a basis of `E` whose first vector is `a`, followed by `k` vectors `uⱼ`, and `BS`
 a basis of `F` whose first vector is `b`, followed by `c` vectors `sᵢ`. A basis of `E × F` made
-of `(a, -b)`, then `(0, b)`, the `(0, sᵢ)` and the `(uⱼ, 0)`, has `(-1) ^ ((c + 1) * k)` times
-the product orientation of those of `BU` and `BS`: subtracting `(0, b)` from `(a, -b)` does not
-change the orientation, and the `k` vectors `(uⱼ, 0)` are then moved past the `c + 1` vectors of
-`F`. -/
-private theorem orientation_eq_neg_one_pow_smul_reindex_prod {E F : Type*} [AddCommGroup E]
-    [Module K E] [FiniteDimensional K E] [AddCommGroup F] [Module K F] [FiniteDimensional K F]
-    {c k : ℕ} (hE : finrank K E = 1 + k) (hF : finrank K F = c + 1) (BU : Basis (Fin (1 + k)) K E)
+of `(a, -b)`, then `(0, b)`, the `(0, sᵢ)` and the `(uⱼ, 0)`, has as orientation
+`(-1) ^ ((c + 1) * k)` times the product of the orientations of `BU` and `BS`: subtracting
+`(0, b)` from `(a, -b)` does not change the orientation, and the `k` vectors `(uⱼ, 0)` are then
+moved past the `c + 1` vectors of `F`. -/
+theorem orientation_eq_neg_one_pow_smul_reindex_prod {K E F : Type*} [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] [AddCommGroup E] [Module K E] [FiniteDimensional K E]
+    [AddCommGroup F] [Module K F] [FiniteDimensional K F] {c k : ℕ} (hE : finrank K E = 1 + k)
+    (hF : finrank K F = c + 1) (BU : Basis (Fin (1 + k)) K E)
     (BS : Basis (Fin (c + 1)) K F) (BX : Basis (Fin (1 + (c + 1 + k))) K (E × F))
     (hidx : 1 + k + (c + 1) = 1 + (c + 1 + k)) {a : E} {b : F} (ha : BU (Fin.castAdd k 0) = a)
     (hb : BS 0 = b) (hX₀ : BX (Fin.castAdd _ 0) = (a, -b))
     (hX₁ : ∀ i, BX (Fin.natAdd 1 (Fin.castAdd k i)) = (0, BS i))
     (hX₂ : ∀ j, BX (Fin.natAdd 1 (Fin.natAdd (c + 1) j)) = (BU (Fin.natAdd 1 j), 0)) :
     BX.orientation = (-1 : Kˣ) ^ ((c + 1) * k) •
-      reindex K (E × F) (finCongr hidx) (BU.orientation.prod BS.orientation hE hF) := by
+      Orientation.reindex K (E × F) (finCongr hidx) (BU.orientation.prod BS.orientation hE hF) := by
   -- The product basis `P` and its reordering `Q = ((a, 0), (0, b), (0, sᵢ), (uⱼ, 0))`.
   set P := ((BU.prod BS).reindex finSumFinEquiv).reindex (finCongr hidx)
   set ρ : Equiv.Perm (Fin (1 + (c + 1 + k))) := (finSumFinEquiv.symm.trans
@@ -167,9 +143,40 @@ private theorem orientation_eq_neg_one_pow_smul_reindex_prod {E F : Type*} [AddC
     rw [hXQ, AlternatingMap.map_update_sub, Function.update_eq_self, Basis.det_self,
       AlternatingMap.map_update_self Q.det _ hne, sub_zero]
   rw [← (Basis.orientation_eq_iff_det_pos _ _).2 (by rw [hdet]; exact one_pos),
-    Basis.orientation_reindex, reindex_perm, Equiv.Perm.sign_symm, hρ, prod_basis_orientation,
+    Basis.orientation_reindex, Orientation.reindex_perm, Equiv.Perm.sign_symm, hρ,
+    Orientation.prod_basis_orientation,
     Basis.orientation_reindex]
   simp
+
+end Module.Basis
+
+namespace Orientation
+
+variable {K V : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+  [AddCommGroup V] [Module K V] [FiniteDimensional K V] {U S : Submodule K V}
+
+omit [LinearOrder K] [IsStrictOrderedRing K] [FiniteDimensional K V] in
+/-- If the map `v ↦ (φ v, [v])` from `U` to `K × V ⧸ S` is onto, then `U` and `S` span `V`:
+the sum map `U × S → V`, `(a, b) ↦ a + b`, is onto. -/
+theorem surjective_coprod_subtype_of_surjective_prod {φ : U →ₗ[K] K}
+    (h : Function.Surjective (φ.prod (S.mkQ ∘ₗ U.subtype))) :
+    Function.Surjective (U.subtype.coprod S.subtype) := by
+  intro v
+  obtain ⟨a, ha⟩ := h (0, S.mkQ v)
+  have hs : S.mkQ (a : V) = S.mkQ v := congrArg Prod.snd ha
+  have hva : v - a ∈ S := by
+    rw [← Submodule.Quotient.mk_eq_zero, Submodule.Quotient.mk_sub]
+    exact sub_eq_zero.2 hs.symm
+  exact ⟨(a, ⟨v - a, hva⟩), by simp⟩
+
+omit [FiniteDimensional K V] in
+/-- Where `U` and `S` do not span `V`, the map `v ↦ (φ v, [v])` from `U` to `K × V ⧸ S` is not
+an isomorphism, so that its sign is `0` for any orientations. -/
+theorem linearMapSign_prod_mkQ_comp_subtype_of_not_surjective {ι : Type*} {φ : U →ₗ[K] K}
+    (o : Orientation K U ι) (o' : Orientation K (K × V ⧸ S) ι)
+    (h : ¬Function.Surjective (U.subtype.coprod S.subtype)) :
+    linearMapSign o o' (φ.prod (S.mkQ ∘ₗ U.subtype)) = 0 :=
+  linearMapSign_of_not_bijective fun hb ↦ h (surjective_coprod_subtype_of_surjective_prod hb.2)
 
 /-- **Mescher's sign through Weber's, for vector spaces.** Let `U` and `S` be subspaces of `V`
 that span it, with `dim U = m = 1 + k`, `dim S = c`, `dim V ⧸ S = k` and `dim V = N = c + k`,
@@ -291,7 +298,7 @@ theorem linearMapSign_toSpanSingleton_shortExactLeft_eq_neg_one_pow_mul {m c k N
       BX.orientation :=
     shortExact_basis_orientation _ _ _ _ _ _ _ _ (fun i ↦ by simp [BX, Basis.ofExactLift_inl])
       (fun j ↦ by simp [BX, Basis.ofExactLift_inr, hsF])
-  have hXP := orientation_eq_neg_one_pow_smul_reindex_prod hU hS BU BS BX hidx
+  have hXP := Basis.orientation_eq_neg_one_pow_smul_reindex_prod hU hS BU BS BX hidx
     (show BU (Fin.castAdd k 0) = w' by simp [BU, hfU]) hBS0
     (by
       simp only [BX, Basis.reindex_apply, finSumFinEquiv_symm_apply_castAdd,
