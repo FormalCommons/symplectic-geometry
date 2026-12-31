@@ -23,6 +23,15 @@ dimension function `dim` (`TauCeti.IsCellLikeOn`, Pardon, Definition 6.1.2).
   (`TauCeti.IsCellLikeOn.ncard_Ioo_eq_two`), and each has dimension `dim (σ x) + 1`
   (`TauCeti.IsCellLikeOn.dim_eq_add_one_of_mem_Ioo`).
 
+The dimension half of the diamond property holds for a preorder `S` too, as Tau Ceti allows. In
+a preorder the stratum of `s` may be empty even where its closed stratum meets `U`; but some point
+of `U` lies in a stratum equivalent to `s` (`TauCeti.IsCellLikeOn.exists_mem_antisymmRel_of_le`),
+and one does in every neighbourhood within `U` of a point of `U` in the closed stratum
+(`TauCeti.IsCellLikeOn.exists_mem_antisymmRel_of_le_of_mem_nhdsWithin`); equivalent strata
+whose closed stratum meets `U` have the same dimension, by invariance of dimension
+(`TauCeti.IsCellLikeOn.dim_eq_of_antisymmRel`). The counting half for a preorder,
+up to equivalence, is in `SymplecticGeometry/Topology/Stratification/Antisymmetrization.lean`.
+
 For the count, restrict `σ` to the boundary `X^<u` of the closed stratum of `u`, stratified by
 `Iio u` (`TauCeti.IsCellLikeOn.restrictPreimage`). This boundary is a manifold of dimension
 `dim u - 1` without boundary
@@ -37,8 +46,9 @@ boundary `(U, B)` of dimension `n` and a point `x ∈ U \ B` in the closed strat
 stratum of `s` has a point of `U` off `B`
 (`TauCeti.IsCellLikeOn.exists_mem_preimage_singleton_notMem`); so if `dim s = n - 1`, exactly two
 strata lie above `s` (`TauCeti.IsCellLikeOn.ncard_Ioi_eq_two_of_le`), and each has dimension `n`
-(`TauCeti.IsCellLikeOn.dim_eq_of_le_of_lt`). Each has a companion for a cell-like stratification
-of the whole space, under `TauCeti.IsCellLike`. For such a stratification of a manifold with
+(`TauCeti.IsCellLikeOn.dim_eq_of_le_of_lt`), which holds for a preorder `S` and any `x ∈ U`.
+Each has a companion for a cell-like stratification of the whole space, under
+`TauCeti.IsCellLike`. For such a stratification of a manifold with
 boundary of dimension `n`, the closed stratum of a point whose stratum has dimension `n` is a
 neighbourhood of that point (`TauCeti.IsCellLike.preimage_Iic_mem_nhds_of_dim_eq`), by Tau Ceti's
 `TauCeti.IsCellLikeOn.dim_eq_iff_preimage_singleton_mem_nhdsWithin`. Every point lies in the
@@ -121,6 +131,86 @@ theorem isStratification_iff_isOpen_preimage_Ici [Finite S] :
     IsStratification σ ↔ ∀ s, IsOpen (σ ⁻¹' Ici s) :=
   ⟨fun hσ s ↦ hσ.isOpen_preimage (IsUpperSet.Ici s), IsStratification.of_isOpen_preimage_Ici⟩
 
+namespace IsCellLikeOn
+
+variable {U : Set X} {dim : S → ℤ} {x : X} {t u : S}
+
+/-- In a cell-like stratification by a preorder on `U`, if the closed stratum of `s` contains a
+point `x ∈ U`, then every neighbourhood of `x` within `U` contains a point of `U` in a stratum
+equivalent to `s`. -/
+theorem exists_mem_antisymmRel_of_le_of_mem_nhdsWithin (h : IsCellLikeOn σ U dim)
+    (hx : x ∈ U) {O : Set X} (hO : O ∈ 𝓝[U] x) {s : S} (hs : σ x ≤ s) :
+    ∃ z ∈ U ∩ O, AntisymmRel (· ≤ ·) (σ z) s := by
+  -- The part of the closed stratum off its boundary `X^<s` is dense in it.
+  obtain ⟨O', hO', hxO', hO'O⟩ := mem_nhdsWithin.1 hO
+  obtain ⟨z, ⟨hzO, hzU, hzs⟩, hz⟩ :=
+    (isCellLikeOn_iff.1 h s).inter_diff_nonempty ⟨hx, hs⟩ hO' hxO'
+  exact ⟨z, ⟨hzU, hO'O ⟨hzO, hzU⟩⟩, mem_Iic.1 hzs,
+    not_lt_iff_le_imp_ge.1 (fun hlt ↦ hz ⟨hzU, hlt⟩) hzs⟩
+
+/-- In a cell-like stratification by a preorder on `U`, if the closed stratum of `s` contains a
+point of `U`, then some point of `U` lies in a stratum equivalent to `s`. For a poset this gives
+`TauCeti.IsCellLikeOn.inter_preimage_singleton_nonempty_iff`; in a preorder the stratum of `s`
+itself may be empty. -/
+theorem exists_mem_antisymmRel_of_le (h : IsCellLikeOn σ U dim) (hx : x ∈ U) {s : S}
+    (hs : σ x ≤ s) : ∃ z ∈ U, AntisymmRel (· ≤ ·) (σ z) s := by
+  obtain ⟨z, ⟨hzU, -⟩, hz⟩ := h.exists_mem_antisymmRel_of_le_of_mem_nhdsWithin hx
+    Filter.univ_mem hs
+  exact ⟨z, hzU, hz⟩
+
+/-- In a stratification by a preorder, cell-like on `U` for `dim`, two equivalent strata `r` and
+`r'` (`r ≤ r'` and `r' ≤ r`) have the same dimension as soon as their common closed stratum
+meets `U`. -/
+theorem dim_eq_of_antisymmRel (h : IsCellLikeOn σ U dim) (hx : x ∈ U) {r r' : S}
+    (hxr : σ x ≤ r) (hr : AntisymmRel (· ≤ ·) r r') : dim r = dim r' := by
+  have h₁ := isCellLikeOn_iff.1 h r
+  have h₂ : IsManifoldBoundaryPair (U ∩ σ ⁻¹' Iic r) (U ∩ σ ⁻¹' Iio r) (dim r') := by
+    have hIic : σ ⁻¹' Iic r = σ ⁻¹' Iic r' := by ext; simp [hr.le_congr_right]
+    have hIio : σ ⁻¹' Iio r = σ ⁻¹' Iio r' := by ext; simp [hr.lt_congr_right]
+    rw [hIic, hIio]
+    exact isCellLikeOn_iff.1 h r'
+  have hxY : x ∈ U ∩ σ ⁻¹' Iic r := ⟨hx, hxr⟩
+  exact le_antisymm (h₁.le_of_mem_nhdsWithin h₂ hxY self_mem_nhdsWithin)
+    (h₂.le_of_mem_nhdsWithin h₁ hxY self_mem_nhdsWithin)
+
+/-- **Dimensions in a diamond.** In a cell-like stratification by a preorder on `U`, let `x ∈ U`
+and let `u` lie above `σ x` with `dim u = dim (σ x) + 2`. Then every stratum strictly between
+`σ x` and `u` has dimension `dim (σ x) + 1`. -/
+theorem dim_eq_add_one_of_mem_Ioo (h : IsCellLikeOn σ U dim) (hx : x ∈ U)
+    (ht : t ∈ Ioo (σ x) u) (hdim : dim u = dim (σ x) + 2) : dim t = dim (σ x) + 1 := by
+  -- A point `y` of `U` lies in a stratum equivalent to `t`, as `x` lies in its closed stratum.
+  obtain ⟨y, hyU, hy⟩ := h.exists_mem_antisymmRel_of_le hx ht.1.le
+  have h₁ := h.dim_lt_of_lt hx ht.1
+  have h₂ := h.dim_lt_of_lt hyU (hy.le.trans_lt ht.2)
+  rw [h.dim_eq_of_antisymmRel hyU le_rfl hy] at h₂
+  omega
+
+/-- In a cell-like stratification by a preorder on a manifold with boundary `(U, B)` of
+dimension `n`, let `s` have dimension `n - 1`, and let its closed stratum contain a point `x ∈ U`.
+Then every stratum above `s` has dimension `n`. -/
+theorem dim_eq_of_le_of_lt (h : IsCellLikeOn σ U dim) {B : Set X} {n : ℤ}
+    (hM : IsManifoldBoundaryPair U B n) (hx : x ∈ U) {s : S} (hs : σ x ≤ s)
+    (hdim : dim s + 1 = n) (ht : s < t) : dim t = n := by
+  -- A point `z` of `U` lies in a stratum equivalent to `s`, so of the same dimension.
+  obtain ⟨z, hzU, hz⟩ := h.exists_mem_antisymmRel_of_le hx hs
+  exact h.dim_eq_of_lt hM hzU (h.dim_eq_of_antisymmRel hzU le_rfl hz ▸ hdim) (hz.le.trans_lt ht)
+
+end IsCellLikeOn
+
+/-- **Dimensions in a diamond.** In a cell-like stratification by a preorder, if
+`σ x < t < u` and `dim u = dim (σ x) + 2`, then `dim t = dim (σ x) + 1`. -/
+theorem IsCellLike.dim_eq_add_one_of_mem_Ioo {dim : S → ℤ} {t u : S} (h : IsCellLike σ dim)
+    {x : X} (ht : t ∈ Ioo (σ x) u) (hdim : dim u = dim (σ x) + 2) : dim t = dim (σ x) + 1 :=
+  h.isCellLikeOn_univ.dim_eq_add_one_of_mem_Ioo (mem_univ x) ht hdim
+
+/-- In a cell-like stratification by a preorder of a manifold with boundary `(X, B)` of dimension
+`n`, let `s` have dimension `n - 1`, and let its closed stratum contain a point `x`. Then every
+stratum above `s` has dimension `n`. -/
+theorem IsCellLike.dim_eq_of_le_of_lt {dim : S → ℤ} {t : S} (h : IsCellLike σ dim) {B : Set X}
+    {n : ℤ} (hM : IsManifoldBoundaryPair univ B n) {x : X} {s : S} (hs : σ x ≤ s)
+    (hdim : dim s + 1 = n) (ht : s < t) : dim t = n :=
+  h.isCellLikeOn_univ.dim_eq_of_le_of_lt hM (mem_univ x) hs hdim ht
+
 end Preorder
 
 variable [PartialOrder S] {dim : S → ℤ}
@@ -141,23 +231,9 @@ theorem isManifoldBoundaryPair_preimage_Iio (h : IsCellLikeOn σ U dim) (u : S) 
 the stratum `U ∩ σ⁻¹{s}` is. -/
 theorem inter_preimage_singleton_nonempty_iff (h : IsCellLikeOn σ U dim) {s : S} :
     (U ∩ σ ⁻¹' {s}).Nonempty ↔ (U ∩ σ ⁻¹' Iic s).Nonempty := by
-  refine ⟨fun ⟨y, hyU, hy⟩ ↦ ⟨y, hyU, (mem_singleton_iff.1 hy).le⟩, fun ⟨y, hy⟩ ↦ ?_⟩
-  -- The interior `U ∩ σ⁻¹{s}` of the closed stratum is dense in it.
-  obtain ⟨z, ⟨-, hzU, hzs⟩, hz⟩ :=
-    (isCellLikeOn_iff.1 h s).inter_diff_nonempty hy isOpen_univ (mem_univ y)
-  exact ⟨z, hzU, (mem_Iic.1 hzs).eq_of_not_lt fun hlt ↦ hz ⟨hzU, hlt⟩⟩
-
-/-- **Dimensions in a diamond.** In a cell-like stratification on `U`, let `x ∈ U` and let `u`
-lie above `σ x` with `dim u = dim (σ x) + 2`. Then every stratum strictly between `σ x` and `u`
-has dimension `dim (σ x) + 1`. -/
-theorem dim_eq_add_one_of_mem_Ioo (h : IsCellLikeOn σ U dim) (hx : x ∈ U)
-    (ht : t ∈ Ioo (σ x) u) (hdim : dim u = dim (σ x) + 2) : dim t = dim (σ x) + 1 := by
-  -- The stratum of `t` meets `U`, since its closed stratum contains `x`.
-  obtain ⟨y, hyU, hy⟩ := h.inter_preimage_singleton_nonempty_iff.2 ⟨x, hx, ht.1.le⟩
-  have h₁ := h.dim_lt_of_lt hx ht.1
-  have h₂ := h.dim_lt_of_lt hyU ((mem_singleton_iff.1 hy).symm ▸ ht.2)
-  rw [mem_singleton_iff.1 hy] at h₂
-  omega
+  refine ⟨fun ⟨y, hyU, hy⟩ ↦ ⟨y, hyU, (mem_singleton_iff.1 hy).le⟩, fun ⟨y, hyU, hy⟩ ↦ ?_⟩
+  obtain ⟨z, hzU, hz⟩ := h.exists_mem_antisymmRel_of_le hyU hy
+  exact ⟨z, hzU, hz.eq⟩
 
 /-- **The diamond property.** In a cell-like stratification `σ` by a finite
 poset on `U`, let `x ∈ U` and let `u` lie above `σ x` with `dim u = dim (σ x) + 2`. Then exactly
@@ -180,24 +256,13 @@ the closed stratum of `s`. Then the stratum of `s` has a point of `U` off `B`. -
 theorem exists_mem_preimage_singleton_notMem (h : IsCellLikeOn σ U dim) {B : Set X} {n : ℤ}
     (hM : IsManifoldBoundaryPair U B n) (hx : x ∈ U) (hxB : x ∉ B) {s : S} (hs : σ x ≤ s) :
     ∃ z ∈ U, σ z = s ∧ z ∉ B := by
-  -- A chart at `x` missing `B` meets the stratum of `s`, which is dense in its closure.
+  -- A chart at `x` missing `B` meets the stratum of `s`.
   obtain ⟨m, -, c, hxc, hcB⟩ := hM.exists_openPartialHomeomorph_of_notMem hx hxB
   obtain ⟨O, hO, hOc⟩ := isOpen_induced_iff.1 c.open_source
-  obtain ⟨z, ⟨hzO, hzU, hzs⟩, hz⟩ :=
-    (isCellLikeOn_iff.1 h s).inter_diff_nonempty ⟨hx, hs⟩ hO
-      (mem_preimage.1 (hOc ▸ hxc : (⟨x, hx⟩ : U) ∈ Subtype.val ⁻¹' O))
-  exact ⟨z, hzU, (mem_Iic.1 hzs).eq_of_not_lt fun hlt ↦ hz ⟨hzU, hlt⟩,
-    hcB ⟨z, hzU⟩ (hOc ▸ mem_preimage.2 hzO)⟩
-
-/-- In a cell-like stratification on a manifold with boundary `(U, B)` of dimension `n`, let `s`
-have dimension `n - 1`, and let its closed stratum contain a point `x ∈ U`. Then every stratum
-above `s` has dimension `n`. -/
-theorem dim_eq_of_le_of_lt (h : IsCellLikeOn σ U dim) {B : Set X} {n : ℤ}
-    (hM : IsManifoldBoundaryPair U B n) (hx : x ∈ U) {s : S} (hs : σ x ≤ s)
-    (hdim : dim s + 1 = n) (ht : s < t) : dim t = n := by
-  obtain ⟨z, hzU, hz⟩ := h.inter_preimage_singleton_nonempty_iff.2 ⟨x, hx, hs⟩
-  rw [mem_preimage, mem_singleton_iff] at hz
-  exact h.dim_eq_of_lt hM hzU (hz ▸ hdim) (hz ▸ ht)
+  obtain ⟨z, ⟨hzU, hzO⟩, hz⟩ := h.exists_mem_antisymmRel_of_le_of_mem_nhdsWithin hx
+    (mem_nhdsWithin_of_mem_nhds
+      (hO.mem_nhds (mem_preimage.1 (hOc ▸ hxc : (⟨x, hx⟩ : U) ∈ Subtype.val ⁻¹' O)))) hs
+  exact ⟨z, hzU, hz.eq, hcB ⟨z, hzU⟩ (hOc ▸ mem_preimage.2 hzO)⟩
 
 /-- In a cell-like stratification by a finite poset on a manifold with boundary `(U, B)` of
 dimension `n`, let `s` have dimension `n - 1`, and let its closed stratum contain a point
@@ -378,12 +443,6 @@ theorem preimage_Iic_eq_empty_of_lt_of_dim_le (h : IsCellLike σ dim) {s : S} (h
     (hd : dim t ≤ dim s) : σ ⁻¹' Iic s = ∅ :=
   h.preimage_Iic_eq_empty_iff.2 (h.preimage_singleton_eq_empty_of_lt_of_dim_le hst hd)
 
-/-- **Dimensions in a diamond.** In a cell-like stratification, if `σ x < t < u` and
-`dim u = dim (σ x) + 2`, then `dim t = dim (σ x) + 1`. -/
-theorem dim_eq_add_one_of_mem_Ioo (h : IsCellLike σ dim) {x : X} (ht : t ∈ Ioo (σ x) u)
-    (hdim : dim u = dim (σ x) + 2) : dim t = dim (σ x) + 1 :=
-  h.isCellLikeOn_univ.dim_eq_add_one_of_mem_Ioo (mem_univ x) ht hdim
-
 /-- **The diamond property.** In a cell-like stratification by a finite
 poset, if `σ x < u` and `dim u = dim (σ x) + 2`, then exactly two strata lie strictly between
 `σ x` and `u`. -/
@@ -399,14 +458,6 @@ theorem exists_preimage_singleton_notMem (h : IsCellLike σ dim) {B : Set X} {n 
   obtain ⟨z, -, hz⟩ :=
     h.isCellLikeOn_univ.exists_mem_preimage_singleton_notMem hM (mem_univ x) hxB hs
   exact ⟨z, hz⟩
-
-/-- In a cell-like stratification of a manifold with boundary `(X, B)` of dimension `n`, let `s`
-have dimension `n - 1`, and let its closed stratum contain a point `x`. Then every stratum above
-`s` has dimension `n`. -/
-theorem dim_eq_of_le_of_lt (h : IsCellLike σ dim) {B : Set X} {n : ℤ}
-    (hM : IsManifoldBoundaryPair univ B n) {x : X} {s : S} (hs : σ x ≤ s)
-    (hdim : dim s + 1 = n) (ht : s < t) : dim t = n :=
-  h.isCellLikeOn_univ.dim_eq_of_le_of_lt hM (mem_univ x) hs hdim ht
 
 /-- In a cell-like stratification by a finite poset of a manifold with boundary `(X, B)` of
 dimension `n`, let `s` have dimension `n - 1`, and let its closed stratum contain a point `x ∉ B`.

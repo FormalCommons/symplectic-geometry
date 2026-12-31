@@ -105,7 +105,7 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
   -- the action of `g` on the restriction, through the base change isomorphism, with the
   -- isomorphism of `g` of the orientation sheaf the transport along `ρ g`
   have hR := (orientationSheafEquivariantStructure k I ρ).restrict_iso_hom C hC g sq
-  rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom] at hR
+  rw [orientationSheafEquivariantStructure_iso_hom] at hR
   -- the isomorphism of `g` of the twisted structure, in the form of the transport lemma
   have hA : (((orientationSheafEquivariantStructure k I ρ).restrict C hC).twistIso
         ((Representation.orientation τ).baseChange k) g).hom =

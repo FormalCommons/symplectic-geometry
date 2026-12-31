@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation.Basic
 
 /-!
 # The slice in the boundary of a closed stratum along the footprint maps
@@ -18,7 +18,7 @@ locus `X_I^reg`, and `∂Y_I^t = σ.regStratumIio I t` for its boundary, a manif
 `isManifoldBoundaryPair_regStratumIic`), charted by `TauCeti.IsManifoldBoundaryPair.chartedSpace`.
 Write `C_IJ = regLocusSlice h` for the slice of `X_J^reg` over `X_I^reg` and
 `ψ_IJ = regLocusSliceFootprint h` for its footprint map. This file does for `∂Y_J^t` what
-`CellLike/SliceOrientation.lean` does for `Y_J^t`.
+`CellLike/SliceOrientation/Basic.lean` does for `Y_J^t`.
 
 * `regLocusSliceFootprint_mem_regStratumIio_iff`: `C_IJ ∩ ∂Y_J^t` is the part of `C_IJ` that
   `ψ_IJ` sends into `∂Y_I^t`, since `ψ_IJ` preserves the strata (`stratum_regLocusSliceFootprint`).

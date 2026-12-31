@@ -19,7 +19,8 @@ Tau Ceti's `TauCeti.ImplicitAtlas.supportPairPresheaf Y Z hZ` is the K-presheaf 
 monotone family of supports `K ↦ Z_K ⊆ Y` with invariant complements. This file builds the map of
 such K-presheaves induced by an equivariant continuous map `f : Y → Y'` that maps each
 `Y ∖ Z_K` into `Y' ∖ Z'_K` (`TauCeti.ImplicitAtlas.supportPairPresheafHom`): on the pair of `K`,
-it is the map of pairs induced by `f`.
+it is the map of pairs induced by `f`. These maps compose as the maps `f` do
+(`TauCeti.ImplicitAtlas.supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq`).
 
 It then passes quasi-isomorphisms from all chains to invariant chains. When the orders of the
 isotropy groups are units of `k`, the map of invariant chains induced by an equivariant map of
@@ -127,6 +128,30 @@ theorem supportPairPresheafHom_app_app_fst_apply (f : C(Y, Y'))
       (f y) := by
   rw [supportPairPresheafHom_app_app]
   exact TopPair.ofSubsetMap_fst_apply (X := TopCat.of Y) _ _ y
+
+/-- **Maps of pairs along supports compose.** For equivariant continuous maps `f : Y → Y'` and
+`f' : Y' → Y''` that map the complements of the supports into each other, the map of pairs along
+supports induced by `f` followed by the one induced by `f'` is the map induced by `f''`, for any
+equivariant continuous map `f'' = f' ∘ f`. -/
+@[reassoc]
+theorem supportPairPresheafHom_comp_supportPairPresheafHom_of_comp_eq {Y'' : Type u}
+    [TopologicalSpace Y''] [MulAction ((α : B) → Γ α) Y''] [ContinuousConstSMul ((α : B) → Γ α) Y'']
+    {Z'' : Compacts (TopCat.of X) →o Set Y''}
+    {hZ'' : ∀ (g : (α : B) → Γ α) (K : Compacts (TopCat.of X)), MapsTo (g • ·) (Z'' K)ᶜ (Z'' K)ᶜ}
+    (f : C(Y, Y')) (hf : ∀ (g : (α : B) → Γ α) (y : Y), f (g • y) = g • f y)
+    (hfZ : ∀ K, MapsTo f (Z K)ᶜ (Z' K)ᶜ) (f' : C(Y', Y''))
+    (hf' : ∀ (g : (α : B) → Γ α) (y : Y'), f' (g • y) = g • f' y)
+    (hfZ' : ∀ K, MapsTo f' (Z' K)ᶜ (Z'' K)ᶜ) (f'' : C(Y, Y''))
+    (hf'' : ∀ (g : (α : B) → Γ α) (y : Y), f'' (g • y) = g • f'' y)
+    (hfZ'' : ∀ K, MapsTo f'' (Z K)ᶜ (Z'' K)ᶜ) (h : f'.comp f = f'') :
+    supportPairPresheafHom (hZ := hZ) (hZ' := hZ') f hf hfZ ≫
+        supportPairPresheafHom (hZ' := hZ'') f' hf' hfZ' =
+      supportPairPresheafHom f'' hf'' hfZ'' := by
+  ext K : 2
+  refine NatTrans.ext (funext fun _ ↦ ?_)
+  -- each component is the map of pairs induced by the underlying continuous map
+  exact TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _
+    ((TopCat.ofHom_comp f f').symm.trans (congrArg TopCat.ofHom h))
 
 /-! ### Invariant chains of equivariant maps -/
 

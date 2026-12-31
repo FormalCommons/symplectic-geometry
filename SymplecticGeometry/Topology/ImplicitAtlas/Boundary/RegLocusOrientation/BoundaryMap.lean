@@ -517,9 +517,8 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans
     (eq_whisker (𝒜.regLocusOrientationSheafBoundaryMap_app_germ k I hf V x' hV) _))).trans ?_
   simp only [Category.assoc]
-  rw [regLocusOrientationSheafEquivariantStructure_def, orientationSheafEquivariantStructure_iso,
-    Functor.mapIso_hom]
-  simp only [TopCat.Sheaf.forget, ObjectProperty.ι_map]
+  rw [regLocusOrientationSheafEquivariantStructure_def,
+    orientationSheafEquivariantStructure_iso_hom]
   -- `erw`: the opens of the lemmas are those of `𝒜.regLocus I` and those of the goal are those of
   -- `TopCat.of (𝒜.regLocus I)`, which agree only after unfolding `TopCat.of`
   erw [orientationSheafPushforwardIsoOfHomeomorph_hom_app_comp_eqToHom_hom_app_assoc k

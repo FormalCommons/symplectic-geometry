@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair.Basic
 public import TauCeti.Topology.Category.TopCat.Subspace
 public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapIso
@@ -76,12 +76,12 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 
 /-- The **closed stratum** `Y_I^s` of the regular locus of `X_I`: the points of `𝒜.regLocus I`
 whose stratum is at most `s`. -/
-def regStratumIic (I : Finset A) (s : S) : Set (𝒜.regLocus I) :=
+@[expose] def regStratumIic (I : Finset A) (s : S) : Set (𝒜.regLocus I) :=
   {x | σ.stratum I x ≤ s}
 
 /-- The **boundary** `∂Y_I^s` of the closed stratum of `s` in the regular locus of `X_I`: the
 points of `𝒜.regLocus I` whose stratum lies strictly below `s`. -/
-def regStratumIio (I : Finset A) (s : S) : Set (𝒜.regLocus I) :=
+@[expose] def regStratumIio (I : Finset A) (s : S) : Set (𝒜.regLocus I) :=
   {x | σ.stratum I x < s}
 
 variable {σ} {I : Finset A} {s t : S}
