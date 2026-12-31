@@ -501,24 +501,30 @@ abbrev SSet.toSemiSSet : SSet.{u} ⥤ SemiSSet.{u} :=
 lemma SSet.toSemiSSet_obj_obj (X : SSet.{u}) (n : ℕ) :
     (SSet.toSemiSSet.obj X).obj (op ⦋n⦌ₛ) = X _⦋n⦌ := (rfl)
 
+/- The next four equations are stated in the type of their right side, a set of simplices of
+`X` or `Y`, and not in that of their left side, `(SSet.toSemiSSet.obj X).obj _`. The two agree
+only after unfolding `Functor.whiskeringLeft`, which `simp` does not do, so after the rewrite
+`simp` could not close the goal `a = a`, and `simp only [L]` would not prove the lemma's own
+statement. -/
+
 @[simp]
 lemma SSet.toSemiSSet_map_app (X Y : SSet.{u}) (f : X ⟶ Y) (n : ℕ) (x : X _⦋n⦌) :
-    (SSet.toSemiSSet.map f).app (op ⦋n⦌ₛ) x = f.app _ x := (rfl)
+    Eq (α := Y _⦋n⦌) ((SSet.toSemiSSet.map f).app (op ⦋n⦌ₛ) x) (f.app _ x) := (rfl)
 
 @[simp]
 lemma SSet.toSemiSSet_face (X : SSet.{u}) {m n : ℕ} (x : X _⦋n⦌)
     (e : Fin (m + 1) ↪o Fin (n + 1)) :
-    SemiSSet.face (X := SSet.toSemiSSet.obj X) x e =
-      X.map (SimplexCategory.mkHom e.toOrderHom).op x := (rfl)
+    Eq (α := X _⦋m⦌) (SemiSSet.face (X := SSet.toSemiSSet.obj X) x e)
+      (X.map (SimplexCategory.mkHom e.toOrderHom).op x) := (rfl)
 
 @[simp]
 lemma SSet.toSemiSSet_vertex (X : SSet.{u}) {n : ℕ} (x : X _⦋n⦌) (i : Fin (n + 1)) :
-    SemiSSet.vertex (X := SSet.toSemiSSet.obj X) x i =
-      X.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op x := (rfl)
+    Eq (α := X _⦋0⦌) (SemiSSet.vertex (X := SSet.toSemiSSet.obj X) x i)
+      (X.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i).op x) := (rfl)
 
 @[simp]
 lemma SSet.toSemiSSet_δ (X : SSet.{u}) {n : ℕ} (x : X _⦋n + 1⦌) (i : Fin (n + 2)) :
-    SemiSSet.δ (X := SSet.toSemiSSet.obj X) i x = X.δ i x := (rfl)
+    Eq (α := X _⦋n⦌) (SemiSSet.δ (X := SSet.toSemiSSet.obj X) i x) (X.δ i x) := (rfl)
 
 namespace SemiSSet
 
