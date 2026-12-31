@@ -29,8 +29,9 @@ form in which the boundary map of orientation sheaves is defined by Pardon
   near which `P` lies in `B` and `Q` in `B ∖ {y}`, the stalk at `y` of the image of `s` under
   `orientationSheafBoundaryIso` is the image of `β` in `H_d(B, B ∖ {y}; k)`.
 
-The proof carries `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`,
-the same statement for a space charted on a half-space, along the homeomorphism
+The proof carries the half-space statement
+`SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`,
+along the homeomorphism
 `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph` from the manifold boundary of the charts
 `h.chartedSpace` to `B`, through the stalk maps
 `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIso_hom` and the naturality of
@@ -133,6 +134,8 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
     Subtype.ext (h.coe_boundaryHomeomorph_apply hf z)
   have hzU : (z : Y) ∈ U := hzY ▸ hyU
   rw [stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIso_hom_assoc k h hf z]
+  -- `erw`: the germ is taken at the inclusion of `B → Y` applied as a morphism of `TopCat`, the
+  -- specialization at the same point applied as a function
   erw [TopCat.Presheaf.germ_stalkSpecializes_assoc]
   rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc,
     germ_orientationSheafStalkIso_hom_assoc, ← Functor.map_comp_assoc,
@@ -148,7 +151,8 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
       (finrank_ker_halfSpaceFunctionalOrZero_toNat n) (h.boundaryHomeomorph hf) ⟨z, hzI⟩ _ rfl
       (by rw [h.boundary.interior_chartedSpace]; exact Set.notMem_empty _)
   rw [eqToHom_refl, Category.id_comp,
-    orientationSheafStalkIsoOfMemInterior_eq_orientationSheafStalkLocalHomologyIso k _ ⟨z, hzI⟩] at hT
+    orientationSheafStalkIsoOfMemInterior_eq_orientationSheafStalkLocalHomologyIso k _ ⟨z, hzI⟩]
+    at hT
   dsimp only at hT
   rw [reassoc_of% hT]
   refine (ConcreteCategory.congr_hom (whisker_eq _ (whisker_eq _
@@ -160,7 +164,8 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
   have hint : (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y =
       ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).interior Y := by
     rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]
-  have hmemB : ∀ x : Y, x ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ↔
+  have hmemB : ∀ x : Y,
+      x ∈ ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ↔
       (x : X) ∈ B := fun x ↦ by
     rw [h.boundary_halfSpaceModelWithCorners hf]
     exact ⟨fun ⟨b, hb⟩ ↦ hb ▸ b.property, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
@@ -192,10 +197,11 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
           (ModuleCat.of k k) (n.toNat - 1 + 1) α := by
     intro x hxU hxP
     have hx0 : x.val ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y := by
-      rw [hint]; exact x.2
+      rw [hint]; exact x.property
     have e1 := eqToHom_comp_orientationSheafStalkIsoOfMemInterior_hom_of_finrank_eq k
       (M := Y) (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf) rfl hint x.val hx0 x.2
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf) rfl hint x.val hx0
+      x.property
     rw [eqToHom_refl, Category.comp_id] at e1
     refine Eq.trans ?_ (hs ⟨x.val, hx0⟩ hxU hxP)
     rw [← ConcreteCategory.comp_apply, ← TopCat.Presheaf.stalkFunctor_map_germ_assoc,
@@ -207,6 +213,7 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
         (((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y))
       (TopCat.ofHom (h.boundaryHomeomorph hf).symm.toContinuousMap)
       (B' := (h.boundaryHomeomorph hf) ⁻¹' B')
+      -- `show`: membership in the preimage, written as membership of the image in `B'`
       (fun b hb ↦ show _ ∈ B' by
         rw [ConcreteCategory.hom_ofHom, Homeomorph.coe_toContinuousMap, Homeomorph.apply_symm_apply]
         exact hb))
@@ -228,7 +235,8 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
       ((congrArg (h.boundaryHomeomorph hf) (TopPair.ofSubsetMap_fst_apply _ _ x)).trans
         ((h.boundaryHomeomorph hf).apply_symm_apply x)))
   have hH := orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset k Y hf hE
-    ((eqToHom heq).hom.app (op U) s) hQP α β'' hBP' hB''Q hβ' hs' z hzU (fun hz ↦ hyB' (Set.mem_preimage.1 hz)) hP' hQ'
+    ((eqToHom heq).hom.app (op U) s) hQP α β'' hBP' hB''Q hβ' hs' z hzU
+    (fun hz ↦ hyB' (Set.mem_preimage.1 hz)) hP' hQ'
   -- the change of degree commutes with the map of local homology of `boundaryHomeomorph`
   have hzz : (h.boundaryHomeomorph hf).toContinuousMap ⁻¹' {h.boundaryHomeomorph hf z} ⊆ {z} :=
     fun _ hx ↦
@@ -246,8 +254,10 @@ theorem orientationSheafBoundaryIso_germ_eq_of_singularHomologyδOfSubset
   refine Eq.trans ?_ (hH'.trans ?_)
   · rw [hdeg (finrank_ker_halfSpaceFunctionalOrZero_toNat n)
       (by rw [finrank_ulift_euclideanSpace_fin]; omega)]
+    -- `rfl`: a composite of linear maps applied to `s` is the maps applied in turn
     rfl
-  rw [hβ'', TauCeti.localHomologyMap_def, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+  rw [hβ'', TauCeti.localHomologyMap_def, ← ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply,
     ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
   refine ConcreteCategory.congr_hom
     (congrArg (TopPair.singularHomologyMap · (ModuleCat.of k k) (n.toNat - 1)) ?_) β
