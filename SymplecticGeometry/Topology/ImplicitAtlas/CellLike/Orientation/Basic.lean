@@ -1196,23 +1196,18 @@ theorem isHom_restrictNormalIso_hom :
     exact isHom_twist_trivial_sheafCompose_map_pre_app (eX.restrict _ hYt)
       (o.restrictLineBaseChangeIso s t).inv.hom
   have h8 := o.normalIso_isHom I t
-  have h9 := IsHom.inv (φ := (TopCat.Sheaf.pushforward _ (TopCat.isoOfHomeo
-          (X := TopCat.of ((σ.restrictCellLikeStratification s).regStratumIic I t))
-          (Y := TopCat.of (σ.regStratumIic I t))
-          (σ.restrictRegStratumIicHomeomorph I s t)).hom).mapIso
-          (eqToIso (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-            t).orientationSheaf_def k).symm) ≪≫
-        σ.restrictRegStratumIicOrientationSheafIso k I s t ≪≫
-        eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k))
-    (by
-      rw [Iso.trans_hom, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, eqToIso.hom]
-      exact σ.isHom_restrictRegStratumIicOrientationSheafIso_hom k I s t)
+  have h9 := ((σ.isManifoldBoundaryPair_regStratumIic I t).isHom_eqToHom_orientationSheaf_def_symm
+    k _).comp ((IsHom.inv (φ := σ.restrictRegStratumIicOrientationSheafIso k I s t)
+      (σ.isHom_restrictRegStratumIicOrientationSheafIso_hom k I s t)).comp
+    ((((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+      t).isHom_eqToHom_orientationSheaf_def k _).pushforward _
+      (σ.restrictRegStratumIicHomeomorph_restrictAction I s t)))
   have key := h1.comp ((((h2.comp (h3.comp (h4.comp (h5.twist _)))).twist _).comp
     (h6.comp (h7.comp (h8.comp h9)))))
   convert key using 1
   rw [Functor.map_comp, ← Functor.mapIso_hom, pushforward_mapIso_restrictNormalIso,
     restrictNormalPushforwardIso_hom, restrictLineNormalIso_hom]
-  simp only [Iso.trans_inv, Functor.mapIso_inv, eqToIso.inv, Iso.app_inv, Category.assoc,
+  simp only [Iso.trans_inv, eqToIso.inv, Iso.app_inv, Category.assoc,
     Functor.map_comp, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
 end Restrict
