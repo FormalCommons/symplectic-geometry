@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
-# Derivatives into a product under restriction of scalars
+# Differentiability and derivatives under restriction of scalars to the trivial models
 
 Let `A` be an algebra over the field `R`. Tau Ceti's
 `MDifferentiableAt.mfderiv_modelWithCornersSelf_restrictScalars_apply` says that, where a map
@@ -22,11 +22,55 @@ and takes trivial models to trivial models (`modelWithCornersSelf_restrictScalar
 
 For instance, the real derivative of a holomorphic map into a product of complex manifolds is
 its complex derivative.
+
+Tau Ceti's `MDifferentiable.restrictScalars` and its variants give differentiability for the
+models `𝓘(A, E).restrictScalars R`, which equal `𝓘(R, E)` only propositionally. The lemmas
+`MDifferentiableWithinAt.restrictScalars'`, `MDifferentiableAt.restrictScalars'`,
+`MDifferentiableOn.restrictScalars'` and `MDifferentiable.restrictScalars'` state the result
+directly for the trivial models over the smaller field, as the `ContMDiff` versions in
+`SymplecticGeometry.Geometry.Manifold.ContMDiff.RestrictScalars` do.
 -/
 
 public section
 
 open scoped Manifold
+
+section TrivialModels
+
+variable (R : Type*) {A : Type*} [NontriviallyNormedField R] [NontriviallyNormedField A]
+  [Algebra R A] {E : Type*} [NormedAddCommGroup E] [NormedSpace R E] [NormedSpace A E]
+  [IsScalarTower R A E] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace R E']
+  [NormedSpace A E'] [IsScalarTower R A E']
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {N : Type*} [TopologicalSpace N]
+  [ChartedSpace E' N] {f : M → N} {s : Set M} {x : M}
+
+/-- A map which is differentiable within a set at a point for the trivial models over `A` is
+differentiable within that set at that point for the trivial models over the smaller field `R`. -/
+theorem MDifferentiableWithinAt.restrictScalars'
+    (h : MDifferentiableWithinAt 𝓘(A, E) 𝓘(A, E') f s x) :
+    MDifferentiableWithinAt 𝓘(R, E) 𝓘(R, E') f s x := by
+  simpa only [modelWithCornersSelf_restrictScalars] using h.restrictScalars R
+
+/-- A map which is differentiable at a point for the trivial models over `A` is differentiable at
+that point for the trivial models over the smaller field `R`. -/
+theorem MDifferentiableAt.restrictScalars' (h : MDifferentiableAt 𝓘(A, E) 𝓘(A, E') f x) :
+    MDifferentiableAt 𝓘(R, E) 𝓘(R, E') f x := by
+  simpa only [modelWithCornersSelf_restrictScalars] using h.restrictScalars R
+
+/-- A map which is differentiable on a set for the trivial models over `A` is differentiable on
+that set for the trivial models over the smaller field `R`. -/
+theorem MDifferentiableOn.restrictScalars' (h : MDifferentiableOn 𝓘(A, E) 𝓘(A, E') f s) :
+    MDifferentiableOn 𝓘(R, E) 𝓘(R, E') f s :=
+  fun x hx ↦ (h x hx).restrictScalars' R
+
+/-- A map which is differentiable for the trivial models over `A` is differentiable for the
+trivial models over the smaller field `R`. For instance, a holomorphic map between complex
+manifolds is differentiable for the underlying real manifolds. -/
+theorem MDifferentiable.restrictScalars' (h : MDifferentiable 𝓘(A, E) 𝓘(A, E') f) :
+    MDifferentiable 𝓘(R, E) 𝓘(R, E') f :=
+  fun x ↦ (h x).restrictScalars' R
+
+end TrivialModels
 
 namespace MDifferentiableAt
 

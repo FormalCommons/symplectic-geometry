@@ -35,10 +35,11 @@ by the map `Hₙ(M°, M° ∖ K; k) → Hₙ(M, M ∖ K; k)` that the inclusion 
 For a homeomorphism `φ : M → N` onto another such space, the maps of local homology that `φ`
 induces (`TauCeti.localHomologyKPresheafPushforwardIso`) identify the pushforward along `φ` of
 this K-sheaf of `M` with that of `N`: this is
-`SymplecticGeometry.orientationRelBoundaryKSheafPushforwardIso`, as
-`TauCeti.orientationKSheafPushforwardIso` is for manifolds without boundary, and
-`SymplecticGeometry.orientationRelBoundaryKSheafPushforwardIso_hom_hom` gives its underlying
-morphism of K-presheaves.
+`SymplecticGeometry.orientationRelBoundaryKSheafPushforwardIso`, the case of
+`TauCeti.localHomologyKSheafPushforwardIso`, as `TauCeti.orientationKSheafPushforwardIso` is for
+manifolds without boundary. `SymplecticGeometry.orientationRelBoundaryKSheafPushforwardIso_hom_hom`
+gives its underlying morphism of K-presheaves, and it is functorial in `φ`
+(`SymplecticGeometry.orientationRelBoundaryKSheafPushforwardIso_hom_comp`, `_hom_id`).
 
 ## References
 
@@ -152,15 +153,16 @@ variable {M} {N : Type w} [TopologicalSpace N] [T2Space N] [ChartedSpace {x : E 
 /-- For a homeomorphism `φ : M → N` of Hausdorff spaces charted on the half-space
 `{x | 0 ≤ f x}`, `f ≠ 0`, the pushforward along `φ` of the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)`,
 `n = dim E`, is the K-sheaf `K ↦ Hₙ(N, N ∖ K; k)`: at a compact `K ⊆ N` it is the map
-`Hₙ(M, M ∖ φ⁻¹(K); k) → Hₙ(N, N ∖ K; k)` that `φ` induces. -/
+`Hₙ(M, M ∖ φ⁻¹(K); k) → Hₙ(N, N ∖ K; k)` that `φ` induces. It is
+`TauCeti.localHomologyKSheafPushforwardIso`, read through `orientationRelBoundaryKSheaf_obj`. -/
 def orientationRelBoundaryKSheafPushforwardIso (φ : C(M, N)) (hφ : IsHomeomorph φ) :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
     (TopCat.KSheaf.pushforward (TopCat.ofHom φ) hφ.isProperMap).obj
         (orientationRelBoundaryKSheaf k M hf) ≅
       orientationRelBoundaryKSheaf k N hf :=
   haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
-  ObjectProperty.isoMk _
-    (TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) φ hφ (Module.finrank ℝ E))
+  TauCeti.localHomologyKSheafPushforwardIso (ModuleCat.of k k) φ hφ (Module.finrank ℝ E)
+    (orientationRelBoundaryKSheaf_obj k M hf) (orientationRelBoundaryKSheaf_obj k N hf)
 
 /-- The morphism of K-presheaves underlying `orientationRelBoundaryKSheafPushforwardIso` is
 `TauCeti.localHomologyKPresheafPushforwardIso` in the dimension of `E`. -/
@@ -168,8 +170,39 @@ theorem orientationRelBoundaryKSheafPushforwardIso_hom_hom (φ : C(M, N)) (hφ :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
     (orientationRelBoundaryKSheafPushforwardIso k hf φ hφ).hom.hom =
       (TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) φ hφ
-        (Module.finrank ℝ E)).hom :=
-  (rfl)
+        (Module.finrank ℝ E)).hom := by
+  have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
+  rw [orientationRelBoundaryKSheafPushforwardIso,
+    TauCeti.localHomologyKSheafPushforwardIso_hom_hom]
+  -- `erw`: the two `eqToHom`s are identities between the K-presheaves of the K-sheaves and the
+  -- local homology K-presheaves, which agree only by unfolding `orientationRelBoundaryKSheaf`
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+
+/-- `orientationRelBoundaryKSheafPushforwardIso` for a composite `ψ ∘ φ` of homeomorphisms is the
+pushforward along `ψ` of the isomorphism for `φ` followed by the isomorphism for `ψ`. -/
+@[reassoc]
+theorem orientationRelBoundaryKSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P]
+    [T2Space P] [ChartedSpace {x : E | 0 ≤ f x} P] (φ : C(M, N)) (hφ : IsHomeomorph φ)
+    (ψ : C(N, P)) (hψ : IsHomeomorph ψ) :
+    haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
+    haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} P
+    (orientationRelBoundaryKSheafPushforwardIso k hf (ψ.comp φ) (hψ.comp hφ)).hom =
+      (TopCat.KSheaf.pushforward (TopCat.ofHom ψ) hψ.isProperMap).map
+          (orientationRelBoundaryKSheafPushforwardIso k hf φ hφ).hom ≫
+        (orientationRelBoundaryKSheafPushforwardIso k hf ψ hψ).hom :=
+  haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} N
+  haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} P
+  TauCeti.localHomologyKSheafPushforwardIso_hom_comp (ModuleCat.of k k) φ hφ ψ hψ _ _ _ _
+
+/-- `orientationRelBoundaryKSheafPushforwardIso` for the identity is the identity. -/
+-- Not `@[simp]`: `simp only` with this lemma leaves a goal `a = a` whose two sides have types
+-- that agree only after unfolding past reducible transparency, so `simp` cannot close it.
+theorem orientationRelBoundaryKSheafPushforwardIso_hom_id
+    (hid : IsHomeomorph (ContinuousMap.id M)) :
+    haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+    (orientationRelBoundaryKSheafPushforwardIso k hf (ContinuousMap.id M) hid).hom = 𝟙 _ :=
+  haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+  TauCeti.localHomologyKSheafPushforwardIso_hom_id (ModuleCat.of k k) hid _ _
 
 end SymplecticGeometry
 
