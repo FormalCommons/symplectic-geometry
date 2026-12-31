@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.Domain
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.CutoffTranslation
+import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 
 /-!
 # The displacements of the special points by a gluing parameter
@@ -115,7 +116,7 @@ open scoped Classical in
 /-- **The finite special points of a component** `v` of `x.domain`, by their names: the branches
 and marks whose special point lies on `v` and is not `∞`. -/
 def motionIndices (v : x.domain.V) : Finset (x.domain.Flag × Bool ⊕ Fin 2) :=
-  {p | (x.domain.marking.specialPoint p).1 = v ∧ (x.domain.marking.specialPoint p).2 ≠ ∞}
+  x.domain.marking.componentIndices v \ x.domain.infinityIndices
 
 variable {x} in
 @[simp]
@@ -181,6 +182,12 @@ theorem motionDisplacement_of_stratumPoint_eq_coe {y : x.domain.Flag × Bool ⊕
     (h : x.domain.stratumPoint y i = (w : OnePoint ℂ)) :
     x.motionDisplacement y v i = w - x.motionCenter v i := by
   rw [motionDisplacement, h, OnePoint.elim_some, id_eq]
+
+/-- Where the moved special point `i` is `∞`, its displacement is `0`. -/
+theorem motionDisplacement_of_stratumPoint_eq_infty {y : x.domain.Flag × Bool ⊕ Fin 2 → ℂ}
+    {v : x.domain.V} {i : x.motionIndices v} (h : x.domain.stratumPoint y i = ∞) :
+    x.motionDisplacement y v i = 0 := by
+  rw [motionDisplacement, h, OnePoint.elim_infty, sub_self]
 
 /-- Where the moved special point `i` is finite, it is the point
 `x.motionCenter v i + x.motionDisplacement y v i`. -/
@@ -266,14 +273,10 @@ theorem eventually_forall_norm_motionDisplacement_lt_nearZero {ε : ℝ} (hε : 
     have hc := ((x.domain.continuous_stratumPoint (i : x.domain.Flag × Bool ⊕ Fin 2)).tendsto
       0).comp (tendsto_y_nearZero x)
     rwa [StableCurve.TreeCurve.stratumPoint_zero, specialPoint_eq_motionCenter] at hc
-  have hU : ((↑) '' ball (x.motionCenter v i) ε : Set (OnePoint ℂ)) ∈
-      𝓝 (x.motionCenter v i : OnePoint ℂ) :=
-    (OnePoint.isOpenEmbedding_coe.isOpenMap _ isOpen_ball).mem_nhds
-      (mem_image_of_mem _ (mem_ball_self hε))
-  filter_upwards [ht hU] with g ⟨w, hw, hwg⟩
-  refine ⟨fun h ↦ OnePoint.coe_ne_infty w (hwg.trans h), ?_⟩
-  rw [motionDisplacement_of_stratumPoint_eq_coe hwg.symm, ← dist_eq_norm]
-  exact hw
+  obtain ⟨w, hev, hw⟩ := OnePoint.exists_tendsto_of_tendsto_coe ht
+  filter_upwards [hev, hw (ball_mem_nhds _ hε)] with g h1 h2
+  rw [motionDisplacement_of_stratumPoint_eq_coe h1, ← dist_eq_norm]
+  exact ⟨h1 ▸ OnePoint.coe_ne_infty _, h2⟩
 
 /-- **Along small gluing parameters the displacements on each component tend to `0`.** -/
 theorem tendsto_motionDisplacement_nearZero (v : x.domain.V) :
