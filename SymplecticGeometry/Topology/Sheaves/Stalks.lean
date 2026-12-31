@@ -130,6 +130,10 @@ restriction to `U ⊓ V`, the proof follows.
   `TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map`: the transpose is an isomorphism
   when `g` is one on the stalks at the points of the range of `f`, and conversely
   (`TopCat.Sheaf.isIso_stalkFunctor_map_of_isIso_homEquiv_symm`).
+* `TopCat.Sheaf.pullbackIsoOfIsIsoStalkFunctorMap`: the resulting isomorphism `f^* F ≅ G`, with
+  its germ and stalk lemmas
+  `TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom`
+  and `TopCat.Sheaf.stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom`.
 * `TopCat.Presheaf.stalkIsoOfPushforwardIso`: for an inducing map `f` and an isomorphism
   `α : f_* F ≅ G`, the isomorphism `F_x ≅ G_{f x}`, with its germ lemma
   `TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom`, its identity and composition laws, and
@@ -138,9 +142,11 @@ restriction to `U ⊓ V`, the proof follows.
   `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom` and
   `TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom`, which reads the pushforward
   of an equality `F₁ = F₂` followed by `α` as the identification of the stalks of `F₁` and `F₂`
-  followed by the stalk isomorphism of `α`; and
+  followed by the stalk isomorphism of `α`;
   `TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_eqToHom_of_eq`, which compares the stalk
-  isomorphisms along two equal maps.
+  isomorphisms along two equal maps; and
+  `TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_of_eq`, the composition law for a map `k` with
+  `f ≫ g = k`, through `TopCat.Sheaf.pushforwardCompIsoOfEq`.
 * `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_germ`: for `f ≫ g = k`, the inverse of
   `TopCat.Sheaf.pushforwardCompIsoOfEq` keeps the germs of sections.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
@@ -440,6 +446,37 @@ theorem stalkIsoOfPushforwardIso_hom_comp_eqToHom_of_eq {f g : X ⟶ Y} (hf : Is
   -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
   -- cannot abstract the stalk over the point
   exact Category.comp_id _
+
+/-- For inducing maps `f : X ⟶ Y`, `g : Y ⟶ Z` and `k : X ⟶ Z` with `f ≫ g = k`, and
+isomorphisms `α : f_* F ≅ G`, `β : g_* G ≅ H` and `γ : k_* F ≅ H` with `γ` the identification
+`pushforwardCompIsoOfEq` of `k_* F` with `g_* f_* F`, followed by `g_* α` and `β`, the stalk
+isomorphism of `γ` at `x` is that of `α` at `x` followed by that of `β` at `f x` and the
+identification of the stalks of `H` at the equal points `g (f x)` and `k x`. This is
+`TopCat.Presheaf.stalkIsoOfPushforwardIso_hom_comp` for sheaves, with `k` in place of `f ≫ g`. -/
+theorem stalkIsoOfPushforwardIso_hom_comp_of_eq {Z : TopCat.{v}} {f : X ⟶ Y} {g : Y ⟶ Z}
+    {k : X ⟶ Z} (hf : IsInducing f) (hg : IsInducing g) (hk : IsInducing k) (h : f ≫ g = k)
+    {F : Sheaf C X} {G : Sheaf C Y} {H : Sheaf C Z} (α : (pushforward C f).obj F ≅ G)
+    (β : (pushforward C g).obj G ≅ H) (γ : (pushforward C k).obj F ≅ H)
+    (hγ : γ.hom = (pushforwardCompIsoOfEq C h).inv.app F ≫ (pushforward C g).map α.hom ≫ β.hom)
+    (x : X) :
+    (Presheaf.stalkIsoOfPushforwardIso hk ((forget C Z).mapIso γ) x).hom =
+      (Presheaf.stalkIsoOfPushforwardIso hf ((forget C Y).mapIso α) x).hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso hg ((forget C Z).mapIso β) (f x)).hom ≫
+          eqToHom (congrArg H.presheaf.stalk (by rw [← h, ConcreteCategory.comp_apply])) := by
+  subst h
+  rw [pushforwardCompIsoOfEq_def, Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app,
+    pushforwardEq_inv_app, eqToHom_refl, Category.id_comp] at hγ
+  refine (Presheaf.stalkIsoOfPushforwardIso_hom_comp hf hg hk ((forget C Y).mapIso α)
+    ((forget C Z).mapIso β) _ ?_ x).trans ?_
+  · rw [Functor.mapIso_hom, hγ, Functor.map_comp]
+    -- `exact`: the presheaf of `(f ≫ g)_* F` is that of `g_* (f_* F)`, and the presheaf of the
+    -- sheaf pushforward of a morphism is the presheaf pushforward of its presheaf, both only by
+    -- unfolding
+    exact (eq_whisker (pushforwardComp_hom_app_hom_eq_id f g F) _).trans
+      ((Category.id_comp _).trans ((forget C Z).map_comp _ _))
+  · -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
+    -- cannot abstract the stalk over the point
+    exact (whisker_eq _ (Category.comp_id _)).symm
 
 /-- On germs, the inverse of the identification `pushforwardCompIsoOfEq C h : g_* ∘ f_* ≅ k_*`
 at a sheaf `F` does nothing: for `h : f ≫ g = k` and a point `x` with `k x ∈ W`, a section of
@@ -974,6 +1011,83 @@ theorem isIso_stalkFunctor_map_of_isIso_homEquiv_symm {f : X ⟶ Y} (hf : IsIndu
   -- `Iso.isIso_inv` is not found by instance search: the stalk is that of the presheaf of the
   -- sheaf pushforward, which is the presheaf pushforward only by unfolding
   exact IsIso.comp_isIso' (IsIso.comp_isIso' inferInstance inferInstance) (Iso.isIso_inv _)
+
+/-- For an inducing map `f : X ⟶ Y`, the isomorphism `f^* F ≅ G` given by a morphism
+`g : F ⟶ f_* G` that induces isomorphisms on the stalks at the points `f x` of the range of `f`:
+its forward map is the morphism that the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`
+attaches to `g` (`pullbackIsoOfIsIsoStalkFunctorMap_hom`), an isomorphism by
+`isIso_homEquiv_symm_of_isIso_stalkFunctor_map`. -/
+noncomputable def pullbackIsoOfIsIsoStalkFunctorMap {f : X ⟶ Y} (hf : IsInducing f)
+    {F : Y.Sheaf A} {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G)
+    (hg : ∀ x : X, IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom)) :
+    (pullback A f).obj F ≅ G :=
+  haveI := isIso_homEquiv_symm_of_isIso_stalkFunctor_map hf g hg
+  asIso (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g)
+
+/-- The forward map of `pullbackIsoOfIsIsoStalkFunctorMap hf g hg` is the morphism that the
+adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `g`. -/
+theorem pullbackIsoOfIsIsoStalkFunctorMap_hom {f : X ⟶ Y} (hf : IsInducing f) {F : Y.Sheaf A}
+    {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G)
+    (hg : ∀ x : X, IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom)) :
+    (pullbackIsoOfIsIsoStalkFunctorMap hf g hg).hom =
+      ((pullbackPushforwardAdjunction A f).homEquiv F G).symm g :=
+  (rfl)
+
+/-- Through `stalkPullbackIso`, the forward map of `pullbackIsoOfIsIsoStalkFunctorMap hf g hg`
+sends the germ at `f x` of a section `s` of `F` over `U` to the germ at `x` of the section `g s`
+of `G` over `f⁻¹ U`. -/
+theorem germ_stalkPullbackIso_hom_stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom
+    {f : X ⟶ Y} (hf : IsInducing f) {F : Y.Sheaf A} {G : X.Sheaf A}
+    (g : F ⟶ (pushforward A f).obj G)
+    (hg : ∀ x : X, IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom)) (x : X) (U : Opens Y)
+    (hx : f x ∈ U) :
+    F.presheaf.germ U (f x) hx ≫ (stalkPullbackIso _ f F x).hom ≫
+        (Presheaf.stalkFunctor A x).map (pullbackIsoOfIsIsoStalkFunctorMap hf g hg).hom.hom =
+      g.hom.app (op U) ≫ G.presheaf.germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx) := by
+  rw [pullbackIsoOfIsIsoStalkFunctorMap_hom]
+  exact germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm f g x U hx
+
+/-- The germ lemma
+`TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom`
+followed by a further morphism `h`. -/
+-- Written out, not generated by `@[reassoc]`, for the reason given at
+-- `germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm_assoc`.
+theorem germ_stalkPullbackIso_hom_stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom_assoc
+    {f : X ⟶ Y} (hf : IsInducing f) {F : Y.Sheaf A} {G : X.Sheaf A}
+    (g : F ⟶ (pushforward A f).obj G)
+    (hg : ∀ x : X, IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom)) (x : X) (U : Opens Y)
+    (hx : f x ∈ U) {W : A} (h : G.presheaf.stalk x ⟶ W) :
+    F.presheaf.germ U (f x) hx ≫ (stalkPullbackIso _ f F x).hom ≫
+        (Presheaf.stalkFunctor A x).map (pullbackIsoOfIsIsoStalkFunctorMap hf g hg).hom.hom ≫ h =
+      g.hom.app (op U) ≫ G.presheaf.germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx) ≫ h := by
+  rw [pullbackIsoOfIsIsoStalkFunctorMap_hom]
+  exact germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm_assoc f g x U hx h
+
+/-- The forward map of `pullbackIsoOfIsIsoStalkFunctorMap hf g hg` acts on the stalks at `x` as
+`g` does on the stalks at `f x`: through the inverse of `stalkPullbackIso` on the source and
+`TopCat.Presheaf.stalkPushforwardIso` on the target. -/
+theorem stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom {f : X ⟶ Y} (hf : IsInducing f)
+    {F : Y.Sheaf A} {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G)
+    (hg : ∀ x : X, IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom)) (x : X) :
+    (Presheaf.stalkFunctor A x).map (pullbackIsoOfIsIsoStalkFunctorMap hf g hg).hom.hom =
+      (stalkPullbackIso _ f F x).inv ≫ (Presheaf.stalkFunctor A (f x)).map g.hom ≫
+        (Presheaf.stalkPushforwardIso hf G.presheaf x).hom := by
+  rw [pullbackIsoOfIsIsoStalkFunctorMap_hom]
+  exact stalkFunctor_map_homEquiv_symm hf g x
+
+/-- `TopCat.Sheaf.stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom` followed by a further
+morphism `h`. -/
+-- Written out, not generated by `@[reassoc]`, for the reason given at
+-- `stalkFunctor_map_homEquiv_symm_assoc`.
+theorem stalkFunctor_map_pullbackIsoOfIsIsoStalkFunctorMap_hom_assoc {f : X ⟶ Y}
+    (hf : IsInducing f) {F : Y.Sheaf A} {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G)
+    (hg : ∀ x : X, IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom)) (x : X) {W : A}
+    (h : G.presheaf.stalk x ⟶ W) :
+    (Presheaf.stalkFunctor A x).map (pullbackIsoOfIsIsoStalkFunctorMap hf g hg).hom.hom ≫ h =
+      (stalkPullbackIso _ f F x).inv ≫ (Presheaf.stalkFunctor A (f x)).map g.hom ≫
+        (Presheaf.stalkPushforwardIso hf G.presheaf x).hom ≫ h := by
+  rw [pullbackIsoOfIsIsoStalkFunctorMap_hom]
+  exact stalkFunctor_map_homEquiv_symm_assoc hf g x h
 
 include FA CA in
 /-- Two morphisms of sheaves with values in a concrete category, whose forgetful functor preserves

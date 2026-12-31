@@ -39,8 +39,11 @@ orientation K-sheaf of `N°`.
 
 `orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp` and
 `orientationSheafPushforwardIsoOfIsHomeomorph_hom_id` say that the transport respects composition
-and the identity. They follow from `orientationSheafPushforwardIso_hom_comp` and
-`orientationSheafPushforwardIso_hom_id`, through `orientationSheafPushforwardIso_congr`.
+and the identity. The first is stated for a homeomorphism `a` with
+`TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom a`, with the pushforward along `a` identified with
+the iterated one by `TopCat.Sheaf.pushforwardCompIsoOfEq`. They follow from
+`orientationSheafPushforwardIso_hom_comp` and `orientationSheafPushforwardIso_hom_id`, through
+`orientationSheafPushforwardIso_congr`.
 
 At each point `x` of `M`, the transport induces an isomorphism
 `SymplecticGeometry.orientationSheafStalkIsoOfIsHomeomorph` from the stalk at `x` of the
@@ -50,15 +53,17 @@ at `x` as the stalk at `f x` of the pushforward along `f` (`f` is inducing) and 
 transport there. Its germ lemma `germ_orientationSheafStalkIsoOfIsHomeomorph_hom` and its laws
 `orientationSheafStalkIsoOfIsHomeomorph_hom_id` and
 `orientationSheafStalkIsoOfIsHomeomorph_hom_comp` follow from the general ones for
-`TopCat.Presheaf.stalkIsoOfPushforwardIso` and from the identity and composition laws of the
-transport. For a morphism of sheaves `S` into the orientation sheaf of `M`, the stalk map at `f x`
-of `f_* S` followed by the transport is the comparison map `TopCat.Presheaf.stalkPushforward`,
-then the stalk map of `S` at `x` and the stalk isomorphism
+`TopCat.Presheaf.stalkIsoOfPushforwardIso` (for composition, from its form for sheaves
+`TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_of_eq`) and from the identity and composition laws
+of the transport. For a morphism of sheaves `S` into the orientation sheaf of `M`, the stalk map at
+`f x` of `f_* S` followed by the transport is the comparison map
+`TopCat.Presheaf.stalkPushforward`, then the stalk map of `S` at `x` and the stalk isomorphism
 (`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`, the
 case of `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom`). The same holds for a
 pushforward along `f ≫ j`, `j : N → Z` continuous, read through `TopCat.Sheaf.pushforwardComp` and
 the comparison map of `j`
-(`stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`).
+(`stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`, the
+case of `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom`).
 
 For a homeomorphism `φ : M ≃ₜ N`, `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph`
 is the transport along `φ` with its source written as the pushforward along
@@ -91,7 +96,8 @@ stalk maps of pushforwards along `φ`, and along `φ` followed by a continuous m
 continuous maps, at the point `(TopCat.isoOfHomeo φ).hom x` and followed by the identification of
 the stalks there and at `φ x`
 (`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`,
-`stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`).
+`stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`,
+both from the general lemmas of `TopCat.Sheaf`).
 
 For a homeomorphism `f : M → M` fixing `x`, the stalk isomorphism followed by the identification
 of the stalks at `f x = x` is an endomorphism of the stalk at `x`,
@@ -222,17 +228,23 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_def (f : C(M, N)) (hf : IsH
         eqToIso (orientationSheaf_def k N I').symm :=
   (rfl)
 
-/-- **The transport respects composition.** For homeomorphisms `f : M → N` and `g : N → P`, the
-isomorphism for `g ∘ f` is the pushforward along `g` of the isomorphism for `f` followed by the
+/-- **The transport respects composition.** For homeomorphisms `f : M → N`, `g : N → P` and
+`a : M → P` with `a = g ∘ f`, the isomorphism for `a` is the identification
+`TopCat.Sheaf.pushforwardCompIsoOfEq` of the pushforward along `a` with the pushforward along `f`
+followed by the one along `g`, then the pushforward along `g` of the isomorphism for `f`, then the
 isomorphism for `g`. -/
+@[reassoc]
 theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp {P : Type w}
     [TopologicalSpace P] [T2Space P] {H'' : Type*} [TopologicalSpace H'']
     (I'' : ModelWithCorners ℝ E H'') [ChartedSpace H'' P] (f : C(M, N)) (hf : IsHomeomorph f)
-    (g : C(N, P)) (hg : IsHomeomorph g) :
-    (orientationSheafPushforwardIsoOfIsHomeomorph k I I'' (g.comp f) (hg.comp hf)).hom =
-      (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
+    (g : C(N, P)) (hg : IsHomeomorph g) (a : C(M, P)) (ha : IsHomeomorph a)
+    (e : TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom a) :
+    (orientationSheafPushforwardIsoOfIsHomeomorph k I I'' a ha).hom =
+      (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) e).inv.app (orientationSheaf k M I) ≫
+        (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
           (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom ≫
         (orientationSheafPushforwardIsoOfIsHomeomorph k I' I'' g hg).hom := by
+  obtain rfl : a = g.comp f := congrArg TopCat.Hom.hom e.symm
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   have := ChartedSpace.locallyCompactSpace E (I'.interior N)
   have := ChartedSpace.locallyCompactSpace E (I''.interior P)
@@ -266,7 +278,7 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp {P : Type w}
   swap
   · ext; simp [f', g']
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
-    Category.assoc, eqToHom_trans_assoc]
+    Category.assoc, eqToHom_trans_assoc, TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app]
   rw [orientationSheafPushforwardIso_hom_comp k _ hf' _ hg', key]
   -- `erw`: the source of the composite is a pushforward along a composite of restrictions, which
   -- is the iterated pushforward only by definition
@@ -275,23 +287,6 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp {P : Type w}
     eqToHom_refl, Category.id_comp]
   -- the two sides differ only in the proofs of the equalities in `eqToHom`
   rfl
-
-/-- `orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp`
-composed on the right with a morphism `h`. -/
--- Written out, not generated by `@[reassoc]`: an object at which two of the composites meet is
--- spelled differently on the two sides of the junction, and the spellings agree only by
--- unfolding, so the generated form keeps a composite `(_ ≫ _) ≫ h` on the right side.
-theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_assoc {P : Type w}
-    [TopologicalSpace P] [T2Space P] {H'' : Type*} [TopologicalSpace H'']
-    (I'' : ModelWithCorners ℝ E H'') [ChartedSpace H'' P] (f : C(M, N)) (hf : IsHomeomorph f)
-    (g : C(N, P)) (hg : IsHomeomorph g)
-    {Z : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of P)} (h : orientationSheaf k P I'' ⟶ Z) :
-    (orientationSheafPushforwardIsoOfIsHomeomorph k I I'' (g.comp f) (hg.comp hf)).hom ≫ h =
-      (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
-          (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom ≫
-        (orientationSheafPushforwardIsoOfIsHomeomorph k I' I'' g hg).hom ≫ h :=
-  ((reassoc_of% orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f hf g hg) h).trans
-    (Category.assoc _ _ _)
 
 /-- **The transport respects the identity.** The isomorphism for the identity of `M` is the
 identity. -/
@@ -417,13 +412,12 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp {P : Type w}
         (orientationSheafStalkIsoOfIsHomeomorph k I' I'' g hg (f x)).hom := by
   rw [orientationSheafStalkIsoOfIsHomeomorph_def, orientationSheafStalkIsoOfIsHomeomorph_def,
     orientationSheafStalkIsoOfIsHomeomorph_def]
-  refine TopCat.Presheaf.stalkIsoOfPushforwardIso_hom_comp (f := TopCat.ofHom f)
-    (g := TopCat.ofHom g) _ _ _ _ _ _ ?_ x
-  rw [Functor.mapIso_hom,
-    orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f hf g hg]
-  -- `exact`: the presheaf of the sheaf pushforward of a morphism is the presheaf pushforward of
-  -- its presheaf only by unfolding
-  exact (TopCat.Sheaf.forget _ _).map_comp _ _
+  refine (TopCat.Sheaf.stalkIsoOfPushforwardIso_hom_comp_of_eq hf.isInducing hg.isInducing _
+    (TopCat.ofHom_comp f g).symm _ _ _
+    (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f hf g hg _ _ _) x).trans ?_
+  -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
+  -- cannot abstract the stalk over the point
+  exact whisker_eq _ (Category.comp_id _)
 
 /-- For a homeomorphism `f : M → N` and a morphism of sheaves `S : G ⟶ orientationSheaf k M I` on
 `M`, the stalk map at `f x` of the pushforward of `S` along `f` followed by
@@ -466,16 +460,9 @@ theorem stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIs
       G.presheaf.stalkPushforward (ModuleCat.{w} k) (TopCat.ofHom f ≫ j) x ≫
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
         (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom := by
-  rw [TopCat.Sheaf.pushforwardComp_hom_naturality_assoc, ← Functor.map_comp,
-    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
-  refine (Category.assoc _ _ _).trans ?_
-  rw [TopCat.Sheaf.pushforward_map]
-  refine (whisker_eq _ (TopCat.Presheaf.stalkPushforward_naturality j _ (f x))).trans ?_
-  have hS := stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom
-    k I I' f hf S x
-  refine (whisker_eq _ (whisker_eq _ hS)).trans ?_
-  exact TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward_assoc
-    (TopCat.ofHom f) j G x _
+  rw [orientationSheafStalkIsoOfIsHomeomorph_def]
+  exact TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom hf.isInducing j
+    (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf) S x
 
 /-- For a homeomorphism `φ : M ≃ₜ N`, the transport `orientationSheafPushforwardIsoOfIsHomeomorph`
 of `φ`, with its source written as the pushforward along `(TopCat.isoOfHomeo φ).hom`. In this form
@@ -571,42 +558,16 @@ theorem orientationSheafPushforwardIsoOfHomeomorph_hom_trans {P : Type w} [Topol
     orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp,
     orientationSheafPushforwardIsoOfHomeomorph_hom_eq_pushforwardEq_hom_app_comp,
     Functor.map_comp, Category.assoc, NatTrans.naturality_assoc]
-  -- the continuous map of `f.trans g` is the composite of those of `f` and `g`; stated for a
-  -- continuous map `a` with `TopCat.ofHom a` equal to `(TopCat.isoOfHomeo (f.trans g)).hom`, so
-  -- that `a` can be replaced by that composite
-  suffices ∀ (a : C(M, P)) (ha : IsHomeomorph a)
-      (e : (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of P) (f.trans g)).hom =
-        TopCat.ofHom a),
-      (TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k) e).hom.app (orientationSheaf k M I) ≫
-          (orientationSheafPushforwardIsoOfIsHomeomorph k I I'' a ha).hom =
-        (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
-            (TopCat.isoOfHomeo_hom_comp_isoOfHomeo_hom f g)).inv.app (orientationSheaf k M I) ≫
-          (TopCat.Sheaf.pushforward _
-              (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) g).hom).map
-            ((TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
-              (TopCat.isoOfHomeo_hom (X := TopCat.of M) (Y := TopCat.of N) f)).hom.app
-              (orientationSheaf k M I)) ≫
-          (TopCat.Sheaf.pushforwardEq (ModuleCat.{w} k)
-              (TopCat.isoOfHomeo_hom (X := TopCat.of N) (Y := TopCat.of P) g)).hom.app _ ≫
-          (TopCat.Sheaf.pushforward _ (TopCat.ofHom g.toContinuousMap)).map
-            (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f.toContinuousMap
-              f.isHomeomorph).hom ≫
-          (orientationSheafPushforwardIsoOfIsHomeomorph k I' I'' g.toContinuousMap
-            g.isHomeomorph).hom from
-    this _ _ _
-  intro a ha e
-  obtain rfl : a = g.toContinuousMap.comp f.toContinuousMap :=
-    ContinuousMap.ext fun x ↦ (ConcreteCategory.congr_hom e x).symm
-  rw [orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f.toContinuousMap
-      f.isHomeomorph g.toContinuousMap g.isHomeomorph, TopCat.Sheaf.pushforwardEq_hom_app,
-    TopCat.Sheaf.pushforwardEq_hom_app, TopCat.Sheaf.pushforwardEq_hom_app,
-    TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app, eqToHom_map, eqToHom_trans_assoc,
-    eqToHom_trans_assoc]
-  -- `rfl`: `orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp` compares morphisms out of the
-  -- pushforward along `TopCat.ofHom (g.comp f)` and out of the pushforward along `TopCat.ofHom f`
-  -- followed by the one along `TopCat.ofHom g`, the same sheaf by definition; so the two
-  -- `eqToHom`s into these agree only up to that
-  rfl
+  -- not `rw`: the proof `(f.trans g).isHomeomorph` in the goal is about `⇑(f.trans g)` and not
+  -- `⇑(f.trans g).toContinuousMap`, so the motive of the rewrite is not type correct
+  refine (whisker_eq _ (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I''
+    f.toContinuousMap f.isHomeomorph g.toContinuousMap g.isHomeomorph
+    (f.trans g).toContinuousMap (f.trans g).isHomeomorph
+    (by ext; simp))).trans ?_
+  rw [TopCat.Sheaf.pushforwardEq_hom_app, TopCat.Sheaf.pushforwardEq_hom_app,
+    TopCat.Sheaf.pushforwardEq_hom_app, TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app,
+    TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app, eqToHom_map]
+  simp only [eqToHom_trans_assoc]
 
 /-- For equal homeomorphisms `ψ = χ : M ≃ₜ N`, the transport along `ψ` over an open `V` of `N` is
 the identification `TopCat.Sheaf.pushforwardEq` of the pushforwards along `ψ` and `χ` over `V`,
@@ -748,17 +709,15 @@ theorem stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIs
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
         (orientationSheafStalkIsoOfHomeomorph k I I' φ x).hom ≫
         eqToHom (congrArg (orientationSheaf k N I').presheaf.stalk (by simp)) := by
-  rw [TopCat.Sheaf.pushforwardComp_hom_naturality_assoc, ← Functor.map_comp,
-    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
-  refine (Category.assoc _ _ _).trans ?_
-  rw [TopCat.Sheaf.pushforward_map]
-  refine (whisker_eq _ (TopCat.Presheaf.stalkPushforward_naturality j _
-    ((TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom x))).trans ?_
-  have hS := stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom
-    k I I' φ S x
-  refine (whisker_eq _ (whisker_eq _ hS)).trans ?_
-  exact TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward_assoc
-    (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom j G x _
+  have e : ∀ {A B C : ModuleCat.{w} k} (u : A ⟶ B) (p : B = C) (q : C = B),
+      u = (u ≫ eqToHom p) ≫ eqToHom q := by
+    intros; simp
+  rw [orientationSheafStalkIsoOfHomeomorph_def, Iso.trans_hom]
+  exact (TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom
+    (TopCat.isInducing_of_isIso _) j (orientationSheafPushforwardIsoOfHomeomorph k I I' φ) S
+    x).trans (whisker_eq _ (whisker_eq _
+      (e _ (congrArg (orientationSheaf k N I').presheaf.stalk (by simp))
+        (congrArg (orientationSheaf k N I').presheaf.stalk (by simp)))))
 
 /-- For a homeomorphism `f : M ≃ₜ N`, the identification
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` of the pullback along `f⁻¹` of the orientation sheaf
@@ -1266,7 +1225,8 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIs
     (hf.homeomorph f).restrictModelWithCornersInterior 𝓘(ℝ, E) 𝓘(ℝ, E) rfl
   have hf' : IsHomeomorph f'.toContinuousMap := f'.isHomeomorph
   rw [orientationSheafPushforwardIsoOfIsHomeomorph_def, orientationSheafIso_def,
-    orientationSheafIso_def]
+    orientationSheafIso_def, orientationSheafIsoOfBoundarylessManifold_def,
+    orientationSheafIsoOfBoundarylessManifold_def]
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
     Category.assoc, eqToHom_trans_assoc]
   -- both sides are `orientationSheafPushforwardIso` for the inclusion `M° → N`, written as
@@ -1382,13 +1342,12 @@ theorem orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkLocalHomo
           (Homeomorph.preimage_singleton_subset_of_apply_eq hφx) (Module.finrank ℝ E) := by
   have hnat := eqToHom_naturality
     (fun y : M ↦ (orientationSheafStalkLocalHomologyIso k M (E := E) y).hom) hφx
-  have key :=
-    orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
-      (E := E) k φ x
   -- moving the target point `φ x` of the map of local homology to `x`
   rw [orientationSheafStalkEndOfHomeomorph_def, Category.assoc,
     ← TauCeti.localHomologyMap_comp_eqToHom _ (f := φ.toContinuousMap) (T := {φ x})
-    (fun _ hy ↦ φ.injective hy) (congrArg ({·}) hφx), ← reassoc_of% key, hnat]
+    (fun _ hy ↦ φ.injective hy) (congrArg ({·}) hφx),
+    ← orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom_assoc,
+    hnat]
 
 end Boundaryless
 

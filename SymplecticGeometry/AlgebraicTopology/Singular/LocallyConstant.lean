@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.Linear
 public import Mathlib.Topology.LocallyConstant.Algebra
 public import TauCeti.AlgebraicTopology.Singular.LocallyConstant
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Basic
+import TauCeti.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
 # Multiplication of singular chains by a locally constant ring-valued function
@@ -29,6 +30,8 @@ Main results:
 * `singularChainLocallyConstantSmul_naturality` and
   `chainComplexMap_comp_singularChainLocallyConstantSmul`: compatibility with the chain map of a
   continuous map, and the scalar on the image of a preconnected space;
+* `singularChainLocallyConstantSmul_coefficient_naturality`: compatibility with a change of
+  coefficients;
 * `singularChainLocallyConstantSmul_map_natCast`: Tau Ceti's natural-number form
   `TauCeti.singularChainLocallyConstantNsmul` is the case of a function composed with `Nat.cast`.
 
@@ -165,6 +168,19 @@ lemma singularChainLocallyConstantSmul_naturality (f : Y ⟶ B) (d : LocallyCons
       SSet.chainComplexMap (TopCat.toSSet.map f) M ≫ singularChainLocallyConstantSmul M d := by
   ext n σ
   simp [simplexMap_app]
+
+/-- Multiplication by `d` commutes with the change of coefficients along a morphism
+`φ : M ⟶ M'`. -/
+@[reassoc]
+lemma singularChainLocallyConstantSmul_coefficient_naturality {M M' : C} (φ : M ⟶ M')
+    (d : LocallyConstant B R) :
+    singularChainLocallyConstantSmul M d ≫
+        ((SSet.chainComplexFunctor C).map φ).app (TopCat.toSSet.obj B) =
+      ((SSet.chainComplexFunctor C).map φ).app (TopCat.toSSet.obj B) ≫
+        singularChainLocallyConstantSmul M' d := by
+  ext n σ
+  simp [SSet.ιChainComplex_chainComplexFunctor_map_app_f_assoc,
+    SSet.ιChainComplex_chainComplexFunctor_map_app_f]
 
 /-- On the image of the chain map of `f : Y ⟶ B` from a preconnected space `Y`, multiplication
 by `d` is multiplication by its value at the image of any point `y` of `Y`. -/

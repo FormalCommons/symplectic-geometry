@@ -39,8 +39,11 @@ made of the trees of spheres of the shifted cylinders at the bubbling points and
 the sphere components attached there: each non-constant sphere of a tree of `B` is one of
 these, with the same map (`HasSameSpheres`); each root component attached at a bubbling point
 has its place, at a level or in a neck, in the tree of spheres of the shifted cylinders there
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`); and the energy of the trajectory
-of `B` is the limit of the energies. The conclusion is stated through
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`); every level of the trees of `B`,
+ghost levels included, is a level of a tree of spheres of the shifted cylinders or of a tree of a
+sphere component, with its sphere, or a constant level of a tree of rescaled differences
+(`ChainLimit.isLevelSourceOfMem_of_mem_Z`, `ChainLimit.isLevelSourceOfNotMem_of_mem_P`); and the
+energy of the trajectory of `B` is the limit of the energies. The conclusion is stated through
 `SymplecticGeometry.Floer.BubblingLimit.ChainLimit`, which bundles these data.
 
 ## Main results
@@ -81,7 +84,12 @@ The steps are those of the theorems of the earlier files, put together:
    (`AddCircle.eventuallyEq_of_coe_eq_of_tendsto`), so the places hold for every such lift. The
    rest is read along `χ₂`: the limits of the sphere components by
    `Trajectory.SphereComponentLimits.compStrictMono`, and the trees at the bubbling points by
-   `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`.
+   `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`. The source of each level of the
+   trees of the points of the levels, which step 3 gives, is carried to the trees of `ofLevels`
+   along the equivalence of `BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image`
+   (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem.map_isLevelMap` and its analogue for
+   `IsLevelSourceOfNotMem`) and read along `χ₂`
+   (`Trajectory.SphereComponentLimits.IsLevelSourceOfMem.compStrictMono` and its analogue).
 
 ## References
 
@@ -280,8 +288,10 @@ bubbling points, the sphere components converge through Möbius maps to trees of
 attached at points of the levels (`ChainLimit.spheres`), the trees of spheres of the shifted
 cylinders at the bubbling points (`ChainLimit.T`) and the trees of the components make up
 the trees of `B`, each non-constant sphere of `B` being one of theirs with the same map
-(`ChainLimit.hasSameSpheres_of_mem_Z`, `ChainLimit.hasSameSpheres_of_mem_P`), the root components
-attached at a bubbling point have their places in the tree there
+(`ChainLimit.hasSameSpheres_of_mem_Z`, `ChainLimit.hasSameSpheres_of_mem_P`), every level of
+the trees of `B` comes from these trees or from points of the sequence
+(`ChainLimit.isLevelSourceOfMem_of_mem_Z`, `ChainLimit.isLevelSourceOfNotMem_of_mem_P`), the root
+components attached at a bubbling point have their places in the tree there
 (`ChainLimit.isLevelOrNeckLimit_T`), and the energies of `x (ψ ν)` tend to the energy of the
 trajectory of `B`. -/
 theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
@@ -339,15 +349,10 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     (fun r j ↦ (hcyl' r j).integrableOn) (fun r j ↦ (hcyl' r j).tendsto_setIntegral_ball)
     (γ := fun r j ↦ periodicSolutionLoop (o r j).2) (fun r j ↦ (hv'smooth r j).continuous)
     hconv' hchain' (g := fun r ↦ periodicSolutionLoop (g r).2)
-    (fun r ↦ congrArg (fun x ↦ periodicSolutionLoop x.2) (ho₀ r))
-    (fun r ↦ congrArg (fun x ↦ periodicSolutionLoop x.2) (ho₁ r))
-    (congrArg (fun x ↦ periodicSolutionLoop x.2) hg₀)
-    (congrArg (fun x ↦ periodicSolutionLoop x.2) hg₁)
+    (fun r ↦ by rw [ho₀]) (fun r ↦ by rw [ho₁]) (by rw [hg₀]) (by rw [hg₁])
   -- The trees of the sphere components with these thresholds.
-  obtain ⟨δS, hδS, HS⟩ :=
-    exists_pos_forall_nonempty_sphereComponentTrees σ hω he he_inj
-  obtain ⟨H⟩ :=
-    HS (fun ν ↦ x (ψ₁ ν)) (fun ν ↦ hx _) (fun ν ↦ hE _)
+  obtain ⟨δS, hδS, HS⟩ := exists_pos_forall_nonempty_sphereComponentTrees σ hω he he_inj
+  obtain ⟨H⟩ := HS (fun ν ↦ x (ψ₁ ν)) (fun ν ↦ hx _) (fun ν ↦ hE _)
       (fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)
       (fun ν j ↦ c (lev j).1 (lev j).2 (ψ₁ ν)) hlostF'
       (ℓ := fun j ↦ ℓ (lev j).1 (lev j).2) (Z := fun j ↦ Z (lev j).1 (lev j).2)
@@ -358,21 +363,20 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (fun j z hz ↦ hδ.trans_le ((hcyl' _ _).le_mass z hz))
       (fun j ↦ (hcyl' _ _).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp)
       (θ := δ₀) hδ₀ (θ' := fun j ↦ min η₁ (η₂ j)) (fun j ↦ lt_min hη₁ (hη₂ j))
-  -- The points and trees of the levels. The sources of the levels of the trees, which they
-  -- carry, are not used here.
-  obtain ⟨TF, P, R, U, hTF, hZP, hRZ, hRP, hEZ, hEP, hEroot, hQZ, hQP, hQroot, -, -⟩ :=
-    exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
-      (x := fun ν ↦ x (ψ₁ ν)) (ψ := H.ψ)
-      (c := fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)
+  -- The points and trees of the levels, with the source of each level of the trees.
+  obtain ⟨TF, P, R, U, hTF, hZP, hRZ, hRP, hEZ, hEP, hEroot, hQZ, hQP, hQroot, hLZ, hLP⟩ :=
+    exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem (x := fun ν ↦ x (ψ₁ ν))
+      (ψ := H.ψ) (c := fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)
       (τ := fun ν j ↦ c (lev j).1 (lev j).2 (ψ₁ ν)) (ℓ := fun j ↦ ℓ (lev j).1 (lev j).2)
       (Z := fun j ↦ Z (lev j).1 (lev j).2) (v := fun j ↦ v' (lev j).1 (lev j).2)
       (m := fun j ↦ m (lev j).1 (lev j).2) (D := fun d ↦ (H.toLimits.L d).totalEnergy)
       (fun j ↦ (hcyl' _ _).subset_univ_prod_Ico) H.exists_of_mem H.of_notMem
-  -- The sphere sums of the trees of the levels, from the identification of their spheres.
+  -- The sources of the levels, read back through the root components at a point.
+  have hLZ' j z := (H.toLimits.isLevelSourceOfMem_def j z.val (TF j z) (R j z) (U j z)).2 (by
+    rw [funext fun a ↦ propext (mem_rootComponentsAt (a := a))]; exact hLZ j z)
+  have hLP' j z hz := (H.toLimits.isLevelSourceOfNotMem_def j z (R j z) (U j z)).2 (by
+    rw [funext fun a ↦ propext (mem_rootComponentsAt (a := a))]; exact hLP j z hz)
   classical
-  have hSZ : ∀ j (z : Z (lev j).1 (lev j).2), HasSphereSum.{0} (U j z) _ := fun j z ↦
-    (hQZ j z).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
-      (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)
   -- The trees of the shifted cylinders, read on the chains of the cylinders.
   obtain ⟨Tc, hTc⟩ : ∃ Tc : ∀ a : Σ r, Fin (K r + 1), ∀ z : Z a.1 a.2,
       SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
@@ -388,14 +392,14 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     ⟨Equiv.piCongrLeft _ lev TF, fun j ↦ Equiv.piCongrLeft_apply_apply _ _ _ _⟩
   have hTc' : ∀ a : Σ r, Fin (K r + 1), ∀ z,
       (Tc a z).IsBubblingTree (H.toLimits.η' (lev.symm a)) (v' a.1 a.2) :=
-    lev.surjective.forall.2 fun j z ↦ by
-      rw [hTc, Equiv.symm_apply_apply]; exact hTF j z
+    lev.surjective.forall.2 fun j z ↦ by rw [hTc, Equiv.symm_apply_apply]; exact hTF j z
   -- 4. The class identity.
   have hU : ∀ j, ∀ z ∈ Z (lev j).1 (lev j).2 ∪ P j, (R j z).IsStablePseudoholomorphic
       (σ.J ((ℓ (lev j).1 (lev j).2).curve z.1)) (U j z) (v' (lev j).1 (lev j).2 z) := fun j z hz ↦
     (Finset.mem_union.1 hz).elim (fun h ↦ tendsto_nhds_unique (hTF j ⟨z, h⟩).tendsto
       (((hv'smooth _ _).continuous.tendsto z).mono_left nhdsWithin_le_nhds) ▸ hRZ j ⟨z, h⟩)
       (hRP j z)
+  -- The sums over the spheres of the trees are read off the identification of their spheres.
   have hβ := HC (η := fun r i ↦ H.toLimits.η' (lev.symm ⟨r, i⟩))
     (fun r i ↦ (H.η'_lt _).trans_le (min_le_left _ _))
     H.strictMono (fun r i z ↦ Tc ⟨r, i⟩ z) (fun r i z ↦ (hTc' ⟨r, i⟩ z).isBalanced)
@@ -404,15 +408,11 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     H.η_lt H.toLimits.zero_notMem_atInfty_Z H.toLimits.S H.toLimits.u
     H.toLimits.isBubbleLevelTreeOf lev H.toLimits.i H.toLimits.s₀ H.toLimits.t₀ P R U
     (fun j z hz X ↦ ((hU j z hz).contMDiff X).continuous)
-    (fun j z ↦ by rw [hTc]; simpa only [Finset.filter_univ_mem] using hSZ j z)
-    (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1, by
-      simpa only [Finset.filter_univ_mem] using
-        (hQP j z hz).hasSphereSum_sigma_subtype_sigma_subtype
-          (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)⟩)
+    (fun j z ↦ by rw [hTc]; exact (hQZ j z).hasSphereSum_sumElim_sigma_subtype_sigma_subtype)
+    (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1,
+      (hQP j z hz).hasSphereSum_sigma_subtype_sigma_subtype⟩)
     fun a ha haZ haP ↦ (hasSameSpheres_of_forall_const isEmptyElim
-      (fun ⟨⟨d, hd⟩, c⟩ ↦ hQroot a ha haZ haP d hd c)
-      (V := Sigma.uncurry fun d : {d // IsAncestor H.toLimits.p a d} ↦
-        H.toLimits.u d)).hasSphereSum_sigma_subtype
+      fun ⟨⟨d, hd⟩, c⟩ ↦ hQroot a ha haZ haP d hd c).hasSphereSum_sigma_subtype
   -- 5. The energies.
   have hEn := tendsto_energy_of_chain_of_bubbleLevelTree hω (fun ν ↦ x (ψ₁ ν))
     (fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)
@@ -436,6 +436,12 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (Hroot j ((H.η'_lt j).trans_le (min_le_right _ _)) (H.strictMono.comp hχ) z.property _
         hT.isBalanced hT.isAttached).2
   have hHχ₂ : StrictMono fun ν ↦ H.ψ (χ₂ ν) := H.strictMono.comp hχ₂
+  -- A root component whose lifted point of attachment lies in `Q` is attached at a point of the
+  -- image of `Q` in the cylinder.
+  have hZ a {Q : Finset (ℝ × ℝ)}
+      (h : (H.toLimits.s₀ a, (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)) ∈ Q) :
+      (H.toLimits.s₀ a, H.toLimits.t₀ a) ∈ Q.image fun z ↦ (z.1, (z.2 : AddCircle (1 : ℝ))) :=
+    Finset.mem_image.2 ⟨_, h, Prod.ext rfl AddCircle.coe_equivIco⟩
   -- 7. The bubbling limit, and what it is the limit of, along `χ₂`.
   refine ⟨fun ν ↦ ψ₁ (H.ψ (χ₂ ν)), hψ₁.comp hHχ₂, BubblingLimit.ofLevels hN lev hlev ℓ v'
     hv'per hv'smooth hv'floer o g ho₀ ho₁ hg₀ hg₁ hstart hend
@@ -475,23 +481,30 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
         rintro ⟨i, q, _⟩ z hz rfl
         exact BubblingLimit.hasSameSpheres_sphere_ofLevels (Finset.mem_union_right _ hz)
           (hQP i z hz)
+      -- The sources of the levels of `R i z`, carried to the tree of the limit along the
+      -- equivalence of `exists_equiv_isFullSubtreeEmbedding_ofLevels_image`, read along `χ₂`.
+      isLevelSourceOfMem_of_mem_Z := by
+        rintro ⟨i, q, _⟩ z hz rfl
+        obtain ⟨ε, hε, -⟩ := BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image
+          (Finset.mem_union_left _ hz)
+        exact ((hLZ' i ⟨z, hz⟩).map_isLevelMap hε.toIsLevelMap ε.symm.bijective).compStrictMono
+          hχ₂ _
+      isLevelSourceOfNotMem_of_mem_P := by
+        rintro ⟨i, q, _⟩ z hz rfl
+        obtain ⟨ε, hε, -⟩ := BubblingLimit.exists_equiv_isFullSubtreeEmbedding_ofLevels_image
+          (Finset.mem_union_right _ hz)
+        exact ((hLP' i z hz).map_isLevelMap hε.toIsLevelMap ε.symm.bijective).compStrictMono hχ₂
       sum_totalEnergy_eq_zero := fun a ha hmem ↦ by
-        have hZ := fun h ↦ hmem (Finset.mem_image.2 ⟨(H.toLimits.s₀ a,
-          (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)), h,
-          Prod.ext rfl AddCircle.coe_equivIco⟩)
         simp only [BubblingLimit.k_ofLevels, SphereComponentLimits.compStrictMono_p,
           SphereComponentLimits.compStrictMono_η, SphereComponentLimits.compStrictMono_f,
           SphereComponentLimits.compStrictMono_g, SphereComponentLimits.compStrictMono_L,
           SphereBubbleTreeLimit.compStrictMono_totalEnergy]
-        exact hEroot a ha (hZ ∘ Finset.mem_union_left _) (hZ ∘ Finset.mem_union_right _)
-      exists_u_eq_const := fun a ha hmem ↦
-        have hZ := fun h ↦ hmem (Finset.mem_image.2 ⟨(H.toLimits.s₀ a,
-          (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)), h,
-          Prod.ext rfl AddCircle.coe_equivIco⟩)
-        hQroot a ha (hZ ∘ Finset.mem_union_left _) (hZ ∘ Finset.mem_union_right _)
+        exact hEroot a ha (hmem ∘ hZ a ∘ Finset.mem_union_left _)
+          (hmem ∘ hZ a ∘ Finset.mem_union_right _)
+      exists_u_eq_const := fun a ha hmem ↦ hQroot a ha (hmem ∘ hZ a ∘ Finset.mem_union_left _)
+        (hmem ∘ hZ a ∘ Finset.mem_union_right _)
       tendsto_energy := by
-        have h := hEn.comp hχ₂.tendsto_atTop
-        rwa [BubblingLimit.energy_toTrajectory_ofLevels] },
+        rw [BubblingLimit.energy_toTrajectory_ofLevels]; exact hEn.comp hχ₂.tendsto_atTop },
     fun _ ↦ rfl⟩
 
 end SymplecticGeometry.Floer.Trajectory

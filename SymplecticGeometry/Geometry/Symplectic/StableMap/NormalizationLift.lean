@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreChart
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
@@ -81,6 +82,15 @@ that of `ψ` after that of `φ`, by the chain rule
 (`CurveChart.mfderiv_snd_symm_normalizationLift_comp`). For `σ` over the base it is a smooth local
 diffeomorphism there (`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift_comp`), as `φ`
 is one (`TauCeti.NodalGluing.AuxiliaryIso.isLocalDiffeomorph_real`).
+
+Conversely, a map `f` from a complex curve into the smooth locus that sends a neighbourhood of
+`z` into the fibre over `b` and is holomorphic at `z` for the family
+(`NodalCurveFamily.IsHolomorphicAt`) is, near `z`, the lift after a map `φ` into the
+normalization that is holomorphic at `z`
+(`CurveChart.exists_mdifferentiableAt_normalizationLift_eq`). In a fibre chart, `φ` is the local
+inverse of the fibre coordinate of the lift after that of `f`, so it is real differentiable, and
+its differential commutes with multiplication by `i` since the vertical differential of the lift
+is injective and complex linear.
 
 ## References
 
@@ -425,6 +435,93 @@ theorem coe_verticalDeriv_eq_verticalDerivInChart (hz : z ∉ flagPointSet (c.fi
   exact key _ hy _
 
 end FibreChart
+
+section HolomorphicMap
+
+/-! ### Holomorphic maps into the smooth locus over a point, read in the normalization -/
+
+
+variable {N : Type*} [TopologicalSpace N] [ChartedSpace ℂ N] [IsManifold 𝓘(ℂ) ∞ N]
+
+/-- **A map into the normalization is holomorphic where its lift is.** Let `φ` be a map from a
+complex curve `N` to the normalization of the curve over `b`, real differentiable at `z`, with
+`φ z` not a flag point. If the lift `CurveChart.normalizationLift c b ∘ φ` is holomorphic at `z`
+for the family (`NodalCurveFamily.IsHolomorphicAt`), then `φ` is holomorphic at `z`. The vertical
+differential of the lift at `φ z` is injective (`CurveChart.injective_verticalDeriv`) and complex
+linear, so the differential of `φ` commutes with multiplication by `i` because that of the lift
+after `φ` does. -/
+theorem mdifferentiableAt_of_isHolomorphicAt_normalizationLift_comp (b : c.B)
+    {φ : N → Σ i, (c.fibre b).X i} {z : N}
+    (hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z) (hz : φ z ∉ flagPointSet (c.fibre b).data)
+    (hf : c.family.IsHolomorphicAt (c.normalizationLift b ∘ φ) z) :
+    MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) φ z := by
+  have : IsManifold 𝓘(ℝ, ℂ) ∞ N := (inferInstance : IsManifold 𝓘(ℂ) ∞ N).restrictScalars ℝ
+  rw [← TauCeti.isPseudoholomorphicAt_ofComplexManifold_iff (E := ℂ) (E' := ℂ),
+    TauCeti.isPseudoholomorphicAt_iff_mfderiv]
+  refine ⟨hφ, fun v ↦ ?_⟩
+  simp only [TauCeti.SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace]
+  refine c.injective_verticalDeriv b hz (Subtype.ext ?_)
+  refine (c.coe_verticalDeriv_mfderiv_apply b hφ hz _).trans ((hf.mfderiv_I_smul v).trans ?_)
+  refine Eq.trans ?_ (congrArg Subtype.val ((c.isComplexLinear_verticalDeriv b hz).apply _).symm)
+  exact congrArg (fun a ↦ (c.family.verticalStructure (c.normalizationLift b (φ z)) a).val)
+    (Subtype.ext (c.coe_verticalDeriv_mfderiv_apply b hφ hz v).symm)
+
+/-- **A holomorphic map into the fibre over `b` factors through the normalization of its
+curve.** Let `f` be a map from a complex curve `N` into the smooth locus of the chart that sends
+a neighbourhood of `z` into the fibre over `b`, and is holomorphic at `z` for the family
+(`NodalCurveFamily.IsHolomorphicAt`). Then there is a map `φ` from `N` to the normalization of
+the curve over `b` that is holomorphic at `z` and, near `z`, takes values off the flag points with
+`CurveChart.normalizationLift c b (φ w) = f w`. In a fibre chart `σ` around `f z`, `φ` is the
+local inverse of the fibre coordinate of the lift
+(`CurveChart.isLocalDiffeomorphAt_snd_symm_normalizationLift`) after the fibre coordinate of `f`,
+hence real differentiable, and it is holomorphic by
+`CurveChart.mdifferentiableAt_of_isHolomorphicAt_normalizationLift_comp`. -/
+theorem exists_mdifferentiableAt_normalizationLift_eq (b : c.B) {f : N → c.Y} {z : N}
+    (hb : ∀ᶠ w in 𝓝 z, c.family.proj (c.family.incl (f w)) = b)
+    (hf : c.family.IsHolomorphicAt f z) :
+    ∃ φ : N → Σ i, (c.fibre b).X i, MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) φ z ∧
+      ∀ᶠ w in 𝓝 z, φ w ∉ flagPointSet (c.fibre b).data ∧ c.normalizationLift b (φ w) = f w := by
+  classical
+  set L := c.normalizationLift b
+  have hb₀ : c.family.proj (c.family.incl (f z)) = b := hb.self_of_nhds
+  set φ : N → Σ i, (c.fibre b).X i := fun w ↦
+    if h : c.family.proj (c.family.incl (f w)) = b then c.fibrePoint b (f w) h
+    else c.fibrePoint b (f z) hb₀ with hφ_def
+  have hφ : ∀ᶠ w in 𝓝 z, φ w ∉ flagPointSet (c.fibre b).data ∧ L (φ w) = f w :=
+    hb.mono fun w h ↦ by
+      simp only [hφ_def, h, ↓reduceDIte]
+      exact ⟨c.fibrePoint_notMem_flagPointSet b h, c.normalizationLift_fibrePoint b h⟩
+  refine ⟨φ, ?_, hφ⟩
+  obtain ⟨hz₀, hLz₀⟩ := hφ.self_of_nhds
+  obtain ⟨-, -, σ, -, -, -, -, hfσ, hσ⟩ := c.family.exists_fibreChart (f z)
+  have hz₀σ : L (φ z) ∈ σ.target := hLz₀ ▸ hfσ
+  -- The fibre coordinate of the lift is a local diffeomorphism at `φ z`.
+  have hψ := isLocalDiffeomorphAt_snd_symm_normalizationLift hσ hz₀ hz₀σ
+  set u : N → ℂ := fun w ↦ (σ.symm (f w)).2
+  have hu : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) u z :=
+    mdifferentiableAt_snd.comp z
+      ((σ.symm.mdifferentiableAt (by simp) hfσ).comp z hf.mdifferentiableAt)
+  have huz : u z = (σ.symm (L (φ z))).2 := by simp only [u, hLz₀]
+  -- Near `z`, `φ` is the local inverse of the fibre coordinate of the lift after `u`, since the
+  -- fibre coordinate is injective off the flag points.
+  have heq : φ =ᶠ[𝓝 z] hψ.localInverse ∘ u := by
+    have hut : Tendsto u (𝓝 z) (𝓝 (σ.symm (L (φ z))).2) := huz ▸ hu.continuousAt.tendsto
+    have hs : (flagPointSet (c.fibre b).data)ᶜ ∩ L ⁻¹' σ.target ∈ 𝓝 (φ z) :=
+      (c.isOpen_compl_flagPointSet_inter_preimage_normalizationLift b σ.open_target).mem_nhds
+        ⟨hz₀, hz₀σ⟩
+    filter_upwards [hφ, hf.mdifferentiableAt.continuousAt.preimage_mem_nhds
+        (σ.open_target.mem_nhds hfσ),
+      hut.eventually (hψ.localInverse_open_source.mem_nhds hψ.localInverse_mem_source),
+      hut.eventually (hψ.tendsto_localInverse.eventually hs)] with w hw hwσ hws hwt
+    refine injOn_snd_symm_normalizationLift hσ ⟨hw.1, show L (φ w) ∈ σ.target from hw.2 ▸ hwσ⟩
+      hwt ((?_ : _ = u w).trans (hψ.localInverse_right_inv hws).symm)
+    exact congrArg (fun y ↦ (σ.symm y).2) hw.2
+  have hφd : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z :=
+    ((hψ.mdifferentiableAt_localInverse (by simp)).comp_of_eq z hu huz).congr_of_eventuallyEq heq
+  exact c.mdifferentiableAt_of_isHolomorphicAt_normalizationLift_comp b hφd hz₀
+    (hf.congr_of_eventuallyEq (hφ.mono fun w h ↦ h.2))
+
+end HolomorphicMap
 
 section AuxiliaryIso
 

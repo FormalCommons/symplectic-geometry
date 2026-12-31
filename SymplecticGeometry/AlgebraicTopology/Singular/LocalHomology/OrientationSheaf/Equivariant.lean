@@ -25,7 +25,9 @@ structure on `orientationSheaf k M I`, in the sense of `SymplecticGeometry.Equiv
 `SymplecticGeometry.orientationSheafEquivariantStructure`. At a point `x` fixed by `ρ g`, the
 action of `g` on the stalk at `x` (`SymplecticGeometry.EquivariantStructure.stalkAction`) is the
 stalk endomorphism of the homeomorphism `ρ g`
-(`SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`).
+(`SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`). More generally, at any
+point the stalk isomorphism of `g` is that of the transport along `ρ g`
+(`SymplecticGeometry.stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom`).
 
 Nothing more is asked of the action: every homeomorphism of `M` maps the manifold interior onto
 itself (`IsLocalHomeomorph.preimage_modelWithCorners_interior`), and the transport is
@@ -122,6 +124,8 @@ of the square of pullback isomorphisms.
   (`SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_germ`).
 * `SymplecticGeometry.stalkAction_orientationSheafEquivariantStructure`: its action on the stalk
   at a fixed point is `SymplecticGeometry.orientationSheafStalkEndOfHomeomorph`.
+* `SymplecticGeometry.stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom`: its
+  stalk isomorphisms are those of the transports along the homeomorphisms `ρ g`.
 * `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: the isomorphism
   of orientation sheaves along an equivariant local homeomorphism is equivariant.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` and
@@ -215,13 +219,12 @@ def orientationSheafEquivariantStructure {G : Type*} [Monoid G] (ρ : G →* (M 
             (TopCat.Sheaf.forget _ _).map
               (orientationSheafPushforwardIsoOfIsHomeomorph k I I f₂ hf₂).hom := by
       intro f₁ f₂ f₁₂ hf₁ hf₂ hf₁₂ h
-      obtain rfl : f₁₂ = f₂.comp f₁ := congrArg TopCat.Hom.hom h
-      refine ((congrArg (TopCat.Sheaf.forget _ _).map
-        (orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I I f₁ hf₁ f₂ hf₂)).trans
-          ((TopCat.Sheaf.forget _ _).map_comp _ _)).trans ?_
+      rw [orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I I f₁ hf₁ f₂ hf₂ f₁₂ hf₁₂
+        h.symm, Functor.map_comp, Functor.map_comp]
       ext U : 2
-      simp only [NatTrans.comp_app, TopCat.Presheaf.pushforwardEq_hom_app, eqToHom_refl,
-        CategoryTheory.Functor.map_id, TopCat.Presheaf.Pushforward.comp_hom_app]
+      simp only [NatTrans.comp_app, TopCat.Presheaf.pushforwardEq_hom_app,
+        TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app, eqToHom_map, eqToHom_app,
+        TopCat.Presheaf.Pushforward.comp_hom_app]
       -- the underlying morphism of presheaves of the pushforward of a morphism of sheaves is the
       -- pushforward of its underlying morphism (`TopCat.Sheaf.pushforward_map`), by definition
       rfl
@@ -268,6 +271,24 @@ theorem stalkAction_orientationSheafEquivariantStructure {G : Type*} [Monoid G]
   -- isomorphism before the `eqToHom`, so rewriting it (`TopCat.isoOfHomeo_hom`) gives a motive
   -- that is not type correct
   rfl
+
+/-- On stalks, the isomorphism of `g` of the equivariant structure of the orientation sheaf is the
+stalk isomorphism of the transport along `ρ g`: the isomorphism from the stalk at `x` to the stalk
+at `ρ g x` that it induces (`TopCat.Presheaf.stalkIsoOfPushforwardIso`) is
+`orientationSheafStalkIsoOfFinrankEqOfHomeomorph` of `ρ g` at `x`, for the model `I` on both
+sides. -/
+theorem stalkIsoOfPushforwardIso_orientationSheafEquivariantStructure_iso_hom {G : Type*}
+    [Monoid G] (ρ : G →* (M ≃ₜ M)) (g : G) (x : M) :
+    (TopCat.Presheaf.stalkIsoOfPushforwardIso (ρ g).isInducing
+        ((orientationSheafEquivariantStructure k I ρ).iso g) x).hom =
+      (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I I rfl (ρ g) x).hom := by
+  rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
+    orientationSheafEquivariantStructure_iso, Iso.trans_hom]
+  -- `exact`: the `eqToHom` that remains identifies the stalks at `(TopCat.isoOfHomeo (ρ g)).hom x`
+  -- and at `ρ g x`, points equal by unfolding; rewriting it away gives a motive that is not type
+  -- correct, as in `stalkAction_orientationSheafEquivariantStructure`
+  exact (Category.comp_id _).symm
 
 section LocalHomeomorph
 

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
+import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.DeformationPair
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair.Basic
 
 /-!
@@ -108,17 +109,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 
 /-! ### The deformation pairs -/
 
-/-- An equation between points of `D_(I,J,B)`, read in the ambient space of Tau Ceti's deformation
-pair `(D_(I,J,B), D_(I,J,B) ∖ Z_K)`, is one in `D_(I,J,B)`. As a `simp` lemma it retypes such an
-equation, so that `simp` closes it once its two sides agree: `simp` closes a goal `a = a` only
-in a type that it sees without unfolding the deformation pair. -/
-@[simp]
-theorem _root_.TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_fst_eq_iff (I : Finset A)
-    {J B : Finset A} (hJB : J ⊆ B) (K : Set X) (Y : SingleObj ((α : B) → Γ α))
-    (a b : 𝒜.deformationSpace I hJB) :
-    Eq (α := ((𝒜.deformationPairFunctor I hJB K).obj Y).fst) a b ↔ a = b :=
-  Iff.rfl
-
 /-- **The map of deformation pairs** `(D^{𝒜'}_(I,J,B), D^{𝒜'}_(I,J,B) ∖ Z_K) ⟶
 (D^𝒜_(I,J,B), D^𝒜_(I,J,B) ∖ Z_K)` of a shrinking, for a subset `K ⊆ X`, induced by the embedding
 of deformation spaces. It is equivariant for `Γ_B`
@@ -146,10 +136,8 @@ variable (𝒜) in
 @[simp]
 theorem refl_deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
     (refl 𝒜).deformationPairHom I hJB K = 𝟙 _ := by
-  refine NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
-    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_))
-  exact ((refl 𝒜).deformationPairHom_app_fst_apply I hJB K y p).trans
-    (DFunLike.congr_fun (refl_deformationEmbedding 𝒜 I hJB) p)
+  ext y p
+  simp [-TopPair.Hom.fst_id, deformationPairFunctor_obj_id_fst_apply]
 
 /-- The map of deformation pairs of a composite of shrinkings is the composite of their maps. -/
 @[simp]
@@ -159,13 +147,8 @@ theorem trans_deformationPairHom {T'' : Finset A → Type u} [∀ I, Topological
     {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
     (S'.trans S).deformationPairHom I hJB K =
       S'.deformationPairHom I hJB K ≫ S.deformationPairHom I hJB K := by
-  refine NatTrans.ext (funext fun y ↦ TopPair.hom_ext_of_fst _
-    (ConcreteCategory.hom_ext _ _ fun p ↦ ?_))
-  rw [NatTrans.comp_app, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
-  refine ((S'.trans S).deformationPairHom_app_fst_apply I hJB K y p).trans
-    ((DFunLike.congr_fun (S.trans_deformationEmbedding S' I hJB) p).trans ?_)
-  exact ((S.deformationPairHom_app_fst_apply I hJB K y _).trans
-    (congrArg _ (S'.deformationPairHom_app_fst_apply I hJB K y p))).symm
+  ext y p
+  simp [-TopPair.Hom.fst_comp, deformationPairFunctor_obj_comp_fst_apply]
 
 /-- **The map of deformation pairs commutes with the restrictions** of the deformation pairs along
 an inclusion of supports `K ⊆ L`: both composites are induced by the embedding of deformation
@@ -340,16 +323,6 @@ theorem deformationBoundaryEmbedding_deformationBoundaryMap {I I' J J' B : Finse
     rw [coe_deformationBoundaryEmbedding_apply, coe_deformationBoundaryMap_apply,
       coe_deformationBoundaryMap_apply, coe_deformationBoundaryEmbedding_apply]
     exact S.deformationEmbedding_deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p.val 0
-
-/-- An equation between points of `∂ₓD`, read in the ambient space of Tau Ceti's physical boundary
-pair `(∂ₓD, ∂ₓD ∖ Z_K)`, is one in `∂ₓD`, as in
-`TauCeti.ImplicitAtlas.Core.deformationPairFunctor_obj_fst_eq_iff`. -/
-@[simp]
-theorem _root_.TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf_obj_obj_fst_eq_iff
-    (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ)
-    (Y : SingleObj ((α : B) → Γ α)) (a b : 𝒜.deformationBoundary I hJB) :
-    Eq (α := (((𝒜.boundaryPairPresheaf I hJB).obj K).obj Y).fst) a b ↔ a = b :=
-  Iff.rfl
 
 /-- The embedding of physical boundaries maps the complement of `Z_K ∩ ∂ₓD^{𝒜'}` into the
 complement of `Z_K ∩ ∂ₓD^𝒜`. -/

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.GraphNeighbourhoo
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Unfoldable
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
+import SymplecticGeometry.Data.Finset.Image
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameFamily
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.GraphSet
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.OfGraphDatum
@@ -395,9 +396,7 @@ private theorem exists_openPartialHomeomorph_inclusion {S T : Finset (Unfoldable
         ∀ y ∈ e'.source, (e' y).2 = kuranishiSdiff 𝒦[Jfam, β] S T y := by
   let c := Homeomorph.cast (fun A ↦ thickened Jfam g n β A) (map_subtype_map_inclusion h𝒰 T)
   -- The data of `T \ S` correspond to those of the image of `T` minus the image of `S`.
-  let σ : ↥(T \ S) ≃ ↥(T.map (inclusion h𝒰) \ S.map (inclusion h𝒰)) :=
-    ((T \ S).equivMap (inclusion h𝒰)).trans
-      (Equiv.subtypeEquivRight fun _ ↦ by rw [Finset.map_sdiff])
+  let σ := Finset.sdiffMapEquiv (inclusion h𝒰) S T
   -- The first coordinate of the new chart is that of `e`, and its second coordinate at `α` is
   -- that of `e` at `σ α`, by the definitions of the compositions and of `σ`.
   refine ⟨(c.toOpenPartialHomeomorph.trans e).transHomeomorph ((Homeomorph.refl _).prodCongr

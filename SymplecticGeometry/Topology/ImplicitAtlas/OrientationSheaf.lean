@@ -59,7 +59,8 @@ the obstruction spaces in one universe `Type w` (the sheaves of
 `SymplecticGeometry.EquivariantStructure` live over spaces of the universe of `k`):
 
 * `TauCeti.ImplicitAtlas.Core.regZeroSet`: the regular zero set
-  `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, which `Γ_I` maps to itself
+  `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, closed in `X_I^reg`
+  (`TauCeti.ImplicitAtlas.Core.isClosed_regZeroSet`), which `Γ_I` maps to itself
   (`TauCeti.ImplicitAtlas.Core.mapsTo_regLocusAct_regZeroSet`), so that `Γ_I` acts on it
   (`TauCeti.ImplicitAtlas.Core.regZeroSetAct`);
 * `TauCeti.ImplicitAtlas.Core.regZeroSetFootprint`: the footprint map `Z_I → V_I`, onto, open
@@ -180,6 +181,11 @@ def regZeroSet (I : Finset A) : Set (𝒜.regLocus I) :=
 theorem mem_regZeroSet {I : Finset A} {x : 𝒜.regLocus I} :
     x ∈ 𝒜.regZeroSet I ↔ (x : T I) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I :=
   Iff.rfl
+
+/-- The regular zero set `Z_I` is closed in `X_I^reg`: it is the preimage of the zero set of the
+continuous Kuranishi maps `s_α`, `α ∈ I`. -/
+theorem isClosed_regZeroSet (I : Finset A) : IsClosed (𝒜.regZeroSet I) :=
+  (isClosed_kuranishiZeroSet (𝒜.continuous_kuranishi I)).preimage continuous_subtypeVal
 
 /-- The action of `Γ_I` on `X_I^reg` maps the regular zero set `Z_I` to itself. -/
 theorem mapsTo_regLocusAct_regZeroSet (I : Finset A) (g : (α : I) → Γ α) :
@@ -1137,19 +1143,18 @@ theorem regZeroSetSliceOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
   (rfl)
 
 /-- The forward map of `regZeroSetSliceOrientationIso`, as the composite of the forward maps of
-the steps of `regZeroSetSliceOrientationIso_def`. -/
+the steps of `regZeroSetSliceOrientationIso_def`, with the step
+`Sheaf.sheafComposeIhomIsoOfIsoTensor` written as the precomposition with
+`Representation.orientationSplittingKoszulIso`, the inverse of the signed splitting
+`Representation.orientationSplittingKoszul`, followed by the currying
+`Sheaf.sheafComposeIhomTensorIso`. -/
 theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
     (𝒜.regZeroSetSliceOrientationIso k h).hom =
       (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).hom.app _ ≫
-        NatTrans.app (sheafComposeMapIso _
-          (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))
-          (G' := ihom (MonoidalCategory.tensorObj
-            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
-            (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))))
-          (MonoidalClosed.internalHom.mapIso
-            (Representation.orientationSplittingKoszulIso ρ k h).op)).hom _ ≫
+        (sheafCompose_map _
+          (MonoidalClosed.pre (Representation.orientationSplittingKoszulIso ρ k h).hom)).app _ ≫
         (Sheaf.sheafComposeIhomTensorIso
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
           (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))).hom.app _ ≫
@@ -1158,9 +1163,9 @@ theorem regZeroSetSliceOrientationIso_hom {I J : Finset A} (h : I ⊆ J) :
         (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
           (ofHom (𝒜.regZeroSetSliceFootprint h))).inv.app (𝒜.regZeroSetOrientationSheaf k I) := by
-  rw [regZeroSetSliceOrientationIso_def, Sheaf.sheafComposeIhomIsoOfIsoTensor_def]
-  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.symm_symm_eq,
-    NatTrans.comp_app, Category.assoc]
+  rw [regZeroSetSliceOrientationIso_def]
+  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom,
+    Sheaf.sheafComposeIhomIsoOfIsoTensor_hom, Iso.symm_inv, NatTrans.comp_app, Category.assoc]
 
 /-- **The stalks of the isomorphism of twisted orientation sheaves over the interior of the
 slice.** For `I ⊆ J`, let `y` be a point of `W_IJ = regZeroSetSlice h` whose image under the
@@ -1250,7 +1255,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceOrientationIso_hom_
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
   let := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
-  rw [regZeroSetSliceOrientationIso_hom, Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom]
+  rw [regZeroSetSliceOrientationIso_hom]
   -- `erw` here and below: the sheaves of the steps agree with those of the lemmas only up to
   -- unfolding `Functor.comp_obj`, `sheafCompose_obj_obj` and `regZeroSetOrientationSheaf`
   erw [Sheaf.stalkFunctor_map_comp_hom_apply, Sheaf.stalkFunctor_map_comp_hom_apply,

@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.ChartOrientationRestrict
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart.OrientationRestrict
 public import Mathlib.Topology.Sheaves.Functors
 
 /-!

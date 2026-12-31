@@ -219,16 +219,13 @@ theorem exists_locallyConstantSMulEnd_eq (φ : F ⟶ F) :
     refine (IsLocallyConstant.iff_exists_open c).2 fun x ↦ ?_
     obtain ⟨U, hxU, s, hs⟩ :=
       (isLocallyConstantIn_iff_forall_exists_bijective_smul_germ F).1 hF x
-    -- `φ s` and `c x • s` have the same germ at `x`, hence near `x`
-    have h : F.presheaf.germ U x hxU (φ.hom.app (op U) s) =
-        F.presheaf.germ U x hxU (c x • s) := by
-      rw [← TopCat.Presheaf.stalkFunctor_map_germ_apply, hc, map_smul]
-    obtain ⟨W, hxW, iW, jW, hW⟩ := TopCat.Presheaf.germ_eq F.presheaf x hxU hxU _ _ h
-    refine ⟨W, W.isOpen, hxW, fun y hy ↦ (hs y (iW.le hy)).1 ?_⟩
-    have hy := congrArg (F.presheaf.germ W y hy) hW
-    rw [TopCat.Presheaf.germ_res_apply, TopCat.Presheaf.germ_res_apply,
-      ← TopCat.Presheaf.stalkFunctor_map_germ_apply, hc, map_smul] at hy
-    exact hy
+    -- the germ of `φ s` at `y` is `c y • s_y`, so `c` is locally constant on `U`
+    obtain ⟨V, hV, hxV, hVc⟩ := (TopCat.Presheaf.isLocallyConstant_of_germ_eq_smul_germ F.presheaf
+      (fun y hy ↦ (hs y hy).1) (t := φ.hom.app (op U) s) (a := fun y : U ↦ c y)
+      fun y ↦ by rw [← TopCat.Presheaf.stalkFunctor_map_germ_apply, hc]).exists_open ⟨x, hxU⟩
+    refine ⟨Subtype.val '' V, U.isOpen.isOpenMap_subtypeVal V hV, ⟨_, hxV, rfl⟩, ?_⟩
+    rintro _ ⟨y, hy, rfl⟩
+    exact hVc y hy
   refine ⟨⟨c, hlc⟩, ?_⟩
   ext ⟨U⟩ t
   refine TopCat.Presheaf.section_ext F _ _ _ fun x hx ↦ ?_
@@ -291,6 +288,10 @@ theorem coeff_zero : hF.coeff (0 : F ⟶ F) = 0 := by
 theorem coeff_add (φ ψ : F ⟶ F) : hF.coeff (φ + ψ) = hF.coeff φ + hF.coeff ψ := by
   rw [coeff_eq_iff, locallyConstantSMulEnd_add, locallyConstantSMulEnd_coeff,
     locallyConstantSMulEnd_coeff]
+
+@[simp]
+theorem coeff_neg (φ : F ⟶ F) : hF.coeff (-φ) = -hF.coeff φ :=
+  eq_neg_of_add_eq_zero_left (by rw [← coeff_add, neg_add_cancel, coeff_zero])
 
 /-- The coefficient function of a composite is the product of the coefficient functions. -/
 @[simp]

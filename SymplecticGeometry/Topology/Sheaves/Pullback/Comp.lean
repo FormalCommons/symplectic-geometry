@@ -110,7 +110,10 @@ identification (`cancel_mono`).
   `TopCat.Presheaf.stalkPushforward` for `𝟙 Y`, is the identity.
 * `TopCat.Sheaf.stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward`: the
   identification `(f ≫ g)_* F ≅ g_* f_* F` of `TopCat.Sheaf.pushforwardComp` on stalks, followed
-  by the comparison maps of `g` and of `f`, is the comparison map of `f ≫ g`.
+  by the comparison maps of `g` and of `f`, is the comparison map of `f ≫ g`; with it,
+  `TopCat.Sheaf.stalkFunctor_map_pushforward_comp_map_comp_iso_hom` gives
+  `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom` for a pushforward along a
+  composite `f ≫ g` with `f` inducing.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_comp`: associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`, as
   an isomorphism of functors, with its component `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_id_comp` and `TopCat.Sheaf.pullbackCompIsoOfEq_comp_id`: its
@@ -126,7 +129,8 @@ identification (`cancel_mono`).
   `TopCat.Sheaf.pullback_map_eq_inv_app_comp_pullback_map_pullback_map`: the same, solved for
   `f^* g^* φ` and for `h^* φ`.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom`: it respects a change of
-  the second map along an equality.
+  the second map along an equality, and
+  `TopCat.Sheaf.eqToHom_comp_pullbackCompIsoOfEq_hom_app` the same for the first map.
 * `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq`: for maps `h₁` and `h₂` that are
   equal, the inverse of the identification `f^* g^* F ≅ h₁^* F` followed by the identification
   `f^* g^* F ≅ h₂^* F` is the same for every factorization `f ≫ g` of them.
@@ -630,6 +634,31 @@ theorem stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward_assoc
   (whisker_eq _ (Category.assoc _ _ _).symm).trans <| (Category.assoc _ _ _).symm.trans <|
     eq_whisker (stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward f g F x) h
 
+omit [HasLimits A] in
+/-- The form of `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom` for a pushforward
+along a composite `f ≫ g`, with `f : X ⟶ Y` inducing. For an isomorphism `α : f_* F ≅ G'` and a
+morphism of sheaves `S : G ⟶ F` on `X`, the stalk map at `g (f x)` of `(f ≫ g)_* S`, followed by
+the identification `pushforwardComp A f g : (f ≫ g)_* ≅ g_* ∘ f_*` at `F` and by `g_* α`, then by
+the comparison map `TopCat.Presheaf.stalkPushforward` of `g` at `f x`, is the comparison map of
+`f ≫ g` at `x`, followed by the stalk map of `S` at `x` and the stalk isomorphism
+`TopCat.Presheaf.stalkIsoOfPushforwardIso` of `α` at `x`. -/
+theorem stalkFunctor_map_pushforward_comp_map_comp_iso_hom {f : X ⟶ Y}
+    (hf : Topology.IsInducing f) (g : Y ⟶ Z) {F G : X.Sheaf A} {G' : Y.Sheaf A}
+    (α : (pushforward A f).obj F ≅ G') (S : G ⟶ F) (x : X) :
+    (Presheaf.stalkFunctor A (g (f x))).map ((pushforward A (f ≫ g)).map S ≫
+          (pushforwardComp A f g).hom.app F ≫ (pushforward A g).map α.hom).hom ≫
+        G'.presheaf.stalkPushforward A g (f x) =
+      G.presheaf.stalkPushforward A (f ≫ g) x ≫ (Presheaf.stalkFunctor A x).map S.hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso hf ((forget A Y).mapIso α) x).hom := by
+  rw [pushforwardComp_hom_naturality_assoc, ← Functor.map_comp,
+    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  refine (Category.assoc _ _ _).trans ?_
+  rw [pushforward_map]
+  refine (whisker_eq _ (Presheaf.stalkPushforward_naturality g _ (f x))).trans ?_
+  refine (whisker_eq _ (whisker_eq _
+    (stalkFunctor_map_pushforward_map_comp_iso_hom hf α S x))).trans ?_
+  exact stalkFunctor_map_pushforwardComp_hom_app_hom_comp_stalkPushforward_assoc f g G x _
+
 /-- Associativity of `TopCat.Sheaf.pullbackCompIsoOfEq`. For continuous maps `f : W ⟶ X`,
 `g : X ⟶ Y` and `h : Y ⟶ Z` and factorizations `g ≫ h = k`, `f ≫ k = l`, `f ≫ g = m` and
 `m ≫ h = l`, the two isomorphisms `h^* ⋙ g^* ⋙ f^* ≅ l^*` of functors, one through `h^* ⋙ m^*`
@@ -711,6 +740,18 @@ theorem pullbackCompIsoOfEq_inv_app_comp_pullback_map_eqToHom {f : X ⟶ Y} {g g
         (pullback A f).map (eqToHom (congrArg (fun g ↦ (pullback A g).obj F) hg)) =
       (pullbackCompIsoOfEq A (hg ▸ e)).inv.app F := by
   subst hg
+  simp
+
+/-- The identification `f^* g^* F ≅ h^* F` of `TopCat.Sheaf.pullbackCompIsoOfEq` respects a change
+of the first map along an equality `f = f'`: the equality `f^* g^* F = f'^* g^* F` followed by the
+identification for `f' ≫ g = h` is the identification for `f ≫ g = h`. -/
+@[reassoc]
+theorem eqToHom_comp_pullbackCompIsoOfEq_hom_app {f f' : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z}
+    (hf : f = f') (e : f' ≫ g = h) (F : Z.Sheaf A) :
+    eqToHom (congrArg (fun f ↦ (pullback A f).obj ((pullback A g).obj F)) hf) ≫
+        (pullbackCompIsoOfEq A e).hom.app F =
+      (pullbackCompIsoOfEq A (hf ▸ e)).hom.app F := by
+  subst hf
   simp
 
 /-- For two factorizations `f ≫ g` and `f' ≫ g'` of the same map, written once as `h₁` and once
