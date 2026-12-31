@@ -37,6 +37,11 @@ and the transport of isomorphisms of atlases (`TauCeti.ImplicitAtlas.Core.Iso.re
 `TauCeti.ImplicitAtlas.Core.Iso.refl`, `TauCeti.ImplicitAtlas.Core.Iso.symm` and
 `TauCeti.ImplicitAtlas.Core.Iso.trans`.
 
+At equal finite sets of indices `I = I'`, which need not be equal by definition, the strata maps
+agree along the identification of the thickenings by `Homeomorph.cast`
+(`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.stratum_cast`), as isomorphisms built
+from such casts need.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -308,6 +313,19 @@ theorem transport_orderIso (Φ : σ.Iso σ') : (Φ.transport e hbd hbd').orderIs
 end Transport
 
 end Iso
+
+section Cast
+
+variable (σ : 𝒜.CellLikeStratification S dim bdS)
+
+/-- The strata maps of `σ` at equal finite sets of indices `I = I'` agree along the
+identification `Homeomorph.cast T h : X_I ≃ₜ X_I'`. -/
+theorem stratum_cast {I I' : Finset A} (h : I = I') (x : T I) :
+    σ.stratum I' (Homeomorph.cast T h x) = σ.stratum I x := by
+  subst h
+  simp only [Homeomorph.cast_refl, Homeomorph.refl_apply, id_eq]
+
+end Cast
 
 end ImplicitAtlasWithBoundary.CellLikeStratification
 
