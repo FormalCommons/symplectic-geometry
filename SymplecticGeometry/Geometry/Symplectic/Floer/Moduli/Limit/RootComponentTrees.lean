@@ -405,7 +405,7 @@ theorem exists_strictMono_forall_bubbleLevelTree_or_eq_zero_of_notMem {e : M →
                 ∃ c, ιS a (ι a d c) = X) ∨
               R.IsConstRescaledLevel U (φF ∘ (ψ ∘ ψ')) (Sum.elim
                 (fun (_ : Unit) w ↦ ∃ a, P a ∧ (fun ν ↦ y a (χ ν)) = w)
-                fun s : Σ _ : {a // P a}, Σ d, Option (S d).ι ↦
+                fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
                   IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val
                     s.2) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
@@ -635,7 +635,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           (∃ (a : {a // P a}) (d : Fin k), IsAncestor p a.val.val d ∧ ∃ c, ιS a (ι a d c) = X) ∨
           R.IsConstRescaledLevel U φ (Sum.elim
             ((T j z hz).IsLevelOrNeckPoint fun a ν ↦ y a (χ ν))
-            fun s : Σ _ : {a // P a}, Σ d, Option (S d).ι ↦
+            fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
               IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val s.2)
             X) ∧
       ((z.1, Int.fract z.2) ∉ Z j →
@@ -665,7 +665,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
                 ∃ c, ιS a (ι a d c) = X) ∨
               R.IsConstRescaledLevel U φ (Sum.elim
                 (fun (_ : Unit) w ↦ ∃ a, P a ∧ (fun ν ↦ y a (χ ν)) = w)
-                fun s : Σ _ : {a // P a}, Σ d, Option (S d).ι ↦
+                fun s : Σ _ : {a // P a}, MergedTreeSource S ↦
                   IsMergedTreePoint (fun ν ↦ x (χ ν)) p (fun ν ↦ f (χ ν)) g L S u s.1.val.val
                     s.2) X) ∨
         ∀ a ∈ rootComponentsAt p i s₀ t₀ j z,
