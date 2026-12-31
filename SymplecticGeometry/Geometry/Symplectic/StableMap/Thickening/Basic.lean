@@ -312,8 +312,11 @@ variable (u : SmoothNodalMap I M g n β) (p : P) (hu : ∀ z, delbar (Jfam p) u.
 theorem ofDelbarEqZero_toSmoothNodalMap : (ofDelbarEqZero u p hu A d).toSmoothNodalMap = u :=
   (rfl)
 
+-- Stated at the type of the right side: the type of the left side agrees with it only up to
+-- unfolding `ofDelbarEqZero`, so `simp` could not close the `a = a` it leaves at that type.
 @[simp]
-theorem ofDelbarEqZero_u : (ofDelbarEqZero u p hu A d).u = u.u :=
+theorem ofDelbarEqZero_u :
+    @Eq ((Σ i, u.curve.X i) → M) (ofDelbarEqZero u p hu A d).u u.u :=
   (rfl)
 
 @[simp]
@@ -326,8 +329,11 @@ theorem ofDelbarEqZero_e : (ofDelbarEqZero u p hu A d).e = 0 :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is `d α`. -/
+-- Stated at the type of the right side: the type of the left side agrees with it only up to
+-- unfolding `ofDelbarEqZero`, so `simp` could not close the `a = a` it leaves at that type.
 @[simp]
-theorem ofDelbarEqZero_presentation (α : A) : (ofDelbarEqZero u p hu A d).presentation α = d α :=
+theorem ofDelbarEqZero_presentation (α : A) :
+    @Eq (α.val.chart.Presentation u.curve) ((ofDelbarEqZero u p hu A d).presentation α) (d α) :=
   (rfl)
 
 end OfDelbarEqZero
@@ -351,8 +357,10 @@ variable (x : StableMap Jfam g n β) (A : Finset (Datum I M g n))
 theorem ofStableMap_toSmoothNodalMap : (ofStableMap x A d).toSmoothNodalMap = x.toSmoothNodalMap :=
   (rfl)
 
+-- Stated at the type of the right side: the type of the left side agrees with it only up to
+-- unfolding `ofStableMap`, so `simp` could not close the `a = a` it leaves at that type.
 @[simp]
-theorem ofStableMap_u : (ofStableMap x A d).u = x.u :=
+theorem ofStableMap_u : @Eq ((Σ i, x.curve.X i) → M) (ofStableMap x A d).u x.u :=
   (rfl)
 
 @[simp]
@@ -365,8 +373,11 @@ theorem ofStableMap_e : (ofStableMap x A d).e = 0 :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is `d α`. -/
+-- Stated at the type of the right side: the type of the left side agrees with it only up to
+-- unfolding `ofStableMap`, so `simp` could not close the `a = a` it leaves at that type.
 @[simp]
-theorem ofStableMap_presentation (α : A) : (ofStableMap x A d).presentation α = d α :=
+theorem ofStableMap_presentation (α : A) :
+    @Eq (α.val.chart.Presentation x.curve) ((ofStableMap x A d).presentation α) (d α) :=
   (rfl)
 
 end OfStableMap
@@ -1009,8 +1020,11 @@ theorem ofDelbarEqZero_toPresentedMap :
       PresentedMap.ofDelbarEqZero u p hu A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩ :=
   (rfl)
 
+-- Stated at the type of the right side: the type of the left side agrees with it only up to
+-- unfolding `ofDelbarEqZero`, so `simp` could not close the `a = a` it leaves at that type.
 @[simp]
-theorem ofDelbarEqZero_u : (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).u = u.u :=
+theorem ofDelbarEqZero_u :
+    @Eq ((Σ i, u.curve.X i) → M) (ofDelbarEqZero u p hu A hT m' hm₁ hm₂ b φ).u u.u :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is the one given by `m' α`, `b α` and
@@ -1061,8 +1075,11 @@ theorem ofStableMap_toPresentedMap :
       PresentedMap.ofStableMap x A fun α ↦ ⟨m' α, hm₁ α, b α, φ α⟩ :=
   (rfl)
 
+-- Stated at the type of the right side: the type of the left side agrees with it only up to
+-- unfolding `ofStableMap`, so `simp` could not close the `a = a` it leaves at that type.
 @[simp]
-theorem ofStableMap_u : (ofStableMap x A hT m' hm₁ hm₂ b φ).u = x.u :=
+theorem ofStableMap_u :
+    @Eq ((Σ i, x.curve.X i) → M) (ofStableMap x A hT m' hm₁ hm₂ b φ).u x.u :=
   (rfl)
 
 /-- The presentation of the curve at a datum `α` is the one given by `m' α`, `b α` and

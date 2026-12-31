@@ -854,10 +854,13 @@ theorem triangulationCylinderι₀_iso (i : Y.ι) :
   (rfl)
 
 /-- The inverse of the isomorphism of cells of the inclusion at the end `0` fixes each point. -/
+-- The equation is at the type of `x`: at the cell of `Y`, which is that type only by unfolding,
+-- `simp` would rewrite the left side but not close `a = a`.
 @[simp]
 theorem inv_triangulationCylinderι₀_iso_apply (i : Y.ι)
     (x : (triangulationCylinder a).cell ((triangulationCylinderι₀ a).map i)) :
-    inv ((triangulationCylinderι₀ a).iso i) x = (x : Y.cell i) := by
+    @Eq ((triangulationCylinder a).cell ((triangulationCylinderι₀ a).map i))
+      (inv ((triangulationCylinderι₀ a).iso i) x) x := by
   rw [triangulationCylinderι₀_iso]
   exact PLCell.inv_id_apply _ x
 
@@ -887,10 +890,12 @@ theorem orientationEquiv_triangulationCylinderι₁_iso_apply (k : S.ι)
   Iso.orientationEquiv_apply_of_eq_id (triangulationCylinderι₁_iso a k) h z
 
 /-- The inverse of the isomorphism of cells of the inclusion at the end `1` fixes each point. -/
+-- The equation is at the type of `x`, as in `inv_triangulationCylinderι₀_iso_apply`.
 @[simp]
 theorem inv_triangulationCylinderι₁_iso_apply (k : S.ι)
     (x : (triangulationCylinder a).cell ((triangulationCylinderι₁ a).map k)) :
-    inv ((triangulationCylinderι₁ a).iso k) x = (x : S.cell k) := by
+    @Eq ((triangulationCylinder a).cell ((triangulationCylinderι₁ a).map k))
+      (inv ((triangulationCylinderι₁ a).iso k) x) x := by
   rw [triangulationCylinderι₁_iso]
   exact PLCell.inv_id_apply _ x
 

@@ -33,7 +33,9 @@ of the sheaf of `f_* F` with the component on `f⁻¹(K)` of a section of the sh
 form). A section of `f_*` of the sheaf of `F` over `U` is read there as a section of the sheaf of
 `F` over `f⁻¹(U)` through the `eqToHom` of `TopCat.Sheaf.pushforward_obj_obj_obj`, so that both
 sides have the same objects without unfolding the pushforward, and `reassoc` gives their `_assoc`
-forms.
+forms. Followed by the sheaf map of a morphism of K-sheaves `φ : f_* F ⟶ G`, the comparison sends
+the component on any compact `L ⊇ f⁻¹(K)` to the component on `K` of the image, through `φ`
+(`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict`).
 
 Both comparisons are compatible with composition and identities:
 `TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_comp` and
@@ -192,6 +194,29 @@ theorem sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict (F : KSheaf 
     h).symm).trans ?_
   exact ((ObjectProperty.ι _).mapIso
     ((sheafEquivKSheafInversePushforwardIso f hf).app F)).inv_hom_id_app_assoc (op U) _
+
+/-- Let `φ : f_* F ⟶ G` be a morphism of K-sheaves on `Y`. For a section of `f_*` of the sheaf of
+`F` over an open `U ⊆ Y`, that is a section of the sheaf of `F` over `f⁻¹(U)`, its image under
+`sheafEquivKSheafInversePushforwardIso` followed by the morphism of sheaves that `φ` gives has as
+component on a compact `K ⊆ U` the component of the given section on any compact `L ⊆ f⁻¹(U)`
+that contains `f⁻¹(K)`, restricted to `f⁻¹(K)` and followed by `φ` on `K`. The sections are read
+as in `sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict`. -/
+@[reassoc]
+theorem sheafEquivKSheafInversePushforwardIso_hom_app_comp_map_app_kRestrict {F : KSheaf C X}
+    {G : KSheaf C Y} (φ : (KSheaf.pushforward f hf).obj F ⟶ G) (U : Opens Y) (K : Compacts Y)
+    (hK : (K : Set Y) ⊆ U) (L : Compacts X) (hL : (L : Set X) ⊆ (Opens.map f).obj U)
+    (hKL : Compacts.properPreimage hf K ≤ L) :
+    ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F ≫
+        (sheafEquivKSheaf C Y).inverse.map φ).hom.app (op U) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C Y G U) ≫ G.obj.kRestrict U K hK =
+      eqToHom (pushforward_obj_obj_obj f ((sheafEquivKSheaf C X).inverse.obj F) U) ≫
+        eqToHom (sheafEquivKSheaf_inverse_obj_obj_obj C X F ((Opens.map f).obj U)) ≫
+        F.obj.kRestrict ((Opens.map f).obj U) L hL ≫ F.obj.map (homOfLE hKL).op ≫
+        φ.hom.app (op K) := by
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
+    sheafEquivKSheaf_inverse_map_hom_app_comp_kRestrict,
+    sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict_assoc,
+    ← KPresheaf.kRestrict_map _ _ (homOfLE hKL).op hL, Category.assoc]
 
 section Comp
 

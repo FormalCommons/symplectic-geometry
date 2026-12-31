@@ -5,9 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Category.TopCat.Proper
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Iso
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.RestrictPushforward
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Transport
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
+import all TauCeti.Topology.ImplicitAtlas.Boundary.Basic
+import all TauCeti.Topology.ImplicitAtlas.CellLike.Basic
+import all TauCeti.Topology.ImplicitAtlas.Shrinking
 import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Restrict.Iterate
 import SymplecticGeometry.Topology.ImplicitAtlas.Iso
 import TauCeti.Topology.Homeomorph.SetCongr
@@ -20,8 +28,9 @@ Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`
 stratum `(X^≤t, X^<t)`, with thickenings the closed strata `X_I^≤t`, and its boundary atlas
 `(σ.restrictAtlas t).boundaryAtlas` is the implicit atlas on `X^<t` with thickenings the open
 boundary strata `X_I^<t`. Since `s < t`, the closed strata `X_I^≤s` lie in `X_I^<t`. Following
-Pardon (§6.1–6.2), this file cuts them out of the boundary atlas, so that Tau Ceti's maps of
-virtual complexes along subthickenings (`TauCeti.ImplicitAtlas.Core.virtualComplexInclusion`)
+Pardon (§6.1–6.2), this file cuts them out of the boundary atlas, so that the maps of virtual
+complexes along subthickenings (Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplexInclusion` and
+the library's pushforward form `TauCeti.ImplicitAtlas.Core.virtualComplexPushforwardInclusion`)
 apply to them. No new subthickening is needed: the boundary atlas carries the cell-like
 stratification `τ = (σ.restrictCellLikeStratification t).boundaryStratification` by the strata
 below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is the cut.
@@ -31,7 +40,7 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   most `s` (`mem_stratum_boundaryStratification_restrictCellLikeStratification_iff`,
   `mem_baseStratum_boundaryStratification_restrictCellLikeStratification_iff`). Its regular loci
   are the points of `𝒜.regLocus I` of stratum at most `s`, by `simp`; they are the shrinking of
-  regular loci that `virtualComplexInclusion` takes, by
+  regular loci that these maps take, by
   `TauCeti.ImplicitAtlas.Core.isRegLocusShrinking_regLocus`, and shrinking to them gives the
   atlas back (`TauCeti.ImplicitAtlas.Core.restrictRegLocus_regLocus`).
 * `boundaryBaseIicHomeomorph hst`: for `s < t`, the base `X^≤s` of `σ.restrictAtlas s` is
@@ -59,10 +68,41 @@ below `t`, and Tau Ceti's restriction of `τ` to its closed stratum of `s` is th
   `coe_baseStratum_restrictCellLikeStratification` (`CellLike/Restrict/Iterate.lean`).
   With their counterparts for the boundary stratification, they let `simp` reduce membership in
   the thickenings and the base of `restrictAtlasBoundaryIic hst` to an inequality in `S`.
+* `virtualComplexBoundaryIicInclusion hst k hΓ n B`: the map of K-presheaves on `X` from the
+  pushforward along `X^≤s → X` of the virtual complex `C_vir(−; B)` of `σ.restrictAtlas s` to the
+  pushforward along `X^<t → X^≤t → X` of that of the boundary atlas of `σ.restrictAtlas t`, both
+  of virtual dimension `n`. The inclusion `X^≤s → X` factors as the base homeomorphism followed
+  by the inclusions of the base of the cut in `X^<t`, of `X^<t` in `X^≤t` and of `X^≤t` in `X`,
+  and pushforward along the homeomorphism is pullback along its inverse; the natural isomorphism
+  `pushforwardBoundaryIicIso hst` says so for the pushforward functors
+  (`TopCat.KPresheaf.pushforwardEq`, `TopCat.KPresheaf.pushforwardComp`,
+  `TopCat.KPresheaf.pushforwardIsoPullbackSymm`), and `pushforwardBaseBoundaryIso t` splits the
+  pushforward along `X^<t → X^≤t → X` into its two steps. The properness of the composite
+  inclusions is `isProperMap_ofHom_subtypeVal_comp_baseBoundary` and
+  `isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic`. The pullback along the inverse of the
+  homeomorphism is identified with the virtual complex of the transport by
+  `TauCeti.ImplicitAtlas.Core.virtualComplexTransportIso`;
+  `TauCeti.ImplicitAtlas.Core.virtualComplexIso` of `restrictAtlasBoundaryIicIso hst` takes this
+  to the virtual complex of the cut, and the pushforward of
+  `TauCeti.ImplicitAtlas.Core.virtualComplexPushforwardInclusion` maps it to the boundary atlas.
+  `partialVirtualComplexBoundaryIicInclusion` is the same composite for the partial virtual
+  complexes `R_IJ`, and on the top summand `R_BB` the first map is the second
+  followed by the summand `R_BB` of the boundary atlas
+  (`pushforward_map_virtualComplexTopι_comp_virtualComplexBoundaryIicInclusion`). This is the
+  pushforward form of the map that Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplexInclusion`
+  gives in pullback form: the stratum maps need the value at a compact set `K ⊆ X`, not at
+  `K ∩ X^<t`.
+
+The two maps are composites through the cut, which is Tau Ceti's restriction of the boundary
+atlas to a subthickening, with the same regular loci, only by definition. This file therefore
+imports with `import all` the modules of Tau Ceti that define `restrictAtlas`, `boundaryAtlas`,
+`ImplicitAtlas.toImplicitAtlasWithBoundary` and `ImplicitAtlas.Core.restrictRegLocus`. For the same
+reason the composites cannot be stated in a public `_def` lemma; the top-summand lemma is how
+other files use them.
 
 Nothing here needs `dim t = dim s + 1`; that hypothesis enters when the virtual dimension
 `dim t - 1` of the boundary atlas is compared with the virtual dimension `dim s` of
-`σ.restrictAtlas s`.
+`σ.restrictAtlas s`, so the maps above take any common virtual dimension `n`.
 
 ## References
 
@@ -74,7 +114,7 @@ public section
 
 noncomputable section
 
-open Set Topology
+open CategoryTheory Set Topology
 
 universe u
 
@@ -249,6 +289,273 @@ theorem restrictAtlasBoundaryIicIso_thickeningHomeomorph (hst : s < t) (I : Fins
     (σ.restrictAtlasBoundaryIicIso hst).thickeningHomeomorph I =
       σ.boundaryStratumIicHomeomorph hst I :=
   ImplicitAtlas.Core.Iso.ofThickeningHomeomorph_thickeningHomeomorph ..
+
+end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
+
+/-! ### The map of virtual cochain complexes -/
+
+namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S] [Finite S]
+  {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS) {s t : S}
+  (hst : s < t) {C : Type*} [Category C] (k : Type u) [CommRing k]
+  (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (n : ℤ) (B : Finset A)
+
+/-- The inclusion `X^<t → X^≤t → X` of the boundary of the closed stratum of `t` is proper. -/
+theorem isProperMap_ofHom_subtypeVal_comp_baseBoundary (t : S) :
+    IsProperMap ⇑(TopCat.ofHom (ContinuousMap.subtypeVal
+        (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))) ≫
+      TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t))) :=
+  (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal.comp
+    (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal
+
+/-- For `s < t`, the inclusion in `X` of the base of `σ.restrictAtlasBoundaryIic hst`, through
+`X^<t` and `X^≤t`, is proper. -/
+theorem isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic :
+    IsProperMap ⇑(TopCat.ofHom (ContinuousMap.subtypeVal
+        ((σ.restrictCellLikeStratification t).boundaryStratification.baseStratum ⁻¹'
+          Iic ⟨⟨s, hst.le⟩, hst⟩)) ≫
+      (TopCat.ofHom (ContinuousMap.subtypeVal
+          (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))) ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))) :=
+  (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t).comp
+    (isStratification_iff.1
+      (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+      _).isProperMap_ofHom_subtypeVal
+
+/-- **Pushforward from the closed stratum of `s` through the boundary of that of `t`.** For
+`s < t`, pushing a K-presheaf on `X^≤s` forward to `X` is, naturally, pulling it back along the
+inverse of `boundaryBaseIicHomeomorph hst`, pushing it forward to `X^<t`, and pushing that forward
+along `X^<t → X^≤t → X`: the inclusion `X^≤s → X` factors through these maps
+(`TopCat.KPresheaf.pushforwardEq`, `TopCat.KPresheaf.pushforwardComp`), and pushforward along a
+homeomorphism is pullback along its inverse
+(`TopCat.KPresheaf.pushforwardIsoPullbackSymm`). -/
+def pushforwardBoundaryIicIso :
+    TopCat.KPresheaf.pushforward (A := C)
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal ≅
+      TopCat.KPresheaf.pullback (X := TopCat.of _) (Y := TopCat.of _)
+          (TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).symm.toContinuousMap) ⋙
+        TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+            ((σ.restrictCellLikeStratification t).boundaryStratification.baseStratum ⁻¹'
+              Iic ⟨⟨s, hst.le⟩, hst⟩)))
+          (isStratification_iff.1
+            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+            _).isProperMap_ofHom_subtypeVal ⋙
+        TopCat.KPresheaf.pushforward _ (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t) :=
+  TopCat.KPresheaf.pushforwardEq
+      (f' := TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).toContinuousMap ≫
+        (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫ (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫
+          TopCat.ofHom (ContinuousMap.subtypeVal _))))
+      (by ext x; simp) _
+      -- the proof of properness is typed through the functions underlying the composites
+      (by exact (σ.isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic hst).comp
+            (σ.boundaryBaseIicHomeomorph hst).isProperMap) ≪≫
+    (TopCat.KPresheaf.pushforwardComp (σ.boundaryBaseIicHomeomorph hst).isProperMap
+      (σ.isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic hst)).symm ≪≫
+    Functor.isoWhiskerRight (TopCat.KPresheaf.pushforwardIsoPullbackSymm (X := TopCat.of _)
+      (Y := TopCat.of _) (σ.boundaryBaseIicHomeomorph hst)) _ ≪≫
+    Functor.isoWhiskerLeft _ (TopCat.KPresheaf.pushforwardComp _
+      (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t)).symm
+
+/-- `pushforwardBoundaryIicIso` is `TopCat.KPresheaf.pushforwardEq`, then the inverse of
+`TopCat.KPresheaf.pushforwardComp` for the base homeomorphism, then
+`TopCat.KPresheaf.pushforwardIsoPullbackSymm`, then the inverse of
+`TopCat.KPresheaf.pushforwardComp` for the inclusion of the base of the cut in `X^<t`. -/
+theorem pushforwardBoundaryIicIso_def :
+    σ.pushforwardBoundaryIicIso hst (C := C) =
+      TopCat.KPresheaf.pushforwardEq
+          (f' := TopCat.ofHom (σ.boundaryBaseIicHomeomorph hst).toContinuousMap ≫
+            (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫
+              (TopCat.ofHom (ContinuousMap.subtypeVal _) ≫
+                TopCat.ofHom (ContinuousMap.subtypeVal _))))
+          (by ext x; simp) _
+          -- the proof of properness is typed through the functions underlying the composites
+          (by exact (σ.isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic hst).comp
+                (σ.boundaryBaseIicHomeomorph hst).isProperMap) ≪≫
+        (TopCat.KPresheaf.pushforwardComp (σ.boundaryBaseIicHomeomorph hst).isProperMap
+          (σ.isProperMap_ofHom_subtypeVal_comp_boundaryBaseIic hst)).symm ≪≫
+        Functor.isoWhiskerRight (TopCat.KPresheaf.pushforwardIsoPullbackSymm (X := TopCat.of _)
+          (Y := TopCat.of _) (σ.boundaryBaseIicHomeomorph hst)) _ ≪≫
+        Functor.isoWhiskerLeft _ (TopCat.KPresheaf.pushforwardComp _
+          (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t)).symm :=
+  (rfl)
+
+/-- **Pushforward from the boundary of the closed stratum of `t`.** Pushing a K-presheaf on
+`X^<t` forward to `X^≤t` and then to `X` is pushing it forward along `X^<t → X^≤t → X`
+(`TopCat.KPresheaf.pushforwardComp`). -/
+def pushforwardBaseBoundaryIso (t : S) :
+    TopCat.KPresheaf.pushforward (A := C) (TopCat.ofHom (ContinuousMap.subtypeVal
+          (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))))
+        (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal ⋙
+      TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal ≅
+      TopCat.KPresheaf.pushforward _ (σ.isProperMap_ofHom_subtypeVal_comp_baseBoundary t) :=
+  TopCat.KPresheaf.pushforwardComp _ _
+
+/-- `pushforwardBaseBoundaryIso` is `TopCat.KPresheaf.pushforwardComp`. -/
+theorem pushforwardBaseBoundaryIso_def (t : S) :
+    σ.pushforwardBaseBoundaryIso t (C := C) = TopCat.KPresheaf.pushforwardComp _ _ :=
+  (rfl)
+
+/-- **The map of partial virtual complexes from a closed stratum to the boundary of a larger
+one.** For `s < t`, intervals `I ⊆ J ⊆ B` and a virtual dimension `n`, a map of K-presheaves on
+`X` from the pushforward along `X^≤s → X` of the partial virtual complex `R_IJ` of
+`σ.restrictAtlas s` to the pushforward along `X^<t → X^≤t → X` of that of the boundary atlas of
+`σ.restrictAtlas t`. It identifies the first, by `pushforwardBoundaryIicIso hst`, with a
+pushforward of the pullback along the inverse of `boundaryBaseIicHomeomorph hst`, which is the
+partial complex of the transport of `σ.restrictAtlas s`
+(`TauCeti.ImplicitAtlas.Core.partialVirtualComplexTransportIso`), maps this to that of
+`σ.restrictAtlasBoundaryIic hst` by `restrictAtlasBoundaryIicIso hst`, then includes it in the
+boundary atlas (`TauCeti.ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion`), and ends
+with `pushforwardBaseBoundaryIso t`. -/
+noncomputable def partialVirtualComplexBoundaryIicInclusion (I : Finset A) {J : Finset A}
+    (hJB : J ⊆ B) :
+    (TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal).obj
+      ((σ.restrictAtlas s).partialVirtualComplex k n I hJB) ⟶
+    (TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
+      ((TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+          (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))))
+          (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal).obj
+        ((σ.restrictAtlas t).boundaryAtlas.partialVirtualComplex k n I hJB)) :=
+  (σ.pushforwardBoundaryIicIso hst).hom.app _ ≫
+    (TopCat.KPresheaf.pushforward _ _).map
+      ((TopCat.KPresheaf.pushforward _ _).map
+          (((σ.restrictAtlas s).toCore.partialVirtualComplexTransportIso
+              (σ.boundaryBaseIicHomeomorph hst) k n I hJB).inv ≫
+            (ImplicitAtlas.Core.Shrinking.ofIso (σ.restrictAtlasBoundaryIicIso hst)
+              (σ.restrictAtlasBoundaryIicIso_groupEquiv hst)
+              (σ.restrictAtlasBoundaryIicIso_obstructionEquiv hst)).partialVirtualComplexHom
+              k n I hJB) ≫
+        -- `σ.restrictAtlasBoundaryIic hst` is, by definition, Tau Ceti's restriction of the
+        -- boundary atlas to a subthickening, and shrinking it to its own regular loci gives it
+        -- back
+        ImplicitAtlas.Core.partialVirtualComplexPushforwardInclusion
+          (𝒜 := (σ.restrictAtlas t).boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
+          (hC := (σ.restrictCellLikeStratification t).boundaryStratification
+            |>.isSubthickening_preimage_Iic _)
+          (hY := (σ.restrictCellLikeStratification t).boundaryStratification
+            |>.preimage_stratum_empty_Iic _)
+          (σ.restrictAtlasBoundaryIic hst).toCore.isRegLocusShrinking_regLocus
+          (isStratification_iff.1
+            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+            _)
+          k n I hJB) ≫
+    (σ.pushforwardBaseBoundaryIso t).inv.app _
+
+/-- **The map of virtual cochain complexes from a closed stratum to the boundary of a larger
+one.** For `s < t`, a finite set `B` of indices and a virtual dimension `n`, a map of K-presheaves
+on `X` from the pushforward along `X^≤s → X` of `C_vir(−; B)` of `σ.restrictAtlas s` to the
+pushforward along `X^<t → X^≤t → X` of that of the boundary atlas of `σ.restrictAtlas t`, both
+formed with the virtual dimension `n`. It identifies the first, by `pushforwardBoundaryIicIso hst`,
+with a pushforward of the pullback along the inverse of `boundaryBaseIicHomeomorph hst`, which is
+the virtual complex of the transport of `σ.restrictAtlas s`
+(`TauCeti.ImplicitAtlas.Core.virtualComplexTransportIso`), maps this to that of
+`σ.restrictAtlasBoundaryIic hst` by the isomorphism of atlases `restrictAtlasBoundaryIicIso hst`
+(`TauCeti.ImplicitAtlas.Core.virtualComplexIso`), then includes it in the boundary atlas
+(`TauCeti.ImplicitAtlas.Core.virtualComplexPushforwardInclusion`), and ends with
+`pushforwardBaseBoundaryIso t`. -/
+noncomputable def virtualComplexBoundaryIicInclusion :
+    (TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal).obj
+      ((σ.restrictAtlas s).virtualComplex k hΓ n B) ⟶
+    (TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).obj
+      ((TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+          (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))))
+          (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal).obj
+        ((σ.restrictAtlas t).boundaryAtlas.virtualComplex k hΓ n B)) :=
+  (σ.pushforwardBoundaryIicIso hst).hom.app _ ≫
+    (TopCat.KPresheaf.pushforward _ _).map
+      ((TopCat.KPresheaf.pushforward _ _).map
+          (((σ.restrictAtlas s).toCore.virtualComplexTransportIso
+              (σ.boundaryBaseIicHomeomorph hst) k hΓ n B).inv ≫
+            (ImplicitAtlas.Core.virtualComplexIso (σ.restrictAtlasBoundaryIicIso hst)
+              (σ.restrictAtlasBoundaryIicIso_groupEquiv hst)
+              (σ.restrictAtlasBoundaryIicIso_obstructionEquiv hst) k hΓ n B).hom) ≫
+        -- as in `partialVirtualComplexBoundaryIicInclusion`
+        ImplicitAtlas.Core.virtualComplexPushforwardInclusion
+          (𝒜 := (σ.restrictAtlas t).boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
+          (hC := (σ.restrictCellLikeStratification t).boundaryStratification
+            |>.isSubthickening_preimage_Iic _)
+          (hY := (σ.restrictCellLikeStratification t).boundaryStratification
+            |>.preimage_stratum_empty_Iic _)
+          (σ.restrictAtlasBoundaryIic hst).toCore.isRegLocusShrinking_regLocus
+          (isStratification_iff.1
+            (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum
+            _)
+          k hΓ n B) ≫
+    (σ.pushforwardBaseBoundaryIso t).inv.app _
+
+/-- **The map from a closed stratum to the boundary of a larger one restricts to the map of the
+top partial complexes**: on the pushforward of the summand `R_BB` of the virtual complex of
+`σ.restrictAtlas s` (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`), the map
+`virtualComplexBoundaryIicInclusion` is the map of partial virtual complexes
+`partialVirtualComplexBoundaryIicInclusion` at `B ⊆ B ⊆ B`, followed by the pushforward of the
+summand `R_BB` of the virtual complex of the boundary atlas of `σ.restrictAtlas t`. -/
+@[reassoc]
+theorem pushforward_map_virtualComplexTopι_comp_virtualComplexBoundaryIicInclusion :
+    (TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic s)))
+        (isStratification_iff.1 σ.isStratification_baseStratum s).isProperMap_ofHom_subtypeVal).map
+      ((σ.restrictAtlas s).virtualComplexTopι k hΓ n B) ≫
+      σ.virtualComplexBoundaryIicInclusion hst k hΓ n B =
+    σ.partialVirtualComplexBoundaryIicInclusion hst k n B B (subset_refl B) ≫
+    (TopCat.KPresheaf.pushforward
+        (TopCat.ofHom (ContinuousMap.subtypeVal (σ.baseStratum ⁻¹' Iic t)))
+        (isStratification_iff.1 σ.isStratification_baseStratum t).isProperMap_ofHom_subtypeVal).map
+      ((TopCat.KPresheaf.pushforward (TopCat.ofHom (ContinuousMap.subtypeVal
+          (Subtype.val ⁻¹' (σ.baseStratum ⁻¹' Iio t) : Set (σ.baseStratum ⁻¹' Iic t))))
+          (σ.restrictAtlas t).isClosed_baseBoundary.isProperMap_ofHom_subtypeVal).map
+        ((σ.restrictAtlas t).boundaryAtlas.virtualComplexTopι k hΓ n B)) := by
+  have tail := (σ.pushforwardBaseBoundaryIso t).inv.naturality
+    ((σ.restrictAtlas t).boundaryAtlas.virtualComplexTopι k hΓ n B)
+  rw [Functor.comp_map] at tail
+  unfold virtualComplexBoundaryIicInclusion partialVirtualComplexBoundaryIicInclusion
+  rw [NatTrans.naturality_assoc]
+  -- the maps of the right side are typed through objects that are equal to those of `tail` only
+  -- by definition, so they are reassociated and rewritten by unification
+  refine Eq.trans ?_ (Category.assoc _ _ _).symm
+  refine congrArg (_ ≫ ·) ?_
+  refine Eq.trans ?_ (Category.assoc _ _ _).symm
+  refine Eq.trans ?_ (congrArg (_ ≫ ·) tail)
+  refine (Category.assoc _ _ _).symm.trans (Eq.trans ?_ (Category.assoc _ _ _))
+  refine congrArg (· ≫ _) ?_
+  rw [Functor.comp_map, Functor.comp_map, ← Functor.map_comp]
+  -- the two maps are typed through objects that agree only after unfolding, so `rw` does not see
+  -- their composite
+  erw [← Functor.map_comp_assoc]
+  rw [ImplicitAtlas.Core.pullback_map_virtualComplexTopι_comp_virtualComplexTransportIso_inv_assoc,
+    ImplicitAtlas.Core.virtualComplexTopι_comp_virtualComplexIso_hom, ← Category.assoc]
+  -- the top-summand lemma of `virtualComplexPushforwardInclusion`, stated for the cut
+  -- `σ.restrictAtlasBoundaryIic hst`, which is its atlas only by definition, so that it applies
+  -- by unification
+  have key :=
+    ImplicitAtlas.Core.pushforward_map_virtualComplexTopι_comp_virtualComplexPushforwardInclusion
+      (𝒜 := (σ.restrictAtlas t).boundaryAtlas.toImplicitAtlasWithBoundary.toCore)
+      (hC := (σ.restrictCellLikeStratification t).boundaryStratification
+        |>.isSubthickening_preimage_Iic _)
+      (hY := (σ.restrictCellLikeStratification t).boundaryStratification
+        |>.preimage_stratum_empty_Iic _)
+      (σ.restrictAtlasBoundaryIic hst).toCore.isRegLocusShrinking_regLocus
+      (hYc := isStratification_iff.1
+        (σ.restrictCellLikeStratification t).boundaryStratification.isStratification_baseStratum _)
+      (k := k) (hΓ := hΓ) (d := n) B
+  exact (congrArg (TopCat.KPresheaf.pushforward _ _).map ((Functor.map_comp_assoc _ _ _ _).trans
+    ((congrArg (_ ≫ ·) key).trans (Category.assoc _ _ _).symm))).trans (Functor.map_comp _ _ _)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 

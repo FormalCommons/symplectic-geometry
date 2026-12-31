@@ -484,10 +484,13 @@ theorem prodMFSetAssoc_hom_base :
 -- Stated on points, since `prodMFSetAssoc_hom_base` cannot rewrite inside the dependently typed
 -- isomorphisms of cells; a pre-lemma, as `prodBaseProdAssoc_hom_iso_apply` in
 -- `CircleMFSet/Prod/MixedAssoc.lean`.
+-- The equation is at the type of the right side, as in `prodAssoc_hom_base_iso_apply`.
 @[simp↓]
 theorem prodMFSetAssoc_hom_base_iso_apply (p : (Y.base.ι × M.ι) × M'.ι)
     (x : ((Y.base.prod M).prod M').cell p) :
-    (Hom.base (prodMFSetAssoc Y M M').hom).iso p x = (MFSet.prodAssoc Y.base M M').hom.iso p x :=
+    @Eq ((Y.base.prod (M.prod M')).cell ((MFSet.prodAssoc Y.base M M').hom.map p))
+      ((Hom.base (prodMFSetAssoc Y M M').hom).iso p x)
+      ((MFSet.prodAssoc Y.base M M').hom.iso p x) :=
   (rfl)
 
 @[simp]
