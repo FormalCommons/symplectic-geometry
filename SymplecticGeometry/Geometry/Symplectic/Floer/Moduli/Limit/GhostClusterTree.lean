@@ -82,15 +82,14 @@ its limit configuration has two points at distance one.
   centres of every constant level, the points near them at a convergent rescaled position, and the
   points `z a` all tend to the limit point.
 * In the namespace `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`,
-  `tendsto_smul_sub_center_of_isAncestor` and `tendsto_smul_apply_sub_center_of_isAncestor`: in
-  such a tree, points whose rescalings at a constant level below a child `b` of a level `j`
-  converge tend, rescaled at `j`, to the place `T.w b` of `b`; so do the points `z a` of the
-  levels below `b`.
+  `tendsto_smul_sub_center_of_parent_eq_some`, `tendsto_smul_sub_center_of_isAncestor` and
+  `tendsto_smul_apply_sub_center_of_isAncestor`: in such a tree, points whose rescalings at a
+  constant level converge tend, rescaled at its parent, to its place; more generally, points whose
+  rescalings at a constant level below a child `b` of a level `j` converge tend, rescaled at `j`,
+  to the place `T.w b` of `b`; so do the points `z a` of the levels below `b`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`:
   in such a tree, a point near the centres of a constant level, at a convergent rescaled position
-  that is not the place of a child of the level, is eventually none of the points `z a`. The
-  descent from the root along the common ancestors of two levels follows the proof of
-  `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`.
+  that is not the place of a child of the level, is eventually none of the points `z a`.
 
 ## References
 
@@ -672,26 +671,15 @@ theorem eventually_center_add_smul_ne_apply (h : T.IsRescalingTree z q φ e c ε
       (ha : Tendsto (fun ν ↦ (ε j (φ ν))⁻¹ • (z a (φ ν) - c j (φ ν))) atTop (𝓝 u'))
       (hu : u ≠ u') : ∀ᶠ ν in atTop, p ν ≠ z a (φ ν) :=
     (hp.eventually_ne_of_ne ha hu).mono fun ν hν he ↦ hν (by rw [he])
-  -- Go down from the root along the ancestors `y` of `x`, as long as `y` is one of `e a`.
-  suffices key : ∀ y, IsAncestor T.parent y x → IsAncestor T.parent y (e a) →
-      ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ν ≠ z a (φ ν) from
-    key _ (T.isAncestor_root x) (T.isAncestor_root _)
-  intro y hyx
-  induction hyx using IsAncestor.head_induction_on with
-  | refl =>
-    intro hxa
-    obtain ⟨b, hb, hba⟩ := (isAncestor_iff_eq_or_exists_parent_eq_some.1 hxa).resolve_left
-      fun hxa' ↦ hx ⟨a, hxa'.symm⟩
-    exact hsep hpx (h.tendsto_smul_apply_sub_center_of_isAncestor hb hba) (hw' b hb).symm
-  | @head y b hb hbx ih =>
-    intro hya
-    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hya with hya' | ⟨b', hb', hb'a⟩
-    · exact (h.parent_ne_some_apply a b (hya' ▸ hb)).elim
-    · rcases eq_or_ne b b' with rfl | hbb
-      · exact ih hb'a
-      · exact hsep (h.tendsto_smul_sub_center_of_isAncestor hb hbx hx hpx)
-          (h.tendsto_smul_apply_sub_center_of_isAncestor hb' hb'a)
-          fun hbb' ↦ hbb (T.injOn_w y hb hb' hbb')
+  -- Compare `x` and `e a` at their lowest common ancestor.
+  rcases IsAncestor.eq_or_exists_of_isAncestor (T.isAncestor_root x) (T.isAncestor_root (e a))
+    with hxa | ⟨b, hb, hba⟩ | ⟨b, hb, -⟩ | ⟨y, b, b', hb, hb', hbb, hbx, hb'a⟩
+  · exact (hx ⟨a, hxa.symm⟩).elim
+  · exact hsep hpx (h.tendsto_smul_apply_sub_center_of_isAncestor hb hba) (hw' b hb).symm
+  · exact (h.parent_ne_some_apply a b hb).elim
+  · exact hsep (h.tendsto_smul_sub_center_of_isAncestor hb hbx hx hpx)
+      (h.tendsto_smul_apply_sub_center_of_isAncestor hb' hb'a)
+      fun hbb' ↦ hbb (T.injOn_w y hb hb' hbb')
 
 end IsRescalingTree
 
