@@ -8,6 +8,7 @@ module
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Collapse
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Logic.Equiv.Basic
 
 /-!
 # Crossings in a collapse of a Serre graph
@@ -267,8 +268,8 @@ theorem collapse_equivV_collapseVertex (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE 
 theorem collapse_equivV_symm_collapseVertex (φ : Γ.Iso Δ) (hφ : ∀ e, φ.equivE e ∈ T ↔ e ∈ S)
     (b : Δ.V) :
     (φ.collapse hS hT hφ).equivV.symm (Δ.collapseVertex T hT b) =
-      Γ.collapseVertex S hS (φ.equivV.symm b) := by
-  rw [Equiv.symm_apply_eq, collapse_equivV_collapseVertex, Equiv.apply_symm_apply]
+      Γ.collapseVertex S hS (φ.equivV.symm b) :=
+  (Equiv.symm_apply_comm_of_apply_comm _ _ (by simp) b).symm
 
 /-- The induced isomorphism of collapses acts on the remaining darts as `φ.equivE`. -/
 @[simp]
