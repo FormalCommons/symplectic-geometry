@@ -16,7 +16,9 @@ For a set `s`, `MeasureTheory.Lp.restrictSeminorm 𝕜 s` is the seminorm on `Lp
 `f` to the norm of its restriction to `s`, that is, to the `Lᵖ` norm of `f` for `μ.restrict s`
 (`MeasureTheory.Lp.restrictSeminorm_eq_eLpNorm`). It is the norm composed with Mathlib's
 restriction map `MeasureTheory.LpToLpRestrictCLM`. It depends only on the values of its argument
-almost everywhere on `s` (`MeasureTheory.Lp.restrictSeminorm_congr`), and is at most the norm
+almost everywhere on `s` (`MeasureTheory.Lp.restrictSeminorm_congr`, and
+`MeasureTheory.Lp.restrictSeminorm_eq_of_ae_eq` for two elements that agree there with one
+function), and is at most the norm
 (`MeasureTheory.Lp.restrictSeminorm_le_norm`).
 -/
 
@@ -57,6 +59,13 @@ agree almost everywhere on `s` have the same seminorm. -/
 theorem restrictSeminorm_congr {s : Set α} {f f' : Lp F p μ} (h : f =ᵐ[μ.restrict s] f') :
     restrictSeminorm 𝕜 s f = restrictSeminorm 𝕜 s f' := by
   rw [restrictSeminorm_eq_eLpNorm_of_ae_eq 𝕜 h, restrictSeminorm_eq_eLpNorm]
+
+/-- Two elements of `Lp F p μ` that agree almost everywhere on `s` with one function `φ` have the
+same `Lᵖ` seminorm on `s`. -/
+theorem restrictSeminorm_eq_of_ae_eq {s : Set α} {f f' : Lp F p μ} {φ : α → F}
+    (hf : ∀ᵐ x ∂μ.restrict s, f x = φ x) (hf' : ∀ᵐ x ∂μ.restrict s, f' x = φ x) :
+    restrictSeminorm 𝕜 s f = restrictSeminorm 𝕜 s f' :=
+  restrictSeminorm_congr 𝕜 (Filter.EventuallyEq.trans hf (Filter.EventuallyEq.symm hf'))
 
 /-- The `Lᵖ` seminorm on a set is at most the `Lᵖ` norm. -/
 theorem restrictSeminorm_le_norm (s : Set α) (f : Lp F p μ) : restrictSeminorm 𝕜 s f ≤ ‖f‖ :=
