@@ -86,6 +86,13 @@ theorem lipschitzWith_cutoffDisplacement {L : ℝ≥0} (hL : LipschitzWith L χ)
   refine LipschitzWith.fun_sum fun i _ ↦ ?_
   simpa using (hL.comp (IsometryEquiv.subRight (a i)).isometry.lipschitzWith).smul_const (d i)
 
+/-- The displacement field is bounded by `Σ i, ‖d i‖`. -/
+theorem norm_cutoffDisplacement_le (z : E) : ‖cutoffDisplacement χ a d z‖ ≤ ∑ i, ‖d i‖ := by
+  rw [cutoffDisplacement_apply]
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+  rw [norm_smul, Real.norm_of_nonneg (χ.nonneg' _)]
+  exact mul_le_of_le_one_left (norm_nonneg _) (χ.le_one)
+
 /-- Under the smallness condition `L * Σ i, ‖d i‖ < 1 / 2`, the displacement field is
 `2⁻¹`-Lipschitz. -/
 theorem lipschitzWith_inv_two_cutoffDisplacement {L : ℝ≥0} (hL : LipschitzWith L χ)
@@ -202,6 +209,13 @@ theorem cutoffTranslation_eventuallyEq_id {p : E} (hp : p ∉ ⋃ i, closedBall 
     cutoffTranslation χ a d hL hd hn =ᶠ[𝓝 p] id := by
   filter_upwards [cutoffDisplacement_eventuallyEq_zero (d := d) hp] with z hz
   rw [cutoffTranslation_apply, hz, Pi.zero_apply, add_zero, id]
+
+/-- The inverse `ψ` of the cut-off translation satisfies
+`ψ z + cutoffDisplacement χ a d (ψ z) = z`. -/
+theorem cutoffTranslation_symm_add_cutoffDisplacement (z : E) :
+    (cutoffTranslation χ a d hL hd hn).symm z +
+      cutoffDisplacement χ a d ((cutoffTranslation χ a d hL hd hn).symm z) = z := by
+  rw [← cutoffTranslation_apply (a := a) hL hd hn, Diffeomorph.apply_symm_apply]
 
 /-- The inverse of the cut-off translation is the translation by `-d i` on the closed ball of
 radius `χ.rIn` about `a i + d i`. -/

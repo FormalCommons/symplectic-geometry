@@ -69,11 +69,11 @@ theorem actionHom_apply (g : M) (y : Y) : actionHom ρ g y = ρ g y :=
 
 theorem actionHom_one : actionHom ρ 1 = 𝟙 Y := by
   ext y
-  simp [actionHom]
+  simp
 
 theorem actionHom_mul (g h : M) : actionHom ρ (g * h) = actionHom ρ h ≫ actionHom ρ g := by
   ext y
-  simp [actionHom]
+  simp
 
 theorem map_actionHom_one_obj (V : Opens Y) : (Opens.map (actionHom ρ 1)).obj V = V := by
   rw [actionHom_one]
@@ -87,7 +87,7 @@ theorem map_actionHom_mul_obj (g h : M) (V : Opens Y) :
 
 theorem actionHom_eq_id {g : M} (h : ρ g = 1) : actionHom ρ g = 𝟙 Y := by
   ext y
-  simp [actionHom, h]
+  simp [h]
 
 /-- For `g` with `ρ g = 1`, the preimage under `ρ g` of an open set is the open set itself. -/
 theorem map_actionHom_obj_of_eq_one {g : M} (h : ρ g = 1) (V : Opens Y) :
