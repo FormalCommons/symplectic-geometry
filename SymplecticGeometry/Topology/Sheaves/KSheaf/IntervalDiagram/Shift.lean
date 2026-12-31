@@ -69,16 +69,8 @@ def intervalDiagramRestrictionShiftIso :
     intervalDiagramRestriction
         (D ⋙ (Functor.whiskeringRight _ _ _).obj (shiftFunctor (CochainComplex C ℤ) (-n))) N' ≅
       intervalDiagramRestriction D N :=
-  NatIso.ofComponents
-    (fun K ↦ NatIso.ofComponents
-      (fun x ↦ (CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso C n h).app
-        ((D.obj x).obj K))
-      (fun u ↦
-        (CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso C n h).hom.naturality
-          ((D.map u).app K)))
-    (fun u ↦ NatTrans.ext <| funext fun x ↦
-      (CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso C n h).hom.naturality
-        ((D.obj x).map u))
+  (flipFunctor _ _ _).mapIso (Functor.isoWhiskerLeft D ((Functor.whiskeringRight _ _ _).mapIso
+    (CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso C n h)))
 
 /-- The component of the comparison at a compact set `K` and an interval `I` is the comparison of
 the restrictions of `D[I](K)⟦-n⟧` and of `D[I](K)`. -/
@@ -87,6 +79,16 @@ theorem intervalDiagramRestrictionShiftIso_hom_app_app (K : (Compacts X)ᵒᵖ)
     (x : (NonemptyInterval S)ᵒᵖ) :
     ((intervalDiagramRestrictionShiftIso D n h).hom.app K).app x =
       (CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso C n h).hom.app
+        ((D.obj x).obj K) :=
+  (rfl)
+
+/-- The component of the inverse comparison at a compact set `K` and an interval `I` is the
+inverse comparison of the restrictions of `D[I](K)⟦-n⟧` and of `D[I](K)`. -/
+@[simp]
+theorem intervalDiagramRestrictionShiftIso_inv_app_app (K : (Compacts X)ᵒᵖ)
+    (x : (NonemptyInterval S)ᵒᵖ) :
+    ((intervalDiagramRestrictionShiftIso D n h).inv.app K).app x =
+      (CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso C n h).inv.app
         ((D.obj x).obj K) :=
   (rfl)
 
@@ -140,11 +142,46 @@ theorem intervalDiagramTotalShiftIso_hom_app (K : (Compacts X)ᵒᵖ) :
             ((intervalDiagramRestriction D N).obj K).total) :=
   (rfl)
 
+/-- On a compact set `K`, the inverse isomorphism is `(-1)^(n * N')` times the inverse of the
+comparison `CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift`, followed by the extension along
+`embeddingUpIntLE N'` of the map of flag totals induced by the inverse of
+`intervalDiagramRestrictionShiftIso`. -/
+theorem intervalDiagramTotalShiftIso_inv_app (K : (Compacts X)ᵒᵖ) :
+    (intervalDiagramTotalShiftIso D n h).inv.app K =
+      (n * N').negOnePow •
+          (CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift C (-n) (n := N) (n' := N')
+            (by omega)).inv.app
+            ((intervalDiagramRestriction D N).obj K).total ≫
+        HomologicalComplex.extendMap
+          (IntervalDiagram.totalMap ((intervalDiagramRestrictionShiftIso D n h).inv.app K))
+          (embeddingUpIntLE N') := by
+  have e : (HomologicalComplex.extendMap
+        (IntervalDiagram.totalMap ((intervalDiagramRestrictionShiftIso D n h).hom.app K))
+        (embeddingUpIntLE N') ≫
+      ((n * N').negOnePow •
+        (CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift C (-n) (n := N) (n' := N')
+          (by omega)).hom.app ((intervalDiagramRestriction D N).obj K).total)) ≫
+      ((n * N').negOnePow •
+          (CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift C (-n) (n := N) (n' := N')
+            (by omega)).inv.app ((intervalDiagramRestriction D N).obj K).total ≫
+        HomologicalComplex.extendMap
+          (IntervalDiagram.totalMap ((intervalDiagramRestrictionShiftIso D n h).inv.app K))
+          (embeddingUpIntLE N')) = 𝟙 _ := by
+    simp only [Category.assoc, Linear.comp_units_smul, Linear.units_smul_comp, smul_smul,
+      Int.units_mul_self, one_smul, Iso.hom_inv_id_app_assoc, ← HomologicalComplex.extendMap_comp,
+      ← IntervalDiagram.totalMap_comp, ← NatTrans.comp_app, Iso.hom_inv_id, NatTrans.id_app,
+      IntervalDiagram.totalMap_id, HomologicalComplex.extendMap_id]
+  -- `e` is the identity `hom ≫ inv = 𝟙` on `K`, with `intervalDiagramTotalShiftIso_hom_app` for
+  -- `hom`, stated between the unfolded objects so that `simp` can cancel; the folded objects of
+  -- `intervalDiagramTotal` agree with them by definition.
+  exact Iso.inv_ext (f := (intervalDiagramTotalShiftIso D n h).app K) e
+
 /-- **The isomorphism in each degree.** In the cochain degree `q = N' - i`, the isomorphism on a
 compact set `K` is `(-1)^(n * (q - N'))` times the composite of the identification of the term of
 degree `q` with the term of chain degree `i` of the flag total of the shifted diagram, the map of
-flag totals induced by `intervalDiagramRestrictionShiftIso` in chain degree `i`, and the
-identification with the term of degree `q - n` of the flag total of `D`. -/
+flag totals induced by `intervalDiagramRestrictionShiftIso` in chain degree `i`, the
+identification with the term of degree `q - n` of the flag total of `D`, and the identification of
+that term with the term of degree `q` of its shift by `-n`. -/
 theorem intervalDiagramTotalShiftIso_hom_app_f (K : (Compacts X)ᵒᵖ) {i : ℕ} {q : ℤ}
     (hq : (embeddingUpIntLE N').f i = q) (hq' : (embeddingUpIntLE N).f i = q + -n) :
     ((intervalDiagramTotalShiftIso D n h).hom.app K).f q =
@@ -152,22 +189,56 @@ theorem intervalDiagramTotalShiftIso_hom_app_f (K : (Compacts X)ᵒᵖ) {i : ℕ
         ((((intervalDiagramRestriction (D ⋙ (Functor.whiskeringRight _ _ _).obj
             (shiftFunctor (CochainComplex C ℤ) (-n))) N').obj K).total.extendXIso _ hq).hom ≫
           (IntervalDiagram.totalMap ((intervalDiagramRestrictionShiftIso D n h).hom.app K)).f i ≫
-          (((intervalDiagramRestriction D N).obj K).total.extendXIso _ hq').inv) := by
+          (((intervalDiagramRestriction D N).obj K).total.extendXIso _ hq').inv ≫
+          (CochainComplex.shiftFunctorObjXIso
+            (((intervalDiagramRestriction D N).obj K).total.extend (embeddingUpIntLE N)) (-n) q _
+              rfl).inv) := by
   have hsign : (n * (q - N')).negOnePow = (n * N').negOnePow * (q * -n).negOnePow :=
     (negOnePow_mul_negOnePow_of_even ⟨n * N' - n * q, by ring⟩).symm
   rw [intervalDiagramTotalShiftIso_hom_app, HomologicalComplex.comp_f,
     HomologicalComplex.units_smul_f_apply, HomologicalComplex.extendMap_f _ _ hq,
     CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift_hom_app_f _ _ _ _ hq hq', hsign,
     mul_smul]
-  simp only [Linear.comp_units_smul, Category.assoc, Iso.inv_hom_id_assoc]
-  -- The left side is typed with the term of degree `q` of the shifted flag total, which is by
-  -- definition the term of degree `q + -n` of the flag total of `D`.
+  simp only [CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_inv,
+    Category.comp_id, Linear.comp_units_smul, Category.assoc, Iso.inv_hom_id_assoc]
+  -- Tau Ceti's `extendFunctorEmbeddingUpIntLEIsoShift_hom_app_f` types its right side through the
+  -- term of degree `q + -n` of the unshifted extension, which is by definition the term of degree
+  -- `q` of its shift; the two sides are now equal up to that unfolding.
+  rfl
+
+/-- **The inverse isomorphism in each degree.** In the cochain degree `q = N' - i`, the inverse
+isomorphism on a compact set `K` is `(-1)^(n * (q - N'))` times the composite of the inverses of the
+identifications in `intervalDiagramTotalShiftIso_hom_app_f` and the map of flag totals induced by
+the inverse of `intervalDiagramRestrictionShiftIso` in chain degree `i`. -/
+theorem intervalDiagramTotalShiftIso_inv_app_f (K : (Compacts X)ᵒᵖ) {i : ℕ} {q : ℤ}
+    (hq : (embeddingUpIntLE N').f i = q) (hq' : (embeddingUpIntLE N).f i = q + -n) :
+    ((intervalDiagramTotalShiftIso D n h).inv.app K).f q =
+      (n * (q - N')).negOnePow •
+        ((CochainComplex.shiftFunctorObjXIso
+            (((intervalDiagramRestriction D N).obj K).total.extend (embeddingUpIntLE N)) (-n) q _
+              rfl).hom ≫
+          (((intervalDiagramRestriction D N).obj K).total.extendXIso _ hq').hom ≫
+          (IntervalDiagram.totalMap ((intervalDiagramRestrictionShiftIso D n h).inv.app K)).f i ≫
+          (((intervalDiagramRestriction (D ⋙ (Functor.whiskeringRight _ _ _).obj
+            (shiftFunctor (CochainComplex C ℤ) (-n))) N').obj K).total.extendXIso _ hq).inv) := by
+  have hsign : (n * (q - N')).negOnePow = (n * N').negOnePow * (q * -n).negOnePow :=
+    (negOnePow_mul_negOnePow_of_even ⟨n * N' - n * q, by ring⟩).symm
+  rw [intervalDiagramTotalShiftIso_inv_app, HomologicalComplex.units_smul_f_apply,
+    HomologicalComplex.comp_f, HomologicalComplex.extendMap_f _ _ hq,
+    CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift_inv_app_f _ _ _ _ hq hq', hsign,
+    mul_smul]
+  simp only [Linear.units_smul_comp, Category.assoc, Iso.inv_hom_id_assoc]
+  -- The two sides agree up to the unfolding of the term of degree `q` of the flag total of the
+  -- shifted diagram, as in `intervalDiagramTotalShiftIso_hom_app_f`.
   rfl
 
 /-- **The isomorphism on the summand of a flag.** For a flag `s` with `p + 1` vertices and
 `p + j = i`, the isomorphism in the cochain degree `q = N' - i`, on the summand of `s` in chain
-degree `j`, is `(-1)^(n * p)` times the identification `D[s](K)^(N' - j - n) = D[s](K)^(N - j)`
-followed by the inclusion of the summand of `s` in the flag total of `D`. -/
+degree `j`, is `(-1)^(n * p)` times the identification of the term of `D[s](K)⟦-n⟧` in degree
+`N' - j` with the term of `D[s](K)` in degree `N - j`, followed by the inclusion of the summand of
+`s` in the flag total of `D` and the identification of the term of degree `q - n` of that total
+with the term of degree `q` of its shift by `-n`. -/
+@[reassoc]
 theorem flagComplexι_f_ιTotal_comp_intervalDiagramTotalShiftIso_hom_app_f (K : (Compacts X)ᵒᵖ)
     {p j i : ℕ} {s : Finset (LinearExtension S)} (hs : IntervalDiagram.IsFlag s)
     (hp : s.card = p + 1) (hi : p + j = i) {q : ℤ} (hq : (embeddingUpIntLE N').f i = q)
@@ -178,34 +249,50 @@ theorem flagComplexι_f_ιTotal_comp_intervalDiagramTotalShiftIso_hom_app_f (K :
       (((intervalDiagramRestriction (D ⋙ (Functor.whiskeringRight _ _ _).obj
         (shiftFunctor (CochainComplex C ℤ) (-n))) N').obj K).total.extendXIso _ hq).inv ≫
       ((intervalDiagramTotalShiftIso D n h).hom.app K).f q =
-    (n * p).negOnePow • ((((D.obj (op (IntervalDiagram.flagInterval hs))).obj K).XIsoOfEq
-        (show N' - (j : ℤ) + -n = N - j by omega)).hom ≫
-      (((intervalDiagramRestriction D N).obj K).flagComplexι hs hp).f j ≫
-      HomologicalComplex₂.ιTotal _ (down ℕ) p j i hi ≫
-      (((intervalDiagramRestriction D N).obj K).total.extendXIso _ hq').inv) := by
+    (n * p).negOnePow •
+      (((((D.obj (op (IntervalDiagram.flagInterval hs))).obj K)⟦-n⟧).restrictionXIso
+          (embeddingUpIntLE N') (embeddingUpIntLE_f N' j)).hom ≫
+        (((D.obj (op (IntervalDiagram.flagInterval hs))).obj K).shiftFunctorObjXIso (-n) _
+          (N - j) (by omega)).hom ≫
+        (((D.obj (op (IntervalDiagram.flagInterval hs))).obj K).restrictionXIso
+          (embeddingUpIntLE N) (embeddingUpIntLE_f N j)).inv ≫
+        (((intervalDiagramRestriction D N).obj K).flagComplexι hs hp).f j ≫
+        HomologicalComplex₂.ιTotal _ (down ℕ) p j i hi ≫
+        (((intervalDiagramRestriction D N).obj K).total.extendXIso _ hq').inv ≫
+        (CochainComplex.shiftFunctorObjXIso
+          (((intervalDiagramRestriction D N).obj K).total.extend (embeddingUpIntLE N)) (-n) q _
+            rfl).inv) := by
   -- On the summand of `s`, the map of totals is the component of the comparison of the values.
   have key : (((intervalDiagramRestriction (D ⋙ (Functor.whiskeringRight _ _ _).obj
         (shiftFunctor (CochainComplex C ℤ) (-n))) N').obj K).flagComplexι hs hp).f j ≫
       HomologicalComplex₂.ιTotal _ (down ℕ) p j i hi ≫
       (IntervalDiagram.totalMap ((intervalDiagramRestrictionShiftIso D n h).hom.app K)).f i =
-    (n * j).negOnePow • ((((D.obj (op (IntervalDiagram.flagInterval hs))).obj K).XIsoOfEq
-        (show N' - (j : ℤ) + -n = N - j by omega)).hom ≫
-      (((intervalDiagramRestriction D N).obj K).flagComplexι hs hp).f j ≫
-      HomologicalComplex₂.ιTotal _ (down ℕ) p j i hi) := by
+    (n * j).negOnePow •
+      ((((((D.obj (op (IntervalDiagram.flagInterval hs))).obj K)⟦-n⟧).restrictionXIso
+          (embeddingUpIntLE N') (embeddingUpIntLE_f N' j)).hom ≫
+        (((D.obj (op (IntervalDiagram.flagInterval hs))).obj K).shiftFunctorObjXIso (-n) _
+          (N - j) (by omega)).hom ≫
+        (((D.obj (op (IntervalDiagram.flagInterval hs))).obj K).restrictionXIso
+          (embeddingUpIntLE N) (embeddingUpIntLE_f N j)).inv) ≫
+        (((intervalDiagramRestriction D N).obj K).flagComplexι hs hp).f j ≫
+        HomologicalComplex₂.ιTotal _ (down ℕ) p j i hi) := by
     rw [IntervalDiagram.ιTotal_totalMap, ← HomologicalComplex.comp_f_assoc,
       IntervalDiagram.flagComplexι_flagComplexMap_f, HomologicalComplex.comp_f, Category.assoc,
       intervalDiagramRestrictionShiftIso_hom_app_app,
       CochainComplex.shiftFunctorCompRestrictionFunctorEmbeddingUpIntLEIso_hom_app_f]
-    -- The sign is pulled out of a composite typed through the restricted values of the shifted
-    -- diagram, which are by definition the shifted values; `rw` cannot see this.
+    -- The composite starts at a value of the restricted shifted diagram, which is by definition
+    -- the restriction of the shifted value, so `rw` does not match the sign there.
     exact Linear.units_smul_comp _ _ _
-  -- The composites are taken between objects that the two sides write differently, so the
-  -- signs are collected in a statement about arbitrary objects first.
-  have gen : ∀ {P M M₂ M₃ T T' E E' : C} (a : P ⟶ M) (b : M ⟶ T') (c : E' ≅ T')
-      (g : T' ⟶ T) (d : E ≅ T) (x : P ⟶ M₂) (a' : M₂ ⟶ M₃) (b' : M₃ ⟶ T) (u v : ℤˣ),
-      a ≫ b ≫ g = v • (x ≫ a' ≫ b') →
-      a ≫ b ≫ c.inv ≫ (u • (c.hom ≫ g ≫ d.inv)) = (u * v) • (x ≫ a' ≫ b' ≫ d.inv) := by
-    intro P M M₂ M₃ T T' E E' a b c g d x a' b' u v hab
+  -- The left side is typed through the folded objects of the flag totals, which agree with the
+  -- unfolded objects of `key` and of the right side only by definition, so the signs are
+  -- collected in a statement about arbitrary objects first.
+  have gen : ∀ {P P₁ P₂ M M₂ M₃ T T' E E' Z : C} (a : P ⟶ M) (b : M ⟶ T') (c : E' ≅ T')
+      (g : T' ⟶ T) (d : E ≅ T) (s : E ⟶ Z) (x₁ : P ⟶ P₁) (x₂ : P₁ ⟶ P₂) (x₃ : P₂ ⟶ M₂)
+      (a' : M₂ ⟶ M₃) (b' : M₃ ⟶ T) (u v : ℤˣ),
+      a ≫ b ≫ g = v • ((x₁ ≫ x₂ ≫ x₃) ≫ a' ≫ b') →
+      a ≫ b ≫ c.inv ≫ (u • (c.hom ≫ g ≫ d.inv ≫ s)) =
+        (u * v) • (x₁ ≫ x₂ ≫ x₃ ≫ a' ≫ b' ≫ d.inv ≫ s) := by
+    intro P P₁ P₂ M M₂ M₃ T T' E E' Z a b c g d s x₁ x₂ x₃ a' b' u v hab
     simp only [Linear.comp_units_smul, Iso.inv_hom_id_assoc, reassoc_of% hab,
       Linear.units_smul_comp, Category.assoc, mul_smul]
   have hq₀ : q = N' - p - j := by
@@ -215,7 +302,7 @@ theorem flagComplexι_f_ιTotal_comp_intervalDiagramTotalShiftIso_hom_app_f (K :
   have hsign : (n * (q - N')).negOnePow * (n * j).negOnePow = (n * p).negOnePow :=
     negOnePow_mul_negOnePow_of_even ⟨-(n * p), by rw [hq₀]; ring⟩
   rw [intervalDiagramTotalShiftIso_hom_app_f D n h K hq hq', ← hsign]
-  exact gen _ _ _ _ _ _ _ _ _ _ key
+  exact gen _ _ _ _ _ _ _ _ _ _ _ _ _ key
 
 variable {D} in
 /-- **Naturality in the diagram.** For a map `φ : D ⟶ D'`, the isomorphism carries the map of flag
@@ -250,6 +337,7 @@ diagram `D` pushed forward along `f`, followed by the shift of the identificatio
 of the pushed-forward diagram with the pushforward of the flag total
 (`intervalDiagramTotalPushforwardIso`), is that identification for the shifted diagram followed by
 the pushforward of the isomorphism for `D`. -/
+@[reassoc]
 theorem intervalDiagramTotalShiftIso_hom_comp_whiskerRight_intervalDiagramTotalPushforwardIso_hom
     {Y : TopCat.{w}} (f : X ⟶ Y) (pf : IsProperMap f) :
     (intervalDiagramTotalShiftIso (D ⋙ pushforward f pf) n h).hom ≫
