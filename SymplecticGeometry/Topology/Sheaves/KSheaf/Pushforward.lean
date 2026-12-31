@@ -107,12 +107,10 @@ pushforwards along `f` and along `f'` agree, through the maps of `P` between its
 equal compact sets `f⁻¹(K) = f'⁻¹(K)`. -/
 def pushforwardEq {f f' : X ⟶ Y} (h : f = f') (pf : IsProperMap f) (pf' : IsProperMap f') :
     pushforward (A := A) f pf ≅ pushforward f' pf' :=
-  NatIso.ofComponents
-    (fun P ↦ NatIso.ofComponents (fun K ↦ P.mapIso (eqToIso (by subst h; rfl)))
-      -- the morphisms of the category of compact sets are unique
-      fun _ ↦ (P.map_comp _ _).symm.trans ((congrArg P.map (Subsingleton.elim _ _)).trans
-        (P.map_comp _ _)))
-    fun φ ↦ NatTrans.ext <| funext fun _ ↦ (φ.naturality _).symm
+  -- both pushforwards are precomposition, so an isomorphism of the functors on compact sets,
+  -- whose morphisms are unique, gives this one
+  (Functor.whiskeringLeft _ _ A).mapIso
+    (NatIso.ofComponents (fun _ ↦ eqToIso (by subst h; rfl)) fun _ ↦ Subsingleton.elim _ _)
 
 /-- The component of `pushforwardEq` at `P` and `K` is the map of `P` from its value at
 `f⁻¹(K)` to its value at `f'⁻¹(K)`. -/
@@ -144,13 +142,11 @@ back along `e.symm`: on a compact `K ⊆ Y` the two take the values of `P` at th
 def pushforwardIsoPullbackSymm (e : X ≃ₜ Y) :
     pushforward (A := A) (ofHom e.toContinuousMap) e.isProperMap ≅
       pullback (ofHom e.symm.toContinuousMap) :=
-  NatIso.ofComponents
-    (fun P ↦ NatIso.ofComponents
-      (fun K ↦ P.mapIso (eqToIso (congrArg op (Compacts.properPreimage_eq_map_symm e K.unop))))
-      -- the morphisms of the category of compact sets are unique
-      fun _ ↦ (P.map_comp _ _).symm.trans ((congrArg P.map (Subsingleton.elim _ _)).trans
-        (P.map_comp _ _)))
-    fun φ ↦ NatTrans.ext <| funext fun _ ↦ (φ.naturality _).symm
+  -- as for `pushforwardEq`, both sides are precomposition with functors on compact sets
+  (Functor.whiskeringLeft _ _ A).mapIso
+    (NatIso.ofComponents
+      (fun K ↦ eqToIso (congrArg op (Compacts.properPreimage_eq_map_symm e K.unop)))
+      fun _ ↦ Subsingleton.elim _ _)
 
 /-- The component of `pushforwardIsoPullbackSymm e` at `P` and `K` is the map of `P` from its
 value at `e⁻¹(K)` to its value at `e.symm(K)`. -/
