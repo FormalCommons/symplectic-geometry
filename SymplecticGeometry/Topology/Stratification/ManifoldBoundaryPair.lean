@@ -7,7 +7,11 @@ module
 
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 public import TauCeti.Topology.Stratification.CellLike
+public import Mathlib.Topology.LocallyClosed
+import Mathlib.Geometry.Manifold.Instances.Real
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
+import TauCeti.Topology.LocallyClosed
+import TauCeti.Topology.Compactness.LocallyCompact
 import TauCeti.Geometry.Manifold.Boundary.Model
 import TauCeti.Topology.Stratification.Dimension
 import TauCeti.Topology.Homeomorph.SetCongr
@@ -25,7 +29,14 @@ coordinate `x₀` (`EuclideanHalfSpace.boundaryProj`) turns its restriction to `
 
 A manifold with boundary is a `T₁` space (`TauCeti.IsManifoldBoundaryPair.t1Space`), since every
 point has a chart into a `T₁` space; it need not be Hausdorff. When `Y` is Hausdorff, so is `B`
-(`TauCeti.IsManifoldBoundaryPair.t2Space_boundary`).
+(`TauCeti.IsManifoldBoundaryPair.t2Space_boundary`). A manifold with boundary is locally compact,
+since its charts take values in locally compact spaces
+(`TauCeti.IsManifoldBoundaryPair.locallyCompactSpace`): the source of a chart is open and
+homeomorphic to an open subset of a locally compact model, so Mathlib's `IsOpen.locallyCompactSpace`
+and `Homeomorph.locallyCompactSpace_iff` make it locally compact, and Tau Ceti's
+`TauCeti.locallyCompactSpace_of_forall_exists_mem_nhds` passes from the sources to `Y`. So in a
+Hausdorff space `X` it is locally closed (`TauCeti.IsManifoldBoundaryPair.isLocallyClosed`,
+through Tau Ceti's `TauCeti.isLocallyClosed_of_locallyCompactSpace`).
 
 If `(Y₁, B₁)` and `(Y₂, B₂)` are manifolds with boundary of the same dimension and `Y₁ ⊆ Y₂`, then
 the manifold interior `Y₁ \ B₁` is open in `Y₂`
@@ -120,6 +131,27 @@ theorem t1Space (h : IsManifoldBoundaryPair Y B n) : T1Space Y := by
 /-- The boundary of a Hausdorff manifold with boundary is Hausdorff. -/
 theorem t2Space_boundary [T2Space Y] (h : IsManifoldBoundaryPair Y B n) : T2Space B :=
   (Topology.IsEmbedding.inclusion h.subset).t2Space
+
+/-- **A manifold with boundary is locally compact**: every point of `Y` lies in the source of a
+chart, an open subset of `Y` homeomorphic to the open target of the chart in a locally compact
+model space. -/
+theorem locallyCompactSpace (h : IsManifoldBoundaryPair Y B n) : LocallyCompactSpace Y := by
+  have key {H : Type} [TopologicalSpace H] [LocallyCompactSpace H]
+      (e : OpenPartialHomeomorph Y H) : LocallyCompactSpace e.source :=
+    have := e.open_target.locallyCompactSpace
+    e.toHomeomorphSourceTarget.locallyCompactSpace_iff.2 this
+  refine locallyCompactSpace_of_forall_exists_mem_nhds fun y ↦ ?_
+  rcases (isManifoldBoundaryPair_iff.1 h).2 y y.property with
+    ⟨m, -, e, hy, -⟩ | ⟨m, -, e, hy, -⟩
+  · exact ⟨e.source, e.open_source.mem_nhds hy, key e⟩
+  · have := (modelWithCornersEuclideanHalfSpace (m + 1)).locallyCompactSpace
+    exact ⟨e.source, e.open_source.mem_nhds hy, key e⟩
+
+/-- **A manifold with boundary in a Hausdorff space is locally closed**: it is open in its
+closure, since it is locally compact. -/
+theorem isLocallyClosed [T2Space X] (h : IsManifoldBoundaryPair Y B n) : IsLocallyClosed Y :=
+  have := h.locallyCompactSpace
+  isLocallyClosed_of_locallyCompactSpace
 
 /-- **The interior of a manifold with boundary is open in a manifold of the same dimension.** If
 `(Y₁, B₁)` and `(Y₂, B₂)` are topological manifolds with boundary of the same dimension `n` and
