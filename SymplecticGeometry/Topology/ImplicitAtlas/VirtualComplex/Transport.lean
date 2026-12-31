@@ -31,8 +31,8 @@ totals of the interval diagrams of partial virtual complexes.
   (`TauCeti.ImplicitAtlas.Core.virtualComplexTransportIso`). On the top partial complex `R_BB` it
   is the isomorphism of partial virtual complexes followed by the pullback of the inclusion of
   `R_BB` (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_comp_virtualComplexTransportIso_hom`),
-  and its inverse correspondingly (`TauCeti.ImplicitAtlas.Core.pullback_map_virtualComplexTopι_
-  comp_virtualComplexTransportIso_inv`).
+  and its inverse correspondingly:
+  `TauCeti.ImplicitAtlas.Core.pullback_map_virtualComplexTopι_comp_virtualComplexTransportIso_inv`.
 
 The statements follow Tau Ceti's inclusion of the virtual cochain complexes of a restricted atlas,
 `TauCeti.ImplicitAtlas.Core.virtualComplexInclusion` and
