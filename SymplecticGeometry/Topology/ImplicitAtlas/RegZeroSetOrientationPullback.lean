@@ -883,8 +883,6 @@ theorem pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSet
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regZeroSetSliceFootprint h))).map
         (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k hI hψI hφI).inv := by
   rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
     regZeroSetTwistedOrientationPullbackIso_def, regZeroSetTwistedOrientationPullbackIso_def]
   -- the orientation lines of `E_I`, `E_J`, `E_(J∖I)` and their splitting are the same for both
   -- atlases, so the changes of twisting lines are identities
