@@ -42,6 +42,9 @@ curve.
   the tangent vectors are typed through it;
 * `TauCeti.NodalGluing.Iso.contMDiff_real`: `e` is smooth when the components are read as real
   surfaces;
+* `TauCeti.NodalGluing.Iso.contMDiff_restrictScalars`: when the components are complex
+  manifolds, `e` is `C^n` for the models `𝓘(𝕜, ℂ)`, for every field `𝕜` over which `ℂ` is a
+  normed algebra and every `n`;
 * `TauCeti.NodalGluing.Iso.isLocalDiffeomorph_real`: `e` is a local diffeomorphism at each point
   when the components are read as real surfaces;
 * `TauCeti.NodalGluing.Iso.isPseudoholomorphicAt`: `e` is pseudoholomorphic for the structures of
@@ -174,6 +177,18 @@ theorem realMFDeriv_congr_point_apply {z z' : Σ i, C i} (h : z = z') (v : ℂ) 
 real surfaces. -/
 theorem contMDiff_real : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
   simpa using e.toRealDiffeomorph.contMDiff
+
+/-- **An isomorphism of nodal curves is `C^n` over every subfield.** If the components are complex
+manifolds, an isomorphism of nodal curves, a biholomorphism of the normalizations, is `C^n` for
+the models `𝓘(𝕜, ℂ)`, for every field `𝕜` over which `ℂ` is a normed algebra and every `n`,
+`n = ω` included. Unlike `TauCeti.NodalGluing.Iso.contMDiff_real`, which needs no manifold
+structure on the components, this uses that a holomorphic map is analytic. -/
+theorem contMDiff_restrictScalars [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
+    [∀ i, IsManifold 𝓘(ℂ) ∞ (C' i)] {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAlgebra 𝕜 ℂ] {n : WithTop ℕ∞} : ContMDiff 𝓘(𝕜, ℂ) 𝓘(𝕜, ℂ) n e := by
+  have hc := e.toDiffeomorph.contMDiff
+  rw [coe_toDiffeomorph] at hc
+  exact ((hc.mdifferentiable (by simp)).contMDiff (n := n)).restrictScalars' 𝕜
 
 /-- An isomorphism of nodal curves is a local diffeomorphism at each point of the normalization,
 the components being read as real surfaces. -/

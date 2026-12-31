@@ -787,6 +787,20 @@ theorem contMDiff_real {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i
     ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) ∞ e := by
   simpa only [coe_toIso] using e.toIso.contMDiff_real
 
+/-- **An arrow of marked curves is `C^n` over every subfield.** If the components are complex
+manifolds, an arrow of marked curves is `C^n` on the normalizations for the models `𝓘(𝕜, ℂ)`,
+for every field `𝕜` over which `ℂ` is a normed algebra and every `n`, `n = ω` included. Unlike
+`TauCeti.NodalGluing.AuxiliaryIso.contMDiff_real`, this needs the manifold structure of the
+components. -/
+theorem contMDiff_restrictScalars {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    [∀ i, ChartedSpace ℂ (X i)] [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)] {X' : ι' → Type*}
+    [∀ i, TopologicalSpace (X' i)] [∀ i, ChartedSpace ℂ (X' i)] [∀ i, IsManifold 𝓘(ℂ) ∞ (X' i)]
+    {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'} {m : Marking d (N ⊕ R)}
+    {m' : Marking d' (N ⊕ R)} (e : AuxiliaryIso 𝓘(ℂ) ∞ m m') {𝕜 : Type*}
+    [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ] {n : WithTop ℕ∞} :
+    ContMDiff 𝓘(𝕜, ℂ) 𝓘(𝕜, ℂ) n e := by
+  simpa only [coe_toIso] using e.toIso.contMDiff_restrictScalars
+
 /-- An arrow of marked curves modelled on `ℂ` is a local diffeomorphism at each point of the
 normalization, the components being read as real surfaces. -/
 theorem isLocalDiffeomorph_real {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
