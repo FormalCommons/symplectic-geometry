@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.Boundary.NormalIso.Pushforward
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
-import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
+import SymplecticGeometry.Topology.Sheaves.Pullback.PastedSquare
 
 /-!
 # The normal isomorphisms of the boundary orientation data and the coboundaries
@@ -28,22 +28,10 @@ the boundary stratification becomes that of `σ`
 (`pushforward_map_regStratumBoundaryMap_boundaryStratification`). Then `o.normalIso_coboundary`
 applies, the sign `boundarySignIso` of `boundaryNormalIso` is a scalar on both sides, and what
 is left is a coherence of the identifications of inverse images along the square of the
-inclusions of closed strata over `φ_t` and `φ_t'`:
-
-* `TopCat.Sheaf.pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq`: the isomorphism
-  `TopCat.Sheaf.pullbackCompPushforwardIsoOfComm` of a square pasted from two is that of the
-  second square pulled back, read through the base change isomorphism of the first. Its proof
-  writes both base changes through `TopCat.Sheaf.pullbackInvIsoPushforwardHom`
-  (`pullbackPushforwardBaseChangeIsoOfIso_inv_app_eq_pullbackInvIsoPushforwardHom`) and compares
-  the identifications `TopCat.Sheaf.pullbackCompIsoOfEq` that are left by their associativity,
-  `TopCat.Sheaf.pullbackCompIsoOfEq_hom_app_comp`.
-* `TopCat.Sheaf.sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq`: the same
-  through a functor `G` of the coefficients, such as the twist `ihom (k ⊗ o_t')`, with a morphism
-  `θ` into `j^* F` in front, in the form in which it occurs in the proof. Its last step is the lemma
-`pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app`
-  of `TopCat.Sheaf`.
-
-These two lemmas say nothing of implicit atlases; they are stated here, next to their one use.
+inclusions of closed strata over `φ_t` and `φ_t'`. It is
+`TopCat.Sheaf.sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq` for the twist
+`ihom (k ⊗ o_t')`, once the pullback of `boundaryNormalIso I t'` in front is moved past the
+inverse base change isomorphism.
 
 ## References
 
@@ -77,67 +65,6 @@ variable {A : Type v} [Category.{u} A] {FA : A → A → Type*} {CA : A → Type
   (w₁ : ι₁' ≫ j = Φ.hom ≫ ι₁) (w₂ : ι₂' ≫ j = Φ'.hom ≫ ι₂) (ha : i' ≫ Φ'.hom = Φ.hom ≫ i)
   (e : i ≫ ι₂ = ι₁) (e' : i' ≫ ι₂' = ι₁')
 
-/-- **`pullbackCompPushforwardIsoOfComm` of a pasted square.** Let `Φ : P' ≅ P` and
-`Φ' : Q' ≅ Q` be homeomorphisms, `i' : P' ⟶ Q'` and `i : P ⟶ Q` maps with
-`i' ≫ Φ' = Φ ≫ i`, and `ι₂' : Q' ⟶ W`, `ι₂ : Q ⟶ Z`, `j : W ⟶ Z` with
-`ι₂' ≫ j = Φ' ≫ ι₂`, and `ι₁' : P' ⟶ W`, `ι₁ : P ⟶ Z` with `i' ≫ ι₂' = ι₁'`, `i ≫ ι₂ = ι₁` and
-`ι₁' ≫ j = Φ ≫ ι₁` (which follows from the others; it is an argument so that any proof of it may
-be given).
-For a sheaf `F` on `Z`, the isomorphism `Φ_* ι₁'^* j^* F ≅ ι₁^* F` of
-`TopCat.Sheaf.pullbackCompPushforwardIsoOfComm` is the identification `ι₁'^* ≅ i'^* ι₂'^*`
-under `Φ_*`, the inverse base change isomorphism `Φ_* i'^* ≅ i^* Φ'_*` of the square of `i'`
-and `i`, the pullback along `i` of the isomorphism `Φ'_* ι₂'^* j^* F ≅ ι₂^* F`, and the
-identification `i^* ι₂^* ≅ ι₁^*`. -/
-theorem pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq (F : Z.Sheaf A) :
-    (pullbackCompPushforwardIsoOfComm A Φ w₁).hom.app F =
-      (pushforward A Φ.hom).map ((pullbackCompIsoOfEq A e').inv.app ((pullback A j).obj F)) ≫
-        (pullbackPushforwardBaseChangeIsoOfIso A Φ' Φ ha).inv.app
-          ((pullback A ι₂').obj ((pullback A j).obj F)) ≫
-        (pullback A i).map ((pullbackCompPushforwardIsoOfComm A Φ' w₂).hom.app F) ≫
-        (pullbackCompIsoOfEq A e).hom.app F := by
-  rw [pullbackPushforwardBaseChangeIsoOfIso_inv_app_eq_pullbackInvIsoPushforwardHom,
-    pullbackCompPushforwardIsoOfComm_hom_app, pullbackCompPushforwardIsoOfComm_hom_app]
-  simp only [Functor.map_comp, Category.assoc]
-  -- `i^*` of `PIPH(Φ').hom ≫ Φ'_* m ≫ PIPH(Φ').inv` is `i^* Φ'.inv^* m`
-  have hn := (pullbackInvIsoPushforwardHom A Φ').hom.naturality
-    ((pullbackCompIsoOfEq A (f := ι₂') (g := j) rfl).hom.app F)
-  have hn2 : (pullbackInvIsoPushforwardHom A Φ').hom.app
-        ((pullback A ι₂').obj ((pullback A j).obj F)) ≫
-      (pushforward A Φ'.hom).map ((pullbackCompIsoOfEq A (f := ι₂') (g := j) rfl).hom.app F) ≫
-      (pullbackInvIsoPushforwardHom A Φ').inv.app ((pullback A (ι₂' ≫ j)).obj F) =
-      (pullback A Φ'.inv).map ((pullbackCompIsoOfEq A (f := ι₂') (g := j) rfl).hom.app F) := by
-    rw [← Category.assoc, ← Iso.app_inv, Iso.comp_inv_eq, Iso.app_hom]
-    exact hn.symm
-  simp only [← Functor.map_comp_assoc (pullback A i)]
-  rw [reassoc_of% hn2]
-  -- move `Φ_*` past `PIPH(Φ).inv` on both sides
-  have hL := (pullbackInvIsoPushforwardHom A Φ).inv.naturality
-    ((pullbackCompIsoOfEq A (f := ι₁') (g := j) rfl).hom.app F)
-  have hR := (pullbackInvIsoPushforwardHom A Φ).inv.naturality
-    ((pullbackCompIsoOfEq A e').inv.app ((pullback A j).obj F))
-  erw [reassoc_of% hL, reassoc_of% hR]
-  congr 1
-  simp only [pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app]
-  have hq : (Φ'.inv ≫ ι₂') ≫ j = ι₂ := by
-    rw [Category.assoc, w₂, Iso.inv_hom_id_assoc]
-  have hp : (i ≫ Φ'.inv ≫ ι₂') ≫ j = ι₁ := by
-    rw [Category.assoc, hq, e]
-  rw [pullbackCompCompIsoOfEq_hom_app (f := Φ'.inv) (g := ι₂') (h := j), Functor.map_comp,
-    Category.assoc, pullbackCompIsoOfEq_hom_app_comp (f := i) (g := Φ'.inv ≫ ι₂') (h := j)
-      (k := ι₂) (l := ι₁) (m := i ≫ Φ'.inv ≫ ι₂') hq e rfl hp,
-    ← Category.assoc ((pullback A i).map _),
-    pullbackCompIsoOfEq_hom_app_comp (f := i) (g := Φ'.inv) (h := ι₂') (k := Φ'.inv ≫ ι₂')
-      (l := i ≫ Φ'.inv ≫ ι₂') (m := i ≫ Φ'.inv) rfl rfl rfl (Category.assoc _ _ _),
-    Category.assoc, Iso.inv_hom_id_app_assoc]
-  have hs : Φ.inv ≫ i' = i ≫ Φ'.inv := (CommSq.mk ha.symm).horiz_inv.w
-  have hl : Φ.inv ≫ ι₁' = i ≫ Φ'.inv ≫ ι₂' := by
-    rw [← e', ← Category.assoc, hs, Category.assoc]
-  rw [← reassoc_of% (pullbackCompIsoOfEq_hom_app_comp (A := A) (f := Φ.inv) (g := i') (h := ι₂')
-      (k := ι₁') (l := i ≫ Φ'.inv ≫ ι₂') (m := i ≫ Φ'.inv) e' hl hs (Category.assoc _ _ _)
-      ((pullback A j).obj F)),
-    ← Functor.map_comp_assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.id_comp,
-    pullbackCompIsoOfEq_hom_app_comp_hom_app]
-
 variable {B : Type w} [Category.{u} B] {FB : B → B → Type*} {CB : B → Type u}
   [∀ X Y, FunLike (FB X Y) (CB X) (CB Y)] [ConcreteCategory.{u} B FB] [HasColimits B]
   [HasLimits B] [PreservesLimits (CategoryTheory.forget B)]
@@ -153,17 +80,11 @@ variable {B : Type w} [Category.{u} B] {FB : B → B → Type*} {CB : B → Type
   [∀ y : Q, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
   [∀ y : Q', PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
 
-/-- **`pullbackCompPushforwardIsoOfComm` of a pasted square, through a functor `G`.** In the
-setting of `pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq`, for sheaves `F` on `Z` and
-`H` on `W` and a morphism `θ : H ⟶ j^* F`, the two morphisms `Φ_* (G ∘ ι₁'^* H) ⟶
-i^* (G ∘ ι₂^* F)` agree: one is `Φ_*` of `G ∘ ι₁'^* θ`, `G` moved past `Φ_*`, `G` applied to
-the isomorphism `Φ_* ι₁'^* j^* F ≅ ι₁^* F` and to the identification `ι₁^* ≅ i^* ι₂^*`, and `G`
-moved past `i^*`; the other identifies `ι₁'^*` with `i'^* ι₂'^*`, moves `G` past `i'^*`,
-applies the inverse base change isomorphism of the square of `i'` and `i`, and then, under
-`i^*`, `Φ'_*` of `G ∘ ι₂'^* θ`, `G` moved past `Φ'_*` and `G` applied to
-`Φ'_* ι₂'^* j^* F ≅ ι₂^* F`. -/
-theorem sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq (F : Z.Sheaf A)
-    (H : W.Sheaf A) (θ : H ⟶ (pullback A j).obj F) :
+/-- `sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq` with a morphism
+`θ : H ⟶ j^* F` in front, in the form in which it occurs in
+`Orientation.boundaryNormalIso_coboundary`. -/
+private theorem sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq_of_hom
+    (F : Z.Sheaf A) (H : W.Sheaf A) (θ : H ⟶ (pullback A j).obj F) :
     (pushforward B Φ.hom).map ((sheafCompose _ G).map ((pullback A ι₁').map θ)) ≫
       (pushforwardSheafComposeIso G Φ.hom _).inv ≫
       (sheafCompose _ G).map ((pullbackCompPushforwardIsoOfComm A Φ w₁).hom.app F) ≫
@@ -178,14 +99,7 @@ theorem sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq (F 
       (pullback B i).map (pushforwardSheafComposeIso G Φ'.hom _).inv ≫
       (pullback B i).map ((sheafCompose _ G).map
         ((pullbackCompPushforwardIsoOfComm A Φ' w₂).hom.app F)) := by
-  rw [pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq Φ Φ' w₁ w₂ ha e e']
-  simp only [Functor.map_comp, Category.assoc]
-  rw [← Functor.map_comp_assoc (sheafCompose _ G) ((pullbackCompIsoOfEq A e).hom.app F),
-    Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp,
-    ← pullbackSheafComposeIso_inv_naturality]
-  simp only [← Category.assoc]
-  congr 1
-  simp only [Category.assoc]
+  rw [sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq Φ Φ' w₁ w₂ ha e e' G]
   -- move `θ` to the front on the right
   have hB := (pullbackPushforwardBaseChangeIsoOfIso B Φ' Φ ha).inv.naturality
     ((sheafCompose _ G).map ((pullback A ι₂').map θ))
@@ -196,14 +110,6 @@ theorem sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq (F 
       ((sheafCompose _ G).map ((pullbackCompIsoOfEq A e').inv.app H)),
     ← Functor.map_comp (sheafCompose _ G), ← pullbackCompIsoOfEq_inv_naturality, Functor.map_comp,
     Functor.map_comp, Category.assoc]
-  congr 1
-  rw [reassoc_of% (pushforwardSheafComposeIso_inv_naturality G Φ.hom
-      ((pullbackCompIsoOfEq A e').inv.app ((pullback A j).obj F)))]
-  congr 1
-  rw [reassoc_of% (
-  pushforward_map_pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
-      G Φ' Φ ha), ← Functor.map_comp, Iso.hom_inv_id]
-  erw [CategoryTheory.Functor.map_id, Category.comp_id]
 
 end Paste
 
@@ -277,8 +183,7 @@ theorem boundaryNormalIso_coboundary {t t' : bdS} (htt' : t < t')
   simp only [Preadditive.comp_zsmul]
   congr 1
   -- the sign `boundarySignIso` is the scalar `(-1)^(m_I)` on both sides
-  -- `erw`: the closed strata are written `{ x // x ∈ _ }` in the goal and `↥_` in the lemma
-  erw [o.sheafComposeMapIso_boundarySignIso_hom_app I t
+  rw [o.sheafComposeMapIso_boundarySignIso_hom_app I t
       (Y := of (σ.boundaryStratification.regStratumIic I t)),
     o.sheafComposeMapIso_boundarySignIso_hom_app I t'
       (Y := of (σ.boundaryStratification.regStratumIic I t'))]
@@ -306,8 +211,8 @@ theorem boundaryNormalIso_coboundary {t t' : bdS} (htt' : t < t')
   rw [reassoc_of% hpf, ← Functor.map_comp_assoc, NatTrans.naturality, Functor.map_comp_assoc]
   congr 1
   -- what is left is the pasting of the identifications along the closed strata of `t` and `t'`
-  exact TopCat.Sheaf.sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq _ _
-    _ _ _ _ _ _ _ _ _
+  exact TopCat.Sheaf.sheafCompose_map_pullbackCompPushforwardIsoOfComm_hom_app_of_comp_eq_of_hom
+    _ _ _ _ _ _ _ _ _ _ _
 
 end Orientation
 
