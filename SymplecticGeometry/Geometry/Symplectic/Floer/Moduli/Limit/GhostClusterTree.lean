@@ -93,6 +93,8 @@ its limit configuration has two points at distance one.
   points near the centres of two constant levels, at rescaled positions whose limits are not
   places of children, are eventually distinct, unless the levels and the limits agree; on one
   level, points at eventually distinct rescaled positions are eventually distinct.
+* `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_of_ne`: the same for fixed
+  points of the plane off the places of the children, for distinct pairs of a level and a point.
 * `BubbleLevelTree.IsRescalingTree.eventually_center_add_smul_ne_apply`: a point near the
   centres of a constant level, at a rescaled position whose limit is not the place of a child of
   the level, is eventually none of the points `z a`.
@@ -695,6 +697,20 @@ theorem eventually_center_add_smul_ne_of_eventually_ne (h : T.IsRescalingTree z 
     {x : T.ι} (hx : x ∉ range e) {w v : ℕ → ℝ × ℝ} (hwv : ∀ᶠ ν in atTop, w ν ≠ v ν) :
     ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ν ≠ c x (φ ν) + ε x (φ ν) • v ν :=
   hwv.mono fun _ hν hwv ↦ hν (smul_right_injective _ (h.scale_pos hx _).ne' (add_left_cancel hwv))
+
+/-- **Fixed points of constant levels are eventually distinct.** Let `x` and `x'` be constant
+levels and `w` and `w'` points of the plane, where `w` is the place of no child of `x` and `w'`
+the place of no child of `x'`. If the pairs `(x, w)` and `(x', w')` differ, the points
+`c x + ε x • w` and `c x' + ε x' • w'` are eventually distinct along `φ`. This is
+`eventually_center_add_smul_ne` for constant positions. -/
+theorem eventually_center_add_smul_ne_of_ne (h : T.IsRescalingTree z q φ e c ε) {x x' : T.ι}
+    (hx : x ∉ range e) (hx' : x' ∉ range e) {w w' : ℝ × ℝ}
+    (hw : ∀ b, T.parent b = some x → T.w b ≠ w) (hw' : ∀ b, T.parent b = some x' → T.w b ≠ w')
+    (hne : (x, w) ≠ (x', w')) :
+    ∀ᶠ ν in atTop, c x (φ ν) + ε x (φ ν) • w ≠ c x' (φ ν) + ε x' (φ ν) • w' :=
+  h.eventually_center_add_smul_ne hx hx' tendsto_const_nhds tendsto_const_nhds
+    (fun b hb _ e ↦ hw b hb e.symm) (fun b hb _ e ↦ hw' b hb e.symm)
+    (not_and_or.1 fun h ↦ hne (Prod.ext h.1 h.2))
 
 /-- **Rescaled points off the places of the children are eventually not the points `z a`.** Let
 `x` be a constant level and `w ν → w'` points of the plane, where `w'` is not the place `T.w b`
