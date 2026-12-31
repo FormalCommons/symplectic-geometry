@@ -61,8 +61,9 @@ below it.
   vertex itself and the descendants of its children.
 * `TauCeti.IsAncestor.eq_or_exists_of_isAncestor`: two descendants of one vertex are equal, or
   one lies below a child of the other, or they lie below two distinct children of one vertex. The
-  descent from the common ancestor follows the proof of Tau Ceti's
-  `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`.
+  descent from the common ancestor follows the proof of the library's
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord` in
+  `Limit/MovingPoint.lean`.
 * `SymplecticGeometry.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded
   child relation, every vertex has an ancestor without a parent.
 * `SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq`: on a finite type, under a
