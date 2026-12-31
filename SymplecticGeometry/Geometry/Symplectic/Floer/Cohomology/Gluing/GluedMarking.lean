@@ -435,8 +435,7 @@ private theorem eventually_norm_mul_sq_lt_sq (e : x.domain.Flag × Bool) {z₀ :
   obtain ⟨u, hu, hev⟩ := OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul (𝕜 := ℂ) 0 z₀
   have hτ : Tendsto (fun g : x.GluingParam ↦ x.domain.glueParam g.breakParam g.nodeParam e.1)
       (nearZero x) (𝓝 0) :=
-    (tendsto_pi_nhds.1 x.domain.tendsto_glueParam e.1).comp
-      ((tendsto_breakParam_nearZero x).prodMk_nhds (tendsto_nodeParam_nearZero x))
+    tendsto_pi_nhds.1 (tendsto_glueParam_nearZero x) e.1
   have hc : Continuous fun q : Matrix (Fin 2) (Fin 2) ℂ × (Fin 2 → ℂ) ↦ adjugate q.1 *ᵥ q.2 :=
     continuous_fst.matrix_adjugate.matrix_mulVec continuous_snd
   have hv := (hc.tendsto _).comp (((tendsto_centeredMatrix_stratumPoint x e).comp
