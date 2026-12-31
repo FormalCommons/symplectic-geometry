@@ -81,7 +81,8 @@ theorem transitionMatrix_restrict (M : (serreGraph C.data).E → Matrix (Fin 2) 
     (C.restrict S hS hne m).transitionMatrix (M ∘ (serreGraphRestrictHom C.data S).mapE) u v =
       C.transitionMatrix M u v := by
   simpa only [serreGraphRestrictHom_mapV] using ((C.restrict S hS hne m).transitionMatrix_mapV
-    (serreGraphRestrictHom C.data S) (serreGraphRestrictHom_mapE_injective C.data S) M u v).symm
+    (serreGraphRestrictHom C.data S) (fun _ _ _ h ↦ serreGraphRestrictHom_mapE_injective C.data S h)
+    M u v).symm
 
 /-- **The branch matrices of the restriction.** For coordinate matrices `Z` on the branches of
 `C` and gluing parameters `τ` on its nodes, the branch matrices of the restriction for `Z` read
