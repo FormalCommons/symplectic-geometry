@@ -128,7 +128,8 @@ the factor `k ⊗ o(E_(J∖I))` against the normal directions of the slice by th
 isomorphism `regLocusSliceNormalOrientationIso` of these two steps on the whole slice
 (`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic`), for the regular zero
 sets `Z_J` and `Z_I` (`regLocusSliceFootprint_mem_regZeroSet_iff`), so that the footprint map
-`regZeroSetSliceFootprint h` is `regLocusSliceInterFootprint` for these sets. Unfolded, as
+`regZeroSetSliceFootprint h` is `regLocusSliceInterFootprint` for these sets
+(`regZeroSetSliceNormalOrientationIso_def`). Unfolded, as
 `regZeroSetSliceNormalOrientationIso_eq`, the pullbacks along the two ways around the squares of
 inclusions and footprint maps are matched by
 `ofHom_subtypeVal_regZeroSetSlice_comp` and `ofHom_regZeroSetSliceFootprint_comp`. At a point of
@@ -355,7 +356,9 @@ theorem regLocusSliceFootprint_regLocusAct {I J : Finset A} (h : I ⊆ J) (g : (
 /-- The part `W_IJ` of the regular zero set `Z_J` that lies in the slice `regLocusSlice h` of
 `X_J^reg` over `X_I^reg`, for `I ⊆ J`: the points of `Z_J` whose footprint `ψ_IJ` lies in
 `X_I^reg`. -/
-def regZeroSetSlice {I J : Finset A} (h : I ⊆ J) : Set (𝒜.regZeroSet J) :=
+-- Exposed: `regZeroSetSliceNormalOrientationIso_def` states that the slice comparison on this
+-- set is the general one on `Z_J ↓∩ regLocusSlice h`, which needs this set to unfold to that one.
+@[expose] def regZeroSetSlice {I J : Finset A} (h : I ⊆ J) : Set (𝒜.regZeroSet J) :=
   {x | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h}
 
 @[simp]
@@ -418,7 +421,8 @@ theorem regLocusSliceFootprint_mem_regZeroSet_iff {I J : Finset A} (h : I ⊆ J)
 (`regLocusSliceFootprint_mem_regZeroSet_iff`). It is the footprint map
 `regLocusSliceInterFootprint` of the part `Z_J ↓∩ C` of the slice `C = regLocusSlice h`, which is
 `W_IJ`. -/
-def regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
+-- Exposed, for `regZeroSetSliceNormalOrientationIso_def`, as `regZeroSetSlice` is.
+@[expose] def regZeroSetSliceFootprint {I J : Finset A} (h : I ⊆ J) :
     C(𝒜.regZeroSetSlice h, 𝒜.regZeroSet I) :=
   𝒜.regLocusSliceInterFootprint h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h)
 
@@ -942,6 +946,15 @@ def regZeroSetSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) :
         (𝒜.regZeroSetOrientationSheaf k I) :=
   𝒜.regLocusSliceInterNormalOrientationIso k h (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h)
 
+/-- The slice comparison `regZeroSetSliceNormalOrientationIso` is the restriction
+`regLocusSliceInterNormalOrientationIso` of the comparison on the slice `C = regLocusSlice h` to
+its part `W_IJ = Z_J ↓∩ C`, for the regular zero sets `Z_J` and `Z_I`. -/
+theorem regZeroSetSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetSliceNormalOrientationIso k h =
+      𝒜.regLocusSliceInterNormalOrientationIso k h
+        (𝒜.regLocusSliceFootprint_mem_regZeroSet_iff h) :=
+  (rfl)
+
 /-- `regZeroSetSliceNormalOrientationIso` as the composite of the four steps listed there. -/
 theorem regZeroSetSliceNormalOrientationIso_eq {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetSliceNormalOrientationIso k h =
@@ -960,9 +973,7 @@ theorem regZeroSetSliceNormalOrientationIso_eq {I J : Finset A} (h : I ⊆ J) :
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).app _ ≪≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).symm.app _ := by
-  -- `change`: the definition is the general isomorphism only up to unfolding `regZeroSetSlice` and
-  -- `regZeroSetSliceFootprint`, which are not exposed, so that no public lemma can state it
-  change 𝒜.regLocusSliceInterNormalOrientationIso k h _ = _
+  rw [regZeroSetSliceNormalOrientationIso_def]
   ext : 1
   rw [regLocusSliceInterNormalOrientationIso_hom]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Iso.app_inv]
