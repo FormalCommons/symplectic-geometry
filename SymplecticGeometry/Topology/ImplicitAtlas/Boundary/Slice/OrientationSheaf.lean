@@ -32,8 +32,8 @@ orientation sheaves (`SymplecticGeometry.IsNormalCoordinate.sliceOrientationShea
   `s_(J∖I)` of the slice of `𝒜'`, composed with `φ_J`, is the restriction to `∂X_J^reg` of
   the normal coordinate `s_(J∖I)` of the slice of `𝒜`. This is the hypothesis `hν` of
   `SymplecticGeometry.IsNormalCoordinate`'s lemma
-  `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq` for
-  `φ_J`, with the identity as the linear equivalence `L`.
+  `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq_of_eq_comp`
+  for `φ_J`.
 * `pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary`: where
   `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, write `S` for the boundary slice of
   `∂X_J^reg`, `C'` for the slice of `𝒜'` and `φ_S : S ≃ₜ C'` for the restriction of
@@ -46,8 +46,7 @@ orientation sheaves (`SymplecticGeometry.IsNormalCoordinate.sliceOrientationShea
 pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph
   to the normal coordinates `IsNormalCoordinate.boundary` of
   `isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners` and
-  `isNormalCoordinate_regLocusSlice` of `𝒜'`, with the identity as `L` and the first result as
-  the hypothesis `hν`, and removes the twist by the identity of the orientation line.
+  `isNormalCoordinate_regLocusSlice` of `𝒜'`, with the first result as the hypothesis `hν`.
 * `regLocusBoundarySliceOrientationSheafMap_eq`: where `halfSpaceFunctionalOrZero (regLocusDim I)`
   is nonzero, the side `regLocusBoundarySliceOrientationSheafMap` of the slice square of
   `Boundary/Slice/Sign.lean`, through `δ_J` and the slice comparison of the boundary atlas, is
@@ -229,11 +228,10 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
     (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I) (𝒜.regLocusBoundaryHomeomorph J hfJ)
     ((𝒜.regLocusBoundaryHomeomorph J hfJ).sets
       (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm)
-    (Homeomorph.subtype_apply_coe _ _) (ContinuousLinearEquiv.refl ℝ _)
+    (Homeomorph.subtype_apply_coe _ _)
     (𝒜.kuranishiSdiff_boundaryAtlas_comp_regLocusBoundaryHomeomorph I J hfJ)
   rw [key]
-  -- the twist by the base change of the identity of the orientation line is the identity,
-  -- and `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`
+  -- `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`
   simp [regLocusBoundaryOrientationSheafIso_def]
 
 /-- **The boundary-atlas side of the slice square, where `dim X_I^reg ≠ 0`.** Where

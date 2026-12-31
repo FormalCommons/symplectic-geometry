@@ -244,18 +244,12 @@ theorem restrictScalarsHomologyMap_naturality {P Q : SSetPair.{u}} (h : P ⟶ Q)
     SSetPair.homologyMap h M n ≫ restrictScalarsHomologyMap f g Q n =
       restrictScalarsHomologyMap f g P n ≫
         (ModuleCat.restrictScalars f).map (SSetPair.homologyMap h N n) := by
-  have hc : SSetPair.chainComplexMap h M ≫ restrictScalarsChainMap f g Q =
-      restrictScalarsChainMap f g P ≫
-        ((ModuleCat.restrictScalars f).mapHomologicalComplex _).map
-          (SSetPair.chainComplexMap h N) := by
-    ext n : 1
-    rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
-      Functor.mapHomologicalComplex_map_f, chainComplexMap_f_restrictScalarsChainMap]
-  rw [restrictScalarsHomologyMap_def, restrictScalarsHomologyMap_def,
-    ← HomologicalComplex.homologyMap_comp_assoc, hc, HomologicalComplex.homologyMap_comp_assoc]
-  exact congrArg (_ ≫ ·)
-    (((ModuleCat.restrictScalars f).mapHomologicalComplexCompHomologyFunctorIso _ n).hom.naturality
-      (SSetPair.chainComplexMap h N))
+  rw [restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv,
+    SSetPair.homologyMap_coefficient_naturality_assoc, Category.assoc]
+  congr 1
+  rw [Iso.eq_inv_comp, ← homologyMapCoefficientsIso_hom_naturality_assoc, Iso.hom_inv_id,
+    Category.comp_id]
 
 section Iso
 
