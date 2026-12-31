@@ -120,7 +120,9 @@ the cylinder `r` of `y ν`, read through `hL ν`. The data are:
   whose points are the lifts to the plane of the shifted points of attachment of the roots
   attached at `z`, read at a level or in a neck of `T i z` when `z ∈ Z i`, or the points of the
   merged trees of these roots, read in the coordinates of the sphere components
-  (`Trajectory.IsMergedTreePoint`); `Trajectory.SphereComponentLimits.IsLevelSourceOfMem` and
+  (`Trajectory.IsMergedTreePoint`); over `z ∈ P i`, when the points are the lifts themselves,
+  the constant sphere takes the value of the map of the level `i` of `B` at the base point of
+  the tree of rescaled differences; `Trajectory.SphereComponentLimits.IsLevelSourceOfMem` and
   `Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem` say this;
 * the energies of the `y ν` tend to the energy of the trajectory of `B`.
 
@@ -225,10 +227,12 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   at `q` is a level of a tree of a root component attached at `z` or of one of its descendants,
   with its sphere, or a constant level of a tree of rescaled differences whose points are the
   lifts of the points of attachment of these root components or come from the merged tree of one
-  of them (`Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem`). -/
+  of them (`Trajectory.SphereComponentLimits.IsLevelSourceOfNotMem`). From the lifts, the
+  constant sphere takes the value `B.cylinderMap q.1 wQ` at the base point `wQ` of the tree of
+  rescaled differences. -/
   isLevelSourceOfNotMem_of_mem_P (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ P q.1)
       (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
-    spheres.IsLevelSourceOfNotMem q.1 z (B.tree q) (B.sphere q)
+    spheres.IsLevelSourceOfNotMem q.1 z (B.cylinderMap q.1) (B.tree q) (B.sphere q)
   /-- A root component attached at no point of attachment of `B` carries no energy: the total
   energies of the limits of its descendants add up to `0`. -/
   sum_totalEnergy_eq_zero (a : Fin spheres.k) (ha : spheres.p a = none)
