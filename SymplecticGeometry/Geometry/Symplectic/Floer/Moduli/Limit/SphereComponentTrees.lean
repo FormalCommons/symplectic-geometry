@@ -14,7 +14,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits
-import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 import TauCeti.Order.Filter.AtTopBot
 
 /-!
@@ -301,9 +300,8 @@ theorem exists_lift_attachmentPoint (h : SphereComponentLimits e δ y c τ) (a :
     {z : ℝ × ℝ} (hs : h.s₀ a = z.1) (ht : h.t₀ a = z.2) :
     ∃ Y : ℕ → ℝ × ℝ, TrajectoryDomain.IsAttachmentLift (fun ν ↦ (y ν).domain)
       (fun ν ↦ h.f ν a) (fun ν ↦ τ ν (h.i a)) z Y :=
-  let ⟨Y, hY, hYz⟩ := AddCircle.exists_eq_add_coe_tendsto_of_tendsto
+  TrajectoryDomain.exists_isAttachmentLift_of_tendsto
     (hs ▸ h.tendsto_attachmentPoint_fst a) (ht ▸ h.tendsto_attachmentPoint_snd a)
-  ⟨Y, hYz, hY⟩
 
 open Classical in
 /-- **The limit energy at the point of a root is at least the quantum.** Let every `y ν` be

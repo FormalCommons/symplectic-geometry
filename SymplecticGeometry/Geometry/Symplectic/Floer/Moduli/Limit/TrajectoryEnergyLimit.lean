@@ -12,7 +12,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Par
 import SymplecticGeometry.Algebra.BigOperators.Finprod
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChainEnergy
-import SymplecticGeometry.Topology.Instances.AddCircle.EquivIco
 
 /-!
 # The energies of a sequence of trajectories with a chain of levels
@@ -63,8 +62,8 @@ since it is carried by `f ν` to the parent map of the components of a trajector
 (`TrajectoryDomain.wellFounded_parent`). The sum over the roots is a finite sum over the groups of
 roots that fall at one point of one level, each of which converges by hypothesis. For the trees,
 the roots are grouped by their level and their point of the strip
-(`Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero`,
-`Topology/Instances/AddCircle/EquivIco.lean`): by the energy clauses, the groups at the points of
+(`sum_parent_eq_none_eq_sum_sum_sum_rootComponentsAt`,
+`Limit/RootComponentsAt.lean`): by the energy clauses, the groups at the points of
 `Z j ∪ P j` give the energies of the trees less the masses, and the other roots give `0`. The
 strips `ℝ × [0, 1)` and `ℝ × [0, 1]` differ by a null set.
 
@@ -163,21 +162,20 @@ theorem tendsto_energy_of_chain (hω : ω.IsClosed) (x : ℕ → Trajectory σ �
   have hwf : WellFounded fun a b : Fin k ↦ p a = some b :=
     wellFounded_parent_of_parent_eq_map (f 0) (hp 0) (x (ψ 0)).domain.wellFounded_parent
   -- The roots, grouped by their level and their point of the strip `ℝ × [0, 1)`.
-  set κ : Fin k → Fin N × ℝ × ℝ := fun a ↦ (i a, s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ))
+  set Q : Fin N → Finset (ℝ × ℝ) := fun j ↦ ({a | p a = none ∧ i a = j} : Finset (Fin k)).image
+    fun a ↦ (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ))
   have hgroup (G : Fin k → ℝ) : ∑ a with p a = none, G a =
-      ∑ b ∈ ({a | p a = none} : Finset (Fin k)).image κ,
-        ∑ a ∈ rootComponentsAt p i s₀ t₀ b.1 b.2, G a := by
-    rw [← Finset.sum_fiberwise_of_maps_to (g := κ) fun a ha ↦ Finset.mem_image_of_mem κ ha]
-    refine Finset.sum_congr rfl fun b hb ↦ Finset.sum_congr ?_ fun _ _ ↦ rfl
-    obtain ⟨a₀, -, rfl⟩ := Finset.mem_image.1 hb
-    ext a
-    simp [κ, Prod.ext_iff, Subtype.val_inj]
+      ∑ j, ∑ z ∈ Q j, ∑ a ∈ rootComponentsAt p i s₀ t₀ j z, G a := by
+    refine sum_parent_eq_none_eq_sum_sum_sum_rootComponentsAt Q (fun j z hz ↦ ?_) G
+      fun a ha haQ ↦ (haQ (Finset.mem_image_of_mem _ (by simp [ha]))).elim
+    obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hz
+    simpa using (AddCircle.equivIco 1 0 (t₀ a)).property
   -- The sphere energies, root by root.
   have hsph : Tendsto (fun ν ↦ ∑ a with p a = none,
       ∑ d with IsAncestor p a d, (x (ψ ν)).sphereEnergy (f ν d).property) atTop
       (𝓝 (∑ a with p a = none, ∑ d with IsAncestor p a d, D d)) := by
     simp only [hgroup]
-    exact tendsto_finsetSum _ fun b _ ↦ hD b.1 b.2
+    exact tendsto_finsetSum _ fun j _ ↦ tendsto_finsetSum _ fun z _ ↦ hD j z
   refine (hcyl.add hsph).congr fun ν ↦ ?_
   rw [comp_apply, energy_def, finsum_cond_eq_sum_of_equiv _ (f ν),
     sum_eq_sum_parent_eq_none_sum_isAncestor hwf]
@@ -264,11 +262,9 @@ theorem tendsto_energy_of_chain_of_bubbleLevelTree (hω : ω.IsClosed)
   -- `Z j ∪ P j` give `0`.
   have hroots : ∑ a with p a = none, G a =
       ∑ j, ∑ z ∈ Z j ∪ P j, ∑ a ∈ rootComponentsAt p i s₀ t₀ j z, G a := by
-    simp only [rootComponentsAt_def]
-    refine Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero (fun a ↦ p a = none) i s₀ t₀
-      0 (fun j ↦ Z j ∪ P j) (fun j z hz ↦ ?_) G fun a ha haQ ↦ ?_
-    · rw [zero_add]
-      exact (Finset.mem_union.1 hz).elim (fun h ↦ (hZ j h).2) fun h ↦ (hP j z h).1.2
+    refine sum_parent_eq_none_eq_sum_sum_sum_rootComponentsAt (fun j ↦ Z j ∪ P j)
+      (fun j z hz ↦ ?_) G fun a ha haQ ↦ ?_
+    · exact (Finset.mem_union.1 hz).elim (fun h ↦ (hZ j h).2) fun h ↦ (hP j z h).1.2
     · rw [Finset.mem_union, not_or] at haQ
       exact hroot a ha haQ.1 haQ.2
   have htree (j : Fin N) :
