@@ -83,11 +83,10 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   is a tree `P (a, p)` of rescaled differences of these points along `φ` (`IsRescalingTree`)
   whose constant levels embed in `R` through `ιP (a, p)` (`IsConstLevelsEmbedding`): its root as
   a child of `a`, found at `p`, with its parents and bubbling points, each with the constant
-  sphere at the value of `u a` at `p` and with at least two children; and the root of each such
-  `S b` takes the place of the leaf of `b` in `P (a, p)`; moreover `ιP (a, p)` places these
-  levels as `IsPlacedConstLevelsMap` says, so that the children in `R` of the image of a constant
-  level `x` are the images of the constant children of `x` and the roots of the `S b` whose leaf
-  is a child of `x`;
+  sphere at the value of `u a` at `p`; and the root of each such `S b` takes the place of the leaf
+  of `b` in `P (a, p)`; moreover `ιP (a, p)` places these levels as `IsPlacedConstLevelsMap` says,
+  so that the children in `R` of the image of a constant level `x` are the images of the constant
+  children of `x` and the roots of the `S b` whose leaf is a child of `x`;
 * every level of `R` is the image of a level of `T` under `ιT`, of a level of some `S b` under
   `ιS b`, or of a constant level of some `P (a, p)` under `ιP (a, p)`;
 * a level `x` of `R` with a constant sphere has at least two children when this holds in every
