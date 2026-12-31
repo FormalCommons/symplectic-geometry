@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Field.Basic
-public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.MetricSpace.ProperSpace
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Topology.Compactification.OnePoint.Division
@@ -45,8 +44,6 @@ Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneo
 `OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`),
 and near each point the points have homogeneous coordinates that are `C^n` in the point and
 proportional to `OnePoint.toHomogeneous` (`OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul`).
-The centred matrix is continuous at every finite centre
-(`OnePoint.continuousAt_centeredMatrix_coe`).
 Over a normed field, the point of `u ≠ 0` lies in the closed disc of radius `a / b` around `0`,
 for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
 (`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`), and the point of any `u` lies in the open
@@ -350,16 +347,6 @@ theorem continuousAt_ofHomogeneous {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     exact ofHomogeneous_eq_symm_mk hu
   rw [this]
   exact continuous_equivProjectivization_symm.comp Projectivization.continuous_mk'
-
-/-- The centred matrix depends continuously on its centre at each finite point. At `∞` it does
-not. -/
-theorem continuousAt_centeredMatrix_coe {𝕜 : Type*} [NontriviallyNormedField 𝕜] (a : 𝕜) :
-    ContinuousAt centeredMatrix (a : OnePoint 𝕜) := by
-  rw [ContinuousAt, nhds_coe_eq, tendsto_map'_iff, centeredMatrix_coe]
-  have h : (centeredMatrix ∘ ((↑) : 𝕜 → OnePoint 𝕜)) = fun b ↦ !![1, b; 0, 1] :=
-    funext centeredMatrix_coe
-  rw [h]
-  exact (show Continuous fun b : 𝕜 ↦ !![1, b; 0, 1] by fun_prop).tendsto a
 
 open scoped Manifold in
 /-- **Smooth local homogeneous coordinates.** Near each point `a` of `OnePoint 𝕜`, for every

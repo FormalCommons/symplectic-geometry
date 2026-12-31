@@ -485,10 +485,8 @@ points. -/
 theorem centeredCoord_deformDomain (e : x.domain.Flag × Bool) :
     g.deformDomain.centeredCoord e =
       OnePoint.centeredMatrix (x.domain.stratumPoint g.y (.inl e)) :=
-  (StableCurve.TreeCurve.centeredCoord_def g.deformDomain.toTreeCurve e).trans
-    (congrArg (fun p : Σ _ : x.domain.V, OnePoint ℂ ↦ OnePoint.centeredMatrix p.2)
-      (StableCurve.TreeCurve.flagPoint_data_stratumDeform _
-        (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice) e))
+  congrFun (StableCurve.TreeCurve.centeredCoord_stratumDeform _
+    (TrajectoryDomain.mem_stratumParams_of_mem_stratumSlice g.y_mem_stratumSlice)) e
 
 /-- At the parameter `0`, each component of the moved domain has the special points that it has
 in `x.domain`. Unlike `deformDomain_zero`, this is stated for a component of `x.domain`. -/

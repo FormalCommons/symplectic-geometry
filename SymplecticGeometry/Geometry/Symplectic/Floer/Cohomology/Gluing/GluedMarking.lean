@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Cohomology.Gluing.GluedSegment
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Centered
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.ExtraMark
 
 /-!
@@ -404,20 +405,17 @@ open Filter Topology Matrix
 variable (x) in
 /-- **The centred coordinate at a moved flag point tends to the unmoved one.** Along small gluing
 parameters (`nearZero`), the centred matrix of the moved flag point
-`x.domain.stratumPoint g.y (.inl e)` of a branch `e` tends to that of the flag point of `e`. At a
-finite flag point this is the continuity of `OnePoint.centeredMatrix` there; a flag point at `∞`
-does not move (`TrajectoryDomain.stratumPoint_of_mem_stratumSlice_of_eq_infty`). -/
+`x.domain.stratumPoint g.y (.inl e)` of a branch `e` tends to that of the flag point of `e`.
+The centred matrix is continuous on `ℂ`, and the parameters of the slice vanish at the special
+points at `∞` (`TrajectoryDomain.eq_zero_of_mem_stratumSlice_of_eq_infty`), so this is
+`StableCurve.TreeCurve.tendsto_comp_stratumPoint_nhdsWithin`. -/
 theorem tendsto_centeredMatrix_stratumPoint (e : x.domain.Flag × Bool) :
     Tendsto (fun g : x.GluingParam ↦ OnePoint.centeredMatrix (x.domain.stratumPoint g.y (.inl e)))
-      (nearZero x) (𝓝 (OnePoint.centeredMatrix (x.domain.marking.specialPoint (.inl e)).2)) := by
-  have hy := tendsto_stratumPoint_nearZero x (.inl e)
-  generalize hz : (x.domain.marking.specialPoint (.inl e)).2 = z at hy
-  induction z using OnePoint.rec with
-  | infty =>
-    refine tendsto_const_nhds.congr fun g ↦ ?_
-    rw [TrajectoryDomain.stratumPoint_of_mem_stratumSlice_of_eq_infty g.y_mem_stratumSlice hz]
-  | coe a =>
-    exact (OnePoint.continuousAt_centeredMatrix_coe a).tendsto.comp hy
+      (nearZero x) (𝓝 (OnePoint.centeredMatrix (x.domain.marking.specialPoint (.inl e)).2)) :=
+  (StableCurve.TreeCurve.tendsto_comp_stratumPoint_nhdsWithin (G := OnePoint.centeredMatrix)
+      (by simp only [OnePoint.centeredMatrix_coe]; fun_prop) (.inl e)).comp
+    (tendsto_nhdsWithin_iff.2 ⟨tendsto_y_nearZero x, .of_forall fun g _ hq ↦
+      TrajectoryDomain.eq_zero_of_mem_stratumSlice_of_eq_infty g.y_mem_stratumSlice hq⟩)
 
 /-- The condition of `TreeCurve.offSqrtCores` at one branch `e`, for the moved flag point of `e`
 and the gluing parameter of `e.1`, holds for small gluing parameters and points near a point
@@ -518,9 +516,7 @@ theorem eventually_mem_admissibleMarks (α : A) {r : ℕ}
   · -- The branches, centred coordinates and gluing parameters of the moved domain are those of
     -- `x.domain`, with the flag points moved.
     have hτ := congrFun (g.glueParam_deformDomain g.nodeParam) e.1
-    -- `e` is a branch of the moved domain, a branch of `x.domain` only up to unfolding, so
-    -- `rw` needs `centeredCoord_deformDomain` restated at this `e`.
-    rw [show g.deformDomain.centeredCoord e = _ from g.centeredCoord_deformDomain e, hτ]
+    rw [g.centeredCoord_deformDomain e, hτ]
     exact h1 j e (((congrArg Sigma.fst (specialPoint_deformDomain g (.inl e))).symm.trans
       hcomp).trans (congrArg Subtype.val (hf j)))
   · -- A special point of the segment of the moved domain is a special point of the moved domain.
